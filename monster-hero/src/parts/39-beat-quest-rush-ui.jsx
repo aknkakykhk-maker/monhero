@@ -8,6 +8,7 @@ const BEAT_QUEST_RUSH_LAST = { v: null }; // 終わった1曲 { run, got, song, 
 const BEAT_QUEST_RUSH_FACES = 6; // 出てくる手下の種族の数(絵を先に読んでおく分)
 // 話の札の「ビートラッシュ」から呼ぶ。クリアした話だけ
 const beatQuestRushBegin = async (no) => {
+  if (beatQuestTrialForm()) return false; // 体験版では開かない
   if (!beatQuestOpen() || typeof BEAT_QUEST_RUSH_GO.open !== 'function' || !BEAT_QUEST_STORE.get().farmOk) return false; // 周回の記録が読めない間は始めない(遊んでも受け取れない)
   const p = await beatQuestStoryLoad().catch(() => null); if (!p || !p.cleared.includes(no) || !beatQuestStoryBossOf(no)) return false;
   BEAT_QUEST_RUSH_LAST.v = null; BEAT_QUEST_RUSH_GO.open(no); return true;
@@ -40,7 +41,8 @@ const beatQuestRushOnJudge = (q, judgment, precise) => {
 const beatQuestRushDone = async (result, quest) => {
   const run = beatQuestRushEnd(quest.rush); if (!run) return;
   BEAT_QUEST_RUSH_LAST.v = { run, got: null, state: 'saving', on: null, looks: quest.rush.looks, team: quest.team, bossLook: quest.bossLook, bg: quest.bg, song: quest.song, difficulty: quest.difficulty };
-  await beatQuestRushSave(BEAT_QUEST_RUSH_LAST.v);
+  const last = BEAT_QUEST_RUSH_LAST.v; void beatQuestTripSong(quest.song, quest.difficulty, !result || result.cleared !== false).then((n) => { last.trip = n; if (n && typeof last.on === 'function') last.on(); });
+  await beatQuestRushSave(last);
 };
 // 受け取りを保存する。失敗したら結果の画面の「受け取り直す」でもう一度呼ぶ(同じ seed は2回目を受け取らないので、2回は入らない)
 const beatQuestRushSave = async (last) => {

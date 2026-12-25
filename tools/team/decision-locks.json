@@ -1103,7 +1103,7 @@
         "日付": "2026-11-29",
         "ことば": "チャッピー(外部AI)に絵を作らせるプロンプトは3点セット"
       },
-      "決めごと": "チャッピー用の絵のプロンプトは、手本の GitHub リンク・main の received/ へのコミット・クロードへの引き継ぎ文の3つをそろえる",
+      "決めごと": "チャッピー用の絵のプロンプトは、手本の GitHub リンク・受け取り専用の枝 art/inbox の received/ へのコミット(main へ直接は入れさせない・2026-12-25 r1223-661 で替えた)・クロードへの引き継ぎ文の3つをそろえる",
       "守らせ方": "道具",
       "仕組み": [
         "tools/art/chappy-prompt-check.js"
@@ -1112,6 +1112,14 @@
         {
           "file": "tools/art/chappy-prompt-check.js",
           "ことば": "クロードへの引き継ぎ"
+        },
+        {
+          "file": "tools/art/chappy-prompt-check.js",
+          "ことば": "② art/inbox へコミットさせる"
+        },
+        {
+          "file": "tools/art/chappy-prompt-check.js",
+          "ことば": "② main へ直接コミットさせない書き方"
         }
       ],
       "要る": [
@@ -1120,8 +1128,20 @@
           "語": "絵を頼む文は3点セット"
         },
         {
+          "どこ": "docs/rules/DECISIONS_NOW.md",
+          "語": "納品は art/inbox"
+        },
+        {
           "どこ": ".claude/skills/monhero-image-generation/SKILL.md",
           "語": "次の3つを必ずそろえる"
+        },
+        {
+          "どこ": ".claude/skills/monhero-image-generation/SKILL.md",
+          "語": "art/inbox ブランチへ追加してコミット。main や、ほかのブランチへは入れない"
+        },
+        {
+          "どこ": "docs/rules/PATROL.md",
+          "語": "束へは、引き継ぎ文(同じ置き場所にコミットされる・r1223-602)と、そこに書いてある絵のファイルだけを写す"
         }
       ]
     },

@@ -511,6 +511,10 @@
       "role": "ビートクエストの「武器を育てる」画面 BeatQuestArmGrowScreen・落ちる物の確率 BeatQuestFarmOdds・結果の画面の手に入れた物 BeatQuestFarmGot(r1223-367)。計算は 39-beat-quest-farm.jsx・保存は 80-screen-rhythm-quest.jsx"
     },
     {
+      "file": "39-beat-quest-trip.jsx",
+      "role": "ビートクエストで遊んだ分の「遠征 ◯周ぶん」(r1223-588・601・629・630): 話ごとの決まった量の表 BEAT_QUEST_TRIP_TABLE と式 beatQuestTripLoops・勝って終えた時に1回だけ渡す beatQuestTripSettle・ラッシュの1曲 beatQuestTripSong。遠征へ入れる口 BEAT_QUEST_TRIP.give / song は 60-app.jsx が入れる。新しい保存キーは作らない"
+    },
+    {
       "file": "39-beat-quest-auto-ui.jsx",
       "role": "ビートクエストの周回の画面と動かす所(r1223-410〜413): 技の演出の3段 beatQuestFxMode()(新しいキー mh_beat_quest_play_v1)・オート・クエストバトルの板 BeatQuestLapPanel・クリアした話の画面 BeatQuestLapScreen・作る BeatQuestCraftScreen・共通経験値を分ける BeatQuestShareScreen・修行チケットの札・ビートラッシュの受け取り beatQuestRushSettle。計算は 39-beat-quest-auto.jsx"
     },
@@ -612,7 +616,7 @@
     },
     {
       "file": "39-beat-quest-combo-rig-hamx.jsx",
-      "role": "作りかけ: d10 の場面から借りた、ハムの顔と後ろ姿(d10 が main に入ったら、このファイルは消す)"
+      "role": "ビートクエストの合体技で共通の、ハムの横を向いた顔と後ろ姿(d04・d07・d09・d10)"
     },
     {
       "file": "39-beat-quest-combo-s-d07.jsx",
@@ -643,6 +647,10 @@
       "role": "ビートクエストの合体技の場面 d09(ゴーレム + ハム)。流すのは 39-beat-quest-ex-show.jsx、表への登録は 39-beat-quest-combo-scene.jsx"
     },
     {
+      "file": "39-beat-quest-combo-s-d10.jsx",
+      "role": "ビートクエストの合体技の場面 d10「犬猿の仲」(ライガー + ハム)。流すのは 39-beat-quest-ex-show.jsx、表への登録は 39-beat-quest-combo-scene.jsx"
+    },
+    {
       "file": "39-beat-quest-combo-s-d15.jsx",
       "role": "ビートクエストの合体技の場面 d15(剣士モッチー + ミタラシ)。流すのは 39-beat-quest-ex-show.jsx、表への登録は 39-beat-quest-combo-scene.jsx"
     },
@@ -661,6 +669,10 @@
     {
       "file": "39-beat-quest-combo-s-d05.jsx",
       "role": "ビートクエストの合体技の場面 d05「稲妻ひとにらみ」。流すのは 39-beat-quest-ex-show.jsx、表への登録は 39-beat-quest-combo-scene.jsx"
+    },
+    {
+      "file": "39-beat-quest-combo-s-t01.jsx",
+      "role": "ビートクエストの合体技の場面 t01(モッチー + ライガー + スエゾー)。桜の草原・高い空・花びらの絵もここ"
     },
     {
       "file": "39-beat-quest-combo-s-t09.jsx",

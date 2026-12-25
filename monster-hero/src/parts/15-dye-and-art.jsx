@@ -1398,15 +1398,12 @@ const _dyeBlobEvict = (promise) => {
 // 作る絵は同じ(同じ大きさ・同じ計算・同じPNG。渡し方だけ blob: のURL。片づけ方は _dyeBlobRefs)。OffscreenCanvas が無い端末や、途中で失敗したときは
 // null を返し、呼ぶ側が今までどおり画面側で作る
 let _dyeRecolorWorker = null;
-// 部位の多い子を待たせないように、印が入のときは裏の作業を2つにして、交互に頼む(1つめが動く端末で、頭が4つ以上あるときだけ)。
-let _dyeRecolorWorker2 = null;
 let _dyeRecolorWorkerBroken = false;
 let _dyeRecolorSeq = 0;
 const _dyeRecolorWaiting = new Map();
 const _dyeRecolorWorkerGet = () => {
-  const second = DYE_V2_ON && _dyeRecolorSeq % 2 === 1 && !!_dyeRecolorWorker && !_dyeRecolorWorkerBroken && (Number(window.navigator && window.navigator.hardwareConcurrency) || 0) >= 4;
-  if (second && _dyeRecolorWorker2) return _dyeRecolorWorker2;
-  if (!second && (_dyeRecolorWorker || _dyeRecolorWorkerBroken)) return _dyeRecolorWorker;
+  // 裏の作業は1つだけ(2026-12-25)。12/22 に2つへ増やしたが、下の重ねる時の読み方と合わさって、染めた子が多い一覧で画面が答えなくなる事があった
+  if (_dyeRecolorWorker || _dyeRecolorWorkerBroken) return _dyeRecolorWorker;
   try {
     if (typeof window === 'undefined' || typeof window.Worker !== 'function' || typeof window.OffscreenCanvas !== 'function'
       || typeof window.OffscreenCanvas.prototype.convertToBlob !== 'function'
@@ -1419,9 +1416,9 @@ const _dyeRecolorWorkerGet = () => {
       `const _recolorPixels = ${_recolorPixels.toString()};`,
 // 元の絵の画素は、同じ絵の部位を続けて染めるあいだだけ持つ(部位の数だけ読み直さない)。使い終わって1.5秒で放す
       'let _src = { key: "", p: null }, _timer = 0;',
-// 同時に染めるのは3つまで(裏の作業を2つにする、印が入のときは1つにつき2つまで。2026-12-22)。部位が7〜8の子で、染めかけの絵が部位の数だけ同時に残らないように
+// 同時に染めるのは3つまで。部位が7〜8の子で、染めかけの絵が部位の数だけ同時に残らないように
       'let _running = 0; const _line = [];',
-      `const _most = ${DYE_V2_ON ? 2 : 3};`,
+      'const _most = 3;',
       'const _take = () => (_running < _most ? (_running++, Promise.resolve()) : new Promise((go) => _line.push(go)));',
       'const _give = () => { const go = _line.shift(); if (go) go(); else _running--; };',
 // 染める入れ物(画素とキャンバス)は使い回す。1枚ごとに作ると、片づくまで 1024px で約8MBずつたまっていく
@@ -1502,14 +1499,13 @@ const _dyeRecolorWorkerGet = () => {
     };
     worker.onerror = () => {
       // 裏の作業ごと動かない端末。待っているものは画面側で作り直してもらい、以後は使わない
-      _dyeRecolorWorkerBroken = true; _dyeRecolorWorker = null; _dyeRecolorWorker2 = null;
+      _dyeRecolorWorkerBroken = true; _dyeRecolorWorker = null;
       for (const done of _dyeRecolorWaiting.values()) done(null);
       _dyeRecolorWaiting.clear();
       try { worker.terminate(); } catch (_) { /* 止められなくてもよい */ }
     };
-    if (second) { _dyeRecolorWorker2 = worker; return worker; }
     _dyeRecolorWorker = worker;
-  } catch (_) { if (second) return _dyeRecolorWorker; _dyeRecolorWorkerBroken = true; _dyeRecolorWorker = null; }
+  } catch (_) { _dyeRecolorWorkerBroken = true; _dyeRecolorWorker = null; }
   return _dyeRecolorWorker;
 };
 // 絵の読み込み(と画素への展開)も裏の作業で行う。画面側で絵を渡す形にすると、その展開だけで40体ぶん約1秒止まっていた
@@ -1544,7 +1540,7 @@ const _dyeWorkerAsk = (worker, id, msg, give = []) => new Promise((resolve) => {
 const _canvasPng = async (canvas) => {
   let bmp = null;
   try {
-    const worker = _dyeMaskWait.off || typeof window.createImageBitmap !== 'function' ? null : _dyeRecolorWorker2 || _dyeRecolorWorker || _dyeRecolorWorkerGet();
+    const worker = _dyeMaskWait.off || typeof window.createImageBitmap !== 'function' ? null : _dyeRecolorWorker || _dyeRecolorWorkerGet();
     if (worker) { bmp = await window.createImageBitmap(canvas); const blob = await _dyeWorkerAsk(worker, 'png' + (++_dyeMaskSeq), { bmp }, [bmp]); if (blob) return blob; }
   } catch (_) { /* 下の今までのやり方で固める */ }
   try { if (bmp) bmp.close(); } catch (_) { /* 渡し終えていれば、もう手元に無い */ }
@@ -1880,21 +1876,10 @@ const _bakeDyedLayers = (key, src, layers) => {
   const promise = (async () => {
     try {
       if (typeof document === 'undefined') return null;
-      // 読んだ絵は ImageBitmap にして描き、描き終えたらその場で手放す(部位の多い子で、ほどいた絵が部位の数だけ同時に残らないように。
-      // 2026-12-22。bakeDyedMonsterCanvas と同じやり方。縮め方がごくわずかに変わるので、印が切のあいだは使わない)
-      const bitmap = async (img) => {
-        if (!DYE_V2_ON || !img || typeof window.createImageBitmap !== 'function') return img;
-        try { return await window.createImageBitmap(img); } catch (_) { return img; }
-      };
-      // 染め絵と型は、<img> を通さずに読む(<img> だと、ほどいた絵が ImageBitmap とは別にもう1枚残る)
-      const layerArt = async (url) => {
-        if (DYE_V2_ON && typeof window.createImageBitmap === 'function' && typeof window.fetch === 'function') {
-          try { return await window.createImageBitmap(await (await window.fetch(url)).blob()); } catch (_) { /* 下の読み方で読む */ }
-        }
-        return bitmap(await _loadArtImage(url));
-      };
-      const letGo = (img) => { try { if (img && img.close) img.close(); } catch (_) { /* 手放せなくても焼いた絵には関係しない */ } };
-      const base = await bitmap(await _loadArtImage(src));
+      // 重ねる絵は <img> で、1部位ずつ順番に読む(2026-12-25)。12/22 から、fetch → createImageBitmap で読み、先の部位も同時に読んでいたが、
+      //   染めた子が多い一覧を下へ送る時に、ブラウザの中で返事待ちのまま画面が答えなくなる事があった。数字: docs/progress/dye-freeze-20261225/README.md
+      //   戻す時は、そこの道具で50回以上回して、固まらない事を確かめてからにする
+      const base = await _loadArtImage(src);
       if (!base) return null;
       const natW = base.naturalWidth || base.width, natH = base.naturalHeight || base.height;
       if (!(natW > 0) || !(natH > 0)) return null;
@@ -1907,22 +1892,15 @@ const _bakeDyedLayers = (key, src, layers) => {
       ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
       lctx.imageSmoothingEnabled = true; lctx.imageSmoothingQuality = 'high';
       ctx.drawImage(base, 0, 0, w, h);
-      letGo(base);
-      const load = (l) => { _dyeBlobRetain(l.url); return Promise.all([layerArt(l.url), layerArt(l.mask)]).catch(() => [null, null]).finally(() => _dyeBlobRelease(l.url)); };
-      const list = layers.filter(Boolean);
-      // 印が入のときは、重ねているあいだに先の部位を読んでおく(部位の数だけ待ちが並ばないように。先に読むのは2つまで)
-      const ahead = [];
-      for (const [at, l] of list.entries()) {
-        const now = ahead.shift() || load(l);
-        while (DYE_V2_ON && ahead.length < 2 && at + 1 + ahead.length < list.length) ahead.push(load(list[at + 1 + ahead.length]));
-        const [recolored, mask] = await now;
+      for (const l of layers.filter(Boolean)) {
+        _dyeBlobRetain(l.url);
+        const [recolored, mask] = await Promise.all([_loadArtImage(l.url), _loadArtImage(l.mask)]).catch(() => [null, null]).finally(() => _dyeBlobRelease(l.url));
         if (!recolored || !mask) return null;   // 1枚でも読めなければ焼かない(前の重ね方へ戻す)
         lctx.globalCompositeOperation = 'source-over';
         lctx.clearRect(0, 0, w, h);
         lctx.drawImage(recolored, 0, 0, w, h);
         lctx.globalCompositeOperation = 'destination-in';
         lctx.drawImage(mask, 0, 0, w, h);
-        letGo(recolored); letGo(mask);
         lctx.globalCompositeOperation = 'source-over';
         ctx.globalAlpha = l.alpha / 100;
         ctx.drawImage(layer, 0, 0);

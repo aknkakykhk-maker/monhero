@@ -198,7 +198,7 @@ const serve = (flagOn) => new Promise(resolve => {
       await clickText('^フレンド');
       await page.waitForTimeout(300);
       await shot('3-friends');
-      result.presenceOnline = await page.evaluate(() => [...document.querySelectorAll('[data-friend-presence=online]')].map(e => e.innerText).join('|'));
+      result.presenceOnline = await page.evaluate(() => [...document.querySelectorAll('[data-friend-row]')].filter(e => e.querySelector('[data-friend-presence=online]') && e.querySelector('.fn-bg')).map(e => e.innerText.replace(/\s+/g, ' ')).join('|'));
       result.twoFriends = await page.evaluate(() => document.querySelectorAll('[data-friend-row]').length);
       result.noSearchYet = await page.evaluate(() => !document.querySelector('[data-friend-search]'));
       result.onlineCountText = await page.evaluate(() => (document.querySelector('[data-friend-online-count]') || {}).innerText || '');
@@ -292,7 +292,7 @@ const serve = (flagOn) => new Promise(resolve => {
   ok('プロフィールに相手の名前が出る', /ともだちの子|とどいた子/.test(r.profileText || '') && (r.profileText || '').includes('モンヒロビートの記録'));
   ok('プロフィールの一番上(バトル記録より前)にフレンドの入口がある', r.friendsFirst === true);
   ok('プロフィールに「好きなモンスター」の行がある', /好きなモンスター/.test(r.favoriteRow || '') && /まだ選んでいません/.test(r.favoriteRow || ''), `${r.favoriteRow}`);
-  ok('フレンド一覧に、いまの場所(モンヒロビートで遊び中)が出る', /モンヒロビートで遊び中/.test(r.presenceOnline || ''), `${r.presenceOnline}`);
+  ok('フレンド一覧に、いまの場所(遊び中・モンヒロビート)が、場所の絵つきで出る', /遊び中 モンヒロビート/.test(r.presenceOnline || ''), `${r.presenceOnline}`);
   ok('プロフィールにプレイ時間・遊びはじめ・最高絆Lv・最高総合力が出る', /5時間00分/.test(r.profileText || '') && /2026年9月1日/.test(r.profileText || '') && /Lv\.20/.test(r.profileText || '') && /12,345/.test(r.profileText || '') && /ピクシー/.test(r.profileText || ''));
   ok('プロフィールに好きなモンスターと「詳細」が出る', /好きなモンスター/.test(r.profileText || '') && /モッチー/.test(r.profileText || '') && r.favoriteDetailButton === true);
   ok('プロフィールに「ひとこと」の行があり、最初は未入力', /ひとこと/.test(r.messageRow || '') && /まだ書いていません/.test(r.messageRow || ''), `${r.messageRow}`);

@@ -35,7 +35,7 @@ let ng = 0; const lines = {};
     try {
       page.on('pageerror', (e) => errs.push(String(e).slice(0, 200)));
       await page.route(/supabase\.co/, (r) => r.fulfill({ status: 200, contentType: 'application/json', body: '[]' }));
-      for (const f of ['eventStorySeed', 'updateNoticeSeed', 'loginBonusDoneSeed', 'oneTimeNoticeSeed']) await page.addInitScript(Z[f]());
+      await page.addInitScript(() => { window.__mhBeatQuestFull = true; }); for (const f of ['eventStorySeed', 'updateNoticeSeed', 'loginBonusDoneSeed', 'oneTimeNoticeSeed']) await page.addInitScript(Z[f]());
       await page.addInitScript(SEED);
       const txt = (p) => page.evaluate((s) => { const rx = new RegExp(s), x = [...document.querySelectorAll('button')].find((b) => b.offsetParent && rx.test((b.innerText || '').replace(/\s+/g, ' ').trim())); if (x) x.click(); return !!x; }, p);
       const cl = (q) => page.evaluate((x) => { const b = [...document.querySelectorAll(x)].find((e) => e.offsetParent && !e.disabled); if (b) b.click(); return !!b; }, q);

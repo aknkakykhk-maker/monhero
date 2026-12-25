@@ -34,14 +34,14 @@ const MEASURE = () => {
     const shot = (n) => (OUT ? page.screenshot({ path: path.join(OUT, `rush-${n}-${W}x${H}.png`) }) : null);
     await page.route(/supabase\.co|functions\/v1/, (route) => route.fulfill({ status: 200, contentType: 'application/json', body: '[]' }));
     // 重さは毎晩の比べ(rhythm-perf-gate.js)と同じ条件: WebGL・絵を描く命令は空(この環境は絵を CPU で描くため)。--draw を付けると本当に描く
-    if (PERF) { const g = fs.readFileSync(path.join(__dirname, 'rhythm-perf-gate.js'), 'utf8'), m = /const NORASTER = `([\s\S]*?)`;/.exec(g); if (!m) throw new Error('絵を空にする部分が見つからない'); if (!args.includes('--draw')) await page.addInitScript(m[1]); await page.addInitScript(() => localStorage.setItem('mh_rhythm_canvas_v1', JSON.stringify('webgl'))); }
+    await page.addInitScript(() => { window.__mhBeatQuestFull = true; }); if (PERF) { const g = fs.readFileSync(path.join(__dirname, 'rhythm-perf-gate.js'), 'utf8'), m = /const NORASTER = `([\s\S]*?)`;/.exec(g); if (!m) throw new Error('絵を空にする部分が見つからない'); if (!args.includes('--draw')) await page.addInitScript(m[1]); await page.addInitScript(() => localStorage.setItem('mh_rhythm_canvas_v1', JSON.stringify('webgl'))); }
     await page.addInitScript((cleared) => {
       window.__mhTestHooks = window.__mhTestHooks || {}; window.addEventListener('unhandledrejection', (e) => console.log('REJ', performance.now() | 0, e.reason && e.reason.constructor && e.reason.constructor.name, String(e.reason && (e.reason.stack || e.reason.message || JSON.stringify(e.reason))).slice(0, 500))); if (sessionStorage.getItem('mh_check_seeded')) return;
       const put = (k, v) => localStorage.setItem(k, JSON.stringify(v));
       put('mh_breeder_name', '検査ブリーダー'); put('mh_breeder_icon', 'Mocchi'); put('mh_onboarded', true); put('mh_tutorial_seen_v1', true); put('mh_first_battle_done_v1', true);
       put('mh_inherited_unique_level_compensation_v1', true); put('mh_inherited_unique_level_compensation_pending_v1', false); put('mh_rhythm_tutorial_seen_v1', true); put('mh_quick_rhythm_intro_seen_v1', true); put('mh_quick_rhythm_bg_seen_v1', true);
       put('mh_monster_roster', ['Suezo', 'Golem', 'Tiger', 'Ham', 'Pixie', 'Monol', 'Oboro', 'Mocchi']); localStorage.setItem('mh_beat_quest_preview_proto', '1');
-      put('mh_beat_quest_story_v2', { v: 1, started: cleared, cleared }); put('mh_beat_quest_starter_v2', { v: 1, pick: 'Mocchi', joined: ['Tiger', 'Suezo'] });
+      put('mh_quick_clears_Normal', 20); /* 遠征の行き先が1つある形(「遠征 ◯周ぶん」の札が出る) */ put('mh_beat_quest_story_v2', { v: 1, started: cleared, cleared }); put('mh_beat_quest_starter_v2', { v: 1, pick: 'Mocchi', joined: ['Tiger', 'Suezo'] });
     }, Array.from({ length: 10 }, (_, i) => i + 1));
     for (const s of [seeds.eventStorySeed(), seeds.updateNoticeSeed(), seeds.loginBonusDoneSeed(), seeds.oneTimeNoticeSeed()]) await page.addInitScript(s);
     await page.addInitScript(() => sessionStorage.setItem('mh_check_seeded', '1'));
