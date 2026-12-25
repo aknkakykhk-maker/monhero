@@ -144,9 +144,11 @@ const check = (name, ok, detail = '') => { console.log(`${ok ? 'OK' : 'NG'}: ${n
     for (const [w, h, tag] of [[390, 844, '縦 390'], [375, 667, '縦 375'], [844, 390, '横 844']]) {
       const page = await open(w, h, true);
       // 描き終わったコマごとに、札が字・押せる物の上に乗っているかを数える(画面の中身が増えた時に、一瞬だけ乗ったまま描かれていた・2026-12-25)
-      await page.evaluate(() => { const R = window.__chipFrames = { n: 0, on: [] }, ch = new MessageChannel();
+      await page.evaluate(() => { const R = window.__chipFrames = { n: 0, on: [], m: 0, near: [], at: -1e9 }, ch = new MessageChannel();
         ch.port1.onmessage = () => { const box = document.querySelector('[data-growth-fx-chips]'); if (!box || !box.querySelector('.mh-gfx-chip:not(.out)')) return;
-          R.n++; if (!/^mini-busy/.test(box.dataset.growthFxChipsTop || '') && growthFxChipCovers(box, growthFxChipRange(box), {})) R.on.push(box.dataset.growthFxChipsTop); };
+          R.n++; if (!/^mini-busy/.test(box.dataset.growthFxChipsTop || '') && growthFxChipCovers(box, growthFxChipRange(box), {})) R.on.push(box.dataset.growthFxChipsTop);
+          // 余白まで含めて下の物に近すぎないかは、見えている間ずっと約0.1秒おきに測る。前は1回だけ測っていて、ちょうど消えていく途中(上へ動く)に当たると落ち、消えた後なら測らずに合格していた(2026-12-25)
+          const now = performance.now(); if (now - R.at >= 100) { R.at = now; R.m++; if (growthFxChipSpotBusy(box)) R.near.push(box.dataset.growthFxChipsTop); } };
         const loop = () => { ch.port2.postMessage(0); requestAnimationFrame(loop); }; requestAnimationFrame(loop); });
       await page.locator('[data-home-market], [data-home-fac="market"]').first().click({ timeout: 15000 }).catch(() => {});
       await page.waitForTimeout(800);
@@ -155,12 +157,7 @@ const check = (name, ok, detail = '') => { console.log(`${ok ? 'OK' : 'NG'}: ${n
       const tabsNg = await page.evaluate(() => { const tabs = [...document.querySelectorAll('[data-market-tabs-grid="event"] [role="tab"]')];
         return tabs.length === 0 ? ["2段のタブが無い"] : tabs.filter(b => { const r = b.getBoundingClientRect(); return b.scrollWidth > b.clientWidth + 1 || r.left < -1 || r.right > innerWidth + 1; }).map(b => `${b.textContent} ${b.scrollWidth}/${b.clientWidth} 右端${Math.round(b.getBoundingClientRect().right)}/${innerWidth}`); });
       check(`⑥ ${tag}: ビートP交換所のタブ(6〜8つ)は2段に並び、名前が切れない・画面からはみ出さない`, tabsNg.length === 0, tabsNg.join(','));
-      // 仲良し度の小さな札(マーケットを見ると出る)が、下の文字・ボタンに重ならない
       await page.waitForTimeout(300);
-      // 中身が増えた直後の、まだ描かれていない途中を測らないよう、1コマ描き終わってから1度だけ測る(直るまで待つのではない。重なったままなら落ちる)
-      const chipNg = await page.evaluate(async () => { await new Promise(ok => requestAnimationFrame(() => setTimeout(ok, 0))); const box = document.querySelector('[data-growth-fx-chips]'); if (!box) return null;
-        return typeof growthFxChipSpotBusy === 'function' && growthFxChipSpotBusy(box) ? `重なる(高さ ${box.dataset.growthFxChipsTop})` : ''; });
-      check(`⑥ ${tag}: 仲良し度の小さな札が、吹き出しなど下の文字・ボタンに重ならない`, chipNg === null || chipNg === '', String(chipNg));
       await page.getByRole('tab', { name: '家具' }).first().click({ timeout: 5000 }).catch(() => {});
       await page.waitForTimeout(400);
       const tab = await page.locator('[data-event-point-shop]').getAttribute('data-event-point-tab').catch(() => null);
@@ -171,6 +168,8 @@ const check = (name, ok, detail = '') => { console.log(`${ok ? 'OK' : 'NG'}: ${n
       await page.waitForTimeout(300);
       const itemText = await page.locator('[data-event-point-shop]').innerText().catch(() => '');
       const seen = await page.evaluate(() => window.__chipFrames);
+      // 仲良し度の小さな札(マーケットを見ると出る)が、下の文字・ボタンに重ならない(見えている間ずっと)
+      check(`⑥ ${tag}: 仲良し度の小さな札が、吹き出しなど下の文字・ボタンに重ならない`, seen.m >= 3 && seen.near.length === 0, `測った回数 ${seen.m}・近すぎた回数 ${seen.near.length} ${seen.near.slice(0, 6).join(' ')}`);
       check(`⑥ ${tag}: 仲良し度の小さな札が、1コマも字・ボタンの上に乗ったまま描かれない`, seen.n > 0 && seen.on.length === 0, `札の出たコマ ${seen.n}・乗ったコマ ${seen.on.length} ${seen.on.slice(0, 6).join(' ')}`);
       check(`⑥ ${tag}: 「アイテム」タブには家具が並ばない`, !/ふかふかソファ|ミラーボール/.test(itemText) && /おやつバスケット/.test(itemText));
       await page.close();
