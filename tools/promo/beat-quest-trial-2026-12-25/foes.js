@@ -1,0 +1,2 @@
+// 話ごとの会場と相手を、小さく写して選ぶ: node foes.js 1,3,5
+const { start, battle } = require('./bq'); (async () => { const s = await start({ done: 9 }); for (const ep of process.argv[2].split(',')) { if (await s.js(() => !!document.querySelector('[data-rhythm-hub-story]'))) await battle(s, { ep: +ep, x: 40, wait: 4500 }); await s.shot('foe-' + ep); break; } await s.close(); process.exit(0); })().catch((e) => { console.log('ERR', e.stack.slice(0, 500)); process.exit(1); });

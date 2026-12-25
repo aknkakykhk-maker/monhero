@@ -12,7 +12,10 @@ const S = {
     await s.js(() => { window.__m.scrollLeft = 0; }); for (let i = 0; i < 20; i++) await s.step(33);
     await film(s, 'map', 6.5, { each: (_, t) => { const u = Math.max(0, Math.min(1, (t - 0.5) / 4.6)), k = u * u * (3 - 2 * u); return s.js((x) => { window.__m.scrollLeft = x; }, goal * k); } }); },
   gear: async (s) => { await s.click('[data-rhythm-hub-gear]'); await s.wait(2500); const tab = (n) => () => s.clickText(new RegExp(`^${n} Lv`));
-    if (look) { await s.click('[data-beat-quest-farm-open]'); await s.wait(1500); await s.shot('gear-farm'); console.log(await btns(s)); await s.clickText(/^(閉じる|戻る|装備へ|もどる)/); await s.wait(700); await s.click('[data-beat-quest-combo-open]'); await s.wait(1500); await s.shot('gear-combo'); return; }
+    if (look) { await s.shot('gear-1'); await tab('ライガー')(); await s.wait(700); await s.shot('gear-2'); await tab('スエゾー')(); await s.wait(700); await s.shot('gear-3'); await s.click('[data-beat-quest-farm-open]'); await s.wait(1500); await s.shot('gear-farm'); console.log(await btns(s)); await s.clickText(/^(閉じる|戻る|装備へ|もどる)/); await s.wait(700); await s.click('[data-beat-quest-combo-open]'); await s.wait(1500); await s.shot('gear-combo'); return; }
     await film(s, 'gear', 6, { at: { 1.6: tab('ライガー'), 3.4: tab('スエゾー') } }); },
+  // +4 → +5 は成功 100%。+5 からは失敗する事がある
+  forge: async (s) => { await s.click('[data-rhythm-hub-gear]'); await s.wait(2000); await s.click('[data-beat-quest-farm-open]'); await s.wait(2000);
+    await film(s, 'forge', 5, { at: { 0.4: () => s.js(() => { const b = [...document.querySelectorAll('[data-beat-quest-farm-arm]')].find((x) => /ルーンソード/.test(x.getAttribute('aria-label') || x.innerText)); if (b) b.click(); return !!b; }), 1.4: () => s.click('[data-beat-quest-farm-plus]:not([disabled])') } }); },
 };
 (async () => { const s = await start({ done: Number(process.env.DONE || 3) }); await S[what](s); console.log(what, s.pageErrors); await s.close(); process.exit(0); })().catch((e) => { console.log('ERR', e.stack.slice(0, 600)); process.exit(1); });

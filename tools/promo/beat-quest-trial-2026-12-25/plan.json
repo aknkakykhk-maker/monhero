@@ -1,0 +1,265 @@
+{
+ "base": "OUT",
+ "tap": 1.0,
+ "se": 1.0,
+ "scenes": [
+  {
+   "no": "S01",
+   "cuts": [
+    {
+     "src": "g/gattai-d01",
+     "from": 15.6,
+     "to": 18.9
+    }
+   ]
+  },
+  {
+   "no": "S02",
+   "cuts": [
+    {
+     "still": "BG",
+     "sec": 3.3
+    }
+   ]
+  },
+  {
+   "no": "S03",
+   "cuts": [
+    {
+     "src": "s/story-bell",
+     "from": 0,
+     "to": 2.7
+    },
+    {
+     "src": "s/story-king",
+     "from": 0.1,
+     "to": 2.8
+    },
+    {
+     "src": "s/story-field",
+     "from": 0,
+     "to": 2.8
+    }
+   ]
+  },
+  {
+   "no": "S04",
+   "cuts": [
+    {
+     "src": "u/starter",
+     "from": 0.4,
+     "to": 3.7
+    }
+   ]
+  },
+  {
+   "no": "S05",
+   "cuts": [
+    {
+     "src": "u/map",
+     "from": 0.6,
+     "to": 3.9
+    }
+   ]
+  },
+  {
+   "no": "S06",
+   "cuts": [
+    {
+     "src": "p/play1",
+     "from": 0,
+     "to": 8.5
+    }
+   ]
+  },
+  {
+   "no": "S07",
+   "cuts": [
+    {
+     "src": "p/play2",
+     "from": 0,
+     "to": 8.5
+    }
+   ]
+  },
+  {
+   "no": "S08",
+   "cuts": [
+    {
+     "src": "p/guard",
+     "from": 0,
+     "to": 7.0
+    }
+   ]
+  },
+  {
+   "no": "S09",
+   "cuts": [
+    {
+     "src": "p/boss-in",
+     "from": 0,
+     "to": 2.0
+    },
+    {
+     "src": "p/boss-tech",
+     "from": 0,
+     "to": 3.0
+    }
+   ]
+  },
+  {
+   "no": "S10",
+   "cuts": [
+    {
+     "src": "p/play4",
+     "from": 0,
+     "to": 12.0
+    }
+   ]
+  },
+  {
+   "no": "S11",
+   "cuts": [
+    {
+     "src": "p/play5",
+     "from": 0,
+     "to": 8.0
+    }
+   ]
+  },
+  {
+   "no": "S12",
+   "cuts": [
+    {
+     "src": "g/gattai-t01",
+     "from": 0.6,
+     "to": 3.0
+    },
+    {
+     "src": "g/gattai-t01",
+     "from": 11.4,
+     "to": 21.0
+    },
+    {
+     "src": "g/gattai-d02",
+     "from": 8.9,
+     "to": 9.5
+    },
+    {
+     "src": "g/gattai-d02",
+     "from": 11.0,
+     "to": 17.0
+    },
+    {
+     "src": "g/gattai-d01",
+     "from": 13.8,
+     "to": 20.2
+    }
+   ]
+  },
+  {
+   "no": "S13",
+   "cuts": [
+    {
+     "src": "p/arm1",
+     "from": 0,
+     "to": 1.8
+    },
+    {
+     "src": "p/arm2",
+     "from": 0,
+     "to": 1.8
+    },
+    {
+     "src": "p/arm3",
+     "from": 0,
+     "to": 1.8
+    },
+    {
+     "src": "u/gear",
+     "from": 0.6,
+     "to": 2.6
+    },
+    {
+     "src": "u/forge",
+     "from": 1.0,
+     "to": 3.5
+    }
+   ]
+  },
+  {
+   "no": "S14",
+   "cuts": [
+    {
+     "src": "u/tate",
+     "from": 0,
+     "to": 2.6
+    },
+    {
+     "src": "u/yoko",
+     "from": 0,
+     "to": 2.6
+    }
+   ]
+  },
+  {
+   "no": "S15",
+   "cuts": [
+    {
+     "still": "POSTER",
+     "sec": 10.1
+    }
+   ]
+  }
+ ],
+ "music": [
+  {
+   "file": "bgm-brand-new-sky.mp3",
+   "at": 0,
+   "song": 0,
+   "to": 21.4,
+   "out": 0.4,
+   "level": -19
+  },
+  {
+   "file": "?play1",
+   "at": 21.4,
+   "song": 0,
+   "to": 29.9
+  },
+  {
+   "file": "?play2",
+   "at": 29.9,
+   "song": 0,
+   "to": 38.4
+  },
+  {
+   "file": "?guard",
+   "at": 38.4,
+   "song": 0,
+   "to": 45.4
+  },
+  {
+   "file": "?play4",
+   "at": 45.4,
+   "song": 0,
+   "to": 62.4
+  },
+  {
+   "file": "?play5",
+   "at": 62.4,
+   "song": 0,
+   "to": 70.4,
+   "out": 0.5
+  },
+  {
+   "file": "bgm-brand-new-sky.mp3",
+   "at": 70.4,
+   "song": 99.7,
+   "to": 120.6,
+   "in": 0.01,
+   "out": 0.1,
+   "level": -17
+  }
+ ]
+}
