@@ -6,8 +6,8 @@ const RFD_ROOMS = Object.freeze({
   beginner: { bg: 'images/story-bg/bq_castle_cellar.jpg', pos: '50% 62%', glow: '#ffb45c', tint: '#5a3d8a', guard: 'golem.png', name: 'ゴーレム', gs: 1 },
   middle: { bg: 'images/story-bg/bq_whisper_cave.jpg', pos: '50% 60%', glow: '#5fd8ff', tint: '#4a4aa8', guard: 'durahan.png', name: 'デュラハン', gs: 1 },
   upper: { bg: 'images/story-bg/bq2_bg_undersea_passage.jpg', pos: '50% 58%', glow: '#7af0e0', tint: '#3d5aa0', guard: 'centaur.png', name: 'ケンタウロス', gs: 1.02 },
-  hell: { bg: 'desert_hall.jpg', pos: '50% 50%', glow: '#ff5c5c', tint: '#7a1230', guard: 'dragon.png', name: 'ドラゴン', gs: 0.99 },
-  endless: { bg: 'dark_void.jpg', pos: '50% 50%', glow: '#9a7bff', tint: '#6a5ad0', guard: 'iblis.png', name: 'イブリース', gs: 0.98 },
+  hell: { bg: 'images/story-bg/desert_hall.jpg', pos: '50% 50%', glow: '#ff5c5c', tint: '#7a1230', guard: 'dragon.png', name: 'ドラゴン', gs: 0.99 },
+  endless: { bg: 'images/story-bg/dark_void.jpg', pos: '50% 50%', glow: '#9a7bff', tint: '#6a5ad0', guard: 'iblis.png', name: 'イブリース', gs: 0.98 },
 });
 const rfdRoom = (course) => RFD_ROOMS[course] || RFD_ROOMS.middle;
 const rfdBg = (course) => rfdRoom(course).bg;
