@@ -60,7 +60,7 @@
         if (q > -471 && q < 900) actor(c, S, M['bq:Tiger・ワンツー'].p[0].path(S), q, { ghost: q > -300 && q < -80 ? [2, 26, GHOST] : null });
         if (S.res === 'evade') return; const x1 = S.tx - d * S.tw * 0.35, y1 = S.G - S.th * 0.60; core(c, x1 + d * S.th * 0.13, y1 + S.th * 0.05, S.th * 0.34, m1, {}); ring(c, x1 + d * S.th * 0.1, y1, S.th * 0.42, m1, { flat: 0.42 }); if (m2 > 0) { core(c, x1 + d * S.th * 0.22, y1 + S.th * 0.06, S.th * 0.55, m2, { r: 2 }); ring(c, x1 + d * S.th * 0.16, y1, S.th * 1.0, m2, { flat: 0.42, wide: 0.9, life: 240 }); wind(c, S, x1 - d * h * 0.3, x1 + d * h * 1.9, S.G - S.th * 0.32, S.th * 0.55, msxEnv(m2, 0, 260, 30, 160), { n: 5, w: 0.06, col: '#ffd9a0' }); sparks(c, S, x1, y1, S.th, m2, { n: 10, dir: d > 0 ? -0.5 : Math.PI + 0.5, sp: 2.2 }); }
         if (live(S) && q > JAB + 500) dust(c, S, S.tx + S.rx(JAB + 500).x, S.th * 1.4, q - JAB - 480, { a: 0.9, flip: true }); } }],
-    se: [['leap', 'mb-p-leap', -7], ['one', 'mb-p-hit-m', -5, 1.15], ['wind', 'mb-p-swing-l', -8, 1.1], ['two', 'mb-p-hit-l', -2, 0.9], ['two', 'mb-p-kick-l', -6], ['land', 'mb-p-thud', -6]],
+    se: [['leap', 'mb-p-leap', -7], ['one', 'mb-p-hit-m', -5, 1.15], ['wind', 'mb-p-swing-l', -8, 1.1], ['two', 'mb-p-hit-l', -2, 0.9], ['two', 'mb-p-kick', -6], ['land', 'mb-p-thud', -6]],
   };
 
   // ---- かみつき: 口を大きく開けて横から飛びつき、上下の牙が敵をはさんで閉じる。かんだまま首を2度ふって、ぽいと放す ----
@@ -307,7 +307,7 @@
       p: [{ ...P0, t: [...(P0.t || []), 'bqtRamL', 'bqtRamW', ...need('star', 'ring', 'boltY', 'rock')],
         b: (c, S, q) => { P0.b(c, side(S, q), q); if (S.res === 'evade') return; const Z = S.th, ms = msOf(S, q), e = q - 600; star(c, S.tx, S.G - Z * 0.5, Z * 1.3, ms, { n: 8 }); strike(c, S, S.tx, S.G, Z * 2.4, e, { slow: 1.2 }); star(c, S.tx, S.G - Z * 0.5, Z * 1.5, e, { n: 8 }); },
         f: (c, S, q) => { P0.f(c, side(S, q), q); if (S.res === 'evade') return; const Z = S.th; core(c, S.tx - S.d * S.tw * 0.2, S.G - Z * 0.5, Z * 0.7, msOf(S, q)); if (q > 0 && q < 560) { ring(c, S.tx, S.G - Z * 0.5, Z * 1.2, msOf(S, q), { flat: 0.42 }); rocks(c, S, S.tx, S.G - 4, Z * 1.2, msOf(S, q), { n: 10, dir: -Math.PI / 2 + S.d * 0.6, sd: 61 }); } } }],
-      se: [['gather', 'x-tig-sky', -4], ['struck', 'x-tig-struck', -6], ['clad', 'mb-p-zap-run', -10, 0.8], ['pulse1', 'mb-p-zap', -10, 0.8], ['pulse2', 'mb-p-zap', -8, 0.92], ['pulse3', 'mb-p-zap', -6, 1.05], ['dash', 'mb-p-dash-l', -4, 1.3], ['hit', 'mb-p-needle', -4, 0.7], ['hit', 'mb-p-hit-l', -3], ['wall', 'mb-p-zap-run', -7, 0.9], ['burst', 'x-tig-boost', -4], ['land', 'mb-p-thud-l', -8]] };
+      se: [['gather', 'mb-x-tig-sky', -4], ['struck', 'mb-x-tig-struck', -6], ['clad', 'mb-p-zap-run', -10, 0.8], ['pulse1', 'mb-p-zap', -10, 0.8], ['pulse2', 'mb-p-zap', -8, 0.92], ['pulse3', 'mb-p-zap', -6, 1.05], ['dash', 'mb-p-dash-l', -4, 1.3], ['hit', 'mb-p-needle', -4, 0.7], ['hit', 'mb-p-hit-l', -3], ['wall', 'mb-p-zap-run', -7, 0.9], ['burst', 'mb-x-tig-boost', -4], ['land', 'mb-p-thud-l', -8]] };
   }
 
   // とどめの時、最後の一撃を当たりに重ねる技
