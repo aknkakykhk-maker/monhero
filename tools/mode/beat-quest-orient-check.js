@@ -6,7 +6,8 @@
 const { passTitle } = require('../boot/pass-boot');
 const http = require('http'), path = require('path'), fs = require('fs');
 const ROOT = path.resolve(__dirname, '..', '..'), A = process.argv.slice(2), opt = (k, d) => { const i = A.indexOf(k); return i >= 0 ? A[i + 1] : d; };
-const OUT = opt('--out', ''), CASES = opt('--cases', '390x844,320x568,844x390,568x320,390x844r,320x568r').split(','), PORT = 9950 + Math.floor(Math.random() * 40);
+const OUT = opt('--out', ''), SETS = { tate: '390x844,320x568', yoko: '844x390,568x320', rot: '390x844r,320x568r' }, CASES = opt('--cases', require('../ci/parts').pick(['tate', 'yoko', 'rot']).map((p) => SETS[p]).join(',')).split(','); // 台に分ける時は --part tate / yoko / rot(tools/ci/parts.js)
+let PORT = 0;
 if (OUT) fs.mkdirSync(OUT, { recursive: true });
 let chromium; try { ({ chromium } = require('playwright')); } catch (_) { try { ({ chromium } = require(path.join(ROOT, 'tools/node_modules/playwright'))); } catch (e) { console.log('SKIP: playwright が入っていない'); process.exit(0); } }
 const Z = require(path.join(ROOT, 'tools', 'boot', 'quiet-boot-seed'));
@@ -25,7 +26,7 @@ const SEED = () => {
 };
 let ng = 0; const lines = {};
 (async () => {
-  const srv = http.createServer((q, r) => { const f = path.join(ROOT, decodeURIComponent(q.url.split('?')[0])); if (!f.startsWith(ROOT) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { r.writeHead(404); return r.end(); } r.writeHead(200, { 'Content-Type': MIME[path.extname(f).toLowerCase()] || 'application/octet-stream' }); fs.createReadStream(f).pipe(r); }).listen(PORT);
+  const srv = http.createServer((q, r) => { const f = path.join(ROOT, decodeURIComponent(q.url.split('?')[0])); if (!f.startsWith(ROOT) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { r.writeHead(404); return r.end(); } r.writeHead(200, { 'Content-Type': MIME[path.extname(f).toLowerCase()] || 'application/octet-stream' }); fs.createReadStream(f).pipe(r); }).listen(0); await new Promise((ok) => srv.once('listening', ok)); PORT = srv.address().port;
   const br = await chromium.launch(fs.existsSync('/opt/pw-browsers/chromium') ? { executablePath: '/opt/pw-browsers/chromium' } : {});
   const run = async (name, part) => {
     const t0 = Date.now(), log = lines[`${name} ${part}`] = [], check = (t, ok, d = '') => { log.push(`${ok ? 'OK' : 'NG'}: ${name} ${t}${d ? ` — ${String(d).slice(0, 420)}` : ''}`); if (!ok) ng++; };
@@ -97,8 +98,8 @@ let ng = 0; const lines = {};
       await page.waitForSelector('[data-beat-quest-battle]', { timeout: 15000 }); await wait(3200);
       const hit = async (r) => { await page.evaluate(async (rt) => { const b = BEAT_QUEST_STORE.get().battle, now = beatQuestTurnNow(b), m = now.who === 'ally' ? b.members[now.i] : null; await beatQuestTurnDone({ judgments: { MARVELOUS: rt, GREAT: 6, MISS: 0 }, fullCombo: true, cleared: true, precise: 12 }, { turn: true, techId: m ? m.techs[0] : null }); }, r); };
       const who = () => page.evaluate(() => beatQuestTurnNow(BEAT_QUEST_STORE.get().battle)?.who);
-      // 結果の場面は、絵の用意を待ってから少し遅れて出る。出る前を「終わった」と読まないよう、出たのを見てから、消えるのを待つ
-      const sceneOver = async () => { const on = '[data-beat-quest-scene],[data-beat-quest-total]'; check('結果の場面が出る', await page.waitForSelector(on, { state: 'attached', timeout: 5000 }).then(() => true, () => false)); check('結果の場面が終わる', await page.waitForFunction((q) => !document.querySelector(q), on, { timeout: 12000 }).then(() => true, () => false)); };
+      // 結果の場面は、絵の用意を待ってから少し遅れて出る。出る前を「終わった」と読まないよう、出たのを見てから、消えるのを待つ。速さは見ていないので、混んだ台(4組同時)でも足りる長さにする(5秒では足りず、1回目だけ落ちた・2026-12-26)
+      const sceneOver = async () => { const on = '[data-beat-quest-scene],[data-beat-quest-total]'; check('結果の場面が出る', await page.waitForSelector(on, { state: 'attached', timeout: 25000 }).then(() => true, () => false)); check('結果の場面が終わる', await page.waitForFunction((q) => !document.querySelector(q), on, { timeout: 30000 }).then(() => true, () => false)); };
       for (const w of ['ally', 'foe']) { for (let k = 0; k < 5 && (await who()) !== w; k++) { await hit(30); await sceneOver(); await wait(1500); }
         await shot(`4-battle-${w}`); await audit(`戦い(${w === 'ally' ? '味方の番' : '敵の番'})`); await scrolls(`戦い(${w === 'ally' ? '味方の番' : '敵の番'})`); }
       if (await cl('[data-bq-battle-effect]')) { await wait(500); await shot('5-effect'); await audit('戦い(効果の窓)'); await scrolls('戦い(効果の窓)'); check('効果の窓を指で閉じる', await tap('[data-bq-notes-sheet] [data-mh-back]')); await wait(500); check('効果の窓が閉じた', await page.evaluate(() => !document.querySelector('[data-bq-notes-sheet]'))); }

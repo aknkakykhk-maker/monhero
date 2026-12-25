@@ -96,6 +96,10 @@ for (const n of [1, 2, 3, 4, 5, 8]) {
   const lp = rc.localParts(all), vc = 'browser/visual-compare-check.js';
   ck('手元で同時に回す時も CI と同じ小分け。撮り比べは全部を回す時だけ分ける・秒数の表を作り直す回は分けない', same(lp.filter(c => !c.startsWith(vc)), e.filter(c => !c.startsWith(vc))) && lp.includes(vc) === all.includes(vc) && !lp.includes(`${vc} --part tate`) && same(rc.localParts(all, { saveTimes: true }), all) && same(rc.localParts(all, { areas: ['all'] }), e));
   ck('同じポートの検査を見落とさない(短い名前で受けていても)', same(rc.portsOf("const P = Number(process.env.PORT) || 8951, server = 1;"), [8951]) && same(rc.portsOf("const PORT = Number(process.env.CARD_PORT) || 8951;"), [8951]) && rc.portsOf('const wait = opts.timeout || 8000;').length === 0);
+  {
+    const pair = ['battle/sorashido-copy-predict-browser-check.js', 'battle/sorashido-copy-predict-classic-browser-check.js'], lanes = rc.planLanes([...pair, ...all.slice(0, 40)], 4, {}).lanes;
+    ck('ほかの検査を読んで動く入口は、読む先と同じ組に入る(同じポートを取り合わない)', lanes.some(l => pair.every(c => l.commands.includes(c))));
+  }
   ck('元から落ちる一覧にある検査は分けない', same(expand([whole[0]], new Set(whole)), [whole[0]]));
 }
 // 直近の実績から分ける。古い表に無い重い検査も、初めから別の台へ行く
@@ -137,6 +141,10 @@ for (const n of [1, 2, 3, 4, 5, 8]) {
   const good = [mk(1, ['a-check.js', 'c-check.js']), mk(2, ['b-check.js', 'd-check.js'])];
   const r = merge(good, 2);
   ck('まとめ: 揃って通れば問題なし・結果は4本', !r.problems.length && !r.bad.length && r.merged.results.length === 4, r.problems.join(' / '));
+  {
+    const { droppedLine } = require('./wide-checks-merge'), of = (n) => droppedLine(merge(good.map(g => ({ ...g, shard: { ...g.shard, dropped: n } })), 2).merged);
+    ck('まとめ: 上限で回さなかった本数を PR の結果に出す(多ければ警告・無ければ出さない・合否は変えない)', /^::warning::.*340 本/.test(of(340)) && /^::notice::.*12 本/.test(of(12)) && of(0) === '' && droppedLine(r.merged) === '');
+  }
   ck('まとめ: 1台の結果が無い → 問題', merge([good[0]], 2).problems.some(p => /2\/2 台目の結果が無い/.test(p)));
   ck('まとめ: 漏れ → 問題', merge([mk(1, ['a-check.js']), good[1]], 2).problems.some(p => /漏れ: c-check/.test(p)));
   ck('まとめ: 重複 → 問題', merge([mk(1, ['a-check.js', 'b-check.js', 'c-check.js']), good[1]], 2).problems.some(p => /重複: b-check/.test(p)));

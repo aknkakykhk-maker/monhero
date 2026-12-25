@@ -35,6 +35,8 @@ const hasFfmpeg=()=>spawnSync(FFMPEG,['-version'],{encoding:'utf8'}).status===0;
 // 曲 → 音源ファイル(ゲームが鳴らす BGM_TRACKS の src)
 const songAudio=play=>{
   const src={};for(const m of play.parts.matchAll(/\{\s*id:\s*'([^']+)'[^{}]*?src:\s*'([^']+)'/g))if(!src[m[1]])src[m[1]]=m[2];
+  // 新曲の音源は、曲ファイル(rhythm-charts/<曲>.js)から組み立てのときに足される。部品には無いので、ここでも足す
+  for(const [,meta] of require('./song-files/tracks').additions())if(meta.audio&&!src[meta.bgmTrackId])src[meta.bgmTrackId]=meta.audio.src;
   const ids=new Set(play.RHYTHM_DEMO_SONG_IDS||[]);const out={};
   for(const song of play.RHYTHM_SONGS||[]){
     if(!ids.has(song.songId))continue;
