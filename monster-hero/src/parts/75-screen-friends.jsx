@@ -50,7 +50,7 @@ function FriendNowArt({ view, favorite = null, big = false }) {
   const mons = (view.mons.length ? view.mons : [favorite]).map((id) => (id ? ALL_PLAYER_MONSTERS[id] : null)).filter(Boolean).slice(0, big ? 4 : 3);
   return <span className={`fn-art${mons.length > 1 ? ' many' : ''}`}>{mons.map((mon, i) => <RfbArt key={`${mon.id}-${i}`} src={big ? mon.imgUrl || mon.iconUrl : monsterSmallIconUrl(mon)} maxHeight={big ? 136 : 64} className="mon"/>)}</span>;
 }
-// 「いまの状態をフレンドに見せる」(2026-11-08 社長・既定は入)。34 の FRIEND_PRESENCE_SHOW_KEY に保存し、次の知らせから反映する
+// 「いまの状態をフレンドに見せる」(2026-11-08 社長・既定は入)。34 の FRIEND_PRESENCE_SHOW_KEY に保存し、すぐ1回送り直す
 function FriendPresenceShowSetting() {
   const [on, setOn] = React.useState(true);
   React.useEffect(() => { let alive = true; (async () => { try { const v = await storeGet(FRIEND_PRESENCE_SHOW_KEY, true); if (alive) setOn(v !== false); } catch {} })(); return () => { alive = false; }; }, []);
@@ -58,7 +58,7 @@ function FriendPresenceShowSetting() {
     <div className={SCREEN_PANEL_CLASS} data-friend-presence-setting>
       <label className="flex items-center justify-between gap-2 text-[12px] font-black text-white">
         <span>いまの状態をフレンドに見せる</span>
-        <input type="checkbox" checked={on} onChange={(e) => { const v = e.target.checked; setOn(v); try { storeSet(FRIEND_PRESENCE_SHOW_KEY, v, false); } catch {} }}/>
+        <input type="checkbox" checked={on} onChange={(e) => { const v = e.target.checked; setOn(v); friendsSetPresenceShow(v); }}/>
       </label>
       <p className="mt-1 text-[11px] font-bold leading-relaxed text-slate-400" style={JA_WRAP_STYLE}>{jaWrap('遊んでいる曲や、育てているモンスターも見えます。')}<br/>{jaWrap('切にすると、「ログイン中」とだけ出ます。')}</p>
     </div>);
