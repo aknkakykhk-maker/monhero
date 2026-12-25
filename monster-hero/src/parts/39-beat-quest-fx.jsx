@@ -116,6 +116,14 @@ const BeatQuestFxTrialPanel = ({ canLoop, onLoop }) => {
 // 物語の敵の技に要る組の絵(名前の表に無いので、ここで足す)
 const beatQuestFxSets = (b) => { const L = new Set(['acts']), el = beatQuestElOf(b.foe.sp), T = beatQuestStoryFoeOriginals(b.bossId, b.foe.sp, b.foe.kind) || []; T.forEach((t) => { const a = beatQuestFxActOf(b.foe.sp, t.name, 'bq-story-', el), s = a && BATTLE_FX_BOOST_ELEM_SETS[a.act]; if (s) L.add(s); }); T.forEach((t) => { const a = beatQuestFxActOf(b.foe.sp, t.name, 'bq-story-', el), w = beatQuestFxWhat(a.act, t.name); if (w.wet) L.add('water'); battleFxBoostWhatSets(w.k).forEach((n) => L.add(n)); }); [...b.members, b.foe].forEach((m) => (m.techs || []).forEach((id) => { const t = beatQuestTechById(m.sp, id, m), a = t && beatQuestFxActOf(m.sp, t.name, t.id, beatQuestElOf(m.sp)); if (a) battleFxBoostWhatSets(battleFxBoostWhatOf(a.act, t.name).k).forEach((n) => L.add(n)); })); return [...L]; };
 
+// 弾む大きさの上限: 出た瞬間の大きい字が、画面の端で切れない倍率。text … これから出す字(測る時だけ入れて、元へ戻す)
+//   置き場所と、大きくなる中心(transform-origin)から、左右それぞれに入る倍率を出して小さい方を使う。画面を横に回した器でも同じに測る
+const beatQuestPopFit = (root, el, z, text = null) => {
+  if (!el) return z; const keep = el.textContent; if (text !== null) el.textContent = text;
+  const R = beatQuestCoachRectOf(root), r = beatQuestCoachRectOf(el), o = parseFloat(getComputedStyle(el).transformOrigin), w = el.offsetWidth, k = w > 0 ? o / w : 0.5; if (text !== null) el.textContent = keep;
+  if (!(r.width > 0) || !(R.width > 0)) return z; const pad = 8 + r.height * 0.06, ox = r.left + r.width * k; // pad … ふちの太さと、当たりの揺れの分
+  return Math.max(1, Math.min(z, k > 0.01 ? (ox - R.left - pad) / (r.width * k) : 9, k < 0.99 ? (R.left + R.width - pad - ox) / (r.width * (1 - k)) : 9));
+};
 const beatQuestFxStart = (G, park, { root, ally, sp, colors, tech, id, el, big, crit, all, rate, ko }) => {
   const S = G.S, r = BATTLE_FX_BOOST.renderer, born = performance.now(); if (!S || !r || r.dead || !BATTLE_FX_BOOST.shown) return null;
   const kind = beatQuestFxActOf(sp, tech, id, el); if (!kind) return null; // 変身する子(フロリエル)は、今までの専用の場面
@@ -181,7 +189,7 @@ const beatQuestFxStart = (G, park, { root, ally, sp, colors, tech, id, el, big, 
   } };
   if (ko) beatQuestFxKo({ foeImg, root, move, hit, boom });
   // 数字と「CRITICAL!」「パーフェクト!」: 当たった瞬間に大きく出て、弾んで止まる(scale だけを動かし、置き場所の transform には触れない)
-  const pop = (num, len = 3) => { const z = Math.min([1.35, 1.5, 1.65, 1.7][ally ? tier : 2], len > 3 ? 1.22 : 9); move(num, [{ opacity: 0, scale: String(z) }, { opacity: 1, scale: String(z), offset: 0.01 }, { opacity: 1, scale: '.86', offset: 0.36, easing: 'ease-out' }, { opacity: 1, scale: '1.12', offset: 0.6 }, { opacity: 1, scale: '1' }], { duration: unique ? 340 : 260, delay: hit, easing: 'cubic-bezier(.5,0,.7,.4)' }); move(root.querySelector('.critlbl'), [{ opacity: 0, scale: '1.8', translate: '-20px 0' }, { opacity: 1, scale: '.92', translate: '0 0', offset: 0.5 }, { opacity: 1, scale: '1', translate: '0 0' }], { duration: 300, delay: hit + 110, easing: 'ease-out' }); };
+  const pop = (num, text) => { const lbl = root.querySelector('.critlbl'), z = beatQuestPopFit(root, num, [1.35, 1.5, 1.65, 1.7][ally ? tier : 2], text), z2 = beatQuestPopFit(root, lbl, 1.8); move(num, [{ opacity: 0, scale: String(z) }, { opacity: 1, scale: String(z), offset: 0.01 }, { opacity: 1, scale: '.86', offset: 0.36, easing: 'ease-out' }, { opacity: 1, scale: String(Math.min(1.12, z)), offset: 0.6 }, { opacity: 1, scale: '1' }], { duration: unique ? 340 : 260, delay: hit, easing: 'cubic-bezier(.5,0,.7,.4)' }); move(lbl, [{ opacity: 0, scale: String(z2), translate: z2 < 1.8 ? '0 0' : '-20px 0' }, { opacity: 1, scale: '.92', translate: '0 0', offset: 0.5 }, { opacity: 1, scale: '1', translate: '0 0' }], { duration: 300, delay: hit + 110, easing: 'ease-out' }); };
   return { pop, hit, end, tier, anims, se: beatQuestFxSe({ heard: se, what, lv: ally ? tier : all ? 2 : 1, ally, all, crit: wantCrit, ko, hit, boom, hits, n: 1 + (G.seq % 2) }), stop() { undo(); try { S.halt(); } catch (e) {} park(); } };
 };
 // とどめ: 最後の一撃 → 止まって震える → 砕ける(絵は同じ面に描く)→「撃破!」が大きく出る。白い全画面の点滅は使わない(光るのは敵の体だけ)
