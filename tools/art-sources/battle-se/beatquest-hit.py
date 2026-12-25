@@ -43,12 +43,12 @@ class S:
         return s
     def room(s, sec=.35, wet=.12, lo=300, hi=5000):
         n = int(sec * SR); ir = filt(s.R.normal(size=n) * np.exp(-np.arange(n) / SR / (sec / 5)), lo, hi); ir[:int(.01 * SR)] = 0; ir /= np.sqrt((ir ** 2).sum()); N = len(s.x) + n; s.x += wet * np.fft.irfft(np.fft.rfft(s.x, N) * np.fft.rfft(ir, N), N)[:len(s.x)]; return s
-    def out(s, loud=-15, drive=1.6, top=.89):
+    def out(s, loud=-15, drive=1.6, top=.89, m0=0, end=.05): # m0 = 大きさを測り始める時刻(だんだん大きくなる音は、いちばん大きい所で測る) / end = 終わりの消え方の長さ
         if ONLY and not s.name.startswith(ONLY): return
         x = filt(s.x, 60); x /= np.abs(x).max(); d = drive
-        meas = lambda y: 10 * np.log10((filt(y[:int(.3 * SR)], 300) ** 2).mean() + 1e-12)
+        meas = lambda y: 10 * np.log10((filt(y[int(m0 * SR):int((m0 + .3) * SR)], 300) ** 2).mean() + 1e-12)
         for _ in range(24): # 山を超えずに、決めた大きさへ届くまで、少しずつつぶす
-            y = np.tanh(x * d) / np.tanh(d) * top; y = fade(y, 0, .05)
+            y = np.tanh(x * d) / np.tanh(d) * top; y = fade(y, 0, end)
             if meas(y) >= loud or d > 5: break
             d *= 1.12
         y *= min(1, 10 ** ((loud - meas(y)) / 20)); LOG[s.name] = (round(meas(y), 1), round(float(np.abs(y).max()), 2), round(d, 2))
@@ -166,6 +166,36 @@ s = S('h-piko-l', .65, 312); s.tone(0, 932, .08, .07, 0, .001, sq).tone(.07, 139
 # ---- 根・つる: 「ビシッ、ミシミシ」。しなる木 ----
 s = S('h-root-s', .45, 321); s.noise(0, .05, .008, 1800, 7000, 1).rec(B + 'wood_breaking_04', 0, 0, .9).rec(B + 'wood_hit_01', 0, -4, 1.3).sweep(-.03, .12, .06, 1500, 5000, -7); s.out(-17.3, 1.5)
 s = S('h-root-l', 1.0, 322); s.noise(0, .06, .01, 1500, 6000, 1).rec(B + 'wood_breaking_04', 0, 0, .65).rec(B + 'wood_breaking_03', .04, -1, .7).rec('100-cc0-metal-and-wood-sfx/wood_cracking_02', .12, -4, .9).rec(B + 'wood_hit_03', 0, -3, .9).rec(B + 'wood_falling_01', .2, -8, .9); s.room(.4, .1).out(-14.3, 1.8)
+# ==== ボスの、動きを作り直した技だけの音 ====
+# ---- 掌打(第10話 大岩のペザンテ): h-palm-in = 溜め(岩がきしむ)→ 掌が目の前へ迫る風のうなり。当たりの 1440ms 前に始まり、掌が画面いっぱいで止まる所(170ms 前)で、ぷつりと切れる ----
+s = S('h-palm-in', 1.27, 401); D = 1.27; W0 = .80 # W0 = 正面の場面に変わる所(当たりの 640ms 前)
+for q in range(6): s.rec(B + f'rock_falling_0{(8, 5, 4, 8, 6, 5)[q]}', .02 + .12 * q, -15 - q % 2 * 3, .42 + .05 * q, lp=2600, dur=.3)
+s.noise(0, .95, .6, 120, 620, -13, .25, lambda u: .55 + .45 * np.sin(2 * np.pi * 17 * u + 3 * np.sin(2 * np.pi * 3 * u))).tone(.34, lambda u: 90 + 150 * (u / .5) ** 2, .5, 9, -17, .2, (1, .7, .5, .35, .2))
+grow = lambda u: .03 + .97 * np.clip(u / (D - W0), 0, 1) ** 2.4
+s.sweep(W0, D - W0, 9, 260, 1500, 0, .004, 1.7, lambda u: grow(u) * (.8 + .2 * np.sin(2 * np.pi * (16 + 30 * u) * u))).sweep(W0, D - W0, 9, 900, 3400, -7, .004, 1.35, grow).sweep(W0, D - W0, 9, 130, 480, -2, .004, 1.6, grow)
+s.out(-15.5, 1.3, .8, D - .3, .012)
+# ---- h-palm-l = いちばん重い1発。岩が割れて、大小の石がころがって止まる ----
+s = S('h-palm-l', 2.0, 402); s.noise(0, .07, .014, 700, 4200, 5).noise(0, .16, .035, 320, 1300, 5).rec(SF + 'hit_02', 0, 1, .5, lp=3000).rec(F + 'cannon_05', 0, 0, .62, lp=2600, dur=.5).rec(B + 'rock_breaking_01', 0, 0, .46, hp=130, lp=2400, dur=.7).rec(SF + 'slam_03', 0, 0, .6, hp=70, lp=1200).rec('explosion-0/explosion', 0, -5, .7, lp=1500, dur=.9).tone(0, lambda u: 62 + 170 * np.exp(-u / .045), .8, .2, -1, harm=(1, .7, .55, .4, .25)).noise(0, .7, .15, 180, 900, 0).rec(B + 'rock_breaking_01', .11, -4, .62, hp=200, lp=2600, dur=.6)
+for q in range(20): z = q / 19; s.rec(B + f'rock_falling_0{(4, 8, 5, 6, 2)[q % 5]}', .2 + 1.35 * z ** .85 + .04 * s.R.random(), 1 - 14 * z - 3 * s.R.random(), .5 + .35 * z + .3 * s.R.random(), lp=6000, dur=.35)
+s.room(1.0, .16, 140, 2400).out(-9.4, 2.4, .95, 0, .2)
+# ---- 大きなモッチーの丸い3技: もちっとつぶれて、ぽよんと弾む。体の大きさで、高さ・長さ・重さを変える(puni = いつもの大きさ / dosu = 1.8倍 / goro = 転がって当たる / oti = 空から落ちて押しつぶす) ----
+#   push = つぶれ切るまで・up = 弾んで離れる時刻・lo/hi = つぶれた時と、弾んだ時の音の高さ
+def maru(s, t, f, lo, hi, push, up, dec, db=0, harm=(1, .6, .4, .25, .12), wob=.06, vr=9):
+    g = lambda u: lo + (f - lo) * (1 - np.clip(u / push, 0, 1)) ** 1.6 + (hi - lo) * np.clip((u - up) / .11, 0, 1) ** .7; n = dec * 4
+    return s.tone(t, g, n, dec, db, .005, harm, wob, vr)
+s = maru(S('h-puni-s', .7, 411), 0, 620, 260, 560, .05, .15, .12, 0, (1, .4, .2, .08), .05, 12); s.rec(B + 'hit_08', 0, -5, .95, lp=1700).rec(W + 'slime_16', 0, -3, .85, lp=2800).noise(0, .1, .02, 320, 1300, -5, .003).rec(SF + 'plop_02', .15, -5, 1); s.out(-16, 1.4)
+s = maru(S('h-puni-l', 1.1, 412), 0, 540, 205, 490, .06, .2, .18, 0, (1, .45, .22, .1), .06, 10); s.rec(B + 'hit_08', 0, -3, .75, lp=1600).rec(B + 'hit_06', 0, -7, .8, lp=1300).rec(W + 'slime_16', 0, -2, .7, lp=2600).noise(0, .18, .035, 260, 1100, -4, .004).rec('break-pumpkin/pumpkin_break_01', .01, -7, .75, lp=2200).rec(SF + 'plop_02', .2, -3, .8).rec(SF + 'spring_07', .2, -11, .9, lp=2800); s.room(.3, .07, 250, 2000).out(-13.6, 1.7)
+s = maru(S('h-dosu-s', .95, 421), 0, 250, 88, 190, .08, .19, .2, -2, (1, .85, .7, .5, .35, .2), .07, 6); s.rec(B + 'hit_06', 0, 1, .46, lp=1100).rec(F + 'cannon_02', 0, -3, .7, lp=900, dur=.45).rec(W + 'slime_16', 0, -7, .38, lp=1600).noise(0, .4, .09, 170, 760, 1, .005).rec(SF + 'plop_02', .19, -9, .42); s.out(-14.4, 1.9)
+s = maru(S('h-dosu-l', 1.8, 422), 0, 215, 66, 140, .11, .27, .36, -3, (1, .9, .8, .65, .5, .35, .25, .15), .08, 4.2); s.rec(B + 'hit_06', 0, 2, .36, lp=1100).rec(F + 'cannon_02', 0, 0, .52, lp=900, dur=.9).rec(SF + 'slam_02', 0, -2, .6, lp=1300).noise(0, 1.1, .26, 170, 720, 2, .005, lambda u: .62 + .38 * np.cos(2 * np.pi * 10 * u)).rec(W + 'slime_16', .01, -5, .3, lp=1500).rec('break-pumpkin/pumpkin_break_01', .02, -6, .38, lp=1400).rec(SF + 'plop_02', .27, -5, .36).tone(0, lambda u: 52 + 90 * np.exp(-u / .06), .9, .22, -2, harm=(1, .7, .5, .35, .2)) # 雑音のゆれ = 地面のふるえ
+for q in range(8): s.rec(B + f'rock_falling_0{(4, 8, 5, 6, 4, 8, 5, 4)[q]}', .14 + .12 * q, -8 - 1.6 * q, .7, lp=4500, dur=.3) # 地面がゆれて、小石がはねる
+s.room(.6, .12, 150, 1500).out(-10.2, 2.2, .93)
+s = S('h-goro-s', .5, 431); s.rec(B + 'hit_08', 0, 0, .95, lp=2200).noise(0, .12, .022, 350, 1900, 0, .002).tone(0, lambda u: 250 + 260 * np.exp(-u / .03), .3, .06, -1, .003, (1, .5, .3, .15)).rec(W + 'slime_16', 0, -7, 1, lp=3000)
+for q in range(4): s.noise(.05 + .055 * q, .05, .012, 260, 1100, -8 - 3 * q, .004) # 回りながら抜ける「ゴロロ」
+s.out(-16.4, 1.5)
+s = S('h-goro-l', .9, 432); s.rec(B + 'hit_08', 0, 0, .7, lp=1800).noise(0, .2, .04, 260, 1400, 0, .003).tone(0, lambda u: 210 + 620 * np.clip(u / .3, 0, 1) ** .75, .7, .17, 0, .005, (1, .4, .2, .08), .05, 13).sweep(.03, .4, .14, 600, 2600, -8, .05).rec(SF + 'spring_07', .02, -10, 1, lp=3000); s.out(-14.8, 1.6) # はね上げる「ボヨーン」
+s = maru(S('h-oti-l', 1.8, 441), 0, 330, 92, 215, .09, .16, .24, -1, (1, .8, .7, .55, .4, .25), .07, 6.5); s.noise(0, .05, .009, 700, 3600, 0).rec(SF + 'slam_03', 0, 0, .75, hp=70, lp=1500).rec(B + 'hit_06', 0, 0, .45, lp=1300).rec(B + 'rock_breaking_01', .015, -4, .6, hp=160, lp=2200, dur=.5).noise(0, .5, .11, 170, 820, 0).tone(0, lambda u: 66 + 150 * np.exp(-u / .04), .6, .15, -2, harm=(1, .7, .5, .3)).rec(W + 'slime_16', .02, -6, .5, lp=2200)
+for q in range(11): s.rec(B + f'rock_falling_0{(4, 8, 5, 6, 2, 8, 4, 5, 6, 4, 8)[q]}', .12 + .085 * q + .04 * s.R.random(), -6 - 1.2 * q, .7 + .4 * s.R.random(), lp=5500, dur=.3)
+s.room(.6, .13, 160, 2200).out(-10.4, 2.2, .93, 0, .1)
 # ==== 守りの音: どれも同じ小さな「ポゥン」(玉が受けた合図)に、受けた物のきめを足す。技の音より後ろ・小さく鳴らす ====
 def orb(s, db=0): return s.tone(0, lambda u: 880 + 190 * np.exp(-u / .02), .45, .09, db, .006, (1, .15, .05), .012, 9)
 s = orb(S('g-bolt', .5, 81), -9); s.crackle(.015, .36, 30, 0, 2600, 2.2, 1.1, 6).noise(.01, .3, .1, 2500, 7500, -6, .01, lambda u: (np.sin(2 * np.pi * 60 * u) > .2) * 1.0).out(-21, 1.1)        # はじけて散る
