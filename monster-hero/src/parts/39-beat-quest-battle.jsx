@@ -1619,7 +1619,7 @@ const BeatQuestPolishField = ({ b, pred, fp, active, icons, wide }) => {
   const next = fp && !b.over ? <div data-beat-quest-foe-next className={`bqp-next${foeTurn ? ' now' : ''}`}>
         {aim ? (typeof BeatQuestFace === 'function' ? <BeatQuestFace m={aim} size={32} /> : <img src={beatQuestFaceSrc(aim.sp)} alt="" />) : <em className="all">全員</em>}
         <div><small>{foeTurn ? '敵の攻撃' : <span>次の<i>敵の</i>攻撃</span>}<BeatQuestDanPips d={fp.dan} /></small><b>{fp.t.name}</b></div>
-        <strong data-beat-quest-aim>−{fp.lo < fp.v ? `${fp.lo}〜${fp.v}` : fp.v}</strong>
+        <strong data-beat-quest-aim style={{ '--n': `${fp.lo < fp.v ? `${fp.lo}〜` : ''}${fp.v}`.length + 1 }}>−{fp.lo < fp.v ? `${fp.lo}〜${fp.v}` : fp.v}</strong>
       </div> : null;
   const foeStage = beatQuestFoeStageOf(b.foe); // 山場の敵の見せ方(39-beat-quest-foe-look.jsx)。無い敵は今までの絵
   const stack = !foeTurn && !wide; // 縦の味方の番は、左上の札の列の続きに置く
@@ -2934,6 +2934,7 @@ body[data-bq-scene-over] :is(.mhbq-coach-ring,.mhbq-coach-bubble){visibility:hid
 .mhqs.bqp .ui .foe .hp{left:12px;right:12px;top:calc(69px + var(--mh-sa-top,0px));bottom:auto;height:18px;border-radius:0;background:#2b1d12;border:3px solid #c9a56a;box-shadow:0 2px 4px #0009}
 .mhqs.bqp .hit-readout{left:auto!important;right:3cqw;top:58%!important;display:grid;transform:translateY(-50%)!important;justify-items:end;text-align:right;gap:6px}
 .mhqs.bqp .hit-readout .num,.mhqs.bqp.bqcrit .hit-readout .num,.mhqs.bqp.bqcrit.bqsuper .hit-readout .num{font-size:min(30cqw,calc(128cqw / var(--bqp-n)),34cqh);line-height:.9;-webkit-text-stroke-width:.09em;paint-order:stroke;text-shadow:0 .05em 0 #985723,0 .09em 0 #221625;animation:bqpNum 1.05s 1.35s both}
+@supports ((background-clip:text) or (-webkit-background-clip:text)){.mhqs.bqp.bqcrit.bqsuper .hit-readout .num{text-shadow:none;-webkit-text-stroke-width:0;filter:drop-shadow(.04em 0 0 #261b40) drop-shadow(-.04em 0 0 #261b40) drop-shadow(0 .04em 0 #261b40) drop-shadow(0 -.04em 0 #261b40) drop-shadow(0 .05em 0 #613167)}} /* スーパーは字の中が透けて虹が見える作り。金色用の影や、字の内側まで塗るふちの線を付けると、虹が隠れる。ふちは外側だけに付ける */
 .mhqs.bqp .hit-readout .num::after{display:none!important}
 .mhqs.bqp:not(.ko) .foe img.art.hit{animation:bqpKnock .55s 1.35s ease-out both}
 @keyframes bqpKnock{0%{transform:none}10%{transform:translate(9%,-4%) rotate(7deg) scale(.9);filter:brightness(2.6) saturate(.2)}30%{transform:translate(5%,-2%) rotate(3deg) scale(.96);filter:none}55%{transform:translate(-2%,1%)}100%{transform:none}}

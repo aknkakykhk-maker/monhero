@@ -85,7 +85,7 @@ const msxFxRenderer = (canvas, W, H, keep = false) => {
         this.v(X0, Y0, u0, v0, al); this.v(X1, Y1, u1, v0, al); this.v(X2, Y2, u1, v1, al); this.v(X0, Y0, u0, v0, al); this.v(X2, Y2, u1, v1, al); this.v(X3, Y3, u0, v1, al);
       };
       if (R.t && !s) for (const t of R.t) one(t[0], t[1], t[2], t[3]); else one(0, 0, 1, 1);
-      const o = this.bare ? null : R.on; if (o && !o.off) { const [a0, b0, a1, b1] = s || [0, 0, 1, 1]; if (o.gx >= a0 && o.gx < a1 && o.gy >= b0 && o.gy < b1) { const zx = w / (a1 - a0), zy = h / (b1 - b0); this.img(o.k, x + (o.x - a0) * zx, y + (o.y - b0) * zy, o.w * zx, o.h * zy); } }
+      const o = this.bare ? null : R.on; if (o && !o.off) { const [a0, b0, a1, b1] = s || [0, 0, 1, 1]; if (o.gx >= a0 && o.gx < a1 && o.gy >= b0 && o.gy < b1) { const zx = w / (a1 - a0), zy = h / (b1 - b0); this.img(o.lit && o.lit[1] === o.k && this.tint >>> 24 === 255 && map.has(o.lit[0]) ? o.lit[0] /* 1色で光らせる時は、体と重なる所を抜いた絵。重なった所だけ2度光って、四角い切れ目に見えるのを防ぐ */ : o.k, x + (o.x - a0) * zx, y + (o.y - b0) * zy, o.w * zx, o.h * zy); } }
     },
     // 絵 k を描く時に、いつも一緒に重ねる絵 o をひも付ける(手に持った武器)。o = { k, x, y, w, h … k の絵に対する割合の場所, gx, gy … 握る所。絵の一部だけを描く時は、握る所が入っている時だけ重ねる }
     join(k, o) { const R = map.get(k); if (R && map.has(o.k)) R.on = o; },

@@ -1,0 +1,4 @@
+#!/bin/bash
+# all8.sh 写し 出力 時刻 大きさ [dpr] … 担当の8技を、1つずつ別のブラウザで同時に4本まで撮る
+S=/tmp/claude-0/s/392609511063/scratchpad; mkdir -p $S/w/$2; T="${ONLY:-2 草原の超モッチ砲|2 親分ローリンモッチ|2 親分超ローリン}"
+printf '%s\n' "${T//|/$'\n'}" | xargs -P 4 -L1 bash -c 'SITE='$S'/site/'$1' timeout 200 node '$S'/t/q.js --steps --dpr '${5:-1}' --size '$4' --at="'$3'" --at "'$3'" --out '$S'/w/'$2' --eps $0 --tech $1 --judge '${J:-bad}' 2>&1 | grep -vE "^1本 エラー0" | cut -c1-240'

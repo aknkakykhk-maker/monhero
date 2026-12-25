@@ -7,8 +7,8 @@
 //   (node tools/run-checks.js --changed の最後にも同じ1行が出る)
 //
 // 【決まり】(2026-11-11 社長「トークンを無駄に使わない仕組み」案D。本文は docs/rules/REVIEW_GATE.md)
-// ミハリの確認が要るのは、①保存データ ②ランキング・Supabase ③新機能 に関わる変更だけ。
-// 「要る」は2つ(2026-12-05 r1205-049): マージの前に必須(保存データ・ランキング・値段・公開の印を真にする)/
+// ミハリの確認が要るのは、①保存データ ②ランキング・Supabase ③新機能 ④サクセスと共用の舞台(2026-12-26) に関わる変更だけ。
+// 「要る」は2つ(2026-12-05 r1205-049): マージの前に必須(保存データ・ランキング・値段・公開の印を真にする・共用の舞台の部品)/
 //   印を切って先にマージ可(新しい部品を足しただけ。ミハリは main で確かめ、OK で印を入れる小さな PR)。
 // それ以外(表示のずれ・文言・絵の差し替え・検査や資料だけ)は、部の run-checks.js --changed が通ればミハリを待たない(見た目が変わる物は社長に写真を見せる・r1222-008)。
 // ・Edge Function(supabase/functions/)だけの変更は、マージしても本番が変わらない(本番は配ったときの固定の版を読む)ので、
@@ -167,13 +167,15 @@ function judge({ base } = {}) {
   //   その間に main が進んで取り込み直しを繰り返した(#8865 は64分)。
   //   マージの前に必須(mergeNeed): 保存データ・ランキング・値段・公開の印を真にする(=本番に出す)変更
   //   先にマージ可(postNeed): 新しい部品を足しただけ(印は切ったまま)。印を真にする行が同じ PR にあれば、上のマージの前に必須になる
-  const mergeNeed = save.length + rank.length + feature.length > 0;
+  // ④ 公開中のサクセスの試合と、ビートクエストが共用する舞台の部品(2026-12-26 窓口の決め)。技のデータ(bout-moves)は知らせるだけ
+  const stage = files.filter(f => STAGE_PART_RE.test(f));
+  const mergeNeed = save.length + rank.length + feature.length + stage.length > 0;
   const postNeed = !mergeNeed && flagOff.length > 0;
   const need = mergeNeed || postNeed || edge.length > 0;
   // 確認のモデル(docs/rules/MODEL_ROUTING.md): 新しい画面・公開の印 → 要所のモデルで最終確認 / 保存・ランキング → 設計のモデル / ほか → 検査のモデル
   const model = !need ? '' : final ? 'claude-opus-5-6' : (save.length || rank.length || edge.length) ? 'claude-opus-5-6' : 'claude-sonnet-5-6';
   if (mergeNeed) { feature.push(...flagOff); flagOff.length = 0; } // マージの前に見るなら、足した部品も一緒に見る
-  return { need, mergeNeed, postNeed, save, rank, feature, flagOff, edge, final, model, look: files.filter(f => LOOK_FILE_RE.test(f)), shared: files.filter(f => SHARED_STAGE_RE.test(f)), files: files.length, base: ref };
+  return { need, mergeNeed, postNeed, save, rank, feature, stage, flagOff, edge, final, model, look: files.filter(f => LOOK_FILE_RE.test(f)), shared: files.filter(f => SHARED_STAGE_RE.test(f)), files: files.length, base: ref };
 }
 
 // 見た目に関わるファイル。本当に変わったかは作り手が前後を見て決める(2026-12-22 r1222-008 社長「全部見る」)
@@ -183,8 +185,9 @@ function lookLine(r) {
   return `見た目: 関わるファイルに触れている(${r.look.slice(0, 3).map(f => path.basename(f)).join('・')}${r.look.length > 3 ? ` ほか ${r.look.length - 3}` : ''})。画面の見た目や文が変わるなら、小さい直しでも、マージの前に前後の写真を窓口へ送り社長の OK をもらう。変わらないなら PR にそう書いて待たない(docs/rules/REVIEW_GATE.md)`;
 }
 
-// 公開中のサクセスの試合と、公開前のビートクエストの両方が使う舞台のファイル。要否は変えず、知らせるだけ(2026-12-26)。
+// 公開中のサクセスの試合と、公開前のビートクエストの両方が使う舞台のファイル(2026-12-26)。どれに触れても知らせ、舞台の部品はミハリも「マージの前に必須」。
 // ビートクエストの直しのつもりで #10929 が触り、公開中のサクセスにも出る事が gate の出力から分からなかった
+const STAGE_PART_RE = /^monster-hero\/src\/parts\/56-monsuc-(boutfx-[\w-]+|bout-se)\.jsx$/;
 const SHARED_STAGE_RE = /^monster-hero\/(src\/parts\/56-monsuc-(boutfx-[\w-]+|bout-se)\.jsx|data\/bout-moves\/(?!beat-quest-)[\w-]+\.js)$/;
 function sharedLine(r) {
   const s = r.shared || [];
@@ -194,14 +197,15 @@ function sharedLine(r) {
 const format = (r) => [needText(r), sharedLine(r)].filter(Boolean).join('\n');
 function needText(r) {
   if (!r.files) return 'ミハリ確認: 変更がありません';
-  if (!r.need) return `ミハリ確認: 要らない(保存データ・ランキング・新機能に触れていない ${r.files} ファイル)。run-checks.js --changed が通れば、ミハリを待たずに公開してよい`;
-  const head = r.mergeNeed ? 'ミハリ確認: 要る(マージの前に必須: 保存データ・ランキング・値段・公開の印。窓口へ知らせる。docs/rules/REVIEW_GATE.md)'
+  if (!r.need) return `ミハリ確認: 要らない(保存データ・ランキング・新機能・共用の舞台の部品に触れていない ${r.files} ファイル)。run-checks.js --changed が通れば、ミハリを待たずに公開してよい`;
+  const head = r.mergeNeed ? 'ミハリ確認: 要る(マージの前に必須: 保存データ・ランキング・値段・公開の印・サクセスと共用の舞台。窓口へ知らせる。docs/rules/REVIEW_GATE.md)'
     : r.postNeed ? 'ミハリ確認: 要る(印を切って先にマージ可: 公開の印を切ったまま=本番の見た目・遊びが変わらないならマージしてよい。マージ後に窓口へ知らせ、ミハリが main で確かめ、OK で印を入れる小さな PR を出す。docs/rules/REVIEW_GATE.md)'
       : 'ミハリ確認: 要る(配り直しのとき。マージは進めてよい。docs/rules/REVIEW_GATE.md)';
   const L = [head];
   for (const x of r.save) L.push(`  ・保存データ: ${x}`);
   for (const x of r.rank) L.push(`  ・ランキング/Supabase: ${x}`);
   for (const x of r.feature) L.push(`  ・新機能: ${x}`);
+  if (r.stage && r.stage.length) L.push(`  ・サクセスと共用の舞台: ${r.stage.map(f => path.basename(f)).join('・')}`);
   for (const x of r.flagOff || []) L.push(`  ・新機能(印を切ったまま): ${x}`);
   if (r.edge.length) L.push(`  ・Edge Function: ${r.edge.map(f => f.replace('supabase/functions/', '')).join('・')}(マージでは本番は変わらない。main に入ったら窓口へ配り直しを頼み、配ったあとに本番で確かめる)`);
   L.push(`  確認のモデル: ${r.model}${r.final ? '(新機能の公開前の最終確認・1回)' : ''}`);
@@ -233,4 +237,4 @@ function compareLine() {
 }
 
 if (require.main === module) main();
-module.exports = { judge, format, compareLine, lookLine, LOOK_FILE_RE, SHARED_STAGE_RE, saveShapeLine };
+module.exports = { judge, format, compareLine, lookLine, LOOK_FILE_RE, SHARED_STAGE_RE, STAGE_PART_RE, saveShapeLine };
