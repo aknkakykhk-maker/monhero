@@ -4,7 +4,7 @@
 //   node tools/mode/beat-quest-bout-room-check.js [--tech ぐるぐるアタック] [--forms sword,whip] [--sp Suezo]
 'use strict';
 const http = require('http'), fs = require('fs'), path = require('path'), { chromium } = require('playwright'), ROOT = path.resolve(__dirname, '../..'), A = process.argv.slice(2), opt = (k) => { const i = A.indexOf(k); return i >= 0 ? A[i + 1].split(',') : null; };
-const FORMS = opt('--forms') || ['sword', 'whip'], ONE = opt('--tech'), SP = opt('--sp');
+const FORMS = opt('--forms') || ['sword'] /* 体の大きい面を使う剣で見る。全部の形を見る時は --forms sword,whip */, ONE = opt('--tech'), SP = opt('--sp');
 (async () => {
   const srv = http.createServer((q, r) => { const f = path.join(ROOT, decodeURIComponent(q.url.split('?')[0])); if (!f.startsWith(ROOT) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { r.writeHead(404); return r.end(); } r.writeHead(200, { 'content-type': { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml' }[path.extname(f)] || 'application/octet-stream' }); fs.createReadStream(f).pipe(r); }); await new Promise((o) => srv.listen(0, o));
   const br = await chromium.launch({ ...(fs.existsSync('/opt/pw-browsers/chromium') ? { executablePath: '/opt/pw-browsers/chromium' } : {}), args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
