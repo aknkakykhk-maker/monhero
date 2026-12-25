@@ -3409,7 +3409,7 @@ const BEAT_QUEST_TRIAL_END_CSS = `
 .mhbq-trial-end.map{margin:0 0 6px;padding:0 0 6px;background:none;border-top:0}.mhbq-map-card .mhbq-trial-end.map p{font-size:13px;line-height:1.5}
 .mhbh-wide .mhbh:has(.mhbq-trial-end){grid-template-rows:auto auto auto minmax(0,1fr)}.mhbh-wide .mhbh:has(.mhbq-trial-end) .mhbh-stage{grid-row:1 / span 4}
 /* 横: 知らせの札で右の列が長くなっても、3体の絵と名札は画面の高さに収めて、送っても上に残す */
-.mhbh-wide .mhbh:has(.mhbq-trial-end) .mhbh-stage{position:sticky;top:0;align-self:start;height:calc(var(--mh-vh,100dvh) - 96px);max-height:calc(var(--mh-vh,100dvh) - 96px)}
+.mhbh-wide .mhbh:has(.mhbq-trial-end) .mhbh-stage{position:sticky;top:0;align-self:start;height:calc(var(--mh-vh) - 96px);max-height:calc(var(--mh-vh) - 96px)}
 @media (orientation:landscape) and (max-height:345px),(orientation:portrait) and (max-width:345px){.mhbh-wide .mhbq-trial-end:not(.map){padding:4px 10px}.mhbh-wide .mhbq-trial-end.mhbq-trial-end:not(.map) b{font-size:14px}.mhbh-wide .mhbq-trial-end.mhbq-trial-end:not(.map) p{font-size:12px;line-height:1.35}.mhbh-wide .mhbq-trial-end.mhbq-trial-end:not(.map) small{margin-top:1px;font-size:10px;line-height:1.35}}
 /* 縦の低い画面: 知らせの札を足しても、3体の絵の高さを残す(下の札は送って見る) */
 @media (orientation:portrait) and (max-height:600px){.mhbh:not(.mhbh-wide .mhbh):has(.mhbq-trial-end) .mhbh-stage{flex:0 0 268px;min-height:268px}[data-rhythm-hub]:not(.mhbh-wide) .mhbq-trial-end{padding:6px 10px}[data-rhythm-hub]:not(.mhbh-wide) .mhbq-trial-end small{margin-top:2px;line-height:1.4}.mhbq-map:not(.mhbq-wide) .mhbq-map-card:has(.mhbq-trial-end){gap:4px;padding:6px 12px}.mhbq-map:not(.mhbq-wide) .mhbq-trial-end.map{margin:0;padding:0 0 3px}.mhbq-map:not(.mhbq-wide) .mhbq-trial-end.map b{font-size:13px}}
