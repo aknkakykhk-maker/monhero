@@ -69,7 +69,7 @@ const beatQuestExArt = (() => {
     return { im, r, tone }; };
   const shade = (o, color) => { if (!o) return null; const c = document.createElement('canvas'); c.width = o.im.naturalWidth; c.height = o.im.naturalHeight; const g = c.getContext('2d'); g.drawImage(o.im, 0, 0); g.globalCompositeOperation = 'source-in'; g.fillStyle = color; g.fillRect(0, 0, c.width, c.height); return c; };
   const mon = async (m) => { let src = null; try { src = await beatQuestBakeArt('body', m.sp, Array.isArray(m.colors) ? m.colors : [], BEAT_QUEST_POLISH_ART); } catch (_) { src = null; } const o = fit(await load(src || beatQuestMonImg(m.sp))); return o ? { ...o, dark: shade(o, '#0b0712'), white: shade(o, '#ffffff') } : null; };
-  return { load, mon, foe: async (f) => { const o = fit(await load(beatQuestMonImg(f.look || f.sp))); return o ? { ...o, white: shade(o, '#ffffff') } : null; }, sheet: (k) => load(BATTLE_FX_BOOST_SHEETS[k].src) };
+  return { load, mon, foe: async (f) => { const o = fit(await load(beatQuestMonImg(f.look || f.sp))); return o ? { ...o, white: shade(o, '#ffffff') } : null; }, sheet: (k) => load((k.startsWith('pw:') ? BEAT_QUEST_POWER_SHEETS[k.slice(3)] : BATTLE_FX_BOOST_SHEETS[k]).src) };
 })();
 
 // 2回目からの短い版は、絵を焼く間(1秒弱)に、押した事が分かる動きを先に出す: 画面が暗く沈み、光のすじが中心へ集まり、出る子が身をかがめる

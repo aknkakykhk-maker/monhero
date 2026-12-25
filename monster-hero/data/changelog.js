@@ -40,6 +40,13 @@
 //                            (公開の印の一覧 RELEASE_FLAGS には登録しない。登録の無い印は、いつも切として扱われる)
 const CHANGELOG = [
   {
+    date: "2026-12-25 11:06", type:'fix', group:'other', title:'「フレンドに見せる」の切り替えが、すぐ伝わります', status:'new', releaseFlag:'friends', helpId:'friends',
+    items:[
+      '「いまの状態をフレンドに見せる」を切り替えても、フレンドの画面に反映されるまで2分ほどかかることがありました。',
+      '切り替えると、すぐ反映されるようになりました。',
+    ],
+  },
+  {
     date: "2026-12-25 10:32", type:'update', group:'other', title:'クリスマス特別編の見せ方と音を改善しました', status:'new',
     image:'images/events/xmas-special-town.webp?v=fe303e63a560', bannerPos:'0% 45%',
     items:[

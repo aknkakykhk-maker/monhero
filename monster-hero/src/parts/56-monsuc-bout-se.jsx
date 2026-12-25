@@ -124,14 +124,15 @@ const MonsucBoutSe = (() => {
   const needOf = (names, tech = false) => {
     const out = new Set(), add = (n) => { const k = n.includes('{m}') ? ['1', '2', '3'] : n.includes('{n}') ? ['1', '2'] : ['']; k.forEach((v) => out.add(n.replace(/\{[nm]\}/, v))); };
     const rows = (l) => l.forEach((r) => add(r[1]));
+    if (!table) return [];
     rows(table.guard);
     if (!tech) {
       Object.values(table.etc).forEach((e) => add(e[0]));
       ['evade', 'crit', 'big'].forEach((k) => rows(table[k]));
       rows(table.fin.any); rows(table.fin.down.rock); rows(table.fin.down.soft); if (names.some((n) => table.fin.mochiTechs.includes(n.split('/').pop()))) rows(table.fin.mochi);
-      out.add('crowd-bed');
     }
     names.forEach((n) => (n.includes('/') ? [table.tech[n] ? n : n.split('/').pop()] : [n, ...Object.keys(table.tech).filter((k) => k.endsWith(`/${n}`))]).forEach((k) => { const r = rowOf(k); if (r) { rows(r.go); rows(r.land); } }));
+    if (!tech) out.add('crowd-bed'); // 観客は、めったに鳴らない物と技の後に読む(先に手放されないように)
     return [...out];
   };
   const open = async (names, tech = false) => { if (!on()) return false; const t = await load(); if (!t) return false; if (typeof SuccessSound !== 'undefined' && SuccessSound && SuccessSound.preloadFiles) SuccessSound.preloadFiles(needOf(Array.isArray(names) ? names : [], tech).map(src)); return true; };
