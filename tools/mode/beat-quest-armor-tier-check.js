@@ -334,7 +334,7 @@ const same = (a,b,m) => assert.deepEqual(clone(a),clone(b),m);
     assert(await t.BEAT_QUEST_STORE.update((st)=>({ui:{...st.ui,sort:'rarity'}})),'ほかの記録が書けない');
     assert(await t.BEAT_QUEST_GEAR_BAG.apply((c)=>t.beatGearQuestApply(c,t.beatGearQuestView(c),{loadout:t.beatGearQuestEquip5(c,'Mocchi','chest',armor.uid)})),'段の品を付けるだけは書ける');
     assert.equal(t.disk[KEY.meta],'{'); assert.equal(val(t.disk,KEY.gear).armorSeal,val(rollbackCopy,KEY.gear).armorSeal);
-    assert.equal(t.BEAT_QUEST_ARMOR_BROKEN_NOTE,'防具の記録が読めませんでした。ほかの記録は守られています');
+    assert.equal(t.BEAT_QUEST_ARMOR_BROKEN_NOTE,'防具の記録が読めませんでした。ほかの記録は守られています。');
     console.log('OK 再現3: 防具の控えが読めなくてもビートクエストは開き、ほかの記録は書ける(控えと袋の印には触らない)'); }
   { // ④ その間、防具の段の品の強化・進化・捨てる は断る(段の無い品の強化はできる)
     const t=box(ROOT,{disk:brokenDisk()}); await t.BEAT_QUEST_STORE.load();
