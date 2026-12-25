@@ -1,0 +1,4 @@
+#!/bin/bash
+# sheet.sh 出力.jpg 1コマの幅 列 フォルダ… … フォルダの全コマを並べる
+o=$1; w=$2; c=$3; shift 3; i=(); for d in "$@"; do i+=("$d"/0*.jpg); done
+montage "${i[@]}" -resize ${w}x -tile ${c}x -geometry +3+3 -background '#222' "$o"
