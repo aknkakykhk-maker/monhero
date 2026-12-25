@@ -11,6 +11,7 @@
 //   H.seam(q) → 0〜1 … 始まりと終わりに、腕と武器を H.rest へ寄せる割合。null の間は体を描かない(立ち絵が出ている)
 //   H.spot(M0) → [x, y] … このコマで最後に描いた武器の、先のほうの場所。M0 = 描く前の行列([...c.M])。武器から音の輪を出す時など
 //   H.tip(x, y, w, z) → [x, y] … 武器の先の場所(当たる所・振った跡に使う)
+//   H.dock(S, x, y, w, z) → [[x, y], [向きx, 向きy]] … 舌・しっぽが柄に着く場所と、着く向き(画面の座標)。舌は、体 → H.draw({ part: 'back' }) → 舌 → 上くちびる → H.draw({ part: 'front' })、しっぽは、しっぽ → 体 → H.draw() の順に重ねる
 //   H.head(c, 姿勢の絵, w) … 横を向いたライガーの口。姿勢の絵 = beatQuestPowerPic(名前)(beatQuestRunPics が、頭の行列 hm とくわえる所 M を一緒に覚える)
 const BEAT_QUEST_HOLD = {
   of: (S) => (S && S.arm && S.arm.hold) || null,
@@ -19,6 +20,7 @@ const BEAT_QUEST_HOLD = {
     const K = beatQuestGripKid(A.sp, A.form), F = beatQuestGripForm(A.sp, A.form), key = (n) => `${f.key}q${n}`, wear = F.how === 'wear', H = Object.assign(Object.create(BEAT_QUEST_HOLD), { sp: A.sp, form: A.form, how: K.how, tech: !!A.tech, two: beatQuestGripBoth(F), wear, box, K, F, L: {}, pre: f.key, len: L.wp.x + L.wp.w, butt: -L.wp.x, rest: beatQuestGripPose(A.sp, A.form), k0: '' });
     const add = (n, v) => { H.L[n] = [v.x, v.y, v.w, v.h]; list.push([key(n), v.cv]); };
     if (!wear) for (const n of K.how === 'hand' ? ['wp', 'fist'] : K.how === 'mouth' ? ['wp', 'jaw', 'fang'] : ['wp', 'grip', 'cord', 'coilF', 'coilR', 'backF', 'backR']) if (L[n]) add(n, L[n]);
+    if (K.how === 'tongue' || K.how === 'tail') H.knot = { x0: L.x0, yB: L.yB, sl: L.sl || 0, xr: L.xr || 0 };
     if (K.how === 'mouth' && H.tech) { const v = beatQuestPowerPic('run0'); if (v && v.fang) add('fangS', v.fang); } // 横を向いた顔の牙(rig で焼いて、姿勢の絵と一緒に覚えた物)
     if (wear && K.how === 'hand') add('glove', this.glove(K, L, k));
     if (!H.tech && !wear) { // 置いている間の立ち絵: 武器だけを抜いた1枚(手・しっぽは残す)。口・舌は、ふつうの立ち絵のまま
@@ -48,7 +50,10 @@ const BEAT_QUEST_HOLD = {
   bite(g, R, w = R.w) { g.save(); g.translate(...R.M); g.scale(-1, 1); g.rotate(w * Math.PI / 180); g.drawImage(R.wp.cv, R.wp.x, R.wp.y, R.wp.w, R.wp.h); g.restore(); g.drawImage(R.fang.cv, R.fang.x, R.fang.y, R.fang.w, R.fang.h); },
   key(n) { return `${this.pre}q${n}`; },
   one(c, n) { const p = this.L[n]; if (p) c.img(this.key(n), p[0], p[1], p[2], p[3]); },
-  put(c, x, y, w, { z = 1, hz = 1, hand = true } = {}) { c.save(); c.translate(x, y); c.scale(-z, z); c.rotate(w * Math.PI / 180); { const m = c.M, L = this.len * 0.62; this.last = [m[4] + m[0] * L, m[5] + m[1] * L]; } this.one(c, this.wear ? 'glove' : 'wp'); if (hand && this.L.fist) { c.scale(hz / z, hz / z); this.one(c, 'fist'); } c.restore(); },
+  put(c, x, y, w, { z = 1, hz = 1, hand = true, part = '', bare = false /* 投げて、手に無い間 */, e = 0 /* 鞭のひもの長さ */, t = 0 /* ひもの先の向き */, u = 0 } = {}) { if (this.knot) { this.loop(c, x, y, w, z, part, bare, e, t, u); return; } c.save(); c.translate(x, y); c.scale(-z, z); c.rotate(w * Math.PI / 180); { const m = c.M, L = this.len * 0.62; this.last = [m[4] + m[0] * L, m[5] + m[1] * L]; } this.one(c, this.wear ? 'glove' : 'wp'); if (hand && this.L.fist) { c.scale(hz / z, hz / z); this.one(c, 'fist'); } c.restore(); },
+  // 舌・しっぽで巻いて持つ。巻く向きは、立っている時(39-beat-quest-wield-grip.jsx の beatQuestGripDraw)と同じ決め方
+  loop(c, x, y, w, z, part, bare, e, t, u) { const f = w > -42 ? -1 : 1, n = f < 0 ? 'R' : 'F', coil = (k) => { c.save(); c.scale(1, f); this.one(c, k + n); c.restore(); }; c.save(); c.translate(x, y); c.scale(-z, z); c.rotate(w * Math.PI / 180); { const m = c.M, L = this.len * 0.62; this.last = [m[4] + m[0] * L, m[5] + m[1] * L]; } if (part !== 'front') { if (this.how === 'tongue') coil('back'); if (e > 0.02 && this.L.cord && this.L.grip) { const P = beatQuestGripLash(this.L.grip[0] + this.L.grip[2] - 6, { e, t, w, u: 1.06 + u / 1000 }), N = P.length - 1; const t0 = c.tint, a0 = c.a, us = P.map((_, i) => i / N), line = (g) => c.bend(this.key('cord'), P, P.map((_, i) => g * (1 - 0.62 * i / N)), us); c.tint = msxFxTint('!#fff0b8'); c.a = a0 * 0.75; line(46); c.tint = t0; c.a = a0; line(27); /* 細いひもが明るい所で消えないよう、明るいふちを付ける */ this.one(c, 'grip'); } else if (!bare) this.one(c, 'wp'); } if (part !== 'back') coil('coil'); c.restore(); },
+  dock(S, x, y, w, z = 1) { const { x0, yB, sl, xr } = this.knot, f = w > -42 ? -1 : 1, r = w * Math.PI / 180, C = Math.cos(r), N = Math.sin(r), k = S.ah / this.box[3] * z, a = x0 - (f < 0 ? xr + 5 * sl : 0), b = (yB - 5) * f, e = f < 0 ? sl : 0, u = N * f - C * e, v = C * f + N * e, l = Math.hypot(u, v) || 1; return [[x + S.d * k * (a * C - b * N), y + k * (a * N + b * C)], [-S.d * u / l, v / l]]; },
   // 画面の座標で描く(体が平たくのびる技など、体の行列に乗せたくない時)。(x, y) = 握る所
   draw(c, S, x, y, w, o) { const k = S.ah / this.box[3]; c.save(); c.translate(x, y); c.scale(-S.d * k, k); this.put(c, 0, 0, w, o); c.restore(); },
   spot([a, b, d, e, x, y]) { if (!this.last) return null; const u = this.last[0] - x, v = this.last[1] - y, D = a * e - b * d || 1; return [(u * e - v * d) / D, (v * a - u * b) / D]; },

@@ -69,7 +69,7 @@ const msxFxEngine = (canvas, lay, host, opt) => {
   };
   // 使う技の絵: はじめの行にある技の表から。あとから知らない技が来たら、その時に足す
   // 技の絵の名前と作り方 [[名前, 作る関数]…]。has(名前) が真の物は入れない
-  const techTex = (names, has) => { const m = new Map(), add = (k, f) => { if (!has(k) && !m.has(k)) m.set(k, f); }; for (const [n, kind, d, sp, id] of names) { const r = msxFxMoveOf(sp, n) || msxFxRowFor(n, kind, d), f = F[id]; for (const k of msxFxTexNeeds(r)) { add(k, () => msxFxTex(k)); if (f && f.colors && MSX_FX_DYE[k] != null) add(`${k}@${id}`, () => msxFxDyeTex(k, sp, f.colors, msxFxDyeSrc(sp))); } const s = msxFxSkyOf(r, msxFxSpecies(sp)); add(msxFxSkyKey(s), () => msxFxSky(s)); } return [...m]; };
+  const techTex = (names, has) => { const m = new Map(), add = (k, f) => { if (!has(k) && !m.has(k)) m.set(k, f); }; for (const [n, kind, d, sp, id] of names) { const r = msxFxMoveOf(sp, n) || msxFxRowFor(n, kind, d), f = F[id], h9 = r.texArm && f && f.arm && f.arm.hold, own9 = h9 && h9.tech && r.texArm[h9.form]; /* texArm … 武器の種類ごとの、使う絵だけの並び(面があふれないように) */ for (const k of own9 || msxFxTexNeeds(r)) { add(k, () => msxFxTex(k)); if (f && f.colors && MSX_FX_DYE[k] != null) add(`${k}@${id}`, () => msxFxDyeTex(k, sp, f.colors, msxFxDyeSrc(sp))); } const s = msxFxSkyOf(r, msxFxSpecies(sp)); add(msxFxSkyKey(s), () => msxFxSky(s)); } return [...m]; };
   const needTech = (names, wide) => c.put(techTex(names, c.has).map(([k, f]) => [k, made.get(k) || f()]), wide);
   // 次の技の絵を、いまの手の間に1枚ずつ先に作る(技の始まりにまとめて作ると、0.1秒ほど止まる)。空いていれば面へ置き、いっぱいなら手もとに持っておいて、その技の始まりに片づけて置く。間に合わなかった分は、今までどおり技の始まりに作る
   let next = null; const made = new Map(), dropMade = () => { made.forEach((im) => { im.width = im.height = 1; }); made.clear(); };
