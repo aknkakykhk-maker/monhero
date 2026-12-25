@@ -246,7 +246,7 @@
 | bq61-se-turn | ビークエくん61 | claude/beat-quest-se-turn-20261225 | 742e27796c521f4d96fb8827a19120f37eb58880 | 2026-12-25 10:55 | 2026-12-25 10:55 | マージ済み | [#10830](https://github.com/aknkakykhk-maker/monhero/pull/10830) | CI 全部成功。見た目は変わらない。ビークエは印が切・モンサクは音を読む順だけ。マージ係へ渡した【自動: 先端が main に入っている】 |
 | r1223-607 | ナヅケくん | claude/beat-quest-combo-rename-20261225 | 8edf250ae87e37669fa125b6aadbe778858df04d | 2026-12-25 09:34 | 2026-12-25 10:58 | マージ済み | [#10833](https://github.com/aknkakykhk-maker/monhero/pull/10833) | CI 全部成功・ミハリ不要・写真は窓口 OK。マージ係へ渡し済み【自動: 先端が main に入っている】 |
 | r1223-628 | ナヅケくん | claude/beat-quest-combo-ties-20261225 | 0651287a096b18bc04d34889accca3c6e318bcc6 | 2026-12-25 12:07 | 2026-12-25 12:17 | マージ済み | [#10842](https://github.com/aknkakykhk-maker/monhero/pull/10842) | CI 全部成功・見た目は変わらない。マージ係へ渡し済み【自動: 先端が main に入っている】 |
-| dye-crowd | オチナイくん5 | claude/dye-crowd-20261225 | 99207cd3f3d0c6eb63143712a307c22435db6586 | 2026-12-25 13:24 | 2026-12-25 13:24 | 準備済み | [#10853](https://github.com/aknkakykhk-maker/monhero/pull/10853) | 染めたモンスターが多い一覧で、まれに画面が固まる不具合を直す(ミハリくん23の確認待ち) |
+| dye-crowd | オチナイくん5 | claude/dye-crowd-20261225 | 99207cd3f3d0c6eb63143712a307c22435db6586 | 2026-12-25 13:24 | 2026-12-25 14:54 | 保留 | [#10853](https://github.com/aknkakykhk-maker/monhero/pull/10853) | 染めたモンスターが多い一覧で、まれに画面が固まる不具合を直す(ミハリくん23の確認待ち)【自動: #10853 は閉じている。続けるなら resume で末尾へ】 |
 
 ## 12月22日朝の切り替えに備えた控え（コーデックス12）
 
