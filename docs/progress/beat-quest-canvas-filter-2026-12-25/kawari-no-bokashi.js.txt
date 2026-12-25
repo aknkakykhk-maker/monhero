@@ -1,0 +1,19 @@
+// canvas の filter: blur(◯px) が効かない端末でだけ、同じ見た目に近づける。返り値 = 元へ戻す関数
+(P) => {
+  const D = Object.getOwnPropertyDescriptor(P, 'filter'), old = {}, V = new WeakMap(), PT = new WeakMap(), STK = new WeakMap(); let busy = false;
+  const px = (c) => { const m = /blur\(([\d.]+)px\)/.exec(V.get(c) || ''); return m ? Number(m[1]) : 0; };
+  Object.defineProperty(P, 'filter', { configurable: true, get() { return V.get(this) || 'none'; }, set(v) { V.set(this, String(v)); } });
+  const w = (k, f) => { old[k] = P[k]; const o = P[k]; P[k] = function (...a) { return busy ? o.apply(this, a) : f.call(this, o, a); }; };
+  w('save', function (o, a) { (STK.get(this) || STK.set(this, []).get(this)).push(V.get(this)); return o.apply(this, a); });
+  w('restore', function (o, a) { const s = STK.get(this); if (s && s.length) V.set(this, s.pop()); return o.apply(this, a); });
+  w('beginPath', function (o, a) { PT.set(this, new Path2D()); return o.apply(this, a); });
+  for (const k of ['moveTo', 'lineTo', 'bezierCurveTo', 'quadraticCurveTo', 'arc', 'arcTo', 'ellipse', 'rect', 'closePath', 'roundRect']) if (P[k]) w(k, function (o, a) { let p = PT.get(this); if (!p) PT.set(this, p = new Path2D()); p[k](...a); return o.apply(this, a); });
+  const mk = (x, y) => { const c = document.createElement('canvas'); c.width = Math.max(1, x); c.height = Math.max(1, y); return c; };
+  // ぼかし: 小さくしてから、横と縦に少しずつずらして足し合わせる(足す重みの合計は1)
+  const blur = (src, s) => { const z = Math.max(1, s / 2.2), W = Math.ceil(src.width / z), H = Math.ceil(src.height / z), q = s / z, n = Math.max(1, Math.ceil(q * 2.6)), k = []; let t = 0; for (let i = -n; i <= n; i++) { const g = Math.exp(-i * i / (2 * q * q)); k.push([i, g]); t += g; } let a = mk(W, H), x = a.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(src, 0, 0, W, H); for (const d of [0, 1]) { const b = mk(W, H), y = b.getContext('2d'); y.globalCompositeOperation = 'lighter'; for (const [i, g] of k) { y.globalAlpha = g / t; y.drawImage(a, d ? 0 : i, d ? i : 0); } a.width = 1; a = b; } return a; };
+  const put = (c, f) => { const s = px(c), W = c.canvas.width, H = c.canvas.height, pad = Math.ceil(s * 3); busy = true; try { const t = mk(W + pad * 2, H + pad * 2), x = t.getContext('2d'), m = c.getTransform(); x.setTransform(m.a, m.b, m.c, m.d, m.e + pad, m.f + pad); for (const k of ['fillStyle', 'strokeStyle', 'lineWidth', 'lineCap', 'lineJoin', 'miterLimit', 'lineDashOffset', 'font', 'textAlign', 'textBaseline', 'imageSmoothingEnabled', 'imageSmoothingQuality']) x[k] = c[k]; x.setLineDash(c.getLineDash()); f(x); const b = blur(t, s); c.save(); c.setTransform(1, 0, 0, 1, 0, 0); c.drawImage(b, 0, 0, b.width, b.height, -pad, -pad, W + pad * 2, H + pad * 2); c.restore(); t.width = b.width = 1; } finally { busy = false; } };
+  const isP = (v) => v instanceof Path2D;
+  for (const k of ['fill', 'stroke']) w(k, function (o, a) { if (!px(this)) return o.apply(this, a); const p = isP(a[0]) ? a[0] : PT.get(this) || new Path2D(), r = isP(a[0]) ? a[1] : a[0]; put(this, (x) => (k === 'fill' ? x.fill(p, r || 'nonzero') : x.stroke(p))); });
+  for (const k of ['fillRect', 'strokeRect', 'fillText', 'strokeText', 'drawImage']) w(k, function (o, a) { if (!px(this)) return o.apply(this, a); put(this, (x) => x[k](...a)); });
+  return () => { for (const k in old) P[k] = old[k]; if (D) Object.defineProperty(P, 'filter', D); else delete P.filter; };
+}
