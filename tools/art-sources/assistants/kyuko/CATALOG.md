@@ -13,10 +13,10 @@
 
 | 種類 | ゲームで使っているファイル | 枚数 | 最後に作った日・PR | 正本(最新の原本) | 作り方 |
 | --- | --- | ---: | --- | --- | --- |
-| 全身絵 | `monster-hero/images/assistant/fullbody/kyuko.webp[__<表情>].png` | 9 | 2026-11-22 7d171f10f(9枚・うち表情なし1) | 現行のファイルそのもの(完成品を直接入れた・別の原本はリポジトリに無い) | 社長が完成品を直接入れた。道具で作り直さない |
-| 立ち絵 | `monster-hero/images/assistant/stand-normal/kyuko_angry.webp<表情>.webp` | 8 | 2026-11-23 69cee4cd(8枚) | `monster-hero/images/assistant/fullbody/kyuko__*.webp` | `tools/assistant/life-stand-from-fullbody.py`(全身絵から切り出す) |
-| バスト絵 | `monster-hero/images/assistant/kyuko_angry.webp<表情>.webp` | 9 | 2026-11-28 7a379ccd1(8枚) / 2026-11-12 #5492(1枚・うち寝顔1) | 現行のファイルそのもの(完成品を直接入れた・別の原本はリポジトリに無い) | 社長が完成品を直接入れた。道具で作り直さない |
-| 顔アイコン | `monster-hero/images/assistant/face/kyuko_<表情>.PNG` | 9 | 2026-12-24 cf3b2bd07(9枚・うち寝顔1) | 現行のファイルそのもの(完成品を直接入れた・別の原本はリポジトリに無い) | 社長が完成品を直接入れた。道具で作り直さない |
+| 全身絵 | `monster-hero/images/assistant/fullbody/kyuko.webp[__<表情>].png` | 9 | 2026-12-25 d77cac01d(9枚・うち表情なし1) | `tools/art-sources/assistants/kyuko/normal/fixed-2026-12-26/kyuko__*.png` | 2026-12-26 r1223-911 から: 前の絵の WebP にする前の PNG(original/)の、縁の白い残り・穴・欠けだけを `tools/assistant/kyuko-normal-fix/make.py` で直した物(fixed-2026-12-26/)を、WebP 画質90 で書いた(`install.py`)。傷のほかは前のまま |
+| 立ち絵 | `monster-hero/images/assistant/stand-normal/kyuko_angry.webp<表情>.webp` | 8 | 2026-12-25 d77cac01d(8枚) | `tools/art-sources/assistants/kyuko/normal/fixed-2026-12-26/kyuko__*.png` | 2026-12-26 r1223-911 から: 前の絵(original/)へ、変わった所だけを `tools/assistant/kyuko-normal-fix/install.py` で直した全身画から写した。ほかの画素・位置・大きさは前のまま |
+| バスト絵 | `monster-hero/images/assistant/kyuko_angry.webp<表情>.webp` | 9 | 2026-12-25 d77cac01d(8枚) / 2026-11-12 #5492(1枚・うち寝顔1) | `tools/art-sources/assistants/kyuko/normal/fixed-2026-12-26/kyuko__*.png` | 2026-12-26 r1223-911 から: 前の絵(original/)へ、変わった所だけを `tools/assistant/kyuko-normal-fix/install.py` で直した全身画から写した。ほかの画素・位置・大きさは前のまま。寝顔は社長が入れた完成品のまま |
+| 顔アイコン | `monster-hero/images/assistant/face/kyuko_<表情>.PNG` | 9 | 2026-12-25 d77cac01d(8枚) / 2026-12-24 cf3b2bd07(1枚・うち寝顔1) | `tools/art-sources/assistants/kyuko/normal/fixed-2026-12-26/kyuko__*.png` | 2026-12-26 r1223-911 から: 前の絵(original/)へ、変わった所だけを `tools/assistant/kyuko-normal-fix/install.py` で直した全身画から写した。ほかの画素・位置・大きさは前のまま。寝顔は社長が入れた完成品のまま |
 
 ## 服「冬の装い」(winter)
 

@@ -17,7 +17,7 @@ const MOMOSUKE_FACE_ICON = "images/assistant/face/momosuke_happy.PNG?v=9750d0af3
 const KIKI_FACE_ICON = "images/breeder-icons/kiki.PNG?v=35362d7b6e3e";
 const POLTZ_FACE_ICON = "images/breeder-icons/poltz.PNG?v=a17ca7fa2869";
 // きゅうこ(2026-10-22)。顔アイコン(案B)をそのまま使う
-const KYUKO_FACE_ICON = "images/assistant/face/kyuko_happy.PNG?v=4733ecf1e731";
+const KYUKO_FACE_ICON = "images/assistant/face/kyuko_happy.PNG?v=144d9484d21e";
 // ソラシド(2026-10-27)。顔アイコンをそのまま使う(きゅうこと同じ形。字のアイコンのままだと、マーケットで「?」の箱になった)
 const SORASHIDO_FACE_ICON = "images/assistant/face/sorashido_happy.PNG?v=49993c8cd9bf";
 // えるびん(2026-11-05)。顔アイコンをそのまま使う(きゅうこ・ソラシドと同じ形)
