@@ -1,8 +1,18 @@
 # モンヒロ｜いま何をしてる？
 
-18:50 JST 更新 · 12月23日
+14:50 JST 更新 · 12月25日
 
 ## 最新状況（以下の過去の記録より優先）
+- **大型アップデート／モンビー**：[#10661](https://github.com/aknkakykhk-maker/monhero/pull/10661) で新ホーム・モンサクβ4・助手3人・技演出・染色・SINGULARITY等の公開を実施済み。月蝕（固定）も維持。難易度再計算は #10629 の配信版。iPhone実機の性能・スコアによる再調整の新しい確定結果はまだなし。
+- **ビークエ（非公開）**：現main `d1284725` は入口と体験版お知らせの公開印ともに false、モッチー・ライガー・スエゾーの3体と第1章までの体験版設定を維持。第1章ボスの決め技と武器の演出干渉の修正 [#10857](https://github.com/aknkakykhk-maker/monhero/actions/runs/51730057980)・決め技3つ [#10861](https://github.com/aknkakykhk-maker/monhero/actions/runs/51731814047) はmain配信成功。公開許可ではない。
+- **ビークエ（次の検査・取り込み）**：横画面の数値・入口・装備 [#10863](https://github.com/aknkakykhk-maker/monhero/pull/10863) と第1～10話を通して見つけた崩れ [#10864](https://github.com/aknkakykhk-maker/monhero/pull/10864) は未マージ。#10864は#10863の上に重なる。Chromium横2サイズの通し後、修正箇所の多くは個別撮影で確認。修正後の全通し・実iPhone確認は別。演奏から技までの待ち時間 [#10856](https://github.com/aknkakykhk-maker/monhero/pull/10856) はmain入り、CPU 4分の1のChromiumで平均1.53→1.20秒。実機の突然終了の原因確定ではない。
+- **フロリエル・クリスマス特別編**：フロリエル既存公開済み。特別編のイッサ博士4枚・雪の街1枚・研究所廊下2枚は[#10831](https://github.com/aknkakykhk-maker/monhero/actions/runs/51705200964)配信済み。中止の覚醒2体を含まない。
+- **保存・軽量化**：引き継ぎコード復元修正 [#10851](https://github.com/aknkakykhk-maker/monhero/actions/runs/51725721078) 配信済み。本番HTML・資産一覧・JSの版番号一致を確認。旧キャッシュを持つ実機での再現確認は未実施。iPhoneの技の光・ビークエ横画面の武器表示 [#10855](https://github.com/aknkakykhk-maker/monhero/actions/runs/51727981646) も配信済み（ビークエ非公開）。実機未確認。
+- **引き継ぎ**：ぽっけのMuse向けOP資料は[別紙](requests/heroes-horizon-op-muse-reference-20261225.md)を作成・指定の相手向け文面を社長に渡し済み。新しい外部依頼・返信なし。詳細担当は[窓口の担当表](board.json)・[取り込み順](queue/merge.md)参照（過去の待ち状態は最新PRを優先）。本確認時点でぽっけの稼働サブエージェント0体。公開・マージは窓口の手順に従う。
+
+---
+
+## 12月23日 18:50時点の記録（上の最新状況を優先）
 - **大型アップデート**：束1 [#10626](https://github.com/aknkakykhk-maker/monhero/pull/10626)、束2 [#10632](https://github.com/aknkakykhk-maker/monhero/pull/10632)、束3 [#10639](https://github.com/aknkakykhk-maker/monhero/pull/10639)、束4 [#10647](https://github.com/aknkakykhk-maker/monhero/pull/10647)、束5 [#10655](https://github.com/aknkakykhk-maker/monhero/pull/10655) がmain入り、[現main配信成功](https://github.com/aknkakykhk-maker/monhero/actions/runs/51294219622)。新機能の公開の印は切のまま。「近日公開」予告 [#10643](https://github.com/aknkakykhk-maker/monhero/pull/10643) は配信済み。イッシンくん5・マージ係10が続きと公開準備。公開時刻・実機は未確認。
 - **モンビー**：束4の先端9d60962eは #10641 99aeae7a を取り込んだ版。刃HUD・光・見やすい視点・坂・軽量化を含む。CI全体成功、配信成功。刃・光などの公開の印は切。iPhone実機の負荷未確認。従来の月蝕（固定）・視点演出はr1223-042で残す。公開の告知下書きは[公開用の枝で修正確認](https://github.com/aknkakykhk-maker/monhero/blob/2cb56ce1311a763b86b1bb259cd03fbb47966db3/docs/progress/big-update-release/NEWS-DRAFT.md#L76-L83)。実際に公開する告知・ヘルプの表示は最終候補で確認。
 - **難易度**：[#10629](https://github.com/aknkakykhk-maker/monhero/pull/10629) は束4に含まれ配信済み。実プレイ4,158回を用いた方式。HELL118曲のうち50上昇・56低下・12据置、HARD5・MASTER1を含め112譜面変更。DEINOS 81→93は記録なしの式による推定。詳細なスクロール演出の種類・組合せは未反映。譜面・スコア・ランキングは変更しない。ダンジョンの順序は12/28 04:00まで旧Lv。
