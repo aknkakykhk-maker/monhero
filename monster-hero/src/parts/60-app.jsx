@@ -5974,6 +5974,16 @@ function MonsterHeroGame() {
       cleared: cleared !== false,
       baseLoops: Math.max(0, Math.trunc(Number(baseLoops) || 0)) || count };
   };
+  // ビートクエストの「遠征 ◯周ぶん」(39-beat-quest-trip.jsx)。遠征が入の時だけ、曲と同じ入口へ入れて、入った周を返す
+  if (typeof BEAT_QUEST_TRIP === 'object') {
+    const giveQuestTrip = async (loops, scale) => {
+      if (!(loops > 0) || !expeditionOn() || !expeditionIdsRef.current.length) return 0;
+      const r = await awardRhythmPlayRunLoops(loops, scale, { cleared: true, baseLoops: loops });
+      return r && r.expedition ? loops : 0;
+    };
+    BEAT_QUEST_TRIP.give = (loops) => giveQuestTrip(loops, RHYTHM_PLAY_RUN_LOOP_SCALE);
+    BEAT_QUEST_TRIP.song = (song, difficulty) => (expeditionOn() ? giveQuestTrip(rhythmPlayLoopsFor(song, difficulty), rhythmPlayRunLoopScaleFor(song)) : 0); // イベントの倍率も曲と同じ
+  }
   // ---- 画面のなかでの使い方案内(docs/spec/QUICK_RHYTHM_LINK.md PR8) ----
   // ヘルプと更新履歴は探しに行った人しか読まない。この連携は遊んでいるだけでは
   // 気づけない仕組みなので、出るべき場面で1度だけ、みゅあが伝える。
