@@ -23,5 +23,7 @@ ok('ヘルプの「ビートクエスト(体験版)」の節は印 beatQuestTria
 ok('更新履歴にも印 beatQuestTrial で出し分ける項目がある', /releaseFlag:\s*'beatQuestTrial'/.test(read('monster-hero/data/changelog.js')));
 // 体験版で閉じる章(第1章まで)・装備なしの印は今の形のまま
 ok('体験版で遊べる最後の章は第1章(BEAT_QUEST_TRIAL_LAST_CHAPTER = 1)', /^const BEAT_QUEST_TRIAL_LAST_CHAPTER = 1;/m.test(read('monster-hero/src/parts/39-beat-quest.jsx')));
+// 体験版の形の印(3体と第1章・ラッシュや今週のボスを閉じる)。公開の印を入れる時も真のまま。偽にするのは本番の版を出す時(docs/spec/BEAT_QUEST_TRIAL.md)
+ok('体験版の形の印が入っている(BEAT_QUEST_TRIAL = true)', flagOf('monster-hero/src/parts/39-beat-quest.jsx', 'BEAT_QUEST_TRIAL') === 'true');
 console.log(failed ? `\n${failed}件 NG` : '\nすべてOK');
 process.exit(failed ? 1 : 0);

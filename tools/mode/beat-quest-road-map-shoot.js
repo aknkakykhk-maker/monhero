@@ -38,7 +38,7 @@ const INIT = (o) => {
     page.on('pageerror', (e) => errs.push(String(e).slice(0, 300)));
     await page.route(/supabase\.co/, (r) => r.fulfill({ status: 200, contentType: 'application/json', body: '[]' }));
     if (opt('--swap', '')) { const [a, b] = opt('--swap', '').split('='); await page.route(new RegExp(`${a}\\.(jpg|webp)`), (r) => r.fulfill({ status: 200, contentType: 'image/jpeg', body: fs.readFileSync(b) })); } // 新しい絵を、本体に入れずに本物の地図へ仮にはめる
-    { const Z = require(path.join(ROOT, 'tools', 'boot', 'quiet-boot-seed')); for (const f of ['eventStorySeed', 'updateNoticeSeed', 'loginBonusDoneSeed', 'oneTimeNoticeSeed']) await page.addInitScript(Z[f]()); } // ほかの遊びの初回の案内を出さない
+    await page.addInitScript(() => { window.__mhBeatQuestFull = true; }); { const Z = require(path.join(ROOT, 'tools', 'boot', 'quiet-boot-seed')); for (const f of ['eventStorySeed', 'updateNoticeSeed', 'loginBonusDoneSeed', 'oneTimeNoticeSeed']) await page.addInitScript(Z[f]()); } // ほかの遊びの初回の案内を出さない
     await page.addInitScript(INIT, { mode: 'new', done: Number(opt('--done', 3)) });
     const txt = (p) => page.evaluate((s) => { const rx = new RegExp(s); const x = [...document.querySelectorAll('button')].find((b) => b.offsetParent && rx.test((b.innerText || '').replace(/\s+/g, ' ').trim())); if (!x) return false; x.click(); return true; }, p);
     await page.goto(`http://localhost:${PORT}/monster-hero/index.html`, { waitUntil: 'load', timeout: 90000 });

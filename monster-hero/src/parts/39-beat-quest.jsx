@@ -16,6 +16,18 @@ const BEAT_QUEST_TRIAL_NO_GEAR = false;
 //   第1章を全部クリアした地図に「第2章につづく」の札を出す。見る印の端末でも閉じる。第2章を作り続けるときは数字を上げる(null で全部の章)。
 //   撮る道具・検査だけ全部の章を開ける抜け道は画面の側(80-screen-rhythm-quest.jsx の beatQuestLastChapter)
 const BEAT_QUEST_TRIAL_LAST_CHAPTER = 1;
+// 体験版の形の印(社長 12/25・r1223-633〜642)。真のあいだは、相棒は3体・第1章の話とクエストバトルと修行の場と装備だけ。
+//   ラッシュ・今週のボス・ランキング・覚醒・進化・限界突破・酒場の仲間集め・使える子のいない武器を閉じる。偽にすると全部入りに戻る(作った物は消していない)。
+//   画面と遊びの門は beatQuestTrialForm()。全部入りを見る検査・撮る道具だけ __mhBeatQuestFull = true で開ける。
+//   ランキングの通信と、公開中の無限回廊が渡す番人の石は、抜け道を通さずこの印だけで止める(beatQuestRankOn・beatQuestRankFetch・beatQuestAwakeMatsOn)
+//   端末の記録は、今のキーのまま(名前・意味・中身を変えない)。本番へ何を引き継ぐかは docs/spec/BEAT_QUEST_TRIAL.md
+const BEAT_QUEST_TRIAL = true;
+const BEAT_QUEST_TRIAL_TEAM = Object.freeze(['Mocchi', 'Tiger', 'Suezo']);
+const beatQuestTrialForm = () => BEAT_QUEST_TRIAL === true && globalThis.__mhBeatQuestFull !== true;
+// 体験版で出す武器の種類か(3体のだれかが使える種類だけ。全部入りでは全部)
+const beatQuestTrialFormOk = (form) => !beatQuestTrialForm() || typeof beatQuestArmCan !== 'function' || BEAT_QUEST_TRIAL_TEAM.some((sp) => beatQuestArmCan(sp, form));
+// 体験版の終わりの文(地図・入口・ヘルプ・更新履歴で同じ文にそろえる)
+const BEAT_QUEST_TRIAL_END = Object.freeze({ title: '第1章クリア！', text: '体験版はここまでです。続きは本番の版で。', carry: '本番の版が始まると、装備・素材などの持ち物、共通経験値、見つけた合体技はそのまま使えます。モンスターのLvと物語は、最初からになります。' });
 // 題字のロゴ(英字「BeatQuest」・社長の元絵を余白を切って 800 幅に整えた物・r1213-001 追記34)。使う所: モード選びの帯・入口の画面の上の題・物語の始まりの題字
 const BEAT_QUEST_LOGO_ART = 'images/ui/beat-quest-logo.webp';
 

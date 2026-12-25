@@ -563,6 +563,10 @@
       "role": "ビートクエストの合体技の、強い雷・炎・当たりの部品(社長 r1223-683)。絵を焼く beatQuestPowerArt と、描く beatQuestPowerKit。使う場面だけが呼ぶ"
     },
     {
+      "file": "39-beat-quest-combo-power-beam.jsx",
+      "role": "ビートクエストの強い部品の2組目: まっすぐな光線・守りの玉のひびと割れ方・色を選べる星と輪。時間の式は、2D の画面と試合の舞台(WebGL)の両方から使える"
+    },
+    {
       "file": "39-beat-quest-combo-intro.jsx",
       "role": "ビートクエストの合体技を初めて編み出した時の、どの組でも共通の画面(暗転と影・出会い・名前・「編み出した!」。社長 r1223-690)。光の種類(雷・炎・光)は組の表から。流すのは 39-beat-quest-ex-show.jsx"
     },
