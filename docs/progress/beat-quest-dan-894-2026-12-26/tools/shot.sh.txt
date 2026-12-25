@@ -1,0 +1,11 @@
+S=$SCRATCH; rm -rf $S/m/new $S/m/hard; Z=844x390,390x844,320x568,568x320
+(EXP=700 PLUS=2 timeout 110 node $S/road.js --out $S/m/new --sizes $Z --done 3 --look --scale 2 > $S/m/new.log 2>&1 & EXP=0 PLUS=0 HARD=1 timeout 110 node $S/road.js --out $S/m/hard --sizes 320x568,568x320 --done 4 --look --scale 2 > $S/m/hard.log 2>&1 & wait)
+D=/home/user/monhero/docs/progress/beat-quest-dan-894-2026-12-26; cd $S; python3 -I ba.py 1-next $D/4-shuppatsu.jpg; python3 -I ba.py 3-train $D/5-shugyou.jpg; python3 -I -c "
+from PIL import Image
+M=Image.new('RGB',(1710,900))
+for i,(d,n) in enumerate((('old','1-next'),('new','1-next'),('hard','1-next'),('old','3-train'),('new','3-train'),('hard','3-train'))): M.paste(Image.open('m/%s/%s-568x320.png'%(d,n)).convert('RGB').resize((568,320)),(i%3*570,i//3*322))
+M.save('m/s.jpg')
+M=Image.new('RGB',(1500,1060))
+for i,(d,n) in enumerate((('new','1-next'),('new','3-train'),('hard','1-next'),('hard','3-train'))): M.paste(Image.open('m/%s/%s-320x568.png'%(d,n)).convert('RGB').resize((370,657)),(i*374,0))
+for i,n in enumerate(('1-next','3-train')): M.paste(Image.open('m/new/%s-844x390.png'%n).convert('RGB').resize((748,346)),(i*750,660))
+M.save('m/t.jpg')"

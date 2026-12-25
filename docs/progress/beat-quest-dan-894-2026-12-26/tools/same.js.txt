@@ -1,0 +1,8 @@
+// 名前だけを替えた事の確かめ: 前の版と同じ手で1戦ずつ進め、名前のほかの記録が全部同じか
+const path=require('path'),fs=require('fs');const load=(root)=>require(path.join(root,'tools/mode/beat-quest-measure.js')).Q;
+const A=load('/home/user/monhero'),B=load(process.argv[2]);const party={members:['Mocchi','Tiger','Suezo'].map(sp=>({sp,exp:900}))};
+let n=0,bad=0,names=new Set();
+for(let e=1;e<=10;e++)for(const rate of [0,.5,.8,.95]){const run=(Q)=>{let st=Q.beatQuestTurnStart({party,boss:Q.beatQuestStoryBossOf(e),tier:2,progression:true,ch:1});st.run={story:e,step:3,foes:[],ch:1};
+  for(let k=0;k<120&&!st.over;k++){const w=Q.beatQuestTurnNow(st);if(!w)break;const ids=w.who==='ally'?st.members[w.i].techs:[null];{const r=Q.beatQuestTurnApply(st,rate,ids[k%ids.length]);st=r&&r.log?r:(r&&r.state)||st;}}return st;};
+  const a=run(A),b=run(B);const strip=(s)=>JSON.stringify(s.log.map(({tech,mv,...r})=>({...r,m:r.k==='foe'?(mv||tech):tech})))+s.over+s.foe.hp;n++;if(strip(a)!==strip(b))bad++;a.log.forEach(l=>l.mv&&names.add(l.tech));}
+console.log('戦い',n,'食い違い',bad,'新しい名前',names.size,[...names].join(' '));
