@@ -27,8 +27,10 @@ const { db, calls, tick } = fake;
 const fakeFetch = fake.fetch;
 
 // ---- 通信層を読み込む(本体の他の定義は最小限の置き物にする) ----
+const disk = {};
 const sandbox = {
   console, fetch: fakeFetch, URL, AbortController, setTimeout, clearTimeout, Date, Math, JSON, Object, Array, Number, String, Set,
+  storeGet: async (k, d) => (k in disk ? JSON.parse(disk[k]) : d), storeSet: async (k, v) => { disk[k] = JSON.stringify(v); return true; }, crypto: globalThis.crypto, Uint8Array,
   SUPABASE_URL: 'https://example.supabase.co',
   SB_HEADERS: { apikey: 'test' },
   _isMissingTableError: (status, body) => status === 404 && /PGRST205/.test(String(body || '')),

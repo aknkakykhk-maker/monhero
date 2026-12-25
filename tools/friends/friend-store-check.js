@@ -1,0 +1,114 @@
+#!/usr/bin/env node
+// フレンドの情報の置き場所(端末の印 mh_friend_key_v1 と、印を付けて呼ぶ関数)の検査。本物のサーバーへはつながない(偽サーバー)。
+//   node tools/friends/friend-store-check.js
+// 見ること: ①関数がある環境では、申請・承認・ブロック・プロフィールの送信が関数を通り、表へじかに書かない。くわしい中身は公開の表に載らず、フレンドだけに見える
+//   ②関数が無い・つながらない・保存できない・印が壊れている・ほかの端末で登録済み、のどれでも今までの道で動く
+//   ③引き継ぎ: 印ごと写る・印の無い古い控え・番号だけが入れ替わる、のどれでも、使える印を失わない  ④表へじかに書けなくなった後
+'use strict';
+const fs = require('fs'), path = require('path'), vm = require('vm');
+const { createFakeFriendsServer } = require('./fake-friends-server');
+const source = fs.readFileSync(path.join(__dirname, '../../monster-hero/src/parts/34-friends-api.jsx'), 'utf8');
+let failed = 0;
+const check = (name, ok, detail) => { console.log(`${ok ? 'OK' : 'NG'}: ${name}${ok || detail === undefined ? '' : ` — ${JSON.stringify(detail)}`}`); if (!ok) failed++; };
+const KEY = 'mh_friend_key_v1';
+const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+// 端末1台。disk は端末の保存(文字列)。opt.full=保存できない / opt.net() が false の間はつながらない
+const device = (server, id, disk = {}, opt = {}) => {
+  disk.mh_breeder_id_v1 = JSON.stringify(id);
+  let now = Date.now(); const errors = [];
+  class FakeDate extends Date { constructor(...a) { super(...(a.length ? a : [now])); } static now() { return now; } }
+  const box = { console: { ...console, error: (...a) => errors.push(a.join(' ')) }, URL, AbortController, setTimeout, clearTimeout, Date: FakeDate, Math, JSON, Object, Array, Number, String, Set, Promise, Uint8Array, crypto: globalThis.crypto,
+    fetch: async (url, o) => { if (opt.net && !opt.net(url)) throw new TypeError('Failed to fetch'); return server.fetch(url, o); },
+    storeGet: async (k, d) => { try { return k in disk ? JSON.parse(disk[k]) : d; } catch { return d; } }, storeSet: async (k, v) => { if (opt.full) return false; disk[k] = JSON.stringify(v); return true; },
+    ensureBreederId: async () => JSON.parse(disk.mh_breeder_id_v1), SUPABASE_URL: 'https://example.supabase.co', SB_HEADERS: {},
+    _isMissingTableError: (s, b) => s === 404 && /PGRST205|does not exist/.test(String(b)), normalizeProfileFrameId: () => 'none', sbFetchRhythmTotalRankings: async () => [], rhythmTotalRankingEntryFromRow: (r) => r,
+    ALL_PLAYER_MONSTERS: { Tiger: { name: 'ライガー' } }, masuBondLevelInfo: () => ({ level: 1 }), masuPowerOf: () => 1, rankingPartyColors: () => [], getMasuColors: () => [], rankingMasuDetail: () => ({}), assistantById: () => null,
+    RHYTHM_SONGS: [{ songId: 'songA' }], RHYTHM_DIFFICULTIES: [{ id: 'HARD' }], rhythmDemoSongs: (x) => x, rhythmDemoDifficultyList: (x) => x, rhythmDemoDifficulties: (s, x) => x, battleModeInfo: () => null, msxCalendar: () => ({ year: 1, month: 1 }) };
+  vm.createContext(box);
+  vm.runInContext(`${source}\n;globalThis.__api = { sbSendFriendRequest, sbRespondFriendRequest, sbCancelFriendRequest, sbRemoveFriend, sbBlockFriendUser, sbUnblockFriendUser, sbUpsertFriendProfile, sbFetchFriendSummaries, state: () => _friendKey.state };`, box);
+  const api = box.__api;
+  return { ...api, id, disk, errors, saved: () => (disk[KEY] ? JSON.parse(disk[KEY]) : null), later: (ms) => { now += ms; },
+    playing: (nw = ['s', 'songA', 'HARD']) => api.sbUpsertFriendProfile(id, { place: 'rhythmPlay', startedOn: null, playSeconds: 5, message: 'やあ', records: { v: 1 }, nw }),
+    see: async (other) => (await api.sbFetchFriendSummaries([other]))[other] || null };
+};
+const publicOf = (s, id) => s.db.friend_profiles.find((r) => r.breeder_id === id) || null;
+const song = (view) => (view && view.records && view.records.nw ? view.records.nw.song : null);
+(async () => {
+  { // ①
+    const s = createFakeFriendsServer({ rpc: true }), a = device(s, 'userA'), b = device(s, 'userB'), c = device(s, 'userC');
+    check('印は16進64字で、番号と一緒に残る', await a.playing() && /^[0-9a-f]{64}$/.test(a.saved().key) && a.saved().id === 'userA' && a.saved().ok === true, a.saved());
+    const row = publicOf(s, 'userA');
+    check('くわしい中身は公開の表に載らず、大分類は載る', row.place === 'other' && row.records.pl === 'rhythmPlay' && !('nw' in row.records) && row.message === 'やあ' && row.play_seconds === 5, row);
+    check('フレンドでない人には大分類だけが見える', (await b.see('userA')).place === 'rhythmPlay' && song(await b.see('userA')) === null);
+    const steps = [await a.sbSendFriendRequest('userA', 'userB'), await a.sbSendFriendRequest('userA', 'userB'), song(await b.see('userA')), await b.sbRespondFriendRequest('userB', 'userA', 'accept')];
+    check('申請 → もう1度 → 承認の前は中身なし → 承認', JSON.stringify(steps) === '["sent","pending",null,"accepted"]', steps);
+    check('承認すると中身が見える・ほかの人には見えない', song(await b.see('userA')) === 'songA' && song(await c.see('userA')) === null);
+    await a.playing(null);
+    check('中身を送らなくなると、すぐ消える', song(await b.see('userA')) === null);
+    await a.playing();
+    const block = [await a.sbBlockFriendUser('userA', 'userB'), song(await b.see('userA')), await b.sbSendFriendRequest('userB', 'userA'), await b.sbUnblockFriendUser('userB', 'userA'), await a.sbUnblockFriendUser('userA', 'userB')];
+    check('ブロックすると見えなくなり、された側は申請も解除もできない', JSON.stringify(block) === '["blocked",null,"unavailable","gone","unblocked"]', block);
+    const rest = [await b.sbSendFriendRequest('userB', 'userA'), await b.sbCancelFriendRequest('userB', 'userA'), await b.sbSendFriendRequest('userB', 'userA'), await a.sbRespondFriendRequest('userA', 'userB', 'decline'), await b.sbSendFriendRequest('userB', 'userA'), await a.sbSendFriendRequest('userA', 'userB'), await b.sbSendFriendRequest('userB', 'userA'), await a.sbRemoveFriend('userA', 'userB'), await a.sbRemoveFriend('userA', 'userB')];
+    check('取り消し・断り・申請し合うと成立・解除', JSON.stringify(rest) === '["sent","cancelled","sent","declined","unavailable","sent","accepted","removed","gone"]', rest);
+    check('表へじかに書いた回数は0・1組は1行', s.calls.direct === 0 && s.db.friend_links.length === 1, [s.calls.direct, s.db.friend_links.length]);
+    const n = s.calls.rpc.length; const a2 = device(s, 'userA', a.disk); await a2.playing();
+    check('次に開いた時は、登録し直さずに同じ印を使う', s.calls.rpc.slice(n).join() === 'friend_profile_put', s.calls.rpc.slice(n));
+    // 前の版の端末が、あとから大分類だけを書いた時は、古い中身を出さない
+    await a.sbSendFriendRequest('userA', 'userB'); await b.sbRespondFriendRequest('userB', 'userA', 'accept');
+    const pub = publicOf(s, 'userA'); pub.updated_at = new Date(Date.parse(pub.updated_at) + 60000).toISOString(); pub.place = 'home'; pub.records = { v: 1 };
+    check('大分類より古い中身は使わない', song(await b.see('userA')) === null);
+    pub.records = { v: 1, pl: 'rhythmPlay', nw: ['s', 'songA', 'HARD'] }; pub.place = 'other';
+    check('前の版の人の中身も、今までどおり見える', song(await b.see('userA')) === 'songA');
+  }
+  { // ② 関数が無い
+    const s = createFakeFriendsServer(), a = device(s, 'userA'), b = device(s, 'userB');
+    const r = [await a.playing(), await a.sbSendFriendRequest('userA', 'userB'), await b.sbRespondFriendRequest('userB', 'userA', 'accept'), song(await b.see('userA'))];
+    check('関数が無い環境では、今までの道で同じように動く', JSON.stringify(r) === '[true,"sent","accepted","songA"]' && a.state() === 'off', [r, a.state()]);
+    s.options.rpc = true; const a2 = device(s, 'userA', a.disk); await a2.playing();
+    check('あとから関数が入ると、次に開いた時に残しておいた印を登録する', a2.state() === 'ok' && s.keys.userA === a.saved().key && !('nw' in publicOf(s, 'userA').records), a2.state());
+  }
+  { // ② つながらない → 1分たつと、また試す
+    let on = false; const s = createFakeFriendsServer({ rpc: true }), a = device(s, 'userA', {}, { net: (url) => on || !/rpc/.test(url) });
+    const first = await a.playing();
+    check('登録がつながらない時も送れて、くわしい中身は公開の表に載せない', first === true && a.state() === 'none' && publicOf(s, 'userA').records.pl === 'rhythmPlay' && !('nw' in publicOf(s, 'userA').records), [first, a.state()]);
+    on = true; await a.playing(); const soon = a.state(); a.later(61000); await a.playing();
+    check('1分たつと、同じ印でまた試す', soon === 'none' && a.state() === 'ok' && s.keys.userA === a.saved().key, [soon, a.state()]);
+    on = false; check('まったくつながらない時は、エラーの言葉を返すだけで止まらない', (await device(s, 'userA', a.disk, { net: () => false }).sbSendFriendRequest('userA', 'userB')) === 'error');
+  }
+  { // ② 保存できない・壊れている
+    const s = createFakeFriendsServer({ rpc: true }), full = device(s, 'userA', {}, { full: true });
+    check('保存できない端末では登録せず、今までの道で動く', await full.playing() && (await full.sbSendFriendRequest('userA', 'userB')) === 'sent' && !s.keys.userA && full.state() === 'none');
+    for (const [name, raw] of [['字が壊れている', '{oops'], ['空', 'null'], ['配列', '[1]'], ['印の形がちがう', '{"v":1,"id":"userZ","key":"xyz","ok":true}'], ['数', '5']]) {
+      const s2 = createFakeFriendsServer({ rpc: true }), d = device(s2, 'userZ', { [KEY]: raw, mh_gold: '777' }); const sent = await d.playing();
+      check(`保存の印が壊れていても作り直して動く(${name})`, sent && d.state() === 'ok' && d.disk.mh_gold === '777' && Object.keys(d.disk).sort().join() === `mh_breeder_id_v1,${KEY},mh_gold`, [d.state(), Object.keys(d.disk)]);
+    }
+  }
+  { // ③ 引き継ぎ
+    const s = createFakeFriendsServer({ rpc: true }), a = device(s, 'userA'); await a.playing(); const good = a.saved().key;
+    const copy = device(s, 'userA', { ...a.disk }); await copy.playing();
+    check('印ごと引き継ぐと、両方の端末で使える', copy.state() === 'ok' && copy.saved().key === good && s.calls.direct === 0);
+    const old = device(s, 'userA', {}); await old.playing(); // 印の無い古い控えを、別の端末に戻した
+    check('ほかの端末で登録済みの番号は、今までの道で動き、中身も今までどおり送る', old.state() === 'taken' && s.calls.direct === 1 && !!publicOf(s, 'userA').records.nw, old.state());
+    check('使えない印を端末に残さない(引き継ぎで正しい印と入れ替わらない)', old.saved() === null);
+    const back = device(s, 'userA', { ...a.disk, ...Object.fromEntries(Object.entries(old.disk).filter(([k]) => k !== KEY)) }); await back.playing();
+    check('印の無い控えを元の端末に戻しても、印はそのまま使える', back.state() === 'ok' && back.saved().key === good);
+    { // 同じ端末で窓を2つ開いた
+      const s3 = createFakeFriendsServer({ rpc: true }), disk = {}, w1 = device(s3, 'userW', disk), w2 = device(s3, 'userW', disk);
+      await Promise.all([w1.playing(), w2.playing()]); w1.later(61000); w2.later(61000); await w1.playing(); await w2.playing(); const kept = JSON.parse(disk[KEY]);
+      check('同じ端末で窓を2つ同時に開いても、印を消し合わず、両方で使える', !!kept && s3.keys.userW === kept.key && w1.state() === 'ok' && w2.state() === 'ok', [w1.state(), w2.state(), kept]); }
+    const swap = device(s, 'userB', { [KEY]: a.disk[KEY] }); await swap.playing();
+    check('番号だけが入れ替わったら、別の番号の印は使わず、新しく登録する', swap.state() === 'ok' && swap.saved().id === 'userB' && swap.saved().key !== good && s.keys.userA === good);
+    delete s.keys.userA; const again = device(s, 'userA', { ...a.disk }); await again.playing();
+    check('サーバーの登録だけが消えたら、同じ印で登録し直して送る', again.state() === 'ok' && s.keys.userA === good && !('nw' in publicOf(s, 'userA').records));
+    s.keys.userA = 'f'.repeat(64); const lost = device(s, 'userA', { ...a.disk }); const n = s.calls.rpc.length; await lost.playing();
+    check('印が合わなくなったら、1回だけ登録を試して今までの道へ戻る(一度使えた印は消さない)', lost.state() === 'taken' && s.calls.rpc.slice(n).join() === 'friend_profile_put,friend_key_claim' && lost.saved().key === good, s.calls.rpc.slice(n));
+  }
+  { // ④ 表へじかに書けない
+    const s = createFakeFriendsServer({ rpc: true, closed: true }), a = device(s, 'userA'), old = device(s, 'userA'), b = device(s, 'userB');
+    check('じかに書けなくなっても、印のある端末は今までどおり', await a.playing() && (await a.sbSendFriendRequest('userA', 'userB')) === 'sent' && (await b.sbRespondFriendRequest('userB', 'userA', 'accept')) === 'accepted' && song(await b.see('userA')) === 'songA');
+    const r = [await old.playing(), await old.sbRemoveFriend('userA', 'userB'), (await b.playing()) && (await old.see('userB')).place];
+    check('登録できない端末は、読むのは続けられ、操作には理由を出す', JSON.stringify(r) === '[false,"moved","rhythmPlay"]', r);
+  }
+  await wait(0);
+  console.log(failed ? `\n${failed}件 NG` : '\nすべてOK'); process.exit(failed ? 1 : 0);
+})().catch((e) => { console.error(e); process.exit(1); });
