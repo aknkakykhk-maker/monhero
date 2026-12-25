@@ -1,0 +1,24 @@
+# 前後の写真: 390 と 320 を、上=直す前・下=直した後で並べる
+import sys
+from PIL import Image,ImageDraw,ImageFont
+S='/tmp/claude-0/s/554115795929/scratchpad/'; F=ImageFont.truetype('/usr/share/fonts/opentype/ipafont-gothic/ipag.ttf',26)
+def sheet(out,title,rows):
+    W=250; cols=max(len(r[2]) for r in rows); ims=[]
+    for lab,z,fs in rows:
+        L=[Image.open(f).convert('RGB') for f in fs]; h=round(W*L[0].height/L[0].width); ims.append((lab,h,[a.resize((W,h),Image.LANCZOS) for a in L]))
+    H=44+sum(h+44 for _,h,_ in ims); M=Image.new('RGB',(cols*(W+6)+6,H),'#222'); d=ImageDraw.Draw(M); d.text((8,8),title,font=F,fill='#ffe34a'); y=44
+    for lab,h,L in ims:
+        d.text((8,y+8),lab,font=F,fill='#fff' if '前' in lab else '#8dffb0'); y+=40
+        for i,a in enumerate(L): M.paste(a,(6+i*(W+6),y))
+        y+=h+4
+    M.save(S+'dasu/'+out,quality=88); print(out,M.size)
+AT=[-900,-700,-500,-300,-90,0,40,80,130,200,300,450,650,900]
+def pick(v,z,n,qs,at):
+    import glob,json; d=f'{S}out/{v}/{z}/{n}'; fs=sorted(glob.glob(d+'/0*.jpg')); at=at[-len(fs):] if len(fs)<=len(at) else at; return [fs[at.index(q)] for q in qs]
+A3=[-500,-300,-200,-90,0,80,200,450,650,900]
+def four(out,title,n,qs,after='a2',at2=AT):
+    sheet(out,title,[(f'{z.split("x")[0]} 直す前' if v=='mae' else f'{z.split("x")[0]} 直した後',z,pick(v,z,n,qs,AT if v=='mae' else at2)) for z in('390x844','320x568') for v in('mae',after)])
+four('25-mossaman.jpg','25 モッチー「もっさまん」(縦390・320)','Mocchi-もっさまん',[80,200,300,450,650,900])
+four('26-kuu.jpg','26 スエゾー「食う」(縦390・320)','Suezo-食う',[80,130,200,300,650,900])
+four('26-kamitsuki.jpg','26 スエゾー「かみつき」(縦390・320)','Suezo-かみつき',[80,130,200,300,650,900])
+four('27-ono-mossan.jpg','27 モッチーの斧「もっさん」(縦390・320)','Mocchi-もっさん',[-300,-90,80,200,450,900],'a3',A3)
