@@ -7,6 +7,8 @@
 #   地(枠+オーラ色)は、資料のアイコン(123×124)を同じオーラ色ごとに重ね、形の画素を除いた中央値で作る(資料に「何も描いていない地」が無いため)
 #   出力: monster-hero/images/success/skill/<技id>.png(96×96・減色PNG)。一覧への登録は tools/success/build-skill-icons.js が行う
 #   使い方: python3 tools/success/skill-icons-original/make.py [--sheet <出力png>]  (--sheet で子ごとに並べた見本も作る)
+# ★ 2026-12-25 r1223-814: 102技の絵は、専用に描いた絵(tools/success/skill-icons-draw/make.py)へ替えた。ここで作り直すと借り物の絵に戻るので止めてある。
+#   recipe.json は「オリジナルの技の一覧」として build-skill-icons.js が使っているので残す
 import json, os, sys, colorsys
 import numpy as np
 from PIL import Image, ImageFilter, ImageDraw, ImageFont
@@ -316,4 +318,4 @@ def sheet(path, recipe, techs, made, info, only):
     im.save(path)
 
 if __name__ == '__main__':
-    main()
+    raise SystemExit('102技の絵は tools/success/skill-icons-draw/make.py --ireru で作ります(ここは借り物の絵に戻るので止めてある)')

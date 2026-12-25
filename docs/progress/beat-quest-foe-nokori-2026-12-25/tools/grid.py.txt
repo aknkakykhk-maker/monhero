@@ -1,0 +1,8 @@
+# grid.py 出力 列 幅 フォルダ … 1つの技のコマを升に並べる
+import sys,glob
+from PIL import Image,ImageDraw
+o,n,W,d=sys.argv[1],int(sys.argv[2]),int(sys.argv[3]),sys.argv[4]
+f=sorted(glob.glob(d+'/*.jpg'));a=Image.open(f[0]);H=round(W*a.height/a.width);r=-(-len(f)//n)
+im=Image.new('RGB',(W*n+4*(n-1),(H+4)*r),'#222')
+for i,p in enumerate(f): im.paste(Image.open(p).convert('RGB').resize((W,H),Image.LANCZOS),((i%n)*(W+4),(i//n)*(H+4)))
+im.save(o,quality=90);print(im.size)
