@@ -1,12 +1,12 @@
 # film.py 出力.mp4 "題=フォルダ" … : 題の札(0.8秒)→ 技(当たりの1.3秒前から2.2秒後まで)を続けてつなぐ。音は info.json の時刻で混ぜる
 import sys,json,glob,os,subprocess,tempfile
 from PIL import Image,ImageDraw,ImageFont
-S='/tmp/claude-0/s/748228085330/scratchpad/';R='/home/user/monhero/monster-hero/';o,*L=sys.argv[1:];W,H=1266,584;T=tempfile.mkdtemp(dir=S);F=lambda n:ImageFont.truetype('/usr/share/fonts/truetype/wqy/wqy-zenhei.ttc',n);n=0;se=[];miss=set()
+S='/tmp/claude-0/s/975261515994/scratchpad/';R='/home/user/monhero/monster-hero/';o,*L=sys.argv[1:];W,H=1266,584;T=tempfile.mkdtemp(dir=S);F=lambda n:ImageFont.truetype('/usr/share/fonts/truetype/wqy/wqy-zenhei.ttc',n);n=0;se=[];miss=set()
 def put(im):
     global n
     im.save(f'{T}/{n:05d}.jpg',quality=92);n+=1
 for k,r in enumerate(L):
-    t,d=r.split('=');I=json.load(open(S+'mvf/dev/'+d+'/info.json'));fs=sorted(glob.glob(S+'mvf/dev/'+d+'/*.jpg'));h=I['hit'];card=Image.new('RGB',(W,H),'#14101f');D=ImageDraw.Draw(card);D.text((W/2,H/2-20),t,font=F(52),fill='white',anchor='mm');D.text((W/2,H/2+44),f'{k+1} / {len(L)}',font=F(26),fill='#b9a8e8',anchor='mm')
+    t,d=r.split('=');I=json.load(open(S+'mvf/'+d+'/info.json'));fs=sorted(glob.glob(S+'mvf/'+d+'/*.jpg'));h=I['hit'];card=Image.new('RGB',(W,H),'#14101f');D=ImageDraw.Draw(card);D.text((W/2,H/2-20),t,font=F(52),fill='white',anchor='mm');D.text((W/2,H/2+44),f'{k+1} / {len(L)}',font=F(26),fill='#b9a8e8',anchor='mm')
     for _ in range(24):put(card)
     a=max(0,round((h-1300)/33.34));b=min(len(fs),round((h+2200)/33.34));t0=n/30
     for f in fs[a:b]:put(Image.open(f).convert('RGB').resize((W,H)) if Image.open(f).size!=(W,H) else Image.open(f))

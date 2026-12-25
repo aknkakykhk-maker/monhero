@@ -1,11 +1,11 @@
 # ba.py 出力 幅 "題|フォルダ名|時刻,時刻,…" … … 1技2段(上 前・下 後)に、同じ時刻のコマを並べる
 import sys,glob,json
 from PIL import Image,ImageDraw,ImageFont
-S='/tmp/claude-0/s/748228085330/scratchpad/mvf/';o,W=sys.argv[1],int(sys.argv[2]);F=lambda n:ImageFont.truetype('/usr/share/fonts/truetype/wqy/wqy-zenhei.ttc',n);H=round(W*390/844);R=sys.argv[3:];n=max(len(r.split('|')[2].split(',')) for r in R)
+S='/tmp/claude-0/s/975261515994/scratchpad/mvf/';o,W=sys.argv[1],int(sys.argv[2]);F=lambda n:ImageFont.truetype('/usr/share/fonts/truetype/wqy/wqy-zenhei.ttc',n);H=round(W*390/844);R=sys.argv[3:];n=max(len(r.split('|')[2].split(',')) for r in R)
 im=Image.new('RGB',((W+4)*n,(H*2+38)*len(R)),'#1b1626');D=ImageDraw.Draw(im)
 for j,r in enumerate(R):
     t,d,q=r.split('|');y=j*(H*2+38);D.text((8,y+4),t,font=F(20),fill='white')
-    for k,(v,lab) in enumerate((('mocchi','前'),('dev','後'))):
+    for k,(v,lab) in enumerate((('L-mae','前'),('L-ato','後'))):
         I=json.load(open(S+v+'/'+d+'/info.json'));f=sorted(glob.glob(S+v+'/'+d+'/*.jpg'))
         for i,m in enumerate(q.split(',')):
             p=f[max(0,min(len(f)-1,round((int(m)+I['hit'])/33.34)))];X,Y=i*(W+4),y+30+k*(H+3);im.paste(Image.open(p).convert('RGB').resize((W,H),Image.LANCZOS),(X,Y));D.rectangle([X+W-34,Y+30,X+W-4,Y+58],fill='#d33' if k==0 else '#287');D.text((X+W-29,Y+33),lab,font=F(20),fill='white')
