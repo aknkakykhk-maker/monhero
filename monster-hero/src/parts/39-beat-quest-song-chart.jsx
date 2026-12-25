@@ -15,7 +15,7 @@
 //   第2章から先は未決(その章を作る時に社長に聞く)。行が無い章は、頭打ちなし
 const BEAT_QUEST_DAN_CAP = Object.freeze({ 1: Object.freeze({ ally: 3, foe: 2, foeBest: 3, best: 7 }) });
 // 隊の総合力 ÷ 推奨の総合力が、この数以上なら何段動かすか(上から見て、初めに当てはまる行・社長 r1223-895)。決めた理由は docs/progress/beat-quest-dan-894-2026-12-26/README.md
-const BEAT_QUEST_DAN_FORCE = Object.freeze([[1.6, -1], [1.3, -0.5], [0.85, 0], [0, 0.5]].map(Object.freeze));
+const BEAT_QUEST_DAN_FORCE = Object.freeze([[1.6, -1], [1.35, -0.5], [0.85, 0], [0, 0.5]].map(Object.freeze));
 const beatQuestDanShift = (ratio) => { const r = Number(ratio); return Number.isFinite(r) && r > 0 ? BEAT_QUEST_DAN_FORCE.find(([from]) => r >= from)[1] : 0; };
 const beatQuestDanCap = (story, foe, best) => { const c = BEAT_QUEST_DAN_CAP[story.ch]; return !c ? Infinity : !foe ? c.ally : best && (Number(story.no) || 0) >= c.best ? c.foeBest : c.foe; };
 // story … 物語・修行なら beatQuestDanStory の { ratio, ch, no }(39-beat-quest-force.jsx。no は話の番号か、修行の Lv。true なら強さの差なし・頭打ちなし)。今週のボスなどは偽。foe … 敵のわざ
