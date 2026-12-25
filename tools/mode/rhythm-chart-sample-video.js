@@ -2,7 +2,7 @@
 // 試しの譜面(公開しない)を、ゲームの演奏画面で「音入りの動画」と「3倍ゆっくりの GIF」に撮る(2026-12-10・参考の型の見本)。
 //
 //   node tools/mode/rhythm-chart-sample-video.js --notes <見本.json> --song emerald_rush --marker emerald-rush-v3-master-notes \
-//        --clips 23.5-28.5,38-58.5 --out <フォルダ> [--name ref-shapes] [--fps 20] [--w 390 --h 844]
+//        --clips 23.5-28.5,38-58.5 --out <フォルダ> [--name ref-shapes] [--fps 20] [--w 390 --h 844] [--lyrics]
 //
 // 見本.json は {notes:[ゲームの形のノーツ(ms)]}(rhythm-chart-ref-shapes.js の sampleRuntimeNotes の返り値)。
 // 【やること】
@@ -56,7 +56,7 @@ const PORT=Number(argOf('--port',9411));
  for(const [from,to] of CLIPS){
   const page=await b.newPage({viewport:{width:W,height:H},deviceScaleFactor:1,hasTouch:true,isMobile:true,serviceWorkers:'block'});page.on('requestfailed',r=>{if(!/supabase/.test(r.url()))console.error('読めなかった',r.url().slice(0,160),r.failure()?.errorText);});page.on('pageerror',e=>console.error('画面のエラー',e.message));page.on('console',m=>{if(m.type()==='error')console.error('画面の記録',m.text().slice(0,300));});
   await page.route(/supabase\.co/,r=>r.abort());
-  await page.addInitScript(song=>{const put=(k,v)=>localStorage.setItem(k,JSON.stringify(v));
+  await page.addInitScript(({song,lyrics})=>{const put=(k,v)=>localStorage.setItem(k,JSON.stringify(v));
    put('mh_breeder_name','テスト');put('mh_breeder_icon','🐣');put('mh_intro_done',true);put('mh_onboarded',true);
    put('mh_tutorial_seen_v1',true);put('mh_battle_tutorial_seen_v1',true);put('mh_battle_tutorial_guide_shown_v1',true);
    put('mh_assistant_selected_v1','mua');put('mh_assistant_unlock_seen_v1',true);put('mh_update_notice_seen_v1',true);
@@ -66,6 +66,7 @@ const PORT=Number(argOf('--port',9411));
    put('mh_rhythm_best_v1',{[song]:{HARD:{clear:true},EXPERT:{clear:true},MASTER:{clear:true}}});
    // 撮るブラウザの中だけ: 有料の曲も持っている扱いにする(beat-stage-capture.js と同じ)
    put('mh_rhythm_owned_songs_v1',[song]);
+   if(lyrics)put('mh_rhythm_settings_v1',{lyricsDisplay:true});   // --lyrics … 歌詞を出して撮る(演奏中の初めの設定は出ない)
    {const raf=window.requestAnimationFrame.bind(window);window.requestAnimationFrame=cb=>raf(()=>cb(performance.now()));}
    const proto=BaseAudioContext.prototype,desc=Object.getOwnPropertyDescriptor(proto,'currentTime');
    Object.defineProperty(proto,'currentTime',{configurable:true,get(){const f=window.__mhFrozen;if(f&&f.ctx===this)return f.base!=null?f.base+(performance.now()-f.p0)/1000:f.t;return desc.get.call(this);}});
@@ -74,7 +75,7 @@ const PORT=Number(argOf('--port',9411));
    //   撮り終える前に本物の音が終わり(ended)、演奏が途中で結果の画面になっていた(1:54 で FAILED)。終わりは曲の時計で決まる
    AudioBufferSourceNode.prototype.start=function(...a){if(this.buffer&&this.buffer.duration>30){const now=desc.get.call(this.context),when=Number(a[0])||0;window.__mhSong={ctx:this.context,t:when>now?when:now,offset:Number(a[1])||0};this.loop=true;}return start.apply(this,a);};
    window.__mhFreezeSong=sec=>{const s=window.__mhSong;if(!s)return false;const lat=typeof rhythmAudioOutputLatencyMs==='function'?rhythmAudioOutputLatencyMs(s.ctx)/1000:0;window.__mhFrozen={ctx:s.ctx,t:s.t+(sec-s.offset)+lat};return true;};
-  },SONG);
+  },{song:SONG,lyrics:args.includes('--lyrics')});
   const clickText=p=>page.evaluate(s=>{const rx=new RegExp(s);const x=[...document.querySelectorAll('button')].find(x=>rx.test((x.innerText||'').replace(/\s+/g,' ').trim()));if(!x)return false;x.click();return true;},p);
   await page.goto(`http://localhost:${PORT}/monster-hero/index.html`,{waitUntil:'load',timeout:90000});
   await page.getByRole('button',{name:'TAP TO START'}).click({force:true,timeout:90000});
@@ -137,8 +138,11 @@ const PORT=Number(argOf('--port',9411));
       requestAnimationFrame(step);};
     requestAnimationFrame(step);
   },[from,SONG,DIFF]);
+  // 板(RHYTHM_STAGE_HUD)で描いているときは、要素の字は桁数だけの「000」なので、板へ渡される数を読む(2026-12-26)
   // 自動演奏が外れていないかを、画面のコンボで見張る(切れた回数と、いちばん大きいコンボ)
-  await page.evaluate(()=>{window.__mhCombo={max:0,breaks:[],last:0};const read=()=>{const el=document.querySelector('[data-rhythm-combo]'),v=el?Number((/\d+/.exec(el.innerText||'')||[0])[0]):0,c=window.__mhCombo;
+  await page.evaluate(()=>{window.__mhCombo={max:0,breaks:[],last:0};
+    if(typeof RHYTHM_STAGE_HUD==='object'&&RHYTHM_STAGE_HUD){const give=RHYTHM_STAGE_HUD.combo;RHYTHM_STAGE_HUD.combo=function(el,v,tier){window.__mhComboNow=Number(v)||0;return give.call(this,el,v,tier);};}
+    const read=()=>{const el=document.querySelector('[data-rhythm-combo]'),v=Number.isFinite(window.__mhComboNow)?window.__mhComboNow:el?Number((/\d+/.exec(el.innerText||'')||[0])[0]):0,c=window.__mhCombo;
     if(v<c.last&&!(v===0&&!el&&c.last<2))c.breaks.push([c.last,v,Math.round((window.__mhFrozen.song*1000+performance.now()-window.__mhFrozen.p0))]);c.last=v;c.max=Math.max(c.max,v);requestAnimationFrame(read);};requestAnimationFrame(read);});
   const cdp=await page.context().newCDPSession(page);
   const advance=ms=>new Promise(res=>{cdp.once('Emulation.virtualTimeBudgetExpired',res);cdp.send('Emulation.setVirtualTimePolicy',{policy:'advance',budget:ms});});
