@@ -1,0 +1,11 @@
+# yk.sh <名前> <size> <ally> <技> [css] … 1技を1コマずつ撮り、当たりの前後を並べる
+S=/tmp/claude-0/s/777566565343/scratchpad; O=$S/yk/$1; rm -rf $O; mkdir -p $O; cd /home/user/monhero
+timeout 115 node $S/fs.js --ally $3 $4 --steps --size $2 --out $O ${5:+--css "$5"} > $O/log 2>&1; tail -1 $O/log
+python3 -I - $O <<'P'
+import sys,json,glob
+from PIL import Image
+for d in glob.glob(sys.argv[1]+'/*/'):
+    i=json.load(open(d+'info.json')); h=round((i['hit']-0)/33.4); n=i['frames']; F=[h+x for x in (-3,1,2,4,8,16)]; im=[Image.open(d+'%05d.jpg'%max(0,min(n-1,k))) for k in F]; w,hh=im[0].size; z=560/w; o=Image.new('RGB',(1680,int(hh*z)*2))
+    for k,m in enumerate(im): o.paste(m.resize((560,int(hh*z))),(k%3*560,k//3*int(hh*z)))
+    o.save(sys.argv[1]+'.jpg',quality=84)
+P
