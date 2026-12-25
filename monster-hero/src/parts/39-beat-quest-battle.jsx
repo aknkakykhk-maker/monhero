@@ -736,7 +736,7 @@ const BeatQuestScene = ({ b, onDone }) => {
           <div className="party">
             {b.members.map((m, i) => {
               const hit = last.k === 'foe' && (last.target === 'all' || last.aim === i);
-              const before = hit ? Math.min(m.hpMax, m.hp + hurtEach) : m.hp;
+              const before = hit ? beatQuestHpBefore(last, m, i, hurtEach) : m.hp;
               return (
                 <div key={i} className={`pm${hit ? ' hit' : ''}`}>
                   {typeof BeatQuestFace === 'function' ? <BeatQuestFace m={m} /> : <img src={beatQuestFaceSrc(m.sp)} alt="" draggable={false} />}
@@ -1695,7 +1695,7 @@ const BeatQuestBattleView = ({ b, pred, live, showLog = true, panel = null, cueP
   const foeTurn = active && active.who === 'foe';
   const turnToken = active ? `${beatQuestSceneKey(b)}|${b.round}|${active.who}|${active.i}` : '';
   const turnLabel = !active ? '' : foeTurn ? '敵のターン' : `${nameOf(b.members[active.i])}のターン`;
-  const hurtOf = (i) => (!live && last && last.k === 'foe' && last.v > 0 && (last.target === 'all' || last.aim === i) ? (last.target === 'all' ? Math.round(last.v / 3) : last.v) : 0);
+  const hurtOf = (i) => (!live && last && last.k === 'foe' && last.v > 0 && (last.target === 'all' || last.aim === i) && beatQuestHpBefore(last, b.members[i], i, 1) > 0 ? (last.target === 'all' ? Math.round(last.v / 3) : last.v) : 0);
   const foeView = (<>
           <BeatQuestRunSteps run={b.run} foe={b.foe} />
           {!live && !wide && icons.length ? <div data-beat-quest-order className="bqv-order"><small>行動の順</small>{icons}</div> : null}
@@ -3076,6 +3076,8 @@ const BeatQuestBattle = ({ st, onBack, onPlay, onLapMap = null }) => {
   // 演奏の舞台とフィニッシュに出す全身の絵(染めた子は焼く)を、戦いの画面を開いた時に先に焼いておく(押した瞬間の仕事を減らす・焼いた絵はためて使い回す)
   React.useEffect(() => {
     if (typeof beatQuestBakeArt !== 'function') return;
+    // 染めた子の顔の印(技の場面の体力の帯・44px)。染めた子は焼けるまで空の枠なので、はじめの場面だけ印が抜けていた(r1223-891)
+    b.members.forEach((m) => { if (m && Array.isArray(m.colors) && m.colors.some(Boolean) && !beatQuestBeforeSrc(m.sp)) beatQuestBakeArt('face', m.sp, m.colors, 44).catch(() => {}); });
     b.members.forEach((m) => { if (m && Array.isArray(m.colors) && m.colors.some(Boolean)) beatQuestBakeArt('body', m.sp, m.colors, 280).catch(() => {}); if (m && beatQuestPolishOn()) beatQuestBakeArt('body', m.sp, Array.isArray(m.colors) ? m.colors : [], BEAT_QUEST_POLISH_ART).catch(() => {}); });
   }, [b.members.map((m) => m.sp).join('|')]);
   // 技を押した瞬間に演奏の部品が初めて作っていた物(叩く音の作り置き・フリックの炎の絵)を、戦いの画面で手が空いた時に先に作る。

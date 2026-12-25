@@ -2235,6 +2235,8 @@ const beatQuestGuardActs = (st) => {
   return out;
 };
 // act … 防ぐ番の別の行動(敵の番だけ): { idle: true }(何もしない)/ { i, techId }(支援・回復のわざ)。無ければ今までどおり防御
+// 敵の番の記録から、当たる前のライフ(m … その味方・i … 番号・hurt … 1体ぶんのダメージ)。h0 の無い前の記録は、今のライフにダメージを足して出す
+const beatQuestHpBefore = (log, m, i, hurt) => (Array.isArray(log.h0) && Number.isFinite(log.h0[i]) ? Math.max(0, Math.min(m.hpMax, log.h0[i])) : Math.min(m.hpMax, m.hp + hurt));
 const beatQuestTurnApply = (st0, perf, techId, act = null) => {
   const st = JSON.parse(JSON.stringify(st0));
   const now = beatQuestTurnNow(st); if (!now) return st;
@@ -2384,9 +2386,10 @@ const beatQuestTurnApply = (st0, perf, techId, act = null) => {
       st.members[j].hp = Math.max(lesson.hpFloor, st.members[j].hp - (e - moved));
       if (moved > 0) { st.members[c].hp = Math.max(lesson.hpFloor, st.members[c].hp - moved); covered += moved; }
     };
+    const h0 = st.members.map((m) => m.hp); // 当たる前のライフ。この技で倒れる子も場面に出し、前から倒れている子の帯は動かさない
     if (target === 'all') { const each = []; st.members.forEach((m, j) => { if (m.hp > 0) { const e = Math.round(hurtAt(j) / 3); each.push(e); hit(j, e); } }); hurt = each.length ? Math.round((each.reduce((n, v) => n + v, 0) / each.length) * 3) : 0; }
     if (target !== 'all') { aim = beatQuestFoeAim(st); hurt = hurtAt(aim); hit(aim, hurt); }
-    st.log.push({ k: 'foe', tech: t ? t.name : '', target, aim, rate: pre ? 0 : Math.round((story ? guarded : r) * 100), /* 防御の効き目(壁の強さ・見た目の段に使う。画面の字には出さない) */ ...(pre ? {} : { q: Math.round(raw * 100) }), /* 叩いた成績(画面に出す・r1223-878) */ v: hurt, ...(p.jc && !pre ? { jc: p.jc } : {}), ...(drained ? { drained: true } : {}), ...(pre ? { pre } : {}), ...(wall > 1 ? { wall: true } : {}), ...(covered > 0 ? { cover: covered } : {}) });
+    st.log.push({ k: 'foe', tech: t ? t.name : '', target, aim, rate: pre ? 0 : Math.round((story ? guarded : r) * 100), /* 防御の効き目(壁の強さ・見た目の段に使う。画面の字には出さない) */ ...(pre ? {} : { q: Math.round(raw * 100) }), /* 叩いた成績(画面に出す・r1223-878) */ v: hurt, h0, ...(p.jc && !pre ? { jc: p.jc } : {}), ...(drained ? { drained: true } : {}), ...(pre ? { pre } : {}), ...(wall > 1 ? { wall: true } : {}), ...(covered > 0 ? { cover: covered } : {}) });
     beatQuestFoeFxAfterTurn(st);
     if (st.armed) { const ev = beatQuestQuirkAfter(st, lesson.hpFloor); if (st.tl) beatQuestTalentFoeDone(st0, st, raw, !pre); beatQuestArmFoeDone(st); st.members.forEach((x) => beatQuestExGain(x, 'guard', raw)); if (quirk.say || ev.length) st.log[st.log.length - 1].quirk = [...(quirk.say ? [quirk.say] : []), ...ev]; }
   }

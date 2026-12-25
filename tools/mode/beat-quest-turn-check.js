@@ -616,6 +616,8 @@ ok('計算の部品は保存に触れない', !/storeSet|storeGet|localStorage/.
   const a = Q.beatQuestTurnApply(st, 0, null, { idle: true }), b0 = Q.beatQuestTurnApply(st, 0, null);
   const li = a.log[a.log.length - 2], lf = a.log[a.log.length - 1];
   ok('何もしない: 記録は idle → 敵の攻撃(pre: idle・防御の効き目 0%・成績は無し)', li && li.k === 'idle' && lf.k === 'foe' && lf.pre === 'idle' && lf.rate === 0 && lf.q === undefined);
+  // 敵の番の記録は、当たる前のライフ(h0)を持つ。全体の技で倒れる子も場面に写し、前から倒れている子の帯を動かさないため
+  { const h0 = st.members.map((m) => m.hp), y = Q.beatQuestTurnApply(st, 0, null).log.slice(-1)[0]; ok('敵の番: 記録に当たる前のライフがある', JSON.stringify(y.h0) === JSON.stringify(h0) && y.h0[1] === 0, JSON.stringify(y.h0)); }
   // r1223-878: 画面に出すのは叩いた成績そのもの(q)。防御の効き目(rate)は敵の技のランクで変わるので、「成績」と書いて出さない
   { const story = { ...st, run: { ...(st.run || {}), story: 1 } }, qs = [0, 0.6, 0.8, 1].map((r) => Q.beatQuestTurnApply(story, r, null).log.slice(-1)[0]);
     ok('敵の番: 記録の成績(q)は、叩いた成績のまま', qs.every((x, i) => x.k === 'foe' && x.q === [0, 60, 80, 100][i]), qs.map((x) => `${x.q}/${x.rate}`).join(' ')); }
