@@ -147,6 +147,7 @@ const BeatQuestLapExpRow = ({ names, exp, shared }) => (<div className="bqq-exp"
 const BeatQuestLapKnobs = ({ log, loop = null, onLoop }) => {
   const [fx, setFx] = React.useState(beatQuestFxMode), at = BEAT_QUEST_FX_MODES.findIndex(([id]) => id === fx);
   return (<div className="bqq-kn"><button type="button" className="bqv-notes-btn" data-beat-quest-fx-mode={fx} aria-label={`技の演出 ${BEAT_QUEST_FX_MODES[at][1]}。押すと替わる`} onClick={() => setFx(beatQuestFxNext())}><u>演出</u><span>{BEAT_QUEST_FX_MODES[at][1]}</span><span className="bqq-pip" aria-hidden="true">{[0, 1, 2].map((i) => <i key={i} className={i <= 2 - at ? 'on' : ''} />)}</span></button>
+    {BEAT_QUEST_WIELD.on() ? <BeatQuestWieldSeeKnob /> : null}
     {loop === null ? null : <button type="button" className="bqv-notes-btn lamp" data-beat-quest-loop aria-pressed={loop} onClick={onLoop}><i /><span>ずっと<br />オート</span></button>}{log}</div>);
 };
 // 周回の戦いの板(オート中・ボスが出た時・勝った後・負けた後)。どれでもなければ null(いつもの、技を選ぶ板)
