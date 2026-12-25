@@ -16,6 +16,7 @@
 const path = require('path');
 const root = path.resolve(__dirname, '..', '..');
 const { openTacticsBattle } = require('./lib/tactics-battle-page');
+const { collectNames } = require('./lib/card-names');
 
 const args = process.argv.slice(2);
 const shotDir = args.includes('--shots') ? args[args.indexOf('--shots') + 1] : null;
@@ -133,6 +134,25 @@ const measure = () => {
   return out;
 };
 
+// 名前を1つずつ、本物の札の技名の帯に置く(折り方と字の大きさは画面と同じ tacticsClearNameLines・tacticsClearNameSize)。測り終えたら元の中身へ戻す
+const namesOnCard = (names) => {
+  const card = document.querySelector('[data-hand-card="0"]'), nm = card && card.querySelector('[data-card-name-band]');
+  if (!nm || !nm.style.getPropertyValue('--n')) return { n: 0, minFs: 0, bad: ['技名の帯が無いか、今の画面の作りではない'] };
+  const keep = [...nm.childNodes], keepN = nm.style.getPropertyValue('--n'), keepLen = nm.dataset.nameLen, bad = [], range = document.createRange(); let minFs = 99;
+  for (const name of names) {
+    const lines = tacticsClearNameLines(name);
+    const size = tacticsClearNameSize(name); nm.style.setProperty('--n', size.style['--n']); nm.dataset.nameLen = size['data-name-len'];
+    nm.replaceChildren(...lines.flatMap((l, k) => (k ? [document.createElement('br'), l] : [l])));
+    const st = getComputedStyle(nm), fs = parseFloat(st.fontSize), n = Math.round(nm.offsetHeight / (parseFloat(st.lineHeight) || fs * 1.2)), c = card.getBoundingClientRect();
+    minFs = Math.min(minFs, fs); range.selectNodeContents(nm); const rs = [...range.getClientRects()];
+    if (n > 2) bad.push(`「${lines.join('／')}」が${n}行`);
+    const out = Math.max(c.left - Math.min(...rs.map((r) => r.left)), Math.max(...rs.map((r) => r.right)) - c.right);
+    if (out > 1) bad.push(`「${lines.join('／')}」が札の外へ${Math.round(out)}px`);
+  }
+  nm.style.setProperty('--n', keepN); nm.dataset.nameLen = keepLen; nm.replaceChildren(...keep);
+  return { n: names.length, minFs: Math.round(minFs * 10) / 10, bad };
+};
+
 (async () => {
   for (const [w, h] of SIZES) {
     const r = await openTacticsBattle({ root, port: 8900 + w, viewport: { width: w, height: h }, mobile: true });
@@ -146,6 +166,9 @@ const measure = () => {
       check(`${w}×${h}: 味方4体・連撃の予告にできる`, !why, why || '');
       if (why) continue;
       await page.waitForTimeout(1000);
+      // 手札は抽選なので、その回に来なかった長い名前の崩れを見逃す。手札に出る名前を全部、本物の札(1枚目)に置いて測る(2026-12-26)
+      const long = await page.evaluate(namesOnCard, collectNames());
+      check(`${w}×${h}: 手札に出る名前 ${long.n}通りが、札の中に2行までで収まる(いちばん小さい字 ${long.minFs}px)`, long.n >= 100 && !long.bad.length, long.bad.slice(0, 8).join(' / ') + (long.bad.length > 8 ? ` ほか${long.bad.length - 8}件` : ''));
       const scenes = [];
       const intro = await page.locator('[data-tactics-ex-intro]').count();
       if (intro) scenes.push('c');
