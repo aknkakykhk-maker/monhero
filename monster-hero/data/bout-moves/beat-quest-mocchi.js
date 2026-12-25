@@ -404,7 +404,11 @@
   // 武器の効果(守る・ガッツなど)は、当てる所が見え終わってから出す(先に出すと、カメラが味方へ寄って、当たる所が画面の外へ出る)。最後の当たりから0.2秒あとに、カメラが動き始める長さ(ms)
   const LAG9 = { 'ガッチョ': 640, 'ガッチャー': 940, 'もちき': 980, 'もっちゃん': 890, 'もんた': 910, 'もっさま': 900, 'もっさまん': 860, 'さくら吹雪': 1150, '枝垂ざくら': 1480 };
   // 武器で当てた時の、相手の動き(種類ごと。無い種類は、上の技のまま)。体で押しつぶす形は武器に合わないので、沈んでよろける形にする
-  const STAB = '-14 | 0 d.01 r.04 h.95 w1.03 l | 60 d.04 r.10 h.82 w1.08 l | 150 d.04 r.09 h.84 w1.07 | 235 d.03 r.03 h.94 w1.03 | 335 d.03 h.92 w1.04 | 385 d.07 r.14 h.66 w1.16 l | 540 d.08 r.13 h.68 w1.15 | 660 d.09 y.08 r.02 h1.08 w.95 o | 780 d.08 y0 r0 h.88 w1.07 i | 880 d.06 h1.03 w.98 | 1060 d0 | 1230', RX9 = { 'もっちゃん': { spear: STAB, gauntlet: STAB } };
+  const STAB = '-14 | 0 d.01 r.04 h.95 w1.03 l | 60 d.04 r.10 h.82 w1.08 l | 150 d.04 r.09 h.84 w1.07 | 235 d.03 r.03 h.94 w1.03 | 335 d.03 h.92 w1.04 | 385 d.07 r.14 h.66 w1.16 l | 540 d.08 r.13 h.68 w1.15 | 660 d.09 y.08 r.02 h1.08 w.95 o | 780 d.08 y0 r0 h.88 w1.07 i | 880 d.06 h1.03 w.98 | 1060 d0 | 1230', RX9 = { 'もっちゃん': { spear: STAB, gauntlet: STAB },
+    'もちき': { gauntlet: '-10 | 0 | 60 d.05 r.08 l | 170 d.02 r-.04 | 330 d-.05 r-.13 o | 385 d-.06 r-.15 | 425 d-.03 r-.08 | 430 l | 490 d.05 r.20 w.92 l | 660 d.09 y.24 r.34 o | 800 d.12 y0 r.05 h.86 w1.10 i | 1090 d0' },
+    'もんた': { stick: '-10 | 0 | 50 d.06 r.24 w.93 l | 160 d.07 r.28 o | 284 d.06 r.14 | 290 | 340 d.0 r-.20 w.92 l | 430 d-.02 r-.26 o | 560 d.0 y.05 r.24 h1.03 w.98 | 690 d.02 y0 r-.18 h.97 w1.03 | 790 d.03 y.04 r.16 | 860 d.04 y0 r.05 h.78 w1.16 i | 960 d.04 h1.04 w.98 | 1100 d0' } };
+  // 武器の時だけのカメラ: 敵の右がわが画面の端で切れないよう、寄る所を敵の側へ
+  const CAM9 = { 'もんた': { stick: '-600 x.02 d.46 | -200 x.04 d.46 | 0 x.34 d.62 i | 290 x.34 d.64 | 440 x.24 d.70 | 860 x.06 d.7 | 1080 x0 d.5' }, 'もちき': { gauntlet: '-600 x.06 d.5 | -200 x.08 d.55 | 0 x.18 d.70 i | 380 x.08 d.60 | 430 x.34 d.70 i | 540 x.30 d.74 | 700 x.06 d.80 | 1080 x0 d.5' } };
   // 横画面の数字の場所を決め直す技(書き方は 39-beat-quest-bout.jsx の BEAT_QUEST_NUM_AT)
   const NUM9 = { 'もっちゃん': [0.78, 0.45] };
   // 武器の音(種類ごと。無い種類は、上の技の音のまま)
@@ -432,5 +436,5 @@
   const pull9 = (n) => { const D = ARMED[n] && ARMED[n][0], own = OWN[n].pull; return D && D.pull ? { pull: (S) => { const H = BEAT_QUEST_HOLD.of(S); return H && H.tech ? formOf(D, H.form).pull(S) : own ? own(S) : [[0, 0]]; } } : {}; };
   // 立ち姿(武器を持っていれば、武器も)と、動かす体の切り替わりを、急に見せない: 消える所と戻る所で、舞台の体を短く重ねてとかす
   const veil = (k) => { const L = msxFxKeys(k), a = L.findIndex((x) => x.a < 0.5), z = L.findIndex((x, i) => i > a && x.a > 0.5), t0 = L[Math.max(0, a)].t, t1 = z > 0 ? L[z].t : 1e9; return { t: [], f: (c, S, q) => { if (S.fin && q > 0) return; const u = q < t0 + 200 ? 1 - msxPr(q, t0, 200) : msxPr(q, t1 - 180, 180); if (u <= 0.01 || q < t0 || q >= t1) return; const v = S.pose(S.hit + q); mochiPuni(c, S, S.ax + (v.x || 0), S.G + (v.y || 0), v.sx || 1, v.sy || 1, u); } }; };
-  for (const n of Object.keys(OWN)) { const R = { ...OWN[n], ...pull9(n), ...(RX9[n] ? { rxArm: RX9[n] } : {}), ...(NUM9[n] ? { bqNum: NUM9[n] } : {}), ...(SE9[n] ? { seArm: SE9[n] } : {}), ...(LAG9[n] ? { brief: true, lag: LAG9[n] } : {}), p: [...arm9(n, OWN[n].p), veil(OWN[n].k)] }; for (const sp of ['Mocchi', 'Mitarashi']) M[`bq:${sp}・${n}`] = R; }
+  for (const n of Object.keys(OWN)) { const R = { ...OWN[n], ...pull9(n), ...(RX9[n] ? { rxArm: RX9[n] } : {}), ...(CAM9[n] ? { camArm: CAM9[n] } : {}), ...(NUM9[n] ? { bqNum: NUM9[n] } : {}), ...(SE9[n] ? { seArm: SE9[n] } : {}), ...(LAG9[n] ? { brief: true, lag: LAG9[n] } : {}), p: [...arm9(n, OWN[n].p), veil(OWN[n].k)] }; for (const sp of ['Mocchi', 'Mitarashi']) M[`bq:${sp}・${n}`] = R; }
 })();
