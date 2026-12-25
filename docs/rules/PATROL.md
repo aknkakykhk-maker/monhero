@@ -162,7 +162,7 @@ node tools/team/merge-turn.js still <PR番号> --merge    # 確かめて、よ�
 ### 絵の受け取りの枝から写すとき(`art/inbox`・マージ係)
 
 外の AI の絵は、専用の枝 `art/inbox` に届く(r1223-661)。**枝ごと重ねない・この枝から PR を作らない**(PR が main に入ると、枝が自動で消える)。
-束へは、引き継ぎ文にある絵のファイルだけを写す。写す前に、次の2つを確かめる。
+束へは、引き継ぎ文(同じ置き場所にコミットされる・r1223-602)と、そこに書いてある絵のファイルだけを写す。写す前に、次の2つを確かめる。
 
 ```
 gh api repos/aknkakykhk-maker/monhero/compare/main...art/inbox --jq '(.files|length), (.files[]|select(.status!="added" or (.filename|startswith("tools/art-sources/")|not))|[.status,.filename]|@tsv)'
