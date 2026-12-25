@@ -652,7 +652,7 @@ const BeatQuestScene = ({ b, onDone }) => {
         for (const [at, src, db, rate] of fx.se.list) timers.current.push(setTimeout(() => { if (!doneRef.current) Audio_.fgPlaySeFile(src, { db, now: true, ...(rate && rate !== 1 ? { rate } : {}) }); }, at));
       }
       else for (const se of [...beatQuestSceneSe(last,floriel), ...(ko ? [{ at: 1950, src: 'audio/se-bt-ko.mp3' }, { at: 2600, src: 'audio/se-raid-boom-big.mp3' }] : [])]) timers.current.push(setTimeout(() => { if (!doneRef.current) {
-        if (!se.local) Audio_.fgPlaySeFile(se.src);
+        beatQuestSeTame(se.src, last.k === 'heal'); if (!se.local) Audio_.fgPlaySeFile(se.src);
         else { const wanted = () => active && !doneRef.current;
           Promise.resolve(Audio_.fgPlaySeFile(se.src,{wanted})).then(h => { if (!h) return; if (wanted()) florielSe.current = h; else h.stop(0); }).catch(() => {}); }
       } }, se.at / spd));

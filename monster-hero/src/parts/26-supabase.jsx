@@ -30,7 +30,7 @@ const SB_WRITE_RPCS = Object.freeze(['card_battle_pvp_report', 'rhythm_beat_rank
   // ビートクエストのランキング(2026-12-12 ビート部・supabase/migrations/202612120001_beat_quest_rank.sql)
   'beat_quest_rank_put',
   // フレンドの書き込み(2026-12-25・34-friends-api.jsx)
-  'friend_key_claim', 'friend_link_act', 'friend_profile_put', 'friend_details_put']);
+  'friend_key_claim', 'friend_link_act', 'friend_profile_put', 'friend_details_put', 'friend_voice_send', 'friend_voice_accept']);
 const sbAutomationWriteBlocked = (url, method) => {
   try {
     if (typeof navigator === 'undefined' || navigator.webdriver !== true) return false;
