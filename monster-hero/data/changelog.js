@@ -40,6 +40,12 @@
 //                            (公開の印の一覧 RELEASE_FLAGS には登録しない。登録の無い印は、いつも切として扱われる)
 const CHANGELOG = [
   {
+    date: "2026-12-26 05:35", type:'fix', group:'ui', minor:true, title:'ミッションのごほうびの名前を、読みやすくしました', status:'new',
+    items: [
+      '「ほかほかおにぎり」などの長い名前が、言葉の途中で次の行へ分かれるのを直しました。',
+    ],
+  },
+  {
     date: "2026-12-26 03:18", type:'fix', group:'assistant', minor:true, title:'ききのツインテールの、ちぎれた毛先を直しました', status:'new',
     items:[
       'ききのツインテールの絵で、髪の毛先がちぎれて見えていたのを直しました。',
