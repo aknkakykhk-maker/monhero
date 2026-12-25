@@ -1,0 +1,28 @@
+// 部品だけの見本。node parts-look.js <時刻,…> --out x.jpg [--nofilter] [--film dir]
+const fs=require('fs'),path=require('path'),http=require('http');const R='/home/user/monhero',P=R+'/monster-hero/src/parts/';const rq=require('module').createRequire(R+'/tools/x.js');
+const a=process.argv.slice(2),opt=(k,d)=>a.includes(k)?a[a.indexOf(k)+1]:d;const rd=f=>fs.readFileSync(P+f,'utf8');
+let show=rd('39-beat-quest-ex-show.jsx');show=show.slice(0,show.indexOf('// 場面。log は'));let combo=rd('39-beat-quest-combo.jsx');combo=combo.slice(0,combo.indexOf('// ── 編み出した合体技と'));
+const PJ=JSON.parse(rd('parts.json')),L=['56-monsuc-boutfx-gl.jsx','56-monsuc-boutfx-tex.jsx',...(Array.isArray(PJ)?PJ:PJ.parts).map(x=>x.file).filter(f=>/^39-beat-quest-(power-sheets|combo-(?!lines))/.test(f))];
+const code='const BATTLE_=0;'+rd('24-battle-fx-boost-sheets.jsx')+'\n'+show+'\n'+combo+'\n'+L.map(rd).join('\n');
+const html=`<body style="margin:0;background:#222"><script>const beatQuestElOf=()=>'fire';const BEAT_QUEST_SE={master:0},beatQuestSeFile=x=>x;${code}
+${a.includes('--nofilter')?"Object.defineProperty(CanvasRenderingContext2D.prototype,'filter',{get(){return 'none'},set(){}});":''}
+window.init=async()=>{const S={sheets:[...beatQuestPowerSheets(['V','B'],['star']),'pw:beamV','pw:glassB','pw:hit'],make:(Q)=>beatQuestPowerCut(Q,['V','B']),tex:[...beatQuestPowerTex(['V','B'],['star']),...beatQuestPowerTex(['V'],['beam']),...beatQuestPowerTex(['B'],['glass'])]};
+window.kits=[];const load=beatQuestExArt.load;const A={sheets:{},scene:{stage:S},team:[],W:390,H:844,wide:false,lite:false};for(const k of S.sheets)A.sheets[k]=await beatQuestExArt.sheet(k);A.bg=await load('images/ui/beat-quest-battle/battle-bg.png');A.stage=beatQuestStageArt(A);const miss=S.tex.filter(k=>!A.stage.tex(k));if(miss.length)console.error('描けない絵: '+miss);
+window.tiger=await load('images/monsters/tiger.PNG');window.A=A;};
+window.paint=(t,k=1,at)=>{const W=390,H=844,cv=document.createElement('canvas');cv.width=at?340:W*k;cv.height=at?340:H*k;const g=cv.getContext('2d');if(at)g.setTransform(5,0,0,5,170-at[0]*5,170-at[1]*5);else g.scale(k,k);const cl=v=>Math.max(0,Math.min(1,v)),out=p=>1-(1-cl(p))**3,inn=p=>cl(p)**3,rnd=n=>{const x=Math.sin(n*127.1+311.7)*43758.5453;return x-Math.floor(x);};
+const bg=A.bg,z=Math.max(W/bg.width,H/bg.height);g.drawImage(bg,(W-bg.width*z)/2,(H-bg.height*z)/2,bg.width*z,bg.height*z);g.fillStyle='#1c0f3ad8';g.fillRect(0,0,W,H);
+const K=beatQuestStageKit({g,A,W,H,U:W,T:t+3000,tick:Math.floor(t/55),alpha:1,out,inn,cl,rnd,wide:false,seg:0,mix:0,fill:()=>0,shake:()=>0});K.wide=false;const P=beatQuestPowerKit({...K,cl,out,rnd});
+// 玉の中の子 → ひび → 光線 → 割れる
+const x=112,y=560,r=88,HIT=[300,700,1100],B=HIT[2]+55,ms=t-B,im=tiger;const jolt=HIT.reduce((s,h)=>s+(t>h+55?Math.exp(-(t-h-55)/60)*7:0),0);const down=ms>80?Math.min(1,(ms-80)/220):0;
+g.save();g.translate(x-jolt-18*down,y+62);g.rotate(-0.35*down);g.drawImage(im,-62,-124,124,124);g.restore();
+if(ms<80){const q=g.createRadialGradient(x-20,y-26,8,x,y,r);q.addColorStop(0,'#ffffff30');q.addColorStop(0.7,'#5ab4ff24');q.addColorStop(0.93,'#7cd0ff70');q.addColorStop(1,'#e4f8ffd0');g.fillStyle=q;g.beginPath();g.arc(x,y,r,0,7);g.fill();}
+const n=HIT.filter(h=>t>=h+55).length;if(ms<0)P.crack(x,y,r,n-1);
+const tx=x+34,ty=y-34;P.ball(x,y,r,ms,{an:2.4});
+HIT.forEach((h,i)=>P.beam([330,350,330][i],[150,330,250][i],tx-(i==2?26:0),ty+[0,10,30][i],t-h,{c:'V',w:i<2?0.8:1.25,s:i,dur:i<2?330:480,ring:i<2}));return cv;};
+window.sheet=async(T)=>{document.body.innerHTML='<div style="display:grid;grid-template-columns:repeat(6,390px);gap:4px" id=s></div>';for(const q of T){const[t,ax,ay]=q;const d=document.createElement('div');d.style.position='relative';d.append(paint(t,1,ax===undefined?null:[ax,ay]));d.insertAdjacentHTML('beforeend','<b style="position:absolute;left:4px;bottom:4px;color:#fff;background:#000;font:20px sans-serif">'+t+'</b>');s.append(d);}return Math.ceil(T.length/6)*848;};
+</script>`;
+(async()=>{const srv=http.createServer((q,r)=>{const u=q.url.split('?')[0];if(u==='/')return r.writeHead(200,{'content-type':'text/html; charset=utf-8'}),r.end(html);const f=path.join(R,'monster-hero',decodeURIComponent(u));if(!fs.existsSync(f)){r.writeHead(404);return r.end();}r.writeHead(200);fs.createReadStream(f).pipe(r);}).listen(0);await new Promise(o=>srv.once('listening',o));
+const {chromium}=rq('playwright');const b=await chromium.launch({executablePath:'/opt/pw-browsers/chromium'}),p=await b.newPage();p.on('pageerror',e=>console.log('ERR',e.message));p.on('console',m=>m.type()==='error'&&console.log('LOG',m.text()));await p.goto('http://localhost:'+srv.address().port);await p.evaluate(()=>init());
+const F=opt('--film','');if(F){fs.mkdirSync(F,{recursive:true});let n=0;for(let t=0;t<2300;t+=1000/30)fs.writeFileSync(F+'/'+String(n++).padStart(4,'0')+'.jpg',Buffer.from(await p.evaluate(t=>paint(t,2).toDataURL('image/jpeg',0.92).slice(23),t),'base64'));}
+else if(a.includes('--perf')){const c=await p.context().newCDPSession(p);await c.send('Emulation.setCPUThrottlingRate',{rate:4});const v=await p.evaluate(()=>{const o=[];for(let t=300;t<2100;t+=50){const s=performance.now();paint(t,1.5).getContext('2d').getImageData(0,0,1,1);o.push(performance.now()-s);}return o.sort((a,b)=>a-b);});console.log('中央',v[v.length>>1].toFixed(0),'遅い5%',v[Math.floor(v.length*.95)].toFixed(0),'最大',v[v.length-1].toFixed(0));}
+else{const h=await p.evaluate(T=>sheet(T),a[0].split(',').map(x=>x.split(/[@:]/).map(Number)));await p.setViewportSize({width:2360,height:h});await p.screenshot({path:opt('--out'),type:'jpeg',quality:85});}await b.close();srv.close();})();
