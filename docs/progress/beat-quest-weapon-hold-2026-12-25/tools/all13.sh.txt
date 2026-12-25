@@ -14,5 +14,6 @@ S=/tmp/claude-0/s/874967050748/scratchpad; mkdir -p $S/$1; export FD=$1 FXADD=${
 11 flute 歌う
 12 tome サイコキネシス
 13 - しっぽアタック
+14 - ラブインパクト
 Z
 awk -v L=" $2 " 'L=="  "||index(L," "$1" ")' $S/j13.txt | xargs -P ${NP:-4} -L1 ./one13.sh
