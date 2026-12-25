@@ -30,6 +30,23 @@ const check = (name, ok, detail = '') => {
   if (!ok) failed++;
 };
 
+// 画面が30秒答えなければ、そこで止めて理由を出す(前は10分の時間切れまで待っていた・2026-12-25)。
+//   描く側のプロセスが計算を続けていれば、ゲームの側が回り続けている疑い。手が空いていれば、ブラウザの側で止まった疑い。文を分け、ゲームの不具合がブラウザの癖に紛れないようにする
+const rendererTicks = () => {
+  const all = fs.readdirSync('/proc').filter((x) => /^\d+$/.test(x)).map((p) => { try { const t = fs.readFileSync(`/proc/${p}/stat`, 'utf8'), f = t.slice(t.lastIndexOf(')') + 2).split(' '); return { p: +p, pp: +f[1], t: +f[11] + +f[12] }; } catch (_) { return null; } }).filter(Boolean);
+  const mine = new Set([process.pid]); for (let n = 0; n !== mine.size;) { n = mine.size; for (const x of all) if (mine.has(x.pp)) mine.add(x.p); }
+  return all.filter((x) => mine.has(x.p)).reduce((s, x) => { try { return s + (fs.readFileSync(`/proc/${x.p}/cmdline`, 'utf8').includes('--type=renderer') ? x.t : 0); } catch (_) { return s; } }, 0);
+};
+const waitMs = (ms) => new Promise((r) => setTimeout(r, ms));
+const ask = async (page, where, fn, arg, limit = 30000) => {
+  const none = {}, got = await Promise.race([page.evaluate(fn, arg), waitMs(limit).then(() => none)]);
+  if (got !== none) return got;
+  let busy = null; try { const a = rendererTicks(); await waitMs(3000); busy = (rendererTicks() - a) / 300; } catch (_) { /* 数えられない台 */ }
+  console.log(`  画面のプロセスの計算: ${busy == null ? '数えられない' : `1秒あたり ${Math.round(busy * 1000)}ms`}`);
+  check(`${where[0]}: 画面が答えない(${busy != null && busy < 0.1 ? 'ブラウザの側で止まった疑い' : 'ゲームの側が回り続けている疑い'})`, false, where[1]);
+  console.log(`NG ${failed}件`); process.exit(1); // 固まった画面は、閉じる命令も返らない事があるので待たない
+};
+
 const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json', '.css': 'text/css', '.png': 'image/png', '.PNG': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.svg': 'image/svg+xml', '.mp3': 'audio/mpeg' };
 const serve = () => new Promise((resolve) => {
   const server = http.createServer((req, res) => {
@@ -176,19 +193,19 @@ const makeMasus = (n) => Array.from({ length: n }, (_, i) => ({ id: 'm' + i, bas
       await page.locator('button[data-home-fac="management"]').click();
       await page.getByText('マスモン一覧(バトル)').first().waitFor({ timeout: 20000 });
       await page.waitForTimeout(600);
-      const t0 = await page.evaluate(() => { window.__lt = []; return performance.now(); });
+      const at = `${label} ${n}体`, t0 = await ask(page, [at, '一覧を開く前'], () => { window.__lt = []; return performance.now(); });
       await page.getByText('マスモン一覧(バトル)').first().click();
-      const shown = await page.evaluate(async (t) => { while (!document.querySelector('[data-mh-screen] .grid button')) await new Promise((r) => setTimeout(r, 5)); return performance.now() - t; }, t0);
+      const shown = await ask(page, [at, '一覧を開く所'], async (t) => { for (const end = performance.now() + 20000; !document.querySelector('[data-mh-screen] .grid button');) { if (performance.now() > end) return -1; await new Promise((r) => setTimeout(r, 5)); } return performance.now() - t; }, t0);
+      check(`${at}: 一覧が出る`, shown >= 0, shown < 0 ? '20秒待っても出ない' : '');
       // 下までスクロールして全員ぶんの絵を出し、作り終わるまで待つ
-      const pics = await page.evaluate(async () => {
-        const box = document.querySelector('[data-mh-screen] .grid')?.parentElement;
-        for (let y = 0; y < 30; y++) { if (box) box.scrollTop += 400; await new Promise((r) => setTimeout(r, 150)); }
+      for (let y = 0; y < 30; y++) await ask(page, [at, '一覧を下へ送る所'], async () => { const box = document.querySelector('[data-mh-screen] .grid')?.parentElement; if (box) box.scrollTop += 400; await new Promise((r) => setTimeout(r, 150)); });
+      const pics = await ask(page, [at, '絵がそろうのを待つ所'], async () => {
         await new Promise((r) => setTimeout(r, 4000));
         const imgs = [...document.querySelectorAll('[data-mh-screen] img')];
         const blob = imgs.filter((i) => i.src.startsWith('blob:'));
         return { blob: blob.length, broken: blob.filter((i) => i.complete && i.naturalWidth === 0).length };
       });
-      const lt = await page.evaluate((t) => window.__lt.filter((x) => x[0] >= t - 5), t0);
+      const lt = await ask(page, [at, '止まりの数を読む所'], (t) => window.__lt.filter((x) => x[0] >= t - 5), t0);
       const total = Math.round(lt.reduce((a, x) => a + x[1], 0)); const max = Math.round(lt.reduce((a, x) => Math.max(a, x[1]), 0));
       if (label === '②') {
         check(`② 染色したマスモン${n}体: 一覧が1秒以内に出る`, shown < 1000, `${Math.round(shown)}ms`);
@@ -199,7 +216,7 @@ const makeMasus = (n) => Array.from({ length: n }, (_, i) => ({ id: 'm' + i, bas
     }
   } catch (e) { check('実行', false, e.message); }
   check('ページのエラーが出ない', errors.length === 0, errors.slice(0, 3).join(' | '));
-  await browser.close(); server.close();
+  await Promise.race([browser.close(), waitMs(15000)]); server.close();
   console.log(failed ? `NG ${failed}件` : 'OK: 染め直しは裏の作業で作られ、絵も同じ');
   process.exit(failed ? 1 : 0);
 })();
