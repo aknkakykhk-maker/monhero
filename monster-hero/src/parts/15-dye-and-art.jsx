@@ -1882,16 +1882,17 @@ const monsterArtMaskSize = (className, style) => {
 const DYED_BAKE_MAX_SIDE = 768;
 const DYED_BAKE_CACHE_MAX = 64;
 const _dyedBakeCache = new Map();
+let _dyeBakeLine = Promise.resolve(); // 染めた子がたくさん並んでいる時に、1体ずつ焼くための列
 const _bakeDyedLayers = (key, src, layers) => {
   const hit = _dyedBakeCache.get(key);
   if (hit) { _dyedBakeCache.delete(key); _dyedBakeCache.set(key, hit); return hit; }
-  const promise = (async () => {
+  const one = async (alone) => {
     try {
       if (typeof document === 'undefined') return null;
       // 速い形: 読んだ絵は ImageBitmap にして描き、描き終えたらその場で手放す(部位の多い子で、ほどいた絵が部位の数だけ同時に残らないように。2026-12-22)
       //   染め絵と型は <img> を通さずに読み(<img> だと、ほどいた絵が ImageBitmap とは別にもう1枚残る)、先の部位も2つまで読んでおく
       // 静かな形(染めた子がたくさん並んでいる時・_dyeCrowded): <img> で、1部位ずつ順番に読む
-      const fast = DYE_V2_ON && typeof window.createImageBitmap === 'function' && !_dyeCrowded();
+      const fast = DYE_V2_ON && typeof window.createImageBitmap === 'function';
       const bitmap = async (img) => { if (!fast || !img) return img; try { return await window.createImageBitmap(img); } catch (_) { return img; } };
       const layerArt = async (url) => {
         if (fast && typeof window.fetch === 'function') { try { return await window.createImageBitmap(await (await window.fetch(url)).blob()); } catch (_) { /* 下の読み方で読む */ } }
@@ -1916,7 +1917,7 @@ const _bakeDyedLayers = (key, src, layers) => {
       const list = layers.filter(Boolean), ahead = [];
       for (const [at, l] of list.entries()) {
         const now = ahead.shift() || load(l);
-        while (fast && ahead.length < 2 && at + 1 + ahead.length < list.length) ahead.push(load(list[at + 1 + ahead.length]));
+        while (fast && !alone && ahead.length < 2 && at + 1 + ahead.length < list.length) ahead.push(load(list[at + 1 + ahead.length]));
         const [recolored, mask] = await now;
         if (!recolored || !mask) return null;   // 1枚でも読めなければ焼かない(前の重ね方へ戻す)
         lctx.globalCompositeOperation = 'source-over';
@@ -1933,7 +1934,8 @@ const _bakeDyedLayers = (key, src, layers) => {
       const blob = await _canvasPng(out);
       return blob && window.URL && typeof window.URL.createObjectURL === 'function' ? window.URL.createObjectURL(blob) : null;
     } catch (e) { return null; }
-  })();
+  };
+  const promise = _dyeCrowded() ? (_dyeBakeLine = _dyeBakeLine.then(() => one(true))) : one(false);
   _dyedBakeCache.set(key, promise);
   while (_dyedBakeCache.size > DYED_BAKE_CACHE_MAX) { const oldKey = _dyedBakeCache.keys().next().value; const old = _dyedBakeCache.get(oldKey); _dyedBakeCache.delete(oldKey); _dyeBlobEvict(old); }
   // 焼けなかったものは控えに残さない(次に描くときにもう一度試す)
