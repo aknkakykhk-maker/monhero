@@ -181,7 +181,8 @@ const BEAT_QUEST_AURA_KINDS = {
     front(c, o, q, V, i) {
       const K = beatQuestAuraKit, C = this.col, a = q - 40 - i * 40, k = q - 380 - i * 40, h = o.h; if (a <= 0) return;
       // 体が下から満ちる: 満ちた所は淡く光り、境い目に明るい線が走る
-      const u = msxEz(a / 340), y1 = 1 - u, e = 0.3 * (1 - msxPr(k, 60, 420)); if (a < 1000) V.body(o.id, e, '!#8dffb4', [Math.max(0, y1), 1]); V.body(o.id, 0.55 * msxDec(k, 0, 240), '!#e2ffd8'); K.add(c, () => { if (u < 1) for (const [d, al, t] of [[0.2, 0.35, C[1]], [0.045, 0.95, C[2]]]) V.body(o.id, al, `!${t}`, [Math.max(0, y1 - 0.01), Math.min(1, y1 + d)]); });
+      const u = msxEz(a / 340), D = 0.36, y1 = 1 - u * (1 + D), e = 0.3 * (1 - msxPr(k, 60, 420)), N = 18, step = (w, t) => { for (let j = 0; j < N; j++) { const p = y1 + D * j / N, r = p + D / N; if (r > 0 && p < 1) V.body(o.id, w((j + 0.5) / N), `!${t}`, [Math.max(0, p), Math.min(1, r)]); } }; /* 境い目は細かく分けて、少しずつ濃くする(1本の線で切ると、顔の上に横一直線の切れ目が出る) */
+      if (a < 1000) { step((v) => e * v * v * (3 - 2 * v), '#8dffb4'); if (y1 + D < 1) V.body(o.id, e, '!#8dffb4', [Math.max(0, y1 + D), 1]); } V.body(o.id, 0.55 * msxDec(k, 0, 240), '!#e2ffd8'); K.add(c, () => { if (u < 1) step((v) => 0.5 * Math.sin(v * Math.PI) ** 2, C[1]); });
       this.leaves(c, o, q, i, true);
       if (k > 0) { K.burst(c, o.x, o.y + o.up - h * 0.5, k, h * 0.36, C[0], C[1], 9, i * 5); K.add(c, () => K.motes(c, k, 10, { k: ['aqGlint', 'dot'], x: o.x, y: o.y - h * 0.4, w: h * 0.8, v: h * 1.15, sp: 1.5, g: -h * 0.25, life: 850, lag: 160, s: h * 0.17, c: [C[2], C[1]], sd: i * 13 })); }
     },
