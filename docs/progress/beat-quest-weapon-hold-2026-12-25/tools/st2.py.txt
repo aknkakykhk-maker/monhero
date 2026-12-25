@@ -1,0 +1,11 @@
+# st2.py 出力 列 "フォルダ:番号:ms,ms" … 本物の場面のコマを並べる
+import sys,json,glob
+from PIL import Image,ImageDraw
+C=int(sys.argv[2]);W=1700//C;R=[]
+for a in sys.argv[3:]:
+    d,n,q=a.split(':');p=glob.glob(f'../{d}/{n}/*/info.json')[0][:-9];I=json.load(open(p+'info.json'))
+    for v in q.split(','):
+        im=Image.open(p+f"{min(I['frames']-1,max(0,round((I['hit']+float(v))/33.333))):05d}.jpg").convert('RGB');im=im.resize((W,round(im.height*W/im.width)));ImageDraw.Draw(im).text((4,im.height-14),f'{d}/{n} {v}',fill='#ff0');R.append(im)
+h=R[0].height;o=Image.new('RGB',(C*(W+3),-(-len(R)//C)*(h+3)))
+for i,m in enumerate(R):o.paste(m,(i%C*(W+3),i//C*(h+3)))
+o.save(sys.argv[1],quality=86);print(o.size)

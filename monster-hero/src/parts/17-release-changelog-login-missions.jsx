@@ -140,10 +140,14 @@ const RHYTHM_LIGHT_RELEASE = true;
 const RHYTHM_SCENE_LIGHT_RELEASE = true;
 // フレンドの「最近のできごと」(曲の初クリア・育成完了など・2026-12-25 r1223-604)。社長 OK で公開(r1223-775・776)。偽にすると、覚えない・送らない・読まない・出さない(34-friends-api.jsx の friendsEventsOn)
 const FRIEND_EVENTS_RELEASE = true;
+// フレンドに「声をかける」(2026-12-25 r1223-821)。偽の間は、送らない・読まない・出さない(34-friends-api.jsx の friendsVoicesOn)
+const FRIEND_VOICE_RELEASE = false;
 const RELEASE_FLAGS = { speciesChallenge: SPECIES_CHALLENGE_PUBLIC_RELEASE, tactics: TACTICS_MODE_PUBLIC_RELEASE,
   rhythmHell: true,
   // フレンドの「最近のできごと」(ヘルプ・更新履歴の出し分け)。印の本体は上の FRIEND_EVENTS_RELEASE
   get friendEvents() { try { return FRIEND_EVENTS_RELEASE === true; } catch (_) { return false; } },
+  // フレンドに「声をかける」(ヘルプ・更新履歴の出し分け)。印の本体は上の FRIEND_VOICE_RELEASE
+  get friendVoice() { try { return FRIEND_VOICE_RELEASE === true; } catch (_) { return false; } },
   // ★rhythmSingularity … 難易度 SINGULARITY(HELL と同じ譜面を、激しく動く視点で遊ぶ段・2026-12-22)。印の本体は data/rhythm-mode.js の RHYTHM_SINGULARITY_RELEASE(社長の合図まで偽)。
   //   真にする前に docs/sql/rankings/RHYTHM_SINGULARITY_DIFFICULTY_APPLY.sql を流す(先に出すと、遊んだ記録が1行も残らない)。
   //   ヘルプと更新履歴も同じ回で出す。設定の「月蝕（固定）」と「視点演出」は、出したあとも残す(2026-12-23 社長「傾きと固定の設定は残しとこう」)

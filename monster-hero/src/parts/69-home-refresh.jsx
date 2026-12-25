@@ -400,7 +400,7 @@ function HomeScreenRefresh({
               <HomeProfileIcon src={resolveIconUrl(breederIcon)} id={breederIcon} frameId={profileFrameId}/>
               <div className="mh-home-player-copy"><strong data-long={[...String(breederName||'')].length>7?'':undefined}>{breederName}</strong>
                 <span className="mh-hr-level" data-long={String(breederLevel.level).length>=5?'':undefined}><span>Lv</span><strong>{breederLevel.level}</strong></span></div>
-              {Number(friendRequestCount)>0&&<span data-home-friend-badge aria-label={`フレンド申請が${Number(friendRequestCount)}件届いています`} className="absolute left-7 top-0 flex h-5 min-w-[20px] items-center justify-center rounded-full bg-rose-500 px-1 text-[11px] font-black text-white">{Math.min(99,Number(friendRequestCount))}</span>}
+              {Number(friendRequestCount)>0&&<span data-home-friend-badge aria-label={`フレンドからの知らせが${Number(friendRequestCount)}件あります`} className="absolute left-7 top-0 flex h-5 min-w-[20px] items-center justify-center rounded-full bg-rose-500 px-1 text-[11px] font-black text-white">{Math.min(99,Number(friendRequestCount))}</span>}
             </button>
             <HomeRefreshWallet gold={gold} breederPoints={breederPoints}/>
             <button type="button" onClick={onOpenSettings} className={`mh-hr-tool mh-home-settings${spotClass('settings')}`} aria-label="設定"><Settings size={22}/>設定</button>

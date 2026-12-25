@@ -271,6 +271,8 @@ const BEAT_QUEST_GEAR_CSS = `
 [data-quest-equip-mode=adventure] .mhqg-slots figure:has(>[data-beat-quest-gear-slot^=acc])>p{height:auto;min-height:16px;line-height:14px;white-space:normal;overflow-wrap:anywhere;word-break:auto-phrase;text-wrap:balance}
 .mhqg-slots figure.set .mhqg-tile{box-shadow:0 0 0 2px #facc15}
 .mhqg-slots .pv,.mhqg-subs .pv{display:block;font-size:10px;font-weight:900;line-height:14px;height:14px;text-align:center;color:#fde047;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* 枠の下の技の名前は切らない。1行に入らない名前だけ2行に折る */
+.mhqg-slots .pv{height:auto;min-height:14px;line-height:13px;white-space:normal;text-overflow:clip;overflow-wrap:anywhere;word-break:auto-phrase;text-wrap:balance}
 .mhqg-slots.five{gap:6px 8px}
 .mhqg-subs{grid-column:2/5;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding-left:8px;border-left:2px solid #343e66}
 .mhqg-subs figure{margin:0;min-width:0;container-type:inline-size}
