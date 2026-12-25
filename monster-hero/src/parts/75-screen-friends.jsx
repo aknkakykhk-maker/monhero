@@ -40,7 +40,10 @@ html[data-mh-refresh] [data-rfb="friends"] .fn-row{isolation:isolate}
 .fn-stage .fn-jk{width:116px;height:116px}.fn-stage .fn-jk>i{right:-10px;padding:1px 8px;font-size:13px}
 .fn-now{display:flex;min-height:44px;flex-wrap:wrap;align-items:center;gap:0 8px;padding:8px 12px;border-radius:0 0 9px 9px;background:#0b1512e0}
 .fn-now>em{flex:none;color:#7fe0a0;font-size:13px;font-style:normal;font-weight:900}.fn-now>b{min-width:0;color:#fff6dc;font-size:16px;font-weight:900;line-height:1.35;overflow-wrap:anywhere}.fn-now>small{flex:none;margin-left:auto;color:#cdbf9b;font-size:11px;font-weight:700}
-@media(max-width:359px){.fn-t>em:not(.idle)>i{display:none}.fn-t>b{font-size:13px}.fn-t>strong{font-size:11px;letter-spacing:-.02em}.fn-art{width:64px}.fn-art .mon{width:56px;height:58px}.fn-art.many .mon{width:30px;height:36px}.fn-art.many .mon:first-child{width:44px;height:52px}.fn-jk{width:50px;height:50px}.fn-stage .rfb-me-face{width:92px;height:92px}.fn-stage .fn-jk{width:98px;height:98px}.fn-stage .fn-art.many .mon{width:46px;height:60px}.fn-stage .fn-art.many .mon:first-child{width:78px;height:96px}.fn-now>b{font-size:13px}}
+.fn-go{position:relative;display:flex;min-width:0;flex:1;align-self:stretch;align-items:center;gap:6px;padding:0;border:0;background:none;color:inherit;text-align:left}.fn-go:active .fn-tag{transform:translateY(2px);box-shadow:inset 0 0 0 1px #9fc4b3aa,0 1px 0 #0a0d0c}
+.fn-row.go{margin-bottom:7px}.fn-tag{position:absolute;z-index:2;right:8px;bottom:-16px;display:flex;min-width:64px;height:28px;align-items:center;justify-content:center;padding:0 12px;border:1.5px solid #0a0d0c;border-radius:8px;color:#eaf6ee;background:linear-gradient(#53796a 0 50%,#456a5c 50%);box-shadow:inset 0 0 0 1px #9fc4b3aa,0 3px 0 #0a0d0c;font-size:13px;font-style:normal;font-weight:900;line-height:1;white-space:nowrap}
+.fn-tag.hot{color:#2a1a02;background:linear-gradient(#ffd96a 0 50%,#efb93c 50%);box-shadow:inset 0 0 0 1px #fff3c4,0 3px 0 #5b3a06}.fn-go .fn-jk>i{top:-6px;bottom:auto}
+@media(max-width:359px){.fn-tag{right:0;min-width:56px;padding:0 8px;font-size:12px}.fn-t>em:not(.idle)>i{display:none}.fn-t>b{font-size:13px}.fn-t>strong{font-size:11px;letter-spacing:-.02em}.fn-art{width:64px}.fn-art .mon{width:56px;height:58px}.fn-art.many .mon{width:30px;height:36px}.fn-art.many .mon:first-child{width:44px;height:52px}.fn-jk{width:50px;height:50px}.fn-stage .rfb-me-face{width:92px;height:92px}.fn-stage .fn-jk{width:98px;height:98px}.fn-stage .fn-art.many .mon{width:46px;height:60px}.fn-stage .fn-art.many .mon:first-child{width:78px;height:96px}.fn-now>b{font-size:13px}}
 @media(orientation:landscape) and (max-height:600px){.fn-stage .rfb-me-stage{height:140px}.fn-stage .rfb-me-face{width:96px;height:96px}.fn-stage .fn-art .mon{width:116px;height:116px}.fn-stage .fn-art .stand{height:128px}.fn-stage .fn-jk{width:104px;height:104px}}
 `;
 // 絵1つ。曲=ジャケットと難易度 / モンスター(遠征は顔ぶれ) / 助手の部屋=その助手。中身が無い時は、その人の好きなモンスター
@@ -62,6 +65,51 @@ function FriendPresenceShowSetting() {
       </label>
       <p className="mt-1 text-[11px] font-bold leading-relaxed text-slate-400" style={JA_WRAP_STYLE}>{jaWrap('遊んでいる曲や、育てているモンスターも見えます。')}<br/>{jaWrap('切にすると、「ログイン中」とだけ出ます。')}</p>
     </div>);
+}
+// 一覧にいるフレンドが、いま観戦・参加・訪問できるかを聞く部品(何も描かない)。そのあそびにいる人がいる時だけつなぐ。変わった時だけ onLive で渡す
+function FriendLiveProbe({ ids, beat, card, life, onLive }) {
+  const [rooms, setRooms] = React.useState([]), [plays, setPlays] = React.useState([]);
+  const watching = useCardWatchLive(card), s = useAssistantLifeFriendState(), sent = React.useRef('');
+  React.useEffect(() => {
+    if (!beat) { setRooms([]); setPlays([]); return undefined; }
+    const offs = [RHYTHM_MULTI.watchRooms('free', (list) => setRooms(Array.isArray(list) ? list : [])), RHYTHM_WATCH.listRooms((list) => setPlays(Array.isArray(list) ? list : []))];
+    return () => offs.forEach((off) => off());
+  }, [beat]);
+  React.useEffect(() => { if (life && alfEnabled()) void (async () => { try { await ALF_STORE.load(); await alfFetchHouses(); } catch (error) { /* 家が読めなければ札を出さない */ } })(); }, [life]);
+  const cards = {};
+  if (card) cardWatchLiveList(watching.seen, watching.now, new Set(ids)).filter((x) => x.friend >= 0 && x.eyes < CARD_WATCH_MAX).forEach((x) => x.p.forEach((y, side) => { if (y.bid && ids.includes(y.bid)) cards[y.bid] = { live: x, side }; }));
+  const mine = (list) => list.filter((r) => ids.includes(r.hb)).map(({ code, n, hb }) => ({ code, n, hb }));
+  const next = { rooms: mine(rooms), plays: mine(plays), cards, houses: life && alfEnabled() && s.ready ? ids.filter((id) => alfVisitBlockedText(id, '', s) === null) : [], roomMax: RHYTHM_MULTI_ROOM_MAX, inBeat: !!RHYTHM_MULTI.view(), inCard: CARD_PVP.get().phase !== 'idle' };
+  React.useEffect(() => {
+    const key = JSON.stringify([next.rooms, next.plays, Object.entries(cards).map(([id, c]) => [id, c.live.match, c.side]), next.houses, next.inBeat, next.inCard]);
+    if (key !== sent.current) { sent.current = key; onLive(next); }
+  });
+  return null;
+}
+// 飛んだ先で入れたかを見張る部品(何も描かない・60-app が置く)。入れなかったら、その遊びをやめて onFail(理由)。入れたら onDone
+function FriendJumpGuard({ jump, onDone, onFail }) {
+  React.useEffect(() => {
+    const at = Date.now(); let seen = false;
+    const read = () => {
+      if (jump.kind === 'cardWatch') { const w = CARD_WATCH.get(); return w.phase === 'idle' ? null : { full: w.phase === 'full', none: w.phase === 'broken' || (w.phase === 'connecting' && !!w.error), in: w.phase === 'watching' || w.phase === 'over' }; }
+      if (jump.kind === 'beatWatch') { const v = RHYTHM_WATCH.view(); return v && { full: v.phase === 'full', none: v.phase === 'none', in: v.phase !== 'connecting' }; }
+      const v = RHYTHM_MULTI.view(); return v && { full: !!v.full, none: false, in: v.status === 'open' && v.members.filter((m) => !m.cpu).length > 1 };
+    };
+    const timer = setInterval(() => {
+      const state = read();
+      if (seen && !state) { clearInterval(timer); onDone(); return; } // 入る前に、自分でやめた
+      seen = seen || !!state;
+      const answer = friendsJumpResult(jump.kind, state, Date.now() - at);
+      if (!answer) return;
+      clearInterval(timer);
+      if (answer === 'ok') { onDone(); return; }
+      if (jump.kind === 'cardWatch') CARD_WATCH.leave(); else if (jump.kind === 'beatWatch') RHYTHM_WATCH.stop(); else RHYTHM_MULTI.leave();
+      if (jump.kind !== 'cardWatch') mhBeatFriendJump('', '');
+      onFail(answer);
+    }, 400);
+    return () => clearInterval(timer);
+  }, [jump]);
+  return null;
 }
 const FRIENDS_RESULT_TEXT = Object.freeze({
   sent: ['フレンド申請を送りました。承認されるとフレンドになります', 'ok'],
@@ -98,8 +146,10 @@ const friendsDayText = (day) => {
 // requestCount … 届いている申請の件数(あれば最初に「申請」のタブを開く)
 // onIncomingCount … 読み込み直したあと、届いている申請の数を知らせる(HOME・プロフィールのバッジを合わせるため)
 // onOpenMonsterDetail … 好きなモンスターの詳細を開く(ランキングの詳細と同じ画面)
+// onJump(jump, id) … その人の遊びへ飛ぶ(60-app)。飛べなかった理由の文を返すと、その人のページを開いて知らせる
+// arrive … 飛んだ先で入れずに戻ってきた { id, text }。その人のページを開いて理由を出す
 // onCardShareGo … フレンドのデッキの札の「このデッキと戦う」(95 の CardShareDeckActions)から MFバトルカードへ移る(60-app)
-function FriendsScreen({ resolveIconUrl, target = null, requestCount = 0, onBack, onTargetHandled, onIncomingCount, onOpenMonsterDetail, onCardShareGo = null }) {
+function FriendsScreen({ resolveIconUrl, target = null, requestCount = 0, onBack, onTargetHandled, onIncomingCount, onOpenMonsterDetail, onCardShareGo = null, onJump = null, arrive = null }) {
   const [tab, setTab] = React.useState(Number(requestCount) > 0 ? 'requests' : 'friends');
   // 一覧 → フレンドのプロフィール → 戻る で、一覧がいちばん上に戻っていた(2026-10-30 社長「フレンドをタップして戻ったら1番上に戻るから記憶するようにして」)。
   // 押す前の位置と押した人を覚えておき、戻ったらその位置へ。読み直しで並びが変わって押した人が見えなければ、その人が見える所まで動かす
@@ -292,6 +342,18 @@ function FriendsScreen({ resolveIconUrl, target = null, requestCount = 0, onBack
       if (r.top < b.top || r.bottom > b.bottom) box.scrollTop += (r.top - b.top) - (b.height - r.height) / 2;
     }
   }, [selected]);
+  const [live, setLive] = React.useState({});
+  const [visitId, setVisitId] = React.useState('');   // 「訪ねる」で開いた人。ページを開くと、そのまま家へ入る
+  const jumpTo = async (view, jump) => {
+    if (busy) return;
+    if (jump.kind === 'visit') { setVisitId(view.otherId); openProfile(view); return; }
+    const why = onJump ? await onJump(jump, view.otherId) : '';
+    if (why && aliveRef.current) { openProfile(view); setNotice({ text: why, tone: 'info' }); }
+  };
+  React.useEffect(() => {
+    const view = arrive && phase === 'ready' ? groups.friends.find((x) => x.otherId === arrive.id) : null;
+    if (view) { openProfile(view); setNotice({ text: arrive.text, tone: 'info' }); }
+  }, [arrive, phase]);
   const openProfile = async (view) => {
     // 一覧のどこを見ていたかを覚えておく(戻ったときにその位置へ戻す。画面を開いているあいだだけ・保存しない)
     listScrollMemoRef.current = { top: listScrollRef.current ? listScrollRef.current.scrollTop : 0, rowId: view && view.otherId ? view.otherId : null };
@@ -357,7 +419,7 @@ function FriendsScreen({ resolveIconUrl, target = null, requestCount = 0, onBack
     const entry = summary.entry;
     return (
       <div data-mh-screen data-rfb={homeRefreshOn() ? 'friends' : undefined} data-friends-profile className={SCREEN_SHELL_CLASS}>
-        <ScreenHead title="フレンドのプロフィール" accent="text-pink-300" onBack={() => setSelected(null)} backLabel="フレンド一覧へ戻る"/>
+        <ScreenHead title="フレンドのプロフィール" accent="text-pink-300" onBack={() => { setVisitId(''); setSelected(null); }} backLabel="フレンド一覧へ戻る"/>
         <div className={`${SCREEN_LIST_CLASS} pb-4`}>
           {noticeBox}
           {(() => {
@@ -436,7 +498,7 @@ function FriendsScreen({ resolveIconUrl, target = null, requestCount = 0, onBack
               {/* 札の下(2枚並びの外・全幅)に「このデッキと戦う」「借りる」。登録していない人は出ない(95 の CardShareDeckActions) */}
               {typeof CardShareDeckActions === 'function' && <div className="mt-2"><CardShareDeckActions breederId={selected.otherId} onGo={onCardShareGo}/></div>}
               {/* 「🏘 家へ遊びに行く」(56-assistant-life-friend の AssistantLifeFriendProfileVisit・2026-11-08 社長)。助手ライフが開いていない人には出ない */}
-              {typeof AssistantLifeFriendProfileVisit === 'function' && <AssistantLifeFriendProfileVisit friendId={selected.otherId} friendName={look.userName}/>}
+              {typeof AssistantLifeFriendProfileVisit === 'function' && <AssistantLifeFriendProfileVisit friendId={selected.otherId} friendName={look.userName} autoOpen={visitId === selected.otherId} onAutoOpened={() => setVisitId('')}/>}
               {/* 記録は1行ずつにたたむ(2026-10-29 案B。前はタブ4つ)。押した行だけ開く。もう一度押すと閉じる */}
               {fold('overview', '遊んだ記録')}
               {profileTab === 'overview' && (<>
@@ -563,16 +625,19 @@ function FriendsScreen({ resolveIconUrl, target = null, requestCount = 0, onBack
     if (homeRefreshOn()) {
       const sum = summaries[view.otherId], seen = friendsPresenceText(sum ? sum.place : null, Math.max(sum ? sum.updatedAt : 0, look.lastSeenAt || 0), now, sum ? sum.records : null);
       const mon = extra && sum && sum.favorite ? ALL_PLAYER_MONSTERS[sum.favorite.monsterId] : null;
-      const scene = extra ? friendsNowView(sum ? sum.place : null, sum ? sum.records : null, seen) : null;
+      const jump = extra && onJump ? friendsJumpOf(view.otherId, sum ? sum.place : null, sum ? sum.records : null, seen, live) : null;
+      const scene = jump && jump.kind === 'beatJoin' ? friendsRoomView(jump) : extra ? friendsNowView(sum ? sum.place : null, sum ? sum.records : null, seen) : null;
+      const Body = jump ? 'button' : React.Fragment, go = jump ? { type: 'button', className: 'fn-go', 'data-friend-jump': jump.kind, 'aria-label': `${look.userName}さん: ${scene.what} ${scene.main} ${jump.label}`,
+        onClick: (event) => { event.stopPropagation(); jumpTo(view, jump); }, onKeyDown: (event) => event.stopPropagation() } : {};
       if (scene) return (
-        <div key={view.otherId} {...extra} className="rfb-person fn-row flex cursor-pointer items-center">
+        <div key={view.otherId} {...extra} className={`rfb-person fn-row flex cursor-pointer items-center${jump ? ' go' : ''}`}>
           <span className="fn-bg" aria-hidden="true" style={{ backgroundImage: `url(${scene.bg})`, backgroundPosition: scene.pos }}/>
           <span className="rfb-face on">{avatar(view.otherId, 'h-[58px] w-[58px]')}</span>
-          <div className="fn-t"><b className={String(look.userName || '').length > 7 ? 'long' : undefined}>{look.userName}</b>
+          <Body {...go}><span className="fn-t"><b className={String(look.userName || '').length > 7 ? 'long' : undefined}>{look.userName}</b>
             <em data-friend-presence="online" data-friend-presence-auto={seen.auto ? '1' : undefined} className={seen.auto ? 'idle' : undefined}><span>● {scene.what}</span>{scene.extra ? <i data-friend-presence-sub={seen.idle ? '' : undefined}>{scene.extra}</i> : null}</em>
             {scene.main ? <strong className={scene.main.length > 18 ? 'long' : undefined} style={JA_WRAP_STYLE}>{jaWrap(scene.main)}</strong> : null}
-            {notes[view.otherId] ? <small data-friend-note-label>{notes[view.otherId]}</small> : null}</div>
-          <FriendNowArt view={scene} favorite={mon ? sum.favorite.monsterId : null}/>
+            {notes[view.otherId] ? <small data-friend-note-label>{notes[view.otherId]}</small> : null}</span>
+          <FriendNowArt view={scene} favorite={mon ? sum.favorite.monsterId : null}/>{jump && <i className={`fn-tag${jump.hot ? ' hot' : ''}`}>{jump.label}</i>}</Body>
           {right}
         </div>
       );
@@ -609,6 +674,11 @@ function FriendsScreen({ resolveIconUrl, target = null, requestCount = 0, onBack
   return (
     <div data-mh-screen data-rfb={homeRefreshOn() ? 'friends' : undefined} data-friends-phase="ready" className={SCREEN_SHELL_CLASS}>
       {homeRefreshOn() && <style>{FRIEND_NOW_CSS}</style>}
+      {homeRefreshOn() && onJump && tab === 'friends' && (() => {
+        const at = (list) => groups.friends.some((v) => { const sum = summaries[v.otherId]; return sum && list.includes(sum.place) && now - sum.updatedAt < FRIENDS_ONLINE_MS; });
+        const beat = at(['rhythm', 'multi', 'room', 'rhythmPlay']), card = at(['cardBattle']), life = at(['life']);
+        return beat || card || life ? <FriendLiveProbe ids={groups.friends.map((v) => v.otherId)} beat={beat} card={card} life={life} onLive={setLive}/> : null;
+      })()}
       <ScreenHead title="フレンド" accent="text-pink-300" onBack={onBack} backLabel="プロフィールへ戻る"/>
       <div className="mb-2 shrink-0"><AssistantBubble scene="friends" compact/></div>
       <ScreenTabs items={tabs} value={tab} onChange={(id) => { setTab(id); setNotice(null); }}/>
