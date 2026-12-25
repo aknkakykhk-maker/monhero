@@ -52,12 +52,13 @@ const DEX_MONSUC_CSS = `
 .dxm-line button[aria-pressed=true]{background:${rfStone('#4a6b5e', 30)};box-shadow:0 0 0 1.5px #0a0d0c,0 3px 0 1.5px #3b2a12}.dxm-line button:active{transform:translateY(2px)}
 .dxm-card{flex:none;min-width:0;padding:0 2px}
 .dxm-pic{position:relative;width:64px;height:64px;border-radius:12px;overflow:hidden;border:2px solid var(--kc);background:#0f1f1a}.dxm-pic .tg-img{width:100%;height:100%;display:block;object-fit:cover}
-.dxm-name{font-size:20px;line-height:1.15;font-weight:900;color:#fff6dc;word-break:keep-all}.dxm-w{display:inline-block;vertical-align:top;white-space:nowrap}/* top: 書体がちがっても行の高さを変えない */.dxm-name.long{font-size:16px}
-.dxm-meta{margin-top:4px;font-size:11px;line-height:1.35;font-weight:700;color:#d9e4dc}.dxm-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px;min-height:24px}.dxm-head>b{flex:none;line-height:1;font-size:13px;font-weight:900;color:var(--kc)}
+/* 説明の札は、行の高さを全部 px で決める: 書体や中身(長い名前・長い覚え方)で高さが変わると、技を替えるたびに位置が動く */
+.dxm-name{font-size:20px;line-height:23px;font-weight:900;color:#fff6dc;word-break:keep-all}.dxm-w{display:inline-block;vertical-align:top;white-space:nowrap}/* top: 書体がちがっても行の高さを変えない */.dxm-name.long{font-size:16px;line-height:23px}
+.dxm-meta{margin-top:4px;font-size:11px;line-height:15px;font-weight:700;color:#d9e4dc}.dxm-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px;min-height:24px}.dxm-head>b{flex:none;line-height:1;font-size:13px;font-weight:900;color:var(--kc)}
 .dxm-gr{display:grid;grid-template-columns:4.4fr 3.4fr 6fr 6fr 5.2fr;margin-top:8px;padding:6px 0;border-block:1px solid #a98a4e88}
 .dxm-gr>span{display:flex;flex-direction:column;align-items:center;gap:3px;min-width:0;font-size:10px;font-weight:700;line-height:1;color:#c9d6cd;white-space:nowrap}.dxm-gr>span+span{border-left:1px solid #a98a4e55}
 .dxm-gr b{position:relative;font-size:20px;line-height:1;font-weight:900;color:#fff6dc}.dxm-gr b.gSS,.dxm-gr b.gS{color:#fde047}.dxm-gr b.gA{color:#fb923c}.dxm-gr b.gB{color:#86efac}.dxm-gr b.gx,.dxm-gr b.gF,.dxm-gr b.gG{color:#9fb0a6}.dxm-gr sup{position:absolute;left:100%;top:-1px;font-size:12px;line-height:1}
-.dxm-learn{margin-top:6px;font-size:13px;line-height:1.35;font-weight:700;color:#fff6dc;min-height:1.35em}.dxm-learn.long{font-size:11px;line-height:17.55px;letter-spacing:-.04em}.dxm-learn i{font-style:normal;line-height:0;font-size:11px;color:#ffe9a0;margin-right:8px}.dxm-learn span{white-space:nowrap}
+.dxm-learn{margin-top:6px;font-size:13px;line-height:18px;font-weight:700;color:#fff6dc;min-height:18px}.dxm-learn.long{font-size:11px;letter-spacing:-.04em}.dxm-learn i{font-style:normal;line-height:0;font-size:11px;color:#ffe9a0;margin-right:8px}.dxm-learn span{white-space:nowrap}
 .dxm-tiles{flex:none;display:flex;gap:4px;overflow-x:auto;overflow-y:hidden;touch-action:pan-x;overscroll-behavior:contain;margin-left:-2px;padding:4px 2px 2px 4px;min-width:0}
 /* 名前は絵の真ん中。列は上の間合いのボタンと同じ4つの幅なので、絵と名前の真ん中がボタンの真ん中とそろう。5技からも同じ幅のまま横に送る */
 .dxm-tiles button{flex:0 0 calc((100% - 12px)/4);min-width:0;display:flex;flex-direction:column;align-items:center;gap:5px;padding:0;border:0;background:none;color:#fff6dc;-webkit-tap-highlight-color:transparent}
@@ -79,7 +80,7 @@ const DEX_MONSUC_CSS = `
 .dxm-venues button{min-width:0;padding:0 0 6px;border:2px solid #a98a4e55;border-radius:12px;overflow:hidden;background:#0f1f1a;color:#fff6dc;-webkit-tap-highlight-color:transparent}
 .dxm-venues img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;margin-bottom:6px}.dxm-venues small{display:block;font-size:11px;line-height:14px;font-weight:700;white-space:nowrap;letter-spacing:-.04em}
 .dxm-venues button[aria-pressed=true]{border-color:#fde047;color:#fde047}
-@media(max-width:359px){.dxm-next{height:52px}.dxm-meta{letter-spacing:-.05em}.dxm-learn{letter-spacing:-.08em}.dxm-line b{font-size:16px}.dxm-name{font-size:16px}.dxm-gr{margin-top:4px;padding:6px 0 4px}.dxm-gr b{font-size:16px}.dxm-learn{margin-top:4px;font-size:11px}.dxm-learn.long{line-height:1.35;letter-spacing:-.08em}.dxm-name.long{font-size:13px}.dxm-tiles .dxm-pic{width:52px;height:52px}}
+@media(max-width:359px){.dxm-next{height:52px}.dxm-meta{letter-spacing:-.05em}.dxm-learn{letter-spacing:-.08em}.dxm-line b{font-size:16px}.dxm-name{font-size:16px}.dxm-gr{margin-top:4px;padding:6px 0 4px}.dxm-gr b{font-size:16px}.dxm-learn{margin-top:4px;font-size:11px;line-height:15px;min-height:15px}.dxm-learn.long{letter-spacing:-.08em}.dxm-name.long{font-size:13px}.dxm-tiles .dxm-pic{width:52px;height:52px}}
 @media(orientation:landscape) and (min-width:540px){
   [data-dex-skill-stage][data-dex-skill-seg]{grid-template-rows:auto auto minmax(0,1fr)}
   [data-dex-skill-stage][data-dex-skill-seg] .dxm-seg{grid-column:2;grid-row:2}
@@ -91,7 +92,7 @@ const DEX_MONSUC_CSS = `
   [data-dex-skill-stage] .dxm-line{grid-column:1;grid-row:4}
   .dxm-rail.wide{padding-right:12px}.dxm-next{right:0;width:12px}.dxm-next svg{width:10px;margin:auto 0 auto 2px}
   .dxm-tiles button{flex-basis:max(76px,calc((100% - 12px)/4))}.dxm-venues{grid-template-columns:repeat(4,minmax(0,1fr))}
-  .dxm-learn{font-size:11px}.dxm-learn.long{line-height:1.35}
+  .dxm-learn{font-size:11px;line-height:15px;min-height:15px}
   [data-dex-skill-stage] .dxm-side{grid-column:2;grid-row:3/5;min-height:0;margin-left:-2px;padding-left:2px;overflow-y:auto;overscroll-behavior:contain}
 }
 @media(orientation:landscape) and (min-width:540px) and (max-width:700px){.dxm-tiles button{flex-basis:80px}}
