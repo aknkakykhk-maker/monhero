@@ -389,12 +389,17 @@ const Audio_ = (() => {
     "audio/se-bq-h-goro-s.mp3": "50f9671f28b4",
     "audio/se-bq-h-heart-l.mp3": "57e4294b313e",
     "audio/se-bq-h-heart-s.mp3": "6d8ce334aaea",
+    "audio/se-bq-h-hou-in.mp3": "17570e662979",
+    "audio/se-bq-h-hou-l.mp3": "8018e9ef99c3",
+    "audio/se-bq-h-hou-s.mp3": "c7d12cd65f94",
+    "audio/se-bq-h-houb-l.mp3": "08a650be3500",
     "audio/se-bq-h-ice-l.mp3": "f4cd252b9836",
     "audio/se-bq-h-ice-s.mp3": "6bda923072b2",
     "audio/se-bq-h-keri-l.mp3": "08d512dceed6",
     "audio/se-bq-h-keri-s.mp3": "fac7e1e1e522",
     "audio/se-bq-h-kick-l.mp3": "8b5a8bcaea6a",
     "audio/se-bq-h-kick-s.mp3": "cf001f0f7613",
+    "audio/se-bq-h-kuru-l.mp3": "18f50ac8749d",
     "audio/se-bq-h-lick-l.mp3": "d0fbfa6a601b",
     "audio/se-bq-h-lick-s.mp3": "0ac77f488cd4",
     "audio/se-bq-h-mind-l.mp3": "4b63af850fce",
@@ -1327,6 +1332,23 @@ const Audio_ = (() => {
   // 音の中身を取りに行く(2026-12-22 総点検 5番)。返事が来ないまま待ち続けると、同じ音の次の取り寄せもそれに相乗りして永久に止まるので、
   // 「何も届かないまま20秒」で打ち切って失敗にする。少しずつでも届いている間は、遅い電波でも切らない(全体の時間では切らない・ミハリ2の指摘)
   const AUDIO_STALL_MS = 20000;
+  // 届いた中身を読む。少しでも届くたびに alive を呼ぶ(呼ぶ側の「何も届かない時間」の数え直し)
+  const readAudioBody = async (res, ac, alive, rest) => {
+    const reader = ac && res.body && typeof res.body.getReader === 'function' ? res.body.getReader() : null;
+    // 届き方を見られない端末では、中身が届き終わるまで切らずに待つ(8秒の窓から戻れる)
+    if (!reader) { rest(); return await res.arrayBuffer(); }
+    // 置き場は1つだけ作り、届いた分を書き足す(細切れをためてからつなぐと、終わりに2曲ぶんのメモリが要る)
+    const size = Number(res.headers && res.headers.get && res.headers.get('content-length'));
+    let buf = new Uint8Array(size > 0 ? size : 1048576), n = 0;
+    for (;;) {
+      alive();
+      const { done, value } = await reader.read();
+      if (done) break;
+      if (n + value.length > buf.length) { const more = new Uint8Array(Math.max(buf.length * 2, n + value.length)); more.set(buf.subarray(0, n)); buf = more; }
+      buf.set(value, n); n += value.length;
+    }
+    return n === buf.length ? buf.buffer : buf.slice(0, n).buffer;
+  };
   // 音源の中身を取る口はここだけ。先に Supabase の置き場(13-asset-source.jsx)、だめなら今までどおり GitHub Pages の同じファイル
   // signal … 呼ぶ側の取りやめ(場面の曲を替えた時など)
   const fetchAudioBytes = async (url, signal) => {
@@ -1341,20 +1363,7 @@ const Audio_ = (() => {
     try {
       const res = await fetch(audioUrlWithKey(url), ac ? { cache: 'force-cache', signal: ac.signal } : { cache: 'force-cache' });
       if (!res.ok) throw new Error(`audio fetch failed: ${res.status}`);
-      const reader = ac && res.body && typeof res.body.getReader === 'function' ? res.body.getReader() : null;
-      // 届き方を見られない端末では、中身が届き終わるまで切らずに待つ(8秒の窓から戻れる)
-      if (!reader) { clearTimeout(timer); return await res.arrayBuffer(); }
-      // 置き場は1つだけ作り、届いた分を書き足す(細切れをためてからつなぐと、終わりに2曲ぶんのメモリが要る)
-      const size = Number(res.headers && res.headers.get && res.headers.get('content-length'));
-      let buf = new Uint8Array(size > 0 ? size : 1048576), n = 0;
-      for (;;) {
-        alive();
-        const { done, value } = await reader.read();
-        if (done) break;
-        if (n + value.length > buf.length) { const more = new Uint8Array(Math.max(buf.length * 2, n + value.length)); more.set(buf.subarray(0, n)); buf = more; }
-        buf.set(value, n); n += value.length;
-      }
-      return n === buf.length ? buf.buffer : buf.slice(0, n).buffer;
+      return await readAudioBody(res, ac, alive, () => clearTimeout(timer));
     } finally { clearTimeout(timer); if (signal) signal.removeEventListener('abort', quit); }
   };
   const loadBuffer = (key, data = null, sceneBgm = false, rhythm = false) => {
@@ -2045,6 +2054,90 @@ const Audio_ = (() => {
       release: () => { halt(); chunks.clear(); liveLongChunks.delete(chunks); },
     };
   };
+  // ── 曲の「使う所」だけを取り寄せて鳴らす(ビートクエストの技の演奏・r1223-853) ──
+  // 演奏のたびに曲が替わるので、曲を丸ごと(平均3.4MB)取って約20秒ずつ広げると、待ち時間も通信も持つ音も増える。mp3 の要るフレームだけ(約9秒・0.1〜0.4MB)を取って1つだけ広げる。
+  // spec … { id, url, from, to: 取るバイト, frame: 最初のフレームの番号, frameSec: 1フレームの秒, dur: 曲の秒, head }(39-beat-quest-song-pick.jsx の beatQuestClipOf)
+  const questClips = new Map(); // id → { spec, bytes?, buffer?, startSec }。持つのは多くて2つ(keepQuestClips で捨てる)
+  const questHeads = new Map(); // 頭に印のある mp3 の、端末ごとの頭のずれ(url → 秒)。曲ごとに1回だけ測る
+  let questWhole = null; // 途中だけを返さない所から丸ごと届いた曲 { url, bytes }。1曲だけ持ち、しばらくはこの曲の中で鳴らす
+  // 取り寄せた所は、縮めたままの形(1つ0.1〜0.4MB)で覚えておき、同じ所は取り直さない。周回・連戦でも使い回す。合わせて6MBまで(古い物から捨てる)
+  // questNet … この遠征で新しく取り寄せた量。上限をこえたら、くじは覚えている所からだけ引く(39-beat-quest-song-pick.jsx)。くじの27曲をひと回りする分(4.9MB)
+  const questKept = new Map(), QUEST_KEPT_MAX = 6 * 1048576, QUEST_NET_MAX = 4.85e6; let questNet = 0;
+  const questPartKey = (url, from) => `${url}|${from}`;
+  const keepQuestPart = (url, from, bytes) => {
+    questNet += bytes.byteLength; questKept.set(questPartKey(url, from), bytes);
+    let sum = 0; for (const b of questKept.values()) sum += b.byteLength;
+    for (const [k, b] of Array.from(questKept)) { if (sum <= QUEST_KEPT_MAX) break; sum -= b.byteLength; questKept.delete(k); }
+  };
+  const isQuestPartKept = (spec) => !!(spec && questKept.has(questPartKey(spec.url, spec.from)));
+  const fetchAudioPart = async (url, from, to) => {
+    if (questWhole && questWhole.url === url) return questWhole.bytes.slice(from, to);
+    const had = questKept.get(questPartKey(url, from)); if (had && had.byteLength === to - from) return had;
+    // 事前ダウンロード済みなら、端末の中の物から切り出す(通信しない)
+    try {
+      if (typeof ASSET_CACHE !== 'undefined' && ASSET_CACHE.enabled && ASSET_CACHE.supported && AUDIO_CACHE_KEYS[url]) {
+        const kept = await Promise.race([(async () => { const hit = await (await window.caches.open(ASSET_CACHE_NAME)).match(new URL(audioUrlWithKey(encodeURI(url)), window.location.href).href); return hit ? (await hit.blob()).slice(from, to).arrayBuffer() : null; })().catch(() => null), new Promise((r) => setTimeout(() => r(null), 2000))]);
+        if (kept && kept.byteLength === to - from) return kept;
+      }
+    } catch (e) {} // 端末の置き場が使えなければ、取りに行く
+    // 何も届かないまま8秒で打ち切る(少しずつでも届いている間は切らない)。戦いの BGM(数MB)と重なるので、短いこちらを先に送ってもらう
+    const ac = typeof AbortController === 'function' ? new AbortController() : null; let timer = 0;
+    const alive = () => { clearTimeout(timer); if (ac) timer = setTimeout(() => ac.abort(), 8000); };
+    alive();
+    try {
+      const res = await fetch(audioUrlWithKey(url), { cache: 'force-cache', priority: 'high', headers: { Range: `bytes=${from}-${to - 1}` }, ...(ac ? { signal: ac.signal } : {}) });
+      if (!res.ok) throw new Error(`audio part failed: ${res.status}`);
+      const bytes = await readAudioBody(res, ac, alive, () => clearTimeout(timer));
+      if (res.status !== 206) { questWhole = { url, bytes }; return bytes.slice(from, to); }
+      if (bytes.byteLength !== to - from) throw new Error('audio part: wrong size');
+      keepQuestPart(url, from, bytes); return bytes;
+    } finally { clearTimeout(timer); }
+  };
+  // 切り出した音の頭が、曲の何秒にあたるか。頭に印の無い mp3 は、どこから切り出しても同じ扱いなのでフレームの番号のまま。
+  // 印(Info)のある mp3 は、端末が曲の頭だけを数十ms 切り詰めるので、openLongSong と同じやり方(頭と、頭の途中からの突き合わせ)で測る
+  const questHeadShift = async (ctx, spec) => {
+    if (!spec.head) return 0;
+    if (questHeads.has(spec.url)) return questHeads.get(spec.url);
+    const [a, e, frame, at] = spec.head, bytes = await fetchAudioPart(spec.url, a, e);
+    const [head, probe] = await Promise.all([decode(ctx, bytes.slice(0)), decode(ctx, bytes.slice(at - a))]), rate = head.sampleRate, fs = spec.frameSec;
+    const m = longAlignLag(head, probe, Math.round(8 * fs * rate), Math.round(Math.min(0.5, 16 * fs) * rate), Math.round(frame * fs * rate));
+    if (!longAligned(m)) throw new Error('audio part: head not aligned');
+    const shift = m.lag / rate - frame * fs; questHeads.set(spec.url, shift); return shift;
+  };
+  // 使う所を用意する。fetchOnly … 取り寄せだけ(広げるのは次に呼んだ時)。用意できたら、その1つ(中身)・だめなら false(投げない)。
+  // 呼んだ側は返ってきた物を使う: 待つ間に keepQuestClips で questClips から外れる事がある(引き直すと、曲を丸ごと取る道へ落ちる)
+  const prepareQuestClip = async (spec, { fetchOnly = false } = {}) => {
+    if (!spec || typeof fetch !== 'function') return false;
+    let c = questClips.get(spec.id); if (!c) { c = { spec, startSec: 0 }; questClips.set(spec.id, c); }
+    try {
+      if (!c.buffer && !c.bytes) { c.loading = c.loading || fetchAudioPart(spec.url, spec.from, spec.to).finally(() => { c.loading = null; }); const got = await c.loading; if (!c.buffer) c.bytes = got; }
+      if (fetchOnly || c.buffer) return c;
+      const ctx = getAudioCtx(); if (!ctx) return false;
+      c.opening = c.opening || (async () => { const shift = await questHeadShift(ctx, spec), buffer = await decode(ctx, c.bytes.slice(0)); decodedBytes += bufferBytes(buffer); decodedCount += 1; c.startSec = spec.frame * spec.frameSec + shift; c.buffer = buffer; c.bytes = null; })().finally(() => { c.opening = null; });
+      await c.opening; return c.buffer ? c : false;
+    } catch (e) { if (questClips.get(spec.id) === c && !c.buffer) questClips.delete(spec.id); return false; }
+  };
+  const keepQuestClips = (ids) => { for (const id of Array.from(questClips.keys())) if (!ids.includes(id)) questClips.delete(id); if (!ids.length) { questWhole = null; questNet = 0; } };
+  const dropQuestParts = () => { keepQuestClips([]); questKept.clear(); }; // クエストを出た・ふつうの演奏を始めた
+  const hasQuestClip = (id) => !!(questClips.get(id) && questClips.get(id).buffer);
+  // 用意した所を鳴らす。openLongSong と同じ形で返す(演奏の時計・止める・続けるは同じ道を通る)。所の終わりは、なめらかに小さくする
+  const QUEST_CLIP_FADE_SEC = 1.4;
+  const openQuestClip = (ctx, c) => {
+    const { buffer, startSec, spec } = c, endSec = startSec + buffer.duration; let live = null;
+    const halt = () => { const x = live; live = null; if (x) { stopSource(x.src); try { x.gain.disconnect(); } catch (e) {} } };
+    return {
+      duration: Math.min(spec.dur, endSec), get head() { return buffer; }, stats: () => ({ clip: spec.id, sec: Math.round(buffer.duration * 10) / 10 }),
+      ready: () => Promise.resolve(c),
+      playFrom: (o, out, onEnd) => {
+        halt(); if (o < startSec - 0.05 || o >= endSec) return false;
+        const src = ctx.createBufferSource(), gain = ctx.createGain(), t0 = Math.ceil((ctx.currentTime + LONG_START_LEAD_SEC) * ctx.sampleRate) / ctx.sampleRate, end = t0 + endSec - o;
+        src.buffer = buffer; src.connect(gain); gain.connect(out); gain.gain.setValueAtTime(1, Math.max(t0, end - QUEST_CLIP_FADE_SEC)); gain.gain.linearRampToValueAtTime(0, end - 0.02);
+        const mine = { src, gain }; live = mine; src.onended = () => { if (live !== mine) return; halt(); onEnd(); };
+        src.start(t0, Math.max(0, o - startSec)); return t0;
+      },
+      halt, release: halt,
+    };
+  };
   // 音ゲーの時刻は AudioContext.currentTime と再生offsetだけを正本にする。
   // BufferSourceNodeは一度stopしたら再利用せず、再開のたびにoffsetから作り直す。
   // options.autoStart:false を渡すと「音源の用意だけして、まだ鳴らさない」。
@@ -2088,6 +2181,7 @@ const Audio_ = (() => {
     // options.chunked … 長さ・端末によらず区切って鳴らす(ビートクエストの技の演奏。曲の短い区間しか使わない・2026-12-13)。
     //   すでに丸ごと広げてある曲はそれを使う(新しく広げないので増えない)
     const chunked=options?.chunked===true;
+    if(!options?.clip)dropQuestParts();
     if(!chunked)forcedSongBytes.clear(); // ふつうの演奏・試聴へ移ったら、区切って鳴らした曲の中身を手放す
     const track=resolveTrack(key); if(!track) return null;
     currentKey=null; ++bgmRequest; stopPreview(false); stopJingles(); stopOthers();
@@ -2101,7 +2195,10 @@ const Audio_ = (() => {
       // 長い曲(LONG_SONG_SEC より長い mp3)は丸ごと広げず、区切って鳴らす(openLongSong)。
       // すでに丸ごと広げてある曲(BGMで鳴らした等)はそれを使う。丸ごと広げるのに失敗した mp3 も、区切って鳴らしに回す
       let buffer=null,long=null,dctx=null;
-      if(buffers.has(track.src)||loadingBuffers.has(track.src)||typeof fetch!=='function'){
+      // 使う所だけの音(ビートクエスト)。先に読めていればすぐ、まだなら読み終わるまで待つ。だめなら下の、曲を丸ごと取る道へ
+      const clipNow=options?.clip&&options.clip.url===track.src?await prepareQuestClip(options.clip):false;
+      if(clipNow){if(quest&&!quest.current())return null;dctx=getAudioCtx();if(!dctx)return null;releaseIdleSongBuffers();long=openQuestClip(dctx,clipNow);}
+      else if(buffers.has(track.src)||loadingBuffers.has(track.src)||typeof fetch!=='function'){
         try{buffer=await loadBuffer(track.src);}
         catch(e){if(!e||!e.longEntry)throw e;dctx=getAudioCtx();if(!dctx)return null;long=await openLongSong(dctx,e.longEntry);}
       }
@@ -2434,6 +2531,7 @@ const Audio_ = (() => {
       const add = (x) => { if (x && !seen.has(x)) { seen.add(x); b += bufferBytes(x); } };
       buffers.forEach(add); rhythmBuffersInUse.forEach(add);
       liveLongChunks.forEach((m) => m.forEach((c) => add(c && c.buffer)));
+      questClips.forEach((c) => add(c.buffer));
       return Math.round(b / 1048576);
     } catch (e) { return null; }
   };
@@ -2444,6 +2542,7 @@ const Audio_ = (() => {
     MEM_HELD.add('音・効果音', () => sumOf(seBufferOrder));
     MEM_HELD.add('音・そのほか', () => { let all = 0; for (const b of buffers.values()) all += bufferBytes(b); return Math.max(0, all - sumOf(songBufferOrder) - sumOf(lightOrder) - sumOf(seBufferOrder)); });
     MEM_HELD.add('音・区切りの音', () => { let n = 0; for (const m of liveLongChunks) for (const c of m.values()) n += bufferBytes(c && c.buffer); return n; });
+    MEM_HELD.add('音・ビートクエストの使う所', () => { let n = questWhole ? questWhole.bytes.byteLength : 0; for (const c of questClips.values()) n += bufferBytes(c.buffer) + (c.bytes ? c.bytes.byteLength : 0); for (const b of questKept.values()) n += b.byteLength; return n; });
     MEM_HELD.add('音・区切る曲の中身', () => {
       let n = 0;
       const seen = new Set();
@@ -3011,7 +3110,7 @@ const Audio_ = (() => {
     enabled,
     ambient: { kind: nvAmb.kind, clockOnClockBus: !!nvAmb.clockOnClockBus },
   });
-  return { setBgmScene, setAmbientUnder, primeBGM, releaseSE, playSeFileAt, nvAmbient, playBeatQuestPrologueVocal, nvSynthOut, setNovelVolume, novelOutLevels, nvMeter, novelVolume: () => (nvVol ? { ...nvVol } : null), currentBgmKey: () => currentKey, previewingKey: () => previewKey, audioUrl: audioUrlWithKey, isBackgroundSeQuiet, uiBusSeList: () => [...UI_BUS_SE], setVideoHold, setToolHold, isToolHold, videoGain, setStoryEndFade, setStoryOpenFade, playSeFile, fgPlaySeFile, preloadSE, playBGM, fadeToBGM, fadeOutBGM, stopBGM, setBgmOnce, startRhythmTrack, previewBGM, stopPreview, setEnabled, isEnabled, setSeVolume, setUiSeVolume, uiSeVolume, uiTap, uiSeState, setBgmVolume, unlock, resumeIfNeeded, setPageHidden, preloadBGM, prepareBGM, prepareSE, playJingle, ensurePlaying, isContextRunning, diagnose, heldAudioMB, playTestTone, repair, se, fgSe, setBackgroundSeQuiet };
+  return { prepareQuestClip, keepQuestClips, dropQuestParts, hasQuestClip, isQuestPartKept, isQuestNetFull: () => questNet >= QUEST_NET_MAX, questClipStart: (id) => { const c = questClips.get(id); return c && c.buffer ? c.startSec : null; }, questWholeSong: () => (questWhole ? questWhole.url : null), setBgmScene, setAmbientUnder, primeBGM, releaseSE, playSeFileAt, nvAmbient, playBeatQuestPrologueVocal, nvSynthOut, setNovelVolume, novelOutLevels, nvMeter, novelVolume: () => (nvVol ? { ...nvVol } : null), currentBgmKey: () => currentKey, previewingKey: () => previewKey, audioUrl: audioUrlWithKey, isBackgroundSeQuiet, uiBusSeList: () => [...UI_BUS_SE], setVideoHold, setToolHold, isToolHold, videoGain, setStoryEndFade, setStoryOpenFade, playSeFile, fgPlaySeFile, preloadSE, playBGM, fadeToBGM, fadeOutBGM, stopBGM, setBgmOnce, startRhythmTrack, previewBGM, stopPreview, setEnabled, isEnabled, setSeVolume, setUiSeVolume, uiSeVolume, uiTap, uiSeState, setBgmVolume, unlock, resumeIfNeeded, setPageHidden, preloadBGM, prepareBGM, prepareSE, playJingle, ensurePlaying, isContextRunning, diagnose, heldAudioMB, playTestTone, repair, se, fgSe, setBackgroundSeQuiet };
 })();
 
 // 押したボタンの種類(Audio_.uiTap に渡す名前)。画面ごとに書かず、ここ1か所で見分ける。

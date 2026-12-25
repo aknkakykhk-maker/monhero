@@ -840,16 +840,17 @@ const beatQuestStoryNormalize = (raw) => {
 //   第2話は相棒と仲間1体の2体で戦うので、体力を式より少し下げた(631 → 560・攻撃は式のまま)。前の体力では相棒 Undine が成績50%で勝てなかった(12/15)。
 //   第1話は相棒1体で戦う(最初の相棒・39-beat-quest-starter.jsx)ので、体力を式の約半分(563 → 280)にした。どの相棒でも成績50%で4ラウンドの内に倒せる
 //   (前の体力では Undine・Snegurochka・Yaobikuni が時間切れで負け、第1話から進めなかった・12/15)。攻撃は式のまま(第1話は倒れない)。数え方 tools/mode/beat-quest-run-length.js --story
+//   song … そのボスの曲(社長が選んだ組・r1223-853)。ボス戦の最初の演奏で流れる。無ければ種族の曲
 const BEAT_QUEST_STORY_FOES = Object.freeze({
   1: Object.freeze({ sp: 'Ham', name: '大きなハム', look: 'BqStory1', hp: 280, atk: 0.45 }),
-  2: Object.freeze({ sp: 'Mocchi', name: '大きなモッチー', look: 'BqStory2', hp: 560, atk: 0.51 }),
-  3: Object.freeze({ sp: 'Plant', name: '村はずれの手下', look: 'BqStory3', hp: 1200, atk: 0.9 }),
+  2: Object.freeze({ sp: 'Mocchi', name: '大きなモッチー', look: 'BqStory2', song: 'monster_hero', hp: 560, atk: 0.51 }),
+  3: Object.freeze({ sp: 'Plant', name: '村はずれの手下', look: 'BqStory3', song: 'emerald_rush', hp: 1200, atk: 0.9 }),
   4: Object.freeze({ sp: 'Pixie', name: '風車のロンド', look: 'BqStory4', hp: 1630, atk: 0.98 }),
   5: Object.freeze({ sp: 'Suezo', name: '迷路の主スエゾー', look: 'BqStory5', hp: 1677, atk: 1.07 }),
-  6: Object.freeze({ sp: 'Spooky', name: '記録帳どろぼう', look: 'BqStory6', hp: 1174, atk: 1.16 }),
+  6: Object.freeze({ sp: 'Spooky', name: '記録帳どろぼう', look: 'BqStory6', song: 'glass_crown', hp: 1174, atk: 1.16 }),
   7: Object.freeze({ sp: 'BqDrum', name: '太鼓の付喪神', hp: 1154, atk: 1.25 }),
   8: Object.freeze({ sp: 'BqBandMember', name: '下っぱ隊長', hp: 1411, atk: 1.34 }),
-  9: Object.freeze({ sp: 'Tiger', name: '村1番の力自慢', look: 'BqStory9', hp: 787, atk: 1.42, spd: 4 }), // spd … 素早さの上乗せ(r1216-001 Q14-8: 隊の子と1しか違わず、形の傾き1つで順が入れ替わっていた)
+  9: Object.freeze({ sp: 'Tiger', name: '村1番の力自慢', look: 'BqStory9', song: 'rebellion', hp: 787, atk: 1.42, spd: 4 }), // spd … 素早さの上乗せ(r1216-001 Q14-8: 隊の子と1しか違わず、形の傾き1つで順が入れ替わっていた)
   10: Object.freeze({ sp: 'Golem', name: '大岩のペザンテ', look: 'BqStory10', hp: 833, atk: 1.51 }),
   // look: 'BqStory<話>' … 見た目だけの絵(2026-12-22 社長 OK・BEAT_QUEST_STORY_ART)。種族(曲・譜面・強さ・属性)は sp のまま
   // 第2章 港町ミナトーン(2026-12-13)。名前は台本の仮の名前・種族は水の子と第2章の敵(設計 PLAN.md C-2)から台本の姿に合わせて選んだ仮置き
@@ -1151,8 +1152,8 @@ const beatQuestStoryBossBaseOf = (no) => {
   const k = 0.45 + 0.055 * (no - 1);
   // 行に hp・atk がある話(第1章 第3話〜)はその数字。敵の Lv は話の番号(攻撃の倍率から出すと Lv がずれる)
   //   手下・2戦目は式のまま(crowd・39-beat-quest-turn.jsx の beatQuestRunPlan が読む)。遠征1回の長さを変えない
-  if (Number.isFinite(f.hp) && Number.isFinite(f.atk)) return { kind: 'boss', id: `bq_story_${no}`, sp: f.sp, ...(f.look ? { look: f.look } : {}), name: f.name, songId: beatQuestMinionSongOf(f.sp), hp: f.hp, atk: f.atk, lv: no, speed: beatQuestSpeedOf(f.sp, no) + (Number(f.spd) || 0), crowd: { hp: Math.round(1250 * k), atk: Math.round(k * 100) / 100 } };
-  return { kind: 'boss', id: `bq_story_${no}`, sp: f.sp, ...(f.look ? { look: f.look } : {}), name: f.name, songId: beatQuestMinionSongOf(f.sp), hp: Math.round(1250 * k), atk: Math.round(k * 100) / 100, speed: beatQuestSpeedOf(f.sp, no) + (Number(f.spd) || 0) };
+  if (Number.isFinite(f.hp) && Number.isFinite(f.atk)) return { kind: 'boss', id: `bq_story_${no}`, sp: f.sp, ...(f.look ? { look: f.look } : {}), name: f.name, songId: f.song || beatQuestMinionSongOf(f.sp), hp: f.hp, atk: f.atk, lv: no, speed: beatQuestSpeedOf(f.sp, no) + (Number(f.spd) || 0), crowd: { hp: Math.round(1250 * k), atk: Math.round(k * 100) / 100 } };
+  return { kind: 'boss', id: `bq_story_${no}`, sp: f.sp, ...(f.look ? { look: f.look } : {}), name: f.name, songId: f.song || beatQuestMinionSongOf(f.sp), hp: Math.round(1250 * k), atk: Math.round(k * 100) / 100, speed: beatQuestSpeedOf(f.sp, no) + (Number(f.spd) || 0) };
 };
 const beatQuestStoryBossOf = (no) => {
   const base = beatQuestStoryBossBaseOf(no), tune = BEAT_QUEST_STORY_BALANCE[no];
@@ -1354,6 +1355,11 @@ const beatQuestTurnButton = () => (typeof RhythmOrientationButton === 'function'
 // 頭の札の右に、ほかの物(持ち物の数・図鑑など)と並べて横向きボタンを置く(社長 12/13「全画面」・12/15 抜けていた戦い・装備の画面へ)。
 //   ビートクエストの画面の頭の札はどれもこれか beatQuestTurnButton を通す(tools/mode/beat-quest-turn-button-check.js が見張る)
 const beatQuestHeadRight = (x = null) => (x ? <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, minWidth: 0 }}>{x}{beatQuestTurnButton()}</span> : beatQuestTurnButton());
+// 入口の頭の札に置く「オプション」(r1223-885)。形は隣の横向きボタン・言葉はモード選びの「オプション」と同じ。開くのはモンヒロビートと同じ画面・同じ設定
+const BeatQuestOptionsButton = ({ onOpen }) => (
+  <button type="button" data-rhythm-hub-options aria-label="オプション" onClick={onOpen}
+    className="flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center rounded-xl border border-white/15 bg-slate-900/80 leading-none text-slate-100" style={{ paddingInline: 7 }}><span className="whitespace-nowrap text-[10px] font-black leading-none">オプション</span></button>
+);
 // ── 修行の場(2026-12-13 r1213-005 社長「物語のほうにレベル上げ用のまっぷとかないの？」→ 選択「章ごとの修行マップ(何度でも・回数の制限なし)」) ──
 // 地図の修行場で、その土地の主と1戦。物語の会話や手下戦は入れない。
 //   経験値は選んだLvに応じて調整。落とし物は旧修行の3回分を1画面にまとめる。
@@ -1362,10 +1368,10 @@ const beatQuestHeadRight = (x = null) => (x ? <span style={{ display: 'inline-fl
 //   foes … 手下の顔ぶれ(最後の1体が、その土地の主の種族)。lv … 旧3連戦の基準。現在の主の強さは選んだ Lv で決まる(beatQuestTrainLord)
 const BEAT_QUEST_TRAIN_SPOTS = Object.freeze({
   1: Object.freeze([
-    Object.freeze({ id: 'c1_gate', lo: 1, hi: 8, name: '城門の外の草原', lord: '草原のボス', after: 2, lv: 3, pic: 'images/story-bg/bq_field_gate.jpg', foes: Object.freeze(['Mocchi', 'Plant', 'Ham']) }),
-    Object.freeze({ id: 'c1_windmill', lo: 4, hi: 11, name: '風車の丘', lord: '丘のボス', after: 4, lv: 5, pic: 'images/story-bg/bq_windmill_hill.jpg', foes: Object.freeze(['Plant', 'Mocchi', 'Pixie']) }),
-    Object.freeze({ id: 'c1_wheat', lo: 6, hi: 14, name: '麦畑の迷路', lord: '迷路のボス', after: 5, lv: 7, pic: 'images/story-bg/bq_wheat_maze.jpg', foes: Object.freeze(['Ham', 'Mocchi', 'Suezo']) }),
-    Object.freeze({ id: 'c1_cave', lo: 8, hi: 16, name: 'ささやきの洞くつ', lord: '洞くつのボス', after: 7, lv: 9, pic: 'images/story-bg/bq_whisper_cave.jpg', foes: Object.freeze(['Ghost', 'Plant', 'Spooky']) }),
+    Object.freeze({ id: 'c1_gate', lo: 1, hi: 8, name: '城門の外の草原', lord: '草原のボス', after: 2, lv: 3, pic: 'images/story-bg/bq_field_gate.webp', foes: Object.freeze(['Mocchi', 'Plant', 'Ham']) }),
+    Object.freeze({ id: 'c1_windmill', lo: 4, hi: 11, name: '風車の丘', lord: '丘のボス', after: 4, lv: 5, pic: 'images/story-bg/bq_windmill_hill.webp', foes: Object.freeze(['Plant', 'Mocchi', 'Pixie']) }),
+    Object.freeze({ id: 'c1_wheat', lo: 6, hi: 14, name: '麦畑の迷路', lord: '迷路のボス', after: 5, lv: 7, pic: 'images/story-bg/bq_wheat_maze.webp', foes: Object.freeze(['Ham', 'Mocchi', 'Suezo']) }),
+    Object.freeze({ id: 'c1_cave', lo: 8, hi: 16, name: 'ささやきの洞くつ', lord: '洞くつのボス', after: 7, lv: 9, pic: 'images/story-bg/bq_whisper_cave.webp', foes: Object.freeze(['Ghost', 'Plant', 'Spooky']) }),
   ]),
   // 第2章 港町ミナトーン(2026-12-13)。after・lv は通し番号(第2章第1話 = 11)。絵はチャッピー作の港町の絵(原本 tools/art-sources/beat-quest-ch2/received/)の小さい版
   2: Object.freeze([
@@ -1393,12 +1399,12 @@ const BEAT_QUEST_TRAIN_SPOTS = Object.freeze({
     Object.freeze({ id: 'c5_canopy', lo: 42, hi: 50, name: '木立の縁', lord: '木立のボス', after: 41, lv: 43, pic: 'images/story-bg/forest_morning.jpg', foes: Object.freeze(['Ham', 'Mocchi', 'Pixie']) }),
     Object.freeze({ id: 'c5_roots', lo: 44, hi: 52, name: '木の根の広場', lord: '広場のボス', after: 43, lv: 45, pic: 'images/story-bg/forest_deep.jpg', foes: Object.freeze(['Mocchi', 'Pixie', 'Plant']) }),
     Object.freeze({ id: 'c5_brook', lo: 46, hi: 54, name: '小川の飛び石', lord: '小川のボス', after: 45, lv: 47, pic: 'images/story-bg/bq3_bg_grove.jpg', foes: Object.freeze(['Oboro', 'Ham', 'Undine']) }),
-    Object.freeze({ id: 'c5_hollow', lo: 48, hi: 56, name: '切り株の根穴', lord: '根穴のボス', after: 47, lv: 49, pic: 'images/story-bg/bq_whisper_cave.jpg', foes: Object.freeze(['Zan', 'Ghost', 'Yggdrasil']) }),
+    Object.freeze({ id: 'c5_hollow', lo: 48, hi: 56, name: '切り株の根穴', lord: '根穴のボス', after: 47, lv: 49, pic: 'images/story-bg/bq_whisper_cave.webp', foes: Object.freeze(['Zan', 'Ghost', 'Yggdrasil']) }),
   ]),
   // 雷の峠。第1・3・5・7話を終えると順に開く。
   7: Object.freeze([
-    Object.freeze({ id: 'c7_turn', lo: 62, hi: 70, name: 'つづら折り', lord: '岩棚のボス', after: 61, lv: 63, pic: 'images/story-bg/bq_great_rock.jpg', foes: Object.freeze(['Kuromy', 'Zan', 'Monol']) }),
-    Object.freeze({ id: 'c7_stones', lo: 64, hi: 72, name: '道直し場の石段', lord: '石段のボス', after: 63, lv: 65, pic: 'images/story-bg/bq_watchtower.jpg', foes: Object.freeze(['Golem', 'Monol', 'KenshiMocchi']) }),
+    Object.freeze({ id: 'c7_turn', lo: 62, hi: 70, name: 'つづら折り', lord: '岩棚のボス', after: 61, lv: 63, pic: 'images/story-bg/bq_great_rock.webp', foes: Object.freeze(['Kuromy', 'Zan', 'Monol']) }),
+    Object.freeze({ id: 'c7_stones', lo: 64, hi: 72, name: '道直し場の石段', lord: '石段のボス', after: 63, lv: 65, pic: 'images/story-bg/bq_watchtower.webp', foes: Object.freeze(['Golem', 'Monol', 'KenshiMocchi']) }),
     Object.freeze({ id: 'c7_gorge', lo: 66, hi: 74, name: '稲妻沢の淵', lord: '沢のボス', after: 65, lv: 67, pic: 'images/story-bg/bq2_bg_fog_bridge.jpg', foes: Object.freeze(['Undine', 'Pixie', 'Mitarashi']) }),
     Object.freeze({ id: 'c7_ridge', lo: 68, hi: 76, name: '黒旗の尾根', lord: '尾根のボス', after: 67, lv: 69, pic: 'images/story-bg/bq_op_04_rock.jpg', foes: Object.freeze(['Zan', 'Kuromy', 'Golem']) }),
   ]),
@@ -1412,36 +1418,36 @@ const BEAT_QUEST_TRAIN_SPOTS = Object.freeze({
   // 砂の楽市。第51・53・55・57話のあと、横丁、日陰、岩場、風穴の順で修行が開く。
   6: Object.freeze([
     Object.freeze({ id: 'c6_awning', lo: 52, hi: 60, name: '布屋根の横丁', lord: '横丁のボス', after: 51, lv: 53, pic: 'images/story-bg/bq_town_shop.jpg', foes: Object.freeze(['Suezo', 'Ham', 'Melody']) }),
-    Object.freeze({ id: 'c6_shade', lo: 54, hi: 62, name: '水差しの休み場', lord: '日陰のボス', after: 53, lv: 55, pic: 'images/story-bg/bq_inn_room.jpg', foes: Object.freeze(['Pixie', 'Undine', 'Suezo']) }),
-    Object.freeze({ id: 'c6_ridge', lo: 56, hi: 64, name: '砂見台の岩場', lord: '岩場のボス', after: 55, lv: 57, pic: 'images/story-bg/bq_great_rock.jpg', foes: Object.freeze(['Monol', 'Ark', 'Golem']) }),
-    Object.freeze({ id: 'c6_tunnel', lo: 58, hi: 66, name: '荷道の風穴', lord: '風穴のボス', after: 57, lv: 59, pic: 'images/story-bg/bq_whisper_cave.jpg', foes: Object.freeze(['Golem', 'Ghost', 'Spooky']) }),
+    Object.freeze({ id: 'c6_shade', lo: 54, hi: 62, name: '水差しの休み場', lord: '日陰のボス', after: 53, lv: 55, pic: 'images/story-bg/bq_inn_room.webp', foes: Object.freeze(['Pixie', 'Undine', 'Suezo']) }),
+    Object.freeze({ id: 'c6_ridge', lo: 56, hi: 64, name: '砂見台の岩場', lord: '岩場のボス', after: 55, lv: 57, pic: 'images/story-bg/bq_great_rock.webp', foes: Object.freeze(['Monol', 'Ark', 'Golem']) }),
+    Object.freeze({ id: 'c6_tunnel', lo: 58, hi: 66, name: '荷道の風穴', lord: '風穴のボス', after: 57, lv: 59, pic: 'images/story-bg/bq_whisper_cave.webp', foes: Object.freeze(['Golem', 'Ghost', 'Spooky']) }),
   ]),
   // 霧の墓所。第81・83・85・87話のあと、霧門、池、花の小道、石穴で修行できる。
   9: Object.freeze([
-    Object.freeze({ id: 'c9_mist', lo: 82, hi: 90, name: '霧門の脇道', lord: '霧門のボス', after: 81, lv: 83, pic: 'images/story-bg/bq_field_gate.jpg', foes: Object.freeze(['Pixie', 'Monol', 'Spooky']) }),
+    Object.freeze({ id: 'c9_mist', lo: 82, hi: 90, name: '霧門の脇道', lord: '霧門のボス', after: 81, lv: 83, pic: 'images/story-bg/bq_field_gate.webp', foes: Object.freeze(['Pixie', 'Monol', 'Spooky']) }),
     Object.freeze({ id: 'c9_pond', lo: 84, hi: 92, name: '露の池のほとり', lord: '水鏡のボス', after: 83, lv: 85, pic: 'images/story-bg/bq2_bg_fog_bridge.jpg', foes: Object.freeze(['Undine', 'Melody', 'Orihime']) }),
     Object.freeze({ id: 'c9_flower', lo: 86, hi: 94, name: '白い花の小道', lord: '小道のボス', after: 85, lv: 87, pic: 'images/story-bg/bq3_bg_herb_hill.jpg', foes: Object.freeze(['Kyubi', 'Suezo', 'MelWhip']) }),
-    Object.freeze({ id: 'c9_echo', lo: 88, hi: 96, name: '石穴の響き道', lord: 'こだまのボス', after: 87, lv: 89, pic: 'images/story-bg/bq_whisper_cave.jpg', foes: Object.freeze(['Monol', 'Ark', 'Ghost']) }),
+    Object.freeze({ id: 'c9_echo', lo: 88, hi: 96, name: '石穴の響き道', lord: 'こだまのボス', after: 87, lv: 89, pic: 'images/story-bg/bq_whisper_cave.webp', foes: Object.freeze(['Monol', 'Ark', 'Ghost']) }),
   ]),
   // 夜の城。第91・93・95・97話のあと、石庭、厩、荷置き場、高窓で修行できる。
   10: Object.freeze([
     Object.freeze({ id: 'c10_garden', lo: 92, hi: 100, name: '石庭の小径', lord: '石庭のボス', after: 91, lv: 93, pic: 'images/story-bg/bq2_bg_fog_bridge.jpg', foes: Object.freeze(['Ghost', 'Monol', 'Spooky']) }),
     Object.freeze({ id: 'c10_stable', lo: 94, hi: 102, name: '厩の裏庭', lord: '厩のボス', after: 93, lv: 95, pic: 'images/story-bg/bq3_bg_storehouse.jpg', foes: Object.freeze(['Ham', 'Zan', 'Suezo']) }),
-    Object.freeze({ id: 'c10_load', lo: 96, hi: 104, name: '夜番の荷置き場', lord: '荷置き場のボス', after: 95, lv: 97, pic: 'images/story-bg/bq_castle_cellar.jpg', foes: Object.freeze(['KenshiMocchi', 'Golem', 'MelWhip']) }),
+    Object.freeze({ id: 'c10_load', lo: 96, hi: 104, name: '夜番の荷置き場', lord: '荷置き場のボス', after: 95, lv: 97, pic: 'images/story-bg/bq_castle_cellar.webp', foes: Object.freeze(['KenshiMocchi', 'Golem', 'MelWhip']) }),
     Object.freeze({ id: 'c10_window', lo: 98, hi: 106, name: '高窓の渡り廊下', lord: '高窓のボス', after: 97, lv: 99, pic: 'images/story-bg/bq2_bg_lighthouse_night.jpg', foes: Object.freeze(['Pixie', 'Spooky', 'Ghost']) }),
   ]),
   // 黒い楽団の本拠。塔の外梯子、宿、倉庫、送風室で修行が開く。
   11: Object.freeze([
-    Object.freeze({ id: 'c11_ladder', lo: 102, hi: 110, name: '外梯子の踊り場', lord: '梯子のボス', after: 101, lv: 103, pic: 'images/story-bg/bq_watchtower.jpg', foes: Object.freeze(['Monol', 'Spooky', 'KenshiMocchi']) }),
+    Object.freeze({ id: 'c11_ladder', lo: 102, hi: 110, name: '外梯子の踊り場', lord: '梯子のボス', after: 101, lv: 103, pic: 'images/story-bg/bq_watchtower.webp', foes: Object.freeze(['Monol', 'Spooky', 'KenshiMocchi']) }),
     Object.freeze({ id: 'c11_inn', lo: 104, hi: 112, name: '宿の連絡棚', lord: '連絡棚のボス', after: 103, lv: 105, pic: 'images/story-bg/bq2_bg_harbor_inn.jpg', foes: Object.freeze(['Pixie', 'Suezo', 'Orihime']) }),
     Object.freeze({ id: 'c11_store', lo: 106, hi: 114, name: '歌箱の倉庫', lord: '歌箱のボス', after: 105, lv: 107, pic: 'images/story-bg/bq3_bg_storehouse.jpg', foes: Object.freeze(['Golem', 'KenshiMocchi', 'Pixie']) }),
-    Object.freeze({ id: 'c11_wind', lo: 108, hi: 116, name: '送風室の通路', lord: '風穴のボス', after: 107, lv: 109, pic: 'images/story-bg/bq_castle_cellar.jpg', foes: Object.freeze(['Ghost', 'MelWhip', 'Suezo']) }),
+    Object.freeze({ id: 'c11_wind', lo: 108, hi: 116, name: '送風室の通路', lord: '風穴のボス', after: 107, lv: 109, pic: 'images/story-bg/bq_castle_cellar.webp', foes: Object.freeze(['Ghost', 'MelWhip', 'Suezo']) }),
   ]),
   // 天空の舞台。前庭、橋、石庭、舞台袖の順で修行が開く。
   12: Object.freeze([
     Object.freeze({ id: 'c12_stair', lo: 112, hi: 120, name: '風の踊り場', lord: '風のボス', after: 111, lv: 113, pic: 'images/story-bg/bq2_bg_breakwater_dawn.jpg', foes: Object.freeze(['Orihime', 'Illumine', 'Pixie']) }),
     Object.freeze({ id: 'c12_span', lo: 114, hi: 122, name: '足音の橋の下', lord: '合図のボス', after: 113, lv: 115, pic: 'images/story-bg/bq2_bg_fog_bridge.jpg', foes: Object.freeze(['Monol', 'Spooky', 'MelWhip']) }),
-    Object.freeze({ id: 'c12_wall', lo: 116, hi: 124, name: '音返しの石庭', lord: '石庭のボス', after: 115, lv: 117, pic: 'images/story-bg/bq_great_rock.jpg', foes: Object.freeze(['Golem', 'Pixie', 'Ghost']) }),
+    Object.freeze({ id: 'c12_wall', lo: 116, hi: 124, name: '音返しの石庭', lord: '石庭のボス', after: 115, lv: 117, pic: 'images/story-bg/bq_great_rock.webp', foes: Object.freeze(['Golem', 'Pixie', 'Ghost']) }),
     Object.freeze({ id: 'c12_wings', lo: 118, hi: 126, name: '舞台袖の通路', lord: '幕のボス', after: 117, lv: 119, pic: 'images/story-bg/bq_castle_hall.jpg', foes: Object.freeze(['Melody', 'KenshiMocchi', 'Suezo']) }),
   ]),
 });
@@ -1541,7 +1547,7 @@ const useBeatQuestTrainDailyLeft = (daily) => {
 // 第1章の草原の絵の上に、話10と修行の場4を道でつなぐ。押すと下の札にその場所が出て、札の主ボタンで出発する。
 //   絵は1枚(草原・長い辺 720px の小さい版)。修行の場の絵も同じ置き場の小さい版(長い辺 360px)だけ。開くたびに大きい物を準備しない
 //   x,y … 縦の画面の位置(%)/ wx,wy … 横の低い画面
-const BEAT_QUEST_MAP_PIC = 'images/story-bg/bq_field_gate.jpg';
+const BEAT_QUEST_MAP_PIC = 'images/story-bg/bq_field_gate.webp';
 const BEAT_QUEST_MAP_CH1 = Object.freeze([
   Object.freeze({ ep: 1, x: 30, y: 84, wx: 8, wy: 87 }),
   Object.freeze({ ep: 2, x: 50, y: 84, wx: 22, wy: 82 }),
@@ -1753,12 +1759,12 @@ const BEAT_QUEST_MAPS = Object.freeze({
   3: Object.freeze({ pic: 'images/story-bg/bq3_map_island.jpg', nodes: BEAT_QUEST_MAP_CH3 }),
   4: Object.freeze({ pic: 'images/story-bg/bq4_bg_gate.webp', nodes: BEAT_QUEST_MAP_CH4 }),
   5: Object.freeze({ pic: 'images/story-bg/forest_deep.jpg', nodes: BEAT_QUEST_MAP_CH5 }),
-  7: Object.freeze({ pic: 'images/story-bg/bq_great_rock.jpg', nodes: BEAT_QUEST_MAP_CH7 }),
+  7: Object.freeze({ pic: 'images/story-bg/bq_great_rock.webp', nodes: BEAT_QUEST_MAP_CH7 }),
   8: Object.freeze({ pic: 'images/story-bg/bq0_bell_tower.jpg', nodes: BEAT_QUEST_MAP_CH8 }),
   6: Object.freeze({ pic: 'images/story-bg/bq_town_shop.jpg', nodes: BEAT_QUEST_MAP_CH6 }),
   9: Object.freeze({ pic: 'images/story-bg/bq2_bg_fog_bridge.jpg', nodes: BEAT_QUEST_MAP_CH9 }),
   10: Object.freeze({ pic: 'images/story-bg/bq_castle_hall.jpg', nodes: BEAT_QUEST_MAP_CH10 }),
-  11: Object.freeze({ pic: 'images/story-bg/bq_watchtower.jpg', nodes: BEAT_QUEST_MAP_CH11 }),
+  11: Object.freeze({ pic: 'images/story-bg/bq_watchtower.webp', nodes: BEAT_QUEST_MAP_CH11 }),
   12: Object.freeze({ pic: 'images/story-bg/bq0_bell_tower.jpg', nodes: BEAT_QUEST_MAP_CH12 }),
 });
 const beatQuestMapOf = (chNo) => BEAT_QUEST_MAPS[chNo] || BEAT_QUEST_MAPS[1];
@@ -1869,16 +1875,16 @@ const BeatQuestStorySaveWarning = ({ last }) => last?.storySaveFailed ? (
 // 場所の絵を1本の道につなぐ。まだの場所は色あせ、クリアした場所は色が戻る。相棒は今の立ち絵のまま弾んで進む(歩く動きは使わない)
 // 重さ: 色あせ・つなぎ目・道は、場所ごとに1回だけ1枚の絵へ焼く(毎コマ計算しない)。焼くのは見えている場所のとなりまで
 const BEAT_QUEST_ROADS = Object.freeze({ 1: Object.freeze([
-  Object.freeze({ ep: 1, pic: 'images/story-bg/bq_castle_cellar.jpg', y: 0.72 }),
+  Object.freeze({ ep: 1, pic: 'images/story-bg/bq_castle_cellar.webp', y: 0.72 }),
   Object.freeze({ ep: 2, pic: 'images/ui/beat-quest-battle/battle-bg.png', y: 0.86, train: 'c1_gate' }),
-  Object.freeze({ ep: 3, pic: 'images/story-bg/bq_village_day.jpg', y: 0.8 }),
-  Object.freeze({ ep: 4, pic: 'images/story-bg/bq_windmill_hill.jpg', y: 0.7, train: 'c1_windmill' }),
-  Object.freeze({ ep: 5, pic: 'images/story-bg/bq_wheat_maze.jpg', y: 0.7, train: 'c1_wheat' }),
-  Object.freeze({ ep: 6, pic: 'images/story-bg/bq_inn_room.jpg', y: 0.7 }),
-  Object.freeze({ ep: 7, pic: 'images/story-bg/bq_whisper_cave.jpg', y: 0.7, train: 'c1_cave' }),
-  Object.freeze({ ep: 8, pic: 'images/story-bg/bq_watchtower.jpg', y: 0.75 }),
-  Object.freeze({ ep: 9, pic: 'images/story-bg/bq_village_night.jpg', y: 0.8 }),
-  Object.freeze({ ep: 10, pic: 'images/story-bg/bq_great_rock.jpg', y: 0.75 }),
+  Object.freeze({ ep: 3, pic: 'images/story-bg/bq_village_day.webp', y: 0.62 }),
+  Object.freeze({ ep: 4, pic: 'images/story-bg/bq_windmill_hill.webp', y: 0.48, train: 'c1_windmill' }),
+  Object.freeze({ ep: 5, pic: 'images/story-bg/bq_wheat_maze.webp', y: 0.52, train: 'c1_wheat' }),
+  Object.freeze({ ep: 6, pic: 'images/story-bg/bq_inn_room.webp', y: 0.7 }),
+  Object.freeze({ ep: 7, pic: 'images/story-bg/bq_whisper_cave.webp', y: 0.7, train: 'c1_cave' }),
+  Object.freeze({ ep: 8, pic: 'images/story-bg/bq_watchtower.webp', y: 0.48 }),
+  Object.freeze({ ep: 9, pic: 'images/story-bg/bq_village_night.webp', y: 0.62 }),
+  Object.freeze({ ep: 10, pic: 'images/story-bg/bq_great_rock.webp', y: 0.55 }),
 ]), 2: Object.freeze([
   Object.freeze({ ep: 1, pic: 'images/story-bg/bq2_bg_fog_bridge.jpg', y: 0.8, train: 'c2_breakwater' }),
   Object.freeze({ ep: 2, pic: 'images/story-bg/bq2_bg_lighthouse_day.jpg', y: 0.6 }),
@@ -1915,7 +1921,7 @@ const BEAT_QUEST_ROADS = Object.freeze({ 1: Object.freeze([
 ]) });
 const BEAT_QUEST_ROAD_NEXT = Object.freeze({ 1: Object.freeze({ pic: 'images/story-bg/bq2_bg_fog_bridge.jpg', y: 0.8 }), 2: Object.freeze({ pic: 'images/story-bg/bq3_bg_beach.jpg', y: 0.75 }), 3: Object.freeze({ pic: 'images/story-bg/bq4_bg_gate.webp', y: 0.75 }), 4: Object.freeze({ pic: 'images/story-bg/forest_morning.jpg', y: 0.75 }) }); // 道の終わりに見える、次の章の入り口
 // 足もとの道は、その章の絵の下の真ん中から取る(第1章=麦畑の土・第2章=防波堤の石畳・第3章=砂浜・第4章=赤い町の石畳)
-const BEAT_QUEST_ROAD_DIRT = Object.freeze({ 1: 'images/story-bg/bq_wheat_maze.jpg', 2: 'images/story-bg/bq2_spot_breakwater.jpg', 3: 'images/story-bg/bq3_bg_beach.jpg', 4: 'images/story-bg/bq4_bg_road.webp' });
+const BEAT_QUEST_ROAD_DIRT = Object.freeze({ 1: 'images/story-bg/bq_wheat_maze.webp', 2: 'images/story-bg/bq2_spot_breakwater.jpg', 3: 'images/story-bg/bq3_bg_beach.jpg', 4: 'images/story-bg/bq4_bg_road.webp' });
 const BEAT_QUEST_ROAD_SEEN = { cleared: null }; // 前に地図で見た時のクリア(保存しない)。戦いから戻って増えていたら、色が戻る場面を出す
 const beatQuestRoadArt = new Map(); // key → Promise<url|null>
 const beatQuestRoadLoad = (src) => new Promise((ok) => { const im = new Image(); im.onload = () => ok(im); im.onerror = () => ok(null); im.src = src; });
@@ -2200,7 +2206,7 @@ const BeatQuestMapScreen = ({ tier, party, trainDaily, adventureEquip, starter, 
               <span aria-live="polite">{lvNote(trainLv)}<small>Lv.{spot.lo}〜{spot.hi}</small></span>
               <PlateButton thin aria-label="推奨レベルを上げる" disabled={trainLv >= spot.hi} onClick={() => pickTrain({ lv: trainLv + 1 })}>＋</PlateButton>
             </div>
-            <p data-beat-quest-train-song>曲：{beatQuestSongOf(lord)?.displayName || BEAT_QUEST_SONG_GRID[lord.songId]?.name || '曲を確認できません'}</p>
+            <p data-beat-quest-train-song>{BEAT_QUEST_SONG_POOL.includes(lord.songId) ? <>最初の曲：{beatQuestSongOf(lord)?.displayName || BEAT_QUEST_SONG_GRID[lord.songId].name}<span className="nx"><br />2回目からは毎回変わります</span></> : '曲：演奏のたびに変わります'}</p>
             {beatQuestNoGear() ? null : beatQuestArmsOn(BEAT_QUEST_STORE.get()) ? null : compactTrain ? (
               <label>戦利品の狙い
                 <select value={trainTarget} onChange={(e) => pickTrain({ target: e.target.value })}>
@@ -2396,6 +2402,9 @@ const BEAT_QUEST_TRAVEL_CSS = `
   padding:3px 6px;border:0;color:#fff3d5
 }
 :is([data-rhythm-hub],.mhbq-home,.mhbq-map) .mh-screen-head button{min-width:44px;min-height:44px;color:#fff3d5}
+/* 幅の狭い縦: 頭の札に「オプション」が並んでも、題を切らない(r1223-885) */
+@media (orientation:portrait) and (max-width:374px){[data-rhythm-hub]:not(.mhbh-wide) .mh-screen-head{gap:4px}[data-rhythm-hub]:not(.mhbh-wide) .mh-screen-head>button{padding-inline:6px}[data-rhythm-hub]:not(.mhbh-wide) .mh-screen-head h2{font-size:16px;letter-spacing:0}}
+@media (orientation:portrait) and (max-width:345px){[data-rhythm-hub]:not(.mhbh-wide) .mh-screen-head h2{font-size:13px}[data-rhythm-hub]:not(.mhbh-wide) .mh-screen-head>.mh-button{padding-inline:4px!important}}
 [data-rhythm-hub] .mhbh-stage{border:0;border-radius:3px;box-shadow:none}
 [data-rhythm-hub] .mhbh-stage>.camp-land{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 62%;pointer-events:none}
 [data-rhythm-hub] .mhbh-title small{border-radius:1px;background:#262b22;color:#fff3d5}
@@ -2567,6 +2576,8 @@ const BEAT_QUEST_TRAVEL_CSS = `
 .mhbq-wide.mhbq-map .mhbq-map-card:has([data-beat-quest-train-card])>[data-beat-quest-map-continue]{display:none}
 .mhbq-wide.mhbq-map .mhbq-map-card:has([data-beat-quest-train-card]){gap:4px;padding-block:6px}.mhbq-wide.mhbq-map .mhbq-map-card:has([data-beat-quest-train-card]) .mhbq-train-options{margin:0;gap:0}
 .mhbq-wide.mhbq-map .mhbq-map-card:has([data-beat-quest-train-card])>[data-beat-quest-map-go]{position:sticky;bottom:0;z-index:1;flex-shrink:0}
+/* 320px の画面では、曲の行を1行に。札が高くなると、地図の話の印の端が隠れて押しにくい */
+@media (orientation:landscape) and (max-height:345px),(orientation:portrait) and (max-width:345px){.mhbq-map .mhbq-train-options [data-beat-quest-train-song] .nx{display:none}}
 @media (orientation:landscape) and (max-height:345px),(orientation:portrait) and (max-width:345px){.mhbq-wide.mhbq-map .mhbq-map-card:has([data-beat-quest-train-card]){gap:2px;padding:3px 10px}.mhbq-wide.mhbq-map .mhbq-map-card [data-beat-quest-train-card]{gap:2px 8px}.mhbq-wide.mhbq-map .mhbq-map-card [data-beat-quest-train-card] .txt small{display:none}.mhbq-wide.mhbq-map .mhbq-map-card [data-beat-quest-train-card] .face{width:34px!important;height:34px!important;flex-basis:34px}.mhbq-wide.mhbq-map .mhbq-map-card:has([data-beat-quest-train-card])>[data-beat-quest-map-go]{min-height:44px;height:44px}.mhbq-wide.mhbq-map .mhbq-map-card [data-beat-quest-train-song]{margin:0;font-size:11px;line-height:1.3}.mhbq-wide.mhbq-map .mhbq-map-card .bqq-tk{gap:4px;padding:0;font-size:11px}.mhbq-wide.mhbq-map .mhbq-map-card .bqq-tk>span{gap:2px}.mhbq-wide.mhbq-map .mhbq-map-card .bqq-tk i{width:9px;height:9px;border-width:1px}.mhbq-wide.mhbq-map .mhbq-map-card .bqq-tk img{width:22px;height:22px}}
 /* 横の幅が700まで(縦のまま回した時は高さが700まで): 札の右の列は字が1字ずつになるほど狭い。「落ちる物」を次の段へ下ろし、「出発」まで送らずに見せる */
 @media (orientation:landscape) and (max-width:700px),(orientation:portrait) and (max-height:700px){
@@ -2630,7 +2641,7 @@ const BEAT_QUEST_TRAVEL_CSS = `
 [data-rhythm-hub].mhbh-wide .mhbh-party.armed .mhbh-mem[data-tail]:first-child+.mid .art{left:58%}
 [data-rhythm-hub].mhbh-wide .mhbh-party.armed .mhbh-mem[data-tail]:first-child+.mid .sh{left:25%;right:5%}
 @media (orientation:landscape) and (max-width:600px),(orientation:portrait) and (max-height:600px){[data-rhythm-hub].mhbh-wide .mhbh-party.armed .mhbh-mem:not(.mid) .art{height:calc((100% - 39px) * .84)}[data-rhythm-hub].mhbh-wide .mhbh-party.armed .mhbh-mem.mid .art{bottom:62px;height:calc((100% - 39px) * .68)}[data-rhythm-hub].mhbh-wide .mhbh-party.armed .mhbh-mem.mid .sh{bottom:55px;height:13px}}
-:is([data-rhythm-hub],.mhbq-home,.mhbq-map) .mh-screen-head :is(.mh-button,[data-rhythm-orientation-toggle]){border:0;border-radius:0;background:none;border-image:var(--旅木) 24 fill / 10px;box-shadow:none;color:#fff3d5}
+:is([data-rhythm-hub],.mhbq-home,.mhbq-map) .mh-screen-head :is(.mh-button,[data-rhythm-orientation-toggle],[data-rhythm-hub-options]){border:0;border-radius:0;background:none;border-image:var(--旅木) 24 fill / 10px;box-shadow:none;color:#fff3d5}
 
 `;
 const BEAT_QUEST_CSS = `
@@ -3451,7 +3462,7 @@ const BeatQuestTrialEnd = ({ map = false }) => (
   </div>
 );
 // ── 入口まとめの画面(戦いの舞台に連れていく3体・主役のボタン・マスモンと装備・ダンジョンと無限回廊の絵の札) ──
-const RhythmBeatHubScreen = ({ onBack, onQuest, onDungeon, onEndless }) => {
+const RhythmBeatHubScreen = ({ onBack, onQuest, onDungeon, onEndless, onOptions = null }) => {
   const wide = useBeatQuestWide();
   const st = typeof useRhythmDungeonStore === 'function' ? useRhythmDungeonStore() : null;
   const week = typeof rhythmDungeonWeekKey === 'function' ? rhythmDungeonWeekKey(Date.now()) : beatQuestWeekKey();
@@ -3501,7 +3512,7 @@ const RhythmBeatHubScreen = ({ onBack, onQuest, onDungeon, onEndless }) => {
   if (story === undefined || first) return <div data-mh-screen data-rhythm-hub-wait className={SCREEN_SHELL_CLASS} style={{ background: '#0b0820' }} />;
   return (
     <div data-mh-screen data-rhythm-hub data-beat-quest-wide={wide ? '1' : '0'} className={`${SCREEN_SHELL_CLASS}${wide ? ' mhbh-wide' : ''}`}>
-      <ScreenHead title="ビートクエスト" onBack={onBack} backLabel="戻る" right={beatQuestTurnButton()} />
+      <ScreenHead title="ビートクエスト" onBack={onBack} backLabel="戻る" right={beatQuestHeadRight(onOptions ? <BeatQuestOptionsButton onOpen={onOptions} /> : null)} />
       <style>{BEAT_QUEST_CSS}{BEAT_HUB_CSS}{BEAT_QUEST_TRAVEL_CSS}</style>
       <div className="mhbh overflow-y-auto">
         {/* いま旅している章の風景と連れていく3体。押すと入れ替え、右上の曲の札は今週のボスへ。 */}
@@ -4508,7 +4519,7 @@ body:has([data-beat-quest-story-equip-compare],[data-beat-quest-weapon-window]) 
 // クエストの画面(戦い・地図・結果も含む)の外側。案内の部品を1つだけ重ねる
 const BeatQuestScreen = (props) => (
   <>
-    <BeatQuestScreenMain {...props} />
+    <BeatQuestScreenMain {...props} onBack={() => { beatQuestSongQuit(); props.onBack(); }} />
     <style>{BEAT_QUEST_COACH_CSS}{BEAT_QUEST_TRAVEL_CSS}</style>
     <BeatQuestCoach />
     {/* 最初の相棒を選ぶ画面(第1話の始まりの途中で出す・39-beat-quest-starter.jsx) */}
