@@ -3080,6 +3080,7 @@ button.mhbh-boss{color:inherit;text-align:left;cursor:pointer}button.mhbh-boss:a
 .mhbh-mem .sh{position:absolute;left:10%;right:10%;bottom:70px;height:16px;border-radius:50%;opacity:.7;box-shadow:inset 0 0 0 2px rgba(255,255,255,.7)}
 .mhbh-mem .plate{position:absolute;left:0;right:0;bottom:0;height:72px;display:flex;flex-direction:column;align-items:center;justify-content:center;border-radius:12px;border:1px solid #4b5a8c;background:#141a36;box-shadow:0 3px 0 #070a1a}
 .mhbh-mem .plate b{max-width:100%;padding:0 4px;font-size:13px;font-weight:900;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mhbh-mem .plate b.nmf.ln{white-space:normal;word-break:break-all;text-wrap:balance;overflow:visible;padding:0 1px;font-size:10px;line-height:1.1;letter-spacing:-.05em;text-align:center}
 .mhbh-mem .plate small{display:flex;align-items:center;gap:4px;font-size:11px;font-weight:700;line-height:1.3;color:#cbd5e1;white-space:nowrap;font-variant-numeric:tabular-nums}
 .mhbh-mem .plate small i{width:8px;height:8px;border-radius:999px}
 .mhbh-go.mhg-plate{width:100%;min-height:52px;font-size:16px}
@@ -3433,6 +3434,8 @@ const BEAT_QUEST_TRIAL_END_CSS = `
 /* 横: 知らせの札で右の列が長くなっても、3体の絵と名札は画面の高さに収めて、送っても上に残す */
 .mhbh-wide .mhbh:has(.mhbq-trial-end) .mhbh-stage{position:sticky;top:0;align-self:start;height:calc(var(--mh-vh) - 96px);max-height:calc(var(--mh-vh) - 96px)}
 @media (orientation:landscape) and (max-height:345px),(orientation:portrait) and (max-width:345px){.mhbh-wide .mhbq-trial-end:not(.map){padding:4px 10px}.mhbh-wide .mhbq-trial-end.mhbq-trial-end:not(.map) b{font-size:14px}.mhbh-wide .mhbq-trial-end.mhbq-trial-end:not(.map) p{font-size:12px;line-height:1.35}.mhbh-wide .mhbq-trial-end.mhbq-trial-end:not(.map) small{margin-top:1px;font-size:10px;line-height:1.35}}
+/* 横の低い画面: 知らせの札と「物語」を詰めて、「酒場」「装備工房」を送らずに全部見せる。次の札は頭だけ見えるので、送れる事も分かる */
+@media (orientation:landscape) and (max-height:345px),(orientation:portrait) and (max-width:345px){[data-rhythm-hub].mhbh-wide .mhbh:has(.mhbq-trial-end){row-gap:6px}.mhbh-wide .mhbq-trial-end.mhbq-trial-end:not(.map) :is(p,small){font-size:10.5px;line-height:1.3;letter-spacing:-.03em}.mhbh-wide .mhbq-trial-end.mhbq-trial-end:not(.map) small{font-size:10px}[data-rhythm-hub].mhbh-wide .mhbh:has(.mhbq-trial-end) .mhbh-go.mhg-plate{min-height:44px;padding-block:2px}[data-rhythm-hub].mhbh-wide .mhbh:has(.mhbq-trial-end) .mhbh-utility.mhp-tile{min-height:46px;padding-block:1px}[data-rhythm-hub].mhbh-wide .mhbh:has(.mhbq-trial-end) .mhbh-utility .mhp-tile-pic{height:42px}}
 /* 縦の低い画面: 知らせの札を足しても、3体の絵の高さを残す(下の札は送って見る) */
 @media (orientation:portrait) and (max-height:600px){.mhbh:not(.mhbh-wide .mhbh):has(.mhbq-trial-end) .mhbh-stage{flex:0 0 268px;min-height:268px}[data-rhythm-hub]:not(.mhbh-wide) .mhbq-trial-end{padding:6px 10px}[data-rhythm-hub]:not(.mhbh-wide) .mhbq-trial-end small{margin-top:2px;line-height:1.4}.mhbq-map:not(.mhbq-wide) .mhbq-map-card:has(.mhbq-trial-end){gap:4px;padding:6px 12px}.mhbq-map:not(.mhbq-wide) .mhbq-trial-end.map{margin:0;padding:0 0 3px}.mhbq-map:not(.mhbq-wide) .mhbq-trial-end.map b{font-size:13px}}
 /* 幅が700までの横: 「クエストバトル」まで送らずに見せる */
@@ -3516,7 +3519,7 @@ const RhythmBeatHubScreen = ({ onBack, onQuest, onDungeon, onEndless }) => {
                 <button key={i} type="button" data-rhythm-hub-slot={i} data-tail={m.sp === 'Tiger' ? '' : undefined} className={`mhbh-mem${i === 1 ? ' mid' : ''}`} onClick={() => setPickSlot(i)}>
                   <span className="sh" aria-hidden="true" style={{ background: el.color }} />
                   <BeatQuestBody m={typeof BEAT_QUEST_WIELD === 'object' ? BEAT_QUEST_WIELD.dress(m, hubGear) : m} size={300} className="art" />
-                  <span className="plate"><b>{m.name || beatQuestMonName(m.sp)}</b><small style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>Lv.{lv.lv}<BeatQuestElementIcon el={ms.el} size={20} /></small><BeatQuestStatRow s={ms} /></span>
+                  <span className="plate"><b {...beatQuestNmFit(m.name || beatQuestMonName(m.sp))}>{m.name || beatQuestMonName(m.sp)}</b><small style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>Lv.{lv.lv}<BeatQuestElementIcon el={ms.el} size={20} /></small><BeatQuestStatRow s={ms} /></span>
                 </button>
               );
             })}

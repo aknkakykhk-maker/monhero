@@ -539,6 +539,10 @@
       "role": "ビートクエストの周回の画面と動かす所(r1223-410〜413): 技の演出の3段 beatQuestFxMode()(新しいキー mh_beat_quest_play_v1)・オート・クエストバトルの板 BeatQuestLapPanel・クリアした話の画面 BeatQuestLapScreen・作る BeatQuestCraftScreen・共通経験値を分ける BeatQuestShareScreen・修行チケットの札・ビートラッシュの受け取り beatQuestRushSettle。計算は 39-beat-quest-auto.jsx"
     },
     {
+      "file": "39-beat-quest-fit.jsx",
+      "role": "ビートクエストの長い名前と小さい画面の決まり: 名前の字の幅を渡す beatQuestNmFit・送れる欄の印 beatQuestMoreRef・戦いの札と見出しの置き方 BQ_FIT_CSS・装備の見比べ BQG_FIT_CSS と BQG_FIT_WIDE_CSS。戦いと装備の画面の style の最後に足す"
+    },
+    {
       "file": "39-beat-quest-rush-ui.jsx",
       "role": "ビートクエストのビートラッシュの演奏中の画面(r1223-390 案B 一騎打ち)と、始める beatQuestRushBegin・演奏へ渡す形 beatQuestRushConfig・曲の終わり beatQuestRushDone。計算は 39-beat-quest-rush.jsx・曲えらびは 60-app.jsx(レイドと同じ借り方)・受け取りは 39-beat-quest-auto-ui.jsx の beatQuestRushSettle(終わりの2行でつなぐ)"
     },

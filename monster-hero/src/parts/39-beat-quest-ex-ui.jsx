@@ -95,7 +95,7 @@ const BeatQuestExPanel = ({ b, list, spark, book, why, onFire, onCancel }) => {
     <div className="bqx-p" data-beat-quest-ex-panel={spark ? 'spark' : known ? 'combo' : 'ex'}>
       <div className="head bqv-noted-head"><div><h3>EXを撃つ</h3></div><small style={{ display: 'block' }}>撃っても、このターンの技は使えます</small></div>
       <div className="wrap">
-        <div className={`row n${n}`}>{list.map((i) => { const m = b.members[i], X = beatQuestExOf(m.sp); return <div key={i} className="one"><span className="pic"><BeatQuestSceneArt m={m} /></span><div><small>{m.name || beatQuestMonName(m.sp)}{m.xt ? <i> 真EX</i> : null}</small><b>{X.name}</b></div></div>; })}</div>
+        <div className={`row n${n}`}>{list.map((i) => { const m = b.members[i], X = beatQuestExOf(m.sp); return <div key={i} className="one"><span className="pic"><BeatQuestSceneArt m={m} /></span><div><small>{m.name || beatQuestMonName(m.sp)}{m.xt ? <i> 真EX</i> : null}</small><b style={JA_LABEL_STYLE}>{beatQuestNmCut(X.name)}</b></div></div>; })}</div>
         {spark ? <i className="spark" aria-hidden="true" /> : null}
       </div>
       {why ? <p className="say why" role="alert">{why}</p> : <p className={`say${spark ? ' hot' : ''}`}>{spark ? `${hit.c.sps.length}体の力が、ひびき合っている…` : known ? `合体技「${known.name}」` : n === 1 ? beatQuestExOf(b.members[list[0]].sp).say : ''}</p>}

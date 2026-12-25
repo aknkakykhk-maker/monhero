@@ -244,7 +244,7 @@ const ModalCloseButton = ({ onClick, label='閉じる', disabled=false }) => (
 //   title    … 見出しの帯の題(省略すると帯を出さない)
 //   onClose  … 閉じる。footer を渡さないと、足に「閉じる」(closeLabel)を1つ出す
 //   footer   … 足に並べるボタン(ModalSheetButton)。取り消しのボタンには back を付ける(ブラウザの戻るがそれを押す)
-//   size     … '' / 'wide'(横に広い中身)/ 'narrow'(確かめるだけの小さい窓)
+//   size     … '' / 'wide'(横に広い中身)/ 'narrow'(確かめるだけの小さい窓)/ 'fit'(短い確かめ。低い画面でも中身の高さのまま)
 //   rim      … 枠の色(CSS の色)。その画面の識別色を使うとき
 //   dataProps… 窓の根に付ける data-* (検査の目印)
 // ★閉じる手段は1つにする(M-7「✕ と ← 戻る の2つ」)。見出しの右上の ✕ は出さない
@@ -267,6 +267,7 @@ const MODAL_SHEET_CSS = `
 @media (max-height:340px){.mh-msheet{padding:0}.mh-msheet-box,.mh-msheet-box.wide,.mh-msheet-box.narrow{max-width:none;height:100%;border-width:0;border-radius:0;padding:0 env(safe-area-inset-right) 0 env(safe-area-inset-left)}.mh-msheet-ft{padding-bottom:max(6px,env(safe-area-inset-bottom))}}
 @media (max-width:460px){[data-mh-view-rotation="true"] .mh-msheet{padding-top:max(6px,env(safe-area-inset-top));padding-bottom:max(6px,env(safe-area-inset-bottom))}[data-mh-view-rotation="true"] .mh-msheet-box{max-width:min(640px,100%)}[data-mh-view-rotation="true"] .mh-msheet-box.narrow{max-width:360px}[data-mh-view-rotation="true"] .mh-msheet-hd{min-height:36px;padding:5px 16px}[data-mh-view-rotation="true"] .mh-msheet-bd{padding:8px 14px}[data-mh-view-rotation="true"] .mh-msheet-ft{padding:6px 14px 8px}}
 @media (max-width:340px){[data-mh-view-rotation="true"] .mh-msheet{padding:0}[data-mh-view-rotation="true"] .mh-msheet-box,[data-mh-view-rotation="true"] .mh-msheet-box.wide,[data-mh-view-rotation="true"] .mh-msheet-box.narrow{max-width:none;height:100%;border-width:0;border-radius:0;padding:0 env(safe-area-inset-right) 0 env(safe-area-inset-left)}[data-mh-view-rotation="true"] .mh-msheet-ft{padding-bottom:max(6px,env(safe-area-inset-bottom))}}
+.mh-msheet .mh-msheet-box.fit.fit{height:auto;max-height:calc(100% - 12px);max-width:min(400px,calc(100% - 24px));border-width:2px;border-radius:22px;padding:0}
 `;
 const ensureModalSheetCss = () => {
   try {
