@@ -12,7 +12,7 @@ const { eachPage } = require('../browser/each-page'); // 大きさ・場面ご�
 const http = require('http'), path = require('path'), fs = require('fs');
 const root = path.resolve(__dirname, '..', '..'), PORT = 9255;
 const { quietBootSeed, updateNoticeSeed, oneTimeNoticeSeed } = require(path.resolve(__dirname, '..', 'boot/quiet-boot-seed'));
-const { MIME, STORY_IDS, seed, toHome, waitFaces, finishTalk } = require(path.resolve(__dirname, 'life-browser-shared'));
+const { MIME, STORY_IDS, seed, toHome, waitFaces, finishTalk, pressLife } = require(path.resolve(__dirname, 'life-browser-shared'));
 const SHOTS = process.argv.includes('--shots');
 const shotDir = path.join(root, 'docs/progress/assistant-peer/gifts/stagec/built');
 let failed = 0;
@@ -63,7 +63,7 @@ const ROOM = {
         ASSISTANT_LIFE_STORE.set({ seen: { ...ASSISTANT_LIFE_STORE.state.seen, ...Object.fromEntries(ids.map(id => [id, day])) } }); return ids.length; }));
     if (!calm) throw new Error('喧嘩の台本が1つも見つからない(くじから外せない)');
     await toHome(page); await waitFaces(page);
-    for (let i = 0; i < 5; i++) { const pc = page.locator('[data-assistant-peer-close]'); if (await pc.count()) await pc.first().click({ timeout: 2000 }).catch(() => {}); try { await page.locator('[data-home-assistant-life]').click({ timeout: 4000 }); break; } catch (e) { if (i === 4) throw e; await page.waitForTimeout(800); } }
+    await pressLife(page);
     await page.locator('[data-assistant-life-intro]').waitFor({ state: 'detached', timeout: 6000 }).catch(() => {}); await page.waitForTimeout(600);
     const fight = await page.evaluate(() => { const q = ASSISTANT_PEER_STORE.state.quarrel; return (q && q.pending && q.pending.pair) || ''; });
     if (fight) throw new Error(`喧嘩なしのはずが、喧嘩中になっている(${fight})`);
