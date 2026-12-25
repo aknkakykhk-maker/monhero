@@ -3154,6 +3154,15 @@ function MonsterHeroGame() {
   const [friendRequestInfo, setFriendRequestInfo] = useState({ count: 0, names: [], ids: [] });
   const [friendNoticeDismissed, setFriendNoticeDismissed] = useState('');   // 今回の起動で閉じた申請の組み合わせ(保存しない)
   const friendsActive = RELEASE_FLAGS.friends === true && dataLoaded && onboarded && !onboardingPreview;
+  // フレンドの印(34-friends-api の friendsKeyStart)を、起動してすぐ用意する。ホーム画面のアプリで、開いたままクラウドにログインした時も、もう1度
+  useEffect(() => {
+    if (!friendsActive || typeof window === 'undefined') return undefined;
+    const start = async () => { const id = await ensureBreederId(); if (id) await friendsKeyStart(id); };
+    const onLogin = (event) => { if (event && event.detail && event.detail.ok) start(); };
+    start();
+    window.addEventListener('mh-cloud-auth', onLogin);
+    return () => window.removeEventListener('mh-cloud-auth', onLogin);
+  }, [friendsActive]);
   const refreshFriendRequests = useCallback(async () => {
     if (!friendsActive) return;
     const id = await ensureBreederId();

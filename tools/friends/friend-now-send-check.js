@@ -4,7 +4,7 @@
 // 見ること: ①モンヒロサクセスで育成に入ると place=success と種類・ターン(付けた名前は送らない) ②閉じるとホームに戻り、中身が消える
 //   ③曲を始めると曲と難易度 ④「見せる」が切なら、どちらも場所も中身も送らない
 //   ⑤「見せる」を切り替えたら、次の知らせを待たずに1回だけ送る。送っている途中の1回があれば、それが終わってから送る
-//   ⑥ くわしい中身は、公開の表に載せずに、フレンドだけが読める置き場へ送る(関数がある環境。切り替えの場面は、関数が無い環境で今までの道を通す)。通信は全部、止めた偽の応答(本物にはつながない)
+//   ⑥ くわしい中身は、いまの場所と、フレンドだけが読める置き場の両方へ送る。端末の印は、起動してすぐに用意する(関数がある環境。切り替えの場面は、関数が無い環境で今までの道を通す)。通信は全部、止めた偽の応答(本物にはつながない)
 'use strict';
 const fs = require('fs'), path = require('path'), http = require('http');
 const ROOT = path.resolve(__dirname, '../..');
@@ -51,7 +51,7 @@ const scenario = async (browser, port, show) => {
     const q = r.request(), headers = { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*', 'access-control-allow-methods': '*' };
     if (rpcPart(q.url()) && q.method() === 'POST') {
       const body = JSON.parse(q.postData());
-      if (rpcPart(q.url()) === 'friend_profile_put') sent.push({ ...body.p_row, records: { ...(body.p_row.records || {}), ...(body.p_now || {}) }, open: body.p_row.records || {} });
+      if (rpcPart(q.url()) === 'friend_profile_put') sent.push({ ...body.p_row, records: { ...(body.p_row.records || {}), nw: undefined, ...(body.p_now || {}) }, open: body.p_row.records || {} });
       const o = store.handle(q.url(), 'POST', q.postData());
       return r.fulfill({ status: o.status, headers, contentType: 'application/json', body: o.body === undefined ? '' : JSON.stringify(o.body) });
     }
@@ -88,7 +88,8 @@ const scenario = async (browser, port, show) => {
     ok(`${tag}: 曲を始めると、公開中の曲と難易度を送る`, !!s && s.records.pl === 'rhythmPlay' && known && s.records.nw[2] === diff, JSON.stringify([diff, sent.slice(from).map((r) => [r.place, r.records && r.records.pl, r.records && r.records.nw])]));
     ok(`${tag}: 送る記録は表の上限(12000字)に十分収まる`, sent.every((r) => JSON.stringify(r.records || {}).length < 6000));
   } else { await last(() => true, from, 8000); ok(`${tag}: 曲を始めても、場所も中身も送らない`, sent.length > from && sent.every((r) => r.place === 'other' && !(r.records && (r.records.pl || r.records.nw))), JSON.stringify(sent.slice(from).map((r) => [r.place, r.records && r.records.pl, r.records && r.records.nw]))); }
-  ok(`${tag}: くわしい中身は公開の表に載せず、表へじかにも書かない`, sent.length > 0 && direct === 0 && sent.every((r) => !('nw' in r.open)) && store.db.friend_profiles.length === 1, JSON.stringify([sent.length, direct]));
+  ok(`${tag}: くわしい中身は両方の場所へ同じ物を送り、表へじかには書かない`, sent.length > 0 && direct === 0 && sent.every((r) => JSON.stringify(r.open.nw) === JSON.stringify(r.records.nw)) && store.db.friend_profiles.length === 1, JSON.stringify([sent.length, direct]));
+  ok(`${tag}: 端末の印は、ほかのフレンドの通信より先に1回だけ用意する`, store.calls.rpc[0] === 'friend_key_claim' && store.calls.rpc.filter((x) => x === 'friend_key_claim').length === 1, store.calls.rpc.join());
   ok(`${tag}: 実行時エラーが出ない`, errors.length === 0, errors.slice(0, 2).join(' / '));
   await page.close();
 };
