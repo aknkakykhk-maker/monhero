@@ -1,0 +1,13 @@
+# comp.py 出力 技:後のコマms … : 前(100ms)・後(指定)・炎撃を同じ大きさで
+import sys,glob,json
+from PIL import Image,ImageDraw,ImageFont
+S='/tmp/claude-0/s/577715316304/scratchpad/';out,*T=sys.argv[1:];F=lambda n:ImageFont.truetype('/usr/share/fonts/truetype/wqy/wqy-zenhei.ttc',n);W,H=270,388
+def fr(t,ms,d='film'):
+    I=json.load(open(f'{S}{d}/Tiger-{t}/info.json'));L=sorted(glob.glob(f'{S}{d}/Tiger-{t}/*.jpg'));return L[min(len(L)-1,max(0,round((I['hit']+ms)/(1000/30))))]
+def cr(p): return Image.open(p).convert('RGB').crop((0,170,390,730)).resize((W,H),Image.LANCZOS)
+C=len(T)+1;M=Image.new('RGB',(C*(W+6)+60,2*(H+8)+44),'#111');g=ImageDraw.Draw(M)
+for r,s in enumerate(['前','後']): g.text((10,44+r*(H+8)+160),s,font=F(36),fill='#ffe25c')
+for i,x in enumerate(T):
+    t,a,b=x.split(':');X=60+i*(W+6);g.text((X+4,6),t,font=F(26),fill='#ffe25c');M.paste(cr(fr(t,int(a),'filmb')),(X,44));M.paste(cr(fr(t,int(b))),(X,44+H+8))
+X=60+len(T)*(W+6);g.text((X+4,6),'物差し: 炎撃',font=F(26),fill='#ff9a4a');M.paste(cr(fr('炎撃',60,'filmb')),(X,44));M.paste(cr(fr('炎撃',420,'filmb')),(X,44+H+8))
+M.save(S+out,quality=88);print(M.size)
