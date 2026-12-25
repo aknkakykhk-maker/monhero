@@ -414,6 +414,18 @@
       "role": "効果の見え方の続き(守りの強化・毎ラウンド回復・復活・延びる・使い切る・攻撃ダウン・属性の弱み・刈り取る・かばう・守りの幕・ガッツ)。39-beat-quest-aura.jsx の表へ足す。見た目と音の表だけ"
     },
     {
+      "file": "39-beat-quest-wield-grip.jsx",
+      "role": "体験版の3体の武器の持ち方(r1223-638)。モッチーは手で握る・ライガーは口でくわえる・スエゾーは舌で巻く。子ごとの点 BEAT_QUEST_GRIP_KIDS・子×武器の直し BEAT_QUEST_GRIP_FORMS・足す部品を1度だけ焼く beatQuestGripParts・動き BEAT_QUEST_GRIP_MOVES・39-beat-quest-wield.jsx から呼ぶ口 BEAT_QUEST_GRIP。印は BEAT_QUEST_WIELD_RELEASE と同じで、切の間は何も描かない"
+    },
+    {
+      "file": "39-beat-quest-wield.jsx",
+      "role": "ビートクエストの戦いのあいだ、武器を手に持つ見た目(r1223-598・599)。武器ごとの持ち方の表 BEAT_QUEST_WIELD_FORMS・子ごとの手の点 BEAT_QUEST_WIELD_KIDS・武器だけの1枚を1度だけ焼く beatQuestWieldBake・使う所から呼ぶ口 BEAT_QUEST_WIELD。印 BEAT_QUEST_WIELD_RELEASE が切の間は何も描かない。計算・保存には触れない"
+    },
+    {
+      "file": "39-beat-quest-power-sheets.jsx",
+      "role": "ビートクエストの強い炎・当たり・雷の絵の場所の表。手で直さない(作り直し: node tools/mode/beat-quest-power-bake.js)"
+    },
+    {
       "file": "39-beat-quest-bout.jsx",
       "role": "ビートクエストの技の場面を、モンヒロサクセスの試合の舞台(56-monsuc-boutfx-*)でそのまま描くつなぎ BEAT_QUEST_BOUT と、用意を待つ間の絵 BeatQuestBoutStill。動き・効果・カメラは data/bout-moves/ のまま。計算・保存には触れない"
     },
@@ -553,6 +565,10 @@
     {
       "file": "39-beat-quest-combo-cuts.jsx",
       "role": "ビートクエストの合体技の場面の型(d10 の5場面: 開き・走り・1発・とどめ・結び)。組で変えるのは、色・技の形・体の動きだけ。焼く beatQuestCutArt と、描く beatQuestCutKit"
+    },
+    {
+      "file": "39-beat-quest-combo-power.jsx",
+      "role": "ビートクエストの合体技の、強い雷・炎・当たりの部品(社長 r1223-683)。絵を焼く beatQuestPowerArt と、描く beatQuestPowerKit。使う場面だけが呼ぶ"
     },
     {
       "file": "39-beat-quest-combo-turn.jsx",
