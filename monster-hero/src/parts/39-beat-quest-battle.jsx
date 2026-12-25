@@ -719,7 +719,7 @@ const BeatQuestScene = ({ b, onDone }) => {
 
       </div>
       <div className="ui">
-        <div className="band">{last.k === 'ally' ? <i className="fin">フィニッシュ</i> : null}<em>{last.k === 'foe' ? <>{beatQuestFoeNameWrap(b.foe.name)}の<wbr />「{last.tech}」</> : <>{who ? who.name || beatQuestMonName(who.sp) : ''}の<wbr />「{last.tech}」</>}</em><small>{last.k === 'foe' ? `${last.rate}% 防いだ` : `成績 ${last.rate}%`}</small></div>
+        <div className="band">{last.k === 'ally' ? <i className="fin">フィニッシュ</i> : null}<em>{last.k === 'foe' ? <>{beatQuestFoeNameWrap(b.foe.name)}の<wbr />「{last.tech}」</> : <>{who ? who.name || beatQuestMonName(who.sp) : ''}の<wbr />「{last.tech}」</>}</em><small>{last.k === 'foe' ? beatQuestFoeRateText(last) : `成績 ${last.rate}%`}</small></div>
         <div className="foe">
           {last.k === 'ally' ? <div className="hit-readout" data-wide-face={b.foe.sp === 'Ghost' ? "1" : undefined}>
             {last.crit && shown > 0 ? (sup
@@ -1815,9 +1815,6 @@ const BeatQuestPlayFront = ({ quest }) => {
     const hpBar = root.querySelector('[data-beat-quest-band-hp] i.cur'), hpNum = root.querySelector('[data-beat-quest-band-hp-num]');
     const main = root.closest('main');
     const runB = runRef.current ? runRef.current.querySelector('b') : null;
-    // 物語の防御は、結果と同じ敵技のランク(1〜5)で計算。譜面の星(1〜3)とは別。
-    const storyGuard = !!(quest.foe && b.run && b.run.story);
-    const guardRank = storyGuard ? beatQuestStarsOf(beatQuestFoeTechNow(b)) : quest.stars;
     const stage = main ? main.querySelector('[data-beat-quest-stage]') : null;
     const art = stage ? stage.querySelector('.foe') : root.querySelector('.bqv-band .face');
     const heroEls = stage ? [...stage.querySelectorAll('.hero, .hero .one')].filter((x) => !x.classList.contains('many')) : [];
@@ -1858,7 +1855,7 @@ const BeatQuestPlayFront = ({ quest }) => {
         if (hpNum) hpNum.textContent = left.toLocaleString();
         if (runB) runB.textContent = Math.round(L.dealt).toLocaleString();
       }
-      if (quest.foe && runB && L.n > 0 && typeof beatQuestGuardEff === 'function') runB.textContent = `${Math.round(beatQuestGuardEff(L.w / L.n, guardRank, storyGuard) * 100)}%`;
+      if (quest.foe && runB && L.n > 0) runB.textContent = `${Math.round(Math.max(0, Math.min(1, L.w / L.n)) * 100)}%`;
     };
     return () => { BEAT_QUEST_TURN_LIVE.on = null; anims.forEach((a) => { try { a.cancel(); } catch (_) { /* もう終わっている */ } }); };
   }, [quest, wide]);
@@ -1891,8 +1888,8 @@ const BeatQuestPlayFront = ({ quest }) => {
           </div>
         ) : null}
       </div>
-      {/* 右上の空き(ポーズの左): ここまでのダメージ / 防いでいる割合 */}
-      <div ref={runRef} data-lane-fit="right" data-beat-quest-live className={`bqv-run${quest.foe ? ' foe' : ''}`}><small>{quest.foe ? '防いでいる' : 'ダメージ'}</small><b>{quest.foe ? '0%' : '0'}</b></div>
+      {/* 右上の空き(ポーズの左): ここまでのダメージ / 敵の番は、ここまでの成績(r1223-878) */}
+      <div ref={runRef} data-lane-fit="right" data-beat-quest-live className={`bqv-run${quest.foe ? ' foe' : ''}`}><small>{quest.foe ? '成績' : 'ダメージ'}</small><b>{quest.foe ? '0%' : '0'}</b></div>
       <div ref={fxRef} className="bqv-fx">{Array.from({ length: BEAT_QUEST_BACK_ORBS }, (_, k) => <i key={`o${k}`} />)}{Array.from({ length: BEAT_QUEST_BACK_NUMS }, (_, k) => <b key={`n${k}`} />)}</div>
     </div>
   );
@@ -1930,7 +1927,7 @@ const BeatQuestTotal = ({ b, log, onDone }) => {
         {support && support.extra ? <small>{support.extra}</small> : null}
         <div className="rows">
           {log.k === 'ally' ? <><div><small>ノーツ{sp.n ? ` ${sp.n}回` : ''}</small><b>{sp.notes.toLocaleString()}</b></div><div><small>フィニッシュ</small><b>{sp.fin.toLocaleString()}</b></div><div><small>成績</small><b>{log.rate}%</b></div></>
-            : log.k === 'foe' ? <><div><small>防いだ</small><b>{log.rate}%</b></div><div><small>相手</small><b>{log.target === 'all' ? '全員' : (b.members[log.aim] ? b.members[log.aim].name || beatQuestMonName(b.members[log.aim].sp) : '—')}</b></div><div><small>1体ぶん</small><b>{log.target === 'all' ? Math.round(log.v / 3) : log.v}</b></div></>
+            : log.k === 'foe' ? <><div><small>成績</small><b>{log.pre ? '—' : `${Number.isFinite(log.q) ? log.q : log.rate}%`}</b></div><div><small>相手</small><b>{log.target === 'all' ? '全員' : (b.members[log.aim] ? b.members[log.aim].name || beatQuestMonName(b.members[log.aim].sp) : '—')}</b></div><div><small>1体ぶん</small><b>{log.target === 'all' ? Math.round(log.v / 3) : log.v}</b></div></>
               : <><div><small>成績</small><b>{log.rate}%</b></div></>}
         </div>
         {log.crit ? <span className="rk">{log.superCrit ? 'SUPER CRITICAL!' : 'CRITICAL!'}</span> : log.k === 'ally' && log.rate >= 95 ? <span className="rk">パーフェクト!</span> : null}
@@ -2490,6 +2487,8 @@ const BeatQuestTechSheet = ({ party, equip = null, onClose }) => {
 };
 
 // 履歴はその戦いの記録だけを読む。何もしない・支援が敵の攻撃の直前にある場合も、一覧には別の行として出す。
+// 敵の番の成績(r1223-878・攻める番と同じ数え方)。防がずに別の行動をした番は、演奏していないので「防御なし」。q の無い前の記録は rate を読む
+const beatQuestFoeRateText = (l) => (l.pre ? '防御なし' : `成績 ${Number.isFinite(l.q) ? l.q : l.rate}%`);
 const beatQuestBattleLogText = (l, b, linkPrevious = false) => {
   const burn = l.burn ? `・火傷 ${l.burn}` : '';
   if (l.k === 'rest') {
@@ -2505,7 +2504,7 @@ const beatQuestBattleLogText = (l, b, linkPrevious = false) => {
   }
   if (l.k === 'ally') return `${l.crit ? (l.superCrit ? 'スーパークリティカル! ' : 'クリティカル! ') : ''}「${l.tech}」 成績 ${l.rate}% → ${l.v.toLocaleString()} ダメージ${beatQuestFxLogText(l)}${l.streak ? `・連打 ${l.streak}` : ''}${burn}${beatQuestExLogText(l)}`;
   if (l.pre) return `${linkPrevious ? `${beatQuestPreLogText(b.log)}・` : ''}防御せずに「${l.tech}」で ${l.v} ダメージを受けた${linkPrevious ? '' : burn}`;
-  return `${l.drained ? '弱った' : ''}「${l.tech}」を ${l.rate}% 防いだ → ${l.v} ダメージを受けた${burn}${beatQuestExLogText(l)}`;
+  return `${l.drained ? '弱った' : ''}「${l.tech}」 ${beatQuestFoeRateText(l)} → ${l.v} ダメージを受けた${burn}${beatQuestExLogText(l)}`;
 };
 
 // 戦いの表を読むだけの窓。盤面は閉じるまでポインターもキーボードも操作できなくし、閉じたら元の札に戻す。
