@@ -221,6 +221,10 @@ const FORCE_CHECKS = [
   // モンヒロビートのオプションで「戻る」・タブ・保存がいつでも押せるか(2026-11-23 r1119-147 社長「戻れなくなった。何回目だよ」)
   { re: /^monster-hero\/(src\/parts\/(10-core|29-rhythm-screens)\.jsx|data\/rhythm-mode\.js|index\.html)$|^tools\/ui\/rhythm-options-reach-check\.js$/, checks: ['ui/rhythm-options-reach-check.js'], why: 'モンヒロビートのオプションで戻る・タブ・保存の上に何も重ならず、ずれても戻るか(全タブ×縦横🔄×機種×判定ライン端)' },
   { re: /^monster-hero\/src\/parts\/(29-rhythm-screens|77-screen-rhythm-multi|80-screen-rhythm-buddy)\.jsx$|^monster-hero\/index\.html$|^tools\/ui\/rhythm-multi-select-fit-check\.js$/, checks: ['ui/rhythm-multi-select-fit-check.js'], why: 'マルチの曲えらびの吹き出し・決定の帯が切れず重ならないか' },
+  // 変更の多い束では上限(60本)からあふれて回らず、曲名の切れ・曲の詳細の欠け・マルチの並びの崩れが夜の検査まで見つからなかった(2026-12-14〜24 の夜)。その画面を触ったら必ず回す(2026-12-26 窓口の許可)
+  { re: /^monster-hero\/src\/parts\/(29-rhythm-screens|42-refresh-f|58-screen-rhythm)\.jsx$|^tools\/mode\/rhythm-song-title-fit-check\.js$/, checks: ['mode/rhythm-song-title-fit-check.js'], why: '曲えらびの曲名と版の札が「…」にならずに収まるか' },
+  { re: /^monster-hero\/src\/parts\/(29-rhythm-screens|42-refresh-f|58-screen-rhythm)\.jsx$|^tools\/mode\/rhythm-song-detail-landscape-fit-check\.js$/, checks: ['mode/rhythm-song-detail-landscape-fit-check.js'], why: '横の曲の詳細で、難易度の札・曲の長さ・決定の段が重ならず見えるか' },
+  { re: /^monster-hero\/src\/parts\/(42-refresh-f|77-screen-rhythm-multi)\.jsx$|^tools\/mode\/rhythm-multi-layout-check\.js$/, checks: ['mode/rhythm-multi-layout-check.js'], why: 'マルチのモード選び・部屋の並びが崩れず、ボタンが重ならないか' },
   // 本体を読み込む検査が、用を終えたら抜けるか(2026-11-07・#4832 の見張りで harness を使う検査が600秒止まった)。本体や harness を触ったら確かめる
   { re: /^monster-hero\/src\/parts\/.+\.jsx$|^tools\/harness\.js$/, checks: ['boot/harness-exit-check.js'], why: '本体を読み込む検査が、終わったら抜けるか(止まらないタイマーが無いか)' },
   // 保存キー(mh_*)は docs/spec/SAVE_DATA.md の一覧に載せる決まり。本体・データを触ったら必ず確かめる
