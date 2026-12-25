@@ -1,0 +1,25 @@
+# mk.py 出力.mp4 技… : 撮ったコマを続けて1本の動画に(名前の字と音つき)
+import sys,json,os,subprocess,numpy as np
+from PIL import Image,ImageDraw,ImageFont
+S='/tmp/claude-0/s/603793915606/scratchpad/v/';R='/home/user/monhero/monster-hero/';out=sys.argv[1];sp=os.environ.get('SP','Mocchi')
+F='/usr/share/fonts/truetype/wqy/wqy-zenhei.ttc';big=ImageFont.truetype(F,40);SR=44100;FPS=30
+def dec(f): return np.frombuffer(subprocess.run(['ffmpeg','-loglevel','error','-i',R+f,'-f','f32le','-ac','1','-ar',str(SR),'-'],capture_output=True).stdout,dtype=np.float32)
+p=None;tot=0;snd=[];n0=0
+for t in sys.argv[2:]:
+    d=f'{S}{sp}-{t}/';I=json.load(open(d+'info.json'));L=sorted(f for f in os.listdir(d) if f.endswith('.jpg'))
+    L=L+[L[-1]]*6
+    for f in L:
+        im=Image.open(d+f).convert('RGB')
+        if p is None:
+            W,H=im.size;W-=W%2;H-=H%2;p=subprocess.Popen(['ffmpeg','-y','-loglevel','error','-f','rawvideo','-pix_fmt','rgb24','-s',f'{W}x{H}','-r',str(FPS),'-i','-','-c:v','libx264','-crf','20','-pix_fmt','yuv420p',out+'.v.mp4'],stdin=subprocess.PIPE)
+        g=ImageDraw.Draw(im);w=g.textlength(t,font=big);g.text(((im.width-w)/2,im.height-70),t,font=big,fill='#ffe25c',stroke_width=5,stroke_fill='#201018');p.stdin.write(im.crop((0,0,W,H)).tobytes());tot+=1
+    for a in I['se']:
+        b=dec(a[1]);r=a[3] if len(a)>3 else 1
+        if r!=1: b=np.interp(np.arange(0,len(b)-1,r),np.arange(len(b)),b)
+        snd.append((int((n0/FPS+a[0]/1000)*SR),b*10**(a[2]/20)))
+    n0=tot
+p.stdin.close();p.wait();x=np.zeros(int(tot/FPS*SR)+SR,dtype=np.float32)
+for o,b in snd:
+    o=max(0,o);b=b[:len(x)-o];x[o:o+len(b)]+=b
+print('音の山',round(float(abs(x).max()),2),'長さ',round(tot/FPS,1),'秒');x=np.clip(x[:int(tot/FPS*SR)],-1,1)
+subprocess.run(['ffmpeg','-y','-loglevel','error','-i',out+'.v.mp4','-f','f32le','-ar',str(SR),'-ac','1','-i','-','-c:v','copy','-c:a','aac','-b:a','160k','-movflags','+faststart',out],input=x.astype(np.float32).tobytes());os.remove(out+'.v.mp4')

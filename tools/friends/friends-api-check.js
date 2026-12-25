@@ -27,8 +27,10 @@ const { db, calls, tick } = fake;
 const fakeFetch = fake.fetch;
 
 // ---- 通信層を読み込む(本体の他の定義は最小限の置き物にする) ----
+const disk = {};
 const sandbox = {
   console, fetch: fakeFetch, URL, AbortController, setTimeout, clearTimeout, Date, Math, JSON, Object, Array, Number, String, Set,
+  storeGet: async (k, d) => (k in disk ? JSON.parse(disk[k]) : d), storeSet: async (k, v) => { disk[k] = JSON.stringify(v); return true; }, crypto: globalThis.crypto, Uint8Array,
   SUPABASE_URL: 'https://example.supabase.co',
   SB_HEADERS: { apikey: 'test' },
   _isMissingTableError: (status, body) => status === 404 && /PGRST205/.test(String(body || '')),
@@ -140,6 +142,11 @@ const statusOf = (a, b) => {
   check('ブロックされた側には、その人が何も見えない', api.friendsGroup('userA', await api.sbFetchFriendLinks('userA')).blocked.length === 0
     && api.friendsGroup('userA', await api.sbFetchFriendLinks('userA')).outgoing.length === 0);
   check('ブロックされた側の申請は通らない', await api.sbSendFriendRequest('userA', 'userC') === 'unavailable');
+  { // r1223-731 お互いのブロック
+    const by = () => { const r = db.friend_links.find((x) => pairKey(x.requester_id, x.target_id) === pairKey('userA', 'userC')); return `${r.status}:${r.blocked_by}`; };
+    const steps = [await api.sbBlockFriendUser('userA', 'userC'), by(), await api.sbUnblockFriendUser('userC', 'userA'), by(), await api.sbSendFriendRequest('userC', 'userA'), await api.sbUnblockFriendUser('userA', 'userC'), by()];
+    check('先にブロックされている相手もブロックでき、相手が解除しても自分のブロックが残る', JSON.stringify(steps) === '["blocked","blocked:userC","unblocked","blocked:userA","unavailable","unblocked","removed:null"]', JSON.stringify(steps));
+    await api.sbBlockFriendUser('userC', 'userA'); }
   check('ブロックした本人には「ブロック中」に出る', api.friendsGroup('userC', await api.sbFetchFriendLinks('userC')).blocked.length === 1);
   check('ブロックした本人が申請するには、先に解除が要る', await api.sbSendFriendRequest('userC', 'userA') === 'blocked-by-me');
   check('ブロックしたのは本人だけが解除できる', await api.sbUnblockFriendUser('userA', 'userC') === 'gone' && await api.sbUnblockFriendUser('userC', 'userA') === 'unblocked' && statusOf('userA', 'userC') === 'removed');
