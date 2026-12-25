@@ -1,6 +1,9 @@
 #!/usr/bin/env node
 // 【短い道順】beat-quest-route-measure.js から本物の演奏を抜き、番を成績だけで進めた物(1回 約100秒)。終わりに戦いを畳んでから GC して測る。
 //   CUT='元の文=>>替える文;;…' node tools/mode/beat-quest-route-quick.js --device iphone --cycles 1 --max-turns 9 --seed 20261213 [--root <版の置き場>] --json <出力>
+//   --songs … 演奏中のメモリを測る。番は本物の演奏で進め、演奏の頭で曲を止めて GC の後に測る(1回 約80秒・2番なら約65秒)。地図と装備は飛ばし、10秒ごとの表も出さない
+//     node tools/mode/beat-quest-route-quick.js --songs --device iphone --ua --cpu 1 --cycles 1 --max-turns 2 --seed 20261213 --root <版> --json <出力>
+//     見る数は「演奏1」「演奏2」の 描画 − buf。揺れが数MBあるので、2つの版を交互に5回以上
 //   CUT … 配る JS の中だけ文を差し替えて、部品を1つずつ切って比べる(ファイルは書き換えない)
 // 落ちる件・道順ごとの同時計測(2026-12-13・台帳 r1210-002 追記6)のビートクエスト担当の台本。
 //   ビートクエスト(公開前)を、手元で公開の印 BEAT_QUEST_RELEASE を入れた状態で、
@@ -31,7 +34,7 @@ const MINS = Number(opt('--mins', MAX_CYCLES || MAX_TURNS ? '60' : '20'));
 const CPU = Number(opt('--cpu', '4'));
 const ROOT = path.resolve(opt('--root', REPO));
 const JSON_OUT = opt('--json', '');
-const RELEASE = !args.includes('--no-release');
+const RELEASE = !args.includes('--no-release'), SONGS = args.includes('--songs');
 const DEV = DEVICE === 'android' ? { viewport: { width: 707, height: 739 }, deviceScaleFactor: 2.63 } : { viewport: { width: 390, height: 844 }, deviceScaleFactor: 3 };
 const PORT = 8000 + Math.floor(Math.random() * 900);
 let playwright;
@@ -228,7 +231,7 @@ const screenOf = () => {
   };
   // 10秒ごとの表(GC しない・ふだんの遊び方と同じ)
   let curLabel = '起動';
-  const ticker = setInterval(() => { sample(curLabel).catch(() => {}); }, 10000);
+  const ticker = SONGS ? 0 : setInterval(() => { sample(curLabel).catch(() => {}); }, 10000);
 
   const clickSel = (s) => page.evaluate((x) => { const b = document.querySelector(x); if (!b || b.disabled) return false; b.click(); return true; }, s).catch(() => false);
   const clickText = (s) => page.evaluate((src) => { const rx = new RegExp(src); const b = [...document.querySelectorAll('button')].find((x) => x.offsetParent && !x.disabled && rx.test((x.innerText || x.getAttribute('aria-label') || '').replace(/\s+/g, ' ').trim())); if (!b) return false; b.click(); return true; }, s).catch(() => false);
@@ -331,6 +334,7 @@ const screenOf = () => {
     const info = await page.evaluate(() => { const s = window.__mhSong; const q = (window.__mhTestHooks && window.__mhTestHooks.rhythmNotes ? window.__mhTestHooks.rhythmNotes() : []); return { offset: s.offset, notes: q.map((n) => JSON.parse(JSON.stringify(n))) }; });
     const from = info.offset + 0.2;
     await page.evaluate((s) => window.__mhFreezeSong(s), from);
+    if (SONGS) { await page.waitForTimeout(1500); await sample('演奏' + turns, true); }
     await closeOverlays();
     for (const n of info.notes) { const d = dirs.find(([t, sub]) => Math.abs(t - n.timeMs) < 2 && sub === n.subLane); if (d) { n.flickDir = d[2]; n.type = 'FLICK'; } }
     await page.evaluate(HANDS, [from, info.notes]).catch(() => {});
@@ -352,14 +356,14 @@ const screenOf = () => {
     // 地図(クエストの画面) → 物語の一覧
     curLabel = '物語の一覧';
     // 物語: #9859 から窓ではなく地図の画面(data-beat-quest-map)。「クエストへ」で戻る。古い版(窓)にもそのまま対応
-    if (await clickSel('[data-beat-quest-story-open]')) {
+    if (!SONGS && await clickSel('[data-beat-quest-story-open]')) {
       await page.waitForTimeout(1200);
       if (await has('[data-beat-quest-map]')) { await page.waitForTimeout(2500); await clickText('クエストへ'); await page.waitForTimeout(1200); }
       else { await waitSel('[data-beat-quest-story-sheet]', 10000); await page.waitForTimeout(2500); await clickText('^(閉じる|とじる|×|✕)$') || await page.keyboard.press('Escape'); await page.waitForTimeout(800); if (await has('[data-beat-quest-story-sheet]')) await page.evaluate(() => { const s = document.querySelector('[data-beat-quest-story-sheet]'); const b = s && (s.querySelector('header button') || s.querySelector('button')); if (b) b.click(); }); await page.waitForTimeout(800); }
     }
     // 装備(持ち物があれば、1つ目を付けてみる)
     curLabel = '装備';
-    if (await clickSel('[data-beat-quest-gear-open]')) {
+    if (!SONGS && await clickSel('[data-beat-quest-gear-open]')) {
       await waitSel('[data-beat-quest-gear="loadout"]', 10000); await page.waitForTimeout(1500);
       await clickSel('[data-beat-quest-gear-slot]'); await page.waitForTimeout(1500);
       await clickSel('[data-beat-quest-gear-item]'); await page.waitForTimeout(1500);
@@ -376,7 +380,7 @@ const screenOf = () => {
       if (await has('[data-beat-quest-drops]')) { curLabel = '落とし物'; await page.waitForTimeout(1500); await page.evaluate(() => { const b = document.querySelector('[data-beat-quest-drops] button'); if (b) b.click(); else { const s = document.querySelector('[data-beat-quest-drop-skip]'); if (s) s.click(); } }); await page.waitForTimeout(1200); continue; }
       if (await has('[data-beat-quest-next]')) { curLabel = '結果'; wins += 1; await page.waitForTimeout(1500); await clickSel('[data-beat-quest-next]'); curLabel = '戦い'; await page.waitForTimeout(2000); continue; }
       if (await has('[data-beat-quest-close]')) { curLabel = '結果'; const txt = await page.evaluate(() => (document.querySelector('[data-beat-quest-over]') || {}).innerText || ''); if (/遠征成功|撃破/.test(txt)) wins += 1; else losses += 1; await page.waitForTimeout(2500); await clickSel('[data-beat-quest-close]'); await page.waitForTimeout(1500); break; }
-      if ((await has('[data-beat-quest-attack]:not([disabled])')) || (await has('[data-beat-quest-guard]'))) { turns += 1; await page.evaluate(async () => { const b = BEAT_QUEST_STORE.get().battle; if (!b || b.over) return; const now = beatQuestTurnNow(b); let techId = null; if (now && now.who === 'ally') { const m = b.members[now.i], g = Number.isFinite(m.guts) ? m.guts : 100, t = (m.techs || []).map((id) => beatQuestTechById(m.sp, id, m)).filter((x) => x && beatQuestTechCost(x) <= g).sort((x, y) => y.power - x.power)[0]; techId = t ? t.id : null; } await beatQuestTurnDone({ judgments: { MARVELOUS: 20, GREAT: 6, MISS: 14 }, fullCombo: false, cleared: true, precise: 8 }, { turn: true, techId }); }); await page.waitForTimeout(4500); continue; }
+      if ((await has('[data-beat-quest-attack]:not([disabled])')) || (await has('[data-beat-quest-guard]'))) { turns += 1; if (SONGS) { console.log(`  番${turns}: ${await playOne()}`); continue; } await page.evaluate(async () => { const b = BEAT_QUEST_STORE.get().battle; if (!b || b.over) return; const now = beatQuestTurnNow(b); let techId = null; if (now && now.who === 'ally') { const m = b.members[now.i], g = Number.isFinite(m.guts) ? m.guts : 100, t = (m.techs || []).map((id) => beatQuestTechById(m.sp, id, m)).filter((x) => x && beatQuestTechCost(x) <= g).sort((x, y) => y.power - x.power)[0]; techId = t ? t.id : null; } await beatQuestTurnDone({ judgments: { MARVELOUS: 20, GREAT: 6, MISS: 14 }, fullCombo: false, cleared: true, precise: 8 }, { turn: true, techId }); }); await page.waitForTimeout(4500); continue; }
       if (await has('[data-beat-quest-rest]')) { await clickSel('[data-beat-quest-rest]'); await page.waitForTimeout(1500); continue; }
       await closeOverlays();
     }

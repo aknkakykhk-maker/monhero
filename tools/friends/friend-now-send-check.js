@@ -2,7 +2,8 @@
 // 「いましていること」の中身が、本物の画面の操作から正しくフレンドの表へ送られるかを、ブラウザで通しで確かめる(r1223-594〜605)。
 //   node tools/friends/friend-now-send-check.js
 // 見ること: ①モンヒロサクセスで育成に入ると place=success と種類・ターン(付けた名前は送らない) ②閉じるとホームに戻り、中身が消える
-//   ③曲を始めると曲と難易度 ④「見せる」が切なら、どちらも場所も中身も送らない。通信は全部、止めた偽の応答(本物にはつながない)
+//   ③曲を始めると曲と難易度 ④「見せる」が切なら、どちらも場所も中身も送らない
+//   ⑤「見せる」を切り替えたら、次の知らせを待たずに1回だけ送る。送っている途中の1回があれば、それが終わってから送る。通信は全部、止めた偽の応答(本物にはつながない)
 'use strict';
 const fs = require('fs'), path = require('path'), http = require('http');
 const ROOT = path.resolve(__dirname, '../..');
@@ -79,11 +80,48 @@ const scenario = async (browser, port, show) => {
   ok(`${tag}: 実行時エラーが出ない`, errors.length === 0, errors.slice(0, 2).join(' / '));
   await page.close();
 };
+// ⑤ フレンド →「追加」で「見せる」を切り替える
+const toggleScenario = async (browser, port) => {
+  const tag = '切り替え', page = await browser.newPage({ viewport: { width: 390, height: 844 } }), sent = [], errors = [];
+  let hold = 0;
+  page.on('pageerror', (e) => errors.push(e.message));
+  await page.addInitScript(seed, { show: true, nick: NICK });
+  await page.addInitScript(quiet.quietBootSeed()); await page.addInitScript(quiet.updateNoticeSeed()); await page.addInitScript(quiet.eventStorySeed());
+  await page.route(/^https?:\/\/(?!localhost)/, async (r) => {
+    const q = r.request(), headers = { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*', 'access-control-allow-methods': '*' };
+    if (q.method() === 'POST' && /friend_profiles/.test(q.url())) { const one = { at: Date.now(), done: 0, row: JSON.parse(q.postData())[0] }; sent.push(one); if (hold) await new Promise((x) => setTimeout(x, hold)); one.done = Date.now(); }
+    return /\/rest\/v1\//.test(q.url()) ? r.fulfill({ status: 200, headers, contentType: 'application/json', body: '[]' }).catch(() => {}) : r.abort().catch(() => {});
+  });
+  const until = async (fn, ms) => { const end = Date.now() + ms; while (Date.now() < end) { const hit = await fn(); if (hit) return hit; await page.waitForTimeout(100); } return null; };
+  const BOX = '[data-friend-presence-setting] input[type="checkbox"]';
+  const flip = (times = 1) => page.evaluate(([s, n]) => { for (let i = 0; i < n; i++) document.querySelector(s).click(); }, [BOX, times]);
+  const saved = () => page.evaluate(() => JSON.parse(localStorage.getItem('mh_friend_presence_show_v1')));
+  await page.goto(`http://localhost:${port}/monster-hero/index.html`, { waitUntil: 'domcontentloaded' });
+  await passBoot(page, { timeout: 60000 });
+  await page.waitForSelector('.mh-home-player', { timeout: 40000 });
+  await page.evaluate(() => document.querySelector('.mh-home-player').click());
+  await page.waitForSelector('[data-profile-friends]', { timeout: 20000 }); await page.evaluate(() => document.querySelector('[data-profile-friends]').click());
+  const tab = page.locator('button, [role="tab"]').filter({ hasText: /^追加$/ }).first(); await tab.waitFor({ timeout: 20000 }); await tab.click();
+  await page.waitForSelector(BOX, { timeout: 10000 });
+  // 画面を移った分の知らせ(15秒の下限)が出終わって、静かになるのを待つ
+  await until(() => sent.length && Date.now() - sent[sent.length - 1].at > 17000, 60000);
+  let from = sent.length, at = Date.now(); await flip();
+  let hit = await until(() => sent[from], 5000);
+  ok(`${tag}: 切にすると、すぐ1回送り、場所も中身も載せない`, !!hit && hit.at - at < 3000 && hit.row.place === 'other' && !['pl', 'nw', 'lv', 'au', 'im'].some((k) => hit.row.records && k in hit.row.records) && (await saved()) === false, JSON.stringify([hit && hit.at - at, hit && hit.row.place, await saved()]));
+  from = sent.length; at = Date.now(); await flip(3);
+  hit = await until(() => sent[from], 5000); await page.waitForTimeout(2000);
+  ok(`${tag}: 続けて押しても1回にまとめて送る`, !!hit && hit.at - at < 3000 && sent.length === from + 1 && (await saved()) === true, JSON.stringify([sent.length - from, await saved()]));
+  hold = 2500; from = sent.length; await flip(); await until(() => sent[from], 5000); await flip();
+  await until(() => sent[from + 1] && sent[from + 1].done, 9000);
+  ok(`${tag}: 送っている途中に切り替えたら、前の1回が終わってから送る`, sent.length === from + 2 && sent[from].done > 0 && sent[from + 1].at >= sent[from].done, JSON.stringify(sent.slice(from).map((x) => [x.at, x.done])));
+  ok(`${tag}: 実行時エラーが出ない`, errors.length === 0, errors.slice(0, 2).join(' / '));
+  await page.close();
+};
 (async () => {
   let pw; try { pw = require('playwright'); } catch { console.log('SKIP: playwright が入っていません'); process.exit(0); }
   await new Promise((r) => server.listen(0, r));
   const browser = await pw.chromium.launch({ executablePath: '/opt/pw-browsers/chromium', args: ['--autoplay-policy=no-user-gesture-required'] });
-  try { await Promise.all([scenario(browser, server.address().port, true), scenario(browser, server.address().port, false)]); }
+  try { await Promise.all([scenario(browser, server.address().port, true), scenario(browser, server.address().port, false), toggleScenario(browser, server.address().port)]); }
   catch (e) { ok('通しで動く', false, e.message); } finally { await browser.close(); server.close(); }
   console.log(ng ? `NG ${ng} 件` : 'すべてOK'); process.exitCode = ng ? 1 : 0;
 })();
