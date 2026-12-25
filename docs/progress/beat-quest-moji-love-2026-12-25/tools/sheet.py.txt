@@ -1,0 +1,19 @@
+import json,glob,subprocess as sp
+from PIL import Image,ImageDraw,ImageFont
+F=sp.run("fc-list :lang=ja file | grep -iE 'bold|gothic|cjk' | head -1 | cut -d: -f1",shell=True,capture_output=True,text=True).stdout.strip();f=ImageFont.truetype(F,24)
+def fr(v,n,ms):
+    p=glob.glob(f'o/f-{v}-{n}/*/info.json')[0][:-9];I=json.load(open(p+'info.json'));return Image.open(f"{p}{round((ms+I['hit'])/33.333):05d}.jpg").convert('RGB')
+def sheet(L,out,W=844,H=390):
+    o=Image.new('RGB',(W*2+6,(H+42)*len(L)),'#fff')
+    for j,(n,ms,t) in enumerate(L):
+        for i,(v,l) in enumerate((('mae','前'),('ato','後'))):
+            b=Image.new('RGB',(W,H+36),'#8a1f1f' if v=='mae' else '#14603a');b.paste(fr(v,n,ms).resize((W,H),Image.LANCZOS),(0,36));ImageDraw.Draw(b).text((10,5),f'{l}: {t}',font=f,fill='#fff');o.paste(b,(i*(W+6),j*(H+42)))
+    o.save(out,quality=88)
+sheet([('love',750,'ラブインパクト 当たりの約750ms後'),('love',850,'約850ms後'),('love',1050,'約1050ms後(数字)')],'v/1-love.jpg')
+sheet([('tome',1579,'守りの幕(スエゾー・書)'),('flute',1480,'回復・復活(ライガー・笛)'),('gaunt',1500,'かばう(モッチー・手甲)')],'v/2-ji.jpg')
+R=[]
+for n,ms,c in (('tome',1579,(130,300,300,390)),('flute',1480,(130,300,300,390)),('gaunt',1500,(130,300,300,390)),('love',750,(405,50,575,140)),('love',750,(405,120,575,210)),('love',1050,(520,60,690,150))):
+    im=fr('ato',n,ms);k=im.width/844;R.append(im.crop([round(x*k) for x in c]).resize((850,450),Image.LANCZOS))
+o=Image.new('RGB',(1706,456*3),'#fff')
+for i,m in enumerate(R):o.paste(m,(i%2*856,i//2*456))
+o.save('v/3-5bai.jpg',quality=88)

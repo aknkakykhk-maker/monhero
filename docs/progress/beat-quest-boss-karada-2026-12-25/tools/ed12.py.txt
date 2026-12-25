@@ -1,0 +1,5 @@
+import sys
+p=sys.argv[1];s=open(p,encoding='utf8').read()
+a="(put, n) => { if (n) hamBack(x, put); }) },";assert s.count(a)==1
+s=s.replace(a,"(put, n) => { if (!n) return; hamBack(x, put); /* 腕を切り抜いた縁をぼかして、奥の肩と腕の毛になじませる(まっすぐな縁を見せない) */ x.globalCompositeOperation = 'destination-out'; for (const [a, d] of [[566, 1], [332, -1]]) { x.save(); x.translate(a, 556); x.scale(46, 58); const g = x.createRadialGradient(0, 0, 0.25, 0, 0, 1); g.addColorStop(0, '#000'); g.addColorStop(0.45, 'rgba(0,0,0,.72)'); g.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = g; x.fillRect(-1, -1, 2, 2); x.restore(); void d; } x.globalCompositeOperation = 'source-over'; }) },".replace("[a, d] of [[566, 1], [332, -1]]","a of [566, 332]").replace(" void d;",""))
+open(p,'w',encoding='utf8').write(s)
