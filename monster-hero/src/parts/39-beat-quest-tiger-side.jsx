@@ -4,6 +4,7 @@
 // ふだんは beatQuestRunKit(39-beat-quest-combo-rig-run.jsx)から使う。直に使うのは、姿勢の表に足す時だけ
 //   姿勢 p = { S 肩・H 腰 [x, y], arch 背中の反り, sr 肩から前への向き, hr 腰から後ろへの向き(正 = 下へ), head [x, y, 回り(正 = 下を向く), 口 0〜1, 耳],
 //     fN・fF・hN・hF 足(f 前・h 後ろ / N 手前・F 奥)= [付け根, ひじ(ひざ), 手首(かかと), 足先の上] と、足先の向き fNa・fFa・hNa・hFa, tail しっぽの向き(正 = 上へ), tb しなり,
+//     front 立ち絵の正面の頭を置く(立ち絵との替わり目),
 //     up 体が斜め(おしりを毛でくるむ), fold 後ろ足を折る, aw 上げた前足(爪を立てる), bw お腹の白の境目(1 = お腹の線。小さいほど広い), inn 内ももの白, bib 胸の毛のすその横・縦のずれ }
 const BEAT_QUEST_TIGER_POSES = Object.freeze({
   stand: { S: [95, -330], H: [-165, -330], arch: 4, head: [215, -560, 0, 0, 0], fN: [[105, -300], [88, -170], [100, -90], [104, -34]], fF: [[160, -300], [165, -170], [172, -90], [176, -44]], hN: [[-190, -320], [-150, -200], [-206, -110], [-186, -34]], hF: [[-120, -310], [-88, -190], [-136, -110], [-116, -44]], tail: 0.12 },
@@ -21,6 +22,8 @@ const BEAT_QUEST_TIGER_POSES = Object.freeze({
   ram: { S: [130, -330], H: [-150, -352], arch: 34, sr: -0.28, hr: 0.05, up: 1, bib: [40, -10], head: [268, -438, 0.42, 0, 0.4], fN: [[150, -300], [80, -206], [60, -120], [-20, -70]], fNa: 1.0, fF: [[190, -310], [250, -220], [196, -130], [150, -70]], fFa: 0.7, hN: [[-176, -330], [-190, -216], [-306, -140], [-384, -74]], hF: [[-120, -330], [-126, -206], [-222, -120], [-290, -50]], tail: 0.2, tb: -0.3 },
   upper: { S: [84, -520], H: [-120, -330], arch: 40, sr: 0.5, hr: 1.0, up: 1, fold: 1, bw: -0.1, inn: 1, aw: 1, bib: [24, 36], head: [170, -694, -0.3, 0.95, 0.3], fN: [[140, -484], [318, -516], [424, -690], [466, -796]], fNa: -0.2, fF: [[170, -474], [236, -388], [318, -384], [372, -360]], fFa: -0.5, hN: [[-135, -306], [-52, -206], [-160, -116], [-150, -24]], hNa: 0.45, hF: [[-80, -306], [24, -216], [-60, -130], [-44, -44]], hFa: 0.4, tail: -0.7, tb: 0.3 },
   howl: { S: [62, -398], H: [-158, -268], arch: 22, sr: 0.55, hr: 0.7, up: 1, fold: 1, bw: 0.2, bib: [20, 40], head: [120, -590, -0.72, 1, 0.1], fN: [[92, -360], [70, -220], [92, -110], [98, -34]], fNa: 0, fF: [[140, -360], [150, -220], [164, -110], [170, -44]], fFa: 0, hN: [[-170, -250], [-50, -186], [-186, -114], [-156, -34]], hNa: 0, hF: [[-110, -250], [20, -190], [-76, -114], [-40, -44]], hFa: 0, tail: -0.62, tb: 0.9 },
+  // 立ち絵(正面)と横向きの間: 体は短く見え、顔は立ち絵の正面の絵
+  turn: { front: 1, S: [66, -334], H: [-116, -326], arch: 10, sr: 0.1, hr: 0.16, bw: 0.3, bib: [-6, 26], head: [92, -548, 0, 0, 0], fN: [[70, -300], [58, -176], [80, -92], [84, -34]], fNa: 0, fF: [[128, -300], [136, -174], [150, -92], [154, -44]], fFa: 0, hN: [[-136, -306], [-96, -196], [-150, -110], [-132, -34]], hNa: 0, hF: [[-72, -300], [-36, -190], [-82, -110], [-62, -44]], hFa: 0, tail: 0.2, tb: 0.2 },
   ball: { S: [58, -300], H: [-110, -290], arch: 74, sr: -0.75, hr: 0.8, up: 1, fold: 1, clean: 1, bw: 0.2, bib: [0, -20], head: [142, -350, 0.8, 0.5, 0.1], fN: [[80, -262], [96, -170], [40, -118], [70, -72]], fNa: -0.6, fF: [[126, -262], [150, -176], [96, -120], [130, -80]], fFa: -0.6, hN: [[-116, -252], [4, -190], [-84, -128], [-20, -92]], hNa: -0.5, hF: [[-70, -250], [48, -196], [-30, -130], [30, -100]], hFa: -0.5, tail: -1.0, tb: 1.5 },
 });
 const beatQuestTigerSide = (() => {
@@ -89,7 +92,7 @@ const beatQuestTigerSide = (() => {
     for (const k in c) c[k] = light(c[k]); const kit = { C: c, lit: light, rim: L ? L[1] : null, pics: new Map() }; box.set(id, Object.defineProperty({}, 'kit', { value: kit })); return kit; };
   const LOOK = { side: 0, growl: 0.55, roar: 0.95, sulk: 0 };
   // 体を描く。面は、右向き・地面 0 に合わせておく。only: 足だけ(残像) / rider: 背中に乗る子(胴の向こう → わき腹の足 → 頭の後の手)
-  const draw = (g0, K, p, { look = null, a = 1, rider = null, only = null } = {}) => { const old = [g, C, SC, AL, lit, RIM]; g = g0; C = K.C; lit = K.lit; RIM = K.rim; AL = g.globalAlpha * a; { const m = g.getTransform(); SC = Math.hypot(m.a, m.b); }
+  const draw = (g0, K, p, { look = null, a = 1, rider = null, only = null, front = null } = {}) => { const old = [g, C, SC, AL, lit, RIM]; g = g0; C = K.C; lit = K.lit; RIM = K.rim; AL = g.globalAlpha * a; { const m = g.getTransform(); SC = Math.hypot(m.a, m.b); }
     g.save(); g.globalAlpha = AL; try {
       const up = p.up, cl = p.clean || p.fold, L = { hF: [{ top: 170, mid: 86, low: 66, cuff: 0.52, far: 1, clean: cl, ang: p.hFa, inner: p.inn }], fF: [{ top: 140, mid: 88, low: 68, cuff: 0.5, far: 1, ang: p.fFa, lift: up && p.fF[3][1] < -60 }], hN: [{ top: p.fold ? 204 : 220, mid: p.fold ? 104 : 96, low: 74, cuff: 0.52, clean: cl, ang: p.hNa }], fN: [{ top: p.aw ? 186 : 168, mid: p.aw ? 122 : 98, low: p.aw ? 92 : 78, claws: p.aw, cuff: 0.52, ang: p.fNa, lift: up && p.fN[3][1] < -60 }] }, put = (n) => leg(p[n], L[n][0]);
       if (only) { only.forEach(put); return; }
@@ -106,6 +109,7 @@ const beatQuestTigerSide = (() => {
       plate(fur([N0, [lp(N0[0], hx, 0.5) - 30, lp(N0[1], hy, 0.5) - 20, 1], [hx - 150, hy - 60], [hx + 70, hy + 40], [hx + 60, hy + 110], [N1[0] + 34, N1[1] - 40, 1], [N1[0] + 6, N1[1] + 40, 1], T.at(0.8, 0.86), T.at(0.72, 0.3)]), [0, hy - 60, 0, N1[1] + 60], [C.p1, C.p2, C.p3, C.p3], { sh: 0.4, rim: 0.3 });
       { const b0 = [hx + 58, hy + 84], b1 = [N1[0] + 30 + bo[0], N1[1] + 6 + bo[1]], dx = b1[0] - b0[0], dy = b1[1] - b0[1], l = Math.hypot(dx, dy) || 1, Q = (t, o) => { const q = LP(b0, b1, t); return [q[0] + dy / l * o, q[1] - dx / l * o]; }; plate(fur([Q(-0.1, 20), Q(0.2, 44), Q(0.3, 26), Q(0.62, 58), Q(0.64, 34), Q(1.0, 56), Q(1.0, 20), Q(1.42, 26), Q(1.12, -22), ...(up ? [Q(1.2, -52), Q(0.9, -50), Q(0.5, -60), Q(0, -90)] : [Q(1.36, -66), Q(0.96, -64), Q(1.02, -122), Q(0.66, -92), Q(0.56, -140), Q(0.36, -84), Q(0, -90)])]), [b0[0], b0[1], b1[0] - 20, b1[1] + 60], [C.f1, C.f1, C.f2, C.f3], { sh: 0.5, ...WR }); }
       if (late && late.leg) { late.leg(); g.globalAlpha = AL; }
+      if (front && p.front) { g.translate(hx, hy); front(); return; } // 正面の頭
       const m = Math.round((look == null ? hm : LOOK[look] || 0) * 20) / 20, shut = look === 'sulk', at = (id, x, y, r) => { const s = STILL[id]; g.save(); g.translate(x, y); g.rotate(r); baked(K, id, s, s[4]); g.restore(); };
       at('mane', hx, hy, 0); g.translate(hx, hy); g.rotate(hr); at('earF', 38, -128, -0.06 - he * 0.5); baked(K, `head${m}${shut}`, HEAD, () => face(m, shut)); at('earN', -30, -138, -he);
       if (late && late.arm) { g.rotate(-hr); g.translate(-hx, -hy); late.arm(); }
