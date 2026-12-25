@@ -249,7 +249,8 @@ const ExpeditionScreen = ({ api, start = null, onClose }) => {
   </ExpeditionShell>);
 };
 // ホームの札のそばに、1回だけ出す吹き出し。窓ではないので、ほかの所はそのまま押せる。押すと遠征が開き、10秒たつか、ほかの画面へ行くと消える
-//   ほかの知らせ・窓が1つでも出た起動では出さず、次の起動に回す(onHold・2026-12-25 r1223-789)。ほかの知らせが先に出られるよう、少し待ってから出す
+//   窓には重ねない(2026-12-25 r1223-789)。起動の告知が出た起動と、出す時に窓が開いていた起動では、次の起動に回す(onHold)。
+//   フレンド申請・ログインボーナス・助手のひとことの窓は、閉じるのを待って、少し後に同じ起動で出す
 const EXPEDITION_HINT_MS = 10000, EXPEDITION_HINT_WAIT_MS = 2500;
 const ExpeditionHomeHint = ({ assistant, onShown, onOpen, onGone, onHold }) => {
   const [at, setAt] = useState(null), line = quickGuideLine(assistant.id, 'x.home');
