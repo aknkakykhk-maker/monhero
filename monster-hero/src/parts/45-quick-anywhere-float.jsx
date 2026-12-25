@@ -5,7 +5,7 @@
 // 2026-11-12 社長「裏クイックがスクロールで変な動きしたりするから邪魔にならない位置に固定で置いてほしい」:
 //   前は0.8秒ごとに置き直していたので、スクロールでボタンが帯の下を通るたびに帯が右→上→左へ跳ねた。
 //   いまは置き場所を決めるのは「画面が変わったとき(中身が遅れて出る画面のため 0.3秒・1.2秒後にもう一度)」と「画面の向き・大きさが変わったとき」だけ。
-//   その画面にいる間は、スクロールしても動かさない。画面ごとの最初の候補は QUICK_ANYWHERE_FLOAT_SIDES(既定は右下)。
+//   その画面にいる間は、スクロールしても動かさない(1.2秒より前に送ったときも、遅れて出たボタンにかからない限り、決め直しで動かさない)。画面ごとの最初の候補は QUICK_ANYWHERE_FLOAT_SIDES(既定は右下)。
 //   同じ画面でも縦・横で隅のボタンが違う(横小の HOME は右下に「ギフト」)ので、最初の候補がふさがっているときだけ、入った瞬間に限って空いている所を探す。
 //   0.8秒ごとに見るのは「下から出るシート・確認の窓がかぶったか」だけ(置いたときに無かったボタンにかかったら隠し、外れたら同じ場所に戻す。動かさない)。
 //   帯は少し透かして、下のものを隠しにくくする(見た目だけ。周回の動きには触らない)。
@@ -97,11 +97,16 @@ const QuickAnywhereFloat = ({ screen, children, style, ...rest }) => {
     // どこも空いていなくて隠れたとき(覆うシートが出ている最中に決めたとき)だけは、隠れたまま決め直す(見えている帯は動かさない)
     const watch = () => { const el = ref.current, placed = placedRef.current; if (!el || !placed) return; if (placed.fromHidden) { decide(); return; } const base = { side: placed.side, lift: placed.lift, ...(placed.slot ? { slot: true, top: placed.top, left: placed.left } : {}) }; const covered = quickAnywhereFloatHits(el, base, knownRef.current) > 0;
       setSpot(prev => (!!prev.hidden === covered && prev.side === base.side && prev.lift === base.lift && prev.top === base.top && prev.left === base.left ? prev : covered ? { ...base, hidden: true } : base)); };
+    // 開いてすぐ(1.2秒より前)に画面を送った人には、あとからの決め直しで帯が反対の隅へ飛んで見える(2026-12-25)。
+    // 送ったあとは、見えている帯を動かさない。ただし、遅れて出たボタンにかかったときだけは、重ならないように決め直す。置き枠のある画面(HOME)は、枠へ入れるために今までどおり決め直す
+    let scrolled = false; const onScroll = () => { scrolled = true; };
+    const redecide = () => { const el = ref.current, p = placedRef.current; if (scrolled && el && p && !p.fromHidden && !p.slot && !quickAnywhereFloatSlot(el) && quickAnywhereFloatHits(el, p, knownRef.current) === 0) return; decide(); };
     decide();
-    const t1 = setTimeout(decide, 300), t2 = setTimeout(decide, 1200), iv = setInterval(watch, 800);
+    if (typeof window !== 'undefined') window.addEventListener('scroll', onScroll, { capture: true, passive: true });
+    const t1 = setTimeout(redecide, 300), t2 = setTimeout(redecide, 1200), iv = setInterval(watch, 800);
     let rt = null; const onResize = () => { clearTimeout(rt); rt = setTimeout(decide, 250); };
     if (typeof window !== 'undefined') window.addEventListener('resize', onResize);
-    return () => { clearTimeout(t1); clearTimeout(t2); clearTimeout(rt); clearInterval(iv); if (typeof window !== 'undefined') window.removeEventListener('resize', onResize); };
+    return () => { clearTimeout(t1); clearTimeout(t2); clearTimeout(rt); clearInterval(iv); if (typeof window !== 'undefined') { window.removeEventListener('resize', onResize); window.removeEventListener('scroll', onScroll, { capture: true }); } };
   }, [screen]);
   return <button ref={ref} type="button" data-quick-anywhere-spot={spot.hidden ? 'hidden' : spot.slot ? 'slot' : `${spot.side}-${spot.lift}`} {...rest} style={{ ...(style || {}), ...quickAnywhereFloatStyle(spot) }}>{children}</button>;
 };

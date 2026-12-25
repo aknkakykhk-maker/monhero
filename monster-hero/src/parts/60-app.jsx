@@ -5615,17 +5615,19 @@ function MonsterHeroGame() {
     if (pace) void updateExpedition(state => expeditionSetPace(state, id, pace));
     setExpeditionTrial(cur => cur && cur.id === id && cur.laps < EXPEDITION_TRIAL_LAPS ? { ...cur, laps: cur.laps + 1, last: row.result } : cur);
   };
+  // 事件簿・クリスマス特別編を読んでいるあいだの3倍で、上乗せする時間。イベントの期間(xmasNovelPlayableAt)の外と、触れずに3分たった後は0
+  const expeditionReadExtra = (ms, now = Date.now()) => (xmasNovelPlayableAt(now) ? expeditionReadMs([xmasNovelPresence, xmasSpecialPresence], ms, now) * (EXPEDITION_READ_BOOST - 1) : 0);
   const flushExpeditionTime = () => {
     const rows = expeditionPendingRef.current;
     expeditionPendingRef.current = [];
-    return rows.length ? updateExpedition(state => rows.reduce((cur, row) => expeditionAddTime(cur, row.ms, row.ids, row.kind), state)) : loadExpedition();
+    return rows.length ? updateExpedition(state => rows.reduce((cur, row) => expeditionAddTime(cur, row.ms, row.ids, row.kind, row.extra), state)) : loadExpedition();
   };
   useEffect(() => {
     if (!expeditionOn() || bootPhase !== 'GAME') return undefined;
     let unsaved = 0;
     const stop = expeditionWatchTime(ms => {
-      const rows = expeditionPendingRef.current, last = rows[rows.length - 1], kind = expeditionKindRef.current, ids = expeditionIdsRef.current;
-      if (last && last.kind === kind && last.ids.join() === ids.join()) last.ms += ms; else rows.push({ ms, kind, ids });
+      const rows = expeditionPendingRef.current, last = rows[rows.length - 1], kind = expeditionKindRef.current, ids = expeditionIdsRef.current, extra = expeditionReadExtra(ms);
+      if (last && last.kind === kind && last.ids.join() === ids.join()) { last.ms += ms; last.extra += extra; } else rows.push({ ms, extra, kind, ids });
       unsaved += ms;
       if (unsaved >= EXPEDITION_SAVE_MS || document.visibilityState !== 'visible') { unsaved = 0; void flushExpeditionTime(); }
     });
