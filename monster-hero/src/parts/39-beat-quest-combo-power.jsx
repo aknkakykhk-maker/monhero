@@ -9,6 +9,7 @@ const BEAT_QUEST_POWER_INKS = Object.freeze({
   V: { far: '#4a1cff', glow: '#7a4cff', body: '#b49aff', lite: '#efe8ff', pool: ['#5a30ff', '#c4b0ff'] },
   M: { far: '#ff1e7c', glow: '#ff5aa8', body: '#ffb4d8', lite: '#fff0f8', pool: ['#ff4a9c', '#ffc0de'] },
   B: { far: '#0a4cff', glow: '#1e8cff', body: '#7cd0ff', lite: '#e4f8ff', pool: ['#1a6cff', '#a0e4ff'] },
+  R: { far: '#d4001c', glow: '#ff2a2a', body: '#ff8a6a', lite: '#fff0d8', pool: ['#ff2a1a', '#ffb08a'] },
 });
 const BEAT_QUEST_POWER_N = Object.freeze({ bolt: 5, shot: 4, arc: 5, crawl: 3, fire: 12, dust: 8 });
 //   what: bolt 雷 / fire 炎 / hit 土煙・岩・橙の星と輪 / star 色ちがいの星と輪 / beam 光線 / glass 守りの玉のひびとかけら(あとの3つは 39-beat-quest-combo-power-beam.jsx。色は inks)

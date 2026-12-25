@@ -1,0 +1,4 @@
+#!/bin/bash
+# bare.sh 出力の場所 "技,技" "技,技" … : 体の技を、本物の場面(数字つき)で全コマ撮る。4本ずつ
+export S=/tmp/claude-0/s/072674958108/scratchpad; cd $S/t; export NODE_PATH=$(npm root -g) SITE=${SITE:-$S/site/arm}; export O=$1; shift
+printf '%s\n' "$@" | xargs -P 4 -I{} bash -c 'n=$(echo "{}" | md5sum | cut -c1-6); timeout 115 node q.js --ally Tiger --steps --size ${SIZE:-844x390} $X --tech "{}" --out $O/b$n > $O-b$n.txt 2>&1; echo "{}" $n $(tail -n 1 $O-b$n.txt | cut -c1-200)'
