@@ -1,0 +1,3 @@
+cd /tmp/claude-0/s/451919837990/scratchpad/k; export NODE_PATH=$(npm root -g); DY=$(grep "^DY=" fin.sh | sed "s/^DY='//;s/'$//")
+A='1300 1040 650 1000'
+(node shot.js c1.jpg .46 bodyCC cstand,crun,cleap,cclaw,cback 5 $A & node shot.js c5.jpg 1.7 bodyCC cstand,cclaw,crun 3 520 420 40 640 & DY="$DY" FACE=face-dye.json node shot.js cd.jpg .36 bodyCC cstand,crun,cclaw 3 $A & BG='#ff00ff' node shot.js cm.jpg .46 bodyCC crun,cleap,cclaw 3 $A & wait)

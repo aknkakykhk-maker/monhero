@@ -1,0 +1,5 @@
+#!/bin/bash
+# atlas2.sh 844x390|390x844 : 細かさ3倍で、面のあふれを数える(0でない技だけ出す)
+export S=/tmp/claude-0/s/442751823128/scratchpad; cd $S/t; export NODE_PATH=$(npm root -g) SITE=$S/site/new Z=$1
+tr ' ' '\n' < $S/all.txt | xargs -P 3 -I{} sh -c 'timeout 110 node q.js --ally Tiger --steps --size $Z --dpr 3 "--at=-30" $(case {} in 炎撃) echo --arm axe:炎撃;; 無制限バースト) echo --arm greatsword:無制限バースト;; *) echo --tech {};; esac) --out $S/at-$Z > $S/at-$Z-{}.txt 2>&1; echo "$Z {} $(grep 面 $S/at-$Z-{}.txt) $(tail -n 1 $S/at-$Z-{}.txt | cut -c1-90)"' > $S/at-$Z.log
+echo 終わり >> $S/at-$Z.log
