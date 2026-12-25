@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 // 入口(3体が並ぶ所)と装備の画面で、体験版の3体が武器を持つ絵(39-beat-quest-wield.jsx の dress)を撮る・調べる。印は切のまま(撮るブラウザの中だけ窓の旗で出す)。先に node tools/build.js
 //   node tools/mode/beat-quest-wield-place-shots.js --out <dir> [--sizes 390x844,320x568,568x320,844x390] [--party Mocchi:hammer,Tiger:sword,Suezo:whip] [--tier 1] [--rarity N] [--off] [--dye 'Suezo=custom:200:80:55,,…']
-//     [--scenes hub,gear,swap,perf]
+//     [--scenes hub,gear,swap,open,perf]
+//     --css '<決まり>' … 組み立てずに、並びの数字を試す
 //     --row … 入口を、武器を持ったまま今までの横一列の並びでも撮る(hub-row-…)
 //   hub 入口 / gear 装備の画面を3体分 / swap 1体目の武器を持ち替えて外し、毎コマ、絵が空白にならないか・体の大きさが跳ばないかを数える / perf 画面を開く時間・いちばん長い仕事・メモリ(CPU を4倍遅く・3回の中央)
 // 保存は撮るブラウザの中だけ・通信は止める
@@ -45,7 +46,15 @@ const INIT = ([party, tier, rarity, off, dye]) => {
         for (const n of ['入口', '装備']) { const l = got.filter((x) => x.name === n), f = (k) => med(l.map((x) => x[k])).toFixed(0); console.log(`${tag} ${n}: 開く ${f('open')}ms・絵が出る ${f('first')}ms・仕上がり ${f('done')}ms・いちばん長い仕事 ${f('long')}ms・長い仕事の合計 ${f('sum')}ms${l.some((x) => x.late) ? '(間に合わず)' : ''}`); }
         console.log(`${tag} メモリ(入口で止まった時): JS ${(heap / 1048576).toFixed(1)}MB・3体の絵 広げて ${(art[0] / 1048576).toFixed(1)}MB(ファイル ${(art[1] / 1024).toFixed(0)}KB)・描く側の全部 ${(pss / 1024).toFixed(0)}MB`); return;
       }
+      if (SCENES.includes('open')) { // 入口を開いてから3体が武器つきに替わるまで、毎コマ、絵が空白にならないか・体の大きさと足もとが跳ばないか。替わる前と後の写真も撮る
+        const cdp = await page.context().newCDPSession(page); await cdp.send('Emulation.setCPUThrottlingRate', { rate: 4 });
+        await page.evaluate((s) => { const L = window.__open = []; const f = () => { const l = [...document.querySelectorAll(s)]; if (l.length) L.push(l.map((x) => { const r = x.getBoundingClientRect(), k = x.hasAttribute('data-wield') ? Number(getComputedStyle(x).getPropertyValue('--wk')) || 1 : 1; return [x.complete && x.naturalWidth > 1 && !/^data:/.test(x.src) ? 1 : 0, k > 1 ? 1 : 0, Math.round(r.height / k), Math.round(r.bottom), Math.round(r.left + r.width / 2)]; })); if (window.__open) requestAnimationFrame(f); }; requestAnimationFrame(f); }, HUB);
+        await click('[data-rhythm-mode-hub]'); await page.waitForSelector(HUB, { timeout: 15000 }); await page.waitForFunction((s) => { const l = [...document.querySelectorAll(s)]; return l.length > 2 && l.every((x) => /^blob:/.test(x.src)); }, HUB, { timeout: 30000 }); await shot('open-a'); await ready(HUB); await page.waitForTimeout(300); await shot('open-b');
+        const L = await page.evaluate(() => { const l = window.__open; window.__open = null; return l; }), n = L[0].length, blank = L.filter((q, j) => q.some((x, i) => !x[0] && L.slice(0, j).some((p) => p[i] && p[i][0]))).length /* 1度出た後に消えたコマ */, wait = L.filter((q) => q.some((x) => !x[0])).length - blank; if (blank) bad++;
+        for (let i = 0; i < L[0].length; i++) { const seq = []; for (const q of L) { const k = q[i] ? q[i].join('/') : '無し'; const e = seq[seq.length - 1]; if (e && e[0] === k) e[1]++; else seq.push([k, 1]); } console.log(`${tag} ${i + 1}体目(出ている/武器/高さ/足もと/まん中・コマ数): ${seq.map((e) => e.join('×')).join(' → ')}`); } console.log(`${tag} 開く時: ${L.length}コマ・出るまで ${wait}コマ・出た後に消えた ${blank}コマ`); return;
+      }
       await click('[data-rhythm-mode-hub]'); await page.waitForSelector('[data-rhythm-hub]', { timeout: 15000 }); await page.waitForTimeout(700); await close(); await click('[data-rhythm-hub-intro-ok]').catch(() => {});
+      if (opt('--css')) await page.addStyleTag({ content: opt('--css') });
       if (SCENES.includes('hub')) { await ready(HUB); await shot('hub'); if (has('--row')) { await page.evaluate(() => document.querySelector('[data-rhythm-hub-party]').classList.remove('armed')); await page.waitForTimeout(200); await shot('hub-row'); await page.evaluate(() => document.querySelector('[data-rhythm-hub-party]').classList.add('armed')); } }
       if (SCENES.includes('gear') || SCENES.includes('swap')) {
         await click('[data-rhythm-hub-gear]'); await page.waitForSelector('[data-beat-quest-gear="loadout"]', { timeout: 15000 });

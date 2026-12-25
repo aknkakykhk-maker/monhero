@@ -2793,7 +2793,7 @@ const BeatQuestAnchoredBodyImage = ({ anchor, className, src, style, scale, mirr
   React.useLayoutEffect(() => {
     const img = ref.current;
     const adjust = () => {
-      const [x, y] = beatQuestBodyArtOffset(anchor, scale, img.clientWidth, img.clientHeight, img.naturalWidth, img.naturalHeight, mirrored);
+      const [x, y] = beatQuestBodyArtOffset(anchor, scale, img.clientWidth, img.clientHeight, img.naturalWidth || (scale ? 1 : 0), img.naturalHeight || (scale ? 1 : 0), mirrored); // 焼いた絵(scale がある)は正方形なので、読み終える前から正しい所へ置く
       const next = `${x.toFixed(2)}px ${y.toFixed(2)}px`;
       // transform や当たり判定の演出には手を入れない。大きさ・絵が変わった時だけ更新する。
       if (img.style.translate !== next) img.style.translate = next;
@@ -2905,7 +2905,7 @@ const BeatQuestBakedArt = ({ kind, m, size, className, style, centered, mirrored
     if (beatQuestArtDone.has(key)) { const u = beatQuestArtDone.get(key), put = () => { if (alive) setGot({ key, url: u }); }; if (keep) void beatQuestArtOpen(u).then(put); else put(); return () => { alive = false; }; }
     void (async () => {
       const plain = async (at) => { const u = await beatQuestBakeArt(kind, sp, colors, size, before); if (alive) setGot({ key: at, url: u || null }); };
-      if (arm && dyed && !held && !beatQuestArtDone.has(look)) await plain(look); // 染めた子は、まず武器なしの絵を出す(空の枠のまま待たせない)
+      if (arm && !held && !beatQuestArtDone.has(look)) await plain(look); // まず武器なしの焼いた絵を出す(武器の絵ができるまで待たせない)
       if (!alive) return;
       const url = await beatQuestBakeArt(kind, sp, colors, size, before, arm);
       if (url && swap) await beatQuestArtOpen(url);
@@ -2917,7 +2917,7 @@ const BeatQuestBakedArt = ({ kind, m, size, className, style, centered, mirrored
   }, [key, waiting]);
   const url = mine || (keep ? keep.url : arm ? (got.key === look ? got.url : beatQuestArtDone.get(look)) : mine), armed = keep ? keep.arm : !!(mine && arm);
   React.useEffect(() => { last.current = url ? { look, url, arm: armed } : null; });
-  const fallback = url === null || !dyed ? (kind === 'face' ? beatQuestFaceSrc(sp) : before ? beatQuestBeforeSrc(sp) : beatQuestBeforeSrc(sp) ? monsterAfterArtUrl(sp, beatQuestStandSrc(sp)) : beatQuestStandSrc(sp)) : '';
+  const fallback = url === null || (!dyed && !arm) /* 武器を持つ子は、焼く前の元の絵を出さない(体の大きさが違い、替わる時に跳んで見える) */ ? (kind === 'face' ? beatQuestFaceSrc(sp) : before ? beatQuestBeforeSrc(sp) : beatQuestBeforeSrc(sp) ? monsterAfterArtUrl(sp, beatQuestStandSrc(sp)) : beatQuestStandSrc(sp)) : '';
   const src = url || fallback;
   const imgRef = React.useRef(null);
   const flashed = React.useRef('');
@@ -3010,7 +3010,9 @@ button.mhbh-boss{color:inherit;text-align:left;cursor:pointer}button.mhbh-boss:a
  [data-rhythm-hub]:not(.mhbh-wide) .mhbh-party.armed .mhbh-mem:not(.mid) .art{height:calc(100% - 89px - 22vw)}
  [data-rhythm-hub]:not(.mhbh-wide) .mhbh-party.armed .mhbh-mem:first-child .art{left:74%}
  [data-rhythm-hub]:not(.mhbh-wide) .mhbh-party.armed .mhbh-mem:last-child .art{left:40%}
- [data-rhythm-hub]:not(.mhbh-wide) .mhbh-party.armed .mhbh-mem.mid .art{width:125%;bottom:calc(88px + 24vw);height:calc(100% - 89px - 24vw)}
+ /* 奥の1体は手前の87%。足もとに影を置いて、道の上に立って見せる(社長 r1223-699)。少し右へ寄せ、左に持つ武器を手前の1体に隠さない */
+ [data-rhythm-hub]:not(.mhbh-wide) .mhbh-party.armed .mhbh-mem.mid .art{left:68%;width:108.75%;bottom:calc(74px + 24vw);height:calc((100% - 89px - 22vw) * .87)}
+ [data-rhythm-hub]:not(.mhbh-wide) .mhbh-party.armed .mhbh-mem.mid .sh{display:block;left:22%;right:-14%;bottom:calc(74px + 24vw - 9px);height:20px;opacity:1;background:radial-gradient(closest-side,rgba(18,22,34,.62),rgba(18,22,34,.42) 55%,transparent)!important;box-shadow:none}
 }
 .mhbh-mem.mid{z-index:1}
 .mhbh-mem.mid .art{width:185%;height:calc(92% - 74px)}
