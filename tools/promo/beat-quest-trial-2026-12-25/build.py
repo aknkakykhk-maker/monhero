@@ -41,16 +41,23 @@ for m in P['music']:
 env = np.abs(se).max(1); w = int(0.12 * SR); env = np.convolve(env, np.ones(w) / w, 'same'); duck = 1 - 0.3 * np.clip(env / 0.15, 0, 1); full = limit(mix * duck[:, None] + se)[:int(total / FPS * SR)]
 wav(OUT + '/soundtrack.wav', full); ff('-i', OUT + '/soundtrack.wav', '-c:a', 'aac', '-b:a', '256k', OUT + '/soundtrack.m4a')
 # 絵
+BOX = "split[a][b];[a]scale=270:480:force_original_aspect_ratio=increase,crop=270:480,boxblur=14:2,eq=brightness=-0.22,scale=1080:1920[c];[b]scale=1080:1920:force_original_aspect_ratio=decrease:flags=lanczos[f];[c][f]overlay=(W-w)/2:(H-h)*0.42"
+def wide(d, nm, f0):
+    r = subprocess.run(['ffprobe', '-v', 'error', '-show_entries', 'stream=width,height', '-of', 'csv=p=0', f'{d}/{nm}/f{f0:05d}.jpg'], capture_output=True, text=True).stdout.split(','); return int(r[0]) > int(r[1])
 def scene(x):
-    no, cuts, a0, n = x; parts = []
+    no, cuts, a0, n = x; parts = []; mixed = len({wide(d, nm, f0) for d, nm, f0, k in cuts if d != 'still'}) > 1   # 縦と横が混ざる場面は、横の方も縦の画面に置いてからつなぐ
     for i, (d, nm, f0, k) in enumerate(cuts):
         p = f'{OUT}/scenes/{no}-{i}.mkv'; enc = ['-c:v', 'libx264', '-preset', 'ultrafast', '-qp', '8', '-pix_fmt', 'yuv420p', '-r', '30']
-        if d == 'still': ff('-loop', '1', '-framerate', '30', '-i', nm, '-frames:v', str(k), '-vf', 'scale=1080:1920:force_original_aspect_ratio=increase:flags=lanczos,crop=1080:1920', *enc, p)
-        else: ff('-framerate', '30', '-start_number', str(f0), '-i', f'{d}/{nm}/f%05d.jpg', '-frames:v', str(k), '-vf', 'crop=trunc(iw/2)*2:trunc(ih/2)*2', *enc, p)
+        if d == 'still':   # 正方形のポスターは全体を見せ、まわりは同じ絵をぼかしてつなぐ。縦の絵は、ゆっくり寄る
+            w, h = map(int, subprocess.run(['ffprobe', '-v', 'error', '-show_entries', 'stream=width,height', '-of', 'csv=p=0', nm], capture_output=True, text=True).stdout.strip().split(','))
+            v = BOX.replace(',eq=brightness=-0.22', '').replace('0.42', '0.30') if w == h else 'scale=1080:1920' if 'poster' in nm.lower() else f"scale=2160:3840:flags=lanczos,zoompan=z='1+0.06*on/{k}':x='(iw-iw/zoom)/2':y='(ih-ih/zoom)/2':d=1:s=1080x1920:fps=30"
+            ff('-loop', '1', '-framerate', '30', '-i', nm, '-frames:v', str(k), '-vf', v, *enc, p)
+        else: ff('-framerate', '30', '-start_number', str(f0), '-i', f'{d}/{nm}/f%05d.jpg', '-frames:v', str(k), '-vf', BOX if mixed else 'crop=trunc(iw/2)*2:trunc(ih/2)*2', *enc, p)
         parts.append(p)
     open(f'{OUT}/scenes/{no}.txt', 'w').write(''.join(f"file '{os.path.abspath(p)}'\n" for p in parts)); o = f'{OUT}/scenes/{no}.mp4'
+    mb = min(14, round(18 * 8 / (n / FPS), 1))   # 1本20MB以下におさめる
     wav(f'{OUT}/scenes/{no}.wav', full[int(a0 / FPS * SR):int((a0 + n) / FPS * SR)])
-    ff('-f', 'concat', '-safe', '0', '-i', f'{OUT}/scenes/{no}.txt', '-i', f'{OUT}/scenes/{no}.wav', '-frames:v', str(n), '-c:v', 'libx264', '-preset', os.environ.get('PRESET', 'medium'), '-crf', '17', '-maxrate', '14M', '-bufsize', '28M', '-pix_fmt', 'yuv420p', '-r', '30', '-c:a', 'aac', '-b:a', '192k', '-movflags', '+faststart', o)
+    ff('-f', 'concat', '-safe', '0', '-i', f'{OUT}/scenes/{no}.txt', '-i', f'{OUT}/scenes/{no}.wav', '-frames:v', str(n), '-c:v', 'libx264', '-preset', os.environ.get('PRESET', 'medium'), '-crf', '17', '-maxrate', f'{mb}M', '-bufsize', f'{mb}M', '-pix_fmt', 'yuv420p', '-r', '30', '-c:a', 'aac', '-b:a', '192k', '-movflags', '+faststart', o)
     # 見本: 横の場面は、幅いっぱいに置いて、まわりはぼかした同じ絵
     ff('-i', o, '-filter_complex', "[0:v]scale=270:480:force_original_aspect_ratio=increase,crop=270:480,boxblur=14:2,eq=brightness=-0.22,scale=1080:1920[b];[0:v]scale=1080:1920:force_original_aspect_ratio=decrease:flags=lanczos[f];[b][f]overlay=(W-w)/2:(H-h)*0.42", '-an', '-c:v', 'libx264', '-preset', 'ultrafast', '-qp', '10', '-pix_fmt', 'yuv420p', f'{OUT}/scenes/{no}-m.mkv')
     for p in parts + [f'{OUT}/scenes/{no}.txt', f'{OUT}/scenes/{no}.wav']: os.remove(p)

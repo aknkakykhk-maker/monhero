@@ -12,7 +12,7 @@
 
 ## 1. できあがりの形
 
-- 縦 1080×1920・30コマ/秒・約120秒・H.264 と AAC・60MB 以下
+- 縦 1080×1920・30コマ/秒・約121秒・H.264 と AAC・60MB 以下
 - 素材は、場面ごとに長さを切りそろえてある。**番号の順にすき間なくつなぎ、`soundtrack.m4a` を頭から1本重ね、字を載せれば、できあがり**。場面の長さは変えない(曲と技の音がずれるため)
 - 素材の動画に入っている音は消し、音は `soundtrack.m4a` だけを使う
 
@@ -21,10 +21,11 @@
 素材の場所: https://github.com/aknkakykhk-maker/monhero/tree/claude/beat-quest-trailer-media-20261225/docs/promo/beat-quest-trial-trailer-2026-12-25
 
 - 場面の動画: https://github.com/aknkakykhk-maker/monhero/blob/claude/beat-quest-trailer-media-20261225/docs/promo/beat-quest-trial-trailer-2026-12-25/scenes/S01.mp4 〜 https://github.com/aknkakykhk-maker/monhero/blob/claude/beat-quest-trailer-media-20261225/docs/promo/beat-quest-trial-trailer-2026-12-25/scenes/S15.mp4(下の表の番号と同じ名前)
+- 並べた見本(字なし・小さい絵。つなぎ方と音の合わせ方の手本): https://github.com/aknkakykhk-maker/monhero/blob/claude/beat-quest-trailer-media-20261225/docs/promo/beat-quest-trial-trailer-2026-12-25/mihon.mp4
 - 通しの音: https://github.com/aknkakykhk-maker/monhero/blob/claude/beat-quest-trailer-media-20261225/docs/promo/beat-quest-trial-trailer-2026-12-25/soundtrack.m4a
 - ロゴ: https://github.com/aknkakykhk-maker/monhero/blob/claude/beat-quest-trailer-media-20261225/docs/promo/beat-quest-trial-trailer-2026-12-25/assets/logo.png (背景は透明)
-- ポスター: https://github.com/aknkakykhk-maker/monhero/blob/claude/beat-quest-trailer-media-20261225/docs/promo/beat-quest-trial-trailer-2026-12-25/assets/poster.jpg
-- 風車の丘の絵: https://github.com/aknkakykhk-maker/monhero/blob/claude/beat-quest-trailer-media-20261225/docs/promo/beat-quest-trial-trailer-2026-12-25/assets/bq_op_02_windmill.jpg
+- ポスター(手本。S15 に入っているので、置き直さなくてよい): https://github.com/aknkakykhk-maker/monhero/blob/claude/beat-quest-trailer-media-20261225/docs/promo/beat-quest-trial-trailer-2026-12-25/assets/poster.jpg
+- 風車の丘の絵(手本。S02 に入っている): https://github.com/aknkakykhk-maker/monhero/blob/claude/beat-quest-trailer-media-20261225/docs/promo/beat-quest-trial-trailer-2026-12-25/assets/bq_op_02_windmill.jpg
 
 ## 3. 場面の表
 
@@ -43,12 +44,13 @@
 | S11 | 62.4–70.4 | 8.0 | 演奏 → 3体のゲージが満タン | 横 | ゲージが、満タン | 全部必殺技でつ( `･ω･) |
 | S12 | 70.4–95.4 | 25.0 | 合体技。「中庭トリオ全速力」を長く、「ベロもちパチンコ」、「もちのり雷特急」 | 縦 | いっしょに撃つと、合体技 | BRAND NEW SKY(後ろの盛り上がり) |
 | S13 | 95.4–105.3 | 9.9 | 武器の技 → 装備の画面 | 縦 | 武器で、技が増える | 〃 |
-| S14 | 105.3–110.2 | 4.9 | 同じ戦いを、縦画面 → 横画面 | 縦→横 | 縦でも、横でも | 〃 |
-| S15 | 110.2–120.3 | 10.1 | ポスター | 縦 | ダウンロード不要。スマホのブラウザで。 / https://aknkakykhk-maker.github.io/monhero/ | 曲の終わり |
+| S14 | 105.3–110.5 | 5.2 | 同じ戦いを、縦画面 → 横画面 | 縦→横 | 縦でも、横でも | 〃 |
+| S15 | 110.5–120.6 | 10.1 | ポスター | 縦 | ダウンロード不要。スマホのブラウザで。 / https://aknkakykhk-maker.github.io/monhero/ | 曲の終わり |
 
 - 「縦」の場面は、画面いっぱいにそのまま置く
 - 「横」の場面は、横長の画面を**回さず・切らず**、幅いっぱい(1080×499)に、縦の真ん中より少し上へ置く。字はその上、曲名はその下。まわりは、同じ場面の素材をぼかして暗くした物か、濃い紺の1色
-- S02 は風車の丘の絵の上に、ロゴ・「体験版」・言葉を置く。S15 はポスター(正方形)を真ん中に置き、上下を同じ空と草原の色でつなぎ、下に字を置く
+- S02 は風車の丘の絵が入っている。その上に、ロゴ・「体験版」・言葉を置く(ロゴは空の所。風車にかけない)
+- S15 はポスターが縦の画面におさめて入っている。字は、その下の緑の所(上から 1400〜1800px)に置く。ポスターには何も重ねない
 
 ## 4. 字
 
@@ -78,7 +80,7 @@
 - 仕上げ: `tools/art-sources/promo/beat-quest-trial-2026-12-25/received/beat-quest-trial-trailer.mp4`
 - 同じ名前があれば上書きせず、`_v2` を付ける。この場所以外のファイルには触らない
 
-コミットの前に、自分で頭から最後まで見て確かめる事: 長さが約120秒 / 場面が15個全部ある / 音がずれていない / 字が切れていない・顔にかかっていない / 黒いコマが無い
+コミットの前に、自分で頭から最後まで見て確かめる事: 長さが約121秒 / 場面が15個全部ある / 音がずれていない / 字が切れていない・顔にかかっていない / 黒いコマが無い
 
 ## 7. 最後に: 引き継ぎ文
 
