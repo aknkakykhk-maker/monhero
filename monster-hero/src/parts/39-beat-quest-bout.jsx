@@ -50,9 +50,10 @@ const BEAT_QUEST_POWER_USE = {
 const BEAT_QUEST_BOUT_OWN = Object.freeze({
   Mocchi: ['beat-quest-mocchi', 'もんた もちき ガッチョ ガッチャー 超ガッチョ さくら吹雪 枝垂ざくら 宵闇ざくら ぺろりん ローリンモッチ 超ローリンモッチ もっちゃん もっさま もっさまん'.split(' ')],
   Mitarashi: ['beat-quest-mocchi', 'もんた もちき ガッチョ ガッチャー 超ガッチョ さくら吹雪 枝垂ざくら 宵闇ざくら ローリンモッチ 超ローリンモッチ もっちゃん もっさま もっさまん'.split(' ')], // ぺろりんは、口をあける絵が無いので今までのまま
+  Suezo: ['beat-quest-suezo', 'ツバはき しっぽアタック テレパシー かみつき キッス なめる 熱視線 ベロビンタ 歌う 食う 超熱視線'.split(' ')], // サイコキネシス・クロノキネシス・ラブインパクトは、今の演出のまま。テレポートは守りの技なので、この場面では出ない
 });
 const beatQuestBoutOwnFile = (v) => { const O = v && Object.hasOwn(BEAT_QUEST_BOUT_OWN, v[0]) ? BEAT_QUEST_BOUT_OWN[v[0]] : null; return O && v[1].startsWith(`bq:${v[0]}・`) ? O[0] : ''; };
-const beatQuestBoutBqLoad = (v) => msxFxLoadFile('beat-quest-foes').then((ok) => { const f = beatQuestBoutOwnFile(v); return f ? msxFxLoadMoves(v[0]).then(() => msxFxLoadFile(f)) : ok; /* もとの振り付けの部品を使うので、そちらを先に読む */ });
+const beatQuestBoutBqLoad = (v) => msxFxLoadFile('beat-quest-foes').then((ok) => { const f = beatQuestBoutOwnFile(v); return f ? msxFxLoadMoves(v[0]).then(() => msxFxLoadFile('beat-quest-kit')).then(() => msxFxLoadFile(f)) : ok; /* もとの振り付けと、共通の道具(beat-quest-kit.js)を先に読む */ });
 const beatQuestBoutLoad = (v) => Promise.all([msxFxLoadMoves(v[0]), v[1].startsWith('bq:') ? beatQuestBoutBqLoad(v) : null]).then((r) => { const row = msxFxMoveOf(v[0], v[1]); return row && row.sheets ? Promise.all(row.sheets.map((g) => beatQuestPowerLoad(g, BEAT_QUEST_POWER_USE[g]))).then(() => r) : r; });
 // 演奏でどれだけ防いだか → 守りの壁。2 みごとに受けた・1 受けた・0 割れる / null 壁を張っていない(応援の番など)
 const beatQuestFoeGuardLv = (last) => (last.pre ? null : last.rate >= 90 ? 2 : last.rate >= 60 ? 1 : 0);
