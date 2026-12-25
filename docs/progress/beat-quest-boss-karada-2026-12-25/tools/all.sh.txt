@@ -1,0 +1,4 @@
+#!/bin/bash
+# all.sh 出力 dpr 仕事の表 同時の数 [追加の引数]: 全コマを撮る
+S=/tmp/claude-0/s/076718954328/scratchpad; o=$1; dpr=$2; mkdir -p $S/$o; J=$3; P=$4; shift 4; X="$*"; export S o dpr X
+xargs -P $P -L1 -a $J bash -c 'SITE=$S/site/wip timeout 400 node $S/t/q.js --steps --dpr $dpr --size 844x390 --out $S/$o --eps $0 --tech $1 $X > $S/$o/log-$0-$RANDOM.txt 2>&1'

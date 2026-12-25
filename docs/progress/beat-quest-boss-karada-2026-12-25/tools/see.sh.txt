@@ -1,0 +1,3 @@
+#!/bin/bash
+# see.sh 出力.jpg 列 フォルダ コマ(当たりから)...
+o=$1;k=$2;d=$3;shift 3;t=$(mktemp -d /tmp/claude-0/s/SAGYOU/scratchpad/v/XXXX);h=$(python3 -c "import json,sys;print(round(json.load(open(sys.argv[1]+'/info.json'))['hit']/33.34))" "$d");for i in "$@";do cp "$d/$(printf %05d $((h+i))).jpg" $t/;done;python3 /tmp/claude-0/s/SAGYOU/scratchpad/t/sh.py $o $k $t

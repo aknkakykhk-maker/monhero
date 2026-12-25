@@ -1,0 +1,9 @@
+import glob
+from PIL import Image,ImageDraw,ImageFont
+F=lambda n:ImageFont.truetype('/usr/share/fonts/truetype/wqy/wqy-zenhei.ttc',n)
+L=[('第8話 黒弓の一閃','8-黒弓の一閃',18,500,190),('第4話 投げ飛ばし','4-投げ飛ばし',6,452,185),('第10話 竜巻アタック','10-竜巻アタック',11,640,205),('第1話 横綱回し蹴り','1-横綱回し蹴り',35,530,130),('第6話 帳面連続カード','6-帳面連続カード',39,708,200)]
+W,H,B=460,440,34;M=Image.new('RGB',(5*(W+6)+6,H+2*B+10),'#15111f');D=ImageDraw.Draw(M);D.text((10,5),'H 振り向く・回る時に、体が紙のように薄くなる(5技)',font=F(24),fill='#ffd76a')
+for c,(t,d,i,x,y) in enumerate(L):
+    m=Image.open(sorted(glob.glob(f'a/{d}/*.jpg'))[i]);s=m.width/844;w=290;h=w*H/W;X=6+c*(W+6)
+    M.paste(m.crop([int(v*s) for v in(x-w/2,y-h/2,x+w/2,y+h/2)]).resize((W,H),Image.LANCZOS),(X,B));D.rectangle((X,B+H,X+W-1,B+H+B-1),fill='#8e2430');D.text((X+8,B+H+5),t,font=F(21),fill='white')
+M.save('v/ichiran-5.jpg',quality=88);print(M.size)

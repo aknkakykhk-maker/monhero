@@ -1,0 +1,6 @@
+// lead.js : 第1章のボスの全部の技で、当たりの時刻・場面の長さ・音の時刻を、main の版と作業の版で本物の start から取って比べる
+const fs=require('fs'),cp=require('child_process'),S='/tmp/claude-0/s/SAGYOU/scratchpad/';let s=fs.readFileSync(S+'t/q.js','utf8');
+const a="const r = window.__st(o); window.__hit";if(!s.includes(a))throw 1;s=s.replace(a,"const r = window.__st(o); if (r) (window.__L = window.__L || []).push([r.hit, r.end, ...(r.se ? r.se.list.map((v) => Math.round(v[0])) : [])]); window.__hit");
+// 撮らずに、始まったら次の技へ
+const i=s.indexOf("      if (A.includes('--perf')) {");s=s.slice(0,i)+"      if (A.includes('--lead')) { await page.evaluate(([id, JUDGE]) => { window.__L = []; void beatQuestTurnDone({ judgments: JUDGE, fullCombo: false, cleared: true, precise: 12 }, { turn: true, techId: null }); }, [id, JUDGE]); await page.waitForFunction(() => window.__L.length, null, { timeout: 20000 }).catch(() => {}); console.log('LEAD ' + (sp || ep) + '|' + name + '|' + JSON.stringify(await page.evaluate(() => window.__L[0] || null))); continue; }\n"+s.slice(i);
+s=s.replace("if (A.includes('--video') || A.includes('--perf') || STEPS)","if (A.includes('--video') || A.includes('--perf') || A.includes('--lead') || STEPS)");fs.writeFileSync(S+'t/q-lead.js',s);
