@@ -159,6 +159,7 @@
 | `mh_friend_recent_v1` | object[] / `[]` | 最近いっしょに遊んだ人(`{id,name,at}`。新しい順・同じ人は1件・最大30人。端末だけに覚え、サーバーへは送らない。`friendsNormalizeRecent` を通す) |
 | `mh_friend_key_v1` | `{ v:1, id, key, ok, got }` / 無し | フレンドの書き込みに付ける、この端末の印(2026-12-25)。`id`=どのブリーダー番号の印か・`key`=16進64字・`ok`=登録が済んだ・`got`=登録の時に一緒に送った物の目印(短い印だけ。元の値は入らない)。引き継ぎとクラウドに一緒に入る。無い・壊れている・番号がちがう時は作り直し、使えない時は今までの道で動く([`FRIENDS.md`](FRIENDS.md)) |
 | `mh_friend_presence_show_v1` | boolean / `true` | 「いまの状態をフレンドに見せる」(2026-11-08)。`false` のときは friend_profiles の place を 'other'(ログイン中)にし、オート周回中・操作なしの分(records.au・records.im)も送らない |
+| `mh_friend_events_v1` | `{ v:1, id, bond, up, list }` / 無し | 自分の「最近のできごと」の控え(2026-12-25・公開の印 `friendEvents` が入の時だけ書く)。`id`=どのブリーダー番号の控えか・`bond`=見たことのある一番高い絆Lv(`-1`=まだ見ていない。最初の1回は覚えるだけ)・`up`=フレンドに見せる置き場に何か置いてあるかもしれない(1)・`list`=`[時刻(秒), 種類, …]` の並び(7日・曲3件+ほか5件まで)。`friendsNormalizeEventStore` を通す。引き継ぎとクラウドに一緒に入る。復元するセーブにこのキーが無い時は、端末の分を消す(戻した記録と比べて、前の達成を出し直さないため。`data/mhsave-backup.js`) |
 | `mh_friend_notes_v1` | object / `{}` | フレンドごとのメモ(フレンドのID→メモ。メモは12文字まで・最大200人ぶん。端末だけに覚え、サーバーへは送らない。`friendsNormalizeNotes` を通す) |
 | `mh_pending_room_link_v1` | object / `null` | 招待リンク(`?beatRoom=` / `?cardRoom=`)で開いたときの部屋 `{kind, code, at}`。URLの引数は読んだらすぐ消し、ここへ預けて、起動の流れ・はじめての案内が済んだHOMEで部屋へ入ったら消す。3時間たつと捨てる(`mhNormalizeRoomLink` を通す) |
 | `mh_restore_score_leftover_v1` | 文字列の配列 / `null` | 引き継ぎの復元で、バックアップに無くて端末に残ったスコアのキーの一覧。次の起動の縮め直し(`mh_battle_score_shrink_migrated_v1`)がこれを飛ばし、終わったら `null`(2026-12-22) |
