@@ -3175,6 +3175,7 @@ function MonsterHeroGame() {
   const friendLatestRef = useRef({});
   const friendPublishRef = useRef(0);
   const friendPublishDeferredRef = useRef(false);
+  const friendSendingRef = useRef(null);   // 送っている途中の1回(「見せる」の切り替えが、前の中身に後から上書きされないように待つ)
   const publishFriendProfile = useCallback(async () => {
     if (!friendsActive) return;
     if (friendsSongPlaying()) { friendPublishDeferredRef.current = true; return; }
@@ -3202,11 +3203,13 @@ function MonsterHeroGame() {
     // していることの中身(曲・WAVE・遠征の顔ぶれ)。r1223-594
     let now = null;
     try { now = latest.nowOf(); } catch (error) { now = null; }
-    await sbUpsertFriendProfile(id, friendsBuildSummary({
+    const sending = sbUpsertFriendProfile(id, friendsBuildSummary({
       place: friendsPlaceOfScreen(latest.gameState), masuMons: latest.masuMons,
       favoriteMasuId: latest.favoriteMasuId, playtime: playtimeRef.current,
       message: latest.profileMessage, records, auto, show, now,
     }));
+    friendSendingRef.current = sending;
+    await sending;
     // 端末ごとのプレイ時間(2台で遊ぶ人の合計を出すため)。表がまだ無ければ何もしない
     await sbUpsertFriendPlaytimeDevice(id, playtimeDeviceRef.current);
   }, [friendsActive]);
@@ -3237,6 +3240,14 @@ function MonsterHeroGame() {
     const timer = setTimeout(publishFriendProfile, wait);
     return () => clearTimeout(timer);
   }, [friendsActive, gameState, masuMons, favoriteMasuId, profileMessage, publishFriendProfile, friendSpotTick]);
+  // 「いまの状態をフレンドに見せる」を切り替えたら、すぐ1回送る(34-friends-api の friendsSetPresenceShow)
+  useEffect(() => {
+    if (!friendsActive || typeof window === 'undefined') return undefined;
+    let timer = null;
+    const onShow = () => { clearTimeout(timer); timer = setTimeout(async () => { try { await friendSendingRef.current; } catch (error) { /* 前の1回が失敗していても送る */ } publishFriendProfile(); }, FRIEND_PUBLISH_SHOW_MS); };
+    window.addEventListener('mh-friend-show', onShow);
+    return () => { clearTimeout(timer); window.removeEventListener('mh-friend-show', onShow); };
+  }, [friendsActive, publishFriendProfile]);
   // 曲が鳴っていて送らなかった分は、曲が終わってから送る(結果の画面が出そろうまで少し待つ)
   useEffect(() => {
     if (!friendsActive || typeof window === 'undefined') return undefined;

@@ -2722,8 +2722,8 @@ const beatQuestCanvasUrl = (c) => new Promise((ok) => {
 });
 // 焼く大きさの上限: 顔は 512・全身は 768(入口の立ち絵は画面の幅の半分近くに出る)
 // before … 変身前の姿の全身(フロリエル。戦いの場面で待機中に出す)。色は変身前の色(colors はそのときだけ変身前の色)
-const beatQuestArtKey = (kind, sp, colors, cssPx, before = false) => `${kind}${before ? ':before' : ''}|${sp}|${Math.max(16, Math.min(kind === 'face' ? 512 : 768, Math.round(cssPx * beatQuestArtDpr())))}|${(Array.isArray(colors) ? colors : []).map((c) => c || '').join(',')}`;
-const beatQuestBakeArt = (kind, sp, colors, cssPx, before = false) => {
+const beatQuestArtKey = (kind, sp, colors, cssPx, before = false, arm = null) => `${kind}${before ? ':before' : ''}|${sp}|${Math.max(16, Math.min(kind === 'face' ? 512 : 768, Math.round(cssPx * beatQuestArtDpr())))}|${(Array.isArray(colors) ? colors : []).map((c) => c || '').join(',')}${arm ? `|${arm.key}` : ''}`;
+const beatQuestBakeArt = (kind, sp, colors, cssPx, before = false, arm = null) => {
   const mon = typeof ALL_PLAYER_MONSTERS === 'object' && ALL_PLAYER_MONSTERS ? ALL_PLAYER_MONSTERS[sp] : null;
   if (!mon || !mon.imgUrl || typeof document === 'undefined' || typeof _bakeDyedMonsterCanvasRaw !== 'function') return Promise.resolve(null);
   // 変身前の姿がある子(フロリエル)は、ふだんの絵(imgUrl)が変身前。変身後(攻撃の間)だけ formAfterImgUrl を焼く。
@@ -2732,7 +2732,7 @@ const beatQuestBakeArt = (kind, sp, colors, cssPx, before = false) => {
   if (before && !hasForms) return Promise.resolve(null);
   const artSrc = kind === 'body' && hasForms && !before ? monsterAfterArtUrl(sp, mon.imgUrl) : mon.imgUrl;
   const dyeOf = (cs) => (hasForms && (before || kind === 'face') ? withMonsterBeforeColors([], cs) : cs);
-  const key = beatQuestArtKey(kind, sp, colors, cssPx, before);
+  const key = beatQuestArtKey(kind, sp, colors, cssPx, before, arm);
   const hit = beatQuestArtCache.get(key);
   if (hit) { beatQuestArtCache.delete(key); beatQuestArtCache.set(key, hit); return hit; }
   const side = Number(key.split('|')[2]);
@@ -2756,7 +2756,8 @@ const beatQuestBakeArt = (kind, sp, colors, cssPx, before = false) => {
       try { full.width = 0; full.height = 0; } catch (e) {}
       return ctx ? beatQuestCanvasUrl(out) : null;
     }
-    const full = typeof bakeDyedMonsterCanvas === 'function' ? await bakeDyedMonsterCanvas({ baseId: sp, src: artSrc, masuColors: dyeOf(cs), plainPlace: true }, side) : null;
+    let full = typeof bakeDyedMonsterCanvas === 'function' ? await bakeDyedMonsterCanvas({ baseId: sp, src: artSrc, masuColors: dyeOf(cs), plainPlace: true }, side) : null;
+    if (full && arm) full = await BEAT_QUEST_WIELD.onBody(full, arm, artSrc);
     return full ? beatQuestCanvasUrl(full) : null;
   };
   const p = beatQuestArtQueue.then(job).catch(() => null);
@@ -2887,14 +2888,15 @@ const BeatQuestBakedArt = ({ kind, m, size, className, style, centered, mirrored
   const before = !!beatQuestBeforeSrc(sp) && !(kind === 'body' && form === 'after');
   const beforeColors = useBeatQuestBeforeColors(m, before);
   const colors = before ? (beforeColors || []) : (m && Array.isArray(m.colors) ? m.colors : []);
-  const key = beatQuestArtKey(kind, sp, colors, size, before);
+  const arm = kind === 'body' && m && m.wield && typeof BEAT_QUEST_WIELD === 'object' ? BEAT_QUEST_WIELD.of(m) : null; // 戦いの間だけ、手に持った武器も同じ1枚に焼く
+  const key = beatQuestArtKey(kind, sp, colors, size, before, arm);
   const waiting = before && beforeColors === undefined; // 変身前の色を読んでいる間は焼かない(染めていない色を一瞬も見せない)
   const [got, setGot] = React.useState(() => ({ key, url: beatQuestArtDone.get(key) }));
   React.useEffect(() => {
     if (waiting) return undefined;
     let alive = true;
     if (beatQuestArtDone.has(key)) { setGot({ key, url: beatQuestArtDone.get(key) }); return undefined; }
-    beatQuestBakeArt(kind, sp, colors, size, before).then((url) => { if (alive) setGot({ key, url: url || null }); });
+    beatQuestBakeArt(kind, sp, colors, size, before, arm).then((url) => { if (alive) setGot({ key, url: url || null }); });
     return () => { alive = false; };
   }, [key, waiting]);
   const dyed = waiting || colors.some(Boolean);
@@ -2910,7 +2912,7 @@ const BeatQuestBakedArt = ({ kind, m, size, className, style, centered, mirrored
     beatQuestFormFlash(imgRef.current);
   }, [formFlash, formKey, !!src]);
   const formAttr = kind === 'body' && beatQuestBeforeSrc(sp) && form ? (before ? 'before' : 'after') : undefined;
-  if (kind === 'body' && centered && src) return <BeatQuestBodyImage sp={sp} src={src} className={className} style={style} baked={!!url} mirrored={mirrored} imgRef={imgRef} dataForm={formAttr} />;
+  if (kind === 'body' && centered && src) return <BeatQuestBodyImage sp={sp} src={src} className={className} style={url && arm && BEAT_QUEST_GRIP.has(sp) ? { ...style, scale: String(1 + BEAT_QUEST_GRIP_PAD * 2) } : style} baked={!!url} mirrored={mirrored} imgRef={imgRef} dataForm={formAttr} />;
   // 焼けるまでの空の枠も <img>(画面ごとの img の大きさの決まりがそのまま効き、焼けたときに位置がずれない)
   return <img ref={imgRef} data-form={formAttr} className={className} src={src || BEAT_QUEST_BLANK_IMG} alt="" draggable={false} style={style} />;
 };

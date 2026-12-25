@@ -2,6 +2,7 @@
 // 合体技の作り込んだ場面を、組み立てずに数秒で見る台(src/parts の今の中身をそのまま読む)
 //   node tools/mode/beat-quest-scene-preview.js d01 0,500,1000 --out <画像.jpg> [--size 390x844] [--kill]
 //   --zoom 5 … 時刻に見る所を足して、付け根や継ぎ目を大きく見る(例: 4300@0.3:0.55,5080@0.5:0.4。数は画面の左上からの割合。1マス 340 四方・社長 r1223-659)
+//   --nofilter … canvas の filter(ぼかし)が効かない端末(iPhone の Safari)の時の絵
 //   --lite … 重い端末の時の、粒を減らした絵 / --calm … 端末の「動きを減らす」の時の絵
 //   --film <出力.mp4> --talk … 台詞の窓も出し、言い終わるまで待つ(社長に見せる動画はこちら)
 //   --film <出力.mp4> [--from 0 --to 7700] … 場面を30コマ/秒の音つき動画にする(60秒くらい)/ --perf … 1コマを描く時間(CPU を4倍遅く。中央・遅い5%・重い所)
@@ -13,12 +14,13 @@ const OUT=path.resolve(opt('--out',id+'.jpg')),TMP=OUT+'.tmp.png';
 const strip=(f)=>{let s=fs.readFileSync(P+f,'utf8');return s;};
 let show=strip('39-beat-quest-ex-show.jsx');show=show.slice(0,show.indexOf('// 場面。log は'));let combo=strip('39-beat-quest-combo.jsx');combo=combo.slice(0,combo.indexOf('// ── 編み出した合体技と'));
 // 場面と体の部品は parts.json の並びから拾う(組を足しても、ここは直さない)
-const PJ=JSON.parse(strip('parts.json')),SCENES=['56-monsuc-boutfx-gl.jsx','56-monsuc-boutfx-tex.jsx',...(Array.isArray(PJ)?PJ:PJ.parts).map(x=>x.file).filter(f=>/^39-beat-quest-combo-(?!lines)/.test(f))];const code='const BATTLE_=0;'+strip('24-battle-fx-boost-sheets.jsx')+'\n'+show+'\n'+combo+'\n'+SCENES.map(strip).join('\n')+'\n'+strip('39-beat-quest-combo-lines.jsx');
+const PJ=JSON.parse(strip('parts.json')),SCENES=['56-monsuc-boutfx-gl.jsx','56-monsuc-boutfx-tex.jsx',...(Array.isArray(PJ)?PJ:PJ.parts).map(x=>x.file).filter(f=>/^39-beat-quest-(power-sheets|combo-(?!lines))/.test(f))];const code='const BATTLE_=0;'+strip('24-battle-fx-boost-sheets.jsx')+'\n'+show+'\n'+combo+'\n'+SCENES.map(strip).join('\n')+'\n'+strip('39-beat-quest-combo-lines.jsx');
 const IMG={Mocchi:'mocchi.png',Tiger:'tiger.PNG',Suezo:'suezo.png',Golem:'golem.png',Ham:'ham.png',Mitarashi:'mitarashi.png',KenshiMocchi:'kenshi-mocchi.png',Yggdrasil:'yggdrasil.png',MelWhip:'mel-whip.png',Ghost:'ghost.png',Spooky:'spooky.png',Mia:'mia.PNG',Dreamy:'dreamy.png'};
 const NAMES={Mocchi:'モッチー',Tiger:'ライガー',Suezo:'スエゾー',Golem:'ゴーレム',Ham:'ハム',Mitarashi:'ミタラシ',KenshiMocchi:'剣士モッチー',Yggdrasil:'ユグドラシル',MelWhip:'メルホイップ',Ghost:'ゴースト',Spooky:'スプーキー',Mia:'ミーア',Dreamy:'ドリーミィ'};
 const html=`<body style="margin:0;background:#222"><script>const beatQuestElOf=()=>'fire';const BEAT_QUEST_SE={master:0},beatQuestSeFile=x=>x;${code}
 // 台詞の窓(本物の画面と同じ場所と大きさ。句の切れ目で折り、行の頭に ! や 、 を置かない)
 const NAMES=${JSON.stringify(NAMES)};window.say=(g,row,W,H,wide)=>{const m=wide?W*.14:12,w=W-m*2,sp=Number.isInteger(row[0])?row[2]||NAMES[BEAT_QUEST_COMBOS.find(c=>BEAT_QUEST_COMBO_LINES[c.id][0].includes(row)).sps[row[0]]]:row[0]==='*'?'みんな':'',px=wide?17:19;g.save();g.font='900 '+px+'px sans-serif';g.textBaseline='middle';const L=[''];for(const c of row[1]){const q=L.length-1;if(g.measureText(L[q]+c).width>w-32){const m=/^(.{4,}[!?。、… ])([^!?。、… ].*)$/.exec(L[q]+c)||/^(.*)(.[!?。、…]+)$/.exec(L[q]+c)||[0,L[q],c];L[q]=m[1];L.push(m[2]);}else L[q]+=c;}const h=Math.max(wide?70:92,26+L.length*px*1.5),y=H-(wide?10:22)-h;g.fillStyle='#fff6dc';g.fillRect(m,y,w,h);g.fillStyle='#d8a24a';g.fillRect(m,y+h-4,w,4);if(sp){g.font='900 14px sans-serif';g.fillStyle='#7a4a1c';g.fillRect(m+12,y-14,g.measureText(sp).width+24,26);g.fillStyle='#fff';g.fillText(sp,m+24,y);}g.font='900 '+px+'px sans-serif';g.fillStyle='#2c1a0c';L.forEach((c,i)=>g.fillText(c,m+16,y+22+px*.7+i*px*1.5));g.restore();};
+${a.includes('--nofilter')?"Object.defineProperty(CanvasRenderingContext2D.prototype,'filter',{get(){return 'none'},set(){}});":''}
 window.go=async(id,times,W,H,kill,film,zoom=0)=>{const c=BEAT_QUEST_COMBOS.find(x=>x.id===id),IMG=${JSON.stringify(IMG)};window.fetch;
 const load=beatQuestExArt.load;const fitOf=async(src)=>{window.__src=src;return (await beatQuestExArt.foe({look:src}));};
 // 本物の画面と同じに、余白と大きさを変えて焼き直した絵を使う
