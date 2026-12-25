@@ -6,7 +6,7 @@
 const fs = require('fs'), path = require('path'), vm = require('vm'), ROOT = path.resolve(__dirname, '..', '..'), P = path.join(ROOT, 'monster-hero');
 const read = (f) => fs.readFileSync(path.join(P, 'src/parts', f), 'utf8');
 let ng = 0; const ok = (n, v, more = '') => { console.log(`${v ? 'OK' : 'NG'}: ${n}${v ? '' : ' — ' + more}`); if (!v) ng++; };
-const src = read('39-beat-quest-fx-se.jsx'), X = vm.runInNewContext(`${src}\n;({ BEAT_QUEST_SE, beatQuestSeFile, beatQuestSeHit, beatQuestFxSe, beatQuestBoutSeList, BEAT_QUEST_HIT_SE, beatQuestHitSeOf, beatQuestHitSeFiles, beatQuestHitSeList })`, { Math, Object, Set });
+const src = read('39-beat-quest-fx-se.jsx') + '\n' + read('39-beat-quest-hit-se.jsx'), X = vm.runInNewContext(`${src}\n;({ BEAT_QUEST_SE, beatQuestSeFile, beatQuestSeHit, beatQuestFxSe, beatQuestBoutSeList, BEAT_QUEST_HIT_SE, BEAT_QUEST_HIT_ROWS, beatQuestHitSeOf, beatQuestHitSeFiles, beatQuestHitSeList })`, { Math, Object, Set, Map, Number, String });
 const imp = read('24-battle-fx-boost-impact.jsx'), W = vm.runInNewContext(`(${imp.match(/const BATTLE_FX_BOOST_WHAT = Object\.freeze\((\{[\s\S]*?\n\})\);/)[1]})`);
 const kinds = new Set([...W.words.map((w) => w[1]).filter(Boolean), ...Object.values(W.act).map((a) => a[0])]), E = X.BEAT_QUEST_SE.elem;
 const miss = [...kinds].filter((k) => X.BEAT_QUEST_SE.kind[k] == null && !E[k]);
@@ -19,9 +19,9 @@ for (const k of kinds) for (const lv of [0, 1, 2, 3]) for (const n of [1, 2]) fo
 for (const t of [0, 1, 2, 3]) { const L = X.beatQuestBoutSeList({ hit: 800, multi: [0, 300] }, t, { ko: true, crit: true }); L.forEach(([, s]) => used.add(s)); if (L.length > 8 || !(L[0][0] < 800 && L[1][0] >= 800 && L[1][0] < 840)) late.push(`舞台${t}`); }
 bits.forEach((b) => used.add(X.beatQuestSeFile(`bit-${X.BEAT_QUEST_SE.bits[b]}`)));
 // 種類ごとの当たりの音: 表の種類に全部音がある・いちばん強い1発が1つだけ・当たりの瞬間に鳴る・守れた合図は技の音より後ろで小さい
-const H = X.BEAT_QUEST_HIT_SE, hitBad = []; for (const [key, [k]] of Object.entries(H.of)) { if (!H.kind[k]) { hitBad.push(key); continue; } const w = X.beatQuestHitSeOf(...key.split('/')); X.beatQuestHitSeFiles(w, true).forEach((s) => used.add(s));
-  for (const multi of [[0], [0, 138, 300], [0, 40, 80, 120, 600]]) for (const g of [null, 0, 1, 2]) { const L = X.beatQuestHitSeList({ hit: 800, multi }, w, g), tech = L.filter(([, s]) => /-h-/.test(s)), big = tech.filter(([, s]) => /-l\.mp3$/.test(s)), orb = L.filter(([, s]) => /-g-/.test(s)); if (big.length !== 1 || tech.some(([t]) => !multi.includes(t - 800)) || tech.some(([, s, db]) => !/-l\.mp3$/.test(s) && db >= big[0][2]) || (g === 1 || g === 2 ? !orb.length : orb.length) || orb.some(([t]) => multi.includes(t - 800))) hitBad.push(`${key} ${multi.length}発 守り${g}`); } }
-ok(`種類ごとの当たりの音(${Object.keys(H.of).length}技・${Object.keys(H.kind).length}種類)`, !hitBad.length, hitBad.slice(0, 5).join());
+const H = X.BEAT_QUEST_HIT_SE, hitBad = [], kindUsed = new Set(); for (const w of X.BEAT_QUEST_HIT_ROWS.values()) { if ([w.a, w.b, w.z].some((k) => k && !H.kind[k]) || !(w.w >= 1 && w.w <= 4)) { hitBad.push(w.id); continue; } [w.a, w.b, w.z].forEach((k) => k && kindUsed.add(k)); X.beatQuestHitSeFiles(w, true).forEach((s) => used.add(s));
+  for (const multi of [[0], [0, 138, 300], [0, 40, 80, 120, 600]]) for (const g of [null, 0, 1, 2]) { const L = X.beatQuestHitSeList({ hit: 800, multi }, w, g), tech = L.filter(([, s]) => /-h-/.test(s)), orb = L.filter(([, s]) => /-g-/.test(s)), most = Math.max(...tech.map((x) => x[2])); if (!tech.some(([t]) => t - 800 < 70) || tech.some(([t]) => !multi.includes(t - 800)) || tech.length > 7 || (g === 1 || g === 2 ? !orb.length : orb.length) || orb.some(([t, , db]) => multi.includes(t - 800) || db - 4 >= most)) hitBad.push(`${w.id} ${multi.length}発 守り${g}`); } }
+ok(`種類ごとの当たりの音(${X.BEAT_QUEST_HIT_ROWS.size}行・${kindUsed.size}種類)`, X.BEAT_QUEST_HIT_ROWS.size > 150 && kindUsed.size === Object.keys(H.kind).length && !hitBad.length, hitBad.slice(0, 5).join());
 const none = [...used].filter((s) => !fs.existsSync(path.join(P, s))), have = fs.readdirSync(path.join(P, 'audio')).filter((f) => f.startsWith('se-bq-')).map((f) => `audio/${f}`);
 ok(`鳴らす音 ${used.size}本のファイルが全部ある`, !none.length, none.join());
 ok('使わない音が残っていない', have.every((f) => used.has(f)), have.filter((f) => !used.has(f)).join());
