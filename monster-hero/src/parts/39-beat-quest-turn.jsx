@@ -2160,7 +2160,7 @@ const beatQuestTurnApply = (st0, perf, techId, act = null) => {
     };
     if (target === 'all') { const each = []; st.members.forEach((m, j) => { if (m.hp > 0) { const e = Math.round(hurtAt(j) / 3); each.push(e); hit(j, e); } }); hurt = each.length ? Math.round((each.reduce((n, v) => n + v, 0) / each.length) * 3) : 0; }
     if (target !== 'all') { aim = beatQuestFoeAim(st); hurt = hurtAt(aim); hit(aim, hurt); }
-    st.log.push({ k: 'foe', tech: t ? t.name : '', target, aim, rate: pre ? 0 : Math.round((story ? guarded : r) * 100), /* 物語は演奏中と同じ、敵の技を反映した防御の効き目。ほかは従来の記録 */ v: hurt, ...(p.jc && !pre ? { jc: p.jc } : {}), ...(drained ? { drained: true } : {}), ...(pre ? { pre } : {}), ...(wall > 1 ? { wall: true } : {}), ...(covered > 0 ? { cover: covered } : {}) });
+    st.log.push({ k: 'foe', tech: t ? t.name : '', target, aim, rate: pre ? 0 : Math.round((story ? guarded : r) * 100), /* 防御の効き目(壁の強さ・見た目の段に使う。画面の字には出さない) */ ...(pre ? {} : { q: Math.round(raw * 100) }), /* 叩いた成績(画面に出す・r1223-878) */ v: hurt, ...(p.jc && !pre ? { jc: p.jc } : {}), ...(drained ? { drained: true } : {}), ...(pre ? { pre } : {}), ...(wall > 1 ? { wall: true } : {}), ...(covered > 0 ? { cover: covered } : {}) });
     beatQuestFoeFxAfterTurn(st);
     if (st.armed) { const ev = beatQuestQuirkAfter(st, lesson.hpFloor); if (st.tl) beatQuestTalentFoeDone(st0, st, raw, !pre); beatQuestArmFoeDone(st); st.members.forEach((x) => beatQuestExGain(x, 'guard', raw)); if (quirk.say || ev.length) st.log[st.log.length - 1].quirk = [...(quirk.say ? [quirk.say] : []), ...ev]; }
   }
