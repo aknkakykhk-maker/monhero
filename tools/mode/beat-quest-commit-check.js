@@ -27,7 +27,8 @@ const CALLS = {
 {
   const files = fs.readdirSync(DIR).filter((f) => f.endsWith('.jsx')), code = (f) => fs.readFileSync(path.join(DIR, f), 'utf8').split('\n').map((l) => l.replace(/^\s*\/\/.*$/, '')), out = [], calls = new Set(), unknown = [];
   // 部品の外の書き込み。ここに足す前に、BEAT_QUEST_STORE.update で書けないかを考える
-  const FREE = [/^storeSet\(BEAT_QUEST_PLAY_KEY,/, /^storeSet\(BEAT_QUEST_STORY_KEY, next,/, /^storeSet\(BEAT_QUEST_TRAIN_INTRO_KEY,/, /^storeSet\(BEAT_QUEST_TUTORIAL_KEY,/, /^storeSet\(k, null\)/, /^storeSet\(k, v\),/, /^window\.storage\.set\(key, raw, false\)/, /^window\.localStorage\.setItem\(key, raw\)/];
+  //   PLAY(技の演出の3段)と WIELD_SEE(武器を見せるか)は、見た目だけの1つのキー。持ち物と一緒に書く物ではなく、記録を読む前の画面でも替えられるように、ここで書く
+  const FREE = [/^storeSet\(BEAT_QUEST_PLAY_KEY,/, /^storeSet\(BEAT_QUEST_WIELD_SEE_KEY, BEAT_QUEST_WIELD_SEE\.raw,/, /^storeSet\(BEAT_QUEST_STORY_KEY, next,/, /^storeSet\(BEAT_QUEST_TRAIN_INTRO_KEY,/, /^storeSet\(BEAT_QUEST_TUTORIAL_KEY,/, /^storeSet\(k, null\)/, /^storeSet\(k, v\),/, /^window\.storage\.set\(key, raw, false\)/, /^window\.localStorage\.setItem\(key, raw\)/];
   for (const f of files) {
     let top = ''; const mine = /^39-beat-quest|^80-screen-rhythm-quest/.test(f);
     code(f).forEach((l, i) => {

@@ -473,6 +473,10 @@ const BEAT_QUEST_GEAR_CSS = `
 .mhqg-hero .awk i.on{background:#fde047;border-color:#fde047}
 .mhqg-hero .go{position:absolute;right:8px;bottom:8px}
 .mhqg-hero .look{position:absolute;left:8px;bottom:8px;display:flex;gap:8px}
+.mhqg-hero .see{position:absolute;z-index:2;left:8px;top:6px;display:flex;flex-direction:column;align-items:flex-start;gap:4px;max-width:58%}.mhqg-hero .awk~.see{top:46px}
+.mhqg-hero .see small{flex:0 0 100%}.mhqg-hero .see small span{padding:0 6px;border-radius:8px;background:rgba(5,7,15,.8);color:#ebd6b8;font-size:11px;font-weight:700;line-height:18px}
+.mhqg-hero .see .lamp{max-width:104px;white-space:nowrap}.mhqg-hero .see .lamp>*{overflow:hidden;text-overflow:ellipsis}.mhqg-hero .see .lamp i{display:inline-block;box-sizing:border-box;width:12px;height:12px;margin-right:4px;vertical-align:-1.5px;border-radius:50%;background:#17120c;border:2px solid #826441}.mhqg-hero .see .lamp[aria-pressed=true]:not(:disabled) i{background:#fde047;border-color:#fff6c8}.mhqg-hero .see .lamp:disabled{opacity:.55}
+@media(orientation:portrait) and (max-width:340px){.mhqg-hero .see{flex-flow:row wrap}.mhqg-hero:has(>.see) .mon,.mhqg-hero:has(>.see) .mon:has(img[data-wield]){justify-content:flex-end;padding:0 26px 0 0}.mhqg-hero:has(>.see) .type{right:auto;left:92px;top:6px;height:18px;padding:0 6px;line-height:18px;font-size:10px}.mhqg-hero:has(>.see) .type b{margin-left:3px;font-size:11px}}
 .mhqg-hero.a1 .mon > *,.mhqg-hero.a2 .mon > *{filter:drop-shadow(0 0 2px #fde047) drop-shadow(0 0 7px rgba(253,224,71,.75))}
 .mhqg-hero.a2 .bg{filter:brightness(.6) saturate(1)}
 .mhqg-hero.a2::after{content:'';position:absolute;inset:0;pointer-events:none;background:repeating-conic-gradient(from 0deg at 50% 60%,rgba(253,224,71,.16) 0 10deg,transparent 10deg 30deg)}
@@ -1757,6 +1761,7 @@ const BeatQuestGearScreen = ({ st: stRaw, story, onBack, onLap = null }) => {
         <p className="type">{(BEAT_QUEST_ELEMENTS[beatQuestMemberStats(m).el] || {}).label || ''}<b className="num">Lv.{stats.lv}</b></p>
         {!pick && armsOn && st.farmOk && st.farm.exp > 0 && !beatQuestStarterLocked(st.starter) ? <><style>{BQQ_SHARE_CSS}</style><PlateButton thin className="bqq-share" data-beat-quest-share-open onClick={() => { setDiff(null); setView('share'); }}>{(BEAT_QUEST_ELEMENTS[beatQuestMemberStats(m).el] || {}).label || ''} Lv.{stats.lv}<small>分ける {st.farm.exp.toLocaleString()}</small></PlateButton></> : null}
         {pick || beatQuestTrialForm() ? null : <BeatQuestAwakePips aw={m.aw || 0} />}
+        {!pick && armsOn && BEAT_QUEST_WIELD.on() && BEAT_QUEST_GRIP.has(m.sp) ? <BeatQuestWieldSeeLamps m={m} name={m.name || beatQuestMonName(m.sp)} /> : null}
         {pick || beatQuestTrialForm() ? null : <ChipButton className="go" data-beat-quest-awake-open onClick={() => { setDiff(null); setView('awake'); }}>覚醒</ChipButton>}
         {/* 名前と染め(r1218-004「名前と染色はビートクエスト内でいつでも変えられる」)。保存はビートクエストの隊の look だけ(本編の mh_masu_mons は書かない) */}
         {pick || typeof beatQuestLookAsk !== 'function' ? null : <div className="look" data-beat-quest-gear-look-row>
