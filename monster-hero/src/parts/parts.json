@@ -422,6 +422,10 @@
       "role": "体験版の3体の武器の持ち方(r1223-638)。モッチーは手で握る・ライガーは口でくわえる・スエゾーは舌で巻く。子ごとの点 BEAT_QUEST_GRIP_KIDS・子×武器の直し BEAT_QUEST_GRIP_FORMS・足す部品を1度だけ焼く beatQuestGripParts・動き BEAT_QUEST_GRIP_MOVES・39-beat-quest-wield.jsx から呼ぶ口 BEAT_QUEST_GRIP。印は BEAT_QUEST_WIELD_RELEASE と同じで、切の間は何も描かない"
     },
     {
+      "file": "39-beat-quest-wield-hold.jsx",
+      "role": "技の動きの中でも、装備した武器を持つ(r1223-676・698)。ビートクエストだけの振り付け(data/bout-moves/beat-quest-*.js)が、動かした体の手・口・前足へ同じ武器を付ける口 BEAT_QUEST_HOLD と、体の技の「足もとへ置く・拾う」。印は BEAT_QUEST_WIELD_RELEASE と同じで、切の間は何も描かない"
+    },
+    {
       "file": "39-beat-quest-wield.jsx",
       "role": "ビートクエストの戦いのあいだ、武器を手に持つ見た目(r1223-598・599)。武器ごとの持ち方の表 BEAT_QUEST_WIELD_FORMS・子ごとの手の点 BEAT_QUEST_WIELD_KIDS・武器だけの1枚を1度だけ焼く beatQuestWieldBake・使う所から呼ぶ口 BEAT_QUEST_WIELD。印 BEAT_QUEST_WIELD_RELEASE が切の間は何も描かない。計算・保存には触れない"
     },

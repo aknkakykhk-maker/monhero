@@ -93,7 +93,7 @@ const BeatQuestExPanel = ({ b, list, spark, book, why, onFire, onCancel }) => {
   const hit = beatQuestComboFind(list.map((i) => b.members[i].sp)), known = hit && book && beatQuestComboFound(book, hit.c.id) ? hit.c : null, n = list.length, aid = !!hit && hit.c.kind === 'aid'; // サポートは、まだ編み出していなくても先に知らせる
   return (
     <div className="bqx-p" data-beat-quest-ex-panel={spark ? 'spark' : known ? 'combo' : 'ex'}>
-      <div className="head bqv-noted-head"><div><h3>EXを撃つ</h3></div><small style={{ display: 'block' }}>撃っても、このターンの技は使える</small></div>
+      <div className="head bqv-noted-head"><div><h3>EXを撃つ</h3></div><small style={{ display: 'block' }}>撃っても、このターンの技は使えます</small></div>
       <div className="wrap">
         <div className={`row n${n}`}>{list.map((i) => { const m = b.members[i], X = beatQuestExOf(m.sp); return <div key={i} className="one"><span className="pic"><BeatQuestSceneArt m={m} /></span><div><small>{m.name || beatQuestMonName(m.sp)}{m.xt ? <i> 真EX</i> : null}</small><b>{X.name}</b></div></div>; })}</div>
         {spark ? <i className="spark" aria-hidden="true" /> : null}
@@ -138,13 +138,13 @@ const BeatQuestComboList = ({ st, onBack }) => {
         <div className="mhqg-hd"><ScreenHead title="合体技" onBack={onBack} backLabel="装備へ" compact right={beatQuestGearHeadRight(null)} /></div>
         <div className="tabs">{[2, 3].map((n) => <button key={n} type="button" aria-pressed={size === n} onClick={() => setSize(n)}>{n}体<small>{got(n)}</small></button>)}</div>
         {book.locked ? <p className="none" role="alert">合体技の記録が読めません。記録を守るため、一覧は出していません。</p> : <div className="list" key={size}>
-          <p className="how" data-beat-quest-combo-how>2体か3体の EX をいっしょに撃つと、合体技が見つかる</p>
+          <p className="how" data-beat-quest-combo-how>2体か3体の EX をいっしょに撃つと、合体技が見つかります</p>
           {rows.map(({ c, s, fresh }) => { const on = s === 6, names = c.sps.map((sp) => beatQuestMonName(sp)).join('×'), show = s >= 3 ? c.sps : s === 2 ? c.sps.slice(0, 1) : [];
             return (
               <article key={c.id} className={`s${s}${on ? ' on' : ''}${fresh ? ' new' : ''}`} data-beat-quest-combo={c.id} data-step={s}>
                 {on ? <button type="button" className="pic" aria-label={`${c.name}を見る`} onClick={() => see(c)}>{show.map((sp) => <img key={sp} src={beatQuestMonImg(sp)} alt="" loading="lazy" draggable={false} />)}<span className="see">▶ 見る</span></button>
                   : <div className="pic" aria-hidden="true">{show.length ? show.map((sp) => <img key={sp} className={s >= 5 ? '' : 'dark'} src={beatQuestMonImg(sp)} alt="" loading="lazy" draggable={false} />) : <span className="q">?</span>}{fresh ? <span className="badge">見えてきた</span> : null}</div>}
-                <div className="tx"><b>{s >= 4 ? c.name : '? ? ?'}</b>{s >= 5 ? <BeatQuestComboKind c={c} /> : null}<p>{s >= 5 ? beatQuestComboSay(c) : s >= 1 ? c.hint : ''}</p><div className="ft"><span>{on ? names : s === 5 ? `${c.sps.length}体で撃てば、編み出せる` : ''}</span><span className="dia" aria-label={`見えてきた段 ${Math.min(5, s)}/5`}>{dia(s)}</span></div></div>
+                <div className="tx"><b>{s >= 4 ? c.name : '? ? ?'}</b>{s >= 5 ? <BeatQuestComboKind c={c} /> : null}<p>{s >= 5 ? beatQuestComboSay(c) : s >= 1 ? c.hint : ''}</p><div className="ft"><span>{on ? names : s === 5 ? `${c.sps.length}体で撃てば、編み出せます` : ''}</span><span className="dia" aria-label={`見えてきた段 ${Math.min(5, s)}/5`}>{dia(s)}</span></div></div>
               </article>
             ); })}
         </div>}

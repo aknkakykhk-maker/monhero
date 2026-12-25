@@ -1,0 +1,13 @@
+# tile.py 出力.jpg 時刻表 "モンスター:武器:技:見出し:ms,ms,ms,ms" … film9 で撮ったコマの並べ
+import json,sys
+from PIL import Image,ImageDraw,ImageFont
+S='/tmp/claude-0/s/057220016835/scratchpad/';F=ImageFont.truetype('/usr/share/fonts/truetype/wqy/wqy-zenhei.ttc',20);W=560;rows=[]
+for i,x in enumerate(sys.argv[2:],1):
+    sp,a,t,l,q=x.split(':');d=S+f'{__import__("os").environ.get("FD","f")}/{i}/{sp}-{t}/';I=json.load(open(d+'info.json'));q=[int(v) for v in q.split(',')]
+    ims=[Image.open(d+f"{min(I['frames']-1,max(0,round((I['hit']+v)/33.333))):05d}.jpg").convert('RGB') for v in q];h=round(ims[0].height*W/ims[0].width)
+    r=Image.new('RGB',((W+4)*len(q),h+28),'#201018');ImageDraw.Draw(r).text((8,2),l,font=F,fill='#ffe25c')
+    for j,im in enumerate(ims): r.paste(im.resize((W,h)),(j*(W+4),28))
+    rows.append(r)
+o=Image.new('RGB',(max(r.width for r in rows),sum(r.height for r in rows)));y=0
+for r in rows:o.paste(r,(0,y));y+=r.height
+o.save(sys.argv[1],quality=86);print(o.size)
