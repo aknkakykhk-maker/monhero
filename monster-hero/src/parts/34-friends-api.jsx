@@ -343,7 +343,8 @@ const friendsLoadKey = async (id, claim) => {
 // この番号の印。使えない時は ''
 const friendsKeyFor = async (idRaw, claim = false) => {
   const id = friendsSafeId(idRaw);
-  if (!id || typeof storeGet !== 'function' || typeof storeSet !== 'function') return '';
+  if (!id || typeof storeGet !== 'function' || typeof storeSet !== 'function' || typeof ensureBreederId !== 'function') return '';
+  if (friendsSafeId(await ensureBreederId()) !== id) return ''; // 印は、この端末の番号の分だけを用意する
   if (_friendKeyWait) await _friendKeyWait;
   const now = _friendKey;
   if (now.id === id && !claim && (now.state === 'ok' || now.state === 'taken' || now.state === 'off' || (now.state === 'none' && Date.now() - now.at < FRIEND_KEY_RETRY_MS))) return now.key;
@@ -420,12 +421,17 @@ const sbFindBreederIdByCode = async (rawCode) => {
 };
 
 // ---- 関係の読み込み ----
-const sbFetchFriendLinks = async (breederId) => {
+// 行をそのまま読む(人数を数える時は、こちらを使う)
+const friendsFetchRows = async (breederId) => {
   const id = friendsSafeId(breederId);
   if (!id) return [];
   const rows = await friendsRequest(
     `${FRIENDS_TABLE_LINKS}?select=*&or=(requester_id.eq.${id},target_id.eq.${id})&order=updated_at.desc&limit=300`);
-  const list = Array.isArray(rows) ? rows : [];
+  return Array.isArray(rows) ? rows : [];
+};
+// 自分の関係の行を読む
+const sbFetchFriendLinks = async (breederId) => {
+  const id = friendsSafeId(breederId), list = await friendsFetchRows(id);
   // お互いにブロックしている時、行に出るのは片方だけ。自分の分は印を付けて読み、ふつうの自分のブロックと同じに見せる(r1223-731)
   const hidden = list.filter((row) => row && row.status === FRIEND_STATUS.BLOCKED && row.blocked_by !== id);
   if (!hidden.length) return list;
@@ -483,7 +489,7 @@ const friendsGuard = async (fn) => {
 // 相手の承認済みの数(上限の判定用)。取れなければ判定しない(通す)
 const friendsAcceptedCountOf = async (id) => {
   try {
-    const rows = await sbFetchFriendLinks(id);
+    const rows = await friendsFetchRows(id);
     return friendsCountAccepted(id, rows);
   } catch (error) { return 0; }
 };

@@ -4,7 +4,7 @@
 // 見ること: ①関数がある環境では、申請・承認・ブロック・プロフィールの送信が関数を通り、表へじかに書かない。サーバーが中身を分けて置く環境では、フレンドだけに見える
 //   ②関数が無い・つながらない・保存できない・印が壊れている・ほかの端末で登録済み、のどれでも今までの道で動く
 //   ③引き継ぎ: 印ごと写る・印の無い古い控え・番号だけが入れ替わる、のどれでも、使える印を失わない  ④表へじかに書けなくなった後
-//   ⑤登録できない端末の一覧・招待  ⑦前から持っている物・ログインを一緒に送る・足りない物だけ送り直す・印が無くなった時  ⑧中身は2つの場所の両方に入る  ⑨お互いのブロック
+//   ⑤登録できない端末の一覧・招待  ⑦前から持っている物・ログインを一緒に送る・足りない物だけ送り直す・印が無くなった時  ⑧中身は2つの場所の両方に入る  ⑨お互いのブロック  ⑩印は、この端末の番号の分だけ
 //   ⑥本物の保存(25-storage.jsx)と本物の書き戻し(data/mhsave-backup.js)を通しても、登録した印が消えない
 'use strict';
 const fs = require('fs'), path = require('path'), vm = require('vm');
@@ -33,7 +33,7 @@ const device = (server, id, disk = {}, opt = {}) => {
     Object.assign(box, { window: { localStorage: opt.real, addEventListener() {}, dispatchEvent() {} }, document: { visibilityState: 'visible', addEventListener() {} }, CustomEvent: class {}, Event: class {} });
   }
   vm.createContext(box);
-  vm.runInContext(`${opt.real ? storageSource : ''}\n${source}\n;globalThis.__api = { sbSendFriendRequest, sbRespondFriendRequest, sbCancelFriendRequest, sbRemoveFriend, sbBlockFriendUser, sbUnblockFriendUser, sbUpsertFriendProfile, sbFetchFriendSummaries, sbFetchFriendLinks, sbFetchFriendRoster, sbSendRoomInvite, sbFetchRoomInvites, start: (id) => friendsKeyStart(id), group: friendsGroup, state: () => _friendKey.state };`, box);
+  vm.runInContext(`${opt.real ? storageSource : ''}\n${source}\n;globalThis.__api = { sbSendFriendRequest, sbRespondFriendRequest, sbCancelFriendRequest, sbRemoveFriend, sbBlockFriendUser, sbUnblockFriendUser, sbUpsertFriendProfile, sbFetchFriendSummaries, sbFetchFriendLinks, sbFetchFriendRoster, sbSendRoomInvite, sbFetchRoomInvites, start: (id) => friendsKeyStart(id), keyFor: friendsKeyFor, group: friendsGroup, state: () => _friendKey.state };`, box);
   const api = box.__api;
   return { ...api, start: () => api.start(id), id, disk, errors, saved: () => (disk[KEY] ? JSON.parse(disk[KEY]) : null), later: (ms) => { now += ms; },
     playing: (nw = ['s', 'songA', 'HARD']) => api.sbUpsertFriendProfile(id, { place: 'rhythmPlay', startedOn: null, playSeconds: 5, message: 'やあ', records: { v: 1 }, nw }),
@@ -220,6 +220,16 @@ const song = (view) => (view && view.records && view.records.nw ? view.records.n
       s.options.fail = 'friend_blocks_list'; const list = await q.sbFetchFriendLinks('userQ'); check('自分の分を読めなくても、一覧は今までどおり出る', list.length === 1 && list[0].blocked_by === 'userP');
     }
   }
+  for (const [name, both] of [['届いた申請を承認', false], ['お互いの申請で成立', true]]) for (const taken of [false, true]) { // ⑩ 印は、この端末の番号の分だけ
+    const s = createFakeFriendsServer({ rpc: true }); if (taken) await device(s, 'userA').start();
+    const me = device(s, 'userA'), them = device(s, 'userT', {}, { net: (url) => !/rpc/.test(url) }), third = device(s, 'userX'); await me.start(); await third.start();
+    await third.sbBlockFriendUser('userX', 'userT'); await them.sbSendFriendRequest('userT', 'userA'); const before = me.disk[KEY];
+    s.options.fail = 'friend_link_act'; const done = both ? await me.sbSendFriendRequest('userA', 'userT') : await me.sbRespondFriendRequest('userA', 'userT', 'accept'); s.options.fail = '';
+    const kept = me.disk[KEY] === before, again = device(s, 'userA', me.disk), t2 = device(s, 'userT', {}); const free = !s.keys.userT; await again.start(); await t2.start();
+    check(`フレンドが成立しても、端末の印とほかの番号の登録は動かない(${name}・${taken ? '登録できない端末' : '登録済みの端末'})`, done === 'accepted' && kept && free && again.state() === (taken ? 'taken' : 'ok') && t2.state() === 'ok', [done, kept, free, again.state(), t2.state()]);
+  }
+  { const s = createFakeFriendsServer({ rpc: true }), me = device(s, 'userA'); await me.start(); const before = me.disk[KEY], n = s.calls.rpc.length;
+    await me.keyFor('userT'); await me.keyFor('userT', true); check('自分でない番号を渡されても、印を用意しない', me.disk[KEY] === before && s.calls.rpc.length === n && !s.keys.userT && me.state() === 'ok'); }
   await wait(0);
   console.log(failed ? `\n${failed}件 NG` : '\nすべてOK'); process.exit(failed ? 1 : 0);
 })().catch((e) => { console.error(e); process.exit(1); });
