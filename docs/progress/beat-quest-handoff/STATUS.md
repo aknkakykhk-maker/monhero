@@ -1,8 +1,9 @@
 # モンヒロ｜いま何をしてる？
 
-06:10 JST 更新 · 12月26日
+06:50 JST 更新 · 12月26日
 
 ## 最新状況（以下の過去の記録より優先）
+- **06:50 JST 確認**：main `3e46c31d` [#10981 配信成功](https://github.com/aknkakykhk-maker/monhero/actions/runs/51850850769)。ビークエ縦横ボタンの検査を変更時に必須にし、実行上限で未実施の本数を記録する検査・道具だけの更新（実際のゲーム機能や公開印は不変）。新曲と無限回廊入口修正の束 [#10985](https://github.com/aknkakykhk-maker/monhero/pull/10985) は [#10984 の前後写真](https://github.com/aknkakykhk-maker/monhero/blob/3d304e396663cc7a40c2ce65ca406616bb43616b/docs/progress/dungeon-endless-rec-2026-12-26/before-after.webp) の社長OK待ち。低い画面を縦横ボタンで横にした際の「今週の最深」「今週の順位」の重なり、担当の6画面×5値の検査で重なり0、実機未確認。新曲は担当の審査OK報告あり、まだ配信されていない。#10979 小画面の演奏文字も写真OK待ち。窓口の新規依頼・返信・社長控えなし。ビークエの新難易度と紹介素材は未確認。
 - **06:10 JST 確認**：[#10978](https://github.com/aknkakykhk-maker/monhero/pull/10978) がmain `f5337bd2` に入り [Pages配信成功](https://github.com/aknkakykhk-maker/monhero/actions/runs/51846402361)。社長 r1223-900 OK の城地下・洞くつ・宿を公開中のダンジョン初級/中級、助手ライフ、モンサクのマスモンボックスでもWebPに切替（担当の119枚撮り比べ・468検査合格、実機未確認）。ビークエの低い地図の修行看板も社長 r1223-912 OK・main反映済み、横568は33×14px→重なりなし、縦320は45×7px→なし、地図高183px以上不変（担当測定）。ビークエ非公開。台帳 r1223-913 で第1章ボス技の名前を決定、未実装。新曲 [#10972](https://github.com/aknkakykhk-maker/monhero/pull/10972) はまだ開いている（BeatP500、HELL43、618ノーツという担当報告）。既定Anotherと自分で選んだAnotherは保存上区別不能、r1223-893に沿い現在Anotherだけ1回移行、他曲の設定を保持する方針。担当の移行検査あり、採用・配信未確認。音源・譜面はこの見回りで取得していない。小画面の字 [#10979](https://github.com/aknkakykhk-maker/monhero/pull/10979) は社長の写真OK待ち。窓口の新着依頼・返信・社長控えなし。
 - **05:50 JST 確認（未取り込み）**：main は `71c47a2c` のまま。新曲・タイトル初期曲 [#10972](https://github.com/aknkakykhk-maker/monhero/pull/10972)、公開中の背景3枚・非公開ビークエの低い地図看板・検査の束 [#10978](https://github.com/aknkakykhk-maker/monhero/pull/10978)、小画面の演奏文字 [#10979](https://github.com/aknkakykhk-maker/monhero/pull/10979) が開いている。いずれもmain反映・配信・実機確認はまだ。窓口の新着依頼・返信・社長控えなし。新難易度と紹介素材は未確認。
 - **大型アップデート／モンビー**：[#10661](https://github.com/aknkakykhk-maker/monhero/pull/10661) で新ホーム・モンサクβ4・助手3人・技演出・染色・SINGULARITY等の公開を実施済み。月蝕（固定）も維持。難易度再計算は #10629 の配信版。iPhone実機の性能・スコアによる再調整の新しい確定結果はまだなし。
