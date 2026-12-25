@@ -55,6 +55,19 @@ const CHANGELOG = [
     assistantNotice: { id:'update_notice_heroes_horizon_v1', type:'content' },
   },
   {
+    date: "2026-12-26 03:18", type:'fix', group:'assistant', minor:true, title:'ききのツインテールの、ちぎれた毛先を直しました', status:'new',
+    items:[
+      'ききのツインテールの絵で、髪の毛先がちぎれて見えていたのを直しました。',
+    ],
+  },
+  {
+    date: "2026-12-26 02:53", type:'fix', group:'battle', status:'new', releaseFlag:'expedition', helpId:'expedition', minor:true, title:'遠征の「おかえり!」の画面を直しました',
+    items:[
+      'もらった物の一部が、旅の記録の下に隠れることがありました。どの大きさの画面でも、全部見えるようにしました。',
+      '「どこで遊んだか」の絵が切れていたのを直し、「ほか」は「ホーム・助手ライフなど」に書きかえました。',
+    ],
+  },
+  {
     date: "2026-12-26 01:22", type:'fix', group:'ui', title:'図鑑の技が見づらかったのを直しました', status:'new',
     items:[
       'モンスター図鑑の「攻撃アクション」のモンヒロサクセスの技で、近くへ寄りすぎて相手が画面の外に出ることがありました。技の始めから終わりまで、2体とも見えるようにしました。',
