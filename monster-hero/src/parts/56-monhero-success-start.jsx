@@ -161,7 +161,7 @@ function MsxGutsNum({ n }) {
   const v = Math.round(Number(n)); if (!Number.isFinite(v) || v < 0) return null;
   let x = 0; const ds = String(v).split('').map((c) => { const at = x; x += (c === '1' ? 4 : 11) + 7.4; return [c, at]; }); const w = x - 7.4 + 10.8;
   const row = (stroke, sw) => <g fill="none" stroke={stroke} strokeWidth={sw} strokeLinejoin="round">{ds.map(([c, at], i) => <path key={i} d={MSX_GUTS_D[c]} transform={`translate(${at} 0)`}/>)}</g>;
-  return <span className="tg-g" data-tg-g={v} aria-hidden="true" style={{ position: 'absolute', right: '3%', bottom: '4%', height: 'var(--tgg,34%)', aspectRatio: `${w} / 24.8`, zIndex: 2, pointerEvents: 'none' }}><svg style={{ display: 'block', width: '100%', height: '100%' }} viewBox={`-5.4 -5.4 ${w} 24.8`} focusable="false"><g strokeLinecap="square">{row('#fff', 10)}</g>{row('#4a2a0c', 4.8)}</svg></span>;
+  return <span className="tg-g" data-tg-g={v} aria-hidden="true" style={{ position: 'absolute', right: '3%', bottom: '4%', height: 'var(--tgg,27%)', aspectRatio: `${w} / 24.8`, zIndex: 2, pointerEvents: 'none' }}><svg style={{ display: 'block', width: '100%', height: '100%' }} viewBox={`-5.4 -5.4 ${w} 24.8`} focusable="false"><g strokeLinecap="square">{row('#fff', 10)}</g>{row('#4a2a0c', 4.8)}</svg></span>;
 }
 function MsxSkillArt({ t, uid = '' }) {
   if (t && MSX_SKILL_ICONS.has(msxSkillIconPath(t.id))) return <><img className="tg-img" src={msxSkillIconPath(t.id)} alt="" draggable="false" loading="lazy"/><MsxGutsNum n={t.guts}/></>;

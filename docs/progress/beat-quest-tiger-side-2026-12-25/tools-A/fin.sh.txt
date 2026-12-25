@@ -1,0 +1,40 @@
+cd /tmp/claude-0/s/451919837990/scratchpad/k; export NODE_PATH=$(npm root -g)
+DY='[["p0,p1,p2,p3,p4,q0,q1,q2,e0,e1,e2,e3,e4,e5",[171,149,236],[68,178,87]],["f0,f1,f2,f3",[237,240,244],[195,78,20]],["g0,g1,g2,g3,h0,h1,h2,h3,h4",[213,167,80],[146,57,190]],["l0,l1,l2",[212,219,230],[28,130,190]],["d0,d1,d2",[212,219,230],[28,110,180]]]'
+sed -i "s/const m=h(C\[mid\]);for/const m=mid;for/" shot.js
+G='960 940 520 905'
+(node shot.js fa.jpg .48 bodyA stand,run,leap,claw 4 1240 1030 690 985 & node shot.js fb.jpg .48 bodyB stand,run,leap,claw 4 1240 1030 690 985 & DY="$DY" FACE=face-dye.json node shot.js da.jpg .4 bodyA run,claw 2 1240 1030 690 985 & DY="$DY" FACE=face-dye.json node shot.js db.jpg .4 bodyB run,claw 2 1240 1030 690 985 & BG='#ff00ff' node shot.js ma.jpg .48 bodyA run,claw 2 1240 1030 690 985 & BG='#ff00ff' node shot.js mb.jpg .48 bodyB run,claw 2 1240 1030 690 985 & wait)
+python3 - <<'P'
+from PIL import Image,ImageDraw,ImageFont
+ft=lambda n:ImageFont.truetype('/usr/share/fonts/truetype/wqy/wqy-zenhei.ttc',n)
+K='/tmp/claude-0/s/451919837990/scratchpad/k/';w,h=595,494;L=150
+M=Image.new('RGB',(L+w*4+18,70+(h+6)*3),'#1b1b22');g=ImageDraw.Draw(M);G='#6b8f5a'
+for i,t in enumerate(['立つ','走る','跳びかかる','ふり上げる']): g.text((L+i*(w+6)+230,16),t,font=ft(36),fill='#ffe25c')
+o=Image.open('/home/user/monhero/monster-hero/images/monsters/tiger.PNG').convert('RGBA').crop((240,140,1010,910));z=.48
+c=Image.new('RGB',(w,h),G);x=o.resize((int(770*z),int(770*z)),Image.LANCZOS);c.paste(x,(110,h-x.height-12),x);M.paste(c,(L,70));ImageDraw.Draw(M).text((L+14,70+h-44),'元の立ち絵',font=ft(28),fill='white')
+n=Image.open(K+'now.jpg');p=n.width//3;s=(754*z)/(280*1.6)/.95
+for i in range(3):
+    q=n.crop((i*p+0,40,(i+1)*p,n.height));q=q.resize((int(q.width*s*.95),int(q.height*s*.95)),Image.LANCZOS);c=Image.new('RGB',(w,h),G);c.paste(q,((w-q.width)//2-10,h-q.height+(10 if i<2 else 14)));M.paste(c,(L+(i+1)*(w+6),70))
+for r,(f,a,b) in enumerate([(None,'いまの','版'),('fa.jpg','A','横顔'),('fb.jpg','B','斜め前')]):
+    y=70+r*(h+6);g.text((16,y+190),a,font=ft(40 if r==0 else 72),fill='white');g.text((16,y+280),b,font=ft(38),fill='white')
+    if f:
+        im=Image.open(K+f)
+        for i in range(4): M.paste(im.crop((i*w,0,(i+1)*w,h)),(L+i*(w+6),y))
+M=M.resize((M.width*3//4,M.height*3//4),Image.LANCZOS);M.save(K+'10-yokomuki-an.jpg',quality=88);print(M.size)
+# 染めた色 と 本物の大きさ
+bg=Image.open('/home/user/monhero/monster-hero/images/ui/beat-quest-battle/battle-bg.png').convert('RGB').resize((1300,1275)).crop((0,560,1300,1160))
+def key(f,i,hh):
+    im=Image.open(K+f);im=im.crop((i*w,0,(i+1)*w,h)).convert('RGBA');px=im.load()
+    for yy in range(h):
+        for xx in range(w):
+            r_,g_,b_,_=px[xx,yy]
+            if min(r_,b_)-g_>110 and abs(r_-b_)<75: px[xx,yy]=(0,0,0,0)
+    im=im.crop((0,0,w,int(h*.958)));s=hh/(754*z);return im.resize((int(im.width*s),int(im.height*s)),Image.LANCZOS)
+D=Image.new('RGB',(1300,1130),'#1b1b22');gd=ImageDraw.Draw(D)
+for r,(f,t) in enumerate([('ma.jpg','A'),('mb.jpg','B')]):
+    for i in range(2): im=key(f,i,190);bg.paste(im,(20+r*640+i*310,560-im.height),im)
+    ImageDraw.Draw(bg).text((30+r*640,16),t+' 実際の画面のおよその大きさ',font=ft(26),fill='#fff',stroke_width=3,stroke_fill='#222')
+D.paste(bg,(0,0));gd.text((20,612),'染めた色(毛 緑・顔と胸 だいだい・耳 紫・足 青)  左2つ A / 右2つ B',font=ft(26),fill='#ffe25c')
+for r,f in enumerate(['da.jpg','db.jpg']):
+    im=Image.open(K+f);im=im.resize((646,int(im.height*646/im.width)),Image.LANCZOS);D.paste(im,(r*654,660))
+D.crop((0,0,1300,660+im.height)).save(K+'10-yokomuki-iro.jpg',quality=88)
+P

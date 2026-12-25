@@ -1130,7 +1130,7 @@ const MSX_CSS = `
 /* 覚えた技は右上に「✓」(明るさの差だけでは見分けにくかった。2026-11-21 r1119-033 育-147・育-174) */
 .msx .msx-md-tg .tc.got::after{content:"✓";position:absolute;right:2px;top:2px;z-index:2;width:14px;height:14px;border-radius:50%;background:#22c55e;color:#fff;font-size:10px;font-weight:900;line-height:14px;text-align:center;border:1px solid #052e16}
 /* 技の絵(資料の技アイコン・2026-11-15 社長 r1115-003): 升いっぱいに敷く。右下の消費ガッツは MsxGutsNum(.tg-g・r1223-813) */
-.msx-md-tg .tc .ti{--tgg:36%}.msx .msx-tpk .tc .ti{--tgg:34%}
+.msx-md-tg .tc .ti{--tgg:29%}.msx .msx-tpk .tc .ti{--tgg:27%}
 .msx-md-tg .tc .ti{position:absolute;inset:0;border-radius:6px;overflow:hidden;display:block}
 .msx-md-tg .tc .tg-img{display:block;width:100%;height:100%;object-fit:cover;pointer-events:none}
 .msx-md-tg .tc .g{right:2px;bottom:2px;min-width:20px;padding:0 3px;border-radius:5px;background:rgba(18,12,6,.86);text-align:center;line-height:13px;height:13px;z-index:2}
