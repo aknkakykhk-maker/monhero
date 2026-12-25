@@ -67,6 +67,7 @@ const BEAT_QUEST_BOUT_OWN = Object.freeze({
   Tiger: ['beat-quest-tiger', '体当たり ひっかき ワンツー かみつき コンビネーション 雷撃 超雷撃 雷撃コンボ 落雷共鳴 冷気弾 ブリザード 突き刺し 終狼咆哮 影撃 空中回転アタック ライジングブースト'.split(' ')],
   Mocchi: ['beat-quest-mocchi', 'もんた もちき ガッチョ ガッチャー 超ガッチョ さくら吹雪 枝垂ざくら 宵闇ざくら ぺろりん ローリンモッチ 超ローリンモッチ もっちゃん もっさま もっさまん'.split(' ')],
   Mitarashi: ['beat-quest-mocchi', 'もんた もちき ガッチョ ガッチャー 超ガッチョ さくら吹雪 枝垂ざくら 宵闇ざくら ローリンモッチ 超ローリンモッチ もっちゃん もっさま もっさまん'.split(' ')], // ぺろりんは、口をあける絵が無いので今までのまま
+  Suezo: ['beat-quest-suezo', 'ツバはき しっぽアタック テレパシー かみつき キッス なめる 熱視線 ベロビンタ 歌う 食う 超熱視線'.split(' ')], // サイコキネシス・クロノキネシス・ラブインパクトは、今の演出のまま。テレポートは守りの技なので、この場面では出ない
 });
 const beatQuestBoutOwnFile = (v) => { const O = v && Object.hasOwn(BEAT_QUEST_BOUT_OWN, v[0]) ? BEAT_QUEST_BOUT_OWN[v[0]] : null; return O && v[1].startsWith(`bq:${v[0]}・`) ? O[0] : ''; };
 const beatQuestBoutBqLoad = (v) => msxFxLoadFile('beat-quest-foes').then((ok) => { const f = beatQuestBoutOwnFile(v); return f ? Promise.all([msxFxLoadMoves(v[0]), msxFxLoadFile('beat-quest-kit')]).then(() => msxFxLoadFile(f)) : ok; /* もとの振り付けの部品と、共通の道具(beat-quest-kit.js)を使うので、そちらを先に読む */ });
