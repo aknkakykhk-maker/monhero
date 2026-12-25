@@ -236,6 +236,8 @@ const beatQuestAuraOf = (list, short = false, risen = '', hue = '', lag = 0) => 
       else { const o = V.at(V.od), u = msxEz(msxPr(q, 0, 140)) * out, z = 1.16 + 0.13 * msxO3(k / 60) * (1 - msxEz(msxPr(k, 180, 400))); p[0] = msxLp(p[0], z, u); p[1] = msxLp(p[1], o.x - 10, u); p[2] = msxLp(p[2], V.G - o.h * 0.6, u); }
       cm.sh = Math.max(X.team ? cm.sh * 0.5 : cm.sh, (X.team ? 9 : 15) * msxDec(k, 0, 300));
     },
+    // 効果を遅らせる技(lag)は、当てる間は後ろの仲間を消して、だれの技かをはっきり見せる。味方へ寄る時に戻す
+    mate: (V0) => (lag && lead.team && V0.hit && !V0.fin ? Math.max(1 - msxPr(V0.q, -420, 160), msxEz(msxPr(V0.q, Math.max(60, lag - skip - 160), 220))) : 1),
     // 足もとが光っている間は、影を薄くする(炎の技では、火の照り返しの上に影がにごって見えるので、技の始めから)
     shade: (V0, V = view(V0)) => (tone && V.hit ? 1 - 0.85 * msxEnv(V0.q, -500, lag + 900, 300, 300) : V.hit && lead.team ? 1 - 0.8 * msxEnv(V.q, 0, lead.end, 160, 380) : 1),
     // 光が映えるよう、効果の間だけ場を少し暗くする(白く光らせない)
