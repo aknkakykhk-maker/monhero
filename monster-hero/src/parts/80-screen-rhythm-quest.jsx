@@ -2274,7 +2274,9 @@ const BEAT_QUEST_MAP_CSS = `
 .mhbq-map .mhbq-train-compact label{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:800}
 .mhbq-map .mhbq-train-compact select{flex:1;min-width:0;min-height:44px;padding:0 6px;color:#fff5d9;background:#453d30;border:1px solid #c9bb96;border-radius:5px;font-size:13px}
 .mhbq-map .mhbq-train-compact>[data-beat-quest-map-go]{flex-shrink:0}
-@media(max-width:340px){.mhbq-map .mh-screen-head [data-screen-title]{font-size:14px;letter-spacing:-.4px}.mhbq-map:has(.mhbq-train-compact) .mhbq-map-area{min-height:150px!important}}
+@media(max-width:340px){.mhbq-map .mh-screen-head [data-screen-title]{font-size:14px;letter-spacing:-.4px}.mhbq-map:has(.mhbq-train-compact) .mhbq-map-area{min-height:150px!important}
+/* 修行の場を選んでいる間は、章の終わりの帯をしまう(話を選べば出る)。地図が低くなって、相棒が場所の札に重なるため */
+.mhbq-map:not(.mhbq-wide) .mhbq-train-compact>:is(.mhbq-map-cont,[data-beat-quest-trial-end]){display:none}}
 .mhbq-map .mhbq-train-compact .face.spot{width:44px;height:44px;flex-basis:44px}
 .mhbq-map-card .row{display:flex;align-items:center;gap:12px;min-width:0}
 .mhbq-map-card .room{flex-shrink:0;width:100%;justify-content:center;text-align:center;white-space:nowrap}
@@ -2523,7 +2525,7 @@ const BEAT_QUEST_TRAVEL_CSS = `
 .road-world .rt img.raw{object-fit:cover}.road-world .rt img.raw.g{filter:grayscale(.93) brightness(.72)}
 .road-world .rt img.back{animation:roadBack 1.35s cubic-bezier(.4,0,.3,1) both}
 @keyframes roadBack{from{clip-path:circle(0 at 42% 82%)}to{clip-path:circle(125% at 42% 82%)}}
-.road-pal{position:absolute;z-index:4;left:0;bottom:7%;width:112px;height:clamp(84px,27%,128px);margin-left:-56px;will-change:transform;transform-origin:50% 100%;pointer-events:none}
+.road-pal{position:absolute;z-index:4;left:0;bottom:7%;width:112px;height:clamp(84px,27%,128px);max-height:max(52px,calc(86% - 60px));/* 低い地図でも、話の札(上から7%・高さ52)の下に収める */margin-left:-56px;will-change:transform;transform-origin:50% 100%;pointer-events:none}
 .road-pal::before{content:'';position:absolute;left:14%;right:14%;bottom:-5px;height:14px;background:radial-gradient(50% 50%,#120a04b0,#120a0455 60%,transparent)}
 .road-pal .art{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:center bottom;filter:drop-shadow(-1px -1px 0 #fff8dcb8)}
 .road-world :is(.road-sign,.road-train,.road-end){position:absolute;z-index:3;min-height:52px;min-width:120px;max-width:190px;padding:7px 14px 9px;border:0 solid transparent;background:none;border-image:url('images/ui/beat-quest-battle/battle-btn.png') 24 fill / 12px / 0 stretch;color:#fff3d6;font-family:inherit;text-align:center;filter:drop-shadow(0 4px 3px #1a100899);transform:translateX(-50%)}
