@@ -1,0 +1,11 @@
+# cmp.py 出力.jpg "技=前の時刻,後の時刻" … : 前/後/炎撃を同じ大きさで並べる
+import sys,subprocess
+from PIL import Image,ImageDraw,ImageFont
+B='/tmp/claude-0/s/603793915606/scratchpad/b/';F=ImageFont.truetype('/usr/share/fonts/truetype/wqy/wqy-zenhei.ttc',30)
+def shot(t,q,own,sp='Mocchi'):
+    f=f'c_{own}_{t}.jpg';print(subprocess.run([B+'s.sh',f,t,str(q),f'own={own}','rank=3','z=0.9','cols=1','crop=0,0.1,1,0.66',f'sp={sp}'],capture_output=True,text=True).stdout[:60]);return Image.open(B+f).convert('RGB').crop((0,0,351,501))
+R=[a.split('=') for a in sys.argv[2:]];W,H=351,501;n=len(R)+1;M=Image.new('RGB',(n*(W+8)+60,2*(H+8)+50),'#15101c');g=ImageDraw.Draw(M)
+for i,(t,qs) in enumerate(R):
+    a,b=qs.split(',');x=60+i*(W+8);g.text((x+8,8),t,font=F,fill='#ffe25c');M.paste(shot(t,a,0),(x,50));M.paste(shot(t,b,1),(x,50+H+8))
+x=60+(n-1)*(W+8);g.text((x+8,50+H//2-40),'炎撃(物差し)',font=F,fill='#ff9a5c');M.paste(shot('炎撃',30,1,'Tiger'),(x,50+H//2))
+g.text((12,50+H//2),'前',font=F,fill='#fff');g.text((12,58+H+H//2),'後',font=F,fill='#fff');M.save(sys.argv[1],quality=90);print(M.size)
