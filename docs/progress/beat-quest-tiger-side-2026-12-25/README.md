@@ -1,5 +1,25 @@
 # ライガーの横向きの体の作り直し(2026-12-25・ビークエくん83 → 89)
 
+## ゲームの部品の使い方(社長 OK の体・r1223-748)
+
+体を描くのは `39-beat-quest-tiger-side.jsx`、走り・姿勢・場所は `39-beat-quest-combo-rig-run.jsx` の `beatQuestRunKit(K)`。**引数の形は前と同じ**なので、今ある場面は直さなくても新しい体になる(d01・d05・d10 で確かめた)。
+
+```js
+warm: (X, A) => [() => beatQuestRunBake(X, A.team[0].art, 'Tiger', 'cool')],  // 前と同じ。光の名前ごとに1回
+const { run, steps, at } = beatQuestRunKit(K);
+run(o, 'Tiger', x, 地面, h, ph, { look, skin, flip, rot, ghost, rider });       // 走り。ph 0〜1 が1周
+run(o, 'Tiger', x, 地面, h, 0, { pose: 'claw' });                              // 決めの姿勢
+run(o, 'Tiger', x, 地面, h, 0, { pose: ['crouch', 'leap', 0.4] });             // 2つの姿勢の間(0〜1)。数を書くと、その時の走りの形
+const { mouth, pawN, pawF, hindN, hindF, head, chest, back, tail } = at(o, 'Tiger', x, 地面, h, ph, 同じ物); // 画面での [横, 縦, 向き]
+```
+
+- 姿勢の名前: stand 立つ・roar 吠える・crouch 低く構える・brace 踏みとどまる・leap 跳びかかる・claw ふり上げる・clawMid ふり下ろす途中・clawDn ふり下ろした・punch 手前の前足で突く・punchF 奥の前足で突く・bite かみつく・biteIn かんだ後・ram 頭から体当たり・upper 切り上げる・howl 遠吠え・ball 丸まる
+- `look`: side(閉じる)・growl・roar・sulk(目をとじる)。姿勢を使う時は、書かなければ姿勢の口のまま
+- 口にくわえる武器は `at(…).mouth`、前足の爪は `pawN`(手前)・`pawF`(奥)。3つ目の数が、絵を回す向き。`flip: false` と `rot` も入った値
+- なくなった物: `coat`(要らなくなった)。`nod`・`legs` は前と同じ意味
+- 色は、染めた立ち絵の5か所(毛・胸・耳・足・しっぽの先)から取り、場面の光を掛ける
+- 試合の技(`beat-quest-tiger.js` の `poses`)の名前も前のまま(clawUp・punchN など)。中身が新しい形に替わる
+
 **★体は、`1-an.jpg` の A(横顔)に決まり**(社長 r1223-743「前のAがいいね。ただ斜めがおかしかった」)。直すのは、体が斜めになる「跳びかかる」「ふり上げる」の姿だけ。「立つ」「走る」の体・顔・釣り合いは変えない。ゲームの体(`39-beat-quest-combo-rig-run.jsx`)はまだ変えていない。
 
 それまでの言葉: r1223-728・729「横向きに違和感」/ r1223-734 形の手本 / r1223-739 A は「まだすこしへん」/ r1223-740 頭の上の金色は「垂れた耳の形」(A は初めから垂れた耳)。
