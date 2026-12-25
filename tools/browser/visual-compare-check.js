@@ -85,10 +85,10 @@ const fingerprint = (base, files) => {
   return h.digest('hex').slice(0, 16);
 };
 const readResult = () => { try { return JSON.parse(fs.readFileSync(RESULT, 'utf8')); } catch (e) { return null; } };
-// 大きさごとに分けて回した結果(--part)を1つにまとめる。全部の大きさがそろい、同じ中身を撮った時だけ使う
+// 大きさごとに分けて回した結果(--part)を1つにまとめる。全部の大きさがそろい、同じ中身を、画面を絞らずに撮った時(whole)だけ使う
 const readParts = () => {
-  const all = SIZES.map((z) => { try { return JSON.parse(fs.readFileSync(path.join(ROOT, 'tools', 'out', `visual-compare-${z.tag}`, 'result.json'), 'utf8')); } catch (e) { return null; } });
-  if (all.some((r) => !r || r.fingerprint !== (all[0] || {}).fingerprint)) return null;
+  const all = SIZES.map((z) => { try { return JSON.parse(fs.readFileSync(path.join(ROOT, 'tools', 'out', `visual-compare-${z.tag}`, 'result-partial.json'), 'utf8')); } catch (e) { return null; } });
+  if (all.some((r) => !r || !r.whole || r.fingerprint !== (all[0] || {}).fingerprint)) return null;
   const join = (k) => all.flatMap((r) => r[k] || []);
   return { ...all[0], parts: true, diffs: join('diffs'), missed: join('missed'), safeNew: join('safeNew'), skipped: all.every((r) => r.skipped), changelog: { issues: all.flatMap((r) => (r.changelog || {}).issues || []) } };
 };
@@ -607,7 +607,7 @@ const pool = async (jobs, n) => { let i = 0; await Promise.all(Array.from({ leng
   const safeOld = headOnly ? safeAll : safeAll.filter((h) => baseKeys.has(keyOf(h)));
   const headKeys = new Set(safeHits.head.map(keyOf));
   const safeFixed = headOnly ? [] : uniq(safeHits.base).filter((h) => !headKeys.has(keyOf(h))); // main にあって枝で消えた(直った)物
-  const result = { at: new Date().toISOString(), base: gitText(['rev-parse', '--short', base]), fingerprint: fp, partial, self, seconds, shots, recheck, diffs, missed: missedUniq, safeNew, safeOld, safeFixed, changelog: { same: logChanged, entries: logEntries.length, removed: logRemoved.length, ...fit } };
+  const result = { at: new Date().toISOString(), base: gitText(['rev-parse', '--short', base]), fingerprint: fp, partial, whole: !!PART && !only.length && !self && !headOnly && !has('--sizes'), self, seconds, shots, recheck, diffs, missed: missedUniq, safeNew, safeOld, safeFixed, changelog: { same: logChanged, entries: logEntries.length, removed: logRemoved.length, ...fit } };
   if (!partial) fs.writeFileSync(RESULT, JSON.stringify(result, null, 1));
   else fs.writeFileSync(path.join(OUT, 'result-partial.json'), JSON.stringify(result, null, 1));
 
