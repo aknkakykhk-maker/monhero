@@ -1,0 +1,17 @@
+# oto.py 技のフォルダの親 … 技ごとに「溜めの長さ(場面の始まり→当たり)」と音の並びを出し、あやしい物に ★ を付ける
+#  ★まとめ … 場面の始まりから100ミリ秒のうちに、違う音が3つ以上 / ★溜め短い … 溜めが250ミリ秒より短い / ★音なし / ★当たり無音 … 当たりの前後120ミリ秒に音が無い
+import sys,glob,json,os
+from collections import OrderedDict
+n=0; bad=0
+for f in sorted(glob.glob(sys.argv[1]+'/*/info.json')):
+    j=json.load(open(f)); n+=1; hit=j['hit']; on=j.get('on',0); se=[(t-hit,s,db) for t,s,db,*_ in j['se']]; w=hit-on; m=[]
+    if j['hit']<=-1e6 or hit==0: m.append('★当たりの時刻なし')
+    if not se: m.append('★音なし')
+    head=[x for x in se if x[0]<=-w+100]
+    if len({x[1] for x in head})>=3: m.append(f'★まとめ{len(head)}')
+    if w<250: m.append('★溜め短い')
+    if se and not any(abs(x[0])<=120 for x in se): m.append('★当たり無音')
+    if j.get('zero'): m.append(f"★0の字{j['zero']}")
+    bad+=bool(m)
+    print(os.path.basename(os.path.dirname(f)),f'溜め{w:.0f}ms 音{len(se)}',' '.join(m),'|',' '.join(f"{t:+.0f}:{os.path.basename(str(s)).split('.')[0]}" for t,s,_ in sorted(se)[:14]))
+print(f'{n}技・あやしい {bad}')

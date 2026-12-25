@@ -1,0 +1,9 @@
+844x390 Mocchi --reload-at 4
+568x320 Tiger --reload-at 6
+844x390 Suezo --reload-at 2
+390x844 Suezo --reload-at 4
+320x568 Mocchi --reload-at 6
+844x390 Tiger --reload-at 8
+568x320 Suezo
+568x320 Mocchi
+390x844 Tiger

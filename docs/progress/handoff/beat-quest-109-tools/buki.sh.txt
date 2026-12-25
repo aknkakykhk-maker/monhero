@@ -1,0 +1,5 @@
+#!/bin/bash
+# buki.sh 写しの名前 [大きさ] … 3体の武器の技を、時計を止めて撮る(1体を2つに分ける)。続けて oto.py で音の並びを見る
+W=${KIT_OUT:?}; export SITE=$W/snap-$1 NODE_PATH=$(npm root -g); z=${2:-844x390}; T=$(cd "$(dirname "$0")" && pwd)/toru.js; AT="-500,-300,-90,0,40,80,130,200,300,450,650,900"; o=$W/buki/$z; mkdir -p "$o"
+one(){ timeout 1200 node "$T" --steps --dpr 2 --size "$z" --at "$AT" --out "$o" --ally "$1" --arm "$2" > "$o/log-$1-${2%%,*}.txt" 2>&1; echo "終わり $1 $2 コード$? $(tail -1 "$o/log-$1-${2%%,*}.txt" | cut -c1-120)"; }
+for a in "Mocchi stick,hammer,bell,gauntlet,axe" "Mocchi sword,chakram,flute,spear,greatsword" "Tiger claw,katana,spear,chakram,dagger,sword" "Tiger greatsword,gauntlet,scythe,axe,bell" "Suezo whip,tome,staff,baton,flute,bell" "Suezo fan,spear,dagger,chakram,sword,hammer"; do while [ "$(jobs -rp | wc -l)" -ge "${JOBS:-2}" ]; do wait -n; done; one $a & done; wait
