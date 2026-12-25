@@ -43,7 +43,7 @@ const SEED = ({ sps, book }) => {
     page.on('console', (m) => { if (m.type() === 'error' && m.text().includes('[bqe]')) { bad++; console.log('  NG 場面 ' + m.text().slice(0, 300)); } });
     await page.route(/supabase\.co/, (r) => r.abort());
     const book = null;
-    await page.addInitScript(SEED, { sps, book });
+    await page.addInitScript(() => { window.__mhBeatQuestFull = true; }); await page.addInitScript(SEED, { sps, book });
     const click = (sel) => page.evaluate((s) => { const x = document.querySelector(s); if (!x) throw new Error('無い: ' + s); x.click(); }, sel);
     const closeAll = async () => { for (let i = 0; i < 24; i++) { const c = await page.evaluate(() => { const mine = (x) => !!x.closest('[data-rhythm-hub],[data-beat-quest],[data-beat-quest-gear],[data-rhythm-mode-select]'); const b = [...document.querySelectorAll('button')].find((x) => !mine(x) && x.offsetParent !== null && /^(確認|受け取る|閉じる|とじる|OK|あとで読む|スキップ)$/.test((x.innerText || x.getAttribute('aria-label') || '').trim())); if (b) b.click(); return !!b; }); if (!c) break; await page.waitForTimeout(300); } };
     const freeze = async () => { const t = Date.now(); await page.clock.install({ time: t }); await page.clock.pauseAt(t + 500); }; // 時計を止める(進めるのは runFor だけ)

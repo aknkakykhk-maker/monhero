@@ -61,7 +61,7 @@ const BEAT_QUEST_SCENE_D07 = Object.freeze({
     // スエゾー: 背中を向けて、道の先へ走って小さくなる。土ぼこりは、通った道に残る
     for (let i = 6; i >= 0; i--) { const v = (i + (T / 110) % 1) / 7, [px, py, ph] = at(t - v * 900); pic(`d7Dust${i % 2}`, px - ph * (0.12 + 0.15 * v), py - ph * (0.04 + 0.14 * v), ph * (0.34 + 0.4 * v), 0, { a: 0.8 * (1 - v), rot: i + v }); }
     { const st = Math.sin(T / 52), up = Math.abs(st) * sh * 0.2; K.shadow(sx, sh * 0.26, 0.3, sy); pic(beatQuestD07Side(X, su, 'im', tone(su, 'im')), sx + st * sh * 0.03, sy - sh * 0.5 - up, sh * 527 / 685, sh, { rot: 0.12 + 0.14 * st }); sweat(sx - sh * 0.1, sy - sh * 0.75 - up, sh); }
-    K.shadow(cx + M * 0.14, hh * 0.3, 0.45, y); hare(cx + M * 0.14, y, hh, { skin: 'warm', look: t < 4300 ? 'side' : late ? 'side' : 'gasp', flip: false, pose: { el: [0.06 * Math.sin(T / 260)], er: [-0.06 * Math.sin(T / 260)], head: [late ? 0.05 : 0] }, armL: { a: 0.3 }, armR: { a: late ? 0.9 : 0.35, curl: late ? 0.5 : 0 } }); if (t >= 4300 && !late) K.mark('!?', cx - M * 0.12, y - hh * 0.98, M * 0.15, { c: '#ffe04d', z: 1 });
+    K.shadow(cx + M * 0.14, hh * 0.3, 0.45, y); const wow = late ? beatQuestHamStartle(-1) : beatQuestHamStartle(t - 4300); hare(cx + M * 0.14, y - hh * wow.up, hh, { skin: 'warm', look: t < 4300 ? 'side' : late ? 'side' : 'gasp', flip: false, pose: { el: [0.06 * Math.sin(T / 260)], er: [-0.06 * Math.sin(T / 260)], head: [late ? 0.05 : 0], ...wow.pose }, armL: { a: 0.3 + 0.45 * wow.k, curl: 0.35 * wow.k }, armR: { a: late ? 0.9 : 0.35 + 0.4 * wow.k, curl: late ? 0.5 : 0.35 * wow.k } }); if (t >= 4300 && !late) K.mark('!?', cx - M * 0.12, y - hh * 0.98, M * 0.15, { c: '#ffe04d', z: 1 });
     if (t < 3730) K.fill('#ffffff', 0.8 * (1 - seg(t, 3650, 3730)));
   },
 });

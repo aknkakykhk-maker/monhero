@@ -620,7 +620,7 @@
     },
     {
       "file": "39-beat-quest-combo-rig-hamx.jsx",
-      "role": "作りかけ: d10 の場面から借りた、ハムの顔と後ろ姿(d10 が main に入ったら、このファイルは消す)"
+      "role": "ビートクエストの合体技で共通の、ハムの横を向いた顔と後ろ姿(d04・d07・d09・d10)"
     },
     {
       "file": "39-beat-quest-combo-s-d07.jsx",
@@ -651,6 +651,10 @@
       "role": "ビートクエストの合体技の場面 d09(ゴーレム + ハム)。流すのは 39-beat-quest-ex-show.jsx、表への登録は 39-beat-quest-combo-scene.jsx"
     },
     {
+      "file": "39-beat-quest-combo-s-d10.jsx",
+      "role": "ビートクエストの合体技の場面 d10「犬猿の仲」(ライガー + ハム)。流すのは 39-beat-quest-ex-show.jsx、表への登録は 39-beat-quest-combo-scene.jsx"
+    },
+    {
       "file": "39-beat-quest-combo-s-d15.jsx",
       "role": "ビートクエストの合体技の場面 d15(剣士モッチー + ミタラシ)。流すのは 39-beat-quest-ex-show.jsx、表への登録は 39-beat-quest-combo-scene.jsx"
     },
@@ -669,6 +673,10 @@
     {
       "file": "39-beat-quest-combo-s-d05.jsx",
       "role": "ビートクエストの合体技の場面 d05「稲妻ひとにらみ」。流すのは 39-beat-quest-ex-show.jsx、表への登録は 39-beat-quest-combo-scene.jsx"
+    },
+    {
+      "file": "39-beat-quest-combo-s-t01.jsx",
+      "role": "ビートクエストの合体技の場面 t01(モッチー + ライガー + スエゾー)。桜の草原・高い空・花びらの絵もここ"
     },
     {
       "file": "39-beat-quest-combo-s-t09.jsx",
