@@ -6,7 +6,10 @@
 | --- | --- |
 | `1-zengo.jpg` | 岩の手(大ハエタタキ・大でこぴん)・光線(親分大モッチ砲・ドクロビーム)・手形(超ガッチョ)の前後 |
 | `2-zengo-atari.jpg` | 当たりの星(どすこい瞬撃・コンビネーション2つ・広場のワンツー)の前後 |
-| `3-tate.jpg` | 縦390×844(後だけ) |
+| `3-tate.jpg` | 縦390×844(1・3の4技・後だけ) |
+| `4-zengo-kaminari.jpg` | 雷(ギガサンダー・自慢の雷撃コンボ・百雷の乱れ打ち・超雷撃・広場の落雷共鳴)の前後 |
+| `5-zengo-kuroi-tama.jpg` | 黒い玉(ビッグバン・コズミックバン)の前後 |
+| `6-tate.jpg` | 縦390×844(雷と黒い玉の4技・後だけ) |
 
 ## 作り(`monster-hero/data/bout-moves/beat-quest-foes.js` の「サクセスから借りている技の、絵だけを…」から下)
 
@@ -14,7 +17,8 @@
 - `pzHand` … ペザンテの岩の手。立ち絵のすねと前腕の岩の肌を面に貼り、火のひび・苔・花(立ち絵の左肩から切り出し)をのせる
 - `beam`・`hitBack`・`hitFront` に、青 B・赤 R・金 Y を足した。絵は `images/fx/battle/bq-power-beam?.webp`・`bq-power-starR.webp`(`node tools/mode/beat-quest-power-bake.js --what beamY,beamB,beamR,starR --inks Y,B,R`)
 - `stars([[時刻, 強さ, 横, 高さ, 色], …])` … 何度も当たる技の、当たりの星
-- 替える技の表は `39-beat-quest-bout.jsx` の `BEAT_QUEST_FOE_OWN`。ほかの敵と技の名前が同じ時は `BEAT_QUEST_FOE_SAME`
+- `lend` の `volt` … 元の折れ線の雷を、始まりと終わりはそのままで、焼いた雷(boltY・boltV)へ。`hole` … まっ黒な丸を、渦と星のある玉(`bqHole`)へ。味方と敵の体より後ろに描く。`smooth` … 角ばった弧と輪をなめらかに。`hue`(色の置きかえ)は、まだどの技でも使っていない
+- 替える技の表は `39-beat-quest-bout.jsx` の `BEAT_QUEST_FOE_OWN`。ほかの敵と技の名前が同じ時は `BEAT_QUEST_FOE_SAME`、元の振り付けをほかの種族から借りる時は `BEAT_QUEST_FOE_FROM`
 
 ## 変わった所
 

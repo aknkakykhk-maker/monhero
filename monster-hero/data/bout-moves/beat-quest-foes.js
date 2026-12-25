@@ -521,11 +521,35 @@
   };
 
   // ==== サクセスから借りている技の、絵だけをビートクエスト用に替える(動き・時刻・カメラは元の振り付けのまま。サクセスの見た目は変わらない) ====
+  // 点と点のあいだを、なめらかな曲線で3つに分ける
+  const round = (P) => { const n = P.length, shut = Math.hypot(P[0][0] - P[n - 1][0], P[0][1] - P[n - 1][1]) < 1, at = (i) => (shut ? P[(i + n - 1) % (n - 1)] : P[Math.max(0, Math.min(n - 1, i))]), O = []; for (let i = 0; i < n - 1; i++) { const a = at(i - 1), b = P[i], c = P[i + 1], d = at(i + 2); for (const t of [0, 1 / 3, 2 / 3]) O.push([0, 1].map((k) => 0.5 * (2 * b[k] + (c[k] - a[k]) * t + (2 * a[k] - 5 * b[k] + 4 * c[k] - d[k]) * t * t + (3 * b[k] - a[k] - 3 * c[k] + d[k]) * t * t * t))); } O.push(P[n - 1]); return O; };
+  // 焼いた雷(39-beat-quest-power-sheets.jsx の boltY・boltV)。元の折れ線の、始まりと終わりへ合わせて置く。形は、元の雷が形を替える時に一緒に替わる
+  // 空中で始まり空中で終わる雷もあるので、両端を細くとかす(四角い切り口を見せない)
+  const tips = ([w, h, f]) => [w, h, (x) => { f(x); x.save(); x.globalCompositeOperation = 'destination-in'; const cv = document.createElement('canvas'); cv.width = w; cv.height = h; const g = cv.getContext('2d'), e = h * 0.20, G = g.createLinearGradient(0, 0, 0, h); G.addColorStop(0, 'rgba(0,0,0,0)'); G.addColorStop(0.20, '#000'); G.addColorStop(0.80, '#000'); G.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = G; g.beginPath(); g.moveTo(w * 0.5, 0); g.quadraticCurveTo(w * 0.72, e * 0.5, w, e * 1.3); g.lineTo(w, h - e * 1.3); g.quadraticCurveTo(w * 0.72, h - e * 0.5, w * 0.5, h); g.quadraticCurveTo(w * 0.28, h - e * 0.5, 0, h - e * 1.3); g.lineTo(0, e * 1.3); g.quadraticCurveTo(w * 0.28, e * 0.5, w * 0.5, 0); g.fill(); x.drawImage(cv, 0, 0); x.restore(); }];
+  for (const k of 'YV') for (let i = 0; i < 2; i++) { T[`bqpBolt${k}${i}`] = tips(PWR(`pwBolt${k}${i}`, 148, 318)); T[`bqpArc${k}${i}`] = tips(PWR(`pwArc${k}${i}`, 78, 200)); } const VOLT_T = [0, 1].flatMap((i) => [`bqpBoltY${i}`, `bqpBoltV${i}`, `bqpArcY${i}`, `bqpArcV${i}`]);
+  const bolt = (c, im, P, w, a) => { const A = P[0], B = P[P.length - 1], L = Math.hypot(B[0] - A[0], B[1] - A[1]); if (L < 6 || a <= 0.01) return; const t = c.tint, k = (t >> 16 & 255) > (t & 255) ? 'V' : 'Y', h = Math.abs(Math.floor(P[2][0] * 3.1 + P[2][1] * 1.7)), big = w * 11 > L * 0.24, W = big ? Math.min(L * 0.62, Math.max(w * 12, L * 0.36)) : Math.max(w * 15, L * 0.30); c.save(); c.tint = 0; c.a *= a; c.translate((A[0] + B[0]) / 2, (A[1] + B[1]) / 2); c.rotate(Math.atan2(B[1] - A[1], B[0] - A[0]) - Math.PI / 2); if (h & 1) c.scale(-1, 1); im.call(c, `bqp${big ? 'Bolt' : 'Arc'}${k}${(h >> 1) % 2}`, -W / 2, -L * 0.58, W, L * 1.16); c.restore(); c.tint = t; };
+  // 黒い玉: 紫の星雲が渦をまき、小さな星が吸いこまれ、ふちが光る
+  T.bqHole = [320, 320, (x) => { const c = 160, R = 100, rg = (r0, r1, L) => { const g = x.createRadialGradient(c, c, r0, c, c, r1); L.forEach(([o, v]) => g.addColorStop(o, v)); return g; }; x.fillStyle = rg(R * 0.86, R * 1.58, [[0, 'rgba(255,120,220,.95)'], [0.18, 'rgba(214,92,255,.75)'], [0.5, 'rgba(110,50,220,.35)'], [1, 'rgba(70,20,180,0)']]); x.fillRect(0, 0, 320, 320); x.save(); x.beginPath(); x.arc(c, c, R, 0, TAU); x.clip(); x.fillStyle = rg(0, R, [[0, '#05010c'], [0.38, '#12052c'], [0.72, '#2c0c62'], [1, '#6a2ab4']]); x.fillRect(0, 0, 320, 320); x.globalCompositeOperation = 'lighter'; x.lineCap = 'round';
+    for (let i = 0; i < 46; i++) { const a0 = i * 2.4, r0 = R * (0.98 - 0.62 * H(i * 3)), l = 0.7 + 1.5 * H(i * 5), col = ['255,110,210', '130,90,255', '90,170,255'][i % 3]; for (let j = 0; j < 12; j++) { const u = j / 12, v = (j + 1) / 12, rr = (t) => r0 * (1 - 0.46 * t); x.strokeStyle = `rgba(${col},${(0.34 * Math.sin(Math.PI * (u + 0.04))).toFixed(3)})`; x.lineWidth = (1.5 + 6 * H(i * 7)) * (1 - 0.6 * u); x.beginPath(); x.moveTo(c + Math.cos(a0 + l * u) * rr(u), c + Math.sin(a0 + l * u) * rr(u)); x.lineTo(c + Math.cos(a0 + l * v) * rr(v), c + Math.sin(a0 + l * v) * rr(v)); x.stroke(); } }
+    for (let i = 0; i < 44; i++) { const a = H(i * 11) * TAU, d = R * (0.24 + 0.72 * H(i * 13)), z = 0.7 + 1.9 * H(i * 17) ** 3; x.fillStyle = `rgba(255,244,255,${0.5 + 0.5 * H(i)})`; x.beginPath(); x.arc(c + Math.cos(a) * d, c + Math.sin(a) * d, z, 0, TAU); x.fill(); } x.restore();
+    for (const [w, a, col] of [[13, 0.35, '255,90,210'], [6, 0.8, '255,170,240'], [2.6, 1, '255,246,255']]) for (let i = 0; i < 60; i++) { const an = i / 60 * TAU, k = 0.35 + 0.65 * (0.5 + 0.5 * Math.cos(an - 2.2)) ** 1.4; x.strokeStyle = `rgba(${col},${(a * k).toFixed(3)})`; x.lineWidth = w * (0.5 + 0.6 * k); x.beginPath(); x.arc(c, c, R, an, an + TAU / 60 + 0.02); x.stroke(); } }];
   // 元の振り付けの種族のファイルは後から読まれる事があるので、初めて使う時に組み立てる。map = { 元の絵: 替える絵 }・add = 上に足す部品・over = 替える項目・mute = 元の細い線と帯を描かない時刻(光線を替える時)
-  const lend = (name, fam, src, { map = {}, add = [], over = {}, mute = null } = {}) => Object.defineProperty(M, `bq:${name}`, { enumerable: false, configurable: true, get() {
-    const g = MSX_FX_MOVES[fam] && MSX_FX_MOVES[fam][src]; if (!g) return undefined; const K = (k) => map[k] || k;
-    const swap = (f) => f && ((c, S, q) => { const im = c.img, sz = c.size; c.img = (k, ...a) => im.call(c, K(k), ...a); c.size = (k) => sz.call(c, K(k)); const st = c.strip; if (mute && mute(q)) c.strip = () => {}; try { f(c, S, q); } finally { c.img = im; c.size = sz; c.strip = st; } });
-    const row = { ...g, ...over, p: [...g.p.map((o) => (Array.isArray(o) ? o : { ...o, names: undefined, t: msxFxTexIn(o).map(K), b: swap(o.b), f: swap(o.f) })), ...add] }; Object.defineProperty(M, `bq:${name}`, { value: row, enumerable: true, configurable: true }); return row; } });
+  //   smooth = 角ばった弧と輪をなめらかにする / volt = 折れ線の雷を、焼いた強い雷の絵へ / hole = まっ黒な丸を、渦と星のある黒い玉へ(味方と敵の体より後ろに描く)。数は、玉がしぼみ切る時刻/ hue = 色の置きかえ { 元の色: 替える色 }
+  const lend = (name, fam, src, { map = {}, add = [], over = {}, mute = null, smooth = false, volt = false, hole = false, hue = null } = {}) => Object.defineProperty(M, `bq:${name}`, { enumerable: false, configurable: true, get() {
+    const g = MSX_FX_MOVES[fam] && MSX_FX_MOVES[fam][src]; if (!g) return undefined; const K = (k) => map[k] || k, HUE = hue ? new Map(Object.entries(hue).map(([a, b]) => [msxFxTint(a), msxFxTint(b)])) : null, BLACK = msxFxTint('!#08020f'), PALE = msxFxTint('#ffd2f4');
+    // back = 体の後ろの面に、黒い玉だけを描く時
+    const swap = (f, back = false) => f && ((c, S, q) => { const im = c.img, sz = c.size, st = c.strip; let P0 = null, n = 0, w9 = 0; const tint = () => { if (HUE && HUE.has(c.tint)) c.tint = HUE.get(c.tint); };
+      c.size = (k) => sz.call(c, K(k)); c.img = (k, x, y, w, h, ...v) => {
+        if (hole) { const black = c.tint === BLACK, glow = k === 'orb' && !black && w > S.ah * 0.3 && q < hole; // 玉のまわりの光は、体の後ろの面で1回だけ
+          if (k === 'orb' && black) return; if (glow) { if (back && c.tint !== PALE) { c.a *= 0.55; im.call(c, k, x, y, w, h, ...v); } return; }
+          if (k === 'dot' && black) { if (back) { c.save(); c.tint = 0; c.translate(x + w / 2, y + h / 2); c.rotate(q / 420); im.call(c, 'bqHole', -w * 0.80, -w * 0.80, w * 1.6, w * 1.6); c.restore(); } return; } if (back) return; }
+        tint(); im.call(c, K(k), x, y, w, h, ...v); };
+      c.strip = (P, a, b, k, u = 1, v = u) => { if (back || (mute && mute(q))) return; tint();
+        if (volt && k === 'halo') { if (P === P0) { if (++n === 2) bolt(c, im, P, w9 / 6, u); return; } if (P.length >= 5 && a === b) { P0 = P; n = 1; w9 = a; return; } if (P.length === 4 && w9 && [1.7, 0.7].some((z) => Math.abs(a / w9 - z / 6) < 0.004)) return; }
+        st.call(c, smooth && P.length >= 5 ? round(P) : P, a, b, k, u, v); };
+      try { f(c, S, q); } finally { c.img = im; c.size = sz; c.strip = st; } });
+    const row = { ...g, ...over, p: [...g.p.map((o) => { if (Array.isArray(o)) return o; const b = swap(o.b), b2 = hole ? swap(o.f, true) : null; return { ...o, names: undefined, t: [...msxFxTexIn(o).map(K), ...(hole ? ['bqHole'] : []), ...(volt ? VOLT_T : [])], b: b2 ? (c, S, q) => { if (b) b(c, S, q); b2(c, S, q); } : b, f: swap(o.f) }; }), ...add] };
+    if (volt) row.power = [...new Set([...(row.power || []), 'boltY', 'boltV'])]; Object.defineProperty(M, `bq:${name}`, { value: row, enumerable: true, configurable: true }); return row; } });
 
   // ---- 大岩のペザンテ「大ハエタタキ」「大でこぴん」: 空から落ちる手・はじく手・くずれるかけらを、体と同じ岩(立ち絵の胸とすね)で焼く。形はサクセスの岩の手のまま ----
   // 面1枚: 立ち絵の岩の肌を貼り、向きの明るさをかけ、上のふちに照り・下のふちに影を入れる
@@ -602,4 +626,15 @@
   T.bqPalm = [220, 230, (x) => { x.save(); x.translate(110, 118); x.scale(1.62, 1.62); x.translate(-66, -70); const pad = (a, d, w, h, t) => { x.save(); x.translate(a, d); x.rotate(t); x.beginPath(); x.ellipse(0, 0, w * 0.80, h * 0.62, 0, 0, TAU); const g = x.createRadialGradient(-w * 0.25, -h * 0.25, 1, 0, 0, h * 0.72); g.addColorStop(0, '#ffffff'); g.addColorStop(0.55, '#ffe9f1'); g.addColorStop(1, '#ff9cc0'); x.fillStyle = g; x.fill(); x.lineWidth = 2.4; x.strokeStyle = '#c94a7c'; x.stroke(); x.beginPath(); x.ellipse(-w * 0.26, -h * 0.26, w * 0.20, h * 0.13, -0.4, 0, TAU); x.fillStyle = '#fff'; x.fill(); x.restore(); };
     x.shadowColor = 'rgba(255,40,120,.75)'; x.shadowBlur = 12; PADS.forEach((v) => pad(...v)); pad(66, 92, 46, 48, 0); x.restore(); }];
   lend('超ガッチョ', 'mocchi', '超ガッチョ', { map: { mochiCore: 'bqPalm' }, add: [stars([[0, 0.34, 0.1, 0.5, 'M'], [210, 0.32, -0.1, 0.4, 'M'], [388, 0.34, 0.1, 0.36, 'M'], [540, 0.34, -0.1, 0.5, 'M'], [726, 0.40, 0, 0.5, 'M'], [1010, 0.52, 0, 0.42], [1330, 0.60, 0, 0.6, 'M'], [1450, 0.72, 0, 0.1]])] });
+
+  // ---- 雷を、ライガーの雷撃と同じ焼いた絵へ ----
+  lend('ギガサンダー', 'pixie', 'ギガサンダー', { volt: true, smooth: true, add: [stars([[0, 0.40, 0, 0.8, 'V'], [170, 0.40, 0, 0.8], [400, 0.74, 0, 0.12]])] });
+  lend('自慢の雷撃コンボ', 'tiger', '雷撃コンボ', { volt: true, smooth: true, add: [stars([[0, 0.38, 0.1, 0.55], [120, 0.36, -0.1, 0.4, 'V'], [240, 0.38, 0.1, 0.6], [360, 0.42, -0.1, 0.5, 'V'], [690, 0.70, 0, 0.4]])] });
+  lend('超雷撃', 'tiger', '超雷撃', { volt: true, smooth: true, add: [stars([[0, 0.40, 0.1, 0.2], [330, 0.72, 0, 0.12]])] });
+  lend('広場の落雷共鳴', 'tiger', '落雷共鳴', { volt: true, smooth: true, add: [stars([[0, 0.38, 0, 0.4], [180, 0.38, 0, 0.4, 'V'], [360, 0.40, 0, 0.4], [860, 0.80, 0, 0.15]])] });
+  lend('百雷の乱れ打ち', 'tiger', '落雷共鳴', { volt: true, smooth: true, add: [stars([[0, 0.38, 0, 0.4], [180, 0.38, 0, 0.4, 'V'], [360, 0.40, 0, 0.4], [860, 0.80, 0, 0.15]])] });
+
+  // ---- 風車のロンド「ビッグバン」「コズミックバン」: まっ黒な丸を、渦と星のある黒い玉へ。輪もなめらかに ----
+  lend('ビッグバン', 'pixie', 'ビッグバン', { hole: 262, smooth: true, add: [stars([[560, 0.78, 0, 0.56, 'M']])] });
+  lend('コズミックバン', 'pixie', 'コズミックバン', { hole: 422, smooth: true, add: [stars([[720, 0.90, 0, 0.58, 'M']])] });
 })();
