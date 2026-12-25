@@ -258,11 +258,12 @@ const lastResort=(chart,audio,difficulty,{keepTapShare=false}={})=>{
   if(chart.typeCounts&&typeof chart.typeCounts==='object'){const tc={};for(const n of chart.notes)tc[n.type]=(tc[n.type]||0)+1;for(const k of Object.keys(chart.typeCounts))chart.typeCounts[k]=tc[k]||0;for(const k of Object.keys(tc))chart.typeCounts[k]=tc[k];}
   return {before,after:left.total,left:left.at.map(x=>`${fmt(x.t)} ${x.why}`).concat(left.sim?[`両手のシミュレートの押せない ${left.sim}`]:[]),
     actions:actions.sort((a,b)=>a.at-b.at).map(x=>({...x,at:Math.round(x.at)})),tapShare:+tapShare(chart.notes).toFixed(4)};};
-const uncrossMoved=chart=>{const HM=require('./rhythm-hand-model.js'),notes=chart.notes||[],holds=notes.filter(n=>n.type==='HOLD'),middle=((Number(chart.laneCount)===6?6:5)-1)/2;
+const uncrossMoved=chart=>{let removed=0;const HM=require('./rhythm-hand-model.js'),notes=chart.notes||[],holds=notes.filter(n=>n.type==='HOLD'),middle=((Number(chart.laneCount)===6?6:5)-1)/2;
   for(const note of notes){if(note.cross!==true)continue;
     const covering=holds.filter(h=>h.grid<note.grid&&note.grid<=h.grid+(Number(h.durationGrids)||0));if(covering.length!==1)continue;
     const holdLane=HM.noteTouchLane(covering[0]),noteLane=HM.noteTouchLane(note);
-    if(!(holdLane<=middle?noteLane<holdLane:noteLane>holdLane))delete note.cross;}};
+    if(!(holdLane<=middle?noteLane<holdLane:noteLane>holdLane)){delete note.cross;removed++;}}
+  return removed;};
 const finishAuthoring=(track,{dir=null,difficulties=['EASY','NORMAL','HARD','EXPERT','MASTER'],mode:modeArg=null,write=false,keepTapShare=false}={})=>{
   const modeMap=modeArg&&typeof modeArg==='object'?modeArg:null;
   if(modeArg&&!modeMap&&!FINISH_MODES.includes(modeArg))throw new Error(`--mode は ${FINISH_MODES.join(' / ')}`);
@@ -279,10 +280,11 @@ const finishAuthoring=(track,{dir=null,difficulties=['EASY','NORMAL','HARD','EXP
     if(moved)for(const n of notes){if(!(n.k==='t'||n.k==='f'))continue;const a=n.src.src;if(a.subLane!==n.sub){a.subLane=n.sub;a.lane=Math.floor(n.sub/2);}}
     // 2026-12-21(DEINOS PHAINEIN): 動かした結果、押さえている帯の外側でなくなった「クロス」は印だけ外す(交差していないのに印が残ると、
     //   rhythm-chart-v3-check の「クロスが押さえっぱなしの外側にある」が誤って落ちる)。位置・時刻・種類は変えない
-    if(moved)uncrossMoved(chart);
+    // 2026-12-26(HEROES' HORIZON): 手の仕上げより前の並べ直し(phraseLanes)でも外側でなくなるので、moved が0でも見る
+    const uncrossed=uncrossMoved(chart);
     // Rev.44: 位置の並べ直しで直らなかった所の最後の手段(ずらす → 抜く・MASTER のタップの割合)
     const last=lastResort(chart,audio,d,{keepTapShare});
-    if(moved||last.actions.length){
+    if(moved||uncrossed||last.actions.length){
       // 位置を動かしたので、横フリックの向きを付け直す(自動修正と同じ決め方・MASTER だけ向きを持つ)
       if(d==='MASTER')assignSideFlickDirs(chart.notes,audio.timing);
       if(write){chart.handFinish={mode,moved,lastResort:{actions:last.actions,left:last.left}};fs.writeFileSync(file,JSON.stringify(chart,null,1)+'\n');}}
