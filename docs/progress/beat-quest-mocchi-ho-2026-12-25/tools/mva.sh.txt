@@ -1,0 +1,2 @@
+#!/bin/bash
+SITE=/tmp/claude-0/s/974473064661/scratchpad/site/wip timeout 280 node /tmp/claude-0/s/974473064661/scratchpad/t/q.js --steps --dpr 1.5 --size 844x390 --out /tmp/claude-0/s/974473064661/scratchpad/mv --ally Mocchi --eps 1 "$@" > /tmp/claude-0/s/974473064661/scratchpad/mv/log-$RANDOM.txt 2>&1

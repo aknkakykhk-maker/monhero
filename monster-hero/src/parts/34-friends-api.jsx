@@ -946,6 +946,7 @@ const friendsSettleEvents = async (id, best) => {
 const friendsPutEvents = async (id, out) => {
   const mark = `${id}:${JSON.stringify(out)}`;
   if (mark === _friendEventsSent) return;
+  _friendEventsSent = ''; // 送り終えた時だけ覚える
   const { used } = await friendsWithKey(id, (key) => friendsRpc('friend_details_put', { p_id: id, p_key: key, p_part: 'ev', p_body: out.length ? { l: out } : null }));
   if (!used) return;
   _friendEventsSent = mark;

@@ -110,6 +110,17 @@ const restore = (disk, save) => {
     a.disk[SHOW] = 'false'; const clearing = a.sync(); await new Promise((r) => setTimeout(r, 20)); a.disk[SHOW] = 'true'; await a.song('songB', 'HARD', NO, C); const sending = a.sync(); await new Promise((r) => setTimeout(r, 20)); go(); await clearing; await sending;
     check('続けて切り替えても、控えと置き場がそろう', !!s.details.userA.ev && s.details.userA.ev.body.l.length === 1 && a.saved().up === 1, [s.details.userA, a.saved()]);
   }
+  { // ④-4 控えと置き場が、設定のとおりにそろう
+    const s = createFakeFriendsServer({ rpc: true }), a = device(s, 'userA'), b = device(s, 'userB'); await befriend(a, b);
+    const f = a.box.fetch; let cut = false; a.box.fetch = async (url, o) => { const r = await f(url, o); if (cut && /details_put/.test(url)) throw new TypeError('Failed to fetch'); return r; };
+    const seen = async () => ((await b.sbFetchFriendSummaries(['userA'])).userA.events || []).length;
+    a.disk[SHOW] = 'false'; await a.sync(); a.disk[SHOW] = 'true'; await a.song('songA', 'HARD', NO, C); cut = true; await a.sync(); cut = false;
+    a.disk[SHOW] = 'false'; await a.sync(); const n = a.puts.length; await a.sync(); await a.sync();
+    check('控えと置き場が、設定のとおりにそろう', !s.details.userA.ev && (await seen()) === 0 && a.saved().up === 0, [s.details.userA, a.saved()]);
+    check('そろった後は、送り直さない', a.puts.length === n, [n, a.puts.length]);
+    a.disk[SHOW] = 'true'; await a.song('songB', 'HARD', NO, C); await a.sync(); const m = a.puts.length; await a.sync();
+    check('入に戻した後の分は、1回だけ送る', (await seen()) === 1 && a.puts.length === m, [m, a.puts.length]);
+  }
   { // ⑤ ⑦
     const s = createFakeFriendsServer({ rpc: true }), a = device(s, 'userA'); await a.friendsKeyStart('userA');
     Object.assign(a.best, { bestBond: 42, bestBondMon: 'Tiger' }); await a.sync(); check('最初の1回は、いまの絆Lvを覚えるだけ', a.titles().length === 0 && a.saved().bond === 42, a.saved());
