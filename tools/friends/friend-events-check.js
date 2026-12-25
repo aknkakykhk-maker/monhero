@@ -95,6 +95,20 @@ const restore = (disk, save) => {
     await a.song('songC', 'HARD', NO, C); await a.sync(); check('入に戻した後の分からは出る', s.details.userA.ev.body.l.length === 1);
     a.box.window = { __mhSongPlaying: true }; const m = a.puts.length; await a.song('songD', 'HARD', NO, C); await a.sync(); check('曲が鳴っている間は送らない', a.puts.length === m); a.box.window = undefined;
   }
+  { // ④-2 端末の控えが「サーバーは空」と言っていても、切なら起動ごとに1回は消し直す(前の控えを戻した・別の端末で送った時)
+    const s = createFakeFriendsServer({ rpc: true }), a = device(s, 'userA'), b = device(s, 'userB'); await befriend(a, b); await a.sync(); const empty = a.disk[KEY];
+    check('空の控えは、消し終えた印になっている', JSON.parse(empty).up === 0, empty);
+    await a.song('songA', 'HARD', NO, C); await a.sync(); check('達成した分がサーバーにある', !!s.details.userA.ev);
+    const again = device(s, 'userA', { ...a.disk, [KEY]: empty, [SHOW]: 'false' }); await again.friendsKeyStart('userA'); await again.sync(); await again.sync();
+    check('前の控えを戻してから切にしても、サーバーから消える', !s.details.userA.ev && ((await b.sbFetchFriendSummaries(['userA'])).userA.events || []).length === 0, s.details.userA);
+    check('消し直すのは、起動ごとに1回だけ', again.puts.length === 1 && again.puts[0] === null && again.saved().up === 0, again.puts);
+  }
+  { // ④-3 消す通信の途中で入に戻して達成しても、「サーバーは空」の印を付けない
+    const s = createFakeFriendsServer({ rpc: true }), a = device(s, 'userA'), b = device(s, 'userB'); await befriend(a, b); await a.song('songA', 'HARD', NO, C); await a.sync();
+    const f = a.box.fetch; let go; const gate = new Promise((r) => { go = r; }); a.box.fetch = async (url, o) => { if (/details_put/.test(url)) await gate; return f(url, o); };
+    a.disk[SHOW] = 'false'; const clearing = a.sync(); await new Promise((r) => setTimeout(r, 20)); a.disk[SHOW] = 'true'; await a.song('songB', 'HARD', NO, C); const sending = a.sync(); await new Promise((r) => setTimeout(r, 20)); go(); await clearing; await sending;
+    check('消す通信の途中の達成も届き、置いてある印が残る', !!s.details.userA.ev && s.details.userA.ev.body.l.length === 1 && a.saved().up === 1, [s.details.userA, a.saved()]);
+  }
   { // ⑤ ⑦
     const s = createFakeFriendsServer({ rpc: true }), a = device(s, 'userA'); await a.friendsKeyStart('userA');
     Object.assign(a.best, { bestBond: 42, bestBondMon: 'Tiger' }); await a.sync(); check('最初の1回は、いまの絆Lvを覚えるだけ', a.titles().length === 0 && a.saved().bond === 42, a.saved());

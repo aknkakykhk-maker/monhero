@@ -929,7 +929,8 @@ const friendsNoteSong = (from, songId, difficultyId, befores, after) => {
 // 端末の控えを整えて、送る中身を返す(送る物も消す物も無い時は null)
 const friendsSettleEvents = async (id, best) => {
   const show = await friendsEventsShown(), raw = await storeGet(FRIEND_EVENTS_KEY, null), cur = friendsNormalizeEventStore(raw, id);
-  let next = show ? cur : { ...cur, list: [] };
+  // 切の時は、端末の印(up)が「空」でも、起動ごとに1回は消しに行く(前の控えを戻した・別の端末で送った分が残らないように)
+  let next = show ? cur : { ...cur, list: [], up: _friendEventsSent === `${id}:[]` ? cur.up : 1 };
   const lv = best && Number.isInteger(best.bestBond) ? best.bestBond : 0;
   if (lv > cur.bond && lv > 0) {
     const mile = friendsBondMile(lv);
@@ -948,7 +949,7 @@ const friendsPutEvents = async (id, out) => {
   if (!used) return;
   _friendEventsSent = mark;
   // 消し終えた印。送っているあいだに達成した分を消さないよう、読み直して書く
-  if (!out.length) await friendsEventsStore(async () => { const cur = friendsNormalizeEventStore(await storeGet(FRIEND_EVENTS_KEY, null), id); await storeSet(FRIEND_EVENTS_KEY, { ...cur, up: 0 }, false); });
+  if (!out.length) await friendsEventsStore(async () => { const cur = friendsNormalizeEventStore(await storeGet(FRIEND_EVENTS_KEY, null), id); if (!cur.list.length) await storeSet(FRIEND_EVENTS_KEY, { ...cur, up: 0 }, false); });
 };
 // いつもの知らせの後に呼ぶ。絆Lvの節目を見て、中身が変わった時と起動して最初の1回だけ送る。「見せる」が切なら、端末の分もサーバーの分も消す(消せなければ次の知らせでまた試す)
 const friendsSyncEvents = async (idRaw, best) => {
