@@ -108,6 +108,8 @@ const LOGIN_BONUS_DONE = Object.freeze({ currentDay: 1, lastGrantedPeriod: '9999
 const HOME_WINDOW_MARKS = Object.freeze({
   compensation: { mh_inherited_unique_level_compensation_v1: 'true', mh_inherited_unique_level_compensation_pending_v1: 'false', mh_masu_level_cap_compensation_notice_seen_v1: 'true' },
   login_bonus: { mh_login_bonus: JSON.stringify(LOGIN_BONUS_DONE) },
+  // 遠征の最初の案内と、HOME の吹き出し・NEW(2026-12-25)。案内そのものを見る検査は、先に { v: 1 } を入れておく(tools/run/expedition-tutorial-check.js)
+  expedition_tutorial: { mh_expedition_tutorial_v1: JSON.stringify({ v: 1, seen: true, opened: true, home: true }) },
   daily_advice: { mh_day_reset_20261107_v1: 'true' },   // 日付のほうは、ページの中で今日を作る(下)
 });
 const homeWindowScript = (except = []) => {

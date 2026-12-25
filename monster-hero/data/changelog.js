@@ -40,6 +40,13 @@
 //                            (公開の印の一覧 RELEASE_FLAGS には登録しない。登録の無い印は、いつも切として扱われる)
 const CHANGELOG = [
   {
+    date: "2026-12-25 17:35", type:'update', group:'battle', status:'new', releaseFlag:'expedition', helpId:'expedition', title:'遠征の始め方を、助手が案内します',
+    items:[
+      '遠征を初めて開くと、助手が、たまり方・ごほうびの選び方・受け取り方を順に案内します。最後のボタンで、そのまま「力だめし」を始められます。',
+      '遠征の画面の右上の「遊び方」を押すと、いつでも見返せます。',
+    ],
+  },
+  {
     date: "2026-12-25 16:48", type:'update', group:'other', title:'フレンドの「最近のできごと」が見えます', status:'new', releaseFlag:'friendEvents', helpId:'friends',
     assistantNotice:{ id:'update_notice_friend_events_v1', type:'content', onlyWhen:'friendShow', destination:'FRIENDS_SHOW', buttonLabel:'見せる設定を開く' },
     items:[
