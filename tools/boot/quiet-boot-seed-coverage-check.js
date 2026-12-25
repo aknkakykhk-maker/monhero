@@ -82,6 +82,7 @@ const HOME_WINDOWS = Object.freeze({
   CloudLinkTip: { seed: 'CLOUD_LINK_TIP_KEY' },
   CloudLinkAssistantTip: { seed: 'CLOUD_LINK_ASSISTANT_TIP_KEY' },
   XmasSpecialHomeGuide: { seed: 'XMAS_SPECIAL_HOME_NOTICE' },
+  ExpeditionHomeHint: { seed: 'EXPEDITION_TUTORIAL_KEY' },
   HomeUpdateGuideOverlay: { why: '更新履歴の告知。updateNoticeSeed が既読にする(告知を見る検査が eventStorySeed を使うので混ぜない)' },
   HomeScreen: { why: 'HOME そのもの(窓ではない)' },
   QuickAnywhereFloat: { why: 'いつも右上に出ている遠征の札(窓ではない。ほかのボタンにかかる時は、札のほうが隠れる)' },
