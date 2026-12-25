@@ -293,6 +293,7 @@ const OVERFLOW = () => {
       if (await clickSel('[data-rhythm-hub-intro-ok]')) { await page.waitForTimeout(500); continue; }
       if (await clickSel('[data-beat-quest-story-open]')) { await page.waitForTimeout(1500); continue; }
       if (await clickSel('[data-rhythm-hub-quest]')) { await page.waitForTimeout(1500); continue; }
+      if (await clickSel('[data-rhythm-hub-story]')) { await page.waitForTimeout(1500); continue; } // 体験版の入口には「今週のボス」の札が無い
     }
     // 話を終えたら地図へ戻るはず。周回の入口が自分で開いたら控えて、地図へ戻る(この道具は、クリアした話を押さない)
     if (scr === '周回の入口') { say(`  ★押していないのに周回の入口が開いた(クリア済み ${cleared.length})`); report.stuck.push(`周回の入口 ${cleared.length}`); await shot(`lap-after${cleared.length}`); await clickText('^← ?地図へ|^地図へ'); await page.waitForTimeout(1200); continue; }
