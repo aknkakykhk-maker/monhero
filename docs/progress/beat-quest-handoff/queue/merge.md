@@ -244,6 +244,7 @@
 | r1223-607 | ナヅケくん | claude/beat-quest-combo-rename-20261225 | 8edf250ae87e37669fa125b6aadbe778858df04d | 2026-12-25 09:34 | 2026-12-25 10:49 | 処理中 | [#10833](https://github.com/aknkakykhk-maker/monhero/pull/10833) | PR を出した。CI 待ち。写真は窓口 OK |
 | art-inbox-rules | シクミくん5 | claude/art-inbox-rules | d282ce483935e04760add4c7ffd3ae4f3092c3cb | 2026-12-25 09:37 | 2026-12-25 09:51 | マージ済み | [#10816](https://github.com/aknkakykhk-maker/monhero/pull/10816) | CI 全部成功・ミハリくん20 OK(d282ce483)。画面と動きの変わりなし【自動: 束 #10823 に入った】【自動: 先端が main に入っている】 |
 | friend-handoff-20261225 | トモくん | claude/friend-handoff-1225 | 7ef10415de3d0d785370cb76b23dee0b56945138 | 2026-12-25 10:04 | 2026-12-25 10:28 | 準備済み | [#10825](https://github.com/aknkakykhk-maker/monhero/pull/10825) | 引き継ぎメモ1枚だけ(資料)。新しい頼み2つを足した版・CI 待ち |
+| bq61-se-turn | ビークエくん61 | claude/beat-quest-se-turn-20261225 | 742e27796c521f4d96fb8827a19120f37eb58880 | 2026-12-25 10:55 | 2026-12-25 10:55 | 準備済み | [#10830](https://github.com/aknkakykhk-maker/monhero/pull/10830) | CI 全部成功。見た目は変わらない。ビークエは印が切・モンサクは音を読む順だけ。マージ係へ渡した |
 
 ## 12月22日朝の切り替えに備えた控え（コーデックス12）
 
