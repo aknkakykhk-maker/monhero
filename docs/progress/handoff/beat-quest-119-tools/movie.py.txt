@@ -1,0 +1,19 @@
+# movie.py 出力.mp4 コマのフォルダ… : 1コマずつ撮った物(30fps)に、鳴った音を混ぜて1本につなぐ
+import sys,os,json,subprocess,tempfile,array
+ROOT='/home/user/monhero/monster-hero/'; SR=44100; out=sys.argv[1]; T=tempfile.mkdtemp(); L=[]
+def dec(f):
+    b=subprocess.run(['ffmpeg','-loglevel','error','-i',ROOT+f,'-f','f32le','-ac','1','-ar',str(SR),'-'],capture_output=True).stdout; a=array.array('f'); a.frombytes(b); return a
+C={}
+for n,d in enumerate(sys.argv[2:]):
+    I=json.load(open(d+'/info.json')); N=I['frames']; D=N/30; x=array.array('f',bytes(4*int(D*SR)))
+    for t,f,db,*r in I['se']:
+        r=r[0] if r else 1
+        if not os.path.exists(ROOT+f): print('音が無い',f); continue
+        if f not in C: C[f]=dec(f)
+        s=C[f]; g=10**(db/20); o=int(t/1000*SR)
+        for i in range(int(len(s)/r)):
+            k=o+i
+            if 0<=k<len(x): x[k]+=s[int(i*r)]*g
+    p=max(abs(v) for v in x); print(os.path.basename(d),N,'コマ 音',len(I['se']),'山 %.2f'%p); w=f'{T}/{n}.f32'; open(w,'wb').write(x.tobytes()); v=f'{T}/{n}.mp4'
+    subprocess.run(['ffmpeg','-y','-loglevel','error','-framerate','30','-i',d+'/%05d.jpg','-f','f32le','-ar',str(SR),'-ac','1','-i',w,'-vf','scale=1266:584,format=yuv420p','-af','alimiter=limit=0.95','-c:v','libx264','-crf','23','-c:a','aac','-b:a','128k','-shortest',v],check=True); L.append(v)
+open(T+'/l.txt','w').write(''.join(f"file '{v}'\n" for v in L)); subprocess.run(['ffmpeg','-y','-loglevel','error','-f','concat','-safe','0','-i',T+'/l.txt','-c','copy','-movflags','+faststart',out],check=True)

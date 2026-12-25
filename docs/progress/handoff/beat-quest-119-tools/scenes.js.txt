@@ -1,0 +1,136 @@
+// 番号ごとの画面を1回の起動で撮る。sizes は開いたまま替える
+module.exports = ({ startEp, get, OUT, path }) => {
+  const settle = async (h, n = 8) => { for (let i = 0; i < n; i++) { await h.wait(300); await h.clear(); } };
+  const noAnim = (h) => h.page.addStyleTag({ content: '*,*::before,*::after{animation-duration:.001s!important;animation-delay:0s!important;transition:none!important}' });
+  const snap = async (h, nm) => { await h.page.screenshot({ path: path.join(OUT, nm + '.png') }); };
+  // 字が切れている所を全部出す(省略「…」・枠で切れる・画面の外)
+  const cut = (h) => h.ev(() => {
+    const out = new Set(), root = document.querySelector('[data-beat-quest-battle],[data-beat-quest-gear],.mhqg,[data-rhythm-mode-hub]') || document.body;
+    const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT); let n;
+    while ((n = w.nextNode())) { const t = n.textContent.trim(); if (!t) continue; const e = n.parentElement; const cs = getComputedStyle(e); if (cs.visibility === 'hidden' || cs.opacity === '0' || !e.getClientRects().length) continue;
+      const r = document.createRange(); r.selectNodeContents(n); const b = r.getBoundingClientRect(); if (b.width < 2 || b.height < 2) continue;
+      const top = document.elementFromPoint(Math.min(innerWidth - 1, Math.max(0, b.left + b.width / 2)), Math.min(innerHeight - 1, Math.max(0, b.top + b.height / 2)));
+      for (let a = e; a && a !== document.body; a = a.parentElement) { const c = getComputedStyle(a); if (c.clipPath !== 'none' && a.clientWidth <= 2) break; const q = a.getBoundingClientRect();
+        if (c.position === 'absolute' && a.clientWidth <= 2) break;
+        const hx = /hidden|clip/.test(c.overflowX), hy = /hidden|clip/.test(c.overflowY), sy = /auto|scroll/.test(c.overflowY), sx = /auto|scroll/.test(c.overflowX);
+        if (hx && (b.right > q.right + 1.5 || b.left < q.left - 1.5)) { out.add(`横切れ「${t.slice(0, 24)}」${Math.round(b.right - q.right)}px <${a.className && a.className.toString().slice(0, 30)}>`); break; }
+        if (hy && b.top < q.bottom && (b.bottom > q.bottom + 3)) { out.add(`縦切れ「${t.slice(0, 24)}」${Math.round(b.bottom - q.bottom)}px <${a.className && a.className.toString().slice(0, 30)}>`); break; }
+        if (sx || sy) break; }
+      if (b.right > innerWidth + 1 || b.left < -1) out.add(`画面の外「${t.slice(0, 24)}」`);
+    }
+    return [...out]; });
+  const LONG = 'ナガイナマエノモンスター';
+  const patch = (h, o) => h.ev((o) => BEAT_QUEST_STORE.update((s) => { const b = s.battle; let q = b.queue;
+    if (o.front != null) q = [{ who: 'ally', i: o.front }, ...b.members.map((_, i) => ({ who: 'ally', i })).filter((x) => x.i !== o.front), { who: 'foe', i: 0 }];
+    if (o.foeTurn) q = [{ who: 'foe', i: 0 }];
+    return { battle: { ...b, queue: q, foe: { ...b.foe, ...(o.foe || {}) }, members: b.members.map((m, i) => ({ ...m, guts: 100, ...(o.lv ? { lv: o.lv } : {}), ...(o.names ? { name: o.names[i] } : {}), ...(o.x != null ? { x: o.x } : {}) })) } }; }), o);
+  const pick = (h) => h.ev((N) => { const b = [...document.querySelectorAll('.bqv-techs .bqv-tech:not(.rest)')].filter((x) => x.getClientRects().length && !x.disabled)[N]; if (b && b.getAttribute('aria-pressed') !== 'true') b.click(); return b ? b.outerHTML.slice(0, 120) : 'なし'; }, Number(process.env.PICK || 0));
+  const S = {};
+  S.fight = async (h) => {
+    const eps = (process.env.EPS || '10').split(',').map(Number);
+    for (const no of eps) {
+      if (no !== eps[0]) { await h.ev(() => document.querySelector('[data-beat-quest-battle] button[aria-label="ビートクエストへ"]')?.click()); await h.wait(700); }
+      await startEp(h, no); await h.until(() => !!BEAT_QUEST_STORE.get().battle); await noAnim(h); await settle(h, 9);
+      h.say(await h.ev(() => { const b = BEAT_QUEST_STORE.get().battle; return JSON.stringify({ q: b.queue.slice(0, 2), foe: Object.keys(b.foe), f: [b.foe.sp, b.foe.name, b.foe.look, b.foe.kind], run: b.run && b.run.foes, m: b.members.map((m) => [m.sp, m.name, m.lv]) }).slice(0, 1200); }));
+      for (const nm of (process.env.NAMES || 'def,long').split(',')) {
+        await patch(h, { lv: 10, names: nm === 'long' ? [LONG, LONG, LONG] : nm === 'def' ? undefined : undefined });
+        for (const f of [0, 1, 2]) { await patch(h, { front: f }); await h.wait(350); await h.clear(); if (nm === 'def' && !f) h.say(await pick(h)); else await pick(h); await h.wait(250); await h.clear(); await h.wait(100); await snap(h, `e${no}-${nm}-ally${f}`); const c = await cut(h); if (c.length) h.say(`e${no}-${nm}-ally${f}: ${c.join(' / ')}`); }
+        await patch(h, { foeTurn: true }); await h.wait(450); await h.clear(); await h.wait(150); await snap(h, `e${no}-${nm}-foe`); const c = await cut(h); if (c.length) h.say(`e${no}-${nm}-foe: ${c.join(' / ')}`);
+        if (process.env.EX) { await patch(h, { front: 0, x: 100 }); await h.wait(500); await h.clear(); await h.ev(() => document.querySelectorAll('[data-beat-quest-ex-pick]').forEach((x, i) => setTimeout(() => document.querySelectorAll('[data-beat-quest-ex-pick]')[i]?.click(), i * 120))); await h.wait(700); await h.clear(); await h.wait(200); await snap(h, `e${no}-${nm}-ex`); const c2 = await cut(h); if (c2.length) h.say(`e${no}-${nm}-ex: ${c2.join(' / ')}`); await h.click('[data-beat-quest-ex-cancel]'); await patch(h, { x: 0 }); await h.wait(300); }
+      }
+    }
+  };
+  S.abc = async (h) => {
+    const eps = (process.env.EPS || '3').split(',').map(Number);
+    for (const no of eps) {
+      if (no !== eps[0]) { await h.ev(() => document.querySelector('[data-beat-quest-battle] button[aria-label="ビートクエストへ"]')?.click()); await h.wait(700); }
+      await startEp(h, no); await h.until(() => !!BEAT_QUEST_STORE.get().battle); await noAnim(h); await settle(h, 9);
+      if (process.env.BOSS) { await h.ev(() => { BEAT_QUEST_STORE.update((s) => { const b = s.battle, n = b.run.foes.length; const x = beatQuestRunNext({ ...b, over: 'win', run: { ...b.run, step: n - 2, ended: false } }, s.party, null); x.members = x.members.map((m, i) => ({ ...b.members[i], hp: m.hp })); x.armed = b.armed; return { battle: x }; }); }); await h.wait(900); await settle(h, 5); }
+      const gap = () => h.ev(() => { const r = (q) => { const e = document.querySelector(q); return e ? e.getBoundingClientRect() : null; }, f = (x) => x ? [x.left, x.top, x.right, x.bottom].map(Math.round) : null; return JSON.stringify({ next: f(r('.bqp-next')), nm: f(r('.bqp-next small b')), em: f(r('.bqp-pred em')), pred: f(r('.bqp-pred')), steps: f(r('.bqp-sub .steps')), order: f(r('.bqp-order')), field: f(r('.bqp-field')) }); });
+      for (const f of [0, 1, 2]) { await patch(h, { lv: 10, front: f, ...(process.env.BOSS ? { foe: { hp: Number(process.env.HP || 640) } } : {}) }); await h.wait(300); await h.clear(); await pick(h); await h.wait(250); await h.clear(); await snap(h, `e${no}-ally${f}`); h.say(`${no} ally${f} ${await gap()}`); }
+      for (const x of [0, 100]) for (const a of [0, 1, 2]) { await patch(h, { foeTurn: true, x, aim: a }); await h.wait(400); await h.clear(); await h.wait(120); await snap(h, `e${no}-foe-x${x}-a${a}`); h.say(`${no} foe x${x} a${a} ${await gap()}`); const c = await cut(h); if (c.length) h.say(c.join(' / ')); }
+    }
+  };
+  S.gate = async (h) => { await settle(h, 4); await snap(h, 'gate'); h.say(`入口: ${(await cut(h)).join(' / ')}`); h.say(await h.ev(() => [...document.querySelectorAll('*')].filter((e) => e.scrollHeight > e.clientHeight + 4 && /auto|scroll/.test(getComputedStyle(e).overflowY)).map((e) => `${e.className} ${e.clientHeight}/${e.scrollHeight}`).join(' ; '))); };
+  S.gear = async (h) => {
+    (await h.click('[data-beat-quest-gear-open]') || await h.click('[data-rhythm-hub-gear]')); await h.wait(1000); await noAnim(h); await settle(h, 6); await snap(h, 'g1-loadout'); h.say(`装備: ${(await cut(h)).join(' / ')}`);
+    await h.click('[data-beat-quest-arm-slot="0"] button'); await h.wait(500); await h.clear(); await snap(h, 'g2-arm'); h.say(`武器の候補: ${(await cut(h)).join(' / ')}`);
+    await h.ev(() => { const c = [...document.querySelectorAll('[data-beat-quest-arm-candidate]')].filter((x) => x.getAttribute('aria-pressed') !== 'true').pop(); if (c) c.click(); }); await h.wait(500); await snap(h, 'g3-arm-compare'); h.say(`武器の見比べ: ${(await cut(h)).join(' / ')}`);
+    await h.ev(() => document.querySelector('[data-beat-quest-arm-go]')?.click()); await h.wait(900); await snap(h, 'g4-arm-done');
+    await h.press('^閉じる$', '[data-beat-quest-arm-window]'); await h.wait(400);
+    await h.ev(() => [...document.querySelectorAll('.mhqg-slots button[aria-label$="を選ぶ"],[data-beat-quest-gear-slot]')].filter((b) => b.getClientRects().length && !b.closest('[data-beat-quest-arm-slot]'))[0]?.click()); await h.wait(600); await h.clear(); await snap(h, 'g5-armor');
+    await h.ev(() => { const b = [...document.querySelectorAll('[data-beat-quest-gear-item], .mhqg-pick button')].find((x) => x.getClientRects().length && !x.disabled && x.getAttribute('aria-pressed') !== 'true' && !/^(閉じる|選び直す|外す|育てる|鍛える)$/.test((x.innerText || '').trim())); if (b) b.click(); }); await h.wait(600); await snap(h, 'g6-armor-compare'); h.say(`防具の見比べ: ${(await cut(h)).join(' / ')}`);
+    await h.press('^(付ける|装備する|これにする|決定|装備|付け替える)'); await h.wait(700); await h.press('^閉じる$', '.mhqg-pick'); await h.wait(400); await snap(h, 'g7-after'); h.say(`付けた後: ${(await cut(h)).join(' / ')}`);
+    if (await h.click('[data-beat-quest-farm-open]')) { await h.wait(900); await h.clear(); await snap(h, 'g8-grow'); h.say(`育てる: ${(await cut(h)).join(' / ')}`); if (await h.click('[data-beat-quest-farm-dup]')) { await h.wait(500); await snap(h, 'g9-dup'); } else h.say('重ねるは押せない'); }
+  };
+  // 技の場面の左上の札。味方3体(いちばん長い名前の技)と敵
+  // r1223-878: 敵の番の「成績」。場面の札・合計の札・記録・演奏中・防がなかった番
+  S.sei = async (h) => {
+    await startEp(h, Number(process.env.EPS || 10)); await h.until(() => !!BEAT_QUEST_STORE.get().battle); await settle(h, 9);
+    await h.ev(() => { BEAT_QUEST_STORE.update((s) => { const b = s.battle, n = b.run.foes.length; const x = beatQuestRunNext({ ...b, over: 'win', run: { ...b.run, step: n - 2, ended: false } }, s.party, null); x.members = x.members.map((m, i) => ({ ...b.members[i], hp: m.hp })); x.armed = b.armed; return { battle: x }; }); }); await h.wait(900); await settle(h, 5);
+    // いちばん難しい技(ランク5)だけにする
+    h.say(await h.ev(() => { let r = ''; BEAT_QUEST_STORE.update((s) => { const b = s.battle, f = b.foe, of = (id) => beatQuestFoeTechNow({ ...b, foe: { ...f, techs: [id] } }); const T = f.techs.map((id) => [id, of(id)]).filter((x) => x[1]).sort((x, y) => beatQuestTechRank(y[1]) - beatQuestTechRank(x[1]) || y[1].name.length - x[1].name.length); r = f.name + ' ' + T.map((x) => x[1].name + beatQuestTechRank(x[1])).join(' '); return { battle: { ...b, foe: { ...f, techs: [T[0][0]] } } }; }); return r; }));
+    const full = { lv: 10, foe: { hp: 99999, hpMax: 99999 }, foeTurn: true };
+    const skip = async (stop) => { for (let i = 0; i < 25; i++) { if (stop && await h.has(stop)) return true; if (!(await h.click('[data-beat-quest-result-skip], [data-beat-quest-result-next]')) && !stop && !(await h.has('.mhqs .band')) && !(await h.has('[data-beat-quest-total]'))) return false; await h.wait(200); await h.clear(); } };
+    for (const [nm, j] of [['80', { MARVELOUS: 10, GREAT: 20 }], ['60', { MARVELOUS: 12, GREAT: 12, MISS: 10 }], ['100', { MARVELOUS: 40 }], ['idle', null]].filter((x) => !process.env.ONLY || process.env.ONLY.split(',').includes(x[0]))) {
+      await patch(h, full); await h.ev(() => BEAT_QUEST_STORE.update((s) => ({ battle: { ...s.battle, members: s.battle.members.map((m) => ({ ...m, hp: m.hpMax })) } }))); await h.wait(400); await h.clear();
+      await h.ev((j) => (j ? beatQuestTurnDone({ judgments: j, fullCombo: false, cleared: true, precise: 0 }, { turn: true }) : beatQuestTurnIdle()), j);
+      await h.until(() => !!document.querySelector('.mhqs .band small')?.innerText, null, 15000); await h.wait(300); await snap(h, `s-${nm}-1band`); h.say(`${nm} 札「${await h.text('.mhqs .band')}」 ${(await cut(h)).join(' / ')}`);
+      if (process.env.TOTAL && await skip('[data-beat-quest-total]')) { await h.wait(350); await snap(h, `s-${nm}-2total`); h.say(`${nm} 合計「${await h.text('[data-beat-quest-total]')}」 ${(await cut(h)).join(' / ')}`); await h.ev(() => document.querySelector('[data-beat-quest-total]')?.click()); }
+      await skip(); await h.wait(300); h.say(`${nm} 記録1行「${await h.text('[data-beat-quest-log]')}」 log ${await h.ev(() => JSON.stringify(BEAT_QUEST_STORE.get().battle.log.slice(-2)).slice(0, 400))}`);
+    }
+    if (process.env.ONLY) return;
+    h.say(`記録を開く ${await h.press('記録')}`); await h.wait(500); await snap(h, 's-log'); h.say(`記録「${(await h.text('[data-bq-notes-sheet]')).slice(0, 400)}」 ${(await cut(h)).join(' / ')}`); await h.press('^閉じる$', '[data-bq-notes-sheet]'); await h.wait(300);
+    await patch(h, full); await h.wait(500); await h.clear(); h.say(`防ぐ ${await h.click('[data-beat-quest-guard]')}`);
+    await h.until(() => !!document.querySelector('[data-rhythm-play-area]'), null, 20000); for (let i = 0; i < 12; i++) { await h.wait(400); await h.clear(); if (await h.ev(() => !!BEAT_QUEST_TURN_LIVE.on)) break; } await h.wait(1500);
+    await h.ev(() => { window.__on = BEAT_QUEST_TURN_LIVE.on; BEAT_QUEST_TURN_LIVE.on = null; }); for (const [n, w] of [[10, 8], [10, 10]]) { await h.ev(([n, w]) => { const L = BEAT_QUEST_TURN_LIVE; L.n = n; L.w = w; window.__on('GREAT', 0); }, [n, w]); await h.wait(60); await snap(h, `s-play-${w}`); h.say(`演奏中 ${w}/${n}「${await h.text('[data-beat-quest-live]')}」 ${(await cut(h)).join(' / ')}`); }
+  };
+  S.band = async (h) => {
+    await startEp(h, 10); await h.until(() => !!BEAT_QUEST_STORE.get().battle); await settle(h, 9);
+    for (const nm of ['def', 'long']) for (const f of [0, 1, 2, 3]) {
+      await patch(h, { lv: 10, names: nm === 'long' ? [LONG, LONG, LONG] : ['ルビィ', '', ''], foe: { hp: 99999, hpMax: 99999 }, ...(f < 3 ? { front: f } : { foeTurn: true }) }); await h.wait(300); await h.clear();
+      const t = await h.ev(async (f) => { const b = BEAT_QUEST_STORE.get().battle; let id = null, nm = ''; if (f < 3) { const m = b.members[f]; const t = (m.techs || []).map((x) => beatQuestTechById(m.sp, x, m)).filter(Boolean).sort((x, y) => y.name.length - x.name.length)[0]; id = t.id; nm = t.name; } await beatQuestTurnDone({ judgments: { MARVELOUS: 28, GREAT: 6, MISS: 6 }, fullCombo: false, cleared: true, precise: 14 }, { turn: true, techId: id }); return nm; }, f);
+      await h.until(() => !!document.querySelector('.mhqs .band'), null, 4000); await h.wait(900); await snap(h, `b-${nm}-${f}`); const c = await cut(h); h.say(`b-${nm}-${f} ${t}: ${await h.text('.mhqs .band')} | ${c.join(' / ')}`);
+      for (let i = 0; i < 25; i++) { if (!(await h.click('[data-beat-quest-result-skip], [data-beat-quest-result-next]')) && !(await h.has('.mhqs .band'))) break; await h.wait(300); await h.clear(); }
+    }
+  };
+  // 話ごとの本物のボスを出して、味方の番と敵の番を撮る
+  S.boss = async (h) => { const eps = (process.env.EPS || '1,2,3,4,5').split(',').map(Number);
+    for (const no of eps) { if (no !== eps[0]) { await h.ev(() => document.querySelector('[data-beat-quest-battle] button[aria-label="ビートクエストへ"]')?.click()); await h.wait(500); }
+      await startEp(h, no); await h.until(() => !!BEAT_QUEST_STORE.get().battle); await noAnim(h); await settle(h, 4);
+      const r = await h.ev(() => { try { BEAT_QUEST_STORE.update((s) => { const b = s.battle, n = b.run.foes.length; const x = beatQuestRunNext({ ...b, over: 'win', run: { ...b.run, step: n - 2, ended: false } }, s.party, null); x.members = x.members.map((m, i) => ({ ...b.members[i], hp: m.hp })); x.armed = b.armed; return { battle: x }; }); const f = BEAT_QUEST_STORE.get().battle.foe; return f.kind + ' ' + f.name + ' ' + (f.look || f.sp); } catch (e) { return String(e); } });
+      h.say(`第${no}話 ${r}`); await h.wait(900); await settle(h, 5);
+      await patch(h, { lv: 10, front: 2 }); await h.wait(300); await h.clear(); await pick(h); await h.wait(250); await snap(h, `x${String(no).padStart(2, '0')}-ally`); await patch(h, { front: 1 }); await h.wait(250); await patch(h, { foeTurn: true }); await h.wait(350); await h.clear(); await snap(h, `x${String(no).padStart(2, '0')}-foe`); } };
+  const gaps = (h, box, top, next) => h.ev(([box, top, next]) => [...document.querySelectorAll(box)].map((p) => { const r = (e) => { const g = document.createRange(); g.selectNodeContents(e); return g.getBoundingClientRect(); }; const P = p.getBoundingClientRect(), a = p.querySelector(top), b = p.querySelector(next); if (!a || !b) return '?'; const A = r(a), B = r(b); return `上${(A.top - P.top).toFixed(1)} 次${(B.top - A.bottom).toFixed(1)} 下${(P.bottom - p.lastElementChild.getBoundingClientRect().bottom).toFixed(1)} 高${P.height.toFixed(0)}`; }).join(' | '), [box, top, next]);
+  // 窓口の指摘: 長い名前の欄・EXの板の絵・入口の名前の帯
+  S.p111 = async (h) => { await settle(h, 3); await snap(h, 'gate'); h.say(`入口 ${await gaps(h, '.mhbh-mem .plate', 'b', 'small')}`);
+    await startEp(h, 10); await h.until(() => !!BEAT_QUEST_STORE.get().battle); await settle(h, 8);
+    await patch(h, { lv: 10, front: 1, names: [LONG, LONG, LONG] }); await h.wait(500); await h.clear(); await pick(h); await h.wait(400); await snap(h, 'p-3long'); h.say(`味方の欄 ${await gaps(h, '.bqp-mem', '.nm b', '.lf b')}`);
+    await patch(h, { names: ['ルビィ', LONG, 'スエゾー'] }); await h.wait(400); await snap(h, 'p-1long'); h.say(`1体だけ ${await gaps(h, '.bqp-mem', '.nm b', '.lf b')}`);
+    await patch(h, { front: 0, x: 100 }); await h.wait(700); await settle(h, 3); for (let i = 0; i < 3; i++) { await h.ev((i) => document.querySelectorAll('[data-beat-quest-ex-pick]')[i]?.click(), i); await h.wait(250); }
+    for (const t of [600, 1200, 1500]) { await h.wait(t); await h.clear(); await snap(h, `p-ex-${t}`); h.say(`EXの絵 ${await h.ev(() => [...document.querySelectorAll('.bqx-p .pic')].map((p) => [...p.querySelectorAll('img,canvas')].map((x) => `${x.tagName} ${x.complete === false ? '読み込み中' : 'ok'} ${x.naturalWidth || x.width} 見え${getComputedStyle(x).opacity}`).join(',') || '無し').join(' | '))}`); } };
+  S.expic = async (h) => { await startEp(h, 10); await h.until(() => !!BEAT_QUEST_STORE.get().battle); await settle(h, 8); await patch(h, { front: 0, x: 100 }); await h.wait(2500); await settle(h, 3);
+    h.say(await h.ev(async () => { const out = []; for (let i = 0; i < 3; i++) { document.querySelectorAll('[data-beat-quest-ex-pick]')[i].click(); const t0 = performance.now(); let at = null; while (performance.now() - t0 < 3000) { const p = document.querySelectorAll('.bqx-p .pic img')[i]; if (p && p.complete && p.naturalWidth) { await p.decode().catch(() => {}); at = Math.round(performance.now() - t0); break; } await new Promise(requestAnimationFrame); } out.push(at); } return `EXの絵が出るまで ${out.join('・')}ミリ秒`; })); };
+  // 手前の3体 × 武器あり・なし × 長い名前・ふつうの名前
+  S.heads = async (h) => { await startEp(h, 10); await h.until(() => !!BEAT_QUEST_STORE.get().battle); await noAnim(h); await settle(h, 8);
+    for (const nm of ['long', 'def']) for (const arm of [1, 0]) { await h.ev((v) => beatQuestWieldSeeAll(!!v), arm); await patch(h, { lv: 10, names: nm === 'long' ? [LONG, LONG, LONG] : ['ルビィ', '', ''] });
+      for (const f of [0, 1, 2]) { await patch(h, { front: f }); await h.wait(300); await h.clear(); await pick(h); await h.wait(500); await snap(h, `h-${nm}-${arm ? 'arm' : 'no'}-${f}`);
+        h.say(`${nm} 武器${arm} 手前${f}: ` + await h.ev(() => { const p = document.querySelector('.bqp-plate').getBoundingClientRect(), a = document.querySelector('.bqp-allies .p0').getBoundingClientRect(); return `帯の下端${p.bottom.toFixed(0)} 絵の箱の上${a.top.toFixed(0)}`; })); }
+      await patch(h, { foeTurn: true }); await h.wait(500); await h.clear(); await snap(h, `h-${nm}-${arm ? 'arm' : 'no'}-foe`); } };
+  S.cuts = async (h) => { h.say(await h.ev(() => { const T = new Set(); for (const L of Object.values(BEAT_QUEST_FOE_LOOK_TECHS)) for (const t of L) T.add(t.name); for (const sp of Object.keys(BEAT_QUEST_EX_TINT).concat(['Plant', 'Ghost', 'Mimic', 'Ham', 'Monol'])) { try { for (const t of beatQuestTechsOf(sp)) T.add(t.name); } catch (e) { /* */ } }
+    const out = []; for (const n of T) if (n.length >= 6) { const d = document.createElement('div'); document.body.appendChild(d); const r = ReactDOM.createRoot(d); ReactDOM.flushSync(() => r.render(beatQuestNmCut(n))); const x = d.innerHTML.replace(/<wbr>|\u200B/g, '/').replace(/<[^>]+>/g, ''); r.unmount(); d.remove(); if (Math.max(...x.split('/').map((y) => y.length)) > 5) out.push(x); } return out.join(' | '); })); };
+  S.names = async (h) => { h.say(await h.ev(() => { const top = (a) => [...new Set(a)].sort((x, y) => y.length - x.length).slice(0, 14).join('|'); const out = {};
+    const sps = ['Mocchi', 'Tiger', 'Suezo']; const w = BEAT_QUEST_STORE.get().arms.items; out.have = top(w.map((x) => beatQuestArmItemName(x))); out.kinds = Object.keys(w[0]).join(',');
+    try { out.techs = top([].concat(...sps.map((s) => beatQuestTechsOf(s).map((t) => t.name)))); } catch (e) { out.te = String(e); }
+    try { out.ex = top(BEAT_QUEST_PARTY_POOL ? [] : []); } catch (e) { out.ex = top(Object.keys(BEAT_QUEST_EX_TINT).map((s) => { try { return beatQuestExOf(s).name; } catch (_) { return ''; } })); }
+    try { out.mons = top(Object.keys(BEAT_QUEST_EX_TINT).map((s) => beatQuestMonName(s))); } catch (e) { out.me = String(e); }
+    out.w0 = JSON.stringify(w[0]);
+    return JSON.stringify(out); })); };
+  // 体験版に出る全部の敵を、横の札と見比べる
+  S.foes = async (h) => {
+    await startEp(h, 10); await h.until(() => !!BEAT_QUEST_STORE.get().battle); await noAnim(h); await settle(h, 9);
+    const L = JSON.parse(process.env.FOES);
+    for (const f of L) for (const p of [2, 'foe']) { await patch(h, { lv: 10, foe: { look: undefined, id: undefined, ...f }, ...(p === 'foe' ? { foeTurn: true } : { front: p }) }); await h.wait(320); await h.clear(); if (p !== 'foe') { await pick(h); await h.wait(200); } await snap(h, `f-${f.look || f.sp}-${p}`); }
+  };
+  return S;
+};
