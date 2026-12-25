@@ -247,6 +247,7 @@
 | r1223-607 | ナヅケくん | claude/beat-quest-combo-rename-20261225 | 8edf250ae87e37669fa125b6aadbe778858df04d | 2026-12-25 09:34 | 2026-12-25 10:58 | マージ済み | [#10833](https://github.com/aknkakykhk-maker/monhero/pull/10833) | CI 全部成功・ミハリ不要・写真は窓口 OK。マージ係へ渡し済み【自動: 先端が main に入っている】 |
 | r1223-628 | ナヅケくん | claude/beat-quest-combo-ties-20261225 | 0651287a096b18bc04d34889accca3c6e318bcc6 | 2026-12-25 12:07 | 2026-12-25 12:17 | マージ済み | [#10842](https://github.com/aknkakykhk-maker/monhero/pull/10842) | CI 全部成功・見た目は変わらない。マージ係へ渡し済み【自動: 先端が main に入っている】 |
 | dye-crowd | オチナイくん5 | claude/dye-crowd-20261225 | 99207cd3f3d0c6eb63143712a307c22435db6586 | 2026-12-25 13:24 | 2026-12-25 14:54 | 保留 | [#10853](https://github.com/aknkakykhk-maker/monhero/pull/10853) | 染めたモンスターが多い一覧で、まれに画面が固まる不具合を直す(ミハリくん23の確認待ち)【自動: #10853 は閉じている。続けるなら resume で末尾へ】 |
+| bout-perf-dye | オチナイくん5 | claude/bout-perf-dye-20261225 | 3076cc029951769759b6e096fc1013b4bea31b2d | 2026-12-25 14:54 | 2026-12-25 14:54 | 準備済み | 未作成 | 試合の重さ比べを本当に染める・染色の検査が30秒で止まる(見た目は変わらない) |
 
 ## 12月22日朝の切り替えに備えた控え（コーデックス12）
 
