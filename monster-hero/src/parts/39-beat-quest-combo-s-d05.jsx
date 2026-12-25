@@ -6,7 +6,7 @@ const beatQuestD05Stone = (X, o) => { if (!o) return o; const box = X.turned || 
 const BEAT_QUEST_SCENE_D05 = Object.freeze({
   flow: [[0, 500, 0, 2700], [500, 1000, 1, 1600], [1000, 1300, 2, 1600], [1300, 3200, 3, 1900], 'N', [3200, 8160]], again: [3200, 8160], key: [4400, 6620], hits: [4840, 6020],
   num: (t, wide) => [wide ? (t < 6000 ? 0.9 : 0.82) : 0.5, t >= 6650 || (t > 5260 && t < 6000) ? -2 : wide ? 0.2 : 0.835, t < 6000 ? 0.72 : 1.1], // 効果の文(下から1割)に重ねない・結びの前に消す
-  se: [[20, 'mb-p-stretch', -8], [520, 'mb-p-grind', -10], [1310, 'mb-p-stomp', -5], [3200, 'k-gust-1', 1], [3205, 'low-1', -1], [3260, 'mb-p-rattle', 0], [3590, 'mb-p-eye', 4], [3594, 'k-strike-1', -5], [3850, 'mb-p-dash', -2], /* 輪が広がり切る 4110 までに、鳴っている音を終わらせる。4300 まで無音 */ [4300, 'mb-p-tick', 3], [4510, 'mb-p-throw', -9], [4640, 'k-bolt-1', -5], [4840, 'bt2-h-bolt', -3],
+  se: [[20, 'mb-p-stretch', -8], [520, 'mb-p-grind', -10], [1310, 'mb-p-stomp', -5], [3200, 'k-gust-1', 1], [3205, 'low-1', -1], [3260, 'mb-p-rattle', 0], [3590, 'mb-p-eye', 4], [3594, 'k-strike-1', -5], [3850, 'mb-p-dash', -2], /* 輪が広がり切る 4110 までに、鳴っている音を終わらせる。4300 まで無音 */ [4300, 'mb-p-tick', 10], [4302, 'mb-p-card-stick', 0], [4510, 'mb-p-throw', -9], [4640, 'k-bolt-1', -5], [4840, 'bt2-h-bolt', -3],
     [5510, 'k-bolt-2', -8], [5810, 'mb-p-throw', -3], [6020, 'bt2-b-strike', 2], [6021, 'low-3', 3], [6024, 'k-bolt-2', 2], [6060, 'k-quake-1', 1], [7240, 'mb-p-blink', -4], [7490, 'mb-p-boing', -5]],
   stage: {
     sheets: ['fire'], tex: beatQuestCutTex(['B', 'O']).filter((k) => !/^(fx(Claw|Swirl|Ball)[BO]|bgD|bgRush|turf|turfN|wave|gL|gC)$/.test(k)).concat('bgStop', 'stoneG0', 'stoneG1', 'stoneG2', 'sand', 'sandG', 'gY', 'zap0', 'zap1', 'zap2', 'zap3', 'thunder0', 'thunder1', 'thn0', 'thn1'),
