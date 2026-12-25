@@ -86,6 +86,11 @@ const beatQuestAuraKit = (() => {
 })();
 // ---- 効果4つ ----
 // 1つの効果 = { hold 決まる瞬間, stop 止める長さ, team 味方へ向くか, tex, cam, back, front, pose }。V の中身は舞台の layerView
+// 防御ダウンの光の色。技の行に hue: 'fire' とある技は、光だけを技の色に寄せる(割れる盾・「防御ダウン」の字・音は同じ)
+const BEAT_QUEST_AURA_TONES = {
+  dark: { c: ['#7a2cff', '#b98aff', '#f4e6ff'], film: '#5a7cff', rim: '#6f8cff', edge: '#e6f0ff', smoke: '#5a2aa0', flash: '!#f0dcff', shade: '!#4a1c9a' },
+  fire: { c: ['#f0401a', '#ff9e36', '#ffe9b0'], film: '#ff6a1e', rim: '#ff9440', edge: '#fff0c8', smoke: '#5c3428', flash: '!#ffd9a0', shade: '!#8a2c10' },
+};
 const BEAT_QUEST_AURA_KINDS = {
   // 強化(攻撃): 味方の足もとへ拍の輪が落ち、刃の光が噴き上がり、赤い矢じりの紋が胸元へ打ち込まれる
   atkUp: {
@@ -116,25 +121,25 @@ const BEAT_QUEST_AURA_KINDS = {
   defDown: {
     at: 270, stop: 130, end: 1140, team: false, tex: ['aqShL', 'aqShR', 'aqChip0', 'aqChip1', 'aqChip2', 'aqGlint'],
     se: [[60, 'mb-p-crack', -7], [150, 'mb-p-crack', -9], [270, 'mb-p-glass-break', -6], [280, 'bt2-b-dark', -11], [292, 'bq-low-2', -9], [560, 'mb-p-crumble', -10]],
-    col: ['#7a2cff', '#b98aff', '#f4e6ff'],
+    tone: BEAT_QUEST_AURA_TONES.dark,
     pose(p, q) { const k = q - 270, s = msxEz(msxPr(k, 0, 90)) * (1 - msxEz(msxPr(k, 620, 240))); const g = msxEz(msxPr(k, 0, 90)); return k > 0 ? { ...p, y: (p.y || 0) * (1 - g), spin: (p.spin || 0) * (1 - g), r: (p.r || 0) * (1 - g) + 0.07 * s, sx: (p.sx || 1) * (1 + 0.08 * s), sy: (p.sy || 1) * (1 - 0.12 * s), x: (p.x || 0) + Math.sin(k / 16) * 5 * msxDec(k, 0, 340) } : p; },
     // ひびの道すじ(膜の上の点。まん中から外へ)
     lines: (() => { const H = BEAT_QUEST_AURA_H; return Array.from({ length: 8 }, (_, i) => { let a = (i + 0.6 * H(i)) / 8 * Math.PI * 2, r = 0.02; const P = [[0, 0]]; while (r < 1) { r += 0.16 + 0.1 * H(i * 9 + r * 7); a += (H(i * 5 + r * 13) - 0.5) * 0.9; P.push([Math.cos(a) * Math.min(1, r), Math.sin(a) * Math.min(1, r)]); } return P; }); })(),
     back(c, o, q, V) {
-      const K = beatQuestAuraKit, C = this.col, k = q - 270, h = o.h; if (q < 0) return;
+      const K = beatQuestAuraKit, C = this.tone.c, k = q - 270, h = o.h; if (q < 0) return;
       if (k > 0) K.add(c, () => { const f = msxDec(k, 0, 420); msxPic(c, 'rays', o.x, o.y - h * 0.5, Math.max(V.W, V.H) * 1.3, 0.6 * f, 0.4, 1, 1, C[0]); msxPic(c, 'orb', o.x, o.y - h * 0.5, h * 2.1, 0.85 * f, 0, 1, 1, C[0]); });
-      // 名残: 体から紫の煙がのぼる
-      if (k > 120 && k < 1000) for (let j = 0; j < 7; j++) { const v = msxFr(k / 820 + K.H(j)); msxPic(c, 'puff', o.x + (K.H(j * 3) - 0.5) * o.w * 1.1, o.y - h * (0.1 + 0.85 * v), h * (0.24 + 0.3 * v), 0.5 * msxEnv(v, 0, 1, 0.2, 0.5) * msxPr(k, 120, 150) * (1 - msxPr(k, 620, 240)), v * 2, 1, 1, '#5a2aa0'); }
+      // 名残: 体から煙がのぼる
+      if (k > 120 && k < 1000) for (let j = 0; j < 7; j++) { const v = msxFr(k / 820 + K.H(j)); msxPic(c, 'puff', o.x + (K.H(j * 3) - 0.5) * o.w * 1.1, o.y - h * (0.1 + 0.85 * v), h * (0.24 + 0.3 * v), 0.5 * msxEnv(v, 0, 1, 0.2, 0.5) * msxPr(k, 120, 150) * (1 - msxPr(k, 620, 240)), v * 2, 1, 1, this.tone.smoke); }
     },
     front(c, o, q, V) {
-      const K = beatQuestAuraKit, H = K.H, C = this.col, k = q - 270, h = o.h, X = o.x, Y = o.y - h * 0.5, rx = Math.max(o.w, h * 0.7) * 0.66, ry = h * 0.64; if (q < 0) return;
+      const K = beatQuestAuraKit, H = K.H, C = this.tone.c, k = q - 270, h = o.h, X = o.x, Y = o.y - h * 0.5, rx = Math.max(o.w, h * 0.7) * 0.66, ry = h * 0.64; if (q < 0) return;
       if (k < 0) { // 膜: 当たった所から光が広がり、輪郭が見える。ひびが外へ走る
         const g = msxO3(q / 110), sh = Math.sin(q * 1.4) * 2.4 * msxPr(q, 130, 120); c.save(); c.translate(sh, 0);
-        K.add(c, () => { msxPic(c, 'orb', X, Y, ry * 2.7, 0.5 * g, 0, rx / ry, 1, '#5a7cff'); for (const [w, a, t] of [[10, 0.7, '#6f8cff'], [3, 1, '#e6f0ff']]) { const P = []; for (let i = 0; i <= 28; i++) { const an = i / 28 * K.TAU; P.push([X + Math.cos(an) * rx * (0.8 + 0.2 * g), Y + Math.sin(an) * ry * (0.8 + 0.2 * g)]); } msxStrip(c, P, w, w, 'halo', a * g, a * g, t); } });
+        K.add(c, () => { msxPic(c, 'orb', X, Y, ry * 2.7, 0.5 * g, 0, rx / ry, 1, this.tone.film); for (const [w, a, t] of [[10, 0.7, this.tone.rim], [3, 1, this.tone.edge]]) { const P = []; for (let i = 0; i <= 28; i++) { const an = i / 28 * K.TAU; P.push([X + Math.cos(an) * rx * (0.8 + 0.2 * g), Y + Math.sin(an) * ry * (0.8 + 0.2 * g)]); } msxStrip(c, P, w, w, 'halo', a * g, a * g, t); } });
         const u = msxEz(msxPr(q, 60, 190)); for (const L of this.lines) { const n = L.length - 1, m = u * n, P = L.slice(0, Math.floor(m) + 1).map(([a, b]) => [X + a * rx, Y + b * ry]); if (m < n && P.length) { const A = L[Math.floor(m)], B = L[Math.floor(m) + 1], f = m % 1; P.push([X + msxLp(A[0], B[0], f) * rx, Y + msxLp(A[1], B[1], f) * ry]); } if (P.length > 1) { K.add(c, () => msxStrip(c, P, h * 0.1, h * 0.03, 'halo', 0.9, 0.9, C[0])); msxStrip(c, P, h * 0.035, h * 0.012, 'flat', 1, 1, '#ffffff'); } }
         c.restore(); return;
       }
-      V.body(o.id, 0.85 * msxDec(k, 0, 200), '!#f0dcff'); V.body(o.id, 0.34 * (1 - msxPr(k, 600, 250)), '!#4a1c9a');
+      V.body(o.id, 0.85 * msxDec(k, 0, 200), this.tone.flash); V.body(o.id, 0.34 * (1 - msxPr(k, 600, 250)), this.tone.shade);
       K.burst(c, X, Y, k, h * 0.6, C[0], C[1], 13, 4);
       K.motes(c, k, 26, { k: ['aqChip0', 'aqChip1', 'aqChip2'], x: X, y: Y, rx: rx * 0.95, ry: ry * 0.95, v: h * 0.95, g: h * 1.25, life: 900, s: h * 0.24, spin: 3, flip: true, sd: 3 });
       K.add(c, () => K.motes(c, k, 16, { k: 'aqGlint', x: X, y: Y, v: h * 1.2, g: h * 0.3, life: 560, s: h * 0.2, c: [C[2], C[1]], sd: 40 }));
@@ -209,9 +214,9 @@ const beatQuestAuraPick = (fx) => { const ids = (Array.isArray(fx) ? fx : []).fi
 //   short = 決まる瞬間だけ(技の演出「短く」)。決まる少し前から始め、名残を早く切る
 const BEAT_QUEST_AURA_SHORT = Object.freeze({ wind: 170, pre: 70, tail: 430 });
 //   risen = 起き上がった子の舞台の名前('A0' など)
-const beatQuestAuraOf = (list, short = false, risen = '') => {
+const beatQuestAuraOf = (list, short = false, risen = '', hue = '') => {
   const got = beatQuestAuraPick(list); if (!got) return null; const ids = got.ids; beatQuestAuraTex();
-  const L = ids.map((id) => ({ id, K: BEAT_QUEST_AURA_KINDS[id] })), K = beatQuestAuraKit, lead = L[0].K, peak = lead.crack || lead.at, skip = short ? Math.max(0, peak - BEAT_QUEST_AURA_SHORT.pre) : 0, last = Math.max(...L.map(({ K: X }) => X.end + X.stop)), cut = short ? Math.min(last, peak + lead.stop + BEAT_QUEST_AURA_SHORT.tail) : last, view = (V) => { if (!short) return V; const q = V.q < 0 ? V.q : V.q + skip; return Object.assign(Object.create(V), { q, at: V.at, body: V.body }); }, who = (X, V) => (X.who ? X.who(V, risen) : X.team ? [V.sd, ...V.mates] : [V.od]), qOf = (X, V) => (X.stop ? K.hold(V.q, X.at, X.stop) : V.q);
+  const tone = BEAT_QUEST_AURA_TONES[hue], L = ids.map((id) => ({ id, K: tone && BEAT_QUEST_AURA_KINDS[id].tone ? { ...BEAT_QUEST_AURA_KINDS[id], tone } : BEAT_QUEST_AURA_KINDS[id] })), K = beatQuestAuraKit, lead = L[0].K, peak = lead.crack || lead.at, skip = short ? Math.max(0, peak - BEAT_QUEST_AURA_SHORT.pre) : 0, last = Math.max(...L.map(({ K: X }) => X.end + X.stop)), cut = short ? Math.min(last, peak + lead.stop + BEAT_QUEST_AURA_SHORT.tail) : last, view = (V) => { if (!short) return V; const q = V.q < 0 ? V.q : V.q + skip; return Object.assign(Object.create(V), { q, at: V.at, body: V.body }); }, who = (X, V) => (X.who ? X.who(V, risen) : X.team ? [V.sd, ...V.mates] : [V.od]), qOf = (X, V) => (X.stop ? K.hold(V.q, X.at, X.stop) : V.q);
   const each = (c, V, f) => { if (!V.hit) return; for (const { id, K: X } of L) { const q = qOf(X, V); if (q > X.end) continue; who(X, V).forEach((m, i) => f(X, { ...V.at(m), id: m }, q, i, id)); } };
   return {
     // 効果の音 [当たりからの ms, 音, dB]
