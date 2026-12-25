@@ -1,7 +1,7 @@
 // お知らせ(更新履歴)の新しい画面(2026-12-23 社長「いまのおしらせってやたらみにくい」)。印 homeRefreshOn が入の端末だけで使う。
 // ・大きい知らせ = 絵つきの大きい札(新曲はジャケット・新しいモンスターは立ち絵・画面の話はその画面の絵)
 // ・小さい直し = 遊びごとの石板に1行ずつ。題は data/changelog.js の題をそのまま全部出す(「…」で切らない)。押すと詳しい説明
-// ・前に見た時より新しい物を一番上に集める。見た・見ていないの保存(mh_changelog_seen_ids_*)は 60-app.jsx の今までの物を読むだけ
+// ・まだ開いていない物を一番上に集める。開くまで残る(閉じただけでは消えない。2026-12-25 r1223-828)。保存(mh_changelog_read_v1)は 60-app.jsx が持ち、ここは読むだけ
 // ・2000件を超えるので、はじめは NEWS_STEP 件だけ描き、下まで送ったら足す
 const NEWS_STEP = 30;
 const NEWS_FRESH_MAX = 100; // 一番上に集める数の上限。長く開いていなかった人は、あふれた分を日付の並びの中に NEW 付きで出す
@@ -97,7 +97,9 @@ const NEWS_CSS = `
 .mhn .mhn-h::after{content:"";flex:1;align-self:center;height:1px;background:#e0ad4566}
 .mhn .mhn-h.is-fresh{margin-top:12px;font-size:16px;color:#ffe9a0}
 .mhn .mhn-h small{font-size:11px;color:#cdd8cb}
+.mhn-hd{display:flex;flex-wrap:wrap;align-items:center;column-gap:8px}.mhn-hd>.mhn-h.is-fresh{flex:1 0 auto;margin:0;line-height:44px}
 .mhn button{color:inherit;text-align:left}
+.mhn-hd>.mhn-all{flex:none;display:flex;align-items:center;min-height:44px;margin-left:auto}.mhn-all>span{padding:0 10px;border:1px solid #e0ad45aa;border-radius:999px;background:#1a2a23;color:#ffe9a0;box-shadow:0 2px 0 #0a0d0c;font-size:11px;line-height:28px;font-weight:900;white-space:nowrap}.mhn-all:active>span{transform:translateY(2px);box-shadow:none}
 .mhn-fold{position:relative}.mhn-fold>.mhn-new{position:absolute;left:4px;top:4px;box-shadow:0 1px 3px #000a}
 .mhn-new{flex:none;display:inline-block;padding:1px 6px;border-radius:8px;background:#c8281e;color:#fff;font-size:10px;line-height:1.5;font-weight:900;font-style:normal}
 /* 大きい札 */
@@ -178,7 +180,7 @@ const NEWS_CSS = `
 .mh-dialog-head.mhn-head{position:relative;overflow:hidden}
 .mhn-head>svg{position:absolute;right:6px;bottom:0;width:78px;height:44px}
 @media(orientation:landscape){.mhn-head>svg{display:none}}
-@media(max-width:359px){:is(.mhn-top,.mhn-in) .mhn-big:not(.is-open) .mhn-pic{width:64px;height:64px}:is(.mhn-top,.mhn-in) .mhn-big.is-wide:not(.is-open) .mhn-pic{width:104px}:is(.mhn-top,.mhn-in) .mhn-big:not(.is-open) .mhn-words>b{font-size:13px}.mhn-foot>[data-mh-back].mh-dialog-close{min-width:128px}.mhn-foot>.mhn-up.mhn-up{padding:0 8px}.mhn-pic{width:92px;height:92px}.mhn-big>button{gap:10px}.mhn-words>b{font-size:13px;line-height:1.45}.mhn-big.is-wide .mhn-words>b{font-size:16px}}
+@media(max-width:359px){.mhn-hd>.mhn-h>small{display:none}.mhn-all>span{padding:0 8px}:is(.mhn-top,.mhn-in) .mhn-big:not(.is-open) .mhn-pic{width:64px;height:64px}:is(.mhn-top,.mhn-in) .mhn-big.is-wide:not(.is-open) .mhn-pic{width:104px}:is(.mhn-top,.mhn-in) .mhn-big:not(.is-open) .mhn-words>b{font-size:13px}.mhn-foot>[data-mh-back].mh-dialog-close{min-width:128px}.mhn-foot>.mhn-up.mhn-up{padding:0 8px}.mhn-pic{width:92px;height:92px}.mhn-big>button{gap:10px}.mhn-words>b{font-size:13px;line-height:1.45}.mhn-big.is-wide .mhn-words>b{font-size:16px}}
 /* 横は、大きい札を2列に並べる(横長の告知の絵は1段を使い、絵を左に置く) */
 @media(orientation:landscape) and (min-width:760px){.mhn-bigs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-flow:dense;gap:0 12px}.mhn-bigs>:is(.is-open,.is-wide,:only-child){grid-column:1/-1}.mhn-bigs>:not(.is-open,.is-wide,:only-child) .mhn-words>b{font-size:13px}.mhn-pic{width:96px;height:96px}.mhn-big.is-wide>button{display:flex;padding:0}.mhn-big.is-wide .mhn-pic{width:48%;height:auto}.mhn-big.is-wide .mhn-words{padding:8px 34px 8px 0}
 /* 横の大きい3つは、絵を上にして横に並べる。畳んだ行は2列 */
@@ -247,9 +249,10 @@ const NewsBigCard = ({ entry, open, isNew, event = null, onToggle, detail }) => 
 };
 
 // tab: 'update' | 'event' | 'issue' / unreadIds: そのタブの未読(新しい順) / eventUnreadIds: まだ開いていないイベントの札
-const NewsBoard = ({ tab, unreadIds, minorUnreadIds, eventUnreadIds, eventCards, clock, openId, onOpen, onEventSeen, onSeen, onZoom, onHelp, listRef }) => {
+const NewsBoard = ({ tab, unreadIds, minorUnreadIds, eventUnreadIds, eventCards, clock, openId, onOpen, onReadAll, onEventSeen, onSeen, onZoom, onHelp, listRef }) => {
   const [limit, setLimit] = useState(NEWS_STEP);
   const endRef = useRef(null);
+  const [askAll, setAskAll] = useState(false); // 「全部読んだことにする」の確かめの窓
   // 「新しいお知らせ」に集める物は、このタブを開いた時の未読で決める。1件開いて既読になっても、開いた物が下の日付の所へ動かない
   const [freshIds] = useState(() => unreadIds || []);
   const [freshMinorIds] = useState(() => minorUnreadIds || []);
@@ -347,7 +350,11 @@ const NewsBoard = ({ tab, unreadIds, minorUnreadIds, eventUnreadIds, eventCards,
   return (
     <div className="mhn" data-news-board={tab}>
       {pinApart && <section data-news-pin={pinned.length}><h4 className="mhn-h is-fresh">注目のお知らせ</h4>{drawPlan({ fold: { top: pinned, panels: [] }, minors: [] })}</section>}
-      {fresh.length > 0 && <section data-news-fresh={fresh.length}><h4 className="mhn-h is-fresh">新しいお知らせ<small>{freshAll > fresh.length ? `新しい方から${fresh.length}件` : `${fresh.length}件`}</small></h4>{drawPlan(freshPlan)}</section>}
+      {fresh.length > 0 && <section data-news-fresh={fresh.length}><div className="mhn-hd"><h4 className="mhn-h is-fresh">新しいお知らせ<small>{freshAll > fresh.length ? `新しい方から${fresh.length}件` : `${fresh.length}件`}</small></h4>
+        {onReadAll && <button type="button" className="mhn-all" data-news-read-all onClick={() => setAskAll(true)}><span>全部読んだことにする</span></button>}</div>{drawPlan(freshPlan)}</section>}
+      {askAll && <ModalSheet title="全部読んだことにしますか？" zIndex={MODAL_Z.confirm} onClose={() => setAskAll(false)} dataProps={{ 'data-news-read-all-ask': '' }}
+        footer={<><ModalSheetButton back onClick={() => setAskAll(false)}>キャンセル</ModalSheetButton><ModalSheetButton kind="go" data-news-read-all-yes onClick={() => { setAskAll(false); onReadAll && onReadAll(); }}>はい</ModalSheetButton></>}>
+        <p style={{ margin: 0, fontSize: 13, lineHeight: 1.6 }}>{newsText('イベントと不具合情報の「NEW」も消えます。')}</p></ModalSheet>}
       {shown.map(d => <section key={d.day}><h4 className="mhn-h" data-changelog-day={d.day}>{newsDayLabel(d.day)}</h4>{drawPlan(d.plan)}</section>)}
       {more ? <div ref={endRef} data-news-more style={{ height: 1 }}/> : <div className="mhn-end" data-changelog-end>ここまでです</div>}
     </div>

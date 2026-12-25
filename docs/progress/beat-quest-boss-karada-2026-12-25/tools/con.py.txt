@@ -1,0 +1,18 @@
+# con.py 出力 フォルダ 枚数 列 [始ms 終ms] [x:y:幅(844x390の画素)] : 技の全コマから等間隔に並べる(字=当たりからのms/コマ番号)
+import sys,json,glob
+from PIL import Image,ImageDraw,ImageFont
+o,d,n,k=sys.argv[1:5];n=int(n);k=int(k);r=sys.argv[5:]
+I=json.load(open(d+'/info.json'));F=sorted(glob.glob(d+'/*.jpg'));h=I['hit'];ms=[i*33.34-h for i in range(len(F))]
+crop=None
+if r and ':' in r[-1]:crop=[float(v) for v in r.pop().split(':')]
+a,b=(float(r[0]),float(r[1])) if len(r)>1 else (ms[0],ms[-1])
+ix=sorted({min(range(len(F)),key=lambda i:abs(ms[i]-(a+(b-a)*j/max(1,n-1)))) for j in range(n)})
+W=1880//k;f=ImageFont.truetype('/usr/share/fonts/truetype/wqy/wqy-zenhei.ttc',20)
+C=[]
+for i in ix:
+    m=Image.open(F[i]).convert('RGB');s=m.width/844
+    if crop:x,y,w=crop;hh=w*0.62;m=m.crop([int(v*s) for v in(x-w/2,y-hh/2,x+w/2,y+hh/2)])
+    m=m.resize((W,round(m.height*W/m.width)),Image.LANCZOS);ImageDraw.Draw(m).text((6,m.height-26),f'{ms[i]:+.0f} #{i}',font=f,fill='yellow',stroke_width=3,stroke_fill='black');C.append(m)
+H=C[0].height;M=Image.new('RGB',(k*(W+4),-(-len(C)//k)*(H+4)))
+for j,m in enumerate(C):M.paste(m,(j%k*(W+4),j//k*(H+4)))
+M.save(o,quality=86);print(M.size,len(F),round(ms[0]),round(ms[-1]))

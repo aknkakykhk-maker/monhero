@@ -1,0 +1,21 @@
+# mov.py : 4本を「前 → 後」の順に、1本ずつ音つきでつなぐ
+import json,glob,subprocess as sp,os,sys
+from PIL import Image,ImageDraw,ImageFont
+F=next(iter(sp.run("fc-list :lang=ja file | grep -iE 'bold|gothic|cjk' | head -1 | cut -d: -f1",shell=True,capture_output=True,text=True).stdout.split('\n')),'')
+S=os.getcwd();R='/home/user/monhero/monster-hero/';os.makedirs('v',exist_ok=True);L=[]
+NM={'love':'ラブインパクト(カメラと数字)','tome':'守りの幕(字の場所)','flute':'回復・復活(字の場所)','gaunt':'かばう(字の場所)'}
+jobs=[]
+for n in NM:
+  for v,lab in (('mae','前'),('ato','後')):
+    p=glob.glob(f'o/f-{v}-{n}/*/info.json')[0][:-9];I=json.load(open(p+'info.json'));o=f'v/{n}-{v}';os.makedirs(o,exist_ok=True)
+    f=ImageFont.truetype(F,30)
+    for i in range(I['frames']):
+        g=Image.open(f'{p}{i:05d}.jpg').convert('RGB').resize((1266,584),Image.LANCZOS);im=Image.new('RGB',(1266,632),'#8a1f1f' if v=='mae' else '#14603a');im.paste(g,(0,48));d=ImageDraw.Draw(im);d.text((14,8),f'{lab}: {NM[n]}',font=f,fill='#fff');im.save(f'{o}/{i:05d}.jpg',quality=93)
+    Q=[(t,s,db,r) for t,s,db,r in I['se'] if t>=0 and os.path.exists(R+s)]
+    c=['ffmpeg','-y','-loglevel','error','-framerate','30','-i',f'{o}/%05d.jpg']+sum([['-i',R+q[1]] for q in Q],[])
+    dur=I['frames']/30
+    g=''.join(f'[{i+1}:a]aresample=44100,asetrate={int(44100*q[3])},aresample=44100,volume={q[2]}dB,adelay={int(q[0])}:all=1[a{i}];' for i,q in enumerate(Q))+''.join(f'[a{i}]' for i in range(len(Q)))+f'amix=inputs={len(Q)}:normalize=0:duration=longest,alimiter=limit=0.95,apad[o]'
+    jobs.append(sp.Popen(c+['-filter_complex',g,'-map','0:v','-map','[o]','-t',f'{dur:.3f}','-c:v','libx264','-crf','21','-pix_fmt','yuv420p','-c:a','aac','-ar','44100','-ac','2','-b:a','128k',o+'.mp4']));L.append(o+'.mp4')
+print([j.wait() for j in jobs]);open('v/l.txt','w').write('\n'.join(f"file '{S}/{x}'" for x in L))
+sp.run(['ffmpeg','-y','-loglevel','error','-f','concat','-safe','0','-i','v/l.txt','-c','copy','v/zengo.mp4'],check=True)
+print(sp.run(['ffprobe','-v','error','-show_entries','format=duration,size','-of','csv=p=0','v/zengo.mp4'],capture_output=True,text=True).stdout)

@@ -1,0 +1,4 @@
+#!/bin/bash
+# full.sh 版(mae|ato) : 動画にする4本を、全部のコマで撮る
+S=/tmp/claude-0/s/744015634458/scratchpad; cd $S; [ $1 = mae ] && export OV=$S/ov/mae; export DPR=1.5
+printf '%s\n' "love|Suezo|Tiger,Mocchi|ラブインパクト|" "tome|Suezo|Tiger,Mocchi|x|--arm tome:サイコキネシス --hold tome" "flute|Tiger|Suezo,Mocchi|x|--arm flute:ブリザード --hold flute --ready" "gaunt|Mocchi|Tiger,Suezo|x|--arm gauntlet:もちき --hold gauntlet" | xargs -P 4 -d '\n' -L1 bash -c 'IFS="|" read n a m t e <<< "$0"; ALLY=$a MATES=$m t/go.sh f-'$1'-$n "$t" $e'
