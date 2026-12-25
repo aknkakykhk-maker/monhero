@@ -3,6 +3,7 @@
 //   立ち絵 … 1024四方のモッチー(染めた子は染めた後の絵)。色だけを取る。葉は、頭の緑の絵をそのまま広げて巻いた物。絵には顔も足も無い
 //   転がり … 何回転したか(0 = 葉の先が前の上・0.25 で、前へ4分の1まわった所)。左向きの絵を返す。右の相手へ向ける時は左右を裏返す
 //   形 … up・lo(まん中から上と下の高さ。横の半分 = 1)・pl(底の平たさ)。つぶれた形は { up: 0.52, lo: 0.36, pl: 3.4 }。少しののび縮みは、描く側で縦横の倍率を変える
+//   part … 真なら、型の計算をここではしない。描く前に rows(0, n) を、何段かずつに分けて呼ぶ(まとめると、遅い端末で画面が止まる)
 //   返り値の k = 絵の中の「横の半分」のpx、uh = 高さ(up + lo)。bm = 絵の下のはしから餅の底までのpx
 const beatQuestMaruKit = (tone, o) => {
   // 1つの形(up・lo・角ばり)について、点ごとの向きと陰を1回だけ計算して持ち、転がりの角度だけ替えて塗る
@@ -14,12 +15,12 @@ const beatQuestMaruKit = (tone, o) => {
   // 殻(葉の表・葉の厚みの内がわ・餅の表の影)ごとの、点の向き [前後の角度, 横の角度] と、面の明るさ・ふちまでの距離
   const mk = () => ({ F: G(SZ), L: G(SZ), A: G(SZ), Q: G(SZ).fill(2), N: G(SZ) }), P = SHELL.map(mk), BD = G(SZ * 3), ed = tone.de.map((v) => v * 0.76), mx = (c, k, t) => { for (let i = 0; i < 3; i++) BD[k + i] += (c[i] - BD[k + i]) * t; };
   const way = (x, y, z, S, k) => { S.F[k] = Math.atan2(y * Uy + z * Uz, x * Fx + y * Fy + z * Fz) / DG; const s = x * Ax + y * Ay + z * Az; S.L[k] = Math.asin(s < -1 ? -1 : s > 1 ? 1 : s) / DG; };
-  for (let j = 0, k = 0; j < H; j++) for (let i = 0; i < W; i++, k++) { const x = (i + 0.5 - cx) / K, y = (cy - j - 0.5) / K;
+  const rows = (from, to) => { for (let j = from, k = from * W; j < to; j++) for (let i = 0; i < W; i++, k++) { const x = (i + 0.5 - cx) / K, y = (cy - j - 0.5) / K;
     SHELL.forEach((s, n) => { const S = P[n], gr = surf(x, y, s), e = (1 - N[6]) / gr; S.A[k] = cl(e * K + 0.5); if (S.A[k] <= 0) return; S.Q[k] = e; S.N[k] = N[3] * -0.42 + N[4] * 0.74 + N[5] * 0.52; if (n < 2) { way(N[0], N[1], N[2], S, k); /* 奥へ回る所ほど葉の厚みを無くし、餅の輪郭にそろえる(はしがささくれない) */ S.Q[k] = e - (s - 1) * 1.02 * sm(62, 128, S.F[k] < -90 ? S.F[k] + 360 : S.F[k]); S.A[k] = cl(S.Q[k] * K + 0.5); return; }
       // 餅: 立ち絵のおなかと同じ、淡い桃色。上は少し白く、下へ行くほど少し濃い。ふちだけ、水彩のようにやわらかく濃くなる
       const c = k * 3, t = S.N[k] + 0.06 * nz(x * 1.7 + 2, y * 1.9), w9 = e + 0.05 * nz(x * 4 + 1, y * 4.4); for (let i = 0; i < 3; i++) BD[c + i] = tone.li[i]; mx([255, 255, 255], c, sm(0.66, 1.02, t) * 0.34); mx(tone.mi, c, sm(0.20, -0.42, t) * 0.85); mx(tone.de, c, sm(-0.05, -0.75, t) * 0.45); mx(tone.mi, c, sm(0.13, 0.0, w9) * 0.60);
       { const gx = (x + 0.60) / 0.050, gy = (y + 0.10) / 0.072, r = Math.hypot(gx * (1 + 0.35 * gy), gy); mx([255, 255, 255], c, sm(1.08, 0.86, r)); } mx(ed, c, sm(0.016, 0.005, e) * 0.80);
-      const L = Math.hypot(N[0] - 0.02, N[1] + 0.07, N[2] + 0.02); way((N[0] - 0.02) / L, (N[1] + 0.07) / L, (N[2] + 0.02) / L, S, k); }); }
+      const L = Math.hypot(N[0] - 0.02, N[1] + 0.07, N[2] + 0.02); way((N[0] - 0.02) / L, (N[1] + 0.07) / L, (N[2] + 0.02) / L, S, k); }); } }; if (!o.part) rows(0, H);
   // 葉の展開図(tone.leaf)を、餅に巻く。横 = 中の線からの角度、縦 = 先(16度)から後ろへの角度。帯は後ろへ行くほど細く、少しだけ手前へ寄る
   // 小さい絵には、半分に縮めた展開図を使う(筋がちらつかない)。毎点の計算なので、配列を作らずに書く
   const T = K > 150 ? tone.leaf : tone.leaf.half, TD = T.d, TW = T.w, TH = T.h, TZ = T.w / tone.leaf.w, NAR = G(362), LEAN = G(362); for (let f = 0; f < 362; f++) { NAR[f] = TZ / (0.262 * (1 - 0.40 * sm(84, 165, f))); LEAN[f] = 9 * sm(100, 200, f); }
@@ -33,7 +34,7 @@ const beatQuestMaruKit = (tone, o) => {
         if (S0.A[k] > 0 && (t = pick(S0.F[k], S0.L[k], ro) * S0.A[k]) > 0) { const l = S0.N[k], m = l < 0.30 ? sm(0.30, -0.45, l) * 0.34 : 0, h = l > 0.78 ? sm(0.78, 1.04, l) * 0.16 : 0, e = S0.Q[k] < 0.018 ? sm(0.018, 0.006, S0.Q[k]) * 0.75 : 0; C0 += (gd[0] - C0) * m; C1 += (gd[1] - C1) * m; C2 += (gd[2] - C2) * m; C0 += (gh[0] - C0) * h; C1 += (gh[1] - C1) * h; C2 += (gh[2] - C2) * h; C0 += (gd[0] - C0) * e; C1 += (gd[1] - C1) * e; C2 += (gd[2] - C2) * e; n = t + a * (1 - t); r = (C0 * t + r * a * (1 - t)) / n; gg = (C1 * t + gg * a * (1 - t)) / n; b = (C2 * t + b * a * (1 - t)) / n; a = n; } }
       if (a > 0) { const q = k * 4; D[q] = r; D[q + 1] = gg; D[q + 2] = b; D[q + 3] = a * 255; } }
     g.putImageData(I, 0, 0); if (SS === 1) return cv; return msxFxCanvas(Math.round(W / SS), Math.round(H / SS), (c) => { c.imageSmoothingQuality = 'high'; c.drawImage(cv, 0, 0, c.canvas.width, c.canvas.height); cv.width = cv.height = 1; }); };
-  return { draw, W: Math.round(W / SS), H: Math.round(H / SS), k: K / SS, uh: up + lo, bm: 0.07 * K / SS };
+  return { draw, rows, n: H, W: Math.round(W / SS), H: Math.round(H / SS), k: K / SS, uh: up + lo, bm: 0.07 * K / SS };
 };
 // 頭の緑の展開図。立ち絵の緑をそのまま使う(厚いふち・折り重なった筋・つやは、元の絵の画素)。前の丸めた所の後ろへ、まん中の折り重なった帯をくり返してのばす
 const BEAT_QUEST_MARU_CAP = [[56, 446, 568], [62, 422, 633], [68, 373, 648], [74, 365, 655], [80, 360, 661], [86, 357, 665], [92, 354, 668], [98, 353, 670], [110, 355, 670], [122, 358, 667], [134, 364, 660], [146, 373, 649], [158, 386, 636], [170, 402, 619], [182, 424, 597], [194, 457, 565], [202, 496, 528]];
