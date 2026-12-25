@@ -861,7 +861,7 @@ const beatQuestPredictFoe = (b) => {
   const each = (x) => (x ? (x.target === 'all' ? Math.round(x.v / 3) : x.v) : 0);
   // hit … 当たる味方の番号の並び / lo … 上手に防いだ時(成績85%)の1体ぶん / v … 防がなかった時の1体ぶん
   const hit = l.target === 'all' ? bb.members.map((m, i) => (m.hp > 0 ? i : -1)).filter((i) => i >= 0) : [l.aim];
-  return { t, target: l.target, aim: l.aim, v: each(l), lo: each(g), hit, stars: typeof beatQuestTechStars === 'function' ? beatQuestTechStars(t) : 1, dan: typeof beatQuestTechDan === 'function' ? beatQuestTechDan(t, bb.tier, true) : 3 };
+  return { t, target: l.target, aim: l.aim, v: each(l), lo: each(g), hit, stars: typeof beatQuestTechStars === 'function' ? beatQuestTechStars(t) : 1, dan: beatQuestTechRank(t) };
 };
 
 // ── 叩いている途中(演奏の部品 → 後ろの戦いの画面)。1ターンの演奏ごとに数え直す ──
@@ -1467,7 +1467,7 @@ const BEAT_QUEST_CAMP_CSS = `
 
 const useBeatQuestWideView = () => useBeatQuestWide();
 
-// 譜面の段 D(1〜5)の目盛り。防ぐ譜面の難しさ(社長「次の行動の札に譜面の難しさも」)
+// 敵の技のランク(1〜5)の目盛り。防ぐ譜面の難しさ(社長「次の行動の札に譜面の難しさも」)。難しさは「選んだ難易度 + ランク」なので、ランクだけで比べられる(r1223-857)
 const BeatQuestDanPips = ({ d }) => {
   const n = Math.max(1, Math.min(5, Math.round(Number(d) || 1)));
   return <i className="bqv-dan" aria-label={`譜面の段 ${n}`}>{[1, 2, 3, 4, 5].map((k) => <span key={k} className={k <= n ? 'on' : ''} />)}</i>;
@@ -2996,7 +2996,7 @@ const BeatQuestTechNm = ({ name }) => <u className="fit" style={{ '--n': Array.f
 const BeatQuestBattle = ({ st, onBack, onPlay, onLapMap = null }) => {
   const b = st.battle;
   const boss0 = BEAT_QUEST_TURN_BOSSES.find((x) => x.id === b.bossId) || beatQuestTurnWeeklyBoss();
-  const boss = { ...boss0, songId: b.songId || boss0.songId }; // 譜面の音は遠征のあいだ今週のボスの曲
+  const boss = { ...boss0, songId: b.songId || boss0.songId }; // そのボスの曲(ボス戦の最初の演奏)
   const run = b.run || null;
   const now = beatQuestTurnNow(b);
   const [pick, setPick] = React.useState(0);
@@ -3034,9 +3034,10 @@ const BeatQuestBattle = ({ st, onBack, onPlay, onLapMap = null }) => {
   const nameOf = (m) => m.name || beatQuestMonName(m.sp);
   // actI … 防ぐ番に支援・回復のわざを使う子(そのわざの譜面を叩く・敵の攻撃は防御なしで受ける)
   const play = (tech, foe, actI = null) => {
-    // 物語・修行の戦いは技ランク1を素直な流れに(今週のボスは今までどおり・社長 12/19)
-    const ts = beatQuestTechSong(tech, boss, b.tier, foe, diffId, !!(foe && b.foe.drained), !!(b.run && (b.run.story || b.run.train)));
-    if (!ts || !difficulty) return;
+    if (!difficulty) return;
+    // 物語・修行の戦いは、止まる等の演出を高い段だけに(r1223-879。今週のボスは今までどおり・社長 12/19)。曲と流れる所は、選んでいる間に読んでおいたくじの1つ(r1223-853)
+    const ts = beatQuestTechSong(tech, boss, b.tier, foe, diffId, !!(foe && b.foe.drained), !!(b.run && (b.run.story || b.run.train)), beatQuestSongTake(b));
+    if (!ts) return;
     const who = foe ? b.foe : b.members[actI !== null ? actI : now.i];
     const label = foe ? `${b.foe.name}の「${tech.name}」 叩いて防ぐ` : actI !== null ? `${nameOf(who)}の「${tech.name}」` : `${nameOf(who)}の「${tech.name}」 叩いて攻撃`;
     // ノーツ1つ(MARVELOUS)のダメージ = 基礎 ÷ ノーツの数(賭けの指輪は外れの側で数え、出しすぎない)。合計 = 基礎 × (0.5 + 効き目)なので残りがフィニッシュ
@@ -3113,6 +3114,8 @@ const BeatQuestBattle = ({ st, onBack, onPlay, onLapMap = null }) => {
     if (b.over && b.run && b.run.ended) { BEAT_QUEST_TURN_LIVE.back = false; if (typeof BEAT_QUEST_SCENE_SEEN.onEnd === 'function') BEAT_QUEST_SCENE_SEEN.onEnd(); return; } // 遠征の終わり: 合計の札は結果の画面が出す
     if (!beatQuestPolishOn() && !sceneEx) setTotal(true); if (BEAT_QUEST_TURN_LIVE.back) { BEAT_QUEST_TURN_LIVE.back = false; setEntering(true); } };
   const notesReady = !!(now && !b.over && !sceneWant && !scene && !total);
+  // 次の演奏の曲を先に読む。技の場面の間は取り寄せだけ、選ぶ画面になったら広げる
+  React.useEffect(() => { beatQuestSongWarm(b, !notesReady); }, [notesReady, sceneKey]);
   const noteToken = `${sceneKey}|${b.round}|${now ? now.who + ':' + now.i : ''}`;
   const opened = notesReady && note && note.token === noteToken ? note : null;
   React.useLayoutEffect(() => {

@@ -174,7 +174,7 @@ const BEAT_QUEST_TRIAL_EXTRA_GRID = Object.freeze({
 const beatQuestTrialRankSongs = (owned) => {
   const listed = new Set((typeof rhythmDemoSongs === 'function' ? rhythmDemoSongs(RHYTHM_SONGS) : RHYTHM_SONGS).map(song => song.songId));
   const out = [];
-  for (const songId of [...Object.keys(BEAT_QUEST_SONG_GRID), ...Object.keys(BEAT_QUEST_TRIAL_EXTRA_GRID)]) {
+  for (const songId of new Set([...Object.keys(BEAT_QUEST_SONG_GRID), ...Object.keys(BEAT_QUEST_TRIAL_EXTRA_GRID)])) {
     const grid = BEAT_QUEST_SONG_GRID[songId], track = RHYTHM_SONGS.find(song => song.songId === songId);
     if (grid && grid.bgm && !track) { out.push({ songId, name:grid.name || songId }); continue; } // 手下戦の曲(ゲームの戦いの BGM・無料)
     if (!track || !listed.has(songId)) continue;
@@ -193,12 +193,12 @@ const beatQuestTrialRankSong = (rank, songId = 'sheriruth') => {
   if (!sample || !technique || !track || !difficulty) return null;
   // 足した曲は比べる区間(5小節)を表から作る。ビートクエストの曲は技の譜面の区間を使い、短ければ5小節まで伸ばす(Sheriruth は今のまま)
   const extraBeat = extra ? 60000 / extra.bpm : 0;
-  const base = extra ? { section:{ startMs:extra.startMs, endMs:extra.startMs + 20 * extraBeat, beatMs:extraBeat, bars:5 }, level:1, durationMs:Math.round(extra.startMs + 20 * extraBeat), laneCount:6 }
+  const base = extra ? { section:{ startMs:extra.startMs, endMs:extra.startMs + 20 * extraBeat, beatMs:extraBeat, t0:extra.startMs + 2 * extraBeat, bars:5 }, level:1, durationMs:Math.round(extra.startMs + 20 * extraBeat), laneCount:6 }
     : beatQuestTechChart(technique, songId, 3, false);
   if (!base) return null;
   const original = base.section, beat = original.beatMs;
   const section = songId === 'sheriruth' ? original : { ...original, bars:Math.max(5, original.bars || 0), endMs:Math.max(original.endMs, original.startMs + 20 * beat) };
-  const start = section.startMs + BEAT_QUEST_TURN_LEAD_BEATS * beat;
+  const start = Number.isFinite(section.t0) ? section.t0 : section.startMs + 2 * beat;
   let step = 0;
   const notes = sample.counts.flatMap((n, k) => {
     const chord = rank >= 2 && n === 2 && (k === 1 || k === 9);
@@ -215,9 +215,9 @@ const beatQuestTrialRankSong = (rank, songId = 'sheriruth') => {
       return { type:'TAP', timeMs, lane, subLane:lane * 2, subLaneWidth:2, ...(air ? { skyHeight:1 } : {}) };
     });
   });
-  const fx = rank <= 2 ? [] : rank === 3 ? beatQuestTechFx({ ...technique, habit:'sure', rank:1 }, section, 1, false, 1)
-    : rank === 4 ? beatQuestTechFx({ ...technique, rank:1 }, section, 1, false, 1)
-    : beatQuestTechFx({ ...technique, rank:5 }, section, 5, false, 2);
+  const fx = rank <= 2 ? [] : rank === 3 ? beatQuestTechFx({ ...technique, habit:'sure', rank:1 }, section, 1)
+    : rank === 4 ? beatQuestTechFx({ ...technique, rank:1 }, section, 1)
+    : beatQuestTechFx({ ...technique, rank:5 }, section, 5);
   const chart = beatQuestWithFx({ ...base, section, durationMs:Math.round(section.endMs), notes, totalNotes:notes.length, fx });
   // 元の曲・公開譜面には書き込まない。ランクにかかわらず同じ判定条件・同じ曲の区間。
   // 末尾の MISS が遅れた入力の回収で残っても、数え終わってから表へ戻る。

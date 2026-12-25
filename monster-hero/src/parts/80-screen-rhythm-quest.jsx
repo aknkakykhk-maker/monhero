@@ -840,16 +840,17 @@ const beatQuestStoryNormalize = (raw) => {
 //   第2話は相棒と仲間1体の2体で戦うので、体力を式より少し下げた(631 → 560・攻撃は式のまま)。前の体力では相棒 Undine が成績50%で勝てなかった(12/15)。
 //   第1話は相棒1体で戦う(最初の相棒・39-beat-quest-starter.jsx)ので、体力を式の約半分(563 → 280)にした。どの相棒でも成績50%で4ラウンドの内に倒せる
 //   (前の体力では Undine・Snegurochka・Yaobikuni が時間切れで負け、第1話から進めなかった・12/15)。攻撃は式のまま(第1話は倒れない)。数え方 tools/mode/beat-quest-run-length.js --story
+//   song … そのボスの曲(社長が選んだ組・r1223-853)。ボス戦の最初の演奏で流れる。無ければ種族の曲
 const BEAT_QUEST_STORY_FOES = Object.freeze({
   1: Object.freeze({ sp: 'Ham', name: '大きなハム', look: 'BqStory1', hp: 280, atk: 0.45 }),
-  2: Object.freeze({ sp: 'Mocchi', name: '大きなモッチー', look: 'BqStory2', hp: 560, atk: 0.51 }),
-  3: Object.freeze({ sp: 'Plant', name: '村はずれの手下', look: 'BqStory3', hp: 1200, atk: 0.9 }),
+  2: Object.freeze({ sp: 'Mocchi', name: '大きなモッチー', look: 'BqStory2', song: 'monster_hero', hp: 560, atk: 0.51 }),
+  3: Object.freeze({ sp: 'Plant', name: '村はずれの手下', look: 'BqStory3', song: 'emerald_rush', hp: 1200, atk: 0.9 }),
   4: Object.freeze({ sp: 'Pixie', name: '風車のロンド', look: 'BqStory4', hp: 1630, atk: 0.98 }),
   5: Object.freeze({ sp: 'Suezo', name: '迷路の主スエゾー', look: 'BqStory5', hp: 1677, atk: 1.07 }),
-  6: Object.freeze({ sp: 'Spooky', name: '記録帳どろぼう', look: 'BqStory6', hp: 1174, atk: 1.16 }),
+  6: Object.freeze({ sp: 'Spooky', name: '記録帳どろぼう', look: 'BqStory6', song: 'glass_crown', hp: 1174, atk: 1.16 }),
   7: Object.freeze({ sp: 'BqDrum', name: '太鼓の付喪神', hp: 1154, atk: 1.25 }),
   8: Object.freeze({ sp: 'BqBandMember', name: '下っぱ隊長', hp: 1411, atk: 1.34 }),
-  9: Object.freeze({ sp: 'Tiger', name: '村1番の力自慢', look: 'BqStory9', hp: 787, atk: 1.42, spd: 4 }), // spd … 素早さの上乗せ(r1216-001 Q14-8: 隊の子と1しか違わず、形の傾き1つで順が入れ替わっていた)
+  9: Object.freeze({ sp: 'Tiger', name: '村1番の力自慢', look: 'BqStory9', song: 'rebellion', hp: 787, atk: 1.42, spd: 4 }), // spd … 素早さの上乗せ(r1216-001 Q14-8: 隊の子と1しか違わず、形の傾き1つで順が入れ替わっていた)
   10: Object.freeze({ sp: 'Golem', name: '大岩のペザンテ', look: 'BqStory10', hp: 833, atk: 1.51 }),
   // look: 'BqStory<話>' … 見た目だけの絵(2026-12-22 社長 OK・BEAT_QUEST_STORY_ART)。種族(曲・譜面・強さ・属性)は sp のまま
   // 第2章 港町ミナトーン(2026-12-13)。名前は台本の仮の名前・種族は水の子と第2章の敵(設計 PLAN.md C-2)から台本の姿に合わせて選んだ仮置き
@@ -1151,8 +1152,8 @@ const beatQuestStoryBossBaseOf = (no) => {
   const k = 0.45 + 0.055 * (no - 1);
   // 行に hp・atk がある話(第1章 第3話〜)はその数字。敵の Lv は話の番号(攻撃の倍率から出すと Lv がずれる)
   //   手下・2戦目は式のまま(crowd・39-beat-quest-turn.jsx の beatQuestRunPlan が読む)。遠征1回の長さを変えない
-  if (Number.isFinite(f.hp) && Number.isFinite(f.atk)) return { kind: 'boss', id: `bq_story_${no}`, sp: f.sp, ...(f.look ? { look: f.look } : {}), name: f.name, songId: beatQuestMinionSongOf(f.sp), hp: f.hp, atk: f.atk, lv: no, speed: beatQuestSpeedOf(f.sp, no) + (Number(f.spd) || 0), crowd: { hp: Math.round(1250 * k), atk: Math.round(k * 100) / 100 } };
-  return { kind: 'boss', id: `bq_story_${no}`, sp: f.sp, ...(f.look ? { look: f.look } : {}), name: f.name, songId: beatQuestMinionSongOf(f.sp), hp: Math.round(1250 * k), atk: Math.round(k * 100) / 100, speed: beatQuestSpeedOf(f.sp, no) + (Number(f.spd) || 0) };
+  if (Number.isFinite(f.hp) && Number.isFinite(f.atk)) return { kind: 'boss', id: `bq_story_${no}`, sp: f.sp, ...(f.look ? { look: f.look } : {}), name: f.name, songId: f.song || beatQuestMinionSongOf(f.sp), hp: f.hp, atk: f.atk, lv: no, speed: beatQuestSpeedOf(f.sp, no) + (Number(f.spd) || 0), crowd: { hp: Math.round(1250 * k), atk: Math.round(k * 100) / 100 } };
+  return { kind: 'boss', id: `bq_story_${no}`, sp: f.sp, ...(f.look ? { look: f.look } : {}), name: f.name, songId: f.song || beatQuestMinionSongOf(f.sp), hp: Math.round(1250 * k), atk: Math.round(k * 100) / 100, speed: beatQuestSpeedOf(f.sp, no) + (Number(f.spd) || 0) };
 };
 const beatQuestStoryBossOf = (no) => {
   const base = beatQuestStoryBossBaseOf(no), tune = BEAT_QUEST_STORY_BALANCE[no];
@@ -2200,7 +2201,7 @@ const BeatQuestMapScreen = ({ tier, party, trainDaily, adventureEquip, starter, 
               <span aria-live="polite">{lvNote(trainLv)}<small>Lv.{spot.lo}〜{spot.hi}</small></span>
               <PlateButton thin aria-label="推奨レベルを上げる" disabled={trainLv >= spot.hi} onClick={() => pickTrain({ lv: trainLv + 1 })}>＋</PlateButton>
             </div>
-            <p data-beat-quest-train-song>曲：{beatQuestSongOf(lord)?.displayName || BEAT_QUEST_SONG_GRID[lord.songId]?.name || '曲を確認できません'}</p>
+            <p data-beat-quest-train-song>{BEAT_QUEST_SONG_POOL.includes(lord.songId) ? <>最初の曲：{beatQuestSongOf(lord)?.displayName || BEAT_QUEST_SONG_GRID[lord.songId].name}<br />2回目からは毎回変わります</> : '曲：演奏のたびに変わります'}</p>
             {beatQuestNoGear() ? null : beatQuestArmsOn(BEAT_QUEST_STORE.get()) ? null : compactTrain ? (
               <label>戦利品の狙い
                 <select value={trainTarget} onChange={(e) => pickTrain({ target: e.target.value })}>
@@ -4508,7 +4509,7 @@ body:has([data-beat-quest-story-equip-compare],[data-beat-quest-weapon-window]) 
 // クエストの画面(戦い・地図・結果も含む)の外側。案内の部品を1つだけ重ねる
 const BeatQuestScreen = (props) => (
   <>
-    <BeatQuestScreenMain {...props} />
+    <BeatQuestScreenMain {...props} onBack={() => { beatQuestSongQuit(); props.onBack(); }} />
     <style>{BEAT_QUEST_COACH_CSS}{BEAT_QUEST_TRAVEL_CSS}</style>
     <BeatQuestCoach />
     {/* 最初の相棒を選ぶ画面(第1話の始まりの途中で出す・39-beat-quest-starter.jsx) */}

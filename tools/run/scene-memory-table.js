@@ -402,16 +402,6 @@ const measureScene = async (key, server) => {
       await closeAll();
       if (!(await clickSel('[data-beat-quest-start]')) || !(await waitSel('[data-beat-quest-battle]', 30000))) throw new Error('遠征に出られない');
       const playOne = async () => {
-        const dirs = await page.evaluate(() => {
-          try {
-            const st = BEAT_QUEST_STORE.get().battle; const now = beatQuestTurnNow(st); if (!now) return [];
-            let tech = null; const foe = now.who === 'foe';
-            if (foe) tech = beatQuestFoeTechNow(st);
-            else { const m = st.members[now.i]; const g = Number.isFinite(m.guts) ? m.guts : BEAT_QUEST_GUTS_MAX; tech = m.techs.map((id) => beatQuestTechById(m.sp, id)).find((t) => t && beatQuestTechCost(t) <= g) || null; }
-            const ts = tech ? beatQuestTechSong(tech, { songId: st.songId }, st.tier, foe, 'HARD', !!(foe && st.foe.drained)) : null;
-            return ts ? ts.chart.notes.filter((n) => n.flickDir).map((n) => [n.timeMs, n.subLane, n.flickDir]) : [];
-          } catch (e) { return []; }
-        }).catch(() => []);
         await page.evaluate(() => { window.__mhSong = null; window.__mhFrozen = null; (document.querySelector('[data-beat-quest-attack]:not([disabled])') || document.querySelector('[data-beat-quest-guard]') || document.querySelector('[data-beat-quest-rest]')).click(); }).catch(() => {});
         if (!(await waitSel('[data-rhythm-play-area]', 30000))) return;
         const ok = await page.waitForFunction(() => {
@@ -425,7 +415,7 @@ const measureScene = async (key, server) => {
           const info = await page.evaluate(() => { const s = window.__mhSong; const q = (window.__mhTestHooks && window.__mhTestHooks.rhythmNotes ? window.__mhTestHooks.rhythmNotes() : []); return { offset: s.offset, notes: q.map((n) => JSON.parse(JSON.stringify(n))) }; });
           const from = info.offset + 0.2;
           await page.evaluate((s) => window.__mhFreezeSong(s), from);
-          for (const n of info.notes) { const d = dirs.find(([t, sb]) => Math.abs(t - n.timeMs) < 2 && sb === n.subLane); if (d) { n.flickDir = d[2]; n.type = 'FLICK'; } }
+          for (const n of info.notes) if (n.type === 'FLICK') n.flickDir = n.lane < 3 ? 'left' : 'right'; // 技の譜面の払いは、左の側は左・右の側は右
           await page.evaluate(HANDS, [from, info.notes]).catch(() => {});
         }
         await page.locator('[data-rhythm-play-area]').first().waitFor({ state: 'detached', timeout: 180000 }).catch(() => {});
