@@ -555,6 +555,10 @@
       "role": "ビートクエストの合体技の場面の型(d10 の5場面: 開き・走り・1発・とどめ・結び)。組で変えるのは、色・技の形・体の動きだけ。焼く beatQuestCutArt と、描く beatQuestCutKit"
     },
     {
+      "file": "39-beat-quest-combo-power.jsx",
+      "role": "ビートクエストの合体技の、強い雷・炎・当たりの部品(社長 r1223-683)。絵を焼く beatQuestPowerArt と、描く beatQuestPowerKit。使う場面だけが呼ぶ"
+    },
+    {
       "file": "39-beat-quest-combo-turn.jsx",
       "role": "ビートクエストの合体技で共通の、正面だけの立ち絵を斜め横向きに焼き直す道具(beatQuestTurn)。目・鼻・口・胸の毛を向く側へ寄せ、輪郭は動かさない"
     },
