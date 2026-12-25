@@ -6,7 +6,7 @@
 const pairKey = (a, b) => [a, b].sort().join('|');
 
 // options.rpc … 端末の印を使う関数(friend_key_claim など)がある環境。無ければ関数は404(PGRST202)
-//   options.closed … 表へじかに書けない環境(insert / update の権限が無い)
+//   options.closed … 表へじかに送れない環境
 // options.missingProfileExtra … friend_profiles に message / records の列がまだ無い環境(第3弾のSQL未適用)を真似る
 const createFakeFriendsServer = (options = {}) => {
   const db = { friend_codes: [], friend_links: [], friend_invites: [], friend_profiles: [], breeder_profiles: [] };
