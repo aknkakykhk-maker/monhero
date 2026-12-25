@@ -1,0 +1,12 @@
+from PIL import Image,ImageDraw,ImageFont
+import glob
+S='/tmp/claude-0/s/428216281407/scratchpad/';D='/home/user/monhero/docs/progress/beat-quest-tech-hit-2026-12-25'
+f=ImageFont.truetype('/usr/share/fonts/truetype/wqy/wqy-zenhei.ttc',26)
+for d,sp,jp in [('n1','Mocchi','モッチー'),('n2','Tiger','ライガー'),('n3','Suezo','スエゾー')]:
+    n=len(glob.glob(f'{S}{d}/{sp}-*-0.jpg'));C=5;R=(n+C-1)//C;W=400;H=222;M=Image.new('RGB',(C*W,R*H+36),'#111');g=ImageDraw.Draw(M);g.text((6,3),f'{jp}の技(敵は倒れない): 当たる前 / 当たった所 / そのあと',font=f,fill='#ffe25c')
+    for i in range(n):
+        x,y=(i%C)*W+3,(i//C)*H+38
+        for k in range(3):
+            im=Image.open(f'{S}{d}/{sp}-{i}-{k}.jpg').convert('RGB'); M.paste(im.crop((0,170,390,680)).resize((130,170),Image.LANCZOS),(x+k*131,y+44))
+        M.paste(im.crop((0,18,300,50)).resize((375,40),Image.LANCZOS),(x,y)); g.text((x+365,y+4),str(i+1),font=f,fill='#ffe25c')
+    M.save(f'{D}/{sp}.jpg',quality=86);print(n,M.size)
