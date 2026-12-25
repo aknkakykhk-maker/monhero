@@ -138,7 +138,8 @@ const msxFxEngine = (canvas, lay, host, opt) => {
   //   ③前後 0.15秒の行き先をならして動かす(急に寄らない・横へ飛ばない)。ゆれは今の時刻の物をそのまま使う
   const viewAim = (t, xs) => {
     const r = R, { X, sd, od } = r, p = camera0(t).p, lo = Math.min(X[sd] + Math.min(0, ...xs) - r.half(sd), X[od] - r.half(od)) - 5, hi = Math.max(X[sd] + Math.max(0, ...xs) + r.half(sd), X[od] + r.half(od)) + 5, tall = I.view && I.view.length ? (I.view[1] - I.view[0] - 8) / Math.max(1, r.H(sd), r.H(od)) : 9;
-    const L9 = Math.max(lo, r.c1 - W / 2 - FIT.edge), R9 = Math.min(hi, r.c1 + W / 2 + FIT.edge), z = Math.max(0.9 /* これより引くと、会場の絵のはしが見える */, Math.min(p[0], r.big || r.e.crit || r.fin ? 1.15 : 1.04, tall, W / Math.max(1, R9 - L9))), w = W / 2 / z; return [z, R9 - L9 > w * 2 ? (L9 + R9) / 2 : Math.max(R9 - w, Math.min(L9 + w, p[1])), p[2]];
+    const L9 = Math.max(lo, r.c1 - W / 2 - FIT.edge), R9 = Math.min(hi, r.c1 + W / 2 + FIT.edge), z = Math.max(0.9 /* これより引くと、会場の絵のはしが見える */, Math.min(p[0], r.big || r.e.crit || r.fin ? 1.15 : 1.04, tall, W / Math.max(1, R9 - L9))), w = W / 2 / z, a1 = X[sd] + Math.min(...xs) - r.half(sd) - 5, a2 = X[sd] + Math.max(...xs) + r.half(sd) + 5, mid = R9 - L9 > w * 2 ? (L9 + R9) / 2 : Math.max(R9 - w, Math.min(L9 + w, p[1]));
+    return [z, a2 - a1 > w * 2 ? mid : Math.max(a2 - w, Math.min(a1 + w, mid)) /* 引いても2体が入り切らない時は、技を出す子を先に */, p[2]];
   };
   const camera = !opt.view ? camera1 : (t) => {
     const m = camera0(t); if (!R.sh) return m; const at = (d) => Math.max(0, Math.min(R.total, t + d)), xs = [-4, -3, -2, -1, 0, 1, 2, 3, 4].map((i) => Math.max(-W, Math.min(W, (R.sh.pose(at(i * 75)) || {}).x || 0))), T = [0, 1, 2, 3, 4].map((i) => viewAim(at(i * 75 - 150), xs.slice(i, i + 5))); /* どの行き先にも、今の時刻の出す子の場所が入る → ならしても枠から出ない */ m.p = m.p.map((_, i) => T.reduce((a, v) => a + v[i], 0) / T.length); return m;
