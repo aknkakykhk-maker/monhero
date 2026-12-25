@@ -2,7 +2,7 @@
 // 更新履歴の「既読」がタブの振り分けを変えても消えないことを、本物のブラウザで確かめる。
 //
 // 【なぜ道具にするか】
-// 既読はタブごとに mh_changelog_seen_ids_<タブ> へ保存している。
+// 2026-12-25 までの既読は、タブごとに mh_changelog_seen_ids_<タブ> へ保存していた(いまは mh_changelog_read_v1 へ1度だけ引き継ぐ)。
 // どの項目をどちらのタブへ出すかを変えると、前に読んだ項目のIDが別のタブへ移る。
 // タブごとのID一覧でふるいにかけたり、開いたタブのIDで上書きしたりしていると、
 // 移った先で未読(NEW)へ戻り、既読が実質的に消える。
@@ -54,15 +54,13 @@ const newCount=async(page)=>{
   const page=await ctx.newPage();
   const URL=`http://localhost:${PORT}/monster-hero/index.html`;
   try{
-    // 1回目: 両方のタブを開いて全部を既読にする
+    // 1回目: 前の版で、両方のタブを見て全部を既読にした人の保存を作る
     await page.goto(URL,{waitUntil:'load',timeout:60000});
     await openChangelog(page);
-    await tab(page,'不具合情報'); await tab(page,'更新情報'); await tab(page,'不具合情報');
-    await page.waitForTimeout(600);
     const seen=await page.evaluate(()=>({
-      update:JSON.parse(localStorage.getItem('mh_changelog_seen_ids_update')||'[]'),
-      issue:JSON.parse(localStorage.getItem('mh_changelog_seen_ids_issue')||'[]')}));
-    ok('両タブを開くと既読が保存される',seen.update.length>0&&seen.issue.length>0,
+      update:changelogEntriesOfTab('update').map(e=>e.id),
+      issue:changelogEntriesOfTab('issue').map(e=>e.id)}));
+    ok('両タブの項目を読める',seen.update.length>0&&seen.issue.length>0,
       `更新情報${seen.update.length}件 / 不具合情報${seen.issue.length}件`);
     const fixIds=seen.issue.filter(id=>id.startsWith('fix-'));
     ok('不具合情報タブに不具合修正のIDが入っている',fixIds.length>0,`${fixIds.length}件`);
@@ -71,6 +69,7 @@ const newCount=async(page)=>{
     await page.evaluate(({fixIds,seen})=>{
       localStorage.setItem('mh_changelog_seen_ids_update',JSON.stringify([...seen.update,...fixIds]));
       localStorage.setItem('mh_changelog_seen_ids_issue',JSON.stringify(seen.issue.filter(id=>!id.startsWith('fix-'))));
+      localStorage.removeItem('mh_changelog_read_v1'); // 1件ごとの既読がまだ無い人(引き継ぎがここで動く)
     },{fixIds,seen});
     await page.goto(URL,{waitUntil:'load',timeout:60000});
     await openChangelog(page);

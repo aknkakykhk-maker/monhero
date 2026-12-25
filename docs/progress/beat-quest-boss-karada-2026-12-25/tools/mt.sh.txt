@@ -1,0 +1,3 @@
+#!/bin/bash
+# mt.sh 表 [同時の数] : 1行 = 出力 大きさ 話 技 時刻(all=全コマ) [追加]。大きさ違いもまとめて同時に
+export S=/tmp/claude-0/s/SAGYOU/scratchpad; xargs -P ${2:-6} -L1 -a $1 bash -c 'o=$0; z=$1; e=$2; t=$3; a=$4; shift 4; if [ "$a" = all ]; then SZ=$z $S/t/full.sh ${V:-wip} $o $e $t "$@"; else SZ=$z $S/t/one.sh $o "$a" --eps $e --tech $t "$@"; fi' | grep -v "^1本 エラー0"
