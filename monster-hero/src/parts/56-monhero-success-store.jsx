@@ -654,9 +654,12 @@ const MSX_HOME_CSS = `
 @container (min-width:700px) and (min-height:560px){.mh-home-success{gap:2px;padding:7px 5px 8px;border-radius:18px;max-width:128px}.mh-home-success .pic{max-width:120px;border-radius:13px}.mh-home-success .txt{gap:2px;height:calc(8.5px*1.15 + 2px + 9px*1.1)}.mh-home-success .nm{font-size:8.5px}.mh-home-success .sb{font-size:9px}}
 @container (min-width:950px) and (min-height:560px){.mh-home-success .nm{font-size:10.5px}.mh-home-success .sb{font-size:10px}.mh-home-success .txt{height:calc(10.5px*1.15 + 2px + 10px*1.1)}}
 `;
+// フレンドの一覧の「遊ぶ」から来た時(60-app)。HOME の入口が開いた時に1回だけ読んで、押した時と同じように開く(5秒より前の頼みは使わない)
+const MSX_HOME_OPEN = { at: 0 };
 function MonheroSuccessHomeEntry({ callNameOf, bondLvOf, onOpenChange, onHomeRefreshNavigate = null, face = null }) {
   const [open, setOpen] = useState(false);
   useEffect(() => { try { if (onOpenChange) onOpenChange(open); } catch (e) {} }, [open]);
+  useEffect(() => { const at = MSX_HOME_OPEN.at; MSX_HOME_OPEN.at = 0; if (at && Date.now() - at < 5000) setOpen(true); }, []);
   if (!msxReleased()) return null;
   return (
     <>
