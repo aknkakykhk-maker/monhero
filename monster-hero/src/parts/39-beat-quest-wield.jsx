@@ -143,7 +143,7 @@ const useBeatQuestWieldSee = () => { const [v, set] = React.useState(beatQuestWi
 const BeatQuestWieldSeeLamps = ({ m, name }) => {
   const v = useBeatQuestWieldSee(), key = beatQuestMemberKey(m);
   return (<div className="see" role="group" aria-label="武器を見せる" data-beat-quest-wield-see><small><span>武器を見せる</span></small>
-    <ChipButton data-beat-quest-wield-see-one className="lamp" aria-pressed={!v.off.includes(key)} disabled={!v.all} onClick={() => beatQuestWieldSeeOne(key, v.off.includes(key))}><i aria-hidden="true" />{name}</ChipButton>
+    <ChipButton data-beat-quest-wield-see-one className="lamp" aria-pressed={!v.off.includes(key)} disabled={!v.all} onClick={() => beatQuestWieldSeeOne(key, v.off.includes(key))}><i aria-hidden="true" /><span {...beatQuestNmFit(name)}>{name}</span></ChipButton>
     <ChipButton data-beat-quest-wield-see-all className="lamp" aria-pressed={v.all} onClick={() => beatQuestWieldSeeAll(!v.all)}><i aria-hidden="true" />全員</ChipButton></div>);
 };
 const BeatQuestWieldSeeKnob = () => { const v = useBeatQuestWieldSee(); return <button type="button" className="bqv-notes-btn lamp" data-beat-quest-wield-see-all aria-pressed={v.all} aria-label="全員の武器を見せる" onClick={() => beatQuestWieldSeeAll(!v.all)}><i /><span>武器</span></button>; };

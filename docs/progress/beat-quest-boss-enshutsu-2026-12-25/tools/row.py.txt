@@ -1,0 +1,11 @@
+# row.py 出力 高さ フォルダ.. : フォルダごとに1段、中の写真を全部ならべる
+import sys,glob
+from PIL import Image
+o,H,*D=sys.argv[1:];H=int(H);R=[]
+for d in D:
+    I=[Image.open(f) for f in sorted(glob.glob(d+'/*.jpg'))];I=[i.resize((round(H*i.width/i.height),H),Image.LANCZOS) for i in I];M=Image.new('RGB',(sum(i.width+4 for i in I),H+4));x=0
+    for i in I:M.paste(i,(x,0));x+=i.width+4
+    R.append(M)
+M=Image.new('RGB',(max(r.width for r in R),sum(r.height for r in R)));y=0
+for r in R:M.paste(r,(0,y));y+=r.height
+M.save(o,quality=86);print(M.size)

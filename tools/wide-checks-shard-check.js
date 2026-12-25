@@ -93,6 +93,9 @@ for (const n of [1, 2, 3, 4, 5, 8]) {
     && whole.every(c => !e.includes(c) && namesIn(fs.readFileSync(path.join(__dirname, c), 'utf8')).every(n => e.includes(`${c} --part ${n}`))) && all.filter(c => !whole.includes(c)).every(c => e.includes(c)));
   ck('小分けの名前なしなら全部を見る・知らない名前は止める', same(pick(['a', 'b'], []), ['a', 'b']) && same(pick(['a', 'b'], ['--part', 'b']), ['b'])
     && (() => { try { pick(['a'], ['--part', 'x']); return false; } catch { return true; } })());
+  const lp = rc.localParts(all), vc = 'browser/visual-compare-check.js';
+  ck('手元で同時に回す時も CI と同じ小分け。撮り比べと、秒数の表を作り直す回は分けない', same(lp.filter(c => !c.startsWith(vc)), e.filter(c => !c.startsWith(vc))) && lp.includes(vc) === all.includes(vc) && !lp.includes(`${vc} --part tate`) && same(rc.localParts(all, { saveTimes: true }), all));
+  ck('同じポートの検査を見落とさない(短い名前で受けていても)', same(rc.portsOf("const P = Number(process.env.PORT) || 8951, server = 1;"), [8951]) && same(rc.portsOf("const PORT = Number(process.env.CARD_PORT) || 8951;"), [8951]) && rc.portsOf('const wait = opts.timeout || 8000;').length === 0);
   ck('元から落ちる一覧にある検査は分けない', same(expand([whole[0]], new Set(whole)), [whole[0]]));
 }
 // 直近の実績から分ける。古い表に無い重い検査も、初めから別の台へ行く
