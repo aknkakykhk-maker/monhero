@@ -3,7 +3,7 @@
 // 色は 青(剣士)と 溶岩の赤(ミタラシ)。斬った跡は、青いくし1本(剣士)と、丸い炎3つ(ミタラシ)で、くし団子の形
 const BEAT_QUEST_SCENE_D15 = Object.freeze({
   // 6連の一撃: 丸い炎が1つにつき2回(つく・ふくらむ)。数字も、それに合わせて6回で増える
-  flow: [0, 1, 2, 3, 4, 'N', [0, 5880]], again: [0, 5880], key: [2700, 4530], hits: [3480, 3590, 3710, 3820, 3940, 4070],
+  flow: [0, 1, 2, 3, 4, 'N', [0, 5880]], again: [0, 5690], key: [2700, 4530], hits: [3480, 3590, 3710, 3820, 3940, 4070],
   stage: {
     sheets: ['fire', ...beatQuestPowerSheets(['Y'], ['hit']), 'pw:starB'], tex: beatQuestCutTex(['B', 'L']).concat('d15Dusk', ...beatQuestPowerTex(['Y'], ['hit']), ...beatQuestPowerTex(['B'], ['star'])), team: [['im', 'dusk15'], ['im', 'dusk15']], foe: ['im', 'mid', 'hitL'],
     lit: { dusk15: ['#ffe4d4', '#ffd48c', 11, -6], mid: ['#dcc8d4', '#ffd4a0', 10, -6], hitL: ['#ff9470', '#ffe0a0', -13, -2] },
