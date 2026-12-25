@@ -271,6 +271,8 @@ async function walk(side, port, tag, scenes) {
   const s = await newSession(side, port, size, `walk-${tag}`);
   try {
     await prepareVeteran(s);
+    // 助手ライフの「見かた」の窓は、初めての1回だけ自動で開く。混んだ機械では、窓を閉じる操作の後に開き、片方の版だけ窓ごと写って違いになった(2026-12-26)。見た事にしておく
+    await s.page.addInitScript(() => { const k = 'mh_assistant_life_guide_seen_v1'; if (localStorage.getItem(k) === null) localStorage.setItem(k, 'true'); });
     await s.boot();
     for (let i = 0; i < scenes.length; i++) {
       const sc = scenes[i];
@@ -278,7 +280,7 @@ async function walk(side, port, tag, scenes) {
       let ok = false;
       try {
         await s.backHome(); await s.dismissOverlays(10);
-        await s.page.evaluate((n) => window.__vcReseed && window.__vcReseed(n), i + 1);
+        await s.page.evaluate((n) => { if (window.__vcClock) window.__vcClock(n); if (window.__vcReseed) window.__vcReseed(n); }, i + 1);
         ok = go ? await go(s) : false;
       } catch (e) { ok = false; }
       if (!ok) { miss(side, sc, tag, go ? 'HOME から押す手順の途中のボタンが見つからない' : '手順が無い(visual-scenes.js に同じ id の場面が無い)'); continue; }
