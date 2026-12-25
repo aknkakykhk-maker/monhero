@@ -1,0 +1,3 @@
+#!/bin/bash
+# shot.sh 出力 時刻 大きさ 列 幅 … 書きかけの仕上げファイルを写しへ入れて撮り、1技1枚に並べる(ONLY= で技を絞る)
+S=/tmp/claude-0/s/392609511063/scratchpad; cp /home/user/monhero/monster-hero/data/bout-moves/beat-quest-foe*.js $S/site/wip/monster-hero/data/bout-moves/; rm -rf $S/w/$1; bash $S/t/all8.sh ${V:-wip} $1 "$2" $3 ${DPR:-1}; cd $S/w/$1 && for d in *; do python3 $S/t/tile.py $S/w/$1-$d.jpg $d $4 $5; done

@@ -15,11 +15,16 @@ const FREEZE = '*,*::before,*::after{animation:none!important;transition:none!im
 const stableInit = (fixedNow) => {
   const RealDate = Date, real0 = RealDate.now();
   let frozen = null;
-  const now = () => (frozen != null ? frozen : fixedNow + (RealDate.now() - real0));
+  let scene = null; // 画面ごとの時計 { at: その画面の時刻, real0: 合わせた時の本物の時刻 }
+  const now = () => (frozen != null ? frozen : scene ? scene.at + 59000 * (1 - Math.exp(-(RealDate.now() - scene.real0) / 59000)) : fixedNow + (RealDate.now() - real0));
   class FakeDate extends RealDate { constructor(...a) { if (a.length === 0) super(now()); else super(...a); } static now() { return now(); } }
   window.Date = FakeDate;
   // 撮るあいだは時計を1つの時刻に止める(n … 画面の番号。画面ごとに1分ずつ先の、決まった時刻)。null で動かす
-  window.__vcFreeze = (n) => { frozen = n == null ? null : fixedNow + 600000 + (n | 0) * 60000; };
+  const atOf = (n) => fixedNow + 600000 + (n | 0) * 60000;
+  window.__vcFreeze = (n) => { frozen = n == null ? null : atOf(n); };
+  // 画面を開く前に、撮る時と同じ「分」へ時計を合わせる(2026-12-26)。撮る直前にだけ飛ばすと、開いた時の時刻のままの版と、たまたま書き直した版に分かれた
+  //   (助手ライフ(町)(横) 0.07%: 片方だけ 15:00 が 15:13)。時計は進み続けるが、どれだけ待っても次の「分」には入らない
+  window.__vcClock = (n) => { scene = { at: atOf(n), real0: RealDate.now() }; };
   let seed = 20261122;
   window.__vcReseed = (n) => { seed = (20261122 + (n | 0) * 7919) >>> 0; };
   Math.random = () => { seed = (seed + 0x6D2B79F5) >>> 0; let t = seed; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };

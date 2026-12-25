@@ -1,0 +1,8 @@
+import sys,glob
+from PIL import Image
+o,W=sys.argv[1],int(sys.argv[2]);T=[]
+for a in sys.argv[3:]:
+    p,b,vw=a.split('|');im=Image.open(sorted(glob.glob(p))[0]).convert('RGB');z=im.width/float(vw);b=[float(v)*z for v in b.split(',')];c=im.crop([round(v) for v in b]);T.append(c.resize((W,round(W*c.height/c.width)),Image.LANCZOS))
+h=max(t.height for t in T);n=2;r=-(-len(T)//n);im=Image.new('RGB',(n*(W+6),r*(h+6)))
+for i,t in enumerate(T):im.paste(t,(i%n*(W+6),i//n*(h+6)))
+im.save(o,quality=90);print(im.size)
