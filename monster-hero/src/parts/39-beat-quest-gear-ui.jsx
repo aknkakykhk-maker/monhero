@@ -1520,8 +1520,8 @@ const BeatQuestGearScreen = ({ st: stRaw, story, onBack, onLap = null }) => {
   const who = (
     <div className="mhqg-who" data-beat-quest-gear-who>
       {party.members.map((x, i) => partyInField.includes(x) && (
-        <button key={i} type="button" aria-pressed={i === slot} onClick={() => { setSlot(i); clearPick(); }}>
-          <BeatQuestFace m={x} /><span><b {...beatQuestNmFit(x.name || beatQuestMonName(x.sp))}>{x.name || beatQuestMonName(x.sp)}</b><small className="num">Lv.{beatQuestLevelOf(x.exp, x.aw).lv}</small></span>
+        <button key={i} type="button" aria-pressed={i === slot} style={{ position: 'relative', overflow: 'visible' }} onClick={() => { setSlot(i); clearPick(); }}>
+          <BeatQuestFace m={x} /><span><b {...beatQuestNmFit(x.name || beatQuestMonName(x.sp))}>{x.name || beatQuestMonName(x.sp)}</b><small className="num">Lv.{beatQuestLevelOf(x.exp, x.aw).lv}</small></span>{armsOn && !beatQuestStarterLocked(st.starter) ? <BeatQuestPerkBadge n={beatQuestPerkWaiting(st, x)} className="at" /> : null}
         </button>
       ))}
     </div>
@@ -1769,7 +1769,7 @@ const BeatQuestGearScreen = ({ st: stRaw, story, onBack, onLap = null }) => {
         {pick || typeof beatQuestLookAsk !== 'function' ? null : <div className="look" data-beat-quest-gear-look-row>
           <ChipButton data-beat-quest-gear-look="name" onClick={() => { setDiff(null); beatQuestLookAsk({ key, steps: ['name'] }); }}>名前</ChipButton>
           <ChipButton data-beat-quest-gear-look="dye" onClick={() => { setDiff(null); beatQuestLookAsk({ key, steps: ['dye'] }); }}>染める</ChipButton>
-          {armsOn && beatQuestPerkOn() && !beatQuestStarterLocked(st.starter) ? <ChipButton data-beat-quest-perk-entry onClick={() => { setDiff(null); setView('perk'); }}>能力{beatQuestPerkWaiting(st, m) ? <b className="num" style={{ marginLeft: 4, padding: '0 6px', borderRadius: 999, background: '#c23b22', color: '#fff' }}>{beatQuestPerkWaiting(st, m)}</b> : null}</ChipButton> : null}
+          {armsOn && beatQuestPerkOn() && !beatQuestStarterLocked(st.starter) ? <ChipButton data-beat-quest-perk-entry onClick={() => { setDiff(null); setView('perk'); }} style={{ position: 'relative', overflow: 'visible' }}>アビリティ<BeatQuestPerkBadge n={beatQuestPerkWaiting(st, m)} className="at" /></ChipButton> : null}
         </div>}
         {!pick && armsOn && beatQuestFarmOpen(story, 'plus') ? <ChipButton className="grow" data-beat-quest-farm-open onClick={() => { setDiff(null); setGrowArm(((st.armWield[key] || [])[0]) || ''); setGrowTab('grow'); setGrowKind('weapon'); setView('arms'); }} aria-label="武器を育てる"><em>武器を</em>育てる</ChipButton> : null}
       </div>

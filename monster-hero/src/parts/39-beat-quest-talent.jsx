@@ -18,58 +18,59 @@ const beatQuestUniqueRow = (ep, form, name, say, fx) => Object.freeze({ ep, form
 const BEAT_QUEST_TALENT_CAPS = Object.freeze({ up: 0.5, gain: 0.35, start: 18, tough: 0.15, heal: 0.4, crit: 60 });
 // Ⅱ … 同じ能力を2つの節目で選んだ時、効き目の数字がこの倍になる(条件と回数の上限は変わらない)
 const BEAT_QUEST_PERK_RULE = Object.freeze({ two: 1.5, redo: 20, freeChapter: 1 }); // redo … 第2章からの選び直しのかけら(r1223-402)
-// だれでも選べる16種。way … 向き
+// 共通のアビリティ16種。way … 向き。効果の文の形は「条件:効果 数値」。2つある時は「・」でつなぐ。上限のある物は(最大 +◯%)
+//   weakAny … 武器の弱体か、EX の「受けるダメージ+」「攻撃−」のどれか
 const BEAT_QUEST_PERKS = Object.freeze({
-  sub_stage: beatQuestPerkRow('二番手の見せ場', 'サブ', 'サブ武器の技のダメージ +14%', [['up', 'sub', 0.14]]),
-  swap_beat: beatQuestPerkRow('持ちかえの拍子', 'サブ', '前の番と違う武器の技なら、ダメージ +10%', [['up', 'swap', 0.1]]),
-  sub_craft: beatQuestPerkRow('名脇役', 'サブ', 'サブ武器の回復・強化・弱体が 25%大きい', [['subFx', 0.25]]),
-  sub_light: beatQuestPerkRow('軽業の袖', 'サブ', 'サブ武器の技なら、EXゲージのたまる量 +18%', [['subGain', 0.18]]),
-  quartet: beatQuestPerkRow('四重奏', 'サブ', 'この戦いで使った武器1種類につき、ダメージ +4%', [['up', 'kinds', 0.04, 4]]),
-  solo: beatQuestPerkRow('一本気のソロ', 'メイン', 'メイン武器の技のダメージ +24%', [['up', 'main', 0.24]]),
-  opening: beatQuestPerkRow('開幕のファンファーレ', 'メイン', '戦いで自分の最初の攻撃が +35%', [['up', 'opener', 0.35]]),
-  heartbeat: beatQuestPerkRow('高鳴る鼓動', 'EX', 'EXゲージのたまる量 +15%', [['gain', 0.15]]),
-  prelude: beatQuestPerkRow('前奏のたくわえ', 'EX', '戦いの始めに、EXゲージ +10', [['start', 10]]),
-  encore: beatQuestPerkRow('鳴りやまぬアンコール', 'EX', 'EXを撃った後、ゲージが25戻る', [['encore', 25]]),
-  cloak: beatQuestPerkRow('旅人の外套', '守り', '受けるダメージ −8%', [['tough', 0.08]]),
-  last_note: beatQuestPerkRow('消えない余韻', '守り', '倒れる攻撃を受けても、1戦に1回だけライフ20%で耐える', [['endure', 0.2]]),
-  breath: beatQuestPerkRow('深いひと呼吸', '守り', '「ガッツをためる」でライフ15%回復。次の技のダメージ +20%', [['restHeal', 0.15], ['up', 'rested', 0.2]]),
-  parry: beatQuestPerkRow('返しの一拍', '演奏', '防ぐ番を成績80%以上で防ぐと、次の技のダメージ +15%', [['up', 'parry', 0.15]]),
-  ear: beatQuestPerkRow('旅の耳', '演奏', '成績60〜79%でも、技の効果が80%の時と同じ大きさ', [['ear', 1]]),
-  dawn: beatQuestPerkRow('夜明け前の底力', '演奏', '自分のライフが半分以下の間、ダメージ +25%', [['up', 'low', 0.25]]),
+  sub_stage: beatQuestPerkRow('二の太刀', 'サブ', 'サブ武器の技：ダメージ +18%', [['up', 'sub', 0.18]]),
+  swap_beat: beatQuestPerkRow('持ちかえの拍子', 'サブ', '前の番と別の武器の技：ダメージ +10%', [['up', 'swap', 0.1]]),
+  sub_craft: beatQuestPerkRow('名脇役', 'サブ', 'サブ武器の技：回復・強化・弱体の効果 +25%', [['subFx', 0.25]]),
+  sub_light: beatQuestPerkRow('高まる伴奏', 'サブ', 'サブ武器の技：EXゲージのたまる量 +18%', [['subGain', 0.18]]),
+  quartet: beatQuestPerkRow('四重奏', 'サブ', '使った武器1種類ごと：ダメージ +4%(最大 +16%)', [['up', 'kinds', 0.04, 4]]),
+  solo: beatQuestPerkRow('一本気', 'メイン', 'メイン武器の技：ダメージ +24%', [['up', 'main', 0.24]]),
+  opening: beatQuestPerkRow('開幕のファンファーレ', 'メイン', '戦いの最初の攻撃：ダメージ +35%', [['up', 'opener', 0.35]]),
+  heartbeat: beatQuestPerkRow('高鳴る鼓動', 'EX', 'EXゲージのたまる量 +10%', [['gain', 0.1]]),
+  prelude: beatQuestPerkRow('前奏のたくわえ', 'EX', '戦いの開始時：EXゲージ +10', [['start', 10]]),
+  encore: beatQuestPerkRow('鳴りやまぬアンコール', 'EX', 'EXの後：EXゲージ +25', [['encore', 25]]),
+  cloak: beatQuestPerkRow('旅人の外套', '守り', '受けるダメージ −12%', [['tough', 0.12]]),
+  last_note: beatQuestPerkRow('不屈', '守り', 'ライフが0になる攻撃：ライフ20%で耐える(1戦に1回)', [['endure', 0.2]]),
+  breath: beatQuestPerkRow('深いひと呼吸', '守り', '「ガッツをためる」：ライフ15%回復・次の技のダメージ +20%', [['restHeal', 0.15], ['up', 'rested', 0.2]]),
+  parry: beatQuestPerkRow('返しの一拍', '演奏', '防御の成績80%以上：次の技のダメージ +15%', [['up', 'parry', 0.15]]),
+  ear: beatQuestPerkRow('慣れた手つき', '演奏', '成績60〜79%：技の効果が成績80%と同じ', [['ear', 1]]),
+  dawn: beatQuestPerkRow('夜明け前の底力', '演奏', 'ライフ50%以下：ダメージ +25%', [['up', 'low', 0.25]]),
 });
-// 固有の31種(1体に1つ・Lv10 と Lv30 に並ぶ)
+// 固有アビリティ31種(1体に1つ・Lv10 と Lv30 に並ぶ)
 const BEAT_QUEST_PERK_OWN = Object.freeze({
-  Mocchi: beatQuestPerkRow('まんぷく大太鼓', '固有', 'ガッツが70以上で撃つ技のダメージ +15%', [['up', 'rich', 0.15]]),
-  KenshiMocchi: beatQuestPerkRow('抜きどころ', '固有', 'サブ武器の技のクリティカル率 +30', [['crit', 'sub', 30]]),
-  Mitarashi: beatQuestPerkRow('売られた火花', '固有', 'ダメージを受けた次の技が +20%', [['up', 'hurt', 0.2]]),
-  Tiger: beatQuestPerkRow('孤高の稲光', '固有', 'ラウンドの1手目に撃つと、雷が20%の追い打ち', [['bolt', 'first', 0.2]]),
-  Ham: beatQuestPerkRow('計算どおりの連打', '固有', '休まず技を使うたびに、ダメージ +5%(3回まで)', [['up', 'streak', 0.05, 3]]),
-  Suezo: beatQuestPerkRow('見逃さへん目', '固有', '敵に弱体が2つ以上あると、ダメージ +18%', [['up', 'weaks', 0.18]]),
-  Golem: beatQuestPerkRow('大地をゆらす拳', '固有', 'ガッツを40以上使う技のダメージ +25%', [['up', 'big', 0.25]]),
-  Pixie: beatQuestPerkRow('とっておきの気まぐれ', '固有', '自分のEXの一撃が +45%', [['exHit', 0.45]]),
-  Mia: beatQuestPerkRow('みんなのコーラス', '固有', '回復か強化の技を使うと、仲間のガッツとEXゲージ +5', [['supGuts', 5], ['supGauge', 5]]),
-  Pandora: beatQuestPerkRow('ふたつの声', '固有', '攻める技と支える技を交互に使うと、ダメージ +18%', [['up', 'alt', 0.18]]),
+  Mocchi: beatQuestPerkRow('力もち', '固有', 'ガッツ60以上：ダメージ +18%', [['up', 'rich', 0.18]]),
+  KenshiMocchi: beatQuestPerkRow('抜きどころ', '固有', 'サブ武器の技：クリティカル率 +30', [['crit', 'sub', 30]]),
+  Mitarashi: beatQuestPerkRow('売られた火花', '固有', 'ダメージを受けた直後の技：ダメージ +20%', [['up', 'hurt', 0.2]]),
+  Tiger: beatQuestPerkRow('孤高の稲光', '固有', 'ラウンドの1手目：雷の追い打ち 12%', [['bolt', 'first', 0.12]]),
+  Ham: beatQuestPerkRow('計算どおりの連打', '固有', '技の連続使用ごと：ダメージ +5%(最大 +15%)', [['up', 'streak', 0.05, 3]]),
+  Suezo: beatQuestPerkRow('見抜く目', '固有', '敵が弱体中：ダメージ +20%', [['up', 'weakAny', 0.2]]),
+  Golem: beatQuestPerkRow('大地をゆらす拳', '固有', '消費ガッツ40以上の技：ダメージ +25%', [['up', 'big', 0.25]]),
+  Pixie: beatQuestPerkRow('とっておきの気まぐれ', '固有', '自分のEXの一撃：ダメージ +45%', [['exHit', 0.45]]),
+  Mia: beatQuestPerkRow('みんなのコーラス', '固有', '回復・強化の技：仲間のガッツとEXゲージ +5', [['supGuts', 5], ['supGauge', 5]]),
+  Pandora: beatQuestPerkRow('ふたつの声', '固有', '攻撃と支援の技を交互に使用：ダメージ +18%', [['up', 'alt', 0.18]]),
   Monol: beatQuestPerkRow('語りつぐ石碑', '固有', '全員の受けるダメージ −5%', [['teamTough', 0.05]]),
-  Zan: beatQuestPerkRow('見なかった影', '固有', '戦いの始めに1回、攻撃をかわす', [['dodge', 1]]),
-  Eiki: beatQuestPerkRow('散りぎわの一閃', '固有', '敵のライフが30%以下の時、ダメージ +25%', [['up', 'foeLow', 0.25]]),
-  Ark: beatQuestPerkRow('刮目の序章', '固有', '自分に強化が2つ以上あると、ダメージ +18%', [['up', 'buffs', 0.18]]),
-  Iblis: beatQuestPerkRow('闇との契り', '固有', '技のたびにライフを2%払い、ダメージ +8%', [['pay', 0.02], ['up', 'always', 0.08]]),
-  Floriel: beatQuestPerkRow('つぼみの約束', '固有', '仲間が技を使うたびに、次の自分の技が +5%(2回まで)', [['up', 'mates', 0.05, 2]]),
-  Snegurochka: beatQuestPerkRow('氷晶のしらべ', '固有', '敵に弱体がある間、敵の攻撃 −8%', [['foeSoft', 0.08]]),
-  Undine: beatQuestPerkRow('湖のよりそい', '固有', 'ラウンドの終わりに、1番弱った仲間のライフを4%回復', [['nurse', 0.04]]),
-  Yaobikuni: beatQuestPerkRow('三百年のゆとり', '固有', '自分のかける強化が1ラウンド長い。かけた次の技は +15%', [['long', 99], ['up', 'afterBuff', 0.15]]),
-  Yggdrasil: beatQuestPerkRow('ふた枝の子守歌', '固有', '回復の技の後、次の敵の番だけ全員の受けるダメージ −20%', [['veil', 0.2]]),
-  MelWhip: beatQuestPerkRow('おかわりの魔法', '固有', '3回目の技のたびに、ガッツがかからず、ダメージ +25%', [['free', 0.25]]),
-  Melody: beatQuestPerkRow('やさしいオルゴール', '固有', '強化の技を使うと、全員のライフを7%回復', [['supHeal', 0.07]]),
-  Kuromy: beatQuestPerkRow('黒い音符のいたずら', '固有', '弱体の技を使った次の技が +25%', [['up', 'afterWeak', 0.25]]),
-  Oboro: beatQuestPerkRow('夜ふけの聞き役', '固有', '防ぐ番を成績60%以上で防ぐと、全員のライフを3%回復', [['ear80', 0.03]]),
-  Plant: beatQuestPerkRow('ふかぶか大根っこ', '固有', 'ラウンドが進むたびに、ダメージ +4%(4回まで)', [['up', 'round', 0.04, 4]]),
-  Ghost: beatQuestPerkRow('たねなしの早がわり', '固有', '前の番と違う武器の技なら、クリティカル率 +30', [['crit', 'swap', 30]]),
-  Spooky: beatQuestPerkRow('びっくり箱のカデンツ', '固有', '技のたびに、ダメージ +20% → ガッツ +10 → ライフ8%が順番に起きる', [['box', 0.2, 10, 0.08]]),
-  Illumine: beatQuestPerkRow('無言の護衛', '固有', '仲間がダメージを受けた次の技が +15%', [['up', 'mateHurt', 0.15]]),
-  Dreamy: beatQuestPerkRow('ひだまりの毛布', '固有', '戦いの始めに、全員へライフ12%分の守り', [['shield', 0.12]]),
-  Kyubi: beatQuestPerkRow('九つめの狐火', '固有', '隊の技が9回目のたびに、狐火の一撃(威力16)', [['tails', 9, 16]]),
-  Orihime: beatQuestPerkRow('星をつなぐ舟', '固有', '自分の次に動く仲間のダメージ +10%', [['ferry', 0.1]]),
+  Zan: beatQuestPerkRow('見なかった影', '固有', '戦いの開始時：攻撃を1回かわす', [['dodge', 1]]),
+  Eiki: beatQuestPerkRow('散りぎわの一閃', '固有', '敵のライフ30%以下：ダメージ +25%', [['up', 'foeLow', 0.25]]),
+  Ark: beatQuestPerkRow('刮目の序章', '固有', '自分に強化2つ以上：ダメージ +18%', [['up', 'buffs', 0.18]]),
+  Iblis: beatQuestPerkRow('闇との契り', '固有', 'ダメージ +8%・技ごとにライフ2%消費', [['pay', 0.02], ['up', 'always', 0.08]]),
+  Floriel: beatQuestPerkRow('つぼみの約束', '固有', '仲間の技1回ごと：次の自分の技のダメージ +5%(最大 +10%)', [['up', 'mates', 0.05, 2]]),
+  Snegurochka: beatQuestPerkRow('氷晶のしらべ', '固有', '敵が弱体中：敵の攻撃 −8%', [['foeSoft', 0.08]]),
+  Undine: beatQuestPerkRow('湖のよりそい', '固有', 'ラウンドの終了時：ライフが最も低い仲間を4%回復', [['nurse', 0.04]]),
+  Yaobikuni: beatQuestPerkRow('三百年のゆとり', '固有', '自分の強化：1ラウンド延長・次の技のダメージ +15%', [['long', 99], ['up', 'afterBuff', 0.15]]),
+  Yggdrasil: beatQuestPerkRow('ふた枝の子守歌', '固有', '回復の技の後：次の敵の番だけ全員の受けるダメージ −20%', [['veil', 0.2]]),
+  MelWhip: beatQuestPerkRow('おかわりの魔法', '固有', '3回目の技ごと：ガッツ消費0・ダメージ +25%', [['free', 0.25]]),
+  Melody: beatQuestPerkRow('やさしいオルゴール', '固有', '強化の技：全員のライフ7%回復', [['supHeal', 0.07]]),
+  Kuromy: beatQuestPerkRow('黒い音符のいたずら', '固有', '弱体の技の直後の技：ダメージ +25%', [['up', 'afterWeak', 0.25]]),
+  Oboro: beatQuestPerkRow('夜ふけの聞き役', '固有', '防御の成績60%以上：全員のライフ3%回復', [['ear80', 0.03]]),
+  Plant: beatQuestPerkRow('ふかぶか大根っこ', '固有', 'ラウンド経過ごと：ダメージ +4%(最大 +16%)', [['up', 'round', 0.04, 4]]),
+  Ghost: beatQuestPerkRow('たねなしの早がわり', '固有', '前の番と別の武器の技：クリティカル率 +30', [['crit', 'swap', 30]]),
+  Spooky: beatQuestPerkRow('びっくり箱のカデンツ', '固有', '技ごとに順番：ダメージ +20%→ガッツ +10→ライフ8%回復', [['box', 0.2, 10, 0.08]]),
+  Illumine: beatQuestPerkRow('無言の護衛', '固有', '仲間がダメージを受けた直後の技：ダメージ +15%', [['up', 'mateHurt', 0.15]]),
+  Dreamy: beatQuestPerkRow('ひだまりの毛布', '固有', '戦いの開始時：全員にライフ12%分の守り', [['shield', 0.12]]),
+  Kyubi: beatQuestPerkRow('九つめの狐火', '固有', '隊の技9回ごと：狐火の一撃(威力16)', [['tails', 9, 16]]),
+  Orihime: beatQuestPerkRow('星をつなぐ舟', '固有', '次に動く仲間：ダメージ +10%', [['ferry', 0.1]]),
 });
 // 節目に並ぶ3つ
 const BEAT_QUEST_PERK_STEPS = Object.freeze({
@@ -110,12 +111,12 @@ const BEAT_QUEST_ARM_INSC = Object.freeze({
 });
 const BEAT_QUEST_ARM_INSC_MAX = 2; // 武器1本の枠
 
-// ── 能力の保存: mh_beat_quest_farm_v1 の perks { 隊員の鍵: { 節目のLv: 能力のid } }。その子だけの能力は、どの子も own ──
+// ── 能力の保存: mh_beat_quest_farm_v1 の perks { 隊員の鍵: { 節目のLv: 能力のid } }。固有アビリティは、どのモンスターも own ──
 //   形が違う物・知らない id・並ばない id・Lv が足りない節目は、使わずに残す。書く時は選んだ1つだけを差し替える
 const beatQuestPerkBox = (x) => !!x && typeof x === 'object' && !Array.isArray(x);
 const beatQuestPerksOf = (farm) => { const p = farm && farm.raw && farm.raw.perks; return beatQuestPerkBox(p) ? p : {}; };
 const beatQuestPerkOf = (sp, id) => (id === 'own' ? (Object.hasOwn(BEAT_QUEST_PERK_OWN, sp) ? BEAT_QUEST_PERK_OWN[sp] : null) : typeof id === 'string' && Object.hasOwn(BEAT_QUEST_PERKS, id) ? BEAT_QUEST_PERKS[id] : null);
-// その子が今使える能力: [{ step, id, two }]。two … 2つ目に選んだ物か
+// そのモンスターが今使える能力: [{ step, id, two }]。two … 2つ目に選んだ物か
 const beatQuestPerkList = (perks, key, sp, lv) => {
   const row = beatQuestPerkBox(perks) && Object.hasOwn(perks, key) && beatQuestPerkBox(perks[key]) ? perks[key] : {}, seen = new Set(), out = [];
   for (const [k, ids] of Object.entries(BEAT_QUEST_PERK_STEPS)) {
@@ -126,7 +127,7 @@ const beatQuestPerkList = (perks, key, sp, lv) => {
 };
 // まだ選んでいない節目(下から)
 const beatQuestPerkLeft = (perks, key, sp, lv) => { const done = beatQuestPerkList(perks, key, sp, lv).map((x) => x.step); return Object.keys(BEAT_QUEST_PERK_STEPS).map(Number).filter((k) => k <= lv && !done.includes(k)); };
-// この子の能力の記録が読めるか。偽なら、画面は「この子の能力の記録が読めないため、選べません」と出す(黙って押せなくしない)
+// 能力の記録が読めるか。偽なら、画面は「アビリティの記録を読み込めません」と出す(黙って押せなくしない)
 const beatQuestPerkReadable = (farm, key) => { const p = farm && farm.raw && farm.raw.perks; return p === undefined || (beatQuestPerkBox(p) && (!Object.hasOwn(p, key) || beatQuestPerkBox(p[key]))); };
 // 選ぶ・選び直す。chapter … 遊んでいる章(第1章の間は、選び直しも無料)。返すのは保存の1回分 { farm } か、できない時 null
 //   BEAT_QUEST_STORE.update の中で、そのままの状態(beatQuestShardView を通さない物)を渡し、返った物をそのまま書く。かけらの分け方はこの中で済んでいるので、もう一度 beatQuestShardSplit を通さない(通すと、選んだ能力が捨てられる)
@@ -202,7 +203,7 @@ const beatQuestTalentHit = (st, i, t) => {
   const arm = t.from === 'arm', weaks = beatQuestArmCount(foe.ad, BEAT_QUEST_ARM_WEAKS), n = beatQuestTalentNext(st, i), mine = arm && t.id === L.uq, K = beatQuestTalentKind(t);
   const cond = {
     main: arm && t.id === L.main, sub: arm && t.id !== L.main, swap: arm && !!L.prev && L.prev !== t.id, kinds: arm ? new Set([...L.kinds, t.form]).size : L.kinds.length, low: m.hp <= m.hpMax * 0.5, opener: !L.acted, rested: L.rest,
-    rich: m.guts >= 70, big: beatQuestTechCost(t) >= 40, buffs: beatQuestArmCount(m.ab, BEAT_QUEST_ARM_BUFFS) >= 2, weaks: weaks >= 2, chase: weaks > 0, foeLow: foe.hp <= foe.hpMax * 0.3, streak: L.streak, parry: L.parry, hurt: L.hurt, mateHurt: L.mate,
+    rich: m.guts >= 60, big: beatQuestTechCost(t) >= 40, buffs: beatQuestArmCount(m.ab, BEAT_QUEST_ARM_BUFFS) >= 2, weaks: weaks >= 2, chase: weaks > 0, weakAny: weaks > 0 || beatQuestArmCount(foe.xd, ['taken', 'atkDown']) > 0, foeLow: foe.hp <= foe.hpMax * 0.3, streak: L.streak, parry: L.parry, hurt: L.hurt, mateHurt: L.mate,
     afterWeak: L.weak, afterBuff: L.buff, alt: L.sup !== null && L.sup !== K.sup, mates: L.mates, round: st.round - 1, always: 1, first: !st.armActed, told: L.told,
   };
   let up = 0, crit = 0, bolt = 0, more = 0, eat = 0;
@@ -272,6 +273,10 @@ const beatQuestTalentFoeDone = (st0, st, raw, guarded) => {
   st.tl.veil = 0;
 };
 const beatQuestTalentRoundEnd = (st) => st.members.forEach((m) => { const v = m.hp > 0 ? beatQuestTalentOwn(m, 'nurse') : 0, k = v ? beatQuestArmWeakest(st) : -1; if (k >= 0) beatQuestTalentHeal(st.members[k], v); });
+// 技の札に出す、今この技で効いている能力(「アビリティ +18%」)。追い打ちだけの時は「追い打ち +12%」(この技のダメージの数字には入らないため)。無ければ空
+const beatQuestPerkBoost = (st, i, t) => { if (!st.tl || !t) return ''; const h = beatQuestTalentHit(st, i, t), n = Math.round((h.mul * (1 + h.bolt) - 1) * 100); return n > 0 ? `${h.mul > 1 ? 'アビリティ' : '追い打ち'} +${n}%` : ''; };
+// 戦いの記録の文(1戦に1回だけ耐えた)
+const beatQuestTalentLogText = (l) => ((Array.isArray(l.tl) ? l.tl : []).some((e) => e.k === 'endure') ? `・アビリティ「${BEAT_QUEST_PERKS.last_note.name}」で耐えた` : '');
 // 技の札に出す「今の数」(大槌「ドン 1/3」など)。{ name, n, max } か null
 const beatQuestTalentCount = (st, i, t) => {
   const L = st.tl && st.members[i].tl; if (!L || !t || t.id !== L.uq) return null; const part = (k) => beatQuestTalentPart(L.fx, k);

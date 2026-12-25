@@ -2081,6 +2081,7 @@ const BeatQuestMapScreen = ({ tier, party, trainDaily, adventureEquip, starter, 
   const [fail, setFail] = React.useState(false); // 進み具合を読めなかった(書かずにやり直しを出す)
   const [tick, setTick] = React.useState(0);
   const [sel, setSel] = React.useState(null); // { ep } か { train }
+  const [perkOpen, setPerkOpen] = React.useState(false);
   React.useEffect(() => {
     let alive = true;
     const load = () => { void beatQuestStoryLoad().then((v) => { if (!alive) return; setFail(!v); setP(v); }); };
@@ -2133,6 +2134,7 @@ const BeatQuestMapScreen = ({ tier, party, trainDaily, adventureEquip, starter, 
   const compactTrain = spotOpen && (ch.chapter >= 3 || !!BEAT_QUEST_ROADS[ch.chapter]); // 道の地図では、選んでいる間も場所の絵を見せる
   // 推奨Lv。いちばん高い子でも届かないときは赤い字(いまの Lv は編成の札に出ているので書かない)
   const lvNote = (lv) => <em className={lvTop >= lv ? 'lv' : 'lv low'}>推奨 Lv.{lv}</em>;
+  if (perkOpen) return <BeatQuestPerkScreen st={BEAT_QUEST_STORE.get()} story={p} wide={wide} backLabel="地図へ" onBack={() => setPerkOpen(false)} />;
   return (
     <div data-beat-quest-map data-beat-quest-map-chapter={ch.chapter} data-beat-quest-wide={wide ? '1' : '0'} className={`mhbq mhbq-map${wide ? ' mhbq-wide' : ''}`}><style>{BEAT_QUEST_CSS}{BEAT_QUEST_MAP_CSS}</style>
       {p && p.cleared.includes(2) ? <BeatQuestTrainIntro /> : null}
@@ -2198,7 +2200,8 @@ const BeatQuestMapScreen = ({ tier, party, trainDaily, adventureEquip, starter, 
             {epOpen && !beatQuestNoGear() && beatQuestArmsOn(BEAT_QUEST_STORE.get()) ? <BeatQuestFarmOdds no={epNo} /> : null}
           </div>
           {epOpen && foe ? <BeatQuestForceNote lv={epNo} no={epNo} party={party} starter={starter} equip={adventureEquip} /> : null}
-          {onGear && epOpen && p && p.cleared.includes(1) && !p.cleared.includes(epNo) && beatQuestGearRoom(BEAT_QUEST_STORE.get()) ? <ChipButton className="room" data-beat-quest-map-gear onClick={onGear}>装備に空きがあります ▶</ChipButton> : null}
+          {/* 知らせは1つだけ(能力 → 装備の空きの順)。2つ並べると、低い横で「出発」が画面の外へ出る */}
+          {epOpen && beatQuestPerkWaitingAll(BEAT_QUEST_STORE.get()) ? <ChipButton className="room" data-beat-quest-perk-call onClick={() => setPerkOpen(true)}>アビリティを選ぶ <BeatQuestPerkBadge n={beatQuestPerkWaitingAll(BEAT_QUEST_STORE.get())} /></ChipButton> : onGear && epOpen && p && p.cleared.includes(1) && !p.cleared.includes(epNo) && beatQuestGearRoom(BEAT_QUEST_STORE.get()) ? <ChipButton className="room" data-beat-quest-map-gear onClick={onGear}>装備に空きがあります ▶</ChipButton> : null}
           <BeatQuestMapPrologue p={p} no={epNo} />
           {epOpen && lapOn && !BEAT_QUEST_STORE.get().armOk ? <small role="alert">{BEAT_QUEST_ARM_BAD_NOTE}</small> : null}
           {epOpen && lapOn && p && p.cleared.includes(epNo) ? <PlateButton data-beat-quest-lap-open onClick={() => onLap(epNo)}>クエストバトル ▶</PlateButton> : epOpen && beatQuestStoryCanSkip(p, epNo, BEAT_QUEST_STORE.get().starter) ? (
@@ -3580,7 +3583,7 @@ const RhythmBeatHubScreen = ({ onBack, onQuest, onDungeon, onEndless, onOptions 
           {/* 装備(GAPS 10): 装備を出す形なら押せる。装備なしの体験版の印(BEAT_QUEST_TRIAL_NO_GEAR)のあいだだけ準備中 */}
           {beatQuestNoGear() || !story?.cleared.includes(1) || typeof BeatQuestGearScreen !== 'function'
             ? <PlaceTile data-rhythm-hub-gear tone="wood" shape="small" disabled className="mhbh-utility is-soon" pic={gearCrest} label="装備工房" />
-            : <PlaceTile data-rhythm-hub-gear tone="wood" shape="small" className="mhbh-utility" onClick={() => go('gear')} pic={gearCrest} label="装備工房" />}
+            : <PlaceTile data-rhythm-hub-gear tone="wood" shape="small" className="mhbh-utility" onClick={() => go('gear')} pic={gearCrest} label={<>装備工房<BeatQuestPerkBadge n={beatQuestPerkWaitingAll(q)} className="at" /></>} />}
         </PlaceRow>
         <div className="mhbh-pics">
           {/* 下の2枚は新しい遊び(ビートアタック・マスモン3体で潜る無限回廊)だけ。旧ダンジョンへは飛ばさない(追記52・53)。作るまでは準備中 */}
@@ -3991,8 +3994,10 @@ const BeatQuestRunResult = ({ st, story, firstMode, onMap, onGear }) => {
     finally { retrying.current = false; }
   };
   const fromMap = kind !== 'boss';
-  return (
-    <div ref={resultRef} data-mh-screen data-beat-quest data-beat-quest-run-result={won ? 'win' : 'lose'} className={`mhbq mhbq-result${won ? ' win' : ' lose'}${wide ? ' mhbq-wide' : ''}`}><style>{BEAT_QUEST_CSS}{BEAT_QUEST_RESULT_CSS}</style>
+  const [perkOpen, setPerkOpen] = React.useState(false); // 節目の能力を選ぶ画面。結果はしまうだけで作り直さない(戻った時に、めくりや数え上げをやり直さない)
+  return (<>
+    {perkOpen ? <BeatQuestPerkScreen st={st} story={story} wide={wide} backLabel="結果へ" onBack={() => setPerkOpen(false)} /> : null}
+    <div style={perkOpen ? { display: 'none' } : undefined} ref={resultRef} data-mh-screen data-beat-quest data-beat-quest-run-result={won ? 'win' : 'lose'} className={`mhbq mhbq-result${won ? ' win' : ' lose'}${wide ? ' mhbq-wide' : ''}`}><style>{BEAT_QUEST_CSS}{BEAT_QUEST_RESULT_CSS}</style>
       <header className="bqr-head">
         <div className="band" data-beat-quest-result-title><b>{won && kind === 'story' ? <>第<span className="no">{ep ? ep.no : run.story}</span>話 クリア!</> : title}</b><small>{sub}</small></div>
         <div className="bqr-orient" data-beat-quest-result-turn>{beatQuestTurnButton()}</div>
@@ -4009,6 +4014,7 @@ const BeatQuestRunResult = ({ st, story, firstMode, onMap, onGear }) => {
         </div>
         <div className="bqr-exp-coach" data-beat-quest-result-exp-coach />
         <div className="exps">{fought.map((m, i) => <BeatQuestExpRow key={i} m={m} gained={Math.max(0, Math.round(last.exp || 0))} delay={700 + i * 150} />)}</div>
+        {firstMode || wide ? null : <div className="bqr-perk"><BeatQuestPerkCall st={st} onOpen={() => setPerkOpen(true)} /></div>}
         </div>
         <div className="col r">
         <div className="show" data-beat-quest-result-show>
@@ -4048,6 +4054,7 @@ const BeatQuestRunResult = ({ st, story, firstMode, onMap, onGear }) => {
       <div className="mhbq-ft">
         {pending.length && (kind === 'story' || kind === 'train') ? <p data-beat-quest-result-reload-note>ページを再読み込みすると、受け取っていない戦利品は消えます。</p> : null}
         {pending.length ? <PlateButton thin data-beat-quest-result-skip onClick={() => { void beatQuestSkipDrop(run.replayDropIndex, run.seed); }}>受け取らない</PlateButton> : null}
+        {!firstMode && wide ? <BeatQuestPerkCall st={st} onOpen={() => setPerkOpen(true)} /> : null}{/* 横は左の列に入らないので、下の段に並べる */}
         {!won && onGear && !beatQuestNoGear() && !pending.length ? <PlateButton thin data-beat-quest-result-gear onClick={() => close(onGear)}>装備</PlateButton> : null}
         {!pending.length && kind === 'story' && !beatQuestStoryEndingFirst(b) ? <PlateButton thin data-beat-quest-story-retry onClick={() => { void retry(); }}>もう一度戦う</PlateButton> : null}
         {retryFail ? <small role="status">もう一度始められませんでした</small> : null}
@@ -4061,9 +4068,10 @@ const BeatQuestRunResult = ({ st, story, firstMode, onMap, onGear }) => {
     dataProps={{ 'data-bq-ch1-unlock': run.story }} onNext={() => setClosedCoach(coachKey)} /> : null}
       {dropInfo ? <BeatQuestResultDropDetail key={dropView} info={dropInfo} party={beatQuestFieldParty(st.party, st.starter).members} equip={beatQuestEquipOf(st, kind === 'story' || kind === 'train')} busy={dropBusy} blocked={dropBlocked} failed={dropFailure} adventureLootGuide={adventureLootGuide} onClose={closeDrop} onTake={takeDrop} /> : null}
     </div>
-  );
+  </>);
 };
 const BEAT_QUEST_RESULT_CSS = `
+.mhbq-result .bqr-perk{order:4}.mhbq-result .bqr-perk:empty{display:none}.mhbq-result .bqr-perk>*{width:100%;margin-top:4px}
 .bqr-shared{margin:8px 0 0;font-size:13px;font-weight:700}.bqr-shared b{font-size:16px;font-weight:900;color:#fde047}
 /* 戦いの草原・布・紙・木を再利用。主役はこのクエストを戦った3体の元絵。 */
 .mhbq.mhbq-result{background:#3e2c1d;color:#fff2d3;--bqr-ink:#33271d;--bqr-muted:#584833;--bqr-serif:"Yu Mincho","Hiragino Mincho ProN","Noto Serif CJK JP",serif;isolation:isolate}
@@ -4620,7 +4628,7 @@ const BeatQuestScreenMain = ({ onBack, onPlay }) => {
   if (rush && !st.battle) return <BeatQuestRushResult last={rush} onBack={() => { BEAT_QUEST_RUSH_LAST.v = null; setRush(null); setMapOpen(true); }} onPick={() => { void beatQuestRushBegin(rush.run.no); }}
     onAgain={() => { const c = beatQuestRushConfig(rush.run.no, rush.song, rush.difficulty); if (!c) return; BEAT_QUEST_RUSH_LAST.v = null; onPlay(rush.song, rush.difficulty, c); }} />;
   // 遠征が終わったら(最後の戦いの決着のあと)結果の画面。戦いの画面は出さない(r1213-005 追記・総点検 #2)
-  if (st.battle && st.battle.over && st.battle.run && st.battle.run.ended && st.battle.run.lap && !beatQuestSceneDue(st.battle)) return <BeatQuestLapResult st={st} wide={wide} onStory={(no) => { setLapNo(no); setMapOpen(true); }} />;
+  if (st.battle && st.battle.over && st.battle.run && st.battle.run.ended && st.battle.run.lap && !beatQuestSceneDue(st.battle)) return <BeatQuestLapResult st={st} story={story} wide={wide} onStory={(no) => { setLapNo(no); setMapOpen(true); }} />;
   if (st.battle && st.battle.over && st.battle.run && st.battle.run.ended && !(typeof beatQuestSceneDue === 'function' && beatQuestSceneDue(st.battle))) return <BeatQuestRunResult st={st} story={story} firstMode={firstMode} onMap={() => setMapOpen(true)} onGear={story?.cleared.includes(1) ? () => { setMapOpen(false); setGearOpen(true); } : null} />;
   if (st.battle && typeof BeatQuestBattle === 'function') return <BeatQuestBattle st={st} onBack={back} onPlay={onPlay} onLapMap={(no) => { setLapNo(no); setMapOpen(true); }} />;
   // 初めての人の流れで戦いの前後(お話・相棒選びの下)。入口も3体の絵も出さない。負けて戻ったときは第1話をもう一度
