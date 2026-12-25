@@ -1,8 +1,8 @@
 {
  "play1": {"sec": 7.4667, "top": ["t/play1", 11], "bottom": [[0, "k/play1", 0], [153, "w/play1", 0]]},
- "play2": {"sec": 7.7, "top": ["t/play2", 11], "bottom": [[0, "k/play2", 0], [151, "w/play2", 0]]},
- "play3": {"sec": 6.1, "top": ["t/play3", 11], "bottom": [[0, "k/play3", 0], [106, "w/play3", 0]]},
- "play4": {"sec": 7.8667, "top": ["t/play4", 11], "bottom": [[0, "k/play4", 0], [162, "w/play4", 0]]},
- "play5": {"sec": 9.1, "top": ["t/play5", 11], "bottom": [[0, "k/play5", 0], [155, "w/play5", 0], [233, "g2/play5", 86]]},
+ "play2": {"sec": 7.7, "top": ["t/play2", 11], "bottom": [[0, "k/play2", 0], [152, "w/play2", 0]]},
+ "play3": {"sec": 6.1, "top": ["t/play3", 11], "bottom": [[0, "k/play3", 0], [109, "w/play3", 0]]},
+ "play4": {"sec": 7.8667, "top": ["t/play4", 11], "bottom": [[0, "k/play4", 0], [165, "w/play4", 0]]},
+ "play5": {"sec": 9.1, "top": ["t/play5", 11], "bottom": [[0, "k/play5", 0], [157, "w/play5", 0], [233, "g2/play5", 86]]},
  "crop": {"k/play1": [0, 0.09375, 1, 0.421875], "k/play2": [0, 0.09375, 1, 0.421875], "k/play3": [0, 0.104, 1, 0.421875], "k/play4": [0, 0.066, 1, 0.421875], "k/play5": [0, 0.28, 1, 0.421875], "g2/play5": [0, 0.28, 1, 0.421875]}
 }
