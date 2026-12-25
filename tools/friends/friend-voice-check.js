@@ -48,10 +48,18 @@ const befriend = async (a, b) => { await a.friendsKeyStart(a.id); await b.friend
     check('3回で止まる', b.view('userA').left === 0 && (await b.send('userA', 'play')) === 'limit');
     now += 1000; check('3回使った後も、ありがとうは返せる', (await b.send('userA', 'thanks', b.view('userA').got.id)) === 'sent' && b.view('userA').got.thanked === true && b.view('userA').left === 0, b.view('userA'));
     check('ありがとうは、声1つに1回', (await b.send('userA', 'thanks', b.view('userA').got.id)) === 'dup');
-    await a.refresh(); check('ありがとうが届く', a.view('userB').got.kind === 'thanks' && a.voice.count === 1);
+    await a.refresh(); const order = []; for (let i = 0; i < 3; i++) { order.push(a.view('userB').got.kind); now += 1000; await a.send('userB', 'thanks', a.view('userB').got.id); await a.refresh(); }
+    check('お礼をまだ言っていない声が、新しい方から1つずつ出る', order.join() === 'grats,cheer,like', order);
+    check('お礼を言い終えると、「ありがとう」が届いているのが分かる', a.view('userB').got.kind === 'thanks' && a.voice.count === 1, a.view('userB'));
     now = Date.parse('2026-12-26T15:00:01Z'); check('日本時間の0時に、読み直さなくても回数が戻る', b.view('userA').left === 3 && b.view('userA').sent.length === 0);
     check('次の日は、同じ言葉をまた送れる', (await b.send('userA', 'like')) === 'sent' && b.view('userA').left === 2, b.view('userA'));
     now += 7 * DAY + 1000; check('7日たった声は、読み直さなくても消える', a.view('userB').got === null && a.voice.count === 0 && b.voice.count === 0);
+  }
+  { // お礼をまだ言っていない声が先に出る
+    const s = world(), a = device(s, 'userA'), b = device(s, 'userB'); await befriend(a, b); await a.refresh(); await b.refresh();
+    await a.send('userB', 'cheer'); now += 1000; await b.send('userA', 'like'); await a.refresh(); now += 1000; await a.send('userB', 'thanks', a.view('userB').got.id); await b.refresh();
+    check('お礼を言う前に「ありがとう」が届いても、前の声が隠れない', b.view('userA').got.kind === 'cheer' && !b.view('userA').got.thanked, b.view('userA')); b.voice.see('userA');
+    now += 1000; await b.send('userA', 'thanks', b.view('userA').got.id); await b.refresh(); check('お礼を言うと、「ありがとう」が新しい声として出る', b.view('userA').got.kind === 'thanks' && b.voice.count === 1, b.view('userA'));
   }
   { // 全部で30回
     const s = world(), a = device(s, 'userA'), ids = Array.from({ length: 11 }, (_, i) => `f${i}`); await a.friendsKeyStart('userA');
