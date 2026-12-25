@@ -1518,7 +1518,7 @@ const _recolorInWorker = async (imgUrl, w, h, t, dye) => {
 //   1つめの裏の作業だけに頼む(2体分を同時に作らない)。返すのは今までと同じ data: の URL の並び。作れなければ null
 const _smoothMasksInWorker = async (maskUrl, w, h, count, ink, from = {}) => {
   try {
-    const worker = _dyeRecolorWorker || _dyeRecolorWorkerGet();
+    const worker = _dyeMaskWait.use ? _dyeRecolorWorker || _dyeRecolorWorkerGet() : null;
     if (!worker || _dyeMaskWait.off || typeof window.FileReader !== 'function') return null;
     const url = new window.URL(maskUrl, window.location.href).href, id = 'mask' + (++_dyeMaskSeq);
     // 返事が無いままだと、染めた子がずっと元の色で出る。最後の返事から長く待っても来なければ、画面側で作り直してもらう(順番を待っているだけの時は待つ)
@@ -1535,7 +1535,8 @@ const _smoothMasksInWorker = async (maskUrl, w, h, count, ink, from = {}) => {
   } catch (_) { return null; }
 };
 let _dyeMaskSeq = 0;
-const _dyeMaskWait = { ms: 20000, at: 0, off: false }; // ms … 待つ長さ / at … 最後に返事が来た時刻 / off … 返事が来なかったので、いまは頼まない
+// use = 部位の絵を裏の作業で作るか。いまは切(2026-12-25): 染めた子が多い一覧を下へ送る時に、画面が答えなくなる事があった(検査機で再現)。切の間は、#10793 の前と同じく画面側で作る(絵は同じ)
+const _dyeMaskWait = { use: false, ms: 20000, at: 0, off: false }; // ms … 待つ長さ / at … 最後に返事が来た時刻 / off … 返事が来なかったので、いまは頼まない
 // 染め直した絵の長い辺の上限(px)。書いていない子は元の絵の大きさのまま(表は 15-dye-v2.jsx)
 const RECOLOR_MAX_SIDE = DYE_V2_ON ? DYE_V2_RECOLOR_MAX_SIDE : Object.freeze({});
 const getRecoloredImage = (imgUrl, rawColorId, baseId, regionIdx) => {
