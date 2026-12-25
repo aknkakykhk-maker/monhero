@@ -44,8 +44,12 @@ for m in P['music']:
         else: s[-q:] *= r[::-1]
     add(mix, s, m['at'])
 # 技の音が鳴っている間は、曲を少し下げる(最大 3dB)
-env = np.abs(se).max(1); w = int(0.12 * SR); env = np.convolve(env, np.ones(w) / w, 'same'); duck = 1 - 0.3 * np.clip(env / 0.15, 0, 1); full = limit(mix * duck[:, None] + se)[:int(total / FPS * SR)]
-wav(OUT + '/soundtrack.wav', full); ff('-i', OUT + '/soundtrack.wav', '-c:a', 'aac', '-b:a', '256k', OUT + '/soundtrack.m4a')
+env = np.abs(se).max(1); w = int(0.12 * SR); env = np.convolve(env, np.ones(w) / w, 'same'); duck = 1 - 0.3 * np.clip(env / 0.15, 0, 1); raw = (mix * duck[:, None] + se)[:int(total / FPS * SR)]; pk = float(np.abs(raw).max()); print('いちばん大きい所', round(pk, 2)); assert pk < 6, '1つだけ大きすぎる音がある'
+wav(OUT + '/raw.wav', raw / max(1, pk))
+lufs = float([l for l in subprocess.run(['ffmpeg', '-hide_banner', '-nostats', '-i', OUT + '/raw.wav', '-af', 'ebur128', '-f', 'null', '-'], capture_output=True, text=True).stderr.split('\n') if l.strip().startswith('I:')][-1].split()[1]); print('そろえる前', lufs, 'LUFS')
+ff('-i', OUT + '/raw.wav', '-af', f'volume={-14 - lufs:.2f}dB,aresample=192000,alimiter=limit=0.8:attack=3:release=60:level=0,aresample={SR}', '-c:a', 'pcm_s16le', OUT + '/soundtrack.wav'); full = load(OUT + '/soundtrack.wav'); os.remove(OUT + '/raw.wav')
+ff('-i', OUT + '/soundtrack.wav', '-c:a', 'aac', '-b:a', '256k', OUT + '/soundtrack.m4a')
+if os.environ.get('SOUND_ONLY'): sys.exit(print('音だけ作った'))
 # 絵
 BOX = "split[a][b];[a]scale=270:480:force_original_aspect_ratio=increase,crop=270:480,boxblur=14:2,eq=brightness=-0.22,scale=1080:1920[c];[b]scale=1080:1920:force_original_aspect_ratio=decrease:flags=lanczos[f];[c][f]overlay=(W-w)/2:(H-h)*0.42"
 def wide(d, nm, f0):
@@ -70,6 +74,6 @@ def scene(x):
     return no, round(os.path.getsize(o) / 1e6, 1)
 with ThreadPoolExecutor(int(os.environ.get('JOBS', '3'))) as ex: print(list(ex.map(scene, scenes)))
 open(OUT + '/m.txt', 'w').write(''.join(f"file '{os.path.abspath(OUT)}/scenes/{s[0]}-m.mkv'\n" for s in scenes))
-ff('-f', 'concat', '-safe', '0', '-i', OUT + '/m.txt', '-i', OUT + '/soundtrack.m4a', '-vf', 'scale=540:960', '-c:v', 'libx264', '-preset', 'medium', '-crf', '23', '-pix_fmt', 'yuv420p', '-c:a', 'copy', '-movflags', '+faststart', OUT + '/mihon.mp4')
+ff('-f', 'concat', '-safe', '0', '-i', OUT + '/m.txt', '-i', OUT + '/soundtrack.m4a', '-vf', 'scale=540:960', '-c:v', 'libx264', '-preset', 'medium', '-crf', '26', '-pix_fmt', 'yuv420p', '-c:a', 'copy', '-movflags', '+faststart', OUT + '/mihon.mp4')
 for s in scenes: os.remove(f'{OUT}/scenes/{s[0]}-m.mkv')
 os.remove(OUT + '/m.txt'); os.remove(OUT + '/soundtrack.wav'); print('見本', round(os.path.getsize(OUT + '/mihon.mp4') / 1e6, 1), 'MB')
