@@ -8199,6 +8199,12 @@ function MonsterHeroGame() {
           await storeSet(BGM_QUICK_EXTREME_DEFAULT_MIGRATION_KEY, true, false);
         } catch {}
       }
+      // タイトルの曲。前の既定(Monster Hero -Another-)のままの人へ、2期のテーマソングを一度だけ届ける
+      if ((await storeGet(BGM_TITLE_DEFAULT_MIGRATION_KEY, false, false)) !== true) {
+        const titleMigration = migrateTitleBgmDefault(savedBgmArrangement);
+        if (titleMigration.changed) savedBgmArrangement = titleMigration.arrangement;
+        try { await storeSet(BGM_TITLE_DEFAULT_MIGRATION_KEY, true, false); } catch {}
+      }
       setBgmArrangement(savedBgmArrangement);
       setAssistantUnlockSeen(normalizeAssistantUnlockSeen(await storeGet(ASSISTANT_UNLOCK_NOTICE_SEEN_KEY, [], false)));
       const savedName = await storeGet('mh_breeder_name', '名無しのブリーダー', false);

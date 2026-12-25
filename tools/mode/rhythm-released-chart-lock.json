@@ -591,6 +591,11 @@
   "beyond_the_falling_sky/hard": "bb46cd48b9dc6762",
   "beyond_the_falling_sky/expert": "1781be124d2c4a3e",
   "beyond_the_falling_sky/master": "4977a17eb9118a39",
+  "heroes_horizon/easy": "f5a9f534d0141c9e",
+  "heroes_horizon/normal": "44247d522a125307",
+  "heroes_horizon/hard": "bcb29fc4c6248acc",
+  "heroes_horizon/expert": "86b94f8c23a78c72",
+  "heroes_horizon/master": "bd76c57f6231cdc7",
   "mf_ichika_mix/hell": "fb44abd7b8b62f15",
   "monster_hero/hell": "5e9db00bf41b8e59",
   "monster_hero_another/hell": "5dc329f75601a73e",
@@ -708,7 +713,8 @@
   "megalovania_smash/hell": "2ba3b2a5cd05b394",
   "deinos_phainein/hell": "a3626a63054b1de5",
   "beyond_the_falling_sky_full/hell": "9380f47632771b03",
-  "beyond_the_falling_sky/hell": "ba171c2d08f45adb"
+  "beyond_the_falling_sky/hell": "ba171c2d08f45adb",
+  "heroes_horizon/hell": "7ca8d1f3582c715c"
  },
  "history": [
   {
@@ -1875,6 +1881,18 @@
     "beyond_the_falling_sky/expert",
     "beyond_the_falling_sky/master",
     "beyond_the_falling_sky/hell"
+   ]
+  },
+  {
+   "at": "2026-12-26 04:07",
+   "reason": "新曲 HEROES' HORIZON を公開",
+   "changed": [
+    "heroes_horizon/easy",
+    "heroes_horizon/normal",
+    "heroes_horizon/hard",
+    "heroes_horizon/expert",
+    "heroes_horizon/master",
+    "heroes_horizon/hell"
    ]
   }
  ]

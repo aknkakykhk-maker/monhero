@@ -1,0 +1,8 @@
+listen:heroes_horizon | mua excited 1:35からいちばん強いの来るよ！ 一回静かになって2:14でまた全開とか、まぢアガる♪
+listen:heroes_horizon | kiki happy 始まりが静かで、最後も静かに終わるんでつ。そのあいだが、にぎやかで好きでつ
+listen:heroes_horizon | momosuke excited 1:35と2:14、いちばん強いとこが2回もあるの！！ ももはどっちも全力♡
+listen:heroes_horizon | dra happy 静かに歩き出して、だんだん強くなる。長い旅みたいな曲だな。膝もあったまってきたぞ
+listen:heroes_horizon | atsu happy 2:42からすっと静かになるから、最後の3秒まできれいに締めよ笑
+listen:heroes_horizon | kyuko normal 1:35で一番上、2:04で落として2:14でもう一回一番上。二段構えの構成がいいんだよね〜
+listen:heroes_horizon | sorashido excited BPM193、強い音49%・軽い音4%・・・！ MASTERは594ノーツ、数えがいがあるぜ・・・！
+listen:heroes_horizon | erubin normal 2:04からの静かな所で、ひと息つこうか。そのあとの2:14に備えられるよ

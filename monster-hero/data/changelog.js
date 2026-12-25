@@ -40,6 +40,21 @@
 //                            (公開の印の一覧 RELEASE_FLAGS には登録しない。登録の無い印は、いつも切として扱われる)
 const CHANGELOG = [
   {
+    date: "2026-12-26 04:11", type:'content', group:'rhythm', status:'new',
+    title: "2期のテーマソング「HEROES' HORIZON」を追加しました",
+    image: 'images/song-art/heroes-horizon.jpg?v=11c358f51675',
+    items: [
+      "モンスターヒーロー 2期のテーマソング「HEROES' HORIZON」（2分45秒）ができました。モンヒロビートの新曲として遊べて、タイトル画面でも流れます。",
+      '静かなオルゴールから始まり、全員の演奏、ラップ、最後の大きなサビへと進む歌の曲です。演奏中は歌詞も出せます。HARD 以上では CHAIN SLIDE も流れてきます。',
+      'レベルは EASY Lv.7 ／ NORMAL Lv.10 ／ HARD Lv.17 ／ EXPERT Lv.26 ／ MASTER Lv.30 ／ HELL Lv.43 です。',
+      'ノーツ数は 275 ／ 320 ／ 462 ／ 555 ／ 594 ／ 618 です。',
+      'この曲はビートP500で買えます。曲選びの「🔒 500P」か、ビートP交換所の「曲」から買えます。',
+      'タイトル画面の最初の曲も、この曲に変わりました。自分でほかの曲を選んでいる方は、そのままです。',
+      '前の曲に戻したいときは、BGMアレンジの「基本」にある「タイトル」から「Monster Hero -Another-」を選べます。',
+    ],
+    assistantNotice: { id:'update_notice_heroes_horizon_v1', type:'content' },
+  },
+  {
     date: "2026-12-26 01:22", type:'fix', group:'ui', title:'図鑑の技が見づらかったのを直しました', status:'new',
     items:[
       'モンスター図鑑の「攻撃アクション」のモンヒロサクセスの技で、近くへ寄りすぎて相手が画面の外に出ることがありました。技の始めから終わりまで、2体とも見えるようにしました。',
