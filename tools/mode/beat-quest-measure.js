@@ -37,7 +37,7 @@ const Q = vm.runInNewContext([
     'beatGearNormalize, beatGearNormalizeLoadout, beatGearSlotOf, beatQuestOwnTechs, beatQuestLoadout, beatQuestStoryBossOf, beatQuestRng, ' +
     'beatQuestTypeOf, beatQuestAimWeights, beatQuestGearAtkMul, beatQuestSupportOf, beatQuestTechById, beatQuestTechCost, beatQuestPickTechFor, ' +
     'beatQuestGearPerf, beatQuestPerfOf, beatQuestRunStart, beatQuestTurnNow, beatQuestTurnApply, beatQuestRunSettle, beatQuestRunNext, ' +
-    'beatQuestRunPlan, BEAT_QUEST_STORY_MINIONS, beatQuestStoryMinionPool, beatQuestTechChart, beatQuestTechSong, beatQuestTechRank, beatQuestFoeStats, beatQuestTurnStart, beatQuestBossTimed, beatQuestAdventurePower, beatQuestFightExp, beatQuestGuardActs, beatQuestWeaponDropRoll, ' +
+    'beatQuestRunPlan, BEAT_QUEST_STORY_MINIONS, beatQuestStoryMinionPool, beatQuestTechChart, beatQuestTechSong, beatQuestTechRank, beatQuestTechDan, beatQuestDanStory, beatQuestDanCap, beatQuestDanLvShift, BEAT_QUEST_DAN_CAP, BEAT_QUEST_SONG_POOL, beatQuestFoeTechNow, BEAT_QUEST_ARM_ROLES, beatQuestFoeStats, beatQuestTurnStart, beatQuestBossTimed, beatQuestAdventurePower, beatQuestFightExp, beatQuestGuardActs, beatQuestWeaponDropRoll, ' +
     'BEAT_QUEST_TRAIN_SPOTS, beatQuestTrainPlan, beatQuestTrainLevels, beatQuestTrainLord, beatQuestAdventureRewardLv, beatQuestLevelOf, beatQuestTrainBiasDrop, beatQuestTrainDropGroups, beatQuestRunReward, beatQuestRunDropDone, beatQuestRunDropGuard, beatQuestWeaponDropOf, beatQuestCorridorChapter, beatQuestCorridorTierCap, beatQuestRankDropLo, beatQuestRankDropHi, beatQuestWeaponsAddFromLog, beatQuestRankScore })',
 ].join('\n;\n'), { console, ALL_PLAYER_MONSTERS: require('../masmon-battle/load.js').load().data.ALL_PLAYER_MONSTERS });
 

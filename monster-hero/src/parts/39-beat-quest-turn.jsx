@@ -1,7 +1,7 @@
 // ==================== ビートクエストのターン制の戦い(T1・2026-12-11)の計算 ====================
 // 台帳 r1211-023・r1211-026。案: docs/progress/beat-quest-turn-2026-12-11/PLAN.md
 // ・技ごと・敵の技ごとに、約6秒の短い譜面を「新しく作る」(r1211-026 Q1)。曲から切り出さない。
-//   作り手(beatQuestTechChart・39-beat-quest-song-chart.jsx)は、流れる曲の音の出だしに合わせて作る。むずかしさは選んだ難易度と技のランクだけで決まる
+//   作り手(beatQuestTechChart・39-beat-quest-song-chart.jsx)は、流れる曲の音の出だしに合わせて作る。むずかしさは、物語・修行は技のランクと Lv の差、今週のボスは選んだ難易度と技のランクで決まる
 //   曲・流れる所・並びは演奏のたびに引き直す(r1223-853・39-beat-quest-song-pick.jsx)
 // ・ターン順は素早さ順・敵も含めて(Q3)。番が来た子の技(4つまで・Q6)を選ぶ
 // ・成績 = 判定の重みの平均。効き目 = beatQuestEffOf(成績)(r1211-037・90% 以上で満点と同じ)。ダメージの式は 12/14 案A のモンサクバトルの式(BEAT_QUEST_FORMULA)。全体の技と1体の技がある(Q5)
@@ -1416,10 +1416,10 @@ const beatQuestChartKindOf = (tech) => { const k = tech ? beatQuestTechSort(tech
 // 範囲は公開中のボス曲と同じ物差し(rhythm-scroll-fx-check.js ⑧): 一気に来るのは止まり始めから2.5拍以上・山15倍まで・続ける速さ0.5〜1.6倍。
 //   なので「一気に来る」は長めに止まって(1.75拍)短く来る(0.9拍)。beat-quest-turn-check.js が全技で同じ物差しを当てる
 // n … 演出の濃さ 0〜5(0 なし・1 型の演出を1回・2 二回・3 二回目を強く・4 二回とも強く・5 締めは「逆へ戻って止まり、奥から一気に来る」)
-//   物語・修行は、HELL 並みの段より1つ上(段 D が4以上)から: NORMAL・HARD は0、EXPERT はランク5だけ、MASTER はランク3から、HELL は全部(社長 r1223-874・879)
+//   物語・修行は、HELL 並みの段より1つ上(段 D が4以上)から(社長 r1223-879)。段はわざのランク・章の頭打ち・Lv の差で決まる(r1223-894)。第1章は頭打ちが D3 なので出ない
 //   今週のボスは前のまま、難易度とランクで全部の技に付く(社長 12/19)
 const beatQuestTechFxLevel = (tech, tier, plain) => {
-  if (plain) { const D = beatQuestTechDan(tech, tier); return D < 4 ? 0 : D < 4.5 ? 2 : D < 5 ? 3 : D < 5.5 ? 4 : 5; }
+  if (plain) { const D = beatQuestTechDan(tech, tier, plain); return D < 4 ? 0 : D < 4.5 ? 2 : D < 5 ? 3 : D < 5.5 ? 4 : 5; }
   const score = (beatQuestTierOf(tier) - 1) + (beatQuestTechRank(tech) - 1) * 0.75; return score <= 1 ? 1 : score < 3 ? 2 : score < 4 ? 3 : score < 4.25 ? 4 : 5;
 };
 const beatQuestTechFx = (tech, sec, n) => {

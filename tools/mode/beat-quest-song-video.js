@@ -1,13 +1,14 @@
 #!/usr/bin/env node
 // ビートクエストの演奏を、普通の速さ・ゲームの中の音のまま(曲・叩く音・BGM)動画に撮る(r1223-853)。1体だけの隊なので、同じ技 → 防御 → 同じ技 → … と続く。
 //   node tools/mode/beat-quest-song-video.js --out <mp4> [--ep 2] [--turns 5] [--tail 0] [--root <前の版のフォルダ>] [--rank 3] [--size 844x390] [--songs a,b] [--tier 2] [--foe-rank 5] [--first 曲 --at 2]
+//   --ch … 段の頭打ちを見る章(既定 1 = HELL 並みまで。6 なら頭打ちなし・r1223-894)
 //   --tail … 最後の演奏の後、技を選ぶ画面を映し続ける秒(選ぶ間の音を聞く)。--rank … 使う技のランク。--songs … 2回目からの曲を並べて決める(撮るブラウザの中だけ)。--first … 1回目の曲(--at … その曲の何番目の所か。並びも決まる)。--tier … 難易度(1 NORMAL〜5 HELL)。--foe-rank … 敵の番から始め、敵の技をこのランクの物にする
 // 検査機では描くのが遅く、コマは少なめになる。音と、叩く時刻は本物(ノーツの時刻に指を送る)
 'use strict';
 const http = require('http'), path = require('path'), fs = require('fs'), os = require('os'), { execFileSync } = require('child_process'), { chromium } = require('playwright');
 const { audioTapInit, syncTaps } = require('../battle/lib/audio-tap.js');
 const A = process.argv.slice(2), opt = (k, d) => { const i = A.indexOf(k); return i >= 0 ? A[i + 1] : d; };
-const HERE = path.resolve(__dirname, '..', '..'), ROOT = path.resolve(opt('--root', HERE)), OUT = path.resolve(opt('--out', 'bq-song.mp4')), EP = Number(opt('--ep', 2)), TURNS = Number(opt('--turns', 5)), TAIL = Number(opt('--tail', 0)), TIER = Number(opt('--tier', 2)), FOE = Number(opt('--foe-rank', 0)), FIRST = opt('--first', ''), AT = Number(opt('--at', -1)), RANK = Number(opt('--rank', 3)), [W, H] = opt('--size', '844x390').split('x').map(Number), SONGS = opt('--songs', '').split(',').filter(Boolean);
+const HERE = path.resolve(__dirname, '..', '..'), ROOT = path.resolve(opt('--root', HERE)), OUT = path.resolve(opt('--out', 'bq-song.mp4')), EP = Number(opt('--ep', 2)), TURNS = Number(opt('--turns', 5)), TAIL = Number(opt('--tail', 0)), TIER = Number(opt('--tier', 2)), FOE = Number(opt('--foe-rank', 0)), CH = Number(opt('--ch', 1)), FIRST = opt('--first', ''), AT = Number(opt('--at', -1)), RANK = Number(opt('--rank', 3)), [W, H] = opt('--size', '844x390').split('x').map(Number), SONGS = opt('--songs', '').split(',').filter(Boolean);
 const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css', '.json': 'application/json', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.mp3': 'audio/mpeg', '.svg': 'image/svg+xml' };
 const TMP = fs.mkdtempSync(path.join(os.tmpdir(), 'bq-song-')), ff = (a) => execFileSync('ffmpeg', ['-y', '-hide_banner', '-loglevel', 'error', ...a]);
 const INIT = () => {
@@ -75,14 +76,15 @@ const FINGERS = () => {
   await page.waitForFunction(() => typeof BEAT_QUEST_STORE === 'object' && document.querySelector('[data-beat-quest]'), null, { timeout: 60000 }); await page.waitForTimeout(400);
   // 初めて開いた時のお話は飛ばす(裏で開いたままだと、お話の曲が流れ続ける)
   for (let i = 0; i < 12 && await page.evaluate(() => { const b = [...document.querySelectorAll('[data-event-story] button')].find((x) => /^スキップ/.test((x.innerText || '').trim())), any = document.querySelector('[data-event-story]'); if (b) b.click(); return !!any; }); i++) await page.waitForTimeout(400);
-  const tech = await page.evaluate(async ([ep, rank, tier, foeRank, first]) => {
-    const members = [{ sp: 'Mocchi', exp: 900 }], boss = beatQuestStoryBossOf(ep), b = beatQuestTurnStart({ party: { members }, boss: { ...boss, ...(first ? { songId: first } : {}) }, tier, equip: null, progression: true });
-    b.run = { step: 2, foes: beatQuestRunPlan({ party: { members }, boss, seed: 11 }), exp: 0, bossDealt: 0, ended: false, gained: 0, seed: 11, story: ep, ch: 1 };
+  const tech = await page.evaluate(async ([ep, rank, tier, foeRank, first, ch]) => {
+    let exp = 0; while (beatQuestLevelOf(exp).lv < ep) exp += 5; // 推奨 Lv ちょうど(Lv の差で段が動かないように・r1223-894)
+    const members = [{ sp: 'Mocchi', exp }], boss = beatQuestStoryBossOf(ep), b = beatQuestTurnStart({ party: { members }, boss: { ...boss, ...(first ? { songId: first } : {}) }, tier, equip: null, progression: true });
+    b.run = { step: 2, foes: beatQuestRunPlan({ party: { members }, boss, seed: 11 }), exp: 0, bossDealt: 0, ended: false, gained: 0, seed: 11, story: ep, ch };
     b.foe.hp = b.foe.hpMax = 9e6; b.members.forEach((m) => { m.hp = m.hpMax = 9e5; m.guts = 999; m.speed = 999; });
     const t = beatQuestTechsOf('Mocchi').find((x) => beatQuestTechRank(x) === rank && beatQuestTechSort(x) === 'atk'); b.members[0].techs = [t.id]; b.queue = [...b.queue].sort((p, q) => ((q.who === 'ally') - (p.who === 'ally')) * (foeRank ? -1 : 1));
     if (foeRank) { const f = beatQuestTechsOf(b.foe.sp).find((x) => beatQuestTechRank(x) === foeRank && beatQuestTechSort(x) === 'atk'); if (!f) throw new Error(`この敵にランク${foeRank}の技が無い`); b.foe.techs = [f.id]; b.foe.speed = 9999; }
     BEAT_QUEST_BOSS_SEEN.key = `11|2|0`; await BEAT_QUEST_STORE.update(() => ({ battle: b })); return foeRank ? `敵の ${beatQuestFoeTechNow(b).name}` : t.name;
-  }, [EP, RANK, TIER, FOE, FIRST]);
+  }, [EP, RANK, TIER, FOE, FIRST, CH]);
   await page.evaluate(FINGERS);
   const cdp = await page.context().newCDPSession(page), frames = []; let rec = false;
   cdp.on('Page.screencastFrame', (f) => { cdp.send('Page.screencastFrameAck', { sessionId: f.sessionId }).catch(() => {}); if (rec) { const p = path.join(TMP, `f${String(frames.length).padStart(5, '0')}.jpg`); fs.writeFileSync(p, Buffer.from(f.data, 'base64')); frames.push([f.metadata.timestamp * 1000, p]); } });
