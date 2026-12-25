@@ -2,7 +2,8 @@
 // ビートクエストの戦いの音の先読みと手放し(2026-12-25 描画のメモリの増え)。本物の画面で戦いを進めて見る
 //   1. 技の場面で鳴った音は、全部先に読んである(先読みを減らして、当たりの音が遅れるのを防ぐ) 2. 鳴らさない音(足音・観客・決着など)を先読みしない 3. 戦いを閉じたら、戦いの音を手放す(ボスの登場の音と、UI などほかの音は残す)
 //   4. 手放した直後に次の戦いへ入っても、最初の技の音が遅れない・抜けない 5. 連戦(クエストバトル)の間は手放さない
-//   node tools/mode/beat-quest-se-hold-check.js [--ep 8] [--week 1] [--turns 12]   --week … 話の代わりに、今週のボス / --root … ほかの版の置き場(monster-hero の親)
+//   --play … 本物の演奏を通して見る: 演奏の間はほかの技の音を手放している・戻った後の技、オート、EX、合体技が遅れず抜けずに鳴る
+//   node tools/mode/beat-quest-se-hold-check.js [--ep 8] [--week 1] [--turns 12] [--play]   --week … 話の代わりに、今週のボス / --root … ほかの版の置き場(monster-hero の親)
 // 保存データは見るブラウザの中だけ。通信は全部止める。公開の印は、配る JS の中だけ外す(ファイルは書き換えない)
 'use strict';
 const { passTitle } = require('../boot/pass-boot'), { eventStorySeed } = require('../boot/quiet-boot-seed'), path = require('path'), http = require('http'), fs = require('fs');
@@ -15,7 +16,7 @@ const TONE = fs.readFileSync(path.join(__dirname, '..', 'node_modules', 'tone', 
     const f = path.join(ROOT, decodeURIComponent(req.url.split('?')[0])); if (!f.startsWith(ROOT) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { res.writeHead(404); res.end(); return; }
     const t = { '.js': 'text/javascript', '.html': 'text/html', '.css': 'text/css', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.json': 'application/json', '.svg': 'image/svg+xml', '.mp3': 'audio/mpeg' }[path.extname(f).toLowerCase()] || 'application/octet-stream';
     res.writeHead(200, { 'Content-Type': t }); if (path.extname(f) !== '.js') { fs.createReadStream(f).pipe(res); return; }
-    res.end(fs.readFileSync(f, 'utf8').replace('const BEAT_QUEST_TRIAL_NO_GEAR = true;', 'const BEAT_QUEST_TRIAL_NO_GEAR = false;'));
+    res.end(fs.readFileSync(f, 'utf8').replace('const BEAT_QUEST_TRIAL_NO_GEAR = true;', 'const BEAT_QUEST_TRIAL_NO_GEAR = false;').replace('const BEAT_QUEST_TRIAL = true;', 'const BEAT_QUEST_TRIAL = false;')); // 体験版の形(2026-12-25 #10822)は今週のボスの入口を閉じるので、全部入りの形で測る
   }).listen(0); await new Promise((ok) => server.once('listening', ok));
   const { chromium } = require('playwright'), browser = await chromium.launch({ executablePath: fs.existsSync('/opt/pw-browsers/chromium') ? '/opt/pw-browsers/chromium' : undefined, args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--autoplay-policy=no-user-gesture-required'] });
   try {
@@ -37,6 +38,16 @@ const TONE = fs.readFileSync(path.join(__dirname, '..', 'node_modules', 'tone', 
     const play = async (max, seen = () => {}) => { let n = 0; for (let i = 0; i < 90 && n < max; i++) { await settle(); const r = await turn(n); if (r === 'over') break; if (r === 'ok') n++; await page.waitForTimeout(500); seen(await heldNow()); } await settle(); return n; };
     // 鳴らすと決めてから鳴り始めるまで(初めて会うボスの登場だけは、戦いを開いた瞬間に鳴るので、読む間だけ遅れる。前からの作りなので数えない)。音が抜けた(読み終わりが遅くて鳴らさなかった)物も数える
     const lag = async (name) => { await page.waitForTimeout(1500); const L = await ev(() => window.__se.got.splice(0)), slow = L.filter((x) => x[1] > 120 && !/bq-(boss-rise|boss-slam|k-quake)/.test(x[0])), none = L.filter((x) => !x[2]); must(L.length > 0 && !slow.length && !none.length, `${name}: ${L.length}本が遅れず抜けずに鳴る(いちばん遅い ${Math.max(0, ...L.map((x) => x[1]))}ms)${[...slow, ...none].slice(0, 4).map((x) => ` ${x[0]} ${x[1]}ms`).join('')}`); };
+    if (args.includes('--play')) { // クエストバトルで、技のボタンから本物の演奏へ入る。敵は倒れないようにしておく
+      const fresh = () => ev(() => BEAT_QUEST_STORE.update((s) => { const b = s.battle; return { battle: { ...b, foe: { ...b.foe, hp: 99999, hpMax: 99999 }, members: b.members.map((m) => ({ ...m, hp: m.hpMax, guts: BEAT_QUEST_GUTS_MAX, x: BEAT_QUEST_EX_RULE.max })) } }; }));
+      await ev(() => BEAT_QUEST_STORE.update(() => ({ battle: null }))); await page.waitForTimeout(300); must(await ev(() => beatQuestLapBegin(5, 2)), 'クエストバトルを始める'); await wait('[data-beat-quest-battle]'); await fresh(); await page.waitForTimeout(2500);
+      const song = async () => { await settle(); await page.waitForTimeout(700); const a = await heldNow(); await ev(() => { window.__se.got.length = 0; }); for (let i = 0; i < 30 && !await page.$('[data-rhythm-play-area]'); i++) { await ev(() => { const q = (x) => [...document.querySelectorAll(x)].find((e) => !e.disabled && e.getClientRects().length), e = q('[data-beat-quest-attack]') || q('[data-beat-quest-guard]') || q('[data-beat-quest-techs] button'); if (e) e.click(); }); await page.waitForTimeout(200); }
+        for (let i = 0; i < 10; i++) { await click('[data-beat-quest-play-gate-next]'); await page.waitForTimeout(150); } const z = await heldNow(); await page.waitForSelector('[data-rhythm-play-area]', { state: 'detached', timeout: 40000 }); await wait('[data-beat-quest-battle]'); return [a, z]; };
+      const least = []; for (const [name, go] of [['演奏から戻った技', null], ['演奏の後のオート', () => beatQuestAutoDo('')], ['演奏の後のEX', () => beatQuestExUse([beatQuestExReady(BEAT_QUEST_STORE.get().battle)[0]])], ['演奏の後の合体技', () => beatQuestExUse(beatQuestExReady(BEAT_QUEST_STORE.get().battle).slice(0, 3))]]) {
+        await fresh(); const [a, z] = await song(); least.push([a, z]); await page.waitForTimeout(300); await settle(); await lag(go ? `${name}の前の技` : name); if (!go) continue;
+        await fresh(); for (let i = 0; i < 6 && await ev(() => beatQuestTurnNow(BEAT_QUEST_STORE.get().battle).who === 'foe'); i++) { await turn(i); await page.waitForTimeout(400); await settle(); } await fresh(); await ev(() => { window.__se.got.length = 0; }); const n0 = await ev(() => BEAT_QUEST_STORE.get().battle.log.length), r = await ev(go); await page.waitForTimeout(500); await settle(); await page.waitForTimeout(600); must((r === true || (r && r.ok)) && await ev(() => BEAT_QUEST_STORE.get().battle.log.length) > n0, `${name}を出せる`); await lag(name); }
+      must(least.every(([a, z]) => a.n > 20 && z.n < a.n / 2 && z.n > 3), `演奏の間は、この番の技の音だけ持つ(${least.map(([a, z]) => `${a.n}→${z.n}本 ${a.mb}→${z.mb}MB`).join(' / ')})`); return;
+    }
     let held = { n: 0, mb: 0 }; const keep = (d) => { if (d.n > held.n) held = d; }, shown = await play(1, keep); await lag('最初の戦いの最初の技');
     const rest = await play(TURNS - 1, keep);
     const S = await ev(() => ({ pre: [...window.__se.pre], play: [...new Set(window.__se.play)] })), late = S.play.filter((x) => !S.pre.includes(x)), waste = S.pre.filter((x) => /crowd|step-mochi|fight-hit|ko-stamp|golem-fall|guard-set/.test(x));

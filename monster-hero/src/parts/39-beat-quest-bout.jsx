@@ -93,6 +93,12 @@ const BEAT_QUEST_BOUT = (() => {
       all.forEach((m) => (m.techs || []).forEach((id) => { const t = beatQuestShownTech(b, m, id), v = t && beatQuestBoutMoveOf(m.sp, t.name, m === b.foe, m.look); if (v) { beatQuestBoutLoad(v); names.push(`${MSX_FX_FAMILY[v[0]]}/${v[1]}`); } }));
       msxFxLoadFile('beat-quest-foes').then(() => beatQuestFoeOwnSeLoad(names)); MonsucBoutSe.open(names, true); // 鳴らすのは技と守りの音だけ
     },
+    // 1つの技に要る音 / どの技でも使う守りの音(ファイルの名前)。39-beat-quest-fx-se.jsx の beatQuestSePlayKeep が使う
+    seOf(b, m, id) {
+      const t = beatQuestShownTech(b, m, id), v = t && typeof msxFxEngine === 'function' ? beatQuestBoutMoveOf(m.sp, t.name, m === b.foe, m.look) : null; if (!v) return [];
+      const own = v[1].startsWith('bq:') ? (MSX_FX_MOVES.bqfoe || {})[v[1]] : null; return [...MonsucBoutSe.needOf([`${MSX_FX_FAMILY[v[0]]}/${v[1]}`], true).map(MonsucBoutSe.src), ...((own && own.se) || []).map((x) => `audio/se-${x[1]}.mp3`)];
+    },
+    seBase: () => [...MonsucBoutSe.needOf([], true).map(MonsucBoutSe.src), ...Object.values(BEAT_QUEST_FOE_GUARD_SE).flat().map((x) => `audio/se-${x[0]}.mp3`)],
     // 舞台を作り始める。host の大きさで1回だけ
     open(b, W, H) {
       const key = keyOf(b); if (L && L.key === key) return; free(); const x = this.of(b); if (!x) return;
