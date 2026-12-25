@@ -1,8 +1,8 @@
 // ==================== ビートクエストのターン制の戦い(T1・2026-12-11)の計算 ====================
 // 台帳 r1211-023・r1211-026。案: docs/progress/beat-quest-turn-2026-12-11/PLAN.md
 // ・技ごと・敵の技ごとに、約6秒の短い譜面を「新しく作る」(r1211-026 Q1)。曲から切り出さない。
-//   作り手(beatQuestTechChart)は、技の id・型(habit)・威力・rank・段から、いつも同じ譜面を作る(同じ技は同じ譜面・覚えて上手くなれる)。
-//   譜面は今週のボスの曲の拍に合わせて置く(音はその曲の、技ごとに決まった区間)
+//   作り手(beatQuestTechChart・39-beat-quest-song-chart.jsx)は、流れる曲の音の出だしに合わせて作る。むずかしさは選んだ難易度と技のランクだけで決まる
+//   曲・流れる所・並びは演奏のたびに引き直す(r1223-853・39-beat-quest-song-pick.jsx)
 // ・ターン順は素早さ順・敵も含めて(Q3)。番が来た子の技(4つまで・Q6)を選ぶ
 // ・成績 = 判定の重みの平均。効き目 = beatQuestEffOf(成績)(r1211-037・90% 以上で満点と同じ)。ダメージの式は 12/14 案A のモンサクバトルの式(BEAT_QUEST_FORMULA)。全体の技と1体の技がある(Q5)
 // ・技の譜面は通常の演奏より大きく難しく、型ごとの「変な動き」(止まる・速くなる・戻る)が付く(r1211-037・docs/progress/beat-quest-tech-hard-2026-12-11/README.md)
@@ -35,11 +35,16 @@ const BEAT_QUEST_SONG_GRID = Object.freeze({
   '4u_hitasura': Object.freeze({ bpm: 144.993, zeroMs: 1442.8, endMs: 116000 }),
   rpg: Object.freeze({ bpm: 174.998, zeroMs: 575.6, endMs: 241000 }),
   almagest: Object.freeze({ bpm: 178.028, zeroMs: 18.6, endMs: 96000 }),
+  //   演奏のたびに曲を選ぶようにして足した曲(r1223-853。Glass Crown は BPM 138)。テンポが揺れる曲もあるので、拍は流す所ごとに測った値(39-beat-quest-song-beats.jsx)を使う
+  monster_hero: Object.freeze({ bpm: 173.153, zeroMs: 206, endMs: 149000 }),
+  emerald_rush: Object.freeze({ bpm: 151.507, zeroMs: 487.8, endMs: 142000 }),
+  rebellion: Object.freeze({ bpm: 193.5, zeroMs: 2010.5, endMs: 250000 }),
+  glass_crown: Object.freeze({ bpm: 138, zeroMs: 382, endMs: 209000 }),
   //   モンヒロバトルの戦いの曲(モンヒロビートの曲ではないので BGM の id で鳴らす)。拍は tools/mode/rhythm-audio-tempo-v3.js で測った値
   bq_pro2: Object.freeze({ bpm: 173.86, zeroMs: 1230, endMs: 163000, bgm: 'original_pro_battle_02', name: 'プロ戦闘BGM 2' }),
   bq_battle: Object.freeze({ bpm: 152.99, zeroMs: 625, endMs: 58000, bgm: 'original_battle', name: 'バトルテーマ' }),
 });
-// 敵の種族 → 手下戦の曲(同じ敵はいつも同じ曲)。表に無い種族は種族の名前から決まった1曲
+// 敵の種族 → その敵の曲。ボス戦の最初の演奏だけがこの曲で、ほかの演奏は毎回くじ(r1223-853)。話ごとに決めた曲は、敵の表の song(80-screen-rhythm-quest.jsx)
 const BEAT_QUEST_MINION_SONG_BY_SP = Object.freeze({
   Ark: 'almagest',
   Dreamy: 'midnight_studio',
@@ -98,8 +103,6 @@ const beatQuestTurnWeeklyBoss = (week = typeof beatQuestWeekKey === 'function' ?
   let h = 0; for (const c of String(week)) h = (h * 31 + c.charCodeAt(0)) >>> 0;
   return BEAT_QUEST_TURN_BOSSES[h % BEAT_QUEST_TURN_BOSSES.length];
 };
-const BEAT_QUEST_TURN_LEN_MS = 6000; // 1つの技の譜面の長さの目安(Q2)
-const BEAT_QUEST_TURN_LEAD_BEATS = 2; // 区間の頭から最初のノーツまでの助走(拍)
 const BEAT_QUEST_TECH_MAX = 4; // 1体に付ける技の数(Q6)
 
 // ── 技 ──
@@ -1396,235 +1399,33 @@ const beatQuestAllyFxRoundEnd = (st) => {
 const beatQuestHash = (s) => { let h = 2166136261; for (const c of String(s)) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return h >>> 0; };
 const beatQuestRng = (seed) => { let a = seed >>> 0; return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; };
 
-// 技の区間(曲のどこを鳴らすか)。2小節の頭から。同じ技はいつも同じ区間
-const beatQuestTechSection = (tech, songId) => {
-  const g = BEAT_QUEST_SONG_GRID[songId]; if (!g) return null;
-  const beatMs = 60000 / g.bpm, barMs = beatMs * 4;
-  const firstBar = Math.ceil((8000 - g.zeroMs) / barMs), lastBar = Math.floor((g.endMs - BEAT_QUEST_TURN_LEN_MS - 2000 - g.zeroMs) / barMs);
-  const count = Math.max(1, Math.floor((lastBar - firstBar) / 2));
-  const k = beatQuestHash(`${tech.chartId || tech.id}|${songId}`) % count;
-  const startMs = g.zeroMs + (firstBar + k * 2) * barMs;
-  const bars = Math.max(2, Math.round(BEAT_QUEST_TURN_LEN_MS / barMs));
-  return { startMs, endMs: startMs + bars * barMs, beatMs, bars };
-};
-
-// ── 技の短い譜面の作り手(型ごとの形・r1211-037 で難しくした) ──
-// 社長「技の譜面はもっと全体的にむずくしたほうがいい。基本オールエクセレントは当たり前ぐらいになっちゃうから、通常の譜面よりがっつりむずくしたほうがいい。
-//   変な動きするとボス曲みたいのいれたりとか」(r1211-037)。段1でも通常の演奏の MASTER 級、段3は HELL 級(空中つき)。
-// tier … 段(1〜3)。foe … 敵の技(両手で受ける同時押しを多めに)
-// 1拍ずつ「形」を選んで置く。形は型(habit)ごとの得意な物を多めに: 省エネ=16分の連打 / 精密=裏拍と隣り合う2レーンのトリル /
-//   会心=3連符と向きのあるフリック / 重撃=長押しと反対の手の刻み・同時押し / 削り=端から端へのスライドとジグザグ。段が上がると軽い拍が減り、16分と空中が増える
-// 守る決まり(手の決まり・tools/mode/CLAUDE.md): 同じ時刻は2つまで・同時の2つは左右の手に分ける・同じ側の押し始めは 95ms 以上・
-//   長押しとスライドの間はその側に置かない・同じ側で地上⇔空中は 160ms 以上・最後のノーツは区間の終わりの1拍前まで
-const BEAT_QUEST_TIER_SHAPE = Object.freeze({
-  1: Object.freeze({ light: 0.42, up16: 0, air: 0, accent: 0.4 }),
-  2: Object.freeze({ light: 0.28, up16: 0.1, air: 0.08, accent: 0.6 }),
-  3: Object.freeze({ light: 0.15, up16: 0.22, air: 0.14, accent: 0.8 }),
-  // MASTER・HELL(r1213-001 追記14): 軽い拍をほぼ無くし、16分・空中・強い拍を増やす(手の決まりは段1〜3と同じに守る)
-  4: Object.freeze({ light: 0.06, up16: 0.36, air: 0.22, accent: 0.95 }),
-  5: Object.freeze({ light: 0.04, up16: 0.4, air: 0.26, accent: 1 }),
-});
+// 技の短い譜面の作り手・段 D・防ぐ譜面の長さは 39-beat-quest-song-chart.jsx、曲のくじと先読みは 39-beat-quest-song-pick.jsx
 // 段ごとの敵の強さ・経験値・落とし物(r1213-001 追記14。添え字が段・0 は使わない)
 //   hp/atk … 敵の体力・攻撃の倍率 / exp … 経験値の倍率 / rare … 落とし物のレア以上の出やすさ / legend … 伝説の上乗せ
 const BEAT_QUEST_TIER_POWER = Object.freeze({
   hp: Object.freeze([0, 0.7, 1, 1.35, 1.7, 2.1]), atk: Object.freeze([0, 0.8, 1, 1.25, 1.5, 1.8]),
   exp: Object.freeze([0, 0.8, 1, 1.25, 1.5, 1.8]), rare: Object.freeze([0, 0.8, 1, 1.3, 1.7, 2.2]), legend: Object.freeze([0, 1, 1, 1, 1.5, 2]),
-  dense: Object.freeze([0, 0.75, 0.6, 0.5, 0.3, 0.25]),
 });
 const BEAT_QUEST_TIER_MAX = 5;
 const beatQuestTierOf = (tier) => Math.max(1, Math.min(BEAT_QUEST_TIER_MAX, Math.round(Number(tier)) || 2));
-// 譜面の段 D(1〜5・小数あり)。攻める側(専用武器の技)と防ぐ側で同じ目盛り(専用武器の担当と 12/13 に合わせた・LEVEL-AND-TECH-PLAN.md §3-3・§13-4)。
-//   難易度が5段(r1213-001 追記14)になったので、D の目盛りは段 T(1〜5)と同じ。
-//   専用武器の技は表の段 t.dan に、戦う前の段 T を少し足す(D + (T−3)×0.5)。それ以外の技は D = T + (★−2)。
-//   敵の大技(rank 4以上)は +1(社長「防御時は敵の攻撃の強さによって譜面むずくなる」)。1〜5 に収める
-const beatQuestTechDan = (t, tier = 2, foe = false) => {
-  const tt = Math.max(1, Math.min(5, Math.round(Number(tier)) || 2));
-  if (t && Number.isFinite(t.dan)) return Math.max(1, Math.min(5, t.dan + (tt - 3) * 0.5));
-  const big = foe && (Number(t && t.rank) || 1) >= 4;
-  return Math.max(1, Math.min(5, tt + (beatQuestTechStars(t || {}) - 2) + (big ? 1 : 0)));
-};
-// 段 D の形。BEAT_QUEST_TIER_SHAPE の 1〜5 をそのまま D1〜D5 に置き、間は隣どうしを混ぜる
-const beatQuestShapeAt = (D) => {
-  const x = Math.max(1, Math.min(5, Number(D) || 3)), lo = Math.min(4, Math.floor(x)), hi = lo + 1, u = Math.max(0, Math.min(1, x - lo));
-  const a = BEAT_QUEST_TIER_SHAPE[lo], b = BEAT_QUEST_TIER_SHAPE[hi], out = {};
-  for (const k of Object.keys(a)) out[k] = a[k] + (b[k] - a[k]) * u;
-  return out;
-};
-// 防ぐ譜面の長さ(★1 は短く・★3 と大技は全部)
-const beatQuestFoeLen = (t) => ((Number(t && t.rank) || 1) >= 4 ? 1 : [1, 0.6, 0.8, 1][beatQuestTechStars(t || {})] || 1);
-// 型ごとの形の出やすさ
-const BEAT_QUEST_HABIT_CELLS = Object.freeze({
-  eco: Object.freeze({ alt16: 4, alt8: 3, chord8: 2, tri: 2, off: 1 }),
-  sure: Object.freeze({ off: 4, trill: 4, gallop: 3, alt8: 2, chord8: 1 }),
-  crit: Object.freeze({ tri: 4, flick: 4, alt16: 2, chord8: 2, gallop: 1 }),
-  heavy: Object.freeze({ hold: 5, chord8: 4, alt8: 1, alt16: 2, flick: 1 }),
-  drain: Object.freeze({ slide: 4, zig: 4, flick: 2, alt8: 1, off: 1 }),
-});
-// わざの種類ごとの譜面の型(社長 12/14「回復と支援にも専用の譜面」)。攻撃のわざは型(habit)のまま。段の曲線(T)はどの種類も同じ
-//   回復 = ゆったりした長押し中心 / 強化(指揮) = 階段状に上がる並び / 弱体 = フリック中心 / 守り = 両手の同時押し中心 / ガッツ = 真ん中の細かい連打
-const BEAT_QUEST_KIND_CELLS = Object.freeze({
-  heal: Object.freeze({ calm: 8, gallop: 1, alt8: 1 }),
-  buff: Object.freeze({ stair: 6, alt8: 1, chord8: 1 }),
-  debuff: Object.freeze({ flick: 6, slide: 1, alt8: 1 }),
-  guard: Object.freeze({ chord4: 6, chord8: 2, alt8: 1 }),
-  guts: Object.freeze({ trill: 6, alt16: 2, alt8: 1 }),
-});
 const beatQuestChartKindOf = (tech) => { const k = tech ? beatQuestTechSort(tech) : 'atk'; return k === 'atk' ? '' : k; }; // 種類の表から(攻撃は型のまま)
-// plain … 技ランク1を素直な流れにする場面(物語・修行)なら真。今週のボスは偽のまま(社長の決めは「第1話などで出るランク1は素直な動き」で、週ボスは変えない)
-const beatQuestTechChart = (tech, songId, tier = 2, foe = false, plain = false) => {
-  const sec = beatQuestTechSection(tech, songId); if (!sec) return null;
-  // 敵の技は段 D(技の強さ)で濃さを決める。味方の今の技は戦う前の段のまま
-  const D = foe ? beatQuestTechDan(tech, tier, true) : 0;
-  const T = foe ? beatQuestTierOf(D) : beatQuestTierOf(tier);
-  const rnd = beatQuestRng(beatQuestHash(`${tech.chartId || tech.id}|${songId}|${T}|${foe ? 'f' : 'a'}`));
-  const b = sec.beatMs, t0 = sec.startMs + BEAT_QUEST_TURN_LEAD_BEATS * b, tEnd = sec.endMs - b;
-  const stars = beatQuestTechStars(tech), big = stars >= 3 || (Number(tech.rank) || 1) >= 4;
-  const shape = foe ? beatQuestShapeAt(D) : BEAT_QUEST_TIER_SHAPE[T];
-  const airP = T === 1 ? 0 : (T >= 3 || big || foe ? shape.air : 0);
-  const notes = [];
-  const side = (l) => (l < 3 ? 0 : 1);
-  const last = [-1e9, -1e9], busy = [-1e9, -1e9], lastSky = [false, false], lastLane = [1, 4];
-  const lanePick = (s, near = false) => {
-    const lo = s === 0 ? 0 : 3;
-    let l = lo + Math.floor(rnd() * 3);
-    if (!near && l === lastLane[s] && rnd() < 0.7) l = lo + ((l - lo + 1 + Math.floor(rnd() * 2)) % 3); // 同じレーンの続けすぎを避け、手を動かす
-    return l;
-  };
-  // 1つ置く(手の決まりに合わない物は置かない)
-  const hit = (t, s, o = {}) => {
-    t = Math.round(t); const type = o.type || 'TAP'; const endT = o.endT ? Math.round(Math.min(tEnd, o.endT)) : 0;
-    if (t < t0 - 1 || t > tEnd) return false;
-    if (busy[s] > t - 40 || t - last[s] < 95) return false;
-    const sky = !!o.sky;
-    if (sky !== lastSky[s] && t - Math.max(last[s], busy[s]) < 160) return false;
-    if ((type === 'HOLD' || type === 'SLIDE') && endT - t < b * 0.75) return false;
-    const lane = Number.isFinite(o.lane) ? o.lane : lanePick(s);
-    const n = { type, timeMs: t, lane, subLane: lane * 2, subLaneWidth: 2 };
-    if (type === 'HOLD') n.endTimeMs = endT;
-    if (type === 'SLIDE') { const to = o.to; Object.assign(n, { endTimeMs: endT, endLane: to, slidePoints: [{ timeMs: t, lane, subLaneWidth: 2 }, ...(o.mid ? [{ timeMs: Math.round((t + endT) / 2), lane: o.mid, subLaneWidth: 2 }] : []), { timeMs: endT, lane: to, subLaneWidth: 2 }] }); delete n.subLane; }
-    if (type === 'FLICK' && o.dir) { n.flickDir = o.dir; n.subLane = s === 0 ? 1 + Math.floor(rnd() * 3) : 6 + Math.floor(rnd() * 3); n.subLaneWidth = 3; n.lane = Math.floor((n.subLane + 1) / 2); } // 向きのあるフリックは公開中の譜面と同じく幅3(端に寄せすぎない)
-    if (sky) n.skyHeight = 1;
-    notes.push(n);
-    last[s] = t; lastSky[s] = sky; lastLane[s] = type === 'SLIDE' ? o.to : lane;
-    if (endT) busy[s] = endT;
-    return true;
-  };
-  const other = (s) => 1 - s;
-  // 1拍の形。t … 拍の頭。s … 先に打つ手。sky … 空中で打つか
-  const cells = {
-    alt8: (t, s, sky) => { hit(t, s, { sky }); hit(t + b / 2, other(s), { sky }); },
-    alt16: (t, s, sky) => { for (let k = 0; k < 4; k++) hit(t + (k * b) / 4, k % 2 ? other(s) : s, { sky }); },
-    chord8: (t, s, sky) => { hit(t, s, { sky }); hit(t, other(s), { sky }); hit(t + b / 2, s, { sky }); },
-    tri: (t, s, sky) => { for (let k = 0; k < 3; k++) hit(t + (k * b) / 3, k % 2 ? other(s) : s, { sky }); },
-    off: (t, s, sky) => { hit(t + b / 4, other(s), { sky }); hit(t + b / 2, s, { sky }); hit(t + (3 * b) / 4, other(s), { sky }); },
-    gallop: (t, s, sky) => { hit(t, s, { sky }); hit(t + (3 * b) / 4, other(s), { sky }); },
-    trill: (t, s, sky) => { const a = s === 0 ? 2 : 3, z = s === 0 ? 3 : 2; for (let k = 0; k < 4; k++) hit(t + (k * b) / 4, k % 2 ? other(s) : s, { lane: k % 2 ? z : a, sky }); },
-    zig: (t, s, sky) => { // 端から端へ、左右の手で渡す
-      const seq = s === 0 ? [0, 3, 1, 4] : [5, 2, 4, 1];
-      for (let k = 0; k < 4; k++) { const l = seq[k]; hit(t + (k * b) / 4, side(l), { lane: l, sky }); }
-    },
-    flick: (t, s, sky) => {
-      const dir = s === 0 ? 'left' : 'right';
-      hit(t, s, { type: 'FLICK', dir, sky });
-      if (T >= 2 && rnd() < 0.4 + 0.2 * T) hit(t, other(s), { type: 'FLICK', dir: dir === 'left' ? 'right' : 'left', sky }); // 両手で外へ払う
-      else hit(t + b / 2, other(s), { sky });
-      if (T >= 3) hit(t + (3 * b) / 4, s, { sky });
-      if (T >= 5) hit(t + b / 4, other(s), { sky }); // HELL: 払いの間にも刻む
-    },
-    hold: (t, s) => { // 長押しのあいだ、反対の手で刻む
-      const hl = T >= 3 ? 2 : 1 + Math.floor(rnd() * 2);
-      const ok = hit(t, s, { type: 'HOLD', endT: t + hl * b });
-      const step = T >= 4 ? b / 4 : b / 2; // MASTER 以上は長押しの間を16分で刻む
-      for (let x = t; x < t + hl * b + 1; x += step) hit(x, other(s), {});
-      if (ok && T >= 2) hit(t + hl * b + b / 2, s, {}); // 離した後すぐに次
-      return hl;
-    },
-    // MASTER 以上の形(r1213-001 追記14 社長「譜面の差ももっと付ける」)
-    // chord16 … 拍の頭を両手の同時押し、続けて16分を左右に刻む(拍ごとに5つ)
-    chord16: (t, s, sky) => { hit(t, s, { sky }); hit(t, other(s), { sky }); for (let k = 1; k < 4; k++) hit(t + (k * b) / 4, k % 2 ? other(s) : s, { sky }); },
-    // six … 1拍に6つ(6連符)。片手あたり 1/3 拍ごと。遅めの曲(1拍 380ms 以上)だけ、HELL だけ
-    six: (t, s, sky) => { if (b < 380) { cells.chord16(t, s, sky); return; } for (let k = 0; k < 6; k++) hit(t + (k * b) / 6, k % 2 ? other(s) : s, { sky }); },
-    // 強化: 階段状に上がる並び(左端から右端へ、または右端から左端へ8分で1段ずつ。強い段ほど段が多い)。使った拍の数を返す
-    stair: (t, s, sky) => {
-      const n = T >= 3 ? 6 : 4, seq = s === 0 ? [0, 1, 2, 3, 4, 5] : [5, 4, 3, 2, 1, 0];
-      for (let k = 0; k < n; k++) { const l = seq[k]; hit(t + (k * b) / 2, side(l), { lane: l, sky }); }
-      return Math.ceil(n / 2);
-    },
-    // 回復: ゆったりした長押し(2拍)。反対の手は拍の頭だけ。離したら反対の手で受け取る。使った拍の数を返す
-    calm: (t, s) => {
-      const ok = hit(t, s, { type: 'HOLD', endT: t + 2 * b });
-      if (T >= 3) hit(t + b, other(s), {});
-      if (ok) hit(t + 2 * b + b / 2, other(s), {});
-      return 3;
-    },
-    // 守り: 表と裏の両方を両手の同時押しで受ける
-    chord4: (t, s, sky) => { hit(t, s, { sky }); hit(t, other(s), { sky }); hit(t + b / 2, s, { sky }); hit(t + b / 2, other(s), { sky }); },
-    slide: (t, s) => { // 片手は端から端へなぞり、反対の手で刻む
-      const lo = s === 0 ? 0 : 3, from = s === 0 ? lo : lo + 2, to = s === 0 ? lo + 2 : lo;
-      const len = T === 1 ? 1 : 2;
-      hit(t, s, { type: 'SLIDE', lane: from, to, mid: T >= 3 ? from : undefined, endT: t + len * b });
-      for (let x = t + b / 2; x < t + len * b + 1; x += T >= 4 ? b / 4 : b / 2) hit(x, other(s), {});
-      return len;
-    },
-  };
-  const weights = (!foe && BEAT_QUEST_KIND_CELLS[beatQuestChartKindOf(tech)]) || BEAT_QUEST_HABIT_CELLS[tech.habit] || BEAT_QUEST_HABIT_CELLS.eco;
-  const pick = () => {
-    const list = Object.entries(weights).map(([k, w]) => [k, w + (foe && k === 'chord8' ? 3 : 0)]);
-    if (T >= 4) list.push(['chord16', T >= 5 ? 3 : 2]); // MASTER 以上だけの形
-    if (T >= 5) list.push(['six', 2]); // HELL だけの形(地上⇔空中を行き来する16分は重すぎたので入れない・Lv 78)
-    let r = rnd() * list.reduce((s0, [, w]) => s0 + w, 0);
-    for (const [k, w] of list) { r -= w; if (r < 0) return k; }
-    return list[0][0];
-  };
-  let s = rnd() < 0.5 ? 0 : 1;
-  const beats = Math.floor((tEnd - t0) / b + 1e-6);
-  // 濃い形(1拍に3〜4つ)は続けすぎない(息つぎ)。空中の拍は段ごとに上限(固まって極端に重い技を作らない)
-  const DENSE = new Set(['alt16', 'trill', 'zig', 'tri', 'off', 'chord16', 'six', 'chord4']);
-  const airMax = [0, 0, 3, 5, 4, 5][T];
-  let prevDense = false, airBeats = 0;
-  for (let k = 0; k <= beats;) {
-    const t = t0 + k * b;
-    const accent = (k % 4 === 0 && k > 0) && rnd() < shape.accent; // 小節の頭は両手の同時押し
-    if (rnd() < shape.light) { hit(t, s); s = other(s); k += 1; prevDense = false; continue; }
-    let c = pick();
-    if ((c === 'alt8' || c === 'gallop') && rnd() < shape.up16) c = c === 'alt8' ? 'alt16' : 'off';
-    if (c === 'alt16' && b < 335 && T < 4 && rnd() < 0.35) c = 'tri'; // 速い曲(約180BPM 以上)の16分は少し控える
-    if (prevDense && DENSE.has(c) && rnd() < BEAT_QUEST_TIER_POWER.dense[T]) c = 'alt8';
-    prevDense = DENSE.has(c);
-    const sky = airP > 0 && airBeats < airMax && (!DENSE.has(c) || (T >= 5 && c === 'chord16')) && c !== 'hold' && c !== 'calm' && c !== 'slide' && rnd() < airP * 1.6; // 空中は8分・同時押し・フリックの形(MASTER 以上は16分も)
-    if (sky) airBeats++;
-    if (accent && c !== 'hold' && c !== 'calm' && c !== 'slide') { hit(t, other(s), { sky }); }
-    const used = cells[c](t, s, sky);
-    s = other(s); k += Number.isFinite(used) ? used + (c === 'hold' && T < 2 ? 1 : 0) : 1;
-  }
-  // 敵の技: 締めに両手で受ける同時押し
-  if (foe) { const t = t0 + beats * b; hit(t, 0, {}); hit(t, 1, {}); }
-  notes.sort((a, z) => a.timeMs - z.timeMs || a.lane - z.lane);
-  const out = notes;
-  // くじで間引かれすぎて4つに満たないときだけ、空いた拍へ左右交互にタップを足す
-  for (let t = t0, k = 0; out.length < 4 && t <= tEnd; t += b, k++) {
-    const lane = k % 2 === 0 ? 1 : 4, sd = side(lane);
-    if (out.some((o) => Math.abs(o.timeMs - t) < 150 || ((o.type === 'HOLD' || o.type === 'SLIDE') && side(o.lane) === sd && t > o.timeMs - 30 && t < o.endTimeMs + 40))) continue;
-    out.push({ type: 'TAP', timeMs: Math.round(t), lane, subLane: lane * 2, subLaneWidth: 2 });
-    out.sort((a, z) => a.timeMs - z.timeMs || a.lane - z.lane);
-  }
-  const level = [0, 28, 36, 44, 50, 56][T] + stars * 2;
-  // 物語・修行の技ランク1の譜面は速さの演出(速さの変化・停止・逆走)を付けない(社長 12/19「まずは素直な動き」・ぽっけの点検 bq-ch1-low-rank-preflight)。
-  //   味方・敵どちらの技でも。今週のボス(plain が偽)は今までどおり。判定・ダメージ・点の式は変えない。ランク2から今のまま
-  const fx = plain && beatQuestTechRank(tech) <= 1 ? Object.freeze([]) : beatQuestTechFx(tech, sec, T, foe, stars);
-  return { notes: Object.freeze(out.map((n) => Object.freeze(n))), totalNotes: out.length, durationMs: Math.round(sec.endMs), laneCount: 6, level, section: sec, fx };
-};
 
 // ── 技の「変な動き」(ボス曲のような流れの演出・r1211-037)。今ある変動の口(rhythmScrollFxChart)の書き方で返す ──
 // 型ごとの持ち味: 精密=だんだん速く(速さが変わる) / 省エネ=速い・遅いが拍ごとに揺れる / 削り=行って戻る(揺れる) / 重撃=重く遅く・止まる / 会心=止まって一気に来る。
-// 強い技(★3・rank 4 以上)・敵の技・段が上がるほど激しく(重ねる・止まって一気に来る・逆へ戻ってから来る)。
+// ランクが高い技・難しい段ほど激しく(重ねる・止まって一気に来る・逆へ戻ってから来る)。味方の技も敵の技も同じ(r1223-857)。
 // 範囲は公開中のボス曲と同じ物差し(rhythm-scroll-fx-check.js ⑧): 一気に来るのは止まり始めから2.5拍以上・山15倍まで・続ける速さ0.5〜1.6倍。
 //   なので「一気に来る」は長めに止まって(1.75拍)短く来る(0.9拍)。beat-quest-turn-check.js が全技で同じ物差しを当てる
-const beatQuestTechFx = (tech, sec, T, foe, stars) => {
-  const b = sec.beatMs, base = sec.startMs + BEAT_QUEST_TURN_LEAD_BEATS * b;
+// n … 演出の濃さ 0〜5(0 なし・1 型の演出を1回・2 二回・3 二回目を強く・4 二回とも強く・5 締めは「逆へ戻って止まり、奥から一気に来る」)
+//   物語・修行は、HELL 並みの段より1つ上(段 D が4以上)から: NORMAL・HARD は0、EXPERT はランク5だけ、MASTER はランク3から、HELL は全部(社長 r1223-874・879)
+//   今週のボスは前のまま、難易度とランクで全部の技に付く(社長 12/19)
+const beatQuestTechFxLevel = (tech, tier, plain) => {
+  if (plain) { const D = beatQuestTechDan(tech, tier); return D < 4 ? 0 : D < 4.5 ? 2 : D < 5 ? 3 : D < 5.5 ? 4 : 5; }
+  const score = (beatQuestTierOf(tier) - 1) + (beatQuestTechRank(tech) - 1) * 0.75; return score <= 1 ? 1 : score < 3 ? 2 : score < 4 ? 3 : score < 4.25 ? 4 : 5;
+};
+const beatQuestTechFx = (tech, sec, n) => {
+  const b = sec.beatMs, base = sec.t0;
   const at = (k) => Math.round(base + k * b);
   const span = Math.floor((sec.endMs - b - base) / b); // 使える拍の数
-  const score = (T - 1) + (stars - 1) + ((Number(tech.rank) || 1) >= 4 ? 1 : 0) + (foe ? 1 : 0);
   const fx = [];
   const theme = (k, strong) => {
     if (k + 4 > span) return;
@@ -1640,9 +1441,10 @@ const beatQuestTechFx = (tech, sec, T, foe, stars) => {
     if (k + 4 > span) return;
     fx.push({ at: at(k), kind: 'backHold', len: Math.round(b), amount: 0.25, hold: true }, { at: at(k + 1), kind: 'stop', len: Math.round(b), hold: true }, { at: at(k + 2), kind: 'rush', len: Math.round(0.9 * b) });
   };
-  if (score <= 1) theme(Math.max(2, Math.floor(span / 2) - 2), false);
-  else if (score <= 3) { theme(2, false); theme(Math.max(8, span - 6), score === 3); }
-  else { theme(2, true); if (foe || score >= 5) wild(Math.max(8, span - 6)); else theme(Math.max(8, span - 6), true); }
+  if (!(n > 0)) return Object.freeze([]);
+  const late = Math.max(8, span - 6);
+  if (n === 1) theme(Math.max(2, Math.floor(span / 2) - 2), false);
+  else { theme(2, n >= 4); if (n >= 5) wild(late); else theme(late, n >= 3); }
   // 重ならない物だけ(念のため)
   return Object.freeze(fx.filter((f) => f.at >= sec.startMs && f.at < sec.endMs - b).map((f) => Object.freeze(f)));
 };
@@ -1650,34 +1452,6 @@ const beatQuestTechFx = (tech, sec, T, foe, stars) => {
 const beatQuestWithFx = (chart) => {
   if (!chart || !Array.isArray(chart.fx) || !chart.fx.length || typeof rhythmScrollFxChart !== 'function') return chart;
   return rhythmScrollFxChart(chart, chart.fx);
-};
-
-// 演奏画面へ渡す「曲」(その技の短い譜面だけを持つ)。音は今週のボスの曲。atMs から鳴らし、playDurationMs で終わる
-// short … 削られた敵の技(②)。譜面の頭から6割だけ
-const beatQuestShortChart = (chart, frac = 0.6) => {
-  const cut = chart.section.startMs + (chart.section.endMs - chart.section.startMs) * frac;
-  const notes = chart.notes.filter((n) => (Number(n.endTimeMs) || n.timeMs) <= cut);
-  const fx = Array.isArray(chart.fx) ? chart.fx.filter((f) => f.at < cut - chart.section.beatMs * 3) : [];
-  return { ...chart, notes: Object.freeze(notes), totalNotes: notes.length, durationMs: Math.round(cut), section: { ...chart.section, endMs: cut }, fx: Object.freeze(fx) };
-};
-// plain … 物語・修行の戦い(技ランク1を素直な流れにする)。今週のボスは偽
-const beatQuestTechSong = (tech, boss, tier, foe, diffId, short = false, plain = false) => {
-  const rs = typeof RHYTHM_SONGS !== 'undefined' ? RHYTHM_SONGS.find((s) => s.songId === boss.songId) : null;
-  const g = BEAT_QUEST_SONG_GRID[boss.songId];
-  // 手下戦の曲はモンヒロビートの曲ではないので、BGM の id で鳴らす(ジャケットは無し)
-  const song = rs || (g && g.bgm ? { bgmTrackId: g.bgm, artwork: '' } : null);
-  const full = beatQuestTechChart(tech, boss.songId, tier, foe, plain);
-  // 防ぐ譜面の長さは技の強さで(★1 60%・★2 80%・★3 と大技 全部)。弱った敵(short)はさらに短く
-  const frac = Math.min(foe ? beatQuestFoeLen(tech) : 1, short ? 0.6 : 1);
-  const chart = beatQuestWithFx(full && frac < 1 ? beatQuestShortChart(full, frac) : full);
-  if (!song || !chart) return null;
-  // 演奏は最後のノーツのすぐあとで終える(r1211-036・間を空けずに戦いの画面へ戻る)
-  return {
-    // chunkAudio … 曲を丸ごと広げず、約20秒ずつ区切って鳴らす(1回の演奏は約6秒しか使わない。戦いごとに曲が替わるので、丸ごと広げると入るたびに 30〜70MB 増えていた・2026-12-13)
-    song: Object.freeze({ songId: `beat_quest_${boss.songId}`, displayName: tech.name, bgmTrackId: song.bgmTrackId, artwork: song.artwork, chunkAudio: true, playDurationMs: Math.min(chart.section.endMs + 300, Math.max(0, ...chart.notes.map((n) => Number(n.endTimeMs) || n.timeMs)) + 260), difficulties: Object.freeze({ [diffId]: Object.freeze(chart) }) }),
-    atMs: Math.max(0, Math.round(chart.section.startMs - 400)),
-    chart,
-  };
 };
 
 // ── 成績 ──
