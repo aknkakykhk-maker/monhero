@@ -1,0 +1,7 @@
+import sys
+from PIL import Image
+# crop.py 入力 出力 幅 箱(x,y,w,h)… 拡大して横に並べる
+a=sys.argv;im=Image.open(a[1]);L=[im.crop((x,y,x+w,y+h)).resize((int(a[3]),int(int(a[3])*h/w)),Image.LANCZOS) for x,y,w,h in [map(int,s.split(',')) for s in a[4:]]]
+o=Image.new('RGB',(sum(i.width+6 for i in L),max(i.height for i in L)));x=0
+for i in L:o.paste(i,(x,0));x+=i.width+6
+o.save(a[2],quality=92)

@@ -1,0 +1,24 @@
+from PIL import Image,ImageDraw,ImageFont
+S='/tmp/claude-0/s/442751823128/scratchpad/';ft=lambda n:ImageFont.truetype('/usr/share/fonts/truetype/wqy/wqy-zenhei.ttc',n)
+O=Image.open(S+'k2/o.png');N=Image.open(S+'k3/n.png');X=Image.open(S+'k3/x.png');W,H=1320,1060;G='#6b8f5a'
+cut=lambda im,i:im.crop((i*W,0,(i+1)*W,H))
+bg0=Image.open('/home/user/monhero/monster-hero/images/ui/beat-quest-battle/battle-bg.png').convert('RGB').resize((1300,1275)).crop((0,560,1300,1160))
+def panel(im,i,w,h,z):
+    c=Image.new('RGB',(w,h),G);p=cut(im,i);p=p.resize((int(W*z),int(H*z)),Image.LANCZOS);c.paste(p,((w-p.width)//2,h-p.height+2),p);return c
+def small(b,im,i,x,y,hh):
+    z=hh/754;p=cut(im,i);p=p.resize((int(W*z),int(H*z)),Image.LANCZOS);b.paste(p,(x-p.width//2,y-int(1010*z)),p)
+def lab(b,x,y,t,n=26):ImageDraw.Draw(b).text((x,y),t,font=ft(n),fill='#fff',stroke_width=3,stroke_fill='#222')
+w,h=620,460;M=Image.new('RGB',(90+(w+6)*2,(h+6)*4+560+50),'#1b1b22');g=ImageDraw.Draw(M)
+for j,t in enumerate(['前','後']):g.text((90+j*(w+6)+280,6),t,font=ft(36),fill='#ffe25c')
+for r,t in enumerate(['立つ','走る','跳び\nかかる','ふり\n上げる']):
+    y=50+r*(h+6);g.text((8,y+190),t,font=ft(26),fill='white')
+    for j,im in enumerate([O,N]):M.paste(panel(im,r,w,h,.46),(90+j*(w+6),y))
+b=bg0.crop((0,0,1300,560)).copy()
+for r,(im,t) in enumerate([(O,'前'),(N,'後')]):
+    lab(b,16,20+r*280,t+(' 画面でのおよその大きさ' if r==0 else ''),26)
+    for i in range(4):small(b,im,i,170+i*315,250+r*284,172)
+M.paste(b.resize((M.width,int(560*M.width/1300))),(0,50+(h+6)*4));M.save(S+'k3/1-hara.jpg',quality=88);print(M.size)
+M=Image.new('RGB',(w*2+6,(h+50)*2),'#1b1b22');g=ImageDraw.Draw(M)
+for i,t in enumerate(['ほえる','切り上げる','前足で突く','頭から体当たり']):
+    x,y=(i%2)*(w+6),(i//2)*(h+50);g.text((x+16,y+8),t,font=ft(30),fill='#ffe25c');M.paste(panel(X,i,w,h,.43),(x,y+50))
+M.save(S+'k3/2-hara-hoka.jpg',quality=88)

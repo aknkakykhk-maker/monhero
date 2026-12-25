@@ -595,8 +595,12 @@
       "role": "ビートクエストの合体技で共通の、正面だけの立ち絵を斜め横向きに焼き直す道具(beatQuestTurn)。目・鼻・口・胸の毛を向く側へ寄せ、輪郭は動かさない"
     },
     {
+      "file": "39-beat-quest-tiger-side.jsx",
+      "role": "ビートクエストのライガーの、横向きの体(社長 r1223-748)。とがった毛の面で組み、色は染めた立ち絵の5か所から取る。決めの姿勢の表(BEAT_QUEST_TIGER_POSES)もここ"
+    },
+    {
       "file": "39-beat-quest-combo-rig-run.jsx",
-      "role": "ビートクエストの合体技で共通の、四つ足の子の全力の走り(beatQuestRunKit)。横を向いた胴と、ひじ・ひざ・足首で曲がる4本の足を、立ち絵の絵と色から組む"
+      "role": "ビートクエストの合体技・ライガーの技で共通の、四つ足の子の全力の走り(beatQuestRunKit)。走りの1周の形・決めの姿勢・背中に乗る子・口と足の場所。体を描くのは 39-beat-quest-tiger-side.jsx"
     },
     {
       "file": "39-beat-quest-combo-rig-yggdrasil.jsx",
