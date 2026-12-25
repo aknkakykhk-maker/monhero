@@ -266,5 +266,7 @@ def save(k):
     im=Image.fromarray(ix,'P');im.putpalette([int(v) for c in pal for v in c]);im.save(os.path.join(OUT,k+'.png'),optimize=True)
 if __name__=='__main__':
     os.makedirs(OUT,exist_ok=True);todo=sys.argv[3:] or ids
+    # オリジナルの102技は、専用に描いた絵(tools/success/skill-icons-draw/make.py --ireru・r1223-814)。ここで作り直すと借り物の絵に戻るので、いつも外す
+    todo=[k for k in todo if k.startswith('sk-')]
     with Pool() as p: p.map(save,todo,4)
     print(f'{len(todo)}枚のパネルをそろえた(うすい絵を濃くした {len([k for k in todo if k in FD])}枚・描き足した {len([k for k in todo if k in OPS])}枚)')

@@ -1,0 +1,9 @@
+# sheet.py 出力 幅 列 フォルダ 時刻,…  : 当たりからの時刻(ms)のコマを並べる
+import sys,glob,json
+from PIL import Image,ImageDraw
+o,W,C,d,q=sys.argv[1],int(sys.argv[2]),int(sys.argv[3]),sys.argv[4],[int(v) for v in sys.argv[5].split(',')]
+I=json.load(open(d+'/info.json'));f=sorted(glob.glob(d+'/*.jpg'));a=Image.open(f[0]).size;H=round(W*a[1]/a[0]);R=-(-len(q)//C)
+im=Image.new('RGB',(C*W,R*H));D=ImageDraw.Draw(im)
+for i,m in enumerate(q):
+    p=f[max(0,min(len(f)-1,round((m+I['hit'])/33.34)))];x,y=i%C*W,i//C*H;im.paste(Image.open(p).convert('RGB').resize((W,H),Image.LANCZOS),(x,y));D.text((x+4,y+H-14),str(m),fill='yellow')
+im.save(o,quality=88)
