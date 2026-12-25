@@ -1,0 +1,4 @@
+#!/bin/bash
+# s.sh 台の名前 出力 技 時刻 [k=v ...]
+S=/tmp/claude-0/s/203960882758/scratchpad/b; n=$1; o=$2; t=$3; q=$4; shift 4; P=$(cat $S/$n.port); a=(); for k in "$@"; do a+=(--data-urlencode "$k"); done
+nsenter -t $(cat $S/$n.pid) -n curl --noproxy '*' -s -m 110 "localhost:$P/shot" -G --data-urlencode "tech=$t" --data-urlencode "q=$q" --data-urlencode "out=$S/$o" -d own=1 "${a[@]}"

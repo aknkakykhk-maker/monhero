@@ -1,0 +1,4 @@
+#!/bin/bash
+# rec.sh 技@モンスター … 本物の場面を1コマずつ、網を切った囲いの中で同時に撮る
+S=/tmp/claude-0/s/203960882758/scratchpad; OUT=${OUT:-$S/y}; mkdir -p $OUT; cd $OUT
+for a in "$@"; do t=${a%@*}; p=${a#*@}; ( timeout 220 unshare -n bash -c "ip link set lo up 2>/dev/null || python3 -c \"import socket,fcntl,struct;s=socket.socket();fcntl.ioctl(s,0x8914,struct.pack('16sh',b'lo',0x49))\"; exec node $S/t/tech-hit-shoot.js --ally $p --tech $t --steps --size ${SZ:-844x390} --out $OUT $EX" > log-$t.txt 2>&1; echo "$t $(ls $OUT/$p-$t 2>/dev/null | wc -l) $(tail -c 160 log-$t.txt)" ) & done; wait

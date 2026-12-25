@@ -1,0 +1,4 @@
+#!/bin/bash
+# up.sh 名前 大きさ ポート [台のファイル] … 網を切った囲いの中で台を立てる
+S=/tmp/claude-0/s/203960882758/scratchpad/b; cd $S; SIZE=$2 PORT=$3 nohup unshare -n bash -c "ip link set lo up 2>/dev/null || python3 -c \"import socket,fcntl,struct;s=socket.socket();fcntl.ioctl(s,0x8914,struct.pack('16sh',b'lo',0x49))\"; exec node ${4:-bench.js}" > $1.log 2>&1 &
+echo $! > $S/$1.pid
