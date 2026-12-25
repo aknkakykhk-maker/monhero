@@ -142,12 +142,14 @@
     se: [['kindle', 'mb-p-hum-quake', -9], ['lift', 'mb-p-swing-l', -9, 0.6], ['slam', 'mb-p-crater', -5, 1], ['run', 'mb-p-crack', -5, 0.95], ['erupt', 'mb-p-crash', -3, 0.75], ['erupt', 'mb-p-hit-rock', -4, 0.8], ['crumble', 'mb-p-crumble', -5, 0.85], ['land', 'mb-p-thud-l', -5]],
   };
   // ---- ライガー「炎撃」(味方の技。社長 r1223-692「炎を纏って体当たりの系の技」): 低く構えて炎を体の前まで纏い、横を向いて駆け出し、炎の尾を引いたまま体ごと敵へぶつかる。敵は炎といっしょに吹き飛ぶ。火の柱は立てない(主役は、ぶつかる体) ----
-  // 走る体は、合体技の四つ足の走り(39-beat-quest-combo-rig-run.jsx)を、技を出す前に4つの姿勢だけ焼いた物(row.run・39-beat-quest-bout.jsx)。炎の絵は、合体技の強い炎(社長 OK・r1223-685)と同じ物(row.sheets)
+  // 走る体は、合体技の四つ足の走り(39-beat-quest-combo-rig-run.jsx)を、技を出す前に焼いた物(row.run と row.poses・39-beat-quest-bout.jsx)。炎の絵は、合体技の強い炎(社長 OK・r1223-685)と同じ物(row.sheets)
   const FIRE = ['#e2301a', '#ff9426', '#fff0b4'], POW = (k, w, h, f) => [w, h, (x) => { const v = beatQuestPowerPic(k); if (!v) return; x.imageSmoothingQuality = 'high'; x.drawImage(v.im, ...v.r, 0, 0, w, h); if (f) f(x, v, w, h); }];
   for (let i = 0; i < 6; i++) T[`bqpFire${i}`] = POW(`pwFire${i * 2}`, 238, 280);
   // 体の前にかぶせる炎: 中を薄く、ふちを濃く残す(顔と体が透けて見える)
   for (let i = 0; i < 3; i++) T[`bqpRim${i}`] = POW(`pwFire${i * 4}`, 200, 235, (x, v, w, h) => { x.globalCompositeOperation = 'destination-out'; for (const [z, a] of [[0.92, 0.42], [0.80, 0.52], [0.66, 0.60]]) { x.globalAlpha = a; x.drawImage(v.im, ...v.r, w * (1 - z) / 2, h * (1 - z) * 0.78, w * z, h * z); } });
-  for (let i = 0; i < 4; i++) T[`bqRun${i}`] = POW(`run${i}`, 400, 330);
+  // 横向きの体(39-beat-quest-bout.jsx の BEAT_QUEST_RUN_POSES)。面 480×440 のうち、体のある所(box)だけを持つ
+  const FIRE_POSES = ['turn', 'crouch', 'brace', 'ram', ...Array.from({ length: 8 }, (_, i) => `dash${i}`)], boxOf = (n) => (beatQuestPowerPic(n) || {}).box || [0, 0, 480, 440];
+  for (const n of FIRE_POSES) { const t = T[`bqRun_${n}`] = []; for (const i of [0, 1]) Object.defineProperty(t, i, { get: () => Math.round(boxOf(n)[i + 2] * 0.85) }); t[2] = (x) => { const v = beatQuestPowerPic(n); if (v) { x.imageSmoothingQuality = 'high'; x.drawImage(v.im, ...v.r, 0, 0, t[0], t[1]); } }; }
   T.bqpHeat = POW('pwHeat', 96, 96); T.bqpSmoke = POW('pwSmoke0', 120, 120); T.bqpSpark = POW('pwSpark', 60, 12);
   const WHOLE = [0, 0, 1, 1]; // 絵を升目に分けずに1枚で塗る(傾けた時、升目の継ぎ目に点の穴があかないように)
   // 炎1つ: 根もと (x, y)・幅 w・高さ h・傾き r(0 = 真上)。sd で、コマの進みと左右の向きをずらす。rim … 体の前にかぶせる薄い炎
@@ -155,19 +157,21 @@
   const glow = (c, x, y, h, a, sx = 1, sy = 1) => { if (a <= 0.01) return; c.add = 1; msxPic(c, 'bqpHeat', x, y, h, a, 0, sx, sy); c.add = 0; };
   // 火の粉: 下から上へゆれて昇る
   const embers = (c, n, x, y, w, h, a, q, z, sd = 0) => { if (a <= 0.01) return; for (let i = 0; i < n; i++) { const v = msxFr(q / (520 + 420 * H(i + sd)) + H(i * 3 + sd)), sx = Math.sin(v * 8 + i); msxPic(c, 'bqpSpark', x + (H(i * 5 + sd) - 0.5) * w + sx * w * 0.07, y - v * h, z * (1.1 - 0.6 * v), a * msxEnv(v, 0, 1, 0.12, 0.5), -Math.PI / 2 + 0.5 * Math.cos(v * 8 + i)); } };
-  const DASH = -200, TURN = -500, STAND = 620; // 横を向く・駆け出す・正面へ戻る
+  const DASH = -290, TURN = -520, HOME = 400, STAND = 790; // 駆け出す・横を向く・向き直って走って帰る・正面へ戻る
   // 炎の強さ(ためる間)・駆けている強さ
   const wrap = (q) => (0.5 * msxEz(msxPr(q, -860, 260)) + 0.5 * msxEz(msxPr(q, TURN - 60, 200))) * (1 - msxPr(q, 200, 260)), rush = (q) => msxEnv(q, DASH - 40, 330, 80, 230);
-  // 横を向いた体 [姿勢, 傾き, 横の伸び, 縦の伸び]。低く構える → 縮む → のびて宙を飛ぶ → ぶつかる → 踏みとどまる
-  const bodyAt = (q) => { if (q < TURN || q >= STAND) return null; if (q < DASH) { const v = msxEz(msxPr(q, TURN, 220)); return [0, 0.05 + 0.06 * v, 1 + 0.06 * v, 1 - 0.13 * v]; } if (q < DASH + 45) return [1, 0.02, 1.04, 0.98]; if (q < 330) { const v = msxPr(q, 0, 70), w = msxEz(msxPr(q, 150, 170)); return [2, 0.17 + 0.05 * v - 0.16 * w, 1.10 - 0.14 * v * (1 - w) - 0.08 * w, 0.95 + 0.09 * v * (1 - w)]; } return [3, 0.02, 1.02, 0.97]; };
-  const runner = (c, S, x, y, q, a = 1, tint = '') => { const P = bodyAt(q); if (!P || a <= 0.01) return; const z = S.ah / 280; c.save(); c.a *= a; c.tint = msxFxTint(tint); c.translate(x, y - S.ah * 0.42); c.rotate(P[1] * S.d); c.scale((S.d > 0 ? 1 : -1) * z * P[2], z * P[3]); c.img(`bqRun${P[0]}`, -205, -312 + 280 * 0.42, 400, 330, WHOLE); c.restore(); c.tint = 0; };
+  // 横を向いた体 [姿勢, 傾き, 横の伸び, 縦の伸び, 逆向き]。斜め前 → 低く構える → 足で地面をけって走る → 頭からぶつかる → 踏みとどまる → 向き直って走って帰る → 斜め前
+  const gait = (ms) => `dash${Math.floor(msxFr(0.25 + ms / 230) * 8) % 8}`;
+  const bodyAt = (q, S) => { if (q < TURN || q >= STAND) return null; if (q < TURN + 60) return ['turn', 0, 1.02, 0.97]; if (q < DASH) { const v = msxEz(msxPr(q, TURN + 60, 130)); return ['crouch', 0.02 + 0.04 * v, 1 + 0.03 * v, 1 - 0.06 * v]; } if (q < -45) return [gait(q - DASH), 0.03, 1, 1]; if (q < 290) { const v = msxPr(q, 0, 70), w = msxEz(msxPr(q, 140, 150)); return ['ram', 0.03 + 0.05 * v - 0.08 * w, 1.05 - 0.09 * v * (1 - w) - 0.05 * w, 0.98 + 0.05 * v * (1 - w)]; }
+    if (q < HOME) return ['brace', 0.01, 1.01, 0.98]; if (S.W <= S.H) return q < HOME + 50 ? ['crouch', 0, 1.03, 0.94] : q < HOME + 230 ? ['dash7', -0.06, 1, 1] : [q < STAND - 60 ? 'brace' : 'turn', 0, 1, 1]; /* 縦画面は間が狭いので、敵を見たまま後ろへ跳びのく */ if (q < HOME + 70) return ['dash7', 0, 1, 1, q >= HOME + 35]; if (q < STAND - 130) return [gait(q - HOME - 70), 0, 1, 1, true]; return [q < STAND - 90 ? 'brace' : 'turn', 0, 1, 1, q < STAND - 40]; };
+  const runner = (c, S, x, y, q, a = 1, tint = '') => { const P = bodyAt(q, S); if (!P || a <= 0.01) return; const z = S.ah / 280, f = (S.d > 0 ? 1 : -1) * (P[4] ? -1 : 1), [bx, by, w, h] = boxOf(P[0]); c.save(); c.a *= a; c.tint = msxFxTint(tint); c.translate(x, y - S.ah * 0.42); c.rotate(P[1] * f); c.scale(f * z * P[2], z * P[3]); c.img(`bqRun_${P[0]}`, bx - 230, by - 390 + 280 * 0.42, w, h, WHOLE); c.restore(); c.tint = 0; };
   // 体の場所: 当たった所では、頭が敵の体のまん中へ入る
-  const spot = (S, q) => { const o = S.pose(S.hit + q); return [S.ax + (o.x || 0) + S.d * S.ah * 0.10 * msxEz(msxPr(q, DASH, -DASH)) * (1 - msxEz(msxPr(q, 330, STAND - 330))), S.G + (o.y || 0) - S.ah * 0.10 * msxHop(q, DASH, -DASH + 260)]; };
+  const spot = (S, q) => { const o = S.pose(S.hit + q); return [S.ax + (o.x || 0) + S.d * S.ah * 0.10 * msxEz(msxPr(q, DASH, -DASH)) * (1 - msxEz(msxPr(q, 330, STAND - 460))), S.G + (o.y || 0) - S.ah * 0.06 * msxHop(q, -60, 320) - S.ah * (S.W > S.H ? 0.09 * msxHop(q, HOME, 100) : 0.18 * msxHop(q, HOME + 50, 180))]; };
   M['bq:炎撃'] = {
-    len: 1300, stop: 130, hy: 0.5, pw: 4, ht: 'blow', num: [0, 1], m: [0], marks: { kindle: -860, clad: TURN, dash: DASH, land: 700 }, hue: 'fire', brief: true, lag: 740, sheets: ['fire'], run: 'Tiger',
-    k: `-1000 | -860 w1.06 h.93 | -760 w.99 h1.01 | ${TURN - 1} d-.06 w1.12 h.86 | ${TURN} a0 d-.06 l | ${DASH - 60} d-.42 o | ${DASH} d-.44 l | 0 x1.0 d0 i | 130 x1.02 | 330 x1.04 o | ${STAND - 1} x.92 | ${STAND} a1 x.92 w1.08 h.90 l | 1000 x0 w1 h1 | 1080 x0 w1.04 h.96 | 1200`,
-    rx: '-10 | 0 | 40 d.06 r.20 w.80 h1.06 l | 120 d.08 r.24 w.80 h1.05 | 400 d.14 y.72 r.70 w1 h1 o | 680 d.22 y0 r1.15 w1.1 h.86 i | 770 d.24 y.07 r.7 | 860 d.24 y0 r.10 w1.14 h.86 | 1000 d.22 r.02 | 1270 d.1 r0', cam: `-1000 x.20 d.10 y.06 | ${TURN} x.30 d-.05 y.08 | ${DASH} x.26 d.10 y.08 | 0 x.24 d.80 y.08 i | 120 x.27 d.80 y.08 | 300 x.10 d1.05 y.14 | 420 x.05 d1.20 y.22 o | 620 x.06 d1.20 y.14 | 720 x.08 d1.05 y.02 i | 1240 x0 d.6`,
-    p: [{ t: [0, 1, 2, 3, 4, 5].map((i) => `bqpFire${i}`).concat('bqpRim0', 'bqpRim1', 'bqpRim2', 'bqRun0', 'bqRun1', 'bqRun2', 'bqRun3', 'bqpHeat', 'bqpSmoke', 'bqpSpark'),
+    len: 1300, stop: 130, hy: 0.5, pw: 4, ht: 'blow', num: [0, 1], m: [0], marks: { kindle: -860, clad: TURN, dash: DASH, land: 700 }, hue: 'fire', brief: true, lag: 800, sheets: ['fire'], run: 'Tiger', poses: ['dash', 'crouch', 'brace', 'ram'],
+    k: `-1000 | -860 w1.06 h.93 | -760 w.99 h1.01 | ${TURN - 1} d-.06 w1.12 h.86 | ${TURN} a0 d-.06 l | ${DASH - 60} d-.42 o | ${DASH} d-.44 l | 0 x1.0 d0 i | 130 x1.02 | 300 x1.04 o | ${HOME} x1.0 | ${HOME + 70} x.97 l | ${STAND - 130} x.06 l | ${STAND - 1} x0 o | ${STAND} a1 x0 w1.06 h.93 l | 880 w1 h1 | 1200`,
+    rx: '-10 | 0 | 40 d.06 r.20 w.80 h1.06 l | 120 d.08 r.24 w.80 h1.05 | 400 d.14 y.72 r.70 w1 h1 o | 680 d.22 y0 r1.15 w1.1 h.86 i | 770 d.24 y.07 r.7 | 860 d.24 y0 r.10 w1.14 h.86 | 1000 d.22 r.02 | 1270 d.1 r0', cam: `-1000 x.20 d.10 y.06 | ${TURN} x.30 d-.05 y.08 | ${DASH} x.26 d.10 y.08 | 0 x.24 d.80 y.08 i | 120 x.27 d.80 y.08 | 300 x.10 d1.05 y.14 | 420 x.05 d1.20 y.22 o | 580 x.03 d1.0 y.14 | 720 x.01 d.72 y.04 | 1240 x0 d.6`,
+    p: [{ t: [0, 1, 2, 3, 4, 5].map((i) => `bqpFire${i}`).concat('bqpRim0', 'bqpRim1', 'bqpRim2', ...FIRE_POSES.map((n) => `bqRun_${n}`), 'bqpHeat', 'bqpSmoke', 'bqpSpark'),
       b: (c, S, q) => { dusk(c, S, 0.55 * msxEnv(q, -860, 1000, 340, 320), '#220806'); const [x, y] = spot(S, q), e = wrap(q), run = rush(q), h = S.ah, d = S.d;
         // 駆けた跡の火: 低く、順に消える
         const x0 = S.ax - d * h * 0.3, x1 = S.tx - d * S.tw * 0.2; for (let i = 0; i < 6; i++) { const f = msxCl((i + H(i * 9 + 4) * 0.7) / 6), t = DASH + 30 + f * -DASH, a = msxEnv(q, t, t + 460 + 420 * H(i * 13 + 2), 60, 280), z = h * (0.30 + 0.34 * H(i * 5 + 1)) * msxO3((q - t) / 160); if (a > 0) { const px = msxLp(x0, x1, f); glow(c, px, S.G, z * 1.3, a * 0.8, 1.3, 0.3); blaze(c, px, S.G + 5, z * 0.95, z, a, q, i * 1.7 + 3, -d * 0.12); } }
@@ -184,7 +188,7 @@
       f: (c, S, q) => { const [x, y] = spot(S, q), e = wrap(q), run = rush(q), h = S.ah, d = S.d;
         // 駆ける体と、1つ前の形の残り(体は敵の手前に出る。止め絵では、頭が敵の体へめりこむ)
         if (q > DASH && q < 40) for (const [t, a] of [[60, 0.22], [30, 0.36]]) if (q - t > DASH) { const s = spot(S, q - t); runner(c, S, s[0], s[1], q - t, a, '#ff8a2a'); }
-        const gone = 1 - msxPr(q, STAND - 60, 60); runner(c, S, x, y, q, q > STAND - 60 ? Math.max(0.01, gone) : 1);
+        runner(c, S, x, y, q);
         if (e > 0) { const g = 0.55 + 0.45 * e, st = 1 - run, side = msxPr(q, TURN - 60, 120);
           // ためる間: 足もとの炎と、体の前へ回りこむ薄い炎
           if (st > 0) { blaze(c, x - d * h * 0.44, y + 9, h * 0.62 * g, h * 0.60 * g, e * st * 1.2, q, 4.4, -d * 0.12); blaze(c, x + d * h * 0.50, y + 9, h * 0.48 * g, h * 0.42 * g, e * st * 1.2, q, 6.1, d * 0.12); blaze(c, x - d * h * 0.10, y + 10, h * 1.45, h * 1.28 * g, e * st * side * 0.85, q, 1.8, -d * 0.10, true); }

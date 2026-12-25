@@ -47,6 +47,15 @@ const CHANGELOG = [
     ],
   },
   {
+    date: "2026-12-25 16:48", type:'update', group:'other', title:'フレンドの「最近のできごと」が見えます', status:'new', releaseFlag:'friendEvents', helpId:'friends',
+    assistantNotice:{ id:'update_notice_friend_events_v1', type:'content', onlyWhen:'friendShow', destination:'FRIENDS_SHOW', buttonLabel:'見せる設定を開く' },
+    items:[
+      'フレンドのプロフィールに、最近のできごとが出ます。曲の初クリアやフルコンボ、モンヒロサクセスの育成完了などです。',
+      'あなたのできごとも、フレンドに見えます。新しい5件までで、7日たつと消えます。',
+      '見せたくない時は、フレンドの「追加」にある「いまの状態をフレンドに見せる」を切にしてください。',
+    ],
+  },
+  {
     date: "2026-12-25 14:26", type:'update', group:'other', title:'フレンドで、お互いにブロックできます', status:'new',
     items:[
       '相手とお互いにブロックできるようになりました。',

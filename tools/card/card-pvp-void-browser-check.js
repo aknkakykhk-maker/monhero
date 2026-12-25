@@ -217,6 +217,7 @@ const cardMission = (raw) => { let n = 0; const walk = (v) => { if (!v || typeof
     check('④ ビートP・履歴・見返しなど、端末の保存が変わらない', diff.every((x) => x.length === 0), JSON.stringify(diff));
     check('④ ミッションのカードの1戦・勝ちが増えない', [0, 1].every((i) => cardMission(saveBefore[i].mh_missions) === cardMission(saveAfter[i].mh_missions)),
       [0, 1].map((i) => `${cardMission(saveBefore[i].mh_missions)}→${cardMission(saveAfter[i].mh_missions)}`).join(' / '));
+    check('④ フレンドの「最近のできごと」が増えない', saveAfter.every((x) => (JSON.parse(x.mh_friend_events_v1 || '{"list":[]}').list || []).length === 0), JSON.stringify(saveAfter.map((x) => x.mh_friend_events_v1 || null)));
     check('④ 強さの点数へ何も送らない', reports.length === 0, `${reports.length}件`);
     await A.evaluate(() => { window.__mhCardPvpDesyncTest = false; });
 

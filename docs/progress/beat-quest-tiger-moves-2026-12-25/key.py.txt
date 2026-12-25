@@ -1,0 +1,12 @@
+# key.py 出力 フォルダ 時刻… : 全技の、その時刻の1枚ずつ
+import json,glob,sys
+from PIL import Image,ImageDraw
+S='/tmp/claude-0/s/442751823128/scratchpad/';o,k,*Q=sys.argv[1:];T=open(S+'all.txt').read().split();im0=None;L=[]
+for t in T:
+    d=S+k+'/Tiger-'+t+'/'
+    try:h=json.load(open(d+'info.json'))['hit']
+    except Exception as e:print('なし',t);continue
+    F=sorted(glob.glob(d+'*.jpg'));L+=[Image.open(F[min(len(F)-1,max(0,round((h+float(q))/33.33)))]) for q in Q]
+w=int(2400/(2*len(Q)));h=int(w*L[0].height/L[0].width);n=2*len(Q);M=Image.new('RGB',(n*w,-(-len(L)//n)*(h+3)))
+for i,m in enumerate(L):M.paste(m.convert('RGB').resize((w-3,h)),(i%n*w,i//n*(h+3)))
+M.save(o,quality=86);print(M.size)

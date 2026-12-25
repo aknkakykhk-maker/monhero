@@ -3151,6 +3151,7 @@ function MonsterHeroGame() {
     });
   };
   // 届いているフレンド申請(HOME・プロフィールのバッジと、起動時の助手の知らせ)
+  const [friendSettingOpen, setFriendSettingOpen] = useState(false); // 助手の知らせの「見せる設定を開く」から来た時(「追加」のタブの設定まで送る)
   const [friendRequestInfo, setFriendRequestInfo] = useState({ count: 0, names: [], ids: [] });
   const [friendNoticeDismissed, setFriendNoticeDismissed] = useState('');   // 今回の起動で閉じた申請の組み合わせ(保存しない)
   const friendsActive = RELEASE_FLAGS.friends === true && dataLoaded && onboarded && !onboardingPreview;
@@ -3163,10 +3164,20 @@ function MonsterHeroGame() {
     window.addEventListener('mh-cloud-auth', onLogin);
     return () => window.removeEventListener('mh-cloud-auth', onLogin);
   }, [friendsActive]);
+  // 「最近のできごとがフレンドに見える」の知らせ(1回だけ)。フレンドが1人以上いて「見せる」が入の人へ、ほかのお話・知らせが1つも出ていない起動で出す(r1223-776)
+  //   '' まだ見ていない / 'wait' 出せる時を待っている / 'none' この起動では出さない / 'done' この起動で出した。出すのは下の friendShowNotice の useEffect
+  const [friendShowNotice, setFriendShowNotice] = useState('');
+  useEffect(() => {
+    if (!dataLoaded) return;
+    if (!friendsActive) { setFriendShowNotice('none'); return; }
+    let alive = true;
+    (async () => { const seen = normalizeSeenUpdateNoticeIds(await storeGet(UPDATE_NOTICE_SEEN_KEY, [], false)); const one = await friendsUnreadNotice(availableUpdateNotices({ onlyWhen:'friendShow' }), seen); if (alive) setFriendShowNotice(one ? 'wait' : 'none'); })().catch(() => { if (alive) setFriendShowNotice('none'); });
+    return () => { alive = false; };
+  }, [dataLoaded, friendsActive]);
   const refreshFriendRequests = useCallback(async () => {
     if (!friendsActive) return;
     const id = await ensureBreederId();
-    if (!id) return;
+    if (!id) { setFriendRequestInfo({ count: 0, names: [], ids: [], friends: 0 }); return; }
     setFriendRequestInfo(await sbCountIncomingFriendRequests(id));
   }, [friendsActive]);
   useEffect(() => {
@@ -3212,11 +3223,12 @@ function MonsterHeroGame() {
     // していることの中身(曲・WAVE・遠征の顔ぶれ)。r1223-594
     let now = null;
     try { now = latest.nowOf(); } catch (error) { now = null; }
-    const sending = sbUpsertFriendProfile(id, friendsBuildSummary({
+    const summary = friendsBuildSummary({
       place: friendsPlaceOfScreen(latest.gameState), masuMons: latest.masuMons,
       favoriteMasuId: latest.favoriteMasuId, playtime: playtimeRef.current,
       message: latest.profileMessage, records, auto, show, now,
-    }));
+    });
+    const sending = (async () => { await sbUpsertFriendProfile(id, summary); await friendsSyncEvents(id, summary); })(); // できごとは中身が変わった時だけ
     friendSendingRef.current = sending;
     await sending;
     // 端末ごとのプレイ時間(2台で遊ぶ人の合計を出すため)。表がまだ無ければ何もしない
@@ -12994,6 +13006,8 @@ function MonsterHeroGame() {
     return gain;
   };
 
+  // フレンドの「最近のできごと」へ、難易度の初クリアを1件(待たない。クイックは数えない)。デバッグの戦い・公開前のモンスターを連れた周回は出さない
+  const noteBattleEvent = (modeId, difficultyId) => { if (!debugBattleRef.current && !runHasDebugOnlyMonster()) friendsNoteEvent('b', modeId, difficultyId, mainHero?.id || ''); };
   const recordClearOnce = async () => {
     if (clearRecordedRef.current) return;
     clearRecordedRef.current = true;
@@ -13011,6 +13025,9 @@ function MonsterHeroGame() {
       // ミッションの「種族チャレンジをクリア」はクラシック・タクティクスどちらでも進む。
       // 保存しない確認の周回では進めない
       if (speciesChallengeSaveRunRef.current) await saveMissionProgress('speciesClear');
+      // 種族チャレンジは、どの種族でもその難易度を初めてクリアした時だけ(種族の数だけ並ばないように)
+      const speciesRun = speciesChallengeBattleRunRef.current, speciesMode = speciesChallengeRunMode(speciesRun);
+      if (speciesChallengeSaveRunRef.current && !Object.values(speciesChallengeProgressOf(speciesMode)?.species || {}).some((entry) => entry?.cleared?.[speciesRun.difficultyId] === true)) noteBattleEvent(speciesMode, speciesRun.difficultyId);
       addAssistantBond('clear');
       return;
     }
@@ -13022,6 +13039,7 @@ function MonsterHeroGame() {
       const nextTactics = (Number(tacticsRecordsOf(runMode).clears[tacticsDiff]) || 0) + 1;
       bumpTacticsRecord(runMode, 'clears', tacticsDiff, nextTactics);
       await storeSet(clearCountKey(runMode, tacticsDiff), nextTactics, false);
+      if (nextTactics === 1) noteBattleEvent(runMode, tacticsDiff);
       // ミッションはクラシックと共通(2026-09-26 ユーザー指示「タクティクスも共通にする」)。
       // 記録の置き場は分けたまま、ミッションの数え方だけクラシックの同じモードへそろえる
       await saveMissionProgress(extremeRunRef.current ? 'extremeClear' : isProMode(runMode) ? 'proClear' : 'challengeClear');
@@ -13035,6 +13053,7 @@ function MonsterHeroGame() {
       setExtremeClearCounts(prev => ({ ...prev, [extremeDifficulty]: Math.max(Number(prev[extremeDifficulty]) || 0, nextExtreme) }));
       setExtremeDifficultyClearCounts(prev => ({ ...prev, [extremeDifficulty]: Math.max(Number(prev[extremeDifficulty]) || 0, nextExtreme) }));
       await storeSet(extremeClearCountKey(extremeDifficulty), nextExtreme, false);
+      if (nextExtreme === 1) noteBattleEvent(EXTREME_MODE.id, extremeDifficulty);
       if (nextExtreme === 1) setRunHighlights(prev => ({ ...prev, rewardFirst: { mode:'極限チャレンジ', title:extremeDifficulty, opens:typeof rewardFxExtremeOpens==='function'?rewardFxExtremeOpens(extremeDifficulty, cocytusUnlocked):[] } }));
       await saveMissionProgress('extremeClear');
       addAssistantBond('extremeClear');
@@ -13053,6 +13072,7 @@ function MonsterHeroGame() {
       const nextPro = (proClearCounts[difficulty] || 0) + 1;
       setProClearCounts(prev => ({ ...prev, [difficulty]: Math.max(prev[difficulty] || 0, nextPro) }));
       await storeSet(clearCountKey(BATTLE_MODE_PRO, difficulty), nextPro, false);
+      if (nextPro === 1) noteBattleEvent(BATTLE_MODE_PRO, difficulty);
       if (nextPro === 1) setRunHighlights(prev => ({ ...prev, rewardFirst: { mode:'プロモード', title:DIFFICULTY_SETTINGS[difficulty]?.label||difficulty, opens:[] } }));
       await saveMissionProgress('proClear');
       addAssistantBond('proClear');
@@ -13067,6 +13087,7 @@ function MonsterHeroGame() {
     setClearCounts(prev => ({ ...prev, [difficulty]: Math.max(prev[difficulty] || 0, nextCount) }));
     if (nextCount === 1) setRunHighlights(prev => ({ ...prev, firstClear: true }));
     await storeSet(`mh_clears_${difficulty}`, nextCount, false);
+    if (nextCount === 1) noteBattleEvent(BATTLE_MODE_CHALLENGE, difficulty);
     if (nextCount === 1) setRunHighlights(prev => ({ ...prev, rewardFirst: { mode:'チャレンジモード', title:DIFFICULTY_SETTINGS[difficulty]?.label||difficulty, opens:typeof rewardFxChallengeOpens==='function'?rewardFxChallengeOpens(clearCounts, difficulty):[] } }));
     await saveMissionProgress('challengeClear');
     addAssistantBond('clear');
@@ -13514,7 +13535,7 @@ function MonsterHeroGame() {
   const quickGuideBusy = bootPhase !== 'GAME' || !dataLoaded || !onboarded || !assistantChosen || tutorialStep != null || battleTutorialStep != null
     || !!eventReplay || assistantChatOpen || showAssistantPicker || kikiIntroStep != null || momosukeIntroStep != null || !!rhythmPlay
     || updateGuideQueue.length > 0 || updateNoticeVisible || !!loginBonusPopup || !!levelCapCompensation || !!soulRankRescueNotice || !!inheritedUniqueCompensation || !!dailyMasuAdvice
-    || !!cardTeaserOpen || !!peerReplay;
+    || !!cardTeaserOpen || !!peerReplay || friendShowNotice === 'wait' || friendShowNotice === 'done';
   const quickGuideQuickUnlocked = typeof QUICK_DIFFICULTY_SETTINGS === 'object'
     && Object.keys(QUICK_DIFFICULTY_SETTINGS).some((d) => isQuickDifficultyUnlocked(d, clearCounts, proClearCounts, extremeDifficultyClearCounts));
   const quickGuideEverCleared = Object.values(quickClearCounts || {}).some((n) => Number(n) > 0);
@@ -13978,7 +13999,7 @@ function MonsterHeroGame() {
   useEffect(() => {
     if (bootPhase !== 'GAME' || gameState !== 'HOME' || !dataLoaded || !onboarded ||
         tutorialStep != null || updateGuideQueue.length > 0 || updateNoticeVisible || loginBonusPopup || levelCapCompensation || soulRankRescueNotice || inheritedUniqueCompensation ||
-        dailyMasuAdvice || eventReplay || xmasNovelOpen || dailyMasuAdviceCheckedRef.current) return;
+        dailyMasuAdvice || eventReplay || xmasNovelOpen || dailyMasuAdviceCheckedRef.current || friendShowNotice === '' || friendShowNotice === 'wait' || friendShowNotice === 'done') return;
     dailyMasuAdviceCheckedRef.current = true;
     let cancelled = false;
     (async () => {
@@ -14003,7 +14024,7 @@ function MonsterHeroGame() {
       if (!cancelled) setDailyMasuAdvice({ debugCount:null, eligible:true, shortcut: quickClearTotal >= DAILY_MASU_SHORTCUT_MIN_QUICK_CLEARS });
     })();
     return () => { cancelled = true; };
-  }, [bootPhase, gameState, dataLoaded, onboarded, tutorialStep, updateGuideQueue.length, updateNoticeVisible, loginBonusPopup, levelCapCompensation, soulRankRescueNotice, inheritedUniqueCompensation, dailyMasuAdvice, eventReplay, xmasNovelOpen, masuMons.length]);
+  }, [bootPhase, gameState, dataLoaded, onboarded, tutorialStep, updateGuideQueue.length, updateNoticeVisible, loginBonusPopup, levelCapCompensation, soulRankRescueNotice, inheritedUniqueCompensation, dailyMasuAdvice, eventReplay, xmasNovelOpen, masuMons.length, friendShowNotice]);
 
   // モンヒロバトルの入口で仕組みを選んだとき(2026-09-20 ユーザー指示)。
   // 中にモードが1つだけのもの(クイック)は、選んだらそのまま難易度選択へ進める
@@ -14049,6 +14070,18 @@ function MonsterHeroGame() {
     setBattleMenuTab('difficulty');
     setGameState('BATTLE_DIFFICULTY_SELECT');
   };
+  // 「最近のできごとがフレンドに見える」の知らせを出す所。ほかのお話・知らせ・申請が出た起動では出さず、次の起動へ回す。ログインの報酬・お知らせの窓などは、閉じるまで待つ
+  const friendShowNoticeCrowded = updateGuideQueue.length > 0 || !!eventReplay || !!rhythmEventStoryPending || tutorialStep != null || battleTutorialStep != null || kikiIntroStep != null || momosukeIntroStep != null
+    || !!dailyMasuAdvice || !!levelCapCompensation || !!soulRankRescueNotice || !!inheritedUniqueCompensation || !!cardTeaserOpen || !!peerReplay || !!rhythmHellGuide || friendRequestInfo.count > 0;
+  const friendShowNoticeHold = bootPhase !== 'GAME' || gameState !== 'HOME' || !!loginBonusPopup || updateNoticeVisible || assistantChatOpen || showAssistantPicker || !!successScreenOpen || !!xmasNovelOpen || !!rhythmPlay;
+  useEffect(() => {
+    if (friendShowNotice !== 'wait') return;
+    if (friendShowNoticeCrowded || friendRequestInfo.friends === 0) { setFriendShowNotice('none'); return; }
+    if (friendShowNoticeHold || !(friendRequestInfo.friends > 0)) return; // friends が無い=まだ数えていない
+    const one = availableUpdateNotices({ onlyWhen:'friendShow' })[0];
+    setFriendShowNotice(one ? 'done' : 'none');
+    if (one) { setUpdateGuidePage(0); setUpdateGuideQueue([one]); }
+  }, [friendShowNotice, friendShowNoticeCrowded, friendShowNoticeHold, friendRequestInfo]);
   const debugDailyMasuAdviceAt = count => {
     setDailyMasuAdvice({ debugCount:count, eligible:count < 8 });
   };
@@ -14069,6 +14102,7 @@ function MonsterHeroGame() {
     const coveredUnlockId = UPDATE_NOTICE_COVERS_UNLOCK[current.id];
     if (coveredUnlockId && speciesChallengeUnlockedRef.current) markAssistantUnlockNoticeSeen(coveredUnlockId);
     const destinationState = noticeDestinationState(destination);
+    setFriendSettingOpen(destination === 'FRIENDS_SHOW');
     if (destinationState) setGameState(destinationState);
   };
   // まとめの一覧から1件を開く。開いた件を先頭へ持ってくる(finishUpdateGuide は先頭を既読にする)
@@ -24129,6 +24163,8 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
           const bestVersion=result?.scoreVersion===2?2:1;
           const storedBest=(await loadRhythmBestRecordsOf(bestVersion))?.[rhythmPlay.song.songId]?.[rhythmPlay.difficulty.id];
           const records=await saveRhythmBestRecord(rhythmBestRecords,rhythmPlay.song.songId,rhythmPlay.difficulty.id,mergeRhythmBestRecord(storedBest,result),bestVersion);setRhythmBestRecords(records);
+          // フレンドの「最近のできごと」(待たない)。前の数え方・ビートダンジョンで取った分も「もう取った」に数える
+          friendsNoteSong(rhythmPlay.from,rhythmPlay.song.songId,rhythmPlay.difficulty.id,[storedBest,rhythmBestRecords?.[rhythmPlay.song.songId]?.[rhythmPlay.difficulty.id]],records?.[rhythmPlay.song.songId]?.[rhythmPlay.difficulty.id]);
           // HELL が初めて開いたか(その曲の MASTER を初めてクリア・2026-10-12 案A)。公開の印が偽なら譜面が無いので、ここは何もしない。
           // お話をまだ見ていなければ RHYTHM_HELL_STORY_TRIGGER のとおりに流す。開く条件そのものは rhythmDifficultyUnlocked(記録から数える)
           if(rhythmPlay.from==='demo'&&typeof rhythmHellOpen==='function'&&rhythmHellOpen()&&rhythmChartPlayable(rhythmPlay.song,'HELL')
@@ -25108,6 +25144,9 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
         {gameState==='FRIENDS'&&RELEASE_FLAGS.friends===true&&(
           <FriendsScreen
             onJump={jumpToFriend}
+            underworldOpen={underworldUnlocked}
+            openSetting={friendSettingOpen}
+            onSettingOpened={()=>setFriendSettingOpen(false)}
             arrive={friendArrive}
             onArrived={()=>setFriendArrive(null)}
             resolveIconUrl={resolveIconUrl}
@@ -25116,7 +25155,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
             requestCount={friendRequestInfo.count}
             onIncomingCount={(count)=>setFriendRequestInfo(prev=>prev.count===count?prev:({...prev,count}))}
             onOpenMonsterDetail={setRankingMonsterDetail}
-            onBack={()=>{setFriendArrive(null);setGameState('PROFILE');}}
+            onBack={()=>{setFriendArrive(null);setFriendSettingOpen(false);setGameState('PROFILE');}}
             onCardShareGo={(intent)=>{if(typeof cardShareIntentSet==='function')cardShareIntentSet(intent);setCardOrigin('friends');setGameState('CARD_TOP');}}
           />
         )}
