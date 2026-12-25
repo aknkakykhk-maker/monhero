@@ -5,7 +5,7 @@
 const {chromium}=require('playwright'),fs=require('fs'),http=require('http'),path=require('path');const R=path.resolve(__dirname,'../..');
 const SETS=JSON.parse(process.argv[3]),Z=Number(process.argv[4]||2.2),ART=process.argv[5]||'N';
 (async()=>{const srv=http.createServer((q,r)=>{const f=path.join(R,decodeURIComponent(q.url.split('?')[0]));if(q.url==='/'){r.writeHead(200,{'content-type':'text/html'});return r.end('<body>')}if(!fs.existsSync(f)){r.writeHead(404);return r.end()}r.writeHead(200);fs.createReadStream(f).pipe(r)}).listen(0);
-const b=await chromium.launch(),p=await b.newPage({viewport:{width:1800,height:1200}});p.on('pageerror',e=>console.log(String(e)));await p.goto('http://localhost:'+srv.address().port+'/');
+const b=await chromium.launch(fs.existsSync('/opt/pw-browsers/chromium')?{executablePath:'/opt/pw-browsers/chromium'}:{}),p=await b.newPage({viewport:{width:1800,height:1200}});p.on('pageerror',e=>console.log(String(e)));await p.goto('http://localhost:'+srv.address().port+'/');
 for(const f of ['39-beat-quest-wield.jsx','39-beat-quest-wield-grip.jsx'])await p.addScriptTag({content:fs.readFileSync(R+'/monster-hero/src/parts/'+f,'utf8')});
 const d=await p.evaluate(async([SETS,Z,ART])=>{const load=s=>new Promise((o,n)=>{const i=new Image();i.onload=()=>o(i);i.onerror=n;i.src=s});const A={Mocchi:'mocchi.png',Tiger:'tiger.PNG',Suezo:'suezo.png'};
  const N=SETS.length,out=document.createElement('canvas');out.width=545*N;out.height=540;const o=out.getContext('2d');o.fillStyle='#8fa39a';o.fillRect(0,0,out.width,540);
