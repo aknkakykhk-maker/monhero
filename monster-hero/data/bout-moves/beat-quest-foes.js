@@ -537,20 +537,25 @@
     for (const [w, a, col] of [[13, 0.35, '255,90,210'], [6, 0.8, '255,170,240'], [2.6, 1, '255,246,255']]) for (let i = 0; i < 60; i++) { const an = i / 60 * TAU, k = 0.35 + 0.65 * (0.5 + 0.5 * Math.cos(an - 2.2)) ** 1.4; x.strokeStyle = `rgba(${col},${(a * k).toFixed(3)})`; x.lineWidth = w * (0.5 + 0.6 * k); x.beginPath(); x.arc(c, c, R, an, an + TAU / 60 + 0.02); x.stroke(); } }];
   // 元の振り付けの種族のファイルは後から読まれる事があるので、初めて使う時に組み立てる。map = { 元の絵: 替える絵 }・add = 上に足す部品・over = 替える項目・mute = 元の細い線と帯を描かない時刻(光線を替える時)
   //   smooth = 角ばった弧と輪をなめらかにする / volt = 折れ線の雷を、焼いた強い雷の絵へ / hole = まっ黒な丸を、渦と星のある黒い玉へ(味方と敵の体より後ろに描く)。数は、玉がしぼみ切る時刻/ hue = 色の置きかえ { 元の色: 替える色 }
-  const lend = (name, fam, src, { map = {}, add = [], over = {}, mute = null, smooth = false, volt = false, hole = false, hue = null } = {}) => (M.seOf[`bq:${name}`] = `${fam}/${src}`) && Object.defineProperty(M, `bq:${name}`, { enumerable: false, configurable: true, get() {
+  //   both = [時刻, 高さ, 引きはじめ] … 3体に当てる技で、撃った敵が画面の外へ出ないカメラ。その時刻から先は、敵と味方の全員が入る広さ(まん中・寄らない)のまま。ためる間の、敵へ寄る所は元のまま。高さ = 敵の背の何倍までを横画面で見せるか(空に浮いて撃つ敵の頭が切れないように引く。0 = 引かない)。引きはじめ = 時刻の何ms前から引くか(前の場面が別の絵の時は 0)/ low = 空に浮く高さを何倍にするか(縦画面は引けないので、頭が切れる技だけ下げる)
+  const wide = (cam, from) => cam.split('|').map((v) => { const t = Number(v.trim().split(/\s+/)[0]); return t < from ? v : v.replace(/\bx(-?[\d.]+)/, (_, x) => `x${(Math.min(0.04, x * 0.08)).toFixed(3)}`).replace(/\bd(-?[\d.]+)/, (_, d) => `d${(0.5 + (d - 0.5) * 0.08).toFixed(3)}`); }).join('|');
+  const lend = (name, fam, src, { map = {}, add = [], over = {}, mute = null, smooth = false, volt = false, hole = false, hue = null, both = null, low = 0 } = {}) => (M.seOf[`bq:${name}`] = `${fam}/${src}`) && Object.defineProperty(M, `bq:${name}`, { enumerable: false, configurable: true, get() {
     const g = MSX_FX_MOVES[fam] && MSX_FX_MOVES[fam][src]; if (!g) return undefined; const K = (k) => map[k] || k, HUE = hue ? new Map(Object.entries(hue).map(([a, b]) => [msxFxTint(a), msxFxTint(b)])) : null, BLACK = msxFxTint('!#08020f'), PALE = msxFxTint('#ffd2f4');
     // back = 体の後ろの面に、黒い玉だけを描く時
+    // 引いたカメラの時: 画面いっぱいの暗がりと、空から下りる光の上の端が、途中で切れて見えないように広げる
+    const far9 = (S) => (both && both[1] ? Math.max(0, 1 / Math.max(0.5, S.cz || 1) - 1) : 0), tall = (S, P) => { const e = far9(S); if (!volt || e < 0.03 || P.length < 2) return P; const i = P[0][1] <= P[P.length - 1][1] ? 0 : P.length - 1, a = P[i], b = P[i ? 0 : P.length - 1]; if (a[1] > S.G - S.H * 0.48 || Math.abs(a[0] - b[0]) > Math.abs(a[1] - b[1])) return P; const L = P.slice(); L[i] = [a[0] + (a[0] - b[0]) * e, a[1] - S.H * e * 1.3]; return L; };
     const swap = (f, back = false) => f && ((c, S, q) => { const im = c.img, sz = c.size, st = c.strip; let P0 = null, n = 0, w9 = 0; const tint = () => { if (HUE && HUE.has(c.tint)) c.tint = HUE.get(c.tint); };
       c.size = (k) => sz.call(c, K(k)); c.img = (k, x, y, w, h, ...v) => {
         if (hole) { const black = c.tint === BLACK, glow = k === 'orb' && !black && w > S.ah * 0.3 && q < hole; // 玉のまわりの光は、体の後ろの面で1回だけ
           if (k === 'orb' && black) return; if (glow) { if (back && c.tint !== PALE) { c.a *= 0.55; im.call(c, k, x, y, w, h, ...v); } return; }
           if (k === 'dot' && black) { if (back) { c.save(); c.tint = 0; c.translate(x + w / 2, y + h / 2); c.rotate(q / 420); im.call(c, 'bqHole', -w * 0.80, -w * 0.80, w * 1.6, w * 1.6); c.restore(); } return; } if (back) return; }
-        tint(); im.call(c, K(k), x, y, w, h, ...v); };
-      c.strip = (P, a, b, k, u = 1, v = u) => { if (back || (mute && mute(q))) return; tint();
-        if (volt && k === 'halo') { if (P === P0) { if (++n === 2) bolt(c, im, P, w9 / 6, u); return; } if (P.length >= 5 && a === b) { P0 = P; n = 1; w9 = a; return; } if (P.length === 4 && w9 && [1.7, 0.7].some((z) => Math.abs(a / w9 - z / 6) < 0.004)) return; }
+        if (k === 'white' && w > S.W && far9(S)) { const e = 1 + 2 * far9(S); x -= w * (e - 1) / 2; y -= h * (e - 1) / 2; w *= e; h *= e; } tint(); im.call(c, K(k), x, y, w, h, ...v); };
+      c.strip = (P, a, b, k, u = 1, v = u) => { if (back || (mute && mute(q))) return; tint(); const P1 = P; P = P1 === P0 ? P1 : tall(S, P1);
+        if (volt && k === 'halo') { if (P === P0) { if (++n === 2) bolt(c, im, tall(S, P), w9 / 6, u); return; } if (P.length >= 5 && a === b) { P0 = P1; n = 1; w9 = a; return; } if (P.length === 4 && w9 && [1.7, 0.7].some((z) => Math.abs(a / w9 - z / 6) < 0.004)) return; }
         st.call(c, smooth && P.length >= 5 ? round(P) : P, a, b, k, u, v); };
       try { f(c, S, q); } finally { c.img = im; c.size = sz; c.strip = st; } });
     const row = { ...g, ...over, p: [...g.p.map((o) => { if (Array.isArray(o)) return o; const b = swap(o.b), b2 = hole ? swap(o.f, true) : null; return { ...o, names: undefined, t: [...msxFxTexIn(o).map(K), ...(hole ? ['bqHole'] : []), ...(volt ? VOLT_T : [])], b: b2 ? (c, S, q) => { if (b) b(c, S, q); b2(c, S, q); } : b, f: swap(o.f) }; }), ...add] };
+    if (both) { row.cam = wide(row.cam, both[0]); if (low) row.k = row.k.split('|').map((v) => (Number(v.trim().split(/\s+/)[0]) < both[0] ? v : v.replace(/\by([\d.]+)/, (_, y) => `y${(y * low).toFixed(3)}`))).join('|'); if (both[1]) row.pull = (S) => { const A = S.ah * both[1]; return [[both[0] - (both[2] == null ? 160 : both[2]), 0], [both[0] + 20 + (both[2] === 0 ? 90 : 0), A], [g.len * 0.62, A], [g.len * 0.84, 0]]; }; }
     if (volt) row.power = [...new Set([...(row.power || []), 'boltY', 'boltV'])]; Object.defineProperty(M, `bq:${name}`, { value: row, enumerable: true, configurable: true }); return row; } });
 
   // ---- 大岩のペザンテ「大ハエタタキ」「大でこぴん」: 空から落ちる手・はじく手・くずれるかけらを、体と同じ岩(立ち絵の胸とすね)で焼く。形はサクセスの岩の手のまま ----
@@ -632,18 +637,24 @@
   lend('超ガッチョ', 'mocchi', '超ガッチョ', { map: { mochiCore: 'bqPalm', mochiGlow: 'bqPalmG' }, add: [stars([[0, 0.34, 0.1, 0.5, 'M'], [210, 0.32, -0.1, 0.4, 'M'], [388, 0.34, 0.1, 0.36, 'M'], [540, 0.34, -0.1, 0.5, 'M'], [726, 0.40, 0, 0.5, 'M'], [1010, 0.52, 0, 0.42], [1330, 0.60, 0, 0.6, 'M'], [1450, 0.72, 0, 0.1]])] });
 
   // ---- 雷を、ライガーの雷撃と同じ焼いた絵へ ----
-  lend('ギガサンダー', 'pixie', 'ギガサンダー', { volt: true, smooth: true, add: [stars([[0, 0.40, 0, 0.8, 'V'], [170, 0.40, 0, 0.8], [400, 0.74, 0, 0.12]])] });
+  for (const [w, low] of [['', 0.55], ['・横', 0]]) lend(`ギガサンダー${w}`, 'pixie', 'ギガサンダー', { both: [-250, 2.05, 0], low, volt: true, smooth: true, add: [stars([[0, 0.40, 0, 0.8, 'V'], [170, 0.40, 0, 0.8], [400, 0.74, 0, 0.12]])] });
   for (const [w, over] of [['', {}], ['・横', { bqNum: [0.50, 0.73] }]]) lend(`自慢の雷撃コンボ${w}`, 'tiger', '雷撃コンボ', { over /* 横は、敵が左右へかけ抜けるので、数字を下のまん中へ */, volt: true, smooth: true, add: [stars([[0, 0.38, 0.1, 0.55], [120, 0.36, -0.1, 0.4, 'V'], [240, 0.38, 0.1, 0.6], [360, 0.42, -0.1, 0.5, 'V'], [690, 0.70, 0, 0.4]])] });
-  lend('超雷撃', 'tiger', '超雷撃', { volt: true, smooth: true, add: [stars([[0, 0.40, 0.1, 0.2], [330, 0.72, 0, 0.12]])] });
+  lend('超雷撃', 'tiger', '超雷撃', { both: [-120, 0], volt: true, smooth: true, add: [stars([[0, 0.40, 0.1, 0.2], [330, 0.72, 0, 0.12]])] });
   lend('広場の落雷共鳴', 'tiger', '落雷共鳴', { volt: true, smooth: true, add: [stars([[0, 0.38, 0, 0.4], [180, 0.38, 0, 0.4, 'V'], [360, 0.40, 0, 0.4], [860, 0.80, 0, 0.15]])] });
   lend('百雷の乱れ打ち', 'tiger', '落雷共鳴', { volt: true, smooth: true, add: [stars([[0, 0.38, 0, 0.4], [180, 0.38, 0, 0.4, 'V'], [360, 0.40, 0, 0.4], [860, 0.80, 0, 0.15]])] });
+
+  // ---- カメラだけを直す4つ(撃った敵が、当たる時に画面の外へ出ていた) ----
+  lend('クロノキネシス', 'suezo', 'クロノキネシス', { both: [-60, 0], smooth: true });
+  lend('祭りのブリザード', 'tiger', 'ブリザード', { both: [-560, 1.4], smooth: true });
+  lend('なげキッス', 'pixie', 'なげキッス', { both: [-470, 1.5], smooth: true });
+  lend('闇のカプリース', 'kuromy', 'ダークオーロラ', { both: [-700, 0], smooth: true });
 
   // 味方の技(beat-quest-mocchi.js のモッチ砲など)でも使う部品。このファイルは、味方の技の前に必ず読まれる
   Object.defineProperty(M, 'parts', { value: { INK_C, HIT_T, BEAM_T, hitZ, hitBack, hitGround, hitFront, beam, beamCharge, dusk } });
 
   // ---- 風車のロンド「ビッグバン」「コズミックバン」: まっ黒な丸を、渦と星のある黒い玉へ。輪もなめらかに ----
-  lend('ビッグバン', 'pixie', 'ビッグバン', { hole: 262, smooth: true, add: [stars([[560, 0.78, 0, 0.56, 'M']])] });
-  lend('コズミックバン', 'pixie', 'コズミックバン', { hole: 422, smooth: true, add: [stars([[720, 0.90, 0, 0.58, 'M']])] });
+  lend('ビッグバン', 'pixie', 'ビッグバン', { both: [-360, 1.45], hole: 262, smooth: true, add: [stars([[560, 0.78, 0, 0.56, 'M']])] });
+  lend('コズミックバン', 'pixie', 'コズミックバン', { both: [-500, 1.95], hole: 422, smooth: true, add: [stars([[720, 0.90, 0, 0.58, 'M']])] });
 
   // ---- 記録帳どろぼう「泣きびっくりドクロ」: 泣きながら帳面を開くと、涙でにじんだ墨がわき上がり、自分と同じ目をした墨のドクロになって飛び出す。がぶり、がぶりとかみ、さいごは真上から丸のみ。墨にもどって、涙の雨になる ----
   const NAKI = [0, 300, 760], NK = [502, 962, 914], NK_BOOK = [[352, 612], [550, 602], [566, 760], [372, 784]], NK_TOOTH = '#f6e2a6';
