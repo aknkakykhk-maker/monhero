@@ -1,0 +1,5 @@
+#!/bin/bash
+# boss.sh 写しの名前 [大きさ] [コマの時刻] … 第1〜10話のボスの技だけを撮る(2組同時)
+S=/tmp/claude-0/s/372250639568/scratchpad; export SITE=$S/out/snap-$1 NODE_PATH=$(npm root -g); z=${2:-844x390}; AT=${3:--500,-300,-90,0,40,80,130,200,300,450,650,900}; o=$S/out/boss-$1/$z; mkdir -p "$o"
+one(){ timeout 900 node $S/kit/toru.js --steps --dpr 2 --size "$z" --at "$AT" --out "$o" --eps "$1" --n 99 > "$o/log-$1.txt" 2>&1; echo "第$1話 コード$? $(tail -1 "$o/log-$1.txt")"; }
+for e in ${EPS:-1 2 3 4 5 6 7 8 9 10}; do while [ "$(jobs -rp | wc -l)" -ge "${JOBS:-2}" ]; do wait -n; done; one $e & done; wait

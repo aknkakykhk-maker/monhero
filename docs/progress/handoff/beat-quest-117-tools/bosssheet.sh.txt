@@ -1,0 +1,3 @@
+#!/bin/bash
+# bosssheet.sh フォルダ 話 出力 … その話の技を、1行=1技・6コマで並べる
+cd $1; i=(); for d in $2-*/; do f=($d/0*.jpg); for k in 1 3 5 7 9 11; do [ -f "${f[$k]}" ] && i+=("${f[$k]}") || i+=(null:); done; done; montage "${i[@]}" -resize 300x -tile 6x -geometry 300x139+2+2 -background '#222' $3

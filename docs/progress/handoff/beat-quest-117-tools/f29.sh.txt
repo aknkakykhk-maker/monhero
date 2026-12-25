@@ -1,0 +1,4 @@
+#!/bin/bash
+# f29.sh 写し 大きさ 話 [出来] … 終狼咆哮の会心を撮る
+S=/tmp/claude-0/s/372250639568/scratchpad; export NODE_PATH=$(npm root -g) SITE=$S/out/snap-$1; o=$S/out/f29/$1/$2-$3; mkdir -p $o
+timeout 300 node $S/kit/toru.js --steps --dpr 2 --size $2 --at "880,930,1000,1080,1160,1240,1320,1400,1470,1540,1620,1700,1800" --out $o --eps 1 --foe $3 --ally Tiger --tech 終狼咆哮 --judge ${4:-good} > $o/log.txt 2>&1; echo "$* $(tail -1 $o/log.txt)"

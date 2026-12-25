@@ -1,0 +1,3 @@
+#!/bin/bash
+# bs.sh 写しの名前 … 組み立てて写しを作る。組み立てが失敗したら止まる
+S=/tmp/claude-0/s/372250639568/scratchpad; export KIT_OUT=$S/out; cd /home/user/monhero; node tools/build.js > $S/b.log 2>&1 || { echo 組み立てNG; tail -5 $S/b.log; exit 1; }; bash $S/kit/snap.sh $1 | tail -1; echo 写し $1

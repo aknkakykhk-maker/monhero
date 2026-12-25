@@ -1,0 +1,6 @@
+#!/bin/bash
+# hikari.sh … 28番: 光る時の前後を縦390・320で撮る(4つ同時)
+S=/tmp/claude-0/s/372250639568/scratchpad; export NODE_PATH=$(npm root -g)
+AT="1000,1120,1200,1250,1300,1350,1400,1500,1700"
+one(){ o=$S/out/kaifuku/$1/$2; mkdir -p $o; SITE=$S/out/snap-$1 timeout 600 node $S/kit/toru.js --steps --dpr 2 --size $2 --at "$AT" --out $o --ally $3 --arm $4 > $o/log-$3.txt 2>&1; echo "$1 $2 $3 コード$? $(tail -1 $o/log-$3.txt)"; }
+for v in ${VS:-a33}; do for z in 390x844 844x390; do for a in "Mocchi flute,bell" "Suezo tome,fan" ; do while [ "$(jobs -rp | wc -l)" -ge 3 ]; do wait -n; done; one $v $z $a & done; done; done; wait
