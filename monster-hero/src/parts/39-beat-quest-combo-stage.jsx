@@ -35,6 +35,7 @@ const BEAT_QUEST_ARM = Object.freeze({
 //   warm: (X, A) => [() => …] … 始まる前に焼いておく物(横を向いた体 beatQuestTurn など)
 //   make: (道具) => ({ 名前: () => 面 }) … その場面だけの絵 / rigs: { 種族: { box, parts, arm } } … その場面で使う子の切り分け / lit: { 名前: [掛ける色, ふちの色, 横, 縦, 全周か] } … 体に当てる光
 const beatQuestStageArt = (A) => {
+  if (typeof canvasBlurFix === 'function') canvasBlurFix(); // canvas の filter が効かない端末だけ、代わりのぼかしを用意する(24-canvas-blur.jsx)
   const ext = (A.scene && A.scene.stage) || {}, more = ext.rigs || {}, partsOf = (sp) => (more[sp] ? more[sp].parts : BEAT_QUEST_RIGS[sp]), boxOf = (sp) => (more[sp] ? more[sp].box : BEAT_QUEST_RIG_BOX[sp]), armOf = (sp) => (more[sp] && more[sp].arm) || BEAT_QUEST_ARM[sp];
   const box = new Map(), hs = (n) => { const x = Math.sin(n * 91.7 + 47.3) * 43758.5453; return x - Math.floor(x); };
   const make = (w, h, fn) => { const c = document.createElement('canvas'); c.width = Math.max(1, Math.round(w)); c.height = Math.max(1, Math.round(h)); fn(c.getContext('2d'), c.width, c.height); return c; };

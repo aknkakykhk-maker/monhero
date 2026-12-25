@@ -17,7 +17,7 @@ const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; cha
 const INIT = () => { const put = (k, v) => localStorage.setItem(k, JSON.stringify(v)); put('mh_breeder_name', 'テスト'); put('mh_breeder_icon', 'Mocchi'); put('mh_assistant_selected_v1', 'mua');
   for (const k of ['mh_intro_done', 'mh_onboarded', 'mh_tutorial_seen_v1', 'mh_battle_tutorial_seen_v1', 'mh_battle_tutorial_guide_shown_v1', 'mh_assistant_unlock_seen_v1', 'mh_update_notice_seen_v1', 'mh_rhythm_tutorial_seen_v1']) put(k, true);
   const seq = Array.from({ length: 12 }, (_, i) => i + 1); put('mh_beat_quest_story_v2', { v: 1, started: seq, cleared: seq }); localStorage.setItem('mh_beat_quest_preview_proto', '1'); put('mh_beat_quest_starter_v2', { v: 1, pick: 'Pixie', joined: ['Tiger', 'Suezo'] });
-  put('mh_beat_quest_tutorial_v2', { v: 1, seen: ['ep1-pick', 'ep1-notes', 'ep1-finish', 'ep1-guard', 'ep1-exp', 'ep1-crit', 'ep2-guts', 'ep2-order', 'ep2-map', 'ep3-techs', 'drops', 'gear', 'element', 'play-guard', 'ex-gauge', 'ex-full'] }); window.__mhBeatQuestAllChapters = true; window.__mhBattleFxBoostPreview = true; };
+  put('mh_beat_quest_tutorial_v2', { v: 1, seen: ['ep1-pick', 'ep1-notes', 'ep1-finish', 'ep1-guard', 'ep1-exp', 'ep1-crit', 'ep2-guts', 'ep2-order', 'ep2-map', 'ep3-techs', 'drops', 'gear', 'element', 'play-guard', 'ex-gauge', 'ex-full'] }); window.__mhBeatQuestAllChapters = true; window.__mhBeatQuestFull = true; /* 今週のボスの画面から戦いへ入るので、全部入りで開く */ window.__mhBattleFxBoostPreview = true; };
 // 1戦を作る。side = 次に動く側・tech = 先頭の子の技(wa = 武器の技・ほかは名前)
 const BATTLE = async ([party, tier, ep, side, tech, on]) => {
   window.__mhBeatQuestWield = on; document.querySelectorAll('[data-event-story]').forEach((e) => { e.style.display = 'none'; });
@@ -49,7 +49,7 @@ const BATTLE = async ([party, tier, ep, side, tech, on]) => {
       const step = async (i) => { const ms = i % 3 === 2 ? 34 : 33; await page.clock.runFor(ms); await page.evaluate((m) => window.__css(m), ms); };
       for (const sc of opt('--film').split(',')) {
         const id = await page.evaluate(BATTLE, [PARTY, tier, ep, sc === 'foe' ? 'foe' : 'ally', sc === 'tech' ? 'wa' : sc === 'tech2' ? 'wa2' : opt('--own', ''), true]);
-        await page.waitForTimeout(900); await page.waitForFunction(() => { const l = [...document.querySelectorAll('.bqp-allies img')]; return l.length && l.every((x) => x.complete && /^blob:/.test(x.src)); }, null, { timeout: 20000 }); await page.waitForTimeout(400);
+        await page.waitForTimeout(900); await page.waitForFunction(() => { const l = [...document.querySelectorAll('.bqp-allies img')]; return l.length && l.every((x) => x.complete && /^blob:/.test(x.src) && (!window.__mhBeatQuestWield || x.hasAttribute('data-wield') || !BEAT_QUEST_GRIP.has(x.dataset.sp || 'Mocchi'))); }, null, { timeout: 20000 }); await page.waitForTimeout(400);
         await page.clock.pauseAt(new Date(await page.evaluate(() => Date.now() + 700))); const seg = { sc, from: n, hit: -1 }; segs.push(seg);
         if (sc === 'stand') { for (let i = 0; i < Number(opt('--stand', 48)); i++) { await step(i); await shot(); } seg.to = n; seg.se = []; await page.clock.resume(); continue; }
         for (let i = 0; i < 12; i++) { await step(i); await shot(); } // 選ぶ画面を少し見せてから
