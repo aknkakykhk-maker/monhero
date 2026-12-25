@@ -1,0 +1,3 @@
+#!/bin/bash
+cd /tmp/claude-0/s/603793915606/scratchpad/b; curl -s -m 5 localhost:7801/quit >/dev/null; sleep 1; export SIZE=${1:-390x844} PORT=7801; nohup node bench.js > bench.log 2>&1 &
+sleep 1; for i in $(seq 60); do grep -q ready /tmp/claude-0/s/603793915606/scratchpad/b/bench.log && break; sleep 1; done; head -c 600 /tmp/claude-0/s/603793915606/scratchpad/b/bench.log
