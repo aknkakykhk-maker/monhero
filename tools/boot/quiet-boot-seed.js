@@ -108,6 +108,8 @@ const LOGIN_BONUS_DONE = Object.freeze({ currentDay: 1, lastGrantedPeriod: '9999
 const HOME_WINDOW_MARKS = Object.freeze({
   compensation: { mh_inherited_unique_level_compensation_v1: 'true', mh_inherited_unique_level_compensation_pending_v1: 'false', mh_masu_level_cap_compensation_notice_seen_v1: 'true' },
   login_bonus: { mh_login_bonus: JSON.stringify(LOGIN_BONUS_DONE) },
+  // 遠征の最初の案内と、HOME の吹き出し・NEW(2026-12-25)。案内そのものを見る検査は、先に { v: 1 } を入れておく(tools/run/expedition-tutorial-check.js)
+  expedition_tutorial: { mh_expedition_tutorial_v1: JSON.stringify({ v: 1, seen: true, opened: true, home: true }) },
   daily_advice: { mh_day_reset_20261107_v1: 'true' },   // 日付のほうは、ページの中で今日を作る(下)
 });
 const homeWindowScript = (except = []) => {
@@ -151,8 +153,6 @@ const ONE_TIME_NOTICE_SCRIPT = `(() => { try {
   // 2026-11-07 の一度きりの戻し(17-release の DAY_RESET_20261107_FLAG)は、その日のうちに上の日付を前の日へ書き戻すので、助言が出てしまう。検査では済んだことにする
   put('mh_day_reset_20261107_v1', true);
   if (localStorage.getItem('mh_quick_guide_seen_v1') === null) put('mh_quick_guide_seen_v1', { v: 1, seen: ${JSON.stringify(quickGuideIds())} });
-  // 遠征の最初の案内とホームの吹き出し(2026-12-25)。案内そのものを見る検査は、先に { v: 1 } を入れておく
-  if (localStorage.getItem('mh_expedition_tutorial_v1') === null) put('mh_expedition_tutorial_v1', { v: 1, seen: true, opened: true, home: true });
   if (localStorage.getItem('mh_quick_nudge_v1') === null) put('mh_quick_nudge_v1', { v: 1, n: 3, day: '' });
   if (localStorage.getItem('mh_beat_quest_tutorial_v2') === null) put('mh_beat_quest_tutorial_v2', { v: 1, seen: ${JSON.stringify(beatQuestTutorialIds())} });
   if (localStorage.getItem('mh_card_auto_intro_seen_v1') === null) put('mh_card_auto_intro_seen_v1', true);
