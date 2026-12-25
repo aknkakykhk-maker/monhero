@@ -126,13 +126,15 @@ const makeMasus = (n) => Array.from({ length: n }, (_, i) => ({ id: 'm' + i, bas
           const u = await getDyeRegionMasks(id, ALL_PLAYER_MONSTERS[id].imgUrl), n = asked; _dyeRecolorWorker = keep; _dyeRecolorWorkerBroken = false; mute = false; _dyeMaskWait.ms = ms; return [u, n]; };
         const fresh = () => { _dyeMaskWait.off = false; };
         // 染めた子がたくさん並んでいる時(静かな形)は頼まない
-        _dyedShown = DYE_CROWD + 1; const [d0, plain] = await make('Mocchi', 'worker'); _dyedShown = DYE_CROWD;
+        _dyedShown = DYE_CROWD + 1; const [d0, plain] = await make('Mocchi', 'worker'), quiet = _dyeCrowded(); _dyedShown = DYE_CROWD;
+        const who = [_dyeIsChromium(window.navigator), _dyeIsChromium({}), _dyeIsChromium({ userAgentData: {} }), _dyeIsChromium({ userAgentData: { brands: [{ brand: 'Safari' }] } }), _dyeIsChromium(null), _dyeIsChromium({ userAgentData: { brands: [{ brand: 'Not A Brand' }, { brand: 'Chromium' }] } }), quiet, _dyeCrowded()];
         const out = []; for (const id of ['Mocchi', 'Pandora', 'Eiki', 'Tiger', 'Iblis', 'Ghost']) { const [w, n] = await make(id, 'worker'), [m, n2] = await make(id, 'broken'), [q, n3] = await make(id, 'mute'); fresh(); out.push({ id, parts: w && w.length, asked: n, side: n2, muted: n3, a: await same(w, m), b: await same(m, q) }); }
         // 返事が無かった後: 次の子は頼まない → 遅れて返事が届いたら、また頼む / 渡す所で失敗しても、待ちの控えを残さない
-        const [, first] = await make('Mocchi', 'mute'), off1 = _dyeMaskWait.off, [, second] = await make('Tiger', 'worker'); held(); for (let i = 0; i < 100 && _dyeMaskWait.off; i++) await new Promise((r) => setTimeout(r, 100)); const off2 = _dyeMaskWait.off, [, third] = await make('Tiger', 'worker'), size = _dyeRecolorWaiting.size; broke = true; const [b] = await make('Mocchi', 'worker'); broke = false; out.late = { first, off1, second, off2, third, broke: b && b.length, left: _dyeRecolorWaiting.size - size, plain, made: d0 && d0.length }; return [out, out.late];
+        const [, first] = await make('Mocchi', 'mute'), off1 = _dyeMaskWait.off, [, second] = await make('Tiger', 'worker'); held(); for (let i = 0; i < 100 && _dyeMaskWait.off; i++) await new Promise((r) => setTimeout(r, 100)); const off2 = _dyeMaskWait.off, [, third] = await make('Tiger', 'worker'), size = _dyeRecolorWaiting.size; broke = true; const [b] = await make('Mocchi', 'worker'); broke = false; out.late = { first, off1, second, off2, third, broke: b && b.length, left: _dyeRecolorWaiting.size - size, plain, made: d0 && d0.length, who }; return [out, out.late];
       });
       check('④ 返事が来なければ次からは頼まず、遅れて返事が届いたらまた頼む', late.first === 1 && late.off1 && late.second === 0 && !late.off2 && late.third === 1, JSON.stringify(late));
       check('④ 裏の作業へ渡せない時も部位の絵ができ、待ちの控えが残らない', late.broke >= 3 && late.left === 0, JSON.stringify(late));
+      check('④ 静かな形にするのは Chromium 系で、染めた絵が境目を超えて並んだ時だけ(名乗りが無い・読めない時は速い形)', JSON.stringify(late.who) === '[true,false,false,false,false,true,true,false]', JSON.stringify(late.who));
       check('④ 染めた子がたくさん並んでいる時は、部位の絵を画面側で作る(裏の作業へは頼まない)', late.plain === 0 && late.made >= 3, JSON.stringify(late));
       for (const r of rows) check(`④ ${r.id}: 部位の絵 ${r.parts}枚が、裏の作業・画面側・返事が無い時で同じ`, r.a === 0 && r.b === 0 && r.parts >= 3, `違う画素 ${r.a}個 / ${r.b}個`);
       check('④ 部位の絵は裏の作業に頼んでいる(使えない時は頼まない)', rows.every((r) => r.asked === 1 && r.side === 0 && r.muted === 1), JSON.stringify(rows.map((r) => [r.id, r.asked, r.side, r.muted])));

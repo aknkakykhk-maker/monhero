@@ -1404,7 +1404,11 @@ let _dyeRecolorWorker = null;
 //   (検査機で、染めた75体を含む150体の一覧が52回中4〜8回・静かな形は0回)。数字と道具: docs/progress/dye-freeze-20261225/README.md
 const DYE_CROWD = 10;
 let _dyedShown = 0;
-const _dyeCrowded = () => _dyedShown > DYE_CROWD;
+// 効かせるのは、固まりを確かめた Chromium 系(Android の Chrome など)だけ。iPhone の系統(WebKit)は確かめていないので、速い形のまま(窓口 2026-12-25)
+//   見分けは、Chromium だけが持つ navigator.userAgentData の名乗りの1つだけ。iPhone の Chrome は WebKit なので持っていない。無い・読めない時は速い形
+const _dyeIsChromium = (nav) => { try { return nav.userAgentData.brands.some((b) => b.brand === 'Chromium'); } catch (_) { return false; } };
+const DYE_CHROMIUM = typeof window !== 'undefined' && _dyeIsChromium(window.navigator);
+const _dyeCrowded = () => DYE_CHROMIUM && _dyedShown > DYE_CROWD;
 // 部位の多い子を待たせないように、速い形では裏の作業を2つにして、交互に頼む(1つめが動く端末で、頭が4つ以上あるときだけ)
 let _dyeRecolorWorker2 = null;
 let _dyeRecolorWorkerBroken = false;
