@@ -40,6 +40,12 @@
 //                            (公開の印の一覧 RELEASE_FLAGS には登録しない。登録の無い印は、いつも切として扱われる)
 const CHANGELOG = [
   {
+    date: "2026-12-26 08:03", type:'fix', group:'assistant', minor:true, title:'きゅうこの絵の、欠けやちぎれを直しました', status:'new',
+    items:[
+      'きゅうこのふだんの服の絵で、袖やフリルの欠け・髪の毛先のちぎれ・ふちの白い点が見えていたのを、全部の表情で直しました。',
+    ],
+  },
+  {
     date: "2026-12-26 06:40", type:'content', group:'rhythm', status:'new',
     title: "2期のテーマソング「HEROES' HORIZON」を追加しました",
     image: 'images/song-art/heroes-horizon.jpg?v=11c358f51675',
