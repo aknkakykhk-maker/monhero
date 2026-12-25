@@ -156,9 +156,11 @@ function MsxSkillArt({ t, uid = '' }) {
   const gid = `tgs-${uid}${t ? t.id : ''}`; const fill = kind === 'wise' ? '#34c46a' : '#f5b81b'; const ink = kind === 'wise' ? '#14653a' : '#8a5a06';
   return (
     <svg className="tg-img tg-shadow" viewBox="0 0 96 96" aria-hidden="true" focusable="false" data-tg-shadow={`${kind}${d}`}>
-      <defs><linearGradient id={gid} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#ecebef"/><stop offset="1" stopColor="#c3c0c8"/></linearGradient></defs>
-      <rect x="2" y="2" width="92" height="92" rx="8" fill={`url(#${gid})`} stroke="#8e8b95" strokeWidth="2"/>
-      <path d="M2 70h92v16a8 8 0 0 1-8 8H10a8 8 0 0 1-8-8z" fill="#00000014"/>
+      {/* パネルは技の絵と同じ1枚(tools/success/skill-icon-panel/panel.png)の光り方・下のふち(2026-12-25 r1223-807) */}
+      <defs><linearGradient id={gid} x1="0" y1="0" x2="0" y2="1"><stop offset=".02" stopColor="#f7f6f4"/><stop offset=".035" stopColor="#e1dfe0"/><stop offset=".13" stopColor="#e1dfe0"/><stop offset=".2" stopColor="#dad5d6"/><stop offset=".87" stopColor="#dad5d6"/><stop offset=".92" stopColor="#d1cccd"/><stop offset=".97" stopColor="#b8b4b5"/><stop offset="1" stopColor="#a09e9e"/></linearGradient></defs>
+      <rect width="96" height="96" rx="2.5" fill="#444"/>
+      <rect width="96" height="92.5" rx="3" fill={`url(#${gid})`}/>
+      <path d="M.5 3v86" stroke="#afaaa9"/><path d="M2 3v87" stroke="#e8e6e6" strokeWidth="2"/><path d="M94 3v87" stroke="#beb9b9" strokeWidth="2"/><path d="M95.5 3v86" stroke="#a09e9e"/>
       <g fill={fill} stroke={fill === '#f5b81b' ? ink : ink} strokeWidth="3" strokeLinejoin="round" transform="translate(0 -4)">{MSX_SHADOW_PATHS[kind][d]}</g>
     </svg>
   );
