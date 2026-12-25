@@ -225,8 +225,12 @@ async function gameSide() {
     reports.length = 0;
     const many = Object.keys(manifest.files).filter((p) => p.startsWith('audio/se-')).slice(0, 60);
     await page.evaluate((list) => Promise.all(list.map(([p, v]) => MH_ASSET_NET.fetchBytes(p, v))), many.map((p) => [p, manifest.files[p].v]));
-    await page.waitForTimeout(1200);
-    check('知らせは1回40本までに分け、数は落とさない', reports.every((x) => x.p_ok.length <= 40) && reports.flatMap((x) => x.p_ok).length === many.length, `${many.length}本を${reports.length}回`);
+    // 知らせは何便かに分かれて届く。時計で1.2秒と切ると、混んだ台では最後の便が間に合わず、起動の時に読んだ曲の知らせも混ざって、数が合わなかった(2026-12-26)。
+    // 頼んだ曲の印で突き合わせ、全部そろうまで待つ(20秒たってもそろわなければ赤)
+    const want = new Set(many.map((p) => manifest.files[p].v)), told = () => reports.flatMap((x) => x.p_ok).map((n) => n.replace(/\.[^.]*$/, '')).filter((v) => want.has(v));
+    for (let i = 0; i < 200 && new Set(told()).size < want.size; i++) await page.waitForTimeout(100);
+    await page.waitForTimeout(600); // 同じ曲を2回知らせていないかも見る
+    check('知らせは1回40本までに分け、数は落とさない', want.size === many.length && reports.every((x) => x.p_ok.length <= 40) && told().length === many.length && new Set(told()).size === many.length, `${many.length}本のうち${new Set(told()).size}本(のべ${told().length})を${reports.length}回・ほかの曲 ${reports.flatMap((x) => x.p_ok).length - told().length}・だめだった ${reports.flatMap((x) => x.p_ng).join('・') || 'なし'}`);
     await c7.close();
 
     farMode = 'ok'; reportReply = 'false';

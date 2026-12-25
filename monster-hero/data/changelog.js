@@ -55,9 +55,22 @@ const CHANGELOG = [
     assistantNotice: { id:'update_notice_heroes_horizon_v1', type:'content' },
   },
   {
+    date: "2026-12-26 06:38", type:'fix', group:'battle', minor:true, title:'タクティクスのカードの長い技名を、読みやすくしました', status:'new',
+    items: [
+      '小さい画面で、長い技名が隣のカードの名前とくっついたり、絵に重なったりしていたのを直しました。',
+      '言葉の途中で次の行へ分かれていた技名も直しました。',
+    ],
+  },
+  {
     date: "2026-12-26 06:25", type:'fix', group:'rhythm', minor:true, title:'無限回廊の「今週の最深」が隠れるのを直しました', status:'new',
     items:[
       '小さい画面のスマホで、縦横ボタンを押して横にすると、「今週の順位」の札が「今週の最深」に重なっていました。左と右に分かれて、両方読めます。',
+    ],
+  },
+  {
+    date: "2026-12-26 05:35", type:'fix', group:'ui', minor:true, title:'ミッションのごほうびの名前を、読みやすくしました', status:'new',
+    items: [
+      '「ほかほかおにぎり」などの長い名前が、言葉の途中で次の行へ分かれるのを直しました。',
     ],
   },
   {
