@@ -53,7 +53,7 @@ const beatQuestWieldStraight = (wim, form, K, px, F = BEAT_QUEST_WIELD_FORMS[for
   const L = r - l + 1, gx = Math.round(l + L * F.g), z = F.len * K.size / L; // 1画素 = 背の何倍か
   let gy = 0, th = 0, n = 0; for (let x = Math.max(l, gx - 7); x <= Math.min(r, gx + 7); x++) if (B[x] > T[x]) { gy += (T[x] + B[x]) / 2; th += B[x] - T[x]; n++; } if (n) { gy /= n; th /= n; } else gy = C;
   let y0 = R, y1 = 0; for (let x = l; x <= r; x++) if (B[x] >= 0) { y0 = Math.min(y0, T[x]); y1 = Math.max(y1, B[x]); } y0 = Math.max(0, y0 - 2); const RH = Math.min(R, y1 + 3) - y0; gy -= y0;
-  const thin = F.neck ? Math.min(1, F.fat * K.hw / (th * z)) : 1, W = Math.ceil((L + 4) * z * px), H = Math.ceil(RH * z * px), k = z * px, neck = l + L * F.neck, fade = L * 0.07;
+  const thin = F.neck ? Math.min(1, Math.max(F.lim || 0, F.fat * K.hw / (th * z))) : 1, W = Math.ceil((L + 4) * z * px), H = Math.ceil(RH * z * px), k = z * px, neck = l + L * F.neck, fade = L * 0.07;
   const cv = beatQuestWieldCv(W, H, (x) => { if (thin > 0.98) { x.drawImage(t, l - 2, y0, L + 4, RH, 0, 0, W, H); return; } for (let i = 0; i < W; i++) { const u = l - 2 + i / k, q = Math.max(0, Math.min(1, (u - neck) / fade)), s = thin + (1 - thin) * q * q * (3 - 2 * q); x.drawImage(t, u, y0, 1.4 / k, RH, i, gy * k * (1 - s), 1.4, H * s); } });
   t.width = t.height = 1; return { cv, k, gx: (gx - l + 2) * k, gy: gy * k, tip: (r - gx) * z, butt: (gx - l) * z, thick: th * z * thin };
 };
