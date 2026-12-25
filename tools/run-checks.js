@@ -1257,9 +1257,11 @@ async function runParallel(commands, opts, wanted) {
       if (['OK', 'SKIP', 'MISSING'].includes(r.status) || solo.includes(r.command) || knownFailOf(r, known)) continue;
       // 5分を超える検査(撮り比べなど)は回し直さない(1回で11分かかる物を2回回していた・2026-12-04)。ブラウザの席で取り合いは減っている
       if (r.sec > 300) { longNotRetried.push(r.command); continue; }
+      // 1回目の落ち方を残す。回し直して通ると、何で落ちたかがどこにも残らなかった(2026-12-26)
+      const firstTry = { status: r.status, sec: r.sec, output: r.output, failLines: r.failLines };
       const again = await runSolo(r.command, '1本で回し直し');
-      if (again.status === 'OK') { retried.push(r.command); results[i] = { ...again, sec: r.sec, retriedAlone: true }; }
-      else results[i] = again;
+      if (again.status === 'OK') { retried.push({ command: r.command, ...firstTry }); results[i] = { ...again, sec: r.sec, retriedAlone: true, firstTry }; }
+      else results[i] = { ...again, firstTry };
     }
   } finally { await releaseShared(); }
   const order = new Map((opts.reused || []).concat(commands).map((c, i) => [c, i]));
@@ -1277,7 +1279,7 @@ async function runParallel(commands, opts, wanted) {
   }
   if (bad.length > 8) console.log(`\n… ほか ${bad.length - 8} 本が失敗しています（1本ずつ見るなら  node tools/run-checks.js --script <名前>）`);
   if (longNotRetried.length) console.log(`\n5分を超える検査なので1本での回し直しはしていない(確かめるなら  node tools/run-checks.js --script <名前>): ${longNotRetried.join(' / ')}`);
-  if (retried.length) console.log(`\n同時に回すと落ちたが、1本で回し直すと通った検査(${retried.length}本・OK に数えた。続くなら最後に1本ずつ回す組へ):\n  ${retried.join('\n  ')}`);
+  if (retried.length) console.log(`\n同時に回すと落ちたが、1本で回し直すと通った検査(${retried.length}本・OK に数えた。続くなら最後に1本ずつ回す組へ):\n${retried.map(r => `  ${r.command}\n    1回目の落ち方(${r.status}・${Math.round(r.sec)}秒):\n${failureText(r)}`).join('\n')}`);
   if (opts.saveTimes) {
     const times = readTimes();
     for (const r of results) if (r.status !== 'SKIP' && r.status !== 'MISSING' && !r.reused) times[r.command] = r.sec;
