@@ -33,7 +33,11 @@ def songat(src):
     # 撮った演奏で鳴っていた曲の切れ端を、もとの曲と重ねて「撮った動画の頭が、もとの曲の何秒か」を出す
     d, nm = os.path.split(path(src)); j = json.load(open(f'{d}/{nm}.sound.json')); e = [x for x in j['log'] if 5 < x['len'] < 12][0]; tk = json.load(open(f'{d}/{nm}.take.json')); f = tk['url'].split('?')[0].replace('audio/', '')
     c, s = load(f"{d}/buf-{nm}/{e['buf']}.wav").mean(1)[::6], load(os.path.join(GAME, 'audio', f)).mean(1)[::6]; m = 1 << int(np.ceil(np.log2(len(s) + len(c)))); x = np.fft.irfft(np.fft.rfft(s, m) * np.conj(np.fft.rfft(c, m)), m)[:len(s)]; k = int(x.argmax()); r = float(x[k] / np.sqrt((c ** 2).sum() * (s[k:k + len(c)] ** 2).sum() + 1e-9)); at = k / (SR / 6) + e['offset'] - e['t']
-    print('曲', nm, f, '頭 =', round(at, 3), '秒 重なり', round(r, 3)); assert r > 0.95, '曲の重なりが悪い'; return f, at
+    r0 = at
+    # 画面の曲の時計は、「音が耳へ届くまでの遅れ」の分(撮る環境では32ミリ秒)だけ、鳴らした音より後ろ。ノーツも叩く音もこの時計で動くので、曲もこの時計に合わせる(12/26。合わせないと曲だけ先に鳴る)
+    if 'clock' in tk: at = tk['clock']; assert abs(at - r0) < 0.08, '曲の時計が合わない'
+    else: print('★曲の時計の控えが無い', nm)
+    print('曲', nm, f, '直した分', round((r0 - at) * 1000, 1), 'ミリ秒 頭 =', round(at, 3), '秒 重なり', round(r, 3)); assert r > 0.95, '曲の重なりが悪い'; return f, at
 for m in P['music']:
     if 'src' in m: m['file'], s0 = songat(m['src']); m['song'] = s0 + m.get('from', 0)
     s = load(os.path.join(GAME, 'audio', m['file']))[int(m['song'] * SR):int((m['song'] + m['to'] - m['at']) * SR)].copy()

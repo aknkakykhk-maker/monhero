@@ -18,15 +18,17 @@ def frame(a):
     c = bg(t); c.paste(fit(t), (0, 170)); c.paste((255, 255, 255), (0, 980, W, 990)); c.paste(fit(pic(base, src, k + i - at, crop)), (0, 990)); c.save(f'{out}/f{i:05d}.jpg', quality=95, subsampling=0)
 def sound(base, out, name, p, n):   # 上は全部の音、下は技の音(ファイルから鳴る物)だけ。下は、次の素材へ切り替わる所で止める
     d, m = os.path.split(p['top'][0]); d = f'{base}/{d}'; j = json.load(open(f'{d}/{m}.sound.json')); s = p['top'][1] / 30; mv = lambda e, q: {**e, 't': e['t'] - q, **({'stop': e['stop'] - q} if e.get('stop') is not None else {})}
-    log = [mv(e, s) for e in j['log']]; files = [mv(e, s) for e in j.get('files', [])]
+    log = [mv(e, s) for e in j['log']]; nums = []; files = [mv(e, s) for e in j.get('files', [])]
     for k, (at, src, f) in enumerate(p['bottom']):
         d2, m2 = os.path.split(src); q = f'{base}/{d2}/{m2}.sound.json'; end = (p['bottom'][k + 1][0] if k + 1 < len(p['bottom']) else n) / 30
         if d2 == 'k' or not os.path.exists(q): continue
-        for e in json.load(open(q)).get('files', []):
+        z = json.load(open(q)); nums += [[x - (f - at) / 30, v] for x, v in z.get('nums', []) if at / 30 <= x - (f - at) / 30 < end]
+        for e in z.get('files', []):
             x = mv(e, (f - at) / 30)
             if x['t'] < at / 30 - 0.05 or x['t'] >= end: continue
             files.append(x)
-    json.dump({'sec': n / 30, 'log': log, 'files': files}, open(f'{out}/{name}.sound.json', 'w')); shutil.copy(f'{d}/{m}.take.json', f'{out}/{name}.take.json')
+    json.dump({'sec': n / 30, 'log': log, 'files': files, 'nums': nums, 'fingers': [x - s for x in j.get('fingers', []) if x >= s]}, open(f'{out}/{name}.sound.json', 'w')); tk = json.load(open(f'{d}/{m}.take.json'))
+    v = sorted(ms / 1000 - (q + 1 / 30) for q, ms, _ in json.load(open(f'{d}/{m}.song.json')) if ms is not None); tk['clock'] = v[len(v) // 2] + s; json.dump(tk, open(f'{out}/{name}.take.json', 'w'))   # clock … 動画の0秒の時の、画面の曲の時計(秒)。控えは、コマを撮って1つ進めた後の時刻なので1コマ足す
     b = f'{out}/buf-{name}'; shutil.rmtree(b, ignore_errors=True); shutil.copytree(f'{d}/buf-{m}', b)
 if __name__ == '__main__':
     P = json.load(open(sys.argv[1])); base, out = sys.argv[2:4]; crop = P.pop('crop', {}); names = sys.argv[4:] or list(P)
