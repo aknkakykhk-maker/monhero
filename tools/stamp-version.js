@@ -63,6 +63,12 @@ replacedIndex = replacedIndex.replace(/(<script src="(data\/[^"?]+\.js)\?v=)[^"]
   dataKeys.push(`${relPath}=${hash}`);
   return `${head}${hash}${tail}`;
 });
+// ★拾うのは <script src="data/…"> の形だけ(site-proof.js・merge-main.js も同じ)。src の前に別の印を書くと鍵が固定のままになり、古い中身が端末に残る(2026-12-25)
+const dataTags = (replacedIndex.match(/src="data\/[^"?]+\.js\?v=/g) || []).length;
+if (dataTags !== dataKeys.length) {
+  console.error(`NG: data/*.js の読み込み ${dataTags} 件のうち ${dataKeys.length} 件しか鍵を打てませんでした(tools/site-source.html は <script src=\"data/…\" の順で書いてください)`);
+  process.exit(1);
+}
 if (dataKeys.length === 0) {
   console.error('NG: index.html に data/*.js の読み込みが見つかりませんでした');
   process.exit(1);

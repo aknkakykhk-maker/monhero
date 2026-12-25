@@ -36,6 +36,7 @@ const beforeKeys = new Set(Object.getOwnPropertyNames(dataContext));
 for (const f of dataFiles) {
   const p = path.join(root, 'monster-hero', f);
   if (!fs.existsSync(p)) continue;
+  if (f === 'data/mhsave-backup.js') continue; // 画面(window)が無いと動かない部品。名前は下の構文の読み取りで拾う(外へ出す名前は window.～ だけ)
   // トップレベルの const/let は sandbox のプロパティにならないので、名前だけ拾う
   vm.runInContext(fs.readFileSync(p, 'utf8'), dataContext, { filename: f });
 }
