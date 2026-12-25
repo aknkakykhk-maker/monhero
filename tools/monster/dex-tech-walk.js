@@ -1,22 +1,23 @@
 #!/usr/bin/env node
 // 図鑑の技の画面(モンヒロサクセス)で、全部の子の全部の技を1つずつ流し、コマごとに2体の場所を測る。時計はこちらで送るので、同じ物が撮れる
-//   node tools/monster/dex-tech-walk.js [--size 390x844] [--part 1/4] [--only Mocchi,Zan] [--sheet <出す先>] [--step 90]
+//   node tools/monster/dex-tech-walk.js [--size 390x844] [--part 1/4] [--only Mocchi,Zan] [--sheet <出す先>] [--step 90] [--foe Yggdrasil(相手を替えて流す)]
 //   見る物: 描き始めない・途中で止まる / 技を出す子が画面の外へ出る・消えたまま / 絵が置けない / 終わったあと元の場所に2体とも戻るか
 //   --sheet を付けると、子ごとに「技 × 4コマ(溜め・当たり・余韻・終わり)」の一覧を1枚ずつ出す。CI では回さない(全部で数分。手で回す)
 'use strict'; const fs = require('fs'), path = require('path'), ROOT = path.resolve(__dirname, '../..'), lib = require('../battle/lib/tactics-battle-page');
 const opt = (k, d) => { const i = process.argv.indexOf(k); return i > 0 ? process.argv[i + 1] : d; }, [W, H] = opt('--size', '390x844').split('x').map(Number), [pi, pn] = opt('--part', '1/1').split('/').map(Number), only = opt('--only', ''), sheet = opt('--sheet', ''), STEP = Number(opt('--step', 90));
 const GO_OUT = ['大砲屁']; // 自分から画面の外へ飛んでいく振り付け(屁の反動で飛ばされて、しばらくして落ちてくる)
+const foe = opt('--foe', '');
 const dye = process.argv.includes('--dye'); // 染めた子で流す
 (async () => {
   if (sheet) fs.mkdirSync(sheet, { recursive: true }); const P = 9000 + process.pid % 900; await lib.serve(ROOT, P);
   const br = await lib.loadPlaywright().chromium.launch({ executablePath: '/opt/pw-browsers/chromium', args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] }), pg = await (await br.newContext({ viewport: { width: W, height: H }, deviceScaleFactor: 1 })).newPage(), bad = [], look = []; let now = '';
   const err = (m) => { bad.push(`${now} ${m}`); }; pg.on('pageerror', (e) => err(`エラー ${e.message.slice(0, 160)}`)); pg.on('console', (m) => { if (/演出を止めました/.test(m.text())) err(m.text().slice(0, 200)); });
-  await pg.route(/supabase\.co|cdnjs|googleapis/, (r) => r.abort()); await pg.clock.install(); await pg.goto(`http://localhost:${P}/monster-hero/index.html`, { waitUntil: 'domcontentloaded' });
+  await pg.route(/supabase\.co|cdnjs|googleapis/, (r) => r.abort()); await pg.clock.install(); if (foe) await pg.addInitScript((f) => localStorage.setItem('mh_dex_tech_foe_v1', JSON.stringify(f)), foe); await pg.goto(`http://localhost:${P}/monster-hero/index.html`, { waitUntil: 'domcontentloaded' });
   await pg.waitForFunction(() => typeof DexMonsucTechs === 'function' && typeof ALL_PLAYER_MONSTERS === 'object', null, { timeout: 90000 });
   await pg.evaluate(() => { window.__MSX_BOUT_KEEP = true; document.querySelector('#root').style.display = 'none'; const h = document.createElement('div'); h.id = 'walk'; h.style.cssText = 'position:fixed;inset:0;z-index:2147483000;background:#0b1020'; document.body.append(h); window.__rt = ReactDOM.createRoot(h); });
   const ids = (await pg.evaluate(() => dexMonsterList().map((m) => m.id).filter(dexMonsucHas))).filter((x, i) => (only ? only.split(',').includes(x) : i % pn === pi - 1)); await pg.clock.pauseAt(new Date(Date.now() + 120000)); let n = 0; const t0 = Date.now();
   for (const sp of ids) {
-    now = sp; await pg.evaluate(([id, dye]) => { window.__msxFx = null; ReactDOM.flushSync(() => window.__rt.render(React.createElement(MonsterAttackPreviewScreen, { key: id, dexMonsterId: id, dexAttackPreview: null, unlockedMonsterIds: [id], masuMons: [], dexColorKey: dye ? { colors: ['red', 'blue', 'green', 'gold', 'purple'] } : null, onMissing() {}, onBackToDetail() {}, onStopPreview() {}, onPlayPreview() {} }))); [...document.querySelectorAll('#walk .dxm-seg button')].find((b) => b.textContent.includes('サクセス')).click(); }, [sp, dye]);
+    now = sp; await pg.evaluate(([id, dye, foe]) => { window.__msxFx = null; ReactDOM.flushSync(() => window.__rt.render(React.createElement(MonsterAttackPreviewScreen, { key: id, dexMonsterId: id, dexAttackPreview: null, unlockedMonsterIds: foe ? [id, foe] : [id], masuMons: [], dexColorKey: dye ? { colors: ['red', 'blue', 'green', 'gold', 'purple'] } : null, onMissing() {}, onBackToDetail() {}, onStopPreview() {}, onPlayPreview() {} }))); [...document.querySelectorAll('#walk .dxm-seg button')].find((b) => b.textContent.includes('サクセス')).click(); }, [sp, dye, foe]);
     let ok = false; for (let i = 0; i < 400 && !ok; i++) { await pg.clock.runFor(20); await pg.waitForTimeout(25); ok = await pg.evaluate(() => document.querySelector('[data-dex-monsuc-stage]')?.dataset.dexMonsucStage === 'live' && !!window.__msxFx); } if (!ok) { err('描き始めない'); continue; }
     const techs = await pg.evaluate(() => { const out = []; for (const b of document.querySelectorAll('[data-dex-monsuc-dist]')) out.push(Number(b.dataset.dexMonsucDist)); return out; }), rows = [];
     for (const d of techs) {
