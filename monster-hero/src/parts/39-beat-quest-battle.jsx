@@ -3060,7 +3060,8 @@ const BeatQuestBattle = ({ st, onBack, onPlay, onLapMap = null }) => {
   React.useEffect(() => beatQuestWarmPlay(), []);
   const fxOn = beatQuestPolishOn() && !!beatQuestFxKit(); // 公開の印が切の人では、いつも偽。技の演出に関わる見た目は、全部これに結ぶ
   // 技の演出の面と絵。戦いの画面で用意し、演奏へ行く時と戦いを出る時に手放す
-  React.useEffect(() => { if (beatQuestPolishOn() && beatQuestFxKit()) BEAT_QUEST_FX_STAGE.open(b); }, [b.members.map((m) => m.sp + (m.techs || []).join()).join('|'), b.foe && b.foe.sp + (b.foe.techs || []).join()]);
+  //   技の場面を試合の舞台(39-beat-quest-bout.jsx)で出す番は、ここでは作らない(使わない面を作る間、演奏の後の画面が止まっていた)。舞台が駄目だった時だけ BeatQuestFxGate が用意する
+  React.useEffect(() => { if (beatQuestPolishOn() && beatQuestFxKit() && !(sceneWant && BEAT_QUEST_BOUT.of(b))) BEAT_QUEST_FX_STAGE.open(b); }, [b.members.map((m) => m.sp + (m.techs || []).join()).join('|'), b.foe && b.foe.sp + (b.foe.techs || []).join()]);
   React.useEffect(() => () => BEAT_QUEST_FX_STAGE.leave(), []);
   React.useEffect(() => { if (fxOn) { beatQuestFxSeLoad(b); BEAT_QUEST_BOUT.warm(b); } }, [fxOn, b.foe && b.foe.name]);
   React.useEffect(() => {
