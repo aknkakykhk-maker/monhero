@@ -160,7 +160,7 @@ const beatQuestExDraw = (g, A, ph, t, T) => {
   } else if (ph[0] === 'scene') { // 作り込んだ場面: 絵は表の draw、ダメージの数字はここで共通に出す
     const sc = A.scene, ts = Math.min(ph[4] - 0.01 /* 待っている間も、次のカットの始まりを出さない */, ph[3] + t), K = sceneK(); fill('#0a0716'); sc.draw(K, ts);
     const n = sc.hits.length, k = sc.hits.filter((x) => ts >= x).length, since = k ? ts - sc.hits[k - 1] : 0, big = k === n, at = sc.num ? sc.num(ts, wide) : [0.5, 0.17];
-    const nf = "BqImpactDigits,'Arial Black',sans-serif", ns = (big ? A.v : Math.round(A.v * (k / n) * 0.86)).toLocaleString(), nz = Math.min(W * 0.24, wide ? H * 0.24 : 104) * (big ? 1 : at[2] || 1); let ny = H * at[1], nx = W * at[0], nk = 1 + (big ? 0.7 : 0.3) * (1 - out(since / 140));
+    const nf = "BqImpactDigits,'Arial Black',sans-serif", ns = (big ? A.v : Math.round(A.v * (k / n) * 0.86)).toLocaleString(), nz = Math.min(W * 0.24, wide ? H * 0.24 : 104) * (big ? 1 : at[2] || 1); let ny = H * at[1], nx = W * at[0], nk = 1 + (big ? (wide ? 0.34 : 0.7) : 0.3) * (1 - out(since / 140)); /* 横は、ふくらみをおさえる(となりの顔や敵にかぶるので) */
     // 出た瞬間に大きく見せる時も、左右の端で切らない: はみ出す分だけ、ふくらみをおさえて内側へ寄せる
     if (k) { g.font = `900 ${nz}px ${nf}`; const w = Math.min(W * 0.94, g.measureText(ns).width) + nz * 0.25; nk = Math.min(nk, Math.max(1, (W - 8) / w)); const m = g.getTransform ? g.getTransform() : null, off = m && m.a ? m.e / m.a : 0 /* 画面のゆれの分 */, e = Math.min(W / 2, w * nk / 2 + 4); nx = Math.max(e, Math.min(W - e, nx + off)) - off; if (ny < H) ny = Math.min(ny, H - 4 - nz * nk * 0.56 - w * nk * 0.025 - (m && m.a ? m.f / m.a : 0)); }
     // 横画面で右上に出る数字は、「飛ばす」のボタン(右10・上8・64×44)の下まで下げる。縦は変えない
