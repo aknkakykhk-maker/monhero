@@ -15,6 +15,9 @@ const SKIP_FILES = new Set(['changelog.js', 'changelog-list.js', 'changelog-body
 const PENDING = new Set([]);
 // 保存値・内部キーとして残っている言葉(作戦の保存を読み込めるよう変えない。画面には「重いカード」などと別の文字で出す。2026-11-15 社長OK)
 const SAVED_VALUES = /重い札|使えない札|付ける札をただにする/g;
+// 社長が決めた技の固有の名前(r1223-913。第6話のボスの技)。名前そのものなので言い換えない。
+// 外すのは、引用符の中身がこの名前と丸ごと同じ時だけ。「札投げを使う」のように文の中に出たら、今までどおり落とす。
+const MOVE_NAMES = /(['"])(?:札投げ|五月雨札)\1/g;
 const COMPOUND = /(手|山|捨て|切り?|名|改|荷|表|千|入|礼|値)札/g;
 
 const files = [];
@@ -31,7 +34,7 @@ for (const rel of files) {
   if (!t.includes('札')) continue;
   t = t.replace(/\/\*[\s\S]*?\*\//g, m => m.replace(/[^\n]/g, ' '));
   t.split('\n').forEach((ln, i) => {
-    const s = ln.replace(/(^|[^:'"`\\])\/\/.*$/, '$1').replace(COMPOUND, '').replace(SAVED_VALUES, '');
+    const s = ln.replace(/(^|[^:'"`\\])\/\/.*$/, '$1').replace(MOVE_NAMES, '').replace(COMPOUND, '').replace(SAVED_VALUES, '');
     if (s.includes('札')) hits.push({ rel, name, line: i + 1, text: ln.trim() });
   });
 }
