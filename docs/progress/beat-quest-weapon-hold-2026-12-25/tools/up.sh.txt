@@ -1,0 +1,3 @@
+#!/bin/bash
+S=/tmp/claude-0/s/834164296927/scratchpad; curl -s -m 5 localhost:${PORT:-7801}/quit >/dev/null; sleep 0.5; cd $S/b; L=bench${PORT:-7801}.log; SIZE=${1:-844x390} PORT=${PORT:-7801} SP=$SP setsid nohup node bench.js > $L 2>&1 < /dev/null &
+S=/tmp/claude-0/s/834164296927/scratchpad; sleep 1; for i in $(seq 60); do grep -q "ready\|Error" $S/b/bench${PORT:-7801}.log && break; sleep 1; done; head -c 600 $S/b/bench${PORT:-7801}.log

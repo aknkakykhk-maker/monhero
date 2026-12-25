@@ -1,0 +1,8 @@
+#!/bin/bash
+# hot.sh : 39-beat-quest-wield-hold.jsx の中身を、開いている画面へ差し替える
+python3 - <<'X' > /tmp/claude-0/s/834164296927/scratchpad/b/hot.js
+s=open('/home/user/monhero/monster-hero/src/parts/39-beat-quest-wield-hold.jsx',encoding='utf8').read()
+i=s.index('const BEAT_QUEST_HOLD = {')
+print('(()=>{const X='+s[i+len('const BEAT_QUEST_HOLD = '):].rstrip().rstrip(';')+';Object.assign(BEAT_QUEST_HOLD,X);return 1})()')
+X
+curl -s "localhost:${PORT:-7801}/eval" --data-binary @/tmp/claude-0/s/834164296927/scratchpad/b/hot.js

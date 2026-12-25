@@ -1,0 +1,3 @@
+#!/bin/bash
+# atlas.sh "モンスター:武器:技" … : 細かさ3倍の横と縦で、面のあふれを数える [技, あふれ, 使用%, 出ない絵]
+S=/tmp/claude-0/s/057220016835/scratchpad; for x in "$@"; do for z in 844x390 390x844; do echo "$x:$z"; done; done | xargs -P 4 -I{} bash -c 'IFS=: read -r sp a t z <<< "{}"; o='$S'/atl$$; for k in 1 2; do r=$(timeout 60 node '$S'/t/q.js --ally $sp --arm $a:$t --hold $a --steps --at 30 --dpr 3 --size $z '"$EX"' --out $o 2>&1 | grep 面); [ -n "$r" ] && break; done; echo "$a $z $r"; rm -rf $o'
