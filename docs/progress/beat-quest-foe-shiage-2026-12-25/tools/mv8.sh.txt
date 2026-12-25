@@ -1,0 +1,3 @@
+#!/bin/bash
+S=/tmp/claude-0/s/638359934640/scratchpad
+for v in mae wip; do for t in "2 草原の超モッチ砲" "2 草原のぺろりん" "2 親分ローリンモッチ" "4 バン" "4 ライトニング" "4 レイ" "1 腹鼓大砲屁" "9 祭りの終狼咆哮"; do echo "$v $t"; done; done | xargs -P 4 -L1 bash -c 'timeout 280 bash '$S'/t/mvf.sh $0 $1 $2' ; echo OWARI
