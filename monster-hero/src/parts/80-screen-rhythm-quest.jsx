@@ -2571,6 +2571,33 @@ const BEAT_QUEST_TRAVEL_CSS = `
 :is([data-rhythm-hub] .mhbh-mem,.mhbq-home .mhbq-mem) [data-beat-quest-stats] :is(i,em){color:#443326!important}
 .mhbq-home .mhbq-mem,.mhbq-home .mhbq-mem :is(b,small,.pos){color:#392e21}
 [data-rhythm-hub] .mhbh-go-t small{color:#f7e7c0;opacity:1}
+/* 横(基本の向き・社長 r1223-710): 名札を低くして(名前と Lv を1行・能力は字と数を横並び)、その分3体を大きく立たせる */
+[data-rhythm-hub].mhbh-wide .mhbh-party::before,[data-rhythm-hub].mhbh-wide .mhbh-mem .plate{height:56px}
+[data-rhythm-hub].mhbh-wide .mhbh-mem .plate{display:grid;grid-template-columns:minmax(0,auto) auto;grid-template-rows:auto auto;place-content:center;align-items:center;gap:1px 3px;padding:0 3px}
+[data-rhythm-hub].mhbh-wide .mhbh-mem .plate>b{padding:0}
+[data-rhythm-hub].mhbh-wide .mhbh-mem .plate>[data-beat-quest-stats]{grid-column:1 / -1;justify-self:center}
+[data-rhythm-hub].mhbh-wide .mhbh-mem [data-beat-quest-stats]>span{display:flex;justify-content:space-between;align-items:baseline;gap:2px}
+[data-rhythm-hub].mhbh-wide .mhbh-mem .art{bottom:56px;height:calc((100% - 57px) * .88)}
+/* 体験版は右上の「今週のボスの曲」が無いので、題を1段にして、3体の頭の上を空ける */
+[data-rhythm-hub].mhbh-wide:has(.mhbh-main.solo) .mhbh-title{display:flex;align-items:center;gap:8px;width:auto;max-width:calc(100% - 24px)}
+[data-rhythm-hub].mhbh-wide:has(.mhbh-main.solo) .mhbh-title .logo{width:clamp(112px,20vw,150px);flex:none}
+[data-rhythm-hub].mhbh-wide:has(.mhbh-main.solo) .mhbh-party{top:56px}
+/* 準備中の字は絵の右上に置く(名前と並べると、横568で下が切れる) */
+[data-rhythm-hub].mhbh-wide .mhbh-pic .lb small{position:absolute;right:4px;bottom:calc(100% + 3px);padding:0 6px;background:#1b1713cc;line-height:16px}
+/* 横568: 幅が足りないので、能力の数字は出さず(酒場と装備工房で見られる)、名前と Lv だけにする。右の列は札を低くして、下の2枚の字まで入れる */
+@media (orientation:landscape) and (max-width:600px),(orientation:portrait) and (max-height:600px){[data-rhythm-hub].mhbh-wide .mhbh-party::before,[data-rhythm-hub].mhbh-wide .mhbh-mem .plate{height:38px}[data-rhythm-hub].mhbh-wide .mhbh-mem .plate{grid-template-columns:minmax(0,1fr);justify-items:center;gap:0}[data-rhythm-hub].mhbh-wide .mhbh-mem .plate>[data-beat-quest-stats]{display:none!important}[data-rhythm-hub].mhbh-wide .mhbh-mem .art{bottom:38px;height:calc((100% - 39px) * .92)}[data-rhythm-hub].mhbh-wide .mhbh .mhbh-utility.mhp-tile{min-height:56px}[data-rhythm-hub].mhbh-wide .mhbh-utility .mhp-tile-pic{height:50px}[data-rhythm-hub].mhbh-wide .mhbh-main .mhbh-go{padding-block:4px}}
+/* 武器を持つ時: まん中の1体を少し奥・少し小さく(縦の三角の並びと同じ・社長 r1223-699)。だれがまん中でも、武器・しっぽ・舌が重ならない。しっぽが右へ長いモンスター(data-tail)は、その分だけ左に立つ */
+[data-rhythm-hub].mhbh-wide .mhbh-party.armed .mhbh-mem{z-index:1}
+[data-rhythm-hub].mhbh-wide .mhbh-party.armed .mhbh-mem.mid{z-index:0}
+[data-rhythm-hub].mhbh-wide .mhbh-party.armed .mhbh-mem.mid .art{left:47%;bottom:88px;height:calc((100% - 57px) * .69)}
+[data-rhythm-hub].mhbh-wide .mhbh-party.armed .mhbh-mem.mid .sh{display:block;left:14%;right:16%;bottom:80px;height:16px;opacity:1;background:radial-gradient(closest-side,rgba(18,22,34,.62),rgba(18,22,34,.42) 55%,transparent)!important;box-shadow:none}
+[data-rhythm-hub].mhbh-wide .mhbh-party.armed .mhbh-mem:first-child .art{left:58%}
+[data-rhythm-hub].mhbh-wide .mhbh-party.armed .mhbh-mem:last-child .art{left:54%}
+[data-rhythm-hub].mhbh-wide .mhbh-party.armed .mhbh-mem[data-tail]:first-child .art{left:48%}
+[data-rhythm-hub].mhbh-wide .mhbh-party.armed .mhbh-mem[data-tail]:last-child .art{left:34%}
+[data-rhythm-hub].mhbh-wide .mhbh-party.armed .mhbh-mem[data-tail]:first-child+.mid .art{left:58%}
+[data-rhythm-hub].mhbh-wide .mhbh-party.armed .mhbh-mem[data-tail]:first-child+.mid .sh{left:25%;right:5%}
+@media (orientation:landscape) and (max-width:600px),(orientation:portrait) and (max-height:600px){[data-rhythm-hub].mhbh-wide .mhbh-party.armed .mhbh-mem:not(.mid) .art{height:calc((100% - 39px) * .84)}[data-rhythm-hub].mhbh-wide .mhbh-party.armed .mhbh-mem.mid .art{bottom:62px;height:calc((100% - 39px) * .68)}[data-rhythm-hub].mhbh-wide .mhbh-party.armed .mhbh-mem.mid .sh{bottom:55px;height:13px}}
 :is([data-rhythm-hub],.mhbq-home,.mhbq-map) .mh-screen-head :is(.mh-button,[data-rhythm-orientation-toggle]){border:0;border-radius:0;background:none;border-image:var(--旅木) 24 fill / 10px;box-shadow:none;color:#fff3d5}
 
 `;
@@ -3452,7 +3479,7 @@ const RhythmBeatHubScreen = ({ onBack, onQuest, onDungeon, onEndless }) => {
               if (!hubField.has(m)) return null;
               const lv = beatQuestLevelOf(m.exp, m.aw), ms = beatQuestMemberStats(m), el = BEAT_QUEST_ELEMENTS[ms.el];
               return (
-                <button key={i} type="button" data-rhythm-hub-slot={i} className={`mhbh-mem${i === 1 ? ' mid' : ''}`} onClick={() => setPickSlot(i)}>
+                <button key={i} type="button" data-rhythm-hub-slot={i} data-tail={m.sp === 'Tiger' ? '' : undefined} className={`mhbh-mem${i === 1 ? ' mid' : ''}`} onClick={() => setPickSlot(i)}>
                   <span className="sh" aria-hidden="true" style={{ background: el.color }} />
                   <BeatQuestBody m={typeof BEAT_QUEST_WIELD === 'object' ? BEAT_QUEST_WIELD.dress(m, hubGear) : m} size={300} className="art" />
                   <span className="plate"><b>{m.name || beatQuestMonName(m.sp)}</b><small style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>Lv.{lv.lv}<BeatQuestElementIcon el={ms.el} size={20} /></small><BeatQuestStatRow s={ms} /></span>
