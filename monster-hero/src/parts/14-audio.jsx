@@ -2515,7 +2515,7 @@ const Audio_ = (() => {
   // 「その場面で本来どの曲が鳴るはずか」も外から引けるようにする。
   // 検査がファイル名を書き写すと、既定を変えたときに黙って落ちるため。
   const debugExpectedSrc = (scene) => {
-    const track = resolveTrack(DEFAULT_BGM_ARRANGEMENT[scene]);
+    const track = resolveTrack(scene === 'title' ? titleBgmKeyOf(DEFAULT_BGM_ARRANGEMENT) : DEFAULT_BGM_ARRANGEMENT[scene]);
     const url = String(track?.url || track?.src || '');
     return url ? url.split('/').pop().split('?')[0] : null;
   };
