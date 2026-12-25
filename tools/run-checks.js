@@ -1101,6 +1101,15 @@ const portsOf = (src) => {
   }
   return [...ports];
 };
+// ほかの検査を読み込んで動くだけの入口(〜-classic-browser-check.js など)は、自分の中にポートが書いていない。読む先の検査のポートも数える(2026-12-26)。
+// 見落とすと、入口と本体が同じ台で同時に回り、EADDRINUSE で落ちる(夜の検査の sorashido-copy-predict・8997)
+const portsOfCheck = (file, src) => {
+  const ports = new Set(portsOf(src));
+  for (const m of src.matchAll(/require\(\s*['"](\.{1,2}\/[^'"]*-check(?:\.js)?)['"]\s*\)/g)) {
+    try { for (const p of portsOf(fs.readFileSync(path.resolve(path.dirname(file), m[1].replace(/(\.js)?$/, '.js')), 'utf8'))) ports.add(p); } catch { /* 無い検査は、その検査自身が落ちて知らせる */ }
+  }
+  return [...ports];
+};
 // 時間を測る検査は、ほかと同時に回すと遅く出て落ちるので、最後に1本ずつ回す
 const TIMING_SENSITIVE_RE = /(perf|fps|budget|timing|latency|jank|sync|frame-rate|smooth|long-task|stall|freeze|cost|speed|slow|gpu|touch-bridge|flicker|background-run|recolor-worker)/i; // recolor-worker: 一覧が開くまでの時間も測る。4組で同時に回すと続けて落ちた(2026-12-23)
 // PR 4台の分担にだけ使う。選定・夜だけに回す閾値・手元の上限が参照する readTimes は変更しない。
@@ -1136,7 +1145,7 @@ function planLanes(commands, n, times = readTimes(), prShards = false, separateM
     const ownsShared = meta.ownServer && (/\b8899\b/.test(src) || /serve\.py['"]\s*\)\s*\]/.test(src));
     const browser = meta.needsPlaywright || meta.needsServer || meta.ownServer;
     const sec = Number.isFinite(times[c]) ? times[c] : (browser ? 30 : 2);
-    const resources = portsOf(src);
+    const resources = portsOfCheck(file, src);
     // 同じマシンで起動直後の拡大操作と「戻る」が競い、操作の取りこぼしが起きる。
     // 別のマシンなら同時に回せる。ほかの組や、失敗したときの単独再検査は止めない。
     if (!separateMachines && (c === 'boot/page-zoom-guard-check.js' || c === 'boot/browser-gesture-guard-check.js')) {
@@ -1526,5 +1535,5 @@ function printGate(opts) {
 }
 
 // 選び方を見張る検査(run-checks-select-check.js)から読み込めるようにする。直接打ったときだけ回す
-module.exports = { changedFiles, keepVisualCompare, checkEnv, buildShardTimes, executionTimes, localTimes, nightlyOnly, NIGHT_LIST, NIGHTLY_ONLY_SEC, shardPlan, localParts, isBroadForceRule, opensBrowser, splitLocal, failLinesOf, failureText, PROTECT_RE, stampOnlyFiles, knownFailOf, normFailLine, readKnownFail, treeKey, changedHunks, planForChanges, planLanes, portsOf, scriptMeta, discoverAreas, FORCE_CHECKS, REQUIRED, GENERATED_RE, alwaysChecks };
+module.exports = { changedFiles, keepVisualCompare, checkEnv, buildShardTimes, executionTimes, localTimes, nightlyOnly, NIGHT_LIST, NIGHTLY_ONLY_SEC, shardPlan, localParts, isBroadForceRule, opensBrowser, splitLocal, failLinesOf, failureText, PROTECT_RE, stampOnlyFiles, knownFailOf, normFailLine, readKnownFail, treeKey, changedHunks, planForChanges, planLanes, portsOf, portsOfCheck, scriptMeta, discoverAreas, FORCE_CHECKS, REQUIRED, GENERATED_RE, alwaysChecks };
 if (require.main === module) main().catch(e => { console.error('NG: run-checks 自体が失敗:', e && e.stack || e); process.exit(2); });
