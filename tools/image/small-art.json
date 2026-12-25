@@ -552,13 +552,6 @@
   "h": 720,
   "where": "ビートクエストの物語の地図の地・地図の札・修行の場「城門の外の草原」"
  },
- "images/story-bg/bq_windmill_hill.jpg": {
-  "src": "9f7d2bae47f40c7c",
-  "out": "images/small-art/story-bg/bq_windmill_hill.jpg",
-  "w": 240,
-  "h": 240,
-  "where": "ビートクエストの地図の修行の場(40〜56px で出す)"
- },
  "images/story-bg/bq_wheat_maze.jpg": {
   "src": "8a24ff74fe7b7331",
   "out": "images/small-art/story-bg/bq_wheat_maze.jpg",
@@ -1188,5 +1181,12 @@
   "w": 384,
   "h": 384,
   "where": "マーケットのアイコンの札(新しい見た目)"
+ },
+ "images/story-bg/bq_windmill_hill.webp": {
+  "src": "b7b58ac13a27213f",
+  "out": "images/small-art/story-bg/bq_windmill_hill.webp",
+  "w": 240,
+  "h": 240,
+  "where": "ビートクエストの地図の修行の場(40〜56px で出す)"
  }
 }

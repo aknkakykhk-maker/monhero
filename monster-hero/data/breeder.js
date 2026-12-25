@@ -58,7 +58,7 @@ const STORY_BG_BQ_VILLAGE_DAY = "images/story-bg/bq_village_day.jpg?v=58d9f30f8f
 const STORY_BG_BQ_VILLAGE_NIGHT = "images/story-bg/bq_village_night.jpg?v=12ba818603f3"; // タンバリン村(夜・前夜祭)
 const STORY_BG_BQ_VILLAGE_FESTIVAL = "images/story-bg/bq_village_festival.jpg?v=a02ab4335a17"; // タンバリン村(収穫祭)
 const STORY_BG_BQ_INN_ROOM = "images/story-bg/bq_inn_room.jpg?v=af6b34bae515"; // 村の宿屋
-const STORY_BG_BQ_WINDMILL_HILL = "images/story-bg/bq_windmill_hill.jpg?v=c1d39856228f"; // 風車の丘
+const STORY_BG_BQ_WINDMILL_HILL = "images/story-bg/bq_windmill_hill.webp?v=24588c610883"; // 風車の丘
 const STORY_BG_BQ_WHEAT_MAZE = "images/story-bg/bq_wheat_maze.jpg?v=22787612c3a0"; // 麦畑の迷路
 const STORY_BG_BQ_WHISPER_CAVE = "images/story-bg/bq_whisper_cave.jpg?v=1cbc24193051"; // ささやきの洞くつ
 const STORY_BG_BQ_WATCHTOWER = "images/story-bg/bq_watchtower.jpg?v=cda61e868914"; // 岩の原と見張り塔

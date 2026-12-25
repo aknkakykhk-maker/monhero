@@ -1363,7 +1363,7 @@ const beatQuestHeadRight = (x = null) => (x ? <span style={{ display: 'inline-fl
 const BEAT_QUEST_TRAIN_SPOTS = Object.freeze({
   1: Object.freeze([
     Object.freeze({ id: 'c1_gate', lo: 1, hi: 8, name: '城門の外の草原', lord: '草原のボス', after: 2, lv: 3, pic: 'images/story-bg/bq_field_gate.jpg', foes: Object.freeze(['Mocchi', 'Plant', 'Ham']) }),
-    Object.freeze({ id: 'c1_windmill', lo: 4, hi: 11, name: '風車の丘', lord: '丘のボス', after: 4, lv: 5, pic: 'images/story-bg/bq_windmill_hill.jpg', foes: Object.freeze(['Plant', 'Mocchi', 'Pixie']) }),
+    Object.freeze({ id: 'c1_windmill', lo: 4, hi: 11, name: '風車の丘', lord: '丘のボス', after: 4, lv: 5, pic: 'images/story-bg/bq_windmill_hill.webp', foes: Object.freeze(['Plant', 'Mocchi', 'Pixie']) }),
     Object.freeze({ id: 'c1_wheat', lo: 6, hi: 14, name: '麦畑の迷路', lord: '迷路のボス', after: 5, lv: 7, pic: 'images/story-bg/bq_wheat_maze.jpg', foes: Object.freeze(['Ham', 'Mocchi', 'Suezo']) }),
     Object.freeze({ id: 'c1_cave', lo: 8, hi: 16, name: 'ささやきの洞くつ', lord: '洞くつのボス', after: 7, lv: 9, pic: 'images/story-bg/bq_whisper_cave.jpg', foes: Object.freeze(['Ghost', 'Plant', 'Spooky']) }),
   ]),
@@ -1872,7 +1872,7 @@ const BEAT_QUEST_ROADS = Object.freeze({ 1: Object.freeze([
   Object.freeze({ ep: 1, pic: 'images/story-bg/bq_castle_cellar.jpg', y: 0.72 }),
   Object.freeze({ ep: 2, pic: 'images/ui/beat-quest-battle/battle-bg.png', y: 0.86, train: 'c1_gate' }),
   Object.freeze({ ep: 3, pic: 'images/story-bg/bq_village_day.jpg', y: 0.8 }),
-  Object.freeze({ ep: 4, pic: 'images/story-bg/bq_windmill_hill.jpg', y: 0.7, train: 'c1_windmill' }),
+  Object.freeze({ ep: 4, pic: 'images/story-bg/bq_windmill_hill.webp', y: 0.48, train: 'c1_windmill' }),
   Object.freeze({ ep: 5, pic: 'images/story-bg/bq_wheat_maze.jpg', y: 0.7, train: 'c1_wheat' }),
   Object.freeze({ ep: 6, pic: 'images/story-bg/bq_inn_room.jpg', y: 0.7 }),
   Object.freeze({ ep: 7, pic: 'images/story-bg/bq_whisper_cave.jpg', y: 0.7, train: 'c1_cave' }),
