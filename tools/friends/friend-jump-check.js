@@ -3,7 +3,7 @@
 //   node tools/friends/friend-jump-check.js          … 縦390・縦320・横844 を同時に
 //   SHOT_DIR=<出す所> を付けると、一覧の写真も出す
 // 見ること: ①札が出る人・出ない人(満員・見せない設定・合言葉の部屋・遠征・閉じている人) ②札が星・名前・次の行に重ならず、押せる所が44px以上
-//   ③顔を押すとその人のページ・右を押すとその遊び ④入れなかった時は、その人のページへ戻って理由を出す ⑤自分が部屋にいる時は出さない・飛んでも保存は消えない
+//   ③顔を押すとその人のページ・右を押すとその遊び ④入れなかった時は、その人のページへ戻って理由を出す(もう別の画面へ移っていたら連れ戻さない。カードのスターターが無い人は飛ばない) ⑤自分が部屋にいる時は出さない・飛んでも保存は消えない
 'use strict';
 const fs = require('fs'), path = require('path'), http = require('http');
 const ROOT = path.resolve(__dirname, '../..');
@@ -28,6 +28,7 @@ const seed = () => {
   put('mh_monster_roster', ['Suezo', 'Golem', 'Tiger', 'Ham', 'Pixie', 'Monol', 'Oboro', 'Mocchi']); put('mh_clears_Beginner', 3);
   put('mh_masu_mons', ['Mocchi', 'Suezo', 'Golem'].map((b, i) => ({ id: `m${i + 1}`, baseId: b, name: `テスト${i + 1}`, bondXp: 9999, createdAt: i + 1 })));
   put('mh_breeder_id_v1', 'self-user'); put('mh_card_battle_intro_seen_v1', true); put('mh_gold', 4321);
+  put('mh_card_starter_v1', { kit: 'test', at: 1 });
 };
 // 作り物の人。want = 出るはずの札(null は出ない)
 const PEOPLE = [
@@ -126,7 +127,7 @@ const run = async (browser, port, w, h, full) => {
     return out;
   });
   ok(`${tag}: 札が星・顔・字・次の行に重ならない`, bad.length === 0, bad);
-  if (process.env.SHOT_DIR && full !== 2) {
+  if (process.env.SHOT_DIR && full < 2) {
     await page.evaluate((o) => { const rows = [...document.querySelectorAll('[data-friend-row]')], box = rows[0].parentElement; o.forEach((id) => box.appendChild(rows.find((r) => r.dataset.friendRow === id))); }, PEOPLE.map((p) => p.id));
     await page.waitForTimeout(500); await page.screenshot({ path: path.join(process.env.SHOT_DIR, `after-${w}.jpg`), type: 'jpeg', quality: 86 });
     await page.evaluate(() => document.querySelector('[data-friend-row="p-minato"]').scrollIntoView({ block: 'start' })); await page.waitForTimeout(300); await page.screenshot({ path: path.join(process.env.SHOT_DIR, `after-shita-${w}.jpg`), type: 'jpeg', quality: 86 });
@@ -139,7 +140,7 @@ const run = async (browser, port, w, h, full) => {
     await page.evaluate(() => document.querySelector('[data-friend-row="p-yuzu"] .rfb-face').click());
     const face = await arrived('p-yuzu'); ok('顔を押すと、その人のページ', !!face && face.name, face);
     await again(); await press('p-yuzu');
-    ok('対戦中の観戦: MFバトルカードの観戦の画面が開く', !!(await until(() => page.evaluate(() => CARD_WATCH.get().phase === 'connecting' && CARD_WATCH.get().match === 'mtest0001' && CARD_WATCH.get().side === 1 && !document.querySelector('[data-friend-row]')))));
+    ok('対戦中の観戦: MFバトルカードの観戦の画面が開く', !!(await until(() => page.evaluate(() => CARD_WATCH.get().phase === 'connecting' && CARD_WATCH.get().match === 'mtest0001' && CARD_WATCH.get().side === 1 && !document.querySelector('[data-friend-row]') && !!document.querySelector('[data-card-watch="connecting"]') && !document.querySelector('[data-card-top="starter"]')))));
     await page.evaluate(() => { const real = CARD_WATCH.get; CARD_WATCH.get = () => (real().phase === 'idle' ? real() : { ...real(), phase: 'full' }); });
     const full1 = await arrived('p-yuzu'); ok('観戦がいっぱいなら、その人のページへ戻って知らせる', !!full1 && full1.name && /いっぱいでした/.test(full1.text) && await page.evaluate(() => CARD_WATCH.get().phase === 'idle'), full1);
     await again(); await press('p-aoi');
@@ -151,6 +152,24 @@ const run = async (browser, port, w, h, full) => {
     await page.evaluate(() => { window.__jump.view = null; }); const gone = await arrived('p-nagi');
     ok('入れなかったら、その人のページへ戻って知らせる', !!gone && gone.name && /入れませんでした/.test(gone.text), gone);
     await same('観戦・参加');
+  }
+  if (full === 3) { // 離れた後に連れ戻されない・スターターの無い人
+    const stay = async (ms = 2500) => !(await until(() => has('[data-friends-profile],[data-friend-row]'), ms));
+    await press('p-yuzu'); await until(() => has('[data-card-watch="connecting"]')); await page.waitForTimeout(900);
+    await page.evaluate(() => CARD_PVP_JOIN.request('ABCD'));   // 観戦につながる前に、届いた招待を受けた(同じカードの画面の中で、デッキえらびへ移る)
+    const quit = await until(() => page.evaluate(() => CARD_WATCH.get().phase === 'idle' && !document.querySelector('[data-card-watch]')), 5000);
+    await page.evaluate(() => { const real = CARD_WATCH.get; CARD_WATCH.get = () => ({ ...real(), phase: 'full' }); });
+    ok('カードの観戦を離れたら、観戦をやめて、連れ戻さない', !!quit && await stay(), quit);
+    await again(); await press('p-nagi'); await until(() => page.evaluate(() => !!window.__jump.join)); await until(() => has('button[aria-label="戻る"]'), 8000);
+    await page.waitForTimeout(900); await page.evaluate(() => document.querySelector('button[aria-label="戻る"]').click());
+    const home = await until(() => has('.mh-home-player'), 10000);
+    await page.evaluate(() => { window.__jump.view = { status: 'connecting', full: true, members: [], room: {}, code: 'AAAA' }; });
+    const out = await until(() => page.evaluate(() => window.__jump.stop > 0), 5000);
+    ok('ビートの部屋に入れないと分かった時、もうホームへ戻っていたら、連れ戻さない', !!home && !!out && await stay() && await has('.mh-home-player'), [home, out]);
+    await again(); await page.evaluate(() => localStorage.removeItem('mh_card_starter_v1')); await press('p-yuzu');
+    const no = await arrived('p-yuzu');
+    ok('カードのスターターが無い人は、飛ばずに、その人のページで知らせる', !!no && no.name && /スターターを受け取ると、観戦できます/.test(no.text) && await page.evaluate(() => CARD_WATCH.get().phase === 'idle' && localStorage.getItem('mh_card_starter_v1') === null), no);
+    await same('離れた後');
   }
   if (full === 2) {
     await page.evaluate(() => localStorage.setItem('mh_rhythm_multi_penalty_v1', JSON.stringify({ until: Date.now() + 120000 }))); await press('p-nagi');
@@ -168,7 +187,7 @@ const run = async (browser, port, w, h, full) => {
 (async () => {
   let pw; try { pw = require('playwright'); } catch { console.log('SKIP: playwright が入っていません'); process.exit(0); }
   await new Promise((r) => server.listen(0, r)); const port = server.address().port, browser = await pw.chromium.launch({ executablePath: '/opt/pw-browsers/chromium' });
-  try { await Promise.all([run(browser, port, 390, 844, 1), run(browser, port, 390, 844, 2), run(browser, port, 320, 568, 0), run(browser, port, 844, 390, 0)]); }
+  try { await Promise.all([run(browser, port, 390, 844, 1), run(browser, port, 390, 844, 2), run(browser, port, 390, 844, 3), run(browser, port, 320, 568, 0), run(browser, port, 844, 390, 0)]); }
   catch (e) { ok('通しで動く', false, e.message); } finally { await browser.close(); server.close(); }
   console.log(ng ? `NG ${ng} 件` : 'すべてOK'); process.exitCode = ng ? 1 : 0;
 })();

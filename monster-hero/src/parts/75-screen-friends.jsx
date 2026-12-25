@@ -87,9 +87,15 @@ function FriendLiveProbe({ ids, beat, card, life, onLive }) {
   return null;
 }
 // 飛んだ先で入れたかを見張る部品(何も描かない・60-app が置く)。入れなかったら、その遊びをやめて onFail(理由)。入れたら onDone
-function FriendJumpGuard({ jump, onDone, onFail }) {
+//   ★戻すのは、飛んだ先の画面がまだ出ている時だけ。もう離れて別の遊びをしている人は連れ戻さない(つなぎかけだけ止める)。
+//   カードは、同じ CARD_TOP の中でデッキえらびなどへ移れるので、観戦の画面そのものが出ているかで見る。screen … いまの gameState
+const FRIEND_JUMP_BEAT_SCREENS = Object.freeze(['RHYTHM_MODE_SELECT', 'RHYTHM_MULTI']);
+const friendsJumpHere = (kind, screen) => (kind === 'cardWatch'
+  ? screen === 'CARD_TOP' && !!document.querySelector('[data-card-watch],[data-card-watch-badge]') : FRIEND_JUMP_BEAT_SCREENS.includes(screen));
+function FriendJumpGuard({ jump, screen, onDone, onFail }) {
+  const screenRef = React.useRef(screen); screenRef.current = screen;
   React.useEffect(() => {
-    const at = Date.now(); let seen = false;
+    const at = Date.now(); let seen = false, been = false;
     const read = () => {
       if (jump.kind === 'cardWatch') { const w = CARD_WATCH.get(); return w.phase === 'idle' ? null : { full: w.phase === 'full', none: w.phase === 'broken' || (w.phase === 'connecting' && !!w.error), in: w.phase === 'watching' || w.phase === 'over' }; }
       if (jump.kind === 'beatWatch') { const v = RHYTHM_WATCH.view(); return v && { full: v.phase === 'full', none: v.phase === 'none', in: v.phase !== 'connecting' }; }
@@ -99,13 +105,15 @@ function FriendJumpGuard({ jump, onDone, onFail }) {
       const state = read();
       if (seen && !state) { clearInterval(timer); onDone(); return; } // 入る前に、自分でやめた
       seen = seen || !!state;
+      const here = friendsJumpHere(jump.kind, screenRef.current), away = been && !here; been = been || here;
+      if (away && jump.kind === 'cardWatch') { clearInterval(timer); CARD_WATCH.leave(); onDone(); return; } // 観戦の画面を離れた(裏で見続けない)
       const answer = friendsJumpResult(jump.kind, state, Date.now() - at);
       if (!answer) return;
       clearInterval(timer);
       if (answer === 'ok') { onDone(); return; }
       if (jump.kind === 'cardWatch') CARD_WATCH.leave(); else if (jump.kind === 'beatWatch') RHYTHM_WATCH.stop(); else RHYTHM_MULTI.leave();
       if (jump.kind !== 'cardWatch') mhBeatFriendJump('', '');
-      onFail(answer);
+      if (here || (!been && screenRef.current === 'FRIENDS')) onFail(answer); else onDone();
     }, 400);
     return () => clearInterval(timer);
   }, [jump]);
@@ -147,9 +155,9 @@ const friendsDayText = (day) => {
 // onIncomingCount … 読み込み直したあと、届いている申請の数を知らせる(HOME・プロフィールのバッジを合わせるため)
 // onOpenMonsterDetail … 好きなモンスターの詳細を開く(ランキングの詳細と同じ画面)
 // onJump(jump, id) … その人の遊びへ飛ぶ(60-app)。飛べなかった理由の文を返すと、その人のページを開いて知らせる
-// arrive … 飛んだ先で入れずに戻ってきた { id, text }。その人のページを開いて理由を出す
+// arrive … 飛んだ先で入れずに戻ってきた { id, text }。その人のページを開いて理由を出し、onArrived で空にしてもらう(同じ知らせを2度出さない)
 // onCardShareGo … フレンドのデッキの札の「このデッキと戦う」(95 の CardShareDeckActions)から MFバトルカードへ移る(60-app)
-function FriendsScreen({ resolveIconUrl, target = null, requestCount = 0, onBack, onTargetHandled, onIncomingCount, onOpenMonsterDetail, onCardShareGo = null, onJump = null, arrive = null }) {
+function FriendsScreen({ resolveIconUrl, target = null, requestCount = 0, onBack, onTargetHandled, onIncomingCount, onOpenMonsterDetail, onCardShareGo = null, onJump = null, arrive = null, onArrived = null }) {
   const [tab, setTab] = React.useState(Number(requestCount) > 0 ? 'requests' : 'friends');
   // 一覧 → フレンドのプロフィール → 戻る で、一覧がいちばん上に戻っていた(2026-10-30 社長「フレンドをタップして戻ったら1番上に戻るから記憶するようにして」)。
   // 押す前の位置と押した人を覚えておき、戻ったらその位置へ。読み直しで並びが変わって押した人が見えなければ、その人が見える所まで動かす
@@ -351,8 +359,10 @@ function FriendsScreen({ resolveIconUrl, target = null, requestCount = 0, onBack
     if (why && aliveRef.current) { openProfile(view); setNotice({ text: why, tone: 'info' }); }
   };
   React.useEffect(() => {
-    const view = arrive && phase === 'ready' ? groups.friends.find((x) => x.otherId === arrive.id) : null;
+    if (!arrive || phase !== 'ready') return;
+    const view = groups.friends.find((x) => x.otherId === arrive.id);
     if (view) { openProfile(view); setNotice({ text: arrive.text, tone: 'info' }); }
+    if (onArrived) onArrived();
   }, [arrive, phase]);
   const openProfile = async (view) => {
     // 一覧のどこを見ていたかを覚えておく(戻ったときにその位置へ戻す。画面を開いているあいだだけ・保存しない)
