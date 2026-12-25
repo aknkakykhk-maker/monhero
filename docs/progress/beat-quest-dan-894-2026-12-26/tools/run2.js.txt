@@ -1,0 +1,9 @@
+// 今の本体のまま。譜面の段で成績が下がる見込みを、味方・敵の両方に入れる
+const fs=require('fs'),R='/home/user/monhero/tools/mode/';const A=process.argv.slice(2),eps=A[0].split(',').map(Number);
+const code=fs.readFileSync(R+'beat-quest-arm-balance.js','utf8').replace(/^#!.*\n/,'').replace("require('./beat-quest-measure')",`require('${R}beat-quest-measure.js')`).replace('const DROP = [0, 0, 0.02, 0.06, 0.1, 0.12];','const DROP = [0, 0, 0.02, 0.06, 0.1, 0.12],dropAt=(d)=>{d=Math.max(0,Math.min(5,d));const i=Math.floor(d);return DROP[i]+((DROP[i+1]??DROP[i])-DROP[i])*(d-i);};')
+.replace('DROP[Q.beatQuestTechRank(t)]','dropAt(Q.beatQuestTechDan(t,2,st.__d||(st.__d=Q.beatQuestDanStory(st)),false))')
+.replace("st = Q.beatQuestTurnApply(st, perfOf(rate), null); st.log","{const g=Q.beatQuestFoeTechNow(st),d=st.__d||(st.__d=Q.beatQuestDanStory(st)),q=perfOf(Math.max(0,rate-dropAt(g?Q.beatQuestTechDan(g,2,d,true):1)*(1-rate)/0.2));st = Q.beatQuestTurnApply(st, q, null);st.__d=d;} st.log").replace("st.run = { story: no,","st.run = { ch: Math.ceil(no/10), story: no,");
+const m={exports:{}};process.argv=[process.argv[0],process.argv[1],'--reps','5','--tries','70'];new Function('module','exports','require','process','console',code)(m,m.exports,Object.assign((n)=>require(n),{main:null}),process,console);
+const {Q,cell,setup,start}=m.exports;
+for(const no of eps){const s=start(no,setup(no)),h={};let mx=0,c=0,p=0;for(let r=1;r<=60;r++){s.round=r;s.foe.hp=r%3?s.foe.hpMax:s.foe.hpMax*.2;const t=Q.beatQuestFoeTechNow(s);h[t.rank]=(h[t.rank]||0)+1;c++;p+=t.power*s.foe.pow;mx=Math.max(mx,t.power*s.foe.pow);}
+console.log(no,JSON.stringify({r:Object.entries(h).map(([k,v])=>k+':'+Math.round(v/c*100)).join(' '),hit:Math.round(p/c/100),max:Math.round(mx/100),...Object.fromEntries([.5,.6,.8,.95].map(q=>{const x=cell(no,q);return [q*100,`${x.win<.5?'負':x.win<1?'△':''}${x.n.toFixed(1)}番残${Math.round(x.left*100)}`];}))}));}

@@ -1,0 +1,32 @@
+const {Q,cell,setup,start}=require('/home/user/monhero/tools/mode/beat-quest-arm-balance.js');const F={atkBase:20,atkStat:.6,ref:300,t:.9,s:.45};
+const jobs=process.argv[2];
+const B=(no)=>{const s=setup(no);return start(no,s);};
+const O=(m)=>20+.6*Math.max(m.pow,m.wise),S=(m)=>m.hpMax*(300+m.tough*.9+Math.max(m.pow,m.wise)*.45)/300;
+const T=(st)=>st.members.reduce((a,m)=>a+Math.sqrt(O(m)*S(m)),0);
+module.exports={O,S,T};
+// play は export 済み。best を自前で(同じ種で比べる)
+const {play}=require('/home/user/monhero/tools/mode/beat-quest-arm-balance.js');
+const run=(st,rate,seed0)=>{let ns=0,ls=0,w=0;for(let r=0;r<10;r++){let sd=seed0*131+r*977+7;const rnd=()=>{sd=(sd*1664525+1013904223)>>>0;return sd/4294967296;};const P=()=>Array.from({length:40},()=>Math.floor(rnd()*5));let p=P(),b=play(st,p,rate);for(let i=0;i<70;i++){const q=i%27===26?P():p.slice();if(i%27!==26)for(let k=0;k<=i%3;k++)q[Math.floor(rnd()*24)]=Math.floor(rnd()*5);const x=play(st,q,rate);if(x.v<=b.v){b=x;p=q;}}ns+=b.n;ls+=b.left;w+=b.win?1:0;}return [ns/10,ls/10,w];};
+// 敵の強さを λ 倍(体力も攻撃も)した時に、残りライフが 50% になる λ
+const lam=(mk,rate=.7)=>{let lo=.4,hi=6;for(let i=0;i<7;i++){const m=Math.sqrt(lo*hi),st=mk();st.foe.hp=st.foe.hpMax=Math.round(st.foe.hpMax*m);for(const k of ['atk','pow','wise'])st.foe[k]=Math.max(1,Math.round(st.foe[k]*m));const [n,l,w]=run(st,rate,3);if(w>=5&&l>.5)lo=m;else hi=m;}return Math.sqrt(lo*hi);};
+const no=+(process.argv[3]||8);
+const V={
+ base:()=>B(no),
+ atk:()=>{const s=B(no);s.members.forEach(m=>{m.pow=Math.round(m.pow*1.3);m.wise=Math.round(m.wise*1.3);m.atk=Math.round(m.atk*1.3);});return s;},
+ hp:()=>{const s=B(no);s.members.forEach(m=>{m.hp=m.hpMax=Math.round(m.hpMax*1.3);});return s;},
+ def:()=>{const s=B(no);s.members.forEach(m=>{m.tough=Math.round(m.tough*1.3);m.def=m.tough;});return s;},
+ spd:()=>{const s=B(no);s.members.forEach(m=>{m.speed+=25;});return s;},
+};
+const arms=(n,plus,rar='N')=>()=>{const s=setup(no);const f=['spear','bell','axe','greatsword','fan','gauntlet','sword','katana','flute','hammer','whip','scythe'];
+ const field=s.party.members.length,all=f.slice(0,field*n);const A=Q.beatQuestNormalizeArms({items:all.map((form,i)=>({uid:'a'+i,form,rarity:rar,tier:1,plus,dup:0}))}),W={};s.party.members.forEach((m,i)=>{W[Q.beatQuestMemberKey(m)]=Array.from({length:4},(_,k)=>k<n&&all[i+k*field]?`a${i+k*field}`:null);});
+ return start(no,{party:s.party,equip:{gear:{items:[]},loadout:{},arms:A,armWield:W,armSlots:n}});};
+Object.assign(V,{w1:arms(1,0),w2:arms(2,0),w3:arms(3,0),w4:arms(4,0),w3p5:arms(3,5),w3L:arms(3,5,'L')});
+
+let sd=+jobs*7919+13;const rr=()=>{sd=(sd*1103515245+12345)%2147483648;return sd/2147483648;};const pick=(a)=>a[Math.floor(rr()*a.length)];
+const FORMS=Object.keys(Q.BEAT_QUEST_ARM_ROLES),SP=['Mocchi','Tiger','Suezo','Golem','Pixie','Ham','Plant','Undine'];
+for(let c=0;c<8;c++){const ep=pick([4,6,8]),lv=pick([4,6,8,10,14,18]),n=pick([1,2,3,4]),rar=pick(['N','N','U','R']),plus=pick([0,0,3,5,8]),tilt=pick(['','atk','def','','']);
+ const sps=[];while(sps.length<3){const x=pick(SP);if(!sps.includes(x))sps.push(x);}let exp=0;for(let l=1;l<lv;l++)exp+=Q.beatQuestExpToNext(l);
+ const party={members:sps.map(sp=>({sp,exp})),bank:{},techs:{}},items=[],W={};party.members.forEach((m,i)=>{W[Q.beatQuestMemberKey(m)]=Array.from({length:4},(_,k)=>{if(k>=n)return null;const u='a'+i+'_'+k;items.push({uid:u,form:pick(FORMS),rarity:rar,tier:1,plus,dup:0});return u;});});
+ const mk=()=>{const s=start(ep,{party,equip:{gear:{items:[]},loadout:{},arms:Q.beatQuestNormalizeArms({items}),armWield:W,armSlots:n}});for(const m of s.members){if(tilt==='atk')for(const k of['pow','wise','atk'])m[k]=Math.round(m[k]*1.4);if(tilt==='def'){m.tough=Math.round(m.tough*1.5);m.hpMax=m.hp=Math.round(m.hpMax*1.3);}}return s;};
+ const s=mk(),P=s.members.reduce((a,m)=>{const g=Object.values(m.wt||{}).map(t=>t.power/Q.BEAT_QUEST_ARM_ROLES[t.form].power);return a+Math.sqrt(O(m)*S(m))*Math.pow(m.speed/50,.1)*(.83+g.reduce((x,v)=>x+.17+.335*(v-1),0));},0);
+ console.log(JSON.stringify({ep,lv,n,rar,plus,tilt,sps:sps.join('/'),forms:items.map(x=>x.form).join(' '),T:Math.round(T(s)),P:Math.round(P),lam:process.env.NOLAM?0:+lam(mk).toFixed(3)}));}
