@@ -46,6 +46,12 @@ const CHANGELOG = [
     ],
   },
   {
+    date: "2026-12-26 04:51", type:'update', group:'ui', minor:true, title:'ダンジョンなどの背景を描き直しました', status:'new',
+    items:[
+      'ダンジョンの初級・中級、助手ライフのMFバトルカードの部屋、モンヒロサクセスのマスモンボックスの背景が、細かく描きこんだ絵になりました。',
+    ],
+  },
+  {
     date: "2026-12-26 03:18", type:'fix', group:'assistant', minor:true, title:'ききのツインテールの、ちぎれた毛先を直しました', status:'new',
     items:[
       'ききのツインテールの絵で、髪の毛先がちぎれて見えていたのを直しました。',
