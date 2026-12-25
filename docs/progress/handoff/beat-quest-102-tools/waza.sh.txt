@@ -1,0 +1,5 @@
+#!/bin/bash
+# waza.sh 写しの名前 [大きさ] … 相棒3体の全部の技と、第1〜10話のボスの技を、時計を止めて撮る(3組同時)。1つの技 = 12コマ
+W=${KIT_OUT:?}; export SITE=$W/snap-$1 NODE_PATH=$(npm root -g); z=${2:-844x390}; T=$(cd "$(dirname "$0")" && pwd)/toru.js; AT="-500,-300,-90,0,40,80,130,200,300,450,650,900"; o=$W/waza/$z; mkdir -p "$o"
+one(){ timeout 900 node "$T" --steps --dpr 2 --size "$z" --at "$AT" --out "$o" "$@" > "$o/log-$(echo "$*" | tr ' ,' '__').txt" 2>&1; echo "終わり $* コード$? $(tail -1 "$o/log-$(echo "$*" | tr ' ,' '__').txt")"; }
+for a in "--ally Mocchi --n 99" "--ally Tiger --n 99" "--ally Suezo --n 99" "--eps 1,2,3 --n 99" "--eps 4,5,6 --n 99" "--eps 7,8 --n 99" "--eps 9,10 --n 99"; do while [ "$(jobs -rp | wc -l)" -ge "${JOBS:-3}" ]; do wait -n; done; one $a & done; wait

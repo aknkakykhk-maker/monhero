@@ -1,0 +1,4 @@
+#!/bin/bash
+# ato.sh 写しの名前 保存(state-*.json) 大きさ… … 第1章の後の画面(装備・防具・合体技・修行・クエストバトル・開き直し)。1つの大きさ 約3分
+W=${KIT_OUT:?}; SNAP=$W/snap-$1; st=$2; shift 2; export NODE_PATH=$(npm root -g)
+for z in "$@"; do o=$W/ato/$z; mkdir -p "$o"; (cd "$SNAP" && timeout 900 node tools/mode/beat-quest-after-clear.js --trial --state "$st" --size "$z" --out "$o" --jobs 2 > "$o/log.txt" 2>&1); echo "終わり $z NG $(grep -c '★NG' "$o/log.txt")"; grep '★NG' "$o/log.txt" | head -5; done
