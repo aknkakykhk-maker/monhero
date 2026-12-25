@@ -49,7 +49,8 @@ const msxFxPose = (str, q) => {
   const L = msxFxKeys(str); let i = 0; while (i < L.length - 1 && q >= L[i + 1].t) i++; const a = L[i], b = L[i + 1]; if (!b || q <= a.t) return a;
   const u = (q - a.t) / (b.t - a.t), k = b.e === 'i' ? u * u * u : b.e === 'o' ? msxO3(u) : b.e === 'l' ? u : msxEz(u), o = { f: u > 0.5 ? b.f : a.f }; for (const n of ['x', 'd', 'y', 'r', 'w', 'h', 's', 'v', 'a']) o[n] = msxLp(a[n], b[n], k); return o;
 };
-const msxFxBodyOf = (o, d, reach, z) => { const y = Math.cos(o.v * MSX_FX_TAU), sx = Math.abs(y) < 0.1 ? 0.1 * (y < 0 ? -1 : 1) : y; return { x: d * (o.x * reach + o.d * z), y: -o.y * z, r: d * o.r, sx: o.w * sx, sy: o.h, spin: d * o.s * MSX_FX_TAU, a: o.a, fl: o.f ? 1 : 0 }; };
+// min = 横を向いた時の、いちばん細い幅(ビートクエストの敵の技は 0.5 = 紙のように薄くしない)
+const msxFxBodyOf = (o, d, reach, z, min = 0.1) => { const y = Math.cos(o.v * MSX_FX_TAU), sx = Math.abs(y) < min ? min * (y < 0 ? -1 : 1) : y; return { x: d * (o.x * reach + o.d * z), y: -o.y * z, r: d * o.r, sx: o.w * sx, sy: o.h, spin: d * o.s * MSX_FX_TAU, a: o.a, fl: o.f ? 1 : 0 }; };
 
 // ---- 体の動き。返す値 = { x, y ずれ / r 傾き(足もとが軸)/ sx, sy 伸び縮み / spin 体の真ん中を軸に回る / a 濃さ / fl 向きを返す } ----
 //   ranged = その場から出す技(カメラが撃つ側 → 受ける側と動く)
@@ -249,10 +250,10 @@ const msxFxShow = (I) => {
   const lead = row.k ? Math.min(1, Math.max(0.2, (I.hit - I.cut - 20) / Math.max(1, -msxFxKeys(row.k)[0].t))) : 1, tail = row.k ? Math.min(1, Math.max(0.45, (I.total - I.hit) / (row.len || 1050))) : 1, stop = row.k && !evade ? (row.stop != null ? row.stop : [70, 85, 105, 125][rank > 3 ? 3 : rank - 1]) * tail * (I.res === 'guard' ? 0.6 : 1) : 0, TW = row.k && row.time && !evade ? row.time : null, twF = TW ? Math.min(1, (I.hit - I.cut - 20) / -TW[0][1]) : 1, twB = TW ? Math.min(1, (I.total - I.hit) / TW[TW.length - 1][1]) : 1, tw = (v, a, b) => { let i = 0; while (i < TW.length - 2 && v >= TW[i + 1][a]) i++; const A = TW[i], B9 = TW[i + 1]; return A[b] + (v - A[a]) * (B9[b] - A[b]) / (B9[a] - A[a]); }, // row.time = [[振り付けの時刻, 本当の時刻], …]。所々で止めたり間を取ったりする技(速い所の速さは変えずに、間だけ足す)
     cq = (t) => { const q = t - I.hit; if (TW) return tw(q / (q < 0 ? twF : twB), 1, 0); return q < 0 ? q / lead : (q < stop ? q * 0.1 : q - stop * 0.9) / tail; }, inv = (m) => (TW ? tw(m, 0, 1) * (m < 0 ? twF : twB) : m <= 0 ? m * lead : m * tail + stop * 0.9), // 当たった瞬間は stop の間ほとんど止まる
     ct = (t) => I.hit + cq(t);
-  const move = row.k ? (t) => msxFxBodyOf(msxFxPose(row.k, t - I.hit), I.d, S.reachX, I.ah) : (MSX_FX_BODY[row.b] || MSX_FX_BODY.dash)(S); S.pose = move; if (row.k) S.R0 = I.hit - (row.rel || 150);
+  const move = row.k ? (t) => msxFxBodyOf(msxFxPose(row.k, t - I.hit), I.d, S.reachX, I.ah, row.thick) : (MSX_FX_BODY[row.b] || MSX_FX_BODY.dash)(S); S.pose = move; if (row.k) S.R0 = I.hit - (row.rel || 150);
   S.pt = (t, fx, fy) => { const o = move(t), f = o.fl ? -1 : 1, x = S.d * f * fx * S.aw * (o.sx || 1), y = -fy * S.ah * (o.sy || 1), r = o.r || 0; return [S.ax + (o.x || 0) + x * Math.cos(r) - y * Math.sin(r), S.G + (o.y || 0) + x * Math.sin(r) + y * Math.cos(r)]; };
   const byArm = (k) => { const M = row[`${k}Arm`], H = M && S.arm && S.arm.hold; return (H && H.tech && ((I.W < I.H && M[`${H.form}T`]) || M[H.form])) || row[k]; }, rxOf = () => byArm('rx'); // rxArm・camArm … 装備した武器の種類ごとの、相手の動き・カメラ(ビートクエストだけ)。名前の後ろに T を付けると、縦画面の時だけ使う
-  S.rx = (q) => (row.rx && I.res === 'hit' ? msxFxBodyOf(msxFxPose(rxOf(), q), I.d, 0, I.th) : { x: 0, y: 0, sx: 1, sy: 1 }); // 相手の体のずれ(部品が付いていく時に使う)。守った時・よけた時は、舞台が振り付けどおりに動かさないので、ずれ無し
+  S.rx = (q) => (row.rx && I.res === 'hit' ? msxFxBodyOf(msxFxPose(rxOf(), q), I.d, 0, I.th, row.thick) : { x: 0, y: 0, sx: 1, sy: 1 }); // 相手の体のずれ(部品が付いていく時に使う)。守った時・よけた時は、舞台が振り付けどおりに動かさないので、ずれ無し
   // 口・目・手の場所: 立ち絵の中の場所が、いまの傾きと伸び縮みでどこにあるか
   S.at = (t, w) => { const o = move(t), [fx, fy] = (w === 'h' ? sp.h : w === 'e' ? sp.e : sp.m) || sp.m, f = o.fl ? -1 : 1, x = S.d * f * fx * S.aw * (o.sx || 1), y = -fy * S.ah * (o.sy || 1), r = o.r || 0; return [S.ax + (o.x || 0) + x * Math.cos(r) - y * Math.sin(r), S.G + (o.y || 0) + x * Math.sin(r) + y * Math.cos(r)]; };
   S.star = !!row.star; S.ht = row.ht || 'blow'; S.stop = stop; S.landed = (q) => !evade && !(I.fin && q > 260); // 当たりの絵を出してよいか(よけられた時・とどめで飛んだ後は出さない)
