@@ -5,7 +5,7 @@ const assert=require('assert/strict'), fs=require('fs'), path=require('path'), v
 const ROOT=path.resolve(__dirname,'../..'), read=p=>fs.readFileSync(path.join(ROOT,p),'utf8'), part=p=>read('monster-hero/src/parts/'+p+'.jsx');
 const s=part('80-screen-rhythm-quest'), pick=(src,a,b)=>{assert(src.includes(a)&&src.includes(b));return src.slice(src.indexOf(a),src.indexOf(b,src.indexOf(a)));};
 const ally=read('monster-hero/data/ally-monsters.js'), names=[...new Set(ally.match(/\b[A-Z][A-Z0-9_]*_(?:IMG|ICON|FACE_ICON|URL)\b/g)||[])];
-const ctx={console};vm.createContext(ctx);
+const ctx={console,__mhBeatQuestFull:true};vm.createContext(ctx); // 全部入りの形で見る。体験版の形は下の1つと beat-quest-trial-check.js
 vm.runInContext([
   names.map(n=>'var '+n+" = '"+n+"';").join('\n'),ally,read('monster-hero/data/assistant-masmon-techs.js'),
   part('39-beat-quest'),part('39-beat-quest-turn'),part('39-beat-quest-weapon'),part('39-beat-quest-arm'),part('39-beat-quest-farm'), part('39-beat-quest-arm-can'), part('39-beat-quest-auto'),part('39-beat-quest-ex'),part('39-beat-quest-combo'),pick(part('39-beat-quest-starter'),'const BEAT_QUEST_STARTER_KEY','const beatQuestStarterCast'),
