@@ -72,7 +72,7 @@ const BEAT_QUEST_HOLD = {
   // 立ち絵の座標 → 画面の場所(その子が元の場所に立っている時)
   at(S, X, Y) { const [l, t, w, h] = this.box, k = S.ah / h; return [S.ax - S.d * (X - l - w / 2) * k, S.G + (Y - t - h) * k]; },
   // 立っている時の握る所(立ち絵の座標)
-  hold0() { const K = this.K, R = this.rest; if (K.how === 'hand') { const a = Math.PI - R.a * Math.PI / 180, l = Math.hypot(K.H[0] - K.S[0], K.H[1] - K.S[1]); return [K.S[0] + Math.cos(a) * l, K.S[1] + Math.sin(a) * l]; } if (K.how === 'tail') return beatQuestGripAt(beatQuestGripTail(K, -R.w), K.hold).slice(0, 2); return K.how === 'mouth' ? K.M : R.C || K.C; },
+  hold0() { const K = this.K, R = this.rest; if (K.how === 'hand') { const a = Math.PI - R.a * Math.PI / 180, l = Math.hypot(K.H[0] - K.S[0], K.H[1] - K.S[1]); return [K.S[0] + Math.cos(a) * l, K.S[1] + Math.sin(a) * l]; } if (K.how === 'tail') { const [x, y] = beatQuestGripAt(beatQuestGripTail(K, -R.w), K.hold); return [x, y - K.lift]; } return K.how === 'mouth' ? K.M : R.C || K.C; },
   // 体の技: 始まりに武器を足もとへ置き、元の場所へ戻ってから拾う。振り付けの k の a0 / a1(立ち絵が消える・戻る時刻)に合わせて、舞台が毎コマ呼ぶ
   span(row) { if (this.row !== row) { this.row = row; const L = msxFxKeys(row.k || '0'), i = L.findIndex((x) => x.a != null && x.a < 0.5), j = L.findIndex((x, n) => n > i && x.a > 0.5); this.T = i < 0 ? null : [L[i].t, j < 0 ? 1e9 : L[j].t]; } return this.T; },
   LAY: 230, LIFT: [30, 210],
