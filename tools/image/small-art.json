@@ -545,34 +545,6 @@
   "h": 800,
   "where": "事件簿のドラの顔(Android の軽い表示だけ)"
  },
- "images/story-bg/bq_field_gate.jpg": {
-  "src": "7712a418a683dd86",
-  "out": "images/small-art/story-bg/bq_field_gate.jpg",
-  "w": 720,
-  "h": 720,
-  "where": "ビートクエストの物語の地図の地・地図の札・修行の場「城門の外の草原」"
- },
- "images/story-bg/bq_windmill_hill.jpg": {
-  "src": "9f7d2bae47f40c7c",
-  "out": "images/small-art/story-bg/bq_windmill_hill.jpg",
-  "w": 240,
-  "h": 240,
-  "where": "ビートクエストの地図の修行の場(40〜56px で出す)"
- },
- "images/story-bg/bq_wheat_maze.jpg": {
-  "src": "8a24ff74fe7b7331",
-  "out": "images/small-art/story-bg/bq_wheat_maze.jpg",
-  "w": 240,
-  "h": 240,
-  "where": "ビートクエストの地図の修行の場(40〜56px で出す)"
- },
- "images/story-bg/bq_whisper_cave.jpg": {
-  "src": "53771df903dbb626",
-  "out": "images/small-art/story-bg/bq_whisper_cave.jpg",
-  "w": 240,
-  "h": 240,
-  "where": "ビートクエストの地図の修行の場(40〜56px で出す)"
- },
  "images/story-bg/bq2_map_harbor.jpg": {
   "src": "48551dca3a843eeb",
   "out": "images/small-art/story-bg/bq2_map_harbor.jpg",
@@ -1188,5 +1160,33 @@
   "w": 384,
   "h": 384,
   "where": "マーケットのアイコンの札(新しい見た目)"
+ },
+ "images/story-bg/bq_windmill_hill.webp": {
+  "src": "b7b58ac13a27213f",
+  "out": "images/small-art/story-bg/bq_windmill_hill.webp",
+  "w": 240,
+  "h": 240,
+  "where": "ビートクエストの地図の修行の場(40〜56px で出す)"
+ },
+ "images/story-bg/bq_field_gate.webp": {
+  "src": "6c43bec842efad51",
+  "out": "images/small-art/story-bg/bq_field_gate.webp",
+  "w": 720,
+  "h": 720,
+  "where": "ビートクエストの物語の地図の地・地図の札・修行の場「城門の外の草原」"
+ },
+ "images/story-bg/bq_wheat_maze.webp": {
+  "src": "1230774ed2934683",
+  "out": "images/small-art/story-bg/bq_wheat_maze.webp",
+  "w": 240,
+  "h": 240,
+  "where": "ビートクエストの地図の修行の場(40〜56px で出す)"
+ },
+ "images/story-bg/bq_whisper_cave.webp": {
+  "src": "96b3045424bdcd66",
+  "out": "images/small-art/story-bg/bq_whisper_cave.webp",
+  "w": 240,
+  "h": 240,
+  "where": "ビートクエストの地図の修行の場(40〜56px で出す)"
  }
 }
