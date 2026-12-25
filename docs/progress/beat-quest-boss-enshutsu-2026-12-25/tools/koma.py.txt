@@ -1,0 +1,10 @@
+# koma.py 出力 列 幅 フォルダ から まで(コマ・当たりから) : 続きのコマを全部並べる
+import sys,json
+from PIL import Image,ImageDraw,ImageFont
+o,k,W,d,a,b=sys.argv[1:7];k,W,a,b=int(k),int(W),int(a),int(b);h=round(json.load(open(d+'/info.json'))['hit']/33.34);F=ImageFont.truetype('/usr/share/fonts/truetype/wqy/wqy-zenhei.ttc',20);L=[]
+import os
+for i in [i for i in range(a,b+1) if os.path.exists(f'{d}/{h+i:05d}.jpg')]:
+    m=Image.open(f'{d}/{h+i:05d}.jpg');m=m.resize((W,round(W*m.height/m.width)),Image.LANCZOS);ImageDraw.Draw(m).text((6,m.height-26),f'{i*33/1000:+.2f}秒',font=F,fill='yellow',stroke_width=3,stroke_fill='black');L.append(m)
+H=L[0].height;M=Image.new('RGB',(k*(W+4),-(-len(L)//k)*(H+4)))
+for j,m in enumerate(L):M.paste(m,(j%k*(W+4),j//k*(H+4)))
+M.save(o,quality=86);print(M.size)
