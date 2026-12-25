@@ -1,0 +1,13 @@
+# stk.py 出力 列 "フォルダ/番号:技:ms,…" … 並べ
+import sys,json,os
+from PIL import Image,ImageDraw
+S='/tmp/claude-0/s/794495209623/scratchpad/';C=int(sys.argv[2]);W=1700//C;R=[]
+for a in sys.argv[3:]:
+    d,q=a.split(':');p=S+d+'/';n=os.listdir(p)[0];I=json.load(open(p+n+'/info.json'));ims=[]
+    for v in q.split(','):
+        v=int(v);im=Image.open(p+n+f"/{min(I['frames']-1,max(0,round((I['hit']+v)/33.333))):05d}.jpg").convert('RGB');im=im.resize((W,round(im.height*W/im.width)),Image.LANCZOS);ImageDraw.Draw(im).text((4,im.height-14),f'{v}',fill='#ff0');ims.append(im)
+    for i in range(0,len(ims),C): R.append(ims[i:i+C])
+h=R[0][0].height;o=Image.new('RGB',(C*(W+3),len(R)*(h+3)))
+for y,r in enumerate(R):
+    for x,im in enumerate(r):o.paste(im,(x*(W+3),y*(h+3)))
+o.save(sys.argv[1],quality=86);print(o.size)

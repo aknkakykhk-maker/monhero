@@ -160,18 +160,20 @@ Object.assign(BEAT_QUEST_AURA_KINDS, {
       K.add(c, () => { const e = msxEnv(k, 60, 860, 90, 220), py = y - z * 0.62; msxPic(c, 'orb', x, py, z * 0.6, 0.26 * e, 0, 1, 1, C[2]); msxPic(c, 'aqGlint', x, py, z * 0.42 * msxHop(k, 60, 260), 1, 0.2, 1, 1, '#fffbe0'); msxPic(c, 'aqGlint', x - S * z * 0.24, y - z * 0.86, z * 0.34 * msxHop(k, 20, 220), 1, 0.4, 1, 1, '#ffffff'); });
     },
   },
-  // 守りの幕(次の1回): 楽譜の頁が渦を巻いて隊の前にならび、つながって1枚の光の幕になる
+  // 守りの幕(次の1回): 楽譜の頁が、隊の頭の上で渦を巻き、相手の側へならんで、つながって1枚の光の幕になる(顔の前は通さない)
   wall: {
     at: 420, stop: 80, end: 1160, team: true, tex: ['aqPage', 'aqGlint', 'aqRing'], col: ['#5a3cff', '#c0b4ff', '#ffffff'],
     se: [[20, 'mb-p-paper', -8], [120, 'mb-p-gust', -14], [260, 'mb-p-card-fan', -9], [420, 'mb-p-ring-metal', -9], [424, 'bt2-b-magic', -9]],
     pose: (p, q, i) => beatQuestAuraHop(p, q - 420 - i * 30, 6),
     back() {},
     front(c, o, q, V, i) {
-      const K = beatQuestAuraKit, H = K.H, h = o.h, C = this.col, k = q - 420; if (q < 0) return; if (k > 0) V.body(o.id, 0.3 * msxDec(k, 0, 260), '!#dcd4ff'); if (i) return; // 幕は隊に1枚
-      const T = [V.sd, ...V.mates].map((m) => V.at(m)), cx = T.reduce((s, t) => s + t.x, 0) / T.length, S = V.sd[0] === 'A' ? 1 : -1, half = Math.max(h * 1.15, (Math.max(...T.map((t) => t.x)) - Math.min(...T.map((t) => t.x))) * 0.62 + h * 0.25), out = 1 - msxPr(q, 900, 240), base = V.G + h * 0.08, top = h * 1.5;
-      const N = 9, at = (f) => [cx + S * 8 + (f - 0.5) * 2 * half, base - Math.sin(Math.PI * f) * h * -0.12]; if (k > 0) K.add(c, () => { for (let j = 0; j < 12; j++) { const a = at(j / 12), b = at((j + 1) / 12), g = 0.5 + 0.3 * msxDec(k, 0, 240) + 0.1 * Math.sin(q / 70 + j); msxStrip(c, [[(a[0] + b[0]) / 2, a[1]], [(a[0] + b[0]) / 2, a[1] - top * msxO3(k / 130)]], (b[0] - a[0]) * 1.8, (b[0] - a[0]) * 1.8, 'halo', 0.55 * g * out, 0.02, C[0]); } });
-      for (let j = 0; j < N; j++) { const u = msxEz(msxPr(q, 20 + j * 18, 330)), f = (j + 0.5) / N, [bx, by] = at(f), an = j * 1.4 + (1 - u) * 5, R = h * 1.7 * (1 - u), y1 = by - h * (0.62 + 0.1 * Math.sin(q / 170 + j)); if (u > 0) msxPic(c, 'aqPage', msxLp(cx + Math.cos(an) * R, bx, u), msxLp(base - h * 0.7 + Math.sin(an) * R * 0.5, y1, u), h * 0.62 * (0.7 + 0.3 * u), msxCl(u * 3) * out * 0.8, (1 - u) * (3 + H(j) * 4), Math.max(0.2, Math.abs(Math.cos((1 - u) * 7 + (f - 0.5) * 0.7))), 1); }
-      if (k > 0) { K.add(c, () => { const P = Array.from({ length: 13 }, (_, j) => { const a = at(j / 12); return [a[0], a[1] - h * 0.95]; }), Q = Array.from({ length: 13 }, (_, j) => at(j / 12)); for (const L of [P, Q]) msxStrip(c, L, h * 0.1, h * 0.1, 'halo', out, out, C[1]); const v = msxPr(k, 40, 330); if (v < 1) { const a = at(v); msxPic(c, 'orb', a[0], a[1] - h * 0.5, h * 1.3, 0.9 * Math.sin(Math.PI * v), 0, 0.4, 1, C[2]); } }); K.burst(c, cx, base - h * 0.6, k, h * 0.42, C[0], C[1], 9, 1); K.add(c, () => K.motes(c, k, 12, { k: 'aqGlint', x: cx, y: base - h * 0.4, w: half * 2, v: h * 0.8, sp: 0.7, life: 760, lag: 240, s: h * 0.14, c: [C[2], C[1]], sd: 6 })); }
+      const K = beatQuestAuraKit, H = K.H, C = this.col, k = q - 420; if (q < 0) return; if (k > 0) V.body(o.id, 0.3 * msxDec(k, 0, 260), '!#dcd4ff'); if (i) return; // 幕は隊に1枚
+      const T = [V.sd, ...V.mates].map((m) => V.at(m)), h = Math.max(...T.map((t) => t.h)), S = V.sd[0] === 'A' ? 1 : -1, cx = T.reduce((s, t) => s + t.x, 0) / T.length, edge = Math.max(...T.map((t) => S * t.x + t.w * 0.42)) * S, X = edge + S * h * 0.46, out = 1 - msxPr(q, 900, 240), base = V.G + h * 0.10;
+      // 3列 x 3段。奥の列ほど上・手前の列ほど下(ななめに立てた壁)
+      const at = (col, y) => [X + S * (col - 1) * h * 0.27, base - h * 0.10 * (2 - col) - y * h * 1.30];
+      if (k > 0) K.add(c, () => { for (let j = 0; j < 3; j++) { const a = at(j, 0), g = 0.5 + 0.3 * msxDec(k, 0, 240) + 0.1 * Math.sin(q / 70 + j), b = at(j, 1.05 * msxO3(k / 130)); msxStrip(c, [a, b], h * 0.44, h * 0.44, 'halo', 0.75 * g * out, 0.20 * out, C[0]); } });
+      for (let n = 0; n < 9; n++) { const j = n % 3, r = Math.floor(n / 3), u = msxEz(msxPr(q, 20 + n * 18, 330)), [bx, by] = at(j, 0.16 + 0.32 * r + 0.012 * Math.sin(q / 170 + n)), an = n * 0.7 + (1 - u) * 5, R = h * 1.15; if (u > 0) msxPic(c, 'aqPage', msxLp(cx + Math.cos(an) * R, bx, u), msxLp(base - h * 1.55 + Math.sin(an) * R * 0.22, by, u) - Math.sin(Math.PI * u) * h * 0.25, h * 0.46 * (0.8 + 0.2 * u), msxCl(u * 3) * out * 0.92, (1 - u) * (3 + H(n) * 4) - S * 0.10 * u, Math.max(0.2, Math.abs(Math.cos((1 - u) * 7))), 1); }
+      if (k > 0) { K.add(c, () => { for (const y of [0, 1]) msxStrip(c, [at(-0.35, y), at(1, y), at(2.35, y)], h * 0.12, h * 0.12, 'halo', out, out, C[1]); const v = msxPr(k, 40, 330); if (v < 1) { const a = at(1, v); msxPic(c, 'orb', a[0], a[1], h * 1.1, 0.9 * Math.sin(Math.PI * v), 0, 1, 0.4, C[2]); } }); K.burst(c, X, base - h * 0.65, k, h * 0.42, C[0], C[1], 9, 1); K.add(c, () => K.motes(c, k, 12, { k: 'aqGlint', x: X, y: base - h * 0.4, w: h, v: h * 0.8, sp: 0.7, life: 760, lag: 240, s: h * 0.14, c: [C[2], C[1]], sd: 6 })); }
     },
   },
   // ガッツ: 太鼓を3つ打つように輪が広がり、打つたびに火の玉が仲間の胸へ飛びこむ
