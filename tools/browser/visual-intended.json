@@ -1,11 +1,4 @@
 {
  "note": "撮り比べの「意図した違い」の控え。社長が写真で OK した見た目の変更だけを、その PR の間だけ1画面・1サイズずつ書く。main に入ったら消す。書き方は docs/rules/BUILD_CHECKS.md",
- "entries": [
-  {"scene": "life-top", "size": "tate", "maxRate": 1.2, "reason": "家の、カード部屋へ出かけた助手の部屋の背景(宿の絵)を、描きこんだ新しい絵に替えた", "ok": "r1223-900"},
-  {"scene": "life-top", "size": "yoko", "maxRate": 1.2, "reason": "家の、カード部屋へ出かけた助手の部屋の背景(宿の絵)を、描きこんだ新しい絵に替えた", "ok": "r1223-900"},
-  {"scene": "life-top", "size": "pc", "maxRate": 2, "reason": "家の、カード部屋へ出かけた助手の部屋の背景(宿の絵)を、描きこんだ新しい絵に替えた", "ok": "r1223-900"},
-  {"scene": "life-town", "size": "tate", "maxRate": 1.2, "reason": "町の「MFバトルカード」の札の背景(宿の絵)を、描きこんだ新しい絵に替えた", "ok": "r1223-900"},
-  {"scene": "life-town", "size": "yoko", "maxRate": 1.2, "reason": "町の「MFバトルカード」の札の背景(宿の絵)を、描きこんだ新しい絵に替えた", "ok": "r1223-900"},
-  {"scene": "life-town", "size": "pc", "maxRate": 2, "reason": "町の「MFバトルカード」の札の背景(宿の絵)を、描きこんだ新しい絵に替えた", "ok": "r1223-900"}
- ]
+ "entries": []
 }
