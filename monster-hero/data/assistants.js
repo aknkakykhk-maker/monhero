@@ -12674,7 +12674,7 @@ const ASSISTANT_CARD_CUP_STORY = [
 const ASSISTANT_CARD_CUP_STORY_CALLS = { mua: 'ひめちん／もも／あつくん', kiki: 'みゅあちん／ももさん／あっくん', momosuke: 'みゅあねぇ／きゅうちゃん', dra: 'あっくん／ソラシド', kyuko: 'ももすけ／きゅうこちゃん', sorashido: 'きゅうこちゃん', atsu: 'きゅうこちゃん' };
 
 // ---------- ビートクエスト体験版の告知のお話(2026-12-15 社長「告知用ストーリーもほしい」→ 選択「広場の掲示板の案」) ----------
-// 案は docs/progress/beat-quest-trial-notice-2026-12-15/STORY.md の案A。公開の日(15時より前)に流れるので、日付は「今日の15時」の言い方にした。
+// 案は docs/progress/beat-quest-trial-notice-2026-12-15/STORY.md の案A。日時は書かず、遊べる3体と第1章を伝える(台詞は社長の OK・r1223-668)。
 // 差出人の書いていないポスター(第1章の冒頭の小包と同じ謎の空気)。中身は知らないまま読むだけ。第2章より先・敵・タクトの正体は出さない。
 // 一枚絵は告知ポスター(breeder.js の STORY_SCENE_IMAGES.bq_trial_notice)。社長「告知を出してから15時にあけて」で、公開の印に結び付けず先に流す
 const ASSISTANT_BEAT_QUEST_TRIAL_NOTICE = [
@@ -12682,13 +12682,13 @@ const ASSISTANT_BEAT_QUEST_TRIAL_NOTICE = [
   { who:'mua',       e:'surprise', t:'え、なにこれ！ 昨日まで無かったよね！？' },
   { band:true, still:'bq_trial_notice', fxText:'金色の題字「BEAT QUEST」。その下に「消えた音を、取り戻せ。」', holdMs:1800 },
   { who:'kiki',      e:'normal',   still:'bq_trial_notice', t:'ビートクエスト……モンヒロビートの、新しい遊びみたいでつね' },
-  { who:'momosuke',  e:'excited',  still:'bq_trial_notice', t:'見て見て！ モッチーとライガーとピクシーが、冒険に出るって顔してる！！♡' },
+  { who:'momosuke',  e:'excited',  still:'bq_trial_notice', t:'見て見て！ みんな、冒険に出るって顔してる！！♡' },
   { who:'sorashido', e:'normal',   still:'bq_trial_notice', t:'光る道が、草原の向こうへつながってますね・・・！ 叩いて進む冒険でしょうか' },
   { who:'atsu',      e:'happy',    atsu:'with', still:'bq_trial_notice', t:'てか、空の黒い影なに？ 目だけ光ってんだけど笑' },
   { who:'erubin',    e:'troubled', t:'……ポスター、誰が貼ったんだろう。名前、どこにも書いてないね' },
   { who:'mua',       e:'happy',    t:'わかんないけど、まぢで楽しそうぢゃん！ 3体連れて冒険とか、ぜったい行くｗ' },
-  { who:'kiki',      e:'surprise', still:'bq_trial_notice', t:'下の帯に、日付が書いてありまつ……今日でつ！ 体験版は今日の15時から、第1章まで遊べるそうでつ' },
-  { who:'momosuke',  e:'wink',     t:'ももも冒険したい〜！ 15時まで、たくさん叩いて練習しとこ♡' },
+  { who:'kiki',      e:'surprise', still:'bq_trial_notice', t:'下の帯に、体験版って書いてありまつ！ 遊べるのは、モッチー・ライガー・スエゾーの3体と、第1章だそうでつ' },
+  { who:'momosuke',  e:'wink',     t:'ももも冒険したい〜！ 相棒、だれにしよっかな♡' },
   { who:'kiki',      e:'happy',    t:'くわしいことは、更新情報でお知らせしまつ。みなさん、お楽しみに〜♪' },
 ];
 // ---------- モンヒロビート本オープン(2026-11-07 社長「本オープン用のストーリーも必要」) ----------

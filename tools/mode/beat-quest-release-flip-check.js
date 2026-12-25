@@ -46,7 +46,8 @@ const OLD = { mh_beat_quest_party_v1: '{"members":[{"sp":"Mocchi","exp":1200},{"
 const SEEDS = {
   off: () => {}, fresh: () => {},
   old: (old) => { if (sessionStorage.getItem('mh_check_seeded')) return; for (const [k, v] of Object.entries(old)) localStorage.setItem(k, v); },
-  cleared: () => { if (sessionStorage.getItem('mh_check_seeded')) return; localStorage.setItem('mh_beat_quest_starter_v2', JSON.stringify({ v: 1, pick: 'Mocchi', joined: ['Tiger', 'Suezo'] })); localStorage.setItem('mh_beat_quest_story_v2', JSON.stringify({ v: 1, started: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10], cleared: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10] })); },
+  cleared: () => { if (sessionStorage.getItem('mh_check_seeded')) return; localStorage.setItem('mh_beat_quest_starter_v2', JSON.stringify({ v: 1, pick: 'Mocchi', joined: ['Tiger', 'Suezo'] })); localStorage.setItem('mh_beat_quest_story_v2', JSON.stringify({ v: 1, started: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10], cleared: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10] }));
+    localStorage.setItem('mh_beat_quest_weapons_v3', JSON.stringify({ v: 3, items: [{ uid: 'c1', form: 'spear', rarity: 'N', tier: 1, plus: 0, dup: 0 }], keep: [], gifts: [] })); }, // クエストバトルは、武器を1本持つと開く
 };
 (async () => {
   let chromium;
@@ -136,7 +137,7 @@ const SEEDS = {
           const can = await page.evaluate(() => (typeof beatQuestStoryEpisode === 'function' ? !!beatQuestStoryEpisode(11) : 'no-fn'));
           check(`${tag}: 第11話は物語の表から引けない(出発できない)`, can === false, String(can));
           await shot('map');
-          if (await tap('[data-beat-quest-lap-open]')) { check(`${tag}: クリアした話の画面に、ビートラッシュが無い`, (await has('[data-beat-quest-lap-go]')) && !(await has('[data-beat-quest-rush-go]'))); await clickText('地図へ'); await page.waitForTimeout(600); }
+          { const lap = await tap('[data-beat-quest-lap-open]'); check(`${tag}: 地図に「クエストバトル」のボタンがある`, lap); check(`${tag}: クリアした話の画面に、ビートラッシュが無い`, (await has('[data-beat-quest-lap-go]')) && !(await has('[data-beat-quest-rush-go]'))); await clickText('地図へ'); await page.waitForTimeout(600); }
           await clickText('クエストへ'); await waitFor('[data-rhythm-hub]');
           check(`${tag}: 地図から戻ると入口(今週のボスの画面が出ない)`, (await has('[data-rhythm-hub]')) && !(await has('[data-beat-quest-boss]')));
         }
