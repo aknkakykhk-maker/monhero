@@ -2330,8 +2330,8 @@ const BeatQuestGearSheet = ({ st, onClose }) => {
               return <BeatQuestGearCard key={it.uid} base={BEAT_QUEST_GEAR_BY_ID[it.base]} on={!discard && mine[part] === it.uid} owner={ownerOf(it.uid)} drop={discard && !worn && !it.lock} onClick={() => { if (discard) { if (!worn) void beatQuestDiscardGear(it.uid); return; } void beatQuestEquip(key, part, mine[part] === it.uid ? null : it.uid); }} />;
             })}
           </div>
-        ) : <p className="cnt"><small>この枠の装備はまだ無い。クエストの戦利品で手に入る</small></p>}
-        <p className="cnt">持ち物 {st.gear.items.length} / {BEAT_QUEST_GEAR_MAX}<small>{discard ? '押すと捨てる(付けている物は捨てない)' : ''}</small></p>
+        ) : <p className="cnt"><small>この枠の装備は、まだありません。クエストの戦利品で手に入ります。</small></p>}
+        <p className="cnt">持ち物 {st.gear.items.length} / {BEAT_QUEST_GEAR_MAX}<small>{discard ? '押すと捨てます(付けている物は捨てません)' : ''}</small></p>
         <PlateButton thin tone={discard ? 'danger' : undefined} data-beat-quest-discard onClick={() => setDiscard(!discard)}>{discard ? '捨てるのをやめる' : '捨てる物を選ぶ'}</PlateButton>
       </div>
     </ModalSheet>
@@ -2421,7 +2421,7 @@ const BeatQuestTechInfo = ({ t, sp, lv, on, full, onToggle }) => {
         {fx.map((e, k) => (
           <React.Fragment key={e.id}><dt>{k === 0 ? `効果${t.from === 'weapon' ? `(${beatQuestFxRarityName(t)})` : ''}` : ''}</dt><dd><i className={`mhqb-fxc${e.side === 'foe' ? ' foe' : ''}`}>{e.s}</i><b className="num">{beatQuestFxNumText(e)}</b>{e.turns ? `${e.turns}ラウンド・` : ''}{e.text}</dd></React.Fragment>
         ))}
-        <dt>熟練</dt><dd>{t.from === 'weapon' ? <><b className="dots">{'●'.repeat(fx.length ? fx[0].mastery : 0)}{'○'.repeat(5 - (fx.length ? fx[0].mastery : 0))}</b>うまく叩くと効果が強くなる</> : <><b>—</b>武器のわざだけ強くなる</>}</dd>
+        <dt>熟練</dt><dd>{t.from === 'weapon' ? <><b className="dots">{'●'.repeat(fx.length ? fx[0].mastery : 0)}{'○'.repeat(5 - (fx.length ? fx[0].mastery : 0))}</b>うまく叩くと効果が強くなります</> : <><b>—</b>武器の技だけ強くなります</>}</dd>
         <dt>ランク{rank}</dt><dd>{BEAT_QUEST_RANK_TEXT[rank] || ''}</dd>
       </dl>
       <PlateButton thin data-beat-quest-tech-toggle disabled={(sel && on.length <= 1) || (!sel && full)} onClick={() => onToggle(t)}>{label}</PlateButton>
@@ -2480,7 +2480,7 @@ const BeatQuestTechSheet = ({ party, equip = null, onClose }) => {
           {lost.map((t) => (
             <button key={`lost-${t.id}`} type="button" className="mhqb-tech lost" disabled>
               <b>{t.name}<em className="wp lost">使えない</em></b>
-              <small><i>{`ランク${beatQuestTechRank(t)}`}</i><span>武器から覚えるわざ</span></small>
+              <small><i>{`ランク${beatQuestTechRank(t)}`}</i><span>武器から覚える技</span></small>
             </button>
           ))}
         </div>
@@ -2552,7 +2552,7 @@ const BeatQuestBattleEffect = ({ info, b }) => {
   const pct = (x) => `${Math.round(x * 100)}%`;
   const isBoss = beatQuestFoeIsBoss(b.foe);
   const R = BEAT_QUEST_FX_RULE;
-  const side = info.mode === 'support' ? '敵の攻撃は防御せずに受ける' : '';
+  const side = info.mode === 'support' ? '敵の攻撃は防御せずに受けます' : '';
   const supportRows = {
     heal: ['ライフ回復', `生きている味方のライフをそれぞれ最大${pct(support.heal)}回復`],
     guts: ['ガッツ回復', `生きている味方のガッツをそれぞれ最大${support.guts}回復`],
@@ -2562,10 +2562,10 @@ const BeatQuestBattleEffect = ({ info, b }) => {
     wind: ['素早さアップ', `生きている味方の素早さが最大${support.wind}上がる・${BEAT_QUEST_TECH_FX.first.turns}ラウンド`],
   };
   if (!m) return mode === 'guard' ? <>
-    <p className="nm">防御</p><p>この攻撃を叩いた成績に応じて防ぐ。</p>
-    {fp ? <p>{fp.target === 'all' ? '生きている味方全員' : b.members[fp.aim] ? allyName(b.members[fp.aim]) : '味方'}が対象。ダメージの目安：{fp.lo}（成績85%）／{fp.v}（防御なし）{fp.target === 'all' ? '・1体あたりの平均' : ''}。</p> : null}
-  </> : <><p className="nm">何もしない</p><p>このターンに、生きている味方のライフとガッツを最大値の{pct(BEAT_QUEST_IDLE.hp)}と{pct(BEAT_QUEST_IDLE.guts)}ずつ回復。敵の攻撃は防御せずに受ける。</p></>;
-  if (!t) return <><p className="nm">ガッツをためる</p><p>このターンは攻撃せず、{allyName(m)}のガッツを最大{BEAT_QUEST_GUTS_REST}回復。</p></>;
+    <p className="nm">防御</p><p>この攻撃を、叩いた成績に応じて防ぎます。</p>
+    {fp ? <p>{fp.target === 'all' ? '生きている味方全員' : b.members[fp.aim] ? allyName(b.members[fp.aim]) : '味方'}が対象です。ダメージの目安：{fp.lo}（成績85%）／{fp.v}（防御なし）{fp.target === 'all' ? '・1体あたりの平均' : ''}。</p> : null}
+  </> : <><p className="nm">何もしない</p><p>このターンに、生きている味方のライフとガッツを最大値の{pct(BEAT_QUEST_IDLE.hp)}と{pct(BEAT_QUEST_IDLE.guts)}ずつ回復します。敵の攻撃は防御せずに受けます。</p></>;
+  if (!t) return <><p className="nm">ガッツをためる</p><p>このターンは攻撃せず、{allyName(m)}のガッツを最大{BEAT_QUEST_GUTS_REST}回復します。</p></>;
 
   // 癒しの花による置き換えでは、技の追加効果をかける処理に入らない。
   const replaced = !sup && mode === 'ally' && m.fx && m.fx.healer;
@@ -2573,12 +2573,12 @@ const BeatQuestBattleEffect = ({ info, b }) => {
     <p className="nm">{t.name}</p>
     <p>{allyName(m)}・ガッツ {beatQuestTechCost(t)}</p>
     {side ? <p>{side}。</p> : null}
-    {sup && supportRows[sup] ? <p><b>{supportRows[sup][0]}：</b>{supportRows[sup][1]}。回復量や強さは成績で変わる。{mode === 'ally' ? ' 攻める番では敵にもダメージ。' : ''}</p>
-      : replaced ? <p>「癒しの花」により、攻撃の代わりに生きている味方のライフが回復。技の追加効果は発生しない。</p>
+    {sup && supportRows[sup] ? <p><b>{supportRows[sup][0]}：</b>{supportRows[sup][1]}。回復量や強さは成績で変わります。{mode === 'ally' ? ' 攻める番では敵にもダメージを与えます。' : ''}</p>
+      : replaced ? <p>「癒しの花」により、攻撃の代わりに生きている味方のライフが回復します。技の追加効果は発生しません。</p>
       : <p>対象：{b.foe.name}。{pred && !pred.heal ? `ダメージ予測 ${pred.lo.toLocaleString()}〜${pred.hi.toLocaleString()}（成績85%以上）。` : ''}</p>}
     {!sup && !replaced && beatQuestHabitText(t.habit) ? <p><b>技の型：{BEAT_QUEST_HABIT_NAME[t.habit] || 'なし'}。</b> {beatQuestHabitText(t.habit)}。</p> : null}
     {!replaced && fx.length ? <>
-      <p><b>追加効果</b>：成績{pct(R.at)}以上で発生。続く長さは下の説明。</p>
+      <p><b>追加効果</b>：成績{pct(R.at)}以上で発生します。続く長さは下の説明のとおりです。</p>
       <ul>{fx.map((e) => {
         const weak = e.id === 'elWeak', bossEffect = e.side === 'foe' && isBoss;
         const value = bossEffect && !weak ? Math.round(e.v * R.bossMul * 10) / 10 : e.v;
@@ -2587,12 +2587,12 @@ const BeatQuestBattleEffect = ({ info, b }) => {
         const turns = rawTurns ? span(rawTurns) : 0, long = rawTurns ? span(rawTurns + 1) : 0;
         const unit = BEAT_QUEST_FX_BY_FOE_TURN.includes(e.id) ? '回の敵の行動' : 'ラウンド';
         const target = e.side === 'foe' ? b.foe.name : e.side === 'ally' || (e.id === 'first' && t.role === 'wind') ? '生きている味方全員' : allyName(m);
-        if (e.id === 'slow' && bossEffect) return <li key={e.id}><b>{e.name}：このボスには効かない</b><span>ボスの素早さと行動順は変わらない。</span></li>;
+        if (e.id === 'slow' && bossEffect) return <li key={e.id}><b>{e.name}：このボスには効きません</b><span>ボスの素早さと行動順は変わりません。</span></li>;
         const desc = e.id === 'para' && bossEffect ? '敵の攻撃が弱まる（行動の順は変わらない）'
           : e.text.replace(/体力/g, 'ライフ');
         return <li key={e.id}><b>{e.name}：{!weak ? `${value}${e.u}` : '相性1段'}{turns ? `・${turns}${unit}` : '・その場のみ'}</b><span>対象：{target}。{desc}。{long > turns ? ` 成績${pct(R.longAt)}以上では${long}${unit}。` : ''}</span></li>;
       })}</ul>
-      {fx.some((e) => (e.turns || e.id === 'elWeak') && !BEAT_QUEST_FX_BY_FOE_TURN.includes(e.id) && !(isBoss && e.id === 'slow')) ? <p>1ラウンドは全員の番がひと回りするまで。</p> : null}
+      {fx.some((e) => (e.turns || e.id === 'elWeak') && !BEAT_QUEST_FX_BY_FOE_TURN.includes(e.id) && !(isBoss && e.id === 'slow')) ? <p>1ラウンドは、全員の番がひと回りするまでです。</p> : null}
     </> : !replaced ? <p>追加効果なし。</p> : null}
   </>;
 };
@@ -3026,7 +3026,7 @@ const BeatQuestBattle = ({ st, onBack, onPlay, onLapMap = null }) => {
     if (r && r.ok) return;
     // 撃てなかった時は、必ず訳を出す(ミハリの指摘)
     exFresh.current = false; const cur = BEAT_QUEST_STORE.get().battle, left = cur ? beatQuestExReady(cur) : [];
-    setExWhy(exOn.every((i) => left.includes(i)) ? '記録を保存できず、撃てませんでした。もう一度お試しください' : '戦いの様子が変わったので、撃てませんでした。選び直してください');
+    setExWhy(exOn.every((i) => left.includes(i)) ? '記録を保存できず、撃てませんでした。もう一度お試しください。' : '戦いの様子が変わったので、撃てませんでした。選び直してください。');
   };
   const diffId = BEAT_QUEST_TIER_DIFF[b.tier] || 'HARD';
   const difficulty = typeof RHYTHM_PLAY_DIFFICULTIES !== 'undefined' ? RHYTHM_PLAY_DIFFICULTIES.find((d) => d.id === diffId) : null; // HELL は5難易度の外の表
@@ -3134,7 +3134,7 @@ const BeatQuestBattle = ({ st, onBack, onPlay, onLapMap = null }) => {
     <div className="bqv-panel">
         {b.over && run && Array.isArray(run.drop) && run.drop.length && !run.dropTaken ? (<>
           <h3 data-beat-quest-over>{b.over === 'win' ? `${b.foe.name} 撃破!${b.foe.kind === 'mimic' ? ' 宝箱が開いた' : ''}` : b.over === 'time' ? `${b.foe.name}に逃げられた(${BEAT_QUEST_BOSS_ROUNDS}ターン)` : `パーティが倒れた(${run.step + 1}戦目)`}</h3>
-          <p className="mhqb-num">{full ? `持ち物がいっぱい(${BEAT_QUEST_GEAR_MAX})。捨ててから受け取る` : '戦利品を1つ選ぶ'}</p>
+          <p className="mhqb-num">{full ? `持ち物がいっぱい(${BEAT_QUEST_GEAR_MAX})です。捨ててから受け取ってください。` : '戦利品を1つ選ぶ'}</p>
           <div data-beat-quest-drops className={beatQuestPolishMode() === 'new' ? 'bqp-loot' : 'mhqb-drops'}>
             {run.drop.map((id) => (beatQuestPolishMode() === 'new' ? <BeatQuestLootCard key={id} id={id} run={run} fresh={beatQuestIsWeaponDrop(id) && beatQuestWeaponFresh(st, id)} off={beatQuestIsWeaponDrop(id) ? wFull : full} onClick={() => { void beatQuestTakeDrop(id); }} /> : beatQuestIsWeaponDrop(id)
               ? <BeatQuestWeaponDropCard key={id} id={id} fresh={beatQuestWeaponFresh(st, id)} off={wFull} onClick={() => { if (!wFull) void beatQuestTakeDrop(id); }} />
@@ -3150,7 +3150,7 @@ const BeatQuestBattle = ({ st, onBack, onPlay, onLapMap = null }) => {
           <PlateButton data-beat-quest-next onClick={beatQuestRunGo}>立ち向かう ▶</PlateButton>
         </>) : b.over && run && !run.ended ? (<>
           <h3 data-beat-quest-over>{b.foe.name} 撃破!</h3>
-          <p className="mhqb-num">{run.dropTaken && beatQuestDropName(run.dropTaken) ? `${beatQuestDropName(run.dropTaken)}を手に入れた・` : ''}経験値 +{run.gained}・次の戦いの前にライフが少し戻る</p>
+          <p className="mhqb-num">{run.dropTaken && beatQuestDropName(run.dropTaken) ? `${beatQuestDropName(run.dropTaken)}を手に入れた・` : ''}経験値 +{run.gained}・次の戦いの前にライフが少し戻ります</p>
           <PlateButton data-beat-quest-next onClick={beatQuestRunGo}>次の戦いへ ▶</PlateButton>
         </>) : b.over ? (<>
           <h3 data-beat-quest-over>{b.over === 'win' ? `${b.foe.name} 撃破! ${run && run.train ? '修行完了' : 'クエストクリア'}` : b.over === 'time' ? `${b.foe.name}に逃げられた(${BEAT_QUEST_BOSS_ROUNDS}ターン)` : `パーティが倒れた(${run ? run.step + 1 : 1}戦目)`}</h3>
@@ -3175,7 +3175,7 @@ const BeatQuestBattle = ({ st, onBack, onPlay, onLapMap = null }) => {
             <button type="button" data-beat-quest-rest-pick className="bqv-tech rest" aria-pressed={resting} onClick={() => setPick(restK)}>
               <b><em>ガッツをためる</em></b>
               <small>ガッツ +{BEAT_QUEST_GUTS_REST}・<em>演奏なし</em></small>
-              <small className="ds">このターンは攻撃しない</small>
+              <small className="ds">このターンは攻撃しません</small>
             </button>
           </div>
           <div className={`bqv-options${lapUi.lap ? ' bqq-3' : ''}`}>
