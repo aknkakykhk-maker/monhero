@@ -242,7 +242,7 @@
 | bq61-trip-loops | ビークエくん61 | claude/beat-quest-trip-loops-20261225 | 20ca6ffcaebc90b430b8cc79b6c38a8fdaa66b2a | 2026-12-25 08:37 | 2026-12-25 09:30 | マージ済み | [#10811](https://github.com/aknkakykhk-maker/monhero/pull/10811) | CI 全部成功。公開の印は切。写真は窓口 OK 済み。ミハリはマージの後。マージ係へ渡した【自動: 束 #10813 に入った】【自動: 先端が main に入っている】 |
 | dye-png-worker | オチナイくん5 | claude/dye-png-worker-20261225 | dd0d8f69575721b04214a72a12afcc5f5dabfc21 | 2026-12-25 09:30 | 2026-12-25 10:02 | 保留 | [#10819](https://github.com/aknkakykhk-maker/monhero/pull/10819) | マスモン150体の一覧で画面が固まる件の原因を調べている(検査機で再現) |
 | r1223-607 | ナヅケくん | claude/beat-quest-combo-rename-20261225 | 03c7991da295b27d7a7cbd1a71e1f7c918ad9b7b | 2026-12-25 09:34 | 2026-12-25 09:34 | 準備済み | 未作成 | 合体技の名前を5つ替える。手元の検査453本OK。見た目は社長の写真OK待ち |
-| art-inbox-rules | シクミくん5 | claude/art-inbox-rules | d282ce483935e04760add4c7ffd3ae4f3092c3cb | 2026-12-25 09:37 | 2026-12-25 09:51 | 保留 | [#10816](https://github.com/aknkakykhk-maker/monhero/pull/10816) | CI 全部成功・ミハリくん20 OK(d282ce483)。画面と動きの変わりなし【自動: 束 #10823 に入った】 |
+| art-inbox-rules | シクミくん5 | claude/art-inbox-rules | d282ce483935e04760add4c7ffd3ae4f3092c3cb | 2026-12-25 09:37 | 2026-12-25 09:51 | マージ済み | [#10816](https://github.com/aknkakykhk-maker/monhero/pull/10816) | CI 全部成功・ミハリくん20 OK(d282ce483)。画面と動きの変わりなし【自動: 束 #10823 に入った】【自動: 先端が main に入っている】 |
 | friend-handoff-20261225 | トモくん | claude/friend-handoff-1225 | 4d0c574b011bf2e6b67bbd64bbe2fd71b7e5fb63 | 2026-12-25 10:04 | 2026-12-25 10:04 | 準備済み | [#10825](https://github.com/aknkakykhk-maker/monhero/pull/10825) | 引き継ぎメモ1枚だけ(資料・画面とデータは変わらない)。CI 待ち |
 
 ## 12月22日朝の切り替えに備えた控え（コーデックス12）
