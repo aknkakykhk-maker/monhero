@@ -3841,9 +3841,9 @@ const BeatQuestRunResult = ({ st, story, firstMode, onMap, onGear }) => {
   const earlyBossGearHint = !won && kind === 'story' && run.story >= 9 && run.firstClear === true && !run.replayPlan && !pending.length && onGear && !noGear;
   const lossHint = noTrainingYet
     ? (pending.length ? '戦利品を確認してから、もう一度' : onGear && !noGear ? '装備を見直してから、もう一度' : 'もう一度戦ってみよう')
-    : earlyBossGearHint ? '拾った防具やお守りは、装備の空いている枠に付けられます。かけらがあれば武器も強化できます。'
+    : earlyBossGearHint ? '拾った防具やお守りは、|装備の空いている枠に|付けられます。|かけらがあれば|武器も強化できます。'
     : kind === 'train' ? (noGear ? '修行の Lv を下げてから、もう一度' : '修行の Lv を下げるか、装備を見直してから、もう一度')
-      : noGear ? '修行の場で Lv を上げてから、もう一度' : '修行の場で Lv を上げるか、装備を見直してから、もう一度';
+      : noGear ? '修行の場で Lv を上げてから、もう一度' : '修行の場で Lv を上げるか、|装備を見直してから、|もう一度';
   // 舞台と経験値の欄は、このクエストを戦った3体のまま出す(「パーティに入れてみる」で入れ替えても変えない)
   //   3体そろうまでは、相棒と仲間になった子だけ(戦いに出た隊・beatQuestFieldParty)。戦利品の見比べも同じ隊で出す
   const [fought] = React.useState(() => beatQuestFieldParty(st.party, st.starter).members);
@@ -3996,7 +3996,7 @@ const BeatQuestRunResult = ({ st, story, firstMode, onMap, onGear }) => {
           <BeatQuestPickSheet slot={0} st={st} party={st.party} weapon={swap} onClose={()=>setSwap(null)}
             onDone={m=>{setJoined(m.sp);setSwap(null);}}/>
         ) : null}
-        {!won ? <p className="next" data-beat-quest-result-next>{lossHint}</p> : null}
+        {!won ? <p className="next" data-beat-quest-result-next>{beatQuestUnlockText(lossHint)}</p> : null}
         </div>
       </div>
       <div className="mhbq-ft">
@@ -4097,6 +4097,8 @@ const BEAT_QUEST_RESULT_CSS = `
 .mhbq-result .flip .face small{color:var(--bqr-muted);font-size:10px;font-weight:700;line-height:1.2;overflow-wrap:anywhere}
 .mhbq-result .flip .face em{font-style:normal;font-size:10px;line-height:1.15;font-weight:900;color:var(--bqr-muted)}
 .mhbq-result .flip:not(:disabled):active .in{transform:translateY(2px)}
+.mhbq-result .next>span{white-space:nowrap}
+@media(max-width:345px){html .mhbq-result .mhbq-ft .mhg-plate[data-beat-quest-close]{padding-inline:4px;font-size:13px;white-space:nowrap}}
 .mhbq-result .next{order:6;margin:0;padding:5px 9px;border-image:url('images/ui/beat-quest-battle/battle-foe-note.png') 24 fill / 9px / 0 stretch;background:#e1cda1;font-size:11px;line-height:1.3;font-weight:800;text-align:center}
 .mhbq-result .mhbq-ft{flex:none;position:relative;padding-top:4px;padding-bottom:calc(5px + var(--mh-sa-bottom,0px));padding-inline:max(8px,var(--mh-sa-left,0px)) max(8px,var(--mh-sa-right,0px));background:#3e2c1d}
 .mhbq-result :is(.mhbq-ft,.tryin) .mhg-plate,.mhbq-swap button{min-width:44px;min-height:44px;padding:4px 8px;border:0 solid transparent;border-radius:0;background:#53402c;border-image:url('images/ui/beat-quest-battle/battle-btn.png') 28 fill / 12px / 0 stretch;color:#fff2d3;font-size:13px;font-weight:900;box-shadow:none;text-shadow:none;touch-action:manipulation}
