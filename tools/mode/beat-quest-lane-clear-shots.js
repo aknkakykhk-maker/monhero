@@ -72,7 +72,7 @@ const MEASURE = (sel) => {
         const page = await ctx.newPage();
         const errors = []; page.on('pageerror', (e) => errors.push(String(e)));
         await page.route(/supabase\.co|functions\/v1/, (route) => route.fulfill({ status: 200, contentType: 'application/json', body: '[]' }));
-        await page.addInitScript(() => {
+        await page.addInitScript(() => { window.__mhBeatQuestFull = true; }); await page.addInitScript(() => {
           if (sessionStorage.getItem('mh_check_seeded')) return;
           const put = (k, v) => localStorage.setItem(k, JSON.stringify(v));
           put('mh_breeder_name', '検査ブリーダー'); put('mh_breeder_icon', 'Mocchi'); put('mh_onboarded', true); put('mh_tutorial_seen_v1', true);

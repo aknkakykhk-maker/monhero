@@ -149,7 +149,7 @@ const SEED_ARMS = (mode) => {
     const page = await browser.newPage({ viewport: { width: W, height: H }, deviceScaleFactor: 2, hasTouch: true, isMobile: true });
     page.on('pageerror', (e) => errors.push(`${tag} ${String((e && e.message) || e).slice(0, 200)}`));
     await page.route(/supabase\.co/, (r) => r.abort());
-    await page.addInitScript(INIT); await page.addInitScript(SEED); if (ARMS) await page.addInitScript(SEED_ARMS, ARMS); if (ALL_WEAPONS) await page.addInitScript(SEED_ALL_WEAPONS, TIERS); if (LONG_NAMES) await page.addInitScript(SEED_LONG_NAMES); if (KIKI) await page.addInitScript(SEED_KIKI); if (ARMOR) await page.addInitScript(SEED_ARMOR, ARMOR);
+    await page.addInitScript(() => { window.__mhBeatQuestFull = true; }); await page.addInitScript(INIT); await page.addInitScript(SEED); if (ARMS) await page.addInitScript(SEED_ARMS, ARMS); if (ALL_WEAPONS) await page.addInitScript(SEED_ALL_WEAPONS, TIERS); if (LONG_NAMES) await page.addInitScript(SEED_LONG_NAMES); if (KIKI) await page.addInitScript(SEED_KIKI); if (ARMOR) await page.addInitScript(SEED_ARMOR, ARMOR);
     const closeOverlays = async () => {
       for (let i = 0; i < 24; i++) {
         const closed = await page.evaluate(() => {

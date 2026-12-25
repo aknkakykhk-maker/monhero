@@ -96,7 +96,7 @@ const beatQuestCraftPay = (s, needs, make) => {
   const left = beatQuestMatsAdd(s.farm.mats, Object.fromEntries(needs.filter((n) => n.id !== 'shard').map((n) => [n.id, n.need])), -1), farm = beatQuestShardPay(s, needs.reduce((n, x) => n + (x.id === 'shard' ? x.need : 0), 0), { ...s.farm, mats: left });
   return farm ? { arms: { ...s.arms, items: [...s.arms.items, make()] }, farm } : null;
 };
-const beatQuestCraft = (s, form, rarity, uid) => beatQuestCraftPay(s, beatQuestCraftNeeds(s, form, rarity), () => beatQuestArmDress({ uid, form, rarity, tier: beatQuestArmRank(form, rarity), plus: 0, dup: 0, ...(rarity === 'L' ? { lock: true } : {}), isNew: true }));
+const beatQuestCraft = (s, form, rarity, uid) => !beatQuestTrialFormOk(form) ? null : beatQuestCraftPay(s, beatQuestCraftNeeds(s, form, rarity), () => beatQuestArmDress({ uid, form, rarity, tier: beatQuestArmRank(form, rarity), plus: 0, dup: 0, ...(rarity === 'L' ? { lock: true } : {}), isNew: true }));
 // 素材で重ねる(同じ種類の武器が無い時)。{ arms, farm } か null
 const beatQuestFuseByLoot = (s, uid) => {
   const w = s.armOk && s.farmOk ? s.arms.items.find((x) => x.uid === uid) : null, ids = w && BEAT_QUEST_MAT_SETS[beatQuestFormSet(w.form)];
