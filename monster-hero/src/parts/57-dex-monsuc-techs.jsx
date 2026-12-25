@@ -65,7 +65,11 @@ const DEX_MONSUC_CSS = `
 .dxm-tiles button[aria-pressed=true] .dxm-pic{outline:3px solid #fde047}.dxm-tiles button[aria-pressed=true]{color:#fde047}
 .dxm-tiles small{width:calc(100% + 4px);margin:0 -2px;min-height:28px;font-size:10px;line-height:14px;font-weight:700;letter-spacing:-.04em;text-align:center}.dxm-tiles small.tight{letter-spacing:-.08em}
 [data-dex-skill-stage] .dxm-foe{position:absolute;right:6px;top:6px;z-index:3;margin:0;transition:opacity .15s}[data-dex-skill-stage] .dxm-foe.tiny{right:2px;top:2px;height:26px;padding:0 7px}[data-dex-skill-stage] .dxm-foe.tiny::before{inset:-9px -2px}[data-dex-skill-stage] .dxm-foe.hush{opacity:0;pointer-events:none}[data-dex-skill-stage] .dxm-foe .dxm-face{width:24px;height:24px;margin-left:-3px}
-.dxm-face{flex:none;display:block;border-radius:999px;overflow:hidden;background:#0f1f1a}.dxm-face>*{width:100%;height:100%;object-fit:cover;display:block}
+.dxm-face{flex:none;display:block;border-radius:999px;overflow:hidden;background:#8fa99c}/* 黒い子(モノリス・ザン・イルミネ)が沈まない明るさ */
+/* 続きの印(2026-12-25 r1223-815): 列の右に続きがある間だけ出す。押すと次へ送る。絵の高さの真ん中・絵の外の余白に置き、技の絵と名前に重ねない。横画面は右に置き場所を取る */
+.dxm-rail{position:relative;flex:none;min-width:0}
+.dxm-next{position:absolute;right:-8px;top:4px;width:16px;height:64px;padding:0;border:0;background:none;-webkit-tap-highlight-color:transparent}
+.dxm-next svg{display:block;width:12px;height:20px;margin:auto 0 auto 3px}.dxm-next:active svg{transform:translateX(2px)}.dxm-face>*{width:100%;height:100%;object-fit:cover;display:block}
 .dxm-foes{display:grid;grid-template-columns:repeat(auto-fill,minmax(76px,1fr));gap:8px}
 .dxm-foes button{min-width:0;display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 0 6px;border:2px solid #a98a4e55;border-radius:12px;background:#0f1f1a;color:#fff6dc;-webkit-tap-highlight-color:transparent}
 .dxm-foes .dxm-face{width:52px;height:52px}.dxm-foes small{font-size:11px;line-height:14px;white-space:nowrap;font-weight:700;text-align:center;letter-spacing:-.04em}.dxm-foes small.long{font-size:10px}
@@ -75,7 +79,7 @@ const DEX_MONSUC_CSS = `
 .dxm-venues button{min-width:0;padding:0 0 6px;border:2px solid #a98a4e55;border-radius:12px;overflow:hidden;background:#0f1f1a;color:#fff6dc;-webkit-tap-highlight-color:transparent}
 .dxm-venues img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;margin-bottom:6px}.dxm-venues small{display:block;font-size:11px;line-height:14px;font-weight:700;white-space:nowrap;letter-spacing:-.04em}
 .dxm-venues button[aria-pressed=true]{border-color:#fde047;color:#fde047}
-@media(max-width:359px){.dxm-meta{letter-spacing:-.05em}.dxm-learn{letter-spacing:-.08em}.dxm-line b{font-size:16px}.dxm-name{font-size:16px}.dxm-gr{margin-top:4px;padding:6px 0 4px}.dxm-gr b{font-size:16px}.dxm-learn{margin-top:4px;font-size:11px}.dxm-learn.long{line-height:1.35;letter-spacing:-.08em}.dxm-name.long{font-size:13px}.dxm-tiles .dxm-pic{width:52px;height:52px}}
+@media(max-width:359px){.dxm-next{height:52px}.dxm-meta{letter-spacing:-.05em}.dxm-learn{letter-spacing:-.08em}.dxm-line b{font-size:16px}.dxm-name{font-size:16px}.dxm-gr{margin-top:4px;padding:6px 0 4px}.dxm-gr b{font-size:16px}.dxm-learn{margin-top:4px;font-size:11px}.dxm-learn.long{line-height:1.35;letter-spacing:-.08em}.dxm-name.long{font-size:13px}.dxm-tiles .dxm-pic{width:52px;height:52px}}
 @media(orientation:landscape) and (min-width:540px){
   [data-dex-skill-stage][data-dex-skill-seg]{grid-template-rows:auto auto minmax(0,1fr)}
   [data-dex-skill-stage][data-dex-skill-seg] .dxm-seg{grid-column:2;grid-row:2}
@@ -85,6 +89,7 @@ const DEX_MONSUC_CSS = `
   [data-dex-skill-stage][data-dex-skill-seg=success] [data-attack-preview-stage]{grid-row:1/4}
   [data-dex-skill-stage][data-dex-skill-seg=success]>.mh-screen-head.mh-screen-head{flex-wrap:nowrap}[data-dex-skill-stage][data-dex-skill-seg=success]>.mh-screen-head.mh-screen-head>div{flex-basis:auto}
   [data-dex-skill-stage] .dxm-line{grid-column:1;grid-row:4}
+  .dxm-rail.wide{padding-right:12px}.dxm-next{right:0;width:12px}.dxm-next svg{width:10px;margin:auto 0 auto 2px}
   .dxm-tiles button{flex-basis:max(76px,calc((100% - 12px)/4))}.dxm-venues{grid-template-columns:repeat(4,minmax(0,1fr))}
   .dxm-learn{font-size:11px}.dxm-learn.long{line-height:1.35}
   [data-dex-skill-stage] .dxm-side{grid-column:2;grid-row:3/5;min-height:0;margin-left:-2px;padding-left:2px;overflow-y:auto;overscroll-behavior:contain}
@@ -187,6 +192,11 @@ function DexMonsucTechsBody({ mon, colors, techs, seen }) {
     const by = b.left < a.left + pad ? b.left - a.left - pad : b.right > a.right - pad ? b.right - a.right + pad : 0;
     if (by) el.scrollLeft += by;
   }, [pick.id, size]);
+  // 列の右に続きがあるか(wide = 列が画面より長い / next = まだ右がある)
+  const [rail, setRail] = useState({ wide: false, next: false });
+  const seeRail = () => { const el = tilesRef.current; if (!el) return; const over = el.scrollWidth - el.clientWidth, wide = over > 4, next = wide && over - el.scrollLeft > 4; setRail((o) => (o.wide === wide && o.next === next ? o : { wide, next })); };
+  React.useLayoutEffect(seeRail, [pick.id, size, rail.wide]);
+  const goNext = () => { Audio_.se.tap(); const el = tilesRef.current; if (el) el.scrollTo({ left: el.scrollLeft + el.clientWidth * 0.75, behavior: 'smooth' }); };
   const goDist = (d) => { if (d === dist || !rows[d].length) return; Audio_.se.tap(); play(rows[d][0]); if (tilesRef.current) tilesRef.current.scrollLeft = 0; };
   const opt = msxFxStageOpt(), stageOn = !!opt && msxBoutOn() && live !== false && saved !== undefined && venueRaw !== undefined, foeMon = foes.find((m) => m.id === foe);
   const learn = dexMonsucLearn(pick, techs), [kindName, kc] = dexMonsucKind(pick), moved = msxTechMoveTxt(pick).replace(/\u200b/g, '');
@@ -203,10 +213,10 @@ function DexMonsucTechsBody({ mon, colors, techs, seen }) {
       {DEX_MONSUC_DIST.map(([n, c], d) => <button type="button" key={n} data-dex-monsuc-dist={d} aria-pressed={d === dist} disabled={!rows[d].length} style={{ '--dc': c }} onClick={() => goDist(d)}><b>{n}</b><small>{rows[d].length}技</small></button>)}
     </div>
     <div className="dxm-side">
-      <div ref={tilesRef} className="dxm-tiles mh-scroll" role="group" aria-label={`${MSA_DC_DIST[dist]}の技`}>
+      <div className={`dxm-rail${rail.wide ? ' wide' : ''}`}><div ref={tilesRef} onScroll={seeRail} className="dxm-tiles mh-scroll" role="group" aria-label={`${MSA_DC_DIST[dist]}の技`}>
         {rows[dist].map((t) => <button type="button" key={t.id} data-dex-monsuc-tech={t.id} aria-pressed={t.id === pick.id} style={{ '--kc': dexMonsucKind(t)[1] }} onClick={() => { Audio_.se.tap(); play(t); }}>
           <span className="dxm-pic"><MsxSkillArt t={t} uid="dexl"/></span><small className={dexMonsucNameParts(t.name).some((x) => [...x].length > 7) || [...t.name].length > 11 ? 'tight' : ''}>{dexMonsucNm(t.name)}</small></button>)}
-      </div>
+      </div>{rail.next && <button type="button" className="dxm-next" data-dex-monsuc-next aria-label="続きの技を見る" onClick={goNext}><svg viewBox="0 0 12 20" aria-hidden="true"><path d="M2 2 10 10 2 18Z" fill="#fde047" stroke="#0a0d0c" strokeWidth="2" strokeLinejoin="round"/></svg></button>}</div>
       <div className="dxm-card" data-dex-monsuc-card={pick.id} style={{ '--kc': kc }}>
         <div className="dxm-head"><span className={`dxm-name${[...pick.name].length > 11 ? ' long' : ''}`}>{dexMonsucNm(pick.name)}</span><b>{kindName}</b></div>
         <div className="dxm-meta">{[MSA_TECH_HABIT[pick.habit] ? MSA_TECH_HABIT[pick.habit][1] : '', moved].filter(Boolean).join('・') || '—'}</div>
