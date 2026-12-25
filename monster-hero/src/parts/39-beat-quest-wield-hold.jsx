@@ -9,6 +9,7 @@
 //   H.draw(c, S, x, y, w, { z, hz }) … 同じ物を、画面の座標で(体が平たくのびる技は、こちら)
 //   H.arm(c, V, { w, z, hz }) … 腕の折れ線 V(肩 → 手の先)の、手の所に付ける。w を書かなければ、腕の向きに合わせる
 //   H.seam(q) → 0〜1 … 始まりと終わりに、腕と武器を H.rest へ寄せる割合。null の間は体を描かない(立ち絵が出ている)
+//   H.spot(M0) → [x, y] … このコマで最後に描いた武器の、先のほうの場所。M0 = 描く前の行列([...c.M])。武器から音の輪を出す時など
 //   H.tip(x, y, w, z) → [x, y] … 武器の先の場所(当たる所・振った跡に使う)
 //   H.head(c, 姿勢の絵, w) … 横を向いたライガーの口。姿勢の絵 = beatQuestPowerPic(名前)(beatQuestRunPics が、頭の行列 hm とくわえる所 M を一緒に覚える)
 const BEAT_QUEST_HOLD = {
@@ -47,9 +48,10 @@ const BEAT_QUEST_HOLD = {
   bite(g, R, w = R.w) { g.save(); g.translate(...R.M); g.scale(-1, 1); g.rotate(w * Math.PI / 180); g.drawImage(R.wp.cv, R.wp.x, R.wp.y, R.wp.w, R.wp.h); g.restore(); g.drawImage(R.fang.cv, R.fang.x, R.fang.y, R.fang.w, R.fang.h); },
   key(n) { return `${this.pre}q${n}`; },
   one(c, n) { const p = this.L[n]; if (p) c.img(this.key(n), p[0], p[1], p[2], p[3]); },
-  put(c, x, y, w, { z = 1, hz = 1, hand = true } = {}) { c.save(); c.translate(x, y); c.scale(-z, z); c.rotate(w * Math.PI / 180); this.one(c, this.wear ? 'glove' : 'wp'); if (hand && this.L.fist) { c.scale(hz / z, hz / z); this.one(c, 'fist'); } c.restore(); },
+  put(c, x, y, w, { z = 1, hz = 1, hand = true } = {}) { c.save(); c.translate(x, y); c.scale(-z, z); c.rotate(w * Math.PI / 180); { const m = c.M, L = this.len * 0.62; this.last = [m[4] + m[0] * L, m[5] + m[1] * L]; } this.one(c, this.wear ? 'glove' : 'wp'); if (hand && this.L.fist) { c.scale(hz / z, hz / z); this.one(c, 'fist'); } c.restore(); },
   // 画面の座標で描く(体が平たくのびる技など、体の行列に乗せたくない時)。(x, y) = 握る所
   draw(c, S, x, y, w, o) { const k = S.ah / this.box[3]; c.save(); c.translate(x, y); c.scale(-S.d * k, k); this.put(c, 0, 0, w, o); c.restore(); },
+  spot([a, b, d, e, x, y]) { if (!this.last) return null; const u = this.last[0] - x, v = this.last[1] - y, D = a * e - b * d || 1; return [(u * e - v * d) / D, (v * a - u * b) / D]; },
   tip(x, y, w, z = 1) { const r = w * Math.PI / 180, L = this.len * z; return [x - Math.cos(r) * L, y + Math.sin(r) * L]; },
   // 腕の折れ線の終わり → [握る所x, y, 腕の向き(度)]。back … 手の先から、握る所までの戻し
   grip(V, hz = 1) { const n = V.length, [x, y] = V[n - 1], [a, b] = V[n - 2], L = Math.hypot(x - a, y - b) || 1, u = (x - a) / L, v = (y - b) / L, d = (this.wear ? 96 : 47) * hz; return [x - u * d, y - v * d, Math.atan2(v, -u) * 180 / Math.PI]; },
