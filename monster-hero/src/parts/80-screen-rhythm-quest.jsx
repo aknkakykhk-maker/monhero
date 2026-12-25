@@ -2999,6 +2999,19 @@ button.mhbh-boss{color:inherit;text-align:left;cursor:pointer}button.mhbh-boss:a
 .mhbh-mem:active{transform:translateY(3px)}
 .mhbh-mem .art{max-width:none;position:absolute;left:50%;bottom:74px;width:160%;height:calc(80% - 74px);transform:translateX(-50%);object-fit:contain;object-position:50% 100%;pointer-events:none;filter:drop-shadow(0 4px 0 rgba(0,0,0,.35))}
 .mhbh-mem .art[data-wield]{transform:translateX(calc(-50% / var(--wk)));transform-origin:50% 100%} /* 武器の分だけ大きい絵を、同じ体の大きさ・同じ足もとで出す */
+/* 武器を持つ時、縦の背の高い画面: まん中の1体を奥へ上げ、左の1体は武器の分だけ右へ。武器が、となりの顔と名前に重ならず、画面の端でも切れない */
+@media (orientation:portrait) and (min-height:601px) and (max-height:719px){
+ [data-rhythm-hub]:not(.mhbh-wide) .mhbh-party.armed .mhbh-mem .art{width:100%}
+ [data-rhythm-hub]:not(.mhbh-wide) .mhbh-party.armed .mhbh-mem:first-child .art{left:62%}
+}
+@media (orientation:portrait) and (min-height:720px){
+ [data-rhythm-hub]:not(.mhbh-wide) .mhbh-party.armed .mhbh-mem{z-index:1}
+ [data-rhythm-hub]:not(.mhbh-wide) .mhbh-party.armed .mhbh-mem.mid{z-index:0}
+ [data-rhythm-hub]:not(.mhbh-wide) .mhbh-party.armed .mhbh-mem:not(.mid) .art{height:calc(100% - 89px - 22vw)}
+ [data-rhythm-hub]:not(.mhbh-wide) .mhbh-party.armed .mhbh-mem:first-child .art{left:74%}
+ [data-rhythm-hub]:not(.mhbh-wide) .mhbh-party.armed .mhbh-mem:last-child .art{left:40%}
+ [data-rhythm-hub]:not(.mhbh-wide) .mhbh-party.armed .mhbh-mem.mid .art{width:125%;bottom:calc(88px + 24vw);height:calc(100% - 89px - 24vw)}
+}
 .mhbh-mem.mid{z-index:1}
 .mhbh-mem.mid .art{width:185%;height:calc(92% - 74px)}
 .mhbh-mem .sh{position:absolute;left:10%;right:10%;bottom:70px;height:16px;border-radius:50%;opacity:.7;box-shadow:inset 0 0 0 2px rgba(255,255,255,.7)}
@@ -3344,6 +3357,7 @@ const RhythmBeatHubScreen = ({ onBack, onQuest, onDungeon, onEndless }) => {
   const q = useBeatQuestStore(true);
   const [pickSlot, setPickSlot] = React.useState(null);
   const hubGear = beatQuestEquipOf(q, true); // 3体に持たせる武器
+  const hubArmed = typeof BEAT_QUEST_WIELD === 'object' && q.party.members.some((m) => BEAT_QUEST_WIELD.dress(m, hubGear) !== m);
   const hubLocked = beatQuestStarterLocked(q.starter), hubField = new Set(beatQuestFieldParty(q.party, q.starter).members);
   // 物語の進み具合(主役のボタンに「いまの話」を出す)。読めないときは話を出さない
   //   undefined … 読んでいる途中(初めての人の流れを決めるまで入口を描かない) / null … 読めなかった(入口をそのまま出す)
@@ -3391,7 +3405,7 @@ const RhythmBeatHubScreen = ({ onBack, onQuest, onDungeon, onEndless }) => {
             <img src={(song && song.artwork) || boss.img} alt="" draggable={false} />
             <span><small>今週のボスの曲</small><b>{boss.name}</b><em>{song ? song.displayName : ''}</em>{weak ? <i style={{ display: 'inline-flex', alignItems: 'center', gap: 4, background: '#1e1a36', color: '#e2e8f0' }}>弱点<BeatQuestElementIcon el={boss.weak} size={14} /></i> : null}</span>
           </button>
-          <div data-rhythm-hub-party className="mhbh-party">
+          <div data-rhythm-hub-party className={`mhbh-party${hubArmed ? ' armed' : ''}`}>
             {q.party.members.map((m, i) => {
               // 3体そろうまで(最初の相棒・12/14)は、まだ入っていない仲間を出さず、入れ替えも開かない
               if (!hubField.has(m)) return null;

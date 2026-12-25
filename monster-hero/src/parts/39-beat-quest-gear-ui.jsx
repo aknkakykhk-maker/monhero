@@ -251,7 +251,7 @@ const BEAT_QUEST_GEAR_CSS = `
 @media(max-width:340px){[data-beat-quest-gear="loadout"]>[data-beat-quest-gear-hero]:not(.short){flex-basis:100px}[data-beat-quest-gear="loadout"]>[data-beat-quest-gear-hero]:not(.short) .mon{height:62%}}
 .mhqg-hero .bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:brightness(.72) saturate(.95)}
 .mhqg-hero .mon::before{content:'';position:absolute;left:50%;bottom:-2%;width:min(46%,190px);height:14%;transform:translateX(-50%);background:radial-gradient(50% 50%,#04060ccc,#04060c55 60%,transparent)}
-.mhqg-hero .mon img[data-wield]{transform-origin:50% 100%}
+.mhqg-hero .mon img[data-wield]{transform-origin:50% 100%}.mhqg-hero .mon:has(img[data-wield]){padding-left:min(9%,36px)} /* 体の左に持つ武器が、左のボタンに隠れないように */
 .mhqg-hero .mon img{position:relative;filter:drop-shadow(-1px -1px 0 #e9f1ffb0) drop-shadow(2px 5px 4px #04060c99)}
 .mhqg-hero .mon{position:absolute;left:0;bottom:0;width:100%;height:92%;display:flex;align-items:flex-end;justify-content:center}
 .mhqg-hero .mon img,.mhqg-hero .mon canvas{max-width:100%;max-height:100%;object-fit:contain;object-position:center bottom}
