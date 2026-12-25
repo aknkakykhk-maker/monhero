@@ -6,7 +6,7 @@
 const RFL_MARKS = Object.freeze({ mua: 'bond', kiki: 'star', momosuke: 'note', dra: 'paw', atsu: 'crown', kyuko: 'note', sorashido: 'gem', erubin: 'attack' });
 // 行き先の絵(今ある絵だけ・人物の写っていない物。施設の看板の絵は人物が大きく、一緒にいる助手と見間違える)
 const RFL_PLACE_ART = Object.freeze({ cafe: 'images/story-bg/monhero_town.jpg', library: 'images/story-bg/bq2_bg_library.jpg', market: 'images/story-bg/bq_town_shop.jpg', clinic: 'images/story-bg/bq3_bg_island_inn.jpg',
-  home: 'images/story-bg/bq_room.jpg', battle: 'images/home-refresh/home/battle-scene.webp', studio: 'images/home-refresh/home/beat-scene.webp', cardroom: 'images/story-bg/bq_inn_room.jpg',
+  home: 'images/story-bg/bq_room.jpg', battle: 'images/home-refresh/home/battle-scene.webp', studio: 'images/home-refresh/home/beat-scene.webp', cardroom: 'images/story-bg/bq_inn_room.webp',
   ranch: 'images/story-bg/monsuc_farm.webp', temple: 'images/home/temple-altar.webp' });
 const rflPlaceArt = (place, look = 'noon') => {
   if (RFL_PLACE_ART[place]) return mhSmallArt(RFL_PLACE_ART[place]);
