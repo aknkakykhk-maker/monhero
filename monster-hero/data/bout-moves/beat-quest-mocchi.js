@@ -362,7 +362,7 @@
     se: [['jump', 'mb-p-leap-l', -6], ['swell', 'mb-p-breath-in-l', -6], ['press', 'mb-p-stomp', -4], ['press3', 'mb-p-crater', -3], ['press3', 'mb-p-crumble', -9], ['pop', 'mb-p-pop', -9], ['land', 'mb-p-thud', -10]] };
 
   // もっさまん: 画面の外まで跳んで、しーん。相手の足もとの影だけが大きくなり、場いっぱいの巨大なもちが、どごーん。最後にもうひと押し
-  OWN['もっさまん'] = { ...BASE.もっさまん, pw: 4, prep, sheets: ['hit'], marks: { ...BASE.もっさまん.marks, press: 0, press2: 520 },
+  OWN['もっさまん'] = { ...BASE.もっさまん, pw: 4, pull: (S) => { const a = S.th * 0.62 + S.ah * 2.12; return S.fin ? [[-330, 0], [-120, a], [60, a], [260, a * 0.85], [600, 0]] : [[-330, 0], [-120, a], [20, a * 0.98], [90, a * 0.76], [250, a * 0.80], [400, a * 0.96], [515, a * 0.95], [590, a * 0.62], [740, a * 0.62], [835, a * 0.86], [950, a * 0.80], [1090, 0]]; }, /* 横画面で頭が切れない所まで引く(r1223-720) */ prep, sheets: ['hit'], marks: { ...BASE.もっさまん.marks, press: 0, press2: 520 },
     p: [{ t: TEX.concat(HIT), b: (c, S, q) => { const u = msxPr(q, -560, 540); shade(c, S, 0.55 * msxEnv(q, -640, 1000, 300, 260)); if (u > 0 && q < 0) msxPic(c, 'shad', S.tx, S.G + 4, S.th * (0.15 + 1.0 * u * u), Math.min(1, u * 2), 0, 1.3, 1); dust(c, S, q + 698, S.ax, S.ah * 1.5, 1, 60); msxQuake(c, S.ax, S.G + 4, q + 698, S.ah * 1.1, 420); pressB(c, S, q, 5.4, 0.25); if (!S.fin) pressB(c, S, q - 520, 4.4);
         // 画面のはしまで割れる地面と、左右から立ち上がる土の壁
         if (q >= 0 && shown(S, q)) { msxQuake(c, S.tx, S.G + 10, q, S.th * 5.4, 980); for (const d of [-1, 1]) for (let i = 0; i < 3; i++) dust(c, S, q - 40 - i * 70, S.tx + d * S.th * (0.9 + 0.75 * i), S.th * (2.3 - 0.25 * i), 1, 96); } dust(c, S, q - 1002, S.ax, S.ah * 0.7, 0.8, 60); },
