@@ -124,6 +124,8 @@
 
 公開の PR は出していない。社長の合図の後に出す。
 
+下の表の物は、`python3 docs/progress/beat-quest-trial-release-2026-12-25/kokai.py --aizu <合図の台帳の番号>` で一度に入る(印3つ・ポスター・お知らせの日時)。**社長の合図が窓口から来るまで動かさない。** 12/25 に手元で1回試し、元に戻してある。
+
 | 所 | 変える事 |
 | --- | --- |
 | `src/parts/39-beat-quest.jsx` | `BEAT_QUEST_RELEASE` を真に |
