@@ -1,0 +1,4 @@
+#!/bin/bash
+# many.sh 出力の場所 "武器:技:段階" … : 本物の場面(数字つき)で全コマ撮る。4本ずつ
+export S=/tmp/claude-0/s/247310351426/scratchpad; cd $S/t; export NODE_PATH=$(npm root -g) SITE=${SITE:-$S/site/arm}; export O=$1; shift
+printf '%s\n' "$@" | xargs -P 4 -I{} bash -c 'IFS=: read -r a t v <<< "{}"; for k in 1 2; do timeout 100 node q.js --ally Tiger --wield --steps --size ${SIZE:-844x390} --tier $v $X --arm $a:$t --out $O/$a$v > $O-$a$v.txt 2>&1; ls $O/$a$v/*/info.json >/dev/null 2>&1 && break; done; echo "$a$v $t" $(tail -n 2 $O-$a$v.txt | cut -c1-200)'
