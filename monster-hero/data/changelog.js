@@ -1759,7 +1759,7 @@ const CHANGELOG = [
   },
   {
     // 2026-12-16 再開用の下書き(日時は仮・再開の日が決まったら窓口が入れる)。出すのは公開の印(RELEASE_FLAGS.beatQuestTrial=BEAT_QUEST_RELEASE と BEAT_QUEST_TRIAL_NOTICE_RELEASE が両方真)になってから。敵の数字・第2章より先は書かない
-    date: "2026-12-16 08:10", type:'update', group:'rhythm', title:'ビートクエスト体験版が、新しくなって戻ってきました', status:'new', releaseFlag:'beatQuestTrial', helpId:'beat-quest',
+    date: "2026-12-16 08:10", type:'update', group:'rhythm', title:'ビートクエスト体験版が、新しくなって戻ってきました', status:'new', newsPin:'2027-01-06T23:59:59+09:00', releaseFlag:'beatQuestTrial', helpId:'beat-quest',
     items:[
       '■遊べるのは3体と、物語の第1章',
       '体験版で遊べるのは、モッチー・ライガー・スエゾーの3体です。相棒を1体選ぶと、残りの2体が物語で仲間になります。',
