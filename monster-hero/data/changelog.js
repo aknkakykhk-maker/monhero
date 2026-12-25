@@ -40,6 +40,15 @@
 //                            (公開の印の一覧 RELEASE_FLAGS には登録しない。登録の無い印は、いつも切として扱われる)
 const CHANGELOG = [
   {
+    date: "2026-12-25 19:33", type:'update', group:'ui', helpId:'monster-dex', title:'図鑑の技で、相手と会場を選べるように', status:'new',
+    items:[
+      'モンスター図鑑の「攻撃アクション」で、モンヒロサクセスの技を受ける相手を選べます。図鑑で出会ったモンスターが並びます。',
+      '会場も、闘技場4つとスタジアム4つから選べます。どちらも舞台の右上の「相手・会場」から替えられ、次に開いたときも同じです。',
+      '2体の大きさと立つ近さを、試合と同じにしました。',
+      '技の名前が言葉の途中で折れていたのを直しました。技が多い間合いでは、右端の矢印を押すと続きが見られます。',
+    ],
+  },
+  {
     date: "2026-12-25 16:48", type:'update', group:'other', title:'フレンドの「最近のできごと」が見えます', status:'new', releaseFlag:'friendEvents', helpId:'friends',
     assistantNotice:{ id:'update_notice_friend_events_v1', type:'content', onlyWhen:'friendShow', destination:'FRIENDS_SHOW', buttonLabel:'見せる設定を開く' },
     items:[
