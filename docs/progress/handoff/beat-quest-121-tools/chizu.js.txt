@@ -1,0 +1,11 @@
+module.exports = ({ OUT, path }) => ({ chizu: async (h) => {
+  await h.wait(800); for (let i = 0; i < 6; i++) { await h.wait(200); await h.clear(); }
+  if (process.env.CSS) await h.page.addStyleTag({ content: process.env.CSS });
+  await h.toMap(); await h.page.waitForSelector('[data-beat-quest-road]', { timeout: 15000 }); await h.wait(1500); await h.clear();
+  const eps = await h.ev(() => document.querySelectorAll('.road-train').length), rows = [];
+  for (const mode of ['train']) for (let k = 0; k < eps; k++) {
+    await h.ev(([m, k]) => { const t = [...document.querySelectorAll('.road-train')][k], s = t.previousElementSibling; (m === 'ep' ? s : t).click(); }, [mode, k]); await h.wait(1500); await h.ev(() => { document.querySelector('.road-view').dispatchEvent(new PointerEvent('pointerdown', { bubbles: true })); }); await h.wait(300); await h.clear();
+    const r = await h.ev((k) => { const t = [...document.querySelectorAll('.road-train')][k], s = t.previousElementSibling, v = document.querySelector('.road-view').getBoundingClientRect(), R = (e) => e.getBoundingClientRect(), a = R(s), b = R(t), tx = (e) => { const g = document.createRange(); g.selectNodeContents(e); return g.getBoundingClientRect(); }, c = tx(s.querySelector('b')), o = (p, q) => { const x = Math.min(p.right, q.right) - Math.max(p.left, q.left), y = Math.min(p.bottom, q.bottom) - Math.max(p.top, q.top); return x > 0 && y > 0 ? `${x.toFixed(0)}x${y.toFixed(0)}` : '-'; };
+      return `${t.dataset.beatQuestTrain} 地図の高さ${v.height.toFixed(0)} 話の札 上${(a.top - v.top).toFixed(0)}下${(a.bottom - v.top).toFixed(0)} 修行 上${(b.top - v.top).toFixed(0)}下${(b.bottom - v.top).toFixed(0)}(残り${(v.bottom - b.bottom).toFixed(0)}) 札どうし ${o(a, b)} 題名の字 ${o(c, b)}`; }, k);
+    h.say(`${mode} ${r}`); await h.page.screenshot({ path: path.join(OUT, `${mode}-${k}.png`) });
+  } } });

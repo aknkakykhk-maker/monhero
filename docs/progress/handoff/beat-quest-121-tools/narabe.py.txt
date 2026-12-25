@@ -1,0 +1,14 @@
+# narabe.py 出力 フォルダ 列(1技のコマ数) 1コマの幅 1段に何技 [何枚目から 何技]
+import sys,glob,os
+from PIL import Image,ImageDraw,ImageFont
+out,d,w,per=sys.argv[1],sys.argv[2],int(sys.argv[3]),int(sys.argv[4]); a=int(sys.argv[5]) if len(sys.argv)>5 else 0; n=int(sys.argv[6]) if len(sys.argv)>6 else 99
+F=ImageFont.truetype('/usr/share/fonts/opentype/ipafont-gothic/ipag.ttf',16)
+ds=sorted(x for x in glob.glob(d+'/*/') if glob.glob(x+'0*.jpg'))[a:a+n]; cells=[]
+for x in ds:
+    fs=sorted(glob.glob(x+'0*.jpg')); ims=[Image.open(f) for f in fs]; h=int(ims[0].height*w/ims[0].width)
+    c=Image.new('RGB',(len(ims)*(w+2)+6,h+22),'#222'); ImageDraw.Draw(c).text((2,2),os.path.basename(x[:-1]),font=F,fill='#fde047')
+    for i,m in enumerate(ims): c.paste(m.resize((w,h),Image.LANCZOS),(i*(w+2),20))
+    cells.append(c)
+W=max(c.width for c in cells); H=cells[0].height; r=(len(cells)+per-1)//per; o=Image.new('RGB',(W*per,H*r),'#000')
+for i,c in enumerate(cells): o.paste(c,((i%per)*W,(i//per)*H))
+o.save(out,quality=85); print(out,o.size,len(cells))

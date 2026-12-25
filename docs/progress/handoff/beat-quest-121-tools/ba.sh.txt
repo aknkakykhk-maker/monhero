@@ -1,0 +1,4 @@
+#!/bin/bash
+# ba.sh 場面のファイル名(=場面) 出力名 写し 大きさ…
+L=/tmp/claude-0/s/455197354731/scratchpad; export NODE_PATH=$(npm root -g) SC=$L/kit/$1.js; c=$1; n=$2; s=$3; shift 3; cp $L/kit/bq111.js $L/out/snap-$s/tools/mode/; cd $L/out/snap-$s
+for z in "$@"; do while [ "$(jobs -rp | wc -l)" -ge ${J:-3} ]; do wait -n; done; o=$L/out/$c/$n/$z; mkdir -p $o; (timeout ${T:-110} node tools/mode/bq111.js --trial --state ${ST:-$L/kit/hozon-10wa-mocchi.json} --size $z --out $o --scene $c > $o/log.txt 2>&1; echo "== $z"; grep -E "$c|NG|Error" $o/log.txt | cut -c1-260) & done; wait

@@ -1,0 +1,10 @@
+
+module.exports = ({ OUT, path }) => ({ tsuzuki: async (h) => {
+  const settle = async (n) => { for (let i = 0; i < n; i++) { await h.wait(250); await h.clear(); } }, snap = (n) => h.page.screenshot({ path: path.join(OUT, n + '.png') });
+  const see = async (nm) => { for (const at of ['上', '中', '下']) { const r = await h.ev((at) => { const e = [...document.querySelectorAll('.mhqg-compare-scroll')].filter((x) => x.getClientRects().length).pop(); if (!e) return '見比べが無い'; e.scrollTop = at === '上' ? 0 : at === '中' ? (e.scrollHeight - e.clientHeight) / 2 : 99999; return new Promise((ok) => setTimeout(() => { const n = e.nextElementSibling; ok(`枠${e.clientHeight}/中身${e.scrollHeight} 送り${Math.round(e.scrollTop)} data-more=${e.hasAttribute('data-more')} 印=${n ? getComputedStyle(n, '::before').content : '-'}`); }, 350)); }, at); h.say(`${nm} ${at}: ${r}`); await snap(`${nm}-${at}`); } };
+  await settle(4); (await h.click('[data-beat-quest-gear-open]') || await h.click('[data-rhythm-hub-gear]')); await h.wait(900); await settle(4);
+  await h.click('[data-beat-quest-arm-slot="0"] button'); await h.wait(500); await h.clear(); await h.ev(() => { const c = [...document.querySelectorAll('[data-beat-quest-arm-candidate]')].filter((x) => x.getAttribute('aria-pressed') !== 'true').pop(); if (c) c.click(); }); await h.wait(500); await see('武器');
+  await h.press('^閉じる$', '[data-beat-quest-arm-window]'); await h.wait(400);
+  await h.ev(() => [...document.querySelectorAll('.mhqg-slots button[aria-label$="を選ぶ"],[data-beat-quest-gear-slot]')].filter((b) => b.getClientRects().length && !b.closest('[data-beat-quest-arm-slot]'))[0]?.click()); await h.wait(600); await h.clear();
+  await h.ev(() => { const b = [...document.querySelectorAll('[data-beat-quest-gear-item], .mhqg-pick button')].find((x) => x.getClientRects().length && !x.disabled && x.getAttribute('aria-pressed') !== 'true' && !/^(閉じる|選び直す|外す|育てる|鍛える)$/.test((x.innerText || '').trim())); if (b) b.click(); }); await h.wait(600); await see('防具');
+} });

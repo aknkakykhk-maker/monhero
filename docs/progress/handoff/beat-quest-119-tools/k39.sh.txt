@@ -1,0 +1,6 @@
+#!/bin/bash
+# k39.sh 写し … 5技を横844と縦390で撮り、横は mh.jpg・縦は mt.jpg に並べる
+S=/tmp/claude-0/s/626251127371/scratchpad; export NODE_PATH=$(npm root -g) SITE=$S/out/snap-$1; AT="-1400,-1100,-900,-700,-550,-400,-300,-200,-100,-30,40,120,250,400,600,800,1000,1200"; o=$S/out/k39/$1; rm -rf $o; mkdir -p $o
+r(){ mkdir -p $o/$2; timeout 115 node $S/t/toru.js --steps --dpr 1 --size $2 --at "$AT" --out $o/$2 --eps 4 --tech "$1" > $o/$2/$3.log 2>&1; echo "$2 $3 $(tail -1 $o/$2/$3.log)"; }
+for z in 844x390 390x844; do [ -n "$ONLY" ] && { r $ONLY $z c & continue; }; r サンダー,メガレイ,ギガレイ $z a & r ギガライトニング,アストラルレイ $z b & done; wait; cd $o
+for t in ${ONLY:+${ONLY/,/ }} ${ONLY:-サンダー メガレイ ギガレイ ギガライトニング アストラルレイ}; do [ -d 844x390/4-$t ] || continue; montage 844x390/4-$t/0*.jpg -resize 260x -tile 9x -geometry 260x120+2+2 -background '#222' h-$t.jpg; montage 390x844/4-$t/0*.jpg -resize 130x -tile 18x -geometry 130x282+2+2 -background '#222' t-$t.jpg; done; montage h-*.jpg -tile 1x -geometry +0+8 -background red mh.jpg; montage t-*.jpg -tile 1x -geometry +0+8 -background red mt.jpg

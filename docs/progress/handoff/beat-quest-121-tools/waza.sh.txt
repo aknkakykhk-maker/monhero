@@ -1,0 +1,4 @@
+#!/bin/bash
+# waza.sh 出力名 大きさ 味方(Mocchi/Tiger/Suezo) [足す指定…]  … その子の技を全部、当たりの前後4コマで撮る
+L=/tmp/claude-0/s/455197354731/scratchpad; export NODE_PATH=$(npm root -g) SITE=$L/out/snap-${SNAP:-ima}; n=$1; z=$2; a=$3; shift 3; o=$L/out/waza/$n/$z-$a; mkdir -p $o
+timeout ${T:-600} node $L/kit/toru.js --steps --dpr 1 --size $z --at "${AT:--500,-60,60,450}" --out $o --eps ${EP:-3} --n 99 ${a:+--ally $a} "$@" > $o/log.txt 2>&1; echo "$n $z $a: $(tail -1 $o/log.txt | cut -c1-200) / 場面 $(ls -d $o/*/ | wc -l)"
