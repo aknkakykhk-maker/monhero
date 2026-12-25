@@ -16,6 +16,8 @@
 //   ・演奏中の長い仕事の合計(1番あたり)が 元×(1+PLAY_RATIO) と 元+PLAY_MIN の両方を超えた
 //   ・先の版で、ページが落ちた・ページのエラーが出た・番を1回もできなかった
 //   → 終了コード 1。測れなかったら 2。対象外・OK は 0
+// 【並べて見るだけの数字】演奏の外の戦いの長い仕事(50ms 超)の回数。beat-quest-long-task-measure.js を元と先で交互に LONG_RUNS 回ずつ流し、
+//   中央の値と幅を出す。揺れが大きいので合否には使わない(測れなくても終了コードは変えず、理由だけを書く)。GPU に近い設定で測る(実機の重さではない)
 // 本物の Supabase へは送らない(道順の道具が通信を止める)。保存データは測るブラウザの中だけ。ゲームの中身は変えない。
 'use strict';
 const path = require('path'), fs = require('fs'), os = require('os');
@@ -28,6 +30,7 @@ const flag = (name) => process.argv.includes(`--${name}`);
 const SEED = Number(arg('seed', 20261213)) || 20261213;
 const REND_MB = 10;                         // 描画−buf のいちばん高い所: 元 +10MB まで
 const PRESS_RATIO = 0.25, PRESS_MIN = 40;   // 技を押した直後の長い仕事(中央値)
+const LONG_RUNS = 3, LONG_LIMIT_MIN = 5;    // 演奏の外の長い仕事: 各3回・1回5分で打ち切る(ふつうは約1分)
 const PLAY_RATIO = 0.25, PLAY_MIN = 30;     // 演奏中の長い仕事の合計(1番あたり ms)
 // これらのファイルが変わった時だけ比べる(--changed)。ビートクエストの部品・演奏の部品・音・描き方
 const WATCH = ['monster-hero/src/parts/39-beat-quest', 'monster-hero/src/parts/80-screen-rhythm-quest', 'monster-hero/src/parts/30-rhythm-',
@@ -86,6 +89,27 @@ function measure(root, label, device, turns) {
 // 回ごとの値をまとめる(2回なら平均・3回以上は中央値)。1回ずつだと番の数(戦いの乱数)で描画−buf が ±15MB ぶれた(2026-12-13 #9910 の前後で 270→270 と 255→269)
 const medOf = (list, k) => { const a = list.map((x) => x[k]).filter((v) => Number.isFinite(v)).sort((x, y) => x - y); if (!a.length) return null; if (a.length % 2 === 0) return Math.round((a[a.length / 2 - 1] + a[a.length / 2]) / 2); return a[a.length >> 1]; };
 
+// 演奏の外の長い仕事(並べて見るだけ)。測れなかった回は理由を残し、数には入れない
+function longOnce(root) {
+  const out = path.join(os.tmpdir(), `mh-quest-long-${process.pid}-${Date.now()}.json`);
+  const r = spawnSync(process.execPath, [path.join(__dirname, 'beat-quest-long-task-measure.js'), '--gpu', ...(root ? ['--root', root] : []), '--json', out],
+    { cwd: ROOT, encoding: 'utf8', maxBuffer: 1 << 26, timeout: LONG_LIMIT_MIN * 60000 });
+  try {
+    if (!fs.existsSync(out)) return { ok: false, why: r.error ? String(r.error.message) : `終了コード ${r.status} ${String(r.stderr || '').trim().split('\n').pop().slice(0, 200)}` };
+    return JSON.parse(fs.readFileSync(out, 'utf8'));
+  } catch (e) { return { ok: false, why: `結果を読めない: ${e.message}` }; } finally { fs.rmSync(out, { force: true }); }
+}
+const longSum = (list) => { const n = list.filter((x) => x.ok).map((x) => x.n).sort((x, y) => x - y); return n.length ? { med: medOf(n.map((v) => ({ v })), 'v'), min: n[0], max: n[n.length - 1], runs: n.length } : null; };
+const longWord = (s) => (s ? `${s.med}回(${s.min}〜${s.max}・${s.runs}回測って)` : '測れない');
+function longCompare(baseRoot, once = longOnce) {
+  const t0 = Date.now(), got = { base: [], head: [] };
+  for (let i = 0; i < LONG_RUNS; i++) for (const who of i % 2 === 0 ? ['base', 'head'] : ['head', 'base']) got[who].push(once(who === 'base' ? baseRoot : null));
+  const base = longSum(got.base), head = longSum(got.head);
+  console.log(`  演奏の外の長い仕事(並べて見るだけ・合否に使わない) 元 ${longWord(base)} → 先 ${longWord(head)}・${Math.round((Date.now() - t0) / 60000)}分`);
+  for (const [who, list] of [['元', got.base], ['先', got.head]]) for (const x of list) if (!x.ok) console.log(`    ${who}: 測れない ${x.why}`);
+  return { base, head, baseRuns: got.base, headRuns: got.head };
+}
+
 function main() {
   const base = arg('base'); if (!base) { console.log('--base <ref> を付けてください'); process.exit(2); }
   const device = arg('device', 'iphone'), turns = Number(arg('turns', 30)) || 30, runs = Math.max(1, Number(arg('runs', 2)) || 2);
@@ -96,15 +120,16 @@ function main() {
   if (changed.length) console.log(`  変わったファイル: ${changed.slice(0, 12).join(' ')}${changed.length > 12 ? ` ほか${changed.length - 12}` : ''}`);
   let baseRoot;
   try { baseRoot = makeBaseRoot(base); console.log(`  元の版: ${baseRoot.n} ファイルを差し替えて配る`); } catch (e) { console.log(`  元の版を作れない: ${e.message}`); process.exit(2); }
-  const A = [], B = [];
+  const A = [], B = []; let longTasks = null;
   try {
     // 交互に流す(元→先→先→元…)。時間とともに数が上がるずれを打ち消す
     for (let i = 0; i < runs; i++) {
       const order = i % 2 === 0 ? ['base', 'head'] : ['head', 'base'];
       for (const who of order) { const m = measure(who === 'base' ? baseRoot.dir : null, who === 'base' ? '元' : '先', device, turns); if (m) (who === 'base' ? A : B).push(m); }
     }
+    try { longTasks = longCompare(baseRoot.dir); } catch (e) { longTasks = { why: e.message }; console.log(`  演奏の外の長い仕事: 測れない ${e.message}(合否には使わない)`); }
   } finally { fs.rmSync(baseRoot.dir, { recursive: true, force: true }); }
-  const res = { base, device, turns, runs, at: new Date().toISOString(), changed, baseRuns: A, headRuns: B, ng: [] };
+  const res = { base, device, turns, runs, at: new Date().toISOString(), changed, baseRuns: A, headRuns: B, longTasks, ng: [] };
   const out = (code) => { const file = arg('json'); if (file) fs.writeFileSync(file, JSON.stringify(res, null, 1)); process.exit(code); };
   if (!A.length || !B.length) { console.log('  測れなかった(どちらかの版が1回も最後まで流れない)'); res.ng.push('測れなかった'); out(2); }
   const a = Object.fromEntries(['rendMax', 'rendPlayMed', 'rendEnd', 'pressMed', 'pressMax', 'playLtPerTurn', 'playLtPct', 'turns'].map((k) => [k, medOf(A, k)]));
@@ -122,4 +147,4 @@ function main() {
 }
 
 if (require.main === module) main();
-module.exports = { questChanges, makeBaseRoot, WATCH };
+module.exports = { questChanges, makeBaseRoot, longCompare, WATCH };
