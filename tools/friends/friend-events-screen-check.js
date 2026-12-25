@@ -19,9 +19,7 @@ const server = http.createServer((req, res) => {
   if (/\.js$/.test(file)) { const text = fs.readFileSync(file, 'utf8'); if (text.includes(MARK)) { patched++; res.end(text.replace(/const FRIEND_EVENTS_RELEASE = (true|false)/, `const FRIEND_EVENTS_RELEASE = ${!OFF}`)); return; } res.end(text); return; }
   fs.createReadStream(file).pipe(res);
 });
-// 公開の時に更新履歴へ貼る1件(docs/progress/friend-events-2026-12-25/README.md と同じ)。知らせの検査の時だけ混ぜる
 const NOTICE_ID = 'update_notice_friend_events_v1';
-const NOTICE = `  {\n    date: "2026-12-25 12:00", type:'update', group:'other', title:'フレンドの「最近のできごと」が見えます', status:'new', releaseFlag:'friendEvents', helpId:'friends',\n    assistantNotice:{ id:'${NOTICE_ID}', type:'content', onlyWhen:'friendShow', destination:'FRIENDS_SHOW', buttonLabel:'見せる設定を開く' },\n    items:[\n      'フレンドのプロフィールに、最近のできごとが出ます。曲の初クリアやフルコンボ、モンヒロサクセスの育成完了などです。',\n      'あなたのできごとも、フレンドに見えます。新しい5件までで、7日たつと消えます。',\n      '見せたくない時は、ここで切れます。場所は、フレンドの「追加」です。',\n    ],\n  },\n`;
 const seed = ({ eternal }) => {
   window.__mhSupabaseStubbed = true; if (sessionStorage.getItem('fes')) return; sessionStorage.setItem('fes', '1');
   const put = (k, v) => localStorage.setItem(k, JSON.stringify(v));
@@ -104,30 +102,55 @@ const run = async (browser, port, [w, h], eternal) => {
   ok(`${tag}: 実行時エラーが出ない`, errors.length === 0, errors.slice(0, 2).join(' / '));
   await ctx.close();
 };
-// 助手の知らせ: 見せるが入の人にだけ1回出て、ボタンで設定の所が開く。切の人には出ない
-const noticeRun = async (browser, port, [w, h], show) => {
-  const tag = `知らせ ${w}(見せる${show ? '入' : '切'})`, ctx = await browser.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: OUT ? 2 : 1, serviceWorkers: 'block' }), page = await ctx.newPage(), errors = [];
+// 助手の知らせ: フレンドが1人以上いて「見せる」が入の人にだけ1回出て、ボタンで設定の所が開く。ほかの知らせ・申請が出る起動では出ない
+//   how … { friends:人数, show, other:ほかの知らせが残っている, request:申請が届いている, who:助手 }
+const noticeRun = async (browser, port, [w, h], how) => {
+  const { friends = 1, show = true, other = false, request = false, who = 'mua', few = false } = how, want = friends > 0 && show && !other && !request;
+  const tag = `知らせ ${w}(${who}・フレンド${friends}人・見せる${show ? '入' : '切'}${other ? '・ほかの知らせあり' : ''}${request ? '・申請あり' : ''}${few ? '・毎日のひとことの前' : ''})`;
+  const fake = createFakeFriendsServer({ rpc: true }), at = new Date().toISOString(), ctx = await browser.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: OUT ? 2 : 1, serviceWorkers: 'block' }), page = await ctx.newPage(), errors = [];
+  const link = (requester_id, target_id, status) => fake.db.friend_links.push({ requester_id, target_id, status, blocked_by: null, created_at: at, updated_at: at });
+  for (let i = 0; i < friends; i++) link('self-user', `f${i}`, 'accepted'); if (request) link('f9', 'self-user', 'pending');
+  const otherId = 'update_notice_friend_now_v1';
   page.on('pageerror', (e) => errors.push(e.message));
-  await page.addInitScript(seed, { eternal: false }); await page.addInitScript((s) => { if (!s && !sessionStorage.getItem('nsh')) { sessionStorage.setItem('nsh', '1'); localStorage.setItem('mh_friend_presence_show_v1', 'false'); } }, show);
-  await page.addInitScript(quiet.quietBootSeed()); await page.addInitScript(quiet.updateNoticeSeed()); await page.addInitScript(quiet.eventStorySeed());
-  await page.route(/^https?:\/\/(?!localhost)/, (r) => (/\/rest\/v1\//.test(r.request().url()) ? r.fulfill({ status: 200, headers: { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*', 'access-control-allow-methods': '*' }, contentType: 'application/json', body: '[]' }) : r.abort()));
-  await page.route(/\/data\/changelog-list\.js/, (r) => { const text = fs.readFileSync(path.join(ROOT, 'monster-hero/data/changelog-list.js'), 'utf8'); return r.fulfill({ contentType: 'text/javascript', body: text.replace(/^const CHANGELOG = \[\n/m, (m) => m + NOTICE) }); });
+  await page.addInitScript(seed, { eternal: false });
+  await page.addInitScript(({ s, a }) => { if (sessionStorage.getItem('nsh')) return; sessionStorage.setItem('nsh', '1'); localStorage.setItem('mh_assistant_selected_v1', JSON.stringify(a)); if (!s) localStorage.setItem('mh_friend_presence_show_v1', 'false'); }, { s: show, a: who });
+  const loud = few ? { except: ['daily_advice', 'cloud_link_assistant_tip'] } : {}; await page.addInitScript(quiet.quietBootSeed(loud));
+  await page.addInitScript({ content: `if (!sessionStorage.getItem('nsu')) { sessionStorage.setItem('nsu', '1'); ${quiet.updateNoticeSeed({ except: [NOTICE_ID, ...(other ? [otherId] : [])] }).content} }` }); await page.addInitScript(quiet.eventStorySeed(loud));
+  if (few) await page.addInitScript(() => { if (!sessionStorage.getItem('nsd')) { sessionStorage.setItem('nsd', '1'); localStorage.setItem('mh_daily_masu_advice_date_v1', '""'); } }); // 種が「今日はもう出した」と書くので、その後で戻す
+  await page.route(/^https?:\/\/(?!localhost)/, (r) => { const q = r.request(), headers = { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*', 'access-control-allow-methods': '*' };
+    if (/\/rest\/v1\/(rpc\/friend_|friend_)/.test(q.url())) { const o = fake.handle(q.url(), q.method(), q.postData()); return r.fulfill({ status: o.status, headers, contentType: 'application/json', body: o.body === undefined ? '' : JSON.stringify(o.body) }); }
+    return /\/rest\/v1\//.test(q.url()) ? r.fulfill({ status: 200, headers, contentType: 'application/json', body: '[]' }) : r.abort(); });
   await page.goto(`http://localhost:${port}/monster-hero/index.html`, { waitUntil: 'domcontentloaded' }); await passBoot(page, { timeout: 60000 }); await page.waitForSelector('.mh-home-player', { timeout: 40000 });
-  const box = '[data-home-update-guide]', shown = await page.waitForSelector(box, { timeout: show ? 15000 : 6000 }).then(() => true, () => false);
-  const known = await page.evaluate((id) => ASSISTANT_UPDATE_NOTICES.some((n) => n && n.id === id), NOTICE_ID);
-  if (!show) ok(`${tag}: 知らせは出ない`, known && !shown);
-  else {
-    ok(`${tag}: 知らせが出る`, known && shown);
-    const press = (t) => page.evaluate(([b, x]) => { const e = [...document.querySelectorAll(`${b} button`)].find((n) => n.innerText.trim() === x); if (e) e.click(); return !!e; }, [box, t]);
-    let over = 0;
-    for (let i = 1; i <= 3; i++) { await page.waitForTimeout(500); over += await page.evaluate((b) => [...document.querySelectorAll(`${b} *`)].filter((e) => e.getBoundingClientRect().right > innerWidth + 1).length, box); if (OUT) await page.screenshot({ path: path.join(OUT, `shirase${i}-${w}.jpg`), type: 'jpeg', quality: 88 }); if (i < 3) await press('次へ'); }
+  const box = '[data-home-update-guide]', title = () => page.evaluate((b) => { const e = document.querySelector(b); return e ? e.getAttribute('aria-label') || '一覧' : ''; }, box);
+  const seen = () => page.evaluate((id) => (JSON.parse(localStorage.getItem('mh_seen_update_notices_v1')) || []).includes(id), NOTICE_ID);
+  const press = (t) => page.evaluate(([b, x]) => { const e = [...document.querySelectorAll(`${b} button`)].find((n) => n.innerText.trim() === x); if (e) e.click(); return !!e; }, [box, t]);
+  const until = async (fn, ms) => { const end = Date.now() + ms; while (Date.now() < end) { const v = await fn(); if (v) return v; await page.waitForTimeout(200); } return null; };
+  // 画面の上に出ている窓の名前(position:fixed は offsetParent が null なので、大きさで見る)
+  const windowAfter = (ms) => until(() => page.evaluate(() => { const e = [...document.querySelectorAll('[role="dialog"]')].find((x) => x.getBoundingClientRect().height > 40); return e ? e.getAttribute('aria-label') || e.innerText.slice(0, 40) : ''; }), ms);
+  if (few && !want) { const name = await windowAfter(12000); ok(`${tag}: この知らせの無い人には、毎日のひとことがいつもどおり出る`, /ワンポイント/.test(name || ''), String(name)); }
+  else if (!want) {
+    let hit = ''; const end = Date.now() + 9000, all = [];
+    while (Date.now() < end) { hit = await title(); if (hit && !all.includes(hit)) all.push(hit); if (hit && !/最近のできごと/.test(hit)) { await press('次へ'); await press('あとで') || await press('閉じる') || await press('わかった！') || await press('OK'); } await page.waitForTimeout(250); }
+    ok(`${tag}: この知らせは出ない`, !all.some((x) => /最近のできごと/.test(x)) && (!other || all.length > 0), JSON.stringify(all));
+    ok(`${tag}: 読んだ事にもならない(後の起動で出せる)`, !(await seen()));
+  } else {
+    ok(`${tag}: 知らせが出る`, /最近のできごと/.test(await until(title, 15000) || ''));
+    let over = 0; const words = [];
+    for (let i = 1; i <= 3; i++) { await page.waitForTimeout(400); words.push(await page.evaluate((b) => document.querySelector(b).innerText, box)); over += await page.evaluate((b) => [...document.querySelectorAll(`${b} *`)].filter((e) => e.getBoundingClientRect().right > innerWidth + 1).length, box); if (OUT) await page.screenshot({ path: path.join(OUT, `shirase${i}-${w}${who === 'mua' ? '' : `-${who}`}.jpg`), type: 'jpeg', quality: 88 }); if (i < 3) await press('次へ'); }
     ok(`${tag}: 3枚とも、右へはみ出さない`, over === 0, String(over));
-    ok(`${tag}: 最後の1枚に「ここで切れます」とボタンがある`, (await page.evaluate((b) => document.querySelector(b).innerText, box)).includes('ここで切れます') && await press('見せる設定を開く'));
-    await page.waitForSelector('[data-friend-presence-setting]', { timeout: 15000 }); await page.waitForTimeout(700);
-    const at = await page.evaluate(() => { const r = document.querySelector('[data-friend-presence-setting]').getBoundingClientRect(); return [Math.round(r.top), Math.round(r.bottom), innerHeight]; });
-    ok(`${tag}: ボタンで、設定が見える所まで開く`, at[0] >= 0 && at[1] <= at[2] - (w < h ? 60 : 0), JSON.stringify(at));
-    if (OUT) await page.screenshot({ path: path.join(OUT, `shirase-saki-${w}.jpg`), type: 'jpeg', quality: 88 });
-    ok(`${tag}: 1回だけ(読んだ印が付く)`, await page.evaluate((id) => JSON.parse(localStorage.getItem('mh_seen_update_notices_v1')).includes(id), NOTICE_ID));
+    const mine = await page.evaluate(([id, a]) => ASSISTANT_UPDATE_NOTICE_SCRIPTS[id][a].map((x) => x.t.replace(/\{name\}/g, '').slice(-12)), [NOTICE_ID, who]);
+    ok(`${tag}: 選んでいる助手の話し方で話す`, mine.every((t, i) => words[i].replace(/\s/g, '').includes(t.replace(/\s/g, ''))), JSON.stringify([mine, words]));
+    if (few) {
+      await press('あとで'); const extra = await windowAfter(7000);
+      ok(`${tag}: 閉じた後に、ほかの知らせが続けて出ない`, !extra, extra);
+    } else {
+      ok(`${tag}: 最後の1枚に「ここで切れ」とボタンがある`, words[2].replace(/\s/g, '').includes('ここで切れ') && await press('見せる設定を開く'));
+      await page.waitForSelector('[data-friend-presence-setting]', { timeout: 15000 }); await page.waitForTimeout(700);
+      const y = await page.evaluate(() => { const r = document.querySelector('[data-friend-presence-setting]').getBoundingClientRect(); return [Math.round(r.top), Math.round(r.bottom), innerHeight]; });
+      ok(`${tag}: ボタンで、設定が見える所まで開く`, y[0] >= 0 && y[1] <= y[2] - (w < h ? 60 : 0), JSON.stringify(y));
+      if (OUT) await page.screenshot({ path: path.join(OUT, `shirase-saki-${w}${who === 'mua' ? '' : `-${who}`}.jpg`), type: 'jpeg', quality: 88 });
+    }
+    ok(`${tag}: 1回だけ(読んだ印が付く)`, await seen());
   }
   ok(`${tag}: 実行時エラーが出ない`, errors.length === 0, errors.slice(0, 2).join(' / ')); await ctx.close();
 };
@@ -164,7 +187,9 @@ const playRun = async (browser, port, on) => {
   const browser = await pw.chromium.launch({ executablePath: '/opt/pw-browsers/chromium' });
   try { if (!ONLY || ONLY === 'screen') await Promise.all([run(browser, port, [390, 844], false), run(browser, port, [320, 568], false), run(browser, port, [844, 390], false), ...(OFF ? [] : [run(browser, port, [390, 844], true)])]);
     if (!OFF && (!ONLY || ONLY === 'play')) await Promise.all([playRun(browser, port, true), playRun(browser, port, false)]);
-    if (!OFF && (!ONLY || ONLY === 'notice')) await Promise.all([noticeRun(browser, port, [390, 844], true), noticeRun(browser, port, [320, 568], true), noticeRun(browser, port, [844, 390], true), noticeRun(browser, port, [390, 844], false)]);
+    if (!OFF && (!ONLY || ONLY === 'notice')) { const sets = [[[390, 844], {}], [[320, 568], {}], [[844, 390], {}], [[390, 844], { friends: 0 }], [[390, 844], { show: false }], [[390, 844], { other: true }], [[390, 844], { request: true }], [[390, 844], { few: true }], [[390, 844], { few: true, friends: 0 }], [[390, 844], { few: true, show: false }],
+      ...['kiki', 'momosuke', 'dra', 'atsu', 'kyuko', 'sorashido', 'erubin'].map((who) => [[320, 568], { who }])];
+      for (let i = 0; i < sets.length; i += 6) await Promise.all(sets.slice(i, i + 6).map(([size, how]) => noticeRun(browser, port, size, how))); }
     ok('配信物に公開の印がある', patched > 0); }
   catch (e) { ok('通しで動く', false, e.message); } finally { await browser.close(); server.close(); }
   console.log(ng ? `NG ${ng} 件` : 'すべてOK'); process.exitCode = ng ? 1 : 0;

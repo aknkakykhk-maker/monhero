@@ -123,7 +123,7 @@ const restore = (disk, save) => {
   }
   { // ⑩
     const app = part('60-app.jsx'), store = part('56-monhero-success-r3-store.jsx'), sb = part('26-supabase.jsx'), ui = part('75-screen-friends.jsx');
-    check('曲・バトル・育成の結果からつないである', /friendsNoteSong\(rhythmPlay\.from/.test(app) && (app.match(/noteBattleEvent\(/g) || []).length === 5 && /friendsNoteEvent\('g', s\.species, ev\.rank\)/.test(store), (app.match(/noteBattleEvent\(/g) || []).length);
+    check('曲・バトル・育成の結果からつないである', /friendsNoteSong\(rhythmPlay\.from/.test(app) && (app.match(/noteBattleEvent\(/g) || []).length === 5 && /rec === true && !debug && [^\n]*friendsNoteEvent\('g', s\.species, ev\.rank\)/.test(store), (app.match(/noteBattleEvent\(/g) || []).length);
     check('どこも待たずに呼ぶ(await を付けない)', !/await (friendsNote(Song|Event)|noteBattleEvent)\(/.test(app + store));
     check('デバッグの戦いと公開前のモンスターを除いている', /const noteBattleEvent = [^\n]*!debugBattleRef\.current && !runHasDebugOnlyMonster\(\)/.test(app));
     check('冥界を開いたかを画面へ渡している', /<FriendsScreen[\s\S]{0,120}underworldOpen=\{underworldUnlocked\}/.test(app) && (ui.match(/friendsEventView\(e, underworldOpen\)/g) || []).length === 2);

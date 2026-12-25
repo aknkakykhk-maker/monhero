@@ -152,11 +152,12 @@ false のあいだは入口・ヘルプ・更新履歴・助手の告知・ラ�
 - 見せる・見せないは `friendsEventsShown` だけが決める(いまは「いまの状態をフレンドに見せる」と同じ)。切にすると、端末の分も置き場の分も消す。切の間の分は覚えない
 - 冥界をまだ開いていない人が見る時は、難易度の名前を出さず「冥界を初クリア」(`friendsEventView` の `underOpen`)
 - 画面: 一覧は閉じている人の行に一番新しい1つ、プロフィールは `FriendEventList`(75)。1件も無ければ見出しごと出さない
-- 助手の知らせは `onlyWhen:'friendShow'` を付けると、見せるが入の人にだけ出る(`friendsNoticesFor`)。`destination:'FRIENDS_SHOW'` で、設定の見える所まで開く
+- 助手の知らせは、更新履歴の `assistantNotice` に `onlyWhen:'friendShow'` を付ける。起動の束(3件まで)には入らず、60 の `friendShowNotice` が、フレンドが1人以上いて「見せる」が入の人へ1回だけ出す。ほかのお話・知らせ・届いた申請がある起動では出さず、次の起動へ回す。出した起動では、毎日のひとことやほかの案内を続けて出さない。`destination:'FRIENDS_SHOW'` で、設定の見える所まで開く
 - 公開の手順・写真: `docs/progress/friend-events-2026-12-25/README.md`
 
 ## 6. 検査
 
+- `node tools/friends/friend-events-check.js`・`friend-events-screen-check.js`・`friend-events-finish-check.js` … 最近のできごと(決まり / 画面・助手の知らせ・曲の結果 / バトルと育成を終わりまで)
 - `node tools/friends/friend-store-check.js` … 印と、関数・今までの道の切り替え・引き継ぎ(偽サーバー。本物の保存と書き戻しも通す)
 - `node tools/friends/friends-api-check.js` … 偽サーバーで申請・承認・解除・ブロック・上限・招待の状態遷移（DELETE 不使用・1組1行）
 - `node tools/friends/friends-screen-check.js` … 実ブラウザ。公開前は入口なし／コードで申請→承認→プロフィール→解除／

@@ -865,8 +865,8 @@ const FRIEND_EVENT_RANKS = Object.freeze(['G', 'F', 'E', 'D', 'C', 'B', 'A', 'S'
 const FRIEND_EVENT_EASY_DIFFS = Object.freeze(['EASY', 'NORMAL']); // 初クリアを出さない難易度(フルコンボ以上は出す)
 const friendsEventsOn = () => typeof FRIEND_EVENTS_RELEASE !== 'undefined' && FRIEND_EVENTS_RELEASE === true;
 const friendsEventsShown = async () => { try { return (await storeGet(FRIEND_PRESENCE_SHOW_KEY, true)) !== false; } catch (error) { return false; } };
-// 助手の知らせのうち「見せるが入の人にだけ」の物を、切の人の分から外す
-const friendsNoticesFor = async (notices) => { const list = Array.isArray(notices) ? notices : []; return list.some((n) => n && n.onlyWhen === 'friendShow') && !(await friendsEventsShown()) ? list.filter((n) => !(n && n.onlyWhen === 'friendShow')) : list; };
+// 助手の知らせのうち、見せるが入の人にだけ出す物で、まだ読んでいない1件(無ければ null)
+const friendsUnreadNotice = async (notices, seenIds) => { const one = (Array.isArray(notices) ? notices : []).find((n) => n && n.onlyWhen === 'friendShow' && !seenIds.includes(n.id)); return one && (await friendsEventsShown()) ? one : null; };
 // 絆Lvの節目: 10・30・50・100、その後は100ごと
 const friendsBondMile = (lv) => (lv >= 100 ? Math.floor(lv / 100) * 100 : [50, 30, 10].find((n) => lv >= n) || 0);
 // バトルの難易度の名前。まだ公開していない難易度は空。under=冥界の難易度
@@ -1409,14 +1409,14 @@ const sbFetchFriendSummaries = async (ids) => {
 // 届いている申請の件数(HOME・プロフィールのバッジ用)。通信できない・準備中は 0
 const sbCountIncomingFriendRequests = async (breederIdRaw) => {
   const id = friendsSafeId(breederIdRaw);
-  if (!id) return { count: 0, names: [] };
+  if (!id) return { count: 0, names: [], friends: 0 };
   try {
     const rows = await sbFetchFriendLinks(id);
-    const incoming = friendsGroup(id, rows).incoming;
-    if (!incoming.length) return { count: 0, names: [] };
+    const { incoming, friends: accepted } = friendsGroup(id, rows), friends = accepted.length; // friends=いまのフレンドの人数
+    if (!incoming.length) return { count: 0, names: [], friends };
     const looks = await sbFetchFriendProfiles(incoming.slice(0, 3).map((view) => view.otherId));
-    return { count: incoming.length, names: incoming.slice(0, 3).map((view) => (looks[view.otherId] || {}).userName || '名無しのブリーダー'), ids: incoming.map((view) => view.otherId) };
+    return { count: incoming.length, names: incoming.slice(0, 3).map((view) => (looks[view.otherId] || {}).userName || '名無しのブリーダー'), ids: incoming.map((view) => view.otherId), friends };
   } catch (error) {
-    return { count: 0, names: [] };
+    return { count: 0, names: [], friends: 0 };
   }
 };

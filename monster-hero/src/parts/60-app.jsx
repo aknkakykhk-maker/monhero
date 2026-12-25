@@ -3164,10 +3164,20 @@ function MonsterHeroGame() {
     window.addEventListener('mh-cloud-auth', onLogin);
     return () => window.removeEventListener('mh-cloud-auth', onLogin);
   }, [friendsActive]);
+  // 「最近のできごとがフレンドに見える」の知らせ(1回だけ)。フレンドが1人以上いて「見せる」が入の人へ、ほかのお話・知らせが1つも出ていない起動で出す(r1223-776)
+  //   '' まだ見ていない / 'wait' 出せる時を待っている / 'none' この起動では出さない / 'done' この起動で出した。出すのは下の friendShowNotice の useEffect
+  const [friendShowNotice, setFriendShowNotice] = useState('');
+  useEffect(() => {
+    if (!dataLoaded) return;
+    if (!friendsActive) { setFriendShowNotice('none'); return; }
+    let alive = true;
+    (async () => { const seen = normalizeSeenUpdateNoticeIds(await storeGet(UPDATE_NOTICE_SEEN_KEY, [], false)); const one = await friendsUnreadNotice(availableUpdateNotices({ onlyWhen:'friendShow' }), seen); if (alive) setFriendShowNotice(one ? 'wait' : 'none'); })().catch(() => { if (alive) setFriendShowNotice('none'); });
+    return () => { alive = false; };
+  }, [dataLoaded, friendsActive]);
   const refreshFriendRequests = useCallback(async () => {
     if (!friendsActive) return;
     const id = await ensureBreederId();
-    if (!id) return;
+    if (!id) { setFriendRequestInfo({ count: 0, names: [], ids: [], friends: 0 }); return; }
     setFriendRequestInfo(await sbCountIncomingFriendRequests(id));
   }, [friendsActive]);
   useEffect(() => {
@@ -6989,7 +6999,7 @@ function MonsterHeroGame() {
       rhythmEventLiveCatchUpRef.current = true;
       try {
         const seen = normalizeSeenUpdateNoticeIds(await storeGet(UPDATE_NOTICE_SEEN_KEY, [], false));
-        const plan = planUpdateNoticesForLogin(await friendsNoticesFor(availableUpdateNotices()), seen);
+        const plan = planUpdateNoticesForLogin(availableUpdateNotices(), seen);
         if (plan.queue.length === 0) return;
         if (plan.seen.length !== seen.length) await storeSet(UPDATE_NOTICE_SEEN_KEY, plan.seen, false);
         // ★出している最中の案内を横取りせず、うしろへ足す。
@@ -8910,7 +8920,7 @@ function MonsterHeroGame() {
       if (wasOnboarded) {
         // 更新履歴の新しい順を保ったまま3件だけ案内し、それより古い未読はここで既読にする。
         // 案内する3件は閉じた時に1件ずつ保存するため、途中終了した未確認分は次回も残る。
-        const noticePlan = planUpdateNoticesForLogin(await friendsNoticesFor(availableUpdateNotices()), seenUpdateIds);
+        const noticePlan = planUpdateNoticesForLogin(availableUpdateNotices(), seenUpdateIds);
         if (noticePlan.seen.length !== seenUpdateIds.length) await storeSet(UPDATE_NOTICE_SEEN_KEY, noticePlan.seen, false);
         setUpdateGuideQueue(noticePlan.queue);
       }
@@ -13514,7 +13524,7 @@ function MonsterHeroGame() {
   const quickGuideBusy = bootPhase !== 'GAME' || !dataLoaded || !onboarded || !assistantChosen || tutorialStep != null || battleTutorialStep != null
     || !!eventReplay || assistantChatOpen || showAssistantPicker || kikiIntroStep != null || momosukeIntroStep != null || !!rhythmPlay
     || updateGuideQueue.length > 0 || updateNoticeVisible || !!loginBonusPopup || !!levelCapCompensation || !!soulRankRescueNotice || !!inheritedUniqueCompensation || !!dailyMasuAdvice
-    || !!cardTeaserOpen || !!peerReplay;
+    || !!cardTeaserOpen || !!peerReplay || friendShowNotice === 'wait' || friendShowNotice === 'done';
   const quickGuideQuickUnlocked = typeof QUICK_DIFFICULTY_SETTINGS === 'object'
     && Object.keys(QUICK_DIFFICULTY_SETTINGS).some((d) => isQuickDifficultyUnlocked(d, clearCounts, proClearCounts, extremeDifficultyClearCounts));
   const quickGuideEverCleared = Object.values(quickClearCounts || {}).some((n) => Number(n) > 0);
@@ -13978,7 +13988,7 @@ function MonsterHeroGame() {
   useEffect(() => {
     if (bootPhase !== 'GAME' || gameState !== 'HOME' || !dataLoaded || !onboarded ||
         tutorialStep != null || updateGuideQueue.length > 0 || updateNoticeVisible || loginBonusPopup || levelCapCompensation || soulRankRescueNotice || inheritedUniqueCompensation ||
-        dailyMasuAdvice || eventReplay || xmasNovelOpen || dailyMasuAdviceCheckedRef.current) return;
+        dailyMasuAdvice || eventReplay || xmasNovelOpen || dailyMasuAdviceCheckedRef.current || friendShowNotice === '' || friendShowNotice === 'wait' || friendShowNotice === 'done') return;
     dailyMasuAdviceCheckedRef.current = true;
     let cancelled = false;
     (async () => {
@@ -14003,7 +14013,7 @@ function MonsterHeroGame() {
       if (!cancelled) setDailyMasuAdvice({ debugCount:null, eligible:true, shortcut: quickClearTotal >= DAILY_MASU_SHORTCUT_MIN_QUICK_CLEARS });
     })();
     return () => { cancelled = true; };
-  }, [bootPhase, gameState, dataLoaded, onboarded, tutorialStep, updateGuideQueue.length, updateNoticeVisible, loginBonusPopup, levelCapCompensation, soulRankRescueNotice, inheritedUniqueCompensation, dailyMasuAdvice, eventReplay, xmasNovelOpen, masuMons.length]);
+  }, [bootPhase, gameState, dataLoaded, onboarded, tutorialStep, updateGuideQueue.length, updateNoticeVisible, loginBonusPopup, levelCapCompensation, soulRankRescueNotice, inheritedUniqueCompensation, dailyMasuAdvice, eventReplay, xmasNovelOpen, masuMons.length, friendShowNotice]);
 
   // モンヒロバトルの入口で仕組みを選んだとき(2026-09-20 ユーザー指示)。
   // 中にモードが1つだけのもの(クイック)は、選んだらそのまま難易度選択へ進める
@@ -14049,6 +14059,18 @@ function MonsterHeroGame() {
     setBattleMenuTab('difficulty');
     setGameState('BATTLE_DIFFICULTY_SELECT');
   };
+  // 「最近のできごとがフレンドに見える」の知らせを出す所。ほかのお話・知らせ・申請が出た起動では出さず、次の起動へ回す。ログインの報酬・お知らせの窓などは、閉じるまで待つ
+  const friendShowNoticeCrowded = updateGuideQueue.length > 0 || !!eventReplay || !!rhythmEventStoryPending || tutorialStep != null || battleTutorialStep != null || kikiIntroStep != null || momosukeIntroStep != null
+    || !!dailyMasuAdvice || !!levelCapCompensation || !!soulRankRescueNotice || !!inheritedUniqueCompensation || !!cardTeaserOpen || !!peerReplay || !!rhythmHellGuide || friendRequestInfo.count > 0;
+  const friendShowNoticeHold = bootPhase !== 'GAME' || gameState !== 'HOME' || !!loginBonusPopup || updateNoticeVisible || assistantChatOpen || showAssistantPicker || !!successScreenOpen || !!xmasNovelOpen || !!rhythmPlay;
+  useEffect(() => {
+    if (friendShowNotice !== 'wait') return;
+    if (friendShowNoticeCrowded || friendRequestInfo.friends === 0) { setFriendShowNotice('none'); return; }
+    if (friendShowNoticeHold || !(friendRequestInfo.friends > 0)) return; // friends が無い=まだ数えていない
+    const one = availableUpdateNotices({ onlyWhen:'friendShow' })[0];
+    setFriendShowNotice(one ? 'done' : 'none');
+    if (one) { setUpdateGuidePage(0); setUpdateGuideQueue([one]); }
+  }, [friendShowNotice, friendShowNoticeCrowded, friendShowNoticeHold, friendRequestInfo]);
   const debugDailyMasuAdviceAt = count => {
     setDailyMasuAdvice({ debugCount:count, eligible:count < 8 });
   };

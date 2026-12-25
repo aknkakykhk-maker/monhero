@@ -204,6 +204,8 @@ const msxR3Retire = async (run, s, ev, assists, debug) => {
   }
   const rec = await msxR3AddRecord(run, s, ev, mon.titles, mon.gen);
   if (rec === 'fail') return { ok: false, why: 'save', box: next, meta };
+  // フレンドの「最近のできごと」へ1件(待たない)。記録帳に新しく書けた時だけ・デバッグの育成は出さない
+  if (rec === true && !debug && typeof friendsNoteEvent === 'function') friendsNoteEvent('g', s.species, ev.rank);
   // ランキングは、引退が決まったら必ず登録待ちに入れて結果を画面へ返す(送るのは この呼び出しで新しく書けたときだけ。記録帳だけ残っていた再試行も、ここで1回)
   const rank = (!inBox || !metaDone || rec === true) ? await msxR3RankSend(run, s, ev, debug) : null;
   return { ok: true, ...(inBox && metaDone ? { already: true } : {}), box: next, meta, mon, best3, rank };
@@ -298,9 +300,7 @@ const msxR3AddRecord = async (run, s, ev, titles, gen) => {
   if (!r || !r.added) return false;
   let w = false;
   try { w = await storeSet(key, r.book); } catch (e) { w = false; }
-  if (w === false) return 'fail'; // 書けなかった(r1115-171 a: 引退を ok にしない)
-  if (typeof friendsNoteEvent === 'function') friendsNoteEvent('g', s.species, ev.rank); // フレンドの「最近のできごと」(待たない)
-  return true;
+  return w === false ? 'fail' : true; // 書けなかった(r1115-171 a: 引退を ok にしない)
 };
 
 // ---- 台詞(台本エンジン data/monhero-success-script-engine.js・キズナ #5747)。読めなければ画面の文(fallback)を出す ----

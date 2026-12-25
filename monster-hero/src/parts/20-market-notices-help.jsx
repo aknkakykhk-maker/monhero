@@ -864,10 +864,11 @@ const updateNoticeOpenNow = (notice, nowMs) => {
     ? assistantNoticeWithinPeriod(notice, Number.isFinite(nowMs) ? nowMs : Date.now())
     : notice.enabled === true;
 };
-const availableUpdateNotices = ({ debug=false, nowMs=null }={}) =>
+// onlyWhen='friendShow' の告知は、起動の束にも、はじめての人の「もう見た」の一覧にも入れない。フレンドがいて「見せる」が入の人に、60-app.jsx が1回だけ出す
+const availableUpdateNotices = ({ debug=false, nowMs=null, onlyWhen=null }={}) =>
   (((typeof ASSISTANT_UPDATE_NOTICES !== 'undefined' && ASSISTANT_UPDATE_NOTICES) || [])
     .filter(notice => notice && updateNoticeOpenNow(notice, nowMs) && typeof notice.id === 'string'
-      && !HIDDEN_UPDATE_NOTICE_IDS.has(notice.id)
+      && !HIDDEN_UPDATE_NOTICE_IDS.has(notice.id) && (notice.onlyWhen || null) === onlyWhen
       && (debug ? notice.debugOnly === true : notice.debugOnly !== true)));
 // ★実装予告(supersededBy を持つ告知)は、本物の告知が出せる状態(notices に入っている)なら出さない。
 //   もう出ているものの「近日実装」を読まされないため(2026-10-10・ユーザー指示)。
