@@ -1093,6 +1093,24 @@ main[data-rhythm-quest-back] [data-rhythm-play-area]{animation:bqvLaneRise .45s 
 .bqv-run small{display:block;font-size:10px;font-weight:700;color:#fde68a;white-space:nowrap}
 .bqv-run.foe small{color:#bae6fd}
 .bqv-run b{display:block;font-size:18px;font-weight:900;line-height:1.1;font-variant-numeric:tabular-nums;white-space:nowrap}
+/* 演奏中の左上の札が狭い時(縦・横568 など): 敵の名前を札の幅いっぱいに置き、下に顔とライフ。技の札は「だれの」を省いて技の名前を残す(顔と名前は、すぐ上の札と右の本人で分かる) */
+.bqv-turn :is(i,b,em){font-style:normal;font-weight:inherit}
+.bqv-lstack{container:bqlane / inline-size}
+@container bqlane (max-width:230px){
+ .bqv-band{display:grid;grid-template:"nm nm nm" auto "fc br tn" auto "fc hp hp" auto / 34px 1fr auto;gap:2px 6px;align-items:center}
+ .bqv-band .mid,.bqv-band .mid p{display:contents}
+ .bqv-band .face{grid-area:fc}
+ .bqv-band .mid p>:first-child:not(b){grid-area:fc;place-self:end;z-index:1}
+ .bqv-band .mid p b{grid-area:nm;font-size:clamp(11px,9cqw,15px);line-height:1.25;white-space:normal;overflow-wrap:anywhere}
+ .bqv-band .mid p small{grid-area:tn}.bqv-band .bqv-bar{grid-area:br}.bqv-band .hpn{grid-area:hp}
+ .bqv-turn{width:100%;padding:3px 4px;box-sizing:border-box}
+ .bqv-turn.foe img,.bqv-turn .w{display:none}
+ .bqv-turn span{-webkit-line-clamp:4;font-size:10px}
+ .bqv-turn span b{display:block;font-size:clamp(11px,8cqw,14px);font-weight:900;line-height:1.25;overflow-wrap:anywhere}
+ .bqv-turn .q{display:none}
+ .bqv-turn em{display:block;font-weight:700;color:#ffe3d3}
+}
+@container bqlane (max-width:130px){.bqv-turn>:not(.lb){display:none}}
 .bqv-chip.kill{border-color:#fde047;background:#3a2a00;color:#fde047}
 `;
 
@@ -1787,6 +1805,8 @@ const BeatQuestPlayBack = ({ quest }) => {
 // 演奏の上の札をレーンの台形の外へ収める(社長 12/15)。root(演奏の場所いっぱいの箱)の中の [data-lane-fit="left"|"right"] の幅を、
 //   その札の下端の高さでのレーンの左右のふち(rhythmProjectBoundary の外側の2本)から決める。
 //   測るのは器の中の座標(offset*)なので、横向きボタンで器を回していても同じ形になる。札の間は 6px あける
+// 「だれの「技」 叩いて防ぐ」を、狭い札で「だれの」と「」を省けるように分ける
+const BeatQuestPlayLabel = ({ text }) => { const m = /^(.*?)の「(.*)」 ?(.*)$/.exec(text); return m ? <><i className="w">{m[1]}の</i><b><i className="q">「</i>{m[2]}<i className="q">」</i></b>{m[3] ? <em> {m[3]}</em> : null}</> : text; };
 const beatQuestLaneFit = (root) => {
   if (!root || typeof rhythmProjectBoundary !== 'function') return;
   const W = root.offsetWidth, H = root.offsetHeight; if (!(W > 0 && H > 0)) return;
@@ -1883,8 +1903,8 @@ const BeatQuestPlayFront = ({ quest }) => {
         </div>
         {quest.label ? (
           <div data-beat-quest-play-turn className={`bqv-turn${quest.foe ? ' foe' : ''}`}>
-            {quest.face ? <img src={quest.face} alt="" draggable={false} /> : null}
-            <span>{quest.label}</span>
+            {quest.mon ? <BeatQuestFace m={quest.mon} size={44} style={{ flex: '0 0 26px', width: 26, height: 26, borderRadius: 8 }} /> : quest.face ? <img src={quest.face} alt="" draggable={false} /> : null}
+            <span className="lb"><BeatQuestPlayLabel text={quest.label} /></span>
           </div>
         ) : null}
       </div>
@@ -2811,6 +2831,9 @@ const BEAT_QUEST_POLISH_CSS = `
 .mhqs.bqbout-still .bg{position:absolute;left:-8%;top:-4%;width:116%;height:108%;max-width:none;object-fit:cover}.bqbout-still .fig{position:absolute;display:block;transform-origin:50% 100%;animation:bqboutBreath 1.1s ease-in-out infinite alternate}.bqbout-still .fig u{position:absolute;inset:0;overflow:hidden;display:block}.bqbout-still .fig.A u{transform:scaleX(-1)}.bqbout-still .fig u.arm{overflow:visible}.bqbout-still .fig img{position:absolute;max-width:none}.bqbout-still .fig s{position:absolute;left:10%;bottom:-7px;height:14px;border-radius:50%;background:#0007}
 @keyframes bqboutBreath{to{transform:scale(1.012,.985)}}
 .mhqs.bqp.bqbout .hit-readout{top:25%!important}.mhqs.mhqs-foe.bqp.bqbout .party .num{left:42%;top:-68cqh}.mhqs.bqp.bqx.bqbout .ko-stamp{top:44%}.mhqs-foe:is(.bqbout,.bqbout-still) .bqp-foe-nm{display:none}
+/* 縦のスーパークリティカル: 「SUPER」が体力の帯に触れないように、字だけを下げる。背の低い縦は、2段だと帯に重なるので1行に並べる(数字は少し上がり、顔から離れる) */
+@container (orientation:portrait) and (min-height:800.1px){.mhqs.bqp.bqx.bqbout .critlbl.s{translate:0 3cqw}}
+@container (orientation:portrait) and (max-height:800px){.mhqs.bqp.bqx.bqbout .critlbl.s{display:flex;gap:.3em;font-size:7cqw;rotate:-3deg;translate:0 3.4cqw}.mhqs.bqp.bqx.bqbout .critlbl.s b,.mhqs.bqp.bqx.bqbout .critlbl.s b:first-child{font-size:7cqw!important}}
 /* 横: ダメージの数字は、受けたモンスターの顔のすぐ横へ(社長 r1223-716)。場所は 39-beat-quest-bout.jsx の beatQuestBoutNumSpot が決め、--bq-num-x・--bq-num-y で渡す。会心の字は数字の上に小さく */
 @container (orientation:landscape){.mhqs.mhqs-foe.bqp.bqbout .party .num{left:var(--bq-num-x,0);top:var(--bq-num-y,-68cqh);font-size:min(11cqw,20cqh);transform:none!important;transform-origin:center}.mhqs.bqp.bqbout .hit-readout{top:var(--bq-num-y,14cqh)!important;left:var(--bq-num-x,3cqw)!important;right:auto!important;width:max-content;transform:none!important;gap:1cqh;justify-items:center;text-align:center}.mhqs.bqp.bqx.bqbout[data-bq-tier] .hit-readout .num{font-size:min(13cqw,calc(48cqw / var(--bqp-n)),25cqh)}.mhqs.bqp.bqx.bqbout .hit-readout :is(.num,.critlbl){transform-origin:center!important}.mhqs.bqp.bqx.bqbout .hit-readout .critlbl b,.mhqs.bqp.bqx.bqbout .hit-readout .critlbl.s b:first-child{font-size:min(6.5cqw,11cqh)!important;-webkit-text-stroke-width:5px}.mhqs.bqp.bqx.bqbout .hit-readout .critlbl.jp b{-webkit-text-stroke-width:2px}.mhqs.bqp.bqx.bqbout .ko-stamp{top:77%;font-size:min(20cqw,28cqh)}
  .mhqs.bqp:is(.bqbout,.bqbout-still) .band em{white-space:normal;overflow:visible;word-break:keep-all;overflow-wrap:anywhere;line-height:1.15}}
@@ -3045,7 +3068,7 @@ const BeatQuestBattle = ({ st, onBack, onPlay, onLapMap = null }) => {
     if (!foe && actI === null) { const l = beatQuestTry(b, 'ally', now.i, { rate: 1, base: 0, crit: false, marv: 0, full: false }, tech.id); if (l && l.k === 'ally') unit = (l.v / 1.5) / Math.max(1, n); }
     // firstAt … 最初のノーツの曲の時刻(遊び方の案内が「最初のノーツの2拍前」に吹き出しを出すのに読む)
     const firstAt = n ? Math.min(...ts.chart.notes.map((x) => Number(x.timeMs) || 0)) : 0;
-    const quest = { turn: true, atMs: ts.atMs, playMs: beatQuestPlayMs(ts.chart), firstAt, beatMs: ts.chart.section ? ts.chart.section.beatMs : 0, techId: foe ? null : tech.id, ...(actI !== null ? { act: { i: actI, techId: tech.id }, techId: null } : {}), techName: tech.name, habit: tech.habit || '', stars: beatQuestTechStars(tech), unit, label, foe: !!foe, face: beatQuestFaceSrc(who.sp),
+    const quest = { turn: true, atMs: ts.atMs, playMs: beatQuestPlayMs(ts.chart), firstAt, beatMs: ts.chart.section ? ts.chart.section.beatMs : 0, techId: foe ? null : tech.id, ...(actI !== null ? { act: { i: actI, techId: tech.id }, techId: null } : {}), techName: tech.name, habit: tech.habit || '', stars: beatQuestTechStars(tech), unit, label, foe: !!foe, face: beatQuestFaceSrc(who.sp), mon: !foe && Array.isArray(who.colors) && who.colors.some(Boolean) ? { sp: who.sp, colors: who.colors } : null, // 染めた子は、染めた顔の印
       // 遊び方の案内(演奏の頭で止めて説明する・beatQuestPlayGate)が読む: 物語の何話か・使うガッツ・支援のわざか
       ep: b.run && !b.run.ended ? Number(b.run.story) || 0 : 0, cost: foe ? 0 : beatQuestTechCost(tech), sup: !foe && (actI !== null || !!beatQuestSupportOf(tech)) };
     BEAT_QUEST_BAKE_HOLD.on(); beatQuestTurnLiveStart(quest, b.log.length);
