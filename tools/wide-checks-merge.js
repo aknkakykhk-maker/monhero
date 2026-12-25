@@ -227,10 +227,16 @@ function merge(shards, expectTotal) {
     shards: total,
     shardSec: [...byIndex.keys()].sort((a, b) => a - b).map(i => Math.round(byIndex.get(i).totalSec || 0)),
     planned: planned.length,
+    dropped: Math.max(0, ...shards.map(s => (s.shard && s.shard.dropped) || 0)), // 当てはまるのに、本数の上限で回さなかった検査
     results,
   };
   return { merged, problems, bad };
 }
+
+// 上限であふれて回さなかった検査の数を、PR の結果の画面に出す(2026-12-26)。台の記録の中に1行あるだけで、気づけなかった。
+// 緑でも「全部見た」ではない。変更の多い束では数百本になるので、多い時は警告の色にする。合否は変えない
+const DROPPED_WARN = 100;
+const droppedLine = (m) => (m.dropped ? `::${m.dropped >= DROPPED_WARN ? 'warning' : 'notice'}::名前だけで当たった検査 ${m.dropped} 本は、本数の上限で回していない(夜の全検査で回る)。画面を大きく変えた時は、その画面の検査を手元で名指しして回す` : '');
 
 // いつも回す短い検査が、1本でもどの台でも回っていなければ問題にする
 function missingAlways(merged, strict) {
@@ -323,11 +329,12 @@ function main() {
   if (cls.mainFail.length) console.log(`うち ${cls.mainFail.length} 本は元から(夜の全検査の main でも同じ落ち方・数えない): ${cls.mainFail.map(r => r.command).join(' / ')}`);
   if (cls.flaky.length) console.log(`うち ${cls.flaky.length} 本は不安定(ここ 24 時間にほかの PR ${FLAKY_MIN_BRANCHES} 本以上でも同じ所が落ちた・数えない。持ち主の部で直す): ${cls.flaky.map(r => `${r.command}(${r.flakyBranches} 本)`).join(' / ')}`);
   for (const r of merged.results) for (const l of r.notices || []) console.log(`${r.command}: ${l}`);
+  const cut = droppedLine(merged); if (cut) console.log(cut);
   for (const x of merged.repeat) console.log(`::warning::止めずに通した物が24時間に${x.count}回(${x.why}): ${x.command}`);
   for (const p of problems) console.log(`NG(分け方): ${p}`);
   for (const r of bad) { console.log(`NG ${r.status}: ${r.command}`); for (const l of (r.failLines || r.tail || []).slice(0, 6)) console.log('    ' + String(l).slice(0, 200)); }
   console.log(`結果を書き出した: ${out}`);
   process.exit(problems.length || bad.length ? 1 : 0);
 }
-module.exports = { newestShards, refreshShards, judgeShard, repeats, passedOf, splitIdle, missingAlways, merge, classify, sameAsNightly };
+module.exports = { droppedLine, newestShards, refreshShards, judgeShard, repeats, passedOf, splitIdle, missingAlways, merge, classify, sameAsNightly };
 if (require.main === module) main();
