@@ -2525,7 +2525,7 @@ const BEAT_QUEST_TRAVEL_CSS = `
 .road-world .rt img.raw{object-fit:cover}.road-world .rt img.raw.g{filter:grayscale(.93) brightness(.72)}
 .road-world .rt img.back{animation:roadBack 1.35s cubic-bezier(.4,0,.3,1) both}
 @keyframes roadBack{from{clip-path:circle(0 at 42% 82%)}to{clip-path:circle(125% at 42% 82%)}}
-.road-pal{position:absolute;z-index:4;left:0;bottom:7%;width:112px;height:clamp(84px,27%,128px);margin-left:-56px;will-change:transform;transform-origin:50% 100%;pointer-events:none}
+.road-pal{position:absolute;z-index:4;left:0;bottom:7%;width:112px;height:clamp(84px,27%,128px);max-height:max(52px,calc(86% - 60px));/* 低い地図でも、話の札(上から7%・高さ52)の下に収める */margin-left:-56px;will-change:transform;transform-origin:50% 100%;pointer-events:none}
 .road-pal::before{content:'';position:absolute;left:14%;right:14%;bottom:-5px;height:14px;background:radial-gradient(50% 50%,#120a04b0,#120a0455 60%,transparent)}
 .road-pal .art{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:center bottom;filter:drop-shadow(-1px -1px 0 #fff8dcb8)}
 .road-world :is(.road-sign,.road-train,.road-end){position:absolute;z-index:3;min-height:52px;min-width:120px;max-width:190px;padding:7px 14px 9px;border:0 solid transparent;background:none;border-image:url('images/ui/beat-quest-battle/battle-btn.png') 24 fill / 12px / 0 stretch;color:#fff3d6;font-family:inherit;text-align:center;filter:drop-shadow(0 4px 3px #1a100899);transform:translateX(-50%)}
