@@ -100,6 +100,12 @@ const createFakeFriendsServer = (options = {}) => {
       if (p.p_now) details[p.p_id].now = { body: p.p_now, updated_at: at }; else delete details[p.p_id].now;
       return { status: 204 };
     }
+    if (name === 'friend_details_put') {
+      if (!['ev', 'bq'].includes(p.p_part)) return { status: 400, body: { code: '22023', message: 'friend_part' } };
+      details[p.p_id] = { ...(details[p.p_id] || {}) };
+      if (p.p_body) details[p.p_id][p.p_part] = { body: p.p_body, updated_at: tick() }; else delete details[p.p_id][p.p_part];
+      return { status: 204 };
+    }
     if (name === 'friend_details_list') {
       const out = [];
       Object.keys(details).forEach((id) => { const l = linkOf(p.p_id, id); if (id === p.p_id || !l || l.status !== 'accepted' || (p.p_ids && !p.p_ids.includes(id))) return;

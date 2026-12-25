@@ -43,6 +43,10 @@ html[data-mh-refresh] [data-rfb="friends"] .fn-row{isolation:isolate}
 .fn-go{position:relative;display:flex;min-width:0;flex:1;align-self:stretch;align-items:center;gap:6px;padding:0;border:0;background:none;color:inherit;text-align:left}.fn-go:active .fn-tag{transform:translateY(2px);box-shadow:inset 0 0 0 1px #9fc4b3aa,0 1px 0 #0a0d0c}
 .fn-row.go{margin-bottom:7px}.fn-tag{position:absolute;z-index:2;right:8px;bottom:-16px;display:flex;min-width:64px;height:28px;align-items:center;justify-content:center;padding:0 12px;border:1.5px solid #0a0d0c;border-radius:8px;color:#eaf6ee;background:linear-gradient(#53796a 0 50%,#456a5c 50%);box-shadow:inset 0 0 0 1px #9fc4b3aa,0 3px 0 #0a0d0c;font-size:13px;font-style:normal;font-weight:900;line-height:1;white-space:nowrap}
 .fn-tag.hot{color:#2a1a02;background:linear-gradient(#ffd96a 0 50%,#efb93c 50%);box-shadow:inset 0 0 0 1px #fff3c4,0 3px 0 #5b3a06}.fn-go .fn-jk>i{top:-6px;bottom:auto}
+.fn-latest{display:block;overflow:hidden;color:#fde68a;font-size:13px;font-style:normal;font-weight:800;line-height:1.35;text-overflow:ellipsis;white-space:nowrap}
+.fn-news{margin-top:12px}.fn-news>div:not(:first-of-type){border-top:1px solid #ffffff24}.fn-news>div[data-friend-event]{display:flex;min-height:60px;align-items:center;gap:12px;padding:8px 4px}
+.fn-news .pic{display:flex;flex:none;width:44px;height:44px;align-items:center;justify-content:center;overflow:hidden;border-radius:8px;background:#0b1512}.fn-news .pic>img{width:100%;height:100%;object-fit:cover}.fn-news .pic .mon{width:42px;height:42px;object-fit:contain}
+.fn-news p{min-width:0;flex:1}.fn-news p>*{display:block}.fn-news p>b>i{display:inline-block;font-style:normal;white-space:nowrap}.fn-news p>b{color:#fff6dc;font-size:13px;font-weight:900;line-height:1.4}.fn-news p>span{color:#cdbf9b;font-size:11px;font-weight:700;line-height:1.4;overflow-wrap:anywhere}.fn-news time{flex:none;color:#cdbf9b;font-size:11px;font-weight:700}
 @media(max-width:359px){.fn-tag{right:0;min-width:56px;padding:0 8px;font-size:12px}.fn-t>em:not(.idle)>i{display:none}.fn-t>b{font-size:13px}.fn-t>strong{font-size:11px;letter-spacing:-.02em}.fn-art{width:64px}.fn-art .mon{width:56px;height:58px}.fn-art.many .mon{width:30px;height:36px}.fn-art.many .mon:first-child{width:44px;height:52px}.fn-jk{width:50px;height:50px}.fn-stage .rfb-me-face{width:92px;height:92px}.fn-stage .fn-jk{width:98px;height:98px}.fn-stage .fn-art.many .mon{width:46px;height:60px}.fn-stage .fn-art.many .mon:first-child{width:78px;height:96px}.fn-now>b{font-size:13px}}
 @media(orientation:landscape) and (max-height:600px){.fn-stage .rfb-me-stage{height:140px}.fn-stage .rfb-me-face{width:96px;height:96px}.fn-stage .fn-art .mon{width:116px;height:116px}.fn-stage .fn-art .stand{height:128px}.fn-stage .fn-jk{width:104px;height:104px}}
 `;
@@ -52,6 +56,19 @@ function FriendNowArt({ view, favorite = null, big = false }) {
   if (view.assistant) return <span className="fn-art"><img className="stand" src={assistantFullBodyImageOf(view.assistant, '')} alt="" draggable={false}/></span>;
   const mons = (view.mons.length ? view.mons : [favorite]).map((id) => (id ? ALL_PLAYER_MONSTERS[id] : null)).filter(Boolean).slice(0, big ? 4 : 3);
   return <span className={`fn-art${mons.length > 1 ? ' many' : ''}`}>{mons.map((mon, i) => <RfbArt key={`${mon.id}-${i}`} src={big ? mon.imgUrl || mon.iconUrl : monsterSmallIconUrl(mon)} maxHeight={big ? 136 : 64} className="mon"/>)}</span>;
+}
+// 「最近のできごと」(2026-12-25 r1223-604)。プロフィールの1まとまり。1件も無ければ見出しごと出さない。中身と言葉は 34 の friendsEventView
+function FriendEventList({ events, now, underworldOpen = false }) {
+  const rows = friendsPickEvents(events, now).map((e) => friendsEventView(e, underworldOpen));
+  if (!rows.length) return null;
+  return (<section data-friend-events className="fn-news"><style>{FRIEND_NOW_CSS}</style>
+    <ScreenSectionLabel>最近のできごと</ScreenSectionLabel>
+    {rows.map((row, i) => { const mon = row.mon ? ALL_PLAYER_MONSTERS[row.mon] : null; return (
+      <div key={`${row.at}-${i}`} data-friend-event>
+        <span className="pic" aria-hidden="true">{row.song ? <img src={rhythmSongArtThumbSrc(row.song)} alt="" draggable={false}/> : mon ? <RfbArt src={monsterSmallIconUrl(mon)} maxHeight={42} className="mon"/> : <GameMark id="paw" size={26}/>}</span>
+        <p><b>{row.title.replace('でALL ', 'で\nALL ').split('\n').map((t) => <i key={t}>{t}</i>)}</b><span style={JA_WRAP_STYLE}>{jaWrap(row.sub)}</span></p><time>{friendsEventAgo(row.at, now)}</time>
+      </div>); })}
+  </section>);
 }
 // 「いまの状態をフレンドに見せる」(2026-11-08 社長・既定は入)。34 の FRIEND_PRESENCE_SHOW_KEY に保存し、すぐ1回送り直す
 function FriendPresenceShowSetting() {
@@ -63,7 +80,7 @@ function FriendPresenceShowSetting() {
         <span>いまの状態をフレンドに見せる</span>
         <input type="checkbox" checked={on} onChange={(e) => { const v = e.target.checked; setOn(v); friendsSetPresenceShow(v); }}/>
       </label>
-      <p className="mt-1 text-[11px] font-bold leading-relaxed text-slate-400" style={JA_WRAP_STYLE}>{jaWrap('遊んでいる曲や、育てているモンスターも見えます。')}<br/>{jaWrap('切にすると、「ログイン中」とだけ出ます。')}</p>
+      <p className="mt-1 text-[11px] font-bold leading-relaxed text-slate-400" style={JA_WRAP_STYLE}>{jaWrap(friendsEventsOn() ? '遊んでいる曲・育てているモンスター・最近のできごとも見えます。' : '遊んでいる曲や、育てているモンスターも見えます。')}<br/>{jaWrap('切にすると、「ログイン中」とだけ出ます。')}</p>
     </div>);
 }
 // 一覧にいるフレンドが、いま観戦・参加・訪問できるかを聞く部品(何も描かない)。そのあそびにいる人がいる時だけつなぐ。変わった時だけ onLive で渡す
@@ -165,8 +182,8 @@ const friendsDayText = (day) => {
 // onJump(jump, id) … その人の遊びへ飛ぶ(60-app)。飛べなかった理由の文を返すと、その人のページを開いて知らせる
 // arrive … 飛んだ先で入れずに戻ってきた { id, text }。その人のページを開いて理由を出し、onArrived で空にしてもらう(同じ知らせを2度出さない)
 // onCardShareGo … フレンドのデッキの札の「このデッキと戦う」(95 の CardShareDeckActions)から MFバトルカードへ移る(60-app)
-function FriendsScreen({ resolveIconUrl, target = null, requestCount = 0, onBack, onTargetHandled, onIncomingCount, onOpenMonsterDetail, onCardShareGo = null, onJump = null, arrive = null, onArrived = null }) {
-  const [tab, setTab] = React.useState(Number(requestCount) > 0 ? 'requests' : 'friends');
+function FriendsScreen({ resolveIconUrl, target = null, requestCount = 0, onBack, onTargetHandled, onIncomingCount, onOpenMonsterDetail, onCardShareGo = null, onJump = null, arrive = null, onArrived = null, underworldOpen = false, openSetting = false, onSettingOpened = null }) {
+  const [tab, setTab] = React.useState(openSetting ? 'add' : Number(requestCount) > 0 ? 'requests' : 'friends');
   // 一覧 → フレンドのプロフィール → 戻る で、一覧がいちばん上に戻っていた(2026-10-30 社長「フレンドをタップして戻ったら1番上に戻るから記憶するようにして」)。
   // 押す前の位置と押した人を覚えておき、戻ったらその位置へ。読み直しで並びが変わって押した人が見えなければ、その人が見える所まで動かす
   const listScrollRef = React.useRef(null);
@@ -358,6 +375,13 @@ function FriendsScreen({ resolveIconUrl, target = null, requestCount = 0, onBack
       if (r.top < b.top || r.bottom > b.bottom) box.scrollTop += (r.top - b.top) - (b.height - r.height) / 2;
     }
   }, [selected]);
+  // 助手の知らせから来た時は、「いまの状態をフレンドに見せる」が見える所まで一覧の箱を送る
+  React.useLayoutEffect(() => {
+    const box = listScrollRef.current, row = openSetting && phase === 'ready' && box ? box.querySelector('[data-friend-presence-setting]') : null;
+    if (!row) return;
+    box.scrollTop += row.getBoundingClientRect().top - box.getBoundingClientRect().top - 12;
+    if (onSettingOpened) onSettingOpened(); // 次にふつうに開いた時は、いつもの一覧から
+  }, [phase]);
   const [live, setLive] = React.useState({});
   const [visitId, setVisitId] = React.useState('');   // 「訪ねる」で開いた人。ページを開くと、そのまま家へ入る
   const jumpTo = async (view, jump) => {
@@ -496,6 +520,7 @@ function FriendsScreen({ resolveIconUrl, target = null, requestCount = 0, onBack
               </div>
               {/* 見せる札(2026-10-29 社長が案Bを選んだ)。自分のプロフィールと同じ形で、好きなモンスターとバトルカードのデッキを横に2枚。
                   デッキの札(95 の CardShareDeckTile)は、札の下に「このデッキと戦う」「借りる」を持つ。登録していない人は出さない */}
+              <FriendEventList events={sum ? sum.events : null} now={now} underworldOpen={underworldOpen}/>
               <div className="mt-3 mb-1"><ScreenSectionLabel>見せる欄</ScreenSectionLabel></div>
               <div className="grid grid-cols-2 gap-2 items-start">
                 <div data-friend-favorite className="flex min-h-[132px] flex-col items-start gap-1 rounded-2xl border-2 border-amber-600/60 bg-indigo-950/50 p-2">
@@ -659,13 +684,16 @@ function FriendsScreen({ resolveIconUrl, target = null, requestCount = 0, onBack
           {right}
         </div>
       );
+      // 閉じている人の行には、一番新しいできごとを1つだけ
+      const latest = extra && !seen.online && sum ? friendsPickEvents(sum.events, now).slice(0, 1).map((e) => friendsEventView(e, underworldOpen))[0] : null;
       return (
         <div key={view.otherId} {...(extra || {})} className={`rfb-person flex items-center${extra ? ' cursor-pointer' : ''}`}>
           <span className={`rfb-face${seen.online ? ' on' : ''}`}>{avatar(view.otherId, 'h-[58px] w-[58px]')}</span>
           <div className="rfb-who"><b>{look.userName}</b>
             {notes[view.otherId] ? <small data-friend-note-label className="block truncate font-bold text-amber-200">{notes[view.otherId]}</small> : null}
-            <span data-friend-presence={seen.online ? 'online' : 'offline'} data-friend-presence-auto={seen.auto ? '1' : undefined} className={`block truncate font-bold ${seen.auto ? 'text-amber-300' : seen.online ? 'text-emerald-300' : 'text-slate-400'}`}>{seen.online ? '● ' : ''}{seen.text}</span>
-            {seen.sub ? <small data-friend-presence-sub className="block truncate font-bold text-slate-400">{seen.sub}</small> : null}</div>
+            <span data-friend-presence={seen.online ? 'online' : 'offline'} data-friend-presence-auto={seen.auto ? '1' : undefined} className={`block truncate font-bold ${seen.auto ? 'text-amber-300' : seen.online ? 'text-emerald-300' : 'text-slate-400'}`}>{seen.online ? '● ' : ''}{extra && friendsEventsOn() ? seen.text.replace(/に開きました$/, '') : seen.text}</span>
+            {seen.sub ? <small data-friend-presence-sub className="block truncate font-bold text-slate-400">{seen.sub}</small> : null}
+            {latest ? <em data-friend-event-latest className="fn-latest">{latest.title}</em> : null}</div>
           {mon && <span className="rfb-fav" aria-hidden="true"><RfbArt src={monsterSmallIconUrl(mon)} maxHeight={50}/></span>}
           {right}
         </div>

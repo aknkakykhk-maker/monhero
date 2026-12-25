@@ -298,7 +298,9 @@ const msxR3AddRecord = async (run, s, ev, titles, gen) => {
   if (!r || !r.added) return false;
   let w = false;
   try { w = await storeSet(key, r.book); } catch (e) { w = false; }
-  return w === false ? 'fail' : true; // 書けなかった(r1115-171 a: 引退を ok にしない)
+  if (w === false) return 'fail'; // 書けなかった(r1115-171 a: 引退を ok にしない)
+  if (typeof friendsNoteEvent === 'function') friendsNoteEvent('g', s.species, ev.rank); // フレンドの「最近のできごと」(待たない)
+  return true;
 };
 
 // ---- 台詞(台本エンジン data/monhero-success-script-engine.js・キズナ #5747)。読めなければ画面の文(fallback)を出す ----

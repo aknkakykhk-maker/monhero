@@ -3151,6 +3151,7 @@ function MonsterHeroGame() {
     });
   };
   // 届いているフレンド申請(HOME・プロフィールのバッジと、起動時の助手の知らせ)
+  const [friendSettingOpen, setFriendSettingOpen] = useState(false); // 助手の知らせの「見せる設定を開く」から来た時(「追加」のタブの設定まで送る)
   const [friendRequestInfo, setFriendRequestInfo] = useState({ count: 0, names: [], ids: [] });
   const [friendNoticeDismissed, setFriendNoticeDismissed] = useState('');   // 今回の起動で閉じた申請の組み合わせ(保存しない)
   const friendsActive = RELEASE_FLAGS.friends === true && dataLoaded && onboarded && !onboardingPreview;
@@ -3212,11 +3213,12 @@ function MonsterHeroGame() {
     // していることの中身(曲・WAVE・遠征の顔ぶれ)。r1223-594
     let now = null;
     try { now = latest.nowOf(); } catch (error) { now = null; }
-    const sending = sbUpsertFriendProfile(id, friendsBuildSummary({
+    const summary = friendsBuildSummary({
       place: friendsPlaceOfScreen(latest.gameState), masuMons: latest.masuMons,
       favoriteMasuId: latest.favoriteMasuId, playtime: playtimeRef.current,
       message: latest.profileMessage, records, auto, show, now,
-    }));
+    });
+    const sending = (async () => { await sbUpsertFriendProfile(id, summary); await friendsSyncEvents(id, summary); })(); // できごとは中身が変わった時だけ
     friendSendingRef.current = sending;
     await sending;
     // 端末ごとのプレイ時間(2台で遊ぶ人の合計を出すため)。表がまだ無ければ何もしない
@@ -6987,7 +6989,7 @@ function MonsterHeroGame() {
       rhythmEventLiveCatchUpRef.current = true;
       try {
         const seen = normalizeSeenUpdateNoticeIds(await storeGet(UPDATE_NOTICE_SEEN_KEY, [], false));
-        const plan = planUpdateNoticesForLogin(availableUpdateNotices(), seen);
+        const plan = planUpdateNoticesForLogin(await friendsNoticesFor(availableUpdateNotices()), seen);
         if (plan.queue.length === 0) return;
         if (plan.seen.length !== seen.length) await storeSet(UPDATE_NOTICE_SEEN_KEY, plan.seen, false);
         // ★出している最中の案内を横取りせず、うしろへ足す。
@@ -8908,7 +8910,7 @@ function MonsterHeroGame() {
       if (wasOnboarded) {
         // 更新履歴の新しい順を保ったまま3件だけ案内し、それより古い未読はここで既読にする。
         // 案内する3件は閉じた時に1件ずつ保存するため、途中終了した未確認分は次回も残る。
-        const noticePlan = planUpdateNoticesForLogin(availableUpdateNotices(), seenUpdateIds);
+        const noticePlan = planUpdateNoticesForLogin(await friendsNoticesFor(availableUpdateNotices()), seenUpdateIds);
         if (noticePlan.seen.length !== seenUpdateIds.length) await storeSet(UPDATE_NOTICE_SEEN_KEY, noticePlan.seen, false);
         setUpdateGuideQueue(noticePlan.queue);
       }
@@ -12983,6 +12985,8 @@ function MonsterHeroGame() {
     return gain;
   };
 
+  // フレンドの「最近のできごと」へ、難易度の初クリアを1件(待たない。クイックは数えない)。デバッグの戦い・公開前のモンスターを連れた周回は出さない
+  const noteBattleEvent = (modeId, difficultyId) => { if (!debugBattleRef.current && !runHasDebugOnlyMonster()) friendsNoteEvent('b', modeId, difficultyId, mainHero?.id || ''); };
   const recordClearOnce = async () => {
     if (clearRecordedRef.current) return;
     clearRecordedRef.current = true;
@@ -13000,6 +13004,9 @@ function MonsterHeroGame() {
       // ミッションの「種族チャレンジをクリア」はクラシック・タクティクスどちらでも進む。
       // 保存しない確認の周回では進めない
       if (speciesChallengeSaveRunRef.current) await saveMissionProgress('speciesClear');
+      // 種族チャレンジは、どの種族でもその難易度を初めてクリアした時だけ(種族の数だけ並ばないように)
+      const speciesRun = speciesChallengeBattleRunRef.current, speciesMode = speciesChallengeRunMode(speciesRun);
+      if (speciesChallengeSaveRunRef.current && !Object.values(speciesChallengeProgressOf(speciesMode)?.species || {}).some((entry) => entry?.cleared?.[speciesRun.difficultyId] === true)) noteBattleEvent(speciesMode, speciesRun.difficultyId);
       addAssistantBond('clear');
       return;
     }
@@ -13011,6 +13018,7 @@ function MonsterHeroGame() {
       const nextTactics = (Number(tacticsRecordsOf(runMode).clears[tacticsDiff]) || 0) + 1;
       bumpTacticsRecord(runMode, 'clears', tacticsDiff, nextTactics);
       await storeSet(clearCountKey(runMode, tacticsDiff), nextTactics, false);
+      if (nextTactics === 1) noteBattleEvent(runMode, tacticsDiff);
       // ミッションはクラシックと共通(2026-09-26 ユーザー指示「タクティクスも共通にする」)。
       // 記録の置き場は分けたまま、ミッションの数え方だけクラシックの同じモードへそろえる
       await saveMissionProgress(extremeRunRef.current ? 'extremeClear' : isProMode(runMode) ? 'proClear' : 'challengeClear');
@@ -13024,6 +13032,7 @@ function MonsterHeroGame() {
       setExtremeClearCounts(prev => ({ ...prev, [extremeDifficulty]: Math.max(Number(prev[extremeDifficulty]) || 0, nextExtreme) }));
       setExtremeDifficultyClearCounts(prev => ({ ...prev, [extremeDifficulty]: Math.max(Number(prev[extremeDifficulty]) || 0, nextExtreme) }));
       await storeSet(extremeClearCountKey(extremeDifficulty), nextExtreme, false);
+      if (nextExtreme === 1) noteBattleEvent(EXTREME_MODE.id, extremeDifficulty);
       if (nextExtreme === 1) setRunHighlights(prev => ({ ...prev, rewardFirst: { mode:'極限チャレンジ', title:extremeDifficulty, opens:typeof rewardFxExtremeOpens==='function'?rewardFxExtremeOpens(extremeDifficulty, cocytusUnlocked):[] } }));
       await saveMissionProgress('extremeClear');
       addAssistantBond('extremeClear');
@@ -13042,6 +13051,7 @@ function MonsterHeroGame() {
       const nextPro = (proClearCounts[difficulty] || 0) + 1;
       setProClearCounts(prev => ({ ...prev, [difficulty]: Math.max(prev[difficulty] || 0, nextPro) }));
       await storeSet(clearCountKey(BATTLE_MODE_PRO, difficulty), nextPro, false);
+      if (nextPro === 1) noteBattleEvent(BATTLE_MODE_PRO, difficulty);
       if (nextPro === 1) setRunHighlights(prev => ({ ...prev, rewardFirst: { mode:'プロモード', title:DIFFICULTY_SETTINGS[difficulty]?.label||difficulty, opens:[] } }));
       await saveMissionProgress('proClear');
       addAssistantBond('proClear');
@@ -13056,6 +13066,7 @@ function MonsterHeroGame() {
     setClearCounts(prev => ({ ...prev, [difficulty]: Math.max(prev[difficulty] || 0, nextCount) }));
     if (nextCount === 1) setRunHighlights(prev => ({ ...prev, firstClear: true }));
     await storeSet(`mh_clears_${difficulty}`, nextCount, false);
+    if (nextCount === 1) noteBattleEvent(BATTLE_MODE_CHALLENGE, difficulty);
     if (nextCount === 1) setRunHighlights(prev => ({ ...prev, rewardFirst: { mode:'チャレンジモード', title:DIFFICULTY_SETTINGS[difficulty]?.label||difficulty, opens:typeof rewardFxChallengeOpens==='function'?rewardFxChallengeOpens(clearCounts, difficulty):[] } }));
     await saveMissionProgress('challengeClear');
     addAssistantBond('clear');
@@ -14058,6 +14069,7 @@ function MonsterHeroGame() {
     const coveredUnlockId = UPDATE_NOTICE_COVERS_UNLOCK[current.id];
     if (coveredUnlockId && speciesChallengeUnlockedRef.current) markAssistantUnlockNoticeSeen(coveredUnlockId);
     const destinationState = noticeDestinationState(destination);
+    setFriendSettingOpen(destination === 'FRIENDS_SHOW');
     if (destinationState) setGameState(destinationState);
   };
   // まとめの一覧から1件を開く。開いた件を先頭へ持ってくる(finishUpdateGuide は先頭を既読にする)
@@ -24118,6 +24130,8 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
           const bestVersion=result?.scoreVersion===2?2:1;
           const storedBest=(await loadRhythmBestRecordsOf(bestVersion))?.[rhythmPlay.song.songId]?.[rhythmPlay.difficulty.id];
           const records=await saveRhythmBestRecord(rhythmBestRecords,rhythmPlay.song.songId,rhythmPlay.difficulty.id,mergeRhythmBestRecord(storedBest,result),bestVersion);setRhythmBestRecords(records);
+          // フレンドの「最近のできごと」(待たない)。前の数え方・ビートダンジョンで取った分も「もう取った」に数える
+          friendsNoteSong(rhythmPlay.from,rhythmPlay.song.songId,rhythmPlay.difficulty.id,[storedBest,rhythmBestRecords?.[rhythmPlay.song.songId]?.[rhythmPlay.difficulty.id]],records?.[rhythmPlay.song.songId]?.[rhythmPlay.difficulty.id]);
           // HELL が初めて開いたか(その曲の MASTER を初めてクリア・2026-10-12 案A)。公開の印が偽なら譜面が無いので、ここは何もしない。
           // お話をまだ見ていなければ RHYTHM_HELL_STORY_TRIGGER のとおりに流す。開く条件そのものは rhythmDifficultyUnlocked(記録から数える)
           if(rhythmPlay.from==='demo'&&typeof rhythmHellOpen==='function'&&rhythmHellOpen()&&rhythmChartPlayable(rhythmPlay.song,'HELL')
@@ -25097,6 +25111,9 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
         {gameState==='FRIENDS'&&RELEASE_FLAGS.friends===true&&(
           <FriendsScreen
             onJump={jumpToFriend}
+            underworldOpen={underworldUnlocked}
+            openSetting={friendSettingOpen}
+            onSettingOpened={()=>setFriendSettingOpen(false)}
             arrive={friendArrive}
             onArrived={()=>setFriendArrive(null)}
             resolveIconUrl={resolveIconUrl}
@@ -25105,7 +25122,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
             requestCount={friendRequestInfo.count}
             onIncomingCount={(count)=>setFriendRequestInfo(prev=>prev.count===count?prev:({...prev,count}))}
             onOpenMonsterDetail={setRankingMonsterDetail}
-            onBack={()=>{setFriendArrive(null);setGameState('PROFILE');}}
+            onBack={()=>{setFriendArrive(null);setFriendSettingOpen(false);setGameState('PROFILE');}}
             onCardShareGo={(intent)=>{if(typeof cardShareIntentSet==='function')cardShareIntentSet(intent);setCardOrigin('friends');setGameState('CARD_TOP');}}
           />
         )}

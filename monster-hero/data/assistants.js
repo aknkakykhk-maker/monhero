@@ -465,6 +465,8 @@ const assistantUpdateNoticeFromChangelog = entry => {
     // 助手ごとのセリフ(あれば)。無ければ items をそのまま読む
     scripts: ASSISTANT_UPDATE_NOTICE_SCRIPTS[meta.id.trim()] || null,
     // 実装予告などが「この告知が出せるなら、自分は出さない」相手のid(本物の告知)。planUpdateNoticesForLogin が見る
+    // 'friendShow' … 「いまの状態をフレンドに見せる」が入の人にだけ出す(絞るのは 34-friends-api.jsx の friendsNoticesFor)
+    onlyWhen: meta.onlyWhen === 'friendShow' ? meta.onlyWhen : null,
     supersededBy: typeof meta.supersededBy === 'string' && meta.supersededBy.trim() ? meta.supersededBy.trim() : null,
     buttonLabel: meta.buttonLabel || (meta.type === 'market' ? 'マーケットを見る' : meta.type === 'mode' ? 'バトルへ行く' : undefined),
   };

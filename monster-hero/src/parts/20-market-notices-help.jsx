@@ -846,7 +846,7 @@ const UPDATE_NOTICE_SEEN_KEY = 'mh_seen_update_notices_v1';
 // 更新の案内を読み終えた時点で解放条件を満たしていれば、解放の案内は読んだことにする。
 // (公開したあとに条件を満たした人へは、これまでどおり解放の案内が出る)
 const UPDATE_NOTICE_COVERS_UNLOCK = Object.freeze({ update_notice_species_challenge_v1:'unlock_species_challenge_v1' });
-const NOTICE_DESTINATIONS = { market:'BREEDER_MARKET', battle:'BATTLE_MODE_SELECT', training:'TRAINING_INFO' };
+const NOTICE_DESTINATIONS = { market:'BREEDER_MARKET', battle:'BATTLE_MODE_SELECT', training:'TRAINING_INFO', FRIENDS_SHOW:'FRIENDS' }; // FRIENDS_SHOW=フレンドの「追加」にある「いまの状態をフレンドに見せる」まで開く(60-app.jsx の finishUpdateGuide)
 const noticeDestinationState = (destination) => NOTICE_DESTINATIONS[destination]
   || (typeof destination === 'string' && /^[A-Z][A-Z0-9_]*$/.test(destination) ? destination : null);
 const UPDATE_NOTICE_LOGIN_LIMIT = 3;
