@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // お知らせの NEW が「1件ずつ、開くまで残る」ことの見張り(2026-12-25 r1223-828 社長「全部、開くまで残す」)。
-//   node tools/changelog/news-read-check.js            計算の部分 + 本物の画面(4人を同時に・1分ほど)
+//   node tools/changelog/news-read-check.js            計算の部分 + 本物の画面(5人を同時に・1分ほど)
 //   node tools/changelog/news-read-check.js --logic    計算の部分だけ
 // 見ること: ① 閉じても・タブを替えても残る ② 開いた1件だけ消える・開き直しても消えたまま ③ 昔の物が NEW に戻らない(今遊んでいる人・初めての人・上限を超えた人・遅れて公開された物)
 //   ④ 壊れた保存でも開く ⑤ 今までの既読のキー(mh_changelog_seen_ids_*)を書きかえない
@@ -19,7 +19,7 @@ const load = (list) => {
   if (a < 0 || b < a) { check('既読の計算を取り出せる', false); process.exit(1); }
   const ctx = { CHANGELOG: list, releasedForPlayers: () => true, console };
   vm.createContext(ctx);
-  vm.runInContext(`${src.slice(a, b)}\nthis.api={CHANGELOG_ENTRIES,CHANGELOG_READ_MAX,CHANGELOG_READ_LATE_MS,changelogReadLoad,changelogReadAdd,changelogReadAll,changelogReadNormalize,changelogIsUnread,changelogBadgeText,changelogMayPin};`, ctx);
+  vm.runInContext(`${src.slice(a, b)}\nthis.api={CHANGELOG_ENTRIES,CHANGELOG_READ_MAX,CHANGELOG_READ_LATE_MS,changelogReadLoad,changelogReadAdd,changelogReadAll,changelogReadNormalize,changelogReadForReturn,changelogIsUnread,changelogBadgeText,changelogMayPin};`, ctx);
   const api = ctx.api, idOf = (title) => (api.CHANGELOG_ENTRIES.find(e => e.title === title) || {}).id;
   const unread = (read) => { const ids = new Set(read ? read.ids : []); return api.CHANGELOG_ENTRIES.filter(e => api.changelogIsUnread(read, ids, e.id, api.changelogMayPin(e, NOW))).map(e => e.title); };
   return { ...api, idOf, unread };
@@ -68,7 +68,17 @@ const event = (title, daysAgo, until = NOW + 5 * DAY) => item(title, daysAgo, { 
   check('上限で落とした物は NEW に戻らない(開催中のイベントも)', !left.some(t => opened.has(t)), left.filter(t => opened.has(t)).slice(0, 3).join());
   check('まだ開いていない新しい物は NEW のまま', Array.from({ length: 50 }, (_, i) => `知らせ${i}`).every(t => left.includes(t)));
 }
-{ const g = load([item('x', 1)]); check('入口の数は大きくなりすぎない', g.changelogBadgeText(3) === '3' && g.changelogBadgeText(2377).length <= 3, g.changelogBadgeText(2377)); }
+{ // しばらく来ていない人: 7日以上ならタブごとに新しい30件まで。毎日来る人には当てない
+  const list = Array.from({ length: 80 }, (_, i) => item(`新${i}`, 0.1 + i * 0.1)).concat(Array.from({ length: 50 }, (_, i) => item(`直${i}`, 0.15 + i * 0.1, { type: 'fix' })), [event('催し', 9), item('細かい', 0.12, { minor: true }), item('ずっと前', 40)]);
+  const g = load(list), start = g.changelogReadLoad(null, false, [g.idOf('ずっと前')], NOW), at = (day) => g.unread(g.changelogReadForReturn(start, day, NOW)), n = (l, c) => l.filter(t => t.startsWith(c)).length;
+  const away = at('2026-08-03'), daily = at('2026-08-04');
+  check('7日ぶりの人: タブごとに新しい30件だけ NEW・イベントは残る', n(away, '新') === 30 && n(away, '直') === 30 && away.includes('新29') && !away.includes('新30') && away.includes('催し') && away.includes('細かい'), `更新${n(away, '新')}・不具合${n(away, '直')}`);
+  check('6日ぶりまでの人: 1件も減らさない', daily.length === 132, String(daily.length));
+  check('前に来た日が分からない人は、久しぶりとして扱う', at(null).length === away.length && at('こわれ').length === away.length);
+  const once = g.changelogReadForReturn(start, '2026-08-03', NOW);
+  check('もう1度起動しても、それ以上は減らない', JSON.stringify(g.changelogReadForReturn(once, '2026-08-10', NOW)) === JSON.stringify(once));
+}
+{ const g = load([item('x', 1)]); check('入口の数は大きくなりすぎない', g.changelogBadgeText(3) === '3' && g.changelogBadgeText(99) === '99' && g.changelogBadgeText(2377) === '99+', g.changelogBadgeText(2377)); }
 if (process.argv.includes('--logic')) { console.log(bad ? `NG ${bad}件` : 'OK 計算の部分'); process.exit(bad ? 1 : 0); }
 
 // ===== 本物の画面 =====
@@ -77,10 +87,13 @@ const { reachNews } = require('../boot/pass-boot');
 const http = require('http');
 const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json', '.css': 'text/css', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.svg': 'image/svg+xml' };
 const KEY = 'mh_changelog_read_v1', CUT = '2026-12-19 23:10';
-const keep = { mh_changelog_timed_seen_fix_v1: 'true', mh_changelog_seen_update: JSON.stringify(CUT), mh_changelog_seen_issue: JSON.stringify(CUT) };
+const TODAY = new Date(Date.now() + 5 * 3600000).toISOString().slice(0, 10), AWAY = new Date(Date.now() + 5 * 3600000 - 14 * DAY).toISOString().slice(0, 10);
+const login = (day) => JSON.stringify({ currentDay: 1, lastGrantedPeriod: day, totalLoginDays: 9 });
+const keep = { mh_login_bonus: login(TODAY), mh_changelog_timed_seen_fix_v1: 'true', mh_changelog_seen_update: JSON.stringify(CUT), mh_changelog_seen_issue: JSON.stringify(CUT) };
 const PEOPLE = {
   今遊んでいる人: keep,
   初めての人: {},
+  '2週間ぶりの人': { ...keep, mh_login_bonus: login(AWAY) },
   保存が壊れた人: { ...keep, [KEY]: '{"v":1,"base":' },
   全部読んだことにする人: keep,
 };
@@ -107,6 +120,7 @@ async function visit(browser, port, who, seed) {
     await boot(); await open(); const a = await look();
     check(`${who}: お知らせが開き、タブの数が中身と合う`, a.ok && same(a.tab, a.want), text(a));
     if (who === '今遊んでいる人') check(`${who}: 前に読んだ日時より後の物だけ NEW`, a.tab.update === a.newer && a.tab.update > 0 && a.tab.update < a.all / 4, `${a.tab.update}/${a.all}件`);
+    else if (who === '2週間ぶりの人') check(`${who}: タブごとに30件まで`, a.tab.update === 30 && a.tab.issue === 30, text(a));
     else if (who !== '全部読んだことにする人') check(`${who}: 昔の物が NEW で並ばない`, a.tab.update === 0 && a.tab.issue === 0, text(a));
     await tab('不具合情報', 'issue'); await tab('イベント', 'event'); await tab('更新情報', 'update'); await close(); const entry = await look();
     check(`${who}: 入口の数は3つのタブの合計`, entry.entry === a.tab.update + a.tab.issue + a.tab.event, String(entry.entry));

@@ -366,7 +366,7 @@
 | `mh_daily_masu_advice_date_v1` | string | 助手の「今日のマスモン助言」を出した日 |
 | `mh_seen_update_notices_v1` | string[] / `[]` | 助手の更新告知の既読ID(`normalizeSeenUpdateNoticeIds`) |
 | `mh_changelog_seen_ids_<種別>` | string[] | 更新履歴タブごとの既読エントリID(旧 `mh_changelog_seen_<種別>` の日時からは起動時に一度だけ移す)。2026-12-25 からは `mh_changelog_read_v1` を作るときに読むだけ |
-| `mh_changelog_read_v1` | `{ v:1, base, ids }` | お知らせの1件ごとの既読(2026-12-25 r1223-828)。`base`(日本時間 `YYYY-MM-DD HH:MM`)以前に出た物は全部読んだ物、`ids` はそれより後で読んだ物(1000件まで。超えたら古い物から落として `base` を進める)。「イベント」タブに並ぶ物は `ids` だけで見る。無いときは `mh_changelog_seen_ids_<種別>` から1度だけ作り(元のキーは書きかえない)、読めないときは、いま出ている物を全部読んだ物にする |
+| `mh_changelog_read_v1` | `{ v:1, base, ids }` | お知らせの1件ごとの既読(2026-12-25 r1223-828)。`base`(日本時間 `YYYY-MM-DD HH:MM`)以前に出た物は全部読んだ物、`ids` はそれより後で読んだ物(1000件まで。超えたら古い物から落として `base` を進める)。「イベント」タブに並ぶ物は `ids` だけで見る。無いときは `mh_changelog_seen_ids_<種別>` から1度だけ作り(元のキーは書きかえない)、読めないときは、いま出ている物を全部読んだ物にする。前に来た日(`mh_login_bonus` の `lastGrantedPeriod`)から7日以上なら、起動の時にタブごとの新しい30件より前を読んだ物にする |
 | `mh_assistant_selected_v1` | string / 既定の助手 | 選んでいる助手(`normalizeAssistantId`) |
 | `mh_assistant_bond_v1` / `mh_assistant_bond_<id>_v1` | object / `ASSISTANT_BOND_EMPTY` | 助手ごとの親密度。みゅあは無印、ほかの助手は `<id>` 付き(`assistantBondKeyFor`) |
 | `mh_assistant_call_style` / `mh_assistant_call_style_<id>` | string | 助手の呼び方(さん付けなど)。みゅあは無印(`assistantCallStyleKeyFor`) |

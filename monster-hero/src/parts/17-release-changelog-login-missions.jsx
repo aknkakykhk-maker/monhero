@@ -708,8 +708,26 @@ const changelogReadLoad = (raw, stored, seenIds, nowMs = Date.now()) => {
 const changelogReadAdd = (read, ids, nowMs = Date.now()) => (read ? changelogReadTrim({ ...read, ids:Array.from(new Set([...read.ids, ...ids])) }, nowMs) : read);
 // まだ開いていないか。eventTab=「イベント」タブに並んでいる項目
 const changelogIsUnread = (read, idSet, id, eventTab = false) => !!read && !idSet.has(id) && (eventTab || (CHANGELOG_OUT_AT.get(id) || '') > read.base);
-// 入口(タイトル・ホーム)とタブの、残りの数の見せ方。毎日たくさん出るので、大きい数は止める
-const CHANGELOG_BADGE_MAX = 9;
+// しばらく来ていない人(前に来た日から7日以上)は、タブごとに新しい30件だけ NEW を残し、それより前は読んだ物にする(2026-12-25 r1223-837 社長)。
+//   lastDay=前に来た日(ログインボーナスを最後に受け取った日 'YYYY-MM-DD'・朝4時区切り。起動の時、今日の分を受け取る前に見る)。分からない時も、久しぶりとして扱う
+//   毎日来る人には当てない(開いていない物を勝手に消さない)。「イベント」タブに並ぶ物は数えず、開くまで残す
+const CHANGELOG_AWAY_DAYS = 7;
+const CHANGELOG_AWAY_KEEP = 30;
+const changelogReadForReturn = (read, lastDay, nowMs = Date.now()) => {
+  if (!read) return read;
+  const last = typeof lastDay === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(lastDay) ? Date.parse(`${lastDay}T00:00:00Z`) : NaN;
+  const today = Date.parse(`${changelogJstStamp(nowMs - 4 * 3600000).slice(0, 10)}T00:00:00Z`);
+  if (Number.isFinite(last) && today - last < CHANGELOG_AWAY_DAYS * 86400000) return read;
+  const ids = new Set(read.ids);
+  const older = CHANGELOG_TYPES.flatMap(type => {
+    let left = CHANGELOG_AWAY_KEEP;
+    return changelogEntriesOfTab(type).filter(entry => !changelogMayPin(entry, nowMs) && changelogIsUnread(read, ids, entry.id))
+      .filter(entry => (left <= 0 ? true : (changelogIsMinor(entry) || (left -= 1), false))).map(entry => entry.id);
+  });
+  return older.length ? changelogReadAdd(read, older, nowMs) : read;
+};
+// 入口(タイトル・ホーム)とタブの、残りの数の見せ方。99件を超えたら「99+」(2026-12-25 r1223-837 社長「99+ で止める」)
+const CHANGELOG_BADGE_MAX = 99;
 const changelogBadgeText = (count) => (count > CHANGELOG_BADGE_MAX ? `${CHANGELOG_BADGE_MAX}+` : String(count));
 const CHANGELOG_IDS_BY_TYPE = Object.fromEntries(CHANGELOG_TYPES.map(type => [type, changelogEntriesOfTab(type).map(entry => entry.id)]));
 // 一覧の並べかえに使えるキー。画面の選択肢(MONSTER_SORT_OPTIONS)と必ず同じ顔ぶれにする。

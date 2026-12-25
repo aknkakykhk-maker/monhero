@@ -8464,8 +8464,10 @@ function MonsterHeroGame() {
       let changelogReadStored = false;
       try { changelogReadStored = window.localStorage.getItem(CHANGELOG_READ_KEY) !== null; } catch (_) { /* 保存が読めない端末 */ }
       const savedChangelogRead = await storeGet(CHANGELOG_READ_KEY, null, false);
-      const loadedChangelogRead = changelogReadLoad(savedChangelogRead, changelogReadStored, CHANGELOG_TYPES.flatMap(type => migratedSeen[type]));
-      if (loadedChangelogRead && !changelogReadNormalize(savedChangelogRead)) await storeSet(CHANGELOG_READ_KEY, loadedChangelogRead, false);
+      // 前に来た日は、下で今日のログインボーナスを受け取る前に読む
+      const changelogLastDay = normalizeLoginBonus(await storeGet('mh_login_bonus', LOGIN_BONUS_DEFAULT, false)).lastGrantedPeriod;
+      const loadedChangelogRead = changelogReadForReturn(changelogReadLoad(savedChangelogRead, changelogReadStored, CHANGELOG_TYPES.flatMap(type => migratedSeen[type])), changelogLastDay);
+      if (loadedChangelogRead && JSON.stringify(loadedChangelogRead) !== JSON.stringify(savedChangelogRead)) await storeSet(CHANGELOG_READ_KEY, loadedChangelogRead, false);
       changelogReadRef.current = loadedChangelogRead;
       setChangelogRead(loadedChangelogRead);
       const listSettings = normalizeMonsterListSettings(await storeGet('mh_monster_list_settings', DEFAULT_MONSTER_LIST_SETTINGS, false));
