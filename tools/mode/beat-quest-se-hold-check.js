@@ -4,11 +4,11 @@
 //   4. 手放した直後に次の戦いへ入っても、最初の技の音が遅れない・抜けない 5. 連戦(クエストバトル)の間は手放さない
 //   6. 舞台の用意が間に合わず、前の場面へ切り替わった時の音も、先に読んである(遅い端末。ここだけ、わざと間に合わなくして見る)
 //   --play … 本物の演奏を通して見る: 演奏の間はほかの技の音を手放している・戻った後の技、オート、EX、合体技が遅れず抜けずに鳴る
-//   node tools/mode/beat-quest-se-hold-check.js [--ep 8] [--week 1] [--turns 12] [--play]   --week … 話の代わりに、今週のボス / --root … ほかの版の置き場(monster-hero の親)
+//   node tools/mode/beat-quest-se-hold-check.js [--ep 8] [--boss 10] [--techs 掌打,合掌] [--week 1] [--turns 12] [--play]   --week … 話の代わりに、今週のボス / --boss … その話のボス戦だけを直に開く(お話と手前の戦いを飛ばす。話の始めから開けない第10話はこれで見る。どちらも倒れないようにして、ボスの技を多く出す)。1・2だけを見る / --techs … --boss と一緒に。ボスに持たせる技を名指しする(1つの戦いで持つ技は5つなので、残りを見る時) / --root … ほかの版の置き場(monster-hero の親)
 // 保存データは見るブラウザの中だけ。通信は全部止める。公開の印は、配る JS の中だけ外す(ファイルは書き換えない)
 'use strict';
 const { passTitle } = require('../boot/pass-boot'), { eventStorySeed } = require('../boot/quiet-boot-seed'), path = require('path'), http = require('http'), fs = require('fs');
-const args = process.argv.slice(2), argOf = (k, d) => { const i = args.indexOf(k); return i >= 0 ? args[i + 1] : d; }, EP = Number(argOf('--ep', 8)), TURNS = Number(argOf('--turns', 12)), ROOT = path.resolve(argOf('--root', path.join(__dirname, '..', '..')));
+const args = process.argv.slice(2), argOf = (k, d) => { const i = args.indexOf(k); return i >= 0 ? args[i + 1] : d; }, EP = Number(argOf('--ep', 8)), BOSS = Number(argOf('--boss', 0)), TURNS = Number(argOf('--turns', BOSS ? 24 : 12)), ROOT = path.resolve(argOf('--root', path.join(__dirname, '..', '..')));
 const farm = fs.readFileSync(path.join(__dirname, 'beat-quest-farm-shots.js'), 'utf8'), at = farm.indexOf('const SEED ='), SEED = eval(`(${farm.slice(at + 12, farm.indexOf('\n};', at) + 2)})`); // 保存データの元は武器の撮り道具と同じ
 const TONE = fs.readFileSync(path.join(__dirname, '..', 'node_modules', 'tone', 'build', 'Tone.js')); // 効果音の再生器。本番は外の網から読むので、手元の同じ物を返す
 (async () => {
@@ -31,7 +31,9 @@ const TONE = fs.readFileSync(path.join(__dirname, '..', 'node_modules', 'tone', 
     await ev(() => { const L = window.__se = { pre: new Set(), play: [], got: [] }, watch = (s, p) => { const t = performance.now(); Promise.resolve(p).then((x) => L.got.push([s, Math.round(performance.now() - t), !!x])); return p; }, p = Audio_.preloadSE; Audio_.preloadSE = (s) => { L.pre.add(s); return p(s); };
       for (const k of ['fgPlaySeFile', 'playSeFileAt', 'playSeFile']) { const o = Audio_[k]; if (typeof o === 'function') Audio_[k] = (s, ...a) => { if (/\/se-(bq|mb|bt2)-/.test(s) || L.all) { L.play.push(s); return watch(s, o(s, ...a)); } return o(s, ...a); }; }
       const h = SuccessSound.seFileHandle; SuccessSound.seFileHandle = (s, ...a) => { L.play.push(s); return watch(s, h(s, ...a)); }; });
-    await ev(([n, w]) => { if (w) beatQuestTurnBegin(2, 1); else beatQuestStoryBegin(n, 2, true); }, [EP, args.includes('--week')]); await wait('[data-beat-quest-battle]'); await page.waitForTimeout(2500);
+    const bossGo = ([ep, names]) => { const members = ['Mocchi', 'Tiger', 'Suezo'].map((sp) => ({ sp, exp: 900 })), plan = beatQuestRunPlan({ party: { members }, boss: beatQuestStoryBossOf(ep), seed: 11 }), k = plan.length - 1, b = beatQuestTurnStart({ party: { members }, boss: plan[k], tier: 2, equip: null, progression: true });
+      b.run = { step: k, foes: plan, exp: 0, bossDealt: 0, ended: false, gained: 0, seed: 11, story: ep, ch: 2 }; if (names.length) { const T = beatQuestStoryFoeOriginals(b.bossId, b.foe.sp, b.foe.kind) || beatQuestTechsOf(b.foe.sp), ids = names.map((n) => T.find((t) => t.name === n)); if (ids.some((t) => !t)) throw new Error(`その名前の技が無い。あるのは ${T.map((t) => t.name).join('・')}`); b.foe.techs = ids.map((t) => t.chartId || t.id); } b.foe.hp = b.foe.hpMax = 999999; b.members.forEach((m) => { m.hp = m.hpMax = 999999; }); return BEAT_QUEST_STORE.update(() => ({ battle: b })); };
+    if (BOSS) await ev(bossGo, [BOSS, argOf('--techs', '').split(',').filter(Boolean)]); else await ev(([n, w]) => { if (w) beatQuestTurnBegin(2, 1); else beatQuestStoryBegin(n, 2, true); }, [EP, args.includes('--week')]); await wait('[data-beat-quest-battle]'); await page.waitForTimeout(2500);
     const settle = async () => { for (let i = 0; i < 40 && await page.$('[data-bq-scene-wait]'); i++) await page.waitForTimeout(300); };
     // 1番進める。技は順番に替える
     const turn = (k) => ev(async (n) => { const b = BEAT_QUEST_STORE.get().battle; if (!b || b.over) return 'over'; const now = beatQuestTurnNow(b); let techId = null; if (now.who === 'ally') { const m = b.members[now.i], L = m.techs.map((id) => beatQuestTechById(m.sp, id, m)).filter((t) => t && beatQuestTechCost(t) <= m.guts); techId = L.length ? L[n % L.length].id : null; if (!techId) { await beatQuestTurnRest(); return 'rest'; } } await beatQuestTurnDone({ judgments: { MARVELOUS: n % 3 ? 24 : 40, GREAT: 6, MISS: n % 3 ? 10 : 0 }, fullCombo: false, cleared: true, precise: 12 }, { turn: true, techId }); return 'ok'; }, k);
@@ -54,8 +56,10 @@ const TONE = fs.readFileSync(path.join(__dirname, '..', 'node_modules', 'tone', 
     const S = await ev(() => ({ pre: [...window.__se.pre], play: [...new Set(window.__se.play)] })), late = S.play.filter((x) => !S.pre.includes(x)), waste = S.pre.filter((x) => /crowd|step-mochi|fight-hit|ko-stamp|golem-fall|guard-set/.test(x));
     const miss = late;
     must(shown + rest >= 4 && S.play.length > 8, `場面を${shown + rest}回出し、${S.play.length}種の音が鳴った(先読み ${S.pre.length}本)`); must(!miss.length, `鳴った音は全部先に読んである ${miss.join(' ')}`); must(!waste.length, `鳴らさない音を先読みしない ${waste.join(' ')}`);
+    if (BOSS) { const t = await ev(() => { const b = BEAT_QUEST_STORE.get().battle, name = (id) => (beatQuestShownTech(b, b.foe, id) || {}).name; return { has: b.foe.techs.map(name), out: [...new Set(b.log.filter((x) => x.k === 'foe').map((x) => x.tech))] }; }); const none = t.has.filter((n) => !n || !t.out.includes(n)), say = `ボスの技 ${t.has.map((n) => n || '?').join('・')}`; if (argOf('--techs', '')) must(!none.length, `名指しした${say} が全部出た${none.length ? `(出ない ${none.map((n) => n || '?').join('・')}。--turns を増やす)` : ''}`); else console.log(`  この戦いの${say}${none.length ? ` / ★出なかったので見ていない ${none.join('・')}` : ' / 全部出た'}`); }
     must(held.n > 0, `戦いの間は持っている(多い時 ${held.n}本 ${held.mb}MB)`);
     const drop = async () => { await ev(() => BEAT_QUEST_STORE.update(() => ({ battle: null }))); await page.waitForTimeout(300); return heldNow(); };
+    if (BOSS) return;
     const other = await ev(() => { Audio_.preloadSE('audio/se-ui-tap.mp3'); return new Promise((ok) => setTimeout(() => ok(Audio_.diagnose().seBufferCount), 600)); }); await drop();
     const left = await ev(() => MEM_HELD.list ? { n: Audio_.diagnose().seBufferCount, mb: Audio_.diagnose().seBufferMB } : null); must(left.n >= 1 && left.n <= 8 && left.mb <= 2, `戦いを閉じたら戦いの音だけ手放す(${other}本 → ${left.n}本 ${left.mb}MB)`);
     // 手放した直後に、休まず次の戦いへ
