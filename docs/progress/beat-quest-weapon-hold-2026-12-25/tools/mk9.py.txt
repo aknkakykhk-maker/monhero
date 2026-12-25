@@ -1,12 +1,12 @@
 # mk.py 出力.mp4 技… : 撮ったコマを続けて1本の動画に(名前の字と音つき)
 import sys,json,os,subprocess,numpy as np
 from PIL import Image,ImageDraw,ImageFont
-S='/tmp/claude-0/s/834164296927/scratchpad/y/';R='/home/user/monhero/monster-hero/';out=sys.argv[1];sp=os.environ.get('SP','Mocchi')
+S='/tmp/claude-0/s/057220016835/scratchpad/y/';R='/home/user/monhero/monster-hero/';out=sys.argv[1];sp=os.environ.get('SP','Mocchi')
 F='/usr/share/fonts/truetype/wqy/wqy-zenhei.ttc';big=ImageFont.truetype(F,30);SR=44100;FPS=30
 def dec(f): return np.frombuffer(subprocess.run(['ffmpeg','-loglevel','error','-i',R+f,'-f','f32le','-ac','1','-ar',str(SR),'-'],capture_output=True).stdout,dtype=np.float32)
 p=None;tot=0;snd=[];n0=0
 for n9,x9 in enumerate(sys.argv[2:]):
-    sp,arm,t9,t=x9.split(':');d=f'/tmp/claude-0/s/834164296927/scratchpad/f/{n9+1}/{sp}-{t9}/';I=json.load(open(d+'info.json'));L=sorted(f for f in os.listdir(d) if f.endswith('.jpg'))
+    sp,arm,t9,t=x9.split(':');d=f'/tmp/claude-0/s/057220016835/scratchpad/{os.environ.get("FD","f")}/{n9+1}/{sp}-{t9}/';I=json.load(open(d+'info.json'));L=sorted(f for f in os.listdir(d) if f.endswith('.jpg'))
     L=L+[L[-1]]*6
     for f in L:
         im=Image.open(d+f).convert('RGB')

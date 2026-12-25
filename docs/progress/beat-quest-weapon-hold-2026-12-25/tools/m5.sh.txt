@@ -1,7 +1,7 @@
 #!/bin/bash
 # 1つずつ小さく撮って縦に並べる: m5.sh 出力 "技:武器:時刻" ...
-cd /tmp/claude-0/s/834164296927/scratchpad/b; o=$1; shift; L=(); i=0
-for x in "$@"; do IFS=: read -r t a q e <<< "$x"; i=$((i+1)); timeout 30 ./s.sh _$i.jpg "$t" "$q" own=1 arm=$a z=${Z:-0.6} cols=${COLS9:-4} crop=${CROP:-0,0,1,1} sp=${SP:-Mocchi} $e | cut -c1-200; L+=(_$i.jpg); done
+cd /tmp/claude-0/s/057220016835/scratchpad/b; o=$1; shift; L=(); i=0
+for x in "$@"; do IFS=: read -r t a q e <<< "$x"; i=$((i+1)); timeout 30 ./s.sh _${PORT:-7801}_$i.jpg "$t" "$q" own=1 arm=$a z=${Z:-0.6} cols=${COLS9:-4} crop=${CROP:-0,0,1,1} sp=${SP:-Mocchi} $e | cut -c1-200; L+=(_${PORT:-7801}_$i.jpg); done
 python3 - "$o" "${L[@]}" <<'X'
 import sys
 from PIL import Image
