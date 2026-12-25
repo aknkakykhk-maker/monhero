@@ -175,6 +175,26 @@ const NEWS_CSS = `
 .mhn-act{display:flex;gap:8px;margin-top:12px}
 .mhn-act>*{flex:1;display:flex;align-items:center;justify-content:center;min-height:44px;padding:0 8px;border:2px solid transparent;border-radius:12px;font-size:13px;font-weight:900;text-decoration:none;color:#fff6dc!important;background:${rfStone('#587568', 150, 40)};box-shadow:0 0 0 1px #0a0d0c,0 2px 0 1px #3b2a12}
 .mhn-act>*:active{transform:translateY(2px);box-shadow:0 0 0 1px #0a0d0c}
+/* 「NEW」のタブ。NEW と「読んだ」は同じ幅にして、変わっても字が動かないようにする */
+.mhn-next{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:48px;margin-top:10px;border:2px solid transparent;border-radius:12px;background:${rfStone('#e0ad45', 150, 40)};box-shadow:0 0 0 1px #0a0d0c,0 4px 0 1px #5a3d16;font-size:16px;font-weight:900;color:#2a1a05!important}
+.mhn-next:active{transform:translateY(4px);box-shadow:0 0 0 1px #0a0d0c}.mhn-next>small{font-size:11px;font-weight:900}
+.mh-title-dialog--changelog .mhn .mhn-detail p.mhn-last{margin:12px 0 0;text-align:center;font-weight:900;color:#ffe9a0}
+.mhn-in.mhn-news{padding:8px 0 0}
+.mhn-news :is(.mhn-new,.mhn-done){box-sizing:border-box;width:44px;padding-inline:0;text-align:center}.mhn-done{flex:none;display:inline-block;padding:1px 0;border-radius:8px;font-size:10px;line-height:1.5;font-weight:900;font-style:normal;background:#2b3a33;color:#b7c4ba}
+.mhn-news u{flex:none;text-decoration:none;color:#ffd96a}.mhn-news .mhn-meta{gap:2px 8px}
+.mhn-news .mhn-big:is(.is-small,.is-read:not(.is-open)){background:linear-gradient(#1b2d26,#13201b) padding-box,${RF_IRON}}.mhn-news .mhn-big.is-small{border-width:2px}
+.mhn-in.mhn-news .mhn-big.mhn-big>button{gap:10px;padding:6px}.mhn-in.mhn-news .mhn-big.is-wide.is-open>button{padding:8px 6px 8px 12px}
+.mhn-in.mhn-news .mhn-big.mhn-big .mhn-pic{width:76px;height:76px}.mhn-in.mhn-news .mhn-big.is-wide:not(.is-open) .mhn-pic{width:112px}.mhn-in.mhn-news .mhn-big.is-small.is-small .mhn-pic{width:52px;height:52px}
+.mhn-in.mhn-news .mhn-big.mhn-big .mhn-words{padding:0 22px 0 0}.mhn-in.mhn-news .mhn-big.mhn-big .mhn-words>i{right:3px}
+.mhn-in.mhn-news .mhn-big.mhn-big .mhn-words>b{margin-top:2px;font-size:15px;line-height:1.35}.mhn-in.mhn-news .mhn-big.is-small.is-small .mhn-words>b{font-size:13px;line-height:1.45}
+.mhn-news .mhn-big.is-read:not(.is-open) .mhn-pic{opacity:.45}.mhn-news .mhn-big.is-read:not(.is-open) .mhn-words>:is(b,.mhn-meta),.mhn-news .mhn-big.is-read:not(.is-open) :is(u,.mhn-note){color:#a9b8ad}
+@media(max-width:359px){.mhn-news .mhn-note{display:none}.mhn-in.mhn-news .mhn-big.is-wide:not(.is-open) .mhn-pic{width:100px}.mhn-in.mhn-news .mhn-big.mhn-big .mhn-words>b{font-size:13px}}
+.mh-changelog-tabs.mh-changelog-tabs.has-new{grid-template-columns:minmax(0,.8fr) minmax(0,1fr) minmax(0,1fr) minmax(0,1.15fr)}
+/* 横は左の列が低いので、4つのタブを2つずつ2段にする。数は角に付ける */
+@media(orientation:landscape){.mh-changelog-tabs.mh-changelog-tabs.has-new{grid-template-columns:minmax(0,.88fr) minmax(0,1.12fr);gap:10px 6px;margin-inline:8px}.has-new.mh-changelog-tabs.mh-changelog-tabs button{position:relative;padding:0 2px}.has-new.mh-changelog-tabs.mh-changelog-tabs .mh-unread-badge{position:absolute;right:-4px;top:-8px}.has-new.mh-changelog-tabs.mh-changelog-tabs .active .mh-unread-badge{top:-11px}}
+/* 狭い縦と、99件を超えた時(「99+」が字の横に入らない)も、数は角に付ける */
+@media(max-width:389px){.has-new.mh-changelog-tabs.mh-changelog-tabs button{position:relative}.has-new.mh-changelog-tabs.mh-changelog-tabs .mh-unread-badge{position:absolute;top:-8px;right:-4px}.has-new.mh-changelog-tabs.mh-changelog-tabs .active .mh-unread-badge{top:-11px}}
+.has-many.mh-changelog-tabs.mh-changelog-tabs button{position:relative}.has-many.mh-changelog-tabs.mh-changelog-tabs .mh-unread-badge{position:absolute;top:-8px;right:-4px}.has-many.mh-changelog-tabs.mh-changelog-tabs .active .mh-unread-badge{top:-11px}
 .mhn-end{margin:14px 0 6px;text-align:center;font-size:11px;color:#a9b8ad}
 /* 見出しの帯に掲示板の絵をのせる(絵だけの帯をなくし、知らせが見える所を広げる) */
 .mh-dialog-head.mhn-head{position:relative;overflow:hidden}
@@ -204,7 +224,7 @@ const NewsBoardArt = () => (
   </svg>
 );
 
-const NewsDetail = ({ entry, onZoom, onHelp, onFold }) => {
+const NewsDetail = ({ entry, onZoom, onHelp, onFold, next = null }) => {
   const help = helpLocateTopic(entry.helpId);
   const link = changelogSafeLink(entry.link), items = changelogItemsOf(entry);
   return (
@@ -224,26 +244,85 @@ const NewsDetail = ({ entry, onZoom, onHelp, onFold }) => {
         {help && <button type="button" data-changelog-help-link data-help-id={help.topicId} onClick={() => onHelp(help)}>ヘルプを見る</button>}
         {link && <a data-changelog-link href={link} target="_blank" rel="noopener noreferrer">{(entry.link && entry.link.label) || '詳しく見る'} ↗</a>}
       </div>
+      {next && (next.go ? <button type="button" className="mhn-next" data-news-next onClick={next.go}>次の NEW ▶<small>あと{next.left}件</small></button> : <p className="mhn-last" data-news-last>NEW はこれで全部です</p>)}
     </div>
   );
 };
 
-const NewsBigCard = ({ entry, open, isNew, event = null, onToggle, detail }) => {
+// from: 「NEW」のタブの札だけ。{ tab:どのタブの物か, note:遊びの名前か残り時間, small:小さい直し }。開いた物は「読んだ」に変わる
+const NewsBigCard = ({ entry, open, isNew, event = null, from = null, onToggle, detail }) => {
   const art = newsArtOf(entry);
   return (
-    <div className={`mhn-big is-${art.kind}${open ? ' is-open' : ''}`} data-news-big={art.kind} data-news-id={entry.id} data-changelog-open={open ? '1' : '0'}
+    <div className={`mhn-big is-${art.kind}${open ? ' is-open' : ''}${from && from.small ? ' is-small' : ''}${from && !isNew ? ' is-read' : ''}`} {...(from ? { 'data-news-item': isNew ? 'new' : 'read' } : { 'data-news-big': art.kind })} data-news-id={entry.id} data-changelog-open={open ? '1' : '0'}
       {...(event ? { 'data-changelog-pinned': '', 'data-changelog-event-new': isNew ? '1' : '0' } : {})}>
       <button type="button" data-changelog-toggle aria-expanded={open} onClick={onToggle}>
         <span className={`mhn-pic is-${art.kind}`} style={art.accent ? { '--fc': art.accent, '--fd': assistantFaceShade(art.accent) } : undefined}><img src={art.src} alt="" aria-hidden="true" onError={newsHideBroken} loading="lazy" decoding="async" style={art.pos ? { objectPosition: art.pos } : undefined}/></span>
         <span className="mhn-words">
-          <span className="mhn-meta">{isNew && <em className="mhn-new" data-changelog-event-new-mark={event ? '' : undefined}>NEW</em>}
-            {event ? <>{event.badge}{event.remain && <span data-changelog-event-remain>{event.remain}</span>}</> : changelogGroupInfo(changelogGroupIdOf(entry)).label}</span>
-          <b>{newsTitleText(event ? changelogEventListTitle(entry) : entry.title)}</b>
+          <span className="mhn-meta">{isNew ? <em className="mhn-new" data-changelog-event-new-mark={event ? '' : undefined}>NEW</em> : from && <em className="mhn-done">読んだ</em>}
+            {from ? <><u data-news-from={from.tab}>{NEWS_TAB_LABELS[from.tab]}</u><span className="mhn-note">{from.note}</span></> : event ? <>{event.badge}{event.remain && <span data-changelog-event-remain>{event.remain}</span>}</> : changelogGroupInfo(changelogGroupIdOf(entry)).label}</span>
+          <b>{from && from.small ? newsText(entry.title) : newsTitleText(event || (from && from.tab === 'event') ? changelogEventListTitle(entry) : entry.title)}</b>
           {event && event.period && <span className="mhn-meta" data-changelog-event-period><span>{event.period}</span></span>}
           <i aria-hidden="true"/>
         </span>
       </button>
       {open && detail}
+    </div>
+  );
+};
+
+const NEWS_TAB_LABELS = Object.freeze({ update: '更新情報', event: 'イベント', issue: '不具合情報' });
+// 「全部読んだことにする」の確かめの窓
+const NewsReadAllAsk = ({ text, onClose, onYes }) => (
+  <ModalSheet title="全部読んだことにしますか？" zIndex={MODAL_Z.confirm} onClose={onClose} dataProps={{ 'data-news-read-all-ask': '' }}
+    footer={<><ModalSheetButton back onClick={onClose}>キャンセル</ModalSheetButton><ModalSheetButton kind="go" data-news-read-all-yes onClick={() => { onClose(); onYes && onYes(); }}>はい</ModalSheetButton></>}>
+    <p style={{ margin: 0, fontSize: 13, lineHeight: 1.6 }}>{newsText(text)}</p></ModalSheet>
+);
+
+// 「NEW」のタブ(2026-12-26 r1223-864 社長「全部NEWを見るのと探すのがたいへん」→「NEW のタブに集める」)。
+// ・ids = お知らせを開いた時にまだ開いていなかった物(3つのタブの合計)。閉じるまで顔ぶれも並びも変えない。開いた物は「読んだ」の見た目で同じ所に残る
+// ・畳まずに新しい順で1件ずつ並べる(留める物だけ先頭)。押した札が画面の上で動かないよう、開け閉めのたびに送りの位置を合わせる
+const NewsNewBoard = ({ ids, unreadIds, eventCards, clock, openId, onOpen, onReadAll, onSeen, onZoom, onHelp, listRef }) => {
+  const [limit, setLimit] = useState(NEWS_STEP);
+  const [askAll, setAskAll] = useState(false);
+  const endRef = useRef(null), holdRef = useRef(null);
+  const entries = useMemo(() => { const now = Date.now(), set = new Set(ids), list = CHANGELOG_ENTRIES.filter(e => set.has(e.id)); return newsPinFirst(list, new Set(list.filter(e => newsPinned(e, now)).map(e => e.id))); }, [ids]);
+  const unread = useMemo(() => new Set(Object.values(unreadIds).flat()), [unreadIds]);
+  const events = useMemo(() => new Set(eventCards.map(e => e.id)), [eventCards]);
+  const left = entries.filter(e => unread.has(e.id)).length;
+  const more = entries.length > limit;
+  useEffect(() => {
+    const el = endRef.current;
+    if (!more || !el) return undefined;
+    if (typeof IntersectionObserver !== 'function') { setLimit(entries.length); return undefined; }
+    const io = new IntersectionObserver(hits => { if (hits.some(h => h.isIntersecting)) setLimit(n => n + NEWS_STEP); }, { root: listRef.current, rootMargin: '900px 0px' });
+    io.observe(el);
+    return () => io.disconnect();
+  }, [more, limit, entries.length]);
+  // 開け閉めで上の説明がたたまれても、holdRef の札の頭を決めた高さに置く
+  React.useLayoutEffect(() => {
+    const hold = holdRef.current, list = listRef.current; holdRef.current = null;
+    const el = hold && list && [...list.querySelectorAll('[data-news-id]')].find(e => e.dataset.newsId === hold.id);
+    if (el) list.scrollTop += el.getBoundingClientRect().top - list.getBoundingClientRect().top - hold.top;
+  }, [openId]);
+  const topOf = (el) => el.closest('[data-news-id]').getBoundingClientRect().top - listRef.current.getBoundingClientRect().top;
+  const toggle = (e, id) => { holdRef.current = { id, top: topOf(e.currentTarget) }; if (openId !== id) onSeen(id); onOpen(openId === id ? null : id); };
+  const fold = (e) => { holdRef.current = { id: openId, top: Math.max(8, topOf(e.currentTarget)) }; onOpen(null); };
+  // いま開いている物の次。下に無ければ、上で飛ばした物へ戻る
+  const at = entries.findIndex(e => e.id === openId);
+  const next = at < 0 ? null : [...entries.slice(at + 1), ...entries.slice(0, at)].find(e => unread.has(e.id)) || null;
+  const goNext = () => { const i = entries.indexOf(next); if (i >= limit) setLimit(i + NEWS_STEP); holdRef.current = { id: next.id, top: 8 }; onSeen(next.id); onOpen(next.id); };
+  return (
+    <div className="mhn" data-news-board="new">
+      <div className="mhn-hd is-new"><h4 className="mhn-h is-fresh" data-news-left={left}>{left ? `あと ${left}件` : '全部読みました'}</h4>
+        {onReadAll && left > 0 && <button type="button" className="mhn-all" data-news-read-all onClick={() => setAskAll(true)}><span>全部読んだことにする</span></button>}</div>
+      {askAll && <NewsReadAllAsk text="更新情報・イベント・不具合情報の「NEW」が全部消えます。" onClose={() => setAskAll(false)} onYes={onReadAll}/>}
+      <div className="mhn-in mhn-news">{entries.slice(0, limit).map(entry => {
+        const open = openId === entry.id, tab = events.has(entry.id) ? 'event' : CHANGELOG_TAB_OF_ID.get(entry.id) || 'update';
+        return <NewsBigCard key={entry.id} entry={entry} open={open} isNew={unread.has(entry.id)} onToggle={(e) => toggle(e, entry.id)}
+          from={{ tab, small: !newsIsBig(entry), note: tab === 'event' ? changelogEventRemainLabel(entry, clock) : changelogGroupInfo(changelogGroupIdOf(entry)).label }}
+          detail={open ? <NewsDetail entry={entry} onZoom={onZoom} onHelp={onHelp} onFold={fold} next={{ left, go: next ? goNext : null }}/> : null}/>;
+      })}</div>
+      {more ? <div ref={endRef} data-news-more style={{ height: 1 }}/> : <div className="mhn-end" data-changelog-end>ここまでです</div>}
     </div>
   );
 };
@@ -352,9 +431,7 @@ const NewsBoard = ({ tab, unreadIds, minorUnreadIds, eventUnreadIds, eventCards,
       {pinApart && <section data-news-pin={pinned.length}><h4 className="mhn-h is-fresh">注目のお知らせ</h4>{drawPlan({ fold: { top: pinned, panels: [] }, minors: [] })}</section>}
       {fresh.length > 0 && <section data-news-fresh={fresh.length}><div className="mhn-hd"><h4 className="mhn-h is-fresh">新しいお知らせ<small>{freshAll > fresh.length ? `新しい方から${fresh.length}件` : `${fresh.length}件`}</small></h4>
         {onReadAll && <button type="button" className="mhn-all" data-news-read-all onClick={() => setAskAll(true)}><span>全部読んだことにする</span></button>}</div>{drawPlan(freshPlan)}</section>}
-      {askAll && <ModalSheet title="全部読んだことにしますか？" zIndex={MODAL_Z.confirm} onClose={() => setAskAll(false)} dataProps={{ 'data-news-read-all-ask': '' }}
-        footer={<><ModalSheetButton back onClick={() => setAskAll(false)}>キャンセル</ModalSheetButton><ModalSheetButton kind="go" data-news-read-all-yes onClick={() => { setAskAll(false); onReadAll && onReadAll(); }}>はい</ModalSheetButton></>}>
-        <p style={{ margin: 0, fontSize: 13, lineHeight: 1.6 }}>{newsText('イベントと不具合情報の「NEW」も消えます。')}</p></ModalSheet>}
+      {askAll && <NewsReadAllAsk text="イベントと不具合情報の「NEW」も消えます。" onClose={() => setAskAll(false)} onYes={onReadAll}/>}
       {shown.map(d => <section key={d.day}><h4 className="mhn-h" data-changelog-day={d.day}>{newsDayLabel(d.day)}</h4>{drawPlan(d.plan)}</section>)}
       {more ? <div ref={endRef} data-news-more style={{ height: 1 }}/> : <div className="mhn-end" data-changelog-end>ここまでです</div>}
     </div>
