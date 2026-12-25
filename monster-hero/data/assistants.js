@@ -5543,7 +5543,7 @@ addAssistantLinePack({
     battleQuick: [
       { e:'happy',    t:'サクッとやるならこれだな。テンポが早いわ' },
       { e:'normal',   t:'{name}、育成の回転はこっちが速い。数をこなしたいときに使え' },
-      { e:'wink',     t:'∞周回にすると裏で回り続けるで。待ってるあいだモンビーでもやっとけ' },
+      { e:'wink',     t:'∞周回は見てるあいだだけ回るからな。離れるときはホームの「遠征」に任せとけ' },
       { e:'normal',   t:'記録はチャレンジと別枠だから、気楽にやっていいよ' },
       { e:'happy',    t:'おでもこういう、ながらでできるやつ好きやな' },
     ],
@@ -7348,7 +7348,7 @@ addAssistantLinePack({
     battleQuick: [
       { e:'happy',    t:'サクッとやるならこれ。テンポいいよ！' },
       { e:'normal',   t:'{name}、育成を回すならこっちが早い。数をこなしたい日に使って！' },
-      { e:'wink',     t:'∞周回にすれば裏で回り続ける。待ってる間はモンビーやっとこ笑' },
+      { e:'wink',     t:'∞周回は見てる間だけ回る。離れるときはホームの「遠征」に任せよ笑' },
       { e:'normal',   t:'記録はチャレンジと別だから、気楽でいいよ！' },
       { e:'normal',   t:'結果だけ見たいなら、こっちがいちばん早いね！' },
       { e:'normal',   t:'編成がそのまま出るから、組み方の練習にもなるよ！' },
@@ -8115,7 +8115,7 @@ addAssistantLinePack({
     battleQuick: [
       { e:'happy',    t:'サクッとやるならこれ。テンポいいよぉ' },
       { e:'normal',   t:'{name}、育成を回すならこっちが早い。数をこなしたい日に使って' },
-      { e:'wink',     t:'∞周回にすれば裏で回り続ける。待ってる間はモンビーやっとこw' },
+      { e:'wink',     t:'∞周回は見てる間だけ回るよぉ。離れるときはホームの「遠征」におまかせw' },
       { e:'normal',   t:'記録はチャレンジと別だから、気楽でいいよ' },
       { e:'normal',   t:'結果だけ見たいなら、こっちがいちばん早いね' },
       { e:'normal',   t:'編成がそのまま出るから、組み方の練習にもなるよ' },
@@ -8871,7 +8871,7 @@ addAssistantLinePack({
     battleQuick: [
       { e:'happy',    t:'サクッとやるならこれですね。テンポいいですよ笑' },
       { e:'normal',   t:'{name}、育成を回すならこっちです。数をこなす日はこれ一択だと思います' },
-      { e:'wink',     t:'∞周回にすれば裏で回り続けます。待ってる間にまとめが書けるやつです笑' },
+      { e:'wink',     t:'∞周回は見てる間だけ回ります。離れるときはホームの「遠征」の出番ですね笑' },
       { e:'normal',   t:'ここの記録はチャレンジとは別です。気楽に回していきましょう笑' },
       { e:'normal',   t:'編成がそのまま出るので、組み方の検証にもちょうどいいですね' },
     ],
@@ -9774,7 +9774,7 @@ addAssistantLinePack({
     battleQuick: [
       { e:'happy',    t:'サクッと遊ぶならこれだね。テンポがいいよ' },
       { e:'normal',   t:'{name}、育成を回すならこっちかな。数をこなす日にちょうどいい' },
-      { e:'wink',     t:'∞周回にすれば裏で回り続けるよ。待ってるあいだに別のことができるね' },
+      { e:'wink',     t:'∞周回は見てるあいだだけ回るよ。離れるときはホームの「遠征」が楽だね' },
       { e:'normal',   t:'ここの記録はチャレンジとは別だから、気楽に回してね' },
       { e:'normal',   t:'編成がそのまま出るから、組み方を試すのにもちょうどいいよ' },
     ],
@@ -12674,7 +12674,7 @@ const ASSISTANT_CARD_CUP_STORY = [
 const ASSISTANT_CARD_CUP_STORY_CALLS = { mua: 'ひめちん／もも／あつくん', kiki: 'みゅあちん／ももさん／あっくん', momosuke: 'みゅあねぇ／きゅうちゃん', dra: 'あっくん／ソラシド', kyuko: 'ももすけ／きゅうこちゃん', sorashido: 'きゅうこちゃん', atsu: 'きゅうこちゃん' };
 
 // ---------- ビートクエスト体験版の告知のお話(2026-12-15 社長「告知用ストーリーもほしい」→ 選択「広場の掲示板の案」) ----------
-// 案は docs/progress/beat-quest-trial-notice-2026-12-15/STORY.md の案A。公開の日(15時より前)に流れるので、日付は「今日の15時」の言い方にした。
+// 案は docs/progress/beat-quest-trial-notice-2026-12-15/STORY.md の案A。日時は書かず、遊べる3体と第1章を伝える(台詞は社長の OK・r1223-668)。
 // 差出人の書いていないポスター(第1章の冒頭の小包と同じ謎の空気)。中身は知らないまま読むだけ。第2章より先・敵・タクトの正体は出さない。
 // 一枚絵は告知ポスター(breeder.js の STORY_SCENE_IMAGES.bq_trial_notice)。社長「告知を出してから15時にあけて」で、公開の印に結び付けず先に流す
 const ASSISTANT_BEAT_QUEST_TRIAL_NOTICE = [
@@ -12682,13 +12682,13 @@ const ASSISTANT_BEAT_QUEST_TRIAL_NOTICE = [
   { who:'mua',       e:'surprise', t:'え、なにこれ！ 昨日まで無かったよね！？' },
   { band:true, still:'bq_trial_notice', fxText:'金色の題字「BEAT QUEST」。その下に「消えた音を、取り戻せ。」', holdMs:1800 },
   { who:'kiki',      e:'normal',   still:'bq_trial_notice', t:'ビートクエスト……モンヒロビートの、新しい遊びみたいでつね' },
-  { who:'momosuke',  e:'excited',  still:'bq_trial_notice', t:'見て見て！ モッチーとライガーとピクシーが、冒険に出るって顔してる！！♡' },
+  { who:'momosuke',  e:'excited',  still:'bq_trial_notice', t:'見て見て！ みんな、冒険に出るって顔してる！！♡' },
   { who:'sorashido', e:'normal',   still:'bq_trial_notice', t:'光る道が、草原の向こうへつながってますね・・・！ 叩いて進む冒険でしょうか' },
   { who:'atsu',      e:'happy',    atsu:'with', still:'bq_trial_notice', t:'てか、空の黒い影なに？ 目だけ光ってんだけど笑' },
   { who:'erubin',    e:'troubled', t:'……ポスター、誰が貼ったんだろう。名前、どこにも書いてないね' },
   { who:'mua',       e:'happy',    t:'わかんないけど、まぢで楽しそうぢゃん！ 3体連れて冒険とか、ぜったい行くｗ' },
-  { who:'kiki',      e:'surprise', still:'bq_trial_notice', t:'下の帯に、日付が書いてありまつ……今日でつ！ 体験版は今日の15時から、第1章まで遊べるそうでつ' },
-  { who:'momosuke',  e:'wink',     t:'ももも冒険したい〜！ 15時まで、たくさん叩いて練習しとこ♡' },
+  { who:'kiki',      e:'surprise', still:'bq_trial_notice', t:'下の帯に、体験版って書いてありまつ！ 遊べるのは、モッチー・ライガー・スエゾーの3体と、第1章だそうでつ' },
+  { who:'momosuke',  e:'wink',     t:'ももも冒険したい〜！ 相棒、だれにしよっかな♡' },
   { who:'kiki',      e:'happy',    t:'くわしいことは、更新情報でお知らせしまつ。みなさん、お楽しみに〜♪' },
 ];
 // ---------- モンヒロビート本オープン(2026-11-07 社長「本オープン用のストーリーも必要」) ----------
@@ -19812,7 +19812,9 @@ const assistantIntroPages = (assistantId) => ASSISTANT_INTRO_SETS[assistantId] |
 //   置き場所は、建物「バトル」を光らせる最後のページのすぐあと。文は ASSISTANT_QUICK_GUIDE_LINES の tour.autoQuick(無い助手はみゅあの文)
 const assistantTutorialWithAutoQuick = (pages, assistantId) => {
   const lines = typeof ASSISTANT_QUICK_GUIDE_LINES === 'object' && ASSISTANT_QUICK_GUIDE_LINES ? ASSISTANT_QUICK_GUIDE_LINES : {};
-  const line = (lines[assistantId] && lines[assistantId]['tour.autoQuick']) || (lines.mua && lines.mua['tour.autoQuick']);
+  // 遠征が入の時は、裏周回の話をしない文(.ex)を使う。切の時は前の文のまま
+  const pick = (id) => { const own = lines[id]; return own ? ((typeof expeditionOn === 'function' && expeditionOn() && own['tour.autoQuick.ex']) || own['tour.autoQuick']) : null; };
+  const line = pick(assistantId) || pick('mua');
   if (!line || !Array.isArray(pages)) return pages;
   let at = -1;
   pages.forEach((p, i) => { if (p && p.spot === 'battle') at = i; });

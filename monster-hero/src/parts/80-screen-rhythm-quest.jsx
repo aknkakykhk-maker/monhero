@@ -2445,7 +2445,7 @@ const BEAT_QUEST_TRAVEL_CSS = `
 .mhbq-map[data-beat-quest-map-chapter="1"] .mhbq-map-area .bg{object-position:11% 30%}
 .mhbq-wide.mhbq-map[data-beat-quest-map-chapter="1"] .mhbq-map-area .bg{object-position:center 36%}
 .mhbq-wide.mhbq-map:is([data-beat-quest-map-chapter="2"],[data-beat-quest-map-chapter="3"]) .mhbq-map-area .bg{object-fit:fill;top:-12%;height:126%}
-.mhbq-map .mhbq-map-toolbar{display:flex;align-items:center;justify-content:space-between;gap:6px;margin:3px 16px 0;padding:0 6px;background:#3b382b;min-width:0;min-height:26px}
+.mhbq-map .mhbq-map-toolbar{flex:none;display:flex;align-items:center;justify-content:space-between;gap:6px;margin:3px 16px 0;padding:0 6px;background:#3b382b;min-width:0;min-height:26px}
 .mhbq-map-toolbar .prog{font-size:11px;line-height:1.4;color:#efe4c8;font-weight:800;font-variant-numeric:tabular-nums}
 .mhbq-map-toolbar .chs{display:flex;align-items:center;gap:2px;overflow:auto}
 .mhbq-map-toolbar .chs button{min-width:44px;min-height:44px;padding:0 5px;background:none;color:#e9dabc;font-size:12px;font-weight:800;white-space:nowrap;border:0;border-bottom:3px solid transparent}
@@ -3333,6 +3333,10 @@ const BEAT_QUEST_TRIAL_END_CSS = `
 .mhbq-trial-end.mhbq-trial-end b{display:block;font-size:16px;font-weight:900;line-height:1.3}.mhbq-trial-end.mhbq-trial-end p{margin:0;font-size:13px;font-weight:700;line-height:1.5}.mhbq-trial-end.mhbq-trial-end small{display:block;margin-top:4px;font-size:11px;font-weight:700;line-height:1.5}
 .mhbq-trial-end.map{margin:0 0 6px;padding:0 0 6px;background:none;border-top:0}.mhbq-map-card .mhbq-trial-end.map p{font-size:13px;line-height:1.5}
 .mhbh-wide .mhbh:has(.mhbq-trial-end){grid-template-rows:auto auto auto minmax(0,1fr)}.mhbh-wide .mhbh:has(.mhbq-trial-end) .mhbh-stage{grid-row:1 / span 4}
+/* 縦の低い画面: 知らせの札を足しても、3体の絵の高さを残す(下の札は送って見る) */
+@media (orientation:portrait) and (max-height:600px){.mhbh:not(.mhbh-wide .mhbh):has(.mhbq-trial-end) .mhbh-stage{flex:0 0 268px;min-height:268px}[data-rhythm-hub]:not(.mhbh-wide) .mhbq-trial-end{padding:6px 10px}[data-rhythm-hub]:not(.mhbh-wide) .mhbq-trial-end small{margin-top:2px;line-height:1.4}.mhbq-map:not(.mhbq-wide) .mhbq-map-card:has(.mhbq-trial-end){gap:4px;padding:6px 12px}.mhbq-map:not(.mhbq-wide) .mhbq-trial-end.map{margin:0;padding:0 0 3px}.mhbq-map:not(.mhbq-wide) .mhbq-trial-end.map b{font-size:13px}}
+/* 幅が700までの横: 「クエストバトル」まで送らずに見せる */
+@media (orientation:landscape) and (max-width:700px),(orientation:portrait) and (max-height:700px){.mhbq-wide.mhbq-map .mhbq-map-card:has(.mhbq-trial-end){gap:5px;padding:5px 10px}.mhbq-wide.mhbq-map .mhbq-trial-end.map{margin:0;padding:0 0 3px}.mhbq-wide.mhbq-map .mhbq-trial-end.map b{font-size:13px}.mhbq-wide.mhbq-map .mhbq-map-card .mhbq-trial-end.map p{font-size:11px;line-height:1.35}}
 `;
 // 体験版の終わりの知らせ。文は BEAT_QUEST_TRIAL_END の1か所。入口は全部・地図の札は場所が狭いので引き継ぎの文を除く
 const BeatQuestTrialEnd = ({ map = false }) => (
