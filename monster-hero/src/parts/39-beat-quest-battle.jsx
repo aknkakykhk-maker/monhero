@@ -659,12 +659,12 @@ const BeatQuestScene = ({ b, onDone }) => {
     }
     let counter = 0, lastNumber = null;
     const numText = (v) => `${last.k === 'heal' ? '+' : last.k === 'foe' ? '−' : ''}${v.toLocaleString()}`;
-    const t0 = performance.now(), from = fx ? fx.hit : 1350 / spd, to = fx ? fx.hit + 60 : 1750 / spd; // 技の演出がある時は、当たった瞬間に数字を出して弾けさせる
+    const t0 = performance.now(), from = fx ? fx.hit : 1350 / spd, to = fx ? fx.hit + (fx.tally ? fx.tally.end : 60) : 1750 / spd; // 技の演出がある時は、当たった瞬間に数字を出して弾けさせる(連打の技は、最後の1打で合計が決まるように積み上げる)
     if (fx && numRef.current) fx.pop(numRef.current, shown === 0 && last.k !== 'heal' ? (last.k === 'ally' ? '' : 'ノーダメージ') : numText(shown));
     const step = () => {
       const t = performance.now() - t0;
       const u = Math.max(0, Math.min(1, (t - from) / (to - from)));
-      const value = Math.round(shown * u);
+      const value = Math.round(shown * (fx && fx.tally ? fx.tally.at(t - from) : u));
       const key = shown === 0 && last.k !== 'heal' ? (u > 0 ? 'miss' : '') : value;
       if (numRef.current && key !== lastNumber) {
         lastNumber = key;
