@@ -732,6 +732,26 @@
   lend('帳面RSF', 'ghost', 'RSF', { both: [-1300, 1.32], fat: 1.9, rise: (q, S) => (q >= 460 ? 0 : S.W > S.H ? [0.26, 1.34] : 0.20) /* 横は、カードを味方の顔の外まで広げる */, add: [night('#2a0612', 0.60), stars([[0, 0.36, 0, 0.6], [460, 0.78, 0, 0.6, 'R']])], over: { ink: 'R', power: ['starR'] } });
   lend('運命のコイン', 'ghost', '運命のコイン', { both: [-1700, 1.32], fat: 1.5, rise: () => 0.10, add: [night('#0a1030', 0.60), stars([[0, 0.60, 0, 0.12], [700, 0.62, 0, 0.3]])] });
 
+  // ---- 村はずれの手下「ばちデスブルーム」: 同じ茶色の輪を並べただけだった根を、節とひげのある、ごつごつした木の根へ。地面から盛り上がる場所と時刻は元のまま ----
+  // 根1つ: 地面から出て、また地面へもぐる。太い細いと、こぶ・皮のすじ・ひげ根
+  T.bqRoot = [280, 240, (x) => { const at = (t) => { const an = Math.PI * (1 - t); return [140 + Math.cos(an) * (86 + 7 * Math.sin(t * 11)), 246 - Math.sin(an) * 186 + 6 * Math.sin(t * 17)]; }, rad = (t) => 31 - 11 * Math.sin(Math.PI * t) + 5.5 * Math.sin(t * 24) + 3 * Math.sin(t * 43 + 1), dot = (a, b, r, col) => { x.fillStyle = col; x.beginPath(); x.arc(a, b, Math.max(0.4, r), 0, TAU); x.fill(); }, N = 150;
+    // ひげ根: 先ほど細い
+    const hair = [[0.16, -2.5, 46], [0.30, -1.9, 34], [0.62, -0.9, 40], [0.80, -0.35, 44], [0.44, -1.4, 22]], run = (grow, col, dx = 0, dy = 0, k = 1) => { for (const [t, an, L] of hair) { const [a, b] = at(t); for (let i = 0; i <= 26; i++) { const u = i / 26, w = an + 0.7 * u * (an < -1.5 ? -1 : 1); dot(a + Math.cos(w) * (rad(t) * 0.6 + L * u) + dx, b + Math.sin(w) * (rad(t) * 0.6 + L * u) + dy + 12 * u * u, (8 * (1 - u) + 1.6) * k + grow, col); } } for (let i = 0; i <= N; i++) { const t = i / N, [a, b] = at(t); dot(a + dx * 2.2, b + dy * 2.2, rad(t) * k + grow, col); } };
+    run(5, '#241206'); run(0, '#5a3216'); run(0, '#7d4c24', -1.6, -2.4, 0.80); run(0, '#a06a38', -2.8, -4.2, 0.52); run(0, '#cb965a', -3.8, -5.6, 0.22);
+    // 皮のすじ: 根にそって、とぎれながら流れる
+    x.lineCap = 'round'; for (let i = 0; i < 34; i++) { const t0 = 0.02 + 0.90 * H(i * 3), l = 0.05 + 0.11 * H(i * 5), o = (H(i * 7) - 0.5) * 1.5; x.strokeStyle = i % 3 ? 'rgba(38,18,6,.62)' : 'rgba(232,184,124,.55)'; x.lineWidth = i % 3 ? 2.6 : 1.8; x.beginPath(); for (let j = 0; j <= 7; j++) { const t = Math.min(1, t0 + l * j / 7), [a, b] = at(t), [a2, b2] = at(Math.min(1, t + 0.01)), n = Math.hypot(a2 - a, b2 - b) || 1, z = rad(t) * o * 0.72; x[j ? 'lineTo' : 'moveTo'](a - (b2 - b) / n * z, b + (a2 - a) / n * z); } x.stroke(); }
+    // 節
+    for (const [t, o] of [[0.24, 0.2], [0.55, -0.15], [0.76, 0.25]]) { const [a, b] = at(t), r = rad(t) * 0.34; dot(a + o * 20, b + 4, r + 3, '#2c1608'); dot(a + o * 20, b + 4, r, '#6a3e1c'); dot(a + o * 20 - 1.5, b + 2, r * 0.45, '#2c1608'); } }];
+  const ROOT9 = [1.12, 0.94, 1.05, 0.82, 0.96, 0.78], rootRun = { t: ['bqRoot', 'bqpRock0', 'bqpRock1', 'bqpRock2', 'bqpDust0', 'bqpDust1', 'bqpDust2', 'bqpDust3'], f: (c, S, q) => { if (q < -520 || q > 60) return; const u = msxEz(msxPr(q, -500, 480)), al = msxEnv(q, -520, 60, 60, 60); for (let i = 5; i >= 0; i--) { const f = u - i * 0.155; if (f < 0.10) continue; const x = msxLp(S.ax, S.tx, f), h = S.ah * (0.40 - 0.030 * i) * ROOT9[i] * (0.86 + 0.14 * Math.sin(q / 30 + i * 1.7)) * Math.min(1, (f - 0.10) * 9), w = h * 1.18; c.save(); c.a *= al; c.translate(x, S.G + 9); c.rotate(S.d * -0.10 + 0.07 * Math.sin(i * 2.3)); c.scale(i % 2 ? -1 : 1, 1); c.img('bqRoot', -w / 2, -h, w, h); c.restore(); msxPic(c, 'sand', x, S.G + 7, S.ah * 0.20, 0.7 * al, i, 1.8, 0.6); }
+      const x = msxLp(S.ax, S.tx, u); for (let i = 0; i < 9; i++) { const v = msxFr(q / 210 + H(i)); msxPic(c, `bqpRock${i % 3}`, x + S.d * S.ah * ((H(i * 3) - 0.4) * 0.34 + 0.10 * v), S.G - Math.sin(Math.PI * v) * S.ah * (0.16 + 0.16 * H(i * 5)), S.ah * 0.085, al * (1 - v * v), i + q / 90); } } };
+  lend('ばちデスブルーム', 'plant', 'デスブルーム', { both: [-1100, 1.2], mute: (q, a, b, P, S, k, tint) => k === 'plantStem' && q < 62 && tint === msxFxTint(PLANT_TONE.plant.root), add: [rootRun, stars([[0, 0.48, 0, 0.2], [170, 0.30, 0.1, 0.45], [320, 0.32, -0.1, 0.5], [460, 0.36, 0, 0.45], [1160, 0.80, 0, 0.55, 'M']])], over: { ink: 'Y', power: ['starM'] } });
+
+  // ---- 大きなモッチー「草原もっちゃん」「大あばれもっさま」「花冠もっさまん」: 横は、のしかかる時に顔が画面の上に出ないように引く。体の動きとつぶれ方は元のまま ----
+  const over9 = (L) => ({ bqNum: [0.89, 0.74], numV: [0.58, 0.90], pull: (S) => L.map(([t, k]) => [t, S.ah * k]) });
+  lend('草原もっちゃん', 'mocchi', 'もっちゃん', { over: over9([[-640, 0], [-440, 1.75], [560, 1.75], [700, 2.05], [860, 1.9], [1180, 0]]) });
+  lend('大あばれもっさま', 'mocchi', 'もっさま', { over: over9([[-660, 0], [-440, 1.75], [-260, 2.0], [0, 1.95], [860, 1.9], [980, 2.15], [1100, 1.9], [1290, 0]]) });
+  lend('花冠もっさまん', 'mocchi', 'もっさまん', { over: over9([[-300, 0], [-80, 2.25], [180, 2.15], [820, 1.95], [1040, 1.7], [1320, 0]]) });
+
   // 味方の技(beat-quest-mocchi.js のモッチ砲など)でも使う部品。このファイルは、味方の技の前に必ず読まれる
   Object.defineProperty(M, 'parts', { value: { INK_C, HIT_T, BEAM_T, hitZ, hitBack, hitGround, hitFront, beam, beamCharge, dusk } });
 
