@@ -1,8 +1,4 @@
 {
  "note": "撮り比べの「意図した違い」の控え。社長が写真で OK した見た目の変更だけを、その PR の間だけ1画面・1サイズずつ書く。main に入ったら消す。書き方は docs/rules/BUILD_CHECKS.md",
- "entries": [
-  { "scene": "home-changelog", "size": "tate", "maxRate": 35, "reason": "お知らせに「NEW」のタブを足し、まだ開いていない物がある時はそこから開く(この人は開催中のイベント1件)", "ok": "r1223-867" },
-  { "scene": "home-changelog", "size": "yoko", "maxRate": 35, "reason": "お知らせに「NEW」のタブを足し、まだ開いていない物がある時はそこから開く(この人は開催中のイベント1件)", "ok": "r1223-867" },
-  { "scene": "home-changelog", "size": "pc", "maxRate": 35, "reason": "お知らせに「NEW」のタブを足し、まだ開いていない物がある時はそこから開く(この人は開催中のイベント1件)", "ok": "r1223-867" }
- ]
+ "entries": []
 }
