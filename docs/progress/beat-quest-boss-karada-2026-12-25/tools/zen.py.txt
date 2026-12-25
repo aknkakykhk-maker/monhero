@@ -1,0 +1,13 @@
+# zen.py 出力 "題|フォルダ|名=ms:x:y:幅,…" … : 上=前(a)・下=後(b)。同じ時刻のコマを同じ場所で
+import sys,json,glob
+from PIL import Image,ImageDraw,ImageFont
+F=lambda n:ImageFont.truetype('/usr/share/fonts/truetype/wqy/wqy-zenhei.ttc',n);o,*L=sys.argv[1:];W,H,B=460,330,32;N=max(len(l.split('|')[2].split(',')) for l in L)
+M=Image.new('RGB',(N*(W+5)+5,len(L)*(34+2*(H+B)+8)),'#15111f');D=ImageDraw.Draw(M)
+for r,l in enumerate(L):
+    t,d,s=l.split('|');y=r*(34+2*(H+B)+8);D.text((8,y+4),t,font=F(24),fill='#ffd76a')
+    for c,q in enumerate(s.split(',')):
+        nm,v=q.split('=');ms,x,yy,w=[float(k) for k in v.split(':')]
+        for j,(root,lab,col) in enumerate([('a','前','#8e2430'),('b','後','#2e7d32')]):
+            I=json.load(open(f'{root}/{d}/info.json'));fs=sorted(glob.glob(f'{root}/{d}/*.jpg'));m=Image.open(fs[min(len(fs)-1,max(0,round((ms+I["hit"])/33.34)))]);z=m.width/844;h=w*H/W;X=5+c*(W+5);Y=y+34+j*(H+B)
+            M.paste(m.crop([int(k*z) for k in(x-w/2,yy-h/2,x+w/2,yy+h/2)]).resize((W,H),Image.LANCZOS),(X,Y));D.rectangle((X,Y+H,X+W-1,Y+H+B-1),fill=col);D.text((X+8,Y+H+5),f'{lab}  {nm}',font=F(20),fill='white')
+M.save(o,quality=88);print(M.size)

@@ -1,0 +1,10 @@
+# arms.py : 種族と武器の種類から、結ぶ技の名前(ランク1)を引く
+import re,sys
+t=open('/home/user/monhero/monster-hero/src/parts/39-beat-quest-arm-moves.jsx').read()
+F=re.search(r"FORMS = Object.freeze\(\[(.*?)\]",t).group(1).replace("'","").split(', ')
+M=dict(re.findall(r'^  (\w+): "(.*?)",?$',t,re.M))
+for a in sys.argv[2].split(' '):
+    s,m=a.split(':')
+    for f in sys.argv[1].split(' '):
+        n=M[s].split('|')[F.index(f)].split('>')[0]
+        print(f"{f}\t{s}\t{m}\t{n}")

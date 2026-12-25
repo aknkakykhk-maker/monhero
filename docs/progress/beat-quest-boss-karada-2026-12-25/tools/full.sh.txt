@@ -1,0 +1,3 @@
+#!/bin/bash
+# full.sh 版 出力 話 技 [追加]: 全コマ
+SITE=/tmp/claude-0/s/SAGYOU/scratchpad/site/$1; export SITE; o=$2; e=$3; t=$4; shift 4; mkdir -p /tmp/claude-0/s/SAGYOU/scratchpad/$o; timeout 400 node /tmp/claude-0/s/SAGYOU/scratchpad/t/q.js --steps --dpr 2 --size ${SZ:-844x390} --out /tmp/claude-0/s/SAGYOU/scratchpad/$o --eps $e --tech $t "$@" 2>&1 | cut -c1-300
