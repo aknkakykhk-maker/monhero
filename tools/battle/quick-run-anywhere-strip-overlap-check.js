@@ -101,8 +101,6 @@ const seed = () => {
       const visit = async (name, steps) => {
         await goHome();
         for (const re of steps) { await clickText(re); await page.waitForTimeout(1200); for (let i = 0; i < 4 && await closePopups(); i++) await page.waitForTimeout(300); }
-        // 帯は画面を開いて1.2秒後に最後の置き直しをする(45-quick-anywhere-float.jsx の t2)。その前に測ると、重い台では置き直しを「スクロールで動いた」と取り違える
-        await page.waitForTimeout(1500);
         const m = await measure(name); results.push(m);
         // スクロールしても帯が動かない(2026-11-12 社長「スクロールで変な動きしたりするから…固定で置いてほしい」)。
         //   いちばん大きいスクロールする箱を少しずつ下へ動かしながら、帯の置き場所と位置が変わらないことを見る(1.2秒ごとに3回 = 0.8秒ごとの見張りをまたぐ)
@@ -134,6 +132,29 @@ const seed = () => {
       for (const r of scrollResults) {
         const same = r.seen.every((x) => x.spot === r.before.spot && x.rect && x.rect[0] === r.before.rect[0] && x.rect[1] === r.before.rect[1]);
         check(`[${tag}] ${r.name}: スクロールしても帯の位置が変わらない`, same, JSON.stringify(r));
+      }
+      // 開いてすぐ(最後の置き直しの1.2秒より前)に画面を送っても、帯が反対の隅へ飛ばない(2026-12-25)。
+      //   右の端をふさいで開き(帯は左に出る)、すぐ送って右を空ける。late … 送った後に、帯の上へ遅れてボタンが出たときは、重ならない(よけるか隠れる)
+      for (const late of [false, true]) {
+        await goHome();
+        const early = await page.evaluate(async (isLate) => {
+          const add = (css, n) => { const b = document.createElement('button'); b.className = '__early'; b.textContent = n; b.style.cssText = `position:fixed;z-index:1;${css}`; document.body.appendChild(b); return b; };
+          const wall = add('right:0;top:0;bottom:0;width:120px', 'ふさぐ');
+          const box = document.createElement('div'); box.className = '__early'; box.style.cssText = 'position:fixed;left:0;top:0;width:10px;height:10px;overflow:auto;opacity:0;pointer-events:none'; box.innerHTML = '<div style="height:400px"></div>'; document.body.appendChild(box);
+          const el = () => document.querySelector('[data-quick-anywhere]'), wait = (ms) => new Promise((ok) => setTimeout(ok, ms));
+          const see = () => { const e = el(); if (!e) return null; const R = e.getBoundingClientRect(); return { spot: e.getAttribute('data-quick-anywhere-spot'), x: Math.round(R.left), y: Math.round(R.top) }; };
+          const from = el()?.dataset.screen; [...document.querySelectorAll('button')].find((x) => x.offsetParent && /マーケット/.test((x.getAttribute('aria-label') || '') + x.innerText))?.click();
+          let at = null; for (let i = 0; i < 200; i++) { const e = el(); if (e && e.dataset.screen !== from && /^left-/.test(e.getAttribute('data-quick-anywhere-spot') || '')) { at = see(); break; } await wait(10); }
+          if (!at) { document.querySelectorAll('.__early').forEach((x) => x.remove()); return { at: null }; }
+          box.scrollTop = 100; const R0 = el().getBoundingClientRect(); wall.remove();
+          const cover = isLate ? add(`left:${R0.left}px;top:${R0.top}px;width:${R0.width}px;height:${R0.height}px`, '遅れて出た') : null;
+          const seen = []; for (let i = 0; i < 22; i++) { await wait(100); seen.push(see()); }
+          let over = false; if (cover) { const e = el(), a = e.getBoundingClientRect(), b = cover.getBoundingClientRect(); over = getComputedStyle(e).visibility !== 'hidden' && Math.min(a.right, b.right) - Math.max(a.left, b.left) > 1 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 1; }
+          document.querySelectorAll('.__early').forEach((x) => x.remove());
+          return { at, moved: seen.filter((x) => !x || x.x !== at.x || x.y !== at.y).slice(0, 2), over };
+        }, late);
+        if (late) check(`[${tag}] 開いてすぐ送った後に、帯の上へ遅れて出たボタンに重ならない`, !!early.at && early.over === false, JSON.stringify(early));
+        else check(`[${tag}] 開いてすぐ送っても、帯が反対の隅へ飛ばない`, !!early.at && early.moved.length === 0, JSON.stringify(early));
       }
       // 下から出るシート・確認の窓が画面の下半分を覆っているとき(M/B管理の「この1枚を使う」の窓など)は、帯はボタンの字を隠さないよう消える。
       //   本物のシートの代わりに、右下に大きなボタンを並べた窓を足して、帯が「重ならない」か「隠れる」のどちらかになることを見る
