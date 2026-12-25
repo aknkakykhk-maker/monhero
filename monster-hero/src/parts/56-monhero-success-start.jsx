@@ -134,7 +134,7 @@ const MSX_TG_RANK_COL = Object.freeze({ 1: ['#e9a46a', '#a95f27'], 2: ['#f4f7fb'
 const MSX_TG_RANK_NAME = Object.freeze({ 1: '銅', 2: '銀', 3: '金', 4: '紫', 5: '虹' });
 // 技の絵(2026-11-15 社長 r1115-003「技の絵は資料の技アイコンへ」): 資料の絵がある技は images/success/skill/sk-####.png。
 //   資料に無い技(オリジナルの子・オリジナル技)は、資料の絵にならった影絵(同じ灰色の枠・ちから技=黄・かしこさ技=緑の単色)を間合いごとの形で描く。
-//   82×82 の元絵は右下に消費ガッツの数字が焼き込まれているので、升の右下の数字の札(.g)でかぶせる
+//   右下の消費ガッツは絵に焼き込まず、MsxGutsNum がゲームの数字(t.guts)を重ねる(2026-12-25 r1223-813)。どの画面も MsxSkillArt を使うので、片方だけ数字が無い事は起きない
 const MSX_SHADOW_PATHS = Object.freeze({
   pow: [
     <g key="p0"><path d="M22 38h30a10 10 0 0 1 10 10v16a10 10 0 0 1-10 10H32a10 10 0 0 1-10-10z"/><path d="M66 30l14-8-6 16 16 4-16 8 8 16-16-8z"/></g>,
@@ -150,11 +150,24 @@ const MSX_SHADOW_PATHS = Object.freeze({
   ],
 });
 const msxSkillIconPath = (id) => ['images/success/skill', `${id}.png`].join('/'); // パスを部品で組む(画像の検査が ${} の入った文字を実在しない絵と読むため)
+// 技の絵の右下の消費ガッツ(r1223-813)。元の資料の数字にならい、こげ茶の太い角ばった字に白いふち。線の形で描くので、端末の字に左右されない
+//   大きさは置き場所ごとの --tgg(絵の高さに対する割合)。数字は同じ画面の「消費ガッツ」の字と同じ t.guts(試合の札は熟練などで軽くなった後の数がそのまま入っている)
+const MSX_GUTS_D = Object.freeze({
+  0: 'M3 0H8a3 3 0 0 1 3 3V11a3 3 0 0 1-3 3H3a3 3 0 0 1-3-3V3a3 3 0 0 1 3-3Z', 1: 'M0 2L4 0V14', 2: 'M0 3.5V3a3 3 0 0 1 3-3H8a3 3 0 0 1 3 3V4a3 3 0 0 1-3 3H3a3 3 0 0 0-3 3V14H11',
+  3: 'M0 2.6A2.6 2.6 0 0 1 2.6 0H8a3 3 0 0 1 3 3V4a3 3 0 0 1-3 3H4H8a3 3 0 0 1 3 3V11a3 3 0 0 1-3 3H2.6A2.6 2.6 0 0 1 0 11.4', 4: 'M8 14V0L0 9V10.4H11.5', 5: 'M10.6 0H.4V6.2H8a3 3 0 0 1 3 3V11a3 3 0 0 1-3 3H2.6A2.6 2.6 0 0 1 0 11.6',
+  6: 'M10.6 2.4A2.6 2.6 0 0 0 8 0H3a3 3 0 0 0-3 3V11a3 3 0 0 0 3 3H8a3 3 0 0 0 3-3V9.2a3 3 0 0 0-3-3H0', 7: 'M0 0H11V1.4L5 14', 8: 'M3 0H8a3 3 0 0 1 3 3V4a3 3 0 0 1-3 3H3a3 3 0 0 1-3-3V3a3 3 0 0 1 3-3ZM3 7H8a3 3 0 0 1 3 3V11a3 3 0 0 1-3 3H3a3 3 0 0 1-3-3V10a3 3 0 0 1 3-3Z',
+  9: 'M.4 11.6A2.6 2.6 0 0 0 3 14H8a3 3 0 0 0 3-3V3a3 3 0 0 0-3-3H3a3 3 0 0 0-3 3V4.8a3 3 0 0 0 3 3H11' });
+function MsxGutsNum({ n }) {
+  const v = Math.round(Number(n)); if (!Number.isFinite(v) || v < 0) return null;
+  let x = 0; const ds = String(v).split('').map((c) => { const at = x; x += (c === '1' ? 4 : 11) + 7.4; return [c, at]; }); const w = x - 7.4 + 10.8;
+  const row = (stroke, sw) => <g fill="none" stroke={stroke} strokeWidth={sw} strokeLinejoin="round">{ds.map(([c, at], i) => <path key={i} d={MSX_GUTS_D[c]} transform={`translate(${at} 0)`}/>)}</g>;
+  return <span className="tg-g" data-tg-g={v} aria-hidden="true" style={{ position: 'absolute', right: '3%', bottom: '4%', height: 'var(--tgg,34%)', aspectRatio: `${w} / 24.8`, zIndex: 2, pointerEvents: 'none' }}><svg style={{ display: 'block', width: '100%', height: '100%' }} viewBox={`-5.4 -5.4 ${w} 24.8`} focusable="false"><g strokeLinecap="square">{row('#fff', 10)}</g>{row('#4a2a0c', 4.8)}</svg></span>;
+}
 function MsxSkillArt({ t, uid = '' }) {
-  if (t && MSX_SKILL_ICONS.has(msxSkillIconPath(t.id))) return <img className="tg-img" src={msxSkillIconPath(t.id)} alt="" draggable="false" loading="lazy"/>;
+  if (t && MSX_SKILL_ICONS.has(msxSkillIconPath(t.id))) return <><img className="tg-img" src={msxSkillIconPath(t.id)} alt="" draggable="false" loading="lazy"/><MsxGutsNum n={t.guts}/></>;
   const kind = t && t.kind === 'wise' ? 'wise' : 'pow'; const d = Math.max(0, Math.min(3, Math.min(...(t && Array.isArray(t.dist) && t.dist.length ? t.dist : [1]))));
   const gid = `tgs-${uid}${t ? t.id : ''}`; const fill = kind === 'wise' ? '#34c46a' : '#f5b81b'; const ink = kind === 'wise' ? '#14653a' : '#8a5a06';
-  return (
+  return (<>
     <svg className="tg-img tg-shadow" viewBox="0 0 96 96" aria-hidden="true" focusable="false" data-tg-shadow={`${kind}${d}`}>
       {/* パネルは技の絵と同じ1枚(tools/success/skill-icon-panel/panel.png)の光り方・下のふち(2026-12-25 r1223-807) */}
       <defs><linearGradient id={gid} x1="0" y1="0" x2="0" y2="1"><stop offset=".02" stopColor="#f7f6f4"/><stop offset=".035" stopColor="#e1dfe0"/><stop offset=".13" stopColor="#e1dfe0"/><stop offset=".2" stopColor="#dad5d6"/><stop offset=".87" stopColor="#dad5d6"/><stop offset=".92" stopColor="#d1cccd"/><stop offset=".97" stopColor="#b8b4b5"/><stop offset="1" stopColor="#a09e9e"/></linearGradient></defs>
@@ -163,7 +176,8 @@ function MsxSkillArt({ t, uid = '' }) {
       <path d="M.5 3v86" stroke="#afaaa9"/><path d="M2 3v87" stroke="#e8e6e6" strokeWidth="2"/><path d="M94 3v87" stroke="#beb9b9" strokeWidth="2"/><path d="M95.5 3v86" stroke="#a09e9e"/>
       <g fill={fill} stroke={fill === '#f5b81b' ? ink : ink} strokeWidth="3" strokeLinejoin="round" transform="translate(0 -4)">{MSX_SHADOW_PATHS[kind][d]}</g>
     </svg>
-  );
+    <MsxGutsNum n={t && t.guts}/>
+  </>);
 }
 const MSX_DIST_NAMES = ['零', '近', '中', '遠'];
 const MSX_TG_COLS = Object.freeze([3, 2, 1, 0]); // 技の升目の列の並び(参考どおり左から 遠・中・近・零)
@@ -340,7 +354,7 @@ function MsxMonDetail({ species, name, art, st, apt, type, peak, grades, known, 
                   // 技の種類で升の色を分ける(参考どおり ちから=金・かしこさ=緑)。覚えていない技も絵を出し、升の地を暗くして見分ける(2026-11-14 社長「鍵じゃなくて覚えてないやつも表示して色分けして」)。
                   // 覚える条件の数は升に出さず、押したときの右の「覚え方」に出す(社長「150とかその数字何?」→ 升目から消す)
                   return <button type="button" key={`${r}-${d}`} className={`tc ${t.kind === 'wise' ? 'wise' : 'pow'}${got ? ' got' : ' tg-not'}${tech && tech.id === t.id ? ' on' : ''}`} data-msx-tech={t.id} data-msx-cell={cellK} aria-label={`${t.name}${got ? '' : '(まだ覚えていない)'}${canAlt ? '(選べる技が' + alts.length + 'つ)' : ''}`} onClick={(e) => { setPickT(t.id); const box = e.currentTarget.closest('[data-msx-detail-techs]'); setTimeout(() => { const td = box && box.querySelector('.msx-md-td'); const lo = box && box.closest('.msx-md-low'); const sc = lo && lo.scrollHeight > lo.clientHeight + 1 && getComputedStyle(lo).overflowY !== 'visible' ? lo : box && box.closest('.msx-md-scroll'); if (!td || !sc) return; const a = td.getBoundingClientRect(); const c = sc.getBoundingClientRect(); if (a.bottom > c.bottom + 4) sc.scrollBy({ top: Math.round(a.bottom - c.bottom + 4) }); }, 30); }}>
-                    <span className="ti" aria-hidden="true"><MsxSkillArt t={t} uid={`${r}${d}`}/></span><span className="tnm" aria-hidden="true">{msxTechNmNode(t.name)}</span><span className={`tg-rk rk${Math.max(1, Math.min(5, Number(t.rank) || 1))}`} aria-hidden="true">{Math.max(1, Math.min(5, Number(t.rank) || 1))}</span>{/* 消費ガッツは右の欄の1か所だけ(升の右下の数と二重だった・2026-11-20 r1119-033 M1D) */}{got && msOf(t.id) != null ? <span className="tg-ms" aria-hidden="true" data-msx-tech-ms={msOf(t.id)}><i style={{ width: `${msOf(t.id)}%` }}/></span> : null}{canAlt ? <span className="tg-alt" aria-hidden="true" data-msx-alt={cellK} data-msx-alt-n={alts.length}>⇄{alts.length}</span> : null}</button>;
+                    <span className="ti" aria-hidden="true"><MsxSkillArt t={t} uid={`${r}${d}`}/></span><span className="tnm" aria-hidden="true">{msxTechNmNode(t.name)}</span><span className={`tg-rk rk${Math.max(1, Math.min(5, Number(t.rank) || 1))}`} aria-hidden="true">{Math.max(1, Math.min(5, Number(t.rank) || 1))}</span>{/* 熟練はゲージだけ(升の右下の数と二重だった・2026-11-20 r1119-033 M1D) */}{got && msOf(t.id) != null ? <span className="tg-ms" aria-hidden="true" data-msx-tech-ms={msOf(t.id)}><i style={{ width: `${msOf(t.id)}%` }}/></span> : null}{canAlt ? <span className="tg-alt" aria-hidden="true" data-msx-alt={cellK} data-msx-alt-n={alts.length}>⇄{alts.length}</span> : null}</button>;
                 }}/>
               {tech ? (<div className="msx-md-td">
                 <div className="tn">{msxTechNm(tech.name)}{has(tech) ? null : <small className="msx-md-not">まだ覚えていない</small>}</div>
