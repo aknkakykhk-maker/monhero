@@ -56,6 +56,9 @@ ok('不具合修正と新機能がどちらも記録されている',(counts.fix
       opened?'':await page.evaluate(()=>[...document.querySelectorAll('button')].map(x=>(x.innerText||'').trim()).filter(Boolean).slice(0,12).join(' / ')));
     if(opened){
       await page.waitForTimeout(800);
+      // NEW がある人は「NEW」のタブから開くので、「更新情報」へ移ってから見る(2026-12-26 r1223-864)
+      await page.evaluate(()=>{const b=[...document.querySelectorAll('.mh-changelog-tabs button')].find(x=>x.innerText.includes('更新情報'));b&&b.click();});
+      await page.waitForTimeout(400);
       // 新しいお知らせの画面(公開の印 homeRefresh)は article と種類の札を使わず、遊びごとの行に畳んで並べる。
       // 同じ物を見るために、畳んだ行を全部開き、出ている項目を元のデータと突き合わせて種類を読む(題も本物と同じか見る)。
       // 札の代わりに、どの遊びの話か(行の見出しか、大きい札の上の字)が全部の項目に付いていることを見る

@@ -181,7 +181,8 @@ const BEAT_QUEST_AURA_KINDS = {
     front(c, o, q, V, i) {
       const K = beatQuestAuraKit, C = this.col, a = q - 40 - i * 40, k = q - 380 - i * 40, h = o.h; if (a <= 0) return;
       // 体が下から満ちる: 満ちた所は淡く光り、境い目に明るい線が走る
-      const u = msxEz(a / 340), y1 = 1 - u, e = 0.3 * (1 - msxPr(k, 60, 420)); if (a < 1000) V.body(o.id, e, '!#8dffb4', [Math.max(0, y1), 1]); V.body(o.id, 0.55 * msxDec(k, 0, 240), '!#e2ffd8'); K.add(c, () => { if (u < 1) for (const [d, al, t] of [[0.2, 0.35, C[1]], [0.045, 0.95, C[2]]]) V.body(o.id, al, `!${t}`, [Math.max(0, y1 - 0.01), Math.min(1, y1 + d)]); });
+      const u = msxEz(a / 340), D = 0.36, y1 = 1 - u * (1 + D), e = 0.3 * (1 - msxPr(k, 60, 420)), N = 18, step = (w, t) => { for (let j = 0; j < N; j++) { const p = y1 + D * j / N, r = p + D / N; if (r > 0 && p < 1) V.body(o.id, w((j + 0.5) / N), `!${t}`, [Math.max(0, p), Math.min(1, r)]); } }; /* 境い目は細かく分けて、少しずつ濃くする(1本の線で切ると、顔の上に横一直線の切れ目が出る) */
+      if (a < 1000) { step((v) => e * v * v * (3 - 2 * v), '#8dffb4'); if (y1 + D < 1) V.body(o.id, e, '!#8dffb4', [Math.max(0, y1 + D), 1]); } V.body(o.id, 0.55 * msxDec(k, 0, 240), '!#e2ffd8'); K.add(c, () => { if (u < 1) step((v) => 0.5 * Math.sin(v * Math.PI) ** 2, C[1]); });
       this.leaves(c, o, q, i, true);
       if (k > 0) { K.burst(c, o.x, o.y + o.up - h * 0.5, k, h * 0.36, C[0], C[1], 9, i * 5); K.add(c, () => K.motes(c, k, 10, { k: ['aqGlint', 'dot'], x: o.x, y: o.y - h * 0.4, w: h * 0.8, v: h * 1.15, sp: 1.5, g: -h * 0.25, life: 850, lag: 160, s: h * 0.17, c: [C[2], C[1]], sd: i * 13 })); }
     },
@@ -253,9 +254,14 @@ const beatQuestAuraOf = (list, short = false, risen = '', hue = '', lag = 0, tra
     dim: (V0, V = view(V0)) => (V.hit && !V.fin ? (lead.dimBy || 0.44) * msxEnv(V.q, lead.dimFrom || -120, lead.end + lead.stop, 200, 320) : 0),
     pose(id, p, V0) { const V = view(V0); if (!V.hit) return p; let r = p; for (const { K: X } of L) { const i = who(X, V).indexOf(id), q = qOf(X, V); if (i >= 0 && X.pose && q > -700 && q < X.end) r = X.pose(r, q, i, V); } return r; },
     back(c, V0) { const V = view(V0); each(c, V, (X, o, q, i) => { if (X.ground) beatQuestAuraGround(c, o, () => X.ground(c, o, q, i)); X.back(c, o, q, V, i); }); },
+    // 後ろの仲間の体の光だけを、その子を描いたすぐ後に塗る。全員を描いた後に塗ると、手前の子の体の上に、後ろの子の形の光が縦の切れ目になって出る
+    glow(c, id, V0) {
+      const V = view(V0); if (!V.hit || !lead.team) return; const still = () => {}, hush = new Proxy({ a: 1, tint: 0 }, { get: (o, k) => (k === 'add' ? c.add : k in o ? o[k] : typeof c[k] === 'function' ? (k === 'has' ? c.has.bind(c) : still) : c[k]), set: (o, k, v) => { if (k === 'add') c.add = v; else o[k] = v; return true; } }), add = c.add;
+      each(hush, V, (X, o, q, i) => { if (o.id === id) X.front(hush, o, q, V, i); }); c.add = add;
+    },
     front(c, V0) {
       const V = view(V0);
-      each(c, V, (X, o, q, i) => X.front(c, o, q, V, i));
+      const far = { ...V, body: () => {} }; each(c, V, (X, o, q, i) => X.front(c, o, q, V.mates.includes(o.id) ? far : V, i)); // 後ろの仲間の体の光は、下の glow が先に塗っている
       // 横で味方へかける効果の字: 3体の足の下の地面に、1行で並べる(顔・武器・当たる所にかけない)。並ぶ場所は動きの前の立ち位置で決め、跳んでも動かさない
       const row = V.W > V.H && lead.team ? L.filter(({ id, K: X }) => X.team && MSX_FX_TEX[`aqW${id}`]) : [], rh = Math.min(42, (V.H - V.G) * 0.9) /* 足もとから画面の下までに収まる高さ */, wide = (id) => rh * MSX_FX_TEX[`aqW${id}`][0] / MSX_FX_TEX[`aqW${id}`][1], all = row.reduce((s, { id }) => s + wide(id), 0);
       if (row.length) { const T = [V.sd, ...V.mates].map((m) => V.at(m)), see = K.seen(V.W, V.H, V.eye, 8, -5), mid = T.reduce((s, o) => s + o.x - (o.p.x || 0), 0) / T.length; let x = Math.max(see[0], Math.min(see[1] - all, mid - all / 2)); for (const { id, K: X } of row) { const w = wide(id), [t9, n9] = wordAt(X); K.word(c, id, x + w / 2, V.G + rh * 0.62, rh, V.q - t9, n9, see, { from: 1.25, up: 0 }); x += w; } }

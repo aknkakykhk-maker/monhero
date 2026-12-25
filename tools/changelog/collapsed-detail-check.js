@@ -37,6 +37,9 @@ const serve=()=>new Promise(r=>{const s=http.createServer((req,res)=>{
     const opened=await page.evaluate(()=>{const b=[...document.querySelectorAll('button')].find(x=>/お知らせ|更新情報|更新履歴|✦/.test(x.innerText||''));if(!b)return false;b.click();return true;});
     ok('更新履歴を開ける',opened);
     await page.waitForSelector('[data-changelog-list] article,[data-changelog-list] [data-news-board] [data-news-id]',{timeout:10000});
+    // NEW がある人は「NEW」のタブから開くので、「更新情報」へ移ってから見る(2026-12-26 r1223-864)
+    await page.evaluate(()=>{const b=[...document.querySelectorAll('.mh-changelog-tabs button')].find(x=>x.innerText.includes('更新情報'));b&&b.click();});
+    await page.waitForTimeout(400);
     const board=await page.evaluate(()=>!!document.querySelector('[data-changelog-list] [data-news-board]'));
     const ITEM=board?'[data-changelog-list] [data-news-id]':'[data-changelog-list] article';
     if(board){
