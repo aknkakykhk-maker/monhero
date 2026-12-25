@@ -1,0 +1,11 @@
+# zoom.py 出力 列 "技フォルダ:番号:x:y:幅[:名]" … (x,y は 844×390 の画素)
+import sys,glob,os
+from PIL import Image,ImageDraw,ImageFont
+o,n,*A=sys.argv[1:];n=int(n);f=ImageFont.truetype('/usr/share/fonts/truetype/wqy/wqy-zenhei.ttc',20);W,H=620,440
+M=Image.new('RGB',(n*(W+4),-(-len(A)//n)*(H+4)))
+for k,a in enumerate(A):
+    d,i,x,y,w,*t=a.split(':');x,y,w=float(x),float(y),float(w);h=w*H/W
+    m=Image.open(sorted(glob.glob(f'{d}/*.jpg'))[int(i)]);s=m.width/844
+    m=m.crop([int(v*s) for v in(x-w/2,y-h/2,x+w/2,y+h/2)]).resize((W,H),Image.LANCZOS);X,Y=k%n*(W+4),k//n*(H+4);M.paste(m,(X,Y))
+    ImageDraw.Draw(M).text((X+6,Y+H-26),(t[0] if t else os.path.basename(d))+f' ×{W/w:.0f}',font=f,fill='yellow',stroke_width=3,stroke_fill='black')
+M.save(o,quality=88);print(M.size)
