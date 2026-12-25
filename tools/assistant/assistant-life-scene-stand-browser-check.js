@@ -123,7 +123,10 @@ const PAIRS = [['mua', 'momosuke'], ['kiki', 'dra'], ['atsu', 'sorashido'], ['ky
         await page.locator(`[data-assistant-life-room="${host}"]`).click(); await page.waitForTimeout(350);
         const watch = page.locator('[data-assistant-life-room-act="watch"]');
         if (!(await watch.count()) || await watch.isDisabled()) { check(`${tag} ${pair.join('・')}: 見守るで場面を開ける`, false); await page.mouse.click(20, 60); continue; }
-        await watch.click(); await page.waitForTimeout(1200);
+        await watch.click();
+        // 混んだ台では、1.2秒たっても絵が届いていない事がある(2026-12-26 手元の4組同時で「2人とも missing」)。人数ぶんの絵が届くまで待ってから、出てくる動きが止まるのを待つ。届かなければ下の「立ち絵」が NG になる
+        await page.waitForFunction((n) => { const l = [...document.querySelectorAll('[data-assistant-life-scene] [data-assistant-life-scene-stand]')].map(e => (e.tagName === 'IMG' ? e : e.querySelector('img'))); return l.length === n && l.every(i => i && i.complete && i.naturalWidth > 0); }, pair.length, { timeout: 20000 }).catch(() => {});
+        await page.waitForTimeout(1200);
         const m = await measure(page);
         if (!m || m.stands.length !== pair.length || m.stands.some(x => x.missing)) { check(`${tag} ${pair.join('・')}: ${place === 'home' ? '' : '町の'}場面に${pair.length}人の立ち絵`, false, JSON.stringify(m && m.stands)); }
         else {
