@@ -40,6 +40,14 @@
 //                            (公開の印の一覧 RELEASE_FLAGS には登録しない。登録の無い印は、いつも切として扱われる)
 const CHANGELOG = [
   {
+    date: "2026-12-25 20:00", type:'update', group:'other', title:'フレンドに声をかけられます', status:'new', releaseFlag:'friendVoice', helpId:'friends',
+    items:[
+      'フレンドのプロフィールから、「いいね」「がんばれ」「おめでとう」「遊ぼう」を送れます。1人に1日3回までです。',
+      '声が届くと、ホームのプロフィールの赤い数と、フレンド一覧の顔の印でわかります。届いた声には「ありがとう」を返せます。',
+      '受け取りたくない時は、フレンドの「追加」にある「フレンドの声を受け取る」を切にしてください。',
+    ],
+  },
+  {
     date: "2026-12-25 16:48", type:'update', group:'other', title:'フレンドの「最近のできごと」が見えます', status:'new', releaseFlag:'friendEvents', helpId:'friends',
     assistantNotice:{ id:'update_notice_friend_events_v1', type:'content', onlyWhen:'friendShow', destination:'FRIENDS_SHOW', buttonLabel:'見せる設定を開く' },
     items:[

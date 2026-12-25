@@ -70,6 +70,63 @@ function FriendEventList({ events, now, underworldOpen = false }) {
       </div>); })}
   </section>);
 }
+// ---- 声をかける(2026-12-25 r1223-821)。決まりと通信は 34 の friendsVoice… ----
+const FRIEND_VOICE_CSS = `
+.fv{margin-top:12px}.fv-h{display:flex;align-items:baseline;justify-content:space-between}.fv-h>small{color:#cdbf9b;font-size:11px;font-weight:700}
+.fv-got{display:flex;align-items:center;gap:10px;margin-top:6px;padding:8px 10px;border-radius:12px;background:#0b1512;box-shadow:inset 0 0 0 1px #47574f}
+.fv-got p{min-width:0;flex:1;color:#fff6dc;font-size:13px;font-weight:900;line-height:1.4}.fv-got p span{display:inline-block}.fv-got p small{display:block;color:#cdbf9b;font-size:11px;font-weight:700}
+.fv-bt{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:8px;padding:0 2px 6px}
+.fv .fv-b{display:flex;min-width:0;min-height:66px;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:0;border:2px solid transparent;border-radius:12px;color:#fff6dc;font-size:11px;font-weight:900;line-height:1.3;background:linear-gradient(#5b8371 0 50%,#46705d 50%) padding-box,linear-gradient(#f4d27c,#a36f22) border-box;box-shadow:0 0 0 1.5px #0a0d0c,0 4px 0 1.5px #3b2a12;white-space:nowrap}
+.fv .fv-b:active{transform:translateY(4px);box-shadow:0 0 0 1.5px #0a0d0c}
+.fv .fv-got .fv-b{min-width:88px;min-height:44px;flex:none;font-size:13px;box-shadow:0 0 0 1.5px #0a0d0c,0 2px 0 1.5px #3b2a12}
+.fv .fv-b.sent{transform:translateY(4px);color:#cdbf9b;background:linear-gradient(#16241f,#16241f) padding-box,linear-gradient(#7d8b83,#4a5850) border-box;box-shadow:0 0 0 1.5px #0a0d0c}
+.fv .fv-b.off{transform:translateY(4px);color:#93a199;background:linear-gradient(#26332d,#26332d) padding-box,linear-gradient(#5b6a62,#3c4842) border-box;box-shadow:0 0 0 1.5px #0a0d0c}.fv .fv-b.off svg{opacity:.4;filter:grayscale(1)}
+.fv-ink{display:flex;width:32px;height:32px;margin:-3px 0;align-items:center;justify-content:center;border:2.5px solid #ff6a5c;border-radius:50%;color:#ff6a5c;font-size:16px;line-height:1;transform:rotate(-12deg)}
+.fv-say{margin-top:4px;color:#fcd34d;font-size:11px;font-weight:700;line-height:1.5}
+.fv-dot{position:absolute;z-index:3;right:-6px;bottom:-5px;display:flex;width:26px;height:26px;align-items:center;justify-content:center;border-radius:50%;background:#3a1626;box-shadow:0 0 0 2px #ff9cc4,0 0 0 3.5px #0a0d0c}
+@media(max-width:359px){.fv-bt{gap:6px}.fv-dot{right:-3px;width:24px;height:24px}}
+`;
+const FRIEND_VOICE_FAIL = Object.freeze({ limit: 'この人へは、今日はもう3回送りました', 'limit-all': '今日はもう送れません。明日また送れます', off: 'いまは送れませんでした', gone: 'いまは送れませんでした', error: '送れませんでした。通信を確かめてください' });
+// プロフィールの「声をかける」。中身がまだ読めていない時・関数が無い時は出さない。相手が受け取らない設定なら、届いている声だけを出す
+function FriendVoicePanel({ voice, otherId, now }) {
+  const [busy, setBusy] = React.useState(false), [fail, setFail] = React.useState('');
+  const alive = React.useRef(true), lock = React.useRef(false);
+  React.useEffect(() => { alive.current = true; return () => { alive.current = false; }; }, []);
+  const view = voice ? friendsVoiceView(voice.data, otherId, now) : null, got = view ? view.got : null;
+  React.useEffect(() => { if (got) voice.see(otherId); }, [otherId, got ? got.id : '']);
+  if (!view || (view.off && !got)) return null;
+  const send = async (kind, re = null) => {
+    if (lock.current) return;
+    lock.current = true; setBusy(true); setFail('');
+    try { const result = await voice.send(otherId, kind, re); if (alive.current) setFail(FRIEND_VOICE_FAIL[result] || ''); }
+    finally { lock.current = false; if (alive.current) setBusy(false); }
+  };
+  const thanks = got && got.kind !== 'thanks' && !view.off;
+  return (<section data-friend-voice className="fv"><style>{FRIEND_VOICE_CSS}</style>
+    <div className="fv-h"><ScreenSectionLabel>{view.off ? '届いた声' : '声をかける'}</ScreenSectionLabel>{!view.off && <small data-friend-voice-left>{view.left > 0 ? `今日あと${view.left}回` : 'つづきは明日'}</small>}</div>
+    {got && <div data-friend-voice-got={got.kind} className="fv-got"><GameMark id={FRIEND_VOICES[got.kind].mark} size={26}/><p><span>「{FRIEND_VOICES[got.kind].label}」</span><span>が届きました</span><small>{friendsEventAgo(got.at, now)}</small></p>
+      {thanks && <button type="button" data-friend-voice-send="thanks" disabled={busy || got.thanked || !view.rest} onClick={() => send('thanks', got.id)} className={`fv-b${got.thanked ? ' sent' : view.rest ? '' : ' off'}`}>ありがとう</button>}</div>}
+    {!view.off && <div className="fv-bt">{FRIEND_VOICE_KINDS.map((kind) => { const sent = view.sent.includes(kind), one = FRIEND_VOICES[kind]; return (
+      <button key={kind} type="button" data-friend-voice-send={kind} disabled={busy || sent || view.left < 1} aria-label={sent ? `${one.label}(送りました)` : one.label} onClick={() => send(kind)} className={`fv-b${sent ? ' sent' : view.left < 1 ? ' off' : ''}`}>
+        {sent ? <span className="fv-ink" aria-hidden="true">済</span> : <GameMark id={one.mark} size={26}/>}{one.label}</button>); })}</div>}
+    {fail ? <p role="status" className="fv-say" style={JA_WRAP_STYLE}>{jaWrap(fail)}</p> : null}
+  </section>);
+}
+// 「フレンドの声を受け取る」(初めは入)。覚えるのはサーバーだけ。読めていない時は出さない
+function FriendVoiceAcceptSetting({ voice }) {
+  const [busy, setBusy] = React.useState(false), [fail, setFail] = React.useState(false), alive = React.useRef(true);
+  React.useEffect(() => { alive.current = true; return () => { alive.current = false; }; }, []);
+  if (!voice || !voice.data) return null;
+  const change = async (on) => { setBusy(true); setFail(false); const ok = await voice.accept(on); if (alive.current) { setBusy(false); setFail(!ok); } };
+  return (
+    <div className={SCREEN_PANEL_CLASS} data-friend-voice-setting>
+      <label className="flex items-center justify-between gap-2 text-[12px] font-black text-white">
+        <span>フレンドの声を受け取る</span>
+        <input type="checkbox" checked={voice.data.on} disabled={busy} onChange={(e) => change(e.target.checked)}/>
+      </label>
+      <p className="mt-1 text-[11px] font-bold leading-relaxed text-slate-400" style={JA_WRAP_STYLE}>{jaWrap(fail ? '切り替えられませんでした。通信を確かめて、もう1度押してください。' : '「いいね」などの短い声が届きます。')}</p>
+    </div>);
+}
 // 「いまの状態をフレンドに見せる」(2026-11-08 社長・既定は入)。34 の FRIEND_PRESENCE_SHOW_KEY に保存し、すぐ1回送り直す
 function FriendPresenceShowSetting() {
   const [on, setOn] = React.useState(true);
@@ -182,7 +239,7 @@ const friendsDayText = (day) => {
 // onJump(jump, id) … その人の遊びへ飛ぶ(60-app)。飛べなかった理由の文を返すと、その人のページを開いて知らせる
 // arrive … 飛んだ先で入れずに戻ってきた { id, text }。その人のページを開いて理由を出し、onArrived で空にしてもらう(同じ知らせを2度出さない)
 // onCardShareGo … フレンドのデッキの札の「このデッキと戦う」(95 の CardShareDeckActions)から MFバトルカードへ移る(60-app)
-function FriendsScreen({ resolveIconUrl, target = null, requestCount = 0, onBack, onTargetHandled, onIncomingCount, onOpenMonsterDetail, onCardShareGo = null, onJump = null, arrive = null, onArrived = null, underworldOpen = false, openSetting = false, onSettingOpened = null }) {
+function FriendsScreen({ resolveIconUrl, target = null, requestCount = 0, onBack, onTargetHandled, onIncomingCount, onOpenMonsterDetail, onCardShareGo = null, onJump = null, arrive = null, onArrived = null, underworldOpen = false, openSetting = false, onSettingOpened = null, voice = null }) {
   const [tab, setTab] = React.useState(openSetting ? 'add' : Number(requestCount) > 0 ? 'requests' : 'friends');
   // 一覧 → フレンドのプロフィール → 戻る で、一覧がいちばん上に戻っていた(2026-10-30 社長「フレンドをタップして戻ったら1番上に戻るから記憶するようにして」)。
   // 押す前の位置と押した人を覚えておき、戻ったらその位置へ。読み直しで並びが変わって押した人が見えなければ、その人が見える所まで動かす
@@ -272,6 +329,7 @@ function FriendsScreen({ resolveIconUrl, target = null, requestCount = 0, onBack
   const reload = React.useCallback(async (idOverride) => {
     const id = idOverride || selfId;
     if (!id) return;
+    if (voice) voice.refresh(); // 待たない(読めなくても一覧は出す)
     try {
       const rows = await sbFetchFriendLinks(id);
       const next = friendsGroup(id, rows);
@@ -361,7 +419,11 @@ function FriendsScreen({ resolveIconUrl, target = null, requestCount = 0, onBack
     setConfirm(null);
     if (!ask) return;
     setSelected(null);
-    run(() => (ask.kind === 'remove' ? sbRemoveFriend(selfId, ask.otherId) : sbBlockFriendUser(selfId, ask.otherId)));
+    run(async () => {
+      const result = await (ask.kind === 'remove' ? sbRemoveFriend(selfId, ask.otherId) : sbBlockFriendUser(selfId, ask.otherId));
+      if (voice && (result === 'removed' || result === 'blocked')) voice.drop(ask.otherId);
+      return result;
+    });
   };
   React.useLayoutEffect(() => {
     if (selected) return;
@@ -520,6 +582,7 @@ function FriendsScreen({ resolveIconUrl, target = null, requestCount = 0, onBack
               </div>
               {/* 見せる札(2026-10-29 社長が案Bを選んだ)。自分のプロフィールと同じ形で、好きなモンスターとバトルカードのデッキを横に2枚。
                   デッキの札(95 の CardShareDeckTile)は、札の下に「このデッキと戦う」「借りる」を持つ。登録していない人は出さない */}
+              <FriendVoicePanel key={selected.otherId} voice={voice} otherId={selected.otherId} now={now}/>
               <FriendEventList events={sum ? sum.events : null} now={now} underworldOpen={underworldOpen}/>
               <div className="mt-3 mb-1"><ScreenSectionLabel>見せる欄</ScreenSectionLabel></div>
               <div className="grid grid-cols-2 gap-2 items-start">
@@ -665,6 +728,8 @@ function FriendsScreen({ resolveIconUrl, target = null, requestCount = 0, onBack
   const onlineCount = arranged.filter((row) => row.online).length;
   const person = (view, right, extra = null) => {
     const look = lookOf(view.otherId);
+    const heard = extra && voice && voice.unheard.includes(view.otherId) ? FRIEND_VOICES[voice.data.f[view.otherId].got.kind] : null; // まだ見ていない声
+    const dot = heard ? <span data-friend-voice-dot role="img" aria-label={`「${heard.label}」が届いています`} className="fv-dot"><GameMark id={heard.mark} size={16}/></span> : null;
     if (homeRefreshOn()) {
       const sum = summaries[view.otherId], seen = friendsPresenceText(sum ? sum.place : null, Math.max(sum ? sum.updatedAt : 0, look.lastSeenAt || 0), now, sum ? sum.records : null);
       const mon = extra && sum && sum.favorite ? ALL_PLAYER_MONSTERS[sum.favorite.monsterId] : null;
@@ -675,7 +740,7 @@ function FriendsScreen({ resolveIconUrl, target = null, requestCount = 0, onBack
       if (scene) return (
         <div key={view.otherId} {...extra} className={`rfb-person fn-row flex cursor-pointer items-center${jump ? ' go' : ''}`}>
           <span className="fn-bg" aria-hidden="true" style={{ backgroundImage: `url(${scene.bg})`, backgroundPosition: scene.pos }}/>
-          <span className="rfb-face on">{avatar(view.otherId, 'h-[58px] w-[58px]')}</span>
+          <span className="rfb-face on">{avatar(view.otherId, 'h-[58px] w-[58px]')}{dot}</span>
           <Body {...go}><span className="fn-t"><b className={String(look.userName || '').length > 7 ? 'long' : undefined}>{look.userName}</b>
             <em data-friend-presence="online" data-friend-presence-auto={seen.auto ? '1' : undefined} className={seen.auto ? 'idle' : undefined}><span>● {scene.what}</span>{scene.extra ? <i data-friend-presence-sub={seen.idle ? '' : undefined}>{scene.extra}</i> : null}</em>
             {scene.main ? <strong className={scene.main.length > 18 ? 'long' : undefined} style={JA_WRAP_STYLE}>{jaWrap(scene.main)}</strong> : null}
@@ -688,7 +753,7 @@ function FriendsScreen({ resolveIconUrl, target = null, requestCount = 0, onBack
       const latest = extra && !seen.online && sum ? friendsPickEvents(sum.events, now).slice(0, 1).map((e) => friendsEventView(e, underworldOpen))[0] : null;
       return (
         <div key={view.otherId} {...(extra || {})} className={`rfb-person flex items-center${extra ? ' cursor-pointer' : ''}`}>
-          <span className={`rfb-face${seen.online ? ' on' : ''}`}>{avatar(view.otherId, 'h-[58px] w-[58px]')}</span>
+          <span className={`rfb-face${seen.online ? ' on' : ''}`}>{avatar(view.otherId, 'h-[58px] w-[58px]')}{dot}</span>
           <div className="rfb-who"><b>{look.userName}</b>
             {notes[view.otherId] ? <small data-friend-note-label className="block truncate font-bold text-amber-200">{notes[view.otherId]}</small> : null}
             <span data-friend-presence={seen.online ? 'online' : 'offline'} data-friend-presence-auto={seen.auto ? '1' : undefined} className={`block truncate font-bold ${seen.auto ? 'text-amber-300' : seen.online ? 'text-emerald-300' : 'text-slate-400'}`}>{seen.online ? '● ' : ''}{extra && friendsEventsOn() ? seen.text.replace(/に開きました$/, '') : seen.text}</span>
@@ -719,7 +784,7 @@ function FriendsScreen({ resolveIconUrl, target = null, requestCount = 0, onBack
   };
   return (
     <div data-mh-screen data-rfb={homeRefreshOn() ? 'friends' : undefined} data-friends-phase="ready" className={SCREEN_SHELL_CLASS}>
-      {homeRefreshOn() && <style>{FRIEND_NOW_CSS}</style>}
+      {homeRefreshOn() && <style>{FRIEND_NOW_CSS}{FRIEND_VOICE_CSS}</style>}
       {homeRefreshOn() && onJump && tab === 'friends' && (() => {
         const at = (list) => groups.friends.some((v) => { const sum = summaries[v.otherId]; return sum && list.includes(sum.place) && now - sum.updatedAt < FRIENDS_ONLINE_MS; });
         const beat = at(['rhythm', 'multi', 'room', 'rhythmPlay']), card = at(['cardBattle']), life = at(['life']);
@@ -793,6 +858,7 @@ function FriendsScreen({ resolveIconUrl, target = null, requestCount = 0, onBack
               <p className="mt-2 text-[10px] font-bold leading-relaxed text-slate-400" style={JA_WRAP_STYLE}>{jaWrap('このコードを伝えると、相手からフレンド申請してもらえます。コードは変わりません。')}</p>
             </div>
             {typeof FriendPresenceShowSetting === 'function' && <FriendPresenceShowSetting/>}
+            <FriendVoiceAcceptSetting voice={voice}/>
             <div className={SCREEN_PANEL_CLASS}>
               <ScreenSectionLabel>コードで申請する</ScreenSectionLabel>
               <input type="text" value={codeInput} onChange={(event) => setCodeInput(event.target.value.slice(0, 16))}

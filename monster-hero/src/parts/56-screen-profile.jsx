@@ -170,10 +170,10 @@ function ProfileHighlights({ highScores, rhythmAchRows, assistantBonds, assistan
   );
 }
 // 扉(案B)。記録・助手・見た目はプロフィールの中のページ、思い出はイベント回想の窓、フレンド・アイテムは今までの画面を開く
-function ProfileDoors({ setPage, friendsEnabled, friendRequestCount, onOpenFriends, onOpenItems, ownedItems, onOpenEventReplayList, isEventReplayUnlocked, activeAssistant = null }) {
+function ProfileDoors({ setPage, friendsEnabled, friendRequestCount, friendVoiceCount = 0, onOpenFriends, onOpenItems, ownedItems, onOpenEventReplayList, isEventReplayUnlocked, activeAssistant = null }) {
   const replays = typeof eventReplayList === 'function' ? eventReplayList() : [];
   const seen = replays.filter(isEventReplayUnlocked).length;
-  const requests = Number(friendRequestCount) || 0;
+  const requests = Number(friendRequestCount) || 0, voices = Number(friendVoiceCount) || 0; // voices=フレンドから届いた、まだ見ていない声
   const items = Object.values(ownedItems || {}).reduce((sum, n) => sum + (Number(n) || 0), 0);
   // 2026-12-06 束1(r1206-004): 同じ形・色違い・頭に絵文字の扉6枚をやめた。
   //   よく開く「記録」「助手」は大きい札(助手は顔の絵つき)、残りは小さい薄い板で2列。説明は大きい札だけ1行
@@ -185,7 +185,7 @@ function ProfileDoors({ setPage, friendsEnabled, friendRequestCount, onOpenFrien
   const small = [
     replays.length > 0 && { id: 'memories', label: '思い出', note: `${seen}/${replays.length}`, onClick: onOpenEventReplayList },
     { id: 'looks', label: '見た目', note: '', onClick: () => setPage('looks') },
-    friendsEnabled && { id: 'friends', label: 'フレンド', note: requests > 0 ? `申請${requests}` : '', onClick: onOpenFriends, badge: requests },
+    friendsEnabled && { id: 'friends', label: 'フレンド', note: requests > 0 ? `申請${requests}` : voices > 0 ? `声${voices}` : '', onClick: onOpenFriends, badge: requests + voices },
     { id: 'items', label: 'アイテム', note: `${items}個`, onClick: onOpenItems },
   ].filter(Boolean);
   const friendAttrs = (d) => (d.id === 'friends' ? { 'data-profile-friends': true, 'data-friend-requests': requests } : {});
@@ -237,7 +237,7 @@ function ProfileScreen({
   onSelectBattleMode, onOpenEventReplayList, onOpenSpeciesRecords,
   rhythmHistoryCount, onOpenRhythmHistory,
   // フレンド画面への入口。公開前(friendsEnabled=false)は出さない
-  friendsEnabled = false, onOpenFriends, friendRequestCount = 0,
+  friendsEnabled = false, onOpenFriends, friendRequestCount = 0, friendVoiceCount = 0,
   // フレンドに見せる「好きなモンスター」(選んでいなければ null)と、選ぶ画面を開く操作
   favoriteMasu = null, onOpenFavoritePicker,
   // フレンドのプロフィールに出る「ひとこと」(自由入力・30文字まで)と、書き換える画面を開く操作
@@ -330,7 +330,7 @@ function ProfileScreen({
             <div className="text-[10px] text-slate-400 text-center mt-1.5">名前もアイコンも、あとからこの画面でいつでも変えられます</div>
           </div>);
         })()}
-        {page==='top'&&fresh&&<RefreshProfileTop {...{ breederIcon, breederName, breederLevel, expText, profileFrameId, resolveIconUrl, amounts, favoriteMasu, friendsEnabled, profileMessage, onCardShareGo, onOpenIconPicker, onOpenNameEdit, onOpenMessageEditor, onOpenFavoritePicker, highScores, rhythmAchRows, assistantBonds, assistantChoices, setPage, friendRequestCount, onOpenFriends, onOpenItems, ownedItems, onOpenEventReplayList, isEventReplayUnlocked, activeAssistant }} playMs={Math.max(playtimeView.totalMs, Number(playtimeAllDevicesMs) || 0)}/>}
+        {page==='top'&&fresh&&<RefreshProfileTop {...{ breederIcon, breederName, breederLevel, expText, profileFrameId, resolveIconUrl, amounts, favoriteMasu, friendsEnabled, profileMessage, onCardShareGo, onOpenIconPicker, onOpenNameEdit, onOpenMessageEditor, onOpenFavoritePicker, highScores, rhythmAchRows, assistantBonds, assistantChoices, setPage, friendRequestCount, friendVoiceCount, onOpenFriends, onOpenItems, ownedItems, onOpenEventReplayList, isEventReplayUnlocked, activeAssistant }} playMs={Math.max(playtimeView.totalMs, Number(playtimeAllDevicesMs) || 0)}/>}
         {page==='top'&&!fresh&&<div data-profile-top><div className="min-w-0">
         {/* ① 名刺: アイコン・名前・Lv・XP を横に並べて、画面の高さを食わないようにする。
             アイコンを押すと選択画面、名前を押すと書き換え。フレームを選んでいるときだけ、もとから付いている紫の縁を消して二重に見せない */}
@@ -386,7 +386,7 @@ function ProfileScreen({
             </div>
           </section>);
         })()}
-        {onboarded&&!onboardingPreview&&<ProfileDoors setPage={setPage} friendsEnabled={friendsEnabled} friendRequestCount={friendRequestCount}
+        {onboarded&&!onboardingPreview&&<ProfileDoors setPage={setPage} friendsEnabled={friendsEnabled} friendRequestCount={friendRequestCount} friendVoiceCount={friendVoiceCount}
           onOpenFriends={onOpenFriends} onOpenItems={onOpenItems} ownedItems={ownedItems} onOpenEventReplayList={onOpenEventReplayList} isEventReplayUnlocked={isEventReplayUnlocked} activeAssistant={activeAssistant}/>}
         {/* ③ 持ちもの。ダイヤ・ブリーダーP・プレイ時間を1行に。プレイ時間は下の「くわしい記録」を開くと、今日・遊んだ日・いちばん長かった日・数え始めた日が出る
             (これまで数えていなかったので、既存のプレイヤーは0から始まる。いつからの記録かが分からないと短すぎると誤解される) */}
@@ -696,14 +696,14 @@ function RefreshProfileTop({ breederIcon, breederName, breederLevel, expText, pr
   </div>;
 }
 // 扉: よく開く2つは絵の看板、残りは円い石
-function RefreshProfileDoors({ setPage, friendsEnabled, friendRequestCount, onOpenFriends, onOpenItems, ownedItems, onOpenEventReplayList, isEventReplayUnlocked, activeAssistant }) {
-  const replays = typeof eventReplayList === 'function' ? eventReplayList() : [], requests = Number(friendRequestCount) || 0;
+function RefreshProfileDoors({ setPage, friendsEnabled, friendRequestCount, friendVoiceCount = 0, onOpenFriends, onOpenItems, ownedItems, onOpenEventReplayList, isEventReplayUnlocked, activeAssistant }) {
+  const replays = typeof eventReplayList === 'function' ? eventReplayList() : [], requests = Number(friendRequestCount) || 0, voices = Number(friendVoiceCount) || 0; // voices=フレンドから届いた、まだ見ていない声
   const items = Object.values(ownedItems || {}).reduce((sum, n) => sum + (Number(n) || 0), 0);
   const stand = homeRefreshEntryStandSrc(activeAssistant);
   const round = [
     replays.length > 0 && { id: 'memories', art: <RfItemArt itemId="peer_cheki" size={46}/>, label: '思い出', note: `${replays.filter(isEventReplayUnlocked).length}/${replays.length}`, onClick: onOpenEventReplayList },
     { id: 'looks', art: <RfItemArt itemId="dye_mock" size={46}/>, label: '見た目', note: '', onClick: () => setPage('looks') },
-    friendsEnabled && { id: 'friends', art: <RfItemArt itemId="solo_letter" size={46}/>, label: 'フレンド', note: requests > 0 ? `申請${requests}` : '', onClick: onOpenFriends, badge: requests },
+    friendsEnabled && { id: 'friends', art: <RfItemArt itemId="solo_letter" size={46}/>, label: 'フレンド', note: requests > 0 ? `申請${requests}` : voices > 0 ? `声${voices}` : '', onClick: onOpenFriends, badge: requests + voices },
     { id: 'items', art: <img src="images/home-refresh/home/gift.webp" alt="" draggable={false} width={46} height={46}/>, label: 'アイテム', note: `${items.toLocaleString()}個`, onClick: onOpenItems },
   ].filter(Boolean);
   return <div className="rfb-doors" data-profile-doors>
