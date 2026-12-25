@@ -1,11 +1,5 @@
 #!/usr/bin/env python3
-"""ききのツインテールの髪のちぎれを直す(助手部ナカヨシ・2026-12-26)。
-
-原本(received-2026-11-25/*.png)の髪の傷んだ所だけを直して書く。直すこと: ちぎれた毛のつなぎ描き(strand)・
-すき間の灰色の残り消し(fill / clear)・髪の輪郭のギザギザ取り(smooth_edge)。服・肌・髪ゴムの画素は元のまま。
-表情ごとに座標がちがうので、FIX に1つずつ足す。
-  python3 tools/assistant/kiki-twintail-hair-fix.py happy 出力.png    (要る物: numpy scipy scikit-image opencv-python-headless)
-"""
+"""ききのツインテールの髪のちぎれを直す道具(つなぎ描き・すき間の残り消し・縁のギザギザ取り)"""
 import numpy as np, cv2
 from scipy.ndimage import gaussian_filter as G, gaussian_filter1d as G1
 from scipy.spatial import cKDTree
@@ -33,7 +27,7 @@ class Art:
     def __init__(s,im):
         a=np.array(im.convert('RGBA')).astype(np.float64)/255
         s.c=a[...,:3].copy();s.a=a[...,3].copy();s.H,s.W=s.a.shape;s.orig=a.copy()
-        s.touch=np.zeros_like(s.a);s.manual=np.zeros_like(s.a)
+        s.touch=np.zeros_like(s.a);s.manual=np.zeros_like(s.a);s.keep=np.zeros_like(s.a)
         r,g,b=[a[...,i] for i in range(3)];s.cloth=(r>.55)&(b<.46*r)&(g<.52*r)&(s.a>.5)
         s.cloth=big(s.cloth,150)   # 赤い服(髪の線にまじる赤黒い点は外す)
     def box(s,p,m):
@@ -71,6 +65,14 @@ class Art:
         mm=np.clip(m[y0:y1,x0:x1],0,1)[...,None]
         s.c[y0:y1,x0:x1]=np.where(h[...,None],s.c[y0:y1,x0:x1]*(1-mm)+c*mm,s.c[y0:y1,x0:x1])
         s.touch=np.maximum(s.touch,m>0.02)
+    def shade(s,m):
+        """m のまわりの髪の、影のほうの色"""
+        ys,xs=np.where(m>.1)
+        if not len(ys):return (178,34,102)
+        b=np.s_[max(0,ys.min()-9):ys.max()+10,max(0,xs.min()-9):xs.max()+10];c=s.c[b]*255;r,g,bl=[c[...,i] for i in range(3)]
+        h=((r-g)>60)&(bl>.42*r)&(bl-g>20)&(s.a[b]>.95)&(m[b]<.05)&(r>120);p=c[h]
+        if len(p)<20:return (178,34,102)
+        L=p.sum(1);lo,hi=np.percentile(L,[14,38]);return tuple(p[(L>=lo)&(L<=hi)].mean(0))
     def solid(s,m):
         """m の所を不透明にする(色は先に inpaint)"""
         s.a=np.maximum(s.a,m);s.touch=np.maximum(s.touch,m>0)
@@ -78,15 +80,17 @@ class Art:
         """多角形の中を、まわりの髪の色でうめる。pale=True は白っぽい残りの画素だけ"""
         m=s.poly(pts)
         if pale:m=m*np.clip(G((s.c.min(-1)>pale/255)*1.,.6)*1.6,0,1)
+        if dark=='local':dark=s.shade(m)
         s.manual=np.maximum(s.manual,m>0);s.inpaint(np.clip(G(m,.5)*1.5,0,1),dark,k);s.solid(m)
-    def edge(s,pts,out,inn,side=1,line=0.0,lw=1.1,col=(150,28,88),ends=3):
+    def edge(s,pts,out,inn,side=1,line=0.0,lw=1.1,col=(150,28,88),ends=3,tp=(0,0)):
         """なめらかな輪郭。side 側(進む向きの右=1)を out 画素ぶん消し、反対側を inn 画素ぶん埋める"""
         u,xy,d,_=spline(pts);x0,y0,x1,y1=s.box(xy,max(out,inn)+3);g=grid(x0,y0,x1,y1)
         dist,i=cKDTree(xy).query(g.reshape(-1,2));i=i.reshape(g.shape[:2]);dist=dist.reshape(i.shape)
         v=g-xy[i];sd=(v[...,1]*d[i][...,0]-v[...,0]*d[i][...,1])*side  # 正=外
         sd=np.sign(sd)*dist;L=u[-1];al=ss(u[i],0,ends)*ss(L-u[i],0,ends);ok=(i>0)&(i<len(u)-1)
+        tw=(ss(u[i],0,tp[0]) if tp[0] else 1.)*(ss(L-u[i],0,tp[1]) if tp[1] else 1.)   # 端へ向けて帯を細らせる(隣の毛に段を作らない)
         F=lambda m:s._put(down(m.astype(float))[...,0],x0,y0,x1,y1)
-        inside=F(ok&(sd<=0)&(sd>-inn));outside=F(ok&(sd>0)&(sd<out))
+        inside=F(ok&(sd<=0)&(sd>-inn*tw));outside=F(ok&(sd>0)&(sd<out*tw))*(1-s.keep)
         need=inside*(s.a<.98)
         s.inpaint(np.clip(need,0,1));s.solid(inside)
         outside=outside*(~s.cloth);s.a*=1-outside;s.manual=np.maximum(s.manual,(outside+need)>0);s.touch=np.maximum(s.touch,outside>0)
@@ -138,7 +142,7 @@ class Art:
             if u[-1]<minlen:polys.append(p);continue
             n=int(u[-1]*2);uu=np.linspace(0,u[-1],n,endpoint=False);q=np.stack([np.interp(uu,u,p[:,j]) for j in(0,1)],1)
             md='wrap' if closed else 'nearest';sm=lambda z:G1(z,sig*2,axis=0,mode=md)
-            t=sm(q);t=2*t-sm(t)
+            t=sm(q);t=t+(q-t)-0*q if False else 2*t-sm(t)
             dv=t-q;l=np.linalg.norm(dv,axis=1,keepdims=True);dv*=np.minimum(1,lim/np.maximum(l,1e-6))
             xi=np.clip(np.round(q[:,0]+x0).astype(int),0,s.W-1);yi=np.clip(np.round(q[:,1]+y0).astype(int),0,s.H-1)
             w=np.maximum.reduce([hl[np.clip(yi+a,0,s.H-1),np.clip(xi+b,0,s.W-1)] for a in(-2,0,2) for b in(-2,0,2)])*0+hl[yi,xi]
@@ -178,7 +182,14 @@ class Art:
         x0,y0,x1,y1=roi;n,l,st,_=cv2.connectedComponentsWithStats((s.a>.03).astype(np.uint8),connectivity=8)
         for i in range(1,n):
             X,Y,w,h,ar=st[i]
-            if ar<=maxpx and X>=x0 and Y>=y0 and X+w<=x1 and Y+h<=y1:s.a[l==i]=0
+            if ar<=maxpx and X>=x0 and Y>=y0 and X+w<=x1 and Y+h<=y1:s.a[l==i]=0;s.touch[l==i]=1;s.manual[l==i]=1
+    def degray(s,roi,dark=(186,36,106),k=.55):
+        """髪のすき間に残った灰色・白っぽい所(背景の残り)を、まわりの髪の影の色に"""
+        x0,y0,x1,y1=roi;c=s.c*255;mx,mn=c.max(-1),c.min(-1);r,g,b=[c[...,i] for i in range(3)]
+        hair=((r-g)>35)&((b-g)>15)&(b>.5*r)&(s.a>.9);near=G(hair*1.,4)/np.maximum(G((s.a>.9)*1.,4),1e-3)
+        m=((mx-mn)<.24*mx)&(mx<238)&(mx>95)&(near>.62)&(s.a>.6);z=np.zeros_like(m);z[y0:y1,x0:x1]=1;m&=z>0
+        m=big(m,5);m=cv2.dilate(m.astype(np.uint8),np.ones((3,3),np.uint8))>0;m&=~s.cloth;f=np.clip(G(m*1.,.6)*1.5,0,1)
+        s.gray=int(m.sum());s.inpaint(f,dark,k);s.manual=np.maximum(s.manual,m)
     def image(s):
         from PIL import Image
         # 触っていない画素は元の値のまま返す
@@ -188,63 +199,3 @@ class Art:
         s.guarded=guard&t[...,0];o=np.where(guard[...,None],s.orig,o)
         u=np.clip(np.round(o*255),0,255).astype(np.uint8);u[u[...,3]==0]=0
         return Image.fromarray(u,'RGBA')
-
-
-def happy_base(s):
-    s.drop_bits((225,300,770,790))
-    s.smooth_edge((225,290,770,790),keep=[[(648,572),(664,572),(664,588),(648,592)],[(316,614),(336,612),(336,640),(320,632)]])
-    # ---- 左のツインテール ----
-    s.edge([(304,630.7),(296,634),(284,641),(272,651),(262,662),(253,674),(246,686),(240.5,698),(237.5,710),(237,722),(239.5,734),(245,744),(252,751),(260,755.3),(269,757.2),(276,757.3),(282,757.6)],13,3,side=1,line=.55)
-    s.fill([(250.5,699),(253,704),(253.3,722),(256,738),(262,750),(256,749.5),(248.6,741),(246,734),(246,726),(247.6,714),(248.6,706)],(176,26,98),.9);s.fill([(257,741),(263,743),(268,750),(275,753),(272,757.5),(264,755),(259,750)],(172,26,96),.8)
-    soft=dict(hl=0,line=.8,rim=.5,ln=(138,14,76))
-    s.strand([(251.5,700,1.4),(249.6,712,3),(249,724,4.2),(251.2,736,4.4),(256.5,747,4),(265,754.5,2.4)],outer=1,base=(214,48,122),sh=(178,26,98),fade=(7,8),**soft)
-    s.strand([(254,722,1.2),(256,733,2.6),(261,744,3.2),(268.5,752,2)],outer=1,base=(202,40,114),sh=(170,24,94),fade=(6,7),**soft)
-    s.clear(s.poly([(346.9,677),(349.9,682.7),(344,687),(345,682)]))
-    # ---- 左の横髪 ----
-    gl=[(274,469),(268.5,481),(264,493),(261,505),(259.8,517),(260.5,529),(261.5,541),(262.5,555),(267,569),(273.5,581.5),(282.5,593),(293,602.5),(304,609.3),(309,610.5)]
-    gr=[(275.5,469),(273,482),(270.5,494),(268.5,506),(267.6,518),(268,530),(270,542),(273.5,554),(278,566),(283,576),(288.5,586),(295,595.5),(302.5,603.5),(310,609.5)]
-    s.clear(s.poly(gl+gr[::-1]))
-    s.edge(gr,0,3,side=1,line=.5,ends=10)
-    s.edge(gl[:6],0,2.5,side=-1,line=.35,ends=10)
-    s.clear(s.poly([(249,524),(252.3,527),(253.4,536),(255,545),(258.3,557),(263.3,570),(270.5,583.3),(280.8,595.3),(291.3,604.8),(302.5,612.3),(313,617.3),(300,626),(268,603),(250,570),(246,540)]))
-    return s
-def happy(s):
-    happy_base(s)
-    s.strand([(255.6,512,6.4),(255.9,526,7.4),(258.3,541,8.2),(262,555,8),(267,569,6.8),(273.5,581.5,5.6),(282.5,593,4.8),(293,602.5,4.2),(304,610,3.3),(314,615.5,1.6)],outer=1,fade=(28,0),hs=(0,.1,.35,.7),hl=.35,dk_end=.6)
-    s.strand([(319,625.5,2.5),(305,627,5),(290,631,6),(276,638.5,6.2),(264,648.5,6.2),(253.5,660,6.2),(245,672.5,6),(238.8,686,5.8),(235.4,699,5.4),(234.8,712,4.8),(236.8,724,3.6),(241,735,2)],outer=1,fade=(13,0),hs=(.06,.18,.45,.8),dk_end=.6,dk_st=.6)
-    # ---- 右の横髪 ----
-    s.fill([(673.4,461.5),(676,462.5),(680.2,473),(682.3,484),(682.8,495),(680.3,488),(677.6,481),(675,472)],(168,18,88),.9)
-    s.fill([(684,500),(687,506),(686,515),(681.5,523.5),(678.5,521.5),(680,512)],(178,22,94),.9)
-    s.fill([(667,545),(670.5,546),(669.5,555),(664.5,567.5),(659.5,569.5),(662.5,558)],(184,24,98),.9)
-    s.fill([(679,526),(686,524),(683,534),(679.5,541)])
-    soft=dict(hl=0,line=.7,rim=.5,ln=(136,14,74))
-    s.strand([(673.8,461,1),(676.6,469,2.6),(679.4,479,3),(681.6,490,2),(682.6,500,.8)],outer=-1,base=(206,38,114),sh=(170,20,92),fade=(6,7),**soft)
-    s.strand([(685.6,499,.8),(684.6,507,2.6),(682.6,515,2.8),(679.8,522,1)],outer=-1,base=(212,42,118),sh=(174,22,94),fade=(5,5),**soft)
-    s.strand([(668.8,544,.8),(667.4,552,2.6),(664.4,561,2.6),(660,569,1)],outer=-1,base=(214,44,120),sh=(178,24,96),fade=(5,5),**soft)
-    s.edge([(693,482),(693.3,493),(692.5,504),(690,515),(686.5,526),(682.3,537),(677.8,548),(672.3,558),(665.5,567),(658.5,574),(654,579)],8,3,side=-1,line=.3)
-    # ---- 右のツインテール ----
-    s.fill([(705,611.2),(712,613.2),(718.5,616.6),(725,623.3),(731,631),(736.5,640),(733.5,638.5),(727,631),(719,623),(712,616.4)],(200,36,110),.9)
-    s.edge([(676,590.5),(686,593.5),(698.5,600.3),(709,607.5),(718,615.5),(726,624.5),(733,634.5),(739,645.5),(743.3,655),(746.8,664.5)],14,3,side=-1,line=.55,ends=10)
-    bl=[(728.5,646),(733,661),(735.5,676),(735.5,690),(733,702),(728,711),(720,719),(710,726),(702,731.5)]
-    br=[(729.5,646),(736,660),(742,672),(745,683),(745,693),(742,702),(735.5,711),(727,718),(718,724),(708,728)]
-    s.clear(s.poly(bl+br[::-1]))
-    s.edge(bl,0,3,side=-1,line=.45,ends=6)
-    s.edge(br[:5],0,2.5,side=1,line=.35,ends=6)
-    s.clear(s.poly([(733,702),(728,711),(720,719),(710,726),(703.8,730.5),(707.5,736),(714,744),(745,730),(762,700),(753.5,684),(751.5,692),(742,697)]))
-    s.strand([(748,674,6),(748,686,7),(746,697,6.6),(740.5,707.5,5.8),(732,716.5,4.6),(722,723.5,3.4),(712,728.6,2.4),(704.5,731.3,1.4)],outer=-1,fade=(12,0),hs=(0,.1,.3,.6),hl=.3,dk_end=.6)
-    s.strand([(660,588.5,3),(675,587,6),(690,589,6.6),(703,594.6,6),(715,602.4,5.6),(726,612.6,5.6),(735,624.5,5.6),(742,638,5.4),(747,652,5),(749.2,665,4.2),(749.4,679,2.6)],outer=-1,fade=(16,9),hs=(.02,.12,.5,.8),dk_end=.5)
-    s.fill([(638.5,644),(643,644),(649.5,653),(655,662.5),(647,662),(641.5,658)],(206,38,112),.9)
-    s.fill([(640,655),(645,655),(653,662),(656,668),(650,665),(643,664.5),(640,660)],(196,34,108),.9,pale=95)
-    # うめた陰にも、まわりと同じ毛のすじを通す(べた塗りにしない)
-    soft=dict(hl=0,line=.75,rim=.5,ln=(150,16,80))
-    s.strand([(642,638,2),(645.5,647,3.4),(650,656,3.2),(655,663,1.6)],outer=1,base=(226,62,134),sh=(196,34,108),fade=(6,5),**soft)
-    s.strand([(638.5,640,1.6),(641,649,2.6),(645,657,2.4),(648.5,662,1.2)],outer=1,base=(218,52,124),sh=(190,30,104),fade=(5,4),**soft)
-    return s
-
-
-FIX = {'happy': happy}
-if __name__ == '__main__':
-    import os, sys
-    from PIL import Image
-    src = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'art-sources/assistants/kiki/twintail/received-2026-11-25')
-    FIX[sys.argv[1]](Art(Image.open(os.path.join(src, f'kiki_twintail__{sys.argv[1]}.png')))).image().save(sys.argv[2])
