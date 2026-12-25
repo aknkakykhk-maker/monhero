@@ -126,13 +126,15 @@ const BEAT_QUEST_WIELD = {
   on: beatQuestWieldOn,
   // 戦いの始まりに、隊員へ持ち物を覚えさせる: m.wield = { hold: 1本目の技の id, by: { 技の id: [種類, 絵] } }。印が切の間は付けない
   begin(m, arms) { if (!beatQuestWieldOn() || !(Object.hasOwn(BEAT_QUEST_WIELD_KIDS, m.sp) || BEAT_QUEST_GRIP.has(m.sp)) || !arms.length) return; m.wield = { hold: `wa:${arms[0].uid}`, by: Object.fromEntries(arms.map((w) => [`wa:${w.uid}`, [w.form, bqgWeaponArt(w)]])) }; },
+  // 装備の画面と入口: 体験版の3体に、いま付けている武器を持たせる(社長 r1223-676)。戦いと同じ焼いた絵を使う。武器なし・ほかの子は、そのままの m
+  dress(m, equip) { if (!beatQuestWieldOn() || !m || !equip || !equip.arms || !BEAT_QUEST_GRIP.has(m.sp)) return m; const x = { ...m }; this.begin(x, beatQuestArmsOf(equip.armWield, equip.arms, beatQuestMemberKey(m), equip.armSlots || 1)); return x.wield ? x : m; },
   // いま持つ1本。ふだんは1本目、武器の技を出す時はその技の武器
   of(m, tech = '') { const x = m && m.wield, v = x && (x.by[tech] || x.by[x.hold]); return v && beatQuestWieldCan(m.sp, v[0]) ? { sp: m.sp, form: v[0], art: v[1], key: v[1].replace(/^.*\/|\.webp$/g, '') } : null; },
   imgs: new Map(),
-  img(src) { if (!this.imgs.has(src)) { const p = msxFxLoadImg(src); this.imgs.set(src, p); p.then((im) => { if (!im) this.imgs.delete(src); }); } return this.imgs.get(src); },
+  img(src) { if (!this.imgs.has(src)) { const p = msxFxLoadImg(src); this.imgs.set(src, p); while (this.imgs.size > 12) this.imgs.delete(this.imgs.keys().next().value); /* 装備の画面でつぎつぎ替えても、ためこまない(戦いで要るのは最大12本) */ p.then((im) => { if (!im) this.imgs.delete(src); }); } return this.imgs.get(src); },
   // 選ぶ画面: 焼いた全身の絵(正方形の canvas)へ、武器を1度だけ描き足す
   async onBody(cv, arm, src) {
-    const K = BEAT_QUEST_WIELD_KIDS[arm.sp], [base, wim] = await Promise.all([msxFxLoadImg(src), this.img(arm.art)]); if (!cv || !base || !wim) return cv;
+    const K = BEAT_QUEST_WIELD_KIDS[arm.sp], [base, wim] = await Promise.all([msxFxLoadImg(src), this.img(arm.art)]); if (!cv || !base || !wim) return null; // 武器の絵が読めない時は、武器なしの絵を出す
     const W = cv.width, iw = base.naturalWidth, ih = base.naturalHeight, d = (typeof monsterArtScaleOf === 'function' && monsterArtScaleOf(arm.sp, src, 'object-contain', null)) || { scale: 1, tx: 0, ty: 0 }, z = W / Math.max(iw, ih) * d.scale, x0 = W / 2 + d.tx * W - iw * z / 2, y0 = W / 2 + d.ty * W - ih * z / 2;
     if (BEAT_QUEST_GRIP.has(arm.sp)) return BEAT_QUEST_GRIP.onBody(cv, arm, wim, iw, ih, z, x0, y0); const [bx, by, bw, bh] = K.box, o = beatQuestWieldBake(base, arm.sp, arm.form, wim, bh * z); if (!o) return cv; const c = cv.getContext('2d'); c.imageSmoothingQuality = 'high'; c.drawImage(o.cv, x0 + (bx + o.x * bw) * z, y0 + (by + o.y * bh) * z, o.w * bw * z, o.h * bh * z); o.cv.width = o.cv.height = 1; return cv;
   },

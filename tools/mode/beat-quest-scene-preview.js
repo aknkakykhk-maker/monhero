@@ -2,7 +2,7 @@
 // 合体技の作り込んだ場面を、組み立てずに数秒で見る台(src/parts の今の中身をそのまま読む)
 //   node tools/mode/beat-quest-scene-preview.js d01 0,500,1000 --out <画像.jpg> [--size 390x844] [--kill]
 //   --zoom 5 … 時刻に見る所を足して、付け根や継ぎ目を大きく見る(例: 4300@0.3:0.55,5080@0.5:0.4。数は画面の左上からの割合。1マス 340 四方・社長 r1223-659)
-//   --nofilter … canvas の filter(ぼかし)が効かない端末(iPhone の Safari)の時の絵
+//   --nofilter … canvas の filter(ぼかし)が効かない端末(iPhone の Safari)の時の絵。代わりのぼかし(24-canvas-blur.jsx)があれば、それが働いた絵になる / --noblurfix を足すと、代わりも無い時の絵
 //   --lite … 重い端末の時の、粒を減らした絵 / --calm … 端末の「動きを減らす」の時の絵
 //   --film <出力.mp4> --talk … 台詞の窓も出し、言い終わるまで待つ(社長に見せる動画はこちら)
 //   --film <出力.mp4> [--from 0 --to 7700] … 場面を30コマ/秒の音つき動画にする(60秒くらい)/ --perf … 1コマを描く時間(CPU を4倍遅く。中央・遅い5%・重い所)
@@ -14,7 +14,7 @@ const OUT=path.resolve(opt('--out',id+'.jpg')),TMP=OUT+'.tmp.png';
 const strip=(f)=>{let s=fs.readFileSync(P+f,'utf8');return s;};
 let show=strip('39-beat-quest-ex-show.jsx');show=show.slice(0,show.indexOf('// 場面。log は'));let combo=strip('39-beat-quest-combo.jsx');combo=combo.slice(0,combo.indexOf('// ── 編み出した合体技と'));
 // 場面と体の部品は parts.json の並びから拾う(組を足しても、ここは直さない)
-const PJ=JSON.parse(strip('parts.json')),SCENES=['56-monsuc-boutfx-gl.jsx','56-monsuc-boutfx-tex.jsx',...(Array.isArray(PJ)?PJ:PJ.parts).map(x=>x.file).filter(f=>/^39-beat-quest-(power-sheets|combo-(?!lines))/.test(f))];const code='const BATTLE_=0;'+strip('24-battle-fx-boost-sheets.jsx')+'\n'+show+'\n'+combo+'\n'+SCENES.map(strip).join('\n')+'\n'+strip('39-beat-quest-combo-lines.jsx');
+const PJ=JSON.parse(strip('parts.json')),SCENES=['56-monsuc-boutfx-gl.jsx','56-monsuc-boutfx-tex.jsx',...(Array.isArray(PJ)?PJ:PJ.parts).map(x=>x.file).filter(f=>/^39-beat-quest-(power-sheets|combo-(?!lines))/.test(f))];const code='const BATTLE_=0;'+(fs.existsSync(P+'24-canvas-blur.jsx')&&!a.includes('--noblurfix')?strip('24-canvas-blur.jsx')+'\n':'')+strip('24-battle-fx-boost-sheets.jsx')+'\n'+show+'\n'+combo+'\n'+SCENES.map(strip).join('\n')+'\n'+strip('39-beat-quest-combo-lines.jsx');
 const IMG={Mocchi:'mocchi.png',Tiger:'tiger.PNG',Suezo:'suezo.png',Golem:'golem.png',Ham:'ham.png',Mitarashi:'mitarashi.png',KenshiMocchi:'kenshi-mocchi.png',Yggdrasil:'yggdrasil.png',MelWhip:'mel-whip.png',Ghost:'ghost.png',Spooky:'spooky.png',Mia:'mia.PNG',Dreamy:'dreamy.png'};
 const NAMES={Mocchi:'モッチー',Tiger:'ライガー',Suezo:'スエゾー',Golem:'ゴーレム',Ham:'ハム',Mitarashi:'ミタラシ',KenshiMocchi:'剣士モッチー',Yggdrasil:'ユグドラシル',MelWhip:'メルホイップ',Ghost:'ゴースト',Spooky:'スプーキー',Mia:'ミーア',Dreamy:'ドリーミィ'};
 const html=`<body style="margin:0;background:#222"><script>const beatQuestElOf=()=>'fire';const BEAT_QUEST_SE={master:0},beatQuestSeFile=x=>x;${code}

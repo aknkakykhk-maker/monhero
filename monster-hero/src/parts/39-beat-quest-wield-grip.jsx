@@ -20,7 +20,7 @@ const BEAT_QUEST_GRIP_KIDS = {
   },
   // T 舌の付け根・C 柄に巻く所(立っている時)
   Suezo: {
-    how: 'tongue', box: [282, 261, 596, 775], iw: 1159, hw: 0.05, size: 0.92, T: [578, 682], lip: [[318, 560], [336, 577], [358, 596], [387, 624], [422, 650], [474, 676], [510, 684], [540, 687], [580, 688], [620, 687], [670, 682], [720, 671], [756, 656], [784, 640]], C: [226, 858], foot: 1034, wide: 196, thin: 136,
+    how: 'tongue', box: [282, 261, 596, 775], iw: 1159, hw: 0.05, size: 0.92, T: [578, 682], lip: [[318, 560], [336, 583], [358, 613], [387, 635], [400, 643], [422, 655], [445, 666], [474, 676], [510, 684], [540, 687], [580, 688], [620, 687], [670, 682], [720, 671], [756, 656], [784, 640]], C: [226, 858], foot: 1034, wide: 196, thin: 136,
     c: { base: [540, 730], hi: [540, 730], lo: [470, 690], ln: [400, 660] },
     // しっぽ(下の1本足)で持つ時: 足を体から抜き、同じ付け根から地面をはって柄に巻く
     tail: { how: 'tail', T: [580, 772], C: [300, 912], wide: 172, mid: 116, thin: 108, c: { base: [560, 905], hi: [560, 950], lo: [521, 880], ln: [518, 900] }, arm: [[494, 812], [500, 822], [540, 829], [580, 831.5], [620, 829], [660, 822], [668, 812], [668, 1046], [494, 1046]] },
@@ -192,7 +192,7 @@ const beatQuestGripDraw = (c, sp, L, key, o, body) => {
 const beatQuestGripEdges = (P, w, axis, end = 2) => { const N = P.length - 1, L = [], R = []; P.forEach((p, i) => { const a = P[Math.max(0, i - 1)], b = P[Math.min(N, i + 1)], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, v = i / N, k = beatQuestGripEase((v - 0.55) / 0.45), h = w(v) / 2; let X = (b[1] - a[1]) / l, Y = -(b[0] - a[0]) / l; const s = X * axis[0] + Y * axis[1] < 0 ? -1 : 1; X += (axis[0] * s - X) * k; Y += (axis[1] * s - Y) * k; const z = 1 - beatQuestGripEase(v / 0.2); X += ((X < 0 ? -1 : 1) - X) * z; Y -= Y * z; /* 付け根の切り口は、いつも水平(口・体のかげに隠れる) */ const m = Math.hypot(X, Y) || 1; L.push([p[0] - X / m * h, p[1] - Y / m * h]); R.push([p[0] + X / m * h, p[1] + Y / m * h]); }); for (const Q of [L, R]) for (let i = N - 1; i >= 0; i--) if ((Q[i + 1][0] - Q[i][0]) * (P[i + 1][0] - P[i][0]) + (Q[i + 1][1] - Q[i][1]) * (P[i + 1][1] - P[i][1]) < 0) Q[i] = Q[i + 1]; /* 内側で折り返した点は、1つにまとめる(付け根に小さい輪が出る) */ for (const Q of [L, R]) for (let j = 0; j < 14; j++) { const c = Q.map((q) => [...q]); for (let i = 1; i < N - end; i++) Q[i] = [0, 1].map((n) => (c[i - 1][n] + c[i][n] * 2 + c[i + 1][n]) / 4); } /* 角を取る */ return { P, L, R }; };
 // 3次の曲線1本を、同じ間かくで取り直す
 const beatQuestGripArc = (a, b, c, d, n = 40) => { const F = []; for (let i = 0; i <= 80; i++) { const t = i / 80, u = 1 - t; F.push([0, 1].map((k) => u * u * u * a[k] + 3 * u * u * t * b[k] + 3 * u * t * t * c[k] + t * t * t * d[k])); } const S = [0]; for (let i = 1; i < F.length; i++) S.push(S[i - 1] + Math.hypot(F[i][0] - F[i - 1][0], F[i][1] - F[i - 1][1])); const R = []; for (let i = 0, j = 1; i <= n; i++) { const w = S[80] * i / n; while (j < 80 && S[j] < w) j++; const v = (w - S[j - 1]) / (S[j] - S[j - 1] || 1); R.push([F[j - 1][0] + (F[j][0] - F[j - 1][0]) * v, F[j - 1][1] + (F[j][1] - F[j - 1][1]) * v]); } return R; };
-const beatQuestGripSkin = (K) => ({ even: true, both: true, open: true, side: -1, ...(K.how === 'tail' ? { shade: 0.34, from: 0 } : { shade: 0.3, from: 0.2, crease: true, gloss: [0.42, 0.62] }) }); // 弧の塗り方(光は上から。下の縁がかげ)
+const beatQuestGripSkin = (K) => ({ even: true, both: true, open: true, side: -1, ...(K.how === 'tail' ? { shade: 0.34, from: 0 } : { shade: 0.3, crease: true, gloss: [0.42, 0.62] }) }); // 弧の塗り方(光は上から。下の縁がかげ)
 // 1枚の絵へ描く時の筆(舞台の面と同じ口)
 const beatQuestGripPen = (x, L) => ({ img: (n, a, b, w, h) => x.drawImage(L[n].cv, a, b, w, h), save: () => x.save(), restore: () => x.restore(), translate: (a, b) => x.translate(a, b), rotate: (r) => x.rotate(r), scale: (a, b) => x.scale(a, b), cord: () => {}, tongue: (P, K) => beatQuestGripTube(x, P, (v) => beatQuestGripWide(K, v), L.C, { ...beatQuestGripSkin(K), lw: 3.6 }) });
 // 武器の技の時の動き。u … 当たりが 1.06 の時刻(秒)。a 腕の向き・w 武器の向き・x・y 舌の先のずれ・sl くわえた武器の前後のすべり(どれも元の絵の画素か度)
@@ -234,12 +234,21 @@ const beatQuestGripBody = (im, sp, k, form) => { const K = beatQuestGripKid(sp, 
 // 近くのいちばん濃い点の色(輪郭の線)
 const beatQuestGripDark = (im, [px, py], iw) => { const z = (im.naturalWidth || im.width) / iw, c = beatQuestWieldCv(1, 1), g = c.getContext('2d'); let m = null; for (let i = -8; i <= 8; i++) { g.clearRect(0, 0, 1, 1); g.drawImage(im, Math.round((px + i) * z), Math.round(py * z), 1, 1, 0, 0, 1, 1); const d = g.getImageData(0, 0, 1, 1).data; if (d[3] > 200 && (!m || d[0] + d[1] + d[2] < m[0] + m[1] + m[2])) m = [d[0], d[1], d[2]]; } return m || [90, 40, 50]; };
 const BEAT_QUEST_GRIP_PAD = 0.18; // 選ぶ画面の1枚の、左右に足す空き(絵の幅に対する割合。上は2倍)。出す時に同じだけ大きくするので、体の大きさは変わらない
+// 横の画面だけ: 武器の技の間、体と武器が画面から出る分だけ、描く場所を戻す(高く跳ぶ技で大槌が上へ・駆け抜けた後に剣の先が右へ出ていた)。当たって0.6秒からは元の動きへ戻す
+//   c 舞台の筆(行列が画面の座標に合っている所で呼ぶ)・draw(筆) 同じ物を描く。はかるだけの筆で1度なぞり、[横, 縦] にずらす量を返す
+const beatQuestGripFit = (c, q, draw, body) => {
+  const v = Math.max(0, Math.min(1, (700 - q) / 140)), k = v * v * (3 - 2 * v); if (!(c.W > c.H) || k <= 0) return null; let M = [...c.M], x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9; const st = [], at = (x, y) => { const X = M[0] * x + M[2] * y + M[4], Y = M[1] * x + M[3] * y + M[5]; x0 = Math.min(x0, X); x1 = Math.max(x1, X); y0 = Math.min(y0, Y); y1 = Math.max(y1, Y); }, box = (x, y, w, h) => { at(x, y); at(x + w, y); at(x, y + h); at(x + w, y + h); };
+  draw({ img: (n, x, y, w, h) => box(x, y, w, h), save: () => st.push([...M]), restore: () => { M = st.pop(); }, translate: (x, y) => { M[4] += M[0] * x + M[2] * y; M[5] += M[1] * x + M[3] * y; }, rotate: (r) => { const C = Math.cos(r), S = Math.sin(r), [a, b, d, e] = M; M[0] = a * C + d * S; M[1] = b * C + e * S; M[2] = d * C - a * S; M[3] = e * C - b * S; }, scale: (x, y) => { M[0] *= x; M[1] *= x; M[2] *= y; M[3] *= y; }, cord: () => {}, tongue: ({ L, R }) => [...L, ...R].forEach((p) => at(p[0], p[1])) }, () => box(...body));
+  const g = 6, dx = x1 - x0 > c.W - g * 2 ? 0 : Math.min(0, c.W - g - x1) + Math.max(0, g - x0), dy = Math.min(Math.max(0, g - y0), Math.max(0, c.H - g - y1)); return dx || dy ? [dx * k, dy * k] : null;
+};
 const BEAT_QUEST_GRIP = {
   can: (sp, form) => Object.hasOwn(BEAT_QUEST_GRIP_KIDS, sp) && !!BEAT_QUEST_WIELD_FORMS[form] && (BEAT_QUEST_WIELD_FORMS[form].how !== 'wear' || !!BEAT_QUEST_GRIP_KIDS[sp].paw || BEAT_QUEST_GRIP_KIDS[sp].how === 'hand'),
   has: (sp) => Object.hasOwn(BEAT_QUEST_GRIP_KIDS, sp),
   parts(im, wim, arm, k) { const K = beatQuestGripKid(arm.sp, arm.form), W = beatQuestWieldStraight(wim, arm.form, K, K.box[3] * k, beatQuestGripForm(arm.sp, arm.form)); return beatQuestGripParts(im, arm.sp, arm.form, W, k, arm.key); },
-  onBody(cv, arm, wim, iw, ih, z, x0, y0) { // z 元の絵の1画素の大きさ・x0,y0 絵の左上
-    const K = beatQuestGripKid(arm.sp, arm.form), [bx, by, bw, bh] = K.box, art = beatQuestWieldCv(iw * z, ih * z, (x) => x.drawImage(cv, -x0, -y0)), L = this.parts(art, wim, arm, z), o = beatQuestGripBake(art, arm.sp, arm.form, L, z), p = Math.round(cv.width * BEAT_QUEST_GRIP_PAD), body = beatQuestGripCuts(K) ? beatQuestGripBody(art, arm.sp, z, arm.form) : null;
+  async onBody(cv, arm, wim, iw, ih, z, x0, y0) { // z 元の絵の1画素の大きさ・x0,y0 絵の左上。部品ごとに画面へ手を返す(まとめて焼くと、入口が一瞬引っかかる)
+    const rest = () => new Promise((ok) => setTimeout(ok)), K = beatQuestGripKid(arm.sp, arm.form), [bx, by, bw, bh] = K.box, art = beatQuestWieldCv(iw * z, ih * z, (x) => x.drawImage(cv, -x0, -y0)), L = this.parts(art, wim, arm, z); await rest();
+    const o = beatQuestGripBake(art, arm.sp, arm.form, L, z), p = Math.round(cv.width * BEAT_QUEST_GRIP_PAD); await rest();
+    const body = beatQuestGripCuts(K) ? beatQuestGripBody(art, arm.sp, z, arm.form) : null;
     const out = beatQuestWieldCv(cv.width + p * 2, cv.height + p * 2, (x) => { x.translate(p, p * 2); x.drawImage(body || cv, body ? x0 : 0, body ? y0 : 0); x.drawImage(o.cv, x0 + (bx + o.x * bw) * z, y0 + (by + o.y * bh) * z, o.w * bw * z, o.h * bh * z); }); art.width = o.cv.width = 1; return out;
   },
   stage(f, stand, t, A, wim, iw, ih, list) { // list へ面の絵を足す。t.im は、腕を上げる子だけ腕を抜く
@@ -251,6 +260,6 @@ const BEAT_QUEST_GRIP = {
   act(c, f, w, h) {
     const A = f.arm, S = A.act, u = 1.06 + A.q / 1000; if (!S || A.q == null || u < 0.36 || u > 1.96) return false; const key = (n) => `${f.key}q${n}`;
     const pen = { img: (k, x, y, a, b) => c.img(k, x, y, a, b), save: () => c.save(), restore: () => c.restore(), translate: (x, y) => c.translate(x, y), rotate: (r) => c.rotate(r), scale: (x, y) => c.scale(x, y), cord: (P) => c.bend(key('cord'), P, P.map((_, i) => 21 * (1 - 0.72 * i / (P.length - 1))), P.map((_, i) => i / (P.length - 1))), tongue: ({ L, R }) => { const N = L.length - 1, m = 42 / 39; /* 面の絵は線の太さの分だけ広い */ let q = null; for (let i = 0; i <= N; i++) { const X = (L[i][0] + R[i][0]) / 2, Y = (L[i][1] + R[i][1]) / 2, e = [[X + (R[i][0] - X) * m, Y + (R[i][1] - Y) * m], [X + (L[i][0] - X) * m, Y + (L[i][1] - Y) * m]]; if (q) c.quad(key('tg'), [q[0], e[0], e[1], q[1]], [(i - 1) / N, 0, i / N, 1]); q = e; } } };
-    const o = beatQuestGripPose(A.sp, A.form, u); c.save(); c.translate(-w / 2 + (S.ox + o.s) * w, -h + S.oy * h); c.scale(S.sx * w, S.sy * h); beatQuestGripDraw(pen, A.sp, S.L, key, o, () => { c.save(); c.translate(-S.ox / S.sx, -S.oy / S.sy); c.bare = true; c.img(f.key, 0, 0, 1 / S.sx, 1 / S.sy); c.bare = false; c.restore(); }); c.restore(); return true;
+    const o = beatQuestGripPose(A.sp, A.form, u); c.save(); c.translate(-w / 2 + (S.ox + o.s) * w, -h + S.oy * h); c.scale(S.sx * w, S.sy * h); const fit = c.M && beatQuestGripFit(c, A.q, (z, b) => beatQuestGripDraw(z, A.sp, S.L, key, o, b), [-S.ox / S.sx, -S.oy / S.sy, 1 / S.sx, 1 / S.sy]); if (fit) { c.M[4] += fit[0]; c.M[5] += fit[1]; } beatQuestGripDraw(pen, A.sp, S.L, key, o, () => { c.save(); c.translate(-S.ox / S.sx, -S.oy / S.sy); c.bare = true; c.img(f.key, 0, 0, 1 / S.sx, 1 / S.sy); c.bare = false; c.restore(); }); c.restore(); return true;
   },
 };
