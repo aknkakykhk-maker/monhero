@@ -694,7 +694,7 @@
   T.bqNone = [4, 4, () => {}];
   const lordEye = (c, S, x, y, w, a, open, col) => { if (a <= 0.01) return; const o = Math.max(0.05, open), K = BQ_FX_KIT; c.add = 1; msxPic(c, 'orb', x, y, w * 1.35, a * 0.8, 0, 1.3, 1, col); c.add = 0; K.pic(c, 'bqLordGlow', x, y, w * 1.32, w * 0.88 * (0.25 + 0.75 * o), a, 0, 1, 1, col); K.pic(c, 'bqLordEye', x, y, w, w * 0.594 * o, a, 0, S.d > 0 ? -1 : 1, 1); };
   // numV: 縦は、当たった時に味方と敵の顔が数字の所まで上がるので、数字を足もとの下へ
-  lend('クロノキネシス', 'suezo', 'クロノキネシス', { both: [-1250, 1.38], map: { suezoSee: 'bqNone' }, mute: () => true, over: { numV: [0.5, 0.76], art: lordArt, ink: 'B', mate: [820, 900] }, add: [
+  lend('クロノキネシス', 'suezo', 'クロノキネシス', { both: [-1250, 1.38], map: { suezoSee: 'bqNone' }, mute: () => true, over: { numV: [0.58, 0.88], art: lordArt, ink: 'B', mate: [820, 900] }, add: [
     { first: true, t: ['white'], b: (c, S, q) => dusk(c, S, 0.66 * msxEnv(q, -1140, S.res === 'evade' ? 600 : 1500, 260, 420), '#04071e'), f: () => {} },
     { t: [...HIT_T('B'), 'bqLordEye', 'bqLordGlow', 'bqsHalo', 'bqsHaloC', 'bqsClock', 'bqsHandL', 'bqsHandS', 'bqsPin', 'halo', 'flat', 'orb'],
       b: (c, S, q) => { const P = M.suezoParts; guardInk = 'B'; if (!P) return; P.clock9(c, { ...S, th: S.th * 1.34, res: S.res === 'evade' ? 'evade' : 'hit', fin: false }, q); /* 3体に当たるので、防いだ時も時計は最後まで動く */ if (S.res === 'evade') return; hitBack(c, S, q, S.tx, S.G - S.th * 0.52, 0.40, 'B', 2); hitBack(c, S, q - 820, S.tx, S.G - S.th * 0.52, live(S) ? 0.80 : 0.50, 'B', 5); hitGround(c, S, q - 820, S.tx, 0.62); BEAT_QUEST_BOUT_MATES.list.forEach(([x, y, h], i) => hitBack(c, S, q - [820, 900][i], x, y - h * 0.5, 0.42, 'B', 7 + i)); },
@@ -725,7 +725,7 @@
   // 布の断面(帯の幅の向き)。暗いひだと明るい山が交互に並び、両はしのふちが光る
   const cloth = (dk, md, lt, rim) => [128, 6, (x) => { const g = x.createLinearGradient(0, 0, 128, 0); [[0, 'rgba(0,0,0,0)'], [0.03, rim], [0.07, lt], [0.12, md], [0.22, dk], [0.31, md], [0.37, lt], [0.43, md], [0.52, dk], [0.60, dk], [0.68, md], [0.73, lt], [0.79, md], [0.88, dk], [0.93, md], [0.97, rim], [1, 'rgba(0,0,0,0)']].forEach(([o, v]) => g.addColorStop(o, v)); x.fillStyle = g; x.fillRect(0, 0, 128, 6); }];
   T.bqClothP = cloth('#1c0418', '#a81458', '#ff5aa6', '#ffd6ea'); T.bqClothV = cloth('#0a0420', '#4a1f9c', '#a070ff', '#e2d4ff');
-  lend('闇のカプリース', 'kuromy', 'ダークオーロラ', { both: [-1300, 1.25], smooth: true, cloth: { '#ff2f86': 'bqClothP', '#ff7ac0': 'bqClothP', '#a24cff': 'bqClothV', '#4a7aff': 'bqClothV' }, over: { numV: [0.5, 0.76], ink: 'V', power: ['starV', 'starM'] }, add: [
+  lend('闇のカプリース', 'kuromy', 'ダークオーロラ', { both: [-1300, 1.25], smooth: true, cloth: { '#ff2f86': 'bqClothP', '#ff7ac0': 'bqClothP', '#a24cff': 'bqClothV', '#4a7aff': 'bqClothV' }, over: { numV: [0.58, 0.88], ink: 'V', power: ['starV', 'starM'] }, add: [
     { first: true, t: ['white'], b: (c, S, q) => dusk(c, S, 0.66 * msxEnv(q, -1160, 1200, 400, 420), '#0c0420'), f: () => {} }, stars([[0, 0.34, 0, 0.35, 'V'], [180, 0.36, 0, 0.72, 'M'], [360, 0.40, 0, 0.52, 'V'], [700, 0.74, 0, 0.55, 'V']])] });
 
   // ---- 記録帳どろぼう「帳面RSF」「運命のコイン」: 細い光の線を太く。3体と敵が全員入る広さのまま、ひざ元のカードと金貨が、下の体力の帯に隠れない高さへ ----
