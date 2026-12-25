@@ -152,6 +152,18 @@
     const icon = parseStored(data.mh_breeder_icon);
     return typeof name === 'string' && !!name.trim() && name !== '名無しのブリーダー' && typeof icon === 'string' && icon.length > 0;
   }
+  // フレンドの端末の印(34-friends-api.jsx の mh_friend_key_v1)。1度登録した印は作り直せないので、
+  //   この端末に同じ番号の印があり、セーブの印が登録済み(ok:true)でなければ、端末の印を残す(セーブの印が null・登録の前・壊れている)
+  const FRIEND_KEY = 'mh_friend_key_v1';
+  const BREEDER_ID_KEY = 'mh_breeder_id_v1';
+  function keepFriendKey(storage, next){
+    if (!next.has(FRIEND_KEY)) return;
+    const textOf = raw => { const v = parseStored(raw); return typeof v === 'string' ? v : raw; };
+    const id = textOf(next.has(BREEDER_ID_KEY) ? next.get(BREEDER_ID_KEY) : storage.getItem(BREEDER_ID_KEY));
+    const usable = raw => { const v = parseStored(raw); return v && typeof v === 'object' && v.id === id && /^[0-9a-f]{64}$/.test(v.key) ? v : null; };
+    const saved = usable(next.get(FRIEND_KEY));
+    if (usable(storage.getItem(FRIEND_KEY)) && !(saved && saved.ok === true)) next.delete(FRIEND_KEY);
+  }
   const CLOUD_STATE_KEY = 'mh_cloud_backup_v1';
   const CLOUD_CONTENT_KEY = 'mhcloud_content_v1'; // mh_ で始めない(引き継ぎに写さない)
   function applyBackupRestore(data, keys){
@@ -165,6 +177,7 @@
     const cleared = [];
     const clearIfMissing = key => { if (!next.has(key) && storage.getItem(key) !== null) { next.set(key, null); cleared.push(key); } };
     planMigrationMarks(storage, next, clearIfMissing);
+    keepFriendKey(storage, next);
     if (veteran && freshDevice) {
       FIRST_TIMER_MARK_KEYS.forEach(clearIfMissing);
       // 印(mh_onboarded)の無い、とても古いバックアップ(名前とアイコンで前から遊んでいる人と見分けた道)のときだけ:
