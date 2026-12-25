@@ -35,7 +35,7 @@ const BEAT_QUEST_CHART_STYLE = Object.freeze({
   heavy: Object.freeze({ ev: 0.93, chord: 1.7, load: 0.45, hold: 2, slide: 0, flick: 0.04, run: 'melody', bias: 'beat' }), // 重撃 = 長押しと同時押し
   drain: Object.freeze({ ev: 1.03, chord: 0.5, load: 1.1, hold: 0, slide: 2, flick: 0.06, run: 'zig', bias: 'beat' }),    // 削り = スライドとジグザグ
   // わざの種類(社長 12/14「回復と支援にも専用の譜面」)
-  heal: Object.freeze({ ev: 0.47, chord: 0.3, load: 0.2, hold: 4, slide: 0, flick: 0, run: 'melody', bias: 'beat' }),    // 回復 = ゆったりした長押し
+  heal: Object.freeze({ ev: 0.47, chord: 0.3, load: 0.2, hold: 5, slide: 0, flick: 0, run: 'melody', bias: 'beat' }),    // 回復 = ゆったりした長押し
   buff: Object.freeze({ ev: 0.9, chord: 0.6, load: 0.2, hold: 0, slide: 0, flick: 0, run: 'stair', bias: 'beat' }),      // 強化 = 階段状の並び
   debuff: Object.freeze({ ev: 0.98, chord: 1.2, load: 0.8, hold: 0, slide: 1, flick: 0.38, run: 'melody', bias: 'beat' }), // 弱体 = フリック
   guard: Object.freeze({ ev: 0.84, chord: 3, load: 0.2, hold: 0, slide: 0, flick: 0, run: 'melody', bias: 'beat' }),      // 守り = 両手の同時押し
@@ -69,26 +69,28 @@ const beatQuestPickSteps = (S, first, last, count, want, D, style, spans, rnd) =
     const k = first + i, q = (k - BEAT_QUEST_STEP_LEAD) & 3, beat = style.bias === 'off' ? [0.15, 0.3, 0.4, 0.3][q] : [0.55, 0, 0.3, 0][q];
     val[i] = (S.on[k] ? 0.35 + S.on[k] * 0.1 : -1.5) + beat + rnd() * 0.9;
   }
-  const inSpan = (a, b) => spans.some(([x, y]) => a >= x - 1 && b <= y + 30 && b > x + 1);
+  // 時刻・長押しの間かどうかを先に並べておく(下の入れ替えを何百回も試すので、1回ぶんを軽くする)
+  const T = new Float64Array(m), ts = new Float64Array(m), held = new Uint8Array(m);
+  for (let i = 0; i < m; i++) { T[i] = S.t[first + i]; spans.forEach(([x, y], n) => { if (T[i] > x + 1 && T[i] <= y + 30) held[i] = n + 1; }); }
+  const from = spans.map(([x]) => x - 1);
   const cost = (sel) => {
-    let c = 0, load = 0, prev = -1, run = 1, tail = 0; const ts = [];
+    let c = 0, load = 0, prev = -1, run = 1, tail = 0, n = 0;
     for (let i = 0; i < m; i++) {
       if (!sel[i]) continue;
-      c -= val[i]; const t = S.t[first + i]; ts.push(t);
+      c -= val[i]; const t = T[i]; ts[n++] = t;
       if (prev >= 0) {
-        const gap = t - prev; load += beatQuestGapLoad(gap);
-        run = gap < 125 ? run + 1 : 1; if (run > runMax) c += 1.4;
-        if (gap < 60) c += 6;
-        if (inSpan(prev, t) && gap < one) c += 3 + (one - gap) / 60;
+        const gap = t - prev; if (gap < 170) load += gap < 74 ? 1.6 : (170 - gap) / 60;
+        if (gap < 125) { run++; if (run > runMax) c += 1.4; if (gap < 60) c += 6; } else run = 1;
+        if (held[i] && gap < one && prev >= from[held[i] - 1]) c += 3 + (one - gap) / 60;
         if (gap > 560) c += (gap - 560) / 160;
       }
-      prev = t; while (ts[tail] <= t - 1000) tail++; if (ts.length - tail > top) c += 0.8 * (ts.length - tail - top);
+      prev = t; while (ts[tail] <= t - 1000) tail++; if (n - tail > top) c += 0.8 * (n - tail - top);
     }
     return c + 5 * Math.abs(load - want);
   };
   const sel = new Uint8Array(m), order = Array.from({ length: m - 2 }, (_, i) => i + 1).sort((a, b) => val[b] - val[a]);
   sel[0] = 1; sel[m - 1] = 1; for (let i = 0; i < Math.min(count - 2, order.length); i++) sel[order[i]] = 1;
-  let now = cost(sel); const n = Math.max(240, m * 7);
+  let now = cost(sel); const n = Math.max(220, m * 6);
   for (let it = 0; it < n; it++) {
     const a = 1 + Math.floor(rnd() * (m - 2)), near = rnd() < 0.5, b = near ? a + (rnd() < 0.5 ? 1 : -1) * (1 + Math.floor(rnd() * 3)) : 1 + Math.floor(rnd() * (m - 2));
     if (b < 1 || b > m - 2 || sel[a] === sel[b]) continue;
@@ -142,7 +144,7 @@ const beatQuestChartOnce = (S, D, style, foe, lenMs, seed) => {
       hands.push([0, 1]); lastT[0] = lastT[1] = t[i]; if (L) { s = rnd() < 0.5 ? 0 : 1; busy[s] = S.t[L.k + L.len]; longSide[i] = s; } stair = null; continue;
     }
     if (style.run === 'stair') { // 階段: 同じ向きへ1段ずつ。手はレーンで決まるので、間が空いている時だけ
-      if (!stair || stair.i > 5 || t[i] - t[i - 1] < 165) { stair = null; if (i < n - 3 && t[i + 1] - t[i] >= 165 && t[i + 2] - t[i + 1] >= 165 && t[i + 3] - t[i + 2] >= 165) stair = { up: S.high[ks[i + 3]] >= S.high[ks[i]], i: 0 }; }
+      if (!stair || stair.i > 5 || t[i] - t[i - 1] < 145) { stair = null; if (i < n - 3 && t[i + 1] - t[i] >= 145 && t[i + 2] - t[i + 1] >= 145 && t[i + 3] - t[i + 2] >= 145) stair = { up: S.high[ks[i + 3]] >= S.high[ks[i]], i: 0 }; }
       if (stair) { const lane = stair.up ? stair.i : 5 - stair.i; s = beatQuestSide(lane); if (free(s, t[i])) { stair.i++; hands.push([s, null, lane]); lastT[s] = t[i]; prev = s; continue; } stair = null; }
     }
     s = 1 - prev; if (t[i] - lastT[prev] > 300 && rnd() < 0.22) s = prev;
@@ -217,7 +219,7 @@ const beatQuestTechChart = (tech, songId, tier = 2, foe = false, plain = false, 
   const own = beatQuestHash(`${tech.chartId || tech.id}|${songId}`), S = beatQuestSongSteps(songId, take ? take.k : own); if (!S) return null;
   const D = beatQuestTechDan(tech, tier), kind = beatQuestChartKindOf(tech), style = (!foe && BEAT_QUEST_CHART_STYLE[kind]) || BEAT_QUEST_CHART_STYLE[tech.habit] || BEAT_QUEST_CHART_STYLE.eco;
   const seed = beatQuestHash(`${take ? take.seed : own}|${tech.id}|${D}|${foe ? 'f' : 'a'}`), lenMs = BEAT_QUEST_CHART_MS * Math.min(foe ? beatQuestFoeLen(tech) : 1, take && take.len > 0 ? take.len : 1);
-  let best = null; for (let i = 0; i < 5; i++) { const c = beatQuestChartOnce(S, D, style, foe, lenMs, (seed + i * 7919) >>> 0); if (!best || c.far < best.far) best = c; if (best.far < 1) break; }
+  let best = null; for (let i = 0; i < 5; i++) { const c = beatQuestChartOnce(S, D, style, foe, lenMs, (seed + i * 7919) >>> 0); if (!best || c.far < best.far) best = c; if (best.far < 1.5) break; }
   const beatMs = S.g * 4, section = { startMs: S.t0 - BEAT_QUEST_CHART_LEAD_MS, endMs: S.t0 + lenMs + BEAT_QUEST_CHART_TAIL_MS, beatMs, t0: S.t0, k: S.at };
   const fx = plain && beatQuestTechRank(tech) <= 1 ? Object.freeze([]) : beatQuestTechFx(tech, section, tier);
   return { notes: Object.freeze(best.notes.map((n) => Object.freeze(n))), totalNotes: best.notes.length, durationMs: Math.round(section.endMs), laneCount: 6, level: Math.round(23 + 7 * D), section, fx };

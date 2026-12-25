@@ -14,7 +14,7 @@ const INIT = () => {
   const put = (k, v) => localStorage.setItem(k, JSON.stringify(v)); put('mh_breeder_name', 'テスト'); put('mh_breeder_icon', 'Mocchi'); put('mh_assistant_selected_v1', 'mua');
   for (const k of ['mh_intro_done', 'mh_onboarded', 'mh_tutorial_seen_v1', 'mh_battle_tutorial_seen_v1', 'mh_battle_tutorial_guide_shown_v1', 'mh_assistant_unlock_seen_v1', 'mh_update_notice_seen_v1', 'mh_rhythm_tutorial_seen_v1']) put(k, true);
   const seq = Array.from({ length: 12 }, (_, i) => i + 1); put('mh_beat_quest_story_v2', { v: 1, started: seq, cleared: seq }); localStorage.setItem('mh_beat_quest_preview_proto', '1'); put('mh_beat_quest_starter_v2', { v: 1, pick: 'Mocchi', joined: ['Tiger', 'Suezo'] });
-  put('mh_beat_quest_tutorial_v2', { v: 1, seen: ['ep1-pick', 'ep1-notes', 'ep1-finish', 'ep1-guard', 'ep1-exp', 'ep1-crit', 'ep2-guts', 'ep2-order', 'ep2-map', 'ep3-techs', 'drops', 'gear', 'element', 'play-guard'] });
+  put('mh_beat_quest_tutorial_v2', { v: 1, seen: ['drops', 'element', 'ep1-crit', 'ep1-exp', 'ep1-finish', 'ep1-guard', 'ep1-notes', 'ep1-pick', 'ep2-guts', 'ep2-map', 'ep2-order', 'ep3-techs', 'gear', 'gear-slots', 'gear-sub', 'play-crit', 'play-guard', 'play-guts', 'play-hold', 'play-support', 'tech-wpn'] }); // 遊び方の案内は全部見た事に(演奏の頭で止まらない)
   window.__mhBeatQuestFull = true; window.__mhBeatQuestAllChapters = true;
   // 曲(8秒より長い音)を鳴らした所と、広げた音の量を控える
   const M = (window.__bqm = { live: new Set(), starts: [], decoded: 0, decodes: 0 });
@@ -50,6 +50,8 @@ const ERR = [];
   await page.evaluate(() => document.querySelector('[data-rhythm-hub-intro-ok]')?.click()); await page.waitForTimeout(300); await page.evaluate(() => document.querySelector('[data-rhythm-hub-quest]')?.click());
   await page.waitForFunction(() => typeof BEAT_QUEST_STORE === 'object' && typeof BeatQuestBattle === 'function' && document.querySelector('[data-beat-quest]'), null, { timeout: 25000 }).catch(async (e) => { await page.screenshot({ path: path.join(require('os').tmpdir(), 'bq-load.png') }); ERR.push(await page.evaluate(() => `${typeof BEAT_QUEST_STORE} ${typeof BeatQuestBattle} ${document.body.innerText.slice(0, 200)}`)); throw e; });
   await page.waitForTimeout(500);
+  // 初めて開いた時のお話は飛ばす(裏で開いたままだと、お話の曲が流れ続ける)
+  for (let i = 0; i < 12 && await page.evaluate(() => { const b = [...document.querySelectorAll('[data-event-story] button')].find((x) => /^スキップ/.test((x.innerText || '').trim())), any = document.querySelector('[data-event-story]'); if (b) b.click(); return !!any; }); i++) await page.waitForTimeout(400);
   const cdp = await page.context().newCDPSession(page);
   if (NET !== 'none') { await cdp.send('Network.enable'); await cdp.send('Network.emulateNetworkConditions', { offline: false, latency: NET === 'slow' ? 300 : 85, downloadThroughput: (NET === 'slow' ? 1.5e6 : 9e6) / 8, uploadThroughput: 1e6 }); }
   const heap = async () => { const { metrics } = await cdp.send('Performance.getMetrics'); return Math.round((metrics.find((x) => x.name === 'JSHeapUsedSize') || {}).value / 1e5) / 10; };
@@ -57,7 +59,6 @@ const ERR = [];
   bytes = 0; reqs = [];
   await page.evaluate(async (ep) => {
     __bqm.decoded = 0; __bqm.decodes = 0;
-    document.querySelectorAll('[data-event-story]').forEach((e) => { e.style.display = 'none'; });
     const members = ['Mocchi', 'Tiger', 'Suezo'].map((s) => ({ sp: s, exp: 900 })), plan = beatQuestRunPlan({ party: { members }, boss: beatQuestStoryBossOf(ep), seed: 11 }), k = plan.length - 1, b = beatQuestTurnStart({ party: { members }, boss: plan[k], tier: 2, equip: null, progression: true });
     b.run = { step: k, foes: plan, exp: 0, bossDealt: 0, ended: false, gained: 0, seed: 11, story: ep, ch: 1 };
     // 倒し切らず・倒れず、演奏だけをくり返す
@@ -65,7 +66,7 @@ const ERR = [];
     BEAT_QUEST_BOSS_SEEN.key = `11|${k}|0`; await BEAT_QUEST_STORE.update(() => ({ battle: b }));
   }, EP);
   const rows = [], live = () => page.evaluate(() => [...__bqm.live].map((o) => `${o.d}秒${o.loop ? '(輪)' : ''}`));
-  const ready = () => page.waitForFunction(() => { const x = document.querySelector('[data-beat-quest-attack]:not([disabled]),[data-beat-quest-guard]'); return x && !document.querySelector('[data-beat-quest-scene]') && !document.querySelector('[data-rhythm-play-area]') && typeof beatQuestTurnNow === 'function'; }, null, { timeout: 40000 });
+  const ready = () => page.waitForFunction(() => { const x = document.querySelector('[data-beat-quest-attack]:not([disabled]),[data-beat-quest-guard]'); return x && (!BEAT_QUEST_STORE.get().battle.log.length || BEAT_QUEST_SCENE_SEEN.key === beatQuestSceneKey(BEAT_QUEST_STORE.get().battle)) && !document.querySelector('[data-beat-quest-scene]') && !document.querySelector('[data-rhythm-play-area]') && typeof beatQuestTurnNow === 'function'; }, null, { timeout: 40000 });
   for (let n = 1; n <= TURNS; n++) {
     await ready(); await page.waitForTimeout(THINK);
     const before = { live: await live(), bytes };

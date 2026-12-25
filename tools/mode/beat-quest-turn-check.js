@@ -16,10 +16,10 @@ const ctx = { Math, Object, Array, JSON, String, Number, Set, RHYTHM_LANE_COUNT:
   ALL_PLAYER_MONSTERS: { Mocchi: { baseGuts: 140 }, Tiger: { baseGuts: 110 }, Pixie: { baseGuts: 170 }, Kyubi: { baseGuts: 150 } },
   beatQuestMemberStats: (m) => ({ sp: m.sp, lv: 1, atk: 14, hp: 100 }) };
 vm.createContext(ctx);
-const src = read('monster-hero/src/parts/39-beat-quest-turn.jsx');
+const src = ['song-beats', 'song-chart', 'turn', 'song-pick'].map((x) => read(`monster-hero/src/parts/39-beat-quest-${x}.jsx`)).join('\n');
 const expBase = read('monster-hero/src/parts/39-beat-quest.jsx').match(/^const beatQuestAdventureBaseExp = [^\n]+;/m);
 if (!expBase) throw new Error('敵Lvの経験値の式が見つからない');
-vm.runInContext(`${read('monster-hero/data/assistant-masmon-techs.js')}\n${expBase[0]}\n${src}\nthis.T=ASSISTANT_MASMON_TECHS;this.Q={BEAT_QUEST_TECH_COST,beatQuestTechEffects,beatQuestSupportApply,beatQuestSupportOf,beatQuestGuardActs,beatQuestChartKindOf,BEAT_QUEST_IDLE,BEAT_QUEST_SUPPORT,beatQuestSaeOf,BEAT_QUEST_FORMULA,beatQuestAtkValue,beatQuestDefFrac,beatQuestKindOf,beatQuestGuardMul,beatQuestStatsAt,beatQuestStatsWithFx,beatQuestBaseStats,beatQuestFoeStats,beatQuestFoeAim,beatQuestAimWeights,beatQuestHateGain,beatQuestHateFlames,beatQuestHateLevel,beatQuestPickTechFor,beatQuestTechMul,beatQuestGuardEff,BEAT_QUEST_TECH_CURVE,BEAT_QUEST_SAE,beatQuestInscSlots,BEAT_QUEST_GEAR_CAP,beatQuestGearAtkMul,beatQuestGearDmgCap,beatQuestGuardDiv,BEAT_QUEST_EXP,beatQuestFightExp,BEAT_QUEST_SONG_GRID,BEAT_QUEST_TURN_BOSSES,beatQuestTechChart,beatQuestTechSection,beatQuestAutoTechs,beatQuestTurnStart,beatQuestTurnOrder,beatQuestTurnApply,beatQuestTurnNow,beatQuestRateOf,beatQuestTechTarget,beatQuestFoeTechNow,beatQuestTechStars,beatQuestTechDan,beatQuestFoeLen,beatQuestShapeAt,BEAT_QUEST_MUSIC_TECHS,beatQuestTechsOf,beatQuestMonOf,BEAT_QUEST_RUN_KINDS,beatQuestRunPlan,beatQuestRunStart,beatQuestRunSettle,beatQuestRunNext,beatQuestRunSecondKind,BEAT_QUEST_MINION_SONGS,beatQuestPerfOf,beatQuestTechCost,BEAT_QUEST_REST_ID,beatQuestLoadout,beatQuestShortChart,BEAT_QUEST_GUTS_MAX,beatQuestTechById,BEAT_QUEST_GEAR_BASES,BEAT_QUEST_GEAR_BY_ID,BEAT_QUEST_GEAR_SLOTS,BEAT_QUEST_RARITIES,BEAT_QUEST_UI_KEY,beatQuestNormalizeUi,BEAT_QUEST_CODEX_KEY,beatQuestNormalizeCodex,beatQuestCodexGot,BEAT_QUEST_FORGE,BEAT_QUEST_MATS_KEY,beatQuestNormalizeMats,beatQuestItemFx,beatQuestItemScore,beatQuestCanEnhance,beatQuestEnhance,beatQuestSalvage,BEAT_QUEST_INSCS,BEAT_QUEST_INSC_RULE,BEAT_QUEST_INSC_SLOTS,beatQuestNormalizeInsc,beatQuestRollInsc,beatQuestInherit,beatQuestInheritDonors,beatQuestReroll,beatQuestRerollCost,beatQuestEvolve,beatQuestEvolveCost,beatQuestLimitBreak,beatQuestLimitFodder,beatQuestFuse,beatQuestFuseSlots,beatQuestItemName,beatQuestAutoEquip,beatQuestGearScore,BEAT_QUEST_GEAR_KEY,BEAT_QUEST_LOADOUT_KEY,beatQuestNormalizeGear,beatQuestNormalizeLoadout,beatQuestGearFx,beatQuestGearPerf,beatQuestDropChoices,beatQuestRng,BEAT_QUEST_MINION_SONG_BY_SP,beatQuestEffOf,BEAT_QUEST_BOSS_ROUNDS,BEAT_QUEST_SETS,beatQuestSetsOn,BEAT_QUEST_SET_CHAIN,BEAT_QUEST_AWAKE_WEEKLY,BEAT_QUEST_WEEKLY_KEY,beatQuestNormalizeWeekly,beatQuestAwakeGrant,beatQuestEndlessKeeperOk,beatQuestAwakeMatsOn};`, ctx);
+vm.runInContext(`${read('monster-hero/data/assistant-masmon-techs.js')}\n${expBase[0]}\n${src}\nthis.T=ASSISTANT_MASMON_TECHS;this.Q={BEAT_QUEST_TECH_COST,beatQuestTechEffects,beatQuestSupportApply,beatQuestSupportOf,beatQuestGuardActs,beatQuestChartKindOf,BEAT_QUEST_IDLE,BEAT_QUEST_SUPPORT,beatQuestSaeOf,BEAT_QUEST_FORMULA,beatQuestAtkValue,beatQuestDefFrac,beatQuestKindOf,beatQuestGuardMul,beatQuestStatsAt,beatQuestStatsWithFx,beatQuestBaseStats,beatQuestFoeStats,beatQuestFoeAim,beatQuestAimWeights,beatQuestHateGain,beatQuestHateFlames,beatQuestHateLevel,beatQuestPickTechFor,beatQuestTechMul,beatQuestGuardEff,BEAT_QUEST_TECH_CURVE,BEAT_QUEST_SAE,beatQuestInscSlots,BEAT_QUEST_GEAR_CAP,beatQuestGearAtkMul,beatQuestGearDmgCap,beatQuestGuardDiv,BEAT_QUEST_EXP,beatQuestFightExp,BEAT_QUEST_SONG_GRID,BEAT_QUEST_TURN_BOSSES,beatQuestTechChart,beatQuestAutoTechs,beatQuestTurnStart,beatQuestTurnOrder,beatQuestTurnApply,beatQuestTurnNow,beatQuestRateOf,beatQuestTechTarget,beatQuestFoeTechNow,beatQuestTechStars,beatQuestTechDan,beatQuestFoeLen,beatQuestSongSecs,BEAT_QUEST_MUSIC_TECHS,beatQuestTechsOf,beatQuestMonOf,BEAT_QUEST_RUN_KINDS,beatQuestRunPlan,beatQuestRunStart,beatQuestRunSettle,beatQuestRunNext,beatQuestRunSecondKind,BEAT_QUEST_MINION_SONGS,beatQuestPerfOf,beatQuestTechCost,BEAT_QUEST_REST_ID,beatQuestLoadout,BEAT_QUEST_GUTS_MAX,beatQuestTechById,BEAT_QUEST_GEAR_BASES,BEAT_QUEST_GEAR_BY_ID,BEAT_QUEST_GEAR_SLOTS,BEAT_QUEST_RARITIES,BEAT_QUEST_UI_KEY,beatQuestNormalizeUi,BEAT_QUEST_CODEX_KEY,beatQuestNormalizeCodex,beatQuestCodexGot,BEAT_QUEST_FORGE,BEAT_QUEST_MATS_KEY,beatQuestNormalizeMats,beatQuestItemFx,beatQuestItemScore,beatQuestCanEnhance,beatQuestEnhance,beatQuestSalvage,BEAT_QUEST_INSCS,BEAT_QUEST_INSC_RULE,BEAT_QUEST_INSC_SLOTS,beatQuestNormalizeInsc,beatQuestRollInsc,beatQuestInherit,beatQuestInheritDonors,beatQuestReroll,beatQuestRerollCost,beatQuestEvolve,beatQuestEvolveCost,beatQuestLimitBreak,beatQuestLimitFodder,beatQuestFuse,beatQuestFuseSlots,beatQuestItemName,beatQuestAutoEquip,beatQuestGearScore,BEAT_QUEST_GEAR_KEY,BEAT_QUEST_LOADOUT_KEY,beatQuestNormalizeGear,beatQuestNormalizeLoadout,beatQuestGearFx,beatQuestGearPerf,beatQuestDropChoices,beatQuestRng,BEAT_QUEST_MINION_SONG_BY_SP,beatQuestEffOf,BEAT_QUEST_BOSS_ROUNDS,BEAT_QUEST_SETS,beatQuestSetsOn,BEAT_QUEST_SET_CHAIN,BEAT_QUEST_AWAKE_WEEKLY,BEAT_QUEST_WEEKLY_KEY,beatQuestNormalizeWeekly,beatQuestAwakeGrant,beatQuestEndlessKeeperOk,beatQuestAwakeMatsOn};`, ctx);
 const Q = ctx.Q;
 const all = [...Object.values(ctx.T.species).flat(), ...Object.values(Q.BEAT_QUEST_MUSIC_TECHS).flat()];
 // 支援・回復のわざ(武器の形のわざ・社長 12/14)の譜面も同じ手の決まりで見る: 今の技の一部に役目を付けた見本
@@ -33,8 +33,10 @@ ok('ジャックの名前と絵がある(味方モンスターの表にいない
 
 // 作り手の決まり
 let bad = { few: 0, three: 0, sameSide: 0, near: 0, hold: 0, out: 0 }; let total = 0;
-for (const t of [...all, ...supAll]) for (const tier of [1, 2, 3, 4, 5]) for (const song of Object.keys(Q.BEAT_QUEST_SONG_GRID)) for (const foe of [false, true]) {
-  const ch = Q.beatQuestTechChart(t, song, tier, foe); const n = ch.notes; total++;
+// 全部の技 × 段1〜5 × 攻守を、曲と流れる所を順に回しながら(曲 × 所 × 型 × 段の総当たりは beat-quest-song-chart-check.js)
+const SONGS = Object.keys(Q.BEAT_QUEST_SONG_GRID); let turn = 0;
+for (const t of [...all, ...supAll]) for (const tier of [1, 2, 3, 4, 5]) for (const foe of [false, true]) {
+  const song = SONGS[turn++ % SONGS.length], ch = Q.beatQuestTechChart(t, song, tier, foe, false, { k: turn, seed: turn * 31 }); const n = ch.notes; total++;
   if (n.length < 4) bad.few++;
   for (let i = 0; i < n.length; i++) {
     const a = n[i];
@@ -57,10 +59,10 @@ ok('長押し・スライドの間は、その側にノーツを置かない(な
 ok('同じ側で地上⇔空中の持ち替えは 150ms 以上(手の決まり)', !bad.sky, String(bad.sky || 0));
 ok('ノーツは技の区間(曲の決まった区間)の中', bad.out === 0, String(bad.out));
 const t0 = all[0];
-ok('同じ技・同じ段・同じ曲はいつも同じ譜面(覚えて上手くなれる)', JSON.stringify(Q.beatQuestTechChart(t0, 'sheriruth', 2, false).notes) === JSON.stringify(Q.beatQuestTechChart(t0, 'sheriruth', 2, false).notes));
+ok('くじが無い時(検査・撮る道具)は、同じ技・同じ段・同じ曲ならいつも同じ譜面', JSON.stringify(Q.beatQuestTechChart(t0, 'sheriruth', 2, false).notes) === JSON.stringify(Q.beatQuestTechChart(t0, 'sheriruth', 2, false).notes));
 ok('技ごとに譜面が違う', JSON.stringify(Q.beatQuestTechChart(all[0], 'sheriruth', 2, false).notes) !== JSON.stringify(Q.beatQuestTechChart(all[5], 'sheriruth', 2, false).notes));
-const sec = Q.beatQuestTechSection(t0, 'sheriruth');
-ok('区間は約6秒(2小節以上)', sec.endMs - sec.startMs >= 5000 && sec.endMs - sec.startMs <= 8000, `${Math.round(sec.endMs - sec.startMs)}ms`);
+const secMs = SONGS.map((s) => { const x = Q.beatQuestTechChart(t0, s, 2, false).section; return x.endMs - x.startMs; });
+ok('区間は約6秒・どの曲でも同じ長さ(r1223-853)', secMs.every((x) => x >= 5000 && x <= 8000 && Math.abs(x - secMs[0]) < 2), `${Math.round(secMs[0])}ms`);
 const dens = (tier) => all.reduce((s, t) => s + Q.beatQuestTechChart(t, 'sheriruth', tier, false).notes.length, 0);
 ok('段が上がるとノーツが増える(難しさは段で上げる・5段)', dens(1) < dens(2) && dens(2) < dens(3) && dens(3) < dens(4) && dens(4) < dens(5), [1, 2, 3, 4, 5].map(dens).join('→'));
 
@@ -133,8 +135,8 @@ ok('計算の部品は保存に触れない', !/storeSet|storeGet|localStorage/.
   const plan = Q.beatQuestRunPlan({ party, boss, seed: 7 });
   ok('遠征は3戦: 手下 → 手下かエリートかミミック → 今週のボス', plan.length === 3 && plan[0].kind === 'minion' && ['minion', 'elite', 'mimic'].includes(plan[1].kind) && plan[2].kind === 'boss' && plan[2].id === boss.id, plan.map((f) => f.kind).join('→'));
   ok('手下はボスともパーティの子とも違う種族で、1戦目と2戦目もかぶらない', plan[0].sp !== boss.sp && plan[1].sp !== boss.sp && plan[0].sp !== plan[1].sp && !party.members.some((m) => m.sp === plan[0].sp || m.sp === plan[1].sp));
-  ok('曲: 手下戦はゲームにある戦いの曲(r1211-035)・ボス戦はボスの曲', plan.slice(0, 2).every((f) => Q.BEAT_QUEST_MINION_SONGS.includes(f.songId)) && plan[2].songId === boss.songId);
-  ok('手下戦の曲は拍が分かる', Q.BEAT_QUEST_MINION_SONGS.length >= 20 && Q.BEAT_QUEST_MINION_SONGS.every((id) => { const g = Q.BEAT_QUEST_SONG_GRID[id]; return g && g.bpm >= 140 && g.bpm <= 200 && g.zeroMs >= 0 && g.endMs > 40000; }), `${Q.BEAT_QUEST_MINION_SONGS.length}曲`);
+  ok('曲: 手下にも種族の曲・ボスにはボスの曲が付く(流れるのは毎回くじ・ボス戦の最初だけボスの曲・r1223-853)', plan.slice(0, 2).every((f) => Q.BEAT_QUEST_MINION_SONGS.includes(f.songId)) && plan[2].songId === boss.songId);
+  ok('種族の曲は拍が分かる', Q.BEAT_QUEST_MINION_SONGS.length >= 20 && Q.BEAT_QUEST_MINION_SONGS.every((id) => { const g = Q.BEAT_QUEST_SONG_GRID[id]; return g && g.bpm >= 138 && g.bpm <= 200 && g.zeroMs >= 0 && g.endMs > 40000; }), `${Q.BEAT_QUEST_MINION_SONGS.length}曲`);
   const bgmSrc = read('monster-hero/src/parts/13-bgm-and-rhythm-settings.jsx'), modeSrc = read('monster-hero/data/rhythm-mode.js');
   ok('手下戦の曲は、ゲームにある曲(配信中のモンヒロビートの曲か、BGM)。新しく作らない', Q.BEAT_QUEST_MINION_SONGS.every((id) => { const g = Q.BEAT_QUEST_SONG_GRID[id]; return g.bgm ? bgmSrc.includes(`id:'${g.bgm}'`) : modeSrc.includes(`songId:'${id}'`) || modeSrc.includes(`songId: '${id}'`) || modeSrc.includes(`"songId":"${id}"`); }));
   ok('敵の種族ごとに曲が決まる(技表の31種すべて・同じ敵はいつも同じ曲)', Object.keys(ctx.T.species).every((sp) => Q.BEAT_QUEST_MINION_SONG_BY_SP[sp] && Q.BEAT_QUEST_SONG_GRID[Q.BEAT_QUEST_MINION_SONG_BY_SP[sp]]) && plan.slice(0, 2).every((f) => f.songId === Q.BEAT_QUEST_MINION_SONG_BY_SP[f.sp]));
@@ -196,8 +198,8 @@ ok('計算の部品は保存に触れない', !/storeSet|storeGet|localStorage/.
   const bd = JSON.parse(JSON.stringify(b)); bd.members[now.i].techs = [drainT.id]; bd.members[now.i].sp = Object.keys(ctx.T.species).find((sp) => ctx.T.species[sp].some((x) => x.id === drainT.id));
   const dr = Q.beatQuestTurnApply(bd, 0.9, drainT.id);
   ok('弱体の型(攻撃ダウンの付くわざ): 当てると敵が弱る(次の敵の技は短く・弱い)', dr.foe.drained === true);
-  const ch = Q.beatQuestTechChart(drainT, 'sheriruth', 2, true), sh = Q.beatQuestShortChart(ch);
-  ok('削られた敵の技の譜面は短い(頭の6割)', sh.notes.length < ch.notes.length && sh.notes.length > 0 && sh.notes.every((n) => (n.endTimeMs || n.timeMs) <= sh.section.endMs));
+  const strongF0 = { ...drainT, rank: 5 }, ch = Q.beatQuestTechChart(strongF0, 'sheriruth', 2, true), sh = Q.beatQuestTechChart(strongF0, 'sheriruth', 2, true, false, { k: 0, seed: 1, len: 0.6 });
+  ok('削られた敵の技の譜面は短い(6割の長さ)', sh.notes.length < ch.notes.length && sh.notes.length > 0 && sh.notes.every((n) => (n.endTimeMs || n.timeMs) <= sh.section.endMs));
   let f = dr; let g = 0; while (Q.beatQuestTurnNow(f) && Q.beatQuestTurnNow(f).who !== 'foe' && g++ < 10) f = Q.beatQuestTurnApply(f, 1, f.members[Q.beatQuestTurnNow(f).i].techs[0]);
   const fNot = JSON.parse(JSON.stringify(f)); fNot.foe.drained = false; fNot.foe.buffs = []; // 弱りは追加の効果「攻撃ダウン」(st.foe.buffs)に移した(r1214-048)
   const hurtD = Q.beatQuestTurnApply(f, 0, null).log.slice(-1)[0], hurtN = Q.beatQuestTurnApply(fNot, 0, null).log.slice(-1)[0];
@@ -225,11 +227,11 @@ ok('計算の部品は保存に触れない', !/storeSet|storeGet|localStorage/.
   // 敵の技は段 D(技の強さ)で濃さが決まる(r1213-001・社長「防御時は敵の攻撃の強さによって譜面むずくなる」)。段1でも強い技は空中が出る。D が1の技には出ない
   const k1w = new Set(); for (let i = 0; i < all.length; i += 3) if (Q.beatQuestTechDan(all[i], 1, true) < 1.5) for (const n of Q.beatQuestTechChart(all[i], 'sheriruth', 1, true).notes) k1w.add(n.type + (n.skyHeight ? '空' : ''));
   ok('空中は段 D2 から(段3で多く)・D1 の技には出ない', ![...k1w].some((x) => x.includes('空')) && k3.has('TAP空'), [...k3].join(','));
-  const lenOf = (t) => { const c = Q.beatQuestTechChart(t, 'sheriruth', 2, true); const f = Q.beatQuestFoeLen(t); return (f < 1 ? Q.beatQuestShortChart(c, f) : c).notes.length; };
-  const weakF = all.filter((t) => Q.beatQuestTechStars(t) === 1 && (Number(t.rank) || 1) < 4), strongF = all.filter((t) => Q.beatQuestTechStars(t) === 3);
+  const lenOf = (t) => Q.beatQuestTechChart(t, 'sheriruth', 2, true).notes.length;
+  const byRank = [1, 2, 3, 4, 5].map((r) => all.filter((t) => (Number(t.rank) || 1) === r));
   const avg = (xs) => (xs.length ? xs.reduce((n, t) => n + lenOf(t), 0) / xs.length : 0);
-  ok('防ぐ譜面は強い技ほど長く濃い(★1 < ★3)', weakF.length > 0 && strongF.length > 0 && avg(weakF) < avg(strongF), `★1 平均 ${avg(weakF).toFixed(1)} / ★3 平均 ${avg(strongF).toFixed(1)}`);
-  ok('段 D は1〜5・大技は +1', Q.beatQuestTechDan({ power: 10, rank: 1 }, 1, true) >= 1 && Q.beatQuestTechDan({ power: 60, rank: 5 }, 3, true) <= 5 && Q.beatQuestTechDan({ power: 30, rank: 4 }, 2, true) === Q.beatQuestTechDan({ power: 30, rank: 3 }, 2, true) + 1 || Q.beatQuestTechDan({ power: 30, rank: 4 }, 2, true) === 5, '');
+  { const n = byRank.map(avg); ok('防ぐ譜面は、技のランク1〜5で1つずつ長く濃くなる(r1223-857)', byRank.every((x) => x.length) && n.every((v, i) => !i || v > n[i - 1]), n.map((v) => v.toFixed(1)).join('→')); }
+  ok('段 D は「選んだ難易度 + 技のランク」だけで決まる(味方も敵も同じ・大技の上乗せ無し・専用武器の技も同じ・r1223-857)', [1, 2, 3, 4, 5].every((tier) => [1, 2, 3, 4, 5].every((rank) => Q.beatQuestTechDan({ power: 60, rank }, tier, true) === tier + (rank - 3) * 0.5 && Q.beatQuestTechDan({ power: 5, rank, dan: rank, from: 'weapon' }, tier) === tier + (rank - 3) * 0.5)));
   // 変な動き: 型ごとの演出(今週のボスは全部の技・物語と修行はランク2から上)。強い技・敵の技・段が上がるほど激しく。
   //   技ランク1は演出なし(速さの変化・停止・逆走を入れない・社長 12/19「まずは素直な動き」・ぽっけの点検 bq-ch1-low-rank-preflight)
   const rankOf = (t) => Math.max(1, Math.min(5, Math.round(Number(t && t.rank)) || 1));
@@ -237,9 +239,9 @@ ok('計算の部品は保存に触れない', !/storeSet|storeGet|localStorage/.
   ok('今週のボス(plain でない)の技ランク1は今までどおり演出がある(12/19 窓口: 週ボスは変えない)', all.filter((t) => rankOf(t) === 1).every((t) => Q.beatQuestTechChart(t, 'sheriruth', 1, false).fx.length > 0));
   ok('技ランク2から上の技には演出がある', all.filter((t) => rankOf(t) >= 2).every((t) => Q.beatQuestTechChart(t, 'sheriruth', 1, false).fx.length > 0));
   const strong = all.filter((t) => t.rank >= 4);
-  ok('敵の大技(段3)は「逆へ戻って止まり、奥から一気に来る」', strong.every((t) => Q.beatQuestTechChart(t, 'sheriruth', 3, true).fx.some((f) => f.kind === 'rush')));
+  ok('ランク4から上の技(段3)は、味方も敵も「逆へ戻って止まり、奥から一気に来る」', strong.every((t) => [false, true].every((foe) => Q.beatQuestTechChart(t, 'sheriruth', 3, foe).fx.some((f) => f.kind === 'rush'))));
   const cnt = (tier, foe) => all.reduce((s, t) => s + Q.beatQuestTechChart(t, 'sheriruth', tier, foe).fx.length, 0);
-  ok('段が上がる・敵の技ほど演出が多い', cnt(1, false) < cnt(3, false) && cnt(3, false) <= cnt(3, true), `${cnt(1, false)} → ${cnt(3, false)} / 敵 ${cnt(3, true)}`);
+  ok('段が上がるほど演出が多い・防ぐ譜面は短いぶん、味方の技より多くはならない', cnt(1, false) < cnt(3, false) && cnt(1, true) < cnt(3, true) && cnt(3, true) <= cnt(3, false), `${cnt(1, false)} → ${cnt(3, false)} / 敵 ${cnt(3, true)}`);
   ok('型ごとに演出が違う(精密=だんだん速く・省エネ=速さが揺れる・削り=行って戻る・重撃=遅く/止まる・会心=止まって一気に来る)', (() => {
     const want = { sure: 'ease', eco: 'speed', drain: 'back', heavy: 'ease', crit: 'rush' };
     // 技ランク1は演出なしなので、その型でいちばん低いランク(2から)の技で見る
@@ -274,7 +276,7 @@ ok('計算の部品は保存に触れない', !/storeSet|storeGet|localStorage/.
   ok('技の演出はボス曲と同じ物差しの中(理不尽でない・目で追える)', !fxBad.length && judged > 3000, fxBad.length ? fxBad.slice(0, 3).join(' / ') : `${judged}譜面`);
   const ts = X.S(all.find((t) => rankOf(t) >= 2), { songId: 'sheriruth' }, 3, true, 'EXPERT'); // 技ランク1は演出なしなので、ランク2から上の技で見る
   ok('演奏画面へ渡す譜面に速さの表が付く(変動の口を通る)', !!ts && (Array.isArray(ts.chart.scrollChanges) && ts.chart.scrollChanges.length > 0 && ts.chart.section && ts.chart.notes.length > 0));
-  const drainT = all.find((x) => x.habit === 'crit' && x.rank >= 4), sh = Q.beatQuestShortChart(Q.beatQuestTechChart(drainT, 'sheriruth', 3, true));
+  const drainT = all.find((x) => x.habit === 'crit' && x.rank >= 4), sh = Q.beatQuestTechChart(drainT, 'sheriruth', 3, true, false, { k: 0, seed: 1, len: 0.6 });
   ok('削られた短い譜面には、切れ目より後の演出を残さない', sh.fx.every((f) => f.at < sh.section.endMs));
   // 成績の効き目(満点でなくても戦える)
   ok('効き目: 成績 90% 以上は満点と同じ・50% で約半分・15% 以下は 0・上がるほど大きい', Q.beatQuestEffOf(0.9) === 1 && Q.beatQuestEffOf(1) === 1 && Q.beatQuestEffOf(0.15) === 0 && Math.abs(Q.beatQuestEffOf(0.5) - 0.54) < 0.02 && [0.2, 0.4, 0.6, 0.8].every((r) => Q.beatQuestEffOf(r) < Q.beatQuestEffOf(r + 0.05)));

@@ -174,7 +174,7 @@ const BEAT_QUEST_TRIAL_EXTRA_GRID = Object.freeze({
 const beatQuestTrialRankSongs = (owned) => {
   const listed = new Set((typeof rhythmDemoSongs === 'function' ? rhythmDemoSongs(RHYTHM_SONGS) : RHYTHM_SONGS).map(song => song.songId));
   const out = [];
-  for (const songId of [...Object.keys(BEAT_QUEST_SONG_GRID), ...Object.keys(BEAT_QUEST_TRIAL_EXTRA_GRID)]) {
+  for (const songId of new Set([...Object.keys(BEAT_QUEST_SONG_GRID), ...Object.keys(BEAT_QUEST_TRIAL_EXTRA_GRID)])) {
     const grid = BEAT_QUEST_SONG_GRID[songId], track = RHYTHM_SONGS.find(song => song.songId === songId);
     if (grid && grid.bgm && !track) { out.push({ songId, name:grid.name || songId }); continue; } // 手下戦の曲(ゲームの戦いの BGM・無料)
     if (!track || !listed.has(songId)) continue;

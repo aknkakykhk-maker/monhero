@@ -15,7 +15,7 @@ vm.createContext(ctx);
 // ally-monsters.js は絵の定数を読むので、無い名前は字で置く
 const ally = read('monster-hero/data/ally-monsters.js');
 const imgNames = [...new Set(ally.match(/\b[A-Z][A-Z0-9_]*_(?:IMG|ICON|FACE_ICON|URL)\b/g) || [])];
-vm.runInContext(`${imgNames.map((n) => `var ${n} = '${n}';`).join('\n')}\n${ally}\n${read('monster-hero/data/assistant-masmon-techs.js')}\n${read(P + '39-beat-quest-turn.jsx')}\n${read(P + '39-beat-quest-weapon.jsx')}
+vm.runInContext(`${imgNames.map((n) => `var ${n} = '${n}';`).join('\n')}\n${ally}\n${read('monster-hero/data/assistant-masmon-techs.js')}\n${read(P + '39-beat-quest-song-beats.jsx')}\n${read(P + '39-beat-quest-song-chart.jsx')}\n${read(P + '39-beat-quest-turn.jsx')}\n${read(P + '39-beat-quest-weapon.jsx')}
 this.Z = { BEAT_QUEST_WEAPONS_KEY, BEAT_QUEST_WIELD_KEY, BEAT_QUEST_WEAPON_FORMS, BEAT_QUEST_WEAPON_RARITY, BEAT_QUEST_WEAPON_EXTRAS, HERO_ATK_NAMES, BEAT_QUEST_GEAR_KEY, BEAT_QUEST_LOADOUT_KEY,
   beatQuestWeaponSpecies, beatQuestWeaponNamesOf, beatQuestWeaponDanOf, beatQuestWeaponPowerOf, beatQuestWeaponStartStage, beatQuestWeaponCapStage, beatQuestMasteryGain, beatQuestMasteryNeed,
   beatQuestWeaponAddMastery, beatQuestWeaponPick, beatQuestWeaponTechOf, beatQuestWeaponTechs, beatQuestWeaponActiveTechs, beatQuestWeaponFx, beatQuestWeaponMake, beatQuestWeaponRollForm, beatQuestWeaponRollRarity,
@@ -71,7 +71,7 @@ const mk = (form, rarity, sp = 'Mocchi', uid = 'w1') => Z.beatQuestWeaponMake({ 
   ok('武器の技は4つで、名前・威力・段・ガッツがある', ts.length === 4 && ts.every((t) => t.name && t.power > 0 && t.dan >= 1 && t.dan <= 5 && Z.beatQuestTechCost(t) > 0), ts.map((t) => `${t.name}/${t.power}/D${t.dan}`).join(' '));
   ok('通常の技の名前はその子の通常攻撃の段の名前', ts[0].name === Z.HERO_ATK_NAMES.Mocchi[w.techs[0].stage - 1], ts[0].name);
   ok('技の id は武器ごとに別(wq:uid:枠)', ts.every((t) => /^wq:w1:[nufxL]$/.test(t.id)));
-  ok('戦いの譜面の段は武器の段をそのまま使う(難易度EXPERT で dan のまま)', ts.every((t) => Z.beatQuestTechDan(t, 3) === t.dan));
+  ok('武器の技の譜面の段は、技のランクで決まる(ほかの技と同じ決まり・r1223-857)', ts.every((t) => t.rank === t.dan && Z.beatQuestTechDan(t, 3) === 3 + (t.rank - 3) * 0.5));
   ok('名前は「その子の形」', Z.beatQuestWeaponName(w) === 'モッチーの弓', Z.beatQuestWeaponName(w)); }
 ok('持てない子・知らない形・知らないレア度は作らない', !Z.beatQuestWeaponMake({ uid: 'a', sp: 'Nope', form: 'bow', rarity: 'N' }) && !Z.beatQuestWeaponMake({ uid: 'a', sp: 'Mocchi', form: 'gun', rarity: 'N' }) && !Z.beatQuestWeaponMake({ uid: 'a', sp: 'Mocchi', form: 'bow', rarity: 'S' }));
 { const r = rng(3), c = {}; for (let i = 0; i < 20000; i++) { const f = Z.beatQuestWeaponRollForm(r); c[f] = (c[f] || 0) + 1; }

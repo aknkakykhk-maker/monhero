@@ -1437,7 +1437,7 @@ const beatQuestTechFx = (tech, sec, tier) => {
   };
   if (score <= 1) theme(Math.max(2, Math.floor(span / 2) - 2), false);
   else if (score < 4) { theme(2, false); theme(Math.max(8, span - 6), score >= 3); }
-  else { theme(2, true); if (score >= 4.75) wild(Math.max(8, span - 6)); else theme(Math.max(8, span - 6), true); }
+  else { theme(2, true); if (score >= 4.25) wild(Math.max(8, span - 6)); else theme(Math.max(8, span - 6), true); }
   // 重ならない物だけ(念のため)
   return Object.freeze(fx.filter((f) => f.at >= sec.startMs && f.at < sec.endMs - b).map((f) => Object.freeze(f)));
 };
