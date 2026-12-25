@@ -562,7 +562,7 @@
   lend('大ハエタタキ', 'golem', '大ハエタタキ', { map: PZ_MAP, over: { art: pzHand, glow: (q) => 1.4 * msxEnv(q, -860, 700, 300, 300) }, add: [{ t: HIT_T('Y'), b: (c, S, q) => { hitBack(c, S, q, S.tx, S.G - S.th * 0.30, 0.95, 'Y', 3); hitFront(c, S, q, S.tx, S.G - S.th * 0.30, 0.80, 'Y', 8, 5); hitGround(c, S, q, S.tx, 0.62); } /* 当たりの光は、手の後ろ */ }] });
   lend('大でこぴん', 'golem', '大でこぴん', { map: PZ_MAP, over: { art: pzHand, glow: (q) => 1.4 * msxEnv(q, -860, 500, 300, 300) }, add: [{ t: HIT_T('Y'), b: (c, S, q) => hitBack(c, S, q, S.tx - S.d * S.tw * 0.2, S.G - S.th * 0.55, 0.40, 'Y', 2), f: (c, S, q) => hitFront(c, S, q, S.tx - S.d * S.tw * 0.2, S.G - S.th * 0.55, 0.40, 'Y', 6, 4, !live(S)) }] });
 
-  // ---- 大きなモッチー「親分大モッチ砲」: 息を吸いこんで、くちばしの前に青い玉をふくらませ、太い光線を撃つ。体の動きと時刻はサクセスの大モッチ砲と同じ ----
+  // ---- 大きなモッチー「親分大モッチ砲」: 息を吸いこんで、くちばしの前に青い玉をふくらませ、太い光線を撃つ。サクセスの大モッチ砲は合成の光線の行なので、振り付けはここで新しく書く ----
   const beakAt = (S, q) => S.pt(S.hit + q, -0.13, 0.70), SHOT = -55, B1 = '#1e8cff', B2 = '#a0e4ff';
   // 吸いこむ光と、くちばしの前でふくらむ玉。v = 撃つまでの時間(負)
   const beamCharge = (c, S, q, x, y, z, t0, t1, ink, [c1, c2]) => { const u = msxPr(q, t0, t1 - t0), a = msxEnv(q, t0, t1 + 40, 120, 40); if (a <= 0) return; const e = msxEz(u), w = z * (0.35 + 0.65 * e) * (1 + 0.05 * Math.sin(q / 17)); msxPic(c, 'orb', x, y, w * 2.6, a * 0.75, 0, 1, 1, c1);
