@@ -1,0 +1,12 @@
+#!/bin/bash
+# go.sh 出力 時刻 大きさ → 撮って1枚に
+S=/tmp/claude-0/s/952301493474/scratchpad; SITE_=$S/site/${V:-wip} SZ=${3:-844x390} DPR=${DPR:-1} bash $S/t/one.sh $1 "$2" --eps ${EP:-9} --tech ${TECH:-超雷撃} --judge ${J:-bad} $X
+python3 - "$S/w/$1" "$2" "${3:-844x390}" <<'P'
+import sys,glob
+from PIL import Image,ImageDraw
+d,t,z=sys.argv[1:];f=sorted(glob.glob(d+'/*/*.jpg'));w,h=map(int,z.split('x'));n=3 if w>h else 7;W=660 if w>h else 290;H=round(W*h/w);t=t.split(',')
+im=Image.new('RGB',((W+4)*n,(H+4)*-(-len(f)//n)));D=ImageDraw.Draw(im)
+for i,p in enumerate(f):
+    x,y=(i%n)*(W+4),(i//n)*(H+4);im.paste(Image.open(p).convert('RGB').resize((W,H),Image.LANCZOS),(x,y));D.text((x+4,y+H-14),t[i] if i<len(t) else '',fill='yellow',stroke_width=2,stroke_fill='black')
+im.save(d+'.jpg',quality=88);print(len(f),im.size)
+P
