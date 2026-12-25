@@ -193,7 +193,7 @@ const BEAT_QUEST_AURA_KINDS = {
     at: 0, stop: 0, crack: 120, dimFrom: -620, end: 1240, team: false, tex: ['aqOmen', 'aqGlint', 'star'],
     se: [[-560, 'mb-p-charge-e', -12], [10, 'mb-p-crack', -7], [120, 'mb-p-crash', -11], [124, 'mb-p-gong', -9], [142, 'bq-low-3', -9], [420, 'mb-p-birds', -13]],
     col: ['#ff8a00', '#ffd23a', '#fffbe0'],
-    ball: (o, V) => ({ x: o.x - (V.sd[0] === 'A' ? 1 : -1) * Math.max(o.w * 0.42, o.h * 0.3), y: o.y + o.up - o.h * 0.56 }),
+    ball: (o, V) => ({ x: o.x - (V.lag ? 0 : (V.sd[0] === 'A' ? 1 : -1) * Math.max(o.w * 0.42, o.h * 0.3)) /* 攻め手がまだ横にいる技は、敵の体のまん中に */, y: o.y + o.up - o.h * 0.56 }),
     pose(p, q) { const k = q - 120; if (k < 0) return p; const e = msxDec(k, 0, 1100), s = Math.sin(k / 105) * e; return { ...p, x: (p.x || 0) + s * 24 + 14 * msxDec(k, 0, 300), r: (p.r || 0) * 0.5 + s * 0.24, sx: (p.sx || 1) * (1 + 0.05 * Math.abs(s)), sy: (p.sy || 1) * (1 - 0.07 * Math.abs(s)) }; },
     back(c, o, q, V) {
       const K = beatQuestAuraKit, k = q - 120, h = o.h; if (k > 0) K.add(c, () => { const f = msxDec(k, 0, 460); msxPic(c, 'orb', o.x, o.y - h * 0.55, h * 2, 0.8 * f, 0, 1, 1, this.col[0]); });
@@ -229,7 +229,7 @@ const BEAT_QUEST_AURA_SHORT = Object.freeze({ wind: 170, pre: 70, tail: 430 });
 //   risen = 起き上がった子の舞台の名前('A0' など)
 const beatQuestAuraOf = (list, short = false, risen = '', hue = '', lag = 0) => { /* lag … 技の見せ場が落ち着くまで、効果を遅らせるms */
   const got = beatQuestAuraPick(list); if (!got) return null; const ids = got.ids; beatQuestAuraTex();
-  const tone = BEAT_QUEST_AURA_TONES[hue], L = ids.map((id) => ({ id, K: tone && BEAT_QUEST_AURA_KINDS[id].tone ? { ...BEAT_QUEST_AURA_KINDS[id], tone } : BEAT_QUEST_AURA_KINDS[id] })), K = beatQuestAuraKit, lead = L[0].K, peak = lead.crack || lead.at, skip = short ? Math.max(0, peak - BEAT_QUEST_AURA_SHORT.pre) : 0, last = Math.max(...L.map(({ K: X }) => X.end + X.stop)), cut = short ? Math.min(last, peak + lead.stop + (lead.tail || BEAT_QUEST_AURA_SHORT.tail)) /* tail … 短い版でも、終わりまで見せたい効果だけ */ : last, view = (V) => { if (!short && !lag) return V; const q = V.q < 0 ? V.q : V.q + skip - lag; return Object.assign(Object.create(V), { q, at: V.at, body: V.body }); }, who = (X, V) => (X.who ? X.who(V, risen) : X.team ? [V.sd, ...V.mates] : [V.od]), qOf = (X, V) => (X.stop ? K.hold(V.q, X.at, X.stop) : V.q);
+  const tone = BEAT_QUEST_AURA_TONES[hue], L = ids.map((id) => ({ id, K: tone && BEAT_QUEST_AURA_KINDS[id].tone ? { ...BEAT_QUEST_AURA_KINDS[id], tone } : BEAT_QUEST_AURA_KINDS[id] })), K = beatQuestAuraKit, lead = L[0].K, peak = lead.crack || lead.at, skip = short ? Math.max(0, peak - BEAT_QUEST_AURA_SHORT.pre) : 0, last = Math.max(...L.map(({ K: X }) => X.end + X.stop)), cut = short ? Math.min(last, peak + lead.stop + (lead.tail || BEAT_QUEST_AURA_SHORT.tail)) /* tail … 短い版でも、終わりまで見せたい効果だけ */ : last, view = (V) => { if (!short && !lag) return V; let q = V.q < 0 && !lag ? V.q : V.q + skip - lag; if (lag && q < 0) q *= 2.4; /* 遅らせる技は、当てている間に効果の溜めを見せない(溜めを縮めて、最後の当たりの後に入れる) */ return Object.assign(Object.create(V), { q, lag, at: V.at, body: V.body }); }, who = (X, V) => (X.who ? X.who(V, risen) : X.team ? [V.sd, ...V.mates] : [V.od]), qOf = (X, V) => (X.stop ? K.hold(V.q, X.at, X.stop) : V.q);
   const each = (c, V, f) => { if (!V.hit) return; for (const { id, K: X } of L) { const q = qOf(X, V); if (q > X.end) continue; who(X, V).forEach((m, i) => f(X, { ...V.at(m), id: m }, q, i, id)); } };
   return {
     // 効果の音 [当たりからの ms, 音, dB]
