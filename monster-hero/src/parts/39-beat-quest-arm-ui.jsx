@@ -41,7 +41,7 @@ const BQA_CSS = `
 @media(max-height:699px) and (orientation:portrait){.mhqg:has(>.mhqg-compare) .mhqg-slots.arms :is(.bqa-fav,.bqa-star,.pl){display:none}}`;
 // 横の時だけ(縦横ボタンで回した横も同じ)。帯と2段の枠が、能力の帯の下に収まる大きさにする
 const BQA_WIDE_CSS = `
-.mhqg[data-beat-quest-gear=loadout] .mhqg-slots.arms{align-self:start;gap:3px 8px;padding-block:2px}
+.mhqg[data-beat-quest-gear=loadout] .mhqg-slots.arms{align-self:start;gap:3px 3px;padding-block:2px}
 .mhqg[data-beat-quest-gear=loadout] .mhqg-slots.arms .mhqg-tile{width:min(100%,58px);height:58px;min-height:0;aspect-ratio:auto}
 .mhqg .mhqg-slots.arms figcaption{line-height:12px;height:12px}.mhqg .mhqg-slots.arms p{margin-top:0;line-height:14px;height:14px}
 .mhqg .mhqg-slots.arms .bqa-ex{min-height:0;padding:3px 10px;margin-bottom:2px}.mhqg .mhqg-slots.arms .bqa-ex b{font-size:14px;line-height:17px}.mhqg .mhqg-slots.arms .bqa-ex p{line-height:14px;height:auto}
@@ -62,7 +62,7 @@ const BeatQuestArmSlots = ({ st, m, reach, pick, wide, onPick, onCombo }) => {
   const key = beatQuestMemberKey(m), open = beatQuestArmSlotsAt(reach), row = (Object.hasOwn(st.armWield, key) && st.armWield[key]) || [], X = beatQuestExOf(m.sp);
   const best = beatQuestArmsOf(st.armWield, st.arms, key, open).some((w) => beatQuestArmBest(m.sp, w));
   return (<>
-    <style>{BQA_CSS + (wide ? BQA_WIDE_CSS : '')}</style>
+    <style>{BQA_CSS + (wide ? BQA_WIDE_CSS : '') + BQG_FIT_CSS + (wide ? BQG_FIT_WIDE_CSS : '')}</style>
     {X ? <div className={`bqa-ex${best ? ' best' : ''}`} data-beat-quest-ex-band={best ? 'best' : 'base'}>
       <div className="lead"><span className="tag">{best ? '真EX' : 'EX'}</span>{onCombo ? <ChipButton data-beat-quest-combo-open onClick={onCombo}>合体技</ChipButton> : null}</div>
       <div><b>{X.name}</b><p>{X.say}</p>
@@ -77,7 +77,7 @@ const BeatQuestArmSlots = ({ st, m, reach, pick, wide, onPick, onCombo }) => {
             : w ? <BeatQuestArmTile w={w} sp={m.sp} on={pick === `arm${i}`} onClick={() => onPick(`arm${i}`)} />
               : <button type="button" className="mhqg-tile empty" aria-pressed={pick === `arm${i}`} aria-label={`${name}を選ぶ`} onClick={() => onPick(`arm${i}`)} />}
           <p style={w && !shut ? bqgNameFit(beatQuestArmItemName(w)) : undefined}>{shut ? `第${BEAT_QUEST_ARM_SLOT_AT[i]}話` : w ? beatQuestArmItemName(w) : 'なし'}</p>
-          <b className="pv">{shut ? 'で開く' : w ? beatQuestArmName(w, m.sp) : '自分の技'}</b>
+          <b className="pv" style={w && !shut ? JA_LABEL_STYLE : undefined}>{shut ? 'で開く' : w ? beatQuestNmCut(beatQuestArmName(w, m.sp)) : '自分の技'}</b>
         </figure>
       );
     })}
@@ -99,7 +99,7 @@ const BeatQuestArmWindow = ({ st, m, at, boxRef, wide, onClose, onDone, onGrow =
   return (
     <section ref={boxRef} className="mhqg-pick mhqg-compare mhqg-wwin" data-beat-quest-arm-window={at} aria-label="武器を見比べる">
       <div className="tools"><b>{BQA_NAMES[at]}の武器</b>{onGrow && cur ? <ChipButton data-beat-quest-farm-open="slot" onClick={() => onGrow(cur.uid)}>育てる</ChipButton> : null}<ChipButton onClick={onClose}>閉じる</ChipButton></div>
-      <div className="mhqg-compare-scroll">
+      <div className="mhqg-compare-scroll" ref={beatQuestMoreRef}>
         {diff ? null : <div className="mhqg-story-choices bqa-list" aria-label="武器の候補">
           {list.map((w) => <button key={w.uid} type="button" className={'r' + w.rarity} data-beat-quest-arm-candidate={w.uid} aria-pressed={(cand === undefined ? cur && cur.uid : cand) === w.uid} onClick={() => { setBad(false); setCand(w.uid); }}>
             <span className="art"><BeatQuestWeaponArt w={w} /></span>
