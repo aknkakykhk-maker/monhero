@@ -143,5 +143,13 @@ const movieFiles = fs.existsSync(moviesRoot) ? fs.readdirSync(moviesRoot).map((n
 const movieOrphans = movieFiles.filter((rel) => !movieRefs.some(([, r]) => r === rel));
 check('movies/ に使われていないファイルが残っていない', movieOrphans.length === 0, movieOrphans.join(' / '));
 
+// ダンジョンの部屋の絵(12/26): 5つの部屋の表の書き方がそろわず、2つだけ絵が届かない直しを出しかけた。画面と同じ関数で、全部の部屋の絵の道を出して確かめる
+const dungeonParts = fs.readFileSync(path.join(WEB_ROOT, 'src/parts/42-refresh-f-dungeon.jsx'), 'utf8');
+const roomCode = (/const RFD_ROOMS = [\s\S]*?const rfdGuard = .*\n/.exec(dungeonParts) || [''])[0];
+const courseIds = ((/const RHYTHM_DUNGEON_MARK_IDS = Object\.freeze\(\[([^\]]*)\]\)/.exec(fs.readFileSync(path.join(WEB_ROOT, 'src/parts/80-screen-rhythm-dungeon.jsx'), 'utf8')) || [])[1] || '').match(/\w+/g) || [];
+const roomArt = roomCode ? require('vm').runInNewContext(`${roomCode}\n;(${JSON.stringify(courseIds)}).map((c) => [c, Object.hasOwn(RFD_ROOMS, c), rfdBg(c), rfdGuard(c)])`) : [];
+const roomBad = roomArt.flatMap(([c, has, ...srcs]) => (has ? srcs.filter((src) => !fs.existsSync(path.join(WEB_ROOT, src))).map((src) => `${c}: ${src} が無い`) : [`${c}: 部屋の表に無い`]));
+check('ダンジョンの部屋の背景と番人の絵が、全部のコースで実在する', roomArt.length >= 5 && roomBad.length === 0, roomBad.join(' / ') || `${roomArt.length}コース`);
+
 console.log(failed ? `\n${failed}件のNGがあります` : '\nすべてOK');
 process.exitCode = failed ? 1 : 0;
