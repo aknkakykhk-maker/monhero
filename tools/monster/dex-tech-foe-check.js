@@ -12,6 +12,9 @@ let failed = 0; const check = (name, ok, detail = '') => { console.log(`${ok ? '
   const show = async (pg, sp, ids, raw, live = true) => { await pg.evaluate(([sp, ids, raw, KEY]) => { if (raw !== undefined) { if (raw === null) localStorage.removeItem(KEY); else localStorage.setItem(KEY, raw); } window.__k = (window.__k || 0) + 1; ReactDOM.flushSync(() => window.__rt.render(React.createElement(MonsterAttackPreviewScreen, { key: window.__k, dexMonsterId: sp, dexAttackPreview: null, unlockedMonsterIds: ids, masuMons: [], dexColorKey: null, onMissing() {}, onBackToDetail() {}, onStopPreview() {}, onPlayPreview() {} }))); [...document.querySelectorAll('#walk .dxm-seg button')].find((b) => b.textContent.includes('サクセス')).click(); }, [sp, ids, raw, KEY]); // eslint-disable-line no-undef
     if (live) await pg.waitForSelector('[data-dex-foe-open]', { timeout: 30000 }); else await pg.waitForTimeout(1500); };
   const foeName = (pg) => pg.evaluate(() => (document.querySelector('[data-dex-foe-open]').getAttribute('aria-label').match(/いまは(.*)\)/) || [])[1]);
+  // 押したあと、技が始まるのを待つ。時計ではなく進んだコマで数える(60コマ進んでも始まらなければ赤。下の「測る」と同じ理由)
+  const techOut = (pg) => pg.evaluate(async () => { const t0 = performance.now(), on = () => { const g = window.__msxFx, r = g && g.row0(); return !!r && ['move', 'tech'].includes(r.e.ev); }; let raf = 0, go = true; const tick = () => { raf++; if (go) requestAnimationFrame(tick); }; requestAnimationFrame(tick);
+    while (!on() && raf <= 60 && performance.now() - t0 < 20000) await new Promise((ok) => setTimeout(ok, 16)); go = false; return on(); });
   try {
     const logic = async () => {
       const pg = await open(390, 844), ids = ['Mocchi', 'Suezo', 'Ark'], nm = (id) => pg.evaluate((id) => ALL_PLAYER_MONSTERS[id].name, id); // eslint-disable-line no-undef
@@ -22,7 +25,7 @@ let failed = 0; const check = (name, ok, detail = '') => { console.log(`${ok ? '
       await show(pg, 'Mocchi', ids, null); await pg.click('[data-dex-foe-open]'); const l = await pg.$$eval('[data-dex-foe]', (e) => e.map((x) => [x.dataset.dexFoe, x.getAttribute('aria-pressed')]));
       check('窓に並ぶのは、出会った子(見ている子も)と、今の相手だけ', l.map((x) => x[0]).sort().join() === 'Ark,Golem,Mocchi,Suezo', l.map((x) => x[0]).join()); check('いま選んでいる子が分かる', l.filter((x) => x[1] === 'true').map((x) => x[0]).join() === 'Golem');
       await pg.click('[data-dex-foe="Ark"]'); check('選ぶと窓が閉じる', (await pg.$$('[data-dex-foe]')).length === 0); await pg.waitForSelector('[data-dex-foe-open]', { timeout: 30000 }); check('相手が替わる', (await foeName(pg)) === ark);
-      await pg.click('[data-dex-monsuc-dist="1"]'); await pg.waitForTimeout(200); check('替えたあとも技が出る', await pg.evaluate(() => { const g = window.__msxFx; return !!g && ['move', 'tech'].includes(g.row0().e.ev); }));
+      await pg.click('[data-dex-monsuc-dist="1"]'); check('替えたあとも技が出る', await techOut(pg));
       check('選んだ相手を覚える', (await pg.evaluate((k) => localStorage.getItem(k), KEY)) === '"Ark"'); await show(pg, 'Suezo', ids); check('ほかの子の画面でも同じ相手', (await foeName(pg)) === ark);
       // 会場(r1223-803)。無い値は 'null' で置く(読む側では「無い」と同じ)
       const V = 'mh_dex_tech_venue_v1', venueNow = () => pg.evaluate(() => document.querySelector('#walk .mbx').dataset.mbx), setV = (raw) => pg.evaluate(([k, v]) => localStorage.setItem(k, v), [V, raw]);
@@ -32,9 +35,9 @@ let failed = 0; const check = (name, ok, detail = '') => { console.log(`${ok ? '
       const got = new Set(); pg.on('request', (r) => { const m = r.url().match(/success\/bout\/([^/]+)\/[^/]+\.webp/); if (m && m[1] !== 'thumb') got.add(m[1]); }); await setV('"hero"'); await show(pg, 'Mocchi', ids); check('会場: 覚えている会場で始まる', (await venueNow()) === 'hero');
       await pg.click('[data-dex-foe-open]'); await pg.click('[data-dex-set-tab="venue"]'); const vl = await pg.$$eval('[data-dex-venue]', (e) => e.map((x) => [x.dataset.dexVenue, x.getAttribute('aria-pressed')])), all8 = await pg.evaluate(() => Object.keys(MSX_BOUT_VENUES)); // eslint-disable-line no-undef
       check('会場: 試合の8つが全部並び、いまの会場が分かる', vl.length === 8 && vl.map((x) => x[0]).sort().join() === all8.sort().join() && vl.filter((x) => x[1] === 'true').map((x) => x[0]).join() === 'hero', vl.map((x) => x[0]).join());
-      await pg.waitForTimeout(400); check('会場: 小さな絵が全部読める', await pg.$$eval('[data-dex-venue] img', (e) => e.length === 8 && e.every((x) => x.complete && x.naturalWidth > 0)));
+      check('会場: 小さな絵が全部読める', await pg.waitForFunction(() => { const e = [...document.querySelectorAll('[data-dex-venue] img')]; return e.length === 8 && e.every((x) => x.complete && x.naturalWidth > 0); }, null, { timeout: 20000, polling: 100 }).then(() => true, () => false));
       await pg.click('[data-dex-venue="summit"]'); await pg.waitForSelector('[data-dex-foe-open]', { timeout: 30000 }); check('会場: 選ぶと窓が閉じて舞台が替わり、相手はそのまま', (await pg.$$('[data-dex-venue]')).length === 0 && (await venueNow()) === 'summit' && (await foeName(pg)) === ark);
-      check('会場: 絵は選んだ物だけ読む', [...got].sort().join() === 'hero,summit', [...got].join()); await pg.click('[data-dex-monsuc-dist="1"]'); await pg.waitForTimeout(200); check('会場: 替えたあとも技が出る', await pg.evaluate(() => { const g = window.__msxFx; return !!g && ['move', 'tech'].includes(g.row0().e.ev); }));
+      check('会場: 絵は選んだ物だけ読む', [...got].sort().join() === 'hero,summit', [...got].join()); await pg.click('[data-dex-monsuc-dist="1"]'); check('会場: 替えたあとも技が出る', await techOut(pg));
       check('会場: 選んだ会場を覚える', (await pg.evaluate((k) => localStorage.getItem(k), V)) === '"summit"'); await show(pg, 'Suezo', ids); check('会場: ほかの子の画面でも同じ会場', (await venueNow()) === 'summit');
       // 選んだ物の絵が読めない時(通信が切れた時)。相手と会場を別々に止める
       for (const [what, foe9, venue9, stop] of [['相手', 'Ark', 'hero', null], ['会場', 'Ark', 'summit', /success\/bout\/summit\//]]) {
