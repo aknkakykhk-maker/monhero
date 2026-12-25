@@ -929,7 +929,7 @@ const friendsNoteSong = (from, songId, difficultyId, befores, after) => {
 // 端末の控えを整えて、送る中身を返す(送る物も消す物も無い時は null)
 const friendsSettleEvents = async (id, best) => {
   const show = await friendsEventsShown(), raw = await storeGet(FRIEND_EVENTS_KEY, null), cur = friendsNormalizeEventStore(raw, id);
-  // 切の時は、端末の印(up)が「空」でも、起動ごとに1回は消しに行く(前の控えを戻した・別の端末で送った分が残らないように)
+  // 切の時は、起動ごとに1回は必ず消しに行く
   let next = show ? cur : { ...cur, list: [], up: _friendEventsSent === `${id}:[]` ? cur.up : 1 };
   const lv = best && Number.isInteger(best.bestBond) ? best.bestBond : 0;
   if (lv > cur.bond && lv > 0) {
