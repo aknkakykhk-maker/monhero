@@ -118,7 +118,7 @@ const beatQuestBoutOf = (b, last) => {
   const mv0 = beatQuestBoutMoveOf(o.sp, o.tech, !ally, b.foe.look), mv = ally ? beatQuestBoutMaru(mv0, me, last.id) : mv0; if (!mv) return null;
   // 新しい武器の技は、効果の見え方(39-beat-quest-aura.jsx)を重ねる。とどめは「撃破!」を見せる場面なので重ねない
   const aura = ally && /^wa:/.test(String(last.id || '')) && !beatQuestSceneKo(b, last) ? beatQuestAuraPick((last.fx || []).filter((k) => k !== 'longBuff' || b.members.some((m) => m.hp > 0 && Object.keys(m.ab || {}).length))) : null, /* 延ばす強化が1つも無い時は「延びた」と出さない */ rise = aura && aura.ids.includes('revive') ? Number(b.rv) : -1, rest = aura && aura.team ? up.filter((i) => i !== front).slice(0, 2) : [], side = rest.map((i) => b.members[i]);
-  return { ...o, ally, me, techId: last.id, aura, risen: rest.includes(rise) ? `A${rest.indexOf(rise) + 1}` : rise === front ? 'A0' : '', sp: mv[0], name: mv[1], plain: mv[2], foe: b.foe, foeSrc: beatQuestFoeImg(b.foe), guard: ally ? null : beatQuestFoeGuardLv(last), mates: aura ? side : every ? up.filter((i) => i !== front).slice(0, 2).map((i) => b.members[i]) : [], seats: ally ? [] : [front, ...(every ? up.filter((i) => i !== front).slice(0, 2) : [])] };
+  return { ...o, ally, me, techId: last.id, tech: last.tech, aura, risen: rest.includes(rise) ? `A${rest.indexOf(rise) + 1}` : rise === front ? 'A0' : '', sp: mv[0], name: mv[1], plain: mv[2], foe: b.foe, foeSrc: beatQuestFoeImg(b.foe), guard: ally ? null : beatQuestFoeGuardLv(last), mates: aura ? side : every ? up.filter((i) => i !== front).slice(0, 2).map((i) => b.members[i]) : [], seats: ally ? [] : [front, ...(every ? up.filter((i) => i !== front).slice(0, 2) : [])] };
 };
 // 絵のまわりの空きと、並べた時の大きさ。小さな数だけを覚える(絵は持たない)
 const BEAT_QUEST_BOUT_GEO = new Map();
@@ -261,7 +261,9 @@ const BEAT_QUEST_BOUT = (() => {
 })();
 // 手に持つ武器(39-beat-quest-wield.jsx・印が切の間は null)。技を出す子は、武器の技ならその武器を振り、腕をのばす技なら反対の手に持ち替える
 // 数字の置き場所。武器の技は、その武器の場所(row.bqNumArm の種類)があればそちら
-const beatQuestBoutNumAt = (x, row) => { const a = x.ally && row.bqNumArm ? beatQuestBoutArm(x, x.me, true, row) : null; return (a && a.tech && row.bqNumArm[a.form]) || row.bqNum; };
+const beatQuestBoutNumAt = (x, row) => { const a = x.ally && row.bqNumArm ? beatQuestBoutArm(x, x.me, true, row) : null; return (a && a.tech && row.bqNumArm[a.form]) || (!x.ally && BEAT_QUEST_FOE_NUM.has(`${x.foe.look || x.foe.sp}/${x.tech}`) ? [0.85, 0.74] : row.bqNum); };
+// 横: 受けた子の左へ駆け抜けて止まる敵の技。数字を左に置くと、止まった敵の顔に重なるので、右下に置く
+const BEAT_QUEST_FOE_NUM = new Set(['コンビネーション', '体当たり', '広場のワンツー', '村一番突き刺し', '自慢のひっかき'].map((n) => `BqStory9/${n}`));
 // 縦画面の数字の場所 [まん中の横, 縦](画面を1とした割合)。武器の技は体の動きがちがうので、その武器の場所(row.numVArm の種類)だけを使う
 const beatQuestBoutNumV = (x, row) => { const a = x.ally && (row.numV || row.numVArm) ? beatQuestBoutArm(x, x.me, true, row) : null; return a && a.tech ? (row.numVArm || {})[a.form] : row.numV; };
 // 効果を遅らせる長さ。武器の技は、その武器の数(row.lagArm の種類)があればそちら
