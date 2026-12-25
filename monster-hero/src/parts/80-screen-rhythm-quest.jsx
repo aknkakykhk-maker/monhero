@@ -2201,7 +2201,7 @@ const BeatQuestMapScreen = ({ tier, party, trainDaily, adventureEquip, starter, 
               <span aria-live="polite">{lvNote(trainLv)}<small>Lv.{spot.lo}〜{spot.hi}</small></span>
               <PlateButton thin aria-label="推奨レベルを上げる" disabled={trainLv >= spot.hi} onClick={() => pickTrain({ lv: trainLv + 1 })}>＋</PlateButton>
             </div>
-            <p data-beat-quest-train-song>{BEAT_QUEST_SONG_POOL.includes(lord.songId) ? <>最初の曲：{beatQuestSongOf(lord)?.displayName || BEAT_QUEST_SONG_GRID[lord.songId].name}<br />2回目からは毎回変わります</> : '曲：演奏のたびに変わります'}</p>
+            <p data-beat-quest-train-song>{BEAT_QUEST_SONG_POOL.includes(lord.songId) ? <>最初の曲：{beatQuestSongOf(lord)?.displayName || BEAT_QUEST_SONG_GRID[lord.songId].name}<span className="more"><br />2回目からは毎回変わります</span></> : '曲：演奏のたびに変わります'}</p>
             {beatQuestNoGear() ? null : beatQuestArmsOn(BEAT_QUEST_STORE.get()) ? null : compactTrain ? (
               <label>戦利品の狙い
                 <select value={trainTarget} onChange={(e) => pickTrain({ target: e.target.value })}>
@@ -2229,6 +2229,8 @@ const BEAT_QUEST_MAP_CSS = `
 .mhbq-map .mhbq-train-level button,.mhbq-map .mhbq-train-prize button{min-height:44px;min-width:44px}
 .mhbq-map .mhbq-train-level small{display:block}
 .mhbq-map .mhbq-train-options [data-beat-quest-train-song]{margin:2px 0;overflow-wrap:anywhere}
+/* 縦の低い画面(320×568 など): 2行だと下の札が高くなり、地図のボタンにかぶさるので「最初の曲」の1行だけにする */
+@media (orientation:portrait) and (max-width:345px) and (max-height:600px){.mhbq-map:not(.mhbq-wide) .mhbq-train-options [data-beat-quest-train-song] .more{display:none}}
 .mhbq-map .mhbq-train-prize>div{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3px}
 .mhbq-map .mhbq-train-prize button{font-size:11px;white-space:normal;line-height:1.13;padding:4px;min-width:0}
 .mhbq-map .mhbq-train-level button{width:44px;height:44px;min-height:44px;padding:0;display:inline-grid;place-items:center;font-size:18px}
