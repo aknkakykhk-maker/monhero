@@ -231,7 +231,7 @@ const beatQuestAuraOf = (list, short = false, risen = '', hue = '', lag = 0) => 
     ids, team: lead.team, end: cut - skip + lag, tex: [...new Set(L.flatMap(({ id, K: X }) => [...X.tex, beatQuestAuraWord(id)]).filter((k) => MSX_FX_TEX[k]))],
     // 味方へかける技は、当たりのすぐ後に味方へ寄る。決まる瞬間に、もう一度押して揺らす
     cam(cm, V0) {
-      const V = view(V0); if (!V.hit || V.fin) return; const p = cm.p, q = V.q, X = lead, k = q - (X.crack || X.at), out = 1 - msxEz(msxPr(q, X.end - 260, 260));
+      const V = view(V0); if (!V.hit || V.fin || (lag && V0.q < 0) /* 遅らせる技は、当てる前に味方へ寄らない(敵が画面の外へ出る) */) return; const p = cm.p, q = V.q, X = lead, k = q - (X.crack || X.at), out = 1 - msxEz(msxPr(q, X.end - 260, 260));
       if (X.team) { const A = [V.sd, ...V.mates].map((m) => V.at(m)), x = A.reduce((s, o) => s + o.x, 0) / A.length, u = msxEz(msxPr(q, -140, 300)) * out, z = 1.16 + 0.1 * msxO3(k / 70) * (1 - msxEz(msxPr(k, 160, 400))); p[0] = msxLp(p[0], z, u); p[1] = msxLp(p[1], x + 14, u); p[2] = msxLp(p[2], V.G - A[0].h * 0.75, u); }
       else { const o = V.at(V.od), u = msxEz(msxPr(q, 0, 140)) * out, z = 1.16 + 0.13 * msxO3(k / 60) * (1 - msxEz(msxPr(k, 180, 400))); p[0] = msxLp(p[0], z, u); p[1] = msxLp(p[1], o.x - 10, u); p[2] = msxLp(p[2], V.G - o.h * 0.6, u); }
       cm.sh = Math.max(X.team ? cm.sh * 0.5 : cm.sh, (X.team ? 9 : 15) * msxDec(k, 0, 300));

@@ -1,0 +1,5 @@
+#!/bin/bash
+# film9.sh 出力.mp4 "モンスター:武器:技:見出し" … 本物の場面で1コマずつ撮って、音つきの1本にする(4本ずつ並べる)
+S=/tmp/claude-0/s/834164296927/scratchpad; o=$1; shift; mkdir -p $S/f; i=0; rm -f $S/f/jobs; for x in "$@"; do IFS=: read -r sp a t l <<< "$x"; i=$((i+1)); rm -rf $S/f/$i; echo "$i $sp $a $t" >> $S/f/jobs; done
+xargs -P 4 -L1 sh -c 'timeout 100 node '$S'/t/tech-hit-shoot.js --ally $1 --arm $2:$3 --hold $2 --steps --size ${SZ:-844x390} $EX --out '$S'/f/$0 > '$S'/f/$0.log 2>&1; echo $0 $1 $2 $3 $(tail -c 120 '$S'/f/$0.log)' < $S/f/jobs
+python3 $S/b/mk9.py $o "$@"

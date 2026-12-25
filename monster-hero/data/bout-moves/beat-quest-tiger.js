@@ -9,6 +9,12 @@
   // 体が正面の絵から横向きへ替わる時刻・戻る時刻は、k の a0 / a1 と同じにする
   // 爪あと3本(左から右へ走る)。芯は白、ふちは濃い紫。まん中が太く、両端がとがる
   T.bqtClaw = [440, 220, (x) => { for (const [z, col] of [[1.5, 'rgba(70,40,190,.55)'], [1.0, '#7a5cff'], [0.62, '#e6dcff'], [0.40, '#ffffff']]) for (let i = 0; i < 3; i++) { const y = 46 + i * 60, w = (i === 1 ? 21 : 16) * z, x0 = 14 + i * 16, x1 = 420 - (2 - i) * 18; x.beginPath(); x.moveTo(x0, y + 22); x.quadraticCurveTo(230, y - 26 - w, x1, y + 16); x.quadraticCurveTo(230, y - 26 + w, x0, y + 22); x.fillStyle = col; x.fill(); } }];
+  // 刃の跡: 太い一筋の三日月。芯は白、ふちは濃い紫
+  T.bqtSlash = [440, 130, (x) => { for (const [z, col] of [[1.35, 'rgba(70,40,190,.5)'], [1.0, '#7a5cff'], [0.68, '#e6dcff'], [0.42, '#ffffff']]) { x.beginPath(); x.moveTo(8, 100); x.quadraticCurveTo(220, 44 - 46 * z, 432, 100); x.quadraticCurveTo(220, 44 + 22 * z, 8, 100); x.fillStyle = col; x.fill(); } }];
+  const slash = (c, x, y, w, r, u0, u1, a, sy = 1) => { if (a <= 0.01 || u1 - u0 < 0.02) return; c.save(); c.a *= a; c.translate(x, y); c.rotate(r); c.scale(1, sy); c.img('bqtSlash', -w / 2 + w * u0, -w * 0.2, w * (u1 - u0), w * 0.295, [u0, 0, u1, 1]); c.restore(); };
+  // 武器の技で、口に刃物をくわえているか(爪・手甲は前足なので null)
+  const mouthArm = (S) => { const H = BEAT_QUEST_HOLD.of(S); return H && H.tech && H.how === 'mouth' ? H : null; };
+  const keyW = (L) => (q) => { let i = 0; while (i < L.length - 2 && q >= L[i + 1][0]) i++; const [a, x] = L[i], [b, y, e] = L[i + 1], v = msxPr(q, a, b - a); return msxLp(x, y, e === 'i' ? v * v * v : e === 'o' ? msxO3(v) : e === 'l' ? v : msxEz(v)); };
   // 爪あとを描く: u0〜u1 = 見せる所(0〜1)
   const claw = (c, x, y, w, r, u0, u1, a, sy = 1) => { if (a <= 0.01 || u1 - u0 < 0.02) return; c.save(); c.a *= a; c.translate(x, y); c.rotate(r); c.scale(1, sy); c.img('bqtClaw', -w / 2 + w * u0, -w / 4, w * (u1 - u0), w / 2, [u0, 0, u1, 1]); c.restore(); };
   // 回る体のまわりの、弧の光(半周ぶん。先が細い)
@@ -37,18 +43,22 @@
   };
 
   // ---- ひっかき: ひと跳びで目の前へ立ち上がり、前足をふり下ろす。敵の体に太い爪あとが3本。軽い技なので、岩や輪は出さない ----
+  // くわえた刃の向き(度)
+  const CUT = { sword: keyW([[-470, 7], [-330, -16], [-120, -40, 'o'], [-30, -48], [0, 0, 'i'], [45, 24, 'o'], [330, 26], [560, 7], [900, 7]]), dagger: keyW([[-470, 6], [-330, -10], [-110, -50, 'o'], [-30, -56], [0, 14, 'i'], [35, 40, 'o'], [80, 46], [125, -34, 'i'], [165, -52, 'o'], [330, -30], [560, 6], [900, 6]]) };
   M['bq:Tiger・ひっかき'] = {
-    len: 980, stop: 90, hy: 0.55, pw: 2, ht: 'cut', num: [0, 1], m: [0], numAt: 'left', brief: true, lag: 420, run: 'Tiger', poses: ['crouch', 'clawUp', 'clawMid', 'clawDn'], sheets: ['starV'], marks: { leap: -330, swing: -70, land: 600 },
+    len: 980, stop: 90, hy: 0.55, pw: 2, ht: 'cut', num: [0, 1], m: [0], numAt: 'left', brief: true, lag: 420, run: 'Tiger', poses: ['crouch', 'clawUp', 'clawMid', 'clawDn'], sheets: ['starV'], marks: { leap: -330, swing: -70, hit2: 125, land: 600 },
     k: '-560 | -471 w1.10 h.88 | -470 a0 l | -330 | -60 x1 | 420 x1 | 699 x0 | 700 a1 w1.08 h.90 l | 800 w1 h1 | 980',
     rx: '-10 | 0 | 12 d.02 r.10 w.94 l | 110 d.12 r.26 w.96 h1.04 o | 300 d.20 r.14 | 460 d.20 r-.04 | 760 d.1 | 940 d0', cam: '-560 x.10 d.25 y.05 | -300 x.20 d.35 y.06 | 0 x.30 d.75 y.12 i | 200 x.28 d.8 y.12 | 620 x.04 d.6 y.04 | 900 x0 d.5 y0',
-    p: [{ t: ['bqtClaw', ...poses('run2', 'crouch', 'clawUp', 'clawMid', 'clawDn'), ...need('starV')],
+    p: [{ t: ['bqtClaw', 'bqtSlash', ...poses('run2', 'crouch', 'clawUp', 'clawMid', 'clawDn'), ...need('starV')],
       path: (S) => { const h = S.ah, d = S.d, X = S.ax, B = S.tx - d * (S.tw * 0.45 + h * 0.42); return [[-470, 'crouch', X - d * h * 0.1, 0, 0, 1.04, 0.94], [-330, 'crouch', X - d * h * 0.18, 0, 0.02, 1.08, 0.88], [-200, 'run2', msxLp(X, B, 0.6), h * 0.34, -0.12, 1.06, 0.98, 'o'], [-120, 'clawUp', B - d * h * 0.06, h * 0.30, -0.04, 1, 1.03, 'l'], [-30, 'clawUp', B, h * 0.24, 0, 0.98, 1.05], [-1, 'clawMid', B + d * h * 0.06, h * 0.12, 0, 1.04, 1, 'l'], [8, 'clawMid', B + d * h * 0.10, h * 0.10, 0.02, 1.06, 0.99, 'l'], [40, 'clawDn', B + d * h * 0.14, h * 0.02, 0.02, 1.06, 0.95, 'o'], [330, 'clawDn', B + d * h * 0.12, 0, 0, 1.0, 0.98], [420, 'crouch', B + d * h * 0.06, 0, 0, 1.04, 0.9], [540, 'run2', msxLp(B, X, 0.5), h * 0.42, -0.10, 1, 1, 'o'], [700, 'crouch', X, 0, 0, 1, 1, 'i']]; },
       b: (c, S, q) => { const ms = msOf(S, q); dim(c, S, 0.40 * msxEnv(q, -260, 300, 180, 240)); if (S.res === 'evade' || ms < 0) return; const r = S.rx(q); star(c, S.tx + r.x * 0.5, S.G - S.th * 0.5, S.th * 0.62, ms, { k: 'V', n: 4, glow: 0.8 }); },
-      f: (c, S, q) => { const ms = msOf(S, q), h = S.ah, d = S.d; msxPuff(c, S.ax - d * h * 0.4, S.G + 4, q + 325, h * 0.40, -d, 5);
-        if (q > -471 && q < 700) actor(c, S, M['bq:Tiger・ひっかき'].p[0].path(S), q, { ghost: q > -300 && q < 0 ? [2, 24, GHOST] : null });
-        if (S.res === 'evade' || ms < 0) return; const r = S.rx(q), x = S.tx + r.x, y = S.G - S.th * 0.50, u1 = msxO3(ms / 70), u0 = msxEz(msxPr(ms, 330, 200)), w = S.th * 1.55; if (live(S) || ms < 420) claw(c, x, y, w, d > 0 ? Math.PI * 0.70 : Math.PI * 0.30, u0, u1, 1, d > 0 ? 1 : -1);
+      f: (c, S, q) => { const ms = msOf(S, q), h = S.ah, d = S.d, A9 = mouthArm(S); msxPuff(c, S.ax - d * h * 0.4, S.G + 4, q + 325, h * 0.40, -d, 5);
+        if (q > -471 && q < 700) actor(c, S, M['bq:Tiger・ひっかき'].p[0].path(S), q, { w: A9 ? CUT[A9.form] || CUT.sword : null, ghost: q > -300 && q < 0 ? [2, 24, GHOST] : null });
+        if (S.res === 'evade' || ms < 0) return; const r = S.rx(q), x = S.tx + r.x, y = S.G - S.th * 0.50, u1 = msxO3(ms / 70), u0 = msxEz(msxPr(ms, 330, 200)), w = S.th * 1.55; if (A9) { const two = A9.form === 'dagger'; for (const [t, k, z, rr] of two ? [[0, 1, 1.0, 0.62], [125, 0.95, 1.0, 0.34]] : [[0, 1, 1.75, 0.70]]) { const m = ms - t; if (m >= 0 && (live(S) || ms < 420)) slash(c, x, y + (two ? S.th * 0.05 * (t ? 1 : -1) : 0), S.th * z * (two ? 1.2 : 1), d > 0 ? Math.PI * rr : Math.PI * (1 - rr), msxEz(msxPr(m, two ? 170 : 300, 170)), msxO3(m / (two ? 45 : 70)), k, d > 0 ? 1 : -1); } } else if (live(S) || ms < 420) claw(c, x, y, w, d > 0 ? Math.PI * 0.70 : Math.PI * 0.30, u0, u1, 1, d > 0 ? 1 : -1);
         for (let i = 0; i < 9; i++) { const v = msxPr(ms, 40 + 14 * i, 380); if (v > 0 && v < 1) { const an = (d > 0 ? 0.55 : Math.PI - 0.55) + (H(i * 3) - 0.5) * 1.7, L = S.th * (0.35 + 0.75 * H(i * 7)); msxNeedle(c, x, y, an, L * msxEz(msxPr(v, 0.3, 0.7)), L * msxO3(v * 2), S.th * 0.026, 1, VI); } }
         msxPuff(c, S.tx + d * 8, S.G + 4, q - 60, S.th * 0.3, d, 4); msxPuff(c, S.ax, S.G + 4, q - 690, h * 0.3, 0, 4); } }],
+    // 剣・刀など: 頭をふり上げ、くわえた刃で、ななめに太く一筋 / 短剣: 小さく速く2回 / 爪: 3本の爪あと(上のまま)
+    seArm: { sword: [['leap', 'mb-p-leap', -6], ['swing', 'mb-p-swing-l', -5], ['hit', 'mb-p-cut-l', -2], ['hit', 'mb-p-glint', -9], ['land', 'mb-p-thud', -10]], dagger: [['leap', 'mb-p-leap', -7], ['swing', 'mb-p-swing-s', -6], ['hit', 'mb-p-cut-s', -2, 1.05], ['hit2', 'mb-p-cut-m', -2, 1.15], ['land', 'mb-p-thud', -10]] },
     se: [['leap', 'mb-p-leap', -6], ['swing', 'mb-p-swing-m', -5], ['hit', 'mb-p-claw', -2], ['hit', 'mb-p-cut-m', -6], ['land', 'mb-p-thud', -10]],
   };
 
