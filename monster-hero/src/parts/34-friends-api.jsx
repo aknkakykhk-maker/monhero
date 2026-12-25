@@ -1409,6 +1409,109 @@ const sbFetchFriendSummaries = async (ids) => {
   });
   return byId;
 };
+// ---- 声をかける(2026-12-25 r1223-821) ----
+//   言葉は決まった物だけ。1人に1日3回・同じ言葉は同じ人へ1日1回・全部で1日30回(日本時間)。届いた声1つにつき「ありがとう」を1回返せる(3回には数えない)
+//   数えるのはサーバー。端末は、読んだ中身と「どこまで見たか」だけを持つ。関数が無い・返事が無い時は null(ほかのフレンドの画面は今までどおり)
+const FRIEND_VOICE_SEEN_KEY = 'mh_friend_voice_seen_v1';
+const FRIEND_VOICES = Object.freeze({ like: { label: 'いいね', mark: 'bond' }, cheer: { label: 'がんばれ', mark: 'fire' }, grats: { label: 'おめでとう', mark: 'crown' }, play: { label: '遊ぼう', mark: 'friend' }, thanks: { label: 'ありがとう', mark: 'gift' } });
+const FRIEND_VOICE_KINDS = Object.freeze(['like', 'cheer', 'grats', 'play']);
+const FRIEND_VOICE_DAY_MAX = 3, FRIEND_VOICE_ALL_MAX = 30, FRIEND_VOICE_KEEP_MS = 7 * 24 * 60 * 60 * 1000;
+const friendsVoicesOn = () => typeof FRIEND_VOICE_RELEASE !== 'undefined' && FRIEND_VOICE_RELEASE === true;
+const friendsVoiceDay = (ms = Date.now()) => new Date(ms + 9 * 60 * 60 * 1000).toISOString().slice(0, 10);
+let _friendVoicesMissing = false;         // サーバーに関数が無いと分かったら、ページを閉じるまで呼ばない
+// ★関数が無い(404)のを friendsWithKey へ渡さない。渡すと、ほかのフレンドの通信まで古い道へ戻ってしまう
+const friendsVoiceCall = async (idRaw, name, args = {}) => {
+  const id = friendsSafeId(idRaw), none = { used: false, value: null };
+  if (!friendsVoicesOn() || _friendVoicesMissing || !id) return none;
+  try {
+    const got = await friendsWithKey(id, (key) => friendsRpc(name, { p_id: id, p_key: key, ...args }).catch((error) => { if (!friendsRpcMissing(error)) throw error; _friendVoicesMissing = true; return null; }));
+    return _friendVoicesMissing ? none : got;
+  } catch (error) { return none; }
+};
+// 受け取った中身を整える。{ on, day, rest, f:{ [番号]: { off, sent:[言葉], got:{ id, kind, at, thanked } | null } } }。知らない言葉・古い声は捨てる
+const friendsNormalizeVoices = (raw, nowMs = Date.now()) => {
+  const obj = (x) => !!x && typeof x === 'object' && !Array.isArray(x);
+  if (!obj(raw) || !obj(raw.f)) return null;
+  const f = Object.create(null);
+  Object.keys(raw.f).slice(0, 200).forEach((key) => {
+    const id = friendsSafeId(key), v = raw.f[key], g = v && v.got;
+    if (!id || !obj(v)) return;
+    const ok = obj(g) && typeof g.id === 'string' && /^[0-9a-f-]{36}$/.test(g.id) && Object.prototype.hasOwnProperty.call(FRIEND_VOICES, g.k) && Number.isFinite(g.at) && g.at > nowMs - FRIEND_VOICE_KEEP_MS;
+    f[id] = { off: v.off === true, sent: FRIEND_VOICE_KINDS.filter((k) => Array.isArray(v.sent) && v.sent.includes(k)), got: ok ? { id: g.id, kind: g.k, at: g.at, thanked: g.ty === true } : null };
+  });
+  return { on: raw.on !== false, day: typeof raw.day === 'string' ? raw.day : '', rest: Number.isInteger(raw.rest) ? Math.max(0, Math.min(FRIEND_VOICE_ALL_MAX, raw.rest)) : 0, f };
+};
+const friendsFetchVoices = async (id) => { const { used, value } = await friendsVoiceCall(id, 'friend_voice_list'); return used ? friendsNormalizeVoices(value) : null; };
+// 'sent' | 'dup'(もう送ってある) | 'limit' | 'limit-all' | 'off' | 'gone' | 'error'
+const friendsSendVoice = async (id, otherId, kind, re = null) => {
+  const { used, value } = await friendsVoiceCall(id, 'friend_voice_send', { p_to: otherId, p_kind: kind, p_re: re });
+  return used && ['sent', 'dup', 'limit', 'limit-all', 'off', 'gone'].includes(value) ? value : 'error';
+};
+const friendsSetVoiceAccept = async (id, on) => { const { used, value } = await friendsVoiceCall(id, 'friend_voice_accept', { p_on: on === true }); return used && value === (on === true); };
+// その人の欄に出す中身。left=今日この人へあと何回 / rest=今日はだれかへまだ送れるか。日が変わっていたら、今日の分はまだ無い
+const friendsVoiceView = (voices, otherId, nowMs = Date.now()) => {
+  const row = voices && voices.f ? voices.f[otherId] : null;
+  if (!row) return null;
+  const today = voices.day === friendsVoiceDay(nowMs), sent = today ? row.sent : [], all = today ? voices.rest : FRIEND_VOICE_ALL_MAX;
+  return { off: row.off, sent, left: Math.max(0, Math.min(FRIEND_VOICE_DAY_MAX - sent.length, all)), rest: all > 0, got: row.got && row.got.at > nowMs - FRIEND_VOICE_KEEP_MS ? row.got : null };
+};
+// 送った結果を手元の中身へ写す(次に読むまでのつなぎ)
+const friendsVoiceAfter = (voices, otherId, kind, result, nowMs = Date.now()) => {
+  const row = voices && voices.f ? voices.f[otherId] : null;
+  if (!row || !['sent', 'dup'].includes(result)) return voices;
+  const day = friendsVoiceDay(nowMs), today = voices.day === day, sent = today ? row.sent : [], f = Object.assign(Object.create(null), voices.f);
+  if (!today) Object.keys(f).forEach((id) => { f[id] = { ...f[id], sent: [] }; });
+  f[otherId] = kind === 'thanks' ? { ...f[otherId], got: row.got ? { ...row.got, thanked: true } : null } : { ...f[otherId], sent: sent.includes(kind) ? sent : [...sent, kind] };
+  return { ...voices, day, rest: Math.max(0, (today ? voices.rest : FRIEND_VOICE_ALL_MAX) - (result === 'sent' ? 1 : 0)), f };
+};
+// どこまで見たか { v:1, id, seen:{ [番号]: 最後に見た声の時刻 } }。番号がちがう・壊れている時は作り直す
+const friendsNormalizeVoiceSeen = (raw, id, nowMs = Date.now()) => {
+  const ok = raw && typeof raw === 'object' && raw.v === 1 && raw.id === id && raw.seen && typeof raw.seen === 'object' && !Array.isArray(raw.seen), seen = {};
+  if (ok) Object.keys(raw.seen).filter((k) => friendsSafeId(k) && k !== '__proto__' && Number.isFinite(raw.seen[k]) && raw.seen[k] > nowMs - FRIEND_VOICE_KEEP_MS).slice(0, 200).forEach((k) => { seen[k] = raw.seen[k]; });
+  return { v: 1, id, seen };
+};
+// まだ見ていない声が届いている人
+const friendsUnheard = (voices, seen, nowMs = Date.now()) => (voices && voices.f ? Object.keys(voices.f).filter((id) => { const g = voices.f[id].got; return !!g && g.at > nowMs - FRIEND_VOICE_KEEP_MS && !(seen && seen.seen && seen.seen[id] >= g.at); }) : []);
+// 60 が1つだけ持つ。読むのは、届いた申請を見に行く時(3分ごと)と、フレンドの画面を開いた時・送った後だけ
+const useFriendVoices = (active) => {
+  const [data, setData] = React.useState(null), [seen, setSeen] = React.useState(null);
+  const box = React.useRef({ data: null, seen: null, turn: 0 }); // turn=送った後に、前から読んでいた古い中身で上書きしないための番号
+  const put = (next) => { if (JSON.stringify(next) === JSON.stringify(box.current.data)) return; box.current.data = next; setData(next); };
+  const putSeen = (next) => { box.current.seen = next; setSeen(next); };
+  const refresh = React.useCallback(async () => {
+    if (!active || !friendsVoicesOn()) return;
+    const id = friendsSafeId(await ensureBreederId()), turn = box.current.turn += 1;
+    if (!id) return;
+    if (!box.current.seen || box.current.seen.id !== id) putSeen(friendsNormalizeVoiceSeen(await storeGet(FRIEND_VOICE_SEEN_KEY, null, false), id));
+    const got = await friendsFetchVoices(id);
+    if (got && turn === box.current.turn) put(got);
+  }, [active]);
+  const see = (otherId) => {
+    const now = box.current.seen;
+    if (!now || !friendsUnheard(box.current.data, now).includes(otherId)) return;
+    const next = { ...now, seen: { ...now.seen, [otherId]: box.current.data.f[otherId].got.at } };
+    putSeen(next);
+    Promise.resolve(storeSet(FRIEND_VOICE_SEEN_KEY, next, false)).catch(() => {});
+  };
+  const send = async (otherId, kind, re = null) => {
+    box.current.turn += 1;
+    const result = await friendsSendVoice(await ensureBreederId(), otherId, kind, re);
+    box.current.turn += 1;
+    if (result === 'sent' || result === 'dup') put(friendsVoiceAfter(box.current.data, otherId, kind, result));
+    else if (result !== 'error') refresh();
+    return result;
+  };
+  const accept = async (on) => {
+    box.current.turn += 1;
+    const ok = await friendsSetVoiceAccept(await ensureBreederId(), on);
+    if (ok) { if (box.current.data) put({ ...box.current.data, on }); await refresh(); }
+    return ok;
+  };
+  // 解除・ブロックした相手の声は、次に読むのを待たずに外す
+  const drop = (otherId) => { box.current.turn += 1; if (!box.current.data || !box.current.data.f[otherId]) return; const f = Object.assign(Object.create(null), box.current.data.f); delete f[otherId]; put({ ...box.current.data, f }); };
+  const unheard = active && friendsVoicesOn() ? friendsUnheard(data, seen) : [];
+  return { data: active && friendsVoicesOn() ? data : null, unheard, count: unheard.length, refresh, see, send, accept, drop };
+};
 // 届いている申請の件数(HOME・プロフィールのバッジ用)。通信できない・準備中は 0
 const sbCountIncomingFriendRequests = async (breederIdRaw) => {
   const id = friendsSafeId(breederIdRaw);
