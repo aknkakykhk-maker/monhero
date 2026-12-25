@@ -71,11 +71,13 @@ const beatQuestBoutMoveBase = (sp, tech, foe, look) => {
   if ((beatQuestTechsOf(sp) || []).some((x) => x.name === t)) return [sp, n, false]; const base = foe ? beatQuestFxBaseTech(sp, t) : ''; return base ? [sp, base, false] : [sp, n, false];
 };
 // この1手を舞台で描けるか。描けるなら { ally 味方の技か, sp・name 振り付け, me 味方, foe 敵, mates 一緒に受ける子 … }
+// モッチーが桜もちの形に丸くなる4つ(社長 r1223-735・736)。手に武器を持って出す技(wa:)は、持てる手が要るので全身の版のまま
+const BEAT_QUEST_BOUT_MARU = new Set(['もっちゃん', 'もっさま', 'ローリンモッチ', '超ローリンモッチ'].map((n) => `bq:Mocchi・${n}`)), beatQuestBoutMaru = (mv, id) => (mv && BEAT_QUEST_BOUT_MARU.has(mv[1]) && !/^wa:/.test(String(id || '')) ? [mv[0], `${mv[1]}・丸`, mv[2]] : mv);
 const beatQuestBoutOf = (b, last) => {
   if (!b || !b.foe || !last || (last.k !== 'ally' && last.k !== 'foe') || typeof msxFxEngine !== 'function') return null;
   const o = beatQuestFxOf(b, last), ally = last.k === 'ally', every = !ally && last.target === 'all', up = b.members.map((m, i) => i).filter((i) => b.members[i].hp > 0 && ALL_PLAYER_MONSTERS[b.members[i].sp]);
   const front = every ? (up.includes(1) ? 1 : up[0] || 0) : ally ? last.i : Math.max(0, last.aim | 0), me = b.members[front]; if (!me || !ALL_PLAYER_MONSTERS[me.sp]) return null;
-  const mv = beatQuestBoutMoveOf(o.sp, o.tech, !ally, b.foe.look); if (!mv) return null;
+  const mv0 = beatQuestBoutMoveOf(o.sp, o.tech, !ally, b.foe.look), mv = ally ? beatQuestBoutMaru(mv0, last.id) : mv0; if (!mv) return null;
   // 新しい武器の技は、効果の見え方(39-beat-quest-aura.jsx)を重ねる。とどめは「撃破!」を見せる場面なので重ねない
   const aura = ally && /^wa:/.test(String(last.id || '')) && !beatQuestSceneKo(b, last) ? beatQuestAuraPick((last.fx || []).filter((k) => k !== 'longBuff' || b.members.some((m) => m.hp > 0 && Object.keys(m.ab || {}).length))) : null, /* 延ばす強化が1つも無い時は「延びた」と出さない */ rise = aura && aura.ids.includes('revive') ? Number(b.rv) : -1, rest = aura && aura.team ? up.filter((i) => i !== front).slice(0, 2) : [], side = rest.map((i) => b.members[i]);
   return { ...o, ally, me, techId: last.id, aura, risen: rest.includes(rise) ? `A${rest.indexOf(rise) + 1}` : rise === front ? 'A0' : '', sp: mv[0], name: mv[1], plain: mv[2], foe: b.foe, foeSrc: beatQuestFoeImg(b.foe), guard: ally ? null : beatQuestFoeGuardLv(last), mates: aura ? side : every ? up.filter((i) => i !== front).slice(0, 2).map((i) => b.members[i]) : [], seats: ally ? [] : [front, ...(every ? up.filter((i) => i !== front).slice(0, 2) : [])] };
