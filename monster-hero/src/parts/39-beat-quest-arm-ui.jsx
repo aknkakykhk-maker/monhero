@@ -112,7 +112,7 @@ const BeatQuestArmWindow = ({ st, m, at, boxRef, wide, onClose, onDone, onGrow =
           <tbody>{rows.map(([label, k, good]) => { const d = a && b ? Math.round((b[k] - a[k]) * 10) / 10 : 0; return <tr key={k}><th scope="row">{label}</th><td>{a ? a[k] : '—'}</td><td>{b ? b[k] : '—'}</td><td className={!d || !good ? 'same' : d * good > 0 ? 'gain' : 'loss'}>{d ? `${d > 0 ? '+' : '−'}${Math.abs(d)}` : '—'}</td></tr>; })}</tbody>
         </table> : null}
         {(diff ? [['今', a, cur], ['候補', b, next]] : [['', a, cur]]).map(([label, t, x]) => { const u = typeof beatQuestUqOf === 'function' && beatQuestUqOf(x); return <p key={label || 'one'} className="bqa-role">{label ? `${label}: ` : ''}<b>{t ? t.say : '自分の技で戦う'}</b>{u ? <><br />{u.say}</> : null}</p>; })}
-        {diff && move ? <p className="mhqg-compare-guide" data-beat-quest-arm-move>今は「{from}」が持っている。ここへ移す</p> : null}
+        {diff && move ? <p className="mhqg-compare-guide" data-beat-quest-arm-move>今は「{from}」が持っています。ここへ移します</p> : null}
         {bad ? <p className="mhqg-compare-guide" role="alert">保存できませんでした。もう一度お試しください</p> : null}
       </div>
       <div className="mhqg-compare-actions">

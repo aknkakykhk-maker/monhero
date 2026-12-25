@@ -189,8 +189,8 @@ const BeatQuestLapResult = ({ st, wide = false, onStory }) => {
       {mon ? <img className={won ? 'fell' : 'fell stay'} src={mon.imgUrl || mon.iconUrl || ''} alt="" draggable={false} /> : null}
       <div className="team">{field.map((m, i) => <span key={beatQuestMemberKey(m)} className={`p${i}`}><BeatQuestBody m={m} size={240} /></span>)}</div></div>
     <div className="rt"><div className="mem" data-beat-quest-lap-exp>{field.map((m) => { const l = beatQuestLevelOf(m.exp), up = l.lv > beatQuestLevelOf(m.exp - sum.exp).lv; return <div key={beatQuestMemberKey(m)}><BeatQuestFace m={m} size={36} /><span><b>Lv.{l.lv}{up ? <em>UP</em> : null}</b><u><i style={{ width: `${Math.round(l.into / l.need * 100)}%` }} /></u><small>経験値 <b>+{sum.exp}</b></small></span></div>; })}{sum.exp && sum.fade < 1 ? <p>隊の Lv が、この話より高いので 経験値 −{Math.round((1 - sum.fade) * 100)}%</p> : null}</div>
-      <div className="bd">{list.length || sum.down ? <BeatQuestLapGot run={sum} shared={sum.shared} trip={Number(run.trip) || 0} /> : <p className="bqq-h">手下に勝つと、武器や素材が手に入る</p>}
-        <p className="bqq-h">{won ? `${streak}連勝・次は もらえる物 ${bqqPct(beatQuestLapMul(streak + 1) - 1)}` : sum.down ? 'ここまでにもらった物は、そのまま残る・連勝は0から' : '連勝は0から'}</p>
+      <div className="bd">{list.length || sum.down ? <BeatQuestLapGot run={sum} shared={sum.shared} trip={Number(run.trip) || 0} /> : <p className="bqq-h">手下に勝つと、武器や素材が手に入ります</p>}
+        <p className="bqq-h">{won ? `${streak}連勝・次は もらえる物 ${bqqPct(beatQuestLapMul(streak + 1) - 1)}` : sum.down ? 'ここまでにもらった物は、そのまま残ります・連勝は0から' : '連勝は0から'}</p>
         {run.farmBad ? <p className="bqq-h" role="alert">周回の記録を読み込めず、経験値だけ入りました</p> : null}{bad ? <p className="bqq-h" role="alert">始められませんでした。もう一度お試しください</p> : null}
         <div className="bqq-two"><PlateButton thin data-beat-quest-lap-back onClick={() => { void beatQuestTurnClose(); onStory(no); }}>← 話へ戻る</PlateButton><PlateButton data-beat-quest-lap-again onClick={() => void again()}>もう一回 ▶</PlateButton></div></div></div></div>);
 };
@@ -226,7 +226,7 @@ const BEAT_QUEST_ARM_BAD_NOTE = '武器の記録を読み込めません。手�
 // 隊のだれが持てるか(顔の印)。全員が持てる時は出さない
 const BeatQuestArmUsers = ({ st, form }) => {
   const field = beatQuestFieldParty(st.party, st.starter).members, can = field.filter((m) => beatQuestArmCan(m.sp, form)); if (can.length === field.length) return null;
-  return <p className="users" data-beat-quest-arm-users={can.length}>{can.length ? <>{can.map((m) => <BeatQuestFace key={beatQuestMemberKey(m)} m={m} size={24} />)}が持てる</> : '今の隊では持てない'}</p>;
+  return <p className="users" data-beat-quest-arm-users={can.length}>{can.length ? <>{can.map((m) => <BeatQuestFace key={beatQuestMemberKey(m)} m={m} size={24} />)}が持てる</> : '今の隊では持てません'}</p>;
 };
 // ── 作る(育てる画面の2枚目) ──
 const BEAT_QUEST_MAT_FROM = Object.freeze({ grass: '第1〜3話の手下', note: '第1〜3話のボス', straw: '第4〜6話の手下', vane: '第4〜6話のボス', stone: '第7〜10話の手下', skin: '第7〜9話のボス', rock: '第10話のボス', shard: 'どの戦いでも' });
