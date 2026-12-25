@@ -240,6 +240,7 @@
 | bq61-long-task-tool | ビークエくん61 | claude/beat-quest-long-task-tool-20261225 | 8cc0c95c249c46d2d36f830782259bb319c1540c | 2026-12-25 08:15 | 2026-12-25 08:57 | 保留 | [#10809](https://github.com/aknkakykhk-maker/monhero/pull/10809) | CI 全部成功。道具だけ・ミハリ対象外。マージ係へ渡した【自動: 束 #10813 に入った】 |
 | dye-worker-giveup | オチナイくん5 | claude/dye-worker-giveup-20261225 | 90f88e76e6a92af3aaeb86578f24d683a441d27d | 2026-12-25 08:36 | 2026-12-25 08:57 | 保留 | [#10808](https://github.com/aknkakykhk-maker/monhero/pull/10808) | 染色の裏の作業が返事をしなければ次から頼まない(見た目は変わらない・ミハリ不要・CI全部成功)【自動: 束 #10813 に入った】 |
 | bq61-trip-loops | ビークエくん61 | claude/beat-quest-trip-loops-20261225 | 20ca6ffcaebc90b430b8cc79b6c38a8fdaa66b2a | 2026-12-25 08:37 | 2026-12-25 09:30 | 保留 | [#10811](https://github.com/aknkakykhk-maker/monhero/pull/10811) | CI 全部成功。公開の印は切。写真は窓口 OK 済み。ミハリはマージの後。マージ係へ渡した【自動: 束 #10813 に入った】 |
+| dye-png-worker | オチナイくん5 | claude/dye-png-worker-20261225 | dd0d8f69575721b04214a72a12afcc5f5dabfc21 | 2026-12-25 09:30 | 2026-12-25 09:30 | 準備済み | 未作成 | 染めた絵を固める仕事を裏の作業へ(見た目は変わらない・ミハリ不要) |
 
 ## 12月22日朝の切り替えに備えた控え（コーデックス12）
 
