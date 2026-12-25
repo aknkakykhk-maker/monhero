@@ -1084,7 +1084,7 @@ const getDyeRegionMasks = (baseId, imgUrl, debugPlacement = null) => {
               srcCtx.putImageData(id, 0, 0);
               urls[k] = srcCanvas.toDataURL();
             }, DYE_V2_FALLBACK[baseId]);
-            if (ok && urls.length === regionDefs.length) { resolve(urls); return; }
+            if (ok && urls.length === regionDefs.length) { if (_dyeCrowded()) { srcCanvas.width = srcCanvas.height = 1; img.onload = img.onerror = null; img.src = ''; } /* 描き終えた下書きと、ここで読んだ元の絵を手放す(画面に出ている <img> とは別の物) */ resolve(urls); return; }
             readSrc();
           }
           const exactMask = exactMaskUrl
@@ -1399,7 +1399,7 @@ const _dyeBlobEvict = (promise) => {
 // null を返し、呼ぶ側が今までどおり画面側で作る
 let _dyeRecolorWorker = null;
 // 画面に並んでいる、染めた子の絵の数(DyedMonsterImage が出入りで数える)。多い時だけ、染色の作り方を静かな形へ替える(2026-12-25)
-//   静かな形 = 部位の絵は画面側で作る・裏の作業は1つ・重ねる絵は <img> で1部位ずつ読む(12/14 までの作り)。絵の見た目は同じ
+//   静かな形 = 部位の絵は画面側で作る・裏の作業は1つ・重ねる絵は <img> で読み、1体ずつ順番に焼く。絵の見た目は同じ(目で分からない差だけ)
 //   速い形のままだと、染めた子が多い一覧を下へ送る時に、ブラウザの中で返事待ちのまま画面が答えなくなる事があった
 //   (検査機で、染めた75体を含む150体の一覧が52回中4〜8回・静かな形は0回)。数字と道具: docs/progress/dye-freeze-20261225/README.md
 const DYE_CROWD = 10;
@@ -1891,14 +1891,15 @@ const _bakeDyedLayers = (key, src, layers) => {
       if (typeof document === 'undefined') return null;
       // 速い形: 読んだ絵は ImageBitmap にして描き、描き終えたらその場で手放す(部位の多い子で、ほどいた絵が部位の数だけ同時に残らないように。2026-12-22)
       //   染め絵と型は <img> を通さずに読み(<img> だと、ほどいた絵が ImageBitmap とは別にもう1枚残る)、先の部位も2つまで読んでおく
-      // 静かな形(染めた子がたくさん並んでいる時・_dyeCrowded): <img> で、1部位ずつ順番に読む
-      const fast = DYE_V2_ON && typeof window.createImageBitmap === 'function';
+      // 静かな形(alone。染めた子がたくさん並んでいる時・_dyeCrowded): <img> で、1体ずつ・1部位ずつ順番に読み、描き終えたらすぐ中身を手放す
+      //   <img> の広げた絵は閉じる命令が無いので、同時に広げておく枚数を減らして、メモリの山を低くする(何体も同時に焼くと、体の数だけ重なる)
+      const fast = DYE_V2_ON && typeof window.createImageBitmap === 'function' && !alone;
       const bitmap = async (img) => { if (!fast || !img) return img; try { return await window.createImageBitmap(img); } catch (_) { return img; } };
       const layerArt = async (url) => {
         if (fast && typeof window.fetch === 'function') { try { return await window.createImageBitmap(await (await window.fetch(url)).blob()); } catch (_) { /* 下の読み方で読む */ } }
         return bitmap(await _loadArtImage(url));
       };
-      const letGo = (img) => { try { if (img && img.close) img.close(); } catch (_) { /* 手放せなくても焼いた絵には関係しない */ } };
+      const letGo = (img) => { try { if (img && img.close) img.close(); else if (img && alone) { img.onload = img.onerror = null; img.src = ''; } } catch (_) { /* 手放せなくても焼いた絵には関係しない */ } };
       const base = await bitmap(await _loadArtImage(src));
       if (!base) return null;
       const natW = base.naturalWidth || base.width, natH = base.naturalHeight || base.height;
@@ -1917,7 +1918,7 @@ const _bakeDyedLayers = (key, src, layers) => {
       const list = layers.filter(Boolean), ahead = [];
       for (const [at, l] of list.entries()) {
         const now = ahead.shift() || load(l);
-        while (fast && !alone && ahead.length < 2 && at + 1 + ahead.length < list.length) ahead.push(load(list[at + 1 + ahead.length]));
+        while (fast && ahead.length < 2 && at + 1 + ahead.length < list.length) ahead.push(load(list[at + 1 + ahead.length]));
         const [recolored, mask] = await now;
         if (!recolored || !mask) return null;   // 1枚でも読めなければ焼かない(前の重ね方へ戻す)
         lctx.globalCompositeOperation = 'source-over';
@@ -1932,6 +1933,7 @@ const _bakeDyedLayers = (key, src, layers) => {
         ctx.globalAlpha = 1;
       }
       const blob = await _canvasPng(out);
+      if (alone) layer.width = layer.height = out.width = out.height = 1; // 下書きの面もすぐ手放す
       return blob && window.URL && typeof window.URL.createObjectURL === 'function' ? window.URL.createObjectURL(blob) : null;
     } catch (e) { return null; }
   };
