@@ -3537,6 +3537,9 @@ const createAnimationStyle = () => {
     [data-event-story^="bq_"] [data-story-speaker-row] [data-story-line-box] > span { color: #2c2014 !important; }
     [data-event-story^="bq_"] [data-story-speaker-row] [data-story-line-box] > span:first-child { display: none; } /* 名前は顔の下の札だけ */
     [data-event-story^="bq_"]:not([data-bq0-active]) [data-story-banner]:not([data-story-banner-big]) { background: rgba(38,26,15,.88) !important; border-color: #a98549 !important; border-radius: 8px !important; color: #fff2d3 !important; }
+    /* 背の低い横画面: 地の文が3行でも、札の上のふちが画面の端に付かない */
+    @media (orientation: landscape) and (max-height: 345px) { [data-event-story^="bq_"] [data-story-banner]:not([data-story-banner-big]) { padding-block: 4px; font-size: 16px; line-height: 1.3; } [data-event-story^="bq_"]:has([data-story-banner]) [data-story-bg-frame-label] { visibility: hidden; } }
+    @media (orientation: portrait) and (max-width: 345px) { [data-mh-view-rotation="true"] [data-event-story^="bq_"] [data-story-banner]:not([data-story-banner-big]) { padding-block: 4px; font-size: 16px; line-height: 1.3; } [data-mh-view-rotation="true"] [data-event-story^="bq_"]:has([data-story-banner]) [data-story-bg-frame-label] { visibility: hidden; } }
     /* 地の文だけの行は、空の紙を出さずに板をたたんで、絵を広く見せる */
     [data-event-story^="bq_"]:has([data-story-speaker-row] [data-story-idle]) [data-story-speaker-row], [data-event-story^="bq_"]:not(:has([data-story-speaker])) [data-story-speaker-row] { display: none; }
     [data-event-story^="bq_"][data-story-zones]:has([data-story-speaker-row] [data-story-idle]) [data-story-sheet][data-story-sheet], [data-event-story^="bq_"][data-story-zones]:not([data-bq0-active]):not(:has([data-story-speaker])) [data-story-sheet][data-story-sheet] { height: auto !important; }
