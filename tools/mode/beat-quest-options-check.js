@@ -61,6 +61,9 @@ const serve = () => new Promise((r) => { const s = http.createServer((req, res) 
       await tap('[data-rhythm-mode-options]'); await waitFor(OPT); await back(OPT);
       check('⑥ モード選びから開いたオプションは、モード選びへ戻る', (await waitFor(MODE)) && !(await has(HUB)));
     }
+    // 隊は、始めた人と同じ道(相棒を選ぶ → 仲間が2体入る)で作る。SHOT_PICK で選ぶ子を替える
+    const team = await page.evaluate(async (sp) => { await BEAT_QUEST_STORE.load(); const saved = await beatQuestStarterSave(sp); await beatQuestStarterJoinSave(beatQuestStarterMatesOf(sp)); const s = BEAT_QUEST_STORE.get(); return { offer: beatQuestStarterOffer(), saved, joined: s.starter && s.starter.joined, members: s.party.members.map((m) => m.sp) }; }, process.env.SHOT_PICK || 'Mocchi');
+    console.log('--: 隊', JSON.stringify(team));
     await tap(MODE); check('⓪ 入口が開く', await waitFor('[data-rhythm-hub-gear]'));
     if (await tap('[data-rhythm-hub-intro-ok]')) await page.waitForTimeout(400);
     await page.waitForTimeout(1500); await shot(NAME);
