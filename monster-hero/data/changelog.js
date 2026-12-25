@@ -1852,7 +1852,7 @@ const CHANGELOG = [
       '■技の見せ場',
       '味方とボスの技は、技ごとに動きと当たった時の音が違います。武器の技は、その武器で当てます。',
       '■演奏する曲',
-      '演奏する曲と譜面が、攻撃でも防御でも毎回変わるようになりました。「Monster Hero」「Emerald Rush」「Glass Crown」「Rebellion ～Beyond the Lock～」なども流れます。',
+      '演奏する曲と譜面は、攻撃でも防御でも毎回変わります。「Monster Hero」「Emerald Rush」「Glass Crown」「Rebellion ～Beyond the Lock～」なども流れます。',
       '■EXと合体技',
       'ノーツを叩いてゲージをためると、大技のEXを撃てます。2体か3体でいっしょに撃つと、合体技が見つかります。',
       '■横画面',
