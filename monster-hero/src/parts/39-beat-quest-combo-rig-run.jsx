@@ -3,6 +3,7 @@
 // 1周(ph 0〜1): 後ろ足が着く 0.02 → ける 0.3 → のびて宙に浮く 0.39 → 前足が着く 0.5 → 抜く 0.76 → 縮んで宙に浮く 0.9。前の2本・後ろの2本は、少しだけずれて、ほぼ一緒に動く
 // 使い方: const { run, steps } = beatQuestRunKit(K); run(o, 'Tiger', x, 地面, 高さ, ph, { look, skin, flip, rot, ghost }) / 焼くのは stage の warm に beatQuestRunBake(X, o, 'Tiger', 光)
 //   rider: (場) => … で、背中に子を乗せる。体は胴の向こう側に沈めて描く。{ leg, arm } を返すと、leg は胸の後・頭の前に、arm は頭の後に描く(わき腹の足・毛をつかむ手)。座標は立ち絵(1024四方・左が前)。場.back(0 肩〜1 腰) → [横, 縦, 傾き] が背中の線、場.still は動きをならした背中
+//   nod … 首を回す(正 = 上を向く)/ legs … 決めた足だけ、道の代わりの場所に置く { fore 手前の前足・foreD 奥の前足・hind・hindD: [付け根からの横(前が負), 地面からの高さ, 足先の向き] }。書かなければ走りのまま
 //   高さは body と同じ(立ち絵の背の高さ)。x は胴のまん中。flip: true で右を向く
 const BEAT_QUEST_RUN = Object.freeze({
   Tiger: { ground: 893, cx: 610, S: [452, 640], P: [772, 618], leg: 'fl', legX: [392, 58], legTop: 625, cuff: [688, 726], white: [728, 838], whiteW: 88, chest: [505, 700], neck: [505, 420],
@@ -71,11 +72,11 @@ const beatQuestRunKit = (K) => { const { g } = K, X = K.X;
   // 1周の中の体の形
   const shape = (R, ph) => { const w = (c) => Math.cos((ph - c) * Math.PI * 2), e = w(0.39), up = w(0.17), fl = Math.cos((ph - 0.395) * Math.PI * 4), y = -20 - 26 * fl; return { e, up, fl, S: [R.S[0] - 26 * e, R.S[1] + y - 24 * up + 8 * e], P: [R.P[0] + 46 * e, R.P[1] + y + 26 * up + 6 * e], arch: -34 + 40 * e }; };
   const LEGS = [['hindD', 'hind', 0, -30, -4], ['foreD', 'fore', 0.47, -34, -6], ['hind', 'hind', 0.055, 0, 0], ['fore', 'fore', 0.525, 20, 0]];
-  const run = (o, sp, x, foot, h, ph, { look = 'side', skin = 'im', flip = true, rot = 0, sx = 1, sy = 1, a = 1, lag = 0.09, ghost = 0, rider = null } = {}) => { const R = BEAT_QUEST_RUN[sp]; if (!o || !R || a <= 0) return; ph -= Math.floor(ph); const A = beatQuestRunBake(X, o, sp, skin); if (!A.fore) return;
+  const run = (o, sp, x, foot, h, ph, { look = 'side', skin = 'im', flip = true, rot = 0, sx = 1, sy = 1, a = 1, lag = 0.09, ghost = 0, rider = null, nod = 0, legs = null } = {}) => { const R = BEAT_QUEST_RUN[sp]; if (!o || !R || a <= 0) return; ph -= Math.floor(ph); const A = beatQuestRunBake(X, o, sp, skin); if (!A.fore) return;
     const M = shape(R, ph), Z = shape(R, ph - lag), z = h / X.boxOf(sp)[3], swap = look && sp === 'Tiger' ? beatQuestTigerFace(X, o, skin, look) : {}, list = X.rig(X.bare(o, sp), sp, skin), part = (n) => list.find((p) => p.n === n);
     g.save(); g.globalAlpha *= Math.min(1, a); g.translate(x, foot); g.rotate(rot); g.scale((flip ? -1 : 1) * z * sx, z * sy); g.translate(-R.cx, -R.ground);
     const at = (p, to, r, kx, ky, cv) => { g.save(); g.translate(...to); g.rotate(r); g.scale(kx, ky); g.translate(-p.at[0], -p.at[1]); g.drawImage(cv || p.cv, ...p.b); g.restore(); };
-    const leg = ([cv, F, off, dx, dy], late = 0) => { const f = R[F], [px, py, th] = beatQuestRunAt(F, ph - off - late), b = F === 'fore' ? M.S : M.P; limb(late ? [null, A[cv][1], A[cv][2]] : A[cv], joints(f, b[0] + dx, b[1] + dy, (F === 'fore' ? R.S : R.P)[0] + dx + px, R.ground - 6 + (dy < 0 ? -8 : 0) - py, th)); };
+    const leg = ([cv, F, off, dx, dy], late = 0) => { const f = R[F], [px, py, th] = (legs && legs[cv]) || beatQuestRunAt(F, ph - off - late), b = F === 'fore' ? M.S : M.P; limb(late ? [null, A[cv][1], A[cv][2]] : A[cv], joints(f, b[0] + dx, b[1] + dy, (F === 'fore' ? R.S : R.P)[0] + dx + px, R.ground - 6 + (dy < 0 ? -8 : 0) - py, th)); };
     const tl = part('tail'); at(tl, [M.P[0] + 26 - 12 * M.e, M.P[1] - 52 - 4 * M.e], -0.2 + 0.34 * Z.up - 0.14 * Z.e, 1.04 + 0.05 * Z.e, 0.92, A.tail);
     if (ghost > 0) { g.save(); g.globalAlpha *= ghost; for (const q of LEGS) if (beatQuestRunAt(q[1], ph - q[2])[1] > 30) leg(q, 0.06); g.restore(); } // 振っている足だけ、少し前の形をうすく1枚
     leg(LEGS[0]); leg(LEGS[1]);
@@ -87,7 +88,7 @@ const beatQuestRunKit = (K) => { const { g } = K, X = K.X;
     leg(LEGS[2]); leg(LEGS[3]);
     { const p = A.chest, c = look && swap.body ? A.chestOf(look, swap.body, !!rider) : rider ? A.chestOf('', null, true) : p.cv; g.save(); g.translate(M.S[0] + 40, M.S[1] + 40); g.rotate(-0.05 - 0.06 * M.up); g.scale(0.84, 0.97 - 0.02 * M.e); g.translate(-R.chest[0], -R.chest[1]); g.drawImage(c, ...p.b); g.restore(); }
     if (late && late.leg) { g.save(); late.leg(); g.restore(); }
-    { const N = [M.S[0] + 4 - 18 * M.e, M.S[1] - 232 + 16 * Z.fl], r = -0.05 - 0.12 * Z.up; g.save(); g.translate(...N); g.rotate(r); g.translate(-R.neck[0], -R.neck[1]); for (const [n, s] of [['el', 1], ['er', -1]]) { const p = part(n); at(p, p.at, s * 0.1 * Z.fl + 0.05, 1, 1); } const p = part('head'); g.drawImage(swap.head || p.cv, ...p.b); g.restore(); }
+    { const N = [M.S[0] + 4 - 18 * M.e, M.S[1] - 232 + 16 * Z.fl], r = -0.05 - 0.12 * Z.up + nod; g.save(); g.translate(...N); g.rotate(r); g.translate(-R.neck[0], -R.neck[1]); for (const [n, s] of [['el', 1], ['er', -1]]) { const p = part(n); at(p, p.at, s * 0.1 * Z.fl + 0.05, 1, 1); } const p = part('head'); g.drawImage(swap.head || p.cv, ...p.b); g.restore(); }
     if (late && late.arm) { g.save(); late.arm(); g.restore(); }
     g.restore(); };
   const turn90 = (c) => { const q = document.createElement('canvas'); q.width = c.height; q.height = c.width; const x = q.getContext('2d'); x.translate(q.width, 0); x.rotate(Math.PI / 2); x.drawImage(c, 0, 0); return q; };
