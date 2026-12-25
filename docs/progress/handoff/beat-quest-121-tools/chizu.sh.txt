@@ -1,0 +1,4 @@
+#!/bin/bash
+# chizu.sh 出力名 写し 大きさ…
+L=/tmp/claude-0/s/455197354731/scratchpad; export NODE_PATH=$(npm root -g) SC=$L/kit/chizu.js; n=$1; s=$2; shift 2; cp $L/kit/bq111.js $L/out/snap-$s/tools/mode/; cd $L/out/snap-$s
+for z in "$@"; do while [ "$(jobs -rp | wc -l)" -ge 3 ]; do wait -n; done; o=$L/out/chizu/$n/$z; mkdir -p $o; (timeout 110 node tools/mode/bq111.js --trial --state $L/kit/hozon-10wa-mocchi.json --size $z --out $o --scene chizu > $o/log.txt 2>&1; echo "== $z"; grep -E "chizu|NG|Error" $o/log.txt | cut -c1-260) & done; wait

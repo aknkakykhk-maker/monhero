@@ -1,0 +1,13 @@
+# ba.py 出力 列 幅 題=画像[@切り取り上の割合] … 前後を題つきで並べる
+import sys
+from PIL import Image,ImageDraw,ImageFont
+out,cols=sys.argv[1],int(sys.argv[2]); F=ImageFont.truetype('/usr/share/fonts/opentype/ipafont-gothic/ipag.ttf',22); C=[]
+for a in sys.argv[3:]:
+    t,r=a.split('=',1); f,w,k=(r.split('@')+['1'])[:3]; m=Image.open(f).convert('RGB'); m=m.crop((0,0,m.width,int(m.height*float(k)))); w=int(w); m=m.resize((w,int(m.height*w/m.width)),Image.LANCZOS)
+    c=Image.new('RGB',(w+8,m.height+34),'#222'); ImageDraw.Draw(c).text((6,5),t,font=F,fill='#fde047'); c.paste(m,(4,30)); C.append(c)
+rows=[C[i:i+cols] for i in range(0,len(C),cols)]; W=max(sum(c.width for c in r) for r in rows); H=sum(max(c.height for c in r) for r in rows); o=Image.new('RGB',(W,H),'#222'); y=0
+for r in rows:
+    x=0
+    for c in r: o.paste(c,(x,y)); x+=c.width
+    y+=max(c.height for c in r)
+o.save(out,quality=87); print(out,o.size)

@@ -1,0 +1,10 @@
+// お話の地の文の札。EPS の話のお話を開き、札を1〜3行にして、札の上の端と画面の端の間を測る
+module.exports = ({ OUT, path }) => ({ jinobun: async (h) => {
+  await h.toMap(); await h.wait(800); await h.ev(() => { document.querySelector('[data-beat-quest-story-ep="8"]').click(); }); await h.wait(1200); await h.clear();
+  h.say(await h.ev(() => [...document.querySelectorAll('button')].filter((x) => x.getClientRects().length).map((x) => (x.innerText || '').replace(/\s+/g, ' ')).join('|')));
+  await h.page.screenshot({ path: path.join(OUT, '0.png') });
+  await h.ev(() => { const b = document.querySelector('[data-beat-quest-lap-story],[data-beat-quest-story-read]') || [...document.querySelectorAll('button')].filter((x) => x.getClientRects().length).find((x) => /お話|話を見る|読む/.test(x.innerText)); if (b) b.click(); }); await h.wait(1500);
+  for (let i = 0; i < 40; i++) { const r = await h.ev(() => { const b = document.querySelector('[data-event-story] [data-story-banner]'), s = document.querySelector('[data-event-story]'); if (!s) return null; if (!b) return ''; const B = b.getBoundingClientRect(), g = document.createRange(); g.selectNodeContents(b); const n = new Set([...g.getClientRects()].map((x) => Math.round(x.top))).size, l = document.querySelector('[data-story-bg-frame-label]'); return { t: b.innerText.replace(/\n/g, '/'), top: B.top.toFixed(0), h: B.height.toFixed(0), n, id: s.getAttribute('data-event-story'), label: l ? l.getBoundingClientRect().bottom.toFixed(0) : '-' }; });
+    if (r === null) break; if (r) { await h.wait(900); const f = await h.ev(() => { const B = document.querySelector('[data-event-story] [data-story-banner]').getBoundingClientRect(); return `上の空き${B.top.toFixed(0)} 高さ${B.height.toFixed(0)}`; }); h.say(`${r.id} ${i} ${r.n}行 ${f} 題札の下${r.label} 「${r.t}」`); await h.page.screenshot({ path: path.join(OUT, `b${String(i).padStart(2, '0')}.png`) }); }
+    await h.ev(() => { const b = [...document.querySelectorAll('[data-event-story] button')].filter((x) => x.getClientRects().length).find((x) => /次へ|つぎ/.test(x.innerText)); if (b) b.click(); }); await h.wait(450); }
+} });
