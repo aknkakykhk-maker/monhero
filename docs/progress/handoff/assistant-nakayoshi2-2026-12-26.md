@@ -29,9 +29,15 @@
 - 枝を `--depth=1` で取ったまま `merge-main.js`: 共通の祖先が無くて止まる(この枝だけ `--depth=60` で取り直した)
 - `merge-main.js` は2分以上かかる。裏で回す
 
+## 検査の結果(81af8adef)
+
+- `run-checks.js --changed`: 475本中 474本 OK。赤は `life-fullbody-edge-check.js` の1本だけ(社長の OK 待ち)
+- `visual-compare-check.js`: 39画面・違い 0。きゅうこの新しい絵が、この39画面のどれかに写っているかは確かめていない
+- 更新履歴の文は窓口の了解済み: 題「きゅうこの絵の、欠けやちぎれを直しました」/ 本文「きゅうこのふだんの服の絵で、袖やフリルの欠け・髪の毛先のちぎれ・ふちの白い点が見えていたのを、全部の表情で直しました。」
+
 ## 残り(次の1手)
 
 1. 社長の OK が届いたら、`tools/assistant/life-fullbody-edge-check.js` の `COMPLETE_SHA256` の `kyuko*` 9行を新しい値にし、台帳の番号をすぐ上に書く(**OK の前に書かない**。それまでこの検査は赤で正しい)
-2. 更新履歴1件(細かい直し・`minor:true`・`group:'assistant'`)。文は窓口に見てもらう
+2. 更新履歴1件(細かい直し・`minor:true`・`group:'assistant'`)。文は上の物
 3. `node tools/run-checks.js --changed` → PR(`ci-turn push`)→ マージ係
 4. OK が出ず直しになったら、`spec.py` を直して make → install をやり直す
