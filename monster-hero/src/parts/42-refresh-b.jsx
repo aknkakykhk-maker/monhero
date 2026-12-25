@@ -39,7 +39,7 @@ const useRfbSmall = (src, px) => {
 };
 const RfbArt = ({ src, maxHeight = 120, className = '' }) => { const url = useRfbSmall(src, maxHeight); return url ? <img className={className} src={url} alt="" draggable={false} style={monsterArtStyle(src, undefined, className)}/> : null; }; // 体の真ん中は元の絵の道で引く(縮めた写しの道では引けない)
 // 助手の顔(AssistantFace と同じ形。小さい写しで出す)・プロフィールの丸い絵(ProfileAvatar へ小さい写しを渡す)
-const RfbFace = ({ who, size, expression = 'happy' }) => <span className="rfb-aface" style={{ width: size, height: size, borderColor: who.accent }} aria-hidden="true"><RfbArt src={assistantFaceSrc(who, expression)} maxHeight={size}/></span>;
+const RfbFace = ({ who, size, expression = 'happy' }) => <span className="rfb-aface" data-face-bg={who.imagePrefix} style={{ width: size, height: size, borderColor: who.accent }} aria-hidden="true"><RfbArt src={assistantFaceSrc(who, expression)} maxHeight={size}/></span>;
 const RfbAvatar = ({ src, px, ...rest }) => { const url = useRfbSmall(src, px); return src && !url ? <span className={rest.className}/> : <ProfileAvatar src={url || src} {...rest}/>; };
 // 受け取りの石の札(44-reward-fx.jsx)が出ている間は true。消えかけの札と、後ろの字が重ならないようにする
 const useRewardCardShowing = () => {
