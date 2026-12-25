@@ -36,7 +36,7 @@ const beatQuestAutoDo = async (techId = '') => {
   let acted = false;
   await BEAT_QUEST_STORE.update((s) => {
     if (!s.battle || s.battle.over || !s.battle.run || !s.battle.run.lap || !beatQuestTurnNow(s.battle)) return null;
-    acted = true; return beatQuestTurnResolve(s, beatQuestRunSettle(beatQuestAutoTurn(s.battle, techId)));
+    acted = true; return beatQuestTurnResolve(s, beatQuestRunSettle(beatQuestTripAuto(beatQuestAutoTurn(s.battle, techId))));
   });
   if (acted) beatQuestTurnAfter(); return acted;
 };
@@ -133,7 +133,8 @@ const BeatQuestQuickNote = ({ b, log, ms, onDone }) => {
 };
 // 手に入れた物(武器の品名・素材・かけら・チケット)
 //   防具かアクセが混ざった時(mix)は、名前が長いので、落ちた品を1段に2つ・素材を3つ並べる
-const BeatQuestLapGot = ({ run, shared = 0 }) => (<ul className={`bqq-got${(run.farmGot || []).some((x) => x.base) ? ' mix' : ''}`} data-beat-quest-lap-got>
+const BeatQuestLapGot = ({ run, shared = 0, trip = 0 }) => (<ul className={`bqq-got${(run.farmGot || []).some((x) => x.base) ? ' mix' : ''}`} data-beat-quest-lap-got>
+  {trip ? <li data-beat-quest-trip={trip}><img src={BEAT_QUEST_TRIP_ART} alt="" draggable={false} /><b>{trip}周ぶん</b><span>遠征</span></li> : null}
   {(run.farmGot || []).map((w) => <li key={w.uid} className={`it bqf-${w.rarity}`}><img src={beatQuestLootArt(w)} alt="" draggable={false} /><b>{beatQuestLootName(w)}</b><span>{beatQuestLootKind(w)}・{BEAT_QUEST_RARITY_BY_ID[w.rarity].name}{beatQuestLootFate(w)}</span></li>)}
   {Object.entries(run.farmMats || {}).filter(([id]) => BEAT_QUEST_MATS[id]).map(([id, n]) => <li key={id}>{bqqMatImg(id)}<b>×{n}</b><span>{BEAT_QUEST_MATS[id]}</span></li>)}
   {run.farmShard ? <li>{BQG_SHARD}<b>×{run.farmShard}</b><span>かけら</span></li> : null}
@@ -187,7 +188,7 @@ const BeatQuestLapResult = ({ st, wide = false, onStory }) => {
       {mon ? <img className={won ? 'fell' : 'fell stay'} src={mon.imgUrl || mon.iconUrl || ''} alt="" draggable={false} /> : null}
       <div className="team">{field.map((m, i) => <span key={beatQuestMemberKey(m)} className={`p${i}`}><BeatQuestBody m={m} size={240} /></span>)}</div></div>
     <div className="rt"><div className="mem" data-beat-quest-lap-exp>{field.map((m) => { const l = beatQuestLevelOf(m.exp), up = l.lv > beatQuestLevelOf(m.exp - sum.exp).lv; return <div key={beatQuestMemberKey(m)}><BeatQuestFace m={m} size={36} /><span><b>Lv.{l.lv}{up ? <em>UP</em> : null}</b><u><i style={{ width: `${Math.round(l.into / l.need * 100)}%` }} /></u><small>経験値 <b>+{sum.exp}</b></small></span></div>; })}{sum.exp && sum.fade < 1 ? <p>隊の Lv が、この話より高いので 経験値 −{Math.round((1 - sum.fade) * 100)}%</p> : null}</div>
-      <div className="bd">{list.length || sum.down ? <BeatQuestLapGot run={sum} shared={sum.shared} /> : <p className="bqq-h">手下に勝つと、武器や素材が手に入る</p>}
+      <div className="bd">{list.length || sum.down ? <BeatQuestLapGot run={sum} shared={sum.shared} trip={Number(run.trip) || 0} /> : <p className="bqq-h">手下に勝つと、武器や素材が手に入る</p>}
         <p className="bqq-h">{won ? `${streak}連勝・次は もらえる物 ${bqqPct(beatQuestLapMul(streak + 1) - 1)}` : sum.down ? 'ここまでにもらった物は、そのまま残る・連勝は0から' : '連勝は0から'}</p>
         {run.farmBad ? <p className="bqq-h" role="alert">周回の記録を読み込めず、経験値だけ入りました</p> : null}{bad ? <p className="bqq-h" role="alert">始められませんでした。もう一度お試しください</p> : null}
         <div className="bqq-two"><PlateButton thin data-beat-quest-lap-back onClick={() => { void beatQuestTurnClose(); onStory(no); }}>← 話へ戻る</PlateButton><PlateButton data-beat-quest-lap-again onClick={() => void again()}>もう一回 ▶</PlateButton></div></div></div></div>);

@@ -80,9 +80,14 @@ const beatQuestAuraKit = (() => {
   };
   // 火花・粒: 出て、落ちる(g > 0)か昇る(g < 0)
   const motes = (c, q, n, o) => { if (q < 0) return; for (let i = 0; i < n; i++) { const L = (o.life || 700) * (0.6 + 0.7 * H(i * 5 + (o.sd || 0))), u = (q - H(i * 9 + (o.sd || 0)) * (o.lag || 0)) / L; if (u <= 0 || u >= 1) continue; const a = (o.an == null ? -Math.PI / 2 : o.an) + (H(i * 3 + (o.sd || 0)) - 0.5) * (o.sp == null ? TAU : o.sp), R = o.v * (0.35 + 0.8 * H(i * 7)) * msxO3(u), e = Math.sqrt(H(i * 17 + 2)), x = o.x + (H(i * 11 + 1) - 0.5) * (o.w || 0) + Math.cos(a) * (R + e * (o.rx || 0)), y = o.y + Math.sin(a) * (R + e * (o.ry || 0)) + (o.g || 0) * u * u; msxPic(c, Array.isArray(o.k) ? o.k[i % o.k.length] : o.k, x, y, o.s * (0.5 + 0.8 * H(i * 13)) * (1 - msxPr(u, 0.6, 0.4)), msxCl((1 - u) * 2.5), o.spin ? (H(i) - 0.5) * o.spin * u * TAU : o.r || 0, o.flip ? Math.cos(u * 9 + i) || 0.1 : 1, 1, Array.isArray(o.c) ? o.c[i % o.c.length] : o.c || ''); } };
-  // 短い字: 大きく出て、弾んで止まる
-  const word = (c, id, x, y, h, q, end) => { if (q < 0 || q > end) return; const o = 1 - msxPr(q, end - 200, 200), z = q < 90 ? msxLp(2.3, 0.88, msxCl(q / 90)) : msxLp(0.88, 1, msxBk((q - 90) / 150)); msxPic(c, `aqW${id}`, x, y - 8 * msxO3(q / 900), h * z, Math.min(1, q / 50) * o); };
-  return { H, TAU, add, hold, gather, burst, motes, word };
+  // 短い字: 大きく出て、弾んで止まる。see … いま画面に見えている [左, 右, 下] の端(寄ったカメラの中の値)。大きく出た瞬間も、字の全部をその中に収める
+  const word = (c, id, x, y, h, q, end, see) => {
+    if (q < 0 || q > end) return; const m = MSX_FX_TEX[`aqW${id}`], o = 1 - msxPr(q, end - 200, 200), z = q < 90 ? msxLp(2.3, 0.88, msxCl(q / 90)) : msxLp(0.88, 1, msxBk((q - 90) / 150));
+    const H1 = Math.min(h * z, (see[1] - see[0]) * m[1] / m[0]), half = H1 * m[0] / m[1] / 2; msxPic(c, `aqW${id}`, Math.max(see[0] + half, Math.min(see[1] - half, x)), Math.min(see[2] - H1 / 2, y) - 8 * msxO3(q / 900), H1, Math.min(1, q / 50) * o);
+  };
+  // 舞台のカメラ { z 寄り, tx, ty ずれ } で見えている [左, 右, 下] の端。pad … 端から空ける幅 / under … 下に続く字のために空ける高さ(字が2つの時、低い画面で重ならないように)
+  const seen = (W, H0, eye, pad, under = 0) => { const { z, tx, ty } = eye || { z: 1, tx: 0, ty: 0 }; return [(pad - tx) / z, (W - pad - tx) / z, (H0 - pad - ty) / z - under]; };
+  return { H, TAU, add, hold, gather, burst, motes, word, seen };
 })();
 // ---- 効果4つ ----
 // 1つの効果 = { hold 決まる瞬間, stop 止める長さ, team 味方へ向くか, tex, cam, back, front, pose }。V の中身は舞台の layerView
@@ -238,7 +243,7 @@ const beatQuestAuraOf = (list, short = false, risen = '', hue = '') => {
     front(c, V0) {
       const V = view(V0);
       each(c, V, (X, o, q, i) => X.front(c, o, q, V, i));
-      L.forEach(({ id, K: X }, n) => { const q = V.q - (X.crack || X.at) - X.stop - 60, T = who(X, V).map((m) => V.at(m)), x = X.team ? T.reduce((s, o) => s + o.x, 0) / T.length : T[0].x, y = X.team ? V.G + T[0].h * 0.24 : V.G + Math.min(26, T[0].h * 0.2); const h = Math.min(44, T[0].h * 0.34), m = MSX_FX_TEX[`aqW${id}`], half = h * m[0] / m[1] / 2 + 14; K.word(c, id, Math.max(half, Math.min(V.W - half, x)), y + n * 30, h, q, X.end - X.at - 60); });
+      L.forEach(({ id, K: X }, n) => { const q = V.q - (X.crack || X.at) - X.stop - 60, T = who(X, V).map((m) => V.at(m)), x = X.team ? T.reduce((s, o) => s + o.x, 0) / T.length : T[0].x, y = X.team ? V.G + T[0].h * 0.24 : V.G + Math.min(26, T[0].h * 0.2); K.word(c, id, x, y + n * 30, Math.min(44, T[0].h * 0.34), q, X.end - X.at - 60, K.seen(V.W, V.H, V.eye, 8, (L.length - 1 - n) * 30)); });
     },
   };
 };
