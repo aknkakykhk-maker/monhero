@@ -215,8 +215,15 @@ const TacticsClearTotals = ({ dmg, dmgPending, guard, guardPending, rows, open, 
   </div>);
 
 // カードの名前の折り方。表にある名前は表のとおり、5字からは「の」の前か後で2行に(「ドラの/緑膝」「みゃる/の薬」)、ほかは battleCardNameLines
+// この札だけの折る所(|)。下の決まりに任せると言葉の途中で折れる名前と、「の」だけが行の頭に来る名前(2026-12-26)
+const TACTICS_CLEAR_NAME_BREAKS = Object.freeze(Object.fromEntries(['ドリル|コンビネーション', 'コンビネーション', 'スプラッシュ', '風花よ|宵を斬り裂け', '霜華よ|我が刃となれ', '冬虹よ|夜空に架かれ',
+  '目醒めよ|氷棺の花', '聖夜の花鐘よ|雪天に鳴れ', '終わらぬ冬よ|万花に還れ', '花束よ|誓いの剣と成れ', 'ももすけの|おねだり', 'ももすけの|だだこね', 'ももすけの|独り占め', 'ソラシドの|無人運転']
+  .map((n) => [n.replace('|', ''), Object.freeze(n.split('|'))])));
 const tacticsClearNameLines = (name) => {
+  if (Object.prototype.hasOwnProperty.call(TACTICS_CLEAR_NAME_BREAKS, String(name))) return TACTICS_CLEAR_NAME_BREAKS[name];
   const text = String(name || ''), fixed = Object.prototype.hasOwnProperty.call(BATTLE_CARD_NAME_BREAKS, text) ? BATTLE_CARD_NAME_BREAKS[text].split('|') : null, n = [...text].length, no = text.indexOf('の');
+  // 3行に分ける名前(クラシックの札の形)は、この札では2行に組み直す。3行だと縦320で絵に重なる(2026-12-26)
+  if (fixed && fixed.length === 3) { const a = [fixed[0] + fixed[1], fixed[2]], b = [fixed[0], fixed[1] + fixed[2]], w = (l) => Math.max(...l.map((x) => [...x].length)); return w(a) <= w(b) ? a : b; }
   if (fixed && fixed.length > 1) return fixed;
   if (n <= 4) return [text];
   if (no > 0 && n <= 8) return n - no - 1 >= 2 ? [text.slice(0, no + 1), text.slice(no + 1)] : [text.slice(0, no), text.slice(no)];
@@ -225,6 +232,8 @@ const tacticsClearNameLines = (name) => {
   const cut = text.match(/^(.{2,}?)(バン|レイ|ベル|キック|パンチ|サンダー|ラッシュ)$/) || text.match(/^([ァ-ヶー]{2,})([^ァ-ヶー]{2,})$/) || text.match(/^([^ァ-ヶー]{2,})([ァ-ヶー]{2,})$/); // 「デュアル/バン」「エッジ/もんた」
   return cut ? [cut[1], cut[2]] : lines;
 };
+// 技名の帯に渡す、いちばん長い行の字数(字の大きさ --n と、横幅を縮める印 data-name-len)
+const tacticsClearNameSize = (name) => { const n = Math.max(...tacticsClearNameLines(name).map((l) => [...l].length)); return { 'data-name-len': n, style: { '--n': n } }; };
 const TacticsClearTip = ({ id, onClose }) => (
   <div data-tactics-clear-tip={id} className="tc-tip"><AssistantFace who={assistantById('mua')} size={32} accent="#f472b6"/><p>{id === 'skill' ? <>カードの下のボタンで<br/>ほかの技に替えられるよ</> : id === 'ex' ? <>金色の「EX」は使える印<br/>そのモンスターを押してね</> : <>並びが新しくなったよ<br/>左から零・近・中・遠！</>}</p><button type="button" onClick={onClose} aria-label="この知らせを閉じる">×</button></div>);
 
@@ -362,6 +371,9 @@ ${TC} [data-hand-card] .mh-card-art-roman{top:3px;left:auto;right:0;transform:no
 ${TC} [data-hand-card][data-card-art]>[data-decoration]+div{left:0;right:0;top:43%;bottom:0;display:block}
 ${TC} [data-hand-card] [data-card-name]{position:absolute;left:0;right:0;top:1px;bottom:44px;height:auto!important;min-height:0;display:flex!important;align-items:center;justify-content:center;container-type:normal!important}
 ${TC} [data-hand-card] [data-card-name-band]{display:block!important;margin:0!important;padding:0!important;max-width:100%!important;background:none!important;overflow:visible!important;font:900 14px/1.12 'Hiragino Kaku Gothic ProN','Noto Sans JP',system-ui,sans-serif!important;letter-spacing:-.03em!important;text-shadow:0 0 3px #000,0 0 3px #000,0 1px 2px #000!important;white-space:nowrap!important;font-size:max(10px,min(14px,calc(76cqw/var(--n,4))))!important}
+/* 1行の字数が多く、最小の字(10px)では札に入らないか隣の札の名前とくっつく時だけ、横幅を縮める(字の高さはそのまま) */
+${TC} [data-hand-card] [data-card-name-band]:is([data-name-len="6"],[data-name-len="7"],[data-name-len="8"]){max-width:none!important;transform:scaleX(var(--sq,1))}${TC} [data-hand-card] [data-card-name-band][data-name-len="7"]{--sq:.9}${TC} [data-hand-card] [data-card-name-band][data-name-len="8"]{--sq:.8}
+@media(max-width:359px){${TC} [data-hand-card] [data-card-name-band][data-name-len="6"]{--sq:.86}${TC} [data-hand-card] [data-card-name-band][data-name-len="7"]{--sq:.75}${TC} [data-hand-card] [data-card-name-band][data-name-len="8"]{--sq:.67}}
 .tc-kind{position:absolute;left:0;right:0;top:-13px;text-align:center;font-size:11px;font-weight:900;line-height:13px;color:#ffe9b8;text-shadow:0 0 3px #000,0 1px 2px #000;pointer-events:none}.tc-kind.is-foot{top:auto;left:5px;right:5px;bottom:12%;height:20px;border-radius:6px;background:#160e0bdb;color:#fff6e2;line-height:20px;letter-spacing:-.03em;white-space:nowrap}
 ${TC} .tc-strip.tc-strip{position:absolute;left:0;right:0;bottom:0;height:44px!important;min-height:0;padding:0;border:0;display:flex;align-items:center;justify-content:center;text-shadow:none!important}${TC} .tc-strip.tc-strip::after{display:none}
 .tc-strip>i{display:flex;align-items:center;justify-content:center;width:100%;height:34px;border-radius:9px;background:linear-gradient(#f3e3bd,#b89a5e);box-shadow:0 0 0 1.5px #0a0d0c,0 3px 0 1.5px #4a3412;color:#2a1a06;font-style:normal;font-size:12px;font-weight:900;white-space:nowrap}.tc-strip:active>i{transform:translateY(2px)}
