@@ -3175,6 +3175,7 @@ function MonsterHeroGame() {
   const friendLatestRef = useRef({});
   const friendPublishRef = useRef(0);
   const friendPublishDeferredRef = useRef(false);
+  const friendSendingRef = useRef(null);   // 送っている途中の1回(「見せる」の切り替えが、前の中身に後から上書きされないように待つ)
   const publishFriendProfile = useCallback(async () => {
     if (!friendsActive) return;
     if (friendsSongPlaying()) { friendPublishDeferredRef.current = true; return; }
@@ -3202,11 +3203,13 @@ function MonsterHeroGame() {
     // していることの中身(曲・WAVE・遠征の顔ぶれ)。r1223-594
     let now = null;
     try { now = latest.nowOf(); } catch (error) { now = null; }
-    await sbUpsertFriendProfile(id, friendsBuildSummary({
+    const sending = sbUpsertFriendProfile(id, friendsBuildSummary({
       place: friendsPlaceOfScreen(latest.gameState), masuMons: latest.masuMons,
       favoriteMasuId: latest.favoriteMasuId, playtime: playtimeRef.current,
       message: latest.profileMessage, records, auto, show, now,
     }));
+    friendSendingRef.current = sending;
+    await sending;
     // 端末ごとのプレイ時間(2台で遊ぶ人の合計を出すため)。表がまだ無ければ何もしない
     await sbUpsertFriendPlaytimeDevice(id, playtimeDeviceRef.current);
   }, [friendsActive]);
@@ -3237,6 +3240,14 @@ function MonsterHeroGame() {
     const timer = setTimeout(publishFriendProfile, wait);
     return () => clearTimeout(timer);
   }, [friendsActive, gameState, masuMons, favoriteMasuId, profileMessage, publishFriendProfile, friendSpotTick]);
+  // 「いまの状態をフレンドに見せる」を切り替えたら、すぐ1回送る(34-friends-api の friendsSetPresenceShow)
+  useEffect(() => {
+    if (!friendsActive || typeof window === 'undefined') return undefined;
+    let timer = null;
+    const onShow = () => { clearTimeout(timer); timer = setTimeout(async () => { try { await friendSendingRef.current; } catch (error) { /* 前の1回が失敗していても送る */ } publishFriendProfile(); }, FRIEND_PUBLISH_SHOW_MS); };
+    window.addEventListener('mh-friend-show', onShow);
+    return () => { clearTimeout(timer); window.removeEventListener('mh-friend-show', onShow); };
+  }, [friendsActive, publishFriendProfile]);
   // 曲が鳴っていて送らなかった分は、曲が終わってから送る(結果の画面が出そろうまで少し待つ)
   useEffect(() => {
     if (!friendsActive || typeof window === 'undefined') return undefined;
@@ -4652,10 +4663,34 @@ function MonsterHeroGame() {
     setRhythmEventDivision(prev => ({ ...prev, history: divisionId }));
     loadRhythmEventRanking('history', divisionId, entry);
   };
+  // フレンドの一覧の札(観戦・参加・遊ぶ)で、その遊びへ飛ぶ(r1223-679・687)。飛べない時は理由の文を返す。
+  //   どれも、もうある入口と同じ道を通る(裏の周回は、その入口と同じ扱い)。入れなかった時は FriendJumpGuard がフレンドの画面へ戻す
+  const [friendJump, setFriendJump] = useState(null);
+  const [friendArrive, setFriendArrive] = useState(null);
+  const jumpToFriend = async (jump, id) => {
+    setFriendArrive(null);
+    if (jump.kind === 'cardWatch') {
+      if (!cardBattleEntryVisible || !cardPvpOpen()) return 'いまは観戦できません';
+      if (CARD_PVP.get().phase !== 'idle') return '自分の対戦の部屋を出てから、観戦してください';
+      // スターターをまだ受け取っていない人には「観戦」を出さない(75)。念のため、ここでも飛ばさない(スターターえらびが出てしまう)
+      if (!cardNormalizeStarter(await storeGet(CARD_SAVE_KEYS.starter, null))) return 'MFバトルカードのスターターを受け取ると、観戦できます';
+      CARD_WATCH.watch(jump.live, jump.side); CARD_PVP_BACK.request(); setFriendJump({ kind: jump.kind, id }); setCardOrigin('friends'); setGameState('CARD_TOP'); return '';
+    }
+    if (jump.kind === 'success') { MSX_HOME_OPEN.at = Date.now(); setGameState('HOME'); return ''; }
+    if (jump.kind === 'battle') { openBattleSystemSelect(); return ''; }
+    if (!RHYTHM_MODE_PUBLIC_RELEASE) return 'いまは入れません';
+    if (jump.kind === 'song') { await openRhythmDemo({ to: 'RHYTHM_DEMO_HOME' }); setRhythmSelectedSongId(jump.song); setRhythmSelectedDifficultyId(rhythmRankAllJumpDifficulty(jump.diff)); return ''; }
+    if (RHYTHM_MULTI.view()) return '自分の部屋を出てから、もう1度押してください';
+    const left = jump.kind === 'beatJoin' ? await rhythmMultiPenaltyLeftMs() : 0;
+    if (left > 0) return `途中でやめたため、あと${Math.ceil(left / 60000)}分は公開ルームに入れません`;
+    mhBeatFriendJump(jump.kind === 'beatJoin' ? 'join' : 'watch', jump.code); setFriendJump({ kind: jump.kind, id });
+    await openRhythmDemo({ to: 'RHYTHM_MODE_SELECT' }); return '';
+  };
   // フレンド画面を開く。ランキングの名前から申請するときは、相手(target)を渡す
   const openFriends = (target) => {
     if (RELEASE_FLAGS.friends !== true) return;
     setFriendsTarget(target || null);
+    setFriendArrive(null);
     setGameState('FRIENDS');
   };
   // ランキングの名前(アイコン)をタップしたとき。相手のIDが分かる行だけ申請の確認を出す
@@ -25052,17 +25087,21 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
         {/* フレンド: 一覧・申請・コードでの追加・プロフィール閲覧。状態はサーバーが持ち、保存データには触れない */}
         {gameState==='FRIENDS'&&RELEASE_FLAGS.friends===true&&(
           <FriendsScreen
+            onJump={jumpToFriend}
+            arrive={friendArrive}
+            onArrived={()=>setFriendArrive(null)}
             resolveIconUrl={resolveIconUrl}
             target={friendsTarget}
             onTargetHandled={()=>setFriendsTarget(null)}
             requestCount={friendRequestInfo.count}
             onIncomingCount={(count)=>setFriendRequestInfo(prev=>prev.count===count?prev:({...prev,count}))}
             onOpenMonsterDetail={setRankingMonsterDetail}
-            onBack={()=>setGameState('PROFILE')}
+            onBack={()=>{setFriendArrive(null);setGameState('PROFILE');}}
             onCardShareGo={(intent)=>{if(typeof cardShareIntentSet==='function')cardShareIntentSet(intent);setCardOrigin('friends');setGameState('CARD_TOP');}}
           />
         )}
 
+        {friendJump&&<FriendJumpGuard jump={friendJump} screen={gameState} onDone={()=>setFriendJump(null)} onFail={(text)=>{setFriendArrive({id:friendJump.id,text});setFriendJump(null);setGameState('FRIENDS');}}/>}
         {gameState==='FRIENDS'&&RELEASE_FLAGS.friends===true&&<HomeRefreshNav className="is-portrait-only" onNavigate={onHomeRefreshNavigate}/>}
 
         {/* BREEDER MARKET */}

@@ -251,6 +251,7 @@ const beatQuestArmBegin = (st, party, equip, carry) => {
     const kind = (Number(m.wise) || 0) > (Number(m.pow) || 0) ? 'wise' : 'pow';
     const wt = beatQuestArmsOf(equip.armWield, equip.arms, key, equip.armSlots || 1).map((w) => beatQuestArmTech(w, m.sp)).filter(Boolean).map((t) => ({ ...(typeof beatQuestGcTech === 'function' ? beatQuestGcTech(t, m.fx) : t), kind }));
     m.wt = Object.fromEntries(wt.map((t) => [t.id, t]));
+    if (typeof BEAT_QUEST_WIELD === 'object') BEAT_QUEST_WIELD.begin(m, beatQuestArmsOf(equip.armWield, equip.arms, key, equip.armSlots || 1)); // 手に持つ見た目だけ
     // 空いた枠は、その子の自分の技で埋まる(武器0本でも遊べる)
     m.techs = [...wt.map((t) => t.id), ...m.techs.filter((id) => !/^w[qa]:/.test(id)).slice(0, 2)].slice(0, BEAT_QUEST_ARM_SLOTS);
     beatQuestExBegin(m, c, st.foe.kind === 'boss');

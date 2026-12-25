@@ -107,6 +107,13 @@ for(const [n,key,a,z] of [[1,'close_to_your_heart_alt',181,190],[2,'melo_erfolg_
   const on=i=>sound.at(sound.score[n],i)[1]===key;
   assert(!on(a-1) && on(a) && on(Math.min(z,book[n-1][1].length)-1) && (z>=book[n-1][1].length || !on(z)),n+'話'+a+' の曲');
 }
+// 1回だけ流す歌(第7話の歌の本番・r1223-696)は、その場面だけ。続けて同じ曲を頼まず、次の場面は曲なしから始まる
+for(const [n,key,a,z] of [[7,'melo_dear_santa_short',122,156]]){
+  book[n-1][1].forEach((_,i)=>assert.equal(sound.at(sound.score[n],i)[1]===key,i>=a && i<z,n+'話'+i+' の歌'));
+  const [,head,once]=sound.tune[key];
+  assert(once && head<once.end-once.fade && once.lift[1]<once.lift[2] && once.lift[2]<once.end-once.fade && once.out>0 && once.under>8,key+' の決め');
+}
+for(const [key,row] of Object.entries(sound.tune)) if(row[2]) assert.equal(Object.values(sound.score).flat().filter(r=>r[1]===key).length,1,key+' は1か所だけ');
 // 曲の途中で大きくしていく所: 1段落で変えるのは 3dB まで・最後は元の大きさ・その間ずっと同じ曲
 for(const [n,rows] of Object.entries(sound.swell)){
   assert.equal(rows.at(-1)[1],0); const key=sound.at(sound.score[n],rows[0][0])[1];
