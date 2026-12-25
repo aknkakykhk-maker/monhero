@@ -1,0 +1,5 @@
+このリンクの頼み文を開いて、``` で囲んだ中を全部読み、そのとおりに背景画を描いてください。
+https://github.com/aknkakykhk-maker/monhero/blob/claude/beat-quest-bg-ch1-request-20261226/docs/progress/beat-quest-bg-ch1-2026-12-26/REQUEST.md
+まず1番(風車の丘)を1枚だけ描いて、リポジトリ aknkakykhk-maker/monhero の art/inbox ブランチの、頼み文に書いた置き場所へ PNG でコミットしてください。
+main や、ほかのブランチへは入れないでください。リンクや手本の絵が開けなかったら、描き始めずに教えてください。
+1番を置いたら止まって、コミットのリンクを見せてください。私が「次へ」と言ったら、残りを番号の順に描いてください。
