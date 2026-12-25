@@ -1,0 +1,26 @@
+from PIL import Image,ImageDraw,ImageFont
+import re
+ft=lambda n:ImageFont.truetype('/usr/share/fonts/truetype/wqy/wqy-zenhei.ttc',n)
+K='/tmp/claude-0/s/451919837990/scratchpad/k/';G='#6b8f5a';w,h=598,478
+M=Image.new('RGB',(w*3+12,(h+50)*3),'#1b1b22');g=ImageDraw.Draw(M)
+def put(im,c,r,t):
+    x,y=c*(w+6),r*(h+50);g.text((x+12,y+8),t,font=ft(28),fill='#ffe25c');M.paste(im,(x,y+46))
+z=.46;o=Image.open('/home/user/monhero/monster-hero/images/monsters/tiger.PNG').convert('RGBA').crop((240,140,1010,910));c=Image.new('RGB',(w,h),G);x=o.resize((int(770*z*1.1),int(770*z*1.1)),Image.LANCZOS);c.paste(x,(110,h-x.height-10),x);put(c,0,0,'元の立ち絵')
+n=Image.open(K+'now.jpg');p=n.width//3;s=(754*z)/(280*1.6)
+for i,t in((0,'いまの版 走る'),(2,'いまの版 ふり上げる')):
+    q=n.crop((i*p,40,(i+1)*p,n.height));q=q.resize((int(q.width*s),int(q.height*s)),Image.LANCZOS);c=Image.new('RGB',(w,h),G);c.paste(q,((w-q.width)//2,h-q.height));put(c,1 if i==0 else 2,0,t)
+a=Image.open(K+'c1.jpg')
+for i,t in enumerate(['新しい体 立つ','走る','跳びかかる','ふり上げる','後ろ姿']): put(a.crop((i*w,0,(i+1)*w,h)),[0,1,2,0,1][i],1+i//3,t)
+D=Image.new('RGB',(w,h),'#1b1b22');d=Image.open(K+'cd.jpg');dw=d.width//3
+q=d.crop((0,0,dw,d.height));D.paste(q.resize((w,int(q.height*w/dw))).crop((0,0,w,h)),(0,0));put(D,2,2,'染めた色(毛 緑・顔 だいだい・足 青)')
+M.save(K+'1-an-tehon.jpg',quality=88);print(M.size)
+A,B=Image.open(K+'z1.jpg'),Image.open(K+'z2.jpg');Z=Image.new('RGB',(A.width,A.height*2+100),'#1b1b22');gz=ImageDraw.Draw(Z);gz.text((12,8),'首・前足の付け根(立つ / 走る / ふり上げる)',font=ft(30),fill='#ffe25c');Z.paste(A,(0,48));gz.text((12,A.height+56),'腰・後ろ足・しっぽの付け根',font=ft(30),fill='#ffe25c');Z.paste(B,(0,A.height+98));Z.save(K+'2-tsukene.jpg',quality=88)
+bg=Image.open('/home/user/monhero/monster-hero/images/ui/beat-quest-battle/battle-bg.png').convert('RGB').resize((1300,1275)).crop((0,640,1300,1140));m=Image.open(K+'cm.jpg')
+for i in range(3):
+    im=m.crop((i*w,0,(i+1)*w,int(h*.963))).convert('RGBA');px=im.load()
+    for yy in range(im.height):
+        for xx in range(w):
+            r_,g_,b_,_=px[xx,yy]
+            if min(r_,b_)-g_>110 and abs(r_-b_)<75: px[xx,yy]=(0,0,0,0)
+    im=im.resize((int(w*.62),int(im.height*.62)),Image.LANCZOS);bg.paste(im,(30+i*420,478-im.height),im)
+bg.save(K+'3-ookisa.jpg',quality=88)

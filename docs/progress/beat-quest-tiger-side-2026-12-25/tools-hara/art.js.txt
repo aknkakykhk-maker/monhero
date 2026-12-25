@@ -1,0 +1,34 @@
+// 下描き台: 面(にじまない形+なめらかな色の移り+下のやわらかい影+ふちの細い照り)で組む
+const C={e0:'#a892ea',e1:'#b29df0',e2:'#9c87e4',e3:'#7a6cd2',e4:'#6058bc',e5:'#6a5cc6',h0:'#d9a850',h1:'#c2914a',h2:'#a5762f',h3:'#8a6128',h4:'#4a3315',p0:'#b8a3f0',p1:'#957fdf',p2:'#6f66cc',p3:'#5548b4',p4:'#3a3488',w0:'#eff2f6',w1:'#d5dfe8',w2:'#aec3cc',w3:'#83a6ac',f0:'#eff2f6',f1:'#d5dfe8',f2:'#aec3cc',f3:'#83a6ac',l0:'#eff2f6',l1:'#d5dfe8',l2:'#aec3cc',d0:'#c0c6dc',d1:'#a9b0cc',d2:'#949cc0',q0:'#5f55b4',q1:'#4a429c',q2:'#403a8c',g0:'#e2b25c',g1:'#c08c3c',g2:'#6b4a1d',g3:'#2f2412',bw:'#4a1f1c',ink:'#241010'};
+let g;const V=(a,b)=>[a[0]+b[0],a[1]+b[1]],lp=(a,b,t)=>a+(b-a)*t,LP=(a,b,t)=>[lp(a[0],b[0],t),lp(a[1],b[1],t)];
+const poly=L=>{const p=new Path2D();L.forEach((q,i)=>i?p.lineTo(...q):p.moveTo(...q));p.closePath();return p;};
+// とがった毛先と、ゆるく反った辺: 点が[x,y]は角・[x,y,1]はなめらかに通る点
+let fur=L=>{const p=new Path2D(),n=L.length;const mid=(a,b)=>[(a[0]+b[0])/2,(a[1]+b[1])/2];p.moveTo(L[0][0],L[0][1]);for(let i=1;i<=n;i++){const q=L[i%n],r=L[(i+1)%n];if(q[2]){const m=r[2]?mid(q,r):r;p.quadraticCurveTo(q[0],q[1],m[0],m[1]);if(!r[2])i++;}else p.lineTo(q[0],q[1]);}p.closePath();return p;};
+const grad=(l,st)=>{const f=g.createLinearGradient(...l);st.forEach((c,i)=>f.addColorStop(Array.isArray(c)?c[0]:i/(st.length-1),Array.isArray(c)?c[1]:c));return f;};
+const plate=(p,l,st,{sh=.55,b=13,dx=-3,dy=9,rim=.5,rc='#ece4ff',in:inn}={})=>{g.save();if(sh){g.shadowColor=`rgba(28,20,86,${sh})`;g.shadowBlur=b*SC;g.shadowOffsetX=dx*SC;g.shadowOffsetY=dy*SC;}g.fillStyle=grad(l,st);g.fill(p);g.restore();g.save();g.clip(p);if(inn)inn();if(rim){g.lineWidth=2.6;g.globalAlpha=rim;g.strokeStyle=rc;g.lineJoin='round';g.stroke(p);}g.restore();};
+const soft=(p,c,a,b)=>{g.save();g.shadowColor=c;g.shadowBlur=b*SC;g.shadowOffsetX=5000*SC;g.globalAlpha=a;g.translate(-5000,0);g.fill(p);g.restore();};
+const ell=(x,y,a,b,r=0)=>{const p=new Path2D();p.ellipse(x,y,a,b,r,0,7);return p;};
+const WR={rim:.75,rc:'#ffffff'};
+// なめらかな線を点に
+const cr=(P,n=10)=>{const o=[];for(let i=0;i<P.length-1;i++){const a=P[Math.max(0,i-1)],b=P[i],c=P[i+1],d=P[Math.min(P.length-1,i+2)];for(let k=0;k<n;k++){const t=k/n,t2=t*t,t3=t2*t;o.push([0,1].map(j=>.5*((2*b[j])+(-a[j]+c[j])*t+(2*a[j]-5*b[j]+4*c[j]-d[j])*t2+(-a[j]+3*b[j]-3*c[j]+d[j])*t3)));}}o.push(P[P.length-1]);return o;};
+const tube=(P,W)=>{const Q=cr(P),n=Q.length-1,A=[],B=[];Q.forEach((q,i)=>{const a=Q[Math.max(0,i-1)],b=Q[Math.min(n,i+1)],d=Math.hypot(b[0]-a[0],b[1]-a[1])||1,nx=-(b[1]-a[1])/d,ny=(b[0]-a[0])/d,w=W(i/n)/2;A.push([q[0]+nx*w,q[1]+ny*w]);B.unshift([q[0]-nx*w,q[1]-ny*w]);});return {p:poly([...A,...B]),Q,at:(t,s)=>{const i=Math.min(n,Math.max(0,t*n)),k=Math.min(n-1,i|0),q=LP(Q[k],Q[k+1],i-k),a=Q[Math.max(0,k-1)],b=Q[Math.min(n,k+2)],d=Math.hypot(b[0]-a[0],b[1]-a[1])||1,w=W(t)/2*s;return [q[0]-(b[1]-a[1])/d*w,q[1]+(b[0]-a[0])/d*w];}};};
+const ease=(v,a,b)=>{const u=Math.max(0,Math.min(1,(v-a)/(b-a)));return u*u*(3-2*u);};
+// 足1本。P=[付け根,ひじ/ひざ,手首/かかと,足うらの上] far=奥。白い所と足先はひと続きの形
+const leg=(P,{top=150,mid=92,low=74,cuff=.5,far=0,ang=null,clean=0,lift=0,claws=0,inner=0}={})=>{const w=t=>lp(lp(top,mid,ease(t,0,cuff*.95)),low,ease(t,cuff*.8,.85))+8*ease(t,.86,1),T=tube(P,w),e=P[P.length-1],a=P[P.length-2],an=(ang==null?Math.atan2(e[1]-a[1],e[0]-a[0])-Math.PI/2:ang);
+  const ws=far?[C.d0,C.d1,C.d2]:[C.l0,C.l1,C.l2],R=q=>[e[0]+q[0]*Math.cos(an)-q[1]*Math.sin(an),e[1]+q[0]*Math.sin(an)+q[1]*Math.cos(an),q[2]];
+  const L1=[],L2=[],t0=cuff-.12;for(let i=0;i<=10;i++){const t=lp(t0,.97,i/10);L1.push([...T.at(t,-1),1]);if(!lift||t<.84)L2.unshift([...T.at(t,1),1]);}
+  const l=low/74*1,pw=[[52*l,-6,1],[74*l,10,1],[78*l,30,1],[60*l,39,1],...(lift?[[26*l,39,1],[-8*l,34,1]]:[[10*l,40,1]]),...(lift?[]:[[-34*l,39,1],[-44*l,20,1]])].map(R),white=fur([...L1,...pw,...L2]);
+  if(claws){const k=low/74*.9,S2=L=>L.map(([x,y,c])=>R([x*k,y*k,c])),U1=[],U2=[];for(let i=0;i<=10;i++){const t=lp(t0,.9,i/10);U1.push([...T.at(t,-1),1]);U2.unshift([...T.at(t,1),1]);}
+    const arm=fur([...U1,...U2]),pad=fur(S2([[88,0],[104,20,1],[86,36],[92,58,1],[58,72,1],[8,60,1],[-46,44,1],[-56,6,1],[-26,-48,1],[30,-58,1],[70,-46,1],[98,-20,1]])),all=new Path2D();all.addPath(arm);all.addPath(pad);
+    for(const [x,y,X,Y,h] of [[78,-30,134,0,13],[82,14,132,48,13],[70,52,108,94,12]]){const q=S2([[x,y-h],[x+(X-x)*.7,y+(Y-y)*.2-h*.6,1],[X,Y],[x+(X-x)*.4,y+(Y-y)*.62+h*.5,1],[x-8,y+h]]),v=S2([[x,y],[X,Y]]);plate(fur(q),[v[0][0],v[0][1],v[1][0],v[1][1]],['#fffdf6','#f3ecdc','#c9bda4'],{sh:.35,b:4,dy:3,dx:-1,rim:.8,rc:'#6d6a9c'});}
+    const c=S2([[-10,-60],[50,76]]);g.save();g.lineWidth=2.6;g.lineJoin='round';g.strokeStyle='#ffffff';g.stroke(all);g.fillStyle=grad([c[0][0],c[0][1],c[1][0],c[1][1]],[C.l0,C.l0,C.l1,C.l2]);g.fill(all);g.strokeStyle='#7f7bb4';g.lineWidth=4.5;g.lineCap='round';for(const L of [[[88,0],[72,2],[56,-4]],[[86,36],[70,34],[56,26]]]){const m=S2(L);g.beginPath();g.moveTo(m[0][0],m[0][1]);g.quadraticCurveTo(m[1][0],m[1][1],m[2][0],m[2][1]);g.stroke();}g.restore();}
+  else{const u=T.at(.75,-1),v=T.at(.75,1);plate(white,[lp(v[0],u[0],.95),lp(v[1],u[1],.95),lp(u[0],v[0],1.05),lp(u[1],v[1],1.05)],ws,{sh:0,rim:far?.15:.6,rc:'#fff',in:()=>{const q=R([20*l,44]),r=R([14*l,-6]);g.fillStyle=grad([r[0],r[1],q[0],q[1]],[far?'#8f97bb00':'#83a6ac00',far?'#7d84ad99':'#83a6ac99']);g.fill(white);}});
+  g.strokeStyle=far?'#6d6a9c':'#7f7bb4';g.lineWidth=4.5;g.lineCap='round';for(const k of [22,46]){const a1=R([k*l,16]),b1=R([(k+6)*l,28]),c1=R([(k+1)*l,38]);g.beginPath();g.moveTo(a1[0],a1[1]);g.quadraticCurveTo(b1[0],b1[1],c1[0],c1[1]);g.stroke();}}
+  const N=8,up=[],dn=[];for(let i=0;i<=N;i++){const t=cuff*i/N;up.push([...T.at(t,1.03),1]);dn.unshift([...T.at(t,-1.03),1]);}
+  if(clean){const cz=(P[1][0]-P[0][0])*(P[2][1]-P[1][1])-(P[1][1]-P[0][1])*(P[2][0]-P[1][0]),ok=(L,wd)=>L.filter((q,i)=>i<1||i>=L.length-(wd>.95?0:1)||T.Q.every((c,j)=>Math.hypot(c[0]-q[0],c[1]-q[1])>w(j/(T.Q.length-1))/2*wd));const a=ok(up,cz>0?.99:.9),b=ok(dn,cz>0?.9:.99);up.splice(0,99,...a);dn.splice(0,99,...b);}
+  const z=[[1.0,.02],[.45,.16],[.12,.0],[-.36,.17],[-.62,.03],[-1.0,.09]].map(([s,d])=>T.at(cuff+d,s)),r0=T.at(0,0),d0=T.Q[1],q0=Math.hypot(d0[0]-r0[0],d0[1]-r0[1])||1,cap=[r0[0]-(d0[0]-r0[0])/q0*top*.42,r0[1]-(d0[1]-r0[1])/q0*top*.42,1];
+  const LL=[cap,...up,...z,...dn],ys=LL.map(q=>q[1]),TP=fur(LL);plate(TP,[0,Math.min(...ys),0,Math.max(...ys)],far?[C.q0,C.q1,C.q2]:[C.p1,C.e3,C.p2,C.e4],{sh:far?.2:.4,b:9,dy:5,dx:-2,rim:far?.12:.32});
+  if(inner){const I=[[0,-.1],[0,-1.5],[.1,-1.6],[.2,-1.5],[.3,-1.25],[.24,-.8],[.3,-.6],[.2,-.42],[.24,-.1],[.13,-.1],[.12,.15],[.05,0]].map(([t,s])=>T.at(t,s*inner));g.save();g.clip(TP);plate(fur(I),[...T.at(.05,0),...T.at(.38,-inner)],[C.f0,C.f1,C.f1],{sh:.3,b:6,rim:.35,rc:'#fff',in:()=>{g.fillStyle='rgba(88,84,160,.26)';g.fill(TP);}});g.restore();}
+  return T;};
+const Z=(L,k)=>L.map(q=>[q[0]*k,q[1]*k,q[2]]);
+
