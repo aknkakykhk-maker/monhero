@@ -15,12 +15,13 @@ const BEAT_QUEST_HIT_SE = Object.freeze({
   solo: ['palm', 'oti'], // -l の1つだけの種類
   // 当たる前の音も持つ種類 [音, 長さ ms, dB]。振り付けの marks.still(当たる直前に止まる所)で終わるように鳴らし、そこから当たりまでは音を出さない
   ahead: { palm: ['h-palm-in', 1270, 0] },
-  // 種族 → 「技の名前:種類/重さ」。種類の書き方: a+b = a と一緒に b も / a>b = 最後の1発だけ b / @0 = いちばん強いのは何番目の当たりか(0から。無ければ最後) / x4 = 前から4つの当たりだけ / ~0.9 = 高さ / ^slam = 最後の1発は、数字の時刻ではなく、振り付けの marks のこの名前の時刻(絵が当たる所)で鳴らす
+  // 種族 → 「技の名前:種類/重さ」。種類の書き方: a+b = a と一緒に b も / a>b = 最後の1発だけ b / @0 = いちばん強いのは何番目の当たりか(0から。無ければ最後) / x4 = 前から4つの当たりだけ / ~0.9 = 高さ / ^slam = 最後の1発は、数字の時刻ではなく、振り付けの marks のこの名前の時刻(絵が当たる所)で鳴らす。名前の時刻が並び(3つなど)なら、当たりの全部をその時刻に替える
+  //   技の名前の後ろの #dagger = その武器を手に持って出す時だけの行(武器で当たる回数が変わる技)
   //   重さは技の威力の順(〜12 / 〜24 / 〜38 / 39〜)。同じ種族で種類が重なる技は、2つ目の種類と高さで変える
   of: Object.freeze({
     Mocchi: 'もんた:slap/1 ローリンモッチ:mochi/1~1.12 もちき:lick+mochi/2~1.06 ぺろりん:lick/1 ガッチョ:slap+mochi/2~1.08 モッチ砲:beam/2@0~1.1 さくら吹雪:petal/1 ガッチャー:slap+fist/2~0.95 もっちゃん:mochi/2 超ローリンモッチ:body+kick/2@3x4~1.1 超ガッチョ:slap+rock/3~0.9 大モッチ砲:beam+wind/3@0 枝垂ざくら:root>petal/3 もっさま:mochi>rock/3~1.1 もっさまん:mochi+bang>rock/4@0~0.84 宵闇ざくら:petal>dark/4 超モッチ砲:beam+bang/4@0~0.88 もっさん:mochi+bang/4@0~0.82 草原もっちゃん:puni/2 大あばれもっさま:dosu/4 親分超ローリン:goro>oti/4@3^slam 桜吹雪:petal+wind/2 枝垂れ桜:root>petal/3 超モッチ砲ゴッド:beam+fire/4@0~0.94 超モッチ砲ブルー:beam+ice/4@0 身勝手のモッチ砲_兆:beam+song/4@0~0.92 身勝手のモッチ砲_極:beam+song/4@0~0.84',
     Tiger: 'かみつき:bite/1 ひっかき:cut/1 体当たり:body/2@0 雷撃:bolt/1 ワンツー:fist/2 影撃:dark+cut/1 冷気弾:ice/2~1.08 超雷撃:bolt/3~1.06 コンビネーション:fist>kick/3~0.92 空中回転アタック:cut+kick/3 雷撃コンボ:cut>bolt/3~1.12 ブリザード:ice/3 突き刺し:stab/3 落雷共鳴:bolt+rock/4~0.84 終狼咆哮:dark+bite/3~0.9 ライジングブースト:stab>bolt/3@0 炎撃:fire+fist/2 たいあたり:body/2@0~1.08 突進:body+wind/2@0 氷雷突殺:ice>bolt/3@0 かがやきいき:ice+song/3~1.06 無制限バースト:stab>bolt/4@0~0.94 百雷の乱れ打ち:bolt+drum/4',
-    Suezo: 'ツバはき:spit/1 しっぽアタック:soft/1 テレポート:mind+fist/1 テレパシー:mind/1 かみつき:bite/2@0 キッス:heart/2 なめる:lick/1@0 サイコキネシス:mind+rock/2@1~0.86 熱視線:beam>fire/2 ベロビンタ:soft+slap/3~0.9 歌う:song/2 クロノキネシス:beam>mind/2~1.12 ラブインパクト:heart+bang/3@0 食う:bite+lick/3@0~0.9 超熱視線:beam>fire/4@0~0.9 なめキッス:heart+lick/2~0.94 タンはき:spit+lick/2 超食う:bite+rock/3@0~0.82 超歌う:song+bang/3~0.89 瞬間移動熱視線:beam>fire/4@0 不協和音:discord/2',
+    Suezo: 'ツバはき:spit/1 しっぽアタック:soft/1 テレポート:mind+fist/1 テレパシー:mind/1 かみつき:bite/2@0 キッス:heart/2 なめる:lick/1@0 サイコキネシス:mind+rock/2@1~0.86 熱視線:beam>fire/2 ベロビンタ:soft+slap/3~0.9 歌う:song/2 クロノキネシス:beam>mind/2~1.12 ラブインパクト:heart+bang/3@0 食う:bite+lick/3@0~0.9 超熱視線:beam>fire/4@0~0.9 なめキッス:heart+lick/2~0.94 タンはき:spit+lick/2 超食う:bite+rock/3@0~0.82 超歌う:song+bang/3~0.89 瞬間移動熱視線:beam>fire/4@0 不協和音:discord/2 ツバはき#chakram:cut/1@0~1.14^rings かみつき#dagger:cut+stab/2~1.06^cuts',
     Ham: 'ワン・ツー:slap>fist/1~1.1 正拳:fist+wind/1~0.92 飛び蹴り:kick/1~1.14 おなら:gas/1@0 後ろ蹴り:kick+body/2~1.06 バックナックル:soft+slap/2 大砲屁:gas+bang/2@0 横綱ドラゴンパンチ:fire+fist/2@0 回し蹴り:wind+kick/3 丘越え飛び蹴り:kick+rock/3~0.88 暗けい:fist>dark/3 横綱バックナックル:fist/3@0~0.94 瞬撃:fist>cut/3~1.08 ドラゴンキック:kick+fire/4~0.84',
     Plant: '根っこ:root/1 種ガン:stab/1@0 つっつき:stab+root/2@0 ミツ:lick/1 連続根っこ:root>cut/1~1.12 種マシンガン:stab/2~1.1 葉っぱブレード:cut/2 フラワービーム:beam+petal/3@0 連続つっつき:stab+cut/3~0.94 花吹雪:petal/4 蒼花爆散:petal>bang/2 乱れ咲き:petal+cut/3~1.1 コンビネーション:root>fist/3 捕食:bite/3 デスブルーム:dark+petal/4',
     Pixie: 'はり手:slap/1 サンダー:bolt/1 レイ:beam/1 ハイキック:kick/2~1.1 ライトニング:beam>bolt/1 メガレイ:beam/2 なげキッス:heart/1 ヒールレイド:stab+kick/2~0.94 バン:bang/2~1.14 ギガレイ:beam+bolt/2~0.92 投げ飛ばし:wind>body/2 ギガサンダー:bolt/2 ビッグバン:fire+bang/3~0.88 ギガライトニング:bolt+beam/3@0~0.94 ファイトクラウド:fist+slap/3 コズミックバン:mind+bang/3 アストラルレイ:beam+ice/4~0.88',
@@ -39,10 +40,10 @@ const BEAT_QUEST_HIT_ROWS = new Map(Object.entries(BEAT_QUEST_HIT_SE.of).flatMap
 // 出ている技の名前(tech)が先。無ければ、借りている振り付けの名前(name)
 const beatQuestHitSeOf = (sp, tech, name = '') => BEAT_QUEST_HIT_ROWS.get(`${sp}/${tech}`) || BEAT_QUEST_HIT_ROWS.get(`${sp}/${String(name).replace(/^bq:(?:[A-Za-z]+・)?/, '').replace(/・(?:丸|横|1体)$/, '')}`) || null;
 // v = [種族, 振り付けの名前]。絵だけを替えた敵の技(どすこい瞬撃 など)は、名前の元になった技(瞬撃)で引く。振り付けのファイルを読む前でも引ける
-const beatQuestHitSeRow = (v, tech) => beatQuestHitSeOf(v[0], tech, v[1]) || beatQuestHitSeOf(v[0], tech, typeof beatQuestFxBaseTech === 'function' ? beatQuestFxBaseTech(v[0], tech) || '' : '');
+const beatQuestHitSeRow = (v, tech, form = '') => (form && BEAT_QUEST_HIT_ROWS.get(`${v[0]}/${tech}#${form}`)) || beatQuestHitSeOf(v[0], tech, v[1]) || beatQuestHitSeOf(v[0], tech, typeof beatQuestFxBaseTech === 'function' ? beatQuestFxBaseTech(v[0], tech) || '' : '');
 const beatQuestHitSeFiles = (w, foe) => (w ? [...new Set([w.a, w.b, w.z].filter(Boolean).flatMap((k) => (BEAT_QUEST_HIT_SE.solo.includes(k) ? [`h-${k}-l`] : [`h-${k}-s`, `h-${k}-l`])).concat((BEAT_QUEST_HIT_SE.ahead[w.a] || []).slice(0, 1), foe ? [`g-${BEAT_QUEST_HIT_SE.kind[w.a][0]}`] : []))].map(beatQuestSeFile) : []);
-// 最後の1発を、絵が当たる時刻へ(表の ^)
-const beatQuestHitSeTimes = (q, w) => { const v = w && w.at && (q.marks || {})[w.at]; return Number.isFinite(v) && (q.multi || []).length ? { ...q, multi: [...q.multi.slice(0, -1), v] } : q; };
+// 最後の1発(時刻の並びなら全部)を、絵が当たる時刻へ(表の ^)。とどめは1発で決める振り付けなので、並びは使わない
+const beatQuestHitSeTimes = (q, w, ko) => { const v = w && w.at && (q.marks || {})[w.at]; if (Array.isArray(v)) return ko || !v.length || !v.every(Number.isFinite) ? q : { ...q, multi: v }; return Number.isFinite(v) && (q.multi || []).length ? { ...q, multi: [...q.multi.slice(0, -1), v] } : q; };
 // 当たる前の音 [始まり, 音, dB, 終わり]。溜めを短くする設定では、入りきらないので鳴らさない(null。振り付けの音のまま)
 const beatQuestHitSeAhead = (q, w) => { const A = BEAT_QUEST_HIT_SE.ahead[w.a], end = q.hit + (q.marks || {}).still; return A && end - A[1] >= 0 ? [end - A[1], beatQuestSeFile(A[0]), A[2] + BEAT_QUEST_SE.master, end] : null; };
 // 1手ぶん。guard = 2 みごとに受けた・1 受けた・0 割れた・null 守りが無い(味方の技)。詰まった連打は、70ms より近い物を間引く
@@ -56,14 +57,14 @@ const beatQuestHitSeList = (q, w, guard) => {
 // 土台の低い音と、振り付けの音(own)を、当たりの音の後ろへ下げる。当たる前の音を持つ種類は、せり上がりと振り付けの前の音をそれに替える
 const beatQuestHitSeBack = (q, w, base, own) => { const S = BEAT_QUEST_HIT_SE, hits = (q.multi && q.multi.length ? q.multi : [0]).map((m) => q.hit + m), A = beatQuestHitSeAhead(q, w), on = ([t]) => !A || t >= q.hit; return [...(A ? [[A[0], A[1], A[2], 1]] : []), ...base.filter(on).map(([t, f, db]) => [t, f, /low-\d/.test(f) && t < q.hit + 1000 ? db + S.kind[w.a][1] : db]), ...own.filter(on).map(([t, f, db, r]) => [t, f, hits.some((x) => Math.abs(t - x) <= 45) ? db + S.under : db, r])]; };
 const beatQuestBoutSe = (q0, tier, o) => {
-  const w = o.row || null, q = beatQuestHitSeTimes(q0, w), d = w ? -(BEAT_QUEST_HIT_SE.trim[w.id] || 0) / 10 : beatQuestBoutTrim(o.key) + (o.guard == null ? 0 : beatQuestFoeTrim(o.key)), own = beatQuestFoeOwnSe(q, o.own), base = beatQuestBoutSeList(q, tier, o);
+  const w = o.row || null, q = beatQuestHitSeTimes(q0, w, o.ko), d = w ? -(BEAT_QUEST_HIT_SE.trim[w.id] || 0) / 10 : beatQuestBoutTrim(o.key) + (o.guard == null ? 0 : beatQuestFoeTrim(o.key)), own = beatQuestFoeOwnSe(q, o.own), base = beatQuestBoutSeList(q, tier, o);
   const h = o.own ? null : MonsucBoutSe.move({ ...q, crit: false, fin: false, big: false, ...(w ? { res: 'hit' } : {}) }, 0, d, w ? BEAT_QUEST_HIT_SE.under : 0);
   const list = w ? [...beatQuestHitSeBack(q, w, base, own), ...beatQuestHitSeList(q, w, o.guard)] : [...base, ...own, ...beatQuestFoeGuardSe(q, o.guard)];
   return { list: list.map(([t, f, db, r]) => [t, f, db + d, r]), stop: () => h && h.stop() };
 };
 // この戦いの、隊と敵の技の当たりの音を先に読む(戦いを開いた時)。武器ごとの振り付けの音(row.seArm)も、持っている武器の分だけ
 const beatQuestHitSeLoad = (b) => {
-  if (typeof beatQuestBoutMoveOf !== 'function') return; const load = (f) => Audio_.preloadSE(f), row = (m, t) => { const v = t && beatQuestBoutMoveOf(m.sp, t.name, m === b.foe, m.look); if (v) beatQuestHitSeFiles(beatQuestHitSeRow(v, t.name), m === b.foe).forEach(load); return v; };
+  if (typeof beatQuestBoutMoveOf !== 'function') return; const load = (f) => Audio_.preloadSE(f), row = (m, t, form) => { const v = t && beatQuestBoutMoveOf(m.sp, t.name, m === b.foe, m.look); if (v) ['', form].forEach((k, i) => (k || !i) && beatQuestHitSeFiles(beatQuestHitSeRow(v, t.name, k), m === b.foe).forEach(load)); return v; };
   [...b.members, b.foe].forEach((m) => (m.techs || []).forEach((id) => row(m, beatQuestShownTech(b, m, id))));
-  b.members.forEach((m) => Object.entries(m.wt || {}).forEach(([id, a]) => { const v = row(m, beatQuestTechById(m.sp, id, m)); if (v && v[1].startsWith('bq:')) beatQuestBoutLoad(v).then(() => { const r = msxFxMoveOf(v[0], v[1]), L = r && r.seArm && (r.seArm[a && a.form] || r.seArm.all); (L || []).forEach((x) => load(`audio/se-${x[1]}.mp3`)); }).catch(() => {}); }));
+  b.members.forEach((m) => Object.entries(m.wt || {}).forEach(([id, a]) => { const v = row(m, beatQuestTechById(m.sp, id, m), a && a.form); if (v && v[1].startsWith('bq:')) beatQuestBoutLoad(v).then(() => { const r = msxFxMoveOf(v[0], v[1]), L = r && r.seArm && (r.seArm[a && a.form] || r.seArm.all); (L || []).forEach((x) => load(`audio/se-${x[1]}.mp3`)); }).catch(() => {}); }));
 };
