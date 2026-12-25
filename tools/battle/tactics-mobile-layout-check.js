@@ -124,7 +124,8 @@ const measure = () => {
   hand.forEach((el, i) => {
     const nm = el.querySelector('[data-card-name-band]'); if (!nm) { bad(`札${i}の技名の帯が無い`); return; }
     const fs = parseFloat(getComputedStyle(nm).fontSize); if (fs < 10) bad(`札${i}の技名が ${fs}px`);
-    if (nm.getBoundingClientRect().height > 12 * 2 * 1.15 + 4) bad(`札${i}の技名が3行以上`);
+    // 行数は、拡大の掛かっていない高さ ÷ 行の高さで数える。12px の字の2行ぶん(31.6px)と比べていたので、今の約13px の字では2行の「ニコラオ／の力」(31.7px)も3行と数え、手札にその札が来た時だけ落ちていた(2026-12-26)
+    const lh = parseFloat(getComputedStyle(nm).lineHeight) || fs * 1.2, lines = Math.round(nm.offsetHeight / lh); if (lines > 2) bad(`札${i}の技名が${lines}行(${nm.innerText.replace(/\s+/g, '／')})`);
     const gem = el.querySelector('[data-card-gem]'); if (gem && parseFloat(getComputedStyle(gem).fontSize) < 11) bad(`札${i}の消費ガッツが小さい`);
   });
   for (const b of document.querySelectorAll('[data-tactics-card-block]')) { if (vis(b) && parseFloat(getComputedStyle(b).fontSize) < 10) bad('使えない札の帯の字が 10px 未満'); }
