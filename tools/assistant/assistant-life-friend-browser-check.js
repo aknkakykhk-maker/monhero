@@ -416,7 +416,16 @@ const badgeProblems = (page) => page.evaluate(() => {
         check(`⑰ フレンドの一覧に短い形「みゅあの部屋」「フレンドの家へ」「助手の町」(${v.id})`, t.some(x => /あおい/.test(x) && /みゅあの部屋/.test(x)) && t.some(x => /ゆうと/.test(x) && /フレンドの家へ/.test(x)) && t.some(x => /みお/.test(x) && /助手の町/.test(x)), t.join(' | ').slice(0, 200));
         const ng = await textProblems(page, '[data-friend-row]'); check(`⑰ 一覧の字がはみ出さない(${v.id})`, ng.length === 0, [...new Set(ng)].join(' / ')); }
       await shot(page, `${v.id}-17-life-list`);
-      await page.locator('[data-friend-row="aoi-0001"]').click();
+      // 一覧の札「訪ねる」(r1223-687): 行ける家だけに出る。押すとその人のページごしに家が開き、もどるとその人のページ
+      { const tags = await page.locator('[data-friend-jump="visit"]').evaluateAll(list => list.map(b => b.closest('[data-friend-row]').dataset.friendRow).sort());
+        check(`⑰ 行ける家の人だけに「訪ねる」の札(${v.id})`, tags.includes('yuto-0001') && !tags.includes('mio-0001'), tags.join());
+        await page.locator('[data-friend-row="yuto-0001"] [data-friend-jump="visit"]').click();
+        await page.locator('[data-alf-visit]').waitFor({ timeout: 30000 }).catch(() => {});
+        check(`⑰ 「訪ねる」で、その人の家が開く(${v.id})`, /ゆうとさんの家/.test(await page.locator('[data-alf-visit-title]').innerText().catch(() => '')));
+        await page.locator('[data-alf-visit-close]').click();
+        check(`⑰ もどると、その人のページ。勝手にもう1度開かない(${v.id})`, (await page.waitForTimeout(600), await page.locator('[data-alf-visit]').count()) === 0 && await page.locator('[data-friends-profile]').count() === 1 && /ゆうと/.test(await page.locator('[data-friends-profile]').innerText()));
+        await page.getByRole('button', { name: 'フレンド一覧へ戻る' }).first().click(); await page.locator('[data-friend-row="aoi-0001"]').waitFor({ timeout: 5000 }); }
+      await page.locator('[data-friend-row="aoi-0001"] .rfb-face').click();
       await page.waitForFunction(() => /のぞいている/.test(document.body.innerText), null, { timeout: 30000 }).catch(() => {});
       check(`⑰ プロフィールは文の形「みゅあの部屋をのぞいている」(${v.id})`, /みゅあの部屋をのぞいている/.test(await page.locator('[data-friend-now]').first().innerText().catch(() => '')));
       await shot(page, `${v.id}-17b-life-profile`);
