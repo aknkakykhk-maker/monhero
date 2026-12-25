@@ -19,7 +19,7 @@ const BQ_FX_KIT = (() => {
   const boxOf = (n) => (beatQuestPowerPic(n) || {}).box || [0, 0, 480, 440], SHRINK = 0.8;
   const one = (n) => { const k = `bkP_${n}`; if (!T[k]) { T[k] = []; for (const i of [0, 1]) Object.defineProperty(T[k], i, { get: () => Math.round(boxOf(n)[i + 2] * SHRINK) }); T[k][2] = (x) => { const v = beatQuestPowerPic(n); if (v) { x.imageSmoothingQuality = 'high'; x.drawImage(v.im, ...v.r, 0, 0, T[k][0], T[k][1]); } }; } return k; };
   // 技の p の t に書く、姿勢の絵の名前の並び。'dash' は走りの8枚
-  const POSES = (...a) => beatQuestPoseNames(a).map(one), POSE = one;
+  const POSES = (...a) => [...new Set(['turn', ...a.flatMap((n) => (n === 'dash' ? list(8, (i) => `dash${i}`) : [n]))])].map(one), POSE = one;
   const body = (c, S, n, x, y, { r = 0, sx = 1, sy = 1, a = 1, tint = '', z = 1, spin = 0 } = {}) => { if (a <= 0.01) return; const back = n[0] === '<', m = back ? n.slice(1) : n, f = (S.d > 0 ? 1 : -1) * (back ? -1 : 1), k = S.ah * z / 280, up = S.ah * z * 0.42, [bx, by, w, h] = boxOf(m); c.save(); c.a *= a; c.tint = msxFxTint(tint); c.translate(x, y - up); c.rotate((r + spin * TAU) * f); c.scale(f * k * sx, k * sy); c.img(`bkP_${m}`, bx - 230, 280 * 0.42 - 390 + by, w, h, WHOLE); c.restore(); c.tint = 0; };
   // 走りの8枚のうち、駆け出してから ms の1枚(けり出す所から始まる)。1周 DASH_MS
   const DASH_MS = 230, dashAt = (ms) => `dash${Math.floor(msxFr(0.25 + ms / DASH_MS) * 8) % 8}`;
