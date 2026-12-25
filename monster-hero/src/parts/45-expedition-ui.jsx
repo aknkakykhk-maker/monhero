@@ -20,20 +20,26 @@ const EXPEDITION_CSS = `
 .xpd .face{width:44px;height:44px;overflow:hidden;border-radius:8px}.xpd .face img{width:100%;height:100%}
 .xpd .al{display:flex;flex-direction:column;flex:1;min-height:0}
 .xpd .g4{display:grid;grid-template-columns:1fr 1fr;gap:6px}.xpd .g4>div{display:flex;align-items:center;gap:6px;padding:6px 10px;min-width:0}
-.xpd .road{position:relative;height:60px;margin:4px 10px 0}.xpd .road svg{position:absolute;inset:0;width:100%;height:100%}.xpd .road .p{position:absolute;transform:translate(-50%,0);bottom:-2px;font-size:11px;font-weight:700;white-space:nowrap}.xpd .road .w{position:absolute;width:36px;height:36px;top:-8px;margin-left:-18px}
-.xpd .seg{display:flex;gap:4px;margin-top:8px}.xpd .seg>div{min-width:58px;border-radius:8px;overflow:hidden;background:rgba(0,0,0,.3);text-align:center;padding-bottom:4px}.xpd .seg i{display:block;height:40px;background-size:cover;background-position:50% 30%;border-bottom:4px solid}
+.xpd .road{position:relative;height:60px;margin:4px 10px 0}.xpd .road svg{position:absolute;inset:0;width:100%;height:100%}.xpd .road .p{position:absolute;transform:translate(-50%,0);bottom:-2px;font-size:11px;font-weight:700;white-space:nowrap}.xpd .road .w{position:absolute;width:32px;height:32px;top:-4px;margin-left:-16px}
+.xpd .share{display:flex;gap:2px;height:8px;margin-top:8px;border-radius:999px;overflow:hidden}.xpd .share i{min-width:6px}
+.xpd .kinds{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px}.xpd .kinds.one{grid-template-columns:1fr}.xpd .kinds>div{display:flex;align-items:center;gap:8px;min-width:0;line-height:1.3}.xpd .kinds i{flex:none;width:44px;height:44px;border-radius:8px;border:2px solid;}.xpd .kinds span{display:block;word-break:keep-all}
 .xpd .say{display:flex;align-items:center;gap:8px;margin-top:8px}.xpd .say p{flex:1;background:#fff7e6;color:#3b2a14;border-radius:12px;padding:8px 10px;font-size:13px;font-weight:700;line-height:1.45}
 .xpd .rec{overflow-y:auto;min-height:0}
 .xpd-fx{position:fixed;inset:0;z-index:41001;overflow:hidden;background:#10201b;color:#fff}.xpd-fx .st{position:absolute;left:50%;top:50%;transform-origin:0 0}
 .xpd-fx .a{position:absolute}.xpd-fx .a img{width:100%;height:100%;object-fit:contain}
 .xpd-trial{position:fixed;left:50%;top:45.2%;transform:translateX(-50%);z-index:9000;display:flex;align-items:center;gap:12px;border-radius:12px;border:2px solid #b8862f;background:#0b1512;color:#fff;padding:4px 6px 4px 12px;white-space:nowrap}
 .xpd-trial i{display:inline-block;width:14px;height:14px;margin-right:6px;border-radius:50%;border:2px solid #fde047}.xpd-trial i.on{background:#fde047}
+@media (orientation:portrait),(min-height:601px){.xpd .left.home{flex:1 0 auto}.xpd .left.home .sc{min-height:120px}.xpd .left.home+.side{flex:0 1 auto}.xpd .left.home+.side>.mhg-plate{flex:none}}
+@media (orientation:portrait) and (max-height:780px){.xpd .left.home .sc{min-height:92px}.xpd .kinds i{width:40px;height:40px}.xpd .share,.xpd .kinds,.xpd .say{margin-top:5px}}
 @media (orientation:portrait) and (max-height:620px){.xpd .sc{min-height:96px}.xpd .rw{min-height:28px}.xpd .sc:has(.num) .tm{left:46%}.xpd .num{padding:6px 10px}.xpd .num:has([data-expedition-song-laps]) .lead{display:none}.xpd .left{flex:none!important}.xpd .left .sc{flex:none;height:96px}}
+@media (max-width:360px){.xpd .g4 b.long{font-size:13px}}
+@media (orientation:landscape) and (max-height:600px) and (max-width:720px){.xpd .g4 b{font-size:13px}}
 @media (max-width:360px){.xpd .row{grid-template-columns:36px minmax(0,1fr) 40px 44px 40px}.xpd .row .face{width:36px;height:36px}.xpd .row .pm{min-width:40px}}
 @media (orientation:landscape) and (max-height:600px){.xpd .cols{flex-direction:row}.xpd .cols>.sc,.xpd .cols>.left{flex:0 0 40%;min-height:0}.xpd .left{display:flex;flex-direction:column;gap:8px}.xpd .side{flex:1;overflow-y:auto}.xpd .mh-screen-head{margin-bottom:6px!important;padding-bottom:2px!important}
 .xpd .side{gap:6px}.xpd .side>.mh-panel{padding-top:4px;padding-bottom:4px}.xpd .rws{display:grid;grid-template-columns:1fr 1fr;gap:0 16px}.xpd .rec{padding-top:8px!important;padding-bottom:8px!important}.xpd .al{display:grid;grid-template-columns:300px minmax(0,1fr);grid-template-rows:1fr auto;gap:0 12px}.xpd .al .list{grid-column:2;grid-row:1/3}.xpd .al .foot{grid-column:1;grid-row:2}.xpd-trial{left:75%;top:auto;bottom:8px}
 .xpd .rws{grid-template-columns:auto auto;gap:0 12px}.xpd .rws .rw{min-height:28px;grid-template-columns:24px 1fr auto}.xpd .rws .mhg-ico{--ico:22px!important}.xpd .rws .rw>span:not(.mhg-ico){font-size:12px;letter-spacing:-.03em;line-height:1.2;word-break:keep-all}.xpd .rws .rw>b{font-size:15px;letter-spacing:-.02em}
 .xpd .side>.go2{position:sticky;bottom:0;z-index:2;padding-bottom:4px;background:var(--mh-bg,#0b1020)}}
+@media (orientation:landscape) and (max-height:600px){.xpd .cols>.left.home{flex:1 1 0}.xpd .road{height:50px;margin-top:0}.xpd .road .w{width:28px;height:28px;top:3px;margin-left:-14px}.xpd .share,.xpd .kinds{margin-top:4px}.xpd .kinds{gap:4px}.xpd .kinds i{width:34px;height:34px}}
 @media (orientation:landscape) and (max-height:600px){.xpd .rws.one{grid-template-columns:1fr 1fr}.xpd .rws.one .rw>span:not(.mhg-ico){position:absolute;clip-path:inset(50%);white-space:nowrap}}
 @media (orientation:landscape) and (max-height:600px) and (max-width:720px){.xpd .rws{grid-template-columns:1fr 1fr}.xpd .rws .rw>span:not(.mhg-ico){position:absolute;clip-path:inset(50%);white-space:nowrap}}
 `;
@@ -139,14 +145,16 @@ const ExpeditionReturn = ({ team, result, homeMons, onClose }) => {
 };
 
 // ---- 旅の記録。本当の記録がある物だけで作る ----
-const EXPEDITION_KIND_VIEW = { beat: ['ビート', '#a78bfa'], success: ['サクセス', '#86efac'], battle: ['バトル', '#fca5a5'], other: ['ほか', '#cbd5e1'] };
+// [名前, 色, 絵]。絵は正方形の枠に、2人の顔が入る所を切り出す(大きさ・位置は 320×320 の看板の絵から)。
+// other は、ほかの3つに入らない全部(ホーム・助手ライフ・マーケット・神殿・お話など。expeditionKindOf)なので、下のタブの「ホーム」と同じ絵にする
+const EXPEDITION_KIND_VIEW = { beat: ['ビート', '#a78bfa', 'url(images/home/facility-beat.webp) 12% 17%/160%'], success: ['サクセス', '#86efac', 'url(images/home/facility-success.webp) 67% 5%/149%'], battle: ['バトル', '#fca5a5', 'url(images/home/facility-battle.webp) 43% 90%/188%'], other: ['ホーム・助手ライフなど', '#7dd3fc', 'url(images/home-refresh/home/nav-home.webp) 50% 50%/96%'] };
 const expeditionSay = (trip, km) => trip.best ? `${trip.best.name} の ${expeditionFmt(trip.best.score)}点、丘の上まで聞こえてたよ!` : trip.songs >= 5 ? `${trip.songs}曲ぶんの音楽と歩いたよ!` : km >= 12 ? 'こんなに遠くまで来られたよ!' : 'いい景色だったよ。また行こうね!';
 const ExpeditionRecord = ({ team, result, folded, onFold, onClose }) => {
   const trip = result.trip, km = trip.ms / 3600000 * EXPEDITION_KM_PER_HOUR, passed = EXPEDITION_PLACES.filter(([v]) => v <= km + 0.05).length - 1, from = Math.max(0, Math.min(EXPEDITION_PLACES.length - 3, passed - 1)), places = EXPEDITION_PLACES.slice(from, from + 3), span = places[2][0] - places[0][0], xOf = (v) => 6 + 88 * Math.max(0, Math.min(1, (v - places[0][0]) / span)), at = xOf(km);
   const kinds = EXPEDITION_KINDS.filter((id) => trip.kinds[id] >= 60000).sort((a, b) => trip.kinds[b] - trip.kinds[a]), songLaps = Math.min(result.loops, trip.songLaps), ROAD = 'M6 26 C 20 6, 34 40, 50 22 S 80 8, 94 26', hero = team[0], big = { fontSize: 32, lineHeight: 1.1, color: '#fde047', whiteSpace: 'nowrap' };
   return <ExpeditionShell title="おかえり!" back="ホームへ戻る" onBack={onClose}><div className="cols" data-expedition-record>
-    <div className="left" style={{ display: 'flex', flexDirection: 'column', gap: 8, flex: folded ? 1 : '1 1 0', minHeight: 0 }}><ExpeditionScene team={team}/>
-      <div className="g4">{expeditionGoods(result.got).map(([src, name, v]) => <div key={name} className={SCREEN_PANEL_FLAT_CLASS} aria-label={name}><GameIcon src={src} size={28}/><b className="truncate text-[16px] font-black tabular-nums" style={{ color: '#fde047' }}>+{expeditionFmt(v)}</b></div>)}</div></div>
+    <div className="left home" style={{ display: 'flex', flexDirection: 'column', gap: 8 }}><ExpeditionScene team={team}/>
+      <div className="g4">{expeditionGoods(result.got).map(([src, name, v]) => <div key={name} className={SCREEN_PANEL_FLAT_CLASS} aria-label={name}><GameIcon src={src} size={28}/><b className={`truncate text-[16px] font-black tabular-nums${v >= 1e6 ? ' long' : ''}`} style={{ color: '#fde047' }}>+{expeditionFmt(v)}</b></div>)}</div></div>
     <div className="side">
       <section className={`rec ${SCREEN_PANEL_CLASS}`}>
         <div className="flex items-center justify-between"><h3 className="text-[16px] font-black">旅の記録</h3><ChipButton data-expedition-fold onClick={onFold}>{folded ? '開く' : 'たたむ'}</ChipButton></div>
@@ -154,7 +162,8 @@ const ExpeditionRecord = ({ team, result, folded, onFold, onClose }) => {
           <div className="text-right"><div className="text-[11px] font-bold text-slate-300">歩いた道のり</div><b className="font-black tabular-nums" style={big}>{km.toFixed(1)}<span className="text-[16px]">km</span></b></div></div>
         <div className="road"><svg viewBox="0 0 100 40" preserveAspectRatio="none"><path d={ROAD} fill="none" stroke="rgba(255,255,255,.25)" strokeWidth="5" vectorEffect="non-scaling-stroke" strokeLinecap="round"/></svg><svg viewBox="0 0 100 40" preserveAspectRatio="none" style={{ clipPath: `inset(-10px ${100 - at}% -10px 0)` }}><path d={ROAD} fill="none" stroke="#fbbf24" strokeWidth="5" vectorEffect="non-scaling-stroke" strokeLinecap="round"/></svg>
           {places.map(([v, name]) => <span key={name} className="p" style={{ left: `${xOf(v)}%` }}>{name}</span>)}{hero && <div className="w" style={{ left: `${at}%` }}><ExpeditionMon mon={hero}/></div>}</div>
-        {kinds.length > 0 && <div className="seg">{kinds.map((id) => <div key={id} style={{ flex: `${Math.max(1, trip.kinds[id] / 60000)} 1 0` }}><i style={{ backgroundImage: `url(images/home/facility-${id === 'other' ? 'life' : id}.webp)`, borderColor: EXPEDITION_KIND_VIEW[id][1] }}/><div className="whitespace-nowrap text-[11px] font-black">{EXPEDITION_KIND_VIEW[id][0]}</div><div className="whitespace-nowrap text-[11px] font-bold text-slate-300">{expeditionTimeText(trip.kinds[id])}</div></div>)}</div>}
+        {kinds.length > 1 && <div className="share" aria-hidden="true">{kinds.map((id) => <i key={id} style={{ flex: `${trip.kinds[id]} 1 0`, background: EXPEDITION_KIND_VIEW[id][1] }}/>)}</div>}
+        {kinds.length > 0 && <div className={`kinds${kinds.length === 1 ? ' one' : ''}`}>{kinds.map((id) => { const [name, color, art] = EXPEDITION_KIND_VIEW[id]; return <div key={id} data-expedition-kind={id}><i style={{ background: `${art} no-repeat border-box #1d3a4d`, borderColor: color }}/><div className="min-w-0"><span className="text-[11px] font-black">{name.split('・').map((t, i) => <React.Fragment key={t}>{i > 0 && <>・<wbr/></>}{t}</React.Fragment>)}</span><span className="text-[13px] font-black tabular-nums">{expeditionTimeText(trip.kinds[id])}</span></div></div>; })}</div>}
         {hero && <div className="say"><ExpeditionFace mon={hero}/><p style={JA_LABEL_STYLE}>{jaWrap(expeditionSay(trip, km))}</p></div>}</>}
         <div className="mt-2 flex flex-wrap justify-between gap-x-3 text-[11px] font-bold text-slate-300"><span>{songLaps > 0 ? `時間で ${expeditionFmt(result.loops - songLaps)}周・曲などで ${expeditionFmt(songLaps)}周` : `時間で ${expeditionFmt(result.loops)}周`}</span><span>これまで {expeditionFmt(result.total.trips)}回・{expeditionTimeText(result.total.ms)}</span></div>
       </section>
