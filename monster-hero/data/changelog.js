@@ -48,6 +48,13 @@ const CHANGELOG = [
     ],
   },
   {
+    date: "2026-12-25 09:31", type:'fix', group:'assistant', title:'フレンドの家を開くとエラーになる不具合を直しました', status:'new',
+    items:[
+      'スマホを横にしてフレンドの家を開くと、「画面の表示でエラーが起きました」と出ることがありました。家具の置き方によって起きていました。',
+      '今はふつうに開けます。',
+    ],
+  },
+  {
     date: "2026-12-25 08:44", type:'update', group:'other', title:'フレンドが何をしているか、絵つきで見えます', status:'new', releaseFlag:'friends', helpId:'friends',
     assistantNotice:{ id:'update_notice_friend_now_v1', type:'content' },
     items:[
