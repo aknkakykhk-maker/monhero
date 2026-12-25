@@ -3,7 +3,7 @@
 //   手順はぽっけの点検(bq-ch1-low-rank-preflight-20261219-0859)と同じ: 第1話の山場 beatQuestStoryBossOf(1) → beatQuestRunPlan(乱数3種)→
 //   第1話の3戦(手下・2戦目・山場) → 相棒候補(モッチー・ライガー・スエゾー・ピクシー)の Lv.1 のランク1技 → 実戦用の beatQuestTechSong(譜面の段1・2)
 //   node tools/mode/beat-quest-rank1-plain-check.js [--json]
-// あわせて: その場面の敵の技(ランク1)も演出なし / ランク2以上の技は、HELL では全部に演出が付く(消しすぎていない・r1223-874)
+// あわせて: その場面の敵の技(ランク1)も演出なし / ランク2以上の技は、HELL では全部に演出が付く(消しすぎていない・r1223-879)
 'use strict';
 const { Q, prepare } = require('./beat-quest-measure.js');
 const JSON_OUT = process.argv.includes('--json');
@@ -56,6 +56,6 @@ console.log('|---|---:|---:|---:|');
 for (const tier of TIERS) { const r = rows[tier] || { n: 0, fx: 0, minN: 0, maxN: 0 }; console.log(`| ${tier} | ${r.n} | ${r.minN}〜${r.maxN} | ${r.fx} |`); }
 for (const tier of TIERS) { const r = rows[tier] || { n: 0, fx: 0 }; ok(`段${tier}: 第1話のランク1技の譜面に速さの演出が無い`, r.n > 0 && r.fx === 0, `${r.fx}/${r.n}`); }
 ok('第1話の敵のランク1技(防ぐ番)にも速さの演出が無い', foeRank1Fx === 0, `${foeRank1Fx}/${foeRank1}`);
-ok('ランク2以上の技は、HELL では全部に演出が付く(消しすぎていない・r1223-874)', upper > 0 && upperFx === upper, `${upperFx}/${upper}`);
+ok('ランク2以上の技は、HELL では全部に演出が付く(消しすぎていない・r1223-879)', upper > 0 && upperFx === upper, `${upperFx}/${upper}`);
 console.log(ng ? `\n${ng}件 NG` : '\nすべてOK');
 process.exit(ng ? 1 : 0);

@@ -226,7 +226,7 @@ const beatQuestChartOnce = (S, D, style, foe, lenMs, seed) => {
 };
 
 // ── 技の譜面 ──
-// foe … 防ぐ譜面(長さがランクで変わる・締めは両手)。plain … 技ランク1を素直な流れにする場面(物語・修行)なら真。今週のボスは偽のまま
+// foe … 防ぐ譜面(長さがランクで変わる・締めは両手)。plain … 物語・修行なら真(止まる等の演出は段 D が4以上だけ)。今週のボスは偽(演出は前のまま)
 // take … どこをどう作るか { k: 曲の何番目の所, seed: くじの種, len: 長さの倍率の上限 }。無ければ技の id から決める(検査・デバッグ用に、いつも同じ物)
 const beatQuestTechChart = (tech, songId, tier = 2, foe = false, plain = false, take = null) => {
   const own = beatQuestHash(`${tech.chartId || tech.id}|${songId}`), S = beatQuestSongSteps(songId, take ? take.k : own); if (!S) return null;
@@ -234,6 +234,6 @@ const beatQuestTechChart = (tech, songId, tier = 2, foe = false, plain = false, 
   const seed = beatQuestHash(`${take ? take.seed : own}|${tech.id}|${D}|${foe ? 'f' : 'a'}`), lenMs = BEAT_QUEST_CHART_MS * Math.min(foe ? beatQuestFoeLen(tech) : 1, take && take.len > 0 ? take.len : 1);
   let best = null; for (let i = 0; i < 5; i++) { const c = beatQuestChartOnce(S, D, style, foe, lenMs, (seed + i * 7919) >>> 0); if (!best || c.far < best.far) best = c; if (best.far < 1.5) break; }
   const beatMs = S.g * 4, section = { startMs: S.t0 - BEAT_QUEST_CHART_LEAD_MS, endMs: S.t0 + lenMs + BEAT_QUEST_CHART_TAIL_MS, beatMs, t0: S.t0, k: S.at };
-  const fx = plain && beatQuestTechRank(tech) <= 1 ? Object.freeze([]) : beatQuestTechFx(tech, section, D);
+  const fx = beatQuestTechFx(tech, section, beatQuestTechFxLevel(tech, tier, plain));
   return { notes: Object.freeze(best.notes.map((n) => Object.freeze(n))), totalNotes: best.notes.length, durationMs: Math.round(section.endMs), laneCount: 6, level: Math.round(23 + 7 * D), section, fx };
 };

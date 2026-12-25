@@ -1415,7 +1415,14 @@ const beatQuestChartKindOf = (tech) => { const k = tech ? beatQuestTechSort(tech
 // ランクが高い技・難しい段ほど激しく(重ねる・止まって一気に来る・逆へ戻ってから来る)。味方の技も敵の技も同じ(r1223-857)。
 // 範囲は公開中のボス曲と同じ物差し(rhythm-scroll-fx-check.js ⑧): 一気に来るのは止まり始めから2.5拍以上・山15倍まで・続ける速さ0.5〜1.6倍。
 //   なので「一気に来る」は長めに止まって(1.75拍)短く来る(0.9拍)。beat-quest-turn-check.js が全技で同じ物差しを当てる
-const beatQuestTechFx = (tech, sec, D) => {
+// n … 演出の濃さ 0〜5(0 なし・1 型の演出を1回・2 二回・3 二回目を強く・4 二回とも強く・5 締めは「逆へ戻って止まり、奥から一気に来る」)
+//   物語・修行は、HELL 並みの段より1つ上(段 D が4以上)から: NORMAL・HARD は0、EXPERT はランク5だけ、MASTER はランク3から、HELL は全部(社長 r1223-874・879)
+//   今週のボスは前のまま、難易度とランクで全部の技に付く(社長 12/19)
+const beatQuestTechFxLevel = (tech, tier, plain) => {
+  if (plain) { const D = beatQuestTechDan(tech, tier); return D < 4 ? 0 : D < 4.5 ? 2 : D < 5 ? 3 : D < 5.5 ? 4 : 5; }
+  const score = (beatQuestTierOf(tier) - 1) + (beatQuestTechRank(tech) - 1) * 0.75; return score <= 1 ? 1 : score < 3 ? 2 : score < 4 ? 3 : score < 4.25 ? 4 : 5;
+};
+const beatQuestTechFx = (tech, sec, n) => {
   const b = sec.beatMs, base = sec.t0;
   const at = (k) => Math.round(base + k * b);
   const span = Math.floor((sec.endMs - b - base) / b); // 使える拍の数
@@ -1434,12 +1441,10 @@ const beatQuestTechFx = (tech, sec, D) => {
     if (k + 4 > span) return;
     fx.push({ at: at(k), kind: 'backHold', len: Math.round(b), amount: 0.25, hold: true }, { at: at(k + 1), kind: 'stop', len: Math.round(b), hold: true }, { at: at(k + 2), kind: 'rush', len: Math.round(0.9 * b) });
   };
-  // 止まる・速さが変わる・戻るは、HELL 並みの段(D3)より上だけ。上がるほど多く・激しく(社長 r1223-874)
-  if (!(D > 3)) return Object.freeze([]);
+  if (!(n > 0)) return Object.freeze([]);
   const late = Math.max(8, span - 6);
-  if (D < 4) theme(Math.max(2, Math.floor(span / 2) - 2), false);
-  else if (D < 5) { theme(2, false); theme(late, D >= 4.5); }
-  else { theme(2, true); if (D >= 5.5) wild(late); else theme(late, true); }
+  if (n === 1) theme(Math.max(2, Math.floor(span / 2) - 2), false);
+  else { theme(2, n >= 4); if (n >= 5) wild(late); else theme(late, n >= 3); }
   // 重ならない物だけ(念のため)
   return Object.freeze(fx.filter((f) => f.at >= sec.startMs && f.at < sec.endMs - b).map((f) => Object.freeze(f)));
 };

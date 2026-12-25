@@ -215,9 +215,9 @@ const beatQuestTrialRankSong = (rank, songId = 'sheriruth') => {
       return { type:'TAP', timeMs, lane, subLane:lane * 2, subLaneWidth:2, ...(air ? { skyHeight:1 } : {}) };
     });
   });
-  const fx = rank <= 2 ? [] : rank === 3 ? beatQuestTechFx({ ...technique, habit:'sure', rank:1 }, section, 3.5)
-    : rank === 4 ? beatQuestTechFx({ ...technique, rank:1 }, section, 3.5)
-    : beatQuestTechFx({ ...technique, rank:5 }, section, 6);
+  const fx = rank <= 2 ? [] : rank === 3 ? beatQuestTechFx({ ...technique, habit:'sure', rank:1 }, section, 1)
+    : rank === 4 ? beatQuestTechFx({ ...technique, rank:1 }, section, 1)
+    : beatQuestTechFx({ ...technique, rank:5 }, section, 5);
   const chart = beatQuestWithFx({ ...base, section, durationMs:Math.round(section.endMs), notes, totalNotes:notes.length, fx });
   // 元の曲・公開譜面には書き込まない。ランクにかかわらず同じ判定条件・同じ曲の区間。
   // 末尾の MISS が遅れた入力の回収で残っても、数え終わってから表へ戻る。
