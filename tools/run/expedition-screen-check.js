@@ -63,6 +63,13 @@ const SIZES = [[390, 844, '縦'], [320, 568, '小'], [844, 390, '横']];
       const after = await page.evaluate(() => [JSON.parse(localStorage.getItem('mh_gold')), JSON.parse(localStorage.getItem('mh_masu_mons')).map((m) => m.bondXp), JSON.parse(localStorage.getItem('mh_expedition_v1'))]);
       check('受け取ると、ダイヤと編成の外の子の絆が増え、たまった分が空になる', after[0] > before[0] && after[1][8] > before[1][8] && !(after[2].pool.Normal?.laps >= 1) && after[2].total.trips === 12, JSON.stringify([after[0] - before[0], after[1][8] - before[1][8], after[2].pool]));
       await page.evaluate(() => document.querySelector('[data-expedition-return] button').click()); await page.waitForSelector('[data-expedition="record"]', { timeout: 5000 }); await each(page, '13-旅の記録');
+      // もらった物が記録の板の下にもぐらない・「閉じる」が押せる・遊んだ所の絵が正方形で名前が出る(2026-12-26 社長の写真。高さ720で3つ目と4つ目が隠れていた)
+      for (const [w, h] of [[390, 720], [390, 664], [320, 568], [844, 390], [568, 320]]) { await page.setViewportSize({ width: w, height: h }); await page.waitForTimeout(400);
+        const bad = await page.evaluate(() => { const top = (e, y) => { const r = e.getBoundingClientRect(), t = document.elementFromPoint(r.left + r.width / 2, y(r)); return !!t && e.contains(t); }, out = [], goods = [...document.querySelectorAll('.xpd .g4>div')], close = [...document.querySelectorAll('.xpd .mhg-plate')].pop(), kinds = [...document.querySelectorAll('[data-expedition-kind]')];
+          for (const e of goods) { const b = e.querySelector('b'); if (!top(e, (r) => r.top + 3) || !top(e, (r) => r.bottom - 3)) out.push(`${e.getAttribute('aria-label')}が隠れる`); if (b.scrollWidth > b.clientWidth) out.push(`${b.textContent}が切れる`); }
+          if (goods.length !== 4) out.push(`もらった物 ${goods.length}`); if (!top(close, (r) => r.top + r.height / 2)) out.push('閉じるが押せない'); if (kinds.length !== 4 || kinds.some((e) => { const r = e.querySelector('i').getBoundingClientRect(); return Math.abs(r.width - r.height) > 1 || r.width < 30 || !e.textContent.trim(); })) out.push('遊んだ所の絵'); return out; });
+        check(`旅の記録(${w}×${h}): もらった物が全部見え、「閉じる」が押せる`, bad.length === 0, bad.join(' / ')); }
+      await page.setViewportSize({ width: 390, height: 844 }); await page.waitForTimeout(300);
       await tap(page, '[data-expedition-fold]'); await page.waitForTimeout(400); await shot(page, '14-旅の記録-たたむ'); await text(page, '閉じる'); await page.waitForTimeout(500); check('閉じるとホームへ戻る', await page.evaluate(() => !document.querySelector('.xpd') && !!document.querySelector('[data-expedition-chip]')));
       check('受け取り: エラーが出ない', fatal.length === 0, fatal.join(' / '));
     })()]);
