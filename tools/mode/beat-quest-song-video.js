@@ -18,6 +18,17 @@ const INIT = () => {
   localStorage.setItem('mh_bgm_volume', '80'); localStorage.setItem('mh_se_volume', '80'); // 初めの設定(30・0)では、選ぶ間の BGM と技の音がほとんど聞こえない
   window.__mhBeatQuestFull = true; window.__mhBeatQuestAllChapters = true;
 };
+// 鳴らした音の時刻を控える(ページの時計)。曲 = 8秒より長い音、叩く音 = 指が触れた直後の短い音
+const CLOCK = () => {
+  const P = () => performance.timeOrigin + performance.now(), st = AudioBufferSourceNode.prototype.start; window.__snd = []; window.__hit = [];
+  AudioBufferSourceNode.prototype.start = function (w = 0, ...a) { __snd.push({ at: P() + Math.max(0, w - this.context.currentTime) * 1000, d: this.buffer ? this.buffer.duration : 0, off: a[0] || 0 }); return st.call(this, w, ...a); };
+};
+// 録った wav の中で、叩いた時刻の並びにいちばん合うずれ(ミリ秒)を探す。音の立ち上がりと、時刻の並びを ±4秒ずらして突き合わせる(1発だけ大きい決定音などに引っぱられないよう、1つの大きさに上限を付ける)
+const tapShift = (wav, at0, times) => {
+  const raw = execFileSync('ffmpeg', ['-hide_banner', '-loglevel', 'error', '-i', wav, '-ac', '1', '-ar', '8000', '-f', 'f32le', '-'], { maxBuffer: 256 << 20 }), f = new Float32Array(raw.buffer, raw.byteOffset, raw.length >> 2), H = 40, n = Math.floor(f.length / H), e = new Float32Array(n), up = new Float32Array(n); // 5ms ごと
+  for (let i = 0; i < n; i++) { let s = 0; for (let j = 0; j < H; j++) s += f[i * H + j] ** 2; e[i] = Math.sqrt(s / H); if (i) up[i] = Math.max(0, e[i] - e[i - 1]); }
+  let best = [-1, 0]; for (let l = -800; l <= 800; l++) { let s = 0; for (const t of times) { const i = Math.round((t - at0) / 5) + l; if (i > 0 && i < n) s += Math.min(0.08, up[i]); } if (s > best[0]) best = [s, l * 5]; } return best[1];
+};
 // 曲の時計を見て、ノーツの時刻に指を送る
 const FINGERS = () => {
   let done = new Set(), area = null, id = 900; const live = new Map();
@@ -32,6 +43,7 @@ const FINGERS = () => {
     const skyX = (want, y) => { let lo = r.left, hi = r.right; for (let j = 0; j < 20; j++) { const m = (lo + hi) / 2; if (rhythmSubLaneCoordinateAtPoint(m, y, r) < want) lo = m; else hi = m; } return (lo + hi) / 2; };
     h.rhythmNotes().forEach((n, i) => {
       if (done.has(i) || now < n.timeMs - 6) return; done.add(i); if (now > n.timeMs + 120) return;
+      window.__hit.push({ now, out: Math.max(...__tapList.map((t) => (t.ctx.outputLatency || 0) * 1000)), at: performance.timeOrigin + performance.now(), note: n.timeMs, clip: typeof BEAT_QUEST_DRAW !== 'undefined' && Audio_.questClipStart ? Audio_.questClipStart(BEAT_QUEST_DRAW.lastAt) : null });
       const sky = Number(n.skyHeight) >= 0.5, k = sky ? sr : yrG, y = sky ? r.top + r.height * sr : yG, tid = id++, sub = Number.isFinite(n.subLane) ? n.subLane : n.lane * 2, w = Number(n.subLaneWidth) || 2, x = sky ? skyX(sub + w / 2, y) : at((sub + w / 2) / 2, w / 2, k);
       if (n.type === 'SLIDE') {
         const pos = (t) => at(rhythmSlideExpectedLane(n, t) + 0.5, rhythmSlideWidthAt(n, t), yrG); send('touchstart', touch(tid, pos(n.timeMs), y));
@@ -54,7 +66,7 @@ const FINGERS = () => {
   await new Promise((ok) => srv.listen(0, ok));
   const br = await chromium.launch({ ...(fs.existsSync('/opt/pw-browsers/chromium') ? { executablePath: '/opt/pw-browsers/chromium' } : {}), args: ['--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE localhost', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--autoplay-policy=no-user-gesture-required'] });
   const page = await (await br.newContext({ viewport: { width: W, height: H }, deviceScaleFactor: 1, hasTouch: true, isMobile: true, serviceWorkers: 'block' })).newPage(), errs = []; page.on('pageerror', (e) => errs.push(String(e).slice(0, 200)));
-  await page.addInitScript(audioTapInit); await page.addInitScript(INIT);
+  await page.addInitScript(CLOCK); await page.addInitScript(audioTapInit); await page.addInitScript(INIT);
   await page.goto(`http://localhost:${srv.address().port}/monster-hero/index.html`, { waitUntil: 'load', timeout: 90000 });
   await page.getByRole('button', { name: 'TAP TO START' }).click({ force: true, timeout: 90000 }); await page.waitForSelector('main.mh-home-scene', { timeout: 60000 });
   for (let i = 0; i < 8; i++) { if (!(await page.evaluate(() => { const x = [...document.querySelectorAll('button')].find((b) => b.offsetParent && /^(確認|受け取る|閉じる|OK|あとで読む|スキップ)$/.test((b.innerText || '').trim())); if (x) x.click(); return !!x; }))) break; await page.waitForTimeout(200); }
@@ -87,10 +99,15 @@ const FINGERS = () => {
     const c = {}; (res || []).forEach((j) => { c[j || '未'] = (c[j || '未'] || 0) + 1; }); said.push(`${Math.round((Date.now() - T0) / 100) / 10}秒 ${act} ${id} ${JSON.stringify(c)}`);
   }
   await ready(); await page.waitForTimeout(1200 + TAIL * 1000);
-  const T1 = Date.now(); rec = false; await cdp.send('Page.stopScreencast'); const taps = syncTaps(await page.evaluate(() => window.__tapCollect()), TMP, 'a'); await br.close(); srv.close();
+  const T1 = Date.now(); rec = false; await cdp.send('Page.stopScreencast'); const snd = await page.evaluate(() => ({ snd: __snd, hit: __hit })), taps = syncTaps(await page.evaluate(() => window.__tapCollect()), TMP, 'a'); await br.close(); srv.close();
   const t0 = frames[0][0], list = frames.map(([t, p], i) => `file '${p}'\nduration ${(((frames[i + 1] ? frames[i + 1][0] : T1) - t) / 1000).toFixed(4)}`).join('\n'); fs.writeFileSync(path.join(TMP, 'l.txt'), `${list}\nfile '${frames[frames.length - 1][1]}'\n`);
   const lag = taps.map((t) => (t.at0 - t0) / 1000), fl = taps.map((_, i) => `[${i + 1}:a]aresample=44100,${lag[i] >= 0 ? `adelay=${Math.round(lag[i] * 1000)}|${Math.round(lag[i] * 1000)}` : `atrim=start=${(-lag[i]).toFixed(3)},asetpts=PTS-STARTPTS`}[r${i}]`).join(';');
   ff(['-f', 'concat', '-safe', '0', '-i', path.join(TMP, 'l.txt'), ...taps.flatMap((t) => ['-i', t.wav]), '-filter_complex', `[0:v]fps=30,scale=trunc(iw/2)*2:trunc(ih/2)*2,format=yuv420p[v];${fl};${taps.map((_, i) => `[r${i}]`).join('')}amix=inputs=${taps.length}:normalize=0,alimiter=limit=0.97[a]`, '-map', '[v]', '-map', '[a]', '-t', String((T1 - t0) / 1000), '-c:v', 'libx264', '-crf', '24', '-preset', 'veryfast', '-c:a', 'aac', '-b:a', '160k', '-movflags', '+faststart', OUT]);
+  // 音の時刻の確かめ。① ゲームの中: ゲームの時計(判定に使う)と、耳に届く曲の位置(曲の音を始めた時刻・位置と、音の出口の遅れから計算)の差 ② 動画: 録った叩く音と、指の時刻の差
+  const mid = (a) => [...a].sort((x, y) => x - y)[a.length >> 1], hits = snd.hit.filter((x) => x.at >= t0), game = hits.map((x) => { const song = snd.snd.filter((s) => s.d > 8 && s.d < 12 && s.at <= x.at).pop(); return song && x.clip !== null ? x.now - (x.at - song.at + (song.off + x.clip) * 1000 - x.out) : null; }).filter((x) => x !== null);
+  const shift = Math.min(...taps.slice(1).map((t) => tapShift(t.wav, t.at0, hits.map((x) => x.at)))); let late = false;
+  if (game.length) { const far = Math.max(...game.map(Math.abs)); late = far > 30; console.log(`${late ? 'NG' : 'OK'} ゲームの「時計 − 耳に届く曲の位置」: 真ん中 ${mid(game).toFixed(1)}ms・${Math.min(...game).toFixed(1)}〜${Math.max(...game).toFixed(1)}ms(${game.length}個)`); }
+  if (Number.isFinite(shift)) { const off = Math.abs(shift) > 60; late = late || off; console.log(`${off ? 'NG' : 'OK'} 動画の「叩く音 − 指の時刻」: ${shift}ms`); }
   fs.rmSync(TMP, { recursive: true, force: true });
-  console.log(`技: ${tech}・コマ ${frames.length}枚(${(frames.length / ((T1 - t0) / 1000)).toFixed(1)}/秒)・${((T1 - t0) / 1000).toFixed(1)}秒・${Math.round(fs.statSync(OUT).size / 1000)}KB`); console.log(said.join('\n')); console.log(errs.length ? errs : 'エラー0');
+  console.log(`技: ${tech}・コマ ${frames.length}枚(${(frames.length / ((T1 - t0) / 1000)).toFixed(1)}/秒)・${((T1 - t0) / 1000).toFixed(1)}秒・${Math.round(fs.statSync(OUT).size / 1000)}KB`); console.log(said.join('\n')); console.log(errs.length ? errs : 'エラー0'); if (late) process.exit(1);
 })().catch((e) => { console.error(e); process.exit(1); });

@@ -61,7 +61,9 @@ function syncTaps(taps, dir, tag) {
     const webm = path.join(dir, `${tag}-tap${i}.webm`);
     const wav = path.join(dir, `${tag}-tap${i}.wav`);
     fs.writeFileSync(webm, Buffer.from(t.b64, 'base64'));
-    execFileSync('ffmpeg', ['-hide_banner', '-loglevel', 'error', '-y', '-i', webm, '-ar', '44100', '-ac', '2', wav]);
+    // 何も鳴っていない間は、録音のファイルでは「すき間」になる(中身が無く、時刻だけ飛ぶ)。そのまま wav にすると詰められて、後の音が全部早まる
+    //   (2026-12-26: 効果音の出口だけ約2.5秒早い動画になっていた)。時刻どおりに、すき間を無音で埋める
+    execFileSync('ffmpeg', ['-hide_banner', '-loglevel', 'error', '-y', '-i', webm, '-af', 'aresample=async=1:first_pts=0', '-ar', '44100', '-ac', '2', wav]);
     // 先頭 3 秒から「ピッ」の立ち上がりを探す(左の音で十分)
     const raw = execFileSync('ffmpeg', ['-hide_banner', '-loglevel', 'error', '-i', wav, '-t', '3', '-ac', '1', '-f', 'f32le', '-'], { maxBuffer: 64 << 20 });
     const f = new Float32Array(raw.buffer, raw.byteOffset, Math.floor(raw.length / 4));
