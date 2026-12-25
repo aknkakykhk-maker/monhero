@@ -3,7 +3,7 @@
 // 1 開き → 2 横から走る(線路の先に、小さく敵)→ 3 正面からせまる → 4 雷の突進(頭で突き上げ、雷が走って3回)→ 5 急ブレーキ → 6 飛ぶ(音も止まる)→ 7 おなかがへこんで、ぽよーん → 8 背中へもどって、しっぽがゆれる(突進は社長 r1223-631)
 // 役: ライガー = 走る・雷の突進・止まる / モッチー = 飛んで、おなかで当たる
 const BEAT_QUEST_SCENE_D01 = Object.freeze({
-  flow: [[10000, 10500, 0, 2100], [10500, 11100, 1, 2200], [11100, 11800, 2, 2300], [11800, 12300, 3, 2000], 'N', [0, 5900], [5900, 6900, 4, 1900]], again: [650, 5900], key: [3600, 5400], hits: [2440, 2620, 2800, 4480],
+  flow: [[0, 500, 0, 2100], [500, 1100, 1, 2200], [1100, 1800, 2, 2300], [1800, 2300, 3, 2000], 'N', [2300, 8200], [8200, 9200, 4, 1900]], again: [2950, 8200], key: [5900, 7700], hits: [4740, 4920, 5100, 6780],
   stage: {
     sheets: ['fire'], tex: beatQuestCutTex(['V', 'M']).filter((k) => !/^(fx(Claw|Swirl|Ball)[VM]|bgD|wave|gL|gC)$/.test(k)).concat('sky', 'hills', 'plain', 'cloudS0', 'cloudS1', 'gV', 'gY', 'bolt0', 'bolt1', 'bolt2', 'bolt3', 'dust0'),
     team: [['im', 'night', 'warm'], ['im', 'night', 'cool']], foe: ['im', 'mid', 'hitV', 'hitM'],
@@ -11,11 +11,11 @@ const BEAT_QUEST_SCENE_D01 = Object.freeze({
     warm: (X, A) => [() => beatQuestRunBake(X, A.team[1].art, 'Tiger', 'cool'), ...['side', 'roar', 'growl'].map((k) => () => beatQuestTigerFace(X, A.team[1].art, 'cool', k)), ...['side', 'sulk'].map((k) => () => beatQuestTigerFace(X, A.team[1].art, 'im', k)), () => beatQuestTigerFace(X, A.team[1].art, 'night', 'growl')],
     make: (Q) => beatQuestCutArt(Q, ['V', 'M'], { sky: ['#0c0a38', '#2a2090', '#6452e0', '#3a2c94', '#120c3c'], sun: ['#000000', '#1c1060', '#8a6cff', '#40289c', '#000000'], soil: { base: ['#2c246400', '#2a2060', '#1a143c', '#0c0820'], line: ['#8a7cff', '#5c4cc8', '#3c3088', '#181040', '#d4ccff'], near: ['#120c38', '#0c0828', '#3c3090', '#1c1450'] } }),
   },
-  num: (t, wide) => [wide ? 0.8 : 0.5, t > 3060 && t < 4480 ? -2 : t < 5200 ? (wide ? 0.72 : 0.11) : -2, t < 4480 ? 0.8 : 1], // 結びの前に消す
-  se: [[10020, 'mb-p-boing', -8], [10520, 'mb-p-stance', -6], [10760, 'mb-p-cloth', -6], [11220, 'mb-p-leap', -5], [11400, 'mb-p-boing', -1], [11404, 'mb-p-stomp', -7], [11820, 'mb-p-stance', -4], [12080, 'mb-p-grab', -5], [0, 'k-gust-1', -2], [120, 'k-whip-1', -4], [300, 'mb-p-glint', -5], [610, 'k-gust-2', -1], [650, 'k-foot-1', -4], [830, 'k-foot-2', -4], [1020, 'k-foot-1', -4], [1210, 'k-foot-2', -4], [1400, 'k-bolt-1', -4], [1600, 'k-bolt-2', -6], [1800, 'k-bolt-1', -4], [1980, 'k-gust-2', 0], [2230, 'k-gust-1', -1],
-    [2440, 'bt2-b-bolt', 1], [2442, 'mb-p-hit-rock', -2], [2444, 'low-2', 0], [2620, 'k-bolt-2', 0], [2800, 'bt2-h-bolt', 1], [2804, 'low-1', -2], [3010, 'mb-p-crash', -6], [3020, 'k-foot-2', -1], [3260, 'mb-p-boing', -3], [4250, 'k-body-2', 2], [4254, 'low-2', 0], [4480, 'mb-p-boing', 3], [4490, 'k-bolt-2', 0], [5200, 'mb-p-glint', -5], [5680, 'mb-p-boing', -3], [5700, 'mb-p-stomp', -4]],
+  num: (t, wide) => [wide ? 0.8 : 0.5, t > 5360 && t < 6780 ? -2 : t < 7500 ? (wide ? 0.72 : 0.11) : -2, t < 6780 ? 0.8 : 1], // 結びの前に消す
+  se: [[20, 'mb-p-boing', -8], [520, 'mb-p-stance', -6], [760, 'mb-p-cloth', -6], [1220, 'mb-p-leap', -5], [1400, 'mb-p-boing', -1], [1404, 'mb-p-stomp', -7], [1820, 'mb-p-stance', -4], [2080, 'mb-p-grab', -5], [2300, 'k-gust-1', -2], [2420, 'k-whip-1', -4], [2600, 'mb-p-glint', -5], [2910, 'k-gust-2', -1], [2950, 'k-foot-1', -4], [3130, 'k-foot-2', -4], [3320, 'k-foot-1', -4], [3510, 'k-foot-2', -4], [3700, 'k-bolt-1', -4], [3900, 'k-bolt-2', -6], [4100, 'k-bolt-1', -4], [4280, 'k-gust-2', 0], [4530, 'k-gust-1', -1],
+    [4740, 'bt2-b-bolt', 1], [4742, 'mb-p-hit-rock', -2], [4744, 'low-2', 0], [4920, 'k-bolt-2', 0], [5100, 'bt2-h-bolt', 1], [5104, 'low-1', -2], [5310, 'mb-p-crash', -6], [5320, 'k-foot-2', -1], [5560, 'mb-p-boing', -3], [6550, 'k-body-2', 2], [6554, 'low-2', 0], [6780, 'mb-p-boing', 3], [6790, 'k-bolt-2', 0], [7500, 'mb-p-glint', -5], [7980, 'mb-p-boing', -3], [8000, 'mb-p-stomp', -4]],
   pose: (K0, x, foot, h) => BEAT_QUEST_SCENE_D01.draw(K0, -1, [x, foot, h * 0.95]), // 名前と「編み出した!」の絵も、背中に乗ってつかまった姿で
-  draw: (K0, t, at) => {
+  draw: (K0, t0, at) => { let t = t0 < 0 ? t0 : t0 < 2300 ? t0 + 10000 : t0 - 2300; // 中は、技の始まりを0・掛け合いを10000からの時刻で書いてある
     const K = beatQuestStageKit(K0), { g, U, W, H, wide, seg, mix, out, inn, back, cl, cap, T, rnd, tick, A, X, cx, pic, light, body, limp, needle } = K, C = beatQuestCutKit(K, t, ['V', 'M']), { impact, M, ez, jolt, cover, dirt, comet, puffs, shine } = C, { cat: tigerAt } = beatQuestTigerKit(K), { run, steps, shape } = beatQuestRunKit(K), [mo, ti] = cap.map((q) => q.art), foe = A.foe, D = Math.max(W, H);
     const cat = (x, y, h, o = {}) => tigerAt(ti, x, y, h, { skin: 'cool', ...o });
     const held = X.held || (X.held = new Map());

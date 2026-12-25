@@ -3,7 +3,7 @@
 // 掛け合い(中庭の思い出 → 「走るぞ」)→ 1 雷撃(数字1)→ 2 桜吹雪(数字2)→ 3 フッと消える → 4 空に現れる → 5 しっぽ → 6 地面が割れる(大きい数字)→ 7 どや! 1カットに起きる事は1つ
 // 役: ライガー = しびれさせる / モッチー = 飛ばす / スエゾー = 飛んで、叩き落とす
 const BEAT_QUEST_SCENE_T01 = Object.freeze({
-  flow: [[0, 500, 0, 2300], [500, 900, 1, 2100], [900, 1200, 2, 1700], [1200, 1600, 3, 1900], [1600, 2000, 4, 1900], 'N', [2000, 7500]], again: [2000, 7500], key: [2300, 6200], hits: [2440, 3400, 5500],
+  flow: [[0, 500, 0, 2300], [500, 900, 1, 2100], [900, 1200, 2, 1700], [1200, 1600, 3, 1900], [1600, 2000, 4, 1900], 'N', [2000, 7500]], again: [2260, 6890] /* 掛け合いと合わせて9秒まで */, key: [4300, 6200], hits: [2440, 3400, 5500],
   num: (t, wide) => [wide ? (t < 5500 ? 0.86 : 0.8) : 0.5, t >= 6250 || (t > 2900 && t < 3400) || (t > 3950 && t < 5500) ? -2 : wide ? 0.2 : t < 5500 ? 0.86 : 0.12, t < 5500 ? 0.75 : 1.25], // 結びの前に消す
   se: [[20, 'mb-p-birds', -8], [520, 'mb-p-boing', -5], [920, 'mb-p-gust', -9], [1220, 'mb-p-blink', -5], [1620, 'mb-p-stomp', -5], [2010, 'mb-p-stance', -3], [2200, 'mb-p-roar', -1], [2440, 'bt2-h-bolt', 2], [2443, 'low-2', 0], [2560, 'mb-p-zap', -4], [2760, 'mb-p-zap-run', -6],
     [3010, 'mb-p-whirl', -1], [3060, 'mb-p-petals', 0], [3400, 'k-gust-2', 2], [3404, 'k-body-1', -1], [3440, 'mb-p-gust-l', -3], [4040, 'mb-p-blink', -4], [4330, 'mb-p-vanish', 1], [4620, 'mb-p-appear', 1], [4840, 'mb-p-windup', -2], [5050, 'mb-p-swing-xl', 1], [5130, 'k-whip-2', 2], [5134, 'low-1', 0], [5500, 'mb-p-crater', 2], [5502, 'low-3', 3], [5506, 'k-quake-2', 1], [6420, 'mb-p-appear', -4], [6620, 'mb-p-glint', -3]],
@@ -53,7 +53,7 @@ const BEAT_QUEST_SCENE_T01 = Object.freeze({
       const foot = H * (wide ? 1.1 : 0.84), h = M * (wide ? 1.25 : 1.02), sx = wide ? cx - M * 0.5 : W * 0.31, x = wide ? cx + M * 0.6 : W * 0.94; cover(A.bg, 1.55, 0, -H * 0.06); K.shadow(x, h * 0.42, 0.4, foot - H * 0.03); tiger(x, foot - H * 0.03, h * 1.08, { look: 'growl', pose: { head: [0.03 * Math.sin(T / 40), 0, 3], el: [0.14], er: [-0.14] } });
       K.shadow(sx, h * 0.25, 0.4, foot); suezo(sx, foot, h, { look: [0.95, 0.05], lid: 0.32, under: 0.35, rot: 0.05 + 0.03 * br, open: 0.06 + 0.1 * Math.abs(Math.sin(T / 110)) }); return; }
 
-    if (t <= 2000) { // ライガーが、前へ出る。後ろに2体
+    if (t < 2000) { // ライガーが、前へ出る。後ろに2体
       const p = ez(seg(t, 1600, 2000)), foot = H * (wide ? 0.97 : 0.82), h = M * mix(0.86, 1.02, p), x = wide ? cx : W * 0.5, st = Math.sin(p * Math.PI * 4); cover(A.bg, 1.4 + 0.05 * p, 0, -H * 0.05); const by = foot - M * (wide ? 0.2 : 0.44), bh = M * (wide ? 0.6 : 0.5); K.shadow(wide ? cx - M * 0.85 : W * 0.16, bh * 0.3, 0.35, by); moc(wide ? cx - M * 0.85 : W * 0.16, by, bh, { arm: 0.5 }); K.shadow(wide ? cx + M * 0.9 : W * 0.88, bh * 0.25, 0.35, by); suezo(wide ? cx + M * 0.9 : W * 0.88, by, bh, { look: [-0.8, 0] });
       K.shadow(x, h * 0.42, 0.45, foot); tiger(x, foot - M * 0.02 * Math.abs(st), h, { look: 'side', rot: 0.012 * st, pose: { fl: [0.1 * st, 0, -30 * Math.max(0, st)], fr: [-0.1 * st, 0, -30 * Math.max(0, -st)], tail: [0.16 * Math.sin(T / 170)] } }); return; }
 
