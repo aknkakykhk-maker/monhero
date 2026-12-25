@@ -23,6 +23,8 @@ const ICHIKA = ['bgm-home-ichika.mp3', 'bgm-battle-ichika.mp3', 'bgm-boss-ichika
 const PANDORA = 'bgm-pandora-boss.mp3';
 const MONSTER_HERO = 'bgm-monster-hero-theme.mp3';
 const MONSTER_HERO_ALT = 'bgm-monster-hero-theme-alt.mp3';
+// タイトル画面の初めの曲(2026-12-26 r1223-892 で -Another- から替えた)
+const TITLE_DEFAULT = 'bgm-heroes-horizon.mp3';
 const results = [];
 const check = (name, ok, detail = '') => { results.push(ok); console.log(`  ${ok ? 'OK' : 'NG'}  ${name}${detail ? ' — ' + detail : ''}`); };
 
@@ -121,7 +123,7 @@ const clickByText = (page, text) => page.evaluate((t) => {
   await page.addInitScript(INSTRUMENT);
 
   // 音声ファイルが実際に配信されているか(オリジナル・いちかの両方)
-  for (const f of ['bgm-title-theme.mp3', MONSTER_HERO, MONSTER_HERO_ALT, 'bgm-title.mp3', 'bgm-battle.mp3', ...ICHIKA, PANDORA]) {
+  for (const f of ['bgm-title-theme.mp3', MONSTER_HERO, MONSTER_HERO_ALT, TITLE_DEFAULT, 'bgm-title.mp3', 'bgm-battle.mp3', ...ICHIKA, PANDORA]) {
     const res = await page.request.head(AUDIO_BASE + f).catch(() => null);
     check(`audio/${f} が配信されている`, !!res && res.ok(), res ? `HTTP ${res.status()}` : '取得できず');
   }
@@ -152,15 +154,15 @@ const clickByText = (page, text) => page.evaluate((t) => {
   const dump = () => page.evaluate(() => JSON.parse(JSON.stringify(window.__bgm)));
   const started = (log, file) => log.events.filter((e) => e.t === 'start' && e.url === file);
 
-  // --- ① タイトルの既定BGM(Monster Hero -Another-)が実際に鳴り始める ---
+  // --- ① タイトルの既定BGM(HEROES' HORIZON)が実際に鳴り始める ---
   let log = doorLog || await dump();
   // 50秒より長い場面の曲は、丸ごと解かず約20秒ずつ区切って鳴らす(14-audio.jsx の BGM_LONG_SEC・2026-12-06 r1206-023 追記1)。
   //   区切りの音源は解いた大きさが曲と違うのでファイル名が付かない。そのときは、鳴っている曲の口(__mhAudioDiagnose の playing)で曲を確かめる。
   //   区切って鳴らす曲の輪(終わり→頭)は区切りを予約してつなぐので、音源1つの loop には出ない(輪の継ぎ目は long-bgm-chunk-check.js が録って確かめる)
   const nowBgm = await page.evaluate(() => { try { return ((window.__mhAudioDiagnose && window.__mhAudioDiagnose().playing) || []).filter((p) => p.kind === 'bgm').map((p) => p.src); } catch (e) { return []; } });
-  const chunked = started(log, MONSTER_HERO_ALT).length === 0 && nowBgm.includes(MONSTER_HERO_ALT);
-  const title = chunked ? log.events.filter((e) => e.t === 'start' && /^bytes:/.test(String(e.url))) : started(log, MONSTER_HERO_ALT);
-  check('タイトルで既定BGM(Monster Hero -Another-)が鳴り始める', title.length >= 1,
+  const chunked = started(log, TITLE_DEFAULT).length === 0 && nowBgm.includes(TITLE_DEFAULT);
+  const title = chunked ? log.events.filter((e) => e.t === 'start' && /^bytes:/.test(String(e.url))) : started(log, TITLE_DEFAULT);
+  check("タイトルで既定BGM(HEROES' HORIZON)が鳴り始める", title.length >= 1,
     (chunked ? '区切って鳴らしている・' : '') + (log.events.filter((e) => e.t === 'start').map((e) => e.url).join(',') || '再生開始なし'));
   check('AudioContextが動いた状態で鳴らしている', title.every((e) => e.ctxState === 'running'),
     title.map((e) => e.ctxState).join(',') || '—');
@@ -195,7 +197,7 @@ const clickByText = (page, text) => page.evaluate((t) => {
     await page.evaluate(() => { const b = [...document.querySelectorAll('button')].filter((x) => /^(タイトルへ戻る|戻る|はい|OK)$/.test(x.textContent.trim())).pop(); if (b) b.click(); });
     await page.waitForSelector('.bd-btn.is-set', { timeout: 10000 }).catch(() => {}); await page.waitForTimeout(2000);
     const now = await page.evaluate(() => ((window.__mhAudioDiagnose && window.__mhAudioDiagnose().playing) || []).filter((p) => p.kind === 'bgm').map((p) => p.src));
-    check('タイトルへ戻ると、扉の画面でタイトルの曲だけが鳴る', now.length === 1 && now[0] === MONSTER_HERO_ALT, now.join(','));
+    check('タイトルへ戻ると、扉の画面でタイトルの曲だけが鳴る', now.length === 1 && now[0] === TITLE_DEFAULT, now.join(','));
   }
 
   // --- ② いちか4曲とパンドラ専用曲のdecodeAudioDataが成功する ---
@@ -250,8 +252,8 @@ const clickByText = (page, text) => page.evaluate((t) => {
   };
 
   const previews = [];
-  // タイトルの既定曲(monster_hero_theme_alt)は、直後のセクション④で「試聴を止めるとタイトルの
-  // 既定曲へ戻る」ことを確かめるため、あえて最後に試聴しない(最後に試聴した曲がタイトルの
+  // タイトルの既定曲(melo_heroes_horizon)は、直後のセクション④で「試聴を止めるとタイトルの
+  // 既定曲へ戻る」ことを確かめるため、ここでは試聴しない(試聴した曲がタイトルの
   // 既定曲と同じだと、戻ったのか止めずに鳴り続けているだけなのか区別が付かなくなる)
   for (const [trackId, file] of [['ichika_home', ICHIKA[0]], ['ichika_battle', ICHIKA[1]], ['ichika_boss', ICHIKA[2]], ['ichika_clear', ICHIKA[3]], ['monster_hero_theme', MONSTER_HERO], ['monster_hero_theme_alt', MONSTER_HERO_ALT], ['pandora_boss', PANDORA]]) {
     previews.push(await previewOnce(trackId, file));
@@ -268,7 +270,7 @@ const clickByText = (page, text) => page.evaluate((t) => {
     log.decodeErrors.filter((e) => e.url === PANDORA).map((e) => e.err).join(',') || (decodedUrls.includes(PANDORA) ? '' : 'デコード記録なし'));
   check(`タイトル曲 ${MONSTER_HERO} のdecodeAudioDataが成功する`, decodedUrls.includes(MONSTER_HERO),
     log.decodeErrors.filter((e) => e.url === MONSTER_HERO).map((e) => e.err).join(',') || (decodedUrls.includes(MONSTER_HERO) ? '' : 'デコード記録なし'));
-  check(`タイトル新既定曲 ${MONSTER_HERO_ALT} のdecodeAudioDataが成功する`, decodedUrls.includes(MONSTER_HERO_ALT),
+  check(`前のタイトル既定曲 ${MONSTER_HERO_ALT} のdecodeAudioDataが成功する`, decodedUrls.includes(MONSTER_HERO_ALT),
     log.decodeErrors.filter((e) => e.url === MONSTER_HERO_ALT).map((e) => e.err).join(',') || (decodedUrls.includes(MONSTER_HERO_ALT) ? '' : 'デコード記録なし'));
   check('デコードに失敗した曲が1つも無い', log.decodeErrors.length === 0,
     log.decodeErrors.map((e) => `${e.url}:${e.err}`).join(' / ') || 'エラーなし');
@@ -291,10 +293,14 @@ const clickByText = (page, text) => page.evaluate((t) => {
   await preview(false); // 停止
   await page.waitForTimeout(2000);
   const back = (await dump()).events.slice(beforeBack);
+  // 既定の曲は区切って鳴らすので、音源にファイル名が付かない(①と同じ)。試聴が止まった後に鳴り始めた音があり、いま鳴っている曲が既定の曲だけなことで見る
+  const backNow = await page.evaluate(() => ((window.__mhAudioDiagnose && window.__mhAudioDiagnose().playing) || []).filter((p) => p.kind === 'bgm').map((p) => p.src));
+  const trialStop = back.map((e) => e.t === 'stop' && e.url === ICHIKA[0]).lastIndexOf(true);
   check('試聴を止めると元のBGMへ戻る',
-    back.some((e) => e.t === 'start' && e.url === ICHIKA[0]) && back.some((e) => e.t === 'stop')
-    && back.filter((e) => e.t === 'start').some((e) => e.url === MONSTER_HERO_ALT),
-    back.map((e) => `${e.t}:${e.url}`).join(' → ') || '記録なし');
+    back.some((e) => e.t === 'start' && e.url === ICHIKA[0]) && trialStop >= 0
+    && back.slice(trialStop + 1).some((e) => e.t === 'start' && (e.url === TITLE_DEFAULT || /^bytes:/.test(String(e.url))))
+    && backNow.length === 1 && backNow[0] === TITLE_DEFAULT,
+    `いま鳴っている曲 ${backNow.join(',') || 'なし'} / ` + (back.map((e) => `${e.t}:${e.url}`).join(' → ') || '記録なし'));
 
   // --- ⑤ 何度試聴しても無音・二重再生にならない ---
   const beforeRepeat = (await dump()).events.length;
