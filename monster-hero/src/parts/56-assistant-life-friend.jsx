@@ -1390,13 +1390,17 @@ const alfVisitBlockedText = (friendId, name, s = ALF_STORE.state) => {
 };
 // フレンドのプロフィールの入口「🏘 家へ遊びに行く」(2026-11-08 社長)。75-screen-friends が差しこむ。
 //   押すとその人の家(AlfFriendHouseView)を開き、もどるとそのままプロフィールへ戻る。行けないときは押せない形で理由を出す
-function AssistantLifeFriendProfileVisit({ friendId, friendName }) {
+// autoOpen … フレンドの一覧の「訪ねる」から来た時。行ける家なら、読み込めたところでそのまま開く(行けない時は、いつもの理由が出る)
+function AssistantLifeFriendProfileVisit({ friendId, friendName, autoOpen = false, onAutoOpened = null }) {
   const s = useAssistantLifeFriendState();
   const [open, setOpen] = React.useState(false);
+  const autoRef = React.useRef('');
+  React.useEffect(() => { if (!autoOpen || !autoRef.current) return; if (autoRef.current === 'open') setOpen(true); if (onAutoOpened) onAutoOpened(); });
   React.useEffect(() => { if (alfEnabled() && alfSafeOther(friendId)) void (async () => { await ALF_STORE.load(); await alfFetchHouses(); })(); }, [friendId]);
   if (!alfEnabled() || !alfSafeOther(friendId)) return null;
   const blocked = s.ready ? alfVisitBlockedText(friendId, friendName, s) : '読み込んでいます…';
   const house = blocked ? null : alfOpenHouses('look').find(f => f.id === friendId);
+  if (autoOpen && s.ready && !autoRef.current) autoRef.current = house ? 'open' : 'no';
   return (
     <div className="mt-2" data-alf-profile-visit={blocked ? 'blocked' : 'ok'}>
       <button type="button" disabled={!house} className="min-h-[44px] w-full rounded-xl border-2 border-amber-300/70 bg-amber-300 px-3 text-[13px] font-black text-slate-950 active:scale-95 disabled:border-slate-600 disabled:bg-slate-800 disabled:text-slate-400"

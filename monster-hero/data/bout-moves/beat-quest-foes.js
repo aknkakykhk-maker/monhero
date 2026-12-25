@@ -1,4 +1,4 @@
-// ビートクエストの敵だけの技の振り付けと、演奏で張る守りの壁。ビートクエストで敵の技を出す時だけ読む(39-beat-quest-bout.jsx)。書き方は 56-monsuc-boutfx-moves.jsx と同じ
+// ビートクエストだけの技の振り付け(敵の技と、サクセスに無い味方の技)と、演奏で張る守りの壁。その技を出す時だけ読む(39-beat-quest-bout.jsx)。書き方は 56-monsuc-boutfx-moves.jsx と同じ
 // 技の名前は 'bq:' で始める(サクセスの技と重ならないように)。cut = 敵の立ち絵から切り出す持ち物(絵は描き足さない)/ glow = 目・ひび・輪が光る強さ / se = [技の瞬間, 音, dB, 高さ]
 (() => {
   const H = msxFxRnd, TAU = MSX_FX_TAU, live = (S) => S.res === 'hit' && !S.fin, T = MSX_FX_TEX;
@@ -40,7 +40,7 @@
   }];
   // z = { q 当たってからのms, d 攻める向き, x, y 足もと, h 背の高さ, half 体の半分の幅, lv 0 割れる・1 受けた・2 みごとに受けた, multi 続けて当たる時刻 }
   T.bqpCrackB = PWR('pwCrackB2', 244, 244); const GLASS = Array.from({ length: 15 }, (_, i) => `bqpShard${i}`); GLASS.forEach((k, i) => { T[k] = PWR(`pwShardB${i}`, 90, 90); });
-  MSX_FX_GUARD.bq = { t: ['bqWall', 'bqNote', 'bqpCrackB', 'bqpStarB', 'bqpRingB', ...GLASS], draw: (c, z) => {
+  MSX_FX_GUARD.bq = { own: false /* 技の側が自分の色の星を出す時は、水色の星を置かない(絵の面の空きを作る) */, get t() { return ['bqWall', 'bqNote', 'bqpCrackB', ...(this.own ? [] : ['bqpStarB']), 'bqpRingB', ...GLASS]; }, draw: (c, z) => {
     const { q, d, lv } = z, col = lv > 1 ? '#ffd452' : lv ? '#5fd0ff' : '#9fb4d8', hot = lv > 1 ? '#fff0b0' : '#d8f6ff', h = Math.max(z.h * 1.16, z.half * 2.5), x = z.x, y = z.y - z.h * 0.5, up = msxO3((q + 420) / 200), end = lv ? 620 + (z.multi[z.multi.length - 1] || 0) : 40; if (q < -420) return;
     let kick = 0; for (const m of z.multi) if (q >= m) kick = Math.max(kick, Math.exp(-(q - m) / 110)); const a = lv ? msxEnv(q, -420, end, 120, 260) : q < 40 ? msxCl((q + 420) / 120) : 0;
     if (a > 0) {
@@ -140,6 +140,64 @@
         if (g && q > 830) { msxQuake(c, S.tx + S.rx(q).x, S.G + 4, q - 830, S.th * 0.9, 480); for (const s of [-1, 1]) msxPuff(c, S.tx + S.rx(q).x + s * 10, S.G + 3, q - 830, S.th * 0.30, s, 5); } } }],
     se: [['kindle', 'mb-p-hum-quake', -9], ['lift', 'mb-p-swing-l', -9, 0.6], ['slam', 'mb-p-crater', -5, 1], ['run', 'mb-p-crack', -5, 0.95], ['erupt', 'mb-p-crash', -3, 0.75], ['erupt', 'mb-p-hit-rock', -4, 0.8], ['crumble', 'mb-p-crumble', -5, 0.85], ['land', 'mb-p-thud-l', -5]],
   };
+  // ---- ライガー「炎撃」(味方の技。社長 r1223-692「炎を纏って体当たりの系の技」): 低く構えて炎を体の前まで纏い、横を向いて駆け出し、炎の尾を引いたまま体ごと敵へぶつかる。敵は炎といっしょに吹き飛ぶ。火の柱は立てない(主役は、ぶつかる体) ----
+  // 走る体は、合体技の四つ足の走り(39-beat-quest-combo-rig-run.jsx)を、技を出す前に4つの姿勢だけ焼いた物(row.run・39-beat-quest-bout.jsx)。炎の絵は、合体技の強い炎(社長 OK・r1223-685)と同じ物(row.sheets)
+  const FIRE = ['#e2301a', '#ff9426', '#fff0b4'], POW = (k, w, h, f) => [w, h, (x) => { const v = beatQuestPowerPic(k); if (!v) return; x.imageSmoothingQuality = 'high'; x.drawImage(v.im, ...v.r, 0, 0, w, h); if (f) f(x, v, w, h); }];
+  for (let i = 0; i < 6; i++) T[`bqpFire${i}`] = POW(`pwFire${i * 2}`, 238, 280);
+  // 体の前にかぶせる炎: 中を薄く、ふちを濃く残す(顔と体が透けて見える)
+  for (let i = 0; i < 3; i++) T[`bqpRim${i}`] = POW(`pwFire${i * 4}`, 200, 235, (x, v, w, h) => { x.globalCompositeOperation = 'destination-out'; for (const [z, a] of [[0.92, 0.42], [0.80, 0.52], [0.66, 0.60]]) { x.globalAlpha = a; x.drawImage(v.im, ...v.r, w * (1 - z) / 2, h * (1 - z) * 0.78, w * z, h * z); } });
+  for (let i = 0; i < 4; i++) T[`bqRun${i}`] = POW(`run${i}`, 400, 330);
+  T.bqpHeat = POW('pwHeat', 96, 96); T.bqpSmoke = POW('pwSmoke0', 120, 120); T.bqpSpark = POW('pwSpark', 60, 12);
+  const WHOLE = [0, 0, 1, 1]; // 絵を升目に分けずに1枚で塗る(傾けた時、升目の継ぎ目に点の穴があかないように)
+  // 炎1つ: 根もと (x, y)・幅 w・高さ h・傾き r(0 = 真上)。sd で、コマの進みと左右の向きをずらす。rim … 体の前にかぶせる薄い炎
+  const blaze = (c, x, y, w, h, a, q, sd = 0, r = 0, rim = false) => { if (a <= 0.01 || h < 4) return; c.save(); c.a *= Math.min(1, a); c.translate(x, y); if (r) c.rotate(r); if (H(sd * 7 + 2) > 0.5) c.scale(-1, 1); c.img(rim ? `bqpRim${Math.floor((q + 4000) / 90 + sd * 2.6) % 3}` : `bqpFire${Math.floor((q + 4000) / 78 + sd * 2.6) % 6}`, -w / 2, -h * 0.94, w, h, WHOLE); c.restore(); };
+  const glow = (c, x, y, h, a, sx = 1, sy = 1) => { if (a <= 0.01) return; c.add = 1; msxPic(c, 'bqpHeat', x, y, h, a, 0, sx, sy); c.add = 0; };
+  // 火の粉: 下から上へゆれて昇る
+  const embers = (c, n, x, y, w, h, a, q, z, sd = 0) => { if (a <= 0.01) return; for (let i = 0; i < n; i++) { const v = msxFr(q / (520 + 420 * H(i + sd)) + H(i * 3 + sd)), sx = Math.sin(v * 8 + i); msxPic(c, 'bqpSpark', x + (H(i * 5 + sd) - 0.5) * w + sx * w * 0.07, y - v * h, z * (1.1 - 0.6 * v), a * msxEnv(v, 0, 1, 0.12, 0.5), -Math.PI / 2 + 0.5 * Math.cos(v * 8 + i)); } };
+  const DASH = -200, TURN = -500, STAND = 620; // 横を向く・駆け出す・正面へ戻る
+  // 炎の強さ(ためる間)・駆けている強さ
+  const wrap = (q) => (0.5 * msxEz(msxPr(q, -860, 260)) + 0.5 * msxEz(msxPr(q, TURN - 60, 200))) * (1 - msxPr(q, 200, 260)), rush = (q) => msxEnv(q, DASH - 40, 330, 80, 230);
+  // 横を向いた体 [姿勢, 傾き, 横の伸び, 縦の伸び]。低く構える → 縮む → のびて宙を飛ぶ → ぶつかる → 踏みとどまる
+  const bodyAt = (q) => { if (q < TURN || q >= STAND) return null; if (q < DASH) { const v = msxEz(msxPr(q, TURN, 220)); return [0, 0.05 + 0.06 * v, 1 + 0.06 * v, 1 - 0.13 * v]; } if (q < DASH + 45) return [1, 0.02, 1.04, 0.98]; if (q < 330) { const v = msxPr(q, 0, 70), w = msxEz(msxPr(q, 150, 170)); return [2, 0.17 + 0.05 * v - 0.16 * w, 1.10 - 0.14 * v * (1 - w) - 0.08 * w, 0.95 + 0.09 * v * (1 - w)]; } return [3, 0.02, 1.02, 0.97]; };
+  const runner = (c, S, x, y, q, a = 1, tint = '') => { const P = bodyAt(q); if (!P || a <= 0.01) return; const z = S.ah / 280; c.save(); c.a *= a; c.tint = msxFxTint(tint); c.translate(x, y - S.ah * 0.42); c.rotate(P[1] * S.d); c.scale((S.d > 0 ? 1 : -1) * z * P[2], z * P[3]); c.img(`bqRun${P[0]}`, -205, -312 + 280 * 0.42, 400, 330, WHOLE); c.restore(); c.tint = 0; };
+  // 体の場所: 当たった所では、頭が敵の体のまん中へ入る
+  const spot = (S, q) => { const o = S.pose(S.hit + q); return [S.ax + (o.x || 0) + S.d * S.ah * 0.10 * msxEz(msxPr(q, DASH, -DASH)) * (1 - msxEz(msxPr(q, 330, STAND - 330))), S.G + (o.y || 0) - S.ah * 0.10 * msxHop(q, DASH, -DASH + 260)]; };
+  M['bq:炎撃'] = {
+    len: 1300, stop: 130, hy: 0.5, pw: 4, ht: 'blow', num: [0, 1], m: [0], marks: { kindle: -860, clad: TURN, dash: DASH, land: 700 }, hue: 'fire', brief: true, lag: 740, sheets: ['fire'], run: 'Tiger',
+    k: `-1000 | -860 w1.06 h.93 | -760 w.99 h1.01 | ${TURN - 1} d-.06 w1.12 h.86 | ${TURN} a0 d-.06 l | ${DASH - 60} d-.42 o | ${DASH} d-.44 l | 0 x1.0 d0 i | 130 x1.02 | 330 x1.04 o | ${STAND - 1} x.92 | ${STAND} a1 x.92 w1.08 h.90 l | 1000 x0 w1 h1 | 1080 x0 w1.04 h.96 | 1200`,
+    rx: '-10 | 0 | 40 d.06 r.20 w.80 h1.06 l | 120 d.08 r.24 w.80 h1.05 | 400 d.14 y.72 r.70 w1 h1 o | 680 d.22 y0 r1.15 w1.1 h.86 i | 770 d.24 y.07 r.7 | 860 d.24 y0 r.10 w1.14 h.86 | 1000 d.22 r.02 | 1270 d.1 r0', cam: `-1000 x.20 d.10 y.06 | ${TURN} x.30 d-.05 y.08 | ${DASH} x.26 d.10 y.08 | 0 x.24 d.80 y.08 i | 120 x.27 d.80 y.08 | 300 x.10 d1.05 y.14 | 420 x.05 d1.20 y.22 o | 620 x.06 d1.20 y.14 | 720 x.08 d1.05 y.02 i | 1240 x0 d.6`,
+    p: [{ t: [0, 1, 2, 3, 4, 5].map((i) => `bqpFire${i}`).concat('bqpRim0', 'bqpRim1', 'bqpRim2', 'bqRun0', 'bqRun1', 'bqRun2', 'bqRun3', 'bqpHeat', 'bqpSmoke', 'bqpSpark'),
+      b: (c, S, q) => { dusk(c, S, 0.55 * msxEnv(q, -860, 1000, 340, 320), '#220806'); const [x, y] = spot(S, q), e = wrap(q), run = rush(q), h = S.ah, d = S.d;
+        // 駆けた跡の火: 低く、順に消える
+        const x0 = S.ax - d * h * 0.3, x1 = S.tx - d * S.tw * 0.2; for (let i = 0; i < 6; i++) { const f = msxCl((i + H(i * 9 + 4) * 0.7) / 6), t = DASH + 30 + f * -DASH, a = msxEnv(q, t, t + 460 + 420 * H(i * 13 + 2), 60, 280), z = h * (0.30 + 0.34 * H(i * 5 + 1)) * msxO3((q - t) / 160); if (a > 0) { const px = msxLp(x0, x1, f); glow(c, px, S.G, z * 1.3, a * 0.8, 1.3, 0.3); blaze(c, px, S.G + 5, z * 0.95, z, a, q, i * 1.7 + 3, -d * 0.12); } }
+        if (e > 0) { const g = 0.5 + 0.5 * e, st = 1 - run; glow(c, x, y - h * 0.45, h * 2.4 * g, e * 0.8); glow(c, x, S.G, h * 2.3 * g, e * 0.9 * st, 1, 0.24);
+          if (st > 0) { blaze(c, x - d * h * 0.42, y + 4, h * 1.15 * g, h * 1.35 * g, e * st * 1.3, q, 1.3, -d * 0.16); blaze(c, x + d * h * 0.34, y + 4, h * 1.0 * g, h * 1.10 * g, e * st * 1.3, q, 2.9, d * 0.05); blaze(c, x - d * h * 0.04, y + 4, h * 1.5 * g, h * 1.70 * g, e * st * 1.3, q, 0.4, -d * 0.05); }
+          // 駆ける間: 鼻先から後ろへ、体の長さの2倍の尾を引く
+          if (run > 0) { const nx = x + d * h * 0.74, L = h * (2.2 + 0.8 * run); glow(c, x, y - h * 0.46, h * 2.2, run, 1.3, 1); blaze(c, nx - d * h * 0.16, y - h * 0.16, h * 1.0, L * 0.82, run, q, 3.1, -d * 1.55); blaze(c, nx - d * h * 0.14, y - h * 0.80, h * 1.05, L * 0.90, run, q, 5.2, -d * 1.45); blaze(c, nx, y - h * 0.48, h * 1.55, L * 1.08, run, q, 0.7, -d * 1.50); } }
+        if (q < 0) return; const g = live(S), z = g ? 1 : 0.65, hx = S.tx - d * (g ? S.tw * 0.1 : S.th * 0.6), hy = S.G - S.th * 0.46;
+        // ぶつかった所ではじける炎(体の後ろ): 前と上へ大きくふき出し、吹き飛ぶ敵を追って消える
+        const u = msxPr(q, 0, 460); if (u < 1) { const k = (0.62 + 0.38 * msxO3(q / 150)) * z, a = 1 - msxEz(msxPr(q, 230, 230)); glow(c, hx + d * S.th * 0.2, hy, S.th * 3.0 * k, a); for (const [r, l, sd] of [[-0.55, 1.15, 1.1], [0.35, 1.55, 0.2], [1.05, 1.60, 2.3], [1.75, 1.25, 4.6]]) blaze(c, hx - d * S.th * 0.1, hy + S.th * 0.10, S.th * l * 0.85 * k, S.th * l * 1.1 * k, a, q, sd, r * d); }
+        // 吹き飛ぶ敵の尾の火
+        const v = msxEnv(q, 170, 700, 80, 260); if (g && v > 0) { const r = S.rx(q); blaze(c, S.tx + (r.x || 0), S.G + (r.y || 0) - S.th * 0.35, S.th * 0.85, S.th * 1.25, v, q, 6.6, -d * msxLp(1.35, 0.2, msxPr(q, 200, 480))); }
+        for (let i = 0; i < 2; i++) { const w = msxPr(q, 260 + i * 130, 620); if (g && w > 0 && w < 1) msxPic(c, 'bqpSmoke', hx + d * (0.1 + 0.5 * i) * S.th, hy - S.th * (0.2 + 0.8 * w), S.th * (0.7 + 0.8 * w), 0.4 * Math.sin(Math.PI * w), w); } },
+      f: (c, S, q) => { const [x, y] = spot(S, q), e = wrap(q), run = rush(q), h = S.ah, d = S.d;
+        // 駆ける体と、1つ前の形の残り(体は敵の手前に出る。止め絵では、頭が敵の体へめりこむ)
+        if (q > DASH && q < 40) for (const [t, a] of [[60, 0.22], [30, 0.36]]) if (q - t > DASH) { const s = spot(S, q - t); runner(c, S, s[0], s[1], q - t, a, '#ff8a2a'); }
+        const gone = 1 - msxPr(q, STAND - 60, 60); runner(c, S, x, y, q, q > STAND - 60 ? Math.max(0.01, gone) : 1);
+        if (e > 0) { const g = 0.55 + 0.45 * e, st = 1 - run, side = msxPr(q, TURN - 60, 120);
+          // ためる間: 足もとの炎と、体の前へ回りこむ薄い炎
+          if (st > 0) { blaze(c, x - d * h * 0.44, y + 9, h * 0.62 * g, h * 0.60 * g, e * st * 1.2, q, 4.4, -d * 0.12); blaze(c, x + d * h * 0.50, y + 9, h * 0.48 * g, h * 0.42 * g, e * st * 1.2, q, 6.1, d * 0.12); blaze(c, x - d * h * 0.10, y + 10, h * 1.45, h * 1.28 * g, e * st * side * 0.85, q, 1.8, -d * 0.10, true); }
+          // 駆ける間: 鼻先で割れて、体の上と下を後ろへ流れる薄い炎
+          if (run > 0) { const nx = x + d * h * 0.78; blaze(c, nx, y - h * 0.44, h * 1.42, h * 2.15, run * 0.85, q, 0.9, -d * 1.52, true); blaze(c, nx - d * h * 0.18, y - h * 0.04, h * 0.60, h * 1.55, run, q, 2.2, -d * 1.54); if (q < 40) glow(c, nx - d * h * 0.06, y - h * 0.44, h * 1.0, run * 0.7, 0.5, 1); }
+          embers(c, 14, x - d * run * h * 0.6, y, h * 1.5, h * 1.5, e, q, h * 0.045); }
+        if (q < 0) return; const g = live(S), z = g ? 1 : 0.65, hx = S.tx - d * (g ? S.tw * 0.12 : S.th * 0.6), hy = S.G - S.th * 0.46;
+        // ぶつかった瞬間の光は小さく短く。主役は、敵へ重なる体と、その先へ抜ける炎
+        const nose = x + d * h * 0.60, ny = y - h * 0.44; msxHit(c, S, q, nose, ny, { c1: FIRE[1], c2: FIRE[2], t: 'blow', s: 0.30 }); const u = msxPr(q, 0, 330); if (u < 1) { const k = (0.6 + 0.4 * msxO3(q / 120)) * z, a = 1 - msxEz(msxPr(q, 170, 160)); for (const [r, l, sd, up] of [[0.62, 0.95, 5.1, -0.22], [2.35, 0.85, 3.3, 0.24]]) blaze(c, nose + d * S.th * 0.08, ny + up * S.th, S.th * l * 0.72 * k, S.th * l * k, a, q, sd, r * d); blaze(c, nose + d * S.th * 0.12, ny, S.th * 0.95 * k, S.th * 1.0 * k, a * 0.8, q, 1.4, 1.5 * d, true); }
+        msxFly(c, S, g ? 18 : 8, q - 60, { k: ['dot'], x: nose + d * S.th * 0.2, y: ny, an: d > 0 ? -0.5 : Math.PI + 0.5, sp: 2.2, v: S.th * 1.6 * z, g: S.th * 0.9, s: S.th * 0.034, life: 760, sd: 14, c: '#ffd070' });
+        for (let i = 0; i < 3; i++) { const t = 340 + i * 80; if (q > t) { const s = spot(S, t); msxPuff(c, s[0] + d * h * 0.3, S.G + 4, q - t, h * (0.26 - 0.03 * i), d, 3); } } // 踏みとどまる足もとの砂
+        if (g && q > 700) for (const s of [-1, 1]) msxPuff(c, S.tx + S.rx(q).x + s * 12, S.G + 3, q - 700, S.th * 0.34, s, 4); } }],
+    se: [['kindle', 'mb-p-fire-s', -7], ['clad', 'mb-p-fire-in', -5], ['dash', 'mb-p-swing-l', -6, 0.9], ['dash', 'mb-p-fire', -6], ['hit', 'mb-p-hit-l', -3, 0.9], ['hit', 'mb-p-fire-l', -4], ['hit', 'mb-p-boom', -8], ['land', 'mb-p-thud-l', -5]],
+  };
   // 岩の柱1本: r = [横の位置, 高さ, 絵, 傾き, 出る時刻]。守られた時は低く・早くくずれる
   function rock(c, S, q, [dx, h, k, an, at]) { const g = live(S), up = msxBk(msxPr(q, at - 10, 110)), dn = msxI3(msxPr(q, g ? 560 : 260, 260)); if (q < at - 10 || dn >= 1) return; const z = S.th * h * (g ? 1.12 : 0.8), x = S.tx + dx * S.th * (g ? 0.62 : 0.42) - (g ? 0 : S.d * S.th * 0.78), y = S.G + 8 - z * 0.5 * up + z * dn; c.save(); msxPic(c, `bqRock${k}`, x, y, z * Math.max(0.05, up), 1 - dn, an, 1, 1); c.restore(); }
 
@@ -155,7 +213,7 @@
   const POWER = [0.22, 0.25, 0.29, 0.40, 0.66], DON = [0, 180, 300, 470, 860], SPOT = [[-0.06, 0.74, 0.66], [0.24, 0.52, 0.78], [-0.20, 0.60, 0.88], [0.10, 0.82, 1.08], [0, 0.62, 1.7]], HOPS = [-560, -330, -100];
   M['bq:どんどこ連打'] = {
     // tally = 合計の数字の見せ方: 連打の間は少しずつ増え、さいごの大きな1打で決まる(計算と、減るライフは変えない)
-    len: 1540, stop: 45, hy: 0.6, pw: 3, num: [1, 0], limb: [-880, 1290], m: DON, gm: DON, tally: [[0, 0.08], [180, 0.18], [300, 0.30], [470, 0.48], [860, 1]], marks: { hop: HOPS, d1: 0, d2: 180, d3: 300, d4: 470, jump: 590, last: 860 }, glow: (q) => Math.max(0.25 * msxPr(q, -700, 200), ...DON.map((b, i) => (q >= b ? (0.5 + 0.15 * i) * Math.exp(-(q - b) / 120) : 0))) * (1 - msxPr(q, 1140, 200)),
+    ink: 'Y', len: 1540, stop: 45, hy: 0.6, pw: 3, num: [1, 0], nw: [12.5, 26], limb: [-880, 1290], m: DON, gm: DON, tally: [[0, 0.08], [180, 0.18], [300, 0.30], [470, 0.48], [860, 1]], marks: { hop: HOPS, d1: 0, d2: 180, d3: 300, d4: 470, jump: 590, last: 860 }, glow: (q) => Math.max(0.25 * msxPr(q, -700, 200), ...DON.map((b, i) => (q >= b ? (0.5 + 0.15 * i) * Math.exp(-(q - b) / 120) : 0))) * (1 - msxPr(q, 1140, 200)),
     k: '-880 | -780 w1.14 h.86 | -670 x.12 y.24 r.10 | -560 x.26 y0 w1.14 h.86 | -450 x.42 y.24 r.10 | -330 x.56 y0 w1.14 h.86 | -210 x.74 y.26 r.12 | -100 x.88 y0 w1.12 h.88 r.10 | 0 x.94 r-.08 w1.05 h.96 i | 100 r.10 | 180 x.97 r-.10 w1.07 h.94 i | 240 r.08 | 300 x.97 r-.12 w1.08 h.93 i | 390 r.14 y.04 | 470 x1.0 y0 r-.16 w1.13 h.89 i | 565 x.96 r.06 w1.16 h.82 | 730 x.90 y.46 r.30 h1.08 w.95 o | 790 x.92 y.46 r.32 h1.08 w.95 | 860 x1.0 y0 r-.24 w1.26 h.76 i | 1020 x.98 r-.05 w1.04 h.97 | 1150 x.55 y.18 | 1270 x.1 y0 w1.1 h.9 | 1370 x0 | 1490',
     rx: '-10 | 0 | 35 h.93 w1.05 r.04 l | 150 | 180 | 215 h.89 w1.08 r-.05 l | 280 | 300 | 335 h.86 w1.11 r.06 l | 440 | 470 | 510 h.76 w1.20 r-.08 l | 640 | 860 | 890 h.50 w1.46 l | 1000 h.56 w1.40 | 1090 y.20 h1.10 w.94 | 1200 y0 h.94 | 1340 | 1490',
     zmax: 1.7, cam: '-880 x.30 d.02 y.2 | -560 x.34 d.2 y.2 | -100 x.30 d.6 | 0 x.34 d.72 i | 470 x.46 d.74 | 730 x.12 d.72 y.45 o | 810 x.14 d.72 y.4 | 860 x.62 d.8 y-.05 i | 1040 x.36 d.7 | 1340 x0 d.5',
@@ -181,7 +239,7 @@
   // なめらかな曲線の上の点(点を順に通る)
   const through = (P, u) => { const n = P.length - 1, k = Math.min(n - 1, Math.floor(u * n)), t = u * n - k, g = (i) => P[Math.max(0, Math.min(n, i))], [a, b, d, e] = [g(k - 1), g(k), g(k + 1), g(k + 2)]; return [0, 1].map((j) => 0.5 * (2 * b[j] + (d[j] - a[j]) * t + (2 * a[j] - 5 * b[j] + 4 * d[j] - e[j]) * t * t + (3 * b[j] - a[j] - 3 * d[j] + e[j]) * t * t * t)); };
   M['bq:仮面のカノン'] = {
-    far: 1, len: 1450, stop: 60, hy: 0.55, pw: 3, num: [0, 0], m: [0], mate: [270, 560], tally: [[0, 1 / 3], [270, 2 / 3], [560, 1]], marks: { bow: [-880, -640, -400], mask: [-760, -520, -280], shot: CANON.slice(0, 2), last: CANON[2] }, glow: (q) => 1.5 * msxEnv(q, -900, 900, 250, 350),
+    far: 1, ink: 'V', len: 1450, stop: 60, hy: 0.55, pw: 3, num: [0, 0], nw: [56, 80], m: [0], mate: [270, 560], tally: [[0, 1 / 3], [270, 2 / 3], [560, 1]], marks: { bow: [-880, -640, -400], mask: [-760, -520, -280], shot: CANON.slice(0, 2), last: CANON[2] }, glow: (q) => 1.5 * msxEnv(q, -900, 900, 250, 350),
     art: { bqMask: { src: () => BQ_BLACKBAND_MEMBER_IMG, b: [0.4031, 0.1191, 0.5055, 0.241], p: [[0.5011, 0.18], [0.4964, 0.1924], [0.4909, 0.2035], [0.4835, 0.2137], [0.4741, 0.2232], [0.4618, 0.2322], [0.4543, 0.2352], [0.4458, 0.2378], [0.4374, 0.2366], [0.4242, 0.2269], [0.4151, 0.2141], [0.4084, 0.201], [0.4055, 0.1871], [0.4047, 0.1729], [0.4055, 0.1657], [0.4074, 0.1588], [0.4193, 0.1502], [0.4309, 0.1441], [0.4419, 0.1382], [0.4543, 0.1326], [0.4706, 0.1253], [0.4815, 0.121], [0.4901, 0.1247], [0.4962, 0.132], [0.5006, 0.14], [0.5031, 0.1487], [0.504, 0.1574], [0.5032, 0.173]] } },
     k: '-980 | -880 r-.07 | -640 r.06 | -400 r-.08 | -120 r.10 h1.03 | 0 r-.05 w1.03 h.98 i | 200 r.05 | 270 r-.05 | 480 r.09 h1.03 | 560 r-.10 w1.06 h.95 i | 820 r.03 | 1100 | 1400',
     rx: '-10 | 0 | 60 d.10 y.08 r.20 l | 300 d.14 y0 r.05 w1.08 h.92 | 460 d.10 | 1000 d0 | 1400', zmax: 2.2, cam: '-980 x.6 d.02 y1.0 | -840 x1.6 d.03 y1.42 | -640 x1.5 d.05 y1.42 | -400 x.05 d.5 y.16 o | -300 x.03 d.6 y.14 | 0 x.02 d.6 y.12 | 1400 x0 d.5',

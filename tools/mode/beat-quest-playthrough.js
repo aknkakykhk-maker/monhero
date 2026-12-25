@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // ビートクエストの通しの点検(体験版を出す前の最後の確かめ)。まっさらのセーブから、公開の印を手元のブラウザに配る JS の中だけ真にして
 // 第0章 → 第1章の第1〜10話まで進め、画面ごとに止め絵・字のはみ出し・エラー・かかった時間を控える。
-//   node tools/mode/beat-quest-playthrough.js --release --size 390x844 --out <フォルダ> [--real 1] [--rate 0.85] [--mins 40]
+//   node tools/mode/beat-quest-playthrough.js --release --size 390x844 --out <フォルダ> [--real 1] [--rate 0.85] [--mins 40] [--pick Tiger] [--full]
 //   外の網は全部切り、Service Worker も止める(本番の Supabase へは1件も送らない)
 //   --real N … 各戦いの最初の N 番は本物の譜面を自動で叩く(それ以外の番は成績 --rate で進める)
 //   保存データ(mh_*)は撮るブラウザの中だけ。Supabase は空の返事。公開の印 BEAT_QUEST_RELEASE は触らない
@@ -16,6 +16,7 @@ const REAL = Number(opt('--real', '1'));
 const DYE = opt('--dye', '青');
 const RATE = Number(opt('--rate', '0.85'));
 const MISS = Number(opt('--miss', '0')); // 本物の譜面の番で、ノーツをこの割合だけわざと叩かない(成績60%くらいで遊ぶ人をまねる)
+const PICK = opt('--pick', 'Mocchi'); // 相棒(体験版は Mocchi・Tiger・Suezo。ほかの子で通す時は --full で全部入りの形にする)
 const MINS = Number(opt('--mins', '40'));
 const STOP_EP = Number(opt('--until', '10'));
 // --state <json> … 前の通しが書き出した保存(state-*.json)から始める / --all-chapters … 体験版で閉じた章(第2章〜)を手元のブラウザの中だけ開く
@@ -106,6 +107,7 @@ const OVERFLOW = () => {
   if (args.includes('--all-chapters')) await page.route(/\.js(\?|$)/, async (route) => { const u = route.request().url(); if (!/monster-hero\//.test(u)) return route.continue(); const res = await route.fetch(); let body = await res.text(); const a = 'const BEAT_QUEST_TRIAL_LAST_CHAPTER = 1;'; if (body.includes(a)) { body = body.replace(a, 'const BEAT_QUEST_TRIAL_LAST_CHAPTER = null;'); if (args.includes('--release')) body = body.replace('const BEAT_QUEST_RELEASE = false;', 'const BEAT_QUEST_RELEASE = true;'); say(`閉じた章を手元で開く: ${u.split('/').pop().split('?')[0]}`); } await route.fulfill({ response: res, body }); });
   // 手元で書き換えた JS を再読込のあとも使うよう、キャッシュを切る(--release・--all-chapters の書き換えが消えないように)
   try { const cdp0 = await ctx.newCDPSession(page); await cdp0.send('Network.enable'); await cdp0.send('Network.setCacheDisabled', { cacheDisabled: true }); } catch (_) { /* 切れなくても続ける */ }
+  if (args.includes('--full')) await page.addInitScript(() => { window.__mhBeatQuestFull = true; });
   if (args.includes('--release')) await page.addInitScript(() => { window.__mhPtRelease = true; });
   await page.addInitScript(INIT);
   if (STATE) await page.addInitScript((st) => { if (sessionStorage.getItem('mh_pt_state')) return; for (const [k, v] of Object.entries(st)) localStorage.setItem(k, v); sessionStorage.setItem('mh_pt_state', '1'); }, STATE);
@@ -215,7 +217,7 @@ const OVERFLOW = () => {
       if (!(await clickText('^スキップ', '[data-event-story]'))) { await clickText('^次へ$', '[data-event-story]') || await ev(() => document.querySelector('[data-event-story] [data-story-sheet]')?.click()); }
       await page.waitForTimeout(500); continue;
     }
-    if (scr === '相棒選び') { if (report.prologue) say(`  第0章: ${report.prologue.steps} 回押して相棒選びへ`); seenSig.add('starter'); await shot('starter'); await clickSel('[data-beat-quest-starter-card="Pixie"]'); await page.waitForTimeout(400); await clickSel('[data-beat-quest-starter-go]'); await page.waitForTimeout(1200); continue; }
+    if (scr === '相棒選び') { if (report.prologue) say(`  第0章: ${report.prologue.steps} 回押して相棒選びへ`); seenSig.add('starter'); await shot('starter'); await clickSel(`[data-beat-quest-starter-card="${PICK}"]`); await page.waitForTimeout(400); await clickSel('[data-beat-quest-starter-go]'); await page.waitForTimeout(1200); continue; }
     // 最初の相棒だけ、名前と染めを付ける(--dye 青 など)。染めた色が、あとの全部の場面に残るかを止め絵で見るため
     if (DYE && !cleared.length && (scr === '名前・染め' || scr === '染め') && !seenSig.has('dyed')) {
       if (scr === '染め' || await page.locator('[data-dye-sheet]').count()) {
