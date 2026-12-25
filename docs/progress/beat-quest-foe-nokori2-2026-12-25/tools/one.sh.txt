@@ -1,0 +1,3 @@
+#!/bin/bash
+# one.sh 出力 時刻,.. 引数… : 手元の版で撮る
+S=/tmp/claude-0/s/748228085330/scratchpad; o=$1; A="$2"; shift 2; mkdir -p $S/w/$o; SITE=${SITE_:-$S/site/wip} timeout 100 node $S/t/q.js --steps --dpr ${DPR:-2} --size ${SZ:-844x390} --at="$A" --at "$A" --out $S/w/$o "$@" 2>&1 | cut -c1-400

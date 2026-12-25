@@ -1,0 +1,12 @@
+# 借りた技の、ぼけた茶色の丸(sand)・薄い玉(grit)・白い石を、描きこんだ煙と岩へそろえる
+import sys
+p=sys.argv[1];s=open(p).read()
+def r(a,b,n=1):
+    global s
+    assert s.count(a)==n,(a,s.count(a));s=s.replace(a,b)
+r("  const lend = (name, fam, src,","  // 地面の物: 元の絵(ぼけた茶色の丸 sand・薄い玉 grit・白い石 stone)を、共通の当たりと同じ、描きこんだ煙と岩へ替える。煙の絵は、うすくなるほど先のコマへ進む\n  const GROUND9 = { grit: 'bqpRock2', stone0: 'bqpRock0', stone1: 'bqpRock1', stone2: 'bqpRock2' }, DUST9 = ['bqpDust0', 'bqpDust1', 'bqpDust2', 'bqpDust3'], dust9 = (c, im, a0, x, y, w, h) => { const u = 1 - Math.pow(msxCl(c.a / Math.max(0.01, a0) / 0.8), 1.25), f = Math.min(3, Math.floor(u * 4)), W = h * 1.9, H9 = W * 138 / 336, t = c.tint, a = c.a; c.tint = 0; c.a = a0 * msxCl((1 - u) * 2.2); im.call(c, DUST9[f], x + w / 2 - W / 2, y + h * 0.62 - H9 * 0.62, W, H9); c.tint = t; c.a = a; };\n  const lend = (name, fam, src,")
+r("const K = (k) => map[k] || k,","const K = (k) => map[k] || GROUND9[k] || k,")
+r("        if (k === 'white' && w > S.W","        if (k === 'sand') return back ? undefined : dust9(c, im, A9, x, y, w, h); if (GROUND9[k] && !map[k]) { const t = c.tint; c.tint = 0; im.call(c, K(k), x, y, w, h, ...v); c.tint = t; return; }\n        if (k === 'white' && w > S.W")
+r("let P0 = null, H9 = null, E9 = null,","const A9 = c.a; let P0 = null, H9 = null, E9 = null,")
+r("t: [...msxFxTexIn(o).map(K),","t: [...new Set([...msxFxTexIn(o).filter((k) => k !== 'sand').map(K), ...(/Puff|Feet|Fly|Press|Crush|\\.press|sand|grit|stone/.test(`${o.f || ''}${o.b || ''}`) ? [...DUST9, 'bqpRock0', 'bqpRock1', 'bqpRock2'] : [])]),")
+open(p,'w').write(s)
