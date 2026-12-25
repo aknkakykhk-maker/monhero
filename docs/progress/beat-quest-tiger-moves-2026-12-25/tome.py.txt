@@ -1,0 +1,8 @@
+import json,glob
+from PIL import Image,ImageDraw,ImageFont
+f=ImageFont.truetype('/usr/share/fonts/truetype/wqy/wqy-zenhei.ttc',26)
+L=[('体当たり',60),('ひっかき',60),('ワンツー',400),('かみつき',90),('コンビネーション',720),('コンビネーション',800),('影撃',130),('空中回転アタック',-200),('空中回転アタック',400),('突き刺し',330),('雷撃',60),('超雷撃',100),('雷撃コンボ',230),('雷撃コンボ',740),('落雷共鳴',640),('冷気弾',60),('ブリザード',620),('終狼咆哮',130),('終狼咆哮',860),('無制限バースト',90)]
+w,h=560,259;M=Image.new('RGB',(4*w+12,5*(h+4)),'#111')
+for i,(t,ms) in enumerate(L):
+    d=f'film/Tiger-{t}/';I=json.load(open(d+'info.json'));P=sorted(glob.glob(d+'*.jpg'));im=Image.open(P[min(len(P)-1,round((I['hit']+ms)/(1000/30)))]).resize((w,h),Image.LANCZOS);g=ImageDraw.Draw(im);g.text((8,h-34),t,font=f,fill='#ffe25c',stroke_width=3,stroke_fill='#111');M.paste(im,(i%4*(w+4),i//4*(h+4)))
+M.save('7-yoko-tomee.jpg',quality=86)
