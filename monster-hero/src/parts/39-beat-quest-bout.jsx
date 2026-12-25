@@ -5,12 +5,13 @@
 //   面(WebGL)は1手ごとに作り、場面が消える時に必ず手放す(演奏へ持ち越さない)。作る間は、同じ場所に2体を立たせた絵(BeatQuestBoutStill)を出す
 // ============================================================
 const BEAT_QUEST_BOUT_LEAD = 60, BEAT_QUEST_BOUT_WAIT = 2600; // 構えに入るまでの間 / 用意を待つ上限(ms)。過ぎたら今までの場面で始める
+// 'bq:' で始まる名前は、ビートクエストのために作った振り付け(data/bout-moves/beat-quest-foes.js)。
 // サクセスに同じ名前の技が無い時の、近い動きの技。[なかま, '名前>サクセスの技 …']。武器で覚える本編の技名と、物語の敵の技名
 const BEAT_QUEST_BOUT_NEAR = Object.freeze(Object.fromEntries(Object.entries({
   mocchi: '桜吹雪>さくら吹雪 火の粉吹雪>さくら吹雪 もっさん>もっさまん 枝垂れ桜>枝垂ざくら 枝垂れ炎>枝垂ざくら 親分超ローリン>超ローリンモッチ 超モッチ砲2>超モッチ砲 超モッチ砲3>超モッチ砲 超モッチ砲ゴッド>超モッチ砲 超モッチ砲ブルー>超モッチ砲 超炎モッチ砲ゴッド>超モッチ砲 超蒼炎モッチ砲>超モッチ砲',
   suezo: 'なめキッス>キッス タンはき>ツバはき 超食う>食う 超歌う>歌う 瞬間移動熱視線>超熱視線',
   golem: 'パンチ>のびーるパンチ チョップ>ビンタ ハエタタキ>ハエたたき 大パンチ>掌打 大岩落とし>フライングプレス 隕石落とし>大ハエタタキ 超竜巻アタック>竜巻アタック 超ぐるぐるアタック>ぐるぐるアタック 銀河破壊>地震',
-  tiger: 'たいあたり>体当たり 突進>体当たり つながるワンツー>ワンツー 無制限バースト>ライジングブースト 炎撃>影撃 かがやきいき>ブリザード 氷雷突殺>突き刺し 祭りの回転アタック>空中回転アタック 自慢のブースト>ライジングブースト',
+  tiger: 'たいあたり>体当たり 突進>体当たり つながるワンツー>ワンツー 無制限バースト>ライジングブースト 炎撃>bq:炎撃 かがやきいき>ブリザード 氷雷突殺>突き刺し 祭りの回転アタック>空中回転アタック 自慢のブースト>ライジングブースト',
   ham: 'ワンツー>ワン・ツー 大放屁>大砲屁 超放屁>大砲屁 フラフラダンス>瞬撃 超暗けい>暗けい デンプシーロール>ワン・ツー マジワンツー>ワン・ツー',
   pixie: 'ディープキッス>なげキッス アンコールキッス>なげキッス コズミッグバン>コズミックバン コズミックライブ>コズミックバン テラレイ>ギガレイ ギガメロディ>ギガレイ メロディレイ>メガレイ メガメロディ>メガレイ ハミング>レイ テラバン>ビッグバン テラボイスバン>ビッグバン ビッグバンライブ>ビッグバン ボイスバン>バン サンダービート>サンダー ヒールソング>ヒールレイド ドラゴ・ノヴァ>アストラルレイ テラメロディ>アストラルレイ ノヴァ・フィナーレ>アストラルレイ',
   pandora: '天使のアリア>ルミナスレイ 悪魔のシャウト>アビスサンダー 聖と魔のハーモニー>アストラルクロスレイ 堕天のデュエット>ツインビッグバン',
@@ -34,7 +35,14 @@ const BEAT_QUEST_BOUT_LEND = Object.freeze({
 const BEAT_QUEST_FOE_OWN = new Set(['BqStory1/横綱ドラゴンパンチ', 'BqDrum/大太鼓の一打', 'BqStory10/掌打']);
 // 戦いで本当に出る技。物語の敵は、専用の技(黒弓の一閃など)に置きかわる(beatQuestFoeTechNow と同じ引き方)
 const beatQuestShownTech = (b, m, id) => { const L = m === b.foe ? beatQuestStoryFoeOriginals(b.bossId, m.sp, m.kind) : null; return (L && L.find((t) => t.chartId === id)) || beatQuestTechById(m.sp, id, m); };
-const beatQuestBoutLoad = (v) => Promise.all([msxFxLoadMoves(v[0]), v[1].startsWith('bq:') ? msxFxLoadFile('beat-quest-foes') : null]);
+// 技の行に sheets: ['fire'] とある技は、強い炎などの絵(39-beat-quest-power-sheets.jsx)を先に読む。大きい元の画像は持ち続けず、使うコマだけを小さく写しておく(約2.1MB)
+const BEAT_QUEST_POWER_PICS = new Map(), BEAT_QUEST_POWER_JOBS = new Map(), beatQuestPowerPic = (k) => BEAT_QUEST_POWER_PICS.get(k) || null;
+const beatQuestPowerLoad = (g, names, z = 0.7) => { if (!BEAT_QUEST_POWER_JOBS.has(g)) BEAT_QUEST_POWER_JOBS.set(g, (async () => { const D = BEAT_QUEST_POWER_SHEETS[g], im = D && await msxFxLoadImg(D.src); if (!im) { BEAT_QUEST_POWER_JOBS.delete(g); return; } const L = names.filter((k) => D.sprites[k]), pos = []; let x = 0, y = 0, row = 0, W = 0; for (const k of L) { const w = Math.round(D.sprites[k][2] * z), h = Math.round(D.sprites[k][3] * z); if (x + w > 760) { x = 0; y += row + 2; row = 0; } pos.push([k, x, y, w, h]); x += w + 2; W = Math.max(W, x); row = Math.max(row, h); }
+  const cv = msxFxCanvas(W, y + row, (c) => { c.imageSmoothingQuality = 'high'; pos.forEach(([k, a, b, w, h]) => c.drawImage(im, ...D.sprites[k], a, b, w, h)); }); pos.forEach(([k, ...r]) => BEAT_QUEST_POWER_PICS.set(k, { im: cv, r })); })()); return BEAT_QUEST_POWER_JOBS.get(g); };
+// 技の行に run: 'Tiger' とある技は、合体技の四つ足の走り(beatQuestRunKit)の姿勢を4つ、その子の色で焼いておく(run0 低く構える・run1 ける・run2 のびて飛ぶ・run3 踏みとどまる)。色が変わった時だけ焼き直す
+let beatQuestRunJob = null; const beatQuestRunPics = (m) => { const key = JSON.stringify([m.sp, m.colors || null]); if (beatQuestRunJob && beatQuestRunJob.key === key) return beatQuestRunJob.job; const job = (async () => { const o = await beatQuestExArt.mon(m); if (!o) return false; const X = beatQuestStageArt({ scene: {}, team: [{ art: o }], sheets: {} }), W = 400, H = 330; for (const [i, ph] of [[0, 0.02], [1, 0.2], [2, 0.36], [3, 0.62]]) { const cv = msxFxCanvas(W, H, (g) => { beatQuestRunKit({ g, X }).run(o, m.sp, 205, 312, 280, ph, {}); }); BEAT_QUEST_POWER_PICS.set(`run${i}`, { im: cv, r: [0, 0, cv.width, cv.height] }); await new Promise((r) => setTimeout(r, 0)); } return true; })().catch(() => false); beatQuestRunJob = { key, job }; return job; };
+const BEAT_QUEST_POWER_USE = { fire: ['pwFire0', 'pwFire2', 'pwFire4', 'pwFire6', 'pwFire8', 'pwFire10', 'pwHeat', 'pwSmoke0', 'pwSpark'] };
+const beatQuestBoutLoad = (v) => Promise.all([msxFxLoadMoves(v[0]), v[1].startsWith('bq:') ? msxFxLoadFile('beat-quest-foes') : null]).then((r) => { const row = msxFxMoveOf(v[0], v[1]); return row && row.sheets ? Promise.all(row.sheets.map((g) => beatQuestPowerLoad(g, BEAT_QUEST_POWER_USE[g]))).then(() => r) : r; });
 // 演奏でどれだけ防いだか → 守りの壁。2 みごとに受けた・1 受けた・0 割れる / null 壁を張っていない(応援の番など)
 const beatQuestFoeGuardLv = (last) => (last.pre ? null : last.rate >= 90 ? 2 : last.rate >= 60 ? 1 : 0);
 // 技 → 舞台の振り付け [種族, 技の名前, 借り物か]。無ければ null
@@ -105,8 +113,8 @@ const BEAT_QUEST_BOUT = (() => {
       const l = L = { key, canvas: document.createElement('canvas'), ready: false, dead: false, eng: null, bad: false };
       (async () => {
         const g = beatQuestBoutGeos(x); await Promise.all([g.job, beatQuestBoutLoad([x.sp, x.name]), x.ally ? null : msxFxLoadFile('beat-quest-foes')]); if (l.dead) return; if (!g.A.ok || !g.B.ok || (!msxFxMoveOf(x.sp, x.name) && !msxFxRowOf(x.name))) { l.bad = true; return; }
-        const mv = msxFxMoveOf(x.sp, x.name), row = mv || msxFxRowFor(x.name, 'power', 1), side = x.ally ? 'A' : 'B', P = beatQuestBoutPlace(W, H, g, !!(row.far || row.beam), x.foe.kind === 'boss');
-        const art = x.ally ? null : (beatQuestFoeStageOf(x.foe) || {}).art, o = msxFxStageOpt() || { light: true, shake: 0 }, div = document.createElement('div'), team = (...m) => ({ members: m }), pal = (m, i) => ({ species: m.sp, colors: m.colors, arm: beatQuestBoutArm(x, m, i === undefined, row) }), layer = x.aura ? beatQuestAuraOf(x.aura.ids, beatQuestFxLen() === 'short', x.risen) : null, move = [[{ name: x.name, kind: 'power' }]]; if (layer && typeof Audio_ === 'object' && Audio_) layer.se.forEach(([, f]) => Audio_.preloadSE(f)); // 武器の技の効果の音は、出ると決まったこの場面の分だけ、組み立てる間に読む
+        const mv = msxFxMoveOf(x.sp, x.name), row = mv || msxFxRowFor(x.name, 'power', 1), rig = row.run ? await beatQuestRunPics(x.me) : true, side = x.ally ? 'A' : 'B', P = beatQuestBoutPlace(W, H, g, !!(row.far || row.beam), x.foe.kind === 'boss'); if (l.dead) return; if (!rig) { l.bad = true; return; } // 走る体が焼けない時は、今までの場面で出す
+        const art = x.ally ? null : (beatQuestFoeStageOf(x.foe) || {}).art, o = msxFxStageOpt() || { light: true, shake: 0 }, div = document.createElement('div'), team = (...m) => ({ members: m }), pal = (m, i) => ({ species: m.sp, colors: m.colors, arm: beatQuestBoutArm(x, m, i === undefined, row) }), layer = x.aura ? beatQuestAuraOf(x.aura.ids, beatQuestFxLen() === 'short' || !!row.brief, x.risen, row.hue, row.lag) : null, move = [[{ name: x.name, kind: 'power' }]]; if (layer && typeof Audio_ === 'object' && Audio_) layer.se.forEach(([, f]) => Audio_.preloadSE(f)); // 武器の技の効果の音は、出ると決まったこの場面の分だけ、組み立てる間に読む
         const eng = l.eng = msxFxEngine(l.canvas, div, div, { ...o, w: W, h: H, place: P, guard: x.guard == null ? null : { k: 'bq', lv: x.guard }, num: false, venue: '', layer, frames: [{ d: 1 }], teams: { A: team(pal(x.me), ...x.mates.map((m, i) => pal(m, i))), B: team({ species: x.ally ? x.foe.sp : x.sp, src: x.foeSrc, glow: art && art.glow, cuts: x.ally ? null : row.cut, plain: x.plain || (x.ally && !MSX_FX_FAMILY[x.foe.sp]) }) }, log: [{ [side === 'A' ? 'aMoves' : 'bMoves']: move }],
           field: async () => { const im = await msxFxLoadImg(beatQuestBoutBg(b)); if (!im) return null; const w = Math.round(W * 1.16), h = Math.round(H * 1.08), z = Math.max(w / im.naturalWidth, h / im.naturalHeight), q = Math.min(1.5, 1100 / Math.max(w, h)); return msxFxCanvas(Math.round(w * q), Math.round(h * q), (c) => { c.imageSmoothingQuality = 'high'; c.scale(q, q); c.drawImage(im, (w - im.naturalWidth * z) / 2, (h - im.naturalHeight * z) / 2, im.naturalWidth * z, im.naturalHeight * z); }); } });
         const ok = await eng.load(); if (l.dead) return; Object.assign(l, { ready: ok, bad: !ok, x, row, side, P, layer });
