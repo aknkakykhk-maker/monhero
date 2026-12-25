@@ -280,7 +280,7 @@ async function walk(side, port, tag, scenes) {
       let ok = false;
       try {
         await s.backHome(); await s.dismissOverlays(10);
-        await s.page.evaluate((n) => window.__vcReseed && window.__vcReseed(n), i + 1);
+        await s.page.evaluate((n) => { if (window.__vcClock) window.__vcClock(n); if (window.__vcReseed) window.__vcReseed(n); }, i + 1);
         ok = go ? await go(s) : false;
       } catch (e) { ok = false; }
       if (!ok) { miss(side, sc, tag, go ? 'HOME から押す手順の途中のボタンが見つからない' : '手順が無い(visual-scenes.js に同じ id の場面が無い)'); continue; }
