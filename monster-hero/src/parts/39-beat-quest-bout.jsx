@@ -31,19 +31,19 @@ const BEAT_QUEST_BOUT_LEND = Object.freeze({
   ひそひそノイズ: ['Kuromy', 'ドクロ音符ショット'], 音かじり: ['Suezo', 'かみつき'], 静寂の霧: ['Undine', 'ブラッドミスト'], 音符のみこみ: ['Kuromy', '黒音符バースト'], 無音の闇: ['Kuromy', 'ダークオーロラ'],
 });
 // その敵のために作った技(data/bout-moves/beat-quest-foes.js の 'bq:' の技)。'見た目(無ければ種族)/技の名前'
-const BEAT_QUEST_FOE_OWN = new Set(['BqStory1/横綱ドラゴンパンチ', 'BqDrum/大太鼓の一打', 'BqStory10/掌打', 'BqBandMember/仮面のカノン', 'BqDrum/どんどこ連打']);
+const BEAT_QUEST_FOE_OWN = new Set(['BqStory1/横綱ドラゴンパンチ', 'BqDrum/大太鼓の一打', 'BqStory10/掌打', 'BqBandMember/仮面のカノン', 'BqDrum/どんどこ連打', 'BqStory10/ぐるぐるアタック', 'BqStory1/横綱バックナックル', 'BqStory4/投げ飛ばし']);
 // 戦いで本当に出る技。物語の敵は、専用の技(黒弓の一閃など)に置きかわる(beatQuestFoeTechNow と同じ引き方)
 const beatQuestShownTech = (b, m, id) => { const L = m === b.foe ? beatQuestStoryFoeOriginals(b.bossId, m.sp, m.kind) : null; return (L && L.find((t) => t.chartId === id)) || beatQuestTechById(m.sp, id, m); };
 // 強い炎・当たりなどの焼いた絵(39-beat-quest-power-sheets.jsx)を先に読む。大きい元の画像は持ち続けず、使うコマだけを小さく写しておく
 const BEAT_QUEST_POWER_PICS = new Map(), BEAT_QUEST_POWER_JOBS = new Map(), beatQuestPowerPic = (k) => BEAT_QUEST_POWER_PICS.get(k) || null;
 const beatQuestPowerLoad = (g, names, z = 0.7) => { if (!BEAT_QUEST_POWER_JOBS.has(g)) BEAT_QUEST_POWER_JOBS.set(g, (async () => { const D = BEAT_QUEST_POWER_SHEETS[g], im = D && await msxFxLoadImg(D.src); if (!im) { BEAT_QUEST_POWER_JOBS.delete(g); return; } const L = names.filter((k) => D.sprites[k]), pos = []; let x = 0, y = 0, row = 0, W = 0; for (const k of L) { const w = Math.round(D.sprites[k][2] * z), h = Math.round(D.sprites[k][3] * z); if (x + w > 760) { x = 0; y += row + 2; row = 0; } pos.push([k, x, y, w, h]); x += w + 2; W = Math.max(W, x); row = Math.max(row, h); }
   const cv = msxFxCanvas(W, y + row, (c) => { c.imageSmoothingQuality = 'high'; pos.forEach(([k, a, b, w, h]) => c.drawImage(im, ...D.sprites[k], a, b, w, h)); }); pos.forEach(([k, ...r]) => BEAT_QUEST_POWER_PICS.set(k, { im: cv, r })); })()); return BEAT_QUEST_POWER_JOBS.get(g); };
-const BEAT_QUEST_POWER_USE = { hit: ['pwStar', 'pwShock', 'pwDust1', 'pwDust3', 'pwDust5', 'pwDust6', 'pwRock0', 'pwRock1', 'pwRock2'], glassB: ['pwCrackB2', ...Array.from({ length: 15 }, (_, i) => `pwShardB${i}`)], starB: ['pwStarB', 'pwShockB'], starV: ['pwStarV', 'pwShockV'], beamV: ['pwBeamV0', 'pwBeamV1', 'pwBeamV2', 'pwBeamV3', 'pwSplashV0', 'pwSplashV1', 'pwSplashV2'] };
+const BEAT_QUEST_POWER_USE = { hit: ['pwStar', 'pwShock', 'pwDust1', 'pwDust3', 'pwDust5', 'pwDust6', 'pwRock0', 'pwRock1', 'pwRock2'], glassB: ['pwCrackB2', ...Array.from({ length: 15 }, (_, i) => `pwShardB${i}`)], starB: ['pwStarB', 'pwShockB'], starV: ['pwStarV', 'pwShockV'], beamV: ['pwBeamV0', 'pwBeamV1', 'pwBeamV2', 'pwBeamV3', 'pwSplashV0', 'pwSplashV1', 'pwSplashV2'], starM: ['pwStarM', 'pwShockM'], fire: [0, 2, 4, 6, 8, 10].map((i) => `pwFire${i}`) };
 // 敵の番は、どの技でも守りの玉と当たりに共通の「当たり」の絵を使う。技ごとに足す物(紫の星・光線など)は、振り付けの power に組の名前を書く
 const beatQuestFoeHitLoad = (more = []) => Promise.all(['hit', 'glassB', 'starB', ...more].map((g) => beatQuestPowerLoad(g, BEAT_QUEST_POWER_USE[g])));
 const beatQuestBoutLoad = (v) => Promise.all([msxFxLoadMoves(v[0]), v[1].startsWith('bq:') ? msxFxLoadFile('beat-quest-foes').then(() => { const row = msxFxMoveOf(v[0], v[1]); return Promise.all([beatQuestFoeArtLoad(row), beatQuestFoeHitLoad(row && row.power)]); }) : null]);
-// 敵の元の立ち絵(大きい方)から切り出す持ち物。振り付けの art = { 絵の名前: { src 絵の場所を返す関数, b 四角, p 輪郭 } }。絵は描き足さない。読めない時は、その絵だけ出ない
-const beatQuestFoeArtLoad = (row) => Promise.all(Object.entries((row && row.art) || {}).map(async ([k, o]) => { if (MSX_FX_TEX[k]) return; const im = await msxFxLoadImg(o.src()); if (!im || MSX_FX_TEX[k]) return; const cv = msxFxCutItem(im, o); MSX_FX_TEX[k] = [cv.width, cv.height, (x) => x.drawImage(cv, 0, 0)]; }));
+// 敵の元の立ち絵(大きい方)から切り出す持ち物。振り付けの art = { 絵の名前: { src 絵の場所を返す関数, b 四角, p 輪郭 } }。何枚かを組み合わせて1枚に作る時は { src 絵の場所の並びを返す関数, size [幅, 高さ], draw(面, 絵の並び) }。絵は描き足さない。読めない時は、その絵だけ出ない
+const beatQuestFoeArtLoad = (row) => Promise.all(Object.entries((row && row.art) || {}).map(async ([k, o]) => { if (MSX_FX_TEX[k]) return; if (o.draw) { const ims = await Promise.all(o.src().map(msxFxLoadImg)); if (ims.some((im) => !im) || MSX_FX_TEX[k]) return; const cv = msxFxCanvas(...o.size, (x) => { x.imageSmoothingQuality = 'high'; o.draw(x, ims); }); MSX_FX_TEX[k] = [cv.width, cv.height, (x) => x.drawImage(cv, 0, 0)]; return; } const im = await msxFxLoadImg(o.src()); if (!im || MSX_FX_TEX[k]) return; const cv = msxFxCutItem(im, o); MSX_FX_TEX[k] = [cv.width, cv.height, (x) => x.drawImage(cv, 0, 0)]; }));
 // 全体の技で、一緒に受ける子がどこにいるか(振り付けが、1体ずつを狙う時に読む)。舞台を作る時に入れ替える
 const BEAT_QUEST_BOUT_MATES = { list: [] };
 // 振り付けの時刻 m が、当たってから本当は何msか(舞台の速さの合わせ方と同じ計算)。1体ずつ順に当てる技で、一緒に受ける子のよろける時をそろえる
