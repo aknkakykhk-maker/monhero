@@ -335,22 +335,28 @@
    "how": "2026-12-26 r1223-886 から: 社長が入れた完成品の、髪の変わった所だけを `tools/assistant/kiki-twintail-hair/derive.py` で直した全身画から写した。ほかの画素・位置・大きさは前のまま"
   },
   "kyuko/normal/bust": {
-   "master": "self",
-   "how": "社長が完成品を直接入れた。道具で作り直さない"
+   "master": [
+    "tools/art-sources/assistants/kyuko/normal/fixed-2026-12-26/kyuko__*.png"
+   ],
+   "how": "2026-12-26 r1223-911 から: 前の絵(original/)へ、変わった所だけを `tools/assistant/kyuko-normal-fix/install.py` で直した全身画から写した。ほかの画素・位置・大きさは前のまま。寝顔は社長が入れた完成品のまま"
   },
   "kyuko/normal/face": {
-   "master": "self",
-   "how": "社長が完成品を直接入れた。道具で作り直さない"
+   "master": [
+    "tools/art-sources/assistants/kyuko/normal/fixed-2026-12-26/kyuko__*.png"
+   ],
+   "how": "2026-12-26 r1223-911 から: 前の絵(original/)へ、変わった所だけを `tools/assistant/kyuko-normal-fix/install.py` で直した全身画から写した。ほかの画素・位置・大きさは前のまま。寝顔は社長が入れた完成品のまま"
   },
   "kyuko/normal/fullbody": {
-   "master": "self",
-   "how": "社長が完成品を直接入れた。道具で作り直さない"
+   "master": [
+    "tools/art-sources/assistants/kyuko/normal/fixed-2026-12-26/kyuko__*.png"
+   ],
+   "how": "2026-12-26 r1223-911 から: 前の絵の WebP にする前の PNG(original/)の、縁の白い残り・穴・欠けだけを `tools/assistant/kyuko-normal-fix/make.py` で直した物(fixed-2026-12-26/)を、WebP 画質90 で書いた(`install.py`)。傷のほかは前のまま"
   },
   "kyuko/normal/stand": {
    "master": [
-    "monster-hero/images/assistant/fullbody/kyuko__*.webp"
+    "tools/art-sources/assistants/kyuko/normal/fixed-2026-12-26/kyuko__*.png"
    ],
-   "how": "`tools/assistant/life-stand-from-fullbody.py`(全身絵から切り出す)"
+   "how": "2026-12-26 r1223-911 から: 前の絵(original/)へ、変わった所だけを `tools/assistant/kyuko-normal-fix/install.py` で直した全身画から写した。ほかの画素・位置・大きさは前のまま"
   },
   "kyuko/santa/bust": {
    "master": [
