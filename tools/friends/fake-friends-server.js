@@ -5,10 +5,14 @@
 //   ・DELETE は常に403(権限が無い)
 const pairKey = (a, b) => [a, b].sort().join('|');
 
+// options.rpc … 端末の印を使う関数(friend_key_claim など)がある環境。無ければ関数は404(PGRST202)
+//   options.closed … 表へじかに送れない環境 / options.fail … この名前の関数が500を返す / options.claim … 登録の答え(関数。無ければ、先に来た印だけ 'ok')
+//   options.split … くわしい中身(nw)を公開の表に残さない環境。無ければ、送られたまま両方に残る
 // options.missingProfileExtra … friend_profiles に message / records の列がまだ無い環境(第3弾のSQL未適用)を真似る
 const createFakeFriendsServer = (options = {}) => {
   const db = { friend_codes: [], friend_links: [], friend_invites: [], friend_profiles: [], breeder_profiles: [] };
-  const calls = { methods: [], deletes: 0, sqlRejects: 0 };
+  const keys = {}, more = {}, details = {}, blocks = new Set();   // 印と、フレンドだけが読める中身({ [番号]: { [part]: { body, updated_at } } })
+  const calls = { methods: [], deletes: 0, sqlRejects: 0, rpc: [], claims: [], direct: 0 };
   // 時刻は「いま」を起点に1秒ずつ進める(招待の有効期限の判定が実際の時計で動くように)
   const base = Date.now() - 60 * 1000;
   let clock = 0;
@@ -39,11 +43,85 @@ const createFakeFriendsServer = (options = {}) => {
     return (row) => preds.every((fn) => fn(row));
   };
 
+  const linkOf = (a, b) => db.friend_links.find((r) => pairKey(r.requester_id, r.target_id) === pairKey(a, b));
+  const accepted = (id) => db.friend_links.filter((r) => r.status === 'accepted' && (r.requester_id === id || r.target_id === id)).length;
+  // 関数。返り値は SQL の関数と同じ言葉
+  const act = (me, other, what) => {
+    if (me === other) return what === 'request' ? 'self' : 'error';
+    const r = linkOf(me, other), mine = !!r && r.requester_id === me, mineBlock = !!r && r.status === 'blocked' && (r.blocked_by === me || blocks.has(`${me}>${other}`)), set = (x) => { const next = patchBlock(r, { blocked_by: null, ...x }); if (next) Object.assign(r, next, { updated_at: tick() }); };
+    const add = (x) => db.friend_links.push({ requester_id: me, target_id: other, blocked_by: null, created_at: tick(), updated_at: tick(), ...x });
+    if (what === 'request') {
+      if (db.friend_links.filter((x) => x.requester_id === me && x.status === 'pending').length >= 30) return 'limit';
+      if (r && r.status === 'accepted') return 'already';
+      if (r && r.status === 'blocked') return mineBlock ? 'blocked-by-me' : 'unavailable';
+      if (r && r.status === 'declined' && mine) return 'unavailable';
+      if (r && r.status === 'pending' && mine) return 'pending';
+      if (accepted(me) >= 50) return 'full';
+      if (!r) { add({ status: 'pending' }); return 'sent'; }
+      if (r.status === 'pending') { if (accepted(other) >= 50) return 'their-full'; set({ status: 'accepted' }); return 'accepted'; }
+      set({ requester_id: me, target_id: other, status: 'pending' }); return 'sent';
+    }
+    if (what === 'block') { if (!r) add({ status: 'blocked', blocked_by: me }); else if (!mineBlock) set({ status: 'blocked', blocked_by: me }); return 'blocked'; }
+    if (!r) return 'gone';
+    if (what === 'accept' && r.status === 'pending' && !mine) { if (accepted(me) >= 50) return 'full'; if (accepted(other) >= 50) return 'their-full'; set({ status: 'accepted' }); return 'accepted'; }
+    if (what === 'decline' && r.status === 'pending' && !mine) { set({ status: 'declined' }); return 'declined'; }
+    if (what === 'cancel' && r.status === 'pending' && mine) { set({ status: 'removed' }); return 'cancelled'; }
+    if (what === 'remove' && r.status === 'accepted') { set({ status: 'removed' }); return 'removed'; }
+    if (what === 'unblock' && mineBlock) { if (!blocks.delete(`${me}>${other}`)) set({ status: 'removed' }); return 'unblocked'; }
+    return 'gone';
+  };
+  // 2人のブロックは別々に残る。行に出るのは先の人の分だけで、後の人の分は blocks に控える
+  const patchBlock = (r, next) => {
+    if (r.status === 'blocked' && next.status === 'blocked' && next.blocked_by !== r.blocked_by) { blocks.add(`${next.blocked_by}>${r.blocked_by}`); return null; }
+    const other = r.blocked_by === r.requester_id ? r.target_id : r.requester_id;
+    if (r.status === 'blocked' && next.status === 'removed' && blocks.delete(`${other}>${r.blocked_by}`)) return { ...next, status: 'blocked', blocked_by: other };
+    return next;
+  };
+  const known = (id, key) => !!key && (keys[id] === key || (more[id] || []).includes(key));
+  const rpc = (name, p, token) => {
+    calls.rpc.push(name);
+    if (options.fail === name) return { status: 500, body: { message: 'internal' } };
+    if (name === 'friend_key_claim') {
+      calls.claims.push({ keys: p.p_keys, token });
+      if (token && options.expired) return { status: 401, body: { code: 'PGRST303', message: 'JWT expired' } };
+      if (!options.claim) { if (!keys[p.p_id]) keys[p.p_id] = p.p_key; }
+      else if (options.claim(p, token) && !known(p.p_id, p.p_key)) more[p.p_id] = [...(more[p.p_id] || []), p.p_key];
+      return { status: 200, body: known(p.p_id, p.p_key) ? 'ok' : 'taken' };
+    }
+    if (!known(p.p_id, p.p_key)) return { status: 401, body: { code: '42501', message: 'friend_key' } };
+    if (name === 'friend_blocks_list') return { status: 200, body: [...blocks].filter((x) => x.startsWith(`${p.p_id}>`)).map((x) => x.split('>')[1]) };
+    if (name === 'friend_link_act') return { status: 200, body: act(p.p_id, p.p_other, p.p_act) };
+    if (name === 'friend_profile_put') {
+      const row = { ...p.p_row, breeder_id: p.p_id }, at = tick();
+      if (row.records) { row.records = { ...row.records }; [...(options.split ? ['nw'] : []), 'ev', 'bq'].forEach((k) => delete row.records[k]); }
+      const old = db.friend_profiles.find((r) => r.breeder_id === p.p_id);
+      if (old) Object.assign(old, row, { updated_at: at }); else db.friend_profiles.push({ ...row, updated_at: at });
+      details[p.p_id] = { ...(details[p.p_id] || {}) };
+      if (p.p_now) details[p.p_id].now = { body: p.p_now, updated_at: at }; else delete details[p.p_id].now;
+      return { status: 204 };
+    }
+    if (name === 'friend_details_list') {
+      const out = [];
+      Object.keys(details).forEach((id) => { const l = linkOf(p.p_id, id); if (id === p.p_id || !l || l.status !== 'accepted' || (p.p_ids && !p.p_ids.includes(id))) return;
+        p.p_parts.forEach((part) => { if (details[id][part]) out.push({ breeder_id: id, part, ...details[id][part] }); }); });
+      return { status: 200, body: out };
+    }
+    return null;
+  };
+
   // { status, body } を返す。body は JSON にする前の値(無ければ undefined)
-  const handle = (url, method = 'GET', bodyText = null) => {
+  const handle = (url, method = 'GET', bodyText = null, token = '') => {
     const u = new URL(url);
     const table = u.pathname.split('/rest/v1/')[1];
     calls.methods.push(method);
+    if (table.startsWith('rpc/')) {
+      const name = table.slice(4), hit = options.rpc ? rpc(name, JSON.parse(bodyText || '{}'), token) : null;
+      return hit || { status: 404, body: { code: 'PGRST202', message: `Could not find the function public.${name} in the schema cache` } };
+    }
+    if (method !== 'GET' && /^friend_(links|profiles)$/.test(table)) {
+      calls.direct += 1;
+      if (options.closed) return { status: 401, body: { code: '42501', message: `permission denied for table ${table}` } };
+    }
     if (!db[table]) return { status: 404, body: { code: 'PGRST205', message: `Could not find the table 'public.${table}'` } };
     const rows = db[table];
     if (method === 'DELETE') { calls.deletes += 1; return { status: 403, body: { message: 'permission denied' } }; }
@@ -95,7 +173,8 @@ const createFakeFriendsServer = (options = {}) => {
     if (method === 'PATCH') {
       if (table === 'friend_codes') { calls.sqlRejects += 1; return { status: 403, body: { message: 'permission denied' } }; }
       for (const row of rows.filter(parseFilter(u.searchParams))) {
-        const next = { ...row, ...body };
+        const next = table === 'friend_links' ? patchBlock(row, { ...row, ...body }) : { ...row, ...body };
+        if (!next) continue;
         if (next.status !== 'blocked') next.blocked_by = null;
         if ((next.status === 'blocked') !== (next.blocked_by !== null && next.blocked_by !== undefined)) { calls.sqlRejects += 1; return { status: 400, body: { code: '23514' } }; }
         Object.assign(row, next, { updated_at: tick() });
@@ -106,10 +185,10 @@ const createFakeFriendsServer = (options = {}) => {
   };
   // 通信層(34-friends-api.jsx)の fetch の代わりに差し込む形
   const fetch = async (url, options = {}) => {
-    const { status, body } = handle(url, options.method || 'GET', options.body || null);
+    const { status, body } = handle(url, options.method || 'GET', options.body || null, String((options.headers || {}).Authorization || '').replace(/^Bearer /, ''));
     return { ok: status >= 200 && status < 300, status, statusText: String(status), text: async () => (body === undefined ? '' : JSON.stringify(body)) };
   };
-  return { db, calls, handle, fetch, tick, pairKey };
+  return { db, keys, details, options, calls, handle, fetch, tick, pairKey };
 };
 
 module.exports = { createFakeFriendsServer, pairKey };
