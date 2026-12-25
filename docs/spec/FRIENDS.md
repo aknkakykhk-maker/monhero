@@ -142,8 +142,22 @@ false のあいだは入口・ヘルプ・更新履歴・助手の告知・ラ�
 - 飛び方は `jumpToFriend`(60)。もうある入口と同じ道を通す(観戦の画面・フリーマッチの入る処理・曲えらび・HOME の入口)。入れなかった時は `FriendJumpGuard`(75)が、その人のページへ戻して理由を出す。戻すのは飛んだ先の画面がまだ出ている時だけで、もう離れて別の遊びをしている人は連れ戻さない(入る前のつなぎは、その場でやめる)。カードのスターターをまだ受け取っていない人には、カードの「観戦」を出さない
 - 検査: `node tools/friends/friend-jump-check.js`
 
+## 5-10. 最近のできごと（2026-12-25 r1223-604・追加のSQLなし・公開の印 `FRIEND_EVENTS_RELEASE`）
+
+- 出す物: 曲の初クリア(HARD 以上)・フルコンボ以上(どの難易度でも)/ モンヒロサクセスの育成完了と評価 / バトルの難易度の初クリア(クイックは数えない。種族チャレンジは、どの種族でもその難易度を初めてクリアした時だけ)/ 一番高い絆Lvの節目(10・30・50・100、その後は100ごと)
+- 出さない物: 付けた名前・公開していない曲と難易度・練習とアシストとビートダンジョンの演奏・譜面を作り直した曲・デバッグの戦い・公開より前の達成
+- 5件まで(曲は3件まで)・7日。区切りは見る側でも数える(`friendsPickEvents`)
+- 達成した所(60 の曲とバトルの結果・56-r3-store の育成の記録)は `friendsNoteSong`・`friendsNoteEvent` を**待たずに**呼ぶ。端末の `mh_friend_events_v1` へは、画面の仕事が済んでから書く
+- 送るのは `friendsSyncEvents`。いつもの知らせの後に、中身が変わった時と起動して最初の1回だけ。フレンドだけが読める置き場へ入れ、`records` には入れない
+- 見せる・見せないは `friendsEventsShown` だけが決める(いまは「いまの状態をフレンドに見せる」と同じ)。切にすると、端末の分も置き場の分も消す。切の間の分は覚えない
+- 冥界をまだ開いていない人が見る時は、難易度の名前を出さず「冥界を初クリア」(`friendsEventView` の `underOpen`)
+- 画面: 一覧は閉じている人の行に一番新しい1つ、プロフィールは `FriendEventList`(75)。1件も無ければ見出しごと出さない
+- 助手の知らせは、更新履歴の `assistantNotice` に `onlyWhen:'friendShow'` を付ける。起動の束(3件まで)には入らず、60 の `friendShowNotice` が、フレンドが1人以上いて「見せる」が入の人へ1回だけ出す。ほかのお話・知らせ・届いた申請がある起動では出さず、次の起動へ回す。出した起動では、毎日のひとことやほかの案内を続けて出さない。`destination:'FRIENDS_SHOW'` で、設定の見える所まで開く
+- 公開の手順・写真: `docs/progress/friend-events-2026-12-25/README.md`
+
 ## 6. 検査
 
+- `node tools/friends/friend-events-check.js`・`friend-events-screen-check.js`・`friend-events-finish-check.js` … 最近のできごと(決まり / 画面・助手の知らせ・曲の結果 / バトルと育成を終わりまで)
 - `node tools/friends/friend-store-check.js` … 印と、関数・今までの道の切り替え・引き継ぎ(偽サーバー。本物の保存と書き戻しも通す)
 - `node tools/friends/friends-api-check.js` … 偽サーバーで申請・承認・解除・ブロック・上限・招待の状態遷移（DELETE 不使用・1組1行）
 - `node tools/friends/friends-screen-check.js` … 実ブラウザ。公開前は入口なし／コードで申請→承認→プロフィール→解除／

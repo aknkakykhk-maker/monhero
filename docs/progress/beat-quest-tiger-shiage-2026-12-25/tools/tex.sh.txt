@@ -1,0 +1,3 @@
+#!/bin/bash
+# tex.sh 出力 絵の名前,… [大きさ] : 部品の絵だけを、暗い地の上に並べて出す(先に s.sh で技を1回出しておく)
+cd /tmp/claude-0/s/072674958108/scratchpad/b; curl -s "localhost:${PORT:-7801}/eval?out=$PWD/$1" --data-binary "(()=>{const N='$2'.split(','),z=${3:-1.6},bg='${4:-#4a3a34}',cs=N.map(n=>{const [w,h,f]=MSX_FX_TEX[n],c=document.createElement('canvas');c.width=Math.round(w);c.height=Math.round(h);f(c.getContext('2d'));return c;}),W=cs.reduce((a,c)=>a+c.width*z+10,0),H=Math.max(...cs.map(c=>c.height*z)),o=document.createElement('canvas');o.width=W;o.height=H;const g=o.getContext('2d');g.fillStyle=bg;g.fillRect(0,0,W,H);let x=0;for(const c of cs){g.drawImage(c,x,0,c.width*z,c.height*z);x+=c.width*z+10;}return {url:o.toDataURL('image/jpeg',.92)};})()"

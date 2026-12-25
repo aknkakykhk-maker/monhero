@@ -11,7 +11,7 @@
 //   H.seam(q) → 0〜1 … 始まりと終わりに、腕と武器を H.rest へ寄せる割合。null の間は体を描かない(立ち絵が出ている)
 //   H.spot(M0) → [x, y] … このコマで最後に描いた武器の、先のほうの場所。M0 = 描く前の行列([...c.M])。武器から音の輪を出す時など
 //   H.tip(x, y, w, z) → [x, y] … 武器の先の場所(当たる所・振った跡に使う)
-//   H.head(c, 姿勢の絵, w) … 横を向いたライガーの口。姿勢の絵 = beatQuestPowerPic(名前)(beatQuestRunPics が、頭の行列 hm とくわえる所 M を一緒に覚える)
+//   H.head(c, 姿勢の絵, w) … ライガーの口。姿勢の絵 = beatQuestPowerPic(名前)(beatQuestRunPics が、頭の行列 hm とくわえる所 M を一緒に覚える)
 const BEAT_QUEST_HOLD = {
   of: (S) => (S && S.arm && S.arm.hold) || null,
   // 39-beat-quest-wield-grip.jsx の stage から。L 部品・k 細かさ・box 立ち絵の中身の四角 [左, 上, 幅, 高さ]・o0 立っている時の1枚(beatQuestGripBake)
@@ -19,7 +19,7 @@ const BEAT_QUEST_HOLD = {
     const K = beatQuestGripKid(A.sp, A.form), F = beatQuestGripForm(A.sp, A.form), key = (n) => `${f.key}q${n}`, wear = F.how === 'wear', H = Object.assign(Object.create(BEAT_QUEST_HOLD), { sp: A.sp, form: A.form, how: K.how, tech: !!A.tech, two: beatQuestGripBoth(F), wear, box, K, F, L: {}, pre: f.key, len: L.wp.x + L.wp.w, butt: -L.wp.x, rest: beatQuestGripPose(A.sp, A.form), k0: '' });
     const add = (n, v) => { H.L[n] = [v.x, v.y, v.w, v.h]; list.push([key(n), v.cv]); };
     if (!wear) for (const n of K.how === 'hand' ? ['wp', 'fist'] : K.how === 'mouth' ? ['wp', 'jaw', 'fang'] : ['wp', 'grip', 'cord', 'coilF', 'coilR', 'backF', 'backR']) if (L[n]) add(n, L[n]);
-    if (K.how === 'mouth' && H.tech) { const v = beatQuestPowerPic('run0'); if (v && v.fang) add('fangS', v.fang); } // 横を向いた顔の牙(rig で焼いて、姿勢の絵と一緒に覚えた物)
+    if (K.how === 'mouth' && H.tech) { const v = beatQuestPowerPic('turn'); if (v && v.fang) add('fangS', v.fang); } // 横を向いた顔の牙(rig で焼いて、姿勢の絵と一緒に覚えた物)
     if (wear && K.how === 'hand') add('glove', this.glove(K, L, k));
     if (!H.tech && !wear) { // 置いている間の立ち絵: 武器だけを抜いた1枚(手・しっぽは残す)。口・舌は、ふつうの立ち絵のまま
       if (beatQuestGripCuts(K)) { const { wp, ...rest } = L, q = beatQuestGripBake(im, A.sp, A.form, rest, k); H.k0 = key('none'); H.b0 = q; list.push([H.k0, q.cv]); } H.kw = f.arm.k; H.bw = o0; }
@@ -31,21 +31,15 @@ const BEAT_QUEST_HOLD = {
     return { x: x0, y: y0, w, h, cv: beatQuestWieldCv(w * k, h * k, (x) => { x.scale(k, k); x.translate(-x0, -y0); x.drawImage(wp.cv, wp.x, wp.y, wp.w, wp.h);
       const s = beatQuestWieldCv(w * k, h * k, (y) => { y.scale(k, k); y.translate(-x0, -y0); y.scale(-1, 1); y.translate(l - 42, 0); y.rotate(Math.PI - g0); y.translate(-K.S[0], -K.S[1]); y.drawImage(arm.cv, arm.x, arm.y, arm.w, arm.h); y.setTransform(k, 0, 0, k, -x0 * k, -y0 * k); y.globalCompositeOperation = 'destination-in'; const g = y.createLinearGradient(-88, 0, -52, 0); g.addColorStop(0, '#0000'); g.addColorStop(1, '#000'); y.fillStyle = g; y.fillRect(x0, y0, w, h); }); x.drawImage(s, x0, y0, w, h); s.width = 1; }) };
   },
-  // ── 横を向いて走るライガー(39-beat-quest-combo-rig-run.jsx の run に hold で渡す)。炎撃・合体技 d08 でも使える ──
-  //   口にくわえる武器 { face 口を開いた顔, fang 牙(武器の手前), M くわえる所 } / 前足にはめる武器 { paw 手前の前足, pawD 奥の前足 }。座標は立ち絵のまま。art = { im: 出す色の立ち絵 }・arm = BEAT_QUEST_WIELD.of の戻り値
+  // ── 横を向いたライガー(beatQuestRunKit の run に hold で渡す)。art = { im: 出す色の立ち絵 }・arm = BEAT_QUEST_WIELD.of の戻り値 ──
+  //   口にくわえる武器 { mouth, fang 武器の手前に来る牙 }(武器は、姿勢の絵が覚えている口の場所へ、毎コマ重ねる。head) / 前足にはめる武器 { paw 手前の前足, pawD 奥の前足 }(姿勢の絵と一緒に焼く)
   async rig(X, art, arm) {
     if (!arm || arm.sp !== 'Tiger' || !BEAT_QUEST_GRIP.can('Tiger', arm.form)) return null; const wim = await BEAT_QUEST_WIELD.img(arm.art); if (!wim) return null;
-    const K = beatQuestGripKid('Tiger', arm.form), F = beatQuestGripForm('Tiger', arm.form), k = 0.6, L = BEAT_QUEST_GRIP.parts(art.im, wim, arm, k);
-    if (F.how === 'wear') { const paw = L.wp, cv = beatQuestWieldCv(paw.cv.width, paw.cv.height, (x) => { x.drawImage(paw.cv, 0, 0); x.globalCompositeOperation = 'source-atop'; x.fillStyle = '#2a2070'; x.globalAlpha = 0.3; x.fillRect(0, 0, paw.cv.width, paw.cv.height); }); return { paw, pawD: { ...paw, cv } }; }
-    const spots = [[505, 330, 245, 185, -100, 4], [408, 372, 135, 85, -30, 3]] /* beatQuestTigerFace の横向きと同じ寄せ方 */, face = beatQuestTurn(X, art, 'Tiger', 'im', `hold:${arm.key}`, { head: { paint: (x) => x.drawImage(L.jaw.cv, L.jaw.x, L.jaw.y, L.jaw.w, L.jaw.h), spots }, body: { spots: [[505, 520, 215, 160, -80]] } });
-    const b = [240, 330, 420, 190], fang = beatQuestWieldCv(b[2] * k, b[3] * k, (x) => { x.scale(k, k); x.translate(-b[0], -b[1]); x.drawImage(L.fang.cv, L.fang.x, L.fang.y, L.fang.w, L.fang.h); }); beatQuestNudge(fang, b, spots);
-    let M = [...K.M]; for (const [cx, cy, rx, ry, dx, dy] of spots) { let p = M; for (let i = 0; i < 12; i++) { const q = Math.max(0, 1 - ((p[0] - cx) / rx) ** 2 - ((p[1] - cy) / ry) ** 2) ** 2; p = [M[0] + dx * q, M[1] + dy * q]; } M = p; }
-    return { face, fang: { cv: fang, x: b[0], y: b[1], w: fang.width / k, h: fang.height / k }, M, wp: L.wp, w: F.wd };
+    if (beatQuestGripForm('Tiger', arm.form).how !== 'wear') return { mouth: true, fang: beatQuestTigerSide.fangs(beatQuestTigerSide.kitOf(X, art, 'Tiger', 'im')) };
+    const paw = BEAT_QUEST_GRIP.parts(art.im, wim, arm, 0.6).wp, cv = beatQuestWieldCv(paw.cv.width, paw.cv.height, (x) => { x.drawImage(paw.cv, 0, 0); x.globalCompositeOperation = 'source-atop'; x.fillStyle = '#2a2070'; x.globalAlpha = 0.3; x.fillRect(0, 0, paw.cv.width, paw.cv.height); }); return { paw, pawD: { ...paw, cv } };
   },
-  // 前足1本ぶん。J = [付け根, ひじ, 手首, 先]。筒の向きは、すねと足先の間
-  paw(g, P, J) { const a = Math.atan2(J[3][1] - J[2][1], J[2][0] - J[3][0]), b = Math.atan2(J[2][1] - J[1][1], J[1][0] - J[2][0]), t = b + Math.atan2(Math.sin(a - b), Math.cos(a - b)) * 0.55; g.save(); g.translate(J[2][0] - Math.cos(b) * 4, J[2][1] + Math.sin(b) * 4); g.scale(-1, 1); g.rotate(t); g.drawImage(P.cv, P.x, P.y, P.w, P.h); g.restore(); },
-  // 口の武器を、頭の座標のまま1枚の絵へ描く(合体技の場面から使う時。w = 武器の向き)
-  bite(g, R, w = R.w) { g.save(); g.translate(...R.M); g.scale(-1, 1); g.rotate(w * Math.PI / 180); g.drawImage(R.wp.cv, R.wp.x, R.wp.y, R.wp.w, R.wp.h); g.restore(); g.drawImage(R.fang.cv, R.fang.x, R.fang.y, R.fang.w, R.fang.h); },
+  // 前足1本ぶん。J = [付け根, ひじ, 手首, 先](右向き)。筒の向きは、すねと足先の間。up … 上げた前足(太い)
+  foot(g, P, J, up) { const a = Math.atan2(J[3][1] - J[2][1], J[3][0] - J[2][0]), b = Math.atan2(J[2][1] - J[1][1], J[2][0] - J[1][0]), t = b + Math.atan2(Math.sin(a - b), Math.cos(a - b)) * 0.55, k = up ? 1.22 : 1.08; g.save(); g.translate(J[2][0] - Math.cos(b) * 12, J[2][1] - Math.sin(b) * 12); g.rotate(t); g.scale(k, k); g.imageSmoothingQuality = 'high'; g.drawImage(P.cv, P.x, P.y, P.w, P.h); g.restore(); },
   key(n) { return `${this.pre}q${n}`; },
   one(c, n) { const p = this.L[n]; if (p) c.img(this.key(n), p[0], p[1], p[2], p[3]); },
   put(c, x, y, w, { z = 1, hz = 1, hand = true } = {}) { c.save(); c.translate(x, y); c.scale(-z, z); c.rotate(w * Math.PI / 180); { const m = c.M, L = this.len * 0.62; this.last = [m[4] + m[0] * L, m[5] + m[1] * L]; } this.one(c, this.wear ? 'glove' : 'wp'); if (hand && this.L.fist) { c.scale(hz / z, hz / z); this.one(c, 'fist'); } c.restore(); },
@@ -57,7 +51,9 @@ const BEAT_QUEST_HOLD = {
   grip(V, hz = 1) { const n = V.length, [x, y] = V[n - 1], [a, b] = V[n - 2], L = Math.hypot(x - a, y - b) || 1, u = (x - a) / L, v = (y - b) / L, d = (this.wear ? 96 : 47) * hz; return [x - u * d, y - v * d, Math.atan2(v, -u) * 180 / Math.PI]; },
   arm(c, V, { w = null, z = 1, hz = 1 } = {}) { const [x, y, a] = this.grip(V, hz), R = this.rest; this.put(c, x, y, this.wear ? a : w == null ? R.w + (a - R.a) * 0.8 : w, { z, hz }); return [x, y]; },
   // 姿勢の絵の上で、口にくわえる。hm = 姿勢の絵の中の頭の行列・M くわえる所(横を向いた頭の座標)
-  head(c, { hm, M }, w) { c.save(); this.mul(c, hm); this.put(c, M[0], M[1], w == null ? this.rest.w : w, { hand: false }); const p = this.L.fangS; if (p) c.img(this.key('fangS'), p[0], p[1], p[2], p[3]); c.restore(); },
+  //   w … 頭に対する向き(度)。{ to: 度 } と書くと、頭や体の傾きによらない、画面での向き
+  //   front … 正面の顔(立ち絵との替わり目)。立ち絵と同じ、開いた下あごと牙を使う
+  head(c, { hm, M, front }, w) { c.save(); this.mul(c, hm); if (w && typeof w === 'object') { const m = c.M; w = w.to - Math.atan2(-m[1], Math.abs(m[0]) < 1e-9 ? 1e-9 : -m[0] * Math.sign(m[1] * m[2] - m[0] * m[3] || 1)) * 180 / Math.PI; } if (front) this.one(c, 'jaw'); this.put(c, M[0], M[1], w == null ? this.rest.w : w, { hand: false }); this.one(c, front ? 'fang' : 'fangS'); c.restore(); },
   // 立ち絵と、動かす体の境目: 始まりと終わりに、腕と武器を立っている時の形へ寄せる割合(1 = 立っている時のまま)。null = いまは立ち絵が出ているので、体を描かない
   seam(q, a = 170, b = 190) { const T = this.T; return !T ? 0 : q < T[0] || q >= T[1] ? null : Math.max(1 - msxEz(msxPr(q, T[0], a)), msxEz(msxPr(q, T[1] - b, b))); },
   // 行列を掛ける(姿勢の絵の中の、頭の場所)

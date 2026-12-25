@@ -1,0 +1,11 @@
+# deck.py 出力 場所 "見出し|置き場|時刻,…" … : 武器ごとに1行、時刻のコマを並べる
+import sys,json,glob
+from PIL import Image,ImageDraw,ImageFont
+o,base,*R=sys.argv[1:];w=470;h=int(w*390/844);F=[f for f in glob.glob('/usr/share/fonts/**/*',recursive=True) if any(k in f.lower() for k in('cjk','ipag','takao','gothic')) and f.lower().endswith(('ttc','ttf','otf'))]
+ft=ImageFont.truetype(F[0],20) if F else None;f2=ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf',13)
+n=max(len(r.split('|')[2].split(',')) for r in R);M=Image.new('RGB',(n*(w+4),len(R)*(h+34)),'#1a1626');D=ImageDraw.Draw(M)
+for j,r in enumerate(R):
+    t,d,ts=r.split('|');d=glob.glob(base+'/'+d+'/*')[0];I=json.load(open(d+'/info.json'));L=sorted(glob.glob(d+'/*.jpg'));y=j*(h+34);D.text((8,y+4),t,font=ft,fill='#fff')
+    for i,q in enumerate(ts.split(',')):
+        k=min(range(len(L)),key=lambda k:abs(k*1000/30-I['hit']-float(q)));x=Image.open(L[k]).convert('RGB').resize((w,h),Image.LANCZOS);M.paste(x,(i*(w+4),y+30));D.text((i*(w+4)+4,y+33+h-20),str(round(k*1000/30-I['hit'])),font=f2,fill='#ff0',stroke_width=2,stroke_fill='#000')
+M.save(o,quality=88);print(M.size)
