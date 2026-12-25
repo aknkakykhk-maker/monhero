@@ -1,0 +1,4 @@
+#!/bin/bash
+# sh.sh 技… : 横で全コマ撮る(4本ずつ)
+export S=/tmp/claude-0/s/442751823128/scratchpad; cd $S/t; export NODE_PATH=$(npm root -g) SITE=${SITE:-$S/site/new}
+printf '%s\n' "$@" | xargs -P 4 -I{} sh -c 'timeout 110 node q.js --ally Tiger --steps --size ${SIZE:-844x390} $X $(case {} in 炎撃) echo --arm axe:炎撃;; 無制限バースト) echo --arm greatsword:無制限バースト;; *) echo --tech {};; esac) --out ${OUT:-$S/f} > $S/f-{}.txt 2>&1; tail -n 2 $S/f-{}.txt | cut -c1-200'
