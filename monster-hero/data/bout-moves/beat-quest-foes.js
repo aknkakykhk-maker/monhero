@@ -561,7 +561,7 @@
         if (notes && Math.max(a, b) < thin) { a *= 2.1; b *= 2.1; } st.call(c, smooth && P.length >= 5 ? round(P) : P, a, b, k, u, v); };
       try { f(c, S, q); } finally { c.img = im; c.size = sz; c.strip = st; } });
     const row = { ...g, ...over, p: own || [...add.filter((o) => o.first), ...g.p.map((o) => { if (Array.isArray(o)) return o; const b = swap(o.b), b2 = hole ? swap(o.f, true) : null; return { ...o, names: undefined, t: [...msxFxTexIn(o).map(K), ...(hole ? ['bqHole'] : []), ...(volt ? VOLT_T : []), ...(notes ? Object.values(notes) : [])], b: b2 ? (c, S, q) => { if (b) b(c, S, q); b2(c, S, q); } : b, f: swap(o.f) }; }), ...add.filter((o) => !o.first)] };
-    if (both) { row.cam = wide(row.cam, both[0]); if (low) row.k = row.k.split('|').map((v) => (Number(v.trim().split(/\s+/)[0]) < both[0] ? v : v.replace(/\by([\d.]+)/, (_, y) => `y${(y * low).toFixed(3)}`).replace(/\bd-([\d.]+)/, (_, d) => `d-${(d * low * 0.15).toFixed(3)}`))).join('|'); if (both[1]) row.pull = (S) => { const A = S.ah * both[1]; return [[both[0] - (both[2] == null ? 160 : both[2]), 0], [both[0] + 20 + (both[2] === 0 ? 90 : 0), A], [g.len * 0.62, A], [g.len * 0.84, 0]]; }; }
+    if (both) { row.cam = wide(row.cam, both[0]); if (low) row.k = row.k.split('|').map((v) => (Number(v.trim().split(/\s+/)[0]) < both[0] ? v : v.replace(/\by([\d.]+)/, (_, y) => `y${(y * low).toFixed(3)}`).replace(/\bd-([\d.]+)/, (_, d) => `d-${(d * low * 0.15).toFixed(3)}`))).join('|'); if (both[1]) row.pull = (S) => { const A = S.ah * both[1]; return [[both[0] - (both[2] == null ? 160 : both[2]), 0], [both[0] + 20 + (both[2] === 0 ? -16 : 0 /* 別の絵から戻る時は、戻った瞬間に引き終わっている */), A], [g.len * 0.62, A], [g.len * 0.84, 0]]; }; }
     if (volt) row.power = [...new Set([...(row.power || []), 'boltY', 'boltV'])]; Object.defineProperty(M, `bq:${name}`, { value: row, enumerable: true, configurable: true }); return row; } });
 
   // ---- 大岩のペザンテ「大ハエタタキ」「大でこぴん」: 空から落ちる手・はじく手・くずれるかけらを、体と同じ岩(立ち絵の胸とすね)で焼く。形はサクセスの岩の手のまま ----
@@ -643,7 +643,7 @@
   lend('超ガッチョ', 'mocchi', '超ガッチョ', { map: { mochiCore: 'bqPalm', mochiGlow: 'bqPalmG' }, add: [stars([[0, 0.34, 0.1, 0.5, 'M'], [210, 0.32, -0.1, 0.4, 'M'], [388, 0.34, 0.1, 0.36, 'M'], [540, 0.34, -0.1, 0.5, 'M'], [726, 0.40, 0, 0.5, 'M'], [1010, 0.52, 0, 0.42], [1330, 0.60, 0, 0.6, 'M'], [1450, 0.72, 0, 0.1]])] });
 
   // ---- 雷を、ライガーの雷撃と同じ焼いた絵へ ----
-  for (const [w, low] of [['', 0.55], ['・横', 0]]) lend(`ギガサンダー${w}`, 'pixie', 'ギガサンダー', { both: [-250, 2.05, 0], low, volt: true, smooth: true, add: [stars([[0, 0.40, 0, 0.8, 'V'], [170, 0.40, 0, 0.8], [400, 0.74, 0, 0.12]])] });
+  for (const [w, low, up] of [['', 0.34, 2.05], ['・横', 0.36, 1.45]]) lend(`ギガサンダー${w}`, 'pixie', 'ギガサンダー', { both: [-250, up, 0], low, over: { numV: [0.58, 0.88] /* 縦の数字は、浮いた敵と味方の顔に重ならない足もとの下 */ }, volt: true, smooth: true, add: [stars([[0, 0.40, 0, 0.8, 'V'], [170, 0.40, 0, 0.8], [400, 0.74, 0, 0.12]])] });
   for (const [w, over] of [['', {}], ['・横', { bqNum: [0.50, 0.73] }]]) lend(`自慢の雷撃コンボ${w}`, 'tiger', '雷撃コンボ', { over /* 横は、敵が左右へかけ抜けるので、数字を下のまん中へ */, volt: true, smooth: true, add: [stars([[0, 0.38, 0.1, 0.55], [120, 0.36, -0.1, 0.4, 'V'], [240, 0.38, 0.1, 0.6], [360, 0.42, -0.1, 0.5, 'V'], [690, 0.70, 0, 0.4]])] });
   lend('超雷撃', 'tiger', '超雷撃', { both: [-120, 0], volt: true, smooth: true, add: [stars([[0, 0.40, 0.1, 0.2], [330, 0.72, 0, 0.12]])] });
   lend('広場の落雷共鳴', 'tiger', '落雷共鳴', { volt: true, smooth: true, add: [stars([[0, 0.38, 0, 0.4], [180, 0.38, 0, 0.4, 'V'], [360, 0.40, 0, 0.4], [860, 0.80, 0, 0.15]])] });
@@ -691,7 +691,7 @@
 
   // ---- 風車のロンド「ビッグバン」「コズミックバン」: まっ黒な丸を、渦と星のある黒い玉へ。輪もなめらかに ----
   for (const [w, low] of [['', 0.9], ['・横', 0]]) lend(`ビッグバン${w}`, 'pixie', 'ビッグバン', { both: [-360, 1.45], low, hole: 262, smooth: true, add: [stars([[560, 0.78, 0, 0.56, 'M']])] });
-  for (const [w, low] of [['', 0.8], ['・横', 0]]) lend(`コズミックバン${w}`, 'pixie', 'コズミックバン', { both: [-500, 1.95], low, hole: 422, smooth: true, add: [stars([[720, 0.90, 0, 0.58, 'M']])] });
+  for (const [w, low, up] of [['', 0.42, 1.95], ['・横', 0.36, 1.4]]) lend(`コズミックバン${w}`, 'pixie', 'コズミックバン', { both: [-1700, up], low, over: { numV: [0.58, 0.88] }, hole: 422, smooth: true, add: [stars([[720, 0.90, 0, 0.58, 'M']])] });
 
   // ---- 記録帳どろぼう「泣きびっくりドクロ」: 泣きながら帳面を開くと、涙でにじんだ墨がわき上がり、自分と同じ目をした墨のドクロになって飛び出す。がぶり、がぶりとかみ、さいごは真上から丸のみ。墨にもどって、涙の雨になる ----
   const NAKI = [0, 300, 760], NK = [502, 962, 914], NK_BOOK = [[352, 612], [550, 602], [566, 760], [372, 784]], NK_TOOTH = '#f6e2a6';
