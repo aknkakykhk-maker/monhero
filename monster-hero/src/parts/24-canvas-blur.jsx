@@ -24,7 +24,7 @@ const canvasBlurPixels = (d, W, H, s, flat) => { // flat = 1色で塗った絵�
   const gauss = (n, st, ln, ls) => { const a = A, b = B; for (let q = 0; q < ln; q++) for (let c = 0; c < C; c++) { const o = q * ls + c; for (let i = 0; i < n; i++) { let t = 0; const f = Math.max(-R, -i), e = Math.min(R, n - 1 - i); for (let j = f, p = o + (i + f) * st; j <= e; j++, p += st) t += a[p] * K[j + R]; b[o + i * st] = t; } } A = b; B = a; };
   const D = Math.floor(s * 3 * Math.sqrt(2 * Math.PI) / 4 + 0.5), e = D >> 1;
   for (const [n, st, ln, ls] of [[w, C, h, w * C], [h, w * C, w, C]]) { if (s < 2) gauss(n, st, ln, ls); else if (D & 1) for (let i = 0; i < 3; i++) box(n, st, ln, ls, e, e); else { box(n, st, ln, ls, e, e - 1); box(n, st, ln, ls, e - 1, e); box(n, st, ln, ls, e, e); } }
-  const im = new ImageData(w, h), v = im.data;
+  const im = new window.ImageData(w, h), v = im.data;
   if (one) { const V = new Uint32Array(v.buffer); for (let i = 0; i < N; i++) V[i] = (Math.min(255, A[i] + 0.5) << 24 | rgb) >>> 0; }
   else for (let i = 0; i < v.length; i += 4) { const a = A[i + 3]; if (a > 0.4) { const k = 255 / a; v[i] = A[i] * k + 0.5; v[i + 1] = A[i + 1] * k + 0.5; v[i + 2] = A[i + 2] * k + 0.5; v[i + 3] = a + 0.5; } }
   return { im, x: x0, y: y0 };
@@ -57,4 +57,4 @@ const canvasBlurInstall = (P) => {
   Object.defineProperty(P, 'filter', { configurable: true, get() { const t = F.get(this); return t ? t.v : 'none'; }, set(v) { let t = F.get(this); if (!t) { if (!/blur/.test(String(v)) || this.canvas.isConnected) return; t = hook(this); } t.v = String(v); } });
 };
 let canvasBlurSeen = false;
-const canvasBlurFix = () => { if (canvasBlurSeen) return; canvasBlurSeen = true; if (typeof CanvasRenderingContext2D === 'function' && !canvasBlurWorks()) canvasBlurInstall(CanvasRenderingContext2D.prototype); };
+const canvasBlurFix = () => { if (canvasBlurSeen) return; canvasBlurSeen = true; if (typeof window.CanvasRenderingContext2D === 'function' && !canvasBlurWorks()) canvasBlurInstall(window.CanvasRenderingContext2D.prototype); };
