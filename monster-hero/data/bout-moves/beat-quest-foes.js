@@ -541,25 +541,27 @@
     for (const [w, a, col] of [[13, 0.35, '255,90,210'], [6, 0.8, '255,170,240'], [2.6, 1, '255,246,255']]) for (let i = 0; i < 60; i++) { const an = i / 60 * TAU, k = 0.35 + 0.65 * (0.5 + 0.5 * Math.cos(an - 2.2)) ** 1.4; x.strokeStyle = `rgba(${col},${(a * k).toFixed(3)})`; x.lineWidth = w * (0.5 + 0.6 * k); x.beginPath(); x.arc(c, c, R, an, an + TAU / 60 + 0.02); x.stroke(); } }];
   // 元の振り付けの種族のファイルは後から読まれる事があるので、初めて使う時に組み立てる。map = { 元の絵: 替える絵 }・add = 上に足す部品・over = 替える項目・mute = 元の細い線と帯を描かない時刻(光線を替える時)
   //   smooth = 角ばった弧と輪をなめらかにする / volt = 折れ線の雷を、焼いた強い雷の絵へ / hole = まっ黒な丸を、渦と星のある黒い玉へ(味方と敵の体より後ろに描く)。数は、玉がしぼみ切る時刻/ hue = 色の置きかえ { 元の色: 替える色 }
-  //   both = [時刻, 高さ, 引きはじめ] … 3体に当てる技で、撃った敵が画面の外へ出ないカメラ。その時刻から先は、敵と味方の全員が入る広さ(まん中・寄らない)のまま。ためる間の、敵へ寄る所は元のまま。高さ = 敵の背の何倍までを横画面で見せるか(空に浮いて撃つ敵の頭が切れないように引く。0 = 引かない)。引きはじめ = 時刻の何ms前から引くか(前の場面が別の絵の時は 0)/ low = 空に浮く高さを何倍にするか(縦画面は引けないので、頭が切れる技だけ下げる)
+  //   both = [時刻, 高さ, 引きはじめ] … 3体に当てる技で、撃った敵が画面の外へ出ないカメラ。その時刻から先は、敵と味方の全員が入る広さ(まん中・寄らない)のまま。ためる間の、敵へ寄る所は元のまま。高さ = 敵の背の何倍までを横画面で見せるか(空に浮いて撃つ敵の頭が切れないように引く。0 = 引かない)。引きはじめ = 時刻の何ms前から引くか(前の場面が別の絵の時は 0)/ low = 空に浮く高さを何倍にするか(縦画面は引けないので、頭が切れる技だけ下げる。後ろへ下がる幅も減らす)/ own = 元の絵を1つも使わず、この部品だけで描く(動き・時刻・カメラ・音は元のまま)/ notes = 白い1色の音符を、つやと陰のある音符(beat-quest-kit.js の note)へ替え、細い五線を太くする。{ 元の色: 替える絵 }
   const wide = (cam, from) => cam.split('|').map((v) => { const t = Number(v.trim().split(/\s+/)[0]); return t < from ? v : v.replace(/\bx(-?[\d.]+)/, (_, x) => `x${(Math.min(0.04, x * 0.08)).toFixed(3)}`).replace(/\bd(-?[\d.]+)/, (_, d) => `d${(0.5 + (d - 0.5) * 0.08).toFixed(3)}`); }).join('|');
-  const lend = (name, fam, src, { map = {}, add = [], over = {}, mute = null, smooth = false, volt = false, hole = false, hue = null, both = null, low = 0 } = {}) => (M.seOf[`bq:${name}`] = `${fam}/${src}`) && Object.defineProperty(M, `bq:${name}`, { enumerable: false, configurable: true, get() {
+  const lend = (name, fam, src, { map = {}, add = [], over = {}, mute = null, smooth = false, volt = false, hole = false, hue = null, both = null, low = 0, own = null, notes = null } = {}) => (M.seOf[`bq:${name}`] = `${fam}/${src}`) && Object.defineProperty(M, `bq:${name}`, { enumerable: false, configurable: true, get() {
     const g = MSX_FX_MOVES[fam] && MSX_FX_MOVES[fam][src]; if (!g) return undefined; const K = (k) => map[k] || k, HUE = hue ? new Map(Object.entries(hue).map(([a, b]) => [msxFxTint(a), msxFxTint(b)])) : null, BLACK = msxFxTint('!#08020f'), PALE = msxFxTint('#ffd2f4');
     // back = 体の後ろの面に、黒い玉だけを描く時
     // 引いたカメラの時: 画面いっぱいの暗がりと、空から下りる光の上の端が、途中で切れて見えないように広げる
     const far9 = (S) => (both && both[1] ? Math.max(0, 1 / Math.max(0.5, S.cz || 1) - 1) : 0), tall = (S, P) => { const e = far9(S); if (!volt || e < 0.03 || P.length < 2) return P; const i = P[0][1] <= P[P.length - 1][1] ? 0 : P.length - 1, a = P[i], b = P[i ? 0 : P.length - 1]; if (a[1] > S.G - S.H * 0.48 || Math.abs(a[0] - b[0]) > Math.abs(a[1] - b[1])) return P; const L = P.slice(); L[i] = [a[0] + (a[0] - b[0]) * e, a[1] - S.H * e * 1.3]; return L; };
     const swap = (f, back = false) => f && ((c, S, q) => { const im = c.img, sz = c.size, st = c.strip; let P0 = null, n = 0, w9 = 0; const tint = () => { if (HUE && HUE.has(c.tint)) c.tint = HUE.get(c.tint); };
+      let n9 = ''; const NT = notes && new Map(Object.entries(notes).map(([a, b]) => [msxFxTint(a), b])), thin = S.th * 0.045;
       c.size = (k) => sz.call(c, K(k)); c.img = (k, x, y, w, h, ...v) => {
+        if (notes && k === 'note') { const z = 1.95; if (c.tint) { n9 = NT.get(c.tint) || n9; return; } im.call(c, n9 || Object.values(notes)[0], x - w * (z - 1) / 2, y - h * (z * 1.15 - 1) / 2, w * z, h * z * 1.15, ...v); return; }
         if (hole) { const black = c.tint === BLACK, glow = k === 'orb' && !black && w > S.ah * 0.3 && q < hole; // 玉のまわりの光は、体の後ろの面で1回だけ
           if (k === 'orb' && black) return; if (glow) { if (back && c.tint !== PALE) { c.a *= 0.55; im.call(c, k, x, y, w, h, ...v); } return; }
           if (k === 'dot' && black) { if (back) { c.save(); c.tint = 0; c.translate(x + w / 2, y + h / 2); c.rotate(q / 420); im.call(c, 'bqHole', -w * 0.80, -w * 0.80, w * 1.6, w * 1.6); c.restore(); } return; } if (back) return; }
         if (k === 'white' && w > S.W && far9(S)) { const e = 1 + 2 * far9(S); x -= w * (e - 1) / 2; y -= h * (e - 1) / 2; w *= e; h *= e; } tint(); im.call(c, K(k), x, y, w, h, ...v); };
       c.strip = (P, a, b, k, u = 1, v = u) => { if (back || (mute && mute(q))) return; tint(); const P1 = P; P = P1 === P0 ? P1 : tall(S, P1);
         if (volt && k === 'halo') { if (P === P0) { if (++n === 2) bolt(c, im, tall(S, P), w9 / 6, u); return; } if (P.length >= 5 && a === b) { P0 = P1; n = 1; w9 = a; return; } if (P.length === 4 && w9 && [1.7, 0.7].some((z) => Math.abs(a / w9 - z / 6) < 0.004)) return; }
-        st.call(c, smooth && P.length >= 5 ? round(P) : P, a, b, k, u, v); };
+        if (notes && Math.max(a, b) < thin) { a *= 2.1; b *= 2.1; } st.call(c, smooth && P.length >= 5 ? round(P) : P, a, b, k, u, v); };
       try { f(c, S, q); } finally { c.img = im; c.size = sz; c.strip = st; } });
-    const row = { ...g, ...over, p: [...g.p.map((o) => { if (Array.isArray(o)) return o; const b = swap(o.b), b2 = hole ? swap(o.f, true) : null; return { ...o, names: undefined, t: [...msxFxTexIn(o).map(K), ...(hole ? ['bqHole'] : []), ...(volt ? VOLT_T : [])], b: b2 ? (c, S, q) => { if (b) b(c, S, q); b2(c, S, q); } : b, f: swap(o.f) }; }), ...add] };
-    if (both) { row.cam = wide(row.cam, both[0]); if (low) row.k = row.k.split('|').map((v) => (Number(v.trim().split(/\s+/)[0]) < both[0] ? v : v.replace(/\by([\d.]+)/, (_, y) => `y${(y * low).toFixed(3)}`))).join('|'); if (both[1]) row.pull = (S) => { const A = S.ah * both[1]; return [[both[0] - (both[2] == null ? 160 : both[2]), 0], [both[0] + 20 + (both[2] === 0 ? 90 : 0), A], [g.len * 0.62, A], [g.len * 0.84, 0]]; }; }
+    const row = { ...g, ...over, p: own || [...add.filter((o) => o.first), ...g.p.map((o) => { if (Array.isArray(o)) return o; const b = swap(o.b), b2 = hole ? swap(o.f, true) : null; return { ...o, names: undefined, t: [...msxFxTexIn(o).map(K), ...(hole ? ['bqHole'] : []), ...(volt ? VOLT_T : []), ...(notes ? Object.values(notes) : [])], b: b2 ? (c, S, q) => { if (b) b(c, S, q); b2(c, S, q); } : b, f: swap(o.f) }; }), ...add.filter((o) => !o.first)] };
+    if (both) { row.cam = wide(row.cam, both[0]); if (low) row.k = row.k.split('|').map((v) => (Number(v.trim().split(/\s+/)[0]) < both[0] ? v : v.replace(/\by([\d.]+)/, (_, y) => `y${(y * low).toFixed(3)}`).replace(/\bd-([\d.]+)/, (_, d) => `d-${(d * low * 0.15).toFixed(3)}`))).join('|'); if (both[1]) row.pull = (S) => { const A = S.ah * both[1]; return [[both[0] - (both[2] == null ? 160 : both[2]), 0], [both[0] + 20 + (both[2] === 0 ? 90 : 0), A], [g.len * 0.62, A], [g.len * 0.84, 0]]; }; }
     if (volt) row.power = [...new Set([...(row.power || []), 'boltY', 'boltV'])]; Object.defineProperty(M, `bq:${name}`, { value: row, enumerable: true, configurable: true }); return row; } });
 
   // ---- 大岩のペザンテ「大ハエタタキ」「大でこぴん」: 空から落ちる手・はじく手・くずれるかけらを、体と同じ岩(立ち絵の胸とすね)で焼く。形はサクセスの岩の手のまま ----
@@ -647,6 +649,37 @@
   lend('広場の落雷共鳴', 'tiger', '落雷共鳴', { volt: true, smooth: true, add: [stars([[0, 0.38, 0, 0.4], [180, 0.38, 0, 0.4, 'V'], [360, 0.40, 0, 0.4], [860, 0.80, 0, 0.15]])] });
   lend('百雷の乱れ打ち', 'tiger', '落雷共鳴', { volt: true, smooth: true, add: [stars([[0, 0.38, 0, 0.4], [180, 0.38, 0, 0.4, 'V'], [360, 0.40, 0, 0.4], [860, 0.80, 0, 0.15]])] });
 
+  // ---- 下っぱ隊長「黒弓の一閃」: 楽器の弓をひとふり。黒と紫の三日月が相手を抜け、ひと呼吸おいて、体を横切る黒い傷がひらく。動きと時刻は元(ソニックナイフ)のまま、光だけを新しく描く ----
+  // 三日月: 外のふちは白い紫に光り、中は黒。先へ行くほど細い
+  T.bqCres = [240, 380, (x) => { const cx = -10, cy = 190, moon = (o, w) => { x.beginPath(); for (let i = 0; i <= 60; i++) { const a = -1.32 + 2.64 * i / 60; x.lineTo(cx + Math.cos(a) * (185 + o), cy + Math.sin(a) * (185 + o)); } for (let i = 60; i >= 0; i--) { const a = -1.32 + 2.64 * i / 60, t = Math.pow(Math.cos(a / 1.32 * Math.PI / 2), 0.9); x.lineTo(cx + Math.cos(a) * (185 + o - w * t), cy + Math.sin(a) * (185 + o - w * t)); } x.closePath(); };
+    for (const [o, w, col] of [[34, 150, 'rgba(120,50,255,.10)'], [24, 128, 'rgba(130,60,255,.16)'], [14, 106, 'rgba(150,80,255,.30)']]) { moon(o, w); x.fillStyle = col; x.fill(); }
+    const g = x.createRadialGradient(cx, cy, 95, cx, cy, 190); g.addColorStop(0, '#2a0a5c'); g.addColorStop(0.35, '#08020f'); g.addColorStop(0.72, '#140530'); g.addColorStop(0.88, '#5a22c8'); g.addColorStop(0.96, '#c79cff'); g.addColorStop(1, '#ffffff'); moon(4, 84); x.fillStyle = g; x.fill(); x.save(); x.clip();
+    x.lineCap = 'round'; for (let i = 0; i < 26; i++) { const R = 112 + 66 * H(i * 3), a = -1.1 + 1.5 * H(i * 7), l = 0.25 + 0.7 * H(i * 5); x.strokeStyle = i % 3 ? 'rgba(170,100,255,.34)' : 'rgba(255,120,220,.40)'; x.lineWidth = 1 + 2.6 * H(i); x.beginPath(); x.arc(cx, cy, R, a, a + l); x.stroke(); } x.restore(); }];
+  // 傷: まん中が太く、両はしがとがる。中は黒、上下のふちが紫から白へ光る
+  T.bqGash = [420, 72, (x) => { const lens = (h) => { x.beginPath(); x.moveTo(0, 36); x.bezierCurveTo(120, 36 - h * 0.55, 160, 36 - h, 210, 36 - h); x.bezierCurveTo(260, 36 - h, 300, 36 - h * 0.55, 420, 36); x.bezierCurveTo(300, 36 + h * 0.55, 260, 36 + h, 210, 36 + h); x.bezierCurveTo(160, 36 + h, 120, 36 + h * 0.55, 0, 36); x.closePath(); }; for (const [h, col] of [[35, 'rgba(110,40,255,.16)'], [27, 'rgba(130,60,255,.34)'], [20, 'rgba(170,100,255,.85)'], [15.5, '#f3e6ff'], [12, '#7a34e8'], [9, '#12042a'], [5, '#040108']]) { lens(h); x.fillStyle = col; x.fill(); } }];
+  const YUMI = (() => { const y9 = (S) => S.G - S.th * 0.56, cres = (c, S, x, y, h, a, r = 0, w = 1) => { if (a <= 0.01) return; c.save(); c.a *= a; c.translate(x, y); if (r) c.rotate(r); c.scale(S.d * w, 1); c.img('bqCres', -h * 0.42, -h / 2, h * 240 / 380, h); c.restore(); };
+    return [{ t: [...HIT_T('V'), 'bqCres', 'bqGash', 'white', 'orb', 'shad'],
+      b: (c, S, q) => { guardInk = 'V'; S.c = [VI, VI2, INK]; dusk(c, S, Math.max(0.62 * msxEnv(q, -600, 980, 260, 360), 0.78 * msxEnv(q, -10, 385, 60, 10)), '#0c0624'); const bx = S.ax + (S.pose(S.hit + q).x || 0), e = msxEnv(q, -560, 700, 200, 200); msxPic(c, 'orb', bx, S.G - S.ah * 0.55, S.ah * 2.3, 0.55 * e, 0, 1, 1, '#7a3cff'); hitBack(c, S, q, S.tx, y9(S), 0.34, 'V', 3); hitBack(c, S, q - 380, S.tx, y9(S), 0.70, 'V', 8); hitGround(c, S, q - 380, S.tx, 0.5); },
+      f: (c, S, q) => { guardInk = 'B'; const y = y9(S), x0 = S.ax - S.d * -S.ah * 0.35, v = q + 115, px = S.ax + (S.pose(S.hit + q).x || 0) - S.d * S.ah * 0.30, py = S.G - S.ah * 0.68;
+        // ためる: 弓に、黒い光が集まる
+        const ch = msxEnv(q, -460, -110, 120, 30); if (ch > 0) { for (let i = 0; i < 12; i++) { const u = msxFr(q / 300 + H(i)), an = i * 2.4, D = S.ah * 0.75 * (1 - u) ** 1.2; msxNeedle(c, px, py, an, D, D + S.ah * 0.20 * (1 - u), S.ah * 0.010, ch * msxEnv(u, 0, 1, 0.25, 0.15), i % 2 ? VI2 : VI); } msxPic(c, 'orb', px, py, S.ah * 0.6 * ch, 0.8 * ch, 0, 1, 1, VI); msxPic(c, 'bqpStarV', px, py, S.ah * 0.42 * ch, ch, q / 300); }
+        // ふった弧
+        if (q > -140 && q < 90) { const u = msxO3((q + 140) / 150), a = 1 - msxPr(q, -70, 110); cres(c, S, S.ax + S.d * S.ah * 0.42, S.G - S.ah * 0.55, S.ah * msxLp(0.7, 1.05, u), 0.9 * a, S.d * msxLp(-1.3, 0.2, u), 1); }
+        // 飛ぶ三日月と残像
+        if (v > 0 && v < 330) { const D = Math.abs(S.tx - x0), sp = D / 115, a = 1 - msxPr(v, 215, 110), z = S.th * (1.05 + 0.55 * Math.min(1, v / 180)); for (let j = 4; j >= 0; j--) { const t = v - j * 15; if (t > 0) cres(c, S, x0 + S.d * sp * t, y, z * (1 - 0.05 * j), a * (j ? 0.34 - 0.065 * j : 1), 0, 1); } const X = x0 + S.d * sp * v; for (let i = 0; i < 6; i++) msxNeedle(c, X, y + (i - 2.5) * S.th * 0.26, S.d > 0 ? Math.PI : 0, S.th * 0.25, S.th * (1.0 + 0.9 * H(i)), S.th * 0.014, a, i % 2 ? VI : VI2); }
+        if (q >= 0) hitFront(c, S, q, S.tx, y, 0.30, 'V', live(S) ? 2 : 0, 5, false);
+        if (!live(S)) { const g = q - 380; if (g > 0) hitFront(c, S, g, S.tx, y, 0.44, 'V', 0, 9, false); return; }
+        // ひと呼吸: 体を横切る、細い紫の線がのびる
+        if (q > 30 && q < 380) { const g = msxPr(q, 30, 260), W = S.tw * 2.7 * g; c.save(); c.translate(S.tx, y); c.rotate(-S.d * 0.10); c.img('bqGash', -W / 2, -S.th * 0.032, W, S.th * 0.064); c.restore(); if (g < 1) msxPic(c, 'bqpStarV', S.tx - S.d * -W * 0.48, y + W * 0.048 * -1, S.th * 0.16, 1, q / 60); }
+        // 傷がひらく
+        const g = q - 380; if (g > 0) { hitFront(c, S, g, S.tx, y, 0.62, 'V', 9, 9); /* 傷は、星より手前 */ const u = msxO3(g / 90), a = 1 - msxPr(g, 210, 260), W = S.th * 4.6 * u; if (a > 0) { c.save(); c.a *= a; c.translate(S.tx, y); c.rotate(-S.d * 0.10); const h = S.th * (0.62 * (1 - 0.75 * msxEz(msxPr(g, 90, 330)))); c.img('bqGash', -W / 2, -h / 2, W, h); c.restore(); } } } }]; })();
+  lend('黒弓の一閃', 'zan', 'ソニックナイフ', { over: { ink: 'V', power: ['starV'] }, own: YUMI });
+
+  // ---- 迷路の主スエゾー「歌う」・下っぱ隊長「不協和音」: 音符に陰・つや・光。不協和音は、同じ五線を黒と紫の色へ ----
+  const noteT = (k, ...a) => { T[k] = [130, 150, (x) => BQ_FX_KIT.note(...a)[2](x)]; return k; }, night = (col, a) => ({ first: true, t: ['white'], b: (c, S, q) => dusk(c, S, a * msxEnv(q, -900, 1300, 300, 360), col), f: () => {} }), SONG = ['#ff4a7a', '#ffa020', '#40e87a', '#38a8ff', '#a85aff'];
+  lend('歌う', 'suezo', '歌う', { smooth: true, notes: Object.fromEntries(SONG.map((v, i) => [v, noteT(`bqNote${i}`, v, ['#8c1440', '#8a4300', '#0d6a30', '#0c4a8c', '#4a1a96'][i], i % 2 === 1)])), add: [night('#2a0c48', 0.50), stars([[0, 0.26, 0.2, 0.45, 'M'], [150, 0.26, 0, 0.55], [300, 0.28, 0.1, 0.65, 'B'], [450, 0.28, 0, 0.45, 'V'], [920, 0.70, 0, 0.5, 'M']])] });
+  lend('不協和音', 'suezo', '歌う', { smooth: true, hue: { '#ff4a7a': '#ff3f9c', '#ffa020': '#8a3cff', '#40e87a': '#c04aff', '#38a8ff': '#5a34d8', '#ff7ae0': '#b04cff' }, notes: Object.fromEntries(SONG.map((v, i) => [v, noteT(`bqDark${i % 3}`, ['#5a2ab0', '#8a2a8c', '#2e1a6a'][i % 3], ['#0e0424', '#1a0420', '#050210'][i % 3], i % 3 === 1)])), add: [night('#0a0418', 0.62), stars([[0, 0.28, 0.2, 0.45, 'V'], [150, 0.28, 0, 0.55, 'M'], [300, 0.30, 0.1, 0.65, 'V'], [450, 0.30, 0, 0.45, 'M'], [920, 0.74, 0, 0.5, 'V']])] });
+
   // ---- カメラだけを直す4つ(撃った敵が、当たる時に画面の外へ出ていた) ----
   lend('クロノキネシス', 'suezo', 'クロノキネシス', { both: [-60, 0], smooth: true });
   lend('祭りのブリザード', 'tiger', 'ブリザード', { both: [-560, 1.4], smooth: true });
@@ -657,8 +690,8 @@
   Object.defineProperty(M, 'parts', { value: { INK_C, HIT_T, BEAM_T, hitZ, hitBack, hitGround, hitFront, beam, beamCharge, dusk } });
 
   // ---- 風車のロンド「ビッグバン」「コズミックバン」: まっ黒な丸を、渦と星のある黒い玉へ。輪もなめらかに ----
-  lend('ビッグバン', 'pixie', 'ビッグバン', { both: [-360, 1.45], hole: 262, smooth: true, add: [stars([[560, 0.78, 0, 0.56, 'M']])] });
-  lend('コズミックバン', 'pixie', 'コズミックバン', { both: [-500, 1.95], hole: 422, smooth: true, add: [stars([[720, 0.90, 0, 0.58, 'M']])] });
+  for (const [w, low] of [['', 0.9], ['・横', 0]]) lend(`ビッグバン${w}`, 'pixie', 'ビッグバン', { both: [-360, 1.45], low, hole: 262, smooth: true, add: [stars([[560, 0.78, 0, 0.56, 'M']])] });
+  for (const [w, low] of [['', 0.8], ['・横', 0]]) lend(`コズミックバン${w}`, 'pixie', 'コズミックバン', { both: [-500, 1.95], low, hole: 422, smooth: true, add: [stars([[720, 0.90, 0, 0.58, 'M']])] });
 
   // ---- 記録帳どろぼう「泣きびっくりドクロ」: 泣きながら帳面を開くと、涙でにじんだ墨がわき上がり、自分と同じ目をした墨のドクロになって飛び出す。がぶり、がぶりとかみ、さいごは真上から丸のみ。墨にもどって、涙の雨になる ----
   const NAKI = [0, 300, 760], NK = [502, 962, 914], NK_BOOK = [[352, 612], [550, 602], [566, 760], [372, 784]], NK_TOOTH = '#f6e2a6';
