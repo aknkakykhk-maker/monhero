@@ -140,6 +140,8 @@ const statusOf = (a, b) => {
   check('ブロックされた側には、その人が何も見えない', api.friendsGroup('userA', await api.sbFetchFriendLinks('userA')).blocked.length === 0
     && api.friendsGroup('userA', await api.sbFetchFriendLinks('userA')).outgoing.length === 0);
   check('ブロックされた側の申請は通らない', await api.sbSendFriendRequest('userA', 'userC') === 'unavailable');
+  check('ブロックされている人がその相手をブロックしても、「ブロックしました」と言わず、相手のブロックのまま', await api.sbBlockFriendUser('userA', 'userC') === 'closed'
+    && db.friend_links.find((r) => pairKey(r.requester_id, r.target_id) === pairKey('userA', 'userC')).blocked_by === 'userC');
   check('ブロックした本人には「ブロック中」に出る', api.friendsGroup('userC', await api.sbFetchFriendLinks('userC')).blocked.length === 1);
   check('ブロックした本人が申請するには、先に解除が要る', await api.sbSendFriendRequest('userC', 'userA') === 'blocked-by-me');
   check('ブロックしたのは本人だけが解除できる', await api.sbUnblockFriendUser('userA', 'userC') === 'gone' && await api.sbUnblockFriendUser('userC', 'userA') === 'unblocked' && statusOf('userA', 'userC') === 'removed');

@@ -141,6 +141,7 @@ const FRIENDS_RESULT_TEXT = Object.freeze({
   gone: ['この申請はもう変わっていました。一覧を更新しました', 'info'],
   declined: ['申請を断りました', 'info'],
   blocked: ['ブロックしました', 'info'],
+  closed: ['この人とは、もうフレンドのやりとりができなくなっています', 'info'],
   unblocked: ['ブロックを解除しました', 'info'],
   cancelled: ['申請を取り消しました', 'info'],
   removed: ['フレンドを解除しました', 'info'],

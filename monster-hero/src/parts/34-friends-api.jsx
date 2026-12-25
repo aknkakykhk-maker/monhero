@@ -30,6 +30,7 @@ const friendsUnavailable = () => _friendsUnavailable;
 // 申請の結果。画面はこの語だけを見て文言を決める(通信の細部を画面へ持ち込まない)
 //   sent / accepted(逆向きの申請があったので成立) / already(すでにフレンド) / pending(申請済み)
 //   self / notfound / blocked-by-me / unavailable(断られている・ブロックされている等。理由は言わない)
+//   closed(ブロックしようとした相手に、先にブロックされている)
 //   full(自分の上限) / their-full(相手の上限) / limit(申請の上限) / notready(準備中) / error
 const friendsMakeCode = () => {
   let code = '';
@@ -467,6 +468,8 @@ const sbBlockFriendUser = (selfIdRaw, otherIdRaw) => friendsGuard(async () => {
       prefer: 'return=minimal' });
     return 'blocked';
   }
+  // 相手が先にブロックしていたら、そのまま残す(自分のブロックにはならないので「ブロックしました」と言わない・2026-12-25)
+  if (row.status === FRIEND_STATUS.BLOCKED && row.blocked_by !== selfId) return 'closed';
   await friendsPatchLink(row, { status: FRIEND_STATUS.BLOCKED, blocked_by: selfId });
   return 'blocked';
 });
