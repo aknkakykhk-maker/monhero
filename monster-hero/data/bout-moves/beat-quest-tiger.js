@@ -19,7 +19,7 @@
 
   // ---- 体当たり: 地面を2度かいて砂をけり、頭を下げてまっすぐ走り、おでこからぶつかる。敵は後ろへ転がっていく。光は当たりの一瞬だけ、主役は体の重さと土煙 ----
   M['bq:Tiger・体当たり'] = {
-    len: 1080, stop: 110, hy: 0.45, pw: 3, ht: 'blow', num: [0, 1], m: [0], numAt: 'left', brief: true, lag: 810, run: 'Tiger', poses: ['dash', 'crouch', 'ram', 'brace'], sheets: ['hit'], marks: { dig: [-600, -430], dash: -310, land: 560 },
+    len: 1080, stop: 110, hy: 0.45, pw: 3, ht: 'blow', num: [0, 1], m: [0], brief: true, lag: 810, run: 'Tiger', poses: ['dash', 'crouch', 'ram', 'brace'], sheets: ['hit'], marks: { dig: [-600, -430], dash: -310, land: 560 },
     k: '-760 | -661 w1.10 h.88 | -660 a0 l | -240 d-.2 | 0 x1 i | 300 x.95 | 819 x0 | 820 a1 w1.08 h.90 l | 920 w1 h1 | 1080',
     rx: '-10 | 0 | 14 d.05 r.12 w.80 h1.06 l | 80 d.26 y.05 r.24 w.92 | 260 d.52 y.34 r.20 s.5 o | 480 d.66 y.08 r0 s.95 | 540 d.68 y0 s1 w1.14 h.82 i | 640 d.70 y.05 | 730 d.70 y0 w1.05 h.95 | 960 d.4 | 1080 d0', cam: '-760 x.12 d.2 y.05 | -240 x.22 d.12 y.02 | 0 x.24 d.75 y.05 i | 110 x.26 d.78 y.05 | 420 x.04 d.95 y.08 | 1000 x0 d.5 y0',
     p: [{ t: [...poses('dash', 'crouch', 'ram', 'brace'), ...need('star', 'ring', 'dust', 'rock')],
@@ -36,7 +36,7 @@
 
   // ---- ひっかき: ひと跳びで目の前へ立ち上がり、前足をふり下ろす。敵の体に太い爪あとが3本。軽い技なので、岩や輪は出さない ----
   M['bq:Tiger・ひっかき'] = {
-    len: 980, stop: 90, hy: 0.55, pw: 2, ht: 'cut', num: [0, 1], m: [0], numAt: 'left', brief: true, lag: 690, run: 'Tiger', poses: ['dash', 'leap', 'crouch', 'brace', 'clawUp', 'clawMid', 'clawDn'], sheets: ['starV'], marks: { leap: -330, swing: -70, land: 600 },
+    len: 980, stop: 90, hy: 0.55, pw: 2, ht: 'cut', num: [0, 1], m: [0], brief: true, lag: 690, run: 'Tiger', poses: ['dash', 'leap', 'crouch', 'brace', 'clawUp', 'clawMid', 'clawDn'], sheets: ['starV'], marks: { leap: -330, swing: -70, land: 600 },
     k: '-560 | -471 w1.10 h.88 | -470 a0 l | -330 | -60 x1 | 420 x1 | 699 x0 | 700 a1 w1.08 h.90 l | 800 w1 h1 | 980',
     rx: '-10 | 0 | 12 d.02 r.10 w.94 l | 110 d.12 r.26 w.96 h1.04 o | 300 d.20 r.14 | 460 d.20 r-.04 | 760 d.1 | 940 d0', cam: '-560 x.10 d.25 y.05 | -300 x.20 d.35 y.06 | 0 x.30 d.75 y.12 i | 200 x.28 d.8 y.12 | 620 x.04 d.6 y.04 | 900 x0 d.5 y0',
     p: [{ t: ['bqtClaw', ...poses('dash', 'leap', 'crouch', 'brace', 'clawUp', 'clawMid', 'clawDn'), ...need('starV')],
@@ -53,7 +53,7 @@
   // ---- ワンツー: 立ち上がって、奥の前足で軽くひとつ(ワン)、手前の前足をまっすぐ突き出して重くひとつ(ツー)。2発目で敵がはね上がる ----
   const JAB = 300;
   M['bq:Tiger・ワンツー'] = {
-    len: 1200, stop: 60, hy: 0.6, pw: 2, ht: 'blow', num: [0, 1], m: [0, JAB], numAt: 'left', brief: true, lag: 890, run: 'Tiger', poses: ['dash', 'leap', 'crouch', 'clawUp', 'punchF', 'punchN', 'brace'], sheets: ['hit'], marks: { leap: -330, one: 0, wind: 150, two: JAB, land: 820 },
+    len: 1200, stop: 60, hy: 0.6, pw: 2, ht: 'blow', num: [0, 1], m: [0, JAB], brief: true, lag: 890, run: 'Tiger', poses: ['dash', 'leap', 'crouch', 'clawUp', 'punchF', 'punchN', 'brace'], sheets: ['hit'], marks: { leap: -330, one: 0, wind: 150, two: JAB, land: 820 },
     k: '-560 | -471 w1.10 h.88 | -470 a0 l | -60 x1 | 620 x1 | 899 x0 | 900 a1 w1.08 h.90 l | 1000 w1 h1 | 1200',
     rx: `-10 | 0 | 8 d.02 r.06 w.95 l | 70 d.07 r.20 o | 200 d.06 r-.04 | ${JAB - 5} d.05 r-.06 | ${JAB + 4} d.08 r.16 w.82 h1.06 l | ${JAB + 75} d.10 r.20 w.84 h1.05 l | ${JAB + 260} d.42 y.46 r.55 w1 h1 o | ${JAB + 500} d.62 y0 r.9 w1.12 h.84 i | ${JAB + 640} d.62 r.2 | 1040 d.4 r0 | 1200 d0`, cam: `-560 x.10 d.25 y.05 | -200 x.20 d.5 y.08 | 0 x.24 d.70 y.12 i | 200 x.26 d.68 y.12 | ${JAB} x.34 d.76 y.12 i | ${JAB + 90} x.34 d.78 y.12 | ${JAB + 380} x.08 d.85 y.10 | 1100 x0 d.5 y0`,
     p: [{ t: [...poses('dash', 'leap', 'crouch', 'clawUp', 'punchF', 'punchN', 'brace'), ...need('star', 'ring', 'dust', 'rock')],
@@ -68,7 +68,7 @@
 
   // ---- かみつき: 口を大きく開けて横から飛びつき、上下の牙が敵をはさんで閉じる。かんだまま首を2度ふって、ぽいと放す ----
   M['bq:Tiger・かみつき'] = {
-    len: 1160, stop: 100, hy: 0.6, pw: 2, ht: 'stab', num: [0, 1], m: [0], numAt: 'left', brief: true, lag: 850, run: 'Tiger', poses: ['dash', 'leap', 'crouch', 'bite', 'biteIn', 'brace'], sheets: ['starV'], marks: { growl: -520, leap: -260, shake: [200, 330], toss: 470, land: 720 },
+    len: 1160, stop: 100, hy: 0.6, pw: 2, ht: 'stab', num: [0, 1], m: [0], brief: true, lag: 850, run: 'Tiger', poses: ['dash', 'leap', 'crouch', 'bite', 'biteIn', 'brace'], sheets: ['starV'], marks: { growl: -520, leap: -260, shake: [200, 330], toss: 470, land: 720 },
     k: '-640 | -551 w1.10 h.88 | -550 a0 l | -60 x1 | 560 x1 | 859 x0 | 860 a1 w1.08 h.90 l | 960 w1 h1 | 1160',
     rx: '-10 | 0 | 12 d.0 r.04 w.84 h1.05 l | 110 d-.02 r.02 w.90 h1.03 | 200 d.10 r.22 | 330 d-.10 r-.20 | 440 d.06 r.16 | 480 d.06 r.1 | 640 d.40 y.36 r-.5 o | 760 d.54 y0 r-.9 w1.1 h.86 i | 880 d.5 r-.1 | 1000 d.3 r0 | 1140 d0', cam: '-640 x.12 d.2 y.05 | -260 x.24 d.25 y.05 | 0 x.36 d.76 y.14 i | 440 x.36 d.76 y.14 | 640 x.08 d.8 y.10 | 1060 x0 d.5 y0',
     p: [{ t: ['bqtFangU', 'bqtFangL', ...poses('dash', 'leap', 'crouch', 'bite', 'biteIn', 'brace'), ...need('starV')],
@@ -87,7 +87,7 @@
   const C2 = 190, C3 = 390, C4 = 700;
   M['bq:Tiger・コンビネーション'] = {
     pull: (S) => { const h = S.ah, Z = S.th, U = Z * 0.80 + h * 1.62, A = Z * 0.80 + h * 1.20 /* 空でぶつかる */, B = Z * 0.62 + h * 1.06 /* 地面へたたき落とす */; return [[-380, 0], [-170, h * 1.9], [-70, h * 1.8], [20, 0], [C3 - 40, 0], [C3 + 110, h * 2.4], [C3 + 200, U], [C4 - 80, U * 0.98], [C4 - 5, A], [C4 + 45, A * 0.92], [C4 + 90, B], [C4 + 130, B * 1.04], [C4 + 200, B * 1.20], [C4 + 285, U * 0.92], [C4 + 430, 0]]; },
-    len: 1640, stop: 50, hy: 0.55, pw: 3, ht: 'blow', num: [0, 1], m: [0, C2, C3, C4], numAt: 'left', brief: true, lag: 1440, run: 'Tiger', poses: ['dash', 'leap', 'crouch', 'brace', 'clawUp', 'clawDn', 'ram', 'upper', 'ball'], sheets: ['hit'], marks: { leap: -300, one: 0, two: C2, three: C3, spin: 520, four: C4, land: 1080 },
+    len: 1640, stop: 50, hy: 0.55, pw: 3, ht: 'blow', num: [0, 1], m: [0, C2, C3, C4], brief: true, lag: 1440, run: 'Tiger', poses: ['dash', 'leap', 'crouch', 'brace', 'clawUp', 'clawDn', 'ram', 'upper', 'ball'], sheets: ['hit'], marks: { leap: -300, one: 0, two: C2, three: C3, spin: 520, four: C4, land: 1080 },
     k: '-560 | -471 w1.10 h.88 | -470 a0 l | -60 x1 | 1290 x1 | 1449 x0 | 1450 a1 w1.08 h.90 l | 1540 w1 h1 | 1640',
     rx: `-10 | 0 | 8 d.02 r.08 w.95 l | 90 d.06 r.20 o | ${C2 - 6} d.06 r.04 | ${C2 + 6} d.08 r.12 w.84 h1.05 l | ${C2 + 110} d.20 r.18 o | ${C3 - 6} d.18 r.02 | ${C3 + 8} d.18 y.10 r-.10 w.86 h1.14 l | ${C3 + 180} d.24 y.50 r-.5 w1 h1 o | ${C4 - 8} d.26 y.46 r-.35 | ${C4 + 8} d.26 y.40 r.2 w1.16 h.80 l | ${C4 + 90} d.28 y0 r0 w1.28 h.66 i | ${C4 + 150} d.28 y0 w1.24 h.70 | ${C4 + 260} d.28 y.10 w1 h1 o | ${C4 + 380} d.28 y0 w1.08 h.9 i | 1240 d.2 | 1400 d0`,
     cam: `-560 x.10 d.25 y.05 | -200 x.20 d.5 y.08 | 0 x.24 d.72 y.12 i | ${C2} x.26 d.78 y.10 | ${C3} x.22 d.8 y.20 | ${C3 + 200} x0 d.8 y.45 o | ${C4} x.02 d.8 y.45 | ${C4 + 90} x.14 d.8 y.08 i | 1120 x.04 d.7 y.05 | 1360 x0 d.5 y0`,
@@ -114,7 +114,7 @@
 
   // ---- 雷撃: 毛に電気をため、ひと声ほえると、雷が1本まっすぐ敵へ落ちる。敵はしびれてふるえる ----
   M['bq:Tiger・雷撃'] = {
-    len: 1080, far: 1, stop: 90, hy: 0.5, pw: 2, ht: 'heavy', num: [0, 1], m: [0], numAt: 'mid', brief: true, lag: 480, run: 'Tiger', poses: ['crouch', 'howl'], sheets: ['boltY', 'boltV', 'hit'], marks: { spark: -560, howl: -200, buzz: 160 },
+    len: 1080, far: 1, stop: 90, hy: 0.5, pw: 2, ht: 'heavy', num: [0, 1], m: [0], brief: true, lag: 480, run: 'Tiger', poses: ['crouch', 'howl'], sheets: ['boltY', 'boltV', 'hit'], marks: { spark: -560, howl: -200, buzz: 160 },
     k: '-640 | -581 w1.10 h.88 | -580 a0 l | 599 a0 | 600 a1 w1.06 h.92 l | 700 w1 h1 | 1080',
     rx: '-10 | 0 | 12 w1.12 h.86 l | 90 w.96 h1.06 r.05 | 150 r-.05 d.02 | 210 r.05 d.04 | 270 r-.05 d.04 | 330 r.05 d.05 | 390 r-.04 d.05 | 450 r.04 d.06 | 560 d.08 r.12 w1.05 h.94 | 760 d.06 r0 | 1000 d0', cam: '-640 x.12 d.2 y.08 | -220 x.24 d.10 y.12 | 0 x.06 d.62 y.18 i | 420 x.08 d.66 y.14 | 960 x0 d.5 y0',
     p: [{ t: [...poses('crouch', 'howl'), ...need('boltY', 'boltV', 'arcY', 'arcV', 'crawlY', 'star', 'dust')],
@@ -125,7 +125,7 @@
 
   // ---- 超雷撃: あたりが真っ暗になり、細い雷がちらつく。ほえると、敵を丸ごとのみこむ太い雷の柱が落ちて、敵を空へはね上げる ----
   M['bq:Tiger・超雷撃'] = {
-    len: 1300, far: 1, stop: 120, hy: 0.5, pw: 4, ht: 'heavy', num: [0, 1], m: [0], numAt: 'mid', brief: true, lag: 640, run: 'Tiger', poses: ['crouch', 'howl'], sheets: ['boltY', 'boltV', 'hit'], marks: { spark: -760, flick: [-430, -270], howl: -190, hush: -90, land: 760 },
+    len: 1300, far: 1, stop: 120, hy: 0.5, pw: 4, ht: 'heavy', num: [0, 1], m: [0], brief: true, lag: 640, run: 'Tiger', poses: ['crouch', 'howl'], sheets: ['boltY', 'boltV', 'hit'], marks: { spark: -760, flick: [-430, -270], howl: -190, hush: -90, land: 760 },
     k: '-860 | -801 w1.10 h.88 | -800 a0 l | 759 a0 | 760 a1 w1.06 h.92 l | 860 w1 h1 | 1300',
     rx: '-10 | 0 | 12 w1.26 h.66 l | 120 w1.22 h.70 | 380 d.16 y.95 r.4 s.4 w1 h1 o | 480 d.20 y1.0 r.3 s.6 | 760 d.30 y0 s1 r0 w1.26 h.70 i | 860 d.30 y.06 s1 | 940 d.30 y0 s1 h.95 | 1180 d.1 s1 | 1290 d0 s1', cam: '-860 x.12 d.2 y.08 | -260 x.26 d.10 y.14 | -40 x.20 d.4 y.2 | 0 x.02 d.6 y.28 i | 440 x0 d.6 y.35 | 760 x.08 d.75 y.08 | 1240 x0 d.5 y0',
     p: [{ t: [...poses('crouch', 'howl'), ...need('boltY', 'boltV', 'arcY', 'arcV', 'crawlY', 'crawlV', 'star', 'ring', 'dust', 'rock')],
@@ -157,7 +157,7 @@
   // ---- 落雷共鳴(ふつうの技でいちばん強い): 前足で地面を1回ふみ鳴らすたびに、敵の左・右・うしろへ雷が落ちる。3本が地面でひびき合い、最後の大きなひと踏みで、全部が1本の巨大な雷になって落ちる ----
   const RES = [0, 190, 380], BIG = 900;
   M['bq:Tiger・落雷共鳴'] = {
-    len: 1700, far: 1, stop: 40, hy: 0.6, pw: 4, ht: 'heavy', num: [0, 1], m: [...RES, BIG], numAt: 'mid', brief: true, lag: 1230, run: 'Tiger', poses: ['crouch', 'clawUp', 'clawDn'], sheets: ['boltY', 'boltV', 'hit'], marks: { charge: -900, stomp: [-20, 170, 360], hum: 520, rear: 660, thunder: BIG, land: 1470 },
+    len: 1700, far: 1, stop: 40, hy: 0.6, pw: 4, ht: 'heavy', num: [0, 1], m: [...RES, BIG], brief: true, lag: 1230, run: 'Tiger', poses: ['crouch', 'clawUp', 'clawDn'], sheets: ['boltY', 'boltV', 'hit'], marks: { charge: -900, stomp: [-20, 170, 360], hum: 520, rear: 660, thunder: BIG, land: 1470 },
     k: '-940 | -881 w1.10 h.88 | -880 a0 l | 1479 a0 | 1480 a1 w1.06 h.92 l | 1580 w1 h1 | 1700',
     rx: `-10 | 0 | 14 d-.03 r-.12 w.95 l | 130 r-.06 | 190 r0 | 204 d.06 r.14 w.95 l | 320 d.04 r.06 | 380 | 394 d.02 w1.12 h.86 l | 520 w.96 h1.04 r.03 | 600 r-.03 | 680 r.03 | 760 r-.03 | ${BIG - 8} r0 h1.03 | ${BIG + 8} w1.42 h.46 l | ${BIG + 110} w1.36 h.50 | ${BIG + 330} d.12 y1.0 r.4 s.5 w1 h1 o | ${BIG + 400} d.14 y1.02 r.3 s.6 | ${BIG + 570} d.22 y0 s1 r0 w1.3 h.64 i | ${BIG + 660} d.22 y.05 s1 | ${BIG + 730} d.22 y0 s1 h.95 | 1690 d0 s1`,
     cam: `-940 x.12 d.2 y.08 | -260 x.24 d.10 y.10 | 0 x.10 d.62 y.12 i | 400 x.08 d.62 y.12 | 620 x.18 d.30 y.14 | ${BIG - 60} x.20 d.35 y.16 | ${BIG} x0 d.7 y.30 i | ${BIG + 400} x0 d.72 y.30 | ${BIG + 570} x.10 d.75 y.06 i | 1640 x0 d.5 y0`,
@@ -191,7 +191,7 @@
 
   // ---- 冷気弾: 口の前に冷たい光とかけらを集めて、大きな氷の弾にして撃つ。敵に当たると弾が砕け、体が一瞬こおる ----
   M['bq:Tiger・冷気弾'] = {
-    len: 1120, far: 1, stop: 100, hy: 0.55, pw: 3, ht: 'blow', num: [0, 1], m: [0], numAt: 'mid', brief: true, lag: 560, run: 'Tiger', poses: ['crouch', 'roar'], sheets: ['starB', 'glassB'], marks: { gather: -660, shot: -210, thaw: 480 },
+    len: 1120, far: 1, stop: 100, hy: 0.55, pw: 3, ht: 'blow', num: [0, 1], m: [0], brief: true, lag: 560, run: 'Tiger', poses: ['crouch', 'roar'], sheets: ['starB', 'glassB'], marks: { gather: -660, shot: -210, thaw: 480 },
     k: '-760 | -701 w1.10 h.88 | -700 a0 l | 559 a0 | 560 a1 w1.06 h.92 l | 660 w1 h1 | 1120',
     rx: '-10 | 0 | 12 d.05 r.14 w.86 h1.04 l | 100 d.08 r.16 | 240 d.16 r.10 | 470 d.16 r.10 | 480 d.16 r.06 w1.06 | 620 d.22 y.12 r.12 o | 740 d.22 y0 r0 w1.06 h.94 | 1000 d0', cam: '-760 x.14 d.12 y.10 | -240 x.24 d.10 y.10 | 0 x.14 d.62 y.12 i | 420 x.16 d.68 y.12 | 1000 x0 d.5 y0',
     p: [{ t: ['bqtIce', ...poses('crouch', 'roar'), ...need('starB', 'ringB', 'shard', 'crack')],
@@ -208,7 +208,7 @@
   // ---- ブリザード(大技): 空へほえて吹雪を呼び、大きな氷の柱が敵のまわりへ次々に立って閉じこめる。もう一度ほえると、氷ごと砕け散る ----
   const FREEZE = [0, 130, 260], SMASH = 800;
   M['bq:Tiger・ブリザード'] = {
-    len: 1640, far: 1, stop: 50, hy: 0.55, pw: 4, ht: 'stab', num: [0, 1], m: [...FREEZE, SMASH], numAt: 'mid', brief: true, lag: 1120, run: 'Tiger', poses: ['crouch', 'howl', 'roar'], sheets: ['starB', 'glassB', 'hit'], marks: { howl: -760, storm: -520, ice: FREEZE, still: 460, howl2: 700, smash: SMASH, land: 1370 },
+    len: 1640, far: 1, stop: 50, hy: 0.55, pw: 4, ht: 'stab', num: [0, 1], m: [...FREEZE, SMASH], brief: true, lag: 1120, run: 'Tiger', poses: ['crouch', 'howl', 'roar'], sheets: ['starB', 'glassB', 'hit'], marks: { howl: -760, storm: -520, ice: FREEZE, still: 460, howl2: 700, smash: SMASH, land: 1370 },
     k: '-940 | -901 w1.10 h.88 | -900 a0 l | 1339 a0 | 1340 a1 w1.06 h.92 l | 1440 w1 h1 | 1640',
     rx: `-500 | -300 r.05 d.02 | -10 d.05 r.09 | 0 | 14 w.92 h1.04 r.06 d.05 l | 200 d.05 r.05 | ${SMASH - 6} d.05 r.05 | ${SMASH + 10} d.05 w1.16 h.84 l | ${SMASH + 80} d.06 w1.12 h.88 | ${SMASH + 320} d.18 y.85 r.4 s.5 w1 h1 o | ${SMASH + 570} d.26 y0 r0 s1 w1.26 h.68 i | ${SMASH + 660} d.26 y.05 s1 | ${SMASH + 730} d.26 y0 s1 h.95 | 1620 d0 s1`,
     cam: `-940 x.14 d.10 y.10 | -640 x.24 d.08 y.16 | -120 x.06 d.45 y.14 i | 300 x.12 d.66 y.16 | 640 x.14 d.55 y.16 | ${SMASH} x.02 d.66 y.26 i | ${SMASH + 330} x0 d.68 y.28 | ${SMASH + 570} x.08 d.72 y.06 i | 1580 x0 d.5 y0`,
@@ -232,7 +232,7 @@
   // ---- 突き刺し: 頭を低くして、ひたいの前の1点へ光を集める。あたりが暗くなった次の瞬間、体ごと1本の光の槍になって敵をつらぬく。ひと息おいて、背中側から光がはじける ----
   const BURST = 420;
   M['bq:Tiger・突き刺し'] = {
-    len: 1480, stop: 150, hy: 0.5, pw: 4, ht: 'stab', num: [0, 1], m: [0, BURST], numAt: 'left', brief: true, lag: 1180, run: 'Tiger', poses: ['dash', 'crouch', 'ram', 'brace'], sheets: ['hit'], marks: { point: -760, hush: -230, dash: -60, burst: BURST, land: 1080 },
+    len: 1480, stop: 150, hy: 0.5, pw: 4, ht: 'stab', num: [0, 1], m: [0, BURST], brief: true, lag: 1180, run: 'Tiger', poses: ['dash', 'crouch', 'ram', 'brace'], sheets: ['hit'], marks: { point: -760, hush: -230, dash: -60, burst: BURST, land: 1080 },
     k: `-940 | -881 w1.10 h.88 | -880 a0 l | -60 d-.3 | 0 x1 i | ${BURST} x1 | 1189 x0 | 1190 a1 w1.08 h.90 l | 1290 w1 h1 | 1480`,
     rx: `-10 | 0 | 10 d.04 r.10 w.90 l | 150 d.10 r.12 w.94 | ${BURST - 4} d.12 r.08 | ${BURST + 8} d.14 r.16 w1.14 h.88 l | ${BURST + 80} d.18 r.2 | ${BURST + 330} d.44 y.55 r.4 s.5 w1 h1 o | ${BURST + 640} d.60 y0 r0 s1 w1.24 h.70 i | ${BURST + 740} d.60 s1 h.95 | 1260 d.4 s1 | 1460 d0 s1`,
     cam: `-940 x.14 d.12 y.06 | -300 x.34 d.10 y.08 | -60 x.36 d.10 y.08 | 0 x.02 d.9 y.08 i | ${BURST - 40} x.06 d.9 y.08 | ${BURST} x.04 d.9 y.10 i | ${BURST + 330} x.02 d.85 y.16 | 1400 x0 d.5 y0`,
@@ -254,7 +254,7 @@
   const WAVE = [0, 170, 340], GULP = 880;
   M['bq:Tiger・終狼咆哮'] = {
     pull: (S) => { const W = S.ah * 3.0; return [[-760, 0], [-420, W], [560, W], [GULP - 150, W * 0.92], [GULP, S.ah * 2.3], [GULP + 70, S.ah * 2.2], [GULP + 190, S.th * 2.1], [GULP + 380, S.th * 2.15], [GULP + 600, 0]]; },
-    len: 1700, far: 1, stop: 50, hy: 0.55, pw: 4, ht: 'blow', num: [0, 1], m: [...WAVE, GULP], numAt: 'left', brief: true, lag: 1220, run: 'Tiger', poses: ['crouch', 'howl', 'roar', 'bite', 'biteIn'], sheets: ['starV', 'boltV', 'hit'], marks: { moon: -900, rise: -620, wave: WAVE, hush: 560, charge: 740, gulp: GULP, land: 1460 },
+    len: 1700, far: 1, stop: 50, hy: 0.55, pw: 4, ht: 'blow', num: [0, 1], m: [...WAVE, GULP], brief: true, lag: 1220, run: 'Tiger', poses: ['crouch', 'howl', 'roar', 'bite', 'biteIn'], sheets: ['starV', 'boltV', 'hit'], marks: { moon: -900, rise: -620, wave: WAVE, hush: 560, charge: 740, gulp: GULP, land: 1460 },
     k: '-940 | -901 w1.10 h.88 | -900 a0 l | 1479 a0 | 1480 a1 w1.06 h.92 l | 1580 w1 h1 | 1700',
     rx: `-10 | 0 | 14 d.03 r.10 w.94 l | 150 d.03 r.02 | 170 | 184 d.06 r.14 w.94 l | 320 d.05 r.04 | 340 | 354 d.10 r.18 w.93 l | 540 d.09 r.04 | ${GULP - 10} d.09 r0 | ${GULP + 10} d.12 r.2 w.84 h1.08 l | ${GULP + 90} d.18 r.26 | ${GULP + 340} d.30 y1.0 r.4 s.6 w1 h1 o | ${GULP + 590} d.40 y0 r0 s1 w1.28 h.66 i | ${GULP + 680} d.40 y.06 s1 | ${GULP + 750} d.40 y0 s1 h.95 | 1690 d.05 s1`,
     cam: `-940 x.10 d.2 y.10 | -400 x.04 d.35 y.26 | 0 x0 d.48 y.24 i | 520 x.02 d.5 y.24 | 740 x.10 d.6 y.16 | ${GULP} x0 d.6 y.24 i | ${GULP + 340} x0 d.66 y.28 | ${GULP + 590} x.08 d.72 y.06 i | 1640 x0 d.5 y0`,
@@ -277,7 +277,7 @@
   // ---- 影撃: 体が影へ沈み、影だけが地面を走る。敵の足もとの影から黒い姿で飛び出し、紫の爪で下から切り上げる ----
   M['bq:Tiger・影撃'] = {
     pull: (S) => { const U = Math.max(S.ah * 2.2, S.th * 1.55); return [[-10, 0], [130, U], [470, U], [690, 0]]; },
-    len: 1160, stop: 90, hy: 0.5, pw: 2, ht: 'cut', num: [0, 1], m: [0], numAt: 'left', brief: true, lag: 560, run: 'Tiger', poses: ['crouch', 'upper', 'clawUp', 'dash7'], sheets: ['starV', 'hit'], marks: { sink: -700, slide: -470, pool: -190, hit: 0, back: 470, land: 720 },
+    len: 1160, stop: 90, hy: 0.5, pw: 2, ht: 'cut', num: [0, 1], m: [0], brief: true, lag: 560, run: 'Tiger', poses: ['crouch', 'upper', 'clawUp', 'dash7'], sheets: ['starV', 'hit'], marks: { sink: -700, slide: -470, pool: -190, hit: 0, back: 470, land: 720 },
     k: '-760 | -721 w1.10 h.88 | -720 a0 l | 859 a0 | 860 a1 w1.10 h.86 l | 960 w1 h1 | 1160',
     rx: '-170 | -60 y-.01 h.97 | 0 | 12 y.04 r-.08 w.9 h1.1 l | 90 y.12 r-.14 | 330 d.04 y.62 r-.4 o | 440 d.06 y.60 r-.3 | 640 d.12 y0 r0 w1.18 h.78 i | 730 d.12 h.95 | 980 d0', cam: '-760 x.14 d.12 y.06 | -460 x.10 d.2 y.03 | -190 x.18 d.75 y.03 | 0 x.18 d.78 y.18 i | 330 x.08 d.76 y.30 | 660 x.08 d.74 y.06 | 1080 x0 d.5 y0',
     p: [{ t: ['bqtClaw', ...poses('turn', 'crouch', 'upper', 'clawUp', 'dash7'), ...need('starV', 'dust')],
@@ -294,7 +294,7 @@
   const SAW = [0, 110, 220], DROP = 380;
   M['bq:Tiger・空中回転アタック'] = {
     pull: (S) => { const h = S.ah, Z = S.th, U = Z + h * 1.74, A = Z * 0.80 + h * 1.24 /* 頭をけずる */; return [[-640, 0], [-440, U * 0.92], [-300, U], [-80, U], [0, A], [45, A * 0.90], [100, A], [150, A * 0.90], [210, A], [255, A * 0.92], [320, A * 1.24], [DROP - 30, A * 1.1], [DROP + 15, Z * 0.48 + h * 1.30], [DROP + 110, Z * 0.48 + h * 1.30], [DROP + 230, Z * 0.9 + h * 1.45], [DROP + 340, Z * 0.9 + h * 1.35], [DROP + 500, 0]]; },
-    len: 1400, far: 1, stop: 50, hy: 0.8, pw: 3, ht: 'blow', num: [0, 1], m: [...SAW, DROP], numAt: 'left', brief: true, lag: 760, run: 'Tiger', poses: ['leap', 'dash7', 'crouch', 'ball', 'brace'], sheets: ['hit', 'starV'], marks: { jump: -640, spin: -480, dive: -130, saw: SAW, drop: DROP, land: 900 },
+    len: 1400, far: 1, stop: 50, hy: 0.8, pw: 3, ht: 'blow', num: [0, 1], m: [...SAW, DROP], brief: true, lag: 760, run: 'Tiger', poses: ['leap', 'dash7', 'crouch', 'ball', 'brace'], sheets: ['hit', 'starV'], marks: { jump: -640, spin: -480, dive: -130, saw: SAW, drop: DROP, land: 900 },
     k: '-760 | -721 w1.10 h.88 | -720 a0 l | 1019 a0 | 1020 a1 w1.08 h.90 l | 1120 w1 h1 | 1400',
     rx: `-10 | 0 | 12 w1.14 h.82 l | 60 w1.06 h.92 | 110 | 122 w1.16 h.80 l | 180 w1.07 h.91 | 220 | 232 w1.18 h.78 l | 300 w1.05 h.94 | ${DROP - 6} w1.02 h.98 | ${DROP + 10} w1.36 h.56 l | ${DROP + 100} w1.30 h.60 | ${DROP + 320} d.14 y.42 r.2 s.5 w1 h1 o | ${DROP + 540} d.26 y0 r0 s1 w1.2 h.76 i | ${DROP + 640} d.26 s1 h.96 | 1380 d0 s1`,
     cam: `-760 x.12 d.15 y.08 | -420 x.02 d.3 y.42 | -130 x.02 d.55 y.44 | 0 x.08 d.75 y.30 i | ${DROP - 30} x.10 d.78 y.28 | ${DROP} x.14 d.8 y.10 i | ${DROP + 340} x.04 d.75 y.14 | 1320 x0 d.5 y0`,

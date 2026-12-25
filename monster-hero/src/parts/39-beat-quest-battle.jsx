@@ -1034,6 +1034,7 @@ main[data-rhythm-quest-back] [data-rhythm-lane-svg]>polygon:first-of-type{fill-o
 main[data-rhythm-quest-back] [data-rhythm-lane-svg]>polygon[fill="url(#rhythmLaneSvgFill)"]{fill-opacity:.75}
 main[data-rhythm-quest-back] [data-rhythm-hud-left],main[data-rhythm-quest-back] [data-rhythm-hud-songline],main[data-rhythm-quest-back] [data-rhythm-life],main[data-rhythm-quest-back] [data-rhythm-song-clock],main[data-rhythm-quest-back] [data-rhythm-luck]{visibility:hidden}
 .bqv-back .bqv-faint{position:absolute;inset:0;display:flex;flex-direction:column;opacity:.32}
+.bqv-back .bqv-faint.wide .mh-screen-head{visibility:hidden} /* 横は、奥の題がレーンの上に透けて見えるので出さない */
 .bqv-back .bqv-faint .artbox{animation:bqvGone .3s ease-out both}
 .bqv-back .bqv-main[data-bq-ch2-battle-bg]{background:var(--bq-ch2-battle-bg) center 59%/cover no-repeat}
 .bqv-stage{position:absolute;inset:0;z-index:6;pointer-events:none}
@@ -1767,7 +1768,7 @@ const BeatQuestPlayBack = ({ quest }) => {
     <div data-beat-quest-back aria-hidden="true" className="mhbq bqv-back">
       <style>{BEAT_QUEST_CSS + BEAT_QUEST_BATTLE_CSS + BEAT_QUEST_VIEW_CSS}</style>
       {/* 戦いの画面は奥に薄く敷くだけ(社長「演奏中と同じサイズ感じゃないとやりづらいよ」)。レーンとノーツはふつうの演奏と同じ大きさで全面に出る */}
-      <div className="bqv-faint">
+      <div className={`bqv-faint${wide ? ' wide' : ''}`}>
         <div style={{ padding: '8px 16px 0' }}><ScreenHead title="ビートクエスト" onBack={() => {}} backLabel="ビートクエストへ" compact /></div>{/* 演奏の奥に薄く敷く飾り(押せない)。横向きボタンはポーズの窓に置く */}
         <BeatQuestBattleView b={b} pred={pred} live showLog={false} />
       </div>
@@ -2777,6 +2778,25 @@ const BEAT_QUEST_POLISH_CSS = `
  .bqp-wide .bqp-nums .bqv-flames{position:absolute;right:4px;top:7px;display:flex;flex-direction:column}.bqv-camp .bqp-wide .bqv-tech:has(.fit){padding-inline:5px}.bqv-camp .bqp-wide .bqv-tech b:has(>em>.fit){padding-right:9px}.bqv-camp .bqp-wide .bqv-tech b em .fit{letter-spacing:-.06em;font-size:min(1em,calc(107.7cqi / var(--n)))} /* 狙われやすさの火は右の端に縦に並べ、名前に重ねない */.bqv-camp .bqp-wide .bqv-tech{position:relative}
  .bqv-camp .bqp-wide .bqv-tech.rest small:not(.ds){font-size:9px;letter-spacing:-.05em;text-align:left;overflow:visible;text-overflow:clip}.bqv-camp .bqp-wide .bqv-tech.rest:nth-child(odd) small:not(.ds){text-align:right}
 }
+/* 低い横: 技のダメージの予想を低くまとめ、順番の顔に重ねない */
+@container bqcamp (max-width:700px) and (max-height:380px) and (min-aspect-ratio:1/1){.bqv-camp .bqp-field .bqp-pred small{font-size:9px;line-height:1.1}.bqv-camp .bqp-field .bqp-pred b{font-size:20px}.bqv-camp .bqp-field .bqp-pred em{margin-top:2px;padding:0 6px;font-size:11px;line-height:1.3}}
+/* 低い横: Lv が2けたになっても、名前を切らない */
+@container bqcamp (max-width:700px) and (min-aspect-ratio:1/1){.bqv-camp .bqp-wide .bqv-mem .r1 b{font-size:12px;letter-spacing:-.05em}.bqv-camp .bqp-wide .bqv-mem .r1 small{font-size:9px;letter-spacing:-.05em;gap:2px}}
+/* 横の戦いの後: 右の欄は空いているので、字を大きくする */
+@container bqcamp (min-aspect-ratio:1/1){.bqv-camp .bqp-wide .bqv-panel:has(>[data-beat-quest-over])>.mhqb-num{font-size:14px;line-height:1.5}}
+/* 横で選ぶ物が3つまでの時: 札を1列で大きく出し、右の欄の下を大きく空けない */
+@container bqcamp (min-aspect-ratio:1/1){
+ .bqv-camp .bqp-wide .bqv-techs:not(:has(>:nth-child(4))){flex:1 1 auto;grid-template-columns:minmax(0,1fr);grid-auto-rows:minmax(44px,84px);align-content:start;gap:6px}
+ .bqv-camp .bqp-wide .bqv-techs:not(:has(>:nth-child(4)))>.bqv-tech:nth-child(n){display:flex;flex-direction:column;align-items:stretch;justify-content:center;gap:3px;padding:6px 14px}
+ .bqv-camp .bqp-wide .bqv-techs:not(:has(>:nth-child(4)))>.bqv-tech:nth-child(n) b{font-size:17px}
+ .bqv-camp .bqp-wide .bqv-techs:not(:has(>:nth-child(4)))>.bqv-tech:nth-child(n) small:not(.ds){font-size:13px;letter-spacing:0;text-align:left}
+}
+@container bqcamp (max-width:700px) and (max-height:380px) and (min-aspect-ratio:1/1){
+ .bqv-camp .bqp-wide .bqv-techs:not(:has(>:nth-child(4))){grid-auto-rows:minmax(44px,54px);gap:4px}
+ .bqv-camp .bqp-wide .bqv-techs:not(:has(>:nth-child(4)))>.bqv-tech:nth-child(n){gap:1px;padding:3px 12px}
+ .bqv-camp .bqp-wide .bqv-techs:not(:has(>:nth-child(4)))>.bqv-tech:nth-child(n) b{font-size:15px}
+ .bqv-camp .bqp-wide .bqv-techs:not(:has(>:nth-child(4)))>.bqv-tech:nth-child(n) small:not(.ds){font-size:12px}
+}
 /* 技の演出の部品が動いている間: 敵はその部品が描く。暗くする幕で光を立たせる */
 .bqx-shade{position:absolute;inset:-30px;background:#07060f;opacity:0;pointer-events:none;will-change:opacity}
 .bqx-host{position:absolute;inset:0;z-index:10000;pointer-events:none}
@@ -2792,8 +2812,10 @@ const BEAT_QUEST_POLISH_CSS = `
 .mhqs.bqbout-still .bg{position:absolute;left:-8%;top:-4%;width:116%;height:108%;max-width:none;object-fit:cover}.bqbout-still .fig{position:absolute;display:block;transform-origin:50% 100%;animation:bqboutBreath 1.1s ease-in-out infinite alternate}.bqbout-still .fig u{position:absolute;inset:0;overflow:hidden;display:block}.bqbout-still .fig.A u{transform:scaleX(-1)}.bqbout-still .fig u.arm{overflow:visible}.bqbout-still .fig img{position:absolute;max-width:none}.bqbout-still .fig s{position:absolute;left:10%;bottom:-7px;height:14px;border-radius:50%;background:#0007}
 @keyframes bqboutBreath{to{transform:scale(1.012,.985)}}
 .mhqs.bqp.bqbout .hit-readout{top:25%!important}.mhqs.mhqs-foe.bqp.bqbout .party .num{left:42%;top:-68cqh}.mhqs.bqp.bqx.bqbout .ko-stamp{top:44%}.mhqs-foe:is(.bqbout,.bqbout-still) .bqp-foe-nm{display:none}
-/* 横: 数字は2体のあいだの上へ。前へ出て当てる技(振り付けの行に numAt: 'left')は、攻め手が空けた左へ。その場から撃つ技(numAt: 'mid')は、攻め手の頭にかからないよう、少し敵の側へ。味方の攻撃は攻め手の頭の上、敵の攻撃は受けた隊と敵のあいだ(戦っているモンスターに重ねない) */
-@container (orientation:landscape){.mhqs.mhqs-foe.bqp.bqbout .party .num{left:59%;top:-62cqh;font-size:min(12cqw,21cqh)}.mhqs.bqp.bqbout .hit-readout{top:24%!important;right:47cqw}.mhqs.bqp.bqbout[data-bq-num=left] .hit-readout{right:69cqw}.mhqs.bqp.bqbout[data-bq-num=mid] .hit-readout{right:36cqw}.mhqs.bqp.bqx.bqbout.bqcrit[data-bq-num=left] .hit-readout{top:32%!important;gap:0}.mhqs.bqp.bqx.bqbout[data-bq-num=left] .critlbl b{font-size:min(4cqw,30px)!important;-webkit-text-stroke-width:5px}.mhqs.bqp.bqx.bqbout[data-bq-tier] .hit-readout .num{font-size:min(13cqw,calc(62cqw / var(--bqp-n)),25cqh)}.mhqs.bqp.bqx.bqbout .ko-stamp{top:77%;font-size:min(20cqw,28cqh)}}
+/* 横: ダメージの数字は、受けたモンスターの顔のすぐ横へ(社長 r1223-716)。場所は 39-beat-quest-bout.jsx の beatQuestBoutNumSpot が決め、--bq-num-x・--bq-num-y で渡す。会心の字は数字の上に小さく */
+@container (orientation:landscape){.mhqs.mhqs-foe.bqp.bqbout .party .num{left:var(--bq-num-x,0);top:var(--bq-num-y,-68cqh);font-size:min(11cqw,20cqh);transform:none!important;transform-origin:center}.mhqs.bqp.bqbout .hit-readout{top:var(--bq-num-y,14cqh)!important;left:var(--bq-num-x,3cqw)!important;right:auto!important;width:max-content;transform:none!important;gap:1cqh;justify-items:center;text-align:center}.mhqs.bqp.bqx.bqbout[data-bq-tier] .hit-readout .num{font-size:min(13cqw,calc(48cqw / var(--bqp-n)),25cqh)}.mhqs.bqp.bqx.bqbout .hit-readout :is(.num,.critlbl){transform-origin:center!important}.mhqs.bqp.bqx.bqbout .hit-readout .critlbl b,.mhqs.bqp.bqx.bqbout .hit-readout .critlbl.s b:first-child{font-size:min(6.5cqw,11cqh)!important;-webkit-text-stroke-width:5px}.mhqs.bqp.bqx.bqbout .hit-readout .critlbl.jp b{-webkit-text-stroke-width:2px}.mhqs.bqp.bqx.bqbout .ko-stamp{top:77%;font-size:min(20cqw,28cqh)}
+ .mhqs.bqp:is(.bqbout,.bqbout-still) .band em{white-space:normal;overflow:visible;word-break:keep-all;overflow-wrap:anywhere;line-height:1.15}}
+@container (orientation:landscape) and (max-width:640px){.mhqs.bqp:is(.bqbout,.bqbout-still) .band{font-size:13px;gap:6px;padding-inline:10px 16px;max-width:51cqw}.mhqs.bqp:is(.bqbout,.bqbout-still) .band em{font-size:13px}.mhqs.bqp:is(.bqbout,.bqbout-still) .band small{font-size:11px}}
 @container (orientation:portrait) and (max-height:620px){.mhqs.bqp.bqx.bqbout .ko-stamp{top:49%}}
 .mhqs.bqx .bqx-hide{visibility:hidden}.bqx-gate{animation:mhqsIn .16s ease-out!important}
 /* 数字は当たりに合わせて弾ける(39-beat-quest-fx.jsx が動かす)。見せ場は大きく。文字は背景に沈まない太さ */
