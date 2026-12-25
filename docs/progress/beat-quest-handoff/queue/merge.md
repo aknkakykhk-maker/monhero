@@ -242,6 +242,7 @@
 | bq61-trip-loops | ビークエくん61 | claude/beat-quest-trip-loops-20261225 | 20ca6ffcaebc90b430b8cc79b6c38a8fdaa66b2a | 2026-12-25 08:37 | 2026-12-25 09:30 | 保留 | [#10811](https://github.com/aknkakykhk-maker/monhero/pull/10811) | CI 全部成功。公開の印は切。写真は窓口 OK 済み。ミハリはマージの後。マージ係へ渡した【自動: 束 #10813 に入った】 |
 | dye-png-worker | オチナイくん5 | claude/dye-png-worker-20261225 | dd0d8f69575721b04214a72a12afcc5f5dabfc21 | 2026-12-25 09:30 | 2026-12-25 09:30 | 準備済み | 未作成 | 染めた絵を固める仕事を裏の作業へ(見た目は変わらない・ミハリ不要) |
 | r1223-607 | ナヅケくん | claude/beat-quest-combo-rename-20261225 | 03c7991da295b27d7a7cbd1a71e1f7c918ad9b7b | 2026-12-25 09:34 | 2026-12-25 09:34 | 準備済み | 未作成 | 合体技の名前を5つ替える。手元の検査453本OK。見た目は社長の写真OK待ち |
+| art-inbox-rules | シクミくん5 | claude/art-inbox-rules | d282ce483935e04760add4c7ffd3ae4f3092c3cb | 2026-12-25 09:37 | 2026-12-25 09:37 | 準備済み | [#10816](https://github.com/aknkakykhk-maker/monhero/pull/10816) | CI 全部成功・ミハリくん20 OK(d282ce483)。画面と動きの変わりなし |
 
 ## 12月22日朝の切り替えに備えた控え（コーデックス12）
 
