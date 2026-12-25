@@ -1540,7 +1540,7 @@ const _dyeWorkerAsk = (worker, id, msg, give = []) => new Promise((resolve) => {
 const _canvasPng = async (canvas) => {
   let bmp = null;
   try {
-    const worker = _dyeMaskWait.off || typeof window.createImageBitmap !== 'function' ? null : _dyeRecolorWorker || _dyeRecolorWorkerGet();
+    const worker = !_dyeMaskWait.use || _dyeMaskWait.off || typeof window.createImageBitmap !== 'function' ? null : _dyeRecolorWorker || _dyeRecolorWorkerGet();
     if (worker) { bmp = await window.createImageBitmap(canvas); const blob = await _dyeWorkerAsk(worker, 'png' + (++_dyeMaskSeq), { bmp }, [bmp]); if (blob) return blob; }
   } catch (_) { /* 下の今までのやり方で固める */ }
   try { if (bmp) bmp.close(); } catch (_) { /* 渡し終えていれば、もう手元に無い */ }
@@ -1550,7 +1550,7 @@ const _canvasPng = async (canvas) => {
 //   1つめの裏の作業だけに頼む(2体分を同時に作らない)。返すのは今までと同じ data: の URL の並び。作れなければ null
 const _smoothMasksInWorker = async (maskUrl, w, h, count, ink, from = {}) => {
   try {
-    const worker = _dyeRecolorWorker || _dyeRecolorWorkerGet();
+    const worker = _dyeMaskWait.use ? _dyeRecolorWorker || _dyeRecolorWorkerGet() : null;
     if (!worker || _dyeMaskWait.off || typeof window.FileReader !== 'function') return null;
     const url = new window.URL(maskUrl, window.location.href).href, id = 'mask' + (++_dyeMaskSeq);
     const blobs = await _dyeWorkerAsk(worker, id, { url, w, h, count, ink, from });
@@ -1560,7 +1560,9 @@ const _smoothMasksInWorker = async (maskUrl, w, h, count, ink, from = {}) => {
   } catch (_) { return null; }
 };
 let _dyeMaskSeq = 0;
-const _dyeMaskWait = { ms: 20000, at: 0, off: false }; // ms … 待つ長さ / at … 最後に返事が来た時刻 / off … 返事が来なかったので、いまは頼まない
+// use = 部位の絵を作る所と、焼いた1枚を PNG に固める所も、裏の作業でするか。いまは切(2026-12-25): 染めた子が多い一覧で画面が答えなくなる事があり、
+//   読み方と裏の作業の数を戻しただけでは残った(検査機で52回中2回。切なら0回)。染めるのは、切でも裏の作業。数字と道具: docs/progress/dye-freeze-20261225/README.md
+const _dyeMaskWait = { use: false, ms: 20000, at: 0, off: false }; // ms … 待つ長さ / at … 最後に返事が来た時刻 / off … 返事が来なかったので、いまは頼まない
 // 染め直した絵の長い辺の上限(px)。書いていない子は元の絵の大きさのまま(表は 15-dye-v2.jsx)
 const RECOLOR_MAX_SIDE = DYE_V2_ON ? DYE_V2_RECOLOR_MAX_SIDE : Object.freeze({});
 const getRecoloredImage = (imgUrl, rawColorId, baseId, regionIdx) => {

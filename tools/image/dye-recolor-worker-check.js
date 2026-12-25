@@ -125,12 +125,15 @@ const makeMasus = (n) => Array.from({ length: n }, (_, i) => ({ id: 'm' + i, bas
           if (how === 'broken') { _dyeRecolorWorker = null; _dyeRecolorWorkerBroken = true; } if (how === 'mute') { mute = true; _dyeMaskWait.ms = 50; await new Promise((r) => setTimeout(r, 60)); }
           const u = await getDyeRegionMasks(id, ALL_PLAYER_MONSTERS[id].imgUrl), n = asked; _dyeRecolorWorker = keep; _dyeRecolorWorkerBroken = false; mute = false; _dyeMaskWait.ms = ms; return [u, n]; };
         const fresh = () => { _dyeMaskWait.off = false; };
+        // ふだん(use が切)は頼まない。裏の作業で作る形そのものの確かめは、入れて続ける
+        const [d0, plain] = await make('Mocchi', 'worker'); _dyeMaskWait.use = true;
         const out = []; for (const id of ['Mocchi', 'Pandora', 'Eiki', 'Tiger', 'Iblis', 'Ghost']) { const [w, n] = await make(id, 'worker'), [m, n2] = await make(id, 'broken'), [q, n3] = await make(id, 'mute'); fresh(); out.push({ id, parts: w && w.length, asked: n, side: n2, muted: n3, a: await same(w, m), b: await same(m, q) }); }
         // 返事が無かった後: 次の子は頼まない → 遅れて返事が届いたら、また頼む / 渡す所で失敗しても、待ちの控えを残さない
-        const [, first] = await make('Mocchi', 'mute'), off1 = _dyeMaskWait.off, [, second] = await make('Tiger', 'worker'); held(); for (let i = 0; i < 100 && _dyeMaskWait.off; i++) await new Promise((r) => setTimeout(r, 100)); const off2 = _dyeMaskWait.off, [, third] = await make('Tiger', 'worker'), size = _dyeRecolorWaiting.size; broke = true; const [b] = await make('Mocchi', 'worker'); broke = false; out.late = { first, off1, second, off2, third, broke: b && b.length, left: _dyeRecolorWaiting.size - size }; return [out, out.late];
+        const [, first] = await make('Mocchi', 'mute'), off1 = _dyeMaskWait.off, [, second] = await make('Tiger', 'worker'); held(); for (let i = 0; i < 100 && _dyeMaskWait.off; i++) await new Promise((r) => setTimeout(r, 100)); const off2 = _dyeMaskWait.off, [, third] = await make('Tiger', 'worker'), size = _dyeRecolorWaiting.size; broke = true; const [b] = await make('Mocchi', 'worker'); broke = false; out.late = { first, off1, second, off2, third, broke: b && b.length, left: _dyeRecolorWaiting.size - size, plain, made: d0 && d0.length }; return [out, out.late];
       });
       check('④ 返事が来なければ次からは頼まず、遅れて返事が届いたらまた頼む', late.first === 1 && late.off1 && late.second === 0 && !late.off2 && late.third === 1, JSON.stringify(late));
       check('④ 裏の作業へ渡せない時も部位の絵ができ、待ちの控えが残らない', late.broke >= 3 && late.left === 0, JSON.stringify(late));
+      check('④ ふだんは部位の絵を画面側で作る(裏の作業へは頼まない)', late.plain === 0 && late.made >= 3, JSON.stringify(late));
       for (const r of rows) check(`④ ${r.id}: 部位の絵 ${r.parts}枚が、裏の作業・画面側・返事が無い時で同じ`, r.a === 0 && r.b === 0 && r.parts >= 3, `違う画素 ${r.a}個 / ${r.b}個`);
       check('④ 部位の絵は裏の作業に頼んでいる(使えない時は頼まない)', rows.every((r) => r.asked === 1 && r.side === 0 && r.muted === 1), JSON.stringify(rows.map((r) => [r.id, r.asked, r.side, r.muted])));
       await page.close();
@@ -146,11 +149,11 @@ const makeMasus = (n) => Array.from({ length: n }, (_, i) => ({ id: 'm' + i, bas
         const post = Worker.prototype.postMessage, blobOf = HTMLCanvasElement.prototype.toBlob; let asked = 0, side = 0, mute = false; Worker.prototype.postMessage = function (m, ...r) { if (m && m.bmp) { asked++; if (mute) return undefined; } return post.call(this, m, ...r); }; HTMLCanvasElement.prototype.toBlob = function (...a) { side++; return blobOf.apply(this, a); };
         const out = []; for (const id of ['Mocchi', 'Pandora', 'Eiki', 'Ghost']) { const im = new Image(); im.src = ALL_PLAYER_MONSTERS[id].imgUrl; await im.decode(); const c = document.createElement('canvas'); c.width = Math.round(im.naturalWidth * 0.7); c.height = Math.round(im.naturalHeight * 0.7); const x = c.getContext('2d'); x.drawImage(im, 0, 0, c.width, c.height); x.globalAlpha = 0.43; x.globalCompositeOperation = 'source-atop'; x.fillStyle = '#3a7fd1'; x.fillRect(0, 0, c.width, c.height);
           const row = { id, n: [], bad: 0 }, ref = await px(await new Promise((r) => blobOf.call(c, r, 'image/png'))); const one = async () => { asked = side = 0; const d = await px(await _canvasPng(c)); row.n.push([asked, side]); if (d.length !== ref.length) row.bad = -1; else for (let i = 0; i < d.length; i++) if (d[i] !== ref[i]) row.bad++; };
-          await one(); const ms = _dyeMaskWait.ms; mute = true; _dyeMaskWait.ms = 50; await new Promise((r) => setTimeout(r, 60)); await one(); mute = false; _dyeMaskWait.ms = ms; await one(); _dyeMaskWait.off = false; out.push(row); }
+          await one(); _dyeMaskWait.use = true; await one(); const ms = _dyeMaskWait.ms; mute = true; _dyeMaskWait.ms = 50; await new Promise((r) => setTimeout(r, 60)); await one(); mute = false; _dyeMaskWait.ms = ms; await one(); _dyeMaskWait.off = _dyeMaskWait.use = false; out.push(row); }
         return out;
       });
       for (const r of rows) check(`⑤ ${r.id}: 焼いた絵を裏の作業で固めても、画面側で固めた物と同じ`, r.bad === 0, `違う値 ${r.bad}個`);
-      check('⑤ ふだんは裏の作業だけ・返事が無ければ画面側で固め、次からは頼まない', rows.every((r) => JSON.stringify(r.n) === '[[1,0],[1,1],[0,1]]'), JSON.stringify(rows.map((r) => r.n)));
+      check('⑤ ふだん(切)は画面側で固める。入れると裏の作業だけ・返事が無ければ画面側で固め、次からは頼まない', rows.every((r) => JSON.stringify(r.n) === '[[0,1],[1,0],[1,1],[0,1]]'), JSON.stringify(rows.map((r) => r.n)));
       await page.close();
     }
     // ⑥ 裏の作業が途中で止まっても、色が付かないまま残らない(染める・部位の絵・固める、のどこで止まっても、画面側で最後まで作る)
@@ -163,7 +166,7 @@ const makeMasus = (n) => Array.from({ length: n }, (_, i) => ({ id: 'm' + i, bas
         const post = Worker.prototype.postMessage, kind = (m) => (m && m.bmp ? 'png' : m && m.ink ? 'mask' : 'dye'); let stop = null, lost = 0; Worker.prototype.postMessage = function (m, ...r) { if (stop === 'all' || kind(m) === stop) { lost++; return undefined; } return post.call(this, m, ...r); };
         const px = async (im) => { if (im.decode) await im.decode().catch(() => {}); const c = document.createElement('canvas'); c.width = c.height = 256; const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(im, 0, 0, 256, 256); return x.getImageData(0, 0, 256, 256).data; }, gap = (a, b) => { let s = 0, n = 0; for (let i = 0; i < a.length; i += 4) if (b[i + 3] > 200) { n++; s += Math.abs(a[i] - b[i]) + Math.abs(a[i + 1] - b[i + 1]) + Math.abs(a[i + 2] - b[i + 2]); } return Math.round(s / n / 3 * 10) / 10; };
         const id = 'Tiger', src = ALL_PLAYER_MONSTERS[id].imgUrl, plain = await px(await msxFxLoadImg(src)), make = async (n, how) => { _dyeRegionMaskCache.clear(); _dyedBakeCache.clear(); lost = 0; stop = how; const t = Date.now(), im = await Promise.race([msxFxDyedImg(id, src, [0, 1, 2, 3, 4, 5].map((k) => `custom:${(k * 60 + 350 + n) % 360}:80:90`)), new Promise((r) => setTimeout(() => r(null), 15000))]); stop = null; const o = { im: im && await px(im), ms: Date.now() - t, lost, off: _dyeMaskWait.off }; _dyeMaskWait.off = false; return o; };
-        _dyeMaskWait.ms = 60; const ok = await make(1, null), out = []; let n = 2; for (const how of ['dye', 'mask', 'png', 'all']) { const q = await make(n++, how); out.push({ how, lost: q.lost, off: q.off, color: q.im ? gap(q.im, plain) : 0, same: q.im ? gap(q.im, ok.im) : 999 }); } return out;
+        _dyeMaskWait.use = true; _dyeMaskWait.ms = 60; const ok = await make(1, null), out = []; let n = 2; for (const how of ['dye', 'mask', 'png', 'all', 'dye']) { if (n === 6) _dyeMaskWait.use = false; /* 最後の1回は、ふだんの形(切) */ const q = await make(n++, how); out.push({ how, lost: q.lost, off: q.off, color: q.im ? gap(q.im, plain) : 0, same: q.im ? gap(q.im, ok.im) : 999 }); } return out;
       });
       for (const r of rows) check(`⑥ 裏の作業が止まっても色が付く(${{ dye: '染める所', mask: '部位の絵', png: '固める所', all: '全部' }[r.how]})`, r.lost > 0 && r.off && r.color > 8 && r.same < 8, JSON.stringify(r));
       await page.close();

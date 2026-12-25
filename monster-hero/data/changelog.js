@@ -40,13 +40,6 @@
 //                            (公開の印の一覧 RELEASE_FLAGS には登録しない。登録の無い印は、いつも切として扱われる)
 const CHANGELOG = [
   {
-    date: "2026-12-25 11:42", type:'update', group:'masu', title:'染めたモンスターの色が、早く出るようになりました', status:'new',
-    items:[
-      '染めたモンスターをはじめて画面に出した時、色が付くまでの待ち時間を短くしました。',
-      '色や見た目は変わりません。早くなる度合いは、お使いの端末によって違います。',
-    ],
-  },
-  {
     date: "2026-12-25 10:32", type:'update', group:'other', title:'クリスマス特別編の見せ方と音を改善しました', status:'new',
     image:'images/events/xmas-special-town.webp?v=fe303e63a560', bannerPos:'0% 45%',
     items:[
