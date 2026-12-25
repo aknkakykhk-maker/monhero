@@ -1,0 +1,13 @@
+# hit.py 頭 : 字(読める間 = 濃さ0.5以上)が、味方の顔・体に重なる割合の最大(字の広さを1として)と、画面から出た幅
+import glob,json,sys
+W,H=(int(v) for v in (sys.argv[2] if len(sys.argv)>2 else '844x390').split('x'))
+def ov(a,b): return max(0,min(a[2],b[2])-max(a[0],b[0]))*max(0,min(a[3],b[3])-max(a[1],b[1]))/max(1,(a[2]-a[0])*(a[3]-a[1]))
+for p in sorted(glob.glob(f'o/{sys.argv[1]}-*/*/word.json')):
+    f=b=e=out=ww=0;n=0;gap=9e9
+    for r in json.load(open(p)):
+        A=[x for x in r['B'] if x['id'][0]=='A'];L=[w for w in r['w'] if w['a']>=.5]
+        for w in L:
+            n+=1;x=w['box'];f=max(f,max(ov(x,k['face']) for k in A));b=max(b,max(ov(x,k['body']) for k in A));e=max(e,max(ov(x,k['body']) for k in r['B'] if k['id'][0]=='B'));out=max(out,-x[0],-x[1],x[2]-W,x[3]-H)
+        for i in range(len(L)):
+            for j in range(i): ww=max(ww,ov(L[i]['box'],L[j]['box']))
+    print(f"{p.split('/')[1]+' '+p.split('/')[2]:44s} コマ{n:3d} 顔{f:.2f} 体{b:.2f} 敵{e:.2f} 字どうし{ww:.2f} はみ出し{max(0,out)}")
