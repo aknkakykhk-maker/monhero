@@ -3,10 +3,12 @@
 //   node tools/friends/friend-now-send-check.js
 // 見ること: ①モンヒロサクセスで育成に入ると place=success と種類・ターン(付けた名前は送らない) ②閉じるとホームに戻り、中身が消える
 //   ③曲を始めると曲と難易度 ④「見せる」が切なら、どちらも場所も中身も送らない
-//   ⑤「見せる」を切り替えたら、次の知らせを待たずに1回だけ送る。送っている途中の1回があれば、それが終わってから送る。通信は全部、止めた偽の応答(本物にはつながない)
+//   ⑤「見せる」を切り替えたら、次の知らせを待たずに1回だけ送る。送っている途中の1回があれば、それが終わってから送る
+//   ⑥ くわしい中身は、いまの場所と、フレンドだけが読める置き場の両方へ送る。端末の印は、起動してすぐに用意する(関数がある環境。切り替えの場面は、関数が無い環境で今までの道を通す)。通信は全部、止めた偽の応答(本物にはつながない)
 'use strict';
 const fs = require('fs'), path = require('path'), http = require('http');
 const ROOT = path.resolve(__dirname, '../..');
+const { createFakeFriendsServer } = require('./fake-friends-server');
 const quiet = require('../boot/quiet-boot-seed');
 const { passBoot } = require('../boot/pass-boot');
 let ng = 0; const ok = (name, pass, detail = '') => { console.log(`${pass ? 'OK' : 'NG'}: ${name}${detail && !pass ? ` — ${detail}` : ''}`); if (!pass) ng++; };
@@ -36,15 +38,24 @@ const runOf = () => {
   s.turn = 8; s.debutWon = true; if (s.ev) s.ev.rolled = { start: 8, after: 8 };
   return { v: 1, id: s.id, s, wear: { aid: 'mua', c: '' }, scn: 'hero', nick: NICK, colors: [], from: { base: 'Tiger' }, items: [], used: 0, phase: 'main', out: null, log: [], startAt: Date.now() };
 };
+// 送られた1回を、公開の表に載る records と、フレンドだけの中身(nw)を合わせた形にする
+const rpcPart = (url) => (url.match(/\/rest\/v1\/rpc\/(friend_\w+)/) || [])[1] || '';
 const scenario = async (browser, port, show) => {
-  const tag = show ? '見せる入' : '見せる切', page = await browser.newPage({ viewport: { width: 390, height: 844 } }), sent = [], errors = [];
+  const store = createFakeFriendsServer({ rpc: true });
+  const tag = show ? '見せる入' : '見せる切', page = await browser.newPage({ viewport: { width: 390, height: 844 } }), sent = [], errors = []; let direct = 0;
   page.on('pageerror', (e) => errors.push(e.message));
   await page.addInitScript(seed, { show, nick: NICK });
   await page.addInitScript((run) => { if (!sessionStorage.getItem('fnr')) { sessionStorage.setItem('fnr', '1'); localStorage.setItem('mh_monsuc_run_v1', JSON.stringify(run)); } }, runOf());
   await page.addInitScript(quiet.quietBootSeed()); await page.addInitScript(quiet.updateNoticeSeed()); await page.addInitScript(quiet.eventStorySeed());
   await page.route(/^https?:\/\/(?!localhost)/, (r) => {
     const q = r.request(), headers = { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*', 'access-control-allow-methods': '*' };
-    if (q.method() === 'POST' && /friend_profiles/.test(q.url())) { try { sent.push(JSON.parse(q.postData())[0]); } catch (_) { /* 下で足りないと分かる */ } }
+    if (rpcPart(q.url()) && q.method() === 'POST') {
+      const body = JSON.parse(q.postData());
+      if (rpcPart(q.url()) === 'friend_profile_put') sent.push({ ...body.p_row, records: { ...(body.p_row.records || {}), nw: undefined, ...(body.p_now || {}) }, open: body.p_row.records || {} });
+      const o = store.handle(q.url(), 'POST', q.postData());
+      return r.fulfill({ status: o.status, headers, contentType: 'application/json', body: o.body === undefined ? '' : JSON.stringify(o.body) });
+    }
+    if (q.method() === 'POST' && /\/friend_profiles/.test(q.url())) direct++;
     return /\/rest\/v1\//.test(q.url()) ? r.fulfill({ status: 200, headers, contentType: 'application/json', body: '[]' }) : r.abort();
   });
   const until = async (fn, ms) => { const end = Date.now() + ms; while (Date.now() < end) { const hit = await fn(); if (hit) return hit; await page.waitForTimeout(250); } return null; };
@@ -77,6 +88,8 @@ const scenario = async (browser, port, show) => {
     ok(`${tag}: 曲を始めると、公開中の曲と難易度を送る`, !!s && s.records.pl === 'rhythmPlay' && known && s.records.nw[2] === diff, JSON.stringify([diff, sent.slice(from).map((r) => [r.place, r.records && r.records.pl, r.records && r.records.nw])]));
     ok(`${tag}: 送る記録は表の上限(12000字)に十分収まる`, sent.every((r) => JSON.stringify(r.records || {}).length < 6000));
   } else { await last(() => true, from, 8000); ok(`${tag}: 曲を始めても、場所も中身も送らない`, sent.length > from && sent.every((r) => r.place === 'other' && !(r.records && (r.records.pl || r.records.nw))), JSON.stringify(sent.slice(from).map((r) => [r.place, r.records && r.records.pl, r.records && r.records.nw]))); }
+  ok(`${tag}: くわしい中身は両方の場所へ同じ物を送り、表へじかには書かない`, sent.length > 0 && direct === 0 && sent.every((r) => JSON.stringify(r.open.nw) === JSON.stringify(r.records.nw)) && store.db.friend_profiles.length === 1, JSON.stringify([sent.length, direct]));
+  ok(`${tag}: 端末の印は、ほかのフレンドの通信より先に1回だけ用意する`, store.calls.rpc[0] === 'friend_key_claim' && store.calls.rpc.filter((x) => x === 'friend_key_claim').length === 1, store.calls.rpc.join());
   ok(`${tag}: 実行時エラーが出ない`, errors.length === 0, errors.slice(0, 2).join(' / '));
   await page.close();
 };
@@ -90,6 +103,7 @@ const toggleScenario = async (browser, port) => {
   await page.route(/^https?:\/\/(?!localhost)/, async (r) => {
     const q = r.request(), headers = { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*', 'access-control-allow-methods': '*' };
     if (q.method() === 'POST' && /friend_profiles/.test(q.url())) { const one = { at: Date.now(), done: 0, row: JSON.parse(q.postData())[0] }; sent.push(one); if (hold) await new Promise((x) => setTimeout(x, hold)); one.done = Date.now(); }
+    if (rpcPart(q.url())) return r.fulfill({ status: 404, headers, contentType: 'application/json', body: '{"code":"PGRST202","message":"Could not find the function"}' }).catch(() => {});
     return /\/rest\/v1\//.test(q.url()) ? r.fulfill({ status: 200, headers, contentType: 'application/json', body: '[]' }).catch(() => {}) : r.abort().catch(() => {});
   });
   const until = async (fn, ms) => { const end = Date.now() + ms; while (Date.now() < end) { const hit = await fn(); if (hit) return hit; await page.waitForTimeout(100); } return null; };

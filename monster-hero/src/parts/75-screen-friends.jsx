@@ -144,6 +144,7 @@ const FRIENDS_RESULT_TEXT = Object.freeze({
   unblocked: ['ブロックを解除しました', 'info'],
   cancelled: ['申請を取り消しました', 'info'],
   removed: ['フレンドを解除しました', 'info'],
+  moved: ['この端末では、フレンドの操作ができません。前の端末からもう1度引き継ぐか、前の端末が無いときは、お問い合わせ(サポート)へ連絡してください', 'warn'],
   notready: ['フレンド機能はただいま準備中です', 'warn'],
   error: ['通信がうまくいきませんでした。少し待ってからもう1度試してください', 'warn'],
 });
