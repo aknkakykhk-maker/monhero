@@ -2598,6 +2598,8 @@ const BEAT_QUEST_TRAVEL_CSS = `
 [data-rhythm-hub] .mhbh-mem .plate{height:88px;color:#362b1d}
 [data-rhythm-hub] .mhbh-mem .plate>b,[data-rhythm-hub] .mhbh-mem .plate>small{flex:none;color:#382b20}
 [data-rhythm-hub] .mhbh-mem .art{bottom:88px;height:calc(100% - 89px)}
+/* 縦: 2行の名前がいる時は、名札の帯を高くして、名前を足もとに重ねない */
+[data-rhythm-hub]:not(.mhbh-wide) .mhbh-party:has(.nmf.ln)::before,[data-rhythm-hub]:not(.mhbh-wide) .mhbh-party:has(.nmf.ln) .mhbh-mem .plate{height:96px}[data-rhythm-hub]:not(.mhbh-wide) .mhbh-party:has(.nmf.ln) .mhbh-mem .art{margin-bottom:8px}
 :is([data-rhythm-hub] .mhbh-mem,.mhbq-home .mhbq-mem) [data-beat-quest-stats] :is(i,em){color:#443326!important}
 .mhbq-home .mhbq-mem,.mhbq-home .mhbq-mem :is(b,small,.pos){color:#392e21}
 [data-rhythm-hub] .mhbh-go-t small{color:#f7e7c0;opacity:1}
@@ -3080,7 +3082,8 @@ button.mhbh-boss{color:inherit;text-align:left;cursor:pointer}button.mhbh-boss:a
 .mhbh-mem .sh{position:absolute;left:10%;right:10%;bottom:70px;height:16px;border-radius:50%;opacity:.7;box-shadow:inset 0 0 0 2px rgba(255,255,255,.7)}
 .mhbh-mem .plate{position:absolute;left:0;right:0;bottom:0;height:72px;display:flex;flex-direction:column;align-items:center;justify-content:center;border-radius:12px;border:1px solid #4b5a8c;background:#141a36;box-shadow:0 3px 0 #070a1a}
 .mhbh-mem .plate b{max-width:100%;padding:0 4px;font-size:13px;font-weight:900;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.mhbh-mem .plate b.nmf.ln{white-space:normal;word-break:break-all;text-wrap:balance;overflow:visible;padding:0 1px;font-size:10px;line-height:1.1;letter-spacing:-.05em;text-align:center}
+.mhbh-mem .plate b.nmf.ln{white-space:normal;word-break:break-all;text-wrap:balance;overflow:visible;padding:0 1px;font-size:10px;line-height:1.05;letter-spacing:-.05em;text-align:center}
+.mhbh-mem .plate:has(b.nmf.ln)>small{line-height:14px}.mhbh-mem .plate:has(b.nmf.ln)>small svg{width:14px;height:14px}
 .mhbh-mem .plate small{display:flex;align-items:center;gap:4px;font-size:11px;font-weight:700;line-height:1.3;color:#cbd5e1;white-space:nowrap;font-variant-numeric:tabular-nums}
 .mhbh-mem .plate small i{width:8px;height:8px;border-radius:999px}
 .mhbh-go.mhg-plate{width:100%;min-height:52px;font-size:16px}

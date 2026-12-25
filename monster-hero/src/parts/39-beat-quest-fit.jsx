@@ -23,7 +23,8 @@ const BQ_FIT_CSS = `
 /* 味方の札の名前: 属性の印と Lv の残りの幅に、字の大きさを合わせる。長い名前は2行 */
 .bqp-mem .nm{container-type:inline-size;--r:50px}
 .bqp-mem .nm b.nmf{font-size:clamp(10px,calc((100cqw - var(--r))/var(--n)),13px);letter-spacing:-.02em}
-.bqp-mem .nm b.nmf.ln{flex:1 1 0;white-space:normal;word-break:break-all;text-overflow:clip;overflow:visible;font-size:clamp(10px,calc((100cqw - var(--r))/var(--h)),11px);line-height:1.05;margin-block:-3px;letter-spacing:-.08em;text-wrap:balance}
+.bqp-mem .nm b.nmf.ln{flex:1 1 0;white-space:normal;word-break:break-all;text-overflow:clip;overflow:visible;font-size:clamp(10px,calc((100cqw - var(--r))/var(--h)),10.5px);line-height:1.1;letter-spacing:-.08em;text-wrap:balance}
+.bqp-party:has(.nmf.ln) .bqp-mem{padding-top:4px}.bqp-party:has(.nmf.ln) .bqp-mem .nm{min-height:23px;margin-bottom:1px} /* 2行の名前が1体でもいたら、3体とも名前の段を高くして、数字の段をそろえる */
 @container bqcamp (max-width:700px) and (min-aspect-ratio:1/1){.bqp-mem .nm{--r:41px;gap:2px}.bqp-mem .nm small{font-size:9px;letter-spacing:-.05em}.bqv-camp .bqp-mem .nm svg{width:15px;height:15px}}
 @container bqcamp (max-width:360px){.bqp-mem .nm{--r:22px}}
 /* 行動の欄の見出し: 右のボタンの下へもぐらせない。入らない時は「名前の」と「行動」の間で折る */
@@ -36,6 +37,7 @@ const BQ_FIT_CSS = `
 @container (max-width:110px){.bqv-noted-head h3>.nmf.ln i,.bqv-noted-head h3>.nmf.ln+span{display:none}.bqv-original-foe-head h3 .bqv-original-actor{display:none}.bqv-original-foe-head h3 .bqv-original-move{flex:0 1 auto;white-space:normal;word-break:keep-all;overflow-wrap:anywhere;font-size:11px;line-height:1.15;letter-spacing:-.04em}} /* 敵の名前は上の帯に出ている。狭い時は技の名前だけを読める字で */
 /* 防ぐ番の仲間の技: 名前が長くても、ガッツの数は必ず出す */
 .bqv-camp .bqp-main .bqv-tech small.by{display:flex;min-width:0}.bqv-tech small.by span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.bqv-tech small.by em{flex:none;font-style:normal}
+.bqx-p .one small{text-wrap:balance}
 .bqp-pred small i,.bqp-next small i{font-style:normal}
 /* EXを撃つ: 見出しを切らず、説明を右で折る */
 .bqv-camp .bqx-p .head.bqv-noted-head{grid-template-columns:auto minmax(0,1fr);gap:8px}.bqv-camp .bqx-p .bqv-noted-head h3{white-space:nowrap;overflow:visible}.bqv-camp .bqx-p .bqv-noted-head small{text-align:right;line-height:1.25;white-space:normal;text-wrap:balance;word-break:auto-phrase}
