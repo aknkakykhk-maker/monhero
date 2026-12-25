@@ -50,6 +50,8 @@ const check = (name, ok, detail = '') => { results.push({ name, ok, detail }); c
     // 助手からの更新のお知らせ(絵つきで全画面に重なる)も見たことにしておく。
     // 一覧は data/changelog.js の assistantNotice.id なので、増えても拾えるよう
     // ページ側の availableUpdateNotices() から取れる全部を入れる
+    // お知らせは12/1まで読んだ人(まっさらな人には、昔のお知らせの NEW も赤い印も付かない。2026-12-25 r1223-828)
+    put('mh_changelog_seen_update', '2026-12-01 00:00'); put('mh_changelog_seen_issue', '2026-12-01 00:00');
     put('mh_update_notice_seen_v1', true);
     put('mh_seen_update_notices_v1', []);
   });
@@ -174,13 +176,9 @@ const check = (name, ok, detail = '') => { results.push({ name, ok, detail }); c
     await page.waitForTimeout(600);
     check('更新履歴を閉じられる', !(await page.locator('.mh-title-dialog--changelog').count()));
     // 既読になったか(再度開かずstorageで確認)
-    // ★既読は「日時1つ」から「タブごとのID一覧」へ変わった(mh_changelog_seen_ids_<タブ>)。
-    //   旧キー mh_changelog_seen は移行のために読むだけで、もう書かれない
-    const seen = await page.evaluate(() => ['update', 'issue']
-      .map(type => localStorage.getItem(`mh_changelog_seen_ids_${type}`))
-      .filter(Boolean));
-    const seenIds = seen.flatMap(v => { try { return JSON.parse(v); } catch { return []; } });
-    check('開いたら既読として保存される', seenIds.length > 0, `${seenIds.length}件`);
+    // ★既読は1件ごと(mh_changelog_read_v1。2026-12-25 r1223-828)。前のキー mh_changelog_seen・mh_changelog_seen_ids_<タブ> は、引き継ぎのために読むだけ
+    const read = await page.evaluate(() => { try { return changelogReadNormalize(JSON.parse(localStorage.getItem('mh_changelog_read_v1'))); } catch { return null; } });
+    check('お知らせの既読が保存されている', !!read, read ? `${read.base} より後の ${read.ids.length}件` : 'なし');
   }
 
   // --- 音量: 初期状態がオン(SE/BGMとも1)で、オフ→オンでも1に戻る ---
