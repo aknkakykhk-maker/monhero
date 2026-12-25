@@ -152,7 +152,7 @@ const BeatQuestLapKnobs = ({ log, loop = null, onLoop }) => {
 };
 // 周回の戦いの板(オート中・ボスが出た時・勝った後・負けた後)。どれでもなければ null(いつもの、技を選ぶ板)
 const BeatQuestLapPanel = ({ b, st, view, knobs, busy, bad, onStop, onPlayBoss, onAutoBoss, onNext, onMap }) => {
-  const run = b.run, no = run.story, field = b.members.map((m) => m.name || beatQuestMonName(m.sp)), sum = run.sum, won = b.over === 'win', head = (t) => <div className="head bqv-noted-head"><div><h3>{t}</h3></div>{knobs}</div>, warn = bad ? <p className="warn" role="alert">保存できませんでした。もう一度お試しください</p> : null;
+  const run = b.run, no = run.story, field = b.members.map((m) => m.name || beatQuestMonName(m.sp)), sum = run.sum, won = b.over === 'win', head = (t) => <div className="head bqv-noted-head"><div><h3>{t}</h3></div>{knobs}</div>, warn = bad ? <p className="warn" role="alert">保存できませんでした。もう一度お試しください。</p> : null;
   if (view === 'auto') return (<div className="bqv-panel" data-beat-quest-lap-panel="auto">{head('オート中')}<BeatQuestLapBar farm={st.farm} no={no} b={b} />{warn}{sum && sum.down ? <><p className="bqq-h">ここまでに手に入れた物</p><BeatQuestLapExpRow names={field} exp={sum.exp} shared={sum.shared} /><BeatQuestLapGot run={sum} /></> : null}<PlateButton style={{ marginTop: 'auto' }} data-beat-quest-loop-stop onClick={onStop}>止めて技を選ぶ</PlateButton></div>);
   if (view === 'boss') return (<div className="bqv-panel" data-beat-quest-lap-panel="boss">{head('ボスが出た')}<BeatQuestLapBar farm={st.farm} no={no} b={b} /><p className="bqq-h">ボスの武器はレア以上・負けると連勝は0から</p><div className="bqq-two"><PlateButton data-beat-quest-boss-play onClick={onPlayBoss}>演奏する</PlateButton><PlateButton thin data-beat-quest-boss-auto onClick={onAutoBoss}>オートで挑む</PlateButton></div></div>);
   return (<div className="bqv-panel" data-beat-quest-lap-panel="win">{head('手下に勝った')}<BeatQuestLapBar farm={st.farm} no={no} b={b} />
@@ -189,9 +189,9 @@ const BeatQuestLapResult = ({ st, wide = false, onStory }) => {
       {mon ? <img className={won ? 'fell' : 'fell stay'} src={mon.imgUrl || mon.iconUrl || ''} alt="" draggable={false} /> : null}
       <div className="team">{field.map((m, i) => <span key={beatQuestMemberKey(m)} className={`p${i}`}><BeatQuestBody m={m} size={240} /></span>)}</div></div>
     <div className="rt"><div className="mem" data-beat-quest-lap-exp>{field.map((m) => { const l = beatQuestLevelOf(m.exp), up = l.lv > beatQuestLevelOf(m.exp - sum.exp).lv; return <div key={beatQuestMemberKey(m)}><BeatQuestFace m={m} size={36} /><span><b>Lv.{l.lv}{up ? <em>UP</em> : null}</b><u><i style={{ width: `${Math.round(l.into / l.need * 100)}%` }} /></u><small>経験値 <b>+{sum.exp}</b></small></span></div>; })}{sum.exp && sum.fade < 1 ? <p>隊の Lv が、この話より高いので 経験値 −{Math.round((1 - sum.fade) * 100)}%</p> : null}</div>
-      <div className="bd">{list.length || sum.down ? <BeatQuestLapGot run={sum} shared={sum.shared} trip={Number(run.trip) || 0} /> : <p className="bqq-h">手下に勝つと、武器や素材が手に入る</p>}
-        <p className="bqq-h">{won ? `${streak}連勝・次は もらえる物 ${bqqPct(beatQuestLapMul(streak + 1) - 1)}` : sum.down ? 'ここまでにもらった物は、そのまま残る・連勝は0から' : '連勝は0から'}</p>
-        {run.farmBad ? <p className="bqq-h" role="alert">周回の記録を読み込めず、経験値だけ入りました</p> : null}{bad ? <p className="bqq-h" role="alert">始められませんでした。もう一度お試しください</p> : null}
+      <div className="bd">{list.length || sum.down ? <BeatQuestLapGot run={sum} shared={sum.shared} trip={Number(run.trip) || 0} /> : <p className="bqq-h">手下に勝つと、武器や素材が手に入ります</p>}
+        <p className="bqq-h">{won ? `${streak}連勝・次は もらえる物 ${bqqPct(beatQuestLapMul(streak + 1) - 1)}` : sum.down ? 'ここまでにもらった物は、そのまま残ります・連勝は0から' : '連勝は0から'}</p>
+        {run.farmBad ? <p className="bqq-h" role="alert">周回の記録を読み込めず、経験値だけ入りました</p> : null}{bad ? <p className="bqq-h" role="alert">始められませんでした。もう一度お試しください。</p> : null}
         <div className="bqq-two"><PlateButton thin data-beat-quest-lap-back onClick={() => { void beatQuestTurnClose(); onStory(no); }}>← 話へ戻る</PlateButton><PlateButton data-beat-quest-lap-again onClick={() => void again()}>もう一回 ▶</PlateButton></div></div></div></div>);
 };
 const BQQ_RESULT_CSS = `
@@ -215,18 +215,18 @@ const BeatQuestLapScreen = ({ no, tier = 2, wide = false, onBack }) => {
       <div className="hh"><span>落ちる物</span><BeatQuestFarmOdds no={no} lap /></div>
       <div className="dr">{(forms.length > 5 ? [] : forms).map((form) => <div key={form} className={`d bqf-${rare}`}><img src={bqgWeaponArt({ form, rarity: rare, tier: 1 })} alt="" draggable={false} />{beatQuestArmKindName({ form })}</div>)}
         {forms.length > 5 ? <div className={`d bqf-${rare}`}><img src={bqgWeaponArt({ form: 'hammer', rarity: rare, tier: 1 })} alt="" draggable={false} />{beatQuestTrialForm() ? '武器' : '武器全種'}</div> : null}{mats.map((id) => <div key={id} className="d">{bqqMatImg(id)}{BEAT_QUEST_MATS[id].replace(/^(割れた|食べかけの)/, '')}</div>)}<div className="d">{BQG_SHARD}かけら</div><div className="d">{bqqMatImg('ticket')}チケット</div>{forms.length > 5 ? null : <div className="d xp"><b>EXP</b>共通も入る</div>}</div>
-      {!st.farmOk ? <BeatQuestFarmBad st={st} next={st.farmWhy === 'broken' ? '経験値だけが入ります' : '開き直すまで経験値だけ入ります'} /> : !st.armOk ? <p className="bqq-h" role="alert">{BEAT_QUEST_ARM_BAD_NOTE}</p> : null}{bad ? <p className="bqq-h" role="alert">始められませんでした。もう一度お試しください</p> : null}
+      {!st.farmOk ? <BeatQuestFarmBad st={st} next={st.farmWhy === 'broken' ? '経験値だけが入ります' : '開き直すまで経験値だけ入ります'} /> : !st.armOk ? <p className="bqq-h" role="alert">{BEAT_QUEST_ARM_BAD_NOTE}</p> : null}{bad ? <p className="bqq-h" role="alert">始められませんでした。もう一度お試しください。</p> : null}
       <div className={rush ? 'bqq-two' : ''}><PlateButton data-beat-quest-lap-go onClick={() => void go()} style={{ width: '100%' }}>クエストバトル<small>オートあり</small></PlateButton>{rush ? <PlateButton data-beat-quest-rush-go onClick={() => rush(no)}>ビートラッシュ<small>1曲で連戦</small></PlateButton> : null}</div>
     </div></div></div>);
 };
 // ビートラッシュの入口。39-beat-quest-rush.jsx の側が begin(話の番号) を入れると、話の画面にボタンが出る
 const BEAT_QUEST_RUSH_ENTRY = { begin: null };
-const BEAT_QUEST_ARM_BAD_NOTE = '武器の記録を読み込めません。手に入れた武器は、読めるようになってから入ります';
+const BEAT_QUEST_ARM_BAD_NOTE = '武器の記録を読み込めません。手に入れた武器は、読めるようになってから入ります。';
 
 // 隊のだれが持てるか(顔の印)。全員が持てる時は出さない
 const BeatQuestArmUsers = ({ st, form }) => {
   const field = beatQuestFieldParty(st.party, st.starter).members, can = field.filter((m) => beatQuestArmCan(m.sp, form)); if (can.length === field.length) return null;
-  return <p className="users" data-beat-quest-arm-users={can.length}>{can.length ? <>{can.map((m) => <BeatQuestFace key={beatQuestMemberKey(m)} m={m} size={24} />)}が持てる</> : '今の隊では持てない'}</p>;
+  return <p className="users" data-beat-quest-arm-users={can.length}>{can.length ? <>{can.map((m) => <BeatQuestFace key={beatQuestMemberKey(m)} m={m} size={24} />)}が持てる</> : '今の隊では持てません'}</p>;
 };
 // ── 作る(育てる画面の2枚目) ──
 const BEAT_QUEST_MAT_FROM = Object.freeze({ grass: '第1〜3話の手下', note: '第1〜3話のボス', straw: '第4〜6話の手下', vane: '第4〜6話のボス', stone: '第7〜10話の手下', skin: '第7〜9話のボス', rock: '第10話のボス', shard: 'どの戦いでも' });
@@ -247,7 +247,7 @@ const BeatQuestCraftScreen = ({ story, wide = false, onBack, onTab, onKind = nul
       <div className="bqq-tb" role="group" aria-label="レア度">{['N', 'U', 'R', 'L'].map((r) => { const ok = beatQuestCraftOpen(story, r); return <button key={r} type="button" data-beat-quest-craft-rarity={r} aria-pressed={rarity === r} disabled={!ok} onClick={() => { setRarity(r); setMade(''); setBad(false); }}>{BEAT_QUEST_RARITY_BY_ID[r].name}{ok ? null : <small>第{BEAT_QUEST_CRAFT_OPEN.legend}話<span>で開く</span></small>}</button>; })}{beatQuestUqOn() ? <button type="button" data-beat-quest-craft-rarity="Q" aria-pressed={only} disabled={!beatQuestUqOpen(story)} onClick={() => { setRarity('Q'); setMade(''); setBad(false); }}>専用{beatQuestUqOpen(story) ? null : <small>第{BEAT_QUEST_CRAFT_OPEN.legend}話<span>で開く</span></small>}</button> : null}</div>
       {needs.map((n) => <div key={n.id} className="need" data-beat-quest-craft-need={n.id}>{bqqMatImg(n.id)}<div>{BEAT_QUEST_MATS[n.id] || '強化のかけら'}<small>{BEAT_QUEST_MAT_FROM[n.id]}</small></div><b className={n.have < n.need ? 'ng' : ''}>{n.have}<small> / {n.need}</small></b>{onGo && n.have < n.need && n.id !== 'shard' ? <ChipButton data-beat-quest-craft-go={n.id} onClick={() => onGo(n.id)}>行く</ChipButton> : <span />}</div>)}
       <div className="bd">{only ? <div className="wp uq" aria-label="作る専用武器">{uqs.map((id) => { const x = beatQuestUqMake(id); return <button key={id} type="button" data-beat-quest-craft-uniq={id} aria-pressed={id === uq} onClick={() => { setUq(id); setMade(''); setBad(false); }}><img src={bqgWeaponArt(x)} alt="" draggable={false} /><small>{beatQuestArmItemName(x)}</small></button>; })}</div> : <div className="wp" ref={list} aria-label="作る武器の種類">{all.map((f) => <button key={f} type="button" data-beat-quest-craft-form={f} aria-pressed={f === form} aria-label={beatQuestArmKindName({ form: f })} onClick={() => { setForm(f); setMade(''); setBad(false); }}><img src={bqgWeaponArt({ form: f, rarity: 'U', tier: 1 })} alt="" draggable={false} loading="lazy" /></button>)}</div>}
-        {bad ? <p className="mhqg-warn" role="alert">作れませんでした。もう一度お試しください</p> : null}
+        {bad ? <p className="mhqg-warn" role="alert">作れませんでした。もう一度お試しください。</p> : null}
         <PlateButton data-beat-quest-craft-make disabled={busy || (!!hold && hold === made) || !!lack || full || !st.armOk || !st.farmOk} onClick={() => void go()}>{!st.armOk || !st.farmOk ? '記録を読み込めません' : full ? '持ち物がいっぱい' : lack ? `あと ${(BEAT_QUEST_MATS[lack.id] || 'かけら').replace(/^(割れた|食べかけの)/, '')} ${lack.need - lack.have}つ` : '作る'}</PlateButton></div>
     </div></div>);
 };
@@ -264,7 +264,7 @@ const BeatQuestShareScreen = ({ st, first = '', wide = false, onBack }) => {
       <div className="st"><PlateButton thin aria-label="下げる" disabled={!can || lv <= p.lv + 1} onClick={() => setTo(lv - 1)}>−</PlateButton><b>Lv.{lv}</b><PlateButton thin aria-label="上げる" data-beat-quest-share-up disabled={!can || lv >= p.max} onClick={() => setTo(lv + 1)}>＋</PlateButton><PlateButton thin disabled={!can || lv >= p.max} onClick={() => setTo(p.max)}>最大</PlateButton></div>
       <div className="r"><small>隊で1番高い Lv.{p.top} まで</small><small>使った後 {(st.farm.exp - (can ? cost : 0)).toLocaleString()}</small></div></div>
       <div className="bd"><div className="fc" aria-label="分ける相手">{field.map((x) => { const k = beatQuestMemberKey(x); return <button key={k} type="button" data-beat-quest-share-to={k} aria-pressed={k === id} aria-label={x.name || beatQuestMonName(x.sp)} onClick={() => { setKey(k); setTo(0); setBad(false); }}><BeatQuestFace m={x} size={40} />Lv.{beatQuestLevelOf(x.exp).lv}</button>; })}</div>
-        {!st.farmOk ? <BeatQuestFarmBad st={st} /> : bad ? <p className="mhqg-warn" role="alert">分けられませんでした。もう一度お試しください</p> : null}
+        {!st.farmOk ? <BeatQuestFarmBad st={st} /> : bad ? <p className="mhqg-warn" role="alert">分けられませんでした。もう一度お試しください。</p> : null}
         <PlateButton data-beat-quest-share-go disabled={!can || busy || !st.farmOk} onClick={() => setSure(true)}>{can ? `${cost.toLocaleString()} を分ける` : p.lv >= p.top ? '1番高い Lv' : 'まだ足りない'}</PlateButton></div></div>
     {sure ? <ModalSheet title="経験値を分ける？" onClose={() => setSure(false)} dataProps={{ 'data-beat-quest-share-sure': '' }} footer={<><ModalSheetButton back disabled={busy} onClick={() => setSure(false)}>キャンセル</ModalSheetButton><ModalSheetButton kind="go" data-beat-quest-share-yes disabled={busy} onClick={() => void go()}>分ける</ModalSheetButton></>}><p style={{ margin: 0, fontSize: 13, lineHeight: 1.7 }}>共通経験値 {cost.toLocaleString()} で、{name}が Lv.{lv} になります。分けた経験値は戻せません。</p></ModalSheet> : null}
   </div>);

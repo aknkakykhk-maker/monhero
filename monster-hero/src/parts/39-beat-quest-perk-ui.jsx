@@ -35,7 +35,7 @@ const BeatQuestPerkScreen = ({ st, story, first = '', wide = false, onBack }) =>
   const open = (n) => { setStep(n); setPick(''); setBad(false); if (!n) setListed(true); }, toList = cur && (listed || !left.includes(cur)); // 一覧を見た後は、戻ると一覧へ
   const go = async () => { if (busy) return; setBusy(true); setBad(false); const did = await beatQuestPerkGo(key, cur, id).catch(() => false); setBusy(false); if (!did) { setBad(true); return; } open(left.find((n) => n !== cur) || 0); };
   const at = Math.max(0, Math.min(steps.length - 6, steps.indexOf(cur) - 4)), rail = steps.slice(at, at + 6);
-  const note = !st.farmOk ? <BeatQuestFarmBad st={st} /> : !ok ? <p className="mhqg-warn" role="alert">このモンスターの能力の記録を読み込めません</p> : bad ? <p className="mhqg-warn" role="alert">選べませんでした。もう一度お試しください</p> : null;
+  const note = !st.farmOk ? <BeatQuestFarmBad st={st} /> : !ok ? <p className="mhqg-warn" role="alert">このモンスターの能力の記録を読み込めません</p> : bad ? <p className="mhqg-warn" role="alert">選べませんでした。もう一度お試しください。</p> : null;
   return (<div data-mh-screen data-beat-quest-gear="perk" className="mhqg bqq bqk-s"><BeatQuestGearStyle /><style>{BQQ_CSS + (wide ? BQQ_WIDE_CSS : '') + BQK_CSS + (wide ? BQK_WIDE_CSS : '')}</style>
     <div className="mhqg-hd"><ScreenHead title="節目の能力" onBack={toList ? () => open(0) : onBack} backLabel={toList ? '一覧へ' : '装備へ'} compact right={beatQuestGearHeadRight(null)} /></div>
     <div className="sc"><div className="m"><BeatQuestBody m={m} size={320} /></div><div className="nm">{name}<b>Lv.{lv}</b></div></div>
