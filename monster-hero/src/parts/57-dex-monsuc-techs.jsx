@@ -95,6 +95,7 @@ const DEX_MONSUC_CSS = `
   [data-dex-skill-stage] .dxm-side{grid-column:2;grid-row:3/5;min-height:0;margin-left:-2px;padding-left:2px;overflow-y:auto;overscroll-behavior:contain}
 }
 @media(orientation:landscape) and (min-width:540px) and (max-width:700px){.dxm-tiles button{flex-basis:80px}}
+@media(orientation:landscape) and (min-width:701px){.dxm-tiles small{min-height:42px}}/* 端末の字が大きい時に名前が3行になっても、下の説明を動かさない */
 [data-dex-monsuc-door][data-dex-monsuc-door]{display:block;width:100%;border:2px solid transparent;border-radius:12px;background:${rfStone('#3f5d52', 30, 0, RF_IRON)};box-shadow:0 0 0 1px #0a0d0c,0 3px 0 1px #1d2a25}
 .dxm-door{display:flex;align-items:center;gap:6px;width:100%;min-height:60px;padding:6px 8px;color:#fff6dc;text-align:left}
 .dxm-door>span:first-child{flex:1;min-width:0;font-size:13px;font-weight:900;line-height:1.35}.dxm-door small{display:block;font-size:11px;font-weight:700;color:#ffe9a0}
