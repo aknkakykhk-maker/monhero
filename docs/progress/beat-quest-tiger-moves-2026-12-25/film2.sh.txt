@@ -1,0 +1,1 @@
+cd /tmp/claude-0/s/451919837990/scratchpad/t; printf '%s\n' "$@" | SITE=../site/new xargs -P 4 -I{} sh -c 'a="--tech {}"; [ {} = 無制限バースト ] && a="--arm greatsword:無制限バースト"; node q.js --ally Tiger --steps --size 844x390 --dpr 2 $a --out film 2>&1 | tail -1'
