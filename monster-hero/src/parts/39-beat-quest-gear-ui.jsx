@@ -473,6 +473,10 @@ const BEAT_QUEST_GEAR_CSS = `
 .mhqg-hero .awk i.on{background:#fde047;border-color:#fde047}
 .mhqg-hero .go{position:absolute;right:8px;bottom:8px}
 .mhqg-hero .look{position:absolute;left:8px;bottom:8px;display:flex;gap:8px}
+.mhqg-hero .see{position:absolute;z-index:2;left:8px;top:6px;display:flex;flex-direction:column;align-items:flex-start;gap:4px;max-width:58%}.mhqg-hero .awk~.see{top:46px}
+.mhqg-hero .see small{flex:0 0 100%}.mhqg-hero .see small span{padding:0 6px;border-radius:8px;background:rgba(5,7,15,.8);color:#ebd6b8;font-size:11px;font-weight:700;line-height:18px}
+.mhqg-hero .see .lamp{max-width:104px;white-space:nowrap}.mhqg-hero .see .lamp>*{overflow:hidden;text-overflow:ellipsis}.mhqg-hero .see .lamp i{display:inline-block;box-sizing:border-box;width:12px;height:12px;margin-right:4px;vertical-align:-1.5px;border-radius:50%;background:#17120c;border:2px solid #826441}.mhqg-hero .see .lamp[aria-pressed=true]:not(:disabled) i{background:#fde047;border-color:#fff6c8}.mhqg-hero .see .lamp:disabled{opacity:.55}
+@media(orientation:portrait) and (max-width:340px){.mhqg-hero .see{flex-flow:row wrap}.mhqg-hero:has(>.see) .mon,.mhqg-hero:has(>.see) .mon:has(img[data-wield]){justify-content:flex-end;padding:0 26px 0 0}.mhqg-hero:has(>.see) .type{right:auto;left:92px;top:6px;height:18px;padding:0 6px;line-height:18px;font-size:10px}.mhqg-hero:has(>.see) .type b{margin-left:3px;font-size:11px}}
 .mhqg-hero.a1 .mon > *,.mhqg-hero.a2 .mon > *{filter:drop-shadow(0 0 2px #fde047) drop-shadow(0 0 7px rgba(253,224,71,.75))}
 .mhqg-hero.a2 .bg{filter:brightness(.6) saturate(1)}
 .mhqg-hero.a2::after{content:'';position:absolute;inset:0;pointer-events:none;background:repeating-conic-gradient(from 0deg at 50% 60%,rgba(253,224,71,.16) 0 10deg,transparent 10deg 30deg)}
@@ -967,7 +971,7 @@ const BeatQuestWeaponWindow = ({ cur, list, stats, statsOf, onClose, onForge, on
           <span className="nm">
             {shown ? <small className="r">{r.name}{shown.star > 1 ? '・★' + shown.star : ''}{rank ? <em>装備ランク {rank}</em> : null}</small> : <small>{comparing ? '候補' : '今の武器'}</small>}
             <b>{wName(shown)}</b>
-            {shown ? <small>{beatQuestWeaponSubName(shown)}{form ? '・' + form.name : ''}</small> : <small>{comparing ? '武器を外すと、その子自身の技だけで戦う' : '下の候補から選ぶ'}</small>}
+            {shown ? <small>{beatQuestWeaponSubName(shown)}{form ? '・' + form.name : ''}</small> : <small>{comparing ? '武器を外すと、このモンスター自身の技だけで戦います' : '下の候補から選ぶ'}</small>}
           </span>
         </div>
         {list.length ? <div className="mhqg-story-choices" aria-label="武器の候補">
@@ -976,7 +980,7 @@ const BeatQuestWeaponWindow = ({ cur, list, stats, statsOf, onClose, onForge, on
             <span className="art"><BeatQuestWeaponArt w={w} /></span>
             <span className="label"><b>{wName(w)}</b><small><i>{(BEAT_QUEST_RARITY_BY_ID[w.rarity] || {}).name}</i> ・ {cur && w.uid === cur.uid ? '装備中' : beatQuestWeaponTierRoman(w)}</small></span>
           </button>)}
-        </div> : <p className="mhqg-compare-guide">このマスモンの武器はまだ無い。クエストの戦利品で手に入る</p>}
+        </div> : <p className="mhqg-compare-guide">このモンスターの武器は、まだありません。クエストの戦利品で手に入ります。</p>}
         {comparing ? <>
           <table className="mhqg-compare-table" aria-label="武器による能力の変化">
             <colgroup><col /><col /><col /><col /></colgroup>
@@ -1145,7 +1149,7 @@ const BeatQuestGearForge = ({ st, it, story, onBack }) => {
         </div>}
         <div className="mhqg-forge-info">
         {mode === 'plus' ? <>
-          <div className="mhqg-step"><small>強化</small><span className="num">+{plus}</span>{!can ? null : max ? <span className="to">これ以上は強化できない</span> : <><span>▶</span><span className="to num">+{plus + 1}</span></>}</div>
+          <div className="mhqg-step"><small>強化</small><span className="num">+{plus}</span>{!can ? null : max ? <span className="to">これ以上は強化できません</span> : <><span>▶</span><span className="to num">+{plus + 1}</span></>}</div>
           <div className="mhqg-rows">
             <BeatQuestFlatForgeRows now={now} next={max ? null : next} />
             {armorTier ? <div><span>強化の上限</span><b className="num">+{top}</b></div> : null}
@@ -1153,13 +1157,13 @@ const BeatQuestGearForge = ({ st, it, story, onBack }) => {
               : bqgFlatRows(now, next).length ? null : <div><span>伸びる数字</span><b>なし</b></div>}
           </div>
           {/* 周回の記録が読めない間は強化できないので、成功率と費用は出さない(上の知らせだけ) */}
-          {armorLocked ? null : !can ? <p className="mhqg-warn">この装備は、強化で伸びる数字を持っていない</p> : max || !st.farmOk ? null : ( /* 防具の記録が読めない時は上の知らせだけ(12/17 社長) */
-            <div className="mhqg-rate"><span>成功率</span><b className="num">{`${Math.round(rate * 100)}%`}</b><p>{rate >= 1 ? '失敗しない' : <>失敗しても失うのは<br />かけら {cost} だけ</>}</p></div>
+          {armorLocked ? null : !can ? <p className="mhqg-warn">この装備は、強化で伸びる数字を持っていません</p> : max || !st.farmOk ? null : ( /* 防具の記録が読めない時は上の知らせだけ(12/17 社長) */
+            <div className="mhqg-rate"><span>成功率</span><b className="num">{`${Math.round(rate * 100)}%`}</b><p>{rate >= 1 ? '失敗しません' : <>失敗しても失うのは<br />かけら {cost} だけ</>}</p></div>
           )}
           {can && !max && st.farmOk ? <div className="mhqg-mats">{mat(BQG_SHARD, 'かけら', st.mats.shard, cost)}</div> : null}
-          {can && !max && lack && st.farmOk ? <p className="mhqg-warn">かけらが {cost - st.mats.shard} 足りない(装備を分解するともらえる)</p> : null}
+          {can && !max && lack && st.farmOk ? <p className="mhqg-warn">かけらが {cost - st.mats.shard} 足りません(装備を分解するともらえます)</p> : null}
         </> : mode === 'star' ? <>
-          <div className="mhqg-step"><small>進化</small><span className="num">★{star}</span>{!can ? null : starMax ? <span className="to">これ以上は進化しない</span> : <><span>▶</span><span className="to num">★{star + 1}</span></>}</div>
+          <div className="mhqg-step"><small>進化</small><span className="num">★{star}</span>{!can ? null : starMax ? <span className="to">これ以上は進化できません</span> : <><span>▶</span><span className="to num">★{star + 1}</span></>}</div>
           <div className="mhqg-rows">
             {can && !starMax ? <>
               <BeatQuestFlatForgeRows now={now} next={evNext} />
@@ -1168,20 +1172,20 @@ const BeatQuestGearForge = ({ st, it, story, onBack }) => {
             </> : <div><span>伸びる数字</span><b>{can ? `★${star} が上限` : 'なし'}</b></div>}
           </div>
           {can && !starMax && ecost ? <div className="mhqg-mats">{mat(BQG_STONE, '進化の石', st.mats.stone, ecost.stone)}{mat(BQG_SHARD, 'かけら', st.mats.shard, ecost.shard)}</div> : null}
-          {!can ? <p className="mhqg-warn">この装備は、進化で伸びる数字を持っていない</p> : starMax ? null : plus < top ? <p className="mhqg-warn">+{top} まで強化すると進化できる(いま +{plus})</p> : st.farmOk && !evOk ? <p className="mhqg-warn">素材が足りない(進化の石はボスが落とす)</p> : null}
+          {!can ? <p className="mhqg-warn">この装備は、進化で伸びる数字を持っていません</p> : starMax ? null : plus < top ? <p className="mhqg-warn">+{top} まで強化すると進化できます(いま +{plus})</p> : st.farmOk && !evOk ? <p className="mhqg-warn">素材が足りません(進化の石はボスが落とします)</p> : null}
         </> : mode === 'limit' ? <>
           <div className="mhqg-step"><small>限界突破</small>{it.lb ? <span className="to">済み</span> : <><span>まだ</span><span>▶</span><span className="to">済み</span></>}</div>
           <div className="mhqg-rows"><div><span>刻印の枠</span><b className="num">{it.lb ? '+1' : <>+0<em className="up"> ▶ +1</em></>}</b></div></div>
           {it.lb ? null : fodder ? (
-            <div className="mhqg-pair" data-beat-quest-gear-fodder><BeatQuestGearTile it={{ ...fodder, lock: false }} /><div><small>重ねる装備(同じ物・1回だけ)</small><b>{beatQuestItemName(fodder)}{fodder.plus ? ` +${fodder.plus}` : ''}</b><span className="cost">重ねた装備は消える</span></div></div>
-          ) : <p className="mhqg-warn">同じ装備がもう1つ要る(付けていない・鍵なしの物)</p>}
+            <div className="mhqg-pair" data-beat-quest-gear-fodder><BeatQuestGearTile it={{ ...fodder, lock: false }} /><div><small>重ねる装備(同じ物・1回だけ)</small><b>{beatQuestItemName(fodder)}{fodder.plus ? ` +${fodder.plus}` : ''}</b><span className="cost">重ねた装備は消えます</span></div></div>
+          ) : <p className="mhqg-warn">同じ装備がもう1つ要ります(付けていない・鍵なしの物)</p>}
         </> : mode === 'inherit' ? <>
           <div className="mhqg-recv" data-beat-quest-gear-inherit-to><small>受ける装備の刻印(空き枠 {slotsN - insc.length})</small>
             <p className="mhqg-chips">{insc.map((x) => inscChip(x, { hot: result === 'inherit' && flash.made === x.id }))}{give && giveOk({ id: give }) ? inscChip(donor.insc.find((x) => x.id === give), { hot: true }) : null}{Array.from({ length: Math.max(0, slotsN - insc.length - (give && giveOk({ id: give }) ? 1 : 0)) }, (_, i) => <span key={`e${i}`} className="none">—</span>)}</p></div>
-          {!free ? <p className="mhqg-warn">刻印の空き枠が無い{beatQuestTrialForm() ? '' : '(限界突破で1つ増える)'}</p> : donor ? (
+          {!free ? <p className="mhqg-warn">刻印の空き枠がありません{beatQuestTrialForm() ? '' : '(限界突破で1つ増える)'}</p> : donor ? (
             <div className="mhqg-pair" data-beat-quest-gear-inherit-from><BeatQuestGearTile it={donor} onClick={() => { setDonorUid(''); setGiveId(''); }} /><div><small>渡す装備 ・ 移す刻印を選ぶ</small><b>{beatQuestItemName(donor)}</b>
               <p className="mhqg-chips">{donor.insc.map((x) => { const d = BEAT_QUEST_INSC_BY_ID[x.id]; return <button key={x.id} type="button" data-beat-quest-gear-inherit-insc={x.id} aria-pressed={give === x.id} disabled={!giveOk(x)} onClick={() => setGiveId(x.id)} className="num">{d ? bqgInscFx(x, donor) : ''}</button>; })}</p></div></div>
-          ) : <p className="mhqg-note">渡す装備を選ぶ(刻印を持つ・付けていない・鍵なしの物)</p>}
+          ) : <p className="mhqg-note">渡す装備を選んでください(刻印を持つ・付けていない・鍵なしの物)</p>}
           {free && donor ? <p className="mhqg-warn">渡す装備「{beatQuestItemName(donor)}」は消える</p> : null}
           {free && donor ? <div className="mhqg-mats">{mat(BQG_SHARD, 'かけら', st.mats.shard, inhCost)}</div> : null}
           {free ? <div className="mhqg-list inner fit">{donors.length ? <div className="mhqg-grid">{donors.map((x) => <BeatQuestGearTile key={x.uid} data-beat-quest-gear-uid={x.uid} it={x} on={donorUid === x.uid} onClick={() => { setDonorUid(x.uid); setGiveId(''); }} />)}</div> : <p className="mhqg-none">渡せる装備が無い</p>}</div> : null}
@@ -1191,9 +1195,9 @@ const BeatQuestGearForge = ({ st, it, story, onBack }) => {
             <div className="mhqg-rows pick" data-beat-quest-gear-reroll-rows>
               {insc.map((x) => { const d = BEAT_QUEST_INSC_BY_ID[x.id]; return <button key={x.id} type="button" data-beat-quest-gear-reroll-insc={x.id} aria-pressed={rePick === x.id} className={result === 'reroll' && flash.made === x.id ? 'hot' : ''} onClick={() => { setReId(x.id); setReSure(false); }}><span>{d ? BQG_FX_AIM[d.fx] || bqgStatCaption(d.name) : ''}</span><b className="num">{d ? bqgFxVal(d.fx, beatQuestInscBattlePct(x, it) / 100) : ''}</b></button>; })}
             </div>
-          ) : <p className="mhqg-warn">この装備は刻印を持っていない</p>}
+          ) : <p className="mhqg-warn">この装備は刻印を持っていません</p>}
           {insc.length ? <div className="mhqg-mats">{mat(BQG_SHARD, 'かけら', st.mats.shard, reCost)}</div> : null}
-          {rePick ? <p className="mhqg-warn">選んだ刻印は消え、別の種類が付く(前には戻せない)</p> : null}
+          {rePick ? <p className="mhqg-warn">選んだ刻印は消えて、別の種類が付きます(前には戻せません)</p> : null}
         </>}
         </div>
       </div>
@@ -1275,11 +1279,11 @@ const BeatQuestWeaponForge = ({ st, w, story, onBack, backLabel = '持ち物へ'
             <div><span>攻撃</span><b className="num">+{atk(w)}%{max ? null : <em className="up"> ▶ +{atk({ ...w, plus: plus + 1 })}%</em>}</b></div>
             <div><span>強化の上限</span><b className="num">+{top}</b></div>
           </div>
-          {max || !st.farmOk ? null : <div className="mhqg-rate"><span>成功率</span><b className="num">{`${Math.round(rate * 100)}%`}</b><p>{rate >= 1 ? '失敗しない' : <>失敗しても失うのは<br />かけら {cost} だけ</>}</p></div>}
-          {max ? <p className="mhqg-note">上の段の武器ほど、上限が高い</p> : !st.farmOk ? null : <div className="mhqg-mats">{mat(BQG_SHARD, 'かけら', st.mats.shard, cost)}</div>}
-          {!max && lack && st.farmOk ? <p className="mhqg-warn">かけらが {cost - st.mats.shard} 足りない(装備を分解するともらえる)</p> : null}
+          {max || !st.farmOk ? null : <div className="mhqg-rate"><span>成功率</span><b className="num">{`${Math.round(rate * 100)}%`}</b><p>{rate >= 1 ? '失敗しません' : <>失敗しても失うのは<br />かけら {cost} だけ</>}</p></div>}
+          {max ? <p className="mhqg-note">ランクが高い武器ほど、上限も高くなります</p> : !st.farmOk ? null : <div className="mhqg-mats">{mat(BQG_SHARD, 'かけら', st.mats.shard, cost)}</div>}
+          {!max && lack && st.farmOk ? <p className="mhqg-warn">かけらが {cost - st.mats.shard} 足りません(装備を分解するともらえます)</p> : null}
         </> : <>
-          <div className="mhqg-step"><small>進化</small><span className="num">★{star}</span>{starMax ? <span className="to">これ以上は進化しない</span> : <><span>▶</span><span className="to num">★{star + 1}</span></>}</div>
+          <div className="mhqg-step"><small>進化</small><span className="num">★{star}</span>{starMax ? <span className="to">これ以上は進化できません</span> : <><span>▶</span><span className="to num">★{star + 1}</span></>}</div>
           <div className="mhqg-rows">
             {starMax ? <div><span>伸びる数字</span><b>★{star} が上限</b></div> : <>
               <BeatQuestFlatForgeRows now={beatQuestWeaponFx(w)} next={beatQuestWeaponFx({ ...w, star: star + 1 })} />
@@ -1288,7 +1292,7 @@ const BeatQuestWeaponForge = ({ st, w, story, onBack, backLabel = '持ち物へ'
             </>}
           </div>
           {!starMax && ecost ? <div className="mhqg-mats">{mat(BQG_STONE, '進化の石', st.mats.stone, ecost.stone)}{mat(BQG_SHARD, 'かけら', st.mats.shard, ecost.shard)}</div> : null}
-          {starMax ? null : !max ? <p className="mhqg-warn">+{top} まで強化すると進化できる(いま +{plus})</p> : st.farmOk && !evOk ? <p className="mhqg-warn">素材が足りない(進化の石はボスが落とす)</p> : null}
+          {starMax ? null : !max ? <p className="mhqg-warn">+{top} まで強化すると進化できます(いま +{plus})</p> : st.farmOk && !evOk ? <p className="mhqg-warn">素材が足りません(進化の石はボスが落とします)</p> : null}
         </>}
         </div>
       </div>
@@ -1338,7 +1342,7 @@ const BeatQuestGearFuse = ({ st, onBack }) => {
         <div className="mhqg-line"><small>できる物の部位</small><SegSwitch data-beat-quest-gear-fuse-slot items={slots.map((id) => ({ id, label: slotName(id) }))} value={slot} onChange={setSlot} /></div>
         <div className="mhqg-list inner">
           {pool.length ? <div className="mhqg-grid">{pool.map((it) => <BeatQuestGearTile key={it.uid} data-beat-quest-gear-uid={it.uid} it={it} dim={!picks.includes(it.uid) && picks.length >= need} chk={picks.includes(it.uid)} onClick={() => toggle(it)} />)}</div>
-            : <p className="mhqg-none">入れられる装備が無い(付けている物・鍵のある物は入れられない)</p>}
+            : <p className="mhqg-none">入れられる装備がありません(付けている物・鍵のある物は入れられません)</p>}
         </div>
       </div>
       <div className="mhqg-ft two">
@@ -1600,7 +1604,7 @@ const BeatQuestGearScreen = ({ st: stRaw, story, onBack, onLap = null }) => {
             <div className="mhqg-grid">
               {list.map((it, index) => <BeatQuestGearTile key={it.uid} deferArt={index >= 12 && typeof IntersectionObserver === 'function'} data-beat-quest-gear-item={it.base} data-beat-quest-gear-uid={it.uid} it={it} owner={ownerSp(it.uid)} cmp={salv || mine[slotOf(it)] === it.uid ? 0 : bqgCmp(it, byUid.get(mine[slotOf(it)]))} isNew={!salv && !seen.has(it.uid)} dim={!!salv && !canSalv(it)} chk={!!salv && salv.has(it.uid) && canSalv(it)} onClick={() => { if (salv) { salvToggle(it); return; } setDetail(it.uid); void beatQuestUiPatch({ seen: [it.uid] }); }} />)}
             </div>
-          ) : tab === 'weapon' && allW.length ? null : <p className="mhqg-none">{fCount ? '当てはまる装備が無い' : 'まだ無い。クエストの戦利品で手に入る'}</p>}
+          ) : tab === 'weapon' && allW.length ? null : <p className="mhqg-none">{fCount ? '当てはまる装備がありません' : 'まだありません。クエストの戦利品で手に入ります。'}</p>}
         </div>
         {salv ? (
           <div className="mhqg-ft two" data-beat-quest-gear-salv-ft>
@@ -1689,7 +1693,7 @@ const BeatQuestGearScreen = ({ st: stRaw, story, onBack, onLap = null }) => {
     try {
       const res = await BEAT_QUEST_STORE.equipStory(key, advKey, candidate, change?.owner || '');
       if (res.ok) { setCandidate(undefined); setNotice('装備を変更しました'); }
-      else setNotice(res.reason === 'move' ? '付けている仲間が変わりました。候補を選び直してください' : '装備を保存できませんでした');
+      else setNotice(res.reason === 'move' ? '付けている仲間が変わりました。候補を選び直してください。' : '装備を保存できませんでした');
       if (res.reason === 'move' && !res.ok) setCandidate(undefined);
     } finally { commitGuard.current = false; setCommitBusy(false); }
   };
@@ -1700,7 +1704,7 @@ const BeatQuestGearScreen = ({ st: stRaw, story, onBack, onLap = null }) => {
       {!storyLayout?.ok ? <p role="alert">装備の記録が読めません。記録を守るため変更できません。</p> : <>
         {candidate === undefined ? <>
           <p className="mhqg-compare-guide">今の装備：<b>{advFullName(storyCurrent)}</b></p>
-          <p className="mhqg-compare-guide">比べる装備を選んでください。</p>
+          <p className="mhqg-compare-guide">{storyItems.length ? '比べる装備を選んでください。' : 'この枠の装備は、まだありません。クエストの戦利品で手に入ります。'}</p>
           <div className="mhqg-story-choices" aria-label="比べる候補">
             {storyItems.map((it) => {
               const rarity = bqgRealRarity(it), wearer = advWearers.get(it.uid);
@@ -1757,6 +1761,7 @@ const BeatQuestGearScreen = ({ st: stRaw, story, onBack, onLap = null }) => {
         <p className="type">{(BEAT_QUEST_ELEMENTS[beatQuestMemberStats(m).el] || {}).label || ''}<b className="num">Lv.{stats.lv}</b></p>
         {!pick && armsOn && st.farmOk && st.farm.exp > 0 && !beatQuestStarterLocked(st.starter) ? <><style>{BQQ_SHARE_CSS}</style><PlateButton thin className="bqq-share" data-beat-quest-share-open onClick={() => { setDiff(null); setView('share'); }}>{(BEAT_QUEST_ELEMENTS[beatQuestMemberStats(m).el] || {}).label || ''} Lv.{stats.lv}<small>分ける {st.farm.exp.toLocaleString()}</small></PlateButton></> : null}
         {pick || beatQuestTrialForm() ? null : <BeatQuestAwakePips aw={m.aw || 0} />}
+        {!pick && armsOn && BEAT_QUEST_WIELD.on() && BEAT_QUEST_GRIP.has(m.sp) ? <BeatQuestWieldSeeLamps m={m} name={m.name || beatQuestMonName(m.sp)} /> : null}
         {pick || beatQuestTrialForm() ? null : <ChipButton className="go" data-beat-quest-awake-open onClick={() => { setDiff(null); setView('awake'); }}>覚醒</ChipButton>}
         {/* 名前と染め(r1218-004「名前と染色はビートクエスト内でいつでも変えられる」)。保存はビートクエストの隊の look だけ(本編の mh_masu_mons は書かない) */}
         {pick || typeof beatQuestLookAsk !== 'function' ? null : <div className="look" data-beat-quest-gear-look-row>
@@ -1807,16 +1812,16 @@ const BeatQuestGearScreen = ({ st: stRaw, story, onBack, onLap = null }) => {
             {subCur ? <ChipButton data-beat-quest-gear-sub-off onClick={() => subTo(null, 'n')}>外す</ChipButton> : null}
             <ChipButton onClick={() => { setPick(''); setDiff(null); }}>たたむ</ChipButton></div>
           {subShut ? (
-            <div className="mhqg-now" data-beat-quest-gear-sub-now-shut><b>{subCur ? beatQuestWeaponTierName(subCur.w) : 'なし'}</b><span>この枠は Lv.{BEAT_QUEST_SUB.lv[subIdx]} で開く。開くまでは付けていても効かない</span></div>
+            <div className="mhqg-now" data-beat-quest-gear-sub-now-shut><b>{subCur ? beatQuestWeaponTierName(subCur.w) : 'なし'}</b><span>この枠は Lv.{BEAT_QUEST_SUB.lv[subIdx]} で開きます。開くまでは、付けていても効きません。</span></div>
           ) : subCur ? (
             <div className={`mhqg-now wpn r${subCur.w.rarity}`} data-beat-quest-gear-sub-now><b>{beatQuestWeaponTierName(subCur.w)}<small>{beatQuestWeaponSubName(subCur.w)}</small></b>
               {beatQuestWeaponActiveTechs(subCur.w).length === 2 ? <SegSwitch data-beat-quest-gear-sub-flow items={BEAT_QUEST_SUB.slots.map((f) => { const t = beatQuestSubTech(subCur.w, f); return { id: f, label: `${f === 'u' ? '②' : '①'}${t ? t.name : ''}` }; })} value={subCur.s} onChange={(f) => subTo(subCur.w.uid, f)} /> : null}</div>
-          ) : <div className="mhqg-now"><b>なし</b><span>サブの武器のわざを1つ使える</span></div>}
+          ) : <div className="mhqg-now"><b>なし</b><span>サブの武器の技を1つ使えます</span></div>}
           {subShut ? null : myW.filter((w) => !eq.wpn || w.uid !== eq.wpn.uid).length ? (
             <div className="mhqg-grid">
               {myW.filter((w) => !eq.wpn || w.uid !== eq.wpn.uid).map((w) => <BeatQuestWeaponTile key={w.uid} data-beat-quest-gear-weapon={w.uid} w={w} on={!!subCur && subCur.w.uid === w.uid} onClick={() => subTo(w.uid, subCur ? subCur.s : 'n')} />)}
             </div>
-          ) : <p className="mhqg-none">このモンスターの武器はまだ無い。クエストの戦利品で手に入る</p>}
+          ) : <p className="mhqg-none">このモンスターの武器は、まだありません。クエストの戦利品で手に入ります。</p>}
         </div>
       ) : pick === 'weapon' && gc ? (
         <BeatQuestWeaponWindow key={key} cur={eq.wpn || null} list={myW} stats={stats} onClose={clearPick}
@@ -1831,7 +1836,7 @@ const BeatQuestGearScreen = ({ st: stRaw, story, onBack, onLap = null }) => {
             <ChipButton onClick={() => { setPick(''); setDiff(null); }}>たたむ</ChipButton></div>
           {pick === 'weapon' && eq.wpn ? <div className={`mhqg-now wpn r${eq.wpn.rarity}`}><b>{beatQuestWeaponTierName(eq.wpn)}<small>{beatQuestWeaponSubName(eq.wpn)}</small></b><span className="lean" data-beat-quest-gear-lean>{bqgStatCaption(beatQuestWeaponLeanText(eq.wpn.form))}</span><span>{beatQuestWeaponActiveTechs(eq.wpn).map((t) => t.name).join('・')}</span></div>
             : <div className={`mhqg-now${pickCur ? ` r${pickCur.rarity}` : ''}`}><b>{pickCur ? pickCur.name : 'なし'}</b><span>{pickCur ? bqgStatCaption(pickCur.gain) : '—'}</span><span className="cost">{pickCur && pickCur.cost ? bqgStatCaption(pickCur.cost) : ''}</span></div>}
-          {pick === 'weapon' && eq.wpn && beatQuestWeaponActiveTechs(eq.wpn).length ? <div className="tools"><ChipButton data-beat-quest-gear-tech-set onClick={() => setWeaponTechOpen(true)}>技セット</ChipButton><small>武器の技を選んで戦いに持っていこう</small></div> : null}
+          {pick === 'weapon' && eq.wpn && beatQuestWeaponActiveTechs(eq.wpn).length ? <div className="tools"><ChipButton data-beat-quest-gear-tech-set onClick={() => setWeaponTechOpen(true)}>技セット</ChipButton><small>戦いに持っていく武器の技を選べます</small></div> : null}
           {pick === 'weapon' && gc && myW.length ? (
             <div className="mhqg-grid" data-beat-quest-gear-wield-list>
               {myW.map((w) => <BeatQuestWeaponTile key={w.uid} data-beat-quest-gear-weapon={w.uid} w={w} on={!!eq.wpn && eq.wpn.uid === w.uid} onClick={() => wieldTo(w.uid)} />)}
@@ -1841,7 +1846,7 @@ const BeatQuestGearScreen = ({ st: stRaw, story, onBack, onLap = null }) => {
             <div className="mhqg-grid">
               {pickItems.map((it) => <BeatQuestGearTile key={it.uid} data-beat-quest-gear-item={it.base} it={it} on={mine[pick] === it.uid && !(pick === 'weapon' && eq.wpn)} owner={ownerSp(it.uid) === m.sp && mine[pick] === it.uid ? '' : ownerSp(it.uid)} cmp={mine[pick] === it.uid ? 0 : bqgCmp(it, byUid.get(mine[pick]))} isNew={!seen.has(it.uid)} onClick={() => equip(it.uid)} />)}
             </div>
-          ) : pick === 'weapon' && gc && myW.length ? null : <p className="mhqg-none">この枠の装備はまだ無い。クエストの戦利品で手に入る</p>}
+          ) : pick === 'weapon' && gc && myW.length ? null : <p className="mhqg-none">この枠の装備は、まだありません。クエストの戦利品で手に入ります。</p>}
         </div>
       ) : armsOn ? null : useAdventure ? <div className="mhqg-ft mhqg-equip-hint"><span>防具とアクセサリーの枠を押すと、装備を見比べられます。</span></div> : (
         <div className="mhqg-ft"><PlateButton data-beat-quest-gear-auto disabled={!st.gear.items.length} onClick={() => { before.current = { key, stats }; void (gc ? beatQuestEquipAuto5(key) : beatQuestEquipAuto(key)); }}>おすすめで付ける</PlateButton></div>
