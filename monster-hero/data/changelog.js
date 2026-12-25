@@ -40,6 +40,15 @@
 //                            (公開の印の一覧 RELEASE_FLAGS には登録しない。登録の無い印は、いつも切として扱われる)
 const CHANGELOG = [
   {
+    date: "2026-12-25 19:53", type:'update', group:'success', title:'技のアイコンに、消費ガッツが出ます', status:'new',
+    items:[
+      'モンヒロサクセスの技のアイコンすべての右下に、その技の消費ガッツが出ます。技の表・修行・図鑑の「攻撃アクション」で見られます。',
+      '前から数字が付いていた一部のアイコンに、本当の消費ガッツと違う数字がありました。正しい数字に直しました。',
+      '背景の色を灰色にそろえ、技に関係のない色の玉をなくしました。白っぽくて見づらかった絵も、はっきりしました。',
+      '修行の技の表では、覚える率・「済」・🔒が、アイコンの右上へ移りました。',
+    ],
+  },
+  {
     date: "2026-12-25 16:48", type:'update', group:'other', title:'フレンドの「最近のできごと」が見えます', status:'new', releaseFlag:'friendEvents', helpId:'friends',
     assistantNotice:{ id:'update_notice_friend_events_v1', type:'content', onlyWhen:'friendShow', destination:'FRIENDS_SHOW', buttonLabel:'見せる設定を開く' },
     items:[
