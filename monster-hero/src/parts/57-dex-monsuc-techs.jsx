@@ -52,7 +52,7 @@ const DEX_MONSUC_CSS = `
 .dxm-line button[aria-pressed=true]{background:${rfStone('#4a6b5e', 30)};box-shadow:0 0 0 1.5px #0a0d0c,0 3px 0 1.5px #3b2a12}.dxm-line button:active{transform:translateY(2px)}
 .dxm-card{flex:none;min-width:0;padding:0 2px}
 .dxm-pic{position:relative;width:64px;height:64px;border-radius:12px;overflow:hidden;border:2px solid var(--kc);background:#0f1f1a}.dxm-pic .tg-img{width:100%;height:100%;display:block;object-fit:cover}
-.dxm-name{font-size:20px;line-height:1.15;font-weight:900;color:#fff6dc;word-break:keep-all}.dxm-w{display:inline-block;white-space:nowrap}.dxm-name.long{font-size:16px}
+.dxm-name{font-size:20px;line-height:1.15;font-weight:900;color:#fff6dc;word-break:keep-all}.dxm-w{display:inline-block;vertical-align:top;white-space:nowrap}/* top: 書体がちがっても行の高さを変えない */.dxm-name.long{font-size:16px}
 .dxm-meta{margin-top:4px;font-size:11px;line-height:1.35;font-weight:700;color:#d9e4dc}.dxm-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px;min-height:24px}.dxm-head>b{flex:none;font-size:13px;font-weight:900;color:var(--kc)}
 .dxm-gr{display:grid;grid-template-columns:4.4fr 3.4fr 6fr 6fr 5.2fr;margin-top:8px;padding:6px 0;border-block:1px solid #a98a4e88}
 .dxm-gr>span{display:flex;flex-direction:column;align-items:center;gap:3px;min-width:0;font-size:10px;font-weight:700;line-height:1;color:#c9d6cd;white-space:nowrap}.dxm-gr>span+span{border-left:1px solid #a98a4e55}
