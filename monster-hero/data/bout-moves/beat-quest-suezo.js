@@ -19,7 +19,7 @@
       const put = (n, w9, h9, f) => { P[n] = msxFxCanvas(Math.round(w9), Math.round(h9), (x) => { x.imageSmoothingQuality = 'high'; f(x); }); T[`bqs${n}`] = [Math.round(w9), Math.round(h9), (x) => x.drawImage(P[n], 0, 0)]; };
       const face = (x, v) => { x.scale(Z, Z); x.translate(-BOX[0], -BOX[1]); kit(x).suezo(o, 512, FOOT, HEAD, { ...v, noTail: true }); };
       for (const n of Object.keys(FACE)) { const up = 115.5 * (FACE[n].open || 0) /* 口をあけた分、頭が上がる(39-beat-quest-combo-r-suezo.jsx と同じ) */; put(`F_${n}`, BOX[2] * Z, BOX[3] * Z, (x) => face(x, FACE[n])); put(`U_${n}`, BOX[2] * Z, BOX[3] * Z, (x) => { x.save(); x.scale(Z, Z); x.translate(-BOX[0], -BOX[1] - up); x.beginPath(); x.moveTo(200, 150); LIP.forEach((p) => x.lineTo(...p)); x.lineTo(830, 150); x.closePath(); x.restore(); x.clip(); face(x, FACE[n]); }); }
-      RIG.K = beatQuestGripKid('Suezo', 'sword'); const lg = beatQuestGripTailArt(im, RIG.K, 0.8); put('TailL', lg.cv.width, lg.cv.height, (x) => x.drawImage(lg.cv, 0, 0)); // 技の間の長いしっぽ(武器を持つ時と同じ絵)
+      RIG.K = beatQuestGripKid('Suezo', 'sword'); { const K9 = RIG.K; T.bqsTailL = [Math.ceil((K9.len * (1 + K9.cp) + 10) * 0.8), Math.ceil(K9.side * 1.6), (x) => x.drawImage(beatQuestGripTailArt(im, K9, 0.8).cv, 0, 0)]; } // 技の間の長いしっぽ(武器を持つ時と同じ絵)。使う技(しっぽアタック)の時だけ塗る
       const t = X.rig(o, 'Suezo', 'im').find((p) => p.n === 'tail'); RIG.tail = t.b; put('Tail', t.b[2] * Z, t.b[3] * Z, (x) => x.drawImage(t.cv, 0, 0, t.b[2] * Z, t.b[3] * Z));
       // キッスの顔: 目をとじ、口のあった所を体の色でうめて、すぼめた口は別の1枚(のばして動かす)
       const px = P.F_shut.getContext('2d', { willReadFrequently: true }), at9 = (X9, Y9) => { const v = px.getImageData(Math.round((X9 - BOX[0]) * Z), Math.round((Y9 - BOX[1]) * Z), 1, 1).data; return `rgb(${v[0]},${v[1]},${v[2]})`; };

@@ -72,17 +72,17 @@ const beatQuestGripTube = (x, P0, w, C, o = {}) => {
 //   明るい所 → 黄 → 橙 と、曲がりにそって回りこむかげ。下のふちに照り返し・上にひとすじのつや。太さは、根もとが太く、先の手前で細く、丸い先でふくらむ。頭のかげは、根もとだけにぼかす
 const beatQuestGripTailArt = (im, K, k) => {
   const z = (im.naturalWidth || im.width) / K.iw, g0 = beatQuestWieldCv(4, 4).getContext('2d', { willReadFrequently: true }), px = ([x, y]) => { g0.clearRect(0, 0, 4, 4); g0.drawImage(im, (x - 2) * z, (y - 2) * z, 4 * z, 4 * z, 0, 0, 1, 1); return [...g0.getImageData(0, 0, 1, 1).data].slice(0, 3); }, C = { base: px(K.c.base), hi: px(K.c.hi), lo: px(K.c.lo), ln: beatQuestGripDark(im, K.c.ln, K.iw) }, pic = (x) => x.drawImage(im, 0, 0, K.iw, K.iw * (im.naturalHeight || im.height) / (im.naturalWidth || im.width));
-  const d = K.side, w = Math.ceil(K.len * k), w2 = Math.ceil((K.len * (1 + K.cp) + 10) * k), h = Math.ceil(d * 2 * k), at = K.y1 - K.cap[1], E = K.len - at, S0 = K.cut - K.T[1] - 22, st = (v, a, b) => beatQuestGripEase((v - a) / (b - a)), mix = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t), deep = mix(C.lo, C.ln, 0.30), lit = mix(C.hi, [255, 255, 255], 0.55), warm = mix(C.base, C.lo, 0.42);
+  const d = K.side, w = Math.ceil(K.len * k), w2 = Math.ceil((K.len * (1 + K.cp) + 10) * k), h = Math.ceil(d * 2 * k), at = K.y1 - K.cap[1], E = K.len - at, S0 = K.cut - K.T[1] - 22, st = (v, a, b) => beatQuestGripEase((v - a) / (b - a)), mix = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t), deep = mix(C.lo, C.ln, 0.30), lit = mix(C.hi, [255, 255, 255], 0.55), warm = mix(C.base, C.lo, 0.42), dim = mix(C.lo, C.ln, 0.18);
   const cv = beatQuestWieldCv(w2, h, (x) => {
-    const D = x.createImageData(w, h), A = D.data;
+    const D = x.createImageData(w, h), A = D.data, c = [0, 0, 0], on = (q, t) => { if (t > 0.002) for (let m = 0; m < 3; m++) c[m] += (q[m] - c[m]) * t; }; // 1画素ごとに配列を作らない(技の用意が遅くなる)
     for (let i = 0; i < w; i++) {
       const s = i / k, u = Math.max(0, Math.min(1, (s - S0) / (E - S0))), half = 46 + 36 * (1 - beatQuestGripEase(u * 0.94)) ** 1.25 + 7 * st(s, E - 44, E + 2); if (s > E + 12) break;
       for (let j = 0; j < h; j++) {
         const v = j / k - d, e = half - Math.abs(v), n = (Math.max(0, Math.min(1, e * k + 0.5))); if (n <= 0) continue;
-        const t = v / half, lw = t < 0 ? 2.6 + 1.6 * (1 - u) : 4.2 + 2.2 * Math.sin(Math.PI * Math.min(1, u + 0.12)); let c = mix(C.base, C.hi, 0.75 * (1 - st(t, -0.80, -0.05))); c = mix(c, warm, st(t, -0.05, 0.42)); c = mix(c, C.lo, st(t, 0.34, 0.72)); c = mix(c, deep, st(t, 0.66, 0.90) * 0.8); c = mix(c, warm, 0.62 * Math.exp(-(((t - 0.90) / 0.05) ** 2))); /* 照り返し */ c = mix(c, C.lo, 0.75 * (1 - st(t, -0.98, -0.80)));
-        const g = Math.exp(-(((t + 0.44 - 0.10 * u) / 0.13) ** 2)) * st(u, 0.24, 0.42) * (1 - st(u, 0.74, 0.92)); c = mix(c, lit, 0.92 * st(g, 0.25, 0.75)); /* つや */
-        const sh = 1 - st(s + 9 * t * t - (K.cut - K.T[1]), -6, 62); c = mix(c, mix(C.lo, C.ln, 0.18), 0.78 * sh); /* 頭のかげ */ const cr = 1 - st(E - 7 * (1 - (v / 53) ** 2) + 4 - s, 0, 20); c = mix(c, C.lo, 0.6 * cr); /* 丸い先のすぐ手前のかげ */
-        c = mix(c, C.ln, Math.max(0, Math.min(1, (lw - e) * k + 0.5))); const o = (j * w + i) * 4; A[o] = c[0]; A[o + 1] = c[1]; A[o + 2] = c[2]; A[o + 3] = 255 * n;
+        const t = v / half, lw = t < 0 ? 2.6 + 1.6 * (1 - u) : 4.2 + 2.2 * Math.sin(Math.PI * Math.min(1, u + 0.12)); c[0] = C.base[0]; c[1] = C.base[1]; c[2] = C.base[2]; on(C.hi, 0.75 * (1 - st(t, -0.80, -0.05))); on(warm, st(t, -0.05, 0.42)); on(C.lo, st(t, 0.34, 0.72)); on(deep, st(t, 0.66, 0.90) * 0.8); on(warm, 0.62 * Math.exp(-(((t - 0.90) / 0.05) ** 2))); /* 照り返し */ on(C.lo, 0.75 * (1 - st(t, -0.98, -0.80)));
+        const g = Math.exp(-(((t + 0.44 - 0.10 * u) / 0.13) ** 2)) * st(u, 0.24, 0.42) * (1 - st(u, 0.74, 0.92)); on(lit, 0.92 * st(g, 0.25, 0.75)); /* つや */
+        const sh = 1 - st(s + 9 * t * t - (K.cut - K.T[1]), -6, 62); on(dim, 0.78 * sh); /* 頭のかげ */ const cr = 1 - st(E - 7 * (1 - (v / 53) ** 2) + 4 - s, 0, 20); on(C.lo, 0.6 * cr); /* 丸い先のすぐ手前のかげ */
+        on(C.ln, Math.max(0, Math.min(1, (lw - e) * k + 0.5))); const o = (j * w + i) * 4; A[o] = c[0]; A[o + 1] = c[1]; A[o + 2] = c[2]; A[o + 3] = 255 * n;
       }
     }
     x.putImageData(D, 0, 0);
