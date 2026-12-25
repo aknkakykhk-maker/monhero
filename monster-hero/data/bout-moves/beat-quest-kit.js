@@ -7,16 +7,16 @@ const BQ_FX_KIT = (() => {
   const H = msxFxRnd, TAU = MSX_FX_TAU, T = MSX_FX_TEX, STOP = 80;
   const pow = (k, w, h, f) => [w, h, (x) => { const v = beatQuestPowerPic(k); if (!v) return; x.imageSmoothingQuality = 'high'; x.drawImage(v.im, ...v.r, 0, 0, w, h); if (f) f(x, v, w, h); }];
   const put = (n, k, w, h) => { T[n] = pow(k, w, h); return n; }, list = (n, f) => Array.from({ length: n }, (_, i) => f(i)), G = {};
-  for (const s of ['', 'V', 'B']) { G[`star${s}`] = [put(`bkStar${s}`, `pwStar${s}`, 270, 270)]; G[`ring${s}`] = [put(`bkRing${s}`, `pwShock${s}`, 260, 260)]; }
-  G.dust = list(8, (i) => put(`bkDust${i}`, `pwDust${i}`, 212, 87)); G.rock = list(4, (i) => put(`bkRock${i}`, `pwRock${i}`, 66, 66));
-  for (const s of ['Y', 'V']) { G[`bolt${s}`] = list(3, (i) => put(`bkBolt${s}${i}`, `pwBolt${s}${i}`, ...(s === 'Y' ? [186, 398] : [148, 318]))); G[`arc${s}`] = list(3, (i) => put(`bkArc${s}${i}`, `pwArc${s}${i}`, 86, 220)); G[`crawl${s}`] = list(3, (i) => put(`bkCrawl${s}${i}`, `pwCrawl${s}${i}`, 270, 95)); }
+  for (const s of ['', 'V', 'B']) { G[`star${s}`] = [put(`bkStar${s}`, `pwStar${s}`, 236, 236)]; G[`ring${s}`] = [put(`bkRing${s}`, `pwShock${s}`, 236, 236)]; }
+  G.dust = list(8, (i) => put(`bkDust${i}`, `pwDust${i}`, 188, 77)); G.rock = list(4, (i) => put(`bkRock${i}`, `pwRock${i}`, 66, 66));
+  for (const s of ['Y', 'V']) { G[`bolt${s}`] = list(3, (i) => put(`bkBolt${s}${i}`, `pwBolt${s}${i}`, ...(s === 'Y' ? [172, 368] : [148, 318]))); G[`arc${s}`] = list(3, (i) => put(`bkArc${s}${i}`, `pwArc${s}${i}`, 86, 220)); G[`crawl${s}`] = list(3, (i) => put(`bkCrawl${s}${i}`, `pwCrawl${s}${i}`, 270, 95)); }
   G.shard = list(15, (i) => put(`bkShard${i}`, `pwShardB${i}`, 76, 76)); G.crack = list(3, (i) => put(`bkCrack${i}`, `pwCrackB${i}`, 230, 230));
   const need = (...a) => a.flatMap((k) => G[k] || [k]), WHOLE = [0, 0, 1, 1];
   // 絵1枚。傾けても継ぎ目に穴があかないように、升目に分けずに塗る
   const pic = (c, k, x, y, w, h, a = 1, r = 0, sx = 1, sy = 1, tint = '') => { if (a <= 0.01 || w < 1 || h < 1) return; c.save(); c.a *= Math.min(1, a); c.tint = msxFxTint(tint); c.translate(x, y); if (r) c.rotate(r); if (sx !== 1 || sy !== 1) c.scale(sx, sy); c.img(k, -w / 2, -h / 2, w, h, WHOLE); c.restore(); c.tint = 0; };
   const msOf = (S, q, m = 0) => (m ? q - m : S.nowR), live = (S) => S.res === 'hit' && !S.fin;
   // その子の姿勢1つ。(x, y) = 足もと。run0〜3 は 400×330、ほかの姿勢は 480×420 のうち、体のある所(box)だけ。焼くのは 39-beat-quest-bout.jsx の BEAT_QUEST_RUN_POSES
-  const isRun = (n) => /^run\d$/.test(n), boxOf = (n) => (beatQuestPowerPic(n) || {}).box || [0, 0, 480, 420], SHRINK = 0.86;
+  const isRun = (n) => /^run\d$/.test(n), boxOf = (n) => (beatQuestPowerPic(n) || {}).box || [0, 0, 480, 420], SHRINK = 0.8;
   const POSE = (n) => { const k = `bkP_${n}`; if (T[k]) return k; T[k] = isRun(n) ? pow(n, 340, 281) : []; if (!isRun(n)) { for (const i of [0, 1]) Object.defineProperty(T[k], i, { get: () => Math.round(boxOf(n)[i + 2] * SHRINK) }); T[k][2] = (x) => { const v = beatQuestPowerPic(n); if (v) { x.imageSmoothingQuality = 'high'; x.drawImage(v.im, ...v.r, 0, 0, T[k][0], T[k][1]); } }; } return k; };
   const body = (c, S, n, x, y, { r = 0, sx = 1, sy = 1, a = 1, tint = '', z = 1, spin = 0, w = null } = {}) => { if (a <= 0.01) return; const k = S.ah * z / 280, up = S.ah * z * 0.42, [bx, by, W, h] = isRun(n) ? [0, 0, 400, 330] : boxOf(n), [px, py] = isRun(n) ? [205, 312] : [230, 390]; c.save(); c.a *= a; c.tint = msxFxTint(tint); c.translate(x, y - up); c.rotate((r + spin * TAU) * S.d); c.scale((S.d > 0 ? 1 : -1) * k * sx, k * sy); c.img(`bkP_${n}`, bx - px, 280 * 0.42 - py + by, W, h, WHOLE); const P = beatQuestPowerPic(n), H9 = BEAT_QUEST_HOLD.of(S); if (P && P.hm && H9 && H9.tech) { /* 口の武器 */ c.translate(-px, 280 * 0.42 - py); H9.head(c, P, w); } c.restore(); c.tint = 0; };
   // 体の道すじ。行 = [時刻, 姿勢, x, 地面からの高さ, 傾き, 横, 縦, つなぎ(i 速く・o 遅く・l 同じ・無し なめらか)、回る数]。姿勢は、その行から次の行まで
@@ -26,7 +26,7 @@ const BQ_FX_KIT = (() => {
   // まわりを一瞬暗くする(光だけが主役になる)
   const dim = (c, S, a, col = '#160a26') => { if (a > 0.01) msxPic(c, 'white', (S.ax + S.tx) / 2, S.G - S.H * 0.3, S.H * 2.2, a, 0, 2, 1, col); };
   // 当たりの星: 止まっている間いっぱいに見せ、そのあと広がって消える。体の奥に置くと、体の形がくっきり見える。k = '' 橙・'V' 紫・'B' 水色
-  const star = (c, x, y, z, ms, { k = '', r = 0.3, n = 7, col = { '': '#ff9a2e', V: '#8a74ff', B: '#59b8ff' }[k], glow = 1 } = {}) => { if (ms < 0 || ms > 300) return; const e = Math.max(0, ms - STOP), f = 1 - msxPr(e, 0, 210); if (glow) { c.add = 1; msxPic(c, 'orb', x, y, z * 1.9, f * 0.7 * glow, 0, 1, 1, col); c.add = 0; } for (let i = 0; i < n; i++) { const o = 0.26 + 0.55 * (1 - f); msxNeedle(c, x, y, i / n * TAU + H(i + r * 9) * 0.5 + r, z * (o + 0.1 * H(i * 3)), z * (o + 0.40 + 0.42 * H(i * 7 + r)), z * 0.026, f, col); } pic(c, `bkStar${k}`, x, y, z * (1.25 + 0.12 * Math.min(1, ms / STOP) + 0.5 * (1 - f)), z * (1.25 + 0.12 * Math.min(1, ms / STOP) + 0.5 * (1 - f)), Math.pow(f, 1.4), r); };
+  const star = (c, x, y, z, ms, { k = '', r = 0.3, n = 7, col = { '': '#ff9a2e', V: '#8a74ff', B: '#59b8ff' }[k], glow = 1 } = {}) => { if (ms < 0 || ms > 300) return; const e = Math.max(0, ms - STOP), f = 1 - msxPr(e, 0, 210); if (glow) { c.add = 1; msxPic(c, 'orb', x, y, z * 1.9, f * 0.7 * glow, 0, 1, 1, col); c.add = 0; } for (let i = 0; i < n; i++) { const o = 0.10 + 0.5 * (1 - f); msxNeedle(c, x, y, i / n * TAU + H(i + r * 9) * 0.5 + r, z * o, z * (o + 0.52 + 0.36 * H(i * 7 + r)), z * 0.024, f, col); } pic(c, `bkStar${k}`, x, y, z * (1.25 + 0.12 * Math.min(1, ms / STOP) + 0.5 * (1 - f)), z * (1.25 + 0.12 * Math.min(1, ms / STOP) + 0.5 * (1 - f)), Math.pow(f, 1.4), r); };
   // 当たった所の、小さく強い芯(体の手前に置く)
   const core = (c, x, y, z, ms, { k = '', r = 1 } = {}) => { const f = 1 - msxPr(ms, 55, 90); if (ms >= 0 && f > 0) pic(c, `bkStar${k}`, x, y, z, z, f, r); };
   // 衝撃の輪。flat = つぶす割合(1 = まる・0.35 = 立った輪)/ an = 進む向きに傾ける
