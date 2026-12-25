@@ -52,7 +52,7 @@ function fresh(rows={},fault=null, hosted=false) {
     },
   };
   const window = hosted ? {storage:{get:async k=>({value:localStorage.getItem(k)}),set:async(k,v)=>localStorage.setItem(k,v)},localStorage:{getItem(){throw Error('must not fall back');},setItem(){throw Error('must not fall back');}}} : {localStorage};
-  const block={write:false}, context=vm.createContext({window,block,console});
+  const block={write:false}, context=vm.createContext({window,block,console,__mhBeatQuestFull:true});
   prog.runInContext(context);
   return {...context.z,context, values,events,snaps,block, physical, inject(k,v){physical.set(k,JSON.stringify(v));}};
 }

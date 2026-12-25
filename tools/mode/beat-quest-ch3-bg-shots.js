@@ -46,7 +46,7 @@ fs.mkdirSync(OUT, { recursive: true });
     const page = await ctx.newPage();
     page.on('pageerror', (e) => errors.push(`${W}x${H} ${String(e).slice(0, 160)}`));
     await page.route(/supabase\.co|functions\/v1/, (r) => r.fulfill({ status: 200, contentType: 'application/json', body: '[]' }));
-    await page.addInitScript(() => {
+    await page.addInitScript(() => { window.__mhBeatQuestFull = true; }); await page.addInitScript(() => {
       if (sessionStorage.getItem('mh_check_seeded')) return;
       const put = (k, v) => localStorage.setItem(k, JSON.stringify(v));
       put('mh_breeder_name', '検査ブリーダー'); put('mh_breeder_icon', 'Mocchi'); put('mh_onboarded', true); put('mh_tutorial_seen_v1', true);
