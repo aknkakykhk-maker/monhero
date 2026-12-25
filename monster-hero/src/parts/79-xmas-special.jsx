@@ -926,7 +926,7 @@ const xmasSpecialScore = {
   4:[[0,'silence'],[9,'original_prep'],[45,'silence'],[84,'original_home'],[153,'silence'],[238,'original_title'],[257,'silence',1],[263,'original_title'],[284,'silence'],[310,'original_title'],[324,'silence',1]],
   5:[[0,'silence'],[71,'original_prep'],[81,'original_home'],[91,'silence',1],[226,'original_prep'],[283,'silence'],[353,'original_home'],[368,'silence']],
   6:[[0,'original_prep'],[51,'original_home'],[82,'silence'],[105,'original_prep'],[144,'silence'],[151,'original_home'],[193,'original_prep'],[259,'original_home'],[280,'silence'],[295,'melo_sparkling_pink_overture'],[318,'original_prep'],[380,'silence'],[423,'melo_sparkling_pink_overture']],
-  7:[[0,'melo_sparkling_pink_overture'],[19,'silence'],[29,'original_prep'],[60,'silence'],[122,'original_title'],[156,'silence']],
+  7:[[0,'melo_sparkling_pink_overture'],[19,'silence'],[29,'original_prep'],[60,'silence'],[122,'melo_dear_santa_short'],[156,'silence']],
   8:[[0,'silence'],[32,'original_home'],[59,'silence'],[105,'original_prep'],[117,'silence'],[216,'original_home'],[231,'silence'],[290,'melo_erfolg_piano'],[304,'silence']],
   9:[[0,'silence'],[125,'original_prep'],[151,'silence'],[211,'senjou_no_shippuu'],[240,'silence',1],[293,'original_battle'],[319,'silence'],[324,'close_to_your_heart_alt']],
   10:[[0,'silence'],[20,'original_battle'],[57,'silence'],[81,'senjou_no_shippuu'],[165,'silence',1],[195,'original_battle'],[212,'silence'],[275,'senjou_no_shippuu'],[290,'silence',1]],
@@ -959,14 +959,16 @@ const xmasSpecialBgmTune = {
   original_battle:[-2.7], original_boss:[-2.7,.33], ichika_boss:[-5.8], senjou_no_shippuu:[-5.6],
   original_fusion:[-.6], original_profile:[-.6], close_to_your_heart_alt:[-5.6],
   melo_sparkling_pink_overture:[-6,.1], melo_seasons_of_a_little_plaza:[-5.7,.14],
-  melo_erfolg:[-6,2.07], melo_erfolg_piano:[-4,2.08], melo_hopes_and_dreams:[-6,2.04]
+  melo_erfolg:[-6,2.07], melo_erfolg_piano:[-4,2.08], melo_hopes_and_dreams:[-6,2.04],
+  // 第7話の歌の本番だけ。輪にせず 2.2秒から75秒までを1回流す(3つ目の決めは 14-audio.jsx の onceOf)。静かな出だし(11.7秒まで)は暖炉の音に隠れるので上げる
+  melo_dear_santa_short:[-5.8,2.2,{end:75,fade:4,out:2.5,under:20,lift:[12,10.4,11.7]}]
 };
 // 曲を途中で大きくしていく所: 話ごとの [段落, 曲の大きさに足す dB]。0 で元の大きさ。1段落で変えるのは 3dB まで(いきなり大きくしない)。
 // 第12話: 声が遠くから聞こえ始める120で小さく入り、光の輪に花が咲く133で元の大きさになる
 const xmasSpecialSwell = {
   12:[[120,-6],[128,-4],[131,-2],[133,0]]
 };
-const xmasSpecialUnderDb = 8; // 曲と、その下に敷く場所の音との差
+const xmasSpecialUnderDb = 8; // 曲と、その下に敷く場所の音との差(歌の本番だけは、曲の決めの under)
 function xmasSpecialCueAt(table,i) {
   let cue;
   for (const row of table || []) {
@@ -1054,11 +1056,11 @@ function useXmasSpecialSound(reading,se,chapter,i,onSpecialBgm) {
   React.useLayoutEffect(()=>()=>{ onSpecialBgm?.(null); },[onSpecialBgm]);
   // 曲の途中の大きさ。上で App が曲ごとの決めを渡した後に、この段落の分を足して渡し直す(鳴っている曲は 0.4秒でなめらかに変わる)
   const swell=reading && xmasSpecialCueAt(xmasSpecialSwell[episode],i)[1] || 0, tune=xmasSpecialBgmTune[bgm];
-  React.useLayoutEffect(()=>{ Audio_.setBgmScene(swell && tune?{...xmasSpecialBgmTune,[bgm]:[tune[0]+swell,tune[1]]}:xmasSpecialBgmTune); },[bgm,swell]);
+  React.useLayoutEffect(()=>{ Audio_.setBgmScene(swell && tune?{...xmasSpecialBgmTune,[bgm]:[tune[0]+swell,...tune.slice(1)]}:xmasSpecialBgmTune); },[bgm,swell]);
   // 次に鳴る曲は先に読んでおき、替わる段落で待たせない。
   useEffect(()=>{ if (next) Audio_.preloadBGM(next); },[next]);
   // 曲の下では、場所の音を曲より小さくする。
-  useEffect(()=>{ Audio_.setAmbientUnder(bgm==='silence'?null:xmasSpecialUnderDb); },[bgm]);
+  useEffect(()=>{ Audio_.setAmbientUnder(bgm==='silence'?null:tune?.[2]?.under || xmasSpecialUnderDb); },[bgm]);
   useEffect(()=>()=>{ Audio_.setAmbientUnder(null); void Audio_.nvAmbient('none'); },[]);
   // 紙送りの連打で環境音を何層も開かない。場所が替わる時は、前の音を残したまま次の音へつなぐ。
   useEffect(()=>{
