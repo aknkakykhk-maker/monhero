@@ -78,12 +78,14 @@ const FINGERS = () => {
   for (let i = 0; i < 12 && await page.evaluate(() => { const b = [...document.querySelectorAll('[data-event-story] button')].find((x) => /^スキップ/.test((x.innerText || '').trim())), any = document.querySelector('[data-event-story]'); if (b) b.click(); return !!any; }); i++) await page.waitForTimeout(400);
   const tech = await page.evaluate(async ([ep, rank, tier, foeRank, first, ch]) => {
     let exp = 0; while (beatQuestLevelOf(exp).lv < ep) exp += 5; // 推奨 Lv ちょうど(Lv の差で段が動かないように・r1223-894)
-    const members = [{ sp: 'Mocchi', exp }], boss = beatQuestStoryBossOf(ep), b = beatQuestTurnStart({ party: { members }, boss: { ...boss, ...(first ? { songId: first } : {}) }, tier, equip: null, progression: true });
+    const members = [{ sp: 'Mocchi', exp }], boss = beatQuestStoryBossOf(ep), b = beatQuestTurnStart({ party: { members }, boss: { ...boss, ...(first ? { songId: first } : {}) }, tier, equip: null, progression: true, ch });
     b.run = { step: 2, foes: beatQuestRunPlan({ party: { members }, boss, seed: 11 }), exp: 0, bossDealt: 0, ended: false, gained: 0, seed: 11, story: ep, ch };
-    b.foe.hp = b.foe.hpMax = 9e6; b.members.forEach((m) => { m.hp = m.hpMax = 9e5; m.guts = 999; m.speed = 999; });
+    b.foe.hp = b.foe.hpMax = 9e6; { const m = b.members[0], q = beatQuestDanStory(b).ratio; m.speed = 999; m.hp = m.hpMax = Math.round(m.hpMax / (q * q)); for (let i = 0; i < 6; i++) { const w = beatQuestDanStory(b).ratio; m.hp = m.hpMax = Math.round(m.hpMax / (w * w)); } m.guts = 999; } // 総合力を推奨と同じにする(強さの差で段が動かないように・r1223-895)
     const t = beatQuestTechsOf('Mocchi').find((x) => beatQuestTechRank(x) === rank && beatQuestTechSort(x) === 'atk'); b.members[0].techs = [t.id]; b.queue = [...b.queue].sort((p, q) => ((q.who === 'ally') - (p.who === 'ally')) * (foeRank ? -1 : 1));
-    if (foeRank) { const f = beatQuestTechsOf(b.foe.sp).find((x) => beatQuestTechRank(x) === foeRank && beatQuestTechSort(x) === 'atk'); if (!f) throw new Error(`この敵にランク${foeRank}の技が無い`); b.foe.techs = [f.id]; b.foe.speed = 9999; }
-    BEAT_QUEST_BOSS_SEEN.key = `11|2|0`; await BEAT_QUEST_STORE.update(() => ({ battle: b })); return foeRank ? `敵の ${beatQuestFoeTechNow(b).name}` : t.name;
+    if (foeRank) { // 第1章の敵の技の組から、そのランクの技を1つ(決め技なら決め技として出す)。組の無い敵は種族の表から
+      const S = b.foe.set, all = S ? [...new Set([...S.n, ...S.best])].filter((id) => S.rows[id][0] === foeRank) : [], id = all[0] || (beatQuestTechsOf(b.foe.sp).find((x) => beatQuestTechRank(x) === foeRank && beatQuestTechSort(x) === 'atk') || {}).id; if (!id) throw new Error(`この敵にランク${foeRank}の技が無い`);
+      b.foe.techs = [id]; b.foe.speed = 9999; if (S) { const best = !S.n.includes(id); b.foe.set = { ...S, n: best ? S.n : [id], best: best ? [id] : [] }; window.__best = best; if (best) b.round = 4; } }
+    BEAT_QUEST_BOSS_SEEN.key = `11|2|0`; await BEAT_QUEST_STORE.update(() => ({ battle: b })); const now = foeRank ? beatQuestFoeTechNow(b) : t; return `${foeRank ? '敵の ' : ''}${now.name}(ランク${beatQuestTechRank(now)}・段 ${beatQuestTechDan(now, tier, beatQuestDanStory(b), !!foeRank)}・総合力の比 ${beatQuestDanStory(b).ratio.toFixed(2)})`;
   }, [EP, RANK, TIER, FOE, FIRST, CH]);
   await page.evaluate(FINGERS);
   const cdp = await page.context().newCDPSession(page), frames = []; let rec = false;
@@ -94,7 +96,7 @@ const FINGERS = () => {
   for (let n = 0; n < TURNS; n++) {
     await ready(); await page.waitForTimeout(1500);
     const want = n ? SONGS[n - 1] : FIRST; if (want && await page.evaluate(() => typeof BEAT_QUEST_DRAW !== 'undefined')) { await page.evaluate(([id, k0]) => { const b = BEAT_QUEST_STORE.get().battle, k = k0 >= 0 ? k0 : Math.floor(Math.random() * beatQuestSongSecs(id).length); BEAT_QUEST_DRAW.next = { key: beatQuestDrawKey(b), songId: id, k, seed: k0 >= 0 ? 7 : Math.floor(Math.random() * 1e9), tries: 0, state: 'wait', clip: beatQuestClipOf(id, k) }; beatQuestSongWarm(b); }, [want, n ? -1 : AT]); await page.waitForTimeout(700); }
-    const act = await page.evaluate(() => { BEAT_QUEST_STORE.get().battle.members.forEach((m) => { m.guts = 999; }); const g = document.querySelector('[data-beat-quest-guard]'); (document.querySelector('[data-beat-quest-attack]:not([disabled])') || g).click(); return g ? '防御' : '攻撃'; });
+    const act = await page.evaluate(() => { { const b = BEAT_QUEST_STORE.get().battle; b.members.forEach((m) => { m.guts = 999; m.hp = m.hpMax; }); if (window.__best) b.round = 4; } const g = document.querySelector('[data-beat-quest-guard]'); (document.querySelector('[data-beat-quest-attack]:not([disabled])') || g).click(); return g ? '防御' : '攻撃'; });
     await page.waitForSelector('[data-rhythm-play-area]', { timeout: 30000 }); await page.waitForTimeout(2600);
     const id = await page.evaluate(() => (typeof BEAT_QUEST_DRAW !== 'undefined' ? BEAT_QUEST_DRAW.lastAt : BEAT_QUEST_STORE.get().battle.songId)); let res = null;
     for (let i = 0; i < 80; i++) { const x = await page.evaluate(() => { const h = window.__mhTestHooks, a = document.querySelector('[data-rhythm-play-area]'); return a && h && h.rhythmNoteResults ? h.rhythmNoteResults().map((q) => q.judgment) : null; }).catch(() => null); if (!x) break; res = x; await page.waitForTimeout(80); }
