@@ -1,0 +1,11 @@
+# crop.py 出力 フォルダ 列 1枚の幅 x0,y0,x1,y1(844x390の座標) [名前の頭,…]
+import sys,glob
+from PIL import Image,ImageDraw
+o,d,C,W,b=sys.argv[1],sys.argv[2],int(sys.argv[3]),int(sys.argv[4]),[float(v) for v in sys.argv[5].split(',')]
+f=sorted(glob.glob(d+'/*.jpg')+glob.glob(d+'/*.png'),key=lambda p:float(p.split('/')[-1].rsplit('.',1)[0].replace('_','')) if p.split('/')[-1].rsplit('.',1)[0].lstrip('-').isdigit() else 0)
+if len(sys.argv)>6:
+    k=sys.argv[6].split(',');f=[p for p in f if p.split('/')[-1].rsplit('.',1)[0] in k]
+H=round(W*(b[3]-b[1])/(b[2]-b[0]));R=-(-len(f)//C);im=Image.new('RGB',(C*W,R*H));D=ImageDraw.Draw(im)
+for i,p in enumerate(f):
+    a=Image.open(p).convert('RGB');z=a.width/844;a=a.crop([round(v*z) for v in b]).resize((W,H),Image.LANCZOS);im.paste(a,(i%C*W,i//C*H));D.text((i%C*W+5,i//C*H+5),p.split('/')[-1],fill='yellow')
+im.save(o,quality=90);print(len(f),im.size)
