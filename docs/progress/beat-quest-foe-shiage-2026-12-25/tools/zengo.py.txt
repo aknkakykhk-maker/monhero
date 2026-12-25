@@ -1,0 +1,12 @@
+# zengo.py 出力 "題|フォルダ|時刻,時刻,時刻" … 動画のコマから、上=前・下=後の止め絵(横)
+import sys,glob,json
+from PIL import Image,ImageDraw,ImageFont
+S='/tmp/claude-0/s/638359934640/scratchpad/mvf/';F=lambda n:ImageFont.truetype('/usr/share/fonts/truetype/wqy/wqy-zenhei.ttc',n);W,H=620,286;o,*L=sys.argv[1:]
+im=Image.new('RGB',(3*(W+6)+44,len(L)*(2*(H+4)+44)),'#17131f');D=ImageDraw.Draw(im)
+for i,l in enumerate(L):
+    t,d,q=l.split('|');y=i*(2*(H+4)+44);D.text((10,y+8),t,font=F(26),fill='#ffe27a')
+    for r,(v,n) in enumerate((('mae','前'),('wip','後'))):
+        I=json.load(open(f'{S}{v}/{d}/info.json'));f=sorted(glob.glob(f'{S}{v}/{d}/*.jpg'));Y=y+44+r*(H+4);D.text((8,Y+H/2-14),n,font=F(28),fill='white')
+        for j,m in enumerate(q.split(',')):
+            k=max(0,min(len(f)-1,round((I['hit']+float(m))/33.34)));im.paste(Image.open(f[k]).convert('RGB').resize((W,H),Image.LANCZOS),(44+j*(W+6),Y))
+im.save(o,quality=84);print(im.size)
