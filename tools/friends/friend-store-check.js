@@ -25,7 +25,7 @@ const device = (server, id, disk = {}, opt = {}) => {
     ALL_PLAYER_MONSTERS: { Tiger: { name: 'ライガー' } }, masuBondLevelInfo: () => ({ level: 1 }), masuPowerOf: () => 1, rankingPartyColors: () => [], getMasuColors: () => [], rankingMasuDetail: () => ({}), assistantById: () => null,
     RHYTHM_SONGS: [{ songId: 'songA' }], RHYTHM_DIFFICULTIES: [{ id: 'HARD' }], rhythmDemoSongs: (x) => x, rhythmDemoDifficultyList: (x) => x, rhythmDemoDifficulties: (s, x) => x, battleModeInfo: () => null, msxCalendar: () => ({ year: 1, month: 1 }) };
   vm.createContext(box);
-  vm.runInContext(`${source}\n;globalThis.__api = { sbSendFriendRequest, sbRespondFriendRequest, sbCancelFriendRequest, sbRemoveFriend, sbBlockFriendUser, sbUnblockFriendUser, sbUpsertFriendProfile, sbFetchFriendSummaries, state: () => _friendKey.state };`, box);
+  vm.runInContext(`${source}\n;globalThis.__api = { sbSendFriendRequest, sbRespondFriendRequest, sbCancelFriendRequest, sbRemoveFriend, sbBlockFriendUser, sbUnblockFriendUser, sbUpsertFriendProfile, sbFetchFriendSummaries, sbFetchFriendLinks, sbFetchFriendRoster, sbSendRoomInvite, sbFetchRoomInvites, state: () => _friendKey.state };`, box);
   const api = box.__api;
   return { ...api, id, disk, errors, saved: () => (disk[KEY] ? JSON.parse(disk[KEY]) : null), later: (ms) => { now += ms; },
     playing: (nw = ['s', 'songA', 'HARD']) => api.sbUpsertFriendProfile(id, { place: 'rhythmPlay', startedOn: null, playSeconds: 5, message: 'やあ', records: { v: 1 }, nw }),
@@ -108,6 +108,13 @@ const song = (view) => (view && view.records && view.records.nw ? view.records.n
     check('じかに書けなくなっても、印のある端末は今までどおり', await a.playing() && (await a.sbSendFriendRequest('userA', 'userB')) === 'sent' && (await b.sbRespondFriendRequest('userB', 'userA', 'accept')) === 'accepted' && song(await b.see('userA')) === 'songA');
     const r = [await old.playing(), await old.sbRemoveFriend('userA', 'userB'), (await b.playing()) && (await old.see('userB')).place];
     check('登録できない端末は、読むのは続けられ、操作には理由を出す', JSON.stringify(r) === '[false,"moved","rhythmPlay"]', r);
+  }
+  for (const closed of [false, true]) { // ⑤ 登録できない端末でも、一覧・招待は今までどおり(家・観戦の一覧は、この印を使わない別の道)
+    const s = createFakeFriendsServer({ rpc: true }), a = device(s, 'userA'), b = device(s, 'userB'); await a.playing(); await b.playing();
+    await a.sbSendFriendRequest('userA', 'userB'); await b.sbRespondFriendRequest('userB', 'userA', 'accept'); s.options.closed = closed;
+    const old = device(s, 'userA'); await old.playing(null);
+    const list = await old.sbFetchFriendLinks('userA'), roster = await old.sbFetchFriendRoster('userA'), sent = await old.sbSendRoomInvite('userA', 'userB', 'ABCD'), got = await b.sbFetchRoomInvites('userB', Date.now()), sum = await old.see('userB');
+    check(`登録できない端末でも、一覧・名簿・部屋への招待・相手の大分類は今までどおり(${closed ? 'じかに書けなくなった後' : '今'})`, old.state() === 'taken' && list.length === 1 && roster.length === 1 && sent === 'invited' && got.length === 1 && sum.place === 'rhythmPlay', [old.state(), list.length, roster.length, sent, got.length, sum && sum.place]);
   }
   await wait(0);
   console.log(failed ? `\n${failed}件 NG` : '\nすべてOK'); process.exit(failed ? 1 : 0);
