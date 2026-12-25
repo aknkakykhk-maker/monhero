@@ -5,6 +5,7 @@ const { loadRuntimeSongs } = require('./rhythm-chart-level');
 const { measureEclipse, eclipseSummary } = require('./rhythm-eclipse-report');
 const { countsOf } = require('./rhythm-chart-hand-rules');
 const { charts } = require('./rhythm-chart-hand-rules-baseline.json');
+const { singularity } = require('./song-files/build');
 
 function checkSong(runtime, id) {
   assert.ok(runtime.RHYTHM_DEMO_SONG_IDS.includes(id), '曲一覧にありません '+id);
@@ -14,7 +15,11 @@ function checkSong(runtime, id) {
   assert.ok(song.bgmTrackId && song.displayName, '曲名と音源 '+id);
   const levels = {...song.difficulties};
   if (runtime.RHYTHM_HELL_CHARTS[id]) levels.HELL = runtime.RHYTHM_HELL_CHARTS[id];
-  for (const diff of runtime.RHYTHM_DIFFICULTIES) assert.ok(levels[diff.id],id+'/'+diff.id);
+  // SINGULARITY は HELL の譜面をそのまま使い、曲ごとの視点の動きだけを持つ。専用の譜面ではなく、動きがそろっているかを見る
+  for (const diff of runtime.RHYTHM_DIFFICULTIES) {
+    if (diff.id==='SINGULARITY') assert.ok(levels.HELL && Number.isFinite(singularity().sway[id]),id+'/SINGULARITY の動きがありません(rhythm-singularity-script.js)');
+    else assert.ok(levels[diff.id],id+'/'+diff.id);
+  }
   for (const [d,chart] of Object.entries(levels)) {
     const key=id+'/'+d, notes=chart.notes;
     assert.ok(Array.isArray(notes) && notes.length && notes.length===chart.totalNotes,key+' 譜面件数');
