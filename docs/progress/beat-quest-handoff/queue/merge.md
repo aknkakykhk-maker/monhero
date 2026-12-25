@@ -248,7 +248,7 @@
 | r1223-628 | ナヅケくん | claude/beat-quest-combo-ties-20261225 | 0651287a096b18bc04d34889accca3c6e318bcc6 | 2026-12-25 12:07 | 2026-12-25 12:17 | マージ済み | [#10842](https://github.com/aknkakykhk-maker/monhero/pull/10842) | CI 全部成功・見た目は変わらない。マージ係へ渡し済み【自動: 先端が main に入っている】 |
 | dye-crowd | オチナイくん5 | claude/dye-crowd-20261225 | 99207cd3f3d0c6eb63143712a307c22435db6586 | 2026-12-25 13:24 | 2026-12-25 14:54 | 保留 | [#10853](https://github.com/aknkakykhk-maker/monhero/pull/10853) | 染めたモンスターが多い一覧で、まれに画面が固まる不具合を直す(ミハリくん23の確認待ち)【自動: #10853 は閉じている。続けるなら resume で末尾へ】 |
 | bout-perf-dye | オチナイくん5 | claude/bout-perf-dye-20261225 | 53e15833142cada6e9e785961f9580b26e03269f | 2026-12-25 14:54 | 2026-12-25 15:01 | 準備済み | [#10867](https://github.com/aknkakykhk-maker/monhero/pull/10867) | 試合の重さ比べを本当に染める・染色の検査が30秒で止まる(見た目は変わらない・ミハリくん24の確認待ち) |
-| r1223-814 | アイコンくん2 | claude/skill-icon-original-20261225 | e420dac680aa41e14a88664c282fb8f6de67f412 | 2026-12-25 21:13 | 2026-12-25 21:13 | 準備済み | 未作成 | モンサク102技の専用アイコン・手元の検査456本OK・ミハリ不要・社長OK済み |
+| r1223-814 | アイコンくん2 | claude/skill-icon-original-20261225 | e420dac680aa41e14a88664c282fb8f6de67f412 | 2026-12-25 21:13 | 2026-12-25 21:21 | 準備済み | [#10918](https://github.com/aknkakykhk-maker/monhero/pull/10918) | モンサク102技の専用アイコン・手元の検査456本OK・ミハリ不要・社長OK済み |
 
 ## 12月22日朝の切り替えに備えた控え（コーデックス12）
 
