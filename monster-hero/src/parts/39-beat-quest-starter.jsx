@@ -15,6 +15,8 @@ const beatQuestStarterChoices = () => {
   const wp = typeof beatQuestWeaponSpecies === 'function' ? new Set(beatQuestWeaponSpecies()) : null;
   return ids.filter((sp) => !wp || wp.has(sp));
 };
+// 選ぶ画面に出す子(体験版は3体だけ)。読む時の整え(beatQuestNormalizeStarter)は上の全部のまま = 前に別の子を選んだ記録も読める
+const beatQuestStarterOffer = () => { const all = beatQuestStarterChoices(); return beatQuestTrialForm() ? BEAT_QUEST_TRIAL_TEAM.filter((sp) => all.includes(sp)) : all; };
 const beatQuestStarterElOf = (sp) => { const s = typeof beatQuestSpeciesOf === 'function' ? beatQuestSpeciesOf(sp) : null; return s ? s.el : ''; };
 // 第2話・第3話に入る仲間(相棒と同じ子・同じ属性の子は外す)
 const beatQuestStarterMatesOf = (pick) => { const el = beatQuestStarterElOf(pick); return BEAT_QUEST_STARTER_MATES.filter((sp) => sp !== pick && beatQuestStarterElOf(sp) !== el).slice(0, 2); };
@@ -119,6 +121,26 @@ const BEAT_QUEST_STARTER_CSS = `
 .mhbqs-card .art{height:auto;aspect-ratio:1}
 .mhbqs-sel .art{width:clamp(64px,19cqw,76px);height:clamp(64px,19cqw,76px)}
 }
+/* 体験版: 大きい札3枚。縦は絵が左・字が右の3段、横は3枚を横に並べる */
+.mhbqs.few .mhbqs-hd p{word-break:auto-phrase;line-break:strict}
+.mhbqs.few .mhbqs-list{display:flex}
+.mhbqs.few .mhbqs-grid{flex:1;grid-template-columns:minmax(0,1fr);grid-template-rows:repeat(3,minmax(0,1fr));gap:0;max-height:660px;margin:auto 0;height:100%}
+.mhbqs.few .mhbqs-card{display:grid;grid-template:"art name" 1fr "art sk" auto "art st" 1fr/minmax(0,46%) minmax(0,1fr);align-items:center;column-gap:clamp(20px,7cqw,34px);padding:4px 8px;text-align:left;overflow:hidden}
+.mhbqs.few .mhbqs-card:last-child{border-bottom:0}
+.mhbqs.few .mhbqs-card .art{grid-area:art;width:100%;height:100%;min-height:0;aspect-ratio:auto;object-fit:contain}
+.mhbqs.few .mhbqs-card b{grid-area:name;align-self:end;font:900 20px/1.3 serif}.mhbqs.few .mhbqs-card .sk{grid-area:sk;font-size:13px;font-weight:700;color:#493720}
+.mhbqs.few .mhbqs-card [data-beat-quest-stats]{grid-area:st;align-self:start;margin-top:4px;max-width:150px!important}
+.mhbqs.few .mhbqs-card i{color:#574328!important}.mhbqs.few .mhbqs-card em{color:#2b2117!important;font-size:13px!important}
+.mhbqs.few .mhbqs-card .el{top:8px;left:8px}.mhbqs.few .mhbqs-card .el img,.mhbqs.few .mhbqs-card .el svg{width:28px;height:28px}
+@container starter (min-aspect-ratio: 6/5){
+.mhbqs.few .mhbqs-layout{grid-template:"title guide" auto "roster roster" minmax(0,1fr) "choice choice" auto/auto minmax(0,1fr)}
+.mhbqs.few .mhbqs-grid{grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:minmax(0,1fr)}
+.mhbqs.few .mhbqs-card{column-gap:22px;border-bottom:0;border-right:1px solid #bda378}.mhbqs.few .mhbqs-card:last-child{border-right:0}
+.mhbqs.few .mhbqs-ft{align-self:end;padding:4px 10px}.mhbqs.few .mhbqs-ft .mhg-plate{margin:0}
+}
+@container starter (min-aspect-ratio: 6/5) and (max-width: 700px){
+.mhbqs.few .mhbqs-card{grid-template-columns:minmax(0,42%) minmax(0,1fr);column-gap:16px;padding:4px}.mhbqs.few .mhbqs-card b{font-size:16px;white-space:nowrap}.mhbqs.few .mhbqs-card .sk{font-size:11px;white-space:nowrap}
+}
 @container starter (min-aspect-ratio: 6/5){
 .mhbqs-layout{grid-template:"title guide" auto "roster choice" minmax(0,1fr)/minmax(0,1.45fr) minmax(0,1fr);padding:calc(var(--mh-sa-top,0px) + 6px) max(10px,var(--mh-sa-right,0px)) calc(var(--mh-sa-bottom,0px) + 6px) max(10px,var(--mh-sa-left,0px));align-items:center;gap:5px 10px}
 .mhbqs-roster{height:100%}.mhbqs-grid{grid-template-columns:repeat(4,minmax(0,1fr))}.mhbqs-card .art{height:clamp(41px,15cqh,67px)}
@@ -137,21 +159,21 @@ const BeatQuestStarterPick = ({ onPick, err = '', onQuit }) => {
   const [el, setEl] = React.useState('all');
   const [sel, setSel] = React.useState('');
   const listRef = React.useRef(null);
-  const choices = beatQuestStarterChoices();
+  const choices = beatQuestStarterOffer(), few = choices.length <= 3; // few … 体験版の大きい札3枚(能力は札の中・下はボタンだけ)
   const shown = choices.filter((sp) => el === 'all' || beatQuestStarterElOf(sp) === el);
   // 絞ったら一覧の頭へ戻す(今の隊員を選ぶ窓と同じ)
   const chooseEl = (v) => { setEl(v); try { if (listRef.current) listRef.current.scrollTop = 0; } catch (_) {} };
   const sp = sel ? beatQuestSpeciesOf(sel) : null;
   const stats = sel ? beatQuestStatsAtLv(sel, 1) : null;
   return (
-    <div data-beat-quest-starter className="mhbqs" role="dialog" aria-label="相棒を選ぶ">
+    <div data-beat-quest-starter className={`mhbqs${few ? ' few' : ''}`} role="dialog" aria-label="相棒を選ぶ">
       <style>{BEAT_QUEST_STARTER_CSS}</style>
       <div className="mhbqs-bg" aria-hidden="true" />
       <div className="mhbqs-layout">
       <h2>相棒を選ぶ</h2>
       <div className="mhbqs-hd"><img src="images/story-guests/takt_face.webp" alt="" draggable={false} /><p data-beat-quest-starter-err={err ? '' : undefined}><i>タクト</i>{err || 'いっしょに行く1体を、好きに選んでください'}</p></div>
       <div className="mhbqs-roster">
-      <SegSwitch data-beat-quest-starter-el items={beatQuestPickElItems()} value={el} onChange={chooseEl} style={{ display: 'flex', width: '100%' }} />
+      {few ? null : <SegSwitch data-beat-quest-starter-el items={beatQuestPickElItems()} value={el} onChange={chooseEl} style={{ display: 'flex', width: '100%' }} />}
       <div ref={listRef} className="mhbqs-list">
         <div className="mhbqs-grid">
           {shown.map((x) => (
@@ -159,13 +181,14 @@ const BeatQuestStarterPick = ({ onPick, err = '', onQuit }) => {
               <span className="el"><BeatQuestElementIcon el={beatQuestStarterElOf(x)} size={16} /></span>
               <BeatQuestBody m={{ sp: x }} size={200} className="art" />
               <b>{beatQuestMonName(x)}</b>
+              {few ? <><small className="sk">必殺 {beatQuestSpeciesOf(x).skillName}</small><BeatQuestStatRow s={beatQuestStatsAtLv(x, 1)} /></> : null}
             </button>
           ))}
         </div>
       </div>
       </div>
       <div className="mhbqs-ft">
-        <div data-beat-quest-starter-sel className="mhbqs-sel">
+        {few ? null : <div data-beat-quest-starter-sel className="mhbqs-sel">
           {sp ? <BeatQuestBody m={{ sp: sel }} size={120} className="art" /> : null}
           {sp ? (
             <div className="t">
@@ -173,7 +196,7 @@ const BeatQuestStarterPick = ({ onPick, err = '', onQuit }) => {
               <BeatQuestStatRow s={stats} />
             </div>
           ) : <p className="none">まだ選んでいません</p>}
-        </div>
+        </div>}
         <PlateButton data-beat-quest-starter-go disabled={!sel} onClick={() => { if (sel) onPick(sel); }}>この相棒と行く</PlateButton>
         {err && onQuit ? <button type="button" data-beat-quest-starter-quit onClick={onQuit} className="mhbqs-quit">やめる</button> : null}
       </div>
@@ -264,7 +287,7 @@ const BeatQuestOpening = ({ onDone }) => {
         <div className="mhbqo-end" key="end" style={{ backgroundImage: `url(${BEAT_QUEST_OPENING_NIGHT})` }}>
           <div className="mhbqo-team" aria-hidden="true" data-beat-quest-opening-team>
             {BEAT_QUEST_OPENING_TEAM.map((row, r) => {
-              const ok = new Set(beatQuestStarterChoices());
+              const ok = new Set(beatQuestStarterOffer());
               return <div key={r} className={`mhbqo-row r${r}`}>{row.filter((sp) => ok.has(sp)).map((sp, i) => <BeatQuestBody key={sp} m={{ sp }} size={200} className="art" style={{ '--i': r * 3 + i }} />)}</div>;
             })}
           </div>

@@ -23,7 +23,7 @@ let ng = 0; const ok = (n, v, more = '') => { console.log(`${v ? 'OK' : 'NG'}: $
 const run = async (br, on) => {
   const page = await (await br.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, serviceWorkers: 'block', reducedMotion: on ? 'no-preference' : 'reduce' })).newPage(), errs = [], art = [];
   page.on('pageerror', (e) => errs.push(String(e).slice(0, 200))); page.on('request', (r) => { if (/fx\/battle\/boost-/.test(r.url())) art.push(r.url().split('/').pop()); });
-  await page.route(/supabase\.co/, (r) => r.abort()); await page.addInitScript(INIT, on);
+  await page.route(/supabase\.co/, (r) => r.abort()); await page.addInitScript(() => { window.__mhBeatQuestFull = true; }); await page.addInitScript(INIT, on);
   await page.goto(`http://localhost:${PORT}/monster-hero/index.html`, { waitUntil: 'load', timeout: 90000 });
   await page.getByRole('button', { name: 'TAP TO START' }).click({ force: true, timeout: 90000 });
   await page.waitForSelector('main.mh-home-scene', { timeout: 60000 });

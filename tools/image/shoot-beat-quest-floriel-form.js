@@ -50,7 +50,7 @@ const INIT = ([from, before]) => {
     const page = await ctx.newPage();
     page.on('pageerror', (e) => errors.push(`${tag} ${String(e && e.message || e).slice(0, 200)}`));
     await page.route(/supabase\.co/, (r) => r.abort());
-    await page.addInitScript(INIT, [FROM, BEFORE]);
+    await page.addInitScript(() => { window.__mhBeatQuestFull = true; }); await page.addInitScript(INIT, [FROM, BEFORE]);
     const clickText = (p) => page.evaluate((s) => { const rx = new RegExp(s); const x = [...document.querySelectorAll('button')].find((b) => rx.test((b.innerText || '').replace(/\s+/g, ' ').trim())); if (!x) return false; x.click(); return true; }, p);
     await page.goto(`http://localhost:${PORT}/monster-hero/index.html`, { waitUntil: 'load', timeout: 90000 });
     await page.getByRole('button', { name: 'TAP TO START' }).click({ force: true, timeout: 90000 });

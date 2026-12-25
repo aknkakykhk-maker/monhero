@@ -56,6 +56,11 @@ const xmasArtFiles = {
   g14: 'images/xmas-special-2026/g14.webp',
   halo: 'images/xmas-special-2026/halo.webp',
   joy: 'images/xmas-special-2026/joy.webp',
+  issa_serious: 'images/xmas-special-2026/issa-serious.webp',
+  issa_pain: 'images/xmas-special-2026/issa-pain.webp',
+  issa_down: 'images/xmas-special-2026/issa-down.webp',
+  issa_gentle: 'images/xmas-special-2026/issa-gentle.webp',
+  issa_peace: 'images/success/issa-hakase.png',
   memory1: 'images/xmas-special-2026/memory1.webp',
   memory2: 'images/xmas-special-2026/memory2.webp',
   memory3: 'images/xmas-special-2026/memory3.webp',
@@ -100,10 +105,11 @@ const xmasArtFiles = {
 };
 const xmasArt = name => xmasArtFiles[name];
 // 絵の縦横比を保ったまま、縦画面にも横画面にも場面の目印を残す。
-function xmasLab(scene) {
+function xmasLab(scene,broken) {
   if (/入口/.test(scene)) return ['images/xmas-special-2026/lab-entry.webp','50% 69%'];
   if (/処置室/.test(scene)) return ['images/xmas-special-2026/lab-treatment.webp','56.6% 43%'];
   if (/モンスターたちの部屋|^研究所／過去の記憶/.test(scene)) return ['images/xmas-special-2026/lab-playroom.webp','54% 68%'];
+  if (/廊下/.test(scene)) return broken?['images/xmas-special-2026/lab-corridor-broken.webp','78% 50%','50% 35%']:['images/xmas-special-2026/lab-corridor.webp','50% 50%','50% 35%'];
   if (/深夜/.test(scene)) return ['images/xmas-special-2026/lab-night.webp','50% 51%'];
   return ['images/xmas-special-2026/lab-day.webp','50% 51%'];
 }
@@ -135,8 +141,8 @@ const xmasCuts = {
   2:[[79,100,'g01']],4:[[187,195,'g05']],5:[[362,380,'g02']],
   6:[[149,178,'g12'],[371,378,'g14']],7:[[203,203,'memory1'],[204,204,'memory4']],
   11:[[20,31,'g03'],[272,279,'g08']],
-  12:[[35,60,'g04a'],[61,61,'g04b'],[99,109,'g04a'],[110,118,'g04b'],[119,128,'g04c'],[129,132,'g04d'],[133,139,'g04e']],
-  13:[[78,95,'g10']],14:[[38,43,'memory1'],[74,79,'memory2'],[97,100,'memory3'],[116,122,'g13'],[146,157,'memory4']]
+  12:[[35,60,'g04a'],[61,61,'g04b'],[86,90,'g13'],[99,109,'g04a'],[110,118,'g04b'],[119,128,'g04c'],[129,132,'g04d'],[133,139,'g04e']],
+  13:[[78,95,'g10']],14:[[38,43,'memory1'],[74,79,'memory2'],[97,100,'memory3'],[115,122,'g13'],[138,144,'g13'],[146,157,'memory4']]
 };
 // 作者指定の追加CG。引用文から対応づけた、元の本文行番号（0始まり・終端を含まない）。
 const xmasIchikaCgCuts = {
@@ -292,9 +298,6 @@ const XmasSpecial = ({onClose,onSpecialBgm,backTo='イベント'}) => {
         bottom:calc(var(--line) + var(--y)*var(--u) - var(--sink,0px));
         transform:translate(calc(var(--cx)*-100%),calc(var(--foot)*100%))}
       .fl-figure[data-tall]{--sink:var(--drop)}
-      .fl-figure[data-edge="left"]{left:calc(47*var(--u))}
-      .fl-figure[data-edge="right"]{left:calc(100cqw - 47*var(--u))}
-      .fl-figure[data-edge="left"]>img{transform:scaleX(-1)}
       .fl-figure>img{height:100%;width:auto;max-width:none;display:block}
       .fl-figure>img:not(:first-child){position:absolute}
       .fl-pet>img:not(:first-child){inset:0}
@@ -316,8 +319,6 @@ const XmasSpecial = ({onClose,onSpecialBgm,backTo='イベント'}) => {
         radial-gradient(1px 1px at 47px 158px,#cfdcff,transparent),radial-gradient(1px 1px at 96px 12px,#fff,transparent);
         background-size:100% 100%,167px 181px,167px 181px,167px 181px,167px 181px,167px 181px,167px 181px}
       @media(orientation:landscape){
-        .fl-figure[data-edge="left"]{left:calc(68*var(--u))}
-        .fl-figure[data-edge="right"]{left:calc(100cqw - 68*var(--u))}
         .fl-stage>div{--line:calc(max(env(safe-area-inset-bottom,0px),10px) + 84px)}
         .fl-frame>.fl-story-bg{object-position:var(--floor-frame,50% 80%)}
       }
@@ -657,10 +658,9 @@ const xmasRabbitOnScene = [null,
   [[73,125]], // 13
   [[3,230]], // 14
 ];
-// 9・10話の博士は、瓦礫の下や雪の上に座り込んだ所。立ち姿で笑う絵しか無いので声だけにする。
 // 画面外からの台詞や追跡の声。本文・台詞表示は変えず、話者を目の前に立たせない。
 const xmasOffscreenSpeaker = {
-  1:[141],2:[12],3:[284,285,293],9:[162,169,180,186,187,193,206,209,215,219,226,230,231,235,239,248,251,253,258,259,268,271,275,277,281,285,303,309],10:[8,10,96,98,138,160,306],11:[9],14:[66,70,190,199,208,210,213],
+  1:[141],2:[12],3:[284,285,293],11:[9],14:[66,70,190,199,208,210,213],
 };
 // ===== 立ち絵の大きさと立つ所(全編共通・1つの表) =====
 // 長さは縦390の画面の px(CSS の u)。人数が増えても縮めず、重ねる。横の位置は舞台の幅に対する%。
@@ -686,7 +686,18 @@ const xmasStandFit = {
 const xmasStandEye = {mua:240,momosuke:208,atsu:288,kiki:212,kyuko:250,sorashido:282,erubin:292,hakase:288};
 // ドラは顔だけなので、絵の下端を決めて少し浮かせる。[絵の高さ, 下端]
 const xmasStandDra = [190,58];
-const xmasStandHakase = [540,.47,.088];
+// 博士: 4枚とも足の位置と背がそろっているので、高さと目の線は同じ値にする(前かがみの分だけ顔が下がる)。peace はモンヒロサクセスの絵。
+const xmasStandHakase = {serious:[550,.5,.094],pain:[550,.5,.094],down:[550,.5,.094],gentle:[550,.475,.094],peace:[540,.47,.088]};
+// 博士の表情。書いていない段落は gentle(おだやか)。真顔は口元が少しほほえんで見えるので、つらい場面には使わない。
+const xmasHakaseMoods = {
+  5:[[39,57,'serious'],[150,161,'serious'],[169,170,'serious']],
+  9:[[0,13,'serious'],[40,51,'serious'],[162,166,'serious'],[167,229,'pain'],[230,238,'down'],[239,274,'pain'],[275,280,'down'],[281,318,'pain']],
+  10:[[0,211,'pain'],[212,244,'serious'],[249,353,'pain']],
+  11:[[0,332,'pain']],
+  12:[[9,16,'serious'],[17,23,'down'],[164,165,'serious'],[216,225,'serious']],
+  13:[[29,57,'down'],[61,69,'peace']],
+  14:[[183,189,'serious']],
+};
 // モンスター: h 絵の高さ / ar 縦横比 / foot 絵の下の余白 / x 横 / y 下端(窓の上から。マイナスは窓の裏へ)/ big 人の後ろに立つ大きい子
 const xmasGuestFit = {
   Golem:{h:706,ar:1,foot:.099,x:80,y:-170,big:1,tall:1}, Dino:{h:330,ar:.83,foot:0,x:76,y:-40,big:1},
@@ -711,8 +722,8 @@ const xmasStagePlan = {
   7:{11:'+momosuke:happy',29:'+dra',68:'+mua:excited',118:'+mua:happy',131:'+mua:excited',139:'+kyuko:happy',160:'-dra +mua:excited',171:'+mua',221:'-mua',231:'+mua',239:'+mua'},
   9:{1:'+hakase',107:'+mua:troubled',127:'+sorashido:troubled',135:'+mua:troubled',147:'-mua',244:'-*',318:'+mua:troubled',319:'+mua:troubled'},
   10:{0:'+mua:troubled',80:'+erubin',126:'-* +mua:troubled',143:'+mua:troubled',173:'+erubin:surprise',175:'+mua:crying',217:'+mua:crying',285:'-*',287:'+mua:surprise',344:'+mua:crying',345:'-*'},
-  11:{34:'-*',41:'+mua:troubled',44:'-*',82:'+mua:surprise',112:'-*',114:'+mua',120:'-*',138:'-*',160:'-*',165:'+mua:surprise',176:'-*',191:'-*',196:'-*',198:'-*',213:'-*',221:'-*',228:'+mua:troubled',237:'-*',269:'-*',290:'-*',306:'-*',309:'+mua:excited'},
-  12:{2:'+mua:crying',17:'-hakase',21:'-hakase',28:'-*',140:'+mua:crying',167:'-hakase',247:'+mua'},
+  11:{32:'-hakase',34:'-*',41:'+mua:troubled',44:'-*',82:'+mua:surprise',112:'-*',114:'+mua',120:'-*',138:'-*',160:'-*',165:'+mua:surprise',176:'-*',183:'-hakase',191:'-*',196:'-*',198:'-*',213:'-*',221:'-*',228:'+mua:troubled',237:'-*',269:'-*',290:'-*',306:'-*',309:'+mua:excited'},
+  12:{2:'+mua:crying',28:'-*',140:'+mua:crying',247:'+mua'},
   13:{3:'+hakase',11:'+hakase +erubin',69:'-hakase',77:'+mua',105:'+mua:happy',112:'+momosuke:happy',118:'-*',123:'-*',125:'+mua:excited +momosuke:happy'},
   14:{46:'+hakase',55:'-hakase',84:'+hakase',95:'-hakase',110:'-hakase',115:'+hakase',145:'-*',159:'+hakase'},
 };
@@ -722,7 +733,7 @@ const xmasHeld = {
   4:[[197,201,'palm','rabbit'],[202,240,'golem','rabbit']],
   5:[[362,384,'mua','rabbit']], 6:[[47,83,'mua','rabbit']], 7:[[163,170,'mua','rabbit'],[173,215,'mua','rabbit']],
   8:[[66,73,'mua','rabbit'],[104,104,'mua','rabbit'],[194,230,'mua','rabbit']],
-  9:[[300,337,'mua','rabbit']],
+  9:[[56,60,'hakase','rabbit'],[210,243,'hakase','rabbit'],[300,337,'mua','rabbit']],
   10:[[0,42,'mua','rabbit'],[57,78,'mua','rabbit'],[126,172,'mua','rabbit'],[173,195,'erubin','rabbit'],[287,344,'mua','rabbit']],
   12:[[2,34,'mua','rabbit'],[140,275,'mua','rabbit']],
 };
@@ -740,10 +751,12 @@ const xmasSpots = {
   6:[[163,192,'rabbit',{y:24}]], // 椅子の上
   8:[[0,1,'rabbit',{x:66,y:12}],[125,136,'rabbit',{y:-14}],[246,247,'rabbit',{x:66,y:12}],[308,308,'rabbit',{x:94}]],
   7:[[241,250,'rabbit',{x:66,y:12}]],
-  9:[[61,76,'rabbit',{x:50,y:92}],[151,202,'rabbit',{x:50,y:92}],[203,209,'rabbit',{x:56}],[254,299,'rabbit',{x:42}]], // 処置台の上・瓦礫のそば
-  10:[[133,337,'Dino',{h:520,y:-90,x:76,tall:1}],[338,353,'Dino',{h:520,y:-90,x:76,tall:1}], // 一回り大きなディノ
+  9:[[0,27,'hakase',{x:50}],[61,76,'rabbit',{x:50,y:92}],[151,202,'rabbit',{x:50,y:92}],[203,209,'rabbit',{x:56}],[244,253,'rabbit',{x:36,y:20}],[254,299,'rabbit',{x:42}], // 処置台の上・博士の腕の中・瓦礫のそば
+    [244,309,'hakase',{y:180}]], // 脚を瓦礫に挟まれて起き上がれない
+  10:[[0,353,'hakase',{y:190}], // 傷めた脚を押さえて雪の上に座っている
+    [133,337,'Dino',{h:520,y:-90,x:76,tall:1}],[338,353,'Dino',{h:520,y:-90,x:76,tall:1}], // 一回り大きなディノ
     [345,352,'rabbit',{x:28}]],
-  11:[[0,19,'Dino',{h:520,y:-90,x:76,tall:1}],[176,302,'Dino',{h:520,y:-90,tall:1}],[0,8,'rabbit',{x:28}],[9,12,'rabbit',{x:28,y:60}],
+  11:[[0,332,'hakase',{y:190}],[0,19,'Dino',{h:520,y:-90,x:76,tall:1}],[176,302,'Dino',{h:520,y:-90,tall:1}],[0,8,'rabbit',{x:28}],[9,12,'rabbit',{x:28,y:60}],
     [45,48,'grown',{y:330}],[120,142,'grown',{y:330}],[166,171,'grown',{y:180}],[262,263,'grown',{y:380}],[265,276,'grown',{y:330}]], // 飛ぶ・片膝をつく
   13:[[124,124,'rabbit',{x:50,h:200}]], // 物語の結びの1段落だけ寄る
   14:[[41,45,'rabbit',{y:-14}],[158,187,'rabbit',{x:50,y:92}]], // 眠る・処置台
@@ -756,6 +769,7 @@ const xmasDuel = (n,i) => { const ids=xmasGuestIds(n,i); return ids.includes('Di
 const xmasCap = (n,i) => n===11 && i>=32 && i<332 || xmasDuel(n,i)?1:2;
 const xmasIn = (list,i,who) => list?.find(row=>row[0]<=i && i<=row[1] && (!who || row[2]===who));
 function xmasMoodAt(n,i,id,held) {
+  if (id==='hakase') return xmasIn(xmasHakaseMoods[n],i)?.[2] || 'gentle';
   const moods=xmasSpecialExpressions[n] || {};
   const mood=Object.keys(moods).find(key=>moods[key].includes(i)) || 'normal';
   return held===id && mood==='happy'?'excited':mood; // 抱いたまま両手は上げない
@@ -790,11 +804,9 @@ function xmasPeopleAt(n,rows,i) {
   }
   // せりふが終わって次の段落も過ぎたら、大きな身ぶりと驚いた顔をやめて落ち着いた姿にする(困り顔・泣き顔は残す)
   const now=xmasHolder(n,i);
-  // うさぎがいる段落の博士は、話している時だけ(笑顔の絵しか無いので、こわがる横に立たせない)
-  if (rows[i][1]!=='イッサ博士' && xmasIn(xmasRabbitOnScene[n],i)) people=people.filter(p=>p.id!=='hakase');
   // 大きい子が2体並ぶ戦いでは、最後に話した人だけにする
   if (xmasCap(n,i)===1 && people.length>1) people=[people.reduce((a,b)=>a.at>=b.at?a:b)];
-  return people.map(p=>({...p,mood:p.id===now && p.mood==='happy'?'excited':i-p.at>1?xmasCalm[p.id]?.[p.mood] || xmasCalm.all[p.mood] || p.mood:p.mood}));
+  return people.map(p=>({...p,mood:p.id==='hakase'?xmasMoodAt(n,i,p.id):p.id===now && p.mood==='happy'?'excited':i-p.at>1?xmasCalm[p.id]?.[p.mood] || xmasCalm.all[p.mood] || p.mood:p.mood}));
 }
 // 夜の色。赤は青の多い所(雪・空)ほど引くので、窓の明かりと木の壁だけ暖かく残る。
 const xmasNightTone = {
@@ -807,14 +819,14 @@ function xmasBackdrop(n,i,scene) {
   const outside='images/story-bg/xmas_snowfield_',room='images/story-bg/';
   if (/意識/.test(scene)) return [room+'dark_void.jpg','50% 50%',undefined,.8];
   if (/屋外|研究所の外/.test(scene)) return ['images/xmas-special-2026/lab-entry.webp','50% 50%','50% 74%',.9];
-  if (/研究所/.test(scene)) { const [file,at]=xmasLab(n===9&&/廊下/.test(scene)?'深夜':scene);return [file,at,(at.split(' ')[0])+' 80%',/夜/.test(scene)&&/部屋/.test(scene)?.6:.8]; }
+  if (/研究所/.test(scene)) { const [file,at,wide]=xmasLab(scene,n===9);return [file,at,wide||(at.split(' ')[0])+' 80%',/夜/.test(scene)&&/部屋/.test(scene)?.6:n===9&&/廊下/.test(scene)?1.1:.8]; }
   if (/廊下/.test(scene)) return [room+'xmas_corridor_2f.jpg','50% 50%',undefined,.95];
   if (/食卓/.test(scene)) return [room+'xmas_dining.jpg','86% 50%','58% 80%',1.35,'room'];
   if (/みゅあの部屋/.test(scene)) {
     const night=n===7 || n===9 || n===8 && i>=231;
     return [room+'xmas_guest_room.jpg','43% 50%','50% 80%',night?1.1:.85,night&&(n===7||n===8&&i<248?'room':'late')];
   }
-  if (/大通り/.test(scene)) return [room+'monhero_plaza_evening.jpg','50% 50%',undefined,.8];
+  if (/大通り/.test(scene)) return ['images/xmas-special-2026/town-day.webp','38% 50%','50% 60%',.85];
   if (/雪道/.test(scene)) return [room+'xmas_mountain_road.jpg','50% 50%','50% 60%',.95,n===8||n===12?'night':'dusk'];
   if (/中庭|軒下|建物脇|物置前|玄関前|玄関／/.test(scene)) {
     const night=n===7 || n===4 && i>=353;
@@ -875,12 +887,11 @@ function XmasIllustration({n,i,rows,scene,who,cg,hide,clearPortraits}) {
           const p=people.find(x=>x.id===id);
           if (!p) return null;
           const name=id+(costume&&id!=='hakase'&&id!=='dra'?'_santa':'');
-          const [h,cx,eye]=id==='hakase'?xmasStandHakase:id==='dra'?[xmasStandDra[0],.5,1]:xmasStandFit[name][p.mood];
+          const [h,cx,eye]=id==='hakase'?xmasStandHakase[p.mood]:id==='dra'?[xmasStandDra[0],.5,1]:xmasStandFit[name][p.mood];
           const own=spot(id);
-          const src=id==='hakase'?'images/success/issa-hakase.png':id==='dra'?xmasSpecialDraArt(costume,p.mood):assistantFullBodyImageOf(name,p.mood);
+          const src=id==='hakase'?xmasArt('issa_'+p.mood):id==='dra'?xmasSpecialDraArt(costume,p.mood):assistantFullBodyImageOf(name,p.mood);
           return <div key={id} className="fl-figure" data-person={id} data-quiet={speaker&&speaker!==id||undefined} data-tall={own?.seat||undefined}
-            data-edge={id==='hakase'?(p.lane?'right':'left'):undefined}
-            style={{...at({x:lanes[p.lane],y:id==='dra'?xmasStandDra[1]:xmasStandEye[id],h,cx:id==='hakase'&&!p.lane?1-cx:cx,foot:1-eye,z:speaker===id?4:p.at===Math.max(...people.map(x=>x.at))?3:2,...own}),clipPath:own?.seat?'inset(-5% -20% 42.5%)':undefined}}>
+            style={{...at({x:lanes[p.lane],y:id==='dra'?xmasStandDra[1]:xmasStandEye[id],h,cx,foot:1-eye,z:speaker===id?4:p.at===Math.max(...people.map(x=>x.at))?3:2,...own}),clipPath:own?.seat?'inset(-5% -20% 42.5%)':undefined}}>
             <img src={src} alt=""/>
             {id==='mua'&&wrist&&<img src={xmasArt('bracelet')} alt="" style={xmasSpecialBraceletStyle(costume,p.mood)}/>}
           </div>;
@@ -909,18 +920,18 @@ function xmasAloneScene(n,rows,i) {
 const XMAS_SPECIAL_FADE_MS = 1200;
 const xmasSpecialCover = 'original_title';
 const xmasSpecialScore = {
-  1:[[0,'silence'],[11,'original_prep'],[46,'silence',1],[96,'original_home'],[113,'original_title'],[120,'silence',1],[178,'original_home']],
-  2:[[0,'silence'],[16,'original_prep'],[79,'original_home'],[144,'silence',1],[194,'original_home'],[264,'silence']],
+  1:[[0,'silence'],[11,'original_prep'],[46,'silence',1],[96,'original_home'],[113,'original_title'],[120,'silence',1],[181,'close_to_your_heart_alt'],[190,'silence']],
+  2:[[0,'silence'],[16,'original_prep'],[79,'original_home'],[144,'silence',1],[172,'melo_erfolg_piano'],[191,'silence'],[194,'original_home'],[264,'silence']],
   3:[[0,'original_prep'],[66,'silence'],[100,'original_battle'],[159,'silence'],[201,'original_home'],[270,'silence']],
   4:[[0,'silence'],[9,'original_prep'],[45,'silence'],[84,'original_home'],[153,'silence'],[238,'original_title'],[257,'silence',1],[263,'original_title'],[284,'silence'],[310,'original_title'],[324,'silence',1]],
   5:[[0,'silence'],[71,'original_prep'],[81,'original_home'],[91,'silence',1],[226,'original_prep'],[283,'silence'],[353,'original_home'],[368,'silence']],
   6:[[0,'original_prep'],[51,'original_home'],[82,'silence'],[105,'original_prep'],[144,'silence'],[151,'original_home'],[193,'original_prep'],[259,'original_home'],[280,'silence'],[295,'melo_sparkling_pink_overture'],[318,'original_prep'],[380,'silence'],[423,'melo_sparkling_pink_overture']],
   7:[[0,'melo_sparkling_pink_overture'],[19,'silence'],[29,'original_prep'],[60,'silence'],[122,'original_title'],[156,'silence']],
-  8:[[0,'silence'],[32,'original_home'],[59,'silence'],[105,'original_prep'],[117,'silence'],[216,'original_home'],[231,'silence']],
-  9:[[0,'silence'],[125,'original_prep'],[151,'silence'],[211,'senjou_no_shippuu'],[240,'silence',1],[293,'original_battle'],[319,'silence']],
+  8:[[0,'silence'],[32,'original_home'],[59,'silence'],[105,'original_prep'],[117,'silence'],[216,'original_home'],[231,'silence'],[290,'melo_erfolg_piano'],[304,'silence']],
+  9:[[0,'silence'],[125,'original_prep'],[151,'silence'],[211,'senjou_no_shippuu'],[240,'silence',1],[293,'original_battle'],[319,'silence'],[324,'close_to_your_heart_alt']],
   10:[[0,'silence'],[20,'original_battle'],[57,'silence'],[81,'senjou_no_shippuu'],[165,'silence',1],[195,'original_battle'],[212,'silence'],[275,'senjou_no_shippuu'],[290,'silence',1]],
   11:[[0,'silence'],[100,'original_battle'],[165,'silence'],[202,'senjou_no_shippuu'],[235,'silence']],
-  12:[[0,'silence'],[62,'original_home'],[85,'silence'],[153,'original_home'],[172,'silence'],[205,'original_home'],[247,'silence']],
+  12:[[0,'silence'],[62,'original_home'],[85,'silence'],[120,'close_to_your_heart_alt'],[205,'original_home'],[247,'silence']],
   13:[[0,'silence'],[11,'original_home'],[21,'silence'],[73,'original_home'],[107,'silence']],
   14:[[0,'original_home'],[31,'silence']]
 };
@@ -949,6 +960,11 @@ const xmasSpecialBgmTune = {
   original_fusion:[-.6], original_profile:[-.6], close_to_your_heart_alt:[-5.6],
   melo_sparkling_pink_overture:[-6,.1], melo_seasons_of_a_little_plaza:[-5.7,.14],
   melo_erfolg:[-6,2.07], melo_erfolg_piano:[-4,2.08], melo_hopes_and_dreams:[-6,2.04]
+};
+// 曲を途中で大きくしていく所: 話ごとの [段落, 曲の大きさに足す dB]。0 で元の大きさ。1段落で変えるのは 3dB まで(いきなり大きくしない)。
+// 第12話: 声が遠くから聞こえ始める120で小さく入り、光の輪に花が咲く133で元の大きさになる
+const xmasSpecialSwell = {
+  12:[[120,-6],[128,-4],[131,-2],[133,0]]
 };
 const xmasSpecialUnderDb = 8; // 曲と、その下に敷く場所の音との差
 function xmasSpecialCueAt(table,i) {
@@ -1036,6 +1052,9 @@ function useXmasSpecialSound(reading,se,chapter,i,onSpecialBgm) {
   // 描画確定時に最新の希望を先に渡し、曲と曲の間には一瞬もイベント曲を入れない。
   React.useLayoutEffect(()=>{ onSpecialBgm?.(bgm,!!cut && from===i); },[bgm,onSpecialBgm]);
   React.useLayoutEffect(()=>()=>{ onSpecialBgm?.(null); },[onSpecialBgm]);
+  // 曲の途中の大きさ。上で App が曲ごとの決めを渡した後に、この段落の分を足して渡し直す(鳴っている曲は 0.4秒でなめらかに変わる)
+  const swell=reading && xmasSpecialCueAt(xmasSpecialSwell[episode],i)[1] || 0, tune=xmasSpecialBgmTune[bgm];
+  React.useLayoutEffect(()=>{ Audio_.setBgmScene(swell && tune?{...xmasSpecialBgmTune,[bgm]:[tune[0]+swell,tune[1]]}:xmasSpecialBgmTune); },[bgm,swell]);
   // 次に鳴る曲は先に読んでおき、替わる段落で待たせない。
   useEffect(()=>{ if (next) Audio_.preloadBGM(next); },[next]);
   // 曲の下では、場所の音を曲より小さくする。

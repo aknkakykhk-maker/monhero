@@ -23,7 +23,7 @@ const check = (name, ok, detail = '') => { console.log(`${ok ? 'OK' : 'NG'}: ${n
 const TIMES = [{ id: 'morning', name: '朝', at: '2026-11-07T22:40:00Z' }, { id: 'noon', name: '昼', at: '2026-11-08T03:40:00Z' }, { id: 'evening', name: '夕', at: '2026-11-08T09:40:00Z' }, { id: 'night', name: '夜', at: '2026-11-08T13:40:00Z' }];
 const VIEWS = [{ id: 'p', name: '縦 390×844', w: 390, h: 844 }, { id: 'l', name: '横 844×390', w: 844, h: 390 }, { id: 'r', name: '🔄横から戻った 390×844', w: 390, h: 844, rot: true }];
 
-// 場面をつくる。kind 'quarrel' … 扉・出かけた札・やきもち・寝ている / 'living' … 居間で離れて座る・仲直りしたて
+// 場面をつくる。kind 'quarrel' … 扉・出かけた札・やきもち・寝ている / 'living' … 居間で離れて座る・仲直りしたて / 'guest' … 喧嘩中の助手の部屋に、別の助手が来ている(喧嘩の相手は外)
 const stage = (page, kind) => page.evaluate((kind) => {
   const R = assistantLifeRelSet();
   const fightOf = (pk) => R.quarrel.find(t => t.kind === 'quarrel' && t.pair.join('-') === pk);
@@ -41,6 +41,13 @@ const stage = (page, kind) => page.evaluate((kind) => {
       solo: { mua: { place: 'home', doing: 'idle', reason: 'distance' }, atsu: { place: 'cafe', doing: 'snack', reason: 'distance' }, [jt.watcher]: { place: 'home', doing: 'idle', reason: 'lonely' },
         ...(rest[2] ? { [rest[2]]: { place: 'home', doing: 'sleep', reason: 'mypace' } } : {}), ...(rest[3] ? { [rest[3]]: { place: 'studio', doing: 'practice', reason: 'mypace' } } : {}) } } });
     return { door: 'mua', away: 'atsu', jealous: jt.watcher, sleep: rest[2] || null };
+  }
+  if (kind === 'guest') {
+    ASSISTANT_PEER_STORE.set({ bond, quarrel: { pending: { id: fightOf('atsu-mua').id, pair: 'atsu-mua', at: Date.now() }, done: [] } });
+    ASSISTANT_LIFE_REL_STORE.state = { ...ASSISTANT_LIFE_REL_STORE.state, loaded: true, mended: {} };
+    const group = { ids: ['mua', 'momosuke'], place: 'home', doing: 'snack' };
+    ASSISTANT_LIFE_STORE.set({ life: { ...l, moods: {}, watched: [], groups: [group], solo: { atsu: { place: 'cafe', doing: 'snack', reason: 'distance' }, ...Object.fromEntries(['kiki', 'kyuko', 'sorashido', 'erubin', 'dra'].map(id => [id, { place: 'home', doing: 'idle', reason: 'mypace' }])) } } });
+    return { host: assistantLifeHostOf(group.ids) };
   }
   const f = fightOf('kiki-kyuko');
   ASSISTANT_PEER_STORE.set({ bond, quarrel: { pending: { id: f.id, pair: 'kiki-kyuko', at: Date.now() }, done: [] } });
@@ -193,9 +200,17 @@ const problems = (page) => page.evaluate(() => {
       // 場面2: 居間で離れて座る・仲直りしたて
       const s2 = await stage(page, 'living'); await page.waitForTimeout(400);
       check(`${T}けんか中の2人が家にいる → 居間で離れて座る`, (await page.locator('[data-assistant-life-rel-sit]').count()) === 2);
+      const tags = await Promise.all(s2.living.map(id => page.locator(`[data-assistant-life-room="${id}"] [data-assistant-life-room-away]`).innerText().then(t => t.replace(/\s+/g, '')).catch(() => '')));
+      check(`${T}居間にいる2人の部屋 → 札に「💢 ◯◯と喧嘩中」`, /💢きゅうこと喧嘩中/.test(tags[0]) && /💢ききと喧嘩中/.test(tags[1]), tags.join(' / '));
       check(`${T}仲直りしたて → 部屋に 🤝・出かけた札に「🤝 ◯◯と仲直り」`, (await page.locator(`[data-assistant-life-room="${s2.mend}"] [data-assistant-life-rel-mend]`).count()) === 1 && /🤝 ソラシドと(仲直り|過ごす)/.test(await page.locator(`[data-assistant-life-room="${s2.mendAway}"] [data-assistant-life-room-away]`).innerText().catch(() => '')));
       { const ng = await problems(page); check(`${T}居間と仲直りの家: 文字の切れ・名前の折れ・重なり・読みにくさが無い`, !ng.length, ng.slice(0, 5).join(' / ')); }
       if (SHOTS) await page.screenshot({ path: path.join(shotDir, `rel-4-living-${v.id}-${tm.id}.jpg`), type: 'jpeg', quality: 80 });
+      // 場面3: 喧嘩中の助手の部屋に、別の助手が来ている → 部屋の吹き出しが「💢 ◯◯と喧嘩中」(家具の話などより先に出る。2026-12-25)
+      const s3 = await stage(page, 'guest'); await page.waitForTimeout(400);
+      const bub3 = (await page.locator('[data-assistant-life-room="mua"] [data-assistant-life-room-bub]').innerText().catch(() => '')).replace(/\s+/g, '');
+      check(`${T}喧嘩中の助手の部屋に客が来ている → 吹き出しが「💢 ◯◯と喧嘩中」・扉は閉めない`, s3.host === 'mua' && /💢あつと喧嘩中/.test(bub3) && (await page.locator('[data-assistant-life-room="mua"] [data-assistant-life-rel-door]').count()) === 0, `部屋の主 ${s3.host}・「${bub3}」`);
+      { const ng = await problems(page); check(`${T}客が来ている喧嘩の家: 文字の切れ・名前の折れ・重なり・読みにくさが無い`, !ng.length, ng.slice(0, 5).join(' / ')); }
+      if (SHOTS) await page.screenshot({ path: path.join(shotDir, `rel-5-guest-${v.id}-${tm.id}.jpg`), type: 'jpeg', quality: 80 });
       check(`${T}画面のエラーが無い`, !errors.length, errors.slice(0, 2).join(' / '));
       await page.close();
     });
