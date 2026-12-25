@@ -101,17 +101,17 @@
     {
      "src": "p/boss-in",
      "from": 0,
-     "to": 1.2
+     "to": 1.8333
     },
     {
      "src": "p/boss-tech",
      "from": 0,
-     "to": 3.0
+     "to": 2.7
     },
     {
      "src": "p/boss-tech2",
      "from": 0,
-     "to": 3.0
+     "to": 2.6667
     }
    ],
    "obi": 1

@@ -372,8 +372,8 @@
      "file": "clips/09a-boss-toujou.mp4",
      "at": 42.667,
      "from": 0.0,
-     "to": 1.2,
-     "frames": 36,
+     "to": 1.833,
+     "frames": 55,
      "place": [
       48,
       170,
@@ -383,10 +383,10 @@
     },
     {
      "file": "clips/09b-boss-waza1.mp4",
-     "at": 43.867,
+     "at": 44.5,
      "from": 0.0,
-     "to": 3.0,
-     "frames": 90,
+     "to": 2.7,
+     "frames": 81,
      "place": [
       48,
       170,
@@ -396,10 +396,10 @@
     },
     {
      "file": "clips/09c-boss-waza2.mp4",
-     "at": 46.867,
+     "at": 47.2,
      "from": 0.0,
-     "to": 3.0,
-     "frames": 90,
+     "to": 2.667,
+     "frames": 80,
      "place": [
       48,
       170,
