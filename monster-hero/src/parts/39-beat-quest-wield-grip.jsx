@@ -234,6 +234,13 @@ const beatQuestGripBody = (im, sp, k, form) => { const K = beatQuestGripKid(sp, 
 // 近くのいちばん濃い点の色(輪郭の線)
 const beatQuestGripDark = (im, [px, py], iw) => { const z = (im.naturalWidth || im.width) / iw, c = beatQuestWieldCv(1, 1), g = c.getContext('2d'); let m = null; for (let i = -8; i <= 8; i++) { g.clearRect(0, 0, 1, 1); g.drawImage(im, Math.round((px + i) * z), Math.round(py * z), 1, 1, 0, 0, 1, 1); const d = g.getImageData(0, 0, 1, 1).data; if (d[3] > 200 && (!m || d[0] + d[1] + d[2] < m[0] + m[1] + m[2])) m = [d[0], d[1], d[2]]; } return m || [90, 40, 50]; };
 const BEAT_QUEST_GRIP_PAD = 0.18; // 選ぶ画面の1枚の、左右に足す空き(絵の幅に対する割合。上は2倍)。出す時に同じだけ大きくするので、体の大きさは変わらない
+// 横の画面だけ: 武器の技の間、体と武器が画面から出る分だけ、描く場所を戻す(高く跳ぶ技で大槌が上へ・駆け抜けた後に剣の先が右へ出ていた)。当たって0.6秒からは元の動きへ戻す
+//   c 舞台の筆(行列が画面の座標に合っている所で呼ぶ)・draw(筆) 同じ物を描く。はかるだけの筆で1度なぞり、[横, 縦] にずらす量を返す
+const beatQuestGripFit = (c, q, draw, body) => {
+  const v = Math.max(0, Math.min(1, (700 - q) / 140)), k = v * v * (3 - 2 * v); if (!(c.W > c.H) || k <= 0) return null; let M = [...c.M], x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9; const st = [], at = (x, y) => { const X = M[0] * x + M[2] * y + M[4], Y = M[1] * x + M[3] * y + M[5]; x0 = Math.min(x0, X); x1 = Math.max(x1, X); y0 = Math.min(y0, Y); y1 = Math.max(y1, Y); }, box = (x, y, w, h) => { at(x, y); at(x + w, y); at(x, y + h); at(x + w, y + h); };
+  draw({ img: (n, x, y, w, h) => box(x, y, w, h), save: () => st.push([...M]), restore: () => { M = st.pop(); }, translate: (x, y) => { M[4] += M[0] * x + M[2] * y; M[5] += M[1] * x + M[3] * y; }, rotate: (r) => { const C = Math.cos(r), S = Math.sin(r), [a, b, d, e] = M; M[0] = a * C + d * S; M[1] = b * C + e * S; M[2] = d * C - a * S; M[3] = e * C - b * S; }, scale: (x, y) => { M[0] *= x; M[1] *= x; M[2] *= y; M[3] *= y; }, cord: () => {}, tongue: ({ L, R }) => [...L, ...R].forEach((p) => at(p[0], p[1])) }, () => box(...body));
+  const g = 6, dx = x1 - x0 > c.W - g * 2 ? 0 : Math.min(0, c.W - g - x1) + Math.max(0, g - x0), dy = Math.min(Math.max(0, g - y0), Math.max(0, c.H - g - y1)); return dx || dy ? [dx * k, dy * k] : null;
+};
 const BEAT_QUEST_GRIP = {
   can: (sp, form) => Object.hasOwn(BEAT_QUEST_GRIP_KIDS, sp) && !!BEAT_QUEST_WIELD_FORMS[form] && (BEAT_QUEST_WIELD_FORMS[form].how !== 'wear' || !!BEAT_QUEST_GRIP_KIDS[sp].paw || BEAT_QUEST_GRIP_KIDS[sp].how === 'hand'),
   has: (sp) => Object.hasOwn(BEAT_QUEST_GRIP_KIDS, sp),
@@ -253,6 +260,6 @@ const BEAT_QUEST_GRIP = {
   act(c, f, w, h) {
     const A = f.arm, S = A.act, u = 1.06 + A.q / 1000; if (!S || A.q == null || u < 0.36 || u > 1.96) return false; const key = (n) => `${f.key}q${n}`;
     const pen = { img: (k, x, y, a, b) => c.img(k, x, y, a, b), save: () => c.save(), restore: () => c.restore(), translate: (x, y) => c.translate(x, y), rotate: (r) => c.rotate(r), scale: (x, y) => c.scale(x, y), cord: (P) => c.bend(key('cord'), P, P.map((_, i) => 21 * (1 - 0.72 * i / (P.length - 1))), P.map((_, i) => i / (P.length - 1))), tongue: ({ L, R }) => { const N = L.length - 1, m = 42 / 39; /* 面の絵は線の太さの分だけ広い */ let q = null; for (let i = 0; i <= N; i++) { const X = (L[i][0] + R[i][0]) / 2, Y = (L[i][1] + R[i][1]) / 2, e = [[X + (R[i][0] - X) * m, Y + (R[i][1] - Y) * m], [X + (L[i][0] - X) * m, Y + (L[i][1] - Y) * m]]; if (q) c.quad(key('tg'), [q[0], e[0], e[1], q[1]], [(i - 1) / N, 0, i / N, 1]); q = e; } } };
-    const o = beatQuestGripPose(A.sp, A.form, u); c.save(); c.translate(-w / 2 + (S.ox + o.s) * w, -h + S.oy * h); c.scale(S.sx * w, S.sy * h); beatQuestGripDraw(pen, A.sp, S.L, key, o, () => { c.save(); c.translate(-S.ox / S.sx, -S.oy / S.sy); c.bare = true; c.img(f.key, 0, 0, 1 / S.sx, 1 / S.sy); c.bare = false; c.restore(); }); c.restore(); return true;
+    const o = beatQuestGripPose(A.sp, A.form, u); c.save(); c.translate(-w / 2 + (S.ox + o.s) * w, -h + S.oy * h); c.scale(S.sx * w, S.sy * h); const fit = c.M && beatQuestGripFit(c, A.q, (z, b) => beatQuestGripDraw(z, A.sp, S.L, key, o, b), [-S.ox / S.sx, -S.oy / S.sy, 1 / S.sx, 1 / S.sy]); if (fit) { c.M[4] += fit[0]; c.M[5] += fit[1]; } beatQuestGripDraw(pen, A.sp, S.L, key, o, () => { c.save(); c.translate(-S.ox / S.sx, -S.oy / S.sy); c.bare = true; c.img(f.key, 0, 0, 1 / S.sx, 1 / S.sy); c.bare = false; c.restore(); }); c.restore(); return true;
   },
 };

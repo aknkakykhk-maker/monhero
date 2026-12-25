@@ -82,6 +82,7 @@ const msxFxEngine = (canvas, lay, host, opt) => {
   const needArt = async ([n, , , sp, id]) => { const r = msxFxMoveOf(sp, n), f = F[id]; if (r && f && f.colors) for (const k of msxFxTexNeeds(r)) if (MSX_FX_DYE[k] && MSX_FX_DYE[k].src && !c.has(`${k}@${id}`)) { const im = await msxFxDyeArt(k, sp, f.colors); if (dead || !c) return; if (im) c.put([[`${k}@${id}`, im]]); } };
   let restAt = 0; const rest = () => (keep || (opt.place && performance.now() - restAt < 24) ? Promise.resolve() : new Promise((ok) => setTimeout(() => { restAt = performance.now(); ok(); }, 0))); // 準備を小分けにして、画面を長く止めない(撮る道具は時計を止めているので待たない)
   const load = async () => {
+    canvasBlurFix(); // canvas の filter が効かない端末だけ、代わりのぼかしを用意する(24-canvas-blur.jsx)
     fit(); dens = Math.min(window.__MSX_BOUT_D || 1.5, window.devicePixelRatio || 1); if (opt.light) dens = Math.min(dens, 1.2); size(); c = msxFxRenderer(canvas, W, H, keep); if (!c) return false;
     const [a] = await Promise.all([opt.field ? opt.field().then((im) => (im ? { V: { flat: true }, list: [['far', im]] } : null)) : msxFxArena(opt.venue), ...['A', 'B'].flatMap((sd) => ((opt.teams[sd] && opt.teams[sd].members) || []).map((m) => msxFxLoadMoves(m.species)))]); if (dead || !a) return false; arena = a.V; for (const x of a.list) { await rest(); if (dead || !c) return false; c.put([x]); }
     if (opt.guard && MSX_FX_GUARD[opt.guard.k]) c.put(MSX_FX_GUARD[opt.guard.k].t.filter((k) => !c.has(k)).map((k) => [k, msxFxTex(k)])); await rest(); const f0 = opt.frames[0], ids = ['A', 'B'].flatMap((sd) => ((opt.teams[sd] && opt.teams[sd].members) || []).slice(0, 3).map((_, i) => `${sd}${i}`)); for (const id of ids.filter((x) => (opt.place && opt.place.all) || x === idOf(x[0], f0))) { await loadFighter(id); await rest(); } if (dead || !['A', 'B'].every((s) => F[idOf(s, f0)] && F[idOf(s, f0)].ok)) return false;
@@ -199,6 +200,12 @@ const msxFxEngine = (canvas, lay, host, opt) => {
     c.restore(); if (sh) sh.over(c, t, scr(od)); c.flush();
   };
   const camAt = (t) => { const [z, fx, fy] = camera(t).p, eg = FIT.edge * z; return { z, tx: Math.max(W - W * z - eg, Math.min(eg, W / 2 - fx * z)), ty: Math.max(H * (1 - z), Math.min(0, H * 0.66 - fy * z)) }; };
+  // 当たってから q ミリ秒の、2体の画面の上の場所(寄り・引きの後)。x, y = 足もとのまん中 / w, h = 絵の大きさ / home = 受ける子が動かなかった時の場所。ビートクエストが数字の置き場所を決めるのに使う
+  const seatAt = (q) => {
+    const r = R; if (!r || !r.sh) return null; const { X, sd, od, sh } = r, t = r.hit + q, m = camAt(t), still = { x: 0, y: 0 };
+    const one = (k, p) => { const f = F[r.ids[k]], h = r.H(k); return { x: (X[k] + (p.x || 0)) * m.z + m.tx, y: (G + (p.y || 0)) * m.z + m.ty, w: h * f.w / f.h * m.z, h: h * m.z, r: p.r || 0, spin: p.spin || 0, face: (k === 'A' ? -1 : 1) * (p.fl ? -1 : 1) }; };
+    return { me: one(sd, sh.pose(t) || still), to: one(od, (!r.fin && sh.rx && !r.e.guarded && sh.rx(t)) || still), home: one(od, still) };
+  };
   const numY = (m, q, lo) => Math.min(FIT.bot, Math.max(lo, (G - R.H(R.od) * 0.98 * (R.fin ? 0.5 : 1)) * m.z + m.ty - 26 * msxO3(q / 900)));
   // 数字の横の場所: 出ている間に2体の頭がどこを通るかを先に見て、いちばんかからない所を1つ選ぶ(相手の頭の上がいちばん・1技の間は動かさない)
   const numSpot = (hw, fs, lo) => {
@@ -219,7 +226,7 @@ const msxFxEngine = (canvas, lay, host, opt) => {
   // 次の技の絵を作ってよい時: 描かないコマだけ。技は当たって半秒たってから(動いている間は1回に1枚)・技でない行はいつでも。始まりの演出と K.O. の間は作らない
   const calm = (T) => !!R && !!I.log && !R.ended && (R.sh ? T - T0 > R.hit + 500 : !/^(start|ko)$/.test(I.e.ev) || T - T0 > 1600) && ahead().length > 0;
   return {
-    load, has: (k) => !!c && c.has(k), ok: () => ready && !dead && c && !c.lost(), times: () => (R && R.sh ? { ...R.sh.times, hit: R.hit /* 技の瞬間の名前が hit でも、当たりの時刻は変えない */, name: String(R.e.name || ''), fin: R.fin, crit: !!R.e.crit, big: R.big, body: MSX_BOUT_ROCK(F[R.ids[R.od]].sp) ? 'rock' : 'soft', res: R.sh.S.res } : null), row0: () => (R && I ? { pos: I.pos, e: R.e, at: I.at, ended: !!R.ended, win: R.win, rock: { A: MSX_BOUT_ROCK(F[R.ids.A].sp), B: MSX_BOUT_ROCK(F[R.ids.B].sp) } } : null), quads: () => (c ? c.quads() : 0), used: () => (c ? c.used() : 0), missed: () => (c ? c.missed() : 0), spots,
+    load, has: (k) => !!c && c.has(k), ok: () => ready && !dead && c && !c.lost(), times: () => (R && R.sh ? { ...R.sh.times, hit: R.hit /* 技の瞬間の名前が hit でも、当たりの時刻は変えない */, name: String(R.e.name || ''), fin: R.fin, crit: !!R.e.crit, big: R.big, body: MSX_BOUT_ROCK(F[R.ids[R.od]].sp) ? 'rock' : 'soft', res: R.sh.S.res } : null), row0: () => (R && I ? { pos: I.pos, e: R.e, at: I.at, ended: !!R.ended, win: R.win, rock: { A: MSX_BOUT_ROCK(F[R.ids.A].sp), B: MSX_BOUT_ROCK(F[R.ids.B].sp) } } : null), quads: () => (c ? c.quads() : 0), used: () => (c ? c.used() : 0), missed: () => (c ? c.missed() : 0), spots, seatAt,
     row(i) { I = i; }, resize(w, h) { if (w === W && h === H) return; W = w; H = h; fit(); size(); if (c) c.resize(W, H); LY = null; key = `${key}*`; },
     draw(T) {
       if (!ready || dead || !I) return; now = T; const k = `${I.pos}-${I.ended ? 1 : 0}`; const nw = k !== key;

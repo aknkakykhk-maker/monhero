@@ -262,5 +262,5 @@ const shutMouth = (x, up = 0) => { x.scale(Z, Z); x.translate(-BOX[0], -BOX[1]);
 
   // 立ち姿(武器を持っていれば、武器も)と、動かす体の切り替わりを、急に見せない(beat-quest-mocchi.js と同じ)
   const veil = (k) => { const L = msxFxKeys(k), a = L.findIndex((x) => x.a < 0.5), z = L.findIndex((x, i) => i > a && x.a > 0.5), t0 = L[Math.max(0, a)].t, t1 = z > 0 ? L[z].t : 1e9; return { t: [], f: (c, S, q) => { if (S.fin && q > 0) return; const u = q < t0 + 200 ? 1 - msxPr(q, t0, 200) : msxPr(q, t1 - 180, 180); if (u <= 0.01 || q < t0 || q >= t1) return; const v = S.pose(S.hit + q), n = (S.me && S.me.k) || `m${S.d > 0 ? 'A' : 'B'}0`, m = c.size(n); if (!m) return; const W = S.ah * m.w / m.h; c.save(); c.a *= u; c.translate(S.ax + (v.x || 0), S.G + (v.y || 0)); c.scale(-S.d * (v.sx || 1), v.sy || 1); c.img(n, -W / 2, -S.ah, W, S.ah); c.restore(); } }; };
-  for (const n of Object.keys(OWN)) M[`bq:Suezo・${n}`] = { ...OWN[n], numAt: OWN[n].far || n === 'しっぽアタック' ? 'low' : 'left' /* 横画面の数字: 大きな目に重ならないように、離れて当てる技は2体のあいだの下へ、前へ出て当てる技は空いた左へ */, p: OWN[n].base ? OWN[n].p : [...OWN[n].p, veil(OWN[n].k)] };
+  for (const n of Object.keys(OWN)) M[`bq:Suezo・${n}`] = { ...OWN[n], p: OWN[n].base ? OWN[n].p : [...OWN[n].p, veil(OWN[n].k)] };
 })();
