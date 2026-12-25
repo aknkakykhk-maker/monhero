@@ -60,9 +60,14 @@ const POSTURES = [
       const tabs = await page.evaluate(() => [...document.querySelectorAll('.mh-changelog-tabs button')].map(b => {
         const r = b.getBoundingClientRect();
         return { label: (b.childNodes[0]?.textContent || '').trim(), h: r.height, left: r.left, right: r.right, top: r.top, bottom: r.bottom,
-          clipped: b.scrollWidth > b.clientWidth + 1, badge: !!b.querySelector('.mh-unread-badge') };
+          clipped: (() => { const t = document.createRange(); t.selectNodeContents(b.childNodes[0]); const q = t.getBoundingClientRect(), em = b.querySelector('.mh-unread-badge'), e = em && em.getBoundingClientRect(); // 字が枠の外へ出ない・字に数の印が重ならない
+            return q.left < r.left - 0.5 || q.right > r.right + 0.5 || (!!e && e.left < q.right - 0.5 && e.bottom > q.top + 4); })(), badge: !!b.querySelector('.mh-unread-badge') };
       }));
-      ok(`[${name}] ① タブは 更新情報・イベント・不具合情報 の3つ`, tabs.map(t => t.label).join('/') === '更新情報/イベント/不具合情報', tabs.map(t => t.label).join('/'));
+      // まだ開いていない物がある時だけ、左端に「NEW」のタブが足される(2026-12-26 r1223-864)
+      const hasNew = tabs.some(t => t.label !== 'NEW' && t.badge);
+      ok(`[${name}] ① タブは 更新情報・イベント・不具合情報 の3つ(NEW がある時だけ、左端に「NEW」)`, tabs.map(t => t.label).join('/') === `${hasNew ? 'NEW/' : ''}更新情報/イベント/不具合情報`, tabs.map(t => t.label).join('/'));
+      await page.evaluate(() => [...document.querySelectorAll('.mh-changelog-tabs button')].find(b => b.innerText.includes('更新情報')).click());
+      await page.waitForTimeout(300);
       ok(`[${name}] ① タブの高さ44px以上`, tabs.every(t => t.h >= 44), tabs.map(t => Math.round(t.h)).join(','));
       ok(`[${name}] ① タブの文字が切れていない`, tabs.every(t => !t.clipped));
       ok(`[${name}] ① タブが画面と切り欠きの内側`, tabs.every(t => t.left >= inset.left - 0.5 && t.right <= w - inset.right + 0.5 && t.top >= inset.top - 0.5 && t.bottom <= h - inset.bottom + 0.5));
@@ -75,7 +80,7 @@ const POSTURES = [
       const eventTab = tabs.find(t => t.label === 'イベント');
       const hadBadge = !!eventTab?.badge;
       if (SHOTS) await page.screenshot({ path: path.join(SHOTS, `${name}-1-update.png`) });
-      await page.evaluate(() => [...document.querySelectorAll('.mh-changelog-tabs button')][1].click());
+      await page.evaluate(() => [...document.querySelectorAll('.mh-changelog-tabs button')].find(b => b.innerText.includes('イベント')).click());
       await page.waitForTimeout(400);
       const ev = await page.evaluate(() => [...document.querySelectorAll('[data-changelog-list] [data-changelog-pinned-badge],[data-changelog-list] [data-news-board="event"] [data-changelog-pinned] .mhn-words > .mhn-meta:first-child')].map(b => b.textContent.trim()));
       const firstUpcoming = ev.findIndex(t => /開催予定/.test(t));
@@ -85,7 +90,7 @@ const POSTURES = [
       ok(`[${name}] ③ 開催中が上・開催予定が下`, firstUpcoming < 0 || lastLive < firstUpcoming, ev.join(' / '));
       if (SHOTS) await page.screenshot({ path: path.join(SHOTS, `${name}-2-event.png`) });
       const cards = () => page.evaluate(() => {
-        const tab = [...document.querySelectorAll('.mh-changelog-tabs button')][1]?.querySelector('[data-changelog-event-unread]');
+        const tab = [...document.querySelectorAll('.mh-changelog-tabs button')].find(b => b.innerText.includes('イベント'))?.querySelector('[data-changelog-event-unread]');
         return { tabCount: tab ? Number(tab.getAttribute('data-changelog-event-unread')) : 0, tabText: tab ? tab.textContent.trim() : '',
           list: [...document.querySelectorAll('[data-changelog-list] [data-changelog-pinned]')].map(d => {
             const board = !!d.closest('[data-news-board]'), t = d.querySelector(board ? '.mhn-words > b' : '[data-changelog-pinned-title]');
@@ -118,7 +123,7 @@ const POSTURES = [
         await openLog();
         await page.waitForSelector('.mh-changelog-tabs button', { timeout: 15000 });
         await page.waitForTimeout(300);
-        await page.evaluate(() => [...document.querySelectorAll('.mh-changelog-tabs button')][1].click());
+        await page.evaluate(() => [...document.querySelectorAll('.mh-changelog-tabs button')].find(b => b.innerText.includes('イベント')).click());
         await page.waitForTimeout(400);
         const c2 = await cards();
         ok(`[${name}] ④ 開き直しても、開いた札は既読のまま・ほかは未読のまま`, c2.tabCount === Math.max(0, c0.tabCount - (c0.list[0]?.isNew ? 1 : 0)) && c2.list.filter(x => x.mark).length === c2.tabCount, `${c2.tabCount}`);
