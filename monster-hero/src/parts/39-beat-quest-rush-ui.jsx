@@ -8,6 +8,7 @@ const BEAT_QUEST_RUSH_LAST = { v: null }; // 終わった1曲 { run, got, song, 
 const BEAT_QUEST_RUSH_FACES = 6; // 出てくる手下の種族の数(絵を先に読んでおく分)
 // 話の札の「ビートラッシュ」から呼ぶ。クリアした話だけ
 const beatQuestRushBegin = async (no) => {
+  if (beatQuestTrialForm()) return false; // 体験版では開かない
   if (!beatQuestOpen() || typeof BEAT_QUEST_RUSH_GO.open !== 'function' || !BEAT_QUEST_STORE.get().farmOk) return false; // 周回の記録が読めない間は始めない(遊んでも受け取れない)
   const p = await beatQuestStoryLoad().catch(() => null); if (!p || !p.cleared.includes(no) || !beatQuestStoryBossOf(no)) return false;
   BEAT_QUEST_RUSH_LAST.v = null; BEAT_QUEST_RUSH_GO.open(no); return true;

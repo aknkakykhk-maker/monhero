@@ -7,7 +7,9 @@
 //   off      … 今の配る形(両方偽): モード選びにビートクエストのまとめ入口が無い・お知らせの印 beatQuestTrial が偽
 //   fresh    … 両方真・初めての人: 帯に「体験版」・帯を押すと入口を通らず第1章第1話の物語から(#10051)
 //   old      … 両方真・前の体験版の記録(古いキー *_v1)だけある人: 初めての人と同じく第1話から。古い記録を消さない・書き換えない
-//   cleared  … 両方真・第1章を全部クリアした人: ロゴの下に「体験版」・「第2章につづく」・地図は第1章の10話だけ・第11話に出発できない
+//   cleared  … 両方真・第1章を全部クリアした人: ロゴの下に「体験版」・終わりの文・地図は第1章の10話だけ・第11話に出発できない
+//              体験版の形(BEAT_QUEST_TRIAL): 今週のボス・ラッシュ・覚醒の入口が無い・地図から戻ると入口
+//   真にした3つの場面とも: ランキングへの通信が1回も無い・番人の石を渡さない(開いている間の通信を全部数える)
 // 保存データ(mh_*)は撮るブラウザの中だけ。Supabase へは送らない(空の返事)
 'use strict';
 const http = require('http'), path = require('path'), fs = require('fs');
@@ -60,6 +62,7 @@ const SEEDS = {
       const page = await ctx.newPage();
       const errors = [];
       page.on('pageerror', (e) => errors.push(String(e)));
+      const rankCalls = []; page.on('request', (q) => { if (/beat_quest_(rank|scores)/.test(q.url())) rankCalls.push(q.url()); });
       await page.route(/supabase\.co|functions\/v1/, (route) => route.fulfill({ status: 200, contentType: 'application/json', body: '[]' }));
       await page.addInitScript(BASE); await page.addInitScript(SEEDS[scene], OLD);
       await page.addInitScript(seeds.eventStorySeed()); await page.addInitScript(seeds.updateNoticeSeed());
@@ -84,6 +87,14 @@ const SEEDS = {
         check(`${tag}: モード選びにビートクエストのまとめ入口が無い`, (await page.locator('[data-rhythm-mode-hub]').count()) === 0);
         await shot('mode');
       } else {
+        // 印を入れても、体験版の間は送らない・読みに行かない・渡さない(関数を直に呼んでも、通信も保存も動かない)
+        const shut = await page.evaluate(async () => {
+          const snap = () => JSON.stringify(Object.keys(localStorage).filter((k) => /^mh_beat_quest_/.test(k)).sort().map((k) => [k, localStorage.getItem(k)]));
+          const before = snap(), week = beatQuestWeekKey(), out = { open: beatQuestOpen(), trial: beatQuestTrialForm(), rank: beatQuestRankOn(), awake: beatQuestAwakeMatsOn() };
+          out.put = (await beatQuestRankPut({ kind: 'boss', score: 1, bossId: 'golem', party: ['Mocchi'], period: week })).reason; out.boss = await beatQuestRankFetch('boss', week); out.depth = await beatQuestRankFetch('depth', 'all');
+          out.keeper = await beatQuestEndlessKeeper({ course: 'endless', cleared: 99, floors: 99 }); out.same = snap() === before; return out;
+        });
+        check(`${tag}: ランキングは送らない・読まない、番人の石は渡さない`, shut.open && shut.trial && !shut.rank && !shut.awake && shut.put === 'off' && shut.boss === null && shut.depth === null && shut.keeper === false && shut.same, JSON.stringify(shut));
         const band = await text('[data-rhythm-mode-hub]');
         check(`${tag}: モード選びの帯に「体験版」の札`, /体験版/.test(band) && !/NEW/.test(band), band);
         await shot('mode');
@@ -99,29 +110,38 @@ const SEEDS = {
             const kept = await page.evaluate((old) => Object.entries(old).filter(([k, v]) => localStorage.getItem(k) !== v).map(([k]) => k), OLD);
             check(`${tag}: 前の体験版の記録(古いキー)を消さない・書き換えない`, kept.length === 0, kept.join(' '));
           }
+          check(`${tag}: ランキングへの通信が0回`, rankCalls.length === 0, rankCalls[0]);
           check(`${tag}: 画面のエラーが無い`, errors.length === 0, errors.slice(0, 3).join(' / '));
           await ctx.close(); continue;
         }
-        await waitFor('[data-rhythm-hub-quest]'); await page.waitForTimeout(800);
+        await waitFor('[data-rhythm-hub-story]'); await page.waitForTimeout(800);
+        const has = (sel) => page.locator(sel).count().then((n) => n > 0), tap = async (sel, ms = 900) => { const ok = await page.evaluate((q) => { const b = document.querySelector(q); if (b) b.click(); return !!b; }, sel); await page.waitForTimeout(ms); return ok; };
         check(`${tag}: 入口のロゴの下に「体験版」の札`, (await page.locator('.mhbh-title [data-beat-quest-trial-badge]').count()) === 1);
+        check(`${tag}: 入口に、今週のボスの札と「今週の最大」が無い`, !(await has('[data-rhythm-hub-boss]')) && !(await has('[data-rhythm-hub-boss-tile]')) && !/今週/.test(await text('[data-rhythm-hub]')));
+        const END = /第1章クリア！ ?体験版はここまでです。続きは本番の版で。/;
         if (scene === 'cleared') {
-          const hub = await text('[data-rhythm-hub-story]');
-          check(`${tag}: 入口の物語の札が「第2章につづく」`, /第2章につづく/.test(hub), hub);
+          const end = await text('[data-rhythm-hub] [data-beat-quest-trial-end]');
+          check(`${tag}: 入口に体験版の終わりの文と、引き継ぐ物の文`, END.test(end) && /共通経験値、見つけた合体技はそのまま使えます/.test(end), end);
         }
         await shot('hub');
-        await page.evaluate(() => document.querySelector('[data-rhythm-hub-quest]')?.click());
-        await page.waitForTimeout(1500);
         if (scene === 'cleared') {
-          await waitFor('[data-beat-quest-story-open]');
-          await page.evaluate(() => document.querySelector('[data-beat-quest-story-open]')?.click()); await page.waitForTimeout(900);
+          await tap('[data-rhythm-hub-gear]'); await waitFor('[data-beat-quest-gear]');
+          check(`${tag}: 装備に「今週のボス」の切り替えと「覚醒」が無い`, !(await has('.mhqg-equip-mode')) && !(await has('[data-beat-quest-awake-open]')) && !(await has('[data-beat-quest-awake-pips]')));
+          await shot('gear'); await clickText('クエストへ'); await waitFor('[data-rhythm-hub-story]');
+          await tap('[data-rhythm-hub-story]'); await waitFor('[data-beat-quest-map]');
           const nodes = await page.evaluate(() => [...document.querySelectorAll('[data-beat-quest-story-ep]')].map((b) => Number(b.getAttribute('data-beat-quest-story-ep'))));
           check(`${tag}: 地図は第1章の10話だけ(章のタブ無し)`, nodes.length === 10 && Math.max(...nodes) === 10 && (await page.locator('[data-beat-quest-map-chapters]').count()) === 0, nodes.join(','));
-          check(`${tag}: 地図に「第2章につづく」の札`, /第2章につづく/.test(await text('[data-beat-quest-map-continue]')));
+          const mapEnd = await text('[data-beat-quest-map-continue]');
+          check(`${tag}: 地図に体験版の終わりの文`, END.test(mapEnd), mapEnd);
           const can = await page.evaluate(() => (typeof beatQuestStoryEpisode === 'function' ? !!beatQuestStoryEpisode(11) : 'no-fn'));
           check(`${tag}: 第11話は物語の表から引けない(出発できない)`, can === false, String(can));
           await shot('map');
+          if (await tap('[data-beat-quest-lap-open]')) { check(`${tag}: クリアした話の画面に、ビートラッシュが無い`, (await has('[data-beat-quest-lap-go]')) && !(await has('[data-beat-quest-rush-go]'))); await clickText('地図へ'); await page.waitForTimeout(600); }
+          await clickText('クエストへ'); await waitFor('[data-rhythm-hub]');
+          check(`${tag}: 地図から戻ると入口(今週のボスの画面が出ない)`, (await has('[data-rhythm-hub]')) && !(await has('[data-beat-quest-boss]')));
         }
       }
+      check(`${tag}: ランキングへの通信が0回`, rankCalls.length === 0, rankCalls[0]);
       check(`${tag}: 画面のエラーが無い`, errors.length === 0, errors.slice(0, 3).join(' / '));
       await ctx.close();
     }

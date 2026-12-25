@@ -34,7 +34,7 @@ const MEASURE = () => {
     const shot = (n) => (OUT ? page.screenshot({ path: path.join(OUT, `rush-${n}-${W}x${H}.png`) }) : null);
     await page.route(/supabase\.co|functions\/v1/, (route) => route.fulfill({ status: 200, contentType: 'application/json', body: '[]' }));
     // 重さは毎晩の比べ(rhythm-perf-gate.js)と同じ条件: WebGL・絵を描く命令は空(この環境は絵を CPU で描くため)。--draw を付けると本当に描く
-    if (PERF) { const g = fs.readFileSync(path.join(__dirname, 'rhythm-perf-gate.js'), 'utf8'), m = /const NORASTER = `([\s\S]*?)`;/.exec(g); if (!m) throw new Error('絵を空にする部分が見つからない'); if (!args.includes('--draw')) await page.addInitScript(m[1]); await page.addInitScript(() => localStorage.setItem('mh_rhythm_canvas_v1', JSON.stringify('webgl'))); }
+    await page.addInitScript(() => { window.__mhBeatQuestFull = true; }); if (PERF) { const g = fs.readFileSync(path.join(__dirname, 'rhythm-perf-gate.js'), 'utf8'), m = /const NORASTER = `([\s\S]*?)`;/.exec(g); if (!m) throw new Error('絵を空にする部分が見つからない'); if (!args.includes('--draw')) await page.addInitScript(m[1]); await page.addInitScript(() => localStorage.setItem('mh_rhythm_canvas_v1', JSON.stringify('webgl'))); }
     await page.addInitScript((cleared) => {
       window.__mhTestHooks = window.__mhTestHooks || {}; window.addEventListener('unhandledrejection', (e) => console.log('REJ', performance.now() | 0, e.reason && e.reason.constructor && e.reason.constructor.name, String(e.reason && (e.reason.stack || e.reason.message || JSON.stringify(e.reason))).slice(0, 500))); if (sessionStorage.getItem('mh_check_seeded')) return;
       const put = (k, v) => localStorage.setItem(k, JSON.stringify(v));
