@@ -133,7 +133,7 @@ const msxFxEngine = (canvas, lay, host, opt) => {
     const K = r.pull || (r.pull = row.pull(s.S)), q9 = s.at(t), q = r.fin && s.S.res === 'hit' && row.koAt ? row.koAt(q9) : q9; let i = 0; while (i < K.length - 1 && q >= K[i + 1][0]) i++;
     const of = (h) => (h > 0 ? Math.min(z, Math.max(PULL_MIN, (G - H * 0.12) / h)) : z), a = K[i], b = K[i + 1]; if (q < a[0]) return z; return b ? of(a[1]) * Math.pow(of(b[1]) / of(a[1]), msxEz(msxPr(q, a[0], b[0] - a[0]))) : of(a[1]);
   };
-  const camera1 = (t) => { const m = camera0(t); m.p[0] = pulled(t, m.p[0]); return m; };
+  const camera1 = (t) => { const m = camera0(t), s = R.sh, J = opt.place && s && s.row && s.row.jolt; m.p[0] = pulled(t, m.p[0]); if (J && !r9() && opt.shake !== 0) for (const [t9, a] of J) m.sh += a * msxDec(s.at(t), t9, 460) * (opt.shake || 1); return m; }, r9 = () => !!R.e.guarded; // jolt = [[時刻, 大きさ]]: 決めの一撃だけ、場を大きくゆらす(ビートクエストの味方の技)
   const camera = !opt.view ? camera1 : (t) => {
     const m = camera0(t), r = R, s = r.sh; if (!s) return m; const { X, sd, od } = r, pose = s.pose(t) || {}, box = (k, x) => [X[k] + x - r.half(k) - 5, X[k] + x + r.half(k) + 5], a = box(sd, Math.max(-W, Math.min(W, pose.x || 0))), b = box(od, 0);
     const inside = (lo, hi) => { const z = Math.max(1, Math.min(m.p[0], W / Math.max(1, hi - lo))), w = W / 2 / z; return [z, hi - lo > w * 2 ? (lo + hi) / 2 : Math.max(hi - w, Math.min(lo + w, m.p[1])), m.p[2]]; };
