@@ -1,8 +1,9 @@
 # モンヒロ｜いま何をしてる？
 
-07:50 JST 更新 · 12月26日
+08:10 JST 更新 · 12月26日
 
 ## 最新状況（以下の過去の記録より優先）
+- **08:10 JST 確認**：[#10985](https://github.com/aknkakykhk-maker/monhero/pull/10985) がmain `91a95731` に入り、[Pages配信成功](https://github.com/aknkakykhk-maker/monhero/actions/runs/51860913363)。新曲 **HEROES' HORIZON** はモンヒロビートの500P（mainの価格表で確認）、MASTER 30・594ノーツ／HELL 43・618ノーツ（更新履歴と担当資料の数値）。タイトル既定曲も `melo_heroes_horizon`、既定移行印 `mh_bgm_title_default_migrated_v1`、タイトル曲の1.8秒スキップをmainで確認。前の曲へ戻す場合は BGMアレンジ→基本→タイトル→Monster Hero -Another-。タイトル再生・実機の打ち心地・実際の交換は未確認。OPは元の163秒を維持。無限回廊入口の重なり修正も同時にmain入り。ビークエ非公開、新難易度・合体技実機確認と紹介素材は未確認。窓口の新規依頼・返信・社長控えなし。
 - **07:50 JST 確認**：main `3e46c31d` 不変。#10985 新曲の束は写真OK待ち。候補枝のPages成功はmain配信ではない。[曲の担当資料](https://github.com/aknkakykhk-maker/monhero/blob/claude/new-song-heroes-horizon-20261226/docs/progress/beat/heroes-horizon-2026-12-26/README.md)でゲーム用2:45は頭の無音1.8秒追加、タイトルの再生・ループは1.8秒を飛ばすと確認。Duet OPは元の2:43のまま（動画変更不要）。背景19枚は取り込み済み・非公開。[#10962](https://github.com/aknkakykhk-maker/monhero/pull/10962)に谷の雲単体の動きは空全体の寄りに変更と明記。合体技の地面と雲の境界を縦・低い横の実機で確認したい。[#10986](https://github.com/aknkakykhk-maker/monhero/pull/10986)はタクティクスの手札の長い技名の直し、クラシックは不変。担当の496名称全件検査（縦320で91件・390で5件→0件）、写真の社長OKを待つ。窓口の新規依頼・返信はなし。
 - **07:10 JST 確認**：main `3e46c31d` 不変、#10985 新曲の束は無限回廊の写真OK待ちのまま（06:50に社長へ案内済み）。窓口の担当表06:51でビークエくん123は体験版の仕上げを一時停止中：a 光の色・読み・技名4つ、b 総合力の画面とランク別譜面、c #10979小画面の写真の社長確認待ち（窓口が質問中）。新方針の実装・配信完了ではない。新しい引き継ぎ返信・依頼・社長控えなし。
 - **06:50 JST 確認**：main `3e46c31d` [#10981 配信成功](https://github.com/aknkakykhk-maker/monhero/actions/runs/51850850769)。ビークエ縦横ボタンの検査を変更時に必須にし、実行上限で未実施の本数を記録する検査・道具だけの更新（実際のゲーム機能や公開印は不変）。新曲と無限回廊入口修正の束 [#10985](https://github.com/aknkakykhk-maker/monhero/pull/10985) は [#10984 の前後写真](https://github.com/aknkakykhk-maker/monhero/blob/3d304e396663cc7a40c2ce65ca406616bb43616b/docs/progress/dungeon-endless-rec-2026-12-26/before-after.webp) の社長OK待ち。低い画面を縦横ボタンで横にした際の「今週の最深」「今週の順位」の重なり、担当の6画面×5値の検査で重なり0、実機未確認。新曲は担当の審査OK報告あり、まだ配信されていない。#10979 小画面の演奏文字も写真OK待ち。窓口の新規依頼・返信・社長控えなし。ビークエの新難易度と紹介素材は未確認。
