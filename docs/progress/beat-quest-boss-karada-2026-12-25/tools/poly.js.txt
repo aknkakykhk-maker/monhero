@@ -1,0 +1,11 @@
+// 各話のボスの立ち絵に、いまの腕の切り抜きの型を重ねる
+const fs=require('fs'),R='/home/user/monhero/monster-hero/';const {chromium}=require('playwright');
+(async()=>{const b=await chromium.launch(),p=await b.newPage();const src=fs.readFileSync(R+'src/parts/56-monsuc-boutfx-moves.jsx','utf8');
+const L={};const grab=(t)=>{const re=/MSX_FX_LIMBS\.(\w+) = (\{.*?\});\s*$/gm;let m;while(m=re.exec(t))try{const mochiArms=(r)=>r;L[m[1]]=eval('('+m[2]+')')}catch(e){console.log(m[1],String(e).slice(0,80))}};
+for(const f of ['golem','mocchi','plant','pixie','suezo','ghost','tiger'])grab(fs.readFileSync(R+'data/bout-moves/'+f+'.js','utf8'));
+L.Ham=eval('('+src.match(/Ham: (\{.*\}),/)[1]+')');
+const J=[[1,'Ham'],[2,'Mocchi'],[3,'Plant'],[4,'Pixie'],[5,'Suezo'],[6,'Spooky'],[9,'Tiger'],[10,'Golem'],[7,''],[8,'']];
+const im=J.map(([n,s])=>['data:image/webp;base64,'+fs.readFileSync(R+`images/monsters/bq-story/boss/${n}.webp`).toString('base64'),L[s],n+' '+s]);
+await p.setContent('<canvas id=c></canvas>');
+const u=await p.evaluate(async(im)=>{const c=document.getElementById('c');const W=460;c.width=W*5;c.height=W*2;const g=c.getContext('2d');g.fillStyle='#8aa79a';g.fillRect(0,0,9999,9999);const info=[];let k=0;for(const [s,L,n] of im){const i=new Image();i.src=s;await i.decode();const t=document.createElement('canvas');t.width=i.naturalWidth;t.height=i.naturalHeight;const x=t.getContext('2d');x.drawImage(i,0,0);const d=x.getImageData(0,0,t.width,t.height).data;let l=1e9,a=1e9,r=0,b=0;for(let y=0;y<t.height;y++)for(let z=0;z<t.width;z++)if(d[(y*t.width+z)*4+3]>8){l=Math.min(l,z);r=Math.max(r,z);a=Math.min(a,y);b=Math.max(b,y)}const w=r-l+1,h=b-a+1,q=(W-20)/Math.max(w,h),X=(k%5)*W+10,Y=Math.floor(k/5)*W+10;g.drawImage(t,l,a,w,h,X,Y,w*q,h*q);if(L){g.beginPath();L.p.forEach((v,j)=>g[j?'lineTo':'moveTo'](X+(1-v[0])*w*q,Y+v[1]*h*q));g.closePath();g.fillStyle='rgba(255,0,60,.35)';g.fill();g.strokeStyle='#f03';g.lineWidth=2;g.stroke();g.fillStyle='#00f';g.beginPath();g.arc(X+(1-L.o[0])*w*q,Y+L.o[1]*h*q,6,0,7);g.fill()}g.fillStyle='#000';g.font='700 26px sans-serif';g.fillText(n,X,Y+24);info.push([n,t.width,t.height,l,a,w,h]);k++}return [c.toDataURL('image/jpeg',.9),info]},im);
+fs.writeFileSync(process.argv[2],Buffer.from(u[0].split(',')[1],'base64'));console.log(JSON.stringify(u[1]));await b.close()})();
