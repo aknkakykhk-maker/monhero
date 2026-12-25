@@ -140,8 +140,8 @@ const RHYTHM_LIGHT_RELEASE = true;
 const RHYTHM_SCENE_LIGHT_RELEASE = true;
 // フレンドの「最近のできごと」(曲の初クリア・育成完了など・2026-12-25 r1223-604)。社長 OK で公開(r1223-775・776)。偽にすると、覚えない・送らない・読まない・出さない(34-friends-api.jsx の friendsEventsOn)
 const FRIEND_EVENTS_RELEASE = true;
-// フレンドに「声をかける」(2026-12-25 r1223-821)。偽の間は、送らない・読まない・出さない(34-friends-api.jsx の friendsVoicesOn)
-const FRIEND_VOICE_RELEASE = false;
+// フレンドに「声をかける」(2026-12-25 r1223-821)。社長 OK で公開(r1223-831)。偽の間は、送らない・読まない・出さない(34-friends-api.jsx の friendsVoicesOn)
+const FRIEND_VOICE_RELEASE = true;
 const RELEASE_FLAGS = { speciesChallenge: SPECIES_CHALLENGE_PUBLIC_RELEASE, tactics: TACTICS_MODE_PUBLIC_RELEASE,
   rhythmHell: true,
   // フレンドの「最近のできごと」(ヘルプ・更新履歴の出し分け)。印の本体は上の FRIEND_EVENTS_RELEASE
