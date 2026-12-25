@@ -40,7 +40,7 @@
 //                            (公開の印の一覧 RELEASE_FLAGS には登録しない。登録の無い印は、いつも切として扱われる)
 const CHANGELOG = [
   {
-    date: "2026-12-25 11:19", seenAliases:['update-11b6tgs'], type:'update', group:'other', title:'クリスマス特別編の見せ方と音を改善しました', status:'new',
+    date: "2026-12-25 12:08", seenAliases:['update-11b6tgs'], type:'update', group:'other', title:'クリスマス特別編の見せ方と音を改善しました', status:'new',
     image:'images/events/xmas-special-town.webp?v=fe303e63a560', bannerPos:'0% 45%',
     items:[
       'キャラクターを大きく映し、話し終えたあとも画面に残るようにしました。',
@@ -49,6 +49,13 @@ const CHANGELOG = [
       '心が動く場面に、場面に合う曲を付けました。曲が替わるときは、前の曲がゆっくり小さくなります。',
       '風や暖炉の音が、曲の間も続くようにしました。扉などの効果音は、文に合わせて鳴ります。',
       '歌う場面で、歌入りの「Dear Santa」が流れるようにしました。',
+    ],
+  },
+  {
+    date: "2026-12-25 11:06", type:'fix', group:'other', title:'「フレンドに見せる」の切り替えが、すぐ伝わります', status:'new', releaseFlag:'friends', helpId:'friends',
+    items:[
+      '「いまの状態をフレンドに見せる」を切り替えても、フレンドの画面に反映されるまで2分ほどかかることがありました。',
+      '切り替えると、すぐ反映されるようになりました。',
     ],
   },
   { // 事件簿・特別編を読んでいるあいだの遠征の3倍(社長 r1223-587・589)
