@@ -2,7 +2,7 @@
 //   元の動き・当たりの時刻・長さ・音は変えない。直すのは、絵と、カメラの引き方と、縦の数字の場所。beat-quest-foes.js と beat-quest-foe-body.js の後に読む
 (() => {
   const M = MSX_FX_MOVES.bqfoe, KIT = M && M.kit, FX = M && M.parts, BODY = KIT && KIT.body, MARU = M && M.maru; if (!KIT || !FX || !BODY || !MARU) return;
-  const { lend, live } = KIT, { HIT_T, BEAM_T, hitZ, hitBack, hitGround, hitFront, beam, beamCharge, dusk } = FX, LOW = [0.58, 0.88] /* 縦の数字: 味方とボスの顔に重ならない足もとの下 */;
+  const { lend, live } = KIT, { DARK, HIT_T, BEAM_T, hitZ, hitBack, hitGround, hitFront, beam, beamCharge, dusk } = FX, LOW = [0.58, 0.88] /* 縦の数字: 味方とボスの顔に重ならない足もとの下 */;
   // 技の行を読む時に、1回だけ手を入れる
   const fix = (name, f) => { const key = `bq:${name}`, d = Object.getOwnPropertyDescriptor(M, key); if (!d) return; Object.defineProperty(M, key, { enumerable: false, configurable: true, get() { const g = d.get ? d.get.call(M) : d.value; if (!g) return undefined; const value = f(g); Object.defineProperty(M, key, { value, enumerable: true, configurable: true }); return value; } }); };
   const parts = (g, f) => ({ ...g, p: g.p.map((o, i) => (Array.isArray(o) ? o : { ...o, names: undefined, t: msxFxTexIn(o), ...f(o, i) })) });
@@ -128,9 +128,9 @@
 
   // ---- 第4話「バン」「ライトニング」「レイ」: 寄りすぎて頭が画面と体力の帯の外へ出ていたので、頭が入る所まで引く。棒の先の風車の羽根も、ほかの技と同じに回す ----
   lend('バン', 'pixie', 'バン', { both: [-860, 1.32], over: { numV: LOW, bqNum: [0.47, 0.8] } });
-  lend('レイ', 'pixie', 'レイ', { both: [-700, 1.36], over: { numV: LOW } });
+  lend('レイ', 'pixie', 'レイ', { hue: DARK, core: '!#12041f', fat: 1.5, both: [-700, 1.36], over: { numV: LOW } });
   // ライトニング: 高く飛びすぎるので、飛ぶ高さを半分にする(振り付けの時刻は同じ)。飛び上がる残像と、投げる槍の出る所も合わせる
-  const FLY = 0.36; lend('ライトニング', 'pixie', 'ライトニング', { both: [-720, 1.64], over: { numV: LOW } });
+  const FLY = 0.36; lend('ライトニング', 'pixie', 'ライトニング', { up: true, hue: { ...DARK, '#fff0c8': '#e6d2ff' }, mute: (q, a, b, P, S, k, t) => P.length === 2 && k === 'halo' && (a === b ? a > S.ah * 0.1 : Math.max(a, b) > S.ah * 0.2) /* 槍のまわりの帯は、端と片側が角ばって見える */, both: [-720, 1.64], over: { numV: LOW } });
   fix('ライトニング', (g) => ({ ...parts(g, (o) => ({ b: o.b && ((c, S, q) => { if (q <= -721 || q >= -499) return o.b(c, S, q); const im = c.img; c.img = function (k, ...v) { if (k !== S.me.k) im.call(this, k, ...v); }; try { o.b(c, S, q); } finally { c.img = im; } for (let i = 5; i >= 0; i--) { const t = q - i * 17; if (t < -720) continue; const u = msxPr(t, -720, 160); stand(c, S, S.ax, S.G - FLY * 0.95 * S.ah * msxO3(msxPr(t, -720, 220)), msxLp(1.08, 1, u), msxLp(0.88, 1.04, u), i ? 0.40 - 0.06 * i : 0.9, i ? '#ff9ad0' : ''); } }), f: o.f && ((c, S, q) => { if (q < -480 || q >= 0) return o.f(c, S, q); if (q >= -100) return o.f(c, { ...S, ax: S.ax + S.d * S.ah * (S.W > S.H ? 0.26 : 0.42), ah: S.ah * 0.89 }, q); // つかまえた槍は、顔の前でなく頭の上で持つ(足もとの土けむりは動かさない)
     const im = c.img, st = c.strip, only = (dust) => { c.img = function (k, ...v) { if (/^(sand|puff)$/.test(k) === dust) im.call(this, k, ...v); }; c.strip = function (...v) { if (!dust) st.apply(this, v); }; }; try { only(true); o.f(c, S, q); only(false); c.save(); c.translate(0, -S.ah * 0.30); o.f(c, S, q); c.restore(); } finally { c.img = im; c.strip = st; } }) })), k: g.k.split('|').map((v) => { const t = Number(v.trim().split(/\s+/)[0]); return t < -505 || t > 200 ? v : v.replace(/\by([\d.]+)/, (_, y) => `y${(y * FLY).toFixed(3)}`); }).join('|').replace(/\by\.95/, `y${(0.95 * FLY).toFixed(3)}`) }));
   for (const n of ['バン', 'レイ', 'ライトニング']) BODY.wrap(n, { art: BODY.millArt, tex: ['bqMill'], body: BODY.millOn });
