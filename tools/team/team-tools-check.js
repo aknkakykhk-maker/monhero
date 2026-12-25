@@ -442,9 +442,11 @@ for (const d of loadDepts()) {
   ok(/マージの前に必須/.test(pre.split('\n')[0]) && !/先にマージ可/.test(pre), '⑨ gate: 保存データに触れたら「マージの前に必須」と出すこと');
   // サクセスとビートクエストが共用する舞台に触れたら知らせる(要否は変えない)
   const sh = ['monster-hero/src/parts/56-monsuc-boutfx-stage.jsx', 'monster-hero/src/parts/56-monsuc-bout-se.jsx', 'monster-hero/data/bout-moves/common.js'], own = ['monster-hero/data/bout-moves/beat-quest-foes.js', 'monster-hero/src/parts/39-beat-quest-bout.jsx', 'monster-hero/src/parts/56-monsuc-dex.jsx'];
-  const free = G.format({ files: 2, need: false, shared: sh });
+  const part = sh.filter((f) => /\/56-monsuc-/.test(f)), data = sh.filter((f) => /bout-moves/.test(f)), must = G.format({ ...g0, mergeNeed: true, postNeed: false, stage: part, shared: part, flagOff: [] });
+  ok(part.every((f) => G.STAGE_PART_RE.test(f)) && !data.concat(own).some((f) => G.STAGE_PART_RE.test(f)) && /マージの前に必須/.test(must.split('\n')[0]) && /共用の舞台: 56-monsuc-boutfx-stage\.jsx・56-monsuc-bout-se\.jsx/.test(must), '⑨ gate: 共用の舞台の部品は「マージの前に必須」・技のデータは知らせるだけ');
+  const free = G.format({ files: 2, need: false, shared: data });
   ok(sh.every((f) => G.SHARED_STAGE_RE.test(f) && fs.existsSync(path.join(ROOT, f))) && !own.some((f) => G.SHARED_STAGE_RE.test(f)), '⑨ gate: 共用の舞台のファイルだけを見分けること');
-  ok(/^ミハリ確認: 要らない/.test(free) && /公開中のサクセスの試合にも出る/.test(free) && !/サクセスの試合/.test(G.format({ files: 2, need: false, shared: [] })), '⑨ gate: 共用の舞台に触れたら、要否はそのままで知らせること');
+  ok(/^ミハリ確認: 要らない/.test(free) && /公開中のサクセスの試合にも出る/.test(free) && !/サクセスの試合/.test(G.format({ files: 2, need: false, shared: [] })), '⑨ gate: 共用の技のデータに触れたら、要否はそのままで知らせること');
   // canvas の g.restore() は保存に数えない。保存を読み戻す書き方は、同じ行に canvas の restore があっても必ず数える
   ok(['g.save(); g.drawImage(im, 0, 0); g.restore();', 'ctx.restore()', 'c.restore( );', 'bgCtx.restore();'].every((l) => !G.saveShapeLine(l)), '⑨ gate: canvas の restore() を保存データと取り違えないこと');
   ok(['restore(originalRef.current)', 'void ASSET_CACHE.restore();', 'x.restore(saved)', 'g.restore(); storeSet("k", v);', 'c.restore(); const a = raw.apt;', 'normalizeRun(v)', 'restore();', 'store.restore();'].every((l) => G.saveShapeLine(l)), '⑨ gate: 保存を読み戻す行は今までどおり数えること');
@@ -479,7 +481,7 @@ for (const d of loadDepts()) {
     ok(hit(4, '  return { a: num(r.a), b: num(r.b) }; // 説明') === '' && hit(3, '    const r = raw || {};') === '', '⑨ gate: 注釈・字下げだけの変更は数えないこと');
   }
   const gsrc = fs.readFileSync(path.join(ROOT, 'tools', 'team', 'review-gate.js'), 'utf8');
-  ok(/const mergeNeed = save\.length \+ rank\.length \+ feature\.length > 0;/.test(gsrc) && /const postNeed = !mergeNeed && flagOff\.length > 0;/.test(gsrc), '⑨ gate: 保存データ・ランキング・値段・公開の印はマージの前に必須のままであること');
+  ok(/const mergeNeed = save\.length \+ rank\.length \+ feature\.length \+ stage\.length > 0;/.test(gsrc) && /const postNeed = !mergeNeed && flagOff\.length > 0;/.test(gsrc), '⑨ gate: 保存データ・ランキング・値段・公開の印はマージの前に必須のままであること');
   const ken = build(loadDepts().find(d => d.id === 'kensa'), '新機能の確認', {}).prompt;
   ok(ken.includes('main で印を入れた状態にして確かめる'), '⑨ 依頼文(ミハリ): 先にマージ済みの新機能は main で確かめること');
 

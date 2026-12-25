@@ -88,6 +88,8 @@ ok('② 本文を外している', split.items.filter((x) => !x).length > full.i
     // 更新履歴
     await page.locator('.mh-home-update').first().dispatchEvent('click');
     await page.waitForSelector('[data-changelog-list]', { timeout: 20000 });
+    // NEW がある人は「NEW」のタブから開くので、「更新情報」へ移ってから見る(2026-12-26 r1223-864)
+    await page.locator('.mh-changelog-tabs button', { hasText: '更新情報' }).first().click();
     const openRow = () => page.evaluate(async () => { const wait = () => new Promise((r) => setTimeout(r, 80)); for (let i = 0; i < 40; i++) {
       // eslint-disable-next-line no-undef
       const row = [...document.querySelectorAll('[data-changelog-list] [data-news-id]')].find((e) => { const x = CHANGELOG_ENTRIES.find((c) => c.id === e.dataset.newsId); return x && !x.items; });

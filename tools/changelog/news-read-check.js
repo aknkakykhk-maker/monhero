@@ -122,11 +122,16 @@ async function visit(browser, port, who, seed) {
     if (who === '今遊んでいる人') check(`${who}: 前に読んだ日時より後の物だけ NEW`, a.tab.update === a.newer && a.tab.update > 0 && a.tab.update < a.all / 4, `${a.tab.update}/${a.all}件`);
     else if (who === '2週間ぶりの人') check(`${who}: タブごとに30件まで`, a.tab.update === 30 && a.tab.issue === 30, text(a));
     else if (who !== '全部読んだことにする人') check(`${who}: 昔の物が NEW で並ばない`, a.tab.update === 0 && a.tab.issue === 0, text(a));
+    // 「NEW」のタブ(2026-12-26 r1223-864): NEW がある時だけ最初に出て、3つのタブのまだ開いていない物が全部、二重に無く並ぶ
+    const sum = a.tab.update + a.tab.issue + a.tab.event, inNew = await p.evaluate(async () => { const b = document.querySelector('[data-news-board="new"]'), l = document.querySelector('[data-changelog-list]'); if (!b) return { on: false, tab: [...document.querySelectorAll('.mh-changelog-tabs button')].some(x => x.innerText.includes('NEW')) };
+      for (let i = 0; i < 200 && !b.querySelector('[data-changelog-end]'); i++) { l.scrollTop = 1e7; await new Promise(r => setTimeout(r, 30)); } l.scrollTop = 0;
+      const ids = [...b.querySelectorAll('[data-news-id]')].map(e => e.dataset.newsId), em = document.querySelector('[data-changelog-new-unread]'); return { on: true, n: ids.length, uniq: new Set(ids).size, marks: b.querySelectorAll('.mhn-new').length, num: em ? +em.dataset.changelogNewUnread : 0, minor: ids.filter(id => changelogIsMinor(CHANGELOG_ENTRIES.find(e => e.id === id))).length }; });
+    check(`${who}: 「NEW」のタブは、NEW がある時だけ最初に出て全部並ぶ`, sum ? inNew.on && [inNew.n, inNew.uniq, inNew.marks, inNew.num].every(x => x === sum) && !inNew.minor : !inNew.on && !inNew.tab, JSON.stringify({ sum, ...inNew }));
     await tab('不具合情報', 'issue'); await tab('イベント', 'event'); await tab('更新情報', 'update'); await close(); const entry = await look();
     check(`${who}: 入口の数は3つのタブの合計`, entry.entry === a.tab.update + a.tab.issue + a.tab.event, String(entry.entry));
     await open(); const b = await look(); check(`${who}: タブを替えても、閉じても NEW が残る`, same(b.tab, a.tab), text(b));
     if (who === '今遊んでいる人') {
-      const pick = p.locator('[data-news-fresh] [data-news-id] [data-changelog-toggle]').first(); await pick.click(); await p.waitForTimeout(200); const c = await look();
+      await tab('更新情報', 'update'); const pick = p.locator('[data-news-fresh] [data-news-id] [data-changelog-toggle]').first(); await pick.click(); await p.waitForTimeout(200); const c = await look();
       check(`${who}: 1件開くと、その分だけ減る`, c.tab.update === a.tab.update - 1 && c.tab.issue === a.tab.issue, text(c));
       await close(); await boot(); await open(); const d = await look(); check(`${who}: ゲームを開き直しても同じ`, same(d.tab, c.tab) && d.old === a.old, text(d));
     }
@@ -134,7 +139,7 @@ async function visit(browser, port, who, seed) {
       await p.locator('[data-news-read-all]').click(); await p.locator('[data-news-read-all-ask] [data-mh-back]').click(); check(`${who}: キャンセルでは減らない`, same((await look()).tab, a.tab));
       await p.locator('[data-news-read-all]').click(); await p.locator('[data-news-read-all-yes]').click(); await p.waitForTimeout(200); const c = await look();
       check(`${who}: 押すと3つのタブが全部0になる`, !c.tab.update && !c.tab.issue && !c.tab.event && await p.locator('.mhn-new').count() === 0, text(c));
-      await close(); await boot(); await open(); const d = await look(); check(`${who}: 開き直しても0のまま・ボタンも出ない`, same(d.tab, c.tab) && d.old === a.old && await p.locator('[data-news-read-all]').count() === 0, text(d));
+      await close(); await boot(); await open(); const d = await look(); check(`${who}: 開き直しても0のまま・ボタンも出ない`, same(d.tab, c.tab) && d.old === a.old && await p.locator('[data-news-read-all]').count() === 0 && await p.locator('[data-news-board="update"]').count() === 1 && await p.locator('.mh-changelog-tabs button', { hasText: 'NEW' }).count() === 0, text(d));
     }
     check(`${who}: 今までの既読のキーを書きかえない・JSのエラーが無い`, (await look()).old === a.old && !errs.length, errs.slice(0, 2).join(' / '));
   } catch (e) { check(`${who}: 最後まで進む`, false, String(e.message || e).split('\n')[0]); }

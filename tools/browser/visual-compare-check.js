@@ -271,6 +271,8 @@ async function walk(side, port, tag, scenes) {
   const s = await newSession(side, port, size, `walk-${tag}`);
   try {
     await prepareVeteran(s);
+    // 助手ライフの「見かた」の窓は、初めての1回だけ自動で開く。混んだ機械では、窓を閉じる操作の後に開き、片方の版だけ窓ごと写って違いになった(2026-12-26)。見た事にしておく
+    await s.page.addInitScript(() => { const k = 'mh_assistant_life_guide_seen_v1'; if (localStorage.getItem(k) === null) localStorage.setItem(k, 'true'); });
     await s.boot();
     for (let i = 0; i < scenes.length; i++) {
       const sc = scenes[i];
@@ -278,7 +280,7 @@ async function walk(side, port, tag, scenes) {
       let ok = false;
       try {
         await s.backHome(); await s.dismissOverlays(10);
-        await s.page.evaluate((n) => window.__vcReseed && window.__vcReseed(n), i + 1);
+        await s.page.evaluate((n) => { if (window.__vcClock) window.__vcClock(n); if (window.__vcReseed) window.__vcReseed(n); }, i + 1);
         ok = go ? await go(s) : false;
       } catch (e) { ok = false; }
       if (!ok) { miss(side, sc, tag, go ? 'HOME から押す手順の途中のボタンが見つからない' : '手順が無い(visual-scenes.js に同じ id の場面が無い)'); continue; }
@@ -537,6 +539,8 @@ const pool = async (jobs, n) => { let i = 0; await Promise.all(Array.from({ leng
     const why = missed.filter((x) => again.some(([sc, tag]) => sc.id === x.id && tag === x.size)).slice(0, 4);
     for (let i = missed.length - 1; i >= 0; i--) if (again.some(([sc, tag]) => sc.id === missed[i].id && tag === missed[i].size)) missed.splice(i, 1);
     console.log(`  違い ${diffs.length} 画面${lost ? `・撮れなかった ${lost} 画面` : ''} → 撮り直して確かめる`);
+    // 撮り直して消えても、どの画面が揺れたかを残す(通った検査の出力は「知らせ: 」で始まる行だけが CI の記録に出る)
+    if (diffs.length) console.log(`知らせ: 撮り比べの1回目の違い(撮り直して確かめる): ${diffs.slice(0, 6).map((d) => `${d.name}(${d.sizeName}) ${d.sizeChanged ? '絵の大きさが違う' : `${d.rate}%`}`).join(' / ')}${diffs.length > 6 ? ` ほか ${diffs.length - 6}` : ''}`);
     why.forEach((x) => console.log(`    1回目に撮れなかった: ${x.name}(${sizeOf(x.size).name}・${x.side}) ${x.why}`));
     await shootAll(scenes.filter((sc) => ids.has(sc.id)), tags.filter((t) => tg.has(t)));
     // 一緒に撮り直しただけの画面(1回目に撮れて、違いも無かった)は、1回目の結果のまま
