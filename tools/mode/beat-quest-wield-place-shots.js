@@ -2,6 +2,7 @@
 // 入口(3体が並ぶ所)と装備の画面で、体験版の3体が武器を持つ絵(39-beat-quest-wield.jsx の dress)を撮る・調べる。印は切のまま(撮るブラウザの中だけ窓の旗で出す)。先に node tools/build.js
 //   node tools/mode/beat-quest-wield-place-shots.js --out <dir> [--sizes 390x844,320x568,568x320,844x390] [--party Mocchi:hammer,Tiger:sword,Suezo:whip] [--tier 1] [--rarity N] [--off] [--dye 'Suezo=custom:200:80:55,,…']
 //     [--scenes hub,gear,swap,perf]
+//     --row … 入口を、武器を持ったまま今までの横一列の並びでも撮る(hub-row-…)
 //   hub 入口 / gear 装備の画面を3体分 / swap 1体目の武器を持ち替えて外し、毎コマ、絵が空白にならないか・体の大きさが跳ばないかを数える / perf 画面を開く時間・いちばん長い仕事・メモリ(CPU を4倍遅く・3回の中央)
 // 保存は撮るブラウザの中だけ・通信は止める
 'use strict';
@@ -45,7 +46,7 @@ const INIT = ([party, tier, rarity, off, dye]) => {
         console.log(`${tag} メモリ(入口で止まった時): JS ${(heap / 1048576).toFixed(1)}MB・3体の絵 広げて ${(art[0] / 1048576).toFixed(1)}MB(ファイル ${(art[1] / 1024).toFixed(0)}KB)・描く側の全部 ${(pss / 1024).toFixed(0)}MB`); return;
       }
       await click('[data-rhythm-mode-hub]'); await page.waitForSelector('[data-rhythm-hub]', { timeout: 15000 }); await page.waitForTimeout(700); await close(); await click('[data-rhythm-hub-intro-ok]').catch(() => {});
-      if (SCENES.includes('hub')) { await ready(HUB); await shot('hub'); }
+      if (SCENES.includes('hub')) { await ready(HUB); await shot('hub'); if (has('--row')) { await page.evaluate(() => document.querySelector('[data-rhythm-hub-party]').classList.remove('armed')); await page.waitForTimeout(200); await shot('hub-row'); await page.evaluate(() => document.querySelector('[data-rhythm-hub-party]').classList.add('armed')); } }
       if (SCENES.includes('gear') || SCENES.includes('swap')) {
         await click('[data-rhythm-hub-gear]'); await page.waitForSelector('[data-beat-quest-gear="loadout"]', { timeout: 15000 });
         if (SCENES.includes('gear')) for (let i = 0; i < 3; i++) { await page.evaluate((i) => document.querySelectorAll('[data-beat-quest-gear-who] button')[i].click(), i); await page.waitForTimeout(120); await ready(HERO, !OFF && PARTY[i][1] ? 1 : 0); await shot(`gear${i}`); }

@@ -500,6 +500,7 @@ const BEAT_QUEST_GEAR_TALL_CSS = `
  .mhqg[data-beat-quest-gear=loadout]>.mhqg-hero.short[data-beat-quest-gear-hero] .mon{height:92%;bottom:2%}
  .mhqg[data-beat-quest-gear=loadout]>[data-beat-quest-gear-hero]:not(.short){flex:0 0 clamp(154px,28dvh,270px)}
  .mhqg[data-beat-quest-gear=loadout]>[data-beat-quest-gear-hero]:not(.short) .mon{height:88%;bottom:3%}
+ .mhqg[data-beat-quest-gear=loadout]>[data-beat-quest-gear-hero]:not(.short) .mon:has(img[data-wield]){bottom:10%} /* 下へたれる鞭が、左下のボタンに隠れないように */
 }
 `;
 // 装備は体験版の戦闘部品がなくても動くよう、共通の向きと回転通知を直接参照する。
@@ -524,6 +525,7 @@ const BEAT_QUEST_GEAR_WIDE_CSS = `
 .mhqg[data-quest-equip-mode=adventure]:has(>.mhqg-compare)>.mhqg-slots{grid-area:5/1}
 .mhqg[data-quest-equip-mode=adventure]>.mhqg-compare{grid-area:2/2/6/3;align-self:start;margin-right:var(--g)}
 [data-beat-quest-gear="loadout"]>[data-beat-quest-gear-hero]:not(.short) .mon{height:49%;bottom:12%}
+[data-beat-quest-gear="loadout"]>[data-beat-quest-gear-hero]:not(.short) .mon:has(img[data-wield]){bottom:max(12%,56px)} /* 武器を持つ時は、下のボタンの段の上に立つ */
 .mhqg .mhqg-stats{grid-area:2/2;padding:0 var(--g) 0 0}
 .mhqg .mhqg-slots{grid-area:3/2;align-self:center;padding:4px var(--g) 4px 0}
 .mhqg .mhqg-slots .mhqg-tile{max-width:106px;margin:auto}
