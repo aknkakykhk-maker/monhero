@@ -63,6 +63,9 @@ def bolt(A,P,w0,w1,c='light',core='hi',w=2.2,ink='ink'):   # 稲妻(折れ線 P�
     A.shape(L+R[::-1],c,[(m(.22)+m(-.22)[::-1],core)],w,False,ink);return A
 def heart(A,cx,cy,r,rot=0,c='mid',sh='shade',hi='light',w=2.2,ink='ink',lines=()):
     t=lambda P:T(P,cx,cy,rot,r/10);A.shape(t([(0,-5,1),(3.4,-9.4),(8.4,-8.6),(10.4,-3.4),(7.6,3.4),(0,10.4,1),(-7.6,3.4),(-10.4,-3.4),(-8.4,-8.6),(-3.4,-9.4)]),c,[(t([(9,-9),(12,-4),(9,5),(0,12,1),(-6,6),(1,6),(6,0),(8,-5)]),sh),(t([(-7.6,-2.4),(-7.4,-5.4),(-4.8,-6.8),(-3.6,-5.4),(-5.6,-3.6),(-6,-1)]),hi)],w,ink=ink,lines=lines);return A
+def halves(A,cx,cy,ang,draw1,draw2=None):   # 線(角度 ang)で2つに切って、それぞれに描く
+    for s,f_ in((-1,draw1),(1,draw2 or draw1)):
+        A.i+=1;k=f'h{A.u}_{A.i}';A.defs.append(f'<clipPath id="{k}"><path d="{d(T([(-90,0),(90,0),(90,s*90),(-90,s*90)],cx,cy,ang))}"/></clipPath>');i0=len(A.o);f_(s);A.o[i0:]=[f'<g clip-path="url(#{k})">'+''.join(A.o[i0:])+'</g>']
 def group(A,i0,tr): A.o[i0:]=[f'<g transform="{tr}">'+''.join(A.o[i0:])+'</g>'];return A
 def rocks(A,L,c='mid',sh='shade'):
     for x,y,r,a in L: A.shape(T([(-r,.1*r,1),(-r*.3,-r,1),(r*.9,-r*.5,1),(r*.7,r*.7,1),(-r*.4,r*.8,1)],x,y,a),c,[(T([(-r,.3*r,1),(r,0,1),(r,r,1),(-r,r,1)],x,y,a),sh)],1.7,False)
