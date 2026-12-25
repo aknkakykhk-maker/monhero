@@ -6,9 +6,10 @@ const beatQuestNmFit = (name) => {
   const n = Array.from(String(name || '')).reduce((a, ch) => a + (ch.charCodeAt(0) < 256 ? 0.6 : 1), 0);
   return { className: n > 6.1 ? 'nmf ln' : 'nmf', style: { '--n': Math.max(1, n), '--h': Math.max(1, Math.ceil(n / 2)) } };
 };
-// 技と EX の名前を折ってよい所。かな文字だけの名前は言葉の切れ目を道具が見つけられないので、頭の言葉をここに並べる(ほかは jaWrap のまま)
-const BEAT_QUEST_NM_CUT = /^(サイコ|トリック|スイーツ|ミルフィー|クリスマス|オフリィ|ライジング|クロノ|ラブ|しっぽ|コンビ|超ローリン|ローリン|超モッチ砲|ドラゴン|オン・|ソード・|村はずれ|ベロ|超針)(?=.{2})/;
-const beatQuestNmCut = (name) => { const m = BEAT_QUEST_NM_CUT.exec(String(name || '')); return m ? <>{m[0]}<wbr />{String(name).slice(m[0].length)}</> : jaWrap(name); };
+// 技と EX の名前を折ってよい所。かな文字だけの名前は言葉の切れ目を道具が見つけられないので、頭の言葉と終わりの言葉をここに並べる(どちらにも無い名前は jaWrap のまま)
+const BEAT_QUEST_NM_HEAD = /^(サイコ|トリック|スイーツ|ミルフィー|クリスマス|オフリィ|しっぽ|超ローリン|ローリン|超モッチ砲|ドラゴン|オン・|ソード・|村はずれ|ベロ|超針)(?=.{2})/;
+const BEAT_QUEST_NM_TAIL = /^(.{2,}?)((?:クロス|コズミック)?(?:レイ|バン)|ビーム.?|キャノン|ライン|かぎづめ|クロウ|ウェーブ|フレア|タイフーン|ブレイク|ノヴァ|ゼロ|もんた|スラント|ナックル|アタック|ハエタタキ|ライトニング|ニング|レイド|サンダー|クラウド|スラップ|キック|キッス|コズミック|ライライ|はり手|おれこみ|ゲート|ブースト|ネーション|キネシス|インパクト)$/;
+const beatQuestNmCut = (name) => { const s = String(name || ''), h = BEAT_QUEST_NM_HEAD.exec(s), t = h || Array.from(s).length < 5 ? null : BEAT_QUEST_NM_TAIL.exec(s), a = h ? h[0] : t ? t[1] : ''; return a ? <>{a}<wbr />{s.slice(a.length)}</> : jaWrap(name); };
 // 送れる欄に「まだ下がある」印(data-more)を付ける ref。中身が替わった時も測り直す。印の見た目は BQG_FIT_CSS
 const beatQuestMoreRef = (el) => {
   if (!el || el.__bqMore) return;
@@ -31,6 +32,7 @@ const BQ_FIT_CSS = `
 .bqv-noted-head h3 .nmf i{font-style:normal}.bqv-noted-head h3>.nmf{white-space:nowrap;font-size:clamp(10px,calc((100cqw - 9px)/var(--n)),16px);letter-spacing:-.02em}
 .bqv-noted-head h3>.nmf+span{white-space:nowrap;font-size:clamp(11px,14cqw,16px)}
 .bqv-noted-head h3>.nmf.ln{white-space:normal;text-wrap:balance;word-break:break-all;font-size:clamp(10px,calc((100cqw - 9px)/var(--h)),13px)}
+.bqv-original-foe-head h3 .bqv-original-actor{overflow:visible;white-space:nowrap;font-size:clamp(10px,calc((100cqw - 9px)/var(--n)),1em)}
 @container (max-width:110px){.bqv-noted-head h3>.nmf.ln i,.bqv-noted-head h3>.nmf.ln+span{display:none}.bqv-original-foe-head h3 .bqv-original-actor{display:none}.bqv-original-foe-head h3 .bqv-original-move{flex:0 1 auto;white-space:normal;word-break:keep-all;overflow-wrap:anywhere;font-size:11px;line-height:1.15;letter-spacing:-.04em}} /* 敵の名前は上の帯に出ている。狭い時は技の名前だけを読める字で */
 /* 防ぐ番の仲間の技: 名前が長くても、ガッツの数は必ず出す */
 .bqv-camp .bqp-main .bqv-tech small.by{display:flex;min-width:0}.bqv-tech small.by span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.bqv-tech small.by em{flex:none;font-style:normal}

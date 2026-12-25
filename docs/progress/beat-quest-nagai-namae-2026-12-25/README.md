@@ -3,7 +3,7 @@
 下見の一覧(枝 claude/beat-quest-109-shitami-20261225)の 1・2・4〜10・13・14 と、似た所の直し。公開の印は切のまま。
 見た目だけで、保存データ・ランキング・強さの数字は変えていない。
 
-- 写真: `yoko844.jpg` `yoko568.jpg` `tate390.jpg` `tate320.jpg`(左 = 前・右 = 後)。前は main 322ab018c
+- 写真: `yoko844.jpg` `yoko568-1.jpg` `yoko568-2.jpg` `tate390.jpg` `tate320.jpg`(左 = 前・右 = 後)。前は main 322ab018c
 - 「ナガイナマエノモンスター」は、付けられるいちばん長い名前(12字)で試した物。敵の種類が前と後で違う写真があるのは、道中の敵がくじで決まるため
 - 決まりの本体: `monster-hero/src/parts/39-beat-quest-fit.jsx`
 
