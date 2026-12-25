@@ -35,7 +35,7 @@ const BEAT_QUEST_BOUT_LEND = Object.freeze({
 const BEAT_QUEST_FOE_OWN = new Set(['BqStory1/横綱ドラゴンパンチ', 'BqDrum/大太鼓の一打', 'BqStory10/掌打']);
 // 味方の技のうち、ビートクエストのために作り直した物(社長 r1223-703「48技を全部見直す」)。なかま: '技の名前 …'(サクセスの名前)。振り付けは data/bout-moves/beat-quest-<なかま>.js の 'bq:<名前>'。敵が同じ技を使う時と、サクセスは、もとのまま
 const BEAT_QUEST_BOUT_OWN = Object.freeze({
-  mocchi: '',
+  mocchi: 'もんた もちき ガッチョ ガッチャー 超ガッチョ',
   tiger: '',
 });
 const beatQuestBoutOwnHas = (f, n) => !!BEAT_QUEST_BOUT_OWN[f] && BEAT_QUEST_BOUT_OWN[f].split(' ').includes(n);
@@ -49,6 +49,8 @@ const beatQuestPowerLoad = (g, names, z = 0.7) => { if (!BEAT_QUEST_POWER_JOBS.h
 let beatQuestRunJob = null; const beatQuestRunPics = (m) => { const key = JSON.stringify([m.sp, m.colors || null]); if (beatQuestRunJob && beatQuestRunJob.key === key) return beatQuestRunJob.job; const job = (async () => { const o = await beatQuestExArt.mon(m); if (!o) return false; const X = beatQuestStageArt({ scene: {}, team: [{ art: o }], sheets: {} }), W = 400, H = 330; for (const [i, ph] of [[0, 0.02], [1, 0.2], [2, 0.36], [3, 0.62]]) { const cv = msxFxCanvas(W, H, (g) => { beatQuestRunKit({ g, X }).run(o, m.sp, 205, 312, 280, ph, {}); }); BEAT_QUEST_POWER_PICS.set(`run${i}`, { im: cv, r: [0, 0, cv.width, cv.height] }); await new Promise((r) => setTimeout(r, 0)); } return true; })().catch(() => false); beatQuestRunJob = { key, job }; return job; };
 const BEAT_QUEST_POWER_USE = {
   fire: ['pwFire0', 'pwFire2', 'pwFire4', 'pwFire6', 'pwFire8', 'pwFire10', 'pwHeat', 'pwSmoke0', 'pwSpark'],
+  hit: ['pwStar', 'pwShock', 'pwDust0', 'pwDust1', 'pwDust2', 'pwDust3', 'pwDust4', 'pwDust5', 'pwDust6', 'pwDust7', 'pwRock0', 'pwRock1', 'pwRock2', 'pwRock3'],
+  starV: ['pwStarV', 'pwShockV'],
 };
 const beatQuestBoutLoad = (v) => Promise.all([msxFxLoadMoves(v[0]), v[1].startsWith('bq:') ? msxFxLoadFile('beat-quest-foes') : null]).then((r) => (beatQuestBoutOwnHas(MSX_FX_FAMILY[v[0]], v[1].slice(3)) ? msxFxLoadFile(`beat-quest-${MSX_FX_FAMILY[v[0]]}`).then(() => r) : r)).then((r) => { const row = msxFxMoveOf(v[0], v[1]); return row && row.sheets ? Promise.all(row.sheets.map((g) => beatQuestPowerLoad(g, BEAT_QUEST_POWER_USE[g]))).then(() => r) : r; });
 // 演奏でどれだけ防いだか → 守りの壁。2 みごとに受けた・1 受けた・0 割れる / null 壁を張っていない(応援の番など)
