@@ -2707,7 +2707,7 @@ const beatQuestStandSrc = (sp) => { const m = typeof ALL_PLAYER_MONSTERS === 'ob
 // 全身: bakeDyedMonsterCanvas(DyedMonsterImage と同じ見え方)を出す大きさで焼く。
 // どちらも焼く関数は原寸の絵を ImageBitmap で読んで焼き終えたら手放す(#9821)。焼くのは1枚ずつ順に(同時に何枚も原寸を広げない)。
 // 焼いた絵は blob: で持ち、焼き場所の canvas はその場で大きさ0にする。染めは1枚の絵になる(CSS のマスクを重ねる形を使わない)
-const BEAT_QUEST_ART_KEEP = 64;
+const BEAT_QUEST_ART_KEEP = 64, BEAT_QUEST_ARM_ART_KEEP = 10; // 武器を持った絵は1枚が大きいので、少しだけ残す
 const BEAT_QUEST_BLANK_IMG = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
 const beatQuestArtCache = new Map(); // key → Promise<url|null>
 const beatQuestArtDone = new Map(); // key → url(焼けた物。描き始めから出してちらつかせない)
@@ -2754,7 +2754,7 @@ const beatQuestBakeArt = (kind, sp, colors, cssPx, before = false, arm = null) =
       return ctx ? beatQuestCanvasUrl(out) : null;
     }
     let full = typeof bakeDyedMonsterCanvas === 'function' ? await bakeDyedMonsterCanvas({ baseId: sp, src: artSrc, masuColors: dyeOf(cs), plainPlace: true }, side) : null;
-    if (full && arm) full = await BEAT_QUEST_WIELD.onBody(full, arm, artSrc);
+    if (full && arm) { const plain = full; full = await BEAT_QUEST_WIELD.onBody(plain, arm, artSrc); if (full !== plain) { plain.width = 0; plain.height = 0; } }
     return full ? beatQuestCanvasUrl(full) : null;
   };
   const p = beatQuestArtQueue.then(job).catch(() => null);
@@ -2766,11 +2766,13 @@ const beatQuestBakeArt = (kind, sp, colors, cssPx, before = false, arm = null) =
     else beatQuestArtCache.delete(key);
   });
   beatQuestArtCache.set(key, p);
-  while (beatQuestArtCache.size > BEAT_QUEST_ART_KEEP) {
-    const old = beatQuestArtCache.keys().next().value; const op = beatQuestArtCache.get(old);
+  const drop = (old) => {
+    const op = beatQuestArtCache.get(old);
     beatQuestArtCache.delete(old); beatQuestArtDone.delete(old);
     op.then((u) => { if (u && typeof URL !== 'undefined') try { URL.revokeObjectURL(u); } catch (e) {} });
-  }
+  };
+  while (beatQuestArtCache.size > BEAT_QUEST_ART_KEEP) drop(beatQuestArtCache.keys().next().value);
+  if (arm) for (const old of [...beatQuestArtCache.keys()].filter((k) => k.split('|').length > 4).slice(0, -BEAT_QUEST_ARM_ART_KEEP)) drop(old);
   return p;
 };
 // 全身絵だけの胴体の中心(元絵の幅・高さに対する割合)。足元をそろえる絵は縦を動かさない。
@@ -2785,7 +2787,7 @@ const beatQuestBodyArtOffset = (anchor, scale, w, h, iw, ih, mirrored) => {
   const y = anchor[1] === 0.5 ? 0 : (0.5 - anchor[1]) * (scale ? scale.scale : 1) - (scale ? scale.ty : 0);
   return [x * artW * (mirrored ? -1 : 1), y * artH];
 };
-const BeatQuestAnchoredBodyImage = ({ anchor, className, src, style, scale, mirrored, imgRef, dataForm }) => {
+const BeatQuestAnchoredBodyImage = ({ anchor, className, src, style, scale, mirrored, imgRef, dataForm, wield }) => {
   const ref = React.useRef(null);
   React.useLayoutEffect(() => { if (imgRef) imgRef.current = ref.current; });
   React.useLayoutEffect(() => {
@@ -2807,7 +2809,7 @@ const BeatQuestAnchoredBodyImage = ({ anchor, className, src, style, scale, mirr
       else window.removeEventListener('resize', adjust);
     };
   }, [anchor, src, scale, mirrored]);
-  return <img ref={ref} data-form={dataForm} className={className} src={src} alt="" draggable={false} style={style} />;
+  return <img ref={ref} data-form={dataForm} data-wield={wield} className={className} src={src} alt="" draggable={false} style={style} />;
 };
 // 第120話。透明な余白を除いた魔王ムーの高さを、枠の幅の59%と高さの90%の小さい方にそろえる。
 // 横幅から縦横比を保って縮め、高さの上限に当たったら下ぞろえ。攻撃・被弾の transform はそのまま使う。
@@ -2824,14 +2826,14 @@ const BEAT_QUEST_MOO_ART = Object.freeze({
   BqAwakeMoo: beatQuestMooArtStyle(1.10, 1024, 718),
   BqFadingMoo: beatQuestMooArtStyle(0.82, 1254, 1254, 8), // 第120話の最後の姿(♪ぽっけ♪の A 案・社長 12/19 決定)。上の透明 8px を除いた高さで魔王ムー100・覚醒110 に対し 82
 });
-const BeatQuestBodyImage = ({ sp, className, src, style, baked = false, mirrored = false, imgRef = null, dataForm }) => {
+const BeatQuestBodyImage = ({ sp, className, src, style, baked = false, mirrored = false, imgRef = null, dataForm, wield }) => {
   const anchor = Object.prototype.hasOwnProperty.call(BEAT_QUEST_BODY_ANCHORS, sp) ? BEAT_QUEST_BODY_ANCHORS[sp] : null;
   if (!anchor) {
     const moo = Object.prototype.hasOwnProperty.call(BEAT_QUEST_MOO_ART, sp) ? BEAT_QUEST_MOO_ART[sp] : null;
-    return <img ref={imgRef} data-form={dataForm} className={className} src={src} alt="" draggable={false} style={moo ? { ...style, ...moo } : style} />;
+    return <img ref={imgRef} data-form={dataForm} data-wield={wield} className={className} src={src} alt="" draggable={false} style={moo ? { ...style, ...moo } : style} />;
   }
   const scale = baked && typeof monsterArtScaleOf === 'function' ? monsterArtScaleOf(sp, beatQuestStandSrc(sp), 'object-contain', null) : null;
-  return <BeatQuestAnchoredBodyImage anchor={anchor} className={className} src={src} style={style} scale={scale} mirrored={mirrored} imgRef={imgRef} dataForm={dataForm} />;
+  return <BeatQuestAnchoredBodyImage anchor={anchor} className={className} src={src} style={style} scale={scale} mirrored={mirrored} imgRef={imgRef} dataForm={dataForm} wield={wield} />;
 };
 // ── 戦いの場面の変身前の姿(2026-12-20 社長「バトル中は変身前の姿で、攻撃するときだけ変身して攻撃する」・本編は #10355) ──
 // 変身前の姿がある子(フロリエル)は、戦いの場面で待機中は変身前・攻撃の間だけ変身後(立ち絵)。ほかの子は今までどおり。
@@ -2877,6 +2879,8 @@ const beatQuestFormFlash = (img) => {
   try { if (typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return; } catch (e) {}
   try { img.animate([{ filter: 'brightness(2.4) saturate(0.4)' }, { filter: 'brightness(1) saturate(1)' }], { duration: 320, easing: 'ease-out' }); } catch (e) {}
 };
+// 武器を持った絵は、ひらき終えてから替える(替わる時に、空白も大きさの跳びも見せない)
+const beatQuestArtOpen = (url) => { if (!url || typeof Image === 'undefined') return Promise.resolve(); const im = new Image(); im.src = url; return Promise.race([im.decode ? im.decode().catch(() => {}) : Promise.resolve(), new Promise((ok) => setTimeout(ok, 800))]); };
 // 焼いた絵を出す <img>。焼けるまでは、染めていない子は元の顔(全身)の絵、染めた子は空の枠(染めていない色を一瞬も見せない)
 // form … 'after' なら変身後の姿(変身前の姿がある子だけ・全身だけ・攻撃の間)。それ以外(一覧・待機・顔)は変身前(2026-12-21 社長「全部ちゃんと変身前に直して」)。
 // formFlash … 姿が出たときに一瞬光る
@@ -2888,16 +2892,31 @@ const BeatQuestBakedArt = ({ kind, m, size, className, style, centered, mirrored
   const arm = kind === 'body' && m && m.wield && typeof BEAT_QUEST_WIELD === 'object' ? BEAT_QUEST_WIELD.of(m) : null; // 戦いの間だけ、手に持った武器も同じ1枚に焼く
   const key = beatQuestArtKey(kind, sp, colors, size, before, arm);
   const waiting = before && beforeColors === undefined; // 変身前の色を読んでいる間は焼かない(染めていない色を一瞬も見せない)
+  const look = arm ? beatQuestArtKey(kind, sp, colors, size, before) : key; // 武器なしの同じ絵
+  const dyed = waiting || colors.some(Boolean);
   const [got, setGot] = React.useState(() => ({ key, url: beatQuestArtDone.get(key) }));
+  const last = React.useRef(null); // いま出ている絵。武器を付け替えている間は、これを出したままにする
+  const was = last.current && last.current.look === look && (arm || last.current.arm) ? last.current : null;
+  const mine = got.key === key ? got.url : was ? undefined : beatQuestArtDone.get(key), keep = mine ? null : was;
   React.useEffect(() => {
     if (waiting) return undefined;
     let alive = true;
-    if (beatQuestArtDone.has(key)) { setGot({ key, url: beatQuestArtDone.get(key) }); return undefined; }
-    beatQuestBakeArt(kind, sp, colors, size, before, arm).then((url) => { if (alive) setGot({ key, url: url || null }); });
+    const held = last.current && last.current.look === look, swap = !!arm || held; // held … 同じ子の絵が、もう出ている
+    if (beatQuestArtDone.has(key)) { const u = beatQuestArtDone.get(key), put = () => { if (alive) setGot({ key, url: u }); }; if (keep) void beatQuestArtOpen(u).then(put); else put(); return () => { alive = false; }; }
+    void (async () => {
+      const plain = async (at) => { const u = await beatQuestBakeArt(kind, sp, colors, size, before); if (alive) setGot({ key: at, url: u || null }); };
+      if (arm && dyed && !held && !beatQuestArtDone.has(look)) await plain(look); // 染めた子は、まず武器なしの絵を出す(空の枠のまま待たせない)
+      if (!alive) return;
+      const url = await beatQuestBakeArt(kind, sp, colors, size, before, arm);
+      if (url && swap) await beatQuestArtOpen(url);
+      if (!alive) return;
+      if (arm && !url) { await plain(look); return; }
+      setGot({ key, url: url || null });
+    })();
     return () => { alive = false; };
   }, [key, waiting]);
-  const dyed = waiting || colors.some(Boolean);
-  const url = got.key === key ? got.url : beatQuestArtDone.get(key);
+  const url = mine || (keep ? keep.url : arm ? (got.key === look ? got.url : beatQuestArtDone.get(look)) : mine), armed = keep ? keep.arm : !!(mine && arm);
+  React.useEffect(() => { last.current = url ? { look, url, arm: armed } : null; });
   const fallback = url === null || !dyed ? (kind === 'face' ? beatQuestFaceSrc(sp) : before ? beatQuestBeforeSrc(sp) : beatQuestBeforeSrc(sp) ? monsterAfterArtUrl(sp, beatQuestStandSrc(sp)) : beatQuestStandSrc(sp)) : '';
   const src = url || fallback;
   const imgRef = React.useRef(null);
@@ -2909,7 +2928,8 @@ const BeatQuestBakedArt = ({ kind, m, size, className, style, centered, mirrored
     beatQuestFormFlash(imgRef.current);
   }, [formFlash, formKey, !!src]);
   const formAttr = kind === 'body' && beatQuestBeforeSrc(sp) && form ? (before ? 'before' : 'after') : undefined;
-  if (kind === 'body' && centered && src) return <BeatQuestBodyImage sp={sp} src={src} className={className} style={url && arm && BEAT_QUEST_GRIP.has(sp) ? { ...style, scale: String(1 + BEAT_QUEST_GRIP_PAD * 2) } : style} baked={!!url} mirrored={mirrored} imgRef={imgRef} dataForm={formAttr} />;
+  const big = url && armed && BEAT_QUEST_GRIP.has(sp) ? 1 + BEAT_QUEST_GRIP_PAD * 2 : 0;
+  if (kind === 'body' && centered && src) return <BeatQuestBodyImage sp={sp} src={src} className={className} style={big ? { ...style, scale: String(big), '--wk': big } : style} baked={!!url} mirrored={mirrored} imgRef={imgRef} dataForm={formAttr} wield={big ? '' : undefined} />;
   // 焼けるまでの空の枠も <img>(画面ごとの img の大きさの決まりがそのまま効き、焼けたときに位置がずれない)
   return <img ref={imgRef} data-form={formAttr} className={className} src={src || BEAT_QUEST_BLANK_IMG} alt="" draggable={false} style={style} />;
 };
@@ -2978,6 +2998,7 @@ button.mhbh-boss{color:inherit;text-align:left;cursor:pointer}button.mhbh-boss:a
 .mhbh-mem{position:relative;min-width:0;padding:0;border:0;background:none;color:#fff;-webkit-tap-highlight-color:transparent}
 .mhbh-mem:active{transform:translateY(3px)}
 .mhbh-mem .art{max-width:none;position:absolute;left:50%;bottom:74px;width:160%;height:calc(80% - 74px);transform:translateX(-50%);object-fit:contain;object-position:50% 100%;pointer-events:none;filter:drop-shadow(0 4px 0 rgba(0,0,0,.35))}
+.mhbh-mem .art[data-wield]{transform:translateX(calc(-50% / var(--wk)));transform-origin:50% 100%} /* 武器の分だけ大きい絵を、同じ体の大きさ・同じ足もとで出す */
 .mhbh-mem.mid{z-index:1}
 .mhbh-mem.mid .art{width:185%;height:calc(92% - 74px)}
 .mhbh-mem .sh{position:absolute;left:10%;right:10%;bottom:70px;height:16px;border-radius:50%;opacity:.7;box-shadow:inset 0 0 0 2px rgba(255,255,255,.7)}
@@ -3322,6 +3343,7 @@ const RhythmBeatHubScreen = ({ onBack, onQuest, onDungeon, onEndless }) => {
   const song = beatQuestSongOf(boss);
   const q = useBeatQuestStore(true);
   const [pickSlot, setPickSlot] = React.useState(null);
+  const hubGear = beatQuestEquipOf(q, true); // 3体に持たせる武器
   const hubLocked = beatQuestStarterLocked(q.starter), hubField = new Set(beatQuestFieldParty(q.party, q.starter).members);
   // 物語の進み具合(主役のボタンに「いまの話」を出す)。読めないときは話を出さない
   //   undefined … 読んでいる途中(初めての人の流れを決めるまで入口を描かない) / null … 読めなかった(入口をそのまま出す)
@@ -3377,7 +3399,7 @@ const RhythmBeatHubScreen = ({ onBack, onQuest, onDungeon, onEndless }) => {
               return (
                 <button key={i} type="button" data-rhythm-hub-slot={i} className={`mhbh-mem${i === 1 ? ' mid' : ''}`} onClick={() => setPickSlot(i)}>
                   <span className="sh" aria-hidden="true" style={{ background: el.color }} />
-                  <BeatQuestBody m={m} size={300} className="art" />
+                  <BeatQuestBody m={typeof BEAT_QUEST_WIELD === 'object' ? BEAT_QUEST_WIELD.dress(m, hubGear) : m} size={300} className="art" />
                   <span className="plate"><b>{m.name || beatQuestMonName(m.sp)}</b><small style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>Lv.{lv.lv}<BeatQuestElementIcon el={ms.el} size={20} /></small><BeatQuestStatRow s={ms} /></span>
                 </button>
               );
