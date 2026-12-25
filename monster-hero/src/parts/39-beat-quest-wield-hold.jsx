@@ -42,10 +42,10 @@ const BEAT_QUEST_HOLD = {
   foot(g, P, J, up) { const a = Math.atan2(J[3][1] - J[2][1], J[3][0] - J[2][0]), b = Math.atan2(J[2][1] - J[1][1], J[2][0] - J[1][0]), t = b + Math.atan2(Math.sin(a - b), Math.cos(a - b)) * 0.55, k = up ? 1.22 : 1.08; g.save(); g.translate(J[2][0] - Math.cos(b) * 12, J[2][1] - Math.sin(b) * 12); g.rotate(t); g.scale(k, k); g.imageSmoothingQuality = 'high'; g.drawImage(P.cv, P.x, P.y, P.w, P.h); g.restore(); },
   key(n) { return `${this.pre}q${n}`; },
   one(c, n) { const p = this.L[n]; if (p) c.img(this.key(n), p[0], p[1], p[2], p[3]); },
-  put(c, x, y, w, { z = 1, hz = 1, hand = true, part = '', bare = false /* 投げて、手に無い間 */, e = 0 /* 鞭のひもの長さ */, t = 0 /* ひもの先の向き */, u = 0 } = {}) { if (this.knot) { this.loop(c, x, y, w, z, part, bare, e, t, u); return; } c.save(); c.translate(x, y); c.scale(-z, z); c.rotate(w * Math.PI / 180); { const m = c.M, L = this.len * 0.62; this.last = [m[4] + m[0] * L, m[5] + m[1] * L]; } this.one(c, this.wear ? 'glove' : 'wp'); if (hand && this.L.fist) { c.scale(hz / z, hz / z); this.one(c, 'fist'); } c.restore(); },
-  spot([a, b, d, e, x, y]) { if (!this.last) return null; const u = this.last[0] - x, v = this.last[1] - y, D = a * e - b * d || 1; return [(u * e - v * d) / D, (v * a - u * b) / D]; },
+  put(c, x, y, w, { z = 1, hz = 1, hand = true } = {}) { c.save(); c.translate(x, y); c.scale(-z, z); c.rotate(w * Math.PI / 180); { const m = c.M, L = this.len * 0.62; this.last = [m[4] + m[0] * L, m[5] + m[1] * L]; } this.one(c, this.wear ? 'glove' : 'wp'); if (hand && this.L.fist) { c.scale(hz / z, hz / z); this.one(c, 'fist'); } c.restore(); },
   // 画面の座標で描く(体が平たくのびる技など、体の行列に乗せたくない時)。(x, y) = 握る所
   draw(c, S, x, y, w, o) { const k = S.ah / this.box[3]; c.save(); c.translate(x, y); c.scale(-S.d * k, k); this.put(c, 0, 0, w, o); c.restore(); },
+  spot([a, b, d, e, x, y]) { if (!this.last) return null; const u = this.last[0] - x, v = this.last[1] - y, D = a * e - b * d || 1; return [(u * e - v * d) / D, (v * a - u * b) / D]; },
   tip(x, y, w, z = 1) { const r = w * Math.PI / 180, L = this.len * z; return [x - Math.cos(r) * L, y + Math.sin(r) * L]; },
   // 腕の折れ線の終わり → [握る所x, y, 腕の向き(度)]。back … 手の先から、握る所までの戻し
   grip(V, hz = 1) { const n = V.length, [x, y] = V[n - 1], [a, b] = V[n - 2], L = Math.hypot(x - a, y - b) || 1, u = (x - a) / L, v = (y - b) / L, d = (this.wear ? 96 : 47) * hz; return [x - u * d, y - v * d, Math.atan2(v, -u) * 180 / Math.PI]; },
