@@ -1,0 +1,10 @@
+# 焼いた丸い絵を1枚の webp にまとめる。 pack.py 焼いたフォルダ 出力.webp
+import sys,json
+from PIL import Image
+d,o=sys.argv[1:3];M=json.load(open(d+'/meta.json'));im=Image.new('RGBA',(1240,1214));L={}
+P={'mr':(0,0),'ms':(0,472),'m1':(640,0),'m2':(940,0),'m3':(640,221),'m4':(940,221)}
+for i in range(5,7):P['m%d'%i]=(640+(i-5)*300,472)
+for i in range(7,13):P['m%d'%i]=(((i-7)%4)*300,772+(i-7)//4*221)
+for n,(x,y) in P.items():
+    a=Image.open(f'{d}/{n}.png').convert('RGBA');im.paste(a,(x,y));L[n]=[x,y,a.width,a.height]
+im.save(o,'WEBP',quality=94,alpha_quality=100,method=6,exact=False);print(json.dumps(L).replace('"',''));import os;print(os.path.getsize(o)//1024,'KB')

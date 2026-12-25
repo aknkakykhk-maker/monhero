@@ -68,6 +68,8 @@
     draw: (c, S, q) => { const p = pzSlapPose(S, q), g = msxPr(q, -250, 80), on = g > 0 && q < 650, B = on ? slapAt(S, q) : null, a = on ? g * B.a : 0;
       if (a > 0.01) { bigArm(c, S, pzElbow(S, q, p), msxMix2(pzHandAt(S, q, p), B.w, g), B.z * msxLp(0.30, 0.74, g), a); }
       pzArm(c, S, q, p, 1, 1 - a); } });
+  // でこぴん: 動きと絵は元のまま(wrap を通すと、土けむりと石の絵も替わる)。寄る場所だけ下げて引き、受ける子の顔を全部写す(元は、おでこを映して口が画面の下へ切れる)
+  M.seOf['bq:でこぴん'] = 'golem/でこぴん'; Object.defineProperty(M, 'bq:でこぴん', { enumerable: false, configurable: true, get() { const g = MSX_FX_MOVES.golem && MSX_FX_MOVES.golem['でこぴん']; if (!g) return undefined; const value = { ...g, cam: '-640 x.06 d.4 | -330 x.20 d.55 y.16 | -90 x.55 d.66 y.26 | 0 x.60 d.68 y.24 | 195 x.64 d.70 y.23 | 290 x.02 d.6 y0 o | 900 x.02 d.6 | 1100 x0 d.5' }; Object.defineProperty(M, 'bq:でこぴん', { value, enumerable: true, configurable: true }); return value; } });
   // 大でこぴん: 前腕を水平に前へ。手の絵(大きな手)は、この手の場所に重なる
   //   大きな手が出ている間は、前腕も手に合わせて太くする(同 r1223-812)。体は少し引いて、前腕が見えるように
   wrap('大でこぴん', { limbs: pzLimbs, art: { ...pzCap.art, ...pzUp.art, ...pzRim.art, ...pzLow.art, ...pzBig }, tex: [pzCap.n, pzUp.n, pzRim.n, pzLow.n, 'bqPzBig'], k: (k) => k.replace('-680 d-.06', '-680 d-.12').replace('-240 d-.08', '-240 d-.20').replace('-200 d-.06', '-200 d-.18').replace('-130 d.02', '-130 d-.10').replace('0 d-.05', '0 d-.17').replace('300 d-.02', '300 d-.12'),
@@ -466,6 +468,6 @@
   const BITE = [[-420, 0, 0], [-130, 0.62, 1, 'o'], [-20, 1, 1], [55, 1, 1], [100, 0.04, 1, 'i'], [180, 0.04, 1], [225, 0.50, 1], [262, 0.04, 1, 'i'], [300, 0.46, 1], [340, 0.04, 1, 'i'], [720, 0.04, 1], [840, 0, 0]];
   const biteBody = (c, S, q, k, glow, im, x, y, w, h, s) => { if (c.a < 0.9) return false; const [o, f] = track(q, BITE); if (f < 0.02) return false; if (glow) return false; im(k, x, y, w, h, s); const [l, t, r, b] = S.limb.box, X = (v) => x + (v / 1000 - l) / (r - l) * w, Y = (v) => y + (v / 1000 - t) / (b - t) * h, u = w / ((r - l) * 1000), z = h / ((b - t) * 1000), d = 92 * o, at = (p, dy, sy = 1) => im(p.n, X(p.b[0]), Y(p.b[1] + dy), p.b[2] * u, p.b[3] * z * sy); // 口の中とあごは、口の両はしを付け根にして、まん中ほど下へのばす(はしは体から離れない)
     drop = (v) => d * Math.sqrt(Math.max(0, 1 - ((v - 500) / 232) ** 2)), sheet = (p, top) => { const n = 18, [bx, by, bw, bh] = p.b; for (let i = 0; i < n; i++) { const a0 = i / n, a1 = (i + 1) / n, d0 = drop(bx + bw * a0), d1 = drop(bx + bw * a1); c.quad(p.n, [[X(bx + bw * a0), Y(by + top * d0)], [X(bx + bw * a1), Y(by + top * d1)], [X(bx + bw * a1), Y(by + bh + d1)], [X(bx + bw * a0), Y(by + bh + d0)]], [a0, 0, a1, 1]); } }; sheet(mzHole, 0); at(mzTop, 0, 0.25 + 0.75 * f); sheet(mzJaw, 1); return true; };
-  KIT.lend('かみつき', 'suezo', 'かみつき'); wrap('かみつき', { limbs: mzLimbs, art: { ...mzHole.art, ...mzTop.art, ...mzJaw.art }, tex: [mzHole.n, mzTop.n, mzJaw.n], body: biteBody });
+  KIT.lend('かみつき', 'suezo', 'かみつき'); wrap('かみつき', { over: { bqNum: [0.88, 0.70] /* 横: 通り抜けて左へ行き、跳ねて戻るので、数字は右下に置く */ }, limbs: mzLimbs, art: { ...mzHole.art, ...mzTop.art, ...mzJaw.art }, tex: [mzHole.n, mzTop.n, mzJaw.n], body: biteBody });
   KIT.body = { wrap, frame, path, none: mzLimbs, tongueArt, millArt, millOn }; // 仕上げの技(beat-quest-foe-shiage.js)でも使う
 })();

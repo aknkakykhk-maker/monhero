@@ -128,7 +128,7 @@ node tools/run-checks.js --changed       # 変更に合う検査を選んで回�
 
 | 場面 | 打つもの(`node tools/ctx.js` に続けて) | 本文 |
 | --- | --- | --- |
-| 公開の前 | `gate`。ミハリ(検査部)の確認は**新機能・保存データ・ランキングに関わる変更だけ**。印を切った新機能は先にマージ | [`REVIEW_GATE.md`](docs/rules/REVIEW_GATE.md) |
+| 公開の前 | `gate`。ミハリの確認は**新機能・保存データ・ランキング・共用の舞台の変更だけ**。印を切った新機能は先にマージ | [`REVIEW_GATE.md`](docs/rules/REVIEW_GATE.md) |
 | 別の機能の仕事になる・文脈が50万トークンを超えた(フックが知らせる) | 部は区切りで `handoff <部> --write` → 窓口へ。**同じ機能の続きは同じ会話**(回数では替えない)。**部署は要約しない。要約は窓口とマージ係だけ** | [`SESSION_HANDOFF.md`](docs/rules/SESSION_HANDOFF.md) |
 | 新しい会話を作る(窓口) | `newsession <部> "<仕事>"`。モデルも出る | [`MODEL_ROUTING.md`](docs/rules/MODEL_ROUTING.md) |
 | Edge Function の配り直し(窓口) | `redeploy assistant-chat` | [`EDGE_REDEPLOY.md`](docs/rules/EDGE_REDEPLOY.md) |

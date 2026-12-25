@@ -1,0 +1,5 @@
+import sys
+p=sys.argv[1]+'/src/parts/39-beat-quest-bout.jsx';s=open(p).read()
+for t in ['草原の超モッチ砲','親分ローリンモッチ']:
+    if f"'BqStory2/{t}'" not in s: s=s.replace("'BqStory2/草原のぺろりん'",f"'BqStory2/{t}', 'BqStory2/草原のぺろりん'",1)
+open(p,'w').write(s)
