@@ -1,0 +1,1 @@
+cd /tmp/claude-0/s/603793915606/scratchpad/b; for t in もんた もちき ガッチョ ガッチャー 超ガッチョ さくら吹雪 枝垂ざくら 宵闇ざくら ぺろりん ローリンモッチ 超ローリンモッチ もっちゃん もっさま もっさまん; do echo "$t $(./s.sh zz.jpg $t 40 own=1 z=0.2 $1 | grep -o '"lost":[^]]*]')"; done
