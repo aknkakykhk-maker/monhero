@@ -54,7 +54,7 @@ const BQ_FIT_CSS = `
  /* 味方の番: 下の1行に、左 = 敵から受ける数(味方の足もと)・右 = 与える数(敵の足もと)。隊と敵はその上に立たせ、顔に何も重ねない */
  .bqp-wide .bqp-next:not(.now){left:var(--bq-sl);right:auto;bottom:1cqh;padding:2px 8px;gap:5px}.bqp-wide .bqp-next:not(.now) small i{display:none}.bqp-wide .bqp-next:not(.now) img{width:22px;height:22px}.bqp-wide .bqp-next:not(.now) strong{font-size:min(16px,calc(116px/var(--n)))} /* けた数が多い時は字を詰めて、右の「倒せる?」に重ねない */
  .bqv-camp .bqp-wide .bqp-field .bqp-pred{display:flex;align-items:center;gap:4px;right:4px;bottom:calc(1cqh + 3px)}.bqv-camp .bqp-field .bqp-pred small i{display:none}.bqv-camp .bqp-field .bqp-pred em{margin:0;order:-1}.bqp-field .bqp-pred:has(em) small{display:none}
- .bqv-camp .bqp-wide .bqp-field .bqp-pred b{font-size:min(20px,calc(190px/var(--n)));-webkit-text-stroke-width:4px}
+ .bqv-camp .bqp-wide .bqp-field .bqp-pred b{font-size:min(20px,calc(160px/var(--n)));-webkit-text-stroke-width:4px}
  .bqp-wide .bqp-field:not(.foeturn) .bqp-allies .p0.p0{bottom:14cqh;height:min(62cqh,calc(86cqh - 57px))}.bqp-wide .bqp-field.foeturn .bqp-allies .p0.p0{height:min(68cqh,calc(98cqh - 57px))} /* 57px … 上の帯の下の端。名前が2行で場面が低くなっても、頭を帯に掛けない */
  .bqp-wide .bqp-field .bqp-allies :is(.p1,.p2,.p1.armed,.p2.armed,.p1.armed.hi,.p2.armed.hi){bottom:19cqh}
  /* 何戦目かの◇は左の端に縦に並べ、手前の味方の頭を空ける */
