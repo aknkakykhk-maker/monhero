@@ -1,0 +1,4 @@
+# big.sh 写し 出力.jpg 姿勢,.. 列 倍率 [左,上,幅,高さ] [色]
+cd /tmp/claude-0/s/451919837990/scratchpad/t; P=$(echo "'$3'" | sed "s/,/','/g"); J=$(sed -e "s/PLIST/[$P]/;s/PCOLS/$4/;s/PSCALE/$5/;s/PBOX/[${6:-0,0,480,420}]/;s/PCOL/${7:-null}/" big.js)
+SITE=../site/$1 node q.js --eval="$J" > big-$2.txt; python3 -c "
+import json,base64;open('$2','wb').write(base64.b64decode(json.loads(open('big-$2.txt').read()).split(',')[1]))"; rm big-$2.txt

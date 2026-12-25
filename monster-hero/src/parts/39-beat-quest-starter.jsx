@@ -421,6 +421,13 @@ const BEAT_QUEST_LOOK_CSS = `
 .mhbql-dye [data-dye-sheet]>div{width:min(100%,850px)}.mhbql-dye [data-dye-sheet]>div>div:nth-child(2){flex-direction:row}
 .mhbql-dye [data-dye-sheet]>div>div:nth-child(2)>div:first-child{height:100%;width:42%}.mhbql-dye-ft{width:min(58%,470px);align-self:end}
 }
+/* 低い横(568×320): 部位を1段に並べ、部位の名前の行(上の並びと同じ字)を省いて、色を3段見せる */
+@container dye (min-aspect-ratio:6/5) and (max-height:345px){
+.mhbql-dye [data-dye-sheet]>div{gap:4px}.mhbql-dye [data-dye-sheet]>div>div:first-child{padding:2px 10px}.mhbql-dye h3{font-size:16px;line-height:1.3}
+.mhbql-dye [data-dye-tabs]{display:grid;grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)}.mhbql-dye [role=tab]{padding-inline:0;min-width:0;letter-spacing:-.04em}
+.mhbql-dye .mh-scroll .space-y-2>div>div:first-child:not(:only-child){display:none}
+.mhbql-dye .grid-cols-5>button{min-height:44px;padding-block:2px}.mhbql-dye-ft{padding:3px 6px}
+}
 [data-beat-quest-look-custom]{container:custom/size}
 @container custom (max-aspect-ratio:119/100){
 [data-beat-quest-look-custom] .mhbql-custom-sheet>.flex-col>.aspect-square{width:min(100%,192px,29cqh)!important}

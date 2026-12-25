@@ -162,8 +162,8 @@ const BEAT_QUEST_GRIP_FORMS = {
     spear: { wd: -88, g: 0.27, neck: 0.36, len: 0.9 }, greatsword: { arm: 58, wd: -84, g: 0.12, len: 0.6, swing: 'chop' }, axe: { arm: 60, wd: -86, g: 0.22, len: 0.5, swing: 'chop' }, flute: { wd: -72, g: 0.3, len: 0.42, swing: 'wave' }, stick: { cut: [0.5, 0.52, 0.04, 0.17, 0.2], wd: -72, g: 0.2, len: 0.36, arm: 40, swing: 'drum' },
     chakram: { arm: 60, wd: -86, g: 0.07, len: 0.3 }, bell: { wd: 90, g: 0.09, len: 0.24, arm: 38, swing: 'ring' }, gauntlet: { len: 0.205, g: 0.5, arm: 44, swing: 'punch' }, hammer: { wd: -86, g: 0.2, len: 0.46, swing: 'smash' }, sword: { wd: -78, g: 0.115, len: 0.55 },
   },
-  Tiger: { sword: { wd: 7, g: 0.105, len: 0.56 }, spear: { wd: 9, g: 0.27, neck: 0.36, len: 0.78 },
-    katana: { wd: 7, g: 0.12, len: 0.6 }, dagger: { wd: 6, g: 0.18, len: 0.36 }, greatsword: { wd: 9, g: 0.12, len: 0.62 }, axe: { wd: 8, g: 0.2, len: 0.56 }, scythe: { wd: 6, g: 0.4, len: 0.74 },
+  Tiger: { sword: { wd: 7, g: 0.105, len: 0.64 }, spear: { wd: 9, g: 0.27, neck: 0.36, len: 0.78 },
+    katana: { wd: 7, g: 0.12, len: 0.64 }, dagger: { wd: 6, g: 0.18, len: 0.48 }, greatsword: { wd: 9, g: 0.12, len: 0.70 }, axe: { wd: 8, g: 0.2, len: 0.56 }, scythe: { wd: 6, g: 0.4, len: 0.74 },
     chakram: { wd: 44, g: 0.08, len: 0.34, swing: 'swing' }, bell: { wd: 90, g: 0.1, len: 0.24, swing: 'ring' }, claw: { wd: 72, len: 0.25 }, gauntlet: { wd: 80, len: 0.26 } },
   Suezo: {
     baton: { tw: 92, wd: -84, g: 0.13, len: 0.46 }, flute: { tw: 92, wd: -82, g: 0.26, len: 0.46 }, dagger: { tw: 92, wd: -84, g: 0.16, len: 0.36, swing: 'swing' }, fan: { tw: 96, wd: -74, g: 0.07, len: 0.29, C: [250, 858] }, bell: { tw: 96, wd: 92, g: 0.08, len: 0.26, C: [262, 800], swing: 'ring' }, tome: { a: 90, wd: -86, g: 0.05, len: 0.3, C: [288, 852] },
@@ -255,6 +255,7 @@ const BEAT_QUEST_GRIP = {
     const K = beatQuestGripKid(A.sp, A.form), [bx, by, bw, bh] = K.box, [l, a, r, b] = t.box, W = (r - l) * iw, H = (b - a) * ih, k = t.h / H, L = this.parts(stand, wim, A, k), o = beatQuestGripBake(stand, A.sp, A.form, L, k), n = K.how;
     if (beatQuestGripCuts(K)) { const q = beatQuestGripBody(stand, A.sp, k, A.form), x = t.im.getContext('2d'); x.clearRect(0, 0, t.w, t.h); x.drawImage(q, -l * iw * k, -a * ih * k); q.width = 1; }
     const G = n === 'hand' ? K.S : n === 'mouth' ? K.M : n === 'paw' ? K.at[0] : K.T; f.arm = { sp: A.sp, form: A.form, grip: true, q: null, k: `${f.key}w`, x: (bx + o.x * bw - l * iw) / W, y: (by + o.y * bh - a * ih) / H, w: o.w * bw / W, h: o.h * bh / H, gx: (G[0] - l * iw) / W, gy: (G[1] - a * ih) / H }; list.push([f.arm.k, o.cv]);
+    if (A.own) { BEAT_QUEST_HOLD.stage(f, A, L, k, [l * iw, a * ih, W, H], stand, o, list); return; } // ビートクエストだけの振り付け: 体は振り付けの側が描く
     if (A.act) { if (L.C) L.tg = { cv: beatQuestWieldCv(460 * k, 84 * k, (x) => { x.scale(k, k); x.translate(0, 42); beatQuestGripTube(x, Array.from({ length: 21 }, (_, i) => [i * 23, 0]), () => 78, L.C, { ...beatQuestGripSkin(K), lw: 4.6 }); }) }; const p = {}; for (const [m, v] of Object.entries(L)) if (v && v.cv) { p[m] = { x: v.x, y: v.y, w: v.w, h: v.h }; list.push([`${f.key}q${m}`, v.cv]); } f.arm.act = { L: { ...p, form: A.form, x0: L.x0, r: L.r, yB: L.yB, sl: L.sl, xr: L.xr, len: L.len }, ox: -l * iw / W, oy: -a * ih / H, sx: 1 / W, sy: 1 / H }; f.arm.live = (c, x, y, w, h) => { c.save(); c.translate(x + w / 2, y + h); const on = this.act(c, f, w, h); c.restore(); return on; }; }
   },
   act(c, f, w, h) {

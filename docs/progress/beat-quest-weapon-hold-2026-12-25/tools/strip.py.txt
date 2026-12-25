@@ -1,0 +1,9 @@
+# strip.py 出力 コマの場所 ms,ms,… [列] : 撮ったコマの並べ
+import json,sys
+from PIL import Image,ImageDraw
+S=sys.argv[2].rstrip('/')+'/';I=json.load(open(S+'info.json'));q=[int(v) for v in sys.argv[3].split(',')];C=int(sys.argv[4]) if len(sys.argv)>4 else 3;W=1690//C;ims=[]
+for v in q:
+    im=Image.open(S+f"{min(I['frames']-1,max(0,round((I['hit']+v)/33.333))):05d}.jpg").convert('RGB');im=im.resize((W,round(im.height*W/im.width)));ImageDraw.Draw(im).text((4,im.height-14),str(v),fill='#ff0');ims.append(im)
+h=ims[0].height;o=Image.new('RGB',(C*(W+3),-(-len(ims)//C)*(h+3)))
+for i,im in enumerate(ims):o.paste(im,(i%C*(W+3),i//C*(h+3)))
+o.save(sys.argv[1],quality=86);print(o.size,I['frames'],I['hit'])

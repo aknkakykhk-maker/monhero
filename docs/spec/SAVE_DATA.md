@@ -157,7 +157,9 @@
 | `mh_breeder_gender_v1` | string / `'none'` | プロフィールの性別(`'male'`/`'female'`/`'none'`=答えない)。`normalizeBreederGender` を通し、無い・壊れているときは `'none'`(これまでと同じ呼び方)。助手の段ごとの呼び方(`ASSISTANT_GENDER_CALLS`)とマスモンのくん/ちゃんに使う。端末の中だけで、ランキング・フレンドには送らない(2026-11-06 社長) |
 | `mh_friend_favorites_v1` | string[] / `[]` | フレンド一覧で「お気に入り」にしたフレンドのID(`friendsNormalizeFavorites` を通す) |
 | `mh_friend_recent_v1` | object[] / `[]` | 最近いっしょに遊んだ人(`{id,name,at}`。新しい順・同じ人は1件・最大30人。端末だけに覚え、サーバーへは送らない。`friendsNormalizeRecent` を通す) |
+| `mh_friend_key_v1` | `{ v:1, id, key, ok, got }` / 無し | フレンドの書き込みに付ける、この端末の印(2026-12-25)。`id`=どのブリーダー番号の印か・`key`=16進64字・`ok`=登録が済んだ・`got`=登録の時に一緒に送った物の目印(短い印だけ。元の値は入らない)。引き継ぎとクラウドに一緒に入る。無い・壊れている・番号がちがう時は作り直し、使えない時は今までの道で動く([`FRIENDS.md`](FRIENDS.md)) |
 | `mh_friend_presence_show_v1` | boolean / `true` | 「いまの状態をフレンドに見せる」(2026-11-08)。`false` のときは friend_profiles の place を 'other'(ログイン中)にし、オート周回中・操作なしの分(records.au・records.im)も送らない |
+| `mh_friend_events_v1` | `{ v:1, id, bond, up, list }` / 無し | 自分の「最近のできごと」の控え(2026-12-25・公開の印 `friendEvents` が入の時だけ書く)。`id`=どのブリーダー番号の控えか・`bond`=見たことのある一番高い絆Lv(`-1`=まだ見ていない。最初の1回は覚えるだけ)・`up`=フレンドに見せる置き場に何か置いてあるかもしれない(1)・`list`=`[時刻(秒), 種類, …]` の並び(7日・曲3件+ほか5件まで)。`friendsNormalizeEventStore` を通す。引き継ぎとクラウドに一緒に入る。復元するセーブにこのキーが無い時は、端末の分を消す(戻した記録と比べて、前の達成を出し直さないため。`data/mhsave-backup.js`) |
 | `mh_friend_notes_v1` | object / `{}` | フレンドごとのメモ(フレンドのID→メモ。メモは12文字まで・最大200人ぶん。端末だけに覚え、サーバーへは送らない。`friendsNormalizeNotes` を通す) |
 | `mh_pending_room_link_v1` | object / `null` | 招待リンク(`?beatRoom=` / `?cardRoom=`)で開いたときの部屋 `{kind, code, at}`。URLの引数は読んだらすぐ消し、ここへ預けて、起動の流れ・はじめての案内が済んだHOMEで部屋へ入ったら消す。3時間たつと捨てる(`mhNormalizeRoomLink` を通す) |
 | `mh_restore_score_leftover_v1` | 文字列の配列 / `null` | 引き継ぎの復元で、バックアップに無くて端末に残ったスコアのキーの一覧。次の起動の縮め直し(`mh_battle_score_shrink_migrated_v1`)がこれを飛ばし、終わったら `null`(2026-12-22) |
@@ -338,6 +340,8 @@
 | `mh_battle_speed_v1` | string | バトル速度(`normalizeBattleSpeed` で既定へ) |
 | `mh_battle_screen_style_v1` | string / `'TACTICS_NEW'` | タクティクス画面の表示設定（`TACTICS_OLD` / `TACTICS_NEW`）。未保存・旧`CLASSIC`値・不正値は新タクティクスUIへ正規化。通常のクラシックバトルには影響しない |
 | `mh_dex_idle_motion_v1` | boolean / `true` | モンスター図鑑の立ち絵を動かすか(図鑑のページの「動きを止める／動かす」)。無い・`false` 以外は動かす。見た目だけ |
+| `mh_dex_tech_foe_v1` | string / 無し | 図鑑の「攻撃アクション」(モンヒロサクセスの技)で、技を受ける相手の種の id。無い・壊れている・もう選べない(まだ出会っていない・居ない)時は今までの相手(ゴーレム。ゴーレムを見ている時はモッチー)に戻し、保存した値は書き直さない |
+| `mh_dex_tech_venue_v1` | string / 無し | 図鑑の「攻撃アクション」(モンヒロサクセスの技)で、技を見る会場の名前(`MSX_BOUT_VENUES` の8つ)。無い・壊れている・知らない名前の時は今までのスタジアム(`stadium`)に戻し、保存した値は書き直さない。試合の背景の `mh_monsuc_arena_bg_v1` には触れない
 | `mh_battle_fx_v1` | object / `{idleMotion:'ON', shake:'ON', autoLoad:'OFF'}`(`autoLoad` の既定は 2026-10-01 に ON→OFF。以前 ON で保存していた人は一度きりの移行で OFF にし、済みの印は `mh_battle_fx_autoload_default_off_v1`) | バトル設定の「待機中の動き」「画面の揺れ」(`normalizeBattleFxSettings` で既定へ。項目が無い・不正値は `'ON'`)。見た目だけで戦闘には影響しない。`waveIntro` は `'ON'`/`'BOSS'`(最後のWAVEだけ・2026-12-07 足した)/`'OFF'`、読めない値は `'ON'` |
 | `mh_login_bonus` | object / `LOGIN_BONUS_DEFAULT` | ログインボーナスの受取状況(期間キーと日数) |
 | `mh_playtime_v1` | object | プレイ時間の累計と日別(`normalizePlaytime`) |
@@ -442,6 +446,7 @@
 | `mh_beat_quest_combo_v1` | `{ v:1, ex:{ [種族のid]: EX を撃った回数 }, found:[編み出した合体技の印], seen:{ [印]: 最後に見た段 } }` / 無い | 2026-12-24 合体技の覚え書き(r1223-270〜277・新しいキー)。`39-beat-quest-combo.jsx`。見えてくる段は回数から毎回出すので保存しない。合体技の印(`d01`・`t01`)は、名前や組を変えても変えない・使い回さない。**読めない・壊れている・v が1でない時は、撃てるが書かない**。知らない種族・印・項目は残して書き戻す |
 | `mh_beat_quest_farm_v1` | `{ v:1, shard:周回で拾ったかけら, owed:[まだ渡していない武器], mats:{素材:数}, ticket:修行チケット, ticketGot:[チケットを渡した話], streak:{no,n}(連勝), exp:共通経験値, rushBest:{話:倒した数}, rushLast:最後に受け取った曲の印, bagUsed:装備の袋のかけらから使った数(合計から引く) }`(shard と owed のほかは、使った時だけ書く) / 無い | 2026-12-24 周回と育てる(r1223-341〜370・新しいキー)。`39-beat-quest-farm.jsx`。壊れた時も投げる読み方で読み、読めない時は使わず書かない(`farmOk`)。知らない項目は書く時に戻す。かけらは装備の袋の分と合計で見せ、使う時はこちらから減らす。`owed` は武器の記録が読めなかった時の落とし物で、次に渡せる時に武器と同じ1回の書き込みで移す。防具とアクセの分(印 `BEAT_QUEST_GC_ON` が入の時だけ書く・`39-beat-quest-gear-craft.jsx`): `gearDup` {品の uid: 重ねた数} / `gearOwed` [まだ渡していない品](持ち物がいっぱいの時の伝説と、袋へ書けない時の品)。検査 `beat-quest-gear-craft-check.js` |
 | `mh_beat_quest_play_v1` | `{ v:1, fx:'full'\|'short'\|'none' }` / 無い(「ふつう」) | 2026-12-24 ビートクエストの技の演出の3段(r1223-365・410・新しいキー)。`39-beat-quest-auto-ui.jsx`。壊れた値は「ふつう」と読む |
+| `mh_beat_quest_wield_see_v1` | `{ v:1, all:全員に見せるか, off:[見せない隊員の鍵] }` / 無い(全員に見せる) | 2026-12-25 ビートクエストの「武器を見せる」(r1223-732・733・749・新しいキー)。`39-beat-quest-wield.jsx`。見た目だけで、強さ・効果は変えない。無い・壊れた値は全員に見せると読む。知らない項目は消さずに書き戻す |
 | `mh_beat_quest_tavern_v2` | `{ v:1, members:[{ sp, from?, name?, colors? }] }` / 無い（控えの新しい記録なし） | 酒場で初めて編成を確定したときから使う、仲間の姿だけの台帳。個体は本編のID、物語の仲間は種族で区別。冒険の経験・覚醒・技・装備・見た目の変更は従来の個体鍵が正。新規の控えは100体まで（編成3体は別）、以前の100体超は消さない。元の種族を判断できない控えも枠を確保する。読むだけでは作らず、壊れた台帳・知らない版では酒場を書かない。本編は読み取りのみ。 |
 | `mh_beat_quest_tavern_tx_v2` | `{ v:1, before:{キー:保存前の値}, after:{キー:保存予定の値} }` / `null` (未確定なし) | 酒場の入れ替えに限る、一時の復旧用。最大4つ、隊・名簿・メイン武器・サブ武器だけ。最初にこの印を書いて端末から読み直し、全項目の確定が確かめられたら消す。途中で失敗・終了したら、次にビートクエストを開くか「記録を読み直す」で全項目を保存前へ戻す。保存前/予定のどちらでもない値・不明な形式・別の未確定記録があれば、その値を上書きせず停止。修復を端末で確かめるまでビートクエストの保存窓口は更新しない。初めて読んだときに印は作らない。本編・ランキング・ほかの冒険の保存は対象外。 |
 | `mh_beat_quest_bag_v2` / `mh_beat_quest_bag_loadout_v2` / `mh_beat_quest_bag_book_v2` | `mh_gear_common_v1` / `_loadout_v1` / `_book_v1` と同じ形 / 無い(空から) | 2026-12-17 ビートクエスト専用の装備の袋(社長「ダンジョンの共通の装備はビークエでは使わせない」)。ビートクエストは共通の袋 `mh_gear_common_*` と前の `mh_beat_quest_gear_v1` などを読まない(ダンジョンは共通の袋をそのまま使う)。読めない時は「読めた」にしない |
@@ -531,6 +536,7 @@
 | `mh_masu_auto_enhance_intro_seen_v1` | boolean / `true` | マスモンの自動強化の案内を見たか。**既定値は `true`**(保存が無いときに「見た」扱いにすると案内が誰にも出ないため、読み込み側で未保存を判別してから出す) |
 | `mh_quick_loop_time_v1` | object / `{v:1,by:{}}`(`normalizeQuickLoopTime`) | クイック∞周回の1周にかかった時間(45-quick-loop-time.jsx・2026-12-24)。難易度ごとに `clear`・`lose`(新しい順に20件まで。`ms` 進んでいた時間・`seen` 見えていた時間・`at` 時刻・`fast` 追いつきか事件簿の3倍がかかった周・`wave` 負けたWAVE)と `best`・`clears`・`loses`。記録するだけで、遊び・報酬には使っていない(「遠征」の速さを決めるため) |
 | `mh_expedition_v1` | object / `normalizeExpedition(null)` | 遠征(45-expedition-core.jsx・2026-12-24。印 `EXPEDITION_RELEASE` が切の間は書かない)。`pool`(難易度ごとの `laps` たまった周・`units` もとになった量)・`pace`(難易度ごとの測った1周の時間)・`since`(前に受け取ってからの旅の記録)・`total`(これまで)・`prefs`(前の選び方)・`started`・`folded`。受け取りは、これといつものごほうびのキーを1つの取引で書く |
+| `mh_expedition_tutorial_v1` | object / `normalizeExpeditionTutorial(null)` = `{ v:1, seen:false, opened:false, home:false }` | 遠征の最初の案内(45-expedition-core.jsx・2026-12-25)。`seen` 案内を出した・`opened` 遠征の画面を1度でも開いた(ホームの「NEW」を消す)・`home` ホームの吹き出しを出した。無い・壊れているときは全部「まだ」。もう遠征を使っている人かどうかは `mh_expedition_v1` を読んで決め、ここには書かない |
 | `mh_quick_guide_seen_v1` | `{ v:1, seen:[案内id] }` | クイック・AUTO設定・裏周回の案内(56-quick-guide.jsx)で、最後まで見た案内の id(g1a g1b g2 g3a g3b g3c auto)。無い・壊れているときは「どれもまだ見ていない」。知らない id ははぶく(2026-11-07 追加) |
 | `mh_quick_nudge_v1` | `{ v:1, n:回数, day:'YYYY-MM-DD' }` | クイックをまだクリアしていない人への誘導を出した回数と最後の日(日本時間・朝4時区切り)。1日1回・合計3回まで。無い・壊れているときは0回(2026-11-07 追加) |
 | `mh_card_auto_intro_seen_v1` | boolean | MFバトルカードの🤖オートを初めて選んだときの助手の吹き出しを「OK」で閉じたか。無いときは false(まだ見ていない)(2026-11-07 追加) |

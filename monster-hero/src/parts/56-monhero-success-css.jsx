@@ -1126,10 +1126,11 @@ const MSX_CSS = `
 .msx .msx-md-tg .tc.wise{background:linear-gradient(160deg,#bbf7d0,#16a34a);border-color:#4ade80}
 .msx .msx-md-tg .tc.pow.tg-not{background:linear-gradient(160deg,#9a7420,#5e420c);border-color:#a8801f}
 .msx .msx-md-tg .tc.wise.tg-not{background:linear-gradient(160deg,#2f8050,#145230);border-color:#3f9a62}
-.msx-md-tg .tc.tg-not .ti{filter:brightness(.55) saturate(.65)}
+.msx-md-tg .tc.tg-not .tg-img{filter:brightness(.55) saturate(.65)}
 /* 覚えた技は右上に「✓」(明るさの差だけでは見分けにくかった。2026-11-21 r1119-033 育-147・育-174) */
 .msx .msx-md-tg .tc.got::after{content:"✓";position:absolute;right:2px;top:2px;z-index:2;width:14px;height:14px;border-radius:50%;background:#22c55e;color:#fff;font-size:10px;font-weight:900;line-height:14px;text-align:center;border:1px solid #052e16}
-/* 技の絵(資料の技アイコン・2026-11-15 社長 r1115-003): 升いっぱいに敷く。元絵に焼き込まれた数字は、右下の数字の札(.g)でかぶせる */
+/* 技の絵(資料の技アイコン・2026-11-15 社長 r1115-003): 升いっぱいに敷く。右下の消費ガッツは MsxGutsNum(.tg-g・r1223-813) */
+.msx-md-tg .tc .ti{--tgg:29%}.msx .msx-tpk .tc .ti{--tgg:27%}
 .msx-md-tg .tc .ti{position:absolute;inset:0;border-radius:6px;overflow:hidden;display:block}
 .msx-md-tg .tc .tg-img{display:block;width:100%;height:100%;object-fit:cover;pointer-events:none}
 .msx-md-tg .tc .g{right:2px;bottom:2px;min-width:20px;padding:0 3px;border-radius:5px;background:rgba(18,12,6,.86);text-align:center;line-height:13px;height:13px;z-index:2}
@@ -1162,7 +1163,7 @@ const MSX_CSS = `
 .msx .msx-tpk .tc.pow.tg-not{background:linear-gradient(160deg,#9a7420,#5e420c);border-color:#a8801f}
 .msx .msx-tpk .tc.wise.tg-not{background:linear-gradient(160deg,#2f8050,#145230);border-color:#3f9a62}
 .msx .msx-tpk .tc{overflow:hidden}.msx .msx-tpk .tc .ti{position:absolute;inset:0;display:block}.msx .msx-tpk .tc .tg-img{width:100%;height:100%;object-fit:cover;display:block}
-.msx .msx-tpk .tc.tg-not .ti{filter:brightness(.55) saturate(.65)}
+.msx .msx-tpk .tc.tg-not .tg-img{filter:brightness(.55) saturate(.65)}
 .msx .msx-tpk .tpb{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
 .msx .msx-tpk .tpb b{font-size:13px;word-break:keep-all;overflow-wrap:normal;line-break:strict}
 .msx .msx-tpk .tpb small{font-size:10.5px;opacity:.85;line-height:1.35}

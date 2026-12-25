@@ -1,0 +1,4 @@
+#!/bin/bash
+# s.sh 出力 技 時刻 [ほかの引数 k=v ...]
+o=$1; t=$2; q=$3; shift 3; a=(); for k in "$@"; do a+=(--data-urlencode "$k"); done
+curl -s 'localhost:7801/shot' -G --data-urlencode "tech=$t" --data-urlencode "q=$q" --data-urlencode "out=/tmp/claude-0/s/603793915606/scratchpad/b/$o" "${a[@]}"

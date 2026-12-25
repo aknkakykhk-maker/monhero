@@ -245,10 +245,11 @@ check('解放判定は既存の mh_unlocked_monsters を使う',
   /const dexEntryStatusOf = [\s\S]{0,400}unlockedIds\.includes\(mon\.id\) \? 'owned' : 'locked'/.test(source)
   && list.includes('unlockedMonsterIds.includes(mon.id)')
   && list.includes('dexEntryStatusOf(mon,unlockedMonsterIds)') && detail.includes('dexEntryStatusOf(mon,unlockedMonsterIds)'));
-// 解放・登録の状態を図鑑専用に持たない(mh_unlocked_monsters が正本)。例外は見た目の設定1つだけ:
+// 解放・登録の状態を図鑑専用に持たない(mh_unlocked_monsters が正本)。例外は見た目の設定2つだけ:
 // 立ち絵を動かすか(mh_dex_idle_motion_v1。2026-09-24 ユーザー指示「ワンタッチで決めれれば」「デフォは動く」)
-check('図鑑のための保存キーを増やしていない(立ち絵の動きの設定だけは別)',
-  !/['"]mh_[^'"]*(?:dex|zukan)/i.test(source.split("'mh_dex_idle_motion_v1'").join('')));
+// 技の画面の会場(mh_dex_tech_venue_v1。2026-12-25 r1223-803。会場の名前だけ)と相手(mh_dex_tech_foe_v1。2026-12-25 社長「好きな子を選べる」r1223-799。種の id だけ)
+check('図鑑のための保存キーを増やしていない(立ち絵の動き・技の画面の相手の設定だけは別)',
+  !/['"]mh_[^'"]*(?:dex|zukan)/i.test(source.split("'mh_dex_idle_motion_v1'").join('').split("'mh_dex_tech_foe_v1'").join('').split("'mh_dex_tech_venue_v1'").join('')));
 // 未入手・未実装で見せるのは「立ち絵・図鑑の説明・メイン/サブの血統」だけ(2026-10-26 社長)。
 // 能力・技・特性・タイプ・動き・染色の入口は入手済みのときだけ出す
 check('未入手・未実装は立ち絵と名前を出し、札で分ける',

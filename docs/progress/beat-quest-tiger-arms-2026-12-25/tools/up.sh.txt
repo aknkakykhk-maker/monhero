@@ -1,0 +1,5 @@
+#!/bin/bash
+# up.sh [大きさ] : 撮る台を開く(PORT・DPR・SITE)
+export NODE_PATH=$(npm root -g) SITE=${SITE:-/tmp/claude-0/s/247310351426/scratchpad/site/arm} PORT=${PORT:-7801} DPR=${DPR:-1} SIZE=${1:-844x390}; cd /tmp/claude-0/s/247310351426/scratchpad/b; curl -s -m 5 localhost:$PORT/quit >/dev/null; sleep 0.3
+setsid nohup node bench.js > bench$PORT.log 2>&1 < /dev/null & 
+for i in $(seq 80); do grep -q "ready\|Error" /tmp/claude-0/s/247310351426/scratchpad/b/bench$PORT.log && break; sleep 0.5; done; head -c 500 /tmp/claude-0/s/247310351426/scratchpad/b/bench$PORT.log

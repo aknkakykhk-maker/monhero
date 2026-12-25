@@ -422,6 +422,10 @@
       "role": "体験版の3体の武器の持ち方(r1223-638)。モッチーは手で握る・ライガーは口でくわえる・スエゾーは舌で巻く。子ごとの点 BEAT_QUEST_GRIP_KIDS・子×武器の直し BEAT_QUEST_GRIP_FORMS・足す部品を1度だけ焼く beatQuestGripParts・動き BEAT_QUEST_GRIP_MOVES・39-beat-quest-wield.jsx から呼ぶ口 BEAT_QUEST_GRIP。印は BEAT_QUEST_WIELD_RELEASE と同じで、切の間は何も描かない"
     },
     {
+      "file": "39-beat-quest-wield-hold.jsx",
+      "role": "技の動きの中でも、装備した武器を持つ(r1223-676・698)。ビートクエストだけの振り付け(data/bout-moves/beat-quest-*.js)が、動かした体の手・口・前足へ同じ武器を付ける口 BEAT_QUEST_HOLD と、体の技の「足もとへ置く・拾う」。印は BEAT_QUEST_WIELD_RELEASE と同じで、切の間は何も描かない"
+    },
+    {
       "file": "39-beat-quest-wield.jsx",
       "role": "ビートクエストの戦いのあいだ、武器を手に持つ見た目(r1223-598・599)。武器ごとの持ち方の表 BEAT_QUEST_WIELD_FORMS・子ごとの手の点 BEAT_QUEST_WIELD_KIDS・武器だけの1枚を1度だけ焼く beatQuestWieldBake・使う所から呼ぶ口 BEAT_QUEST_WIELD。印 BEAT_QUEST_WIELD_RELEASE が切の間は何も描かない。計算・保存には触れない"
     },
@@ -563,6 +567,10 @@
       "role": "ビートクエストの合体技の舞台道具(r1223-381・382)。場面の前に1度だけ焼く世界の絵(夜・雲・月・稲妻・煙・割れる空)と、手足に切り分けて動く体・しなる敵・光の柱・爆発"
     },
     {
+      "file": "39-beat-quest-maru.jsx",
+      "role": "ビートクエスト: モッチーが丸くなった桜もちの形の絵を作る(r1223-735・736)。技と合体技で同じ物を使う"
+    },
+    {
       "file": "39-beat-quest-combo-fx.jsx",
       "role": "ビートクエストの合体技で共通の、技の絵(3本爪・拳の衝撃・2色のうず・炎や輪の青と橙・集中線の地)。焼く beatQuestComboFxArt と、描く beatQuestComboFxKit"
     },
@@ -587,8 +595,12 @@
       "role": "ビートクエストの合体技で共通の、正面だけの立ち絵を斜め横向きに焼き直す道具(beatQuestTurn)。目・鼻・口・胸の毛を向く側へ寄せ、輪郭は動かさない"
     },
     {
+      "file": "39-beat-quest-tiger-side.jsx",
+      "role": "ビートクエストのライガーの、横向きの体(社長 r1223-748)。とがった毛の面で組み、色は染めた立ち絵の5か所から取る。決めの姿勢の表(BEAT_QUEST_TIGER_POSES)もここ"
+    },
+    {
       "file": "39-beat-quest-combo-rig-run.jsx",
-      "role": "ビートクエストの合体技で共通の、四つ足の子の全力の走り(beatQuestRunKit)。横を向いた胴と、ひじ・ひざ・足首で曲がる4本の足を、立ち絵の絵と色から組む"
+      "role": "ビートクエストの合体技・ライガーの技で共通の、四つ足の子の全力の走り(beatQuestRunKit)。走りの1周の形・決めの姿勢・背中に乗る子・口と足の場所。体を描くのは 39-beat-quest-tiger-side.jsx"
     },
     {
       "file": "39-beat-quest-combo-rig-yggdrasil.jsx",

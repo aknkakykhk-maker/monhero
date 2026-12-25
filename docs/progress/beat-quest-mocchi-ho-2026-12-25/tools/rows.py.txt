@@ -1,0 +1,10 @@
+# rows.py 出力 幅 フォルダ… : 1フォルダ1行に並べる
+import sys,glob,os
+from PIL import Image,ImageDraw,ImageFont
+o,W,*D=sys.argv[1:];W=int(W);F=ImageFont.truetype('/usr/share/fonts/truetype/wqy/wqy-zenhei.ttc',18)
+R=[(d,sorted(glob.glob(d+'/*.jpg'))) for d in D];a=Image.open(R[0][1][0]);H=round(W*a.height/a.width);n=max(len(f) for _,f in R)
+im=Image.new('RGB',(W*n,(H+22)*len(R)),'#222');d=ImageDraw.Draw(im)
+for i,(p,fs) in enumerate(R):
+    d.text((4,i*(H+22)),'/'.join(p.rstrip('/').split('/')[-2:]),font=F,fill='white')
+    for j,f in enumerate(fs): im.paste(Image.open(f).convert('RGB').resize((W,H),Image.LANCZOS),(j*W,i*(H+22)+22))
+im.save(o,quality=90);print(im.size)
