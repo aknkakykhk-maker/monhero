@@ -8,6 +8,8 @@ const BEAT_QUEST_AURA_H = (n) => { const v = Math.sin(n * 91.7 + 4.3) * 43758.54
 // 効果に使う絵。舞台の絵の表へ、初めて使う時に1回だけ足す(名前は aq で始める)
 const BEAT_QUEST_AURA_ART = []; // 続きのファイルが足す絵 [() => MSX_FX_TEX へ足す]
 let beatQuestAuraTexOn = false;
+// 盾の絵(「かばう」の大盾・守りアップの紋・防御ダウンの割れた盾)。描き方は tools/image/beat-quest-cover-shield.py。場面を組み立てる前に読んでおき、読めない時は、下の線で描いた盾を出す
+const BEAT_QUEST_AURA_SHIELD = { im: null, src: 'images/ui/beat-quest-fx/cover-shield.webp', load: async () => { const A = BEAT_QUEST_AURA_SHIELD; if (!A.im) A.im = await msxFxLoadImg(A.src).catch(() => null); return !!A.im; } };
 const beatQuestAuraTex = () => {
   if (beatQuestAuraTexOn) return; beatQuestAuraTexOn = true; BEAT_QUEST_AURA_ART.forEach((f) => f());
   const T = MSX_FX_TEX, TAU = Math.PI * 2, H = BEAT_QUEST_AURA_H, lin = (x, a, b, c, d, st) => { const g = x.createLinearGradient(a, b, c, d); st.forEach(([p, k]) => g.addColorStop(p, k)); return g; }, rad = (x, a, b, r0, r, st) => { const g = x.createRadialGradient(a, b, r0, a, b, r); st.forEach(([p, k]) => g.addColorStop(p, k)); return g; };
@@ -34,7 +36,11 @@ const beatQuestAuraTex = () => {
     chev(100, 0.94); chev(20, 1.06);
   }];
   // 守りの板: 割れて2つになる(左・右)。青い鋼に、金の縁
-  const shield = (side) => [170, 220, (x) => {
+  const shield = (side) => [side ? 190 : 260, side ? 282 : 386, (x, k) => {
+    const [w0, h0] = side ? [190, 282] : [260, 386], pic9 = BEAT_QUEST_AURA_SHIELD.im; if (pic9) { // 割れ目は、うけた傷にそったぎざぎざ
+      const J9 = [[0.47, -0.02], [0.56, 0.16], [0.40, 0.30], [0.60, 0.47], [0.43, 0.62], [0.55, 0.80], [0.49, 1.02]].map(([a, b]) => [a * w0, b * h0]); if (side) { x.beginPath(); x.moveTo(side < 0 ? -2 : w0 + 2, -4); J9.forEach((p) => x.lineTo(p[0], p[1])); x.lineTo(side < 0 ? -2 : w0 + 2, h0 + 4); x.closePath(); x.save(); x.clip(); }
+      x.imageSmoothingQuality = 'high'; x.drawImage(pic9, 0, 0, w0, h0); if (!side) return; x.globalCompositeOperation = 'source-atop'; x.fillStyle = lin(x, 0, 0, 0, h0, [[0, 'rgba(70,30,120,.18)'], [1, 'rgba(40,10,80,.5)']]); x.fillRect(0, 0, w0, h0); x.lineJoin = 'round'; for (const [col, wd, off] of [['#1c1030', 12, 0], ['#e9ecf6', 6, side * 5], ['#8f93a8', 2.5, side * 8]]) { x.strokeStyle = col; x.lineWidth = wd; x.beginPath(); J9.forEach((p, i) => x[i ? 'lineTo' : 'moveTo'](p[0] + off, p[1])); x.stroke(); } x.restore(); return; }
+    x.scale(w0 / 170, h0 / 220);
     const J = [[85, 4], [96, 40], [74, 74], [100, 108], [78, 142], [92, 176], [85, 216]]; x.beginPath(); x.moveTo(side < 0 ? 0 : 170, 0); J.forEach((p) => x.lineTo(p[0], p[1])); x.lineTo(side < 0 ? 0 : 170, 220); x.closePath(); if (side) x.clip();
     const B = new Path2D('M85 10L158 36V104C158 156 122 190 85 210C48 190 12 156 12 104V36Z'); x.lineJoin = 'round'; x.strokeStyle = '#140a2c'; x.lineWidth = 16; x.stroke(B); x.strokeStyle = lin(x, 0, 0, 170, 220, [[0, '#f4f0ff'], [0.45, '#a99ad8'], [1, '#4a3a86']]); x.lineWidth = 10; x.stroke(B); x.fillStyle = lin(x, 0, 0, 170, 220, [[0, '#b9c4ff'], [0.35, '#5f6fd6'], [0.75, '#3a2a8c'], [1, '#1c1048']]); x.fill(B);
     x.strokeStyle = 'rgba(255,255,255,.5)'; x.lineWidth = 3; x.stroke(new Path2D('M85 30L140 50V104C140 144 114 170 85 188C56 170 30 144 30 104V50Z')); x.fillStyle = 'rgba(255,255,255,.28)'; poly(x, [[24, 44], [70, 28], [40, 150], [22, 110]]); x.fill();
@@ -151,7 +157,7 @@ const BEAT_QUEST_AURA_KINDS = {
       K.motes(c, k, 26, { k: ['aqChip0', 'aqChip1', 'aqChip2'], x: X, y: Y, rx: rx * 0.95, ry: ry * 0.95, v: h * 0.95, g: h * 1.25, life: 900, s: h * 0.24, spin: 3, flip: true, sd: 3 });
       if (!calm) K.add(c, () => K.motes(c, k, 16, { k: 'aqGlint', x: X, y: Y, v: h * 1.2, g: h * 0.3, life: 560, s: h * 0.2, c: [C[2], C[1]], sd: 40 }));
       // 割れた盾: 頭の上に出て、ずれて、左右へ落ちる
-      if (q < this.end) { const u = msxO3(k / 100), s = msxEz(msxPr(k, 170, 330)), f = msxI3(msxPr(k, 380, 420)), z = h * 0.52 * msxLp(2, 1, u), y = Y - h * 0.62, a = u * (1 - msxPr(k, 690, 160)); msxPic(c, 'aqShL', X - h * 0.05 - h * 0.16 * s, y + h * 0.9 * f, z, a, -0.32 * s - 0.5 * f); msxPic(c, 'aqShR', X + h * 0.05 + h * 0.16 * s, y + h * 0.06 * s + h * 1.05 * f, z, a, 0.36 * s + 0.6 * f); if (k > 160) K.burst(c, X, y, k - 170, h * 0.3, C[1], '#ffffff', 7, 9); }
+      if (q < this.end) { const u = msxO3(k / 100), s = msxEz(msxPr(k, 170, 330)), f = msxI3(msxPr(k, 380, 420)), z = h * 0.46 * msxLp(1.7, 1, u), y = Math.max(Y - h * 0.62, V.eye ? (V.H * 0.15 - V.eye.ty) / V.eye.z + z * 0.5 : -1e9) /* 画面の上で切れない */, a = u * (1 - msxPr(k, 690, 160)); msxPic(c, 'aqShL', X - h * 0.05 - h * 0.16 * s, y + h * 0.9 * f, z, a, -0.32 * s - 0.5 * f); msxPic(c, 'aqShR', X + h * 0.05 + h * 0.16 * s, y + h * 0.06 * s + h * 1.05 * f, z, a, 0.36 * s + 0.6 * f); if (k > 160) K.burst(c, X, y, k - 170, h * 0.3, C[1], '#ffffff', 7, 9); }
       // 重さが下へかかる筋
       K.add(c, () => { for (let j = 0; j < 9; j++) { const v = msxFr(k / 330 + H(j)), e = msxEnv(k, 120, 820, 100, 200); msxBox(c, 'streak', X + (j / 8 - 0.5) * o.w * 1.35, o.y - h * (1.3 - 1.25 * v), h * 0.34, 5, e * msxEnv(v, 0, 1, 0.2, 0.25), Math.PI / 2, C[1]); } });
     },
@@ -223,7 +229,7 @@ const BEAT_QUEST_AURA_SHORT = Object.freeze({ wind: 170, pre: 70, tail: 430 });
 //   risen = 起き上がった子の舞台の名前('A0' など)
 const beatQuestAuraOf = (list, short = false, risen = '', hue = '', lag = 0) => { /* lag … 技の見せ場が落ち着くまで、効果を遅らせるms */
   const got = beatQuestAuraPick(list); if (!got) return null; const ids = got.ids; beatQuestAuraTex();
-  const tone = BEAT_QUEST_AURA_TONES[hue], L = ids.map((id) => ({ id, K: tone && BEAT_QUEST_AURA_KINDS[id].tone ? { ...BEAT_QUEST_AURA_KINDS[id], tone } : BEAT_QUEST_AURA_KINDS[id] })), K = beatQuestAuraKit, lead = L[0].K, peak = lead.crack || lead.at, skip = short ? Math.max(0, peak - BEAT_QUEST_AURA_SHORT.pre) : 0, last = Math.max(...L.map(({ K: X }) => X.end + X.stop)), cut = short ? Math.min(last, peak + lead.stop + BEAT_QUEST_AURA_SHORT.tail) : last, view = (V) => { if (!short && !lag) return V; const q = V.q < 0 ? V.q : V.q + skip - lag; return Object.assign(Object.create(V), { q, at: V.at, body: V.body }); }, who = (X, V) => (X.who ? X.who(V, risen) : X.team ? [V.sd, ...V.mates] : [V.od]), qOf = (X, V) => (X.stop ? K.hold(V.q, X.at, X.stop) : V.q);
+  const tone = BEAT_QUEST_AURA_TONES[hue], L = ids.map((id) => ({ id, K: tone && BEAT_QUEST_AURA_KINDS[id].tone ? { ...BEAT_QUEST_AURA_KINDS[id], tone } : BEAT_QUEST_AURA_KINDS[id] })), K = beatQuestAuraKit, lead = L[0].K, peak = lead.crack || lead.at, skip = short ? Math.max(0, peak - BEAT_QUEST_AURA_SHORT.pre) : 0, last = Math.max(...L.map(({ K: X }) => X.end + X.stop)), cut = short ? Math.min(last, peak + lead.stop + ((lag && beatQuestFxLen() !== 'short' && lead.tail) || BEAT_QUEST_AURA_SHORT.tail)) /* tail … 武器の技(短い版)でも、終わりまで見せたい効果だけ。遊ぶ人が「短く」を選んだ時は使わない */ : last, view = (V) => { if (!short && !lag) return V; const q = V.q < 0 ? V.q : V.q + skip - lag; return Object.assign(Object.create(V), { q, at: V.at, body: V.body }); }, who = (X, V) => (X.who ? X.who(V, risen) : X.team ? [V.sd, ...V.mates] : [V.od]), qOf = (X, V) => (X.stop ? K.hold(V.q, X.at, X.stop) : V.q);
   const each = (c, V, f) => { if (!V.hit) return; for (const { id, K: X } of L) { const q = qOf(X, V); if (q > X.end) continue; who(X, V).forEach((m, i) => f(X, { ...V.at(m), id: m }, q, i, id)); } };
   return {
     // 効果の音 [当たりからの ms, 音, dB]
@@ -231,11 +237,13 @@ const beatQuestAuraOf = (list, short = false, risen = '', hue = '', lag = 0) => 
     ids, team: lead.team, end: cut - skip + lag, tex: [...new Set(L.flatMap(({ id, K: X }) => [...X.tex, beatQuestAuraWord(id)]).filter((k) => MSX_FX_TEX[k]))],
     // 味方へかける技は、当たりのすぐ後に味方へ寄る。決まる瞬間に、もう一度押して揺らす
     cam(cm, V0) {
-      const V = view(V0); if (!V.hit || V.fin) return; const p = cm.p, q = V.q, X = lead, k = q - (X.crack || X.at), out = 1 - msxEz(msxPr(q, X.end - 260, 260));
-      if (X.team) { const A = [V.sd, ...V.mates].map((m) => V.at(m)), x = A.reduce((s, o) => s + o.x, 0) / A.length, u = msxEz(msxPr(q, -140, 300)) * out, z = 1.16 + 0.1 * msxO3(k / 70) * (1 - msxEz(msxPr(k, 160, 400))); p[0] = msxLp(p[0], z, u); p[1] = msxLp(p[1], x + 14, u); p[2] = msxLp(p[2], V.G - A[0].h * 0.75, u); }
+      const V = view(V0); if (!V.hit || V.fin || (lag && V0.q < 0) /* 遅らせる技は、当てる前に味方へ寄らない(敵が画面の外へ出る) */) return; const p = cm.p, q = V.q, X = lead, k = q - (X.crack || X.at), out = 1 - msxEz(msxPr(q, X.end - 260, 260));
+      if (X.team) { const A = [V.sd, ...V.mates].map((m) => V.at(m)), x = A.reduce((s, o) => s + o.x, 0) / A.length, u = msxEz(msxPr(q, -140, 300)) * out, z = (X.near || 1.16) + 0.1 * msxO3(k / 70) * (1 - msxEz(msxPr(k, 160, 400))); p[0] = msxLp(p[0], z, u); p[1] = msxLp(p[1], x + 14, u); p[2] = msxLp(p[2], V.G - A[0].h * 0.75, u); }
       else { const o = V.at(V.od), u = msxEz(msxPr(q, 0, 140)) * out, z = 1.16 + 0.13 * msxO3(k / 60) * (1 - msxEz(msxPr(k, 180, 400))); p[0] = msxLp(p[0], z, u); p[1] = msxLp(p[1], o.x - 10, u); p[2] = msxLp(p[2], V.G - o.h * 0.6, u); }
-      cm.sh = Math.max(X.team ? cm.sh * 0.5 : cm.sh, (X.team ? 9 : 15) * msxDec(k, 0, 300));
+      cm.sh = Math.max(X.team ? cm.sh * 0.5 : cm.sh, (X.shake || (X.team ? 9 : 15)) * msxDec(k, 0, 300));
     },
+    // 効果を遅らせる技(lag)は、当てる間は後ろの仲間を消して、だれの技かをはっきり見せる。味方へ寄る時に戻す
+    mate: (V0) => (lag && lead.team && V0.hit && !V0.fin ? Math.max(1 - msxPr(V0.q, -420, 160), msxEz(msxPr(V0.q, Math.max(60, lag - skip - 160), 220))) : 1),
     // 足もとが光っている間は、影を薄くする(炎の技では、火の照り返しの上に影がにごって見えるので、技の始めから)
     shade: (V0, V = view(V0)) => (tone && V.hit ? 1 - 0.85 * msxEnv(V0.q, -500, lag + 900, 300, 300) : V.hit && lead.team ? 1 - 0.8 * msxEnv(V.q, 0, lead.end, 160, 380) : 1),
     // 光が映えるよう、効果の間だけ場を少し暗くする(白く光らせない)
