@@ -141,6 +141,8 @@ function alwaysChecks() {
   catch { return []; }
 }
 const FORCE_CHECKS = [
+  // 助手の顔アイコンは、社長が選んだ切り方の表(face-icons-crops.json)のとおりに切った物だけ(2026-12-24 r1223-432・465)。顔・切り元の絵・表のどれを変えても回す
+  { re: /^monster-hero\/images\/assistant\/(?:[a-z0-9-]+\/)?(?:face\/[a-z]+_[a-z]+\.PNG|[a-z]+_[a-z]+\.webp)$|^tools\/assistant\/face-icons-(crops\.json|cut\.py|cut-check\.js)$/, checks: ['assistant/face-icons-cut-check.js', 'assistant-face-check.js'], why: '助手の顔アイコンが、選んだ切り方の表のとおりか・顔が真ん中か' },
   { re: /^tools\/ci\/no-production\.js$|^tools\/hooks\/no-production-env|^\.claude\/settings\.json$/, checks: ['hooks/no-production-env-check.js'], why: '直接打った検査も本番へ出ず、道具が無くても node が動くか' },
   { re: /^tools\/ci\/(no-production|block-production)|^monster-hero\/src\/parts\/26-supabase\.jsx$|^\.github\/workflows\/compiled-check\.yml$/, checks: ['repo/no-production-check.js'], why: '検査が本番の Supabase へ通信を出さないか' },
   { re: /^\.github\/workflows\/compiled-check\.yml$|^tools\/repo\/live-age\.js$/, checks: ['repo/deploy-gate-check.js', 'repo/night-news-check.js'], why: '公開を飛ばす条件と、本番が古いままの知らせ' },
@@ -151,7 +153,7 @@ const FORCE_CHECKS = [
   // 縦に送る画面が横へ動かない(2026-12-24 r1223-154。桁の多い人のプロフィールが左右にずれた)。プロフィールの4枚を4つの幅で測る。全部の場面は --all を手で
   { re: /^monster-hero\/src\/parts\/(56-screen-profile|42-refresh-(b|skin))\.jsx$|^tools\/ui\/refresh-sideways-check\.js$/, checks: ['ui/refresh-sideways-check.js'], why: 'プロフィールが横へ動かないか・大きい数が札に収まるか(幅320〜430)' },
   // チャッピー(外部AI)に絵を作らせるプロンプト(2026-11-29 社長「忘れないようなちゃんとルール化しといて」)。手本の GitHub リンク・main へコミット・クロードへの引き継ぎの3つ
-  { re: /^docs\/progress\/.*\.md$|^tools\/art\/chappy-prompt-(check\.js|old\.json)$/, checks: ['art/chappy-prompt-check.js'], why: 'チャッピー用プロンプトに、手本のリンク・main へのコミット・クロードへの引き継ぎがあるか' },
+  { re: /^docs\/progress\/.*\.md$|^tools\/art\/chappy-prompt-(check\.js|old\.json|main-old\.json)$/, checks: ['art/chappy-prompt-check.js'], why: 'チャッピー用プロンプトに、手本のリンク・art/inbox へのコミット・クロードへの引き継ぎがあるか' },
   // 撮り比べ(2026-11-22 r1119-093 社長「点検して表示とか見てるのに逆に壊してまわってるの？」)。画面に関わるファイルを変えたら、主な画面を main と枝で撮って比べ、直していない画面の違いで止める
   { re: /^monster-hero\/(src\/parts\/|data\/.*\.js$|images\/|index\.html$|tailwind\.css$)|^tools\/browser\/(visual-compare-check|compare-scenes|stable-shot|scene-parts)\.js$/, checks: ['browser/visual-compare-check.js'], why: '主な画面を main と枝で撮り比べ、直していない画面が変わっていないか' },
   // フルコンボ等の音が設定ごとに1回だけ鳴る(2026-11-20 社長「フルコンボのとき鳴っていた SE が無くなっている」)

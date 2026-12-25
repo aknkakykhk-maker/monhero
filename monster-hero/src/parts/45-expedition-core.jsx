@@ -6,6 +6,8 @@
 const EXPEDITION_KEY = 'mh_expedition_v1';
 // 検査だけ、window.__mhExpeditionPreview で入(true)・切(false)を選べる(切は、裏で回す前の作りの検査のため)
 const expeditionOn = () => (typeof window !== 'undefined' && typeof window.__mhExpeditionPreview === 'boolean' ? window.__mhExpeditionPreview : EXPEDITION_RELEASE);
+// 対戦や曲で入る「周」の呼び名。遠征が入の間は裏で周回しないので「クイック周回」と書かない(2026-12-25)
+const loopRewardWord = () => (expeditionOn() ? '遠征にたまる周' : 'クイック周回');
 const EXPEDITION_PACE_DEFAULT_MS = 120000; // 記録が無い難易度(1時間30周)
 const EXPEDITION_PACE_MIN_MS = 30000;      // いちばん速い(1時間120周・r1223-397)
 const EXPEDITION_PACE_MAX_MS = 140000;     // いちばん遅い
@@ -14,6 +16,8 @@ const EXPEDITION_LOSE_MS = 4000;           // 負けて始め直すまで
 const EXPEDITION_TRIAL_GAP_MS = 10000;     // 周と周の間がこれより空いたら「続けて」と見ない
 const EXPEDITION_STEP_MAX_MS = 60000;      // 1回で足してよい時間
 const EXPEDITION_SAVE_MS = 60000;
+const EXPEDITION_READ_BOOST = 3;           // 事件簿・クリスマス特別編を読んでいるあいだ(社長 r1223-587・589)
+const EXPEDITION_READ_IDLE_MS = 180000;    // 最後に触れてからこれだけたつと1倍へ戻る
 const EXPEDITION_KINDS = Object.freeze(['beat', 'success', 'battle', 'other']);
 const expeditionNum = (value, max = Number.MAX_SAFE_INTEGER) => { const n = Number(value); return Number.isFinite(n) && n > 0 ? Math.min(n, max) : 0; };
 const expeditionInt = (value) => Math.floor(expeditionNum(value));
@@ -55,10 +59,12 @@ const expeditionPour = (state, ids, units, lapsOf) => {
   ids.filter(expeditionIdOk).forEach((id) => { const cur = pool[id] || { laps: 0, units: 0 }; pool[id] = { laps: cur.laps + lapsOf(id), units: cur.units + units }; });
   return { ...state, pool };
 };
-const expeditionAddTime = (state, ms, ids, kind = 'other') => {
+// extra … 読み物の3倍で上乗せする時間。たまる周だけに足し、旅の記録の時間(since)は本当の時間のまま
+const expeditionAddTime = (state, ms, ids, kind = 'other', extra = 0) => {
   const dt = expeditionNum(ms), k = EXPEDITION_KINDS.includes(kind) ? kind : 'other';
   if (!dt) return state;
-  const next = expeditionPour(state, ids, dt / 60000, (id) => dt / expeditionPace(state, id));
+  const gain = dt + Math.min(expeditionNum(extra), dt * (EXPEDITION_READ_BOOST - 1));
+  const next = expeditionPour(state, ids, gain / 60000, (id) => gain / expeditionPace(state, id));
   return { ...next, since: { ...state.since, ms: state.since.ms + dt, kinds: { ...state.since.kinds, [k]: state.since.kinds[k] + dt } } };
 };
 const expeditionAddLoops = (state, loops, ids, song = null) => {
@@ -171,6 +177,22 @@ const updateExpedition = (change) => expeditionTurn(async () => {
   if (next && next !== before) await storeSet(EXPEDITION_KEY, next, false);
   return next || before;
 });
+
+// ---- 読み物のあいだの3倍 ----
+// 印は { open, openedAt, touchedAt }。事件簿の印は xmasNovelPresence(79-screen-xmas-novel.jsx)、特別編はこれ
+const xmasSpecialPresence = { open: false, openedAt: 0, touchedAt: 0 };
+// 特別編を開いているあいだ、印を置く。触れた = 人の操作だけ(事件簿と同じ)。戻り値で片づける
+const expeditionReadStart = (presence) => {
+  const touch = (e) => { if (e && e.isTrusted && !e.repeat) presence.touchedAt = Date.now(); }, kinds = ['pointerdown', 'keydown', 'wheel'];
+  kinds.forEach((k) => document.addEventListener(k, touch, { capture: true, passive: true }));
+  presence.open = true; presence.openedAt = presence.touchedAt = Date.now();
+  return () => { presence.open = false; kinds.forEach((k) => document.removeEventListener(k, touch, { capture: true })); };
+};
+// 直前の step ミリ秒のうち、3倍で数える分。開いた時から、最後に触れて3分たつまで。2つ開いていても重ねない
+const expeditionReadMs = (presences, step, now = Date.now()) => presences.reduce((most, p) => {
+  if (!p || !p.open || !(p.touchedAt <= now)) return most;
+  return Math.max(most, Math.min(now, p.touchedAt + EXPEDITION_READ_IDLE_MS) - Math.max(now - step, expeditionNum(p.openedAt)));
+}, 0);
 
 // ---- 見えている時間を数える ----
 // 数えるのは1つの画面だけ。錠が使えない端末は、最後に数えた画面の印で決める(印はセーブデータではない)

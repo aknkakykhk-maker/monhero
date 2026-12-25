@@ -658,8 +658,9 @@ const BeatQuestScene = ({ b, onDone }) => {
       } }, se.at / spd));
     }
     let counter = 0, lastNumber = null;
+    const numText = (v) => `${last.k === 'heal' ? '+' : last.k === 'foe' ? '−' : ''}${v.toLocaleString()}`;
     const t0 = performance.now(), from = fx ? fx.hit : 1350 / spd, to = fx ? fx.hit + 60 : 1750 / spd; // 技の演出がある時は、当たった瞬間に数字を出して弾けさせる
-    if (fx && numRef.current) fx.pop(numRef.current, String(Math.abs(shown)).length + (last.k === 'foe' ? 1 : 0));
+    if (fx && numRef.current) fx.pop(numRef.current, shown === 0 && last.k !== 'heal' ? (last.k === 'ally' ? '' : 'ノーダメージ') : numText(shown));
     const step = () => {
       const t = performance.now() - t0;
       const u = Math.max(0, Math.min(1, (t - from) / (to - from)));
@@ -667,7 +668,7 @@ const BeatQuestScene = ({ b, onDone }) => {
       const key = shown === 0 && last.k !== 'heal' ? (u > 0 ? 'miss' : '') : value;
       if (numRef.current && key !== lastNumber) {
         lastNumber = key;
-        numRef.current.textContent = key === 'miss' ? (last.k === 'ally' ? '' : 'ノーダメージ') : key === '' ? '' : `${last.k === 'heal' ? '+' : last.k === 'foe' ? '−' : ''}${value.toLocaleString()}`;
+        numRef.current.textContent = key === 'miss' ? (last.k === 'ally' ? '' : 'ノーダメージ') : key === '' ? '' : numText(value);
       }
       if (t < to && !doneRef.current) counter = setTimeout(step, Math.min(34, Math.max(1, to - t)));
     };
@@ -2744,6 +2745,9 @@ const BEAT_QUEST_POLISH_CSS = `
 .bqp-nums,.bqp-nums>span{white-space:nowrap}
 .bqp-wide .bqp-nums{gap:4px}.bqp-wide .bqp-nums strong{margin-left:2px}
 @container bqcamp (max-width:900px) and (min-aspect-ratio:1/1){.bqv-camp .bqp-main.bqp-wide .bqp-nums{gap:3px;font-size:10px;letter-spacing:-.4px}.bqv-camp .bqp-main.bqp-wide .bqp-nums strong{margin-left:1px;font-size:15px}}
+/* 見出しは角の鋲の右から始める / 横(幅701〜): 効果の付いた技の札は、名前と効果を枠の線に乗せない */
+.bqv-camp .bqp-main .bqv-panel h3{padding-left:8px}
+@container bqcamp (min-width:701px) and (min-aspect-ratio:1/1){.bqv-camp .bqp-wide .bqv-tech:has(>.mhqb-fxs):not(.rest){padding-block:8px}}
 @container bqcamp (max-width:700px) and (min-aspect-ratio:1/1){
  .bqv-camp .bqp-wide{grid-template-columns:minmax(0,1fr) calc(42% + var(--mh-sa-right,0px))}
  .bqv-camp .bqp-wide .bqv-techs{grid-template-columns:minmax(0,1fr)}
@@ -3008,7 +3012,7 @@ const BeatQuestBattle = ({ st, onBack, onPlay, onLapMap = null }) => {
     if (!foe && actI === null) { const l = beatQuestTry(b, 'ally', now.i, { rate: 1, base: 0, crit: false, marv: 0, full: false }, tech.id); if (l && l.k === 'ally') unit = (l.v / 1.5) / Math.max(1, n); }
     // firstAt … 最初のノーツの曲の時刻(遊び方の案内が「最初のノーツの2拍前」に吹き出しを出すのに読む)
     const firstAt = n ? Math.min(...ts.chart.notes.map((x) => Number(x.timeMs) || 0)) : 0;
-    const quest = { turn: true, atMs: ts.atMs, firstAt, beatMs: ts.chart.section ? ts.chart.section.beatMs : 0, techId: foe ? null : tech.id, ...(actI !== null ? { act: { i: actI, techId: tech.id }, techId: null } : {}), techName: tech.name, habit: tech.habit || '', stars: beatQuestTechStars(tech), unit, label, foe: !!foe, face: beatQuestFaceSrc(who.sp),
+    const quest = { turn: true, atMs: ts.atMs, playMs: beatQuestPlayMs(ts.chart), firstAt, beatMs: ts.chart.section ? ts.chart.section.beatMs : 0, techId: foe ? null : tech.id, ...(actI !== null ? { act: { i: actI, techId: tech.id }, techId: null } : {}), techName: tech.name, habit: tech.habit || '', stars: beatQuestTechStars(tech), unit, label, foe: !!foe, face: beatQuestFaceSrc(who.sp),
       // 遊び方の案内(演奏の頭で止めて説明する・beatQuestPlayGate)が読む: 物語の何話か・使うガッツ・支援のわざか
       ep: b.run && !b.run.ended ? Number(b.run.story) || 0 : 0, cost: foe ? 0 : beatQuestTechCost(tech), sup: !foe && (actI !== null || !!beatQuestSupportOf(tech)) };
     beatQuestTurnLiveStart(quest, b.log.length);

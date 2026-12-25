@@ -1312,7 +1312,26 @@ const Audio_ = (() => {
   const resolveTrack = key => BGM_TRACK_BY_ID[key] || BGM_TRACK_BY_KEY[key] || null;
   const safeTrackGain = track => Math.max(0, Math.min(1.25, Number.isFinite(track?.gain) ? track.gain : 1));
   // ★fadeToBGM で下げている途中でも、次の曲を鳴らすときは予定を消してから音量を戻す(0のまま止まらないように)
-  const applyTrackGain = track => { if (bgmGain) { try { bgmGain.gain.cancelScheduledValues(0); } catch (e) {} bgmGain.gain.value = Math.min(1, nvBgmBase() * safeTrackGain(track) * nvScale('bgm')); } };
+  // 特別編(79-xmas-special.jsx)を開いている間だけ渡される、曲ごとの決め { 曲のid: [大きさの上げ下げ dB, 飛ばす頭の無音 秒(無ければ共通の BGM_HEAD_SKIP_SEC)] }。null なら今までどおり
+  let bgmScene = null;
+  const sceneTune = track => (bgmScene && track && bgmScene[track.id]) || null;
+  const sceneGain = track => { const tune = sceneTune(track); return tune ? Math.pow(10, tune[0] / 20) : 1; };
+  const headSkipOf = track => sceneTune(track)?.[1] ?? BGM_HEAD_SKIP_SEC[track.id] ?? 0;
+  let bgmLowering = false; // fadeToBGM・fadeOutBGM で、いまの曲を下げている途中か
+  const applyTrackGain = track => { if (bgmGain) { try { bgmGain.gain.cancelScheduledValues(0); } catch (e) {} bgmGain.gain.value = Math.min(1, nvBgmBase() * safeTrackGain(track) * nvScale('bgm') * sceneGain(track)); } bgmLowering = false; };
+  // 鳴っている曲の大きさを、なめらかに決めの大きさへ戻す
+  const easeTrackGain = (track, seconds = 0.4) => {
+    if (!bgmGain || !audioCtx) return;
+    const from = bgmGain.gain.value;
+    applyTrackGain(track);
+    const to = bgmGain.gain.value;
+    try { const at = audioCtx.currentTime; bgmGain.gain.cancelScheduledValues(at); bgmGain.gain.setValueAtTime(from, at); bgmGain.gain.linearRampToValueAtTime(to, at + seconds); } catch (e) { applyTrackGain(track); }
+  };
+  const setBgmScene = (scene) => {
+    if (bgmScene === (scene || null)) return;
+    bgmScene = scene || null;
+    if (bgmSource && bgmSourceKey && !previewSource && !bgmLowering) easeTrackGain(resolveTrack(bgmSourceKey));
+  };
 
   const startBgmBuffer = (key, track, buffer, request) => {
     const ctx = getAudioCtx();
@@ -1324,7 +1343,7 @@ const Audio_ = (() => {
     const once = !!(bgmOnce && bgmOnce.key === key);
     source.buffer = buffer; source.loop = once ? false : track.loop !== false; source.connect(bgmGain);
     // 頭の無音を飛ばす曲(裏で流す時だけ)。試聴のあとは丸ごと解いた音が残っていて、区切らずにここから鳴らす
-    const headSkip = once ? 0 : (BGM_HEAD_SKIP_SEC[track.id] || 0);
+    const headSkip = once ? 0 : headSkipOf(track);
     if (headSkip) { source.loopStart = headSkip; source.loopEnd = buffer.duration; }
     bgmSource = source; bgmSourceKey = key;
     // 止めるとき(stopSource)は onended を外してから止めるので、ここへ来るのは最後まで流れたときだけ
@@ -1379,7 +1398,7 @@ const Audio_ = (() => {
       const o = bgmOnce;
       if (once && o && o.key === key && currentKey === key) { bgmOnce = null; try { o.onEnd && o.onEnd(); } catch (e) {} }
     };
-    const headSkip = once ? 0 : (BGM_HEAD_SKIP_SEC[track.id] || 0); // 頭の無音を飛ばす曲(裏で流す時だけ)
+    const headSkip = once ? 0 : headSkipOf(track); // 頭の無音を飛ばす曲(裏で流す時だけ)
     // __mhTestLongBgmFromSec … 検査(tools/audio/long-bgm-chunk-check.js)だけが置く。曲の途中から流して、輪の継ぎ目を待たずに測る
     const fromSec = typeof window !== 'undefined' && Number.isFinite(Number(window.__mhTestLongBgmFromSec)) ? Math.max(0, Math.min(long.duration - 0.5, Number(window.__mhTestLongBgmFromSec))) : headSkip;
     if (fromSec > 0) { try { await long.ready(fromSec); } catch (e) {} if (stale() || bgmSource !== holder) { if (bgmSource !== holder) long.release(); return; } }
@@ -1400,6 +1419,7 @@ const Audio_ = (() => {
     currentKey = track.id;
     const request = ++bgmRequest;
     if (bgmSourceKey && bgmSourceKey !== track.id) stopOthers();
+    else if (bgmSource && bgmLowering) easeTrackGain(track); // 下げている途中の曲へ戻った。止めずに元の大きさへ(戻さないと、無音のまま流れ続ける)
     if (!enabled || bgmVolumePct <= 0 || pageHidden) { stopOthers(); stopJingles(); return Promise.resolve(); }
     resumeAudioCtxNoWait();
     // 起動タップ前にdecode済みなら、user activation中に同期的に再生開始する。
@@ -1444,7 +1464,7 @@ const Audio_ = (() => {
       bgmGain.gain.setValueAtTime(bgmGain.gain.value, at);
       bgmGain.gain.linearRampToValueAtTime(0, at + seconds);
     } catch (e) { return playBGM(key); }
-    currentKey = track.id; fadingKey = track.id;
+    currentKey = track.id; fadingKey = track.id; bgmLowering = true;
     return new Promise((resolve) => setTimeout(() => {
       if (req !== fadeRequest || currentKey !== track.id) { resolve(); return; }
       fadingKey = null;
@@ -1456,7 +1476,7 @@ const Audio_ = (() => {
   const fadeOutBGM = (ms = 1200) => {
     const ctx = getAudioCtx();
     if (!ctx || !bgmGain || !bgmSource || !enabled || pageHidden) { stopBGM(); return Promise.resolve(); }
-    const req = ++fadeRequest; currentKey = null; ++bgmRequest;
+    const req = ++fadeRequest; currentKey = null; ++bgmRequest; bgmLowering = true;
     const seconds = Math.max(0.05, (Number(ms) || 0) / 1000);
     try { const at = ctx.currentTime; bgmGain.gain.cancelScheduledValues(at); bgmGain.gain.setValueAtTime(bgmGain.gain.value, at); bgmGain.gain.linearRampToValueAtTime(0, at + seconds); } catch (e) { stopBGM(); return Promise.resolve(); }
     return new Promise((resolve) => setTimeout(() => { if (req === fadeRequest && !currentKey) stopBGM(); resolve(); }, seconds * 1000));
@@ -2172,6 +2192,13 @@ const Audio_ = (() => {
       buffers.delete(old);
     }
   };
+  // もう鳴らさない場面の効果音を、まとめて手放す(rx に合う物だけ)。次に鳴らす時は、また読んで広げる。鳴っている途中の音は再生器が握っているので途切れない
+  const releaseSE = (rx) => {
+    for (let i = seBufferOrder.length - 1; i >= 0; i--) {
+      const u = seBufferOrder[i]; if (!rx.test(u) || bufferInUse(u) || songBufferOrder.includes(u)) continue;
+      seBufferOrder.splice(i, 1); buffers.delete(u);
+    }
+  };
   const preloadSE = (src) => { if (enabled && src) loadBuffer(src).then(() => rememberSeBuffer(src)).catch(() => {}); };
   // fg … 表の画面の音(事件簿の笑い声など)。裏の周回の効果音を止める印(backgroundSeQuiet)を見ない(fgSe と同じ考え・2026-11-27 r1126-072)
   // opts.db … その音だけの大きさの上げ下げ(dB・事件簿の素材ごとの基準そろえ。無ければ 0 = 今までどおり)
@@ -2355,13 +2382,26 @@ const Audio_ = (() => {
     if (!Tone) return;
     const base = nvSeBase();
     if (seBus) { try { seBus.gain.rampTo(base * nvScale('se'), 0.05); } catch (e) {} }
-    if (nvAmbBus) { try { nvAmbBus.gain.rampTo(base * nvScale('amb'), 0.05); } catch (e) {} }
+    if (nvAmbBus) { try { nvAmbBus.gain.rampTo(base * nvScale('amb') * ambUnder(), 0.05); } catch (e) {} }
     if (nvClockBus) { try { nvClockBus.gain.rampTo(base * nvScale('clock'), 0.05); } catch (e) {} }
+  };
+  // 曲の下に敷く環境音の大きさ(特別編だけが渡す dB。null なら今までどおり)。-20 LUFS にそろえた曲と、録音の環境音(いちばん大きい暖炉で -30 LUFS)の間を、
+  //   音量の設定がどこでもこの dB 以上あける。曲と効果音は音量のカーブが違い、初期値の 30 では、そのまま敷くと環境音のほうが曲より大きくなる
+  let nvAmbUnderDb = null;
+  const ambUnder = () => {
+    const song = nvBgmBase() * nvScale('bgm'), amb = nvSeBase() * nvScale('amb');
+    return nvAmbUnderDb === null || !(song > 0) || !(amb > 0) ? 1 : Math.min(1, song * Math.pow(10, (10 - nvAmbUnderDb) / 20) / amb);
+  };
+  const setAmbientUnder = (db) => {
+    const next = Number.isFinite(db) ? db : null;
+    if (nvAmbUnderDb === next) return;
+    nvAmbUnderDb = next;
+    if (nvAmbBus) { try { nvAmbBus.gain.rampTo(nvSeBase() * nvScale('amb') * ambUnder(), 1.2); } catch (e) {} }
   };
   const nvBusOf = (k) => {
     if (!Tone) return null;
     const base = nvSeBase();
-    if (k === 'amb') { if (!nvAmbBus) nvAmbBus = new Tone.Gain(base * nvScale('amb')).toDestination(); return nvAmbBus; }
+    if (k === 'amb') { if (!nvAmbBus) { nvAmbBus = new Tone.Gain(base * nvScale('amb')).toDestination(); nvAmbBus.gain.value = base * nvScale('amb') * ambUnder(); } return nvAmbBus; }
     if (!nvClockBus) nvClockBus = new Tone.Gain(base * nvScale('clock')).toDestination(); return nvClockBus;
   };
   // 事件簿の効果音の素材庫(r1126-115 追記7③・79-xmas-novel-se.jsx)の合成の音の出口。WebAudio の部品で作る音を、Tone の音の世界の口へつなぐ。
@@ -2377,9 +2417,10 @@ const Audio_ = (() => {
   const setNovelVolume = (v) => {
     nvVol = v && typeof v === 'object' ? { bgm: Number(v.bgm), se: Number(v.se), amb: Number(v.amb), clock: Number(v.clock) } : null;
     nvApplyBuses();
+    if (bgmLowering && bgmSource) return; // 前の曲を小さくしている途中。大きさは次の曲から効く(ここで入れると、前の曲がいきなり大きく戻る)
     try { applyTrackGain(resolveTrack(previewKey || currentKey)); } catch (e) {}
   };
-  const setBgmVolume = (pct) => { bgmVolumePct = pct; applyTrackGain(resolveTrack(previewKey || currentKey)); if (pct <= 0) { stopPreview(false); stopOthers(); } else if (enabled && currentKey && !previewKey) playBGM(currentKey); };
+  const setBgmVolume = (pct) => { bgmVolumePct = pct; applyTrackGain(resolveTrack(previewKey || currentKey)); if (nvAmbUnderDb !== null) nvApplyBuses(); if (pct <= 0) { stopPreview(false); stopOthers(); } else if (enabled && currentKey && !previewKey) playBGM(currentKey); };
   const resumeIfNeeded = async () => { await ensureAudioCtxRunning(); if (Tone) { try { await Tone.start(); started = true; } catch (e) {} } if (enabled && currentKey && !bgmSource) playBGM(currentKey); if (enabled) nvAmbientResume(); };
   const unlock = async (playTestTone = false) => {
     if (!enabled) { enabled = true; if (typeof window !== 'undefined') window.__mhAudioEnabled = true; applyRhythmMute(); }
@@ -2843,7 +2884,7 @@ const Audio_ = (() => {
     enabled,
     ambient: { kind: nvAmb.kind, clockOnClockBus: !!nvAmb.clockOnClockBus },
   });
-  return { primeBGM, playSeFileAt, nvAmbient, playBeatQuestPrologueVocal, nvSynthOut, setNovelVolume, novelOutLevels, nvMeter, novelVolume: () => (nvVol ? { ...nvVol } : null), currentBgmKey: () => currentKey, previewingKey: () => previewKey, audioUrl: audioUrlWithKey, isBackgroundSeQuiet, uiBusSeList: () => [...UI_BUS_SE], setVideoHold, setToolHold, isToolHold, videoGain, setStoryEndFade, setStoryOpenFade, playSeFile, fgPlaySeFile, preloadSE, playBGM, fadeToBGM, fadeOutBGM, stopBGM, setBgmOnce, startRhythmTrack, previewBGM, stopPreview, setEnabled, isEnabled, setSeVolume, setUiSeVolume, uiSeVolume, uiTap, uiSeState, setBgmVolume, unlock, resumeIfNeeded, setPageHidden, preloadBGM, prepareBGM, prepareSE, playJingle, ensurePlaying, isContextRunning, diagnose, heldAudioMB, playTestTone, repair, se, fgSe, setBackgroundSeQuiet };
+  return { setBgmScene, setAmbientUnder, primeBGM, releaseSE, playSeFileAt, nvAmbient, playBeatQuestPrologueVocal, nvSynthOut, setNovelVolume, novelOutLevels, nvMeter, novelVolume: () => (nvVol ? { ...nvVol } : null), currentBgmKey: () => currentKey, previewingKey: () => previewKey, audioUrl: audioUrlWithKey, isBackgroundSeQuiet, uiBusSeList: () => [...UI_BUS_SE], setVideoHold, setToolHold, isToolHold, videoGain, setStoryEndFade, setStoryOpenFade, playSeFile, fgPlaySeFile, preloadSE, playBGM, fadeToBGM, fadeOutBGM, stopBGM, setBgmOnce, startRhythmTrack, previewBGM, stopPreview, setEnabled, isEnabled, setSeVolume, setUiSeVolume, uiSeVolume, uiTap, uiSeState, setBgmVolume, unlock, resumeIfNeeded, setPageHidden, preloadBGM, prepareBGM, prepareSE, playJingle, ensurePlaying, isContextRunning, diagnose, heldAudioMB, playTestTone, repair, se, fgSe, setBackgroundSeQuiet };
 })();
 
 // 押したボタンの種類(Audio_.uiTap に渡す名前)。画面ごとに書かず、ここ1か所で見分ける。

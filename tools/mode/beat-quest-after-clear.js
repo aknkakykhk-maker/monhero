@@ -31,7 +31,7 @@ const open = async (browser, scene) => {
   const must = (ok, what, d = '') => { if (!ok) bad += 1; say(`${ok ? 'OK' : '★NG'} ${what}${d ? ` — ${String(d).slice(0, 220)}` : ''}`); return ok; };
   page.on('pageerror', (e) => must(false, '画面のエラー', String(e)));
   await page.route((u) => !/^(localhost|127\.0\.0\.1)$/.test(u.hostname) && /^https?:$/.test(u.protocol), (r) => (/supabase\.co$/.test(new URL(r.request().url()).hostname) ? r.fulfill({ status: 200, contentType: 'application/json', body: '[]' }) : r.abort()));
-  await page.addInitScript((st) => { if (sessionStorage.getItem('mh_ac')) return; for (const [k, v] of Object.entries(st)) localStorage.setItem(k, v); localStorage.removeItem('mh_beat_quest_preview_proto'); window.__mhSupabaseStubbed = true; sessionStorage.setItem('mh_ac', '1'); }, STATE);
+  await page.addInitScript(() => { window.__mhBeatQuestFull = true; }); await page.addInitScript((st) => { if (sessionStorage.getItem('mh_ac')) return; for (const [k, v] of Object.entries(st)) localStorage.setItem(k, v); localStorage.removeItem('mh_beat_quest_preview_proto'); window.__mhSupabaseStubbed = true; sessionStorage.setItem('mh_ac', '1'); }, STATE);
   await page.addInitScript(seeds.eventStorySeed()); await page.addInitScript(seeds.updateNoticeSeed()); await page.addInitScript(seeds.loginBonusDoneSeed()); await page.addInitScript(seeds.oneTimeNoticeSeed());
   const ev = (fn, a) => page.evaluate(fn, a);
   const h = { page, say, must, ev, wait: (ms) => page.waitForTimeout(ms), has: async (s) => (await page.locator(s).count()) > 0,
