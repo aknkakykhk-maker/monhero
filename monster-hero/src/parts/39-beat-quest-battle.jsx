@@ -1034,6 +1034,7 @@ main[data-rhythm-quest-back] [data-rhythm-lane-svg]>polygon:first-of-type{fill-o
 main[data-rhythm-quest-back] [data-rhythm-lane-svg]>polygon[fill="url(#rhythmLaneSvgFill)"]{fill-opacity:.75}
 main[data-rhythm-quest-back] [data-rhythm-hud-left],main[data-rhythm-quest-back] [data-rhythm-hud-songline],main[data-rhythm-quest-back] [data-rhythm-life],main[data-rhythm-quest-back] [data-rhythm-song-clock],main[data-rhythm-quest-back] [data-rhythm-luck]{visibility:hidden}
 .bqv-back .bqv-faint{position:absolute;inset:0;display:flex;flex-direction:column;opacity:.32}
+.bqv-back .bqv-faint.wide .mh-screen-head{visibility:hidden} /* 横は、奥の題がレーンの上に透けて見えるので出さない */
 .bqv-back .bqv-faint .artbox{animation:bqvGone .3s ease-out both}
 .bqv-back .bqv-main[data-bq-ch2-battle-bg]{background:var(--bq-ch2-battle-bg) center 59%/cover no-repeat}
 .bqv-stage{position:absolute;inset:0;z-index:6;pointer-events:none}
@@ -1767,7 +1768,7 @@ const BeatQuestPlayBack = ({ quest }) => {
     <div data-beat-quest-back aria-hidden="true" className="mhbq bqv-back">
       <style>{BEAT_QUEST_CSS + BEAT_QUEST_BATTLE_CSS + BEAT_QUEST_VIEW_CSS}</style>
       {/* 戦いの画面は奥に薄く敷くだけ(社長「演奏中と同じサイズ感じゃないとやりづらいよ」)。レーンとノーツはふつうの演奏と同じ大きさで全面に出る */}
-      <div className="bqv-faint">
+      <div className={`bqv-faint${wide ? ' wide' : ''}`}>
         <div style={{ padding: '8px 16px 0' }}><ScreenHead title="ビートクエスト" onBack={() => {}} backLabel="ビートクエストへ" compact /></div>{/* 演奏の奥に薄く敷く飾り(押せない)。横向きボタンはポーズの窓に置く */}
         <BeatQuestBattleView b={b} pred={pred} live showLog={false} />
       </div>
@@ -2776,6 +2777,25 @@ const BEAT_QUEST_POLISH_CSS = `
  .bqv-camp .bqp-wide .bqp-sub{flex-flow:row wrap;align-items:center;max-width:43cqw}.bqv-camp .bqp-wide .bqp-sub>.steps+.tag{margin-left:22px}.bqv-camp .bqp-wide .bqp-sub>.tag:first-child{margin-left:82px} /* 「苦手」の札は、先頭のモンスターの頭の右へ */
  .bqp-wide .bqp-nums .bqv-flames{position:absolute;right:4px;top:7px;display:flex;flex-direction:column}.bqv-camp .bqp-wide .bqv-tech:has(.fit){padding-inline:5px}.bqv-camp .bqp-wide .bqv-tech b:has(>em>.fit){padding-right:9px}.bqv-camp .bqp-wide .bqv-tech b em .fit{letter-spacing:-.06em;font-size:min(1em,calc(107.7cqi / var(--n)))} /* 狙われやすさの火は右の端に縦に並べ、名前に重ねない */.bqv-camp .bqp-wide .bqv-tech{position:relative}
  .bqv-camp .bqp-wide .bqv-tech.rest small:not(.ds){font-size:9px;letter-spacing:-.05em;text-align:left;overflow:visible;text-overflow:clip}.bqv-camp .bqp-wide .bqv-tech.rest:nth-child(odd) small:not(.ds){text-align:right}
+}
+/* 低い横: 技のダメージの予想を低くまとめ、順番の顔に重ねない */
+@container bqcamp (max-width:700px) and (max-height:380px) and (min-aspect-ratio:1/1){.bqv-camp .bqp-field .bqp-pred small{font-size:9px;line-height:1.1}.bqv-camp .bqp-field .bqp-pred b{font-size:20px}.bqv-camp .bqp-field .bqp-pred em{margin-top:2px;padding:0 6px;font-size:11px;line-height:1.3}}
+/* 低い横: Lv が2けたになっても、名前を切らない */
+@container bqcamp (max-width:700px) and (min-aspect-ratio:1/1){.bqv-camp .bqp-wide .bqv-mem .r1 b{font-size:12px;letter-spacing:-.05em}.bqv-camp .bqp-wide .bqv-mem .r1 small{font-size:9px;letter-spacing:-.05em;gap:2px}}
+/* 横の戦いの後: 右の欄は空いているので、字を大きくする */
+@container bqcamp (min-aspect-ratio:1/1){.bqv-camp .bqp-wide .bqv-panel:has(>[data-beat-quest-over])>.mhqb-num{font-size:14px;line-height:1.5}}
+/* 横で選ぶ物が3つまでの時: 札を1列で大きく出し、右の欄の下を大きく空けない */
+@container bqcamp (min-aspect-ratio:1/1){
+ .bqv-camp .bqp-wide .bqv-techs:not(:has(>:nth-child(4))){flex:1 1 auto;grid-template-columns:minmax(0,1fr);grid-auto-rows:minmax(44px,84px);align-content:start;gap:6px}
+ .bqv-camp .bqp-wide .bqv-techs:not(:has(>:nth-child(4)))>.bqv-tech:nth-child(n){display:flex;flex-direction:column;align-items:stretch;justify-content:center;gap:3px;padding:6px 14px}
+ .bqv-camp .bqp-wide .bqv-techs:not(:has(>:nth-child(4)))>.bqv-tech:nth-child(n) b{font-size:17px}
+ .bqv-camp .bqp-wide .bqv-techs:not(:has(>:nth-child(4)))>.bqv-tech:nth-child(n) small:not(.ds){font-size:13px;letter-spacing:0;text-align:left}
+}
+@container bqcamp (max-width:700px) and (max-height:380px) and (min-aspect-ratio:1/1){
+ .bqv-camp .bqp-wide .bqv-techs:not(:has(>:nth-child(4))){grid-auto-rows:minmax(44px,54px);gap:4px}
+ .bqv-camp .bqp-wide .bqv-techs:not(:has(>:nth-child(4)))>.bqv-tech:nth-child(n){gap:1px;padding:3px 12px}
+ .bqv-camp .bqp-wide .bqv-techs:not(:has(>:nth-child(4)))>.bqv-tech:nth-child(n) b{font-size:15px}
+ .bqv-camp .bqp-wide .bqv-techs:not(:has(>:nth-child(4)))>.bqv-tech:nth-child(n) small:not(.ds){font-size:12px}
 }
 /* 技の演出の部品が動いている間: 敵はその部品が描く。暗くする幕で光を立たせる */
 .bqx-shade{position:absolute;inset:-30px;background:#07060f;opacity:0;pointer-events:none;will-change:opacity}
