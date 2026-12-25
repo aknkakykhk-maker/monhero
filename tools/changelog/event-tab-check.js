@@ -66,9 +66,9 @@ const POSTURES = [
       ok(`[${name}] ① タブの高さ44px以上`, tabs.every(t => t.h >= 44), tabs.map(t => Math.round(t.h)).join(','));
       ok(`[${name}] ① タブの文字が切れていない`, tabs.every(t => !t.clipped));
       ok(`[${name}] ① タブが画面と切り欠きの内側`, tabs.every(t => t.left >= inset.left - 0.5 && t.right <= w - inset.right + 0.5 && t.top >= inset.top - 0.5 && t.bottom <= h - inset.bottom + 0.5));
-      const top = await page.evaluate(() => { const list = document.querySelector('[data-changelog-list]'); const board = list?.querySelector('[data-news-board]'), sec = board?.querySelector(':scope > section');
-        // 新しい画面の一番上は、日付ごとのまとまりか、その上に集めた「新しいお知らせ」
-        const first = board ? (sec?.matches('[data-news-fresh]') ? sec.nextElementSibling : sec)?.firstElementChild : list?.firstElementChild;
+      const top = await page.evaluate(() => { const list = document.querySelector('[data-changelog-list]'); const board = list?.querySelector('[data-news-board]');
+        // 新しい画面の一番上は、日付ごとのまとまりか、その上に集めた「注目のお知らせ」(留める物)・「新しいお知らせ」
+        const first = board ? [...board.querySelectorAll(':scope > section')].find(e => !e.matches('[data-news-pin],[data-news-fresh]'))?.firstElementChild : list?.firstElementChild;
         return { pinned: list ? list.querySelectorAll('[data-changelog-pinned]').length : -1, first: first ? (first.matches('h4[data-changelog-day]') ? 'day' : first.tagName) : '' }; });
       ok(`[${name}] ② 更新情報タブに札が出ない`, top.pinned === 0, `${top.pinned}件`);
       ok(`[${name}] ② 更新情報タブの一番上は日付ごとの更新内容`, top.first === 'day', top.first);

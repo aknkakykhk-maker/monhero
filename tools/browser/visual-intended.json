@@ -1,26 +1,14 @@
 {
  "note": "撮り比べの「意図した違い」の控え。社長が写真で OK した見た目の変更だけを、その PR の間だけ1画面・1サイズずつ書く。main に入ったら消す。書き方は docs/rules/BUILD_CHECKS.md",
  "entries": [
-  {
-   "scene": "home-changelog",
-   "size": "tate",
-   "maxRate": 2.7,
-   "reason": "更新履歴に「フレンドに声をかけられます」を1件足したので、「その他」の件数が1つ増えて一番上へ来て、ほかの行が1つずつ下がる",
-   "ok": "r1223-831"
-  },
-  {
-   "scene": "home-changelog",
-   "size": "yoko",
-   "maxRate": 1.7,
-   "reason": "更新履歴に「フレンドに声をかけられます」を1件足したので、「その他」の件数が1つ増えて一番上へ来て、ほかの行が1つずつ下がる",
-   "ok": "r1223-831"
-  },
-  {
-   "scene": "home-changelog",
-   "size": "pc",
-   "maxRate": 0.9,
-   "reason": "更新履歴に「フレンドに声をかけられます」を1件足したので、「その他」の件数が1つ増えて一番上へ来て、ほかの行が1つずつ下がる",
-   "ok": "r1223-831"
-  }
+  { "scene": "home-changelog", "size": "tate", "maxRate": 15, "reason": "初めての人に昔のお知らせが全部 NEW で並ばない(注目のお知らせと日付ごとの並びになる)。あわせて「フレンドに声をかけられます」を1件足した(r1223-831)", "ok": "r1223-837" },
+  { "scene": "home", "size": "tate", "maxRate": 1, "reason": "お知らせの赤い印が、初めての人では 99+ から開催中のイベントの数になる", "ok": "r1223-837" },
+  { "scene": "home-assistant-menu", "size": "tate", "maxRate": 1, "reason": "お知らせの赤い印が、初めての人では 99+ から開催中のイベントの数になる", "ok": "r1223-837" },
+  { "scene": "home-changelog", "size": "yoko", "maxRate": 19, "reason": "初めての人に昔のお知らせが全部 NEW で並ばない(注目のお知らせと日付ごとの並びになる)。あわせて「フレンドに声をかけられます」を1件足した(r1223-831)", "ok": "r1223-837" },
+  { "scene": "home", "size": "yoko", "maxRate": 1, "reason": "お知らせの赤い印が、初めての人では 99+ から開催中のイベントの数になる", "ok": "r1223-837" },
+  { "scene": "home-assistant-menu", "size": "yoko", "maxRate": 1, "reason": "お知らせの赤い印が、初めての人では 99+ から開催中のイベントの数になる", "ok": "r1223-837" },
+  { "scene": "home-changelog", "size": "pc", "maxRate": 26, "reason": "初めての人に昔のお知らせが全部 NEW で並ばない(注目のお知らせと日付ごとの並びになる)。あわせて「フレンドに声をかけられます」を1件足した(r1223-831)", "ok": "r1223-837" },
+  { "scene": "home", "size": "pc", "maxRate": 1, "reason": "お知らせの赤い印が、初めての人では 99+ から開催中のイベントの数になる", "ok": "r1223-837" },
+  { "scene": "home-assistant-menu", "size": "pc", "maxRate": 1, "reason": "お知らせの赤い印が、初めての人では 99+ から開催中のイベントの数になる", "ok": "r1223-837" }
  ]
 }
