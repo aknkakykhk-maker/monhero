@@ -1,0 +1,3 @@
+#!/bin/bash
+# rec.sh 技… 本物の場面で1コマずつ撮る(3本ずつ並べて)
+S=/tmp/claude-0/s/603793915606/scratchpad; cd $S/v; printf '%s\n' "$@" | xargs -P 4 -I{} sh -c "timeout 200 node $S/t/tech-hit-shoot.js --ally ${SP:-Mocchi} --tech {} --steps --out $S/v > log-{}.txt 2>&1; echo {} \$(tail -c 160 log-{}.txt)"
