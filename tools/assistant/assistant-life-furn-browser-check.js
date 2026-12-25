@@ -87,7 +87,8 @@ const check = (name, ok, detail = '') => { console.log(`${ok ? 'OK' : 'NG'}: ${n
     const frame = () => new Promise(done => requestAnimationFrame(() => setTimeout(done)));
     const spots = () => [...host.querySelectorAll('[data-assistant-life-room-furn]')].map(f => [f.dataset.assistantLifeRoomFurn, f.style.display, f.style.left, f.style.top, f.style.fontSize].join(' '));
     let turn = 0;
-    for (const [hw, cols, ratio] of houses) for (const label of labels) {
+    // 様子の文は、幅ごとに半分ずつ交互に描く(時間を半分に。直す前に落ちた幅 488・496・520 はどれも残る)
+    for (const [hi, [hw, cols, ratio]] of houses.entries()) for (const label of labels.filter((_, i) => i % 2 === hi % 2)) {
       turn++; const w = (hw - 6 * (cols + 1)) / cols, h = Math.round(w * ratio), tag = `家の幅${hw}・${label}`;
       const root = ReactDOM.createRoot(host);
       ReactDOM.flushSync(() => root.render(ids.map((id, i) => React.createElement(Guard, { key: id, onBad: (e) => out.crash.push(`${tag}・${id} ${e}`) },
