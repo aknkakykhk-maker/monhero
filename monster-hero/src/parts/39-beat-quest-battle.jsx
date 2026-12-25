@@ -633,7 +633,7 @@ const BeatQuestScene = ({ b, onDone }) => {
     const el = rootRef.current; let run = null;
     try { run = fxKit.start({ root: el, ally: last.k === 'ally', ...beatQuestFxOf(b, last), rate: Math.max(0, Math.min(1, (last.rate || 0) / 100)), ko }); } catch (e) { run = null; }
     if (!run) { el.classList.remove('bqx'); return undefined; } // 使えない時は、今までの場面に戻す
-    fxRef.current = run; el.dataset.bqTier = run.tier;
+    fxRef.current = run; el.dataset.bqTier = run.tier; if (numRef.current) numRef.current.style.visibility = 'hidden'; // 数字は当たりと同時に。隠す動きが付くまでの1〜2コマ、はじめの「0」が見えていた
     const r0 = 1350 / run.hit, anims = run.anims; anims.forEach((a) => { if (!a.bqOwn) a.playbackRate = r0; });
     timers.current.push(setTimeout(() => anims.forEach((a) => { if (!a.bqOwn) a.playbackRate = el.classList.contains('bqbout') ? Math.max(0.4, (sceneMs * spd - 1580) / Math.max(200, run.end - run.hit - 200)) : 1.3; }), run.hit + 20)); // 当たったあとは、とどめの字まで読める速さに
     return () => { fxRef.current = null; run.stop(); };
@@ -667,7 +667,7 @@ const BeatQuestScene = ({ b, onDone }) => {
       const value = Math.round(shown * (fx && fx.tally ? fx.tally.at(t - from) : u));
       const key = shown === 0 && last.k !== 'heal' ? (u > 0 ? 'miss' : '') : value;
       if (numRef.current && key !== lastNumber) {
-        lastNumber = key;
+        lastNumber = key; if (fx) numRef.current.style.visibility = key === '' || key === 0 ? 'hidden' : ''; // 0 の間は出さない
         numRef.current.textContent = key === 'miss' ? (last.k === 'ally' ? '' : 'ノーダメージ') : key === '' ? '' : numText(value);
       }
       if (t < to && !doneRef.current) counter = setTimeout(step, Math.min(34, Math.max(1, to - t)));

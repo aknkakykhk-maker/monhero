@@ -1,0 +1,8 @@
+# len.py 頭 … 字が読める長さ(字の濃さ×場面の濃さが0.5以上)
+import json,glob,sys
+for p in sorted(glob.glob(f'o/{sys.argv[1]}-*/*/word.json')):
+    k={}
+    for r in json.load(open(p)):
+        for w in r['w']:
+            if w['a']*r.get('op',1)>=.5: k.setdefault(w['k'][3:],[]).append(r['ms'])
+    a=p.split('/');print(f"{a[1][len(sys.argv[1])+1:]:34s}{a[2]:9s}",' '.join(f"{n} {(v[-1]-v[0]+33)/1000:.2f}秒" for n,v in k.items()))

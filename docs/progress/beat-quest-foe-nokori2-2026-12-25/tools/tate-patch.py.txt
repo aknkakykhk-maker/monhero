@@ -1,0 +1,13 @@
+# 縦の2つの直し(花冠もっさまん・横綱ドラゴンパンチ)を beat-quest-foes.js へ入れる
+import sys
+p=sys.argv[1];s=open(p).read()
+def r(a,b,n=1):
+    global s
+    assert s.count(a)==n,(a,s.count(a));s=s.replace(a,b)
+r("notes = null, hide = null } = {})","notes = null, hide = null, tate = null } = {})")
+r("        if (hide && hide() && k === mochiKey(S)) return;","        if (tate && k === mochiKey(S) && S.vr - S.vl < 600) { const u = msxCl((msxFxPose(g.path, q).w - 1.2) / 1.2); if (u > 0) { const [z, sx] = tate, e = msxLp(1, z, u), X = ((S.vl + S.vr) / 2 - S.tx) * sx * u / (-S.d * msxFxPose(g.path, q).w); x = x * e + X; y *= e; w *= e; h *= e; } } // 縦画面: 画面より大きくふくらんだ体を、足もとを支えに縮めて、まん中へ寄せる\n        if (hide && hide() && k === mochiKey(S)) return;")
+r("lend('花冠もっさまん', 'mocchi', 'もっさまん', { over:","lend('花冠もっさまん', 'mocchi', 'もっさまん', { tate: [0.62, 0.42], over:")
+r("  M['bq:横綱ドラゴンパンチ'] = {\n","  M['bq:横綱ドラゴンパンチ'] = {\n    numV: [0.5, 0.905], // 縦の数字は足もとへ(飛ばされた味方の顔に重ならないように)\n")
+open(p,'w').write(s)
+# 追加(107の便): ビッグバンは lend の over に numV、サクセスのままの2技は 39-beat-quest-bout.jsx の numV を読む所に技の名前の表を足す
+#   ビッグバン numV [0.58, 0.88] / ファイトクラウド [0.5, 0.88] / 乱れ咲き [0.5, 0.90](花の上に乗るが顔には重ならない)

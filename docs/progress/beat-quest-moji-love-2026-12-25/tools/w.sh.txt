@@ -1,0 +1,4 @@
+#!/bin/bash
+# w.sh 頭 "武器…" "味方:仲間,仲間 …" : 並び1つにつき1回の起動で、武器の技の字が出ている間を撮って、重なりを測る(OV・SZ・EXTRA)
+S=/tmp/claude-0/s/744015634458/scratchpad; H=$1; F=$2; export S H F
+for l in $3; do echo "$l"; done | xargs -P 4 -L1 bash -c 'IFS=: read A M <<< "$0"; o=$S/o/$H-$A-${M/,/+}; rm -rf $o; mkdir -p $o; L=$(python3 $S/t/arms.py "$F" "$0" | awk -F"\t" "{printf \"%s%s:%s\", (NR>1?\",\":\"\"), \$1, \$4}"); WORD=1 MATES=$M DPR=${DPR:-1} timeout 170 node $S/t/shoot.js --ally $A --arm "$L" --hold each --steps --ready --size ${SZ:-844x390} --out $o $EXTRA > $o.log 2>&1; echo "$o $(ls $o/*/word.json | wc -l)本 $(tail -c 120 $o.log | tail -1)"'
