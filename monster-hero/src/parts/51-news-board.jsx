@@ -180,7 +180,7 @@ const NEWS_CSS = `
 .mhn-next:active{transform:translateY(4px);box-shadow:0 0 0 1px #0a0d0c}.mhn-next>small{font-size:11px;font-weight:900}
 .mh-title-dialog--changelog .mhn .mhn-detail p.mhn-last{margin:12px 0 0;text-align:center;font-weight:900;color:#ffe9a0}
 .mhn-in.mhn-news{padding:8px 0 0}
-.mhn-news .mhn-new{box-sizing:border-box;width:44px;padding-inline:0;text-align:center}.mhn-new.is-read{background:#2b3a33;color:#b7c4ba}
+.mhn-news :is(.mhn-new,.mhn-done){box-sizing:border-box;width:44px;padding-inline:0;text-align:center}.mhn-done{flex:none;display:inline-block;padding:1px 0;border-radius:8px;font-size:10px;line-height:1.5;font-weight:900;font-style:normal;background:#2b3a33;color:#b7c4ba}
 .mhn-news u{flex:none;text-decoration:none;color:#ffd96a}.mhn-news .mhn-meta{gap:2px 8px}
 .mhn-news .mhn-big:is(.is-small,.is-read:not(.is-open)){background:linear-gradient(#1b2d26,#13201b) padding-box,${RF_IRON}}.mhn-news .mhn-big.is-small{border-width:2px}
 .mhn-in.mhn-news .mhn-big.mhn-big>button{gap:10px;padding:6px}.mhn-in.mhn-news .mhn-big.is-wide.is-open>button{padding:8px 6px 8px 12px}
@@ -256,7 +256,7 @@ const NewsBigCard = ({ entry, open, isNew, event = null, from = null, onToggle, 
       <button type="button" data-changelog-toggle aria-expanded={open} onClick={onToggle}>
         <span className={`mhn-pic is-${art.kind}`} style={art.accent ? { '--fc': art.accent, '--fd': assistantFaceShade(art.accent) } : undefined}><img src={art.src} alt="" aria-hidden="true" onError={newsHideBroken} loading="lazy" decoding="async" style={art.pos ? { objectPosition: art.pos } : undefined}/></span>
         <span className="mhn-words">
-          <span className="mhn-meta">{isNew ? <em className="mhn-new" data-changelog-event-new-mark={event ? '' : undefined}>NEW</em> : from && <em className="mhn-new is-read">読んだ</em>}
+          <span className="mhn-meta">{isNew ? <em className="mhn-new" data-changelog-event-new-mark={event ? '' : undefined}>NEW</em> : from && <em className="mhn-done">読んだ</em>}
             {from ? <><u data-news-from={from.tab}>{NEWS_TAB_LABELS[from.tab]}</u><span className="mhn-note">{from.note}</span></> : event ? <>{event.badge}{event.remain && <span data-changelog-event-remain>{event.remain}</span>}</> : changelogGroupInfo(changelogGroupIdOf(entry)).label}</span>
           <b>{from && from.small ? newsText(entry.title) : newsTitleText(event || (from && from.tab === 'event') ? changelogEventListTitle(entry) : entry.title)}</b>
           {event && event.period && <span className="mhn-meta" data-changelog-event-period><span>{event.period}</span></span>}
