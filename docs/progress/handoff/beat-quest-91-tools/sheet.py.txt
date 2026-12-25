@@ -1,0 +1,16 @@
+import sys
+from PIL import Image,ImageDraw,ImageFont
+import glob
+out=sys.argv[1];H=int(sys.argv[2]);rows=[r.split(',') for r in sys.argv[3:]]
+f=ImageFont.truetype(glob.glob('/usr/share/fonts/**/*otf',recursive=True)[0] if not glob.glob('/usr/share/fonts/**/*CJK*',recursive=True) else glob.glob('/usr/share/fonts/**/*CJK*',recursive=True)[0],20)
+R=[]
+for r in rows:
+  ims=[]
+  for x in r:
+    lab,p=x.split('=') ; i=Image.open(p).convert('RGB'); k=H/i.height; i=i.resize((round(i.width*k),H),Image.LANCZOS); c=Image.new('RGB',(i.width,H+30),(17,21,30)); c.paste(i,(0,30)); ImageDraw.Draw(c).text((4,2),lab,font=f,fill='white'); ims.append(c)
+  w=sum(i.width+10 for i in ims); o=Image.new('RGB',(w,H+40),(17,21,30)); q=0
+  for i in ims: o.paste(i,(q,0)); q+=i.width+10
+  R.append(o)
+o=Image.new('RGB',(max(r.width for r in R),sum(r.height for r in R)),(17,21,30)); y=0
+for r in R: o.paste(r,(0,y)); y+=r.height
+o.save(out,quality=90)

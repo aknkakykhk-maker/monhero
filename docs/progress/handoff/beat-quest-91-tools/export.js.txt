@@ -1,0 +1,9 @@
+// 更新履歴とヘルプの、体験版の文をデータから写す
+const fs=require('fs'),vm=require('vm');const R='/home/user/monhero/monster-hero/data/';const c={console,RELEASE_FLAGS:new Proxy({},{get:()=>true})};c.window=c;vm.createContext(c);
+const run=(f)=>{try{vm.runInContext(fs.readFileSync(R+f,'utf8')+';this.X_=typeof HELP_CATEGORIES!=="undefined"?HELP_CATEGORIES:null;this.C_=typeof CHANGELOG!=="undefined"?CHANGELOG:(typeof CHANGELOG_ENTRIES!=="undefined"?CHANGELOG_ENTRIES:null)',c)}catch(e){console.error(f,e.message)}};
+const cut=(f,a,b)=>{const s=fs.readFileSync(R+f,'utf8');const i=s.indexOf(a);return s.slice(i,s.indexOf(b,i))};
+const s=fs.readFileSync(R+'changelog.js','utf8'),i=s.indexOf("title:'ビートクエスト体験版が、新しくなって戻ってきました'"),items=vm.runInNewContext(s.slice(s.indexOf('items:',i)+6,s.indexOf('\n    ],',i)+6));
+let o='';for(const x of items)o+=x[0]==='■'?`\n**${x.slice(1)}**\n\n`:`- ${x}\n`;fs.writeFileSync('/tmp/claude-0/s/879210524986/scratchpad/ex-log.md',o);
+const h=fs.readFileSync(R+'help.js','utf8'),k=h.indexOf("id:'beat-quest', emoji"),bl=vm.runInNewContext('['+h.slice(h.indexOf('blocks:[',k)+8,h.indexOf('\n        ],',k))+']');
+let q='';let prev='';for(const b of bl){const g=b.t==='note'?'- **'+b.title+'**: '+b.text+'\n':b.t==='p'?'\n'+b.text+'\n\n':b.t==='steps'?b.items.map((x,n)=>`${n+1}. ${x}\n`).join('')+'\n':b.items.map(x=>`- ${x}\n`).join('');q+=g;}
+fs.writeFileSync('/tmp/claude-0/s/879210524986/scratchpad/ex-help.md',q.replace(/\n{3,}/g,'\n\n'));

@@ -1,0 +1,5 @@
+const {Q}=require('/home/user/monhero/tools/mode/beat-quest-measure'),fs=require('fs');const S='/tmp/claude-0/s/879210524986/scratchpad/';
+const st=JSON.parse(fs.readFileSync(S+'pt/suezo-390-50/state-after8.json','utf8')),b=JSON.parse(st.mh_beat_quest_bag_v2).items;
+const kind=(it)=>{const s=Q.beatGearSlotOf(it);return s==='chest'?'armor':['arm','charm','inst'].includes(s)?'acc':''},fam=(it)=>/^kiki_ribbon_/.test(it.base)?'kiki':it.base;
+const used=new Set(),members={};for(const k of ['Suezo','Tiger','Mocchi']){const r={armor:null,acc:[null,null,null]},f=new Set();for(const it of b){if(used.has(it.uid))continue;const q=kind(it);if(q==='armor'&&!r.armor){r.armor=it.uid;used.add(it.uid)}else if(q==='acc'&&!f.has(fam(it))){const i=r.acc.indexOf(null);if(i>=0){r.acc[i]=it.uid;f.add(fam(it));used.add(it.uid)}}}members[k]=r;}
+st.mh_beat_quest_story_equip_v1=JSON.stringify({v:1,importedFrom:'bag_loadout_v2',members});fs.writeFileSync(S+'eq8.json',JSON.stringify(st));console.log(members);
