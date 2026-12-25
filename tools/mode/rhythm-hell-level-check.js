@@ -20,9 +20,14 @@ const sha=f=>crypto.createHash('sha256').update(fs.readFileSync(f)).digest('hex'
 const short=id=>id.replace(/_hell_debug$/,'');
 
 // v4 は 2026-10〜12 の社長の値に合わせた参考値。表示は 2026-12-22 に一覧の値へ付け直した(測り方は v5)ので、v4 の合わせ先は付け直す前の値で見る
-const BEFORE=JSON.parse(fs.readFileSync(path.join(__dirname,'rhythm-level-approved.json'),'utf8')).before;
+const APPROVED=JSON.parse(fs.readFileSync(path.join(__dirname,'rhythm-level-approved.json'),'utf8')),BEFORE=APPROVED.before;
+// 付け直し(2026-12-22)より後の新曲は、今の測り方 v5 の値がそのまま表示になる。どちらの一覧にも無く、表示が v5 の値と同じ譜面は、
+//   社長が決めた値ではないので ① の合わせ先にしない(2026-12-26 HEROES' HORIZON)。人が別の値に決めた譜面は、今までどおり合わせ先に残る
+const measuredOnly=c=>{const id=c.songId.replace(/_hell(_debug)?$/,'');
+  if((BEFORE[id]||{}).HELL!=null||(APPROVED.levels[id]||{}).HELL!=null||L.levelFormulaFor(c.songId,c.difficulty)!=='v5')return false;
+  return L.shownLevel(c.songId,c.difficulty,c.chart)===L.chartLevel(c.chart,{formula:'v5',songId:c.songId,difficulty:'HELL'}).level;};
 const rows=H.hellCharts().map(c=>({id:c.songId,d:c.difficulty,chart:c.chart,shown:(BEFORE[c.songId.replace(/_hell(_debug)?$/,'')]||{}).HELL??L.shownLevel(c.songId,c.difficulty,c.chart),
-  v3:L.chartLevel(c.chart,{formula:'v3',songId:c.songId,difficulty:'HELL'}).level,v4:H.hellLevel(c.chart,{explain:true,songId:c.songId})}));
+  measuredOnly:measuredOnly(c),v3:L.chartLevel(c.chart,{formula:'v3',songId:c.songId,difficulty:'HELL'}).level,v4:H.hellLevel(c.chart,{explain:true,songId:c.songId})}));
 if(process.argv.includes('--update')){
   fs.writeFileSync(SNAP,JSON.stringify({note:'HELL の v4 の値の控え(rhythm-hell-level-check.js --update が書く)。参考値で、表示の Lv. ではない',
     weights:H.COORD_WEIGHTS,offset:H.COORD_OFFSET,p:H.COMBINE_P,levels:Object.fromEntries(rows.map(r=>[`${r.id}:${r.d}`,r.v4.level]))},null,1)+'\n');
@@ -33,7 +38,7 @@ if(process.argv.includes('--update')){
 // 表示を抑えるためだけの固定(手ごたえの値ではない)は、物差しの合わせ先から外す
 //   MŪ：偽りの凱歌 HELL(2026-12-11 r1211-027 社長「むずくていいけどレベル表記はもっと抑えてよさそう」): 難しくした譜面(式の値93)のまま表示を80に固定
 const DISPLAY_ONLY=new Set(['mu_itsuwari_no_gaika']);
-const anchors=rows.filter(r=>r.shown!==r.v3&&!DISPLAY_ONLY.has(short(r.id)));
+const anchors=rows.filter(r=>r.shown!==r.v3&&!r.measuredOnly&&!DISPLAY_ONLY.has(short(r.id)));
 ok('社長の値がある HELL が7譜面以上ある',anchors.length>=7,`${anchors.length}譜面`);
 for(const r of anchors)ok(`${short(r.id)}: v4 は社長の値 Lv.${r.shown} の ±2 以内`,Math.abs(r.v4.level-r.shown)<=2,`v3 ${r.v3} / v4 ${r.v4.level}`);
 {const e3=Math.max(...anchors.map(r=>Math.abs(r.v3-r.shown))),e4=Math.max(...anchors.map(r=>Math.abs(r.v4.level-r.shown)));

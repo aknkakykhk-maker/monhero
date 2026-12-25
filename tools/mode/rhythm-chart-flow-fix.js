@@ -279,7 +279,8 @@ const finishAuthoring=(track,{dir=null,difficulties=['EASY','NORMAL','HARD','EXP
     if(moved)for(const n of notes){if(!(n.k==='t'||n.k==='f'))continue;const a=n.src.src;if(a.subLane!==n.sub){a.subLane=n.sub;a.lane=Math.floor(n.sub/2);}}
     // 2026-12-21(DEINOS PHAINEIN): 動かした結果、押さえている帯の外側でなくなった「クロス」は印だけ外す(交差していないのに印が残ると、
     //   rhythm-chart-v3-check の「クロスが押さえっぱなしの外側にある」が誤って落ちる)。位置・時刻・種類は変えない
-    if(moved)uncrossMoved(chart);
+    // 2026-12-26(HEROES' HORIZON): 手の仕上げの前の置き直し(rhythm-chart-phrase-lanes.js)でも位置が変わるので、ここで動かしたかに関わらず見る
+    uncrossMoved(chart);
     // Rev.44: 位置の並べ直しで直らなかった所の最後の手段(ずらす → 抜く・MASTER のタップの割合)
     const last=lastResort(chart,audio,d,{keepTapShare});
     if(moved||last.actions.length){
