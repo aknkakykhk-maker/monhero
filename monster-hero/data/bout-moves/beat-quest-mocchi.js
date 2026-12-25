@@ -316,5 +316,5 @@
     se: [['takeoff', 'mb-p-leap-l', -4], ['whistle', 'mb-p-throw', -7, 0.7], ['press', 'mb-p-crash', -2], ['press', 'mb-p-crater', -3], ['press2', 'mb-p-stomp', -4], ['press2', 'mb-p-squash', -7], ['pop', 'mb-p-pop', -8], ['land', 'mb-p-thud', -10]] };
   // 立ち姿(武器を持っていれば、武器も)と、動かす体の切り替わりを、急に見せない: 消える所と戻る所で、舞台の体を短く重ねてとかす
   const veil = (k) => { const L = msxFxKeys(k), a = L.findIndex((x) => x.a < 0.5), z = L.findIndex((x, i) => i > a && x.a > 0.5), t0 = L[Math.max(0, a)].t, t1 = z > 0 ? L[z].t : 1e9; return { t: [], f: (c, S, q) => { if (S.fin && q > 0) return; const u = q < t0 + 200 ? 1 - msxPr(q, t0, 200) : msxPr(q, t1 - 180, 180); if (u <= 0.01 || q < t0 || q >= t1) return; const v = S.pose(S.hit + q); mochiPuni(c, S, S.ax + (v.x || 0), S.G + (v.y || 0), v.sx || 1, v.sy || 1, u); } }; };
-  for (const n of Object.keys(OWN)) { const R = { ...OWN[n], p: [...OWN[n].p, veil(OWN[n].k)] }; for (const sp of ['Mocchi', 'Mitarashi']) M[`bq:${sp}・${n}`] = R; }
+  for (const n of Object.keys(OWN)) { const R = { ...OWN[n], numAt: OWN[n].far ? '' : 'left' /* 横画面の数字: 前へ出て当てる技は、空いた左へ */, p: [...OWN[n].p, veil(OWN[n].k)] }; for (const sp of ['Mocchi', 'Mitarashi']) M[`bq:${sp}・${n}`] = R; }
 })();
