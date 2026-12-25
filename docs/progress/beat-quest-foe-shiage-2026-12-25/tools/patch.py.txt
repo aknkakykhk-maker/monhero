@@ -1,0 +1,19 @@
+# patch.py monster-hero のフォルダ … 前からあるファイルの、小さい直し(もう入っていれば何もしない)
+import sys
+R=sys.argv[1]
+def ed(f,L):
+    p=f'{R}/{f}';s=open(p,encoding='utf8').read()
+    for a,b in L:
+        if b in s: continue
+        assert s.count(a)==1,(f,a[:60],s.count(a)); s=s.replace(a,b)
+    open(p,'w',encoding='utf8').write(s)
+a="  // ---- 大きなモッチー「草原もっちゃん」「大あばれもっさま」「花冠もっさまん」: 横は"
+ed('data/bout-moves/beat-quest-foes.js',[(a,"  Object.defineProperty(M, 'maru', { value: { on: bmOn, prep: bmPrep, ball: bmBall, curl: bmCurl, at: BM_AT, R: BMR } }); // 「親分ローリンモッチ」(beat-quest-foe-shiage.js)でも使う\n"+a)])
+a="  KIT.lend('かみつき', 'suezo', 'かみつき'); wrap('かみつき', { limbs: mzLimbs, art: { ...mzHole.art, ...mzTop.art, ...mzJaw.art }, tex: [mzHole.n, mzTop.n, mzJaw.n], body: biteBody });\n"
+ed('data/bout-moves/beat-quest-foe-body.js',[(a,a+"  KIT.body = { wrap, frame, path, none: mzLimbs, tongueArt, millArt, millOn }; // 仕上げの技(beat-quest-foe-shiage.js)でも使う\n")])
+own=' '.join([])
+ed('src/parts/39-beat-quest-bout.jsx',[
+ ("'BqStory6/帳面連続カード']);","'BqStory6/帳面連続カード', 'BqStory1/腹鼓大砲屁', 'BqStory2/草原の超モッチ砲', 'BqStory2/草原のぺろりん', 'BqStory2/親分ローリンモッチ', 'BqStory4/バン', 'BqStory4/ライトニング', 'BqStory4/レイ', 'BqStory9/祭りの終狼咆哮']);"),
+ ("msxFxLoadFile('beat-quest-foe-body').then(() => ok)","msxFxLoadFile('beat-quest-foe-body').then(() => msxFxLoadFile('beat-quest-foe-shiage')).then(() => ok)"),
+ ("// 敵の技と、ボスの体の部品(beat-quest-foe-body.js。敵の技の行にかぶせるので、後に読む)","// 敵の技と、ボスの体の部品(beat-quest-foe-body.js。敵の技の行にかぶせるので、後に読む)と、仕上げの8技(beat-quest-foe-shiage.js)"),
+])
