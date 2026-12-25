@@ -1,4 +1,4 @@
-モンスターヒーローの紹介動画(縦・約2分)を作ってください。
+モンスターヒーローの紹介動画(縦・約2分)の仕上げをお願いします。
 下のリンクの頼み文を最後まで読んで、そのとおりに進めてください。素材は全部そろっています。
 https://github.com/aknkakykhk-maker/monhero/blob/claude/beat-quest-trailer-kit-20261225/docs/progress/beat-quest-trailer-2026-12-25/REQUEST.md
 リンクが開けない時、動画を書き出せない時、art/inbox へコミットできない時は、作り始めずにそう言ってください。

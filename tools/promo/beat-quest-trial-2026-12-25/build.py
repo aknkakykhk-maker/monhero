@@ -8,7 +8,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); from pack import
 HERE = os.path.dirname(os.path.abspath(__file__)); GAME = os.environ.get('GAME') or os.path.join(HERE, '../../../monster-hero'); P = json.load(open(sys.argv[1])); OUT = sys.argv[2]; BASE = P['base']; FPS = 30
 os.makedirs(OUT + '/scenes', exist_ok=True); path = lambda s: s if s.startswith('/') else os.path.join(BASE, s)
 def ff(*a): subprocess.run(['ffmpeg', '-v', 'error', '-y', *a], check=True)
-scenes, at = [], 0
+scenes, at = [], 0; obi = {s['no']: s.get('obi') for s in P['scenes']}
 for s in P['scenes']:
     n = 0; cuts = []
     for c in s['cuts']:
@@ -56,6 +56,8 @@ ff('-i', OUT + '/soundtrack.wav', '-c:a', 'aac', '-b:a', '256k', OUT + '/soundtr
 if os.environ.get('SOUND_ONLY'): sys.exit(print('音だけ作った'))
 # 絵
 BOX = "split[a][b];[a]scale=270:480:force_original_aspect_ratio=increase,crop=270:480,boxblur=14:2,eq=brightness=-0.22,scale=1080:1920[c];[b]scale=1080:1920:force_original_aspect_ratio=decrease:flags=lanczos[f];[c][f]overlay=(W-w)/2:(H-h)*0.42"
+# "obi" を付けた場面は、上に見出しの帯(0〜170px)を空け、ゲームの画面を切らずに、その下へおさめる(984x1750)。演奏の場面(kumu.py)と、見出しの場所がそろう
+OBI = "split[a][b];[a]scale=270:480:force_original_aspect_ratio=increase,crop=270:480,boxblur=14:2,eq=brightness=-0.22,scale=1080:1920[c];[b]scale=984:1750:flags=lanczos[f];[c][f]overlay=48:170"
 def wide(d, nm, f0):
     r = subprocess.run(['ffprobe', '-v', 'error', '-show_entries', 'stream=width,height', '-of', 'csv=p=0', f'{d}/{nm}/f{f0:05d}.jpg'], capture_output=True, text=True).stdout.split(','); return int(r[0]) > int(r[1])
 def scene(x):
@@ -66,7 +68,7 @@ def scene(x):
             w, h = map(int, subprocess.run(['ffprobe', '-v', 'error', '-show_entries', 'stream=width,height', '-of', 'csv=p=0', nm], capture_output=True, text=True).stdout.strip().split(','))
             v = BOX.replace(',eq=brightness=-0.22', '').replace('0.42', '0.30') if w == h else 'scale=1080:1920' if 'poster' in nm.lower() else f"scale=2160:3840:flags=lanczos,zoompan=z='1+0.06*on/{k}':x='(iw-iw/zoom)/2':y='(ih-ih/zoom)/2':d=1:s=1080x1920:fps=30"
             ff('-loop', '1', '-framerate', '30', '-i', nm, '-frames:v', str(k), '-vf', v, *enc, p)
-        else: ff('-framerate', '30', '-start_number', str(f0), '-i', f'{d}/{nm}/f%05d.jpg', '-frames:v', str(k), '-vf', BOX if mixed else 'crop=trunc(iw/2)*2:trunc(ih/2)*2', *enc, p)
+        else: ff('-framerate', '30', '-start_number', str(f0), '-i', f'{d}/{nm}/f%05d.jpg', '-frames:v', str(k), '-vf', OBI if obi.get(no) and not wide(d, nm, f0) else BOX if mixed or obi.get(no) else 'crop=trunc(iw/2)*2:trunc(ih/2)*2', *enc, p)
         parts.append(p)
     open(f'{OUT}/scenes/{no}.txt', 'w').write(''.join(f"file '{os.path.abspath(p)}'\n" for p in parts)); o = f'{OUT}/scenes/{no}.mp4'
     mb = min(14, round(18 * 8 / (n / FPS), 1))   # 1本20MB以下におさめる
