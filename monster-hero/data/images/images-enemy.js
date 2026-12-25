@@ -284,7 +284,7 @@ const BEAT_QUEST_STORY_FACE = Object.freeze({
 // 山場の敵の、戦いの画面だけで使う姿(逆光・ひび・影を焼いた物)。作り直しは docs/progress/beat-quest-foe-look-2026-12-22/boss/
 const BEAT_QUEST_STORY_BOSS_ART = Object.freeze({
   1: Object.freeze({ body: "images/monsters/bq-story/boss/1.webp?v=8ef034ef232e", glow: "images/monsters/bq-story/boss/1-glow.webp?v=b68de02e304a", shade: "images/monsters/bq-story/boss/1-shade.webp?v=c15e564b10e0" }),
-  2: Object.freeze({ body: "images/monsters/bq-story/boss/2.webp?v=8b882ba01edd", glow: "images/monsters/bq-story/boss/2-glow.webp?v=7c4258581524", shade: "images/monsters/bq-story/boss/2-shade.webp?v=81a77c1773cc", maru: "images/monsters/bq-story/boss/2-maru.webp?v=74492ba084dd" }),
+  2: Object.freeze({ body: "images/monsters/bq-story/boss/2.webp?v=8b882ba01edd", glow: "images/monsters/bq-story/boss/2-glow.webp?v=7c4258581524", shade: "images/monsters/bq-story/boss/2-shade.webp?v=81a77c1773cc", maru: "images/monsters/bq-story/boss/2-maru.webp?v=574085306a59" }),
   3: Object.freeze({ body: "images/monsters/bq-story/boss/3.webp?v=1eee4028a09b", glow: "images/monsters/bq-story/boss/3-glow.webp?v=3e93d83a7c2a", shade: "images/monsters/bq-story/boss/3-shade.webp?v=15d6ec5d76d8" }),
   4: Object.freeze({ body: "images/monsters/bq-story/boss/4.webp?v=959595b46946", glow: "images/monsters/bq-story/boss/4-glow.webp?v=22ce3b119b12", shade: "images/monsters/bq-story/boss/4-shade.webp?v=10287978a39c", prop: "images/monsters/bq-story/boss/4-prop.webp?v=05b8bfe42245" }),
   5: Object.freeze({ body: "images/monsters/bq-story/boss/5.webp?v=c51158839eae", glow: "images/monsters/bq-story/boss/5-glow.webp?v=237fc92fe5a1", shade: "images/monsters/bq-story/boss/5-shade.webp?v=3b39a2dcb625" }),
