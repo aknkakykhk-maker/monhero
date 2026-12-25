@@ -1704,7 +1704,7 @@ const BeatQuestGearScreen = ({ st: stRaw, story, onBack, onLap = null }) => {
       {!storyLayout?.ok ? <p role="alert">装備の記録が読めません。記録を守るため変更できません。</p> : <>
         {candidate === undefined ? <>
           <p className="mhqg-compare-guide">今の装備：<b>{advFullName(storyCurrent)}</b></p>
-          <p className="mhqg-compare-guide">比べる装備を選んでください。</p>
+          <p className="mhqg-compare-guide">{storyItems.length ? '比べる装備を選んでください。' : 'この枠の装備は、まだありません。クエストの戦利品で手に入ります'}</p>
           <div className="mhqg-story-choices" aria-label="比べる候補">
             {storyItems.map((it) => {
               const rarity = bqgRealRarity(it), wearer = advWearers.get(it.uid);
