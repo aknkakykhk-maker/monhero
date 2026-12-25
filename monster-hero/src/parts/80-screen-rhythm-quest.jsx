@@ -2538,6 +2538,14 @@ const BEAT_QUEST_TRAVEL_CSS = `
 .mhbq-wide.mhbq-map .mhbq-map-toolbar{grid-column:1;grid-row:2;margin-right:0}
 .mhbq-wide.mhbq-map .mhbq-map-area{grid-column:1;grid-row:3}
 .mhbq-wide.mhbq-map .mhbq-map-card{grid-column:2;grid-row:2 / 4;max-height:calc(100% - 16px);overflow:auto}
+/* 横の地図の札: 「落ちる物」を次の段へ下ろし、話の題とボスの名前を途中で折らない */
+.mhbq-wide.mhbq-map .mhbq-map-card .row{flex-wrap:wrap;gap:6px 10px}.mhbq-wide.mhbq-map .mhbq-map-card .row>.txt{flex:1 1 0;min-width:calc(100% - 68px)}.mhbq-wide.mhbq-map .mhbq-map-card .row>button{flex:1 0 100%;justify-content:center;text-align:center}
+/* 横の修行の札: 「修行に出る」をいつも見せる。章の終わりの帯は、話の札の時だけ出す */
+.mhbq-wide.mhbq-map .mhbq-map-card{max-height:calc(100% - 16px);overflow-y:auto;overscroll-behavior:contain}
+.mhbq-wide.mhbq-map .mhbq-map-card:has([data-beat-quest-train-card])>[data-beat-quest-map-continue]{display:none}
+.mhbq-wide.mhbq-map .mhbq-map-card:has([data-beat-quest-train-card]){gap:4px;padding-block:6px}.mhbq-wide.mhbq-map .mhbq-map-card:has([data-beat-quest-train-card]) .mhbq-train-options{margin:0;gap:0}
+.mhbq-wide.mhbq-map .mhbq-map-card:has([data-beat-quest-train-card])>[data-beat-quest-map-go]{position:sticky;bottom:0;z-index:1;flex-shrink:0}
+@media (orientation:landscape) and (max-height:345px),(orientation:portrait) and (max-width:345px){.mhbq-wide.mhbq-map .mhbq-map-card:has([data-beat-quest-train-card]){gap:2px;padding:3px 10px}.mhbq-wide.mhbq-map .mhbq-map-card [data-beat-quest-train-card]{gap:2px 8px}.mhbq-wide.mhbq-map .mhbq-map-card [data-beat-quest-train-card] .txt small{display:none}.mhbq-wide.mhbq-map .mhbq-map-card [data-beat-quest-train-card] .face{width:34px!important;height:34px!important;flex-basis:34px}.mhbq-wide.mhbq-map .mhbq-map-card:has([data-beat-quest-train-card])>[data-beat-quest-map-go]{min-height:44px;height:44px}.mhbq-wide.mhbq-map .mhbq-map-card [data-beat-quest-train-song]{margin:0;font-size:11px;line-height:1.3}}
 /* 横の幅が700まで(縦のまま回した時は高さが700まで): 札の右の列は字が1字ずつになるほど狭い。「落ちる物」を次の段へ下ろし、「出発」まで送らずに見せる */
 @media (orientation:landscape) and (max-width:700px),(orientation:portrait) and (max-height:700px){
  .mhbq-wide.mhbq-map .mhbq-map-card{gap:8px;padding:8px 12px}
@@ -3399,6 +3407,9 @@ const BEAT_QUEST_TRIAL_END_CSS = `
 .mhbq-trial-end.mhbq-trial-end b{display:block;font-size:16px;font-weight:900;line-height:1.3}.mhbq-trial-end.mhbq-trial-end p{margin:0;font-size:13px;font-weight:700;line-height:1.5}.mhbq-trial-end.mhbq-trial-end small{display:block;margin-top:4px;font-size:11px;font-weight:700;line-height:1.5}
 .mhbq-trial-end.map{margin:0 0 6px;padding:0 0 6px;background:none;border-top:0}.mhbq-map-card .mhbq-trial-end.map p{font-size:13px;line-height:1.5}
 .mhbh-wide .mhbh:has(.mhbq-trial-end){grid-template-rows:auto auto auto minmax(0,1fr)}.mhbh-wide .mhbh:has(.mhbq-trial-end) .mhbh-stage{grid-row:1 / span 4}
+/* 横: 知らせの札で右の列が長くなっても、3体の絵と名札は画面の高さに収めて、送っても上に残す */
+.mhbh-wide .mhbh:has(.mhbq-trial-end) .mhbh-stage{position:sticky;top:0;align-self:start;height:calc(var(--mh-vh,100dvh) - 96px);max-height:calc(var(--mh-vh,100dvh) - 96px)}
+@media (orientation:landscape) and (max-height:345px),(orientation:portrait) and (max-width:345px){.mhbh-wide .mhbq-trial-end:not(.map){padding:4px 10px}.mhbh-wide .mhbq-trial-end.mhbq-trial-end:not(.map) b{font-size:14px}.mhbh-wide .mhbq-trial-end.mhbq-trial-end:not(.map) p{font-size:12px;line-height:1.35}.mhbh-wide .mhbq-trial-end.mhbq-trial-end:not(.map) small{margin-top:1px;font-size:10px;line-height:1.35}}
 /* 縦の低い画面: 知らせの札を足しても、3体の絵の高さを残す(下の札は送って見る) */
 @media (orientation:portrait) and (max-height:600px){.mhbh:not(.mhbh-wide .mhbh):has(.mhbq-trial-end) .mhbh-stage{flex:0 0 268px;min-height:268px}[data-rhythm-hub]:not(.mhbh-wide) .mhbq-trial-end{padding:6px 10px}[data-rhythm-hub]:not(.mhbh-wide) .mhbq-trial-end small{margin-top:2px;line-height:1.4}.mhbq-map:not(.mhbq-wide) .mhbq-map-card:has(.mhbq-trial-end){gap:4px;padding:6px 12px}.mhbq-map:not(.mhbq-wide) .mhbq-trial-end.map{margin:0;padding:0 0 3px}.mhbq-map:not(.mhbq-wide) .mhbq-trial-end.map b{font-size:13px}}
 /* 幅が700までの横: 「クエストバトル」まで送らずに見せる */
@@ -4117,6 +4128,17 @@ const BEAT_QUEST_RESULT_CSS = `
   .mhbq-result:not(.mhbq-wide) .mhbq-body:has(.flip:not(.taken)) .stage{height:94px}
 }
 .mhbq-wide.mhbq-result .mhbq-body:has(.drops) .col.l{align-self:start;width:100%}
+/* 低い横で選ぶ物が残っている時は、3枚の札を先に見せる */
+@media (orientation:landscape) and (max-height:345px){.mhbq-wide.mhbq-result .col:has(.flip:not(.taken))>.drops{order:-1}}
+/* 横の結果で、もう全部受け取った時: 札を小さな1行の札にして、下のボタンに隠さない。同じ見出し「手に入れた物」は1つにする */
+.mhbq-wide.mhbq-result .col:has(>.drops):not(:has(.flip:not(.taken))) .show{order:-1}
+.mhbq-wide.mhbq-result .drops:not(:has(.flip:not(.taken))) .flip{min-height:0;opacity:1}
+.mhbq-wide.mhbq-result .drops:not(:has(.flip:not(.taken))) .flip .face{grid-template-columns:34px minmax(0,1fr);grid-template-rows:auto auto;align-content:center;align-items:center;gap:0 4px;padding:5px 6px}
+.mhbq-wide.mhbq-result .drops:not(:has(.flip:not(.taken))) .flip .pic{grid-column:1;grid-row:1 / 3;height:34px}.mhbq-wide.mhbq-result .drops:not(:has(.flip:not(.taken))) .flip .face>:is(i,b){grid-column:2}
+.mhbq-wide.mhbq-result .drops:not(:has(.flip:not(.taken))) .flip .face>:is(small,em){display:none}
+.mhbq-wide.mhbq-result .drops:not(:has(.flip:not(.taken))){order:1}.mhbq-wide.mhbq-result .drops:not(:has(.flip:not(.taken)))~.bqf-got{order:2;margin:0}
+.mhbq-wide.mhbq-result .drops:not(:has(.flip:not(.taken)))~.bqf-got ul{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:3px}.mhbq-wide.mhbq-result .drops:not(:has(.flip:not(.taken)))~.bqf-got .bqf-it{grid-template-columns:26px minmax(0,1fr);padding:2px 3px;line-height:14px;text-align:left}.mhbq-wide.mhbq-result .drops:not(:has(.flip:not(.taken)))~.bqf-got .bqf-it :is(img,svg){width:26px;height:26px}
+.mhbq-wide.mhbq-result .drops:not(:has(.flip:not(.taken)))~.bqf-got>.h{display:none}
 /* 結果からだけ開く窓。横の器（縦横ボタンを含む）の実寸で本文を収め、決める板は常に見える。 */
 [data-beat-quest-drop-detail]{container:bqr-drop / size;padding:8px;background:rgba(35,27,20,.82);--bqr-rarity-ink:#403c35}
 [data-beat-quest-drop-detail][data-rarity="U"]{--bqr-rarity-ink:#183f70}
@@ -4250,7 +4272,7 @@ const BEAT_QUEST_TUTORIAL_STEPS = Object.freeze([
   { id: 'ep2-order', who: 'mua', t: 'すばやさの高い順に動くんだって', sel: '[data-beat-quest-order-wide],[data-beat-quest-order]', when: (c) => c.ep === 2 && c.b && !c.b.over && c.b.log.length >= 1 },
   { id: 'ep2-map', who: 'takt', t: '奥へ進むほど、ボスに近づきます', sel: '[data-beat-quest-story-ep][data-open]:not([data-done])', when: (c) => c.story && c.story.cleared.includes(1) && !c.story.cleared.includes(3) },
   { id: 'ep3-techs', who: 'takt', t: '戦いに持っていく技を選べます', sel: '[data-beat-quest-techs-open]', when: (c) => c.story && c.story.cleared.includes(2) },
-  { id: 'drops', who: 'mua', t: '1つ選んで持って帰れるよ✨', sel: '[data-beat-quest-result-drops]', when: (c) => !c.noGear },
+  { id: 'drops', who: 'mua', t: '1つ選んで持って帰れるよ✨', sel: '[data-beat-quest-result-drops]:has(.flip:not(.taken))', when: (c) => !c.noGear },
   { id: 'gear', who: 'takt', t: '拾った物は装備で付けられます', sel: '[data-beat-quest-gear-open]', when: (c) => !c.noGear && c.seen.includes('drops') },
   { id: 'element', who: 'takt', t: '属性の相性で、ダメージが変わります', sel: '.bqv-chip.good,.bqv-chip.weak', when: (c) => c.b && !c.b.over && !(c.live && c.live.playing) && !!(c.story && c.story.cleared.includes(2)) },
   { id: 'train', who: 'mua', t: 'ここでLv上げできるっぽい！', sel: '[data-beat-quest-train][data-open]', when: () => false },
