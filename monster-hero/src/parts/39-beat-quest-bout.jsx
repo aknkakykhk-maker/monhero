@@ -33,12 +33,12 @@ const BEAT_QUEST_BOUT_LEND = Object.freeze({
 });
 // その敵のために作った技(data/bout-moves/beat-quest-foes.js の 'bq:' の技)。'見た目(無ければ種族)/技の名前'
 const BEAT_QUEST_FOE_OWN = new Set(['BqStory1/横綱ドラゴンパンチ', 'BqDrum/大太鼓の一打', 'BqStory10/掌打']);
-// 味方の技のうち、ビートクエストのために作り直した物(社長 r1223-703「48技を全部見直す」)。なかま: '技の名前 …'(サクセスの名前)。振り付けは data/bout-moves/beat-quest-<なかま>.js の 'bq:<名前>'。敵が同じ技を使う時と、サクセスは、もとのまま
+// 味方の技のうち、ビートクエストのために作り直した物(社長 r1223-703「48技を全部見直す」)。なかま: '技の名前 …'(サクセスの名前。'ぺろりん@Mocchi' は、その子だけ)。振り付けは data/bout-moves/beat-quest-<なかま>.js の 'bq:<名前>'。敵が同じ技を使う時と、サクセスは、もとのまま
 const BEAT_QUEST_BOUT_OWN = Object.freeze({
-  mocchi: 'もんた もちき ガッチョ ガッチャー 超ガッチョ',
+  mocchi: 'もんた もちき ガッチョ ガッチャー 超ガッチョ さくら吹雪 枝垂ざくら 宵闇ざくら ぺろりん@Mocchi ローリンモッチ 超ローリンモッチ もっちゃん もっさま もっさまん',
   tiger: '',
 });
-const beatQuestBoutOwnHas = (f, n) => !!BEAT_QUEST_BOUT_OWN[f] && BEAT_QUEST_BOUT_OWN[f].split(' ').includes(n);
+const beatQuestBoutOwnHas = (sp, n) => { const L = (BEAT_QUEST_BOUT_OWN[MSX_FX_FAMILY[sp]] || '').split(' '); return !!n && (L.includes(n) || L.includes(`${n}@${sp}`)); };
 // 戦いで本当に出る技。物語の敵は、専用の技(黒弓の一閃など)に置きかわる(beatQuestFoeTechNow と同じ引き方)
 const beatQuestShownTech = (b, m, id) => { const L = m === b.foe ? beatQuestStoryFoeOriginals(b.bossId, m.sp, m.kind) : null; return (L && L.find((t) => t.chartId === id)) || beatQuestTechById(m.sp, id, m); };
 // 技の行に sheets: ['fire'] とある技は、強い炎などの絵(39-beat-quest-power-sheets.jsx)を先に読む。大きい元の画像は持ち続けず、使うコマだけを小さく写しておく(約2.1MB)
@@ -52,11 +52,11 @@ const BEAT_QUEST_POWER_USE = {
   hit: ['pwStar', 'pwShock', 'pwDust0', 'pwDust1', 'pwDust2', 'pwDust3', 'pwDust4', 'pwDust5', 'pwDust6', 'pwDust7', 'pwRock0', 'pwRock1', 'pwRock2', 'pwRock3'],
   starV: ['pwStarV', 'pwShockV'],
 };
-const beatQuestBoutLoad = (v) => Promise.all([msxFxLoadMoves(v[0]), v[1].startsWith('bq:') ? msxFxLoadFile('beat-quest-foes') : null]).then((r) => (beatQuestBoutOwnHas(MSX_FX_FAMILY[v[0]], v[1].slice(3)) ? msxFxLoadFile(`beat-quest-${MSX_FX_FAMILY[v[0]]}`).then(() => r) : r)).then((r) => { const row = msxFxMoveOf(v[0], v[1]); return row && row.sheets ? Promise.all(row.sheets.map((g) => beatQuestPowerLoad(g, BEAT_QUEST_POWER_USE[g]))).then(() => r) : r; });
+const beatQuestBoutLoad = (v) => Promise.all([msxFxLoadMoves(v[0]), v[1].startsWith('bq:') ? msxFxLoadFile('beat-quest-foes') : null]).then((r) => (beatQuestBoutOwnHas(v[0], v[1].slice(3)) ? msxFxLoadFile(`beat-quest-${MSX_FX_FAMILY[v[0]]}`).then(() => r) : r)).then((r) => { const row = msxFxMoveOf(v[0], v[1]); return row && row.sheets ? Promise.all(row.sheets.map((g) => beatQuestPowerLoad(g, BEAT_QUEST_POWER_USE[g]))).then(() => r) : r; });
 // 演奏でどれだけ防いだか → 守りの壁。2 みごとに受けた・1 受けた・0 割れる / null 壁を張っていない(応援の番など)
 const beatQuestFoeGuardLv = (last) => (last.pre ? null : last.rate >= 90 ? 2 : last.rate >= 60 ? 1 : 0);
 // 技 → 舞台の振り付け [種族, 技の名前, 借り物か]。無ければ null
-const beatQuestBoutMoveOf = (sp, tech, foe, look) => { const v = beatQuestBoutBaseOf(sp, tech, foe, look); return v && !foe && beatQuestBoutOwnHas(MSX_FX_FAMILY[v[0]], v[1]) ? [v[0], `bq:${v[1]}`, v[2]] : v; };
+const beatQuestBoutMoveOf = (sp, tech, foe, look) => { const v = beatQuestBoutBaseOf(sp, tech, foe, look); return v && !foe && beatQuestBoutOwnHas(v[0], v[1]) ? [v[0], `bq:${v[1]}`, v[2]] : v; };
 const beatQuestBoutBaseOf = (sp, tech, foe, look) => {
   const f = MSX_FX_FAMILY[sp], t = String(tech || ''); if (foe && BEAT_QUEST_FOE_OWN.has(`${look || sp}/${t}`)) return [sp, `bq:${t}`, false]; if (!f) { const L = Object.hasOwn(BEAT_QUEST_BOUT_LEND, t) ? BEAT_QUEST_BOUT_LEND[t] : null; return L && foe ? [L[0], L[1], true] : null; }
   const N = BEAT_QUEST_BOUT_NEAR[f] || {}, n = t; if (Object.hasOwn(N, n)) return [sp, N[n], false];
@@ -109,7 +109,7 @@ const BEAT_QUEST_BOUT = (() => {
     warm(b) {
       if (!b || !b.foe || typeof msxFxLoadMoves !== 'function') return; const all = [...b.members, b.foe], names = [];
       const foeSrc = beatQuestFoeImg(b.foe); b.members.forEach((me) => { if (ALL_PLAYER_MONSTERS[me.sp]) beatQuestBoutGeos({ me, foe: b.foe, foeSrc }); }); msxFxLoadImg(beatQuestBoutBg(b));
-      all.forEach((m) => (m.techs || []).forEach((id) => { const t = beatQuestShownTech(b, m, id), v = t && beatQuestBoutMoveOf(m.sp, t.name, m === b.foe, m.look); if (v) { beatQuestBoutLoad(v); names.push(`${MSX_FX_FAMILY[v[0]]}/${v[1]}`); } }));
+      all.forEach((m) => (m.techs || []).forEach((id) => { const t = beatQuestShownTech(b, m, id), v = t && beatQuestBoutMoveOf(m.sp, t.name, m === b.foe, m.look); if (v) { beatQuestBoutLoad(v).then(() => { const row = m === b.foe ? null : msxFxMoveOf(v[0], v[1]); if (row && row.prep) row.prep(m); }); names.push(`${MSX_FX_FAMILY[v[0]]}/${v[1]}`); } }));
       msxFxLoadFile('beat-quest-foes').then(() => beatQuestFoeOwnSeLoad(names)); MonsucBoutSe.open(names, true); // 鳴らすのは技と守りの音だけ
     },
     // 舞台を作り始める。host の大きさで1回だけ
