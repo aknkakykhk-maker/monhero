@@ -754,6 +754,37 @@ const friendsNowView = (place, records, seen) => {
   const plain = FRIEND_PLACE_VIEW[place];
   return plain ? make(FRIEND_SCENES[plain[0]], { what: plain[1], main: plain[2] }) : null;
 };
+// ---- その人の遊びへ飛ぶ札(2026-12-25 r1223-679・687 社長「この形で作る」) ----
+// 一覧の「なにをしているか」に出す札。飛べない時は null(押すとその人のページへ)。
+//   観戦・参加は、受付の知らせに本人の番号がある時だけ(満員・終わった・見せない設定・合言葉の部屋には出さない)
+//   live … { rooms:[{code,n,hb}](待っている部屋) plays:[{code,hb}](演奏中の部屋) cards:{ [番号]:{live,side} } houses:[番号](行ける家) roomMax inBeat inCard(自分が部屋にいる) }
+const friendsJumpOf = (id, place, records, seen, live = {}) => {
+  if (!id || !seen || !seen.online || seen.auto) return null;
+  const nw = records && records.nw ? records.nw : null, mine = (list) => (Array.isArray(list) ? list : []).find((r) => r && r.hb === id) || null;
+  if (['rhythm', 'multi', 'room', 'rhythmPlay'].includes(place) && !live.inBeat) {
+    const play = mine(live.plays), room = place === 'rhythmPlay' ? null : mine(live.rooms);
+    if (play && place !== 'room') return { kind: 'beatWatch', label: '観戦', hot: true, code: play.code };
+    if (room && room.n < (live.roomMax || 5)) return { kind: 'beatJoin', label: '参加', hot: true, code: room.code, n: room.n, max: live.roomMax || 5 };
+  }
+  if (place === 'cardBattle') { const hit = live.inCard ? null : (live.cards || {})[id]; return hit ? { kind: 'cardWatch', label: '観戦', hot: true, live: hit.live, side: hit.side } : null; }
+  if (place === 'rhythmPlay' && nw && nw.k === 's' && friendsNowSong(nw.song)) return { kind: 'song', label: '遊ぶ', song: nw.song, diff: nw.diff };
+  if (place === 'success') return { kind: 'success', label: '遊ぶ' };
+  if (place === 'battle') return { kind: 'battle', label: '遊ぶ' };
+  if (place === 'life' && (live.houses || []).includes(id)) return { kind: 'visit', label: '訪ねる' };
+  return null;
+};
+// 部屋で待っている人の行(場所の値だけでは、どの遊びの部屋か分からないので、受付の知らせで見つけた時だけこの形)
+const friendsRoomView = (jump) => ({ what: '部屋で待ち中', main: 'モンヒロビート', long: 'モンヒロビート', extra: `${jump.n}/${jump.max}人`, bg: FRIEND_SCENES.beat[0], pos: FRIEND_SCENES.beat[1], song: null, diff: null, mons: [], assistant: '' });
+// 飛んだ先で入れたか。返り値 'ok'(入れた)・''(まだ)・理由の文(入れなかった → その人のページへ戻して知らせる)。ms … 飛んでからの時間
+const friendsJumpResult = (kind, state, ms) => {
+  const gone = kind === 'beatJoin' ? 'この部屋には、もう入れませんでした' : 'この観戦は、もう終わっていました';
+  const full = kind === 'beatJoin' ? 'この部屋は、もういっぱいでした' : 'この観戦は、いっぱいでした';
+  if (!state) return ms > 10000 ? gone : '';
+  if (state.full) return full;
+  if (state.none) return gone;
+  if (state.in) return 'ok';
+  return ms > 13000 ? (kind === 'beatJoin' ? gone : 'つながりませんでした。もう1度試してください') : '';
+};
 // 「いまの場所」または「◯分前」の文。online は5分以内に知らせが来ているか
 // records … 受け取った records(au=オート周回中・im=操作なしの分)。オート周回中・10分以上操作なしなら「⚡ オート周回中」、下の行 sub に今の場所/開いたまま
 const friendsPresenceText = (place, updatedAtMs, nowMs, records = null) => {

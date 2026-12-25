@@ -251,6 +251,7 @@ const BEAT_QUEST_GEAR_CSS = `
 @media(max-width:340px){[data-beat-quest-gear="loadout"]>[data-beat-quest-gear-hero]:not(.short){flex-basis:100px}[data-beat-quest-gear="loadout"]>[data-beat-quest-gear-hero]:not(.short) .mon{height:62%}}
 .mhqg-hero .bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:brightness(.72) saturate(.95)}
 .mhqg-hero .mon::before{content:'';position:absolute;left:50%;bottom:-2%;width:min(46%,190px);height:14%;transform:translateX(-50%);background:radial-gradient(50% 50%,#04060ccc,#04060c55 60%,transparent)}
+.mhqg-hero .mon img[data-wield]{transform-origin:50% 100%}.mhqg-hero .mon:has(img[data-wield]){padding-left:min(9%,36px)} /* 体の左に持つ武器が、左のボタンに隠れないように */
 .mhqg-hero .mon img{position:relative;filter:drop-shadow(-1px -1px 0 #e9f1ffb0) drop-shadow(2px 5px 4px #04060c99)}
 .mhqg-hero .mon{position:absolute;left:0;bottom:0;width:100%;height:92%;display:flex;align-items:flex-end;justify-content:center}
 .mhqg-hero .mon img,.mhqg-hero .mon canvas{max-width:100%;max-height:100%;object-fit:contain;object-position:center bottom}
@@ -499,6 +500,7 @@ const BEAT_QUEST_GEAR_TALL_CSS = `
  .mhqg[data-beat-quest-gear=loadout]>.mhqg-hero.short[data-beat-quest-gear-hero] .mon{height:92%;bottom:2%}
  .mhqg[data-beat-quest-gear=loadout]>[data-beat-quest-gear-hero]:not(.short){flex:0 0 clamp(154px,28dvh,270px)}
  .mhqg[data-beat-quest-gear=loadout]>[data-beat-quest-gear-hero]:not(.short) .mon{height:88%;bottom:3%}
+ .mhqg[data-beat-quest-gear=loadout]>[data-beat-quest-gear-hero]:not(.short) .mon:has(img[data-wield]){bottom:10%} /* 下へたれる鞭が、左下のボタンに隠れないように */
 }
 `;
 // 装備は体験版の戦闘部品がなくても動くよう、共通の向きと回転通知を直接参照する。
@@ -523,6 +525,7 @@ const BEAT_QUEST_GEAR_WIDE_CSS = `
 .mhqg[data-quest-equip-mode=adventure]:has(>.mhqg-compare)>.mhqg-slots{grid-area:5/1}
 .mhqg[data-quest-equip-mode=adventure]>.mhqg-compare{grid-area:2/2/6/3;align-self:start;margin-right:var(--g)}
 [data-beat-quest-gear="loadout"]>[data-beat-quest-gear-hero]:not(.short) .mon{height:49%;bottom:12%}
+[data-beat-quest-gear="loadout"]>[data-beat-quest-gear-hero]:not(.short) .mon:has(img[data-wield]){bottom:max(12%,56px)} /* 武器を持つ時は、下のボタンの段の上に立つ */
 .mhqg .mhqg-stats{grid-area:2/2;padding:0 var(--g) 0 0}
 .mhqg .mhqg-slots{grid-area:3/2;align-self:center;padding:4px var(--g) 4px 0}
 .mhqg .mhqg-slots .mhqg-tile{max-width:106px;margin:auto}
@@ -1745,7 +1748,7 @@ const BeatQuestGearScreen = ({ st: stRaw, story, onBack, onLap = null }) => {
       <div className={`mhqg-hero${pick ? ' short' : ''} a${m.aw || 0}`} data-beat-quest-gear-hero>
         <img className="bg" src="images/story-bg/forest_night.jpg" alt="" draggable={false} />
         <div className="mon">
-          <BeatQuestBody m={m} size={300} style={{ maxWidth: '100%', maxHeight: '100%', objectFit: 'contain' }} />
+          <BeatQuestBody m={typeof BEAT_QUEST_WIELD === 'object' ? BEAT_QUEST_WIELD.dress(m, baseGear) : m} size={300} style={{ maxWidth: '100%', maxHeight: '100%', objectFit: 'contain' }} />
         </div>
         <p className="type">{(BEAT_QUEST_ELEMENTS[beatQuestMemberStats(m).el] || {}).label || ''}<b className="num">Lv.{stats.lv}</b></p>
         {!pick && armsOn && st.farmOk && st.farm.exp > 0 && !beatQuestStarterLocked(st.starter) ? <><style>{BQQ_SHARE_CSS}</style><PlateButton thin className="bqq-share" data-beat-quest-share-open onClick={() => { setDiff(null); setView('share'); }}>{(BEAT_QUEST_ELEMENTS[beatQuestMemberStats(m).el] || {}).label || ''} Lv.{stats.lv}<small>分ける {st.farm.exp.toLocaleString()}</small></PlateButton></> : null}
