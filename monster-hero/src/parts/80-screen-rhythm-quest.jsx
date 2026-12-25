@@ -2571,6 +2571,22 @@ const BEAT_QUEST_TRAVEL_CSS = `
 :is([data-rhythm-hub] .mhbh-mem,.mhbq-home .mhbq-mem) [data-beat-quest-stats] :is(i,em){color:#443326!important}
 .mhbq-home .mhbq-mem,.mhbq-home .mhbq-mem :is(b,small,.pos){color:#392e21}
 [data-rhythm-hub] .mhbh-go-t small{color:#f7e7c0;opacity:1}
+/* 横(基本の向き・社長 r1223-710): 名札を低くして(名前と Lv を1行・能力は字と数を横並び)、その分3体を大きく立たせる */
+[data-rhythm-hub].mhbh-wide .mhbh-party::before,[data-rhythm-hub].mhbh-wide .mhbh-mem .plate{height:56px}
+[data-rhythm-hub].mhbh-wide .mhbh-mem .plate{display:grid;grid-template-columns:minmax(0,auto) auto;grid-template-rows:auto auto;place-content:center;align-items:center;gap:1px 3px;padding:0 3px}
+[data-rhythm-hub].mhbh-wide .mhbh-mem .plate>b{padding:0}
+[data-rhythm-hub].mhbh-wide .mhbh-mem .plate>[data-beat-quest-stats]{grid-column:1 / -1;justify-self:center}
+[data-rhythm-hub].mhbh-wide .mhbh-mem [data-beat-quest-stats]>span{display:flex;justify-content:space-between;align-items:baseline;gap:2px}
+[data-rhythm-hub].mhbh-wide .mhbh-mem .art{bottom:56px;height:calc((100% - 57px) * .88)}
+[data-rhythm-hub].mhbh-wide .mhbh-party.armed .mhbh-mem:first-child .art{left:61%}
+/* 体験版は右上の「今週のボスの曲」が無いので、題を1段にして、3体の頭の上を空ける */
+[data-rhythm-hub].mhbh-wide:has(.mhbh-main.solo) .mhbh-title{display:flex;align-items:center;gap:8px;width:auto;max-width:calc(100% - 24px)}
+[data-rhythm-hub].mhbh-wide:has(.mhbh-main.solo) .mhbh-title .logo{width:clamp(112px,20vw,150px);flex:none}
+[data-rhythm-hub].mhbh-wide:has(.mhbh-main.solo) .mhbh-party{top:56px}
+/* 準備中の字は絵の右上に置く(名前と並べると、横568で下が切れる) */
+[data-rhythm-hub].mhbh-wide .mhbh-pic .lb small{position:absolute;right:4px;bottom:calc(100% + 3px);padding:0 6px;background:#1b1713cc;line-height:16px}
+/* 横568: 幅が足りないので、能力の数字は出さず(酒場と装備工房で見られる)、名前と Lv だけにする。右の列は札を低くして、下の2枚の字まで入れる */
+@media (orientation:landscape) and (max-width:600px),(orientation:portrait) and (max-height:600px){[data-rhythm-hub].mhbh-wide .mhbh-party::before,[data-rhythm-hub].mhbh-wide .mhbh-mem .plate{height:38px}[data-rhythm-hub].mhbh-wide .mhbh-mem .plate{grid-template-columns:minmax(0,1fr);justify-items:center;gap:0}[data-rhythm-hub].mhbh-wide .mhbh-mem .plate>[data-beat-quest-stats]{display:none!important}[data-rhythm-hub].mhbh-wide .mhbh-mem .art{bottom:38px;height:calc((100% - 39px) * .92)}[data-rhythm-hub].mhbh-wide .mhbh .mhbh-utility.mhp-tile{min-height:56px}[data-rhythm-hub].mhbh-wide .mhbh-utility .mhp-tile-pic{height:50px}[data-rhythm-hub].mhbh-wide .mhbh-main .mhbh-go{padding-block:4px}}
 :is([data-rhythm-hub],.mhbq-home,.mhbq-map) .mh-screen-head :is(.mh-button,[data-rhythm-orientation-toggle]){border:0;border-radius:0;background:none;border-image:var(--旅木) 24 fill / 10px;box-shadow:none;color:#fff3d5}
 
 `;
