@@ -216,36 +216,39 @@ ok('計算の部品は保存に触れない', !/storeSet|storeGet|localStorage/.
   const L = require('./rhythm-chart-level.js');
   const DIFF = { 1: 'NORMAL', 2: 'HARD', 3: 'EXPERT', 4: 'MASTER', 5: 'HELL' };
   const med = (a) => { const z = [...a].sort((x, y) => x - y); return z[z.length >> 1]; };
-  const lvOf = (tier, foe) => { const a = []; for (let i = 0; i < all.length; i += 4) { const c = Q.beatQuestTechChart(all[i], 'sheriruth', tier, foe); a.push(L.chartLevel({ notes: c.notes.map((n) => ({ ...n })), durationMs: c.section.endMs, laneCount: 6 }, { difficulty: DIFF[tier] }).level); } return med(a); };
+  // むずかしさの基準(社長 r1223-874): ランク3の攻撃の技が、NORMAL=モンヒロビートの EXPERT 並み / HARD=MASTER 並み / EXPERT=HELL 並み / MASTER=HELL 並み+止まる等 / HELL=さらに上。
+  //   目安は、配信中の譜面の「いちばん忙しい4.9秒」を同じ式で測った真ん中の値(2026-12-26・tools/mode/beat-quest-dan-compare.js): NORMAL 11・HARD 17・EXPERT 26・MASTER 35・HELL 44
+  const rank3 = all.filter((t) => Number(t.rank) === 3 && !t.role);
+  const lvOf = (tier, foe) => med(rank3.flatMap((t) => [0, 3, 6].map((k) => L.chartLevel({ notes: Q.beatQuestTechChart(t, 'sheriruth', tier, foe, false, { k, seed: 7 + k }).notes.map((n) => ({ ...n })), durationMs: 5000, laneCount: 6 }, { formula: 'v3', difficulty: 'MASTER', ticks: [] }).level)));
   const lv = [1, 2, 3, 4, 5].map((t) => lvOf(t, false)), lvF = [1, 2, 3, 4, 5].map((t) => lvOf(t, true));
-  // 通常の演奏の表示 Lv. の中央: NORMAL 9・HARD 15・EXPERT 23・MASTER 30・HELL 47(2026-12-11 測定)
-  ok('段1でも通常の MASTER(中央 Lv.30)より難しい', lv[0] >= 32 && lvF[0] >= 32, `味方 ${lv[0]} / 敵 ${lvF[0]}`);
-  ok('段が上がるほど難しい・段3は HELL(中央 Lv.47)級', lv[0] < lv[1] && lv[1] < lv[2] && lv[2] >= 47 && lvF[2] >= 47 && lv[2] < lv[3] && lv[3] < lv[4], `味方 ${lv.join('→')} / 敵 ${lvF.join('→')}`);
+  const near = (v, want) => Math.abs(v - want) <= 5;
+  ok('ランク3の技は NORMAL=EXPERT 並み(26)・HARD=MASTER 並み(35)・EXPERT=HELL 並み(44)。どれも ±5 の中(味方も敵も)', rank3.length >= 10 && [lv, lvF].every((v) => near(v[0], 26) && near(v[1], 35) && near(v[2], 44)), `味方 ${lv.join('→')} / 敵 ${lvF.join('→')}・${rank3.length}技`);
+  ok('難易度が上がるほど難しい・MASTER は HELL 並みから離れすぎない(44〜54)・HELL はさらに上', [lv, lvF].every((v) => v.every((x, i) => !i || x > v[i - 1]) && v[3] >= 44 && v[3] <= 54 && v[4] >= v[3] + 4));
   const kinds = (tier) => { const k = new Set(); for (let i = 0; i < all.length; i += 3) for (const n of Q.beatQuestTechChart(all[i], 'sheriruth', tier, true).notes) k.add(n.type + (n.skyHeight ? '空' : '') + (n.flickDir ? '向き' : '')); return k; };
   const k1 = kinds(1), k3 = kinds(3);
   ok('長押し・スライド・向きのあるフリックが出る', ['HOLD', 'SLIDE', 'FLICK向き'].every((x) => k1.has(x)), [...k1].join(','));
   // 敵の技は段 D(技の強さ)で濃さが決まる(r1213-001・社長「防御時は敵の攻撃の強さによって譜面むずくなる」)。段1でも強い技は空中が出る。D が1の技には出ない
   const k1w = new Set(); for (let i = 0; i < all.length; i += 3) if (Q.beatQuestTechDan(all[i], 1, true) < 1.5) for (const n of Q.beatQuestTechChart(all[i], 'sheriruth', 1, true).notes) k1w.add(n.type + (n.skyHeight ? '空' : ''));
-  ok('空中は段 D2 から(段3で多く)・D1 の技には出ない', ![...k1w].some((x) => x.includes('空')) && k3.has('TAP空'), [...k3].join(','));
+  ok('空中は HELL 並みの段の手前(D2 をこえた所)から・D1 の技には出ない', ![...k1w].some((x) => x.includes('空')) && k3.has('TAP空'), [...k3].join(','));
   const lenOf = (t) => Q.beatQuestTechChart(t, 'sheriruth', 2, true).notes.length;
   const byRank = [1, 2, 3, 4, 5].map((r) => all.filter((t) => (Number(t.rank) || 1) === r));
   const avg = (xs) => (xs.length ? xs.reduce((n, t) => n + lenOf(t), 0) / xs.length : 0);
   { const n = byRank.map(avg); ok('防ぐ譜面は、技のランク1〜5で1つずつ長く濃くなる(r1223-857)', byRank.every((x) => x.length) && n.every((v, i) => !i || v > n[i - 1]), n.map((v) => v.toFixed(1)).join('→')); }
   ok('段 D は「選んだ難易度 + 技のランク」だけで決まる(味方も敵も同じ・大技の上乗せ無し・専用武器の技も同じ・r1223-857)', [1, 2, 3, 4, 5].every((tier) => [1, 2, 3, 4, 5].every((rank) => Q.beatQuestTechDan({ power: 60, rank }, tier, true) === tier + (rank - 3) * 0.5 && Q.beatQuestTechDan({ power: 5, rank, dan: rank, from: 'weapon' }, tier) === tier + (rank - 3) * 0.5)));
-  // 変な動き: 型ごとの演出(今週のボスは全部の技・物語と修行はランク2から上)。強い技・敵の技・段が上がるほど激しく。
+  // 変な動き(止まる・速さが変わる・戻る): HELL 並みの段(D3)より上だけ。NORMAL・HARD は0、EXPERT はランク4から、MASTER はランク2から、HELL は全部(社長 r1223-874)。上がるほど激しく。
   //   技ランク1は演出なし(速さの変化・停止・逆走を入れない・社長 12/19「まずは素直な動き」・ぽっけの点検 bq-ch1-low-rank-preflight)
   const rankOf = (t) => Math.max(1, Math.min(5, Math.round(Number(t && t.rank)) || 1));
   ok('物語・修行(plain)の技ランク1の譜面には速さの演出が無い(味方・敵どちらの技でも・段1〜3)', all.filter((t) => rankOf(t) === 1).every((t) => [1, 2, 3].every((tier) => [false, true].every((foe) => Q.beatQuestTechChart(t, 'sheriruth', tier, foe, true).fx.length === 0))));
-  ok('今週のボス(plain でない)の技ランク1は今までどおり演出がある(12/19 窓口: 週ボスは変えない)', all.filter((t) => rankOf(t) === 1).every((t) => Q.beatQuestTechChart(t, 'sheriruth', 1, false).fx.length > 0));
-  ok('技ランク2から上の技には演出がある', all.filter((t) => rankOf(t) >= 2).every((t) => Q.beatQuestTechChart(t, 'sheriruth', 1, false).fx.length > 0));
+  { const has = (t, tier, foe) => Q.beatQuestTechChart(t, 'sheriruth', tier, foe).fx.length > 0, bad = []; for (const t of all) for (const tier of [1, 2, 3, 4, 5]) if (has(t, tier, false) !== (tier + (rankOf(t) - 3) * 0.5 > 3)) bad.push(`${t.id} 段${tier}`); for (const t of all) for (const tier of [1, 2, 3, 4, 5]) if (tier + (rankOf(t) - 3) * 0.5 <= 3 && has(t, tier, true)) bad.push(`${t.id} 段${tier}敵`);
+    ok('止まる等の演出は、HELL 並みの段(選んだ難易度 + ランク = D3)より上の技にだけ、必ず付く', !bad.length, bad.slice(0, 4).join(' / ')); }
   const strong = all.filter((t) => t.rank >= 4);
-  ok('ランク4から上の技(段3)は、味方も敵も「逆へ戻って止まり、奥から一気に来る」', strong.every((t) => [false, true].every((foe) => Q.beatQuestTechChart(t, 'sheriruth', 3, foe).fx.some((f) => f.kind === 'rush'))));
+  ok('いちばん上の段(HELL のランク4から)は、味方も敵も「逆へ戻って止まり、奥から一気に来る」', strong.every((t) => [false, true].every((foe) => Q.beatQuestTechChart(t, 'sheriruth', 5, foe).fx.some((f) => f.kind === 'rush'))));
   const cnt = (tier, foe) => all.reduce((s, t) => s + Q.beatQuestTechChart(t, 'sheriruth', tier, foe).fx.length, 0);
-  ok('段が上がるほど演出が多い・防ぐ譜面は短いぶん、味方の技より多くはならない', cnt(1, false) < cnt(3, false) && cnt(1, true) < cnt(3, true) && cnt(3, true) <= cnt(3, false), `${cnt(1, false)} → ${cnt(3, false)} / 敵 ${cnt(3, true)}`);
+  ok('段が上がるほど演出が多い・防ぐ譜面は短いぶん、味方の技より多くはならない', [false, true].every((f) => cnt(1, f) === 0 && cnt(2, f) === 0 && cnt(3, f) > 0 && cnt(3, f) < cnt(4, f) && cnt(4, f) < cnt(5, f)) && [3, 4, 5].every((t) => cnt(t, true) <= cnt(t, false)), `味方 ${[1, 2, 3, 4, 5].map((t) => cnt(t, false)).join('→')} / 敵 ${[1, 2, 3, 4, 5].map((t) => cnt(t, true)).join('→')}`);
   ok('型ごとに演出が違う(精密=だんだん速く・省エネ=速さが揺れる・削り=行って戻る・重撃=遅く/止まる・会心=止まって一気に来る)', (() => {
     const want = { sure: 'ease', eco: 'speed', drain: 'back', heavy: 'ease', crit: 'rush' };
-    // 技ランク1は演出なしなので、その型でいちばん低いランク(2から)の技で見る
-    return Object.entries(want).every(([h, kind]) => { const t = all.filter((x) => x.habit === h && rankOf(x) >= 2).sort((a, z) => rankOf(a) - rankOf(z))[0]; return t && Q.beatQuestTechChart(t, 'sheriruth', 1, false).fx.some((f) => f.kind === kind); });
+    // MASTER の難易度で、その型でいちばん低いランク(2から)の技で見る
+    return Object.entries(want).every(([h, kind]) => { const t = all.filter((x) => x.habit === h && rankOf(x) >= 2).sort((a, z) => rankOf(a) - rankOf(z))[0]; return t && Q.beatQuestTechChart(t, 'sheriruth', 4, false).fx.some((f) => f.kind === kind); });
   })());
   // 公開中のボス曲と同じ物差し(rhythm-scroll-fx-check.js ⑧): 一気に来るのは止まり始めから2.5拍以上・山15倍まで・叩く直前0.3秒は15倍まで・続ける速さ0.5〜1.6倍・判定より前に判定線へ触れない
   const rctx = { Math, Object, Array, JSON, String, Number, Set, Date, Infinity, NaN, console, RHYTHM_LANE_COUNT: 6, ALL_PLAYER_MONSTERS: {} };
@@ -268,13 +271,13 @@ ok('計算の部品は保存に触れない', !/storeSet|storeGet|localStorage/.
     return errs;
   };
   let judged = 0; const fxBad = [];
-  for (let i = 0; i < all.length; i++) for (const song of i % 3 === 0 ? ['sheriruth', 'thunderbolt', 'midnight_studio'] : ['sheriruth', 'thunderbolt']) for (const tier of [1, 2, 3]) for (const foe of [false, true]) {
+  for (let i = 0; i < all.length; i++) for (const song of i % 3 === 0 ? ['sheriruth', 'thunderbolt', 'midnight_studio'] : ['sheriruth', 'thunderbolt']) for (const tier of [3, 4, 5]) for (const foe of [false, true]) { // 演出が出るのは段3から
     const c0 = X.C(all[i], song, tier, foe), c = X.W(c0); judged++;
     const errs = judge(c, c0.section.beatMs, c0.section.startMs - 2500, c0.section.endMs);
     if (errs.length) fxBad.push(`${all[i].id} ${song} 段${tier}${foe ? '敵' : ''}: ${errs.slice(0, 2).join(' ')}`);
   }
   ok('技の演出はボス曲と同じ物差しの中(理不尽でない・目で追える)', !fxBad.length && judged > 3000, fxBad.length ? fxBad.slice(0, 3).join(' / ') : `${judged}譜面`);
-  const ts = X.S(all.find((t) => rankOf(t) >= 2), { songId: 'sheriruth' }, 3, true, 'EXPERT'); // 技ランク1は演出なしなので、ランク2から上の技で見る
+  const ts = X.S(all.find((t) => rankOf(t) >= 2), { songId: 'sheriruth' }, 4, true, 'MASTER'); // 演出が付く段(MASTER のランク2から)で見る
   ok('演奏画面へ渡す譜面に速さの表が付く(変動の口を通る)', !!ts && (Array.isArray(ts.chart.scrollChanges) && ts.chart.scrollChanges.length > 0 && ts.chart.section && ts.chart.notes.length > 0));
   const drainT = all.find((x) => x.habit === 'crit' && x.rank >= 4), sh = Q.beatQuestTechChart(drainT, 'sheriruth', 3, true, false, { k: 0, seed: 1, len: 0.6 });
   ok('削られた短い譜面には、切れ目より後の演出を残さない', sh.fx.every((f) => f.at < sh.section.endMs));

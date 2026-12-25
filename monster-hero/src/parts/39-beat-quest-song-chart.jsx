@@ -13,15 +13,19 @@ const beatQuestTechDan = (t, tier = 2) => Math.max(1, Math.min(5, Math.round(Num
 // 防ぐ譜面の長さ(攻める譜面の何倍か)。ランク1〜5でなめらかに
 const beatQuestFoeLen = (t) => 0.5 + 0.1 * beatQuestTechRank(t);
 
-// ── 段ごとの目標(D = 0〜6)。前の作りの平均(2026-12-25 に全曲で測った・docs/progress/beat-quest-random-songs-2026-12-26/)に合わせた ──
+// ── 段ごとの目標(D = 0〜6)。モンヒロビートの配信中の譜面の「いちばん忙しい4.9秒」に合わせた(社長 r1223-874・測る道具 tools/mode/beat-quest-dan-compare.js) ──
+//   ランク3の技で NORMAL(D1)= EXPERT 並み / HARD(D2)= MASTER 並み / EXPERT(D3)= HELL 並み / MASTER(D4)= HELL 並み + 止まる等 / HELL(D5)= その上・止まる等を多め。D0 は HARD 並み
 //   ev 1秒に叩く回数(同時押しは1回)/ chord そのうち同時押しの割合 / load 速い連打の重さ(下の beatQuestGapLoad の平均)/ air 空中のノーツの割合
+//   wide ノーツの幅(半レーンの数・平均)/ sway 左右への振れ(音の高さで動くレーンの幅。小さいほど、次のノーツが近い)
 const BEAT_QUEST_DAN = Object.freeze({
-  ev: Object.freeze([4.7, 5.25, 5.7, 6.4, 7.1, 7.5, 7.8]),
-  chord: Object.freeze([0.08, 0.1, 0.14, 0.12, 0.115, 0.11, 0.11]),
-  load: Object.freeze([0.3, 0.38, 0.44, 0.52, 0.64, 0.7, 0.74]),
-  air: Object.freeze([0, 0, 0.03, 0.075, 0.1, 0.15, 0.17]),
-  one: Object.freeze([340, 310, 280, 240, 205, 185, 175]), // 長押しの間、反対の手だけで叩く時の間(ms)
-  both: Object.freeze([260, 240, 215, 185, 155, 145, 140]), // 同時押しの前後に空ける間(ms)
+  ev: Object.freeze([4.3, 5.1, 5.85, 6.35, 6.75, 7.2, 7.65]),
+  chord: Object.freeze([0.03, 0.055, 0.08, 0.09, 0.095, 0.105, 0.11]),
+  load: Object.freeze([0.16, 0.33, 0.52, 0.63, 0.66, 0.7, 0.74]),
+  air: Object.freeze([0, 0, 0, 0.03, 0.04, 0.06, 0.09]),
+  wide: Object.freeze([4.2, 4, 3.2, 3.1, 3.05, 2.9, 2.7]),
+  sway: Object.freeze([1.4, 1.6, 2, 2.3, 2.5, 2.9, 3.4]),
+  one: Object.freeze([340, 300, 265, 240, 220, 200, 185]), // 長押しの間、反対の手だけで叩く時の間(ms)
+  both: Object.freeze([260, 235, 210, 185, 170, 155, 145]), // 同時押しの前後に空ける間(ms)
 });
 const beatQuestDanAt = (key, D) => { const a = BEAT_QUEST_DAN[key], x = Math.max(0, Math.min(6, Number(D) || 0)), i = Math.min(5, Math.floor(x)); return a[i] + (a[i + 1] - a[i]) * (x - i); };
 // 叩く間(ms)の速さの重さ。170ms より空けば 0・110ms で 1・74ms より詰まると 1.6
@@ -38,7 +42,7 @@ const BEAT_QUEST_CHART_STYLE = Object.freeze({
   heal: Object.freeze({ ev: 0.47, chord: 0.3, load: 0.2, hold: 5, slide: 0, flick: 0, run: 'melody', bias: 'beat' }),    // 回復 = ゆったりした長押し
   buff: Object.freeze({ ev: 0.9, chord: 0.6, load: 0.2, hold: 0, slide: 0, flick: 0, run: 'stair', bias: 'beat' }),      // 強化 = 階段状の並び
   debuff: Object.freeze({ ev: 0.98, chord: 1.2, load: 0.8, hold: 0, slide: 1, flick: 0.38, run: 'melody', bias: 'beat' }), // 弱体 = フリック
-  guard: Object.freeze({ ev: 0.84, chord: 3, load: 0.2, hold: 0, slide: 0, flick: 0, run: 'melody', bias: 'beat' }),      // 守り = 両手の同時押し
+  guard: Object.freeze({ ev: 0.84, chord: 4.5, load: 0.2, hold: 0, slide: 0, flick: 0, run: 'melody', bias: 'beat' }),      // 守り = 両手の同時押し
   guts: Object.freeze({ ev: 1.13, chord: 0.35, load: 1.5, hold: 0, slide: 0, flick: 0, run: 'trill', bias: 'beat' }),    // ガッツ = 真ん中の細かい連打
 });
 const BEAT_QUEST_CHART_MS = 4900; // 最初のノーツから最後のノーツまで。どの曲でも同じ
@@ -183,26 +187,32 @@ const beatQuestChartOnce = (S, D, style, foe, lenMs, seed) => {
     c.sort((x, y) => y[1] - x[1]).slice(0, flicks).forEach(([v]) => flick.add(v));
   }
   // レーン: 音の高さ。同じ所を3回続けない。速い所は型の置き方
-  const notes = [], lastLane = [1, 4], same = [0, 0], handT = [-1e9, -1e9], handUp = [false, false]; let zig = 0;
+  const sway = beatQuestDanAt('sway', D), wideAt = beatQuestDanAt('wide', D), notes = [], lastLane = [1, 4], same = [0, 0], handT = [-1e9, -1e9], handUp = [false, false], held = [-1e9, -1e9]; let zig = 0;
   hands.forEach((h, i) => {
     if (!h) return; const k = ks[i], high = S.high[k] / 7, quick = (i > 0 && t[i] - t[i - 1] < 130) || (i < n - 1 && t[i + 1] - t[i] < 130);
     for (const s of h.length === 2 ? [0, 1] : [h[0]]) {
       let lane = h.length === 3 ? h[2] : null; const lo = s * 3;
       if (lane === null) {
         if (quick && style.run === 'trill' && h.length !== 2) lane = s === 0 ? 2 : 3;
-        else if (quick && style.run === 'zig' && h.length !== 2) { lane = lo + (s === 0 ? [0, 1, 2, 1] : [0, 1, 2, 1])[zig >> 1 & 3]; zig++; }
-        else { lane = lo + Math.max(0, Math.min(2, Math.round(high * 2 + (rnd() - 0.5) * 0.7))); if (lane === lastLane[s] && ++same[s] >= 2) { lane = lo + ((lane - lo + 1 + Math.floor(rnd() * 2)) % 3); same[s] = 0; } }
+        else if (quick && style.run === 'zig' && h.length !== 2) { const z = (D < 3 ? [1, 2, 1, 2] : [0, 1, 2, 1])[zig >> 1 & 3]; lane = s === 0 ? z : 5 - z; zig++; }
+        else { // 音の高さの線(真ん中から sway の幅)に、その手でいちばん近いレーン。同じ所が続いたら、となりへ
+          lane = Math.max(lo, Math.min(lo + 2, Math.round(2.5 + (high - 0.5) * sway + (rnd() - 0.5) * 0.9)));
+          if (lane === lastLane[s] && ++same[s] >= 2) { lane = lane === lo ? lo + 1 : lane === lo + 2 ? lo + 1 : lo + (rnd() < 0.5 ? 0 : 2); same[s] = 0; }
+        }
       }
       const was = lastLane[s] - lo, reach = beatQuestReach(t[i] - handT[s], handUp[s] !== sky[i]); if (Math.abs(lane - lastLane[s]) > reach) lane = lastLane[s] + Math.sign(lane - lastLane[s]) * reach;
-      if (lane !== lastLane[s]) same[s] = 0; lastLane[s] = lane; handT[s] = longSide[i] === s ? S.t[longAt.get(k).k + longAt.get(k).len] : t[i]; handUp[s] = sky[i];
-      const note = { type: 'TAP', timeMs: t[i], lane, subLane: lane * 2, subLaneWidth: 2 };
+      if (lane !== lastLane[s]) same[s] = 0; lastLane[s] = lane; handT[s] = longSide[i] === s ? S.t[longAt.get(k).k + longAt.get(k).len] : t[i]; handUp[s] = sky[i]; if (longSide[i] === s) held[s] = handT[s];
+      const w = h.length === 3 ? 2 : Math.floor(wideAt) + (rnd() < wideAt % 1 ? 1 : 0), subOf = (x) => Math.max(lo * 2, Math.min(lo * 2 + 6 - x, lane * 2 + 1 - (s === 0 ? Math.ceil(x / 2) : Math.floor(x / 2)))), sub = subOf(w); // 階段は1レーンずつ動くのが見えるよう細いまま
+      const note = { type: 'TAP', timeMs: t[i], lane: sub >> 1, subLane: sub, subLaneWidth: w };
+      // 太いノーツが左右交互に来る所は、真ん中をまたぐ所まで寄せて、次のノーツを近くする(同時押しと、反対の手が押さえている間は寄せない)
+      const lean = h.length === 1 && w >= 3 && lane === (s === 0 ? 2 : 3) && longSide[i] !== s && !(held[1 - s] > t[i] - 120) && (w >= 4 || ((i === 0 || t[i] - t[i - 1] >= 110) && (i === n - 1 || t[i + 1] - t[i] >= 110))) ? 1 : 0; if (lean) { note.subLane += s === 0 ? 1 : -1; note.lane = s === 0 ? 2 : 3; }
       if (longSide[i] === s) {
         const L = longAt.get(k), end = S.t[L.k + L.len], near = reach < 2 ? was : null; note.endTimeMs = end;
         if (slides) { // スライド: 音の高さの動く向きへ
-          const up = near !== null && near !== 1 ? near === 0 : S.high[Math.min(S.n - 1, L.k + L.len)] >= S.high[k], from = lo + (up ? 0 : 2), to = lo + (up ? 2 : 0), mid = D >= 3 ? [{ timeMs: Math.round((t[i] + end) / 2), lane: from, subLaneWidth: 2 }] : [];
-          Object.assign(note, { type: 'SLIDE', lane: from, endLane: to, slidePoints: [{ timeMs: t[i], lane: from, subLaneWidth: 2 }, ...mid, { timeMs: end, lane: to, subLaneWidth: 2 }] }); delete note.subLane; lastLane[s] = to;
+          const up = near !== null && near !== 1 ? near === 0 : S.high[Math.min(S.n - 1, L.k + L.len)] >= S.high[k], sw = wideAt >= 2.8 ? 3 : 2, far = 3 - sw / 2, from = lo + (up ? 0 : far), to = lo + (up ? far : 0), mid = D >= 3 ? [{ timeMs: Math.round((t[i] + end) / 2), lane: from, subLaneWidth: sw }] : [];
+          Object.assign(note, { type: 'SLIDE', lane: from, endLane: to, subLaneWidth: sw, slidePoints: [{ timeMs: t[i], lane: from, subLaneWidth: sw }, ...mid, { timeMs: end, lane: to, subLaneWidth: sw }] }); delete note.subLane; lastLane[s] = lo + (up ? 2 : 0);
         } else note.type = 'HOLD';
-      } else if (flick.has(i * 2 + s)) { note.type = 'FLICK'; note.flickDir = s === 0 ? 'left' : 'right'; note.subLane = s === 0 ? 1 + (lane - lo) : 6 + (lane - lo); note.subLaneWidth = 3; note.lane = Math.floor((note.subLane + 1) / 2); }
+      } else if (flick.has(i * 2 + s)) { note.type = 'FLICK'; note.flickDir = s === 0 ? 'left' : 'right'; note.subLaneWidth = Math.max(3, w); note.subLane = subOf(note.subLaneWidth) + (lean ? (s === 0 ? 1 : -1) : 0); note.lane = lean ? (s === 0 ? 2 : 3) : note.subLane >> 1; }
       if (sky[i]) note.skyHeight = 1;
       notes.push(note);
     }
@@ -224,6 +234,6 @@ const beatQuestTechChart = (tech, songId, tier = 2, foe = false, plain = false, 
   const seed = beatQuestHash(`${take ? take.seed : own}|${tech.id}|${D}|${foe ? 'f' : 'a'}`), lenMs = BEAT_QUEST_CHART_MS * Math.min(foe ? beatQuestFoeLen(tech) : 1, take && take.len > 0 ? take.len : 1);
   let best = null; for (let i = 0; i < 5; i++) { const c = beatQuestChartOnce(S, D, style, foe, lenMs, (seed + i * 7919) >>> 0); if (!best || c.far < best.far) best = c; if (best.far < 1.5) break; }
   const beatMs = S.g * 4, section = { startMs: S.t0 - BEAT_QUEST_CHART_LEAD_MS, endMs: S.t0 + lenMs + BEAT_QUEST_CHART_TAIL_MS, beatMs, t0: S.t0, k: S.at };
-  const fx = plain && beatQuestTechRank(tech) <= 1 ? Object.freeze([]) : beatQuestTechFx(tech, section, tier);
+  const fx = plain && beatQuestTechRank(tech) <= 1 ? Object.freeze([]) : beatQuestTechFx(tech, section, D);
   return { notes: Object.freeze(best.notes.map((n) => Object.freeze(n))), totalNotes: best.notes.length, durationMs: Math.round(section.endMs), laneCount: 6, level: Math.round(23 + 7 * D), section, fx };
 };

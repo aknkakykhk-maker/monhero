@@ -1415,11 +1415,10 @@ const beatQuestChartKindOf = (tech) => { const k = tech ? beatQuestTechSort(tech
 // ランクが高い技・難しい段ほど激しく(重ねる・止まって一気に来る・逆へ戻ってから来る)。味方の技も敵の技も同じ(r1223-857)。
 // 範囲は公開中のボス曲と同じ物差し(rhythm-scroll-fx-check.js ⑧): 一気に来るのは止まり始めから2.5拍以上・山15倍まで・続ける速さ0.5〜1.6倍。
 //   なので「一気に来る」は長めに止まって(1.75拍)短く来る(0.9拍)。beat-quest-turn-check.js が全技で同じ物差しを当てる
-const beatQuestTechFx = (tech, sec, tier) => {
+const beatQuestTechFx = (tech, sec, D) => {
   const b = sec.beatMs, base = sec.t0;
   const at = (k) => Math.round(base + k * b);
   const span = Math.floor((sec.endMs - b - base) / b); // 使える拍の数
-  const score = (beatQuestTierOf(tier) - 1) + (beatQuestTechRank(tech) - 1) * 0.75;
   const fx = [];
   const theme = (k, strong) => {
     if (k + 4 > span) return;
@@ -1435,9 +1434,12 @@ const beatQuestTechFx = (tech, sec, tier) => {
     if (k + 4 > span) return;
     fx.push({ at: at(k), kind: 'backHold', len: Math.round(b), amount: 0.25, hold: true }, { at: at(k + 1), kind: 'stop', len: Math.round(b), hold: true }, { at: at(k + 2), kind: 'rush', len: Math.round(0.9 * b) });
   };
-  if (score <= 1) theme(Math.max(2, Math.floor(span / 2) - 2), false);
-  else if (score < 4) { theme(2, false); theme(Math.max(8, span - 6), score >= 3); }
-  else { theme(2, true); if (score >= 4.25) wild(Math.max(8, span - 6)); else theme(Math.max(8, span - 6), true); }
+  // 止まる・速さが変わる・戻るは、HELL 並みの段(D3)より上だけ。上がるほど多く・激しく(社長 r1223-874)
+  if (!(D > 3)) return Object.freeze([]);
+  const late = Math.max(8, span - 6);
+  if (D < 4) theme(Math.max(2, Math.floor(span / 2) - 2), false);
+  else if (D < 5) { theme(2, false); theme(late, D >= 4.5); }
+  else { theme(2, true); if (D >= 5.5) wild(late); else theme(late, true); }
   // 重ならない物だけ(念のため)
   return Object.freeze(fx.filter((f) => f.at >= sec.startMs && f.at < sec.endMs - b).map((f) => Object.freeze(f)));
 };
