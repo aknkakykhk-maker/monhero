@@ -1,0 +1,3 @@
+#!/bin/bash
+# sz.sh フォルダ : スエゾーの武器の技11種(書を足して12)
+export ROOT9=/tmp/claude-0/s/794495209623/scratchpad/site; FXADD=$FXADD FD=$1 NOMK=1 ONLY="$ONLY" ./film9.sh x Suezo:sword:しっぽアタック:a Suezo:spear:かみつき:a Suezo:hammer:ベロビンタ:a Suezo:chakram:ツバはき:a Suezo:dagger:かみつき:a Suezo:whip:なめる:a Suezo:staff:熱視線:a Suezo:bell:キッス:a Suezo:baton:歌う:a Suezo:fan:歌う:a Suezo:flute:歌う:a Suezo:tome:サイコキネシス:a

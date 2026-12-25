@@ -1,0 +1,18 @@
+#!/bin/bash
+# all13.sh フォルダ ["番号 番号"] : スエゾーの武器の技11種+しっぽアタック+書
+S=/tmp/claude-0/s/874967050748/scratchpad; mkdir -p $S/$1; export FD=$1 FXADD=${FXADD-atkUp}; cat > $S/j13.txt <<Z
+1 sword しっぽアタック
+2 spear かみつき
+3 hammer ベロビンタ
+4 chakram ツバはき
+5 dagger かみつき
+6 whip なめる
+7 staff 熱視線
+8 bell キッス
+9 baton 歌う
+10 fan 歌う
+11 flute 歌う
+12 tome サイコキネシス
+13 - しっぽアタック
+Z
+awk -v L=" $2 " 'L=="  "||index(L," "$1" ")' $S/j13.txt | xargs -P ${NP:-4} -L1 ./one13.sh

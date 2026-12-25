@@ -251,6 +251,8 @@ const beatQuestBoutLag = (x, row) => { const a = x.ally && row.lagArm ? beatQues
 // 振り付けの音。武器の技は、その武器の音の並び(row.seArm の種類、無ければ all)があればそちら
 const beatQuestBoutOwnSe = (x, row) => { if (!x.name.startsWith('bq:')) return null; const a = x.ally && row.seArm ? beatQuestBoutArm(x, x.me, true, row) : null; return (a && a.tech && (row.seArm[a.form] || row.seArm.all)) || row.se; };
 const beatQuestBoutArm = (x, m, me, row) => { const id = me && x.ally ? String(x.techId || '') : '', a = typeof BEAT_QUEST_WIELD === 'object' ? BEAT_QUEST_WIELD.of(m, id) : null; return a ? { ...a, back: !!(me && x.ally && row && row.limb), ...(me && x.ally && x.name.startsWith('bq:') && BEAT_QUEST_GRIP.has(a.sp) ? { own: true, tech: /^wa:/.test(id) } /* 39-beat-quest-wield-hold.jsx */ : { act: /^wa:/.test(id) }) } : null; };
+// 数字の置き場所。武器の技は、その武器の場所(row.bqNumArm の種類)があればそちら
+const beatQuestBoutNumAt = (x, row) => { const a = x.ally && row.bqNumArm ? beatQuestBoutArm(x, x.me, true, row) : null; return (a && a.tech && row.bqNumArm[a.form]) || row.bqNum; };
 // 舞台を用意している間の絵: 背景と、始まる時と同じ場所・同じ大きさの2体。題の札も出しておく(背景だけの間を作らない)
 const BeatQuestBoutStill = ({ b }) => {
   const [, tick] = React.useState(0), ref = React.useRef(null), [box, setBox] = React.useState(null), x = BEAT_QUEST_BOUT.of(b), g = x && beatQuestBoutGeos(x), ok = !!g && g.ok;
