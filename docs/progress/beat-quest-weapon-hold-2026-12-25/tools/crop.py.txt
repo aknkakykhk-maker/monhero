@@ -1,0 +1,9 @@
+# crop.py 出力 "絵:コマ:x,y" … (x,y = コマを横556に縮めた時の、見たい所のまん中)
+import sys
+from PIL import Image
+R=[];k=2535/556
+for a in sys.argv[2:]:
+    n,j,p=a.split(':');x,y=[float(v)*k for v in p.split(',')];im=Image.open(f'{n}.jpg');h=im.height//int(__import__('os').environ.get('N','3'));c=im.crop((0,int(j)*h,im.width,(int(j)+1)*h));R.append(c.crop((int(x-210),int(y-165),int(x+210),int(y+165))).resize((560,440),Image.LANCZOS))
+C=int(__import__('os').environ.get('C','3'));o=Image.new('RGB',(C*564,-(-len(R)//C)*444))
+for i,r in enumerate(R):o.paste(r,(i%C*564,i//C*444))
+o.save(sys.argv[1],quality=88)
