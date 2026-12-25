@@ -8,7 +8,7 @@
 ■最初に開いて見る絵(手本)
 次の絵を、自分で GitHub のリンクから開いて見てください。
 開けなかったら、作り始めずに、開けなかった事を教えてください。
-・ライガーの正面の絵 https://github.com/aknkakykhk-maker/monhero/blob/main/monster-hero/images/monsters/tiger.png
+・ライガーの正面の絵 https://github.com/aknkakykhk-maker/monhero/blob/main/monster-hero/images/monsters/tiger.PNG
 
 ■絵の調子
 ・手本と同じ人が作った続きに見えること。同じ子だと、ひと目で分かること
