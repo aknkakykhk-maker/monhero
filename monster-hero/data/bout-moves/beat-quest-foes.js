@@ -117,10 +117,10 @@
   function rock(c, S, q, [dx, h, k, an, at]) { const g = live(S), up = msxBk(msxPr(q, at - 10, 110)), dn = msxI3(msxPr(q, g ? 560 : 260, 260)); if (q < at - 10 || dn >= 1) return; const z = S.th * h * (g ? 1.12 : 0.8), x = S.tx + dx * S.th * (g ? 0.62 : 0.42) - (g ? 0 : S.d * S.th * 0.78), y = S.G + 8 - z * 0.5 * up + z * dn; c.save(); msxPic(c, `bqRock${k}`, x, y, z * Math.max(0.05, up), 1 - dn, an, 1, 1); c.restore(); }
 
   // ---- 下っぱ隊長「仮面のカノン」(全員): バイオリンを弾くと五線が空へのび、自分の白い仮面が1枚ずつ五線に乗る。追いかけっこの順に、仮面が1枚で1体を撃つ ----
-  const VI = '#9a5cff', VI2 = '#e2ccff', INK = '#150a2a', CANON = [0, 270, 560], HOLD = [[0.29, 0.50, 0.29], [0.31, 0.93, 0.29], [0.02, 1.32, 0.35]], HOLD_W = [[0.46, 0.34, 0.29], [0.86, 0.60, 0.30], [0.50, 0.90, 0.33]]; // HOLD_W = 横画面(上が低いので、前へ並べる)。 仮面の置き場所(前へ・高さ・大きさ。敵の背の割合)
+  const VI = '#9a5cff', VI2 = '#e2ccff', INK = '#150a2a', CANON = [0, 270, 560], HOLD = [[-0.12, 1.24, 0.29], [0.28, 0.53, 0.29], [0.16, 0.19, 0.35]], HOLD_W = [[0.46, 0.34, 0.29], [0.86, 0.60, 0.30], [0.50, 0.90, 0.33]]; // HOLD_W = 横画面(上が低いので、前へ並べる)。 仮面の置き場所(前へ・高さ・大きさ。敵の背の割合)
   T.bqEye = [120, 60, (x) => { const g = x.createRadialGradient(60, 30, 2, 60, 30, 30); g.addColorStop(0, '#fff'); g.addColorStop(0.35, 'rgba(255,255,255,.95)'); g.addColorStop(1, 'rgba(255,255,255,0)'); x.save(); x.translate(0, 0); x.scale(1, 1); x.fillStyle = g; x.beginPath(); x.ellipse(60, 30, 58, 22, 0, 0, TAU); x.fill(); x.restore(); }];
   const EYES = [[-0.20, -0.02, 0.5], [0.28, 0.10, -0.35]]; // 仮面の中の目(横は幅、縦は高さの割合)と傾き
-  const canonAt = (S, i, q) => { const [f, u, z] = (S.W > S.H ? HOLD_W : HOLD)[i], n = S.G - S.ah * u, e = S.ah * z * 0.62 + 6; return [Math.max(S.vl + e, Math.min(S.vr - e, S.ax + S.d * S.ah * f)), Math.max((S.W > S.H ? 46 : 94) + S.ah * z * 0.62, n) + Math.sin(q / 260 + i * 2.1) * S.ah * 0.012, S.ah * z]; }; // 上はライフの棒にかけない
+  const canonAt = (S, i, q) => { const [f, u, z] = (S.W > S.H ? HOLD_W : HOLD)[i], n = S.G - S.ah * u, e = S.ah * z * 0.62 + (S.W > S.H ? 6 : 18); return [Math.max(S.vl + e, Math.min(S.vr - e, S.ax + S.d * S.ah * f)), Math.max((S.W > S.H ? 46 : 94) + S.ah * z * 0.62, n) + Math.sin(q / 260 + i * 2.1) * S.ah * 0.012, S.ah * z]; }; // 上はライフの棒にかけない
   const canonTo = (S, i) => { const m = i && typeof BEAT_QUEST_BOUT_MATES === 'object' ? BEAT_QUEST_BOUT_MATES.list[i - 1] : null; return m ? [m[0], m[1] - m[2] * 0.5, m[2]] : [S.tx - (live(S) ? 0 : S.d * S.th * 0.5), S.G - S.th * (0.5 + 0.1 * i), S.th]; };
   // なめらかな曲線の上の点(点を順に通る)
   const through = (P, u) => { const n = P.length - 1, k = Math.min(n - 1, Math.floor(u * n)), t = u * n - k, g = (i) => P[Math.max(0, Math.min(n, i))], [a, b, d, e] = [g(k - 1), g(k), g(k + 1), g(k + 2)]; return [0, 1].map((j) => 0.5 * (2 * b[j] + (d[j] - a[j]) * t + (2 * a[j] - 5 * b[j] + 4 * d[j] - e[j]) * t * t + (3 * b[j] - a[j] - 3 * d[j] + e[j]) * t * t * t)); };
@@ -135,9 +135,9 @@
         msxPic(c, 'orb', S.ax + S.d * S.ah * (S.W > S.H ? 0.4 : 0.1), S.G - S.ah * 0.85, S.ah * 3.1, nt * 0.46, 0, 1, 1, '#6a2fd0'); msxPic(c, 'orb', (S.ax + S.tx) / 2, S.G + 6, S.ah * 1.0, nt * 0.55, 0, 3.4, 0.30, '#5a28b8');
         if (q >= CANON[2]) { const G9 = canonTo(S, 2), v = q - CANON[2]; msxPic(c, 'orb', G9[0], G9[1], G9[2] * 3.4, 0.5 * Math.exp(-v / 200), 0, 1, 1, VI); }
         // 五線: 楽器から空へのび、3つの置き場所を通る
-        const o = S.pt(S.hit + q, -0.12, 0.76), Q = [0, 1, 2].map((i) => canonAt(S, i, q)), end = [Q[2][0] - S.d * S.ah * 0.5, Q[2][1] - S.ah * 0.02], P = [o, Q[0], Q[1], Q[2], end], hd = msxEz(msxPr(q, -880, 660)), tl = msxEz(msxPr(q, 640, 460)), a = 1 - msxPr(q, 900, 220), n = 46; if (hd - tl < 0.02 || a <= 0) return;
-        const L = Array.from({ length: n + 1 }, (_, i) => through(P, msxLp(tl, hd, i / n))), N = L.map((v, i) => { const e = L[Math.max(0, i - 1)], f = L[Math.min(n, i + 1)], l = Math.hypot(f[0] - e[0], f[1] - e[1]) || 1; return [-(f[1] - e[1]) / l, (f[0] - e[0]) / l]; }), wd = (i) => S.ah * 0.030 * Math.min(1, (0.25 + i / n * 2.4)) * Math.min(1, (n - i) / 8 + 0.15);
-        msxStrip(c, L, S.ah * 0.10, S.ah * 0.24, 'halo', a * 0.45, a * 0.55, VI); for (let j = -2; j <= 2; j++) msxStrip(c, L.map((v, i) => { const w = wd(i) * j + Math.sin(q / 150 + i * 0.33) * S.ah * 0.006; return [v[0] + N[i][0] * w, v[1] + N[i][1] * w]; }), S.ah * 0.006, S.ah * 0.008, 'flat', a * 0.95, a * 0.95, VI2); },
+        const o = S.pt(S.hit + q, -0.12, 0.76), Q = [0, 1, 2].map((i) => canonAt(S, i, q)), wideS = S.W > S.H, at = (f, u) => [S.ax + S.d * S.ah * f, S.G - S.ah * u], end = wideS ? [Q[2][0] - S.d * S.ah * 0.5, Q[2][1] - S.ah * 0.02] : [Q[2][0] - S.d * S.ah * 0.62, Q[2][1] + S.ah * 0.06], top = Q[0], P = wideS ? [o, Q[0], Q[1], Q[2], end] : [at(-0.16, 0.80), [top[0] - S.d * S.ah * 0.13, top[1] + S.ah * 0.22], [top[0] - S.d * S.ah * 0.02, top[1]], [top[0] + S.d * S.ah * 0.24, top[1] + S.ah * 0.12], [Q[1][0] + S.d * S.ah * 0.06, Q[1][1] - S.ah * 0.22], Q[1], Q[2], end], hd = msxEz(msxPr(q, -880, 660)), tl = msxEz(msxPr(q, 640, 460)), a = 1 - msxPr(q, 900, 220), n = 46; if (hd - tl < 0.02 || a <= 0) return;
+        const L = Array.from({ length: n + 1 }, (_, i) => through(P, msxLp(tl, hd, i / n))), N = L.map((v, i) => { const e = L[Math.max(0, i - 1)], f = L[Math.min(n, i + 1)], l = Math.hypot(f[0] - e[0], f[1] - e[1]) || 1; return [-(f[1] - e[1]) / l, (f[0] - e[0]) / l]; }), wd = (i) => S.ah * 0.030 * Math.min(1, 0.25 + msxLp(tl, hd, i / n) * 4.5) * Math.min(1, (hd - msxLp(tl, hd, i / n)) * 6 + 0.12);
+        msxStrip(c, L, S.ah * 0.10, S.ah * 0.24, 'halo', a * 0.45, a * 0.55, VI); for (let j = -2; j <= 2; j++) msxStrip(c, L.map((v, i) => { const w = wd(i) * j + Math.sin(q / 150 + msxLp(tl, hd, i / n) * 15) * S.ah * 0.006; return [v[0] + N[i][0] * w, v[1] + N[i][1] * w]; }), S.ah * 0.006, S.ah * 0.008, 'flat', a * 0.95, a * 0.95, VI2); },
       f: (c, S, q) => {
         const o = S.pt(S.hit + q, -0.12, 0.76), face = S.pt(S.hit + q, 0.06, 0.845), e0 = msxEnv(q, -900, 640, 160, 240); if (e0 > 0) msxPic(c, 'orb', o[0], o[1], S.ah * 0.42, e0 * 0.7, 0, 1, 1, VI);
         for (const [i, h] of CANON.entries()) {
@@ -153,4 +153,7 @@
         } } }],
     se: [['bow', 'mb-p-key', -10, 0.75], ['mask', 'mb-p-key', -8, 1], ['shot', 'mb-p-bolt', -8, 0.95], ['shot', 'mb-p-key', -8, 1.2], ['last', 'mb-p-bolt-l', -7, 0.95], ['last', 'mb-p-key', -7, 0.75]],
   };
+  // 受けるのが1体だけの時: 3発ともその子に当たるので、1発ごとに大きくよろける(39-beat-quest-bout.jsx が選ぶ)
+  M['bq:仮面のカノン・1体'] = { ...M['bq:仮面のカノン'], m: CANON, gm: CANON, mate: null,
+    rx: '-10 | 0 | 50 d.06 r.10 l | 200 d.04 r0 | 270 d.04 | 320 d.13 y.03 r.18 l | 480 d.11 y0 r.04 | 560 d.11 | 630 d.26 y.14 r.34 l | 800 d.30 y0 r.10 w1.14 h.88 | 950 d.26 r.05 | 1250 d0 | 1400' };
 })();
