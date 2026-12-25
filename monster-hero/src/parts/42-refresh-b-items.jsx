@@ -29,6 +29,6 @@ const RfReward = ({ reward: r, size = 44, className = '', ...rest }) => (
   <span {...rest} className={`rfb-reward ${className}`}>
     <span className="rfb-disc"><RfRewardArt reward={r} size={size}/></span>
     {r.type !== GIFT_FRAME_REWARD_TYPE && <b className={`rfb-count${Number(r.amount) >= 1000000 ? ' long' : ''}`}>×{Number(r.amount || 0).toLocaleString()}</b>}
-    <small className="rfb-rname" style={JA_LABEL_STYLE}>{rfRewardNameNodes(rfRewardName(r))}</small>
+    <small className={`rfb-rname${RF_NAME_SPLIT[rfRewardName(r)] ? ' wide' : ''}`} style={JA_LABEL_STYLE}>{rfRewardNameNodes(rfRewardName(r))}</small>
   </span>
 );

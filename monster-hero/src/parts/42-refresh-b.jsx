@@ -80,7 +80,7 @@ const refreshBCss = () => `
 .rfb-disc>*{filter:drop-shadow(0 2px 1px #0009)}.rfb-disc>.rfb-frame{width:86%;height:86%}
 .rfb-count{position:relative;z-index:1;margin-top:-9px;padding:0 6px;border-radius:6px;background:#0b1512;box-shadow:0 0 0 1px #0a0d0c,0 0 0 2px #e0ad45;color:#ffd96a;font-size:12px;line-height:16px;font-weight:900;font-variant-numeric:tabular-nums;white-space:nowrap}
 .rfb-count.long{margin-inline:-6px;padding:0 3px;font-size:10px;letter-spacing:-.04em}
-.rfb-rname{display:block;margin-top:4px;color:#e9dfc4;font-size:10px;font-weight:700;line-height:12px}:is(.rfb-quest,.rfb-gift) .rfb-rname{margin-inline:-2px}
+.rfb-rname{display:block;margin-top:4px;color:#e9dfc4;font-size:10px;font-weight:700;line-height:12px}:is(.rfb-quest .rfb-rname,.rfb-gift .rfb-rname.wide){margin-inline:-2px}
 /* ---- 舞台 ---- */
 .rfb-stage{position:relative;flex:none;width:calc(100% - 12px);max-width:28rem;margin:4px auto 14px;border-radius:9px;box-shadow:0 0 0 2px #e0ad45,0 0 0 6px #6f857a,0 0 0 7.5px #0a0d0c,0 10px 12px 4px #0008;background:#0e1f19}
 .rfb-stage>.bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:9px}
