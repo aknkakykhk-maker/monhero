@@ -744,7 +744,7 @@ const beatQuestTurnDone = async (result, quest) => {
     const techId = act ? act.techId : now && now.who === 'ally' ? quest.techId : null;
     const tech = mem && techId ? beatQuestTechById(mem.sp, techId, mem) : null;
     const perf = beatQuestGearPerf(beatQuestPerfOf(result, tech ? tech.habit : null), mem && mem.fx, result && result.questNotes, tech ? tech.habit : null);
-    const nb = beatQuestTurnApply(s.battle, perf, act ? null : quest.techId || null, act ? { i: act.i, techId: act.techId } : null);
+    const nb = beatQuestTripAdd(beatQuestTurnApply(s.battle, perf, act ? null : quest.techId || null, act ? { i: act.i, techId: act.techId } : null), quest);
     // 叩いている途中にノーツの光で見せた分(フィニッシュと合計の札が読む・39-beat-quest-battle.jsx)。合計は今の式のまま
     const lg = nb.log.length > s.battle.log.length ? nb.log[nb.log.length - 1] : null;
     const L = typeof BEAT_QUEST_TURN_LIVE === 'object' ? BEAT_QUEST_TURN_LIVE : null;
@@ -811,6 +811,7 @@ const BeatQuestKeeperNote = ({ last }) => {
 };
 // 決着のあと(技・ためるの共通): 物語の遠征なら次の話を開く、ランキング用の記録を更新したらランキングへ
 const beatQuestTurnAfter = () => {
+  void beatQuestTripSettle(); // 勝って終えた時だけ、遠征のおまけを1回渡す(39-beat-quest-trip.jsx)
   const st = BEAT_QUEST_STORE.get();
   // 物語の遠征が終わった: 勝てば次の話を開き、終わりのお話を流す
   if (st.last && st.last.story && st.battle && st.battle.over && (!st.battle.run || st.battle.run.ended)) { beatQuestStoryFinish(st.last.story, st.last.won, false, st.last); return; }

@@ -40,7 +40,7 @@
 //                            (公開の印の一覧 RELEASE_FLAGS には登録しない。登録の無い印は、いつも切として扱われる)
 const CHANGELOG = [
   {
-    date: "2026-12-25 09:35", type:'update', group:'other', title:'クリスマス特別編の見せ方と音を改善しました', status:'new',
+    date: "2026-12-25 09:48", type:'update', group:'other', title:'クリスマス特別編の見せ方と音を改善しました', status:'new',
     image:'images/events/xmas-special-town.webp?v=fe303e63a560', bannerPos:'0% 45%',
     items:[
       'キャラクターを大きく映し、話し終えたあとも画面に残るようにしました。',
@@ -48,6 +48,16 @@ const CHANGELOG = [
       '街と研究所に新しい背景が付き、夕方や夜の場面は、その時間らしい景色になりました。',
       '心が動く場面に、場面に合う曲を付けました。曲が替わるときは、前の曲がゆっくり小さくなります。',
       '風や暖炉の音が、曲の間も続くようにしました。扉などの効果音は、文に合わせて鳴ります。',
+    ],
+  },
+  {
+    date: "2026-12-25 08:44", type:'update', group:'other', title:'フレンドが何をしているか、絵つきで見えます', status:'new', releaseFlag:'friends', helpId:'friends',
+    assistantNotice:{ id:'update_notice_friend_now_v1', type:'content' },
+    items:[
+      'フレンドの一覧とプロフィールに、いましていることの絵が出ます。',
+      '演奏中は曲名・ジャケット・難易度、モンヒロサクセスで育成中はモンスターと年月が見えます。',
+      'バトル中はモードとWAVE、遠征中は出ているモンスターが見えます。',
+      'あなたの分も、フレンドに同じように見えます。見せたくないときは、フレンドの「追加」にある「いまの状態をフレンドに見せる」を切にしてください。',
     ],
   },
   {

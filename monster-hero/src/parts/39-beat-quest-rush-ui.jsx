@@ -40,7 +40,8 @@ const beatQuestRushOnJudge = (q, judgment, precise) => {
 const beatQuestRushDone = async (result, quest) => {
   const run = beatQuestRushEnd(quest.rush); if (!run) return;
   BEAT_QUEST_RUSH_LAST.v = { run, got: null, state: 'saving', on: null, looks: quest.rush.looks, team: quest.team, bossLook: quest.bossLook, bg: quest.bg, song: quest.song, difficulty: quest.difficulty };
-  await beatQuestRushSave(BEAT_QUEST_RUSH_LAST.v);
+  const last = BEAT_QUEST_RUSH_LAST.v; void beatQuestTripSong(quest.song, quest.difficulty, !result || result.cleared !== false).then((n) => { last.trip = n; if (n && typeof last.on === 'function') last.on(); });
+  await beatQuestRushSave(last);
 };
 // 受け取りを保存する。失敗したら結果の画面の「受け取り直す」でもう一度呼ぶ(同じ seed は2回目を受け取らないので、2回は入らない)
 const beatQuestRushSave = async (last) => {
