@@ -2594,7 +2594,7 @@ const BEAT_QUEST_TRAVEL_CSS = `
 [data-rhythm-hub].mhbh-wide .mhbh-party.armed .mhbh-mem:first-child .art{left:58%}
 [data-rhythm-hub].mhbh-wide .mhbh-party.armed .mhbh-mem:last-child .art{left:54%}
 [data-rhythm-hub].mhbh-wide .mhbh-party.armed .mhbh-mem[data-tail]:first-child .art{left:48%}
-[data-rhythm-hub].mhbh-wide .mhbh-party.armed .mhbh-mem[data-tail]:last-child .art{left:42%}
+[data-rhythm-hub].mhbh-wide .mhbh-party.armed .mhbh-mem[data-tail]:last-child .art{left:34%}
 [data-rhythm-hub].mhbh-wide .mhbh-party.armed .mhbh-mem[data-tail]:first-child+.mid .art{left:58%}
 [data-rhythm-hub].mhbh-wide .mhbh-party.armed .mhbh-mem[data-tail]:first-child+.mid .sh{left:25%;right:5%}
 @media (orientation:landscape) and (max-width:600px),(orientation:portrait) and (max-height:600px){[data-rhythm-hub].mhbh-wide .mhbh-party.armed .mhbh-mem:not(.mid) .art{height:calc((100% - 39px) * .84)}[data-rhythm-hub].mhbh-wide .mhbh-party.armed .mhbh-mem.mid .art{bottom:62px;height:calc((100% - 39px) * .68)}[data-rhythm-hub].mhbh-wide .mhbh-party.armed .mhbh-mem.mid .sh{bottom:55px;height:13px}}
