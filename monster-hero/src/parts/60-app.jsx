@@ -5608,6 +5608,7 @@ function MonsterHeroGame() {
   // ===== 遠征(45-expedition-core.jsx)。印が切の間は何もしない =====
   const [expeditionTrial, setExpeditionTrial] = useState(null); // 力だめしの最中 { id, laps, last, back }
   const [expeditionView, setExpeditionView] = useState(null);   // null / 'open' / 'speed'
+  const [expeditionNew, setExpeditionNew] = useState({ badge: false, hint: false }); // まだ遠征を開いていない人の「NEW」と吹き出し
   const [expeditionChip, setExpeditionChip] = useState(null);   // ホームの札の数。null は「はじめる」
   const expeditionEndingRef = useRef(false);                    // 締めるのを待っている(二度押し止め)
   const expeditionAfterRunRef = useRef(false);                  // 締めた後、ホームでなく遠征の画面へ移る
@@ -12460,6 +12461,8 @@ function MonsterHeroGame() {
     if (!expeditionOn()) return;
     const state = await flushExpeditionTime(), id = expeditionDefaultDifficulty(state, expeditionIdsRef.current, state.prefs.policy, autoSettings?.quickRun?.difficulty);
     setExpeditionChip(state.started || Object.keys(state.pace).length ? (id ? expeditionLaps(state, id) : 0) : null);
+    const tutorial = await loadExpeditionTutorial(), fresh = expeditionHomeNew(state, tutorial, expeditionIdsRef.current);
+    setExpeditionNew({ badge: fresh, hint: fresh && !tutorial.home });
   };
   useEffect(() => {
     if (!expeditionOn() || bootPhase !== 'GAME' || gameState !== 'HOME') return undefined;
@@ -12532,10 +12535,10 @@ function MonsterHeroGame() {
   friendLatestRef.current.nowOf = () => ({ play: rhythmPlay, battle: runStage ? { mode: runMode, wave, hero: mainHero?.id } : null, team: expeditionOn() ? expeditionTeamNow().team.map(mon => mon.id) : [] });
   const expeditionApi = {
     load: async () => {
-      const state = await flushExpeditionTime(), all = masuMonsRef.current || masuMons, { hero, allies, team } = expeditionTeamNow();
+      const state = await flushExpeditionTime(), tutorial = await loadExpeditionTutorial(), all = masuMonsRef.current || masuMons, { hero, allies, team } = expeditionTeamNow();
       const inRoster = new Set((monsterRosterIds || []).map(String));
       const slotOf = (id) => (hero && String(hero.masuId) === id ? '勇者' : allies.some(mon => String(mon.masuId) === id) ? '供' : inRoster.has(`masu:${id}`) ? '控え' : '編成外');
-      return { state, ids: expeditionIdsRef.current, first: expeditionDefaultDifficulty(state, expeditionIdsRef.current, state.prefs.policy, autoSettings?.quickRun?.difficulty), team, ready: !!hero && autoQuickRunConfigured(autoSettings), cap: levelInfo(breederXpRef.current).level,
+      return { state, tutorial, ids: expeditionIdsRef.current, first: expeditionDefaultDifficulty(state, expeditionIdsRef.current, state.prefs.policy, autoSettings?.quickRun?.difficulty), team, ready: !!hero && autoQuickRunConfigured(autoSettings), cap: levelInfo(breederXpRef.current).level,
         masus: all.filter(m => m && m.id != null && Object.prototype.hasOwnProperty.call(m, 'bondXp')).map(m => { const mon = mergeMasuIntoMon(m), slot = slotOf(String(m.id)); return { masu: m, mon, name: m.name || mon?.name || '', slot, inRoster: slot !== '編成外' }; }).filter(row => row.mon) };
     },
     claim: claimExpedition,
@@ -12543,6 +12546,8 @@ function MonsterHeroGame() {
     trial: startExpeditionTrial,
     trialDifficulty: () => expeditionTrialDoneRef.current,
     begin: () => updateExpedition(state => (state.started ? state : { ...state, started: true })),
+    markTutorial: markExpeditionTutorial,
+    assistant: () => ({ assistant: activeAssistant, callName: assistantCallName(breederName, assistantBondLevelNow, assistantCallStyles[activeAssistant?.id] || null, activeAssistant?.id) }),
     fold: (folded) => updateExpedition(state => ({ ...state, folded })),
     setup: (quick) => { setExpeditionView(null); if (quick) setGameState('BATTLE_SYSTEM_SELECT'); else openAutoSettings(); },
   };
@@ -12553,7 +12558,10 @@ function MonsterHeroGame() {
         <QuickAnywhereFloat screen="HOME" data-home-refresh={homeRefreshEnabled ? '' : undefined} data-expedition-chip={expeditionChip === null ? 'new' : expeditionChip} aria-label={expeditionChip === null ? '遠征を開く' : `遠征 ${expeditionChip}周ぶん。押すと受け取り`} onClick={() => openExpedition('open')}
           className="z-[70] flex flex-col items-center justify-center rounded-2xl border border-amber-300/70 bg-slate-950/90 px-2 text-[11px] font-black leading-[16px] text-white active:translate-y-px" style={{ minHeight: 44, minWidth: 84, maxWidth: 98 }}>
           <span>遠征</span><span className="max-w-full truncate text-[13px] tabular-nums" style={{ color: '#fde047' }}>{expeditionChip === null ? '始める' : `${expeditionChip.toLocaleString()}周ぶん`}</span>
+          {expeditionNew.badge && <span data-expedition-new className="absolute rounded-full bg-red-600 px-1.5 text-[10px] font-black leading-[16px] text-white" style={{ top: -8, right: -4 }}>NEW</span>}
         </QuickAnywhereFloat>)}
+      {gameState === 'HOME' && !assistantLifeOpenNow && !successScreenOpen && expeditionNew.hint && activeAssistant && !quickGuideBusy && !quickGuideActive && !xmasNovelOpen && (
+        <ExpeditionHomeHint assistant={activeAssistant} onShown={() => { void markExpeditionTutorial({ home: true }); }} onGone={() => setExpeditionNew(cur => ({ ...cur, hint: false }))} onOpen={() => { void markExpeditionTutorial({ home: true }); openExpedition('open'); }}/>)}
       {gameState==='EXPEDITION' && <ExpeditionScreen key={expeditionView} api={expeditionApi} start={expeditionView} onClose={closeExpedition}/>}
       {expeditionTrial && runStage && isRunStage(gameState) && <ExpeditionTrialBar laps={expeditionTrial.laps} onStop={() => { void endExpeditionTrial(false); }}/>}
     </>);
