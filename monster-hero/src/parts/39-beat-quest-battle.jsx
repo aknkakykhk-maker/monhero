@@ -659,12 +659,12 @@ const BeatQuestScene = ({ b, onDone }) => {
     }
     let counter = 0, lastNumber = null;
     const numText = (v) => `${last.k === 'heal' ? '+' : last.k === 'foe' ? '−' : ''}${v.toLocaleString()}`;
-    const t0 = performance.now(), from = fx ? fx.hit : 1350 / spd, to = fx ? fx.hit + 60 : 1750 / spd; // 技の演出がある時は、当たった瞬間に数字を出して弾けさせる
+    const t0 = performance.now(), from = fx ? fx.hit : 1350 / spd, to = fx ? fx.hit + (fx.tally ? fx.tally.end : 60) : 1750 / spd; // 技の演出がある時は、当たった瞬間に数字を出して弾けさせる(連打の技は、最後の1打で合計が決まるように積み上げる)
     if (fx && numRef.current) fx.pop(numRef.current, shown === 0 && last.k !== 'heal' ? (last.k === 'ally' ? '' : 'ノーダメージ') : numText(shown));
     const step = () => {
       const t = performance.now() - t0;
       const u = Math.max(0, Math.min(1, (t - from) / (to - from)));
-      const value = Math.round(shown * u);
+      const value = Math.round(shown * (fx && fx.tally ? fx.tally.at(t - from) : u));
       const key = shown === 0 && last.k !== 'heal' ? (u > 0 ? 'miss' : '') : value;
       if (numRef.current && key !== lastNumber) {
         lastNumber = key;
@@ -2739,6 +2739,7 @@ const BEAT_QUEST_POLISH_CSS = `
 .bqp-wide .bqp-allies .p0.armed,.bqp-wide .bqp-allies .p0.armed.side{left:calc(var(--bq-sl) + 4.5cqw)} /* 手に持った武器が、左上の札(苦手など)の後ろに入らないように */
 .bqp-wide .bqp-allies .p1{left:calc(29cqw + var(--bq-sl)*.8);width:15cqw;height:42cqh}
 .bqp-wide .bqp-allies .p2{left:calc(41cqw + var(--bq-sl)*.6);width:15cqw;height:42cqh}
+.bqp-wide .bqp-allies .p1.armed{left:calc(33cqw + var(--bq-sl)*.8);bottom:14cqh}.bqp-wide .bqp-allies .p2.armed{left:calc(46cqw + var(--bq-sl)*.6)} /* 体の左に持つ武器が、先頭の1体の後ろに隠れないように */
 .bqp-wide .bqp-allies .p1.armed.hi{left:calc(39cqw + var(--bq-sl)*.8);bottom:15cqh}.bqp-wide .bqp-allies .p2.armed.hi{left:calc(50cqw + var(--bq-sl)*.6)}
 .bqp-wide .foeturn .p0{height:68cqh}
 .bqp-wide .bqp-next:not(.now){left:auto;right:0;top:auto;bottom:5cqh}
@@ -3062,7 +3063,8 @@ const BeatQuestBattle = ({ st, onBack, onPlay, onLapMap = null }) => {
   React.useEffect(() => beatQuestWarmPlay(), []);
   const fxOn = beatQuestPolishOn() && !!beatQuestFxKit(); // 公開の印が切の人では、いつも偽。技の演出に関わる見た目は、全部これに結ぶ
   // 技の演出の面と絵。戦いの画面で用意し、演奏へ行く時と戦いを出る時に手放す
-  React.useEffect(() => { if (beatQuestPolishOn() && beatQuestFxKit()) BEAT_QUEST_FX_STAGE.open(b); }, [b.members.map((m) => m.sp + (m.techs || []).join()).join('|'), b.foe && b.foe.sp + (b.foe.techs || []).join()]);
+  //   技の場面を試合の舞台(39-beat-quest-bout.jsx)で出す番は、ここでは作らない(使わない面を作る間、演奏の後の画面が止まっていた)。舞台が駄目だった時だけ BeatQuestFxGate が用意する
+  React.useEffect(() => { if (beatQuestPolishOn() && beatQuestFxKit() && !(sceneWant && BEAT_QUEST_BOUT.of(b))) BEAT_QUEST_FX_STAGE.open(b); }, [b.members.map((m) => m.sp + (m.techs || []).join()).join('|'), b.foe && b.foe.sp + (b.foe.techs || []).join()]);
   React.useEffect(() => () => BEAT_QUEST_FX_STAGE.leave(), []);
   React.useEffect(() => { if (fxOn) { beatQuestFxSeLoad(b); BEAT_QUEST_BOUT.warm(b); } }, [fxOn, b.foe && b.foe.name]);
   React.useEffect(() => {
