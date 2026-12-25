@@ -31,10 +31,10 @@
 
 | 種類 | ゲームで使っているファイル | 枚数 | 最後に作った日・PR | 正本(最新の原本) | 作り方 |
 | --- | --- | ---: | --- | --- | --- |
-| 全身絵 | `monster-hero/images/assistant/fullbody/kiki_twintail.webp[__<表情>].png` | 10 | 2026-11-25 44f85e63(10枚・うち表情なし1) | 現行のファイルそのもの(完成品を直接入れた・別の原本はリポジトリに無い) | 社長が完成品を直接入れた。道具で作り直さない |
-| 立ち絵 | `monster-hero/images/assistant/stand-twintail/kiki_angry.webp<表情>.webp` | 8 | 2026-11-28 f5434676(8枚) | 現行のファイルそのもの(完成品を直接入れた・別の原本はリポジトリに無い) | 社長が完成品を直接入れた。道具で作り直さない |
-| バスト絵 | `monster-hero/images/assistant/twintail/kiki_angry.webp<表情>.webp` | 9 | 2026-11-28 6bca39f1(9枚・うち寝顔1) | 現行のファイルそのもの(完成品を直接入れた・別の原本はリポジトリに無い) | 社長が完成品を直接入れた。道具で作り直さない |
-| 顔アイコン | `monster-hero/images/assistant/twintail/face/kiki_<表情>.PNG` | 9 | 2026-12-24 cf3b2bd07(9枚・うち寝顔1) | 現行のファイルそのもの(完成品を直接入れた・別の原本はリポジトリに無い) | 社長が完成品を直接入れた。道具で作り直さない |
+| 全身絵 | `monster-hero/images/assistant/fullbody/kiki_twintail.webp[__<表情>].png` | 10 | 2026-12-25 78111a129(10枚・うち表情なし1) | `tools/art-sources/assistants/kiki/twintail/fixed-2026-12-26/kiki_twintail__*.png` | 2026-12-26 r1223-886 から: 社長が入れた完成品の原本(received-2026-11-25/)の、髪のちぎれだけを `tools/assistant/kiki-twintail-hair/fix.py` で直した物(fixed-2026-12-26/)を、WebP 画質90 で書いた。髪のほかは原本のまま |
+| 立ち絵 | `monster-hero/images/assistant/stand-twintail/kiki_angry.webp<表情>.webp` | 8 | 2026-12-25 78111a129(8枚) | `tools/art-sources/assistants/kiki/twintail/fixed-2026-12-26/kiki_twintail__*.png` | 2026-12-26 r1223-886 から: 社長が入れた完成品の、髪の変わった所だけを `tools/assistant/kiki-twintail-hair/derive.py` で直した全身画から写した。ほかの画素・位置・大きさは前のまま |
+| バスト絵 | `monster-hero/images/assistant/twintail/kiki_angry.webp<表情>.webp` | 9 | 2026-12-25 78111a129(9枚・うち寝顔1) | `tools/art-sources/assistants/kiki/twintail/fixed-2026-12-26/kiki_twintail__*.png` | 2026-12-26 r1223-886 から: 社長が入れた完成品の、髪の変わった所だけを `tools/assistant/kiki-twintail-hair/derive.py` で直した全身画から写した。ほかの画素・位置・大きさは前のまま |
+| 顔アイコン | `monster-hero/images/assistant/twintail/face/kiki_<表情>.PNG` | 9 | 2026-12-25 78111a129(9枚・うち寝顔1) | `tools/art-sources/assistants/kiki/twintail/fixed-2026-12-26/kiki_twintail__*.png` | 2026-12-26 r1223-886 から: 社長が入れた完成品の、髪の変わった所だけを `tools/assistant/kiki-twintail-hair/derive.py` で直した全身画から写した。ほかの画素・位置・大きさは前のまま |
 
 ## 服「サンタ」(santa)
 
