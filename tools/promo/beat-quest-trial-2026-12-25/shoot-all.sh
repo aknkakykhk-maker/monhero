@@ -15,7 +15,7 @@ for w in $W; do case $w in
       L+=("t-$n|t|VIEW=$I SITE=$SITE-n SEC=9.5 KESU=t ${!x}|play.js $n ${!m}" "w-$n|w|VIEW=$I LATE=1 SEC=5 KESU=w ${!x}|play.js $n ${!m}"); done
     L+=("k-play1|k|VIEW=$V EXP=5000 KESU=k|kamae.js play1 2 0 枝垂ざくら 7" "k-play2|k|VIEW=$V EXP=5000 KESU=k|kamae.js play2 3 1 落雷共鳴 7" "k-play3|k|VIEW=$V EXP=5000 KESU=k|kamae.js play3 6 防御 防御 7" "k-play4|k|VIEW=$V EXP=5000 KESU=k|kamae.js play4 9 2 - 7" "k-play5|k|VIEW=$V EXP=5000 XS=88,100,100 KESU=k|kamae.js play5 7 0 超ガッチョ 7" "g-play5|g2|VIEW=$V LATE=1 SEC=7 TAIL=75 KESU=k $E5|play.js play5 $M5");;
   boss) L+=("boss-in|p|VIEW=$V|scene.js boss-in 7 intro" "boss-tech|p|VIEW=$V|scene.js boss-tech 7 foe 0 百雷の乱れ打ち" "boss-tech2|p|VIEW=$V|scene.js boss-tech2 4 foe 0 ギガライトニング");;
-  arm)  L+=("arm1|p|VIEW=$V ARMS=Mocchi:hammer:R,Tiger:katana:R,Suezo:fan:R|scene.js arm1 2 ally 0 武器" "arm2|p|VIEW=$V|scene.js arm2 2 ally 1 武器" "arm3|p|VIEW=$V ARMS=Mocchi:hammer:R,Tiger:katana:R,Suezo:fan:R|scene.js arm3 2 ally 2 武器" "tate|p|VIEW=$V|scene.js tate 2 ally 1 空中回転アタック" "yoko|p|VIEW=$Y|scene.js yoko 2 ally 1 空中回転アタック");;
+  arm)  L+=("arm1|p|VIEW=$V ARMS=Mocchi:axe:R,Tiger:sword:R,Suezo:fan:R|scene.js arm1 2 ally 0 武器" "arm2|p|VIEW=$V ARMS=Mocchi:axe:R,Tiger:sword:R,Suezo:fan:R|scene.js arm2 2 ally 1 武器" "arm3|p|VIEW=$V ARMS=Mocchi:axe:R,Tiger:sword:R,Suezo:fan:R|scene.js arm3 2 ally 2 武器" "tate|p|VIEW=$V|scene.js tate 2 ally 1 空中回転アタック" "yoko|p|VIEW=$Y|scene.js yoko 2 ally 1 空中回転アタック");;
 esac; done
 export LOG="$OUT/log" TOP="$OUT"
 one(){ IFS='|' read -r n d e c <<< "$1"; (export $e OUT="$TOP/$d"; timeout 900 node $c) > "$LOG/$n.txt" 2>&1; echo "$n コード$? $(tail -1 "$LOG/$n.txt" | cut -c1-150)"; }; export -f one

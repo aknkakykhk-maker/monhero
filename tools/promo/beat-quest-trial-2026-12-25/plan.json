@@ -177,17 +177,17 @@
     {
      "src": "p/arm1",
      "from": 0,
-     "to": 2.0
+     "to": 2.4
     },
     {
      "src": "p/arm2",
      "from": 0,
-     "to": 2.0
+     "to": 1.5333
     },
     {
      "src": "p/arm3",
      "from": 0,
-     "to": 2.0
+     "to": 2.0667
     },
     {
      "src": "u/gear",
