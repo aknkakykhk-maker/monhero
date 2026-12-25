@@ -52,8 +52,10 @@ fs.writeFileSync(path.join(REPO_ROOT, 'monster-hero', 'version.json'), `{"build"
 // 更新履歴とヘルプを、起動で読む一覧と、開いた時に読む本文に分ける(鍵を測るより前に作る)
 const lateText = require('./split-late-text');
 lateText.run();
+// ★<script data-mhsave-backup src="data/…"> のように、src の前に印が付いた物も拾う(拾えず、鍵が固定のままになっていた・2026-12-25)
+const DATA_SRC = /(<script (?:[a-z-]+ )*src="(data\/[^"?]+\.js)\?v=)[^"]*(")/g;
 const dataKeys = [];
-replacedIndex = replacedIndex.replace(/(<script src="(data\/[^"?]+\.js)\?v=)[^"]*(")/g, (match, head, relPath, tail) => {
+replacedIndex = replacedIndex.replace(DATA_SRC, (match, head, relPath, tail) => {
   const filePath = path.join(REPO_ROOT, 'monster-hero', relPath);
   if (!fs.existsSync(filePath)) {
     console.error(`NG: index.html が参照している ${relPath} が見つかりませんでした`);
@@ -63,6 +65,11 @@ replacedIndex = replacedIndex.replace(/(<script src="(data\/[^"?]+\.js)\?v=)[^"]
   dataKeys.push(`${relPath}=${hash}`);
   return `${head}${hash}${tail}`;
 });
+const dataTags = (replacedIndex.match(/src="data\/[^"?]+\.js\?v=/g) || []).length;
+if (dataTags !== dataKeys.length) {
+  console.error(`NG: data/*.js の読み込み ${dataTags} 件のうち ${dataKeys.length} 件しか鍵を打てませんでした(<script> の書き方を確かめてください)`);
+  process.exit(1);
+}
 if (dataKeys.length === 0) {
   console.error('NG: index.html に data/*.js の読み込みが見つかりませんでした');
   process.exit(1);
@@ -126,7 +133,7 @@ for (const rel of IMAGE_HOST_FILES) {
 if (imageChanged) {
   lateText.run();
   const index2 = fs.readFileSync(indexPath, 'utf8');
-  const redone = index2.replace(/(<script src="(data\/[^"?]+\.js)\?v=)[^"]*(")/g, (match, head, relPath, tail) => {
+  const redone = index2.replace(DATA_SRC, (match, head, relPath, tail) => {
     const filePath = path.join(REPO_ROOT, 'monster-hero', relPath);
     const hash = crypto.createHash('sha256').update(fs.readFileSync(filePath)).digest('hex').slice(0, 12);
     const i = dataKeys.findIndex(k => k.startsWith(relPath + '='));

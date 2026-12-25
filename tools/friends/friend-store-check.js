@@ -4,10 +4,12 @@
 // 見ること: ①関数がある環境では、申請・承認・ブロック・プロフィールの送信が関数を通り、表へじかに書かない。くわしい中身は公開の表に載らず、フレンドだけに見える
 //   ②関数が無い・つながらない・保存できない・印が壊れている・ほかの端末で登録済み、のどれでも今までの道で動く
 //   ③引き継ぎ: 印ごと写る・印の無い古い控え・番号だけが入れ替わる、のどれでも、使える印を失わない  ④表へじかに書けなくなった後
+//   ⑥本物の保存(25-storage.jsx)と本物の書き戻し(data/mhsave-backup.js)を通しても、登録した印が消えない
 'use strict';
 const fs = require('fs'), path = require('path'), vm = require('vm');
 const { createFakeFriendsServer } = require('./fake-friends-server');
-const source = fs.readFileSync(path.join(__dirname, '../../monster-hero/src/parts/34-friends-api.jsx'), 'utf8');
+const read = (file) => fs.readFileSync(path.join(__dirname, '../../monster-hero', file), 'utf8');
+const source = read('src/parts/34-friends-api.jsx'), storageSource = read('src/parts/25-storage.jsx'), backupSource = read('data/mhsave-backup.js');
 let failed = 0;
 const check = (name, ok, detail) => { console.log(`${ok ? 'OK' : 'NG'}: ${name}${ok || detail === undefined ? '' : ` — ${JSON.stringify(detail)}`}`); if (!ok) failed++; };
 const KEY = 'mh_friend_key_v1';
@@ -24,12 +26,24 @@ const device = (server, id, disk = {}, opt = {}) => {
     _isMissingTableError: (s, b) => s === 404 && /PGRST205|does not exist/.test(String(b)), normalizeProfileFrameId: () => 'none', sbFetchRhythmTotalRankings: async () => [], rhythmTotalRankingEntryFromRow: (r) => r,
     ALL_PLAYER_MONSTERS: { Tiger: { name: 'ライガー' } }, masuBondLevelInfo: () => ({ level: 1 }), masuPowerOf: () => 1, rankingPartyColors: () => [], getMasuColors: () => [], rankingMasuDetail: () => ({}), assistantById: () => null,
     RHYTHM_SONGS: [{ songId: 'songA' }], RHYTHM_DIFFICULTIES: [{ id: 'HARD' }], rhythmDemoSongs: (x) => x, rhythmDemoDifficultyList: (x) => x, rhythmDemoDifficulties: (s, x) => x, battleModeInfo: () => null, msxCalendar: () => ({ year: 1, month: 1 }) };
+  if (opt.real) { // disk をそのまま localStorage にして、本物の storeGet・storeSet を使う
+    delete box.storeGet; delete box.storeSet;
+    Object.assign(box, { window: { localStorage: opt.real, addEventListener() {}, dispatchEvent() {} }, document: { visibilityState: 'visible', addEventListener() {} }, CustomEvent: class {}, Event: class {} });
+  }
   vm.createContext(box);
-  vm.runInContext(`${source}\n;globalThis.__api = { sbSendFriendRequest, sbRespondFriendRequest, sbCancelFriendRequest, sbRemoveFriend, sbBlockFriendUser, sbUnblockFriendUser, sbUpsertFriendProfile, sbFetchFriendSummaries, sbFetchFriendLinks, sbFetchFriendRoster, sbSendRoomInvite, sbFetchRoomInvites, state: () => _friendKey.state };`, box);
+  vm.runInContext(`${opt.real ? storageSource : ''}\n${source}\n;globalThis.__api = { sbSendFriendRequest, sbRespondFriendRequest, sbCancelFriendRequest, sbRemoveFriend, sbBlockFriendUser, sbUnblockFriendUser, sbUpsertFriendProfile, sbFetchFriendSummaries, sbFetchFriendLinks, sbFetchFriendRoster, sbSendRoomInvite, sbFetchRoomInvites, state: () => _friendKey.state };`, box);
   const api = box.__api;
   return { ...api, id, disk, errors, saved: () => (disk[KEY] ? JSON.parse(disk[KEY]) : null), later: (ms) => { now += ms; },
     playing: (nw = ['s', 'songA', 'HARD']) => api.sbUpsertFriendProfile(id, { place: 'rhythmPlay', startedOn: null, playSeconds: 5, message: 'やあ', records: { v: 1 }, nw }),
     see: async (other) => (await api.sbFetchFriendSummaries([other]))[other] || null };
+};
+// 本物の localStorage の形(limit は値の文字数の合計)と、それで動く端末。restore は、別の端末の中身を本物の書き戻しで入れる
+const diskOf = (disk, room) => ({ getItem: (k) => (k in disk ? disk[k] : null), removeItem: (k) => { delete disk[k]; }, key: (i) => Object.keys(disk)[i] ?? null, get length() { return Object.keys(disk).length; },
+  setItem: (k, v) => { const sum = Object.keys(disk).reduce((n, x) => (x === k ? n : n + disk[x].length), 0); if (sum + String(v).length > room.limit) throw new Error('QuotaExceededError'); disk[k] = String(v); } });
+const realDevice = (server, id, disk = {}, room = { limit: Infinity }) => device(server, id, disk, { real: diskOf(disk, room) });
+const restore = (disk, save) => {
+  const box = { window: { localStorage: diskOf(disk, { limit: Infinity }), location: { reload() {} } }, document: { addEventListener() {}, querySelectorAll: () => [], documentElement: {}, readyState: 'loading' }, MutationObserver: class { observe() {} }, setTimeout: () => 0 };
+  vm.createContext(box); vm.runInContext(backupSource, box); box.window.mhApplyBackupRestore(save, Object.keys(save).filter((k) => k.startsWith('mh_')));
 };
 const publicOf = (s, id) => s.db.friend_profiles.find((r) => r.breeder_id === id) || null;
 const song = (view) => (view && view.records && view.records.nw ? view.records.nw.song : null);
@@ -115,6 +129,26 @@ const song = (view) => (view && view.records && view.records.nw ? view.records.n
     const old = device(s, 'userA'); await old.playing(null);
     const list = await old.sbFetchFriendLinks('userA'), roster = await old.sbFetchFriendRoster('userA'), sent = await old.sbSendRoomInvite('userA', 'userB', 'ABCD'), got = await b.sbFetchRoomInvites('userB', Date.now()), sum = await old.see('userB');
     check(`登録できない端末でも、一覧・名簿・部屋への招待・相手の大分類は今までどおり(${closed ? 'じかに書けなくなった後' : '今'})`, old.state() === 'taken' && list.length === 1 && roster.length === 1 && sent === 'invited' && got.length === 1 && sum.place === 'rhythmPlay', [old.state(), list.length, roster.length, sent, got.length, sum && sum.place]);
+  }
+  { // ⑥ 本物の保存と書き戻し
+    const s = createFakeFriendsServer({ rpc: true }), disk = { mh_big: 'x'.repeat(5000), mh_breeder_id_v1: '"userF"' }, room = { limit: 5007 }, f = realDevice(s, 'userF', disk, room);
+    const first = await f.playing(); f.later(61000); const second = await f.playing();
+    check('保存がいっぱいの端末では、時間がたっても登録しない(遊びと送信は続く)', first && second && !s.keys.userF && f.state() === 'none' && !disk[KEY], [first, second, !!s.keys.userF, f.state()]);
+    room.limit = Infinity; f.later(61000); await f.playing(); const again = realDevice(s, 'userF', disk, room); await again.playing();
+    check('空きができたら登録し、次に開いても同じ印を使う', f.state() === 'ok' && again.state() === 'ok' && again.saved().key === s.keys.userF, [f.state(), again.state()]);
+  }
+  { // 登録できなかった端末・関数が入る前の端末の控えを、登録済みの端末へ戻す
+    for (const [name, early] of [['登録できなかった端末', false], ['関数が入る前の端末', true]]) {
+      const s = createFakeFriendsServer({ rpc: !early }), a = realDevice(s, 'userA'), b = realDevice(s, 'userA'); await a.playing(); await b.playing(); b.disk.mh_gold = '777';
+      const save = { ...b.disk }; s.options.rpc = true; const a2 = realDevice(s, 'userA', a.disk); await a2.playing(); const good = s.keys.userA;
+      restore(a.disk, save); const back = realDevice(s, 'userA', a.disk); await back.playing();
+      check(`${name}の控えを登録済みの端末へ戻しても、印が残り、ほかの中身は戻る`, !!good && a2.state() === 'ok' && back.state() === 'ok' && back.saved().key === good && a.disk.mh_gold === '777', [save[KEY], a2.state(), back.state()]);
+    }
+    const s = createFakeFriendsServer({ rpc: true }), a = realDevice(s, 'userA'), b = realDevice(s, 'userB'); await a.playing(); await b.playing(); const mine = { ...a.disk };
+    restore(b.disk, mine); check('別の番号の控えを戻すと、その番号の印に替わる', JSON.parse(b.disk[KEY]).id === 'userA' && JSON.parse(b.disk[KEY]).key === s.keys.userA);
+    const wait1 = { mh_breeder_id_v1: '"userA"', [KEY]: JSON.stringify({ v: 1, id: 'userA', key: 'a'.repeat(64), ok: false }) }; restore(wait1, mine);
+    check('登録済みの印が入った控えは、登録の前の端末の印と入れ替わる', JSON.parse(wait1[KEY]).key === s.keys.userA);
+    const broken = { ...a.disk }; restore(broken, { ...mine, [KEY]: '{oops' }); check('控えの印が壊れていても、端末の印が残る', JSON.parse(broken[KEY]).key === s.keys.userA);
   }
   await wait(0);
   console.log(failed ? `\n${failed}件 NG` : '\nすべてOK'); process.exit(failed ? 1 : 0);

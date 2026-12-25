@@ -284,13 +284,14 @@ const friendsLoadKey = async (id, claim) => {
   try {
     let mine = friendsNormalizeKey(await storeGet(FRIEND_KEY_STORE, null, false), id);
     if (mine && mine.ok && !claim) return done('ok', mine.key);
-    if (!mine) {
-      const key = friendsMakeKey();
+    if (!mine || !mine.ok) {
+      const key = mine ? mine.key : friendsMakeKey();
       if (!key) return done('none');
-      await storeSet(FRIEND_KEY_STORE, { v: 1, id, key, ok: false }, false);
-      // 端末に残った物だけを使う(保存できない端末で、毎回ちがう印を登録しない)
+      // 端末に残った物だけを登録する(保存できない端末で、毎回ちがう印を登録しない)。
+      // ★storeSet は書けなくてもメモリに控え、storeGet はそれを返すので、返り値で確かめる(返り値だけだと、保存を止めている間も true になるので、読み直しも見る)
+      const wrote = await storeSet(FRIEND_KEY_STORE, { v: 1, id, key, ok: false }, false);
       mine = friendsNormalizeKey(await storeGet(FRIEND_KEY_STORE, null, false), id);
-      if (!mine || mine.key !== key) return done('none');
+      if (wrote !== true || !mine || mine.key !== key) return done('none');
     }
     const answer = await friendsRpc('friend_key_claim', { p_id: id, p_key: mine.key });
     if (answer === 'ok') { if (!mine.ok) await storeSet(FRIEND_KEY_STORE, { ...mine, ok: true }, false); return done('ok', mine.key); }
