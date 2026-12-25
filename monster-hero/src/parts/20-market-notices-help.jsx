@@ -846,7 +846,7 @@ const UPDATE_NOTICE_SEEN_KEY = 'mh_seen_update_notices_v1';
 // 更新の案内を読み終えた時点で解放条件を満たしていれば、解放の案内は読んだことにする。
 // (公開したあとに条件を満たした人へは、これまでどおり解放の案内が出る)
 const UPDATE_NOTICE_COVERS_UNLOCK = Object.freeze({ update_notice_species_challenge_v1:'unlock_species_challenge_v1' });
-const NOTICE_DESTINATIONS = { market:'BREEDER_MARKET', battle:'BATTLE_MODE_SELECT', training:'TRAINING_INFO' };
+const NOTICE_DESTINATIONS = { market:'BREEDER_MARKET', battle:'BATTLE_MODE_SELECT', training:'TRAINING_INFO', FRIENDS_SHOW:'FRIENDS' }; // FRIENDS_SHOW=フレンドの「追加」にある「いまの状態をフレンドに見せる」まで開く(60-app.jsx の finishUpdateGuide)
 const noticeDestinationState = (destination) => NOTICE_DESTINATIONS[destination]
   || (typeof destination === 'string' && /^[A-Z][A-Z0-9_]*$/.test(destination) ? destination : null);
 const UPDATE_NOTICE_LOGIN_LIMIT = 3;
@@ -864,10 +864,11 @@ const updateNoticeOpenNow = (notice, nowMs) => {
     ? assistantNoticeWithinPeriod(notice, Number.isFinite(nowMs) ? nowMs : Date.now())
     : notice.enabled === true;
 };
-const availableUpdateNotices = ({ debug=false, nowMs=null }={}) =>
+// onlyWhen='friendShow' の告知は、起動の束にも、はじめての人の「もう見た」の一覧にも入れない。フレンドがいて「見せる」が入の人に、60-app.jsx が1回だけ出す
+const availableUpdateNotices = ({ debug=false, nowMs=null, onlyWhen=null }={}) =>
   (((typeof ASSISTANT_UPDATE_NOTICES !== 'undefined' && ASSISTANT_UPDATE_NOTICES) || [])
     .filter(notice => notice && updateNoticeOpenNow(notice, nowMs) && typeof notice.id === 'string'
-      && !HIDDEN_UPDATE_NOTICE_IDS.has(notice.id)
+      && !HIDDEN_UPDATE_NOTICE_IDS.has(notice.id) && (notice.onlyWhen || null) === onlyWhen
       && (debug ? notice.debugOnly === true : notice.debugOnly !== true)));
 // ★実装予告(supersededBy を持つ告知)は、本物の告知が出せる状態(notices に入っている)なら出さない。
 //   もう出ているものの「近日実装」を読まされないため(2026-10-10・ユーザー指示)。

@@ -667,4 +667,4 @@ const MONSUC_DEEP = [
   { tool: 'tools/success/success-arc-shoot.js', env: { SHOT_SIZES: 'base,land,s568' }, note: 'みゅあ編 16場面' },
 ];
 
-module.exports = { SCENES, SIZES, MONSUC_DEEP, tapAny, startTactics };
+module.exports = { SCENES, SIZES, MONSUC_DEEP, tapAny, startTactics, startBattle };

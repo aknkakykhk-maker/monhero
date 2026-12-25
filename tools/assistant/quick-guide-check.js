@@ -90,7 +90,7 @@ delete ctx.expeditionOn;
 
 // ---- ③ 台詞 ----
 const L = E.ASSISTANT_QUICK_GUIDE_LINES;
-const pageIds = [...new Set([...Object.values(E.QUICK_GUIDE_PAGES).flat().map((p) => p.id), 'tour.autoQuick', 'card.auto', 'g2.6', 'tour.autoQuick.ex', 'nudge.home.ex'])];
+const pageIds = [...new Set([...Object.values(E.QUICK_GUIDE_PAGES).flat().map((p) => p.id), 'tour.autoQuick', 'card.auto', 'g2.6', 'tour.autoQuick.ex', 'nudge.home.ex', 'x.home'])];
 const ASSISTANT_IDS = ['mua', 'kiki', 'momosuke', 'dra', 'atsu', 'kyuko', 'sorashido', 'erubin'];
 check('台詞の助手は8人(mua kiki momosuke dra atsu kyuko sorashido erubin)', ASSISTANT_IDS.every((id) => L[id] && typeof L[id] === 'object') && Object.keys(L).length === 8, Object.keys(L).join(' '));
 const muaMissing = pageIds.filter((id) => !(L.mua[id] && L.mua[id].t));

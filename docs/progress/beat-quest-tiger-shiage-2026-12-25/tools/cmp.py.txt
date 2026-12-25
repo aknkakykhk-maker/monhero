@@ -1,0 +1,12 @@
+# cmp.py 出力 "見出し|前の置き場|後の置き場|時刻,時刻" … : 前と後を左右に並べる(1段に 前2コマ・後2コマ)
+import sys,json,glob,os
+from PIL import Image,ImageDraw,ImageFont
+S='/tmp/claude-0/s/072674958108/scratchpad/';o,*R=sys.argv[1:];w=480;h=int(w*390/844);ft=ImageFont.truetype('/usr/share/fonts/opentype/ipafont-gothic/ipagp.ttf',22)
+M=Image.new('RGB',(w*4+30,len(R)*(h+38)+4),'#17131f');D=ImageDraw.Draw(M)
+for j,r in enumerate(R):
+    t,a,b,ts=r.split('|');y=j*(h+38);D.text((8,y+6),t,font=ft,fill='#fff');D.text((w*2-60,y+6),'← 前',font=ft,fill='#ff9d9d');D.text((w*2+34,y+6),'後 →',font=ft,fill='#9dffb0')
+    for s,d in enumerate((a,b)):
+        d=max(glob.glob(S+d),key=os.path.getmtime);I=json.load(open(d+'/info.json'));L=sorted(glob.glob(d+'/*.jpg'))
+        for i,q in enumerate(ts.split(',')):
+            k=min(range(len(L)),key=lambda k:abs(k*1000/30-I['hit']-float(q)));M.paste(Image.open(L[k]).convert('RGB').resize((w-4,h),Image.LANCZOS),(s*(w*2+26)+i*w+2,y+36))
+M.save(S+o,quality=90);print(M.size)

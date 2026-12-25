@@ -1,0 +1,14 @@
+# pick.py 出力 幅 時刻,… 場所… : 場所(技のコマの置き場)ごとに1行、当たりを0とした時刻のコマを並べる
+import sys,json,glob
+from PIL import Image,ImageDraw,ImageFont
+o,w,ts,*D=sys.argv[1:];w=int(w);ts=[float(t) for t in ts.split(',')];R=[]
+ft=ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf',14)
+for d in D:
+    I=json.load(open(d+'/info.json'));L=sorted(glob.glob(d+'/*.jpg'));h=I['hit'];r=[]
+    for t in ts:
+        i=min(range(len(L)),key=lambda i:abs(i*1000/30-h-t));x=Image.open(L[i]).convert('RGB');x=x.resize((w,int(w*x.height/x.width)));ImageDraw.Draw(x).text((3,1),str(round(i*1000/30-h)),font=ft,fill='#fff',stroke_width=2,stroke_fill='#000');r.append(x)
+    R.append(r)
+H=R[0][0].height;M=Image.new('RGB',(len(ts)*(w+3),len(R)*(H+3)))
+for j,r in enumerate(R):
+    for i,x in enumerate(r):M.paste(x,(i*(w+3),j*(H+3)))
+M.save(o,quality=88)
