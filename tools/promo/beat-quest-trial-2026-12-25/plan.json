@@ -159,6 +159,11 @@
      "src": "g/gattai-d01",
      "from": 13.8,
      "to": 20.2
+    },
+    {
+     "src": "g/gattai-d05",
+     "from": 14.0,
+     "to": 17.3
     }
    ]
   },
@@ -212,7 +217,7 @@
    "cuts": [
     {
      "still": "POSTER",
-     "sec": 10.1
+     "sec": 6.8
     }
    ]
   }
