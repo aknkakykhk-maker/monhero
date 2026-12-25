@@ -60,7 +60,7 @@ const msxFxRenderer = (canvas, W, H, keep = false) => {
       for (const [k, im] of list.filter(([k, im]) => im && !map.has(k)).sort((a, b) => (wide ? Math.max(b[1].width, b[1].height) - Math.max(a[1].width, a[1].height) : b[1].height - a[1].height))) {
         const w = im.width, h = im.height, at = place(w + 2, h + 2); if (!at) { ok = false; miss++; continue; } const [px, py] = at; area += (w + 2) * (h + 2);
         gl.texSubImage2D(gl.TEXTURE_2D, 0, px, py, gl.RGBA, gl.UNSIGNED_BYTE, im); map.set(k, { x: px, y: py, w, h, t: tilesOf(im, w, h) });
-        if (im.getContext && !im.held) { im.width = 1; im.height = 1; } // 元の絵は手放す(held = 呼ぶ側が持ち続ける絵)
+        if (im.getContext) { im.width = 1; im.height = 1; } // 元の絵は手放す
       }
       gl.flush(); return ok; // 絵の受け渡しを貯めない(貯めると、最初の1コマで全部まとめて待つ)
     },

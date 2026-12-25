@@ -89,16 +89,10 @@ const beatQuestBoutBg = (b) => { const s = beatQuestStoryBattleBgStyle(b), m = s
 
 const BEAT_QUEST_BOUT = (() => {
   let L = null; // いま持っている舞台 { eng, canvas, key, ready }
-  // 切り出した立ち絵を、戦いの間(演奏の間も)だけ持つ。番ごとに切り直すと、演奏の後に止まる。いまの戦いに出ていない子の分は、次の場面の前に手放す
-  const pics = new Map(), drop = (k) => { const v = pics.get(k); pics.delete(k); if (v) [v.t && v.t.im, v.aft && v.aft.im, v.limb && v.limb.arm, v.limb && v.limb.body, v.limb && v.limb.big].forEach((im) => { if (im) im.width = im.height = 1; }); };
-  let here = false, timer = 0;
-  const watch = () => { clearTimeout(timer); timer = setTimeout(() => { timer = 0; if (here || !pics.size) return; if (BEAT_QUEST_TURN_LIVE.playing) { watch(); return; } [...pics.keys()].forEach(drop); }, 6000); };
   const free = () => { if (L) { const l = L; L = null; l.dead = true; if (l.eng) try { l.eng.free(); } catch (e) {} l.canvas.remove(); } };
   const keyOf = (b) => { const l = b.log[b.log.length - 1]; return `${b.run ? b.run.step : ''}|${b.log.length}|${l && l.tech}`; };
   return {
-    free, enter() { here = true; }, exit() { here = false; watch(); }, // 戦いの画面を開いた・閉じた(演奏でない閉じ方なら、6秒後に立ち絵も手放す)
-    get picsMB() { let n = 0; pics.forEach((v) => [v.t.im, v.aft && v.aft.im, v.limb && v.limb.arm, v.limb && v.limb.body, v.limb && v.limb.big].forEach((im) => { if (im) n += im.width * im.height * 4; })); return n / 1048576; }, get picsN() { return pics.size; }, // 測る道具と検査が見る
-    get held() { return !!L; }, // 演奏の間は、いつも偽(beat-quest-fx-return-measure.js が見る)
+    free, get held() { return !!L; }, // 演奏の間は、いつも偽(beat-quest-fx-return-measure.js が見る)
     of: (b) => (BEAT_QUEST_FX_TRIAL.pick === 'old' ? null : beatQuestBoutOf(b, b && b.log && b.log[b.log.length - 1])),
     // 戦いを開いた時: 立ち絵の大きさと、出る技の振り付け(文字だけのファイル)と音を先に読む。面は作らない
     warm(b) {
@@ -115,9 +109,9 @@ const BEAT_QUEST_BOUT = (() => {
         const g = beatQuestBoutGeos(x); await Promise.all([g.job, beatQuestBoutLoad([x.sp, x.name]), x.ally ? null : msxFxLoadFile('beat-quest-foes')]); if (l.dead) return; if (!g.A.ok || !g.B.ok || (!msxFxMoveOf(x.sp, x.name) && !msxFxRowOf(x.name))) { l.bad = true; return; }
         const mv = msxFxMoveOf(x.sp, x.name), row = mv || msxFxRowFor(x.name, 'power', 1), rig = row.run ? await beatQuestRunPics(x.me) : true, side = x.ally ? 'A' : 'B', P = beatQuestBoutPlace(W, H, g, !!(row.far || row.beam), x.foe.kind === 'boss'); if (l.dead) return; if (!rig) { l.bad = true; return; } // 走る体が焼けない時は、今までの場面で出す
         const art = x.ally ? null : (beatQuestFoeStageOf(x.foe) || {}).art, o = msxFxStageOpt() || { light: true, shake: 0 }, div = document.createElement('div'), team = (...m) => ({ members: m }), pal = (m) => ({ species: m.sp, colors: m.colors }), layer = x.aura ? beatQuestAuraOf(x.aura.ids, beatQuestFxLen() === 'short' || !!row.brief, x.risen, row.hue, row.lag) : null, move = [[{ name: x.name, kind: 'power' }]]; if (layer && typeof Audio_ === 'object' && Audio_) layer.se.forEach(([, f]) => Audio_.preloadSE(f)); // 武器の技の効果の音は、出ると決まったこの場面の分だけ、組み立てる間に読む
-        const eng = l.eng = msxFxEngine(l.canvas, div, div, { ...o, w: W, h: H, pics, place: P, guard: x.guard == null ? null : { k: 'bq', lv: x.guard }, num: false, venue: '', layer, frames: [{ d: 1 }], teams: { A: team(pal(x.me), ...x.mates.map(pal)), B: team({ species: x.ally ? x.foe.sp : x.sp, src: x.foeSrc, glow: art && art.glow, cuts: x.ally ? null : row.cut, plain: x.plain || (x.ally && !MSX_FX_FAMILY[x.foe.sp]) }) }, log: [{ [side === 'A' ? 'aMoves' : 'bMoves']: move }],
+        const eng = l.eng = msxFxEngine(l.canvas, div, div, { ...o, w: W, h: H, place: P, guard: x.guard == null ? null : { k: 'bq', lv: x.guard }, num: false, venue: '', layer, frames: [{ d: 1 }], teams: { A: team(pal(x.me), ...x.mates.map(pal)), B: team({ species: x.ally ? x.foe.sp : x.sp, src: x.foeSrc, glow: art && art.glow, cuts: x.ally ? null : row.cut, plain: x.plain || (x.ally && !MSX_FX_FAMILY[x.foe.sp]) }) }, log: [{ [side === 'A' ? 'aMoves' : 'bMoves']: move }],
           field: async () => { const im = await msxFxLoadImg(beatQuestBoutBg(b)); if (!im) return null; const w = Math.round(W * 1.16), h = Math.round(H * 1.08), z = Math.max(w / im.naturalWidth, h / im.naturalHeight), q = Math.min(1.5, 1100 / Math.max(w, h)); return msxFxCanvas(Math.round(w * q), Math.round(h * q), (c) => { c.imageSmoothingQuality = 'high'; c.scale(q, q); c.drawImage(im, (w - im.naturalWidth * z) / 2, (h - im.naturalHeight * z) / 2, im.naturalWidth * z, im.naturalHeight * z); }); } });
-        const ok = await eng.load(); if (l.dead) return; const on = new Set([...b.members, b.foe].map((m) => m && m.sp)); [...pics.keys()].forEach((k) => { if (!on.has(JSON.parse(k)[0])) drop(k); }); Object.assign(l, { ready: ok, bad: !ok, x, row, side, P, layer });
+        const ok = await eng.load(); if (l.dead) return; Object.assign(l, { ready: ok, bad: !ok, x, row, side, P, layer });
       })().catch(() => { l.bad = true; });
     },
     state: (b) => (L && L.key === keyOf(b) ? (L.ready ? 'ready' : L.bad ? 'bad' : 'wait') : 'none'),
