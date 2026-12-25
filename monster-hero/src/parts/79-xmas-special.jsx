@@ -960,8 +960,8 @@ const xmasSpecialBgmTune = {
   original_fusion:[-.6], original_profile:[-.6], close_to_your_heart_alt:[-5.6],
   melo_sparkling_pink_overture:[-6,.1], melo_seasons_of_a_little_plaza:[-5.7,.14],
   melo_erfolg:[-6,2.07], melo_erfolg_piano:[-4,2.08], melo_hopes_and_dreams:[-6,2.04],
-  // 第7話の歌の本番だけ。輪にせず 2.2秒から75秒までを1回流す(3つ目の決めは 14-audio.jsx の onceOf)。静かな出だし(11.7秒まで)は暖炉の音に隠れるので上げる
-  melo_dear_santa_short:[-5.8,2.2,{end:75,fade:4,out:2.5,under:20,lift:[12,10.4,11.7]}]
+  // 第7話の歌の本番だけ。輪にせず 2.2秒から曲の終わり(約89秒。83秒から自分で静かになる)までを1回流す(3つ目の決めは 14-audio.jsx の onceOf)。静かな出だし(11.7秒まで)は暖炉の音に隠れるので上げる
+  melo_dear_santa_short:[-5.8,2.2,{end:88.9,fade:.5,out:2.5,under:20,lift:[12,10.4,11.7]}]
 };
 // 曲を途中で大きくしていく所: 話ごとの [段落, 曲の大きさに足す dB]。0 で元の大きさ。1段落で変えるのは 3dB まで(いきなり大きくしない)。
 // 第12話: 声が遠くから聞こえ始める120で小さく入り、光の輪に花が咲く133で元の大きさになる
