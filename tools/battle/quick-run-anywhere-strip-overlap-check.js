@@ -101,6 +101,8 @@ const seed = () => {
       const visit = async (name, steps) => {
         await goHome();
         for (const re of steps) { await clickText(re); await page.waitForTimeout(1200); for (let i = 0; i < 4 && await closePopups(); i++) await page.waitForTimeout(300); }
+        // 帯は画面を開いて1.2秒後に最後の置き直しをする(45-quick-anywhere-float.jsx の t2)。その前に測ると、重い台では置き直しを「スクロールで動いた」と取り違える
+        await page.waitForTimeout(1500);
         const m = await measure(name); results.push(m);
         // スクロールしても帯が動かない(2026-11-12 社長「スクロールで変な動きしたりするから…固定で置いてほしい」)。
         //   いちばん大きいスクロールする箱を少しずつ下へ動かしながら、帯の置き場所と位置が変わらないことを見る(1.2秒ごとに3回 = 0.8秒ごとの見張りをまたぐ)
