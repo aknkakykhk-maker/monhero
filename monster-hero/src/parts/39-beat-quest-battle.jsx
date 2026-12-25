@@ -2744,6 +2744,9 @@ const BEAT_QUEST_POLISH_CSS = `
 .bqp-nums,.bqp-nums>span{white-space:nowrap}
 .bqp-wide .bqp-nums{gap:4px}.bqp-wide .bqp-nums strong{margin-left:2px}
 @container bqcamp (max-width:900px) and (min-aspect-ratio:1/1){.bqv-camp .bqp-main.bqp-wide .bqp-nums{gap:3px;font-size:10px;letter-spacing:-.4px}.bqv-camp .bqp-main.bqp-wide .bqp-nums strong{margin-left:1px;font-size:15px}}
+/* 見出しは角の鋲の右から始める / 横(幅701〜): 効果の付いた技の札は、名前と効果を枠の線に乗せない */
+.bqv-camp .bqp-main .bqv-panel h3{padding-left:8px}
+@container bqcamp (min-width:701px) and (min-aspect-ratio:1/1){.bqv-camp .bqp-wide .bqv-tech:has(>.mhqb-fxs):not(.rest){padding-block:8px}}
 @container bqcamp (max-width:700px) and (min-aspect-ratio:1/1){
  .bqv-camp .bqp-wide{grid-template-columns:minmax(0,1fr) calc(42% + var(--mh-sa-right,0px))}
  .bqv-camp .bqp-wide .bqv-techs{grid-template-columns:minmax(0,1fr)}

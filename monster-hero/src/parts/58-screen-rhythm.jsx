@@ -433,13 +433,13 @@ function RhythmSongSelectScreen({
         ?<div data-rhythm-beat-band-landscape data-rhythm-beat-point-campaign-side className="rounded-xl border border-amber-300/40 bg-amber-500/10 px-1.5 py-1 text-left text-[10px] font-black leading-tight text-amber-100">
           <span className="block rounded-full bg-amber-400 px-1 text-[10px] leading-4 text-slate-950">ビートP ×{beatPointCampaign.boost}</span>
           <span className="mt-0.5 block">キャンペーン中</span>
-          {Number(beatPointCampaign.loopBoost)>0&&<span className="block">周回 {beatPointCampaign.loopBoost}倍</span>}
+          {Number(beatPointCampaign.loopBoost)>0&&<span className="block">{expeditionOn()?'遠征':'周回'} {beatPointCampaign.loopBoost}倍</span>}
           <span className="block text-amber-200/80">〜{rhythmEventJstText(Date.parse(beatPointCampaign.displayEndAt||beatPointCampaign.endAt))}</span>
         </div>
         :beatPointEvent
           ?<div data-rhythm-beat-band-landscape data-rhythm-beat-point-active-side className="rounded-xl border border-violet-400/30 bg-violet-950/25 px-1.5 py-1 text-left text-[10px] font-black leading-tight text-violet-100">
             <span style={JA_WRAP_STYLE} className="block text-violet-50">{jaWrap('ビートP獲得期間中')}</span>
-            {eventLoopCampaign&&<span className="block text-amber-200">周回 {eventLoopCampaign.loopBoost}倍</span>}
+            {eventLoopCampaign&&<span className="block text-amber-200">{expeditionOn()?'遠征':'周回'} {eventLoopCampaign.loopBoost}倍</span>}
             <span data-rhythm-beat-point-event-end className="block text-violet-200/80">〜{beatPointEventEndText}</span>
             <span style={JA_WRAP_STYLE} className="mt-0.5 block text-violet-200/80">{beatPointTargetSong?jaWrap(`選択中のイベント対象曲は${rhythmEventTargetPointLabel(beatPointEvent)}`):jaWrap('公開曲なら獲得できます')}</span>
           </div>
@@ -714,7 +714,7 @@ function RhythmSongSelectScreen({
           {beatPointCampaign&&<div data-rhythm-beat-point-campaign className="shrink-0 flex items-center gap-2 whitespace-nowrap border-b border-amber-300/25 bg-amber-500/10 px-3 py-0.5 text-[10px] font-black leading-5 text-amber-100">
             <span className="shrink-0 rounded-full bg-amber-400 px-2 text-[10px] font-black leading-4 text-slate-950">ビートP ×{beatPointCampaign.boost}</span>
             {/* 細い端末(320幅)で「周回 5倍」のほうが「…」に消えていた。縮めるのはイベント名だけにし、倍率は必ず見せる(2026-10-26) */}
-            <span className="flex min-w-0"><span className="min-w-0 truncate">{beatPointCampaign.name}</span><span className="shrink-0">{Number(beatPointCampaign.loopBoost)>0?`・周回 ${beatPointCampaign.loopBoost}倍`:'中'}</span></span>
+            <span className="flex min-w-0"><span className="min-w-0 truncate">{beatPointCampaign.name}</span><span className="shrink-0">{Number(beatPointCampaign.loopBoost)>0?`・${expeditionOn()?'遠征':'周回'} ${beatPointCampaign.loopBoost}倍`:'中'}</span></span>
             <span className="ml-auto shrink-0 text-amber-200/80">〜{rhythmEventJstText(Date.parse(beatPointCampaign.displayEndAt||beatPointCampaign.endAt))}</span>
           </div>}
           {/* 頭の🎟️と中央そろえの2行をやめ、キャンペーンの帯と同じ1行(札・中身・終わり)にした(見た目の決まり §0b-5・§7・2026-12-06 束6)。
@@ -723,7 +723,7 @@ function RhythmSongSelectScreen({
             <span className="shrink-0 rounded-full bg-violet-300 px-2 text-[10px] font-black leading-4 text-slate-950">ビートP獲得中</span>
             <span className="flex min-w-0">{beatPointTargetSong
               ?<span className="min-w-0 truncate">対象曲は{Number(beatPointEvent.targetPointBoost)>0?Number(beatPointEvent.targetPointBoost):1.5}倍</span>
-              :<span className="min-w-0 truncate max-[359px]:hidden">公開曲で獲得</span>}{eventLoopCampaign&&<span className="shrink-0 text-amber-200"><span className={beatPointTargetSong?'':'max-[359px]:hidden'}>・</span>周回 {eventLoopCampaign.loopBoost}倍</span>}</span>
+              :<span className="min-w-0 truncate max-[359px]:hidden">公開曲で獲得</span>}{eventLoopCampaign&&<span className="shrink-0 text-amber-200"><span className={beatPointTargetSong?'':'max-[359px]:hidden'}>・</span>{expeditionOn()?'遠征':'周回'} {eventLoopCampaign.loopBoost}倍</span>}</span>
             <span data-rhythm-beat-point-event-end className="ml-auto shrink-0 text-violet-200/80">〜{beatPointEventEndText}</span></div>}
         </div>}
         {/* 開催していないときの「ビートPはいつでも貯まります」の帯は外した(2026-09-26・ユーザー指示

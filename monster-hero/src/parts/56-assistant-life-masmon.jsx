@@ -1542,7 +1542,7 @@ function AssistantMasmonDots({ t }) {
       {cs.map((c, i) => { const b = c ? String(c).split('@')[0] : null; const al = c && String(c).includes('@') ? Number(String(c).split('@')[1]) / 100 : 1; return b
         ? <i key={i} title={assistantMasmonColorName(b)} className="inline-block h-[9px] w-[9px] rounded-full border border-white/40" style={{ background: assistantMasmonSwatch(b), opacity: Math.max(.35, al) }}/>
         : <i key={i} title="元の色" className="inline-block h-[9px] w-[9px] rounded-full border border-dashed border-white/60"/>; })}
-      {n > 0 && <small className="ml-0.5 text-[9px] font-bold text-slate-400">{n}枠</small>}
+      {n > 0 && <small className="ml-0.5 whitespace-nowrap text-[9px] font-bold text-slate-400">{n}枠</small>}
     </span>);
 }
 
@@ -1624,7 +1624,7 @@ function AssistantMasmonSheet({ id, land = false, onClose, bondLv = null }) {
     body = (<>
       {renamed && <p className="mhm-card mb-2 text-[11.5px] font-bold leading-snug text-slate-100" data-assistant-masmon-renamed>{who.name}「{assistantMasmonRenamedLine(id)}」</p>}
       {waitNext && <p className="mhm-card mb-2 text-[12px] font-black text-pink-100" data-assistant-masmon-next-lv>💗 {Number.isFinite(bondLv) && waitNext.welcome > bondLv ? `あと仲良し度 ${waitNext.welcome - bondLv} Lv で、次のマスモンを迎えます` : `仲良し度 Lv${waitNext.welcome} で、次のマスモンを迎えます`}</p>}
-      <div className={land ? 'grid gap-2' : 'flex flex-col gap-2'} style={land ? { gridTemplateColumns: assistantMasmonCols(3, 190, 8) } : undefined}>{all.map(t => <AssistantMasmonRow key={t.monster} t={t} land={land} onOpen={setDetail} aid={id} amg={amgSt}/>)}{waitNext && <AssistantMasmonWaitCard key={waitNext.monster} t={waitNext} land={land}/>}</div>
+      <div className={land ? 'grid gap-2' : 'flex flex-col gap-2'} style={land ? { gridTemplateColumns: assistantMasmonCols(3, 222, 8) } : undefined}>{all.map(t => <AssistantMasmonRow key={t.monster} t={t} land={land} onOpen={setDetail} aid={id} amg={amgSt}/>)}{waitNext && <AssistantMasmonWaitCard key={waitNext.monster} t={waitNext} land={land}/>}</div>
       {waitRest.length > 0 && <p className="mt-2 rounded-xl border border-dashed border-slate-600 px-3 py-2 text-[11px] font-bold text-slate-400" data-assistant-masmon-wait-rest={waitRest.length}>🔒 ほかに {waitRest.length} 体(仲良し度 {waitRest.map(t => `Lv${t.welcome}`).join('・')} で迎えます)</p>}
       {p.v2 && <AssistantMasmonStyleRow who={who}/>}
       {p.v2 && waiting.length > 0 && <AssistantMasmonWishRow who={who} onAsk={(from) => setAsk({ from })}/>}

@@ -83,9 +83,21 @@ const measure = () => {
   const strip = document.querySelector('[data-enemy-intent]');
   if (!strip) bad('予告の帯が無い');
   else {
-    const s = R(strip); if (!inside(s, view)) bad('予告の帯が画面の外'); if (s.h > 30) bad(`予告の帯が2行以上(${Math.round(s.h)}px)`);
+    const s = R(strip); if (!inside(s, view)) bad('予告の帯が画面の外'); 
+    // 2026-12-24 の新しい画面の帯は「技名」と「何連撃 ▶ 狙い」の2段(71-tactics-clear.jsx の TacticsClearIntent)。どちらも1行で、省略されず、帯の中に収まること
+    const text = strip.querySelector('.tc-int-tx');
+    const lines = (el) => { const r = document.createRange(); r.selectNodeContents(el); const mids = []; for (const q of r.getClientRects()) { if (q.width < 1) continue; const m = (q.top + q.bottom) / 2; if (!mids.some(x => Math.abs(x - m) < 6)) mids.push(m); } return mids.length; };
+    const rows = [['技名', text && text.querySelector('b')], ['説明', text && text.querySelector('small')]];
+    if (s.h > 50) bad(`予告の帯が2段より高い(${Math.round(s.h)}px)`);
+    for (const [name, el] of rows) {
+      if (!vis(el)) { bad(`予告の帯に${name}が無い`); continue; }
+      if (lines(el) !== 1) bad(`予告の${name}が${lines(el)}行`);
+      if (el.scrollWidth > el.clientWidth + 1 && getComputedStyle(el).display !== 'inline') bad(`予告の${name}が省略されている`);
+    }
+    if (rows.every(([, el]) => vis(el)) && R(rows[0][1]).b > R(rows[1][1]).t + 2) bad('予告の技名と説明が重なる');
+    for (const el of strip.querySelectorAll('.tc-int-tx > *, .tc-int-dm')) { const e = R(el); if (vis(el) && (e.t < s.t - 1 || e.b > s.b + 1)) bad(`予告の帯の上下へ字がはみ出す: 「${el.textContent.trim().slice(0, 12)}」`); }
     for (const el of strip.querySelectorAll('span,b')) { if (!vis(el)) continue; const e = R(el); if (e.r > s.r + 1 || e.l < s.l - 1) bad(`予告の帯から字がはみ出す: 「${el.textContent.trim().slice(0, 12)}」`); }
-    const num = strip.querySelector('b'); if (num && num.scrollWidth > num.clientWidth + 1) bad('予告の数字が省略されている');
+    const num = strip.querySelector('.tc-int-dm'); if (num && num.scrollWidth > num.clientWidth + 1) bad('予告の数字が省略されている');
     out.intent = strip.innerText.replace(/\s+/g, ' ').trim();
   }
   const slots = [...document.querySelectorAll('[data-slot-index]')];

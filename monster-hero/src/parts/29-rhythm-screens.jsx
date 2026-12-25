@@ -1544,6 +1544,8 @@ const rhythmTitleFitSize=(text,maxPx,minPx,reservePx=0)=>
 // ★文字としての曲名が要る所(aria-label・並べ替え・長さの判定)は rhythmSongFullName の文字列のまま使う。ここは描く専用
 // clip … 副題のある曲で、題と副題をそれぞれ1行に収め、入らない分は「…」にする(曲えらびの一覧。2026-11-23 API総点検② V5・V35:
 //   副題が札の中で折れて「じゃな/い―」と言葉の途中で切れ、3行目が枠の上下で切れていた)
+// 錠の説明の「クリア」は、せまい横で省けるように分けておく(省くのは 42-refresh-f.jsx の data-rhythm-lock-long)
+const rhythmLockHintParts=(text)=>text.split('クリア').map((part,i)=><React.Fragment key={i}>{i>0&&<span data-rhythm-lock-long>クリア</span>}{part}</React.Fragment>);
 const RhythmSongName=({song,clip=false})=>{
   const title=song&&song.displayName?String(song.displayName):'';
   const sub=song&&song.subtitle?String(song.subtitle):'';
@@ -1647,7 +1649,8 @@ const RhythmLyricZoomView=({src,onClose,label='歌詞カード'})=>{
 //   ① 1行のまま maxPx → minPx まで1pxずつ小さくする / ② 入らなければ lines 行まで折る(また maxPx から小さくする)
 //   ③ それでも入らないときだけ、最後の行を「…」にする(本当に収まらないとき)
 // 測り直すのは、文字・置き場所の幅・高さが変わったとき。字の大きさは要素の style に直に入れる(描き直しを待たない)
-const useRhythmFitText=(ref,{text,maxPx,minPx,oneMinPx=minPx,lines=2,maxH=0,tighten=false})=>{
+// lastH … いちばん多い行数(lines)まで折った時だけ使う高さ。ほかの行数の大きさは変えずに、長い曲名だけ1行多く入れる
+const useRhythmFitText=(ref,{text,maxPx,minPx,oneMinPx=minPx,lines=2,maxH=0,lastH=0,tighten=false})=>{
   const [fit,setFit]=React.useState({px:maxPx,lines:1,clip:false});
   const measure=React.useCallback(()=>{
     const el=ref.current;
@@ -1661,7 +1664,8 @@ const useRhythmFitText=(ref,{text,maxPx,minPx,oneMinPx=minPx,lines=2,maxH=0,tigh
       el.style.fontSize=`${px}px`;
       el.style.whiteSpace=n===1?'nowrap':'normal';
       const lh=parseFloat(getComputedStyle(el).lineHeight)||px*1.25;
-      return el.scrollWidth<=el.clientWidth+1&&el.scrollHeight<=Math.ceil(lh*n)+1&&(!maxH||el.scrollHeight<=maxH+1);
+      const limit=lastH&&n===lines?lastH:maxH;
+      return el.scrollWidth<=el.clientWidth+1&&el.scrollHeight<=Math.ceil(lh*n)+1&&(!limit||el.scrollHeight<=limit+1);
     };
     let found=null;
     for(let n=1;n<=Math.max(1,lines)&&!found;n++){
@@ -1679,7 +1683,7 @@ const useRhythmFitText=(ref,{text,maxPx,minPx,oneMinPx=minPx,lines=2,maxH=0,tigh
     restore();
     const next=found||{px:minPx,lines:Math.max(1,lines),clip:true};
     setFit(prev=>prev.px===next.px&&prev.lines===next.lines&&prev.clip===next.clip&&prev.gap===next.gap?prev:next);
-  },[ref,maxPx,minPx,oneMinPx,lines,maxH,tighten]);
+  },[ref,maxPx,minPx,oneMinPx,lines,maxH,lastH,tighten]);
   React.useLayoutEffect(()=>{measure();},[measure,text]);
   useEffect(()=>{
     const el=ref.current;
@@ -1702,9 +1706,9 @@ const useRhythmFitText=(ref,{text,maxPx,minPx,oneMinPx=minPx,lines=2,maxH=0,tigh
   return {fit,style};
 };
 // 曲名(詳しい欄)と版の札の名前を、上の useRhythmFitText で収めて描く
-const RhythmFitTitle=({song,maxPx,minPx,oneMinPx,lines,maxH=0,className=''})=>{
+const RhythmFitTitle=({song,maxPx,minPx,oneMinPx,lines,maxH=0,lastH=0,className=''})=>{
   const ref=React.useRef(null);
-  const {fit,style}=useRhythmFitText(ref,{text:rhythmSongFullName(song),maxPx,minPx,oneMinPx,lines,maxH});
+  const {fit,style}=useRhythmFitText(ref,{text:rhythmSongFullName(song),maxPx,minPx,oneMinPx,lines,maxH,lastH});
   return <b ref={ref} data-rhythm-song-title data-rhythm-title-fit={fit.clip?'clip':`${fit.px}px/${fit.lines}`} className={className} style={style}><RhythmSongName song={song}/></b>;
 };
 const RhythmFitLabel=({text,maxPx,minPx,lines=2,className=''})=>{
@@ -2568,7 +2572,7 @@ const RhythmSongSelect=({songs,difficulties,bestRecords,onPlay,notice=null,notic
                   字を小さくし、入らなければ2行に折り、それでも入らないときだけ「…」。縦の低い画面(高さ700以下)は一覧の場所を残すため1行のまま */}
               {(()=>{const wideVer=viewWide&&versionsOf(song).length>1,shortTate=!viewWide;/* 縦は細い欄なので曲名は1行(入らない時だけ折る) */
                 // 縦は2行ぶん(43px)の高さの中で3行まで(題と副題が別のかたまりなので)。縦の低い画面は1行、入らない曲名だけ2〜3行
-                if(rfb)return <RhythmFitTitle key={song.songId} song={song} maxPx={viewWide?18:17} oneMinPx={15} minPx={10} lines={3} maxH={viewWide?46:isShortScreen?36:42} className="block min-w-0 flex-1 overflow-hidden font-black leading-[1.15] text-white"/>;
+                if(rfb)return <RhythmFitTitle key={song.songId} song={song} maxPx={viewWide?18:17} oneMinPx={15} minPx={10} lines={4} maxH={viewWide?46:isShortScreen?36:42} lastH={47} className="block min-w-0 flex-1 overflow-hidden font-black leading-[1.15] text-white"/>;
                 const squeeze=viewWide&&noteFit>=5;/* 横で欄があふれる5段目: 9pxまで縮めて1行、入らなければ13px以下で2行まで(「…」にしない) */
                 return <RhythmFitTitle key={`${song.songId}:${squeeze?5:0}`} song={song} maxPx={squeeze?13:shortTate?15:wideVer?14:viewWide?16:17} minPx={squeeze?9:10} lines={squeeze?2:3}
                   maxH={shortTate?38:viewWide?0:43}
@@ -2652,8 +2656,8 @@ const RhythmSongSelect=({songs,difficulties,bestRecords,onPlay,notice=null,notic
               HELL の開け方が分からなかった(2026-11-29 API総点検 AT-2611E-008)。区切りの中は折らない。
               横で助手の一言を出しているときは、2行にすると欄があふれて一言が押し出されるので、前のとおり1行(押さえると全文) */}
           {lockHint&&(viewWide&&noteShown
-            ?<p data-rhythm-difficulty-lock-hint title={lockHint} className="mt-1 truncate text-[10px] font-black leading-tight text-slate-400">{lockHint.split('クリア').map((part,i)=><React.Fragment key={i}>{i>0&&<span data-rhythm-lock-long>クリア</span>}{part}</React.Fragment>)}</p>
-            :<p data-rhythm-difficulty-lock-hint title={lockHint} className="mt-1 text-[10px] font-black leading-tight text-slate-400">{lockHint.split(' ／ ').map((part,i)=><React.Fragment key={i}>{i>0?' ／ ':''}<span className="inline-block max-w-full truncate align-bottom">{part}</span></React.Fragment>)}</p>)}
+            ?<p data-rhythm-difficulty-lock-hint title={lockHint} className="mt-1 truncate text-[10px] font-black leading-tight text-slate-400">{rhythmLockHintParts(lockHint)}</p>
+            :<p data-rhythm-difficulty-lock-hint title={lockHint} className="mt-1 text-[10px] font-black leading-tight text-slate-400">{lockHint.split(' ／ ').map((part,i)=><React.Fragment key={i}>{i>0?' ／ ':''}<span className="inline-block max-w-full truncate align-bottom">{rhythmLockHintParts(part)}</span></React.Fragment>)}</p>)}
           </div>
           {/* 横向き(🔄横も)は、詳しい欄が中で送れる作り。決定の段は欄の下に貼り付けて、送らなくても見えるようにする
               (iPhone の🔄横は画面が低く、マルチの曲えらびで「この曲で決定」が欄の下へ隠れていた・2026-11-08 社長「下が切れてる」)。
