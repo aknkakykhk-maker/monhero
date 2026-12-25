@@ -40,6 +40,12 @@
 //                            (公開の印の一覧 RELEASE_FLAGS には登録しない。登録の無い印は、いつも切として扱われる)
 const CHANGELOG = [
   {
+    date: "2026-12-26 00:34", type:'fix', group:'ui', title:'図鑑の技で、距離の文字が切れていたのを直しました', status:'new', minor:true,
+    items:[
+      'モンスター図鑑の「攻撃アクション」でモンヒロサクセスの技を出している間、足もとに出る「零・近・中・遠」の丸が、枠の下で切れることがありました。いつも全部見えるようにしました。',
+    ],
+  },
+  {
     date: "2026-12-25 22:01", type:'update', group:'other', title:'フレンドに声をかけられます', status:'new', releaseFlag:'friendVoice', helpId:'friends',
     items:[
       'フレンドのプロフィールから、「いいね」「がんばれ」「おめでとう」「遊ぼう」を送れます。1人に1日3回までです。',
