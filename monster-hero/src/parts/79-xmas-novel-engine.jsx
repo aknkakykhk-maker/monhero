@@ -25,7 +25,7 @@ const xmasNovelCaseSet = (id) => {
 const xmasNovelKeyOf = (key, caseId = xmasNovelCaseId) => (caseId === XMAS_NOVEL_CASE_FIRST ? key : String(key).replace(/^mh_xmas_novel_/, `mh_case_${caseId}_`));
 
 // 事件簿は 11/28 10:00 からずっと読める(2026-12-22 社長「事件簿は常設コンテンツへ」)。
-//   CLOSE_AT はクリスマスイベントの終わり: 全国ランキングの受付と、裏クイックの3倍だけがここで終わる。保存の記録は消さない
+//   CLOSE_AT はクリスマスイベントの終わり: 全国ランキングの受付と、読んでいるあいだの3倍(遠征・裏クイック)だけがここで終わる。保存の記録は消さない
 const XMAS_NOVEL_OPEN_AT = '2026-11-28T10:00:00+09:00';
 const XMAS_NOVEL_CLOSE_AT = '2026-12-31T04:00:00+09:00';
 const xmasNovelReadableAt = (nowMs) => Number.isFinite(nowMs) && nowMs >= Date.parse(XMAS_NOVEL_OPEN_AT);
