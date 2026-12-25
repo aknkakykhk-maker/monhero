@@ -10,19 +10,19 @@ const BEAT_QUEST_COMBOS = Object.freeze([
   ['d02', 'Mocchi Suezo', 'ベロもちパチンコ', 'のびる舌と、よくはずむ体', '特訓なかま', [['stop'], ['hit', 62], ['guts', 'we', 100]], 'mix'],
   ['d03', 'Mocchi Golem', 'ぺったん大鉄槌', 'つけばつくほど、よくのびる', '兄と弟分', [['hit', 62, '', 3]], 'atk'],
   ['d04', 'Mocchi Ham', 'もちクッション返し', 'ぽよんと受けて、どすん', '先生と生徒', [['wall', 0.5], ['counter', 40, 1]], 'mix'],
-  ['d05', 'Tiger Suezo', '稲妻ひとにらみ', '目が合った所に、雷が落ちる', '口だけと本気', [['stop'], ['hit', 45, '', 3], ['foeTaken', 0.5, 3]], 'mix'],
+  ['d05', 'Tiger Suezo', 'ビビりとビリビリ', '目が合った所に、雷が落ちる', '口だけと本気', [['stop'], ['hit', 45, '', 3], ['foeTaken', 0.5, 3]], 'mix'],
   ['d06', 'Suezo Golem', '見晴らし大目玉', '高い高い所から、にらむ', '旅の道づれ', [['hit', 52], ['foeTaken', 0.45, 3]], 'atk'],
   ['d07', 'Suezo Ham', '逃げるが勝ちパンチ', '逃げた、と見せかけて', '悪だくみなかま', [['dodge', 'we', 1], ['hit', 30, 'crit']], 'mix'],
   ['d08', 'Golem Tiger', 'カチコチ大粉砕', '凍らせたら、あとは力まかせ', '力と速さ', [['stop'], ['foeTaken', 0.5, 1], ['hit', 40]], 'mix'],
   ['d09', 'Golem Ham', 'せーので大一番', 'こわい時は、声をかけて', 'はげまし', [['unbare'], ['hit', 40], ['counter', 30, 1]], 'mix'],
-  ['d10', 'Tiger Ham', '早い者勝ちラッシュ', '先に当てた方が、勝ち', '犬猿の仲', [['hit', 45, '', 10], ['relay', 0.4, 3]], 'atk'],
+  ['d10', 'Tiger Ham', '犬猿の仲', 'いがみ合うほど、息が合う', '張り合いなかま', [['hit', 45, '', 10], ['relay', 0.4, 3]], 'atk'],
   ['d11', 'Pixie Mia', '今日だけデュエット', '今日だけなら、歌ってもいい', 'すなおになれない', [['hit', 42], ['stage', 14, 3]], 'atk'],
   ['d12', 'Pixie Kuromy', '主役はどっち', '主役のいすは、1つだけ', '犬猿の仲', [['hit', 44, 'crit', 2]], 'atk'],
-  ['d13', 'Mia Dreamy', 'おそろい新衣装', '針と糸で、にあう一着', '仕立て屋とモデル', [['shield', 'all', 0.45], ['atk', 'all', 0.35, 3], ['gutsRegen', 'all', 12, 3]], 'aid'],
+  ['d13', 'Mia Dreamy', '早縫い・雲ごろも', '針と糸で、にあう一着', '仕立て屋とモデル', [['shield', 'all', 0.45], ['atk', 'all', 0.35, 3], ['gutsRegen', 'all', 12, 3]], 'aid'],
   ['d14', 'KenshiMocchi Eiki', '二刀、花ふぶき', '二本の剣と、散る花びら', '師弟', [['hit', 50, '', 8], ['dodge', 'we', 1]], 'mix'],
   ['d15', 'KenshiMocchi Mitarashi', '炎のくし団子斬り', '熱いのと、すましたの', '兄弟げんか', [['hit', 40, '', 6], ['foeTaken', 0.25, 3]], 'atk'],
   ['d16', 'Mitarashi MelWhip', 'あまから大合戦', 'あまいか、しょっぱいか', '犬猿の仲', [['hit', 38, '', 2], ['heal', 'all', 0.15], ['guts', 'all', 15]], 'mix'],
-  ['d17', 'Ghost Spooky', 'はずれなし大手品', '帽子の中で、輪が回る', '一座のなかま', [['heal', 'all', 0.45], ['foeAtk', 0.45, 4], ['crit', 'all', 60, 4]], 'aid'],
+  ['d17', 'Ghost Spooky', '世紀の大脱帽', '帽子の中に、だれかいる', '一座のなかま', [['heal', 'all', 0.45], ['foeAtk', 0.45, 4], ['crit', 'all', 60, 4]], 'aid'],
   ['d18', 'Ghost Melody', 'びっくりクッキー', '驚いてくれて、ありがとう', '恩返し', [['heal', 'all', 0.5], ['dodge', 'all', 1], ['guts', 'all', 50], ['atk', 'all', 0.25, 3]], 'aid'],
   ['d19', 'Spooky Plant', '畑の番人', '見はりがいれば、よく育つ', '守る者と育つ者', [['foeAtk', 0.3, 3], ['regen', 'all', 0.15, 3], ['take', 'all', 0.3, 3], ['guts', 'all', 25]], 'aid'],
   ['d20', 'Pandora Illumine', '光が濃くする影', 'どっちの影にも、寄りそって', '護衛と、2つの影', [['hit', 35, '', 2], ['bolt', 'we', 0.5, 2, 3]], 'atk'],
@@ -69,7 +69,7 @@ const BEAT_QUEST_COMBOS = Object.freeze([
   ['d61', 'Mia Melody', 'ぴったり大合唱', '歌と棒が、合った時', '歌い手と指揮者', [['heal', 'all', 0.25], ['atk', 'all', 0.3, 3], ['gutsRegen', 'all', 15, 3]], 'aid'],
   ['d62', 'Orihime Monol', '星を待つ石', '待つのには、なれている', '待つ者どうし', [['hit', 62]], 'atk'],
   // ── 3体の組 ──
-  ['t01', 'Mocchi Tiger Suezo', '中庭トリオ全速力', '旅のはじまりの、中庭', '旅のはじまり', [['hit', 55], ['bolt', 'we', 0.6, 1, 3]], 'atk'],
+  ['t01', 'Mocchi Tiger Suezo', '中庭トリオ全速力', '旅のはじまりの、中庭', '旅のはじまり', [['hit', 90, '', 3], ['relay', 0.4, 3]], 'atk'],
   ['t02', 'Golem Zan Monol', '背中は石まかせ', '守りを捨てても、背中は安心', '信頼', [['unbare'], ['hit', 75, '', 10], ['take', 'we', 0.5, 1]], 'mix'],
   ['t03', 'Ham Ghost Spooky', '大びっくり返し', '消えた！と思ったら、うしろ', '一座の客人', [['dodge', 'all', 1], ['counter', 65, 1], ['foeTaken', 0.2, 3]], 'mix'],
   ['t04', 'Pixie Mia Pandora', '三人そろって開演', '舞台では、喧嘩も歌になる', '姉妹', [['hit', 75, 'crit'], ['heal', 'all', 0.2], ['stage', 16, 3]], 'mix'],
@@ -77,13 +77,13 @@ const BEAT_QUEST_COMBOS = Object.freeze([
   ['t06', 'Undine Yaobikuni Snegurochka', '海が雪になるまで', '水はめぐって、空へのぼる', 'めぐり合わせ', [['stop'], ['heal', 'all', 1], ['foeTaken', 0.6, 2]], 'aid'],
   ['t07', 'Yggdrasil MelWhip Melody', '世界樹のお茶会', 'クッキーに、クリームと木かげ', 'おやつなかま', [['heal', 'all', 1], ['take', 'all', 0.45, 4], ['atk', 'all', 0.45, 4], ['regen', 'all', 0.15, 4]], 'aid'],
   ['t08', 'Yaobikuni Orihime Oboro', '七夕の涙雨', '会えた夜に、降る雨は', '別れを知る者', [['hit', 75, '', 3], ['foeTaken', 0.25, 3], ['back', 'all', 0.8, 3]], 'mix'],
-  ['t09', 'Mocchi Mitarashi KenshiMocchi', 'もっちり三色だんご', 'くしにさしたら、三つの色', '三兄弟', [['hit', 80, '', 3], ['guts', 'all', 100], ['atk', 'we', 0.4, 3]], 'atk'],
+  ['t09', 'Mocchi Mitarashi KenshiMocchi', '三段だんご落とし', 'くしにさしたら、三つの色', '三兄弟', [['hit', 80, '', 3], ['guts', 'all', 100], ['atk', 'we', 0.4, 3]], 'atk'],
   ['t10', 'Ghost Spooky Kyubi', '化かし合い百鬼夜行', '帽子とカカシと、九つの灯り', '化かしなかま', [['foeAtk', 0.45, 4], ['crit', 'all', 60, 4], ['atk', 'all', 0.32, 4]], 'aid'],
   ['t11', 'Illumine Dreamy Kuromy', '夜ふかし三重奏', 'よい顔で、ねむれない', '夜なかま', [['hit', 60, '', 3], ['bolt', 'we', 0.5, 1, 3]], 'atk'],
   ['t12', 'Eiki Plant Oboro', '春の大あらし', '咲いて、芽ぶいて、ぬれて', '春の庭', [['hit', 80, '', 9], ['foeTaken', 0.3, 3]], 'atk'],
   ['t13', 'Golem Undine Snegurochka', '湖のやくそく', '水べで交わした、ひとこと', '約束', [['unbare'], ['heal', 'all', 0.4], ['wall', 0.7], ['counter', 60, 1]], 'mix'],
   ['t14', 'Ham Kyubi Yggdrasil', 'うそつき勝負', 'だまされたのは、だれ?', '好敵手', [['confuse', 1], ['hit', 70], ['foeTaken', 0.2, 3]], 'mix'],
-  ['t15', 'Suezo Mia Dreamy', 'かぶりつき応援団', '1番前で、まばたき禁止', '応援', [['stage', 18, 3], ['foeAtk', 0.45, 3], ['atk', 'all', 0.45, 3]], 'aid'],
+  ['t15', 'Suezo Mia Dreamy', '本日の目玉', '1番前で、まばたき禁止', '応援', [['stage', 18, 3], ['foeAtk', 0.45, 3], ['atk', 'all', 0.45, 3]], 'aid'],
   ['t16', 'Tiger Pixie Zan', 'ツンツン感電注意', 'なでたいなんて、言ってない', 'すなおになれない', [['hit', 70, 'crit'], ['bolt', 'we', 0.6, 1, 3]], 'atk'],
 ].map(([id, sps, name, hint, tie, parts, kind]) => Object.freeze({ id, kind, sps: Object.freeze(sps.split(' ')), name, hint, tie, parts: Object.freeze(parts.map(Object.freeze)) })));
 const BEAT_QUEST_COMBO_KINDS = Object.freeze({ atk: '攻め', mix: '合わせ', aid: 'サポート' });
@@ -100,10 +100,10 @@ const beatQuestComboFind = (sps) => {
 // 効果の説明(部品の数字から作るので、表の数字を変えれば文も変わる)
 const beatQuestComboSay = (c) => {
   const pc = (v) => `${Math.round(v * 100)}%`, all = c.sps.length === 3 ? '味方全員' : '2体', who = (w) => (w === 'we' ? all : w === 'weak' ? '1番弱った仲間' : '味方全員'), r = (t) => `(${t}ラウンド)`;
-  const say = { hit: (p, x, n) => `${n ? `${n}連の` : ''}${p >= 50 ? '特大の' : p >= 28 ? '大きな' : ''}一撃${x === 'crit' ? '。必ずクリティカル' : ''}`, guts: (w, v) => `${who(w)}のガッツ${v >= 100 ? 'が満タン' : ` +${v}`}`, heal: (w, v) => `${who(w)}のライフ${v >= 1 ? 'が満タン' : `${pc(v)}回復`}`, shield: (w, v) => `${who(w)}に守り(ライフの${pc(v)}ぶん)`,
+  const say = { hit: (p, x, n) => `${n ? '連続の' : ''}${p >= 50 ? '特大の' : p >= 28 ? '大きな' : ''}一撃${x === 'crit' ? '。必ずクリティカル' : ''}`, guts: (w, v) => `${who(w)}のガッツ${v >= 100 ? 'が満タン' : ` +${v}`}`, heal: (w, v) => `${who(w)}のライフ${v >= 1 ? 'が満タン' : `${pc(v)}回復`}`, shield: (w, v) => `${who(w)}に守り(ライフの${pc(v)}ぶん)`,
     atk: (w, v, t) => `${who(w)}の攻撃 +${pc(v)}${r(t)}`, take: (w, v, t) => `${who(w)}の受けるダメージ −${pc(v)}${r(t)}`, crit: (w, v, t) => `${who(w)}のクリティカル率 +${v}${r(t)}`, regen: (w, v, t) => `${who(w)}が毎ラウンド ライフ${pc(v)}回復${r(t)}`, gutsRegen: (w, v, t) => `${who(w)}が毎ラウンド ガッツ +${v}${r(t)}`, back: (w, v, t) => `${who(w)}の受けたダメージの${pc(v)}がライフに戻る${r(t)}`,
     bolt: (w, v, n, t) => `${who(w)}の技に追い打ち${n > 1 ? `${n}回` : ''}${r(t)}`, dodge: (w) => `${who(w)}が次の攻撃を1回かわす`, counter: () => '敵の攻撃の後に反撃', cost: (w, v) => `${who(w)}のライフを${pc(v)}払う`, long: (v) => `味方の強化を${v}ラウンド延ばす`, stop: () => '敵の次の番を止める', foeTaken: (v, t) => `敵の受けるダメージ +${pc(v)}${r(t)}`, foeAtk: (v, t) => `敵の攻撃 −${pc(v)}${r(t)}`,
-    confuse: (t) => (t > 1 ? `敵がまどい、1回おきに空振り${r(t)}` : '敵の次の攻撃を空振りさせる'), stage: (v, t) => `仲間が技を撃つたびに全員のガッツ +${v}${r(t)}`, wall: (v) => `次の敵の攻撃を −${pc(v)}`, relay: (v, t) => `片方が技を撃つと、もう片方の次の技 +${pc(v)}${r(t)}`, unbare: () => '守りを捨てずに撃てる', free: () => 'ライフを払わずに撃てる', bloomUp: (n) => `花が${n}輪咲いた形で始まる` };
+    confuse: (t) => (t > 1 ? `敵がまどい、1回おきに空振り${r(t)}` : '敵の次の攻撃を空振りさせる'), stage: (v, t) => `仲間が技を撃つたびに全員のガッツ +${v}${r(t)}`, wall: (v) => `次の敵の攻撃を −${pc(v)}`, relay: (v, t) => `${c.sps.length > 2 ? 'だれかが技を撃つと、ほかの2体' : '片方が技を撃つと、もう片方'}の次の技 +${pc(v)}${r(t)}`, unbare: () => '守りを捨てずに撃てる', free: () => 'ライフを払わずに撃てる', bloomUp: (n) => `花が${n}輪咲いた形で始まる` };
   return c.parts.map(([k, ...a]) => say[k](...a)).join('・');
 };
 

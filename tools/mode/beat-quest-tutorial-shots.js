@@ -55,7 +55,7 @@ const coachNow = () => { const el = document.querySelector('[data-beat-quest-coa
     const page = await browser.newPage({ viewport: { width: W, height: H }, deviceScaleFactor: 1, hasTouch: true, isMobile: true });
     page.on('pageerror', (e) => errors.push(`${tag} ${sc.name} ${String(e && e.message || e).slice(0, 200)}`));
     await page.route(/supabase\.co/, (r) => r.abort());
-    await page.addInitScript(INIT, [sc.cleared, sc.seen || []]);
+    await page.addInitScript(() => { window.__mhBeatQuestFull = true; }); await page.addInitScript(INIT, [sc.cleared, sc.seen || []]);
     const got = new Set();
     // 出たらすぐ(吹き出しの出る動き 0.25秒の後)撮る。演出の場面は数秒で消えるので、待ちすぎると消えかけを撮る
     const shotCoach = async (where, waitMs = 500) => {

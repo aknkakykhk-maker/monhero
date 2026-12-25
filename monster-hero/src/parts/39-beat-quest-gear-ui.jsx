@@ -1171,7 +1171,7 @@ const BeatQuestGearForge = ({ st, it, story, onBack }) => {
         </> : mode === 'inherit' ? <>
           <div className="mhqg-recv" data-beat-quest-gear-inherit-to><small>受ける装備の刻印(空き枠 {slotsN - insc.length})</small>
             <p className="mhqg-chips">{insc.map((x) => inscChip(x, { hot: result === 'inherit' && flash.made === x.id }))}{give && giveOk({ id: give }) ? inscChip(donor.insc.find((x) => x.id === give), { hot: true }) : null}{Array.from({ length: Math.max(0, slotsN - insc.length - (give && giveOk({ id: give }) ? 1 : 0)) }, (_, i) => <span key={`e${i}`} className="none">—</span>)}</p></div>
-          {!free ? <p className="mhqg-warn">刻印の空き枠が無い(限界突破で1つ増える)</p> : donor ? (
+          {!free ? <p className="mhqg-warn">刻印の空き枠が無い{beatQuestTrialForm() ? '' : '(限界突破で1つ増える)'}</p> : donor ? (
             <div className="mhqg-pair" data-beat-quest-gear-inherit-from><BeatQuestGearTile it={donor} onClick={() => { setDonorUid(''); setGiveId(''); }} /><div><small>渡す装備 ・ 移す刻印を選ぶ</small><b>{beatQuestItemName(donor)}</b>
               <p className="mhqg-chips">{donor.insc.map((x) => { const d = BEAT_QUEST_INSC_BY_ID[x.id]; return <button key={x.id} type="button" data-beat-quest-gear-inherit-insc={x.id} aria-pressed={give === x.id} disabled={!giveOk(x)} onClick={() => setGiveId(x.id)} className="num">{d ? bqgInscFx(x, donor) : ''}</button>; })}</p></div></div>
           ) : <p className="mhqg-note">渡す装備を選ぶ(刻印を持つ・付けていない・鍵なしの物)</p>}
@@ -1533,7 +1533,7 @@ const BeatQuestGearScreen = ({ st: stRaw, story, onBack, onLap = null }) => {
   if (view === 'fuse') return <BeatQuestGearFuse st={st} onBack={() => setView('inv')} />;
   if (view === 'codex') return <BeatQuestGearCodex st={st} onBack={() => setView('inv')} />;
   if (view === 'combo') return <BeatQuestComboList st={st} onBack={() => setView('loadout')} />;
-  if (view === 'awake') return <BeatQuestAwakeScreen key={key} st={st} m={m} who={who} onBack={() => setView('loadout')} />;
+  if (view === 'awake' && !beatQuestTrialForm()) return <BeatQuestAwakeScreen key={key} st={st} m={m} who={who} onBack={() => setView('loadout')} />;
   if (view === 'inv') {
     const newIn = (id) => st.gear.items.filter((it) => !seen.has(it.uid) && (id === 'all' || slotOf(it) === id)).length;
     // 武器(血統の専用・st.weapons)は「武器」タブに出す(装備の物とは別の持ち物。GAPS 7)
@@ -1739,7 +1739,7 @@ const BeatQuestGearScreen = ({ st: stRaw, story, onBack, onLap = null }) => {
       <div className="mhqg-hd"><ScreenHead title="装備" onBack={onBack} backLabel="クエストへ" compact
         right={beatQuestGearHeadRight(<ChipButton data-beat-quest-gear-inv-open onClick={() => { setPick(''); setDiff(null); setView('inv'); }}>持ち物 {st.gear.items.length}/{BEAT_QUEST_GEAR_MAX}</ChipButton>)} /></div>
       {who}
-      {gc ? <nav className="mhqg-equip-mode" aria-label="装備の使い道">
+      {gc && !beatQuestTrialForm() ? <nav className="mhqg-equip-mode" aria-label="装備の使い道">
         {['adventure', 'weekly'].map((mode) => <ChipButton key={mode} aria-pressed={equipMode === mode} onClick={() => { clearPick(); setEquipMode(mode); }}>{mode === 'adventure' ? '物語・修行' : '今週のボス'}</ChipButton>)}
       </nav> : null}
       <div className={`mhqg-hero${pick ? ' short' : ''} a${m.aw || 0}`} data-beat-quest-gear-hero>
@@ -1749,8 +1749,8 @@ const BeatQuestGearScreen = ({ st: stRaw, story, onBack, onLap = null }) => {
         </div>
         <p className="type">{(BEAT_QUEST_ELEMENTS[beatQuestMemberStats(m).el] || {}).label || ''}<b className="num">Lv.{stats.lv}</b></p>
         {!pick && armsOn && st.farmOk && st.farm.exp > 0 && !beatQuestStarterLocked(st.starter) ? <><style>{BQQ_SHARE_CSS}</style><PlateButton thin className="bqq-share" data-beat-quest-share-open onClick={() => { setDiff(null); setView('share'); }}>{(BEAT_QUEST_ELEMENTS[beatQuestMemberStats(m).el] || {}).label || ''} Lv.{stats.lv}<small>分ける {st.farm.exp.toLocaleString()}</small></PlateButton></> : null}
-        {pick ? null : <BeatQuestAwakePips aw={m.aw || 0} />}
-        {pick ? null : <ChipButton className="go" data-beat-quest-awake-open onClick={() => { setDiff(null); setView('awake'); }}>覚醒</ChipButton>}
+        {pick || beatQuestTrialForm() ? null : <BeatQuestAwakePips aw={m.aw || 0} />}
+        {pick || beatQuestTrialForm() ? null : <ChipButton className="go" data-beat-quest-awake-open onClick={() => { setDiff(null); setView('awake'); }}>覚醒</ChipButton>}
         {/* 名前と染め(r1218-004「名前と染色はビートクエスト内でいつでも変えられる」)。保存はビートクエストの隊の look だけ(本編の mh_masu_mons は書かない) */}
         {pick || typeof beatQuestLookAsk !== 'function' ? null : <div className="look" data-beat-quest-gear-look-row>
           <ChipButton data-beat-quest-gear-look="name" onClick={() => { setDiff(null); beatQuestLookAsk({ key, steps: ['name'] }); }}>名前</ChipButton>

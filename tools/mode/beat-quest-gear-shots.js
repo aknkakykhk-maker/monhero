@@ -69,7 +69,7 @@ const MEASURE = () => {
     const page = await browser.newPage({ viewport: { width: W, height: H }, deviceScaleFactor: 2, hasTouch: true, isMobile: true });
     page.on('pageerror', (e) => errors.push(`${tag} ${String((e && e.message) || e).slice(0, 200)}`));
     await page.route(/supabase\.co/, (r) => r.abort());
-    await page.addInitScript(INIT); if (!empty) await page.addInitScript(SEED);
+    await page.addInitScript(() => { window.__mhBeatQuestFull = true; }); await page.addInitScript(INIT); if (!empty) await page.addInitScript(SEED);
     const closeOverlays = async () => {
       for (let i = 0; i < 24; i++) {
         const closed = await page.evaluate(() => {

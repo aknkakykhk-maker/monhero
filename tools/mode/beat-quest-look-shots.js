@@ -46,7 +46,7 @@ const INIT = (masu) => {
     const page = await browser.newPage({ viewport: { width: W, height: H }, deviceScaleFactor: 2, hasTouch: true, isMobile: true });
     page.on('pageerror', (e) => errors.push(`${tag} ${String((e && e.message) || e).slice(0, 200)}`));
     await page.route(/supabase\.co|functions\/v1/, (r) => r.fulfill({ status: 200, contentType: 'application/json', body: '[]' }));
-    await page.addInitScript(INIT, MASU);
+    await page.addInitScript(() => { window.__mhBeatQuestFull = true; }); await page.addInitScript(INIT, MASU);
     await page.addInitScript(seeds.eventStorySeed()); await page.addInitScript(seeds.updateNoticeSeed());
     await page.addInitScript(seeds.loginBonusDoneSeed()); await page.addInitScript(seeds.oneTimeNoticeSeed());
     const clickText = (src) => page.evaluate((x) => { const rx = new RegExp(x); const b = [...document.querySelectorAll('button')].find((y) => y.offsetParent && rx.test((y.innerText || '').replace(/\s+/g, ' ').trim()) && !y.closest('[data-event-story]')); if (!b) return false; b.click(); return true; }, src);

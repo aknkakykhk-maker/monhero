@@ -994,17 +994,23 @@ function AssistantLifeRoomFurnSlots({ id, w, h, faces = 0, baseCount = 2, put = 
     // 出かけた札(.tag)は部屋の真ん中を大きく使う。まず札も避けて探し、無ければ札の後ろはよいことにする(札は前に出て、部屋は暗くしてある)
     const must = pick('.pl, .lv, .pp > span, .fu, [data-assistant-life-room-bub]'), soft = pick('.tag');
     const next = {}, taken = [];
-    for (const el of roomEl.querySelectorAll('[data-assistant-life-room-furn]')) {
+    // 絵文字の実際の大きさ(箱の左上からのずれも含めて)は、3通りの大きさ(そのまま・8割・6.5割)で同じ場所に出して測り、すぐ元へ戻す(画面には出ない)
+    //   いまの見た目のまま測ると、隠した家具は大きさ0 →「置ける」と出す → また「置けない」と隠す、を繰り返して落ちた(2026-12-25)。
+    //   いまの置き方(moved)が答えに混ざらないので、何度測っても同じ答えになる
+    const els = [...roomEl.querySelectorAll('[data-assistant-life-room-furn]')], kept = els.map(el => el.style.cssText);
+    const sizes = [1, 0.8, 0.65].map(sc => {
+      const sz = `${Math.max(1, Math.round(size * sc))}px`;
+      for (const el of els) Object.assign(el.style, { display: '', left: '0px', top: '0px', width: sz, height: sz, fontSize: sz });
+      return els.map(el => { const er = el.getBoundingClientRect(), gr = (el.lastElementChild || el).getBoundingClientRect(); return { sc, dx: gr.left - er.left, dy: gr.top - er.top, w: Math.max(g * sc, gr.width), h: Math.max(g * sc, gr.height) }; });
+    });
+    els.forEach((el, i) => { el.style.cssText = kept[i]; });
+    for (const [i, el] of els.entries()) {
       const slot = el.dataset.assistantLifeRoomFurn.split(':')[1];
       const base = pos(slot);
-      // 絵文字の実際の大きさ(箱の左上からのずれも含めて)で測る。いま小さくしているぶんは戻して考える
-      const cs = (moved[slot] && moved[slot].scale) || 1;
-      const er = el.getBoundingClientRect(), gr = (el.lastElementChild || el).getBoundingClientRect();
-      const dx0 = (gr.left - er.left) / cs, dy0 = (gr.top - er.top) / cs, gw0 = Math.max(g, gr.width / cs), gh0 = Math.max(g, gr.height / cs);
       let best = null, scale = 1, bestBox = null;
       // 空きが無い狭い部屋では、少し小さくして探し直す(8割・6.5割)
-      for (const sc of [1, 0.8, 0.65]) {
-        const dx = dx0 * sc, dy = dy0 * sc, gw = gw0 * sc + 2, gh = gh0 * sc + 2;
+      for (const { sc, dx, dy, w: tw, h: th } of sizes.map(row => row[i])) {
+        const gw = tw + 2, gh = th + 2;
         const box = (q) => ({ l: q.left + dx - 1, t: q.top + dy - 1, r: q.left + dx + gw, b: q.top + dy + gh });
         const freeOf = (blocks) => (q) => { const bx = box(q); return bx.l >= 1 && bx.t >= 1 && bx.r <= w - 1 && bx.b <= h - 8 && !blocks.some(b => hit(bx, b)) && !taken.some(b => hit(bx, b)); };
         const strict = freeOf([...must, ...soft]), loose = freeOf(must);
@@ -1028,7 +1034,9 @@ function AssistantLifeRoomFurnSlots({ id, w, h, faces = 0, baseCount = 2, put = 
     }
     setMoved(prev => (JSON.stringify(next) === JSON.stringify(prev) ? prev : next));
   };
-  React.useLayoutEffect(() => { if (measure.current) measure.current(); });
+  // 自分で置き直したあとの描き直しでは測らない(描いてすぐの測り直しは、どんな並びでも1回で必ず止まる)
+  const placed = React.useRef(moved);
+  React.useLayoutEffect(() => { if (placed.current !== moved) { placed.current = moved; return; } if (measure.current) measure.current(); });
   // 吹き出しの字があとから読み込まれて大きさが変わることがあるので、しばらく測り直す
   //   部屋の中身(吹き出し・顔・札)が変わったときは、次のコマですぐ測り直し、そこからまたしばらく測り直す
   //   (2026-11-11 カルク: もとは 0.7秒ごとにずっと測っていた。部屋の数だけ回り、止まっている画面でも配置を読み直し続けて重かった。

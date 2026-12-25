@@ -10,13 +10,15 @@
 //   ⑥ 交換所: 「家具」タブに12種類、「アイテム」タブには家具が並ばない
 //   ⑦ ページのエラーが出ない
 //   ⑧ 8人の部屋に3つずつ置いても、家具が吹き出し・名札・Lv・顔・もとの家具に隠れない(重なるときは測って空いた所へずらす。出かけた札の後ろはよい)
+//   ⑨ 家具の置き場所の測り直しが往復しない: 部屋の大きさ・吹き出し・家具を変えて並べても、落ちない・もう一度測っても同じ所に止まっている
+//      (2026-12-25 フレンドの家を横 812 で開くと必ず落ちた。隠した家具を大きさ0で測って「置ける」と出し直し、また隠す、の繰り返し)
 // ★2026-11-11 模様替え(公開の印 assistantLifeRoomEdit)が出てからは、自分の家は「好きな所にいくつでも」になった(確かめは assistant-life-roomedit-browser-check.js)。
 //   ここは「天井・壁・床に1つずつ」の置き方(フレンドの家の控えを描く道・印がオフのとき)を、印をオフにして確かめる
 const { eachPage } = require('../browser/each-page'); // 大きさ・場面ごとの回を同時に進める(待ちが重なるだけ。確かめる項目は同じ・2026-12-06 ブラウザ検査の見直し)
 const http = require('http'), path = require('path'), fs = require('fs');
 const root = path.resolve(__dirname, '..', '..'), PORT = 9233;
 const { quietBootSeed, updateNoticeSeed, oneTimeNoticeSeed } = require(path.resolve(__dirname, '..', 'boot/quiet-boot-seed'));
-const { MIME, STORY_IDS, seed, toHome, waitFaces, finishTalk } = require(path.resolve(__dirname, 'life-browser-shared'));
+const { MIME, STORY_IDS, seed, toHome, waitFaces, finishTalk, pressLife } = require(path.resolve(__dirname, 'life-browser-shared'));
 const SHOTS = process.argv.includes('--shots');
 const shotDir = path.join(root, 'docs/progress/assistant-peer/gifts/stageB');
 let failed = 0;
@@ -51,7 +53,7 @@ const check = (name, ok, detail = '') => { console.log(`${ok ? 'OK' : 'NG'}: ${n
     return page;
   };
   // HOME の助手どうしのおしゃべりの帯(タップで次へ・2026-11-08 社長)が出ていると押せないので、帯の「閉じる」を押してから押す
-  const openHouse = async (page) => { for (let i = 0; i < 5; i++) { const pc = page.locator('[data-assistant-peer-close]'); if (await pc.count()) await pc.first().click({ timeout: 2000 }).catch(() => {}); try { await page.locator('[data-home-assistant-life]').click({ timeout: 4000 }); break; } catch (e) { if (i === 4) throw e; await page.waitForTimeout(800); } } await page.locator('[data-assistant-life-intro]').waitFor({ state: 'detached', timeout: 6000 }).catch(() => {}); await page.waitForTimeout(400); };
+  const openHouse = async (page) => { await pressLife(page); await page.locator('[data-assistant-life-intro]').waitFor({ state: 'detached', timeout: 6000 }).catch(() => {}); await page.waitForTimeout(400); };
   const openRoomFurn = async (page, id) => { await page.locator(`[data-assistant-life-room="${id}"]`).click(); await page.waitForTimeout(250); await page.locator('[data-assistant-life-room-act="furn"]').click(); await page.waitForTimeout(300); };
   const inView = (page, sel) => page.evaluate((s) => { const el = document.querySelector(s); if (!el) return false; const r = el.getBoundingClientRect(); return r.left >= -1 && r.top >= -1 && r.right <= innerWidth + 1 && r.bottom <= innerHeight + 1; }, sel);
   // 仲良し度の段が上がったときの画面(ほかの場面と同じ演出・2026-11-08)は押して閉じる
@@ -73,6 +75,32 @@ const check = (name, ok, detail = '') => { console.log(`${ok ? 'OK' : 'NG'}: ${n
     }
     return ng;
   }, id);
+  // ⑨ 本物の部屋の部品(AssistantLifeRoom)を、フレンドの家と同じ渡し方(控えの put だけ・並び無し)で8部屋ずつ描く。落ちた組・測り直すと動いた組・はみ出した組を返す
+  const settleProblems = (page) => page.evaluate(async () => {
+    const out = { n: 0, hidden: 0, crash: [], moving: [] };
+    const host = document.createElement('div'); host.style.cssText = 'position:fixed;left:0;top:0;width:800px;height:400px;z-index:99999'; document.body.appendChild(host);
+    class Guard extends React.Component { constructor(p) { super(p); this.state = { bad: false }; } static getDerivedStateFromError() { return { bad: true }; } componentDidCatch(e) { this.props.onBad(String(e).slice(0, 60)); } render() { return this.state.bad ? null : this.props.children; } }
+    const keys = (slot) => assistantLifeFurnDefs().filter(f => f.slot === slot).map(f => f.key), ceil = keys('ceil'), wall = keys('wall'), floor = keys('floor');
+    const labels = [...new Set(Object.values(ASSISTANT_LIFE_DOINGS).map(d => d.label))], ids = ASSISTANT_LIFE_HOUSE_ORDER;
+    // 家の幅(56-assistant-life-friend.jsx の houseW): 横は4列、縦は2列
+    const houses = []; for (let w = 400; w <= 560; w += 8) houses.push([w, 4, 0.74]); for (let w = 296; w <= 380; w += 12) houses.push([w, 2, 0.5]);
+    const frame = () => new Promise(done => requestAnimationFrame(() => setTimeout(done)));
+    const spots = () => [...host.querySelectorAll('[data-assistant-life-room-furn]')].map(f => [f.dataset.assistantLifeRoomFurn, f.style.display, f.style.left, f.style.top, f.style.fontSize].join(' '));
+    let turn = 0;
+    // 様子の文は、幅ごとに半分ずつ交互に描く(時間を半分に。直す前に落ちた幅 488・496・520 はどれも残る)
+    for (const [hi, [hw, cols, ratio]] of houses.entries()) for (const label of labels.filter((_, i) => i % 2 === hi % 2)) {
+      turn++; const w = (hw - 6 * (cols + 1)) / cols, h = Math.round(w * ratio), tag = `家の幅${hw}・${label}`;
+      const root = ReactDOM.createRoot(host);
+      ReactDOM.flushSync(() => root.render(ids.map((id, i) => React.createElement(Guard, { key: id, onBad: (e) => out.crash.push(`${tag}・${id} ${e}`) },
+        React.createElement(AssistantLifeRoom, { id, met: true, look: 'noon', x: (i % 4) * (w + 6), y: Math.floor(i / 4) * (h + 6), w, h, idx: i, onOpen() {}, state: { in: [id], bub: ['部屋で', label] },
+          other: { put: { ceil: ceil[(turn + i) % ceil.length], wall: wall[(turn + i) % wall.length], floor: floor[(turn + i) % floor.length] } } })))));
+      const first = spots(); await frame(); window.dispatchEvent(new Event('resize')); await frame(); await frame(); const again = spots();
+      out.n += ids.length; out.hidden += first.filter(x => / none /.test(x)).length;
+      first.forEach((x, i) => { if (x !== again[i]) out.moving.push(`${tag} ${x} → ${again[i]}`); });
+      root.unmount();
+    }
+    host.remove(); return out;
+  });
   try {
     // ① 印が偽
     {
@@ -116,9 +144,11 @@ const check = (name, ok, detail = '') => { console.log(`${ok ? 'OK' : 'NG'}: ${n
     for (const [w, h, tag] of [[390, 844, '縦 390'], [375, 667, '縦 375'], [844, 390, '横 844']]) {
       const page = await open(w, h, true);
       // 描き終わったコマごとに、札が字・押せる物の上に乗っているかを数える(画面の中身が増えた時に、一瞬だけ乗ったまま描かれていた・2026-12-25)
-      await page.evaluate(() => { const R = window.__chipFrames = { n: 0, on: [] }, ch = new MessageChannel();
+      await page.evaluate(() => { const R = window.__chipFrames = { n: 0, on: [], m: 0, near: [], at: -1e9 }, ch = new MessageChannel();
         ch.port1.onmessage = () => { const box = document.querySelector('[data-growth-fx-chips]'); if (!box || !box.querySelector('.mh-gfx-chip:not(.out)')) return;
-          R.n++; if (!/^mini-busy/.test(box.dataset.growthFxChipsTop || '') && growthFxChipCovers(box, growthFxChipRange(box), {})) R.on.push(box.dataset.growthFxChipsTop); };
+          R.n++; if (!/^mini-busy/.test(box.dataset.growthFxChipsTop || '') && growthFxChipCovers(box, growthFxChipRange(box), {})) R.on.push(box.dataset.growthFxChipsTop);
+          // 余白まで含めて下の物に近すぎないかは、見えている間ずっと約0.1秒おきに測る。前は1回だけ測っていて、ちょうど消えていく途中(上へ動く)に当たると落ち、消えた後なら測らずに合格していた(2026-12-25)
+          const now = performance.now(); if (now - R.at >= 100) { R.at = now; R.m++; if (growthFxChipSpotBusy(box)) R.near.push(box.dataset.growthFxChipsTop); } };
         const loop = () => { ch.port2.postMessage(0); requestAnimationFrame(loop); }; requestAnimationFrame(loop); });
       await page.locator('[data-home-market], [data-home-fac="market"]').first().click({ timeout: 15000 }).catch(() => {});
       await page.waitForTimeout(800);
@@ -127,12 +157,7 @@ const check = (name, ok, detail = '') => { console.log(`${ok ? 'OK' : 'NG'}: ${n
       const tabsNg = await page.evaluate(() => { const tabs = [...document.querySelectorAll('[data-market-tabs-grid="event"] [role="tab"]')];
         return tabs.length === 0 ? ["2段のタブが無い"] : tabs.filter(b => { const r = b.getBoundingClientRect(); return b.scrollWidth > b.clientWidth + 1 || r.left < -1 || r.right > innerWidth + 1; }).map(b => `${b.textContent} ${b.scrollWidth}/${b.clientWidth} 右端${Math.round(b.getBoundingClientRect().right)}/${innerWidth}`); });
       check(`⑥ ${tag}: ビートP交換所のタブ(6〜8つ)は2段に並び、名前が切れない・画面からはみ出さない`, tabsNg.length === 0, tabsNg.join(','));
-      // 仲良し度の小さな札(マーケットを見ると出る)が、下の文字・ボタンに重ならない
       await page.waitForTimeout(300);
-      // 中身が増えた直後の、まだ描かれていない途中を測らないよう、1コマ描き終わってから1度だけ測る(直るまで待つのではない。重なったままなら落ちる)
-      const chipNg = await page.evaluate(async () => { await new Promise(ok => requestAnimationFrame(() => setTimeout(ok, 0))); const box = document.querySelector('[data-growth-fx-chips]'); if (!box) return null;
-        return typeof growthFxChipSpotBusy === 'function' && growthFxChipSpotBusy(box) ? `重なる(高さ ${box.dataset.growthFxChipsTop})` : ''; });
-      check(`⑥ ${tag}: 仲良し度の小さな札が、吹き出しなど下の文字・ボタンに重ならない`, chipNg === null || chipNg === '', String(chipNg));
       await page.getByRole('tab', { name: '家具' }).first().click({ timeout: 5000 }).catch(() => {});
       await page.waitForTimeout(400);
       const tab = await page.locator('[data-event-point-shop]').getAttribute('data-event-point-tab').catch(() => null);
@@ -143,6 +168,8 @@ const check = (name, ok, detail = '') => { console.log(`${ok ? 'OK' : 'NG'}: ${n
       await page.waitForTimeout(300);
       const itemText = await page.locator('[data-event-point-shop]').innerText().catch(() => '');
       const seen = await page.evaluate(() => window.__chipFrames);
+      // 仲良し度の小さな札(マーケットを見ると出る)が、下の文字・ボタンに重ならない(見えている間ずっと)
+      check(`⑥ ${tag}: 仲良し度の小さな札が、吹き出しなど下の文字・ボタンに重ならない`, seen.m >= 3 && seen.near.length === 0, `測った回数 ${seen.m}・近すぎた回数 ${seen.near.length} ${seen.near.slice(0, 6).join(' ')}`);
       check(`⑥ ${tag}: 仲良し度の小さな札が、1コマも字・ボタンの上に乗ったまま描かれない`, seen.n > 0 && seen.on.length === 0, `札の出たコマ ${seen.n}・乗ったコマ ${seen.on.length} ${seen.on.slice(0, 6).join(' ')}`);
       check(`⑥ ${tag}: 「アイテム」タブには家具が並ばない`, !/ふかふかソファ|ミラーボール/.test(itemText) && /おやつバスケット/.test(itemText));
       await page.close();
@@ -168,6 +195,11 @@ const check = (name, ok, detail = '') => { console.log(`${ok ? 'OK' : 'NG'}: ${n
       const count = await page.locator('[data-assistant-life-room-furn][data-assistant-life-room-furn-hidden="0"]').count();
       check(`⑧ ${tag}: 8人の部屋に3つずつ置いても、見えている家具が吹き出し・名札・Lv・顔・もとの家具に隠れない${w === 667 ? '' : '(24個全部見える)'}`, (w === 667 ? count >= 16 : count >= 24) && ng.length === 0, `${count}個 ${ng.slice(0, 4).join(' | ')}`);
       if (SHOTS) await page.screenshot({ path: path.join(shotDir, `furn-${w}-8-all.png`) });
+      if (w === 844) {
+        const s = await settleProblems(page);
+        check(`⑨ 部屋の大きさ・吹き出し・家具を変えて描いても落ちない(${s.n}部屋。置けずに隠した家具 ${s.hidden}個を含む)`, s.n > 1000 && s.hidden > 0 && s.crash.length === 0, `${s.crash.length}件 ${s.crash.slice(0, 3).join(' | ')}`);
+        check('⑨ もう一度測っても、家具は同じ所に止まっている(出たり隠れたりしない)', s.moving.length === 0, `${s.moving.length}件 ${s.moving.slice(0, 3).join(' | ')}`);
+      }
       await page.close();
     }
     check('⑦ ページのエラーが出ない', errors.length === 0, errors.slice(0, 3).join(' / '));

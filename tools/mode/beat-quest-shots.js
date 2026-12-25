@@ -105,7 +105,7 @@ const HANDS = ([from, songId, diff]) => {
     const page = await browser.newPage({ viewport: { width: W, height: H }, deviceScaleFactor: 1, hasTouch: true, isMobile: true });
     page.on('pageerror', (e) => errors.push(`${tag} ${String(e && e.message || e).slice(0, 200)}`));
     await page.route(/supabase\.co/, (r) => r.abort());
-    await page.addInitScript(INIT);
+    await page.addInitScript(() => { window.__mhBeatQuestFull = true; }); await page.addInitScript(INIT);
     // 重なる窓(助手のお話・お祝い・受け取り)を閉じる。モード選び・入口まとめ・クエストの画面の中のボタンは押さない
     const closeOverlays = async () => {
       for (let i = 0; i < 24; i++) {

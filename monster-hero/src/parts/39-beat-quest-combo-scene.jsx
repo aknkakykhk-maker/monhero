@@ -56,6 +56,7 @@ const BEAT_QUEST_COMBO_SCENES = Object.freeze({
   d13: BEAT_QUEST_SCENE_D13,
   // ゴーレム + ハム: 39-beat-quest-combo-s-d09.jsx
   d09: BEAT_QUEST_SCENE_D09,
+  d10: BEAT_QUEST_SCENE_D10,
   // 剣士モッチー + ミタラシ: 39-beat-quest-combo-s-d15.jsx
   d15: BEAT_QUEST_SCENE_D15,
   // ミタラシ + メルホイップ: 39-beat-quest-combo-s-d16.jsx
@@ -71,6 +72,8 @@ const BEAT_QUEST_COMBO_SCENES = Object.freeze({
   d05: BEAT_QUEST_SCENE_D05,
   // モッチー + ミタラシ + 剣士モッチー: 39-beat-quest-combo-s-t09.jsx
   t09: BEAT_QUEST_SCENE_T09,
+  // モッチー + ライガー + スエゾー: 39-beat-quest-combo-s-t01.jsx
+  t01: BEAT_QUEST_SCENE_T01,
 });
 // とどめの時は、敵は起き上がらない
 const A_gone = (K) => !!K.A.kill;

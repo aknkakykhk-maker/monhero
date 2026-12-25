@@ -73,7 +73,7 @@ const IMG_MB = () => { const seen = new Set(); let px = 0; for (const im of docu
     const page = await browser.newPage({ viewport: { width: W, height: H }, deviceScaleFactor: 1, hasTouch: true, isMobile: true });
     page.on('pageerror', (e) => errors.push(`${tag} ${String(e && e.message || e).slice(0, 200)}`));
     await page.route(/supabase\.co/, (r) => r.abort());
-    await page.addInitScript(INIT);
+    await page.addInitScript(() => { window.__mhBeatQuestFull = true; }); await page.addInitScript(INIT);
     const cdp = await page.context().newCDPSession(page); await cdp.send('Performance.enable');
     const heap = async () => { await page.evaluate(() => { if (window.gc) window.gc(); }); const m = await cdp.send('Performance.getMetrics'); const v = (n) => (m.metrics.find((x) => x.name === n) || {}).value || 0; return { js: Math.round(v('JSHeapUsedSize') / 1048576 * 10) / 10, nodes: v('Nodes'), img: await page.evaluate(IMG_MB) }; };
     const closeOverlays = async () => {
