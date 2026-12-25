@@ -59,7 +59,7 @@ const makeMasus = (n) => Array.from({ length: n }, (_, i) => ({ id: 'm' + i, bas
   const errors = [];
   try {
     // ②③ 起動して初めてマスモン一覧を開く
-    for (const [n, label] of [[150, '③']]) {
+    for (const [n, label] of [[Number(process.env.N || 150), '③']]) {
       const context = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
       const page = await context.newPage();
       page.on('pageerror', (e) => errors.push(e.message));
@@ -97,7 +97,9 @@ const makeMasus = (n) => Array.from({ length: n }, (_, i) => ({ id: 'm' + i, bas
         const blob = imgs.filter((i) => i.src.startsWith('blob:'));
         return { blob: blob.length, broken: blob.filter((i) => i.complete && i.naturalWidth === 0).length };
       });
-      console.log(Math.round(process.uptime()),'段5');const lt = await page.evaluate((t) => window.__lt.filter((x) => x[0] >= t - 5), t0);
+      if (process.env.MIX) { const press = (t, wait = 500) => page.evaluate(async ([t, wait]) => { const b = [...document.querySelectorAll('button')].filter((b) => b.offsetParent && b.textContent.trim().startsWith(t)).pop(); if (b) b.click(); await new Promise((r) => setTimeout(r, wait)); return !!b; }, [t, wait]); const down = (k) => page.evaluate(async (k) => { const box = document.querySelector('[data-mh-screen] .grid')?.parentElement; for (let y = 0; y < k; y++) { if (box) box.scrollTop += 500; await new Promise((r) => setTimeout(r, 120)); } }, k); const n9 = () => page.evaluate(() => (typeof _dyedShown === "undefined" ? -1 : _dyedShown)); const log = [], ok = [];
+        await page.evaluate(() => { for (const c of [_dyedBakeCache, _dyeRegionMaskCache]) c.clear(); }); ok.push(await press('並べ替え'), await press('総合力', 200)); await down(6); ok.push(await press('名前', 200)); await down(6); ok.push(await press('種族'), await press('ライガー種', 300)); await page.waitForTimeout(900); log.push(await n9()); ok.push(await press('全て', 200)); await down(5); ok.push(await press('閉じる', 200)); log.push(await n9()); ok.push(await press('M/B管理', 100)); log.push(await n9());
+        await page.evaluate(() => { window.__b = Promise.all(['Tiger', 'Pandora', 'Ark'].map((id, i) => msxFxDyedImg(id, ALL_PLAYER_MONSTERS[id].imgUrl, ['custom:' + (i * 70 + 20) + ':80:90', 'teal', 'red', 'lime', 'orange']))).then((l) => l.filter(Boolean).length); }); await page.waitForTimeout(300); ok.push(await press('マスモン一覧(バトル)', 600)); await down(10); log.push(await n9(), await page.evaluate(() => window.__b)); await page.waitForTimeout(3000); const e = await page.evaluate(() => { const L = [...document.querySelectorAll('[data-mh-screen] img')].filter((i) => i.src.startsWith('blob:')); return [L.length, L.filter((i) => i.complete && !i.naturalWidth).length]; }); console.log('混ぜた', JSON.stringify({ ok: ok.map(Number).join(''), 数: log, 絵: e })); } console.log(Math.round(process.uptime()),'段5');const lt = await page.evaluate((t) => window.__lt.filter((x) => x[0] >= t - 5), t0);
       const total = Math.round(lt.reduce((a, x) => a + x[1], 0)); const max = Math.round(lt.reduce((a, x) => Math.max(a, x[1]), 0));
       if (label === '②') {
         check(`② 染色したマスモン${n}体: 一覧が1秒以内に出る`, shown < 1000, `${Math.round(shown)}ms`);

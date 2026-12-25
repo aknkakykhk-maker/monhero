@@ -40,6 +40,13 @@
 //                            (公開の印の一覧 RELEASE_FLAGS には登録しない。登録の無い印は、いつも切として扱われる)
 const CHANGELOG = [
   {
+    date: "2026-12-25 13:17", type:'fix', group:'masu', title:'染めたモンスターをたくさん並べた画面が、まれに固まる事がある不具合を直しました', status:'new',
+    items:[
+      '染めたモンスターが多い一覧を下へ送っていると、まれに画面が動かなくなる事がありました。',
+      '染めたモンスターがたくさん並ぶ画面では、色が付ききるまでの時間が、前より少し長くなる事があります。',
+    ],
+  },
+  {
     date: "2026-12-25 10:32", type:'update', group:'other', title:'クリスマス特別編の見せ方と音を改善しました', status:'new',
     image:'images/events/xmas-special-town.webp?v=fe303e63a560', bannerPos:'0% 45%',
     items:[
