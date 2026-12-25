@@ -57,9 +57,11 @@
   // 体の中の場所(立ち絵の座標)が、画面のどこにあるか。p は doll と同じ
   const world = (S, p, X, Y) => { const [bx, by, bw, bh] = RIG.box, z = p.h / bh, mid = (p.mid == null ? 0.45 : p.mid) * bh, sy = p.sy || 1, a = (X - bx - bw / 2) * (p.sx || 1), b = (Y - by - bh) * sy + mid * sy, C = Math.cos(p.r || 0), N = Math.sin(p.r || 0); return [p.x - S.d * z * (a * C + b * N), p.y + z * (b * C - a * N - mid * sy)]; };
   // 舞台の体の動き(k)に、部品の動きを重ねて描く。k の側は a0 で消しておく
+  let PLAY = null; // いま描いている技の、鈴・笛の動き(終わりの PLAY9)
   // とどめの後は、連打の続きを空振りせず、その場から元の場所へ戻る
   const self = (c, S, q, o0 = {}) => { let v = S.pose(S.hit + q), o = o0; const u = S.fin ? msxEz(msxPr(q, 250, 330)) : 0; if (u > 0) { if ((o.only && !o.keep) || o.a) return [0, 0]; const m = (a, b) => msxLp(a, b, u), way = (t, b) => { if (t && t.to) return { ...t, back: Math.max(t.back || 0, u) }; const L = Array.isArray(t) ? t : [b]; return [m(L[0], b + TAU * Math.round((L[0] - b) / TAU)), m(L[1] == null ? 1 : L[1], 1), m(L[2] == null ? 1 : L[2], 1), m(L[3] || 0, 0)]; }; v = { x: m(v.x || 0, 0), y: m(v.y || 0, 0), sx: m(v.sx || 1, 1), sy: m(v.sy || 1, 1), r: m(v.r || 0, 0) }; o = { ...o, al: way(o.al, REST_L), ar: way(o.ar, REST_R), ll: [m((o.ll || [0])[0], 0)], lr: [m((o.lr || [0])[0], 0)], belly: m(o.belly || 0, 0), x: m(o.x || 0, 0), up: m(o.up || 0, 0) }; }
-    { // 武器の技: 始まりと終わりは、武器を持って立っている時の腕の形から動き出す
+    { // 武器の技: 始まりと終わりは、武器を持って立っている時の腕の形から動き出す。PLAY … その場から撃つ技で、鈴をふる・笛を吹く形
+      if (PLAY) { const H9 = BEAT_QUEST_HOLD.of(S); if (H9 && H9.tech) o = PLAY(S, q, o, H9); }
       const H9 = BEAT_QUEST_HOLD.of(S), e = H9 && H9.tech ? H9.seam(q) : 0; if (e === null) return [0, 0]; if (e > 0) { const th = -H9.rest.a * Math.PI / 180, m = (a, b) => msxLp(a, b, e), way = (t, d, b) => { if (t && t.to) return { ...t, back: Math.max(t.back || 0, e) }; const L = Array.isArray(t) ? t : [d]; return [m(L[0], b + TAU * Math.round((L[0] - b) / TAU)), m(L[1] == null ? 1 : L[1], 1), m(L[2] == null ? 1 : L[2], 1), m(L[3] || 0, 0)]; }, w9 = (w) => (w == null ? H9.rest.w : m(w, H9.rest.w)); o = { ...o, al: way(o.al, REST_L, th), w: w9(o.w), ...(H9.two ? { ar: way(o.ar, REST_R, -Math.PI - th), w2: w9(o.w2) } : {}) }; } }
     const x = S.ax + (v.x || 0) + (o.x || 0), y = S.G + Math.max((v.y || 0) - (o.up || 0), -(S.G - S.ah * 0.96)); /* 低い横画面でも、頭が画面の上から出ない */  if (!o.a && !o.bare) msxPic(c, 'shad', x, S.G + 2, S.ah * 0.34 * (v.sx || 1), 0.7 * (1 - 0.5 * msxCl(-(v.y || 0) / S.ah))); doll(c, S, { h: S.ah, x, y, sx: v.sx, sy: v.sy, r: (v.r || 0) * S.d + (v.spin || 0) * S.d, ...o, x, y }); return [x, y]; };
 
@@ -391,9 +393,11 @@
     (c, S, q) => { const k = q - 290, y1 = S.G - S.th * 0.78; if (q < 200) { boom(c, S, q, S.tx - S.d * S.tw * 0.1, S.G - S.th * 0.48, S.th * 0.72, { r: 1.1 }); gust(c, S, q, S.tx - S.d * S.tw * 0.2, S.G - S.th * 0.48, S.th * 0.5); } boom(c, S, k, S.tx, y1, S.th * 1.12, { r: 2.0 }); if (k > 0 && shown(S, k)) { rush(c, S.tx, y1 - S.th * (0.4 + 1.0 * msxO3(k / 300)), -Math.PI / 2, S.th * 1.1, 6, S.th * 0.7, msxEnv(k, 0, 380, 20, 260), 3); rocks(c, S, 12, k, S.tx, S.G - 6, S.th * 1.25, S.th * 0.085, 9); } rocks(c, S, 5, q, S.tx, S.G - 6, S.th * 0.7, S.th * 0.06, 4); if (live(S)) rocks(c, S, 9, q - 860, S.tx + S.rx(860).x, S.G - 6, S.th * 0.9, S.th * 0.08, 21); }],
   };
   // 武器の効果(守る・ガッツなど)は、当てる所が見え終わってから出す(先に出すと、カメラが味方へ寄って、当たる所が画面の外へ出る)。最後の当たりから0.2秒あとに、カメラが動き始める長さ(ms)
-  const LAG9 = { 'ガッチョ': 640, 'ガッチャー': 940, 'もちき': 980, 'もっちゃん': 890, 'もんた': 910, 'もっさま': 900, 'もっさまん': 860 };
+  const LAG9 = { 'ガッチョ': 640, 'ガッチャー': 940, 'もちき': 980, 'もっちゃん': 890, 'もんた': 910, 'もっさま': 900, 'もっさまん': 860, 'さくら吹雪': 1150, '枝垂ざくら': 1480 };
   // 武器の音(種類ごと。無い種類は、上の技の音のまま)
   const SE9 = {
+    'さくら吹雪': { bell: [['leap', 'mb-p-leap', -6], ['spin', 'mb-p-bell', -6], ['spin', 'mb-p-whirl', -9], ['gust', 'mb-p-jingle', -4], ['gust', 'mb-p-gust-l', -7], ['burst', 'mb-p-bell', -4], ['burst', 'mb-p-bloom', -6], ['land', 'mb-p-tap', -10], ['fall', 'mb-p-thud', -8]] },
+    '枝垂ざくら': { bell: [['grow', 'mb-p-bell', -7], ['grow', 'mb-p-vine', -10], ['wrap', 'mb-p-jingle', -4], ['wrap', 'mb-p-whip', -8], ['lift', 'mb-p-bell', -5], ['lift', 'mb-p-bloom-l', -7], ['drop', 'mb-p-string-cut', -9], ['slam', 'mb-p-crash', -4], ['slam', 'mb-p-bell-low', -5], ['slam', 'mb-p-petals', -6]] },
     'ガッチョ': { sword: [['step', 'mb-p-swing-l', -5], ['palm', 'mb-p-cut-l', -2], ['palm', 'mb-p-hit-m', -6], ['skid', 'mb-p-skid', -9]] },
     'ガッチャー': { sword: [['step', 'mb-p-swing-m', -6], ['palm', 'mb-p-cut-m', -3], ['duck', 'mb-p-windup', -9], ['push', 'mb-p-cut-l', -1], ['push', 'mb-p-hit-l', -6], ['seat', 'mb-p-thud-l', -5]], spear: [['step', 'mb-p-swing-m', -7], ['palm', 'mb-p-poke', -3], ['palm', 'mb-p-hit-m', -6], ['duck', 'mb-p-windup', -9], ['push', 'mb-p-cut-l', -2], ['push', 'mb-p-hit-l', -6], ['seat', 'mb-p-thud-l', -5]] },
     'もちき': { gauntlet: [['leap', 'mb-p-leap', -7], ['stick', 'mb-p-hit-m', -3], ['stick', 'mb-p-clang', -12], ['pull', 'mb-p-windup', -7], ['snap', 'mb-p-hit-xl', -3], ['snap', 'mb-p-clang', -9, 0.9], ['land', 'mb-p-thud', -10]] },
@@ -401,9 +405,16 @@
     'もんた': { stick: [['gather', 'mb-p-windup', -9], ['step', 'mb-p-step', -10], ['swing', 'mb-p-swing-m', -8], ['slap', 'mb-p-bonk', -2, 1.1], ['back', 'mb-p-swing-m', -7, 1.1], ['slap2', 'mb-p-bonk', 0, 0.85], ['slap2', 'mb-p-hit-m', -7], ['whirl', 'mb-p-spin', -9], ['seat', 'mb-p-thud', -9]] },
     'もっさまん': { axe: [['takeoff', 'mb-p-leap-l', -4], ['whistle', 'mb-p-throw', -7, 0.7], ['press', 'mb-p-crash', -2], ['press', 'mb-p-cut-l', -3, 0.8], ['press', 'mb-p-crater', -4], ['press2', 'mb-p-stomp', -4], ['press2', 'mb-p-cut-l', -4, 0.8], ['pop', 'mb-p-pop', -8], ['land', 'mb-p-thud', -10]] },
   };
+  // その場から撃つ技: 体と花はそのまま、鈴は当たりに合わせてふり、笛はくちばしに当てて吹く
+  const mixArm = (t, b, e) => { const L = Array.isArray(t) ? t : [REST_L]; return [msxLp(L[0], b[0], e), msxLp(L[1] == null ? 1 : L[1], b[1], e), msxLp(L[2] == null ? 1 : L[2], b[2], e), (L[3] || 0) * (1 - e)]; }, ring9 = (s) => (S, q, o) => ({ ...o, w: at(s, q) });
+  const PLAY9 = {
+    'さくら吹雪': { bell: ring9('-640 90|-560 50|-480 126|-410 70|-340 100|-240 8|760 8|860 126|940 58|1010 112|1070 90') },
+    '枝垂ざくら': { bell: ring9('-860 90|-700 54|-600 124|-500 58|-400 120|-280 72|-90 104|0 36 i|80 130 o|170 58|260 104|300 40 i|380 132 o|470 58|560 118|660 70|850 96|905 6 i|1000 64|1100 112|1220 80|1330 90'),
+      flute: (S, q, o, H) => { const e = msxEz(msxEnv(q, -780, 860, 220, 90)), w = 9 + 5 * Math.sin(q / 150); return { ...o, al: mixArm(o.al, [1.12, 0.52, 1], e), w: msxLp(at('-860 -72|-600 -72|800 -110|850 -118|905 34 i|1100 26|1330 -72', q), w, e) }; } },
+  };
   // 武器の技の時だけ、体と手前の効果を差し替える。表に無い種類・武器なし・体の技は、上の動きのまま
   const FORM9 = new Map(), formOf = (D, f) => { if (!D.by || !D.by[f]) return D; let M9 = FORM9.get(D); if (!M9) FORM9.set(D, M9 = {}); return M9[f] || (M9[f] = { ...D, ...D.by[f] }); }; // by … その種類だけの直し
-  const arm9 = (n, p) => { const A = ARMED[n]; return !A ? p : p.map((v) => ({ ...v, t: [...v.t, 'bqmSwish'], f: (c, S, q) => { const H = BEAT_QUEST_HOLD.of(S); if (!H || !H.tech) { v.f(c, S, q); return; } const D = formOf(A[0], H.form); A[1](c, S, q, D, H); if (!D.own) wield(c, S, q, D, H); } })); };
+  const arm9 = (n, p) => { const A = ARMED[n], Y = PLAY9[n]; if (Y) return p.map((v) => ({ ...v, f: (c, S, q) => { const H = BEAT_QUEST_HOLD.of(S); PLAY = H && H.tech ? Y[H.form] || null : null; try { v.f(c, S, q); } finally { PLAY = null; } } })); return !A ? p : p.map((v) => ({ ...v, t: [...v.t, 'bqmSwish'], f: (c, S, q) => { const H = BEAT_QUEST_HOLD.of(S); if (!H || !H.tech) { v.f(c, S, q); return; } const D = formOf(A[0], H.form); A[1](c, S, q, D, H); if (!D.own) wield(c, S, q, D, H); } })); };
   // 立ち姿(武器を持っていれば、武器も)と、動かす体の切り替わりを、急に見せない: 消える所と戻る所で、舞台の体を短く重ねてとかす
   const veil = (k) => { const L = msxFxKeys(k), a = L.findIndex((x) => x.a < 0.5), z = L.findIndex((x, i) => i > a && x.a > 0.5), t0 = L[Math.max(0, a)].t, t1 = z > 0 ? L[z].t : 1e9; return { t: [], f: (c, S, q) => { if (S.fin && q > 0) return; const u = q < t0 + 200 ? 1 - msxPr(q, t0, 200) : msxPr(q, t1 - 180, 180); if (u <= 0.01 || q < t0 || q >= t1) return; const v = S.pose(S.hit + q); mochiPuni(c, S, S.ax + (v.x || 0), S.G + (v.y || 0), v.sx || 1, v.sy || 1, u); } }; };
   for (const n of Object.keys(OWN)) { const R = { ...OWN[n], numAt: OWN[n].far ? '' : 'left' /* 横画面の数字: 前へ出て当てる技は、空いた左へ */, ...(SE9[n] ? { seArm: SE9[n] } : {}), ...(LAG9[n] ? { brief: true, lag: LAG9[n] } : {}), p: [...arm9(n, OWN[n].p), veil(OWN[n].k)] }; for (const sp of ['Mocchi', 'Mitarashi']) M[`bq:${sp}・${n}`] = R; }
