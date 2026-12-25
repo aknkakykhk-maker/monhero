@@ -1,0 +1,19 @@
+# diff.py 前 後 出力 枚数 → 技ごとに、違いの大きいコマを前後で並べる
+import sys,glob,os
+from PIL import Image,ImageDraw,ImageFont,ImageChops,ImageStat
+S='/tmp/claude-0/s/952301493474/scratchpad/w/';a,b,o,n=sys.argv[1:5];n=int(n);only=sys.argv[5].split(',') if len(sys.argv)>5 else None;F=ImageFont.truetype('/usr/share/fonts/truetype/wqy/wqy-zenhei.ttc',17)
+R=[]
+for d in sorted(glob.glob(S+b+'/*/')):
+    k=os.path.basename(d[:-1]);A=sorted(glob.glob(S+a+'/'+k+'/*.jpg'));B=sorted(glob.glob(d+'*.jpg'))
+    if only and k.split('-')[1] not in only: continue
+    L=[]
+    for i,(p,q) in enumerate(zip(A,B)):
+        x,y=Image.open(p).convert('RGB'),Image.open(q).convert('RGB');L.append((ImageStat.Stat(ImageChops.difference(x,y).convert('L')).mean[0],i,x,y))
+    s=max(l[0] for l in L);L=sorted(sorted(L,key=lambda l:-l[0])[:n],key=lambda l:l[1]);R.append((k,s,L));print(k,round(s,2))
+W=390;H=180
+for pg in range(0,len(R),5):
+    r=R[pg:pg+5];im=Image.new('RGB',((W+3)*n,(H*2+28)*len(r)),'#1b1626');D=ImageDraw.Draw(im)
+    for j,(k,s,L) in enumerate(r):
+        y=j*(H*2+28);D.text((6,y+3),f'{k} (上 前・下 後)',font=F,fill='white')
+        for i,(_,m,x,z) in enumerate(L): im.paste(x.resize((W,H),Image.LANCZOS),(i*(W+3),y+24));im.paste(z.resize((W,H),Image.LANCZOS),(i*(W+3),y+26+H))
+    im.save(f'{S}{o}-{pg//5}.jpg',quality=87)

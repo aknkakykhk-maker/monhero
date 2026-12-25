@@ -1,0 +1,4 @@
+#!/bin/bash
+# ko.sh 写し 出力 大きさ 味方 "話:技 …" → とどめを撮る(同時に5本)
+S=/tmp/claude-0/s/952301493474/scratchpad; T="0,200,360,520,700,900,1060,1160,1300,1600"
+for k in $5; do echo "${k%%:*} ${k##*:}"; done | xargs -P 5 -L1 bash -c 'SITE='$S'/site/'$1' timeout 200 node '$S'/t/q.js --steps --ko --dpr 1 --size '$3' --at="'$T'" --at "'$T'" --out '$S'/w/'$2'/$0 --eps $0 --ally '$4' --tech $1 2>&1 | grep -E "出ない|Error|その名前" | cut -c1-300'
