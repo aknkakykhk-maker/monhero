@@ -1,0 +1,3 @@
+#!/bin/bash
+# all.sh フォルダ [OFF=1] … モッチーの武器の技 14組を、味方への効果つきで撮る
+FXADD=${FXADD-atkUp} ONLY="$ONLY" FD=$1 NOMK=1 ./film9.sh x Mocchi:sword:ガッチョ:a Mocchi:stick:もんた:a Mocchi:gauntlet:もちき:a Mocchi:spear:もっちゃん:a Mocchi:bell:さくら吹雪:a Mocchi:bell:枝垂ざくら:a Mocchi:flute:枝垂ざくら:a Mocchi:hammer:もっさま:a Mocchi:axe:もっさまん:a Mocchi:chakram:もっさまん:a Mocchi:sword:ガッチャー:a Mocchi:gauntlet:もっちゃん:a Mocchi:axe:もっさま:a Mocchi:spear:ガッチャー:a

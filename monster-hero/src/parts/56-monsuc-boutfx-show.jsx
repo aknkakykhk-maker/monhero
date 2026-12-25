@@ -252,7 +252,7 @@ const msxFxShow = (I) => {
     ct = (t) => I.hit + cq(t);
   const move = row.k ? (t) => msxFxBodyOf(msxFxPose(row.k, t - I.hit), I.d, S.reachX, I.ah, row.thick) : (MSX_FX_BODY[row.b] || MSX_FX_BODY.dash)(S); S.pose = move; if (row.k) S.R0 = I.hit - (row.rel || 150);
   S.pt = (t, fx, fy) => { const o = move(t), f = o.fl ? -1 : 1, x = S.d * f * fx * S.aw * (o.sx || 1), y = -fy * S.ah * (o.sy || 1), r = o.r || 0; return [S.ax + (o.x || 0) + x * Math.cos(r) - y * Math.sin(r), S.G + (o.y || 0) + x * Math.sin(r) + y * Math.cos(r)]; };
-  const byArm = (k) => { const M = row[`${k}Arm`], H = M && S.arm && S.arm.hold; return (H && H.tech && ((I.W < I.H && M[`${H.form}T`]) || M[H.form])) || row[k]; }, rxOf = () => byArm('rx'); // rxArm・camArm … 装備した武器の種類ごとの、相手の動き・カメラ(ビートクエストだけ)。名前の後ろに T を付けると、縦画面の時だけ使う
+  const byArm = (k) => { const M = row[`${k}Arm`], H = M && S.arm && S.arm.hold; return (H && H.tech && ((I.W < I.H && (M[`${H.form}T`] || M.T)) || M[H.form])) || row[k]; }, rxOf = () => byArm('rx'); // rxArm・camArm … 装備した武器の種類ごとの、相手の動き・カメラ(ビートクエストだけ)。名前の後ろに T を付けると、縦画面の時だけ使う(T だけなら、どの種類でも)
   S.rx = (q) => (row.rx && I.res === 'hit' ? msxFxBodyOf(msxFxPose(rxOf(), q), I.d, 0, I.th, row.thick) : { x: 0, y: 0, sx: 1, sy: 1 }); // 相手の体のずれ(部品が付いていく時に使う)。守った時・よけた時は、舞台が振り付けどおりに動かさないので、ずれ無し
   // 口・目・手の場所: 立ち絵の中の場所が、いまの傾きと伸び縮みでどこにあるか
   S.at = (t, w) => { const o = move(t), [fx, fy] = (w === 'h' ? sp.h : w === 'e' ? sp.e : sp.m) || sp.m, f = o.fl ? -1 : 1, x = S.d * f * fx * S.aw * (o.sx || 1), y = -fy * S.ah * (o.sy || 1), r = o.r || 0; return [S.ax + (o.x || 0) + x * Math.cos(r) - y * Math.sin(r), S.G + (o.y || 0) + x * Math.sin(r) + y * Math.cos(r)]; };

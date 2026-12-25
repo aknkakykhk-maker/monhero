@@ -1,0 +1,11 @@
+# 縦のコマを並べる: st3.py 出力 "番号:ms,ms" …
+import sys,json,glob
+from PIL import Image,ImageDraw
+R=[]
+for a in sys.argv[3:]:
+    n,q=a.split(':');p=glob.glob(f'../{sys.argv[2]}/{n}/*/info.json')[0][:-9];I=json.load(open(p+'info.json'))
+    for v in q.split(','):
+        im=Image.open(p+f"{min(I['frames']-1,max(0,round((I['hit']+float(v))/33.333))):05d}.jpg").convert('RGB');h=im.height;im=im.crop((0,int(h*.12),im.width,int(h*.72))).resize((170,int(170*h*.6/im.width)));ImageDraw.Draw(im).text((3,3),f'{n} {v}',fill='#ff0');R.append(im)
+C=10;h=R[0].height;o=Image.new('RGB',(C*173,-(-len(R)//C)*(h+3)))
+for i,m in enumerate(R):o.paste(m,(i%C*173,i//C*(h+3)))
+o.save(sys.argv[1],quality=86);print(o.size)
