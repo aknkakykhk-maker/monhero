@@ -148,17 +148,18 @@ const EDGE_KEEP = /^([a-z]+_(santa|winter)(__[a-z]+)?|atsu|kiki|kiki_halloween|m
 //   比べる相手が無いため。1枚でも中身が変わる・消える・同じ組に固定していない絵が増えると NG。
 //   絵を変えるときは社長の OK を取ってから、ここの値も新しい sha256 に書き直す(値だけ直して通すのは禁止)
 const COMPLETE = /^(kyuko|kiki_twintail|sorashido_hosei)(__[a-z]+)?\.(png|webp)$/;
+//   2026-12-26 台帳 r1223-886 社長「この形で公開する」: kiki_twintail の10枚の髪のちぎれを直して替えた(前後 docs/progress/assistant-art/kiki-twintail-hair-2026-12-26/)
 const COMPLETE_SHA256 = {
-  'kiki_twintail.webp': '36d80d58bc160d005c1d74122bf50fd09894dc272ba7360261dc5f79fca31ceb',
-  'kiki_twintail__angry.webp': '5ea9d8f87db5e4a707a84393a192a79e9522ac214360be979979c54b808d8b58',
-  'kiki_twintail__crying.webp': '51472681d2bfc1a96a3c2de8f44339269eba2d3962bd267a8b87a2e0b9c8f975',
-  'kiki_twintail__excited.webp': '4413d303b153ae14368eb704ed59053e9953f2618956a817b00b9beb3cbde2bc',
-  'kiki_twintail__happy.webp': '0eb3b40517b0ad8f5602c42e0f9dfef0024353d6646e0769bb0e8cc988f901f3',
-  'kiki_twintail__normal.webp': '36d80d58bc160d005c1d74122bf50fd09894dc272ba7360261dc5f79fca31ceb',
-  'kiki_twintail__sleep.webp': '3d6495aaf6f26f5c0e968b04405903f1e03601eadd7c1d6fa96ef025f9652629',
-  'kiki_twintail__surprise.webp': '1ddd404d8a1e275502412e977bf324cd6318e77fdb5fa2ae4ff66f7e62753a9d',
-  'kiki_twintail__troubled.webp': '5ecb398384460552addbcd6947e9c42c7da62520c3dda303df1262f6b96b7c5e',
-  'kiki_twintail__wink.webp': '1aeb641199b151d9b372cf3a9922f2b5ddbdb8eeffe8b3c9401beca84e84d7f0',
+  'kiki_twintail.webp': 'a5f3b8fff1de94fabc249c7a1be16233a24ce13006e74358b51b36d346fe0fa9',
+  'kiki_twintail__angry.webp': '1167d583f63e575ce6ffffc747d1a80122e0d95940c8baae2b4155cf8081c7c7',
+  'kiki_twintail__crying.webp': '146600b61d17539a17df0c7cf42ec776027cfc5c2cb74a5fa62b98e8ed7bdbf5',
+  'kiki_twintail__excited.webp': '67c7a03ddd7e7b23b9e241cd8e2cd530cdd152a997d12bb55cbabba1d9fd4dad',
+  'kiki_twintail__happy.webp': '9351e86051abe588caaa99df378113a2f0ec9575f121782e6a2b0fc257b390c1',
+  'kiki_twintail__normal.webp': 'a5f3b8fff1de94fabc249c7a1be16233a24ce13006e74358b51b36d346fe0fa9',
+  'kiki_twintail__sleep.webp': '0144d9f96340f58958a15253115374de12448e65f82c046d88ce09f799a65de6',
+  'kiki_twintail__surprise.webp': 'cfa31210fa68d74297db4f054a96760b5c49a33d0f13460db9a5531be89eced0',
+  'kiki_twintail__troubled.webp': '79b356cf8c8830b9cd1bb77e3f54543c4e4b4e463532fe964ecd4fda50351cb1',
+  'kiki_twintail__wink.webp': '8f98ad1bf06c1a3d4e6b5649b47dc39c8ca64f5d9943aa4dc0d22910ce4937d3',
   'kyuko.webp': 'e9c7fed89ae4d89c43f7ffe47ba9cc3497e550a7d1d67f5e390b8ce6be33e61b',
   'kyuko__angry.webp': '360eaebaba61e595de554f0903585e5cbabe8318273a588d6cc8bc531a5232f3',
   'kyuko__crying.webp': 'bd4633835b2a9f558bf69e203782a65399349fec2aa0cdc0dd1ba02b2320e5df',

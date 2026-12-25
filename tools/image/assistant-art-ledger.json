@@ -21,6 +21,10 @@
    "date": "2026-09-17T10:40:57+09:00",
    "subject": "ドラの表情8種を原本として保存し、シートを切り分けるツールを追加 (#1467)"
   },
+  "13d60892d": {
+   "date": "2026-12-25T18:08:54+00:00",
+   "subject": "ききのツインテール: 毛先を散らす形で10枚全部を直した見本(台帳 r1223-883)"
+  },
   "15464edad": {
    "date": "2026-11-20T15:58:56+09:00",
    "subject": "Add files via upload"
@@ -57,10 +61,6 @@
    "date": "2026-11-18T06:01:54+09:00",
    "subject": "統合バッチ: 画像・音声1"
   },
-  "44f85e63": {
-   "date": "2026-11-25T10:00:11+09:00",
-   "subject": "ききツインテール全身絵を新セットに差し替え（fullbody）"
-  },
   "47ea7585": {
    "date": "2026-11-25T17:57:13+09:00",
    "subject": "石油王の全身絵8表情を作り直し版に差し替え"
@@ -84,6 +84,10 @@
   "4d8b78b7d": {
    "date": "2026-11-16T06:50:04+09:00",
    "subject": "助手: きゅうこの衣装『冬の装い』（ファイル追加）"
+  },
+  "4dda89926": {
+   "date": "2026-12-24T18:19:46+00:00",
+   "subject": "撮り比べの控えをいまの main で測り直す(助手の顔アイコン63画面・r1223-465)"
   },
   "50c0af789": {
    "date": "2026-11-18T12:26:52+09:00",
@@ -129,10 +133,6 @@
    "date": "2026-11-23T21:54:49+00:00",
    "subject": "助手部ナカヨシ: 全身画がある全助手・全服の立ち絵と顔アイコンを最新の全身画から切り出す(r1119-153 追記2)"
   },
-  "6bca39f1": {
-   "date": "2026-11-28T06:35:32+00:00",
-   "subject": "ききのツインテールの胸像の黒い残りを消す(直した全身画から作り直す・r1126-105)"
-  },
   "6cbd2b4be": {
    "date": "2026-11-25T17:59:18+09:00",
    "subject": "素材: kyuko のサンタきせかえの元絵(チャッピーで作成・加工なし)"
@@ -148,6 +148,10 @@
   "74c6b99d": {
    "date": "2026-11-24T21:56:58+09:00",
    "subject": "台帳: r1119-167 プロフィールの見せる欄でデッキ名が切れる (#7501)"
+  },
+  "78111a129": {
+   "date": "2026-12-25T18:18:28+00:00",
+   "subject": "ききのツインテールの絵: 髪の毛先のちぎれを直して入れ替え(台帳 r1223-886・社長 OK「この形で公開する」)"
   },
   "79035943b": {
    "date": "2026-11-21T03:36:34+09:00",
@@ -264,10 +268,6 @@
   "f24fe446e": {
    "date": "2026-11-18T06:00:31+09:00",
    "subject": "統合バッチ: 画像・音声1"
-  },
-  "f5434676": {
-   "date": "2026-11-28T05:48:57+00:00",
-   "subject": "ききのツインテールの立ち絵を直した全身画から切り直す(髪のまわりの黒い残りを消す・r1126-105)"
   },
   "fa7db52a": {
    "date": "2026-11-25T16:59:31+09:00",
@@ -387,15 +387,15 @@
   "monster-hero/images/assistant/face/myua_surprise.PNG": "8c01f64f5898 cf3b2bd07",
   "monster-hero/images/assistant/face/myua_troubled.PNG": "c60ced68bc57 cf3b2bd07",
   "monster-hero/images/assistant/face/myua_wink.PNG": "dddce1d4ac97 cf3b2bd07",
-  "monster-hero/images/assistant/face/sorashido_angry.PNG": "f35a9718387d (まだコミットしていない)",
-  "monster-hero/images/assistant/face/sorashido_crying.PNG": "49438265c34e (まだコミットしていない)",
-  "monster-hero/images/assistant/face/sorashido_excited.PNG": "4ad74a22a0d4 (まだコミットしていない)",
-  "monster-hero/images/assistant/face/sorashido_happy.PNG": "e5cc843eb8ec (まだコミットしていない)",
-  "monster-hero/images/assistant/face/sorashido_normal.PNG": "3f07183384de (まだコミットしていない)",
+  "monster-hero/images/assistant/face/sorashido_angry.PNG": "f35a9718387d 4dda89926",
+  "monster-hero/images/assistant/face/sorashido_crying.PNG": "49438265c34e 4dda89926",
+  "monster-hero/images/assistant/face/sorashido_excited.PNG": "4ad74a22a0d4 4dda89926",
+  "monster-hero/images/assistant/face/sorashido_happy.PNG": "e5cc843eb8ec 4dda89926",
+  "monster-hero/images/assistant/face/sorashido_normal.PNG": "3f07183384de 4dda89926",
   "monster-hero/images/assistant/face/sorashido_sleep.PNG": "9536b376139a cf3b2bd07",
-  "monster-hero/images/assistant/face/sorashido_surprise.PNG": "616d1018fe28 (まだコミットしていない)",
-  "monster-hero/images/assistant/face/sorashido_troubled.PNG": "3178c9d51fad (まだコミットしていない)",
-  "monster-hero/images/assistant/face/sorashido_wink.PNG": "c19ea606bec9 (まだコミットしていない)",
+  "monster-hero/images/assistant/face/sorashido_surprise.PNG": "616d1018fe28 4dda89926",
+  "monster-hero/images/assistant/face/sorashido_troubled.PNG": "3178c9d51fad 4dda89926",
+  "monster-hero/images/assistant/face/sorashido_wink.PNG": "c19ea606bec9 4dda89926",
   "monster-hero/images/assistant/fullbody/atsu.webp": "b63c860fe6be 83856529",
   "monster-hero/images/assistant/fullbody/atsu__angry.webp": "5ea05af28b85 691e2a3d2",
   "monster-hero/images/assistant/fullbody/atsu__crying.webp": "5f59b271b938 691e2a3d2",
@@ -471,16 +471,16 @@
   "monster-hero/images/assistant/fullbody/kiki_santa__surprise.webp": "248feed49e2e 9b4e2a19a",
   "monster-hero/images/assistant/fullbody/kiki_santa__troubled.webp": "2d7f4607bff0 9b4e2a19a",
   "monster-hero/images/assistant/fullbody/kiki_santa__wink.webp": "54034f287f81 9b4e2a19a",
-  "monster-hero/images/assistant/fullbody/kiki_twintail.webp": "f99db1d0d985 44f85e63",
-  "monster-hero/images/assistant/fullbody/kiki_twintail__angry.webp": "2b95890878e6 44f85e63",
-  "monster-hero/images/assistant/fullbody/kiki_twintail__crying.webp": "07ac31cc109a 44f85e63",
-  "monster-hero/images/assistant/fullbody/kiki_twintail__excited.webp": "17767fdb5a52 44f85e63",
-  "monster-hero/images/assistant/fullbody/kiki_twintail__happy.webp": "c657fb08c8e5 44f85e63",
-  "monster-hero/images/assistant/fullbody/kiki_twintail__normal.webp": "f99db1d0d985 44f85e63",
-  "monster-hero/images/assistant/fullbody/kiki_twintail__sleep.webp": "e7693b0ab98f 44f85e63",
-  "monster-hero/images/assistant/fullbody/kiki_twintail__surprise.webp": "d79e89ff3ffe 44f85e63",
-  "monster-hero/images/assistant/fullbody/kiki_twintail__troubled.webp": "5141b71ee294 44f85e63",
-  "monster-hero/images/assistant/fullbody/kiki_twintail__wink.webp": "42897bd8c5c6 44f85e63",
+  "monster-hero/images/assistant/fullbody/kiki_twintail.webp": "35611b5a962d 78111a129",
+  "monster-hero/images/assistant/fullbody/kiki_twintail__angry.webp": "e766f365c5f3 78111a129",
+  "monster-hero/images/assistant/fullbody/kiki_twintail__crying.webp": "56b4fa758fdc 78111a129",
+  "monster-hero/images/assistant/fullbody/kiki_twintail__excited.webp": "6d9d5ec08677 78111a129",
+  "monster-hero/images/assistant/fullbody/kiki_twintail__happy.webp": "3e8e69c804ce 78111a129",
+  "monster-hero/images/assistant/fullbody/kiki_twintail__normal.webp": "35611b5a962d 78111a129",
+  "monster-hero/images/assistant/fullbody/kiki_twintail__sleep.webp": "c1a4e6a1164f 78111a129",
+  "monster-hero/images/assistant/fullbody/kiki_twintail__surprise.webp": "1239b9f2d6d6 78111a129",
+  "monster-hero/images/assistant/fullbody/kiki_twintail__troubled.webp": "749dc565ebf0 78111a129",
+  "monster-hero/images/assistant/fullbody/kiki_twintail__wink.webp": "875542e2c0de 78111a129",
   "monster-hero/images/assistant/fullbody/kyuko.webp": "737376d590b4 7d171f10f",
   "monster-hero/images/assistant/fullbody/kyuko__angry.webp": "4b12c5a92eb5 7d171f10f",
   "monster-hero/images/assistant/fullbody/kyuko__crying.webp": "7576acfb991d 7d171f10f",
@@ -1037,14 +1037,14 @@
   "monster-hero/images/assistant/stand-sekiyuou/erubin_surprise.webp": "b0c0c554068a a810a1c3",
   "monster-hero/images/assistant/stand-sekiyuou/erubin_troubled.webp": "ccdeef30bc7a a810a1c3",
   "monster-hero/images/assistant/stand-sekiyuou/erubin_wink.webp": "c51169cf207a a810a1c3",
-  "monster-hero/images/assistant/stand-twintail/kiki_angry.webp": "63ef10b72d07 f5434676",
-  "monster-hero/images/assistant/stand-twintail/kiki_crying.webp": "332e5981c669 f5434676",
-  "monster-hero/images/assistant/stand-twintail/kiki_excited.webp": "f70bf09ed82d f5434676",
-  "monster-hero/images/assistant/stand-twintail/kiki_happy.webp": "99b7301c02ee f5434676",
-  "monster-hero/images/assistant/stand-twintail/kiki_normal.webp": "99f7b841611c f5434676",
-  "monster-hero/images/assistant/stand-twintail/kiki_surprise.webp": "ee603dec3482 f5434676",
-  "monster-hero/images/assistant/stand-twintail/kiki_troubled.webp": "5a110b38e3bb f5434676",
-  "monster-hero/images/assistant/stand-twintail/kiki_wink.webp": "fcd5ff24bb12 f5434676",
+  "monster-hero/images/assistant/stand-twintail/kiki_angry.webp": "db25e9ce6213 78111a129",
+  "monster-hero/images/assistant/stand-twintail/kiki_crying.webp": "9dc2044baedc 78111a129",
+  "monster-hero/images/assistant/stand-twintail/kiki_excited.webp": "cd2f4a56db8d 78111a129",
+  "monster-hero/images/assistant/stand-twintail/kiki_happy.webp": "68efd41ad61c 78111a129",
+  "monster-hero/images/assistant/stand-twintail/kiki_normal.webp": "8e88eb38b3c9 78111a129",
+  "monster-hero/images/assistant/stand-twintail/kiki_surprise.webp": "6e99cdad0dad 78111a129",
+  "monster-hero/images/assistant/stand-twintail/kiki_troubled.webp": "121423ad98f0 78111a129",
+  "monster-hero/images/assistant/stand-twintail/kiki_wink.webp": "79d5d06e0119 78111a129",
   "monster-hero/images/assistant/stand-winter/kyuko_angry.webp": "107bff21c52b 4b1fc39b6",
   "monster-hero/images/assistant/stand-winter/kyuko_crying.webp": "adcfc8ec2233 4b1fc39b6",
   "monster-hero/images/assistant/stand-winter/kyuko_excited.webp": "d94450fbf659 4b1fc39b6",
@@ -1053,24 +1053,24 @@
   "monster-hero/images/assistant/stand-winter/kyuko_surprise.webp": "84cda2ac1721 4b1fc39b6",
   "monster-hero/images/assistant/stand-winter/kyuko_troubled.webp": "06ce4ed2b78e 4b1fc39b6",
   "monster-hero/images/assistant/stand-winter/kyuko_wink.webp": "1e206d0617bf 4b1fc39b6",
-  "monster-hero/images/assistant/twintail/face/kiki_angry.PNG": "c1047b994a1e cf3b2bd07",
-  "monster-hero/images/assistant/twintail/face/kiki_crying.PNG": "a7fb838221d7 cf3b2bd07",
-  "monster-hero/images/assistant/twintail/face/kiki_excited.PNG": "551e5eb4232b cf3b2bd07",
-  "monster-hero/images/assistant/twintail/face/kiki_happy.PNG": "cb6a59d67c72 cf3b2bd07",
-  "monster-hero/images/assistant/twintail/face/kiki_normal.PNG": "ebe60e58c438 cf3b2bd07",
-  "monster-hero/images/assistant/twintail/face/kiki_sleep.PNG": "9d788a6574f8 cf3b2bd07",
-  "monster-hero/images/assistant/twintail/face/kiki_surprise.PNG": "bc038efa33f2 cf3b2bd07",
-  "monster-hero/images/assistant/twintail/face/kiki_troubled.PNG": "2f8fcfe7f6c0 cf3b2bd07",
-  "monster-hero/images/assistant/twintail/face/kiki_wink.PNG": "106e2e83a4f1 cf3b2bd07",
-  "monster-hero/images/assistant/twintail/kiki_angry.webp": "bb845977e0b8 6bca39f1",
-  "monster-hero/images/assistant/twintail/kiki_crying.webp": "d2f7f3fdfacf 6bca39f1",
-  "monster-hero/images/assistant/twintail/kiki_excited.webp": "9cd5576e87e8 6bca39f1",
-  "monster-hero/images/assistant/twintail/kiki_happy.webp": "79ab7336e721 6bca39f1",
-  "monster-hero/images/assistant/twintail/kiki_normal.webp": "b500ff516af3 6bca39f1",
-  "monster-hero/images/assistant/twintail/kiki_sleep.webp": "3500350b578a 6bca39f1",
-  "monster-hero/images/assistant/twintail/kiki_surprise.webp": "74a5d3a4a5dc 6bca39f1",
-  "monster-hero/images/assistant/twintail/kiki_troubled.webp": "d380e0dab26a 6bca39f1",
-  "monster-hero/images/assistant/twintail/kiki_wink.webp": "8b51d83b721a 6bca39f1",
+  "monster-hero/images/assistant/twintail/face/kiki_angry.PNG": "895e5dae89a1 78111a129",
+  "monster-hero/images/assistant/twintail/face/kiki_crying.PNG": "275f775e4401 78111a129",
+  "monster-hero/images/assistant/twintail/face/kiki_excited.PNG": "372a62e1a46f 78111a129",
+  "monster-hero/images/assistant/twintail/face/kiki_happy.PNG": "1ec0a903b67f 78111a129",
+  "monster-hero/images/assistant/twintail/face/kiki_normal.PNG": "cc1062f1a43a 78111a129",
+  "monster-hero/images/assistant/twintail/face/kiki_sleep.PNG": "001a9098d12f 78111a129",
+  "monster-hero/images/assistant/twintail/face/kiki_surprise.PNG": "b67cf43d057c 78111a129",
+  "monster-hero/images/assistant/twintail/face/kiki_troubled.PNG": "88587924090e 78111a129",
+  "monster-hero/images/assistant/twintail/face/kiki_wink.PNG": "662149c8936e 78111a129",
+  "monster-hero/images/assistant/twintail/kiki_angry.webp": "f479f68aa258 78111a129",
+  "monster-hero/images/assistant/twintail/kiki_crying.webp": "d8599b72fc7b 78111a129",
+  "monster-hero/images/assistant/twintail/kiki_excited.webp": "7ff612bc9b22 78111a129",
+  "monster-hero/images/assistant/twintail/kiki_happy.webp": "5a3d65d38057 78111a129",
+  "monster-hero/images/assistant/twintail/kiki_normal.webp": "08a3d8f392dc 78111a129",
+  "monster-hero/images/assistant/twintail/kiki_sleep.webp": "1579ec2ee123 78111a129",
+  "monster-hero/images/assistant/twintail/kiki_surprise.webp": "b9b490b17bdd 78111a129",
+  "monster-hero/images/assistant/twintail/kiki_troubled.webp": "3c16c8ad82fd 78111a129",
+  "monster-hero/images/assistant/twintail/kiki_wink.webp": "0b9077c70c2d 78111a129",
   "monster-hero/images/assistant/winter/face/kyuko_angry.PNG": "3acac646c3bf cf3b2bd07",
   "monster-hero/images/assistant/winter/face/kyuko_crying.PNG": "187a6db12882 cf3b2bd07",
   "monster-hero/images/assistant/winter/face/kyuko_excited.PNG": "d60d861b6db4 cf3b2bd07",
@@ -1171,6 +1171,15 @@
   "tools/art-sources/assistants/kiki/santa/received/kiki_santa_surprise.png": "852693839018 adc243c69",
   "tools/art-sources/assistants/kiki/santa/received/kiki_santa_troubled.png": "0860dcf5df25 adc243c69",
   "tools/art-sources/assistants/kiki/santa/received/kiki_santa_wink.png": "6a28ee6ce30a adc243c69",
+  "tools/art-sources/assistants/kiki/twintail/fixed-2026-12-26/kiki_twintail__angry.png": "0c3f84b850ca 13d60892d",
+  "tools/art-sources/assistants/kiki/twintail/fixed-2026-12-26/kiki_twintail__crying.png": "1fc379d2cfa9 13d60892d",
+  "tools/art-sources/assistants/kiki/twintail/fixed-2026-12-26/kiki_twintail__excited.png": "3b92999cb342 13d60892d",
+  "tools/art-sources/assistants/kiki/twintail/fixed-2026-12-26/kiki_twintail__happy.png": "bb692f67d998 13d60892d",
+  "tools/art-sources/assistants/kiki/twintail/fixed-2026-12-26/kiki_twintail__normal.png": "cfecd91bd973 13d60892d",
+  "tools/art-sources/assistants/kiki/twintail/fixed-2026-12-26/kiki_twintail__sleep.png": "289b121bd1c4 13d60892d",
+  "tools/art-sources/assistants/kiki/twintail/fixed-2026-12-26/kiki_twintail__surprise.png": "fe8929eac7a2 13d60892d",
+  "tools/art-sources/assistants/kiki/twintail/fixed-2026-12-26/kiki_twintail__troubled.png": "6a9a87473598 13d60892d",
+  "tools/art-sources/assistants/kiki/twintail/fixed-2026-12-26/kiki_twintail__wink.png": "34c12af8dd0f 13d60892d",
   "tools/art-sources/assistants/kyuko/santa/received/kyuko_santa_angry.png": "68125fa70068 6cbd2b4be",
   "tools/art-sources/assistants/kyuko/santa/received/kyuko_santa_crying.png": "10ffc64f7e68 6cbd2b4be",
   "tools/art-sources/assistants/kyuko/santa/received/kyuko_santa_excited.png": "f3b919cbad5f 6cbd2b4be",
