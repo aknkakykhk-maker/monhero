@@ -658,8 +658,9 @@ const BeatQuestScene = ({ b, onDone }) => {
       } }, se.at / spd));
     }
     let counter = 0, lastNumber = null;
+    const numText = (v) => `${last.k === 'heal' ? '+' : last.k === 'foe' ? '−' : ''}${v.toLocaleString()}`;
     const t0 = performance.now(), from = fx ? fx.hit : 1350 / spd, to = fx ? fx.hit + 60 : 1750 / spd; // 技の演出がある時は、当たった瞬間に数字を出して弾けさせる
-    if (fx && numRef.current) fx.pop(numRef.current, String(Math.abs(shown)).length + (last.k === 'foe' ? 1 : 0));
+    if (fx && numRef.current) fx.pop(numRef.current, shown === 0 && last.k !== 'heal' ? (last.k === 'ally' ? '' : 'ノーダメージ') : numText(shown));
     const step = () => {
       const t = performance.now() - t0;
       const u = Math.max(0, Math.min(1, (t - from) / (to - from)));
@@ -667,7 +668,7 @@ const BeatQuestScene = ({ b, onDone }) => {
       const key = shown === 0 && last.k !== 'heal' ? (u > 0 ? 'miss' : '') : value;
       if (numRef.current && key !== lastNumber) {
         lastNumber = key;
-        numRef.current.textContent = key === 'miss' ? (last.k === 'ally' ? '' : 'ノーダメージ') : key === '' ? '' : `${last.k === 'heal' ? '+' : last.k === 'foe' ? '−' : ''}${value.toLocaleString()}`;
+        numRef.current.textContent = key === 'miss' ? (last.k === 'ally' ? '' : 'ノーダメージ') : key === '' ? '' : numText(value);
       }
       if (t < to && !doneRef.current) counter = setTimeout(step, Math.min(34, Math.max(1, to - t)));
     };
