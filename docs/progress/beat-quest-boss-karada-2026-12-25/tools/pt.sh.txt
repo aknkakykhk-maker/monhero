@@ -1,0 +1,3 @@
+#!/bin/bash
+# pt.sh 出力 表 : 決めた時刻だけを撮る(4つ同時)
+export S=/tmp/claude-0/s/076718954328/scratchpad O=$1; xargs -P 4 -L1 -a $2 bash -c '$S/t/one.sh $O "$2" --eps $0 --tech $1 $3 $4'
