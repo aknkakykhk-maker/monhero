@@ -249,12 +249,13 @@ const ExpeditionScreen = ({ api, start = null, onClose }) => {
   </ExpeditionShell>);
 };
 // ホームの札のそばに、1回だけ出す吹き出し。窓ではないので、ほかの所はそのまま押せる。押すと遠征が開き、10秒たつか、ほかの画面へ行くと消える
-const EXPEDITION_HINT_MS = 10000;
-const ExpeditionHomeHint = ({ assistant, onShown, onOpen, onGone }) => {
+//   ほかの知らせ・窓が1つでも出た起動では出さず、次の起動に回す(onHold・2026-12-25 r1223-789)。ほかの知らせが先に出られるよう、少し待ってから出す
+const EXPEDITION_HINT_MS = 10000, EXPEDITION_HINT_WAIT_MS = 2500;
+const ExpeditionHomeHint = ({ assistant, onShown, onOpen, onGone, onHold }) => {
   const [at, setAt] = useState(null), line = quickGuideLine(assistant.id, 'x.home');
   useEffect(() => {
-    const place = () => { const el = document.querySelector('[data-expedition-chip]'), r = el && el.dataset.quickAnywhereSpot !== 'hidden' ? el.getBoundingClientRect() : null; setAt(r && r.width > 0 ? { top: r.top, bottom: r.bottom, right: window.innerWidth - r.right, next: window.innerWidth - r.left, side: window.innerWidth > window.innerHeight } : null); };
-    const first = setTimeout(place, 1300), again = setInterval(place, 800);
+    const place = () => { if (document.querySelector('.mh-msheet, [role="dialog"][aria-modal="true"]')) { onHold(); return; } const el = document.querySelector('[data-expedition-chip]'), r = el && el.dataset.quickAnywhereSpot !== 'hidden' ? el.getBoundingClientRect() : null; setAt(r && r.width > 0 ? { top: r.top, bottom: r.bottom, right: window.innerWidth - r.right, next: window.innerWidth - r.left, side: window.innerWidth > window.innerHeight } : null); };
+    let again = null; const first = setTimeout(() => { place(); again = setInterval(place, 800); }, EXPEDITION_HINT_WAIT_MS);
     return () => { clearTimeout(first); clearInterval(again); };
   }, []);
   const shown = !!at;

@@ -5609,6 +5609,8 @@ function MonsterHeroGame() {
   const [expeditionTrial, setExpeditionTrial] = useState(null); // 力だめしの最中 { id, laps, last, back }
   const [expeditionView, setExpeditionView] = useState(null);   // null / 'open' / 'speed'
   const [expeditionNew, setExpeditionNew] = useState({ badge: false, hint: false }); // まだ遠征を開いていない人の「NEW」と吹き出し
+  const expeditionHintHoldRef = useRef(false); // この起動でほかの知らせが出た。吹き出しは次の起動に回す
+  useEffect(() => { if (updateGuideQueue.length > 0) expeditionHintHoldRef.current = true; }, [updateGuideQueue.length]);
   const [expeditionChip, setExpeditionChip] = useState(null);   // ホームの札の数。null は「はじめる」
   const expeditionEndingRef = useRef(false);                    // 締めるのを待っている(二度押し止め)
   const expeditionAfterRunRef = useRef(false);                  // 締めた後、ホームでなく遠征の画面へ移る
@@ -12462,7 +12464,7 @@ function MonsterHeroGame() {
     const state = await flushExpeditionTime(), id = expeditionDefaultDifficulty(state, expeditionIdsRef.current, state.prefs.policy, autoSettings?.quickRun?.difficulty);
     setExpeditionChip(state.started || Object.keys(state.pace).length ? (id ? expeditionLaps(state, id) : 0) : null);
     const tutorial = await loadExpeditionTutorial(), fresh = expeditionHomeNew(state, tutorial, expeditionIdsRef.current);
-    setExpeditionNew({ badge: fresh, hint: fresh && !tutorial.home });
+    setExpeditionNew({ badge: fresh, hint: fresh && !tutorial.home && !expeditionHintHoldRef.current });
   };
   useEffect(() => {
     if (!expeditionOn() || bootPhase !== 'GAME' || gameState !== 'HOME') return undefined;
@@ -12560,8 +12562,9 @@ function MonsterHeroGame() {
           <span>遠征</span><span className="max-w-full truncate text-[13px] tabular-nums" style={{ color: '#fde047' }}>{expeditionChip === null ? '始める' : `${expeditionChip.toLocaleString()}周ぶん`}</span>
           {expeditionNew.badge && <span data-expedition-new className="absolute rounded-full bg-red-600 px-1.5 text-[10px] font-black leading-[16px] text-white" style={{ top: -8, right: -4 }}>NEW</span>}
         </QuickAnywhereFloat>)}
-      {gameState === 'HOME' && !assistantLifeOpenNow && !successScreenOpen && expeditionNew.hint && activeAssistant && !quickGuideBusy && !quickGuideActive && !xmasNovelOpen && (
-        <ExpeditionHomeHint assistant={activeAssistant} onShown={() => { void markExpeditionTutorial({ home: true }); }} onGone={() => setExpeditionNew(cur => ({ ...cur, hint: false }))} onOpen={() => { void markExpeditionTutorial({ home: true }); openExpedition('open'); }}/>)}
+      {gameState === 'HOME' && !assistantLifeOpenNow && !successScreenOpen && expeditionNew.hint && !expeditionHintHoldRef.current && activeAssistant && !quickGuideBusy && !quickGuideActive && !xmasNovelOpen
+        && !rhythmEventStoryPending && !rhythmHellGuide && !onboardingPreview && !(RELEASE_FLAGS.friends===true && friendRequestInfo.count>0 && friendNoticeDismissed!==(friendRequestInfo.ids||[]).join(',')) && (
+        <ExpeditionHomeHint assistant={activeAssistant} onShown={() => { void markExpeditionTutorial({ home: true }); }} onGone={() => setExpeditionNew(cur => ({ ...cur, hint: false }))} onHold={() => { expeditionHintHoldRef.current = true; setExpeditionNew(cur => ({ ...cur, hint: false })); }} onOpen={() => { void markExpeditionTutorial({ home: true }); openExpedition('open'); }}/>)}
       {gameState==='EXPEDITION' && <ExpeditionScreen key={expeditionView} api={expeditionApi} start={expeditionView} onClose={closeExpedition}/>}
       {expeditionTrial && runStage && isRunStage(gameState) && <ExpeditionTrialBar laps={expeditionTrial.laps} onStop={() => { void endExpeditionTrial(false); }}/>}
     </>);
