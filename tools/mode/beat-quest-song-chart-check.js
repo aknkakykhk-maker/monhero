@@ -2,6 +2,7 @@
 // ビートクエストの演奏の曲と譜面(r1223-853・854・857)を確かめる。
 //   node tools/mode/beat-quest-song-chart-check.js [--table <書き出す md>] [--full]
 // 見ること: 曲・流れる所が違っても忙しさがそろう / ノーツが音の出だしに合う / 手の決まり / 段 D(難易度 + ランク)で必ず差が出る /
+//   親指2本の物差しで押せない所が無い(配信中の譜面と同じ物差し)/ 取り寄せの上限と、遅い・失敗した時の曲の替わり方 /
 //   くじ(直前と同じ曲は続かない・1つの戦いでかぶらない・ボス戦の最初はそのボスの曲・読めない時は読めている所で続ける)/ 曲の表が解析・mp3 と合う
 // ばらつきの目安(自分で決めた): 同じ型・同じ段の中で、曲と所を変えた時の標準偏差が、1秒の個数 平均の3%以下・長さ 2%以下・速い連打の重さ 0.1以下・同時押しと空中の割合 0.03以下。
 //   端の1つまで: 1秒の個数はどの組み合わせも平均の ±12% の中
@@ -10,15 +11,16 @@ const fs = require('fs'), path = require('path'), vm = require('vm'), { execFile
 const ROOT = path.resolve(__dirname, '..', '..'), read = (p) => fs.readFileSync(path.join(ROOT, p), 'utf8'), P = 'monster-hero/src/parts/';
 const A = process.argv.slice(2), FULL = A.includes('--full'), TABLE = A.includes('--table') ? A[A.indexOf('--table') + 1] : '';
 let ng = 0; const ok = (name, cond, note = '') => { if (!cond) ng++; console.log(`${cond ? 'OK' : 'NG'} ${name}${note ? `(${note})` : ''}`); };
-const clips = { have: new Set(), whole: null, fail: false, kept: null };
-const Audio_ = { questWholeSong: () => clips.whole, hasQuestClip: (id) => clips.have.has(id), keepQuestClips: (ids) => { clips.kept = ids; for (const x of [...clips.have]) if (!ids.includes(x)) clips.have.delete(x); }, prepareQuestClip: (s) => { const good = !clips.fail; if (good) clips.have.add(s.id); return Promise.resolve(good); } };
+const T = require('./rhythm-ref-tiers.js'); // 親指2本の物差し(配信中の譜面を測るのと同じ物)
+const clips = { have: new Set(), whole: null, fail: false, kept: null, parts: new Map(), net: 0, slow: false };
+const Audio_ = { isQuestPartKept: (s) => !!(s && clips.parts.has(s.id)), isQuestNetFull: () => clips.net >= 4.85e6, dropQuestParts: () => { clips.parts.clear(); clips.have.clear(); clips.net = 0; }, questWholeSong: () => clips.whole, hasQuestClip: (id) => clips.have.has(id), keepQuestClips: (ids) => { clips.kept = ids; for (const x of [...clips.have]) if (!ids.includes(x)) clips.have.delete(x); }, prepareQuestClip: (s) => { if (clips.slow) return new Promise(() => {}); const good = !clips.fail || clips.parts.has(s.id); if (good) { if (!clips.parts.has(s.id)) { clips.parts.set(s.id, s.to - s.from); clips.net += s.to - s.from; } clips.have.add(s.id); } return Promise.resolve(good); } };
 const ctx = { Audio_, setTimeout: () => 0, Math, Object, Array, JSON, String, Number, Set, Map, Float32Array, Uint8Array, Promise, console, RHYTHM_LANE_COUNT: 6, ALL_PLAYER_MONSTERS: {}, beatQuestMemberStats: (m) => ({ sp: m.sp, lv: 1, atk: 14, hp: 100 }) }; vm.createContext(ctx);
 const bgmSrc = read(`${P}13-bgm-and-rhythm-settings.jsx`), listSrc = read('monster-hero/data/rhythm-list.js');
 const exp = read(`${P}39-beat-quest.jsx`).match(/^const beatQuestAdventureBaseExp = [^\n]+;/m)[0];
 ctx.BGM_TRACK_BY_ID = Object.fromEntries([...bgmSrc.matchAll(/\{ id:'([^']+)',[^}]*?src:'([^']+)'/g)].map((m) => [m[1], { id: m[1], src: m[2] }]));
 ctx.RHYTHM_SONGS = [...listSrc.matchAll(/songId:'([^']+)',[\s\S]{0,500}?bgmTrackId:'([^']+)'/g)].map((m) => ({ songId: m[1], bgmTrackId: m[2], artwork: '' }));
 vm.runInContext(`${read('monster-hero/data/assistant-masmon-techs.js')}\n${exp}\n${read(`${P}39-beat-quest-song-beats.jsx`)}\n${read(`${P}39-beat-quest-song-chart.jsx`)}\n${read(`${P}39-beat-quest-turn.jsx`)}\n${read(`${P}39-beat-quest-song-pick.jsx`)}
-this.Q={BEAT_QUEST_SONG_BEATS,BEAT_QUEST_SONG_POOL,BEAT_QUEST_SONG_GRID,BEAT_QUEST_CHART_STYLE,beatQuestTechChart,beatQuestTechDan,beatQuestFoeLen,beatQuestGapLoad,beatQuestDraw,beatQuestSongTake,beatQuestSongWarm,beatQuestSongLeave,BEAT_QUEST_DRAW,beatQuestSongSteps,beatQuestTechSong,beatQuestPlayedYet};`, ctx);
+this.Q={BEAT_QUEST_SONG_BEATS,BEAT_QUEST_SONG_POOL,BEAT_QUEST_SONG_GRID,BEAT_QUEST_CHART_STYLE,beatQuestTechChart,beatQuestTechDan,beatQuestFoeLen,beatQuestGapLoad,beatQuestDraw,beatQuestSongTake,beatQuestSongWarm,beatQuestSongLeave,beatQuestSongQuit,beatQuestKeptSecs,BEAT_QUEST_DRAW,beatQuestSongSteps,beatQuestTechSong,beatQuestPlayedYet};`, ctx);
 const { Q } = ctx, mean = (a) => a.reduce((x, y) => x + y, 0) / a.length, sd = (a) => { const m = mean(a); return Math.sqrt(mean(a.map((x) => (x - m) ** 2))); };
 
 // 音の出だし(解析の値)
@@ -37,17 +39,19 @@ const measure = (c, id) => {
 const songs = Q.BEAT_QUEST_SONG_POOL, STY = Object.keys(Q.BEAT_QUEST_CHART_STYLE), HAB = ['eco', 'sure', 'crit', 'heavy', 'drain'];
 const ROLE = { heal: 'heal', buff: 'cheer', debuff: 'drain', guard: 'guard', guts: 'guts' };
 const techOf = (st, rank) => (HAB.includes(st) ? { id: `c-${st}`, habit: st, rank, power: 20 } : { id: `c-${st}`, habit: 'eco', rank, power: 20, role: ROLE[st], from: 'weapon' });
-const cells = {}, bySong = {}; let total = 0; const bads = {};
+const cells = {}, bySong = {}; let total = 0; const bads = {}, hard = {}; let thumbs = 0;
 for (const st of STY) for (const D2 of [0, 2, 4, 6, 8, 10, 12]) for (const foe of HAB.includes(st) ? [false, true] : [false]) for (const id of songs) {
   const D = D2 / 2, tier = Math.max(1, Math.min(5, Math.round(D))), rank = 3 + (D - tier) * 2, n = Q.BEAT_QUEST_SONG_BEATS[id].s.length;
   for (let k = foe ? 1 : 0; k < n; k += FULL ? 1 : 4) {
     const c = Q.beatQuestTechChart(techOf(st, rank), id, tier, foe, false, { k, seed: k * 977 + D2 }), m = measure(c, id); total++;
+    const draft = T.fromRuntime(c.notes); thumbs++; for (const p of ['landscape', 'portrait']) for (const x of T.thumbCheck(draft, T.THUMB_PROFILES[p]).issues) if (x.kind === 'impossible') hard[`${st}|${D}|${id}|${k} ${x.why}`] = 1;
     if (m.bad) bads[m.bad] = (bads[m.bad] || 0) + 1;
     if (!foe) (cells[`${st}|${D}`] = cells[`${st}|${D}`] || []).push(m);
     if (!foe && HAB.includes(st)) (bySong[id] = bySong[id] || []).push({ ...m, D });
   }
 }
 ok('手の決まりを全部守る(同時は2つまで左右・同じ手95ms・長押しの間・地上と空中)', !Object.keys(bads).length, `${total}本${Object.keys(bads).length ? JSON.stringify(bads) : ''}`);
+ok('親指2本の物差しで「押せない」所が無い(横持ち・縦持ち。同じ手の叩き直し105ms・指の速さ)', !Object.keys(hard).length, `${thumbs}本${Object.keys(hard).length ? `・${Object.keys(hard).length}か所 ${Object.keys(hard).slice(0, 3).join(' / ')}` : ''}`);
 const spread = (key) => Math.max(...Object.values(cells).map((a) => sd(a.map((m) => m[key]))));
 const npsSd = Math.max(...Object.values(cells).map((a) => sd(a.map((m) => m.nps)) / mean(a.map((m) => m.nps)))), npsEdge = Math.max(...Object.values(cells).map((a) => { const v = mean(a.map((m) => m.nps)); return Math.max(...a.map((m) => Math.abs(m.nps / v - 1))); }));
 ok('曲・所が違っても、1秒の個数がそろう(標準偏差3%以下・端でも12%以内)', npsSd <= 0.03 && npsEdge <= 0.12, `最大 ${(npsSd * 100).toFixed(1)}%・端 ${(npsEdge * 100).toFixed(1)}%`);
@@ -74,8 +78,16 @@ ok('防ぐ譜面の長さは、ランク1〜5でなめらかに(60%→100%)', [1
   const mid = { ...boss, log: [{ k: 'ally' }], run: { seed: 9, step: 0 } }; Q.beatQuestSongLeave(); ok('途中で閉じて開き直した戦いは、ボスの曲へ戻らずくじから', Array.from({ length: 12 }, () => Q.beatQuestDraw(mid).songId).some((x) => x !== 'emerald_rush'));
   ok('「何もしない」「ためる」「EX」の後でも、最初の演奏はボスの曲', !Q.beatQuestPlayedYet({ log: [{ k: 'rest' }, { k: 'idle' }, { k: 'foe' }, { k: 'ex' }] }) && Q.beatQuestPlayedYet({ log: [{ k: 'foe' }] }));
   const min = { bossId: 'm', songId: 'rpg', tier: 2, foe: { kind: 'minion' }, log: [], run: { seed: 3, step: 0 } }; ok('手下戦は最初からくじ', new Set(Array.from({ length: 30 }, () => { Q.beatQuestSongLeave(); return Q.beatQuestDraw(min).songId; })).size > 8);
-  Q.beatQuestSongLeave(); clips.have.clear(); clips.fail = false; Q.beatQuestSongWarm(min); await Promise.resolve(); await Promise.resolve(); const good = Q.beatQuestSongTake(min); clips.fail = true; Q.beatQuestSongWarm(min); for (let i = 0; i < 5; i++) await Promise.resolve(); const again = Q.beatQuestSongTake(min);
+  Q.beatQuestSongQuit(); clips.have.clear(); clips.fail = false; Q.beatQuestSongWarm(min); await Promise.resolve(); await Promise.resolve(); const good = Q.beatQuestSongTake(min); clips.fail = true; Q.beatQuestSongWarm(min); for (let i = 0; i < 5; i++) await Promise.resolve(); const again = Q.beatQuestSongTake(min);
   ok('次が読めなかった時は、読めている所で続ける(並びは変わる)', again.songId === good.songId && again.k === good.k && again.seed !== good.seed);
+  // 次が読めない・遅い・上限(r1223-853 の後の直し)
+  const tick = async () => { for (let i = 0; i < 6; i++) await Promise.resolve(); }, turn = async () => { Q.beatQuestSongWarm(min); await tick(); const t = Q.beatQuestSongTake(min); min.log.push({ k: 'ally' }); return t; };
+  Q.beatQuestSongQuit(); clips.fail = false; min.log = []; for (let i = 0; i < 4; i++) await turn();
+  clips.slow = true; const crawl = []; for (let i = 0; i < 12; i++) { crawl.push(await turn()); } ok('次が間に合わない時も、覚えている別の曲へ替わる(同じ曲が続かない)', crawl.every((t, i) => !i || t.songId !== crawl[i - 1].songId) && crawl.every((t) => clips.parts.has(t.clip.id)), crawl.slice(0, 5).map((t) => t.songId).join('→'));
+  ok('その間も、持つ広げた音は2つまで', clips.have.size <= 2, `${clips.have.size}`); clips.slow = false;
+  Q.beatQuestSongQuit(); min.log = []; for (let i = 0; i < 3; i++) await turn(); const had = clips.parts.size; clips.fail = true; for (let i = 0; i < 8; i++) await turn(); clips.fail = false; for (let i = 0; i < 8; i++) await turn(); ok('取り寄せに失敗し続けた後でも、電波が戻れば新しい曲へ戻る', clips.parts.size > had + 3, `${had}→${clips.parts.size}`);
+  { let worst = 0, few = 99; for (let n = 0; n < 40; n++) { Q.beatQuestSongQuit(); min.log = []; const s = []; for (let i = 0; i < 60; i++) s.push((await turn()).songId); worst = Math.max(worst, clips.net); few = Math.min(few, new Set(s).size); if (s.some((x, i) => i && x === s[i - 1])) worst = 1e9; } ok('60回の長い戦いでも、新しく取り寄せるのは5.3MBまで・27曲とも流れる・同じ曲は続かない', worst <= 5.3e6 && few >= songs.length, `最大 ${(worst / 1e6).toFixed(1)}MB・いちばん少なくて ${few}曲`); }
+  Q.beatQuestSongLeave(); ok('戦いを離れても取り寄せた所は覚えていて、クエストを出たら捨てる', clips.parts.size > 0 && (Q.beatQuestSongQuit(), clips.parts.size === 0));
   clips.whole = 'audio/' + fileOf('rpg'); ok('途中だけを返さない置き場では、届いた1曲の中で所だけを変える', Array.from({ length: 8 }, () => Q.beatQuestDraw(min)).every((d) => d.songId === 'rpg')); clips.whole = null;
   const story = read(`${P}80-screen-rhythm-quest.jsx`), want = { 2: 'monster_hero', 3: 'emerald_rush', 6: 'glass_crown', 9: 'rebellion' };
   ok('社長が選んだボスの曲(第2・3・6・9話)', Object.entries(want).every(([no, s]) => new RegExp(`\\n  ${no}: Object\\.freeze\\(\\{[^\\n]*song: '${s}'`).test(story)));

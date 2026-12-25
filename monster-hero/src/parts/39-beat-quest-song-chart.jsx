@@ -61,7 +61,7 @@ const beatQuestSongSteps = (songId, k) => {
 // ── 叩く時刻を選ぶ。音の強い所・拍の頭をなるべく取りながら、回数はちょうど count、速い連打の重さは目標どおりにする ──
 //   くじで選んだ並びから始めて、1つずつ入れ替えて良くなる物だけを残す(決まった回数)。spans … 長押しの間 [[始め, 終わり], …](反対の手だけになる)
 const beatQuestPickSteps = (S, first, last, count, want, D, style, spans, rnd) => {
-  const m = last - first + 1, one = beatQuestDanAt('one', D), g = S.g;
+  const m = last - first + 1, one = Math.max(BEAT_QUEST_HAND_MS, beatQuestDanAt('one', D)), g = S.g;
   const quick = g < 85 ? [2, 2, 2, 3, 4, 5, 6] : [2, 3, 4, 5, 7, 8, 9], runMax = quick[Math.max(0, Math.min(6, Math.round(D)))]; // 続けてよい速い連打の数
   const top = count / BEAT_QUEST_CHART_MS * 1000 * (S.t[last] - S.t[first] < 3500 ? BEAT_QUEST_CHART_MS / (S.t[last] - S.t[first]) : 1) * 1.32; // 1秒の中の上限(固まりを作らない)
   const val = new Float32Array(m);
@@ -103,6 +103,8 @@ const beatQuestPickSteps = (S, first, last, count, want, D, style, spans, rnd) =
 
 // ── 1つ作る ──
 const beatQuestSide = (lane) => (lane < 3 ? 0 : 1);
+const BEAT_QUEST_HAND_MS = 106; // 同じ手で叩き直す・長押しを離して次を叩くまでの下限。親指2本の物差し(tools/mode/rhythm-hand-model.js の 105ms)に合わせた
+const beatQuestReach = (gap, lift) => (gap < (lift ? 205 : 135) ? 1 : 2); // その間に同じ手で動いてよいレーンの数(lift … 地上と空中を行き来する)
 const beatQuestChartOnce = (S, D, style, foe, lenMs, seed) => {
   const rnd = beatQuestRng(seed), g = S.g, first = BEAT_QUEST_STEP_LEAD;
   // 終わり: 決めた長さにいちばん近い8分。そこに音の出だしが無ければ、前後の1つで音のある所
@@ -136,7 +138,7 @@ const beatQuestChartOnce = (S, D, style, foe, lenMs, seed) => {
   }
   // 左右の手: 交互が基本。長押しの間は反対の手だけ
   const hands = [], lastT = [-1e9, -1e9], busy = [-1e9, -1e9]; let prev = rnd() < 0.5 ? 0 : 1;
-  const free = (s, x) => busy[s] <= x - 40 && x - lastT[s] >= 95;
+  const free = (s, x) => busy[s] <= x - BEAT_QUEST_HAND_MS && x - lastT[s] >= BEAT_QUEST_HAND_MS;
   let stair = null; const longSide = [];
   for (let i = 0; i < n; i++) {
     const L = longAt.get(ks[i]); let s;
@@ -157,9 +159,9 @@ const beatQuestChartOnce = (S, D, style, foe, lenMs, seed) => {
   if (airs > 0) {
     const sidesOf = (i) => { const h = hands[i]; return !h ? [] : h.length === 2 ? [0, 1] : [h[0]]; }, size = (i) => sidesOf(i).length, hold = (i) => longSide[i] !== undefined;
     let left = airs;
-    for (const room of [250, 220, 190, 165]) {
+    for (const [room, few] of [[250, 4], [250, 3], [250, 2], [220, 2], [250, 1], [220, 1], [190, 1], [165, 1]]) { // 行き来を減らす: まとまりの長い物から、間の空いた所へ
       for (let tryN = 0; tryN < 40 && left > 0; tryN++) {
-        const a = 1 + Math.floor(rnd() * (n - 1)), len = 1 + Math.floor(rnd() * 5), b = Math.min(n - 1, a + len - 1); let need = 0, ok = true;
+        const a = 1 + Math.floor(rnd() * (n - 1)), len = few + Math.floor(rnd() * (few > 1 ? 4 : 5)), b = Math.min(n - 1, a + len - 1); let need = 0, ok = true;
         for (let i = a; i <= b && ok; i++) { need += size(i); if (sky[i] || hold(i) || !hands[i]) ok = false; }
         if (!ok || need > left || !need) continue;
         for (const s of [0, 1]) {
@@ -181,7 +183,7 @@ const beatQuestChartOnce = (S, D, style, foe, lenMs, seed) => {
     c.sort((x, y) => y[1] - x[1]).slice(0, flicks).forEach(([v]) => flick.add(v));
   }
   // レーン: 音の高さ。同じ所を3回続けない。速い所は型の置き方
-  const notes = [], lastLane = [1, 4], same = [0, 0]; let zig = 0;
+  const notes = [], lastLane = [1, 4], same = [0, 0], handT = [-1e9, -1e9], handUp = [false, false]; let zig = 0;
   hands.forEach((h, i) => {
     if (!h) return; const k = ks[i], high = S.high[k] / 7, quick = (i > 0 && t[i] - t[i - 1] < 130) || (i < n - 1 && t[i + 1] - t[i] < 130);
     for (const s of h.length === 2 ? [0, 1] : [h[0]]) {
@@ -191,12 +193,13 @@ const beatQuestChartOnce = (S, D, style, foe, lenMs, seed) => {
         else if (quick && style.run === 'zig' && h.length !== 2) { lane = lo + (s === 0 ? [0, 1, 2, 1] : [0, 1, 2, 1])[zig >> 1 & 3]; zig++; }
         else { lane = lo + Math.max(0, Math.min(2, Math.round(high * 2 + (rnd() - 0.5) * 0.7))); if (lane === lastLane[s] && ++same[s] >= 2) { lane = lo + ((lane - lo + 1 + Math.floor(rnd() * 2)) % 3); same[s] = 0; } }
       }
-      if (lane !== lastLane[s]) same[s] = 0; lastLane[s] = lane;
+      const was = lastLane[s] - lo, reach = beatQuestReach(t[i] - handT[s], handUp[s] !== sky[i]); if (Math.abs(lane - lastLane[s]) > reach) lane = lastLane[s] + Math.sign(lane - lastLane[s]) * reach;
+      if (lane !== lastLane[s]) same[s] = 0; lastLane[s] = lane; handT[s] = longSide[i] === s ? S.t[longAt.get(k).k + longAt.get(k).len] : t[i]; handUp[s] = sky[i];
       const note = { type: 'TAP', timeMs: t[i], lane, subLane: lane * 2, subLaneWidth: 2 };
       if (longSide[i] === s) {
-        const L = longAt.get(k), end = S.t[L.k + L.len]; note.endTimeMs = end;
+        const L = longAt.get(k), end = S.t[L.k + L.len], near = reach < 2 ? was : null; note.endTimeMs = end;
         if (slides) { // スライド: 音の高さの動く向きへ
-          const up = S.high[Math.min(S.n - 1, L.k + L.len)] >= S.high[k], from = lo + (up ? 0 : 2), to = lo + (up ? 2 : 0), mid = D >= 3 ? [{ timeMs: Math.round((t[i] + end) / 2), lane: from, subLaneWidth: 2 }] : [];
+          const up = near !== null && near !== 1 ? near === 0 : S.high[Math.min(S.n - 1, L.k + L.len)] >= S.high[k], from = lo + (up ? 0 : 2), to = lo + (up ? 2 : 0), mid = D >= 3 ? [{ timeMs: Math.round((t[i] + end) / 2), lane: from, subLaneWidth: 2 }] : [];
           Object.assign(note, { type: 'SLIDE', lane: from, endLane: to, slidePoints: [{ timeMs: t[i], lane: from, subLaneWidth: 2 }, ...mid, { timeMs: end, lane: to, subLaneWidth: 2 }] }); delete note.subLane; lastLane[s] = to;
         } else note.type = 'HOLD';
       } else if (flick.has(i * 2 + s)) { note.type = 'FLICK'; note.flickDir = s === 0 ? 'left' : 'right'; note.subLane = s === 0 ? 1 + (lane - lo) : 6 + (lane - lo); note.subLaneWidth = 3; note.lane = Math.floor((note.subLane + 1) / 2); }

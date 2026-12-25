@@ -4509,7 +4509,7 @@ body:has([data-beat-quest-story-equip-compare],[data-beat-quest-weapon-window]) 
 // クエストの画面(戦い・地図・結果も含む)の外側。案内の部品を1つだけ重ねる
 const BeatQuestScreen = (props) => (
   <>
-    <BeatQuestScreenMain {...props} />
+    <BeatQuestScreenMain {...props} onBack={() => { beatQuestSongQuit(); props.onBack(); }} />
     <style>{BEAT_QUEST_COACH_CSS}{BEAT_QUEST_TRAVEL_CSS}</style>
     <BeatQuestCoach />
     {/* 最初の相棒を選ぶ画面(第1話の始まりの途中で出す・39-beat-quest-starter.jsx) */}

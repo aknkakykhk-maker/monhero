@@ -2055,8 +2055,19 @@ const Audio_ = (() => {
   const questClips = new Map(); // id → { spec, bytes?, buffer?, startSec }。持つのは多くて2つ(keepQuestClips で捨てる)
   const questHeads = new Map(); // 頭に印のある mp3 の、端末ごとの頭のずれ(url → 秒)。曲ごとに1回だけ測る
   let questWhole = null; // 途中だけを返さない所から丸ごと届いた曲 { url, bytes }。1曲だけ持ち、しばらくはこの曲の中で鳴らす
+  // 取り寄せた所は、縮めたままの形(1つ0.1〜0.4MB)で覚えておき、同じ所は取り直さない。周回・連戦でも使い回す。合わせて6MBまで(古い物から捨てる)
+  // questNet … この遠征で新しく取り寄せた量。上限をこえたら、くじは覚えている所からだけ引く(39-beat-quest-song-pick.jsx)。くじの27曲をひと回りする分(4.9MB)
+  const questKept = new Map(), QUEST_KEPT_MAX = 6 * 1048576, QUEST_NET_MAX = 4.85e6; let questNet = 0;
+  const questPartKey = (url, from) => `${url}|${from}`;
+  const keepQuestPart = (url, from, bytes) => {
+    questNet += bytes.byteLength; questKept.set(questPartKey(url, from), bytes);
+    let sum = 0; for (const b of questKept.values()) sum += b.byteLength;
+    for (const [k, b] of Array.from(questKept)) { if (sum <= QUEST_KEPT_MAX) break; sum -= b.byteLength; questKept.delete(k); }
+  };
+  const isQuestPartKept = (spec) => !!(spec && questKept.has(questPartKey(spec.url, spec.from)));
   const fetchAudioPart = async (url, from, to) => {
     if (questWhole && questWhole.url === url) return questWhole.bytes.slice(from, to);
+    const had = questKept.get(questPartKey(url, from)); if (had && had.byteLength === to - from) return had;
     // 事前ダウンロード済みなら、端末の中の物から切り出す(通信しない)
     try {
       if (typeof ASSET_CACHE !== 'undefined' && ASSET_CACHE.enabled && ASSET_CACHE.supported && AUDIO_CACHE_KEYS[url]) {
@@ -2074,7 +2085,7 @@ const Audio_ = (() => {
       const bytes = await readAudioBody(res, ac, alive, () => clearTimeout(timer));
       if (res.status !== 206) { questWhole = { url, bytes }; return bytes.slice(from, to); }
       if (bytes.byteLength !== to - from) throw new Error('audio part: wrong size');
-      return bytes;
+      keepQuestPart(url, from, bytes); return bytes;
     } finally { clearTimeout(timer); }
   };
   // 切り出した音の頭が、曲の何秒にあたるか。頭に印の無い mp3 は、どこから切り出しても同じ扱いなのでフレームの番号のまま。
@@ -2100,7 +2111,8 @@ const Audio_ = (() => {
       await c.opening; return !!c.buffer;
     } catch (e) { if (questClips.get(spec.id) === c && !c.buffer) questClips.delete(spec.id); return false; }
   };
-  const keepQuestClips = (ids) => { for (const id of Array.from(questClips.keys())) if (!ids.includes(id)) questClips.delete(id); if (!ids.length) questWhole = null; };
+  const keepQuestClips = (ids) => { for (const id of Array.from(questClips.keys())) if (!ids.includes(id)) questClips.delete(id); if (!ids.length) { questWhole = null; questNet = 0; } };
+  const dropQuestParts = () => { keepQuestClips([]); questKept.clear(); }; // クエストを出た・ふつうの演奏を始めた
   const hasQuestClip = (id) => !!(questClips.get(id) && questClips.get(id).buffer);
   // 用意した所を鳴らす。openLongSong と同じ形で返す(演奏の時計・止める・続けるは同じ道を通る)。所の終わりは、なめらかに小さくする
   const QUEST_CLIP_FADE_SEC = 1.4;
@@ -2163,7 +2175,7 @@ const Audio_ = (() => {
     // options.chunked … 長さ・端末によらず区切って鳴らす(ビートクエストの技の演奏。曲の短い区間しか使わない・2026-12-13)。
     //   すでに丸ごと広げてある曲はそれを使う(新しく広げないので増えない)
     const chunked=options?.chunked===true;
-    if(!options?.clip)keepQuestClips([]);
+    if(!options?.clip)dropQuestParts();
     if(!chunked)forcedSongBytes.clear(); // ふつうの演奏・試聴へ移ったら、区切って鳴らした曲の中身を手放す
     const track=resolveTrack(key); if(!track) return null;
     currentKey=null; ++bgmRequest; stopPreview(false); stopJingles(); stopOthers();
@@ -2523,7 +2535,7 @@ const Audio_ = (() => {
     MEM_HELD.add('音・効果音', () => sumOf(seBufferOrder));
     MEM_HELD.add('音・そのほか', () => { let all = 0; for (const b of buffers.values()) all += bufferBytes(b); return Math.max(0, all - sumOf(songBufferOrder) - sumOf(lightOrder) - sumOf(seBufferOrder)); });
     MEM_HELD.add('音・区切りの音', () => { let n = 0; for (const m of liveLongChunks) for (const c of m.values()) n += bufferBytes(c && c.buffer); return n; });
-    MEM_HELD.add('音・ビートクエストの使う所', () => { let n = questWhole ? questWhole.bytes.byteLength : 0; for (const c of questClips.values()) n += bufferBytes(c.buffer) + (c.bytes ? c.bytes.byteLength : 0); return n; });
+    MEM_HELD.add('音・ビートクエストの使う所', () => { let n = questWhole ? questWhole.bytes.byteLength : 0; for (const c of questClips.values()) n += bufferBytes(c.buffer) + (c.bytes ? c.bytes.byteLength : 0); for (const b of questKept.values()) n += b.byteLength; return n; });
     MEM_HELD.add('音・区切る曲の中身', () => {
       let n = 0;
       const seen = new Set();
@@ -3091,7 +3103,7 @@ const Audio_ = (() => {
     enabled,
     ambient: { kind: nvAmb.kind, clockOnClockBus: !!nvAmb.clockOnClockBus },
   });
-  return { prepareQuestClip, keepQuestClips, hasQuestClip, questClipStart: (id) => { const c = questClips.get(id); return c && c.buffer ? c.startSec : null; }, questWholeSong: () => (questWhole ? questWhole.url : null), setBgmScene, setAmbientUnder, primeBGM, releaseSE, playSeFileAt, nvAmbient, playBeatQuestPrologueVocal, nvSynthOut, setNovelVolume, novelOutLevels, nvMeter, novelVolume: () => (nvVol ? { ...nvVol } : null), currentBgmKey: () => currentKey, previewingKey: () => previewKey, audioUrl: audioUrlWithKey, isBackgroundSeQuiet, uiBusSeList: () => [...UI_BUS_SE], setVideoHold, setToolHold, isToolHold, videoGain, setStoryEndFade, setStoryOpenFade, playSeFile, fgPlaySeFile, preloadSE, playBGM, fadeToBGM, fadeOutBGM, stopBGM, setBgmOnce, startRhythmTrack, previewBGM, stopPreview, setEnabled, isEnabled, setSeVolume, setUiSeVolume, uiSeVolume, uiTap, uiSeState, setBgmVolume, unlock, resumeIfNeeded, setPageHidden, preloadBGM, prepareBGM, prepareSE, playJingle, ensurePlaying, isContextRunning, diagnose, heldAudioMB, playTestTone, repair, se, fgSe, setBackgroundSeQuiet };
+  return { prepareQuestClip, keepQuestClips, dropQuestParts, hasQuestClip, isQuestPartKept, isQuestNetFull: () => questNet >= QUEST_NET_MAX, questClipStart: (id) => { const c = questClips.get(id); return c && c.buffer ? c.startSec : null; }, questWholeSong: () => (questWhole ? questWhole.url : null), setBgmScene, setAmbientUnder, primeBGM, releaseSE, playSeFileAt, nvAmbient, playBeatQuestPrologueVocal, nvSynthOut, setNovelVolume, novelOutLevels, nvMeter, novelVolume: () => (nvVol ? { ...nvVol } : null), currentBgmKey: () => currentKey, previewingKey: () => previewKey, audioUrl: audioUrlWithKey, isBackgroundSeQuiet, uiBusSeList: () => [...UI_BUS_SE], setVideoHold, setToolHold, isToolHold, videoGain, setStoryEndFade, setStoryOpenFade, playSeFile, fgPlaySeFile, preloadSE, playBGM, fadeToBGM, fadeOutBGM, stopBGM, setBgmOnce, startRhythmTrack, previewBGM, stopPreview, setEnabled, isEnabled, setSeVolume, setUiSeVolume, uiSeVolume, uiTap, uiSeState, setBgmVolume, unlock, resumeIfNeeded, setPageHidden, preloadBGM, prepareBGM, prepareSE, playJingle, ensurePlaying, isContextRunning, diagnose, heldAudioMB, playTestTone, repair, se, fgSe, setBackgroundSeQuiet };
 })();
 
 // 押したボタンの種類(Audio_.uiTap に渡す名前)。画面ごとに書かず、ここ1か所で見分ける。

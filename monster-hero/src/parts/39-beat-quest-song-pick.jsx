@@ -12,20 +12,29 @@ const BEAT_QUEST_DRAW = { key: '', used: [], last: '', lastAt: '', next: null, s
 const beatQuestDrawKey = (b) => (b ? `${b.bossId}|${b.songId}|${b.run ? `${b.run.seed}|${b.run.step}` : ''}` : '');
 // 演奏をした記録があるか(ガッツをためる・何もしない・EX は演奏なし。「何もしない」の番の敵の攻撃は、すぐ前に idle が残る)
 const beatQuestPlayedYet = (b) => (b && Array.isArray(b.log) ? b.log : []).some((l, i, a) => l && (l.k === 'ally' || l.k === 'heal' || (l.k === 'foe' && !(a[i - 1] && a[i - 1].k === 'idle'))));
-const beatQuestDraw = (b, rnd = Math.random) => {
+// もう取り寄せてある所(曲 → 何番目の所か、の並び)。14-audio.jsx が縮めたままの形で覚えている
+const beatQuestKeptSecs = () => {
+  const out = {}; if (typeof Audio_ !== 'object' || !Audio_ || typeof Audio_.isQuestPartKept !== 'function') return out;
+  for (const id of BEAT_QUEST_SONG_POOL) { const ks = beatQuestSongSecs(id).map((_, k) => k).filter((k) => Audio_.isQuestPartKept(beatQuestClipOf(id, k))); if (ks.length) out[id] = ks; }
+  return out;
+};
+// thrift … 取り寄せに失敗した後。覚えている所から引く(1回の遠征で取り寄せた量が上限をこえた時も同じ)。直前と違う曲が無ければ、ふつうに引く
+const beatQuestDraw = (b, rnd = Math.random, thrift = false) => {
   const S = BEAT_QUEST_DRAW, key = beatQuestDrawKey(b); if (S.key !== key) { S.key = key; S.used = []; }
   // 置き場が「途中だけ」を返してくれない端末では、丸ごと届いた1曲の中で、流れる所だけを変える
   const whole = typeof Audio_ === 'object' && Audio_ && typeof Audio_.questWholeSong === 'function' ? BEAT_QUEST_SONG_POOL.find((id) => beatQuestSongFile(id) === Audio_.questWholeSong()) : null;
   const boss = b && b.foe && b.foe.kind === 'boss' && !S.used.length && !beatQuestPlayedYet(b) && BEAT_QUEST_SONG_POOL.includes(b.songId) ? b.songId : null;
-  let songId = boss || whole;
+  let songId = boss || whole, ks = null;
   if (!songId) {
-    let list = BEAT_QUEST_SONG_POOL.filter((id) => id !== S.last && !S.used.includes(id));
-    if (!list.length) { S.used = []; list = BEAT_QUEST_SONG_POOL.filter((id) => id !== S.last); }
-    songId = list[Math.floor(rnd() * list.length)];
+    const kept = thrift || (typeof Audio_ === 'object' && Audio_ && typeof Audio_.isQuestNetFull === 'function' && Audio_.isQuestNetFull()) ? beatQuestKeptSecs() : {};
+    const near = Object.keys(kept), pool = near.some((id) => id !== S.last) ? near : BEAT_QUEST_SONG_POOL;
+    let list = pool.filter((id) => id !== S.last && !S.used.includes(id));
+    if (!list.length) { S.used = []; list = pool.filter((id) => id !== S.last); }
+    songId = list[Math.floor(rnd() * list.length)]; if (pool === near) ks = kept[songId];
   }
   // 難しい段は叩く数が多いので、2か所引いて出だしの多い方
-  const secs = beatQuestSongSecs(songId), one = () => Math.floor(rnd() * secs.length), rich = (k) => Array.from(secs[k][5]).filter((c) => BEAT_QUEST_STEP_CH.indexOf(c) >= 8).length;
-  let k = one(); if (`${songId}#${k}` === S.lastAt) k = (k + 1) % secs.length; if (b && b.tier >= 4) { const z = one(); if (`${songId}#${z}` !== S.lastAt && rich(z) > rich(k)) k = z; }
+  const secs = beatQuestSongSecs(songId), all = ks || secs.map((_, i) => i), one = () => all[Math.floor(rnd() * all.length)], rich = (k) => Array.from(secs[k][5]).filter((c) => BEAT_QUEST_STEP_CH.indexOf(c) >= 8).length;
+  let k = one(); if (`${songId}#${k}` === S.lastAt) k = all[(all.indexOf(k) + 1) % all.length]; if (b && b.tier >= 4) { const z = one(); if (`${songId}#${z}` !== S.lastAt && rich(z) > rich(k)) k = z; }
   return { key, songId, k, seed: Math.floor(rnd() * 4294967296) >>> 0 };
 };
 const beatQuestSongTrack = (songId) => {
@@ -45,7 +54,7 @@ const beatQuestSongWarm = (b, quiet = false) => {
   const S = BEAT_QUEST_DRAW, key = beatQuestDrawKey(b);
   if (!S.next || S.next.key !== key || S.next.state === 'bad') {
     const tries = S.next && S.next.key === key ? S.next.tries + 1 : 0; if (tries > 2) return; // 電波が無い時に、取りに行き続けない
-    const t = beatQuestDraw(b); S.next = { ...t, tries, state: 'wait', clip: beatQuestClipOf(t.songId, t.k) };
+    const t = beatQuestDraw(b, Math.random, tries > 0); S.next = { ...t, tries, state: 'wait', clip: beatQuestClipOf(t.songId, t.k) };
   }
   const n = S.next; if (n.state === 'ok' || (quiet && n.asked) || !n.clip) return;
   n.asked = true;
@@ -56,17 +65,24 @@ const beatQuestSongWarm = (b, quiet = false) => {
     n.state = 'ok'; if (S.spare) S.spare = null; Audio_.keepQuestClips([n.clip.id]); // 次が読めたら、前の音は捨てる
   });
 };
-// 演奏へ持っていく1つ。読めていれば次の1つ、まだなら前に読めた所(並びは変える)、どちらも無ければ次の1つを読み終わるまで待つ(演奏の部品が待つ)
+// 演奏へ持っていく1つ。読めていれば次の1つ、まだなら覚えている別の曲(広げるだけなので待たない)、それも無ければ前に読めた所(並びは変える)、どれも無ければ次の1つを読み終わるまで待つ(演奏の部品が待つ)
 const beatQuestSongTake = (b) => {
   const S = BEAT_QUEST_DRAW, key = beatQuestDrawKey(b), has = (t) => !!(t && t.clip && typeof Audio_ === 'object' && Audio_ && typeof Audio_.hasQuestClip === 'function' && Audio_.hasQuestClip(t.clip.id));
   let t = S.next && S.next.key === key ? S.next : null;
-  if (!has(t) && has(S.spare)) t = { ...S.spare, key, seed: Math.floor(Math.random() * 4294967296) >>> 0 }; // 次の1つ(S.next)は、読み込みを続けたまま残す
+  const seed = () => Math.floor(Math.random() * 4294967296) >>> 0, others = has(t) ? [] : Object.entries(beatQuestKeptSecs()).filter(([id]) => id !== S.last && !(t && t.songId === id));
+  if (others.length) {
+    const [songId, ks] = others[Math.floor(Math.random() * others.length)], k = ks[Math.floor(Math.random() * ks.length)], next = S.next;
+    t = { key, songId, k, seed: seed(), clip: beatQuestClipOf(songId, k) }; Audio_.keepQuestClips([t.clip.id, ...(next && next.clip ? [next.clip.id] : [])]); // 広げた音をためない
+  } else if (!has(t) && has(S.spare)) t = { ...S.spare, key, seed: seed() }; // どちらの時も、次の1つ(S.next)は、読み込みを続けたまま残す
   else { if (!t) { const d = beatQuestDraw(b); t = { ...d, clip: beatQuestClipOf(d.songId, d.k) }; } S.next = null; }
+  if (S.next && S.next.state === 'bad') S.next = null; // だめだった1つは忘れて、次の番にまた取りに行く(電波が戻れば、くじに戻る)
   S.spare = t; S.last = t.songId; S.lastAt = `${t.songId}#${t.k}`; if (S.key !== key) { S.key = key; S.used = []; } if (!S.used.includes(t.songId)) S.used.push(t.songId);
   return t;
 };
-// 戦いを離れた: 持っている音を捨てる
+// 戦いを離れた: 広げた音を捨てる(取り寄せた物は、周回・連戦で使い回すので覚えたまま)
 const beatQuestSongLeave = () => { Object.assign(BEAT_QUEST_DRAW, { key: '', used: [], next: null, spare: null }); if (typeof Audio_ === 'object' && Audio_ && typeof Audio_.keepQuestClips === 'function') Audio_.keepQuestClips([]); };
+// 「戻る」でクエストを出た: 取り寄せた物も捨てる(戦いの途中で閉じた時も)。クエストの画面は演奏のたびに一度外れるので、画面が外れた時に呼んではいけない
+const beatQuestSongQuit = () => { beatQuestSongLeave(); if (typeof Audio_ === 'object' && Audio_ && typeof Audio_.dropQuestParts === 'function') Audio_.dropQuestParts(); };
 
 // 演奏画面へ渡す「曲」(その技の短い譜面だけを持つ)。atMs から鳴らし、playDurationMs で終わる
 // short … 削られた敵の技(②)。頭から6割の長さ / plain … 物語・修行の戦い(技ランク1を素直な流れにする)。今週のボスは偽
