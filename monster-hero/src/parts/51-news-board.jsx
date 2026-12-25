@@ -192,7 +192,9 @@ const NEWS_CSS = `
 .mh-changelog-tabs.mh-changelog-tabs.has-new{grid-template-columns:minmax(0,.8fr) minmax(0,1fr) minmax(0,1fr) minmax(0,1.15fr)}
 /* 横は左の列が低いので、4つのタブを2つずつ2段にする。数は角に付ける */
 @media(orientation:landscape){.mh-changelog-tabs.mh-changelog-tabs.has-new{grid-template-columns:minmax(0,.88fr) minmax(0,1.12fr);gap:10px 6px;margin-inline:8px}.has-new.mh-changelog-tabs.mh-changelog-tabs button{position:relative;padding:0 2px}.has-new.mh-changelog-tabs.mh-changelog-tabs .mh-unread-badge{position:absolute;right:-4px;top:-8px}.has-new.mh-changelog-tabs.mh-changelog-tabs .active .mh-unread-badge{top:-11px}}
-@media(max-width:359px){.has-new.mh-changelog-tabs.mh-changelog-tabs .mh-unread-badge{top:-8px;right:-4px}.has-new.mh-changelog-tabs.mh-changelog-tabs .active .mh-unread-badge{top:-11px}}
+/* 狭い縦と、99件を超えた時(「99+」が字の横に入らない)も、数は角に付ける */
+@media(max-width:389px){.has-new.mh-changelog-tabs.mh-changelog-tabs button{position:relative}.has-new.mh-changelog-tabs.mh-changelog-tabs .mh-unread-badge{position:absolute;top:-8px;right:-4px}.has-new.mh-changelog-tabs.mh-changelog-tabs .active .mh-unread-badge{top:-11px}}
+.has-many.mh-changelog-tabs.mh-changelog-tabs button{position:relative}.has-many.mh-changelog-tabs.mh-changelog-tabs .mh-unread-badge{position:absolute;top:-8px;right:-4px}.has-many.mh-changelog-tabs.mh-changelog-tabs .active .mh-unread-badge{top:-11px}
 .mhn-end{margin:14px 0 6px;text-align:center;font-size:11px;color:#a9b8ad}
 /* 見出しの帯に掲示板の絵をのせる(絵だけの帯をなくし、知らせが見える所を広げる) */
 .mh-dialog-head.mhn-head{position:relative;overflow:hidden}

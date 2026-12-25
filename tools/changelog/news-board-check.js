@@ -17,7 +17,7 @@ const args = process.argv.slice(2);
 const val = (n, d) => { const i = args.indexOf(n); return i >= 0 ? args[i + 1] : d; };
 const OLD = args.includes('--old'), SHOTS = val('--shots', ''), OUT = path.resolve(SHOTS || path.join(ROOT, 'tools/out/news-board'));
 process.env.SHOT_DSF = val('--dsf', '1');
-const SIZE = { 390: [390, 844], 320: [320, 568], 844: [844, 390], 568: [568, 320], few: [390, 844], new3: [390, 844], minor: [390, 844], many: [390, 844], unpin: [390, 844] };
+const SIZE = { 390: [390, 844], 320: [320, 568], 844: [844, 390], 568: [568, 320], few: [390, 844], new3: [390, 844], 360: [360, 640], minor: [390, 844], many: [390, 844], unpin: [390, 844] };
 // 細かい直しの印(minor:true)を付けて配る題(minor の回だけ。本物のデータは変えない。本物に付いている印は、この回だけ外して数をそろえる)。3つは新しい所、1つは過去の日
 const MINOR_TITLES = ['タクティクスバトルの敵の絵が、くっきり見えるようになりました', 'モンヒロビートを続けて遊ぶときのメモリと「月蝕」の描画を軽くしました', 'まとめてダウンロードする量が、約104MB少なくなりました', '図鑑・曲の鑑賞画面・音の動作を軽くしました'];
 const LAST_SEEN = '2026-12-19 23:10', FEW_KINDS = ['content', 'update', 'update']; // たまった人。この時刻までのお知らせは見た人、として開く(昔の既読の形で入れて、読み替えも一緒に通す)
@@ -62,8 +62,9 @@ async function run(tag, port) {
   // 「NEW」のタブ(2026-12-26 r1223-864)。見終わったら、開いた物の印を戻して、下の確かめの数を変えない
   const newTab = async () => {
     const kept = await p.evaluate(() => localStorage.getItem('mh_changelog_read_v1'));
-    const look = () => p.evaluate(() => { const b = document.querySelector('[data-news-board="new"]'), items = [...b.querySelectorAll('[data-news-item]')], em = document.querySelector('[data-changelog-new-unread]'), open = b.querySelector('[data-changelog-open="1"]'), l = document.querySelector('[data-changelog-list]').getBoundingClientRect();
-      const texts = [...document.querySelectorAll('.mh-changelog-tabs button')].map(x => { const t = document.createRange(); t.selectNodeContents(x.childNodes[0]); const q = t.getBoundingClientRect(), r = x.getBoundingClientRect(), e = x.querySelector('em')?.getBoundingClientRect(); return q.left >= r.left && q.right <= r.right && r.height >= 44 && r.width >= 44 && !(e && e.left < q.right - 0.5 && e.bottom > q.top + 4); });
+    const look = () => p.evaluate(() => { const badgeFits = (x) => { const m = x.querySelector('em'); if (!m) return true; const t = document.createRange(); t.selectNodeContents(m); const q = t.getBoundingClientRect(), r = m.getBoundingClientRect(); return q.left >= r.left && q.right <= r.right; }; // 「99+」が赤い丸からはみ出さない
+      const b = document.querySelector('[data-news-board="new"]'), items = [...b.querySelectorAll('[data-news-item]')], em = document.querySelector('[data-changelog-new-unread]'), open = b.querySelector('[data-changelog-open="1"]'), l = document.querySelector('[data-changelog-list]').getBoundingClientRect();
+      const texts = [...document.querySelectorAll('.mh-changelog-tabs button')].map(x => { const t = document.createRange(); t.selectNodeContents(x.childNodes[0]); const q = t.getBoundingClientRect(), r = x.getBoundingClientRect(), e = x.querySelector('em')?.getBoundingClientRect(); return q.left >= r.left && q.right <= r.right && r.height >= 44 && r.width >= 44 && !(e && e.left < q.right - 0.5 && e.bottom > q.top + 4) && badgeFits(x); });
       return { first: document.querySelector('.mh-changelog-tabs button').innerText.includes('NEW'), ids: items.map(e => e.dataset.newsId).join(), marks: items.filter(e => e.querySelector('.mhn-new')).length, done: items.filter(e => e.querySelector('.mhn-done') && e.dataset.newsItem === 'read').map(e => e.dataset.newsId), from: items.every(e => e.querySelector('[data-news-from]')?.textContent), left: +document.querySelector('[data-news-left]').dataset.newsLeft, num: em ? +em.dataset.changelogNewUnread : 0,
         sum: [...document.querySelectorAll('[data-changelog-tab-unread],[data-changelog-event-unread]')].reduce((a, e) => a + +(e.dataset.changelogTabUnread || e.dataset.changelogEventUnread), 0), open: open && open.dataset.newsId, top: open && Math.round(open.getBoundingClientRect().top - l.top), tabs: texts.every(Boolean) }; });
     const a = await look(); await shot('0-new'); await measure('NEW のタブ');
@@ -99,7 +100,7 @@ async function run(tag, port) {
     if (!(await shown())) { await p.screenshot({ path: path.join(OUT, `_stop-${tag}.png`) }); check(`${tag} お知らせを開ける`, false); return; }
     await p.setViewportSize({ width: w, height: h }); await p.waitForTimeout(700);
     if (!OLD && !args.includes('--weight')) { if (tag === 'many') { const t = await p.locator('[data-changelog-new-unread]').innerText(), n = await p.locator('[data-news-item]').count(); check('many 「NEW」のタブも 99+ で止める・はじめに描くのは一部だけ', t === '99+' && n > 0 && n <= 60, `${t}・${n}件`); await shot('0-new'); }
-      if (['390', '320', '844', '568', 'new3'].includes(tag)) await newTab(); // ほかの回はお知らせを差しかえていて、読み直すと元へ戻るので見ない
+      if (['390', '320', '360', '844', '568', 'new3'].includes(tag)) await newTab(); // ほかの回はお知らせを差しかえていて、読み直すと元へ戻るので見ない
       if (tag === 'new3') { check('new3 JSのエラーが無い', !errs.length, errs.slice(0, 2).join(' / ')); return; }
       await tab('更新情報'); }
     const first = await p.evaluate(() => ({ nodes: document.querySelectorAll('[data-changelog-list] *').length, imgs: document.querySelectorAll('[data-changelog-list] img').length, board: document.querySelectorAll('[data-news-board]').length }));
@@ -232,6 +233,6 @@ async function run(tag, port) {
     res.writeHead(200, { 'Content-Type': MIME[path.extname(f).toLowerCase()] || 'application/octet-stream' }); fs.createReadStream(f).pipe(res);
   });
   await new Promise(r => server.listen(0, r));
-  await Promise.all(val('--sizes', '390,320,844,568,few,new3,minor,many,unpin').split(',').map(t => run(t, server.address().port)));
+  await Promise.all(val('--sizes', '390,320,360,844,568,few,new3,minor,many,unpin').split(',').map(t => run(t, server.address().port)));
   server.close(); console.log(bad ? `NG ${bad}件` : 'OK 全部通りました'); process.exit(bad ? 1 : 0);
 })();
