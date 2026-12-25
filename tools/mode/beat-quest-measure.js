@@ -25,7 +25,7 @@ const Q = vm.runInNewContext([
     'tacticsHateNum', 'tacticsHateProfile', 'tacticsHateGainLevel', 'tacticsHateStartOf', 'tacticsHateWeightMult',
   ]),
   part('39-beat-quest-starter').split('// ── 相棒を選ぶ画面')[0], part('39-beat-quest'),
-  part('39-beat-quest-turn'), part('39-beat-quest-weapon'), part('39-beat-quest-arm'), part('39-beat-quest-farm'), part('39-beat-quest-arm-can'), part('39-beat-quest-auto'), part('39-beat-quest-rush'), part('39-beat-quest-ex'), part('39-beat-quest-talent'), part('39-beat-quest-combo'), part('39-beat-gear-common'),
+  part('39-beat-quest-song-beats'), part('39-beat-quest-song-chart'), part('39-beat-quest-turn'), part('39-beat-quest-song-pick'), part('39-beat-quest-weapon'), part('39-beat-quest-arm'), part('39-beat-quest-farm'), part('39-beat-quest-arm-can'), part('39-beat-quest-auto'), part('39-beat-quest-rush'), part('39-beat-quest-ex'), part('39-beat-quest-talent'), part('39-beat-quest-combo'), part('39-beat-gear-common'),
   defs(part('80-screen-rhythm-quest'), [
     'BEAT_QUEST_STORY_FOES', 'BEAT_QUEST_STORY_BALANCE', 'beatQuestStoryBossBaseOf', 'beatQuestStoryBossOf', 'BEAT_QUEST_TIER_DIFF', 'BEAT_QUEST_RANK_MUL', 'beatQuestRankScore',
     'beatQuestNoGear', 'beatQuestEquipOf', 'BEAT_QUEST_TRAIN_SPOTS', 'beatQuestTrainPlan',

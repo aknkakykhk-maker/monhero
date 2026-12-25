@@ -340,23 +340,14 @@ const HANDS = ([from, notesIn]) => {
         }
         await page.evaluate(() => { const e = document.querySelector('[data-beat-quest-guard-pick]'); if (e) e.click(); }); await page.waitForTimeout(200);
       }
-      // 払う向き(flickDir)は読み取り口 rhythmNotes の控えに無いので、技の譜面から補う(向きのあるフリックを上へ払って MISS にしない)
-      const dirs = await page.evaluate(() => {
-        const st = BEAT_QUEST_STORE.get().battle; const now = beatQuestTurnNow(st); if (!now) return [];
-        let tech = null, foe = now.who === 'foe';
-        if (foe) tech = beatQuestFoeTechNow(st);
-        else { const m = st.members[now.i]; const g = Number.isFinite(m.guts) ? m.guts : BEAT_QUEST_GUTS_MAX; tech = m.techs.map((id) => beatQuestTechById(m.sp, id)).find((t) => t && beatQuestTechCost(t) <= g) || null; }
-        const ts = tech ? beatQuestTechSong(tech, { songId: st.songId }, st.tier, foe, 'HARD', !!(foe && st.foe.drained)) : null;
-        return ts ? ts.chart.notes.filter((n) => n.flickDir).map((n) => [n.timeMs, n.subLane, n.flickDir]) : [];
-      }).catch(() => []);
       // 撮影では曲を丸ごと鳴らす(#9880 のビートクエストの区切り鳴らしは、曲の時計を止めて進める撮り方と噛み合わず MISS が出る。ゲームの音の道は変えない)
-      await page.evaluate(() => { if (!Audio_.__shotWhole) { const o = Audio_.startRhythmTrack; Audio_.startRhythmTrack = (k, v, opt) => o(k, v, { ...(opt || {}), chunked: false }); Audio_.__shotWhole = true; } window.__mhSong = null; (document.querySelector('[data-beat-quest-attack]') || document.querySelector('[data-beat-quest-guard]')).click(); });
+      await page.evaluate(() => { if (!Audio_.__shotWhole) { const o = Audio_.startRhythmTrack; Audio_.startRhythmTrack = (k, v, opt) => o(k, v, { ...(opt || {}), chunked: false, clip: null }); Audio_.__shotWhole = true; } window.__mhSong = null; (document.querySelector('[data-beat-quest-attack]') || document.querySelector('[data-beat-quest-guard]')).click(); });
       await page.waitForSelector('[data-rhythm-play-area]', { timeout: 30000 });
       // ボスの曲は区間から鳴る(seek)。鳴り始めた区間の頭で曲の時計を止める
       await page.waitForFunction(() => window.__mhSongReady() && window.__mhSong.offset > 0, null, { timeout: 60000, polling: 50 });
       const info = await page.evaluate(() => { const s = window.__mhSong; const q = (window.__mhTestHooks && window.__mhTestHooks.rhythmNotes ? window.__mhTestHooks.rhythmNotes() : []); return { offset: s.offset, notes: q.map((n) => JSON.parse(JSON.stringify(n))) }; });
       { // 音はその戦いの曲(手下戦はゲームにある戦いの曲・ボス戦はボスの曲)
-        const src = await page.evaluate(() => { const st = BEAT_QUEST_STORE.get().battle; const id = (st && st.songId) || beatQuestTurnWeeklyBoss().songId; const song = RHYTHM_SONGS.find((x) => x.songId === id); const g = BEAT_QUEST_SONG_GRID[id]; const tid = song ? song.bgmTrackId : g && g.bgm; const t = tid && typeof BGM_TRACK_BY_ID !== 'undefined' ? BGM_TRACK_BY_ID[tid] : null; return t && t.src ? String(t.src) : ''; });
+        const src = await page.evaluate(() => { const st = BEAT_QUEST_STORE.get().battle; const id = BEAT_QUEST_DRAW.last || (st && st.songId) || beatQuestTurnWeeklyBoss().songId; /* 曲は毎回くじ(r1223-853) */ const song = RHYTHM_SONGS.find((x) => x.songId === id); const g = BEAT_QUEST_SONG_GRID[id]; const tid = song ? song.bgmTrackId : g && g.bgm; const t = tid && typeof BGM_TRACK_BY_ID !== 'undefined' ? BGM_TRACK_BY_ID[tid] : null; return t && t.src ? String(t.src) : ''; });
         if (path.join(ROOT, 'monster-hero', src) !== audioFile) console.log(`  曲: ${src}`);
         audioFile = path.join(ROOT, 'monster-hero', src);
       }
@@ -364,7 +355,7 @@ const HANDS = ([from, notesIn]) => {
       await page.evaluate((sec) => window.__mhFreezeSong(sec), from);
       await page.waitForTimeout(500);
       await page.closeOverlays();
-      for (const n of info.notes) { const d = dirs.find(([t, sub]) => Math.abs(t - n.timeMs) < 2 && sub === n.subLane); if (d) { n.flickDir = d[2]; n.type = 'FLICK'; } }
+      for (const n of info.notes) if (n.type === 'FLICK') n.flickDir = n.lane < 3 ? 'left' : 'right'; // 払う向きは読み取り口の控えに無い。技の譜面は、左の側は左・右の側は右
       await page.evaluate(HANDS, [from, info.notes]);
       const cdp = await page.context().newCDPSession(page);
       const advance = (ms) => new Promise((res) => { const t = setTimeout(res, 5000); cdp.once('Emulation.virtualTimeBudgetExpired', () => { clearTimeout(t); res(); }); cdp.send('Emulation.setVirtualTimePolicy', { policy: 'advance', budget: ms }).catch(() => {}); }); // 演奏が終わって画面が替わると知らせが来ないことがあるので、5秒で諦める
