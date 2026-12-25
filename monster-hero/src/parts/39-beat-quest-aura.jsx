@@ -239,7 +239,7 @@ const beatQuestAuraOf = (list, short = false, risen = '', hue = '', lag = 0) => 
     cam(cm, V0) {
       const V = view(V0); if (!V.hit || V.fin || (lag && V0.q < 0) /* 遅らせる技は、当てる前に味方へ寄らない(敵が画面の外へ出る) */) return; const p = cm.p, q = V.q, X = lead, k = q - (X.crack || X.at), out = 1 - msxEz(msxPr(q, X.end - 260, 260));
       if (X.team) { const A = [V.sd, ...V.mates].map((m) => V.at(m)), x = A.reduce((s, o) => s + o.x, 0) / A.length, u = msxEz(msxPr(q, -140, 300)) * out, z = (X.near || 1.16) + 0.1 * msxO3(k / 70) * (1 - msxEz(msxPr(k, 160, 400))); p[0] = msxLp(p[0], z, u); p[1] = msxLp(p[1], x + 14, u); p[2] = msxLp(p[2], V.G - A[0].h * 0.75, u); }
-      else { const o = V.at(V.od), u = msxEz(msxPr(q, 0, 140)) * out, z = 1.16 + 0.13 * msxO3(k / 60) * (1 - msxEz(msxPr(k, 180, 400))); p[0] = msxLp(p[0], z, u); p[1] = msxLp(p[1], o.x - 10, u); p[2] = msxLp(p[2], V.G - o.h * 0.6, u); }
+      else { const o = V.at(V.od), u = msxEz(msxPr(q, 0, 140)) * out, z = 1.16 + 0.13 * msxO3(k / 60) * (1 - msxEz(msxPr(k, 180, 400))); let zz = z, x = o.x - 10; if (lag) { /* 武器を持って横に立っている攻め手も、半分で切らずに全部入れる */ const a = V.at(V.sd), s = Math.sign(o.x - a.x) || 1, e = [a.x - s * a.w * 0.75, o.x + s * o.w * 0.55], lo = Math.min(...e), hi = Math.max(...e); zz = Math.max(1, Math.min(z, V.W / (hi - lo))); const w = V.W / 2 / zz; x = hi - lo > w * 2 ? (lo + hi) / 2 : Math.max(hi - w, Math.min(lo + w, x)); } p[0] = msxLp(p[0], zz, u); p[1] = msxLp(p[1], x, u); p[2] = msxLp(p[2], V.G - o.h * 0.6, u); }
       cm.sh = Math.max(X.team ? cm.sh * 0.5 : cm.sh, (X.shake || (X.team ? 9 : 15)) * msxDec(k, 0, 300));
     },
     // 効果を遅らせる技(lag)は、当てる間は後ろの仲間を消して、だれの技かをはっきり見せる。味方へ寄る時に戻す
