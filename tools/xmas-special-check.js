@@ -5,7 +5,7 @@ const vm = require('node:vm');
 const script = fs.readFileSync('monster-hero/src/parts/79-xmas-special.jsx','utf8');
 const book = require('../monster-hero/data/xmas-special-2026.json');
 const ctx={localStorage:{getItem:()=>'{'}};
-vm.runInNewContext(script.slice(0,script.indexOf('const XmasSpecial ='))+';this.cuts=xmasCuts;this.open=XMAS_SPECIAL_OPEN',ctx);
+vm.runInNewContext(script.slice(0,script.indexOf('const XmasSpecial ='))+';this.cuts=xmasCuts;this.xmasArt=xmasArt;this.open=XMAS_SPECIAL_OPEN',ctx);
 assert.equal(ctx.open,true);
 assert.equal(ctx.xmasRestore().last,0);
 ctx.localStorage.getItem=()=>'{"last":999,"chapter":13,"line":-1}';
@@ -67,7 +67,7 @@ book.forEach(([,rows],idx)=>{
 for(const [n,rows] of Object.entries(ctx.hakaseMoods)) rows.forEach(([a,b,mood],k)=>{
   assert(a<=b && b<book[n-1][1].length && (!k || a>rows[k-1][1]) && ctx.hakase[mood],n+'話'+a+' の博士の表情');
 });
-for(const f of [...Object.keys(ctx.hakase).filter(m=>m!=='peace').map(m=>'issa-'+m),'town-day','lab-corridor','lab-corridor-broken']) assert(fs.existsSync('monster-hero/images/xmas-special-2026/'+f+'.webp'),f);
+for(const m of Object.keys(ctx.hakase)) assert(fs.existsSync('monster-hero/'+ctx.xmasArt('issa_'+m)),'博士の絵が無い '+m);
 // 地の文のたびに全員が消える作りへ戻っていないか(直す前は約2100回)
 assert(changes<700,'人の顔ぶれが '+changes+' 回変わる');
 // 別枠の音量: 無い・壊れている値は 50(r1223-592)

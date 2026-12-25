@@ -56,6 +56,11 @@ const xmasArtFiles = {
   g14: 'images/xmas-special-2026/g14.webp',
   halo: 'images/xmas-special-2026/halo.webp',
   joy: 'images/xmas-special-2026/joy.webp',
+  issa_serious: 'images/xmas-special-2026/issa-serious.webp',
+  issa_pain: 'images/xmas-special-2026/issa-pain.webp',
+  issa_down: 'images/xmas-special-2026/issa-down.webp',
+  issa_gentle: 'images/xmas-special-2026/issa-gentle.webp',
+  issa_peace: 'images/success/issa-hakase.png',
   memory1: 'images/xmas-special-2026/memory1.webp',
   memory2: 'images/xmas-special-2026/memory2.webp',
   memory3: 'images/xmas-special-2026/memory3.webp',
@@ -104,7 +109,7 @@ function xmasLab(scene,broken) {
   if (/入口/.test(scene)) return ['images/xmas-special-2026/lab-entry.webp','50% 69%'];
   if (/処置室/.test(scene)) return ['images/xmas-special-2026/lab-treatment.webp','56.6% 43%'];
   if (/モンスターたちの部屋|^研究所／過去の記憶/.test(scene)) return ['images/xmas-special-2026/lab-playroom.webp','54% 68%'];
-  if (/廊下/.test(scene)) return ['images/xmas-special-2026/lab-corridor'+(broken?'-broken':'')+'.webp',broken?'78% 50%':'50% 50%','50% 35%'];
+  if (/廊下/.test(scene)) return broken?['images/xmas-special-2026/lab-corridor-broken.webp','78% 50%','50% 35%']:['images/xmas-special-2026/lab-corridor.webp','50% 50%','50% 35%'];
   if (/深夜/.test(scene)) return ['images/xmas-special-2026/lab-night.webp','50% 51%'];
   return ['images/xmas-special-2026/lab-day.webp','50% 51%'];
 }
@@ -883,7 +888,7 @@ function XmasIllustration({n,i,rows,scene,who,cg,hide,clearPortraits}) {
           const name=id+(costume&&id!=='hakase'&&id!=='dra'?'_santa':'');
           const [h,cx,eye]=id==='hakase'?xmasStandHakase[p.mood]:id==='dra'?[xmasStandDra[0],.5,1]:xmasStandFit[name][p.mood];
           const own=spot(id);
-          const src=id==='hakase'?(p.mood==='peace'?'images/success/issa-hakase.png':'images/xmas-special-2026/issa-'+p.mood+'.webp'):id==='dra'?xmasSpecialDraArt(costume,p.mood):assistantFullBodyImageOf(name,p.mood);
+          const src=id==='hakase'?xmasArt('issa_'+p.mood):id==='dra'?xmasSpecialDraArt(costume,p.mood):assistantFullBodyImageOf(name,p.mood);
           return <div key={id} className="fl-figure" data-person={id} data-quiet={speaker&&speaker!==id||undefined} data-tall={own?.seat||undefined}
             style={{...at({x:lanes[p.lane],y:id==='dra'?xmasStandDra[1]:xmasStandEye[id],h,cx,foot:1-eye,z:speaker===id?4:p.at===Math.max(...people.map(x=>x.at))?3:2,...own}),clipPath:own?.seat?'inset(-5% -20% 42.5%)':undefined}}>
             <img src={src} alt=""/>
