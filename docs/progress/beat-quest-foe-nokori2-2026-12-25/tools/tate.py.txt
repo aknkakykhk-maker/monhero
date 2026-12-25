@@ -1,0 +1,7 @@
+import sys,glob
+from PIL import Image
+S='/tmp/claude-0/s/975261515994/scratchpad/w/';ds=sys.argv[2:];w,h=162,351
+im=Image.new('RGB',(w*12,h*len(ds)))
+for j,d in enumerate(ds):
+    for i,p in enumerate(sorted(glob.glob(S+d+'/*/*.jpg'))[:12]): im.paste(Image.open(p).convert('RGB').resize((w,h),Image.LANCZOS),(i*w,j*h))
+im.save(S+sys.argv[1],quality=88)

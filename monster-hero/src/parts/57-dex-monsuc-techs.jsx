@@ -148,10 +148,14 @@ function DexMonsucTechsBody({ mon, colors, techs, seen }) {
   const [run, setRun] = useState(() => ({ pos: 0, log: standLog(dist) }));
   const [live, setLive] = useState(null);
   // 相手。保存を読み終わるまで(saved が undefined の間)は舞台を作らない(作ってすぐ作り直さない)
-  const foes = useMemo(() => dexMonsucFoeList(sp, seen), [sp, seen]), [saved, setSaved] = useState(undefined), [foeOpen, setFoeOpen] = useState(false), foe = dexMonsucFoeOf(sp, saved, foes), [venueRaw, setVenueRaw] = useState(undefined), venue = dexMonsucVenueOf(venueRaw);
+  const foes = useMemo(() => dexMonsucFoeList(sp, seen), [sp, seen]), [saved, setSaved] = useState(undefined), [foeOpen, setFoeOpen] = useState(false), [venueRaw, setVenueRaw] = useState(undefined);
+  // 選んだ相手か会場の絵が読めない時(通信が切れているなど)は、この回だけ今までの相手とスタジアムで出す(plain)。保存した値には触れない。次に選んだ時・開き直した時に、選んだ物でもう1回ためす
+  const [plain, setPlain] = useState(false), foe = plain ? dexMonsucFoe(sp) : dexMonsucFoeOf(sp, saved, foes), venue = plain ? 'stadium' : dexMonsucVenueOf(venueRaw);
   useEffect(() => { let on = true; storeGet(DEX_TECH_FOE_KEY, null).then((v) => { if (on) setSaved((o) => (o === undefined ? v : o)); }).catch(() => { if (on) setSaved((o) => (o === undefined ? null : o)); }); storeGet(DEX_TECH_VENUE_KEY, null).then((v) => { if (on) setVenueRaw((o) => (o === undefined ? v : o)); }).catch(() => { if (on) setVenueRaw((o) => (o === undefined ? null : o)); }); return () => { on = false; }; }, []);
-  const pickFoe = (id) => { Audio_.se.tap(); setFoeOpen(false); setSaved(id); storeSet(DEX_TECH_FOE_KEY, id); if (id !== foe) remake(); };
-  const pickVenue = (id) => { Audio_.se.tap(); setFoeOpen(false); setVenueRaw(id); storeSet(DEX_TECH_VENUE_KEY, id); if (id !== venue) remake(); };
+  const pickFoe = (id) => { Audio_.se.tap(); setFoeOpen(false); setSaved(id); storeSet(DEX_TECH_FOE_KEY, id); swapTo(id, dexMonsucVenueOf(venueRaw)); };
+  const pickVenue = (id) => { Audio_.se.tap(); setFoeOpen(false); setVenueRaw(id); storeSet(DEX_TECH_VENUE_KEY, id); swapTo(dexMonsucFoeOf(sp, saved, foes), id); };
+  const swapTo = (f, v) => { setPlain(false); if (f !== foe || v !== venue) remake(); }; // いま出ている組と同じなら、舞台は作り直さない
+  const onLive = (v) => { if (v === false && !plain && (foe !== dexMonsucFoe(sp) || venue !== 'stadium')) { setPlain(true); remake(); } else setLive(v); };
   const remake = () => {
     clearTimeout(timer.current); setLive('swap'); setRun({ pos: 0, log: standLog(dist) }); // 技の途中で替えても、立っている所から。舞台は key で丸ごと作り直す(一度閉じた描画面は使い回せない)
   };
@@ -205,7 +209,7 @@ function DexMonsucTechsBody({ mon, colors, techs, seen }) {
   const g = (k) => { const v = msaTechGrade(k, pick[k]); return <b className={`g${v === '−' ? 'x' : v}`}><MsaGradeTxt k={k} v={pick[k]}/></b>; };
   return <>
     <div ref={box} data-attack-preview-stage className="dxm-stage" data-dex-monsuc-stage={live === true ? 'live' : stageOn ? 'wait' : 'still'}>
-      {stageOn && <div className="dxm-view" style={{ top: view.top, width: view.w, height: view.h, transform: `scale(${view.k})` }}><MsxBoutStage key={`${foe}|${venue}`} venue={venue} log={run.log} frames={frames} pos={run.pos} teams={teams} e={now.e} fx={now.fx} hitMs={now.hitMs} total={now.total} tier={now.tier} w={view.w} h={view.h} light={opt.light} shake={opt.shake} sound crowd={false} view={view.see} onLive={setLive}/></div>}
+      {stageOn && <div className="dxm-view" style={{ top: view.top, width: view.w, height: view.h, transform: `scale(${view.k})` }}><MsxBoutStage key={`${foe}|${venue}`} venue={venue} log={run.log} frames={frames} pos={run.pos} teams={teams} e={now.e} fx={now.fx} hitMs={now.hitMs} total={now.total} tier={now.tier} w={view.w} h={view.h} light={opt.light} shake={opt.shake} sound crowd={false} view={view.see} onLive={onLive}/></div>}
       {/* 舞台が出ている時だけ。技が出ている間は消して、飛び上がる子や大きい技に重ねない */}
       {live === true && foeMon && <ChipButton className={`dxm-foe${tiny ? ' tiny' : ''}${now.e.ev === 'tech' ? ' hush' : ''}`} data-dex-foe-open aria-haspopup="dialog" aria-label={`相手と会場を選ぶ(いまは${foeMon.name})`} icon={tiny ? null : dexMonsucFace(foeMon)} onClick={() => { Audio_.se.tap(); setFoeOpen(true); }}>相手・会場</ChipButton>}
       {foeOpen && <DexMonsucSetSheet list={foes} foe={foe} venue={venue} onFoe={pickFoe} onVenue={pickVenue} onClose={() => { Audio_.se.tap(); setFoeOpen(false); }}/>}
