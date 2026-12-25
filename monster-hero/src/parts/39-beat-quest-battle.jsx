@@ -991,6 +991,8 @@ const BEAT_QUEST_VIEW_CSS = `
 .bqv-tech b{display:flex;gap:4px;font-size:13px;font-weight:900;white-space:nowrap;min-width:0;line-height:1.3}
 .bqv-tech b em{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;font-style:normal}
 .bqv-tech b i{font-style:normal;font-size:11px;color:#fbbf24}
+/* 技の名前は「…」で切らない。札に入り切らない時だけ、1行に収まる大きさまで字を小さくする */
+.bqv-camp .bqv-tech b em:has(>.fit){container-type:inline-size;overflow:visible;white-space:nowrap;align-self:center}.bqv-tech b em .fit{display:block;text-decoration:none;white-space:nowrap;letter-spacing:0;font-size:min(1em,calc(100cqi / var(--n)))}
 .bqv-tech small{font-size:11px;font-weight:700;color:#cbd5e1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.4}
 .bqv-tech small em{font-style:normal;color:#fde68a}
 .bqv-tech small.ds{color:#94a3b8;white-space:normal;word-break:auto-phrase;height:2.8em}
@@ -2687,7 +2689,7 @@ const BEAT_QUEST_POLISH_CSS = `
 .bqv-camp .bqp-main .bqb{min-height:52px}
 .bqv-camp .bqp-main .bqv-turn-cue{inset:42% auto auto 50%}
 @container bqcamp (max-height:655px){.bqv-camp .bqp-main .bqv-turn-cue{top:26%}}
-@container bqcamp (max-width:360px){.bqp-mem .nm small{display:none}.bqv-camp .bqp-main:not(.bqp-wide) .bqv-tech b{font-size:13px;letter-spacing:-.03em}} /* 縦320: 6字の技の名前(ライトニング)を「…」で切らない */
+@container bqcamp (max-width:360px){.bqp-mem .nm small{display:none}.bqv-camp .bqp-main:not(.bqp-wide) .bqv-tech b{font-size:13px;letter-spacing:-.03em}.bqv-camp .bqp-main:not(.bqp-wide) .bqv-tech b:has(.fit) svg{display:none}} /* 縦320: 6字の技の名前(ライトニング)を「…」で切らない */
 @container bqcamp (max-height:655px){
  .bqp-foe-art{top:56px;height:62cqh;width:62cqw}
  .bqp-allies .p0{height:55cqh;width:46cqw}
@@ -2771,7 +2773,7 @@ const BEAT_QUEST_POLISH_CSS = `
  .bqv-camp .bqp-wide .bqv-tech b svg{display:none}.bqv-camp .bqp-wide .bqv-tech b em{white-space:nowrap;letter-spacing:-.02em}
  .bqv-camp .bqp-main.bqp-wide .bqp-nums{gap:4px;font-size:9px;letter-spacing:-.4px}.bqv-camp .bqp-main.bqp-wide .bqp-nums strong{margin-left:1px;font-size:13px}
  .bqv-camp .bqp-wide .bqp-sub{flex-flow:row wrap;align-items:center;max-width:43cqw}.bqv-camp .bqp-wide .bqp-sub>.steps+.tag{margin-left:22px}.bqv-camp .bqp-wide .bqp-sub>.tag:first-child{margin-left:82px} /* 「苦手」の札は、先頭のモンスターの頭の右へ */
- .bqp-wide .bqp-nums .bqv-flames{position:absolute;right:7px;top:7px}.bqv-camp .bqp-wide .bqv-tech{position:relative}
+ .bqp-wide .bqp-nums .bqv-flames{position:absolute;right:4px;top:7px;display:flex;flex-direction:column}.bqv-camp .bqp-wide .bqv-tech:has(.fit){padding-inline:5px}.bqv-camp .bqp-wide .bqv-tech b:has(>em>.fit){padding-right:9px}.bqv-camp .bqp-wide .bqv-tech b em .fit{letter-spacing:-.06em;font-size:min(1em,calc(107.7cqi / var(--n)))} /* 狙われやすさの火は右の端に縦に並べ、名前に重ねない */.bqv-camp .bqp-wide .bqv-tech{position:relative}
  .bqv-camp .bqp-wide .bqv-tech.rest small:not(.ds){font-size:9px;letter-spacing:-.05em;text-align:left;overflow:visible;text-overflow:clip}.bqv-camp .bqp-wide .bqv-tech.rest:nth-child(odd) small:not(.ds){text-align:right}
 }
 /* 技の演出の部品が動いている間: 敵はその部品が描く。暗くする幕で光を立たせる */
@@ -2789,7 +2791,10 @@ const BEAT_QUEST_POLISH_CSS = `
 .mhqs.bqbout-still .bg{position:absolute;left:-8%;top:-4%;width:116%;height:108%;max-width:none;object-fit:cover}.bqbout-still .fig{position:absolute;display:block;transform-origin:50% 100%;animation:bqboutBreath 1.1s ease-in-out infinite alternate}.bqbout-still .fig u{position:absolute;inset:0;overflow:hidden;display:block}.bqbout-still .fig.A u{transform:scaleX(-1)}.bqbout-still .fig u.arm{overflow:visible}.bqbout-still .fig img{position:absolute;max-width:none}.bqbout-still .fig s{position:absolute;left:10%;bottom:-7px;height:14px;border-radius:50%;background:#0007}
 @keyframes bqboutBreath{to{transform:scale(1.012,.985)}}
 .mhqs.bqp.bqbout .hit-readout{top:25%!important}.mhqs.mhqs-foe.bqp.bqbout .party .num{left:42%;top:-68cqh}.mhqs.bqp.bqx.bqbout .ko-stamp{top:44%}.mhqs-foe:is(.bqbout,.bqbout-still) .bqp-foe-nm{display:none}
-@container (orientation:landscape){.mhqs.mhqs-foe.bqp.bqbout .party .num{left:26%;top:-60cqh;font-size:min(14cqw,24cqh)}.mhqs.bqp.bqbout .hit-readout{top:36%!important}.mhqs.bqp.bqx.bqbout .ko-stamp{top:77%;font-size:min(20cqw,28cqh)}}
+/* 横: ダメージの数字は、味方の攻撃も敵の攻撃も、左上(技の名前の札の下)へ。体当たりでも遠くから撃つ技でも空いている所で、顔にも当たる所にも重ならない(社長 r1223-710)。会心の字は数字の上に小さく */
+@container (orientation:landscape){.mhqs.mhqs-foe.bqp.bqbout .party .num{left:0;top:-61cqh;font-size:min(11cqw,20cqh);transform:translate(0,-50%)!important;transform-origin:left center}.mhqs.bqp.bqbout .hit-readout{top:14cqh!important;left:3cqw!important;right:auto!important;transform:none!important;gap:1cqh;justify-items:start;text-align:left}.mhqs.bqp.bqbout.bqcrit .hit-readout{top:21cqh!important}.mhqs.bqp.bqx.bqbout[data-bq-tier] .hit-readout .num{font-size:min(13cqw,calc(48cqw / var(--bqp-n)),25cqh)}.mhqs.bqp.bqx.bqbout .hit-readout :is(.num,.critlbl){transform-origin:left center!important}.mhqs.bqp.bqx.bqbout .hit-readout .critlbl b,.mhqs.bqp.bqx.bqbout .hit-readout .critlbl.s b:first-child{font-size:min(6.5cqw,11cqh)!important;-webkit-text-stroke-width:5px}.mhqs.bqp.bqx.bqbout .hit-readout .critlbl.jp b{-webkit-text-stroke-width:2px}.mhqs.bqp.bqx.bqbout .ko-stamp{top:77%;font-size:min(20cqw,28cqh)}
+ .mhqs.bqp:is(.bqbout,.bqbout-still) .band em{white-space:normal;overflow:visible;word-break:keep-all;overflow-wrap:anywhere;line-height:1.15}}
+@container (orientation:landscape) and (max-width:640px){.mhqs.bqp:is(.bqbout,.bqbout-still) .band{font-size:13px;gap:6px;padding-inline:10px 16px;max-width:51cqw}.mhqs.bqp:is(.bqbout,.bqbout-still) .band em{font-size:13px}.mhqs.bqp:is(.bqbout,.bqbout-still) .band small{font-size:11px}}
 @container (orientation:portrait) and (max-height:620px){.mhqs.bqp.bqx.bqbout .ko-stamp{top:49%}}
 .mhqs.bqx .bqx-hide{visibility:hidden}.bqx-gate{animation:mhqsIn .16s ease-out!important}
 /* 数字は当たりに合わせて弾ける(39-beat-quest-fx.jsx が動かす)。見せ場は大きく。文字は背景に沈まない太さ */
@@ -2964,6 +2969,8 @@ body[data-bq-scene-over] :is(.mhbq-coach-ring,.mhbq-coach-bubble){visibility:hid
 }
 @media(prefers-reduced-motion:reduce){.mhqs.bqp .field-bg,.mhqs.bqp .bqp-hurt .ouch,.bqp-pred{animation:none!important}.mhqs.bqp .hit-readout .num,.mhqs.bqp .party .num{animation:bqShowNumber .01s 1.35s both!important}}
 `;
+// 戦いの札の技の名前。--n … 全角で数えた字数(半角は半分)。札の幅を字数で割った大きさが、字の上限になる
+const BeatQuestTechNm = ({ name }) => <u className="fit" style={{ '--n': Array.from(String(name)).reduce((n, ch) => n + (ch.charCodeAt(0) < 256 ? 0.6 : 1), 0.3) }}>{name}</u>;
 const BeatQuestBattle = ({ st, onBack, onPlay, onLapMap = null }) => {
   const b = st.battle;
   const boss0 = BEAT_QUEST_TURN_BOSSES.find((x) => x.id === b.bossId) || beatQuestTurnWeeklyBoss();
@@ -3134,7 +3141,7 @@ const BeatQuestBattle = ({ st, onBack, onPlay, onLapMap = null }) => {
           <div data-beat-quest-techs className="bqv-techs">
             {techs.map((t, k) => { const cnt = typeof beatQuestTalentCount === 'function' && beatQuestTalentCount(b, now.i, t); return ( // cnt … 専用武器の今の数(大槌「ドン 1/3」)
               <button key={t.id} type="button" className="bqv-tech" aria-pressed={pick === k} disabled={!canUse(mem, t)} onClick={() => setPick(k)}>
-                <b><svg viewBox="0 0 32 32" aria-hidden="true" focusable="false">{BEAT_QUEST_ACT_ICON[beatQuestActTone(t)]}</svg><em>{t.name}</em><i>{`ランク${beatQuestTechRank(t)}`}</i></b>
+                <b><svg viewBox="0 0 32 32" aria-hidden="true" focusable="false">{BEAT_QUEST_ACT_ICON[beatQuestActTone(t)]}</svg><em><BeatQuestTechNm name={t.name} /></em><i>{`ランク${beatQuestTechRank(t)}`}</i></b>
                 {twinArm(t, techs.filter((x) => x.name === t.name))}
                 {beatQuestPolishMode() === 'new' ? <span className="bqp-nums"><span>威力<strong>{t.power}</strong></span><span>ガッツ<strong>{beatQuestTechCost(t)}</strong></span><BeatQuestFlames n={beatQuestHateFlames(mem.sp, t)} size={9} /></span> : null}
                 <small className="old">威力 {t.power}<span className="hb">・{BEAT_QUEST_HABIT_NAME[t.habit] || ''}</span>・<em>ガッツ {beatQuestTechCost(t)}</em><span className="fl"><BeatQuestFlames n={beatQuestHateFlames(mem.sp, t)} size={9} /></span></small>
@@ -3169,7 +3176,7 @@ const BeatQuestBattle = ({ st, onBack, onPlay, onLapMap = null }) => {
             </button>
             {gActs.map(({ i, t }) => (
               <button key={`${i}:${t.id}`} type="button" data-beat-quest-guard-tech={t.id} className="bqv-tech" aria-pressed={gPick === `${i}:${t.id}`} onClick={() => setGPick(`${i}:${t.id}`)}>
-                <b><em>{t.name}</em><i>{`ランク${beatQuestTechRank(t)}`}</i></b>
+                <b><em><BeatQuestTechNm name={t.name} /></em><i>{`ランク${beatQuestTechRank(t)}`}</i></b>
                 {twinArm(t, gActs.filter((x) => x.i === i && x.t.name === t.name))}
                 <small>{nameOf(b.members[i])}・<em>ガッツ {beatQuestTechCost(t)}</em></small>
                 <small className="ds">{BEAT_QUEST_SUPPORT_TEXT[beatQuestSupportOf(t)] || ''}</small>
