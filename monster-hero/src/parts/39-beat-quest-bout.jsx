@@ -194,7 +194,7 @@ const BEAT_QUEST_BOUT = (() => {
     // 1つの技に要る音 / どの技でも使う守りの音(ファイルの名前)。39-beat-quest-fx-se.jsx の beatQuestSePlayKeep が使う
     seOf(b, m, id) {
       const t = beatQuestShownTech(b, m, id), v = t && typeof msxFxEngine === 'function' ? beatQuestBoutMoveOf(m.sp, t.name, m === b.foe, m.look) : null; if (!v) return [];
-      const own = v[1].startsWith('bq:') ? (MSX_FX_MOVES.bqfoe || {})[v[1]] : null; return [...MonsucBoutSe.needOf([beatQuestBoutSeName(`${MSX_FX_FAMILY[v[0]]}/${v[1]}`)], true).map(MonsucBoutSe.src), ...((own && own.se) || []).map((x) => `audio/se-${x[1]}.mp3`), ...beatQuestHitSeFiles(beatQuestHitSeRow(v, t.name), m === b.foe)];
+      const own = v[1].startsWith('bq:') ? (MSX_FX_MOVES.bqfoe || {})[v[1]] : null; return [...MonsucBoutSe.needOf([beatQuestBoutSeName(`${MSX_FX_FAMILY[v[0]]}/${v[1]}`)], true).map(MonsucBoutSe.src), ...((own && own.se) || []).map((x) => `audio/se-${x[1]}.mp3`), ...beatQuestHitSeNeed(v, t.name, m === b.foe, ((m.wt || {})[id] || {}).form)];
     },
     seBase: () => [...MonsucBoutSe.needOf([], true).map(MonsucBoutSe.src), ...Object.values(BEAT_QUEST_FOE_GUARD_SE).flat().map((x) => `audio/se-${x[0]}.mp3`)],
     // 舞台を作り始める。host の大きさで1回だけ
@@ -223,7 +223,7 @@ const BEAT_QUEST_BOUT = (() => {
       eng.row({ log: [e], frames: [{ d: 1, hp: { A: [1], B: [1] }, g: { A: 40, B: 40 } }], pos: 0, e, fx: { cut: BEAT_QUEST_BOUT_LEAD - 20, rank: [1, 2, 3, 4][tier], big: false, fin: !!ko, stop: [40, 60, 90, 110][tier] }, hitMs: hit, total: end, tier: [1, 2, 3, 3][tier], ended: false, win: null, at: t0 });
       host.appendChild(l.canvas); root.classList.add('bqx', 'bqbout'); eng.draw(t0); const q = eng.times(); if (!q) { root.classList.remove('bqbout'); free(); return null; }
       let id = 0; const step = (t) => { id = 0; if (l.dead) return; try { if (eng.ok()) eng.draw(t); } catch (err) { return; } id = requestAnimationFrame(step); }; id = requestAnimationFrame(step);
-      const lent = x.name.startsWith('bq:') && !row.se ? ((MSX_FX_MOVES.bqfoe || {}).seOf || {})[x.name] : '', [lentF, lentN] = lent ? lent.split('/') : [], q0 = ko ? beatQuestKoTimes(q, row) : q, snd = beatQuestBoutSe(lent ? { ...q0, name: lentN, fam: lentF } : q0, tier, { ko, guard: x.ally ? null : x.guard, own: beatQuestBoutOwnSe(x, row), crit: e.crit, key: `${x.sp}/${lentN || x.name}`, row: beatQuestHitSeRow([x.sp, lentN || x.name], x.tech) }), own = [], list = layer ? [...snd.list, ...layer.se.map(([t, f, db]) => [Math.max(0, hit + t), f, db])] : snd.list, move = (n, f, o) => { if (n) { const a = n.animate(f, { fill: 'both', ...o }); a.bqOwn = true; own.push(a); } }, anims = root.getAnimations({ subtree: true });
+      const lent = x.name.startsWith('bq:') && !row.se ? ((MSX_FX_MOVES.bqfoe || {}).seOf || {})[x.name] : '', [lentF, lentN] = lent ? lent.split('/') : [], q0 = ko ? beatQuestKoTimes(q, row) : q, snd = beatQuestBoutSe(lent ? { ...q0, name: lentN, fam: lentF } : q0, tier, { ko, guard: x.ally ? null : x.guard, own: beatQuestBoutOwnSe(x, row), crit: e.crit, key: `${x.sp}/${lentN || x.name}`, row: beatQuestHitSeRow([x.sp, lentN || x.name], x.tech, beatQuestBoutForm(x, row) || undefined) }), own = [], list = layer ? [...snd.list, ...layer.se.map(([t, f, db]) => [Math.max(0, hit + t), f, db])] : snd.list, move = (n, f, o) => { if (n) { const a = n.animate(f, { fill: 'both', ...o }); a.bqOwn = true; own.push(a); } }, anims = root.getAnimations({ subtree: true });
       if (ko) move(root.querySelector('.ko-stamp'), [{ opacity: 0, transform: 'translate(-50%,-50%) scale(3.2) rotate(-14deg)' }, { opacity: 1, transform: 'translate(-50%,-50%) scale(.9) rotate(-6deg)', offset: 0.42, easing: 'ease-out' }, { opacity: 1, transform: 'translate(-50%,-50%) scale(1.12) rotate(-8deg)', offset: 0.68 }, { opacity: 1, transform: 'translate(-50%,-50%) scale(1) rotate(-8deg)' }], { duration: 380, delay: hit + 1080, easing: 'cubic-bezier(.5,0,.8,.6)' });
       move(root, [{ opacity: 1 }, { opacity: 0 }], { duration: 160, delay: end - 170, easing: 'ease-in' });
       // ライフの帯: 順に当てる技は当たった子から、連打の技は1打ごとに減らす(見せ方だけ。減る量と計算は変えない)
@@ -269,7 +269,9 @@ const beatQuestBoutNumV = (x, row) => { const a = x.ally && (row.numV || row.num
 // 効果を遅らせる長さ。武器の技は、その武器の数(row.lagArm の種類)があればそちら
 const beatQuestBoutLag = (x, row) => { const a = x.ally && row.lagArm ? beatQuestBoutArm(x, x.me, true, row) : null; return (a && a.tech && row.lagArm[a.form]) || row.lag; };
 // 振り付けの音。武器の技は、その武器の音の並び(row.seArm の種類、無ければ all)があればそちら
-const beatQuestBoutOwnSe = (x, row) => { if (!x.name.startsWith('bq:')) return null; const a = x.ally && row.seArm ? beatQuestBoutArm(x, x.me, true, row) : null; return (a && a.tech && (row.seArm[a.form] || row.seArm.all)) || row.se; };
+const beatQuestBoutOwnSe = (x, row) => { if (!x.name.startsWith('bq:')) return null; const f = row.seArm ? beatQuestBoutForm(x, row) : ''; return (f && (row.seArm[f] || row.seArm.all)) || row.se; };
+// 武器の技で、いま手に持って当てる武器の種類(持たない・表示が切の時は '')
+const beatQuestBoutForm = (x, row) => { const a = x.ally && x.name.startsWith('bq:') ? beatQuestBoutArm(x, x.me, true, row) : null; return (a && a.tech && a.form) || ''; };
 const beatQuestBoutArm = (x, m, me, row) => { const id = me && x.ally ? String(x.techId || '') : '', a = typeof BEAT_QUEST_WIELD === 'object' ? BEAT_QUEST_WIELD.of(m, id) : null; return a ? { ...a, back: !!(me && x.ally && row && row.limb), ...(me && x.ally && x.name.startsWith('bq:') && BEAT_QUEST_GRIP.has(a.sp) ? { own: true, tech: /^wa:/.test(id) } /* 39-beat-quest-wield-hold.jsx */ : { act: /^wa:/.test(id) }) } : null; };
 // 舞台を用意している間の絵: 背景と、始まる時と同じ場所・同じ大きさの2体。題の札も出しておく(背景だけの間を作らない)
 const BeatQuestBoutStill = ({ b }) => {
