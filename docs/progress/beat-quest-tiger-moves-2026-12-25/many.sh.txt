@@ -1,0 +1,2 @@
+# many.sh 写し 回数 技 : CPUを絞って何度も出し、出なかった回数を数える
+S=/tmp/claude-0/s/442751823128/scratchpad; cd $S/t; export SITE=$S/site/$1; n=0; for i in $(seq $2); do timeout 40 node q.js --ally Tiger --perf --size 844x390 --tech $3 --out $S/p-$1-$i > $S/m-$1-$i.txt 2>&1 || n=$((n+1)); done; echo "$1 $3: $2 回中 $n 回出ない"

@@ -1,6 +1,6 @@
 import sys,json,glob,os,subprocess
 from PIL import Image,ImageDraw,ImageFont
-S='/tmp/claude-0/s/577715316304/scratchpad/';out,*T=sys.argv[1:];f=ImageFont.truetype('/usr/share/fonts/truetype/wqy/wqy-zenhei.ttc',30);D=S+'fv/';subprocess.run(['rm','-rf',D]);os.makedirs(D);n=0;Q=[]
+S='/tmp/claude-0/s/442751823128/scratchpad/';out,*T=sys.argv[1:];f=ImageFont.truetype('/usr/share/fonts/truetype/wqy/wqy-zenhei.ttc',30);D=S+'fv/';subprocess.run(['rm','-rf',D]);os.makedirs(D);n=0;Q=[]
 for t in T:
     d=f'{S}film/Tiger-{t}/';I=json.load(open(d+'info.json'));L=sorted(glob.glob(d+'*.jpg'));dt=1000/30;h=I['hit'];a=max(0,int((h-1000)/dt));b=min(len(L),int((h+1650)/dt));t0=a*dt
     for s in I['se']:

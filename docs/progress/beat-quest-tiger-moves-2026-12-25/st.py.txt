@@ -1,0 +1,10 @@
+# st.py 出力 技 開始ms 終わりms 列 幅 [間引き]: 当たりを0とした時刻で並べる
+import sys,json,glob,math
+from PIL import Image,ImageDraw,ImageFont
+S='/tmp/claude-0/s/442751823128/scratchpad/';o,t,a,b,c,w=sys.argv[1:7];k=int(sys.argv[7]) if len(sys.argv)>7 else 1
+d=S+'f/Tiger-'+t+'/';I=json.load(open(d+'info.json'));L=sorted(glob.glob(d+'*.jpg'));h=I['hit'];dt=1000/30
+P=[(i*dt-h,f) for i,f in enumerate(L) if float(a)<=i*dt-h<=float(b)][::k];c=int(c);w=int(w);im=Image.open(P[0][1]);H=int(w*im.height/im.width)
+M=Image.new('RGB',(c*(w+4),math.ceil(len(P)/c)*(H+4)));ft=ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf',18)
+for i,(q,f) in enumerate(P):
+    x=Image.open(f).convert('RGB').resize((w,H),Image.LANCZOS);ImageDraw.Draw(x).text((4,2),str(round(q)),font=ft,fill='#fff',stroke_width=2,stroke_fill='#000');M.paste(x,(i%c*(w+4),i//c*(H+4)))
+M.save(o,quality=86);print(len(P),M.size,'全',len(L),'hit',round(h))
