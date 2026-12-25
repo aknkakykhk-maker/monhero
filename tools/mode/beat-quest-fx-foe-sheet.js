@@ -3,6 +3,7 @@
 //   node tools/mode/beat-quest-fx-foe-sheet.js --out <dir> [--eps 1,2,3] [--n 3] [--size 390x844] [--ally Pixie,Tiger]
 //   --tech はり手,かみつき … 名指しの技だけ(--n より先)。--film … 当たりの前後を細かく9コマ撮る。--video … 1技ずつ動画(当たりの1.0秒前〜1.2秒後)
 //   --steps … 時計をこちらで1コマ(1/30秒)ずつ送って撮る(検査機の遅さが動画に出ない)。<技>/00000.jpg… と info.json(当たりのコマ・鳴った音)。コマを動画にするのは beat-quest-bout-compare.js
+//   --dpr 2 … 端末の細かさ(人に見せる写真・拡大は2)
 //   --perf … 撮らずに重さを測る(CPU4倍)
 //   --ko … 敵の残りライフを1にして、とどめを撮る(--ally と一緒に)
 //   --arm baton:さくら吹雪,axe:突き刺し … 新しい武器の技を撮る(武器の種類:結ぶ技の名前。--ally と一緒に。名前を省くと本体の名前のまま)
@@ -23,7 +24,7 @@ const INIT = () => { const put = (k, v) => localStorage.setItem(k, JSON.stringif
   put('mh_beat_quest_tutorial_v2', { v: 1, seen: ['ep1-pick', 'ep1-notes', 'ep1-finish', 'ep1-guard', 'ep1-exp', 'ep1-crit', 'ep2-guts', 'ep2-order', 'ep2-map', 'ep3-techs', 'drops', 'gear', 'element', 'play-guard'] }); window.__mhBeatQuestAllChapters = true; window.__mhBattleFxBoostPreview = true; };
 (async () => {
   const srv = http.createServer((q, r) => { const f = path.join(ROOT, decodeURIComponent(q.url.split('?')[0])); if (!f.startsWith(ROOT) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { r.writeHead(404); return r.end(); } r.writeHead(200, { 'content-type': MIME[path.extname(f)] || 'application/octet-stream' }); fs.createReadStream(f).pipe(r); }); await new Promise((ok) => srv.listen(0, ok));
-  const br = await chromium.launch({ ...(fs.existsSync('/opt/pw-browsers/chromium') ? { executablePath: '/opt/pw-browsers/chromium' } : {}), args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] }), page = await (await br.newContext({ viewport: { width: W, height: H }, hasTouch: true, isMobile: true, serviceWorkers: 'block' })).newPage(), errs = []; page.on('pageerror', (e) => errs.push(String(e).slice(0, 200)));
+  const br = await chromium.launch({ ...(fs.existsSync('/opt/pw-browsers/chromium') ? { executablePath: '/opt/pw-browsers/chromium' } : {}), args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] }), page = await (await br.newContext({ viewport: { width: W, height: H }, deviceScaleFactor: Number(opt('--dpr', 1)), hasTouch: true, isMobile: true, serviceWorkers: 'block' })).newPage(), errs = []; page.on('pageerror', (e) => errs.push(String(e).slice(0, 200)));
   await page.route(/^https?:\/\/(?!localhost)/, (r) => (/supabase/.test(r.request().url()) ? r.fulfill({ status: 200, contentType: 'application/json', body: '[]' }) : r.abort())); await page.addInitScript(INIT); await page.addInitScript(([t, d, r]) => { window.__tier = t; window.__dyed = d; window.__ready = r; }, [Number(opt('--tier', 1)), A.includes('--dyed'), A.includes('--ready')]); const STEPS = A.includes('--steps'); if (STEPS) await page.clock.install();
   await page.goto(`http://localhost:${srv.address().port}/monster-hero/index.html`, { waitUntil: 'load', timeout: 90000 }); await page.getByRole('button', { name: 'TAP TO START' }).click({ force: true, timeout: 90000 }); await page.waitForSelector('main.mh-home-scene', { timeout: 60000 });
   for (let i = 0; i < 8; i++) { if (!(await page.evaluate(() => { const x = [...document.querySelectorAll('button')].find((b) => b.offsetParent && /^(確認|受け取る|閉じる|OK|あとで読む|スキップ)$/.test((b.innerText || '').trim())); if (x) x.click(); return !!x; }))) break; await page.waitForTimeout(200); }

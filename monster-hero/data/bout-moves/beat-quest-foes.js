@@ -6,6 +6,8 @@
   const dusk = (c, S, a, col) => { if (a > 0.01) msxPic(c, 'white', S.ax, S.G - S.ah, 4000, a, 0, 1, 1, col); };
   const oval = (c, x, y, h, a, tint, sx = 1, sy = 1, k = 'ring') => msxPic(c, k, x, y, h, a, 0, sx, sy, tint);
 
+  // 飛び散る音符(小さくても形が分かるように、太い1色)
+  T.bqNote = [96, 120, (x) => { x.fillStyle = '#fff'; x.beginPath(); x.ellipse(32, 94, 27, 20, -0.35, 0, TAU); x.fill(); x.fillRect(48, 12, 11, 82); x.beginPath(); x.moveTo(50, 10); x.quadraticCurveTo(62, 40, 90, 50); x.quadraticCurveTo(86, 66, 78, 76); x.quadraticCurveTo(76, 52, 50, 46); x.fill(); }];
   // ---- 守りの壁: 五線と音符の光の玉。防げたら受け止めて押し返し、防げなかったら割れて散る ----
   T.bqWall = [300, 300, (x) => {
     const g = x.createRadialGradient(150, 150, 60, 150, 150, 146), P = new Path2D(); P.arc(150, 150, 144, 0, TAU); g.addColorStop(0, 'rgba(255,255,255,.03)'); g.addColorStop(0.62, 'rgba(255,255,255,.12)'); g.addColorStop(0.9, 'rgba(255,255,255,.42)'); g.addColorStop(1, 'rgba(255,255,255,.8)'); x.fillStyle = g; x.fill(P); x.save(); x.clip(P); x.strokeStyle = 'rgba(255,255,255,.8)'; x.lineWidth = 2.6;
@@ -113,4 +115,42 @@
   };
   // 岩の柱1本: r = [横の位置, 高さ, 絵, 傾き, 出る時刻]。守られた時は低く・早くくずれる
   function rock(c, S, q, [dx, h, k, an, at]) { const g = live(S), up = msxBk(msxPr(q, at - 10, 110)), dn = msxI3(msxPr(q, g ? 560 : 260, 260)); if (q < at - 10 || dn >= 1) return; const z = S.th * h * (g ? 1.12 : 0.8), x = S.tx + dx * S.th * (g ? 0.62 : 0.42) - (g ? 0 : S.d * S.th * 0.78), y = S.G + 8 - z * 0.5 * up + z * dn; c.save(); msxPic(c, `bqRock${k}`, x, y, z * Math.max(0.05, up), 1 - dn, an, 1, 1); c.restore(); }
+
+  // ---- 下っぱ隊長「仮面のカノン」(全員): バイオリンを弾くと五線が空へのび、自分の白い仮面が1枚ずつ五線に乗る。追いかけっこの順に、仮面が1枚で1体を撃つ ----
+  const VI = '#9a5cff', VI2 = '#e2ccff', INK = '#150a2a', CANON = [0, 270, 560], HOLD = [[0.29, 0.50, 0.29], [0.31, 0.93, 0.29], [0.02, 1.32, 0.35]], HOLD_W = [[0.46, 0.34, 0.29], [0.86, 0.60, 0.30], [0.50, 0.90, 0.33]]; // HOLD_W = 横画面(上が低いので、前へ並べる)。 仮面の置き場所(前へ・高さ・大きさ。敵の背の割合)
+  T.bqEye = [120, 60, (x) => { const g = x.createRadialGradient(60, 30, 2, 60, 30, 30); g.addColorStop(0, '#fff'); g.addColorStop(0.35, 'rgba(255,255,255,.95)'); g.addColorStop(1, 'rgba(255,255,255,0)'); x.save(); x.translate(0, 0); x.scale(1, 1); x.fillStyle = g; x.beginPath(); x.ellipse(60, 30, 58, 22, 0, 0, TAU); x.fill(); x.restore(); }];
+  const EYES = [[-0.20, -0.02, 0.5], [0.28, 0.10, -0.35]]; // 仮面の中の目(横は幅、縦は高さの割合)と傾き
+  const canonAt = (S, i, q) => { const [f, u, z] = (S.W > S.H ? HOLD_W : HOLD)[i], n = S.G - S.ah * u, e = S.ah * z * 0.62 + 6; return [Math.max(S.vl + e, Math.min(S.vr - e, S.ax + S.d * S.ah * f)), Math.max((S.W > S.H ? 46 : 94) + S.ah * z * 0.62, n) + Math.sin(q / 260 + i * 2.1) * S.ah * 0.012, S.ah * z]; }; // 上はライフの棒にかけない
+  const canonTo = (S, i) => { const m = i && typeof BEAT_QUEST_BOUT_MATES === 'object' ? BEAT_QUEST_BOUT_MATES.list[i - 1] : null; return m ? [m[0], m[1] - m[2] * 0.5, m[2]] : [S.tx - (live(S) ? 0 : S.d * S.th * 0.5), S.G - S.th * (0.5 + 0.1 * i), S.th]; };
+  // なめらかな曲線の上の点(点を順に通る)
+  const through = (P, u) => { const n = P.length - 1, k = Math.min(n - 1, Math.floor(u * n)), t = u * n - k, g = (i) => P[Math.max(0, Math.min(n, i))], [a, b, d, e] = [g(k - 1), g(k), g(k + 1), g(k + 2)]; return [0, 1].map((j) => 0.5 * (2 * b[j] + (d[j] - a[j]) * t + (2 * a[j] - 5 * b[j] + 4 * d[j] - e[j]) * t * t + (3 * b[j] - a[j] - 3 * d[j] + e[j]) * t * t * t)); };
+  M['bq:仮面のカノン'] = {
+    far: 1, len: 1450, stop: 60, hy: 0.55, pw: 3, num: [0, 0], m: [0], mate: [270, 560], marks: { bow: [-880, -640, -400], mask: [-760, -520, -280], shot: CANON.slice(0, 2), last: CANON[2] }, glow: (q) => 1.5 * msxEnv(q, -900, 900, 250, 350),
+    art: { bqMask: { src: () => BQ_BLACKBAND_MEMBER_IMG, b: [0.4031, 0.1191, 0.5055, 0.241], p: [[0.5011, 0.18], [0.4964, 0.1924], [0.4909, 0.2035], [0.4835, 0.2137], [0.4741, 0.2232], [0.4618, 0.2322], [0.4543, 0.2352], [0.4458, 0.2378], [0.4374, 0.2366], [0.4242, 0.2269], [0.4151, 0.2141], [0.4084, 0.201], [0.4055, 0.1871], [0.4047, 0.1729], [0.4055, 0.1657], [0.4074, 0.1588], [0.4193, 0.1502], [0.4309, 0.1441], [0.4419, 0.1382], [0.4543, 0.1326], [0.4706, 0.1253], [0.4815, 0.121], [0.4901, 0.1247], [0.4962, 0.132], [0.5006, 0.14], [0.5031, 0.1487], [0.504, 0.1574], [0.5032, 0.173]] } },
+    k: '-980 | -880 r-.07 | -640 r.06 | -400 r-.08 | -120 r.10 h1.03 | 0 r-.05 w1.03 h.98 i | 200 r.05 | 270 r-.05 | 480 r.09 h1.03 | 560 r-.10 w1.06 h.95 i | 820 r.03 | 1100 | 1400',
+    rx: '-10 | 0 | 60 d.10 y.08 r.20 l | 300 d.14 y0 r.05 w1.08 h.92 | 460 d.10 | 1000 d0 | 1400', zmax: 2.2, cam: '-980 x.6 d.02 y1.0 | -840 x1.6 d.03 y1.42 | -640 x1.5 d.05 y1.42 | -400 x.05 d.5 y.16 o | -300 x.03 d.6 y.14 | 0 x.02 d.6 y.12 | 1400 x0 d.5',
+    p: [{ t: ['bqMask', 'bqNote', 'bqEye'],
+      b: (c, S, q) => { S.c = [VI, VI2, INK]; /* 一緒に受ける子に出る当たりの光も、紫にそろえる */ const nt = msxEnv(q, -960, 1250, 260, 380); dusk(c, S, 0.84 * nt, INK);
+        // 紫の夜: 仮面の後ろの大きな光と、足もとの光。明るさはゆっくり変えるだけで、点滅させない
+        msxPic(c, 'orb', S.ax + S.d * S.ah * (S.W > S.H ? 0.4 : 0.1), S.G - S.ah * 0.85, S.ah * 3.1, nt * 0.46, 0, 1, 1, '#6a2fd0'); msxPic(c, 'orb', (S.ax + S.tx) / 2, S.G + 6, S.ah * 1.0, nt * 0.55, 0, 3.4, 0.30, '#5a28b8');
+        if (q >= CANON[2]) { const G9 = canonTo(S, 2), v = q - CANON[2]; msxPic(c, 'orb', G9[0], G9[1], G9[2] * 3.4, 0.5 * Math.exp(-v / 200), 0, 1, 1, VI); }
+        // 五線: 楽器から空へのび、3つの置き場所を通る
+        const o = S.pt(S.hit + q, -0.12, 0.76), Q = [0, 1, 2].map((i) => canonAt(S, i, q)), end = [Q[2][0] - S.d * S.ah * 0.5, Q[2][1] - S.ah * 0.02], P = [o, Q[0], Q[1], Q[2], end], hd = msxEz(msxPr(q, -880, 660)), tl = msxEz(msxPr(q, 640, 460)), a = 1 - msxPr(q, 900, 220), n = 46; if (hd - tl < 0.02 || a <= 0) return;
+        const L = Array.from({ length: n + 1 }, (_, i) => through(P, msxLp(tl, hd, i / n))), N = L.map((v, i) => { const e = L[Math.max(0, i - 1)], f = L[Math.min(n, i + 1)], l = Math.hypot(f[0] - e[0], f[1] - e[1]) || 1; return [-(f[1] - e[1]) / l, (f[0] - e[0]) / l]; }), wd = (i) => S.ah * 0.030 * Math.min(1, (0.25 + i / n * 2.4)) * Math.min(1, (n - i) / 8 + 0.15);
+        msxStrip(c, L, S.ah * 0.10, S.ah * 0.24, 'halo', a * 0.45, a * 0.55, VI); for (let j = -2; j <= 2; j++) msxStrip(c, L.map((v, i) => { const w = wd(i) * j + Math.sin(q / 150 + i * 0.33) * S.ah * 0.006; return [v[0] + N[i][0] * w, v[1] + N[i][1] * w]; }), S.ah * 0.006, S.ah * 0.008, 'flat', a * 0.95, a * 0.95, VI2); },
+      f: (c, S, q) => {
+        const o = S.pt(S.hit + q, -0.12, 0.76), face = S.pt(S.hit + q, 0.06, 0.845), e0 = msxEnv(q, -900, 640, 160, 240); if (e0 > 0) msxPic(c, 'orb', o[0], o[1], S.ah * 0.42, e0 * 0.7, 0, 1, 1, VI);
+        for (const [i, h] of CANON.entries()) {
+          const t0 = -760 + i * 240, go = msxEz(msxPr(q, t0, 300)), out = msxPr(q, h + 300, 260); if (q < t0 || out >= 1) continue;
+          const [mx, my, mz] = canonAt(S, i, q), G9 = canonTo(S, i), v = q - h, ch = msxPr(q, h - 230, 200) * (v < 0 ? 1 : Math.max(0, 1 - msxPr(v, 130, 170))), kick = v >= 0 ? Math.exp(-v / 100) : 0, aim = Math.atan2(G9[1] - my, G9[0] - mx), big = i < 2 ? 1 : BEAT_QUEST_BOUT_MATES.list.length ? 1.5 : 1.1;
+          const x = msxLp(face[0], mx, go) - Math.cos(aim) * kick * S.ah * 0.09, y = msxLp(face[1], my, go) - Math.sin(go * Math.PI) * S.ah * 0.10 - Math.sin(aim) * kick * S.ah * 0.09, z = msxLp(S.ah * 0.135, mz, msxBk(go)) * (1 + (i === 2 ? 0.24 : 0.14) * ch), al = msxPr(q, t0, 90) * (1 - out), rr = S.d * (0.10 * Math.sin(q / 230 + i) - 0.14 * ch + 0.9 * (1 - go) * go) + out * S.d * 0.5, fy = y + out * out * S.ah * 0.12, X = Math.cos(rr), Y = Math.sin(rr);
+          if (go < 1) for (let j = 1; j < 4; j++) { const g2 = Math.max(0, go - j * 0.13); msxPic(c, 'bqMask', msxLp(face[0], mx, g2), msxLp(face[1], my, g2) - Math.sin(g2 * Math.PI) * S.ah * 0.10, z * 0.96, al * 0.18, rr, 1, 1, VI); }
+          msxPic(c, 'orb', x, fy, z * (1.75 + 0.5 * ch), al * (0.55 + 0.35 * ch), 0, 1, 1, VI); msxPic(c, 'bqMask', x, fy, z, al, rr);
+          const E = EYES.map(([u, w, r]) => [x + (u * z * 0.84) * X - (w * z) * Y, fy + (u * z * 0.84) * Y + (w * z) * X, r]); for (const [ex, ey, r] of E) { const k = al * Math.max(0.35 * go, ch); msxPic(c, 'bqEye', ex, ey, z * (0.30 + 0.16 * ch), k, r + rr, 1, 1, VI); msxPic(c, 'bqEye', ex, ey, z * (0.13 + 0.07 * ch), k * 0.95, r + rr); }
+          // 両目の光が1本になって、狙った1体へ
+          if (v >= -45 && v < 300) { const u = msxO3(msxPr(v, -45, 45)), b = 1 - msxEz(msxPr(v, 110, 170)), gz = Math.min(G9[2], S.th * 1.1), F = msxMix2([x, fy], G9, u), J = msxMix2([x, fy], G9, Math.min(u, S.W > S.H ? 0.12 : 0.20)), w = gz * 0.13 * big * b * (1 + 0.12 * Math.sin(q / 14)); for (const [ex, ey] of E) for (const [k, m, t] of [['halo', 1.6, VI], ['flat', 0.32, '#ffffff']]) msxStrip(c, [[ex, ey], msxMix2([ex, ey], J, 0.5), J], w * m * 0.30, w * m * 0.55, k, b, b, t); msxPic(c, 'orb', J[0], J[1], w * 2.6, b * 0.9, 0, 1, 1, VI2); if (u > 0.2) for (const [k, m, t] of [['halo', 4.2, VI], ['halo', 1.9, VI2], ['flat', 0.62, '#ffffff']]) msxStrip(c, [J, msxMix2(J, F, 0.5), F], w * m * 0.42, w * m, k, b, b, t); msxPic(c, 'orb', F[0], F[1], w * 4.4, b, 0, 1, 1, VI2); }
+          if (v >= 0) { msxHit(c, S, v, G9[0], G9[1], { c1: VI, c2: VI2, pw: i === 2 ? 4 : 3, t: 'blow', an: aim, s: Math.min(1.15, G9[2] / S.th) * big, r: 0.3 + i * 0.2 }); msxFly(c, S, i === 2 ? 9 : 5, v, { k: ['bqNote'], x: G9[0], y: G9[1], an: -Math.PI / 2, sp: 2.4, v: G9[2] * 0.7, g: G9[2] * 0.7, s: G9[2] * 0.15, life: 640, spin: 2, sd: i * 7, c: i % 2 ? VI : VI2 }); }
+        } } }],
+    se: [['bow', 'mb-p-key', -10, 0.75], ['mask', 'mb-p-key', -8, 1], ['shot', 'mb-p-bolt', -8, 0.95], ['shot', 'mb-p-key', -8, 1.2], ['last', 'mb-p-bolt-l', -7, 0.95], ['last', 'mb-p-key', -7, 0.75]],
+  };
 })();

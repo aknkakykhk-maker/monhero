@@ -31,8 +31,14 @@ const BEAT_QUEST_BOUT_LEND = Object.freeze({
   ひそひそノイズ: ['Kuromy', 'ドクロ音符ショット'], 音かじり: ['Suezo', 'かみつき'], 静寂の霧: ['Undine', 'ブラッドミスト'], 音符のみこみ: ['Kuromy', '黒音符バースト'], 無音の闇: ['Kuromy', 'ダークオーロラ'],
 });
 // その敵のために作った技(data/bout-moves/beat-quest-foes.js の 'bq:' の技)。'見た目(無ければ種族)/技の名前'
-const BEAT_QUEST_FOE_OWN = new Set(['BqStory1/横綱ドラゴンパンチ', 'BqDrum/大太鼓の一打', 'BqStory10/掌打']);
-const beatQuestBoutLoad = (v) => Promise.all([msxFxLoadMoves(v[0]), v[1].startsWith('bq:') ? msxFxLoadFile('beat-quest-foes') : null]);
+const BEAT_QUEST_FOE_OWN = new Set(['BqStory1/横綱ドラゴンパンチ', 'BqDrum/大太鼓の一打', 'BqStory10/掌打', 'BqBandMember/仮面のカノン']);
+const beatQuestBoutLoad = (v) => Promise.all([msxFxLoadMoves(v[0]), v[1].startsWith('bq:') ? msxFxLoadFile('beat-quest-foes').then(() => beatQuestFoeArtLoad(msxFxMoveOf(v[0], v[1]))) : null]);
+// 敵の元の立ち絵(大きい方)から切り出す持ち物。振り付けの art = { 絵の名前: { src 絵の場所を返す関数, b 四角, p 輪郭 } }。絵は描き足さない。読めない時は、その絵だけ出ない
+const beatQuestFoeArtLoad = (row) => Promise.all(Object.entries((row && row.art) || {}).map(async ([k, o]) => { if (MSX_FX_TEX[k]) return; const im = await msxFxLoadImg(o.src()); if (!im || MSX_FX_TEX[k]) return; const cv = msxFxCutItem(im, o); MSX_FX_TEX[k] = [cv.width, cv.height, (x) => x.drawImage(cv, 0, 0)]; }));
+// 全体の技で、一緒に受ける子がどこにいるか(振り付けが、1体ずつを狙う時に読む)。舞台を作る時に入れ替える
+const BEAT_QUEST_BOUT_MATES = { list: [] };
+// 振り付けの時刻 m が、当たってから本当は何msか(舞台の速さの合わせ方と同じ計算)。1体ずつ順に当てる技で、一緒に受ける子のよろける時をそろえる
+const beatQuestBoutRealMs = (row, m, len, guard) => { const tail = Math.min(1, Math.max(0.45, len / (row.len || 1050))); return m * tail + (row.stop || 0) * tail * (guard ? 0.6 : 1) * 0.9; };
 // 演奏でどれだけ防いだか → 守りの壁。2 みごとに受けた・1 受けた・0 割れる / null 壁を張っていない(応援の番など)
 const beatQuestFoeGuardLv = (last) => (last.pre ? null : last.rate >= 90 ? 2 : last.rate >= 60 ? 1 : 0);
 // 技 → 舞台の振り付け [種族, 技の名前, 借り物か]。無ければ null
@@ -77,6 +83,8 @@ const beatQuestBoutPlaceAll = (W, H, g, boss) => {
 };
 const beatQuestBoutBg = (b) => { const s = beatQuestStoryBattleBgStyle(b), m = s && /url\("([^"]+)"\)/.exec(s['--bq-ch2-battle-bg']); return m ? m[1] : 'images/ui/beat-quest-battle/battle-bg.png'; };
 
+// 当たってから場面を閉じるまで(ms)
+const beatQuestBoutAfter = (x, row, layer) => (layer ? layer.end - 60 : beatQuestFxLen() === 'short' ? (x.ally ? 520 : 640) : Math.max(1050, Math.min(1700, row.beam ? (row.beam.h || 0) + 650 : (row.len || 1050) + Math.min(200, row.after || 0))));
 const BEAT_QUEST_BOUT = (() => {
   let L = null; // いま持っている舞台 { eng, canvas, key, ready }
   const free = () => { if (L) { const l = L; L = null; l.dead = true; if (l.eng) try { l.eng.free(); } catch (e) {} l.canvas.remove(); } };
@@ -98,6 +106,7 @@ const BEAT_QUEST_BOUT = (() => {
       (async () => {
         const g = beatQuestBoutGeos(x); await Promise.all([g.job, beatQuestBoutLoad([x.sp, x.name]), x.ally ? null : msxFxLoadFile('beat-quest-foes')]); if (l.dead) return; if (!g.A.ok || !g.B.ok || (!msxFxMoveOf(x.sp, x.name) && !msxFxRowOf(x.name))) { l.bad = true; return; }
         const mv = msxFxMoveOf(x.sp, x.name), row = mv || msxFxRowFor(x.name, 'power', 1), side = x.ally ? 'A' : 'B', P = beatQuestBoutPlace(W, H, g, !!(row.far || row.beam), x.foe.kind === 'boss');
+        if (P.all && row.mate) for (const z of P.all) z.at = beatQuestBoutRealMs(row, row.mate[Number(z.id.slice(1)) - 1] || 0, beatQuestBoutAfter(x, row, null) + 60, !!x.guard); BEAT_QUEST_BOUT_MATES.list = (P.all || []).slice().sort((a, b) => (a.id < b.id ? -1 : 1)).map((z) => [z.x, P.G + z.y, z.h]);
         const art = x.ally ? null : (beatQuestFoeStageOf(x.foe) || {}).art, o = msxFxStageOpt() || { light: true, shake: 0 }, div = document.createElement('div'), team = (...m) => ({ members: m }), pal = (m) => ({ species: m.sp, colors: m.colors }), layer = x.aura ? beatQuestAuraOf(x.aura.ids, beatQuestFxLen() === 'short', x.risen) : null, move = [[{ name: x.name, kind: 'power' }]];
         const eng = l.eng = msxFxEngine(l.canvas, div, div, { ...o, w: W, h: H, place: P, guard: x.guard == null ? null : { k: 'bq', lv: x.guard }, num: false, venue: '', layer, frames: [{ d: 1 }], teams: { A: team(pal(x.me), ...x.mates.map(pal)), B: team({ species: x.ally ? x.foe.sp : x.sp, src: x.foeSrc, glow: art && art.glow, cuts: x.ally ? null : row.cut, plain: x.plain || (x.ally && !MSX_FX_FAMILY[x.foe.sp]) }) }, log: [{ [side === 'A' ? 'aMoves' : 'bMoves']: move }],
           field: async () => { const im = await msxFxLoadImg(beatQuestBoutBg(b)); if (!im) return null; const w = Math.round(W * 1.16), h = Math.round(H * 1.08), z = Math.max(w / im.naturalWidth, h / im.naturalHeight), q = Math.min(1.5, 1100 / Math.max(w, h)); return msxFxCanvas(Math.round(w * q), Math.round(h * q), (c) => { c.imageSmoothingQuality = 'high'; c.scale(q, q); c.drawImage(im, (w - im.naturalWidth * z) / 2, (h - im.naturalHeight * z) / 2, im.naturalWidth * z, im.naturalHeight * z); }); } });
@@ -108,7 +117,7 @@ const BEAT_QUEST_BOUT = (() => {
     // 1手を動かす。使えない時は null
     start({ root, rate, ko, crit }) {
       const l = L, host = root.querySelector('.bqx-host'); if (!l || !l.ready || !host || !l.eng.ok()) return null;
-      const { x, row, side, eng, layer } = l, tier = x.ally ? beatQuestFxTier(rate, x.big, ko) : x.guard ? 1 : 2, brief = beatQuestFxLen() === 'short', K = Math.min(brief ? (x.ally ? BEAT_QUEST_AURA_SHORT.wind : 380) : layer ? BEAT_QUEST_AURA_WIND : 1000, row.k ? -msxFxKeys(row.k)[0].t : 760), hit = BEAT_QUEST_BOUT_LEAD + K, after = layer ? layer.end - 60 : brief ? (x.ally ? 520 : 640) : Math.max(1050, Math.min(1700, row.beam ? (row.beam.h || 0) + 650 : (row.len || 1050) + Math.min(200, row.after || 0))), end = hit + (ko ? Math.max(brief ? 1500 : 2000, after) : after + 60), t0 = performance.now();
+      const { x, row, side, eng, layer } = l, tier = x.ally ? beatQuestFxTier(rate, x.big, ko) : x.guard ? 1 : 2, brief = beatQuestFxLen() === 'short', K = Math.min(brief ? (x.ally ? BEAT_QUEST_AURA_SHORT.wind : 380) : layer ? BEAT_QUEST_AURA_WIND : 1000, row.k ? -msxFxKeys(row.k)[0].t : 760), hit = BEAT_QUEST_BOUT_LEAD + K, after = beatQuestBoutAfter(x, row, layer), end = hit + (ko ? Math.max(brief ? 1500 : 2000, after) : after + 60), t0 = performance.now();
       const e = { ev: 'tech', side, name: x.name, kind: 'power', hit: true, dmg: 0, guarded: !!x.guard, crit: x.ally && !!crit };
       eng.row({ log: [e], frames: [{ d: 1, hp: { A: [1], B: [1] }, g: { A: 40, B: 40 } }], pos: 0, e, fx: { cut: BEAT_QUEST_BOUT_LEAD - 20, rank: [1, 2, 3, 4][tier], big: false, fin: !!ko, stop: [40, 60, 90, 110][tier] }, hitMs: hit, total: end, tier: [1, 2, 3, 3][tier], ended: false, win: null, at: t0 });
       host.appendChild(l.canvas); root.classList.add('bqx', 'bqbout'); eng.draw(t0); const q = eng.times(); if (!q) { root.classList.remove('bqbout'); free(); return null; }
