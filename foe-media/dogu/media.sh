@@ -4,4 +4,4 @@ for p in "$@"; do git update-index --add --cacheinfo 100644,$(git hash-object -w
 T=$(git write-tree); unset GIT_INDEX_FILE; C=$(git commit-tree $T -p origin/$B -m "$MSG
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
-Claude-Session: https://claude.ai/code/session_0113GBaDwnQbgqen94xtt6wp"); git push origin $C:refs/heads/$B 2>&1 | tail -1; git update-ref refs/remotes/origin/$B $C
+Claude-Session: https://claude.ai/code/session_0113GBaD8ihyXNxA9QaU1Qpd"); git push origin $C:refs/heads/$B 2>&1 | tail -1; git update-ref refs/remotes/origin/$B $C
