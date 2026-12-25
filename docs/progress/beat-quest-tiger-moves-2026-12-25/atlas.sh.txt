@@ -1,0 +1,5 @@
+#!/bin/bash
+# atlas.sh [--dpr 3] [--size 844x390] … : 技ごとに [名前, あふれた数, 面の使用%, 出ない絵]
+cd /tmp/claude-0/s/577715316304/scratchpad
+export X="$*"
+printf '%s\n' "--tech かみつき,ひっかき,体当たり,雷撃,ワンツー,影撃" "--tech 冷気弾,超雷撃,コンビネーション,空中回転アタック" "--tech 雷撃コンボ,ブリザード,突き刺し,落雷共鳴,終狼咆哮" "--tier 5 --arm greatsword:無制限バースト,stick:コンビネーション,bow:落雷共鳴,staff:超雷撃,hammer:突進,katana:突き刺し" | xargs -P 4 -I{} sh -c 'node q.js --ally Tiger --steps --at 30 {} $X --out atl$$ | grep 面; rm -rf atl$$'
