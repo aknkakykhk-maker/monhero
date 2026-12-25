@@ -159,6 +159,22 @@ node tools/team/merge-turn.js still <PR番号> --merge    # 確かめて、よ�
 使えるのは、main の進んだ分が全部 `tools/art-sources/` の下の `received/` への追加で、検査が読まない物のときだけ(条件は `merge-still.js` の先頭)。
 1つでも外れたら理由を出して止まるので、今までどおり取り込んで CI を取り直す。入れた後の main の CI と公開は見届ける。
 
+### 絵の受け取りの枝から写すとき(`art/inbox`・マージ係)
+
+外の AI の絵は、専用の枝 `art/inbox` に届く(r1223-661)。**枝ごと重ねない・この枝から PR を作らない**(PR が main に入ると、枝が自動で消える)。
+束へは、引き継ぎ文(同じ置き場所にコミットされる・r1223-602)と、そこに書いてある絵のファイルだけを写す。写す前に、次の2つを確かめる。
+
+```
+gh api repos/aknkakykhk-maker/monhero/compare/main...art/inbox --jq '(.files|length), (.files[]|select(.status!="added" or (.filename|startswith("tools/art-sources/")|not))|[.status,.filename]|@tsv)'
+                                    # ① 1行目は件数。2行目からに1つでも出たら写さない。300 件なら全部は見えていないので、写さず窓口へ
+git fetch --depth=1 origin +refs/heads/art/inbox:refs/remotes/origin/art/inbox
+git -c core.quotepath=false diff --name-only --no-renames --diff-filter=MT origin/main origin/art/inbox -- <写すファイル>
+                                    # ② 何か出たら、main の同じ名前の絵を上書きしてしまうので写さない(先に origin/main を最新にする)
+git checkout origin/art/inbox -- <写すファイル>
+```
+
+`tools/art-sources/` の外・上書き・削除が1つでもあれば、**全部写さずに窓口へ**知らせる。
+
 ### 見回りの定期の仕事の文(案。定期の仕事は窓口が持つ。書き換えは窓口が決める)
 
 ```

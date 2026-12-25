@@ -2732,7 +2732,7 @@ const BEAT_QUEST_POLISH_CSS = `
 .bqp-wide .bqp-order{left:auto;right:8px}
 .bqp-wide .bqp-foe-art{right:0;top:44px;width:52cqw;height:80cqh}
 .bqp-wide .bqp-allies .p0{left:var(--bq-sl);bottom:2cqh;width:35cqw;height:74cqh}
-.bqp-allies .p1.armed.hi{bottom:21cqh} /* ライガーが先頭の時、しっぽが2番目の子の目に重ならないよう、少し奥へ */
+.bqp-allies .p1.armed.hi{bottom:21cqh} /* ライガーが先頭の時、しっぽが2番目の仲間の目に重ならないよう、少し奥へ */
 .bqp-allies .p0.armed.side{left:2.5cqw} /* 体の横に持つ武器が、画面の左で切れないように(口でくわえるライガーは、ずらさなくても入る) */
 .bqp-wide .bqp-allies .p0.armed,.bqp-wide .bqp-allies .p0.armed.side{left:calc(var(--bq-sl) + 4.5cqw)} /* 手に持った武器が、左上の札(苦手など)の後ろに入らないように */
 .bqp-wide .bqp-allies .p1{left:calc(29cqw + var(--bq-sl)*.8);width:15cqw;height:42cqh}
