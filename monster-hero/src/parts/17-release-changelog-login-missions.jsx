@@ -638,6 +638,79 @@ const changelogSafeLink = (link) => {
 const CHANGELOG_TAB_OF_ID = new Map(CHANGELOG_ENTRIES.map(entry => [entry.id, CHANGELOG_ISSUE_TAB_TYPES.includes(entry.type) ? 'issue' : 'update']));
 // 不具合情報タブの中では、種類の札をタブ名と同じ「不具合修正」にせず、様子で書く(2026-11-27 r1126-074 小9)
 const changelogKindLabelInTab = (info, tab) => (tab === 'issue' ? ({ fix:'修正済み', issue:'調べています' })[info && info.tone] : null) || (info && info.label) || '';
+// ===== 1件ごとの既読(2026-12-25 r1223-828 社長「NEW は全部、開くまで残す」) =====
+// 閉じただけ・タブを替えただけでは既読にしない。開いた物の印だけを新しいキーに残す。
+//   { v:1, base:'YYYY-MM-DD HH:MM', ids:[…] } … base 以前に出た物は、全部読んだ物。ids は、それより後で読んだ物
+// ・今までの既読(mh_changelog_seen_ids_*)は、このキーが無い時に1度だけ読んで引き継ぐ。書きかえず、消さない
+// ・base は、読んだ物の中の新しい日時から CHANGELOG_READ_LATE_MS だけ手前に置き、そのあいだの物は ids で持つ。
+//   題を書いた日時より遅れて公開された物(数時間〜1日ほど)が、出る前から読んだ事にならないように
+// ・ids が CHANGELOG_READ_MAX を超えたら、古い物から落として base をそこまで進める(落とした物は NEW に戻らない)
+// ・「イベント」タブの項目は base で読んだ事にしない(開くまで残す)。ids だけで見る
+const CHANGELOG_READ_KEY = 'mh_changelog_read_v1';
+const CHANGELOG_READ_MAX = 1000;
+const CHANGELOG_READ_LATE_MS = 3 * 86400000;
+const CHANGELOG_READ_BASE_FORM = /^\d{4}-\d{2}-\d{2} \d{2}:\d{2}$/;
+const changelogJstStamp = (ms) => new Date(ms + 9 * 3600000).toISOString().slice(0, 16).replace('T', ' ');
+// その項目が一覧に出た日時(時刻を待って出す項目は、出はじめた時刻)
+const changelogOutAt = (entry) => {
+  const from = Date.parse(entry && typeof entry.visibleFrom === 'string' ? entry.visibleFrom : '');
+  const at = changelogSortKey(entry), shown = Number.isFinite(from) ? changelogJstStamp(from) : '';
+  return shown > at ? shown : at;
+};
+const CHANGELOG_OUT_AT = new Map(CHANGELOG_ENTRIES.map(entry => [entry.id, changelogOutAt(entry)]));
+// これから先に「イベント」タブへ並ぶことがある項目か(終わりの時刻がまだ来ていない)。base では読んだ事にならないので、印を落とさない
+const changelogMayPin = (entry, nowMs) => {
+  if (!entry) return false;
+  if (changelogEventLive(entry, nowMs)) return true;
+  const until = Date.parse(entry.type === 'event' ? (entry.assistantNotice && entry.assistantNotice.notifyUntil) || '' : (entry.pinTop && entry.pinTop.until) || '');
+  return Number.isFinite(until) && nowMs < until;
+};
+// 保存してある値を読む。形が違えば null
+const changelogReadNormalize = (raw) => {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw) || raw.v !== 1) return null;
+  if (typeof raw.base !== 'string' || !CHANGELOG_READ_BASE_FORM.test(raw.base) || !Array.isArray(raw.ids)) return null;
+  // 知らない印も残す(前の版で開いた時に消すと、戻った時に NEW へ戻るため)。書き直した項目の前の印は、今の印へ読み替える
+  return { v:1, base:raw.base, ids:Array.from(new Set(raw.ids.filter(id => typeof id === 'string' && id).map(id => (CHANGELOG_ALL_IDS.has(id) ? id : CHANGELOG_ID_OF_ALIAS.get(id) || id)))) };
+};
+const changelogReadTrim = (read, nowMs) => {
+  const over = read.ids.length - CHANGELOG_READ_MAX;
+  if (over <= 0) return read;
+  const byId = new Map(CHANGELOG_ENTRIES.map(entry => [entry.id, entry]));
+  const oldest = read.ids.filter(id => !changelogMayPin(byId.get(id), nowMs))
+    .sort((a, b) => { const x = CHANGELOG_OUT_AT.get(a) || '', y = CHANGELOG_OUT_AT.get(b) || ''; return x < y ? -1 : x > y ? 1 : 0; }).slice(0, over);
+  const drop = new Set(oldest), edge = oldest.length ? CHANGELOG_OUT_AT.get(oldest[oldest.length - 1]) || '' : '';
+  return { v:1, base: CHANGELOG_READ_BASE_FORM.test(edge) && edge > read.base ? edge : read.base, ids:read.ids.filter(id => !drop.has(id)) };
+};
+// until までに出た物を、全部読んだ物にする。keepNew に入っている印(まだ開いていないイベント)は読んだ事にしない
+const changelogReadUpTo = (until, keepNew, nowMs) => {
+  const edgeMs = Date.parse(`${until.replace(' ', 'T')}:00+09:00`) - CHANGELOG_READ_LATE_MS;
+  const base = Number.isFinite(edgeMs) ? changelogJstStamp(edgeMs) : until;
+  const ids = CHANGELOG_ENTRIES.filter(entry => { const at = CHANGELOG_OUT_AT.get(entry.id); return !keepNew.has(entry.id) && at <= until && (at > base || changelogMayPin(entry, nowMs)); }).map(entry => entry.id);
+  return changelogReadTrim({ v:1, base, ids }, nowMs);
+};
+const changelogNewestOut = (entries) => entries.reduce((max, entry) => { const at = CHANGELOG_OUT_AT.get(entry.id) || ''; return CHANGELOG_READ_BASE_FORM.test(at) && at > max ? at : max; }, '');
+const changelogReadAll = (nowMs = Date.now()) => changelogReadUpTo(changelogNewestOut(CHANGELOG_ENTRIES), new Set(), nowMs);
+// 起動した時の読み込み。raw=新しいキーの値 / stored=そのキーが端末にあったか / seenIds=今までの既読(2つのタブを合わせた物)
+//   ① 正しい値 … そのまま使う  ② あるのに読めない … いま出ている物は全部読んだ物(昔の物が NEW に戻らない側へ倒す)
+//   ③ キーが無い・今までの既読がある … 読んだ物の中でいちばん新しい日時までは、全部読んだ物
+//   ④ キーが無い・今までの既読も無い(初めての人・1度も開いていない人) … いま出ている物は読んだ物
+//   ③④では、まだ開いていない開催中・開催予定のイベントだけ NEW のまま残す
+//   お知らせの一覧を読み込めなかった時は null(何も書かない)
+const changelogReadLoad = (raw, stored, seenIds, nowMs = Date.now()) => {
+  if (!CHANGELOG_ENTRIES.length) return null;
+  const saved = changelogReadNormalize(raw);
+  if (saved) return changelogReadTrim(saved, nowMs);
+  if (stored) return changelogReadAll(nowMs);
+  const seen = new Set(changelogSeenNormalize(seenIds));
+  const until = changelogNewestOut(CHANGELOG_ENTRIES.filter(entry => seen.has(entry.id))) || changelogNewestOut(CHANGELOG_ENTRIES);
+  return changelogReadUpTo(until, new Set(CHANGELOG_ENTRIES.filter(entry => !seen.has(entry.id) && changelogMayPin(entry, nowMs)).map(entry => entry.id)), nowMs);
+};
+const changelogReadAdd = (read, ids, nowMs = Date.now()) => (read ? changelogReadTrim({ ...read, ids:Array.from(new Set([...read.ids, ...ids])) }, nowMs) : read);
+// まだ開いていないか。eventTab=「イベント」タブに並んでいる項目
+const changelogIsUnread = (read, idSet, id, eventTab = false) => !!read && !idSet.has(id) && (eventTab || (CHANGELOG_OUT_AT.get(id) || '') > read.base);
+// 入口(タイトル・ホーム)とタブの、残りの数の見せ方。毎日たくさん出るので、大きい数は止める
+const CHANGELOG_BADGE_MAX = 9;
+const changelogBadgeText = (count) => (count > CHANGELOG_BADGE_MAX ? `${CHANGELOG_BADGE_MAX}+` : String(count));
 const CHANGELOG_IDS_BY_TYPE = Object.fromEntries(CHANGELOG_TYPES.map(type => [type, changelogEntriesOfTab(type).map(entry => entry.id)]));
 // 一覧の並べかえに使えるキー。画面の選択肢(MONSTER_SORT_OPTIONS)と必ず同じ顔ぶれにする。
 // 片方にだけ足すと、画面では選べるのに保存だけ弾かれて、開き直すと元に戻る

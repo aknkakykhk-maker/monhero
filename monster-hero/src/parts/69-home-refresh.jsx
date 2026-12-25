@@ -405,7 +405,7 @@ function HomeScreenRefresh({
             <HomeRefreshWallet gold={gold} breederPoints={breederPoints}/>
             <button type="button" onClick={onOpenSettings} className={`mh-hr-tool mh-home-settings${spotClass('settings')}`} aria-label="設定"><Settings size={22}/>設定</button>
             <button type="button" onClick={openChangelog} className="mh-hr-tool mh-home-update" aria-label="お知らせ"><HomeNewsMark/>お知らせ
-              {hasUnreadChangelog&&(homeChangelogCount>0?<em data-changelog-entry-count={homeChangelogCount} data-over={homeChangelogCount>99?"":undefined} aria-label={`未読${homeChangelogCount}件`}>{homeChangelogCount>99?'99+':homeChangelogCount}</em>:<em aria-label="未読あり">!</em>)}
+              {hasUnreadChangelog&&(homeChangelogCount>0?<em data-changelog-entry-count={homeChangelogCount} data-over={changelogBadgeText(homeChangelogCount).length>2?"":undefined} aria-label={`未読${homeChangelogCount}件`}>{changelogBadgeText(homeChangelogCount)}</em>:<em aria-label="未読あり">!</em>)}
             </button>
           </header>
         <div className="mh-hr-upper">

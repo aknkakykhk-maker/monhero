@@ -986,7 +986,7 @@ function HomeScreenV2({
           </button>
           <button onClick={homeMenuGo(openChangelog)} className="mh-home-side-btn mh-home-update" aria-label="更新履歴"><span className="mh-home-side-ic"><RefreshCcw size={17}/></span><span className="mh-home-side-lb">更新履歴</span>{hasUnreadChangelog&&(homeChangelogCount>0
             // 「!」ではなく未読の数(2026-11-27 r1126-074 小5)。メニューの行は横に長いので、2桁でもそのまま出せる
-            ?<em className="mh-unread-badge" data-changelog-entry-count={homeChangelogCount} aria-label={`未読${homeChangelogCount}件`}>{homeChangelogCount>99?'99+':homeChangelogCount}</em>
+            ?<em className="mh-unread-badge" data-changelog-entry-count={homeChangelogCount} aria-label={`未読${homeChangelogCount}件`}>{changelogBadgeText(homeChangelogCount)}</em>
             :<em className="mh-unread-badge" aria-label="未読あり">!</em>)}</button>
           {typeof onOpenCasebook==='function'&&<button onClick={homeMenuGo(onOpenCasebook)} data-home-menu-casebook className="mh-home-side-btn" aria-label="モンヒロ事件簿"><span className="mh-home-side-ic"><BookOpen size={18}/></span><span className="mh-home-side-lb">事件簿</span></button>}
           <button onClick={homeMenuGo(onOpenSettings)} className={`mh-home-side-btn mh-home-settings${spotClass('settings')}`} aria-label="設定"><span className="mh-home-side-ic"><Settings size={18}/></span><span className="mh-home-side-lb">設定</span></button>

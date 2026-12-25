@@ -5,7 +5,7 @@
 //   node tools/changelog/news-board-check.js --weight --sizes 390 [--old]   開く重さを測る
 // 一番上に留める3件(newsPin): many=何か月も開いていない人(未読が100件を超える)でも先頭 / unpin=期限が過ぎた形で配ると、今までの順(イベント → 新モンスター → 新曲)へ戻る / 読んだあと(開き直した時)も先頭
 // 見ること: ① 前に見た時より新しい物が一番上に全部そろう ② 開いた時に描く数が今の画面より少ない ③ 押すと1つだけ開く
-//   ③' 7件から上は、大きい3つと遊びごとの行に畳む(6件までは畳まない)・縦390では3つと行の頭が1画面に入る ④ 送り切ると全部の項目が出る(消えた物が無い) ⑤ 閉じると今までと同じ形で既読が残る ⑥ 44px・字の切れ・横はみ出し・絵の欠け
+//   ③' 7件から上は、大きい3つと遊びごとの行に畳む(6件までは畳まない)・縦390では3つと行の頭が1画面に入る ④ 送り切ると全部の項目が出る(消えた物が無い) ⑤ 閉じただけでは既読にならない・全部読んだら「新しいお知らせ」が無くなる ⑥ 44px・字の切れ・横はみ出し・絵の欠け
 'use strict';
 const fs = require('fs'), path = require('path'), http = require('http');
 const ROOT = path.resolve(__dirname, '..', '..');
@@ -137,7 +137,7 @@ async function run(tag, port) {
       const look = () => p.evaluate(() => { const f = document.querySelector('[data-news-fresh]'), items = [...f.querySelectorAll('[data-news-id]')].filter(e => !e.closest('[data-news-minor]')); const t = document.querySelector('[data-changelog-tab-unread]');
         return { ids: items.map(e => e.dataset.newsId).join(), marks: items.filter(e => e.querySelector('[data-changelog-toggle] .mhn-new')).length, n: items.length, tab: t ? +t.dataset.changelogTabUnread : 0 }; });
       const a = await look(); await p.locator('[data-news-fresh] [data-news-id] [data-changelog-toggle]').first().click(); await p.waitForTimeout(300); const z = await look();
-      const kept = await p.evaluate(() => JSON.parse(localStorage.getItem('mh_changelog_seen_ids_update')).includes(document.querySelector('[data-news-fresh] [data-changelog-open="1"]').dataset.newsId));
+      const kept = await p.evaluate(() => JSON.parse(localStorage.getItem('mh_changelog_read_v1')).ids.includes(document.querySelector('[data-news-fresh] [data-changelog-open="1"]').dataset.newsId));
       check(`${tag} 未読の全部に NEW・タブの数も同じ`, a.n > 0 && a.marks === a.n && a.tab === a.n, `NEW ${a.marks}/${a.n}・タブ ${a.tab}`);
       check(`${tag} 開いた物だけ NEW が消えて数が1つ減る・並びは動かない・既読に残る`, z.marks === a.n - 1 && z.tab === a.n - 1 && z.ids === a.ids && kept, `NEW ${z.marks}・タブ ${z.tab}`);
       await p.locator('[data-news-fresh] [data-changelog-open="1"] [data-changelog-toggle]').click(); await p.evaluate(() => document.querySelectorAll('[data-news-fresh] [data-news-fold][aria-expanded="true"]').forEach(b => b.click())); await p.waitForTimeout(200); await list.evaluate(e => { e.scrollTop = 0; });
@@ -173,10 +173,15 @@ async function run(tag, port) {
     await tab('不具合情報'); await shot('4-issue'); await measure('不具合情報');
     check(`${tag} 不具合情報は1行の一覧だけ(大きい札にしない)`, await p.locator('[data-news-big]').count() === 0 && await p.locator('[data-news-row],[data-news-fold]').count() > 0);
     await p.locator('.mh-title-dialog--changelog [data-mh-back]').click(); await p.waitForTimeout(500);
-    const saved = await p.evaluate(() => ['update', 'issue'].map(t => { const v = JSON.parse(localStorage.getItem(`mh_changelog_seen_ids_${t}`)); const pinned = new Set(changelogPinnedEntries().map(e => e.id)); return Array.isArray(v) && v.every(x => typeof x === 'string') && changelogEntriesOfTab(t).every(e => pinned.has(e.id) || v.includes(e.id)); }));
-    check(`${tag} 閉じると、今までと同じ形で既読が残る`, saved.every(Boolean));
-    await open(s); await p.waitForTimeout(500);
-    check(`${tag} 開き直すと「新しいお知らせ」は無い`, await p.locator('[data-news-board="update"]').count() === 1 && await p.locator('[data-news-fresh]').count() === 0);
+    // 閉じただけでは既読にしない(2026-12-25 r1223-828)。まだ開いていない物は、開き直しても「新しいお知らせ」に残る。細かい直しだけは、見たタブの分が読んだ物になる
+    const state = () => p.evaluate(() => { const read = changelogReadNormalize(JSON.parse(localStorage.getItem('mh_changelog_read_v1'))), ids = new Set(read ? read.ids : []), pin = new Set(changelogPinnedEntries().map(e => e.id));
+      const left = changelogEntriesOfTab('update').filter(e => !pin.has(e.id) && changelogIsUnread(read, ids, e.id)), f = document.querySelector('[data-news-fresh]');
+      return { ok: !!read, left: left.filter(e => !changelogIsMinor(e)).length, minors: left.filter(changelogIsMinor).length, fresh: (f ? +f.dataset.newsFresh : 0) + document.querySelectorAll('[data-news-pin] .mhn-new').length }; }); // 留める物の一部だけ読んだ時は、残りは「注目のお知らせ」に NEW で出る
+    await open(s); await p.waitForTimeout(500); const again = await state();
+    check(`${tag} 閉じて開き直しても、まだ開いていない物は残る`, again.ok && again.left > 0 && again.fresh === again.left && !again.minors, JSON.stringify(again));
+    await p.locator('[data-news-read-all]').click(); await p.locator('[data-news-read-all-yes]').click(); await p.waitForTimeout(200);
+    await p.locator('.mh-title-dialog--changelog [data-mh-back]').click(); await p.waitForTimeout(500); await open(s); await p.waitForTimeout(500);
+    check(`${tag} 全部読んだあとは「新しいお知らせ」が無い`, await p.locator('[data-news-board="update"]').count() === 1 && (await state()).left === 0 && await p.locator('[data-news-fresh]').count() === 0);
     if (pins.length) { const q = await pinState(); check(`${tag} 全部読んだあとも、留める物が一番上にある・二重に出ない`, q.apart && q.head && !q.dup && q.n === pins.length); await shot('7-read'); await measure('読んだあと'); }
     check(`${tag} JSのエラーが無い`, !errs.length, errs.slice(0, 2).join(' / '));
   } catch (e) { check(`${tag} 最後まで進む`, false, String(e.message || e).split('\n')[0]); await p.screenshot({ path: path.join(OUT, `_stop-${tag}.png`) }).catch(() => {}); } finally { await s.close?.().catch?.(() => {}); await s.browser?.close?.().catch?.(() => {}); }

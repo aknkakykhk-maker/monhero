@@ -3426,11 +3426,12 @@ function MonsterHeroGame() {
   // (2026-09-05・ユーザー指示「更新情報の内容が細かすぎる。簡潔に表示して、タップすると詳細が見れるように」)
   const [changelogOpenId, setChangelogOpenId] = useState(null);
   const [changelogTab, setChangelogTab] = useState('update'); // 'update'=更新情報 / 'event'=イベント(r1119-113) / 'issue'=不具合情報
-  const [changelogSeen, setChangelogSeen] = useState({ update: [], issue: [] }); // タブごとの既読ID一覧(端末に保存)
+  const [changelogRead, setChangelogRead] = useState(null); // 1件ごとの既読(mh_changelog_read_v1)。読み込むまで null(NEW を出さない)
+  const changelogReadRef = useRef(null);
   const changelogListRef = useRef(null); // 一覧(送る所)。「↑ 上へ」で使う(2026-11-27 r1126-074 小8)
   const [changelogScrolled, setChangelogScrolled] = useState(false);
   const [changelogZoomImage, setChangelogZoomImage] = useState(null); // 押して大きく出している絵(r1126-074 小3)
-  const displayedChangelogTabRef = useRef(null); // 表示中のタブは、そこから離れるまで未読のまま保つ
+  const displayedChangelogTabRef = useRef(null); // いま見ているタブ
   const [seVolume, setSeVolumeState] = useState(DEFAULT_VOLUME); // SE音量 0〜100(端末に保存、初期値は読み込み後に上書き)
   const [bgmVolume, setBgmVolumeState] = useState(DEFAULT_VOLUME); // BGM音量 0〜100(同上)
   // 音は初期状態でオン(音量1)。ただしブラウザは操作なしに音を鳴らせないため、
@@ -3729,26 +3730,26 @@ function MonsterHeroGame() {
   // 不具合情報タブで未読(NEW)へ戻るのを防ぐ
   // 約900件を見比べるので、既読が変わったときだけ数え直す(描画のたびに作り直さない)
   // 「イベント」タブ(2026-11-23 r1119-113)。開催中・開催予定の札はこのタブにだけ出す。
-  //   印は、まだ開いていない札があるあいだだけ付ける。既読は今ある mh_changelog_seen_ids_<その項目のタブ> へ足す(キーは増やさない)。
+  //   印は、まだ開いていない札があるあいだだけ付ける。既読は mh_changelog_read_v1 へ足す。
   //   札になっている項目は、更新情報タブを見ただけでは既読にしない。
   //   2026-11-27 r1126-068 社長「イベントにびっくりついてるけどどれかわからない」→ 札ごとに「NEW」を付け、その札を開いたら既読にする
   //   (タブを見ただけでは消さない)。タブの印の数と札の「NEW」の数は、どちらもここの changelogUnreadIds.event から作るので必ず合う。
   //   並べる札(changelogEventCards)もここで1回だけ作り、描画はそれを使う(時刻の境目で札の顔ぶれと印がずれないように)。
   //   開催中かは時刻で変わるので、窓を開くたびに数え直す(showChangelog を依存に入れている)
   const { changelogUnreadIds, changelogUnread, changelogMinorUnreadIds, changelogPinnedIds, changelogEventCards } = useMemo(() => {
-    const changelogSeenAnyTab = new Set(CHANGELOG_TYPES.flatMap(type => changelogSeen[type] || []));
+    const readIds = new Set(changelogRead ? changelogRead.ids : []);
     const eventCards = changelogPinnedEntries();
     const pinnedIds = eventCards.map(entry => entry.id);
     const pinnedSet = new Set(pinnedIds);
-    const unreadIds = Object.fromEntries(CHANGELOG_TYPES.map(type => [type, CHANGELOG_IDS_BY_TYPE[type].filter(id=>!changelogSeenAnyTab.has(id) && !pinnedSet.has(id))]));
+    const unreadIds = Object.fromEntries(CHANGELOG_TYPES.map(type => [type, CHANGELOG_IDS_BY_TYPE[type].filter(id=>!pinnedSet.has(id) && changelogIsUnread(changelogRead, readIds, id))]));
     // 新しい見た目では、細かい直し(minor)を印と件数に数えない。まだ見ていない物だけ別に渡す
     const minorIds = new Set(homeRefreshOn() ? CHANGELOG_ENTRIES.filter(changelogIsMinor).map(entry => entry.id) : []);
     const minorUnread = Object.fromEntries(CHANGELOG_TYPES.map(type => [type, unreadIds[type].filter(id => minorIds.has(id))]));
     CHANGELOG_TYPES.forEach(type => { unreadIds[type] = unreadIds[type].filter(id => !minorIds.has(id)); });
-    unreadIds.event = pinnedIds.filter(id => !changelogSeenAnyTab.has(id));
+    unreadIds.event = pinnedIds.filter(id => changelogIsUnread(changelogRead, readIds, id, true));
     const unread = Object.fromEntries(Object.keys(unreadIds).map(type => [type, unreadIds[type].length>0]));
     return { changelogUnreadIds: unreadIds, changelogUnread: unread, changelogMinorUnreadIds: minorUnread, changelogPinnedIds: pinnedSet, changelogEventCards: eventCards };
-  }, [changelogSeen, showChangelog]);
+  }, [changelogRead, showChangelog]);
   // 本文(16-late-text.jsx の LATE_TEXT)は、窓を開いた時に読む。読めたらこの部品ごと描き直す
   useLateText('changelog');
   useEffect(() => { if (showChangelog) LATE_TEXT.load('changelog'); }, [showChangelog]);
@@ -3757,17 +3758,17 @@ function MonsterHeroGame() {
   const hasUnreadChangelog = changelogUnread.update || changelogUnread.issue || changelogUnread.event;
   // 入口(タイトル・HOME)の印は「!」「NEW」ではなく未読の数(2026-11-27 r1126-074 小5。隣のミッション・ギフトと同じく数で出す)
   const changelogUnreadCount = (changelogUnreadIds.update||[]).length + (changelogUnreadIds.issue||[]).length + (changelogUnreadIds.event||[]).length;
-  // イベントタブの札を1枚開いたら、その項目だけ既読にする(2026-11-27 r1126-068)。
-  //   その項目が属するタブの既読(mh_changelog_seen_ids_update / _issue)へ足す。保存のしかた・キーは前と同じ
-  const markChangelogEventSeen = (id) => {
-    if (!changelogUnreadIds.event.includes(id)) return;
-    const entry = CHANGELOG_ENTRIES.find(e => e.id === id);
-    if (!entry) return;
-    const tab = CHANGELOG_ISSUE_TAB_TYPES.includes(entry.type) ? 'issue' : 'update';
-    const next = Array.from(new Set([...(changelogSeen[tab]||[]).filter(x=>CHANGELOG_ALL_IDS.has(x)), id]));
-    storeSet(`mh_changelog_seen_ids_${tab}`, next, false);
-    setChangelogSeen(prev => ({ ...prev, [tab]: next }));
+  // 既読は、開いた物だけに付ける(2026-12-25 r1223-828 社長「NEW は全部、開くまで残す」)。閉じた時・タブを替えた時に、まとめて既読にしない。
+  //   続けて開いても前の分を落とさないよう、いまの値は ref で持つ。読み込む前(null)は何も書かない
+  const saveChangelogRead = (next) => {
+    if (!next) return;
+    changelogReadRef.current = next;
+    storeSet(CHANGELOG_READ_KEY, next, false);
+    setChangelogRead(next);
   };
+  const markChangelogRead = (ids) => { if (ids.length && changelogReadRef.current) saveChangelogRead(changelogReadAdd(changelogReadRef.current, ids)); };
+  const markChangelogEventSeen = (id) => { if (changelogUnreadIds.event.includes(id)) markChangelogRead([id]); };
+  const markChangelogAllRead = () => { if (changelogReadRef.current) saveChangelogRead(changelogReadAll()); };
   // 残り時間(「あと◯日」)を、イベントタブを見ているあいだは30秒ごとに描き直す
   const [changelogClock, setChangelogClock] = useState(() => Date.now());
   useEffect(() => {
@@ -3776,31 +3777,14 @@ function MonsterHeroGame() {
     const timer = setInterval(() => setChangelogClock(Date.now()), 30000);
     return () => clearInterval(timer);
   }, [showChangelog, changelogTab]);
-  // お知らせを1件開いたら、その項目だけ既読にする(NEW とタブの数が減る。2026-12-24 r1223-179)。保存のしかた・キーは上と同じで、足すだけ
-  const markChangelogOneSeen = (id) => {
-    const tab = CHANGELOG_TYPES.find(type => changelogUnreadIds[type].includes(id) || changelogMinorUnreadIds[type].includes(id));
-    if (!tab) { markChangelogEventSeen(id); return; } // 開催中・開催予定の札は、更新情報の一覧で開いてもイベントの既読にする
-    const next = Array.from(new Set([...(changelogSeen[tab]||[]).filter(x=>CHANGELOG_ALL_IDS.has(x)), id]));
-    storeSet(`mh_changelog_seen_ids_${tab}`, next, false);
-    setChangelogSeen(prev => ({ ...prev, [tab]: next }));
-  };
-  const markChangelogTabSeen = (type) => {
-    if (type === 'event') {
-      // イベントタブは、タブを見ただけでは既読にしない(札を開いたときに markChangelogEventSeen。2026-11-27 r1126-068)
-      return;
-    }
-    const ids = CHANGELOG_IDS_BY_TYPE[type].filter(id => !changelogPinnedIds.has(id));
-    if (!ids.length || !(changelogUnreadIds[type].length || changelogMinorUnreadIds[type].length)) return;
-    // いま出ているIDで上書きすると、振り分けが変わって別のタブへ移ったIDが消え、
-    // 移った先で未読へ戻る。すでに残っているIDへ足す形にする
-    // (消えた項目のIDは CHANGELOG_ALL_IDS で落とすので、たまり続けはしない)
-    const merged = Array.from(new Set([...(changelogSeen[type]||[]).filter(id=>CHANGELOG_ALL_IDS.has(id)), ...ids]));
-    setChangelogSeen(prev => ({ ...prev, [type]: merged }));
-    storeSet(`mh_changelog_seen_ids_${type}`, merged, false);
-  };
+  // お知らせを1件開いたら、その項目だけ既読にする(NEW とタブの数が減る。2026-12-24 r1223-179)。
+  //   開催中・開催予定の札は、更新情報の一覧で開いてもイベントの既読になる(印は1つなので、どちらで開いても同じ)
+  const markChangelogOneSeen = (id) => { if (Object.values(changelogUnreadIds).some(ids => ids.includes(id)) || CHANGELOG_TYPES.some(type => changelogMinorUnreadIds[type].includes(id))) markChangelogRead([id]); };
+  // 「細かい直し」は NEW も数も付かないので、見ていたタブの分を、離れた時に読んだ物にする(上の「新しいお知らせ」にいつまでも残さない)
+  const markChangelogMinorSeen = (type) => markChangelogRead(changelogMinorUnreadIds[type] || []);
   const selectChangelogTab = (type) => {
     if (displayedChangelogTabRef.current === type) return;
-    if (displayedChangelogTabRef.current) markChangelogTabSeen(displayedChangelogTabRef.current);
+    if (displayedChangelogTabRef.current) markChangelogMinorSeen(displayedChangelogTabRef.current);
     displayedChangelogTabRef.current = type;
     setChangelogScrolled(false);
     try { changelogListRef.current && changelogListRef.current.scrollTo({ top:0 }); } catch {}
@@ -3815,7 +3799,7 @@ function MonsterHeroGame() {
   const changelogClosedAtRef = useRef(-1e9);
   const closeChangelog = () => {
     changelogClosedAtRef.current = performance.now();
-    if (displayedChangelogTabRef.current) markChangelogTabSeen(displayedChangelogTabRef.current);
+    if (displayedChangelogTabRef.current) markChangelogMinorSeen(displayedChangelogTabRef.current);
     displayedChangelogTabRef.current = null;
     setChangelogOpenId(null);
     setChangelogScrolled(false);
@@ -8476,7 +8460,14 @@ function MonsterHeroGame() {
           await storeSet(CHANGELOG_TIMED_SEEN_FIX_KEY, true, false);
         }
       }
-      setChangelogSeen(migratedSeen);
+      // 1件ごとの既読(2026-12-25 r1223-828)。無ければ、上の今までの既読から1度だけ作る(今までのキーには書かない)
+      let changelogReadStored = false;
+      try { changelogReadStored = window.localStorage.getItem(CHANGELOG_READ_KEY) !== null; } catch (_) { /* 保存が読めない端末 */ }
+      const savedChangelogRead = await storeGet(CHANGELOG_READ_KEY, null, false);
+      const loadedChangelogRead = changelogReadLoad(savedChangelogRead, changelogReadStored, CHANGELOG_TYPES.flatMap(type => migratedSeen[type]));
+      if (loadedChangelogRead && !changelogReadNormalize(savedChangelogRead)) await storeSet(CHANGELOG_READ_KEY, loadedChangelogRead, false);
+      changelogReadRef.current = loadedChangelogRead;
+      setChangelogRead(loadedChangelogRead);
       const listSettings = normalizeMonsterListSettings(await storeGet('mh_monster_list_settings', DEFAULT_MONSTER_LIST_SETTINGS, false));
       setMonsterSortKey(listSettings.sortKey); setMonsterSortDir(listSettings.sortDir); setMonsterDisplayFlags(listSettings.display); setSortFilterModalTab(listSettings.modalTab); setMonsterLineageFilter(listSettings.lineage);
       const fusionSettings = normalizeFusionSortSettings(await storeGet('mh_fusion_sort_settings', DEFAULT_FUSION_SORT_SETTINGS, false));
@@ -12048,7 +12039,7 @@ function MonsterHeroGame() {
   };
   const debugResetChangelogSeen = async () => {
     if (!window.confirm('更新履歴を未読へ戻します。よろしいですか？')) return;
-    try { await storeSet('mh_changelog_seen', '', false); window.alert('戻しました。'); }
+    try { saveChangelogRead({ v:1, base:'2000-01-01 00:00', ids:[] }); window.alert('戻しました。'); }
     catch { window.alert('保存できませんでした。'); }
   };
   // ===== 超越のデバッグ(DEBUG_SETTINGS からだけ開ける) =====
@@ -21633,16 +21624,16 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
       <div className="mh-title-dialog mh-title-dialog--changelog" role="dialog" aria-modal="true" aria-label="更新履歴">{homeRefreshOn()&&<style>{NEWS_CSS}</style>}<div className={homeRefreshOn()?'mh-dialog-head mhn-head':'mh-dialog-head'}><h3>{homeRefreshNotices ? 'お知らせ' : '更新履歴'}</h3>{homeRefreshNotices&&<NewsBoardArt/>}</div>
         <div className="mh-changelog-tabs">{[{key:'update',label:'更新情報'},{key:'event',label:'イベント'},{key:'issue',label:'不具合情報'}].map(t=><button key={t.key} type="button" aria-pressed={changelogTab===t.key} onClick={()=>selectChangelogTab(t.key)} className={changelogTab===t.key?'active':''}>{t.label}{changelogUnread[t.key]&&(t.key==='event'
           // イベントタブの印は、まだ開いていない札の数(札の「NEW」と同じ数。2026-11-27 r1126-068)
-          ?<em className="mh-unread-badge" data-changelog-event-unread={changelogUnreadIds.event.length} aria-label={`まだ開いていないイベント${changelogUnreadIds.event.length}件`}>{changelogUnreadIds.event.length}</em>
+          ?<em className="mh-unread-badge" data-changelog-event-unread={changelogUnreadIds.event.length} aria-label={`まだ開いていないイベント${changelogUnreadIds.event.length}件`}>{changelogBadgeText(changelogUnreadIds.event.length)}</em>
           // ほかの2つも「!」でなく、残りの未読の数(中の「NEW」と同じ。2026-12-24 r1223-179)
-          :<em className="mh-unread-badge" data-changelog-tab-unread={changelogUnreadIds[t.key].length} aria-label={`未読${changelogUnreadIds[t.key].length}件`}>{changelogUnreadIds[t.key].length>99?'99+':changelogUnreadIds[t.key].length}</em>)}</button>)}</div>
+          :<em className="mh-unread-badge" data-changelog-tab-unread={changelogUnreadIds[t.key].length} aria-label={`未読${changelogUnreadIds[t.key].length}件`}>{changelogBadgeText(changelogUnreadIds[t.key].length)}</em>)}</button>)}</div>
         {/* data/changelog.js の読み込みに失敗すると中身が0件になる。黙って空にすると
             「更新履歴が壊れた」としか分からないので、読み込み直せることをここで伝える */}
         <div className="mh-changelog-list" data-changelog-list ref={changelogListRef} onScroll={e=>{const far=e.currentTarget.scrollTop>600;if(far!==changelogScrolled)setChangelogScrolled(far);}}>{CHANGELOG_ENTRIES.length===0
           ? <p className="mh-changelog-empty" data-changelog-empty>更新履歴を読み込めませんでした。通信状況を確かめてから、設定の「ゲームを更新」で読み込み直してください。</p>
           // 新しい見た目(51-news-board.jsx)。印が切の間は、下の今までの一覧のまま。既読の足し方はどちらも同じ
           : homeRefreshOn() ? <><NewsBoard key={changelogTab} tab={changelogTab} unreadIds={changelogUnreadIds[changelogTab]} minorUnreadIds={changelogMinorUnreadIds[changelogTab]} eventUnreadIds={changelogUnreadIds.event} eventCards={changelogEventCards} clock={changelogClock} listRef={changelogListRef}
-              openId={changelogOpenId} onOpen={setChangelogOpenId} onEventSeen={markChangelogEventSeen} onSeen={markChangelogOneSeen} onZoom={setChangelogZoomImage}
+              openId={changelogOpenId} onOpen={setChangelogOpenId} onReadAll={hasUnreadChangelog?markChangelogAllRead:null} onEventSeen={markChangelogEventSeen} onSeen={markChangelogOneSeen} onZoom={setChangelogZoomImage}
               onHelp={loc=>{closeChangelog();setHelpCatId(loc.catId);setHelpTopicId(loc.topicId);setShowHelp(true);}}/></>
           : (()=>{
             // 同じ日の同じ話題を1行にまとめる(2026-09-13・ユーザー指摘
@@ -21653,7 +21644,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
             // 「イベント」タブ(r1119-113)は札だけを並べる。更新情報・不具合情報は一番上から日付ごとの項目
             const rows = changelogTab==='event' ? [] : changelogRowsOfTab(changelogTab);
             // イベントの札になっている項目も、元のタブの一覧で NEW と橙の縁を出す(2026-11-27 r1126-074 小2)。
-            //   既読にするのは今どおりイベントタブで札を開いたとき(この一覧を見ただけでは消さない)
+            //   既読にするのは開いたとき(この一覧を見ただけでは消さない)
             const unreadHere = new Set([...(changelogUnreadIds[changelogTab]||[]), ...(changelogTab==='event'?[]:(changelogUnreadIds.event||[]).filter(id=>CHANGELOG_TAB_OF_ID.get(id)===changelogTab))]);
             let shownDay = null;
             // 開催中の期間限定イベントは、いつも一覧のいちばん上に固定して出す(2026-10-04・ユーザー指示
@@ -21728,7 +21719,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
               return (<React.Fragment key={row.key}>
                 {dayHead&&<h4 className="mh-changelog-day" data-changelog-day={dayHead}>{dayHead}</h4>}
                 <article data-changelog-group={row.groupId} data-changelog-open={open?'1':'0'} className={hasUnread?'unread':''}>
-                  <button type="button" className="mh-changelog-head" data-changelog-toggle aria-expanded={open} onClick={()=>setChangelogOpenId(open?null:row.key)}>
+                  <button type="button" className="mh-changelog-head" data-changelog-toggle aria-expanded={open} onClick={()=>{if(!open)markChangelogRead(row.entries.map(entry=>entry.id).filter(id=>unreadHere.has(id)));setChangelogOpenId(open?null:row.key);}}>
                     <b>{row.label}</b>
                     <span className="mh-changelog-count">{row.entries.length}件{hasUnread&&<em>NEW</em>}</span>
                     {/* 窓の「閉じる」と同じ言葉にしない(2026-11-27 r1126-074 小7) */}
@@ -22174,7 +22165,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
   if (bootPhase === 'TITLE') return (
     <><main className={`mh-title-gate ${titleFromBoot?'from-boot':''}`} aria-label="Monster Hero タイトル画面">
       <img className="mh-title-backdrop" src={titleArtSrc(titleArt, titleShape)} alt="" aria-hidden="true"/><img className="mh-title-visual" src={titleArtSrc(titleArt, titleShape)} alt="モンスターヒーロー タイトル画面"/>
-      <header className="mh-title-header"><div className="mh-title-build"><b>VERSION</b><span>{BUILD_DATE}</span><b>PLAYER ID</b><span>{titlePlayerId}</span></div><div className="mh-title-actions"><button onPointerDown={e=>e.stopPropagation()} onClick={e=>{e.stopPropagation();openChangelog()}}><Sparkles size={19}/><span>更新履歴</span>{hasUnreadChangelog&&<em data-changelog-entry-count={changelogUnreadCount} aria-label={`未読${changelogUnreadCount}件`}>{changelogUnreadCount>99?'99+':changelogUnreadCount}</em>}</button><button onPointerDown={e=>e.stopPropagation()} onClick={e=>{e.stopPropagation();setShowTitleSettings(true)}}><Settings size={19}/><span>設定</span></button></div></header>
+      <header className="mh-title-header"><div className="mh-title-build"><b>VERSION</b><span>{BUILD_DATE}</span><b>PLAYER ID</b><span>{titlePlayerId}</span></div><div className="mh-title-actions"><button onPointerDown={e=>e.stopPropagation()} onClick={e=>{e.stopPropagation();openChangelog()}}><Sparkles size={19}/><span>更新履歴</span>{hasUnreadChangelog&&<em data-changelog-entry-count={changelogUnreadCount} aria-label={`未読${changelogUnreadCount}件`}>{changelogBadgeText(changelogUnreadCount)}</em>}</button><button onPointerDown={e=>e.stopPropagation()} onClick={e=>{e.stopPropagation();setShowTitleSettings(true)}}><Settings size={19}/><span>設定</span></button></div></header>
       {/* ツール「あつ～る」の入口(右下にひっそり・41-atsutool-launch.jsx)。更新履歴・ヘルプには載せない */}
       {!titleModal&&typeof AtsutoolEntry==='function'&&<AtsutoolEntry/>}
       <button type="button" className="mh-title-start" disabled={!!titleModal || titleStarting} onPointerDown={startGame} aria-label="トップ画面へ進む"></button>{titleModal}
