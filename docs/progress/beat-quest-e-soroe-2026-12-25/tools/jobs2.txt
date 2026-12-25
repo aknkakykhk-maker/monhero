@@ -1,0 +1,11 @@
+/home/user/monhero|foe|--eps|1|--tech|横綱バックナックル,どすこい瞬撃,横綱ドラゴンパンチ,横綱回し蹴り
+/home/user/monhero|foe|--eps|2|--tech|親分大モッチ砲,超ガッチョ,草原もっちゃん,花冠もっさまん,大あばれもっさま
+/home/user/monhero|foe|--eps|3|--tech|村はずれ捕食,コンビネーション,乱れ咲き,道草花吹雪,夜道の連続つっつき,ばちデスブルーム
+/home/user/monhero|foe|--eps|4|--tech|投げ飛ばし,ギガサンダー,ビッグバン,なげキッス,ヒールレイド,コズミックバン,ファイトクラウド
+/home/user/monhero|foe|--eps|5|--tech|ベロビンタ,クロノキネシス,歌う,かみつき,なめる
+doku|foe|--eps|6|--tech|泣きびっくりドクロ
+/home/user/monhero|foe|--eps|6|--tech|コンビネーション,グリンネーション,帳面連続カード,ドクロビーム,帳面RSF,運命のコイン
+/home/user/monhero|foe|--eps|7|--tech|大太鼓の一打,どんどこ連打,ばちさばき,祭りばやし,百雷の乱れ打ち
+/home/user/monhero|foe|--eps|8|--tech|仮面のカノン,黒弓の一閃,不協和音,闇のカプリース
+/home/user/monhero|foe|--eps|9|--tech|自慢の雷撃コンボ,祭りのブリザード,広場のワンツー,超雷撃,広場の落雷共鳴
+/home/user/monhero|foe|--eps|10|--tech|ぐるぐるアタック,大ハエタタキ,大でこぴん,ハエたたき,掌打,竜巻アタック

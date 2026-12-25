@@ -1,0 +1,5 @@
+tiger|t|--ally|Tiger|--tech|落雷共鳴,終狼咆哮,ライジングブースト
+mocchi|m|--ally|Mocchi|--tech|もっさま,もっさまん,超ガッチョ
+suezo|s|--ally|Suezo|--tech|クロノキネシス,超熱視線,食う
+suezo|w|--ally|Mocchi|--arm|hammer,axe
+tiger|t|--ally|Tiger|--arm|greatsword:無制限バースト

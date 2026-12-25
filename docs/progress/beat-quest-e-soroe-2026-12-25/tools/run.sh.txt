@@ -1,0 +1,4 @@
+#!/bin/bash
+# run.sh 写し 出力 引数… 
+S=/tmp/claude-0/s/239128613801/scratchpad; AT="-500,-300,-90,0,40,80,130,200,300,450,650,900"; SITE=$1; [ -d $S/site/$1 ] && SITE=$S/site/$1; o=$2; shift 2; mkdir -p $S/raw/$o
+SITE=$SITE timeout 300 node $S/t/q.js --steps --dpr 2 --size 844x390 --at=$AT --at "$AT" --out $S/raw/$o "$@" > $S/raw/$o/log-$RANDOM.txt 2>&1

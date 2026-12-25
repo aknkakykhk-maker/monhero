@@ -1,0 +1,29 @@
+import sys,glob,os
+sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
+from items import SH
+from PIL import Image,ImageDraw,ImageFont
+S='/tmp/claude-0/s/239128613801/scratchpad/';W,H,B,G=640,296,34,6;N=4
+F=lambda n:ImageFont.truetype('/usr/share/fonts/truetype/wqy/wqy-zenhei.ttc',n)
+COL={'重':('#d32f2f','先に直す'),'直':('#ef6c00','直す'),'小':('#a68a00','小さく直す'),'良':('#2e7d32','そのまま'),'相':('#5e35b1','相談(動き・カメラ・顔)')}
+def pic(p,i):
+    if '#' in p:
+        f,k=p.split('#');k=int(k);m=Image.open(S+f);c=m.width/3;r=m.height/6;return m.crop([int(v) for v in((k%3)*c,(k//3)*r,(k%3+1)*c-3,(k//3+1)*r-3)])
+    fs=sorted(glob.glob(S+p+'/*.jpg'));assert i<len(fs),(p,len(fs));return Image.open(fs[i])
+def fit(m):
+    s=min(W/m.width,H/m.height);m=m.resize((round(m.width*s),round(m.height*s)),Image.LANCZOS);o=Image.new('RGB',(W,H),'#222');o.paste(m,((W-m.width)//2,(H-m.height)//2));return o
+def mon(names):
+    o=Image.new('RGB',(W,H),'#8fa39a');n=len(names)
+    for i,k in enumerate(names):
+        m=Image.open('/home/user/monhero/monster-hero/images/monsters/'+k).convert('RGBA');m=m.crop(m.getbbox());s=min(W/n*0.94/m.width,H*0.94/m.height);m=m.resize((int(m.width*s),int(m.height*s)),Image.LANCZOS);o.paste(m,(int(W/n*(i+.5)-m.width/2),(H-m.height)//2),m)
+    return o
+for key,L,title,items,im in SH:
+    if len(sys.argv)>1 and key not in sys.argv[1:]:continue
+    base=[('基準 炎撃(ふつうの技)',pic('raw/w-tiger/Tiger-axe',6)),('基準 d05(合体技)',pic('combo/d05-list.jpg#12',0)),('いつもの絵',mon([im] if im and key!='4-gattai' else ['mocchi.png','tiger.PNG','suezo.png']))]
+    rows=1+-(-len(items)//N);M=Image.new('RGB',(N*(W+G)+G,58+rows*(H+B+G)),'#111');D=ImageDraw.Draw(M);D.text((12,10),title,font=F(32),fill='white')
+    def cell(k,m,t,c):
+        x,y=G+k%N*(W+G),58+k//N*(H+B+G);M.paste(fit(m),(x,y));D.rectangle((x,y+H,x+W-1,y+H+B-1),fill=c);D.text((x+8,y+H+5),t,font=F(22),fill='white')
+    for k,(t,m) in enumerate(base):cell(k,m,t,'#37474f')
+    x,y=G+3*(W+G),58
+    for i,(c,t) in enumerate(COL.values()):D.rectangle((x+20,y+20+i*52,x+60,y+56+i*52),fill=c);D.text((x+76,y+24+i*52),t,font=F(26),fill='white')
+    for k,(n,p,i,mk,_,_) in enumerate(items):cell(N+k,pic(p,i),f'{L}{k+1} {n}  {COL[mk][1]}',COL[mk][0])
+    M.save(S+'out/'+key+'.jpg',quality=87);print(key,M.size,os.path.getsize(S+'out/'+key+'.jpg')//1024,'KB',{m:sum(1 for q in items if q[3]==m) for m in COL})
