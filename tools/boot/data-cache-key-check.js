@@ -41,6 +41,20 @@ for (const [, relPath, key] of tags) {
     bootSizes[relPath] === bytes.length ? `${bytes.length} bytes` : `index=${bootSizes[relPath]} / 実際=${bytes.length}`);
 }
 
+// ★鍵が固定のままだと、端末の控え(sw.js の mh-code-v1。鍵が同じなら中身を見ずに返す)がずっと古い中身を返す。
+//   <script data-～ src="data/…"> のように src の前へ印を書いた1本(控えを戻す部品)が、これで2か月近く古いままだった(2026-12-25)。
+//   HTML の書き方によらず data/ の読み込みを全部数え、端末に控える一覧(asset-manifest.json の core)も、1つずつ中身と比べる。
+{
+  const all = [...index.matchAll(/<script\b[^>]*\bsrc="(data\/[^"?]+\.js)[^"]*"/g)].map((m) => m[1]);
+  const seen = new Set(tags.map((m) => m[1]));
+  check('index.html の data/*.js は、1つ残らず鍵を打つ対象になっている', all.length === tags.length, all.filter((f) => !seen.has(f)).join('・') || `${all.length}件`);
+  const files = JSON.parse(fs.readFileSync(path.join(root, 'monster-hero/asset-manifest.json'), 'utf8')).files;
+  // vendor/ は版の番号(18)を鍵にしている。中身を替える時は番号も替える
+  const core = Object.entries(files).filter(([f, e]) => e.pack === 'core' && !f.startsWith('vendor/'));
+  const old = core.filter(([f, e]) => crypto.createHash('sha256').update(fs.readFileSync(path.join(root, 'monster-hero', f))).digest('hex').slice(0, 12) !== e.v).map(([f, e]) => `${f}(${e.v})`);
+  check('端末に控える本体とデータの鍵が、どれも中身と一致', core.length > 0 && old.length === 0, old.join('・') || `${core.length}件`);
+}
+
 // 見た目のCSS(tailwind.css)も data/*.js とまったく同じ扱いにする。
 // これは tools/build-tailwind.js の生成物で、クラスを1つ足すと中身が変わる。
 // キーが同じままだと端末に残った古いCSSが使われ、「足したクラスだけ効かない」画面になる。
