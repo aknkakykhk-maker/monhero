@@ -159,6 +159,7 @@
 | `mh_friend_recent_v1` | object[] / `[]` | 最近いっしょに遊んだ人(`{id,name,at}`。新しい順・同じ人は1件・最大30人。端末だけに覚え、サーバーへは送らない。`friendsNormalizeRecent` を通す) |
 | `mh_friend_key_v1` | `{ v:1, id, key, ok, got }` / 無し | フレンドの書き込みに付ける、この端末の印(2026-12-25)。`id`=どのブリーダー番号の印か・`key`=16進64字・`ok`=登録が済んだ・`got`=登録の時に一緒に送った物の目印(短い印だけ。元の値は入らない)。引き継ぎとクラウドに一緒に入る。無い・壊れている・番号がちがう時は作り直し、使えない時は今までの道で動く([`FRIENDS.md`](FRIENDS.md)) |
 | `mh_friend_presence_show_v1` | boolean / `true` | 「いまの状態をフレンドに見せる」(2026-11-08)。`false` のときは friend_profiles の place を 'other'(ログイン中)にし、オート周回中・操作なしの分(records.au・records.im)も送らない |
+| `mh_friend_events_v1` | `{ v:1, id, bond, up, list }` / 無し | 自分の「最近のできごと」の控え(2026-12-25・公開の印 `friendEvents` が入の時だけ書く)。`id`=どのブリーダー番号の控えか・`bond`=見たことのある一番高い絆Lv(`-1`=まだ見ていない。最初の1回は覚えるだけ)・`up`=フレンドに見せる置き場に何か置いてあるかもしれない(1)・`list`=`[時刻(秒), 種類, …]` の並び(7日・曲3件+ほか5件まで)。`friendsNormalizeEventStore` を通す。引き継ぎとクラウドに一緒に入る。復元するセーブにこのキーが無い時は、端末の分を消す(戻した記録と比べて、前の達成を出し直さないため。`data/mhsave-backup.js`) |
 | `mh_friend_notes_v1` | object / `{}` | フレンドごとのメモ(フレンドのID→メモ。メモは12文字まで・最大200人ぶん。端末だけに覚え、サーバーへは送らない。`friendsNormalizeNotes` を通す) |
 | `mh_pending_room_link_v1` | object / `null` | 招待リンク(`?beatRoom=` / `?cardRoom=`)で開いたときの部屋 `{kind, code, at}`。URLの引数は読んだらすぐ消し、ここへ預けて、起動の流れ・はじめての案内が済んだHOMEで部屋へ入ったら消す。3時間たつと捨てる(`mhNormalizeRoomLink` を通す) |
 | `mh_restore_score_leftover_v1` | 文字列の配列 / `null` | 引き継ぎの復元で、バックアップに無くて端末に残ったスコアのキーの一覧。次の起動の縮め直し(`mh_battle_score_shrink_migrated_v1`)がこれを飛ばし、終わったら `null`(2026-12-22) |
@@ -533,6 +534,7 @@
 | `mh_masu_auto_enhance_intro_seen_v1` | boolean / `true` | マスモンの自動強化の案内を見たか。**既定値は `true`**(保存が無いときに「見た」扱いにすると案内が誰にも出ないため、読み込み側で未保存を判別してから出す) |
 | `mh_quick_loop_time_v1` | object / `{v:1,by:{}}`(`normalizeQuickLoopTime`) | クイック∞周回の1周にかかった時間(45-quick-loop-time.jsx・2026-12-24)。難易度ごとに `clear`・`lose`(新しい順に20件まで。`ms` 進んでいた時間・`seen` 見えていた時間・`at` 時刻・`fast` 追いつきか事件簿の3倍がかかった周・`wave` 負けたWAVE)と `best`・`clears`・`loses`。記録するだけで、遊び・報酬には使っていない(「遠征」の速さを決めるため) |
 | `mh_expedition_v1` | object / `normalizeExpedition(null)` | 遠征(45-expedition-core.jsx・2026-12-24。印 `EXPEDITION_RELEASE` が切の間は書かない)。`pool`(難易度ごとの `laps` たまった周・`units` もとになった量)・`pace`(難易度ごとの測った1周の時間)・`since`(前に受け取ってからの旅の記録)・`total`(これまで)・`prefs`(前の選び方)・`started`・`folded`。受け取りは、これといつものごほうびのキーを1つの取引で書く |
+| `mh_expedition_tutorial_v1` | object / `normalizeExpeditionTutorial(null)` = `{ v:1, seen:false, opened:false, home:false }` | 遠征の最初の案内(45-expedition-core.jsx・2026-12-25)。`seen` 案内を出した・`opened` 遠征の画面を1度でも開いた(ホームの「NEW」を消す)・`home` ホームの吹き出しを出した。無い・壊れているときは全部「まだ」。もう遠征を使っている人かどうかは `mh_expedition_v1` を読んで決め、ここには書かない |
 | `mh_quick_guide_seen_v1` | `{ v:1, seen:[案内id] }` | クイック・AUTO設定・裏周回の案内(56-quick-guide.jsx)で、最後まで見た案内の id(g1a g1b g2 g3a g3b g3c auto)。無い・壊れているときは「どれもまだ見ていない」。知らない id ははぶく(2026-11-07 追加) |
 | `mh_quick_nudge_v1` | `{ v:1, n:回数, day:'YYYY-MM-DD' }` | クイックをまだクリアしていない人への誘導を出した回数と最後の日(日本時間・朝4時区切り)。1日1回・合計3回まで。無い・壊れているときは0回(2026-11-07 追加) |
 | `mh_card_auto_intro_seen_v1` | boolean | MFバトルカードの🤖オートを初めて選んだときの助手の吹き出しを「OK」で閉じたか。無いときは false(まだ見ていない)(2026-11-07 追加) |

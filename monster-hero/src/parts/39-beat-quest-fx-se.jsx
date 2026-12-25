@@ -31,8 +31,9 @@ const beatQuestFxSe = ({ heard, what, lv, ally, all, crit, ko, hit, boom, hits =
 };
 // この戦いの、隊と敵の技に要る音だけを先に読む
 // 1つの技に要る音(前の場面で出る技だけ。サクセスの舞台で描ける技は空。その分は BEAT_QUEST_BOUT.seOf)
-const beatQuestFxSeOf = (b, m, id) => {
-  const need = new Set(), foe = m === b.foe, t = beatQuestShownTech(b, m, id); if (!t || (typeof msxFxEngine === 'function' && ALL_PLAYER_MONSTERS[b.members[0].sp] && beatQuestBoutMoveOf(m.sp, t.name, foe, m.look))) return need;
+//   late … 真なら、サクセスの舞台で描ける技でも返す(舞台が間に合わず、前の場面で出す時の音)
+const beatQuestFxSeOf = (b, m, id, late = false) => {
+  const need = new Set(), foe = m === b.foe, t = beatQuestShownTech(b, m, id); if (!t || (!late && typeof msxFxEngine === 'function' && ALL_PLAYER_MONSTERS[b.members[0].sp] && beatQuestBoutMoveOf(m.sp, t.name, foe, m.look))) return need;
   ['w-2', 'w-3', 'mb-bt2-crit', 'ko-shake', ...(foe ? ['foe-wave', 'foe-hit-1', 'foe-hit-2', 'foe-hit-3'] : [])].forEach((n) => need.add(n)); const a = beatQuestFxActOf(m.sp, t.name, foe && !(beatQuestTechsOf(m.sp) || []).some((x) => x.name === t.name) ? 'bq-story-' : id, beatQuestElOf(m.sp)); if (!a) return need;
   const w = beatQuestFxWhat(a.act, t.name); for (const lv of [1, 2]) for (const n of [1, 2]) beatQuestSeHit(w, lv, n).forEach(([name]) => need.add(name));
   const bit = (w.bits || []).map((x) => BEAT_QUEST_SE.bits[x]).find(Boolean); if (bit) need.add(`bit-${bit}`); return need;
@@ -45,12 +46,17 @@ const beatQuestFxSeLoad = (b) => {
   need.forEach((name) => Audio_.preloadSE(beatQuestSeFile(name)));
   beatQuestHitSeLoad(b); // 種類ごとの当たりの音(39-beat-quest-hit-se.jsx)
 };
+// サクセスの舞台の用意が長引いた時・作れなかった時: 前の場面へ切り替わるので、その1手の音をここで読む(ふだんは鳴らないので、戦いの始めには読まない)
+const beatQuestFxSeLate = (b) => {
+  const last = b && b.log && b.log[b.log.length - 1], m = last && (last.k === 'foe' ? b.foe : last.k === 'ally' ? b.members[last.i] : null); if (!m || typeof Audio_ === 'undefined' || !Audio_ || typeof Audio_.preloadSE !== 'function') return;
+  const T = m.techs || [], id = T.find((x) => x === last.id) || T.find((x) => (beatQuestShownTech(b, m, x) || {}).name === last.tech); if (id) beatQuestFxSeOf(b, m, id, true).forEach((n) => Audio_.preloadSE(beatQuestSeFile(n)));
+};
 // 演奏を始める時: この番に出る技(use = [[出す子, 技の id] …])のほかの技だけが使う音を手放す。演奏中のメモリを減らす(2026-12-25)
 //   戻ると戦いの画面が作り直され、上の先読みがもう一度走るので、次の番・オート・EX には全部そろっている。どの技でも使う音(せり上がり・守り・低い余韻など)は持ったまま
 const beatQuestSePlayKeep = (b, use) => {
   if (typeof Audio_ === 'undefined' || !Audio_ || typeof Audio_.releaseSE !== 'function' || !b || !b.foe) return;
   const of = (m, id) => [...[...beatQuestFxSeOf(b, m, id)].map(beatQuestSeFile), ...BEAT_QUEST_BOUT.seOf(b, m, id)], keep = new Set([...use.flatMap(([m, id]) => of(m, id)), ...BEAT_QUEST_BOUT.seBase(), beatQuestSeFile('foe-wave')]), drop = new Set();
-  [...b.members, b.foe].forEach((m) => (m.techs || []).forEach((id) => of(m, id).forEach((f) => { if (!keep.has(f)) drop.add(f); })));
+  [...b.members, b.foe].forEach((m) => (m.techs || []).forEach((id) => [...of(m, id), ...[...beatQuestFxSeOf(b, m, id, true)].map(beatQuestSeFile)].forEach((f) => { if (!keep.has(f)) drop.add(f); })));
   Audio_.releaseSE({ test: (u) => drop.has(u) });
 };
 // 遠征の結果を開いた時・戦いを閉じた時・クエストを出た時に、戦いの音を手放す。連戦の間は持ったまま(次の1手ですぐ鳴らすので)

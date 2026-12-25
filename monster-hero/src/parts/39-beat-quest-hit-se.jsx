@@ -33,6 +33,8 @@ const BEAT_QUEST_HIT_SE = Object.freeze({
 const BEAT_QUEST_HIT_ROWS = new Map(Object.entries(BEAT_QUEST_HIT_SE.of).flatMap(([sp, s]) => s.trim().split(/\s+/).map((v) => { const [, name, a, b, z, w, top, n, r] = /^(.+):([a-z]+)(?:\+([a-z]+))?(?:>([a-z]+))?\/(\d)(?:@(\d+))?(?:x(\d+))?(?:~([\d.]+))?$/.exec(v); return [`${sp}/${name.replace(/_/g, ' ')}`, { id: `${sp}/${name}`, a, b, z, w: +w, top: top == null ? null : +top, n: n ? +n : 99, r: r ? +r : 1 }]; })));
 // 出ている技の名前(tech)が先。無ければ、借りている振り付けの名前(name)
 const beatQuestHitSeOf = (sp, tech, name = '') => BEAT_QUEST_HIT_ROWS.get(`${sp}/${tech}`) || BEAT_QUEST_HIT_ROWS.get(`${sp}/${String(name).replace(/^bq:(?:[A-Za-z]+・)?/, '').replace(/・(?:丸|横|1体)$/, '')}`) || null;
+// v = [種族, 振り付けの名前]。絵だけを替えた敵の技(どすこい瞬撃 など)は、名前の元になった技(瞬撃)で引く。振り付けのファイルを読む前でも引ける
+const beatQuestHitSeRow = (v, tech) => beatQuestHitSeOf(v[0], tech, v[1]) || beatQuestHitSeOf(v[0], tech, typeof beatQuestFxBaseTech === 'function' ? beatQuestFxBaseTech(v[0], tech) || '' : '');
 const beatQuestHitSeFiles = (w, foe) => (w ? [...new Set([w.a, w.b, w.z].filter(Boolean).flatMap((k) => [`h-${k}-s`, `h-${k}-l`]).concat(foe ? [`g-${BEAT_QUEST_HIT_SE.kind[w.a][0]}`] : []))].map(beatQuestSeFile) : []);
 // 1手ぶん。guard = 2 みごとに受けた・1 受けた・0 割れた・null 守りが無い(味方の技)。詰まった連打は、70ms より近い物を間引く
 const beatQuestHitSeList = (q, w, guard) => {
@@ -45,14 +47,14 @@ const beatQuestHitSeList = (q, w, guard) => {
 // 土台の低い音と、振り付けの音(own)を、当たりの音の後ろへ下げる
 const beatQuestHitSeBack = (q, w, base, own) => { const S = BEAT_QUEST_HIT_SE, hits = (q.multi && q.multi.length ? q.multi : [0]).map((m) => q.hit + m); return [...base.map(([t, f, db]) => [t, f, /low-\d/.test(f) && t < q.hit + 1000 ? db + S.kind[w.a][1] : db]), ...own.map(([t, f, db, r]) => [t, f, hits.some((x) => Math.abs(t - x) <= 45) ? db + S.under : db, r])]; };
 const beatQuestBoutSe = (q, tier, o) => {
-  const w = beatQuestHitSeOf(o.sp, o.tech, o.name), d = w ? -(BEAT_QUEST_HIT_SE.trim[w.id] || 0) / 10 : beatQuestBoutTrim(o.key) + (o.guard == null ? 0 : beatQuestFoeTrim(o.key)), own = beatQuestFoeOwnSe(q, o.own), base = beatQuestBoutSeList(q, tier, o);
+  const w = o.row || null, d = w ? -(BEAT_QUEST_HIT_SE.trim[w.id] || 0) / 10 : beatQuestBoutTrim(o.key) + (o.guard == null ? 0 : beatQuestFoeTrim(o.key)), own = beatQuestFoeOwnSe(q, o.own), base = beatQuestBoutSeList(q, tier, o);
   const h = o.own ? null : MonsucBoutSe.move({ ...q, crit: false, fin: false, big: false, ...(w ? { res: 'hit' } : {}) }, 0, d, w ? BEAT_QUEST_HIT_SE.under : 0);
   const list = w ? [...beatQuestHitSeBack(q, w, base, own), ...beatQuestHitSeList(q, w, o.guard)] : [...base, ...own, ...beatQuestFoeGuardSe(q, o.guard)];
   return { list: list.map(([t, f, db, r]) => [t, f, db + d, r]), stop: () => h && h.stop() };
 };
 // この戦いの、隊と敵の技の当たりの音を先に読む(戦いを開いた時)。武器ごとの振り付けの音(row.seArm)も、持っている武器の分だけ
 const beatQuestHitSeLoad = (b) => {
-  if (typeof beatQuestBoutMoveOf !== 'function') return; const load = (f) => Audio_.preloadSE(f), row = (m, t) => { const v = t && beatQuestBoutMoveOf(m.sp, t.name, m === b.foe, m.look); if (v) beatQuestHitSeFiles(beatQuestHitSeOf(v[0], t.name, v[1]), m === b.foe).forEach(load); return v; };
+  if (typeof beatQuestBoutMoveOf !== 'function') return; const load = (f) => Audio_.preloadSE(f), row = (m, t) => { const v = t && beatQuestBoutMoveOf(m.sp, t.name, m === b.foe, m.look); if (v) beatQuestHitSeFiles(beatQuestHitSeRow(v, t.name), m === b.foe).forEach(load); return v; };
   [...b.members, b.foe].forEach((m) => (m.techs || []).forEach((id) => row(m, beatQuestShownTech(b, m, id))));
   b.members.forEach((m) => Object.entries(m.wt || {}).forEach(([id, a]) => { const v = row(m, beatQuestTechById(m.sp, id, m)); if (v && v[1].startsWith('bq:')) beatQuestBoutLoad(v).then(() => { const r = msxFxMoveOf(v[0], v[1]), L = r && r.seArm && (r.seArm[a && a.form] || r.seArm.all); (L || []).forEach((x) => load(`audio/se-${x[1]}.mp3`)); }).catch(() => {}); }));
 };
