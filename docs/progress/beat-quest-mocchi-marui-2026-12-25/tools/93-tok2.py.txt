@@ -1,0 +1,29 @@
+import re,subprocess
+W='/tmp/claude-0/s/203960882758/scratchpad/mg/'
+def tk(s): return re.findall(r'\w+|\n|[^\S\n]+|[^\w\s]',s)
+def mf(a,b,c):
+    r=subprocess.run(['git','merge-file','-p','--diff3','-L','私','-L','元','-L','束',a,b,c],capture_output=True,text=True); return r.stdout
+def chunks(txt):
+    out=[];st=None;cur=[]
+    for l in txt.split('\n'):
+        if l=='<<<<<<< 私': out.append(('ok',cur));cur=[];C=[[],[],[]];st=0
+        elif st is not None and l=='||||||| 元': st=1
+        elif st is not None and l=='=======': st=2
+        elif st is not None and l=='>>>>>>> 束': out.append(('c',C));st=None
+        elif st is None: cur.append(l)
+        else: C[st].append(l)
+    out.append(('ok',cur)); return out
+b='beat-quest-mocchi.js'
+R=chunks(mf(W+'2-'+b,W+'1-'+b,W+'3-'+b)); res=[];k=0
+for t,x in R:
+    if t=='ok': res+=x; continue
+    k+=1
+    for n,L in zip((2,1,3),x): open(W+f'c{n}','w').write('\n'.join(q.replace('\n','␤') for q in tk('\n'.join(L)))+'\n')
+    T=chunks(mf(W+'c2',W+'c1',W+'c3')); s='';j=0
+    for t2,y in T:
+        if t2=='ok': s+=''.join('\n' if q=='␤' else q for q in y); continue
+        j+=1; o=[''.join('\n' if q=='␤' else q for q in z) for z in y]
+        s+=f'⟦{k}.{j}⟧'; print(f'[{k}.{j}] 前…{s[-130:]!r}\n  私 {o[0][:700]!r}\n  元 {o[1][:500]!r}\n  束 {o[2][:700]!r}')
+    print(f'==== {k}: 私{len(x[0])} 元{len(x[1])} 束{len(x[2])} 行 / 残り{j}')
+    res.append(s)
+open(W+'M-'+b,'w').write('\n'.join(res))
