@@ -1,0 +1,13 @@
+# tate2.py 出力 前の頭 後の頭 高さ "題|フォルダ|時刻,時刻" … 縦の前後(撮ったフォルダは w/<頭>/)
+import sys,glob
+from PIL import Image,ImageDraw,ImageFont
+S='/tmp/claude-0/s/392609511063/scratchpad/w/';F=lambda n:ImageFont.truetype('/usr/share/fonts/truetype/wqy/wqy-zenhei.ttc',n);o,a,b,H,*L=sys.argv[1:];H=int(H);C=1;P=[]
+for l in L:
+    t,d,q=l.split('|');P.append((t,[[min(glob.glob(f'{S}{v}/{d}/*.jpg'),key=lambda p:abs(float(p.split('_')[-1][:-4])-float(m))) for m in q.split(',')] for v in (a,b)]))
+w,h=Image.open(P[0][1][0][0]).size;W=round(H*w/h);n=len(P[0][1][0]);cw=2*n*(W+4)+20;im=Image.new('RGB',(C*cw,-(-len(P)//C)*(H+66)),'#17131f');D=ImageDraw.Draw(im)
+for i,(t,R) in enumerate(P):
+    x,y=i%C*cw+6,i//C*(H+66);D.text((x,y+4),t,font=F(20),fill='#ffe27a')
+    for r,f in enumerate(R):
+        D.text((x+r*(n*(W+4)+6),y+32),'前' if r==0 else '後',font=F(20),fill='white')
+        for j,p in enumerate(f):im.paste(Image.open(p).convert('RGB').resize((W,H),Image.LANCZOS),(x+r*(n*(W+4)+6)+j*(W+4),y+58))
+im.save(o,quality=84);print(im.size)
