@@ -1,0 +1,12 @@
+# ba.py 出力 題 後のフォルダ "番号 名前|技フォルダ|コマ,コマ" … : 左=前(main)・右=後
+import sys,glob
+from PIL import Image,ImageDraw,ImageFont
+S='/tmp/claude-0/s/239128613801/scratchpad/';o,t,aft,*L=sys.argv[1:];F=lambda n:ImageFont.truetype('/usr/share/fonts/truetype/wqy/wqy-zenhei.ttc',n);W,H,B,G=600,277,34,6
+n=max(len(l.split('|')[2].split(',')) for l in L);M=Image.new('RGB',(2*n*(W+G)+G+20,54+len(L)*(H+B+G)),'#111');D=ImageDraw.Draw(M);D.text((12,10),t,font=F(30),fill='white')
+for r,l in enumerate(L):
+    nm,d,ix=l.split('|');y=54+r*(H+B+G)
+    for s,(root,lab,col) in enumerate([('raw/foe/','前','#546e7a'),(aft+'/','後','#2e7d32')]):
+        fs=sorted(glob.glob(S+root+d+'/*.jpg'))
+        for c,i in enumerate(ix.split(',')):
+            x=G+(s*n+c)*(W+G)+s*20;M.paste(Image.open(fs[int(i)]).resize((W,H),Image.LANCZOS),(x,y));D.rectangle((x,y+H,x+W-1,y+H+B-1),fill=col);D.text((x+8,y+H+5),f'{lab}  {nm}',font=F(21),fill='white')
+M.save(o,quality=87);print(M.size)
