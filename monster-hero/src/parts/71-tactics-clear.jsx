@@ -215,7 +215,12 @@ const TacticsClearTotals = ({ dmg, dmgPending, guard, guardPending, rows, open, 
   </div>);
 
 // カードの名前の折り方。表にある名前は表のとおり、5字からは「の」の前か後で2行に(「ドラの/緑膝」「みゃる/の薬」)、ほかは battleCardNameLines
+// この札だけの折る所(|)。下の決まりに任せると言葉の途中で折れる名前と、「の」だけが行の頭に来る名前(2026-12-26)
+const TACTICS_CLEAR_NAME_BREAKS = Object.freeze(Object.fromEntries(['ドリル|コンビネーション', 'コンビネーション', 'スプラッシュ', '風花よ|宵を斬り裂け', '霜華よ|我が刃となれ', '冬虹よ|夜空に架かれ',
+  '目醒めよ|氷棺の花', '聖夜の花鐘よ|雪天に鳴れ', '終わらぬ冬よ|万花に還れ', '花束よ|誓いの剣と成れ', 'ももすけの|おねだり', 'ももすけの|だだこね', 'ももすけの|独り占め', 'ソラシドの|無人運転']
+  .map((n) => [n.replace('|', ''), Object.freeze(n.split('|'))])));
 const tacticsClearNameLines = (name) => {
+  if (Object.prototype.hasOwnProperty.call(TACTICS_CLEAR_NAME_BREAKS, String(name))) return TACTICS_CLEAR_NAME_BREAKS[name];
   const text = String(name || ''), fixed = Object.prototype.hasOwnProperty.call(BATTLE_CARD_NAME_BREAKS, text) ? BATTLE_CARD_NAME_BREAKS[text].split('|') : null, n = [...text].length, no = text.indexOf('の');
   // 3行に分ける名前(クラシックの札の形)は、この札では2行に組み直す。3行だと縦320で絵に重なる(2026-12-26)
   if (fixed && fixed.length === 3) { const a = [fixed[0] + fixed[1], fixed[2]], b = [fixed[0], fixed[1] + fixed[2]], w = (l) => Math.max(...l.map((x) => [...x].length)); return w(a) <= w(b) ? a : b; }
