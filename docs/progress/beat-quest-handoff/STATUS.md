@@ -1,14 +1,14 @@
 # モンヒロ｜いま何をしてる？
 
-14:50 JST 更新 · 12月25日
+15:50 JST 更新 · 12月25日
 
 ## 最新状況（以下の過去の記録より優先）
 - **大型アップデート／モンビー**：[#10661](https://github.com/aknkakykhk-maker/monhero/pull/10661) で新ホーム・モンサクβ4・助手3人・技演出・染色・SINGULARITY等の公開を実施済み。月蝕（固定）も維持。難易度再計算は #10629 の配信版。iPhone実機の性能・スコアによる再調整の新しい確定結果はまだなし。
-- **ビークエ（非公開）**：現main `d1284725` は入口と体験版お知らせの公開印ともに false、モッチー・ライガー・スエゾーの3体と第1章までの体験版設定を維持。第1章ボスの決め技と武器の演出干渉の修正 [#10857](https://github.com/aknkakykhk-maker/monhero/actions/runs/51730057980)・決め技3つ [#10861](https://github.com/aknkakykhk-maker/monhero/actions/runs/51731814047) はmain配信成功。公開許可ではない。
-- **ビークエ（次の検査・取り込み）**：横画面の数値・入口・装備 [#10863](https://github.com/aknkakykhk-maker/monhero/pull/10863) と第1～10話を通して見つけた崩れ [#10864](https://github.com/aknkakykhk-maker/monhero/pull/10864) は未マージ。#10864は#10863の上に重なる。Chromium横2サイズの通し後、修正箇所の多くは個別撮影で確認。修正後の全通し・実iPhone確認は別。演奏から技までの待ち時間 [#10856](https://github.com/aknkakykhk-maker/monhero/pull/10856) はmain入り、CPU 4分の1のChromiumで平均1.53→1.20秒。実機の突然終了の原因確定ではない。
+- **ビークエ（非公開）**：現main `44f084d4`、ビークエの公開は引き続き保留。第1章ボスの決め技と武器の演出干渉の修正 [#10857](https://github.com/aknkakykhk-maker/monhero/actions/runs/51730057980)・決め技3つ [#10861](https://github.com/aknkakykhk-maker/monhero/actions/runs/51731814047) はmain配信成功。さらに[#10865](https://github.com/aknkakykhk-maker/monhero/actions/runs/51736222220)でモッチーの技14個・横画面の引くカメラ・数字・入口・装備・第1〜10話の横画面修正をmain配信成功。合体技d34の横画面修正も[#10868](https://github.com/aknkakykhk-maker/monhero/actions/runs/51741400286)で配信成功。いずれも公開許可ではない。
+- **ビークエ（次の検査・取り込み）**：横画面はChromium横2サイズの通し後、修正箇所の多くを個別撮影で確認。修正後の全通し・実iPhone確認は別。武器表示を全員・1体ずつ切替できる[#10870](https://github.com/aknkakykhk-maker/monhero/pull/10870)は未マージ。全員OFF→ONで個別選択が戻る検査あり。武器を隠した状態の技・合体技の組合せ再生は未確認。演奏から技までの待ち時間 [#10856](https://github.com/aknkakykhk-maker/monhero/pull/10856) はmain入り、CPU 4分の1のChromiumで平均1.53→1.20秒。実機の突然終了の原因確定ではない。
 - **フロリエル・クリスマス特別編**：フロリエル既存公開済み。特別編のイッサ博士4枚・雪の街1枚・研究所廊下2枚は[#10831](https://github.com/aknkakykhk-maker/monhero/actions/runs/51705200964)配信済み。中止の覚醒2体を含まない。
 - **保存・軽量化**：引き継ぎコード復元修正 [#10851](https://github.com/aknkakykhk-maker/monhero/actions/runs/51725721078) 配信済み。本番HTML・資産一覧・JSの版番号一致を確認。旧キャッシュを持つ実機での再現確認は未実施。iPhoneの技の光・ビークエ横画面の武器表示 [#10855](https://github.com/aknkakykhk-maker/monhero/actions/runs/51727981646) も配信済み（ビークエ非公開）。実機未確認。
-- **引き継ぎ**：ぽっけのMuse向けOP資料は[別紙](requests/heroes-horizon-op-muse-reference-20261225.md)を作成・指定の相手向け文面を社長に渡し済み。新しい外部依頼・返信なし。詳細担当は[窓口の担当表](board.json)・[取り込み順](queue/merge.md)参照（過去の待ち状態は最新PRを優先）。本確認時点でぽっけの稼働サブエージェント0体。公開・マージは窓口の手順に従う。
+- **引き継ぎ**：ぽっけのMuse向けOP資料は[別紙](requests/heroes-horizon-op-muse-reference-20261225.md)を作成・指定の相手向け文面を社長に渡し済み。OP V5は全編2巡（489時点＋詳細72枚）、公式絵と照合し、[修正用参考絵9枚と指示書](https://github.com/aknkakykhk-maker/monhero/tree/17fa1a8de29a67836813ea768c3eef4bdd68d979/muse-correction-refs)を渡し済み。Museの再生成版は未確認。新しい外部依頼・返信なし。詳細担当は[窓口の担当表](board.json)・[取り込み順](queue/merge.md)参照（過去の待ち状態は最新PRを優先）。本確認時点でぽっけの稼働サブエージェント0体。公開・マージは窓口の手順に従う。
 
 ---
 
