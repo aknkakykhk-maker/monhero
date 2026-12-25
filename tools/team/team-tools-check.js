@@ -440,6 +440,11 @@ for (const d of loadDepts()) {
   const pre = G.format({ ...g0, mergeNeed: true, postNeed: false, save: ['新しい保存キー mh_x'], feature: ['新しい部品を足している: x.jsx'], flagOff: [] });
   ok(/印を切って先にマージ可/.test(post) && !/マージの前に必須/.test(post.split('\n')[0]), '⑨ gate: 新しい部品だけなら「印を切って先にマージ可」と出すこと');
   ok(/マージの前に必須/.test(pre.split('\n')[0]) && !/先にマージ可/.test(pre), '⑨ gate: 保存データに触れたら「マージの前に必須」と出すこと');
+  // サクセスとビートクエストが共用する舞台に触れたら知らせる(要否は変えない)
+  const sh = ['monster-hero/src/parts/56-monsuc-boutfx-stage.jsx', 'monster-hero/src/parts/56-monsuc-bout-se.jsx', 'monster-hero/data/bout-moves/common.js'], own = ['monster-hero/data/bout-moves/beat-quest-foes.js', 'monster-hero/src/parts/39-beat-quest-bout.jsx', 'monster-hero/src/parts/56-monsuc-dex.jsx'];
+  const free = G.format({ files: 2, need: false, shared: sh });
+  ok(sh.every((f) => G.SHARED_STAGE_RE.test(f) && fs.existsSync(path.join(ROOT, f))) && !own.some((f) => G.SHARED_STAGE_RE.test(f)), '⑨ gate: 共用の舞台のファイルだけを見分けること');
+  ok(/^ミハリ確認: 要らない/.test(free) && /公開中のサクセスの試合にも出る/.test(free) && !/サクセスの試合/.test(G.format({ files: 2, need: false, shared: [] })), '⑨ gate: 共用の舞台に触れたら、要否はそのままで知らせること');
   // canvas の g.restore() は保存に数えない。保存を読み戻す書き方は、同じ行に canvas の restore があっても必ず数える
   ok(['g.save(); g.drawImage(im, 0, 0); g.restore();', 'ctx.restore()', 'c.restore( );', 'bgCtx.restore();'].every((l) => !G.saveShapeLine(l)), '⑨ gate: canvas の restore() を保存データと取り違えないこと');
   ok(['restore(originalRef.current)', 'void ASSET_CACHE.restore();', 'x.restore(saved)', 'g.restore(); storeSet("k", v);', 'c.restore(); const a = raw.apt;', 'normalizeRun(v)', 'restore();', 'store.restore();'].every((l) => G.saveShapeLine(l)), '⑨ gate: 保存を読み戻す行は今までどおり数えること');
