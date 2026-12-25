@@ -13,7 +13,8 @@ let failed = 0;
 const check = (name, ok, detail = '') => { console.log(`${ok ? 'OK' : 'NG'}: ${name}${detail ? ` — ${detail}` : ''}`); if (!ok) failed++; };
 
 const html = fs.readFileSync(path.join(root, 'monster-hero/index.html'), 'utf8');
-const files = [...html.matchAll(/<script src="(data\/[^"?]+\.js)(?:\?[^"]*)?"/g)].map((m) => m[1]);
+// 控えを戻す部品(画面の無い所では動かない)は、絵や名前の表を持たないので読まない
+const files = [...html.matchAll(/<script src="(data\/[^"?]+\.js)(?:\?[^"]*)?"/g)].map((m) => m[1]).filter((f) => f !== 'data/mhsave-backup.js');
 const ctx = {};
 vm.createContext(ctx);
 for (const f of files) {
