@@ -5,6 +5,7 @@
 //   82×82 の元は右下に消費ガッツの数字が焼き込まれている(うちの数字と食い違う)ので、画面側で数字の札をかぶせる。ここでは加工しない
 //   資料に無い技(オリジナルモンスター)の絵は tools/success/skill-icons-original/make.py が <技id>.png で作る(2026-11-15 r1115-046)。
 //     ここでは消さずに一覧へ足すだけ(作り方の表 recipe.json に載っている技で、絵が置いてある物)
+//   もう置いてある絵は作り直さない: 左下の色の玉を消して手で直してある(2026-12-25 r1223-800・tools/success/skill-icon-orb/clean.py)。元から作り直すと玉が戻る
 //   使い方: node tools/success/build-skill-icons.js   (--check で、一覧と置いてある絵が合っているかだけ見る)
 'use strict';
 const fs = require('fs');
@@ -41,6 +42,7 @@ const block = () => `/* skill-icons:begin(tools/success/build-skill-icons.js が
     const keep = new Set(list.map((i) => `${i}.png`));
     for (const f of fs.readdirSync(OUT)) if (!keep.has(f)) fs.unlinkSync(path.join(OUT, f));
     for (const id of ids) {
+      if (fs.existsSync(path.join(OUT, `${id}.png`))) continue; // 玉を消した絵を上書きしない
       await sharp(path.join(SRC, 'skill-icons', `${id}.png`)).resize(SIZE, SIZE, { fit: 'fill' }).png({ palette: true, quality: 85, effort: 10, colours: 96 }).toFile(path.join(OUT, `${id}.png`));
     }
     let s = fs.readFileSync(JSX, 'utf8');
@@ -51,6 +53,14 @@ const block = () => `/* skill-icons:begin(tools/success/build-skill-icons.js が
   }
   const have = fs.existsSync(OUT) ? fs.readdirSync(OUT).filter((f) => f.endsWith('.png')).length : 0;
   const jsx = fs.readFileSync(JSX, 'utf8'); const inJsx = jsx.includes(block());
+  // 左下の色の玉が残っていないか: 玉の後ろの三角の色と、同じ高さの右のふちの色の差(玉のある絵は 1枚(sk-0785)を除いて 100 から。消した絵・玉のない絵は 82 まで)
+  const orb = [];
+  for (const f of have ? fs.readdirSync(OUT).filter((x) => x.endsWith('.png')) : []) {
+    const { data: d, info } = await sharp(path.join(OUT, f)).removeAlpha().raw().toBuffer({ resolveWithObject: true }); if (info.width !== SIZE) continue;
+    const m = (x0) => [0, 1, 2].map((c) => { let t = 0; for (let y = 62; y < 66; y++) for (let x = x0; x < x0 + 3; x++) t += d[(y * SIZE + x) * info.channels + c]; return t / 12; }), a = m(2), b = m(91);
+    if (a.reduce((t, v, c) => t + Math.abs(v - b[c]), 0) > 95) orb.push(f);
+  }
+  if (orb.length) { console.log(`NG: 左下に色の玉が残っている絵 ${orb.length}枚(${orb.slice(0, 6).join(' ')}): tools/success/skill-icon-orb/clean.py で消してください`); process.exit(1); }
   const bytes = fs.existsSync(OUT) ? fs.readdirSync(OUT).reduce((n, f) => n + fs.statSync(path.join(OUT, f)).size, 0) : 0;
   console.log(`技の絵: 資料の絵あり ${ids.size}種 / オリジナルの技 ${orig.length}/${ORIG.length}種 / 資料に無い技 ${none}技 / 名前が食い違う ${mismatch}技 / 置いてある絵 ${have}枚(${Math.round(bytes / 1024)}KB) / 一覧が合っている ${inJsx}`);
   if (have !== list.length || !inJsx || mismatch || orig.length !== ORIG.length) { console.log('NG: 絵か一覧がずれています。node tools/success/build-skill-icons.js で作り直してください'); process.exit(1); }
