@@ -1,0 +1,4 @@
+#!/bin/bash
+# s.sh 出力 技 時刻 [k=v…]
+cd /tmp/claude-0/s/247310351426/scratchpad/b; o=$1; t=$2; q=$3; shift 3; A=(); for k in "$@"; do A+=(--data-urlencode "$k"); done
+curl -s -m 90 -G "localhost:${PORT:-7801}/shot" --data-urlencode "tech=$t" --data-urlencode "q=$q" --data-urlencode "out=$PWD/$o" "${A[@]}"

@@ -1,0 +1,4 @@
+#!/bin/bash
+# atl.sh "技:武器[:絵]" … : 細かさ3倍の横と縦で、絵を置く面のあふれ [数, 使用%] を数える
+cd /tmp/claude-0/s/247310351426/scratchpad/b; (PORT=7811 DPR=3 ./up.sh 844x390 >/dev/null & PORT=7812 DPR=3 ./up.sh 390x844 >/dev/null & wait)
+for P in 7811 7812; do (for x in "$@"; do IFS=: read -r t a i <<< "$x"; echo "$P $t $a $i" $(PORT=$P timeout 60 ./s.sh a$P.jpg "$t" "-300,0,200" own=1 arm=$a art=${i:-N} rank=1 z=0.2 | grep -oE '"atl":\[[^]]*\]|"lost":\[[^]]*\]|"err":"[^"]*"|\],\[.*' | tr '\n' ' '); done) & done; wait; curl -s localhost:7811/quit; curl -s localhost:7812/quit

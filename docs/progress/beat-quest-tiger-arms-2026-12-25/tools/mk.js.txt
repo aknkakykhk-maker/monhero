@@ -1,0 +1,7 @@
+// mk.js 写しの名前 : $S/ov/<道> に置いた直しを重ねて、本体と振り付けだけを写しへ組み立てる(リポジトリは変えない)
+const fs=require('fs'),path=require('path');const R='/home/user/monhero',T=R+'/tools/',OV=__dirname+'/../ov/',site=__dirname+'/../site/'+process.argv[2]+'/',only=process.argv[3]==='data';
+const read=(f)=>fs.readFileSync(fs.existsSync(OV+f)?OV+f:R+'/'+f,'utf8'),put=(f,s)=>{fs.rmSync(site+f,{force:true});fs.mkdirSync(path.dirname(site+f),{recursive:true});fs.writeFileSync(site+f,s);};
+const D='monster-hero/data/bout-moves/';for(const n of fs.readdirSync(R+'/'+D))put(D+n,read(D+n));
+if(!only){const babel=require(T+'node_modules/@babel/core'),list=JSON.parse(read('monster-hero/src/parts/parts.json')),names=(Array.isArray(list)?list:list.parts).map(x=>typeof x==='string'?x:(x.file||x.name));
+const C=__dirname+'/cache/';fs.mkdirSync(C,{recursive:true});const code=names.map(n=>{const p=require(T+'mode/song-files/tracks').part(n,read('monster-hero/src/parts/'+n)),h=C+require('crypto').createHash('md5').update(p).digest('hex');if(!fs.existsSync(h))fs.writeFileSync(h,babel.transformSync(p,{filename:n,presets:[[T+'node_modules/@babel/preset-react',{runtime:'classic'}]],babelrc:false,configFile:false,compact:false,comments:false,sourceType:'script',generatorOpts:{jsescOption:{minimal:true}}}).code);return fs.readFileSync(h,'utf8');}).join('\n');const out={code};put('monster-hero/game-system.compiled.js',out.code+'\n');}
+console.log('できた');

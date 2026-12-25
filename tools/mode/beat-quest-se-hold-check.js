@@ -2,6 +2,7 @@
 // ビートクエストの戦いの音の先読みと手放し(2026-12-25 描画のメモリの増え)。本物の画面で戦いを進めて見る
 //   1. 技の場面で鳴った音は、全部先に読んである(先読みを減らして、当たりの音が遅れるのを防ぐ) 2. 鳴らさない音(足音・観客・決着など)を先読みしない 3. 戦いを閉じたら、戦いの音を手放す(ボスの登場の音と、UI などほかの音は残す)
 //   4. 手放した直後に次の戦いへ入っても、最初の技の音が遅れない・抜けない 5. 連戦(クエストバトル)の間は手放さない
+//   6. 舞台の用意が間に合わず、前の場面へ切り替わった時の音も、先に読んである(遅い端末。ここだけ、わざと間に合わなくして見る)
 //   --play … 本物の演奏を通して見る: 演奏の間はほかの技の音を手放している・戻った後の技、オート、EX、合体技が遅れず抜けずに鳴る
 //   node tools/mode/beat-quest-se-hold-check.js [--ep 8] [--week 1] [--turns 12] [--play]   --week … 話の代わりに、今週のボス / --root … ほかの版の置き場(monster-hero の親)
 // 保存データは見るブラウザの中だけ。通信は全部止める。公開の印は、配る JS の中だけ外す(ファイルは書き換えない)
@@ -66,5 +67,9 @@ const TONE = fs.readFileSync(path.join(__dirname, '..', 'node_modules', 'tone', 
     if (await ev(() => beatQuestLapBegin(5, 2))) { await wait('[data-beat-quest-battle]'); await play(1); const a = await heldNow(); await ev(() => BEAT_QUEST_STORE.update((s) => { const b = s.battle; b.foe = { ...b.foe, hp: 1 }; return { battle: { ...b } }; }));
       for (let i = 0; i < 12; i++) { if (await play(1) === 0) break; } await page.waitForTimeout(800); const z = await heldNow(), over = await ev(() => { const b = BEAT_QUEST_STORE.get().battle; return !!(b && b.over); }); must(over && z.n >= a.n, `連戦の1戦が終わっても持ったまま(${a.n}本 → ${z.n}本)`);
       await ev(() => { window.__se.got.length = 0; beatQuestLapGo(); }); await page.waitForTimeout(300); if (await ev(() => { const b = BEAT_QUEST_STORE.get().battle; return !!b && !b.over; })) { await play(1); await lag('連戦の次の戦いの最初の技'); } else console.log('  (連戦は1戦で終わった)'); } else must(false, '連戦を始められない');
+    // 舞台が間に合わない時: 用意が終わらない形にして、待つ上限(2.6秒)で前の場面へ切り替わらせる
+    await drop(); await ev(() => { beatQuestStoryBegin(8, 2, true); const B = BEAT_QUEST_BOUT, st = B.state, go = BEAT_QUEST_FX_STAGE.start, bs = B.start; window.__se.pre.clear(); window.__se.play.length = window.__se.got.length = 0; window.__late = { n: 0, back: () => { B.state = st; B.start = bs; BEAT_QUEST_FX_STAGE.start = go; } }; beatQuestFxSeLoad(BEAT_QUEST_STORE.get().battle); B.warm(BEAT_QUEST_STORE.get().battle);
+      B.state = (b) => (st(b) === 'ready' ? 'wait' : st(b)); B.start = () => null; BEAT_QUEST_FX_STAGE.start = (o) => { const r = go(o); if (r) window.__late.n++; return r; }; });
+    await wait('[data-beat-quest-battle]'); await play(3); const F = await ev(() => { const L = window.__se; window.__late.back(); return { n: window.__late.n, late: [...new Set(L.play)].filter((x) => !L.pre.has(x)) }; }); must(F.n >= 2 && !F.late.length, `舞台が間に合わず前の場面へ切り替わった${F.n}回も、鳴った音は全部先に読んである ${F.late.join(' ')}`); await lag('前の場面へ切り替わった技');
   } catch (e) { bad++; console.log('NG: ' + String((e && e.message) || e).slice(0, 400)); } finally { await browser.close(); server.close(); console.log(bad ? `NG ${bad}件` : 'すべて OK'); process.exit(bad ? 1 : 0); }
 })();

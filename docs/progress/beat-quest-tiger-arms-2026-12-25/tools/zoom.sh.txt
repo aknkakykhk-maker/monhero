@@ -1,0 +1,12 @@
+#!/bin/bash
+# zoom.sh 出力 "技:武器:時刻2つ:切り抜き[:ほか]" … 細かい画面(DPR3)で大写し
+cd /tmp/claude-0/s/247310351426/scratchpad/b; out=$1; shift; i=0; rm -f z[0-9]*.jpg; for x in "$@"; do IFS=: read -r t a q c e <<< "$x"; i=$((i+1)); timeout 40 ./s.sh z$i.jpg "$t" "$q" own=1 arm=$a z=3 cols=2 crop=$c sp=${SP:-Tiger} $e | cut -c1-120; done; python3 - $i $out <<'X'
+import sys
+from PIL import Image
+n=int(sys.argv[1]);W=800;L=[Image.open(f'z{i}.jpg') for i in range(1,n+1)];R=[im.resize((W,int(im.height*W/im.width))) for im in L]
+H=max(sum(r.height for r in R[k::2]) for k in (0,1));o=Image.new('RGB',(W*2,H))
+for k in (0,1):
+  y=0
+  for r in R[k::2]:o.paste(r,(k*W,y));y+=r.height
+o.save(sys.argv[2],quality=88);print(o.size)
+X
