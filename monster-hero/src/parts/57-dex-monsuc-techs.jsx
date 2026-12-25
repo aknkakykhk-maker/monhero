@@ -28,7 +28,7 @@ const DEX_MONSUC_CSS = `
 .dxm-line b{font-size:20px;line-height:1;color:var(--dc);text-shadow:0 1px 1px #000,0 0 4px #000}.dxm-line small{font-size:11px;font-weight:700;color:#e8efe9}
 .dxm-line button[aria-pressed=true]{background:${rfStone('#4a6b5e', 30)};box-shadow:0 0 0 1.5px #0a0d0c,0 3px 0 1.5px #3b2a12}.dxm-line button:active{transform:translateY(2px)}
 .dxm-card{flex:none;min-width:0;padding:0 2px}
-.dxm-pic{position:relative;width:64px;height:64px;border-radius:12px;overflow:hidden;border:2px solid var(--kc);background:#0f1f1a}.dxm-pic .tg-img{width:100%;height:100%;display:block;object-fit:cover}
+.dxm-pic{position:relative;width:64px;height:64px;border-radius:12px;overflow:hidden;border:2px solid var(--kc);background:#0f1f1a}.dxm-pic{--tgg:26%}.dxm-pic .tg-img{width:100%;height:100%;display:block;object-fit:cover}
 .dxm-name{font-size:20px;line-height:1.15;font-weight:900;color:#fff6dc;word-break:keep-all;overflow-wrap:anywhere}.dxm-name.long{font-size:16px}
 .dxm-meta{margin-top:4px;font-size:11px;line-height:1.35;font-weight:700;color:#d9e4dc}.dxm-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px;min-height:23px}.dxm-head>b{flex:none;font-size:13px;font-weight:900;color:var(--kc)}
 .dxm-gr{display:grid;grid-template-columns:4.4fr 3.4fr 6fr 6fr 5.2fr;margin-top:8px;padding:6px 0;border-block:1px solid #a98a4e88}
@@ -56,7 +56,7 @@ const DEX_MONSUC_CSS = `
 [data-dex-monsuc-door][data-dex-monsuc-door]{display:block;width:100%;border:2px solid transparent;border-radius:12px;background:${rfStone('#3f5d52', 30, 0, RF_IRON)};box-shadow:0 0 0 1px #0a0d0c,0 3px 0 1px #1d2a25}
 .dxm-door{display:flex;align-items:center;gap:6px;width:100%;min-height:60px;padding:6px 8px;color:#fff6dc;text-align:left}
 .dxm-door>span:first-child{flex:1;min-width:0;font-size:13px;font-weight:900;line-height:1.35}.dxm-door small{display:block;font-size:11px;font-weight:700;color:#ffe9a0}
-.dxm-door .dxm-pic{flex:none;width:44px;height:44px;border-radius:8px}
+.dxm-door .dxm-pic{--tgg:29%;flex:none;width:44px;height:44px;border-radius:8px}
 .dxm-side{flex:none;display:flex;flex-direction:column;gap:6px;min-width:0}
 `;
 const DEX_MONSUC_DIST = [['零', '#ff8a7a'], ['近', '#ffd75a'], ['中', '#8fe39a'], ['遠', '#8cc8ff']];
