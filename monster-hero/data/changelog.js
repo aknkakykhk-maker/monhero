@@ -40,6 +40,12 @@
 //                            (公開の印の一覧 RELEASE_FLAGS には登録しない。登録の無い印は、いつも切として扱われる)
 const CHANGELOG = [
   {
+    date: "2026-12-25 12:44", type:'fix', group:'success', minor:true, title:'iPhoneで、試合の技の光が出ない不具合を直しました', status:'new',
+    items:[
+      'iPhoneなどの一部の端末で、試合の技の光のにじみや丸みが出ず、平たい絵に見えていました。ほかの端末と同じ見た目になりました。',
+    ],
+  },
+  {
     date: "2026-12-25 11:06", type:'fix', group:'other', title:'「フレンドに見せる」の切り替えが、すぐ伝わります', status:'new', releaseFlag:'friends', helpId:'friends',
     items:[
       '「いまの状態をフレンドに見せる」を切り替えても、フレンドの画面に反映されるまで2分ほどかかることがありました。',

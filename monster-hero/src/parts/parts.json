@@ -188,6 +188,10 @@
       "role": "技の演出の強化を戦いの画面に置く部品(1発の段取り・canvas・使う子の焼き・CRITICAL!)"
     },
     {
+      "file": "24-canvas-blur.jsx",
+      "role": "canvas の filter: blur が効かない端末(iPhone の Safari など)でだけ働く、代わりのぼかし。小さな絵を1回焼いて効くかを測り、効く端末では何も差し替えない。技の絵を焼く前に canvasBlurFix() を呼ぶ(サクセスの試合・ビートクエストの合体技)"
+    },
+    {
       "file": "24-crash-watch.jsx",
       "role": "落ちたときの記録(前に出たまま終わったら次の起動で記録に足し、HOME で一度だけ知らせる)。新しいキー mh_crash_watch_v1・mh_crash_log_v1 だけを使う"
     },
