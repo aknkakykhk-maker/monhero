@@ -1,0 +1,168 @@
+// ── ビートクエスト: 戦いのあいだ、武器を手に持つ(社長 r1223-598「戦いのあいだずっと」・r1223-599「人の形の子から先に」) ──
+// 元の絵は描き直さない。「武器だけの1枚」を用意の時に1度だけ焼き、体の絵の上に、体と同じ動きで重ねる。指の所は抜いてあり、下の元の絵の指が見える
+//   (体・手・武器がずれない・肩やひじに継ぎ目が出ない・染めた色もそのまま・毎コマ増えるのは四角1枚)
+// 見た目だけで、計算・点・保存には触れない。公開の印が切の間は、何も描かない
+const BEAT_QUEST_WIELD_RELEASE = false;
+const beatQuestWieldOn = () => BEAT_QUEST_WIELD_RELEASE || (typeof window !== 'undefined' && window.__mhBeatQuestWield === true);
+// 持ち方。向きは、舞台で右を向いた時(手から見て 0 = 相手の方・-90 = 真上・90 = 真下)
+//   a … 絵の中の軸(水平から左回りの度)/ len … 長さ÷背の高さ / g … 握る所(お尻から先への割合)/ wd … 立っている時の向き / neck … ここまでを柄として細くする / fat … 柄の太さ÷手の幅
+//   turn … 軸の上下を返す(弓の弦を体の方へ)
+//   how … hold 握る・up 立てて持つ(石突きを地面へ)・hang 下げて持つ・wear 両手に着ける・both 両手に1本ずつ / cut … 2本が重なった絵から1本だけを使う [通る点x, y, 柄の半分の太さ, 頭の半分の太さ, 頭が始まる所](絵の大きさに対する割合)
+//   swing … 武器の技の時の動き
+const BEAT_QUEST_WIELD_FORMS = Object.freeze({
+  sword: { a: 47, len: 0.54, g: 0.13, wd: -60, neck: 0.22, fat: 0.8, how: 'hold', swing: 'swing' },
+  katana: { a: 46, len: 0.56, g: 0.14, wd: -60, neck: 0.24, fat: 0.8, how: 'hold', swing: 'swing' },
+  greatsword: { a: 47, len: 0.70, g: 0.13, wd: -64, neck: 0.24, fat: 0.95, how: 'hold', swing: 'swing' },
+  dagger: { a: 47, len: 0.30, g: 0.20, wd: -48, neck: 0.32, fat: 0.8, how: 'hold', swing: 'swing' },
+  axe: { a: 50, len: 0.56, g: 0.22, wd: -66, neck: 0.44, fat: 0.85, how: 'hold', swing: 'swing' },
+  hammer: { a: 52, len: 0.52, g: 0.2, wd: -57, neck: 0.42, fat: 0.85, how: 'hold', swing: 'swing' },
+  spear: { a: 47, len: 0.98, g: 0.46, wd: -89, neck: 0.66, fat: 0.62, how: 'up', swing: 'thrust' },
+  staff: { a: 50, len: 0.82, g: 0.40, wd: -85, neck: 0.60, fat: 0.62, how: 'up', swing: 'cast' },
+  scythe: { a: 58, len: 0.86, g: 0.46, wd: -82, neck: 0.62, fat: 0.62, how: 'up', swing: 'swing' },
+  bow: { a: 47, turn: 1, len: 0.60, g: 0.5, wd: -72, neck: 0, fat: 1, how: 'hold', swing: 'shoot' },
+  fan: { a: 90, len: 0.27, g: 0.08, wd: -46, neck: 0, fat: 1, how: 'hold', swing: 'cast' },
+  baton: { a: 47, len: 0.40, g: 0.13, wd: -58, neck: 0.24, fat: 0.8, how: 'hold', swing: 'cast' },
+  flute: { a: 47, len: 0.42, g: 0.30, wd: -62, neck: 1, fat: 0.8, how: 'hold', swing: 'cast' },
+  stick: { a: 50, len: 0.33, g: 0.2, wd: -56, neck: 0.55, fat: 0.75, how: 'both', cut: [0.5, 0.52, 0.055, 0.17, 0.2], swing: 'swing' },
+  whip: { a: 52, len: 0.34, g: 0.12, wd: 76, neck: 0, fat: 1, how: 'hang', swing: 'swing' },
+  chakram: { a: 45, len: 0.27, g: 0.07, wd: 62, neck: 0, fat: 1, how: 'hang', swing: 'swing' },
+  bell: { a: -90, len: 0.17, g: 0.09, wd: 86, neck: 0, fat: 1, how: 'hang', swing: 'cast' },
+  tome: { a: -90, len: 0.23, g: 0.10, wd: 84, neck: 0, fat: 1, how: 'hang', swing: 'cast' },
+  gauntlet: { a: 55, len: 0.155, g: 0.56, wd: 0, neck: 0, fat: 1, how: 'wear', sleeve: 0.34, swing: 'swing' },
+  claw: { a: 40, len: 0.24, g: 0.25, wd: 0, neck: 0, fat: 1, how: 'wear', sleeve: 0.5, swing: 'swing' },
+});
+// その子の手。box … 立ち絵の中身の四角(元の絵の画素)。ほかの点は、その四角の左上からの画素
+//   hw 手の幅÷背 / mir 左右同じ形の子の、左右の点の和 / P 肩・E ひじ・G 手のひら(絵の左の腕)/ hand 手の輪郭 / R 絵の右の手 / size 武器の大きさ / float 足が無い子(石突きを地面へ付けない)
+const BEAT_QUEST_WIELD_KIDS = {
+  Pixie: { box: [317, 160, 568, 953], hw: 0.065, mir: 532, size: 1, P: [219, 254], E: [188.5, 346], G: [114, 482], hand: [[80, 452], [128, 448], [131, 470], [130, 488], [126, 502], [118, 512], [108, 520], [84, 518], [78, 490]] },
+  Mia: { box: [1, 15, 1022, 1448], hw: 0.06, mir: 1020, size: 0.94, P: [436, 520], E: [394, 642], G: [312, 818], hand: [[284, 790], [270, 810], [265, 835], [265, 856], [275, 869], [290, 873], [305, 876], [319, 868], [329, 846], [333, 842], [334, 851], [341, 854], [351, 843], [357, 820], [357, 796], [335, 792], [308, 790]] },
+  Pandora: { box: [26, 9, 945, 1467], hw: 0.035, mir: 965, size: 0.9, P: [388, 530], E: [342, 667], G: [228, 824], hand: [[236, 796], [214, 805], [199, 815], [188, 826], [174, 839], [161, 848], [163, 851], [180, 848], [177, 866], [190, 867], [206, 848], [208, 863], [214, 866], [224, 860], [235, 848], [251, 838], [262, 822], [265, 812], [252, 802]] },
+  Yaobikuni: { box: [244, 3, 671, 1501], hw: 0.062, mir: 488, size: 0.92, float: true, P: [156, 464], E: [101, 598], G: [54, 744], hand: [[14, 716], [8, 745], [2, 770], [2, 788], [8, 797], [14, 793], [18, 782], [20, 795], [27, 806], [36, 801], [42, 786], [45, 780], [47, 800], [52, 805], [66, 798], [75, 783], [80, 767], [84, 776], [92, 784], [98, 775], [100, 755], [100, 722], [60, 712]] },
+  Undine: { box: [218, 14, 720, 1491], hw: 0.054, mir: 0, size: 0.86, float: true, P: [180, 456], E: [126, 601], G: [60, 740], hand: [[32, 715], [24, 735], [18, 760], [17, 780], [20, 795], [28, 801], [33, 797], [40, 805], [50, 796], [55, 796], [62, 800], [72, 791], [80, 766], [83, 769], [90, 774], [98, 763], [105, 750], [114, 730], [100, 716], [62, 708]], R: { G: [464, 742], hand: [[413, 717], [420, 737], [430, 757], [440, 772], [445, 773], [448, 763], [457, 778], [465, 795], [472, 800], [476, 795], [478, 786], [485, 795], [492, 804], [497, 803], [501, 796], [507, 800], [510, 794], [511, 767], [507, 743], [498, 723], [460, 712]] } },
+  Snegurochka: { box: [289, 54, 446, 915], hw: 0.047, mir: 0, size: 0.86, float: true, P: [165, 312], E: [131, 394], G: [98, 470], hand: [[80, 462], [77, 475], [76, 490], [80, 500], [88, 503], [98, 503], [106, 498], [115, 485], [124, 474], [112, 464], [96, 458]] },
+};
+const beatQuestWieldCan = (sp, form) => beatQuestWieldOn() && (Object.hasOwn(BEAT_QUEST_WIELD_KIDS, sp) || BEAT_QUEST_GRIP.can(sp, form)) && Object.hasOwn(BEAT_QUEST_WIELD_FORMS, form); // 体験版の3体は 39-beat-quest-wield-grip.jsx
+const beatQuestWieldCv = (w, h, f) => { const c = document.createElement('canvas'); c.width = Math.max(1, Math.ceil(w)); c.height = Math.max(1, Math.ceil(h)); const x = c.getContext('2d', { willReadFrequently: true }); x.imageSmoothingQuality = 'high'; if (f) f(x); return c; };
+// 手の点。back … 絵の右の手(腕をのばす技の間だけ)
+const beatQuestWieldHand = (K, back) => { if (!back) return { G: K.G, E: K.E, hand: K.hand }; if (K.R) return { ...K.R, E: K.R.E || [K.R.G[0] - (K.E[0] - K.G[0]), K.E[1]] }; if (!K.mir) return null; const m = ([x, y]) => [K.mir - x, y]; return { G: m(K.G), E: m(K.E), hand: K.hand.map(m) }; };
+// 武器の絵を、軸が右向きの1本に直して、柄だけを手に合う太さまで細くする。戻り値 { cv, z 1画素の大きさ(背の高さを1とした長さ), gx, gy 握る所 }
+const beatQuestWieldStraight = (wim, form, K, px, F = BEAT_QUEST_WIELD_FORMS[form]) => {
+  const N = 256, an = F.a * Math.PI / 180, R = 384, C = R / 2;
+  const t = beatQuestWieldCv(R, R, (x) => { x.translate(C, C); if (F.turn) x.scale(1, -1); x.rotate(an); if (F.cut) { const [u, v, a, b, e] = F.cut, X = (u - 0.5) * N, Y = (v - 0.5) * N; x.save(); x.translate(X, Y); x.rotate(-an); x.beginPath(); x.moveTo(-N, -a * N); x.lineTo(e * N * 0.6, -a * N); x.lineTo(e * N, -b * N); x.lineTo(N, -b * N); x.lineTo(N, b * N); x.lineTo(e * N, b * N); x.lineTo(e * N * 0.6, a * N); x.lineTo(-N, a * N); x.closePath(); x.restore(); x.clip(); } x.drawImage(wim, -N / 2, -N / 2, N, N); const I = x.getImageData(0, 0, R, R), d = I.data; for (let i = 3; i < d.length; i += 4) if (d[i] < 22) d[i] = 0; /* 絵のまわりに残ったごく薄い四角を消す */ x.putImageData(I, 0, 0); }), D = t.getContext('2d').getImageData(0, 0, R, R).data, on = (x, y) => D[(y * R + x) * 4 + 3] > 60;
+  let l = R, r = 0; const T = [], B = []; for (let x = 0; x < R; x++) { let a = -1, b = -1; for (let y = 0; y < R; y++) if (on(x, y)) { if (a < 0) a = y; b = y; } T[x] = a; B[x] = b; if (b - a > 3) { l = Math.min(l, x); r = Math.max(r, x); } }
+  const L = r - l + 1, gx = Math.round(l + L * F.g), z = F.len * K.size / L; // 1画素 = 背の何倍か
+  let gy = 0, th = 0, n = 0; for (let x = Math.max(l, gx - 7); x <= Math.min(r, gx + 7); x++) if (B[x] > T[x]) { gy += (T[x] + B[x]) / 2; th += B[x] - T[x]; n++; } if (n) { gy /= n; th /= n; } else gy = C;
+  let y0 = R, y1 = 0; for (let x = l; x <= r; x++) if (B[x] >= 0) { y0 = Math.min(y0, T[x]); y1 = Math.max(y1, B[x]); } y0 = Math.max(0, y0 - 2); const RH = Math.min(R, y1 + 3) - y0; gy -= y0;
+  const thin = F.neck ? Math.min(1, Math.max(F.lim || 0, F.fat * K.hw / (th * z))) : 1, W = Math.ceil((L + 4) * z * px), H = Math.ceil(RH * z * px), k = z * px, neck = l + L * F.neck, fade = L * 0.07;
+  const cv = beatQuestWieldCv(W, H, (x) => { if (thin > 0.98) { x.drawImage(t, l - 2, y0, L + 4, RH, 0, 0, W, H); return; } for (let i = 0; i < W; i++) { const u = l - 2 + i / k, q = Math.max(0, Math.min(1, (u - neck) / fade)), s = thin + (1 - thin) * q * q * (3 - 2 * q); x.drawImage(t, u, y0, 1.4 / k, RH, i, gy * k * (1 - s), 1.4, H * s); } });
+  t.width = t.height = 1; return { cv, k, gx: (gx - l + 2) * k, gy: gy * k, tip: (r - gx) * z, butt: (gx - l) * z, thick: th * z * thin };
+};
+// 武器の1枚を焼く。base … 染める前の立ち絵(濃さだけを使う)・px … 背の高さを何画素で焼くか
+//   戻り値 { cv, x, y, w, h } … 場所と大きさは、立ち絵の中身の四角に対する割合(はみ出す分は 0 より小さい・1 より大きい)
+const beatQuestWieldBake = (base, sp, form, wim, px, back = false) => {
+  const K = BEAT_QUEST_WIELD_KIDS[sp], F = BEAT_QUEST_WIELD_FORMS[form], M = K && beatQuestWieldHand(K, back); if (!M || !F || !wim || !base) return null;
+  const [bx, by, bw, bh] = K.box, k = px / bh, S = beatQuestWieldStraight(wim, form, K, px), rad = Math.PI / 180, sets = [];
+  const arm = (Q) => Math.atan2(Q.G[1] - Q.E[1], Q.G[0] - Q.E[0]);
+  if (F.how === 'wear') { sets.push([M, arm(M), M.G[0] > bw / 2 ? 1 : -1]); const O = beatQuestWieldHand(K, !back); if (O) sets.push([O, arm(O), O.G[0] > bw / 2 ? 1 : -1]); }
+  else { sets.push([M, null, M.G[0] < bw / 2 ? -1 : 1]); const O = F.how === 'both' && beatQuestWieldHand(K, !back); if (O) sets.push([O, null, O.G[0] < bw / 2 ? -1 : 1]); }
+  // 武器の外わく
+  const P = sets.map(([Q, dir, sx]) => { let g = [Q.G[0] * k, Q.G[1] * k], wd = F.wd * rad; if (F.how === 'up') { const low = (1 - Q.G[1] / bh) - 0.012, drop = S.butt * Math.sin(-wd); if (!K.float || drop > low) g = [...g, Math.max(-0.16, Math.min(0.16, (drop - low) / Math.sin(-wd)))]; } return { Q, g, sx, wd: dir == null ? wd : dir, turn: dir != null }; });
+  const put = (x, p) => { x.translate(p.g[0], p.g[1]); if (p.turn) { x.rotate(p.wd); if (p.sx < 0) x.scale(1, -1); } else { x.scale(p.sx, 1); x.rotate(p.wd); } x.drawImage(S.cv, -S.gx + (p.g[2] || 0) * px, -S.gy); };
+  let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9; for (const p of P) { const W = S.cv.width, H = S.cv.height, dx = (p.g[2] || 0) * px, c = Math.cos(p.wd), s = Math.sin(p.wd); for (const [u, v] of [[-S.gx + dx, -S.gy], [W - S.gx + dx, -S.gy], [-S.gx + dx, H - S.gy], [W - S.gx + dx, H - S.gy]]) { const f = p.turn && p.sx < 0 ? -v : v, X = (u * c - f * s) * (p.turn ? 1 : p.sx) + p.g[0], Y = u * s + f * c + p.g[1]; x0 = Math.min(x0, X); x1 = Math.max(x1, X); y0 = Math.min(y0, Y); y1 = Math.max(y1, Y); } }
+  x0 = Math.floor(x0) - 2; y0 = Math.floor(y0) - 2; const w = Math.ceil(x1 - x0) + 4, h = Math.ceil(y1 - y0) + 4;
+  const out = beatQuestWieldCv(w, h, (x) => {
+    x.translate(-x0, -y0); for (const p of P) { x.save(); put(x, p); x.restore(); }
+    // 手に着ける物: 筒の口の所だけ、元の絵の腕を手前に出す(腕が中へ入って見える)
+    if (F.how === 'wear') { for (const p of P) { const t = K.hw * bh * k * 0.5, d = S.gx, e = d * F.sleeve; x.save(); x.translate(p.g[0], p.g[1]); x.rotate(p.wd); x.globalCompositeOperation = 'destination-out'; x.beginPath(); x.moveTo(-d - 4, -t * 0.92); x.lineTo(-d + e, -t); x.quadraticCurveTo(-d + e + t * 0.55, 0, -d + e, t); x.lineTo(-d - 4, t * 0.92); x.closePath(); x.fill(); x.restore(); } return; }
+    // 指: 元の絵の手の形で抜く。抜く前に、指のまわりの武器へ薄い影を落とす
+    for (const p of P) {
+      const pts = p.Q.hand, bx0 = Math.min(...pts.map((q) => q[0])) - 14, by0 = Math.min(...pts.map((q) => q[1])) - 14, hw = Math.max(...pts.map((q) => q[0])) + 14 - bx0, hh = Math.max(...pts.map((q) => q[1])) + 14 - by0;
+      const m = beatQuestWieldCv(hw * k, hh * k, (y) => { y.scale(k, k); y.translate(-bx0, -by0); y.beginPath(); pts.forEach((q, i) => y[i ? 'lineTo' : 'moveTo'](q[0], q[1])); y.closePath(); y.fill(); y.globalCompositeOperation = 'source-in'; y.drawImage(base, bx + bx0, by + by0, hw, hh, bx0, by0, hw, hh); });
+      const sh = beatQuestWieldCv(m.width, m.height, (y) => { y.drawImage(m, 0, 0); y.globalCompositeOperation = 'source-in'; y.fillStyle = '#1c0f16'; y.fillRect(0, 0, m.width, m.height); });
+      x.save(); x.globalCompositeOperation = 'source-atop'; x.globalAlpha = 0.16; for (const [a, b] of [[-1.6, 1], [1.6, 1], [0, 2.4], [0, 1.2]]) x.drawImage(sh, (bx0 + a * bh / 256) * k, (by0 + b * bh / 256) * k); x.restore();
+      x.save(); x.globalCompositeOperation = 'destination-out'; x.drawImage(m, bx0 * k, by0 * k); x.restore(); m.width = sh.width = 1;
+    }
+  });
+  S.cv.width = S.cv.height = 1; return { cv: out, x: x0 / (bw * k), y: y0 / (bh * k), w: w / (bw * k), h: h / (bh * k) };
+};
+// 武器の技の時に腕を曲げるための点(社長 OK の見本 r1223-503 の表)。r・rp … ひじ・肩の丸 / cp・pc … その色を取る点 / up 上腕・fo 前腕 / torso・sh … 腕を抜いた後に元の絵へ戻す所 / back … 腕に隠れていた所の [形, 色を取る点] / over … 腕の手前に来る髪
+const BEAT_QUEST_WIELD_ARMS = {
+  Pixie: { ln: '#7a2a40', lw: 5, r: 21.4, rp: 9.6, cp: [200, 300], pc: [200, 300], up: [[222, 258], [219, 250], [215, 245], [211, 247], [207.5, 256], [200, 275], [189, 300], [180, 320], [167.5, 340], [208, 353], [211, 339], [216, 320], [218.8, 303], [220.8, 285], [222.4, 266]], fo: [[168, 336], [163, 345], [150, 368], [130, 395], [110, 430], [95, 457], [87, 477], [86, 493], [92, 510], [106, 517], [122, 513], [132, 500], [137, 506], [145, 503], [153, 487], [160, 462], [165, 449], [173, 431], [186, 406], [197, 386], [204, 367], [207.4, 355]], torso: [[225, 258], [223, 285], [220.5, 311], [219, 322], [218.6, 340], [216, 358], [211, 369], [201, 391], [191, 411], [185, 429], [181, 446], [179, 470], [176, 500], [175, 530], [267, 530], [267, 240], [240, 240]], sh: [[250, 226], [232, 232], [220, 238], [212.5, 245], [208, 256], [209, 260], [213, 263], [219, 264], [226, 264], [250, 250]], back: [[[[126, 317], [180, 305], [191, 299], [206, 293], [226, 288], [226, 325], [180, 325], [150, 323]], [172, 314]], [[[160, 322], [226, 322], [226, 329], [160, 339]], [165, 330]], [[[140, 336], [226, 326], [222, 362], [205, 364], [180, 364], [160, 366], [142, 372]], [140, 352]]] },
+  Mia: { ln: '#4a2c14', lw: 9, r: 29, rp: 12, cp: [394, 642], pc: [424, 560], up: [[441, 522], [437, 508], [428, 517], [412, 545], [400, 570], [380, 605], [366, 632], [421.5, 651.5], [432, 632], [440.5, 613], [434, 598], [435, 575], [439, 545]], fo: [[368, 629], [360, 645], [340, 675], [320, 710], [311, 723], [301, 738], [296, 748], [285, 765], [289, 773], [280, 785], [270, 810], [265, 835], [265, 856], [275, 869], [290, 873], [305, 876], [319, 868], [329, 846], [333, 842], [334, 851], [341, 854], [351, 843], [357, 820], [358, 800], [357, 789], [366, 786], [368, 776], [375, 762], [384, 742], [386, 734], [396, 717], [406, 695], [420, 665], [420, 655]], torso: [[444, 520], [441, 546], [437, 580], [435.5, 598], [442, 608], [442, 640], [432, 670], [417, 700], [407, 723], [400, 745], [390, 776], [370, 850], [352, 930], [511, 930], [511, 470], [470, 480]], sh: [[480, 462], [455, 475], [439, 498], [430, 512], [434, 524], [446, 524], [480, 520]], back: [[[[398, 573], [446, 566], [446, 612], [430, 625], [400, 640], [362, 644], [366, 620]], [372, 592]], [[[362, 636], [446, 606], [443, 642], [432, 662], [417, 677], [392, 694], [360, 706], [330, 704], [318, 690], [330, 660]], [345, 655]]] },
+  Pandora: { ln: '#5a3468', lw: 14, r: 27, rp: 14, cp: [342, 667], pc: [385, 545], up: [[398, 556], [402, 535], [396, 514], [384, 511], [373, 524], [362, 545], [353, 563], [350, 574], [336, 571], [333, 578], [341, 593], [322, 608], [334, 619], [332, 628], [324, 647], [316.4, 658.4], [367.6, 675.6], [375, 656], [386, 641], [385, 630], [383, 612], [387, 592], [383, 580], [388, 570]], fo: [[320, 651], [316, 664], [309, 677], [297, 691], [284, 711], [269, 736], [261, 745], [248, 743], [240, 751], [237, 756], [229, 757], [227, 763], [231, 768], [221, 780], [220, 788], [232, 794], [214, 805], [199, 815], [188, 826], [174, 839], [161, 848], [163, 851], [180, 848], [177, 866], [190, 867], [206, 848], [208, 863], [214, 866], [224, 860], [235, 848], [251, 838], [262, 822], [266, 813], [272, 823], [284, 827], [292, 815], [302, 806], [301, 800], [309, 793], [304, 779], [300, 772], [316, 758], [331, 738], [346, 715], [359, 690], [364, 683]], torso: [[404, 560], [393, 570], [386.5, 578], [389.5, 590], [385.5, 603], [385, 616], [388, 632], [394, 648], [397, 655], [400, 672], [393, 686], [402, 692], [400, 708], [390, 730], [380, 752], [367, 773], [345, 790], [319, 812], [330, 830], [482, 900], [482, 560]], sh: [[482, 480], [440, 486], [420, 493], [400, 498], [386, 505], [375, 519], [371, 532], [377, 545], [390, 553], [401, 561], [482, 562]], back: [[[[380, 556], [406, 554], [406, 645], [385, 645]], [430, 610]], [[[316, 545], [350, 563], [392, 582], [392, 604], [345, 592], [316, 574]], [322, 560]], [[[318, 560], [392, 580], [388, 632], [352, 644], [318, 655]], [300, 620]]] },
+  Yaobikuni: { ln: '#7c3f3a', lw: 9, r: 35, rp: 18, cp: [105, 560], pc: [150, 500], up: [[172, 470], [168, 452], [152, 448], [138, 456], [125, 480], [110, 505], [95, 533], [80, 562], [68, 584], [134, 612], [143, 591], [155, 560], [167, 529], [175, 506], [174, 488]], fo: [[70, 583], [62, 598], [48, 628], [38, 650], [27, 680], [18, 705], [12, 725], [8, 745], [2, 770], [2, 788], [8, 797], [14, 793], [18, 782], [20, 795], [27, 806], [36, 801], [42, 786], [45, 780], [47, 800], [52, 805], [66, 798], [75, 783], [80, 767], [84, 776], [92, 784], [98, 775], [100, 755], [100, 725], [102, 700], [107, 675], [118, 645], [130, 619], [133, 611]], torso: [[176, 440], [172.5, 450], [174, 475], [176.5, 506], [178, 522], [176, 545], [172, 562], [160, 585], [148, 606], [139, 626], [126, 652], [116, 680], [109, 710], [103, 740], [100, 790], [95, 820], [244, 820], [244, 380], [165, 400]], over: [[78, 340], [90, 400], [104, 435], [119, 458], [111, 417], [122, 436], [140, 456], [156, 470], [168, 481], [158, 440], [154, 424], [166, 441], [172, 450], [183, 456], [172, 432], [165, 415], [159, 385], [156, 340]], back: [[[[93, 404], [78, 470], [62, 530], [48, 590], [40, 642], [38, 700], [40, 812], [74, 816], [86, 780], [106, 752], [118, 690], [142, 622], [180, 560], [180, 440], [140, 430]], [90, 470]]] },
+  Undine: { ln: '#1a48b8', lw: 9, r: 29, rp: 18, cp: [130, 566], pc: [165, 510], up: [[192, 470], [188, 448], [172, 440], [158, 458], [148, 495], [140, 520], [128, 545], [112, 570], [98, 591], [154, 612], [158, 605], [170, 570], [180, 540], [193, 508], [193, 490]], fo: [[99, 590], [85, 615], [70, 640], [55, 668], [42, 693], [32, 715], [24, 735], [18, 760], [17, 780], [20, 795], [28, 801], [33, 797], [40, 805], [50, 796], [55, 796], [62, 800], [72, 791], [80, 766], [83, 769], [90, 774], [98, 763], [105, 750], [115, 730], [122, 700], [130, 670], [145, 635], [154, 612]], torso: [[222, 380], [206, 405], [193, 436], [189, 460], [191, 480], [195, 498], [195, 510], [197, 545], [194, 560], [180, 590], [168, 615], [158, 642], [150, 662], [138, 692], [128, 720], [124, 744], [130, 755], [145, 775], [145, 830], [270, 830], [270, 370]], over: [[96, 340], [205, 340], [198, 382], [180, 402], [178, 410], [181, 425], [188, 441], [180, 437], [174, 447], [184, 463], [200, 476], [186, 468], [177, 458], [178, 472], [189, 499], [170, 486], [155, 469], [140, 470], [110, 440]], back: [[[[150, 440], [200, 440], [200, 545], [165, 640], [135, 715], [120, 770], [104, 812], [52, 812], [48, 780], [46, 740], [46, 690], [60, 640], [88, 570], [130, 490]], [135, 480]]] },
+  Snegurochka: { ln: '#2a98a8', lw: 5, r: 21, rp: 8, cp: [134, 372], pc: [158, 325], up: [[171, 318], [169, 302], [163, 292], [157, 306], [150, 322], [140, 340], [130, 357], [118, 378], [111, 387], [151, 402], [159, 385], [165, 372], [169.5, 354], [170, 335]], fo: [[112, 386], [107, 398], [98, 418], [90, 437], [82, 458], [77, 475], [76, 490], [80, 500], [88, 503], [98, 503], [106, 498], [115, 485], [124, 475], [130, 464], [136, 450], [142, 428], [150, 405], [152, 401]], torso: [[162, 288], [170, 292], [168, 303], [172, 312], [172, 335], [171.5, 356], [166, 373], [160, 386], [151, 406], [143, 429], [137, 451], [130, 465], [125, 476], [134, 482], [136, 484], [132, 512], [220, 512], [220, 250], [180, 262]], back: [[[[150, 270], [176, 280], [174, 360], [160, 400], [140, 450], [126, 476], [134, 506], [66, 506], [70, 440], [110, 340]], [128, 340]]] },
+};
+// 立ち絵を、腕を抜いた体・上腕・前腕・ひじ・手・髪に1度だけ切る。im … 出す色の立ち絵(染めた絵)・px … 背の高さの画素・iw … 元の絵の幅(染めた絵は、元の絵と画素の大きさが違う)
+const beatQuestWieldParts = (im, sp, px, iw) => {
+  const K = BEAT_QUEST_WIELD_KIDS[sp], Q = BEAT_QUEST_WIELD_ARMS[sp]; if (!K || !Q) return null;
+  const [bx, by, w, h] = K.box, k = px / h, cv = (f) => beatQuestWieldCv(w * k, h * k, (x) => { x.scale(k, k); f(x); }), z = (im.naturalWidth || im.width) / iw, src = cv((x) => x.drawImage(im, bx * z, by * z, w * z, h * z, 0, 0, w, h)), g = src.getContext('2d');
+  const col = ([x, y]) => { const d = g.getImageData(Math.round(x * k), Math.round(y * k), 1, 1).data; return `rgb(${d[0]},${d[1]},${d[2]})`; }, line = (x, P) => { x.beginPath(); P.forEach((p, i) => x[i ? 'lineTo' : 'moveTo'](p[0], p[1])); x.closePath(); }, pic = (x, c) => x.drawImage(c, 0, 0, w, h), dot = (x, p, r, c) => { x.beginPath(); x.arc(p[0], p[1], r, 0, 7); x.fillStyle = c; x.fill(); };
+  const cut = (P) => cv((x) => { line(x, P); x.fill(); x.globalCompositeOperation = 'source-in'; pic(x, src); });
+  const body = cv((x) => {
+    pic(x, src); x.globalCompositeOperation = 'destination-out'; x.lineWidth = Q.lw; for (const P of [Q.up, Q.fo]) { line(x, P); x.fill(); x.stroke(); }
+    x.globalCompositeOperation = 'source-over'; for (const P of [Q.torso, Q.sh]) if (P) { x.save(); line(x, P); x.clip(); pic(x, src); x.restore(); }
+    x.globalCompositeOperation = 'destination-over'; dot(x, K.P, Q.rp, col(Q.pc)); for (const [P, c] of Q.back) { line(x, P); x.fillStyle = col(c); x.fill(); }
+  });
+  const c0 = col(Q.cp), cap = (x) => dot(x, K.E, Q.r, c0), part = (P) => { const q = cut(P); return cv((x) => { cap(x); pic(x, q); }); };
+  const out = { body, el: cv((x) => { cap(x); x.lineWidth = w / 360; x.strokeStyle = Q.ln; x.beginPath(); x.arc(K.E[0], K.E[1], Q.r + w / 1400, 0, 7); x.stroke(); }), up: part(Q.up), fo: part(Q.fo), hand: cut(K.hand) }; if (Q.over) out.over = cut(Q.over);
+  // まわりの空きを切る(面を小さく使う)。場所は、中身の四角の画素で持つ
+  const R = {}; for (const [n, c] of Object.entries(out)) { const D = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let a = c.width, b = c.height, r = 0, q = 0; for (let y = 0; y < c.height; y++) for (let x = 0; x < c.width; x++) if (D[(y * c.width + x) * 4 + 3] > 6) { if (x < a) a = x; if (x > r) r = x; if (y < b) b = y; if (y > q) q = y; } if (r < a) continue; R[n] = { im: beatQuestWieldCv(r - a + 1, q - b + 1, (x) => x.drawImage(c, -a, -b)), x: a / k, y: b / k, w: (r - a + 1) / k, h: (q - b + 1) / k }; c.width = c.height = 1; }
+  src.width = src.height = 1; return R;
+};
+// 腕の動き。u … 当たりが 1.06 の時刻(秒)。[上腕, 前腕, 武器] の向き(度・0 = 相手の方・90 = 真下)。r1・r2 … 立っている時の腕の向き
+const beatQuestWieldTrack = (t, K) => { if (t <= K[0][0]) return K[0][1]; for (let i = 1; i < K.length; i++) if (t < K[i][0]) { const x = (t - K[i - 1][0]) / (K[i][0] - K[i - 1][0]), e = K[i][2] || 's', v = e === 'i' ? x * x * x : e === 'o' ? 1 - (1 - x) ** 3 : e === 'l' ? x : x * x * (3 - 2 * x); return K[i - 1][1] + (K[i][1] - K[i - 1][1]) * v; } return K[K.length - 1][1]; };
+const BEAT_QUEST_WIELD_MOVES = {
+  swing: (a, b) => [[[0.54, a + 8], [0.82, -14], [0.95, -26], [1.06, 22, 'i'], [1.14, 50, 'o'], [1.34, 44], [1.55, 46]], [[0.54, b - 6], [0.82, -72], [0.95, -88], [1.06, 4, 'i'], [1.14, 32, 'o'], [1.34, 26], [1.55, 28]], [[0.54, -42], [0.72, -82], [0.90, -112], [0.97, -118], [1.02, -88, 'i'], [1.06, -26, 'l'], [1.14, -6, 'o'], [1.28, -14], [1.55, -12]]],
+  // 突く: ひじを後ろへ引き、ひじを少し曲げたまま斜め下へ出す(腕を水平に伸ばし切らない・槍のお尻は、わきの下から腰の横を通す)
+  thrust: (a, b) => [[[0.70, a + 34], [0.95, a + 42], [1.06, 50, 'i'], [1.18, 46, 'o'], [1.5, 50]], [[0.70, 34], [0.95, 28], [1.06, 14, 'i'], [1.18, 10, 'o'], [1.5, 18]], [[0.66, -20], [0.95, -9], [1.06, -5, 'i'], [1.4, -6]]],
+  cast: (a, b) => [[[0.62, 32], [0.95, 24], [1.06, 16, 'i'], [1.18, 20, 'o'], [1.5, 26]], [[0.62, -34], [0.95, -50], [1.06, -8, 'i'], [1.18, 4, 'o'], [1.5, -2]], [[0.62, -88], [0.95, -98], [1.06, -48, 'i'], [1.18, -38, 'o'], [1.5, -44]]],
+  // 弓: 前の手をまっすぐ相手へ向けて構え、放した後に少しはねる
+  shoot: (a, b) => [[[0.66, 12], [0.95, 6], [1.06, 4, 'i'], [1.12, 0, 'o'], [1.5, 8]], [[0.66, -4], [0.95, -4], [1.06, -4], [1.12, -8, 'o'], [1.5, 0]], [[0.66, -88], [1.06, -90], [1.13, -97, 'o'], [1.3, -88], [1.5, -90]]],
+};
+// ── 使う所(戦いの画面・技の舞台)から呼ぶ口。ここだけを通す ──
+const BEAT_QUEST_WIELD = {
+  on: beatQuestWieldOn,
+  // 戦いの始まりに、隊員へ持ち物を覚えさせる: m.wield = { hold: 1本目の技の id, by: { 技の id: [種類, 絵] } }。印が切の間は付けない
+  begin(m, arms) { if (!beatQuestWieldOn() || !(Object.hasOwn(BEAT_QUEST_WIELD_KIDS, m.sp) || BEAT_QUEST_GRIP.has(m.sp)) || !arms.length) return; m.wield = { hold: `wa:${arms[0].uid}`, by: Object.fromEntries(arms.map((w) => [`wa:${w.uid}`, [w.form, bqgWeaponArt(w)]])) }; },
+  // 装備の画面と入口: 体験版の3体に、いま付けている武器を持たせる(社長 r1223-676)。戦いと同じ焼いた絵を使う。武器なし・ほかの子は、そのままの m
+  dress(m, equip) { if (!beatQuestWieldOn() || !m || !equip || !equip.arms || !BEAT_QUEST_GRIP.has(m.sp)) return m; const x = { ...m }; this.begin(x, beatQuestArmsOf(equip.armWield, equip.arms, beatQuestMemberKey(m), equip.armSlots || 1)); return x.wield ? x : m; },
+  // いま持つ1本。ふだんは1本目、武器の技を出す時はその技の武器
+  of(m, tech = '') { const x = m && m.wield, v = x && (x.by[tech] || x.by[x.hold]); return v && beatQuestWieldCan(m.sp, v[0]) ? { sp: m.sp, form: v[0], art: v[1], key: v[1].replace(/^.*\/|\.webp$/g, '') } : null; },
+  imgs: new Map(),
+  img(src) { if (!this.imgs.has(src)) { const p = msxFxLoadImg(src); this.imgs.set(src, p); while (this.imgs.size > 12) this.imgs.delete(this.imgs.keys().next().value); /* 装備の画面でつぎつぎ替えても、ためこまない(戦いで要るのは最大12本) */ p.then((im) => { if (!im) this.imgs.delete(src); }); } return this.imgs.get(src); },
+  // 選ぶ画面: 焼いた全身の絵(正方形の canvas)へ、武器を1度だけ描き足す
+  async onBody(cv, arm, src) {
+    const K = BEAT_QUEST_WIELD_KIDS[arm.sp], [base, wim] = await Promise.all([msxFxLoadImg(src), this.img(arm.art)]); if (!cv || !base || !wim) return null; // 武器の絵が読めない時は、武器なしの絵を出す
+    const W = cv.width, iw = base.naturalWidth, ih = base.naturalHeight, d = (typeof monsterArtScaleOf === 'function' && monsterArtScaleOf(arm.sp, src, 'object-contain', null)) || { scale: 1, tx: 0, ty: 0 }, z = W / Math.max(iw, ih) * d.scale, x0 = W / 2 + d.tx * W - iw * z / 2, y0 = W / 2 + d.ty * W - ih * z / 2;
+    if (BEAT_QUEST_GRIP.has(arm.sp)) return BEAT_QUEST_GRIP.onBody(cv, arm, wim, iw, ih, z, x0, y0); const [bx, by, bw, bh] = K.box, o = beatQuestWieldBake(base, arm.sp, arm.form, wim, bh * z); if (!o) return cv; const c = cv.getContext('2d'); c.imageSmoothingQuality = 'high'; c.drawImage(o.cv, x0 + (bx + o.x * bw) * z, y0 + (by + o.y * bh) * z, o.w * bw * z, o.h * bh * z); o.cv.width = o.cv.height = 1; return cv;
+  },
+  // 技の舞台: 面へ置く絵を list へ足し、f.arm に場所を覚える。t … msxFxTrim の戻り値。場所は、置いた立ち絵の四角に対する割合
+  async stage(f, stand, t, m, list) {
+    const A = m.arm, K = BEAT_QUEST_WIELD_KIDS[A.sp], [base, wim] = await Promise.all([msxFxLoadImg(msaStandSrc(A.sp)), this.img(A.art)]); if (!base || !wim) return;
+    if (BEAT_QUEST_GRIP.has(A.sp)) { BEAT_QUEST_GRIP.stage(f, stand, t, A, wim, base.naturalWidth, base.naturalHeight, list); return; } const iw = base.naturalWidth, ih = base.naturalHeight, [bx, by, bw, bh] = K.box, [l, a, r, b] = t.box, W = (r - l) * iw, H = (b - a) * ih, px = t.h * bh / H, o = beatQuestWieldBake(base, A.sp, A.form, wim, px, A.back), M = beatQuestWieldHand(K, A.back); if (!o) return;
+    f.arm = { sp: A.sp, form: A.form, q: null, k: `${f.key}w`, x: (bx + o.x * bw - l * iw) / W, y: (by + o.y * bh - a * ih) / H, w: o.w * bw / W, h: o.h * bh / H, gx: (bx + M.G[0] - l * iw) / W, gy: (by + M.G[1] - a * ih) / H }; list.push([f.arm.k, o.cv]); // どの技が体の絵を描いても武器が付いてくるよう、面の絵どうしをひも付ける(56-monsuc-boutfx-gl.jsx の join)
+    if (A.act && !A.back && Object.hasOwn(BEAT_QUEST_WIELD_ARMS, A.sp) && BEAT_QUEST_WIELD_FORMS[A.form].how !== 'wear') {
+      const P = beatQuestWieldParts(stand, A.sp, px, iw), s = beatQuestWieldStraight(wim, A.form, K, px), F = BEAT_QUEST_WIELD_FORMS[A.form]; if (!P) return; let sl = 0; if (F.how === 'up') { const low = (1 - K.G[1] / bh) - 0.012, dr = s.butt * Math.sin(-F.wd * Math.PI / 180); if (!K.float || dr > low) sl = Math.max(-0.16, Math.min(0.16, (dr - low) / Math.sin(-F.wd * Math.PI / 180))); }
+      const act = { ox: (bx - l * iw) / W, oy: (by - a * ih) / H, sw: bw / W, sh: bh / H, p: {}, wp: { k: `${f.key}s`, x: (-s.gx / px + sl) * bh, y: -s.gy / px * bh, w: s.cv.width / px * bh, h: s.cv.height / px * bh } }; list.push([act.wp.k, s.cv]); for (const [n, v] of Object.entries(P)) { const k = `${f.key}p${n}`; act.p[n] = { ...v, k, im: null }; list.push([k, v.im]); } f.arm.act = act;
+    }
+  },
+  // 武器の技の間だけ、腕と武器を動かして体ごと描く。描いたら true
+  act(c, f, w, h) {
+    if (f.arm.grip) return BEAT_QUEST_GRIP.act(c, f, w, h); const A = f.arm, S = A.act, u = 1.06 + A.q / 1000; if (!S || A.q == null || u < 0.36 || u > 1.96) return false; const K = BEAT_QUEST_WIELD_KIDS[A.sp], Q = BEAT_QUEST_WIELD_ARMS[A.sp], F = BEAT_QUEST_WIELD_FORMS[A.form], bh = K.box[3], bw = K.box[2], D = 180 / Math.PI, ang = (p, q) => Math.atan2(q[1] - p[1], q[0] - p[0]), len = (p, q) => Math.hypot(q[0] - p[0], q[1] - p[1]);
+    const g1 = ang(K.P, K.E), g2 = ang(K.E, K.G), l1 = len(K.P, K.E), l2 = len(K.E, K.G), a = 180 - g1 * D, b = 180 - g2 * D, M = BEAT_QUEST_WIELD_MOVES[F.swing](a, b), go = (v, ks) => beatQuestWieldTrack(u, [[0.36, v], ...ks, [1.96, v]]), up = Math.PI - go(a, M[0]) / D, fo = Math.PI - go(b, M[1]) / D, wd = go(F.wd, M[2]) / D;
+    const E = [K.P[0] + Math.cos(up) * l1, K.P[1] + Math.sin(up) * l1], G = [E[0] + Math.cos(fo) * l2, E[1] + Math.sin(fo) * l2], one = (p) => p && c.img(p.k, p.x, p.y, p.w, p.h), bone = (p, pv, to, r) => { if (!p) return; c.save(); c.translate(to[0], to[1]); c.rotate(r); c.img(p.k, p.x - pv[0], p.y - pv[1], p.w, p.h); c.restore(); };
+    c.save(); c.translate(-w / 2 + S.ox * w, -h + S.oy * h); c.scale(S.sw * w / bw, S.sh * h / bh);
+    // 尾のある子: 腰から下ほど大きくしなる。ためる時は後ろ、当たる時に尾をけって、当てた後は遅れて戻る
+    if (K.float) { const p = S.p.body, amp = beatQuestWieldTrack(u, [[0.36, 0], [0.9, 0.055], [1.1, -0.075, 'i'], [1.34, 0.03], [1.62, -0.012], [1.96, 0]]) * bh; c.mesh(p.k, p.x, p.y, p.w, p.h, (x, y) => { const v = Math.max(0, (p.y + y * p.h) / bh - 0.52) / 0.48; return [amp * v * v * Math.cos(v * 1.9 - 0.5), 0]; }, 2, 10); } else one(S.p.body);
+    bone(S.p.el, K.E, E, fo - g2); bone(S.p.up, K.P, K.P, up - g1); bone(S.p.fo, K.E, E, fo - g2); one(S.p.over);
+    c.save(); c.translate(G[0], G[1]); c.scale(-1, 1); c.rotate(wd); c.img(S.wp.k, S.wp.x, S.wp.y, S.wp.w, S.wp.h); c.restore(); bone(S.p.hand, K.E, E, fo - g2); c.restore(); return true;
+  },
+  // 舞台を用意している間の絵に重ねる1枚(blob の絵)。戻り値の url は、できるまで空
+  stills: new Map(),
+  still(arm, box, done, src = '') {
+    const grip = BEAT_QUEST_GRIP.has(arm.sp), key = `${arm.sp}|${arm.key}|${arm.back ? 1 : 0}${grip ? `|${src}` : ''}`; let v = this.stills.get(key); if (v) return v; v = { url: '' }; this.stills.set(key, v); while (this.stills.size > 8) { const [k0, v0] = this.stills.entries().next().value; this.stills.delete(k0); for (const u of [v0.url, v0.body]) if (u) URL.revokeObjectURL(u); }
+    Promise.all([msxFxLoadImg(msaStandSrc(arm.sp)), this.img(arm.art), grip && src ? msxFxLoadImg(src) : null]).then(async ([base, wim, own]) => { if (!base || !wim) return; const K = grip ? beatQuestGripKid(arm.sp, arm.form) : BEAT_QUEST_WIELD_KIDS[arm.sp], k9 = 420 / K.box[3], o = grip ? beatQuestGripBake(own || base, arm.sp, arm.form, BEAT_QUEST_GRIP.parts(own || base, wim, arm, k9), k9) : beatQuestWieldBake(base, arm.sp, arm.form, wim, 420, arm.back); if (!o) return; if (grip && beatQuestGripCuts(K)) { const q = beatQuestGripBody(own || base, arm.sp, k9, arm.form), bl = await new Promise((ok) => q.toBlob(ok)); q.width = 1; if (bl) v.body = URL.createObjectURL(bl); } const [bx, by, bw, bh] = K.box, iw = base.naturalWidth, ih = base.naturalHeight, [l, a, r, b] = box, W = (r - l) * iw, H = (b - a) * ih; Object.assign(v, { x: (bx + o.x * bw - l * iw) / W, y: (by + o.y * bh - a * ih) / H, w: o.w * bw / W, h: o.h * bh / H }); o.cv.toBlob((bl) => { o.cv.width = o.cv.height = 1; if (bl) { v.url = URL.createObjectURL(bl); if (done) done(); } }); }); return v;
+  },
+};

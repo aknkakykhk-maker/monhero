@@ -566,6 +566,11 @@ if (typeof window !== 'undefined' && window.addEventListener) {
 const friendsIdleMinutes = (now = Date.now()) => Math.max(0, Math.floor((now - _friendsLastInputAt) / 60000));
 // 「いまの状態をフレンドに見せる」(2026-11-08 社長・既定は入)。切なら place は 'other'(ログイン中)だけを送る
 const FRIEND_PRESENCE_SHOW_KEY = 'mh_friend_presence_show_v1';
+// 切り替えたら、保存が済んだ所で知らせる。60-app が、次の知らせ(2分ごと)を待たずに1回送る(見せないに変えた人の中身を、すぐ消すため)
+const friendsSetPresenceShow = async (on) => {
+  try { await storeSet(FRIEND_PRESENCE_SHOW_KEY, !!on, false); } catch (error) { /* 保存できない端末でも、下の知らせは出す */ }
+  try { if (typeof window !== 'undefined') window.dispatchEvent(new Event('mh-friend-show')); } catch (error) { /* 2分ごとの知らせで届く */ }
+};
 // 表(friend_profiles.place)の決まり(check)に無い場所。表へは 'other' で送り、records.pl に本当の場所を載せる
 const FRIEND_SUB_PLACES = Object.freeze(['card', 'cardBattle', 'room', 'rhythmPlay', 'life', 'roomPrivate', 'xmasNovel', 'xmasEvent', 'success']);
 // クリスマスのイベントページ(画面は RAID_JACK)・その上に重ねて開く事件簿にいるか('event' | 'novel' | '')。App が画面の出入りで知らせる(r1126-072 追記2)
@@ -637,6 +642,7 @@ const FRIEND_PUBLISH_MIN_MS = 15 * 1000;     // 場所や中身が変わって�
 // 演奏画面に入ったら曲が鳴る前(幕のあいだ)に送り、鳴っているあいだに来た分は曲の終わりから少し待って送る
 const FRIEND_PUBLISH_BEFORE_SONG_MS = 300;
 const FRIEND_PUBLISH_AFTER_SONG_MS = 1500;
+const FRIEND_PUBLISH_SHOW_MS = 600;          // 「見せる」を切り替えた時だけは、上の15秒を待たない(続けて押した分は1回にまとめる)
 const friendsSongPlaying = () => { try { return typeof window !== 'undefined' && !!window.__mhSongPlaying; } catch (e) { return false; } };
 // 画面(gameState)から、見せる場所の大分類へ。曲名などの中身は friendsBuildNow(records.nw)が持つ
 const friendsPlaceOfScreen = (gameState) => {
@@ -747,6 +753,37 @@ const friendsNowView = (place, records, seen) => {
   }
   const plain = FRIEND_PLACE_VIEW[place];
   return plain ? make(FRIEND_SCENES[plain[0]], { what: plain[1], main: plain[2] }) : null;
+};
+// ---- その人の遊びへ飛ぶ札(2026-12-25 r1223-679・687 社長「この形で作る」) ----
+// 一覧の「なにをしているか」に出す札。飛べない時は null(押すとその人のページへ)。
+//   観戦・参加は、受付の知らせに本人の番号がある時だけ(満員・終わった・見せない設定・合言葉の部屋には出さない)
+//   live … { rooms:[{code,n,hb}](待っている部屋) plays:[{code,hb}](演奏中の部屋) cards:{ [番号]:{live,side} } houses:[番号](行ける家) roomMax inBeat inCard(自分が部屋にいる) }
+const friendsJumpOf = (id, place, records, seen, live = {}) => {
+  if (!id || !seen || !seen.online || seen.auto) return null;
+  const nw = records && records.nw ? records.nw : null, mine = (list) => (Array.isArray(list) ? list : []).find((r) => r && r.hb === id) || null;
+  if (['rhythm', 'multi', 'room', 'rhythmPlay'].includes(place) && !live.inBeat) {
+    const play = mine(live.plays), room = place === 'rhythmPlay' ? null : mine(live.rooms);
+    if (play && place !== 'room') return { kind: 'beatWatch', label: '観戦', hot: true, code: play.code };
+    if (room && room.n < (live.roomMax || 5)) return { kind: 'beatJoin', label: '参加', hot: true, code: room.code, n: room.n, max: live.roomMax || 5 };
+  }
+  if (place === 'cardBattle') { const hit = live.inCard ? null : (live.cards || {})[id]; return hit ? { kind: 'cardWatch', label: '観戦', hot: true, live: hit.live, side: hit.side } : null; }
+  if (place === 'rhythmPlay' && nw && nw.k === 's' && friendsNowSong(nw.song)) return { kind: 'song', label: '遊ぶ', song: nw.song, diff: nw.diff };
+  if (place === 'success') return { kind: 'success', label: '遊ぶ' };
+  if (place === 'battle') return { kind: 'battle', label: '遊ぶ' };
+  if (place === 'life' && (live.houses || []).includes(id)) return { kind: 'visit', label: '訪ねる' };
+  return null;
+};
+// 部屋で待っている人の行(場所の値だけでは、どの遊びの部屋か分からないので、受付の知らせで見つけた時だけこの形)
+const friendsRoomView = (jump) => ({ what: '部屋で待ち中', main: 'モンヒロビート', long: 'モンヒロビート', extra: `${jump.n}/${jump.max}人`, bg: FRIEND_SCENES.beat[0], pos: FRIEND_SCENES.beat[1], song: null, diff: null, mons: [], assistant: '' });
+// 飛んだ先で入れたか。返り値 'ok'(入れた)・''(まだ)・理由の文(入れなかった → その人のページへ戻して知らせる)。ms … 飛んでからの時間
+const friendsJumpResult = (kind, state, ms) => {
+  const gone = kind === 'beatJoin' ? 'この部屋には、もう入れませんでした' : 'この観戦は、もう終わっていました';
+  const full = kind === 'beatJoin' ? 'この部屋は、もういっぱいでした' : 'この観戦は、いっぱいでした';
+  if (!state) return ms > 10000 ? gone : '';
+  if (state.full) return full;
+  if (state.none) return gone;
+  if (state.in) return 'ok';
+  return ms > 13000 ? (kind === 'beatJoin' ? gone : 'つながりませんでした。もう1度試してください') : '';
 };
 // 「いまの場所」または「◯分前」の文。online は5分以内に知らせが来ているか
 // records … 受け取った records(au=オート周回中・im=操作なしの分)。オート周回中・10分以上操作なしなら「⚡ オート周回中」、下の行 sub に今の場所/開いたまま

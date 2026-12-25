@@ -991,6 +991,8 @@ const BEAT_QUEST_VIEW_CSS = `
 .bqv-tech b{display:flex;gap:4px;font-size:13px;font-weight:900;white-space:nowrap;min-width:0;line-height:1.3}
 .bqv-tech b em{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;font-style:normal}
 .bqv-tech b i{font-style:normal;font-size:11px;color:#fbbf24}
+/* 技の名前は「…」で切らない。札に入り切らない時だけ、1行に収まる大きさまで字を小さくする */
+.bqv-camp .bqv-tech b em:has(>.fit){container-type:inline-size;overflow:visible;white-space:nowrap;align-self:center}.bqv-tech b em .fit{display:block;text-decoration:none;white-space:nowrap;letter-spacing:0;font-size:min(1em,calc(100cqi / var(--n)))}
 .bqv-tech small{font-size:11px;font-weight:700;color:#cbd5e1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.4}
 .bqv-tech small em{font-style:normal;color:#fde68a}
 .bqv-tech small.ds{color:#94a3b8;white-space:normal;word-break:auto-phrase;height:2.8em}
@@ -1625,7 +1627,7 @@ const BeatQuestPolishField = ({ b, pred, fp, active, icons, wide }) => {
       <i className="bqp-sky" aria-hidden="true" /><i className="bqp-near" aria-hidden="true" />
       {foeStage ? <BeatQuestFoeStage foe={b.foe} stage={foeStage} turn={foeTurn} down={b.killed || hp <= 0} /> : <><i className="bqfl-sun" aria-hidden="true" /><div className="bqp-foe-art"><BeatQuestBodyImage sp={b.foe.look || b.foe.sp} className={`art${b.killed || hp <= 0 ? ' down' : ''}`} src={beatQuestMonImg(b.foe.look || b.foe.sp)} />{b.killed || hp <= 0 || Object.prototype.hasOwnProperty.call(BEAT_QUEST_BODY_ANCHORS, b.foe.look || b.foe.sp) ? null : <BeatQuestFoeLight src={beatQuestMonImg(b.foe.look || b.foe.sp)} />}</div></>}
       <div className="bqp-allies" aria-hidden="true">
-        {b.members.map((m, i) => <div key={i} className={`f p${i === front ? 0 : rest.indexOf(i) + 1}${n === 1 ? ' solo' : ''}`}><BeatQuestSceneArt m={m} size={BEAT_QUEST_POLISH_ART} className={m.hp <= 0 ? 'down' : ''} /></div>)}
+        {b.members.map((m, i) => <div key={i} className={`f p${i === front ? 0 : rest.indexOf(i) + 1}${n === 1 ? ' solo' : ''}${m.wield ? ` armed${m.sp === 'Tiger' ? '' : ' side'}${i !== front && b.members[front].sp === 'Tiger' ? ' hi' : ''}` : ''}`}><BeatQuestSceneArt m={m} size={BEAT_QUEST_POLISH_ART} className={m.hp <= 0 ? 'down' : ''} /></div>)}
       </div>
       <div data-beat-quest-foe className="bqp-plate">
         <p className="nm"><BeatQuestEl el={beatQuestElOf(b.foe.sp)} /><b style={{ '--n': Math.max(1, String(b.foe.name || '').length) }}>{beatQuestFoeNameWrap(b.foe.name)}</b>{kind.label && kind.label !== b.foe.name ? <small>{kind.label}</small> : null}
@@ -2687,7 +2689,7 @@ const BEAT_QUEST_POLISH_CSS = `
 .bqv-camp .bqp-main .bqb{min-height:52px}
 .bqv-camp .bqp-main .bqv-turn-cue{inset:42% auto auto 50%}
 @container bqcamp (max-height:655px){.bqv-camp .bqp-main .bqv-turn-cue{top:26%}}
-@container bqcamp (max-width:360px){.bqp-mem .nm small{display:none}.bqv-camp .bqp-main:not(.bqp-wide) .bqv-tech b{font-size:13px;letter-spacing:-.03em}} /* 縦320: 6字の技の名前(ライトニング)を「…」で切らない */
+@container bqcamp (max-width:360px){.bqp-mem .nm small{display:none}.bqv-camp .bqp-main:not(.bqp-wide) .bqv-tech b{font-size:13px;letter-spacing:-.03em}.bqv-camp .bqp-main:not(.bqp-wide) .bqv-tech b:has(.fit) svg{display:none}} /* 縦320: 6字の技の名前(ライトニング)を「…」で切らない */
 @container bqcamp (max-height:655px){
  .bqp-foe-art{top:56px;height:62cqh;width:62cqw}
  .bqp-allies .p0{height:55cqh;width:46cqw}
@@ -2732,8 +2734,12 @@ const BEAT_QUEST_POLISH_CSS = `
 .bqp-wide .bqp-order{left:auto;right:8px}
 .bqp-wide .bqp-foe-art{right:0;top:44px;width:52cqw;height:80cqh}
 .bqp-wide .bqp-allies .p0{left:var(--bq-sl);bottom:2cqh;width:35cqw;height:74cqh}
+.bqp-allies .p1.armed.hi{bottom:21cqh} /* ライガーが先頭の時、しっぽが2番目の仲間の目に重ならないよう、少し奥へ */
+.bqp-allies .p0.armed.side{left:2.5cqw} /* 体の横に持つ武器が、画面の左で切れないように(口でくわえるライガーは、ずらさなくても入る) */
+.bqp-wide .bqp-allies .p0.armed,.bqp-wide .bqp-allies .p0.armed.side{left:calc(var(--bq-sl) + 4.5cqw)} /* 手に持った武器が、左上の札(苦手など)の後ろに入らないように */
 .bqp-wide .bqp-allies .p1{left:calc(29cqw + var(--bq-sl)*.8);width:15cqw;height:42cqh}
 .bqp-wide .bqp-allies .p2{left:calc(41cqw + var(--bq-sl)*.6);width:15cqw;height:42cqh}
+.bqp-wide .bqp-allies .p1.armed.hi{left:calc(39cqw + var(--bq-sl)*.8);bottom:15cqh}.bqp-wide .bqp-allies .p2.armed.hi{left:calc(50cqw + var(--bq-sl)*.6)}
 .bqp-wide .foeturn .p0{height:68cqh}
 .bqp-wide .bqp-next:not(.now){left:auto;right:0;top:auto;bottom:5cqh}
 .bqp-wide .bqp-field .p1,.bqp-wide .bqp-field .p2{display:block;bottom:2cqh}
@@ -2767,7 +2773,7 @@ const BEAT_QUEST_POLISH_CSS = `
  .bqv-camp .bqp-wide .bqv-tech b svg{display:none}.bqv-camp .bqp-wide .bqv-tech b em{white-space:nowrap;letter-spacing:-.02em}
  .bqv-camp .bqp-main.bqp-wide .bqp-nums{gap:4px;font-size:9px;letter-spacing:-.4px}.bqv-camp .bqp-main.bqp-wide .bqp-nums strong{margin-left:1px;font-size:13px}
  .bqv-camp .bqp-wide .bqp-sub{flex-flow:row wrap;align-items:center;max-width:43cqw}.bqv-camp .bqp-wide .bqp-sub>.steps+.tag{margin-left:22px}.bqv-camp .bqp-wide .bqp-sub>.tag:first-child{margin-left:82px} /* 「苦手」の札は、先頭のモンスターの頭の右へ */
- .bqp-wide .bqp-nums .bqv-flames{position:absolute;right:7px;top:7px}.bqv-camp .bqp-wide .bqv-tech{position:relative}
+ .bqp-wide .bqp-nums .bqv-flames{position:absolute;right:4px;top:7px;display:flex;flex-direction:column}.bqv-camp .bqp-wide .bqv-tech:has(.fit){padding-inline:5px}.bqv-camp .bqp-wide .bqv-tech b:has(>em>.fit){padding-right:9px}.bqv-camp .bqp-wide .bqv-tech b em .fit{letter-spacing:-.06em;font-size:min(1em,calc(107.7cqi / var(--n)))} /* 狙われやすさの火は右の端に縦に並べ、名前に重ねない */.bqv-camp .bqp-wide .bqv-tech{position:relative}
  .bqv-camp .bqp-wide .bqv-tech.rest small:not(.ds){font-size:9px;letter-spacing:-.05em;text-align:left;overflow:visible;text-overflow:clip}.bqv-camp .bqp-wide .bqv-tech.rest:nth-child(odd) small:not(.ds){text-align:right}
 }
 /* 技の演出の部品が動いている間: 敵はその部品が描く。暗くする幕で光を立たせる */
@@ -2782,10 +2788,11 @@ const BEAT_QUEST_POLISH_CSS = `
 .mhqs.bqx .shake{animation:none!important;will-change:transform}
 /* 技の場面をサクセスの舞台で描く時: もとの絵は隠し、舞台の面だけ。用意の間の絵(bqbout-still)は、始まる時と同じ場所 */
 .mhqs.bqbout .shake>:not(.bqx-host){visibility:hidden!important}.mhqs.bqbout .bqx-host canvas{z-index:1}.mhqs.bqbout,.mhqs.bqbout-still{animation-name:none}
-.mhqs.bqbout-still .bg{position:absolute;left:-8%;top:-4%;width:116%;height:108%;max-width:none;object-fit:cover}.bqbout-still .fig{position:absolute;display:block;transform-origin:50% 100%;animation:bqboutBreath 1.1s ease-in-out infinite alternate}.bqbout-still .fig u{position:absolute;inset:0;overflow:hidden;display:block}.bqbout-still .fig.A u{transform:scaleX(-1)}.bqbout-still .fig img{position:absolute;max-width:none}.bqbout-still .fig s{position:absolute;left:10%;bottom:-7px;height:14px;border-radius:50%;background:#0007}
+.mhqs.bqbout-still .bg{position:absolute;left:-8%;top:-4%;width:116%;height:108%;max-width:none;object-fit:cover}.bqbout-still .fig{position:absolute;display:block;transform-origin:50% 100%;animation:bqboutBreath 1.1s ease-in-out infinite alternate}.bqbout-still .fig u{position:absolute;inset:0;overflow:hidden;display:block}.bqbout-still .fig.A u{transform:scaleX(-1)}.bqbout-still .fig u.arm{overflow:visible}.bqbout-still .fig img{position:absolute;max-width:none}.bqbout-still .fig s{position:absolute;left:10%;bottom:-7px;height:14px;border-radius:50%;background:#0007}
 @keyframes bqboutBreath{to{transform:scale(1.012,.985)}}
 .mhqs.bqp.bqbout .hit-readout{top:25%!important}.mhqs.mhqs-foe.bqp.bqbout .party .num{left:42%;top:-68cqh}.mhqs.bqp.bqx.bqbout .ko-stamp{top:44%}.mhqs-foe:is(.bqbout,.bqbout-still) .bqp-foe-nm{display:none}
-@container (orientation:landscape){.mhqs.mhqs-foe.bqp.bqbout .party .num{left:26%;top:-60cqh;font-size:min(14cqw,24cqh)}.mhqs.bqp.bqbout .hit-readout{top:36%!important}.mhqs.bqp.bqx.bqbout .ko-stamp{top:77%;font-size:min(20cqw,28cqh)}}
+/* 横: 数字は2体のあいだの上へ。味方の攻撃は攻め手の頭の上、敵の攻撃は受けた隊と敵のあいだ(戦っているモンスターに重ねない) */
+@container (orientation:landscape){.mhqs.mhqs-foe.bqp.bqbout .party .num{left:59%;top:-62cqh;font-size:min(12cqw,21cqh)}.mhqs.bqp.bqbout .hit-readout{top:24%!important;right:47cqw}.mhqs.bqp.bqx.bqbout[data-bq-tier] .hit-readout .num{font-size:min(13cqw,calc(62cqw / var(--bqp-n)),25cqh)}.mhqs.bqp.bqx.bqbout .ko-stamp{top:77%;font-size:min(20cqw,28cqh)}}
 @container (orientation:portrait) and (max-height:620px){.mhqs.bqp.bqx.bqbout .ko-stamp{top:49%}}
 .mhqs.bqx .bqx-hide{visibility:hidden}.bqx-gate{animation:mhqsIn .16s ease-out!important}
 /* 数字は当たりに合わせて弾ける(39-beat-quest-fx.jsx が動かす)。見せ場は大きく。文字は背景に沈まない太さ */
@@ -2960,6 +2967,8 @@ body[data-bq-scene-over] :is(.mhbq-coach-ring,.mhbq-coach-bubble){visibility:hid
 }
 @media(prefers-reduced-motion:reduce){.mhqs.bqp .field-bg,.mhqs.bqp .bqp-hurt .ouch,.bqp-pred{animation:none!important}.mhqs.bqp .hit-readout .num,.mhqs.bqp .party .num{animation:bqShowNumber .01s 1.35s both!important}}
 `;
+// 戦いの札の技の名前。--n … 全角で数えた字数(半角は半分)。札の幅を字数で割った大きさが、字の上限になる
+const BeatQuestTechNm = ({ name }) => <u className="fit" style={{ '--n': Array.from(String(name)).reduce((n, ch) => n + (ch.charCodeAt(0) < 256 ? 0.6 : 1), 0.3) }}>{name}</u>;
 const BeatQuestBattle = ({ st, onBack, onPlay, onLapMap = null }) => {
   const b = st.battle;
   const boss0 = BEAT_QUEST_TURN_BOSSES.find((x) => x.id === b.bossId) || beatQuestTurnWeeklyBoss();
@@ -3016,6 +3025,7 @@ const BeatQuestBattle = ({ st, onBack, onPlay, onLapMap = null }) => {
       // 遊び方の案内(演奏の頭で止めて説明する・beatQuestPlayGate)が読む: 物語の何話か・使うガッツ・支援のわざか
       ep: b.run && !b.run.ended ? Number(b.run.story) || 0 : 0, cost: foe ? 0 : beatQuestTechCost(tech), sup: !foe && (actI !== null || !!beatQuestSupportOf(tech)) };
     beatQuestTurnLiveStart(quest, b.log.length);
+    { const foeNow = beatQuestFoeTechNow(b); if (fxOn) beatQuestSePlayKeep(b, [...(foe ? [] : [[who, tech.id]]), ...((foe || actI !== null) && foeNow ? [[b.foe, foeNow.chartId || foeNow.id], [b.foe, foeNow.id]] : [])]); } // 演奏の間は、この番の技の音だけ持つ
     // 押した操作の中で演奏を始める(iPhone は押した操作の中でないと曲を鳴らせない)。つなぎ目は、演奏の奥に敷く戦いの画面が「くっきり → 薄く」動いて作る
     onPlay(ts.song, difficulty, { damageScale: 1, quest });
   };
@@ -3129,7 +3139,7 @@ const BeatQuestBattle = ({ st, onBack, onPlay, onLapMap = null }) => {
           <div data-beat-quest-techs className="bqv-techs">
             {techs.map((t, k) => { const cnt = typeof beatQuestTalentCount === 'function' && beatQuestTalentCount(b, now.i, t); return ( // cnt … 専用武器の今の数(大槌「ドン 1/3」)
               <button key={t.id} type="button" className="bqv-tech" aria-pressed={pick === k} disabled={!canUse(mem, t)} onClick={() => setPick(k)}>
-                <b><svg viewBox="0 0 32 32" aria-hidden="true" focusable="false">{BEAT_QUEST_ACT_ICON[beatQuestActTone(t)]}</svg><em>{t.name}</em><i>{`ランク${beatQuestTechRank(t)}`}</i></b>
+                <b><svg viewBox="0 0 32 32" aria-hidden="true" focusable="false">{BEAT_QUEST_ACT_ICON[beatQuestActTone(t)]}</svg><em><BeatQuestTechNm name={t.name} /></em><i>{`ランク${beatQuestTechRank(t)}`}</i></b>
                 {twinArm(t, techs.filter((x) => x.name === t.name))}
                 {beatQuestPolishMode() === 'new' ? <span className="bqp-nums"><span>威力<strong>{t.power}</strong></span><span>ガッツ<strong>{beatQuestTechCost(t)}</strong></span><BeatQuestFlames n={beatQuestHateFlames(mem.sp, t)} size={9} /></span> : null}
                 <small className="old">威力 {t.power}<span className="hb">・{BEAT_QUEST_HABIT_NAME[t.habit] || ''}</span>・<em>ガッツ {beatQuestTechCost(t)}</em><span className="fl"><BeatQuestFlames n={beatQuestHateFlames(mem.sp, t)} size={9} /></span></small>
@@ -3164,7 +3174,7 @@ const BeatQuestBattle = ({ st, onBack, onPlay, onLapMap = null }) => {
             </button>
             {gActs.map(({ i, t }) => (
               <button key={`${i}:${t.id}`} type="button" data-beat-quest-guard-tech={t.id} className="bqv-tech" aria-pressed={gPick === `${i}:${t.id}`} onClick={() => setGPick(`${i}:${t.id}`)}>
-                <b><em>{t.name}</em><i>{`ランク${beatQuestTechRank(t)}`}</i></b>
+                <b><em><BeatQuestTechNm name={t.name} /></em><i>{`ランク${beatQuestTechRank(t)}`}</i></b>
                 {twinArm(t, gActs.filter((x) => x.i === i && x.t.name === t.name))}
                 <small>{nameOf(b.members[i])}・<em>ガッツ {beatQuestTechCost(t)}</em></small>
                 <small className="ds">{BEAT_QUEST_SUPPORT_TEXT[beatQuestSupportOf(t)] || ''}</small>

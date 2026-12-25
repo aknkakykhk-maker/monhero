@@ -2459,6 +2459,9 @@ const mhNormalizeRoomLink = (v, now = Date.now()) => {
   return { kind: v.kind, code, at };
 };
 // リンクから来た人をビートのマルチへ入れる: 受けた招待と同じ入り口(HOME の「入る」と同じ)に預ける
+// フレンドの一覧の「観戦」「参加」から来た時(60-app)。モードえらびが1回だけ読んで、フリーマッチの一覧の「見る」「入る」と同じ処理をする { kind:'watch'|'join', code }
+let rhythmMultiFriendJump = null;
+const mhBeatFriendJump = (kind, code) => { rhythmMultiFriendJump = { kind, code: rhythmMultiNormalizeCode(code) }; };
 const mhBeatRoomLinkRequest = (code) => { rhythmMultiPendingInvite = { roomCode: rhythmMultiNormalizeCode(code), link: true }; };
 // 自分で抜けた部屋(RHYTHM_MULTI.leave が書く)。10分のあいだだけ「↩ さっきの部屋に戻る」を出す
 let rhythmMultiLastRoom = null;
@@ -5370,6 +5373,11 @@ function RhythmMultiScreenBody({ profile, songs, difficultiesOf, difficultyList,
     setFreeOpen(false); setFreeList(false);
     RHYTHM_MULTI.join(code, myProfile(), 'free');
   };
+  React.useEffect(() => {
+    const go = rhythmMultiFriendJump; rhythmMultiFriendJump = null;
+    if (!go || !go.code || RHYTHM_MULTI.view()) return;
+    if (go.kind === 'watch') RHYTHM_WATCH.start(go.code, { joinable: true, name: profile.name }); else void joinFreeRoom(go.code);
+  }, []);
   // 観戦の画面の「この部屋に入る」は、ここの入る処理を通す(入れない時間などの確かめも同じ)
   React.useEffect(() => { RHYTHM_WATCH_JOIN.fn = joinFreeRoom; return () => { if (RHYTHM_WATCH_JOIN.fn === joinFreeRoom) RHYTHM_WATCH_JOIN.fn = null; }; });
   const searchRoom = async (kind) => {
