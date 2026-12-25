@@ -1,0 +1,4 @@
+次へ。頼み文が増えたので、同じリンクを開き直して、``` で囲んだ中を最初から読んでください。
+https://github.com/aknkakykhk-maker/monhero/blob/claude/beat-quest-bg-ch1-request-20261226/docs/progress/beat-quest-bg-ch1-2026-12-26/REQUEST.md
+1番はそのままで、2番から19番まで、番号の順に全部描いて、art/inbox ブランチの同じ置き場所へコミットしてください。途中で私の返事を待たなくて大丈夫です。
+全部できたら、コミットのリンクを見せてください。
