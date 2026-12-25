@@ -123,7 +123,7 @@ const createFakeFriendsServer = (options = {}) => {
       const me = p.p_id, t = voiceNow(), d = jstDay(t), f = {};
       db.friend_links.filter((l) => l.status === 'accepted' && [l.requester_id, l.target_id].includes(me)).forEach((l) => {
         const other = l.requester_id === me ? l.target_id : l.requester_id;
-        const got = voiceOff.has(me) ? null : voices.filter((v) => v.to === me && v.from === other && v.at > t - 7 * 86400000).sort((x, y) => y.at - x.at)[0];
+        const got = voiceOff.has(me) ? null : voices.filter((v) => v.to === me && v.from === other && v.at > t - 7 * 86400000).sort((x, y) => (y.kind !== 'thanks' && !y.thanked) - (x.kind !== 'thanks' && !x.thanked) || y.at - x.at)[0]; // お礼をまだ言っていない声が先
         f[other] = { off: voiceOff.has(other), sent: voices.filter((v) => v.from === me && v.to === other && v.day === d && v.kind !== 'thanks').map((v) => v.kind), got: got ? { id: got.id, k: got.kind, at: got.at, ty: got.thanked } : null };
       });
       return { status: 200, body: { on: !voiceOff.has(me), day: d, rest: Math.max(0, 30 - voices.filter((v) => v.from === me && v.day === d).length), f } };
