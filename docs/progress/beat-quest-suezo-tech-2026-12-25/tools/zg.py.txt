@@ -1,0 +1,10 @@
+import subprocess,sys
+from PIL import Image,ImageDraw,ImageFont
+F=ImageFont.truetype('/usr/share/fonts/truetype/wqy/wqy-zenhei.ttc',24)
+T=[('ツバはき','0,120','-60,300'),('キッス','0,300','30,600'),('なめる','0,260','0,430'),('ベロビンタ','0,130','60,790'),('熱視線','0,620','60,640'),('歌う','150,450','240,1010'),('かみつき','0,340','90,300'),('しっぽアタック','0,120','0,150'),('食う','0,230','60,180'),('テレパシー','0,880','260,960'),('超熱視線','0,860','60,900')]
+W,H=304,141;M=Image.new('RGB',(2*(4*W+30)+20,6*(H+34)),'#15101c');g=ImageDraw.Draw(M)
+for i,(t,a,b) in enumerate(T):
+    x,y=(i%2)*(4*W+40),(i//2)*(H+34);g.text((x+4,y+3),t+'　　左2枚 = 前・右2枚 = 今',font=F,fill='#ffe25c')
+    for k,(q,o) in enumerate(((a,0),(b,1))):
+        subprocess.run(['./s.sh','zg.jpg',t,q,f'own={o}','sp=Suezo','z=0.36','cols=2','crop=0,0,1,1'],capture_output=True);M.paste(Image.open('zg.jpg').crop((0,0,2*307,H)),(x+k*(2*W+14),y+32))
+M.save(sys.argv[1],quality=86);print(M.size)

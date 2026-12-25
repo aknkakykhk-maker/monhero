@@ -1,0 +1,7 @@
+# joint.py 出力 "名前|技|時刻|左,上" … 5倍の拡大を並べる
+import sys,subprocess
+from PIL import Image,ImageDraw,ImageFont
+B='/tmp/claude-0/s/＜作業用の場所＞/scratchpad/b/';F=ImageFont.truetype('/usr/share/fonts/truetype/wqy/wqy-zenhei.ttc',28);L=[a.split('|') for a in sys.argv[2:]];C=4;R=(len(L)+C-1)//C;M=Image.new('RGB',(C*475,R*(520)),'#111');g=ImageDraw.Draw(M)
+for i,(n,t,q,p) in enumerate(L):
+    subprocess.run([B+'s.sh','js.jpg',t,q,'own=1','sp=Suezo','z=5','cols=1',f'crop={p},0.15,0.30'],capture_output=True);im=Image.open(B+'js.jpg').crop((0,0,632,584)).resize((468,432));x,y=(i%C)*475,(i//C)*520;M.paste(im,(x,y+42));g.text((x+6,y+4),n,font=F,fill='#ffe25c')
+M.save(sys.argv[1],quality=88)

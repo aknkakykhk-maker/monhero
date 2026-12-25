@@ -1,0 +1,9 @@
+import json,os,sys
+from PIL import Image,ImageDraw
+S='/tmp/claude-0/s/＜作業用の場所＞/scratchpad/y/';T=sys.argv[2:]
+M=Image.new('RGB',(6*340,len(T)*160));g=ImageDraw.Draw(M)
+for r,a in enumerate(T):
+    t,ms=a.split('=');d=S+'Suezo-'+t+'/';I=json.load(open(d+'info.json'));L=sorted(f for f in os.listdir(d) if f.endswith('.jpg'))
+    for i,m in enumerate(map(int,ms.split(','))):
+        k=max(0,min(len(L)-1,round((I['hit']+m)*30/1000)));im=Image.open(d+L[k]).resize((338,156));M.paste(im,(i*340,r*160));g.text((i*340+4,r*160+20),t*0+str(m),fill='#ff0')
+M.save(sys.argv[1])
