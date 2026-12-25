@@ -1354,6 +1354,11 @@ const beatQuestTurnButton = () => (typeof RhythmOrientationButton === 'function'
 // 頭の札の右に、ほかの物(持ち物の数・図鑑など)と並べて横向きボタンを置く(社長 12/13「全画面」・12/15 抜けていた戦い・装備の画面へ)。
 //   ビートクエストの画面の頭の札はどれもこれか beatQuestTurnButton を通す(tools/mode/beat-quest-turn-button-check.js が見張る)
 const beatQuestHeadRight = (x = null) => (x ? <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, minWidth: 0 }}>{x}{beatQuestTurnButton()}</span> : beatQuestTurnButton());
+// 入口の頭の札に置く「オプション」(r1223-885)。形は隣の横向きボタン・言葉はモード選びの「オプション」と同じ。開くのはモンヒロビートと同じ画面・同じ設定
+const BeatQuestOptionsButton = ({ onOpen }) => (
+  <button type="button" data-rhythm-hub-options aria-label="オプション" onClick={onOpen}
+    className="flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center rounded-xl border border-white/15 bg-slate-900/80 px-1 leading-none text-slate-100"><span className="whitespace-nowrap text-[10px] font-black leading-none">オプション</span></button>
+);
 // ── 修行の場(2026-12-13 r1213-005 社長「物語のほうにレベル上げ用のまっぷとかないの？」→ 選択「章ごとの修行マップ(何度でも・回数の制限なし)」) ──
 // 地図の修行場で、その土地の主と1戦。物語の会話や手下戦は入れない。
 //   経験値は選んだLvに応じて調整。落とし物は旧修行の3回分を1画面にまとめる。
@@ -2396,6 +2401,9 @@ const BEAT_QUEST_TRAVEL_CSS = `
   padding:3px 6px;border:0;color:#fff3d5
 }
 :is([data-rhythm-hub],.mhbq-home,.mhbq-map) .mh-screen-head button{min-width:44px;min-height:44px;color:#fff3d5}
+/* 幅の狭い縦: 頭の札に「オプション」が並んでも、題を切らない(r1223-885) */
+@media (orientation:portrait) and (max-width:374px){[data-rhythm-hub]:not(.mhbh-wide) .mh-screen-head{gap:4px}[data-rhythm-hub]:not(.mhbh-wide) .mh-screen-head>button{padding-inline:6px}[data-rhythm-hub]:not(.mhbh-wide) .mh-screen-head h2{font-size:16px;letter-spacing:0}}
+@media (orientation:portrait) and (max-width:345px){[data-rhythm-hub]:not(.mhbh-wide) .mh-screen-head h2{font-size:13px}}
 [data-rhythm-hub] .mhbh-stage{border:0;border-radius:3px;box-shadow:none}
 [data-rhythm-hub] .mhbh-stage>.camp-land{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 62%;pointer-events:none}
 [data-rhythm-hub] .mhbh-title small{border-radius:1px;background:#262b22;color:#fff3d5}
@@ -2630,7 +2638,7 @@ const BEAT_QUEST_TRAVEL_CSS = `
 [data-rhythm-hub].mhbh-wide .mhbh-party.armed .mhbh-mem[data-tail]:first-child+.mid .art{left:58%}
 [data-rhythm-hub].mhbh-wide .mhbh-party.armed .mhbh-mem[data-tail]:first-child+.mid .sh{left:25%;right:5%}
 @media (orientation:landscape) and (max-width:600px),(orientation:portrait) and (max-height:600px){[data-rhythm-hub].mhbh-wide .mhbh-party.armed .mhbh-mem:not(.mid) .art{height:calc((100% - 39px) * .84)}[data-rhythm-hub].mhbh-wide .mhbh-party.armed .mhbh-mem.mid .art{bottom:62px;height:calc((100% - 39px) * .68)}[data-rhythm-hub].mhbh-wide .mhbh-party.armed .mhbh-mem.mid .sh{bottom:55px;height:13px}}
-:is([data-rhythm-hub],.mhbq-home,.mhbq-map) .mh-screen-head :is(.mh-button,[data-rhythm-orientation-toggle]){border:0;border-radius:0;background:none;border-image:var(--旅木) 24 fill / 10px;box-shadow:none;color:#fff3d5}
+:is([data-rhythm-hub],.mhbq-home,.mhbq-map) .mh-screen-head :is(.mh-button,[data-rhythm-orientation-toggle],[data-rhythm-hub-options]){border:0;border-radius:0;background:none;border-image:var(--旅木) 24 fill / 10px;box-shadow:none;color:#fff3d5}
 
 `;
 const BEAT_QUEST_CSS = `
@@ -3451,7 +3459,7 @@ const BeatQuestTrialEnd = ({ map = false }) => (
   </div>
 );
 // ── 入口まとめの画面(戦いの舞台に連れていく3体・主役のボタン・マスモンと装備・ダンジョンと無限回廊の絵の札) ──
-const RhythmBeatHubScreen = ({ onBack, onQuest, onDungeon, onEndless }) => {
+const RhythmBeatHubScreen = ({ onBack, onQuest, onDungeon, onEndless, onOptions = null }) => {
   const wide = useBeatQuestWide();
   const st = typeof useRhythmDungeonStore === 'function' ? useRhythmDungeonStore() : null;
   const week = typeof rhythmDungeonWeekKey === 'function' ? rhythmDungeonWeekKey(Date.now()) : beatQuestWeekKey();
@@ -3501,7 +3509,7 @@ const RhythmBeatHubScreen = ({ onBack, onQuest, onDungeon, onEndless }) => {
   if (story === undefined || first) return <div data-mh-screen data-rhythm-hub-wait className={SCREEN_SHELL_CLASS} style={{ background: '#0b0820' }} />;
   return (
     <div data-mh-screen data-rhythm-hub data-beat-quest-wide={wide ? '1' : '0'} className={`${SCREEN_SHELL_CLASS}${wide ? ' mhbh-wide' : ''}`}>
-      <ScreenHead title="ビートクエスト" onBack={onBack} backLabel="戻る" right={beatQuestTurnButton()} />
+      <ScreenHead title="ビートクエスト" onBack={onBack} backLabel="戻る" right={beatQuestHeadRight(onOptions ? <BeatQuestOptionsButton onOpen={onOptions} /> : null)} />
       <style>{BEAT_QUEST_CSS}{BEAT_HUB_CSS}{BEAT_QUEST_TRAVEL_CSS}</style>
       <div className="mhbh overflow-y-auto">
         {/* いま旅している章の風景と連れていく3体。押すと入れ替え、右上の曲の札は今週のボスへ。 */}
