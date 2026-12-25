@@ -566,6 +566,11 @@ if (typeof window !== 'undefined' && window.addEventListener) {
 const friendsIdleMinutes = (now = Date.now()) => Math.max(0, Math.floor((now - _friendsLastInputAt) / 60000));
 // 「いまの状態をフレンドに見せる」(2026-11-08 社長・既定は入)。切なら place は 'other'(ログイン中)だけを送る
 const FRIEND_PRESENCE_SHOW_KEY = 'mh_friend_presence_show_v1';
+// 切り替えたら、保存が済んだ所で知らせる。60-app が、次の知らせ(2分ごと)を待たずに1回送る(見せないに変えた人の中身を、すぐ消すため)
+const friendsSetPresenceShow = async (on) => {
+  try { await storeSet(FRIEND_PRESENCE_SHOW_KEY, !!on, false); } catch (error) { /* 保存できない端末でも、下の知らせは出す */ }
+  try { if (typeof window !== 'undefined') window.dispatchEvent(new Event('mh-friend-show')); } catch (error) { /* 2分ごとの知らせで届く */ }
+};
 // 表(friend_profiles.place)の決まり(check)に無い場所。表へは 'other' で送り、records.pl に本当の場所を載せる
 const FRIEND_SUB_PLACES = Object.freeze(['card', 'cardBattle', 'room', 'rhythmPlay', 'life', 'roomPrivate', 'xmasNovel', 'xmasEvent', 'success']);
 // クリスマスのイベントページ(画面は RAID_JACK)・その上に重ねて開く事件簿にいるか('event' | 'novel' | '')。App が画面の出入りで知らせる(r1126-072 追記2)
@@ -637,6 +642,7 @@ const FRIEND_PUBLISH_MIN_MS = 15 * 1000;     // 場所や中身が変わって�
 // 演奏画面に入ったら曲が鳴る前(幕のあいだ)に送り、鳴っているあいだに来た分は曲の終わりから少し待って送る
 const FRIEND_PUBLISH_BEFORE_SONG_MS = 300;
 const FRIEND_PUBLISH_AFTER_SONG_MS = 1500;
+const FRIEND_PUBLISH_SHOW_MS = 600;          // 「見せる」を切り替えた時だけは、上の15秒を待たない(続けて押した分は1回にまとめる)
 const friendsSongPlaying = () => { try { return typeof window !== 'undefined' && !!window.__mhSongPlaying; } catch (e) { return false; } };
 // 画面(gameState)から、見せる場所の大分類へ。曲名などの中身は friendsBuildNow(records.nw)が持つ
 const friendsPlaceOfScreen = (gameState) => {
