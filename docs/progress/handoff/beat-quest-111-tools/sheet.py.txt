@@ -1,0 +1,19 @@
+# sheet.py 出力 横の数 1枚の幅 入力…  … 名前つきで並べる
+import sys,os
+from PIL import Image,ImageDraw,ImageFont
+out,c,w=sys.argv[1],int(sys.argv[2]),int(sys.argv[3]); fs=sys.argv[4:]
+import glob
+f=[x for x in glob.glob('/usr/share/fonts/**/*',recursive=True) if ('CJK' in x or 'ipag' in x.lower() or 'Noto Sans JP' in x) and x.endswith(('ttc','otf','ttf'))]
+ft=ImageFont.truetype(f[0],15) if f else ImageFont.load_default()
+ims=[]
+for p in fs:
+    lab=os.path.basename(p)[:-4]
+    if '=' in p: lab,p=p.split('=',1)
+    i=Image.open(p).convert('RGB'); i=i.resize((w,round(i.height*w/i.width)),Image.LANCZOS); ims.append((lab,i))
+rows=[ims[k:k+c] for k in range(0,len(ims),c)]
+H=sum(max(i.height for _,i in r)+22 for r in rows); W=c*(w+6)
+o=Image.new('RGB',(W,H),(30,30,34)); d=ImageDraw.Draw(o); y=0
+for r in rows:
+    for k,(l,i) in enumerate(r): d.text((k*(w+6)+4,y+2),l,fill=(255,230,90),font=ft); o.paste(i,(k*(w+6),y+20))
+    y+=max(i.height for _,i in r)+22
+o.save(out,quality=88)

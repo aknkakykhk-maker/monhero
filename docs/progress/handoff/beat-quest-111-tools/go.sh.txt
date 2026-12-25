@@ -1,0 +1,5 @@
+#!/bin/bash
+# go.sh 写し 場面 [大きさ…]
+W=${BQ_W:?作業場所を BQ_W で渡す}; export NODE_PATH=$(npm root -g) SC=$W/t/scenes.js; s=$1; sc=$2; shift 2; [ $# = 0 ] && set -- 844x390 568x320 390x844 320x568
+cp $W/t/bq111.js $W/out/snap-$s/tools/mode/; cd $W/out/snap-$s
+for z in "$@"; do o=$W/out/$s/$z; mkdir -p $o; (timeout 300 node tools/mode/bq111.js --trial --state ${ST:-$W/t/hozon-10wa-mocchi.json} --size $z --out $o --scene $sc --jobs ${J:-1} > $o/log-$sc.txt 2>&1; echo "== $z"; cut -c1-1500 $o/log-$sc.txt | grep -v '案内:') & done; wait
