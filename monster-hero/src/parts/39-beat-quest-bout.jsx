@@ -32,7 +32,7 @@ const BEAT_QUEST_BOUT_LEND = Object.freeze({
   ひそひそノイズ: ['Kuromy', 'ドクロ音符ショット'], 音かじり: ['Suezo', 'かみつき'], 静寂の霧: ['Undine', 'ブラッドミスト'], 音符のみこみ: ['Kuromy', '黒音符バースト'], 無音の闇: ['Kuromy', 'ダークオーロラ'],
 });
 // その敵のために作った技(data/bout-moves/beat-quest-foes.js の 'bq:' の技)。'見た目(無ければ種族)/技の名前'
-const BEAT_QUEST_FOE_OWN = new Set(['BqStory1/横綱ドラゴンパンチ', 'BqDrum/大太鼓の一打', 'BqStory10/掌打', 'BqBandMember/仮面のカノン', 'BqDrum/どんどこ連打', 'BqStory10/ぐるぐるアタック', 'BqStory1/横綱バックナックル', 'BqStory4/投げ飛ばし', 'BqStory5/ベロビンタ', 'BqStory6/泣きびっくりドクロ']);
+const BEAT_QUEST_FOE_OWN = new Set(['BqStory1/横綱ドラゴンパンチ', 'BqDrum/大太鼓の一打', 'BqStory10/掌打', 'BqBandMember/仮面のカノン', 'BqDrum/どんどこ連打', 'BqStory10/ぐるぐるアタック', 'BqStory1/横綱バックナックル', 'BqStory4/投げ飛ばし', 'BqStory5/ベロビンタ']);
 // 戦いで本当に出る技。物語の敵は、専用の技(黒弓の一閃など)に置きかわる(beatQuestFoeTechNow と同じ引き方)
 const beatQuestShownTech = (b, m, id) => { const L = m === b.foe ? beatQuestStoryFoeOriginals(b.bossId, m.sp, m.kind) : null; return (L && L.find((t) => t.chartId === id)) || beatQuestTechById(m.sp, id, m); };
 // 強い炎・当たりなどの焼いた絵(39-beat-quest-power-sheets.jsx)を先に読む。大きい元の画像は持ち続けず、使うコマだけを小さく写しておく
