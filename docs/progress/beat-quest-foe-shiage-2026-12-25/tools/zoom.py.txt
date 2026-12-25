@@ -1,0 +1,8 @@
+# zoom.py 出力 フォルダ 列 幅 x0,y0,x1,y1(CSSの座標) 画面の幅 [時刻のはしり,…]
+import sys,glob
+from PIL import Image,ImageDraw
+o,d,n,W,b,vw=sys.argv[1],sys.argv[2],int(sys.argv[3]),int(sys.argv[4]),[float(v) for v in sys.argv[5].split(',')],float(sys.argv[6]);f=sorted(glob.glob(d+'/*.jpg'))
+H=round(W*(b[3]-b[1])/(b[2]-b[0]));im=Image.new('RGB',((W+4)*n,(H+4)*-(-len(f)//n)));D=ImageDraw.Draw(im)
+for i,p in enumerate(f):
+    a=Image.open(p).convert('RGB');z=a.width/vw;x,y=(i%n)*(W+4),(i//n)*(H+4);im.paste(a.crop([round(v*z) for v in b]).resize((W,H),Image.LANCZOS),(x,y));D.text((x+4,y+H-14),p.split('_')[-1][:-4],fill='yellow',stroke_width=2,stroke_fill='black')
+im.save(o,quality=88);print(im.size)

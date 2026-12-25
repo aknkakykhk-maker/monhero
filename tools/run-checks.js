@@ -1093,7 +1093,8 @@ const readTimes = () => { try { return (JSON.parse(fs.readFileSync(TIMES_FILE, '
 const portsOf = (src) => {
   const ports = new Set();
   // 待ち時間(timeout: 60000 など)をポートと取り違えないよう、ポートを書く形だけを見て、3000〜20000 の数だけを数える
-  for (const re of [/localhost:(\d{4,5})/g, /\bPORT\s*=\s*[^;\n]*?\b(\d{4,5})\b/g, /\.listen\(\s*(\d{4,5})/g, /serve\.py['"][^\n]{0,40}?['"](\d{4,5})['"]/g]) {
+  // 「PORT) || 8951」の形(const P = Number(process.env.PORT) || 8951)も見る。見落とすと、同じポートの検査が別の組で同時に回り EADDRINUSE で落ちる(2026-12-26)
+  for (const re of [/\bPORT\w*\s*\)?\s*\|\|\s*['"]?(\d{4,5})/g, /localhost:(\d{4,5})/g, /\bPORT\s*=\s*[^;\n]*?\b(\d{4,5})\b/g, /\.listen\(\s*(\d{4,5})/g, /serve\.py['"][^\n]{0,40}?['"](\d{4,5})['"]/g]) {
     let m; while ((m = re.exec(src))) { const p = Number(m[1]); if (p >= 3000 && p <= 20000 && p !== SERVER_PORT) ports.add(p); }
   }
   return [...ports];
@@ -1186,6 +1187,9 @@ function buildShardTimes(commands, times = readTimes(), build = process.env.GITH
   };
 }
 const smallParts = (commands) => require('./ci/parts').expand(commands, new Set(Object.keys(readKnownFail())));
+// 撮り比べは分けない(分けると結果の置き場が替わり、gate の「撮り比べ」の行と --intended が前の結果を見つけられない)。
+// 秒数の表を作り直す回も分けない(表は検査1本ごとの秒数で、重い検査を選ぶのにも使う)
+const localParts = (commands, opts = {}) => (opts.saveTimes ? commands : commands.flatMap(c => (c.startsWith(VISUAL_COMPARE) ? [c] : smallParts([c]))));
 // 選んだ検査を n 台に分ける(2026-12-07 r1207-018)。同じ入力なら必ず同じ分け方(台ごとに別々に呼んでも漏れ・重複が出ない)。
 // 同じポートを使う検査は同じ台へ(planLanes の組と同じ)。重い物から空いている台へ(LPT)。1本ずつ回す検査(solo)も台に割り振る
 function shardPlan(commands, n, times = buildShardTimes(commands), prShards = false) {
@@ -1257,9 +1261,11 @@ async function runParallel(commands, opts, wanted) {
       if (['OK', 'SKIP', 'MISSING'].includes(r.status) || solo.includes(r.command) || knownFailOf(r, known)) continue;
       // 5分を超える検査(撮り比べなど)は回し直さない(1回で11分かかる物を2回回していた・2026-12-04)。ブラウザの席で取り合いは減っている
       if (r.sec > 300) { longNotRetried.push(r.command); continue; }
+      // 1回目の落ち方を残す。回し直して通ると、何で落ちたかがどこにも残らなかった(2026-12-26)
+      const firstTry = { status: r.status, sec: r.sec, output: r.output, failLines: r.failLines };
       const again = await runSolo(r.command, '1本で回し直し');
-      if (again.status === 'OK') { retried.push(r.command); results[i] = { ...again, sec: r.sec, retriedAlone: true }; }
-      else results[i] = again;
+      if (again.status === 'OK') { retried.push({ command: r.command, ...firstTry }); results[i] = { ...again, sec: r.sec, retriedAlone: true, firstTry }; }
+      else results[i] = { ...again, firstTry };
     }
   } finally { await releaseShared(); }
   const order = new Map((opts.reused || []).concat(commands).map((c, i) => [c, i]));
@@ -1277,7 +1283,7 @@ async function runParallel(commands, opts, wanted) {
   }
   if (bad.length > 8) console.log(`\n… ほか ${bad.length - 8} 本が失敗しています（1本ずつ見るなら  node tools/run-checks.js --script <名前>）`);
   if (longNotRetried.length) console.log(`\n5分を超える検査なので1本での回し直しはしていない(確かめるなら  node tools/run-checks.js --script <名前>): ${longNotRetried.join(' / ')}`);
-  if (retried.length) console.log(`\n同時に回すと落ちたが、1本で回し直すと通った検査(${retried.length}本・OK に数えた。続くなら最後に1本ずつ回す組へ):\n  ${retried.join('\n  ')}`);
+  if (retried.length) console.log(`\n同時に回すと落ちたが、1本で回し直すと通った検査(${retried.length}本・OK に数えた。続くなら最後に1本ずつ回す組へ):\n${retried.map(r => `  ${r.command}\n    1回目の落ち方(${r.status}・${Math.round(r.sec)}秒):\n${failureText(r)}`).join('\n')}`);
   if (opts.saveTimes) {
     const times = readTimes();
     for (const r of results) if (r.status !== 'SKIP' && r.status !== 'MISSING' && !r.reused) times[r.command] = r.sec;
@@ -1431,6 +1437,17 @@ async function main() {
     console.log(`分担: ${opts.shard.index}/${opts.shard.total} 台目 → ${planned.length} 本のうち ${mine.length} 本`);
   }
 
+  // 手元で同時に回す時も、CI と同じ小分けで回す(2026-12-26)。1本のままだと、混んだ手元で600秒の上限を超える検査があった。見る中身は同じ
+  if (opts.parallel > 1 && !opts.lane && !opts.shard) {
+    const planned = localParts(commands, opts);
+    if (planned.length > commands.length) {
+      const fill = require('./ci/parts').fillTimes;
+      opts.localTimes = fill(planned, opts.prTimes || opts.localTimes || readTimes());
+      console.log(`長い検査を CI と同じ小分けにした: ${commands.length} 本 → ${planned.length} 本`);
+      commands.splice(0, commands.length, ...planned);
+    }
+  }
+
   // 続きから(--changed では既定。--area でも --resume で使える。やめるなら --fresh)
   let reused = [];
   if ((opts.changed || opts.resume) && !opts.fresh && !opts.lane) {
@@ -1507,5 +1524,5 @@ function printGate(opts) {
 }
 
 // 選び方を見張る検査(run-checks-select-check.js)から読み込めるようにする。直接打ったときだけ回す
-module.exports = { changedFiles, keepVisualCompare, checkEnv, buildShardTimes, executionTimes, localTimes, nightlyOnly, NIGHT_LIST, NIGHTLY_ONLY_SEC, shardPlan, isBroadForceRule, opensBrowser, splitLocal, failLinesOf, failureText, PROTECT_RE, stampOnlyFiles, knownFailOf, normFailLine, readKnownFail, treeKey, changedHunks, planForChanges, planLanes, portsOf, scriptMeta, discoverAreas, FORCE_CHECKS, REQUIRED, GENERATED_RE, alwaysChecks };
+module.exports = { changedFiles, keepVisualCompare, checkEnv, buildShardTimes, executionTimes, localTimes, nightlyOnly, NIGHT_LIST, NIGHTLY_ONLY_SEC, shardPlan, localParts, isBroadForceRule, opensBrowser, splitLocal, failLinesOf, failureText, PROTECT_RE, stampOnlyFiles, knownFailOf, normFailLine, readKnownFail, treeKey, changedHunks, planForChanges, planLanes, portsOf, scriptMeta, discoverAreas, FORCE_CHECKS, REQUIRED, GENERATED_RE, alwaysChecks };
 if (require.main === module) main().catch(e => { console.error('NG: run-checks 自体が失敗:', e && e.stack || e); process.exit(2); });

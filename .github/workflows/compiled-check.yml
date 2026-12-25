@@ -373,6 +373,7 @@ jobs:
           path: |
             wide-checks-shard-${{ matrix.shard }}.json
             site-${{ matrix.shard }}.site
+            tools/out/visual-compare*/diff/
           if-no-files-found: ignore
           retention-days: 14
 

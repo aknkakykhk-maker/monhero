@@ -173,7 +173,7 @@ function judge({ base } = {}) {
   // 確認のモデル(docs/rules/MODEL_ROUTING.md): 新しい画面・公開の印 → 要所のモデルで最終確認 / 保存・ランキング → 設計のモデル / ほか → 検査のモデル
   const model = !need ? '' : final ? 'claude-opus-5-6' : (save.length || rank.length || edge.length) ? 'claude-opus-5-6' : 'claude-sonnet-5-6';
   if (mergeNeed) { feature.push(...flagOff); flagOff.length = 0; } // マージの前に見るなら、足した部品も一緒に見る
-  return { need, mergeNeed, postNeed, save, rank, feature, flagOff, edge, final, model, look: files.filter(f => LOOK_FILE_RE.test(f)), files: files.length, base: ref };
+  return { need, mergeNeed, postNeed, save, rank, feature, flagOff, edge, final, model, look: files.filter(f => LOOK_FILE_RE.test(f)), shared: files.filter(f => SHARED_STAGE_RE.test(f)), files: files.length, base: ref };
 }
 
 // 見た目に関わるファイル。本当に変わったかは作り手が前後を見て決める(2026-12-22 r1222-008 社長「全部見る」)
@@ -183,7 +183,16 @@ function lookLine(r) {
   return `見た目: 関わるファイルに触れている(${r.look.slice(0, 3).map(f => path.basename(f)).join('・')}${r.look.length > 3 ? ` ほか ${r.look.length - 3}` : ''})。画面の見た目や文が変わるなら、小さい直しでも、マージの前に前後の写真を窓口へ送り社長の OK をもらう。変わらないなら PR にそう書いて待たない(docs/rules/REVIEW_GATE.md)`;
 }
 
-function format(r) {
+// 公開中のサクセスの試合と、公開前のビートクエストの両方が使う舞台のファイル。要否は変えず、知らせるだけ(2026-12-26)。
+// ビートクエストの直しのつもりで #10929 が触り、公開中のサクセスにも出る事が gate の出力から分からなかった
+const SHARED_STAGE_RE = /^monster-hero\/(src\/parts\/56-monsuc-(boutfx-[\w-]+|bout-se)\.jsx|data\/bout-moves\/(?!beat-quest-)[\w-]+\.js)$/;
+function sharedLine(r) {
+  const s = r.shared || [];
+  return s.length ? `知らせ: 公開中のサクセスの試合にも出るファイルを触っている(${s.slice(0, 3).map(f => path.basename(f)).join('・')}${s.length > 3 ? ` ほか ${s.length - 3}` : ''})。ビートクエストと共用なので、サクセスの試合も前後を見て、変わらない・変わるを PR に書く` : '';
+}
+
+const format = (r) => [needText(r), sharedLine(r)].filter(Boolean).join('\n');
+function needText(r) {
   if (!r.files) return 'ミハリ確認: 変更がありません';
   if (!r.need) return `ミハリ確認: 要らない(保存データ・ランキング・新機能に触れていない ${r.files} ファイル)。run-checks.js --changed が通れば、ミハリを待たずに公開してよい`;
   const head = r.mergeNeed ? 'ミハリ確認: 要る(マージの前に必須: 保存データ・ランキング・値段・公開の印。窓口へ知らせる。docs/rules/REVIEW_GATE.md)'
@@ -224,4 +233,4 @@ function compareLine() {
 }
 
 if (require.main === module) main();
-module.exports = { judge, format, compareLine, lookLine, LOOK_FILE_RE, saveShapeLine };
+module.exports = { judge, format, compareLine, lookLine, LOOK_FILE_RE, SHARED_STAGE_RE, saveShapeLine };

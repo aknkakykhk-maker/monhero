@@ -1,0 +1,15 @@
+# douga.py 前のコマのフォルダ 後のコマのフォルダ 出力.mp4 … 前 → 後を続けて、音つきで1本にする(1コマ1/30秒)
+import sys,json,subprocess,os
+R='/home/user/monhero/monster-hero/'; F='/usr/share/fonts'
+import glob
+font='/usr/share/fonts/opentype/ipafont-gothic/ipag.ttf'
+a,b,o=sys.argv[1:4]; seg=[]
+for i,(d,t) in enumerate([(a,'直す前'),(b,'直した後')]):
+    j=json.load(open(d+'/info.json')); n=j['frames']; T=n/30+.4; se=[s for s in j['se'] if os.path.exists(R+s[1]) and 0<=s[0]<n*1000/30]
+    cmd=['ffmpeg','-y','-loglevel','error','-framerate','30','-i',d+'/%05d.jpg']+sum([['-i',R+s[1]] for s in se],[])
+    fc=f"[0:v]scale=1266:-2,tpad=stop_mode=clone:stop_duration=0.4,drawtext=fontfile={font}:text='{t}':x=20:y=h-60:fontsize=34:fontcolor=white:borderw=4:bordercolor=black[v];"
+    fc+=''.join(f"[{k+1}:a]asetrate=44100*{s[3]},aresample=44100,volume={s[2]}dB,adelay={int(s[0])}:all=1[a{k}];" if s[3]!=1 else f"[{k+1}:a]aresample=44100,volume={s[2]}dB,adelay={int(s[0])}:all=1[a{k}];" for k,s in enumerate(se))
+    fc+=''.join(f'[a{k}]' for k in range(len(se)))+f"amix=inputs={len(se)}:normalize=0:duration=longest,apad,atrim=0:{T}[a]"
+    p=f'{o}.{i}.mp4'; subprocess.run(cmd+['-filter_complex',fc,'-map','[v]','-map','[a]','-t',str(T),'-c:v','libx264','-crf','23','-pix_fmt','yuv420p','-c:a','aac','-ar','44100','-ac','2','-b:a','160k',p],check=True); seg.append(p)
+open(o+'.txt','w').write(''.join(f"file '{p}'\n" for p in seg)); subprocess.run(['ffmpeg','-y','-loglevel','error','-f','concat','-safe','0','-i',o+'.txt','-c','copy',o],check=True)
+for p in seg+[o+'.txt']: os.remove(p)
