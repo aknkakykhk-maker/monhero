@@ -1317,6 +1317,34 @@ const Audio_ = (() => {
   const sceneTune = track => (bgmScene && track && bgmScene[track.id]) || null;
   const sceneGain = track => { const tune = sceneTune(track); return tune ? Math.pow(10, tune[0] / 20) : 1; };
   const headSkipOf = track => sceneTune(track)?.[1] ?? BGM_HEAD_SKIP_SEC[track.id] ?? 0;
+  // 場面の決めの3つ目 { end:終わりの秒, fade:終わりを小さくする秒, out:早く読み終えた時に小さくする秒, under:下に敷く場所の音との差 dB, lift:[出だしを上げる dB, ここまで, ここで元の大きさ] } がある曲は、
+  // 輪にせず1回だけ流す(歌の途中から頭へ戻らない。2026-12-25 r1223-696)。終わったら、同じ曲を頼まれている間は鳴らし直さない。
+  // 画面を隠す・音を切るで止めた時は、止めた所から続ける。ほかの曲へ移ったら忘れる。大きさの動きは曲専用の口で付け、bgmGain(音量の設定・場面の決め)とは混ぜない
+  const onceOf = track => sceneTune(track)?.[2] || null;
+  let onceRun = null; // { id, pos:次に鳴らす秒, done:終わりまで流した }
+  const onceFor = track => { const plan = onceOf(track); if (!plan) return null; if (!onceRun || onceRun.id !== track.id) onceRun = { id: track.id, pos: headSkipOf(track), done: false }; return { plan, run: onceRun }; };
+  // start(口) … 曲を口へつないで鳴らし始め、鳴り始める ctx の時刻を返す。halt … 曲を止める
+  const playSceneOnce = (ctx, track, { plan, run }, start, halt) => {
+    const from = run.pos, out = ctx.createGain(); out.connect(bgmGain);
+    let timer = null, t0 = null;
+    const holder = { buffer: null, onended: null, disconnect: () => { try { out.disconnect(); } catch (e) {} },
+      stop: () => { clearTimeout(timer); if (t0 !== null && !run.done) run.pos = Math.max(from, Math.min(plan.end, from + ctx.currentTime - t0)); halt(); } };
+    bgmSource = holder; bgmSourceKey = track.id;
+    t0 = start(out);
+    if (t0 === false || t0 === null) { t0 = null; stopOthers(); return; }
+    const [liftDb, liftTo, liftOff] = plan.lift || [0, 0, 0], up = Math.pow(10, liftDb / 20), at = sec => t0 + sec - from;
+    const level = sec => (sec < liftTo ? up : sec < liftOff ? up + (1 - up) * (sec - liftTo) / (liftOff - liftTo) : 1) * Math.max(0, Math.min(1, (plan.end - sec) / plan.fade));
+    out.gain.setValueAtTime(level(from), t0);
+    [liftTo, liftOff, plan.end - plan.fade, plan.end].forEach(sec => { if (sec > from) out.gain.linearRampToValueAtTime(level(sec), at(sec)); });
+    // 終わりは音の時計で見る(時計が止まっている間は待つ)
+    const finish = () => {
+      if (bgmSource !== holder) return;
+      const left = at(plan.end) - ctx.currentTime;
+      if (left > 0.02) { timer = setTimeout(finish, Math.max(50, left * 1000)); return; }
+      run.done = true; stopOthers(); setAmbientUnder(null);
+    };
+    finish();
+  };
   let bgmLowering = false; // fadeToBGM・fadeOutBGM で、いまの曲を下げている途中か
   const applyTrackGain = track => { if (bgmGain) { try { bgmGain.gain.cancelScheduledValues(0); } catch (e) {} bgmGain.gain.value = Math.min(1, nvBgmBase() * safeTrackGain(track) * nvScale('bgm') * sceneGain(track)); } bgmLowering = false; };
   // 鳴っている曲の大きさを、なめらかに決めの大きさへ戻す
@@ -1330,6 +1358,8 @@ const Audio_ = (() => {
   const setBgmScene = (scene) => {
     if (bgmScene === (scene || null)) return;
     bgmScene = scene || null;
+    // 特別編を閉じたあと、同じ曲がその画面の曲だった時は、いつもの輪で鳴らし直せるようにする
+    if (onceRun && !onceOf(resolveTrack(onceRun.id))) { if (bgmSourceKey === onceRun.id) stopOthers(); onceRun = null; }
     if (bgmSource && bgmSourceKey && !previewSource && !bgmLowering) easeTrackGain(resolveTrack(bgmSourceKey));
   };
 
@@ -1340,7 +1370,13 @@ const Audio_ = (() => {
     stopOthers();
     const source = ctx.createBufferSource();
     applyTrackGain(track);
-    const once = !!(bgmOnce && bgmOnce.key === key);
+    const once = !!(bgmOnce && bgmOnce.key === key), scene = once ? null : onceFor(track);
+    if (scene) {
+      source.buffer = buffer;
+      playSceneOnce(ctx, track, scene, (out) => { source.connect(out); const at = ctx.currentTime + 0.02; source.start(at, scene.run.pos); return at; }, () => stopSource(source));
+      if (ctx.state !== 'running') resumeAudioCtxNoWait();
+      return;
+    }
     source.buffer = buffer; source.loop = once ? false : track.loop !== false; source.connect(bgmGain);
     // 頭の無音を飛ばす曲(裏で流す時だけ)。試聴のあとは丸ごと解いた音が残っていて、区切らずにここから鳴らす
     const headSkip = once ? 0 : headSkipOf(track);
@@ -1389,7 +1425,14 @@ const Audio_ = (() => {
     if (stale() || (bgmSource && bgmSourceKey === key) || !bgmGain) { long.release(); return; }
     stopOthers();
     applyTrackGain(track);
-    const once = !!(bgmOnce && bgmOnce.key === key);
+    const once = !!(bgmOnce && bgmOnce.key === key), scene = once ? null : onceFor(track);
+    if (scene) {
+      try { await long.ready(scene.run.pos); } catch (e) {}
+      if (stale() || bgmSource || !bgmGain || scene.run !== onceRun) { long.release(); return; }
+      playSceneOnce(ctx, track, scene, (out) => long.playFrom(scene.run.pos, out, () => {}, { loop: false }), () => long.release());
+      if (ctx.state !== 'running') resumeAudioCtxNoWait();
+      return;
+    }
     const holder = { buffer: null, longSong: long, onended: null, stop: () => long.release(), disconnect: () => {} };
     bgmSource = holder; bgmSourceKey = key;
     holder.onended = () => {
@@ -1416,11 +1459,13 @@ const Audio_ = (() => {
     if (fadingKey === track.id && currentKey === track.id && enabled && bgmVolumePct > 0 && !pageHidden && bgmSource) return Promise.resolve();
     fadingKey = null;
     if (bgmOnce && bgmOnce.key !== track.id) bgmOnce = null;
+    if (onceRun && onceRun.id !== track.id) onceRun = null;
     currentKey = track.id;
     const request = ++bgmRequest;
     if (bgmSourceKey && bgmSourceKey !== track.id) stopOthers();
     else if (bgmSource && bgmLowering) easeTrackGain(track); // 下げている途中の曲へ戻った。止めずに元の大きさへ(戻さないと、無音のまま流れ続ける)
     if (!enabled || bgmVolumePct <= 0 || pageHidden) { stopOthers(); stopJingles(); return Promise.resolve(); }
+    if (onceRun?.done) return Promise.resolve();
     resumeAudioCtxNoWait();
     // 起動タップ前にdecode済みなら、user activation中に同期的に再生開始する。
     const bufKey = sceneBufferKey(track.src);
@@ -1477,7 +1522,7 @@ const Audio_ = (() => {
     const ctx = getAudioCtx();
     if (!ctx || !bgmGain || !bgmSource || !enabled || pageHidden) { stopBGM(); return Promise.resolve(); }
     const req = ++fadeRequest; currentKey = null; ++bgmRequest; bgmLowering = true;
-    const seconds = Math.max(0.05, (Number(ms) || 0) / 1000);
+    const seconds = Math.max(0.05, (Number(ms) || 0) / 1000, onceOf(resolveTrack(bgmSourceKey))?.out || 0);
     try { const at = ctx.currentTime; bgmGain.gain.cancelScheduledValues(at); bgmGain.gain.setValueAtTime(bgmGain.gain.value, at); bgmGain.gain.linearRampToValueAtTime(0, at + seconds); } catch (e) { stopBGM(); return Promise.resolve(); }
     return new Promise((resolve) => setTimeout(() => { if (req === fadeRequest && !currentKey) stopBGM(); resolve(); }, seconds * 1000));
   };
@@ -1531,7 +1576,7 @@ const Audio_ = (() => {
       return true;
     } catch (e) { if (request === previewRequest && previewKey === track.id) stopPreview(true); return false; }
   };
-  const stopBGM = () => { currentKey = null; ++bgmRequest; stopPreview(false); stopJingles(); stopOthers(); };
+  const stopBGM = () => { currentKey = null; onceRun = null; ++bgmRequest; stopPreview(false); stopJingles(); stopOthers(); };
 
   // BGMの出口を丸ごと作り直す。設定画面の「音を鳴らし直す」から呼ぶ。
   // 「running なのに時計が止まっている」「resume しても戻らない」状態は、
