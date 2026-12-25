@@ -2099,16 +2099,17 @@ const Audio_ = (() => {
     if (!longAligned(m)) throw new Error('audio part: head not aligned');
     const shift = m.lag / rate - frame * fs; questHeads.set(spec.url, shift); return shift;
   };
-  // 使う所を用意する。fetchOnly … 取り寄せだけ(広げるのは次に呼んだ時)。用意できたら true・だめなら false(投げない)
+  // 使う所を用意する。fetchOnly … 取り寄せだけ(広げるのは次に呼んだ時)。用意できたら、その1つ(中身)・だめなら false(投げない)。
+  // 呼んだ側は返ってきた物を使う: 待つ間に keepQuestClips で questClips から外れる事がある(引き直すと、曲を丸ごと取る道へ落ちる)
   const prepareQuestClip = async (spec, { fetchOnly = false } = {}) => {
     if (!spec || typeof fetch !== 'function') return false;
     let c = questClips.get(spec.id); if (!c) { c = { spec, startSec: 0 }; questClips.set(spec.id, c); }
     try {
       if (!c.buffer && !c.bytes) { c.loading = c.loading || fetchAudioPart(spec.url, spec.from, spec.to).finally(() => { c.loading = null; }); const got = await c.loading; if (!c.buffer) c.bytes = got; }
-      if (fetchOnly || c.buffer) return true;
+      if (fetchOnly || c.buffer) return c;
       const ctx = getAudioCtx(); if (!ctx) return false;
       c.opening = c.opening || (async () => { const shift = await questHeadShift(ctx, spec), buffer = await decode(ctx, c.bytes.slice(0)); decodedBytes += bufferBytes(buffer); decodedCount += 1; c.startSec = spec.frame * spec.frameSec + shift; c.buffer = buffer; c.bytes = null; })().finally(() => { c.opening = null; });
-      await c.opening; return !!c.buffer;
+      await c.opening; return c.buffer ? c : false;
     } catch (e) { if (questClips.get(spec.id) === c && !c.buffer) questClips.delete(spec.id); return false; }
   };
   const keepQuestClips = (ids) => { for (const id of Array.from(questClips.keys())) if (!ids.includes(id)) questClips.delete(id); if (!ids.length) { questWhole = null; questNet = 0; } };
@@ -2190,7 +2191,8 @@ const Audio_ = (() => {
       // すでに丸ごと広げてある曲(BGMで鳴らした等)はそれを使う。丸ごと広げるのに失敗した mp3 も、区切って鳴らしに回す
       let buffer=null,long=null,dctx=null;
       // 使う所だけの音(ビートクエスト)。先に読めていればすぐ、まだなら読み終わるまで待つ。だめなら下の、曲を丸ごと取る道へ
-      if(options?.clip&&options.clip.url===track.src&&await prepareQuestClip(options.clip)&&questClips.has(options.clip.id)){if(quest&&!quest.current())return null;dctx=getAudioCtx();if(!dctx)return null;releaseIdleSongBuffers();long=openQuestClip(dctx,questClips.get(options.clip.id));}
+      const clipNow=options?.clip&&options.clip.url===track.src?await prepareQuestClip(options.clip):false;
+      if(clipNow){if(quest&&!quest.current())return null;dctx=getAudioCtx();if(!dctx)return null;releaseIdleSongBuffers();long=openQuestClip(dctx,clipNow);}
       else if(buffers.has(track.src)||loadingBuffers.has(track.src)||typeof fetch!=='function'){
         try{buffer=await loadBuffer(track.src);}
         catch(e){if(!e||!e.longEntry)throw e;dctx=getAudioCtx();if(!dctx)return null;long=await openLongSong(dctx,e.longEntry);}
