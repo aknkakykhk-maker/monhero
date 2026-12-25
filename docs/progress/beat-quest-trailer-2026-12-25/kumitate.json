@@ -1,0 +1,872 @@
+{
+ "size": [
+  1080,
+  1920
+ ],
+ "fps": 30,
+ "frames": 3511,
+ "sec": 117.033,
+ "cut": "すぱっと切る(効果なし)",
+ "audio": {
+  "file": "soundtrack.m4a",
+  "start": 0,
+  "lufs": -14,
+  "peak_dbfs": -1.9
+ },
+ "text_style": {
+  "fill": "#FFFFFF",
+  "shadow": "#0A0C28",
+  "shadow_blur_px": 7,
+  "shadow_width": "字の大きさの 1/6",
+  "bold_width": "字の大きさの 1/22(2px 以上)",
+  "align": "横は真ん中",
+  "max_width": 1000
+ },
+ "scenes": [
+  {
+   "no": "S01",
+   "file": "scenes/S01.mp4",
+   "start": 0.0,
+   "end": 3.3,
+   "sec": 3.3,
+   "frames": 99,
+   "text": [],
+   "parts": [
+    {
+     "file": "clips/10a-gattai-mochinori.mp4",
+     "at": 0.0,
+     "from": 15.6,
+     "to": 18.9,
+     "frames": 99,
+     "place": [
+      0,
+      0,
+      1080,
+      1920
+     ]
+    }
+   ]
+  },
+  {
+   "no": "S02",
+   "file": "scenes/S02.mp4",
+   "start": 3.3,
+   "end": 6.6,
+   "sec": 3.3,
+   "frames": 99,
+   "text": [
+    {
+     "text": "ロゴ",
+     "file": "assets/logo.png",
+     "center_y": 1180,
+     "width": 900
+    },
+    {
+     "text": "体験版",
+     "center_y": 1430,
+     "size": 60
+    },
+    {
+     "text": "消えた音を、取り戻せ。",
+     "center_y": 1560,
+     "size": 84
+    }
+   ],
+   "text_png": "ji/S02.png",
+   "text_in": 3.5,
+   "text_fade_in": 0.25,
+   "text_out": 6.6,
+   "text_fade_out": 0,
+   "parts": [
+    {
+     "file": "assets/bq_op_02_windmill.jpg",
+     "at": 3.3,
+     "from": 0,
+     "to": 3.3,
+     "frames": 99,
+     "place": [
+      0,
+      0,
+      1080,
+      1920
+     ],
+     "zoom": [
+      1,
+      1.06
+     ]
+    }
+   ]
+  },
+  {
+   "no": "S03",
+   "file": "scenes/S03.mp4",
+   "start": 6.6,
+   "end": 14.8,
+   "sec": 8.2,
+   "frames": 246,
+   "text": [
+    {
+     "text": "音の消えた世界へ",
+     "center_y": 88,
+     "size": 108
+    }
+   ],
+   "text_png": "ji/S03.png",
+   "text_in": 6.8,
+   "text_fade_in": 0.25,
+   "text_out": 14.8,
+   "text_fade_out": 0,
+   "parts": [
+    {
+     "file": "clips/03a-story-bell.mp4",
+     "at": 6.6,
+     "from": 0.0,
+     "to": 2.7,
+     "frames": 81,
+     "place": [
+      48,
+      170,
+      984,
+      1750
+     ]
+    },
+    {
+     "file": "clips/03b-story-king.mp4",
+     "at": 9.3,
+     "from": 0.1,
+     "to": 2.8,
+     "frames": 81,
+     "place": [
+      48,
+      170,
+      984,
+      1750
+     ]
+    },
+    {
+     "file": "clips/03c-story-field.mp4",
+     "at": 12.0,
+     "from": 0.0,
+     "to": 2.8,
+     "frames": 84,
+     "place": [
+      48,
+      170,
+      984,
+      1750
+     ]
+    }
+   ]
+  },
+  {
+   "no": "S04",
+   "file": "scenes/S04.mp4",
+   "start": 14.8,
+   "end": 18.1,
+   "sec": 3.3,
+   "frames": 99,
+   "text": [
+    {
+     "text": "相棒を、選ぶ",
+     "center_y": 88,
+     "size": 108
+    }
+   ],
+   "text_png": "ji/S04.png",
+   "text_in": 15.0,
+   "text_fade_in": 0.25,
+   "text_out": 18.1,
+   "text_fade_out": 0,
+   "parts": [
+    {
+     "file": "clips/04-aibou.mp4",
+     "at": 14.8,
+     "from": 0.4,
+     "to": 3.7,
+     "frames": 99,
+     "place": [
+      48,
+      170,
+      984,
+      1750
+     ]
+    }
+   ]
+  },
+  {
+   "no": "S05",
+   "file": "scenes/S05.mp4",
+   "start": 18.1,
+   "end": 21.4,
+   "sec": 3.3,
+   "frames": 99,
+   "text": [
+    {
+     "text": "第1章 全10話",
+     "center_y": 88,
+     "size": 108
+    }
+   ],
+   "text_png": "ji/S05.png",
+   "text_in": 18.3,
+   "text_fade_in": 0.25,
+   "text_out": 21.4,
+   "text_fade_out": 0,
+   "parts": [
+    {
+     "file": "clips/05-chizu.mp4",
+     "at": 18.1,
+     "from": 0.6,
+     "to": 3.9,
+     "frames": 99,
+     "place": [
+      48,
+      170,
+      984,
+      1750
+     ]
+    }
+   ]
+  },
+  {
+   "no": "S06",
+   "file": "scenes/S06.mp4",
+   "start": 21.4,
+   "end": 28.867,
+   "sec": 7.467,
+   "frames": 224,
+   "text": [
+    {
+     "text": "叩くと、技になる",
+     "center_y": 88,
+     "size": 108
+    },
+    {
+     "text": "Monster Hero",
+     "center_y": 1862,
+     "size": 44
+    }
+   ],
+   "text_png": "ji/S06.png",
+   "text_in": 21.6,
+   "text_fade_in": 0.25,
+   "text_out": 28.867,
+   "text_fade_out": 0,
+   "parts": [
+    {
+     "file": "clips/06-ensou1.mp4",
+     "at": 21.4,
+     "from": 0.0,
+     "to": 7.467,
+     "frames": 224,
+     "place": [
+      0,
+      0,
+      1080,
+      1920
+     ]
+    }
+   ]
+  },
+  {
+   "no": "S07",
+   "file": "scenes/S07.mp4",
+   "start": 28.867,
+   "end": 36.567,
+   "sec": 7.7,
+   "frames": 231,
+   "text": [
+    {
+     "text": "上手に叩くほど、強い",
+     "center_y": 88,
+     "size": 108
+    },
+    {
+     "text": "Emerald Rush",
+     "center_y": 1862,
+     "size": 44
+    }
+   ],
+   "text_png": "ji/S07.png",
+   "text_in": 29.067,
+   "text_fade_in": 0.25,
+   "text_out": 36.567,
+   "text_fade_out": 0,
+   "parts": [
+    {
+     "file": "clips/07-ensou2.mp4",
+     "at": 28.867,
+     "from": 0.0,
+     "to": 7.7,
+     "frames": 231,
+     "place": [
+      0,
+      0,
+      1080,
+      1920
+     ]
+    }
+   ]
+  },
+  {
+   "no": "S08",
+   "file": "scenes/S08.mp4",
+   "start": 36.567,
+   "end": 42.667,
+   "sec": 6.1,
+   "frames": 183,
+   "text": [
+    {
+     "text": "敵の攻撃も、叩いて防ぐ",
+     "center_y": 88,
+     "size": 108
+    },
+    {
+     "text": "Glass Crown",
+     "center_y": 1862,
+     "size": 44
+    }
+   ],
+   "text_png": "ji/S08.png",
+   "text_in": 36.767,
+   "text_fade_in": 0.25,
+   "text_out": 42.667,
+   "text_fade_out": 0,
+   "parts": [
+    {
+     "file": "clips/08-ensou3.mp4",
+     "at": 36.567,
+     "from": 0.0,
+     "to": 6.1,
+     "frames": 183,
+     "place": [
+      0,
+      0,
+      1080,
+      1920
+     ]
+    }
+   ]
+  },
+  {
+   "no": "S09",
+   "file": "scenes/S09.mp4",
+   "start": 42.667,
+   "end": 49.867,
+   "sec": 7.2,
+   "frames": 216,
+   "text": [
+    {
+     "text": "ボスが、待っている",
+     "center_y": 88,
+     "size": 108
+    }
+   ],
+   "text_png": "ji/S09.png",
+   "text_in": 42.867,
+   "text_fade_in": 0.25,
+   "text_out": 49.867,
+   "text_fade_out": 0,
+   "parts": [
+    {
+     "file": "clips/09a-boss-toujou.mp4",
+     "at": 42.667,
+     "from": 0.0,
+     "to": 1.2,
+     "frames": 36,
+     "place": [
+      48,
+      170,
+      984,
+      1750
+     ]
+    },
+    {
+     "file": "clips/09b-boss-waza1.mp4",
+     "at": 43.867,
+     "from": 0.0,
+     "to": 3.0,
+     "frames": 90,
+     "place": [
+      48,
+      170,
+      984,
+      1750
+     ]
+    },
+    {
+     "file": "clips/09c-boss-waza2.mp4",
+     "at": 46.867,
+     "from": 0.0,
+     "to": 3.0,
+     "frames": 90,
+     "place": [
+      48,
+      170,
+      984,
+      1750
+     ]
+    }
+   ]
+  },
+  {
+   "no": "S10",
+   "file": "scenes/S10.mp4",
+   "start": 49.867,
+   "end": 57.733,
+   "sec": 7.867,
+   "frames": 236,
+   "text": [
+    {
+     "text": "武器の技で、攻めろ",
+     "center_y": 88,
+     "size": 108
+    },
+    {
+     "text": "Rebellion ～Beyond the Lock～",
+     "center_y": 1862,
+     "size": 44
+    }
+   ],
+   "text_png": "ji/S10.png",
+   "text_in": 50.067,
+   "text_fade_in": 0.25,
+   "text_out": 57.733,
+   "text_fade_out": 0,
+   "parts": [
+    {
+     "file": "clips/09-ensou4.mp4",
+     "at": 49.867,
+     "from": 0.0,
+     "to": 7.867,
+     "frames": 236,
+     "place": [
+      0,
+      0,
+      1080,
+      1920
+     ]
+    }
+   ]
+  },
+  {
+   "no": "S11",
+   "file": "scenes/S11.mp4",
+   "start": 57.733,
+   "end": 66.833,
+   "sec": 9.1,
+   "frames": 273,
+   "text": [
+    {
+     "text": "ゲージが、満タン",
+     "center_y": 88,
+     "size": 108
+    },
+    {
+     "text": "全部必殺技でつ( `･ω･)",
+     "center_y": 1862,
+     "size": 44
+    }
+   ],
+   "text_png": "ji/S11.png",
+   "text_in": 57.933,
+   "text_fade_in": 0.25,
+   "text_out": 66.833,
+   "text_fade_out": 0,
+   "parts": [
+    {
+     "file": "clips/10-ensou5.mp4",
+     "at": 57.733,
+     "from": 0.0,
+     "to": 9.1,
+     "frames": 273,
+     "place": [
+      0,
+      0,
+      1080,
+      1920
+     ]
+    }
+   ]
+  },
+  {
+   "no": "S12",
+   "file": "scenes/S12.mp4",
+   "start": 66.833,
+   "end": 95.133,
+   "sec": 28.3,
+   "frames": 849,
+   "text": [
+    {
+     "text": "いっしょに撃つと、合体技",
+     "center_y": 1640,
+     "size": 92
+    }
+   ],
+   "text_png": "ji/S12.png",
+   "text_in": 67.033,
+   "text_fade_in": 0.25,
+   "text_out": 69.233,
+   "text_fade_out": 0.25,
+   "parts": [
+    {
+     "file": "clips/10c-gattai-trio.mp4",
+     "at": 66.833,
+     "from": 0.6,
+     "to": 3.0,
+     "frames": 72,
+     "place": [
+      0,
+      0,
+      1080,
+      1920
+     ]
+    },
+    {
+     "file": "clips/10c-gattai-trio.mp4",
+     "at": 69.233,
+     "from": 11.4,
+     "to": 21.0,
+     "frames": 288,
+     "place": [
+      0,
+      0,
+      1080,
+      1920
+     ]
+    },
+    {
+     "file": "clips/10b-gattai-pachinko.mp4",
+     "at": 78.833,
+     "from": 8.9,
+     "to": 9.5,
+     "frames": 18,
+     "place": [
+      0,
+      0,
+      1080,
+      1920
+     ]
+    },
+    {
+     "file": "clips/10b-gattai-pachinko.mp4",
+     "at": 79.433,
+     "from": 11.0,
+     "to": 17.0,
+     "frames": 180,
+     "place": [
+      0,
+      0,
+      1080,
+      1920
+     ]
+    },
+    {
+     "file": "clips/10a-gattai-mochinori.mp4",
+     "at": 85.433,
+     "from": 13.8,
+     "to": 20.2,
+     "frames": 192,
+     "place": [
+      0,
+      0,
+      1080,
+      1920
+     ]
+    },
+    {
+     "file": "clips/10d-gattai-bibiri.mp4",
+     "at": 91.833,
+     "from": 14.0,
+     "to": 17.3,
+     "frames": 99,
+     "place": [
+      0,
+      0,
+      1080,
+      1920
+     ]
+    }
+   ]
+  },
+  {
+   "no": "S13",
+   "file": "scenes/S13.mp4",
+   "start": 95.133,
+   "end": 105.033,
+   "sec": 9.9,
+   "frames": 297,
+   "text": [
+    {
+     "text": "武器で、技が増える",
+     "center_y": 88,
+     "size": 108
+    }
+   ],
+   "text_png": "ji/S13.png",
+   "text_in": 95.333,
+   "text_fade_in": 0.25,
+   "text_out": 105.033,
+   "text_fade_out": 0,
+   "parts": [
+    {
+     "file": "clips/11a-buki-ono.mp4",
+     "at": 95.133,
+     "from": 0.0,
+     "to": 2.4,
+     "frames": 72,
+     "place": [
+      48,
+      170,
+      984,
+      1750
+     ]
+    },
+    {
+     "file": "clips/11b-buki-ken.mp4",
+     "at": 97.533,
+     "from": 0.0,
+     "to": 1.533,
+     "frames": 46,
+     "place": [
+      48,
+      170,
+      984,
+      1750
+     ]
+    },
+    {
+     "file": "clips/11c-buki-ougi.mp4",
+     "at": 99.067,
+     "from": 0.0,
+     "to": 2.067,
+     "frames": 62,
+     "place": [
+      48,
+      170,
+      984,
+      1750
+     ]
+    },
+    {
+     "file": "clips/11d-soubi.mp4",
+     "at": 101.133,
+     "from": 1.0,
+     "to": 2.7,
+     "frames": 51,
+     "place": [
+      48,
+      170,
+      984,
+      1750
+     ]
+    },
+    {
+     "file": "clips/11e-kyouka.mp4",
+     "at": 102.833,
+     "from": 1.0,
+     "to": 3.2,
+     "frames": 66,
+     "place": [
+      48,
+      170,
+      984,
+      1750
+     ]
+    }
+   ]
+  },
+  {
+   "no": "S14",
+   "file": "scenes/S14.mp4",
+   "start": 105.033,
+   "end": 110.233,
+   "sec": 5.2,
+   "frames": 156,
+   "text": [
+    {
+     "text": "縦でも、横でも",
+     "center_y": 88,
+     "size": 108
+    }
+   ],
+   "text_png": "ji/S14.png",
+   "text_in": 105.233,
+   "text_fade_in": 0.25,
+   "text_out": 110.233,
+   "text_fade_out": 0,
+   "parts": [
+    {
+     "file": "clips/12a-tate.mp4",
+     "at": 105.033,
+     "from": 0.0,
+     "to": 2.6,
+     "frames": 78,
+     "place": [
+      48,
+      170,
+      984,
+      1750
+     ]
+    },
+    {
+     "file": "clips/12b-yoko.mp4",
+     "at": 107.633,
+     "from": 0.0,
+     "to": 2.6,
+     "frames": 78,
+     "place": [
+      0,
+      597,
+      1080,
+      499
+     ]
+    }
+   ]
+  },
+  {
+   "no": "S15",
+   "file": "scenes/S15.mp4",
+   "start": 110.233,
+   "end": 117.033,
+   "sec": 6.8,
+   "frames": 204,
+   "text": [
+    {
+     "text": "ダウンロード不要。",
+     "center_y": 1470,
+     "size": 76
+    },
+    {
+     "text": "スマホのブラウザで。",
+     "center_y": 1570,
+     "size": 76
+    },
+    {
+     "text": "https://aknkakykhk-maker.github.io/monhero/",
+     "center_y": 1700,
+     "size": 44
+    }
+   ],
+   "text_png": "ji/S15.png",
+   "text_in": 110.433,
+   "text_fade_in": 0.25,
+   "text_out": 117.033,
+   "text_fade_out": 0,
+   "parts": [
+    {
+     "file": "assets/poster-tate.png",
+     "at": 110.233,
+     "from": 0,
+     "to": 6.8,
+     "frames": 204,
+     "place": [
+      0,
+      0,
+      1080,
+      1920
+     ]
+    }
+   ]
+  }
+ ],
+ "music": [
+  {
+   "song": "BRAND NEW SKY",
+   "file": "monster-hero/audio/bgm-brand-new-sky.mp3",
+   "start": 0,
+   "end": 21.4,
+   "song_from": 0,
+   "fade_in": 0.02,
+   "fade_out": 0.4,
+   "rms_db": -19
+  },
+  {
+   "song": "Monster Hero",
+   "file": "monster-hero/audio/bgm-monster-hero-theme.mp3",
+   "start": 21.4,
+   "end": 28.867,
+   "song_from": null,
+   "fade_in": 0.05,
+   "fade_out": 0.3,
+   "rms_db": -17
+  },
+  {
+   "song": "Emerald Rush",
+   "file": "monster-hero/audio/bgm-emerald-rush.mp3",
+   "start": 28.867,
+   "end": 36.567,
+   "song_from": null,
+   "fade_in": 0.05,
+   "fade_out": 0.3,
+   "rms_db": -17
+  },
+  {
+   "song": "Glass Crown",
+   "file": "monster-hero/audio/bgm-glass-crown.mp3",
+   "start": 36.567,
+   "end": 42.667,
+   "song_from": null,
+   "fade_in": 0.05,
+   "fade_out": 0.3,
+   "rms_db": -17
+  },
+  {
+   "song": "Rebellion ～Beyond the Lock～",
+   "file": "monster-hero/audio/bgm-rebellion.mp3",
+   "start": 42.667,
+   "end": 57.733,
+   "song_from": null,
+   "fade_in": 0.05,
+   "fade_out": 0.3,
+   "rms_db": -17
+  },
+  {
+   "song": "全部必殺技でつ( `･ω･)",
+   "file": "monster-hero/audio/bgm-zenbu-hissatsuwaza.mp3",
+   "start": 57.733,
+   "end": 66.833,
+   "song_from": null,
+   "fade_in": 0.05,
+   "fade_out": 0.3,
+   "rms_db": -17
+  },
+  {
+   "song": "BRAND NEW SKY",
+   "file": "monster-hero/audio/bgm-brand-new-sky.mp3",
+   "start": 66.833,
+   "end": 117.033,
+   "song_from": 99.7,
+   "fade_in": 0.01,
+   "fade_out": 0.1,
+   "rms_db": -17
+  }
+ ],
+ "oneshot": [
+  {
+   "file": "monster-hero/audio/se-mb-p-bell.mp3",
+   "at": 21.38,
+   "gain": 0.22
+  },
+  {
+   "file": "monster-hero/audio/se-mb-p-bell.mp3",
+   "at": 28.847,
+   "gain": 0.22
+  },
+  {
+   "file": "monster-hero/audio/se-mb-p-bell.mp3",
+   "at": 36.547,
+   "gain": 0.22
+  },
+  {
+   "file": "monster-hero/audio/se-mb-p-bell.mp3",
+   "at": 57.713,
+   "gain": 0.22
+  },
+  {
+   "file": "monster-hero/audio/se-bq-rise.mp3",
+   "at": 65.733,
+   "gain": 0.5
+  }
+ ]
+}
