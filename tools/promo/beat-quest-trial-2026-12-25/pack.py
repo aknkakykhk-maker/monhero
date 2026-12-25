@@ -13,7 +13,7 @@ def se_track(d, name, t0, t1):
     j = json.load(open(f'{d}/{name}.sound.json')); out = np.zeros((int((t1 - t0) * SR) + SR * 3, 2), np.float32); memo = {}; n = 0
     for e in j['log']:
         p = f"{d}/buf-{name}/{e['buf']}.wav"
-        if e['len'] > 12 or not os.path.exists(p) or not e['gain']: continue
+        if e['len'] > 5 or not os.path.exists(p) or not e['gain']: continue
         if e['buf'] not in memo: memo[e['buf']] = load(p)
         a = memo[e['buf']][int(e['offset'] * SR):]
         if abs(e['rate'] - 1) > 1e-3: x = np.arange(0, len(a) - 1, e['rate']); a = np.stack([np.interp(x, np.arange(len(a)), a[:, c]) for c in (0, 1)], 1)

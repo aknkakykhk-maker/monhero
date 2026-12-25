@@ -5,7 +5,7 @@
 import json, os, subprocess, sys, numpy as np
 from concurrent.futures import ThreadPoolExecutor
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); from pack import load, se_track, file_track, wav, limit, SR
-HERE = os.path.dirname(os.path.abspath(__file__)); GAME = os.path.join(HERE, '../../../monster-hero'); P = json.load(open(sys.argv[1])); OUT = sys.argv[2]; BASE = P['base']; FPS = 30
+HERE = os.path.dirname(os.path.abspath(__file__)); GAME = os.environ.get('GAME') or os.path.join(HERE, '../../../monster-hero'); P = json.load(open(sys.argv[1])); OUT = sys.argv[2]; BASE = P['base']; FPS = 30
 os.makedirs(OUT + '/scenes', exist_ok=True); path = lambda s: s if s.startswith('/') else os.path.join(BASE, s)
 def ff(*a): subprocess.run(['ffmpeg', '-v', 'error', '-y', *a], check=True)
 scenes, at = [], 0
@@ -29,7 +29,13 @@ for no, cuts, a0, _ in scenes:
             x, _ = se_track(d, nm, f0 / FPS, (f0 + n) / FPS); y, _ = file_track(d, nm, f0 / FPS, (f0 + n) / FPS, GAME); z = x * P.get('tap', 1) + y * P.get('se', 1); q = min(len(z), int(0.05 * SR)); z[-q:] *= np.linspace(1, 0, q)[:, None]; add(se, z, t)
         t += n / FPS
 for m in P.get('oneshot', []): add(se, load(os.path.join(GAME, 'audio', m['file'])) * m.get('gain', 0.5), m['at'])
+def songat(src):
+    # 撮った演奏で鳴っていた曲の切れ端を、もとの曲と重ねて「撮った動画の頭が、もとの曲の何秒か」を出す
+    d, nm = os.path.split(path(src)); j = json.load(open(f'{d}/{nm}.sound.json')); e = [x for x in j['log'] if 5 < x['len'] < 12][0]; tk = json.load(open(f'{d}/{nm}.take.json')); f = tk['url'].split('?')[0].replace('audio/', '')
+    c, s = load(f"{d}/buf-{nm}/{e['buf']}.wav").mean(1)[::6], load(os.path.join(GAME, 'audio', f)).mean(1)[::6]; m = 1 << int(np.ceil(np.log2(len(s) + len(c)))); x = np.fft.irfft(np.fft.rfft(s, m) * np.conj(np.fft.rfft(c, m)), m)[:len(s)]; k = int(x.argmax()); r = float(x[k] / np.sqrt((c ** 2).sum() * (s[k:k + len(c)] ** 2).sum() + 1e-9)); at = k / (SR / 6) + e['offset'] - e['t']
+    print('曲', nm, f, '頭 =', round(at, 3), '秒 重なり', round(r, 3)); assert r > 0.95, '曲の重なりが悪い'; return f, at
 for m in P['music']:
+    if 'src' in m: m['file'], s0 = songat(m['src']); m['song'] = s0 + m.get('from', 0)
     s = load(os.path.join(GAME, 'audio', m['file']))[int(m['song'] * SR):int((m['song'] + m['to'] - m['at']) * SR)].copy()
     s *= 10 ** ((m.get('level', -17) - 20 * np.log10(rms(s))) / 20)   # 曲ごとの大きさをそろえる
     for k, w in (('in', 0.02), ('out', 0.25)):

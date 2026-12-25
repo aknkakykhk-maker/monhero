@@ -3,7 +3,7 @@
 // 通信は手元のにせの Supabase だけ。保存データは毎回まっさらなブラウザに作る。名前は「モンヒロくん」
 const fs = require('fs'), path = require('path'); const { open } = require('./cap');
 const [W, H] = (process.env.VIEW || '432x768').split('x').map(Number), DPR = Number(process.env.DPR || (W > H ? 2.5 : 2.5));
-const SEEN = ['ep1-pick', 'ep1-notes', 'ep1-finish', 'ep1-guard', 'ep1-exp', 'ep1-crit', 'ep2-guts', 'ep2-order', 'ep2-map', 'ep3-techs', 'drops', 'gear', 'element', 'play-guard', 'train', 'weekly', 'wpn-drop', 'gear-slots', 'gear-sub', 'tech-wpn', 'wpn-up', 'forge', 'ex-full', 'ex-gauge', 'combo'];
+const SEEN = ['ep1-pick', 'ep1-notes', 'ep1-finish', 'ep1-guard', 'ep1-exp', 'ep1-crit', 'ep2-guts', 'ep2-order', 'ep2-map', 'ep3-techs', 'drops', 'gear', 'element', 'play-guard', 'play-guts', 'play-support', 'train', 'weekly', 'wpn-drop', 'gear-slots', 'gear-sub', 'tech-wpn', 'wpn-up', 'forge', 'ex-full', 'ex-gauge', 'combo'];
 const ARMS = (process.env.ARMS || 'Mocchi:sword:R,Tiger:katana:R,Suezo:staff:R').split(',').map((x) => x.split(':')); // 持たせる武器(持たせると EX が使える)
 const FLAGS = ['mh_intro_done', 'mh_onboarded', 'mh_tutorial_seen_v1', 'mh_battle_tutorial_seen_v1', 'mh_battle_tutorial_guide_shown_v1', 'mh_assistant_unlock_seen_v1', 'mh_update_notice_seen_v1', 'mh_rhythm_tutorial_seen_v1', 'mh_rhythm_play_defaults_restored_v1', 'mh_rhythm_six_lane_seen_v1', 'mh_rhythm_look_intro_seen_v1', 'mh_quick_rhythm_intro_seen_v1', 'mh_quick_rhythm_bg_seen_v1'];
 // done … クリアした話の数。0 なら、まっさら(オープニング・第0章・相棒選びが出る)
@@ -39,9 +39,11 @@ const film = async (s, name, sec, o = {}) => {
   return dir;
 };
 // 物語の地図から、その話のボスとの戦いへ(ally … 味方の番から / x … EX ゲージ / foeHp … 敵の体力の残りの割合)
-const battle = async (s, { ep = 4, ally = true, x = 0, foeHp = 1, hp = null, wait = 2600, song = '' } = {}) => {
-  await s.click('[data-rhythm-hub-story]'); await s.page.waitForSelector('[data-beat-quest-map]', { timeout: 15000 }); await s.wait(800);
+const battle = async (s, { ep = 4, ally = true, x = 0, foeHp = 1, hp = null, wait = 2600, song = '', techs = process.env.TECHS ? Object.fromEntries(process.env.TECHS.split(",").map((x) => x.split(":")).map(([i, n]) => [i, [n]])) : null, foeTech = process.env.FOETECH || '', before = null } = {}) => {
+  await s.click('[data-rhythm-hub-story]'); await s.page.waitForSelector('[data-beat-quest-map]', { timeout: 15000 }); await s.wait(800); if (before) await before();
   await s.js((o) => BEAT_QUEST_STORE.update((st) => { let boss = beatQuestStoryBossOf(o.ep); if (o.song) { const P = { members: ['Mocchi', 'Tiger', 'Suezo'].map((sp) => ({ sp, exp: 900 })) }; let hit = null; for (let seed = 1; seed < 400 && !hit; seed++) { const p = beatQuestRunPlan({ party: P, boss, seed }); for (let i = 0; i < 6 && !hit; i++) { const f = p.at(i); if (f && f.kind !== 'boss' && f.songId === o.song) hit = f; } } if (!hit) throw new Error('その曲の敵が、この話に出ない: ' + o.song); boss = hit; } /* song … その話に本当に出る手下のうち、この曲で戦う敵を選ぶ */ const b = beatQuestTurnStart({ party: beatQuestFieldParty(st.party, st.starter), boss, tier: 2, equip: beatQuestEquipOf(st, true), progression: true }); b.run = { step: 0, foes: [boss], exp: 0, bossDealt: 0, ended: false, gained: 0, seed: 7, story: o.ep, ch: 1 };
-    if (o.hp) b.foe.hpMax = o.hp; b.foe.hp = Math.round(b.foe.hpMax * o.foeHp); b.members.forEach((m) => { m.x = o.x; m.xq = 0.96; }); b.queue = [...b.queue].sort((p, q) => (o.ally ? 1 : -1) * ((q.who === 'ally') - (p.who === 'ally'))); return { battle: b, last: null }; }), { ep, ally, x, foeHp, hp, song });
+    if (o.hp) b.foe.hpMax = o.hp; b.foe.hp = Math.round(b.foe.hpMax * o.foeHp); b.members.forEach((m) => { m.x = o.x; m.xq = 0.96; });
+    const ids = (sp, list) => list.map((n) => (beatQuestTechsOf(sp).find((t) => t.name === n) || {}).id).filter(Boolean); for (const [i, l] of Object.entries(o.techs || {})) { const m = b.members[i]; m.techs = [...m.techs.filter((x) => /^w[qa]:/.test(x)).slice(0, 1), ...ids(m.sp, l)]; m.guts = 100; }
+    if (o.foeTech) { const f = (beatQuestStoryFoeOriginals(b.bossId, b.foe.sp, b.foe.kind) || beatQuestTechsOf(b.foe.sp)).find((t) => t.name === o.foeTech); if (!f) throw new Error('敵の技が無い: ' + o.foeTech); b.foe = { ...b.foe, techs: [f.chartId || f.id] }; } b.queue = [...b.queue].sort((p, q) => (o.ally ? 1 : -1) * ((q.who === 'ally') - (p.who === 'ally'))); return { battle: b, last: null }; }), { ep, ally, x, foeHp, hp, song, techs, foeTech });
   await s.page.waitForSelector('[data-beat-quest-battle]', { timeout: 20000 }); await s.wait(wait); };
 module.exports = { battle, start, film, storage, W, H };
