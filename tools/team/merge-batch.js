@@ -111,7 +111,7 @@ function why(number) {
   if (!run || run.status !== 'completed') { console.log('この先端の CI はまだ終わっていません'); return 1; }
   const red = gh(`repos/${SLUG}/actions/runs/${run.id}/jobs?filter=latest&per_page=100`).jobs.filter(j => j.conclusion === 'failure').map(j => j.name);
   console.log(`赤い仕事: ${red.join('・') || 'なし'}`);
-  const art = gh(`repos/${SLUG}/actions/runs/${run.id}/artifacts?name=wide-checks`).artifacts.find(a => !a.expired);
+  const art = gh(`repos/${SLUG}/actions/runs/${run.id}/artifacts?name=wide-checks`).artifacts.filter(a => !a.expired).sort((a, b) => Date.parse(b.created_at) - Date.parse(a.created_at))[0]; // 回し直すと同じ名前が2つ以上残る。番号は時刻の順ではない
   if (!art) { console.log('検査の結果の控えがありません。赤い仕事の記録を見てください'); return 1; }
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'mh-why-'));
   let results;

@@ -744,7 +744,7 @@ const GrowthFxChipsBox = ({ level, count, children }) => {
   const ref = useRef(null);
   React.useLayoutEffect(() => {
     if (typeof window === 'undefined') return undefined;
-    const place = () => {
+    const place = (measured) => {
       const box = ref.current;
       if (!box) return;
       // 神殿の儀式の演出(43-rite-fx.jsx)が出ている間は、空きを探さずに左下(とばすボタンの横)へ固定する。右上だと、演出の星や光に重なった。探すと画面全体を測り直し、演出が100〜230ミリ秒ずつ止まっていた(2026-12-22)
@@ -758,7 +758,7 @@ const GrowthFxChipsBox = ({ level, count, children }) => {
       // 縦に積んで入らないときは、小さくして横1列にも並べて探す(横の画面は高さが無い。2026-11-08 ナカヨシ8)
       // それでも入らない詰まった画面(ビートP交換所)は、先頭の1枚に「+残りの数」を付けた1枚にまとめて探す
       // この置き直しのあいだだけの測りの控え(候補ごとに画面を測り直さない)
-      const spotCache = {};
+      const spotCache = measured || {};
       const chipEls = box.querySelectorAll('.mh-gfx-chip');
       const more = Math.max(0, chipEls.length - 1);
       if (chipEls[0]) chipEls[0].setAttribute('data-more', more ? `ほか${more}` : '');
@@ -795,9 +795,19 @@ const GrowthFxChipsBox = ({ level, count, children }) => {
     };
     place();
     // 画面の中身は遅れて出ることがある(フレンドのタブの案内・交換所の品物)ので、出ているあいだに中身が増えたら、少しおいて置き直す
-    let tm = null;
+    let tm = null, raf = 0;
+    // 50ミリ秒待つあいだ、増えた字やボタンの上に札が乗ったまま描かれていた(遅い端末で0.1〜0.2秒・2026-12-25)。次に描く直前に1度だけ、いまの場所にかぶったかを見て、
+    //   かぶった時だけその場で置き直す(測った控えを使い回す)。どこにも空きが無い画面(mini-busy)では、毎回かぶるので見ない
+    const beforePaint = () => {
+      raf = 0;
+      const box = ref.current;
+      if (!box || /^mini-busy/.test(box.dataset.growthFxChipsTop || '') || document.querySelector('.mh-rite')) return;
+      const measured = {};
+      if (growthFxChipSpotBusy(box, measured)) place(measured);
+    };
     const mo = typeof MutationObserver === 'function' ? new MutationObserver((list) => {
       if (list.every(m => ref.current && ref.current.contains(m.target))) return;
+      if (!raf) raf = requestAnimationFrame(beforePaint);
       if (tm) return; tm = setTimeout(() => { tm = null; place(); }, 50);
     }) : null;
     if (mo && document.body) mo.observe(document.body, { childList: true, subtree: true });
@@ -805,8 +815,8 @@ const GrowthFxChipsBox = ({ level, count, children }) => {
     const onAnimEnd = (e) => { if (ref.current && ref.current.contains(e.target)) return; if (tm) return; tm = setTimeout(() => { tm = null; place(); }, 50); }; // 何度も来るので、まとめて1回
     document.addEventListener('animationend', onAnimEnd, true); document.addEventListener('transitionend', onAnimEnd, true);
     // 出ているあいだは 0.7秒ごとにも置き直す(画面を一瞬揺らす演出や、帯の字の変わり目で測りまちがえても戻す。探す順は決まっているので、画面が変わらなければ同じ所のまま)
-    const t1 = setTimeout(place, 500), t2 = setTimeout(place, 1500), iv = setInterval(place, 700);
-    return () => { clearTimeout(t1); clearTimeout(t2); clearInterval(iv); if (tm) clearTimeout(tm); if (mo) mo.disconnect(); document.removeEventListener('animationend', onAnimEnd, true); document.removeEventListener('transitionend', onAnimEnd, true); };
+    const again = () => place(), t1 = setTimeout(again, 500), t2 = setTimeout(again, 1500), iv = setInterval(again, 700);
+    return () => { clearTimeout(t1); clearTimeout(t2); clearInterval(iv); if (tm) clearTimeout(tm); if (raf) cancelAnimationFrame(raf); if (mo) mo.disconnect(); document.removeEventListener('animationend', onAnimEnd, true); document.removeEventListener('transitionend', onAnimEnd, true); };
   }, [count]);
   return <div ref={ref} className={`mh-gfx-chips mh-gfx-${level}`} data-growth-fx-chips aria-live="polite">{children}</div>;
 };

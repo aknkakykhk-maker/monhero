@@ -47,6 +47,16 @@ const CHANGELOG = [
     ],
   },
   {
+    date: "2026-12-25 08:44", type:'update', group:'other', title:'フレンドが何をしているか、絵つきで見えます', status:'new', releaseFlag:'friends', helpId:'friends',
+    assistantNotice:{ id:'update_notice_friend_now_v1', type:'content' },
+    items:[
+      'フレンドの一覧とプロフィールに、いましていることの絵が出ます。',
+      '演奏中は曲名・ジャケット・難易度、モンヒロサクセスで育成中はモンスターと年月が見えます。',
+      'バトル中はモードとWAVE、遠征中は出ているモンスターが見えます。',
+      'あなたの分も、フレンドに同じように見えます。見せたくないときは、フレンドの「追加」にある「いまの状態をフレンドに見せる」を切にしてください。',
+    ],
+  },
+  {
     date: "2026-12-25 08:15", type:'update', group:'other', title:'クリスマス特別編だけの音量を付けました', status:'new',
     items:[
       '特別編の表紙と読む画面の「音量」から、曲・効果音・環境音を別々に変えられます。',
