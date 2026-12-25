@@ -340,6 +340,9 @@ const shutMouth = (x, up = 0) => { x.scale(Z, Z); x.translate(-BOX[0], -BOX[1]);
         if (g > 0) { K.core(c, C[0], C[1], S.th * 1.25, g * 0.6, { k: 'B', r: 0.4 }); }
         if (q > 1540) { msxQuake(c, S.tx + S.rx(1560).x, S.G + 4, q - 1560, S.th * 1.7, 700); K.rocks(c, S, S.tx + S.rx(1560).x, S.G - 6, S.th, q - 1560, { n: 12, sd: 9 }); } } }] };
 
+  // ボスの「クロノキネシス」(beat-quest-foes.js)でも、同じ時計・光の輪・熱線を使う
+  Object.defineProperty(M, 'suezoParts', { value: { clock9, hoop, ray, flare, tone, CLOCK, COOL, ROSE, CYAN, CLOCK_T: ['bqsHalo', 'bqsHaloC', 'bqsClock', 'bqsHandL', 'bqsHandS', 'bqsPin', 'bqsFlareB', 'halo', 'flat'] }, configurable: true });
+
   // ラブインパクトのハート: ふっくらした厚みと、つや、下のかげ
   const LOVE = new Path2D('M180 322C36 218 14 118 62 66C108 20 166 46 180 100C194 46 252 20 298 66C346 118 324 218 180 322Z');
   T.bqsLove = [360, 340, (x) => { x.lineJoin = 'round'; x.strokeStyle = '#ff5fae'; for (const [w, a] of [[40, 0.06], [30, 0.10], [21, 0.18]]) { x.globalAlpha = a; x.lineWidth = w; x.stroke(LOVE); } x.globalAlpha = 1; x.strokeStyle = '#a3114f'; x.lineWidth = 13; x.stroke(LOVE); const g = x.createRadialGradient(124, 96, 10, 180, 168, 190); [[0, '#ffd3e6'], [0.24, '#ff86b8'], [0.58, '#fb3c86'], [1, '#c4125e']].forEach(([p, v]) => g.addColorStop(p, v)); x.fillStyle = g; x.fill(LOVE); x.save(); x.clip(LOVE);

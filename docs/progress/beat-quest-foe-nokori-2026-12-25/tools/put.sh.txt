@@ -1,0 +1,4 @@
+#!/bin/bash
+# put.sh … 作り中の行を、写しの data へ当て直す(本体 JS は組み直さない)
+cd /home/user/monhero && for f in data/bout-moves/beat-quest-foes.js data/bout-moves/beat-quest-suezo.js src/parts/39-beat-quest-bout.jsx; do git show origin/claude/beat-quest-foe-uta-yumi-20261225:monster-hero/$f > /tmp/claude-0/s/748228085330/scratchpad/site/dev/monster-hero/$f; done; python3 /tmp/claude-0/s/748228085330/scratchpad/new/patch.py /tmp/claude-0/s/748228085330/scratchpad/site/dev /tmp/claude-0/s/748228085330/scratchpad/new/rows.js && node --check /tmp/claude-0/s/748228085330/scratchpad/site/dev/monster-hero/data/bout-moves/beat-quest-foes.js
+cp /tmp/claude-0/s/748228085330/scratchpad/kit-ice.js /tmp/claude-0/s/748228085330/scratchpad/site/dev/monster-hero/data/bout-moves/beat-quest-kit.js
