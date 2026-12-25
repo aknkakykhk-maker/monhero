@@ -151,7 +151,7 @@
   const FIRE_POSES = ['turn', 'crouch', 'brace', 'ram', ...Array.from({ length: 8 }, (_, i) => `dash${i}`)], boxOf = (n) => (beatQuestPowerPic(n) || {}).box || [0, 0, 480, 440];
   for (const n of FIRE_POSES) { const t = T[`bqRun_${n}`] = []; for (const i of [0, 1]) Object.defineProperty(t, i, { get: () => Math.round(boxOf(n)[i + 2] * 0.85) }); t[2] = (x) => { const v = beatQuestPowerPic(n); if (v) { x.imageSmoothingQuality = 'high'; x.drawImage(v.im, ...v.r, 0, 0, t[0], t[1]); } }; }
   T.bqpHeat = POW('pwHeat', 96, 96); T.bqpSmoke = POW('pwSmoke0', 120, 120); T.bqpSpark = POW('pwSpark', 60, 12);
-  T.bqpCut = [440, 130, (x) => { for (const [z, col] of [[1.35, 'rgba(190,34,16,.55)'], [1.0, '#ff7a1e'], [0.70, '#ffd45e'], [0.42, '#fffbe8']]) { x.beginPath(); x.moveTo(8, 100); x.quadraticCurveTo(220, 44 - 46 * z, 432, 100); x.quadraticCurveTo(220, 44 + 22 * z, 8, 100); x.fillStyle = col; x.fill(); } }]; // 刃の跡(武器で斬る時)
+  T.bqpCut = [440, 130, (x) => beatQuestRip(x, [[8, 100], [220, 6], [434, 98]], 21, 53, BEAT_QUEST_RIP.fire)]; // 刃の跡(武器で斬る時)
   const WHOLE = [0, 0, 1, 1]; // 絵を升目に分けずに1枚で塗る(傾けた時、升目の継ぎ目に点の穴があかないように)
   // 炎1つ: 根もと (x, y)・幅 w・高さ h・傾き r(0 = 真上)。sd で、コマの進みと左右の向きをずらす。rim … 体の前にかぶせる薄い炎
   const blaze = (c, x, y, w, h, a, q, sd = 0, r = 0, rim = false) => { if (a <= 0.01 || h < 4) return; c.save(); c.a *= Math.min(1, a); c.translate(x, y); if (r) c.rotate(r); if (H(sd * 7 + 2) > 0.5) c.scale(-1, 1); c.img(rim ? `bqpRim${Math.floor((q + 4000) / 90 + sd * 2.6) % 3}` : `bqpFire${Math.floor((q + 4000) / 78 + sd * 2.6) % 6}`, -w / 2, -h * 0.94, w, h, WHOLE); c.restore(); };
@@ -205,7 +205,7 @@
         for (let i = 0; i < 3; i++) { const t = 340 + i * 80; if (q > t) { const s = spot(S, t); msxPuff(c, s[0] + d * h * 0.3, S.G + 4, q - t, h * (0.26 - 0.03 * i), d, 3); } } // 踏みとどまる足もとの砂
         if (g && q > 700) for (const s of [-1, 1]) msxPuff(c, S.tx + S.rx(q).x + s * 12, S.G + 3, q - 700, S.th * 0.34, s, 4);
         // 武器で斬る時: 炎のいちばん手前に、刃の跡と、くわえた刃(まわりに炎をまとう)
-        if (A9) { if (g && q < 400) { const u0 = msxEz(msxPr(q, 210, 190)), u1 = msxO3(q / 70), W = S.th * 2.2; if (u1 - u0 > 0.02) { c.save(); c.translate(S.tx + S.rx(q).x * 0.35, S.G - S.th * 0.5); c.rotate(d > 0 ? Math.PI * 0.66 : Math.PI * 0.34); c.scale(1, d > 0 ? 1 : -1); c.img('bqpCut', -W / 2 + W * u0, -W * 0.2, W * (u1 - u0), W * 0.295, [u0, 0, u1, 1]); c.restore(); } } runner(c, S, x, y, q, 1, '', true); } } }],
+        if (A9) { if (g && q < 400) { const u0 = msxEz(msxPr(q, 210, 190)), u1 = msxO3(q / 70), W = S.th * 2.2; if (u1 - u0 > 0.02) { c.save(); c.translate(S.tx + S.rx(q).x * 0.35, S.G - S.th * 0.5); c.rotate(d > 0 ? Math.PI * 0.66 : Math.PI * 0.34); c.scale(1, d > 0 ? 1 : -1); { const v = u1 - u0, z = 0.35 + 0.65 * Math.min(1, v * 1.6); c.img('bqpCut', -W / 2 + W * u0, -W * 0.2 + W * 0.12 * (1 - z), W * v, W * 0.295 * z, WHOLE); } /* 途中のコマでも、両端がとがったまま */ c.restore(); } } runner(c, S, x, y, q, 1, '', true); } } }],
     seArm: { all: [['kindle', 'mb-p-fire-s', -7], ['clad', 'mb-p-fire-in', -5], ['dash', 'mb-p-swing-l', -6, 0.9], ['dash', 'mb-p-fire', -6], ['hit', 'mb-p-cut-l', -1, 0.9], ['hit', 'mb-p-hit-l', -7, 0.9], ['hit', 'mb-p-fire-l', -4], ['hit', 'mb-p-boom', -9], ['land', 'mb-p-thud-l', -5]] },
     se: [['kindle', 'mb-p-fire-s', -7], ['clad', 'mb-p-fire-in', -5], ['dash', 'mb-p-swing-l', -6, 0.9], ['dash', 'mb-p-fire', -6], ['hit', 'mb-p-hit-l', -3, 0.9], ['hit', 'mb-p-fire-l', -4], ['hit', 'mb-p-boom', -8], ['land', 'mb-p-thud-l', -5]],
   };
