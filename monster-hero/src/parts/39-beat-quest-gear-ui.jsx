@@ -1521,7 +1521,7 @@ const BeatQuestGearScreen = ({ st: stRaw, story, onBack, onLap = null }) => {
     <div className="mhqg-who" data-beat-quest-gear-who>
       {party.members.map((x, i) => partyInField.includes(x) && (
         <button key={i} type="button" aria-pressed={i === slot} onClick={() => { setSlot(i); clearPick(); }}>
-          <BeatQuestFace m={x} /><span>{x.name || beatQuestMonName(x.sp)}<small className="num">Lv.{beatQuestLevelOf(x.exp, x.aw).lv}</small></span>
+          <BeatQuestFace m={x} /><span><b {...beatQuestNmFit(x.name || beatQuestMonName(x.sp))}>{x.name || beatQuestMonName(x.sp)}</b><small className="num">Lv.{beatQuestLevelOf(x.exp, x.aw).lv}</small></span>
         </button>
       ))}
     </div>
@@ -1702,7 +1702,7 @@ const BeatQuestGearScreen = ({ st: stRaw, story, onBack, onLap = null }) => {
   const storyCompare = advPick ? (
     <section ref={compareRef} className="mhqg-pick mhqg-compare" data-beat-quest-story-equip-compare aria-label="装備を見比べる">
       <div className="tools"><b>{pickSlotDef?.name}を見比べる</b><ChipButton onClick={clearPick} disabled={commitBusy}>閉じる</ChipButton></div>
-      <div className="mhqg-compare-scroll">
+      <div className="mhqg-compare-scroll" ref={beatQuestMoreRef}>
       {!storyLayout?.ok ? <p role="alert">装備の記録が読めません。記録を守るため変更できません。</p> : <>
         {candidate === undefined ? <>
           <p className="mhqg-compare-guide">今の装備：<b>{advFullName(storyCurrent)}</b></p>

@@ -602,18 +602,21 @@ const pool = async (jobs, n) => { let i = 0; await Promise.all(Array.from({ leng
   fs.writeFileSync(path.join(OUT, partial ? 'art-shown-partial.json' : 'art-shown.json'), JSON.stringify({ at: result.at, shown: [...artShown].sort(), loaded: [...artLoaded].sort() }, null, 1));
   const open = diffs.filter((d) => !d.intended);
   console.log(`撮れた ${shots}/${pairs.length}枚・${seconds}秒`);
-  missedUniq.slice(0, 6).forEach((x) => console.log(`  撮れなかった: ${x.name}(${sizeOf(x.size).name}・${x.side}) ${x.why}`));
+  // 落ちた中身の行には NG を付ける。run-checks.js は NG のある行だけを CI の記録に出すので、付けないと件数しか残らない(2026-12-26)。
+  // 記録に出るのは10行までなので、種類ごとに分け合い、最後の合計の行も入るようにする
+  const kinds = [open, missedUniq, safeNew, fit.issues, recordBad].filter((x) => x.length).length, ng = (i) => (!headOnly && i < Math.max(1, Math.floor(8 / kinds)) ? '  NG ' : '  ');
+  missedUniq.slice(0, 6).forEach((x, i) => console.log(`${ng(i)}撮れなかった: ${x.name}(${sizeOf(x.size).name}・${x.side}) ${x.why}`));
   if (missedUniq.length > 6) console.log(`  …ほか ${missedUniq.length - 6} 件(${rel(partial ? path.join(OUT, 'result-partial.json') : RESULT)})`);
-  open.slice(0, 8).forEach((d) => console.log(`  違い: ${d.name}(${d.sizeName}) ${d.sizeChanged ? '絵の大きさが違う' : `${d.rate}%`}${d.overLimit ? ` — ${d.overLimit}` : ''} → ${d.shot}`));
+  open.slice(0, 8).forEach((d, i) => console.log(`${ng(i)}違い: ${d.name}(${d.sizeName}) ${d.sizeChanged ? '絵の大きさが違う' : `${d.rate}%`}${d.overLimit ? ` — ${d.overLimit}` : ''} → ${d.shot}`));
   diffs.filter((d) => d.byFile).forEach((d) => console.log(`  意図した違い(控え): ${d.name}(${d.sizeName}) ${d.rate}% ${d.intended}`));
   [...new Set(diffs.filter((d) => d.byFile).map((d) => d.ok))].forEach((id) => console.log(`  台帳の行: ${rows.get(id)}…`));
-  recordBad.forEach((x) => console.log(`  控えの書き方: ${x}`));
+  recordBad.forEach((x, i) => console.log(`${ng(i)}控えの書き方: ${x}`));
   if (left.length) console.log(`  注意: main に残った控え ${left.length} 件は効かない(消してよい)`);
   const unused = partial ? [] : records.filter((e) => !diffs.some((d) => d.id === e.scene && d.size === e.size));
   if (unused.length) console.log(`  使われなかった控え(違いが出ていない): ${unused.map((e) => `${e.scene}/${e.size}`).join(' ')}`);
   if (open.length > 8) console.log(`  …ほか ${open.length - 8} 画面(${rel(RESULT)})`);
   const safeLine = (h) => `${h.name}(${h.sizeName})「${h.label}」が${h.edge}の切り欠きに ${h.px}px 入っている`;
-  safeNew.slice(0, 8).forEach((h) => console.log(`  切り欠き(新しく入った): ${safeLine(h)}`));
+  safeNew.slice(0, 8).forEach((h, i) => console.log(`${ng(i)}切り欠き(新しく入った): ${safeLine(h)}`));
   if (safeFixed.length) console.log(`  切り欠き(main にあって枝で直った・${safeFixed.length} 件): ${safeFixed.slice(0, 4).map((h) => `${h.name}(${h.sizeName})「${h.label}」${h.edge} ${h.px}px`).join(' / ')}`);
   if (safeOld.length) console.log(`  切り欠き(前からある・${safeOld.length} 件。直す部へ): ${safeOld.slice(0, headOnly ? 30 : 4).map(safeLine).join(' / ')}${safeOld.length > (headOnly ? 30 : 4) ? ' …' : ''}`);
   // 全部の画面を撮った回は、「部品 → 画面」の対応表が古くなっていないかも見る(合否には数えない)
@@ -626,7 +629,7 @@ const pool = async (jobs, n) => { let i = 0; await Promise.all(Array.from({ leng
     console.log(`撮り比べ: 更新履歴の中身はそろえて比べた(両方の版に枝の data/changelog.js${newArt.length ? `と新しい絵 ${newArt.length} 枚` : ''})。足した・直した ${logEntries.length} 件のうち ${fit.measured} 件を窓で開いて測った: 崩れ ${fit.issues.length} 件`);
     if (logRemoved.length) console.log(`  消した項目 ${logRemoved.length} 件(見た目には出ない): ${logRemoved.slice(0, 4).map((e) => e.title).join(' / ')}`);
     if (fit.skipped.length) console.log(`  まだ窓に出ない項目(測っていない): ${fit.skipped.slice(0, 4).join(' / ')}`);
-    fit.issues.slice(0, 8).forEach((x) => console.log(`  更新履歴の崩れ: 「${x.title}」(${x.size}) ${x.what}`));
+    fit.issues.slice(0, 8).forEach((x, i) => console.log(`${ng(i)}更新履歴の崩れ: 「${x.title}」(${x.size}) ${x.what}`));
   }
   const ok = !open.length && !missedUniq.length && !safeNew.length && !fit.issues.length && !recordBad.length;
   console.log(`${ok ? 'OK' : 'NG'}: 撮り比べ: 違い ${diffs.length} 画面${diffs.length ? `(うち意図した違い ${diffs.length - open.length})` : ''}${missedUniq.length ? `・撮れなかった ${missedUniq.length}` : ''}${fit.issues.length ? `・更新履歴の崩れ ${fit.issues.length}` : ''}${safeNew.length ? `・切り欠きに新しく入った押す物 ${safeNew.length}(直す)` : ''}`);
