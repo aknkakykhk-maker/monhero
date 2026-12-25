@@ -3,7 +3,7 @@
 //   node tools/friends/friend-jump-check.js          … 縦390・縦320・横844 を同時に
 //   SHOT_DIR=<出す所> を付けると、一覧の写真も出す
 // 見ること: ①札が出る人・出ない人(満員・見せない設定・合言葉の部屋・遠征・閉じている人) ②札が星・名前・次の行に重ならず、押せる所が44px以上
-//   ③顔を押すとその人のページ・右を押すとその遊び ④入れなかった時は、その人のページへ戻って理由を出す(もう別の画面へ移っていたら連れ戻さない。カードのスターターが無い人は飛ばない) ⑤自分が部屋にいる時は出さない・飛んでも保存は消えない
+//   ③顔を押すとその人のページ・右を押すとその遊び ④入れなかった時は、その人のページへ戻って理由を出す(もう別の画面へ移っていたら連れ戻さない。カードのスターターが無い人には「観戦」を出さない) ⑤自分が部屋にいる時は出さない・飛んでも保存は消えない
 'use strict';
 const fs = require('fs'), path = require('path'), http = require('http');
 const ROOT = path.resolve(__dirname, '../..');
@@ -161,14 +161,18 @@ const run = async (browser, port, w, h, full) => {
     await page.evaluate(() => { const real = CARD_WATCH.get; CARD_WATCH.get = () => ({ ...real(), phase: 'full' }); });
     ok('カードの観戦を離れたら、観戦をやめて、連れ戻さない', !!quit && await stay(), quit);
     await again(); await press('p-nagi'); await until(() => page.evaluate(() => !!window.__jump.join)); await until(() => has('button[aria-label="戻る"]'), 8000);
-    await page.waitForTimeout(900); await page.evaluate(() => document.querySelector('button[aria-label="戻る"]').click());
+    await page.waitForTimeout(900); await page.evaluate(() => { // ホームが出た時に、まだつなぎかけの部屋が残っている形にする
+      const t = setInterval(() => { if (!document.querySelector('.mh-home-player')) return; clearInterval(t); window.__jump.view = { status: 'connecting', members: [], room: {}, code: 'AAAA' }; }, 5);
+      document.querySelector('button[aria-label="戻る"]').click(); });
     const home = await until(() => has('.mh-home-player'), 10000);
-    await page.evaluate(() => { window.__jump.view = { status: 'connecting', full: true, members: [], room: {}, code: 'AAAA' }; });
     const out = await until(() => page.evaluate(() => window.__jump.stop > 0), 5000);
-    ok('ビートの部屋に入れないと分かった時、もうホームへ戻っていたら、連れ戻さない', !!home && !!out && await stay() && await has('.mh-home-player'), [home, out]);
+    await page.evaluate(() => { window.__jump.view = { status: 'connecting', full: true, members: [], room: {}, code: 'AAAA' }; });
+    ok('ビートの部屋につながる前にホームへ戻ったら、つなぎをやめて、連れ戻さない', !!home && !!out && await stay() && await has('.mh-home-player'), [home, out]);
     await again(); await page.evaluate(() => localStorage.removeItem('mh_card_starter_v1')); await press('p-yuzu');
     const no = await arrived('p-yuzu');
-    ok('カードのスターターが無い人は、飛ばずに、その人のページで知らせる', !!no && no.name && /スターターを受け取ると、観戦できます/.test(no.text) && await page.evaluate(() => CARD_WATCH.get().phase === 'idle' && localStorage.getItem('mh_card_starter_v1') === null), no);
+    ok('カードのスターターが無い時は、もし押せても飛ばずに、その人のページで知らせる', !!no && no.name && /スターターを受け取ると、観戦できます/.test(no.text) && await page.evaluate(() => CARD_WATCH.get().phase === 'idle' && localStorage.getItem('mh_card_starter_v1') === null), no);
+    await again(); const none = await until(() => has('[data-friend-jump="beatWatch"]'), 5000); await page.waitForTimeout(2500);
+    ok('カードのスターターが無い人には、カードの「観戦」を出さない(ほかのボタンは出る)', !!none && !(await has('[data-friend-jump="cardWatch"]')) && await has('[data-friend-row="p-yuzu"]'));
     await same('離れた後');
   }
   if (full === 2) {

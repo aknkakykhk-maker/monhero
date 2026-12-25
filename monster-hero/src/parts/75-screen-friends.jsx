@@ -69,7 +69,10 @@ function FriendPresenceShowSetting() {
 // 一覧にいるフレンドが、いま観戦・参加・訪問できるかを聞く部品(何も描かない)。そのあそびにいる人がいる時だけつなぐ。変わった時だけ onLive で渡す
 function FriendLiveProbe({ ids, beat, card, life, onLive }) {
   const [rooms, setRooms] = React.useState([]), [plays, setPlays] = React.useState([]);
-  const watching = useCardWatchLive(card), s = useAssistantLifeFriendState(), sent = React.useRef('');
+  // カードのスターターをまだ受け取っていない人は、観戦の画面へ行けないので「観戦」を出さない
+  const [starter, setStarter] = React.useState(false), cardOn = card && starter;
+  React.useEffect(() => { let alive = true; if (card) void (async () => { try { const v = await storeGet(CARD_SAVE_KEYS.starter, null); if (alive) setStarter(!!cardNormalizeStarter(v)); } catch (error) { /* 読めなければ出さない */ } })(); return () => { alive = false; }; }, [card]);
+  const watching = useCardWatchLive(cardOn), s = useAssistantLifeFriendState(), sent = React.useRef('');
   React.useEffect(() => {
     if (!beat) { setRooms([]); setPlays([]); return undefined; }
     const offs = [RHYTHM_MULTI.watchRooms('free', (list) => setRooms(Array.isArray(list) ? list : [])), RHYTHM_WATCH.listRooms((list) => setPlays(Array.isArray(list) ? list : []))];
@@ -77,7 +80,7 @@ function FriendLiveProbe({ ids, beat, card, life, onLive }) {
   }, [beat]);
   React.useEffect(() => { if (life && alfEnabled()) void (async () => { try { await ALF_STORE.load(); await alfFetchHouses(); } catch (error) { /* 家が読めなければ札を出さない */ } })(); }, [life]);
   const cards = {};
-  if (card) cardWatchLiveList(watching.seen, watching.now, new Set(ids)).filter((x) => x.friend >= 0 && x.eyes < CARD_WATCH_MAX).forEach((x) => x.p.forEach((y, side) => { if (y.bid && ids.includes(y.bid)) cards[y.bid] = { live: x, side }; }));
+  if (cardOn) cardWatchLiveList(watching.seen, watching.now, new Set(ids)).filter((x) => x.friend >= 0 && x.eyes < CARD_WATCH_MAX).forEach((x) => x.p.forEach((y, side) => { if (y.bid && ids.includes(y.bid)) cards[y.bid] = { live: x, side }; }));
   const mine = (list) => list.filter((r) => ids.includes(r.hb)).map(({ code, n, hb }) => ({ code, n, hb }));
   const next = { rooms: mine(rooms), plays: mine(plays), cards, houses: life && alfEnabled() && s.ready ? ids.filter((id) => alfVisitBlockedText(id, '', s) === null) : [], roomMax: RHYTHM_MULTI_ROOM_MAX, inBeat: !!RHYTHM_MULTI.view(), inCard: CARD_PVP.get().phase !== 'idle' };
   React.useEffect(() => {
@@ -87,7 +90,7 @@ function FriendLiveProbe({ ids, beat, card, life, onLive }) {
   return null;
 }
 // 飛んだ先で入れたかを見張る部品(何も描かない・60-app が置く)。入れなかったら、その遊びをやめて onFail(理由)。入れたら onDone
-//   ★戻すのは、飛んだ先の画面がまだ出ている時だけ。もう離れて別の遊びをしている人は連れ戻さない(つなぎかけだけ止める)。
+//   ★戻すのは、飛んだ先の画面がまだ出ている時だけ。もう離れて別の遊びをしている人は連れ戻さず、入る前のつなぎをその場でやめる。
 //   カードは、同じ CARD_TOP の中でデッキえらびなどへ移れるので、観戦の画面そのものが出ているかで見る。screen … いまの gameState
 const FRIEND_JUMP_BEAT_SCREENS = Object.freeze(['RHYTHM_MODE_SELECT', 'RHYTHM_MULTI']);
 const friendsJumpHere = (kind, screen) => (kind === 'cardWatch'
@@ -101,18 +104,22 @@ function FriendJumpGuard({ jump, screen, onDone, onFail }) {
       if (jump.kind === 'beatWatch') { const v = RHYTHM_WATCH.view(); return v && { full: v.phase === 'full', none: v.phase === 'none', in: v.phase !== 'connecting' }; }
       const v = RHYTHM_MULTI.view(); return v && { full: !!v.full, none: false, in: v.status === 'open' && v.members.filter((m) => !m.cpu).length > 1 };
     };
+    const stop = () => {
+      if (jump.kind === 'cardWatch') { CARD_WATCH.leave(); return; }
+      if (jump.kind === 'beatWatch') RHYTHM_WATCH.stop(); else RHYTHM_MULTI.leave();
+      mhBeatFriendJump('', '');
+    };
     const timer = setInterval(() => {
       const state = read();
       if (seen && !state) { clearInterval(timer); onDone(); return; } // 入る前に、自分でやめた
       seen = seen || !!state;
       const here = friendsJumpHere(jump.kind, screenRef.current), away = been && !here; been = been || here;
-      if (away && jump.kind === 'cardWatch') { clearInterval(timer); CARD_WATCH.leave(); onDone(); return; } // 観戦の画面を離れた(裏で見続けない)
+      if (away && !(jump.kind === 'beatJoin' && state && state.in)) { clearInterval(timer); if (state) stop(); onDone(); return; } // 入る前に離れた(裏でつなぎ続けない)
       const answer = friendsJumpResult(jump.kind, state, Date.now() - at);
       if (!answer) return;
       clearInterval(timer);
       if (answer === 'ok') { onDone(); return; }
-      if (jump.kind === 'cardWatch') CARD_WATCH.leave(); else if (jump.kind === 'beatWatch') RHYTHM_WATCH.stop(); else RHYTHM_MULTI.leave();
-      if (jump.kind !== 'cardWatch') mhBeatFriendJump('', '');
+      stop();
       if (here || (!been && screenRef.current === 'FRIENDS')) onFail(answer); else onDone();
     }, 400);
     return () => clearInterval(timer);

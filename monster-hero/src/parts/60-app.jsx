@@ -4672,7 +4672,7 @@ function MonsterHeroGame() {
     if (jump.kind === 'cardWatch') {
       if (!cardBattleEntryVisible || !cardPvpOpen()) return 'いまは観戦できません';
       if (CARD_PVP.get().phase !== 'idle') return '自分の対戦の部屋を出てから、観戦してください';
-      // スターターをまだ受け取っていない人は、カードの画面がスターターえらびになり、観戦の画面が出ない
+      // スターターをまだ受け取っていない人には「観戦」を出さない(75)。念のため、ここでも飛ばさない(スターターえらびが出てしまう)
       if (!cardNormalizeStarter(await storeGet(CARD_SAVE_KEYS.starter, null))) return 'MFバトルカードのスターターを受け取ると、観戦できます';
       CARD_WATCH.watch(jump.live, jump.side); CARD_PVP_BACK.request(); setFriendJump({ kind: jump.kind, id }); setCardOrigin('friends'); setGameState('CARD_TOP'); return '';
     }
