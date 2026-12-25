@@ -1529,19 +1529,19 @@ const CardPvpLobby = ({ onCupFallback = null, meIcon = null, meFrame = null, dec
           </div>
           <div className={SCREEN_PANEL_CLASS}>
             {!got && r.verify !== 'ng' && <div className="text-[12px] font-bold text-slate-300">ごほうびを確かめています…</div>}
-            {r.verify === 'ng' && <div className="text-[12px] font-bold text-slate-300">無効の試合なので、ビートPとクイック周回は入りません</div>}
+            {r.verify === 'ng' && <div className="text-[12px] font-bold text-slate-300">{jaWrap(expeditionOn() ? '無効の試合なので、ビートPは入らず、遠征にもたまりません' : '無効の試合なので、ビートPとクイック周回は入りません')}</div>}
             {got && (<>
               <div data-card-pvp-reward className="text-[13px] font-black text-amber-200">もらったビートP: {got.point}</div>
               {got.eventMult > 1 && typeof CARD_EVENT_BONUS !== 'undefined' && <div data-card-pvp-event-bonus className="mt-1 text-[12px] font-black text-emerald-200" style={JA_LABEL_STYLE}>{jaWrap(`🎄 ${CARD_EVENT_BONUS.name}のあいだは ${CARD_EVENT_BONUS.label}`)}</div>}
-              {got.short && <div className="mt-1 text-[12px] font-bold text-slate-400" style={JA_LABEL_STYLE}>{jaWrap('自分のターンを3回やる前に終わったので、ビートPとクイック周回は入りません')}</div>}
+              {got.short && <div className="mt-1 text-[12px] font-bold text-slate-400" style={JA_LABEL_STYLE}>{jaWrap(expeditionOn() ? '自分のターンを3回やる前に終わったので、ビートPは入らず、遠征にもたまりません' : '自分のターンを3回やる前に終わったので、ビートPとクイック周回は入りません')}</div>}
               {!got.short && got.loops > 0 && (
                 <div data-card-quick-loops={got.quick ? got.loops : 0} className="mt-2 rounded-xl border border-sky-300/40 bg-sky-500/10 px-2 py-1.5">
                   {got.quick
                     ? <>
-                      <div className="text-[13px] font-black text-sky-200">クイック周回 {got.loops}周ぶん</div>
-                      <div className="mt-0.5 text-[11px] font-bold text-slate-300" style={JA_WRAP_STYLE}>裏のクイック周回({(got.quick.quickDifficulty && quickDifficultySetting(got.quick.quickDifficulty)?.label) || 'AUTO設定'})が{got.loops}周ぶん進みました</div>
+                      <div className="text-[13px] font-black text-sky-200">{got.quick.expedition ? '遠征' : 'クイック周回'} {got.loops}周ぶん</div>
+                      {!got.quick.expedition && <div className="mt-0.5 text-[11px] font-bold text-slate-300" style={JA_WRAP_STYLE}>裏のクイック周回({(got.quick.quickDifficulty && quickDifficultySetting(got.quick.quickDifficulty)?.label) || 'AUTO設定'})が{got.loops}周ぶん進みました</div>}
                     </>
-                    : <div className="text-[12px] font-bold text-slate-300" style={JA_LABEL_STYLE}>{jaWrap('クイック周回をしていないときは入りません')}</div>}
+                    : <div className="text-[12px] font-bold text-slate-300" style={JA_LABEL_STYLE}>{jaWrap(expeditionOn() ? 'クイックを1度もクリアしていないので、遠征にはたまりません' : 'クイック周回をしていないときは入りません')}</div>}
                 </div>
               )}
               {point !== null && <div className="mt-1 text-[12px] font-bold text-slate-300">いまのビートP: {point}</div>}

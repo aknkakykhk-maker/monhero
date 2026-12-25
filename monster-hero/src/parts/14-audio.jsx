@@ -1315,14 +1315,17 @@ const Audio_ = (() => {
   // 特別編(79-xmas-special.jsx)を開いている間だけ渡される、曲ごとの決め { 曲のid: [大きさの上げ下げ dB, 飛ばす頭の無音 秒(無ければ共通の BGM_HEAD_SKIP_SEC)] }。null なら今までどおり
   let bgmScene = null;
   const sceneTune = track => (bgmScene && track && bgmScene[track.id]) || null;
-  const trackLevel = track => { const tune = sceneTune(track); return Math.min(1, nvBgmBase() * safeTrackGain(track) * nvScale('bgm') * (tune ? Math.pow(10, tune[0] / 20) : 1)); };
+  const sceneGain = track => { const tune = sceneTune(track); return tune ? Math.pow(10, tune[0] / 20) : 1; };
   const headSkipOf = track => sceneTune(track)?.[1] ?? BGM_HEAD_SKIP_SEC[track.id] ?? 0;
   let bgmLowering = false; // fadeToBGM・fadeOutBGM で、いまの曲を下げている途中か
-  const applyTrackGain = track => { bgmLowering = false; if (bgmGain) { try { bgmGain.gain.cancelScheduledValues(0); } catch (e) {} bgmGain.gain.value = trackLevel(track); } };
+  const applyTrackGain = track => { if (bgmGain) { try { bgmGain.gain.cancelScheduledValues(0); } catch (e) {} bgmGain.gain.value = Math.min(1, nvBgmBase() * safeTrackGain(track) * nvScale('bgm') * sceneGain(track)); } bgmLowering = false; };
   // 鳴っている曲の大きさを、なめらかに決めの大きさへ戻す
   const easeTrackGain = (track, seconds = 0.4) => {
-    bgmLowering = false;
-    try { const at = audioCtx.currentTime, v = bgmGain.gain.value; bgmGain.gain.cancelScheduledValues(at); bgmGain.gain.setValueAtTime(v, at); bgmGain.gain.linearRampToValueAtTime(trackLevel(track), at + seconds); } catch (e) { applyTrackGain(track); }
+    if (!bgmGain || !audioCtx) return;
+    const from = bgmGain.gain.value;
+    applyTrackGain(track);
+    const to = bgmGain.gain.value;
+    try { const at = audioCtx.currentTime; bgmGain.gain.cancelScheduledValues(at); bgmGain.gain.setValueAtTime(from, at); bgmGain.gain.linearRampToValueAtTime(to, at + seconds); } catch (e) { applyTrackGain(track); }
   };
   const setBgmScene = (scene) => {
     if (bgmScene === (scene || null)) return;
@@ -2372,26 +2375,26 @@ const Audio_ = (() => {
     if (!Tone) return;
     const base = nvSeBase();
     if (seBus) { try { seBus.gain.rampTo(base * nvScale('se'), 0.05); } catch (e) {} }
-    if (nvAmbBus) { try { nvAmbBus.gain.rampTo(ambLevel(), 0.05); } catch (e) {} }
+    if (nvAmbBus) { try { nvAmbBus.gain.rampTo(base * nvScale('amb') * ambUnder(), 0.05); } catch (e) {} }
     if (nvClockBus) { try { nvClockBus.gain.rampTo(base * nvScale('clock'), 0.05); } catch (e) {} }
   };
   // 曲の下に敷く環境音の大きさ(特別編だけが渡す dB。null なら今までどおり)。-20 LUFS にそろえた曲と、録音の環境音(いちばん大きい暖炉で -30 LUFS)の間を、
   //   音量の設定がどこでもこの dB 以上あける。曲と効果音は音量のカーブが違い、初期値の 30 では、そのまま敷くと環境音のほうが曲より大きくなる
   let nvAmbUnderDb = null;
-  const ambLevel = () => {
-    const base = nvSeBase() * nvScale('amb'), song = nvBgmBase() * nvScale('bgm');
-    return nvAmbUnderDb === null || !(song > 0) ? base : Math.min(base, song * Math.pow(10, (10 - nvAmbUnderDb) / 20));
+  const ambUnder = () => {
+    const song = nvBgmBase() * nvScale('bgm'), amb = nvSeBase() * nvScale('amb');
+    return nvAmbUnderDb === null || !(song > 0) || !(amb > 0) ? 1 : Math.min(1, song * Math.pow(10, (10 - nvAmbUnderDb) / 20) / amb);
   };
   const setAmbientUnder = (db) => {
     const next = Number.isFinite(db) ? db : null;
     if (nvAmbUnderDb === next) return;
     nvAmbUnderDb = next;
-    if (nvAmbBus) { try { nvAmbBus.gain.rampTo(ambLevel(), 1.2); } catch (e) {} }
+    if (nvAmbBus) { try { nvAmbBus.gain.rampTo(nvSeBase() * nvScale('amb') * ambUnder(), 1.2); } catch (e) {} }
   };
   const nvBusOf = (k) => {
     if (!Tone) return null;
     const base = nvSeBase();
-    if (k === 'amb') { if (!nvAmbBus) nvAmbBus = new Tone.Gain(ambLevel()).toDestination(); return nvAmbBus; }
+    if (k === 'amb') { if (!nvAmbBus) { nvAmbBus = new Tone.Gain(base * nvScale('amb')).toDestination(); nvAmbBus.gain.value = base * nvScale('amb') * ambUnder(); } return nvAmbBus; }
     if (!nvClockBus) nvClockBus = new Tone.Gain(base * nvScale('clock')).toDestination(); return nvClockBus;
   };
   // 事件簿の効果音の素材庫(r1126-115 追記7③・79-xmas-novel-se.jsx)の合成の音の出口。WebAudio の部品で作る音を、Tone の音の世界の口へつなぐ。

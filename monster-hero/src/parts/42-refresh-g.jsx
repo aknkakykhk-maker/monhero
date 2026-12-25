@@ -581,7 +581,7 @@ const RefreshCardMode = ({ db, deck, faces, doors, onBack, guide }) => {
     <div className="mh-scroll-pane min-h-0 flex-1 overflow-y-auto"><div className="rg-mode" style={{ '--n': Math.max(1, doors.length - 1) }}>
       {doors.map((d) => (d.key === 'assistant'
         ? <button key={d.key} type="button" {...d.attr} onClick={d.onClick} className="rg-door free"><span className="view" aria-hidden="true"><ShrunkArt src="images/home-refresh/scenes/card.webp" maxHeight={330}/></span>
-          <span className="faces" aria-hidden="true">{faces.map((x) => <ShrunkArt key={x.id} src={assistantFaceImage(x, 'normal')} maxHeight={130}/>)}</span>
+          <span className="faces" aria-hidden="true">{faces.map((x) => <ShrunkArt key={x.id} data-face-bg={x.imagePrefix} src={assistantFaceImage(x, 'normal')} maxHeight={130}/>)}</span>
           <span className="name"><b>{d.label}</b><small>{d.sub}</small></span></button>
         : <button key={d.key} type="button" {...d.attr} disabled={!!d.disabled} onClick={d.onClick} className="rg-door side">
           <span className="name"><b>{d.label}</b><small>{d.tag || d.sub}</small></span>

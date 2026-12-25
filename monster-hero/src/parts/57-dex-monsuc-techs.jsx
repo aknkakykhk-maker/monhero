@@ -122,6 +122,13 @@ function DexMonsucTechsBody({ mon, colors, techs }) {
       return { log, pos: r.pos + 1 };
     });
   };
+  // 選んだ技の絵が、端で切れずに全部見える所まで横へ送る(縦320・横画面で、右端の技が切れたままだった)
+  React.useLayoutEffect(() => {
+    const el = tilesRef.current, on = el && el.querySelector('[aria-pressed="true"]'); if (!on) return;
+    const a = el.getBoundingClientRect(), b = on.getBoundingClientRect(), pad = 8;
+    const by = b.left < a.left + pad ? b.left - a.left - pad : b.right > a.right - pad ? b.right - a.right + pad : 0;
+    if (by) el.scrollLeft += by;
+  }, [pick.id, size]);
   const goDist = (d) => { if (d === dist || !rows[d].length) return; Audio_.se.tap(); play(rows[d][0]); if (tilesRef.current) tilesRef.current.scrollLeft = 0; };
   const opt = msxFxStageOpt(), stageOn = !!opt && msxBoutOn() && live !== false;
   const [kindName, kc] = dexMonsucKind(pick), moved = msxTechMoveTxt(pick).replace(/\u200b/g, '');
