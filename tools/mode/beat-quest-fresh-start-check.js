@@ -56,6 +56,7 @@ const prep = (page, extra) => page.addInitScript(([old, ex]) => {
     page.on('pageerror', (e) => errors.push(String(e)));
     await page.route(/supabase\.co|functions\/v1/, (route) => route.fulfill({ status: 200, contentType: 'application/json', body: '[]' }));
     await prep(page, withOld);
+    await page.addInitScript(() => { window.__mhBeatQuestFull = true; }); // 全部入りの形で見る(体験版は beat-quest-release-flip-check.js)
     await page.addInitScript(seeds.eventStorySeed()); await page.addInitScript(seeds.updateNoticeSeed());
     await page.addInitScript(seeds.loginBonusDoneSeed()); await page.addInitScript(seeds.oneTimeNoticeSeed());
     await page.addInitScript(() => { sessionStorage.setItem('mh_check_seeded', '1'); });

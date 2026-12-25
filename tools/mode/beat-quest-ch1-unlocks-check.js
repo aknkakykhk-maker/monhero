@@ -4,8 +4,8 @@
 const assert = require('node:assert/strict'), fs = require('node:fs'), path = require('node:path'), vm = require('node:vm');
 const src = fs.readFileSync(path.join(__dirname, '../../monster-hero/src/parts/80-screen-rhythm-quest.jsx'), 'utf8');
 const between = (a, b) => { const i = src.indexOf(a), j = src.indexOf(b, i + 1); assert(i >= 0 && j > i, a); return src.slice(i, j); };
-let progress = null, calls = 0;
-const env = { beatQuestStoryLoad: async () => progress, BEAT_QUEST_STORE: { update: () => { calls++; return true; } } };
+let progress = null, calls = 0, trial = false; // trial … 体験版の形(進化・限界突破を閉じる)
+const env = { beatQuestTrialForm: () => trial, beatQuestStoryLoad: async () => progress, BEAT_QUEST_STORE: { update: () => { calls++; return true; } } };
 vm.createContext(env);
 vm.runInContext(between('const BEAT_QUEST_CH1_FORGE_EP', '// まとめて分解') + between('const BEAT_QUEST_CH1_COACH', 'const BeatQuestRunResult') +
   '\nObject.assign(globalThis,{beatQuestChapterForgeOpen,beatQuestChapterResultCoach,BEAT_QUEST_CH1_GROW_COACH,beatQuestEnhanceGear,beatQuestEnhanceWeapon,beatQuestEvolveGear,beatQuestEvolveWeapon,beatQuestLimitGear,beatQuestInheritGear,beatQuestRerollGear});', env);
@@ -22,8 +22,13 @@ vm.runInContext(between('const BEAT_QUEST_CH1_FORGE_EP', '// まとめて分解'
       assert.equal(calls - before, open ? 1 : 0); boundaries++;
     }
   }
+  // 体験版の形: 進化・限界突破は、全部クリアしても開かず、押す側も素材を使わない。強化・継承・作り直しは同じ話で開く
+  trial = true; progress = { cleared: Array.from({ length: 10 }, (_, i) => i + 1) };
+  for (const [mode, , fn] of ops) { const open = mode !== 'star' && mode !== 'limit', before = calls; assert.equal(env.beatQuestChapterForgeOpen(progress, mode), open, '体験版 ' + mode); assert.equal(await env['beatQuest' + fn]('主', '刻印', '素材'), open); assert.equal(calls - before, open ? 1 : 0); }
+  trial = false;
   assert.equal(env.beatQuestChapterForgeOpen({ cleared: [4] }, 'unknown'), false);
   const show = (no, x = {}, side = 'win', noGear = false, grow = null) => env.beatQuestChapterResultCoach({ over: side, run: { story: no, ended: true, firstClear: true, drop: [], got: ['plain_sword'], ...x } }, noGear, grow);
+  trial = true; for (const n of [5, 6]) assert.equal(show(n), null, '体験版は進化・限界突破の知らせを出さない'); for (const n of [1, 4, 7, 8]) assert.ok(show(n)); trial = false;
   const announcements = {1:'装備',4:'強化',5:'進化',6:'限界突破',7:'継承',8:'作り直し'};
   let notices = 0;
   for(let n=1;n<=12;n++){
