@@ -2927,6 +2927,7 @@ const BeatQuestBakedArt = ({ kind, m, size, className, style, centered, mirrored
   const before = !!beatQuestBeforeSrc(sp) && !(kind === 'body' && form === 'after');
   const beforeColors = useBeatQuestBeforeColors(m, before);
   const colors = before ? (beforeColors || []) : (m && Array.isArray(m.colors) ? m.colors : []);
+  useBeatQuestWieldSee(); // 「武器を見せる」を替えたら、出ている絵もその場で替える
   const arm = kind === 'body' && m && m.wield && typeof BEAT_QUEST_WIELD === 'object' ? BEAT_QUEST_WIELD.of(m) : null; // 戦いの間だけ、手に持った武器も同じ1枚に焼く
   const key = beatQuestArtKey(kind, sp, colors, size, before, arm);
   const waiting = before && beforeColors === undefined; // 変身前の色を読んでいる間は焼かない(染めていない色を一瞬も見せない)
