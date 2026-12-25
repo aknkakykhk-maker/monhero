@@ -275,10 +275,11 @@ def main():
     os.makedirs(OUT, exist_ok=True)
     made = {}
     for tid, rec in recipe.items():
+        if os.path.exists(os.path.join(OUT, tid + '.png')) and '--force' not in sys.argv: continue  # 玉を消した絵(tools/success/skill-icon-orb・r1223-800)を上書きしない
         im = build_one(tid, rec, techs, info, plates)
         made[tid] = im
         im.resize((SIZE, SIZE), Image.LANCZOS).quantize(colors=96, method=Image.Quantize.MEDIANCUT, dither=Image.Dither.NONE).save(os.path.join(OUT, tid + '.png'), optimize=True)
-    total = sum(os.path.getsize(os.path.join(OUT, t + '.png')) for t in recipe)
+    total = sum(os.path.getsize(os.path.join(OUT, t + '.png')) for t in recipe if os.path.exists(os.path.join(OUT, t + '.png')))
     print(f'オリジナルの技の絵: {len(made)}枚({round(total / 1024)}KB)')
     if '--sheet' in sys.argv:
         sheet(sys.argv[sys.argv.index('--sheet') + 1], recipe, techs, made, info, [a for a in sys.argv if a.startswith('--only=')])
