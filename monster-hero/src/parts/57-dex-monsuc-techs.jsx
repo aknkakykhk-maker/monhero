@@ -20,6 +20,19 @@ const dexMonsucFoe = (sp) => (sp === 'Golem' ? 'Mocchi' : 'Golem');
 const DEX_TECH_FOE_KEY = 'mh_dex_tech_foe_v1';
 const dexMonsucFoeList = (sp, seen) => dexMonsterList().filter((m) => (Array.isArray(seen) && seen.includes(m.id)) || m.id === dexMonsucFoe(sp));
 const dexMonsucFoeOf = (sp, saved, list) => (typeof saved === 'string' && list.some((m) => m.id === saved) ? saved : dexMonsucFoe(sp));
+// 会場選び(2026-12-25 社長「バトル会場もかえれるようにしたい」r1223-803)。サクセスの試合の8つから。選んだ会場は新しいキーに名前だけを残す
+//   無い・壊れている・知らない名前の時は、今までのスタジアム。保存した値は書き直さない。会場の絵は、選んだ物だけを舞台が読む(窓に並べるのは小さな絵 images/success/bout/thumb)
+const DEX_TECH_VENUE_KEY = 'mh_dex_tech_venue_v1';
+const DEX_TECH_VENUES = [['闘技場', ['debut', 'cup', 'hero', 'summit']], ['スタジアム', ['stadium', 'stadium-cup', 'stadium-hero', 'stadium-summit']]];
+const DEX_TECH_VENUE_STEP = ['デビュー戦', 'ふつうの大会', 'ヒーロー記念', 'ヒーローズファイナル'];
+const dexMonsucVenueOf = (v) => (typeof v === 'string' && Object.prototype.hasOwnProperty.call(MSX_BOUT_VENUES, v) ? v : 'stadium');
+// 大きさは本物の試合と同じ(2026-12-25 社長「実際のバトルとサイズ感あってる？」r1223-803): 試合の画面の舞台(下の段・右の段を除いた残り)と同じ寸法で描き、図鑑の舞台の幅に合わせて丸ごと縮める。
+//   縦に余る分は、上と下の空きを枠の外へ出す(大きい子の頭がボタンに重ならない割合)。測る道具: tools/monster/dex-tech-size-compare.js
+const dexMonsucView = ([w, h]) => {
+  const W = window.innerWidth, H = window.innerHeight, land = W > H, mw = Math.max(200, land ? W - (W < 700 ? 290 : 342) : W), k = Math.max(0.01, w / mw);
+  const mh = Math.max(200, Math.ceil(h / k), land ? H : H - (W < 360 ? 296 : 316));
+  const top = -Math.round((mh * k - h) * 0.55); return { w: mw, h: mh, k, top, see: [-top / k, (h - top) / k] };
+};
 // 技の名前を言葉の切れ目だけで折る(2026-12-25 社長「文字列がずれてる」: 「ブラック・チェ/イン」)。かたまりは nowrap なので、途中では絶対に折れない。
 //   切れ目は字の種類の境(msaTechNameParts)+ 長いカタカナの中の言葉の境(下の表)。技が増えて表に無い長い言葉が出たら tools/monster/dex-tech-name-check.js が止める
 const DEX_MONSUC_WORDS = Object.fromEntries('ローリン|モッチ サイコ|キネシス クロノ|キネシス ラブ|インパクト フライング|プレス コンビ|ネーション ライジング|ブースト バック|ナックル ドラゴン|パンチ ドラゴン|キック ギガ|ライトニング ファイト|クラウド コズミック|バン アストラル|レイ オーロラ|ゲート ドリル|アタック クリムゾン|ブレイク トリオ|ビーム∞ フラワー|ビーム シングル|ショット ミラージュ|シフト ソニック|ナイフ スタナー|ブリッツ フォルター|ブリッツ メテオ|ドライブ ライジング|レイヴ アサルト|レイド ダーク|ホウスト アクシズ|バレット アイス|ブレード アクア|ウェイブ アクア|ウィップ ダブル|バレッド プレゼント|キッス ドルフィン|ブロー アイス|コフィン ブラッド|ミスト クリスタル|レイン アクア|ブラスト ホワイト|ストーム クリスタル|アロー アクア|ウォール メリー|クリスマス ホワイト|エレジー グリーン|ライト ワンダー|ブレイズ メニー|ウィング メテオ|ストーム キャンディ|ボム パピヨン|バースト エターナル|アーク オーロラ|ハック コスモ|フルーツ シャドウ|レギオン ライス|シャワー ピコピコ|ハンマー 大きな|おとしもの グリン|ネーション ヴェノム|エッジ シールド|バッシュ エーテル|アイス モーニング|スター アサシン|クロウ アルカナ|フレア アサルト|アロー ブレード|ダンス バスター|ソード クリムゾン|ノヴァ ミラージュ|クロウ レクイエム|エンド デュアル|スラップ ナイト|サンダー ホーリー|ライトニング カオス|メガ|レイ エクリプス|キッス デュアル|キッス セイクリッド|レイ アビス|サンダー ツイン|ビッグ|バン ダーク|ライトニング カオス|コズミック アストラル|クロス|レイ エクリプス|ノヴァ ダイスキ|ライライ アビス|ヒール|レイド カオス|ファイト|クラウド セラフ|ハイ|キック カオス|ビッグ|バン ノヴァ|コズミック|バン ガッチョ|スラント ホリ|ゾンタル スター|バースト ピアノ|パラソル メロディ|タクト|ライト ぞうさん|ぴろぴろ ムーン|サルト|メロディー メロディ|キャンディ|ボム ドリーム|パワー メロメロ|ハート リボン|ウィング パウンド|メテオ ピンク|バースト キャンディ|レイン マリー|ランド|アーチ メロディ|タクト スウィート|パレード ブラック|ノート|ライト ベリー|スプラッシュ ナイトメア|アーク ダーク|オーロラ'.split(' ').map((x) => [x.replace(/\|/g, ''), x.split('|')]));
@@ -30,7 +43,7 @@ const DEX_MONSUC_CSS = `
 [data-dex-skill-stage] .dxm-seg{flex:none;min-width:0}[data-dex-skill-stage] .dxm-seg .mhg-seg{display:flex;width:100%}
 [data-dex-skill-stage] .dxm-seg .mhg-seg>button{padding:0 4px}
 [data-dex-skill-stage] .dxm-stage .mbx-num,[data-dex-skill-stage] .dxm-stage .mbx-band{display:none}
-[data-dex-skill-stage] .dxm-view{position:absolute;left:0;right:0}
+[data-dex-skill-stage] .dxm-view{position:absolute;left:0;transform-origin:0 0}
 [data-dex-skill-stage] .dxm-still{position:absolute;left:50%;bottom:8%;width:min(62%,260px);aspect-ratio:1;transform:translateX(-50%)}
 [data-dex-skill-stage] .dxm-still>*{width:100%;height:100%}
 .dxm-line{flex:none;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;padding:2px 2px 4px}
@@ -46,18 +59,22 @@ const DEX_MONSUC_CSS = `
 .dxm-gr b{position:relative;font-size:20px;line-height:1;font-weight:900;color:#fff6dc}.dxm-gr b.gSS,.dxm-gr b.gS{color:#fde047}.dxm-gr b.gA{color:#fb923c}.dxm-gr b.gB{color:#86efac}.dxm-gr b.gx,.dxm-gr b.gF,.dxm-gr b.gG{color:#9fb0a6}.dxm-gr sup{position:absolute;left:100%;top:-1px;font-size:12px;line-height:1}
 .dxm-learn{margin-top:6px;font-size:13px;line-height:1.35;font-weight:700;color:#fff6dc;min-height:1.35em}.dxm-learn.long{font-size:11px;line-height:17.55px;letter-spacing:-.04em}.dxm-learn i{font-style:normal;font-size:11px;color:#ffe9a0;margin-right:8px}.dxm-learn span{white-space:nowrap}
 .dxm-tiles{flex:none;display:flex;gap:4px;overflow-x:auto;overflow-y:hidden;touch-action:pan-x;overscroll-behavior:contain;margin-left:-2px;padding:4px 2px 2px 4px;min-width:0}
-/* 絵と名前は左そろえ: 列の始まりが、上の間合いのボタン・下の技の名前とそろう。4技までは間合いのボタンと同じ4つの列、5技からは次の絵がはみ出して見える幅 */
-.dxm-tiles button{flex:0 0 max(82px,calc((100% - 12px)/4));min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:5px;padding:0;border:0;background:none;color:#fff6dc;-webkit-tap-highlight-color:transparent}
-.dxm-tiles.more button{flex-basis:max(82px,calc((100% - 16px)/4.4))}
+/* 名前は絵の真ん中。列は上の間合いのボタンと同じ4つの幅なので、絵と名前の真ん中がボタンの真ん中とそろう。5技からも同じ幅のまま横に送る */
+.dxm-tiles button{flex:0 0 calc((100% - 12px)/4);min-width:0;display:flex;flex-direction:column;align-items:center;gap:5px;padding:0;border:0;background:none;color:#fff6dc;-webkit-tap-highlight-color:transparent}
 .dxm-tiles .dxm-pic{box-shadow:0 3px 0 #0a0d0c}.dxm-tiles button:active .dxm-pic{transform:translateY(2px);box-shadow:0 1px 0 #0a0d0c}
 .dxm-tiles button[aria-pressed=true] .dxm-pic{outline:3px solid #fde047}.dxm-tiles button[aria-pressed=true]{color:#fde047}
-.dxm-tiles small{width:100%;padding-right:4px;min-height:28px;font-size:10px;line-height:14px;font-weight:700;letter-spacing:-.04em;text-align:left}.dxm-tiles small.tight{padding-right:0;letter-spacing:-.08em}
+.dxm-tiles small{width:calc(100% + 4px);margin:0 -2px;min-height:28px;font-size:10px;line-height:14px;font-weight:700;letter-spacing:-.04em;text-align:center}.dxm-tiles small.tight{letter-spacing:-.08em}
 [data-dex-skill-stage] .dxm-foe{position:absolute;right:6px;top:6px;z-index:3;margin:0;transition:opacity .15s}[data-dex-skill-stage] .dxm-foe.tiny{right:2px;top:2px;height:26px;padding:0 7px}[data-dex-skill-stage] .dxm-foe.tiny::before{inset:-9px -2px}[data-dex-skill-stage] .dxm-foe.hush{opacity:0;pointer-events:none}[data-dex-skill-stage] .dxm-foe .dxm-face{width:24px;height:24px;margin-left:-3px}
 .dxm-face{flex:none;display:block;border-radius:999px;overflow:hidden;background:#0f1f1a}.dxm-face>*{width:100%;height:100%;object-fit:cover;display:block}
 .dxm-foes{display:grid;grid-template-columns:repeat(auto-fill,minmax(76px,1fr));gap:8px}
 .dxm-foes button{min-width:0;display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 0 6px;border:2px solid #a98a4e55;border-radius:12px;background:#0f1f1a;color:#fff6dc;-webkit-tap-highlight-color:transparent}
 .dxm-foes .dxm-face{width:52px;height:52px}.dxm-foes small{font-size:11px;line-height:14px;white-space:nowrap;font-weight:700;text-align:center;letter-spacing:-.04em}.dxm-foes small.long{font-size:10px}
-.dxm-foes button[aria-pressed=true]{border-color:#fde047;color:#fde047}.dxm-foes button:active{transform:translateY(2px)}
+.dxm-foes button[aria-pressed=true]{border-color:#fde047;color:#fde047}.dxm-foes button:active,.dxm-venues button:active{transform:translateY(2px)}
+.dxm-tab{margin-bottom:12px}.dxm-tab .mhg-seg{display:flex;width:100%}.dxm-vh{margin:0 0 6px;font-size:13px;font-weight:900;color:#ffe9a0}
+.dxm-venues{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:12px}
+.dxm-venues button{min-width:0;padding:0 0 6px;border:2px solid #a98a4e55;border-radius:12px;overflow:hidden;background:#0f1f1a;color:#fff6dc;-webkit-tap-highlight-color:transparent}
+.dxm-venues img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;margin-bottom:6px}.dxm-venues small{display:block;font-size:11px;line-height:14px;font-weight:700;white-space:nowrap;letter-spacing:-.04em}
+.dxm-venues button[aria-pressed=true]{border-color:#fde047;color:#fde047}
 @media(max-width:359px){.dxm-meta{letter-spacing:-.05em}.dxm-learn{letter-spacing:-.08em}.dxm-line b{font-size:16px}.dxm-name{font-size:16px}.dxm-gr{margin-top:4px;padding:6px 0 4px}.dxm-gr b{font-size:16px}.dxm-learn{margin-top:4px;font-size:11px}.dxm-learn.long{line-height:1.35;letter-spacing:-.08em}.dxm-name.long{font-size:13px}.dxm-tiles .dxm-pic{width:52px;height:52px}}
 @media(orientation:landscape) and (min-width:540px){
   [data-dex-skill-stage][data-dex-skill-seg]{grid-template-rows:auto auto minmax(0,1fr)}
@@ -68,9 +85,11 @@ const DEX_MONSUC_CSS = `
   [data-dex-skill-stage][data-dex-skill-seg=success] [data-attack-preview-stage]{grid-row:1/4}
   [data-dex-skill-stage][data-dex-skill-seg=success]>.mh-screen-head.mh-screen-head{flex-wrap:nowrap}[data-dex-skill-stage][data-dex-skill-seg=success]>.mh-screen-head.mh-screen-head>div{flex-basis:auto}
   [data-dex-skill-stage] .dxm-line{grid-column:1;grid-row:4}
+  .dxm-tiles button{flex-basis:max(76px,calc((100% - 12px)/4))}.dxm-venues{grid-template-columns:repeat(4,minmax(0,1fr))}
   .dxm-learn{font-size:11px}.dxm-learn.long{line-height:1.35}
   [data-dex-skill-stage] .dxm-side{grid-column:2;grid-row:3/5;min-height:0;margin-left:-2px;padding-left:2px;overflow-y:auto;overscroll-behavior:contain}
 }
+@media(orientation:landscape) and (min-width:540px) and (max-width:700px){.dxm-tiles button{flex-basis:80px}}
 [data-dex-monsuc-door][data-dex-monsuc-door]{display:block;width:100%;border:2px solid transparent;border-radius:12px;background:${rfStone('#3f5d52', 30, 0, RF_IRON)};box-shadow:0 0 0 1px #0a0d0c,0 3px 0 1px #1d2a25}
 .dxm-door{display:flex;align-items:center;gap:6px;width:100%;min-height:60px;padding:6px 8px;color:#fff6dc;text-align:left}
 .dxm-door>span:first-child{flex:1;min-width:0;font-size:13px;font-weight:900;line-height:1.35}.dxm-door small{display:block;font-size:11px;font-weight:700;color:#ffe9a0}
@@ -102,10 +121,13 @@ function DexMonsucTechs({ mon, colors, seen }) {
 }
 
 const dexMonsucFace = (m) => <span className="dxm-face">{m.faceIconUrl || m.iconUrl ? <img src={m.faceIconUrl || m.iconUrl} alt="" draggable={false} decoding="async"/> : <DexMonsterArt mon={m} alt=""/>}</span>;
-// 相手を選ぶ窓。押したらその子に替えて閉じる
-function DexMonsucFoeSheet({ list, value, onPick, onClose }) {
-  return <ModalSheet title="相手を選ぶ" onClose={onClose} dataProps={{ 'data-dex-foe-sheet': '' }}>
-    <div className="dxm-foes" role="group" aria-label="相手">{list.map((m) => <button type="button" key={m.id} data-dex-foe={m.id} aria-pressed={m.id === value} onClick={() => onPick(m.id)}>{dexMonsucFace(m)}<small className={[...m.name].length > 6 ? 'long' : ''}>{m.name}</small></button>)}</div>
+// 相手と会場を選ぶ窓。1つの窓で切り替える(小さい舞台にボタンを2つ置くと、大きい子の頭に重なるため)。押したらその子・その会場に替えて閉じる
+function DexMonsucSetSheet({ list, foe, venue, onFoe, onVenue, onClose }) {
+  const [tab, setTab] = useState('foe');
+  return <ModalSheet title={tab === 'foe' ? '相手を選ぶ' : '会場を選ぶ'} onClose={onClose} dataProps={{ 'data-dex-foe-sheet': '' }}>
+    <div className="dxm-tab"><SegSwitch value={tab} onChange={(id) => { Audio_.se.tap(); setTab(id); }} items={[{ id: 'foe', label: '相手', attrs: { 'data-dex-set-tab': 'foe' } }, { id: 'venue', label: '会場', attrs: { 'data-dex-set-tab': 'venue' } }]}/></div>
+    {tab === 'foe' ? <div className="dxm-foes" role="group" aria-label="相手">{list.map((m) => <button type="button" key={m.id} data-dex-foe={m.id} aria-pressed={m.id === foe} onClick={() => onFoe(m.id)}>{dexMonsucFace(m)}<small className={[...m.name].length > 6 ? 'long' : ''}>{m.name}</small></button>)}</div>
+      : DEX_TECH_VENUES.map(([kind, ids]) => <React.Fragment key={kind}><h3 className="dxm-vh">{kind}</h3><div className="dxm-venues" role="group" aria-label={kind}>{ids.map((id, i) => <button type="button" key={id} data-dex-venue={id} aria-pressed={id === venue} onClick={() => onVenue(id)}><img src={`${MSX_BOUT_ART.imageDir}/thumb/${id}.webp`} alt="" draggable={false} decoding="async"/><small>{DEX_TECH_VENUE_STEP[i]}</small></button>)}</div></React.Fragment>)}
   </ModalSheet>;
 }
 
@@ -119,10 +141,11 @@ function DexMonsucTechsBody({ mon, colors, techs, seen }) {
   const [run, setRun] = useState(() => ({ pos: 0, log: standLog(dist) }));
   const [live, setLive] = useState(null);
   // 相手。保存を読み終わるまで(saved が undefined の間)は舞台を作らない(作ってすぐ作り直さない)
-  const foes = useMemo(() => dexMonsucFoeList(sp, seen), [sp, seen]), [saved, setSaved] = useState(undefined), [foeOpen, setFoeOpen] = useState(false), foe = dexMonsucFoeOf(sp, saved, foes);
-  useEffect(() => { let on = true; storeGet(DEX_TECH_FOE_KEY, null).then((v) => { if (on) setSaved((o) => (o === undefined ? v : o)); }).catch(() => { if (on) setSaved((o) => (o === undefined ? null : o)); }); return () => { on = false; }; }, []);
-  const pickFoe = (id) => {
-    Audio_.se.tap(); setFoeOpen(false); setSaved(id); storeSet(DEX_TECH_FOE_KEY, id); if (id === foe) return;
+  const foes = useMemo(() => dexMonsucFoeList(sp, seen), [sp, seen]), [saved, setSaved] = useState(undefined), [foeOpen, setFoeOpen] = useState(false), foe = dexMonsucFoeOf(sp, saved, foes), [venueRaw, setVenueRaw] = useState(undefined), venue = dexMonsucVenueOf(venueRaw);
+  useEffect(() => { let on = true; storeGet(DEX_TECH_FOE_KEY, null).then((v) => { if (on) setSaved((o) => (o === undefined ? v : o)); }).catch(() => { if (on) setSaved((o) => (o === undefined ? null : o)); }); storeGet(DEX_TECH_VENUE_KEY, null).then((v) => { if (on) setVenueRaw((o) => (o === undefined ? v : o)); }).catch(() => { if (on) setVenueRaw((o) => (o === undefined ? null : o)); }); return () => { on = false; }; }, []);
+  const pickFoe = (id) => { Audio_.se.tap(); setFoeOpen(false); setSaved(id); storeSet(DEX_TECH_FOE_KEY, id); if (id !== foe) remake(); };
+  const pickVenue = (id) => { Audio_.se.tap(); setFoeOpen(false); setVenueRaw(id); storeSet(DEX_TECH_VENUE_KEY, id); if (id !== venue) remake(); };
+  const remake = () => {
     clearTimeout(timer.current); setLive('swap'); setRun({ pos: 0, log: standLog(dist) }); // 技の途中で替えても、立っている所から。舞台は key で丸ごと作り直す(一度閉じた描画面は使い回せない)
   };
   const box = useRef(null), timer = useRef(0), tilesRef = useRef(null); const [size, setSize] = useState([0, 0]);
@@ -138,7 +161,7 @@ function DexMonsucTechsBody({ mon, colors, techs, seen }) {
     const mk = monsucMotionKind(sp, msaTechInfo(log, e)), fx = msaFxOf(log, e, false, 1);
     return { e: { ...e, motionKind: mk }, fx, hitMs: fx.pre + msaMotionMs(mk).hit, total: Math.round(msaStepMs(e, teams.A, false, log, 1, monsucMotionKind)), tier: msaDmgTier(e.dmg, 1000, e, fx) || 1 };
   };
-  const crop = size[1] > 0 && size[1] < 300 ? Math.round((300 - size[1]) * 0.75) : 0; // 低い舞台は、上の空きを枠の外へ出して2体を大きく見せる
+  const view = dexMonsucView(size);
   const tiny = size[0] < 300 && size[1] < 220; // 縦320の低い舞台: 相手のボタンは字だけにして、大きい子の頭に重ねない
   const now = infoOf(run.log, run.log[run.pos] || run.log[0]);
   // 1行の長さが過ぎたら次の行へ。最後の行(立つ)で止まる
@@ -165,22 +188,22 @@ function DexMonsucTechsBody({ mon, colors, techs, seen }) {
     if (by) el.scrollLeft += by;
   }, [pick.id, size]);
   const goDist = (d) => { if (d === dist || !rows[d].length) return; Audio_.se.tap(); play(rows[d][0]); if (tilesRef.current) tilesRef.current.scrollLeft = 0; };
-  const opt = msxFxStageOpt(), stageOn = !!opt && msxBoutOn() && live !== false && saved !== undefined, foeMon = foes.find((m) => m.id === foe);
+  const opt = msxFxStageOpt(), stageOn = !!opt && msxBoutOn() && live !== false && saved !== undefined && venueRaw !== undefined, foeMon = foes.find((m) => m.id === foe);
   const learn = dexMonsucLearn(pick, techs), [kindName, kc] = dexMonsucKind(pick), moved = msxTechMoveTxt(pick).replace(/\u200b/g, '');
   const g = (k) => { const v = msaTechGrade(k, pick[k]); return <b className={`g${v === '−' ? 'x' : v}`}><MsaGradeTxt k={k} v={pick[k]}/></b>; };
   return <>
     <div ref={box} data-attack-preview-stage className="dxm-stage" data-dex-monsuc-stage={live === true ? 'live' : stageOn ? 'wait' : 'still'}>
-      {stageOn && <div className="dxm-view" style={{ top: -Math.round(crop * 0.72), height: size[1] + crop }}><MsxBoutStage key={foe} venue="stadium" log={run.log} frames={frames} pos={run.pos} teams={teams} e={now.e} fx={now.fx} hitMs={now.hitMs} total={now.total} tier={now.tier} w={size[0]} h={size[1] + crop} light={opt.light} shake={opt.shake} sound crowd={false} view onLive={setLive}/></div>}
+      {stageOn && <div className="dxm-view" style={{ top: view.top, width: view.w, height: view.h, transform: `scale(${view.k})` }}><MsxBoutStage key={`${foe}|${venue}`} venue={venue} log={run.log} frames={frames} pos={run.pos} teams={teams} e={now.e} fx={now.fx} hitMs={now.hitMs} total={now.total} tier={now.tier} w={view.w} h={view.h} light={opt.light} shake={opt.shake} sound crowd={false} view={view.see} onLive={setLive}/></div>}
       {/* 舞台が出ている時だけ。技が出ている間は消して、飛び上がる子や大きい技に重ねない */}
-      {live === true && foeMon && <ChipButton className={`dxm-foe${tiny ? ' tiny' : ''}${now.e.ev === 'tech' ? ' hush' : ''}`} data-dex-foe-open aria-haspopup="dialog" aria-label={`相手を選ぶ(いまは${foeMon.name})`} icon={tiny ? null : dexMonsucFace(foeMon)} onClick={() => { Audio_.se.tap(); setFoeOpen(true); }}>相手</ChipButton>}
-      {foeOpen && <DexMonsucFoeSheet list={foes} value={foe} onPick={pickFoe} onClose={() => { Audio_.se.tap(); setFoeOpen(false); }}/>}
+      {live === true && foeMon && <ChipButton className={`dxm-foe${tiny ? ' tiny' : ''}${now.e.ev === 'tech' ? ' hush' : ''}`} data-dex-foe-open aria-haspopup="dialog" aria-label={`相手と会場を選ぶ(いまは${foeMon.name})`} icon={tiny ? null : dexMonsucFace(foeMon)} onClick={() => { Audio_.se.tap(); setFoeOpen(true); }}>相手・会場</ChipButton>}
+      {foeOpen && <DexMonsucSetSheet list={foes} foe={foe} venue={venue} onFoe={pickFoe} onVenue={pickVenue} onClose={() => { Audio_.se.tap(); setFoeOpen(false); }}/>}
       {live !== true && live !== 'swap' && <div className="dxm-still">{mon.imgUrl ? dexMonsterArtImage(mon, mon.name, false, colors, null, false) : <DexMonsterArt mon={mon} alt={mon.name}/>}</div>}
     </div>
     <div className="dxm-line" role="group" aria-label="間合い">
       {DEX_MONSUC_DIST.map(([n, c], d) => <button type="button" key={n} data-dex-monsuc-dist={d} aria-pressed={d === dist} disabled={!rows[d].length} style={{ '--dc': c }} onClick={() => goDist(d)}><b>{n}</b><small>{rows[d].length}技</small></button>)}
     </div>
     <div className="dxm-side">
-      <div ref={tilesRef} className={`dxm-tiles mh-scroll${rows[dist].length > 4 ? ' more' : ''}`} role="group" aria-label={`${MSA_DC_DIST[dist]}の技`}>
+      <div ref={tilesRef} className="dxm-tiles mh-scroll" role="group" aria-label={`${MSA_DC_DIST[dist]}の技`}>
         {rows[dist].map((t) => <button type="button" key={t.id} data-dex-monsuc-tech={t.id} aria-pressed={t.id === pick.id} style={{ '--kc': dexMonsucKind(t)[1] }} onClick={() => { Audio_.se.tap(); play(t); }}>
           <span className="dxm-pic"><MsxSkillArt t={t} uid="dexl"/></span><small className={dexMonsucNameParts(t.name).some((x) => [...x].length > 7) || [...t.name].length > 11 ? 'tight' : ''}>{dexMonsucNm(t.name)}</small></button>)}
       </div>

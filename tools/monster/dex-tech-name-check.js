@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // 図鑑の技の画面(モンヒロサクセス)で、全部の子・全部の技の名前が言葉の途中で折れないか(2026-12-25 社長「文字列がずれてる」=「ブラック・チェ/イン」)。
 //   node tools/monster/dex-tech-name-check.js      (約40秒。幅 320・375・390・430・440・横568・横844 を同時に測る)
-//   見る物: ①列の名前・下の名前・覚え方が枠からはみ出さない ②名前がかたまりの途中で2行に分かれない ③下の説明の位置が、技を替えても動かない ④列の始まりが間合いのボタンとそろう
+//   見る物: ①列の名前・下の名前・覚え方が枠からはみ出さない ②名前がかたまりの途中で2行に分かれない ③下の説明の位置が、技を替えても動かない ④名前は絵の真ん中・縦画面では絵と名前の真ん中が、上の間合いのボタン4つの真ん中とそろう(2026-12-25 窓口。左そろえから変更)
 //   iPhone の字は検査機より幅が広い事があるので、字を 8% 広げても同じ事を見る。長いカタカナ(8字から)が切れ目なしで残っていたら、DEX_MONSUC_WORDS に足す
 'use strict'; const path = require('path'), ROOT = process.env.MH_ROOT || path.resolve(__dirname, '../..'), lib = require('../battle/lib/tactics-battle-page');
 let failed = 0; const check = (name, ok, detail = '') => { console.log(`${ok ? 'OK' : 'NG'}: ${name}${detail ? ` — ${detail}` : ''}`); if (!ok) failed++; };
@@ -20,17 +20,17 @@ let failed = 0; const check = (name, ok, detail = '') => { console.log(`${ok ? '
           flush(() => q('.dxm-seg button').find((b) => b.textContent.includes('サクセス')).click()); await until(() => q('[data-dex-monsuc-tech]').length);
           for (const x of [0, 1]) { if (x) document.head.append(wide); else wide.remove();
             const tops = new Map(), tag = x ? '字8%増し ' : '';
-            for (const d of q('[data-dex-monsuc-dist]')) { if (d.disabled) continue; flush(() => d.click()); const box = q('.dxm-tiles')[0].getBoundingClientRect(), first = q('.dxm-tiles .dxm-pic')[0].getBoundingClientRect(), nm = q('.dxm-name')[0].getBoundingClientRect(); if (Math.abs(first.left - nm.left) > 1) out.line.push(`${sp} ${Math.round(first.left - nm.left)}px`);
+            for (const d of q('[data-dex-monsuc-dist]')) { if (d.disabled) continue; flush(() => d.click()); const box = q('.dxm-tiles')[0].getBoundingClientRect(), mid = (e) => { const c = e.getBoundingClientRect(); return (c.left + c.right) / 2; }, bs = q('[data-dex-monsuc-dist]'); q('[data-dex-monsuc-tech]').forEach((b, i) => { const p = mid(b.querySelector('.dxm-pic')), g = document.createRange(); g.selectNodeContents(b.querySelector('small')); for (const c of g.getClientRects()) if (c.width && Math.min(...[...g.getClientRects()].map((z) => z.left)) + Math.max(...[...g.getClientRects()].map((z) => z.right)) - 2 * p > 4) { out.line.push(`${tag}${sp} 名前 ${b.textContent}`); break; } if (innerHeight > innerWidth && i < 4 && Math.abs(p - mid(bs[i])) > 1) out.line.push(`${sp} ${i + 1}番目 ${(p - mid(bs[i])).toFixed(1)}px`); });
               for (const b of q('[data-dex-monsuc-tech]')) { if (!x) out.n++; flush(() => b.click());
-                for (const [s, lim] of [[b.querySelector('small'), b.getBoundingClientRect().right + 0.5], [q('.dxm-name')[0], Math.min(q('.dxm-head>b')[0].getBoundingClientRect().left, innerWidth)]]) { const t = `${tag}${sp} ${s.textContent}`, ws = [...s.querySelectorAll('.dxm-w')]; if (ws.map((e) => e.textContent).join('') !== s.textContent) out.cut.push(`${t} かたまりの外に字がある`);
-                  for (const e of ws) { const rg = document.createRange(); rg.selectNodeContents(e); if (new Set([...rg.getClientRects()].map((c) => Math.round(c.top))).size > 1) out.cut.push(t); if (e.getBoundingClientRect().right > lim) out.over.push(t); if (!x && /^[ァ-ヿ]{8,}/.test(e.textContent)) out.long.push(`${sp} ${e.textContent}`); } }
+                for (const [s, lim] of [[b.querySelector('small'), b.getBoundingClientRect().right + 2.5], [q('.dxm-name')[0], Math.min(q('.dxm-head>b')[0].getBoundingClientRect().left, innerWidth)]]) { const t = `${tag}${sp} ${s.textContent}`, ws = [...s.querySelectorAll('.dxm-w')]; if (ws.map((e) => e.textContent).join('') !== s.textContent) out.cut.push(`${t} かたまりの外に字がある`);
+                  for (const e of ws) { const rg = document.createRange(); rg.selectNodeContents(e); if (new Set([...rg.getClientRects()].map((c) => Math.round(c.top))).size > 1) out.cut.push(t); if (e.getBoundingClientRect().right > lim || (s.tagName === 'SMALL' && e.getBoundingClientRect().left < b.getBoundingClientRect().left - 2.5)) out.over.push(t); if (!x && /^[ァ-ヿ]{8,}/.test(e.textContent)) out.long.push(`${sp} ${e.textContent}`); } }
                 const c = q('.dxm-card')[0].getBoundingClientRect(); const y = Math.round(c.top); if (!tops.has(y)) tops.set(y, b.textContent); if ([...q('.dxm-learn span')].some((e) => e.getBoundingClientRect().right > innerWidth)) out.over.push(`${tag}${sp} 覚え方 ${b.textContent}`); if (box.right > innerWidth) out.over.push(`${sp} 列`); } }
             if (tops.size > 1) out.jump.push(`${tag}${sp} ${[...tops].map(([y, t]) => `${y}(${t})`).join('→')}`); }
           wide.remove(); }
         if (q('[data-dex-foe-open]').length) out.over.push('舞台が出ないのに相手のボタンがある');
         return out; });
       const say = (l) => [...new Set(l)].slice(0, 6).join(' / ');
-      check(`${w}×${h}: ${r.n}技の名前が、言葉の途中で折れない`, r.n > 300 && !r.cut.length, say(r.cut)); check(`${w}×${h}: 名前・覚え方が枠からはみ出さない`, !r.over.length, say(r.over)); check(`${w}×${h}: 技を替えても、下の説明の位置が動かない`, !r.jump.length, say(r.jump)); check(`${w}×${h}: 技の絵の列の始まりが、下の技の名前とそろう`, !r.line.length, say(r.line));
+      check(`${w}×${h}: ${r.n}技の名前が、言葉の途中で折れない`, r.n > 300 && !r.cut.length, say(r.cut)); check(`${w}×${h}: 名前・覚え方が枠からはみ出さない`, !r.over.length, say(r.over)); check(`${w}×${h}: 技を替えても、下の説明の位置が動かない`, !r.jump.length, say(r.jump)); check(`${w}×${h}: 名前が絵の真ん中、絵が間合いのボタンの真ん中とそろう`, !r.line.length, say(r.line));
       if (!i) check('8字からのカタカナに、切れ目がある(無ければ DEX_MONSUC_WORDS に足す)', !r.long.length, say(r.long));
     }));
     check('エラーが出ない', errors.length === 0, errors.slice(0, 2).join(' / '));

@@ -1,0 +1,9 @@
+#!/usr/bin/env node
+// 図鑑の「会場を選ぶ」に並べる小さな絵(images/success/bout/thumb/<会場>.webp・320×180)を、試合の会場の絵(MsxBoutScene)から焼く(2026-12-25 r1223-803)
+//   node tools/monster/dex-venue-thumbs.js        会場の絵を替えたら打ち直す
+'use strict';const fs=require('fs'),path=require('path'),ROOT=path.resolve(__dirname,'../..'),lib=require('../battle/lib/tactics-battle-page'),OUT=path.join(ROOT,'monster-hero/images/success/bout/thumb');
+/* global React, ReactDOM, MsxBoutScene, MSX_BOUT_VENUES */
+(async()=>{const P=9100+process.pid%800;await lib.serve(ROOT,P);const br=await lib.loadPlaywright().chromium.launch({executablePath:'/opt/pw-browsers/chromium'}),pg=await br.newPage({viewport:{width:700,height:700}});await pg.route(/supabase\.co|cdnjs|googleapis/,r=>r.abort());await pg.goto(`http://localhost:${P}/monster-hero/index.html`,{waitUntil:'domcontentloaded'});await pg.waitForFunction(()=>typeof MsxBoutScene==='function'&&typeof ReactDOM==='object',null,{timeout:90000});
+fs.mkdirSync(OUT,{recursive:true});await pg.evaluate(()=>{document.querySelector('#root').style.display='none';for(const id of Object.keys(MSX_BOUT_VENUES)){const h=document.createElement('div');h.id=`v-${id}`;h.style.cssText='position:fixed;left:0;top:0;width:640px;height:640px';document.body.append(h);ReactDOM.createRoot(h).render(React.createElement(MsxBoutScene,{venue:id,still:true}));}});await pg.waitForTimeout(6000);
+const L=await pg.evaluate(()=>Object.keys(MSX_BOUT_VENUES).map(id=>{const c=document.querySelector(`#v-${id} canvas`),k=document.createElement('canvas');k.width=320;k.height=180;const w=c.width,h=w*9/16;k.getContext('2d').drawImage(c,0,c.height*0.3,w,h,0,0,320,180);return[id,k.toDataURL('image/webp',0.9)];}));
+for(const[id,u]of L){const b=Buffer.from(u.split(',')[1],'base64');fs.writeFileSync(path.join(OUT,`${id}.webp`),b);console.log(id,b.length);}await br.close();process.exit(0)})().catch(e=>{console.error(e);process.exit(1)});
