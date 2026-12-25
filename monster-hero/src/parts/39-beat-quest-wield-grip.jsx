@@ -23,10 +23,11 @@ const BEAT_QUEST_GRIP_KIDS = {
     how: 'tongue', box: [282, 261, 596, 775], iw: 1159, hw: 0.05, size: 0.92, T: [578, 682], lip: [[372, 640], [372, 640], [400, 657], [440, 672], [490, 682], [540, 687], [580, 688], [620, 687], [670, 682], [720, 671], [756, 656], [784, 640]], C: [226, 858], foot: 1034, wide: 160, thin: 56, crease: 0.45,
     c: { base: [540, 730], hi: [540, 730], lo: [470, 690], ln: [400, 660] },
     // しっぽ(下の1本足)で持つ時: 足を体から抜き、同じ付け根から地面をはって柄に巻く
-    tail: { how: 'tail', T: [580, 772], C: [262, 915], wide: 172, mid: 114, thin: 110, foot0: [580, 941], /* 元の絵の足先の、段のまん中 */ crease: 0, c: { base: [560, 905], hi: [560, 950], lo: [521, 880], ln: [518, 900] }, arm: [[494, 812], [500, 822], [540, 829], [580, 831.5], [620, 829], [660, 822], [668, 812], [668, 1046], [494, 1046]] },
+    tail: { how: 'tail', T: [580, 772], C: [262, 915], wide: 172, mid: 114, thin: 110, crease: 0, c: { base: [560, 905], hi: [560, 950], lo: [521, 880], ln: [518, 900] }, arm: [[494, 812], [500, 822], [540, 829], [580, 831.5], [620, 829], [660, 822], [668, 812], [668, 1046], [494, 1046]] },
   },
 };
 const beatQuestGripKid = (sp, form) => { const K = BEAT_QUEST_GRIP_KIDS[sp]; const F = beatQuestGripForm(sp, form); return K.tail && F.tail ? { ...K, ...K.tail } : K.paw && F.how === 'wear' ? { ...K, ...K.paw } : K.how === 'hand' && beatQuestGripBoth(F) ? { ...K, two: true } : K; }; // その武器を持つ所の表
+const BEAT_QUEST_GRIP_HOOK = 1; // しっぽの先の形
 const beatQuestGripBoth = (F) => F.how === 'both' || F.how === 'wear';
 const beatQuestGripCuts = (K) => K.how === 'hand' || K.how === 'tail'; // 体の一部を抜いて、動かした形に替える持ち方
 const beatQuestGripWide = (K, v) => K.how === 'tail' ? K.thin + (K.mid - K.thin) * (1 - beatQuestGripEase((v - 0.62) / 0.38)) + (K.wide - K.mid) * Math.max(0, 1 - v / 0.5) ** 2 : K.thin + (K.wide - K.thin) * (1 - Math.max(0, Math.min(1, v))) ** 1.7; // 舌・しっぽの太さ(付け根 → 巻く所)
@@ -116,15 +117,26 @@ const beatQuestGripParts = (im, sp, form, W0, k, key = '') => {
     if (K.how === 'tongue') lay('bed', 440, 690, 280, 66, (x) => { x.beginPath(); x.moveTo(466, 694); x.lineTo(692, 694); x.quadraticCurveTo(704, 722, 672, 738); x.quadraticCurveTo(628, 751.5, 580, 751.5); x.quadraticCurveTo(528, 751.5, 486, 738); x.quadraticCurveTo(456, 722, 466, 694); x.closePath(); x.fillStyle = beatQuestGripMix(cl, cl, 0); x.fill(); }); // 口の中に描いてある舌の先を、奥の色で平らにする(のびた舌と2枚に見えないように)
     if (K.how === 'tongue') lay('lip', 366, 636, 424, 60, (x) => { beatQuestGripLine(x, K.lip.slice(1), true); x.clip(); pic(x); }); // 上くちびる。舌の付け根の上へ重ね、口の中から出ているように見せる
     if (K.how === 'tail') {
-      // しっぽは、柄の後ろを通って向こう側で折り返し、元の絵の足先(段のある丸い形)で柄を手前からつかむ(社長 r1223-671「先端小さくない？」)
-      const [fu, fv] = K.foot0, off = F0.off == null ? 15 : F0.off, xF = off, yN = r - 2, h = w / 2; L.x0 = -off;
-      for (const n of ['coilF', 'coilR']) lay(n, -110, -130, 220, 220, (x) => { // R … 前へ向けた時(弧の内側のかげが、お尻の側へ来る)
-        x.lineJoin = x.lineCap = 'round'; const fold = () => { x.moveTo(-off - h, yN - 10); x.bezierCurveTo(-off - h + 4, r + 27, xF + h - 6, r + 31, xF + h - 1, yN - 8); };
-        x.beginPath(); fold(); x.lineTo(xF + h - 14, yN - 8); x.lineTo(xF + h - 30, yN - 15); x.lineTo(-off - h, yN - 15); x.closePath(); const g = x.createLinearGradient(0, r - 4, 0, r + 24); g.addColorStop(0, C.base); g.addColorStop(0.45, C.base); g.addColorStop(1, C.lo); x.fillStyle = g; x.fill();
-        x.save(); x.clip(); if (n === 'coilF') { x.globalAlpha = 0.85; x.fillStyle = C.hi; x.beginPath(); x.moveTo(-off - h * 0.67, yN - 15); x.lineTo(-off - h * 0.67, yN - 4); x.quadraticCurveTo(-off - h * 0.6, yN + 9, -off - h * 0.37, yN + 12); x.lineTo(-off - h * 0.37, yN - 15); x.closePath(); x.fill(); } else { x.fillStyle = C.lo; x.beginPath(); x.moveTo(-off - h, yN - 15); x.lineTo(-off - h * 0.66, yN - 15); x.bezierCurveTo(-off - h * 0.66, yN, -off - h * 0.5, yN + 12, -off, r + 14); x.lineTo(-off, r + 60); x.lineTo(-off - h, r + 60); x.closePath(); x.fill(); } x.restore();
-        x.beginPath(); x.moveTo(-off - h, yN - 15); x.lineTo(-off - h, yN - 10); x.bezierCurveTo(-off - h + 4, r + 27, xF + h - 6, r + 31, xF + h - 1, yN - 8); x.strokeStyle = C.ln; x.lineWidth = lw; x.stroke();
-        x.translate(xF, yN); x.scale(1, -1); x.translate(-fu, -fv); x.beginPath(); x.moveTo(fu - 59, fv + 6); x.quadraticCurveTo(fu, fv - 15, fu + 59, fv + 6); x.lineTo(fu + 62, fv + 110); x.lineTo(fu - 62, fv + 110); x.closePath(); x.clip(); pic(x);
-      });
+      // しっぽは、向こう側で丸く折り返し、そのままの太さで続いて、先がふつうの丸で終わる(社長 r1223-675「しっぽの先端はふつうのまるにして」)
+      //   hook 1 … 柄の後ろを通り、先が柄の手前にかぶさる / 2 … 柄の手前を通り、先が柄の後ろから横へ出る
+      const two = (F0.hook || BEAT_QUEST_GRIP_HOOK) === 2, off = two ? 27 : F0.off == null ? 16 : F0.off, h = w / 2, yN = r - 12, yT = two ? -r - 30 : -r - 6, X = 2 * h + 2; L.x0 = -off; L.hook = two ? 2 : 1;
+      const outer = (x) => { x.moveTo(-off - h, yN - 4); x.lineTo(-off - h, yN); x.bezierCurveTo(-off - h, r + 26, off + h, r + 34, off + h, yN - 12); x.lineTo(off + h, yT); x.bezierCurveTo(off + h, yT - h * 1.32, off - h, yT - h * 1.32, off - h, yT); }, piece = (sd) => (x) => { // sd … かげの側(1 = 武器の先の側)
+        x.lineJoin = x.lineCap = 'round'; const all = () => { x.beginPath(); outer(x); x.lineTo(off - h, yN - 4); x.closePath(); }; all(); x.fillStyle = C.base; x.fill(); x.save(); x.clip();
+        // かげ: 同じ形を少しずらした外側。しっぽのかげの帯(ふちから3分の1)と同じ幅で、先の丸までなめらかに細くなる
+        shade(x, sd); const hx = off - sd * h * 0.52; x.globalAlpha = 0.85; x.strokeStyle = C.hi; x.lineWidth = h * 0.3; if (!two) { x.beginPath(); x.moveTo(hx, r - 6); x.lineTo(hx, yT + 4); x.quadraticCurveTo(hx, yT - h * 0.3, hx + sd * h * 0.2, yT - h * 0.52); x.stroke(); if (sd > 0) { x.lineCap = 'butt'; x.beginPath(); x.moveTo(-off - h * 0.52, yN - 5); x.lineTo(-off - h * 0.52, yN - 3); x.stroke(); x.beginPath(); x.arc(-off - h * 0.52, yN - 3, h * 0.15, 0, Math.PI); x.fillStyle = C.hi; x.fill(); } } x.restore();
+        x.strokeStyle = C.ln; x.lineWidth = lw; x.beginPath(); outer(x); if (!two) { x.lineTo(off - h, r - 30); x.quadraticCurveTo(off - h, r - 12, off - h - 3, r - 4); } x.stroke();
+      }, shade = (x, sd) => { // 外側のふちに沿うかげ
+        x.beginPath(); x.rect(-150, -170, 300, 340); x.save(); x.translate(-sd * h * 0.34, h * 0.1);
+        if (sd > 0) { x.moveTo(-off - h - X, yN - 60); x.lineTo(-off - h - X, r + 90); x.lineTo(off + h * 0.2, r + 90); outer(x); x.lineTo(off - h - X, yT); x.lineTo(off - h - X, yN - 4); }
+        else { outer(x); x.quadraticCurveTo(off - h, yT + 26, off - h * 1.38, r - 16); x.lineTo(off - h * 1.38, r - 70); x.lineTo(-off - h, r - 70); }
+        x.closePath(); x.restore(); x.fillStyle = C.lo; x.fill('evenodd');
+      }, front = (sd) => (x) => { // 2 の時: 柄の手前を通る帯の、折り返しの手前側
+        const t = -off + h, y0 = yN - 17; x.lineJoin = x.lineCap = 'round'; x.save(); x.beginPath(); outer(x); x.lineTo(off - h, yN - 4); x.closePath(); x.clip(); const body = () => { x.beginPath(); x.moveTo(-off - h, y0); x.lineTo(t, y0); x.lineTo(t, r - 8); x.quadraticCurveTo(t, r + 6, t - 12, r + 40); x.lineTo(-off - h - 20, r + 40); x.lineTo(-off - h - 20, y0); x.closePath(); }; body(); x.fillStyle = C.base; x.fill(); x.save(); x.clip();
+        if (sd > 0) { x.fillStyle = C.lo; x.beginPath(); x.moveTo(t, y0); x.lineTo(t - h * 0.34, y0); x.quadraticCurveTo(t - h * 0.34, r - 6, t - 8, r + 16); x.lineTo(t + 4, r + 16); x.closePath(); x.fill(); } else { x.save(); x.beginPath(); x.rect(-150, -170, 150 - off - h * 0.3, 340); x.clip(); shade(x, sd); x.restore(); }
+        const hx = -off - sd * h * 0.52; x.globalAlpha = 0.85; x.strokeStyle = C.hi; x.lineWidth = h * 0.3; x.beginPath(); x.moveTo(hx, y0 - 20); x.lineTo(hx, r - 8); x.stroke(); x.restore();
+        x.strokeStyle = C.ln; x.lineWidth = lw; x.beginPath(); x.moveTo(t, y0); x.lineTo(t, r - 8); x.quadraticCurveTo(t, r + 4, t - 5, r + 12); x.stroke(); x.restore(); x.beginPath(); x.rect(-150, -170, 150 + t - 5, 340); x.clip(); x.strokeStyle = C.ln; x.lineWidth = lw; x.beginPath(); x.moveTo(-off - h, yN - 6); x.lineTo(-off - h, yN); x.bezierCurveTo(-off - h, r + 26, off + h, r + 34, off + h, yN - 12); x.stroke();
+      };
+      for (const [n, sd] of [['coilF', 1], ['coilR', -1]]) { lay(n, -120, -150, 240, 240, piece(sd)); if (two) lay(n.replace('coil', 'fold'), -120, -150, 240, 240, front(sd)); }
     } else {
     lay('coilB', -100, -80, 200, 160, (x) => band(x, PI, PI * 2, { fill: dk, side: 1 }));
     // F … かげが先の側・R … かげがお尻の側(巻く向きを返した時)
@@ -132,7 +144,7 @@ const beatQuestGripParts = (im, sp, form, W0, k, key = '') => {
     }
   }
   // 握った所・巻いた所のすぐ外に、薄い影を武器へ落とす
-  const on = L.fist || L.coilF; if (on) { const x = W.cv.getContext('2d'), m = beatQuestWieldCv(on.cv.width, on.cv.height, (y) => { y.drawImage(on.cv, 0, 0); y.globalCompositeOperation = 'source-in'; y.fillStyle = '#1c0a14'; y.fillRect(0, 0, on.cv.width, on.cv.height); }); x.save(); x.globalCompositeOperation = 'source-atop'; x.globalAlpha = 0.13; for (const d of [2, 5, 8]) for (const e of [-1, 1]) x.drawImage(m, W.gx + (on.x + e * d) * k, W.gy + on.y * k); x.restore(); m.width = 1; }
+  const on = L.fist || (L.hook === 2 ? null : L.coilF); if (on) { const x = W.cv.getContext('2d'), m = beatQuestWieldCv(on.cv.width, on.cv.height, (y) => { y.drawImage(on.cv, 0, 0); y.globalCompositeOperation = 'source-in'; y.fillStyle = '#1c0a14'; y.fillRect(0, 0, on.cv.width, on.cv.height); }); x.save(); x.globalCompositeOperation = 'source-atop'; x.globalAlpha = 0.13; for (const d of [2, 5, 8]) for (const e of [-1, 1]) x.drawImage(m, W.gx + (on.x + e * d) * k, W.gy + on.y * k); x.restore(); m.width = 1; }
   // 鞭: 振る時は、輪をほどいた縄を先へのばす(縄の色は鞭の絵から)
   if (form === 'whip') { const D = W.cv.getContext('2d').getImageData(0, 0, W.cv.width, W.cv.height).data, n = [0, 0, 0, 0]; for (let y = 0; y < W.cv.height; y += 2) for (let x = Math.round(W.cv.width * 0.5); x < W.cv.width; x += 2) { const i = (y * W.cv.width + x) * 4; if (D[i + 3] > 200) { n[3]++; for (let j = 0; j < 3; j++) n[j] += D[i + j]; } } const c = n.slice(0, 3).map((q) => q / (n[3] || 1)), hi = beatQuestGripMix(c, wh, 0.3), lo = beatQuestGripMix(c, [30, 14, 8], 0.62), cut = Math.min(W.cv.width, W.gx + Math.round(W.cv.width * 0.17)); L.len = (cut - W.gx) / k - 6;
     L.grip = { cv: beatQuestWieldCv(cut, W.cv.height, (x) => { x.drawImage(W.cv, 0, 0); x.globalCompositeOperation = 'destination-in'; x.fillRect(0, W.gy - T * k, cut, T * 2 * k); }), x: -W.gx / k, y: -W.gy / k, w: cut / k, h: W.cv.height / k };
@@ -169,7 +181,7 @@ const beatQuestGripDraw = (c, sp, L, key, o, body) => {
   else {
     // 舌・しっぽ: 付け根から柄まで、曲がりが1回だけの大きな弧(社長 r1223-663「もっとなめらかな曲線に」)。柄には直角に着き、そのまま巻く帯へ続く
     const C0 = o.C || K.C, G = [C0[0] + (o.x || 0), C0[1] + (o.y || 0)], C = Math.cos(o.w * rad), S = Math.sin(o.w * rad), to = (x, y) => [G[0] - (x * C - y * S), G[1] + x * S + y * C], E = to(L.x0, (K.how === 'tail' ? L.r - 17 : -L.r) * fy), d = ((k) => { const X = S * fy - C * k, Y = C * fy + S * k, n = Math.hypot(X, Y); return [X / n, Y / n]; })(fy < 0 && K.how === 'tail' ? 0.32 : 0) /* 前へ向けた時は、少しななめに着けて、先がかぎの形に曲がらないようにする */, D = Math.hypot(E[0] - K.T[0], E[1] - K.T[1]), q = Math.min(D * 0.5, 210), lean = Math.max(-0.7, Math.min(0.7, (E[0] - K.T[0]) / 900)), P = beatQuestGripArc(K.T, [K.T[0] + lean * D * 0.4, K.T[1] + Math.min(D * 0.42, 190, Math.max(70, (E[1] - K.T[1]) * 0.8)) + 120 * Math.max(0, -d[1])], [E[0] - d[0] * q, E[1] - d[1] * q], [E[0] + d[0] * 5, E[1] + d[1] * 5]);
-    if (K.how !== 'tail') body(); c.save(); c.translate(G[0], G[1]); c.scale(-1, 1); c.rotate(o.w * rad); c.scale(1, fy); put('coilB'); c.restore(); const edges = beatQuestGripEdges(P, (v) => beatQuestGripWide(K, v), [-C, S]), arc = () => c.tongue(edges, K, L); const f = fy < 0 ? 'coilR' : 'coilF'; if (K.how === 'tail') { arc(); body(); held(G, '', f)(); } else { const end = held(G, '', f); put('bed'); arc(); put('lip'); end(); }
+    if (K.how !== 'tail') body(); c.save(); c.translate(G[0], G[1]); c.scale(-1, 1); c.rotate(o.w * rad); c.scale(1, fy); put('coilB'); c.restore(); const edges = beatQuestGripEdges(P, (v) => beatQuestGripWide(K, v), [-C, S]), arc = () => c.tongue(edges, K, L); const f = fy < 0 ? 'coilR' : 'coilF'; if (K.how === 'tail') { if (L.hook === 2) { held(G, f, '')(); arc(); body(); c.save(); c.translate(G[0], G[1]); c.scale(-1, 1); c.rotate(o.w * rad); c.scale(1, fy); put(f.replace('coil', 'fold')); c.restore(); } else { arc(); body(); held(G, '', f)(); } } else { const end = held(G, '', f); put('bed'); arc(); put('lip'); end(); }
   }
 };
 // 帯の両ふち。先の方では、切り口を柄の向きにそろえて、巻く帯とぴったりつなぐ(axis = 柄の先の向き)
@@ -229,7 +241,7 @@ const BEAT_QUEST_GRIP = {
     const K = beatQuestGripKid(A.sp, A.form), [bx, by, bw, bh] = K.box, [l, a, r, b] = t.box, W = (r - l) * iw, H = (b - a) * ih, k = t.h / H, L = this.parts(stand, wim, A, k), o = beatQuestGripBake(stand, A.sp, A.form, L, k), n = K.how;
     if (beatQuestGripCuts(K)) { const q = beatQuestGripBody(stand, A.sp, k, A.form), x = t.im.getContext('2d'); x.clearRect(0, 0, t.w, t.h); x.drawImage(q, -l * iw * k, -a * ih * k); q.width = 1; }
     const G = n === 'hand' ? K.S : n === 'mouth' ? K.M : n === 'paw' ? K.at[0] : K.T; f.arm = { sp: A.sp, form: A.form, grip: true, q: null, k: `${f.key}w`, x: (bx + o.x * bw - l * iw) / W, y: (by + o.y * bh - a * ih) / H, w: o.w * bw / W, h: o.h * bh / H, gx: (G[0] - l * iw) / W, gy: (G[1] - a * ih) / H }; list.push([f.arm.k, o.cv]);
-    if (A.act) { if (L.C) L.tg = { cv: beatQuestWieldCv(460 * k, 84 * k, (x) => { x.scale(k, k); x.translate(0, 42); beatQuestGripTube(x, Array.from({ length: 21 }, (_, i) => [i * 23, 0]), () => 78, L.C, { even: true, both: true, open: true, from: K.how === 'tail' ? 0 : 0.2, side: 1, shade: 0.34, lw: 4.6, crease: K.crease && true, h0: 0, h1: 1, hw: 0.15 }); }) }; const p = {}; for (const [m, v] of Object.entries(L)) if (v && v.cv) { p[m] = { x: v.x, y: v.y, w: v.w, h: v.h }; list.push([`${f.key}q${m}`, v.cv]); } f.arm.act = { L: { ...p, form: A.form, x0: L.x0, r: L.r, len: L.len }, ox: -l * iw / W, oy: -a * ih / H, sx: 1 / W, sy: 1 / H }; f.arm.live = (c, x, y, w, h) => { c.save(); c.translate(x + w / 2, y + h); const on = this.act(c, f, w, h); c.restore(); return on; }; }
+    if (A.act) { if (L.C) L.tg = { cv: beatQuestWieldCv(460 * k, 84 * k, (x) => { x.scale(k, k); x.translate(0, 42); beatQuestGripTube(x, Array.from({ length: 21 }, (_, i) => [i * 23, 0]), () => 78, L.C, { even: true, both: true, open: true, from: K.how === 'tail' ? 0 : 0.2, side: 1, shade: 0.34, lw: 4.6, crease: K.crease && true, h0: 0, h1: 1, hw: 0.15 }); }) }; const p = {}; for (const [m, v] of Object.entries(L)) if (v && v.cv) { p[m] = { x: v.x, y: v.y, w: v.w, h: v.h }; list.push([`${f.key}q${m}`, v.cv]); } f.arm.act = { L: { ...p, form: A.form, x0: L.x0, r: L.r, hook: L.hook, len: L.len }, ox: -l * iw / W, oy: -a * ih / H, sx: 1 / W, sy: 1 / H }; f.arm.live = (c, x, y, w, h) => { c.save(); c.translate(x + w / 2, y + h); const on = this.act(c, f, w, h); c.restore(); return on; }; }
   },
   act(c, f, w, h) {
     const A = f.arm, S = A.act, u = 1.06 + A.q / 1000; if (!S || A.q == null || u < 0.36 || u > 1.96) return false; const key = (n) => `${f.key}q${n}`;
