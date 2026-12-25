@@ -24,7 +24,8 @@ const PANDORA = 'bgm-pandora-boss.mp3';
 const MONSTER_HERO = 'bgm-monster-hero-theme.mp3';
 const MONSTER_HERO_ALT = 'bgm-monster-hero-theme-alt.mp3';
 // タイトル画面の初めの曲(2026-12-26 r1223-892 で -Another- から替えた)
-const TITLE_DEFAULT = 'bgm-heroes-horizon.mp3';
+// タイトルで流す時だけ軽い版(r1223-918)。試聴は元の音(TITLE_ORIGINAL)で鳴る
+const TITLE_DEFAULT = 'bgm-heroes-horizon-title.mp3', TITLE_ORIGINAL = 'bgm-heroes-horizon.mp3';
 const results = [];
 const check = (name, ok, detail = '') => { results.push(ok); console.log(`  ${ok ? 'OK' : 'NG'}  ${name}${detail ? ' — ' + detail : ''}`); };
 
@@ -123,7 +124,7 @@ const clickByText = (page, text) => page.evaluate((t) => {
   await page.addInitScript(INSTRUMENT);
 
   // 音声ファイルが実際に配信されているか(オリジナル・いちかの両方)
-  for (const f of ['bgm-title-theme.mp3', MONSTER_HERO, MONSTER_HERO_ALT, TITLE_DEFAULT, 'bgm-title.mp3', 'bgm-battle.mp3', ...ICHIKA, PANDORA]) {
+  for (const f of ['bgm-title-theme.mp3', MONSTER_HERO, MONSTER_HERO_ALT, TITLE_DEFAULT, TITLE_ORIGINAL, 'bgm-title.mp3', 'bgm-battle.mp3', ...ICHIKA, PANDORA]) {
     const res = await page.request.head(AUDIO_BASE + f).catch(() => null);
     check(`audio/${f} が配信されている`, !!res && res.ok(), res ? `HTTP ${res.status()}` : '取得できず');
   }
@@ -252,10 +253,9 @@ const clickByText = (page, text) => page.evaluate((t) => {
   };
 
   const previews = [];
-  // タイトルの既定曲(melo_heroes_horizon)は、直後のセクション④で「試聴を止めるとタイトルの
-  // 既定曲へ戻る」ことを確かめるため、ここでは試聴しない(試聴した曲がタイトルの
-  // 既定曲と同じだと、戻ったのか止めずに鳴り続けているだけなのか区別が付かなくなる)
-  for (const [trackId, file] of [['ichika_home', ICHIKA[0]], ['ichika_battle', ICHIKA[1]], ['ichika_boss', ICHIKA[2]], ['ichika_clear', ICHIKA[3]], ['monster_hero_theme', MONSTER_HERO], ['monster_hero_theme_alt', MONSTER_HERO_ALT], ['pandora_boss', PANDORA]]) {
+  // タイトルの既定曲(melo_heroes_horizon)の試聴は、軽い版でなく元の音で鳴る。直後のセクション④(試聴を止めるとタイトルの曲へ戻る)と
+  // 区別が付くよう、最後に試聴する曲にはしない
+  for (const [trackId, file] of [['ichika_home', ICHIKA[0]], ['ichika_battle', ICHIKA[1]], ['ichika_boss', ICHIKA[2]], ['ichika_clear', ICHIKA[3]], ['monster_hero_theme', MONSTER_HERO], ['monster_hero_theme_alt', MONSTER_HERO_ALT], ['melo_heroes_horizon', TITLE_ORIGINAL], ['pandora_boss', PANDORA]]) {
     previews.push(await previewOnce(trackId, file));
     await preview(false); // 停止して次へ
     await page.waitForTimeout(700);

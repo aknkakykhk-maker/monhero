@@ -229,6 +229,7 @@ const Audio_ = (() => {
     "audio/bgm-gourmet-race-dx.mp3": "cb6d19e5ff52",
     "audio/bgm-grievous-lady.mp3": "28bfeda8d534",
     "audio/bgm-haruka.mp3": "7a7164dbf152",
+    "audio/bgm-heroes-horizon-title.mp3": "0ebf852d27dd",
     "audio/bgm-home-2.mp3": "71bf51ba1f71",
     "audio/bgm-home-ichika.mp3": "29295336d1af",
     "audio/bgm-hopes-and-dreams-short.mp3": "a88b77ee4973",
