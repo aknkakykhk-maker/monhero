@@ -145,4 +145,17 @@ const homeBadgeCounts = (page) => page.evaluate(() => {
   return out;
 });
 
-module.exports = { MIME, STORY_IDS, INTRO_KEYS, seed, toHome, finishTalk, homeFacesProblems, homeDockProblems, waitFaces, homeBadgeCounts };
+// HOME の「助手ライフ」を押して家を開く。おしゃべりの帯が出ていると押せないので、先に帯を閉じる。
+//   もう開いていたら押さない(2026-12-25): 混んだ台では、押せて家が開いた後に click が時間切れを返す。前はそこで、家の下に隠れたボタンを押し直して止まっていた。
+//   家が開いたかは画面の印で見るので、押しても開かない時は今までどおり5回で落ちる
+const pressLife = async (page) => {
+  const opened = async () => (await page.locator('[data-assistant-life-screen]').count()) > 0;
+  for (let i = 0; i < 5 && !(await opened()); i++) {
+    const pc = page.locator('[data-assistant-peer-close]');
+    if (await pc.count()) await pc.first().click({ timeout: 2000 }).catch(() => {});
+    try { await page.locator('[data-home-assistant-life]').click({ timeout: 4000 }); break; }
+    catch (e) { if (await opened()) break; if (i === 4) throw e; await page.waitForTimeout(800); }
+  }
+};
+
+module.exports = { MIME, STORY_IDS, INTRO_KEYS, seed, toHome, finishTalk, homeFacesProblems, homeDockProblems, waitFaces, homeBadgeCounts, pressLife };
