@@ -2274,7 +2274,9 @@ const BEAT_QUEST_MAP_CSS = `
 .mhbq-map .mhbq-train-compact label{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:800}
 .mhbq-map .mhbq-train-compact select{flex:1;min-width:0;min-height:44px;padding:0 6px;color:#fff5d9;background:#453d30;border:1px solid #c9bb96;border-radius:5px;font-size:13px}
 .mhbq-map .mhbq-train-compact>[data-beat-quest-map-go]{flex-shrink:0}
-@media(max-width:340px){.mhbq-map .mh-screen-head [data-screen-title]{font-size:14px;letter-spacing:-.4px}.mhbq-map:has(.mhbq-train-compact) .mhbq-map-area{min-height:150px!important}}
+@media(max-width:340px){.mhbq-map .mh-screen-head [data-screen-title]{font-size:14px;letter-spacing:-.4px}.mhbq-map:has(.mhbq-train-compact) .mhbq-map-area{min-height:150px!important}
+/* 修行の場を選んでいる間は、章の終わりの帯をしまう(話を選べば出る)。地図が低くなって、相棒が場所の札に重なるため */
+.mhbq-map:not(.mhbq-wide) .mhbq-train-compact>:is(.mhbq-map-cont,[data-beat-quest-trial-end]){display:none}}
 .mhbq-map .mhbq-train-compact .face.spot{width:44px;height:44px;flex-basis:44px}
 .mhbq-map-card .row{display:flex;align-items:center;gap:12px;min-width:0}
 .mhbq-map-card .room{flex-shrink:0;width:100%;justify-content:center;text-align:center;white-space:nowrap}
