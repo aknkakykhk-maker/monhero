@@ -19,7 +19,7 @@
 
   // ---- 体当たり: 地面を2度かいて砂をけり、頭を下げてまっすぐ走り、おでこからぶつかる。敵は後ろへ転がっていく。光は当たりの一瞬だけ、主役は体の重さと土煙 ----
   M['bq:Tiger・体当たり'] = {
-    len: 1080, stop: 110, hy: 0.45, pw: 3, ht: 'blow', num: [0, 1], m: [0], brief: true, lag: 810, run: 'Tiger', poses: ['dash', 'crouch', 'ram', 'brace'], sheets: ['hit'], marks: { dig: [-600, -430], dash: -310, land: 560 },
+    len: 1080, stop: 110, hy: 0.45, pw: 3, ht: 'blow', num: [0, 1], m: [0], bqNum: [0.85, 0.36], brief: true, lag: 810, run: 'Tiger', poses: ['dash', 'crouch', 'ram', 'brace'], sheets: ['hit'], marks: { dig: [-600, -430], dash: -310, land: 560 },
     k: '-760 | -661 w1.10 h.88 | -660 a0 l | -240 d-.2 | 0 x1 i | 300 x.95 | 819 x0 | 820 a1 w1.08 h.90 l | 920 w1 h1 | 1080',
     rx: '-10 | 0 | 14 d.05 r.12 w.80 h1.06 l | 80 d.26 y.05 r.24 w.92 | 260 d.52 y.34 r.20 s.5 o | 480 d.66 y.08 r0 s.95 | 540 d.68 y0 s1 w1.14 h.82 i | 640 d.70 y.05 | 730 d.70 y0 w1.05 h.95 | 960 d.4 | 1080 d0', cam: '-760 x.12 d.2 y.05 | -240 x.22 d.12 y.02 | 0 x.24 d.75 y.05 i | 110 x.26 d.78 y.05 | 420 x.04 d.95 y.08 | 1000 x0 d.5 y0',
     p: [{ t: [...poses('dash', 'crouch', 'ram', 'brace'), ...need('star', 'ring', 'dust', 'rock')],
@@ -193,7 +193,7 @@
   M['bq:Tiger・冷気弾'] = {
     len: 1120, far: 1, stop: 100, hy: 0.55, pw: 3, ht: 'blow', num: [0, 1], m: [0], brief: true, lag: 560, run: 'Tiger', poses: ['crouch', 'roar'], sheets: ['starB', 'glassB'], marks: { gather: -660, shot: -210, thaw: 480 },
     k: '-760 | -701 w1.10 h.88 | -700 a0 l | 559 a0 | 560 a1 w1.06 h.92 l | 660 w1 h1 | 1120',
-    rx: '-10 | 0 | 12 d.05 r.14 w.86 h1.04 l | 100 d.08 r.16 | 240 d.16 r.10 | 470 d.16 r.10 | 480 d.16 r.06 w1.06 | 620 d.22 y.12 r.12 o | 740 d.22 y0 r0 w1.06 h.94 | 1000 d0', cam: '-760 x.14 d.12 y.10 | -240 x.24 d.10 y.10 | 0 x.14 d.62 y.12 i | 420 x.16 d.68 y.12 | 1000 x0 d.5 y0',
+    rx: '-10 | 0 | 12 d.05 r.14 w.86 h1.04 l | 100 d.08 r.16 | 240 d.16 r.10 | 470 d.16 r.10 | 480 d.16 r.06 w1.06 | 620 d.22 y.12 r.12 o | 740 d.22 y0 r0 w1.06 h.94 | 1000 d0', cam: '-760 x.14 d.12 y.10 | -240 x.24 d.10 y.10 | 0 x.10 d.62 y.12 i | 420 x.10 d.66 y.12 | 1000 x0 d.5 y0',
     p: [{ t: ['bqtIce', ...poses('crouch', 'roar'), ...need('starB', 'ringB', 'shard', 'crack')],
       ball: (S, q) => { const A = mouth(S, 0.30), B = [S.tx - S.d * S.tw * 0.35, S.G - S.th * 0.55], u = msxPr(q, -210, 210); return [msxLp(A[0], B[0], u), msxLp(A[1], B[1], u) - Math.sin(Math.PI * u) * S.ah * 0.08]; },
       b: (c, S, q) => { const ms = msOf(S, q), Z = S.th; dim(c, S, 0.5 * msxEnv(q, -600, 560, 280, 260), '#081a36'); if (S.res === 'evade' || ms < 0) return; star(c, S.tx, S.G - Z * 0.52, Z * 1.15, ms, { k: 'B', n: 7 }); if (ms > 60) pic(c, 'bkCrack2', S.tx, S.G - Z * 0.52, Z * 1.5, Z * 1.5, (1 - msxPr(ms, 200, 200)) * 0.9, 0.4); },

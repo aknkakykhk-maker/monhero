@@ -161,7 +161,8 @@ const BEAT_QUEST_BOUT = (() => {
     warm(b) {
       if (!b || !b.foe || typeof msxFxLoadMoves !== 'function') return; const all = [...b.members, b.foe], names = [], own = [];
       const foeSrc = beatQuestFoeImg(b.foe); b.members.forEach((me) => { if (ALL_PLAYER_MONSTERS[me.sp]) beatQuestBoutGeos({ me, foe: b.foe, foeSrc }); }); msxFxLoadImg(beatQuestBoutBg(b));
-      all.forEach((m) => (m.techs || []).forEach((id) => { const t = beatQuestShownTech(b, m, id), v = t && beatQuestBoutMoveOf(m.sp, t.name, m === b.foe, m.look); if (v) { const w = beatQuestBoutLoad(v).then(() => { const row = m === b.foe ? null : msxFxMoveOf(v[0], v[1]); if (row && row.prep) row.prep(m); }); if (beatQuestBoutOwnFile(v)) own.push(w); names.push(`${MSX_FX_FAMILY[v[0]]}/${v[1]}`); } }));
+      all.forEach((m) => (m.techs || []).forEach((id) => { const t = beatQuestShownTech(b, m, id), v = t && beatQuestBoutMoveOf(m.sp, t.name, m === b.foe, m.look); if (v) { const w = beatQuestBoutLoad(v).then(() => { const row = m === b.foe ? null : msxFxMoveOf(v[0], v[1]); if (row && row.run) beatQuestRunPics(m, row.poses); else if (row && row.prep) row.prep(m); }); /* 体の絵は、ここで1枚ずつ先に焼いておく(技を出す時に焼くと、遅い端末で場面が間に合わない) */ if (beatQuestBoutOwnFile(v)) own.push(w); names.push(`${MSX_FX_FAMILY[v[0]]}/${v[1]}`); } }));
+      b.members.forEach((m) => Object.keys(m.wt || {}).forEach((id) => { const t = beatQuestTechById(m.sp, id, m), v = t && beatQuestBoutMoveOf(m.sp, t.name, false, m.look); if (v) beatQuestBoutLoad(v).then(() => { const row = msxFxMoveOf(v[0], v[1]); if (row && row.run) beatQuestRunPics(m, row.poses); }); })); // 武器の技も、体を焼く物(炎撃など)は先に
       beatQuestFoeHitLoad(); Promise.all([msxFxLoadFile('beat-quest-foes'), ...own]).then(() => beatQuestFoeOwnSeLoad(names)); MonsucBoutSe.open(names, true); // 鳴らすのは技と守りの音だけ
     },
     // 1つの技に要る音 / どの技でも使う守りの音(ファイルの名前)。39-beat-quest-fx-se.jsx の beatQuestSePlayKeep が使う
