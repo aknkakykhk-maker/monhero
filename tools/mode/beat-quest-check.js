@@ -165,7 +165,7 @@ ok('育てたマスモン(mh_masu_mons)は読むだけ(storeGet だけ・storeSe
   ok('ランキング: 週はサーバが決める(月曜4:00 JST)・上限と回数の制限がある', /date_trunc\('week', \(now\(\) at time zone 'Asia\/Tokyo'\) - interval '4 hours'\)/.test(sql) && /over_cap/.test(sql) && /'busy'/.test(sql));
   const sb = read('monster-hero/src/parts/26-supabase.jsx');
   ok('ランキング: 書く関数は検査のブラウザから本物へ届かない一覧に入っている', /SB_WRITE_RPCS[\s\S]*'beat_quest_rank_put'/.test(sb));
-  ok('ランキング: 公開の印で送る(印が偽なら送らない形のまま)', /const beatQuestRankOn = \(\) => typeof BEAT_QUEST_RELEASE !== 'undefined' && BEAT_QUEST_RELEASE === true;/.test(screen) && /if \(!beatQuestRankOn\(\)\) return \{ ok: false, reason: 'off' \};/.test(screen) && Q.BEAT_QUEST_RELEASE === false);
+  ok('ランキング: 公開の印で送る(印が偽なら送らない形のまま)', /const beatQuestRankOn = \(\) => !\(typeof BEAT_QUEST_TRIAL !== 'undefined' && BEAT_QUEST_TRIAL\) && typeof BEAT_QUEST_RELEASE !== 'undefined' && BEAT_QUEST_RELEASE === true;/.test(screen) && /if \(!beatQuestRankOn\(\)\) return \{ ok: false, reason: 'off' \};/.test(screen) && Q.BEAT_QUEST_RELEASE === false);
   ok('ランキング: 送るのはランキング用の記録(新しいキー)を更新したときだけ', /if \(st\.last && st\.last\.rankNew && st\.battle && st\.battle\.over/.test(screen) && /const BEAT_QUEST_RANK_KEY = 'mh_beat_quest_rank_v1';/.test(screen));
   // 指摘3: 段・敵・週は始めたときに固定し、終わりに照合する。決まった段(HARD)だけ
   // 2026-12-13 r1213-001 追記14 案A: どの段も1つの表・点は段の倍率つき(HARD ×1)

@@ -59,7 +59,7 @@ const beatQuestFarmRarity = (kind, no) => {
 };
 const beatQuestFarmPick = (w, rnd) => { let r = rnd(); for (const k of ['N', 'U', 'R', 'L']) { r -= w[k]; if (r < 0) return k; } return w.L ? 'L' : w.R ? 'R' : 'U'; };
 // その場所で出る種類。spot … 修行の場の id / no … 話の番号
-const beatQuestFarmForms = (spot, no) => { const k = spot ? BEAT_QUEST_FARM_SPOTS[spot] : BEAT_QUEST_FARM_EPS[no]; return k ? BEAT_QUEST_FARM_SETS[k] : Object.values(BEAT_QUEST_FARM_SETS).flat(); };
+const beatQuestFarmForms = (spot, no) => { const k = spot ? BEAT_QUEST_FARM_SPOTS[spot] : BEAT_QUEST_FARM_EPS[no]; return (k ? BEAT_QUEST_FARM_SETS[k] : Object.values(BEAT_QUEST_FARM_SETS).flat()).filter(beatQuestTrialFormOk); }; // 体験版は、使える子のいない種類を出さない
 // 落ちる武器1本ぶんのくじ(種類・レア度・装備ランク)。usable … 隊のだれかが使える種類。10回に7回は、その中から選ぶ(r1223-449)
 const beatQuestFarmArm = ({ kind, spot = '', no = 1, chapter = 1, owned = [], usable = null }, rnd = Math.random) => {
   const all = beatQuestFarmForms(spot, no), fit = usable ? all.filter((f) => usable.includes(f)) : all, forms = fit.length && fit.length < all.length && rnd() < BEAT_QUEST_ARM_USABLE_RATE ? fit : all, have = new Set(owned), fresh = forms.filter((f) => !have.has(f)), pool = fresh.length && rnd() < 0.5 ? fresh : forms, form = pool[Math.floor(rnd() * pool.length) % pool.length], rarity = beatQuestFarmPick(beatQuestFarmRarity(kind, no), rnd);

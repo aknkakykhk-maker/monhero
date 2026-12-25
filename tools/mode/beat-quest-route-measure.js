@@ -162,7 +162,7 @@ const screenOf = () => {
   page.on('requestfinished', async (r) => { const u = r.url(); if (!/\.(m4a|mp3|png|jpg|webp)(\?|$)/.test(u)) return; let size = 0; try { const rs = await r.response(); size = Number((rs && rs.headers()['content-length']) || 0) || (await r.sizes()).responseBodySize; } catch (e) {} loads.push({ t: sec(), u: u.replace(/^https?:\/\/[^/]+\/monster-hero\//, ''), kb: Math.round(size / 1024) }); });
   // --seed N … 測るブラウザの中だけ Math.random を決まった種から出す(2つの版で同じ敵・同じ曲の戦いにして比べる・夜の比べ)
   const SEED = Number(opt('--seed', '0')) || 0;
-  if (SEED) await page.addInitScript((seed) => { let a = seed >>> 0; Math.random = () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }, SEED);
+  await page.addInitScript(() => { window.__mhBeatQuestFull = true; }); if (SEED) await page.addInitScript((seed) => { let a = seed >>> 0; Math.random = () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }, SEED);
   await page.addInitScript(INIT);
   // お話の既読の共通の種(手で書いた種のあとに入れる。新しいお話が増えても HOME で先に流れない・tools/boot/quiet-boot-seed-coverage-check.js ④)
   await page.addInitScript(eventStorySeed());
