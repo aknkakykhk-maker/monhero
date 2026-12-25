@@ -1,0 +1,7 @@
+#!/bin/bash
+# cc.sh SETS "長さ しなり"… : 並べて焼く
+Q=$1; shift; i=0; for l in "$@"; do set -- $l; i=$((i+1)); ./cl.sh c$i $1 $2 "$Q" 2>&1 | grep -m2 Error & done; wait; python3 -c "
+from PIL import Image
+L=[Image.open(f'c{i+1}.jpg') for i in range($i)];w,h=L[0].size;c=2 if w<1200 else 1;o=Image.new('RGB',(w*c,h*-(-len(L)//c)))
+for i,m in enumerate(L):o.paste(m,(i%c*w,i//c*h))
+o.save('cc.jpg');print(o.size)"

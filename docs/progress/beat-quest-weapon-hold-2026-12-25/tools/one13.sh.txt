@@ -1,0 +1,4 @@
+#!/bin/bash
+# one13.sh 番号 武器 技 … $FD へ撮る(武器 - は武器なし)
+S=/tmp/claude-0/s/874967050748/scratchpad; o=$S/$FD/$1; if [ $2 = - ]; then A="--tech $3"; else A="--arm $2:$3 --hold $2"; fi
+for k in 1 2 3; do rm -rf $o; DPR=${DPR:-2} timeout 100 node $S/t/tech-hit-shoot.js --ally Suezo $A --steps --size ${SZ:-844x390} $EX --out $o > $o.log 2>&1; ls $o/*/info.json >/dev/null 2>&1 && break; done; grep -q エラー0 $o.log || echo $1 $2 $3 $(tail -c 300 $o.log)

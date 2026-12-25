@@ -3174,12 +3174,15 @@ function MonsterHeroGame() {
     (async () => { const seen = normalizeSeenUpdateNoticeIds(await storeGet(UPDATE_NOTICE_SEEN_KEY, [], false)); const one = await friendsUnreadNotice(availableUpdateNotices({ onlyWhen:'friendShow' }), seen); if (alive) setFriendShowNotice(one ? 'wait' : 'none'); })().catch(() => { if (alive) setFriendShowNotice('none'); });
     return () => { alive = false; };
   }, [dataLoaded, friendsActive]);
+  const friendVoice = useFriendVoices(friendsActive); // 声をかける(r1223-821)。見ていない声の数は、申請の赤い数に足す
+  const refreshFriendVoices = friendVoice.refresh;
   const refreshFriendRequests = useCallback(async () => {
     if (!friendsActive) return;
+    refreshFriendVoices();
     const id = await ensureBreederId();
     if (!id) { setFriendRequestInfo({ count: 0, names: [], ids: [], friends: 0 }); return; }
     setFriendRequestInfo(await sbCountIncomingFriendRequests(id));
-  }, [friendsActive]);
+  }, [friendsActive, refreshFriendVoices]);
   useEffect(() => {
     if (!friendsActive) return undefined;
     refreshFriendRequests();
@@ -22220,7 +22223,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
         {/* HOME: 背景・将来のマスモン・施設操作・情報UIの順に重ねる */}
         {gameState==='HOME'&&(
           <HomeScreen
-            friendRequestCount={friendRequestInfo.count}
+            friendRequestCount={friendRequestInfo.count+friendVoice.count}
             assistantBondUp={assistantBondUp} breederIcon={breederIcon} breederLevel={breederLevel}
             breederName={breederName} breederPoints={breederPoints} gifts={gifts} gold={gold}
             hasUnreadChangelog={hasUnreadChangelog} changelogUnreadCount={changelogUnreadCount} homeBackgroundReady={homeBackgroundReady}
@@ -25130,6 +25133,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
             friendsEnabled={RELEASE_FLAGS.friends===true}
             onOpenFriends={()=>openFriends(null)}
             friendRequestCount={friendRequestInfo.count}
+            friendVoiceCount={friendVoice.count}
             favoriteMasu={(favoriteMasuId!=null&&masuMons.find(m=>String(m.id)===String(favoriteMasuId)))||null}
             onOpenFavoritePicker={()=>setShowFavoritePicker(true)}
             profileMessage={profileMessage}
@@ -25153,6 +25157,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
             target={friendsTarget}
             onTargetHandled={()=>setFriendsTarget(null)}
             requestCount={friendRequestInfo.count}
+            voice={friendVoice}
             onIncomingCount={(count)=>setFriendRequestInfo(prev=>prev.count===count?prev:({...prev,count}))}
             onOpenMonsterDetail={setRankingMonsterDetail}
             onBack={()=>{setFriendArrive(null);setFriendSettingOpen(false);setGameState('PROFILE');}}

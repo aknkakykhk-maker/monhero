@@ -15,6 +15,8 @@ const BQF_CSS = `
 .bqf .bqf-stage>img{height:min(88%,260px);max-width:48%;object-fit:contain}.bqf .bqf-stage>img.pop{animation:bqfPop .35s ease-out}
 .bqf .bqf-stage p{margin:0;font-size:13px;line-height:1.5}.bqf .bqf-stage h3{margin:0;font-size:20px;font-weight:900;color:var(--fr)}.bqf .bqf-stage .st{color:#fde047;font-size:16px;min-height:24px}.bqf .bqf-stage .at{font-size:24px;font-weight:900;line-height:1.2}
 .bqf .bqf-res{position:absolute;right:12px;top:10px;padding:4px 14px;border:3px solid #b3261e;color:#b3261e;background:#fff4dcf2;font-size:20px;font-weight:900;transform:rotate(-8deg)}.bqf .bqf-res.fail{border-color:#51483a;color:#51483a}
+/* 幅320の「育てる」: 右上だと武器の名前と技の名前が隠れるので、攻撃の数字の右の空きへ */
+@media(max-width:340px){.mhqg.bqf>.bqf-stage>.bqf-res{top:auto;bottom:12px;right:8px;padding:3px 8px;font-size:14px;border-width:2px}}
 .bqf .bqf-row{display:grid;grid-template-columns:52px minmax(0,1fr) 118px;gap:10px;align-items:center;min-height:86px;padding:8px 12px;margin-bottom:6px;background:#e9d7b0 var(--gw-cloth) center/cover;color:#302215;font-size:13px;line-height:1.45}
 .bqf .bqf-row>:is(img,svg){width:52px;height:52px;object-fit:contain}.bqf .bqf-row b{display:block;font-size:16px;font-weight:900}.bqf .bqf-row em{font-style:normal;font-weight:900;color:#255b3b}.bqf .bqf-row small{display:block;font-size:11px}.bqf .bqf-row .bad{color:#a3281c;font-weight:900}
 .bqf .bqf-list{flex:0 0 auto;display:flex;gap:4px;overflow-x:auto;padding:6px 12px;scrollbar-width:none}.bqf .bqf-list::-webkit-scrollbar{display:none}
