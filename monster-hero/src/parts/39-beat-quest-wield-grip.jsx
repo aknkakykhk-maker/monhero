@@ -156,7 +156,7 @@ const beatQuestGripParts = (im, sp, form, W0, k, key = '') => {
     }
   }
   // しっぽ: 柄は、段の線の上に横たえて、丸い先が手前から半分かぶる。かぶった所のすぐ外の柄に、かげを落とす
-  if (L.leg) { const x = W.cv.getContext('2d'); x.save(); x.globalCompositeOperation = 'source-atop'; x.translate(W.gx, W.gy); x.scale(k, k); const g = x.createLinearGradient(0, -26, 0, 14); g.addColorStop(0, 'rgba(40,12,8,0)'); g.addColorStop(1, 'rgba(40,12,8,.62)'); x.fillStyle = g; x.beginPath(); x.ellipse(0, 6, 66, 34, 0, 0, 7); x.fill(); x.restore(); }
+  if (L.leg) { const x = W.cv.getContext('2d'); x.save(); x.globalCompositeOperation = 'source-atop'; x.translate(W.gx, W.gy); x.scale(k, k); x.translate(0, 8); x.scale(1, 0.5); const g = x.createRadialGradient(0, 0, 30, 0, 0, 82); g.addColorStop(0, 'rgba(40,12,8,.6)'); g.addColorStop(0.55, 'rgba(40,12,8,.38)'); g.addColorStop(1, 'rgba(40,12,8,0)'); x.fillStyle = g; x.fillRect(-90, -90, 180, 180); x.restore(); }
   // 握った所・巻いた所のすぐ外に、薄い影を武器へ落とす
   const on = L.fist || L.coilF; if (on) { const x = W.cv.getContext('2d'), m = beatQuestWieldCv(on.cv.width, on.cv.height, (y) => { y.drawImage(on.cv, 0, 0); y.globalCompositeOperation = 'source-in'; y.fillStyle = '#1c0a14'; y.fillRect(0, 0, on.cv.width, on.cv.height); }); x.save(); x.globalCompositeOperation = 'source-atop'; x.globalAlpha = 0.13; for (const d of [2, 5, 8]) for (const e of [-1, 1]) x.drawImage(m, W.gx + (on.x + e * d) * k, W.gy + on.y * k); x.restore(); m.width = 1; }
   // 鞭: 振る時は、輪をほどいた縄を先へのばす(縄の色は鞭の絵から)
