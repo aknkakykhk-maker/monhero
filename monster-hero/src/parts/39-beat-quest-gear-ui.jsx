@@ -594,6 +594,10 @@ const BEAT_QUEST_GEAR_WIDE_CSS = `
 
 .mhqg[data-beat-quest-gear="loadout"][data-quest-equip-mode]>.mhqg-equip-mode{grid-area:2/1/3/2;z-index:2;align-self:start;position:relative;background:#32291e}
 .mhqg[data-beat-quest-gear="loadout"][data-quest-equip-mode]>.mhqg-hero{grid-row:3/4}
+/* 体験版は「物語・修行 / 今週のボス」の切り替えが無い。空いた段まで舞台を上げる */
+.mhqg[data-beat-quest-gear="loadout"][data-quest-equip-mode]:not(:has(>.mhqg-equip-mode))>.mhqg-hero{grid-row:2/4}
+/* 横568: 名前を「…」にしない。顔を小さくして、字の幅を空ける */
+@media (orientation:landscape) and (max-width:600px),(orientation:portrait) and (max-height:600px){.mhqg .mhqg-who button{padding-inline:3px;gap:2px;font-size:12px;letter-spacing:-.06em}.mhqg .mhqg-who img{width:30px;height:30px}}
 .mhqg[data-beat-quest-gear="loadout"][data-quest-equip-mode]>.mhqg-hero .mon,.mhqg[data-beat-quest-gear="loadout"][data-quest-equip-mode]>.mhqg-hero .bg{pointer-events:none}
 .mhqg[data-quest-equip-mode=adventure]>.mhqg-compare{z-index:3;position:relative;margin-block:2px}
 .mhqg[data-quest-equip-mode=adventure]>.mhqg-compare .mhg-plate{position:relative;z-index:1}

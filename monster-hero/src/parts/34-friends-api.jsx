@@ -223,20 +223,20 @@ const friendsLastSeenText = (updatedAtMs, nowMs) => {
 // ---- 通信の下回り ----
 // 失敗は throw、表が無いときだけ notReady を付けた Error を投げる。画面側はそれを「準備中」に変える
 // soft … friend_profiles のように「無くてもフレンドは動く」表。無いと分かっても全体は止めず、softMissing だけを付けて投げる
-const friendsRequest = async (path, { method = 'GET', body = null, prefer = null, soft = false } = {}) => {
+const friendsRequest = async (path, { method = 'GET', body = null, prefer = null, soft = false, token = '' } = {}) => {
   if (_friendsUnavailable) { const e = new Error('friends tables are not ready'); e.notReady = true; throw e; }
   if (soft && _friendProfilesUnavailable) { const e = new Error('friend_profiles is not ready'); e.softMissing = true; throw e; }
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), FRIENDS_TIMEOUT_MS);
   try {
-    const headers = prefer ? { ...SB_HEADERS, 'Prefer': prefer } : SB_HEADERS;
+    const headers = { ...SB_HEADERS, ...(prefer ? { 'Prefer': prefer } : {}), ...(token ? { 'Authorization': `Bearer ${token}` } : {}) };
     const res = await fetch(`${SUPABASE_URL}/rest/v1/${path}`, {
       method, headers, cache: 'no-store', signal: controller.signal,
       body: body === null ? undefined : JSON.stringify(body),
     });
     const text = await res.text();
     if (!res.ok) {
-      if (_isMissingTableError(res.status, text)) {
+      if (!path.startsWith('rpc/') && _isMissingTableError(res.status, text)) {
         if (soft) { _friendProfilesUnavailable = true; const e = new Error('friend_profiles is not ready'); e.softMissing = true; throw e; }
         _friendsUnavailable = true;
         const e = new Error('friends tables are not ready'); e.notReady = true; throw e;
@@ -263,6 +263,121 @@ const friendsFetchPair = async (a, b) => {
 const friendsPatchLink = (row, changes) => friendsRequest(
   `${FRIENDS_TABLE_LINKS}?requester_id=eq.${row.requester_id}&target_id=eq.${row.target_id}`,
   { method: 'PATCH', body: changes, prefer: 'return=minimal' });
+
+// ---- 端末の印(mh_friend_key_v1・2026-12-25) ----
+// フレンドの書き込みは、番号(ブリーダーID)と一緒に、この端末が持つ印を付けて関数へ送る。フレンドだけに見せる中身も、印を付けて読む。
+//   { v:1, id, key(16進64字), ok, got } … id=どの番号の印か(引き継ぎで番号だけが入れ替わった時に、別の番号の印を使わない) / ok=登録が済んだ / got=登録の時に一緒に送った物の目印(増えた時だけ、もう1度送る)
+// ★印が使えない時は、どれも今までの道(表へじかに)へ戻る。フレンドの機能もゲームも止めない
+//   state … 'ok' 使える / 'taken' 同じ番号がほかの端末で登録済み / 'off' サーバーにまだ関数が無い / 'none' いまは分からない(保存できない・つながらない。1分たったら、また試す)
+const FRIEND_KEY_STORE = 'mh_friend_key_v1';
+const FRIEND_KEY_RETRY_MS = 60 * 1000;
+let _friendKey = { id: '', key: '', state: '', at: 0 };
+let _friendKeyWait = null;
+const friendsNormalizeKey = (value, id) => (value && typeof value === 'object' && !Array.isArray(value) && value.id === id && /^[0-9a-f]{64}$/.test(value.key)
+  ? { v: 1, id, key: value.key, ok: value.ok === true, got: (Array.isArray(value.got) ? value.got : []).filter((x) => typeof x === 'string' && /^[a-z][0-9a-z]{1,8}$/.test(x)).slice(-12) } : null);
+const friendsMakeKey = () => { try { return Array.from(globalThis.crypto.getRandomValues(new Uint8Array(32)), (b) => b.toString(16).padStart(2, '0')).join(''); } catch (error) { return ''; } };
+const friendsRpc = (name, body, token = '') => friendsRequest(`rpc/${name}`, { method: 'POST', body, token });
+// 登録の時に一緒に送る物: この端末が前から持っているランキングなどの鍵と、クラウドのログイン(している人だけ)
+//   目印は短い印(元の値には戻せない)で、端末の got に控える
+const friendsShortMark = (kind, text) => { let h = 2166136261; for (let i = 0; i < text.length; i += 1) h = Math.imul(h ^ text.charCodeAt(i), 16777619); return kind + (h >>> 0).toString(36); };
+const friendsHeldKeys = async () => {
+  const out = [];
+  for (const [kind, store, pick] of [['b', 'mh_rhythm_rank_v1', (v) => v && v.k], ['c', 'mh_card_deck_owner_key_v1', (v) => v], ['m', 'mh_masmon_pvp_owner_key_v1', (v) => v]]) {
+    try { const key = pick(await storeGet(store, null, false)); if (typeof key === 'string' && /^[A-Za-z0-9_-]{24,128}$/.test(key)) out.push({ key, mark: friendsShortMark(kind, key) }); } catch (error) { /* 無いのと同じ */ }
+  }
+  return out;
+};
+const FRIEND_LOGIN_WAIT_MS = 4000; // ログインの取り直しを、これより長く待たない
+const friendsLoginMark = () => { try { const s = typeof cloudReadSession === 'function' ? cloudReadSession() : null; return s ? friendsShortMark('u', s.user_id) : ''; } catch (error) { return ''; } };
+const friendsLoginToken = async () => {
+  try {
+    const s = await Promise.race([mhCloudGetSession(), new Promise((resolve) => setTimeout(() => resolve(null), FRIEND_LOGIN_WAIT_MS))]);
+    return s ? { token: s.access_token, mark: friendsShortMark('u', s.user_id) } : null;
+  } catch (error) { return null; }
+};
+// 登録。ログインが切れていて断られたら、ログイン無しでもう1度送る。{ answer, marks }
+const friendsClaim = async (id, key, held) => {
+  const body = { p_id: id, p_key: key, p_keys: held.map((x) => x.key) }, marks = held.map((x) => x.mark);
+  const login = friendsLoginMark() ? await friendsLoginToken() : null;
+  if (login) {
+    try { return { answer: await friendsRpc('friend_key_claim', body, login.token), marks: [...marks, login.mark] }; } catch (error) { if (!error || error.status !== 401) throw error; }
+  }
+  return { answer: await friendsRpc('friend_key_claim', body), marks };
+};
+const friendsRpcMissing = (error) => !!error && error.status === 404;
+const friendsKeyRefused = (error) => !!error && /"message"\s*:\s*"friend_key"/.test(String(error.message));
+const friendsLoadKey = async (id, claim) => {
+  const done = (state, key = '') => { _friendKey = { id, key, state, at: Date.now() }; return key; };
+  let mine = null;
+  try {
+    mine = friendsNormalizeKey(await storeGet(FRIEND_KEY_STORE, null, false), id);
+    const held = await friendsHeldKeys(), login = friendsLoginMark();
+    if (mine && mine.ok && !claim && [...held.map((x) => x.mark), ...(login ? [login] : [])].every((x) => mine.got.includes(x))) return done('ok', mine.key);
+    if (!mine || !mine.ok) {
+      const key = mine ? mine.key : friendsMakeKey();
+      if (!key) return done('none');
+      // 端末に残った物だけを登録する(保存できない端末で、毎回ちがう印を登録しない)。
+      // ★storeSet は書けなくてもメモリに控え、storeGet はそれを返すので、返り値で確かめる(返り値だけだと、保存を止めている間も true になるので、読み直しも見る)
+      const wrote = await storeSet(FRIEND_KEY_STORE, { v: 1, id, key, ok: false, got: [] }, false);
+      mine = friendsNormalizeKey(await storeGet(FRIEND_KEY_STORE, null, false), id);
+      if (wrote !== true || !mine || mine.key !== key) return done('none');
+    }
+    const { answer, marks } = await friendsClaim(id, mine.key, held);
+    if (answer === 'ok') {
+      const got = Array.from(new Set([...mine.got, ...marks])).slice(-12);
+      if (!mine.ok || got.length !== mine.got.length) await storeSet(FRIEND_KEY_STORE, { ...mine, ok: true, got }, false);
+      return done('ok', mine.key);
+    }
+    if (answer !== 'taken') return mine.ok && !claim ? done('ok', mine.key) : done('none');
+    // 使えない印は残さない(このあと引き継ぎに写ると、写した先の正しい印と入れ替わるため)。一度使えた印は消さない
+    // 同じ端末の別の窓が先に登録していたら、そちらの印を使う
+    const saved = friendsNormalizeKey(await storeGet(FRIEND_KEY_STORE, null, false), id);
+    if (saved && saved.key !== mine.key) return saved.ok ? done('ok', saved.key) : done('none');
+    if (!mine.ok) await storeSet(FRIEND_KEY_STORE, null, false);
+    return done('taken');
+  } catch (error) {
+    if (friendsRpcMissing(error)) return done('off');
+    return mine && mine.ok && !claim ? done('ok', mine.key) : done('none'); // 登録済みの印は、足す物が送れなかっただけなら、そのまま使う
+  }
+};
+// この番号の印。使えない時は ''
+const friendsKeyFor = async (idRaw, claim = false) => {
+  const id = friendsSafeId(idRaw);
+  if (!id || typeof storeGet !== 'function' || typeof storeSet !== 'function' || typeof ensureBreederId !== 'function') return '';
+  if (friendsSafeId(await ensureBreederId()) !== id) return ''; // 印は、この端末の番号の分だけを用意する
+  if (_friendKeyWait) await _friendKeyWait;
+  const now = _friendKey;
+  if (now.id === id && !claim && (now.state === 'ok' || now.state === 'taken' || now.state === 'off' || (now.state === 'none' && Date.now() - now.at < FRIEND_KEY_RETRY_MS))) return now.key;
+  _friendKeyWait = friendsLoadKey(id, claim);
+  try { return await _friendKeyWait; } finally { _friendKeyWait = null; }
+};
+// 起動した時と、クラウドにログインした時に呼ぶ。印を用意する(無ければ作る・足りない物を送る)。遊んでいる途中に新しい保存を始めないように、ここで済ませる
+const friendsKeyStart = async (id) => {
+  if (_friendKeyWait) { try { await _friendKeyWait; } catch (error) { /* 下で試し直す */ } }
+  _friendKey = { id: '', key: '', state: '', at: 0 };
+  return friendsKeyFor(id);
+};
+// 印を付けて呼ぶ。印が使えない・関数が無い・関数がエラーを返した時は { used:false }(呼ぶ側が今までの道へ戻る)。印が合わないと言われたら、1回だけ登録し直す
+const friendsWithKey = async (id, call) => {
+  for (let round = 0; round < 2; round += 1) {
+    const key = await friendsKeyFor(id, round > 0);
+    if (!key) break;
+    try { return { used: true, value: await call(key) }; } catch (error) {
+      if (friendsRpcMissing(error)) { _friendKey = { id: friendsSafeId(id), key: '', state: 'off', at: Date.now() }; break; }
+      if (!friendsKeyRefused(error)) { if (error && error.status) { console.error('[friends]', error.message); break; } throw error; }
+    }
+  }
+  return { used: false, value: null };
+};
+// 自分がブロックしている相手のうち、行に出ていない分。読めない時は空(今までどおりの一覧)
+const friendsFetchOwnBlocks = async (id) => {
+  try { const { value } = await friendsWithKey(id, (key) => friendsRpc('friend_blocks_list', { p_id: id, p_key: key })); return Array.isArray(value) ? value : []; } catch (error) { return []; }
+};
+// 申請・承認・解除・ブロック。返り値は画面の言葉の印(sent・accepted…)。印が使えない時は null
+const friendsAct = async (selfId, otherId, act) => {
+  const { value } = await friendsWithKey(selfId, (key) => friendsRpc('friend_link_act', { p_id: selfId, p_key: key, p_other: otherId, p_act: act }));
+  return typeof value === 'string' && value ? value : null;
+};
 
 // ---- 自分のフレンドコード ----
 // 初回だけ作って登録する。同じコードが取られていたら(409)作り直す。登録済みなら同じものを返す
@@ -306,12 +421,22 @@ const sbFindBreederIdByCode = async (rawCode) => {
 };
 
 // ---- 関係の読み込み ----
-const sbFetchFriendLinks = async (breederId) => {
+// 行をそのまま読む(人数を数える時は、こちらを使う)
+const friendsFetchRows = async (breederId) => {
   const id = friendsSafeId(breederId);
   if (!id) return [];
   const rows = await friendsRequest(
     `${FRIENDS_TABLE_LINKS}?select=*&or=(requester_id.eq.${id},target_id.eq.${id})&order=updated_at.desc&limit=300`);
   return Array.isArray(rows) ? rows : [];
+};
+// 自分の関係の行を読む
+const sbFetchFriendLinks = async (breederId) => {
+  const id = friendsSafeId(breederId), list = await friendsFetchRows(id);
+  // お互いにブロックしている時、行に出るのは片方だけ。自分の分は印を付けて読み、ふつうの自分のブロックと同じに見せる(r1223-731)
+  const hidden = list.filter((row) => row && row.status === FRIEND_STATUS.BLOCKED && row.blocked_by !== id);
+  if (!hidden.length) return list;
+  const mine = await friendsFetchOwnBlocks(id);
+  return list.map((row) => (hidden.includes(row) && mine.includes(row.requester_id === id ? row.target_id : row.requester_id) ? { ...row, blocked_by: id } : row));
 };
 // 相手たちの名前・アイコン・フレーム・最後に開いた時刻(breeder_profiles から。読むだけ)
 const sbFetchFriendProfiles = async (ids) => {
@@ -357,13 +482,14 @@ const friendsGuard = async (fn) => {
   try { return await fn(); } catch (error) {
     if (error && error.notReady) return 'notready';
     console.error('[friends]', error && error.message ? error.message : error);
-    return 'error';
+    // ほかの端末で登録済みの番号は、表へじかに書けなくなった後は操作できない
+    return _friendKey.state === 'taken' && error && (error.status === 401 || error.status === 403) ? 'moved' : 'error';
   }
 };
 // 相手の承認済みの数(上限の判定用)。取れなければ判定しない(通す)
 const friendsAcceptedCountOf = async (id) => {
   try {
-    const rows = await sbFetchFriendLinks(id);
+    const rows = await friendsFetchRows(id);
     return friendsCountAccepted(id, rows);
   } catch (error) { return 0; }
 };
@@ -373,6 +499,8 @@ const sbSendFriendRequest = (selfIdRaw, targetIdRaw) => friendsGuard(async () =>
   const targetId = friendsSafeId(targetIdRaw);
   if (!selfId || !targetId) return 'error';
   if (selfId === targetId) return 'self';
+  const done = await friendsAct(selfId, targetId, 'request');
+  if (done) return done;
   const mine = await sbFetchFriendLinks(selfId);
   if (friendsCountOutgoing(selfId, mine) >= FRIENDS_PENDING_MAX) return 'limit';
   const existing = mine.find((row) => friendLinkView(selfId, row)?.otherId === targetId) || null;
@@ -418,6 +546,8 @@ const sbRespondFriendRequest = (selfIdRaw, otherIdRaw, action) => friendsGuard(a
   const selfId = friendsSafeId(selfIdRaw);
   const otherId = friendsSafeId(otherIdRaw);
   if (!selfId || !otherId) return 'error';
+  const done = await friendsAct(selfId, otherId, action === 'accept' || action === 'block' ? action : 'decline');
+  if (done) return done;
   const row = await friendsFetchPair(selfId, otherId);
   const view = row ? friendLinkView(selfId, row) : null;
   if (!view || view.status !== FRIEND_STATUS.PENDING || view.outgoing) return 'gone';   // もう取り下げられた等
@@ -440,6 +570,8 @@ const sbCancelFriendRequest = (selfIdRaw, otherIdRaw) => friendsGuard(async () =
   const selfId = friendsSafeId(selfIdRaw);
   const otherId = friendsSafeId(otherIdRaw);
   if (!selfId || !otherId) return 'error';
+  const done = await friendsAct(selfId, otherId, 'cancel');
+  if (done) return done;
   const row = await friendsFetchPair(selfId, otherId);
   const view = row ? friendLinkView(selfId, row) : null;
   if (!view || view.status !== FRIEND_STATUS.PENDING || !view.outgoing) return 'gone';
@@ -450,6 +582,8 @@ const sbRemoveFriend = (selfIdRaw, otherIdRaw) => friendsGuard(async () => {
   const selfId = friendsSafeId(selfIdRaw);
   const otherId = friendsSafeId(otherIdRaw);
   if (!selfId || !otherId) return 'error';
+  const done = await friendsAct(selfId, otherId, 'remove');
+  if (done) return done;
   const row = await friendsFetchPair(selfId, otherId);
   const view = row ? friendLinkView(selfId, row) : null;
   if (!view || view.status !== FRIEND_STATUS.ACCEPTED) return 'gone';
@@ -460,6 +594,8 @@ const sbBlockFriendUser = (selfIdRaw, otherIdRaw) => friendsGuard(async () => {
   const selfId = friendsSafeId(selfIdRaw);
   const otherId = friendsSafeId(otherIdRaw);
   if (!selfId || !otherId || selfId === otherId) return 'error';
+  const done = await friendsAct(selfId, otherId, 'block');
+  if (done) return done;
   const row = await friendsFetchPair(selfId, otherId);
   if (!row) {
     await friendsRequest(FRIENDS_TABLE_LINKS, {
@@ -467,6 +603,7 @@ const sbBlockFriendUser = (selfIdRaw, otherIdRaw) => friendsGuard(async () => {
       prefer: 'return=minimal' });
     return 'blocked';
   }
+  // 相手が先にブロックしていても同じように送る(2人のブロックは別々に残る・r1223-731)
   await friendsPatchLink(row, { status: FRIEND_STATUS.BLOCKED, blocked_by: selfId });
   return 'blocked';
 });
@@ -474,6 +611,8 @@ const sbUnblockFriendUser = (selfIdRaw, otherIdRaw) => friendsGuard(async () => 
   const selfId = friendsSafeId(selfIdRaw);
   const otherId = friendsSafeId(otherIdRaw);
   if (!selfId || !otherId) return 'error';
+  const done = await friendsAct(selfId, otherId, 'unblock');
+  if (done) return done;
   const row = await friendsFetchPair(selfId, otherId);
   const view = row ? friendLinkView(selfId, row) : null;
   if (!view || !view.blockedByMe) return 'gone';
@@ -1019,14 +1158,18 @@ const sbUpsertFriendProfile = async (breederIdRaw, summary) => {
   };
   const send = (row) => friendsRequest('friend_profiles?on_conflict=breeder_id', {
     method: 'POST', soft: true, prefer: 'resolution=merge-duplicates,return=minimal', body: [row] });
+  // いまの場所などの大分類と、くわしい中身(nw)。中身は、いまの場所(records)と新しい置き場の両方へ入れる(前の版の人からも見えるように)
+  const spot = { ...(sub ? { pl: sub } : {}), ...(summary.au ? { au: 1 } : {}), ...(summary.im ? { im: summary.im } : {}),
+    ...(summary.spot && summary.spot.lv ? { lv: summary.spot.lv, ...(summary.spot.la ? { la: summary.spot.la } : {}) } : {}), ...(summary.nw ? { nw: summary.nw } : {}) };
+  const records = Object.keys(spot).length ? { ...(summary.records || {}), ...spot } : summary.records;
   try {
+    const { used } = await friendsWithKey(id, (key) => friendsRpc('friend_profile_put', {
+      p_id: id, p_key: key, p_row: { ...base, message: summary.message, records }, p_now: summary.nw ? { nw: summary.nw } : null }));
+    if (used) return true;
     // message / records の列がまだ無い環境(SQL未適用)では、その2つを外して送る。ほかの情報は今までどおり届く
     if (_friendProfileExtraUnavailable) await send(base);
     else {
       // MFバトルカードの場所は records.pl に載せる(records が無いときも、場所だけは載せる)
-      const now = { ...(sub ? { pl: sub } : {}), ...(summary.au ? { au: 1 } : {}), ...(summary.im ? { im: summary.im } : {}), ...(summary.nw ? { nw: summary.nw } : {}),
-        ...(summary.spot && summary.spot.lv ? { lv: summary.spot.lv, ...(summary.spot.la ? { la: summary.spot.la } : {}) } : {}) };
-      const records = Object.keys(now).length ? { ...(summary.records || {}), ...now } : summary.records;
       try { await send({ ...base, message: summary.message, records }); }
       catch (error) {
         if (error && error.status === 400 && /message|records/i.test(String(error.message)) && /column|PGRST204/i.test(String(error.message))) {
@@ -1075,6 +1218,22 @@ const sbFetchFriendPlaytimeTotals = async (ids) => {
   }
   return totals;
 };
+// フレンドだけが読める「いましていることの中身」。{ [番号]: { nw, at } }。読めない時は空(画面は大分類だけを出す)
+const friendsFetchDetails = async (ids) => {
+  const out = {};
+  try {
+    const selfId = typeof ensureBreederId === 'function' ? friendsSafeId(await ensureBreederId()) : '';
+    if (!selfId) return out;
+    const { value } = await friendsWithKey(selfId, (key) => friendsRpc('friend_details_list', { p_id: selfId, p_key: key, p_parts: ['now'], p_ids: ids }));
+    (Array.isArray(value) ? value : []).forEach((row) => {
+      const at = row ? Date.parse(row.updated_at) : NaN;
+      if (row && typeof row.breeder_id === 'string' && row.part === 'now' && row.body && Number.isFinite(at)) out[row.breeder_id] = { nw: row.body.nw, at };
+    });
+  } catch (error) { /* 中身が無いだけで、一覧は出す */ }
+  return out;
+};
+const FRIEND_DETAIL_WAIT_MS = 3000; // 一覧を、中身のためにこれより長く待たせない
+const FRIEND_DETAIL_LAG_MS = 5000; // 大分類よりこれ以上古い中身は使わない(前の版の端末が、あとから大分類だけを書いた時)
 // フレンドたちの「見せる情報」を読む。表が無い・通信できないときは空(その場合、画面は名前と見た目だけを出す)
 const sbFetchFriendSummaries = async (ids) => {
   const safe = Array.from(new Set((Array.isArray(ids) ? ids : []).map(friendsSafeId).filter(Boolean))).slice(0, 100);
@@ -1083,6 +1242,7 @@ const sbFetchFriendSummaries = async (ids) => {
   try {
     const baseCols = 'breeder_id,place,started_on,play_seconds,best_bond,best_bond_mon,best_power,best_power_mon,favorite,updated_at';
     const fetchRows = (cols) => friendsRequest(`friend_profiles?select=${cols}&breeder_id=in.(${safe.join(',')})`, { soft: true });
+    const reading = friendsFetchDetails(safe);
     let rows;
     if (_friendProfileExtraUnavailable) rows = await fetchRows(baseCols);
     else {
@@ -1094,9 +1254,11 @@ const sbFetchFriendSummaries = async (ids) => {
         } else throw error;
       }
     }
+    const details = await Promise.race([reading, new Promise((resolve) => setTimeout(() => resolve({}), FRIEND_DETAIL_WAIT_MS))]);
     (Array.isArray(rows) ? rows : []).forEach((row) => {
       if (!row || typeof row.breeder_id !== 'string') return;
-      const at = Date.parse(row.updated_at);
+      const at = Date.parse(row.updated_at), detail = details[row.breeder_id];
+      const raw = detail && !(detail.at < at - FRIEND_DETAIL_LAG_MS) ? { ...(row.records || {}), nw: detail.nw } : row.records;
       const num = (value) => (Number.isFinite(Number(value)) && value !== null ? Number(value) : null);
       const fav = row.favorite && typeof row.favorite === 'object' && !Array.isArray(row.favorite) && typeof row.favorite.monsterId === 'string' ? row.favorite : null;
       byId[row.breeder_id] = {
@@ -1106,7 +1268,7 @@ const sbFetchFriendSummaries = async (ids) => {
         bestBond: num(row.best_bond), bestBondMon: typeof row.best_bond_mon === 'string' ? row.best_bond_mon : null,
         bestPower: num(row.best_power), bestPowerMon: typeof row.best_power_mon === 'string' ? row.best_power_mon : null,
         favorite: fav, updatedAt: Number.isFinite(at) ? at : 0,
-        message: friendsCleanMessage(row.message), records: friendsNormalizeRecords(row.records),
+        message: friendsCleanMessage(row.message), records: friendsNormalizeRecords(raw),
       };
     });
   } catch (error) {

@@ -3,6 +3,7 @@
 //   node tools/mode/beat-quest-after-clear.js --state <state-390x844.json> --size 390x844 --out <フォルダ> [--scene gear,armor,combo,train,replay,reopen] [--jobs 3]
 //   gear … 武器を持たせる・見比べ・育てる・合体技の一覧 / armor … 防具とアクセを付ける / combo … EX と合体技を撃つ / train … 修行を1回 / replay … クリアした話の周回(ずっとオートで1周) /
 //   reopen … 二重に押す・戦いの途中で閉じて開き直す・戻る
+//   --trial … 体験版の形(閉じた物は閉じたまま)で開く。省くと全部入りの形
 //   公開の印は、このブラウザに配る JS の中だけ真にする(ファイルは書き換えない)。外の網は全部切り、Service Worker も止める。保存は撮るブラウザの中だけ
 'use strict';
 const http = require('http'), path = require('path'), fs = require('fs');
@@ -31,7 +32,7 @@ const open = async (browser, scene) => {
   const must = (ok, what, d = '') => { if (!ok) bad += 1; say(`${ok ? 'OK' : '★NG'} ${what}${d ? ` — ${String(d).slice(0, 220)}` : ''}`); return ok; };
   page.on('pageerror', (e) => must(false, '画面のエラー', String(e)));
   await page.route((u) => !/^(localhost|127\.0\.0\.1)$/.test(u.hostname) && /^https?:$/.test(u.protocol), (r) => (/supabase\.co$/.test(new URL(r.request().url()).hostname) ? r.fulfill({ status: 200, contentType: 'application/json', body: '[]' }) : r.abort()));
-  await page.addInitScript(() => { window.__mhBeatQuestFull = true; }); await page.addInitScript((st) => { if (sessionStorage.getItem('mh_ac')) return; for (const [k, v] of Object.entries(st)) localStorage.setItem(k, v); localStorage.removeItem('mh_beat_quest_preview_proto'); window.__mhSupabaseStubbed = true; sessionStorage.setItem('mh_ac', '1'); }, STATE);
+  if (!args.includes('--trial')) await page.addInitScript(() => { window.__mhBeatQuestFull = true; }); await page.addInitScript((st) => { if (sessionStorage.getItem('mh_ac')) return; for (const [k, v] of Object.entries(st)) localStorage.setItem(k, v); localStorage.removeItem('mh_beat_quest_preview_proto'); window.__mhSupabaseStubbed = true; sessionStorage.setItem('mh_ac', '1'); }, STATE);
   await page.addInitScript(seeds.eventStorySeed()); await page.addInitScript(seeds.updateNoticeSeed()); await page.addInitScript(seeds.loginBonusDoneSeed()); await page.addInitScript(seeds.oneTimeNoticeSeed());
   const ev = (fn, a) => page.evaluate(fn, a);
   const h = { page, say, must, ev, wait: (ms) => page.waitForTimeout(ms), has: async (s) => (await page.locator(s).count()) > 0,
@@ -47,7 +48,7 @@ const open = async (browser, scene) => {
     }
     for (let i = 0; i < 16; i++) { if (!(await h.press('^(確認|受け取る|閉じる|OK|あとで読む|次へ|とじる|今は見ない)$'))) break; await h.wait(350); }
     for (let i = 0; i < 30; i++) {
-      if (await h.has('[data-beat-quest-story-open]')) return true;
+      if (await h.has('[data-beat-quest-story-open]') || (args.includes('--trial') && await h.has('[data-rhythm-hub-gear]'))) return true;
       if (await h.clear()) continue;
       if (await h.has('main.mh-home-scene') && !(await h.has('[data-rhythm-mode-hub]'))) await h.click('[data-home-fac="rhythm"]');
       else if (!(await h.click('[data-rhythm-hub-quest]'))) await h.click('[data-rhythm-mode-hub]');
@@ -74,7 +75,7 @@ const open = async (browser, scene) => {
     }
     return { r: '終わらない', fired };
   };
-  h.toMap = async () => { await h.click('[data-beat-quest-story-open]'); await h.until(() => !!document.querySelector('[data-beat-quest-map]')); await h.wait(700); for (let i = 0; i < 8 && await h.clear(); i++); return h.has('[data-beat-quest-map]'); };
+  h.toMap = async () => { (await h.click('[data-beat-quest-story-open]') || await h.click('[data-rhythm-hub-story]')); await h.until(() => !!document.querySelector('[data-beat-quest-map]')); await h.wait(700); for (let i = 0; i < 8 && await h.clear(); i++); return h.has('[data-beat-quest-map]'); };
   h.leaveResult = async () => { for (let i = 0; i < 6 && await h.has('[data-beat-quest-run-result]'); i++) { await h.clear(); if (!(await h.press('^(受け取らない|地図へ|修行の場へ|閉じる|戻る|クエストへ|分かった)'))) await h.click('[data-beat-quest-close]'); await h.wait(900); } return !(await h.has('[data-beat-quest-run-result]')); };
   h.close = () => ctx.close();
   await page.goto(`http://localhost:${server.address().port}/monster-hero/index.html`, { waitUntil: 'domcontentloaded', timeout: 90000 });
@@ -89,7 +90,7 @@ const startEp = async (h, no, twice = false) => {
 };
 const SCENES = {
   gear: async (h) => {
-    await h.shot('quest'); await h.click('[data-beat-quest-gear-open]'); await h.wait(1200); for (let i = 0; i < 6 && await h.clear(); i++); await h.shot('loadout');
+    await h.shot('quest'); (await h.click('[data-beat-quest-gear-open]') || await h.click('[data-rhythm-hub-gear]')); await h.wait(1200); for (let i = 0; i < 6 && await h.clear(); i++); await h.shot('loadout');
     h.say(`枠: ${await h.ev(() => [...document.querySelectorAll('[data-beat-quest-arm-slot]')].map((x) => x.innerText.replace(/\s+/g, ' ')).join(' / '))}`);
     if (h.must(await h.click('[data-beat-quest-arm-slot="1"] button, [data-beat-quest-arm-slot="0"] button'), '武器の枠を押せる')) {
       await h.wait(600); await h.shot('arm-window'); h.say(`武器の候補: ${await h.ev(() => [...document.querySelectorAll('[data-beat-quest-arm-candidate]')].map((x) => x.innerText.replace(/\s+/g, ' ')).join(' / '))}`);
@@ -107,7 +108,7 @@ const SCENES = {
     }
   },
   armor: async (h) => {
-    await h.click('[data-beat-quest-gear-open]'); await h.wait(1200); for (let i = 0; i < 6 && await h.clear(); i++);
+    (await h.click('[data-beat-quest-gear-open]') || await h.click('[data-rhythm-hub-gear]')); await h.wait(1200); for (let i = 0; i < 6 && await h.clear(); i++);
     const keys = await h.ev(() => [...document.querySelectorAll('[data-beat-quest-gear-slot], .mhqg-slots button[aria-label$="を選ぶ"]')].filter((b) => b.getClientRects().length && !b.closest('[data-beat-quest-arm-slot]')).map((b) => b.getAttribute('aria-label'))); h.say(`防具とアクセの枠: ${JSON.stringify(keys)}`);
     const saves = () => h.ev(() => JSON.stringify(Object.keys(localStorage).filter((k) => /^mh_beat_quest_/.test(k) && !/tutorial/.test(k)).sort().map((k) => [k, localStorage.getItem(k)]))), store0 = await saves(); let put = 0;
     for (const k of keys) {
