@@ -1,0 +1,2 @@
+#!/bin/bash
+timeout 60 curl -s localhost:$1/shot -G --data-urlencode "tech=$3" -d "q=$4" -d own=1 -d cols=$5 -d z=$6 -d crop=$7 -d "out=/tmp/claude-0/s/460938097767/scratchpad/b/$2" -d dyed=${8:-0} -d ko=${9:-0} | grep -oE '"lost":[^]]*]|"prepMs":[0-9]*|"err.*|ERR.*' | tr '\n' ' '; echo
