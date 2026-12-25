@@ -1,0 +1,9 @@
+# sheet.py <dir> <out> t1 t2 ...  当たりからの ms に近いコマを並べる
+import sys, json
+from PIL import Image, ImageDraw
+d, o, *T = sys.argv[1:]; I = json.load(open(d + '/info.json')); C = 5; w, h = 380, 176
+T = [int(t) for t in T]; m = Image.new('RGB', (C * w, -(-len(T) // C) * h)); D = ImageDraw.Draw(m)
+for i, t in enumerate(T):
+    # 撮り初めから33.33msごと
+    k = max(0, min(I['frames'] - 1, round((t + I['hit'] - I['start']) / 33.333))); im = Image.open(f'{d}/{k:05d}.jpg').resize((w, h)); m.paste(im, (i % C * w, i // C * h)); D.text((i % C * w + 4, i // C * h + 60), f'{t} #{k}', fill='#ff0')
+m.save(o, quality=80)
