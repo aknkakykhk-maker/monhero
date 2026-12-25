@@ -5543,7 +5543,7 @@ addAssistantLinePack({
     battleQuick: [
       { e:'happy',    t:'サクッとやるならこれだな。テンポが早いわ' },
       { e:'normal',   t:'{name}、育成の回転はこっちが速い。数をこなしたいときに使え' },
-      { e:'wink',     t:'∞周回にすると裏で回り続けるで。待ってるあいだモンビーでもやっとけ' },
+      { e:'wink',     t:'∞周回は見てるあいだだけ回るからな。離れるときはホームの「遠征」に任せとけ' },
       { e:'normal',   t:'記録はチャレンジと別枠だから、気楽にやっていいよ' },
       { e:'happy',    t:'おでもこういう、ながらでできるやつ好きやな' },
     ],
@@ -7348,7 +7348,7 @@ addAssistantLinePack({
     battleQuick: [
       { e:'happy',    t:'サクッとやるならこれ。テンポいいよ！' },
       { e:'normal',   t:'{name}、育成を回すならこっちが早い。数をこなしたい日に使って！' },
-      { e:'wink',     t:'∞周回にすれば裏で回り続ける。待ってる間はモンビーやっとこ笑' },
+      { e:'wink',     t:'∞周回は見てる間だけ回る。離れるときはホームの「遠征」に任せよ笑' },
       { e:'normal',   t:'記録はチャレンジと別だから、気楽でいいよ！' },
       { e:'normal',   t:'結果だけ見たいなら、こっちがいちばん早いね！' },
       { e:'normal',   t:'編成がそのまま出るから、組み方の練習にもなるよ！' },
@@ -8115,7 +8115,7 @@ addAssistantLinePack({
     battleQuick: [
       { e:'happy',    t:'サクッとやるならこれ。テンポいいよぉ' },
       { e:'normal',   t:'{name}、育成を回すならこっちが早い。数をこなしたい日に使って' },
-      { e:'wink',     t:'∞周回にすれば裏で回り続ける。待ってる間はモンビーやっとこw' },
+      { e:'wink',     t:'∞周回は見てる間だけ回るよぉ。離れるときはホームの「遠征」におまかせw' },
       { e:'normal',   t:'記録はチャレンジと別だから、気楽でいいよ' },
       { e:'normal',   t:'結果だけ見たいなら、こっちがいちばん早いね' },
       { e:'normal',   t:'編成がそのまま出るから、組み方の練習にもなるよ' },
@@ -8871,7 +8871,7 @@ addAssistantLinePack({
     battleQuick: [
       { e:'happy',    t:'サクッとやるならこれですね。テンポいいですよ笑' },
       { e:'normal',   t:'{name}、育成を回すならこっちです。数をこなす日はこれ一択だと思います' },
-      { e:'wink',     t:'∞周回にすれば裏で回り続けます。待ってる間にまとめが書けるやつです笑' },
+      { e:'wink',     t:'∞周回は見てる間だけ回ります。離れるときはホームの「遠征」の出番ですね笑' },
       { e:'normal',   t:'ここの記録はチャレンジとは別です。気楽に回していきましょう笑' },
       { e:'normal',   t:'編成がそのまま出るので、組み方の検証にもちょうどいいですね' },
     ],
@@ -9774,7 +9774,7 @@ addAssistantLinePack({
     battleQuick: [
       { e:'happy',    t:'サクッと遊ぶならこれだね。テンポがいいよ' },
       { e:'normal',   t:'{name}、育成を回すならこっちかな。数をこなす日にちょうどいい' },
-      { e:'wink',     t:'∞周回にすれば裏で回り続けるよ。待ってるあいだに別のことができるね' },
+      { e:'wink',     t:'∞周回は見てるあいだだけ回るよ。離れるときはホームの「遠征」が楽だね' },
       { e:'normal',   t:'ここの記録はチャレンジとは別だから、気楽に回してね' },
       { e:'normal',   t:'編成がそのまま出るから、組み方を試すのにもちょうどいいよ' },
     ],
@@ -19812,7 +19812,9 @@ const assistantIntroPages = (assistantId) => ASSISTANT_INTRO_SETS[assistantId] |
 //   置き場所は、建物「バトル」を光らせる最後のページのすぐあと。文は ASSISTANT_QUICK_GUIDE_LINES の tour.autoQuick(無い助手はみゅあの文)
 const assistantTutorialWithAutoQuick = (pages, assistantId) => {
   const lines = typeof ASSISTANT_QUICK_GUIDE_LINES === 'object' && ASSISTANT_QUICK_GUIDE_LINES ? ASSISTANT_QUICK_GUIDE_LINES : {};
-  const line = (lines[assistantId] && lines[assistantId]['tour.autoQuick']) || (lines.mua && lines.mua['tour.autoQuick']);
+  // 遠征が入の時は、裏周回の話をしない文(.ex)を使う。切の時は前の文のまま
+  const pick = (id) => { const own = lines[id]; return own ? ((typeof expeditionOn === 'function' && expeditionOn() && own['tour.autoQuick.ex']) || own['tour.autoQuick']) : null; };
+  const line = pick(assistantId) || pick('mua');
   if (!line || !Array.isArray(pages)) return pages;
   let at = -1;
   pages.forEach((p, i) => { if (p && p.spot === 'battle') at = i; });

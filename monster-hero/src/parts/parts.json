@@ -575,6 +575,10 @@
       "role": "ビートクエストの合体技の場面で使う、メルホイップの切り分け(動かす部品の形)。使う場面より前に置く"
     },
     {
+      "file": "39-beat-quest-combo-rig-cream.jsx",
+      "role": "ビートクエストの合体技の場面で使う、クリームとたれの絵と、曲がる帯(d34・d16 で共通)"
+    },
+    {
       "file": "39-beat-quest-combo-s-d34.jsx",
       "role": "ビートクエストの合体技の場面 d34(ユグドラシル + メルホイップ)。クリームの塔・森の絵もこの中。2体の切り分けは 39-beat-quest-rig-*.jsx。表への登録は 39-beat-quest-combo-scene.jsx"
     },
@@ -611,6 +615,26 @@
       "role": "ビートクエストの合体技の体: スエゾーの切り分け(頭・ひとみ・尾)と、動かす道具 beatQuestSuezoKit(まぶた・口・のびる舌・巻く尾)。スエゾーが出る場面は、みなこれを使う"
     },
     {
+      "file": "39-beat-quest-combo-rig-ham.jsx",
+      "role": "ビートクエストの合体技で共通の、ハムの切り分けと動かす道具 beatQuestHamKit"
+    },
+    {
+      "file": "39-beat-quest-combo-rig-hamx.jsx",
+      "role": "作りかけ: d10 の場面から借りた、ハムの顔と後ろ姿(d10 が main に入ったら、このファイルは消す)"
+    },
+    {
+      "file": "39-beat-quest-combo-s-d07.jsx",
+      "role": "ビートクエストの合体技の場面 d07(スエゾー + ハム)。流すのは 39-beat-quest-ex-show.jsx、表への登録は 39-beat-quest-combo-scene.jsx"
+    },
+    {
+      "file": "39-beat-quest-combo-s-d04.jsx",
+      "role": "ビートクエストの合体技の場面 d04(モッチー + ハム)。流すのは 39-beat-quest-ex-show.jsx、表への登録は 39-beat-quest-combo-scene.jsx"
+    },
+    {
+      "file": "39-beat-quest-combo-s-d03.jsx",
+      "role": "ビートクエストの合体技の場面 d03(モッチー + ゴーレム)。流すのは 39-beat-quest-ex-show.jsx、表への登録は 39-beat-quest-combo-scene.jsx"
+    },
+    {
       "file": "39-beat-quest-combo-s-d06.jsx",
       "role": "ビートクエストの合体技の場面 d06(スエゾー + ゴーレム)。流すのは 39-beat-quest-ex-show.jsx、表への登録は 39-beat-quest-combo-scene.jsx"
     },
@@ -623,8 +647,24 @@
       "role": "ビートクエストの合体技の場面 d02「ベロもちパチンコ」。夕焼けの特訓場の絵と、まんまるのモッチーもここ。流すのは 39-beat-quest-ex-show.jsx、表への登録は 39-beat-quest-combo-scene.jsx"
     },
     {
+      "file": "39-beat-quest-combo-s-d09.jsx",
+      "role": "ビートクエストの合体技の場面 d09(ゴーレム + ハム)。流すのは 39-beat-quest-ex-show.jsx、表への登録は 39-beat-quest-combo-scene.jsx"
+    },
+    {
+      "file": "39-beat-quest-combo-s-d15.jsx",
+      "role": "ビートクエストの合体技の場面 d15(剣士モッチー + ミタラシ)。流すのは 39-beat-quest-ex-show.jsx、表への登録は 39-beat-quest-combo-scene.jsx"
+    },
+    {
+      "file": "39-beat-quest-combo-s-d16.jsx",
+      "role": "ビートクエストの合体技の場面 d16(ミタラシ + メルホイップ)。流すのは 39-beat-quest-ex-show.jsx、表への登録は 39-beat-quest-combo-scene.jsx"
+    },
+    {
+      "file": "39-beat-quest-combo-s-d13.jsx",
+      "role": "ビートクエストの合体技の場面 d13(ミーア + ドリーミィ)。流すのは 39-beat-quest-ex-show.jsx、表への登録は 39-beat-quest-combo-scene.jsx"
+    },
+    {
       "file": "39-beat-quest-combo-s-t15.jsx",
-      "role": "ビートクエストの合体技の場面 t15「かぶりつき応援団」。夜の劇場(客席・舞台・幕・鏡の玉・旗)の絵もここ。敵には当てない(サポート)。流すのは 39-beat-quest-ex-show.jsx、表への登録は 39-beat-quest-combo-scene.jsx"
+      "role": "ビートクエストの合体技の場面 t15「かぶりつき応援団」。夜の劇場(客席・舞台・幕・鏡の玉・旗)の絵もここ。がまんした目の光線が敵に当たるが、ダメージの数字は出ない(サポート)。流すのは 39-beat-quest-ex-show.jsx、表への登録は 39-beat-quest-combo-scene.jsx"
     },
     {
       "file": "39-beat-quest-combo-s-d05.jsx",

@@ -65,7 +65,7 @@ const msxFxRenderer = (canvas, W, H, keep = false) => {
       gl.flush(); return ok; // 絵の受け渡しを貯めない(貯めると、最初の1コマで全部まとめて待つ)
     },
     // 面がいっぱいの時の片づけ。mark = ここまで置いた絵(会場・2体・共通)は残す、の印。wipe = 印の後に置いた技の絵を全部外して、空きを印の時に戻す
-    mark() { base = { free: free.map((q) => [...q]), keys: new Set(map.keys()), area }; },
+    mark() { base = { free: free.map((q) => [...q]), keys: new Set(map.keys()), area }; this.kept = (k) => base.keys.has(k); }, kept: null, // kept(名前) = 片づけても残る絵か。印を付けるまでは null(片づけは働かない)
     wipe() { if (dead || !base) return false; for (const k of [...map.keys()]) if (!base.keys.has(k)) map.delete(k); free.splice(0, free.length, ...base.free.map((q) => [...q])); area = base.area; return true; },
     // 本番の前に、2つの描き方を1画素だけ使っておく(はじめて使う時の準備が、最初の1コマに重ならないように)
     warm() { if (dead) return; gl.viewport(0, 0, 1, 1); gl.bufferSubData(gl.ARRAY_BUFFER, 0, new Float32Array([0, 0, 0, 0, 0, 0, W, 0, 0, 0, 0, 0, 0, H, 0, 0, 0, 0])); gl.useProgram(p0.q); gl.uniform4f(ud0, 0, 0, 0, 1); gl.disable(gl.BLEND); gl.drawArrays(gl.TRIANGLES, 0, 3); gl.enable(gl.BLEND); gl.useProgram(pr.q); gl.drawArrays(gl.TRIANGLES, 0, 3); gl.flush(); },
