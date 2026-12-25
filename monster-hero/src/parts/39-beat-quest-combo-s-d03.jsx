@@ -2,7 +2,7 @@
 // 話は1つ: もちつき。ゴーレムがモッチーを3回つく。1回ごとに大きくなり、3回目は、焼けた両こぶしでモッチーを空へ打ち上げ、「もっさまん」で敵の上へ。敵がぺったんこ
 // 色は 桃色(モッチー)と 溶岩の赤(ゴーレム)。開きの型は 39-beat-quest-combo-cuts.jsx、ゴーレムは 39-beat-quest-combo-rig-golem.jsx
 const BEAT_QUEST_SCENE_D03 = Object.freeze({
-  flow: [0, 1, 2, 3, 4, 'N', [0, 6560]], again: [0, 6560], key: [3300, 5040], hits: [1450, 2350, 4440],
+  flow: [0, 1, 2, 3, 4, 'N', [0, 6560]], again: [0, 5940], key: [3300, 5040], hits: [1450, 2350, 4440],
   stage: {
     sheets: ['fire', ...beatQuestPowerSheets(['Y'], ['hit']), 'pw:starM'], tex: beatQuestCutTex(['S', 'L']).concat(...beatQuestPowerTex(['Y'], ['hit']), ...beatQuestPowerTex(['M'], ['star']), 'golem-im', 'golem-lava', 'golemFist', 'd3Dawn'),
     team: [['im', 'rose'], ['im', 'lava', 'glow']], foe: ['im', 'mid', 'hitL'],
