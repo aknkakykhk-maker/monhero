@@ -1,0 +1,11 @@
+import sys,glob,os
+from PIL import Image
+S='/tmp/claude-0/s/952301493474/scratchpad/w/';o,W,pick=sys.argv[1],int(sys.argv[2]),[int(v) for v in sys.argv[3].split(',')];R=[]
+for a in sys.argv[4:]:
+    for ep in sorted(os.listdir(S+a+'-mae')):
+        for v in ('mae','wip'): R.append(sorted(glob.glob(f'{S}{a}-{v}/{ep}/*/*.jpg')))
+w,h=Image.open(R[0][0]).size;H=round(W*h/w);im=Image.new('RGB',((W+3)*len(pick),(H+3)*len(R)))
+for j,f in enumerate(R):
+    for i,k in enumerate(pick):
+        if k<len(f): im.paste(Image.open(f[k]).convert('RGB').resize((W,H),Image.LANCZOS),(i*(W+3),j*(H+3)))
+im.save(S+o);print(im.size)
