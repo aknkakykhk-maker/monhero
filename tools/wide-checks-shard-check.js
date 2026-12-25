@@ -137,6 +137,10 @@ for (const n of [1, 2, 3, 4, 5, 8]) {
   const good = [mk(1, ['a-check.js', 'c-check.js']), mk(2, ['b-check.js', 'd-check.js'])];
   const r = merge(good, 2);
   ck('まとめ: 揃って通れば問題なし・結果は4本', !r.problems.length && !r.bad.length && r.merged.results.length === 4, r.problems.join(' / '));
+  {
+    const { droppedLine } = require('./wide-checks-merge'), of = (n) => droppedLine(merge(good.map(g => ({ ...g, shard: { ...g.shard, dropped: n } })), 2).merged);
+    ck('まとめ: 上限で回さなかった本数を PR の結果に出す(多ければ警告・無ければ出さない・合否は変えない)', /^::warning::.*340 本/.test(of(340)) && /^::notice::.*12 本/.test(of(12)) && of(0) === '' && droppedLine(r.merged) === '');
+  }
   ck('まとめ: 1台の結果が無い → 問題', merge([good[0]], 2).problems.some(p => /2\/2 台目の結果が無い/.test(p)));
   ck('まとめ: 漏れ → 問題', merge([mk(1, ['a-check.js']), good[1]], 2).problems.some(p => /漏れ: c-check/.test(p)));
   ck('まとめ: 重複 → 問題', merge([mk(1, ['a-check.js', 'b-check.js', 'c-check.js']), good[1]], 2).problems.some(p => /重複: b-check/.test(p)));
