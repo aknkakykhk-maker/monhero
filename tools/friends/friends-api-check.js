@@ -46,13 +46,15 @@ const sandbox = {
   RHYTHM_DIFFICULTIES: [{ id: 'EASY' }, { id: 'NORMAL' }, { id: 'HARD' }],
   // 実績の集計用: songC は EASY だけ、ほかは EASY と NORMAL(HARD はどの曲にも無い)
   rhythmDemoSongs: (songs) => songs,
+  battleModeInfo: (id) => (id === 'challenge' ? { id, label: 'チャレンジ' } : null),
+  msxCalendar: (turn) => { const k = 6 + turn; return { year: 1 + Math.floor(k / 12), month: (k % 12) + 1 }; },
   rhythmDemoDifficultyList: (list) => list,
   rhythmDemoDifficulties: (song, list) => list.filter((d) => d.id === 'EASY' || (d.id === 'NORMAL' && song.songId !== 'songC')),
 };
 // 通信層を、指定した fetch(偽サーバー)で新しく読み込む。第2の読み込みは「列がまだ無い環境」の検査に使う
 const EXPORTS_SOURCE = `${source}\n;globalThis.__api = { friendsMakeCode, friendsNormalizeCode, friendsFormatCode, friendsSafeId, friendLinkView, friendsGroup, friendsLastSeenText, friendsIdOfRankingEntry,
   sbEnsureFriendCode, sbFindBreederIdByCode, sbFetchFriendLinks, sbFetchFriendProfiles, sbSendFriendRequest, sbRespondFriendRequest, sbCancelFriendRequest,
-  sbRemoveFriend, sbBlockFriendUser, sbUnblockFriendUser, sbSendRoomInvite, sbFetchRoomInvites, sbFetchFriendRoster, friendsPlaceOfScreen, friendsSetXmasSpot, friendsSetRoomPrivate, friendsSetLifeSpot, friendsSetLifeVisit, friendsLifeSpotText, friendsPresenceText, friendsPlaytimeText, friendsBuildSummary, friendsNormalizeRecent, friendsMergeRecent, friendsCleanNote, friendsNormalizeNotes, friendsInviteLink, friendsCodeFromSearch, friendsCompareScores, friendsCleanMessage, friendsNormalizeRecords, friendsRhythmSummary, friendsRhythmAchievements, friendsCollectionSummary, friendsArrangeList, friendsNormalizeFavorites, sbUpsertFriendProfile, sbFetchFriendSummaries, sbCountIncomingFriendRequests, FRIEND_INVITE_TTL_MS, FRIENDS_MAX, FRIENDS_PENDING_MAX, friendsUnavailable };`;
+  sbRemoveFriend, sbBlockFriendUser, sbUnblockFriendUser, sbSendRoomInvite, sbFetchRoomInvites, sbFetchFriendRoster, friendsPlaceOfScreen, friendsBuildNow, friendsNormalizeNow, friendsNowView, friendsSetSuccessOpen, friendsSetSuccessRun, friendsSetXmasSpot, friendsSetRoomPrivate, friendsSetLifeSpot, friendsSetLifeVisit, friendsLifeSpotText, friendsPresenceText, friendsPlaytimeText, friendsBuildSummary, friendsNormalizeRecent, friendsMergeRecent, friendsCleanNote, friendsNormalizeNotes, friendsInviteLink, friendsCodeFromSearch, friendsCompareScores, friendsCleanMessage, friendsNormalizeRecords, friendsRhythmSummary, friendsRhythmAchievements, friendsCollectionSummary, friendsArrangeList, friendsNormalizeFavorites, sbUpsertFriendProfile, sbFetchFriendSummaries, sbCountIncomingFriendRequests, FRIEND_INVITE_TTL_MS, FRIENDS_MAX, FRIENDS_PENDING_MAX, friendsUnavailable };`;
 const loadApi = (fetchImpl) => {
   const box = { ...sandbox, fetch: fetchImpl };
   vm.createContext(box);
@@ -273,6 +275,37 @@ const statusOf = (a, b) => {
   const xmasRead = await api.sbFetchFriendSummaries(['userA']);
   check('読む側は records.pl から「事件簿を読んでいる」の場所を出す', xmasRead.userA && xmasRead.userA.place === 'xmasNovel', JSON.stringify(xmasRead.userA && xmasRead.userA.place));
   check('records の pl は知っている値だけ読む', api.friendsNormalizeRecords({ pl: 'zzz' }).pl === null && api.friendsNormalizeRecords({ pl: 'card' }).pl === 'card');
+  await api.sbUpsertFriendProfile('userA', { ...summary, place: 'home' });
+  // ---- していることの中身(records.nw・r1223-594〜605) ----
+  {
+    const song = { song: { songId: 'songA' }, difficulty: { id: 'HARD' } };
+    const N = (arg) => JSON.stringify(api.friendsBuildNow(arg));
+    check('中身: 演奏中は公開中の曲と難易度だけ。練習・調整・試作・鑑賞・知らない曲は載せない', N({ place: 'rhythmPlay', play: { ...song, from: 'demo' } }) === '["s","songA","HARD"]'
+      && ['tutorial', 'calibration', 'lineAdjust', 'preview', 'notedex', 'proto', 'listen', 'quest'].every((from) => N({ place: 'rhythmPlay', play: { ...song, from } }) === 'null')
+      && N({ place: 'rhythmPlay', play: { song: { songId: 'himitsu' }, difficulty: { id: 'HARD' }, from: 'demo' } }) === 'null');
+    const fight = { mode: 'challenge', wave: 12, hero: 'Pixie' };
+    check('中身: バトルはモード・WAVE・勇者モン。周回の外の画面では載せない', N({ place: 'battle', battle: fight }) === '["b","challenge",12,"Pixie"]' && N({ place: 'battle' }) === 'null' && N({ place: 'home', battle: fight }) === 'null');
+    check('中身: 遠征は10分操作がない時だけ・4体まで・知らないモンスターは捨てる', N({ place: 'home', team: ['Mocchi'], idle: 9 }) === 'null'
+      && N({ place: 'home', team: ['Mocchi', 'zzz', 'Pixie', 'Pixie', 'Pixie', 'Pixie'], idle: 10 }) === '["x","Mocchi","Pixie","Pixie","Pixie"]' && N({ place: 'rhythmPlay', team: ['Mocchi'], idle: 30 }) === 'null');
+    api.friendsSetSuccessOpen(true); api.friendsSetSuccessRun('Mocchi', 16);
+    const gPlace = api.friendsPlaceOfScreen('HOME'), g = N({ place: gPlace });
+    const on = api.friendsBuildSummary({ place: gPlace, masuMons: [], playtime: {}, records: { v: 1 } });
+    const off = api.friendsBuildSummary({ place: gPlace, masuMons: [], playtime: {}, records: { v: 1 }, show: false, now: { play: { ...song, from: 'demo' }, battle: fight, team: ['Mocchi'] } });
+    await api.sbUpsertFriendProfile('userA', on); const sentOn = JSON.stringify(db.friend_profiles[0]);
+    await api.sbUpsertFriendProfile('userA', off); const sentOff = db.friend_profiles[0];
+    api.friendsSetSuccessRun(null); const idleRun = N({ place: 'success' }); api.friendsSetSuccessOpen(false);
+    check('中身: モンヒロサクセスは種類とターンだけ(付けた名前は送らない)・育成の外では載せない', gPlace === 'success' && g === '["g","Mocchi",16]' && idleRun === 'null' && api.friendsPlaceOfScreen('HOME') === 'home');
+    check('中身: 表へは place=other・records.pl=success・records.nw で送る', /"place":"other"/.test(sentOn) && /"pl":"success"/.test(sentOn) && /"nw":\["g","Mocchi",16\]/.test(sentOn), sentOn.slice(0, 300));
+    check('中身: 「見せる」が切なら中身も場所も一切送らず、前に載せた分も消える', off.nw === null && off.place === 'other' && sentOff.place === 'other' && !('nw' in sentOff.records) && !('pl' in sentOff.records), JSON.stringify(sentOff.records));
+    const bad = [null, 'x', {}, [], ['s', 'himitsu', 'HARD'], ['s', 'songA', 'zzz'], ['s', { a: 1 }, 'HARD'], ['g', '__proto__', 3], ['b', 'zzz', 1], ['x', 'zzz'], ['s', 1, 2, 3, 4, 5, 6]];
+    check('中身: 壊れた値・知らない値を受け取っても捨てる(落ちない)', bad.every((v) => api.friendsNormalizeNow(v) === null));
+    const t0 = 1e12, see = (place, rec, ago = 60000) => { const records = api.friendsNormalizeRecords(rec), seen = api.friendsPresenceText(place, t0 - ago, t0, records); return { seen, view: api.friendsNowView(place, records, seen) }; };
+    const idles = ['home', 'rhythm', 'success', 'battle', 'market', 'other'].map((place) => see(place, { im: 34 })), auto = see('battle', { au: 1, im: 34, nw: ['b', 'challenge', 3, 'Pixie'] });
+    check('中身: 10分以上操作なしは、どの場所でも絵つきの形に「34分 操作なし」を出す。9分・周回中は出さない(前と同じ条件・r1223-627)', idles.every((x) => x.seen.auto && x.view.extra === '34分 操作なし') && !see('rhythm', { im: 9 }).view.extra && auto.view.extra === '' && auto.view.main === 'チャレンジ', JSON.stringify(idles.map((x) => x.view)));
+    const a = see('rhythmPlay', { nw: ['s', 'songA', 'HARD'] }), b = see('rhythmPlay', {}), c = see('home', {}), d = see('success', { nw: ['g', 'Pixie', 16] }), e = see('success', { nw: ['g', 'Pixie', 16] }, 3600000), f = see('home', { nw: ['s', 'songA', 'HARD'] });
+    check('中身: 絵つきの形は、曲・育成・古い版の人(場所だけ)で出て、ホーム・閉じている人・場所と合わない中身では出ない', a.view.song.songId === 'songA' && a.view.diff.id === 'HARD' && b.view.main === 'モンヒロビート' && !b.view.song
+      && c.view === null && c.seen.text === 'ホームにいます' && d.view.main === 'ピクシー' && d.view.extra === '2年目 11月' && d.seen.text === '育成中 ピクシー' && e.view === null && f.view === null && f.seen.text === 'ホームにいます', JSON.stringify([a.seen, d]));
+  }
   await api.sbUpsertFriendProfile('userA', { ...summary, place: 'home' });
   // 届いている申請の件数
   await api.sbSendFriendRequest('userE', 'userA');
