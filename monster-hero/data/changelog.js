@@ -40,19 +40,7 @@
 //                            (公開の印の一覧 RELEASE_FLAGS には登録しない。登録の無い印は、いつも切として扱われる)
 const CHANGELOG = [
   {
-    date: "2026-12-26 06:25", type:'fix', group:'rhythm', minor:true, title:'無限回廊の「今週の最深」が隠れるのを直しました', status:'new',
-    items:[
-      '小さい画面のスマホで、縦横ボタンを押して横にすると、「今週の順位」の札が「今週の最深」に重なっていました。左と右に分かれて、両方読めます。',
-    ],
-  },
-  {
-    date: "2026-12-26 04:51", type:'update', group:'ui', minor:true, title:'ダンジョンなどの背景を描き直しました', status:'new',
-    items:[
-      'ダンジョンの初級・中級、助手ライフのMFバトルカードの部屋、モンヒロサクセスのマスモンボックスの背景が、細かく描きこんだ絵になりました。',
-    ],
-  },
-  {
-    date: "2026-12-26 04:37", type:'content', group:'rhythm', status:'new',
+    date: "2026-12-26 06:40", type:'content', group:'rhythm', status:'new',
     title: "2期のテーマソング「HEROES' HORIZON」を追加しました",
     image: 'images/song-art/heroes-horizon.jpg?v=11c358f51675',
     items: [
@@ -65,6 +53,18 @@ const CHANGELOG = [
       '前の曲に戻したいときは、BGMアレンジの「基本」にある「タイトル」から「Monster Hero -Another-」を選べます。',
     ],
     assistantNotice: { id:'update_notice_heroes_horizon_v1', type:'content' },
+  },
+  {
+    date: "2026-12-26 06:25", type:'fix', group:'rhythm', minor:true, title:'無限回廊の「今週の最深」が隠れるのを直しました', status:'new',
+    items:[
+      '小さい画面のスマホで、縦横ボタンを押して横にすると、「今週の順位」の札が「今週の最深」に重なっていました。左と右に分かれて、両方読めます。',
+    ],
+  },
+  {
+    date: "2026-12-26 04:51", type:'update', group:'ui', minor:true, title:'ダンジョンなどの背景を描き直しました', status:'new',
+    items:[
+      'ダンジョンの初級・中級、助手ライフのMFバトルカードの部屋、モンヒロサクセスのマスモンボックスの背景が、細かく描きこんだ絵になりました。',
+    ],
   },
   {
     date: "2026-12-26 03:18", type:'fix', group:'assistant', minor:true, title:'ききのツインテールの、ちぎれた毛先を直しました', status:'new',
