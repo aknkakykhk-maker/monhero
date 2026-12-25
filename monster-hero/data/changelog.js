@@ -40,6 +40,12 @@
 //                            (公開の印の一覧 RELEASE_FLAGS には登録しない。登録の無い印は、いつも切として扱われる)
 const CHANGELOG = [
   {
+    date: "2026-12-26 03:18", type:'fix', group:'assistant', minor:true, title:'ききのツインテールの、ちぎれた毛先を直しました', status:'new',
+    items:[
+      'ききのツインテールの絵で、髪の毛先がちぎれて見えていたのを直しました。',
+    ],
+  },
+  {
     date: "2026-12-26 02:53", type:'fix', group:'battle', status:'new', releaseFlag:'expedition', helpId:'expedition', minor:true, title:'遠征の「おかえり!」の画面を直しました',
     items:[
       'もらった物の一部が、旅の記録の下に隠れることがありました。どの大きさの画面でも、全部見えるようにしました。',
