@@ -40,6 +40,13 @@
 //                            (公開の印の一覧 RELEASE_FLAGS には登録しない。登録の無い印は、いつも切として扱われる)
 const CHANGELOG = [
   {
+    date: "2026-12-25 10:10", type:'fix', group:'other', title:'「フレンドに見せる」の切り替えが、すぐ伝わります', status:'new', releaseFlag:'friends', helpId:'friends',
+    items:[
+      '「いまの状態をフレンドに見せる」を切にしても、遊んでいる曲や育てているモンスターが、2分ほどフレンドに見えたままになることがありました。',
+      '切り替えると、すぐ反映されるようになりました。',
+    ],
+  },
+  {
     date: "2026-12-25 08:44", type:'update', group:'other', title:'フレンドが何をしているか、絵つきで見えます', status:'new', releaseFlag:'friends', helpId:'friends',
     assistantNotice:{ id:'update_notice_friend_now_v1', type:'content' },
     items:[
