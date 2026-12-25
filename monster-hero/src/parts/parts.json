@@ -414,6 +414,10 @@
       "role": "効果の見え方の続き(守りの強化・毎ラウンド回復・復活・延びる・使い切る・攻撃ダウン・属性の弱み・刈り取る・かばう・守りの幕・ガッツ)。39-beat-quest-aura.jsx の表へ足す。見た目と音の表だけ"
     },
     {
+      "file": "39-beat-quest-power-sheets.jsx",
+      "role": "ビートクエストの強い炎・当たり・雷の絵の場所の表。手で直さない(作り直し: node tools/mode/beat-quest-power-bake.js)"
+    },
+    {
       "file": "39-beat-quest-bout.jsx",
       "role": "ビートクエストの技の場面を、モンヒロサクセスの試合の舞台(56-monsuc-boutfx-*)でそのまま描くつなぎ BEAT_QUEST_BOUT と、用意を待つ間の絵 BeatQuestBoutStill。動き・効果・カメラは data/bout-moves/ のまま。計算・保存には触れない"
     },
