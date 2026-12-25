@@ -1,0 +1,7 @@
+B='/home/user/monhero/monster-hero/'
+def ed(f,L):
+    s=open(B+f).read()
+    for a,b in L: assert s.count(a)==1,(s.count(a),a[:80]); s=s.replace(a,b)
+    open(B+f,'w').write(s)
+ed('src/parts/39-beat-quest-bout.jsx',[("const row = m === b.foe ? null : msxFxMoveOf(v[0], v[1]); if (row && row.prep) row.prep(m); });","const r9 = m === b.foe ? null : beatQuestBoutMaru(v, m, id), row = r9 && msxFxMoveOf(r9[0], r9[1]); if (row && row.prep) row.prep(m); }); /* 丸くなる技は、丸い版の行の用意(丸い絵を焼く)まで、ここですませる */")])
+ed('data/bout-moves/beat-quest-mocchi.js',[("const prepB = async (me) => { if (!(await prepM(me)) || !RIG || !RIG.maruT) return !!RIG; const P = RIG.parts; if (P.mbB) return true; for (","const prepB = async (me) => { if (!(await prepM(me)) || !RIG || !RIG.maruT) return !!RIG; const R = RIG; if (!R.mb) R.mb = bakeB(R).catch(() => { R.mb = null; return false; }); return R.mb; }, bakeB = async (RIG) => { /* 戦いの始めの用意と、技を出す時が重なっても、焼くのは1回 */ const P = RIG.parts; for (")])

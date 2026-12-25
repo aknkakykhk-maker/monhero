@@ -1,0 +1,3 @@
+#!/bin/bash
+# film.sh "技,技" … : 全部のコマを、3組まで同時に撮る(横 844×390)
+S=/tmp/claude-0/s/995645926260/scratchpad; rm -rf $S/film; mkdir -p $S/film; for t in "$@"; do while [ $(jobs -rp | wc -l) -ge 3 ]; do wait -n; done; SITE=/home/user/monhero timeout 580 node $S/t/q.js --steps --dpr 2 --size 844x390 --ally Suezo --tech "$t" --out $S/film > "$S/film/log-$t.txt" 2>&1 & done; wait; grep -h "エラー" $S/film/log-*.txt

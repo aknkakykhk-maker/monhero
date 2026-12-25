@@ -1,0 +1,9 @@
+# big.py 出力 列 フォルダ:番号 … 実寸1.2倍で並べる
+import sys,glob,os
+from PIL import Image,ImageDraw,ImageFont
+o,n,*A=sys.argv[1:];n=int(n);w,h=1000,462
+f=ImageFont.truetype('/usr/share/fonts/truetype/wqy/wqy-zenhei.ttc',22)
+M=Image.new('RGB',(n*(w+4),-(-len(A)//n)*(h+4)))
+for k,a in enumerate(A):
+    d,i=a.rsplit(':',1);m=Image.open(sorted(glob.glob(d+'/*.jpg'))[int(i)]).resize((w,h),Image.LANCZOS);X,Y=k%n*(w+4),k//n*(h+4);M.paste(m,(X,Y));ImageDraw.Draw(M).text((X+6,Y+h-28),os.path.basename(d)+' '+i,font=f,fill='yellow',stroke_width=3,stroke_fill='black')
+M.save(o,quality=88);print(M.size)

@@ -1,0 +1,3 @@
+#!/bin/bash
+# shoot.sh 出力名 "技,技" "技,技" "技,技" … 3組まで同時
+S=/tmp/claude-0/s/995645926260/scratchpad; o=$1; shift; rm -rf $S/raw/$o; : > $S/jobs-$o.txt; for t in "$@"; do echo "/home/user/monhero|$o|--ally|Suezo|--tech|$t" >> $S/jobs-$o.txt; done; $S/t/par.sh $S/jobs-$o.txt 3; grep -h "面\|エラー\|rror" $S/raw/$o/log-*.txt | sort -u | head -30

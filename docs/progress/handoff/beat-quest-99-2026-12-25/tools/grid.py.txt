@@ -1,0 +1,10 @@
+import sys,glob,os
+from PIL import Image,ImageDraw,ImageFont
+o,w,ix,*D=sys.argv[1:];w=int(w);ix=[int(i) for i in ix.split(',')];f=ImageFont.truetype('/usr/share/fonts/truetype/wqy/wqy-zenhei.ttc',18);R=[]
+for d in D:
+    F=sorted(glob.glob(d+'/*.jpg'));I=[Image.open(F[i]) for i in ix if i<len(F)];h=w*I[0].height//I[0].width;m=Image.new('RGB',(len(ix)*(w+3),h+3))
+    for c,i in enumerate(I):m.paste(i.resize((w,h)),(c*(w+3),0))
+    ImageDraw.Draw(m).text((5,h-24),os.path.basename(d),font=f,fill='yellow',stroke_width=3,stroke_fill='black');R.append(m)
+n=2 if o.endswith('2.jpg') else 1;W=R[0].width;H=R[0].height;M=Image.new('RGB',(W*n+8*(n-1),H*(-(-len(R)//n))))
+for k,m in enumerate(R):M.paste(m,(k%n*(W+8),k//n*H))
+M.save(o,quality=86);print(M.size)

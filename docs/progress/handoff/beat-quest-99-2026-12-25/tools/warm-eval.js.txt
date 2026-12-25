@@ -1,0 +1,6 @@
+(async () => { const members = ['Mocchi', 'Tiger', 'Suezo'].map((s) => ({ sp: s, exp: 900 })), plan = beatQuestRunPlan({ party: { members }, boss: beatQuestStoryBossOf(1), seed: 11 }), b = beatQuestTurnStart({ party: { members }, boss: plan.at(-1), tier: 2, equip: null, progression: true }); b.run = { step: 0, foes: plan, exp: 0 };
+  b.members[0].techs = beatQuestTechsOf('Mocchi').map((t) => t.id); // 全部の技を持たせる(丸い4技を必ず入れる)
+  let last = performance.now(), gaps = [], on = true; const tick = () => { const n = performance.now(); gaps.push(n - last); last = n; if (on) setTimeout(tick, 0); }; tick(); await new Promise((r) => setTimeout(r, 300)); gaps = [];
+  const t0 = performance.now(); BEAT_QUEST_BOUT.warm(b); await new Promise((r) => setTimeout(r, 7000)); const warmMax = Math.max(...gaps), over = gaps.filter((v) => v > 100).map((v) => Math.round(v)); gaps = []; const me = b.members[0], out = {};
+  for (const n of ['もっさま', 'もっちゃん', 'ローリンモッチ', '超ローリンモッチ']) { const row = msxFxMoveOf('Mocchi', `bq:Mocchi・${n}・丸`), t = performance.now(); gaps = []; const ok = row && row.prep ? await row.prep(me) : 'no'; await new Promise((r) => setTimeout(r, 30)); out[n] = [Math.round(performance.now() - t - 30), Math.round(Math.max(0, ...gaps)), ok]; }
+  on = false; return { 始めの7秒でいちばん長い固まり: Math.round(warmMax), 始めの100ms超え: over, 技を出す時の待ちと固まり: out }; })()
