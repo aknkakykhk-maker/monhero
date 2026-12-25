@@ -111,10 +111,10 @@ const MH_SMALL_ART=Object.freeze({
   'images/story-bg/forest_evening.jpg':'images/small-art/story-bg/forest_evening.jpg',
   'images/story-bg/forest_night.jpg':'images/small-art/story-bg/forest_night.jpg',
   // ビートクエストの物語の地図と修行の場(2026-12-13 r1213-005)
-  'images/story-bg/bq_field_gate.jpg':'images/small-art/story-bg/bq_field_gate.jpg',
-  'images/story-bg/bq_windmill_hill.jpg':'images/small-art/story-bg/bq_windmill_hill.jpg',
-  'images/story-bg/bq_wheat_maze.jpg':'images/small-art/story-bg/bq_wheat_maze.jpg',
-  'images/story-bg/bq_whisper_cave.jpg':'images/small-art/story-bg/bq_whisper_cave.jpg',
+  'images/story-bg/bq_field_gate.webp':'images/small-art/story-bg/bq_field_gate.webp',
+  'images/story-bg/bq_windmill_hill.webp':'images/small-art/story-bg/bq_windmill_hill.webp',
+  'images/story-bg/bq_wheat_maze.webp':'images/small-art/story-bg/bq_wheat_maze.webp',
+  'images/story-bg/bq_whisper_cave.webp':'images/small-art/story-bg/bq_whisper_cave.webp',
   // 第2章「港町ミナトーン」の地図と修行の場(2026-12-13)
   'images/story-bg/bq2_map_harbor.jpg':'images/small-art/story-bg/bq2_map_harbor.jpg',
   'images/story-bg/bq2_spot_breakwater.jpg':'images/small-art/story-bg/bq2_spot_breakwater.jpg',

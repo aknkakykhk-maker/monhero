@@ -1619,7 +1619,7 @@ const ART_CONTENT_BOXES = {
   "assistant/stand-twintail/kiki_happy.webp": [0.187, 0.012, 0.828, 1, 0.641],
   "assistant/stand-twintail/kiki_normal.webp": [0.168, 0.023, 0.805, 1, 0.641],
   "assistant/stand-twintail/kiki_surprise.webp": [0.145, 0.033, 0.944, 1, 0.641],
-  "assistant/stand-twintail/kiki_troubled.webp": [0.251, 0.013, 0.805, 1, 0.641],
+  "assistant/stand-twintail/kiki_troubled.webp": [0.253, 0.013, 0.805, 1, 0.641],
   "assistant/stand-twintail/kiki_wink.webp": [0.159, 0.023, 0.817, 1, 0.641],
   "assistant/stand-winter/kyuko_angry.webp": [0.009, 0.097, 0.991, 1, 0.724],
   "assistant/stand-winter/kyuko_crying.webp": [0.13, 0.112, 0.845, 1, 0.724],
