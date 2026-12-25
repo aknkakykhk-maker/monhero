@@ -113,7 +113,7 @@
 | `src/parts/39-beat-quest.jsx` | `BEAT_QUEST_RELEASE` を真に |
 | `src/parts/10-core.jsx` | `BEAT_QUEST_TRIAL_NOTICE_RELEASE` を真に(必ず上と一緒) |
 | `BEAT_QUEST_WIELD_RELEASE` の所(`node tools/ctx.js find BEAT_QUEST_WIELD_RELEASE`) | 真に(装備した武器を持って戦う・r1223-698。必ず上と一緒) |
-| `data/changelog.js` | 上の項目の日時を実際の時刻に・ポスターの絵を付ける |
+| `data/changelog.js` | 上の項目の日時を実際の時刻に・ポスターの絵を付ける・`newsPin`(お知らせの一番上に留める期限。今は大型アップデートと同じ 2027-01-06)を、公開の日に合わせて直す |
 | `data/breeder.js` | 告知のお話の絵を「体験版 公開中」のポスターに |
 | `src/parts/39-beat-quest.jsx` | `BEAT_QUEST_TRIAL` は真のまま(体験版の形) |
 | `data/assistants.js` | お話の1行目「12月のある朝」の月を確かめる(年明けなら直す) |
