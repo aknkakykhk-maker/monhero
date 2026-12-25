@@ -1,0 +1,11 @@
+#!/bin/bash
+# art.sh 出力 話 技 倍 絵..
+S=/tmp/claude-0/s/214114729313/scratchpad; o=$1; shift; J=$(node $S/t/art.js "$@"); SITE=$S/site/wip timeout 100 node $S/t/q.js --out $S/w --eval "$J" > $S/w/$o.json; python3 - <<P
+import json,base64,io
+from PIL import Image
+t=open('$S/w/$o.json').read();L=json.loads(t[t.index('['):t.rindex(']')+1]);I=[]
+for n,ms,u in L: I.append(Image.open(io.BytesIO(base64.b64decode(u.split(',')[1]))));print(n,round(ms),'ms',I[-1].size)
+M=Image.new('RGB',(sum(i.width+6 for i in I),max(i.height for i in I)));x=0
+for i in I: M.paste(i,(x,0));x+=i.width+6
+M.save('$S/v/$o.jpg',quality=92)
+P
