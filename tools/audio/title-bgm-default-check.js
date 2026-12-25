@@ -1,12 +1,15 @@
 #!/usr/bin/env node
-// タイトル画面のデフォルトBGMを「Monster Hero -Another-」へ変更したことを確認する。
+// タイトル画面のデフォルトBGMが、2期のテーマソング「HEROES' HORIZON」であることを確認する(2026-12-26 社長 r1223-892)。
+// その前は「Monster Hero -Another-」(2026-08-30)、さらに前は「タイトルテーマ」。前の曲はどれもアレンジの選択肢に残す。
 //   ・Monster HeroとMonster Hero -Another-は生成元が別の曲(同じ曲の高音質版ではない)。
-//     Monster Hero -Another-を新しい既定にし、Monster Heroはアレンジの選択肢として残す
+//     どちらもアレンジの選択肢として残す
 //   ・新規登録曲がどちらもBGMアレンジの共通選択肢(選択・試聴・保存)に含まれる
 //   ・タイトルの既定値が新しい曲になっている
 //   ・タイトルはこれまでbgmArrangementの対象外だった(=旧保存にtitleキーは無い)ため、
 //     新規キーを足すだけで「旧保存のまま = 新しい既定」に自動でなる
 //   ・すでに自分でタイトル曲を選んでいる人の保存はそのまま尊重される
+//   ・前の既定(-Another-)のまま保存されている人だけを、専用の印で一度だけ新しい曲へ移す。ほかの曲の人は変えない。
+//     移したあとで -Another- を選び直した人・バックアップから戻した人で、二度目は動かない
 //   ・タイトル再生の呼び出し箇所が、決め打ちの'title'ではなくbgmArrangement.titleを使う
 const crypto = require('crypto');
 const fs = require('fs');
@@ -32,7 +35,7 @@ for (const file of files) {
     arrangeableCompact.includes("id:'monster_hero_theme'") &&
     arrangeableCompact.includes("name:'MonsterHero'") &&
     arrangeableCompact.includes("src:'audio/bgm-monster-hero-theme.mp3'"));
-  check(`${file}: Monster Hero -Another-(新既定)のID・曲名・保存先を登録曲一覧へ追加`,
+  check(`${file}: Monster Hero -Another-(前の既定)のID・曲名・保存先を登録曲一覧へ追加`,
     arrangeableCompact.includes("id:'monster_hero_theme_alt'") &&
     arrangeableCompact.includes("name:'MonsterHero-Another-'") &&
     arrangeableCompact.includes("src:'audio/bgm-monster-hero-theme-alt.mp3'"));
@@ -44,8 +47,16 @@ for (const file of files) {
     !source.includes('mh_title_bgm') && !source.includes('mh_monster_hero_theme'));
   check(`${file}: 旧title(legacyKey)の曲もそのまま残り、いつでも選び直せる`,
     arrangeableCompact.includes("id:'original_title'") && arrangeableCompact.includes("legacyKey:'title'"));
-  check(`${file}: タイトルBGMの既定値がMonster Hero -Another-になっている`,
-    defaults.title === 'monster_hero_theme_alt');
+  check(`${file}: HEROES' HORIZONが登録曲一覧にあり、タイトルBGMの既定値になっている`,
+    arrangeableCompact.includes("id:'melo_heroes_horizon'") && arrangeableCompact.includes("src:'audio/bgm-heroes-horizon.mp3'") &&
+    defaults.title === 'melo_heroes_horizon');
+  check(`${file}: 頭の無音(モンヒロビート用に足した分)は、タイトルで流すときに飛ばす`,
+    /BGM_HEAD_SKIP_SEC=Object\.freeze\(\{[^}]*melo_heroes_horizon:1\.8/.test(compact));
+  check(`${file}: 前の既定のままの人への入れ替えは、専用の印で一度きり`,
+    compact.includes("BGM_TITLE_DEFAULT_MIGRATION_KEY='mh_bgm_title_default_migrated_v1'") &&
+    compact.includes("BGM_TITLE_PREVIOUS_DEFAULTS=Object.freeze({title:'monster_hero_theme_alt'})") &&
+    /storeGet\(BGM_TITLE_DEFAULT_MIGRATION_KEY,false,false\)\)!==true/.test(compact) &&
+    compact.includes('storeSet(BGM_TITLE_DEFAULT_MIGRATION_KEY,true,false)'));
   check(`${file}: タイトル以外の既定値は変更していない`,
     defaults.home === 'original_home' && defaults.management === 'original_profile' &&
     defaults.market === 'original_market' && defaults.temple === 'original_fusion' &&
@@ -90,10 +101,10 @@ for (const file of files) {
   } catch (e) { console.error(e); }
   check('normalizeBgmArrangementを実行できる', typeof normalizeBgmArrangement === 'function');
   if (normalizeBgmArrangement) {
-    check('titleキーが無い旧保存は新しい既定(Monster Hero -Another-)へ自動で解決される',
-      normalizeBgmArrangement({ home:'original_home' }).title === 'monster_hero_theme_alt');
+    check('titleキーが無い旧保存は新しい既定(2期のテーマソング)へ自動で解決される',
+      normalizeBgmArrangement({ home:'original_home' }).title === 'melo_heroes_horizon');
     check('保存が空(初回起動)でも新しい既定になる',
-      normalizeBgmArrangement({}).title === 'monster_hero_theme_alt');
+      normalizeBgmArrangement({}).title === 'melo_heroes_horizon');
     check('自分でタイトル曲を選んでいる人(旧曲のまま)の保存は上書きされない',
       normalizeBgmArrangement({ title:'original_title' }).title === 'original_title');
     check('自分でMonster Hero(既存版)を選んでいる人の保存も上書きされない',
@@ -101,13 +112,58 @@ for (const file of files) {
     check('自分でMonster Hero -Another- 以外の曲を選んでいる人の保存も上書きされない',
       normalizeBgmArrangement({ title:'ichika_home' }).title === 'ichika_home');
     check('存在しないtrack idは既定へ正規化される(壊れた保存の保護)',
-      normalizeBgmArrangement({ title:'no_such_track' }).title === 'monster_hero_theme_alt');
+      normalizeBgmArrangement({ title:'no_such_track' }).title === 'melo_heroes_horizon');
     check('タイトル以外の項目は今までどおり正規化される(既存の互換を壊していない)',
       normalizeBgmArrangement({ quickMoo:'boss' }).quickMoo === 'original_boss');
   }
 }
 
-for (const rel of ['monster-hero/audio/bgm-monster-hero-theme.mp3', 'monster-hero/audio/bgm-monster-hero-theme-alt.mp3']) {
+// 一度きりの入れ替えを、本物の関数と、本物のバックアップの戻し方(data/mhsave-backup.js)で動かす
+{
+  const vm = require('vm');
+  const source = fs.readFileSync(path.join(ROOT, 'monster-hero/src/game-system.jsx'), 'utf8');
+  const pick = re => { const m = source.match(re); if (!m) throw new Error('取り出せない: ' + re); return m[0]; };
+  const box = {};
+  vm.runInNewContext([
+    pick(/const BGM_TRACKS = \[[\s\S]*?\n\];/), pick(/const BGM_TRACK_BY_ID = [^\n]+;/), pick(/const BGM_TRACK_BY_KEY = [^\n]+;/),
+    pick(/const DEFAULT_BGM_ARRANGEMENT = Object\.freeze\(\{[^;]+\}\);/), pick(/const BGM_ARRANGEMENT_LEGACY_FALLBACK = [^\n]+;/),
+    pick(/const BGM_TOGGLE_SCENES = [^\n]+;/), pick(/const normalizeBgmArrangement = [\s\S]*?\n\}\)\);/),
+    pick(/const migrateBgmDefaults = [\s\S]*?\n\};/), pick(/const BGM_TITLE_DEFAULT_MIGRATION_KEY = [^\n]+;/),
+    pick(/const BGM_TITLE_PREVIOUS_DEFAULTS = [^\n]+;/), pick(/const migrateTitleBgmDefault = [^\n]+;/),
+    // 起動の読み込み(60-app.jsx)から、タイトルの入れ替えの段だけをそのまま切り出す
+    'out.boot = async (storeGet, storeSet) => { let savedBgmArrangement = normalizeBgmArrangement(await storeGet("mh_bgm_arrangement", DEFAULT_BGM_ARRANGEMENT, false));',
+    pick(/if \(\(await storeGet\(BGM_TITLE_DEFAULT_MIGRATION_KEY, false, false\)\) !== true\) \{[\s\S]*?\n      \}/),
+    'await storeSet("mh_bgm_arrangement", normalizeBgmArrangement(savedBgmArrangement), false); return savedBgmArrangement; };',
+  ].join('\n'), { out: box, Object, Set });
+  const device = (initial = {}) => {
+    const store = new Map(Object.entries(initial).map(([k, v]) => [k, JSON.stringify(v)]));
+    const win = { location: { reload() {} }, localStorage: { getItem: k => (store.has(k) ? store.get(k) : null), setItem: (k, v) => { store.set(k, String(v)); }, removeItem: k => { store.delete(k); }, key: i => [...store.keys()][i] ?? null, get length() { return store.size; } }, mhBlockStorageWrites() {} };
+    vm.runInNewContext(fs.readFileSync(path.join(ROOT, 'monster-hero/data/mhsave-backup.js'), 'utf8'), { window: win, document: { addEventListener() {}, querySelectorAll: () => [], documentElement: {}, readyState: 'loading' }, MutationObserver: class { observe() {} }, setTimeout: () => 0 });
+    return {
+      boot: async () => (await box.boot(async (k, d) => (store.has(k) ? JSON.parse(store.get(k)) : d), async (k, v) => { store.set(k, JSON.stringify(v)); })),
+      choose: id => { store.set('mh_bgm_arrangement', JSON.stringify({ ...JSON.parse(store.get('mh_bgm_arrangement')), title: id })); },
+      backup: () => Object.fromEntries(store),
+      restore: data => win.mhApplyBackupRestore(data, Object.keys(data).filter(k => k.startsWith('mh_'))),
+    };
+  };
+  const OLD = 'monster_hero_theme_alt', NEW = 'melo_heroes_horizon', saved = title => ({ mh_bgm_arrangement: { title, home: 'ichika_home', battle: 'ichika_battle' } });
+  (async () => {
+    const a = device(saved(OLD)); const first = await a.boot();
+    check('前の既定のまま保存されている人は、新しい曲へ移る(ほかの場面は変わらない)', first.title === NEW && first.home === 'ichika_home' && first.battle === 'ichika_battle');
+    for (const own of ['monster_hero_theme', 'original_title', 'ichika_home']) check(`${own} を選んでいる人は変わらない`, (await device(saved(own)).boot()).title === own);
+    check('はじめて遊ぶ人は、新しい曲', (await device().boot()).title === NEW);
+    a.choose(OLD); check('移ったあとで前の曲を選び直した人は、次に開いても変わらない', (await a.boot()).title === OLD && (await a.boot()).title === OLD);
+    const data = a.backup();
+    a.restore(data); check('その人がバックアップから戻しても、二度目は動かない(同じ端末)', (await a.boot()).title === OLD);
+    const b = device(saved('original_title')); await b.boot(); b.restore(data); check('その人がバックアップから戻しても、二度目は動かない(別の端末)', (await b.boot()).title === OLD);
+    const old = device(); await old.boot(); old.restore({ mh_onboarded: 'true', mh_bgm_arrangement: JSON.stringify(saved(OLD).mh_bgm_arrangement) });
+    check('入れ替えより前に作ったバックアップを戻したら、一度だけ新しい曲へ移る', (await old.boot()).title === NEW);
+    old.choose(OLD); check('そのあとで前の曲を選び直しても、もう動かない', (await old.boot()).title === OLD);
+    console.log(failed ? `\n${failed}件のNGがあります` : '\nすべてOK'); process.exit(failed ? 1 : 0);
+  })().catch(e => { console.error('NG:', e.message); process.exit(1); });
+}
+
+for (const rel of ['monster-hero/audio/bgm-heroes-horizon.mp3', 'monster-hero/audio/bgm-monster-hero-theme.mp3', 'monster-hero/audio/bgm-monster-hero-theme-alt.mp3']) {
   const audioPath = path.join(ROOT, rel);
   const audio = fs.existsSync(audioPath) ? fs.readFileSync(audioPath) : null;
   check(`${rel}: MP3が存在し内容を持つ`,
@@ -123,9 +179,6 @@ for (const rel of ['monster-hero/audio/bgm-monster-hero-theme.mp3', 'monster-her
 const help = fs.readFileSync(path.join(ROOT, 'monster-hero/data/help.js'), 'utf8');
 const changelog = fs.readFileSync(path.join(ROOT, 'monster-hero/data/changelog.js'), 'utf8');
 check('ヘルプにタイトルBGMの既定変更と既存ユーザー保護を記載',
-  /Monster Hero -Another-/.test(help) && /タイトル/.test(help) && /BGMアレンジ/.test(help));
+  /最初の曲は、2期のテーマソング「HEROES\\' HORIZON」/.test(help) && /Monster Hero -Another-/.test(help) && /タイトル/.test(help) && /BGMアレンジ/.test(help));
 check('更新履歴にタイトルBGMの既定変更を記載',
-  /Monster Hero -Another-/.test(changelog));
-
-console.log(failed ? `\n${failed}件のNGがあります` : '\nすべてOK');
-process.exit(failed ? 1 : 0);
+  /HEROES' HORIZON|HEROES\\' HORIZON/.test(changelog) && /Monster Hero -Another-/.test(changelog));

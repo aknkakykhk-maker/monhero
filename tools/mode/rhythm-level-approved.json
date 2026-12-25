@@ -1,6 +1,6 @@
 {
 "_about":"2026-12-22 社長が一覧を見て決めた表示の Lv.(HELL は「この並びでいい」、HARD・MASTER の6譜面は「6譜面とも直す」、DEINOS PHAINEIN は「計算どおり93」)。前の値は before",
-"review":{"beyond_the_falling_sky/MASTER":"r1223-163 の節の抜けの直しで計算が34になったが、公開中の表示33のままにする(窓口の判断・12/24。社長へ朝に報告)。社長が一覧で決めた値ではない","beyond_the_falling_sky/HELL":"一覧のあとに入った新曲。同じ測り方で出した値(最終の一覧で社長が見る)","beyond_the_falling_sky_full/HELL":"同上","deinos_phainein/HELL": "遊んだ記録がまだ無い。たまったら見直す"},
+"review":{"beyond_the_falling_sky/MASTER":"r1223-163 の節の抜けの直しで計算が34になったが、公開中の表示33のままにする(窓口の判断・12/24。社長へ朝に報告)。社長が一覧で決めた値ではない","beyond_the_falling_sky/HELL":"一覧のあとに入った新曲。同じ測り方で出した値(最終の一覧で社長が見る)","beyond_the_falling_sky_full/HELL":"同上","heroes_horizon/HELL":"一覧のあとに入った新曲。同じ測り方(v5)で出した値で、社長が一覧で決めた値ではない。before は前の測り方(v3)の値","deinos_phainein/HELL": "遊んだ記録がまだ無い。たまったら見直す"},
 "levels":{
 "4u_hitasura":{"HELL":29},
 "against_my_own_shadow":{"HELL":46,"HARD":16},
@@ -48,6 +48,7 @@
 "gourmet_race_dx":{"HELL":44},
 "grievous_lady":{"HELL":76,"HARD":33,"MASTER":51},
 "haruka":{"HELL":52},
+"heroes_horizon":{"HELL":43},
 "hopes_and_dreams":{"HELL":35,"HARD":10},
 "hopes_and_dreams_short":{"HELL":42},
 "humanoid":{"HELL":58},
@@ -167,6 +168,7 @@
 "gourmet_race_dx":{"HELL":38},
 "grievous_lady":{"HELL":64,"HARD":23,"MASTER":43},
 "haruka":{"HELL":61},
+"heroes_horizon":{"HELL":38},
 "hopes_and_dreams":{"HELL":41,"HARD":14},
 "humanoid":{"HELL":75},
 "kaze_ga_soyogu":{"HELL":20},
