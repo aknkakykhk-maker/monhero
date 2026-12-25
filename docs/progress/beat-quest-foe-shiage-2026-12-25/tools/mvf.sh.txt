@@ -1,0 +1,2 @@
+#!/bin/bash
+mkdir -p /tmp/claude-0/s/638359934640/scratchpad/mvf/$1; SITE=/tmp/claude-0/s/638359934640/scratchpad/site/$1 timeout 280 node /tmp/claude-0/s/638359934640/scratchpad/t/q.js --steps --dpr 1.5 --size 844x390 --out /tmp/claude-0/s/638359934640/scratchpad/mvf/$1 --eps $2 --tech $3 --judge bad 2>&1 | tail -1

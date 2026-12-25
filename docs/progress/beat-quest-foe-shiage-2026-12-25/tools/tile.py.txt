@@ -1,0 +1,8 @@
+# tile.py 出力 フォルダ 列 幅 時刻,… … 1つの技のコマを並べる
+import sys,glob
+from PIL import Image,ImageDraw
+o,d,n,W,t=sys.argv[1],sys.argv[2],int(sys.argv[3]),int(sys.argv[4]),None;f=sorted(glob.glob(d+'/*.jpg'));w,h=Image.open(f[0]).size;H=round(W*h/w)
+im=Image.new('RGB',((W+4)*n,(H+4)*-(-len(f)//n)));D=ImageDraw.Draw(im)
+for i,p in enumerate(f):
+    x,y=(i%n)*(W+4),(i//n)*(H+4);im.paste(Image.open(p).convert('RGB').resize((W,H),Image.LANCZOS),(x,y));D.text((x+4,y+H-14),p.split('/')[-1][:-4].split('_')[-1],fill='yellow',stroke_width=2,stroke_fill='black')
+im.save(o,quality=86);print(o.split('/')[-1],len(f),im.size)
