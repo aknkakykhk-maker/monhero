@@ -1,0 +1,14 @@
+# sei.py 出力 列 幅 題 [前=フォルダ:コマ,..] .. : 段ごとに「前」「後」の札を付けて、止め絵を並べる
+import sys,json,os
+from PIL import Image,ImageDraw,ImageFont
+S='/tmp/claude-0/s/214114729313/scratchpad/';o,W,t,*L=sys.argv[1:];W=int(W);F=lambda n:ImageFont.truetype('/usr/share/fonts/truetype/wqy/wqy-zenhei.ttc',n);R=[]
+for r in L:
+    n,p=r.split('=');d,k=p.split(':');d=S+d;h=round(json.load(open(d+'/info.json'))['hit']/33.34);I=[]
+    for i in map(int,k.split(',')):
+        m=Image.open(f'{d}/{h+i:05d}.jpg');m=m.resize((W,round(W*m.height/m.width)),Image.LANCZOS);ImageDraw.Draw(m).text((8,m.height-30),f'{i/30:+.2f}秒',font=F(20),fill='white',stroke_width=3,stroke_fill='black');I.append(m)
+    M=Image.new('RGB',(sum(i.width+6 for i in I),I[0].height+44),'#14101f');ImageDraw.Draw(M).text((10,6),n,font=F(28),fill='#ffd85a');x=0
+    for i in I:M.paste(i,(x,44));x+=i.width+6
+    R.append(M)
+M=Image.new('RGB',(max(r.width for r in R),52+sum(r.height for r in R)),'#14101f');ImageDraw.Draw(M).text((10,8),t,font=F(32),fill='white');y=52
+for r in R:M.paste(r,(0,y));y+=r.height
+M.save(o,quality=84);print(o,M.size)

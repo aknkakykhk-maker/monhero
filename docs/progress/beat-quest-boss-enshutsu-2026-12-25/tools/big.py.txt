@@ -1,0 +1,8 @@
+# big.py 出力 フォルダ コマ:中心x:中心y[:幅] .. : 場所を切り出して大きく(幅は写しの点。出力は1枚600)
+import sys,json
+from PIL import Image
+o,d,*L=sys.argv[1:];h=round(json.load(open(d+'/info.json'))['hit']/33.34);n=len(L);k=min(3,n);M=Image.new('RGB',(k*604,-(-n//k)*604))
+for j,a in enumerate(L):
+    p=a.split(':');i,x,y=map(int,p[:3]);w=int(p[3]) if len(p)>3 else 240
+    m=Image.open(f'{d}/{h+i:05d}.jpg').crop((x-w//2,y-w//2,x+w//2,y+w//2)).resize((600,600),Image.LANCZOS);M.paste(m,(j%k*604,j//k*604))
+M.save(o,quality=90)
