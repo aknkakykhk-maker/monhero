@@ -31,7 +31,7 @@ const BEAT_QUEST_BOUT_LEND = Object.freeze({
   ひそひそノイズ: ['Kuromy', 'ドクロ音符ショット'], 音かじり: ['Suezo', 'かみつき'], 静寂の霧: ['Undine', 'ブラッドミスト'], 音符のみこみ: ['Kuromy', '黒音符バースト'], 無音の闇: ['Kuromy', 'ダークオーロラ'],
 });
 // その敵のために作った技(data/bout-moves/beat-quest-foes.js の 'bq:' の技)。'見た目(無ければ種族)/技の名前'
-const BEAT_QUEST_FOE_OWN = new Set(['BqStory1/横綱ドラゴンパンチ', 'BqDrum/大太鼓の一打', 'BqStory10/掌打', 'BqBandMember/仮面のカノン']);
+const BEAT_QUEST_FOE_OWN = new Set(['BqStory1/横綱ドラゴンパンチ', 'BqDrum/大太鼓の一打', 'BqStory10/掌打', 'BqBandMember/仮面のカノン', 'BqDrum/どんどこ連打']);
 const beatQuestBoutLoad = (v) => Promise.all([msxFxLoadMoves(v[0]), v[1].startsWith('bq:') ? msxFxLoadFile('beat-quest-foes').then(() => beatQuestFoeArtLoad(msxFxMoveOf(v[0], v[1]))) : null]);
 // 敵の元の立ち絵(大きい方)から切り出す持ち物。振り付けの art = { 絵の名前: { src 絵の場所を返す関数, b 四角, p 輪郭 } }。絵は描き足さない。読めない時は、その絵だけ出ない
 const beatQuestFoeArtLoad = (row) => Promise.all(Object.entries((row && row.art) || {}).map(async ([k, o]) => { if (MSX_FX_TEX[k]) return; const im = await msxFxLoadImg(o.src()); if (!im || MSX_FX_TEX[k]) return; const cv = msxFxCutItem(im, o); MSX_FX_TEX[k] = [cv.width, cv.height, (x) => x.drawImage(cv, 0, 0)]; }));
