@@ -10,6 +10,8 @@
 //   ⑥ 交換所: 「家具」タブに12種類、「アイテム」タブには家具が並ばない
 //   ⑦ ページのエラーが出ない
 //   ⑧ 8人の部屋に3つずつ置いても、家具が吹き出し・名札・Lv・顔・もとの家具に隠れない(重なるときは測って空いた所へずらす。出かけた札の後ろはよい)
+//   ⑨ 家具の置き場所の測り直しが往復しない: 部屋の大きさ・吹き出し・家具を変えて並べても、落ちない・もう一度測っても同じ所に止まっている
+//      (2026-12-25 フレンドの家を横 812 で開くと必ず落ちた。隠した家具を大きさ0で測って「置ける」と出し直し、また隠す、の繰り返し)
 // ★2026-11-11 模様替え(公開の印 assistantLifeRoomEdit)が出てからは、自分の家は「好きな所にいくつでも」になった(確かめは assistant-life-roomedit-browser-check.js)。
 //   ここは「天井・壁・床に1つずつ」の置き方(フレンドの家の控えを描く道・印がオフのとき)を、印をオフにして確かめる
 const { eachPage } = require('../browser/each-page'); // 大きさ・場面ごとの回を同時に進める(待ちが重なるだけ。確かめる項目は同じ・2026-12-06 ブラウザ検査の見直し)
@@ -73,6 +75,32 @@ const check = (name, ok, detail = '') => { console.log(`${ok ? 'OK' : 'NG'}: ${n
     }
     return ng;
   }, id);
+  // ⑨ 本物の部屋の部品(AssistantLifeRoom)を、フレンドの家と同じ渡し方(控えの put だけ・並び無し)で8部屋ずつ描く。落ちた組・測り直すと動いた組・はみ出した組を返す
+  const settleProblems = (page) => page.evaluate(async () => {
+    const out = { n: 0, hidden: 0, crash: [], moving: [] };
+    const host = document.createElement('div'); host.style.cssText = 'position:fixed;left:0;top:0;width:800px;height:400px;z-index:99999'; document.body.appendChild(host);
+    class Guard extends React.Component { constructor(p) { super(p); this.state = { bad: false }; } static getDerivedStateFromError() { return { bad: true }; } componentDidCatch(e) { this.props.onBad(String(e).slice(0, 60)); } render() { return this.state.bad ? null : this.props.children; } }
+    const keys = (slot) => assistantLifeFurnDefs().filter(f => f.slot === slot).map(f => f.key), ceil = keys('ceil'), wall = keys('wall'), floor = keys('floor');
+    const labels = [...new Set(Object.values(ASSISTANT_LIFE_DOINGS).map(d => d.label))], ids = ASSISTANT_LIFE_HOUSE_ORDER;
+    // 家の幅(56-assistant-life-friend.jsx の houseW): 横は4列、縦は2列
+    const houses = []; for (let w = 400; w <= 560; w += 8) houses.push([w, 4, 0.74]); for (let w = 296; w <= 380; w += 12) houses.push([w, 2, 0.5]);
+    const frame = () => new Promise(done => requestAnimationFrame(() => setTimeout(done)));
+    const spots = () => [...host.querySelectorAll('[data-assistant-life-room-furn]')].map(f => [f.dataset.assistantLifeRoomFurn, f.style.display, f.style.left, f.style.top, f.style.fontSize].join(' '));
+    let turn = 0;
+    // 様子の文は、幅ごとに半分ずつ交互に描く(時間を半分に。直す前に落ちた幅 488・496・520 はどれも残る)
+    for (const [hi, [hw, cols, ratio]] of houses.entries()) for (const label of labels.filter((_, i) => i % 2 === hi % 2)) {
+      turn++; const w = (hw - 6 * (cols + 1)) / cols, h = Math.round(w * ratio), tag = `家の幅${hw}・${label}`;
+      const root = ReactDOM.createRoot(host);
+      ReactDOM.flushSync(() => root.render(ids.map((id, i) => React.createElement(Guard, { key: id, onBad: (e) => out.crash.push(`${tag}・${id} ${e}`) },
+        React.createElement(AssistantLifeRoom, { id, met: true, look: 'noon', x: (i % 4) * (w + 6), y: Math.floor(i / 4) * (h + 6), w, h, idx: i, onOpen() {}, state: { in: [id], bub: ['部屋で', label] },
+          other: { put: { ceil: ceil[(turn + i) % ceil.length], wall: wall[(turn + i) % wall.length], floor: floor[(turn + i) % floor.length] } } })))));
+      const first = spots(); await frame(); window.dispatchEvent(new Event('resize')); await frame(); await frame(); const again = spots();
+      out.n += ids.length; out.hidden += first.filter(x => / none /.test(x)).length;
+      first.forEach((x, i) => { if (x !== again[i]) out.moving.push(`${tag} ${x} → ${again[i]}`); });
+      root.unmount();
+    }
+    host.remove(); return out;
+  });
   try {
     // ① 印が偽
     {
@@ -168,6 +196,11 @@ const check = (name, ok, detail = '') => { console.log(`${ok ? 'OK' : 'NG'}: ${n
       const count = await page.locator('[data-assistant-life-room-furn][data-assistant-life-room-furn-hidden="0"]').count();
       check(`⑧ ${tag}: 8人の部屋に3つずつ置いても、見えている家具が吹き出し・名札・Lv・顔・もとの家具に隠れない${w === 667 ? '' : '(24個全部見える)'}`, (w === 667 ? count >= 16 : count >= 24) && ng.length === 0, `${count}個 ${ng.slice(0, 4).join(' | ')}`);
       if (SHOTS) await page.screenshot({ path: path.join(shotDir, `furn-${w}-8-all.png`) });
+      if (w === 844) {
+        const s = await settleProblems(page);
+        check(`⑨ 部屋の大きさ・吹き出し・家具を変えて描いても落ちない(${s.n}部屋。置けずに隠した家具 ${s.hidden}個を含む)`, s.n > 1000 && s.hidden > 0 && s.crash.length === 0, `${s.crash.length}件 ${s.crash.slice(0, 3).join(' | ')}`);
+        check('⑨ もう一度測っても、家具は同じ所に止まっている(出たり隠れたりしない)', s.moving.length === 0, `${s.moving.length}件 ${s.moving.slice(0, 3).join(' | ')}`);
+      }
       await page.close();
     }
     check('⑦ ページのエラーが出ない', errors.length === 0, errors.slice(0, 3).join(' / '));
