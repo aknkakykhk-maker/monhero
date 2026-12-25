@@ -2737,7 +2737,7 @@ const BEAT_QUEST_POLISH_CSS = `
 .bqp-wide .bqp-allies .p0.armed,.bqp-wide .bqp-allies .p0.armed.side{left:calc(var(--bq-sl) + 4.5cqw)} /* 手に持った武器が、左上の札(苦手など)の後ろに入らないように */
 .bqp-wide .bqp-allies .p1{left:calc(29cqw + var(--bq-sl)*.8);width:15cqw;height:42cqh}
 .bqp-wide .bqp-allies .p2{left:calc(41cqw + var(--bq-sl)*.6);width:15cqw;height:42cqh}
-.bqp-wide .bqp-allies .p1.armed{left:calc(33cqw + var(--bq-sl)*.8);bottom:14cqh}.bqp-wide .bqp-allies .p2.armed{left:calc(46cqw + var(--bq-sl)*.6)} /* 体の左に持つ武器が、先頭の子の後ろに隠れないように */
+.bqp-wide .bqp-allies .p1.armed{left:calc(33cqw + var(--bq-sl)*.8);bottom:14cqh}.bqp-wide .bqp-allies .p2.armed{left:calc(46cqw + var(--bq-sl)*.6)} /* 体の左に持つ武器が、先頭の1体の後ろに隠れないように */
 .bqp-wide .bqp-allies .p1.armed.hi{left:calc(39cqw + var(--bq-sl)*.8);bottom:15cqh}.bqp-wide .bqp-allies .p2.armed.hi{left:calc(50cqw + var(--bq-sl)*.6)}
 .bqp-wide .foeturn .p0{height:68cqh}
 .bqp-wide .bqp-next:not(.now){left:auto;right:0;top:auto;bottom:5cqh}
