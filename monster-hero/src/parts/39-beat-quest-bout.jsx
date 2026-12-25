@@ -32,6 +32,8 @@ const BEAT_QUEST_BOUT_LEND = Object.freeze({
   ひそひそノイズ: ['Kuromy', 'ドクロ音符ショット'], 音かじり: ['Suezo', 'かみつき'], 静寂の霧: ['Undine', 'ブラッドミスト'], 音符のみこみ: ['Kuromy', '黒音符バースト'], 無音の闇: ['Kuromy', 'ダークオーロラ'],
 });
 // その敵のために作った技(data/bout-moves/beat-quest-foes.js の 'bq:' の技)。'見た目(無ければ種族)/技の名前'
+// 絵だけを替えた敵の技の音は、元の技の名前で引く('種類/bq:技' → '種類/元の技'。表は beat-quest-foes.js の seOf)
+const beatQuestBoutSeName = (n) => { const i = n.indexOf('/'); return ((MSX_FX_MOVES.bqfoe || {}).seOf || {})[n.slice(i + 1)] || n; };
 // 元の振り付けを、ほかの種族から借りている技(その種族のファイルも読む)
 const BEAT_QUEST_FOE_FROM = Object.freeze({ 'BqDrum/百雷の乱れ打ち': 'Tiger' });
 // 技の名前が、ほかの敵と同じ時の、振り付けの名前
@@ -147,12 +149,12 @@ const BEAT_QUEST_BOUT = (() => {
       if (!b || !b.foe || typeof msxFxLoadMoves !== 'function') return; const all = [...b.members, b.foe], names = [], own = [];
       const foeSrc = beatQuestFoeImg(b.foe); b.members.forEach((me) => { if (ALL_PLAYER_MONSTERS[me.sp]) beatQuestBoutGeos({ me, foe: b.foe, foeSrc }); }); msxFxLoadImg(beatQuestBoutBg(b));
       all.forEach((m) => (m.techs || []).forEach((id) => { const t = beatQuestShownTech(b, m, id), v = t && beatQuestBoutMoveOf(m.sp, t.name, m === b.foe, m.look); if (v) { const w = beatQuestBoutLoad(v).then(() => { const row = m === b.foe ? null : msxFxMoveOf(v[0], v[1]); if (row && row.prep) row.prep(m); }); if (beatQuestBoutOwnFile(v)) own.push(w); names.push(`${MSX_FX_FAMILY[v[0]]}/${v[1]}`); } }));
-      beatQuestFoeHitLoad(); Promise.all([msxFxLoadFile('beat-quest-foes'), ...own]).then(() => beatQuestFoeOwnSeLoad(names)); MonsucBoutSe.open(names, true); // 鳴らすのは技と守りの音だけ
+      beatQuestFoeHitLoad(); Promise.all([msxFxLoadFile('beat-quest-foes'), ...own]).then(() => { beatQuestFoeOwnSeLoad(names); MonsucBoutSe.open(names.map(beatQuestBoutSeName), true); }); MonsucBoutSe.open(names, true); // 鳴らすのは技と守りの音だけ
     },
     // 1つの技に要る音 / どの技でも使う守りの音(ファイルの名前)。39-beat-quest-fx-se.jsx の beatQuestSePlayKeep が使う
     seOf(b, m, id) {
       const t = beatQuestShownTech(b, m, id), v = t && typeof msxFxEngine === 'function' ? beatQuestBoutMoveOf(m.sp, t.name, m === b.foe, m.look) : null; if (!v) return [];
-      const own = v[1].startsWith('bq:') ? (MSX_FX_MOVES.bqfoe || {})[v[1]] : null; return [...MonsucBoutSe.needOf([`${MSX_FX_FAMILY[v[0]]}/${v[1]}`], true).map(MonsucBoutSe.src), ...((own && own.se) || []).map((x) => `audio/se-${x[1]}.mp3`)];
+      const own = v[1].startsWith('bq:') ? (MSX_FX_MOVES.bqfoe || {})[v[1]] : null; return [...MonsucBoutSe.needOf([beatQuestBoutSeName(`${MSX_FX_FAMILY[v[0]]}/${v[1]}`)], true).map(MonsucBoutSe.src), ...((own && own.se) || []).map((x) => `audio/se-${x[1]}.mp3`)];
     },
     seBase: () => [...MonsucBoutSe.needOf([], true).map(MonsucBoutSe.src), ...Object.values(BEAT_QUEST_FOE_GUARD_SE).flat().map((x) => `audio/se-${x[0]}.mp3`)],
     // 舞台を作り始める。host の大きさで1回だけ
@@ -180,7 +182,7 @@ const BEAT_QUEST_BOUT = (() => {
       eng.row({ log: [e], frames: [{ d: 1, hp: { A: [1], B: [1] }, g: { A: 40, B: 40 } }], pos: 0, e, fx: { cut: BEAT_QUEST_BOUT_LEAD - 20, rank: [1, 2, 3, 4][tier], big: false, fin: !!ko, stop: [40, 60, 90, 110][tier] }, hitMs: hit, total: end, tier: [1, 2, 3, 3][tier], ended: false, win: null, at: t0 });
       host.appendChild(l.canvas); root.classList.add('bqx', 'bqbout'); eng.draw(t0); const q = eng.times(); if (!q) { root.classList.remove('bqbout'); free(); return null; }
       let id = 0; const step = (t) => { id = 0; if (l.dead) return; try { if (eng.ok()) eng.draw(t); } catch (err) { return; } id = requestAnimationFrame(step); }; id = requestAnimationFrame(step);
-      const snd = beatQuestBoutSe(q, tier, { ko, guard: x.ally ? null : x.guard, own: x.name.startsWith('bq:') ? row.se : null, crit: e.crit, key: `${x.sp}/${x.name}` }), own = [], list = layer ? [...snd.list, ...layer.se.map(([t, f, db]) => [Math.max(0, hit + t), f, db])] : snd.list, move = (n, f, o) => { if (n) { const a = n.animate(f, { fill: 'both', ...o }); a.bqOwn = true; own.push(a); } }, anims = root.getAnimations({ subtree: true });
+      const lent = x.name.startsWith('bq:') && !row.se ? ((MSX_FX_MOVES.bqfoe || {}).seOf || {})[x.name] : '', [lentF, lentN] = lent ? lent.split('/') : [], snd = beatQuestBoutSe(lent ? { ...q, name: lentN, fam: lentF } : q, tier, { ko, guard: x.ally ? null : x.guard, own: x.name.startsWith('bq:') ? row.se : null, crit: e.crit, key: `${x.sp}/${lentN || x.name}` }), own = [], list = layer ? [...snd.list, ...layer.se.map(([t, f, db]) => [Math.max(0, hit + t), f, db])] : snd.list, move = (n, f, o) => { if (n) { const a = n.animate(f, { fill: 'both', ...o }); a.bqOwn = true; own.push(a); } }, anims = root.getAnimations({ subtree: true });
       if (ko) move(root.querySelector('.ko-stamp'), [{ opacity: 0, transform: 'translate(-50%,-50%) scale(3.2) rotate(-14deg)' }, { opacity: 1, transform: 'translate(-50%,-50%) scale(.9) rotate(-6deg)', offset: 0.42, easing: 'ease-out' }, { opacity: 1, transform: 'translate(-50%,-50%) scale(1.12) rotate(-8deg)', offset: 0.68 }, { opacity: 1, transform: 'translate(-50%,-50%) scale(1) rotate(-8deg)' }], { duration: 380, delay: hit + 1080, easing: 'cubic-bezier(.5,0,.8,.6)' });
       move(root, [{ opacity: 1 }, { opacity: 0 }], { duration: 160, delay: end - 170, easing: 'ease-in' });
       // ライフの帯: 順に当てる技は当たった子から、連打の技は1打ごとに減らす(見せ方だけ。減る量と計算は変えない)

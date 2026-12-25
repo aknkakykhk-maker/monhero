@@ -1,0 +1,2 @@
+#!/bin/bash
+S=/tmp/claude-0/s/239128613801/scratchpad; SITE=/home/user/monhero timeout 280 node $S/t/q.js --steps --dpr 1.5 --size 844x390 --out $S/mv --eps $1 --tech $2 > $S/mv/log-$1-$RANDOM.txt 2>&1
