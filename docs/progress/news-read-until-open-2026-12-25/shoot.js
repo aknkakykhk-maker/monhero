@@ -22,6 +22,7 @@ async function run(port, kind) {
   await p.addInitScript(([k, top30]) => { try {
     if (localStorage.getItem('__seed828')) return; localStorage.setItem('__seed828', '1');
     localStorage.setItem('mh_changelog_timed_seen_fix_v1', 'true');
+    localStorage.setItem('mh_login_bonus', JSON.stringify({ currentDay: 2, lastGrantedPeriod: new Date(Date.now() - (k === 'two' ? 14 * 24 : 19) * 3600000).toISOString().slice(0, 10), totalLoginDays: 1 }));
     for (const t of ['update', 'issue']) { localStorage.removeItem(`mh_changelog_seen_ids_${t}`); localStorage.setItem(`mh_changelog_seen_${t}`, JSON.stringify({ many: '2026-12-19 23:10', two: '2026-12-11 20:41', top30: '2026-12-11 20:41', first: '' }[k] ?? '2099-01-01 00:00')); }
     if (k === 'top30') localStorage.setItem('mh_changelog_read_v1', top30);
   } catch (_) {} }, [kind, kind === 'top30' ? fs.readFileSync(process.env.TOP30, 'utf8') : '']);

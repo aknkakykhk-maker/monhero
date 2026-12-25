@@ -42,6 +42,8 @@ async function run(tag, port) {
   await p.addInitScript(([old, seen]) => { try {
     localStorage.setItem('mh_changelog_timed_seen_fix_v1', 'true'); // 昔の一度きりの補正は済んだ人(まっさらだと、時刻で出る項目がまとめて未読へ戻る)
     if (!old) localStorage.setItem('mh_home_refresh_preview_proto', '1');
+    // きのうも来た人(前に来た日が無いと、しばらく来ていない人として、NEW がタブごとに30件までになる。2026-12-25 r1223-837)
+    if (!localStorage.getItem('mh_login_bonus')) localStorage.setItem('mh_login_bonus', JSON.stringify({ currentDay: 2, lastGrantedPeriod: new Date(Date.now() - 19 * 3600000).toISOString().slice(0, 10), totalLoginDays: 1 }));
     if (!localStorage.getItem('__news_seeded')) for (const t of ['update', 'issue']) { localStorage.removeItem(`mh_changelog_seen_ids_${t}`); localStorage.setItem(`mh_changelog_seen_${t}`, JSON.stringify(seen)); localStorage.setItem('__news_seeded', '1'); }
   } catch (_) { /* 中の空の枠では保存が使えない */ } }, [OLD, SEEN_FIRST]);
   const shot = async (name) => { if (!SHOTS) return; await p.waitForTimeout(500); await p.screenshot({ path: path.join(OUT, `${OLD ? 'old' : 'new'}-${name}-${tag}.png`) }); };
