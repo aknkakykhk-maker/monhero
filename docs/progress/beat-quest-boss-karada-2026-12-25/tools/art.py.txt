@@ -1,0 +1,15 @@
+# art.py 絵 出力 x0 y0 x1 y1 [倍] [折れ線 "x,y x,y"…] : 原画の一部に目盛り
+import sys
+from PIL import Image,ImageDraw
+f,o,x0,y0,x1,y1=sys.argv[1:7];x0,y0,x1,y1=map(int,(x0,y0,x1,y1));z=int(sys.argv[7]) if len(sys.argv)>7 else 4
+im=Image.open(f).convert('RGBA');s=im.width/1000;b=Image.new('RGBA',im.size,(90,130,200,255));b.alpha_composite(im)
+b=b.convert('RGB').crop([int(v*s) for v in(x0,y0,x1,y1)]).resize(((x1-x0)*z,(y1-y0)*z),Image.LANCZOS);D=ImageDraw.Draw(b)
+for v in range((x0+9)//10*10,x1,10):
+    q=(v-x0)*z;D.line((q,0,q,b.height),fill=(0,255,255) if v%50==0 else (0,0,0),width=1)
+    if v%50==0:D.text((q+2,2),str(v),fill='white')
+for v in range((y0+9)//10*10,y1,10):
+    q=(v-y0)*z;D.line((0,q,b.width,q),fill=(0,255,255) if v%50==0 else (0,0,0),width=1)
+    if v%50==0:D.text((2,q+2),str(v),fill='white')
+for p in sys.argv[8:]:
+    P=[tuple(map(float,q.split(','))) for q in p.split()];D.line([((x-x0)*z,(y-y0)*z) for x,y in P+P[:1]],fill=(255,255,0),width=3)
+b.save(o,quality=90)

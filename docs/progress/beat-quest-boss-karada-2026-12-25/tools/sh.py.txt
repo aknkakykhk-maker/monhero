@@ -1,0 +1,10 @@
+# sh.py 出力 列 フォルダ… : 全部のコマを画面ごと並べる
+import sys,glob,os
+from PIL import Image,ImageDraw,ImageFont
+o,k,*D=sys.argv[1:];k=int(k);W=1900//k;H=round(W*390/844);f=ImageFont.truetype('/usr/share/fonts/truetype/wqy/wqy-zenhei.ttc',18);C=[]
+for d in D:
+    for i,p in enumerate(sorted(glob.glob(d+'/*.jpg'))):
+        m=Image.open(p).resize((W,H),Image.LANCZOS);ImageDraw.Draw(m).text((5,H-24),os.path.basename(d.rstrip('/'))+f' {i}',font=f,fill='yellow',stroke_width=3,stroke_fill='black');C.append(m)
+M=Image.new('RGB',(k*(W+3),-(-len(C)//k)*(H+3)))
+for j,m in enumerate(C):M.paste(m,(j%k*(W+3),j//k*(H+3)))
+M.save(o,quality=88);print(M.size)

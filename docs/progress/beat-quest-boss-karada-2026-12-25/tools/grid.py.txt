@@ -1,0 +1,10 @@
+# grid.py 出力 列 x:y:幅 フォルダ… : 全部のコマを並べる
+import sys,glob,os
+from PIL import Image,ImageDraw,ImageFont
+o,k,cr,*D=sys.argv[1:];k=int(k);x,y,w=[float(v) for v in cr.split(':')];W=1890//k;H=round(W*0.72);f=ImageFont.truetype('/usr/share/fonts/truetype/wqy/wqy-zenhei.ttc',18);C=[]
+for d in D:
+    for i,p in enumerate(sorted(glob.glob(d+'/*.jpg'))):
+        m=Image.open(p);s=m.width/844;h=w*0.72;m=m.crop([int(v*s) for v in(x-w/2,y-h/2,x+w/2,y+h/2)]).resize((W,H),Image.LANCZOS);ImageDraw.Draw(m).text((5,H-24),os.path.basename(d.rstrip('/'))+f' {i}',font=f,fill='yellow',stroke_width=3,stroke_fill='black');C.append(m)
+M=Image.new('RGB',(k*(W+3),-(-len(C)//k)*(H+3)))
+for j,m in enumerate(C):M.paste(m,(j%k*(W+3),j//k*(H+3)))
+M.save(o,quality=86);print(M.size)
