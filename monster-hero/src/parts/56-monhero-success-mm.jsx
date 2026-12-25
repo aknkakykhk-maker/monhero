@@ -292,7 +292,7 @@ function MsxR3Box({ onClose, fromMb = false }) {
   else if (page === 'gate' || (page === 'fuse' && fuseEl)) {
     title = boxTitle;
     body = (<div className="mm-gate">
-      <div className="mm-desk"><img className="mm-bg" src={msxKit() && !fromMb ? 'images/story-bg/bq_inn_room.jpg' : 'images/story-bg/monhero_town.jpg'} alt=""/><img className="mm-aid" src={msxBody(aid, 'happy')} alt=""/>
+      <div className="mm-desk"><img className="mm-bg" src={msxKit() && !fromMb ? 'images/story-bg/bq_inn_room.webp' : 'images/story-bg/monhero_town.jpg'} alt=""/><img className="mm-aid" src={msxBody(aid, 'happy')} alt=""/>
         {!bubOff && !fuseEl ? <div className="mm-bub" onClick={() => setBubOff(true)} role="button" style={JA_WRAP_STYLE} data-msx-mm-bub>{jaWrap(box.mons.length ? '育てたマスモンの様子を見にきたの?' : 'まだマスモンは、いないみたい。育成を最後まで終えると、ここに来るよ!')}</div> : null}</div>
       {/* 入口は町の石畳の色の板(ui-rules §0b-1・r1205-045 神殿の手本と同じ部品)。いちばん使うボックスを大きく・絵つき、合体とメモリアルモンスターは小さい板。
           黄の光るふち・絵文字のアイコンはやめた(黄は選択中の色)。押した先・data-* の目印は前のまま */}

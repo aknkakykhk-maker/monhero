@@ -2567,7 +2567,7 @@ const BEAT_QUEST_TRAVEL_CSS = `
 .road-world :is(.road-sign,.road-train,.road-end){position:absolute;z-index:3;min-height:52px;min-width:120px;max-width:190px;padding:7px 14px 9px;border:0 solid transparent;background:none;border-image:url('images/ui/beat-quest-battle/battle-btn.png') 24 fill / 12px / 0 stretch;color:#fff3d6;font-family:inherit;text-align:center;filter:drop-shadow(0 4px 3px #1a100899);transform:translateX(-50%)}
 .road-world :is(.road-sign,.road-train,.road-end) small{display:block;font-size:11px;font-weight:800;line-height:1.3;color:#ffd98f}
 .road-world :is(.road-sign,.road-train,.road-end) b{display:block;font:900 16px/1.25 "Yu Mincho","Hiragino Mincho ProN","Noto Serif CJK JP",serif;white-space:nowrap}
-.road-sign{top:7%}.road-train{bottom:34%}.road-end{top:30%}
+.road-sign{top:7%}.road-train{bottom:34%;bottom:max(4px,min(34%,calc(93% - 108px)))}/* 低い地図では、話の札(上から7%・高さ52)のすぐ下までさげる。重なると、話の題名が読めず押しにくい */.road-end{top:30%}
 .road-train b{font-size:13px!important}
 .road-world .road-sign.done{border-image-source:url('images/ui/beat-quest-battle/battle-btn-act.png');border-image-slice:32 fill}
 .road-world .road-sign.open{border-image-source:url('images/ui/beat-quest-battle/battle-threat.png');animation:roadCall 1.8s ease-in-out infinite}

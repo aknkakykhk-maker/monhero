@@ -47,7 +47,13 @@ const { serve, boot } = m.exports;
     })(), (async () => {
       // 倒したWAVEのぶんまで入る(社長 r1223-536): WAVE5 を倒した後と、WAVE6 の始めは、同じごほうび
       const { page, fatal } = await boot(browser, false); await page.waitForTimeout(2500); const got = [];
-      for (const cond of ["s.wave===5&&s.stage==='BATTLE'&&s.hp!==null&&s.hp<=0", "s.wave===5&&(s.stage==='WAVE_RESULT'||s.stage==='QUICK_GROWTH')", "s.wave===6&&s.stage==='BATTLE'&&s.hp>0"]) { const b = await now(page); await start(page); const at = await leaveWhen(page, cond, 'HOME'), g = await gone(page, 'HOME', 1200); got.push([at && `${at.stage} ${at.wave}`, g.s.saved - b.saved, g.s.xp - b.xp, g.ok]); }
+      for (const cond of ["s.wave===5&&s.stage==='BATTLE'&&s.hp!==null&&s.hp<=0", "s.wave===5&&(s.stage==='WAVE_RESULT'||s.stage==='QUICK_GROWTH')", "s.wave===6&&s.stage==='BATTLE'&&s.hp>0"]) {
+        // 結果〜成長の画面はとても短く、見張り(15ミリ秒ごと)が1周めで捕まえ損ねる事がある。2周めで捕まえると、終わった周のごほうびまで足されて違って見えた(2026-12-26)。
+        // 2周めに入ったら離れてやり直し、1周めで捕まえた回だけを比べる(8回とも捕まえられなければ赤)
+        let row = ['1周めで捕まえられない', 0, 0, false];
+        for (let k = 0; k < 8; k++) { const b = await now(page); await start(page); const at = await leaveWhen(page, `(${cond})||s.loops>=2`, 'HOME'), g = await gone(page, 'HOME', 1200); if (!at || at.loops >= 2) continue; row = [`${at.stage} ${at.wave}`, g.s.saved - b.saved, g.s.xp - b.xp, g.ok && g.s.clears === b.clears]; break; }
+        got.push(row);
+      }
       check('WAVE5 を倒した演出の間・結果の画面・WAVE6 の始めの、どこで離れても同じごほうび', got.every((x) => x[0] && x[3] && x[1] > 0 && x[1] === got[2][1] && x[2] === got[2][2]), JSON.stringify(got)); check('エラーが出ない(4)', fatal.length === 0, fatal.join(' / ')); await page.close();
     })()]);
   } finally { await browser.close(); server.close(); }
