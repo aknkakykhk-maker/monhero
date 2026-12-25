@@ -1,0 +1,13 @@
+// quick.js 写しの名前 [枝] : 全部を組み立て直さず、本体と振り付けだけを写しへ入れる(枝が無ければ手元)
+const fs=require('fs'),path=require('path'),{execFileSync}=require('child_process');const R='/home/user/monhero',T=R+'/tools/';const babel=require(T+'node_modules/@babel/core');
+const [name,ref]=process.argv.slice(2),site=__dirname+'/../site/'+name;
+const get=ref?(f)=>execFileSync('git',['show',`${ref}:${f}`],{cwd:R,maxBuffer:1e9}).toString():(f)=>fs.readFileSync(R+'/'+f,'utf8');
+const PATCH=process.env.PATCH?JSON.parse(fs.readFileSync(process.env.PATCH)):{};
+const read=(f)=>PATCH[f]||get(f);
+if(!fs.existsSync(site)){fs.mkdirSync(site+'/monster-hero',{recursive:true});for(const f of fs.readdirSync(site+'/../old/monster-hero')){const s=site+'/../old/monster-hero/'+f,d=site+'/monster-hero/'+f;if(f==='data'){fs.cpSync(s,d,{recursive:true});}else if(f!=='game-system.compiled.js')fs.symlinkSync(fs.realpathSync(s),d);}for(const f of ['index.html','version.json'])fs.copyFileSync(site+'/../old/'+f,site+'/'+f);}
+const list=JSON.parse(read('monster-hero/src/parts/parts.json'));const names=(Array.isArray(list)?list:list.parts).map(x=>typeof x==='string'?x:(x.file||x.name));
+const src=names.map(n=>require(T+'mode/song-files/tracks').part(n,read('monster-hero/src/parts/'+n)).replace(/\n*$/,'\n')).join('\n');
+const out=babel.transformSync(src,{filename:'game-system.jsx',presets:[[require(T+'node_modules/@babel/preset-react').default||T+'node_modules/@babel/preset-react',{runtime:'classic'}]],babelrc:false,configFile:false,compact:false,comments:false,generatorOpts:{jsescOption:{minimal:true}},sourceType:'script'});
+fs.writeFileSync(site+'/monster-hero/game-system.compiled.js',out.code+'\n');
+const D='monster-hero/data/bout-moves/';for(const f of (ref?execFileSync('git',['ls-tree','--name-only',ref,D],{cwd:R}).toString().trim().split('\n'):fs.readdirSync(R+'/'+D).map(x=>D+x)))fs.writeFileSync(site+'/'+f,read(f));
+console.log(name,'できた',(out.code.length/1e6).toFixed(1)+'MB');

@@ -1,0 +1,11 @@
+from PIL import Image,ImageDraw,ImageFont
+import subprocess,json
+Image.MAX_IMAGE_PIXELS=None
+z=2.4;names=json.loads(subprocess.check_output(['node','-e','console.log(JSON.stringify(Object.keys(eval("("+require("fs").readFileSync("poses.js","utf8")+")"))))']));print(names)
+im=Image.open('poses-big.png').convert('RGB')
+P={'clawUp':[(300,225)],'clawMid':[(330,245)],'clawDn':[(330,270)],'punchN':[(320,245),(180,290)],'punchF':[(320,250)],'upper':[(310,190),(210,290)],'bite':[(320,250)],'howl':[(280,150),(280,260)],'ram':[(300,270)],'ball':[(250,280)],'crouch':[(230,300)],'roar':[(260,280)]}
+L=[(n,p) for n in P for p in P[n]];w=150;C=5;M=Image.new('RGB',(C*410,-(-len(L)//C)*330),'#111');f=ImageFont.load_default(28);g=ImageDraw.Draw(M)
+for i,(n,(x,y)) in enumerate(L):
+    k=names.index(n);X=((k%5)*480+x)*z;Y=((k//5)*420+y)*z;q=im.crop((int(X-w),int(Y-w*.8),int(X+w),int(Y+w*.8))).resize((405,324),Image.LANCZOS);M.paste(q,((i%C)*410,(i//C)*330));g.text(((i%C)*410+6,(i//C)*330+4),n,font=f,fill='yellow')
+M.save('seam.jpg',quality=88)
+im.resize((im.width//3,im.height//3),Image.LANCZOS).save('poses-s.jpg',quality=85)

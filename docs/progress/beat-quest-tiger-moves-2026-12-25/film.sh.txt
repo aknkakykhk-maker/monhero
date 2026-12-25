@@ -1,0 +1,5 @@
+#!/bin/bash
+# film.sh 出力の名前 技… : 全部のコマを撮り、名前の字と音つきの1本にする(縦 390×844)
+cd /tmp/claude-0/s/577715316304/scratchpad; o=$1; shift
+printf '%s\n' "$@" | xargs -P 4 -I{} sh -c 'node q.js --ally Tiger --steps ${EXTRA} $(case {} in 炎撃) echo --arm axe:炎撃;; 無制限バースト) echo --arm greatsword:無制限バースト;; *) echo --tech {};; esac) --out film > flog-{}.txt 2>&1 || tail -c 400 flog-{}.txt'
+python3 film.py $o "$@"
