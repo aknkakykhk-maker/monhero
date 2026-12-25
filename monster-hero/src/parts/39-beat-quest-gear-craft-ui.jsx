@@ -77,7 +77,7 @@ const BeatQuestGcScreen = ({ story, kind, tab, wide = false, onBack, onTab, onKi
   const pickIt = (u) => { setUid(u); setFlash({ n: 0, r: '' }); setBad(false); }, place = kind === 'armor' ? '防具' : 'アクセ';
   const frame = (cls, r, title, back, body) => (<div data-mh-screen data-beat-quest-gear={`gc-${cls || tab}`} className={`mhqg bqq bqc ${cls || 'crf'} bqf-${r}`}><BeatQuestGearStyle /><style>{BQF_CSS + BQQ_CSS + BQGC_CSS + (wide ? BQQ_WIDE_CSS + BQGC_WIDE_CSS : '')}</style>
     <div className="mhqg-hd"><ScreenHead title={title} onBack={back[1]} backLabel={back[0]} compact right={beatQuestGearHeadRight(<span className="mhqg-mat">{BQG_SHARD}<b className="num">{shards.toLocaleString()}</b></span>)} /></div>{body}</div>);
-  const warn = !ready ? <p className="mhqg-warn" role="alert">装備の記録を読み込めません</p> : bad ? <p className="mhqg-warn" role="alert">できませんでした。もう一度お試しください</p> : null, home = [backLabel, onBack];
+  const warn = !ready ? <p className="mhqg-warn" role="alert">装備の記録を読み込めません</p> : bad ? <p className="mhqg-warn" role="alert">できませんでした。もう一度お試しください。</p> : null, home = [backLabel, onBack];
   // できた所: 付いた刻印を大きく見せる
   if (made) { const [nums, more] = beatQuestGcSay(made, 0), r = beatQuestGcRarity(made), insc = made.insc || [];
     return frame('made', r, 'できた', ['作るへ', () => setMade(null)], <><div className="sc shop"><img className="pop" src={beatQuestGcArt(made)} alt="" draggable={false} /></div>

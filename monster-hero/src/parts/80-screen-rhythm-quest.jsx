@@ -246,7 +246,7 @@ const beatQuestTavernSave = async (io, writes, raw) => {
 };
 
 // 防具の段の控え(mh_beat_quest_bag_armor_v2)が読めない時の知らせ(ビートクエストの装備の画面と結果の画面)
-const BEAT_QUEST_ARMOR_BROKEN_NOTE = '防具の記録が読めませんでした。ほかの記録は守られています';
+const BEAT_QUEST_ARMOR_BROKEN_NOTE = '防具の記録が読めませんでした。ほかの記録は守られています。';
 // 入口(RhythmBeatHubScreen)から開くときの行き先: 'map' … 物語の地図を開いた状態 / 'boss' … 今週のボス(クエストの画面のまま)。開いたら消す
 const BEAT_QUEST_OPEN_AT = { v: '' };
 // ── 保存の窓口(読み書きは1本の列に並べる) ──
@@ -1287,7 +1287,7 @@ const beatQuestStoryBegin = async (no, tier, skip = false, previous = null, repl
     const pre = beatQuestStoryIdOf(1, 'pre'); // 第0章は、第1・6・9話を初めて終えた後の回想で見せる
     const pick = (sp) => {
       void beatQuestStarterSave(sp).catch(() => false).then((ok) => {
-        if (!ok && !BEAT_QUEST_STORE.get().starter) { beatQuestStarterAsk(pick, '相棒を記録できませんでした。もう一度選んでください'); return; }
+        if (!ok && !BEAT_QUEST_STORE.get().starter) { beatQuestStarterAsk(pick, '相棒を記録できませんでした。もう一度選んでください。'); return; }
         // 選んだ直後に名前と染め(⑦・飛ばしてよい)→ 後半のお話
         beatQuestLookAskStory([sp], 'pick', () => beatQuestPlayStory(beatQuestStoryIdOf(1, 'post'), started));
       });

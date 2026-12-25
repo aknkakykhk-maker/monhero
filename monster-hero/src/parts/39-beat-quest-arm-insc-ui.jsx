@@ -15,7 +15,7 @@ const BeatQuestAiScreen = ({ story, first = '', wide = false, onBack, onTab, onK
   React.useEffect(() => { beatQuestListToPick(list.current); }, [uid, wide, slot]);
   const frame = (cls, r, title, back, body) => (<div data-mh-screen data-beat-quest-gear={`ai-${cls || 'insc'}`} className={`mhqg bqq bqc ai ${cls || 'crf'} bqf-${r}`}><BeatQuestGearStyle /><style>{BQF_CSS + BQQ_CSS + BQGC_CSS + BQAI_CSS + (wide ? BQQ_WIDE_CSS + BQGC_WIDE_CSS : '')}</style>
     <div className="mhqg-hd"><ScreenHead title={title} onBack={back[1]} backLabel={back[0]} compact right={beatQuestGearHeadRight(<span className="mhqg-mat">{BQG_SHARD}<b className="num">{shards.toLocaleString()}</b></span>)} /></div>{body}</div>);
-  const warn = !ready ? <p className="mhqg-warn" role="alert">武器の記録を読み込めません</p> : bad ? <p className="mhqg-warn" role="alert">できませんでした。もう一度お試しください</p> : null, home = [backLabel, onBack], tabs = <BeatQuestGrowTabs tab="insc" story={story} onTab={onTab} insc />;
+  const warn = !ready ? <p className="mhqg-warn" role="alert">武器の記録を読み込めません</p> : bad ? <p className="mhqg-warn" role="alert">できませんでした。もう一度お試しください。</p> : null, home = [backLabel, onBack], tabs = <BeatQuestGrowTabs tab="insc" story={story} onTab={onTab} insc />;
   if (!w) return frame('', 'N', '育てる', home, <><div className="sc shop"><BeatQuestGcKinds kind="weapon" onKind={onKind} /><div><h3>まだない</h3><p>戦いで拾うか、作ると手に入ります</p></div></div><div className="rt">{tabs}<div className="bd">{warn}</div></div></>);
   const insc = beatQuestArmInscOf(w), used = beatQuestAiList(w).length, title = `${beatQuestArmItemName(w)}${w.plus ? ` +${w.plus}` : ''}`;
   if (slot !== null) { // 移す刻印を選ぶ
