@@ -46,6 +46,7 @@ const beatQuestFxSeLoad = (b) => {
   if (b.foe.kind === 'boss') ['boss-rise', 'boss-slam', 'foe-wave', 'k-quake-1', 'k-quake-2'].forEach((n) => need.add(n)); // 登場の音(39-beat-quest-foe-look.jsx)。foe-wave は2回目から
   [...b.members, b.foe].forEach((m) => (m.techs || []).forEach((id) => beatQuestFxSeOf(b, m, id).forEach((n) => need.add(n))));
   need.forEach((name) => Audio_.preloadSE(beatQuestSeFile(name)));
+  beatQuestHitSeLoad(b); // 種類ごとの当たりの音(39-beat-quest-hit-se.jsx)
 };
 // サクセスの舞台の用意が長引いた時・作れなかった時: 前の場面へ切り替わるので、その1手の音をここで読む(ふだんは鳴らないので、戦いの始めには読まない)
 const beatQuestFxSeLate = (b) => {
@@ -90,4 +91,3 @@ const BEAT_QUEST_FOE_GUARD_SE = Object.freeze({ 2: [['mb-guard-hit', -2, 1.1], [
 const beatQuestFoeOwnSe = (q, row) => (row || []).flatMap(([at, n, db, rate = 1]) => [].concat(at === 'hit' ? 0 : (q.marks || {})[at]).filter(Number.isFinite).map((v) => [Math.max(0, q.hit + v), `audio/se-${n}.mp3`, db + BEAT_QUEST_SE.master, rate]));
 const beatQuestFoeGuardSe = (q, lv) => (BEAT_QUEST_FOE_GUARD_SE[lv] || []).map(([n, db, rate]) => [q.hit + (lv ? 0 : 40), `audio/se-${n}.mp3`, db + BEAT_QUEST_SE.master, rate]);
 const beatQuestFoeOwnSeLoad = (names) => { if (typeof Audio_ === 'undefined' || !Audio_ || typeof Audio_.preloadSE !== 'function') return; const S = new Set(Object.values(BEAT_QUEST_FOE_GUARD_SE).flat().map((x) => x[0])); names.forEach((n) => { const r = (MSX_FX_MOVES.bqfoe || {})[n.split('/')[1]]; if (r) (r.se || []).forEach((x) => S.add(x[1])); }); S.forEach((n) => Audio_.preloadSE(`audio/se-${n}.mp3`)); };
-const beatQuestBoutSe = (q, tier, o) => { const d = beatQuestBoutTrim(o.key) + (o.guard == null ? 0 : beatQuestFoeTrim(o.key)), h = o.own ? null : MonsucBoutSe.move({ ...q, crit: false, fin: false, big: false }, 0, d); return { list: [...beatQuestBoutSeList(q, tier, o), ...beatQuestFoeOwnSe(q, o.own), ...beatQuestFoeGuardSe(q, o.guard)].map(([t, f, db, r]) => [t, f, db + d, r]), stop: () => h && h.stop() }; };
