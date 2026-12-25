@@ -855,6 +855,129 @@ const friendsNowWords = (nw) => {
   if (nw.k === 'b') return { what: 'バトル中', main: friendsNowMode(nw.mode).label || '', extra: nw.wave > 0 ? `WAVE ${nw.wave}` : '' };
   return { what: '遠征中', main: `${friendsMonName(nw.mons[0])}${nw.mons.length > 1 ? 'たち' : ''}`, extra: '' };
 };
+// ---- 最近のできごと(2026-12-25 r1223-594・604) ----
+//   1件 = [時刻(秒), 種類, a, b, c]。['s'] 曲・難易度・達成(1=初クリア 2=フルコンボ 3=AE 4=AM) / ['g'] モンスター・評価 / ['b'] モード・難易度・勇者モン / ['k'] モンスター・絆Lvの節目
+//   達成した所から friendsNote… を呼ぶ(待たせない)。送るのは friendsSyncEvents が、いつもの知らせの後に1回だけ。フレンドだけが読める置き場へ入れ、records には載せない
+//   見せる・見せないは friendsEventsShown だけが決める(決め方を替える時は、ここだけ直す)
+const FRIEND_EVENTS_KEY = 'mh_friend_events_v1';
+const FRIEND_EVENT_MAX = 5, FRIEND_EVENT_SONG_MAX = 3, FRIEND_EVENT_KEEP_SEC = 7 * 24 * 60 * 60, FRIEND_EVENT_AHEAD_SEC = 60 * 60;
+const FRIEND_EVENT_RANKS = Object.freeze(['G', 'F', 'E', 'D', 'C', 'B', 'A', 'S', 'SS', 'SSS', 'M']);
+const FRIEND_EVENT_EASY_DIFFS = Object.freeze(['EASY', 'NORMAL']); // 初クリアを出さない難易度(フルコンボ以上は出す)
+const friendsEventsOn = () => typeof FRIEND_EVENTS_RELEASE !== 'undefined' && FRIEND_EVENTS_RELEASE === true;
+const friendsEventsShown = async () => { try { return (await storeGet(FRIEND_PRESENCE_SHOW_KEY, true)) !== false; } catch (error) { return false; } };
+// 助手の知らせのうち、見せるが入の人にだけ出す物で、まだ読んでいない1件(無ければ null)
+const friendsUnreadNotice = async (notices, seenIds) => { const one = (Array.isArray(notices) ? notices : []).find((n) => n && n.onlyWhen === 'friendShow' && !seenIds.includes(n.id)); return one && (await friendsEventsShown()) ? one : null; };
+// 絆Lvの節目: 10・30・50・100、その後は100ごと
+const friendsBondMile = (lv) => (lv >= 100 ? Math.floor(lv / 100) * 100 : [50, 30, 10].find((n) => lv >= n) || 0);
+// バトルの難易度の名前。まだ公開していない難易度は空。under=冥界の難易度
+const friendsBattleDifficulty = (id) => {
+  if (typeof id !== 'string') return null;
+  if (typeof DIFFICULTY_SETTINGS !== 'undefined' && Object.prototype.hasOwnProperty.call(DIFFICULTY_SETTINGS, id)) return { label: DIFFICULTY_SETTINGS[id].label || id, under: false };
+  const set = typeof extremeRuleSetting === 'function' ? extremeRuleSetting(id) : null;
+  return set && set.available ? { label: set.label || id, under: typeof isUnderworldDifficultyId === 'function' && isUnderworldDifficultyId(id) } : null;
+};
+// 1件を整える。知らない曲・モンスター・難易度・古い物・先の時刻は null(送る側も受け取る側もここを通る)
+const friendsNormalizeEvent = (raw, nowSec) => {
+  if (!Array.isArray(raw) || raw.length > 6) return null;
+  const [t, k, a, b, c] = raw;
+  if (!Number.isFinite(t) || t > nowSec + FRIEND_EVENT_AHEAD_SEC || t <= nowSec - FRIEND_EVENT_KEEP_SEC) return null;
+  const at = Math.min(Math.floor(t), nowSec);
+  if (k === 's') return friendsNowSong(a) && friendsNowDifficulty(b) && [1, 2, 3, 4].includes(c) ? [at, k, a, b, c] : null;
+  if (k === 'g') return friendsNowMon(a) && FRIEND_EVENT_RANKS.includes(b) ? [at, k, a, b] : null;
+  if (k === 'b') return friendsNowMode(a) && friendsBattleDifficulty(b) ? [at, k, a, b, friendsNowMon(c)] : null;
+  if (k === 'k') return friendsNowMon(a) && Number.isInteger(b) && b > 0 && b <= 9999 && friendsBondMile(b) === b ? [at, k, a, b] : null;
+  return null;
+};
+// 新しい順に5件まで。曲は3件まで(曲だけで埋まらないように)。roomy=端末に覚えておく分(曲3件+ほか5件)
+const friendsPickEvents = (list, nowMs = Date.now(), roomy = false) => {
+  let songs = 0, rest = 0;
+  const picked = (Array.isArray(list) ? list : []).slice(0, 40).map((e) => friendsNormalizeEvent(e, Math.floor(nowMs / 1000))).filter(Boolean).sort((x, y) => y[0] - x[0])
+    .filter((e) => (e[1] === 's' ? (songs += 1) <= FRIEND_EVENT_SONG_MAX : (rest += 1) <= FRIEND_EVENT_MAX));
+  return roomy ? picked : picked.slice(0, FRIEND_EVENT_MAX);
+};
+// 端末の控え { v:1, id, bond, up, list }。bond=見たことのある一番高い絆Lv(-1=まだ見ていない。最初の1回は覚えるだけ) / up=サーバーに何か置いてあるかもしれない(1)
+//   番号がちがう・壊れている時は作り直す(ほかの人の記録の続きにしない)
+const friendsNormalizeEventStore = (raw, id) => {
+  const ok = raw && typeof raw === 'object' && !Array.isArray(raw) && raw.v === 1 && raw.id === id;
+  return { v: 1, id, bond: ok && Number.isInteger(raw.bond) && raw.bond >= 0 ? raw.bond : -1, up: ok && raw.up === 1 ? 1 : 0, list: ok ? friendsPickEvents(raw.list, Date.now(), true) : [] };
+};
+let _friendEventsSent = '';               // この起動で最後に送れた中身
+// 端末の読み書きと、送るのを、それぞれ1つずつ順番にする(続けて達成しても前の分を消さない。送るのが長引いても、端末へ書くのは待たせない)
+const friendsEventsLine = () => { let work = Promise.resolve(); return (job) => { work = work.then(job).catch((error) => { console.error('[friends] events failed:', error && error.message ? error.message : error); }); return work; }; };
+const friendsEventsStore = friendsEventsLine(), friendsEventsSend = friendsEventsLine();
+// 達成を1件覚える。呼ぶ側は待たない(結果の画面が出るのを遅らせないよう、画面の仕事が済んでから書く)
+const friendsNoteEvent = (kind, ...ref) => {
+  if (!friendsEventsOn()) return;
+  const at = Math.floor(Date.now() / 1000);
+  void friendsEventsStore(async () => {
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    const id = friendsSafeId(await ensureBreederId());
+    if (!id || !(await friendsEventsShown()) || !friendsNormalizeEvent([at, kind, ...ref], at)) return;
+    const cur = friendsNormalizeEventStore(await storeGet(FRIEND_EVENTS_KEY, null), id);
+    await storeSet(FRIEND_EVENTS_KEY, { ...cur, list: friendsPickEvents([[at, kind, ...ref], ...cur.list], Date.now(), true) }, false);
+  });
+};
+// 曲の達成。befores=この演奏より前の記録(いくつか渡してよい。前の数え方の記録も「もう取った」に数える) / after=この演奏の後。一番上の1つだけ
+const friendsSongMark = (r) => (!r ? 0 : r.allMarvelous ? 4 : r.allExcellent ? 3 : r.fullCombo ? 2 : r.clear ? 1 : 0);
+const friendsNoteSong = (from, songId, difficultyId, befores, after) => {
+  if (!friendsEventsOn() || !['demo', 'multi', 'raid'].includes(from)) return;
+  if (typeof rhythmBestChartResetId === 'function' && rhythmBestChartResetId(songId, difficultyId)) return; // 譜面を作り直した曲は、記録が数え直しなので出さない
+  const mark = friendsSongMark(after);
+  if (mark <= Math.max(0, ...befores.map(friendsSongMark)) || (mark === 1 && FRIEND_EVENT_EASY_DIFFS.includes(difficultyId))) return;
+  friendsNoteEvent('s', songId, difficultyId, mark);
+};
+// 端末の控えを整えて、送る中身を返す(送る物も消す物も無い時は null)
+const friendsSettleEvents = async (id, best) => {
+  const show = await friendsEventsShown(), raw = await storeGet(FRIEND_EVENTS_KEY, null), cur = friendsNormalizeEventStore(raw, id);
+  let next = show ? cur : { ...cur, list: [] };
+  const lv = best && Number.isInteger(best.bestBond) ? best.bestBond : 0;
+  if (lv > cur.bond && lv > 0) {
+    const mile = friendsBondMile(lv);
+    if (show && cur.bond >= 0 && mile > friendsBondMile(cur.bond)) next = { ...next, list: friendsPickEvents([[Math.floor(Date.now() / 1000), 'k', best.bestBondMon, mile], ...next.list], Date.now(), true) };
+    next = { ...next, bond: lv };
+  }
+  const out = show ? friendsPickEvents(next.list) : [];
+  if (out.length) next = { ...next, up: 1 };
+  // 書くのは変わった時だけ(控えがまだ無い人の、空の控えは書かない)
+  if (JSON.stringify(next) !== JSON.stringify(raw == null ? friendsNormalizeEventStore(null, id) : raw)) await storeSet(FRIEND_EVENTS_KEY, next, false);
+  // 切の時は、起動ごとに1回は必ず消しに行く
+  return out.length || next.up || (!show && _friendEventsSent !== `${id}:[]`) ? out : null;
+};
+const friendsPutEvents = async (id, out) => {
+  const mark = `${id}:${JSON.stringify(out)}`;
+  if (mark === _friendEventsSent) return;
+  _friendEventsSent = ''; // 送り終えた時だけ覚える
+  const { used } = await friendsWithKey(id, (key) => friendsRpc('friend_details_put', { p_id: id, p_key: key, p_part: 'ev', p_body: out.length ? { l: out } : null }));
+  if (!used) return;
+  _friendEventsSent = mark;
+  // 消し終えた印。送っているあいだに達成した分を消さないよう、読み直して書く
+  if (!out.length) await friendsEventsStore(async () => { const cur = friendsNormalizeEventStore(await storeGet(FRIEND_EVENTS_KEY, null), id); if (cur.up && !cur.list.length) await storeSet(FRIEND_EVENTS_KEY, { ...cur, up: 0 }, false); });
+};
+// いつもの知らせの後に呼ぶ。絆Lvの節目を見て、中身が変わった時と起動して最初の1回だけ送る。「見せる」が切なら、端末の分もサーバーの分も消す(消せなければ次の知らせでまた試す)
+const friendsSyncEvents = async (idRaw, best) => {
+  const id = friendsSafeId(idRaw);
+  if (!friendsEventsOn() || !id || friendsSongPlaying()) return;
+  let out = null;
+  await friendsEventsStore(async () => { out = await friendsSettleEvents(id, best); });
+  if (out) await friendsEventsSend(() => friendsPutEvents(id, out));
+};
+// 受け取った中身を、画面に出す形へ。{ at(ミリ秒), title, sub, song, mon }。underOpen=見る人が冥界を開いているか(まだなら難易度の名前を伏せる)
+const friendsReadEvents = (body, nowMs = Date.now()) => friendsPickEvents(body && typeof body === 'object' ? body.l : null, nowMs);
+const friendsEventView = (event, underOpen = false) => {
+  const [t, k, a, b, c] = event, base = { at: t * 1000, song: null, mon: '' };
+  if (k === 's') { const song = friendsNowSong(a); return { ...base, song, title: [`${b}を初クリア`, `${b}をフルコンボ`, `${b}でALL EXCELLENT`, `${b}でALL MARVELOUS`][c - 1], sub: typeof rhythmSongFullName === 'function' ? rhythmSongFullName(song) : song.displayName || '' }; }
+  if (k === 'g') return { ...base, mon: a, title: `育成完了・評価${b}`, sub: friendsMonName(a) };
+  if (k === 'b') { const diff = friendsBattleDifficulty(b); return { ...base, mon: c, title: `${diff.under && !underOpen ? '冥界' : diff.label}を初クリア`, sub: friendsNowMode(a).label || '' }; }
+  return { ...base, mon: a, title: `絆Lv.${b}に到達`, sub: friendsMonName(a) };
+};
+const friendsEventAgo = (at, nowMs) => {
+  const minutes = Math.max(0, Math.floor((nowMs - at) / 60000));
+  if (minutes < 60) return `${Math.max(1, minutes)}分前`;
+  if (minutes < 24 * 60) return `${Math.floor(minutes / 60)}時間前`;
+  const day = (ms) => { const d = new Date(ms); return Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()); };
+  const days = Math.round((day(nowMs) - day(at)) / 86400000);
+  return days <= 1 ? '昨日' : `${days}日前`;
+};
 // 場所の絵(どれもほかの画面で使っている絵)。無い場所(ホーム・部屋で待ち中など)は今までの石の札のまま
 const FRIEND_SCENES = Object.freeze({
   beat: ['images/home-refresh/scenes/beat.webp', '100% 60%'], success: ['images/home-refresh/scenes/success.webp', '60% 62%'],
@@ -1218,16 +1341,17 @@ const sbFetchFriendPlaytimeTotals = async (ids) => {
   }
   return totals;
 };
-// フレンドだけが読める「いましていることの中身」。{ [番号]: { nw, at } }。読めない時は空(画面は大分類だけを出す)
+// フレンドだけが読める「いましていることの中身」と「最近のできごと」。{ now:{ [番号]: { nw, at } }, ev:{ [番号]: 中身 } }。読めない時は空(画面は大分類だけを出す)
 const friendsFetchDetails = async (ids) => {
-  const out = {};
+  const out = { now: {}, ev: {} };
   try {
     const selfId = typeof ensureBreederId === 'function' ? friendsSafeId(await ensureBreederId()) : '';
     if (!selfId) return out;
-    const { value } = await friendsWithKey(selfId, (key) => friendsRpc('friend_details_list', { p_id: selfId, p_key: key, p_parts: ['now'], p_ids: ids }));
+    const { value } = await friendsWithKey(selfId, (key) => friendsRpc('friend_details_list', { p_id: selfId, p_key: key, p_parts: friendsEventsOn() ? ['now', 'ev'] : ['now'], p_ids: ids }));
     (Array.isArray(value) ? value : []).forEach((row) => {
       const at = row ? Date.parse(row.updated_at) : NaN;
-      if (row && typeof row.breeder_id === 'string' && row.part === 'now' && row.body && Number.isFinite(at)) out[row.breeder_id] = { nw: row.body.nw, at };
+      if (row && typeof row.breeder_id === 'string' && row.part === 'now' && row.body && Number.isFinite(at)) out.now[row.breeder_id] = { nw: row.body.nw, at };
+      if (row && typeof row.breeder_id === 'string' && row.part === 'ev' && friendsEventsOn()) out.ev[row.breeder_id] = friendsReadEvents(row.body);
     });
   } catch (error) { /* 中身が無いだけで、一覧は出す */ }
   return out;
@@ -1254,10 +1378,10 @@ const sbFetchFriendSummaries = async (ids) => {
         } else throw error;
       }
     }
-    const details = await Promise.race([reading, new Promise((resolve) => setTimeout(() => resolve({}), FRIEND_DETAIL_WAIT_MS))]);
+    const details = await Promise.race([reading, new Promise((resolve) => setTimeout(() => resolve({ now: {}, ev: {} }), FRIEND_DETAIL_WAIT_MS))]);
     (Array.isArray(rows) ? rows : []).forEach((row) => {
       if (!row || typeof row.breeder_id !== 'string') return;
-      const at = Date.parse(row.updated_at), detail = details[row.breeder_id];
+      const at = Date.parse(row.updated_at), detail = details.now[row.breeder_id];
       const raw = detail && !(detail.at < at - FRIEND_DETAIL_LAG_MS) ? { ...(row.records || {}), nw: detail.nw } : row.records;
       const num = (value) => (Number.isFinite(Number(value)) && value !== null ? Number(value) : null);
       const fav = row.favorite && typeof row.favorite === 'object' && !Array.isArray(row.favorite) && typeof row.favorite.monsterId === 'string' ? row.favorite : null;
@@ -1269,6 +1393,7 @@ const sbFetchFriendSummaries = async (ids) => {
         bestPower: num(row.best_power), bestPowerMon: typeof row.best_power_mon === 'string' ? row.best_power_mon : null,
         favorite: fav, updatedAt: Number.isFinite(at) ? at : 0,
         message: friendsCleanMessage(row.message), records: friendsNormalizeRecords(raw),
+        events: details.ev[row.breeder_id] || [],
       };
     });
   } catch (error) {
@@ -1284,17 +1409,120 @@ const sbFetchFriendSummaries = async (ids) => {
   });
   return byId;
 };
+// ---- 声をかける(2026-12-25 r1223-821) ----
+//   言葉は決まった物だけ。1人に1日3回・同じ言葉は同じ人へ1日1回・全部で1日30回(日本時間)。届いた声1つにつき「ありがとう」を1回返せる(3回には数えない)
+//   数えるのはサーバー。端末は、読んだ中身と「どこまで見たか」だけを持つ。関数が無い・返事が無い時は null(ほかのフレンドの画面は今までどおり)
+const FRIEND_VOICE_SEEN_KEY = 'mh_friend_voice_seen_v1';
+const FRIEND_VOICES = Object.freeze({ like: { label: 'いいね', mark: 'bond' }, cheer: { label: 'がんばれ', mark: 'fire' }, grats: { label: 'おめでとう', mark: 'crown' }, play: { label: '遊ぼう', mark: 'friend' }, thanks: { label: 'ありがとう', mark: 'gift' } });
+const FRIEND_VOICE_KINDS = Object.freeze(['like', 'cheer', 'grats', 'play']);
+const FRIEND_VOICE_DAY_MAX = 3, FRIEND_VOICE_ALL_MAX = 30, FRIEND_VOICE_KEEP_MS = 7 * 24 * 60 * 60 * 1000;
+const friendsVoicesOn = () => typeof FRIEND_VOICE_RELEASE !== 'undefined' && FRIEND_VOICE_RELEASE === true;
+const friendsVoiceDay = (ms = Date.now()) => new Date(ms + 9 * 60 * 60 * 1000).toISOString().slice(0, 10);
+let _friendVoicesMissing = false;         // サーバーに関数が無いと分かったら、ページを閉じるまで呼ばない
+// ★関数が無い(404)のを friendsWithKey へ渡さない。渡すと、ほかのフレンドの通信まで古い道へ戻ってしまう
+const friendsVoiceCall = async (idRaw, name, args = {}) => {
+  const id = friendsSafeId(idRaw), none = { used: false, value: null };
+  if (!friendsVoicesOn() || _friendVoicesMissing || !id) return none;
+  try {
+    const got = await friendsWithKey(id, (key) => friendsRpc(name, { p_id: id, p_key: key, ...args }).catch((error) => { if (!friendsRpcMissing(error)) throw error; _friendVoicesMissing = true; return null; }));
+    return _friendVoicesMissing ? none : got;
+  } catch (error) { return none; }
+};
+// 受け取った中身を整える。{ on, day, rest, f:{ [番号]: { off, sent:[言葉], got:{ id, kind, at, thanked } | null } } }。知らない言葉・古い声は捨てる
+const friendsNormalizeVoices = (raw, nowMs = Date.now()) => {
+  const obj = (x) => !!x && typeof x === 'object' && !Array.isArray(x);
+  if (!obj(raw) || !obj(raw.f)) return null;
+  const f = Object.create(null);
+  Object.keys(raw.f).slice(0, 200).forEach((key) => {
+    const id = friendsSafeId(key), v = raw.f[key], g = v && v.got;
+    if (!id || !obj(v)) return;
+    const ok = obj(g) && typeof g.id === 'string' && /^[0-9a-f-]{36}$/.test(g.id) && Object.prototype.hasOwnProperty.call(FRIEND_VOICES, g.k) && Number.isFinite(g.at) && g.at > nowMs - FRIEND_VOICE_KEEP_MS;
+    f[id] = { off: v.off === true, sent: FRIEND_VOICE_KINDS.filter((k) => Array.isArray(v.sent) && v.sent.includes(k)), got: ok ? { id: g.id, kind: g.k, at: g.at, thanked: g.ty === true } : null };
+  });
+  return { on: raw.on !== false, day: typeof raw.day === 'string' ? raw.day : '', rest: Number.isInteger(raw.rest) ? Math.max(0, Math.min(FRIEND_VOICE_ALL_MAX, raw.rest)) : 0, f };
+};
+const friendsFetchVoices = async (id) => { const { used, value } = await friendsVoiceCall(id, 'friend_voice_list'); return used ? friendsNormalizeVoices(value) : null; };
+// 'sent' | 'dup'(もう送ってある) | 'limit' | 'limit-all' | 'off' | 'gone' | 'error'
+const friendsSendVoice = async (id, otherId, kind, re = null) => {
+  const { used, value } = await friendsVoiceCall(id, 'friend_voice_send', { p_to: otherId, p_kind: kind, p_re: re });
+  return used && ['sent', 'dup', 'limit', 'limit-all', 'off', 'gone'].includes(value) ? value : 'error';
+};
+const friendsSetVoiceAccept = async (id, on) => { const { used, value } = await friendsVoiceCall(id, 'friend_voice_accept', { p_on: on === true }); return used && value === (on === true); };
+// その人の欄に出す中身。left=今日この人へあと何回 / rest=今日はだれかへまだ送れるか。日が変わっていたら、今日の分はまだ無い
+const friendsVoiceView = (voices, otherId, nowMs = Date.now()) => {
+  const row = voices && voices.f ? voices.f[otherId] : null;
+  if (!row) return null;
+  const today = voices.day === friendsVoiceDay(nowMs), sent = today ? row.sent : [], all = today ? voices.rest : FRIEND_VOICE_ALL_MAX;
+  return { off: row.off, sent, left: Math.max(0, Math.min(FRIEND_VOICE_DAY_MAX - sent.length, all)), rest: all > 0, got: row.got && row.got.at > nowMs - FRIEND_VOICE_KEEP_MS ? row.got : null };
+};
+// 送った結果を手元の中身へ写す(次に読むまでのつなぎ)
+const friendsVoiceAfter = (voices, otherId, kind, result, nowMs = Date.now()) => {
+  const row = voices && voices.f ? voices.f[otherId] : null;
+  if (!row || !['sent', 'dup'].includes(result)) return voices;
+  const day = friendsVoiceDay(nowMs), today = voices.day === day, sent = today ? row.sent : [], f = Object.assign(Object.create(null), voices.f);
+  if (!today) Object.keys(f).forEach((id) => { f[id] = { ...f[id], sent: [] }; });
+  f[otherId] = kind === 'thanks' ? { ...f[otherId], got: row.got ? { ...row.got, thanked: true } : null } : { ...f[otherId], sent: sent.includes(kind) ? sent : [...sent, kind] };
+  return { ...voices, day, rest: Math.max(0, (today ? voices.rest : FRIEND_VOICE_ALL_MAX) - (result === 'sent' ? 1 : 0)), f };
+};
+// どこまで見たか { v:1, id, seen:{ [番号]: 最後に見た声の時刻 } }。番号がちがう・壊れている時は作り直す
+const friendsNormalizeVoiceSeen = (raw, id, nowMs = Date.now()) => {
+  const ok = raw && typeof raw === 'object' && raw.v === 1 && raw.id === id && raw.seen && typeof raw.seen === 'object' && !Array.isArray(raw.seen), seen = {};
+  if (ok) Object.keys(raw.seen).filter((k) => friendsSafeId(k) && k !== '__proto__' && Number.isFinite(raw.seen[k]) && raw.seen[k] > nowMs - FRIEND_VOICE_KEEP_MS).slice(0, 200).forEach((k) => { seen[k] = raw.seen[k]; });
+  return { v: 1, id, seen };
+};
+// まだ見ていない声が届いている人
+const friendsUnheard = (voices, seen, nowMs = Date.now()) => (voices && voices.f ? Object.keys(voices.f).filter((id) => { const g = voices.f[id].got; return !!g && g.at > nowMs - FRIEND_VOICE_KEEP_MS && !(seen && seen.seen && seen.seen[id] >= g.at); }) : []);
+// 60 が1つだけ持つ。読むのは、届いた申請を見に行く時(3分ごと)と、フレンドの画面を開いた時・送った後だけ
+const useFriendVoices = (active) => {
+  const [data, setData] = React.useState(null), [seen, setSeen] = React.useState(null);
+  const box = React.useRef({ data: null, seen: null, turn: 0 }); // turn=送った後に、前から読んでいた古い中身で上書きしないための番号
+  const put = (next) => { if (JSON.stringify(next) === JSON.stringify(box.current.data)) return; box.current.data = next; setData(next); };
+  const putSeen = (next) => { box.current.seen = next; setSeen(next); };
+  const refresh = React.useCallback(async () => {
+    if (!active || !friendsVoicesOn()) return;
+    const id = friendsSafeId(await ensureBreederId()), turn = box.current.turn += 1;
+    if (!id) return;
+    if (!box.current.seen || box.current.seen.id !== id) putSeen(friendsNormalizeVoiceSeen(await storeGet(FRIEND_VOICE_SEEN_KEY, null, false), id));
+    const got = await friendsFetchVoices(id);
+    if (got && turn === box.current.turn) put(got);
+  }, [active]);
+  const see = (otherId) => {
+    const now = box.current.seen;
+    if (!now || !friendsUnheard(box.current.data, now).includes(otherId)) return;
+    const next = { ...now, seen: { ...now.seen, [otherId]: box.current.data.f[otherId].got.at } };
+    putSeen(next);
+    Promise.resolve(storeSet(FRIEND_VOICE_SEEN_KEY, next, false)).catch(() => {});
+  };
+  const send = async (otherId, kind, re = null) => {
+    box.current.turn += 1;
+    const result = await friendsSendVoice(await ensureBreederId(), otherId, kind, re);
+    box.current.turn += 1;
+    if (result === 'sent' || result === 'dup') put(friendsVoiceAfter(box.current.data, otherId, kind, result));
+    else if (result !== 'error') refresh();
+    return result;
+  };
+  const accept = async (on) => {
+    box.current.turn += 1;
+    const ok = await friendsSetVoiceAccept(await ensureBreederId(), on);
+    if (ok) { if (box.current.data) put({ ...box.current.data, on }); await refresh(); }
+    return ok;
+  };
+  // 解除・ブロックした相手の声は、次に読むのを待たずに外す
+  const drop = (otherId) => { box.current.turn += 1; if (!box.current.data || !box.current.data.f[otherId]) return; const f = Object.assign(Object.create(null), box.current.data.f); delete f[otherId]; put({ ...box.current.data, f }); };
+  const unheard = active && friendsVoicesOn() ? friendsUnheard(data, seen) : [];
+  return { data: active && friendsVoicesOn() ? data : null, unheard, count: unheard.length, refresh, see, send, accept, drop };
+};
 // 届いている申請の件数(HOME・プロフィールのバッジ用)。通信できない・準備中は 0
 const sbCountIncomingFriendRequests = async (breederIdRaw) => {
   const id = friendsSafeId(breederIdRaw);
-  if (!id) return { count: 0, names: [] };
+  if (!id) return { count: 0, names: [], friends: 0 };
   try {
     const rows = await sbFetchFriendLinks(id);
-    const incoming = friendsGroup(id, rows).incoming;
-    if (!incoming.length) return { count: 0, names: [] };
+    const { incoming, friends: accepted } = friendsGroup(id, rows), friends = accepted.length; // friends=いまのフレンドの人数
+    if (!incoming.length) return { count: 0, names: [], friends };
     const looks = await sbFetchFriendProfiles(incoming.slice(0, 3).map((view) => view.otherId));
-    return { count: incoming.length, names: incoming.slice(0, 3).map((view) => (looks[view.otherId] || {}).userName || '名無しのブリーダー'), ids: incoming.map((view) => view.otherId) };
+    return { count: incoming.length, names: incoming.slice(0, 3).map((view) => (looks[view.otherId] || {}).userName || '名無しのブリーダー'), ids: incoming.map((view) => view.otherId), friends };
   } catch (error) {
-    return { count: 0, names: [] };
+    return { count: 0, names: [], friends: 0 };
   }
 };

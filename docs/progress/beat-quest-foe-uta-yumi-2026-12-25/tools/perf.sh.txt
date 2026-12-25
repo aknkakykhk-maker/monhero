@@ -1,0 +1,3 @@
+#!/bin/bash
+# perf.sh 版 話 技 … 1本ずつ順に測る(CPU4倍)
+SITE=/tmp/claude-0/s/974473064661/scratchpad/site/$1 timeout 100 node /tmp/claude-0/s/974473064661/scratchpad/t/q.js --perf --dpr 2 --size 844x390 --eps $2 --tech $3 --out /tmp/claude-0/s/974473064661/scratchpad/w/perf 2>&1 | grep コマの平均 | sed "s/^/$1 /"

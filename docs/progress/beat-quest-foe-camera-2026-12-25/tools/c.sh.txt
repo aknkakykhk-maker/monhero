@@ -1,0 +1,2 @@
+#!/bin/bash
+SITE_=/tmp/claude-0/s/974473064661/scratchpad/site/$1 SZ=${SZ:-844x390} DPR=1 /tmp/claude-0/s/974473064661/scratchpad/t/one.sh cam-$1${SFX} "-300,60,250,450,800" --eps $2 --tech $3

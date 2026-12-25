@@ -89,9 +89,10 @@ const BeatQuestFxGate = ({ b, skip = false, children }) => {
   React.useLayoutEffect(() => { if (go) return undefined;
     let id = 0, step = 0, t0 = performance.now();
     const old = () => { const ms = performance.now() - t0, ok = kit.ready(b); if (bout && BEAT_QUEST_BOUT.state(b) === 'ready') { kit.waited(0); setGo(true); return; } if (ok && ms < 700 && kit.prep(b, step++)) { id = requestAnimationFrame(old); return; } if (ok || ms > 700) { kit.waited(ok ? ms : 0); setGo(true); } else id = requestAnimationFrame(old); };
-    const openOld = () => { kit.open(b); t0 = performance.now(); id = requestAnimationFrame(old); };
+    let heard = false; const sound = () => { if (!heard) { heard = true; beatQuestFxSeLate(b); } }; // 前の演出だけが鳴らす音
+    const openOld = () => { sound(); kit.open(b); t0 = performance.now(); id = requestAnimationFrame(old); };
     // 試合の舞台で出す番は、舞台だけを待つ。作れなかった時・間に合わなかった時は、ここで前の演出の面を用意してから始める(戦いの画面は、この番では前の面を作っていない)
-    const look = () => { const s = BEAT_QUEST_BOUT.state(b); if (s === 'ready') { kit.waited(0); setGo(true); } else if (s === 'wait' && performance.now() - t0 < BEAT_QUEST_BOUT_WAIT) id = requestAnimationFrame(look); else openOld(); };
+    const look = () => { const s = BEAT_QUEST_BOUT.state(b); if (s === 'wait' && performance.now() - t0 > BEAT_QUEST_BOUT_WAIT / 2) sound(); /* 切り替わる前に読み終わるように、待つ時間の半分で読み始める */ if (s === 'ready') { kit.waited(0); setGo(true); } else if (s === 'wait' && performance.now() - t0 < BEAT_QUEST_BOUT_WAIT) id = requestAnimationFrame(look); else openOld(); };
     if (bout) id = requestAnimationFrame(look); else openOld();
     return () => cancelAnimationFrame(id); }, []);
   // 場面の始めから終わりまでの、コマの間隔を数える(比べている端末だけ)

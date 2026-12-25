@@ -178,6 +178,31 @@ const updateExpedition = (change) => expeditionTurn(async () => {
   return next || before;
 });
 
+// ---- 最初の案内(2026-12-25 社長 r1223-784) ----
+// 見た事の印だけを別のキーに置く。seen … 案内を出した / opened … 遠征の画面を1度でも開いた / home … ホームの吹き出しを出した
+const EXPEDITION_TUTORIAL_KEY = 'mh_expedition_tutorial_v1';
+const normalizeExpeditionTutorial = (value) => { const v = expeditionPlain(value) ? value : {}; return { ...v, v: 1, seen: v.seen === true, opened: v.opened === true, home: v.home === true }; };
+const loadExpeditionTutorial = async () => normalizeExpeditionTutorial(await storeGet(EXPEDITION_TUTORIAL_KEY, null, false));
+const markExpeditionTutorial = (patch) => mhTurnLocked(EXPEDITION_TUTORIAL_KEY, async () => {
+  const before = await loadExpeditionTutorial();
+  if (Object.keys(patch).every((k) => before[k] === patch[k])) return before;
+  const next = normalizeExpeditionTutorial({ ...before, ...patch });
+  await storeSet(EXPEDITION_TUTORIAL_KEY, next, false);
+  return next;
+});
+const expeditionMeasured = (state) => Object.keys(state.pace).length > 0;
+// もう使っている人(1度でも受け取った・速さを測って出発した)には、自分からは出さない
+const expeditionTutorialWanted = (state, tutorial) => !state.blocked && !tutorial.seen && !(state.total.trips > 0 || (state.started && expeditionMeasured(state)));
+// ホームの「NEW」と吹き出し。まだ開いていなくて、クイックを1度クリアして出発できる人にだけ
+const expeditionHomeNew = (state, tutorial, ids) => !state.blocked && !tutorial.opened && !state.started && !state.total.trips && ids.length > 0;
+// 案内のページ。最後は、その人が次に押すボタン(クイックへ・AUTO設定へ・力だめし)。速さが決まっている人は受け取り方まで
+//   文と光らせる所は QUICK_GUIDE_PAGES.expedition(56-quick-guide.jsx)。view … そのページのあいだ見せる画面
+const expeditionTutorialPages = (state, ids, ready) => {
+  const measured = expeditionMeasured(state), last = !ids.length ? 'x.quick' : !ready ? 'x.auto' : measured ? null : 'x.trial';
+  return ['x.trip', 'x.policy', 'x.claim', last].filter(Boolean).map((id) => ({ ...QUICK_GUIDE_PAGES.expedition.find((p) => p.id === id), view: id === 'x.policy' || id === 'x.claim' || (id === 'x.trip' && measured) ? 'get' : 'first' }));
+};
+const EXPEDITION_SAMPLE_LAPS = 30; // まだたまっていない人に、受け取りの画面を見せる時の見本の数(保存しない)
+
 // ---- 読み物のあいだの3倍 ----
 // 印は { open, openedAt, touchedAt }。事件簿の印は xmasNovelPresence(79-screen-xmas-novel.jsx)、特別編はこれ
 const xmasSpecialPresence = { open: false, openedAt: 0, touchedAt: 0 };

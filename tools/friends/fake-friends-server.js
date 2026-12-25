@@ -8,10 +8,12 @@ const pairKey = (a, b) => [a, b].sort().join('|');
 // options.rpc … 端末の印を使う関数(friend_key_claim など)がある環境。無ければ関数は404(PGRST202)
 //   options.closed … 表へじかに送れない環境 / options.fail … この名前の関数が500を返す / options.claim … 登録の答え(関数。無ければ、先に来た印だけ 'ok')
 //   options.split … くわしい中身(nw)を公開の表に残さない環境。無ければ、送られたまま両方に残る
+//   options.voice … 「声をかける」の関数がある環境 / options.now … 声の時計(ミリ秒を返す関数)
 // options.missingProfileExtra … friend_profiles に message / records の列がまだ無い環境(第3弾のSQL未適用)を真似る
 const createFakeFriendsServer = (options = {}) => {
   const db = { friend_codes: [], friend_links: [], friend_invites: [], friend_profiles: [], breeder_profiles: [] };
   const keys = {}, more = {}, details = {}, blocks = new Set();   // 印と、フレンドだけが読める中身({ [番号]: { [part]: { body, updated_at } } })
+  const voices = [], voiceOff = new Set(), voiceNow = () => (options.now ? options.now() : Date.now()), jstDay = (ms) => new Date(ms + 9 * 3600000).toISOString().slice(0, 10);
   const calls = { methods: [], deletes: 0, sqlRejects: 0, rpc: [], claims: [], direct: 0 };
   // 時刻は「いま」を起点に1秒ずつ進める(招待の有効期限の判定が実際の時計で動くように)
   const base = Date.now() - 60 * 1000;
@@ -98,6 +100,38 @@ const createFakeFriendsServer = (options = {}) => {
       if (old) Object.assign(old, row, { updated_at: at }); else db.friend_profiles.push({ ...row, updated_at: at });
       details[p.p_id] = { ...(details[p.p_id] || {}) };
       if (p.p_now) details[p.p_id].now = { body: p.p_now, updated_at: at }; else delete details[p.p_id].now;
+      return { status: 204 };
+    }
+    // 声をかける(options.voice がある環境だけ。無ければ関数は404)。voices=置いてある声 / voiceOff=受け取らない人。サーバーの本文と同じ決まり
+    if (/^friend_voice_/.test(name) && !options.voice) return null;
+    if (name === 'friend_voice_accept') { if (p.p_on) voiceOff.delete(p.p_id); else voiceOff.add(p.p_id); return { status: 200, body: p.p_on }; }
+    if (name === 'friend_voice_send') {
+      const me = p.p_id, to = p.p_to, k = p.p_kind, t = voiceNow(), d = jstDay(t), l = linkOf(me, to), say = (body) => ({ status: 200, body });
+      if (!['like', 'cheer', 'grats', 'play', 'thanks'].includes(k) || me === to) return say('error');
+      if (!l || l.status !== 'accepted') return say('gone');
+      if (voiceOff.has(to)) return say('off');
+      const mine = voices.filter((v) => v.from === me && v.day === d), pair = mine.filter((v) => v.to === to && v.kind !== 'thanks');
+      const heard = voices.find((v) => v.id === p.p_re && v.from === to && v.to === me && v.kind !== 'thanks');
+      if (k === 'thanks') { if (!heard) return say('gone'); if (heard.thanked) return say('dup'); }
+      else { if (pair.some((v) => v.kind === k)) return say('dup'); if (pair.length >= 3) return say('limit'); }
+      if (mine.length >= 30) return say('limit-all');
+      voices.push({ id: `00000000-0000-4000-8000-${String(voices.length + 1).padStart(12, '0')}`, from: me, to, kind: k, day: d, at: t, thanked: false });
+      if (heard && k === 'thanks') heard.thanked = true;
+      return say('sent');
+    }
+    if (name === 'friend_voice_list') {
+      const me = p.p_id, t = voiceNow(), d = jstDay(t), f = {};
+      db.friend_links.filter((l) => l.status === 'accepted' && [l.requester_id, l.target_id].includes(me)).forEach((l) => {
+        const other = l.requester_id === me ? l.target_id : l.requester_id;
+        const got = voiceOff.has(me) ? null : voices.filter((v) => v.to === me && v.from === other && v.at > t - 7 * 86400000).sort((x, y) => y.at - x.at)[0];
+        f[other] = { off: voiceOff.has(other), sent: voices.filter((v) => v.from === me && v.to === other && v.day === d && v.kind !== 'thanks').map((v) => v.kind), got: got ? { id: got.id, k: got.kind, at: got.at, ty: got.thanked } : null };
+      });
+      return { status: 200, body: { on: !voiceOff.has(me), day: d, rest: Math.max(0, 30 - voices.filter((v) => v.from === me && v.day === d).length), f } };
+    }
+    if (name === 'friend_details_put') {
+      if (!['ev', 'bq'].includes(p.p_part)) return { status: 400, body: { code: '22023', message: 'friend_part' } };
+      details[p.p_id] = { ...(details[p.p_id] || {}) };
+      if (p.p_body) details[p.p_id][p.p_part] = { body: p.p_body, updated_at: tick() }; else delete details[p.p_id][p.p_part];
       return { status: 204 };
     }
     if (name === 'friend_details_list') {
@@ -188,7 +222,7 @@ const createFakeFriendsServer = (options = {}) => {
     const { status, body } = handle(url, options.method || 'GET', options.body || null, String((options.headers || {}).Authorization || '').replace(/^Bearer /, ''));
     return { ok: status >= 200 && status < 300, status, statusText: String(status), text: async () => (body === undefined ? '' : JSON.stringify(body)) };
   };
-  return { db, keys, details, options, calls, handle, fetch, tick, pairKey };
+  return { db, keys, details, voices, voiceOff, options, calls, handle, fetch, tick, pairKey };
 };
 
 module.exports = { createFakeFriendsServer, pairKey };

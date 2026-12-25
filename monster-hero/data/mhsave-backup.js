@@ -178,6 +178,8 @@
     const clearIfMissing = key => { if (!next.has(key) && storage.getItem(key) !== null) { next.set(key, null); cleared.push(key); } };
     planMigrationMarks(storage, next, clearIfMissing);
     keepFriendKey(storage, next);
+    // フレンドの「最近のできごと」の控え(34-friends-api.jsx)。セーブに無いのに端末の分だけ残すと、戻した記録と比べて、前の達成を「いま達成した」と出し直してしまう
+    clearIfMissing('mh_friend_events_v1');
     if (veteran && freshDevice) {
       FIRST_TIMER_MARK_KEYS.forEach(clearIfMissing);
       // 印(mh_onboarded)の無い、とても古いバックアップ(名前とアイコンで前から遊んでいる人と見分けた道)のときだけ:
