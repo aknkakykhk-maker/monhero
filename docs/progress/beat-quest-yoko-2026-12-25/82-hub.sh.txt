@@ -1,0 +1,13 @@
+# hub.sh <名前> [css] … 3通りの「まん中」を横844・568で撮って1枚に
+S=<作業用の場所>; N=$1; C="$2"; cd /home/user/monhero; rm -rf $S/hub-$N; mkdir -p $S/hub-$N
+i=0; for P in Mocchi:hammer,Tiger:sword,Suezo:whip Tiger:axe,Mocchi:sword,Suezo:hammer Mocchi:axe,Suezo:sword,Tiger:hammer; do i=$((i+1)); (timeout 100 node tools/mode/beat-quest-wield-place-shots.js --out $S/hub-$N/$i --sizes 844x390,568x320 --scenes hub --party $P ${C:+--css "$C"} > $S/hub-$N/$i.log 2>&1) & done; wait; tail -qn1 $S/hub-$N/*.log; ls $S/hub-$N/1
+python3 - $S/hub-$N <<'P'
+import sys,glob
+from PIL import Image
+o=Image.new('RGB',(1500,360*3)); 
+for i in (1,2,3):
+    x=0
+    for s in ('844x390','568x320'):
+        f=[g for g in glob.glob(f'{sys.argv[1]}/{i}/*') if s in g][0]; m=Image.open(f).convert('RGB'); m=m.resize((int(m.width*350/m.height),350)); o.paste(m,(x,360*(i-1))); x+=m.width+8
+o.save(sys.argv[1]+'.jpg',quality=84)
+P

@@ -1,0 +1,11 @@
+const fs=require('fs'); const msxCl=(v)=>Math.max(0,Math.min(1,v));
+const src=fs.readFileSync('/home/user/monhero/monster-hero/src/parts/39-beat-quest-bout.jsx','utf8');
+const i=src.indexOf('const BEAT_QUEST_NUM_AT'), j=src.indexOf('const beatQuestBoutBg');
+const {spot,face}=new Function('msxCl','BEAT_QUEST_EX_FACE',src.slice(i,j)+';return {spot:beatQuestBoutNumSpot,face:beatQuestBoutFace}')(msxCl,{});
+let svg='',n=0; const fl=fs.readdirSync('in').sort();
+for(const f of fl){ const a=JSON.parse(fs.readFileSync('in/'+f)); const p=spot(a); const k=400/a.W, X=n%4*410, Y=Math.floor(n/4)*250; n++;
+ let g=`<rect width="${a.W}" height="${a.H}" fill="#223"/>`; a.seats.forEach((z,q)=>{ const t=face(z.to,a.to), m=face(z.me,a.me), o=q<6?.35:.12; g+=`<circle cx="${t[0]}" cy="${t[1]}" r="${t[2]}" fill="#f66" opacity="${o}"/><circle cx="${m[0]}" cy="${m[1]}" r="${m[2]}" fill="#6af" opacity="${o}"/>`; });
+ const h=a.seats[2].home; g+=`<rect x="${h.x-h.w/2}" y="${h.y-h.h}" width="${h.w}" height="${h.h}" fill="none" stroke="#fa0" stroke-width="2"/>`; for(const [l,t,r,b] of a.keep) g+=`<rect x="${l}" y="${t}" width="${r-l}" height="${b-t}" fill="#888"/>`;
+ g+=`<rect x="${p[0]-a.w/2}" y="${p[1]-a.h/2}" width="${a.w}" height="${a.h}" fill="none" stroke="#fff" stroke-width="4"/>`; svg+=`<g transform="translate(${X},${Y}) scale(${k})"><svg width="${a.W}" height="${a.H}">${g}</svg></g><text x="${X+4}" y="${Y+240}" fill="#fff" font-size="13">${f} ${p.map(Math.round)}</text>`; }
+fs.writeFileSync('tune.svg',`<svg xmlns="http://www.w3.org/2000/svg" width="1640" height="750"><rect width="1640" height="750" fill="#000"/>${svg}</svg>`);
+(async()=>{const b=await require('playwright').chromium.launch(),p=await b.newPage({viewport:{width:1640,height:750}});await p.goto('file://'+process.cwd()+'/tune.svg');await p.screenshot({path:'tune.png'});await b.close();})();

@@ -1,0 +1,9 @@
+# mont.py <out> <幅> <列> file...
+import sys
+from PIL import Image,ImageDraw
+o,w,c=sys.argv[1],int(sys.argv[2]),int(sys.argv[3]); F=sys.argv[4:]; I=[]
+for f in F:
+    m=Image.open(f).convert('RGB'); m=m.resize((w,int(m.height*w/m.width))); d=ImageDraw.Draw(m); n=f.split('/')[-1].split('-')[0]; d.rectangle((0,0,26,12),fill='black'); d.text((2,0),n,fill='yellow'); I.append(m)
+h=max(m.height for m in I); r=-(-len(I)//c); O=Image.new('RGB',(w*c+4*(c-1),(h+4)*r))
+for k,m in enumerate(I): O.paste(m,(k%c*(w+4),k//c*(h+4)))
+O.save(o,quality=84)

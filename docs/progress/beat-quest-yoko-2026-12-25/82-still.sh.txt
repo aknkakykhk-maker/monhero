@@ -1,0 +1,13 @@
+# still.sh <名前> [css] … 選ぶ画面を 844・568 の、敵の番と味方の番で撮る
+S=<作業用の場所>; O=$S/still-$1; rm -rf $O; mkdir -p $O; cd $S
+for z in 844x390 568x320; do (timeout 70 node still.js --eps 1 --n 1 --size $z --still --out $O ${2:+--css "$2"} >$O/f$z.log 2>&1) & (timeout 70 node still.js --ally Tiger --n 1 --size $z --still --out $O ${2:+--css "$2"} >$O/a$z.log 2>&1) & done; wait; cat $O/*.log | tail -4
+python3 - $O <<'P'
+import sys
+from PIL import Image
+o=Image.new('RGB',(1500,350*2)); 
+for j,k in enumerate(('foe','Tiger')):
+    x=0
+    for z in ('844x390','568x320'):
+        m=Image.open(f'{sys.argv[1]}/battle-{k}-{z}.jpg'); m=m.resize((int(m.width*345/m.height),345)); o.paste(m,(x,j*350)); x+=m.width+6
+o.save(sys.argv[1]+'.jpg',quality=85)
+P

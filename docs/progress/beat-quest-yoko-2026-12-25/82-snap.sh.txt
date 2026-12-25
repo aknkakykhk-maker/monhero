@@ -1,0 +1,4 @@
+# snap.sh <名前> … 今の組み立てを写す(絵と音は元を指すだけ)
+S=<作業用の場所>; D=$S/snap-$1; rm -rf $D; mkdir -p $D/monster-hero; cd /home/user/monhero
+for f in monster-hero/* ; do b=$(basename $f); case $b in images|audio|src) ln -s /home/user/monhero/monster-hero/$b $D/monster-hero/$b;; *) cp -r $f $D/monster-hero/;; esac; done
+mkdir -p $D/tools/mode; for f in tools/*; do b=$(basename $f); [ $b = mode ] || ln -s /home/user/monhero/tools/$b $D/tools/$b; done; for f in tools/mode/*; do case $f in *.js) cp $f $D/tools/mode/;; *) ln -s /home/user/monhero/$f $D/tools/mode/;; esac; done; ln -s /home/user/monhero/docs $D/docs; ls -a | grep -v "^\.git$" >/dev/null; [ -f package.json ] && cp package.json $D/; [ -d node_modules ] && ln -s /home/user/monhero/node_modules $D/node_modules; du -sh $D
