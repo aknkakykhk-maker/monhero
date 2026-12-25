@@ -154,6 +154,10 @@ const check = (name, ok, detail = '') => { results.push({ name, ok, detail }); c
         return { n: els.length, bad: els.filter(el => !titles.has(el.dataset.newsId) || !(el.innerText || '').replace(/\s/g, '').includes(titles.get(el.dataset.newsId))).length };
       }, tab);
     };
+    if (newsBoard && await page.locator('[data-news-board="new"]').count()) { // NEW がある人は「NEW」のタブから開く(2026-12-26 r1223-864)
+      check('「NEW」のタブに、まだ開いていない物が並ぶ', await page.locator('[data-news-item="new"]').count() > 0);
+      await page.locator('.mh-changelog-tabs button', { hasText: '更新情報' }).first().click(); await page.waitForTimeout(400);
+    }
     if (newsBoard) { const r = await newsShown('update'); check('更新情報タブの内容が出る', r.n > 0 && r.bad === 0, `${r.n}件・合わない物 ${r.bad}件`); }
     else check('更新情報タブの内容が出る', open.includes('大型アップデート'));
     const issueTab = page.getByRole('button', { name: '不具合情報' }).first();

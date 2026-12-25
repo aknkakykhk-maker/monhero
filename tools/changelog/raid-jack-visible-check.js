@@ -34,6 +34,8 @@ const serve = () => new Promise((r) => { const s = http.createServer((req, res) 
       await page.waitForSelector('[data-changelog-list] article,[data-changelog-list] [data-news-board] [data-news-id]', { timeout: 10000 });
       // 新しいお知らせの画面(公開の印 homeRefresh)は article を使わず、下へ送るたびに続きを足し、遊びごとの行に畳む。
       // いちばん下まで出し切り、畳んだ行を全部開いてから、同じ題を探す。出し切れなければ「出ていない」と言えないので落とす
+      // NEW がある人は「NEW」のタブから開くので、「更新情報」へ移ってから見る(2026-12-26 r1223-864)
+      await page.evaluate(() => { const b = [...document.querySelectorAll('.mh-changelog-tabs button')].find((x) => x.innerText.includes('更新情報')); b && b.click(); }); await page.waitForTimeout(300);
       if (await page.evaluate(() => !!document.querySelector('[data-changelog-list] [data-news-board]'))) {
         for (let i = 0; i < 300 && await page.evaluate(() => { const l = document.querySelector('[data-changelog-list]'); l.scrollTop = l.scrollHeight; return !!l.querySelector('[data-news-more]'); }); i++) await page.waitForTimeout(50);
         const end = await page.evaluate(() => !!document.querySelector('[data-changelog-list] [data-changelog-end]'));
