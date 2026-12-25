@@ -1,12 +1,12 @@
 #!/usr/bin/env node
 // 図鑑の技の画面(モンヒロサクセス)の「相手」選び(2026-12-25 社長「好きな子を選べる」r1223-799)。
 //   node tools/monster/dex-tech-foe-check.js      (約50秒)
-//   見る物: 何も無い・壊れている・もう選べない時は今までの相手 / 出会っていない子は並ばない / 選ぶと舞台と保存が替わり、次も同じ / どの相手・間合いでも、立っている2体がボタンに重ならない / 動きを減らす端末ではボタンを出さない
+//   見る物: 何も無い・壊れている・もう選べない時は今までの相手 / 出会っていない子は並ばない / 選んだ物の絵が読めない時は今までの相手とスタジアム / 選ぶと舞台と保存が替わり、次も同じ / どの相手・間合いでも、立っている2体がボタンに重ならない / 動きを減らす端末ではボタンを出さない
 'use strict'; const path = require('path'), ROOT = process.env.MH_ROOT || path.resolve(__dirname, '../..'), lib = require('../battle/lib/tactics-battle-page'), KEY = 'mh_dex_tech_foe_v1';
 let failed = 0; const check = (name, ok, detail = '') => { console.log(`${ok ? 'OK' : 'NG'}: ${name}${detail ? ` — ${detail}` : ''}`); if (!ok) failed++; };
 (async () => {
   const P = Number(process.env.PORT) || 8952, server = await lib.serve(ROOT, P), br = await lib.loadPlaywright().chromium.launch({ executablePath: '/opt/pw-browsers/chromium', args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] }), errors = [];
-  const open = async (w, h, o = {}) => { const pg = await (await br.newContext({ viewport: { width: w, height: h }, reducedMotion: o.calm ? 'reduce' : 'no-preference' })).newPage(); pg.on('pageerror', (e) => errors.push(e.message.slice(0, 160))); await pg.route(/supabase\.co|cdnjs|googleapis/, (r) => r.abort());
+  const open = async (w, h, o = {}) => { const pg = await (await br.newContext({ viewport: { width: w, height: h }, reducedMotion: o.calm ? 'reduce' : 'no-preference', serviceWorkers: o.off ? 'block' : 'allow' })).newPage(); pg.on('pageerror', (e) => errors.push(e.message.slice(0, 160))); await pg.route(/supabase\.co|cdnjs|googleapis/, (r) => r.abort());
     await pg.goto(`http://localhost:${P}/monster-hero/index.html`, { waitUntil: 'domcontentloaded' }); await pg.waitForFunction(() => typeof DexMonsucTechs === 'function' && typeof ALL_PLAYER_MONSTERS === 'object', null, { timeout: 90000 });
     await pg.evaluate(() => { window.__MSX_BOUT_KEEP = true; document.querySelector('#root').style.display = 'none'; const h = document.createElement('div'); h.id = 'walk'; h.style.cssText = 'position:fixed;inset:0;z-index:50;background:#0b1020'; document.body.append(h); window.__rt = ReactDOM.createRoot(h); }); return pg; }; // eslint-disable-line no-undef
   const show = async (pg, sp, ids, raw, live = true) => { await pg.evaluate(([sp, ids, raw, KEY]) => { if (raw !== undefined) { if (raw === null) localStorage.removeItem(KEY); else localStorage.setItem(KEY, raw); } window.__k = (window.__k || 0) + 1; ReactDOM.flushSync(() => window.__rt.render(React.createElement(MonsterAttackPreviewScreen, { key: window.__k, dexMonsterId: sp, dexAttackPreview: null, unlockedMonsterIds: ids, masuMons: [], dexColorKey: null, onMissing() {}, onBackToDetail() {}, onStopPreview() {}, onPlayPreview() {} }))); [...document.querySelectorAll('#walk .dxm-seg button')].find((b) => b.textContent.includes('サクセス')).click(); }, [sp, ids, raw, KEY]); // eslint-disable-line no-undef
@@ -36,6 +36,14 @@ let failed = 0; const check = (name, ok, detail = '') => { console.log(`${ok ? '
       await pg.click('[data-dex-venue="summit"]'); await pg.waitForSelector('[data-dex-foe-open]', { timeout: 30000 }); check('会場: 選ぶと窓が閉じて舞台が替わり、相手はそのまま', (await pg.$$('[data-dex-venue]')).length === 0 && (await venueNow()) === 'summit' && (await foeName(pg)) === ark);
       check('会場: 絵は選んだ物だけ読む', [...got].sort().join() === 'hero,summit', [...got].join()); await pg.click('[data-dex-monsuc-dist="1"]'); await pg.waitForTimeout(200); check('会場: 替えたあとも技が出る', await pg.evaluate(() => { const g = window.__msxFx; return !!g && ['move', 'tech'].includes(g.row0().e.ev); }));
       check('会場: 選んだ会場を覚える', (await pg.evaluate((k) => localStorage.getItem(k), V)) === '"summit"'); await show(pg, 'Suezo', ids); check('会場: ほかの子の画面でも同じ会場', (await venueNow()) === 'summit');
+      // 選んだ物の絵が読めない時(通信が切れた時)。相手と会場を別々に止める
+      for (const [what, foe9, venue9, stop] of [['相手', 'Ark', 'hero', null], ['会場', 'Ark', 'summit', /success\/bout\/summit\//]]) {
+        const off = await open(390, 844, { off: true }); /* Service Worker を通すと、止めたつもりの絵が渡ってしまう */ let hit = 0; await off.evaluate(([k, f, v, w]) => { localStorage.setItem(k, JSON.stringify(f)); localStorage.setItem(v, JSON.stringify(w)); }, [KEY, foe9, V, venue9]);
+        const src = stop ? null : await off.evaluate((f) => msaStandSrc(f).split('?')[0].split('/').pop(), foe9); await off.route((u) => (stop ? stop.test(u.href) : u.href.includes(src)), (r) => { hit++; r.abort(); }); // eslint-disable-line no-undef
+        await show(off, 'Mocchi', ids); const now9 = await off.evaluate(() => document.querySelector('#walk .mbx').dataset.mbx), keep = await off.evaluate(([a, b]) => [localStorage.getItem(a), localStorage.getItem(b)].join(), [KEY, V]);
+        check(`${what}の絵が読めない時は、今までの相手とスタジアムで動く`, hit > 0 && (await foeName(off)) === golem && now9 === 'stadium', `${await foeName(off)}・${now9}・止めた絵 ${hit}`); check(`${what}の絵が読めない時も、選んだ物の保存はそのまま`, keep === `"${foe9}","${venue9}"`, keep);
+        await off.click('[data-dex-foe-open]'); await off.click(stop ? '[data-dex-set-tab="venue"]' : '[data-dex-foe="Suezo"]'); if (stop) await off.click('[data-dex-venue="cup"]'); await off.waitForTimeout(300); await off.waitForSelector('[data-dex-foe-open]', { timeout: 30000 });
+        check(`${what}を読める物に替えると、選んだ物で出る`, stop ? (await off.evaluate(() => document.querySelector('#walk .mbx').dataset.mbx)) === 'cup' && (await foeName(off)) === ark : (await foeName(off)) === (await nm('Suezo'))); await off.close(); }
       const calm = await open(390, 844, { calm: true }); await show(calm, 'Mocchi', ids, null, false); check('動きを減らす端末では、相手のボタンを出さない', (await calm.$$('[data-dex-foe-open]')).length === 0 && (await calm.$$('[data-dex-monsuc-stage="still"]')).length === 1);
     };
     const over = async ([w, h]) => { // 立っている2体の枠(舞台が測る spots)と、ボタンの見える所

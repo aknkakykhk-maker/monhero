@@ -1,0 +1,11 @@
+# reel.py 出力 幅 列 おき フォルダ… … 動画のコマを、当たりの1.2秒前から2.2秒後まで、間引いて並べる(時刻つき)
+import sys,glob,json
+from PIL import Image,ImageDraw
+o,W,n,k=sys.argv[1],*map(int,sys.argv[2:5]);P=[]
+for d in sys.argv[5:]:
+    I=json.load(open(d+'/info.json'));f=sorted(glob.glob(d+'/*.jpg'));a=max(0,round((I['hit']-1200)/33.34));b=min(len(f),round((I['hit']+2200)/33.34))
+    P+=[(f[i],round(i*33.34-I['hit'])) for i in range(a,b,k)]; P+=[None]*(-len(P)%n)
+H=round(W*390/844);im=Image.new('RGB',((W+2)*n,(H+2)*(len(P)//n)));D=ImageDraw.Draw(im)
+for i,p in enumerate(P):
+    if p: x,y=(i%n)*(W+2),(i//n)*(H+2);im.paste(Image.open(p[0]).convert('RGB').resize((W,H),Image.LANCZOS),(x,y));D.text((x+3,y+H-12),str(p[1]),fill='yellow',stroke_width=1,stroke_fill='black')
+im.save(o,quality=86);print(im.size)
