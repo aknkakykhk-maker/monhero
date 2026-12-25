@@ -2768,7 +2768,7 @@ const BEAT_QUEST_POLISH_CSS = `
  .bqv-camp .bqp-wide .bqv-tech b svg{display:none}.bqv-camp .bqp-wide .bqv-tech b em{white-space:nowrap;letter-spacing:-.02em}
  .bqv-camp .bqp-main.bqp-wide .bqp-nums{gap:4px;font-size:9px;letter-spacing:-.4px}.bqv-camp .bqp-main.bqp-wide .bqp-nums strong{margin-left:1px;font-size:13px}
  .bqv-camp .bqp-wide .bqp-sub{flex-flow:row wrap;align-items:center;max-width:43cqw}.bqv-camp .bqp-wide .bqp-sub>.steps+.tag{margin-left:22px}.bqv-camp .bqp-wide .bqp-sub>.tag:first-child{margin-left:82px} /* 「苦手」の札は、先頭のモンスターの頭の右へ */
- .bqp-wide .bqp-nums .bqv-flames{position:absolute;right:4px;top:7px;display:flex;flex-direction:column}.bqv-camp .bqp-wide .bqv-tech:has(.fit){padding-inline:5px}.bqv-camp .bqp-wide .bqv-tech b:has(>em>.fit){padding-right:9px}.bqv-camp .bqp-wide .bqv-tech b em .fit{letter-spacing:-.05em;font-size:min(1em,calc(107cqi / var(--n)))} /* 狙われやすさの火は右の端に縦に並べ、名前に重ねない */.bqv-camp .bqp-wide .bqv-tech{position:relative}
+ .bqp-wide .bqp-nums .bqv-flames{position:absolute;right:4px;top:7px;display:flex;flex-direction:column}.bqv-camp .bqp-wide .bqv-tech:has(.fit){padding-inline:5px}.bqv-camp .bqp-wide .bqv-tech b:has(>em>.fit){padding-right:9px}.bqv-camp .bqp-wide .bqv-tech b em .fit{letter-spacing:-.05em;font-size:min(1em,calc(107.7cqi / var(--n)))} /* 狙われやすさの火は右の端に縦に並べ、名前に重ねない */.bqv-camp .bqp-wide .bqv-tech{position:relative}
  .bqv-camp .bqp-wide .bqv-tech.rest small:not(.ds){font-size:9px;letter-spacing:-.05em;text-align:left;overflow:visible;text-overflow:clip}.bqv-camp .bqp-wide .bqv-tech.rest:nth-child(odd) small:not(.ds){text-align:right}
 }
 /* 技の演出の部品が動いている間: 敵はその部品が描く。暗くする幕で光を立たせる */
