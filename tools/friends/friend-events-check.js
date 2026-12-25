@@ -61,13 +61,15 @@ const restore = (disk, save) => {
   }
   { // ② ③
     const s = createFakeFriendsServer({ rpc: true }), a = device(s, 'userA'), b = device(s, 'userB', {}, { now: a.now() + 60000 }), c = device(s, 'userC'); await befriend(a, b); await c.friendsKeyStart('userC');
-    await a.sync(); await a.sync(); check('できごとの無い人は、最初に1回片づけるだけで、あとは送らない', a.puts.length === 1 && a.puts[0] === null, a.puts);
+    let writes = 0; const put = a.box.storeSet; a.box.storeSet = async (k, v) => { if (k === KEY) writes++; return put(k, v); };
+    await a.sync(); await a.sync(); check('できごとも絆Lvも無い人は、書かない・送らない', a.puts.length === 0 && writes === 0 && !(KEY in a.disk), [a.puts, writes]);
+    a.best.bestBond = 5; a.best.bestBondMon = 'Tiger'; await a.sync(); await a.sync(); await a.sync(); check('絆Lvを覚えるのは1回だけで、変わらなければ書かない', writes === 1 && a.puts.length === 0, writes); a.best.bestBond = null;
     for (const x of ['songA', 'songB', 'songC', 'songD']) await a.song(x, 'HARD', NO, C);
     a.friendsNoteEvent('g', 'Tiger', 'S'); a.friendsNoteEvent('b', 'extreme', 'INFERNO', 'Pixie'); a.friendsNoteEvent('b', 'challenge', 'Hard', 'Tiger'); await a.idle();
     await a.sync(); await a.sync(); await a.sync();
-    check('中身が変わった時だけ1回送る', a.puts.length === 2, a.puts.length);
-    check('5件まで・曲は3件まで', a.puts[1].l.length === 5 && a.puts[1].l.filter((e) => e[1] === 's').length <= 3, a.puts[1].l);
-    check('送るのは数百字まで', JSON.stringify(a.puts[1]).length < 500, JSON.stringify(a.puts[1]).length);
+    const wrote = writes; await a.sync(); check('中身が変わった時だけ1回送る。送った後は書かない', a.puts.length === 1 && writes === wrote, [a.puts.length, writes, wrote]);
+    check('5件まで・曲は3件まで', a.puts[0].l.length === 5 && a.puts[0].l.filter((e) => e[1] === 's').length <= 3, a.puts[0].l);
+    check('送るのは数百字まで', JSON.stringify(a.puts[0]).length < 500, JSON.stringify(a.puts[0]).length);
     check('いまの場所(records)には載らない', !JSON.stringify(s.db.friend_profiles).includes('INFERNO'));
     const seen = (await b.sbFetchFriendSummaries(['userA'])).userA;
     check('フレンドには見える。大分類・いましていることは今までどおり', seen.events.length === 5 && seen.place === 'home' && seen.records.nw === null, seen);
@@ -96,12 +98,11 @@ const restore = (disk, save) => {
     a.box.window = { __mhSongPlaying: true }; const m = a.puts.length; await a.song('songD', 'HARD', NO, C); await a.sync(); check('曲が鳴っている間は送らない', a.puts.length === m); a.box.window = undefined;
   }
   { // ④-2 切なら、起動ごとに1回は必ず消しに行く
-    const s = createFakeFriendsServer({ rpc: true }), a = device(s, 'userA'), b = device(s, 'userB'); await befriend(a, b); await a.sync(); const empty = a.disk[KEY];
-    check('始めたばかりの控えの形', JSON.parse(empty).up === 0, empty);
+    const s = createFakeFriendsServer({ rpc: true }), a = device(s, 'userA'), b = device(s, 'userB'); await befriend(a, b); await a.sync(); const empty = JSON.stringify({ v: 1, id: 'userA', bond: 3, up: 0, list: [] });
     await a.song('songA', 'HARD', NO, C); await a.sync(); check('達成した分がサーバーにある', !!s.details.userA.ev);
     const again = device(s, 'userA', { ...a.disk, [KEY]: empty, [SHOW]: 'false' }); await again.friendsKeyStart('userA'); await again.sync(); await again.sync();
     check('切にすると、必ずサーバーから消える', !s.details.userA.ev && ((await b.sbFetchFriendSummaries(['userA'])).userA.events || []).length === 0, s.details.userA);
-    check('消し直すのは、起動ごとに1回だけ', again.puts.length === 1 && again.puts[0] === null && again.saved().up === 0, again.puts);
+    check('消し直すのは、起動ごとに1回だけ。控えは書きかえない', again.puts.length === 1 && again.puts[0] === null && again.disk[KEY] === empty, [again.puts, again.disk[KEY]]);
   }
   { // ④-3 切と入を続けて切り替えても、控えと置き場がそろう
     const s = createFakeFriendsServer({ rpc: true }), a = device(s, 'userA'), b = device(s, 'userB'); await befriend(a, b); await a.song('songA', 'HARD', NO, C); await a.sync();
