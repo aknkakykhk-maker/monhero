@@ -397,9 +397,23 @@
       "pure": true
     },
     {
-      "file": "39-beat-quest-turn.jsx",
-      "role": "ビートクエストのターン制の戦い(T1・r1211-026)の計算だけ。技ごとの短い譜面の作り手(型ごとの形・段・いつも同じ譜面)・ボスの曲の拍・素早さ順のターン・成績→ダメージ/防ぐ・全体と1体の技。技表 assistant-masmon-techs.js は読むだけ",
+      "file": "39-beat-quest-song-beats.jsx",
+      "role": "ビートクエストの演奏で流す曲の「流せる所」と音の出だしの表(r1223-853・854)。生成物: node tools/mode/beat-quest-song-beats-build.js が作る。手で直さない",
       "pure": true
+    },
+    {
+      "file": "39-beat-quest-song-chart.jsx",
+      "role": "ビートクエストの技の短い譜面の作り手(r1223-853・854・857)。音の出だしに合わせて置き、忙しさを秒でそろえる(曲が違っても同じ)。段 D = 選んだ難易度 + 技のランク。計算だけ",
+      "pure": true
+    },
+    {
+      "file": "39-beat-quest-turn.jsx",
+      "role": "ビートクエストのターン制の戦い(T1・r1211-026)の計算だけ。曲の拍と種族ごとの曲・技の変な動き・素早さ順のターン・成績→ダメージ/防ぐ・全体と1体の技。技表 assistant-masmon-techs.js は読むだけ",
+      "pure": true
+    },
+    {
+      "file": "39-beat-quest-song-pick.jsx",
+      "role": "ビートクエストの演奏の曲のくじと先読み(r1223-853・856)。ボス戦の最初だけボスの曲・ほかは毎回ちがう曲。使う所だけを 14-audio.jsx の prepareQuestClip で読む。演奏へ渡す曲の形 beatQuestTechSong もここ"
     },
     {
       "file": "39-beat-quest-fx-se.jsx",
