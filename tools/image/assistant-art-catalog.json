@@ -311,20 +311,28 @@
    "how": "2026-11-28 r1126-095 から: 原本を拡大の道具(tools/image/upscale-anime/upscale.py)で2倍にした物(<キャラ>/santa/upscaled-2026-11-28/received/*_x2.webp)から `tools/assistant/life-xmas-art-remake.py` で作る(全身・半身・立ち絵は WebP 画質90)。 前: `tools/assistant/life-fullbody-art.py` → `tools/assistant/life-stand-from-fullbody.py`(全身絵から切り出す)"
   },
   "kiki/twintail/bust": {
-   "master": "self",
-   "how": "社長が完成品を直接入れた。道具で作り直さない"
+   "master": [
+    "tools/art-sources/assistants/kiki/twintail/fixed-2026-12-26/kiki_twintail__*.png"
+   ],
+   "how": "2026-12-26 r1223-886 から: 社長が入れた完成品の、髪の変わった所だけを `tools/assistant/kiki-twintail-hair/derive.py` で直した全身画から写した。ほかの画素・位置・大きさは前のまま"
   },
   "kiki/twintail/face": {
-   "master": "self",
-   "how": "社長が完成品を直接入れた。道具で作り直さない"
+   "master": [
+    "tools/art-sources/assistants/kiki/twintail/fixed-2026-12-26/kiki_twintail__*.png"
+   ],
+   "how": "2026-12-26 r1223-886 から: 社長が入れた完成品の、髪の変わった所だけを `tools/assistant/kiki-twintail-hair/derive.py` で直した全身画から写した。ほかの画素・位置・大きさは前のまま"
   },
   "kiki/twintail/fullbody": {
-   "master": "self",
-   "how": "社長が完成品を直接入れた。道具で作り直さない"
+   "master": [
+    "tools/art-sources/assistants/kiki/twintail/fixed-2026-12-26/kiki_twintail__*.png"
+   ],
+   "how": "2026-12-26 r1223-886 から: 社長が入れた完成品の原本(received-2026-11-25/)の、髪のちぎれだけを `tools/assistant/kiki-twintail-hair/fix.py` で直した物(fixed-2026-12-26/)を、WebP 画質90 で書いた。髪のほかは原本のまま"
   },
   "kiki/twintail/stand": {
-   "master": "self",
-   "how": "社長が完成品を直接入れた。道具で作り直さない"
+   "master": [
+    "tools/art-sources/assistants/kiki/twintail/fixed-2026-12-26/kiki_twintail__*.png"
+   ],
+   "how": "2026-12-26 r1223-886 から: 社長が入れた完成品の、髪の変わった所だけを `tools/assistant/kiki-twintail-hair/derive.py` で直した全身画から写した。ほかの画素・位置・大きさは前のまま"
   },
   "kyuko/normal/bust": {
    "master": "self",
