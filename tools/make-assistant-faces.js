@@ -1,3 +1,5 @@
+// ★いまの顔アイコンはこの道具で作らない(2026-12-24 r1223-432)。作るのは tools/assistant/face-icons-cut.py・切る場所は face-icons-crops.json。
+//   ここを流すと前の切り方に戻る(tools/assistant/face-icons-cut-check.js が落とす)。前の切り方の記録として残す
 // 助手(みゅあ・きき…)の表情画像から、吹き出し用の小さい顔アイコンを作る。
 //
 // monster-hero/images/assistant/<prefix>_*.PNG は 1536x1024 の全身絵で1枚1.5MBある。

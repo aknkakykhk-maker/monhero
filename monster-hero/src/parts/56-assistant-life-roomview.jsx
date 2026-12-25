@@ -147,13 +147,13 @@ const ASSISTANT_LIFE_SLEEP_EYES = Object.freeze({
   mua: { ang: 8, line: '#5a3a2a', eyes: [[0.46, 0.334, 0.043, 0.048, '#fef3e7'], [0.524, 0.347, 0.032, 0.046, '#fae2d3']] },
   kyuko: { ang: -10, line: '#4a2418', eyes: [[0.342, 0.415, 0.117, 0.072, '#f9c7b0'], [0.579, 0.383, 0.142, 0.075, '#fbd6bf']] },
 });
-// 顔アイコン(face の ◯◯_normal の絵)の目。測り方は全身と同じ(目盛りつきで切り出して手で読んだ・2026-11-11)
+// 顔アイコン(face の ◯◯_normal の絵)の目。上の全身の表を、顔アイコンの切り方(tools/assistant/face-icons-crops.json)で移した値(2026-12-24)
 const ASSISTANT_LIFE_SLEEP_EYES_FACE = Object.freeze({
-  mua: { ang: 10, line: '#5a3a2a', eyes: [[0.375, 0.49, 0.14, 0.10, '#fbe5d6'], [0.61, 0.53, 0.115, 0.095, '#fae4d5']] },
-  kiki: { ang: -2, line: '#4a2030', eyes: [[0.37, 0.555, 0.135, 0.085, '#fbcabd'], [0.645, 0.545, 0.145, 0.105, '#fdd4c8']] },
-  momosuke: { ang: -19, line: '#5a3a28', eyes: [[0.39, 0.53, 0.11, 0.095, '#f8cac1'], [0.605, 0.455, 0.125, 0.09, '#fad0c7']] },
-  atsu: { ang: -30, line: '#3a1f2a', eyes: [[0.35, 0.60, 0.095, 0.05, '#f6baa7'], [0.56, 0.48, 0.12, 0.06, '#f8c7b3']] },
-  kyuko: { ang: -11, line: '#4a2418', eyes: [[0.315, 0.64, 0.145, 0.12, '#f9c7b0'], [0.605, 0.585, 0.185, 0.115, '#fbd6bf']] },
+  mua: { ang: 8, line: '#5a3a2a', eyes: [[0.288, 0.543, 0.134, 0.1, '#fef3e7'], [0.488, 0.57, 0.1, 0.096, '#fae2d3']] },
+  kiki: { ang: -3, line: '#4a2030', eyes: [[0.387, 0.599, 0.111, 0.09, '#fccfc3'], [0.598, 0.586, 0.111, 0.085, '#fddbcf']] },
+  momosuke: { ang: -17, line: '#5a3a28', eyes: [[0.387, 0.604, 0.117, 0.099, '#e8b8b2'], [0.604, 0.537, 0.117, 0.109, '#fcece4']] },
+  atsu: { ang: -27, line: '#3a1f2a', eyes: [[0.374, 0.582, 0.095, 0.065, '#efa696'], [0.557, 0.488, 0.113, 0.057, '#f9ccb8']] },
+  kyuko: { ang: -10, line: '#4a2418', eyes: [[0.319, 0.663, 0.141, 0.117, '#f9c7b0'], [0.602, 0.609, 0.180, 0.112, '#fbd6bf']] },
 });
 // 社長が描いた寝顔(2026-11-11 社長「寝顔こっちでつくる」→ 7枚・「絵をそのまま使う」): 寝ているあいだは、上半身の寝顔の絵をまるごと出す。
 //   tools/assistant/life-sleep-faces-make.js が、元の絵と同じ大きさ・同じ顔の位置で、同じフォルダに ◯◯_sleep.PNG として置く(着せ替えの見分け・顔の位置の表がそのまま使える)
@@ -210,8 +210,8 @@ const ASSISTANT_LIFE_SLEEP_GLASSES = Object.freeze({
   dra: { skin: '#f6be96', line: '#372a24', lens: '#b2bdc6',
     full: { lw: 0.034, cover: [[0.35, 0.44, 0.35, 0.44, 0.2], [0.622, 0.437, 0.622, 0.437, 0.19], [0.42, 0.435, 0.56, 0.43, 0.07], [0.225, 0.435, 0.28, 0.435, 0.06], [0.69, 0.43, 0.757, 0.419, 0.075], [0.685, 0.372, 0.7, 0.362, 0.05]],
       eyes: [[0.355, 0.445, 0.075, 0.105], [0.615, 0.44, 0.075, 0.105]] },
-    face: { lw: 0.046, cover: [[0.297, 0.51, 0.297, 0.51, 0.27], [0.67, 0.505, 0.67, 0.505, 0.265], [0.4, 0.50, 0.58, 0.495, 0.09], [0.14, 0.495, 0.2, 0.5, 0.085], [0.76, 0.50, 0.832, 0.48, 0.095], [0.755, 0.42, 0.78, 0.4, 0.07]],
-      eyes: [[0.30, 0.515, 0.10, 0.14], [0.66, 0.51, 0.10, 0.14]] } },
+    face: { lw: 0.04, cover: [[0.319, 0.532, 0.319, 0.532, 0.238], [0.649, 0.528, 0.649, 0.528, 0.234], [0.411, 0.523, 0.569, 0.519, 0.08], [0.181, 0.519, 0.234, 0.523, 0.076], [0.728, 0.523, 0.791, 0.505, 0.084], [0.723, 0.453, 0.746, 0.435, 0.062]],
+      eyes: [[0.322, 0.536, 0.088, 0.123], [0.639, 0.532, 0.088, 0.123]] } },
 });
 // その絵に「眼鏡を外した寝顔」を重ねられるか(その助手のふつうの顔の絵のときだけ。着替えなど別の絵では位置がちがう)
 function assistantLifeSleepGlassesDef(pid, src) {
@@ -258,7 +258,7 @@ function AssistantLifeSleepEyes({ pid, src, w, h, style }) {
       //   (2026-11-15 r1115-108 あつの顔を新しい全身画から作り直したら、古い絵の寝顔と王冠の位置がずれて透けた)
       const isFaceIcon = /\/face\//.test(String(src || ''));
       return <img data-assistant-life-roomview-sleep-eyes={pid} src={art} alt="" aria-hidden="true" draggable={false}
-        style={{ position: 'absolute', width: w, height: h, maxWidth: 'none', pointerEvents: 'none', ...(isFaceIcon ? { background: '#16122a', borderRadius: 14 } : {}), ...style, filter }}/>;
+        style={{ position: 'absolute', width: w, height: h, maxWidth: 'none', pointerEvents: 'none', ...(isFaceIcon ? { background: '#16122a', borderRadius: '18%' } : {}), ...style, filter }}/>;
     }
   }
   const isFace = /\/face\//.test(String(src || ''));
