@@ -1,0 +1,13 @@
+# pair.py 出力.mp4 札=フォルダ… : 続けて1本に(札の字と音つき)
+import sys,json,glob,os,subprocess
+from PIL import Image,ImageDraw,ImageFont
+out,*T=sys.argv[1:];Fz=36;f=ImageFont.truetype('/usr/share/fonts/truetype/wqy/wqy-zenhei.ttc',Fz);D='fv/';subprocess.run(['rm','-rf',D]);os.makedirs(D);n=0;Q=[];M='/home/user/monhero/monster-hero/';dt=1000/30
+for x in T:
+    t,d=x.split('=');I=json.load(open(d+'/info.json'));L=sorted(glob.glob(d+'/*.jpg'));h=I['hit'];a=max(0,int((h-1000)/dt));b=min(len(L),int((h+1650)/dt));t0=a*dt
+    for s in I['se']:
+        if t0<=s[0]<b*dt: Q.append((n*dt+s[0]-t0,M+s[1].split('?')[0],s[2],s[3] if len(s)>3 else 1))
+    for p in L[a:b]+[L[b-1]]*8:
+        im=Image.open(p).convert('RGB');g=ImageDraw.Draw(im);W,H=im.size;w=int(g.textlength(t,font=f))+28;g.rectangle((0,H-54,w,H),fill='#111');g.text((14,H-48),t,font=f,fill='#ffe25c');im.save(f'{D}{n:05d}.jpg',quality=93);n+=1
+Q=[q for q in Q if os.path.exists(q[1])];cmd=['ffmpeg','-y','-loglevel','error','-framerate','30','-i',D+'%05d.jpg']+[x for q in Q for x in('-i',q[1])]
+flt=';'.join(f'[{i+1}:a]asetrate=44100*{q[3]},aresample=44100,volume={q[2]}dB,adelay={int(q[0])}:all=1[a{i}]' for i,q in enumerate(Q))+';'+''.join(f'[a{i}]' for i in range(len(Q)))+f'amix=inputs={len(Q)}:normalize=0:duration=longest,alimiter=limit=0.95,apad[o]'
+subprocess.run(cmd+['-filter_complex',flt,'-map','0:v','-map','[o]','-shortest','-c:v','libx264','-crf',os.environ.get('CRF','22'),'-pix_fmt','yuv420p','-movflags','+faststart','-c:a','aac','-b:a','128k',out],check=True);print(out,round(n/30,1),'秒',os.path.getsize(out)//1024,'KB',len(Q),'音')
