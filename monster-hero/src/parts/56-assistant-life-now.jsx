@@ -40,13 +40,13 @@ function LfnDayWindow({ place, look }) {
 }
 // 今いる人の絵: その場所の絵の前に、全身で立つ。全身の絵が無い助手(顔だけの絵)は、床の近くに顔を大きく
 //   並び方: 絵の幅をそのまま使って、すきまを少しだけあけて真ん中へ寄せる(絵の余白はほとんど無いので、重ならない)。入りきらない時は全員を同じ割合で小さく
-function AssistantLifeNowStage({ cast, look }) {
+function AssistantLifeNowStage({ cast, look, low = false }) {
   const ref = React.useRef(null), [size, setSize] = React.useState({ w: 0, h: 0 }), [ars, setArs] = React.useState({});
   React.useLayoutEffect(() => { const el = ref.current; if (!el) return undefined; const f = () => setSize(p => (p.w === el.clientWidth && p.h === el.clientHeight ? p : { w: el.clientWidth, h: el.clientHeight })); f(); const ro = new ResizeObserver(f); ro.observe(el); return () => ro.disconnect(); }, []);
   const { w: W, h: H } = size;
   const people = cast.ids.slice(0, 4).map(id => { const who = assistantById(id), full = who && assistantFullBodyImage(who, 'happy'); return who && { id, full, src: full || assistantFullImage(who, 'happy') }; }).filter(Boolean);
-  // 1人の時は大きく。2人からは、頭が上の名札(下の端が58px)にかからない高さまで
-  const tall = people.length === 1 ? H * 0.86 : Math.min(H * 0.75, Math.max(H * 0.6, H * 0.96 - 60)), gap = tall * 0.05;
+  // 1人の時は大きく。2人からは、頭が上の名札(下の端が58px・低い画面は1行なので38px)にかからない高さまで
+  const tall = people.length === 1 ? H * 0.86 : Math.min(H * 0.75, Math.max(H * 0.55, H * 0.96 - (low ? 40 : 60))), gap = tall * 0.05;
   const tallOf = (p) => tall * (p.full ? 1 : 0.53), wideOf = (p) => tallOf(p) * (ars[p.id] || 0.45);
   const k = Math.min(1, (W * 0.96 - gap * (people.length - 1)) / Math.max(1, people.reduce((n, p) => n + wideOf(p), 0)));
   const host = cast.place === 'home' ? (people.length ? assistantLifeHostOf(people.map(p => p.id)) : null) : null, room = host && rflRoomArt(host);
@@ -71,17 +71,20 @@ function LfnHouseFill({ box, scene }) {
   return <div ref={ref} style={{ flex: 1, alignSelf: 'stretch', display: 'grid', alignItems: 'end', height: box.wide ? '100%' : undefined }}>{scene({ ...box, ...at })}</div>;
 }
 
-function AssistantLifeNowHouse({ land, life, ids, metSet, look, peerSt, nameOf, tabs, tab, onTab, onBack, unwatched, onWatch, note, top, onGuide, onGive, onRoom, onProfile, overlay, houseScene, near = null,
+function AssistantLifeNowHouse({ land, life, ids, metSet, look, peerSt, nameOf, tabs, tab, onTab, onBack, unwatched, onWatch, note, top, onGuide, onGive, onRoom, onProfile, overlay, houseScene, more = null, near = null,
   first = false, onInvite, onGiveIds, onReplay, onGivePair, peerItems, onUseItem, partnerOk, awayFriend }) {
   const [view, setView] = React.useState('now'); // 'now' 今のふたり / 'rooms' みんなの部屋(家の断面図)
   const [pick, setPick] = React.useState(null); // 'talk' | 'play' … だれの部屋へ行くか
   const [album, setAlbum] = React.useState(null);
   const friend = useAssistantLifeFriendState();
+  // 最初の画面は「絵+押す物」でいっぱいにし、下(more)は送ると出る。続きがある事が分かるように、次の見出し(今日の目標)を下の端に少しだけのぞかせる
+  const panelRef = React.useRef(null), [panelH, setPanelH] = React.useState(0);
+  React.useLayoutEffect(() => { const el = panelRef.current; if (!el) return undefined; const f = () => setPanelH(el.offsetHeight); f(); const ro = new ResizeObserver(f); ro.observe(el); return () => ro.disconnect(); }, [view]);
   const { w, h } = useAssistantLifeViewSize(), roster = !first && h >= (w > h ? 600 : 740);
   const cast = assistantLifeNowCast(life, ids, unwatched, { away: awayFriend, ok: partnerOk }), one = cast.kind === 'solo' ? cast.ids[0] : null;
   const count = cast.ids.length, name = cast.kind === 'empty' ? 'みんなおでかけ中' : assistantLifeTypedGroupName(cast, nameOf);
   const place = cast.kind === 'empty' ? '助手の家' : cast.sleep ? 'おやすみ中' : cast.place === 'home' ? (one ? '部屋' : `${nameOf(assistantLifeHostOf(cast.ids))}の部屋`) : assistantLifePlaceShow(cast.place);
-  const size = `${h < 760 ? 'low' : ''}${w < 356 ? ' thin' : ''}`; // 背の低い画面・細い画面は、余白を詰める(回した横は、回した器の大きさで決まる)
+  const size = `${h < 760 ? 'low' : ''}${w < 356 ? ' thin' : ''}${w > h && w < 700 ? ' slim' : ''}`; // 背の低い画面・細い画面は、余白を詰める(回した横は、回した器の大きさで決まる)
   const go = (k) => { setView('now'); setPick(null); if (k !== 'house') onTab(k); };
   const frame = { tab, tabs, onTab: go, wideMin: 600, 'data-assistant-life-typed-house': '1', 'data-lfn': view, 'data-lfn-size': size };
   if (view === 'rooms') return (
@@ -117,7 +120,7 @@ function AssistantLifeNowHouse({ land, life, ids, metSet, look, peerSt, nameOf, 
 
   const scene = () => (<>
     {one && cast.place === 'home' ? <AssistantLifeRoomScene id={one} look={look} land={land} people={[one]} sleepIds={cast.sleep ? [one] : []} team={assistantLifeRoomMasmons(one, life)} title="" sub="" dock={null} layoutWho={assistantLifeRoomEditEnabled() ? one : null} hero/>
-      : <AssistantLifeNowStage key={`${cast.place}|${cast.ids.join()}`} cast={cast} look={look}/>}
+      : <AssistantLifeNowStage key={`${cast.place}|${cast.ids.join()}`} cast={cast} look={look} low={h < 760 && h > w}/>}
     <LfnTitle name={name} place={place} at={one ? (cast.sleep ? 'right' : 'left') : ''}/>
   </>);
   const pickSheet = pick ? (
@@ -126,8 +129,8 @@ function AssistantLifeNowHouse({ land, life, ids, metSet, look, peerSt, nameOf, 
     </AluSheet>) : null;
   const albumNode = album ? <AssistantPeerAlbum pair={album} onClose={() => setAlbum(null)} onReplay={(t) => { setAlbum(null); onReplay(t); }} peerItems={peerItems} onUseItem={onUseItem} onGivePair={onGivePair ? (p) => { setAlbum(null); onGivePair(p); } : null}/> : null;
   return (
-    <AluFrame {...frame} title="家" onBack={onBack} scene={scene} sceneFill={0.5} overlay={<>{overlay || pickSheet}{albumNode}</>} data-lfn-kind={cast.kind} data-lfn-first={first ? '1' : undefined}>
-      <div className="lfn-panel" data-lfn-panel><style>{LFN_CSS}</style>
+    <AluFrame {...frame} title="家" onBack={onBack} scene={scene} sceneFill={0.5} overlay={<>{overlay || pickSheet}{albumNode}</>} data-lfn-kind={cast.kind} data-lfn-first={first ? '1' : undefined} style={{ '--lfn-panel': `${panelH}px` }}>
+      <div className="lfn-panel" data-lfn-panel ref={panelRef}><style>{LFN_CSS}</style>
         {top}
         {note ? <p className="lfn-note" data-assistant-life-note>{note}</p> : null}
         {first ? (<>
@@ -150,6 +153,7 @@ function AssistantLifeNowHouse({ land, life, ids, metSet, look, peerSt, nameOf, 
           </div> : main.act === 'rooms' ? null : toRooms}
         </>)}
       </div>
+      {more}
     </AluFrame>);
 }
 
@@ -158,6 +162,9 @@ ${RF_H} [data-lfn] .alu-main.alu-main{padding:0;gap:0;background:var(--rf-st) 0 
 ${RF_H} [data-lfn] .alu-main>.alu-scene.alu-scene{border:0;border-radius:0;margin:0}
 ${RF_H} [data-lfn="rooms"]:not([data-alu-wide]) .alu-main>.alu-scene{flex:1 0 auto;display:flex;align-items:center;justify-content:center}
 ${RF_H} [data-lfn] .alu-main>.lfn-panel.lfn-panel{flex:none;margin:0!important}
+${RF_H} [data-lfn="now"]:not([data-alu-wide]) .alu-main>.alu-scene.alu-scene{flex:0 0 calc(100% - var(--lfn-panel) - var(--lfn-peek,38px))!important;min-height:150px!important}
+[data-lfn-size~="low"]{--lfn-peek:26px}
+${RF_H} [data-lfn="now"] .alu-main>.rfl-base{margin:0!important}
 .lfn-panel{display:grid;gap:11px;padding:12px 12px 10px;border-top:3px solid #e0ad45;background:linear-gradient(#2a1220a6,#1a0b1499)}
 .lfn-panel>style,.lfn-panel>:empty{display:none}
 .lfn-row{display:flex;gap:8px;align-items:center}.lfn-row>*{flex:1 1 0;min-width:0}.lfn-row>.letter{flex:none}
@@ -191,6 +198,12 @@ ${RF_H} [data-lfn="rooms"][data-alu-wide] .alu-scene{flex-basis:min(66%,660px)}[
 ${RF_H} [data-lfn][data-alu-wide] .alu-main{max-width:none;border-left:3px solid #e0ad45}
 [data-lfn][data-alu-wide] .lfn-panel{align-content:center;min-height:100%;box-sizing:border-box;width:100%;max-width:560px;border-top:0;background:none}
 ${RF_H} [data-lfn][data-alu-wide] .alu-main>.lfn-panel.lfn-panel{margin:0 auto!important}
+[data-lfn="now"][data-alu-wide] .lfn-panel.lfn-panel{min-height:calc(100% - var(--lfn-peek,38px))}[data-lfn="now"][data-alu-wide][data-lfn-size~="low"] .lfn-panel.lfn-panel{gap:7px;padding-block:6px}
+[data-lfn="now"] .lfn-panel{grid-template-columns:minmax(0,1fr)}[data-lfn="now"][data-alu-wide][data-lfn-size~="low"] button.lfn-photo.lfn-photo{display:flex;flex-wrap:wrap;align-items:center;align-content:center;gap:1px 8px;min-height:46px;box-sizing:border-box}[data-lfn="now"][data-alu-wide][data-lfn-size~="low"] button.lfn-photo>.hd{flex:1 1 100%}[data-lfn="now"][data-alu-wide][data-lfn-size~="low"] button.lfn-photo>small{flex:none}[data-lfn="now"][data-alu-wide][data-lfn-size~="low"] button.lfn-photo>i{flex:1 1 0;margin:0}
+${RF_H} [data-lfn="now"][data-lfn-size~="slim"] .lfn-panel .lfn-go{min-height:44px}[data-lfn="now"][data-lfn-size~="slim"] .rfl-base .hd{gap:5px;padding-inline:8px;font-size:12px}[data-lfn="now"][data-lfn-size~="slim"] .rfl-base .hd small{font-size:10px}[data-lfn="now"] .rfl-base{grid-template-columns:minmax(0,1fr)}
+${RF_H} [data-lfn="now"][data-alu-wide] .alu-main>.rfl-base{border-radius:0}
+${RF_H} [data-lfn="now"][data-alu-wide] .alu-main>:not(.lfn-panel,.rfl-base){box-sizing:border-box;width:calc(100% - 24px);max-width:536px;margin:10px auto 0!important;flex:none}${RF_H} [data-lfn="now"][data-alu-wide] .alu-main>:last-child{margin-bottom:12px!important}
 [data-lfn-size~="low"] .lfn-panel{gap:9px;padding:9px 10px}${RF_H} [data-lfn-size~="low"] .lfn-panel .lfn-go{min-height:48px}[data-lfn-size~="low"] .lfn-photo.lfn-photo{padding:7px 10px 8px;gap:2px}
+@media(orientation:portrait){[data-lfn-size~="low"] .lfn-title{top:6px;display:flex;align-items:baseline;gap:8px;padding:3px 14px 4px}}
 [data-lfn-size~="thin"] .lfn-photo b{font-size:13px}[data-lfn-size~="thin"] .mhg-plate img{width:24px;height:24px}${RF_H} .alu [data-lfn-size~="thin"] .mhg-plate.thin,${RF_H} .alu[data-lfn-size~="thin"] .mhg-plate.thin{padding-inline:6px}
 `;
