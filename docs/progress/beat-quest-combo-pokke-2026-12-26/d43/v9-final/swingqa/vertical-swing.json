@@ -1,0 +1,1260 @@
+{
+  "w": 390,
+  "h": 844,
+  "step": 20,
+  "rows": [
+    {
+      "t": 4900,
+      "changed": 0,
+      "faces": {
+        "Ghost": {
+          "center": [
+            82.01,
+            684.29
+          ],
+          "r": 39.77362951127301,
+          "changed": 0,
+          "roiPixels": 14520
+        },
+        "Kuromy": {
+          "center": [
+            303.22,
+            658.19
+          ],
+          "r": 34.866470372694685,
+          "changed": 0,
+          "roiPixels": 11236
+        }
+      }
+    },
+    {
+      "t": 4920,
+      "changed": 0,
+      "faces": {
+        "Ghost": {
+          "center": [
+            81.88,
+            684.48
+          ],
+          "r": 39.75926440466417,
+          "changed": 0,
+          "roiPixels": 14400
+        },
+        "Kuromy": {
+          "center": [
+            303.1,
+            658.17
+          ],
+          "r": 34.867456288063345,
+          "changed": 0,
+          "roiPixels": 11130
+        }
+      }
+    },
+    {
+      "t": 4940,
+      "changed": 0,
+      "faces": {
+        "Ghost": {
+          "center": [
+            81.73,
+            684.57
+          ],
+          "r": 39.7595182314876,
+          "changed": 0,
+          "roiPixels": 14520
+        },
+        "Kuromy": {
+          "center": [
+            302.78,
+            658.13
+          ],
+          "r": 34.873630439058054,
+          "changed": 0,
+          "roiPixels": 11236
+        }
+      }
+    },
+    {
+      "t": 4960,
+      "changed": 0,
+      "faces": {
+        "Ghost": {
+          "center": [
+            81.56,
+            684.56
+          ],
+          "r": 39.759856664731686,
+          "changed": 0,
+          "roiPixels": 14400
+        },
+        "Kuromy": {
+          "center": [
+            302.63,
+            658.11
+          ],
+          "r": 34.87541495093637,
+          "changed": 0,
+          "roiPixels": 11236
+        }
+      }
+    },
+    {
+      "t": 4980,
+      "changed": 0,
+      "faces": {
+        "Ghost": {
+          "center": [
+            81.37,
+            684.45
+          ],
+          "r": 39.77489817083124,
+          "changed": 0,
+          "roiPixels": 14400
+        },
+        "Kuromy": {
+          "center": [
+            302.28,
+            658.07
+          ],
+          "r": 34.86902706199296,
+          "changed": 0,
+          "roiPixels": 11130
+        }
+      }
+    },
+    {
+      "t": 5000,
+      "changed": 0,
+      "faces": {
+        "Ghost": {
+          "center": [
+            81.18,
+            684.25
+          ],
+          "r": 39.760927469690586,
+          "changed": 0,
+          "roiPixels": 14520
+        },
+        "Kuromy": {
+          "center": [
+            302.1,
+            658.04
+          ],
+          "r": 34.88636418788876,
+          "changed": 0,
+          "roiPixels": 11236
+        }
+      }
+    },
+    {
+      "t": 5020,
+      "changed": 0,
+      "faces": {
+        "Ghost": {
+          "center": [
+            80.97,
+            683.95
+          ],
+          "r": 39.761707420582376,
+          "changed": 0,
+          "roiPixels": 14520
+        },
+        "Kuromy": {
+          "center": [
+            301.73,
+            658
+          ],
+          "r": 34.882687701064505,
+          "changed": 0,
+          "roiPixels": 11130
+        }
+      }
+    },
+    {
+      "t": 5040,
+      "changed": 0,
+      "faces": {
+        "Ghost": {
+          "center": [
+            80.75,
+            683.56
+          ],
+          "r": 39.762817832744304,
+          "changed": 0,
+          "roiPixels": 14400
+        },
+        "Kuromy": {
+          "center": [
+            301.35,
+            657.96
+          ],
+          "r": 34.880758897277424,
+          "changed": 0,
+          "roiPixels": 11236
+        }
+      }
+    },
+    {
+      "t": 5060,
+      "changed": 0,
+      "faces": {
+        "Ghost": {
+          "center": [
+            80.52,
+            683.08
+          ],
+          "r": 39.74962042900531,
+          "changed": 0,
+          "roiPixels": 14520
+        },
+        "Kuromy": {
+          "center": [
+            301.14,
+            657.94
+          ],
+          "r": 34.87112835140267,
+          "changed": 0,
+          "roiPixels": 11236
+        }
+      }
+    },
+    {
+      "t": 5080,
+      "changed": 0,
+      "faces": {
+        "Ghost": {
+          "center": [
+            80.28,
+            682.51
+          ],
+          "r": 39.76560958919145,
+          "changed": 0,
+          "roiPixels": 14520
+        },
+        "Kuromy": {
+          "center": [
+            300.75,
+            657.9
+          ],
+          "r": 34.87156849067733,
+          "changed": 0,
+          "roiPixels": 11236
+        }
+      }
+    },
+    {
+      "t": 5100,
+      "changed": 565,
+      "faces": {
+        "Ghost": {
+          "center": [
+            80.05,
+            681.86
+          ],
+          "r": 39.76699746334887,
+          "changed": 0,
+          "roiPixels": 14400
+        },
+        "Kuromy": {
+          "center": [
+            300.35,
+            657.86
+          ],
+          "r": 34.88822036518916,
+          "changed": 0,
+          "roiPixels": 11130
+        }
+      }
+    },
+    {
+      "t": 5120,
+      "changed": 595,
+      "faces": {
+        "Ghost": {
+          "center": [
+            79.81,
+            681.14
+          ],
+          "r": 39.76883731327828,
+          "changed": 0,
+          "roiPixels": 14400
+        },
+        "Kuromy": {
+          "center": [
+            300.13,
+            657.84
+          ],
+          "r": 34.88005063786463,
+          "changed": 0,
+          "roiPixels": 11236
+        }
+      }
+    },
+    {
+      "t": 5140,
+      "changed": 659,
+      "faces": {
+        "Ghost": {
+          "center": [
+            79.57,
+            680.36
+          ],
+          "r": 39.7563717220271,
+          "changed": 0,
+          "roiPixels": 14520
+        },
+        "Kuromy": {
+          "center": [
+            299.73,
+            657.8
+          ],
+          "r": 34.88577356530885,
+          "changed": 0,
+          "roiPixels": 11130
+        }
+      }
+    },
+    {
+      "t": 5160,
+      "changed": 750,
+      "faces": {
+        "Ghost": {
+          "center": [
+            79.33,
+            679.51
+          ],
+          "r": 39.758592813378044,
+          "changed": 0,
+          "roiPixels": 14400
+        },
+        "Kuromy": {
+          "center": [
+            299.33,
+            657.77
+          ],
+          "r": 34.893453891811895,
+          "changed": 0,
+          "roiPixels": 11130
+        }
+      }
+    },
+    {
+      "t": 5180,
+      "changed": 837,
+      "faces": {
+        "Ghost": {
+          "center": [
+            79.09,
+            678.61
+          ],
+          "r": 39.76142452490851,
+          "changed": 0,
+          "roiPixels": 14520
+        },
+        "Kuromy": {
+          "center": [
+            298.94,
+            657.75
+          ],
+          "r": 34.87145091977112,
+          "changed": 0,
+          "roiPixels": 11025
+        }
+      }
+    },
+    {
+      "t": 5200,
+      "changed": 875,
+      "faces": {
+        "Ghost": {
+          "center": [
+            78.87,
+            677.67
+          ],
+          "r": 39.76360567780554,
+          "changed": 0,
+          "roiPixels": 14520
+        },
+        "Kuromy": {
+          "center": [
+            298.73,
+            657.73
+          ],
+          "r": 34.87984267811416,
+          "changed": 0,
+          "roiPixels": 11130
+        }
+      }
+    },
+    {
+      "t": 5220,
+      "changed": 932,
+      "faces": {
+        "Ghost": {
+          "center": [
+            78.65,
+            676.69
+          ],
+          "r": 39.76591889105539,
+          "changed": 0,
+          "roiPixels": 14400
+        },
+        "Kuromy": {
+          "center": [
+            298.35,
+            657.7
+          ],
+          "r": 34.89036569384154,
+          "changed": 0,
+          "roiPixels": 11025
+        }
+      }
+    },
+    {
+      "t": 5240,
+      "changed": 948,
+      "faces": {
+        "Ghost": {
+          "center": [
+            78.44,
+            675.68
+          ],
+          "r": 39.768364141613986,
+          "changed": 0,
+          "roiPixels": 14520
+        },
+        "Kuromy": {
+          "center": [
+            297.98,
+            657.68
+          ],
+          "r": 34.886605255455976,
+          "changed": 0,
+          "roiPixels": 11130
+        }
+      }
+    },
+    {
+      "t": 5260,
+      "changed": 986,
+      "faces": {
+        "Ghost": {
+          "center": [
+            78.24,
+            674.66
+          ],
+          "r": 39.75645104885491,
+          "changed": 0,
+          "roiPixels": 14400
+        },
+        "Kuromy": {
+          "center": [
+            297.79,
+            657.67
+          ],
+          "r": 34.881997563213154,
+          "changed": 0,
+          "roiPixels": 11130
+        }
+      }
+    },
+    {
+      "t": 5280,
+      "changed": 1016,
+      "faces": {
+        "Ghost": {
+          "center": [
+            78.05,
+            673.63
+          ],
+          "r": 39.75971917657363,
+          "changed": 0,
+          "roiPixels": 14520
+        },
+        "Kuromy": {
+          "center": [
+            297.45,
+            657.65
+          ],
+          "r": 34.87864914600334,
+          "changed": 0,
+          "roiPixels": 11130
+        }
+      }
+    },
+    {
+      "t": 5300,
+      "changed": 1050,
+      "faces": {
+        "Ghost": {
+          "center": [
+            77.89,
+            672.6
+          ],
+          "r": 39.76142452490853,
+          "changed": 0,
+          "roiPixels": 14400
+        },
+        "Kuromy": {
+          "center": [
+            297.29,
+            657.64
+          ],
+          "r": 34.887433912513536,
+          "changed": 0,
+          "roiPixels": 11130
+        }
+      }
+    },
+    {
+      "t": 5320,
+      "changed": 1078,
+      "faces": {
+        "Ghost": {
+          "center": [
+            77.74,
+            671.58
+          ],
+          "r": 39.74928455330987,
+          "changed": 0,
+          "roiPixels": 14520
+        },
+        "Kuromy": {
+          "center": [
+            296.98,
+            657.63
+          ],
+          "r": 34.88591820849784,
+          "changed": 0,
+          "roiPixels": 11025
+        }
+      }
+    },
+    {
+      "t": 5340,
+      "changed": 1115,
+      "faces": {
+        "Ghost": {
+          "center": [
+            77.61,
+            670.57
+          ],
+          "r": 39.765588440258206,
+          "changed": 0,
+          "roiPixels": 14520
+        },
+        "Kuromy": {
+          "center": [
+            296.86,
+            657.62
+          ],
+          "r": 34.87715415927742,
+          "changed": 0,
+          "roiPixels": 11130
+        }
+      }
+    },
+    {
+      "t": 5360,
+      "changed": 1109,
+      "faces": {
+        "Ghost": {
+          "center": [
+            77.5,
+            669.6
+          ],
+          "r": 39.752965807597285,
+          "changed": 0,
+          "roiPixels": 14520
+        },
+        "Kuromy": {
+          "center": [
+            296.76,
+            657.61
+          ],
+          "r": 34.88282331606779,
+          "changed": 0,
+          "roiPixels": 11130
+        }
+      }
+    },
+    {
+      "t": 5380,
+      "changed": 1131,
+      "faces": {
+        "Ghost": {
+          "center": [
+            77.41,
+            668.66
+          ],
+          "r": 39.76936334667677,
+          "changed": 0,
+          "roiPixels": 14400
+        },
+        "Kuromy": {
+          "center": [
+            296.5,
+            657.61
+          ],
+          "r": 34.8812561772079,
+          "changed": 0,
+          "roiPixels": 11130
+        }
+      }
+    },
+    {
+      "t": 5400,
+      "changed": 1139,
+      "faces": {
+        "Ghost": {
+          "center": [
+            77.36,
+            667.77
+          ],
+          "r": 39.75487770387426,
+          "changed": 0,
+          "roiPixels": 14400
+        },
+        "Kuromy": {
+          "center": [
+            296.45,
+            657.6
+          ],
+          "r": 34.897605204369015,
+          "changed": 0,
+          "roiPixels": 11130
+        }
+      }
+    },
+    {
+      "t": 5420,
+      "changed": 1154,
+      "faces": {
+        "Ghost": {
+          "center": [
+            77.33,
+            666.93
+          ],
+          "r": 39.7555255593485,
+          "changed": 0,
+          "roiPixels": 14520
+        },
+        "Kuromy": {
+          "center": [
+            296.42,
+            657.6
+          ],
+          "r": 34.88523416146139,
+          "changed": 0,
+          "roiPixels": 11025
+        }
+      }
+    },
+    {
+      "t": 5440,
+      "changed": 1264,
+      "faces": {
+        "Ghost": {
+          "center": [
+            77.32,
+            666.53
+          ],
+          "r": 39.770663861695816,
+          "changed": 0,
+          "roiPixels": 14400
+        },
+        "Kuromy": {
+          "center": [
+            296.42,
+            657.6
+          ],
+          "r": 34.88324221241473,
+          "changed": 0,
+          "roiPixels": 11025
+        }
+      }
+    },
+    {
+      "t": 5460,
+      "changed": 1277,
+      "faces": {
+        "Ghost": {
+          "center": [
+            77.32,
+            666.53
+          ],
+          "r": 39.770663861695816,
+          "changed": 0,
+          "roiPixels": 14400
+        },
+        "Kuromy": {
+          "center": [
+            296.42,
+            657.6
+          ],
+          "r": 34.88324221241473,
+          "changed": 0,
+          "roiPixels": 11025
+        }
+      }
+    },
+    {
+      "t": 5480,
+      "changed": 1282,
+      "faces": {
+        "Ghost": {
+          "center": [
+            77.32,
+            666.53
+          ],
+          "r": 39.770663861695816,
+          "changed": 0,
+          "roiPixels": 14400
+        },
+        "Kuromy": {
+          "center": [
+            296.42,
+            657.6
+          ],
+          "r": 34.88324221241473,
+          "changed": 0,
+          "roiPixels": 11025
+        }
+      }
+    },
+    {
+      "t": 5500,
+      "changed": 1275,
+      "faces": {
+        "Ghost": {
+          "center": [
+            77.32,
+            666.53
+          ],
+          "r": 39.770663861695816,
+          "changed": 0,
+          "roiPixels": 14400
+        },
+        "Kuromy": {
+          "center": [
+            296.42,
+            657.6
+          ],
+          "r": 34.88324221241473,
+          "changed": 0,
+          "roiPixels": 11025
+        }
+      }
+    },
+    {
+      "t": 5520,
+      "changed": 1259,
+      "faces": {
+        "Ghost": {
+          "center": [
+            77.32,
+            666.15
+          ],
+          "r": 39.770663861695816,
+          "changed": 0,
+          "roiPixels": 14400
+        },
+        "Kuromy": {
+          "center": [
+            296.42,
+            657.6
+          ],
+          "r": 34.88324221241473,
+          "changed": 0,
+          "roiPixels": 11025
+        }
+      }
+    },
+    {
+      "t": 5540,
+      "changed": 1256,
+      "faces": {
+        "Ghost": {
+          "center": [
+            77.32,
+            665.44
+          ],
+          "r": 39.770663861695816,
+          "changed": 0,
+          "roiPixels": 14400
+        },
+        "Kuromy": {
+          "center": [
+            296.42,
+            657.6
+          ],
+          "r": 34.88324221241473,
+          "changed": 0,
+          "roiPixels": 11025
+        }
+      }
+    },
+    {
+      "t": 5560,
+      "changed": 1345,
+      "faces": {
+        "Ghost": {
+          "center": [
+            77.32,
+            664.81
+          ],
+          "r": 39.756178692751796,
+          "changed": 0,
+          "roiPixels": 14400
+        },
+        "Kuromy": {
+          "center": [
+            296.42,
+            657.6
+          ],
+          "r": 34.88324221241473,
+          "changed": 0,
+          "roiPixels": 11025
+        }
+      }
+    },
+    {
+      "t": 5580,
+      "changed": 1321,
+      "faces": {
+        "Ghost": {
+          "center": [
+            77.32,
+            664.26
+          ],
+          "r": 39.75617869275163,
+          "changed": 0,
+          "roiPixels": 14520
+        },
+        "Kuromy": {
+          "center": [
+            296.42,
+            657.6
+          ],
+          "r": 34.88324221241473,
+          "changed": 0,
+          "roiPixels": 11025
+        }
+      }
+    },
+    {
+      "t": 5600,
+      "changed": 1267,
+      "faces": {
+        "Ghost": {
+          "center": [
+            77.32,
+            663.79
+          ],
+          "r": 39.75617869275163,
+          "changed": 0,
+          "roiPixels": 14400
+        },
+        "Kuromy": {
+          "center": [
+            296.42,
+            657.6
+          ],
+          "r": 34.88324221241473,
+          "changed": 0,
+          "roiPixels": 11025
+        }
+      }
+    },
+    {
+      "t": 5620,
+      "changed": 1229,
+      "faces": {
+        "Ghost": {
+          "center": [
+            77.32,
+            663.41
+          ],
+          "r": 39.770663861695816,
+          "changed": 0,
+          "roiPixels": 14400
+        },
+        "Kuromy": {
+          "center": [
+            296.42,
+            657.6
+          ],
+          "r": 34.88324221241473,
+          "changed": 0,
+          "roiPixels": 11025
+        }
+      }
+    },
+    {
+      "t": 5640,
+      "changed": 1078,
+      "faces": {
+        "Ghost": {
+          "center": [
+            77.32,
+            663.13
+          ],
+          "r": 39.75617869275163,
+          "changed": 0,
+          "roiPixels": 14400
+        },
+        "Kuromy": {
+          "center": [
+            296.42,
+            657.6
+          ],
+          "r": 34.88324221241473,
+          "changed": 0,
+          "roiPixels": 11025
+        }
+      }
+    },
+    {
+      "t": 5660,
+      "changed": 1049,
+      "faces": {
+        "Ghost": {
+          "center": [
+            77.32,
+            662.94
+          ],
+          "r": 39.770663861695816,
+          "changed": 0,
+          "roiPixels": 14520
+        },
+        "Kuromy": {
+          "center": [
+            296.42,
+            657.6
+          ],
+          "r": 34.88324221241473,
+          "changed": 0,
+          "roiPixels": 11025
+        }
+      }
+    },
+    {
+      "t": 5680,
+      "changed": 1009,
+      "faces": {
+        "Ghost": {
+          "center": [
+            77.32,
+            662.86
+          ],
+          "r": 39.75617869275163,
+          "changed": 0,
+          "roiPixels": 14400
+        },
+        "Kuromy": {
+          "center": [
+            296.42,
+            657.6
+          ],
+          "r": 34.88324221241473,
+          "changed": 0,
+          "roiPixels": 11025
+        }
+      }
+    },
+    {
+      "t": 5700,
+      "changed": 966,
+      "faces": {
+        "Ghost": {
+          "center": [
+            77.32,
+            662.87
+          ],
+          "r": 39.75617869275163,
+          "changed": 0,
+          "roiPixels": 14400
+        },
+        "Kuromy": {
+          "center": [
+            296.42,
+            657.6
+          ],
+          "r": 34.88324221241473,
+          "changed": 0,
+          "roiPixels": 11025
+        }
+      }
+    },
+    {
+      "t": 5720,
+      "changed": 920,
+      "faces": {
+        "Ghost": {
+          "center": [
+            77.32,
+            662.98
+          ],
+          "r": 39.75617869275163,
+          "changed": 0,
+          "roiPixels": 14520
+        },
+        "Kuromy": {
+          "center": [
+            296.42,
+            657.6
+          ],
+          "r": 34.88324221241473,
+          "changed": 0,
+          "roiPixels": 11025
+        }
+      }
+    },
+    {
+      "t": 5740,
+      "changed": 570,
+      "faces": {
+        "Ghost": {
+          "center": [
+            77.32,
+            663.19
+          ],
+          "r": 39.75617869275163,
+          "changed": 0,
+          "roiPixels": 14400
+        },
+        "Kuromy": {
+          "center": [
+            296.42,
+            657.6
+          ],
+          "r": 34.88324221241473,
+          "changed": 0,
+          "roiPixels": 11025
+        }
+      }
+    },
+    {
+      "t": 5760,
+      "changed": 46,
+      "faces": {
+        "Ghost": {
+          "center": [
+            77.32,
+            663.49
+          ],
+          "r": 39.75617869275163,
+          "changed": 0,
+          "roiPixels": 14400
+        },
+        "Kuromy": {
+          "center": [
+            296.42,
+            657.6
+          ],
+          "r": 34.88324221241473,
+          "changed": 0,
+          "roiPixels": 11025
+        }
+      }
+    }
+  ],
+  "method": "actual 2D scene, exact source trail/flash on vs off only; RGB >=18; actual head joint-centered ROI; unchanged footage used elsewhere",
+  "meta": {
+    "name": "いたずら大作戦",
+    "team": [
+      "Ghost",
+      "Kuromy"
+    ],
+    "enemy": "BqConductor",
+    "plan": [
+      [
+        "cut",
+        1000
+      ],
+      [
+        "talk",
+        1490,
+        0
+      ],
+      [
+        "talk",
+        1552,
+        1
+      ],
+      [
+        "scene",
+        8600,
+        -1,
+        0,
+        8600
+      ]
+    ],
+    "lines": [
+      [
+        "",
+        "クロミーが、しーっと指を立てる"
+      ],
+      [
+        0,
+        "し、しーっ……わっ、くしゃみが!"
+      ]
+    ],
+    "scene": {
+      "again": [
+        0,
+        8600
+      ],
+      "hits": [],
+      "key": [
+        4450,
+        6300
+      ],
+      "flow": [
+        [
+          0,
+          650,
+          0
+        ],
+        [
+          650,
+          1150,
+          1
+        ],
+        [
+          1150,
+          1500,
+          2
+        ],
+        "N",
+        [
+          1500,
+          6500
+        ],
+        [
+          6500,
+          8600,
+          3
+        ]
+      ]
+    },
+    "cParts": [
+      [
+        "confuse",
+        4
+      ],
+      [
+        "atk",
+        "all",
+        0.3,
+        4
+      ],
+      [
+        "foeTaken",
+        0.25,
+        4
+      ]
+    ],
+    "fixtureDamage": 1234,
+    "fixture": {
+      "members": [
+        {
+          "sp": "Ghost",
+          "colors": [],
+          "name": "ゴースト",
+          "hp": 860,
+          "hpMax": 1000,
+          "maxHp": 1000
+        },
+        {
+          "sp": "Kuromy",
+          "colors": [],
+          "name": "クロミー",
+          "hp": 930,
+          "hpMax": 1000,
+          "maxHp": 1000
+        },
+        {
+          "sp": "Pixie",
+          "colors": [],
+          "name": "ピクシー",
+          "hp": 910,
+          "hpMax": 1000,
+          "maxHp": 1000
+        }
+      ],
+      "foe": {
+        "sp": "BqConductor",
+        "hp": 3766,
+        "hpMax": 5000,
+        "maxHp": 5000
+      },
+      "over": false,
+      "log": {
+        "combo": "d43",
+        "list": [
+          {
+            "i": 0,
+            "name": "EX",
+            "best": true
+          },
+          {
+            "i": 1,
+            "name": "EX",
+            "best": true
+          }
+        ],
+        "team": [
+          0,
+          1
+        ],
+        "v": 1234
+      }
+    },
+    "effectRows": [
+      {
+        "who": "foe",
+        "what": "1回おきに",
+        "v": "空振り",
+        "t": 4,
+        "ic": "stop",
+        "to": []
+      },
+      {
+        "who": "all",
+        "what": "攻撃",
+        "v": "+30%",
+        "t": 4,
+        "ic": "up",
+        "to": [
+          0,
+          1,
+          2
+        ]
+      },
+      {
+        "who": "foe",
+        "what": "受けるダメージ",
+        "v": "+25%",
+        "t": 4,
+        "ic": "up",
+        "to": []
+      }
+    ],
+    "boardTiming": {
+      "step": 800,
+      "stay": 1500
+    }
+  },
+  "sourceEvidence": {
+    "injectedSha256": "660e2cd960191f1ab4b88d66fbf5d2aca22db374a2a09dde7ef349367b61a495",
+    "sourceName": "sealed.jsx",
+    "repoHead": "12feead416a4938b016a17fa408e45cfe2f33b62",
+    "file": "monster-hero/src/parts/39-beat-quest-combo-s-d43.jsx",
+    "stageFiles": {
+      "images/fx/battle/bq-scene-d43-backstage.webp": "cbc7c382da0484dc596cc7ad465802d7551dd8429730469dfb0dcad7e27d4da7",
+      "images/fx/battle/bq-scene-d43-props.webp": "149624788168f5d622a5b368763d51218db8beff049a13a1e1c055927bcdfefc"
+    }
+  }
+}

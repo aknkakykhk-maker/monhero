@@ -1,0 +1,346 @@
+{
+  "atlas": {
+    "file": "d43-props-atlas.webp",
+    "size": [
+      1046,
+      776
+    ],
+    "bytes": 148362,
+    "sha256": "149624788168f5d622a5b368763d51218db8beff049a13a1e1c055927bcdfefc",
+    "quality": 83,
+    "items": {
+      "board": {
+        "x": 8,
+        "y": 8,
+        "w": 480,
+        "h": 760,
+        "alpha_bbox_within": [
+          4,
+          4,
+          476,
+          756
+        ]
+      },
+      "bag": {
+        "x": 500,
+        "y": 8,
+        "w": 212,
+        "h": 268,
+        "alpha_bbox_within": [
+          7,
+          6,
+          206,
+          262
+        ]
+      },
+      "bell": {
+        "x": 724,
+        "y": 8,
+        "w": 118,
+        "h": 260,
+        "alpha_bbox_within": [
+          4,
+          5,
+          114,
+          256
+        ]
+      },
+      "knot": {
+        "x": 854,
+        "y": 8,
+        "w": 156,
+        "h": 152,
+        "alpha_bbox_within": [
+          6,
+          7,
+          151,
+          147
+        ]
+      },
+      "bagOpen": {
+        "x": 500,
+        "y": 294,
+        "w": 315,
+        "h": 202,
+        "alpha_bbox_within": [
+          6,
+          7,
+          310,
+          196
+        ]
+      },
+      "rope": {
+        "x": 826,
+        "y": 294,
+        "w": 212,
+        "h": 137,
+        "alpha_bbox_within": [
+          7,
+          5,
+          206,
+          132
+        ]
+      },
+      "untied": {
+        "x": 500,
+        "y": 510,
+        "w": 146,
+        "h": 160,
+        "alpha_bbox_within": [
+          5,
+          5,
+          141,
+          155
+        ]
+      },
+      "flour": {
+        "x": 665,
+        "y": 510,
+        "w": 108,
+        "h": 75,
+        "alpha_bbox_within": [
+          3,
+          5,
+          105,
+          71
+        ]
+      }
+    }
+  },
+  "reference_commit": "12feead416a4938b016a17fa408e45cfe2f33b62",
+  "reference_blob": "0b7a37c8f913fbe13a06476ac569be42478b9260",
+  "source_png": "d43-props-original.png",
+  "source_sha256": "adf7b2ac96b04d616378ac782df9dd972d8dd0d3541612f801611f58f52c1b4c",
+  "source_size": [
+    1254,
+    1254
+  ],
+  "source_bytes": 1533361,
+  "game_total_bytes": 153116,
+  "sprites": [
+    {
+      "name": "stage-flat-board",
+      "file": "game/stage-flat-board.webp",
+      "source_component_bbox_xyxy": [
+        22,
+        58,
+        727,
+        1187
+      ],
+      "source_crop_xyxy": [
+        12,
+        48,
+        737,
+        1197
+      ],
+      "game_size": [
+        480,
+        760
+      ],
+      "alpha_bbox": [
+        4,
+        4,
+        476,
+        756
+      ],
+      "size_bytes": 78478,
+      "sha256": "c641078d371d6e0e7e2f30f019ab9bcd6923880697a5efb7d34ab22167c665c6"
+    },
+    {
+      "name": "powder-sack-closed",
+      "file": "game/powder-sack-closed.webp",
+      "source_component_bbox_xyxy": [
+        642,
+        132,
+        850,
+        400
+      ],
+      "source_crop_xyxy": [
+        632,
+        122,
+        860,
+        410
+      ],
+      "game_size": [
+        212,
+        268
+      ],
+      "alpha_bbox": [
+        7,
+        6,
+        206,
+        262
+      ],
+      "size_bytes": 16752,
+      "sha256": "fc4e4b41934a424646fc7d3d8e2c1eedd42b12f4bcb176a49aed635bbe598b5b"
+    },
+    {
+      "name": "powder-sack-open",
+      "file": "game/powder-sack-open.webp",
+      "source_component_bbox_xyxy": [
+        901,
+        203,
+        1216,
+        398
+      ],
+      "source_crop_xyxy": [
+        891,
+        193,
+        1226,
+        408
+      ],
+      "game_size": [
+        315,
+        202
+      ],
+      "alpha_bbox": [
+        6,
+        7,
+        310,
+        196
+      ],
+      "size_bytes": 18304,
+      "sha256": "0c709168178ba56e978e2e4a752ab92e6a9b3f928008d7c9663b7a036979e688"
+    },
+    {
+      "name": "lace-curve",
+      "file": "game/lace-curve.webp",
+      "source_component_bbox_xyxy": [
+        642,
+        520,
+        854,
+        650
+      ],
+      "source_crop_xyxy": [
+        632,
+        510,
+        864,
+        660
+      ],
+      "game_size": [
+        212,
+        137
+      ],
+      "alpha_bbox": [
+        7,
+        5,
+        206,
+        132
+      ],
+      "size_bytes": 6064,
+      "sha256": "6835d5b37cc4bc367bd9dc406ec970062b1c39697997977ccdb3557ec7e41a94"
+    },
+    {
+      "name": "lace-bow-tied",
+      "file": "game/lace-bow-tied.webp",
+      "source_component_bbox_xyxy": [
+        879,
+        516,
+        1035,
+        667
+      ],
+      "source_crop_xyxy": [
+        869,
+        506,
+        1045,
+        677
+      ],
+      "game_size": [
+        156,
+        152
+      ],
+      "alpha_bbox": [
+        6,
+        7,
+        151,
+        147
+      ],
+      "size_bytes": 10368,
+      "sha256": "ddbe814e9890426a6b26ac7a1fc5cd3a74043066371706b1d483453b08c5006b"
+    },
+    {
+      "name": "lace-untied",
+      "file": "game/lace-untied.webp",
+      "source_component_bbox_xyxy": [
+        1053,
+        507,
+        1197,
+        667
+      ],
+      "source_crop_xyxy": [
+        1043,
+        497,
+        1207,
+        677
+      ],
+      "game_size": [
+        146,
+        160
+      ],
+      "alpha_bbox": [
+        5,
+        5,
+        141,
+        155
+      ],
+      "size_bytes": 8366,
+      "sha256": "2a42ac795f0a241d76293029872c7fdc99167c51e8311a26cdcc48bf9b3c1cda"
+    },
+    {
+      "name": "bell-brass",
+      "file": "game/bell-brass.webp",
+      "source_component_bbox_xyxy": [
+        845,
+        751,
+        992,
+        1098
+      ],
+      "source_crop_xyxy": [
+        835,
+        741,
+        1002,
+        1108
+      ],
+      "game_size": [
+        118,
+        260
+      ],
+      "alpha_bbox": [
+        4,
+        5,
+        114,
+        256
+      ],
+      "size_bytes": 10536,
+      "sha256": "8ed9adc8ccd351b9ea55325ade99a45e19a599517d7d9c6eb2003ab33e9a891a"
+    },
+    {
+      "name": "flour-visible",
+      "file": "game/flour-visible.webp",
+      "source_crop_xyxy": [
+        925,
+        312,
+        1033,
+        387
+      ],
+      "game_size": [
+        108,
+        75
+      ],
+      "alpha_bbox": [
+        3,
+        5,
+        105,
+        71
+      ],
+      "size_bytes": 4248,
+      "sha256": "833142b173bb7793e87c909d7f391655dcf414729248cfc998c632e8cefdb329",
+      "note": "開袋口の見えている粉だけを元RGBのままマスク。布の裏の粉は描き足さない。小さな飛散粒に利用。"
+    }
+  ],
+  "notes": [
+    "元PNGは生成データそのまま。派生は対象7連結領域をアルファしきい16と4px縁で切り分け、孤立微小残色のみ透明化。",
+    "ボードは最大辺760px。小物も用途別に最大辺を保った軽量化。PNG原本は未縮小。",
+    "鈴は背景から決め絵に合わせて生成した単独小物。背景の固定鈴と重複使用しない。"
+  ]
+}

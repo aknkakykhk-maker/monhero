@@ -1,0 +1,647 @@
+{
+  "reference": {
+    "id": "d05",
+    "viewport": [
+      390,
+      844
+    ],
+    "deviceScaleFactor": 1.5,
+    "meta": {
+      "name": "ビビりとビリビリ",
+      "team": [
+        "Tiger",
+        "Suezo"
+      ],
+      "enemy": "Golem",
+      "plan": [
+        [
+          "cut",
+          1000
+        ],
+        [
+          "talk",
+          1056,
+          0
+        ],
+        [
+          "talk",
+          1056,
+          1
+        ],
+        [
+          "scene",
+          5420,
+          -1,
+          3200,
+          8620
+        ]
+      ],
+      "scene": {
+        "again": [
+          3200,
+          8620
+        ],
+        "hits": [
+          4840,
+          6020
+        ],
+        "key": [
+          5200,
+          7160
+        ],
+        "flow": [
+          [
+            0,
+            500,
+            0,
+            2700
+          ],
+          [
+            500,
+            1000,
+            1,
+            1600
+          ],
+          [
+            1000,
+            1300,
+            2,
+            1600
+          ],
+          [
+            1300,
+            3200,
+            3,
+            1900
+          ],
+          "N",
+          [
+            3200,
+            8620
+          ]
+        ]
+      },
+      "fixtureDamage": 1234
+    },
+    "phase": [
+      "scene",
+      5420,
+      -1,
+      3200,
+      8620
+    ],
+    "sceneWindow": [
+      3200,
+      8620
+    ],
+    "source": {
+      "originMain": "00aa3c5e9ad18aed28ef1db094d4419ad699d39d",
+      "sceneSourceSha": "4f2ffc0ee95d6e6070c61d0fb0542af1511a7d0d",
+      "checkoutScene": "4f2ffc0ee95d6e6070c61d0fb0542af1511a7d0d",
+      "path": "monster-hero/src/parts/39-beat-quest-combo-s-d05.jsx",
+      "exshow": "origin/main exact",
+      "note": "Actual scene draw on real component canvas; exact 20 points; no video, static only; legacy fixture b.over=true, no effect board; official sprites and Golem foe, example damage1234."
+    },
+    "frames": [
+      {
+        "file": "frame-00000.png",
+        "index": 1,
+        "normalized": 0,
+        "sceneMs": 3200,
+        "phaseElapsedMs": 0,
+        "totalElapsedMs": 3112
+      },
+      {
+        "file": "frame-00001.png",
+        "index": 2,
+        "normalized": 0.05263157894736842,
+        "sceneMs": 3485.2631052631577,
+        "phaseElapsedMs": 285.2631052631579,
+        "totalElapsedMs": 3397.2631052631577
+      },
+      {
+        "file": "frame-00002.png",
+        "index": 3,
+        "normalized": 0.10526315789473684,
+        "sceneMs": 3770.526210526316,
+        "phaseElapsedMs": 570.5262105263158,
+        "totalElapsedMs": 3682.526210526316
+      },
+      {
+        "file": "frame-00003.png",
+        "index": 4,
+        "normalized": 0.15789473684210525,
+        "sceneMs": 4055.7893157894737,
+        "phaseElapsedMs": 855.7893157894737,
+        "totalElapsedMs": 3967.7893157894737
+      },
+      {
+        "file": "frame-00004.png",
+        "index": 5,
+        "normalized": 0.21052631578947367,
+        "sceneMs": 4341.052421052632,
+        "phaseElapsedMs": 1141.0524210526316,
+        "totalElapsedMs": 4253.052421052632
+      },
+      {
+        "file": "frame-00005.png",
+        "index": 6,
+        "normalized": 0.2631578947368421,
+        "sceneMs": 4626.31552631579,
+        "phaseElapsedMs": 1426.3155263157894,
+        "totalElapsedMs": 4538.31552631579
+      },
+      {
+        "file": "frame-00006.png",
+        "index": 7,
+        "normalized": 0.3157894736842105,
+        "sceneMs": 4911.578631578947,
+        "phaseElapsedMs": 1711.5786315789474,
+        "totalElapsedMs": 4823.578631578947
+      },
+      {
+        "file": "frame-00007.png",
+        "index": 8,
+        "normalized": 0.3684210526315789,
+        "sceneMs": 5196.841736842105,
+        "phaseElapsedMs": 1996.8417368421053,
+        "totalElapsedMs": 5108.841736842105
+      },
+      {
+        "file": "frame-00008.png",
+        "index": 9,
+        "normalized": 0.42105263157894735,
+        "sceneMs": 5482.104842105264,
+        "phaseElapsedMs": 2282.1048421052633,
+        "totalElapsedMs": 5394.104842105264
+      },
+      {
+        "file": "frame-00009.png",
+        "index": 10,
+        "normalized": 0.47368421052631576,
+        "sceneMs": 5767.367947368421,
+        "phaseElapsedMs": 2567.3679473684206,
+        "totalElapsedMs": 5679.367947368421
+      },
+      {
+        "file": "frame-00010.png",
+        "index": 11,
+        "normalized": 0.5263157894736842,
+        "sceneMs": 6052.631052631579,
+        "phaseElapsedMs": 2852.6310526315788,
+        "totalElapsedMs": 5964.631052631579
+      },
+      {
+        "file": "frame-00011.png",
+        "index": 12,
+        "normalized": 0.5789473684210527,
+        "sceneMs": 6337.894157894737,
+        "phaseElapsedMs": 3137.894157894737,
+        "totalElapsedMs": 6249.894157894737
+      },
+      {
+        "file": "frame-00012.png",
+        "index": 13,
+        "normalized": 0.631578947368421,
+        "sceneMs": 6623.157263157895,
+        "phaseElapsedMs": 3423.1572631578947,
+        "totalElapsedMs": 6535.157263157895
+      },
+      {
+        "file": "frame-00013.png",
+        "index": 14,
+        "normalized": 0.6842105263157895,
+        "sceneMs": 6908.420368421052,
+        "phaseElapsedMs": 3708.4203684210524,
+        "totalElapsedMs": 6820.420368421052
+      },
+      {
+        "file": "frame-00014.png",
+        "index": 15,
+        "normalized": 0.7368421052631579,
+        "sceneMs": 7193.68347368421,
+        "phaseElapsedMs": 3993.6834736842106,
+        "totalElapsedMs": 7105.68347368421
+      },
+      {
+        "file": "frame-00015.png",
+        "index": 16,
+        "normalized": 0.7894736842105263,
+        "sceneMs": 7478.946578947369,
+        "phaseElapsedMs": 4278.946578947369,
+        "totalElapsedMs": 7390.946578947369
+      },
+      {
+        "file": "frame-00016.png",
+        "index": 17,
+        "normalized": 0.8421052631578947,
+        "sceneMs": 7764.209684210527,
+        "phaseElapsedMs": 4564.209684210527,
+        "totalElapsedMs": 7676.209684210527
+      },
+      {
+        "file": "frame-00017.png",
+        "index": 18,
+        "normalized": 0.8947368421052632,
+        "sceneMs": 8049.472789473683,
+        "phaseElapsedMs": 4849.472789473683,
+        "totalElapsedMs": 7961.472789473683
+      },
+      {
+        "file": "frame-00018.png",
+        "index": 19,
+        "normalized": 0.9473684210526315,
+        "sceneMs": 8334.735894736841,
+        "phaseElapsedMs": 5134.735894736841,
+        "totalElapsedMs": 8246.735894736841
+      },
+      {
+        "file": "frame-00019.png",
+        "index": 20,
+        "normalized": 1,
+        "sceneMs": 8619.999,
+        "phaseElapsedMs": 5419.999,
+        "totalElapsedMs": 8531.999
+      }
+    ],
+    "errors": [],
+    "missing": [],
+    "attempted": {
+      "emulated": true,
+      "attempted": 19
+    }
+  },
+  "candidate": {
+    "source": {
+      "injectedSha256": "660e2cd960191f1ab4b88d66fbf5d2aca22db374a2a09dde7ef349367b61a495",
+      "sourceName": "sealed.jsx",
+      "repoHead": "12feead416a4938b016a17fa408e45cfe2f33b62",
+      "file": "monster-hero/src/parts/39-beat-quest-combo-s-d43.jsx",
+      "stageFiles": {
+        "images/fx/battle/bq-scene-d43-backstage.webp": "cbc7c382da0484dc596cc7ad465802d7551dd8429730469dfb0dcad7e27d4da7",
+        "images/fx/battle/bq-scene-d43-props.webp": "149624788168f5d622a5b368763d51218db8beff049a13a1e1c055927bcdfefc"
+      }
+    },
+    "sceneFrameCount": 258,
+    "first": 0,
+    "last": 8566.666666666672
+  },
+  "frames": [
+    {
+      "index": 1,
+      "normalized": 0.0,
+      "ref": {
+        "file": "frame-00000.png",
+        "index": 1,
+        "normalized": 0,
+        "sceneMs": 3200,
+        "phaseElapsedMs": 0,
+        "totalElapsedMs": 3112
+      },
+      "candidate": {
+        "file": "frame-00122.png",
+        "sceneMs": 0,
+        "videoMs": 4066.6666666666665
+      }
+    },
+    {
+      "index": 2,
+      "normalized": 0.05263157894736842,
+      "ref": {
+        "file": "frame-00001.png",
+        "index": 2,
+        "normalized": 0.05263157894736842,
+        "sceneMs": 3485.2631052631577,
+        "phaseElapsedMs": 285.2631052631579,
+        "totalElapsedMs": 3397.2631052631577
+      },
+      "candidate": {
+        "file": "frame-00136.png",
+        "sceneMs": 466.6666666666715,
+        "videoMs": 4533.333333333333
+      }
+    },
+    {
+      "index": 3,
+      "normalized": 0.10526315789473684,
+      "ref": {
+        "file": "frame-00002.png",
+        "index": 3,
+        "normalized": 0.10526315789473684,
+        "sceneMs": 3770.526210526316,
+        "phaseElapsedMs": 570.5262105263158,
+        "totalElapsedMs": 3682.526210526316
+      },
+      "candidate": {
+        "file": "frame-00149.png",
+        "sceneMs": 900,
+        "videoMs": 4966.666666666667
+      }
+    },
+    {
+      "index": 4,
+      "normalized": 0.15789473684210525,
+      "ref": {
+        "file": "frame-00003.png",
+        "index": 4,
+        "normalized": 0.15789473684210525,
+        "sceneMs": 4055.7893157894737,
+        "phaseElapsedMs": 855.7893157894737,
+        "totalElapsedMs": 3967.7893157894737
+      },
+      "candidate": {
+        "file": "frame-00163.png",
+        "sceneMs": 1366.6666666666715,
+        "videoMs": 5433.333333333333
+      }
+    },
+    {
+      "index": 5,
+      "normalized": 0.21052631578947367,
+      "ref": {
+        "file": "frame-00004.png",
+        "index": 5,
+        "normalized": 0.21052631578947367,
+        "sceneMs": 4341.052421052632,
+        "phaseElapsedMs": 1141.0524210526316,
+        "totalElapsedMs": 4253.052421052632
+      },
+      "candidate": {
+        "file": "frame-00176.png",
+        "sceneMs": 1800,
+        "videoMs": 5866.666666666667
+      }
+    },
+    {
+      "index": 6,
+      "normalized": 0.2631578947368421,
+      "ref": {
+        "file": "frame-00005.png",
+        "index": 6,
+        "normalized": 0.2631578947368421,
+        "sceneMs": 4626.31552631579,
+        "phaseElapsedMs": 1426.3155263157894,
+        "totalElapsedMs": 4538.31552631579
+      },
+      "candidate": {
+        "file": "frame-00190.png",
+        "sceneMs": 2266.6666666666715,
+        "videoMs": 6333.333333333333
+      }
+    },
+    {
+      "index": 7,
+      "normalized": 0.3157894736842105,
+      "ref": {
+        "file": "frame-00006.png",
+        "index": 7,
+        "normalized": 0.3157894736842105,
+        "sceneMs": 4911.578631578947,
+        "phaseElapsedMs": 1711.5786315789474,
+        "totalElapsedMs": 4823.578631578947
+      },
+      "candidate": {
+        "file": "frame-00203.png",
+        "sceneMs": 2700,
+        "videoMs": 6766.666666666667
+      }
+    },
+    {
+      "index": 8,
+      "normalized": 0.3684210526315789,
+      "ref": {
+        "file": "frame-00007.png",
+        "index": 8,
+        "normalized": 0.3684210526315789,
+        "sceneMs": 5196.841736842105,
+        "phaseElapsedMs": 1996.8417368421053,
+        "totalElapsedMs": 5108.841736842105
+      },
+      "candidate": {
+        "file": "frame-00217.png",
+        "sceneMs": 3166.6666666666715,
+        "videoMs": 7233.333333333333
+      }
+    },
+    {
+      "index": 9,
+      "normalized": 0.42105263157894735,
+      "ref": {
+        "file": "frame-00008.png",
+        "index": 9,
+        "normalized": 0.42105263157894735,
+        "sceneMs": 5482.104842105264,
+        "phaseElapsedMs": 2282.1048421052633,
+        "totalElapsedMs": 5394.104842105264
+      },
+      "candidate": {
+        "file": "frame-00230.png",
+        "sceneMs": 3600,
+        "videoMs": 7666.666666666667
+      }
+    },
+    {
+      "index": 10,
+      "normalized": 0.47368421052631576,
+      "ref": {
+        "file": "frame-00009.png",
+        "index": 10,
+        "normalized": 0.47368421052631576,
+        "sceneMs": 5767.367947368421,
+        "phaseElapsedMs": 2567.3679473684206,
+        "totalElapsedMs": 5679.367947368421
+      },
+      "candidate": {
+        "file": "frame-00244.png",
+        "sceneMs": 4066.6666666666715,
+        "videoMs": 8133.333333333333
+      }
+    },
+    {
+      "index": 11,
+      "normalized": 0.5263157894736842,
+      "ref": {
+        "file": "frame-00010.png",
+        "index": 11,
+        "normalized": 0.5263157894736842,
+        "sceneMs": 6052.631052631579,
+        "phaseElapsedMs": 2852.6310526315788,
+        "totalElapsedMs": 5964.631052631579
+      },
+      "candidate": {
+        "file": "frame-00257.png",
+        "sceneMs": 4500,
+        "videoMs": 8566.666666666666
+      }
+    },
+    {
+      "index": 12,
+      "normalized": 0.5789473684210527,
+      "ref": {
+        "file": "frame-00011.png",
+        "index": 12,
+        "normalized": 0.5789473684210527,
+        "sceneMs": 6337.894157894737,
+        "phaseElapsedMs": 3137.894157894737,
+        "totalElapsedMs": 6249.894157894737
+      },
+      "candidate": {
+        "file": "frame-00271.png",
+        "sceneMs": 4966.6666666666715,
+        "videoMs": 9033.333333333334
+      }
+    },
+    {
+      "index": 13,
+      "normalized": 0.631578947368421,
+      "ref": {
+        "file": "frame-00012.png",
+        "index": 13,
+        "normalized": 0.631578947368421,
+        "sceneMs": 6623.157263157895,
+        "phaseElapsedMs": 3423.1572631578947,
+        "totalElapsedMs": 6535.157263157895
+      },
+      "candidate": {
+        "file": "frame-00284.png",
+        "sceneMs": 5400,
+        "videoMs": 9466.666666666666
+      }
+    },
+    {
+      "index": 14,
+      "normalized": 0.6842105263157895,
+      "ref": {
+        "file": "frame-00013.png",
+        "index": 14,
+        "normalized": 0.6842105263157895,
+        "sceneMs": 6908.420368421052,
+        "phaseElapsedMs": 3708.4203684210524,
+        "totalElapsedMs": 6820.420368421052
+      },
+      "candidate": {
+        "file": "frame-00298.png",
+        "sceneMs": 5866.6666666666715,
+        "videoMs": 9933.333333333334
+      }
+    },
+    {
+      "index": 15,
+      "normalized": 0.7368421052631579,
+      "ref": {
+        "file": "frame-00014.png",
+        "index": 15,
+        "normalized": 0.7368421052631579,
+        "sceneMs": 7193.68347368421,
+        "phaseElapsedMs": 3993.6834736842106,
+        "totalElapsedMs": 7105.68347368421
+      },
+      "candidate": {
+        "file": "frame-00311.png",
+        "sceneMs": 6300,
+        "videoMs": 10366.666666666666
+      }
+    },
+    {
+      "index": 16,
+      "normalized": 0.7894736842105263,
+      "ref": {
+        "file": "frame-00015.png",
+        "index": 16,
+        "normalized": 0.7894736842105263,
+        "sceneMs": 7478.946578947369,
+        "phaseElapsedMs": 4278.946578947369,
+        "totalElapsedMs": 7390.946578947369
+      },
+      "candidate": {
+        "file": "frame-00325.png",
+        "sceneMs": 6766.6666666666715,
+        "videoMs": 10833.333333333334
+      }
+    },
+    {
+      "index": 17,
+      "normalized": 0.8421052631578947,
+      "ref": {
+        "file": "frame-00016.png",
+        "index": 17,
+        "normalized": 0.8421052631578947,
+        "sceneMs": 7764.209684210527,
+        "phaseElapsedMs": 4564.209684210527,
+        "totalElapsedMs": 7676.209684210527
+      },
+      "candidate": {
+        "file": "frame-00338.png",
+        "sceneMs": 7200,
+        "videoMs": 11266.666666666666
+      }
+    },
+    {
+      "index": 18,
+      "normalized": 0.8947368421052632,
+      "ref": {
+        "file": "frame-00017.png",
+        "index": 18,
+        "normalized": 0.8947368421052632,
+        "sceneMs": 8049.472789473683,
+        "phaseElapsedMs": 4849.472789473683,
+        "totalElapsedMs": 7961.472789473683
+      },
+      "candidate": {
+        "file": "frame-00352.png",
+        "sceneMs": 7666.6666666666715,
+        "videoMs": 11733.333333333334
+      }
+    },
+    {
+      "index": 19,
+      "normalized": 0.9473684210526315,
+      "ref": {
+        "file": "frame-00018.png",
+        "index": 19,
+        "normalized": 0.9473684210526315,
+        "sceneMs": 8334.735894736841,
+        "phaseElapsedMs": 5134.735894736841,
+        "totalElapsedMs": 8246.735894736841
+      },
+      "candidate": {
+        "file": "frame-00365.png",
+        "sceneMs": 8100,
+        "videoMs": 12166.666666666666
+      }
+    },
+    {
+      "index": 20,
+      "normalized": 1.0,
+      "ref": {
+        "file": "frame-00019.png",
+        "index": 20,
+        "normalized": 1,
+        "sceneMs": 8619.999,
+        "phaseElapsedMs": 5419.999,
+        "totalElapsedMs": 8531.999
+      },
+      "candidate": {
+        "file": "frame-00379.png",
+        "sceneMs": 8566.666666666672,
+        "videoMs": 12633.333333333334
+      }
+    }
+  ],
+  "layout": {
+    "pixels": [
+      1082,
+      3744
+    ],
+    "cell": [
+      195,
+      422
+    ],
+    "referenceTop": true
+  },
+  "notes": [
+    "d05は敵の迫り・ひとにらみ・止まった反応・相棒の行動・性格の落ちを使う。支援d43の足紐と粉のいたずら→誤認空振り→性格の落ちの比較。d01・d02・d05を別途比較。",
+    "d05固有場面の現mainとのblob一致を確認、旧main共通描画の実ゲームコンポーネント短縮場面を正確な20点で静止描画（動画は作っていない）。d43は本物の場面を撮った30fps動画のそれぞれ最も近いコマ。両方とも入力390×844、書き出しの各マス195×422。",
+    "手本d05の敵ゴーレム、d43は黒い楽団の指揮者。d05の例示ダメージ1234とd43の支援効果を混同しない。d43はダメージ表示なし、効果板3行、音声なし。"
+  ]
+}

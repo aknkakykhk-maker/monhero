@@ -1,0 +1,770 @@
+{
+  "horizontal": {
+    "source": {
+      "injectedSha256": "660e2cd960191f1ab4b88d66fbf5d2aca22db374a2a09dde7ef349367b61a495",
+      "sourceName": "sealed.jsx",
+      "repoHead": "12feead416a4938b016a17fa408e45cfe2f33b62",
+      "file": "monster-hero/src/parts/39-beat-quest-combo-s-d43.jsx",
+      "stageFiles": {
+        "images/fx/battle/bq-scene-d43-backstage.webp": "cbc7c382da0484dc596cc7ad465802d7551dd8429730469dfb0dcad7e27d4da7",
+        "images/fx/battle/bq-scene-d43-props.webp": "149624788168f5d622a5b368763d51218db8beff049a13a1e1c055927bcdfefc"
+      }
+    },
+    "actualSceneFrames": 258,
+    "mesh": {
+      "Conductor": {
+        "poseCount": 258,
+        "triangles": 396804,
+        "inversions": 0,
+        "zero": 0,
+        "minAreaRatio": 0.09072683570733445,
+        "minAtMs": 3766.6666666666715
+      },
+      "Kuromy": {
+        "poseCount": 258,
+        "triangles": 480396,
+        "inversions": 0,
+        "zero": 0,
+        "minAreaRatio": 0.09773537523407157,
+        "minAtMs": 7266.6666666666715
+      }
+    },
+    "actorMasks": {
+      "Board": {
+        "all": {
+          "visibleFrames": 258,
+          "outsideFrames": 0,
+          "worstOutside": null,
+          "minMargin": 7.333333333333333,
+          "worstTopOverlap": [
+            5600,
+            0.16928516079039133,
+            0.06970252811228965
+          ]
+        },
+        "establish": {
+          "visibleFrames": 45,
+          "outsideFrames": 0,
+          "worstOutside": null,
+          "minMargin": 33.333333333333336,
+          "worstTopOverlap": [
+            0,
+            0.062556639829785,
+            0
+          ]
+        },
+        "tie": {
+          "visibleFrames": 30,
+          "outsideFrames": 0,
+          "worstOutside": null,
+          "minMargin": 8.666666666666666,
+          "worstTopOverlap": [
+            1800,
+            0.16767770092026404,
+            0.06898034662194126
+          ]
+        },
+        "flour": {
+          "visibleFrames": 48,
+          "outsideFrames": 0,
+          "worstOutside": null,
+          "minMargin": 21.333333333333332,
+          "worstTopOverlap": [
+            2500,
+            0.043585610479991814,
+            0
+          ]
+        },
+        "board": {
+          "visibleFrames": 72,
+          "outsideFrames": 0,
+          "worstOutside": null,
+          "minMargin": 7.333333333333333,
+          "worstTopOverlap": [
+            5600,
+            0.16928516079039133,
+            0.06970252811228965
+          ]
+        },
+        "coda": {
+          "visibleFrames": 63,
+          "outsideFrames": 0,
+          "worstOutside": null,
+          "minMargin": 18.666666666666668,
+          "worstTopOverlap": [
+            6500,
+            0.12249686475990129,
+            0
+          ]
+        }
+      },
+      "Conductor": {
+        "all": {
+          "visibleFrames": 258,
+          "outsideFrames": 0,
+          "worstOutside": null,
+          "minMargin": 12,
+          "worstTopOverlap": [
+            0,
+            0,
+            0
+          ]
+        },
+        "establish": {
+          "visibleFrames": 45,
+          "outsideFrames": 0,
+          "worstOutside": null,
+          "minMargin": 42,
+          "worstTopOverlap": [
+            0,
+            0,
+            0
+          ]
+        },
+        "tie": {
+          "visibleFrames": 30,
+          "outsideFrames": 0,
+          "worstOutside": null,
+          "minMargin": 32.666666666666664,
+          "worstTopOverlap": [
+            1500,
+            0,
+            0
+          ]
+        },
+        "flour": {
+          "visibleFrames": 48,
+          "outsideFrames": 0,
+          "worstOutside": null,
+          "minMargin": 29.333333333333332,
+          "worstTopOverlap": [
+            2500,
+            0,
+            0
+          ]
+        },
+        "board": {
+          "visibleFrames": 72,
+          "outsideFrames": 0,
+          "worstOutside": null,
+          "minMargin": 12,
+          "worstTopOverlap": [
+            4100,
+            0,
+            0
+          ]
+        },
+        "coda": {
+          "visibleFrames": 63,
+          "outsideFrames": 0,
+          "worstOutside": null,
+          "minMargin": 49.333333333333336,
+          "worstTopOverlap": [
+            6500,
+            0,
+            0
+          ]
+        }
+      },
+      "Ghost": {
+        "all": {
+          "visibleFrames": 258,
+          "outsideFrames": 0,
+          "worstOutside": null,
+          "minMargin": 28.666666666666668,
+          "worstTopOverlap": [
+            7366.6666666666715,
+            0.04286606306587574,
+            0.03658645276292335
+          ]
+        },
+        "establish": {
+          "visibleFrames": 45,
+          "outsideFrames": 0,
+          "worstOutside": null,
+          "minMargin": 46.666666666666664,
+          "worstTopOverlap": [
+            0,
+            0,
+            0
+          ]
+        },
+        "tie": {
+          "visibleFrames": 30,
+          "outsideFrames": 0,
+          "worstOutside": null,
+          "minMargin": 50,
+          "worstTopOverlap": [
+            1500,
+            0,
+            0
+          ]
+        },
+        "flour": {
+          "visibleFrames": 48,
+          "outsideFrames": 0,
+          "worstOutside": null,
+          "minMargin": 28.666666666666668,
+          "worstTopOverlap": [
+            2500,
+            0,
+            0
+          ]
+        },
+        "board": {
+          "visibleFrames": 72,
+          "outsideFrames": 0,
+          "worstOutside": null,
+          "minMargin": 40,
+          "worstTopOverlap": [
+            4100,
+            0,
+            0
+          ]
+        },
+        "coda": {
+          "visibleFrames": 63,
+          "outsideFrames": 0,
+          "worstOutside": null,
+          "minMargin": 42.666666666666664,
+          "worstTopOverlap": [
+            7366.6666666666715,
+            0.04286606306587574,
+            0.03658645276292335
+          ]
+        }
+      },
+      "Kuromy": {
+        "all": {
+          "visibleFrames": 258,
+          "outsideFrames": 0,
+          "worstOutside": null,
+          "minMargin": 13.333333333333334,
+          "worstTopOverlap": [
+            0,
+            0,
+            0
+          ]
+        },
+        "establish": {
+          "visibleFrames": 45,
+          "outsideFrames": 0,
+          "worstOutside": null,
+          "minMargin": 31.333333333333332,
+          "worstTopOverlap": [
+            0,
+            0,
+            0
+          ]
+        },
+        "tie": {
+          "visibleFrames": 30,
+          "outsideFrames": 0,
+          "worstOutside": null,
+          "minMargin": 16,
+          "worstTopOverlap": [
+            1500,
+            0,
+            0
+          ]
+        },
+        "flour": {
+          "visibleFrames": 48,
+          "outsideFrames": 0,
+          "worstOutside": null,
+          "minMargin": 25.333333333333332,
+          "worstTopOverlap": [
+            2500,
+            0,
+            0
+          ]
+        },
+        "board": {
+          "visibleFrames": 72,
+          "outsideFrames": 0,
+          "worstOutside": null,
+          "minMargin": 22.666666666666668,
+          "worstTopOverlap": [
+            4100,
+            0,
+            0
+          ]
+        },
+        "coda": {
+          "visibleFrames": 63,
+          "outsideFrames": 0,
+          "worstOutside": null,
+          "minMargin": 13.333333333333334,
+          "worstTopOverlap": [
+            6500,
+            0,
+            0
+          ]
+        }
+      }
+    },
+    "faceConservativeIntersectFrames": 25,
+    "hold80ms": {
+      "actualTimes": [
+        5433.333333333336,
+        5466.6666666666715,
+        5500
+      ],
+      "jointMaxChanges": {
+        "Conductor": {
+          "frames": 3,
+          "maxDisplacementPx": 0.0
+        },
+        "Ghost": {
+          "frames": 3,
+          "maxDisplacementPx": 0.0
+        },
+        "Kuromy": {
+          "frames": 3,
+          "maxDisplacementPx": 0.0
+        }
+      }
+    },
+    "codaHold800ms": {
+      "n": 24,
+      "firstSceneMs": 7600,
+      "lastSceneMs": 8366.666666666672,
+      "inclOneFrameMs": 800.0000000000049,
+      "frameDeltaMax": 0.0,
+      "maxJointDisplacementPx": 0.0
+    },
+    "drawnProps": {
+      "d43Board": {
+        "firstMs": 0,
+        "lastMs": 8566.666666666672,
+        "draws": 258
+      },
+      "d43Bell": {
+        "firstMs": 0,
+        "lastMs": 8566.666666666672,
+        "draws": 258
+      },
+      "d43Bag": {
+        "firstMs": 0,
+        "lastMs": 3500,
+        "draws": 106
+      },
+      "d43Untied": {
+        "firstMs": 1500,
+        "lastMs": 1766.6666666666715,
+        "draws": 9
+      },
+      "d43Rope": {
+        "firstMs": 1966.6666666666715,
+        "lastMs": 8566.666666666672,
+        "draws": 589
+      },
+      "d43Knot": {
+        "firstMs": 1966.6666666666715,
+        "lastMs": 8566.666666666672,
+        "draws": 199
+      },
+      "d43Flour": {
+        "firstMs": 3500,
+        "lastMs": 8566.666666666672,
+        "draws": 153
+      },
+      "d43BagOpen": {
+        "firstMs": 3533.3333333333358,
+        "lastMs": 8566.666666666672,
+        "draws": 152
+      }
+    },
+    "swingAudit": {
+      "samples": 44,
+      "visibleTrailSamples": 34,
+      "maxTrailChangedPixels": 1387,
+      "allyFaceROIs": 88,
+      "positiveAllyROI": []
+    }
+  },
+  "vertical": {
+    "source": {
+      "injectedSha256": "660e2cd960191f1ab4b88d66fbf5d2aca22db374a2a09dde7ef349367b61a495",
+      "sourceName": "sealed.jsx",
+      "repoHead": "12feead416a4938b016a17fa408e45cfe2f33b62",
+      "file": "monster-hero/src/parts/39-beat-quest-combo-s-d43.jsx",
+      "stageFiles": {
+        "images/fx/battle/bq-scene-d43-backstage.webp": "cbc7c382da0484dc596cc7ad465802d7551dd8429730469dfb0dcad7e27d4da7",
+        "images/fx/battle/bq-scene-d43-props.webp": "149624788168f5d622a5b368763d51218db8beff049a13a1e1c055927bcdfefc"
+      }
+    },
+    "actualSceneFrames": 258,
+    "mesh": {
+      "Conductor": {
+        "poseCount": 258,
+        "triangles": 396804,
+        "inversions": 0,
+        "zero": 0,
+        "minAreaRatio": 0.09072683570733445,
+        "minAtMs": 3766.6666666666715
+      },
+      "Kuromy": {
+        "poseCount": 258,
+        "triangles": 480396,
+        "inversions": 0,
+        "zero": 0,
+        "minAreaRatio": 0.09773537523407157,
+        "minAtMs": 7266.6666666666715
+      }
+    },
+    "actorMasks": {
+      "Board": {
+        "all": {
+          "visibleFrames": 258,
+          "outsideFrames": 0,
+          "worstOutside": null,
+          "minMargin": 0,
+          "worstTopOverlap": [
+            5600,
+            0.24389891507079622,
+            0.24638940167227713
+          ]
+        },
+        "establish": {
+          "visibleFrames": 45,
+          "outsideFrames": 0,
+          "worstOutside": null,
+          "minMargin": 14,
+          "worstTopOverlap": [
+            1466.6666666666715,
+            0.0577938985295667,
+            0.0018537153752449553
+          ]
+        },
+        "tie": {
+          "visibleFrames": 30,
+          "outsideFrames": 0,
+          "worstOutside": null,
+          "minMargin": 0,
+          "worstTopOverlap": [
+            1500,
+            0.12886597938144329,
+            0.047735253853937266
+          ]
+        },
+        "flour": {
+          "visibleFrames": 48,
+          "outsideFrames": 0,
+          "worstOutside": null,
+          "minMargin": 3.3333333333333335,
+          "worstTopOverlap": [
+            3466.6666666666715,
+            0.38727411798451095,
+            0.21245772266065388
+          ]
+        },
+        "board": {
+          "visibleFrames": 72,
+          "outsideFrames": 0,
+          "worstOutside": null,
+          "minMargin": 4,
+          "worstTopOverlap": [
+            5600,
+            0.24389891507079622,
+            0.24638940167227713
+          ]
+        },
+        "coda": {
+          "visibleFrames": 63,
+          "outsideFrames": 0,
+          "worstOutside": null,
+          "minMargin": 10.666666666666666,
+          "worstTopOverlap": [
+            6500,
+            0,
+            0
+          ]
+        }
+      },
+      "Conductor": {
+        "all": {
+          "visibleFrames": 258,
+          "outsideFrames": 0,
+          "worstOutside": null,
+          "minMargin": 4,
+          "worstTopOverlap": [
+            3066.6666666666715,
+            0.08935590668010142,
+            0.13441199131470197
+          ]
+        },
+        "establish": {
+          "visibleFrames": 45,
+          "outsideFrames": 0,
+          "worstOutside": null,
+          "minMargin": 18,
+          "worstTopOverlap": [
+            1400,
+            0.13023496971553816,
+            0.09785467128027682
+          ]
+        },
+        "tie": {
+          "visibleFrames": 30,
+          "outsideFrames": 0,
+          "worstOutside": null,
+          "minMargin": 66.66666666666667,
+          "worstTopOverlap": [
+            2000,
+            3.163956210846042e-05,
+            0.00019329274185754324
+          ]
+        },
+        "flour": {
+          "visibleFrames": 48,
+          "outsideFrames": 0,
+          "worstOutside": null,
+          "minMargin": 20.666666666666668,
+          "worstTopOverlap": [
+            3066.6666666666715,
+            0.08935590668010142,
+            0.13441199131470197
+          ]
+        },
+        "board": {
+          "visibleFrames": 72,
+          "outsideFrames": 0,
+          "worstOutside": null,
+          "minMargin": 4,
+          "worstTopOverlap": [
+            4100,
+            0,
+            0
+          ]
+        },
+        "coda": {
+          "visibleFrames": 63,
+          "outsideFrames": 0,
+          "worstOutside": null,
+          "minMargin": 13.333333333333334,
+          "worstTopOverlap": [
+            6500,
+            0,
+            0
+          ]
+        }
+      },
+      "Ghost": {
+        "all": {
+          "visibleFrames": 258,
+          "outsideFrames": 0,
+          "worstOutside": null,
+          "minMargin": 6,
+          "worstTopOverlap": [
+            7433.333333333336,
+            0.02296437383663045,
+            0.019606630380999506
+          ]
+        },
+        "establish": {
+          "visibleFrames": 45,
+          "outsideFrames": 0,
+          "worstOutside": null,
+          "minMargin": 6,
+          "worstTopOverlap": [
+            0,
+            0,
+            0
+          ]
+        },
+        "tie": {
+          "visibleFrames": 30,
+          "outsideFrames": 0,
+          "worstOutside": null,
+          "minMargin": 14.666666666666666,
+          "worstTopOverlap": [
+            1500,
+            0,
+            0
+          ]
+        },
+        "flour": {
+          "visibleFrames": 48,
+          "outsideFrames": 0,
+          "worstOutside": null,
+          "minMargin": 12,
+          "worstTopOverlap": [
+            2500,
+            0,
+            0
+          ]
+        },
+        "board": {
+          "visibleFrames": 72,
+          "outsideFrames": 0,
+          "worstOutside": null,
+          "minMargin": 14,
+          "worstTopOverlap": [
+            4100,
+            0,
+            0
+          ]
+        },
+        "coda": {
+          "visibleFrames": 63,
+          "outsideFrames": 0,
+          "worstOutside": null,
+          "minMargin": 10,
+          "worstTopOverlap": [
+            7433.333333333336,
+            0.02296437383663045,
+            0.019606630380999506
+          ]
+        }
+      },
+      "Kuromy": {
+        "all": {
+          "visibleFrames": 258,
+          "outsideFrames": 0,
+          "worstOutside": null,
+          "minMargin": 18,
+          "worstTopOverlap": [
+            0,
+            0,
+            0
+          ]
+        },
+        "establish": {
+          "visibleFrames": 45,
+          "outsideFrames": 0,
+          "worstOutside": null,
+          "minMargin": 32.666666666666664,
+          "worstTopOverlap": [
+            0,
+            0,
+            0
+          ]
+        },
+        "tie": {
+          "visibleFrames": 30,
+          "outsideFrames": 0,
+          "worstOutside": null,
+          "minMargin": 45.333333333333336,
+          "worstTopOverlap": [
+            1500,
+            0,
+            0
+          ]
+        },
+        "flour": {
+          "visibleFrames": 48,
+          "outsideFrames": 0,
+          "worstOutside": null,
+          "minMargin": 20.666666666666668,
+          "worstTopOverlap": [
+            2500,
+            0,
+            0
+          ]
+        },
+        "board": {
+          "visibleFrames": 72,
+          "outsideFrames": 0,
+          "worstOutside": null,
+          "minMargin": 33.333333333333336,
+          "worstTopOverlap": [
+            4100,
+            0,
+            0
+          ]
+        },
+        "coda": {
+          "visibleFrames": 63,
+          "outsideFrames": 0,
+          "worstOutside": null,
+          "minMargin": 18,
+          "worstTopOverlap": [
+            6500,
+            0,
+            0
+          ]
+        }
+      }
+    },
+    "faceConservativeIntersectFrames": 19,
+    "hold80ms": {
+      "actualTimes": [
+        5433.333333333336,
+        5466.6666666666715,
+        5500
+      ],
+      "jointMaxChanges": {
+        "Conductor": {
+          "frames": 3,
+          "maxDisplacementPx": 0.0
+        },
+        "Ghost": {
+          "frames": 3,
+          "maxDisplacementPx": 0.0
+        },
+        "Kuromy": {
+          "frames": 3,
+          "maxDisplacementPx": 0.0
+        }
+      }
+    },
+    "codaHold800ms": {
+      "n": 24,
+      "firstSceneMs": 7600,
+      "lastSceneMs": 8366.666666666672,
+      "inclOneFrameMs": 800.0000000000049,
+      "frameDeltaMax": 0.0,
+      "maxJointDisplacementPx": 0.0
+    },
+    "drawnProps": {
+      "d43Board": {
+        "firstMs": 0,
+        "lastMs": 8566.666666666672,
+        "draws": 258
+      },
+      "d43Bell": {
+        "firstMs": 0,
+        "lastMs": 8566.666666666672,
+        "draws": 258
+      },
+      "d43Bag": {
+        "firstMs": 0,
+        "lastMs": 3500,
+        "draws": 106
+      },
+      "d43Untied": {
+        "firstMs": 1500,
+        "lastMs": 1766.6666666666715,
+        "draws": 9
+      },
+      "d43Rope": {
+        "firstMs": 1966.6666666666715,
+        "lastMs": 8566.666666666672,
+        "draws": 589
+      },
+      "d43Knot": {
+        "firstMs": 1966.6666666666715,
+        "lastMs": 8566.666666666672,
+        "draws": 199
+      },
+      "d43Flour": {
+        "firstMs": 3500,
+        "lastMs": 8566.666666666672,
+        "draws": 153
+      },
+      "d43BagOpen": {
+        "firstMs": 3533.3333333333358,
+        "lastMs": 8566.666666666672,
+        "draws": 152
+      }
+    },
+    "swingAudit": {
+      "samples": 44,
+      "visibleTrailSamples": 34,
+      "maxTrailChangedPixels": 1345,
+      "allyFaceROIs": 88,
+      "positiveAllyROI": []
+    }
+  }
+}

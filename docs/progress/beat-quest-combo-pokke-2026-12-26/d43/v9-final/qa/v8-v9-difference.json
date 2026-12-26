@@ -1,0 +1,5860 @@
+{
+  "horizontal": {
+    "v8Source": {
+      "injectedSha256": "a47bb6f6c6bf24ca9f87bf25482ca7009d902570bdb9e70a36237858c348011d",
+      "sourceName": "sealed.jsx",
+      "repoHead": "12feead416a4938b016a17fa408e45cfe2f33b62",
+      "file": "monster-hero/src/parts/39-beat-quest-combo-s-d43.jsx",
+      "stageFiles": {
+        "images/fx/battle/bq-scene-d43-backstage.webp": "cbc7c382da0484dc596cc7ad465802d7551dd8429730469dfb0dcad7e27d4da7",
+        "images/fx/battle/bq-scene-d43-props.webp": "149624788168f5d622a5b368763d51218db8beff049a13a1e1c055927bcdfefc"
+      }
+    },
+    "v9Source": {
+      "injectedSha256": "660e2cd960191f1ab4b88d66fbf5d2aca22db374a2a09dde7ef349367b61a495",
+      "sourceName": "sealed.jsx",
+      "repoHead": "12feead416a4938b016a17fa408e45cfe2f33b62",
+      "file": "monster-hero/src/parts/39-beat-quest-combo-s-d43.jsx",
+      "stageFiles": {
+        "images/fx/battle/bq-scene-d43-backstage.webp": "cbc7c382da0484dc596cc7ad465802d7551dd8429730469dfb0dcad7e27d4da7",
+        "images/fx/battle/bq-scene-d43-props.webp": "149624788168f5d622a5b368763d51218db8beff049a13a1e1c055927bcdfefc"
+      }
+    },
+    "manifestUnchangedFrameCount": 463,
+    "changedStageMetadata": [
+      {
+        "sceneMs": 2533.3333333333358,
+        "changedKeys": [
+          "jointReadings"
+        ]
+      },
+      {
+        "sceneMs": 2566.6666666666715,
+        "changedKeys": [
+          "jointReadings"
+        ]
+      },
+      {
+        "sceneMs": 2600,
+        "changedKeys": [
+          "jointReadings"
+        ]
+      },
+      {
+        "sceneMs": 2633.3333333333358,
+        "changedKeys": [
+          "jointReadings"
+        ]
+      },
+      {
+        "sceneMs": 2666.6666666666715,
+        "changedKeys": [
+          "jointReadings"
+        ]
+      },
+      {
+        "sceneMs": 2700,
+        "changedKeys": [
+          "jointReadings"
+        ]
+      },
+      {
+        "sceneMs": 2733.3333333333358,
+        "changedKeys": [
+          "jointReadings"
+        ]
+      },
+      {
+        "sceneMs": 2766.6666666666715,
+        "changedKeys": [
+          "jointReadings"
+        ]
+      },
+      {
+        "sceneMs": 2800,
+        "changedKeys": [
+          "jointReadings"
+        ]
+      },
+      {
+        "sceneMs": 2833.3333333333358,
+        "changedKeys": [
+          "jointReadings"
+        ]
+      }
+    ],
+    "v8RawSamplesRemaining": 68,
+    "exactRawEqualSamples": 62,
+    "changedRawSamples": [
+      {
+        "videoMs": 6666.666666666667,
+        "sceneMs": 2600,
+        "equal": false,
+        "affected": true,
+        "file": "frame-00200.png"
+      },
+      {
+        "videoMs": 6700,
+        "sceneMs": 2633.3333333333358,
+        "equal": false,
+        "affected": true,
+        "file": "frame-00201.png"
+      },
+      {
+        "videoMs": 6733.333333333333,
+        "sceneMs": 2666.6666666666715,
+        "equal": false,
+        "affected": true,
+        "file": "frame-00202.png"
+      },
+      {
+        "videoMs": 6766.666666666667,
+        "sceneMs": 2700,
+        "equal": false,
+        "affected": true,
+        "file": "frame-00203.png"
+      },
+      {
+        "videoMs": 6833.333333333333,
+        "sceneMs": 2766.6666666666715,
+        "equal": false,
+        "affected": true,
+        "file": "frame-00205.png"
+      },
+      {
+        "videoMs": 6866.666666666667,
+        "sceneMs": 2800,
+        "equal": false,
+        "affected": true,
+        "file": "frame-00206.png"
+      }
+    ],
+    "decodedOutsideCue": {
+      "count": 463,
+      "meanFrameDeltaMax": 5.143303155506947,
+      "changedPixels18Max": 52776
+    },
+    "decodedInsideCue": {
+      "count": 10,
+      "meanFrameDeltaMax": 3.5551251670919917,
+      "changedPixels18Max": 11699
+    },
+    "decodedFrameComparisons": [
+      {
+        "videoMs": 0,
+        "sceneMs": null,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 33.333333333333336,
+        "sceneMs": null,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 66.66666666666667,
+        "sceneMs": null,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 100,
+        "sceneMs": null,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 133.33333333333334,
+        "sceneMs": null,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 166.66666666666666,
+        "sceneMs": null,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 200,
+        "sceneMs": null,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 233.33333333333334,
+        "sceneMs": null,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 266.6666666666667,
+        "sceneMs": null,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 300,
+        "sceneMs": null,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 333.3333333333333,
+        "sceneMs": null,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 366.6666666666667,
+        "sceneMs": null,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 400,
+        "sceneMs": null,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 433.3333333333333,
+        "sceneMs": null,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 466.6666666666667,
+        "sceneMs": null,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 500,
+        "sceneMs": null,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 533.3333333333334,
+        "sceneMs": null,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 566.6666666666666,
+        "sceneMs": null,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 600,
+        "sceneMs": null,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 633.3333333333334,
+        "sceneMs": null,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 666.6666666666666,
+        "sceneMs": null,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 700,
+        "sceneMs": null,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 733.3333333333334,
+        "sceneMs": null,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 766.6666666666666,
+        "sceneMs": null,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 800,
+        "sceneMs": null,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 833.3333333333334,
+        "sceneMs": null,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 866.6666666666666,
+        "sceneMs": null,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 900,
+        "sceneMs": null,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 933.3333333333334,
+        "sceneMs": null,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 966.6666666666666,
+        "sceneMs": null,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 1000,
+        "sceneMs": null,
+        "meanDelta": 1.8122827804107424,
+        "pixelsChanged18": 3953
+      },
+      {
+        "videoMs": 1033.3333333333333,
+        "sceneMs": null,
+        "meanDelta": 0.1874225300765585,
+        "pixelsChanged18": 17
+      },
+      {
+        "videoMs": 1066.6666666666667,
+        "sceneMs": null,
+        "meanDelta": 0.20667760359703488,
+        "pixelsChanged18": 3
+      },
+      {
+        "videoMs": 1100,
+        "sceneMs": null,
+        "meanDelta": 0.22104650220763966,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 1133.3333333333333,
+        "sceneMs": null,
+        "meanDelta": 0.23801595981690768,
+        "pixelsChanged18": 1
+      },
+      {
+        "videoMs": 1166.6666666666667,
+        "sceneMs": null,
+        "meanDelta": 0.2597207032041155,
+        "pixelsChanged18": 2
+      },
+      {
+        "videoMs": 1200,
+        "sceneMs": null,
+        "meanDelta": 0.2843561388585085,
+        "pixelsChanged18": 1
+      },
+      {
+        "videoMs": 1233.3333333333333,
+        "sceneMs": null,
+        "meanDelta": 0.3118250496212582,
+        "pixelsChanged18": 1
+      },
+      {
+        "videoMs": 1266.6666666666667,
+        "sceneMs": null,
+        "meanDelta": 0.33452424352898286,
+        "pixelsChanged18": 1
+      },
+      {
+        "videoMs": 1300,
+        "sceneMs": null,
+        "meanDelta": 0.3569601409648803,
+        "pixelsChanged18": 2
+      },
+      {
+        "videoMs": 1333.3333333333333,
+        "sceneMs": null,
+        "meanDelta": 0.3835642240855511,
+        "pixelsChanged18": 2
+      },
+      {
+        "videoMs": 1366.6666666666667,
+        "sceneMs": null,
+        "meanDelta": 0.41284279175274435,
+        "pixelsChanged18": 2
+      },
+      {
+        "videoMs": 1400,
+        "sceneMs": null,
+        "meanDelta": 0.43704682626483576,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 1433.3333333333333,
+        "sceneMs": null,
+        "meanDelta": 0.455463401790416,
+        "pixelsChanged18": 1
+      },
+      {
+        "videoMs": 1466.6666666666667,
+        "sceneMs": null,
+        "meanDelta": 0.46981002146878925,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 1500,
+        "sceneMs": null,
+        "meanDelta": 0.49058006238101026,
+        "pixelsChanged18": 5
+      },
+      {
+        "videoMs": 1533.3333333333333,
+        "sceneMs": null,
+        "meanDelta": 0.5110959209300442,
+        "pixelsChanged18": 1
+      },
+      {
+        "videoMs": 1566.6666666666667,
+        "sceneMs": null,
+        "meanDelta": 0.5331824442014016,
+        "pixelsChanged18": 1
+      },
+      {
+        "videoMs": 1600,
+        "sceneMs": null,
+        "meanDelta": 0.5541681856847733,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 1633.3333333333333,
+        "sceneMs": null,
+        "meanDelta": 0.5802790942601369,
+        "pixelsChanged18": 3
+      },
+      {
+        "videoMs": 1666.6666666666667,
+        "sceneMs": null,
+        "meanDelta": 0.6047008547008547,
+        "pixelsChanged18": 5
+      },
+      {
+        "videoMs": 1700,
+        "sceneMs": null,
+        "meanDelta": 0.626962571393851,
+        "pixelsChanged18": 3
+      },
+      {
+        "videoMs": 1733.3333333333333,
+        "sceneMs": null,
+        "meanDelta": 0.6465244865718799,
+        "pixelsChanged18": 4
+      },
+      {
+        "videoMs": 1766.6666666666667,
+        "sceneMs": null,
+        "meanDelta": 0.6638645845991817,
+        "pixelsChanged18": 5
+      },
+      {
+        "videoMs": 1800,
+        "sceneMs": null,
+        "meanDelta": 0.6799742779600599,
+        "pixelsChanged18": 5
+      },
+      {
+        "videoMs": 1833.3333333333333,
+        "sceneMs": null,
+        "meanDelta": 0.6954085146028274,
+        "pixelsChanged18": 5
+      },
+      {
+        "videoMs": 1866.6666666666667,
+        "sceneMs": null,
+        "meanDelta": 0.7166778061327824,
+        "pixelsChanged18": 2
+      },
+      {
+        "videoMs": 1900,
+        "sceneMs": null,
+        "meanDelta": 0.7380564669664196,
+        "pixelsChanged18": 3
+      },
+      {
+        "videoMs": 1933.3333333333333,
+        "sceneMs": null,
+        "meanDelta": 0.7542613521286508,
+        "pixelsChanged18": 6
+      },
+      {
+        "videoMs": 1966.6666666666667,
+        "sceneMs": null,
+        "meanDelta": 0.7699376189897517,
+        "pixelsChanged18": 3
+      },
+      {
+        "videoMs": 2000,
+        "sceneMs": null,
+        "meanDelta": 0.7844351278000568,
+        "pixelsChanged18": 5
+      },
+      {
+        "videoMs": 2033.3333333333333,
+        "sceneMs": null,
+        "meanDelta": 0.8029377810183498,
+        "pixelsChanged18": 3
+      },
+      {
+        "videoMs": 2066.6666666666665,
+        "sceneMs": null,
+        "meanDelta": 0.8238374448090088,
+        "pixelsChanged18": 2
+      },
+      {
+        "videoMs": 2100,
+        "sceneMs": null,
+        "meanDelta": 0.8417102118523919,
+        "pixelsChanged18": 2
+      },
+      {
+        "videoMs": 2133.3333333333335,
+        "sceneMs": null,
+        "meanDelta": 0.8693381131769757,
+        "pixelsChanged18": 4
+      },
+      {
+        "videoMs": 2166.6666666666665,
+        "sceneMs": null,
+        "meanDelta": 0.8861506055818852,
+        "pixelsChanged18": 2
+      },
+      {
+        "videoMs": 2200,
+        "sceneMs": null,
+        "meanDelta": 0.9169755336816948,
+        "pixelsChanged18": 6
+      },
+      {
+        "videoMs": 2233.3333333333335,
+        "sceneMs": null,
+        "meanDelta": 0.949565560821485,
+        "pixelsChanged18": 2
+      },
+      {
+        "videoMs": 2266.6666666666665,
+        "sceneMs": null,
+        "meanDelta": 0.9753605136306558,
+        "pixelsChanged18": 7
+      },
+      {
+        "videoMs": 2300,
+        "sceneMs": null,
+        "meanDelta": 1.0003989954226922,
+        "pixelsChanged18": 14
+      },
+      {
+        "videoMs": 2333.3333333333335,
+        "sceneMs": null,
+        "meanDelta": 1.0237159233604731,
+        "pixelsChanged18": 3
+      },
+      {
+        "videoMs": 2366.6666666666665,
+        "sceneMs": null,
+        "meanDelta": 1.0433699923036417,
+        "pixelsChanged18": 15
+      },
+      {
+        "videoMs": 2400,
+        "sceneMs": null,
+        "meanDelta": 1.0714951188884838,
+        "pixelsChanged18": 12
+      },
+      {
+        "videoMs": 2433.3333333333335,
+        "sceneMs": null,
+        "meanDelta": 1.1014906631020376,
+        "pixelsChanged18": 25
+      },
+      {
+        "videoMs": 2466.6666666666665,
+        "sceneMs": null,
+        "meanDelta": 1.1309737918742657,
+        "pixelsChanged18": 76
+      },
+      {
+        "videoMs": 2500,
+        "sceneMs": null,
+        "meanDelta": 5.143303155506947,
+        "pixelsChanged18": 52776
+      },
+      {
+        "videoMs": 2533.3333333333335,
+        "sceneMs": null,
+        "meanDelta": 1.1052821322963502,
+        "pixelsChanged18": 84
+      },
+      {
+        "videoMs": 2566.6666666666665,
+        "sceneMs": null,
+        "meanDelta": 1.0975148863774455,
+        "pixelsChanged18": 88
+      },
+      {
+        "videoMs": 2600,
+        "sceneMs": null,
+        "meanDelta": 1.098247053104873,
+        "pixelsChanged18": 40
+      },
+      {
+        "videoMs": 2633.3333333333335,
+        "sceneMs": null,
+        "meanDelta": 1.011941507676105,
+        "pixelsChanged18": 9
+      },
+      {
+        "videoMs": 2666.6666666666665,
+        "sceneMs": null,
+        "meanDelta": 1.1092103131202657,
+        "pixelsChanged18": 75
+      },
+      {
+        "videoMs": 2700,
+        "sceneMs": null,
+        "meanDelta": 1.1468009478672985,
+        "pixelsChanged18": 136
+      },
+      {
+        "videoMs": 2733.3333333333335,
+        "sceneMs": null,
+        "meanDelta": 1.0596255114027626,
+        "pixelsChanged18": 14
+      },
+      {
+        "videoMs": 2766.6666666666665,
+        "sceneMs": null,
+        "meanDelta": 1.0947786284279175,
+        "pixelsChanged18": 5
+      },
+      {
+        "videoMs": 2800,
+        "sceneMs": null,
+        "meanDelta": 1.1210789079272492,
+        "pixelsChanged18": 12
+      },
+      {
+        "videoMs": 2833.3333333333335,
+        "sceneMs": null,
+        "meanDelta": 1.1354093247458177,
+        "pixelsChanged18": 3
+      },
+      {
+        "videoMs": 2866.6666666666665,
+        "sceneMs": null,
+        "meanDelta": 1.1614685867055536,
+        "pixelsChanged18": 15
+      },
+      {
+        "videoMs": 2900,
+        "sceneMs": null,
+        "meanDelta": 1.168187710130838,
+        "pixelsChanged18": 36
+      },
+      {
+        "videoMs": 2933.3333333333335,
+        "sceneMs": null,
+        "meanDelta": 1.1800816219062664,
+        "pixelsChanged18": 7
+      },
+      {
+        "videoMs": 2966.6666666666665,
+        "sceneMs": null,
+        "meanDelta": 1.1982733827520557,
+        "pixelsChanged18": 18
+      },
+      {
+        "videoMs": 3000,
+        "sceneMs": null,
+        "meanDelta": 1.213797747802487,
+        "pixelsChanged18": 17
+      },
+      {
+        "videoMs": 3033.3333333333335,
+        "sceneMs": null,
+        "meanDelta": 1.226054198566047,
+        "pixelsChanged18": 9
+      },
+      {
+        "videoMs": 3066.6666666666665,
+        "sceneMs": null,
+        "meanDelta": 1.233759671081946,
+        "pixelsChanged18": 12
+      },
+      {
+        "videoMs": 3100,
+        "sceneMs": null,
+        "meanDelta": 1.243811520233321,
+        "pixelsChanged18": 7
+      },
+      {
+        "videoMs": 3133.3333333333335,
+        "sceneMs": null,
+        "meanDelta": 1.2502258273585287,
+        "pixelsChanged18": 14
+      },
+      {
+        "videoMs": 3166.6666666666665,
+        "sceneMs": null,
+        "meanDelta": 1.2579971239923846,
+        "pixelsChanged18": 10
+      },
+      {
+        "videoMs": 3200,
+        "sceneMs": null,
+        "meanDelta": 1.2629622878438045,
+        "pixelsChanged18": 8
+      },
+      {
+        "videoMs": 3233.3333333333335,
+        "sceneMs": null,
+        "meanDelta": 1.275628873496172,
+        "pixelsChanged18": 5
+      },
+      {
+        "videoMs": 3266.6666666666665,
+        "sceneMs": null,
+        "meanDelta": 1.2834275124559484,
+        "pixelsChanged18": 20
+      },
+      {
+        "videoMs": 3300,
+        "sceneMs": null,
+        "meanDelta": 1.291700085065014,
+        "pixelsChanged18": 45
+      },
+      {
+        "videoMs": 3333.3333333333335,
+        "sceneMs": null,
+        "meanDelta": 1.294657106979382,
+        "pixelsChanged18": 23
+      },
+      {
+        "videoMs": 3366.6666666666665,
+        "sceneMs": null,
+        "meanDelta": 1.2960221979179325,
+        "pixelsChanged18": 44
+      },
+      {
+        "videoMs": 3400,
+        "sceneMs": null,
+        "meanDelta": 1.2961021995382185,
+        "pixelsChanged18": 15
+      },
+      {
+        "videoMs": 3433.3333333333335,
+        "sceneMs": null,
+        "meanDelta": 1.3007969781666464,
+        "pixelsChanged18": 14
+      },
+      {
+        "videoMs": 3466.6666666666665,
+        "sceneMs": null,
+        "meanDelta": 1.303221331064933,
+        "pixelsChanged18": 1
+      },
+      {
+        "videoMs": 3500,
+        "sceneMs": null,
+        "meanDelta": 1.3102837525823308,
+        "pixelsChanged18": 8
+      },
+      {
+        "videoMs": 3533.3333333333335,
+        "sceneMs": null,
+        "meanDelta": 1.3165745129015272,
+        "pixelsChanged18": 4
+      },
+      {
+        "videoMs": 3566.6666666666665,
+        "sceneMs": null,
+        "meanDelta": 1.317894033296877,
+        "pixelsChanged18": 18
+      },
+      {
+        "videoMs": 3600,
+        "sceneMs": null,
+        "meanDelta": 1.3302547899704298,
+        "pixelsChanged18": 12
+      },
+      {
+        "videoMs": 3633.3333333333335,
+        "sceneMs": null,
+        "meanDelta": 1.3403805646696643,
+        "pixelsChanged18": 32
+      },
+      {
+        "videoMs": 3666.6666666666665,
+        "sceneMs": null,
+        "meanDelta": 1.3492182120144205,
+        "pixelsChanged18": 21
+      },
+      {
+        "videoMs": 3700,
+        "sceneMs": null,
+        "meanDelta": 1.3639699031879127,
+        "pixelsChanged18": 30
+      },
+      {
+        "videoMs": 3733.3333333333335,
+        "sceneMs": null,
+        "meanDelta": 1.3707477619799895,
+        "pixelsChanged18": 37
+      },
+      {
+        "videoMs": 3766.6666666666665,
+        "sceneMs": null,
+        "meanDelta": 1.3711457447239437,
+        "pixelsChanged18": 32
+      },
+      {
+        "videoMs": 3800,
+        "sceneMs": null,
+        "meanDelta": 1.3846042451492688,
+        "pixelsChanged18": 42
+      },
+      {
+        "videoMs": 3833.3333333333335,
+        "sceneMs": null,
+        "meanDelta": 1.3931806213796736,
+        "pixelsChanged18": 35
+      },
+      {
+        "videoMs": 3866.6666666666665,
+        "sceneMs": null,
+        "meanDelta": 1.4154403127151942,
+        "pixelsChanged18": 26
+      },
+      {
+        "videoMs": 3900,
+        "sceneMs": null,
+        "meanDelta": 1.4145532061408839,
+        "pixelsChanged18": 67
+      },
+      {
+        "videoMs": 3933.3333333333335,
+        "sceneMs": null,
+        "meanDelta": 1.4387866083363714,
+        "pixelsChanged18": 94
+      },
+      {
+        "videoMs": 3966.6666666666665,
+        "sceneMs": null,
+        "meanDelta": 1.4644418114797262,
+        "pixelsChanged18": 55
+      },
+      {
+        "videoMs": 4000,
+        "sceneMs": null,
+        "meanDelta": 1.4963158747518936,
+        "pixelsChanged18": 106
+      },
+      {
+        "videoMs": 4033.3333333333335,
+        "sceneMs": null,
+        "meanDelta": 1.549185806294811,
+        "pixelsChanged18": 145
+      },
+      {
+        "videoMs": 4066.6666666666665,
+        "sceneMs": 0,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 4100,
+        "sceneMs": 33.33333333333576,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 4133.333333333333,
+        "sceneMs": 66.66666666667152,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 4166.666666666667,
+        "sceneMs": 100,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 4200,
+        "sceneMs": 133.33333333333576,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 4233.333333333333,
+        "sceneMs": 166.66666666667152,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 4266.666666666667,
+        "sceneMs": 200,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 4300,
+        "sceneMs": 233.33333333333576,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 4333.333333333333,
+        "sceneMs": 266.6666666666715,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 4366.666666666667,
+        "sceneMs": 300,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 4400,
+        "sceneMs": 333.33333333333576,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 4433.333333333333,
+        "sceneMs": 366.6666666666715,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 4466.666666666667,
+        "sceneMs": 400,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 4500,
+        "sceneMs": 433.33333333333576,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 4533.333333333333,
+        "sceneMs": 466.6666666666715,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 4566.666666666667,
+        "sceneMs": 500,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 4600,
+        "sceneMs": 533.3333333333358,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 4633.333333333333,
+        "sceneMs": 566.6666666666715,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 4666.666666666667,
+        "sceneMs": 600,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 4700,
+        "sceneMs": 633.3333333333358,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 4733.333333333333,
+        "sceneMs": 666.6666666666715,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 4766.666666666667,
+        "sceneMs": 700,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 4800,
+        "sceneMs": 733.3333333333358,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 4833.333333333333,
+        "sceneMs": 766.6666666666715,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 4866.666666666667,
+        "sceneMs": 800,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 4900,
+        "sceneMs": 833.3333333333358,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 4933.333333333333,
+        "sceneMs": 866.6666666666715,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 4966.666666666667,
+        "sceneMs": 900,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 5000,
+        "sceneMs": 933.3333333333358,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 5033.333333333333,
+        "sceneMs": 966.6666666666715,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 5066.666666666667,
+        "sceneMs": 1000,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 5100,
+        "sceneMs": 1033.3333333333358,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 5133.333333333333,
+        "sceneMs": 1066.6666666666715,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 5166.666666666667,
+        "sceneMs": 1100,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 5200,
+        "sceneMs": 1133.3333333333358,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 5233.333333333333,
+        "sceneMs": 1166.6666666666715,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 5266.666666666667,
+        "sceneMs": 1200,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 5300,
+        "sceneMs": 1233.3333333333358,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 5333.333333333333,
+        "sceneMs": 1266.6666666666715,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 5366.666666666667,
+        "sceneMs": 1300,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 5400,
+        "sceneMs": 1333.3333333333358,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 5433.333333333333,
+        "sceneMs": 1366.6666666666715,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 5466.666666666667,
+        "sceneMs": 1400,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 5500,
+        "sceneMs": 1433.3333333333358,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 5533.333333333333,
+        "sceneMs": 1466.6666666666715,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 5566.666666666667,
+        "sceneMs": 1500,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 5600,
+        "sceneMs": 1533.3333333333358,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 5633.333333333333,
+        "sceneMs": 1566.6666666666715,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 5666.666666666667,
+        "sceneMs": 1600,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 5700,
+        "sceneMs": 1633.3333333333358,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 5733.333333333333,
+        "sceneMs": 1666.6666666666715,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 5766.666666666667,
+        "sceneMs": 1700,
+        "meanDelta": 0.004405152509417912,
+        "pixelsChanged18": 1
+      },
+      {
+        "videoMs": 5800,
+        "sceneMs": 1733.3333333333358,
+        "meanDelta": 0.0005833029529711994,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 5833.333333333333,
+        "sceneMs": 1766.6666666666715,
+        "meanDelta": 0.0014876250658241179,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 5866.666666666667,
+        "sceneMs": 1800,
+        "meanDelta": 0.1777301818771013,
+        "pixelsChanged18": 4
+      },
+      {
+        "videoMs": 5900,
+        "sceneMs": 1833.3333333333358,
+        "meanDelta": 0.18948636934418925,
+        "pixelsChanged18": 9
+      },
+      {
+        "videoMs": 5933.333333333333,
+        "sceneMs": 1866.6666666666715,
+        "meanDelta": 0.19224591890468667,
+        "pixelsChanged18": 4
+      },
+      {
+        "videoMs": 5966.666666666667,
+        "sceneMs": 1900,
+        "meanDelta": 0.19853465386640742,
+        "pixelsChanged18": 2
+      },
+      {
+        "videoMs": 6000,
+        "sceneMs": 1933.3333333333358,
+        "meanDelta": 0.20374387329363633,
+        "pixelsChanged18": 2
+      },
+      {
+        "videoMs": 6033.333333333333,
+        "sceneMs": 1966.6666666666715,
+        "meanDelta": 0.22880463401790416,
+        "pixelsChanged18": 15
+      },
+      {
+        "videoMs": 6066.666666666667,
+        "sceneMs": 2000,
+        "meanDelta": 0.2295145218131,
+        "pixelsChanged18": 9
+      },
+      {
+        "videoMs": 6100,
+        "sceneMs": 2033.3333333333358,
+        "meanDelta": 0.2362255438084822,
+        "pixelsChanged18": 9
+      },
+      {
+        "videoMs": 6133.333333333333,
+        "sceneMs": 2066.6666666666715,
+        "meanDelta": 0.22511949609106008,
+        "pixelsChanged18": 2
+      },
+      {
+        "videoMs": 6166.666666666667,
+        "sceneMs": 2100,
+        "meanDelta": 0.24316441851986875,
+        "pixelsChanged18": 9
+      },
+      {
+        "videoMs": 6200,
+        "sceneMs": 2133.3333333333358,
+        "meanDelta": 0.2504789970429781,
+        "pixelsChanged18": 16
+      },
+      {
+        "videoMs": 6233.333333333333,
+        "sceneMs": 2166.6666666666715,
+        "meanDelta": 0.2633724227326123,
+        "pixelsChanged18": 31
+      },
+      {
+        "videoMs": 6266.666666666667,
+        "sceneMs": 2200,
+        "meanDelta": 0.27112650382792564,
+        "pixelsChanged18": 57
+      },
+      {
+        "videoMs": 6300,
+        "sceneMs": 2233.3333333333358,
+        "meanDelta": 0.5439219022157411,
+        "pixelsChanged18": 19
+      },
+      {
+        "videoMs": 6333.333333333333,
+        "sceneMs": 2266.6666666666715,
+        "meanDelta": 0.5623911370356868,
+        "pixelsChanged18": 54
+      },
+      {
+        "videoMs": 6366.666666666667,
+        "sceneMs": 2300,
+        "meanDelta": 0.5635830599100742,
+        "pixelsChanged18": 45
+      },
+      {
+        "videoMs": 6400,
+        "sceneMs": 2333.3333333333358,
+        "meanDelta": 0.5781180378336777,
+        "pixelsChanged18": 95
+      },
+      {
+        "videoMs": 6433.333333333333,
+        "sceneMs": 2366.6666666666715,
+        "meanDelta": 0.5726465346133592,
+        "pixelsChanged18": 34
+      },
+      {
+        "videoMs": 6466.666666666667,
+        "sceneMs": 2400,
+        "meanDelta": 0.6098958966257545,
+        "pixelsChanged18": 85
+      },
+      {
+        "videoMs": 6500,
+        "sceneMs": 2433.3333333333358,
+        "meanDelta": 0.5999260744521409,
+        "pixelsChanged18": 48
+      },
+      {
+        "videoMs": 6533.333333333333,
+        "sceneMs": 2466.6666666666715,
+        "meanDelta": 0.6262111637704054,
+        "pixelsChanged18": 120
+      },
+      {
+        "videoMs": 6566.666666666667,
+        "sceneMs": 2500,
+        "meanDelta": 1.037424555434034,
+        "pixelsChanged18": 103
+      },
+      {
+        "videoMs": 6600,
+        "sceneMs": 2533.3333333333358,
+        "meanDelta": 1.408360675659254,
+        "pixelsChanged18": 2888
+      },
+      {
+        "videoMs": 6633.333333333333,
+        "sceneMs": 2566.6666666666715,
+        "meanDelta": 2.2244582168752784,
+        "pixelsChanged18": 6763
+      },
+      {
+        "videoMs": 6666.666666666667,
+        "sceneMs": 2600,
+        "meanDelta": 3.116989711184024,
+        "pixelsChanged18": 10278
+      },
+      {
+        "videoMs": 6700,
+        "sceneMs": 2633.3333333333358,
+        "meanDelta": 3.5551251670919917,
+        "pixelsChanged18": 11699
+      },
+      {
+        "videoMs": 6733.333333333333,
+        "sceneMs": 2666.6666666666715,
+        "meanDelta": 3.482076599019727,
+        "pixelsChanged18": 11417
+      },
+      {
+        "videoMs": 6766.666666666667,
+        "sceneMs": 2700,
+        "meanDelta": 3.095283955118078,
+        "pixelsChanged18": 10141
+      },
+      {
+        "videoMs": 6800,
+        "sceneMs": 2733.3333333333358,
+        "meanDelta": 2.4851986875683556,
+        "pixelsChanged18": 7767
+      },
+      {
+        "videoMs": 6833.333333333333,
+        "sceneMs": 2766.6666666666715,
+        "meanDelta": 1.8599252643091506,
+        "pixelsChanged18": 4937
+      },
+      {
+        "videoMs": 6866.666666666667,
+        "sceneMs": 2800,
+        "meanDelta": 1.3776906874063273,
+        "pixelsChanged18": 2368
+      },
+      {
+        "videoMs": 6900,
+        "sceneMs": 2833.3333333333358,
+        "meanDelta": 1.1841262607850285,
+        "pixelsChanged18": 396
+      },
+      {
+        "videoMs": 6933.333333333333,
+        "sceneMs": 2866.6666666666715,
+        "meanDelta": 1.1755721634868554,
+        "pixelsChanged18": 313
+      },
+      {
+        "videoMs": 6966.666666666667,
+        "sceneMs": 2900,
+        "meanDelta": 1.174724551383319,
+        "pixelsChanged18": 298
+      },
+      {
+        "videoMs": 7000,
+        "sceneMs": 2933.3333333333358,
+        "meanDelta": 1.1781899380240612,
+        "pixelsChanged18": 322
+      },
+      {
+        "videoMs": 7033.333333333333,
+        "sceneMs": 2966.6666666666715,
+        "meanDelta": 1.3846295621177138,
+        "pixelsChanged18": 191
+      },
+      {
+        "videoMs": 7066.666666666667,
+        "sceneMs": 3000,
+        "meanDelta": 1.363903066391218,
+        "pixelsChanged18": 97
+      },
+      {
+        "videoMs": 7100,
+        "sceneMs": 3033.3333333333358,
+        "meanDelta": 1.348077935755661,
+        "pixelsChanged18": 87
+      },
+      {
+        "videoMs": 7133.333333333333,
+        "sceneMs": 3066.6666666666715,
+        "meanDelta": 1.3925922550330134,
+        "pixelsChanged18": 182
+      },
+      {
+        "videoMs": 7166.666666666667,
+        "sceneMs": 3100,
+        "meanDelta": 1.4498673390853485,
+        "pixelsChanged18": 377
+      },
+      {
+        "videoMs": 7200,
+        "sceneMs": 3133.3333333333358,
+        "meanDelta": 1.4974521002957022,
+        "pixelsChanged18": 176
+      },
+      {
+        "videoMs": 7233.333333333333,
+        "sceneMs": 3166.6666666666715,
+        "meanDelta": 1.5415269170008508,
+        "pixelsChanged18": 188
+      },
+      {
+        "videoMs": 7266.666666666667,
+        "sceneMs": 3200,
+        "meanDelta": 1.5948738202292705,
+        "pixelsChanged18": 241
+      },
+      {
+        "videoMs": 7300,
+        "sceneMs": 3233.3333333333358,
+        "meanDelta": 1.5991675780775307,
+        "pixelsChanged18": 385
+      },
+      {
+        "videoMs": 7333.333333333333,
+        "sceneMs": 3266.6666666666715,
+        "meanDelta": 1.5533782962692915,
+        "pixelsChanged18": 326
+      },
+      {
+        "videoMs": 7366.666666666667,
+        "sceneMs": 3300,
+        "meanDelta": 1.5866640337019484,
+        "pixelsChanged18": 383
+      },
+      {
+        "videoMs": 7400,
+        "sceneMs": 3333.3333333333358,
+        "meanDelta": 1.5661339976505853,
+        "pixelsChanged18": 91
+      },
+      {
+        "videoMs": 7433.333333333333,
+        "sceneMs": 3366.6666666666715,
+        "meanDelta": 1.5944454571231823,
+        "pixelsChanged18": 366
+      },
+      {
+        "videoMs": 7466.666666666667,
+        "sceneMs": 3400,
+        "meanDelta": 1.6263863571920445,
+        "pixelsChanged18": 202
+      },
+      {
+        "videoMs": 7500,
+        "sceneMs": 3433.3333333333358,
+        "meanDelta": 1.6335409324745818,
+        "pixelsChanged18": 135
+      },
+      {
+        "videoMs": 7533.333333333333,
+        "sceneMs": 3466.6666666666715,
+        "meanDelta": 1.6170899663790659,
+        "pixelsChanged18": 55
+      },
+      {
+        "videoMs": 7566.666666666667,
+        "sceneMs": 3500,
+        "meanDelta": 1.6379562117713777,
+        "pixelsChanged18": 144
+      },
+      {
+        "videoMs": 7600,
+        "sceneMs": 3533.3333333333358,
+        "meanDelta": 1.6462703042086928,
+        "pixelsChanged18": 218
+      },
+      {
+        "videoMs": 7633.333333333333,
+        "sceneMs": 3566.6666666666715,
+        "meanDelta": 1.666889455988982,
+        "pixelsChanged18": 318
+      },
+      {
+        "videoMs": 7666.666666666667,
+        "sceneMs": 3600,
+        "meanDelta": 1.6588477741321344,
+        "pixelsChanged18": 184
+      },
+      {
+        "videoMs": 7700,
+        "sceneMs": 3633.3333333333358,
+        "meanDelta": 1.6733685745534086,
+        "pixelsChanged18": 352
+      },
+      {
+        "videoMs": 7733.333333333333,
+        "sceneMs": 3666.6666666666715,
+        "meanDelta": 1.6795469275327095,
+        "pixelsChanged18": 234
+      },
+      {
+        "videoMs": 7766.666666666667,
+        "sceneMs": 3700,
+        "meanDelta": 1.6891612994693563,
+        "pixelsChanged18": 376
+      },
+      {
+        "videoMs": 7800,
+        "sceneMs": 3733.3333333333358,
+        "meanDelta": 1.6875663304573256,
+        "pixelsChanged18": 178
+      },
+      {
+        "videoMs": 7833.333333333333,
+        "sceneMs": 3766.6666666666715,
+        "meanDelta": 1.699170616113744,
+        "pixelsChanged18": 285
+      },
+      {
+        "videoMs": 7866.666666666667,
+        "sceneMs": 3800,
+        "meanDelta": 1.6942196297646535,
+        "pixelsChanged18": 323
+      },
+      {
+        "videoMs": 7900,
+        "sceneMs": 3833.3333333333358,
+        "meanDelta": 1.694522420707255,
+        "pixelsChanged18": 145
+      },
+      {
+        "videoMs": 7933.333333333333,
+        "sceneMs": 3866.6666666666715,
+        "meanDelta": 1.7148286547575646,
+        "pixelsChanged18": 366
+      },
+      {
+        "videoMs": 7966.666666666667,
+        "sceneMs": 3900,
+        "meanDelta": 1.7024547332604205,
+        "pixelsChanged18": 261
+      },
+      {
+        "videoMs": 8000,
+        "sceneMs": 3933.3333333333358,
+        "meanDelta": 1.7171152833475107,
+        "pixelsChanged18": 303
+      },
+      {
+        "videoMs": 8033.333333333333,
+        "sceneMs": 3966.6666666666715,
+        "meanDelta": 1.7316634260947057,
+        "pixelsChanged18": 153
+      },
+      {
+        "videoMs": 8066.666666666667,
+        "sceneMs": 4000,
+        "meanDelta": 1.7133693846963989,
+        "pixelsChanged18": 172
+      },
+      {
+        "videoMs": 8100,
+        "sceneMs": 4033.3333333333358,
+        "meanDelta": 1.7412889374974683,
+        "pixelsChanged18": 160
+      },
+      {
+        "videoMs": 8133.333333333333,
+        "sceneMs": 4066.6666666666715,
+        "meanDelta": 1.7401679021347267,
+        "pixelsChanged18": 155
+      },
+      {
+        "videoMs": 8166.666666666667,
+        "sceneMs": 4100,
+        "meanDelta": 1.723243002389922,
+        "pixelsChanged18": 84
+      },
+      {
+        "videoMs": 8200,
+        "sceneMs": 4133.333333333336,
+        "meanDelta": 1.7081115566897558,
+        "pixelsChanged18": 74
+      },
+      {
+        "videoMs": 8233.333333333334,
+        "sceneMs": 4166.6666666666715,
+        "meanDelta": 1.695980678089683,
+        "pixelsChanged18": 24
+      },
+      {
+        "videoMs": 8266.666666666666,
+        "sceneMs": 4200,
+        "meanDelta": 1.7100214687892412,
+        "pixelsChanged18": 52
+      },
+      {
+        "videoMs": 8300,
+        "sceneMs": 4233.333333333336,
+        "meanDelta": 1.7297818689998785,
+        "pixelsChanged18": 58
+      },
+      {
+        "videoMs": 8333.333333333334,
+        "sceneMs": 4266.6666666666715,
+        "meanDelta": 1.7463057479645157,
+        "pixelsChanged18": 23
+      },
+      {
+        "videoMs": 8366.666666666666,
+        "sceneMs": 4300,
+        "meanDelta": 1.770600923563009,
+        "pixelsChanged18": 25
+      },
+      {
+        "videoMs": 8400,
+        "sceneMs": 4333.333333333336,
+        "meanDelta": 1.7738668124924049,
+        "pixelsChanged18": 59
+      },
+      {
+        "videoMs": 8433.333333333334,
+        "sceneMs": 4366.6666666666715,
+        "meanDelta": 1.790352209665006,
+        "pixelsChanged18": 70
+      },
+      {
+        "videoMs": 8466.666666666666,
+        "sceneMs": 4400,
+        "meanDelta": 1.7867450480009721,
+        "pixelsChanged18": 40
+      },
+      {
+        "videoMs": 8500,
+        "sceneMs": 4433.333333333336,
+        "meanDelta": 1.7778841090452464,
+        "pixelsChanged18": 94
+      },
+      {
+        "videoMs": 8533.333333333334,
+        "sceneMs": 4466.6666666666715,
+        "meanDelta": 1.7791560335399197,
+        "pixelsChanged18": 85
+      },
+      {
+        "videoMs": 8566.666666666666,
+        "sceneMs": 4500,
+        "meanDelta": 1.8141157289261554,
+        "pixelsChanged18": 136
+      },
+      {
+        "videoMs": 8600,
+        "sceneMs": 4533.333333333336,
+        "meanDelta": 1.8280653785393122,
+        "pixelsChanged18": 37
+      },
+      {
+        "videoMs": 8633.333333333334,
+        "sceneMs": 4566.6666666666715,
+        "meanDelta": 1.8360604771742213,
+        "pixelsChanged18": 99
+      },
+      {
+        "videoMs": 8666.666666666666,
+        "sceneMs": 4600,
+        "meanDelta": 1.832814841819581,
+        "pixelsChanged18": 108
+      },
+      {
+        "videoMs": 8700,
+        "sceneMs": 4633.333333333336,
+        "meanDelta": 1.841504638068619,
+        "pixelsChanged18": 101
+      },
+      {
+        "videoMs": 8733.333333333334,
+        "sceneMs": 4666.6666666666715,
+        "meanDelta": 1.8604802122574635,
+        "pixelsChanged18": 46
+      },
+      {
+        "videoMs": 8766.666666666666,
+        "sceneMs": 4700,
+        "meanDelta": 1.8705158585490338,
+        "pixelsChanged18": 139
+      },
+      {
+        "videoMs": 8800,
+        "sceneMs": 4733.333333333336,
+        "meanDelta": 1.869427228905902,
+        "pixelsChanged18": 85
+      },
+      {
+        "videoMs": 8833.333333333334,
+        "sceneMs": 4766.6666666666715,
+        "meanDelta": 1.8751681046704742,
+        "pixelsChanged18": 120
+      },
+      {
+        "videoMs": 8866.666666666666,
+        "sceneMs": 4800,
+        "meanDelta": 1.8817251994977113,
+        "pixelsChanged18": 51
+      },
+      {
+        "videoMs": 8900,
+        "sceneMs": 4833.333333333336,
+        "meanDelta": 1.9423481994572043,
+        "pixelsChanged18": 225
+      },
+      {
+        "videoMs": 8933.333333333334,
+        "sceneMs": 4866.6666666666715,
+        "meanDelta": 1.9715882853323612,
+        "pixelsChanged18": 343
+      },
+      {
+        "videoMs": 8966.666666666666,
+        "sceneMs": 4900,
+        "meanDelta": 2.016494511281241,
+        "pixelsChanged18": 487
+      },
+      {
+        "videoMs": 9000,
+        "sceneMs": 4933.333333333336,
+        "meanDelta": 2.0194940657025966,
+        "pixelsChanged18": 147
+      },
+      {
+        "videoMs": 9033.333333333334,
+        "sceneMs": 4966.6666666666715,
+        "meanDelta": 2.075300765585126,
+        "pixelsChanged18": 528
+      },
+      {
+        "videoMs": 9066.666666666666,
+        "sceneMs": 5000,
+        "meanDelta": 2.120709280187953,
+        "pixelsChanged18": 487
+      },
+      {
+        "videoMs": 9100,
+        "sceneMs": 5033.333333333336,
+        "meanDelta": 2.138553692226678,
+        "pixelsChanged18": 565
+      },
+      {
+        "videoMs": 9133.333333333334,
+        "sceneMs": 5066.6666666666715,
+        "meanDelta": 2.1195933082189007,
+        "pixelsChanged18": 238
+      },
+      {
+        "videoMs": 9166.666666666666,
+        "sceneMs": 5100,
+        "meanDelta": 2.1352341313241787,
+        "pixelsChanged18": 786
+      },
+      {
+        "videoMs": 9200,
+        "sceneMs": 5133.333333333336,
+        "meanDelta": 2.1599900757483694,
+        "pixelsChanged18": 566
+      },
+      {
+        "videoMs": 9233.333333333334,
+        "sceneMs": 5166.6666666666715,
+        "meanDelta": 2.15862903552477,
+        "pixelsChanged18": 870
+      },
+      {
+        "videoMs": 9266.666666666666,
+        "sceneMs": 5200,
+        "meanDelta": 2.1634716652489163,
+        "pixelsChanged18": 358
+      },
+      {
+        "videoMs": 9300,
+        "sceneMs": 5233.333333333336,
+        "meanDelta": 2.125829383886256,
+        "pixelsChanged18": 739
+      },
+      {
+        "videoMs": 9333.333333333334,
+        "sceneMs": 5266.6666666666715,
+        "meanDelta": 2.1262749625308865,
+        "pixelsChanged18": 681
+      },
+      {
+        "videoMs": 9366.666666666666,
+        "sceneMs": 5300,
+        "meanDelta": 2.099963543565439,
+        "pixelsChanged18": 847
+      },
+      {
+        "videoMs": 9400,
+        "sceneMs": 5333.333333333336,
+        "meanDelta": 2.0591768947219182,
+        "pixelsChanged18": 274
+      },
+      {
+        "videoMs": 9433.333333333334,
+        "sceneMs": 5366.6666666666715,
+        "meanDelta": 2.072708308016365,
+        "pixelsChanged18": 880
+      },
+      {
+        "videoMs": 9466.666666666666,
+        "sceneMs": 5400,
+        "meanDelta": 2.066745655608215,
+        "pixelsChanged18": 515
+      },
+      {
+        "videoMs": 9500,
+        "sceneMs": 5433.333333333336,
+        "meanDelta": 2.0373749341758822,
+        "pixelsChanged18": 247
+      },
+      {
+        "videoMs": 9533.333333333334,
+        "sceneMs": 5466.6666666666715,
+        "meanDelta": 2.0388858508526755,
+        "pixelsChanged18": 261
+      },
+      {
+        "videoMs": 9566.666666666666,
+        "sceneMs": 5500,
+        "meanDelta": 2.0360027544861667,
+        "pixelsChanged18": 272
+      },
+      {
+        "videoMs": 9600,
+        "sceneMs": 5533.333333333336,
+        "meanDelta": 2.0900757483695873,
+        "pixelsChanged18": 671
+      },
+      {
+        "videoMs": 9633.333333333334,
+        "sceneMs": 5566.6666666666715,
+        "meanDelta": 2.165441325393932,
+        "pixelsChanged18": 589
+      },
+      {
+        "videoMs": 9666.666666666666,
+        "sceneMs": 5600,
+        "meanDelta": 2.241919836351116,
+        "pixelsChanged18": 1162
+      },
+      {
+        "videoMs": 9700,
+        "sceneMs": 5633.333333333336,
+        "meanDelta": 2.2142453518045935,
+        "pixelsChanged18": 1223
+      },
+      {
+        "videoMs": 9733.333333333334,
+        "sceneMs": 5666.6666666666715,
+        "meanDelta": 2.050665329930733,
+        "pixelsChanged18": 285
+      },
+      {
+        "videoMs": 9766.666666666666,
+        "sceneMs": 5700,
+        "meanDelta": 2.1303763114189653,
+        "pixelsChanged18": 335
+      },
+      {
+        "videoMs": 9800,
+        "sceneMs": 5733.333333333336,
+        "meanDelta": 2.1966024628346905,
+        "pixelsChanged18": 939
+      },
+      {
+        "videoMs": 9833.333333333334,
+        "sceneMs": 5766.6666666666715,
+        "meanDelta": 2.158779924656702,
+        "pixelsChanged18": 675
+      },
+      {
+        "videoMs": 9866.666666666666,
+        "sceneMs": 5800,
+        "meanDelta": 2.1120478389435737,
+        "pixelsChanged18": 842
+      },
+      {
+        "videoMs": 9900,
+        "sceneMs": 5833.333333333336,
+        "meanDelta": 2.0009822983756633,
+        "pixelsChanged18": 96
+      },
+      {
+        "videoMs": 9933.333333333334,
+        "sceneMs": 5866.6666666666715,
+        "meanDelta": 2.047577672459189,
+        "pixelsChanged18": 566
+      },
+      {
+        "videoMs": 9966.666666666666,
+        "sceneMs": 5900,
+        "meanDelta": 2.0420666747680967,
+        "pixelsChanged18": 442
+      },
+      {
+        "videoMs": 10000,
+        "sceneMs": 5933.333333333336,
+        "meanDelta": 2.0392939603840077,
+        "pixelsChanged18": 635
+      },
+      {
+        "videoMs": 10033.333333333334,
+        "sceneMs": 5966.6666666666715,
+        "meanDelta": 1.9971746263215457,
+        "pixelsChanged18": 102
+      },
+      {
+        "videoMs": 10066.666666666666,
+        "sceneMs": 6000,
+        "meanDelta": 1.9766192733017378,
+        "pixelsChanged18": 326
+      },
+      {
+        "videoMs": 10100,
+        "sceneMs": 6033.333333333336,
+        "meanDelta": 1.9729533762709117,
+        "pixelsChanged18": 260
+      },
+      {
+        "videoMs": 10133.333333333334,
+        "sceneMs": 6066.6666666666715,
+        "meanDelta": 1.9956009235630088,
+        "pixelsChanged18": 316
+      },
+      {
+        "videoMs": 10166.666666666666,
+        "sceneMs": 6100,
+        "meanDelta": 2.0081966217037306,
+        "pixelsChanged18": 104
+      },
+      {
+        "videoMs": 10200,
+        "sceneMs": 6133.333333333336,
+        "meanDelta": 1.9988728885648317,
+        "pixelsChanged18": 359
+      },
+      {
+        "videoMs": 10233.333333333334,
+        "sceneMs": 6166.6666666666715,
+        "meanDelta": 2.0029742374529103,
+        "pixelsChanged18": 309
+      },
+      {
+        "videoMs": 10266.666666666666,
+        "sceneMs": 6200,
+        "meanDelta": 1.9989539028638554,
+        "pixelsChanged18": 274
+      },
+      {
+        "videoMs": 10300,
+        "sceneMs": 6233.333333333336,
+        "meanDelta": 2.0273666302102322,
+        "pixelsChanged18": 125
+      },
+      {
+        "videoMs": 10333.333333333334,
+        "sceneMs": 6266.6666666666715,
+        "meanDelta": 1.9964860047798436,
+        "pixelsChanged18": 212
+      },
+      {
+        "videoMs": 10366.666666666666,
+        "sceneMs": 6300,
+        "meanDelta": 2.024879491230202,
+        "pixelsChanged18": 259
+      },
+      {
+        "videoMs": 10400,
+        "sceneMs": 6333.333333333336,
+        "meanDelta": 2.0255569733057883,
+        "pixelsChanged18": 208
+      },
+      {
+        "videoMs": 10433.333333333334,
+        "sceneMs": 6366.6666666666715,
+        "meanDelta": 2.058451816745656,
+        "pixelsChanged18": 171
+      },
+      {
+        "videoMs": 10466.666666666666,
+        "sceneMs": 6400,
+        "meanDelta": 2.0579424393405437,
+        "pixelsChanged18": 358
+      },
+      {
+        "videoMs": 10500,
+        "sceneMs": 6433.333333333336,
+        "meanDelta": 2.062821525499251,
+        "pixelsChanged18": 374
+      },
+      {
+        "videoMs": 10533.333333333334,
+        "sceneMs": 6466.6666666666715,
+        "meanDelta": 2.093052011179973,
+        "pixelsChanged18": 492
+      },
+      {
+        "videoMs": 10566.666666666666,
+        "sceneMs": 6500,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 10600,
+        "sceneMs": 6533.333333333336,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 10633.333333333334,
+        "sceneMs": 6566.6666666666715,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 10666.666666666666,
+        "sceneMs": 6600,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 10700,
+        "sceneMs": 6633.333333333336,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 10733.333333333334,
+        "sceneMs": 6666.6666666666715,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 10766.666666666666,
+        "sceneMs": 6700,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 10800,
+        "sceneMs": 6733.333333333336,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 10833.333333333334,
+        "sceneMs": 6766.6666666666715,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 10866.666666666666,
+        "sceneMs": 6800,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 10900,
+        "sceneMs": 6833.333333333336,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 10933.333333333334,
+        "sceneMs": 6866.6666666666715,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 10966.666666666666,
+        "sceneMs": 6900,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 11000,
+        "sceneMs": 6933.333333333336,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 11033.333333333334,
+        "sceneMs": 6966.6666666666715,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 11066.666666666666,
+        "sceneMs": 7000,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 11100,
+        "sceneMs": 7033.333333333336,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 11133.333333333334,
+        "sceneMs": 7066.6666666666715,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 11166.666666666666,
+        "sceneMs": 7100,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 11200,
+        "sceneMs": 7133.333333333336,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 11233.333333333334,
+        "sceneMs": 7166.6666666666715,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 11266.666666666666,
+        "sceneMs": 7200,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 11300,
+        "sceneMs": 7233.333333333336,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 11333.333333333334,
+        "sceneMs": 7266.6666666666715,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 11366.666666666666,
+        "sceneMs": 7300,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 11400,
+        "sceneMs": 7333.333333333336,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 11433.333333333334,
+        "sceneMs": 7366.6666666666715,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 11466.666666666666,
+        "sceneMs": 7400,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 11500,
+        "sceneMs": 7433.333333333336,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 11533.333333333334,
+        "sceneMs": 7466.6666666666715,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 11566.666666666666,
+        "sceneMs": 7500,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 11600,
+        "sceneMs": 7533.333333333336,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 11633.333333333334,
+        "sceneMs": 7566.6666666666715,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 11666.666666666666,
+        "sceneMs": 7600,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 11700,
+        "sceneMs": 7633.333333333336,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 11733.333333333334,
+        "sceneMs": 7666.6666666666715,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 11766.666666666666,
+        "sceneMs": 7700,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 11800,
+        "sceneMs": 7733.333333333336,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 11833.333333333334,
+        "sceneMs": 7766.6666666666715,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 11866.666666666666,
+        "sceneMs": 7800,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 11900,
+        "sceneMs": 7833.333333333336,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 11933.333333333334,
+        "sceneMs": 7866.6666666666715,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 11966.666666666666,
+        "sceneMs": 7900,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 12000,
+        "sceneMs": 7933.333333333336,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 12033.333333333334,
+        "sceneMs": 7966.6666666666715,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 12066.666666666666,
+        "sceneMs": 8000,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 12100,
+        "sceneMs": 8033.333333333336,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 12133.333333333334,
+        "sceneMs": 8066.6666666666715,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 12166.666666666666,
+        "sceneMs": 8100,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 12200,
+        "sceneMs": 8133.333333333336,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 12233.333333333334,
+        "sceneMs": 8166.6666666666715,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 12266.666666666666,
+        "sceneMs": 8200,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 12300,
+        "sceneMs": 8233.333333333336,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 12333.333333333334,
+        "sceneMs": 8266.666666666672,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 12366.666666666666,
+        "sceneMs": 8300,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 12400,
+        "sceneMs": 8333.333333333336,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 12433.333333333334,
+        "sceneMs": 8366.666666666672,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 12466.666666666666,
+        "sceneMs": 8400,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 12500,
+        "sceneMs": 8433.333333333336,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 12533.333333333334,
+        "sceneMs": 8466.666666666672,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 12566.666666666666,
+        "sceneMs": 8500,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 12600,
+        "sceneMs": 8533.333333333336,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 12633.333333333334,
+        "sceneMs": 8566.666666666672,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 12666.666666666666,
+        "sceneMs": null,
+        "meanDelta": 0.2638888888888889,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 12700,
+        "sceneMs": null,
+        "meanDelta": 0.5021235873131608,
+        "pixelsChanged18": 522
+      },
+      {
+        "videoMs": 12733.333333333334,
+        "sceneMs": null,
+        "meanDelta": 0.6212581520638393,
+        "pixelsChanged18": 1912
+      },
+      {
+        "videoMs": 12766.666666666666,
+        "sceneMs": null,
+        "meanDelta": 0.46970166484384496,
+        "pixelsChanged18": 757
+      },
+      {
+        "videoMs": 12800,
+        "sceneMs": null,
+        "meanDelta": 0.6140873739214971,
+        "pixelsChanged18": 1829
+      },
+      {
+        "videoMs": 12833.333333333334,
+        "sceneMs": null,
+        "meanDelta": 0.5393486450358488,
+        "pixelsChanged18": 1647
+      },
+      {
+        "videoMs": 12866.666666666666,
+        "sceneMs": null,
+        "meanDelta": 0.38631060882245716,
+        "pixelsChanged18": 3
+      },
+      {
+        "videoMs": 12900,
+        "sceneMs": null,
+        "meanDelta": 0.38111151618260625,
+        "pixelsChanged18": 7
+      },
+      {
+        "videoMs": 12933.333333333334,
+        "sceneMs": null,
+        "meanDelta": 0.38212419492040345,
+        "pixelsChanged18": 9
+      },
+      {
+        "videoMs": 12966.666666666666,
+        "sceneMs": null,
+        "meanDelta": 0.3816401344837364,
+        "pixelsChanged18": 4
+      },
+      {
+        "videoMs": 13000,
+        "sceneMs": null,
+        "meanDelta": 0.3829312998744278,
+        "pixelsChanged18": 5
+      },
+      {
+        "videoMs": 13033.333333333334,
+        "sceneMs": null,
+        "meanDelta": 0.38164114716247416,
+        "pixelsChanged18": 4
+      },
+      {
+        "videoMs": 13066.666666666666,
+        "sceneMs": null,
+        "meanDelta": 0.3812462024547333,
+        "pixelsChanged18": 3
+      },
+      {
+        "videoMs": 13100,
+        "sceneMs": null,
+        "meanDelta": 0.38136772390326895,
+        "pixelsChanged18": 3
+      },
+      {
+        "videoMs": 13133.333333333334,
+        "sceneMs": null,
+        "meanDelta": 0.38070543200874957,
+        "pixelsChanged18": 3
+      },
+      {
+        "videoMs": 13166.666666666666,
+        "sceneMs": null,
+        "meanDelta": 0.3803256774820756,
+        "pixelsChanged18": 2
+      },
+      {
+        "videoMs": 13200,
+        "sceneMs": null,
+        "meanDelta": 0.38030542390731964,
+        "pixelsChanged18": 1
+      },
+      {
+        "videoMs": 13233.333333333334,
+        "sceneMs": null,
+        "meanDelta": 0.3802983351561551,
+        "pixelsChanged18": 1
+      },
+      {
+        "videoMs": 13266.666666666666,
+        "sceneMs": null,
+        "meanDelta": 0.38021630817839347,
+        "pixelsChanged18": 1
+      },
+      {
+        "videoMs": 13300,
+        "sceneMs": null,
+        "meanDelta": 0.3802122574634423,
+        "pixelsChanged18": 1
+      },
+      {
+        "videoMs": 13333.333333333334,
+        "sceneMs": null,
+        "meanDelta": 0.3802122574634423,
+        "pixelsChanged18": 1
+      },
+      {
+        "videoMs": 13366.666666666666,
+        "sceneMs": null,
+        "meanDelta": 0.38024466318305183,
+        "pixelsChanged18": 1
+      },
+      {
+        "videoMs": 13400,
+        "sceneMs": null,
+        "meanDelta": 0.380108964232187,
+        "pixelsChanged18": 2
+      },
+      {
+        "videoMs": 13433.333333333334,
+        "sceneMs": null,
+        "meanDelta": 0.3801383319155831,
+        "pixelsChanged18": 2
+      },
+      {
+        "videoMs": 13466.666666666666,
+        "sceneMs": null,
+        "meanDelta": 2.0672226272937175,
+        "pixelsChanged18": 31947
+      },
+      {
+        "videoMs": 13500,
+        "sceneMs": null,
+        "meanDelta": 0.5900200510390083,
+        "pixelsChanged18": 536
+      },
+      {
+        "videoMs": 13533.333333333334,
+        "sceneMs": null,
+        "meanDelta": 0.7308016364888403,
+        "pixelsChanged18": 2011
+      },
+      {
+        "videoMs": 13566.666666666666,
+        "sceneMs": null,
+        "meanDelta": 0.6601855227447645,
+        "pixelsChanged18": 1542
+      },
+      {
+        "videoMs": 13600,
+        "sceneMs": null,
+        "meanDelta": 0.6514764855997084,
+        "pixelsChanged18": 1512
+      },
+      {
+        "videoMs": 13633.333333333334,
+        "sceneMs": null,
+        "meanDelta": 0.6243589743589744,
+        "pixelsChanged18": 1211
+      },
+      {
+        "videoMs": 13666.666666666666,
+        "sceneMs": null,
+        "meanDelta": 0.6140134483736379,
+        "pixelsChanged18": 991
+      },
+      {
+        "videoMs": 13700,
+        "sceneMs": null,
+        "meanDelta": 0.6150230890752217,
+        "pixelsChanged18": 1116
+      },
+      {
+        "videoMs": 13733.333333333334,
+        "sceneMs": null,
+        "meanDelta": 0.5176408636124276,
+        "pixelsChanged18": 4
+      },
+      {
+        "videoMs": 13766.666666666666,
+        "sceneMs": null,
+        "meanDelta": 0.5182656863936485,
+        "pixelsChanged18": 4
+      },
+      {
+        "videoMs": 13800,
+        "sceneMs": null,
+        "meanDelta": 0.518642402884109,
+        "pixelsChanged18": 4
+      },
+      {
+        "videoMs": 13833.333333333334,
+        "sceneMs": null,
+        "meanDelta": 0.5180874549357962,
+        "pixelsChanged18": 4
+      },
+      {
+        "videoMs": 13866.666666666666,
+        "sceneMs": null,
+        "meanDelta": 0.517574026815733,
+        "pixelsChanged18": 3
+      },
+      {
+        "videoMs": 13900,
+        "sceneMs": null,
+        "meanDelta": 0.5174474419735083,
+        "pixelsChanged18": 4
+      },
+      {
+        "videoMs": 13933.333333333334,
+        "sceneMs": null,
+        "meanDelta": 0.5175395957386478,
+        "pixelsChanged18": 4
+      },
+      {
+        "videoMs": 13966.666666666666,
+        "sceneMs": null,
+        "meanDelta": 0.5174565560821485,
+        "pixelsChanged18": 4
+      },
+      {
+        "videoMs": 14000,
+        "sceneMs": null,
+        "meanDelta": 0.5171213594199376,
+        "pixelsChanged18": 4
+      },
+      {
+        "videoMs": 14033.333333333334,
+        "sceneMs": null,
+        "meanDelta": 0.5173380726698262,
+        "pixelsChanged18": 3
+      },
+      {
+        "videoMs": 14066.666666666666,
+        "sceneMs": null,
+        "meanDelta": 0.5172226272937174,
+        "pixelsChanged18": 3
+      },
+      {
+        "videoMs": 14100,
+        "sceneMs": null,
+        "meanDelta": 0.5173471867784664,
+        "pixelsChanged18": 3
+      },
+      {
+        "videoMs": 14133.333333333334,
+        "sceneMs": null,
+        "meanDelta": 0.517104143881395,
+        "pixelsChanged18": 3
+      },
+      {
+        "videoMs": 14166.666666666666,
+        "sceneMs": null,
+        "meanDelta": 0.5171375622797424,
+        "pixelsChanged18": 3
+      },
+      {
+        "videoMs": 14200,
+        "sceneMs": null,
+        "meanDelta": 0.5172023737189614,
+        "pixelsChanged18": 3
+      },
+      {
+        "videoMs": 14233.333333333334,
+        "sceneMs": null,
+        "meanDelta": 0.518098594401912,
+        "pixelsChanged18": 3
+      },
+      {
+        "videoMs": 14266.666666666666,
+        "sceneMs": null,
+        "meanDelta": 0.6075900271397902,
+        "pixelsChanged18": 6
+      },
+      {
+        "videoMs": 14300,
+        "sceneMs": null,
+        "meanDelta": 0.6559049297200956,
+        "pixelsChanged18": 66
+      },
+      {
+        "videoMs": 14333.333333333334,
+        "sceneMs": null,
+        "meanDelta": 0.579674525053672,
+        "pixelsChanged18": 29
+      },
+      {
+        "videoMs": 14366.666666666666,
+        "sceneMs": null,
+        "meanDelta": 0.5842903147405517,
+        "pixelsChanged18": 12
+      },
+      {
+        "videoMs": 14400,
+        "sceneMs": null,
+        "meanDelta": 0.6069581156074048,
+        "pixelsChanged18": 14
+      },
+      {
+        "videoMs": 14433.333333333334,
+        "sceneMs": null,
+        "meanDelta": 0.6110351602057763,
+        "pixelsChanged18": 11
+      },
+      {
+        "videoMs": 14466.666666666666,
+        "sceneMs": null,
+        "meanDelta": 0.6095738647871349,
+        "pixelsChanged18": 14
+      },
+      {
+        "videoMs": 14500,
+        "sceneMs": null,
+        "meanDelta": 0.6191335520719407,
+        "pixelsChanged18": 32
+      },
+      {
+        "videoMs": 14533.333333333334,
+        "sceneMs": null,
+        "meanDelta": 0.6070371045489529,
+        "pixelsChanged18": 6
+      },
+      {
+        "videoMs": 14566.666666666666,
+        "sceneMs": null,
+        "meanDelta": 0.6067970996880949,
+        "pixelsChanged18": 7
+      },
+      {
+        "videoMs": 14600,
+        "sceneMs": null,
+        "meanDelta": 0.607780410742496,
+        "pixelsChanged18": 8
+      },
+      {
+        "videoMs": 14633.333333333334,
+        "sceneMs": null,
+        "meanDelta": 0.6069479888200268,
+        "pixelsChanged18": 8
+      },
+      {
+        "videoMs": 14666.666666666666,
+        "sceneMs": null,
+        "meanDelta": 0.6068274800502289,
+        "pixelsChanged18": 6
+      },
+      {
+        "videoMs": 14700,
+        "sceneMs": null,
+        "meanDelta": 0.6071687527848665,
+        "pixelsChanged18": 5
+      },
+      {
+        "videoMs": 14733.333333333334,
+        "sceneMs": null,
+        "meanDelta": 0.607066472232349,
+        "pixelsChanged18": 5
+      },
+      {
+        "videoMs": 14766.666666666666,
+        "sceneMs": null,
+        "meanDelta": 0.6064598776684085,
+        "pixelsChanged18": 4
+      },
+      {
+        "videoMs": 14800,
+        "sceneMs": null,
+        "meanDelta": 0.6063363308623972,
+        "pixelsChanged18": 3
+      },
+      {
+        "videoMs": 14833.333333333334,
+        "sceneMs": null,
+        "meanDelta": 0.606502410175396,
+        "pixelsChanged18": 3
+      },
+      {
+        "videoMs": 14866.666666666666,
+        "sceneMs": null,
+        "meanDelta": 0.6074198971118402,
+        "pixelsChanged18": 2
+      },
+      {
+        "videoMs": 14900,
+        "sceneMs": null,
+        "meanDelta": 0.6071130554542877,
+        "pixelsChanged18": 2
+      },
+      {
+        "videoMs": 14933.333333333334,
+        "sceneMs": null,
+        "meanDelta": 0.6071009033094341,
+        "pixelsChanged18": 2
+      },
+      {
+        "videoMs": 14966.666666666666,
+        "sceneMs": null,
+        "meanDelta": 0.6071252075991412,
+        "pixelsChanged18": 2
+      },
+      {
+        "videoMs": 15000,
+        "sceneMs": null,
+        "meanDelta": 0.6069459634625511,
+        "pixelsChanged18": 2
+      },
+      {
+        "videoMs": 15033.333333333334,
+        "sceneMs": null,
+        "meanDelta": 0.6068973548831369,
+        "pixelsChanged18": 2
+      },
+      {
+        "videoMs": 15066.666666666666,
+        "sceneMs": null,
+        "meanDelta": 0.6068973548831369,
+        "pixelsChanged18": 2
+      },
+      {
+        "videoMs": 15100,
+        "sceneMs": null,
+        "meanDelta": 0.6068973548831369,
+        "pixelsChanged18": 2
+      },
+      {
+        "videoMs": 15133.333333333334,
+        "sceneMs": null,
+        "meanDelta": 0.6068143152266375,
+        "pixelsChanged18": 2
+      },
+      {
+        "videoMs": 15166.666666666666,
+        "sceneMs": null,
+        "meanDelta": 0.6068811520233321,
+        "pixelsChanged18": 2
+      },
+      {
+        "videoMs": 15200,
+        "sceneMs": null,
+        "meanDelta": 0.6068811520233321,
+        "pixelsChanged18": 2
+      },
+      {
+        "videoMs": 15233.333333333334,
+        "sceneMs": null,
+        "meanDelta": 0.6068811520233321,
+        "pixelsChanged18": 2
+      },
+      {
+        "videoMs": 15266.666666666666,
+        "sceneMs": null,
+        "meanDelta": 0.6070290031190505,
+        "pixelsChanged18": 2
+      },
+      {
+        "videoMs": 15300,
+        "sceneMs": null,
+        "meanDelta": 0.6068396321950824,
+        "pixelsChanged18": 2
+      },
+      {
+        "videoMs": 15333.333333333334,
+        "sceneMs": null,
+        "meanDelta": 0.6068396321950824,
+        "pixelsChanged18": 2
+      },
+      {
+        "videoMs": 15366.666666666666,
+        "sceneMs": null,
+        "meanDelta": 0.6068396321950824,
+        "pixelsChanged18": 2
+      },
+      {
+        "videoMs": 15400,
+        "sceneMs": null,
+        "meanDelta": 0.6065277271438408,
+        "pixelsChanged18": 2
+      },
+      {
+        "videoMs": 15433.333333333334,
+        "sceneMs": null,
+        "meanDelta": 0.6065277271438408,
+        "pixelsChanged18": 2
+      },
+      {
+        "videoMs": 15466.666666666666,
+        "sceneMs": null,
+        "meanDelta": 0.6065277271438408,
+        "pixelsChanged18": 2
+      },
+      {
+        "videoMs": 15500,
+        "sceneMs": null,
+        "meanDelta": 0.6065277271438408,
+        "pixelsChanged18": 2
+      },
+      {
+        "videoMs": 15533.333333333334,
+        "sceneMs": null,
+        "meanDelta": 0.6071900190383602,
+        "pixelsChanged18": 2
+      },
+      {
+        "videoMs": 15566.666666666666,
+        "sceneMs": null,
+        "meanDelta": 0.6070462186575931,
+        "pixelsChanged18": 2
+      },
+      {
+        "videoMs": 15600,
+        "sceneMs": null,
+        "meanDelta": 0.6070462186575931,
+        "pixelsChanged18": 2
+      },
+      {
+        "videoMs": 15633.333333333334,
+        "sceneMs": null,
+        "meanDelta": 0.6070462186575931,
+        "pixelsChanged18": 2
+      },
+      {
+        "videoMs": 15666.666666666666,
+        "sceneMs": null,
+        "meanDelta": 0.6070401425851663,
+        "pixelsChanged18": 2
+      },
+      {
+        "videoMs": 15700,
+        "sceneMs": null,
+        "meanDelta": 0.6070401425851663,
+        "pixelsChanged18": 2
+      },
+      {
+        "videoMs": 15733.333333333334,
+        "sceneMs": null,
+        "meanDelta": 0.6070401425851663,
+        "pixelsChanged18": 2
+      }
+    ]
+  },
+  "vertical": {
+    "v8Source": {
+      "injectedSha256": "a47bb6f6c6bf24ca9f87bf25482ca7009d902570bdb9e70a36237858c348011d",
+      "sourceName": "sealed.jsx",
+      "repoHead": "12feead416a4938b016a17fa408e45cfe2f33b62",
+      "file": "monster-hero/src/parts/39-beat-quest-combo-s-d43.jsx",
+      "stageFiles": {
+        "images/fx/battle/bq-scene-d43-backstage.webp": "cbc7c382da0484dc596cc7ad465802d7551dd8429730469dfb0dcad7e27d4da7",
+        "images/fx/battle/bq-scene-d43-props.webp": "149624788168f5d622a5b368763d51218db8beff049a13a1e1c055927bcdfefc"
+      }
+    },
+    "v9Source": {
+      "injectedSha256": "660e2cd960191f1ab4b88d66fbf5d2aca22db374a2a09dde7ef349367b61a495",
+      "sourceName": "sealed.jsx",
+      "repoHead": "12feead416a4938b016a17fa408e45cfe2f33b62",
+      "file": "monster-hero/src/parts/39-beat-quest-combo-s-d43.jsx",
+      "stageFiles": {
+        "images/fx/battle/bq-scene-d43-backstage.webp": "cbc7c382da0484dc596cc7ad465802d7551dd8429730469dfb0dcad7e27d4da7",
+        "images/fx/battle/bq-scene-d43-props.webp": "149624788168f5d622a5b368763d51218db8beff049a13a1e1c055927bcdfefc"
+      }
+    },
+    "manifestUnchangedFrameCount": 473,
+    "changedStageMetadata": [],
+    "v8RawSamplesRemaining": 68,
+    "exactRawEqualSamples": 68,
+    "changedRawSamples": [],
+    "decodedOutsideCue": {
+      "count": 473,
+      "meanFrameDeltaMax": 3.6524891643375055,
+      "changedPixels18Max": 43482
+    },
+    "decodedInsideCue": {
+      "count": 0,
+      "meanFrameDeltaMax": 0,
+      "changedPixels18Max": 0
+    },
+    "decodedFrameComparisons": [
+      {
+        "videoMs": 0,
+        "sceneMs": null,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 33.333333333333336,
+        "sceneMs": null,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 66.66666666666667,
+        "sceneMs": null,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 100,
+        "sceneMs": null,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 133.33333333333334,
+        "sceneMs": null,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 166.66666666666666,
+        "sceneMs": null,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 200,
+        "sceneMs": null,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 233.33333333333334,
+        "sceneMs": null,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 266.6666666666667,
+        "sceneMs": null,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 300,
+        "sceneMs": null,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 333.3333333333333,
+        "sceneMs": null,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 366.6666666666667,
+        "sceneMs": null,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 400,
+        "sceneMs": null,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 433.3333333333333,
+        "sceneMs": null,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 466.6666666666667,
+        "sceneMs": null,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 500,
+        "sceneMs": null,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 533.3333333333334,
+        "sceneMs": null,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 566.6666666666666,
+        "sceneMs": null,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 600,
+        "sceneMs": null,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 633.3333333333334,
+        "sceneMs": null,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 666.6666666666666,
+        "sceneMs": null,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 700,
+        "sceneMs": null,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 733.3333333333334,
+        "sceneMs": null,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 766.6666666666666,
+        "sceneMs": null,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 800,
+        "sceneMs": null,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 833.3333333333334,
+        "sceneMs": null,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 866.6666666666666,
+        "sceneMs": null,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 900,
+        "sceneMs": null,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 933.3333333333334,
+        "sceneMs": null,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 966.6666666666666,
+        "sceneMs": null,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 1000,
+        "sceneMs": null,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 1033.3333333333333,
+        "sceneMs": null,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 1066.6666666666667,
+        "sceneMs": null,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 1100,
+        "sceneMs": null,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 1133.3333333333333,
+        "sceneMs": null,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 1166.6666666666667,
+        "sceneMs": null,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 1200,
+        "sceneMs": null,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 1233.3333333333333,
+        "sceneMs": null,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 1266.6666666666667,
+        "sceneMs": null,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 1300,
+        "sceneMs": null,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 1333.3333333333333,
+        "sceneMs": null,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 1366.6666666666667,
+        "sceneMs": null,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 1400,
+        "sceneMs": null,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 1433.3333333333333,
+        "sceneMs": null,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 1466.6666666666667,
+        "sceneMs": null,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 1500,
+        "sceneMs": null,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 1533.3333333333333,
+        "sceneMs": null,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 1566.6666666666667,
+        "sceneMs": null,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 1600,
+        "sceneMs": null,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 1633.3333333333333,
+        "sceneMs": null,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 1666.6666666666667,
+        "sceneMs": null,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 1700,
+        "sceneMs": null,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 1733.3333333333333,
+        "sceneMs": null,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 1766.6666666666667,
+        "sceneMs": null,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 1800,
+        "sceneMs": null,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 1833.3333333333333,
+        "sceneMs": null,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 1866.6666666666667,
+        "sceneMs": null,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 1900,
+        "sceneMs": null,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 1933.3333333333333,
+        "sceneMs": null,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 1966.6666666666667,
+        "sceneMs": null,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 2000,
+        "sceneMs": null,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 2033.3333333333333,
+        "sceneMs": null,
+        "meanDelta": 0.009390569935593632,
+        "pixelsChanged18": 18
+      },
+      {
+        "videoMs": 2066.6666666666665,
+        "sceneMs": null,
+        "meanDelta": 0.00223396929558067,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 2100,
+        "sceneMs": null,
+        "meanDelta": 0.005418843925952931,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 2133.3333333333335,
+        "sceneMs": null,
+        "meanDelta": 0.002508405233523717,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 2166.6666666666665,
+        "sceneMs": null,
+        "meanDelta": 0.00941689958277636,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 2200,
+        "sceneMs": null,
+        "meanDelta": 0.027387896463725848,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 2233.3333333333335,
+        "sceneMs": null,
+        "meanDelta": 0.05714647385263499,
+        "pixelsChanged18": 5
+      },
+      {
+        "videoMs": 2266.6666666666665,
+        "sceneMs": null,
+        "meanDelta": 0.07406732288248875,
+        "pixelsChanged18": 2
+      },
+      {
+        "videoMs": 2300,
+        "sceneMs": null,
+        "meanDelta": 0.10847004496293595,
+        "pixelsChanged18": 4
+      },
+      {
+        "videoMs": 2333.3333333333335,
+        "sceneMs": null,
+        "meanDelta": 0.10880625430388463,
+        "pixelsChanged18": 15
+      },
+      {
+        "videoMs": 2366.6666666666665,
+        "sceneMs": null,
+        "meanDelta": 0.12367339085348564,
+        "pixelsChanged18": 12
+      },
+      {
+        "videoMs": 2400,
+        "sceneMs": null,
+        "meanDelta": 0.1008779924656702,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 2433.3333333333335,
+        "sceneMs": null,
+        "meanDelta": 0.13070036861506057,
+        "pixelsChanged18": 2
+      },
+      {
+        "videoMs": 2466.6666666666665,
+        "sceneMs": null,
+        "meanDelta": 0.16938064568396322,
+        "pixelsChanged18": 9
+      },
+      {
+        "videoMs": 2500,
+        "sceneMs": null,
+        "meanDelta": 3.6524891643375055,
+        "pixelsChanged18": 43482
+      },
+      {
+        "videoMs": 2533.3333333333335,
+        "sceneMs": null,
+        "meanDelta": 0.12877627901324584,
+        "pixelsChanged18": 10
+      },
+      {
+        "videoMs": 2566.6666666666665,
+        "sceneMs": null,
+        "meanDelta": 0.1199335682748005,
+        "pixelsChanged18": 17
+      },
+      {
+        "videoMs": 2600,
+        "sceneMs": null,
+        "meanDelta": 0.1241584639688905,
+        "pixelsChanged18": 43
+      },
+      {
+        "videoMs": 2633.3333333333335,
+        "sceneMs": null,
+        "meanDelta": 0.10580264916757808,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 2666.6666666666665,
+        "sceneMs": null,
+        "meanDelta": 0.1385506541904646,
+        "pixelsChanged18": 42
+      },
+      {
+        "videoMs": 2700,
+        "sceneMs": null,
+        "meanDelta": 0.13136266050957995,
+        "pixelsChanged18": 34
+      },
+      {
+        "videoMs": 2733.3333333333335,
+        "sceneMs": null,
+        "meanDelta": 0.14321302709928302,
+        "pixelsChanged18": 12
+      },
+      {
+        "videoMs": 2766.6666666666665,
+        "sceneMs": null,
+        "meanDelta": 0.1238718758860939,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 2800,
+        "sceneMs": null,
+        "meanDelta": 0.1477407137359744,
+        "pixelsChanged18": 11
+      },
+      {
+        "videoMs": 2833.3333333333335,
+        "sceneMs": null,
+        "meanDelta": 0.1421962976465346,
+        "pixelsChanged18": 8
+      },
+      {
+        "videoMs": 2866.6666666666665,
+        "sceneMs": null,
+        "meanDelta": 0.1562249362012395,
+        "pixelsChanged18": 14
+      },
+      {
+        "videoMs": 2900,
+        "sceneMs": null,
+        "meanDelta": 0.13565034228541337,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 2933.3333333333335,
+        "sceneMs": null,
+        "meanDelta": 0.15620670798395916,
+        "pixelsChanged18": 10
+      },
+      {
+        "videoMs": 2966.6666666666665,
+        "sceneMs": null,
+        "meanDelta": 0.16084477660307045,
+        "pixelsChanged18": 7
+      },
+      {
+        "videoMs": 3000,
+        "sceneMs": null,
+        "meanDelta": 0.162245311297444,
+        "pixelsChanged18": 53
+      },
+      {
+        "videoMs": 3033.3333333333335,
+        "sceneMs": null,
+        "meanDelta": 0.1481012273666302,
+        "pixelsChanged18": 5
+      },
+      {
+        "videoMs": 3066.6666666666665,
+        "sceneMs": null,
+        "meanDelta": 0.17333009276137237,
+        "pixelsChanged18": 49
+      },
+      {
+        "videoMs": 3100,
+        "sceneMs": null,
+        "meanDelta": 0.1636974926074452,
+        "pixelsChanged18": 17
+      },
+      {
+        "videoMs": 3133.3333333333335,
+        "sceneMs": null,
+        "meanDelta": 0.1708389030663912,
+        "pixelsChanged18": 58
+      },
+      {
+        "videoMs": 3166.6666666666665,
+        "sceneMs": null,
+        "meanDelta": 0.15297221209543485,
+        "pixelsChanged18": 4
+      },
+      {
+        "videoMs": 3200,
+        "sceneMs": null,
+        "meanDelta": 0.17749118969498118,
+        "pixelsChanged18": 6
+      },
+      {
+        "videoMs": 3233.3333333333335,
+        "sceneMs": null,
+        "meanDelta": 0.17651699274922023,
+        "pixelsChanged18": 13
+      },
+      {
+        "videoMs": 3266.6666666666665,
+        "sceneMs": null,
+        "meanDelta": 0.18083606756592538,
+        "pixelsChanged18": 28
+      },
+      {
+        "videoMs": 3300,
+        "sceneMs": null,
+        "meanDelta": 0.1660337424555434,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 3333.3333333333335,
+        "sceneMs": null,
+        "meanDelta": 0.1881172276906874,
+        "pixelsChanged18": 42
+      },
+      {
+        "videoMs": 3366.6666666666665,
+        "sceneMs": null,
+        "meanDelta": 0.19520395349779235,
+        "pixelsChanged18": 30
+      },
+      {
+        "videoMs": 3400,
+        "sceneMs": null,
+        "meanDelta": 0.17618280876574716,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 3433.3333333333335,
+        "sceneMs": null,
+        "meanDelta": 0.20324158463968892,
+        "pixelsChanged18": 12
+      },
+      {
+        "videoMs": 3466.6666666666665,
+        "sceneMs": null,
+        "meanDelta": 0.19655790497022724,
+        "pixelsChanged18": 8
+      },
+      {
+        "videoMs": 3500,
+        "sceneMs": null,
+        "meanDelta": 0.20891056021387774,
+        "pixelsChanged18": 12
+      },
+      {
+        "videoMs": 3533.3333333333335,
+        "sceneMs": null,
+        "meanDelta": 0.1824006562158221,
+        "pixelsChanged18": 1
+      },
+      {
+        "videoMs": 3566.6666666666665,
+        "sceneMs": null,
+        "meanDelta": 0.20081520638392678,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 3600,
+        "sceneMs": null,
+        "meanDelta": 0.21453396524486573,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 3633.3333333333335,
+        "sceneMs": null,
+        "meanDelta": 0.2266071211568842,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 3666.6666666666665,
+        "sceneMs": null,
+        "meanDelta": 0.25903309434115124,
+        "pixelsChanged18": 23
+      },
+      {
+        "videoMs": 3700,
+        "sceneMs": null,
+        "meanDelta": 0.25262587596710817,
+        "pixelsChanged18": 18
+      },
+      {
+        "videoMs": 3733.3333333333335,
+        "sceneMs": null,
+        "meanDelta": 0.2627708915623608,
+        "pixelsChanged18": 27
+      },
+      {
+        "videoMs": 3766.6666666666665,
+        "sceneMs": null,
+        "meanDelta": 0.2339682829019322,
+        "pixelsChanged18": 3
+      },
+      {
+        "videoMs": 3800,
+        "sceneMs": null,
+        "meanDelta": 0.2673411107060396,
+        "pixelsChanged18": 38
+      },
+      {
+        "videoMs": 3833.3333333333335,
+        "sceneMs": null,
+        "meanDelta": 0.27793271762466076,
+        "pixelsChanged18": 53
+      },
+      {
+        "videoMs": 3866.6666666666665,
+        "sceneMs": null,
+        "meanDelta": 0.25486895937132903,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 3900,
+        "sceneMs": null,
+        "meanDelta": 0.27123486045286993,
+        "pixelsChanged18": 4
+      },
+      {
+        "videoMs": 3933.3333333333335,
+        "sceneMs": null,
+        "meanDelta": 0.2908190545631304,
+        "pixelsChanged18": 4
+      },
+      {
+        "videoMs": 3966.6666666666665,
+        "sceneMs": null,
+        "meanDelta": 0.33070138129379834,
+        "pixelsChanged18": 77
+      },
+      {
+        "videoMs": 4000,
+        "sceneMs": null,
+        "meanDelta": 0.3349860250334184,
+        "pixelsChanged18": 48
+      },
+      {
+        "videoMs": 4033.3333333333335,
+        "sceneMs": null,
+        "meanDelta": 0.3166828695264714,
+        "pixelsChanged18": 49
+      },
+      {
+        "videoMs": 4066.6666666666665,
+        "sceneMs": 0,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 4100,
+        "sceneMs": 33.33333333333576,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 4133.333333333333,
+        "sceneMs": 66.66666666667152,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 4166.666666666667,
+        "sceneMs": 100,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 4200,
+        "sceneMs": 133.33333333333576,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 4233.333333333333,
+        "sceneMs": 166.66666666667152,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 4266.666666666667,
+        "sceneMs": 200,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 4300,
+        "sceneMs": 233.33333333333576,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 4333.333333333333,
+        "sceneMs": 266.6666666666715,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 4366.666666666667,
+        "sceneMs": 300,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 4400,
+        "sceneMs": 333.33333333333576,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 4433.333333333333,
+        "sceneMs": 366.6666666666715,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 4466.666666666667,
+        "sceneMs": 400,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 4500,
+        "sceneMs": 433.33333333333576,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 4533.333333333333,
+        "sceneMs": 466.6666666666715,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 4566.666666666667,
+        "sceneMs": 500,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 4600,
+        "sceneMs": 533.3333333333358,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 4633.333333333333,
+        "sceneMs": 566.6666666666715,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 4666.666666666667,
+        "sceneMs": 600,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 4700,
+        "sceneMs": 633.3333333333358,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 4733.333333333333,
+        "sceneMs": 666.6666666666715,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 4766.666666666667,
+        "sceneMs": 700,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 4800,
+        "sceneMs": 733.3333333333358,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 4833.333333333333,
+        "sceneMs": 766.6666666666715,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 4866.666666666667,
+        "sceneMs": 800,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 4900,
+        "sceneMs": 833.3333333333358,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 4933.333333333333,
+        "sceneMs": 866.6666666666715,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 4966.666666666667,
+        "sceneMs": 900,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 5000,
+        "sceneMs": 933.3333333333358,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 5033.333333333333,
+        "sceneMs": 966.6666666666715,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 5066.666666666667,
+        "sceneMs": 1000,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 5100,
+        "sceneMs": 1033.3333333333358,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 5133.333333333333,
+        "sceneMs": 1066.6666666666715,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 5166.666666666667,
+        "sceneMs": 1100,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 5200,
+        "sceneMs": 1133.3333333333358,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 5233.333333333333,
+        "sceneMs": 1166.6666666666715,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 5266.666666666667,
+        "sceneMs": 1200,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 5300,
+        "sceneMs": 1233.3333333333358,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 5333.333333333333,
+        "sceneMs": 1266.6666666666715,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 5366.666666666667,
+        "sceneMs": 1300,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 5400,
+        "sceneMs": 1333.3333333333358,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 5433.333333333333,
+        "sceneMs": 1366.6666666666715,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 5466.666666666667,
+        "sceneMs": 1400,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 5500,
+        "sceneMs": 1433.3333333333358,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 5533.333333333333,
+        "sceneMs": 1466.6666666666715,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 5566.666666666667,
+        "sceneMs": 1500,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 5600,
+        "sceneMs": 1533.3333333333358,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 5633.333333333333,
+        "sceneMs": 1566.6666666666715,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 5666.666666666667,
+        "sceneMs": 1600,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 5700,
+        "sceneMs": 1633.3333333333358,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 5733.333333333333,
+        "sceneMs": 1666.6666666666715,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 5766.666666666667,
+        "sceneMs": 1700,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 5800,
+        "sceneMs": 1733.3333333333358,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 5833.333333333333,
+        "sceneMs": 1766.6666666666715,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 5866.666666666667,
+        "sceneMs": 1800,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 5900,
+        "sceneMs": 1833.3333333333358,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 5933.333333333333,
+        "sceneMs": 1866.6666666666715,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 5966.666666666667,
+        "sceneMs": 1900,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 6000,
+        "sceneMs": 1933.3333333333358,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 6033.333333333333,
+        "sceneMs": 1966.6666666666715,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 6066.666666666667,
+        "sceneMs": 2000,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 6100,
+        "sceneMs": 2033.3333333333358,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 6133.333333333333,
+        "sceneMs": 2066.6666666666715,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 6166.666666666667,
+        "sceneMs": 2100,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 6200,
+        "sceneMs": 2133.3333333333358,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 6233.333333333333,
+        "sceneMs": 2166.6666666666715,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 6266.666666666667,
+        "sceneMs": 2200,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 6300,
+        "sceneMs": 2233.3333333333358,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 6333.333333333333,
+        "sceneMs": 2266.6666666666715,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 6366.666666666667,
+        "sceneMs": 2300,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 6400,
+        "sceneMs": 2333.3333333333358,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 6433.333333333333,
+        "sceneMs": 2366.6666666666715,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 6466.666666666667,
+        "sceneMs": 2400,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 6500,
+        "sceneMs": 2433.3333333333358,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 6533.333333333333,
+        "sceneMs": 2466.6666666666715,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 6566.666666666667,
+        "sceneMs": 2500,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 6600,
+        "sceneMs": 2533.3333333333358,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 6633.333333333333,
+        "sceneMs": 2566.6666666666715,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 6666.666666666667,
+        "sceneMs": 2600,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 6700,
+        "sceneMs": 2633.3333333333358,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 6733.333333333333,
+        "sceneMs": 2666.6666666666715,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 6766.666666666667,
+        "sceneMs": 2700,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 6800,
+        "sceneMs": 2733.3333333333358,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 6833.333333333333,
+        "sceneMs": 2766.6666666666715,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 6866.666666666667,
+        "sceneMs": 2800,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 6900,
+        "sceneMs": 2833.3333333333358,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 6933.333333333333,
+        "sceneMs": 2866.6666666666715,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 6966.666666666667,
+        "sceneMs": 2900,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 7000,
+        "sceneMs": 2933.3333333333358,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 7033.333333333333,
+        "sceneMs": 2966.6666666666715,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 7066.666666666667,
+        "sceneMs": 3000,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 7100,
+        "sceneMs": 3033.3333333333358,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 7133.333333333333,
+        "sceneMs": 3066.6666666666715,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 7166.666666666667,
+        "sceneMs": 3100,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 7200,
+        "sceneMs": 3133.3333333333358,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 7233.333333333333,
+        "sceneMs": 3166.6666666666715,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 7266.666666666667,
+        "sceneMs": 3200,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 7300,
+        "sceneMs": 3233.3333333333358,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 7333.333333333333,
+        "sceneMs": 3266.6666666666715,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 7366.666666666667,
+        "sceneMs": 3300,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 7400,
+        "sceneMs": 3333.3333333333358,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 7433.333333333333,
+        "sceneMs": 3366.6666666666715,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 7466.666666666667,
+        "sceneMs": 3400,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 7500,
+        "sceneMs": 3433.3333333333358,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 7533.333333333333,
+        "sceneMs": 3466.6666666666715,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 7566.666666666667,
+        "sceneMs": 3500,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 7600,
+        "sceneMs": 3533.3333333333358,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 7633.333333333333,
+        "sceneMs": 3566.6666666666715,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 7666.666666666667,
+        "sceneMs": 3600,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 7700,
+        "sceneMs": 3633.3333333333358,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 7733.333333333333,
+        "sceneMs": 3666.6666666666715,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 7766.666666666667,
+        "sceneMs": 3700,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 7800,
+        "sceneMs": 3733.3333333333358,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 7833.333333333333,
+        "sceneMs": 3766.6666666666715,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 7866.666666666667,
+        "sceneMs": 3800,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 7900,
+        "sceneMs": 3833.3333333333358,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 7933.333333333333,
+        "sceneMs": 3866.6666666666715,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 7966.666666666667,
+        "sceneMs": 3900,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 8000,
+        "sceneMs": 3933.3333333333358,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 8033.333333333333,
+        "sceneMs": 3966.6666666666715,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 8066.666666666667,
+        "sceneMs": 4000,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 8100,
+        "sceneMs": 4033.3333333333358,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 8133.333333333333,
+        "sceneMs": 4066.6666666666715,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 8166.666666666667,
+        "sceneMs": 4100,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 8200,
+        "sceneMs": 4133.333333333336,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 8233.333333333334,
+        "sceneMs": 4166.6666666666715,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 8266.666666666666,
+        "sceneMs": 4200,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 8300,
+        "sceneMs": 4233.333333333336,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 8333.333333333334,
+        "sceneMs": 4266.6666666666715,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 8366.666666666666,
+        "sceneMs": 4300,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 8400,
+        "sceneMs": 4333.333333333336,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 8433.333333333334,
+        "sceneMs": 4366.6666666666715,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 8466.666666666666,
+        "sceneMs": 4400,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 8500,
+        "sceneMs": 4433.333333333336,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 8533.333333333334,
+        "sceneMs": 4466.6666666666715,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 8566.666666666666,
+        "sceneMs": 4500,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 8600,
+        "sceneMs": 4533.333333333336,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 8633.333333333334,
+        "sceneMs": 4566.6666666666715,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 8666.666666666666,
+        "sceneMs": 4600,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 8700,
+        "sceneMs": 4633.333333333336,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 8733.333333333334,
+        "sceneMs": 4666.6666666666715,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 8766.666666666666,
+        "sceneMs": 4700,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 8800,
+        "sceneMs": 4733.333333333336,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 8833.333333333334,
+        "sceneMs": 4766.6666666666715,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 8866.666666666666,
+        "sceneMs": 4800,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 8900,
+        "sceneMs": 4833.333333333336,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 8933.333333333334,
+        "sceneMs": 4866.6666666666715,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 8966.666666666666,
+        "sceneMs": 4900,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 9000,
+        "sceneMs": 4933.333333333336,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 9033.333333333334,
+        "sceneMs": 4966.6666666666715,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 9066.666666666666,
+        "sceneMs": 5000,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 9100,
+        "sceneMs": 5033.333333333336,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 9133.333333333334,
+        "sceneMs": 5066.6666666666715,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 9166.666666666666,
+        "sceneMs": 5100,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 9200,
+        "sceneMs": 5133.333333333336,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 9233.333333333334,
+        "sceneMs": 5166.6666666666715,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 9266.666666666666,
+        "sceneMs": 5200,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 9300,
+        "sceneMs": 5233.333333333336,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 9333.333333333334,
+        "sceneMs": 5266.6666666666715,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 9366.666666666666,
+        "sceneMs": 5300,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 9400,
+        "sceneMs": 5333.333333333336,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 9433.333333333334,
+        "sceneMs": 5366.6666666666715,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 9466.666666666666,
+        "sceneMs": 5400,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 9500,
+        "sceneMs": 5433.333333333336,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 9533.333333333334,
+        "sceneMs": 5466.6666666666715,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 9566.666666666666,
+        "sceneMs": 5500,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 9600,
+        "sceneMs": 5533.333333333336,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 9633.333333333334,
+        "sceneMs": 5566.6666666666715,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 9666.666666666666,
+        "sceneMs": 5600,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 9700,
+        "sceneMs": 5633.333333333336,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 9733.333333333334,
+        "sceneMs": 5666.6666666666715,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 9766.666666666666,
+        "sceneMs": 5700,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 9800,
+        "sceneMs": 5733.333333333336,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 9833.333333333334,
+        "sceneMs": 5766.6666666666715,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 9866.666666666666,
+        "sceneMs": 5800,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 9900,
+        "sceneMs": 5833.333333333336,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 9933.333333333334,
+        "sceneMs": 5866.6666666666715,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 9966.666666666666,
+        "sceneMs": 5900,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 10000,
+        "sceneMs": 5933.333333333336,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 10033.333333333334,
+        "sceneMs": 5966.6666666666715,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 10066.666666666666,
+        "sceneMs": 6000,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 10100,
+        "sceneMs": 6033.333333333336,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 10133.333333333334,
+        "sceneMs": 6066.6666666666715,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 10166.666666666666,
+        "sceneMs": 6100,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 10200,
+        "sceneMs": 6133.333333333336,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 10233.333333333334,
+        "sceneMs": 6166.6666666666715,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 10266.666666666666,
+        "sceneMs": 6200,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 10300,
+        "sceneMs": 6233.333333333336,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 10333.333333333334,
+        "sceneMs": 6266.6666666666715,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 10366.666666666666,
+        "sceneMs": 6300,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 10400,
+        "sceneMs": 6333.333333333336,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 10433.333333333334,
+        "sceneMs": 6366.6666666666715,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 10466.666666666666,
+        "sceneMs": 6400,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 10500,
+        "sceneMs": 6433.333333333336,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 10533.333333333334,
+        "sceneMs": 6466.6666666666715,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 10566.666666666666,
+        "sceneMs": 6500,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 10600,
+        "sceneMs": 6533.333333333336,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 10633.333333333334,
+        "sceneMs": 6566.6666666666715,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 10666.666666666666,
+        "sceneMs": 6600,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 10700,
+        "sceneMs": 6633.333333333336,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 10733.333333333334,
+        "sceneMs": 6666.6666666666715,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 10766.666666666666,
+        "sceneMs": 6700,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 10800,
+        "sceneMs": 6733.333333333336,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 10833.333333333334,
+        "sceneMs": 6766.6666666666715,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 10866.666666666666,
+        "sceneMs": 6800,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 10900,
+        "sceneMs": 6833.333333333336,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 10933.333333333334,
+        "sceneMs": 6866.6666666666715,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 10966.666666666666,
+        "sceneMs": 6900,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 11000,
+        "sceneMs": 6933.333333333336,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 11033.333333333334,
+        "sceneMs": 6966.6666666666715,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 11066.666666666666,
+        "sceneMs": 7000,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 11100,
+        "sceneMs": 7033.333333333336,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 11133.333333333334,
+        "sceneMs": 7066.6666666666715,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 11166.666666666666,
+        "sceneMs": 7100,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 11200,
+        "sceneMs": 7133.333333333336,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 11233.333333333334,
+        "sceneMs": 7166.6666666666715,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 11266.666666666666,
+        "sceneMs": 7200,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 11300,
+        "sceneMs": 7233.333333333336,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 11333.333333333334,
+        "sceneMs": 7266.6666666666715,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 11366.666666666666,
+        "sceneMs": 7300,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 11400,
+        "sceneMs": 7333.333333333336,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 11433.333333333334,
+        "sceneMs": 7366.6666666666715,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 11466.666666666666,
+        "sceneMs": 7400,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 11500,
+        "sceneMs": 7433.333333333336,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 11533.333333333334,
+        "sceneMs": 7466.6666666666715,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 11566.666666666666,
+        "sceneMs": 7500,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 11600,
+        "sceneMs": 7533.333333333336,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 11633.333333333334,
+        "sceneMs": 7566.6666666666715,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 11666.666666666666,
+        "sceneMs": 7600,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 11700,
+        "sceneMs": 7633.333333333336,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 11733.333333333334,
+        "sceneMs": 7666.6666666666715,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 11766.666666666666,
+        "sceneMs": 7700,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 11800,
+        "sceneMs": 7733.333333333336,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 11833.333333333334,
+        "sceneMs": 7766.6666666666715,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 11866.666666666666,
+        "sceneMs": 7800,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 11900,
+        "sceneMs": 7833.333333333336,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 11933.333333333334,
+        "sceneMs": 7866.6666666666715,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 11966.666666666666,
+        "sceneMs": 7900,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 12000,
+        "sceneMs": 7933.333333333336,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 12033.333333333334,
+        "sceneMs": 7966.6666666666715,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 12066.666666666666,
+        "sceneMs": 8000,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 12100,
+        "sceneMs": 8033.333333333336,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 12133.333333333334,
+        "sceneMs": 8066.6666666666715,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 12166.666666666666,
+        "sceneMs": 8100,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 12200,
+        "sceneMs": 8133.333333333336,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 12233.333333333334,
+        "sceneMs": 8166.6666666666715,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 12266.666666666666,
+        "sceneMs": 8200,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 12300,
+        "sceneMs": 8233.333333333336,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 12333.333333333334,
+        "sceneMs": 8266.666666666672,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 12366.666666666666,
+        "sceneMs": 8300,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 12400,
+        "sceneMs": 8333.333333333336,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 12433.333333333334,
+        "sceneMs": 8366.666666666672,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 12466.666666666666,
+        "sceneMs": 8400,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 12500,
+        "sceneMs": 8433.333333333336,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 12533.333333333334,
+        "sceneMs": 8466.666666666672,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 12566.666666666666,
+        "sceneMs": 8500,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 12600,
+        "sceneMs": 8533.333333333336,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 12633.333333333334,
+        "sceneMs": 8566.666666666672,
+        "meanDelta": 0.0,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 12666.666666666666,
+        "sceneMs": null,
+        "meanDelta": 0.17975452667395794,
+        "pixelsChanged18": 0
+      },
+      {
+        "videoMs": 12700,
+        "sceneMs": null,
+        "meanDelta": 0.22994896099161502,
+        "pixelsChanged18": 11
+      },
+      {
+        "videoMs": 12733.333333333334,
+        "sceneMs": null,
+        "meanDelta": 0.27771499169603436,
+        "pixelsChanged18": 39
+      },
+      {
+        "videoMs": 12766.666666666666,
+        "sceneMs": null,
+        "meanDelta": 0.2802841576538259,
+        "pixelsChanged18": 6
+      },
+      {
+        "videoMs": 12800,
+        "sceneMs": null,
+        "meanDelta": 0.29284745007493823,
+        "pixelsChanged18": 94
+      },
+      {
+        "videoMs": 12833.333333333334,
+        "sceneMs": null,
+        "meanDelta": 0.28540729938834203,
+        "pixelsChanged18": 69
+      },
+      {
+        "videoMs": 12866.666666666666,
+        "sceneMs": null,
+        "meanDelta": 0.2837029610726293,
+        "pixelsChanged18": 54
+      },
+      {
+        "videoMs": 12900,
+        "sceneMs": null,
+        "meanDelta": 0.2794173046542715,
+        "pixelsChanged18": 5
+      },
+      {
+        "videoMs": 12933.333333333334,
+        "sceneMs": null,
+        "meanDelta": 0.28098999473407055,
+        "pixelsChanged18": 4
+      },
+      {
+        "videoMs": 12966.666666666666,
+        "sceneMs": null,
+        "meanDelta": 0.28073378701340784,
+        "pixelsChanged18": 4
+      },
+      {
+        "videoMs": 13000,
+        "sceneMs": null,
+        "meanDelta": 0.2808360675659254,
+        "pixelsChanged18": 4
+      },
+      {
+        "videoMs": 13033.333333333334,
+        "sceneMs": null,
+        "meanDelta": 0.2813008871065743,
+        "pixelsChanged18": 4
+      },
+      {
+        "videoMs": 13066.666666666666,
+        "sceneMs": null,
+        "meanDelta": 0.2808036618463159,
+        "pixelsChanged18": 4
+      },
+      {
+        "videoMs": 13100,
+        "sceneMs": null,
+        "meanDelta": 0.28076923076923077,
+        "pixelsChanged18": 4
+      },
+      {
+        "videoMs": 13133.333333333334,
+        "sceneMs": null,
+        "meanDelta": 0.28090999311378456,
+        "pixelsChanged18": 4
+      },
+      {
+        "videoMs": 13166.666666666666,
+        "sceneMs": null,
+        "meanDelta": 0.28124113906104425,
+        "pixelsChanged18": 4
+      },
+      {
+        "videoMs": 13200,
+        "sceneMs": null,
+        "meanDelta": 0.2814659537408353,
+        "pixelsChanged18": 4
+      },
+      {
+        "videoMs": 13233.333333333334,
+        "sceneMs": null,
+        "meanDelta": 0.2816229189451938,
+        "pixelsChanged18": 4
+      },
+      {
+        "videoMs": 13266.666666666666,
+        "sceneMs": null,
+        "meanDelta": 0.28162089358771825,
+        "pixelsChanged18": 4
+      },
+      {
+        "videoMs": 13300,
+        "sceneMs": null,
+        "meanDelta": 0.28185684773362496,
+        "pixelsChanged18": 3
+      },
+      {
+        "videoMs": 13333.333333333334,
+        "sceneMs": null,
+        "meanDelta": 0.2812208854862883,
+        "pixelsChanged18": 4
+      },
+      {
+        "videoMs": 13366.666666666666,
+        "sceneMs": null,
+        "meanDelta": 0.2813100012152145,
+        "pixelsChanged18": 4
+      },
+      {
+        "videoMs": 13400,
+        "sceneMs": null,
+        "meanDelta": 0.2813788633693847,
+        "pixelsChanged18": 4
+      },
+      {
+        "videoMs": 13433.333333333334,
+        "sceneMs": null,
+        "meanDelta": 0.2819834325758496,
+        "pixelsChanged18": 4
+      },
+      {
+        "videoMs": 13466.666666666666,
+        "sceneMs": null,
+        "meanDelta": 1.451008628022846,
+        "pixelsChanged18": 20728
+      },
+      {
+        "videoMs": 13500,
+        "sceneMs": null,
+        "meanDelta": 0.4911775428363106,
+        "pixelsChanged18": 934
+      },
+      {
+        "videoMs": 13533.333333333334,
+        "sceneMs": null,
+        "meanDelta": 0.5289129906428485,
+        "pixelsChanged18": 1439
+      },
+      {
+        "videoMs": 13566.666666666666,
+        "sceneMs": null,
+        "meanDelta": 0.49871896139668653,
+        "pixelsChanged18": 1270
+      },
+      {
+        "videoMs": 13600,
+        "sceneMs": null,
+        "meanDelta": 0.4828533236116174,
+        "pixelsChanged18": 1011
+      },
+      {
+        "videoMs": 13633.333333333334,
+        "sceneMs": null,
+        "meanDelta": 0.46828492728966664,
+        "pixelsChanged18": 807
+      },
+      {
+        "videoMs": 13666.666666666666,
+        "sceneMs": null,
+        "meanDelta": 0.5197391339571434,
+        "pixelsChanged18": 1580
+      },
+      {
+        "videoMs": 13700,
+        "sceneMs": null,
+        "meanDelta": 0.5141339571434358,
+        "pixelsChanged18": 1425
+      },
+      {
+        "videoMs": 13733.333333333334,
+        "sceneMs": null,
+        "meanDelta": 0.3898884028030947,
+        "pixelsChanged18": 10
+      },
+      {
+        "videoMs": 13766.666666666666,
+        "sceneMs": null,
+        "meanDelta": 0.3903036010855916,
+        "pixelsChanged18": 10
+      },
+      {
+        "videoMs": 13800,
+        "sceneMs": null,
+        "meanDelta": 0.3899724551383319,
+        "pixelsChanged18": 10
+      },
+      {
+        "videoMs": 13833.333333333334,
+        "sceneMs": null,
+        "meanDelta": 0.38937801271924494,
+        "pixelsChanged18": 10
+      },
+      {
+        "videoMs": 13866.666666666666,
+        "sceneMs": null,
+        "meanDelta": 0.38854457811803783,
+        "pixelsChanged18": 10
+      },
+      {
+        "videoMs": 13900,
+        "sceneMs": null,
+        "meanDelta": 0.3883369789767894,
+        "pixelsChanged18": 10
+      },
+      {
+        "videoMs": 13933.333333333334,
+        "sceneMs": null,
+        "meanDelta": 0.38846153846153847,
+        "pixelsChanged18": 10
+      },
+      {
+        "videoMs": 13966.666666666666,
+        "sceneMs": null,
+        "meanDelta": 0.3889263580021874,
+        "pixelsChanged18": 10
+      },
+      {
+        "videoMs": 14000,
+        "sceneMs": null,
+        "meanDelta": 0.3884716652489164,
+        "pixelsChanged18": 10
+      },
+      {
+        "videoMs": 14033.333333333334,
+        "sceneMs": null,
+        "meanDelta": 0.38846457649775185,
+        "pixelsChanged18": 10
+      },
+      {
+        "videoMs": 14066.666666666666,
+        "sceneMs": null,
+        "meanDelta": 0.38850103293231253,
+        "pixelsChanged18": 10
+      },
+      {
+        "videoMs": 14100,
+        "sceneMs": null,
+        "meanDelta": 0.3886660995665735,
+        "pixelsChanged18": 9
+      },
+      {
+        "videoMs": 14133.333333333334,
+        "sceneMs": null,
+        "meanDelta": 0.3887845829788958,
+        "pixelsChanged18": 9
+      },
+      {
+        "videoMs": 14166.666666666666,
+        "sceneMs": null,
+        "meanDelta": 0.3887845829788958,
+        "pixelsChanged18": 9
+      },
+      {
+        "videoMs": 14200,
+        "sceneMs": null,
+        "meanDelta": 0.3887845829788958,
+        "pixelsChanged18": 9
+      },
+      {
+        "videoMs": 14233.333333333334,
+        "sceneMs": null,
+        "meanDelta": 0.3888888888888889,
+        "pixelsChanged18": 9
+      },
+      {
+        "videoMs": 14266.666666666666,
+        "sceneMs": null,
+        "meanDelta": 0.4481943938105076,
+        "pixelsChanged18": 10
+      },
+      {
+        "videoMs": 14300,
+        "sceneMs": null,
+        "meanDelta": 0.5079100336209341,
+        "pixelsChanged18": 20
+      },
+      {
+        "videoMs": 14333.333333333334,
+        "sceneMs": null,
+        "meanDelta": 0.508839672702232,
+        "pixelsChanged18": 162
+      },
+      {
+        "videoMs": 14366.666666666666,
+        "sceneMs": null,
+        "meanDelta": 0.40840219548750356,
+        "pixelsChanged18": 12
+      },
+      {
+        "videoMs": 14400,
+        "sceneMs": null,
+        "meanDelta": 0.44803641592741117,
+        "pixelsChanged18": 51
+      },
+      {
+        "videoMs": 14433.333333333334,
+        "sceneMs": null,
+        "meanDelta": 0.43408575363551666,
+        "pixelsChanged18": 19
+      },
+      {
+        "videoMs": 14466.666666666666,
+        "sceneMs": null,
+        "meanDelta": 0.4467968971523474,
+        "pixelsChanged18": 48
+      },
+      {
+        "videoMs": 14500,
+        "sceneMs": null,
+        "meanDelta": 0.4272562482278122,
+        "pixelsChanged18": 9
+      },
+      {
+        "videoMs": 14533.333333333334,
+        "sceneMs": null,
+        "meanDelta": 0.43187406327216754,
+        "pixelsChanged18": 9
+      },
+      {
+        "videoMs": 14566.666666666666,
+        "sceneMs": null,
+        "meanDelta": 0.43200267347186777,
+        "pixelsChanged18": 9
+      },
+      {
+        "videoMs": 14600,
+        "sceneMs": null,
+        "meanDelta": 0.43267509215376515,
+        "pixelsChanged18": 9
+      },
+      {
+        "videoMs": 14633.333333333334,
+        "sceneMs": null,
+        "meanDelta": 0.4334113095961437,
+        "pixelsChanged18": 9
+      },
+      {
+        "videoMs": 14666.666666666666,
+        "sceneMs": null,
+        "meanDelta": 0.4333880179851744,
+        "pixelsChanged18": 9
+      },
+      {
+        "videoMs": 14700,
+        "sceneMs": null,
+        "meanDelta": 0.4334173856685705,
+        "pixelsChanged18": 9
+      },
+      {
+        "videoMs": 14733.333333333334,
+        "sceneMs": null,
+        "meanDelta": 0.43369182160651354,
+        "pixelsChanged18": 9
+      },
+      {
+        "videoMs": 14766.666666666666,
+        "sceneMs": null,
+        "meanDelta": 0.434623486045287,
+        "pixelsChanged18": 9
+      },
+      {
+        "videoMs": 14800,
+        "sceneMs": null,
+        "meanDelta": 0.4335723255154535,
+        "pixelsChanged18": 9
+      },
+      {
+        "videoMs": 14833.333333333334,
+        "sceneMs": null,
+        "meanDelta": 0.43340017013002796,
+        "pixelsChanged18": 9
+      },
+      {
+        "videoMs": 14866.666666666666,
+        "sceneMs": null,
+        "meanDelta": 0.43344270263701545,
+        "pixelsChanged18": 9
+      },
+      {
+        "videoMs": 14900,
+        "sceneMs": null,
+        "meanDelta": 0.4340381577348402,
+        "pixelsChanged18": 9
+      },
+      {
+        "videoMs": 14933.333333333334,
+        "sceneMs": null,
+        "meanDelta": 0.4338427107384453,
+        "pixelsChanged18": 9
+      },
+      {
+        "videoMs": 14966.666666666666,
+        "sceneMs": null,
+        "meanDelta": 0.43377789929922633,
+        "pixelsChanged18": 9
+      },
+      {
+        "videoMs": 15000,
+        "sceneMs": null,
+        "meanDelta": 0.43377789929922633,
+        "pixelsChanged18": 9
+      },
+      {
+        "videoMs": 15033.333333333334,
+        "sceneMs": null,
+        "meanDelta": 0.4334244744197351,
+        "pixelsChanged18": 9
+      },
+      {
+        "videoMs": 15066.666666666666,
+        "sceneMs": null,
+        "meanDelta": 0.4334639688905092,
+        "pixelsChanged18": 9
+      },
+      {
+        "videoMs": 15100,
+        "sceneMs": null,
+        "meanDelta": 0.4334639688905092,
+        "pixelsChanged18": 9
+      },
+      {
+        "videoMs": 15133.333333333334,
+        "sceneMs": null,
+        "meanDelta": 0.4334639688905092,
+        "pixelsChanged18": 9
+      },
+      {
+        "videoMs": 15166.666666666666,
+        "sceneMs": null,
+        "meanDelta": 0.43354093247458175,
+        "pixelsChanged18": 9
+      },
+      {
+        "videoMs": 15200,
+        "sceneMs": null,
+        "meanDelta": 0.4338589135982501,
+        "pixelsChanged18": 9
+      },
+      {
+        "videoMs": 15233.333333333334,
+        "sceneMs": null,
+        "meanDelta": 0.4338589135982501,
+        "pixelsChanged18": 9
+      },
+      {
+        "videoMs": 15266.666666666666,
+        "sceneMs": null,
+        "meanDelta": 0.4338589135982501,
+        "pixelsChanged18": 9
+      },
+      {
+        "videoMs": 15300,
+        "sceneMs": null,
+        "meanDelta": 0.43391258557135337,
+        "pixelsChanged18": 9
+      },
+      {
+        "videoMs": 15333.333333333334,
+        "sceneMs": null,
+        "meanDelta": 0.43430347956414306,
+        "pixelsChanged18": 9
+      },
+      {
+        "videoMs": 15366.666666666666,
+        "sceneMs": null,
+        "meanDelta": 0.43430347956414306,
+        "pixelsChanged18": 9
+      },
+      {
+        "videoMs": 15400,
+        "sceneMs": null,
+        "meanDelta": 0.43430347956414306,
+        "pixelsChanged18": 9
+      },
+      {
+        "videoMs": 15433.333333333334,
+        "sceneMs": null,
+        "meanDelta": 0.43394904200591405,
+        "pixelsChanged18": 9
+      },
+      {
+        "videoMs": 15466.666666666666,
+        "sceneMs": null,
+        "meanDelta": 0.4343622149309353,
+        "pixelsChanged18": 9
+      },
+      {
+        "videoMs": 15500,
+        "sceneMs": null,
+        "meanDelta": 0.4343622149309353,
+        "pixelsChanged18": 9
+      },
+      {
+        "videoMs": 15533.333333333334,
+        "sceneMs": null,
+        "meanDelta": 0.4343622149309353,
+        "pixelsChanged18": 9
+      },
+      {
+        "videoMs": 15566.666666666666,
+        "sceneMs": null,
+        "meanDelta": 0.4342062624053145,
+        "pixelsChanged18": 9
+      },
+      {
+        "videoMs": 15600,
+        "sceneMs": null,
+        "meanDelta": 0.4342062624053145,
+        "pixelsChanged18": 9
+      },
+      {
+        "videoMs": 15633.333333333334,
+        "sceneMs": null,
+        "meanDelta": 0.4342062624053145,
+        "pixelsChanged18": 9
+      },
+      {
+        "videoMs": 15666.666666666666,
+        "sceneMs": null,
+        "meanDelta": 0.4342062624053145,
+        "pixelsChanged18": 9
+      },
+      {
+        "videoMs": 15700,
+        "sceneMs": null,
+        "meanDelta": 0.4342062624053145,
+        "pixelsChanged18": 9
+      },
+      {
+        "videoMs": 15733.333333333334,
+        "sceneMs": null,
+        "meanDelta": 0.4342062624053145,
+        "pixelsChanged18": 9
+      }
+    ]
+  }
+}

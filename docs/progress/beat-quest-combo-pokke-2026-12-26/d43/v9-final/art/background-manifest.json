@@ -1,0 +1,48 @@
+{
+  "source": {
+    "original": "https://github.com/aknkakykhk-maker/monhero/blob/12feead416a4938b016a17fa408e45cfe2f33b62/docs/progress/beat-quest-combo-pokke-2026-12-26/d43/key.png",
+    "generation": "imagegen reference-based empty plate; original unchanged",
+    "base64_length": 3019804,
+    "base64_fnv1a": 1490203049
+  },
+  "files": {
+    "d43-background-original.png": {
+      "bytes": 2264851,
+      "sha256": "754be215ce846607e574517691451f2d773ec374073b32ccec953497bcdf2c59",
+      "size": [
+        1844,
+        853
+      ],
+      "mode": "RGB"
+    },
+    "d43-background.webp": {
+      "bytes": 291318,
+      "sha256": "cbc7c382da0484dc596cc7ad465802d7551dd8429730469dfb0dcad7e27d4da7",
+      "size": [
+        1844,
+        853
+      ],
+      "mode": "RGB"
+    }
+  },
+  "webp_quality": 88,
+  "quality_trials": [
+    [
+      90,
+      328532
+    ],
+    [
+      88,
+      291318
+    ]
+  ],
+  "psnr_db": 34.47,
+  "center_9x16_crop_xywh": [
+    682,
+    0,
+    480,
+    853
+  ],
+  "wall_floor_junction_approx_y": 470,
+  "notes": "no characters, lettering, FX, freestanding scenery, bell, rope, or spilled powder. static rear shelf props only. original and derivative dimensions identical."
+}
