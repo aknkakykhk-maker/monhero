@@ -99,6 +99,9 @@ const enter = async (page) => { await click(page, '[data-rhythm-dungeon-enter]')
   await dive(page);
   await screenIs(page, 'reveal');
   await page.evaluate(async () => { await rhythmDungeonFinishFloor({ score: 900000, maxCombo: 200, cleared: true, dungeonEndLife: 700 }); });
+  // ミッションの「◯階クリア」(2026-12-26)。越えた階だけ1つ進む
+  const missionFloors = () => page.evaluate(() => { const x = JSON.parse(localStorage.getItem('mh_missions') || '{}'); return (x.daily && x.daily.dungeonFloors) || 0; });
+  await page.waitForTimeout(400); check('階を越えると、ミッションの「越えた階」が1つ進む', await missionFloors() === 1, String(await missionFloors()));
   await page.evaluate(async () => { await RHYTHM_DUNGEON_STORE.update((s) => (s.run && s.run.found ? { run: { ...s.run, found: null } } : null)); }); // 落とし物は運しだいなので、ここでは拾った画面を飛ばす(段2の画面は後で見る)
   await openModeSelect(page);
   await click(page, '[data-rhythm-mode-dungeon]');
