@@ -4179,6 +4179,8 @@ const BeatQuestRunResult = ({ st, story, firstMode, onMap, onGear }) => {
 const BEAT_QUEST_RESULT_CSS = `
 .mhbq-result .bqr-perk{order:4}.mhbq-result .bqr-perk:empty{display:none}.mhbq-result .bqr-perk>*{width:100%;margin-top:4px}
 .bqr-shared{margin:8px 0 0;font-size:13px;font-weight:700}.bqr-shared b{font-size:16px;font-weight:900;color:#fde047}
+/* せまい画面: もう全部受け取った札は、絵を少し小さくして、4字の名前(スカーフ)が折れない幅を残す */
+@media(max-width:340px),(max-height:340px){.mhbq-result.mhbq-result .drops:not(:has(.flip:not(.taken))) .flip .face{grid-template-columns:28px minmax(0,1fr);gap:0 3px;padding-inline:4px}}
 /* 戦いの草原・布・紙・木を再利用。主役はこのクエストを戦った3体の元絵。 */
 .mhbq.mhbq-result{background:#3e2c1d;color:#fff2d3;--bqr-ink:#33271d;--bqr-muted:#584833;--bqr-serif:"Yu Mincho","Hiragino Mincho ProN","Noto Serif CJK JP",serif;isolation:isolate}
 .mhbq-result .bqr-head{flex:none;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:6px;min-height:50px;padding:calc(3px + var(--mh-sa-top,0px)) max(9px,var(--mh-sa-right,0px)) 3px max(12px,var(--mh-sa-left,0px));background:#354339 url('images/ui/beat-quest-battle/battle-header.png') center/100% 100% no-repeat}
