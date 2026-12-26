@@ -296,7 +296,10 @@ const marketNameForWrap = (name) => MARKET_NAME_WRAP_WORDS.reduce(
 // 「・」の前は行頭に来られない字なので、「ト・序」の間でも折れない(2026-10-21)
 // ★全体を1つの <span> で包む。名前の枠は flex なので、包まないと字と「・序」の札が別々の並びになり、
 //   「スキップ　・序／チケット」と順番が崩れる(2026-10-21)
-const marketNameNodes = (name) => <span data-market-name-text>{marketNameForWrap(name).split('\u200b')
+// 棚の列幅や名前の長さによらず、種類を1行目、かぎ括弧ごとの名前を2行目にする。
+const marketNameNodes = (name) => /^アシストカード「.+」$/.test(name)
+  ? <span data-market-name-text><span className="inline-block w-full">アシストカード</span>{name.slice('アシストカード'.length)}</span>
+  : <span data-market-name-text>{marketNameForWrap(name).split('\u200b')
   .map((seg, index, all) => {
     // 最後の「・1〜2字」と、受け取る数「チケット ×3」は、前の言葉と離さない(2026-10-24 ja-wrap-check「トレーニングチケット／×3」)
     const tail = index === all.length - 1 ? (seg.match(/^(.*)(・[^・]{1,2})$/) || seg.match(/^(.*?)([^\s]*\s+×[\d,]+)$/)) : null;
