@@ -9570,7 +9570,7 @@ addAssistantLinePack({
 });
 
 // ギフトの未受取に、期限の切れた物だけが残っているとき(2026-12-26)。「未受取なし」「空っぽ」と言うと、下の一覧と食い違う(53-screen-gift-box.jsx の condition)
-[['mua','normal','今受け取れるものはないよ〜。'],['kiki','normal','今受け取れるものはありませんでつ。'],['momosuke','normal','今受け取れるものはないよ。'],['dra','normal','今受け取れる物はないな'],
+[['mua','normal','今受け取れるものはないよ〜。'],['kiki','normal','今受け取れるものはありません。'],['momosuke','normal','今受け取れるものはないよ。'],['dra','normal','今受け取れる物はないな'],
   ['atsu','normal','今受け取れるものはないよ！'],['kyuko','normal','今受け取れるものはないかな'],['sorashido','normal','今受け取れるものはないですね'],['erubin','normal','今受け取れるものはないよ']]
   .forEach(([who,e,t])=>addAssistantLinePack({ id:`giftExpiredOnly_${who}`, assistantId:who, label:`ギフトが期限切れだけのとき(${who})`, lines:{}, conditions:{ giftEmpty:{ expiredOnly:[{ e, t }] } } }));
 
