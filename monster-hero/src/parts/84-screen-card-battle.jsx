@@ -3323,6 +3323,8 @@ const CardAutoTicketSheet = ({ info, tickets, busy = false, onUse, onClose }) =>
   const max = Math.min(have, extraLeft);
   const [count, setCount] = React.useState(1);
   const k = Math.min(Math.max(1, count), Math.max(1, max));
+  // 枚数の欄が空・0 のあいだは、見積もりを0枚で出し、使わせない(41-screen-ui.jsx の useCountGuard)
+  const countGuard = useCountGuard(), q = countGuard.short ? 0 : k;
   const why = cardAutoTicketBlock({ left, tickets: have, extraLeft });
   // 横向き(端末の横・縦横ボタンで回した横の両方。28 の orientationIsLandscape)は高さが390pxほどしかないので、説明を省いて詰める。
   //   窓の器(41 の ModalFrame)は真ん中寄せなので、はみ出すと題と「やめる」が切れる(2026-11-07 止め絵で見つけた)
@@ -3339,12 +3341,12 @@ const CardAutoTicketSheet = ({ info, tickets, busy = false, onUse, onClose }) =>
             <b data-card-auto-ticket-extra-left={extraLeft} className={`${wide ? 'text-[14px]' : 'text-[16px]'} font-black tabular-nums`}>{extraLeft}回</b></div>
         </div>
         {why ? <p data-card-auto-ticket-why className="mt-3 text-center text-[12px] font-black text-rose-200" style={JA_WRAP_STYLE}>{jaWrap(why)}</p> : (<>
-          <div data-card-auto-ticket-pick={k}><QuantityStepper value={k} max={max} onChange={setCount} unit="枚"/></div>
-          <p data-card-auto-ticket-preview className="mt-2 rounded-xl border border-emerald-300/40 bg-emerald-950/60 px-2 py-1.5 text-center text-[13px] font-black text-emerald-100" style={JA_WRAP_STYLE}>
-            {jaWrap(`券 ${k}枚 → オートのごほうび +${k}回(残り ${left + k}回になります)`)}</p>
+          <div data-card-auto-ticket-pick={k}><QuantityStepper value={k} max={max} onChange={setCount} onShort={countGuard.onShort} unit="枚"/></div>
+          <p data-card-auto-ticket-preview role={countGuard.note ? 'alert' : undefined} className={`mt-2 flex items-center justify-center rounded-xl border px-2 py-1.5 text-center text-[13px] font-black ${wide ? '' : 'min-h-[52px]'} ${countGuard.note ? 'border-red-300/40 bg-red-950/60 text-red-200' : 'border-emerald-300/40 bg-emerald-950/60 text-emerald-100'}`} style={JA_WRAP_STYLE}>
+            <span>{jaWrap(countGuard.note ? '1枚以上を入れてください' : `券 ${q}枚 → オートのごほうび +${q}回(残り ${left + q}回になります)`)}</span></p>
         </>)}
         <div className={`${wide ? 'mt-2' : 'mt-3'} grid ${wide && !why ? 'grid-cols-2' : 'grid-cols-1'} gap-2`}>
-          {!why && <button type="button" data-card-auto-ticket-use={k} disabled={busy} onClick={() => { if (typeof onUse === 'function') onUse(k); }} className="mh-button mh-button-primary min-h-[48px] rounded-2xl font-black active:scale-[.98] disabled:opacity-50">{`${k}枚使って+${k}回`}</button>}
+          {!why && <button type="button" data-card-auto-ticket-use={k} disabled={busy} {...countGuard.press} onClick={countGuard.guard(() => { if (typeof onUse === 'function') onUse(k); })} className="mh-button mh-button-primary min-h-[48px] rounded-2xl font-black active:scale-[.98] disabled:opacity-50">{`${q}枚使って+${q}回`}</button>}
           <ModalCloseButton onClick={onClose} disabled={busy} label="キャンセル"/>
         </div>
       </div>
