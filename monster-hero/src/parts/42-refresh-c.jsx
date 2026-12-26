@@ -96,6 +96,8 @@ ${RF_H} [data-dex-entry].mh-mb-card{--g:#d9b45c;isolation:isolate;min-height:0;g
 ${RF_H} [data-dex-entry].mh-mb-card::before{content:"";position:absolute;z-index:-1;left:50%;top:7px;width:88px;height:88px;margin-left:-44px;border-radius:50%;background:url("images/home-refresh/ui/disc.webp") 50% 50%/102% no-repeat;box-shadow:0 0 0 2px var(--g),0 4px 5px 1px #000a}
 ${RF_H} [data-dex-entry]>span:first-child{width:94px;height:94px;border:0;border-radius:0;background:none!important;overflow:visible;filter:drop-shadow(0 3px 2px #000a)}
 ${RF_H} [data-dex-entry]>span:first-child>img{padding:2%!important}
+/* 3列のまま、固定名の最長8字にも札の左右の余白を使う */
+@media(max-width:389px){${RF_H} [data-dex-entry]>div.truncate{width:calc(100% + 6px);font-size:11px;letter-spacing:-.06em}}
 ${RF_H} [data-dex-entry]>div{color:#fff6dc;font-size:12px;text-shadow:0 1px 2px #000,0 0 3px #000}
 ${RF_H} [data-dex-entry]>div.text-\\[10px\\]{color:#ffd96a;font-size:10px}
 ${RF_H} [data-dex-entry]>[data-monster-type-badge]{width:100%;min-height:22px;border-radius:7px;background:${RF_POLISH};box-shadow:inset 0 1px 3px #000}
@@ -224,6 +226,12 @@ ${RF_H} [data-rfc-window]>div:first-child>div:last-child>:first-child{position:s
 ${RF_H} [data-rfc-window]>div:first-child>div:last-child>:nth-child(-n+2){grid-column:2}
 ${RF_H} [data-rfc-window]>div:first-child>div:last-child>:first-child{align-self:end}${RF_H} [data-rfc-window]>div:first-child>div:last-child>:nth-child(2){align-self:start}
 ${RF_H} [data-rfc-window] h3{font-size:19px;color:#fff3cf;${RF_CARVE}}
+/* 窓が最大幅384pxに届かない時は「閉じる」の下に名前の幅を確保する。編集の鉛筆も同じ行 */
+@media(max-width:415px){
+${RF_H} [data-rfc-window]>div:first-child>div:last-child>:first-child>div>:first-child{max-width:100%;margin-top:34px}
+${RF_H} [data-rfc-window]>div:first-child h3{font-size:16px;padding-right:0}
+}
+@media(max-width:389px){${RF_H} [data-rfc-window]>div:first-child h3{font-size:13px}}
 ${RF_H} [data-rfc-window]>div:first-child .bg-gradient-to-r.from-amber-950\\/70{border:0;background:${RF_POLISH};box-shadow:inset 0 1px 3px #000,0 0 0 1px #6f857a}
 ${RF_H} [data-rfc-window]>div:first-child .bg-gradient-to-r.from-amber-950\\/70 .font-mono{font-family:inherit;font-size:24px;color:#ffd96a}
 ${RF_H} [data-rfc-window]>div:first-child .text-amber-300.uppercase{font-size:11px;letter-spacing:0}
