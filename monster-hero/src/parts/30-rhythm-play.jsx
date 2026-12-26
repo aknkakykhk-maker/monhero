@@ -4157,8 +4157,8 @@ scheduleTick();};
   const restart=()=>{const startBest=runRef.current?.startBest;if(startBest)beginRun(startBest);};
   // ダンジョンの演奏をやめると、その回の潜りが終わる。1回確かめてから帰還する(2026-12-22 総点検194番)
   const abort=()=>{++generationRef.current;startLockRef.current=false;stopAudioWait();disposeRun();onExit();};
-  // 曲を読めない・届かない窓から戻る。レイドだけ、曲が一度も始まっていないことを伝える(使った1回を戻すため)
-  const abortNoSong=()=>{if(!raidPlay||songStartedOnceRef.current){abort();return;}++generationRef.current;startLockRef.current=false;stopAudioWait();disposeRun();onExit({noSong:true});};
+  // 曲を読めない・届かない窓から戻る。レイドとダンジョンだけ、曲が一度も始まっていないことを伝える(使った回数を減ったままにしないため)
+  const abortNoSong=()=>{if(!(raidPlay||(dungeonRef.current&&!dungeonRef.current.quest))||songStartedOnceRef.current){abort();return;}++generationRef.current;startLockRef.current=false;stopAudioWait();disposeRun();onExit({noSong:true});};
   // 音を取り直す。待っている回は番号を進めて捨てる(あとから届いても鳴らさない)
   const retryAudio=()=>{++generationRef.current;startLockRef.current=false;beginRun(bestRecord);};
   // ageMs … 入力イベントが起きてから処理されるまでの遅れ(rhythmInputAgeMs)。判定に使う曲の時刻から差し引く。
