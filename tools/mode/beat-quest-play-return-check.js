@@ -1,0 +1,33 @@
+#!/usr/bin/env node
+// ビートクエスト: 演奏が終わってから戦いの絵が出るまでの間に、別の画面が1コマも入らないか(2026-12-27。「記録を読み込んでいます」だけの深緑の画面が一瞬はさまっていた)。
+//   node tools/mode/beat-quest-play-return-check.js [--size 390x844] [--cpu 4] [--only attack,full,guard,ex,combo,first,quit,slow] [--shots <フォルダ>] [--base <本番のアドレス>]
+//   画面が描き替わるたびに、いま出ている画面を控える。攻撃・防ぐ番・EX・合体技の後と、途中でやめた時、読み込みがとても遅い時(戦いの絵が出る前に止まったままにならないか)
+'use strict';
+require('./lib/beat-quest-battle-page')(async ({ page, must, ev, wait, click, has, coach, begin, fresh, until, gauge, notes, HANDS, ATK, DEF, argOf }) => {
+  const ONLY = argOf('--only', 'attack,full,guard,ex,combo,first,quit,slow').split(',');
+  // 画面が描き替わるたびに、出ている画面と時刻を控える
+  await ev(() => { const L = window.__mhSeen = []; const at = () => { const q = (s) => { const e = document.querySelector(s); return !!(e && e.getClientRects().length); };
+    if (q('[data-rhythm-celebrating="1"]')) return 'お祝いの表示'; // フルコンボの大きな表示も、この演奏では出さない
+    return q('[data-beat-quest-tavern-recovery]') ? '読み込み' : q('[data-beat-quest-battle]') ? '戦い' : q('[data-rhythm-play-area]') ? '演奏' : q('[data-beat-quest-reset]') ? 'はじめからの知らせ' : `ほか(${[...document.querySelectorAll('[data-mh-screen]')].map((e) => Object.keys(e.dataset).join('.')).join(' ')})`; };
+    const f = (t) => { const n = at(), z = L[L.length - 1]; if (z && z.n === n) { z.b = t; z.c += 1; } else L.push({ n, a: t, b: t, c: 1 }); requestAnimationFrame(f); }; requestAnimationFrame(f); });
+  const back = async (what) => { let seen = []; for (let i = 0; i < 900; i++) { await ev(() => document.querySelector('[data-beat-quest-play-gate-next]')?.click()); seen = await ev(() => window.__mhSeen); const k = seen.map((x) => x.n).lastIndexOf('演奏'); if (k >= 0 && seen.slice(k + 1).some((x) => x.n === '戦い')) break; await page.waitForTimeout(100); }
+    const k = seen.map((x) => x.n).lastIndexOf('演奏'), after = seen.slice(k + 1), mid = after.slice(0, Math.max(0, after.findIndex((x) => x.n === '戦い'))); if (!after.some((x) => x.n === '戦い')) return must(false, `${what}: 戦いの絵が出ない ${JSON.stringify(seen.slice(-4))}`);
+    must(!mid.length, `${what}: 演奏 → 戦い${mid.length ? ` の間に ${mid.map((x) => `${x.n} ${x.c}コマ・${Math.round(after[after.indexOf(x) + 1].a - x.a)}ms`).join(' / ')}` : ' の間に、別の画面は無い'}`); };
+  await fresh();
+  if (ONLY.includes('attack')) { await until('ally'); await begin(ATK, '攻撃'); await back('攻撃の後'); }
+  if (ONLY.includes('full')) { await fresh(); await until('ally'); await begin(ATK, '全部叩く'); await ev(HANDS, [0, await notes()]); await back('全部叩いた後');
+    must(await ev(() => BEAT_QUEST_STORE.get().battle.log.filter((x) => x.k === 'ally').pop().full === true), '全部叩けている(フルコンボ)'); }
+  if (ONLY.includes('guard')) { await until('foe'); await begin(DEF, '防ぐ番'); await back('防ぐ番の後'); }
+  for (const [key, n, what] of [['ex', 1, 'EX'], ['combo', 2, '合体技']]) if (ONLY.includes(key)) { await fresh(); await until('ally'); await gauge(); for (let i = 0; i < 60 && !(await has('[data-beat-quest-ex-pick]')); i++) { await coach(); await page.waitForTimeout(150); }
+    for (let k = 0; k < n; k++) { await ev((j) => document.querySelectorAll('[data-beat-quest-ex-pick]')[j].click(), k); await page.waitForTimeout(300); } await page.waitForTimeout(500);
+    await ev(() => { window.__mhSeen.length = 0; }); await click('[data-beat-quest-ex-fire]'); await page.waitForTimeout(1500); for (let i = 0; i < 200 && !(await has(ATK)); i++) await page.waitForTimeout(100); // EX は演奏をはさまず、戦いの画面の中で見せる
+    const seen = await ev(() => window.__mhSeen.map((x) => x.n)), shot = await ev(() => BEAT_QUEST_STORE.get().battle.log.filter((x) => x.k === 'ex').map((x) => x.list.length)); must(shot.join() === String(n) && seen.join() === '戦い', `${what}の見せ場: ${shot.join() || 0}体で撃ち、出た画面は ${seen.join(' → ')}`);
+    await begin(ATK, `${what}の次の攻撃`); await back(`${what}の次の攻撃の後`); }
+  // 第1話の、遊び方の案内が出る番
+  if (ONLY.includes('first')) { await ev(() => { localStorage.setItem('mh_beat_quest_tutorial_v2', JSON.stringify({ v: 1, seen: [] })); }); await fresh(1); await until('ally'); await begin(ATK, '第1話の攻撃'); await back('第1話の攻撃の後'); await until('foe'); await begin(DEF, '第1話の防ぐ番'); await back('第1話の防ぐ番の後'); }
+  // 途中でやめた時(一時停止 → 戻る)
+  if (ONLY.includes('quit')) { await fresh(); await until('ally'); await begin(ATK, '途中でやめる'); await page.waitForTimeout(3500); await ev(() => document.querySelector('[data-rhythm-pause]')?.click()); await wait('[data-rhythm-pause-exit]'); await click('[data-rhythm-pause-exit]'); await back('途中でやめた後'); }
+  // 記録の鍵をほかの窓が長く持っている時: 演奏の絵のまま止まり続けず、読み込み中の画面(戻るボタンつき)を出して、読めたら戦いへ
+  if (ONLY.includes('slow')) { await fresh(); await until('ally'); await begin(ATK, '遅い読み込み'); await page.waitForTimeout(3500); await ev(() => document.querySelector('[data-rhythm-pause]')?.click()); await wait('[data-rhythm-pause-exit]'); await ev(() => new Promise((ok) => { void navigator.locks.request('beat-quest-save', () => { ok(); return new Promise((r) => setTimeout(r, 4000)); }); })); await click('[data-rhythm-pause-exit]');
+    const read = await wait('[data-beat-quest-tavern-recovery]', 4000).then(() => true, () => false), end = await wait('[data-beat-quest-battle]', 12000).then(() => true, () => false); must(read && end, `読み込みが4秒かかる時: ${read ? '読み込み中の画面が出て' : '読み込み中の画面が出ない'}、${end ? '戦いへ戻る' : '戦いへ戻らない'}`); }
+});
