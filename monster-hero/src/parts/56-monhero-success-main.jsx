@@ -733,7 +733,7 @@ function MsxHomeBefore({ data, run, debug, onClose, onContinue, onNew, setMeta, 
           <button type="button" className="v-hm-cont" onClick={onContinue} data-msx-home-cont>
             <span className="t">{s.over ? '▶ 結果を見る' : '▶ 続きから'}</span>
             <span className="d">{pair.nm}{pair.sp ? `(${pair.sp})` : ''}・{msxAidName(s.aid)}編</span>
-            <span className="d2">{s.over ? 'この育成は終わりました(引退の続きから)' : `${v.period.name}・残り${v.period.left}ターン`}</span>
+            <span className="d2">{s.over ? (s.over === 'gameover' ? 'デビュー戦に負けて終わりました' : 'この育成は終わりました(引退の続きから)') : `${v.period.name}・残り${v.period.left}ターン`}</span>
           </button>
         ) : <div className="v-hm-lead">{typeof msxKit === 'function' && msxKit() ? 'モンスターと助手を選んで、46ターンの育成を始めよう' : '育てるモンスターを選んで、46ターンの育成を始めよう'}<small>編成の6体が集まったトレーニングほど、よく伸びる</small></div>}
         <button type="button" className={s ? 'v-hm-new' : 'v-big v-hm-new'} onClick={onNew} data-msx-home-new>🌱 新しく育成を始める</button>
@@ -793,7 +793,7 @@ function MsxHomeRefresh({ data, run, debug, onClose, onContinue, onNew, setMeta,
             <span className="v-hm-refresh-copy">
               <span className="t">{s.over ? '結果を見る' : '続きから'}</span>
               <span className="d">{pair.nm}{pair.sp ? `(${pair.sp})` : ''}・{msxAidName(s.aid)}編</span>
-              <span className="d2">{s.over ? 'この育成は終わりました(引退の続きから)' : `${v.period.name}・残り${v.period.left}ターン`}</span>
+              <span className="d2">{s.over ? (s.over === 'gameover' ? 'デビュー戦に負けて終わりました' : 'この育成は終わりました(引退の続きから)') : `${v.period.name}・残り${v.period.left}ターン`}</span>
             </span>
             <span className="v-hm-refresh-action-arrow" aria-hidden="true">›</span>
           </button>
