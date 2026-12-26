@@ -2,7 +2,7 @@
 const fs = require('node:fs')
 const src = ['data/card-battle-cards.js','src/parts/82-card-battle-core.jsx','src/parts/82-card-tactics-core.jsx']
   .map(f=>fs.readFileSync('monster-hero/'+f,'utf8')).join('\n;\n')
-const E = Function(src + '\nreturn {db:CARD_BATTLE_DATA, CARD_AI_HABITS, cardCreateGame, cardRngNext, cardOther, cardDecider, cardAiChooseAction, cardApplyAction, cardAiBuildDeck, cardAiSeededRand, cardAiPolicy, cardSimulate, cardGuardOptions, cardAttackOptions, cardDeckProblems, cardLegalActions, cardAiSettle, cardGuardPreview}')()
+const E = Function(src + '\nreturn {db:CARD_BATTLE_DATA, CARD_AI_HABITS, cardCreateGame, cardRngNext, cardOther, cardDecider, cardAiChooseAction, cardApplyAction, cardAiBuildDeck, cardAiSeededRand, cardAiPolicy, cardSimulate, cardGuardOptions, cardAttackOptions, cardDeckProblems, cardLegalActions, cardAiSettle, cardGuardPreview, cardTurnMultOf, cardMonType, cardPrayOptions}')()
 const {cardFoeOpenInRepo} = require('../../../tools/card/card-released-foes')
 const ids = Object.keys(E.CARD_AI_HABITS).filter(w=>cardFoeOpenInRepo(w))
 const kits = Object.keys(E.db.starters)
