@@ -28,6 +28,21 @@ const beatQuestD17Art = (S) => {
     y.save(); y.globalCompositeOperation = 'destination-out'; y.fillStyle = '#000';
     const corners = new Path2D('M620 840H720V870Q680 871 660 854Z M620 978Q649 1019 699 1001V1030H620Z');
     y.fill(corners); y.restore();
+    // 色をなじませた2枚は、周りの透明な余白を外しておく。縮小時の補間用に3画素ずつ残す。
+    for (const p of [body, tail]) {
+      const { width: w, height: h } = p.cv;
+      const pixels = p.cv.getContext('2d').getImageData(0, 0, w, h);
+      let l = w, t = h, u = 0, v = 0;
+      for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) {
+        if (!pixels.data[4 * (j * w + i) + 3]) continue;
+        l = Math.min(l, i); u = Math.max(u, i + 1); t = Math.min(t, j); v = Math.max(v, j + 1);
+      }
+      if (u <= l || v <= t) continue;
+      l = Math.max(0, l - 3); t = Math.max(0, t - 3);
+      const W = Math.min(w, u + 3) - l, H = Math.min(h, v + 3) - t, [a, b, bw, bh] = p.b;
+      p.cv = make(W, H, (q) => q.putImageData(pixels, -l, -t));
+      p.b = [a + l * bw / w, b + t * bh / h, W * bw / w, H * bh / h];
+    }
     return r;
   };
   const star = (x, cx, cy, r, c) => { x.fillStyle = c; x.beginPath(); for (let i = 0; i < 10; i++) { const a = i * Math.PI / 5 - Math.PI / 2, q = i % 2 ? r * 0.44 : r; x.lineTo(cx + Math.cos(a) * q, cy + Math.sin(a) * q); } x.fill(); };

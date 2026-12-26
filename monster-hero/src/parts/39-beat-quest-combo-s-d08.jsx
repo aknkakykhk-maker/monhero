@@ -13,6 +13,8 @@ const beatQuestD08Coat = (X, o) => {
   x.scale(c.width / 416, c.height / 330);
   x.clip(new Path2D('M127 3H306L360 89L343 112L370 170L323 150L339 220L289 201L252 326H155L109 186L53 221L78 164L65 99L37 104Q44 85 84 69L52 70Q73 44 127 3Z'));
   x.drawImage(body.cv, 0, 0, 416, 330);
+  // 首の後ろは立ち絵の肩の毛を使い、背の上でまっすぐ切れないように毛先の形で抜く。
+  const fringe = new Path2D('M-90 -76Q-246 -103 -341 -12L-280 -19Q-326 -2 -356 42Q-325 28 -295 35Q-314 42 -349 89Q-270 59 -209 102L-83 86Z');
   // 共通のたてがみの左上は頭から (-360, -270)。描画倍率が変わっても胸の位置をそろえる。
   for (const z of [0.38, 0.55, 0.75, 1]) {
     const mane = document.createElement('canvas');
@@ -23,6 +25,8 @@ const beatQuestD08Coat = (X, o) => {
     const fade = m.createLinearGradient(0, -22, 0, 45);
     fade.addColorStop(0, '#0000'); fade.addColorStop(1, '#000');
     m.fillStyle = fade; m.fillRect(-360, -24, 540, 380);
+    m.globalCompositeOperation = 'source-over';
+    m.save(); m.clip(fringe); m.drawImage(body.cv, -539, -107, 616, 571); m.restore();
     kit.pics.set(`mane@${z}`, mane);
   }
   // 腰の毛の照りも一度だけ焼く。背の反りと腰の向きは毎コマ骨格から取る。
