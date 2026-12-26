@@ -6,29 +6,31 @@
 'use strict';
 const { passTitle } = require('../boot/pass-boot'), path = require('path'), http = require('http'), fs = require('fs');
 const ROOT = path.resolve(__dirname, '..', '..'), args = process.argv.slice(2), argOf = (k, d) => { const i = args.indexOf(k); return i >= 0 ? args[i + 1] : d; };
-const OUT = path.resolve(argOf('--out', path.join(ROOT, 'tools', 'out', 'beat-quest-lab'))), SIZES = argOf('--size', '844x390,390x844,320x568,568x320').split(','), CLEARED = Number(argOf('--cleared', '7')), TAG = argOf('--tag', ''), PLAN = argOf('--plan', ''), LUCK = argOf('--luck', ''), SHARD = Number(argOf('--shard', '214')), CSS = argOf('--css', '');
+const OUT = path.resolve(argOf('--out', path.join(ROOT, 'tools', 'out', 'beat-quest-lab'))), SIZES = argOf('--size', '844x390,390x844,320x568,568x320').split(','), CLEARED = Number(argOf('--cleared', '7')), TAG = argOf('--tag', ''), MORE_ON = args.includes('--more'), LUCK = argOf('--luck', ''), SHARD = Number(argOf('--shard', '214')), CSS = argOf('--css', '');
 fs.mkdirSync(OUT, { recursive: true });
 const farm = fs.readFileSync(path.join(__dirname, 'beat-quest-farm-shots.js'), 'utf8'), at = farm.indexOf('const SEED ='), SEED = eval(`(${farm.slice(at + 12, farm.indexOf('\n};', at) + 2)})`); // 保存データの元は武器の撮り道具と同じ物
-const MORE = ([n, shard, plan]) => {
-  if (plan) window.__mhBeatQuestLabPlan = plan;
+const MORE = ([n, shard]) => {
   if (localStorage.getItem('lab-seeded')) return; localStorage.setItem('lab-seeded', '1');
   const put = (k, v) => localStorage.setItem(k, JSON.stringify(v)), all = Array.from({ length: n }, (_, i) => i + 1);
   put('mh_beat_quest_story_v2', { v: 1, started: all, cleared: all }); put('mh_beat_quest_farm_v1', { v: 1, shard, owed: [], mats: { stone: 60, skin: 9, grass: 9, note: 5, straw: 20, vane: 8 } });
   const it = (uid, base, rarity, o = {}) => ({ uid, base, from: 'quest', rarity, ...o });
-  put('mh_beat_quest_bag_v2', { v: 1, items: [it('g1', 'heavy_shield', 'R', { plus: 5, insc: [{ id: 'hp', v: 25 }] }), it('g2', 'leather_vest', 'N', { plus: 3 }), it('g3', 'wood_shield', 'N')] });
+  put('mh_beat_quest_weapons_v2', { v: 1, items: [{ uid: 'w1', sp: 'Mocchi', form: 'hammer', rarity: 'R', tier: 1, plus: 2 }] });
+  put('mh_beat_quest_bag_v2', { v: 1, items: [it('g1', 'heavy_shield', 'R', { plus: 5, insc: [{ id: 'hp', v: 25 }] }), it('g2', 'leather_vest', 'N', { plus: 3 }), it('g3', 'wood_shield', 'N', { insc: [{ id: 'guard', v: 6 }] })] });
 };
 const TYPES = { '.js': 'text/javascript', '.html': 'text/html', '.css': 'text/css', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.json': 'application/json', '.svg': 'image/svg+xml' };
 (async () => {
   let bad = 0; const server = http.createServer((req, res) => {
     const f = path.join(ROOT, decodeURIComponent(req.url.split('?')[0])); if (!f.startsWith(ROOT) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { res.writeHead(404); res.end(); return; }
-    res.writeHead(200, { 'Content-Type': TYPES[path.extname(f).toLowerCase()] || 'application/octet-stream' }); fs.createReadStream(f).pipe(res);
+    res.writeHead(200, { 'Content-Type': TYPES[path.extname(f).toLowerCase()] || 'application/octet-stream' });
+    if (MORE_ON && path.extname(f) === '.js') { res.end(fs.readFileSync(f, 'utf8').replace('const BEAT_QUEST_GC_ON = false;', 'const BEAT_QUEST_GC_ON = true;').replace('const BEAT_QUEST_AI_ON = false;', 'const BEAT_QUEST_AI_ON = true;')); return; } // --more … 防具とアクセの「育てる」と刻印の公開の印を、配る JS の中だけで入にする
+    fs.createReadStream(f).pipe(res);
   }).listen(0); await new Promise((ok) => server.once('listening', ok));
   const { chromium } = require('playwright'), browser = await chromium.launch({ executablePath: fs.existsSync('/opt/pw-browsers/chromium') ? '/opt/pw-browsers/chromium' : undefined, args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
   const one = async (size) => {
     const [W, H] = size.split('x').map(Number), say = (ok, t) => { if (!ok) bad++; console.log(`  ${ok ? 'OK' : 'NG'} ${size} ${t}`); };
     const page = await browser.newPage({ viewport: { width: W, height: H }, deviceScaleFactor: 2, hasTouch: true, isMobile: true });
     page.on('pageerror', (e) => say(false, '画面のエラー ' + String((e && e.message) || e).slice(0, 300)));
-    await page.route(/supabase\.co/, (r) => r.abort()); await page.addInitScript(SEED, { sps: ['Mocchi', 'Tiger', 'Suezo'], book: null }); await page.addInitScript(MORE, [CLEARED, SHARD, PLAN]);
+    await page.route(/supabase\.co/, (r) => r.abort()); await page.addInitScript(SEED, { sps: ['Mocchi', 'Tiger', 'Suezo'], book: null }); await page.addInitScript(MORE, [CLEARED, SHARD]);
     const click = (sel) => page.evaluate((s) => { const x = document.querySelector(s); if (!x) throw new Error('無い: ' + s); if (x.disabled) throw new Error('押せない: ' + s); x.click(); }, sel);
     const closeAll = async () => { for (let i = 0; i < 24; i++) { const c = await page.evaluate(() => { const mine = (x) => !!x.closest('[data-rhythm-hub],[data-beat-quest],[data-beat-quest-gear],[data-rhythm-mode-select]'), b = [...document.querySelectorAll('button')].find((x) => !mine(x) && x.offsetParent !== null && /^(確認|受け取る|閉じる|とじる|OK|あとで読む|スキップ)$/.test((x.innerText || x.getAttribute('aria-label') || '').trim())); if (b) b.click(); return !!b; }); if (!c) break; await page.waitForTimeout(300); } };
     const shot = async (name) => {
@@ -48,9 +50,19 @@ const TYPES = { '.js': 'text/javascript', '.html': 'text/html', '.css': 'text/cs
         await click('[data-beat-quest-farm-open]'); await page.waitForSelector('[data-beat-quest-gear=arms]'); await shot('2-grow');
         if (await page.$('[data-beat-quest-farm-plus]:not([disabled])')) { if (LUCK) await page.evaluate((x) => { window.__r = Math.random; Math.random = () => x; }, Number(LUCK)); await click('[data-beat-quest-farm-plus]'); await page.waitForSelector('[data-beat-quest-farm-result]', { timeout: 8000 }); if (LUCK) await page.evaluate(() => { Math.random = window.__r; }); await shot('3-grow-after'); }
         if (await page.$('[data-beat-quest-grow-tab=craft]:not([disabled])')) { await click('[data-beat-quest-grow-tab=craft]'); await page.waitForSelector('[data-beat-quest-gear=craft]'); await shot('4-craft'); }
+        if (MORE_ON) {
+          const tab = async (id, name) => { if (await page.$(`[data-beat-quest-grow-tab=${id}]:not([disabled])`)) { await click(`[data-beat-quest-grow-tab=${id}]`); await page.waitForTimeout(300); await shot(name); } else say(false, `札が押せない ${id}`); };
+          await tab('insc', '7-weapon-insc'); await click('[data-beat-quest-gc-kind=armor]'); await page.waitForTimeout(300); await tab('grow', '8-armor-grow');
+          if (await page.$('[data-beat-quest-gc-plus]:not([disabled])')) { await click('[data-beat-quest-gc-plus]'); await page.waitForSelector('[data-beat-quest-gc-result]', { timeout: 8000 }); await shot('8-armor-after'); }
+          await tab('insc', '8-armor-insc'); if (await page.$('[data-beat-quest-gc-pick]:not([disabled])')) { await click('[data-beat-quest-gc-pick]:not([disabled])'); await shot('8-armor-pick'); await back(); await page.waitForTimeout(300); }
+          await tab('craft', '8-armor-craft'); if (await page.$('[data-beat-quest-gc-make]:not([disabled])')) { await click('[data-beat-quest-gc-make]'); await page.waitForSelector('[data-beat-quest-gc-made]', { timeout: 8000 }); await shot('8-armor-made'); await back(); await page.waitForTimeout(300); }
+        }
         await back(); await page.waitForSelector('[data-beat-quest-gear=loadout]');
       } else console.log(`  -- ${size} 「育てる」はまだ開いていない`);
-      await click('[data-beat-quest-gear-inv-open]'); await page.waitForSelector('[data-beat-quest-gear=inv]'); await click('[data-beat-quest-gear=inv] [data-beat-quest-gear-uid=g2]'); await page.waitForTimeout(400);
+      await click('[data-beat-quest-gear-inv-open]'); await page.waitForSelector('[data-beat-quest-gear=inv]'); const invTab = async (re) => { await page.evaluate((x) => { const b = [...document.querySelectorAll('[data-beat-quest-gear=inv] button[aria-pressed]')].find((e) => new RegExp(x).test(e.textContent.trim())); if (b) b.click(); }, re); await page.waitForTimeout(300); };
+      await invTab('^武器'); if (await page.$('[data-beat-quest-gear-inv-weapon=w1]')) { await click('[data-beat-quest-gear-inv-weapon=w1]'); await page.waitForSelector('[data-beat-quest-gear=wforge],[data-beat-quest-gear=weapon-detail]'); await shot('5-wforge'); await back(); await page.waitForSelector('[data-beat-quest-gear=inv]'); } else console.log(`  -- ${size} 前の形の武器の札が無い`);
+      await invTab('^全部');
+      await click('[data-beat-quest-gear=inv] [data-beat-quest-gear-uid=g1]'); await page.waitForTimeout(400);
       const went = await page.evaluate(() => { const b = [...document.querySelectorAll('button')].find((x) => /^(鍛冶場|研究所)$/.test(x.textContent.trim())); if (b) b.click(); return !!b; });
       if (went) { await page.waitForSelector('[data-beat-quest-gear=forge]'); await shot('5-forge'); } else console.log(`  -- ${size} 持ち物の詳細に、鍛冶場のボタンが無い`);
       if (args.includes('--coach')) { // 第6話に勝った結果を保存の窓口から直に作り、「開いた時」の案内を撮る

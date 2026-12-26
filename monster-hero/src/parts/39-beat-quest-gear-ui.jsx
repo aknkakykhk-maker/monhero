@@ -921,7 +921,7 @@ const BeatQuestGearCodex = ({ st, onBack }) => {
             const ok = got.has(c.id), n = (st.codex.got[c.id] || 0);
             return (
               <div key={c.id} className="mhqg-cx">
-                <button type="button" data-beat-quest-gear-codex-item={c.id} className={`mhqg-tile ${ok ? `r${c.rarity}` : 'unk'}`} aria-pressed={sel === c.id} aria-label={ok ? c.name : 'まだ拾っていない装備'} onClick={() => setSel(c.id)}>
+                <button type="button" data-beat-quest-gear-codex-item={c.id} className={`mhqg-tile ${ok ? `r${c.rarity}` : 'unk'}`} aria-pressed={sel === c.id} aria-label={ok ? c.name : '未入手の装備'} onClick={() => setSel(c.id)}>
                   {ok ? <BeatQuestItemArt baseId={c.id} /> : <BeatQuestGearIcon baseId={c.id} />}{ok && n > 1 ? <i className="got num">×{n}</i> : null}
                 </button>
                 <p>{ok ? c.name : '？？？'}</p>
@@ -984,7 +984,7 @@ const BeatQuestWeaponWindow = ({ cur, list, stats, statsOf, onClose, onForge, on
             <span className="art"><BeatQuestWeaponArt w={w} /></span>
             <span className="label"><b>{wName(w)}</b><small><i>{(BEAT_QUEST_RARITY_BY_ID[w.rarity] || {}).name}</i> ・ {cur && w.uid === cur.uid ? '装備中' : beatQuestWeaponTierRoman(w)}</small></span>
           </button>)}
-        </div> : <p className="mhqg-compare-guide">このモンスターの武器は、まだありません。クエストの戦利品で手に入ります。</p>}
+        </div> : <p className="mhqg-compare-guide">このモンスターの武器はありません。クエストの戦利品で入手できます。</p>}
         {comparing ? <>
           <table className="mhqg-compare-table" aria-label="武器による能力の変化">
             <colgroup><col /><col /><col /><col /></colgroup>
@@ -1148,7 +1148,7 @@ const BeatQuestGearForge = ({ st, it, story, onBack }) => {
         {armorLocked ? <p className="mhqg-note" data-beat-quest-armor-broken style={{ whiteSpace: 'normal', color: '#fca5a5' }}>{BEAT_QUEST_ARMOR_BROKEN_NOTE}</p> : null}
         {!st.farmOk && mode !== 'limit' ? <BeatQuestFarmBad st={st} /> : null}
         {<div className={`mhqg-stage${star > 1 ? ' lit' : ''}${lab ? ' lab' : ''}`} data-beat-quest-lab={lab || undefined} data-beat-quest-gear-stage>
-          {lab ? <BeatQuestLabCrew mode={lab} target={mode} result={result} n={flash ? flash.n : 0} can={ok} lack={mode === 'plus' && can && !max && !!st.farmOk && lack} /> : null}
+          {lab ? <BeatQuestLabCrew target={mode} result={result} n={flash ? flash.n : 0} can={ok} lack={mode === 'plus' && can && !max && !!st.farmOk && lack} /> : null}
           <p className="cap"><b>{beatQuestItemName(it)}</b><span>{r.name}{star > 1 ? `・★${star}` : ''}</span></p>
           <BeatQuestItemArt baseId={b.id} rank={bqgRank(it)} className={result && result !== 'fail' ? 'pop' : ''} key={flash ? flash.n : 0} />
           {stamp ? <i className={`res ${result === 'fail' ? 'fail' : 'ok'}`} data-beat-quest-gear-result={result}>{stamp}</i> : null}
@@ -1271,7 +1271,7 @@ const BeatQuestWeaponForge = ({ st, w, story, onBack, backLabel = '持ち物へ'
       <div className="mhqg-forge two-pane">
         {!st.farmOk ? <BeatQuestFarmBad st={st} /> : null}
         <div className={`mhqg-stage wpn r${w.rarity}${star > 1 ? ' lit' : ''}${lab ? ' lab' : ''}`} data-beat-quest-lab={lab || undefined} data-beat-quest-wforge-stage>
-          {lab ? <BeatQuestLabCrew mode={lab} target={mode} result={result} n={flash ? flash.n : 0} can={ok} lack={mode === 'plus' && !max && !!st.farmOk && lack} /> : null}
+          {lab ? <BeatQuestLabCrew target={mode} result={result} n={flash ? flash.n : 0} can={ok} lack={mode === 'plus' && !max && !!st.farmOk && lack} /> : null}
           <p className="cap"><b>{beatQuestWeaponTierName(w)}</b><span>{r.name}{star > 1 ? `・★${star}` : ''}</span></p>
           <p className="sub">{bqgWeaponDetailCaption(w, beatQuestWeaponSubName(w))}</p>
           <p className="lean" data-beat-quest-wforge-lean>{bqgStatCaption(beatQuestWeaponLeanText(w.form))}</p>
@@ -1581,7 +1581,7 @@ const BeatQuestGearScreenMain = ({ st: stRaw, story, onBack, onLap = null }) => 
           <div className="mhqg-quick" data-beat-quest-gear-salv-quick>
             <ChipButton data-beat-quest-gear-salv-n onClick={() => salvPick(['N'])}>ふつう全部</ChipButton>
             <ChipButton data-beat-quest-gear-salv-u onClick={() => salvPick(['N', 'U'])}>レア以下</ChipButton>
-            <span className="note">鍵と装備中は残る</span>
+            <span className="note">鍵つき・装備中は対象外</span>
           </div>
         ) : (<>
         <div className="mhqg-quick">
@@ -1608,12 +1608,12 @@ const BeatQuestGearScreenMain = ({ st: stRaw, story, onBack, onLap = null }) => 
               })}
             </div>
           ) : null}
-          {tab === 'weapon' && allW.length && !salv ? <p className="mhqg-none" data-beat-quest-gear-inv-weapon-note>{forgeOpen ? '武器を選ぶと鍛冶場へ' : '武器を選ぶと詳細を表示'}（暗いのは隊にいないモンスター用）</p> : null}
+          {tab === 'weapon' && allW.length && !salv ? <p className="mhqg-none" data-beat-quest-gear-inv-weapon-note>{forgeOpen ? `武器を選ぶと${beatQuestLabTitle(story, '鍛冶場')}へ` : '武器を選ぶと詳細を表示'}（暗いのは隊にいないモンスター用）</p> : null}
           {list.length ? (
             <div className="mhqg-grid">
               {list.map((it, index) => <BeatQuestGearTile key={it.uid} deferArt={index >= 12 && typeof IntersectionObserver === 'function'} data-beat-quest-gear-item={it.base} data-beat-quest-gear-uid={it.uid} it={it} owner={ownerSp(it.uid)} cmp={salv || mine[slotOf(it)] === it.uid ? 0 : bqgCmp(it, byUid.get(mine[slotOf(it)]))} isNew={!salv && !seen.has(it.uid)} dim={!!salv && !canSalv(it)} chk={!!salv && salv.has(it.uid) && canSalv(it)} onClick={() => { if (salv) { salvToggle(it); return; } setDetail(it.uid); void beatQuestUiPatch({ seen: [it.uid] }); }} />)}
             </div>
-          ) : tab === 'weapon' && allW.length ? null : <p className="mhqg-none">{fCount ? '当てはまる装備がありません' : 'まだありません。クエストの戦利品で手に入ります。'}</p>}
+          ) : tab === 'weapon' && allW.length ? null : <p className="mhqg-none">{fCount ? '当てはまる装備がありません' : '装備はありません。クエストの戦利品で入手できます。'}</p>}
         </div>
         {salv ? (
           <div className="mhqg-ft two" data-beat-quest-gear-salv-ft>
@@ -1713,7 +1713,7 @@ const BeatQuestGearScreenMain = ({ st: stRaw, story, onBack, onLap = null }) => 
       {!storyLayout?.ok ? <p role="alert">装備の記録が読めません。記録を守るため変更できません。</p> : <>
         {candidate === undefined ? <>
           <p className="mhqg-compare-guide">今の装備：<b>{advFullName(storyCurrent)}</b></p>
-          <p className="mhqg-compare-guide">{storyItems.length ? '比べる装備を選んでください。' : 'この枠の装備は、まだありません。クエストの戦利品で手に入ります。'}</p>
+          <p className="mhqg-compare-guide">{storyItems.length ? '比べる装備を選んでください。' : 'この枠の装備はありません。クエストの戦利品で入手できます。'}</p>
           <div className="mhqg-story-choices" aria-label="比べる候補">
             {storyItems.map((it) => {
               const rarity = bqgRealRarity(it), wearer = advWearers.get(it.uid);
@@ -1831,7 +1831,7 @@ const BeatQuestGearScreenMain = ({ st: stRaw, story, onBack, onLap = null }) => 
             <div className="mhqg-grid">
               {myW.filter((w) => !eq.wpn || w.uid !== eq.wpn.uid).map((w) => <BeatQuestWeaponTile key={w.uid} data-beat-quest-gear-weapon={w.uid} w={w} on={!!subCur && subCur.w.uid === w.uid} onClick={() => subTo(w.uid, subCur ? subCur.s : 'n')} />)}
             </div>
-          ) : <p className="mhqg-none">このモンスターの武器は、まだありません。クエストの戦利品で手に入ります。</p>}
+          ) : <p className="mhqg-none">このモンスターの武器はありません。クエストの戦利品で入手できます。</p>}
         </div>
       ) : pick === 'weapon' && gc ? (
         <BeatQuestWeaponWindow key={key} cur={eq.wpn || null} list={myW} stats={stats} onClose={clearPick}
@@ -1856,7 +1856,7 @@ const BeatQuestGearScreenMain = ({ st: stRaw, story, onBack, onLap = null }) => 
             <div className="mhqg-grid">
               {pickItems.map((it) => <BeatQuestGearTile key={it.uid} data-beat-quest-gear-item={it.base} it={it} on={mine[pick] === it.uid && !(pick === 'weapon' && eq.wpn)} owner={ownerSp(it.uid) === m.sp && mine[pick] === it.uid ? '' : ownerSp(it.uid)} cmp={mine[pick] === it.uid ? 0 : bqgCmp(it, byUid.get(mine[pick]))} isNew={!seen.has(it.uid)} onClick={() => equip(it.uid)} />)}
             </div>
-          ) : pick === 'weapon' && gc && myW.length ? null : <p className="mhqg-none">この枠の装備は、まだありません。クエストの戦利品で手に入ります。</p>}
+          ) : pick === 'weapon' && gc && myW.length ? null : <p className="mhqg-none">この枠の装備はありません。クエストの戦利品で入手できます。</p>}
         </div>
       ) : armsOn ? null : useAdventure ? <div className="mhqg-ft mhqg-equip-hint"><span>防具とアクセサリーの枠を押すと、装備を見比べられます。</span></div> : (
         <div className="mhqg-ft"><PlateButton data-beat-quest-gear-auto disabled={!st.gear.items.length} onClick={() => { before.current = { key, stats }; void (gc ? beatQuestEquipAuto5(key) : beatQuestEquipAuto(key)); }}>おすすめで付ける</PlateButton></div>
