@@ -115,7 +115,7 @@ async function gameSide() {
   });
   const base = `http://127.0.0.1:${page1.address().port}/`, farBase = `http://127.0.0.1:${store.address().port}/`;
   const browser = await chromium.launch({ ...(fs.existsSync('/opt/pw-browsers/chromium') ? { executablePath: '/opt/pw-browsers/chromium' } : {}), args: ['--autoplay-policy=no-user-gesture-required'] });
-  const test = { mode: 'supabase', host: '127.0.0.1', base: farBase, report: `${farBase}report`, headMs: 700, stallMs: 700, restMs: 0, reportMs: 200 };
+  const test = { mode: 'supabase', pages: 'all', host: '127.0.0.1', base: farBase, report: `${farBase}report`, headMs: 700, stallMs: 700, restMs: 0, reportMs: 200 };
   const errors = [];
   // more が null なら差し替えなし(ふだんの設定のまま)
   const open = async (context, more = {}) => {
@@ -341,6 +341,17 @@ async function gameSide() {
     farMode = 'hang'; far.length = 0; r = await play(page, song);
     farMode = 'ok'; const r2 = await play(page, song);
     check('外した後: 曲を読めなければ始めずに返り、つながった後のもう一度で鳴らせる', r.got === false && r.ms < 14000 && r2.got === true, `${r.got}・${r.ms}ms → ${r2.got}`);
+    // 長い曲は、丸ごと受け取ってから区切って鳴らす。受け取りの途中で切れたら HOME の曲に替わり、鳴り始めた後につながらなくなっても続く(2026-12-27)
+    farMode = 'cut'; const longs = ['audio/bgm-megalovania-sans.mp3', 'audio/bgm-saudade.mp3'].filter((p) => manifest.files[p] && !stay.includes(p));
+    await page.evaluate(() => { const raw = AudioBufferSourceNode.prototype.start; window.__marks = [];
+      AudioBufferSourceNode.prototype.start = function (...a) { const d = this.buffer && this.buffer.getChannelData(0); let n = 0; if (d) for (let i = 0; i < d.length; i += 97) n += Math.abs(d[i]); window.__marks.push(n.toFixed(2)); return raw.apply(this, a); };
+      window.__first = async (src) => { window.__marks.length = 0; await Audio_.playBGM(BGM_TRACKS.find((t) => t.src === src).id); await new Promise((r) => setTimeout(r, 300)); return window.__marks[0] || null; }; });
+    const first = (src) => page.evaluate((x) => window.__first(x), src), HOME = 'audio/bgm-title.mp3', BATTLE = 'audio/bgm-battle.mp3';
+    const home = await first(HOME); await first(BATTLE); const broken = await first(longs[0]); await first(BATTLE); farMode = 'ok'; const mended = await first(longs[0]);
+    check('外した後: 長い曲の受け取りが途中で切れたら HOME の曲に替わり、つながった後の次の画面では頼んだ曲が鳴る', longs.length === 2 && !!home && broken === home && !!mended && mended !== home, JSON.stringify({ home, broken, mended }));
+    await page.evaluate(() => { window.__mhTestLongBgmFromSec = 12; }); await first(longs[1]); const had = await page.evaluate(() => window.__marks.length);
+    farMode = 'hang'; await c13.setOffline(true); await page.waitForTimeout(24000); const more = await page.evaluate(() => window.__marks.length); await c13.setOffline(false); farMode = 'ok';
+    check('外した後: 長い曲は、鳴り始めた後につながらなくなっても、続きの区切りが鳴る', had > 0 && more > had, `${had} → ${more}`);
     await c13.close();
     const c14 = await browser.newContext(); reportReply = 'false';
     page = await open(c14, FEW); far.length = 0; x = await read(page, pair[3]);
