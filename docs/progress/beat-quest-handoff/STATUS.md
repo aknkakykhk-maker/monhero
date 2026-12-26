@@ -1,8 +1,9 @@
 # モンヒロ｜いま何をしてる？
 
-06:50 JST 確認 · 12月27日
+07:10 JST 確認 · 12月27日
 
 ## 最新状況（以下の過去の記録より優先）
+- **07:10 JST 確認**：束[#11133](https://github.com/aknkakykhk-maker/monhero/pull/11133) main `79aafc83` [Pages 52013688804](https://github.com/aknkakykhk-maker/monhero/actions/runs/52013688804) 成功。新規窓口返事なし。d43 V8は横の鈴と手の間に2pxを追加検出、V9で接触を修正。10ms刻み独立検査で横5/45・縦31/45実接触、全編再録・再負荷検査中。稼働1体（監査）。採用d11/d12に変更なし。あつ～る完成版は公開承認待ち。
 - **06:50 JST 確認**：新束[#11133](https://github.com/aknkakykhk-maker/monhero/pull/11133) main `79aafc83` に統合（ビートダンジョン、窓の見た目、4曲の譜面ずれ等）、[Pages 52013688804](https://github.com/aknkakykhk-maker/monhero/actions/runs/52013688804) 進行中。前の正月入り束は配信済み。窓口の新返信なし。d43は背景・小物独立合格、V5の縦紐/鈴/書割端を再修正したV8を横縦473Fずつ再録、3点の初回目視改善、全検査待ち。06:50時点の実稼働は独立監査1体、制作は候補凍結済み。採用d11/d12不変。あつ～る最終版は公開承認待ち。
 - **06:10 JST 確認**：正月6枚を含む束[#11126](https://github.com/aknkakykhk-maker/monhero/pull/11126) がmain `2959e545` に統合・[Pages 52007819627](https://github.com/aknkakykhk-maker/monhero/actions/runs/52007819627) 成功。元PNG6/6はart/inboxとblob完全一致。正月自動切替1/1 0:00〜1/8 3:59、実機未確認。#11112は統合束へ切替でclose（単独mergeなし）。d43の透過小物atlas独立合格148,362B・8領域、背景待ち。演出リグ・効果の検算と初回/縦横検査は準備済み。採用d11/d12変更なし。あつ～る公開承認待ち。
 - **05:50 JST 窓口決裁（05:59確認）**：[d11 V21・d12 V16採用、d43素材承認](requests/bq-combo-reply-d11-v21-d12-v16-d43-20261227-0550-claude.md)。d11 `63870be9`、d12 `12feead4` の採用版は窓口が社長確認まで保管、ぽっけは変更なし。d43は同じ舞台裏・月夜の書割と小物、制作2体＋演出1体＋独立監査1体を再開。正月[#11112](https://github.com/aknkakykhk-maker/monhero/pull/11112) `033c959e` [CI 51999733366](https://github.com/aknkakykhk-maker/monhero/actions/runs/51999733366) 成功、未マージ。main `4589b847` Pages成功。あつ～る完成版・ガイド・動画は納品済み、公開承認待ち。
