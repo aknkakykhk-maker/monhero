@@ -188,7 +188,7 @@ ok('ノーツの素の数えは本体の数え終わりのあと・ライフの�
 ok('刻みの清算と刻みのコンボにつないでいる', /rhythmDungeonBareRest\(run\.bare,rest,judgment,note\._rhythmBareJ/.test(play) && /if\(run\.bare\)rhythmDungeonBareTicks\(run\.bare,ok,drop,/.test(play));
 ok('素の数えは練習・タイミング合わせ・デバッグ演奏では作らない', /const bareOff=!tutorial&&!calibrating&&!debugPlay&&/.test(play) && /bare:bareOff==='on'\?rhythmDungeonBareStart\(\):null/.test(play));
 ok('結果に dungeonBare(数えない階は dungeonBareOff)を入れる', /dungeonBare:rhythmDungeonBareResult\(run\.bare,bareScoreArgs\(run\)/.test(play) && /\{dungeonBareOff:run\.bareOff\}/.test(play));
-const iDg = app.indexOf("if(rhythmPlay.from==='dungeon'){"), iRet = app.indexOf('return;', app.indexOf('rhythmDungeonFinishFloor(result)', iDg));
+const iDg = app.indexOf("if(rhythmPlay.from==='dungeon'){"), iRet = app.indexOf('return;', app.indexOf('await dungeonFloorDone;', iDg));
 const dgBranch = app.slice(iDg, iRet);
 ok('ダンジョンの分かれ目で新しいキーにだけ書く(いつもの自己ベスト・全国ランキングには書かない)', dgBranch.includes('saveRhythmDungeonBareBest(') && !dgBranch.includes('saveRhythmBestRecord(') && !dgBranch.includes('submitRhythmRankingScore('));
 ok('見せる記録(loadRhythmBestRecordsNow)の最後に重ねる', /return rhythmBestRecordsWithDungeonBare\(shown,bare,tick\?2:1\);/.test(storage) && /storeSet\(RHYTHM_DUNGEON_BARE_BEST_KEY,rhythmDungeonBareBestMerge\(/.test(storage));

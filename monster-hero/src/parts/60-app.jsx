@@ -24237,6 +24237,8 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
           if(rhythmPlay.from==='preview')return;
           // 曲鑑賞(r1119-112)も、何も残さない(スコア・自己ベスト・ランキング・ビートP・周回・ミッション・日課)
           if(rhythmPlay.from==='listen')return;
+          // ダンジョン: 階の結果は、ほかの記録や周回のごほうびを待たずに先に保存する(2026-12-26)。下のダンジョンの所で、終わるのを待つ
+          const dungeonFloorDone=rhythmPlay.from==='dungeon'&&typeof rhythmDungeonFinishFloor==='function'?rhythmDungeonFinishFloor(result):null;
           // ビートクエスト(2026-12-11 段1): ダンジョンと同じく、ビートランク・ミッション・クリア回数だけ入れ、戦いの結果を覚える。
           // 自己ベスト・全国ランキング・実績には入れない(CLAUDE.md ⑦)
           if(rhythmPlay.from==='quest'){
@@ -24347,7 +24349,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
                 setRhythmBestRecords(records);void recordRhythmAchievements(records,{initialRecords:rhythmBestRecords});}
               catch(e){console.error('[rhythm-dungeon] bare best save failed:',e&&e.message?e.message:e);}
             }
-            if(typeof rhythmDungeonFinishFloor==='function')await rhythmDungeonFinishFloor(result);
+            await dungeonFloorDone;
             return;
           }
           if(result?.assist===true)return;
