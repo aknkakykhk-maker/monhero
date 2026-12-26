@@ -491,7 +491,6 @@ ${M} [data-rhythm-life-damage]{right:calc(100% + 5px)${X};left:auto${X};top:3px$
 ${wide} [data-rhythm-life-damage]{right:auto${X};left:0${X}}${M} [data-life-state="down"] [data-rhythm-life-damage]{display:none}
 ${M} [data-rhythm-pause]{border:0;background:none;box-shadow:none;color:transparent;font-size:0;margin-top:2px;margin-right:-10px}
 ${M} [data-rhythm-pause]::before{content:"";width:15px;height:17px;border:solid #fff;border-width:0 5px;box-shadow:0 2px 0 ${ink}}
-${M} [data-rhythm-pause-label]{top:calc(50% + 12px);margin-top:0;text-shadow:0 1px 2px ${ink}}
 /* ── 曲の進み: 画面の上のふちの線(金=サビ)。残りの時間は右の刃の下に大きく ── */
 ${M} [data-rhythm-song-clock]{left:0${X};right:0${X};top:0${X};width:auto${X};height:0;visibility:visible${X}}
 ${M} [data-rhythm-song-clock]>div:first-child{position:static}

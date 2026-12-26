@@ -520,7 +520,7 @@ const infra = async (browser) => {
         }
         if (!done && !crashed) {
           await page.locator('[data-battle-menu-button]').first().dispatchEvent('click').catch(() => {}); await page.waitForTimeout(700);
-          await clickText('^あきらめる$'); await page.waitForTimeout(900); await clickText('^降参する$'); await page.waitForTimeout(2500);
+          await clickText('^あきらめる$'); await page.waitForTimeout(900); await clickText('^(あきらめる|降参する)$'); await page.waitForTimeout(2500);
         }
         const foe = await page.evaluate(() => [...document.querySelectorAll('img')].map((im) => (im.currentSrc || im.src).match(/enemies\/([^/?]+)/)).filter(Boolean).map((m) => m[1]).filter((v, k, a) => a.indexOf(v) === k).join(',')).catch(() => '');
         await mark(`${i}戦目の結果(${foe.slice(0, 24)})`);

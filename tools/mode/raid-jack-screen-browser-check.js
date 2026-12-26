@@ -380,7 +380,7 @@ const check = (name, ok, detail = '') => { console.log(`${ok ? 'OK' : 'NG'}: ${n
     check('A: 敵ライフが共有の残り(2,700,000 / 3,200,000)から始まる', /2,700,000\s*\/\s*3,200,000/.test(await page.locator('body').innerText()));
     await page.locator('[data-battle-menu-button]').click();
     await page.locator('[data-battle-quit]').click();
-    await page.getByText('降参しますか？').waitFor({ timeout: 10000 });
+    await page.getByText('あきらめますか？').waitFor({ timeout: 10000 });
     await page.getByRole('button', { name: /降参|あきらめる|リタイア/ }).filter({ hasText: /降参|あきらめる|リタイア/ }).last().click();
     await page.locator('[data-raid-jack-result]').waitFor({ timeout: 30000 });
     check('結果が出て、デバッグ用の記録として1回送られる', posts.length === 1 && JSON.parse(posts[0].body).event_id === 'raid_jack_debug' && JSON.parse(posts[0].body).tier === 2, JSON.stringify(posts.map((p) => p.body)));

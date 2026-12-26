@@ -224,7 +224,7 @@ const giveUp = async (s) => {
   if (!(await clickWord(/あきらめる/))) { await DEBUG_SHOT(s); return false; }
   await s.wait(800);
   await DEBUG_SHOT(s);
-  await clickWord(/^(降参する|はい)$/);
+  await clickWord(/^(あきらめる|降参する|はい)$/);
   await s.wait(2500);
   const ok = await s.page.evaluate(() => !!document.querySelector('.mh-game-over-screen'));
   if (!ok) await DEBUG_SHOT(s);

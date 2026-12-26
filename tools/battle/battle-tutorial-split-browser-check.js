@@ -263,7 +263,7 @@ const driveOnce = async (page, log) => {
         await page.waitForTimeout(400);
         await clickText(page, '^あきらめる$');
         await page.waitForTimeout(400);
-        const quit = await clickText(page, '^降参する$');
+        const quit = await clickText(page, '^あきらめる$');
         await page.waitForTimeout(1500);
         const after = [];
         for (let i = 0; i < 8; i++) {

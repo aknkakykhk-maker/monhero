@@ -2,7 +2,7 @@
 //
 //   node tools/run/run-menu-quit-check.js      SHOT_DIR=… SIZE=390x844 で止め絵も撮る
 //
-//   ① 「あきらめる」を押しただけでは終わらない(確認の窓が出て、「戦いを続ける」で元の画面へ戻る)
+//   ① 「あきらめる」を押しただけでは終わらない(確認の窓が出て、「キャンセル」で元の画面へ戻る)
 //   ② WAVE 1 を倒した後のトレーニングの画面であきらめる = 次の WAVE 2 へ進んで、すぐあきらめる
 //   ③ 戦う前のアシストカードの画面であきらめる = WAVE 1 へ進んで、すぐあきらめる
 //   比べる物: 経験値・ダイヤ・絆・マスモン登録できるか・着いた WAVE・ターン・ミッションの数・遊んだ結果の保存
@@ -111,11 +111,11 @@ const KEEP = /^mh_(gold|breeder_xp|breeder_points|masu_mons|owned_items|missions
     await t.page.locator('[data-battle-quit]').tap(); await t.page.waitForTimeout(500);
     if (name) {
       await t.shot(`${name}-確認`);
-      const asked = await t.app('showQuitConfirm') === true && await t.app('gaveUp') !== true; await t.click('^戦いを続ける$'); await t.page.waitForTimeout(400);
-      check(`① ${name}: 押しただけでは終わらず、「戦いを続ける」で戻る`, asked && await t.gs() === g && await t.app('showQuitConfirm') === false && await t.app('gaveUp') !== true);
+      const asked = await t.app('showQuitConfirm') === true && await t.app('gaveUp') !== true; await t.click('^キャンセル$'); await t.page.waitForTimeout(400);
+      check(`① ${name}: 押しただけでは終わらず、「キャンセル」で戻る`, asked && await t.gs() === g && await t.app('showQuitConfirm') === false && await t.app('gaveUp') !== true);
       await t.page.locator(button).tap(); await t.page.waitForTimeout(400); await t.page.locator('[data-battle-quit]').tap(); await t.page.waitForTimeout(500);
     }
-    await t.click('^降参する$'); await t.page.waitForFunction(() => window.__APP('gaveUp') === true && window.__APP('resultProcessing') === false, null, { timeout: 20000 }); await t.page.waitForTimeout(1200);
+    await t.click('^あきらめる$'); await t.page.waitForFunction(() => window.__APP('gaveUp') === true && window.__APP('resultProcessing') === false, null, { timeout: 20000 }); await t.page.waitForTimeout(1200);
     const sum = await t.app('finalRewardSummary'), store = await t.page.evaluate(([a, b]) => { const keep = new RegExp(a, 'i'), drop = new RegExp(b, 'i'), o = {}; for (const k of Object.keys(localStorage).sort()) if (keep.test(k) && !drop.test(k)) o[k] = localStorage.getItem(k); return o; }, [KEEP.source, DROP.source]);
     return { wave: await t.app('runEndWaveRef.current'), turns: await t.app('runPlayedTurnsRef.current'), breeder: sum.breederXpGain, gold: (sum.goldAfter || 0) - (sum.goldBefore || 0), bond: sum.heroBondGain, allies: sum.allyBondGains, store };
   };

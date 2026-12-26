@@ -64,7 +64,7 @@ const scenario = async (kind, playwright, port) => {
     } else if (kind === 'giveup') {
       ok('giveup: 戦いに入れる', await startBattle(s, 'systemClassic'));
       const word = (re) => page.evaluate((x) => { const r = new RegExp(x), b = [...document.querySelectorAll('button')].reverse().find((e) => !e.disabled && e.getClientRects().length && r.test(e.innerText.replace(/\s+/g, ' ').trim())); if (b) b.click(); return !!b; }, re);
-      await page.evaluate(() => document.querySelector('[data-battle-menu-button]')?.click()); await s.wait(800); await word('あきらめる'); await s.wait(800); await word('^(降参する|はい)$');
+      await page.evaluate(() => document.querySelector('[data-battle-menu-button]')?.click()); await s.wait(800); await word('あきらめる'); await s.wait(800); await word('^(あきらめる|はい)$');
       ok('giveup: 途中であきらめて終わる', await until('.mh-game-over-screen', 15000)); await s.wait(1500); ok('giveup: できごとは出ない', (await list()).length === 0, JSON.stringify(await list()));
     } else {
       const run = await page.evaluate(raise, { nick: NICK, lose: kind === 'gameover' });

@@ -158,7 +158,7 @@ const check = (name, ok, detail = '') => { console.log(`${ok ? 'OK' : 'NG'}: ${n
     // ② リタイア
     await page.locator('[data-battle-menu-button]').click();
     await page.locator('[data-battle-quit]').click();
-    await page.getByText('降参しますか？').waitFor({ timeout: 10000 });
+    await page.getByText('あきらめますか？').waitFor({ timeout: 10000 });
     check('リタイアの確認文がジャック用になる', /リタイアします。ここまでに与えたダメージは記録されます/.test(await page.locator('body').innerText()));
     await page.getByRole('button', { name: /降参|あきらめる|リタイア/ }).filter({ hasText: /降参|あきらめる|リタイア/ }).last().click();
     await page.locator('[data-raid-jack-result]').waitFor({ timeout: 30000 });
@@ -202,7 +202,7 @@ const check = (name, ok, detail = '') => { console.log(`${ok ? 'OK' : 'NG'}: ${n
       if (process.env.RAID_SHOT_DIR) await page.screenshot({ path: `${process.env.RAID_SHOT_DIR}/aura-${t}.png` }).catch(() => {});
       await page.locator('[data-battle-menu-button]').click();
       await page.locator('[data-battle-quit]').click();
-      await page.getByText('降参しますか？').waitFor({ timeout: 10000 });
+      await page.getByText('あきらめますか？').waitFor({ timeout: 10000 });
       await page.getByRole('button', { name: /降参|あきらめる|リタイア/ }).filter({ hasText: /降参|あきらめる|リタイア/ }).last().click();
       await page.locator('[data-raid-jack-result]').waitFor({ timeout: 30000 });
       await page.locator('[data-raid-jack-result]').getByRole('button', { name: '戻る' }).click();
@@ -225,7 +225,7 @@ const check = (name, ok, detail = '') => { console.log(`${ok ? 'OK' : 'NG'}: ${n
       if (process.env.RAID_SHOT_DIR) await page.screenshot({ path: `${process.env.RAID_SHOT_DIR}/pumpkin-battle.png` }).catch(() => {});
       await page.locator('[data-battle-menu-button]').click();
       await page.locator('[data-battle-quit]').click();
-      await page.getByText('降参しますか？').waitFor({ timeout: 10000 });
+      await page.getByText('あきらめますか？').waitFor({ timeout: 10000 });
       await page.getByRole('button', { name: /降参|あきらめる|リタイア/ }).filter({ hasText: /降参|あきらめる|リタイア/ }).last().click();
       await page.locator('[data-raid-jack-result]').waitFor({ timeout: 30000 });
       check('ぱんぷきん: 結果の見出しも「ぱんぷきん」', /ぱんぷきん/.test(await page.locator('[data-raid-jack-result]').innerText()));
