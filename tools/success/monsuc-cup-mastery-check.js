@@ -14,11 +14,14 @@ const cut = (s, a, b) => { const i = s.indexOf(a); const j = s.indexOf(b, i + 1)
 
 const CUP = part('56-monhero-success-cup.jsx'); const R3 = part('56-monhero-success-r3-cup.jsx');
 const src = cut(CUP, '  const useOf = (x) =>', '  const canSkip = typeof suc.canSkip');
+const why = cut(CUP, 'const monsucLossWhy =', '\n};') + '\n};\n' + cut(CUP, 'const monsucLoseNote =', '\n};') + '\n};';
 const lose = /onGiveUp=\{(\(\) => \{.*?\})\}\/>/.exec(CUP);
-ok(lose && /settle\(false, useOf\(played\)\)/.test(lose[1]), '① 負けたときに、画面の試合の回数を渡していない');
+ok(lose && /settle\(false, \(lostNote && lostNote\.use\) \|\| undefined\)/.test(lose[1]), '① 負けたときに、画面の試合の回数を渡していない');
 ok(/const settleShow = \(won, use\) =>/.test(R3) && /SUC\.settle\(s, won, use \|\| \(fight && fight\.use\)\)/.test(R3), '② 試合の後の計算が、渡された回数を先に使っていない');
 // 画面の部品の finish と「あきらめる」を、そのまま取り出して動かす
-const screen = (settle) => { const c = vm.createContext({ Array, settle, suc: SUC, onNext: () => {}, setOut: () => {}, setPhase: () => {} }); vm.runInContext(`let played = null; const setPlayed = (v) => { played = v; };\n${src}\nglobalThis.x = { finish, giveUp: ${lose ? lose[1] : '() => {}'} };`, c); return c.x; };
+let kept = null; // 負けたときに保存へ渡る控え
+const screen = (settle) => { const c = vm.createContext({ Array, Object, Number, Math, String, info: { meName: 'x' }, match: null, onLost: (v) => { kept = v; }, settle, suc: SUC, onNext: () => {}, setOut: () => {}, setPhase: () => {} }); vm.runInContext(`${why}
+let lostNote = null; const setLostNote = (v) => { lostNote = v; }; let played = null; const setPlayed = (v) => { played = v; };\n${src}\nglobalThis.x = { finish, giveUp: ${lose ? lose[1] : '() => {}'} };`, c); return c.x; };
 
 let match = 0; let moved = 0;
 for (let i = 0; i < 18; i++) {
@@ -32,6 +35,7 @@ for (let i = 0; i < 18; i++) {
     const got = []; const sc = screen((w, use) => { const r = SUC.settle(s, w, use || f.use); got.push({ w, use, st: r.state }); return {}; });
     sc.finish(won, { result }); if (!won) sc.giveUp();
     ok(got.length === 1 && got[0].w === won, '③ 試合の後の計算が1回でない', String(got.length));
+    if (!won) ok(kept && J(SUC.settle(s, false, JSON.parse(J(kept)).use || f.use).state) === J(got[0].st), '① 保存した控えから続けると、熟練が変わる');
     s.techs.forEach((t) => ok(got[0].st.mastery[t] === 10 + 2 + Math.min(6, (real[t] || 0) * 2), '① 画面で使った回数と熟練が合わない', `${t} ${real[t] || 0}回 → ${got[0].st.mastery[t]}`));
     ok(SUC.settle(got[0].st, won, real).out.ok === false && J(SUC.restore(got[0].st).mastery) === J(got[0].st.mastery), '③ 済んだ試合をもう1度足す・読み直すと変わる');
     got.length = 0; sc.finish(won); if (!won) sc.giveUp(); ok(got.length === 1 && got[0].use === undefined, '② 記録が無いのに、前の試合の回数を渡している');

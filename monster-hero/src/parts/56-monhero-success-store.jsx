@@ -150,6 +150,15 @@ const msxResumePhase = (phase, s) => {
   const p = MSX_RUN_PHASES.includes(phase) ? phase : 'main';
   return p === 'main' && s.acted === true && !s.battle && !s.over ? 'dsev' : p;
 };
+// 負けて「やり直す/あきらめる」を選ぶ前の控え run.lost(足した項目)。どの試合の控えかを key で持ち、合わなければ使わない(やり直し・次の試合・古い保存では出ない)
+const msxLostKey = (s) => { const b = s && s.battle; return b ? [s.turn, b.kind, b.id || '', b.round || 0, b.retry || 0, b.again || 0, b.reroll || 0].join('|') : null; };
+const msxLostNorm = (raw, s) => {
+  if (!msxIsObj(raw) || !msxLostKey(s) || raw.key !== msxLostKey(s)) return null;
+  const use = msxIsObj(raw.use) ? Object.fromEntries(Object.entries(raw.use).filter(([, n]) => Number.isInteger(n) && n > 0 && n < 1000).slice(0, 40)) : null;
+  const t = (v, n) => (typeof v === 'string' ? v.slice(0, n) : '');
+  return { key: raw.key, foe: t(raw.foe, 40), why: t(raw.why, 120), ...(use ? { use } : {}) };
+};
+const msxLostOf = (run) => (run && run.lost && !run.showPend && !(run.out && run.out.r3) ? msxLostNorm(run.lost, run.s) : null);
 const msxNormRun = (raw, SUC) => {
   if (!msxIsObj(raw) || raw.v !== 1 || !msxIsObj(raw.s)) return null;
   let s = raw.s;
@@ -182,6 +191,7 @@ const msxNormRun = (raw, SUC) => {
       if (!ps || ps.id !== s.id) return {};
       return { showPend: { s: ps, won: p.won === true, turn: s.turn, opp: msxIsObj(p.opp) ? p.opp : null, gameover: p.gameover === true } };
     })(),
+    ...(msxLostNorm(raw.lost, s) ? { lost: msxLostNorm(raw.lost, s) } : {}),
     // おまかせ育成(2026-12-03 足した項目・56-monsuc-omakase.jsx): 方針・名場面・見たか。無い保存は持たない
     ...(raw.omakase && typeof msxOmaNormRun === 'function' && msxOmaNormRun(raw.omakase) ? { omakase: msxOmaNormRun(raw.omakase) } : {}),
     // 育成を始めたときの助手の服(2026-12-04 足した項目・β3 の切替の中・56-monsuc-beta.jsx)。無い・壊れた保存は持たない
