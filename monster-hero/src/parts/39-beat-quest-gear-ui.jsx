@@ -448,14 +448,14 @@ const BEAT_QUEST_GEAR_CSS = `
 .mhqg-boxes > .mhqg-tile > svg{position:absolute;left:11%;top:9%;width:78%;height:78%}
 .mhqg-line{display:flex;align-items:center;gap:8px;flex:none;white-space:nowrap}
 .mhqg-line small{font-size:11px;color:#9aa6c8;flex:none;width:92px}
-.mhqg-line .mhg-seg > button{flex:0 0 auto;padding:0 10px}
+.mhqg-line .mhg-seg > button{flex:0 0 68px;padding:0 2px} /* 並んだボタンは同じ幅(r1226-031・041) */
 .mhqg-list.inner{border:1px solid #343e66;border-radius:12px;background:#10162c;flex:1 1 0;min-height:60px;padding-bottom:0}
 .mhqg-forge .mhqg-grid{padding:8px}
 .mhqg-list.inner.fit{flex:0 1 auto;max-height:42%}
 .mhqg-recv{flex:none;text-align:center}
 .mhqg-recv small{display:block;font-size:10px;color:#9aa6c8;line-height:14px}
 .mhqg-recv .mhqg-chips{justify-content:center}
-@media (max-width:340px){.mhqg-line small{width:auto}.mhqg-forge{gap:6px}}
+@media (max-width:340px){.mhqg-line small{width:80px}.mhqg-forge{gap:6px}}
 .mhqg-chips{display:flex;flex-wrap:wrap;gap:4px;margin:3px 0 0}
 .mhqg-chips span,.mhqg-chips button{font-size:11px;font-weight:700;line-height:24px;height:24px;padding:0 6px;border:1px solid #55618a;border-radius:8px;background:#10162c;color:#eef2ff;white-space:nowrap;position:relative}
 .mhqg-chips button{height:44px;line-height:42px;min-width:44px;padding:0 10px;font-size:13px;box-shadow:0 2px 0 #05070f}
@@ -727,7 +727,11 @@ const BEAT_QUEST_WORKSHOP_CSS = `
 .mhqg-d .nm :is(span,small),.mhqg-d .insc i,.mhqg-f h4{color:var(--gw-muted)}
 .mhqg-d .insc span{border-radius:2px;background:#28221b}
 .mhqg-d .nm b{white-space:normal;overflow:visible}
-.mhqg .mhqg-quick .mhg-seg>button{min-width:44px;padding-inline:5px}
+.mhqg .mhqg-quick .mhg-seg>button{flex:0 0 66px;padding-inline:2px}
+@media (max-width:340px){.mhqg .mhqg-quick .mhg-seg>button{flex-basis:56px;padding-inline:0}.mhqg .mhqg-line .mhg-seg>button{flex-basis:64px}}
+@media (max-height:340px){.mhqg[data-beat-quest-gear="fuse"] .mhqg-forge{grid-template-rows:minmax(62px,1fr) auto auto}.mhqg .mhqg-line .mhg-seg>button{flex-basis:62px}}
+/* 合成の箱の板: 板の絵の下のびょうが、切れて半分だけ見えないようにする */
+.mhqg[data-beat-quest-gear=fuse] .mhqg-stage{background-size:max(130%,60vh) auto;background-position:50% 40%}
 .mhqg-forge-info{display:contents}
 .mhqg .mhqg-note,.mhqg .mhqg-warn{white-space:normal}
 .mhqg .mhqg-cx p{height:auto;min-height:14px;white-space:normal;overflow-wrap:anywhere}
