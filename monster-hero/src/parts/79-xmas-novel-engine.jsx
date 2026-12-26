@@ -837,6 +837,37 @@ const xmasNovelNormalize = (raw, script = null) => {
     auto: [0, 1, 2].includes(r.auto) ? r.auto : 0,
   };
 };
+// ---- 記録を書く前に、端末の記録と合わせる(形もキーも変えない・何度合わせても同じ中身) ----
+//  base … この画面が前に読んだ・書いた記録(まだ無ければ null) / mine … この画面がいま持つ記録 / disk … 端末にいまある記録。どれも正規化した物
+//  結末・読んだ印・一番はじめの答えは減らさない。続きの場所・章の頭・自動送りは、この画面で変えた時だけこの画面の物にする
+const xmasNovelSame = (a, b) => a === b || JSON.stringify(a === undefined ? null : a) === JSON.stringify(b === undefined ? null : b);
+// 名前つきの一覧。この画面で足した・変えた物だけこの画面の物にする。drop … この画面で消した物を消すか
+const xmasNovelMergeMap = (base, mine, disk, drop = false) => {
+  const b = base || {}; const out = { ...disk };
+  Object.keys(mine).forEach((k) => { if ((!drop && !(k in out)) || !xmasNovelSame(mine[k], b[k])) out[k] = mine[k]; });
+  if (drop) Object.keys(b).forEach((k) => { if (!(k in mine)) delete out[k]; });
+  return out;
+};
+const xmasNovelMergeSave = (base, mine, disk) => {
+  const b = base || {}; const pick = (k) => (xmasNovelSame(mine[k], b[k]) ? disk[k] : mine[k]);
+  const endAt = { ...disk.endAt }; // はじめて見た日時は早い方
+  Object.keys(mine.endAt).forEach((k) => { if (!endAt[k] || Date.parse(mine.endAt[k]) < Date.parse(endAt[k])) endAt[k] = mine.endAt[k]; });
+  return { v: 1, cur: pick('cur'), read: [...new Set([...disk.read, ...mine.read])], endings: [...new Set([...disk.endings, ...mine.endings])],
+    first: { ...mine.first, ...disk.first }, // 両方にある時は、先に端末へ残った答え
+    snaps: xmasNovelMergeMap(b.snaps, mine.snaps, disk.snaps), endAt, auto: pick('auto') };
+};
+// 画面が持つ記録に、端末で合わさった結末・読んだ印・答えを足す(続きの場所は動かさない)。足す物が無ければ、元の物をそのまま返す
+const xmasNovelGrowSave = (now, wrote) => {
+  const more = (k) => { const has = new Set(now[k]); return wrote[k].some((x) => !has.has(x)); };
+  if (!more('endings') && !more('read') && xmasNovelSame(now.first, { ...now.first, ...wrote.first })) return now;
+  return { ...now, read: [...new Set([...wrote.read, ...now.read])], endings: [...new Set([...wrote.endings, ...now.endings])], first: { ...now.first, ...wrote.first }, endAt: { ...now.endAt, ...wrote.endAt } };
+};
+// 周の記録: 周は進んでいる方。同じ周なら答えを合わせる(両方にある時は、先に端末へ残った答え)。最高は多い方(同じ数なら早い周)
+const xmasNovelMergeRuns = (base, mine, disk) => ({
+  v: 1, run: Math.max(mine.run, disk.run),
+  ans: mine.run === disk.run ? { ...mine.ans, ...disk.ans } : (mine.run > disk.run ? mine : disk).ans,
+  best: mine.best.n > disk.best.n || (mine.best.n === disk.best.n && mine.best.run < disk.best.run) ? mine.best : disk.best,
+});
 // 一番はじめの答えを記録(読み直しでは書き変えない)。一発で当てた数は記録だけ(称号はやめた・r1126-022 の決め)
 const xmasNovelRecordFirst = (save, qid, ok) => {
   if (!save || !qid || (save.first && save.first[qid])) return save;
@@ -988,6 +1019,11 @@ const xmasNovelRouteNormalize = (raw, script = null) => {
     at[k] = c;
   });
   return { v: 1, at, back: xmasNovelNormalizeCur(r.back, script), seeded: r.seeded === 1 ? 1 : 0 };
+};
+// 書く前に端末の記録と合わせる(xmasNovelMergeSave と同じ考え方)。分かれ道は減らさない
+const xmasNovelMergeRoute = (base, mine, disk) => {
+  const b = base || {};
+  return { v: 1, at: xmasNovelMergeMap(b.at, mine.at, disk.at), back: xmasNovelSame(mine.back, b.back) ? disk.back : mine.back, seeded: mine.seeded === 1 || disk.seeded === 1 ? 1 : 0 };
 };
 // 問いの行に着いたときに、その時の状態を残す(同じ分かれ道は一番新しく通った時で上書き)
 const xmasNovelRouteRecord = (route, script, cur) => {
