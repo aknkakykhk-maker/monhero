@@ -1553,6 +1553,11 @@ const RhythmSongName=({song,clip=false})=>{
   if(!sub)return <span style={chunk}>{title}</span>;
   return <><span style={chunk}>{title}</span>{' '}<span style={chunk}>{sub}</span></>;
 };
+// 原曲でない版(short ver. など)を遊んだ時に、曲名の横に添える印。原曲・版の無い曲・曲名にもう版の名前が入っている曲には出さない
+const rhythmSongShortTag=song=>{
+  const id=song&&song.songId,label=id&&typeof rhythmSongVersionIndex==='function'&&rhythmSongVersionIndex(id)>0?rhythmSongVersionLabel(id):'';
+  return label&&!rhythmSongFullName(song).toLowerCase().includes(label.toLowerCase())?<small data-rhythm-song-version-tag className="ml-1.5 inline-block whitespace-nowrap text-[11px] font-black text-sky-200">{label}</small>:null;
+};
 // ===== 歌詞カードを大きく見る幕(2026-11-23 r1119-150 社長「大きく見るおしたらでかすぎてみづらい」) =====
 //   前は幅 900px の原寸で開き、絵が画面からはみ出して全体が見えなかった。はじめは画面に全体が収まる大きさで出し、
 //   2本の指で広げる・縮める(最大5倍)、広げたら1本の指で動かす、2回たたくと 2.5倍 ⇔ 全体 を切り替える。

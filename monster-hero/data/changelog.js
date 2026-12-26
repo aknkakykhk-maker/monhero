@@ -49,7 +49,7 @@ const CHANGELOG = [
     ],
   },
   {
-    date: "2026-12-27 04:59", type:'fix', group:'rhythm', title:'音とずれていた曲を、もう4曲直しました', status:'new',
+    date: "2026-12-27 06:52", type:'fix', group:'rhythm', title:'音とずれていた曲を、もう4曲直しました', status:'new',
     items:[
       '「Sparkling Pink Overture」「きみ待ち♡ループ」「もう一つの世界へ」と「Erfolg」の原曲版は、ノーツが曲の音とずれていました。曲の速さに合わせて、全部の難易度の譜面を作り直しました。難しさは今までとほぼ同じです。',
       '「Sparkling Pink Overture」のレベルは EASY Lv.13 ／ NORMAL Lv.15 ／ HARD Lv.22 ／ EXPERT Lv.30 ／ MASTER Lv.37 ／ HELL Lv.51 です。',
@@ -61,6 +61,26 @@ const CHANGELOG = [
       '「もう一つの世界へ」のレベルは EASY Lv.8 ／ NORMAL Lv.10 ／ HARD Lv.14 ／ EXPERT Lv.21 ／ MASTER Lv.24 ／ HELL Lv.46 です。',
       '「もう一つの世界へ」のノーツ数は 349 ／ 440 ／ 609 ／ 652 ／ 753 ／ 972 です。',
       '今までの自己ベストとランキングの記録は、そのまま残ります。',
+    ],
+  },
+  {
+    date: "2026-12-27 03:55", type:'fix', group:'rhythm', status:'new', minor:true, helpId:'rhythm-dungeon', title:'ダンジョンの知らせと、曲名まわりなどの表示を直しました',
+    items:[
+      '■ダンジョン',
+      'ダンジョンの曲を選ぶ画面に、「曲を決めると、この階では選び直せません」と出ます。',
+      '拾った物がいっぱいのときは、宝箱の部屋に「満杯で拾えない」と出ます。',
+      '休憩所の知らせは、実際に戻ったライフの数を出します。',
+      '■曲名のまわり',
+      'short ver. などの版で遊んだとき、一時停止と結果の曲名の横に版の名前が出ます。',
+      '横画面の曲選びで、お気に入りの♡が版の切り替えに重なっていたのを直しました。',
+      '結果の「NEW RECORD」が出る瞬間に、「SCORE」の字へ重なっていたのを直しました。',
+    ],
+  },
+  {
+    date: "2026-12-27 03:55", type:'fix', group:'rhythm', status:'new', helpId:'rhythm-dungeon', title:'ダンジョンの「潜る」が、画面の下へ押し出される不具合を直しました',
+    items:[
+      '強化をたくさん取ると、階の地図で強化の札が何段にも並び、「潜る」のボタンが画面の下へ押し出されていました。',
+      '同じ強化は1つの札にまとめ、「コンボ 4個」のように数を付けます。強化の効果は変わりません。',
     ],
   },
   {
@@ -257,6 +277,9 @@ const CHANGELOG = [
     items:[
       '助手の説明・紹介・ワンポイントアドバイス・助手の選択・呼び方・ひとこと・時刻表示・スキップチケットの確認が、石の板と金の縁になりました。',
       'ビートランクのごほうびの窓は、紫の石です。',
+      '神殿の寄付・魂格特性・超越の窓も、同じ見た目になりました。',
+      '超越の実・虹のプシュケーの変換・魂格特性の強化は、画面が小さくても、結果の数と決めるボタンが同時に見えます。',
+      '魂格の結晶と全リセットの窓に、マスモンの絵が重なっていたのを直しました。',
     ],
   },
   {
@@ -14431,17 +14454,6 @@ const CHANGELOG = [
     ],
   },
   {
-    // 2026-10-03 ユーザー指示「2曲追加」。歯ごたえ1.2はユーザーが決めた
-    date: "2026-10-03 16:03", type:'update', title:'新曲「綺季一閃 ～花雪に舞う詠姫～ short ver.」を追加しました', group:'rhythm', idTitle:'モンヒロビート：新曲「綺季一閃 ～花雪に舞う詠姫～ short ver.」を追加しました', status:'new',
-    image: 'images/song-art/kiki-issen.jpg?v=49bfb0c27729',
-    items:[
-      'モンヒロビートに「綺季一閃 ～花雪に舞う詠姫～ short ver.」（3分15秒）を追加しました。曲えらびからすぐ遊べます。',
-      'レベルは EASY Lv.9 ／ NORMAL Lv.10 ／ HARD Lv.17 ／ EXPERT Lv.25 ／ MASTER Lv.27 です。',
-      'ノーツ数は 318 ／ 368 ／ 497 ／ 592 ／ 628 です。',
-    ],
-    assistantNotice: { id:'update_notice_kiki_issen_short_v1', type:'content' },
-  },
-  {
     // 2026-10-03 ユーザー指示「2曲追加」。歯ごたえ(激しさの中間 strong)はユーザーが決めた
     date: "2026-10-03 16:03", seenAliases:['update-1l8dbek'], type:'update', title:'新曲「Stay With Me ～Locked Fate～ short ver.」を追加しました', group:'rhythm', idTitle:'モンヒロビート：新曲「Stay With Me ～Locked Fate～ short ver.」を追加しました', status:'new',
     image: 'images/song-art/stay-with-me.jpg?v=0a8784f80cf1',
@@ -14451,6 +14463,17 @@ const CHANGELOG = [
       'ノーツ数は 217 ／ 269 ／ 357 ／ 457 ／ 535 です。',
     ],
     assistantNotice: { id:'update_notice_stay_with_me_short_v1', type:'content' },
+  },
+  {
+    // 2026-10-03 ユーザー指示「2曲追加」。歯ごたえ1.2はユーザーが決めた
+    date: "2026-10-03 16:03", type:'update', title:'新曲「綺季一閃 ～花雪に舞う詠姫～ short ver.」を追加しました', group:'rhythm', idTitle:'モンヒロビート：新曲「綺季一閃 ～花雪に舞う詠姫～ short ver.」を追加しました', status:'new',
+    image: 'images/song-art/kiki-issen.jpg?v=49bfb0c27729',
+    items:[
+      'モンヒロビートに「綺季一閃 ～花雪に舞う詠姫～ short ver.」（3分15秒）を追加しました。曲えらびからすぐ遊べます。',
+      'レベルは EASY Lv.9 ／ NORMAL Lv.10 ／ HARD Lv.17 ／ EXPERT Lv.25 ／ MASTER Lv.27 です。',
+      'ノーツ数は 318 ／ 368 ／ 497 ／ 592 ／ 628 です。',
+    ],
+    assistantNotice: { id:'update_notice_kiki_issen_short_v1', type:'content' },
   },
   {
     // 2026-10-03 ユーザー指示「マルチ曲選択でのおまかせはみんなでの曲抽選のときは他の人のが優先されるようにして」「マルチでの演出量を完全に軽くじゃないやつも切り替えられるようにして」
