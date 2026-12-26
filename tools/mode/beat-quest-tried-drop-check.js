@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // 公開前に試した記録を、公開した版で捨てる所(社長 r1226-150)を確かめる。画面は使わない。
 //   node tools/mode/beat-quest-tried-drop-check.js
-// 見ること: 印が切・名前を置き換えていない・保存を止めている間は何も捨てない / 捨てるのは決めた24個だけ / 公開の後の記録・設定・ほかの遊びは1文字も変わらない /
+// 見ること: 公開した後の本体に、前の名前の書き残しが無い / 印が切・名前を置き換えていない・保存を止めている間は何も捨てない / 捨てるのは決めた24個だけ / 公開の後の記録・設定・ほかの遊びは1文字も変わらない /
 //   途中で止まっても次で終わる・2回目は何もしない / 古いセーブを戻した時・前の版の窓が書き戻した時も、公開の後の記録が残る / 1行の知らせは、試した人の相棒選びの前だけ
 'use strict';
 const fs = require('fs'), path = require('path'), vm = require('vm'), assert = require('assert/strict');
@@ -33,6 +33,11 @@ ok('捨てる名前は、進みの記録の全部(残すと決めた物のほか
   const keep = ['play_v1', 'wield_see_v1', 'rank_v1', 'preview_proto', 'gear_v1', 'loadout_v1', 'gear_book_v1', 'mats_v1'];
   const used = [...new Set([...all.matchAll(/'mh_beat_quest_(?:open_)?([a-z0-9_]+)'/g)].map((m) => m[1]))].filter((n) => !keep.includes(n));
   assert.deepEqual(used.sort(), [...NAMES].sort()); });
+// 公開の前に切った枝が後から入ると、前の名前を直に書いた行が混ざり、そこへ書いた記録は次に開いた時に捨てられる。上の数え方は前と後の名前を同じ物として見るので、ここで分けて見る
+const leftover = (src) => [...new Set(src.match(new RegExp(`mh_beat_quest_(?:${NAMES.join('|')})(?:_v1)?(?![A-Za-z0-9_])`, 'g')) || [])];
+const released = /^const BEAT_QUEST_RELEASE = true;/m.test(all);
+ok(`公開の印が真なら、本体に前の名前が1つも無い(いまは${released ? '真' : '切'})`, () => { if (released) assert.equal(leftover(all).join(' '), '');
+  for (const n of NAMES) { assert.deepEqual(leftover(`'${old(n)}' '${now(n)}' mh_corrupt_${now(n)}_v1`), [old(n)]); assert.deepEqual(leftover(`mh_corrupt_${old(n)}_v1`), [`${old(n)}_v1`]); } });
 ok('いま読み書きしているキーの一覧に、捨てる名前の相手が全部入っている(重なりの見張りに漏れが無い)', () => { const L = boot({}).live(); assert.equal(NAMES.filter((n) => !L.includes(now(n))).join(' '), ''); });
 ok('印が切なら、何も捨てない・知らせない', () => { const d = { ...tried(), ...OTHER }, z = boot(d, { release: false }); assert.equal(z.drop(), 0); assert.equal(z.drop(true), 0); assert.equal(z.tell(), false); assert.deepEqual(d, { ...tried(), ...OTHER }); });
 ok('名前を置き換えずに印だけ真にした時は、何も捨てない(遊んでいる記録を消さない)', () => { const d = { ...tried(), ...OTHER }, z = boot(d, { renamed: false }); assert.equal(z.drop(true), 0); assert.equal(z.tell(), false); assert.deepEqual(d, { ...tried(), ...OTHER }); });
