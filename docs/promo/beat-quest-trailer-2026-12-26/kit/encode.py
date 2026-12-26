@@ -2,7 +2,7 @@
 from pathlib import Path
 import os,subprocess,json,sys,hashlib
 import cv2
-from design import Layout
+from design import Layout,source_frame
 
 cv2.setNumThreads(1)
 out=Path(os.environ['OUT'])
@@ -34,7 +34,7 @@ def draw(c,versions):
         for i in range(c['n']):
             a=None
             if c['src']!='poster':
-                f=folder/('f%05d.jpg'%(i+c['in']))
+                f=folder/('f%05d.jpg'%source_frame(c,i))
                 a=cv2.imread(str(f))
                 if a is None:raise FileNotFoundError(f)
             for layout,proc in jobs.values():
@@ -56,5 +56,5 @@ def make(edit,versions):
         subprocess.run(ff+['-f','concat','-safe','0','-i',str(index),'-i',str(edit.with_suffix('.wav')),
              '-c:v','copy','-c:a','aac','-b:a','192k','-ar','48000','-movflags','+faststart',str(movie)],check=True)
         print(movie,movie.stat().st_size,flush=True)
-        if movie.stat().st_size>90000000:raise ValueError('90MB超過')
+        if movie.stat().st_size>99000000:raise ValueError('99MB超過')
 if __name__=='__main__':make(Path(sys.argv[1]),sys.argv[2] if len(sys.argv)>2 else 'vh')

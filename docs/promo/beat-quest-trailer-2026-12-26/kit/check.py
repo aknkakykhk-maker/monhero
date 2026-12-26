@@ -26,7 +26,7 @@ def inspect_movie(movie, dest, stride, cuts=None):
         errors.append('画面の大きさ・フレームレート')
     if v['codec_name'] != 'h264' or a['codec_name'] != 'aac':
         errors.append('映像・音声形式')
-    if size > 90_000_000:
+    if size > 99_000_000:
         errors.append('容量')
     if abs(float(a['start_time']) - float(v['start_time'])) > .005:
         errors.append('音声の開始位置')

@@ -89,6 +89,10 @@ def effects(src, log, game, start, n):
             continue
         a = load(game / e['src'].lstrip('/'))[width(e['from']):]
         a = respeed(a, e['rate'])
+        if e['src'].endswith('se-bq-rise.mp3'):
+            # 当たる直前に上がる音は、終わりが急に切れる。曲を下げた静かな所で目立つので、最後だけ丸める
+            a = a[:width(.575)].copy()
+            fade(a, 0, width(.10))
         if 'stop' in e:
             k = max(0, width(e['stop'] - e['t']))
             a = a[:k + max(240, width(e['fade']))].copy()
@@ -97,14 +101,32 @@ def effects(src, log, game, start, n):
     return tap, se
 
 
-def add_link(z, song, first):
+def add_link(z, song, first, hold=0):
     """演奏の線から光が走って技の場面が開く時の、短い風切りと低い音"""
     import intro_sound as S
-    at = next(i for i, x in enumerate(song) if x[2]) - first
+    at = next(i for i, x in enumerate(song) if x[2]) - first + hold
     whoosh = S.swell(.27, 500, 5200, 41, 2.2)[:, :] * .10
     place(z, at * FRAME - len(whoosh), whoosh.astype(np.float32), 1)
     hit = S.taiko(42)[:SR // 2]
     place(z, at * FRAME, np.repeat(hit[:, None], 2, 1).astype(np.float32), .16)
+    # 曲が下がった後は、技の音の下に低い響きを薄く敷く
+    quiet = len(z) / SR - at / 60 + .25
+    if quiet > .6:
+        place(z, at * FRAME - width(.25), S.hum(quiet).astype(np.float32), .05)
+
+
+def held(log, first, hold):
+    """ALL MARVELOUS で止めて待つ分だけ、その後の音を後ろへずらす"""
+    if not hold:
+        return log
+    at, n = hold
+    cut = (first + at) / 60
+    for e in log['log'] + log['files']:
+        if e['t'] >= cut:
+            e['t'] += n / 60
+            if e.get('stop') is not None:
+                e['stop'] += n / 60
+    return log
 
 
 def play(src):
@@ -147,7 +169,7 @@ def check_clip(src, log, song, clock):
         raise ValueError(f'{src} 曲の断片を照合できません')
 
 
-def check_play(src, log, take, at, tap, se, song, clock, track):
+def check_play(src, log, take, at, tap, se, song, clock, track, full):
     """押す音を単独で確認後、完成品で原曲と効果音をそれぞれ探す。"""
     n = len(tap)
     notes = [width(ms / 1000) - clock for ms, *_ in take['all']]
@@ -170,6 +192,7 @@ def check_play(src, log, take, at, tap, se, song, clock, track):
     tap_r = min(r for _, r in taps)
     # 始めと終わりを含む約1秒ごとの窓で、曲に対するドリフトも見る
     win = min(n, SR)
+    n = min(n, full)                                  # 曲を下げ始める前まで
     checks = [lag(track, i, mono(song[i:i+win]), width(.15))
               for i in sorted({*range(0, n-win+1, SR), n-win})]
     song_err = max(abs(d) for d, _ in checks)
@@ -188,8 +211,8 @@ def rms(x):
 
 def lay_music(music, cues):
     """次の曲を少し先に入れて等パワーでつなぐ。演奏ではクロックを動かさない。"""
-    for index, (dest, n, file, src) in enumerate(cues):
-        pre = min(width(.105 if index else .004), src, dest)
+    for index, (dest, n, file, src, fall, sharp) in enumerate(cues):
+        pre = min(width(.004 if sharp or not index else .105), src, dest)
         if index:
             pre = min(pre, cues[index-1][1] // 2)
         song = load(file)
@@ -201,6 +224,18 @@ def lay_music(music, cues):
         level = 10**(-17 / 20) / rms(song[src:src+n])
         a = song[src-pre:src+n].copy()
         fade(a, pre or width(.003), 0)
+        if fall:
+            # 自然に下げる。段が付かないよう、始まりも終わりも傾き0の曲線を1本だけ掛ける
+            u = np.linspace(0, 1, fall)
+            a[-fall:] *= ((.5 + .5 * np.cos(np.pi * u))**1.5)[:, None]
+            import intro_sound
+            tail = np.zeros((fall + width(1.1), 2))
+            tail[:fall] = a[-fall:]
+            wet = (intro_sound.room(tail, 31, 1.) - tail) * .16
+            wet[-width(.3):] *= np.linspace(1, 0, width(.3))[:, None]
+            i = end - fall
+            k = min(len(wet), len(music) - i)
+            music[i:i+k] += (wet[:k] * level).astype(np.float32)
         music[dest-pre:end] += a * level
         print(f'曲 {dest / SR:7.3f}〜{end / SR:7.3f} {file.name} ({src / SR:.4f}秒から)')
 
@@ -286,9 +321,9 @@ def render(args, movie=None):
         take = None
         if c.get('mute'):
             file = None
-        elif c.get('after'):
-            # 前の演奏の曲を、そのまま続ける
-            t, at = play(args.out / c['after'])
+        elif c.get('ahead'):
+            # 次の演奏の曲を先に立ち上げ、そのまま続ける
+            t, at = play(args.out / c['ahead'])
             file, offset = game / t['url'].split('?')[0].lstrip('/'), at + c['song_at'] * FRAME
         elif c.get('bg') is not None:
             file, offset = game / BGM, c['bg'] * FRAME
@@ -296,30 +331,35 @@ def render(args, movie=None):
             take, clock = play(src)
             file = game / take['url'].split('?')[0].lstrip('/')
             offset = clock + start
+        m = n
+        fall = c.get('fall', 0) * FRAME
+        if c.get('fall_at') is not None:
+            m = min(n, c['fall_at'] * FRAME + fall)
         if file is None:
             pass
         elif cues and file == cues[-1][2] and offset == cues[-1][3] + cues[-1][1]:
-            cues[-1][1] += n
+            cues[-1][1] += m
+            cues[-1][4] = fall
         else:
-            cues.append([dest, n, file, offset])
+            cues.append([dest, m, file, offset, fall, c.get('sharp')])
         if c['src'].startswith('o/'):
             if track is None:
                 se[dest:dest+n] = made_sound(args.out, game, src.name)[start:start+n]
         elif c['src'] != 'poster' and (take or track is None):
-            log = read(src.with_suffix('.sound.json'))
+            log = held(read(src.with_suffix('.sound.json')), c['in'], c.get('hold'))
             if take and track is None:
                 check_clip(src, log, load(file), clock)
             tap, hits = effects(src, log, game, start, n)
             z = tap * .55 + hits * 1.5
             if take:
-                add_link(z, read(src.with_suffix('.song.json')), c['in'])
+                add_link(z, read(src.with_suffix('.song.json')), c['in'], c['hold'][1] if c.get('hold') else 0)
             fade(z, width(.003), width(.042))
             se[dest:dest+n] = z
             print(f'{src.name} 効果音 RMS {rms(z):.3f} (打 {rms(tap):.3f}, 技 {rms(hits):.3f})')
             if track is not None:
                 failed |= bool(check_play(src, log, take, start, tap, z,
                                           load(file)[offset:offset+n], offset,
-                                          track[dest:dest+n]))
+                                          track[dest:dest+n], c.get('fall_at', c['n']) * FRAME))
         dest += n
     if track is None:
         lay_music(music, cues)

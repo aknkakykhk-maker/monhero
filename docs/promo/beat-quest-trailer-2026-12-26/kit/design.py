@@ -137,7 +137,14 @@ def calm_gain(c):
     base=np.pad(base,((6,6),(0,0),(0,0)),mode='edge')
     base=np.array([base[i:i+13].mean(0) for i in range(len(y))])
     return np.clip((base*1.1+.015)/np.maximum(y,1e-4),.22,1)**(1/2.2)
-LINK=15                        # 技の場面が出る何コマ前から、光が走り始めるか
+LINK=30                        # 技の場面が出る何コマ前から、光が走り始めるか
+HOLD=24                        # ALL MARVELOUS で待つコマ数。この間に曲が下がる
+def source_frame(c,i):
+    """編集の i コマ目に使う、撮った絵の番号"""
+    if c.get('hold'):
+        at,n=c['hold']
+        i=i if i<at else max(at,i-n)
+    return c['in']+i
 def tech_start(src):
     """演奏の後、技の場面が出るコマ"""
     song=json.loads((Path(os.environ['OUT'])/src).with_suffix('.song.json').read_text())
@@ -146,7 +153,7 @@ def spark_map(h,w,cx,cy,r):
     y,x=np.mgrid[0:h,0:w].astype(np.float32)
     return np.hypot(x-cx,y-cy)/r
 def link(c,a,frame,start,held):
-    """演奏の線から光が相手(防御は味方)へ走り、そこから技の場面が開く。長さは変えない"""
+    """演奏の線から光が相手(防御は味方)へ走り、そこから技の場面が開く。演奏は曲と一緒に少し暗くなる"""
     t=frame-start
     if t<-LINK or t>=10:return a
     h,w=a.shape[:2]
@@ -155,6 +162,8 @@ def link(c,a,frame,start,held):
     x1,y1=(.93*w,.70*h) if guard else (.095*w,.70*h)
     tint=np.array([255,235,170] if guard else [170,228,255],np.float32)
     dst=(held if t>=-7 else a).astype(np.float32)
+    v=np.clip((t+LINK)/LINK,0,1)
+    dst*=1-.55*v*v*(3-2*v)
     if t<0:
         u=(t+LINK+1)/LINK
         lay=np.zeros((h//2,w//2,3),np.uint8)
@@ -215,7 +224,7 @@ class Layout:
             g=cv2.resize(self.gain[i].astype(np.float32),(a.shape[1],a.shape[0]),interpolation=cv2.INTER_CUBIC)
             a=(a*np.clip(g,.2,1)[...,None]).astype(np.uint8)
         # The final line of dialogue holds for a beat. Push in until the cut to the burst.
-        frame=c["in"]+i
+        frame=source_frame(c,i)
         if c["src"]=="g/gattai-t01" and 666<=frame<775:
             a=crop(a,1080,1920,1+.041*(frame-666)/109,.5,.53)
         if self.wide_action:return self.light(self.board,a)
@@ -235,7 +244,7 @@ class Layout:
             return dst
         if self.play:
             if not self.v:return a
-            a=link(c,a,frame,self.tech,self.held)
+            a=link(c,a,i,self.tech-c['in']+(c['hold'][1] if c.get('hold') else 0),self.held)
             dst=crop(self.board,1080,1920,1+.036*t)
             dst[628:1236]=cv2.resize(a,(1080,608),interpolation=cv2.INTER_AREA)
             dst[623:628]=dst[1236:1241]=(112,219,255)
