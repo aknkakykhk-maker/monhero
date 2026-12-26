@@ -27,6 +27,8 @@ const MSX_ITEMS = Object.freeze([
   { id: 'superAwakeFruit', name: '超覚醒の実', desc: 'モンスターの力をさらに引き出すといわれる果実', when: 'both', e: '🌈' },
 ]);
 // 効き目の数値(2026-11-13 社長「効果が内部の数値でわからないものがある」)。芯の ITEMS・GOOD・BOND から作る(数字を写さない)
+// 受け継ぎ草の例の数(ちから500の1体から足される分)。始める育成と同じ数え方(β4 は 250 をこえた分を半分)で出す(2026-12-26)
+const msxGrassEx = (S) => { const f = typeof msxBeta4Rel === 'function' && msxBeta4Rel() ? { apt: ['pow'], rankBeta: 4 } : null; return Math.floor((typeof S.fitEff === 'function' ? S.fitEff(500, 'pow', f) : 500) / 25); };
 const msxItemFx = (id) => {
   const S = typeof msxSuc !== 'undefined' && msxSuc ? msxSuc.SUC : null; const it = S && S.ITEMS ? S.ITEMS[id] : null; if (!it) return '';
   const G = S.GOOD || {}; const pc = (v) => `${Math.round(v * 100)}%`;
@@ -34,7 +36,7 @@ const msxItemFx = (id) => {
   if (it.good === 'trainGood' && G.trainGood) return `トレーニングの伸び +${pc(G.trainGood.train)}`;
   if (it.good === 'shugyoGood' && G.shugyoGood) return `修行の伸び +${pc(G.shugyoGood.shugyo)}・技を覚える率 +${G.shugyoGood.techRate}`;
   if (it.good === 'star' && G.star) return `人気の上がり ×${G.star.pop}・親密度の上がり ×${G.star.bond}`;
-  if (it.good === 'uketsugu' && G.uketsugu) { const st = Array.isArray(S.STORY) ? S.STORY : [{}, { p: 0.7 }, { p: 0.5 }]; const up = G.uketsugu.story; return `編成のモンスターとの連続の話が進みやすくなる(2話目 ${pc(st[1].p)}→${pc(Math.min(1, st[1].p + up))}・3話目 ${pc(st[2].p)}→${pc(Math.min(1, st[2].p + up))})。3話目の伝授で、そのモンスターの得意な能力の上がりが${G.uketsugu.teach}倍${G.uketsugu.start ? `。編成から受け継ぐはじめの能力も${G.uketsugu.start}倍(例: ちから500のモンスターなら +${Math.floor(500 / 25)}→+${Math.floor(500 / 25) * G.uketsugu.start})` : ''}`; }
+  if (it.good === 'uketsugu' && G.uketsugu) { const st = Array.isArray(S.STORY) ? S.STORY : [{}, { p: 0.7 }, { p: 0.5 }]; const up = G.uketsugu.story; return `編成のモンスターとの連続の話が進みやすくなる(2話目 ${pc(st[1].p)}→${pc(Math.min(1, st[1].p + up))}・3話目 ${pc(st[2].p)}→${pc(Math.min(1, st[2].p + up))})。3話目の伝授で、そのモンスターの得意な能力の上がりが${G.uketsugu.teach}倍${G.uketsugu.start ? `。編成から受け継ぐはじめの能力も${G.uketsugu.start}倍(例: ちから500のモンスター1体なら +${msxGrassEx(S)}→+${msxGrassEx(S) * G.uketsugu.start})` : ''}`; }
   if (it.awake && S.AWAKE) {
     const A = S.AWAKE; const a1 = `覚醒(全能力 +${A.add[0]}・間合いの適性 ${A.apt[0]}段)`; const a2 = `超覚醒(全能力 +${A.add[1]}・間合いの適性 ${A.apt[1]}段)`;
     if (it.awake === 1) return `育成中に使うと、その場でかならず${a1}。覚醒ずみなら使えない`;
@@ -545,8 +547,8 @@ const MSX_AID_FEAT = Object.freeze({
   erubin: Object.freeze({
     short: (SUC) => `${SUC.AID2.erubin.every}ターンごとに、困っている仲間を助けられる`,
     how: (SUC) => { const A = SUC.AID2.erubin; return [
-      `${A.every}ターンごとに困っている仲間が見つかる。体力を${A.hp}使って助けると、親密度+${A.bond}・能力+${A.gift}`,
-      '助けた仲間は、次のトレーニングに必ずついてくる',
+      `${A.every}ターンごとに困っている仲間が見つかる。体力が${A.hpMin}以上あれば助けられ、体力を${A.hp}使って親密度+${A.bond}・能力+${A.gift}`,
+      '次のトレーニングに必ずついてくるのは、最後に助けた1体',
       '助けた仲間は、トレーニングに失敗したとき1回だけ駆けつけて、成功に変えてくれる',
       `全員を助けると1回だけ、仲のいい${A.big}体が次のトレーニングにそろう`,
     ]; },
