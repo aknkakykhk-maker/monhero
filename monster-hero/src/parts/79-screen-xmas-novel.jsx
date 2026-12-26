@@ -83,8 +83,15 @@ html.mh-nv-open body > :not([data-xmas-novel-host]) *::before, html.mh-nv-open b
 .mh-nv-rt { position: absolute; left: 50%; bottom: calc(100% + .04em); transform: translateX(-50%); font-size: .5em; line-height: 1; font-weight: 700; letter-spacing: .02em; text-indent: 0; white-space: nowrap; pointer-events: none; opacity: .92; }
 .mh-nv-text { font-size: 17px; line-height: 1.75; font-weight: 600; white-space: pre-wrap; min-height: 3.5em; text-align: left; word-break: normal; line-break: normal; overflow-wrap: anywhere; text-wrap: wrap; }
 .mh-nv-plain { text-align: left; word-break: normal; line-break: normal; overflow-wrap: anywhere; text-wrap: wrap; }
+/* 幅 340 未満(320 など)は1行 14字しか入らず、ひらがなの長い言葉が途中で折れるので、1段だけ小さくして 15字入れる */
+@media (max-width: 339px) { .mh-nv-text { font-size: 16px; } }
 /* 章の札・題の札の文も左寄せ(事件簿の中の文は左寄せ・r1126-048。折るのは文節の切れ目だけ・XmasNovelWrap・r1126-071。飾りの見出しは起動画面の題字とエンドの札だけ) */
 .mh-nv-cardtext { width: min(100%, 560px); }
+/* 幅 390 より狭い端末では、題の字を枠の幅に合わせて縮める(1行に入る字数を 390 と同じにして、題を言葉の途中で折らない) */
+@media (max-width: 389px) {
+  .mh-nv-card .mh-nv-card-title.mh-nv-serif, .mh-nv-card .mh-nv-endclose-name.mh-nv-serif { font-size: calc((100vw - 48px) / 11.4); }
+  .mh-nv-card .mh-nv-card-end.mh-nv-serif { font-size: calc((100vw - 48px) / 12.8); }
+}
 /* 結末の締め: 暗転 → 題がゆっくり浮かぶ → 少し置いて「おしまい」 → タップの案内(XMAS_NOVEL_END_CLOSE_HOLD_MS までタップで閉じない) */
 .mh-nv-card:has(.mh-nv-endclose) { background: #000; animation: mh-nv-endclose-dark 1.1s ease-out both; }
 .mh-nv-endclose { text-align: center; margin: 0 auto; }
@@ -1463,7 +1470,7 @@ const xmasNovelFaceOf = (id) => {
   if (!c) return '';
   if (c.kind === 'assistant') {
     const dir = typeof STORY_OUTFIT_DIRS !== 'undefined' && STORY_OUTFIT_DIRS && STORY_OUTFIT_DIRS.santa ? STORY_OUTFIT_DIRS.santa : '';
-    return dir ? `${dir}/face/${id}_normal.PNG` : '';
+    return dir ? (typeof assistantArtFile === 'function' ? assistantArtFile(`${dir}/face/${id}_normal.PNG`) : `${dir}/face/${id}_normal.PNG`) : '';
   }
   return c.face || '';
 };
@@ -2476,6 +2483,11 @@ const XMAS_NOVEL_KEEP_BASE = [
 ];
 // 長い枠は1行に入らず、字が枠の外へ出る。包むのはこの字数まで(縦の台詞で1行約18.6字・お知らせの吹き出しで約19字。2026-11-28 16→18)
 const XMAS_NOVEL_KEEP_MAX = 18;
+// 枠の幅(px)と字の大きさから、1行に入る字数。せまい端末(幅 390 未満)では 18 より少なくなる。indent は字下げの字数
+const xmasNovelFitMax = (width, size, indent = 0) => {
+  const n = Math.floor(width / size - indent);
+  return Number.isFinite(n) && n > 0 ? Math.max(6, Math.min(XMAS_NOVEL_KEEP_MAX, n)) : XMAS_NOVEL_KEEP_MAX;
+};
 let _xmasNovelKeepWords = null;
 const xmasNovelKeepWords = () => {
   if (_xmasNovelKeepWords) return _xmasNovelKeepWords;
@@ -2520,6 +2532,7 @@ const XMAS_NOVEL_KEEP_RES = [
 // 文の組み立てで切れ目になる所(助詞のあと・「て」のあと・「です」「ように」「こと」の手前など)。ひらがなの続きの中でも、ここなら折ってよい
 const xmasNovelGramBreak = (s, i) => {
   const b = s.slice(0, i), a = s.slice(i);
+  if (/ほど$/.test(b) && /^[けい]/.test(a)) return false; // 「ほどけた」「ほどいた」の途中(「これほど」の ほど ではない)
   return (/て$/.test(b) && /^[^るたはぁぃぅぇぉっゃゅょー]/.test(a))
     || /[A-Za-z0-9０-９ァ-ヶー」』）)一-龯々][はがをにもへとでのや]$/.test(b)
     || (/^[はがをにもへのとや]/.test(a) && /[ぁ-ゖー]{2}$/.test(b) && !/[はがをにもへ]$/.test(b)) || (/で$/.test(b) && /^[^すしきもはるぁぃぅぇぉっゃゅょー]/.test(a))
@@ -2527,6 +2540,8 @@ const xmasNovelGramBreak = (s, i) => {
     || /(?:から|まで|けど|ので|のに|ても|でも|には|では|とは|(?<![一-龯々])って|たら|れば|ながら|けれど|より|だけ|ほど|など|ように|ような|という|か|を)$/.test(b)
     || /^(?:です|でし|でしょ|だっ|だった|だよ|だね|だろ|じゃ|ように|ような|こと|もの|ため|わけ|はず|べき|かも|かな|なの|なん|ちゃん|くん|さん|ん[だでじ]|の(?:た|に|で|だ|か))/.test(a)
     || (/[くし]$/.test(b) && /^(?:な[るりっられ]|し[たてよま])/.test(a))
+    || (/が$/.test(b) && /^[一-龯々ァ-ヶ]/.test(a)) // 「お母さんが|閉め出された」
+    || (/(?:もっと|ぜーんぶ)$/.test(b) && !/^も/.test(a)) // ようすを表す言葉のあと(せまい端末で「もっときらきらし|てる」と折れた)
     || (/^[おご]/.test(a) && /[ぁ-ゖ一-龯]/.test(s[i + 1] || ''));
 };
 // かっこの名前を守るか: すぐあとの句読点(離せない)も合わせて枠(max)に入るとき
@@ -2597,6 +2612,8 @@ const xmasNovelWrapPlan = (text, max = XMAS_NOVEL_KEEP_MAX) => {
   const NO_START = /^[、。，．,.」』）)】〕〉》…‥ー〜～・：；ぁぃぅぇぉっゃゅょゎァィゥェォッャュョヮヵヶ！？!?]/;
   const okAt = (q, inSpanOk) => segAt.has(q) && !xmasNovelBadBreak(s, q, segAt) && !NO_START.test(s.slice(q)) && !/[「『（(【]$/.test(s.slice(0, q))
     && !spans.some(([x, e]) => q > x && q < e && (!inSpanOk || !/^[「『【]/.test(s.slice(x, e))));
+  // 助詞の手前(「みなさま|へ』」)は、ほかに分ける所が無い時だけ
+  const particleAt = (q) => /^(?:の|は|が|を|に|へ|と|で|も|や|から|まで|より)$/.test(segAt.get(q) || '');
   for (const inSpanOk of [false, true]) {
     const sorted = [0, ...[...br].sort((x, y) => x - y), s.length];
     for (let k = 1; k < sorted.length; k++) {
@@ -2608,7 +2625,7 @@ const xmasNovelWrapPlan = (text, max = XMAS_NOVEL_KEEP_MAX) => {
       const pick = () => (inSpanOk && lastPunct > start ? lastPunct : lastGood > start ? lastGood : lastOk);
       for (let q = lo + 1; q < hi; q++) {
         if (len(start, q) > max) { const c = pick(); if (c > start) { br.add(c); start = c; } else break; }
-        if (okAt(q, inSpanOk)) { lastOk = q; if (/[、。！？!?」』）)]$/.test(s.slice(0, q)) || xmasNovelGramBreak(s, q)) lastGood = q; if (/[、。！？!?]$/.test(s.slice(0, q))) lastPunct = q; }
+        if (okAt(q, inSpanOk)) { lastOk = q; if (/[、。！？!?」』）)]$/.test(s.slice(0, q)) || (xmasNovelGramBreak(s, q) && !particleAt(q))) lastGood = q; if (/[、。！？!?]$/.test(s.slice(0, q))) lastPunct = q; }
       }
       // 最後の字で初めて枠を超えるとき(「「0時の鐘、なんだか早かったっちー」。」)も分ける
       if (len(start, hi) > max) { const c = pick(); if (c > start) br.add(c); }
@@ -2738,12 +2755,12 @@ const xmasNovelSplitSe = (s) => {
   if (i < 0) return [String(s || ''), ''];
   return [s.slice(0, i), s.slice(i + 1).replace(/[)）]\s*$/, '')];
 };
-const XmasNovelSeText = ({ text, shown, ruby }) => {
+const XmasNovelSeText = ({ text, shown, ruby, fit }) => {
   const [sound, note] = xmasNovelSplitSe(text);
   const vis = Math.max(0, shown);
   const rbS = (ruby || []).filter((x) => sound.includes(x.b)), rbN = (ruby || []).filter((x) => !sound.includes(x.b));
   return (<>
-    {sound && <span className="mh-nv-se-sound"><XmasNovelWrap text={sound} shown={vis} ruby={rbS} /></span>}
+    {sound && <span className="mh-nv-se-sound"><XmasNovelWrap text={sound} shown={vis} ruby={rbS} max={fit && fit.se} /></span>}
     {note && vis > sound.length && <span className="mh-nv-se-note"><XmasNovelWrap text={note} shown={vis - sound.length - 1} ruby={rbN} /></span>}
   </>);
 };
@@ -2752,17 +2769,37 @@ const xmasNovelSplitLead = (s) => {
   const m = String(s || '').match(/^[(（][^)）]*[)）]/);
   return m ? [m[0], s.slice(m[0].length)] : ['', String(s || '')];
 };
-const XmasNovelSayText = ({ text, shown, ruby, ink }) => {
+const XmasNovelSayText = ({ text, shown, ruby, ink, fit }) => {
   const [lead, body] = xmasNovelSplitLead(text);
   const vis = Math.max(0, shown);
-  if (!body.trim()) return <span className="mh-nv-say-lead only"><XmasNovelWrap text={text} shown={vis} ruby={ruby} ink={ink} /></span>;
+  if (!body.trim()) return <span className="mh-nv-say-lead only"><XmasNovelWrap text={text} shown={vis} ruby={ruby} ink={ink} max={fit && fit.text} /></span>;
   const rbL = (ruby || []).filter((x) => lead.includes(x.b)), rbB = (ruby || []).filter((x) => !lead.includes(x.b));
   const bodyVis = body.slice(0, Math.max(0, vis - lead.length));
   // 「」も文といっしょに置き、まだの字と閉じかっこは見えなくしておく(改行の位置が字送りの途中で動かない・r1126-071)
   return (<>
-    {lead && <span className="mh-nv-say-lead"><XmasNovelWrap text={lead} shown={vis} ruby={rbL} ink={ink} /></span>}
-    {(bodyVis || !lead || vis > lead.length) && <span className="mh-nv-say-body"><XmasNovelWrap text={`「${body}」`} shown={vis >= text.length ? Infinity : 1 + bodyVis.length} ruby={rbB} ink={ink} /></span>}
+    {lead && <span className="mh-nv-say-lead"><XmasNovelWrap text={lead} shown={vis} ruby={rbL} ink={ink} max={fit && fit.lead} /></span>}
+    {(bodyVis || !lead || vis > lead.length) && <span className="mh-nv-say-body"><XmasNovelWrap text={`「${body}」`} shown={vis >= text.length ? Infinity : 1 + bodyVis.length} ruby={rbB} ink={ink} max={fit && fit.say} /></span>}
   </>);
+};
+// 文の箱の実幅から、文の種類ごとの1行の字数を決める(枠より長いかたまりを作らない)。字の大きさは箱の見た目(CSS)に合わせて読む。
+//  描く前に測り直すので、はみ出した形は見えない。箱の幅は端末の向きが変わった時だけ変わる
+const XMAS_NOVEL_FIT_NONE = Object.freeze({ text: undefined, say: undefined, lead: undefined, se: undefined });
+const xmasNovelFitOf = (el) => {
+  const cs = window.getComputedStyle(el);
+  const w = el.clientWidth - (parseFloat(cs.paddingLeft) || 0) - (parseFloat(cs.paddingRight) || 0), fs = parseFloat(cs.fontSize) || 17;
+  if (!(w > 0)) return XMAS_NOVEL_FIT_NONE;
+  return { text: xmasNovelFitMax(w, fs), say: xmasNovelFitMax(w, fs, 1), lead: xmasNovelFitMax(w, 13), se: xmasNovelFitMax(w, 21 * 1.14) }; // 前置きの行 13px・音の行 21px+字間 .14em
+};
+const useXmasNovelFit = (ref, key) => {
+  const [fit, setFit] = useState(XMAS_NOVEL_FIT_NONE);
+  const measure = () => {
+    if (!ref.current) return;
+    const next = xmasNovelFitOf(ref.current);
+    setFit((v) => (['text', 'say', 'lead', 'se'].every((k) => v[k] === next[k]) ? v : next));
+  };
+  React.useLayoutEffect(measure, [key]);
+  useEffect(() => { window.addEventListener('resize', measure); return () => window.removeEventListener('resize', measure); }, []);
+  return fit;
 };
 // ---- 文字の出方の種類(台帳 r1126-115 追記10②) ----
 //  台本の〔字:驚き/恐怖/囁き/独白〕(行の tx)が先。印の無い行は、ここで決める(〔字:ふつう〕で外せる)
@@ -3370,6 +3407,7 @@ const XmasNovelScreen = ({ playerName: playerNameProp = '', onClose, script = nu
   // 事件簿の専用の音量(mh_xmas_novel_volume_v1・r1126-116)。読み込むまでは既定(今までどおり)。動かしたらすぐ鳴っている音に効かせ、少し落ち着いてから保存
   const [vol, setVol] = useState(() => xmasNovelVolumeNormalize(null));
   const [volOpen, setVolOpen] = useState(false);
+  const fitRef = useRef(null);
   const volTimer = useRef(null);
   useEffect(() => {
     let alive = true;
@@ -3511,6 +3549,7 @@ const XmasNovelScreen = ({ playerName: playerNameProp = '', onClose, script = nu
     else if (xmasNovelPages({ script: S, save }).some((p) => p.key === page && !p.off)) { directRef.current = true; setMode(page); }
     setPageWait(false);
   }, [pageWait, save, route]);
+  const toTitle = () => { setSheet(null); setCard(null); leaveReplay(); persist(saveRef.current, true); setSt(null); setMode('title'); };
   const backToTitle = () => { if (directRef.current) close(); else setMode('title'); };
   const startGuide = (plan) => {
     if (!plan || !plan.start || !plan.picks) return;
@@ -4026,6 +4065,20 @@ const XmasNovelScreen = ({ playerName: playerNameProp = '', onClose, script = nu
   // 既読スキップ: 押した行が既読のときだけ動く(まだ読んでいない行で押しても進まない)
   const toggleSkip = () => { if (skip) { setSkip(false); return; } if (!unreadRef.current || reply) { setSkip(true); setShown(99999); } };
 
+  // 文の箱の幅に合わせた1行の字数(せまい端末で台詞が枠の外へ出ないように)
+  const fit = useXmasNovelFit(fitRef, `${mode}|${rowKey}|${reply ? reply.i : ''}`);
+  // ブラウザ・端末の「戻る」: いちばん上の窓 → 開いている頁 → 読んでいる画面 の順に閉じる(読んでいた所は残る)
+  useMhBackLayer(() => {
+    if (volSheet) { volSheet.props.onClose(); return; }
+    if (guideOff) { setGuideOff(null); return; }
+    if (confirmNew) { setConfirmNew(false); return; }
+    if (typeof sheet === 'string' && sheet) { setSheet(null); return; }
+    if (mode === 'title' || pageWait || !save) { close(); return; }
+    if (mode !== 'read') { backToTitle(); return; }
+    if (page) { close(); return; }
+    toTitle();
+  }, true, '[data-xmas-novel-host]');
+
   if (!save || pageWait) return <div className="mh-nv" data-xmas-novel="loading"><div className="mh-nv-card"><div className="mh-nv-serif mh-nv-gold">読み込み中…</div></div></div>;
 
   const scene = st && st.scene;
@@ -4244,16 +4297,16 @@ const XmasNovelScreen = ({ playerName: playerNameProp = '', onClose, script = nu
                 <span className="from" aria-hidden="true">{povSwap.from}</span><span className="to">{povSwap.to}</span>
               </div>
             ) : name && <div className="mh-nv-name mh-nv-serif" data-xmas-novel-unknown={row.n === '？？？' ? (xmasNovelIsLaugh(row) ? 'laugh' : '1') : undefined}>{rowRuby && rowRuby.name.length ? xmasNovelRubyText(name, rowRuby.name) : name}</div>}
-            <div className={`mh-nv-text${isBand ? (xmasNovelIsSeRow(row) ? ' se mh-nv-serif' : ` band mh-nv-serif${Array.isArray(row.fx) && row.fx.includes('letter') ? ' letter' : ''}`) : ''}${isLine ? ' say' : ''}`} data-xmas-novel-text data-xmas-novel-kind={isBand ? (xmasNovelIsSeRow(row) ? 'se' : 'band') : isLine ? 'line' : row.t}
+            <div className={`mh-nv-text${isBand ? (xmasNovelIsSeRow(row) ? ' se mh-nv-serif' : ` band mh-nv-serif${Array.isArray(row.fx) && row.fx.includes('letter') ? ' letter' : ''}`) : ''}${isLine ? ' say' : ''}`} ref={fitRef} data-xmas-novel-text data-xmas-novel-kind={isBand ? (xmasNovelIsSeRow(row) ? 'se' : 'band') : isLine ? 'line' : row.t}
               key={`text-${row.id}-${reply ? reply.i : ''}`} data-tx={textFx || undefined} data-typing={typing ? '' : undefined} data-xmas-novel-hold={holding ? '' : undefined} data-pace={skip ? 'skip' : fxFast(unreadRef.current) ? 'soft' : undefined}>
-              {row.t === 'clue' ? xmasNovelWrap(`手がかり帳に「${row.clue}」を書きとめた`)
-                : row.t === 'panel' ? xmasNovelWrap(xmasNovelPanelText(row, xmasNovelCastAt(S, st && st.cur), (st && st.panelChanged) || []))
-                : row.t === 'q' ? xmasNovelWrap(xmasNovelFill(row.x, playerName))
-                : <XmasNovelTyped typer={typer}>{(shown) => (isBand && xmasNovelIsSeRow(row) ? <XmasNovelSeText text={text} shown={shown} ruby={rowRuby && rowRuby.text} />
-                : isLine ? <XmasNovelSayText text={text} shown={shown} ruby={rowRuby && rowRuby.text} ink={!skip} />
+              {row.t === 'clue' ? xmasNovelWrap(`手がかり帳に「${row.clue}」を書きとめた`, fit.text)
+                : row.t === 'panel' ? xmasNovelWrap(xmasNovelPanelText(row, xmasNovelCastAt(S, st && st.cur), (st && st.panelChanged) || []), fit.text)
+                : row.t === 'q' ? xmasNovelWrap(xmasNovelFill(row.x, playerName), fit.text)
+                : <XmasNovelTyped typer={typer}>{(shown) => (isBand && xmasNovelIsSeRow(row) ? <XmasNovelSeText text={text} shown={shown} ruby={rowRuby && rowRuby.text} fit={fit} />
+                : isLine ? <XmasNovelSayText text={text} shown={shown} ruby={rowRuby && rowRuby.text} ink={!skip} fit={fit} />
                 : isBand && Array.isArray(row.fx) && row.fx.includes('letter') ? <span className="mh-nv-paper-cap" data-xmas-novel-paper-cap>{XMAS_NOVEL_PAPER_CAP.fxletter}</span>
-                : isBand && row.paper ? (() => { const bx = xmasNovelPaperBox(row, text, shown); return bx.t ? <XmasNovelWrap text={bx.t} shown={bx.vis} ruby={rowRuby && rowRuby.text} ink={!skip} /> : <span className="mh-nv-paper-cap" data-xmas-novel-paper-cap>{XMAS_NOVEL_PAPER_CAP[row.paper.k] || ''}</span>; })()
-                : <XmasNovelWrap text={text} shown={shown} ruby={rowRuby && rowRuby.text} ink={!skip} />)}</XmasNovelTyped>}
+                : isBand && row.paper ? (() => { const bx = xmasNovelPaperBox(row, text, shown); return bx.t ? <XmasNovelWrap text={bx.t} shown={bx.vis} ruby={rowRuby && rowRuby.text} ink={!skip} max={fit.text} /> : <span className="mh-nv-paper-cap" data-xmas-novel-paper-cap>{XMAS_NOVEL_PAPER_CAP[row.paper.k] || ''}</span>; })()
+                : <XmasNovelWrap text={text} shown={shown} ruby={rowRuby && rowRuby.text} ink={!skip} max={fit.text} />)}</XmasNovelTyped>}
             </div>
             {isLine && row.note && !typing && <div className="mh-nv-note">({row.note})</div>}
             {!typing && row.t !== 'q' && <span className="mh-nv-next" />}
@@ -4337,7 +4390,7 @@ const XmasNovelScreen = ({ playerName: playerNameProp = '', onClose, script = nu
                 {card.ending.kind === 'forced' && <div className="mh-nv-gameover-title" data-xmas-novel-gameover>GAME OVER</div>}
                 <div className="mh-nv-serif text-[13px] tracking-[0.4em]" style={{ color: kind.tone }}>{/エンド$/.test(kind.label) ? kind.label : `${kind.label} END`}</div>
                 <div className="mh-nv-rule" />
-                <div className={`mh-nv-serif text-[28px] font-black leading-tight ${card.ending.kind === 'forced' ? 'mh-nv-red' : 'mh-nv-gold'}`}>{xmasNovelWrap(`「${card.ending.name}」`, 10)}</div>
+                <div className={`mh-nv-card-end mh-nv-serif text-[28px] font-black leading-tight ${card.ending.kind === 'forced' ? 'mh-nv-red' : 'mh-nv-gold'}`}>{xmasNovelWrap(`「${card.ending.name}」`, 10)}</div>
                 <div className="mh-nv-rule" />
                 {!card.replay && <div className="text-[12px] text-slate-200">{card.fresh ? 'この結末を綴じました' : 'もう綴じてある結末'}</div>}
                 {!card.replay && <div className="mt-2 flex justify-center"><XmasNovelKeys got={card.count} total={card.total} label={card.countRun ? `一発で解いた鍵(${card.countRun}周目)` : undefined} /></div>}
@@ -4525,7 +4578,7 @@ const XmasNovelScreen = ({ playerName: playerNameProp = '', onClose, script = nu
                 {typeof XmasNovelFloor === 'function' && xmasNovelFloorOpen(save) && (
                   <button type="button" className="mh-nv-btn wide mh-nv-serif" data-xmas-novel-menu-floor onClick={() => setSheet('floor')}>館の間取り</button>
                 )}
-                <button type="button" className="mh-nv-btn wide" data-xmas-novel-menu-title onClick={() => { setSheet(null); leaveReplay(); persist(saveRef.current, true); setSt(null); setMode('title'); }}>事件簿のタイトルへ</button>
+                <button type="button" className="mh-nv-btn wide" data-xmas-novel-menu-title onClick={toTitle}>事件簿のタイトルへ</button>
                 <button type="button" className="mh-nv-btn wide" data-xmas-novel-menu-close onClick={close}>事件簿を閉じる</button>
               </div>
               <div className="mh-nv-plain mt-2 text-center text-[12px] text-slate-300">どれを選んでも、読んでいた所は残ります</div>

@@ -50,7 +50,12 @@ const fitFrom = whole.indexOf('const FitNumber = (');
 const fitTo = fitFrom >= 0 ? whole.indexOf('\n};\n', fitFrom) + 4 : -1;
 if (fitFrom < 0 || fitTo < 4) { console.error('NG: FitNumber の本体が見つかりませんでした'); process.exit(1); }
 const fitNumberSrc = whole.slice(fitFrom, fitTo);
+// ダメージの数字の書き方と、枠に収める部品(BattleNum など・2026-12-26 r1223-951)も寸法に効くので、同じく本体をそのまま切り出す
+const numFrom = whole.indexOf('let compactCountFmt'), numTo = whole.indexOf('// 縮めた数。押すと', numFrom);
+if (numFrom < 0 || numTo < 0) { console.error('NG: ダメージの数字の書き方の本体が見つかりませんでした'); process.exit(1); }
+const battleNumSrc = whole.slice(numFrom, numTo);
 const app = `
+${battleNumSrc}
 ${fitNumberSrc}
 const Trophy = ({className,size}) => <span className={className} style={{fontSize:size,display:'block'}}>T</span>;
 const ChevronRight = ({className,size}) => <span className={className} style={{fontSize:size}}>></span>;

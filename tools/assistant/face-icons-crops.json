@@ -1,5 +1,5 @@
 {
-"card-master/face/myua_angry.PNG": {
+"card-master/face/myua_angry.webp": {
 "side": 450,
 "source": [
 768,
@@ -8,7 +8,7 @@
 "x": 180,
 "y": 41
 },
-"card-master/face/myua_crying.PNG": {
+"card-master/face/myua_crying.webp": {
 "side": 459,
 "source": [
 768,
@@ -17,7 +17,7 @@
 "x": 180,
 "y": -4
 },
-"card-master/face/myua_excited.PNG": {
+"card-master/face/myua_excited.webp": {
 "side": 445,
 "source": [
 768,
@@ -26,7 +26,7 @@
 "x": 188,
 "y": 43
 },
-"card-master/face/myua_happy.PNG": {
+"card-master/face/myua_happy.webp": {
 "side": 441,
 "source": [
 768,
@@ -35,7 +35,7 @@
 "x": 188,
 "y": 50
 },
-"card-master/face/myua_normal.PNG": {
+"card-master/face/myua_normal.webp": {
 "side": 441,
 "source": [
 768,
@@ -44,7 +44,7 @@
 "x": 190,
 "y": 40
 },
-"card-master/face/myua_sleep.PNG": {
+"card-master/face/myua_sleep.webp": {
 "side": 459,
 "source": [
 576,
@@ -53,7 +53,7 @@
 "x": 66,
 "y": 0
 },
-"card-master/face/myua_surprise.PNG": {
+"card-master/face/myua_surprise.webp": {
 "side": 450,
 "source": [
 768,
@@ -62,7 +62,7 @@
 "x": 194,
 "y": 41
 },
-"card-master/face/myua_troubled.PNG": {
+"card-master/face/myua_troubled.webp": {
 "side": 450,
 "source": [
 768,
@@ -71,7 +71,7 @@
 "x": 192,
 "y": 46
 },
-"card-master/face/myua_wink.PNG": {
+"card-master/face/myua_wink.webp": {
 "side": 441,
 "source": [
 768,
@@ -80,7 +80,7 @@
 "x": 195,
 "y": 50
 },
-"face/atsu_angry.PNG": {
+"face/atsu_angry.webp": {
 "side": 619,
 "source": [
 768,
@@ -89,7 +89,7 @@
 "x": 108,
 "y": -22
 },
-"face/atsu_crying.PNG": {
+"face/atsu_crying.webp": {
 "side": 619,
 "source": [
 768,
@@ -98,7 +98,7 @@
 "x": 90,
 "y": -22
 },
-"face/atsu_excited.PNG": {
+"face/atsu_excited.webp": {
 "side": 619,
 "source": [
 768,
@@ -107,7 +107,7 @@
 "x": 66,
 "y": -64
 },
-"face/atsu_happy.PNG": {
+"face/atsu_happy.webp": {
 "side": 619,
 "source": [
 768,
@@ -116,7 +116,7 @@
 "x": 90,
 "y": -33
 },
-"face/atsu_normal.PNG": {
+"face/atsu_normal.webp": {
 "side": 619,
 "source": [
 768,
@@ -125,7 +125,7 @@
 "x": 90,
 "y": -40
 },
-"face/atsu_sleep.PNG": {
+"face/atsu_sleep.webp": {
 "side": 455,
 "source": [
 576,
@@ -134,7 +134,7 @@
 "x": 52,
 "y": -19
 },
-"face/atsu_surprise.PNG": {
+"face/atsu_surprise.webp": {
 "side": 619,
 "source": [
 768,
@@ -143,7 +143,7 @@
 "x": 139,
 "y": -39
 },
-"face/atsu_troubled.PNG": {
+"face/atsu_troubled.webp": {
 "side": 619,
 "source": [
 768,
@@ -152,7 +152,7 @@
 "x": 90,
 "y": -40
 },
-"face/atsu_wink.PNG": {
+"face/atsu_wink.webp": {
 "side": 619,
 "source": [
 768,
@@ -161,7 +161,7 @@
 "x": 87,
 "y": -22
 },
-"face/dra_angry.PNG": {
+"face/dra_angry.webp": {
 "side": 324,
 "source": [
 384,
@@ -170,7 +170,7 @@
 "x": 31,
 "y": -2
 },
-"face/dra_crying.PNG": {
+"face/dra_crying.webp": {
 "side": 311,
 "source": [
 384,
@@ -179,7 +179,7 @@
 "x": 36,
 "y": 6
 },
-"face/dra_excited.PNG": {
+"face/dra_excited.webp": {
 "side": 314,
 "source": [
 384,
@@ -188,7 +188,7 @@
 "x": 33,
 "y": 6
 },
-"face/dra_happy.PNG": {
+"face/dra_happy.webp": {
 "side": 319,
 "source": [
 384,
@@ -197,7 +197,7 @@
 "x": 33,
 "y": 0
 },
-"face/dra_normal.PNG": {
+"face/dra_normal.webp": {
 "side": 315,
 "source": [
 384,
@@ -206,7 +206,7 @@
 "x": 34,
 "y": 3
 },
-"face/dra_surprise.PNG": {
+"face/dra_surprise.webp": {
 "side": 324,
 "source": [
 384,
@@ -215,7 +215,7 @@
 "x": 28,
 "y": -2
 },
-"face/dra_troubled.PNG": {
+"face/dra_troubled.webp": {
 "side": 315,
 "source": [
 384,
@@ -224,7 +224,7 @@
 "x": 36,
 "y": 3
 },
-"face/dra_wink.PNG": {
+"face/dra_wink.webp": {
 "side": 314,
 "source": [
 384,
@@ -233,7 +233,7 @@
 "x": 33,
 "y": 3
 },
-"face/erubin_angry.PNG": {
+"face/erubin_angry.webp": {
 "side": 306,
 "source": [
 384,
@@ -242,7 +242,7 @@
 "x": 45,
 "y": 5
 },
-"face/erubin_crying.PNG": {
+"face/erubin_crying.webp": {
 "side": 306,
 "source": [
 384,
@@ -251,7 +251,7 @@
 "x": 34,
 "y": 18
 },
-"face/erubin_excited.PNG": {
+"face/erubin_excited.webp": {
 "side": 306,
 "source": [
 384,
@@ -260,7 +260,7 @@
 "x": 36,
 "y": -1
 },
-"face/erubin_happy.PNG": {
+"face/erubin_happy.webp": {
 "side": 306,
 "source": [
 384,
@@ -269,7 +269,7 @@
 "x": 34,
 "y": -22
 },
-"face/erubin_normal.PNG": {
+"face/erubin_normal.webp": {
 "side": 306,
 "source": [
 384,
@@ -278,7 +278,7 @@
 "x": 34,
 "y": -3
 },
-"face/erubin_surprise.PNG": {
+"face/erubin_surprise.webp": {
 "side": 306,
 "source": [
 384,
@@ -287,7 +287,7 @@
 "x": 30,
 "y": -24
 },
-"face/erubin_troubled.PNG": {
+"face/erubin_troubled.webp": {
 "side": 306,
 "source": [
 384,
@@ -296,7 +296,7 @@
 "x": 30,
 "y": -18
 },
-"face/erubin_wink.PNG": {
+"face/erubin_wink.webp": {
 "side": 306,
 "source": [
 384,
@@ -305,7 +305,7 @@
 "x": 34,
 "y": -26
 },
-"face/kiki_angry.PNG": {
+"face/kiki_angry.webp": {
 "side": 625,
 "source": [
 1200,
@@ -314,7 +314,7 @@
 "x": 286,
 "y": 5
 },
-"face/kiki_crying.PNG": {
+"face/kiki_crying.webp": {
 "side": 625,
 "source": [
 1200,
@@ -323,7 +323,7 @@
 "x": 286,
 "y": -8
 },
-"face/kiki_excited.PNG": {
+"face/kiki_excited.webp": {
 "side": 625,
 "source": [
 1200,
@@ -332,7 +332,7 @@
 "x": 283,
 "y": -5
 },
-"face/kiki_happy.PNG": {
+"face/kiki_happy.webp": {
 "side": 625,
 "source": [
 1200,
@@ -341,7 +341,7 @@
 "x": 283,
 "y": -1
 },
-"face/kiki_normal.PNG": {
+"face/kiki_normal.webp": {
 "side": 625,
 "source": [
 1200,
@@ -350,7 +350,7 @@
 "x": 297,
 "y": 15
 },
-"face/kiki_sleep.PNG": {
+"face/kiki_sleep.webp": {
 "side": 392,
 "source": [
 768,
@@ -359,7 +359,7 @@
 "x": 193,
 "y": 29
 },
-"face/kiki_surprise.PNG": {
+"face/kiki_surprise.webp": {
 "side": 625,
 "source": [
 1200,
@@ -368,7 +368,7 @@
 "x": 286,
 "y": -8
 },
-"face/kiki_troubled.PNG": {
+"face/kiki_troubled.webp": {
 "side": 625,
 "source": [
 1200,
@@ -377,7 +377,7 @@
 "x": 286,
 "y": 5
 },
-"face/kiki_wink.PNG": {
+"face/kiki_wink.webp": {
 "side": 625,
 "source": [
 1200,
@@ -386,7 +386,7 @@
 "x": 297,
 "y": -1
 },
-"face/kyuko_angry.PNG": {
+"face/kyuko_angry.webp": {
 "side": 628,
 "source": [
 644,
@@ -395,7 +395,7 @@
 "x": -56,
 "y": 74
 },
-"face/kyuko_crying.PNG": {
+"face/kyuko_crying.webp": {
 "side": 670,
 "source": [
 687,
@@ -404,7 +404,7 @@
 "x": -29,
 "y": 86
 },
-"face/kyuko_excited.PNG": {
+"face/kyuko_excited.webp": {
 "side": 662,
 "source": [
 690,
@@ -413,7 +413,7 @@
 "x": 28,
 "y": 38
 },
-"face/kyuko_happy.PNG": {
+"face/kyuko_happy.webp": {
 "side": 580,
 "source": [
 645,
@@ -422,7 +422,7 @@
 "x": 0,
 "y": 71
 },
-"face/kyuko_normal.PNG": {
+"face/kyuko_normal.webp": {
 "side": 764,
 "source": [
 768,
@@ -431,7 +431,7 @@
 "x": -40,
 "y": 56
 },
-"face/kyuko_sleep.PNG": {
+"face/kyuko_sleep.webp": {
 "side": 395,
 "source": [
 384,
@@ -440,7 +440,7 @@
 "x": -9,
 "y": -9
 },
-"face/kyuko_surprise.PNG": {
+"face/kyuko_surprise.webp": {
 "side": 769,
 "source": [
 765,
@@ -449,7 +449,7 @@
 "x": -26,
 "y": 11
 },
-"face/kyuko_troubled.PNG": {
+"face/kyuko_troubled.webp": {
 "side": 749,
 "source": [
 768,
@@ -458,7 +458,7 @@
 "x": 4,
 "y": 22
 },
-"face/kyuko_wink.PNG": {
+"face/kyuko_wink.webp": {
 "side": 640,
 "source": [
 694,
@@ -467,7 +467,7 @@
 "x": 0,
 "y": 82
 },
-"face/momosuke_angry.PNG": {
+"face/momosuke_angry.webp": {
 "side": 403,
 "source": [
 512,
@@ -476,7 +476,7 @@
 "x": 62,
 "y": -16
 },
-"face/momosuke_crying.PNG": {
+"face/momosuke_crying.webp": {
 "side": 403,
 "source": [
 512,
@@ -485,7 +485,7 @@
 "x": 62,
 "y": -14
 },
-"face/momosuke_excited.PNG": {
+"face/momosuke_excited.webp": {
 "side": 403,
 "source": [
 512,
@@ -494,7 +494,7 @@
 "x": 58,
 "y": -18
 },
-"face/momosuke_happy.PNG": {
+"face/momosuke_happy.webp": {
 "side": 403,
 "source": [
 512,
@@ -503,7 +503,7 @@
 "x": 62,
 "y": -27
 },
-"face/momosuke_normal.PNG": {
+"face/momosuke_normal.webp": {
 "side": 403,
 "source": [
 512,
@@ -512,7 +512,7 @@
 "x": 62,
 "y": -20
 },
-"face/momosuke_sleep.PNG": {
+"face/momosuke_sleep.webp": {
 "side": 403,
 "source": [
 512,
@@ -521,7 +521,7 @@
 "x": 64,
 "y": -5
 },
-"face/momosuke_surprise.PNG": {
+"face/momosuke_surprise.webp": {
 "side": 403,
 "source": [
 512,
@@ -530,7 +530,7 @@
 "x": 66,
 "y": -27
 },
-"face/momosuke_troubled.PNG": {
+"face/momosuke_troubled.webp": {
 "side": 403,
 "source": [
 512,
@@ -539,7 +539,7 @@
 "x": 69,
 "y": -16
 },
-"face/momosuke_wink.PNG": {
+"face/momosuke_wink.webp": {
 "side": 403,
 "source": [
 512,
@@ -548,7 +548,7 @@
 "x": 66,
 "y": -18
 },
-"face/myua_angry.PNG": {
+"face/myua_angry.webp": {
 "side": 385,
 "source": [
 1200,
@@ -557,7 +557,7 @@
 "x": 441,
 "y": 59
 },
-"face/myua_crying.PNG": {
+"face/myua_crying.webp": {
 "side": 385,
 "source": [
 1200,
@@ -566,7 +566,7 @@
 "x": 439,
 "y": 58
 },
-"face/myua_excited.PNG": {
+"face/myua_excited.webp": {
 "side": 385,
 "source": [
 1200,
@@ -575,7 +575,7 @@
 "x": 437,
 "y": 62
 },
-"face/myua_happy.PNG": {
+"face/myua_happy.webp": {
 "side": 373,
 "source": [
 1200,
@@ -584,7 +584,7 @@
 "x": 408,
 "y": 82
 },
-"face/myua_normal.PNG": {
+"face/myua_normal.webp": {
 "side": 385,
 "source": [
 1200,
@@ -593,7 +593,7 @@
 "x": 441,
 "y": 58
 },
-"face/myua_sleep.PNG": {
+"face/myua_sleep.webp": {
 "side": 276,
 "source": [
 768,
@@ -602,7 +602,7 @@
 "x": 243,
 "y": 13
 },
-"face/myua_surprise.PNG": {
+"face/myua_surprise.webp": {
 "side": 382,
 "source": [
 1200,
@@ -611,7 +611,7 @@
 "x": 442,
 "y": 60
 },
-"face/myua_troubled.PNG": {
+"face/myua_troubled.webp": {
 "side": 382,
 "source": [
 1200,
@@ -620,7 +620,7 @@
 "x": 442,
 "y": 64
 },
-"face/myua_wink.PNG": {
+"face/myua_wink.webp": {
 "side": 394,
 "source": [
 1200,
@@ -629,7 +629,7 @@
 "x": 424,
 "y": 53
 },
-"face/sorashido_angry.PNG": {
+"face/sorashido_angry.webp": {
 "side": 256,
 "source": [
 384,
@@ -638,7 +638,7 @@
 "x": 70,
 "y": 14
 },
-"face/sorashido_crying.PNG": {
+"face/sorashido_crying.webp": {
 "side": 256,
 "source": [
 384,
@@ -647,7 +647,7 @@
 "x": 58,
 "y": 26
 },
-"face/sorashido_excited.PNG": {
+"face/sorashido_excited.webp": {
 "side": 256,
 "source": [
 384,
@@ -656,7 +656,7 @@
 "x": 55,
 "y": 17
 },
-"face/sorashido_happy.PNG": {
+"face/sorashido_happy.webp": {
 "side": 256,
 "source": [
 384,
@@ -665,7 +665,7 @@
 "x": 66,
 "y": 9
 },
-"face/sorashido_normal.PNG": {
+"face/sorashido_normal.webp": {
 "side": 256,
 "source": [
 384,
@@ -674,7 +674,7 @@
 "x": 58,
 "y": 16
 },
-"face/sorashido_sleep.PNG": {
+"face/sorashido_sleep.webp": {
 "side": 268,
 "source": [
 384,
@@ -683,7 +683,7 @@
 "x": 54,
 "y": -11
 },
-"face/sorashido_surprise.PNG": {
+"face/sorashido_surprise.webp": {
 "side": 256,
 "source": [
 384,
@@ -692,7 +692,7 @@
 "x": 63,
 "y": 6
 },
-"face/sorashido_troubled.PNG": {
+"face/sorashido_troubled.webp": {
 "side": 256,
 "source": [
 384,
@@ -701,7 +701,7 @@
 "x": 58,
 "y": 21
 },
-"face/sorashido_wink.PNG": {
+"face/sorashido_wink.webp": {
 "side": 256,
 "source": [
 384,
@@ -710,7 +710,7 @@
 "x": 67,
 "y": 9
 },
-"halloween/face/kiki_angry.PNG": {
+"halloween/face/kiki_angry.webp": {
 "side": 656,
 "source": [
 1024,
@@ -719,7 +719,7 @@
 "x": 203,
 "y": 29
 },
-"halloween/face/kiki_crying.PNG": {
+"halloween/face/kiki_crying.webp": {
 "side": 692,
 "source": [
 1024,
@@ -728,7 +728,7 @@
 "x": 163,
 "y": 31
 },
-"halloween/face/kiki_excited.PNG": {
+"halloween/face/kiki_excited.webp": {
 "side": 751,
 "source": [
 1024,
@@ -737,7 +737,7 @@
 "x": 148,
 "y": -29
 },
-"halloween/face/kiki_happy.PNG": {
+"halloween/face/kiki_happy.webp": {
 "side": 683,
 "source": [
 1024,
@@ -746,7 +746,7 @@
 "x": 191,
 "y": 27
 },
-"halloween/face/kiki_normal.PNG": {
+"halloween/face/kiki_normal.webp": {
 "side": 683,
 "source": [
 1024,
@@ -755,7 +755,7 @@
 "x": 191,
 "y": 24
 },
-"halloween/face/kiki_sleep.PNG": {
+"halloween/face/kiki_sleep.webp": {
 "side": 514,
 "source": [
 768,
@@ -764,7 +764,7 @@
 "x": 149,
 "y": 26
 },
-"halloween/face/kiki_surprise.PNG": {
+"halloween/face/kiki_surprise.webp": {
 "side": 692,
 "source": [
 1024,
@@ -773,7 +773,7 @@
 "x": 197,
 "y": 13
 },
-"halloween/face/kiki_troubled.PNG": {
+"halloween/face/kiki_troubled.webp": {
 "side": 669,
 "source": [
 1024,
@@ -782,7 +782,7 @@
 "x": 197,
 "y": 27
 },
-"halloween/face/kiki_wink.PNG": {
+"halloween/face/kiki_wink.webp": {
 "side": 629,
 "source": [
 1024,
@@ -791,7 +791,7 @@
 "x": 219,
 "y": 52
 },
-"halloween/face/momosuke_angry.PNG": {
+"halloween/face/momosuke_angry.webp": {
 "side": 744,
 "source": [
 1024,
@@ -800,7 +800,7 @@
 "x": 146,
 "y": -44
 },
-"halloween/face/momosuke_crying.PNG": {
+"halloween/face/momosuke_crying.webp": {
 "side": 699,
 "source": [
 1024,
@@ -809,7 +809,7 @@
 "x": 178,
 "y": -16
 },
-"halloween/face/momosuke_excited.PNG": {
+"halloween/face/momosuke_excited.webp": {
 "side": 837,
 "source": [
 1024,
@@ -818,7 +818,7 @@
 "x": 107,
 "y": -102
 },
-"halloween/face/momosuke_happy.PNG": {
+"halloween/face/momosuke_happy.webp": {
 "side": 744,
 "source": [
 1024,
@@ -827,7 +827,7 @@
 "x": 192,
 "y": -58
 },
-"halloween/face/momosuke_normal.PNG": {
+"halloween/face/momosuke_normal.webp": {
 "side": 826,
 "source": [
 1024,
@@ -836,7 +836,7 @@
 "x": 114,
 "y": -96
 },
-"halloween/face/momosuke_sleep.PNG": {
+"halloween/face/momosuke_sleep.webp": {
 "side": 519,
 "source": [
 768,
@@ -845,7 +845,7 @@
 "x": 129,
 "y": -5
 },
-"halloween/face/momosuke_surprise.PNG": {
+"halloween/face/momosuke_surprise.webp": {
 "side": 871,
 "source": [
 1024,
@@ -854,7 +854,7 @@
 "x": 87,
 "y": -131
 },
-"halloween/face/momosuke_troubled.PNG": {
+"halloween/face/momosuke_troubled.webp": {
 "side": 845,
 "source": [
 1024,
@@ -863,7 +863,7 @@
 "x": 101,
 "y": -111
 },
-"halloween/face/momosuke_wink.PNG": {
+"halloween/face/momosuke_wink.webp": {
 "side": 835,
 "source": [
 1024,
@@ -872,7 +872,7 @@
 "x": 122,
 "y": -82
 },
-"halloween/face/myua_angry.PNG": {
+"halloween/face/myua_angry.webp": {
 "side": 523,
 "source": [
 768,
@@ -881,7 +881,7 @@
 "x": 159,
 "y": 90
 },
-"halloween/face/myua_crying.PNG": {
+"halloween/face/myua_crying.webp": {
 "side": 513,
 "source": [
 768,
@@ -890,7 +890,7 @@
 "x": 170,
 "y": 92
 },
-"halloween/face/myua_excited.PNG": {
+"halloween/face/myua_excited.webp": {
 "side": 506,
 "source": [
 768,
@@ -899,7 +899,7 @@
 "x": 166,
 "y": 101
 },
-"halloween/face/myua_happy.PNG": {
+"halloween/face/myua_happy.webp": {
 "side": 513,
 "source": [
 768,
@@ -908,7 +908,7 @@
 "x": 164,
 "y": 80
 },
-"halloween/face/myua_normal.PNG": {
+"halloween/face/myua_normal.webp": {
 "side": 496,
 "source": [
 768,
@@ -917,7 +917,7 @@
 "x": 188,
 "y": 90
 },
-"halloween/face/myua_sleep.PNG": {
+"halloween/face/myua_sleep.webp": {
 "side": 459,
 "source": [
 576,
@@ -926,7 +926,7 @@
 "x": 72,
 "y": 18
 },
-"halloween/face/myua_surprise.PNG": {
+"halloween/face/myua_surprise.webp": {
 "side": 486,
 "source": [
 768,
@@ -935,7 +935,7 @@
 "x": 179,
 "y": 95
 },
-"halloween/face/myua_troubled.PNG": {
+"halloween/face/myua_troubled.webp": {
 "side": 496,
 "source": [
 768,
@@ -944,7 +944,7 @@
 "x": 181,
 "y": 87
 },
-"halloween/face/myua_wink.PNG": {
+"halloween/face/myua_wink.webp": {
 "side": 496,
 "source": [
 768,
@@ -953,7 +953,7 @@
 "x": 179,
 "y": 90
 },
-"hosei/face/sorashido_angry.PNG": {
+"hosei/face/sorashido_angry.webp": {
 "side": 335,
 "source": [
 384,
@@ -962,7 +962,7 @@
 "x": 30,
 "y": -6
 },
-"hosei/face/sorashido_crying.PNG": {
+"hosei/face/sorashido_crying.webp": {
 "side": 346,
 "source": [
 384,
@@ -971,7 +971,7 @@
 "x": 38,
 "y": 0
 },
-"hosei/face/sorashido_excited.PNG": {
+"hosei/face/sorashido_excited.webp": {
 "side": 365,
 "source": [
 384,
@@ -980,7 +980,7 @@
 "x": 10,
 "y": -36
 },
-"hosei/face/sorashido_happy.PNG": {
+"hosei/face/sorashido_happy.webp": {
 "side": 305,
 "source": [
 384,
@@ -989,7 +989,7 @@
 "x": 59,
 "y": -14
 },
-"hosei/face/sorashido_normal.PNG": {
+"hosei/face/sorashido_normal.webp": {
 "side": 389,
 "source": [
 384,
@@ -998,7 +998,7 @@
 "x": -18,
 "y": -39
 },
-"hosei/face/sorashido_surprise.PNG": {
+"hosei/face/sorashido_surprise.webp": {
 "side": 335,
 "source": [
 384,
@@ -1007,7 +1007,7 @@
 "x": 26,
 "y": 0
 },
-"hosei/face/sorashido_troubled.PNG": {
+"hosei/face/sorashido_troubled.webp": {
 "side": 367,
 "source": [
 384,
@@ -1016,7 +1016,7 @@
 "x": 17,
 "y": -14
 },
-"hosei/face/sorashido_wink.PNG": {
+"hosei/face/sorashido_wink.webp": {
 "side": 339,
 "source": [
 384,
@@ -1025,7 +1025,7 @@
 "x": 45,
 "y": -8
 },
-"santa/face/atsu_angry.PNG": {
+"santa/face/atsu_angry.webp": {
 "side": 715,
 "source": [
 1068,
@@ -1034,7 +1034,7 @@
 "x": 158,
 "y": -21
 },
-"santa/face/atsu_crying.PNG": {
+"santa/face/atsu_crying.webp": {
 "side": 718,
 "source": [
 998,
@@ -1043,7 +1043,7 @@
 "x": 93,
 "y": -13
 },
-"santa/face/atsu_excited.PNG": {
+"santa/face/atsu_excited.webp": {
 "side": 714,
 "source": [
 1161,
@@ -1052,7 +1052,7 @@
 "x": 174,
 "y": -29
 },
-"santa/face/atsu_happy.PNG": {
+"santa/face/atsu_happy.webp": {
 "side": 716,
 "source": [
 1377,
@@ -1061,7 +1061,7 @@
 "x": 264,
 "y": -25
 },
-"santa/face/atsu_normal.PNG": {
+"santa/face/atsu_normal.webp": {
 "side": 702,
 "source": [
 867,
@@ -1070,7 +1070,7 @@
 "x": 51,
 "y": -32
 },
-"santa/face/atsu_sleep.PNG": {
+"santa/face/atsu_sleep.webp": {
 "side": 731,
 "source": [
 923,
@@ -1079,7 +1079,7 @@
 "x": 38,
 "y": -4
 },
-"santa/face/atsu_surprise.PNG": {
+"santa/face/atsu_surprise.webp": {
 "side": 723,
 "source": [
 1404,
@@ -1088,7 +1088,7 @@
 "x": 242,
 "y": -34
 },
-"santa/face/atsu_troubled.PNG": {
+"santa/face/atsu_troubled.webp": {
 "side": 721,
 "source": [
 1197,
@@ -1097,7 +1097,7 @@
 "x": 264,
 "y": -33
 },
-"santa/face/atsu_wink.PNG": {
+"santa/face/atsu_wink.webp": {
 "side": 712,
 "source": [
 1193,
@@ -1106,7 +1106,7 @@
 "x": 216,
 "y": -25
 },
-"santa/face/dra_angry.PNG": {
+"santa/face/dra_angry.webp": {
 "side": 1148,
 "source": [
 1254,
@@ -1115,7 +1115,7 @@
 "x": 73,
 "y": 5
 },
-"santa/face/dra_crying.PNG": {
+"santa/face/dra_crying.webp": {
 "side": 1148,
 "source": [
 1254,
@@ -1124,7 +1124,7 @@
 "x": 73,
 "y": 5
 },
-"santa/face/dra_excited.PNG": {
+"santa/face/dra_excited.webp": {
 "side": 1148,
 "source": [
 1254,
@@ -1133,7 +1133,7 @@
 "x": 73,
 "y": 5
 },
-"santa/face/dra_happy.PNG": {
+"santa/face/dra_happy.webp": {
 "side": 1148,
 "source": [
 1254,
@@ -1142,7 +1142,7 @@
 "x": 73,
 "y": 5
 },
-"santa/face/dra_normal.PNG": {
+"santa/face/dra_normal.webp": {
 "side": 1148,
 "source": [
 1254,
@@ -1151,7 +1151,7 @@
 "x": 73,
 "y": 5
 },
-"santa/face/dra_sleep.PNG": {
+"santa/face/dra_sleep.webp": {
 "side": 1148,
 "source": [
 1254,
@@ -1160,7 +1160,7 @@
 "x": 73,
 "y": 5
 },
-"santa/face/dra_surprise.PNG": {
+"santa/face/dra_surprise.webp": {
 "side": 1148,
 "source": [
 1254,
@@ -1169,7 +1169,7 @@
 "x": 73,
 "y": 5
 },
-"santa/face/dra_troubled.PNG": {
+"santa/face/dra_troubled.webp": {
 "side": 1148,
 "source": [
 1254,
@@ -1178,7 +1178,7 @@
 "x": 73,
 "y": 5
 },
-"santa/face/dra_wink.PNG": {
+"santa/face/dra_wink.webp": {
 "side": 1148,
 "source": [
 1254,
@@ -1187,7 +1187,7 @@
 "x": 73,
 "y": 5
 },
-"santa/face/erubin_angry.PNG": {
+"santa/face/erubin_angry.webp": {
 "side": 719,
 "source": [
 1757,
@@ -1196,7 +1196,7 @@
 "x": 521,
 "y": -44
 },
-"santa/face/erubin_crying.PNG": {
+"santa/face/erubin_crying.webp": {
 "side": 718,
 "source": [
 1483,
@@ -1205,7 +1205,7 @@
 "x": 368,
 "y": -32
 },
-"santa/face/erubin_excited.PNG": {
+"santa/face/erubin_excited.webp": {
 "side": 671,
 "source": [
 1984,
@@ -1214,7 +1214,7 @@
 "x": 519,
 "y": -17
 },
-"santa/face/erubin_happy.PNG": {
+"santa/face/erubin_happy.webp": {
 "side": 752,
 "source": [
 1692,
@@ -1223,7 +1223,7 @@
 "x": 572,
 "y": -91
 },
-"santa/face/erubin_normal.PNG": {
+"santa/face/erubin_normal.webp": {
 "side": 683,
 "source": [
 1548,
@@ -1232,7 +1232,7 @@
 "x": 456,
 "y": -33
 },
-"santa/face/erubin_sleep.PNG": {
+"santa/face/erubin_sleep.webp": {
 "side": 761,
 "source": [
 2317,
@@ -1241,7 +1241,7 @@
 "x": 664,
 "y": -63
 },
-"santa/face/erubin_surprise.PNG": {
+"santa/face/erubin_surprise.webp": {
 "side": 686,
 "source": [
 1919,
@@ -1250,7 +1250,7 @@
 "x": 406,
 "y": -46
 },
-"santa/face/erubin_troubled.PNG": {
+"santa/face/erubin_troubled.webp": {
 "side": 707,
 "source": [
 1639,
@@ -1259,7 +1259,7 @@
 "x": 440,
 "y": -18
 },
-"santa/face/erubin_wink.PNG": {
+"santa/face/erubin_wink.webp": {
 "side": 740,
 "source": [
 1665,
@@ -1268,7 +1268,7 @@
 "x": 420,
 "y": -50
 },
-"santa/face/kiki_angry.PNG": {
+"santa/face/kiki_angry.webp": {
 "side": 1318,
 "source": [
 1408,
@@ -1277,7 +1277,7 @@
 "x": 25,
 "y": 23
 },
-"santa/face/kiki_crying.PNG": {
+"santa/face/kiki_crying.webp": {
 "side": 1355,
 "source": [
 1391,
@@ -1286,7 +1286,7 @@
 "x": -6,
 "y": 31
 },
-"santa/face/kiki_excited.PNG": {
+"santa/face/kiki_excited.webp": {
 "side": 1420,
 "source": [
 1381,
@@ -1295,7 +1295,7 @@
 "x": -66,
 "y": -76
 },
-"santa/face/kiki_happy.PNG": {
+"santa/face/kiki_happy.webp": {
 "side": 1397,
 "source": [
 1387,
@@ -1304,7 +1304,7 @@
 "x": -26,
 "y": -10
 },
-"santa/face/kiki_normal.PNG": {
+"santa/face/kiki_normal.webp": {
 "side": 1211,
 "source": [
 1227,
@@ -1313,7 +1313,7 @@
 "x": 35,
 "y": 25
 },
-"santa/face/kiki_sleep.PNG": {
+"santa/face/kiki_sleep.webp": {
 "side": 1484,
 "source": [
 1342,
@@ -1322,7 +1322,7 @@
 "x": -114,
 "y": -125
 },
-"santa/face/kiki_surprise.PNG": {
+"santa/face/kiki_surprise.webp": {
 "side": 1369,
 "source": [
 1403,
@@ -1331,7 +1331,7 @@
 "x": 34,
 "y": -88
 },
-"santa/face/kiki_troubled.PNG": {
+"santa/face/kiki_troubled.webp": {
 "side": 1265,
 "source": [
 1338,
@@ -1340,7 +1340,7 @@
 "x": 13,
 "y": 83
 },
-"santa/face/kiki_wink.PNG": {
+"santa/face/kiki_wink.webp": {
 "side": 1418,
 "source": [
 1310,
@@ -1349,7 +1349,7 @@
 "x": -12,
 "y": -39
 },
-"santa/face/kyuko_angry.PNG": {
+"santa/face/kyuko_angry.webp": {
 "side": 883,
 "source": [
 1743,
@@ -1358,7 +1358,7 @@
 "x": 320,
 "y": 14
 },
-"santa/face/kyuko_crying.PNG": {
+"santa/face/kyuko_crying.webp": {
 "side": 882,
 "source": [
 1567,
@@ -1367,7 +1367,7 @@
 "x": 256,
 "y": 38
 },
-"santa/face/kyuko_excited.PNG": {
+"santa/face/kyuko_excited.webp": {
 "side": 1007,
 "source": [
 1710,
@@ -1376,7 +1376,7 @@
 "x": 435,
 "y": 9
 },
-"santa/face/kyuko_happy.PNG": {
+"santa/face/kyuko_happy.webp": {
 "side": 844,
 "source": [
 1684,
@@ -1385,7 +1385,7 @@
 "x": 351,
 "y": 30
 },
-"santa/face/kyuko_normal.PNG": {
+"santa/face/kyuko_normal.webp": {
 "side": 773,
 "source": [
 1526,
@@ -1394,7 +1394,7 @@
 "x": 320,
 "y": 43
 },
-"santa/face/kyuko_sleep.PNG": {
+"santa/face/kyuko_sleep.webp": {
 "side": 890,
 "source": [
 1770,
@@ -1403,7 +1403,7 @@
 "x": 375,
 "y": 99
 },
-"santa/face/kyuko_surprise.PNG": {
+"santa/face/kyuko_surprise.webp": {
 "side": 835,
 "source": [
 1616,
@@ -1412,7 +1412,7 @@
 "x": 466,
 "y": 35
 },
-"santa/face/kyuko_troubled.PNG": {
+"santa/face/kyuko_troubled.webp": {
 "side": 827,
 "source": [
 1550,
@@ -1421,7 +1421,7 @@
 "x": 404,
 "y": 79
 },
-"santa/face/kyuko_wink.PNG": {
+"santa/face/kyuko_wink.webp": {
 "side": 821,
 "source": [
 1554,
@@ -1430,7 +1430,7 @@
 "x": 215,
 "y": 33
 },
-"santa/face/momosuke_angry.PNG": {
+"santa/face/momosuke_angry.webp": {
 "side": 1132,
 "source": [
 1386,
@@ -1439,7 +1439,7 @@
 "x": 123,
 "y": -25
 },
-"santa/face/momosuke_crying.PNG": {
+"santa/face/momosuke_crying.webp": {
 "side": 1203,
 "source": [
 1286,
@@ -1448,7 +1448,7 @@
 "x": 37,
 "y": 10
 },
-"santa/face/momosuke_excited.PNG": {
+"santa/face/momosuke_excited.webp": {
 "side": 1111,
 "source": [
 1609,
@@ -1457,7 +1457,7 @@
 "x": 256,
 "y": -35
 },
-"santa/face/momosuke_happy.PNG": {
+"santa/face/momosuke_happy.webp": {
 "side": 1126,
 "source": [
 1614,
@@ -1466,7 +1466,7 @@
 "x": 361,
 "y": 30
 },
-"santa/face/momosuke_normal.PNG": {
+"santa/face/momosuke_normal.webp": {
 "side": 1067,
 "source": [
 1499,
@@ -1475,7 +1475,7 @@
 "x": 257,
 "y": 11
 },
-"santa/face/momosuke_sleep.PNG": {
+"santa/face/momosuke_sleep.webp": {
 "side": 1196,
 "source": [
 2095,
@@ -1484,7 +1484,7 @@
 "x": 345,
 "y": -8
 },
-"santa/face/momosuke_surprise.PNG": {
+"santa/face/momosuke_surprise.webp": {
 "side": 1048,
 "source": [
 1670,
@@ -1493,7 +1493,7 @@
 "x": 317,
 "y": -15
 },
-"santa/face/momosuke_troubled.PNG": {
+"santa/face/momosuke_troubled.webp": {
 "side": 1128,
 "source": [
 1248,
@@ -1502,7 +1502,7 @@
 "x": 106,
 "y": 31
 },
-"santa/face/momosuke_wink.PNG": {
+"santa/face/momosuke_wink.webp": {
 "side": 1068,
 "source": [
 1364,
@@ -1511,7 +1511,7 @@
 "x": 173,
 "y": 4
 },
-"santa/face/myua_angry.PNG": {
+"santa/face/myua_angry.webp": {
 "side": 1082,
 "source": [
 1726,
@@ -1520,7 +1520,7 @@
 "x": 347,
 "y": 97
 },
-"santa/face/myua_crying.PNG": {
+"santa/face/myua_crying.webp": {
 "side": 1105,
 "source": [
 1711,
@@ -1529,7 +1529,7 @@
 "x": 322,
 "y": 100
 },
-"santa/face/myua_excited.PNG": {
+"santa/face/myua_excited.webp": {
 "side": 1063,
 "source": [
 1713,
@@ -1538,7 +1538,7 @@
 "x": 346,
 "y": 107
 },
-"santa/face/myua_happy.PNG": {
+"santa/face/myua_happy.webp": {
 "side": 1021,
 "source": [
 1683,
@@ -1547,7 +1547,7 @@
 "x": 340,
 "y": 107
 },
-"santa/face/myua_normal.PNG": {
+"santa/face/myua_normal.webp": {
 "side": 1096,
 "source": [
 1697,
@@ -1556,7 +1556,7 @@
 "x": 335,
 "y": 104
 },
-"santa/face/myua_sleep.PNG": {
+"santa/face/myua_sleep.webp": {
 "side": 1082,
 "source": [
 1714,
@@ -1565,7 +1565,7 @@
 "x": 364,
 "y": 162
 },
-"santa/face/myua_surprise.PNG": {
+"santa/face/myua_surprise.webp": {
 "side": 1068,
 "source": [
 1704,
@@ -1574,7 +1574,7 @@
 "x": 337,
 "y": 92
 },
-"santa/face/myua_troubled.PNG": {
+"santa/face/myua_troubled.webp": {
 "side": 1066,
 "source": [
 1717,
@@ -1583,7 +1583,7 @@
 "x": 346,
 "y": 127
 },
-"santa/face/myua_wink.PNG": {
+"santa/face/myua_wink.webp": {
 "side": 1090,
 "source": [
 1705,
@@ -1592,7 +1592,7 @@
 "x": 312,
 "y": 109
 },
-"santa/face/sorashido_angry.PNG": {
+"santa/face/sorashido_angry.webp": {
 "side": 849,
 "source": [
 1292,
@@ -1601,7 +1601,7 @@
 "x": 229,
 "y": -1
 },
-"santa/face/sorashido_crying.PNG": {
+"santa/face/sorashido_crying.webp": {
 "side": 845,
 "source": [
 1018,
@@ -1610,7 +1610,7 @@
 "x": -42,
 "y": 43
 },
-"santa/face/sorashido_excited.PNG": {
+"santa/face/sorashido_excited.webp": {
 "side": 930,
 "source": [
 1429,
@@ -1619,7 +1619,7 @@
 "x": 225,
 "y": 5
 },
-"santa/face/sorashido_happy.PNG": {
+"santa/face/sorashido_happy.webp": {
 "side": 856,
 "source": [
 1461,
@@ -1628,7 +1628,7 @@
 "x": 248,
 "y": -51
 },
-"santa/face/sorashido_normal.PNG": {
+"santa/face/sorashido_normal.webp": {
 "side": 809,
 "source": [
 1311,
@@ -1637,7 +1637,7 @@
 "x": 343,
 "y": -20
 },
-"santa/face/sorashido_sleep.PNG": {
+"santa/face/sorashido_sleep.webp": {
 "side": 862,
 "source": [
 1120,
@@ -1646,7 +1646,7 @@
 "x": -66,
 "y": 1
 },
-"santa/face/sorashido_surprise.PNG": {
+"santa/face/sorashido_surprise.webp": {
 "side": 803,
 "source": [
 1340,
@@ -1655,7 +1655,7 @@
 "x": 332,
 "y": -6
 },
-"santa/face/sorashido_troubled.PNG": {
+"santa/face/sorashido_troubled.webp": {
 "side": 804,
 "source": [
 1289,
@@ -1664,7 +1664,7 @@
 "x": 230,
 "y": 24
 },
-"santa/face/sorashido_wink.PNG": {
+"santa/face/sorashido_wink.webp": {
 "side": 849,
 "source": [
 1478,
@@ -1673,7 +1673,7 @@
 "x": 223,
 "y": -21
 },
-"sekiyuou/face/erubin_angry.PNG": {
+"sekiyuou/face/erubin_angry.webp": {
 "side": 355,
 "source": [
 384,
@@ -1682,7 +1682,7 @@
 "x": 18,
 "y": -32
 },
-"sekiyuou/face/erubin_crying.PNG": {
+"sekiyuou/face/erubin_crying.webp": {
 "side": 355,
 "source": [
 384,
@@ -1691,7 +1691,7 @@
 "x": 11,
 "y": -27
 },
-"sekiyuou/face/erubin_excited.PNG": {
+"sekiyuou/face/erubin_excited.webp": {
 "side": 355,
 "source": [
 384,
@@ -1700,7 +1700,7 @@
 "x": 9,
 "y": -40
 },
-"sekiyuou/face/erubin_happy.PNG": {
+"sekiyuou/face/erubin_happy.webp": {
 "side": 355,
 "source": [
 384,
@@ -1709,7 +1709,7 @@
 "x": 12,
 "y": -57
 },
-"sekiyuou/face/erubin_normal.PNG": {
+"sekiyuou/face/erubin_normal.webp": {
 "side": 355,
 "source": [
 384,
@@ -1718,7 +1718,7 @@
 "x": 11,
 "y": -40
 },
-"sekiyuou/face/erubin_surprise.PNG": {
+"sekiyuou/face/erubin_surprise.webp": {
 "side": 355,
 "source": [
 384,
@@ -1727,7 +1727,7 @@
 "x": 5,
 "y": -61
 },
-"sekiyuou/face/erubin_troubled.PNG": {
+"sekiyuou/face/erubin_troubled.webp": {
 "side": 355,
 "source": [
 384,
@@ -1736,7 +1736,7 @@
 "x": 1,
 "y": -53
 },
-"sekiyuou/face/erubin_wink.PNG": {
+"sekiyuou/face/erubin_wink.webp": {
 "side": 355,
 "source": [
 384,
@@ -1745,7 +1745,7 @@
 "x": 12,
 "y": -63
 },
-"twintail/face/kiki_angry.PNG": {
+"twintail/face/kiki_angry.webp": {
 "side": 929,
 "source": [
 796,
@@ -1754,7 +1754,7 @@
 "x": -77,
 "y": 116
 },
-"twintail/face/kiki_crying.PNG": {
+"twintail/face/kiki_crying.webp": {
 "side": 948,
 "source": [
 845,
@@ -1763,7 +1763,7 @@
 "x": -82,
 "y": 179
 },
-"twintail/face/kiki_excited.PNG": {
+"twintail/face/kiki_excited.webp": {
 "side": 919,
 "source": [
 1147,
@@ -1772,7 +1772,7 @@
 "x": 121,
 "y": 83
 },
-"twintail/face/kiki_happy.PNG": {
+"twintail/face/kiki_happy.webp": {
 "side": 883,
 "source": [
 811,
@@ -1781,7 +1781,7 @@
 "x": -53,
 "y": 127
 },
-"twintail/face/kiki_normal.PNG": {
+"twintail/face/kiki_normal.webp": {
 "side": 893,
 "source": [
 796,
@@ -1790,7 +1790,7 @@
 "x": -27,
 "y": 117
 },
-"twintail/face/kiki_sleep.PNG": {
+"twintail/face/kiki_sleep.webp": {
 "side": 922,
 "source": [
 804,
@@ -1799,7 +1799,7 @@
 "x": -53,
 "y": 116
 },
-"twintail/face/kiki_surprise.PNG": {
+"twintail/face/kiki_surprise.webp": {
 "side": 913,
 "source": [
 1005,
@@ -1808,7 +1808,7 @@
 "x": -32,
 "y": 84
 },
-"twintail/face/kiki_troubled.PNG": {
+"twintail/face/kiki_troubled.webp": {
 "side": 1012,
 "source": [
 778,
@@ -1817,7 +1817,7 @@
 "x": -175,
 "y": 165
 },
-"twintail/face/kiki_wink.PNG": {
+"twintail/face/kiki_wink.webp": {
 "side": 868,
 "source": [
 832,
@@ -1826,7 +1826,7 @@
 "x": -7,
 "y": 139
 },
-"winter/face/kyuko_angry.PNG": {
+"winter/face/kyuko_angry.webp": {
 "side": 376,
 "source": [
 480,
@@ -1835,7 +1835,7 @@
 "x": 23,
 "y": -11
 },
-"winter/face/kyuko_crying.PNG": {
+"winter/face/kyuko_crying.webp": {
 "side": 389,
 "source": [
 395,
@@ -1844,7 +1844,7 @@
 "x": -12,
 "y": -16
 },
-"winter/face/kyuko_excited.PNG": {
+"winter/face/kyuko_excited.webp": {
 "side": 336,
 "source": [
 419,
@@ -1853,7 +1853,7 @@
 "x": 45,
 "y": 37
 },
-"winter/face/kyuko_happy.PNG": {
+"winter/face/kyuko_happy.webp": {
 "side": 407,
 "source": [
 431,
@@ -1862,7 +1862,7 @@
 "x": 22,
 "y": -35
 },
-"winter/face/kyuko_normal.PNG": {
+"winter/face/kyuko_normal.webp": {
 "side": 411,
 "source": [
 392,
@@ -1871,7 +1871,7 @@
 "x": 12,
 "y": -42
 },
-"winter/face/kyuko_sleep.PNG": {
+"winter/face/kyuko_sleep.webp": {
 "side": 413,
 "source": [
 388,
@@ -1880,7 +1880,7 @@
 "x": 12,
 "y": -57
 },
-"winter/face/kyuko_surprise.PNG": {
+"winter/face/kyuko_surprise.webp": {
 "side": 415,
 "source": [
 392,
@@ -1889,7 +1889,7 @@
 "x": 1,
 "y": -51
 },
-"winter/face/kyuko_troubled.PNG": {
+"winter/face/kyuko_troubled.webp": {
 "side": 403,
 "source": [
 364,
@@ -1898,7 +1898,7 @@
 "x": 1,
 "y": -35
 },
-"winter/face/kyuko_wink.PNG": {
+"winter/face/kyuko_wink.webp": {
 "side": 397,
 "source": [
 420,
