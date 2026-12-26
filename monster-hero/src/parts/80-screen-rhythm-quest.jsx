@@ -2242,7 +2242,7 @@ const BeatQuestMapScreen = ({ tier, party, trainDaily, adventureEquip, starter, 
         {nextClosed && done >= ch.episodes.length ? (beatQuestTrialForm() ? <BeatQuestTrialEnd map /> : <div className="mhbq-map-cont" data-beat-quest-map-continue><small>第{ch.chapter}章 クリア</small><b>第{nextClosed}章につづく</b></div>) : null}
         {fail ? (
           <div data-beat-quest-story-fail className="mhbq-story-fail">
-            <p>{typeof fail === 'string' ? fail : '物語の進み具合を読み込めませんでした。'}</p>
+            <p style={{ wordBreak: 'auto-phrase' }}>{typeof fail === 'string' ? fail : '物語の進み具合を読み込めませんでした。'}</p>
             <PlateButton onClick={() => { setFail(false); setTick((n) => n + 1); }}>{typeof fail === 'string' ? '閉じる' : 'もう一度読み込む'}</PlateButton>
           </div>
         ) : ep ? (<>
