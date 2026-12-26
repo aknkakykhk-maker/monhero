@@ -3,4 +3,5 @@
 外のAI(コーデックス)の案 B を最新の main に当てた後の写真。左から(横は上から) 関係図 / 2人の窓 / 贈る前の確認。名前と数は見本。
 
 - [縦 390×844](b-390x844.jpg) ・ [縦 320×568](b-320x568.jpg) ・ [横 844×390](b-844x390.jpg)
+- 助手ライフの「友情」(左が前・右が後。会わせると始まる時刻の1行が増える): [縦](bond-tate.jpg) ・ [横](bond-yoko.jpg)
 - 撮り直し: `node tools/assistant/life-pair-gift-browser-check.js --shots <出力先>`
