@@ -797,7 +797,12 @@ const BeatQuestFlames = ({ n, size = 10 }) => (n > 0 ? <i className="bqv-flames"
 // 属性のマーク(共通の部品 BeatQuestElementIcon・39-beat-quest.jsx)。s … 小さい(16px)
 const BeatQuestEl = ({ el, s }) => <BeatQuestElementIcon el={el} size={s ? 16 : 20} />;
 // 戦いの記録に、かけた追加の効果の名前を足す(「・攻撃ダウン・火傷」)
-const beatQuestFxLogText = (last) => (last && Array.isArray(last.fx) && last.fx.length ? `・${last.fx.map((id) => (BEAT_QUEST_TECH_FX[id] || {}).name).filter(Boolean).join('・')}` : '');
+//   武器の技は、戻ったライフ(hl)と復活(rise)を数で出し、残りは効果の名前。名前の無い効果だけなら何も足さない
+const beatQuestFxWords = (l) => {
+  if (!l || !Array.isArray(l.fx)) return []; const arm = /^wa:/.test(String(l.id || ''));
+  return [...(l.hl > 0 ? [`ライフ回復 +${l.hl.toLocaleString()}`] : []), ...(Number.isInteger(l.rise) ? ['味方1体が復活'] : []), ...l.fx.filter((id) => !arm || !['heal', 'drain', 'revive'].includes(id)).map((id) => (arm ? BEAT_QUEST_ARM_FX_NAMES[id] : (BEAT_QUEST_TECH_FX[id] || {}).name))].filter(Boolean);
+};
+const beatQuestFxLogText = (last) => { const w = beatQuestFxWords(last); return w.length ? `・${w.join('・')}` : ''; };
 // 状態の印(名前 + 残り。モンヒロバトルと同じ「2T」の書き方)。数ターン続く強化・弱体は専用武器の技と一緒に入る(m.buffs = [{ name, turns, bad }])
 const beatQuestMarksOf = (m, foe = false) => {
   const out = [];
@@ -1932,6 +1937,7 @@ const beatQuestSupportResult = (l) => {
     case 'mend': return { label: 'ライフ回復（合計）', amount: n, extra: 'ガッツも回復対象' };
     case undefined: case '': case 'heal': // 種類のない回復は「癒しの花」
       return { label: 'ライフ回復（合計）', amount: n };
+    case 'arm': { const w = beatQuestFxWords(l), heal = l.hl > 0; return { label: heal ? 'ライフ回復（合計）' : '支援効果', amount: heal ? n : w[0] || '変化なし', extra: w.slice(1).join('・') }; }
     default: return { label: '支援効果', amount: n };
   }
 };
@@ -2029,6 +2035,7 @@ const beatQuestWeaponFresh = (st, id) => { const d = beatQuestWeaponDropOf(id); 
 // 種類: 役目(role・武器のわざ)を先に見て、無ければ型(habit)。弱体の型(drain)は弱体
 // 支援・回復のわざの記録の文(k: 'heal'・sup が無いのは癒しの花)
 const beatQuestSupportLogText = (l) => {
+  if (l.sup === 'arm') return beatQuestFxWords(l).join('・') || '変化なし';
   const r = beatQuestSupportResult(l);
   return `${r.label} ${r.amount}${r.extra ? '・' + r.extra : ''}`;
 };
@@ -2528,7 +2535,7 @@ const beatQuestBattleLogText = (l, b, linkPrevious = false) => {
   if (l.k === 'heal') {
     const main = beatQuestSupportLogText(l);
     const damage = !linkPrevious && l.dmg > 0 ? `・${l.dmg.toLocaleString()} ダメージ` : '';
-    return `「${l.tech}」 成績 ${l.rate}% → ${main}${damage}${beatQuestFxLogText(l)}${burn}`;
+    return `「${l.tech}」 成績 ${l.rate}% → ${main}${damage}${l.sup === 'arm' ? '' : beatQuestFxLogText(l)}${burn}`;
   }
   if (l.k === 'ally') return `${l.crit ? (l.superCrit ? 'スーパークリティカル! ' : 'クリティカル! ') : ''}「${l.tech}」 成績 ${l.rate}% → ${l.v.toLocaleString()} ダメージ${beatQuestFxLogText(l)}${l.streak ? `・連打 ${l.streak}` : ''}${burn}${beatQuestExLogText(l)}`;
   if (l.pre) return `${linkPrevious ? `${beatQuestPreLogText(b.log)}・` : ''}防御せずに「${l.tech}」で ${l.v} ダメージを受けた${linkPrevious ? '' : burn}`;
@@ -2620,7 +2627,9 @@ const BeatQuestBattleEffect = ({ info, b }) => {
         return <li key={e.id}><b>{e.name}：{!weak ? `${value}${e.u}` : '相性1段'}{turns ? `・${turns}${unit}` : '・その場のみ'}</b><span>対象：{target}。{desc}。{long > turns ? ` 成績${pct(R.longAt)}以上では${long}${unit}。` : ''}</span></li>;
       })}</ul>
       {fx.some((e) => (e.turns || e.id === 'elWeak') && !BEAT_QUEST_FX_BY_FOE_TURN.includes(e.id) && !(isBoss && e.id === 'slow')) ? <p>1ラウンドは、全員の番がひと回りするまでです。</p> : null}
-    </> : !replaced ? <p>追加効果なし。</p> : null}
+    </> : t.from === 'arm' && !replaced ? <><p><b>追加効果</b></p><ul data-beat-quest-arm-rows={t.form}>{beatQuestArmRows(b, m, t).map((e) => (e.at
+      ? <li key={e.id}><b>{e.name}：{e.who ? `${e.who} ` : ''}{e.at[1].s}{e.at[1].turns ? `・${e.at[1].turns}ラウンド` : ''}</b><span>{e.at.map((x, k) => <span key={x.rate} style={{ display: 'inline-block', marginRight: 8 }}>{x.rate ? `成績${pct(x.rate)}以上` : `${pct(e.at[k - 1].rate)}未満`} {x.s}{x.turns !== e.at[1].turns ? `・${x.turns}ラウンド` : ''}</span>)}</span></li>
+      : <li key={e.id}><b>{e.text}</b></li>))}</ul></> : !replaced ? <p>追加効果なし。</p> : null}
   </>;
 };
 
