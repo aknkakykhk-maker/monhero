@@ -505,10 +505,10 @@ function keepVisualCompare(heavy, files, base) {
   process.env.MH_VC_ONLY = scenes.join(',');
   return `撮り比べ: 変わった部品が出る ${scenes.length} 画面だけ撮る(残りは夜): ${scenes.map(id => `${id}←${why.get(id)}`).join(' / ')}`;
 }
-// 絞った撮り比べの見込み(秒)。全画面だと CI で1つの大きさに8〜10分(2026-12-24 の実測 482〜607秒)
+// 絞った撮り比べの、小分け1つの見込み(秒)。全画面だと CI で1つの大きさに8〜15分(2026-12-24 482〜607秒・12-26 615〜876秒)、小分けはその半分
 function visualCompareSec(command) {
   const n = (process.env.MH_VC_ONLY || '').split(',').filter(Boolean).length;
-  return / --part rot$/.test(command) ? 120 : 60 + 540 * n / require('./browser/scene-parts').IDS.length;
+  return / --part rot$/.test(command) ? 120 : 60 + 320 * n / require('./browser/scene-parts').IDS.length;
 }
 // 組み立て後の本体を読む、5秒以下の検査か(時間の表に無い物は、画面を開かないなら短いとみなす)
 const SHORT_SOURCE_SEC = 5;
@@ -1139,12 +1139,15 @@ const PR_COST_SEC = {
   'mode/beat-quest-turn-check.js': 82,
   'novel/xmas-text-wrap-browser-check.js': 368,
   'ui/rhythm-options-reach-check.js': 100,
+  // 撮り比べの小分け。束80 の実績(縦876秒・PC662秒・横615秒)を前半・後半に分けた見込み。実績ができたらそちらを使う
+  ...Object.fromEntries([['tate', 440], ['yoko', 310], ['pc', 330]].flatMap(([t, sec]) => [1, 2].map(k => [`browser/visual-compare-check.js --part ${t}-${k}`, sec]))),
+  'browser/visual-compare-check.js --part rot': 100,
 };
 // 検査の選択が終わった後だけ使う。ゲームに変更のない場合も撮り比べの検査を実行するが、
 // 同一版を確かめてすぐ終わる（#10401 は見込み12分に対して0.2秒）。1台を空けたままにしない。
 function executionTimes(files, times) {
   if (files.some(f => f.startsWith('monster-hero/'))) return times;
-  return { ...times, 'browser/visual-compare-check.js': 1 };
+  return { ...times, ...Object.fromEntries(['browser/visual-compare-check.js', ...Object.keys(times).filter(c => c.startsWith('browser/visual-compare-check.js'))].map(c => [c, 1])) };
 }
 
 // prShards: PR の台を決める時だけ、単独実行を4組すべてを使う重さで分担する。
