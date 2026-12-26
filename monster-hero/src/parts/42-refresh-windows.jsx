@@ -41,14 +41,22 @@ ${RF_H}[data-mh-card] .mh-win-item{border-color:#3a516b;background:linear-gradie
 `;
 // 案内の文。名前・日時・曲名・数と単位で割らない部品で折る(2026-11-28 総点検)
 //   「♪」「☆」「♡」だけが行の頭に来ないよう、前の言葉へくっつける
-const assistantGuideText = (text) => {
+//   keep … 途中で割らない言葉(フレンドの名前「テスト2さん」など、決まった言葉でない物)
+const assistantGuideText = (text, keep = []) => {
   if (typeof text !== 'string' || typeof xmasNovelWrapPlan !== 'function') return bubbleWrap(text);
   const plan = xmasNovelWrapPlan(text).map((p) => ({ ...p }));
   for (let i = 1; i < plan.length; i += 1) {
     const m = plan[i - 1].space ? null : /^[♪☆★♡♥]+/.exec(plan[i].t);
     if (m) { plan[i - 1].t += m[0]; plan[i].t = plan[i].t.slice(m[0].length); }
   }
-  return <>{plan.filter((p) => p.t).map((p, i, list) => <React.Fragment key={i}>{i > 0 && !p.space && !list[i - 1].space && <wbr/>}{p.keep ? <span style={{ whiteSpace: 'nowrap' }}>{p.t}</span> : p.t}</React.Fragment>)}</>;
+  const spans = keep.filter((x) => x && x.length <= 12).flatMap((x) => { const out = []; for (let at = text.indexOf(x); at >= 0; at = text.indexOf(x, at + x.length)) out.push([at, at + x.length]); return out; });
+  const list = []; let pos = 0;
+  for (const p of plan) { // 言葉の中の切れ目は、前の切れ端とつなぐ
+    const last = list[list.length - 1];
+    if (last && spans.some(([from, to]) => pos > from && pos < to)) list[list.length - 1] = { t: last.t + p.t, keep: true, space: false }; else list.push(p);
+    pos += p.t.length;
+  }
+  return <>{list.filter((p) => p.t).map((p, i, all) => <React.Fragment key={i}>{i > 0 && !p.space && !all[i - 1].space && <wbr/>}{p.keep ? <span style={{ whiteSpace: 'nowrap' }}>{p.t}</span> : p.t}</React.Fragment>)}</>;
 };
 // 助手の案内の窓。
 //   who / expression … 話す助手と表情 / title・count … 題と「1 / 3」/ say … 吹き出し1つの中身 / says … 吹き出しを何個も出す時の並び(文の切れ端の並びを渡さない)

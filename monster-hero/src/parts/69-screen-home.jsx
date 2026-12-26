@@ -1271,7 +1271,7 @@ function HomeFriendRequestNotice({ activeAssistant, count, names, onOpen, onLate
     : count > list.length ? `${list.join('さん・')}さんたち` : `${list.join('さん・')}さん`;
   const line = (FRIEND_NOTICE_LINES[who && who.id] || FRIEND_NOTICE_LINES.mua)(label);
   return (
-    <AssistantGuideSheet who={who} label="フレンド申請のお知らせ" title="フレンド申請が届いています" say={assistantGuideText(line)} dataProps={{'data-friend-request-notice':''}}
+    <AssistantGuideSheet who={who} label="フレンド申請のお知らせ" title="フレンド申請が届いています" say={assistantGuideText(line,list.map(n=>`${n}さん`))} dataProps={{'data-friend-request-notice':''}}
       actions={[{label:'あとで',onClick:onLater,props:{'data-friend-notice-later':''}},{label:'見に行く',kind:'go',onClick:onOpen,props:{'data-friend-notice-open':''}}]}/>);
 }
 
