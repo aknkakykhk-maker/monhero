@@ -905,9 +905,11 @@ function MonsucCupShowInner({ suc, s, me, settle, onRematch, onNext, onClose, st
   // 自分で操作した試合の結果(負けの画面の「何が効いたか」に使う)
   const [played, setPlayed] = useState(null);
   const shown = played && played.result ? { ...match, r: played.result } : match;
+  // 技の熟練は、画面で戦った試合で使った回数で数える(記録が無い「結果だけ見る」などは、これまでどおり計算ずみの試合)
+  const useOf = (x) => (x && x.result && Array.isArray(x.result.log) && typeof suc.techUseOf === 'function' ? suc.techUseOf(x.result.log, 'A') : undefined);
   const finish = (won, extra) => {
-    if (extra && extra.result) setPlayed(extra);
-    if (won) { const o = typeof settle === 'function' ? settle(true) : null; setOut(o || {}); setPhase('win'); } else setPhase('lose');
+    const now = extra && extra.result ? extra : null; setPlayed(now); // やり直したあとの「結果だけ見る」で、前の試合の記録を残さない
+    if (won) { const o = typeof settle === 'function' ? settle(true, useOf(now)) : null; setOut(o || {}); setPhase('win'); } else setPhase('lose');
   };
   const canSkip = typeof suc.canSkip === 'function' && suc.canSkip(s);
   let body = null;
@@ -923,7 +925,7 @@ function MonsucCupShowInner({ suc, s, me, settle, onRematch, onNext, onClose, st
       : <p className="msc-note">{failed ? '試合を読み込めませんでした。もう1度開いてください' : '試合の準備をしています…'}</p>;
   }
   else if (phase === 'win') body = <MonsucCupWin suc={suc} s={s} info={info} match={shown} out={out} onNext={() => onNext && onNext(out)}/>;
-  else if (phase === 'lose') body = <MonsucCupLose suc={suc} s={s} info={info} match={shown} onRematch={(k) => onRematch && onRematch(k)} onGiveUp={() => { const o = typeof settle === 'function' ? settle(false) : null; if (onNext) onNext(o); }}/>;
+  else if (phase === 'lose') body = <MonsucCupLose suc={suc} s={s} info={info} match={shown} onRematch={(k) => onRematch && onRematch(k)} onGiveUp={() => { const o = typeof settle === 'function' ? settle(false, useOf(played)) : null; if (onNext) onNext(o); }}/>;
   return (
     <div className="msc-root ambw-root" ref={rootRef} data-msc-root data-msc-phase={phase}>
       <style>{AMBW_CSS}{MSC_CSS}</style>
