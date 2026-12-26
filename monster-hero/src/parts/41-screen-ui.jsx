@@ -1062,6 +1062,17 @@ const ConfirmSheet = ({ title, message='', confirmLabel='OK', danger=false, onCo
   </ModalFrame>
 );
 
+// 出たばかりのボタンを、続けて押した指で押させない(2026-12-26)。
+//   案内のページが替わると、前の「次へ」のあった所に「今は見ない」が来て、続けて押すと読む前に断っていた。
+//   key … ページが替わると変わる値  /  返す hold(fn) … 押したときの処理。出てから0.5秒と、速い連打(0.3秒より短い間)のあいだは fn を呼ばない
+//   ★延ばすのは速い連打だけ。0.5秒ずつ延ばすと、ふつうの速さで押し続けた人がいつまでも進めない
+const FRESH_PRESS_HOLD_MS = 500, FRESH_PRESS_REPEAT_MS = 300;
+const useFreshPressHold = (key) => {
+  const last=React.useRef(null), until=React.useRef(0);
+  if(last.current!==key){ last.current=key; until.current=Date.now()+FRESH_PRESS_HOLD_MS; }
+  return (fn)=>(...args)=>{ const now=Date.now(); if(now<until.current){ until.current=Math.max(until.current,now+FRESH_PRESS_REPEAT_MS); return undefined; } return fn(...args); };
+};
+
 // ==================== 強化フェーズ(WAVEクリア後の画面)の共通部品 ====================
 // WAVEをクリアしてから次のバトルが始まるまでに、トレーニング・供モン・配置・固有技・
 // アシストカードの画面が WAVE によって 1〜5 枚続く。どこまで進んで、あと何枚あるのかが
