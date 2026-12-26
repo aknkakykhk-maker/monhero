@@ -4,7 +4,7 @@
 //   (片方だけ真だと、お知らせの一覧を作る時に食い違う・10-core.jsx の注)。見る印(mh_beat_quest_preview_proto)は入れない。
 //   node tools/mode/beat-quest-release-flip-check.js [--shots <フォルダ>] [--sizes 390x844,320x568,844x390]
 // 見る場面(端末ごとに新しいブラウザ):
-//   off      … 今の配る形(両方偽): モード選びにビートクエストのまとめ入口が無い・お知らせの印 beatQuestTrial が偽
+//   off      … 印を切った形(公開した後は、配る JS の中だけ偽に戻して見る): モード選びにビートクエストのまとめ入口が無い・お知らせの印 beatQuestTrial が偽
 //   fresh    … 両方真・初めての人: 帯に「体験版」・帯を押すと入口を通らず第1章第1話の物語から(#10051)
 //   old      … 両方真・前の体験版の記録(古いキー *_v1)だけある人: 初めての人と同じく第1話から。古い記録を消さない・書き換えない
 //   cleared  … 両方真・第1章を全部クリアした人: ロゴの下に「体験版」・終わりの文・地図は第1章の10話だけ・第11話に出発できない
@@ -29,7 +29,7 @@ const serve = () => new Promise((r) => { const s = http.createServer((req, res) 
   if (!f.startsWith(ROOT) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { res.writeHead(404); res.end(); return; }
   if (path.extname(f) === '.js') {
     let src = fs.readFileSync(f, 'utf8');
-    if (flip) for (const k of FLAGS) if (src.includes(k)) { src = src.split(k).join(k.replace('false', 'true')); seen.add(k); }
+    for (const k of FLAGS) { const on = k.replace('false', 'true'); if (!src.includes(k) && !src.includes(on)) continue; src = src.split(flip ? k : on).join(flip ? on : k); if (flip) seen.add(k); } // 公開した後(ソースが真)も、off の場面は偽に戻した形で見る
     res.writeHead(200, { 'Content-Type': TYPES['.js'] }); res.end(src); return;
   }
   res.writeHead(200, { 'Content-Type': TYPES[path.extname(f)] || 'application/octet-stream' }); fs.createReadStream(f).pipe(res); }); s.listen(PORT, () => r(s)); });

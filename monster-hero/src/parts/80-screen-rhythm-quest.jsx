@@ -3949,14 +3949,14 @@ const BEAT_QUEST_CH1_COACH_ART = Object.freeze({
   lab: 'images/ui/beat-quest-lab/lab-wide.webp',
   engraving: 'images/ui/beat-quest-unlock/unlock-engraving.webp'
 });
-// 新しい武器を持っている時の「育てる」。開く話は BEAT_QUEST_FARM_OPEN / BEAT_QUEST_CRAFT_OPEN と同じ(検査が突き合わせる)。grow.insc … 刻印の公開の印が入っている時だけ
+// 新しい武器を持っている時の「育てる」。開く話は BEAT_QUEST_FARM_OPEN / BEAT_QUEST_CRAFT_OPEN と同じ(検査が突き合わせる)。grow.insc … 刻印の公開の印が入っている時だけ。絵は、第6話で研究所になった後は研究所の部屋
 const BEAT_QUEST_CH1_GROW_COACH = Object.freeze({
   3: ['強化', 'forge', 'かけらで|武器を強化できます。'],
   5: ['作る', 'forge', '集めた素材で|好きな武器を|作れます。'],
   6: ['研究所', 'lab', 'イッサ博士が|工房を研究所に|変えました。'],
-  7: ['重ねる', 'forge', '同じ種類の武器を|重ねて|強化できます。'],
+  7: ['重ねる', 'lab', '同じ種類の武器を|重ねて|強化できます。'],
   9: ['刻印', 'engraving', '刻印を|ほかの装備から|移せます。'],
-  10: ['伝説を作る', 'forge', '伝説の武器を|作れます。']
+  10: ['伝説を作る', 'lab', '伝説の武器を|作れます。']
 });
 const beatQuestGrowNow = (st) => (beatQuestArmsOn(st) ? { insc: beatQuestAiOn() || beatQuestGcOn() } : null);
 const beatQuestChapterResultCoach = (battle, noGear, grow = null) => {
