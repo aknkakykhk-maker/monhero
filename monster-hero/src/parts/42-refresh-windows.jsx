@@ -5,6 +5,8 @@
 // ・モンサクの中と、モンサクから開いた窓には当てない(refreshWindowClass で分ける)。カードの画面の藍色は 42-refresh-g.jsx が上に重ねる
 // ・見張り: tools/ui/old-window-check.js(古い作りの窓が増えたら落ちる)・tools/ui/window-look-check.js(並んだボタンのずれを画面で測る)
 const rfwBox = () => `linear-gradient(#14231eE0,#101c18E0) padding-box,var(--rf-st,none) 0 0/240px padding-box,linear-gradient(#2d4a40,#2d4a40) padding-box,${RF_GOLD}`;
+// 低い横の画面(横持ち)と、縦の端末で横向き表示にした時の両方に当てる。決まりの頭の「R 」を置き換える
+const rfLowWide = (css) => `@media(max-height:460px) and (min-width:520px){${css.replace(/R (?=\.)/g, '')}}@media(max-width:460px) and (min-height:520px){${css.replace(/R (?=\.)/g, '[data-mh-view-rotation="true"] ')}}`;
 const refreshWindowsCss = () => `
 /* 共通の窓の箱。42-refresh-skin.jsx の平らな決まり(同じ強さ)より後ろに置いて、石と金の縁を勝たせる */
 ${RF_H} :is(.mh-msheet.rf .mh-msheet-box,.mh-mframe.rf>div){border:3px solid transparent;border-radius:16px;background:${rfwBox()};box-shadow:0 0 0 2px #0a0d0c,0 16px 40px #000c}
@@ -38,6 +40,17 @@ ${RF_H} .mh-msheet.rf[data-stone=brown] :is(.mh-win-rows,.mh-win-slab,.mh-win-pi
 ${RF_H} .mh-msheet.rf[data-stone=brown] :is(.border-t,.border-b){border-color:#5a443d}
 .mh-win-slab{padding:10px 12px;border:1px solid #47574f;border-radius:10px;background:#10201b;box-shadow:inset 0 1px 3px #000;color:#fff6dc;text-align:left}
 .mh-win-h{display:flex;align-items:center;gap:8px;margin:0 0 8px;font-size:13px;font-weight:900;color:#ffe2a0}.mh-win-h::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,#e0ad4599,#0000)}.mh-win-h b{color:#fff6dc;font-variant-numeric:tabular-nums}
+/* 中身の多い窓(山札・敵を解析など): 低い横の画面では、画面いっぱい近くまで広げる */
+.mh-msheet-box.full{max-width:600px}
+.mh-scan{display:flex;flex-direction:column;gap:12px}.mh-scan-who{display:flex;min-width:0;flex-direction:column;align-items:center;gap:10px;text-align:center}
+.mh-scan-acts{display:grid;gap:8px;align-items:start;text-align:left}
+.mh-deck{display:flex;flex-direction:column;gap:14px}.mh-deck-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+/* 小さい縦の画面(幅320など): 絵を小さくして、数字と技を先に見せる */
+@media(orientation:portrait) and (max-height:640px){.mh-scan{gap:8px}.mh-scan-who{gap:5px}.mh-scan-art{height:96px}.mh-scan-art>img{max-height:96px}.mh-scan-who .mh-win-slab{padding:5px 12px}.mh-msheet-box.full .mh-hero-art{width:104px!important;height:104px!important;margin-bottom:4px}}
+${rfLowWide(`R .mh-msheet-box.full{max-width:min(900px,100%)}R .mh-msheet-box.full .mh-msheet-hd{min-height:32px;padding:3px 16px}R .mh-msheet-box.full .mh-msheet-bd{padding:7px 12px}R .mh-msheet-box.full .mh-msheet-ft{padding:3px 14px 4px}R .mh-msheet-box.full .mh-msheet-ft .mh-msheet-btn:only-child{min-height:44px;margin-bottom:5px}
+R .mh-scan{display:grid;grid-template-columns:184px minmax(0,1fr);gap:12px;align-items:start}R .mh-scan-who{gap:6px}R .mh-scan-art{width:184px;height:112px}R .mh-scan-art>img{max-height:112px}R .mh-scan-who .mh-win-slab{padding:5px 10px}R .mh-scan-acts{grid-template-columns:repeat(2,minmax(0,1fr))}R .mh-scan-acts .mh-win-slab{padding:7px 10px}
+R .mh-deck{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:8px 18px;align-items:start}R .mh-deck-deck{grid-column:2;grid-row:1/span 2}R .mh-deck-hand,R .mh-deck-graveyard{grid-column:1}R .mh-deck-deck .mh-deck-grid{grid-template-columns:repeat(7,minmax(0,1fr))}R .mh-deck .mh-win-h{margin-bottom:5px}
+R .mh-deck-card{aspect-ratio:auto;height:79px;padding:1px 3px 4px}R .mh-deck-ic{margin-top:0;transform:scale(.78);height:27px}R .mh-deck-nm{height:21px}`)}
 /* もらった物の行: 磨いた面に、円い石の台の絵 → 名前 → 数 */
 ${RF_H} .mh-win-item{display:flex;min-height:52px;align-items:center;gap:10px;padding:4px 12px 4px 6px;border:1px solid #47574f;border-radius:10px;background:${RF_POLISH};box-shadow:inset 0 1px 3px #000}
 ${RF_H}[data-mh-card] .mh-win-item{border-color:#3a516b;background:linear-gradient(#0b1420,#142235)}
