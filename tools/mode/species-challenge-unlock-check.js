@@ -148,7 +148,8 @@ check('種族チャレンジの判定は自己ベストを書く分岐より前�
 // ★タクティクスバトルは極限で遊んでも自分のキーへ記録するので、極限の条件だけ緩めてある。
 //   ここで見たいのは「種族チャレンジが外れていること」
 check('最高到達WAVEへ入れない',
-  source.includes('if (!forcedEnemyKey && !debugBattleRef.current && !speciesChallengeBattleRunRef.current'));
+  /const recordReachedWave = \(w\) => \{\s*if \(!debugBattleRef\.current && !speciesChallengeBattleRunRef\.current/.test(source)
+    && source.includes('if (!forcedEnemyKey) recordReachedWave(w);') && (source.match(/setHighestWaves\(prev=>/g) || []).length === 1); // 書く所は recordReachedWave の1か所
 // 条件はあとから増える(正式実装前のモンスターを連れた周回など)ので、
 // 「種族チャレンジを外していること」だけを見る
 check('挑戦回数へ入れない',

@@ -192,7 +192,7 @@ if (REWARD_PICK_HEAD.test(component)) {
     jsx.replace(REWARD_PICK_HEAD, 'const Screen = ({ gameState, trainingPicks, setTrainingPicks, atk, def, maxHp, maxGuts, waveResult, effect,\n'
     + '  runMode, difficulty, extremeRun, extremeDifficulty, specialRuleDifficultyForRun, resolveTrainingStats, resolveTrainingStep, ULTIMATE_SETTING, extremeRuleNumber, trainingGainRate, compactPercent, specialRulePercent, extremeSpecialRule, quickGrowthRateForRun, isQuickMode,\n'
     + '  TRAINING_PICK_COUNT, TRAINING_OPTIONS, trainingOptionsFor, handleTraining, AssistantBubble, battleTutorialSpotClass, cardIconNode,\n'
-    + '  slots, tacticsUnits, phasePlan, PhaseSteps, DyedMonsterImage, RANGE_LABELS, jaWrap, JA_LABEL_STYLE,\n'
+    + '  runMenu, RunMenuCorner, slots, tacticsUnits, phasePlan, PhaseSteps, DyedMonsterImage, RANGE_LABELS, jaWrap, JA_LABEL_STYLE,\n'
     + '  Trophy, Heart, Sword, ShieldCheck, Sparkles }) => {')
     + '\nmodule.exports = { Screen };',
     { presets: [[PRESET_REACT, { runtime: 'classic' }]], filename: 'training-reward-check.jsx' });

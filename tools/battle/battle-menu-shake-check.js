@@ -102,7 +102,7 @@ const seed = () => {
     await clickExact('習得する');
     await page.waitForTimeout(3500);
     await dismiss();
-    check('②-1 バトル画面へ入れる', await page.evaluate(() => !!document.querySelector('button[aria-label^="設定"]')));
+    check('②-1 バトル画面へ入れる', await page.evaluate(() => !!document.querySelector('[data-battle-menu-button]')));
 
     // ★iPhoneのノッチ(safe-area)を模す。ここが0だと、ずれても差が出ずに見逃す
     await page.evaluate(() => { document.body.style.paddingTop = '47px'; });
@@ -113,7 +113,7 @@ const seed = () => {
           if (box) box.style.animation = 'screenShake 4000ms ease-in-out';
         });
       }
-      await page.evaluate(() => document.querySelector('button[aria-label^="設定"]')?.click());
+      await page.evaluate(() => document.querySelector('[data-battle-menu-button]')?.click());
       await page.waitForTimeout(400);
       const rect = await page.evaluate(() => {
         const m = document.querySelector('[data-battle-menu]');
@@ -121,13 +121,13 @@ const seed = () => {
         const b = m.getBoundingClientRect();
         return { top: Math.round(b.top), right: Math.round(b.right), inBody: m.closest('[data-mh-view-rotation]') === null };
       });
-      await page.evaluate(() => { const o = document.querySelector('[data-battle-menu]')?.parentElement; if (o) o.click(); });
+      await page.evaluate(() => { document.querySelector('[data-battle-menu] [data-mh-back]')?.click(); });
       await page.waitForTimeout(300);
       if (shake) await page.evaluate(() => { const box = [...document.querySelectorAll('div')].find(d => d.className === 'relative z-10 h-full flex flex-col'); if (box) box.style.animation = ''; });
       return rect;
     };
     const still = await openAndMeasure(false);
-    check('②-2 設定パネルが開く', !!still, still ? `y=${still.top} x=${still.right}` : '');
+    check('②-2 メニューが開く', !!still, still ? `y=${still.top} x=${still.right}` : '');
     check('②-3 パネルは画面の箱の外(body直下)に出ている', !!still && still.inBody === true);
     const shaking = await openAndMeasure(true);
     check('②-4 揺れていても位置が変わらない',

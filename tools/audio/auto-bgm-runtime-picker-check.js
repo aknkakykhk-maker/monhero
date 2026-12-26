@@ -28,7 +28,7 @@ for(const file of files){
 }
 const help=fs.readFileSync(path.join(ROOT,'monster-hero/data/help.js'),'utf8');
 const log=fs.readFileSync(path.join(ROOT,'monster-hero/data/changelog.js'),'utf8');
-check('ヘルプにバトルBGM操作を掲載',help.includes('「設定」→「🎵 BGM・音量」で、AUTO中も曲と音量を変えられます')&&help.includes('SE音量とBGM音量'));
+check('ヘルプにバトルBGM操作を掲載',help.includes('「メニュー」→「BGM・音量」で、AUTO中も曲と音量を変えられます')&&help.includes('SE音量とBGM音量'));
 check('更新履歴にAUTO BGM選択を掲載',log.includes('AUTO中にBGMを選べるようにしました'));
 if(failed)process.exit(1);
 console.log('OK: AUTO BGM選択の検証に成功しました');

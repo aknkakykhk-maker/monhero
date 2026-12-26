@@ -251,8 +251,10 @@ check('大きなスコアでも諦める領域を縮めない',
   has('data-battle-metrics className="shrink-0')
     && has('data-battle-score className="flex min-w-[64px]')
     && has('data-battle-controls className="flex shrink-0')
-    // 諦めるボタンはヘッダーから「バトル中の設定」の中へ移った(2026-09-22 ユーザー指示)。練習中は押せないことを見る
-    && /<button data-battle-quit type="button" disabled=\{!!battleTutorial\}/.test(source));
+    // 諦めるボタンはヘッダーから「メニュー」の窓(RunMenuSheet)の中へ移った(2026-09-22 ユーザー指示・2026-12-26 r1226-085)。練習中は押せないことを見る
+    && /<RunMenuSheet quitDisabled=\{!!battleTutorial\}/.test(source) && /<PlateButton [^>]*data-battle-quit disabled=\{quitDisabled\}/.test(source)
+    // WAVE の合間に選ぶ画面のメニューは、練習中は出さない
+    && has('const runMenuProps = battleTutorialStep != null ? null : {'));
 check('操作の記録も台本があるときだけ',
   has('const tutorialKinds=battleScenarioRef.current'));
 // カードを出した瞬間ではなく、敵の行動まで終わってから次の説明へ進める。
