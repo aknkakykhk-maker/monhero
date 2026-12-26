@@ -1521,7 +1521,7 @@ const BeatQuestGearScreen = ({ st: stRaw, story, onBack, onLap = null }) => {
     <div className="mhqg-who" data-beat-quest-gear-who>
       {party.members.map((x, i) => partyInField.includes(x) && (
         <button key={i} type="button" aria-pressed={i === slot} style={{ position: 'relative', overflow: 'visible' }} onClick={() => { setSlot(i); clearPick(); }}>
-          <BeatQuestFace m={x} /><span><b {...beatQuestNmFit(x.name || beatQuestMonName(x.sp))}>{x.name || beatQuestMonName(x.sp)}</b><small className="num">Lv.{beatQuestLevelOf(x.exp, x.aw).lv}</small></span>{armsOn && !beatQuestStarterLocked(st.starter) ? <BeatQuestPerkBadge n={beatQuestPerkWaiting(st, x)} className="at" /> : null}
+          <BeatQuestFace m={x} /><span><b {...beatQuestNmFit(x.name || beatQuestMonName(x.sp))}>{x.name || beatQuestMonName(x.sp)}</b><small className="num">Lv.{beatQuestLevelOf(x.exp, x.aw).lv}</small></span>{armsOn && !beatQuestStarterLocked(st.starter) ? <BeatQuestPerkBadge n={beatQuestPerkWaiting(st, x)} className="low" /> : null}
         </button>
       ))}
     </div>
