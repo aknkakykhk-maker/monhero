@@ -40,6 +40,12 @@
 //                            (公開の印の一覧 RELEASE_FLAGS には登録しない。登録の無い印は、いつも切として扱われる)
 const CHANGELOG = [
   {
+    date: "2026-12-26 12:47", type:'fix', group:'rhythm', status:'new', title:'レイドの挑戦回数が減ったままになる不具合を直しました',
+    items:[
+      'レイドの「モンヒロビート」で曲を読み込めなかった時に、挑戦回数が減ったままになる事があったのを直しました。',
+    ],
+  },
+  {
     date: "2026-12-26 09:55", type:'update', group:'battle', status:'new', releaseFlag:'expedition', helpId:'expedition', title:'遠征の速さの上限をなくしました',
     items:[
       '1周30秒より速くても30秒として数えていたのを、本当の速さで数えるようにしました。1周25秒なら、1時間にたまる周は 120周 → 144周です。',
