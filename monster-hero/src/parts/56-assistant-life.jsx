@@ -588,7 +588,7 @@ const useAssistantLifeMeeting = () => {
       setError('予約枠を更新しました');
     } catch { setError('予約できませんでした'); }
   };
-  return { ...view, reserve, label: error && !view.next ? `${error}・${view.label}` : view.label };
+  return { ...view, reserve, error: view.next ? '' : error, label: error && !view.next ? `${error}・${view.label}` : view.label };
 };
 const assistantLifeNudge = async (kind, value, now = Date.now(), expected = null) => {
   if (!assistantLifeEnabled()) return false;

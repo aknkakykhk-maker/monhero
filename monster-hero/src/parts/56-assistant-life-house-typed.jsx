@@ -348,6 +348,7 @@ function AssistantLifeFriendsTyped({ life, ids, metIds, peerSt, nameOf, tabs, ta
   const soon = open.filter(s => !best || s.pk !== best.pk).sort((x, y) => x.need - y.need).slice(0, 4);
   const introNext = meeting.next;
   const introduce = s => meeting.reserve([s.a, s.b]);
+  const meetWord = s => (introNext && introNext.pair === s.pk ? '予約済み' : '会わせる');
   const duo = (s) => (
     <div style={{ display: 'flex' }} aria-hidden="true">
       {[s.a, s.b].map((id, k) => <div key={id} style={{ width: 30, height: 30, borderRadius: '50%', overflow: 'hidden', border: '2px solid #fff', background: '#312e5a', marginLeft: k ? -10 : 0 }}>{typeof AssistantFace === 'function' && assistantById(id) ? <AssistantFace who={assistantById(id)} size={26} /> : null}</div>)}
@@ -366,7 +367,7 @@ function AssistantLifeFriendsTyped({ life, ids, metIds, peerSt, nameOf, tabs, ta
           {bar(s)}
         </div>
         {g ? <PlateButton thin style={{ '--pl-edge': '#f9a8d4', '--pl-face': '#4a2340', '--pl-face2': '#3b1a33' }} onClick={() => onWatch && onWatch(g)}>見る</PlateButton>
-          : <PlateButton thin disabled={!!introNext} onClick={() => introduce(s)}>会わせる</PlateButton>}
+          : <PlateButton thin disabled={!!introNext} onClick={() => introduce(s)}>{meetWord(s)}</PlateButton>}
       </div>);
   };
   const goLabel = best ? `${assistantLifeTypedGroupName(groupOf[best.pk], nameOf)}を見る` : 'いま見られる組はありません';
@@ -401,7 +402,8 @@ function AssistantLifeFriendsTyped({ life, ids, metIds, peerSt, nameOf, tabs, ta
     <AluFrame title="友情" onBack={onBack} tab={tab} onTab={onTab} tabs={tabs} data-assistant-life-typed-friends="1" data-rfl-full={homeRefreshOn() ? '1' : undefined} {...(homeRefreshOn() ? { sceneH: 380, sceneMax: 0.42 } : {})}
       scene={<AssistantLifeFriendGraph ids={list} st={st} hot={best ? [best.a, best.b] : null} onPair={setAlbumPair} />}
       overlay={<>{resultNode || sheetNode}{albumPair && typeof AssistantPeerAlbum === 'function' ? <AssistantPeerAlbum pair={albumPair} onClose={() => setAlbumPair(null)} onReplay={(t) => { setAlbumPair(null); onReplay && onReplay(t); }} peerItems={peerItems} onUseItem={onUseItem} onGivePair={onGivePair ? (p) => { setAlbumPair(null); onGivePair(p); } : null} /> : null}</>}>
-      <style>{`.alu-fr-row{display:grid;grid-template-columns:50px minmax(0,1fr) auto;align-items:center;column-gap:10px;padding:8px 0;border-top:1px solid #ffffff14}
+      <style>{`.alu-fr-h{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;column-gap:8px;margin-bottom:2px}.alu-fr-h i{font-style:normal}@media(max-width:359px){.alu-fr-h i{display:none}}
+.alu-fr-row{display:grid;grid-template-columns:50px minmax(0,1fr) auto;align-items:center;column-gap:10px;padding:8px 0;border-top:1px solid #ffffff14}
 .alu-fr-row .mhg-plate{min-width:76px;padding:0 10px;letter-spacing:0}
 .alu-fr-more{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
 .alu-fr-more .mhg-plate{padding:0 6px;letter-spacing:0;font-size:12.5px}`}</style>
@@ -409,11 +411,11 @@ function AssistantLifeFriendsTyped({ life, ids, metIds, peerSt, nameOf, tabs, ta
       <PlateButton tone="pink" wide className="alu-go-plate" style={{ flex: 'none' }} data-alu-go data-assistant-life-friends-go disabled={!best} gain={goGain}
         onClick={() => best && onWatch && onWatch(groupOf[best.pk])}>{goLabel}</PlateButton>
       </div>
-      <div className="alu-n" role="status" data-assistant-life-friends-note>会わせる ・ {meeting.label}</div>
       {soon.length ? (
         <div className="alu-card" data-assistant-life-friends-soon>
-          <div className="alu-h" style={{ marginBottom: 2 }}>もうすぐ Lv が上がるペア</div>
-          {homeRefreshOn() ? <div className="rfl-pairs">{soon.map(x => <RfLifePair key={x.pk} s={x} nameOf={nameOf} watch={!!groupOf[x.pk]} go={groupOf[x.pk] ? '見る' : '会わせる'} disabled={!groupOf[x.pk] && !!introNext} onGo={() => (groupOf[x.pk] ? onWatch && onWatch(groupOf[x.pk]) : introduce(x))}/>)}</div> : soon.map(pairRow)}
+          {/* 会わせると始まる時刻は見出しの右へ(1行足すと、縦の画面で「会わせる」が下のタブに隠れる。2026-12-26) */}
+          <div className="alu-h alu-fr-h"><span>もうすぐ Lv が上がるペア</span><span className="alu-n" role="status" data-assistant-life-friends-note>{meeting.error || <><i>{introNext ? '予約済み ' : '会わせると '}</i>{meeting.time}から</>}</span></div>
+          {homeRefreshOn() ? <div className="rfl-pairs">{soon.map(x => <RfLifePair key={x.pk} s={x} nameOf={nameOf} watch={!!groupOf[x.pk]} go={groupOf[x.pk] ? '見る' : meetWord(x)} disabled={!groupOf[x.pk] && !!introNext} onGo={() => (groupOf[x.pk] ? onWatch && onWatch(groupOf[x.pk]) : introduce(x))}/>)}</div> : soon.map(pairRow)}
           <div className="alu-n alu-nw" style={{ marginTop: 4 }}>線の色・太さは友情Lv。線を押すと思い出</div>
         </div>) : null}
       {/* 下の3つ(束7): 絵文字の丸枠 + 題 + 説明 + 白い丸ボタンの行をやめ、薄い板の2段(全幅1つ + 小さい板2つ。マスモンのタブと同じ形) */}

@@ -7,6 +7,7 @@
 //   ④ 「贈る」を続けて2回押しても、減る道具・上がる量・ミッションの数・1日の回数は1回分
 //   ⑤ 持っていない道具を買って贈ると、ビートPは値段ぶんだけ1回引かれる
 //   ⑥ 1日3回で止まる。同じ道具は1日1回
+//   ⑧ 助手ライフの「友情」: 最初の表示で「会わせる」が下のタブに隠れず押せる(縦390・切り欠きのある縦390・縦320・横844)。押すと「予約済み」
 //   ⑦ 字が切れない・はみ出さない・「贈る」が送らずに押せる / ページのエラーが出ない
 const http = require('http'), path = require('path'), fs = require('fs');
 const root = path.resolve(__dirname, '..', '..'), PORT = 9263;
@@ -52,9 +53,11 @@ const cut = (page, sel) => page.evaluate((s) => {
   if (shotDir) fs.mkdirSync(shotDir, { recursive: true });
   const browser = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium' });
   const errors = [];
-  const open = async (w, h) => {
+  const open = async (w, h, { life = false, inset = false } = {}) => {
     const page = await browser.newPage({ viewport: { width: w, height: h }, deviceScaleFactor: shotDir ? 2 : 1, timezoneId: 'Asia/Tokyo' });
     page.on('pageerror', e => errors.push(`${w}x${h}: ${e}`));
+    if (inset) await (await page.context().newCDPSession(page)).send('Emulation.setSafeAreaInsetsOverride', { insets: { top: 47, bottom: 34, left: 0, right: 0 } });
+    if (life) await page.addInitScript(() => { localStorage.setItem('mh_assistant_life_ui_v2', 'true'); });
     await page.clock.setFixedTime(new Date('2026-12-26T15:00:00+09:00')); // 予約の時刻と1日の区切りを決めておく
     await page.addInitScript(() => { window.__mhSupabaseStubbed = true; });
     for (const init of [quietBootSeed, updateNoticeSeed, oneTimeNoticeSeed]) await page.addInitScript(init());
@@ -71,6 +74,7 @@ const cut = (page, sel) => page.evaluate((s) => {
     await page.route(/supabase|functions\/v1/, r => r.fulfill({ status: 200, contentType: 'application/json', body: '[]' }));
     await page.goto(`http://localhost:${PORT}/monster-hero/index.html`, { waitUntil: 'domcontentloaded' });
     await toHome(page); await finishTalk(page);
+    if (life) return page;
     await page.locator('[aria-label="プロフィールを開く"]').first().click();
     // 飾り枠をもらった知らせ(プロフィールを開いた時に1回だけ)を送ってから、「助手」の扉を押す
     for (let i = 0; i < 12 && !await page.locator('[data-assistant-peer-map]').count(); i++) {
@@ -157,7 +161,20 @@ const cut = (page, sel) => page.evaluate((s) => {
     await shot(page, `gift-${tag}`);
     await page.close();
   };
-  try { await Promise.all([play(), look(390, 844), look(320, 568), look(844, 390)]); }
+  const friends = async (w, h, inset = false) => {
+    const page = await open(w, h, { life: true, inset }), tag = `${w}x${h}${inset ? '(切り欠き)' : ''}`;
+    await page.locator('[data-home-assistant-life]').first().click();
+    await page.locator('[data-assistant-life-intro]').waitFor({ state: 'detached', timeout: 8000 }).catch(() => {});
+    await page.locator('[data-alu-tab="friends"],[data-assistant-life-icon="friends"]:visible').first().click();
+    const meet = page.locator('[data-assistant-life-friends-pair] button', { hasText: /会わせる|予約済み/ }).first(); await meet.waitFor(); await page.waitForTimeout(500);
+    check(`⑧ ${tag}: 最初の表示で「会わせる」が隠れず押せる`, await meet.evaluate(b => { const r = b.getBoundingClientRect(); return [r.top + 3, r.bottom - 3].every(y => b.contains(document.elementFromPoint(r.left + r.width / 2, y))); }));
+    const c = await cut(page, '[data-assistant-life-friends-soon]'); check(`⑧ ${tag}: 字が切れない・時刻が出る`, !c.length && /16:00/.test(await page.locator('[data-assistant-life-friends-note]').innerText()), c.join(' / '));
+    await shot(page, `friends-${w}x${h}${inset ? '-inset' : ''}`);
+    await meet.evaluate(b => { b.click(); b.click(); }); await page.waitForTimeout(400);
+    check(`⑧ ${tag}: 押すと「予約済み」になり、予約は1組`, (await meet.innerText()).trim() === '予約済み' && (await state(page)).intro.length === 1);
+    await page.close();
+  };
+  try { await Promise.all([play(), look(390, 844), look(320, 568), look(844, 390), friends(390, 844), friends(390, 844, true), friends(320, 568), friends(844, 390)]); }
   catch (e) { check('途中で止まった', false, e.message.split('\n').slice(0, 4).join(' ')); }
   check('⑦ ページのエラーが出ない', errors.length === 0, errors.slice(0, 3).join(' / '));
   await browser.close(); server.close();
