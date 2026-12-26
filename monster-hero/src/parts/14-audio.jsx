@@ -1224,6 +1224,7 @@ const Audio_ = (() => {
     return advanced < (elapsed / 1000) * 0.2;
   };
   let resumeOnGestureBound = false;
+  let tapClockAt = 0; // 触った時に、出口の時計を最後に確かめた時刻
   let questAudioEpoch = 0, questAudioNeedsClock = false, questAudioWait = null;
   let healOnGesture = false;   // 表へ戻ったあとの確かめで、出口が直らなかった印。次のタップで作り直す(r1115-205)
   const bindResumeOnGesture = () => {
@@ -1236,8 +1237,15 @@ const Audio_ = (() => {
       //   iOS は裏から戻ると出口が interrupted のまま、または running なのに時計が止まって無音になり、resume() では戻らないことがある
       if (questAudioWait?.current()) { resumeAudioCtxNoWait(); return; }
       if (healOnGesture && !activeRhythmGains.size && enabled && !pageHidden) { healOnGesture = false; rebuildAudioCtx(); return; }
-      if (ctx.state === 'running') return;
       const pressing = !!e && (e.type === 'pointerdown' || e.type === 'touchstart');
+      if (ctx.state === 'running') {
+        // 画面を出したままでも、ほかのアプリがマイクを使い始めた時などに、running のまま時計だけ止まることがある。
+        // 触った時に(3秒に1回まで)時計が進んでいるかを確かめ、止まっていたら作り直す。演奏中は確かめない(2026-12-26)
+        if (pressing && !activeRhythmGains.size && enabled && !pageHidden && !returnHealTimer && Date.now() - tapClockAt > 3000) { tapClockAt = Date.now(); healAfterReturn(); }
+        return;
+      }
+      // iOS が音を取り上げたまま(interrupted)で、指を置いた時の resume でも戻らなければ、指を離した合図の中で作り直す。次のタップまで待たせない(2026-12-26)
+      if (!pressing && ctx.state === 'interrupted' && !activeRhythmGains.size && enabled && !pageHidden) { rebuildAudioCtx(); return; }
       let done = null;
       try { done = ctx.resume(); } catch (e) {}
       let once = false;
@@ -1705,13 +1713,15 @@ const Audio_ = (() => {
       if (ctx) ctxRebuildCount++;
       return !!ctx; // この後、実際に時計が進むことを確かめる。
     }
-    try { if (old && old.state !== 'closed') await old.close(); } catch (e) {}
-    const ctx = getAudioCtx();
+    // 新しい出口は、待たずに押した処理の中で作って起こす(iPhone は、押した処理の外で作った出口を鳴らさない)。古い出口が閉じるのも待たない
+    try { if (old && old.state !== 'closed') void old.close().catch(() => {}); } catch (e) {}
+    const ctx = resumeAudioCtxNoWait();
     if (!ctx) return false;
     ctxRebuildCount++;
     // 効果音(Tone)はTone自身のAudioContextで鳴っているので、ここでは触らない。
     // 止まっていることがあるので、起こすところだけやる
-    if (Tone) { try { await Tone.start(); started = true; } catch (e) {} }
+    // 返事は待たない(音を止められた iPhone では返事が来ないことがあり、待つと曲が戻らない)
+    if (Tone) { try { Promise.resolve(Tone.start()).then(() => { started = true; }, () => {}); } catch (e) {} }
     try { await ctx.resume(); } catch (e) {}
     // 復旧中に画面が変わった場合、古い場面の曲を戻さない。
     if (audioCtx === ctx && bgmRequest === restoreRequest && previewRequest === restorePreview && enabled && resumeKey && !pageHidden) playBGM(resumeKey);

@@ -8,6 +8,8 @@
 //   ・iPhone のまね: 指を離した時だけ音の鍵が開く・ボタンでない所を押した時は click が来ない・鍵が開くまで resume() は返事をしない
 //     (本物の iPhone で測った物ではなく、いちばん厳しい場合のまね)
 //   ・長く押した時も鳴る / 音を切っている人は鳴らない / 同じ曲が二重に鳴らない
+//   ・頭の無音を飛ばす曲(ホーム・イベント・レイド戦などの曲も、鳴らす口は同じ playBGM)を続けて2回頼んでも、必ず鳴る
+//   ・画面を出したまま iOS に音を取り上げられた(interrupted)・時計だけ止まった後も、次の1回のタップで鳴る(マイクを使うアプリがある時など)
 // 外へはつながない(ローカルのサーバーだけ)
 require('../boot/first-tap').byHand(); // 1回目のタップを見る検査なので、自分で押す
 const { quietBootSeed } = require('../boot/quiet-boot-seed');
@@ -20,6 +22,8 @@ const check = (name, ok, detail) => { if (!ok) bad++; console.log(`  ${ok ? 'OK'
 
 // lock … iPhone の音の鍵のまね。どちらでも、長い音(曲の区切り)が同時にいくつ鳴っているかを数える
 const RIG = (lock) => {
+  const taken = new WeakMap(); // 出口 → 'interrupted'(音を取り上げられた) / 数(その時刻で時計が止まった)
+  window.__takeAudio = (how) => { const c = window.__mhAudioMainCtx(); taken.set(c, how === 'stall' ? c.currentTime : how); };
   const Orig = window.AudioContext, P = Orig.prototype;
   const live = new Map(); // 音 → 鳴り始める時刻。先に予約しただけの次の区切りは、まだ鳴っていないので数えない
   window.__songSources = () => [...live].filter(([s, at]) => s.context.currentTime >= at).length;
@@ -32,19 +36,29 @@ const RIG = (lock) => {
     busy++; const p = decode.apply(this, a), end = () => { busy--; done++; quietAt = performance.now(); }; p.then(end, end); return p;
   };
   window.__songPrimed = () => done >= 3 && !busy && performance.now() - quietAt > 600; // 曲の頭・置き場所を測る短い所・曲の終わり の3つ
-  if (!lock) return;
+  window.__twice = async (key, primed) => { // 同じ曲を続けて2回頼み、聞こえるまで(最長6秒)待つ
+    Audio_.stopBGM(); if (primed) await Audio_.primeBGM(key);
+    await new Promise((r) => setTimeout(r, 1500)); // 先に解いた頭は、解け終わるまで待つ
+    Audio_.playBGM(key); Audio_.playBGM(key);
+    let level = 0, most = 0; const t0 = performance.now();
+    while (performance.now() - t0 < 6000 && level <= 0.002) { await new Promise((r) => setTimeout(r, 50)); level = Math.max(level, window.__mhAudioDiagnose().level || 0); most = Math.max(most, window.__songSources()); }
+    return { key, primed, level, most };
+  };
   const find = (k) => { for (let o = P; o; o = Object.getPrototypeOf(o)) { const d = Object.getOwnPropertyDescriptor(o, k); if (d) return d; } return null; };
   const state = find('state'), resume = find('resume').value, suspend = find('suspend').value;
+  const clock = find('currentTime');
+  Object.defineProperty(P, 'currentTime', { configurable: true, get() { const t = taken.get(this); return typeof t === 'number' ? t : clock.get.call(this); } });
   const open = new WeakSet(), waiting = new WeakMap();
   const allowed = () => {
     const e = window.event; if (!e || !/^(pointerup|touchend|click|keydown)$/.test(e.type)) return false;
     return e.type !== 'click' || !!(e.target.closest && e.target.closest('button,a,input,label'));
   };
-  window.AudioContext = function (...a) { const c = new Orig(...a); if (allowed()) open.add(c); else suspend.call(c); return c; };
+  window.AudioContext = function (...a) { const c = new Orig(...a); if (!lock || allowed()) open.add(c); else suspend.call(c); return c; };
   window.AudioContext.prototype = P;
-  Object.defineProperty(P, 'state', { configurable: true, get() { const s = state.get.call(this); return s === 'closed' || open.has(this) ? s : 'suspended'; } });
+  Object.defineProperty(P, 'state', { configurable: true, get() { const s = state.get.call(this); if (s !== 'closed' && taken.get(this) === 'interrupted') return 'interrupted'; return s === 'closed' || !lock || open.has(this) ? s : 'suspended'; } });
   P.resume = function () {
-    if (open.has(this)) return resume.call(this);
+    if (taken.get(this) === 'interrupted') return new Promise(() => {}); // 取り上げられた出口は、返事をしない
+    if (!lock || open.has(this)) return resume.call(this);
     if (allowed()) { open.add(this); return resume.call(this).then(() => { (waiting.get(this) || []).forEach((f) => f()); waiting.delete(this); }); }
     return new Promise((r) => { waiting.set(this, [...(waiting.get(this) || []), r]); });
   };
@@ -60,7 +74,7 @@ const RIG = (lock) => {
   const browser = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium', args: ['--autoplay-policy=no-user-gesture-required'] });
 
   // slow … タイトルの曲が届くまでの遅れ(ミリ秒) / hold … 指を置いている長さ / word … 「画面をタップ」の字を押す(ふだんは絵の上) / again … 開き直してから見る
-  const one = async (name, { lock = true, slow = 0, hold = 80, word = false, muted = false, again = false } = {}) => {
+  const one = async (name, { lock = true, slow = 0, hold = 80, word = false, muted = false, again = false, then = null } = {}) => {
     const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, serviceWorkers: 'block' });
     try {
       await ctx.route(/supabase\.co/, (r) => r.fulfill({ status: 200, contentType: 'application/json', body: '[]' }));
@@ -99,10 +113,26 @@ const RIG = (lock) => {
         check(`${name}: 1回のタップで、音が出る`, got.ms !== null && got.src.length === 1 && got.src[0] === got.want, got);
         check(`${name}: 二重に鳴らない・出口を作り直さない`, got.most === 1 && got.rebuilds === 0, got);
       }
+      if (then) await then(name, page, async () => { await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [at] }); await page.waitForTimeout(80); await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }); });
       check(`${name}: JS のエラーが無い`, !errs.length, errs.slice(0, 2));
     } catch (e) { check(`${name}: 最後まで進む`, false, String(e && e.message).split('\n')[0]); } finally { await ctx.close(); }
   };
+  // 頭の無音を飛ばす曲を、全部2回ずつ頼む(頭を先に解いてある時・ない時)
+  const twice = async (name, page) => {
+    const got = await page.evaluate(async () => { const out = []; for (const key of Object.keys(BGM_HEAD_SKIP_SEC)) for (const primed of [true, false]) out.push(await window.__twice(key, primed)); return out; });
+    check(`${name}: 頭の無音を飛ばす曲(${got.length / 2}曲)を続けて2回頼んでも、1つだけ鳴る`, got.length >= 2 && got.every((g) => g.level > 0.002 && g.most === 1), got.filter((g) => !(g.level > 0.002 && g.most === 1)));
+  };
+  // 鳴っている最中に音を止められて、次の1回のタップで戻るか
+  const taken = (how, label) => async (name, page, tap) => {
+    await page.evaluate((h) => { window.__takeAudio(h); window.__dead = window.__mhAudioMainCtx(); }, how); await page.waitForTimeout(1500);
+    await tap();
+    const ok = await page.waitForFunction(() => { if (window.__mhAudioMainCtx() === window.__dead) return false; /* 出口が替わるまで診断を呼ばない(呼ぶと、時計を比べる目印が置き直される) */ const d = window.__mhAudioDiagnose(); return d.ctxState === 'running' && d.level > 0.002; }, null, { timeout: 8000, polling: 50 }).then(() => true, () => false);
+    check(`${name}: ${label}あと、次の1回のタップで曲が戻る`, ok, await page.evaluate(() => { const d = window.__mhAudioDiagnose(); return { ctx: d.ctxState, level: d.level, rebuilds: d.rebuilds, src: d.playing.map((p) => p.src) }; }));
+  };
   const jobs = [
+    ['続けて2回頼む', { lock: false, then: twice }],
+    ['iPhone のまね・音を取り上げられる', { then: taken('interrupted', '音を取り上げられた') }],
+    ['音の時計が止まる', { lock: false, then: taken('stall', '時計だけ止まった') }],
     ['ふつうの端末・曲が先に届く', { lock: false }],
     ['iPhone のまね・曲が先に届く・絵の上を押す', {}],
     ['iPhone のまね・曲が先に届く・字の上を押す', { word: true }],
