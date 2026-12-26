@@ -46,10 +46,15 @@ ${pick('RANKING_CREATED_AT_MIN_MS')}
 ${pick('rankingCreatedAtFromLocal')}
 ${pick('rankingRowFromLocalEntry')}
 ${pick('markLocalRankingEntriesSent')}
+${pick('RANKING_REFUSED_KEY')}
+${pick('normalizeRankingRefused')}
+${pick('orderRankingResendJobs')}
 globalThis.__t = { RANKING_RESEND_LIMIT, RANKING_RESEND_DELAY_MS,
-  pendingLocalRankingEntries, rankingCreatedAtFromLocal, rankingRowFromLocalEntry, markLocalRankingEntriesSent };`, ctx);
+  pendingLocalRankingEntries, rankingCreatedAtFromLocal, rankingRowFromLocalEntry, markLocalRankingEntriesSent,
+  RANKING_REFUSED_KEY, normalizeRankingRefused, orderRankingResendJobs };`, ctx);
 const { RANKING_RESEND_LIMIT, RANKING_RESEND_DELAY_MS,
-  pendingLocalRankingEntries, rankingCreatedAtFromLocal, rankingRowFromLocalEntry, markLocalRankingEntriesSent } = ctx.__t;
+  pendingLocalRankingEntries, rankingCreatedAtFromLocal, rankingRowFromLocalEntry, markLocalRankingEntriesSent,
+  RANKING_REFUSED_KEY, normalizeRankingRefused, orderRankingResendJobs } = ctx.__t;
 
 // 端末に残っている記録を模したもの。実際に submitLocalScore が作る形にそろえてある
 const sent = { userName:'送信済み', hero:'Mocchi', party:[], score:100, diff:'Legend', level:9,
@@ -139,13 +144,20 @@ check('一度に送る数に上限がある', Number.isInteger(RANKING_RESEND_LI
 check('起動直後は少し待ってから始める', Number.isFinite(RANKING_RESEND_DELAY_MS) && RANKING_RESEND_DELAY_MS >= 1000,
   `${RANKING_RESEND_DELAY_MS}ms`);
 
+// --- ①-3 サーバーに断られた記録が、ほかの記録を止めないこと(2026-12-26 r1226-089) ---
+const order = orderRankingResendJobs(['x1', 'new1', 'x2', 'new2'].map(id => ({ id })), { x1: 200, x2: 100 });
+check('断られた事のある記録は、ほかを送り終えてから。その中は前に試したのが古い順', order.map(j => j.id).join() === 'new1,new2,x2,x1' && order.map(j => j.refused).join() === 'false,false,true,true', order.map(j => j.id).join());
+check('控えに載る前でも、退避した時に400で断られた記録は後回し(通信切れの記録は後回しにしない)', orderRankingResendJobs([{ id: 'a', status: 400 }, { id: 'b', status: null }, { id: 'c' }], null).map(j => j.id).join() === 'b,c,a');
+check('控えが無い・壊れていても、全部をいつもの順に送る', [null, undefined, [], 'x', 5, { x1: 'あ', x2: null }].every(v => orderRankingResendJobs([{ id: 'x1' }, { id: 'x2' }], v).map(j => j.id + j.refused).join() === 'x1false,x2false'));
+check('控えのキーは、難易度ごとの記録(mh_rank_)に混ざらない新しい名前', /^mh_/.test(RANKING_REFUSED_KEY) && !RANKING_REFUSED_KEY.startsWith('mh_rank_') && appSrc.split('storeSet(RANKING_REFUSED_KEY').length === 2, RANKING_REFUSED_KEY);
+
 // --- ② 画面とつなぐ側 ---
 const hasApp = (needle) => appSrc.includes(needle);
 check('送り直しの入口がある', hasApp('const resendPendingRankingScores = async ('));
 check('端末に残した記録を難易度ごとに拾う', hasApp("storeList('mh_rank_', false)"));
 check('モンビーの未送信キューも送り直す', hasApp('RHYTHM_RANKING_PENDING_KEY'));
 check('モンビーの記録は専用の送信を通す', hasApp("String(diff).startsWith('Rhythm-') ? sbInsertRhythmScore : sbInsertScore"));
-check('送れたぶんにだけ印を付けて書き戻す', hasApp('markLocalRankingEntriesSent(await storeGet(key, [], false), done)'));
+check('送れたぶんにだけ印を付けて書き戻す', hasApp('markLocalRankingEntriesSent(await storeGet(key, [], false), [entry.clearId])'));
 check('送り直しは insertResentRankingRow を通す(DBに「いま」を刻ませない)',
   hasApp('insertResentRankingRow(insert, row)')
     && hasApp('insertResentRankingRow(sbInsertRhythmScore, payload)')

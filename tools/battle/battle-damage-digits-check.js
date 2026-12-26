@@ -7,11 +7,15 @@ const read = (f) => fs.readFileSync(path.resolve(__dirname, '../../monster-hero/
 const ui = read('41-screen-ui.jsx'), app = read('60-app.jsx'), battle = read('71-screen-battle.jsx');
 const from = ui.indexOf('let compactCountFmt'), to = ui.indexOf('// 縮めた数。押すと');
 const load = (saved, broken = false) => { const store = saved === undefined ? {} : { mh_battle_num_style_v1: saved }, box = { getItem: (k) => { if (broken) throw new Error('x'); return k in store ? store[k] : null; }, setItem: (k, v) => { store[k] = v; } };
-  return { store, ...new Function('localStorage', 'React', `${ui.slice(from, to).replace(/^const BattleNum = [\s\S]*?\n};\n/m, '')}\nreturn { compactCount, battleNumText, battleFullNum, battlePctNum, battleFit, BATTLE_NUM_STYLE };`)(box, {}) }; };
+  return { store, ...new Function('localStorage', 'React', `${ui.slice(from, to).replace(/^const BattleNum = [\s\S]*?\n};\n/m, '')}\nreturn { compactCount, battleNumText, battleNumEm, battleFullNum, battlePctNum, battleFit, BATTLE_NUM_STYLE };`)(box, {}) }; };
 const { compactCount, battleNumText, battleFullNum, battlePctNum } = load();
 let ng = 0;
 const eq = (name, got, want) => { const ok = got === want; if (!ok) ng++; console.log(`${ok ? 'OK' : 'NG'}: ${name} → ${got}${ok ? '' : `(正しくは ${want})`}`); };
-for (const [n, t] of [[0, '0'], [12704322, '12,704,322'], [99999999, '99,999,999'], [1e8, '1億'], [17212345678, '172億'], [999999999999, '9,999億'], [1.15e12, '1.15兆'], [1927886881597, '1.92兆'], [107711058026782, '107兆'], [9999999999999998, '9,999兆'], [1e16, '1京'], [21781218441234560, '2.17京'], [1.5e20, '1.5垓'], [2e21, '20垓'], [-1927886881597, '-1.92兆'], [NaN, '0']]) eq(`画面 ${n}`, compactCount(n), t);
+for (const [n, t] of [[0, '0'], [12704322, '12,704,322'], [99999999, '99,999,999'], [1e8, '1億'], [17212345678, '172億'], [999999999999, '9,999億'], [1.15e12, '1.15兆'], [1927886881597, '1.92兆'], [107711058026782, '107兆'], [9999999999999998, '9,999兆'], [1e16, '1京'], [21781218441234560, '2.17京'], [1.5e20, '1.5垓'], [2e21, '20垓'], [4.31e21, '43.1垓'], [1e24, '1秭'], [1e30, '100穣'], [2.5e33, '25溝'], [1e50, '100極'], [1e100, '9,999極以上'], [-1e100, '-9,999極以上'], [-1927886881597, '-1.92兆'], [NaN, '0']]) eq(`画面 ${n}`, compactCount(n), t);
+// 点(r1226-089): 1行に名前と並ぶ所。入れば全部の桁、入らない所だけ短く。どんな大きさでも指数の書き方(e+)にしない
+{ const at = ui.indexOf('const scoreText = '), battleEm = load().battleNumEm, scoreText = new Function('battleNumEm', 'compactCount', `${ui.slice(at, ui.indexOf('\n', at))}\nreturn scoreText;`)(load().battleNumEm, compactCount);
+  eq('点・入る', scoreText(45054226345, 104), '45,054,226,345'); eq('点・入らない', scoreText(4.31e21, 104), '43.1垓'); eq('点・広ければ全部の桁', scoreText(4.31e21, 208), '4,310,000,000,000,000,000,000'); eq('点・無い', scoreText(undefined, 104), '0');
+  let e = 0; for (let k = 0; k <= 100; k++) for (const m of [1, 4.31, 9.9999]) if (/e|NaN|undefined/.test(scoreText(m * 10 ** k, 104)) || battleEm(scoreText(m * 10 ** k, 104)) * 10 > 104) e++; eq('点・1e0〜1e100 で、おかしな字・幅に入らない字', e, 0); }
 eq('会心', battleNumText('1927886881597!!'), '1.92兆!!');
 eq('合計', battleNumText('合計 107711058026782'), '合計 107兆');
 eq('回復', battleNumText('💚 ライフ +12704322'), '💚 ライフ +12,704,322');

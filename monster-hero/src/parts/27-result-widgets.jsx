@@ -173,7 +173,7 @@ const RewardSummaryCard = ({ summary, onPresentationComplete }) => {
           {summary.waveHistory.map(w => (
             <div key={w.wave} className="flex items-center justify-between gap-1 text-[9px] bg-white/5 rounded-lg px-2 py-1">
               <span className="text-slate-400 font-bold shrink-0">WAVE {w.wave}</span>
-              {!summary.quickMode&&<span className="text-white font-mono font-bold truncate">スコア +{w.roundScore.toLocaleString()}</span>}
+              {!summary.quickMode&&<span className="text-white font-mono font-bold truncate">スコア +{scoreText(w.roundScore, scoreRowRoom() * .9, 9)}</span>}
               <span className="text-indigo-300 font-mono font-bold shrink-0">XP+{w.xpGain.toLocaleString()}</span>
               <span className="text-amber-300 font-mono font-bold shrink-0">💎+{w.goldGain.toLocaleString()}</span>
             </div>

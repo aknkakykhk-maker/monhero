@@ -505,7 +505,7 @@ const RewardFxWinners = ({ team }) => {
 // 自己ベスト。スコアの数字が駆け上がり終わるころ(約2秒後)に、石の札を1枚
 const RewardFxRecord = ({ score }) => {
   useEffect(() => {
-    const t = setTimeout(() => { rewardFxCard({ title: '自己ベスト更新', se: 'regist', rows: [{ name: 'スコア', amount: Number(score).toLocaleString(), mark: 'cup' }] }); }, 2000);
+    const t = setTimeout(() => { rewardFxCard({ title: '自己ベスト更新', se: 'regist', rows: [{ name: 'スコア', amount: scoreText(score, 150, 16), mark: 'cup' }] }); }, 2000);
     return () => clearTimeout(t);
   }, []);
   return null;
