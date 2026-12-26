@@ -52,7 +52,7 @@ const normalizeExpedition = (value) => {
   return {
     ...extra, v: 1, started: v.started === true, pool, pace, fast, uncapped: v.uncapped === true, since,
     total: { trips: expeditionInt(t.trips), laps: expeditionInt(t.laps), ms: expeditionNum(t.ms) },
-    prefs: { policy: normalizeQuickRewardPolicy(p.policy), difficulty: expeditionIdOk(p.difficulty) ? p.difficulty : null, free: p.free === true, alloc },
+    prefs: { policy: normalizeQuickRewardPolicy(p.policy), difficulty: expeditionIdOk(p.difficulty) ? p.difficulty : null, free: p.free === true, alloc, zero: (Array.isArray(p.zero) ? p.zero : []).filter((id) => typeof id === 'string' && !alloc[id]).slice(0, 200) },
     folded: v.folded === true,
   };
 };
@@ -174,14 +174,37 @@ const expeditionAutoBond = (awards, masuMons, cap) => {
   }
   return { gains, total, rest };
 };
-// 自由: 割合(%)を量へ直す。端数はいちばん多い子へ寄せて、合計を変えない
-const expeditionFreeBond = (total, alloc, masuMons, cap) => {
-  const ids = Object.keys(alloc).filter((id) => alloc[id] > 0 && masuMons.some((m) => String(m.id) === id)), sum = ids.reduce((s, id) => s + alloc[id], 0), gains = {}, full = [];
-  if (sum > 100 + 1e-6) return { gains, total, rest: total, full };
+// 自動限界突破(buildAutoRepeatBreakthroughs)の結果から、使った数を出す。1体もしていない・保存できなかった時は null
+const expeditionBreakSpent = (result, gold, psyche) => {
+  const count = result && !result.saveFailed && Array.isArray(result.succeededMasuIds) ? result.succeededMasuIds.length : 0;
+  return count ? { count, gold: Math.max(0, gold - result.nextGold), psyche: Math.max(0, psyche - ownedItemCount(result.nextOwnedItems, BREAKTHROUGH_ITEM_ID)) } : null;
+};
+// 自由: 割合(%)を量へ直す。端数はいちばん多いモンスターへ寄せて、合計を変えない
+//   上限で入らない分は、①割合を持っていて空きのあるモンスターへ割合の比で ②それも居なければ、おまかせの配り先(awards)へ配る量の比で回す(社長 r1226-059)
+//   受け取った alloc(覚える割合)は書き換えない
+//   { gains 実際に入る数, rest 配れない数の合計 = todo まだ割合を決めていない数 + left みんな上限で入らない数, full 上限のモンスター, moved ほかへ回した数 }
+const expeditionFreeBond = (total, alloc, masuMons, cap, awards = []) => {
+  const known = new Map(masuMons.map((m) => [String(m.id), m])), ids = Object.keys(alloc).filter((id) => alloc[id] > 0 && known.has(id)), sum = ids.reduce((s, id) => s + alloc[id], 0), gains = {}, room = {}, full = new Set();
+  if (sum > 100 + 1e-6) return { gains, total, rest: total, todo: total, left: 0, full: [], moved: 0 };
+  const open = (id) => { if (room[id] === undefined) room[id] = expeditionBondRoom(known.get(id), cap); return (gains[id] || 0) < room[id]; };
   ids.forEach((id) => { gains[id] = Math.floor(total * Math.min(1, alloc[id] / 100)); });
   if (Math.abs(sum - 100) < 1e-6 && ids.length) { const top = ids.reduce((a, b) => (gains[b] > gains[a] ? b : a)); gains[top] += total - ids.reduce((s, id) => s + gains[id], 0); }
-  ids.forEach((id) => { const room = expeditionBondRoom(masuMons.find((m) => String(m.id) === id), cap); if (gains[id] > room) { gains[id] = room; full.push(id); } });
-  return { gains, total, rest: total - ids.reduce((s, id) => s + gains[id], 0), full };
+  const todo = total - ids.reduce((s, id) => s + gains[id], 0);
+  let over = 0;
+  ids.forEach((id) => { open(id); if (gains[id] > room[id]) { over += gains[id] - room[id]; gains[id] = room[id]; full.add(id); } });
+  const first = over, spill = (list) => {
+    for (let rows = list.filter(([id]) => open(id)); over > 0 && rows.length; rows = rows.filter(([id]) => open(id))) {
+      const weight = rows.reduce((s, [, w]) => s + w, 0), now = over;
+      rows.forEach(([id, w]) => { const give = Math.min(Math.floor(now * w / weight), room[id] - (gains[id] || 0), over); gains[id] = (gains[id] || 0) + give; over -= give; });
+      // 1つも動かせない小さな端数は、比の大きい順に1ずつ
+      if (over === now) rows.slice().sort((a, b) => b[1] - a[1]).forEach(([id]) => { if (over > 0) { gains[id] += 1; over -= 1; } });
+      rows.forEach(([id]) => { if (!open(id)) full.add(id); });
+    }
+  };
+  spill(ids.map((id) => [id, alloc[id]]));
+  spill(awards.filter((a) => a.gain > 0 && known.has(String(a.masuId))).map((a) => [String(a.masuId), a.gain]));
+  Object.keys(gains).forEach((id) => { if (!gains[id]) delete gains[id]; });
+  return { gains, total, rest: todo + over, todo, left: over, full: [...full], moved: first - over };
 };
 
 // ---- 保存の口。読む → 足し引き → 書く を1つずつ進める ----

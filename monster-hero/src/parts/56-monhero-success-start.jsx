@@ -695,8 +695,8 @@ function MsxStart({ data, SUC, onCancel, onStart, bondLvOf, callNameOf, onOpenSh
     let ai = 0;
     return teamSlotsSt.slice(0, 6).map((t, i) => (friend && i === friendAt ? { friend } : t || { base: autoBases[(ai++) % autoBases.length], auto: true }));
   }, [teamSlotsSt, autoBases, friend, friendAt]);
-  // アシモンの効き方「相性」(β3 の公開のあと・デバッグの試しの切替が入のとき)で始める育成は、見込み(はじめに受け継ぐ能力・上限アップ)も同じ数え方で出す(芯の newRun と同じ fit)
-  const fitPrev = useMemo(() => ((typeof msxBeta3Rel === 'function' && msxBeta3Rel()) || (debug === true && typeof msxDbgFitRead === 'function' && msxDbgFitRead())) && typeof SUC.aptTop3 === 'function' ? { apt: SUC.aptTop3(species) } : null, [SUC, species, debug]);
+  // アシモンの効き方「相性」(β3 の公開のあと・デバッグの試しの切替が入のとき)で始める育成は、見込み(はじめに受け継ぐ能力・上限アップ)も同じ数え方で出す(芯の newRun と同じ fit。β4 は 250 をこえた分を半分で数えるので、版も渡す)
+  const fitPrev = useMemo(() => ((typeof msxBeta3Rel === 'function' && msxBeta3Rel()) || (debug === true && typeof msxDbgFitRead === 'function' && msxDbgFitRead())) && typeof SUC.aptTop3 === 'function' ? { apt: SUC.aptTop3(species), ...(typeof msxBeta4Rel === 'function' && msxBeta4Rel() ? { rankBeta: 4 } : {}) } : null, [SUC, species, debug]);
   const members = useMemo(() => team.map((t) => { const src = t.friend ? t.friend : msxTeamSrc(t, box, species, data.assist); const m = SUC.memberOf(src, fitPrev); return { ...m, name: src.name, boxId: src.boxId || null, assistId: src.assistId || null, friend: t.friend ? t.friend.friend : null, auto: !!t.auto }; }), [team, box, SUC, species, data.assist, fitPrev]);
   const openLend = async () => {
     if (typeof monsucLendFriends !== 'function') return;
@@ -998,7 +998,7 @@ function MsxStart({ data, SUC, onCancel, onStart, bondLvOf, callNameOf, onOpenSh
       {atsuB3 && typeof MsxDscPickRow === 'function' ? <MsxDscPickRow SUC={SUC} members={members} species={species} value={dsc} onChange={setDsc}/> : null}
       <button type="button" className="v-sum" onClick={() => setStep(3)}><span className="k">持ちこみ</span><span style={JA_LABEL_STYLE}>{jaWrap(items.length ? items.map((id) => `${MSX_ITEM_BY_ID[id].e}${MSX_ITEM_BY_ID[id].name}`).join('・') : 'なし')}</span><span className="ed">変える</span></button>
       {/* 何に何を足すのかを言葉で(「初めの上乗せ」だけでは伝わらなかった) */}
-      <div className="v-sum v-s6add" data-msx-s6-add><span className="k">初めの能力に足す分</span><span>{Object.keys(startAdd).length ? <>{Object.entries(startAdd).map(([k, v]) => `${MSX_STAT_NAME[k]} +${v}`).join('・')}<small className="v-sumsub">{`編成の6体それぞれの、1番高い能力の 1/25 を、その能力に足します${startMul > 1 ? `(受け継ぎ草で ×${startMul})` : ""}`}</small>
+      <div className="v-sum v-s6add" data-msx-s6-add><span className="k">初めの能力に足す分</span><span>{Object.keys(startAdd).length ? <>{Object.entries(startAdd).map(([k, v]) => `${MSX_STAT_NAME[k]} +${v}`).join('・')}<small className="v-sumsub">{`編成の6体それぞれの、1番高い能力の 1/25 を、その能力に足します${startMul > 1 ? `(受け継ぎ草で ×${startMul})` : ""}`}{fitPrev && fitPrev.rankBeta === 4 ? <span style={{ display: 'inline-block' }}>{`(${SUC.FIT4_AT}をこえた分は半分で計算)`}</span> : null}</small>
         {/* どの子から何が来たかの内訳(API 点検: 式だけでは分からない)。押すと開く */}
         <details className="v-s6det"><summary>内訳を見る</summary>{members.map((m, i) => (m.startAdd && m.startAdd.v > 0 ? <span key={i} className="v-s6row"><b>{m.name || msxMonName(m.species)}</b>{`${MSX_STAT_NAME[m.startAdd.stat]} +${m.startAdd.v * startMul}`}</span> : null))}</details></> : '編成のモンスターからの足し分はありません'}</span></div>
       {capUp.length ? <div className="v-sum" data-msx-start-cap><span className="k">能力の上限</span><span>{capUp.map(([k, v]) => `${MSX_STAT_NAME[k]} ${v.toLocaleString()}`).join('・')}</span></div> : null}

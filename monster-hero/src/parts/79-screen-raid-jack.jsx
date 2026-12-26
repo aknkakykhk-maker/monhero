@@ -54,7 +54,7 @@ const RaidJackRewardRow = ({ label, note, reward, got, dataKey }) => (
     <div className="w-[68px] shrink-0">
       {/* 「初めて倒した／とき」と言葉の途中で折れていたので、言葉の切れ目で折る(2026-10-27 カゲあつくん) */}
       <div className="text-[10px] font-black leading-tight text-orange-200" style={JA_WRAP_STYLE}>{jaWrap(label)}</div>
-      {note && <div className="text-[10px] leading-tight text-slate-400">{note}</div>}
+      {note && <div className="text-[10px] leading-tight text-slate-400" style={JA_WRAP_STYLE}>{jaWrap(note)}</div>}
     </div>
     <div className="min-w-0 flex-1"><RaidJackRewardChips reward={reward} /></div>
     {got && <span className="shrink-0 rounded-full bg-emerald-700 px-1.5 py-0.5 text-[10px] font-black text-white">ギフトに届いた</span>}
@@ -67,7 +67,7 @@ const RaidJackTierRewards = ({ kind, index, claimed, ev = RAID_EVENT_JACK }) => 
   if (kind === 'a') {
     return (
       <div data-raid-jack-tier-rewards="a">
-        <RaidJackRewardRow dataKey="clear" label="討伐報酬" note="参加した全員" reward={RW.aClear[index]} got={have.includes(raidJackClaimId('clear_a', index))} />
+        <RaidJackRewardRow dataKey="clear" label="討伐報酬" note="ダメージを与えた全員" reward={RW.aClear[index]} got={have.includes(raidJackClaimId('clear_a', index))} />
         {RW.aRank[index].map((r, k) => (
           // 印を付けるのは、実際に届いた順位の行だけ(順位つきの印がある人)。順位の印が無い古い受け取りは、下の一言で伝える
           <RaidJackRewardRow key={k} dataKey={`rank-${k + 1}`} label={`貢献${k + 1}位`} reward={r} got={have.includes(raidJackPlaceId(raidJackClaimId('rank_a', index), k + 1))} />
@@ -78,7 +78,7 @@ const RaidJackTierRewards = ({ kind, index, claimed, ev = RAID_EVENT_JACK }) => 
         {have.includes(raidJackNoneId(raidJackClaimId('rank_a', index))) && (
           <div data-raid-jack-rank-note="none" className="mt-1 rounded-lg bg-slate-800/60 px-2 py-1 text-[10px] font-black text-slate-300">この段階では、順位の報酬の対象(5位まで)になりませんでした</div>
         )}
-        <div className="mt-1 text-[10px] text-slate-400">{index === ev.aTiers.length - 1 ? `${ev.lastTierWord}の貢献順位は、期間の終わり(${ev.endLabel})に確定してギフトで届きます。` : '倒したときに順位が確定して、ギフトで届きます。'}</div>
+        <div className="mt-1 text-[10px] text-slate-400">{index === ev.aTiers.length - 1 ? `${ev.lastTierWord}の順位報酬は、期間中に倒したときだけです。期間の終わり(${ev.endLabel})に確定して、ギフトで届きます。` : '倒したときに順位が確定して、ギフトで届きます。'}</div>
       </div>
     );
   }
@@ -113,7 +113,7 @@ const RaidJackRewardList = ({ onClose, claimed, initialTab = 'a', ev = RAID_EVEN
       <RaidModeSwitch value={tab} onChange={setTab} />
       <div className="min-h-0 flex-1 space-y-2 overflow-y-auto">
         <div className="rounded-2xl border border-white/10 bg-black/30 p-3">
-          <div className="mb-1 text-[13px] font-black text-orange-200">参加賞<span className="ml-1 text-[11px] font-bold text-slate-300">1回でも挑戦した全員</span></div>
+          <div className="mb-1 text-[13px] font-black text-orange-200">参加賞<span className="ml-1 text-[11px] font-bold text-slate-300">ダメージを与えた全員</span></div>
           <RaidJackRewardRow dataKey="participation" label="参加賞" reward={ev.rewards.participation} got={have.includes(raidJackClaimId(tab === 'a' ? 'part_a' : 'part_b'))} />
         </div>
         {ev.tiers(tab).map((t, i) => (
@@ -482,7 +482,7 @@ const RaidJackScreen = ({ ev = RAID_EVENT_JACK, ways = null, initialTier = 0, on
     setBusy(true); setMessage('');
     try {
       const result = await onPurchase(tab);
-      if (result && result.ok) { setMessage(`追加の挑戦を1回ぶん買いました(ビートP ${Number(ev.extraCost).toLocaleString()})`); setTick((n) => n + 1); }
+      if (result && result.ok) { setMessage(`追加の挑戦を1回ぶん買いました(次の朝4:00まで)`); setTick((n) => n + 1); }
       else setMessage(result && result.reason === 'short' ? 'ビートPが足りません' : '買えませんでした。もう1度試してください');
     } finally { setBusy(false); }
   };
@@ -519,7 +519,7 @@ const RaidJackScreen = ({ ev = RAID_EVENT_JACK, ways = null, initialTier = 0, on
           </div>
           <button type="button" data-raid-jack-buy disabled={busy || !open || unlimited} onClick={buy}
             className="min-h-[44px] shrink-0 rounded-lg border border-amber-400/60 bg-amber-950/40 px-1.5 text-[11px] font-black leading-tight text-amber-100 active:scale-95 disabled:border-white/15 disabled:bg-slate-900 disabled:text-slate-400">
-            1回追加<br /><small className="text-[10px] opacity-90">ビートP {Number(ev.extraCost).toLocaleString()}(所持 {(Number(beatPoints) || 0).toLocaleString()})</small>
+            1回追加<br /><small className="text-[10px] opacity-90">ビートP {Number(ev.extraCost).toLocaleString()}(所持 {(Number(beatPoints) || 0).toLocaleString()})</small><br /><small data-raid-jack-buy-until className="text-[10px]">次の朝4:00まで</small>
           </button>
           <button type="button" data-raid-jack-ranking-open onClick={() => setShowRanking(true)} aria-label="ランキング"
             className="min-h-[44px] w-[44px] shrink-0 rounded-lg border border-orange-300/60 bg-orange-950/50 text-[11px] font-black leading-tight text-orange-100 active:scale-95">順位</button>
@@ -534,7 +534,7 @@ const RaidJackScreen = ({ ev = RAID_EVENT_JACK, ways = null, initialTier = 0, on
           </div>
           <button type="button" data-raid-jack-buy disabled={busy || !open || unlimited} onClick={buy}
             className="min-h-[44px] shrink-0 rounded-xl border border-amber-400/60 bg-amber-950/40 px-3 text-[11px] font-black leading-tight text-amber-100 active:scale-95 disabled:border-white/15 disabled:bg-slate-900 disabled:text-slate-400">
-            1回追加<br /><small className="text-[10px] opacity-80">ビートP {Number(ev.extraCost).toLocaleString()}(所持 {(Number(beatPoints) || 0).toLocaleString()})</small>
+            1回追加<br /><small className="text-[10px] opacity-80">ビートP {Number(ev.extraCost).toLocaleString()}(所持 {(Number(beatPoints) || 0).toLocaleString()})</small><br /><small data-raid-jack-buy-until className="text-[10px]">次の朝4:00まで</small>
           </button>
         </div>
         <div className="mb-2 grid shrink-0 grid-cols-2 gap-2">
