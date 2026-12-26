@@ -80,6 +80,13 @@ const CHANGELOG = [
     ],
   },
   {
+    date: "2026-12-26 16:44", seenAliases:['fix-136r0j'], type:'fix', group:'rhythm', minor:true, title:'モンヒロビートで、言葉や札が隠れる所を2つ直しました', status:'new',
+    items:[
+      'モンヒロビートの MULTI LIVE の曲選びで、言葉が名前や曲名を隠さないよう、左上の「MULTI LIVE」の場所に1つずつ出します。',
+      '無限回廊: 小さい画面のスマホで、縦横ボタンを押して横にすると、「今週の順位」の札が「今週の最深」に重なっていました。左と右に分かれて、両方読めます。',
+    ],
+  },
+  {
     date: "2026-12-26 15:40", type:'fix', group:'battle', status:'new', releaseFlag:'expedition', helpId:'expedition', title:'遠征で、直した割合が使われないことがあったのを直しました',
     items:[
       '絆経験値の割合を変えてから「全部受け取る」を押すと、前の割合で配られていたのを直しました。',
@@ -396,12 +403,6 @@ const CHANGELOG = [
       '前の曲に戻したいときは、BGMアレンジの「基本」にある「タイトル」から「Monster Hero -Another-」を選べます。',
     ],
     assistantNotice: { id:'update_notice_heroes_horizon_v1', type:'content' },
-  },
-  {
-    date: "2026-12-26 06:25", type:'fix', group:'rhythm', minor:true, title:'無限回廊の「今週の最深」が隠れるのを直しました', status:'new',
-    items:[
-      '小さい画面のスマホで、縦横ボタンを押して横にすると、「今週の順位」の札が「今週の最深」に重なっていました。左と右に分かれて、両方読めます。',
-    ],
   },
   {
     date: "2026-12-26 04:51", type:'update', group:'ui', minor:true, title:'ダンジョンなどの背景を描き直しました', status:'new',
