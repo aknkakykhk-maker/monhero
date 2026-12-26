@@ -19,6 +19,7 @@
 - 取った: コーデックス19 2026-12-26 18:03（日本時間） 15. 【もう1つの新しい会話が取る】第1章の敵の攻撃の見せ方の続き → requests/bq-foe-turn-3-20261226-claude.md。枝 claude/codex-bq-foe-turn-20261226
 - 取った: コーデックス20 2026-12-26 18:06（日本時間） 16. 【窓口18:35: 話は合格・動画へ → requests/bq-combo-prep-4-reply-20261226-claude.md】合体技のさらに5組(12・14とは別の組) → requests/bq-combo-prep-4-20261226-claude.md。枝 claude/codex-bq-combo-prep-4-20261226
 - 取った: ぽっけ 17. 【ぽっけ専用。コーデックスは取らない。窓口18:42: 準備1は合格・d48 だけ動画へ → requests/pokke-bq-combo-reply1-20261226-claude.md】合体技の6組(d48 d11 d12 d43 d58 t04) → requests/pokke-bq-combo-20261226-claude.md。枝 pokke/bq-combo-20261226
+- 18. 【ぽっけ専用。コーデックスは取らない】残りの合体技39組 → requests/pokke-bq-combo-rest-20261226-claude.md。枝 pokke/bq-combo-20261226(17の続き)
 
 ## 2026-12-26 12:20 の山(済み)
 
