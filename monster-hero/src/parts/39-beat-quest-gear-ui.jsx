@@ -577,6 +577,7 @@ const BEAT_QUEST_GEAR_WIDE_CSS = `
 .mhqg[data-beat-quest-gear="fuse"] .mhqg-stage{grid-area:1/1;min-height:0}
 .mhqg .mhqg-boxes{grid-area:2/1/4/2;align-self:center}
 .mhqg[data-beat-quest-gear="fuse"] .mhqg-list.inner{grid-area:1/2;max-height:none;align-self:stretch}
+@media (max-height:340px){.mhqg[data-beat-quest-gear="fuse"]>.mhqg-forge.mhqg-forge{grid-template-rows:minmax(62px,1fr) auto auto;padding-block:2px}.mhqg[data-beat-quest-gear="fuse"] .mhqg-forge .mhqg-list.inner{min-height:0}.mhqg .mhqg-line .mhg-seg>button{flex-basis:62px}}
 :is([data-beat-quest-gear-filter],[data-beat-quest-gear-detail]) .mh-msheet-box{max-width:790px}
 .mh-msheet-bd .mhqg-f{display:grid;grid-template-columns:84px 1fr;align-items:center}
 .mh-msheet-bd .mhqg-d{display:grid;grid-template-columns:1fr 1fr;gap:6px 14px;align-items:center}
@@ -729,7 +730,6 @@ const BEAT_QUEST_WORKSHOP_CSS = `
 .mhqg-d .nm b{white-space:normal;overflow:visible}
 .mhqg .mhqg-quick .mhg-seg>button{flex:0 0 66px;padding-inline:2px}
 @media (max-width:340px){.mhqg .mhqg-quick .mhg-seg>button{flex-basis:56px;padding-inline:0}.mhqg .mhqg-line .mhg-seg>button{flex-basis:64px}}
-@media (max-height:340px){.mhqg[data-beat-quest-gear="fuse"] .mhqg-forge{grid-template-rows:minmax(62px,1fr) auto auto;padding-block:2px}.mhqg[data-beat-quest-gear="fuse"] .mhqg-forge .mhqg-list.inner{min-height:0}.mhqg .mhqg-line .mhg-seg>button{flex-basis:62px}}
 /* 合成の箱の板: 板の絵の下のびょうが、切れて半分だけ見えないようにする */
 .mhqg[data-beat-quest-gear=fuse] .mhqg-stage{background-size:max(130%,60vh) auto;background-position:50% 40%}
 .mhqg-forge-info{display:contents}
