@@ -72,6 +72,10 @@ def effects(src, log, game, start, n):
             continue
         a = load(src.parent / f"buf-{src.name}/{e['buf']}.wav")[width(e['offset']):]
         a = respeed(a, e['rate'])
+        if e['len'] < .12 and len(a) > 800 and rms(a[-len(a)//8:]) > .5 * rms(a[:len(a)//8]):
+            # ゲームが音量の側で消している短い雑音。控えには音量の動きが残らないので、消え方をここで付ける
+            a = a * np.exp(-np.arange(len(a)) / (len(a) * .22))[:, None].astype(np.float32)
+            a[-240:] *= np.linspace(1, 0, 240)[:, None].astype(np.float32)
         limits = []
         if e.get('dur') is not None:
             limits.append(e['dur'])
