@@ -203,15 +203,35 @@ function movedArt(path) {
 //   ・使うのは、同じ場所が 404 を返した曲だけ。曲がある間は、何も変わらない
 //   ・host・base・re は 13-asset-source.jsx の MH_ASSET_SOURCE・MH_ASSET_KINDS と同じ(tools/boot/sw-audio-fallback-check.js が見る)
 //   ・名前は中身の印。読んだ中身も同じ印かを確かめ、違えば使わない。だめなら 404 のまま返す(待ち続けない)
+//   ・読む前に、止まっていないかを見る(farStopped)。ページの側が止まっても、ここが読めば読み出しは減らないため
 const AUDIO_STORE = {
   host: 'aknkakykhk-maker.github.io',
   base: 'https://zrzevudkbgtxlbvmuziy.supabase.co/storage/v1/object/public/game-assets/v1/',
   re: /^audio\/(?!(?:se|voice|jingle)-)[^/]+\.mp3$/,
   headMs: 8000, stallMs: 10000,
+  askMs: 3000, askEvery: 600000, // 「止まっているか」の返事を待つ長さ・聞き直すまでの長さ
 };
+// 止め札。一覧(asset-manifest.json)の far = ページの側の設定。mode が置き場を使わない形か、サーバーが「止める」(false)と返したら読まない。
+//   サーバーへは、ページの側と同じ口で聞く。読んだ曲も同じ口で数に入れ、その返事でも止まる。返事が無い時は止めない(ページの側と同じ)
+let farOff = false, farAskedAt = 0;
+async function tellFar(names) {
+  const far = manifest && manifest.far;
+  farAskedAt = Date.now();
+  const abort = new AbortController(), timer = setTimeout(() => abort.abort(), AUDIO_STORE.askMs);
+  try {
+    const res = await fetch(far.report, { method: 'POST', headers: { apikey: far.key, 'Content-Type': 'application/json' }, body: JSON.stringify({ p_ok: names, p_ng: [] }), keepalive: true, signal: abort.signal });
+    if (res.ok) farOff = (await res.json()) === false;
+  } catch (e) { /* 聞けなかった時は、前の答えのまま */ } finally { clearTimeout(timer); }
+}
+async function farStopped() {
+  if (!(manifest && manifest.far)) { manifestReady = manifestReady || refreshManifest(); await waitRefresh(AUDIO_STORE.askMs); } // 一覧がまだ、この形になる前の物
+  if (!(manifest && manifest.far) || manifest.far.mode !== 'supabase') return true;
+  if (!farAskedAt || Date.now() - farAskedAt > AUDIO_STORE.askEvery) await tellFar([]);
+  return farOff;
+}
 const fromStore = new WeakSet(); // 置き場から読んだ返事(印を確かめてあるので、端末にためてよい)
 async function fetchStoredSong(path, v) {
-  if (self.location.hostname !== AUDIO_STORE.host || !AUDIO_STORE.re.test(path) || !/^[0-9a-f]{12}$/.test(v || '')) return null;
+  if (self.location.hostname !== AUDIO_STORE.host || !AUDIO_STORE.re.test(path) || !/^[0-9a-f]{12}$/.test(v || '') || await farStopped()) return null;
   const abort = new AbortController();
   let timer = null;
   const arm = (ms) => { clearTimeout(timer); timer = setTimeout(() => abort.abort(), ms); };
@@ -231,6 +251,7 @@ async function fetchStoredSong(path, v) {
     const made = new Response(new Blob(parts, { type: 'audio/mpeg' }), { status: 200, headers: { 'Content-Type': 'audio/mpeg' } });
     if (!await chartMatches(made, v)) return null;
     fromStore.add(made);
+    tellFar([`${v}.mp3`]); // 数に入れる。待たない
     return made;
   } catch (e) { return null; } finally { clearTimeout(timer); }
 }
