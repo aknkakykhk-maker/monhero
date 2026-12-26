@@ -360,7 +360,7 @@ const SCAN = () => {
       //   お知らせ1件ごとに起動し直すので重い(全体の約2/3)。2026-12-21 から xmas-notice-wrap-browser-check.js(NV_NOTICE_ONLY=1)へ分けた
       //   (1本で CI の 600秒を越えて時間切れ)。画面の文字の検査だけで回すときは見ない
       if (process.env.NV_NOTICE_ONLY)
-      for (const nid of NOTICE_IDS) {
+      for (const nid of NOTICE_IDS.filter((_, i) => !process.env.NV_NOTICE_HALF || i % 2 === Number(process.env.NV_NOTICE_HALF) - 1)) {
         const c2 = await browser.newContext({ viewport: vp.viewport, hasTouch: true, isMobile: true, deviceScaleFactor: 1 });
         const p2 = await c2.newPage();
         await p2.route(/supabase\.co/, (route) => route.fulfill({ status: 200, contentType: 'application/json', body: '[]' }));
