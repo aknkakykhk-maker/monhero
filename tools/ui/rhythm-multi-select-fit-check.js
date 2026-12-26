@@ -55,6 +55,17 @@ const MEASURE = () => {
     const need = shown * lh + pad;
     if (s.clientHeight < need - 1) bad.bubble.push(`「${text.slice(0, 14)}」は${shown}行出すのに、箱の高さが${s.clientHeight}px(要る高さ${Math.round(need)}px)`);
   });
+  // ①の続き(2026-12-26): 発言は札の外の1か所(題字の場所)に出す。札の上に出すと、名前と曲名が隠れる
+  if (document.querySelector('[data-rhythm-multi-member] [data-rhythm-multi-chat-bubble]')) bad.bubble.push('吹き出しが参加者の札の上に出ている');
+  const say = document.querySelector('[data-rhythm-multi-say-box]');
+  if (say) {
+    const t = say.querySelector('[data-rhythm-multi-say-text]');
+    // 細い画面で入りきらない長い言葉だけは、少し待って続きへ送る(data-more)。助手のふだんの言葉(24字まで)は、送らずに全部見えること
+    if (t.scrollHeight > t.clientHeight + 1 && !(t.dataset.more === '1' && [...t.textContent].length > 24)) bad.bubble.push(`「${t.innerText.slice(0, 14)}」が最後まで見えない(${t.scrollHeight}/${t.clientHeight})`);
+    const s = R(say); const m0 = R(document.querySelector('[data-rhythm-multi]'));
+    if (s.left < m0.left - 1 || s.right > m0.right + 1 || s.top < m0.top - 1 || s.bottom > m0.bottom + 1) bad.bubble.push('発言の吹き出しが画面の外');
+    document.querySelectorAll('[data-rhythm-multi] > header button, [data-rhythm-multi-member], [data-rhythm-song-list]').forEach((e) => { if (hit(s, R(e))) bad.bubble.push(`発言の吹き出しが「${(e.innerText || '').trim().slice(0, 8)}」に重なる`); });
+  }
   // ② 決定の帯と難易度の札
   const act = document.querySelector('[data-rhythm-song-act]');
   const diffs = [...document.querySelectorAll('[data-rhythm-difficulty-best]')].map((e) => e.closest('button')).filter(Boolean);
@@ -176,6 +187,17 @@ const MEASURE = () => {
         await page.waitForTimeout(700);
       }
       await shoot('マルチ・曲えらび');
+      // いちばん長い発言(40字)が、札の外の1か所に最後まで出て、話した人の札にしるしが付く(2026-12-26)
+      const LONG_SAY = '今日も一緒に演奏できてうれしいな〜！このあとの曲もみんなでフルコンボを目指そうね♪';
+      const sent = await page.evaluate((t) => RHYTHM_MULTI.sendChat(t), LONG_SAY);
+      const sayShown = await page.waitForFunction((t) => (document.querySelector('[data-rhythm-multi-say-text]')?.textContent || '') === t.slice(0, 40), LONG_SAY, { timeout: 16000 }).then(() => true, () => false);
+      const sayBad = sayShown ? (await page.evaluate(MEASURE)).bubble : `出ない(送れた: ${sent})`;
+      // 続きへ送る時も、おわりの字まで見える
+      const sayEnd = sayShown && await page.waitForFunction(() => { const t = document.querySelector('[data-rhythm-multi-say-text]'); return t && t.scrollTop + t.clientHeight >= t.scrollHeight - 1; }, undefined, { timeout: 4000 }).then(() => true, () => false);
+      const sayWho = await page.evaluate(() => { const e = document.querySelector('[data-rhythm-multi-member][data-talking]'); return !!(e && /けんさ/.test(e.innerText)); });
+      await shoot('マルチ・長い発言');
+      check(`${name}: 40字の発言が、札の外で最後まで読める`, sayShown && !sayBad && sayEnd, sayBad || (sayEnd ? '' : 'おわりまで送られない'));
+      check(`${name}: 話している人の札にしるしが付く`, sayWho);
       // 選曲の下のボタン(🏆ランキング・おまかせ・ルームを出る)の字が、言葉の途中で折れない(2026-11-15 r1115-020「🏆ラン/キン/グ・おまか/せ」)
       const wrapBroken = await page.evaluate(() => {
         const out = [];
