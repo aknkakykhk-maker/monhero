@@ -1529,6 +1529,7 @@ function MsxBag({ run, setRun, v, ev, onClose }) {
     setRun({ ...run, s: r.state, log });
   };
   const blocked = t && !t.carry && typeof SUC.itemUsable === 'function' && !SUC.itemUsable(s, t.id); // 覚醒の実の期の条件・覚醒ずみ
+  const whyNot = blocked ? SUC.ITEMS && SUC.ITEMS[t.id] && SUC.ITEMS[t.id].fruit ? 'この日はトレーニングできないので使えない' : s.yosu && s.yosu.utsu && SUC.ITEMS && SUC.ITEMS[t.id] && (SUC.ITEMS[t.id].ama || SUC.ITEMS[t.id].fear) ? '「どんより」の間は使えない' : 'いまは使えない' : null; // 使えない理由(下のボタンと、選んだ物の札の両方に出す。縦320ではボタンが画面の下に隠れる)
   const ifxOn = ifx && typeof MsxItemUseFx === 'function';
   return (<>
     {ifxOn ? <MsxBand key={`ifx-${ifx.id}`} s={s} v={v} ev={ev} hpFrom={ifx.s0.hp} stFrom={ifx.s0.stress}/> : <MsxBand s={s} v={v} ev={ev}/>}
@@ -1544,10 +1545,10 @@ function MsxBag({ run, setRun, v, ev, onClose }) {
         </div>
         {!bagList.length && !carryList.length ? <div className="msx-note">持ちこんだ物はありません</div> : null}
         {/* 選んだ物の説明は札の下・使うボタンの上(育-231: 見出し→札→説明→使うボタンの順に詰める) */}
-        {t ? <div className="v-bsel"><span className="e" style={{ fontSize: 26 }}>{msxItemIco(t)}</span><div><b>{t.name}</b><small>{t.desc}</small><small className="lim">{t.carry ? '始める前から効いている' : '育成中、いつでも使える'}</small></div></div> : null}
+        {t ? <div className="v-bsel"><span className="e" style={{ fontSize: 26 }}>{msxItemIco(t)}</span><div><b>{t.name}</b><small>{t.desc}</small><small className="lim">{t.carry ? '始める前から効いている' : whyNot || '育成中、いつでも使える'}</small></div></div> : null}
         <div className="v-bnote">{msxKe('⏳ ')}時渡りの砂時計: バトルに敗北したときにやり直せる<br/>{msxKe('🌈 ')}虹の時渡りの砂時計: 敗北したとき相手を変えてやり直せる<br/><span className="dim2" style={JA_WRAP_STYLE}>{jaWrap('色のうすい物は、ここでは使えません(始める前から効く物・大会で負けたときの砂時計)')}</span></div>
         <button type="button" className="v-big" style={{ fontSize: 14, padding: 9, marginTop: 0, color: '#fff' }} disabled={!t || t.carry || usedNow || blocked} onClick={use}>
-          {usedNow ? 'このターンはもう使った' : blocked ? (SUC.ITEMS && SUC.ITEMS[t.id] && SUC.ITEMS[t.id].fruit ? 'この日はトレーニングできないので使えない' : 'いまは使えない') : t && !t.carry ? <>{msxItemIco(t)} {t.name}を使う</> : '使う'}</button>
+          {usedNow ? 'このターンはもう使った' : blocked ? whyNot : t && !t.carry ? <>{msxItemIco(t)} {t.name}を使う</> : '使う'}</button>
       </div>
     </div>
     <MsxStRow who={s} stats={s.stats}/>
