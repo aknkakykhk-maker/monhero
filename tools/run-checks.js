@@ -141,6 +141,8 @@ function alwaysChecks() {
   catch { return []; }
 }
 const FORCE_CHECKS = [
+  // マスモンの詳細と固有技の強化は、画面を開いて見る検査が部品を名指ししないので、42-refresh-c.jsx だけを変えた #11023 で選ばれず、束で初めて赤になった(2026-12-26)
+  { re: /^monster-hero\/src\/parts\/(42-refresh-[cd]|63-unique-boost-sheet|66-screen-masu-fusion)\.jsx$/, checks: ['masu/unique-boost-screens-check.js'], why: 'マスモンの詳細・固有技の強化・合体の確認が、縦・横・回した横で潰れないか' },
   // 変更の多い束では、名前だけで当たった検査が上限からあふれる。#10956 の「曲の行が2行に増えて、縦320の地図のボタンが重なる」が、束の CI で回らずに main へ入った(2026-12-26)
   { re: /^monster-hero\/src\/parts\/80-screen-rhythm-quest\.jsx$|^tools\/mode\/beat-quest-orient-check\.js$/, checks: ['mode/beat-quest-orient-check.js'], why: 'ビートクエストの地図・装備・戦いのボタンが、縦・横・回した横の全部で押せるか' },
   // 助手の顔アイコンは、社長が選んだ切り方の表(face-icons-crops.json)のとおりに切った物だけ(2026-12-24 r1223-432・465)。顔・切り元の絵・表のどれを変えても回す
