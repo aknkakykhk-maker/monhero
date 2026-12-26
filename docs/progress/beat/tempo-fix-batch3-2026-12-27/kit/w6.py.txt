@@ -1,0 +1,12 @@
+import json,os,numpy as np
+from run2 import env,DT
+B=json.load(open('beats5.json'))['wrath_of_the_thorn_king'];S=json.load(open('songs.json'));z=np.load('cache/'+os.path.basename(S['wrath_of_the_thorn_king']['audio'])+'.npz');E=env(np.nan_to_num(z['y'].astype(np.float32)))
+V=lambda t:E[np.clip(((t[:,None]+np.arange(-12,13,4.))/DT).astype(int),0,len(E)-1)].max(1).mean()/E.mean()
+bt=[np.array([m for m,h in b['t']]) for b in B]
+n=min(len(x) for x in bt);print('今と後の拍の差(ms) 5秒ごと',[int(np.interp(a*1e3,bt[1],bt[1]-np.array([bt[0][np.argmin(abs(bt[0]-q))] for q in bt[1]]))) for a in range(5,95,5)])
+for a in range(4,92,8):
+    o=[]
+    for i in (0,1):
+        t=bt[i];m=(t>=a*1e3)&(t<(a+8)*1e3);t0=t[m];L=np.diff(t)[np.where(m)[0].clip(0,len(t)-2)]
+        o.append(f"{'後' if i else '今'} 拍{V(t0):.2f} 3割{np.round([V(t0+L*j/3) for j in (1,2)],2)} 4割{np.round([V(t0+L*j/4) for j in (1,2,3)],2)}")
+    print(a,'|'.join(o))

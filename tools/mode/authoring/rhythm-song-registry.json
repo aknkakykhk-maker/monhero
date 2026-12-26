@@ -1263,7 +1263,7 @@
    },
    "challengeFactor": 0.9,
    "sustainScale": {
-    "EXPERT": 0.9
+    "EXPERT": 0.7
    },
    "masterDensity": 1.05
   },
