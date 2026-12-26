@@ -2420,7 +2420,7 @@ const beatQuestHabitText = (habit) => ({
   drain: 'すべる音とジグザグの多い譜面',
   eco: '使うガッツが半分',
 })[habit] || '';
-const beatQuestGutsText = () => `使用時に消費・ターンごとに${BEAT_QUEST_GUTS_REGEN}回復`;
+const beatQuestGutsText = () => `使用で消費・毎ターン${BEAT_QUEST_GUTS_REGEN}回復`;
 // ランクの説明(社長 12/14 案R1。ランクが高いわざほど、うまく叩かないと弱くなる)
 const BEAT_QUEST_RANK_TEXT = Object.freeze(['', '成績による威力の差：小さい', '成績による威力の差：やや小さい', '成績による威力の差：ふつう', '成績による威力の差：大きい', '成績による威力の差：とても大きい']);
 // 追加の効果(社長 12/14・案A): 札に効果の短い字(敵にかかる物 = 紫・味方と自分 = 緑)。詳しい欄は「ガッツ」の下に効果の行・その下に熟練の点

@@ -3890,8 +3890,8 @@ const BeatQuestRunResult = ({ st, story, firstMode, onMap, onGear }) => {
   const lossHint = noTrainingYet
     ? (pending.length ? '戦利品の確認後に再挑戦できます' : onGear && !noGear ? '装備を変更して再挑戦できます' : '再挑戦できます')
     : earlyBossGearHint ? '入手した防具やお守りは、|装備の空いている枠に|付けられます。|かけらがあれば|武器も強化できます。'
-    : kind === 'train' ? (noGear ? '修行の Lv を下げて再挑戦できます' : '修行の Lv を下げるか、装備を変更して再挑戦できます')
-      : noGear ? '修行の場で Lv を上げて再挑戦できます' : '修行の場で Lv を上げるか、|装備を変更して|再挑戦できます';
+    : kind === 'train' ? (noGear ? '修行の Lv を下げ、再挑戦できます' : '修行の Lv か装備を変更し、再挑戦できます')
+      : noGear ? '修行で Lv を上げ、再挑戦できます' : '修行や装備の変更で強化し、|再挑戦できます';
   // 舞台と経験値の欄は、このクエストを戦った3体のまま出す(「パーティに入れてみる」で入れ替えても変えない)
   //   3体そろうまでは、相棒と仲間になった子だけ(戦いに出た隊・beatQuestFieldParty)。戦利品の見比べも同じ隊で出す
   const [fought] = React.useState(() => beatQuestFieldParty(st.party, st.starter).members);

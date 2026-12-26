@@ -2,14 +2,14 @@
 // 出るのは、物語・修行の装備の画面で、新しい武器(mh_beat_quest_weapons_v3)を1本でも持っている時だけ(beatQuestArmsOn)。無ければ今までの画面のまま。
 // 計算は 39-beat-quest-arm.jsx・39-beat-quest-ex.jsx、保存は beatQuestArmSet(80-screen-rhythm-quest.jsx)。枠と窓の形は 39-beat-quest-gear-ui.jsx の .mhqg-* を使う
 // 札に出す役割のひとこと(全角7字まで。くわしい文は役割の表の say)
-// 見比べの一覧で名前の下に出す、効果の短い字(社長 r1223-925: 話し言葉でなく「条件：数字」)。数字は武器の表(BEAT_QUEST_ARM_ROLES)から出す
+// 見比べの一覧で名前の下に出す、効果の短い字(社長 r1223-925: 話し言葉でなく「条件：数字」)。数字は武器の表(BEAT_QUEST_ARM_ROLES)から出す。横844の3列で1行に入る長さ(11px で93px)まで。防↓などは戦いの画面の印と同じ字
 const beatQuestArmShort = (form) => {
   const R = beatQuestArmRoleOf(form); if (!R) return '';
   const p = (v) => `${Math.round(v * 100)}%`;
-  return ({ sword: () => `味方の強化：+${R.longBuff}ラウンド`, dagger: () => `弱体1つ：+${p(R.perWeak)}`, stick: () => `全員のガッツ：+${R.teamGuts}`, bell: () => `毎ラウンド：ライフ+${p(R.regen)}`, staff: () => `有利な属性：+${p(R.elWeak)}`,
-    bow: () => `防御無視：${p(R.pierce)}`, gauntlet: () => `かばう：${p(R.cover)}`, spear: () => `1手目：+${p(R.first)}`, flute: () => `ライフ+${p(R.heal)}・復活`, axe: () => `敵の被ダメージ：+${p(R.defDown)}`, fan: () => `全員の被ダメージ：−${p(R.defUp)}`,
-    whip: () => `敵の攻撃：−${p(R.atkDown)}`, baton: () => `全員の与ダメージ：+${p(R.atkUp)}`, claw: () => `クリ率：+${R.crit}`, hammer: () => `敵の次の技：−${p(R.stagger)}`, katana: () => `強化を消費：1つ+${p(R.spendBuff)}`, chakram: () => `敵の弱体：+${R.longWeak}ラウンド`,
-    greatsword: () => `防御ダウン中：+${p(R.vsDefDown)}`, tome: () => `次の被ダメージ：−${p(R.wall)}`, scythe: () => `弱体を消費：1つ+${p(R.spendWeak)}` }[form] || (() => ''))();
+  return ({ sword: () => `強化：+${R.longBuff}ラウンド`, dagger: () => `弱体1つ：+${p(R.perWeak)}`, stick: () => `全員ガッツ：+${R.teamGuts}`, bell: () => `継続回復：${p(R.regen)}`, staff: () => `有利属性：+${p(R.elWeak)}`,
+    bow: () => `防御無視：${p(R.pierce)}`, gauntlet: () => `かばう：${p(R.cover)}`, spear: () => `1手目：+${p(R.first)}`, flute: () => `回復${p(R.heal)}・復活`, axe: () => `敵の防↓：${p(R.defDown)}`, fan: () => `全員の防↑：${p(R.defUp)}`,
+    whip: () => `敵の攻↓：${p(R.atkDown)}`, baton: () => `全員の攻↑：${p(R.atkUp)}`, claw: () => `クリ率：+${R.crit}`, hammer: () => `敵の次技：−${p(R.stagger)}`, katana: () => `強化消費：+${p(R.spendBuff)}`, chakram: () => `弱体：+${R.longWeak}ラウンド`,
+    greatsword: () => `防↓の敵：+${p(R.vsDefDown)}`, tome: () => `次の被弾：−${p(R.wall)}`, scythe: () => `弱体消費：+${p(R.spendWeak)}` }[form] || (() => ''))();
 };
 const BQA_NAMES = Object.freeze(['メイン', 'サブ1', 'サブ2', 'サブ3']);
 const beatQuestArmKindName = (w) => (w.form === 'baton' ? '指揮棒' : (BEAT_QUEST_WEAPON_FORM_BY_ID[w.form] || {}).name || '武器'); // 仲間の「タクト」とまぎれないように(r1223-257)
