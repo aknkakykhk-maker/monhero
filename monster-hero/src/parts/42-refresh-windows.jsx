@@ -15,9 +15,9 @@ ${RF_H} .mh-mframe.rf .mh-win-hd{margin:-16px -16px 14px;padding:12px 16px 11px;
 ${RF_H} .mh-mframe.rf .mh-win-hd.danger{background:${rfStone('#6e2f26', 60, 0, '#0000')};color:#ffe2d6}
 ${RF_H}[data-mh-card] .mh-mframe.rf .mh-win-hd:not(.danger){background:${rfStone('#28425f', 60, 0, '#0000')}}
 ${RF_H} .mh-mframe.rf .mh-win-hd small{display:block;margin-top:2px;color:#e9dfc4;font-size:11px;font-weight:700;text-shadow:0 1px 2px #000}
-/* 横に並ぶ板: 厚みも同じにして、下の端までそろえる */
-${RF_H} .mhg-row>.mhg-plate${RF_NM}{height:auto;min-height:52px!important;margin:2px 2px 8px!important}
-${RF_H} .mhg-row>.mhg-plate.thin${RF_NM}:enabled{border-width:3px;font-size:15px;box-shadow:0 0 0 1.5px #0a0d0c,0 5px 0 1.5px #3b2a12}
+/* 横に並ぶ板: 幅・高さ・字・角・余白・厚みを全部同じにして、色だけで主と控えを見分ける */
+${RF_H} .mhg-row>.mhg-plate${RF_NM}{height:auto;min-height:52px!important;margin:2px 2px 8px!important;padding:0 4px;border-radius:12px!important;font-size:16px!important}
+${RF_H} .mhg-row>.mhg-plate.thin${RF_NM}:enabled{border-width:3px;box-shadow:0 0 0 1.5px #0a0d0c,0 5px 0 1.5px #3b2a12}
 ${RF_H} .mhg-row>.mhg-plate.thin${RF_NM}:enabled:active{transform:translateY(4px);box-shadow:inset 0 2px 5px #0008,0 0 0 1.5px #0a0d0c,0 1px 0 1.5px #3b2a12}
 /* もらった物の行: 磨いた面に、円い石の台の絵 → 名前 → 数 */
 ${RF_H} .mh-win-item{display:flex;min-height:52px;align-items:center;gap:10px;padding:4px 12px 4px 6px;border:1px solid #47574f;border-radius:10px;background:${RF_POLISH};box-shadow:inset 0 1px 3px #000}
@@ -35,8 +35,7 @@ ${RF_H}[data-mh-card] .mh-win-item{border-color:#3a516b;background:linear-gradie
 .mh-gd-note{margin:8px 0 0;text-align:center;font-size:11px;font-weight:700;color:#cdbf9b}
 .mh-gd-count{display:block;margin-top:1px;font-size:11px;font-weight:700;opacity:.85;font-variant-numeric:tabular-nums}
 .mh-msheet-box.guide .mh-msheet-ft{gap:8px}
-.mh-msheet-box.guide .mh-msheet-btn{flex:1 1 0;min-height:50px;font-size:15px!important;white-space:nowrap}
-.mh-msheet-box.guide .mh-msheet-btn.go{flex-grow:1.35;font-size:17px!important}
+.mh-msheet-box.guide .mh-msheet-btn{flex:1 1 0;min-height:50px;font-size:16px!important;white-space:nowrap}
 @media(max-height:460px){.mh-msheet.at-bottom .mh-msheet-box.guide{max-width:min(680px,100%)}.mh-gd-say{padding:8px 11px;font-size:13px;line-height:1.5}.mh-msheet-box.guide .mh-msheet-btn{min-height:44px}.mh-msheet-box.guide.pic .mh-msheet-bd{display:grid;grid-template-columns:minmax(0,38%) minmax(0,1fr);column-gap:14px;align-items:center}.mh-gd-pic{margin:0;max-height:54vh}}
 @media(max-width:359px){.mh-gd-talk{gap:9px}.mh-gd-say{padding:9px 10px;font-size:13px}.mh-msheet-box.guide .mh-msheet-btn{padding:0 6px}}
 `;

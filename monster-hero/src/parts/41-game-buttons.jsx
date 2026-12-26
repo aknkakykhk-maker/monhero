@@ -22,7 +22,7 @@ const PlateButton = ({ tone = 'gold', thin = false, wide = false, icon = null, g
   </button>
 );
 
-// 横に並べる板の段(2026-12-26 社長「ボタンふたつの位置とかサイズ違うのはわざと？」)。主と控えの高さ・上の端・下の端・厚みがそろう。
+// 横に並べる板の段(2026-12-26 社長「ボタンふたつの位置とかサイズ違うのはわざと？」)。主と控えの幅・高さ・上下の端・字・角・厚みがそろい、色だけで見分ける。
 //   控え(thin)が左・主が右。cols … 幅の割合(例 'minmax(0,1fr) minmax(0,1.3fr)'。渡さなければ同じ幅)
 const PlateRow = ({ cols = '', className = '', style = null, children, ...rest }) => (
   <div {...rest} className={`mhg-row${className ? ` ${className}` : ''}`} style={{ ...(cols ? { gridTemplateColumns: cols } : null), ...style }}>{children}</div>

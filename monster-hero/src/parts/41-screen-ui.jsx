@@ -944,7 +944,7 @@ const ConfirmSheet = ({ title, message='', confirmLabel='OK', danger=false, onCo
     {/* 決める字が長い(7字以上)ときは 320 幅で収まらないので、縦に2段(上が決める) */}
     {String(confirmLabel).length > 6
       ? <div className="mt-4 grid grid-cols-1 gap-2"><PlateButton wide tone={danger ? 'danger' : 'gold'} disabled={busy} onClick={onConfirm}>{busy && busyLabel ? busyLabel : confirmLabel}</PlateButton><ModalCloseButton onClick={onCancel} disabled={busy} label="キャンセル"/></div>
-      : <PlateRow className="mt-4" cols="minmax(0,1fr) minmax(0,1.3fr)"><ModalCloseButton onClick={onCancel} disabled={busy} label="キャンセル"/><PlateButton wide tone={danger ? 'danger' : 'gold'} disabled={busy} onClick={onConfirm}>{busy && busyLabel ? busyLabel : confirmLabel}</PlateButton></PlateRow>}
+      : <PlateRow className="mt-4"><ModalCloseButton onClick={onCancel} disabled={busy} label="キャンセル"/><PlateButton wide tone={danger ? 'danger' : 'gold'} disabled={busy} onClick={onConfirm}>{busy && busyLabel ? busyLabel : confirmLabel}</PlateButton></PlateRow>}
   </ModalFrame>
 );
 
