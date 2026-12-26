@@ -99,5 +99,6 @@ const beatQuestMerRig = (() => {
       return { hands, head: out(Q.at(...rig.head)), chest: out(Q.at(rig.spine[0][1], rig.neck[1] + 40)), tail: out(Q.at(mid(960), 960)), lift: () => { g.save(); g.translate(x, y); g.rotate(rot); g.scale(z * f, z); g.translate(-wx, -wy); put.forEach((fn) => fn()); g.restore(); }, arm: (i) => { g.save(); g.translate(x, y); g.rotate(rot); g.scale(z * f, z); g.translate(-wx, -wy); put[i](); g.restore(); } }; };
     return { draw, rig, P };
   };
-  return kit;
+  // 曲げる道具は、ほかの形の体(39-beat-quest-combo-rig-oboro.jsx)でも使う
+  return Object.assign(kit, { make, curve, bend, ease, st });
 })();

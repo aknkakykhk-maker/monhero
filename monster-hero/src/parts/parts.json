@@ -653,6 +653,10 @@
       "role": "ビートクエストの合体技で使うスネグーラチカの切り分け。曲げる道具は 39-beat-quest-combo-rig-undine.jsx"
     },
     {
+      "file": "39-beat-quest-combo-rig-oboro.jsx",
+      "role": "ビートクエストの合体技で使うオボロゲソウの体(しなる茎・曲がる葉と花)。曲げる道具は 39-beat-quest-combo-rig-undine.jsx"
+    },
+    {
       "file": "39-beat-quest-combo-rig-yggdrasil.jsx",
       "role": "ビートクエストの合体技の場面で使う、ユグドラシルの切り分け(動かす部品の形)。使う場面より前に置く"
     },
@@ -763,6 +767,10 @@
     {
       "file": "39-beat-quest-combo-s-d25.jsx",
       "role": "ビートクエストの合体技の場面 d25「水の手ほどき」。凍った湖の絵は images/fx/battle/bq-scene-ice-*.webp。流すのは 39-beat-quest-ex-show.jsx、表への登録は 39-beat-quest-combo-scene.jsx"
+    },
+    {
+      "file": "39-beat-quest-combo-s-d52.jsx",
+      "role": "ビートクエストの合体技の場面 d52(ウンディーネ + オボロゲソウ)。庭の絵は images/fx/battle/bq-scene-garden-*.webp。流すのは 39-beat-quest-ex-show.jsx、表への登録は 39-beat-quest-combo-scene.jsx"
     },
     {
       "file": "39-beat-quest-combo-s-t01.jsx",
