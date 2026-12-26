@@ -343,8 +343,31 @@ const mhBackHittable = (el) => {
   const hit = document.elementFromPoint(x, y);
   return !!hit && (hit === el || el.contains(hit));
 };
+// 上に重ねて開く画面(モンヒロ事件簿)が、自分の戻り先を登録する所。あとから登録した物(中の窓)を先に使う。
+//   画面の中に「戻る」のボタンが見えていない時(読んでいる途中・下へ送らないと閉じるが出ない窓)でも、後ろに隠れた画面の見出しを押さない
+const mhBackLayers = [];
+const useMhBackLayer = (fn, on = true, within = '') => {
+  const ref = useRef(fn);
+  ref.current = fn;
+  useEffect(() => {
+    if (!on) return undefined;
+    const layer = { within, click: () => { if (typeof ref.current === 'function') ref.current(); } };
+    mhBackLayers.push(layer);
+    return () => { const i = mhBackLayers.indexOf(layer); if (i >= 0) mhBackLayers.splice(i, 1); };
+  }, [on, within]);
+};
+// いちばん上の登録。登録した画面の上に別の窓が重なっている時は、その窓の閉じるを先にする
+const mhBackTopLayer = () => {
+  const layer = mhBackLayers[mhBackLayers.length - 1];
+  if (!layer) return null;
+  if (!layer.within) return layer;
+  const hit = document.elementFromPoint((window.innerWidth || 0) / 2, (window.innerHeight || 0) / 2);
+  return !hit || hit.closest(layer.within) ? layer : null;
+};
 const mhBrowserBackTarget = () => {
   if (typeof document === 'undefined' || typeof window === 'undefined') return null;
+  const layer = mhBackTopLayer();
+  if (layer) return layer;
   let best = null, bestRank = 0, bestModal = false;
   for (const el of document.querySelectorAll('button,[role="button"]')) {
     const rank = mhBackRankOf(el);
@@ -354,7 +377,7 @@ const mhBrowserBackTarget = () => {
     if (!mhBackHittable(el)) continue;
     best = el; bestRank = rank; bestModal = inModal;
   }
-  if (best) return best;
+  if (best || mhBackLayers.length) return best;
   // 押せる物が無いとき(演出の札などが一時的に重なっている)は、前と同じく画面の頭の戻るを押す
   return Array.from(document.querySelectorAll('header.mh-screen-head > button[aria-label]')).find(el => !el.disabled && mhBackRankOf(el)) || null;
 };
@@ -942,9 +965,10 @@ const RhythmNoteSwatch = ({ kind, width = 54, height = 42, className = '', look 
 // ・数字のキーボード(inputMode=numeric)。字は20px(16px未満だと iPhone で欄を押したときに画面が拡大される)
 // ・打っている途中でも、数として読めたら min〜max にそろえてすぐ onChange へ渡す(合計などの表示が追いつく)
 // ・空・min未満のあいだは min として数え、max を超えたら max にそろえる。小数は点より前だけ。全角数字も読む
+// ・onShort(true/false) … 欄が空か min 未満の字のあいだ true。決めるボタンを止める所(下の useCountGuard)が使う
 // ・欄に出すのは、打った字がいまの数と合うときだけ打った字、合わなければいまの数(−/＋ を押したら数が出し直される)
 const countInputClamp = (n, min, max) => Math.min(Math.max(min, n), Math.max(min, max));
-const CountInput = ({ value, max, min=1, onChange, unit='', label='数', className='', disabled=false, dataAttrs={} }) => {
+const CountInput = ({ value, max, min=1, onChange, onShort=null, unit='', label='数', className='', disabled=false, dataAttrs={} }) => {
   const safeMin=Math.max(0, Math.floor(Number(min)||0));
   const safeMax=Math.max(0, Math.floor(Number(max)||0));
   const current=countInputClamp(Math.floor(Number(value)||safeMin), safeMin, safeMax);
@@ -956,32 +980,55 @@ const CountInput = ({ value, max, min=1, onChange, unit='', label='数', classNa
   };
   const type=(raw)=>{
     const { digits, n }=readDraft(raw);
+    if(onShort) onShort(n===null||n<safeMin);
     if(n!==null&&n>Math.max(safeMin,safeMax)) { const top=Math.max(safeMin,safeMax); setDraft(String(top)); onChange&&onChange(top); return; }
     setDraft(digits);
     onChange&&onChange(countInputClamp(n===null?safeMin:n, safeMin, safeMax));
   };
   const draftMatches=draft!==null&&countInputClamp(readDraft(draft).n??safeMin, safeMin, safeMax)===current;
+  const shown=draftMatches?draft:String(current);
   return <input type="text" inputMode="numeric" pattern="[0-9]*" enterKeyHint="done" autoComplete="off" data-quantity-input {...dataAttrs}
     aria-label={`${label}（${safeMin.toLocaleString()}〜${Math.max(safeMin,safeMax).toLocaleString()}${unit}）`}
-    disabled={disabled||safeMax<safeMin||safeMax<=0} value={draftMatches?draft:String(current)} onChange={(e)=>type(e.target.value)}
-    onFocus={(e)=>e.target.select()} onBlur={()=>setDraft(null)} onKeyDown={(e)=>{ if(e.key==='Enter') e.currentTarget.blur(); }}
-    style={{fontSize:20}} className={`min-h-[44px] min-w-0 rounded-xl border border-white/20 bg-black/40 px-1 text-center font-black font-mono text-white outline-none focus:border-amber-300 disabled:opacity-40 ${className}`}/>;
+    disabled={disabled||safeMax<safeMin||safeMax<=0} value={shown} onChange={(e)=>type(e.target.value)}
+    onFocus={(e)=>e.target.select()} onBlur={()=>{ setDraft(null); if(onShort) onShort(false); }} onKeyDown={(e)=>{ if(e.key==='Enter') e.currentTarget.blur(); }}
+    style={{fontSize:20,...(shown.length>9?{fontSize:16}:{})}} className={`min-h-[44px] min-w-0 rounded-xl border border-white/20 bg-black/40 px-1 text-center font-black font-mono text-white outline-none focus:border-amber-300 disabled:opacity-40 ${className}`}/>;
+};
+// 数の欄が空・0 のあいだは決めさせない(2026-12-26)。欄は離れると最小の数へそろうので、そのまま「購入する」を押した指で1個の注文が通っていた。
+//   onShort … CountInput / QuantityStepper へ渡す  /  press … 決めるボタンへ広げて渡す(押し始めに欄が空・0 だったかを覚える)
+//   guard(fn) … 押したときの処理。押し始めか今が空・0 なら fn を呼ばず、note を立てて「1個以上」を見せる(次の1回は、そろえた数で決められる)
+//   ★ボタンを disabled にしない。disabled だと押し始めが届かず、欄を離れて押せるように戻ったところへ同じ指の click が落ちる端末がある
+const useCountGuard = () => {
+  const [short,setShort]=React.useState(false);
+  const [note,setNote]=React.useState(false);
+  const shortRef=React.useRef(false), pressRef=React.useRef(false);
+  return {
+    short, note:short||note,
+    onShort:(v)=>{ shortRef.current=!!v; setShort(!!v); setNote(false); },
+    press:{ onPointerDown:()=>{ pressRef.current=shortRef.current; }, 'aria-disabled':short||undefined, style:short?{opacity:.45}:undefined },
+    guard:(fn)=>()=>{ const stop=shortRef.current||pressRef.current; pressRef.current=false; setNote(stop); if(!stop) fn(); },
+  };
 };
 // value は 1〜max に収めてから onChange へ渡す。max が 0 のときは何も増やせない(MAX も押せない)
-const QuantityStepper = ({ value, max, onChange, unit='個', maxClass='' }) => {
+// 数の欄は真ん中に広く取る(2026-12-26。5つに等分していて、縦320で「12345」が「123」に見えた)。欄が空・0 のまま −/＋/MAX を押したら、欄を出し直して数とそろえる
+const QuantityStepper = ({ value, max, onChange, onShort=null, unit='個', maxClass='' }) => {
+  const [inputKey,setInputKey]=React.useState(0);
+  const shortRef=React.useRef(false);
+  const noteShort=(v)=>{ shortRef.current=v; if(onShort) onShort(v); };
   const safeMax=Math.max(0, Math.floor(Number(max)||0));
   const count=Math.min(Math.max(1, Math.floor(Number(value)||1)), Math.max(1, safeMax));
   const setCount=(next)=>onChange&&onChange(Math.min(Math.max(1, next), Math.max(1, safeMax)));
+  const settle=(e)=>{ if(shortRef.current&&e.target.closest('button')){ noteShort(false); setInputKey(k=>k+1); } };
+  const longMax=`${safeMax.toLocaleString()}${unit}`.length>7;
   const stepClass='mh-button mh-button-secondary min-h-[44px] rounded-xl bg-slate-800 font-black active:scale-95 disabled:opacity-30';
   return <>
-    <div className="mt-2 grid grid-cols-5 items-center gap-1.5">
-      <button type="button" disabled={count<=1} onClick={()=>setCount(count-10)} className={stepClass}>-10</button>
+    <div className="mt-2 grid grid-cols-[minmax(0,1fr)_minmax(0,2.8fr)_minmax(0,1fr)] items-center gap-2" onClick={settle}>
       <button type="button" disabled={count<=1} onClick={()=>setCount(count-1)} className={stepClass}>-1</button>
-      <CountInput value={count} max={safeMax} onChange={setCount} unit={unit} className="w-full"/>
+      <CountInput value={count} max={safeMax} onChange={setCount} unit={unit} className="w-full" key={inputKey} onShort={noteShort}/>
       <button type="button" disabled={count>=safeMax} onClick={()=>setCount(count+1)} className={stepClass}>+1</button>
+      <button type="button" disabled={count<=1} onClick={()=>setCount(count-10)} className={stepClass}>-10</button>
+      <button type="button" disabled={safeMax<=0} onClick={()=>setCount(safeMax)} className={`mh-button mh-button-secondary min-h-[44px] whitespace-nowrap rounded-xl px-1 font-black active:scale-95 disabled:opacity-30 ${longMax?'text-[11px]':''} ${maxClass}`}>MAX（{safeMax.toLocaleString()}{unit}）</button>
       <button type="button" disabled={count>=safeMax} onClick={()=>setCount(count+10)} className={stepClass}>+10</button>
     </div>
-    <button type="button" disabled={safeMax<=0} onClick={()=>setCount(safeMax)} className={`mh-button mh-button-secondary mt-2 min-h-[44px] w-full rounded-xl font-black active:scale-95 disabled:opacity-30 ${maxClass}`}>MAX（{safeMax.toLocaleString()}{unit}）</button>
   </>;
 };
 // 名前を入れる窓(2026-10-05)。ブリーダー名とマスモンの名前の窓が、ほぼ同じ作りで別々に手書きされ、

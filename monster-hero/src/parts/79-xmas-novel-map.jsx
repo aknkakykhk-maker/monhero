@@ -482,6 +482,7 @@ const XmasNovelMap = ({ script, save, route, playerName, onRedo, onGuide, onBack
   // 見方: まだの結末へ(行き方の一覧)/時系列。結末を1つでも見たら、まだの結末へから開く(保存はしない)
   const [view, setView] = useState(() => (save && Array.isArray(save.endings) && save.endings.length && todo.total ? 'todo' : 'time'));
   const [todoPick, setTodoPick] = useState(null); // 押したまだの結末 { e, ... }
+  useMhBackLayer(() => { if (pick) setPick(null); else setTodoPick(null); }, !!(pick || todoPick), '[data-xmas-novel-host]');
   const [more, setMore] = useState(false); // 行き方の窓で「もう少しヒント」を開いているか
   // 押したまだの結末の飛び先(着けるか確かめた物・足りない印は補う・r1202-017)。窓を開いた時に1回だけ求める
   const pickWay = useMemo(() => (todoPick ? xmasNovelMapWayJump(script, save, route, todoPick.e, side) : null), [todoPick, script, save, route, side]);

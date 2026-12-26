@@ -1,0 +1,28 @@
+import json,glob,math,collections as C
+# 式の腕の倍率 A は、武器の本数と + から(どの組も同じ + なので、組ごとに A を式の値から逆算する)
+arms={'r1':lambda no:2,'r2':lambda no:{3:1,6:3,8:4,10:4}[no]}; PLUS=[0,0,1,2,2,3,3,4,4,5]
+O=C.defaultdict(list)
+for t in('r1','r2'):
+    G=C.defaultdict(lambda:C.defaultdict(list))
+    for f in glob.glob(t+'-*.txt'):
+        for l in open(f):
+            r=json.loads(l); h,fn=r['name'].split(':'); G[(r['no'],r['rate'],fn)][h].append(sum(r['k'])/len(r['k']))
+    for (no,rate,fn),d in G.items():
+        b=sum(d['なし'])/len(d['なし'])
+        # 上乗せ0.5・3本の時の式の倍率から A を出す
+        for h,v in d.items():
+            if h!='なし': O[(t,no,h[:-1],int(h[-1]))].append(sum(v)/len(v)-b)
+import re
+F={}
+for t in('r1','r2'):
+    fs=C.defaultdict(list)
+    for f in glob.glob(t+'-*.txt'):
+        for l in open(f):
+            r=json.loads(l); fs[(r['no'],r['name'].split(':')[0])].append(r['F'])
+    for no in {k[0] for k in fs}:
+        m=lambda n:sum(fs[(no,n)])/len(fs[(no,n)]); F[(t,no)]=0.5/(m('bell3')/m('なし')-1)
+for h in('bell','flute'):
+    print(h,'A',{k:round(v,2) for k,v in F.items()} if h=='bell' else '')
+    for b in ([0,.05,.1,.15,.2,.5] if h=='bell' else [.3,.5,.6,.7,.8,.9]):
+        e=[(math.log(1+n*b/(3*F[(t,no)]))-sum(v)/len(v)) for (t,no,hh,n),v in O.items() if hh==h]
+        print(b,'二乗平均',round((sum(x*x for x in e)/len(e))**.5,3),'平均のずれ',round(sum(e)/len(e),3))
