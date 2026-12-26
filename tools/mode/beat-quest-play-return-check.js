@@ -1,10 +1,10 @@
 #!/usr/bin/env node
 // ビートクエスト: 演奏が終わってから戦いの絵が出るまでの間に、別の画面が1コマも入らないか(2026-12-27。「記録を読み込んでいます」だけの深緑の画面が一瞬はさまっていた)。
-//   node tools/mode/beat-quest-play-return-check.js [--size 390x844] [--cpu 4] [--only attack,full,guard,ex,combo,first,quit,slow] [--shots <フォルダ>] [--base <本番のアドレス>]
+//   node tools/mode/beat-quest-play-return-check.js [--size 390x844] [--cpu 4] [--only attack,full,light,guard,ex,combo,first,quit,slow] [--shots <フォルダ>] [--base <本番のアドレス>]
 //   画面が描き替わるたびに、いま出ている画面を控える。攻撃・防ぐ番・EX・合体技の後と、途中でやめた時、読み込みがとても遅い時(戦いの絵が出る前に止まったままにならないか)
 'use strict';
 require('./lib/beat-quest-battle-page')(async ({ page, must, ev, wait, click, has, coach, begin, fresh, until, gauge, notes, HANDS, ATK, DEF, argOf }) => {
-  const ONLY = argOf('--only', 'attack,full,guard,ex,combo,first,quit,slow').split(',');
+  const ONLY = argOf('--only', 'attack,full,light,guard,ex,combo,first,quit,slow').split(',');
   // 画面が描き替わるたびに、出ている画面と時刻を控える
   await ev(() => { const L = window.__mhSeen = []; const at = () => { const q = (s) => { const e = document.querySelector(s); return !!(e && e.getClientRects().length); };
     if (q('[data-rhythm-celebrating="1"],[data-rhythm-celebrate]')) return 'お祝いの表示'; // フルコンボの大きな表示も、この演奏では出さない
@@ -18,6 +18,12 @@ require('./lib/beat-quest-battle-page')(async ({ page, must, ev, wait, click, ha
   // 混んだ台では、機械の手が1つ落とす事がある。フルコンボが取れるまで、3回まで演奏する(画面は毎回見る)
   if (ONLY.includes('full')) { let full = false; for (let i = 0; i < 3 && !full; i++) { await fresh(); await until('ally'); await begin(ATK, '全部叩く'); await ev(HANDS, [0, await notes()]); await back('全部叩いた後'); full = await ev(() => BEAT_QUEST_STORE.get().battle.log.filter((x) => x.k === 'ally').pop().full === true); }
     must(full, '全部叩けている(フルコンボ)'); }
+  // ノーツを WebGL で描く端末では、フルコンボの時、曲の終わりの光(お祝いの見せ場)が演奏の板に描かれていた(2026-12-27)。番の演奏では1回も描かない
+  if (ONLY.includes('light')) { const KEY = 'mh_rhythm_canvas_v1', was = await ev((k) => { const v = localStorage.getItem(k); localStorage.setItem(k, 'webgl'); return v; }, KEY); let full = false, gl = '';
+    await ev(() => { const R = RHYTHM_CANVAS_RENDERER, f = R.drawFinale; window.__mhFinale = 0; R.drawFinale = function (...a) { window.__mhFinale += 1; return f.apply(this, a); }; });
+    for (let i = 0; i < 3 && !full; i++) { await fresh(); await until('ally'); await begin(ATK, 'WebGL で全部叩く'); const list = await notes(); gl = await ev(() => `${RHYTHM_CANVAS_RENDERER.backend}/${RHYTHM_CANVAS_RENDERER.sceneLight === true}`); await ev(HANDS, [0, list]); await back('WebGL で全部叩いた後'); full = await ev(() => BEAT_QUEST_STORE.get().battle.log.filter((x) => x.k === 'ally').pop().full === true); }
+    const drew = await ev(() => window.__mhFinale); must(full && gl === 'webgl/true', `WebGL で描き、全部叩けている(描き方 ${gl}・フルコンボ ${full})`); must(drew === 0, `曲の終わりの光を描いた回数 ${drew}(0 のはず)`);
+    await ev(([k, v]) => { if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); }, [KEY, was]); }
   if (ONLY.includes('guard')) { await until('foe'); await begin(DEF, '防ぐ番'); await back('防ぐ番の後'); }
   for (const [key, n, what] of [['ex', 1, 'EX'], ['combo', 2, '合体技']]) if (ONLY.includes(key)) { await fresh(); await until('ally'); await gauge(); for (let i = 0; i < 60 && !(await has('[data-beat-quest-ex-pick]')); i++) { await coach(); await page.waitForTimeout(150); }
     for (let k = 0; k < n; k++) { await ev((j) => document.querySelectorAll('[data-beat-quest-ex-pick]')[j].click(), k); await page.waitForTimeout(300); } await page.waitForTimeout(500);
