@@ -121,11 +121,14 @@ async function gameSide() {
   const open = async (context, more = {}) => {
     const page = await context.newPage();
     page.on('pageerror', (e) => errors.push(String(e)));
+    let last = Date.now(), ui = false; page.on('request', (q) => { if (/\/audio\//.test(q.url())) { last = Date.now(); ui = ui || /\/audio\/se-ui-/.test(q.url()); } });
     if (more) await page.addInitScript((t) => { window.__mhAssetSourceTest = t; }, { ...test, ...more });
     await page.goto(`${base}index.html`, { waitUntil: 'load' });
     await page.waitForFunction(() => typeof MH_ASSET_NET !== 'undefined' && typeof ASSET_CACHE !== 'undefined' && navigator.serviceWorker.controller, null, { timeout: 90000 });
     if (more && more.wait === false) return page;
-    await page.waitForTimeout(1500); // 起動のときに鳴らす曲を読み終える
+    // 起動のときに鳴らす曲と、その後にまとめて読むボタンの音(se-ui-)を頼み終えて、1.5秒静かになるまで待つ。
+    // 前は1.5秒だけ待っていて、混んだ台ではボタンの音が後から届き、演奏の曲の数に混ざって赤になった(2026-12-27)
+    const from = Date.now(); while (Date.now() - from < 30000 && !(ui && Date.now() - last > 1500)) await page.waitForTimeout(100);
     near.length = 0; far.length = 0;
     return page;
   };
