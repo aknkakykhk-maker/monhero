@@ -1,6 +1,7 @@
 // 主な画面の短い字(題名・タブ・16字までの札)が、言葉の途中で折れていないかを数える(2026-10-20 改善部の見直し M3)。
 //
-//   node tools/boot/ja-wrap-check.js
+//   node tools/boot/ja-wrap-check.js               … 幅320と390
+//   node tools/boot/ja-wrap-check.js --part w320   … その幅だけ(CI の台はこの小分けで回す。1本では混んだ台で上限の600秒に近づいた・2026-12-26)
 //
 // 「継/承」「攻/撃」「スネグーラチ/カ」のように、日本語は既定だとどの文字の間でも折れる。
 // 画面の字を1文字ずつの位置で見て行の変わり目を出し、Intl.Segmenter の言葉の切れ目と合わない所を数える。
@@ -17,7 +18,7 @@
 const { passTitle } = require('./pass-boot');
 const { eachPage } = require('../browser/each-page'); // 大きさ・場面ごとの回を同時に進める(待ちが重なるだけ。確かめる項目は同じ・2026-12-06 ブラウザ検査の見直し)
 const http = require('http'), path = require('path'), fs = require('fs');
-const ROOT = path.resolve(__dirname, '..', '..'), WIDTHS = (process.env.JA_WRAP_WIDTHS || '320,390').split(',').map(Number); // PC の 1280 は ja-wrap-pc-check.js から
+const ROOT = path.resolve(__dirname, '..', '..'), WIDTHS = process.env.JA_WRAP_WIDTHS ? process.env.JA_WRAP_WIDTHS.split(',').map(Number) : require('../ci/parts').pick(['w320', 'w390']).map((w) => Number(w.slice(1))); // PC の 1280 は ja-wrap-pc-check.js から
 let PORT = 0; // 空いている番号を使う(PC の分と並べて回してもぶつからないように)
 let failed = 0;
 const ok = (name, cond, detail = '') => { console.log(`${cond ? 'OK' : 'NG'}: ${name}${detail ? ` — ${detail}` : ''}`); if (!cond) failed++; };

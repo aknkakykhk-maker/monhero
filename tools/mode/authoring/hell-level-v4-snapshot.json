@@ -33,6 +33,7 @@
   "senjou_no_shippuu_hell_debug:HELL": 48,
   "makutsu_no_senritsu_hell_debug:HELL": 38,
   "the_city_beneath_the_comets_hell_debug:HELL": 61,
+  "the_city_beneath_the_comets_full_hell_debug:HELL": 63,
   "freedom_dive_hell_debug:HELL": 71,
   "only_my_railgun_hell_debug:HELL": 39,
   "big_bridge_no_shitou_hell_debug:HELL": 64,
@@ -106,6 +107,7 @@
   "three_y_three_s_hell_debug:HELL": 75,
   "reason_hell_debug:HELL": 75,
   "reason_short_hell_debug:HELL": 73,
+  "paranoia_revolution_hell_debug:HELL": 83,
   "nnrt_hell_debug:HELL": 77,
   "thunderbolt_hell_debug:HELL": 61,
   "almagest_hell_debug:HELL": 71,
@@ -116,9 +118,16 @@
   "datte_sukidamon_hell_debug:HELL": 45,
   "matane_no_atode_hell_debug:HELL": 36,
   "make_room_hell_debug:HELL": 44,
+  "mu_itsuwari_no_gaika_hell_debug:HELL": 93,
+  "the_kiosk_beat_hell_debug:HELL": 48,
   "black_shout_hell_debug:HELL": 60,
   "toward_the_stars_short_hell_debug:HELL": 52,
   "kaze_ga_soyogu_hell_debug:HELL": 20,
-  "grievous_lady_hell:MASTER": 67
+  "grievous_lady_hell:MASTER": 67,
+  "deinos_phainein_hell_debug:HELL": 85,
+  "beyond_the_falling_sky_full_hell_debug:HELL": 40,
+  "beyond_the_falling_sky_hell_debug:HELL": 42,
+  "heroes_horizon_hell_debug:HELL": 39,
+  "sayonara_no_mae_ni_hell_debug:HELL": 37
  }
 }

@@ -1,0 +1,62 @@
+/* 序章: 本編と同じ、暗い窓と赤い名札 */
+[data-event-story^="xmas_story_"] [data-story-sheet]{background:linear-gradient(180deg,#14100e,#070505)!important;border-color:#6d0b12!important;box-shadow:0 -10px 30px #000a!important;font-family:'Hiragino Mincho ProN','Yu Mincho','Noto Serif JP',serif}
+[data-event-story^="xmas_story_"] [data-story-title-line],[data-event-story^="xmas_story_"] [data-story-sheet] p{color:#a59c87!important}
+[data-event-story^="xmas_story_"] [data-story-sheet] [data-story-line-box]{background:linear-gradient(180deg,#19120f,#0b0807)!important;border:0!important;border-radius:4px!important;box-shadow:0 0 0 1px #6d0b1299!important;padding:10px 14px!important}
+[data-event-story^="xmas_story_"] [data-story-sheet] [data-story-line-box]>span:first-child{margin:-2px 0 2px -14px;padding:2px 14px 2px 12px!important;border-radius:0 2px 2px 0!important;border-left:5px solid #a3161f;background:#241512!important;color:#e2d9c4!important;font-size:12px!important}
+[data-event-story^="xmas_story_"] [data-story-sheet] [data-story-line-box]>span:nth-child(2){color:#e2d9c4!important}
+[data-event-story^="xmas_story_"] [data-story-speaker]>span:nth-child(2){display:none}
+[data-event-story^="xmas_story_"] [data-story-sheet]{border-radius:6px 6px 0 0!important}
+[data-event-story^="xmas_story_"] [data-story-speaker]>span:first-child{filter:none!important}
+[data-event-story^="xmas_story_"] [data-story-speaker] *{box-shadow:none!important;border-color:#8d7650!important}
+.mh-nv-sheet .mh-nv-panel{border-radius:4px!important}
+.mh-cb.mh-cb.mh-cb>.mh-screen-head{position:relative;margin-right:-16px!important;border-radius:0!important}
+[data-story-buttons]>button{white-space:nowrap}
+:root{--lea:url(images/ui/casebook/leather.webp) 0 0/80px 80px;--foil:url(images/ui/casebook/foil.webp);--wax:url(images/ui/casebook/wax.webp)}
+@keyframes cb-press{0%{transform:translateY(-50%) scale(1.7);opacity:0}60%{transform:translateY(-50%) scale(.92);opacity:1}100%{transform:translateY(-50%) scale(1)}}
+/* 革の表紙の板: 左に背の溝、下に紙の束。押すと束がつぶれて沈む */
+.mh-nv-btn:not(.tool),.mh-nve-btn,[data-event-story^="xmas_story_"] [data-story-buttons]>button,.mh-cb .mhg-plate.mhg-plate.mhg-plate,.mh-cb-page.mh-cb-page{
+  position:relative!important;isolation:isolate;border:0!important;border-radius:3px 6px 6px 3px!important;margin-bottom:6px!important;color:#e6d9bd!important;text-shadow:0 1px 1px #000!important;font-family:'Hiragino Mincho ProN','Yu Mincho','Noto Serif JP',serif!important;letter-spacing:.06em;
+  background:linear-gradient(90deg,#0008 0,#0002 7px,#0009 9px,#fff1 11px,#0000 16px),var(--lea),#2a1916!important;
+  box-shadow:inset 0 1px 0 #ffffff24,inset 0 -1px 0 #0009,0 1px 0 #0b0504,0 2px 0 #b8a27a,0 3px 0 #75623f,0 4px 0 #b8a27a,0 5px 0 #140807,0 9px 12px #0009!important;transition:transform .07s,box-shadow .07s}
+:is(.mh-nv-btn:not(.tool),.mh-nve-btn,[data-event-story^="xmas_story_"] [data-story-buttons]>button,.mh-cb .mhg-plate,.mh-cb-page):not(:disabled):is(:active,.is-pressed){transform:translateY(4px)!important;box-shadow:inset 0 1px 0 #ffffff14,inset 0 2px 6px #000a,0 1px 0 #75623f,0 2px 3px #000c!important}
+:is(.mh-nv-btn:not(.tool),.mh-nve-btn,[data-event-story^="xmas_story_"] [data-story-buttons]>button,.mh-cb .mhg-plate.mhg-plate.mhg-plate,.mh-cb-page)::before{content:''!important;position:absolute!important;z-index:-1;inset:3px 3px 3px 12px!important;width:auto;height:auto!important;background:none!important;border:17px solid transparent!important;border-radius:0!important;border-image:var(--foil) 56 / 17px stretch!important;opacity:.42!important;pointer-events:none}
+/* 主: 赤い革 + 明るい箔 */
+.mh-nv-btn:not(.tool)[data-on],.mh-nv-boot-btn.primary,.mh-nv-decide .mh-nv-btn:not(:disabled),[data-event-story^="xmas_story_"] [data-story-buttons]>button:last-child,.mh-cb .mhg-plate.mhg-plate.mhg-plate:not(.thin){color:#f8e3ae!important;font-weight:900!important;
+  background:linear-gradient(90deg,#0008 0,#0002 7px,#0009 9px,#fff2 11px,#0000 16px),var(--lea),#741a1d!important}
+:is(.mh-nv-btn:not(.tool)[data-on],.mh-nv-decide .mh-nv-btn:not(:disabled),[data-event-story^="xmas_story_"] [data-story-buttons]>button:last-child,.mh-cb .mhg-plate.mhg-plate.mhg-plate:not(.thin))::before{opacity:1!important}
+/* 押せない: 箔が落ち、紙の束が無い */
+:is(.mh-nv-btn:not(.tool),.mh-nve-btn,.mh-cb .mhg-plate.mhg-plate.mhg-plate,.mh-cb-page.mh-cb-page):disabled{opacity:1!important;color:#7d7263!important;background:var(--lea),#1a1412!important;box-shadow:inset 0 2px 6px #000a,0 0 0 1px #0008!important}
+:is(.mh-nv-btn:not(.tool),.mh-cb-page):disabled::before{opacity:.12!important}
+/* 上の道具: 本からのぞく見出しの革。入れると長く引き出される */
+.mh-nv-btn.tool{border-radius:0 0 7px 7px!important;color:#d9ccb1!important;background:linear-gradient(#000a,#0000 9px),var(--lea),#231512!important;box-shadow:inset 0 -1px 0 #0009,inset 1px 0 0 #ffffff14,0 3px 6px #0009!important;margin-top:0;transition:transform .16s cubic-bezier(.2,1.5,.4,1)}
+.mh-nv-btn.tool::before{content:'';position:absolute;left:4px;right:4px;bottom:3px;height:3px;border-block:1px solid #c79b52;opacity:.5;pointer-events:none}
+.mh-nv-top::before{content:'';position:absolute;left:-10px;right:-10px;top:-6px;height:6px;background:var(--lea),#170c0a;box-shadow:0 1px 0 #c79b5288,0 3px 5px #000a;pointer-events:none}
+.mh-nv-btn.tool:is(:active,.is-pressed){transform:translateY(3px)!important}
+.mh-nv-btn.tool[data-on]{color:#fbe6b0!important;background:linear-gradient(#0009,#0000 9px),var(--lea),#80191e!important;padding-top:10px!important;padding-bottom:10px!important;margin-bottom:-14px;align-self:flex-start}
+.mh-nv-btn.tool[data-on]::before{opacity:1;height:4px}
+/* 選択肢: 横に寝かせた薄い本。左が革の背、右の地は紙。選ぶと封ろうが押される */
+.mh-nv-choice{position:relative;isolation:isolate;overflow:visible;padding-left:38px!important;padding-right:58px!important;border-radius:3px!important;margin-bottom:6px;color:#ece1c8!important;
+  background:linear-gradient(90deg,#0000 0 24px,#000a 24px,#0000 34px),linear-gradient(90deg,#0009,#fff2 9px,#0006 24px,#0000 24px),linear-gradient(90deg,#641519 24px,#1a1310 24px)!important;
+  box-shadow:inset 0 1px 0 #ffffff17,0 1px 0 #0b0504,0 2px 0 #8f7c58,0 3px 0 #5a4a30,0 4px 0 #120706,0 7px 10px #0009!important;transition:transform .07s,box-shadow .07s}
+.mh-nv-choice::before{content:'';position:absolute;left:0;top:0;bottom:0;width:24px;border-radius:3px 0 0 3px;background:linear-gradient(#0000 6px,#d8ac5c 6px 7px,#0000 7px 9px,#d8ac5c 9px 10px,#0000 10px) 0 0/100% 50% no-repeat,linear-gradient(0deg,#0000 6px,#d8ac5c 6px 7px,#0000 7px 9px,#d8ac5c 9px 10px,#0000 10px) 0 100%/100% 50% no-repeat,var(--lea);pointer-events:none}
+.mh-nv-choice::after{content:'';position:absolute;right:9px;top:50%;width:38px;height:38px;border-radius:50%;transform:translateY(-50%);box-shadow:inset 0 0 0 1px #d8ac5c33,inset 0 2px 5px #0008;pointer-events:none}
+.mh-nv-choice:is(:active,.is-pressed){transform:translateY(3px)!important;box-shadow:inset 0 1px 0 #ffffff10,0 1px 0 #5a4a30,0 2px 3px #000c!important}
+.mh-nv-choice[data-pick]{color:#fbeac0!important;background:linear-gradient(90deg,#0000 0 24px,#000a 24px,#0000 34px),linear-gradient(90deg,#0009,#fff2 9px,#0006 24px,#0000 24px),linear-gradient(90deg,#8a1c21 24px,#33130f 24px)!important;box-shadow:inset 0 0 0 1px #d8ac5c,0 1px 0 #0b0504,0 2px 0 #8f7c58,0 3px 0 #5a4a30,0 4px 0 #120706,0 7px 10px #0009!important}
+.mh-nv-choice[data-pick]::after{width:46px;height:46px;right:5px;background:var(--wax) 50%/contain no-repeat;box-shadow:none;animation:cb-press .28s ease-out both}
+/* 一覧と事件のページ */
+.mh-cb.mh-cb.mh-cb{background:radial-gradient(110% 70% at 50% 10%,#2b1a16,#0f0807)!important;color:#e6d9bd!important}
+.mh-cb.mh-cb.mh-cb>.mh-screen-head{background:var(--lea),#3d1214!important;border:0!important;border-bottom:1px solid #c79b52!important;box-shadow:0 -4px 0 -3px #c79b52 inset,0 4px 10px #000a!important}
+.mh-cb .mh-screen-head h2,.mh-cb-foot b{font-family:'Hiragino Mincho ProN','Yu Mincho','Noto Serif JP',serif;color:#f1dfb4!important}
+.mh-cb-wood.mh-cb-wood{border:0;border-radius:4px 7px 7px 4px;background:linear-gradient(90deg,#0008 0,#0000 8px,#0009 10px,#fff1 12px,#0000 18px),var(--lea),#4a1417;box-shadow:inset 0 1px 0 #ffffff24,0 1px 0 #0b0504,0 2px 0 #b8a27a,0 3px 0 #75623f,0 4px 0 #b8a27a,0 5px 0 #140807,0 9px 14px #000a}
+.mh-cb-wood .mh-cb-pic{left:16px;top:9px;right:9px;border-radius:1px;box-shadow:0 0 0 1px #c79b52,0 0 0 3px #2a0c0d,0 0 0 4px #c79b5288}.mh-cb-hero .mh-cb-pic{inset:9px 9px 9px 16px!important}
+.mh-cb-wood .mh-cb-foot{background:none;border:0;left:16px}
+.mh-cb-no{background:#1b0c0bee;color:#f0d28c;border-radius:0 0 3px 0;border-right:1px solid #c79b52;border-bottom:1px solid #c79b52;font-family:'Hiragino Mincho ProN','Noto Serif JP',serif}
+.mh-cb-page.mh-cb-page{padding:7px 12px 7px 22px!important;margin-bottom:0!important}
+.mh-cb-page small{color:#b3a487!important}.mh-cb-page i{color:#e0b766!important}
+.mh-cb-page:not(.big)::before{border-image:none!important;border:0!important;inset:0 0 0 12px!important;background:linear-gradient(#c79b52,#c79b52) 0 4px/100% 1px no-repeat,linear-gradient(#c79b52,#c79b52) 0 calc(100% - 4px)/100% 1px no-repeat!important}
+.mh-cb-next,.mh-cb .mh-xmas-paper{background:#120b0a!important;border-color:#5a3b2a!important}
+[data-event-story^="xmas_story_"] [data-story-cast] *{box-shadow:none!important;border-color:#8d7650!important}
+.mh-nv-btn.tool:has(.cnt){z-index:2}
+@media(max-width:355px){[data-event-story^="xmas_story_"] [data-story-buttons]>button{letter-spacing:0!important;padding:0 4px 0 12px!important}}
+[data-event-story^="xmas_story_"] [data-story-banner]{background:#0d0908e8!important;border:1px solid #6d0b12!important;border-radius:4px!important;box-shadow:0 8px 20px #0009!important}
+@media(max-width:355px){[data-event-story^="xmas_story_"] [data-story-buttons].grid-cols-\[1fr_2fr\]{grid-template-columns:minmax(0,2fr) minmax(0,3fr)!important}}
