@@ -27,8 +27,9 @@ ok(/\.\.\.\(msxLostNorm\(raw\.lost, s\) \? \{ lost: msxLostNorm\(raw\.lost, s\) 
 // ③
 const p = CUP.indexOf('  const finish = (won, extra) =>'); const fin = CUP.slice(p, CUP.indexOf('  const canSkip', p)); ok(p > 0 && /setPhase\('win'\); return; \}/.test(fin) && fin.indexOf('onLost(note)') > fin.indexOf('return; }') && fin.indexOf("setPhase('lose')") > fin.indexOf('onLost(note)'), '③ 負けたときに控えを渡していない・勝ったときに渡している');
 ok(/useState\(lost \? 'lose' : startAt \|\| 'bracket'\)/.test(CUP) && /settle\(false, \(lostNote && lostNote\.use\) \|\| undefined\)/.test(CUP), '③ 控えから負けた画面を始めていない');
-ok(/delete o\.showPend; delete o\.lost;/.test(R3) && /setRun\(\{ \.\.\.run, lost: undefined, s: r\.state/.test(R3) && /onLost=\{\(note\) => setRun\(\{ \.\.\.run, lost: \{ \.\.\.note, key: msxLostKey\(s\) \} \}\)\}/.test(R3), '③ 控えの保存・片づけが無い');
+ok(/delete o\.showPend; delete o\.lost;/.test(R3) && /setRun\(\{ \.\.\.run, lost: undefined, \.\.\.\(b\.kind === 'summit' \? \{ arcPick: `\$\{s\.turn\}:\$\{b\.round\}` \} : \{\}\), s: r\.state/.test(R3) && /onLost=\{\(note\) => setRun\(\{ \.\.\.run, lost: \{ \.\.\.note, key: msxLostKey\(s\) \} \}\)\}/.test(R3), '③ 控えの保存・片づけが無い');
 ok(/!run\.showPend && !msxLostOf\(run\) && !run\.r3skip && preAt !== preKey/.test(MAIN), '③ 期末の大会で、開き直すと当日の画面に戻る');
+ok(/if \(pickKey && !lost && msxArcHas/.test(R3), '③ ヒーローズファイナルで、開き直すと試合の前の会話がもう一度出る');
 // ④
 const z = Number((/\.msc-root\{position:fixed;inset:0;z-index:(\d+)/.exec(CUP) || [])[1]); const up = [...MAIN.matchAll(/zIndex: (\d+)[^}]*\}\} data-msx-(save-ng|ask)/g)]; ok(z > 0 && up.length === 2 && up.every((m) => Number(m[1]) > z), '④ 知らせの窓が試合の画面の下に隠れる');
 if (ng) { console.log(`負けた後の控え: ${ng} 件の違い(${n} 件中)`); process.exit(1); }
