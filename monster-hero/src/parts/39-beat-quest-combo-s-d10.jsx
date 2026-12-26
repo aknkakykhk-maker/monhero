@@ -34,20 +34,31 @@ const beatQuestD10Tiger = (X, o, skin, look) => {
     src = { ...X, rig: () => rig.map((q) => q === head ? { ...head, cv } : q) };
   }
   const face = beatQuestTigerFace(src, o, skin, look);
-  // 尾の下に紛れた脚の白だけを抜く。尾を立てた時に後ろ脚との間に残る四角い切り口には、
-  // 同じ胴の右側の毛並みを丸く延ばす。染めた毛と光の色をそのまま使う。
+  // 横を向く時だけ、尾と脚に残った隣の部位を除き、腰から腿まで同じ毛並みをつなぐ。
+  // 体の描き分けは顔と別なので、光ごとに一度だけ用意する。
   const pair = beatQuestTurn(X, o, 'Tiger', skin, 'd10legs', {
-    tail: { paint: (g) => { g.globalCompositeOperation = 'destination-out'; g.fill(new Path2D('M668 580L682 580Q705 652 720 695H668Z')); } },
+    tail: { paint: (g) => { g.globalCompositeOperation = 'destination-out'; g.fill(new Path2D('M668 576L686 576Q708 652 722 695H668Z')); } },
+    br: { paint: (g) => {
+      const { cv, b } = rig.find((q) => q.n === 'br');
+      g.clearRect(640, 595, 70, 145);
+      g.drawImage(cv, 0, (731 - b[1]) * cv.height / b[3], cv.width, 24 * cv.height / b[3], b[0], 635, b[2], 120);
+    } },
   });
-  if (!pair.hip) {
-    const { cv, b } = rig.find((q) => q.n === 'body'), c = document.createElement('canvas');
-    c.width = 100; c.height = 180;
-    const g = c.getContext('2d'); g.translate(-656, -496);
-    g.clip(new Path2D('M660 504Q769 507 728 655L720 644L712 665L660 623Z'));
-    g.drawImage(cv, (694 - b[0]) * cv.width / b[2], (510 - b[1]) * cv.height / b[3], 16 * cv.width / b[2], 124 * cv.height / b[3], 660, 496, 80, 179);
-    pair.hip = c;
+  if (!pair.body && face.body) {
+    const { b } = rig.find((q) => q.n === 'body'), [a, y, w, h] = b;
+    const cv = face.body, c = document.createElement('canvas');
+    c.width = cv.width; c.height = cv.height;
+    const g = c.getContext('2d'); g.scale(c.width / w, c.height / h); g.translate(-a, -y);
+    g.clip(new Path2D('M290 374H697L691 484C717 537 715 583 704 640Q700 663 701 683Q682 678 670 699C648 653 621 669 590 665Q570 662 564 644L542 710H290Z'));
+    g.drawImage(cv, ...b);
+    // 胸毛を避けて、腰は横へ、腿は足の白い毛に重なる位置まで伸ばす。
+    for (let j = Math.floor((487 - y) * c.height / h); j < c.height; j++) {
+      const v = y + j * h / c.height, k = Math.min(1, Math.max(0, (v - 585) / 75)), u = 646 - 58 * k, r = 688 - 28 * k, t = v - 0.44 * Math.max(0, v - 597);
+      g.drawImage(cv, (u - a) * cv.width / w, (t - y) * cv.height / h, (r - u) * cv.width / w, 2, u, v, 714 - u, 2 * h / c.height);
+    }
+    pair.body = c;
   }
-  const swap = { ...face, tail: pair.tail, hip: pair.hip };
+  const swap = { ...face, ...pair };
   box.set(key, { swap });
   return swap;
 };
@@ -69,7 +80,7 @@ flow: [0, 1, 2, 3, 'N', [0, 3800], [3800, 4860, 4, 1060], [4860, 5600, 5, 740], 
     const K = beatQuestStageKit(K0), { g, W, H, wide, seg, mix, out, inn, light, back, cl, cap, T, rnd, X, cx, pic, limp, needle } = K, { ham, punch } = beatQuestHamKit(K), C = beatQuestCutKit(K, t, ['B', 'O']), { claws, impact, M, ez, jolt, noFoe, cover, dirt, comet, puffs } = C, { cat: tigerAt } = beatQuestTigerKit(K), { run, steps } = beatQuestRunKit(K), P = beatQuestPowerKit(K), I = BEAT_QUEST_COMBO_INKS, [ti, ha] = cap.map((q) => q.art), foe = K.A.foe;
     const cat = (x, y, h, o = {}) => {
       const swap = beatQuestD10Tiger(X, ti, o.skin || 'cool', o.look || 'side');
-      tigerAt(ti, x, y, h, { skin: 'cool', ...o, swap, hold: swap.hip && o.side > 0.4 ? { body: () => g.drawImage(swap.hip, 656, 496) } : null });
+      tigerAt(ti, x, y, h, { skin: 'cool', ...o, swap });
     };
     const hare = (x, y, h, { look = 'side', skin = 'warm', flip = true, pose = {}, ...o } = {}) => ham(ha, x, y, h, { flip, skin, swap: look ? beatQuestD10Face(X, ha, 1, skin, look) : null, pose: look ? { ...pose, head: [(pose.head || [])[0] || 0, ((pose.head || [])[1] || 0) - 12, (pose.head || [])[2] || 0], el: [(pose.el || [])[0] || 0, -4, 0, 0.88, 1], er: [(pose.er || [])[0] || 0, -14, 0, 1, 1] } : pose, ...o });
 
