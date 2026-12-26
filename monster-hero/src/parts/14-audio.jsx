@@ -2115,8 +2115,8 @@ const Audio_ = (() => {
   const questHeads = new Map(); // 頭に印のある mp3 の、端末ごとの頭のずれ(url → 秒)。曲ごとに1回だけ測る
   let questWhole = null; // 途中だけを返さない所から丸ごと届いた曲 { url, bytes }。1曲だけ持ち、しばらくはこの曲の中で鳴らす
   // 取り寄せた所は、縮めたままの形(1つ0.1〜0.4MB)で覚えておき、同じ所は取り直さない。周回・連戦でも使い回す。合わせて6MBまで(古い物から捨てる)
-  // questNet … この遠征で新しく取り寄せた量。上限をこえたら、くじは覚えている所からだけ引く(39-beat-quest-song-pick.jsx)。くじの27曲をひと回りする分(4.9MB)
-  const questKept = new Map(), QUEST_KEPT_MAX = 6 * 1048576, QUEST_NET_MAX = 4.85e6; let questNet = 0;
+  // questNet … この遠征で新しく取り寄せた量。上限をこえたら、くじは覚えている所からだけ引く(39-beat-quest-song-pick.jsx)。くじの29曲をひと回りする分(平均5.3MB)
+  const questKept = new Map(), QUEST_KEPT_MAX = 6 * 1048576, QUEST_NET_MAX = 5.35e6; let questNet = 0;
   const questPartKey = (url, from) => `${url}|${from}`;
   const keepQuestPart = (url, from, bytes) => {
     questNet += bytes.byteLength; questKept.set(questPartKey(url, from), bytes);

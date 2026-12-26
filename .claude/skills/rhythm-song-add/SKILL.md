@@ -677,7 +677,7 @@ const RHYTHM_SONG_PRICES = Object.freeze({ <songId>: 500 });   // 値段もこ�
    node tools/mode/beat-quest-song-video.js --out <mp4> --turns 3 --first <songId> --at 0 --songs <songId>   # 見本の動画(音つき)
    ```
 
-   - 「60回の長い戦い」が NG なら、くじの1周ぶんが取り寄せの上限(`14-audio.jsx` の `QUEST_NET_MAX`)を超えた。上限は通信の量に関わるので、**勝手に上げず、窓口とビートクエストの担当へ聞く**
+   - 「60回の長い戦い」が NG なら、くじの1周ぶんが取り寄せの上限(`14-audio.jsx` の `QUEST_NET_MAX`)を超えた。「ゲームの上限は、くじを1周できて」も NG になる。上限は通信の量に関わるので、**勝手に上げず、窓口とビートクエストの担当へ聞く**(1.1周ぶんが覚えておく量の 6MB を超える前に、作りの見直しも要る)
    - 耳では確かめられない。「波形と時刻で確かめた」と正直に書く
 5. **入れない曲**は、`tools/mode/beat-quest-song-skip.json` の `skip` に理由を書き、窓口へ数を知らせる(`waiting` は、この決めより前からある曲だけ。新曲は足さない)。
    short ver. と全編を両方出す時は、片方だけをくじに入れ、もう片方は「同じ曲の別の長さの版」と書く
