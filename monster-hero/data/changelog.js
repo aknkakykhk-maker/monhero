@@ -57,6 +57,12 @@ const CHANGELOG = [
     ],
   },
   {
+    date: "2026-12-26 12:47", type:'fix', group:'rhythm', status:'new', title:'レイドの挑戦回数が減ったままになる不具合を直しました',
+    items:[
+      'レイドの「モンヒロビート」で曲を読み込めなかった時に、挑戦回数が減ったままになる事があったのを直しました。',
+    ],
+  },
+  {
     date: "2026-12-26 11:33", seenAliases:['fix-nh9e54'], type:'fix', group:'battle', minor:true, title:'小さい画面での、バトルの字の切れを直しました', status:'new',
     items: [
       '■黒いサンタのレイド',

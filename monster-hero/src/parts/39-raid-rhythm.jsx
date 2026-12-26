@@ -18,6 +18,7 @@
 //   doneOf(totals, i)      その段階へ与えたダメージの合計
 //   infiniteAt(totals, i)  その段階が「倒したあとの無限の相手」か
 //   useCount(nowMs)        → 'ok'(1回使った・デバッグで数えないときも ok) / 'none'(回数が無い) / 'saveFailed'(保存できない)
+//   giveBack(usedDay)      → 使った1回を戻せたら真(曲を読めず、一度も始まらなかったときだけ呼ぶ)
 //   submit(run, hit, tier, defeated) → { outcome, opened }(本番の送信。デバッグの記録は別の id で送るだけ)
 //   damageOf(result, difficulty)     省略するとジャックの式(35-raid-jack.jsx の raidJackRhythmDamageOf)
 //   ── BUILD.md の形(クリスマスから。バトル部が App の中に作る3つの関数を受け取る)。あれば上の useCount / submit より先に使う ──
@@ -55,6 +56,7 @@ const raidRhythmLifeInfo = async (adapter, tierIndex, eventId) => {
 const raidRhythmBeginRun = async (adapter, tierIndex, nowMs = Date.now()) => {
   let hitId = null;
   let eventId = adapter.eventId;
+  let usedDay = raidJackDayKey(nowMs);
   if (typeof adapter.begin === 'function') {
     // BUILD.md の形: 回数を使えなかった(残りが無い・保存に失敗)ときは ok が偽。どちらか分からないので曲えらびへ戻す
     let t = null;
@@ -62,13 +64,14 @@ const raidRhythmBeginRun = async (adapter, tierIndex, nowMs = Date.now()) => {
     if (!t || t.ok !== true || typeof t.hitId !== 'string' || !t.hitId) return { run: null, reason: 'none' };
     hitId = t.hitId;
     if (typeof t.eventId === 'string' && t.eventId) eventId = t.eventId;
+    if (typeof t.day === 'string' && t.day) usedDay = t.day;
   } else {
     const used = await adapter.useCount(nowMs);
     if (used !== 'ok') return { run: null, reason: used === 'none' ? 'none' : 'saveFailed' };
     hitId = raidJackMakeHitId();
   }
-  const run = { adapter, tierIndex: raidRhythmClampTier(adapter, tierIndex), hitId, eventId,
-    finished: false, completing: false, promise: null, lifePromise: null };
+  const run = { adapter, tierIndex: raidRhythmClampTier(adapter, tierIndex), hitId, eventId, usedDay,
+    finished: false, leaving: false, givenBack: false, completing: false, promise: null, lifePromise: null };
   run.lifePromise = raidRhythmLifeInfo(adapter, run.tierIndex, eventId);
   return { run, reason: 'ok' };
 };
@@ -141,6 +144,13 @@ const raidRhythmFinish = async (run, result, song, difficulty) => {
     lifeBefore: startLife, lifeMax: tier.hp, pumpkin, eventKey: adapter.key };
 };
 
+// 曲を読めず、一度も始まらないまま戻った: 使った1回を戻す。1回の挑戦で1度だけ。演奏が終わった(送る)挑戦では戻さない。戻せたら真
+const raidRhythmGiveBack = async (run) => {
+  if (!run || run.givenBack || run.finished || run.completing || run.promise || typeof run.adapter.giveBack !== 'function') return false;
+  run.givenBack = true;
+  try { return (await run.adapter.giveBack(run.usedDay)) === true; } catch (e) { return false; }
+};
+
 // 最後まで遊ばなかった: 回数は使ったまま、ダメージは0(送らない)
 const raidRhythmGiveUpResult = (run, adapter, tierIndex) => {
   const tier = adapter.tierAt(tierIndex);
@@ -180,6 +190,11 @@ const raidJackRhythmAdapter = (ctx) => ({
     if (!(await raidJackSaveState(state))) return 'saveFailed';   // 保存できないときは始めない(回数だけ減る事故を作らない)
     return 'ok';
   },
+  giveBack: async (usedDay) => {
+    if (ctx.debugForce && !ctx.realRules) return true;
+    const next = raidJackGiveBackState(await raidJackLoadState(), usedDay);
+    return !!next && raidJackSaveState(next);
+  },
   submit: async (run, hit, tier, defeated) => {
     const breederId = await ensureBreederId();
     const sent = await raidJackSubmitHit(await raidJackLoadState(), hit, breederId, run.eventId);
@@ -191,7 +206,7 @@ const raidJackRhythmAdapter = (ctx) => ({
 // ---- クリスマス(2026)のつなぎ口。docs/progress/event-xmas-2026/BUILD.md §1〜§4 の名前と形 ----
 // バトル部の定義(35-raid-xmas.jsx)と App の中の関数は、App から ctx で渡してもらう(ここからは直接さわらない):
 // ctx = { event: RAID_XMAS_EVENT, tiers: RAID_XMAS_A_TIERS, tierAt: (i) => raidXmasTierAt('a', i), bossImg: RAID_XMAS_BOSS_IMG,
-//         damageOf: raidXmasRhythmDamageOf, useTry: raidXmasUseTry, addDamage: raidXmasAddDamage, openResult: openRaidXmasResult,
+//         damageOf: raidXmasRhythmDamageOf, useTry: raidXmasUseTry, giveBackTry: raidXmasGiveBackTry, addDamage: raidXmasAddDamage, openResult: openRaidXmasResult,
 //         bossDown: raidXmasBossDown, screen: 'RAID_JACK'(ジャックと同じ画面), infiniteName: RAID_XMAS_AFTER_BOSS.name }
 // 演出のライフは、ジャックと同じ表(raid_jack_hits)を event_id で引く(BUILD.md §7)
 const raidXmasRhythmAdapter = (ctx) => {
@@ -217,6 +232,7 @@ const raidXmasRhythmAdapter = (ctx) => {
       : (!!ctx.infiniteName && !!totals.a && !!totals.a[last + 1] && (Number(totals.a[last + 1].total) || 0) >= (Number((tiers[last] || {}).hp) || Infinity))),
     damageOf: typeof ctx.damageOf === 'function' ? ctx.damageOf : undefined,
     begin: ctx.useTry,
+    giveBack: ctx.giveBackTry,
     addDamage: ctx.addDamage,
     openResult: ctx.openResult,
   };
