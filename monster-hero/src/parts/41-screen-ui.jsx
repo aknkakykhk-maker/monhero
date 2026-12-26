@@ -905,23 +905,22 @@ const CountInput = ({ value, max, min=1, onChange, onShort=null, unit='', label=
 };
 // 数の欄が空・0 のあいだは決めさせない(2026-12-26)。欄は離れると最小の数へそろうので、そのまま「購入する」を押した指で1個の注文が通っていた。
 //   onShort … CountInput / QuantityStepper へ渡す  /  press … 決めるボタンへ広げて渡す(押し始めに欄が空・0 だったかを覚える)
-//   guard(fn) … 押したときの処理。押し始めか今が空・0 なら fn を呼ばず、note を立てて「1個以上」を見せる(次の1回は、そろえた数で決められる)
+//   guard(fn) … 押したときの処理。押し始めか今が空・0 なら fn を呼ばない(次の1回は、そろえた数で決められる)。「1個以上」の知らせ(note)は、欄が空・0 のあいだだけ
 //               止めた直後の0.5秒は、続けて押された2回目も受けない(止まったと気づく前の連打で1個の注文が通らないように)
 //   ★ボタンを disabled にしない。disabled だと押し始めが届かず、欄を離れて押せるように戻ったところへ同じ指の click が落ちる端末がある
 const COUNT_GUARD_HOLD_MS = 500;
 const useCountGuard = () => {
   const [short,setShort]=React.useState(false);
-  const [note,setNote]=React.useState(false);
   const shortRef=React.useRef(false), pressRef=React.useRef(false), holdRef=React.useRef(0);
   return {
-    short, note:short||note,
-    onShort:(v)=>{ shortRef.current=!!v; setShort(!!v); setNote(false); },
+    short, note:short, // 「1個以上」の赤い字。欄が1以上へ戻ったら、すぐ消す(r1226-063)
+    onShort:(v)=>{ shortRef.current=!!v; setShort(!!v); },
     press:{ onPointerDown:()=>{ pressRef.current=shortRef.current; }, 'aria-disabled':short||undefined, style:short?{opacity:.45}:undefined },
     guard:(fn)=>()=>{
       const stop=shortRef.current||pressRef.current; pressRef.current=false;
-      if(stop){ holdRef.current=Date.now()+COUNT_GUARD_HOLD_MS; setNote(true); return; }
+      if(stop){ holdRef.current=Date.now()+COUNT_GUARD_HOLD_MS; return; }
       if(Date.now()<holdRef.current) return;
-      setNote(false); fn();
+      fn();
     },
   };
 };

@@ -4,7 +4,7 @@
 //
 //   トレーニングチケット・スキップチケット・カードのAUTOの券・虹のプシュケーの変換 の4つで、
 //   ① 0 と打ったあいだは、見積もりも0で出る
-//   ② そのまま押しても決まらず、「1◯以上を入れてください」が出る。止めた直後(0.5秒)に続けて押した2回目も決まらない
+//   ② 0 のあいだは「1◯以上を入れてください」が出る。そのまま押しても決まらず、欄が1以上に戻ったら、その字はすぐ消える。止めた直後(0.5秒)に続けて押した2回目も決まらない
 //   ③ 少しおいてもう1回押すと、そろえた数(1)で決まる
 //   ④ 欄を選んだまま「+」で数が決まったら、待たずに押せるようになる
 // マーケットは market/market-quote-browser-check.js、神殿は masu/temple-quote-browser-check.js、遠征は run/expedition-claim-check.js。
@@ -56,11 +56,11 @@ const masu = (id, baseId, more) => ({ id, baseId, name: id, bondXp: 0, colors: [
       // 前の場面の演出(チケットを使ったとき)が残っていると、最初の1回を受け取ってしまう。消えてから始める
       for (let i = 0; i < 4 && await page.locator('.mh-gfx-sheet').count(); i++) { await page.locator('.mh-gfx-sheet').first().tap({ force: true, timeout: 1500 }).catch(() => {}); await page.waitForTimeout(600); }
       await input.focus(); await input.fill('0'); await page.waitForTimeout(200);
-      const t0 = await text(); check(`① ${name}: 0のあいだ、見積もりも0`, zero.every((z) => t0.includes(z)), zero.filter((z) => !t0.includes(z)).join(' / ')); await shot(`${name}-0`);
+      const t0 = await text(); check(`① ${name}: 0のあいだ、見積もりも0`, zero.every((z) => t0.includes(z)), zero.filter((z) => !t0.includes(z)).join(' / ')); check(`② ${name}: 0のあいだ「${word}」が出る`, t0.includes(word)); await shot(`${name}-0`);
       await btn.tap({ force: true }); await btn.tap({ force: true, timeout: 1500 }).catch(() => {}); await page.waitForTimeout(150);
       const early = await done(); check(`② ${name}: 0のまま続けて2回押しても決まらない`, !early);
       if (early) return;
-      check(`② ${name}: 「${word}」が出る`, (await text()).includes(word)); await shot(`${name}-押した後`);
+      const left = Number(await input.inputValue()); check(`② ${name}: 押した後、「${word}」は欄が0のあいだだけ出ている`, (await text()).includes(word) === !(left >= 1), `欄 ${left}`); await shot(`${name}-押した後`);
       await input.focus(); await input.fill(''); await page.waitForTimeout(150);
       // 押しても欄が選ばれたままの端末を、欄を離れない click で写す
       await page.evaluate((s) => { const all = [...document.querySelectorAll(`${s.box} button`)], b = all.find((e) => (e.getAttribute('aria-label') || e.textContent).trim() === s.plus); b.click(); }, { box, plus });
