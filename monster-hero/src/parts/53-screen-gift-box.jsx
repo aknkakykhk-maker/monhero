@@ -120,7 +120,8 @@ function RefreshGiftBoxScreen({ now, noticeEl, expiredOnly, shown, history, clai
               <div className="gets">{rewards.length === 1
                 ? <span className="rfb-reward"><span className="rfb-disc"><RfRewardArt reward={rewards[0]} size={36}/></span><span className="rfb-what" style={JA_LABEL_STYLE}>{jaWrap(rfRewardName(rewards[0]))}{rewards[0].type !== GIFT_FRAME_REWARD_TYPE && <b>×{Number(rewards[0].amount || 0).toLocaleString()}</b>}</span></span>
                 : rewards.map((r, i) => <RfReward key={i} reward={r} size={32}/>)}</div>
-              <div className="act">{!g.claimedAt && <PlateButton thin disabled={expired || !valid} onClick={() => onClaim([g.id])}>受け取る</PlateButton>}{state && <span className="rfb-done">{state}</span>}</div>
+              {/* 受け取れない物は、ボタンの所に理由(期限切れ・要確認)を出す。横に並べると、縦320で日付と中身が2〜3行に折れた(社長 r1226-035) */}
+              <div className="act">{g.claimedAt ? <span className="rfb-done">{state}</span> : <PlateButton thin disabled={expired || !valid} onClick={() => onClaim([g.id])}>{state || '受け取る'}</PlateButton>}</div>
             </article>;
           })}
       </div></div>
