@@ -272,8 +272,53 @@ const checkRetire = async () => {
     ok(JSON.stringify(env.store[META].best) === JSON.stringify(best0) && JSON.stringify(env.store[META].best3) === JSON.stringify(best30), 'a: β4 の育成の引退は、今の版の best・best3 を書き換えない'); }
 };
 
+// ---- 端末がいっぱい(2026-12-26): 本物の storeGet / storeSet で。書けない間も読み込みはメモリの控えを返すので、にせものの入れ物では見つからない ----
+const makeFull = () => {
+  const disk = {}; const st = { full: false };
+  const ls = { getItem: (k) => (k in disk ? disk[k] : null), removeItem: (k) => { delete disk[k]; },
+    setItem: (k, v) => { if (st.full) throw Object.assign(new Error('full'), { name: 'QuotaExceededError' }); disk[k] = String(v); } };
+  const src = `const MSX_KEYS = { run: 'mh_monsuc_run_v1', meta: 'mh_monsuc_meta_v1' }; const RHYTHM_EVENT_POINTS_KEY = 'mh_rhythm_event_points_v1';
+    const MSX_RUN_OVER_KEY = 'mh_monsuc_run_over_v1'; const msxRunOverOf = () => null; const msxR3AddWon = (m) => m;
+    ${cut(read('25-storage.jsx'), 'const _memStore', '// ===== 数の入れ物')}
+    const loadRhythmEventPoints = async () => Number(await storeGet(RHYTHM_EVENT_POINTS_KEY, 0)) || 0; const msxR3ReadMeta = () => storeGet(MSX_KEYS.meta, {});
+    ${cut(CORE, 'const saveStoredValuesOrRollback', 'const saveTranscendFruitPair')}
+    ${cut(STORE, 'let msxSaveChain', 'const msxSaveMeta')}
+    ${cut(R3, 'const msxR3GameOver', '// 保存枠から外す')}
+    return { msxSaveRun, msxSaveRunAgain, msxStartRunSave, msxR3GameOver, msxR3ClearRun };`;
+  const S = new Function('window', 'document', src)({ localStorage: ls }, { visibilityState: 'visible' });
+  return { S, st, get: (k) => (k in disk ? JSON.parse(disk[k]) : null) };
+};
+const checkFull = async () => {
+  const WALLET = 'mh_rhythm_event_points_v1';
+  for (const sent of [0, 30]) { // ビートPを渡す回・渡さない回
+    const t = makeFull(); const n = `満杯(ビートP ${sent})`; await t.S.msxSaveRun(runOf('r1', 3, 0, { rev: 1 }));
+    const next = runOf('r1', 4, sent, { rev: 2 }); t.st.full = true;
+    ok((await t.S.msxSaveRun(next)) === false, `${n}: 書けていないのに書けたと返さない`);
+    ok((await t.S.msxSaveRunAgain(next)) === false && (await t.S.msxSaveRunAgain(next)) === false, `${n}: 保存し直しても、書けない間は false(「ほかの画面」と読み違えない)`);
+    ok(t.get(RUN).s.turn === 3 && !t.get(WALLET), `${n}: 書けない間、端末の育成とビートPは前のまま`);
+    t.st.full = false;
+    ok((await t.S.msxSaveRunAgain(next)) === true && t.get(RUN).s.turn === 4 && Number(t.get(WALLET) || 0) === sent, `${n}: 空きが戻れば同じ結果を保存できる`);
+    ok((await t.S.msxSaveRunAgain(next)) === true && Number(t.get(WALLET) || 0) === sent, `${n}: 二度押してもビートPは1回だけ`);
+    ok((await t.S.msxSaveRun(runOf('r1', 5, sent, { rev: 3 }))) === true, `${n}: そのまま続きを保存できる`);
+  }
+  // 保存し直しでも、ほかの画面が先に進めた育成は上書きしない
+  { const t = makeFull(); await t.S.msxSaveRun(runOf('r1', 5, 0, { rev: 9 }));
+    ok((await t.S.msxSaveRunAgain(runOf('r1', 4, 0, { rev: 2 }))) === 'stale' && t.get(RUN).s.turn === 5, '満杯: 保存し直しで、先に進んだ育成を巻き戻さない'); }
+  // 育成の開始も、書けていないのに始めない
+  { const t = makeFull(); t.st.full = true; ok((await t.S.msxStartRunSave(runOf('n', 1, 0), { items: {} })) === false && t.get(RUN) === null, '満杯: 育成の開始を書けたと返さない'); }
+  // ゲームオーバーの終わり: 何度押しても、書けない間は終わったことにしない → 空きが戻れば消える
+  { const t = makeFull(); await t.S.msxSaveRun(runOf('r1', 7, 0, { rev: 1 })); t.st.full = true;
+    for (let i = 1; i <= 4; i++) ok((await t.S.msxR3GameOver({})) === null && (await t.S.msxR3ClearRun('r1')) === false, `満杯: 終わりの保存 ${i} 回目を成功にしない`);
+    ok(t.get(RUN) && t.get(RUN).id === 'r1', '満杯: 書けない間は育成が残る');
+    t.st.full = false;
+    ok(!!(await t.S.msxR3GameOver({})) && (await t.S.msxR3ClearRun('r1')) === true && t.get(RUN) === null && (t.get('mh_monsuc_run_gone_v1') || []).join() === 'r1', '満杯: 空きが戻れば終わり、終わった育成の記録も1件だけ入る'); }
+  // 画面: 失敗を受けて止める・押し直す
+  ok(/res === false && !own\) \{ setSaveNg\(/.test(MAIN) && /data-msx-save-again/.test(MAIN) && /msxSaveRunAgain\(r, !!debug\)/.test(MAIN), '満杯: 育成の画面が、失敗を受けて保存し直しの窓を出す');
+  ok(/if \(!done\) \{ setBusy\(false\); setNg\(true\);[^\n]*return; \}/.test(RETIRE), '満杯: ゲームオーバーの画面が、失敗のとき戻らずに知らせる');
+};
+
 (async () => {
-  await checkSave(); checkResumeText(); await checkRetire(); await checkR200Save(); await checkR200Retire();
+  await checkSave(); checkResumeText(); await checkRetire(); await checkR200Save(); await checkR200Retire(); await checkFull();
   if (fail) { console.log(`モンサクの保存の安全: ${fail} 件の失敗(${pass} 件は通過)`); process.exit(1); }
-  console.log(`✓ モンサクの保存の安全: ${pass} 件すべて通過(引退の失敗と再試行・ビートPの二重付与・古い画面・中断直後の再開・育成開始の取引・引退の順・別タブ)`);
+  console.log(`✓ モンサクの保存の安全: ${pass} 件すべて通過(引退の失敗と再試行・ビートPの二重付与・古い画面・中断直後の再開・育成開始の取引・引退の順・別タブ・端末がいっぱい)`);
 })().catch((e) => { console.error(e); process.exit(1); });

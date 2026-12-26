@@ -26,8 +26,9 @@ const beatQuestNormalizeStarter = (raw) => {
   if (!beatQuestStarterChoices().includes(raw.pick)) return null;
   const got = new Set(Array.isArray(raw.joined) ? raw.joined.filter((x) => typeof x === 'string') : []);
   // 仲間は決まった並びの先から入る(途中が抜けた形は作らない)
-  const mates = beatQuestStarterMatesOf(raw.pick); const joined = [];
-  for (const sp of mates) { if (!got.has(sp)) break; joined.push(sp); }
+  //   前の仲間の所だけが読めず、その後ろに次の仲間がそのまま並んでいる時は、切らずに埋める
+  const mates = beatQuestStarterMatesOf(raw.pick), at = (i) => (Array.isArray(raw.joined) ? raw.joined[i] : undefined), joined = [];
+  mates.every((sp, i) => (got.has(sp) || (i in Object(raw.joined) && !mates.includes(at(i)) && at(i + 1) === mates[i + 1] && i + 1 < mates.length)) && joined.push(sp));
   return { v: 1, pick: raw.pick, joined };
 };
 // 3体そろうまで(相棒を選んだあと・仲間がまだ2体入っていない)
@@ -44,6 +45,14 @@ const beatQuestFieldParty = (party, st) => {
   const ok = new Set([st.pick, ...st.joined]);
   const members = party.members.filter((m) => !m.from && ok.has(m.sp));
   return members.length ? { ...party, members } : party;
+};
+// 隊の並びの読めない所を、相棒と仲間のうち、隊にいない子で埋める(読めていれば同じ物を返す)。経験値はしまい場所から入る
+const beatQuestPartyMend = (raw, starter) => {
+  if (!starter) return raw;
+  const box = raw && typeof raw === 'object' && !Array.isArray(raw) ? raw : {}, list = Array.isArray(box.members) ? box.members : [], fine = (m) => !!(m && typeof m === 'object' && (BEAT_QUEST_SPECIES[m.sp] || (typeof m.from === 'string' && BEAT_QUEST_FROM_RE.test(m.from) && beatQuestSpeciesOf(m.sp))));
+  const slots = Array.from({ length: BEAT_QUEST_SLOTS }, (_, i) => (fine(list[i]) ? list[i] : null)); if (slots.every(Boolean)) return raw;
+  const rest = [starter.pick, ...beatQuestStarterMatesOf(starter.pick)].filter((sp) => !slots.some((m) => m && m.sp === sp));
+  return { ...box, members: slots.map((m) => m || { sp: rest.shift() || starter.pick, exp: 0 }) };
 };
 // 相棒を選んだときの隊: 左 = 相棒・中と右 = 仲間の2体(育てた経験値・覚醒・付けた技はしまい場所から読む)
 const beatQuestStarterParty = (party, pick) => {
