@@ -62,11 +62,13 @@ const msxR3CupReward = (SUC, c, s, skipPts) => {
   return out.length ? out.join('・') : '賞金と修行チケット';
 };
 // 大会の賞品を絵つきの升目にする(確認の窓)。賞金は先頭
-const msxR3Prizes = (SUC, c) => {
+const msxR3Prizes = (SUC, c, s) => {
   const smile = Number(c.prizeMax) > Number(c.prize); // 笑顔の大会: 機嫌がよいほど多い(r1115-207 N1。芯の settle と同じ ×1.0〜1.3)
   const out = [{ id: 'g', e: '💰', name: smile ? `賞金 ${msxFmt(c.prize)}〜${msxFmt(c.prizeMax)}G` : `賞金 ${msxFmt(c.prize)}G`, desc: smile ? `勝つともらえる賞金。機嫌がよいほど多くなる(最大 ${msxFmt(c.prizeMax)}G)。ごはんや買い物に使える` : '勝つともらえる賞金。ごはんや買い物に使える(負けても ★★ 以上は一部もらえる)' }];
   const ex = SUC.EX_BY_SYS ? SUC.EX_BY_SYS[c.sys] : null;
-  if (ex && ex.rw && ex.rw.bag) Object.entries(ex.rw.bag).forEach(([k, n]) => { const it = typeof msxItemView === 'function' ? msxItemView(k) : { name: k, e: '🎁', desc: '' }; out.push({ id: k, e: it.e, img: it.img || null, name: `${it.name} ×${n}`, desc: it.desc, rare: true }); });
+  // 勝ったときに入る物をぜんぶ(芯の cupItemsOf。得意の能力・間合いで決まる実や秘薬は、いまの育成で決まる)
+  let gets = {}; try { gets = (s && typeof SUC.cupItemsOf === 'function' ? SUC.cupItemsOf(s, c.sys, c.star) : ex && ex.rw && ex.rw.bag) || {}; } catch (e) { gets = {}; }
+  Object.entries(gets).forEach(([k, n]) => { const it = typeof msxItemView === 'function' ? msxItemView(k) : { name: k, e: '🎁', desc: '' }; out.push({ id: k, e: it.e, img: it.img || null, name: `${it.name} ×${n}`, desc: it.desc, rare: !!ex }); });
   // 修行チケットは賞金ランクアップの分だけ(優勝チケットは全廃・ランクアップは全段 +1 に統一。2026-11-17 仕様是正)
   out.push({ id: 'tk', e: '🎫', name: '修行チケット', desc: '賞金ランクが上がると1段ごとに +1(負けても獲得賞金の合計で上がる)' });
   const bpz = msxR3BeatPrize(SUC, c.prize); if (bpz) out.push(bpz);
@@ -90,7 +92,7 @@ const msxPh = (str) => String(str == null ? '' : str).replace(/｜/g, '\u200b');
 // 参加確認の獲得物(2026-11-14 社長): 賞金は上の1行。その下に、アイテム(左)→ 能力・ポイント系(右)の順で全部が一度に見える升目。押すと詳細の小窓
 // 賞品の札の名前。「能力ポイント +120」のように数で終わる物は、見出しと数を別の行にし、数は折らない(r1115-201: 幅320 で「+12 ⏎ 0」と割れた)
 const MsxR3PrizeName = ({ name }) => {
-  const m = /^(.*?)[\s\u00a0]*([+＋][0-9,]+)$/.exec(String(name || ''));
+  const m = /^(.*?)[\s\u00a0]*([+＋×][0-9,]+)$/.exec(String(name || ''));
   if (!m || !m[1]) return <small className="msx-kp">{msxPh(name)}</small>;
   return <small className="msx-kp">{msxPh(m[1])}<b style={{ display: 'block', whiteSpace: 'nowrap', font: 'inherit' }}>{m[2]}</b></small>;
 };
@@ -100,20 +102,20 @@ const MsxR3PrizeBox = ({ prizes, onPick }) => {
   return (<>
     {gold ? <button type="button" className="pzg" onClick={() => onPick(gold)} data-msx-r3-prize="g"><i>賞金</i><b>{gold.name.replace(/^賞金 /, '')}</b></button> : null}
     {rest.length ? <><div className="sub">賞品</div>
-      <div className="pz">{rest.map((x) => <button type="button" key={x.id} className={`${x.rare ? 'rare' : ''}${x.pt ? ' pt' : ''}`} onClick={() => onPick(x)} data-msx-r3-prize={x.id}><span>{typeof msxItemIco === 'function' ? msxItemIco(x) : x.e}</span><MsxR3PrizeName name={x.name}/></button>)}</div></> : null}
+      <div className="pz">{rest.map((x) => <button type="button" key={x.id} className={`${x.rare ? 'rare' : ''}${x.pt ? ' pt' : ''}${String(x.name || '').replace(/｜|\s*[+＋×][0-9,]+$/g, '').length > 6 ? ' w2' : ''}`} onClick={() => onPick(x)} data-msx-r3-prize={x.id}><span>{typeof msxItemIco === 'function' ? msxItemIco(x) : x.e}</span><MsxR3PrizeName name={x.name}/></button>)}</div></> : null}
   </>);
 };
 // 受付の一覧の札に、優勝でもらえる賞品の印を並べる(r1119-052 社長「受付の一覧に賞品を出す」・参考 te-01 の賞金の右の印)。
 //   賞金は右の数字・修行チケット(賞金ランクで増える)とライバルの上乗せ(右上の帯)は出さない。押すと確認の窓で詳しく見られる
-const msxR3PrizeChips = (SUC, c) => {
-  let all = []; try { all = msxR3Prizes(SUC, c); } catch (e) { all = []; }
+const msxR3PrizeChips = (SUC, c, s) => {
+  let all = []; try { all = msxR3Prizes(SUC, c, s); } catch (e) { all = []; }
   return all.filter((x) => !['g', 'tk', 'rv', 'rvpts'].includes(x.id)).map((x) => {
     const m = /([+＋×][0-9,]+)$/.exec(String(x.name || '').replace(/｜/g, ''));
     return { ...x, n: m ? m[1] : '' };
   });
 };
-const MsxR3PrizeChips = ({ SUC, c }) => {
-  const ch = msxR3PrizeChips(SUC, c); if (!ch.length) return <span className="pzc"/>;
+const MsxR3PrizeChips = ({ SUC, c, s }) => {
+  const ch = msxR3PrizeChips(SUC, c, s); if (!ch.length) return <span className="pzc"/>;
   const show = ch.slice(0, 4); const more = ch.length - show.length;
   return (<span className="pzc" data-msx-r3-cup-prizes={c.id} aria-label={`賞品 ${ch.map((x) => String(x.name || '').replace(/｜/g, '')).join('・')}`}>
     {show.map((x) => <span key={x.id} className={`pc${x.rare ? ' rare' : ''}`}><span className="i" data-ki={x.img ? undefined : msxKiOf(x.e)}>{!x.img && msxKiOf(x.e) ? null : typeof msxItemIco === 'function' ? msxItemIco(x, '15px') : x.e}</span>{x.n ? <small>{x.n}</small> : null}</span>)}
@@ -206,7 +208,7 @@ function MsxR3Cup({ run, setRun, v, ev, onBack, onActed }) {
               <div className="hd"><span className="gr2">{kindOf(c)}</span><span className="cs">{msxR3Stars(c.star)}</span>{c.done ? <span className="dn">優勝済</span> : null}</div>
               {!(c.entry && c.entry.ok) ? <span className="why" data-ki={msxKiOf('✖')}>{msxKit() ? null : '✖ '}{msxR3WhyText(c.entry, s)}</span> : <span className="ok">出場できます</span>}
               {c.rival ? <span className="rvl"><MsxRivalOwnerIcon rival={c.rival} size={20}/><MsxRivalThumb rival={c.rival}/><b>ライバル {c.rival.name}{typeof msxRv1RecOf === 'function' && msxRv1RecOf(s, c) ? `・${msxRv1RecOf(s, c)}` : ''}</b>{c.rival.breeder ? <small>{msxBreederLabel(c.rival.breeder, c.rival.kind)}</small> : null}</span> : null}
-              <div className="gr"><MsxR3PrizeChips SUC={SUC} c={c}/><span className="g">{Number(c.prizeMax) > Number(c.prize) ? <><small>最大</small>{msxFmt(c.prizeMax)}</> : msxFmt(c.prize)}<small>G</small></span></div>
+              <div className="gr"><MsxR3PrizeChips SUC={SUC} c={c} s={s}/><span className="g">{Number(c.prizeMax) > Number(c.prize) ? <><small>最大</small>{msxFmt(c.prizeMax)}</> : msxFmt(c.prize)}<small>G</small></span></div>
             </div>
             {c.rival ? <span className="rvb">能力ポイント1.5倍</span> : null}
             <i className="v-tapmk" aria-hidden="true"/>{/* 札そのものを押すと詳細(右下の角の印・ui-rules §3-4) */}
@@ -224,7 +226,7 @@ function MsxR3Cup({ run, setRun, v, ev, onBack, onActed }) {
           <div className={`sign g-${wc.grade || 'n'}`}><span className="e">{msxKe(wc.scenario ? '📖' : (MSX_R3_CUP_ICON[wc.sys] || '🏆'))}</span><b>{wc.scenario ? wc.name : msxR3CupName(wc.sys, wc.name)}</b><small>{kindOf(wc)} {msxR3Stars(wc.star)}</small></div>
           {wc.rival ? <div className="rvl" style={{ display: 'flex', alignItems: 'center', gap: 5, marginTop: 8, fontSize: 12, fontWeight: 900, color: '#be123c' }}><MsxRivalOwnerIcon rival={wc.rival} size={22}/><MsxRivalThumb rival={wc.rival} size={22} imgStyle={{ width: 22, height: 22, borderRadius: '50%', objectFit: 'cover', objectPosition: '50% 20%' }}/><span>ライバル: {wc.rival.name}{wc.rival.breeder ? `(${msxBreederLabel(wc.rival.breeder, wc.rival.kind)})` : ''}</span></div> : null}
           <div className="sub">獲得物</div>
-          <MsxR3PrizeBox prizes={msxR3Prizes(SUC, wc)} onPick={setPrz}/>
+          <MsxR3PrizeBox prizes={msxR3Prizes(SUC, wc, s)} onPick={setPrz}/>
           {wcOk ? <div className="q">この大会に参加しますか?</div> : null}
           <div className="bt">{wcOk ? <><button type="button" onClick={() => setWin(null)}>キャンセル</button><button type="button" className="go" onClick={() => { setPick(wc.id); setWin(null); if (cur && cur.id === wc.id) go(false); else { const r = SUC.act(s, { kind: 'cup', id: wc.id }); if (r.out.ok) onActed({ ...run, s: r.state, out: null, log: [...(run.log || []), { turn: s.turn, t: `${msxR3CupName(wc.sys, wc.name)}に出た` }].slice(-20) }); } }} data-msx-r3-yes>はい</button></> : <button type="button" onClick={() => setWin(null)} data-msx-r3-close>閉じる</button>}</div>
           {prz ? <div className="det" onClick={() => setPrz(null)}><div className="dbox"><div className="e">{typeof msxItemIco === 'function' ? msxItemIco(prz) : prz.e}</div><b>{msxPh(prz.name)}</b><p className="msx-kp">{msxPh(prz.desc)}</p>{SUC.ITEMS && SUC.ITEMS[prz.id] ? <div className="own" data-msx-r3-prize-own={prz.id}><i>所持数</i><span>{(s.bag && s.bag[prz.id]) || 0}</span></div> : null}</div></div> : null}
