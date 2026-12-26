@@ -1141,8 +1141,9 @@ const TrainingCountUp = ({ from, to, delay = 0, duration = 900, format = null })
 //   finalText … 最後に出る文字。これの幅で縮み方を決める(数え上げの途中は短いので、縮み方は途中で変わらない)
 //   子 … 実際に出す数字(TrainingCountUp など)。親の字の大きさ(em)を基準に、倍率だけ掛ける。無ければ finalText を出す
 //   hug … 中身に合わせて幅が決まる箱(難易度の札)に入れる時。数字の長さで箱が広がらないよう、幅の計算に入らない形(width:0・min-width:100%)で置く
+//   line … 行の高さ。ただの字をこれに置き換えた所は 'inherit'(元の行の高さのまま。1.1 にすると、短い点でも下の物が数ピクセルずれる)
 //   short・min … 縮めた字が min(px)より小さくなる時は、子の代わりに short(「43.1垓」など)を出す(2026-12-26 r1226-089)
-const FitNumber = ({ finalText, children, className = '', style = null, short = null, min = 10, hug = false }) => {
+const FitNumber = ({ finalText, children, className = '', style = null, short = null, min = 10, hug = false, line = 1.1 }) => {
   const shortRef = React.useRef(null);
   const [useShort, setUseShort] = React.useState(false);
   const outerRef = React.useRef(null);
@@ -1172,7 +1173,7 @@ const FitNumber = ({ finalText, children, className = '', style = null, short = 
     <div ref={outerRef} data-fit-number data-fit-number-short={useShort ? text : undefined} className={`relative ${hug ? '' : 'w-full min-w-0'} ${className}`} style={hug ? { ...style, width: 0, minWidth: '100%' } : style || undefined}>
       <span ref={sizerRef} aria-hidden="true" style={hidden}>{text}</span>
       {short !== null && <span ref={shortRef} aria-hidden="true" style={hidden}>{short}</span>}
-      <div data-fit-number-inner style={{ fontSize: `${scale}em`, whiteSpace: 'nowrap', lineHeight: 1.1 }}>{useShort ? short : children == null ? text : children}</div>
+      <div data-fit-number-inner style={{ fontSize: `${scale}em`, whiteSpace: 'nowrap', lineHeight: line }}>{useShort ? short : children == null ? text : children}</div>
     </div>
   );
 };
@@ -1180,7 +1181,7 @@ const FitNumber = ({ finalText, children, className = '', style = null, short = 
 //   ScoreFit … 箱の幅を測る(縮めて min より小さくなる時だけ短く)。scoreText … 1行に名前などと並ぶ所。点に使ってよい幅(room・px)と字の大きさから決める
 const ScoreFit = ({ value, unit = '', min = 10, children = null, ...rest }) => {
   const v = Number(value) || 0;
-  return <FitNumber finalText={`${v.toLocaleString()}${unit}`} short={`${compactCount(v)}${unit}`} min={min} {...rest}>{children}</FitNumber>;
+  return <FitNumber finalText={`${v.toLocaleString()}${unit}`} short={`${compactCount(v)}${unit}`} min={min} line={children == null ? 'inherit' : 1.1} {...rest}>{children}</FitNumber>;
 };
 const scoreText = (value, room, px = 10) => { const full = (Number(value) || 0).toLocaleString(); return battleNumEm(full) * px <= room ? full : compactCount(value); };
 // 一覧の1行で、点に使ってよい幅(px)。名前が読める幅を残す
