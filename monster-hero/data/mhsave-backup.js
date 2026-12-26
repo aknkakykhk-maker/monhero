@@ -5,14 +5,24 @@
   const FILE_EXT = '.mhsave';
   const MAX_FILE_BYTES = 20 * 1024 * 1024;
 
-  // ツール「あつ～る」(monster-hero/atsutool/)の保存キー(2026-12-11 社長の依頼)。mh_ ではないが、引き継ぎに一緒に入れる。
-  //   書き出し: 端末にあれば入れる / 戻す: セーブにあれば書き戻す(無い古いセーブなら何もしない・消さない)。mh_* と保存形式は変えない
+  // 秘伝のツール(モンヒロの外の公開ページ)の保存キー。mh_ ではないが、同じ保存場所にあるので引き継ぎに一緒に入れる。mh_* と保存形式は変えない
+  //   書き出し: 端末にあれば入れる
+  //   戻す: 端末に秘伝が無い(キーが無い・0セット)ときだけ、セーブにある分をまとめて書く。1セットでもあれば3つとも触らない(2026-12-26 r1226-123)
+  //     ツールの側で足した秘伝を、古いセーブの内容で上書きしないため。中身が読めないときは「ある」とみなして触らない
+  //   どちらの道でも、消すことはしない
   const EXTRA_BACKUP_KEYS = Object.freeze(['lmf_aisho_v1', 'lmf_hiden_v1', 'lmf_hiden_seeded']);
   function addExtraBackupKeys(data){
     try {
       EXTRA_BACKUP_KEYS.forEach(key => { const v = window.localStorage.getItem(key); if (typeof v === 'string') data[key] = v; });
     } catch (_) {}
     return data;
+  }
+  const HIDEN_KEY = 'lmf_hiden_v1';
+  function deviceHasHiden(storage){
+    const raw = storage.getItem(HIDEN_KEY);
+    if (raw === null) return false;
+    const list = parseStored(raw);
+    return !(Array.isArray(list) && list.length === 0);
   }
   window.MH_EXTRA_BACKUP_KEYS = EXTRA_BACKUP_KEYS;
   window.mhAddExtraBackupKeys = addExtraBackupKeys;
@@ -174,8 +184,8 @@
     try { freshDevice = parseStored(storage.getItem('mh_story_one_at_a_time_v1')) === true; } catch (_) { freshDevice = false; }
     const veteran = isVeteranBackup(data);
     const next = new Map(keys.map(key => [key, String(data[key])]));
-    // あつ～るの保存(セーブにあるときだけ)。mh_ のキーの一覧(keys)には入れない(はじめての人の判定などに混ぜない)
-    EXTRA_BACKUP_KEYS.forEach(key => { if (typeof data[key] === 'string') next.set(key, data[key]); });
+    // 秘伝のツールの保存(端末に秘伝が無く、セーブにあるときだけ)。mh_ のキーの一覧(keys)には入れない(はじめての人の判定などに混ぜない)
+    if (!deviceHasHiden(storage)) EXTRA_BACKUP_KEYS.forEach(key => { if (typeof data[key] === 'string') next.set(key, data[key]); });
     const cleared = [];
     const clearIfMissing = key => { if (!next.has(key) && storage.getItem(key) !== null) { next.set(key, null); cleared.push(key); } };
     planMigrationMarks(storage, next, clearIfMissing);

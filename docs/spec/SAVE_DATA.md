@@ -757,6 +757,7 @@ HP、ガッツ、現在WAVE、手札、山札、バフ、技強化、スコア�
 - `window.storage` やメモリフォールバックの内容は書き出さず、`localStorage` 専用。
 - 署名、暗号化、チェックサム、スキーマ検証、値型検証はない。
 - 復元は既存の `mh_` キーを全消去せず、コードに含まれるキーだけ上書きする。
+- 秘伝のツール(モンヒロの外の公開ページ・同じ保存場所)の `lmf_aisho_v1`・`lmf_hiden_v1`・`lmf_hiden_seeded` は、書き出しに入れる。復元は、端末の `lmf_hiden_v1` が無いか0セットのときだけ、セーブにある分を書く。1セットでもある・中身が読めないときは3つとも触らない(2026-12-26 r1226-123・見張り `tools/boot/hiden-keep-check.js`)。モンヒロは `lmf_` を消さない。
 - 例外(2026-11-12・社長の選択 案1): 3か所の復元は共通の口 `mhApplyBackupRestore`(`data/mhsave-backup.js`)を通り、「バックアップが前から遊んでいる人のもの(`mh_onboarded` が true・`mh_story_one_at_a_time_v1` が true でない)」かつ「戻す前の端末が新しく始めた端末(`mh_story_one_at_a_time_v1` が true)」のときだけ、はじめての人の印の一覧 `MH_FIRST_TIMER_MARK_KEYS`(17キー)のうちバックアップに無いものを消す。遊んだ記録・一覧の外は消さない。印を増やしたら一覧へ足す(見張り `tools/boot/restore-first-timer-marks-check.js`)。
 - バックアップコードには進行データと表示名が含まれるため、公開場所へ貼らない。
 - クラウドに預ける(2026-12-11 段1・まだ公開していない・`26-cloud-auth.jsx`): Google・X のログインの鍵は `mhcloud_auth_v1`、ログイン中の合言葉は `mhcloud_pkce_v1` に置く。段3で端末の id `mhcloud_device_v1` も同じ理由で `mh_` の外に置いた。中身の世代の印 `mhcloud_content_v1`(2026-12-24・文字列)も同じ。復元で中身が入れかわるたびに変わり、途中だった保存は、印が変わっていたら結果を記録に書かずにやめる。**わざと `mh_` で始めない**(引き継ぎコード・.mhsave は `mh_*` を全部写すので、`mh_` にすると鍵がコードに混ざって人へ渡る)。既存の `mh_*` には触れない。中身は `{ v:1, access_token, refresh_token, expires_at, user_id, providers, at }` で、読むときは `normalizeCloudSession` を通す(形が違えば「つないでいない」)。メールアドレス・名前は持たない。案は `docs/progress/google-backup-plan-2026-12-11/PLAN.md`
