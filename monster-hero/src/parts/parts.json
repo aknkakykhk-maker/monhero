@@ -637,6 +637,14 @@
       "role": "ビートクエストの合体技・ライガーの技で共通の、四つ足の子の全力の走り(beatQuestRunKit)。走りの1周の形・決めの姿勢・背中に乗る子・口と足の場所。体を描くのは 39-beat-quest-tiger-side.jsx"
     },
     {
+      "file": "39-beat-quest-combo-rig-undine.jsx",
+      "role": "ビートクエストの合体技で使うウンディーネの切り分けと、師弟の腕・尾びれを動かす道具"
+    },
+    {
+      "file": "39-beat-quest-combo-rig-snegurochka.jsx",
+      "role": "ビートクエストの合体技で使うスネグーラチカの切り分けと肩・尾びれの位置"
+    },
+    {
       "file": "39-beat-quest-combo-rig-yggdrasil.jsx",
       "role": "ビートクエストの合体技の場面で使う、ユグドラシルの切り分け(動かす部品の形)。使う場面より前に置く"
     },
