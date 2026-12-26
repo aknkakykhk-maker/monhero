@@ -1,7 +1,8 @@
 // 音源を Supabase の置き場(公開バケット game-assets)から読む道と、写す側(asset-sync)を確かめる。資料: docs/spec/ASSET_STORAGE.md
 //   ① 写す側: 取り込み元が固定・呼ぶ人は mode しか選べない・印の違う物は置かない・1回の量の上限・置いた物は写し直さない
 //   ② ゲーム(実ブラウザ・置き場は別の番号の口で真似る): 1回目は置き場から・2回目は通信0・中身は1バイトも違わない・
-//      もう持っている人は取り直さない・404/返事なし/途中で止まる/印が違う ときは同じ場所(GitHub Pages)へ戻る・どちらもだめでも固まらない
+//      もう持っている人は取り直さない・404/返事なし/途中で止まる/途中で切れる/印が違う ときは同じ場所(GitHub Pages)へ戻る・どちらもだめでも固まらない
+//      効果音・声・ジングルは置き場へ聞きに行かない・置き場が黙ったままでも起動がタイトルまで進む
 'use strict';
 const fs = require('fs');
 const { execFileSync } = require('child_process');
@@ -91,7 +92,9 @@ async function gameSide() {
     const body = bytesOf(byKey.get(key));
     const head = { ...cors, 'Content-Type': 'audio/mpeg', 'Cache-Control': 'public, max-age=31536000' };
     if (farMode === 'wrong') { const w = Buffer.from(body); w[w.length >> 1] ^= 1; res.writeHead(200, { ...head, 'Cache-Control': 'no-store' }); res.end(w); return; }
-    res.writeHead(200, head);
+    // 本物の置き場は大きさを付けて返す。付かない返事(nolength)と、大きさより先に切れる返事(cut)も試す
+    res.writeHead(200, farMode === 'nolength' ? head : { ...head, 'Content-Length': body.length });
+    if (farMode === 'cut') { res.write(body.subarray(0, 50000), () => setTimeout(() => res.destroy(), 50)); return; }
     if (farMode === 'stall') { res.write(body.subarray(0, 50000)); return; }
     res.end(body);
   });
@@ -106,6 +109,7 @@ async function gameSide() {
     if (more) await page.addInitScript((t) => { window.__mhAssetSourceTest = t; }, { ...test, ...more });
     await page.goto(`${base}index.html`, { waitUntil: 'load' });
     await page.waitForFunction(() => typeof MH_ASSET_NET !== 'undefined' && typeof ASSET_CACHE !== 'undefined' && navigator.serviceWorker.controller, null, { timeout: 90000 });
+    if (more && more.wait === false) return page;
     await page.waitForTimeout(1500); // 起動のときに鳴らす曲を読み終える
     near.length = 0; far.length = 0;
     return page;
@@ -125,6 +129,7 @@ async function gameSide() {
   const cached = (page, p) => page.waitForFunction(async ([src, v]) => !!(await (await caches.open('mh-assets-v1')).match(new URL(`${encodeURI(src)}?v=${v}`, location.href).href)), [p, manifest.files[p].v], { timeout: 5000 }).then(() => true, () => false);
   const JP = Object.keys(manifest.files).find((p) => p.startsWith('audio/') && /[^\x00-\x7f]/.test(p));
   const song = 'monster_hero_theme';
+  const TOP = Object.keys(manifest.files).filter((p) => p.startsWith('audio/bgm-')).sort((a, b) => manifest.files[b].size - manifest.files[a].size)[0];
   const small = Object.keys(manifest.files).filter((p) => p.startsWith('audio/bgm-')).sort((a, b) => manifest.files[a].size - manifest.files[b].size);
   try {
     // 場面ごとに別の端末(context)なので並べて動かさず、1つの真似の口を順に使う
@@ -143,6 +148,20 @@ async function gameSide() {
     far.length = 0;
     const two = await page.evaluate(async ([p, k]) => { const [a, b] = await Promise.all([MH_ASSET_NET.fetchBytes(p, k), MH_ASSET_NET.fetchBytes(p, k)]); return a !== b && a.byteLength === b.byteLength; }, [small[3], manifest.files[small[3]].v]);
     check('同時に2か所から頼まれても取るのは1回で、別々の写しを渡す', two && far.length === 1);
+    farMode = 'nolength';
+    const plain = await read(page, TOP);
+    check('大きさの付かない返事でも、いちばん大きい曲が1バイトも違わない', plain.sha === sha(bytesOf(TOP)), `${TOP} ${(manifest.files[TOP].size / 1e6).toFixed(1)}MB`);
+    farMode = 'ok'; far.length = 0; near.length = 0;
+    // 効果音・声・ジングル。一覧に無い音(モンサクの試合など)も、鳴らす道で読む
+    const quick = fs.readdirSync(path.join(GAME, 'audio')).filter((f) => /^(se|voice|jingle)-.*\.mp3$/.test(f)).map((f) => `audio/${f}`);
+    const pick = [quick.find((p) => p.startsWith('audio/se-mb-')), quick.find((p) => /^audio\/se-(?!mb-|bq-)/.test(p)), quick.find((p) => p.startsWith('audio/voice-')), quick.find((p) => p.startsWith('audio/jingle-'))];
+    const none = await page.evaluate(async (list) => { const out = []; for (const [p, v] of list) out.push(await MH_ASSET_NET.fetchBytes(p, v)); return out.every((x) => x === null); }, quick.map((p) => [p, sha(bytesOf(p)).slice(0, 12)]));
+    await page.evaluate((list) => list.forEach((p) => Audio_.preloadSE(p)), pick);
+    for (let i = 0; i < 50 && !pick.every((p) => near.includes(p)); i++) await page.waitForTimeout(100);
+    check('効果音・声・ジングルは、置き場へ聞きに行かず同じ場所から読む', none && far.length === 0 && pick.every((p) => p && near.includes(p)), `${quick.length}本・置き場 ${far.length}`);
+    const songs = Object.keys(manifest.files).filter((p) => p.startsWith('audio/') && !quick.includes(p));
+    const aimed = await page.evaluate((list) => list.filter((p) => MH_ASSET_KINDS.some((k) => k.re.test(p))).length, songs);
+    check('曲と環境音は全部、置き場から読む対象', aimed === songs.length && songs.length > 100, `${aimed}/${songs.length}本`);
     await c1.close();
 
     // 今までの道(同じ場所)でためた人が、切り替わったあと
@@ -162,7 +181,7 @@ async function gameSide() {
 
     // 演奏が始まったあとに、置き場が止まる・「止める」の返事が来る。鳴っている曲はそのまま進み、どこへも取りに行かない
     const c8 = await browser.newContext();
-    page = await open(c8, { mode: 'trial' });
+    page = await open(c8);
     const begun = await page.evaluate(async (id) => { const a = window.__song = await Audio_.startRhythmTrack(id, 0, { autoStart: false }); if (!a) return false; await a.start(); return true; }, song);
     await page.waitForTimeout(1200);
     const readFrom = far.length; near.length = 0; far.length = 0; farMode = 'hang'; reportReply = 'false';
@@ -178,7 +197,7 @@ async function gameSide() {
 
     // 端末の置き場が返事をしない端末。決めた長さで今までの道へ回り、固まらない
     const c9 = await browser.newContext();
-    page = await open(c9, { mode: 'trial', cacheMs: 300 });
+    page = await open(c9, { cacheMs: 300 });
     const late = await page.evaluate(async ([p, k]) => {
       const org = caches.open; Object.defineProperty(window.caches, 'open', { configurable: true, value: () => new Promise(() => {}) });
       const t = performance.now(), b = await Promise.race([MH_ASSET_NET.fetchBytes(p, k), new Promise((r) => setTimeout(() => r('stuck'), 5000))]), ms = performance.now() - t;
@@ -193,7 +212,7 @@ async function gameSide() {
     page = await open(c4);
     const bySize = tracks.filter(([, s]) => s !== TRIAL && !/title/.test(s)).sort((a, b) => manifest.files[a[1]].size - manifest.files[b[1]].size);
     let n = 4;
-    for (const [mode, label] of [['404', '置き場に無い'], ['hang', '返事が来ない'], ['stall', '途中で止まる'], ['wrong', '中身の印が違う']]) {
+    for (const [mode, label] of [['404', '置き場に無い'], ['hang', '返事が来ない'], ['stall', '途中で止まる'], ['cut', '途中で切れる'], ['wrong', '中身の印が違う']]) {
       farMode = mode; near.length = 0; far.length = 0;
       const [id, src] = bySize[n++];
       r = await play(page, id);
@@ -204,7 +223,7 @@ async function gameSide() {
     check('どちらからも取れないとき、固まらずに返る', r.got === false && r.ms < 5000, `${r.ms}ms`);
     nearAudio = true; await page.waitForTimeout(600);
     const ng = reports.flatMap((x) => x.p_ng);
-    check('だめだったわけも知らせる', ['http', 'timeout', 'hash'].every((x) => ng.includes(x)), [...new Set(ng)].join('・'));
+    check('だめだったわけも知らせる', ['http', 'timeout', 'net', 'hash'].every((x) => ng.includes(x)), [...new Set(ng)].join('・'));
     await c4.close();
 
     const c5 = await browser.newContext();
@@ -223,7 +242,7 @@ async function gameSide() {
     const c7 = await browser.newContext();
     page = await open(c7);
     reports.length = 0;
-    const many = Object.keys(manifest.files).filter((p) => p.startsWith('audio/se-')).slice(0, 60);
+    const many = Object.keys(manifest.files).filter((p) => small.slice(0, 80).includes(p) && !/title/.test(p)).slice(0, 60); // タイトルの曲は起動の時に読み終えている
     await page.evaluate((list) => Promise.all(list.map(([p, v]) => MH_ASSET_NET.fetchBytes(p, v))), many.map((p) => [p, manifest.files[p].v]));
     // 知らせは何便かに分かれて届く。時計で1.2秒と切ると、混んだ台では最後の便が間に合わず、起動の時に読んだ曲の知らせも混ざって、数が合わなかった(2026-12-26)。
     // 頼んだ曲の印で突き合わせ、全部そろうまで待つ(20秒たってもそろわなければ赤)
@@ -232,6 +251,16 @@ async function gameSide() {
     await page.waitForTimeout(600); // 同じ曲を2回知らせていないかも見る
     check('知らせは1回40本までに分け、数は落とさない', want.size === many.length && reports.every((x) => x.p_ok.length <= 40) && told().length === many.length && new Set(told()).size === many.length, `${many.length}本のうち${new Set(told()).size}本(のべ${told().length})を${reports.length}回・ほかの曲 ${reports.flatMap((x) => x.p_ok).length - told().length}・だめだった ${reports.flatMap((x) => x.p_ng).join('・') || 'なし'}`);
     await c7.close();
+
+    // 置き場が黙ったままの日に、初めて開いた人。本番と同じ待ち時間で、起動の画面が「押して始める」まで進む(曲は同じ場所から後で届く)
+    farMode = 'hang'; near.length = 0; far.length = 0;
+    const c10 = await browser.newContext();
+    page = await open(c10, { headMs: 4000, stallMs: 6000, restMs: 600000, wait: false });
+    const door = await page.waitForSelector('.bd-tap', { timeout: 30000 }).then(() => true, () => false);
+    const title = await page.waitForFunction(() => MH_ASSET_NET.stats().resting, null, { timeout: 15000 }).then(() => true, () => false);
+    for (let i = 0; i < 80 && !near.some((p) => /^audio\/bgm-/.test(p)); i++) await page.waitForTimeout(100);
+    check('置き場が黙ったままでも、起動は進み、タイトルの曲は同じ場所から読む', door && title && far.length === 1 && near.some((p) => /^audio\/bgm-/.test(p)), `押せる ${door}・置き場 ${far.length}・同じ場所の曲 ${near.filter((p) => /^audio\/bgm-/.test(p)).join('・')}`);
+    await c10.close();
 
     farMode = 'ok'; reportReply = 'false';
     const c6 = await browser.newContext();
