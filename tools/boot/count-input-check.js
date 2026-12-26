@@ -60,7 +60,7 @@ for (const [label, f, needle] of sites) check(`${label}は数を打ち込める`
   const loose = [];
   for (const f of files) {
     const src = read(f);
-    for (const m of src.matchAll(/<(?:CountInput|QuantityStepper) (?:[^>]|=>)*?\/>/g)) {
+    for (const m of src.matchAll(/<(?:CountInput|QuantityStepper) (?:[^>]|=>| > )*?\/>/g)) { // 「min={max > 0 ? 1 : 0}」のように、比べる「>」が入った欄も見る(遠征がすり抜けていた)
       if (!/ onShort=\{/.test(m[0]) && !/ min=\{0\}/.test(m[0])) loose.push(`${f}:${src.slice(0, m.index).split('\n').length}`);
     }
   }

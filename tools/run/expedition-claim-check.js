@@ -53,6 +53,17 @@ const num = (s) => Number(String(s).replace(/[^0-9]/g, ''));
       check('自動限界突破: 出した数と、本当に使った数・体数が同じ', num(n) > 0 && b.breaks - a.breaks === num(n) && a.gold + want[1] - b.gold === num(gold) && a.psyche + want[3] - b.psyche === num(psyche) && num(gold) > 0, JSON.stringify([line, want, a, b])); check('自動限界突破: 旅の記録にも同じ数が出る', after === line, after);
       await page.evaluate(() => [...document.querySelectorAll('.xpd button')].pop().click()); check('自動限界突破: エラーが出ない', fatal.length === 0, fatal.join(' / '));
     })(), (async () => {
+      // 受け取る周の数が空・0 のまま「絆を分ける」を押しても、1周ぶんで進まない(ほかの数の欄と同じ・r1226-063)
+      const { page, fatal } = await open({}), a = await read(page), at = () => page.evaluate(() => document.querySelector('.xpd')?.dataset.expedition), note = () => page.evaluate(() => (document.querySelector('.xpd').innerText.match(/1周以上を入れてください/) || [''])[0]);
+      const input = page.locator('[data-expedition-count]'), next = page.locator('[data-expedition-next]');
+      for (const typed of ['0', '']) {
+        await input.focus(); await input.fill(typed); await page.waitForTimeout(150);
+        check(`周の数が「${typed}」のあいだ: ごほうびも0・知らせが出る`, (await shown(page)).every((v) => v === 0) && await note() !== '', JSON.stringify(await shown(page))); if (typed === '0') await shot(page, '周の数が0'); await input.focus(); await input.fill(typed);
+        await next.click({ force: true }); await next.click({ force: true }).catch(() => {}); await page.waitForTimeout(300);
+        check(`周の数が「${typed}」のまま続けて2回押しても進まない`, await at() === 'get' && (await read(page)).laps === a.laps); check('欄が1に戻ったら、知らせはすぐ消える', Number(await input.inputValue()) >= 1 && await note() === '', await input.inputValue()); await page.waitForTimeout(600);
+      }
+      await next.click(); await page.waitForTimeout(500); check('1に戻った後にもう1度押すと、進む', await at() === 'alloc', await at()); check('周の数が0: エラーが出ない', fatal.length === 0, fatal.join(' / '));
+    })(), (async () => {
       const { page } = await open({ masu: { autoRepeatBreakthroughMode: 'off' } }); check('自動限界突破が切の時は、行を出さない', await spent(page) === '');
     })()]);
   } finally { await browser.close(); server.close(); }
