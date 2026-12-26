@@ -77,6 +77,12 @@ const one = (list, room) => { reset(list); box.limit = total() + room; return R(
     const snap = R('snapshotStoredRaw(__e)'); ctx.__s = snap; localStorage.setItem('mh_owned_items', JSON.stringify(list[1][2])); box.onSet = null;
     R('restoreStoredRaw(__s, __e)');
     check('⑥ 別の画面が書いた中身は、戻す時に上書きしない', disk.get('mh_owned_items') === '{"from":"other"}' && disk.get('mh_masu_mons') === '[]');
+    // 部品を通しても同じ。持ち物を書いた直後に別の画面が書き、読み戻しが食い違って戻す
+    reset(list); box.onSet = (k) => { if (k === 'mh_owned_items') { box.onSet = null; disk.set('mh_owned_items', '{"from":"other"}'); } }; const r1 = await save();
+    check('⑥ 部品を通した時も、別の画面が書いた中身は残り、自分の分だけ戻る', r1 === false && disk.get('mh_owned_items') === '{"from":"other"}' && disk.get('mh_masu_mons') === JSON.stringify(list[0][1]));
+    // 初めて使うキーが書けなかった後に、書き直しが来ても、空の値を作らない
+    const fresh = CASES['初めて使うキー']; reset(fresh); box.limit = total() + 20; const r2 = await save(); box.limit = Infinity; const again = await R('retryFailedStorageWrites()');
+    check('⑤ 初めて使うキーが書けなかった後: 書き直しても無いまま。読むと既定値が返り、印も消える', r2 === false && again === true && !disk.has('mh_new_a') && JSON.stringify(await R("storeGet('mh_new_a', [])")) === '[]' && R('_storageFailedKeys.size') === 0);
     reset(list); R('setStorageWriteBlocked(true)'); const b0 = JSON.stringify([...disk]); const r = await save();
     check('⑥ 保存を止めている間は、何も書かず false', r === false && JSON.stringify([...disk]) === b0); R('setStorageWriteBlocked(false)');
   }

@@ -177,9 +177,12 @@ const restoreStoredRaw = (snap, entries) => {
     back.filter(({ raw, now, wrote }) => now !== raw && now === wrote).sort((a, b) => added(a) - added(b)).forEach(({ entry, raw }) => {
       try { if (raw === null) ls.removeItem(entry.key); else ls.setItem(entry.key, raw); noteSeenRaw(entry.key, raw, true); } catch { /* 下で rest に入る */ }
     });
-    for (const { entry, raw } of back) {
+    for (const { entry, raw, wrote } of back) {
       const before = entry.before === undefined ? null : entry.before;
-      if (ls.getItem(entry.key) === raw && (raw === null ? before === null : JSON.stringify(before) === raw)) _memStore[entry.key] = before; // 端末は元のまま。メモリの控えもそろえる
+      const last = ls.getItem(entry.key);
+      if (last === raw && raw === null && before === null) delete _memStore[entry.key]; // 元から無いキーは、無いまま
+      else if (last === raw && JSON.stringify(before) === raw) _memStore[entry.key] = before; // 端末は元のまま。メモリの控えもそろえる
+      else if (last !== raw && last !== wrote) _memStore[entry.key] = before; // 別の画面が書いた。before で上書きしない
       else rest.push(entry);
     }
     return rest;
@@ -229,7 +232,9 @@ const probeStorageWritable = () => {
 // 書けずに残っているキーを、最後に書こうとした値でもう1度書く。全部書けたら true
 const retryFailedStorageWrites = async () => {
   for (const key of [..._storageFailedKeys]) {
-    if (key !== STORAGE_PROBE_KEY && key in _memStore) await storeSet(key, _memStore[key], false);
+    if (key === STORAGE_PROBE_KEY) continue;
+    if (key in _memStore) await storeSet(key, _memStore[key], false);
+    else noteStorageWriteOk(0, key); // 書くのをやめて、元の「無い」に戻したキー(restoreStoredRaw)。書き直す物が無い
   }
   return _storageFailedKeys.size === 0;
 };
