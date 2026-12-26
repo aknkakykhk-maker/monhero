@@ -2,27 +2,6 @@
  "note": "撮り比べの「意図した違い」の控え。社長が写真で OK した見た目の変更だけを、その PR の間だけ1画面・1サイズずつ書く。main に入ったら消す。書き方は docs/rules/BUILD_CHECKS.md",
  "entries": [
   {
-   "scene": "life-bond",
-   "size": "tate",
-   "maxRate": 8.4,
-   "reason": "友情の「もうすぐ Lv が上がるペア」に会わせると始まる時刻を出し、「会わせる」が最初から見えるように札を詰めた",
-   "ok": "r1226-003"
-  },
-  {
-   "scene": "life-bond",
-   "size": "yoko",
-   "maxRate": 6.3,
-   "reason": "友情の「もうすぐ Lv が上がるペア」に会わせると始まる時刻を出し、「会わせる」が最初から見えるように札を詰めた",
-   "ok": "r1226-003"
-  },
-  {
-   "scene": "life-bond",
-   "size": "pc",
-   "maxRate": 19,
-   "reason": "友情の「もうすぐ Lv が上がるペア」に会わせると始まる時刻を出し、「会わせる」が最初から見えるように札を詰めた",
-   "ok": "r1226-003"
-  },
-  {
    "scene": "life-friend",
    "size": "tate",
    "maxRate": 34.8,

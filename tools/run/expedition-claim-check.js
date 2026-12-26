@@ -51,6 +51,10 @@ const num = (s) => Number(String(s).replace(/[^0-9]/g, ''));
       await press(page, '[data-expedition-next]'); await page.waitForSelector('[data-expedition-alloc]', { timeout: 5000 }); check('自動限界突破: 絆を分ける画面にも、同じ数が出る', !!line && await spent(page) === line, line); await shot(page, '限界突破-分ける');
       await press(page, '[data-expedition-claim]'); await toRecord(page); const b = await read(page), after = await spent(page); await shot(page, '限界突破-記録');
       check('自動限界突破: 出した数と、本当に使った数・体数が同じ', num(n) > 0 && b.breaks - a.breaks === num(n) && a.gold + want[1] - b.gold === num(gold) && a.psyche + want[3] - b.psyche === num(psyche) && num(gold) > 0, JSON.stringify([line, want, a, b])); check('自動限界突破: 旅の記録にも同じ数が出る', after === line, after);
+      // ミッション(2026-12-26 r1223-948・978): 受け取った周で、クイックと戦った数は全部・勝った数は1日10勝まで。旅の記録に出した数と、保存した数が同じ
+      const m = await page.evaluate(() => { const x = JSON.parse(localStorage.getItem('mh_missions') || '{}'), e = document.querySelector('[data-expedition-mission]'), r = e && e.getBoundingClientRect(); return { d: x.daily || {}, w: x.weekly || {}, m: x.monthly || {}, days: x.weeklyExpeditionDays || [], text: e ? e.textContent : '', inside: !!r && r.left >= 0 && r.right <= innerWidth && e.scrollWidth <= e.clientWidth + 1 }; }), laps = a.laps;
+      check('ミッション: 受け取った周が、クイック・戦った数に全部・勝った数に10まで入る', laps > 1 && [m.d, m.w, m.m].every((c) => c.quickClears === laps && c.battles === laps * 10 && c.wins === 10) && m.m.quickRuns === laps && m.days.length === 1, JSON.stringify([laps, m.d.quickClears, m.d.battles, m.d.wins, m.m.quickRuns, m.days]));
+      check('ミッション: 旅の記録の数が、保存した数と同じで、はみ出さない', m.text.replace(/,/g, '') === `ミッションクイック +${laps}・勝った数 +10` && m.inside, m.text);
       await page.evaluate(() => [...document.querySelectorAll('.xpd button')].pop().click()); check('自動限界突破: エラーが出ない', fatal.length === 0, fatal.join(' / '));
     })(), (async () => {
       const { page } = await open({ masu: { autoRepeatBreakthroughMode: 'off' } }); check('自動限界突破が切の時は、行を出さない', await spent(page) === '');

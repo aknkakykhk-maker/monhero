@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // ビートクエスト体験版の公開の印を「真にした時」に正しく出るかを、配る JS の中だけ印を真にしたブラウザで確かめる(ファイルは書き換えない)。
-//   公開の印は2つ: BEAT_QUEST_RELEASE(39-beat-quest.jsx)と BEAT_QUEST_TRIAL_NOTICE_RELEASE(10-core.jsx)。必ず一緒に切り替える
+//   公開の印は4つ: BEAT_QUEST_RELEASE(39-beat-quest.jsx)・BEAT_QUEST_TRIAL_NOTICE_RELEASE(10-core.jsx)・BEAT_QUEST_WIELD_RELEASE(持って戦う武器)・BEAT_QUEST_PERK_ON(アビリティ)。必ず一緒に切り替える
 //   (片方だけ真だと、お知らせの一覧を作る時に食い違う・10-core.jsx の注)。見る印(mh_beat_quest_preview_proto)は入れない。
 //   node tools/mode/beat-quest-release-flip-check.js [--shots <フォルダ>] [--sizes 390x844,320x568,844x390]
 // 見る場面(端末ごとに新しいブラウザ):
@@ -19,7 +19,7 @@ const args = process.argv.slice(2), argOf = (k, d) => { const i = args.indexOf(k
 const SHOT_DIR = argOf('--shots', '') ? path.resolve(argOf('--shots', '')) : '';
 const SIZES = String(argOf('--sizes', '390x844')).split(',').map((s) => s.split('x').map(Number));
 const PORT = 8600 + Math.floor(Math.random() * 300);
-const FLAGS = ['const BEAT_QUEST_RELEASE = false;', 'const BEAT_QUEST_TRIAL_NOTICE_RELEASE = false;'];
+const FLAGS = ['const BEAT_QUEST_RELEASE = false;', 'const BEAT_QUEST_TRIAL_NOTICE_RELEASE = false;', 'const BEAT_QUEST_WIELD_RELEASE = false;', 'const BEAT_QUEST_PERK_ON = false;'];
 let failed = 0;
 const check = (name, ok, detail = '') => { console.log(`${ok ? 'OK' : 'NG'}: ${name}${detail ? ` — ${String(detail).slice(0, 160)}` : ''}`); if (!ok) failed++; };
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.json': 'application/json', '.mp3': 'audio/mpeg', '.svg': 'image/svg+xml' };
@@ -119,15 +119,18 @@ const SEEDS = {
         const has = (sel) => page.locator(sel).count().then((n) => n > 0), tap = async (sel, ms = 900) => { const ok = await page.evaluate((q) => { const b = document.querySelector(q); if (b) b.click(); return !!b; }, sel); await page.waitForTimeout(ms); return ok; };
         check(`${tag}: 入口のロゴの下に「体験版」の札`, (await page.locator('.mhbh-title [data-beat-quest-trial-badge]').count()) === 1);
         check(`${tag}: 入口に、今週のボスの札と「今週の最大」が無い`, !(await has('[data-rhythm-hub-boss]')) && !(await has('[data-rhythm-hub-boss-tile]')) && !/今週/.test(await text('[data-rhythm-hub]')));
-        const END = /第1章クリア！ ?体験版はここまでです。続きは本番の版で。/;
+        const END = /第1章クリア！ ?体験版はここまでです。続きは正式版で遊べます。/;
         if (scene === 'cleared') {
           const end = await text('[data-rhythm-hub] [data-beat-quest-trial-end]');
-          check(`${tag}: 入口に体験版の終わりの文と、引き継ぐ物の文`, END.test(end) && /共通経験値、見つけた合体技はそのまま使えます/.test(end), end);
+          check(`${tag}: 入口に体験版の終わりの文と、引き継ぐ物の文`, END.test(end) && /正式版へ引き継ぐ物：装備・素材などの持ち物、共通経験値、見つけた合体技。最初からになる物：/.test(end), end);
         }
         await shot('hub');
         if (scene === 'cleared') {
           await tap('[data-rhythm-hub-gear]'); await waitFor('[data-beat-quest-gear]');
           check(`${tag}: 装備に「今週のボス」の切り替えと「覚醒」が無い`, !(await has('.mhqg-equip-mode')) && !(await has('[data-beat-quest-awake-open]')) && !(await has('[data-beat-quest-awake-pips]')));
+          check(`${tag}: 装備に「アビリティ」の入口がある`, await has('[data-beat-quest-perk-entry]'));
+          const chap = await page.evaluate(async () => beatQuestPerkChapter(await beatQuestStoryLoad()));
+          check(`${tag}: 第1章を全部クリアしても、アビリティの選び直しは無料(ヘルプの文)`, chap <= 1, String(chap));
           await shot('gear'); await clickText('クエストへ'); await waitFor('[data-rhythm-hub-story]');
           await tap('[data-rhythm-hub-story]'); await waitFor('[data-beat-quest-map]');
           const nodes = await page.evaluate(() => [...document.querySelectorAll('[data-beat-quest-story-ep]')].map((b) => Number(b.getAttribute('data-beat-quest-story-ep'))));
@@ -146,7 +149,7 @@ const SEEDS = {
       check(`${tag}: 画面のエラーが無い`, errors.length === 0, errors.slice(0, 3).join(' / '));
       await ctx.close();
     }
-    check('印2つとも配る JS の中で見つけて真にできた(印の名前・形が変わっていない)', FLAGS.every((k) => seen.has(k)), [...seen].join(' / '));
+    check('印4つとも配る JS の中で見つけて真にできた(印の名前・形が変わっていない)', FLAGS.every((k) => seen.has(k)), [...seen].join(' / '));
   } finally { await browser.close(); server.close(); }
   console.log(failed ? `\n${failed}件 NG` : '\nすべてOK');
   process.exit(failed ? 1 : 0);

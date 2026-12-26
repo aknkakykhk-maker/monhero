@@ -40,8 +40,9 @@ const seed = () => {
     await page.goto(`http://localhost:${server.address().port}/monster-hero/index.html`, { waitUntil: 'domcontentloaded' });
     await page.getByRole('button', { name: 'TAP TO START' }).click({ timeout: 90000 });
     const wait = (ms) => page.waitForTimeout(ms);
-    // 字か aria-label が合うボタンを押す
-    const press = (re) => page.evaluate((p) => { const b = [...document.querySelectorAll('button')].filter((x) => x.getClientRects().length).find((x) => new RegExp(p).test(`${(x.innerText || '').trim()}|${x.getAttribute('aria-label') || ''}`)); if (b) b.click(); return !!b; }, re);
+    // 字か aria-label が合うボタンを押す。助手の吹き出し(data-bubble-tap)は選ばない: ひとことは毎回変わり、
+    // 「ヘルプもここから開けちゃう！」が出ると、入口の「ヘルプ」の代わりに吹き出しを押し続けて赤になっていた(2026-12-26)
+    const press = (re) => page.evaluate((p) => { const b = [...document.querySelectorAll('button:not([data-bubble-tap])')].filter((x) => x.getClientRects().length).find((x) => new RegExp(p).test(`${(x.innerText || '').trim()}|${x.getAttribute('aria-label') || ''}`)); if (b) b.click(); return !!b; }, re);
     const has = (sel) => page.evaluate((q) => !!document.querySelector(q), sel);
     const tidy = async () => { for (let i = 0; i < 6 && await press('^(確認|受け取る|閉じる|OK|スキップ|あとで読む|あとで)\\|'); i++) await wait(300); };
     const home = () => page.evaluate(() => [...document.querySelectorAll('button')].some((x) => x.offsetParent && /モンヒロビート/.test(`${x.getAttribute('aria-label') || ''} ${x.innerText || ''}`)));
@@ -72,7 +73,7 @@ const seed = () => {
     // ホームへ戻って、設定 → ヘルプ → 基本ルール(前のホームではメニューの中に設定がある)
     await click('[data-rhythm-demo-help-back]'); await page.waitForSelector('[data-rhythm-mode-options]', { state: 'attached', timeout: 15000 }).catch(() => {});
     await press('^戻る|\\|戻る|HOMEへ戻る'); for (let i = 0; i < 40 && await has('[data-rhythm-mode-options]'); i++) await wait(250); await wait(400); await tidy();
-    const opened = await go(async () => { if (!(await press('ヘルプ'))) { if (!(await press('^設定|\\|設定$'))) await press('メニュー'); } }, '[data-help-scroll]');
+    const opened = await go(async () => { if (!(await press('^ヘルプ\\|'))) { if (!(await press('^設定|\\|設定$'))) await press('メニュー'); } }, '[data-help-scroll]');
     if (opened) await go(() => page.evaluate(() => { const b = [...document.querySelectorAll('[data-help-scroll] button')].find((x) => /基本ルール/.test(x.innerText)); if (b) b.click(); }), '[data-help-topic]');
     judge('本編のヘルプ', opened ? await walk('[data-help-scroll]', '[data-help-topic]', () => click('[data-mh-help-back]')) : null);
     check('実行時エラーが出ない', fatal.length === 0, fatal.slice(0, 3).join(' / '));
