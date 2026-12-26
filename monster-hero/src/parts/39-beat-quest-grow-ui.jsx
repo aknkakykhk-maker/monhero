@@ -16,6 +16,8 @@ const BQG_GROW_CSS = `
 .bqg-c .two .v{flex-wrap:nowrap}.bqg-c .two .v small{flex:none}.mhqg .bqg-c .two .v em{font-size:20px;line-height:1.1}
 .mhqg .bqg-c .nt{color:#302215}.bqg-c .nt{grid-column:1/-1;align-self:center;margin:0;text-align:center;font-size:13px;line-height:1.35;word-break:auto-phrase}.bqg-c .nt b{font-weight:900;font-size:15px}.bqg-c .nt .k{display:inline-block}.bqg-c .nt .k+.k{margin-left:8px}.bqg-c .nt .ng{color:#a3281c}
 .bqg-c>.mhg-plate{grid-column:1/-1;width:100%;height:44px;min-height:44px;padding:0 4px;font-size:16px}.bqg-c.off{min-height:92px}.bqg-c.off>:is(img,svg){opacity:.55}
+/* 横に送る列: 右に続きがある間の印 */
+.bqg-more{position:sticky;right:0;z-index:1;flex:0 0 26px;margin-left:-30px;align-self:stretch;display:grid;place-items:center;background:linear-gradient(90deg,#28251d00,#28251d 60%);color:#fde047;font-size:14px;pointer-events:none}.bqg-more[hidden]{display:none}
 /* 武器・防具・アクセの切り替え: 絵の欄の下に1列。絵や一言に重ねない */
 .bqg-left{flex:1 1 0;min-height:0;display:flex;flex-direction:column}.bqg-left>:first-child{flex:1 1 0;min-height:0}
 .mhqg .bqc-kd{flex:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;padding:3px 10px;background:#17120c}.mhqg .bqc-kd button{min-width:0;height:44px;display:flex;align-items:center;justify-content:center;gap:4px;padding:0;background:#201a13;border:1px solid #6a5337;color:#ebd6b8;font-size:13px;font-weight:700}.mhqg .bqc-kd button[aria-pressed=true]{border:2px solid #fde047;background:#3a3020;color:#fff3cb}.mhqg .bqc-kd img{width:24px;height:24px;object-fit:contain}
@@ -26,6 +28,8 @@ const BQG_GROW_WIDE_CSS = `
 .mhqg.bqf{grid-template-rows:auto auto auto minmax(0,1fr) auto}.mhqg.bqf>:is(.bqg-pick,.bqg-card,.bqf-rows){grid-column:2}.mhqg.bqf>:is(.bqg-left,.bqf-stage){grid-area:2/1/5/2;min-height:0}.mhqg.bqf>.bqf-foot{grid-area:5/1;padding:5px 10px 8px}.mhqg.bqf>.bqg-card{grid-row:4/6}
 .bqf .bqg-left>.bqf-stage{grid-area:auto}.bqq>.bqg-left{grid-area:2/1}.bqf .bqf-foot:empty{display:none}.bqf .bqf-rows{padding-top:2px;overflow:visible}.bqg-card{display:grid;min-height:0}.bqq .rt .bqg-card{flex:1 1 0}
 .bqg-pick .ls{grid-template-columns:repeat(8,minmax(0,1fr));grid-auto-rows:54px;max-height:114px}.bqg-pick.more .ls{max-height:122px}.bqg-c{grid-template-columns:48px minmax(0,1fr) minmax(0,1.15fr);gap:0 10px;padding:6px 10px}.bqg-c>:is(img,svg){width:48px;height:48px}.bqg-c .nt{grid-area:3/1/4/3}.bqg-c>.mhg-plate{grid-area:3/3}.bqg-c.off .nt{grid-area:3/1/4/4}
+/* 「作る」の武器: 高さがある横は、2段で全部見せる */
+@media(min-height:341px){.bqq.crf .bd .wp:not(.uq,.six){display:grid;grid-template-columns:repeat(10,minmax(0,1fr));margin-right:0;overflow:visible}.bqq.crf .bd .wp:not(.uq,.six) button{height:42px;aspect-ratio:auto}}
 @media(max-height:340px){.mhqg .bqg-pick{padding-block:1px 2px}.bqg-pick>p{margin:0;font-size:11px;line-height:14px}.bqg-pick .ls{grid-template-columns:repeat(6,minmax(0,1fr));grid-auto-rows:44px;gap:4px;max-height:92px}.bqg-pick.more .ls{max-height:96px}.bqg-card{padding:3px 8px 6px}
  .bqg-c{grid-template-columns:40px minmax(0,1fr) minmax(0,1.15fr);gap:0 5px;padding:4px 6px;line-height:1.2}.bqg-c>:is(img,svg){width:40px;height:40px}.bqg-c h4{font-size:14px;line-height:1.2}.bqg-c .lvl{font-size:16px;line-height:1.2}.bqg-c .v em{font-size:22px}.mhqg .bqg-c .two .v em{font-size:16px}.bqg-c .v{column-gap:3px}.bqg-c .v :is(small,span){font-size:11px}.bqg-c .nt{font-size:11px;line-height:1.2}.bqg-c .nt b{font-size:13px}.bqg-c.off{min-height:0}.mhqg.bqf>.bqf-foot{padding:2px 8px 5px}}`;
 // 絵の欄と、その下の「武器・防具・アクセ」
@@ -36,6 +40,12 @@ const BeatQuestGrowPick = ({ name, count, place, children, at }) => {
   const look = () => { const x = box.current; if (x) { setMore(x.scrollHeight - x.clientHeight > 14); setEnd(x.scrollHeight - x.clientHeight - x.scrollTop < 8); } };
   React.useEffect(() => { const x = box.current; if (!x) return undefined; const p = x.querySelector('[aria-pressed=true]'); if (p) { const a = p.getBoundingClientRect(), b = x.getBoundingClientRect(); if (a.top < b.top - 1 || a.bottom > b.bottom - 12) x.scrollTop += a.top - b.top; } look(); const o = new ResizeObserver(look); o.observe(x); return () => o.disconnect(); }, [at, count]);
   return <div className={`bqg-pick${more ? ' more' : ''}`} data-beat-quest-grow-pick={more ? (end ? 'end' : 'more') : ''}><p><b>{name}</b><span>{place} {count}{place === '武器' ? '本' : 'つ'}</span></p><div className="ls" ref={box} onScroll={look} aria-label={`持っている${place}`}>{children}</div>{more && !end ? <i className="mo" aria-hidden="true">▼</i> : null}</div>;
+};
+// 横に送る列の最後に置く。右に続きがある間だけ ▶ を出す
+const BeatQuestGrowMore = () => {
+  const me = React.useRef(null), [more, setMore] = React.useState(false);
+  React.useEffect(() => { const x = me.current && me.current.parentElement; if (!x) return undefined; const look = () => setMore(x.scrollWidth - x.clientWidth - x.scrollLeft > 14); look(); const o = new ResizeObserver(look); o.observe(x); x.addEventListener('scroll', look, { passive: true }); return () => { o.disconnect(); x.removeEventListener('scroll', look); }; });
+  return <span ref={me} className="bqg-more" aria-hidden="true" hidden={!more} data-beat-quest-grow-more={more ? 'more' : ''}>▶</span>;
 };
 // する事の札。rows … [名前, 今, 次] を2つまで(変わる数字を大きく) / note … 使う物 / off … まだ開いていない・上限の時の1行 / go … ボタン
 const BeatQuestGrowCard = ({ id, attr, name, art, from = '', to = '', rows = [], note = null, off = '', go = null }) => (

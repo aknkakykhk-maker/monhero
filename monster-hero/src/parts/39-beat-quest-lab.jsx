@@ -27,7 +27,9 @@ const beatQuestLabBack = (story) => beatQuestLabTitle(story, '研究所へ', '�
 //   モンスターが主役の画面(分ける・アビリティ・覚醒)は、絵の欄を明るいまま見せ、足もとに影を置く
 const BQL_ROOM_CSS = `
 .mhqg{--lab:url(${BEAT_QUEST_LAB_BG_TALL});background:linear-gradient(#17120cc2,#17120cd6),#241c16 var(--lab) 50% 30%/cover}
-@media(orientation:landscape){.mhqg{--lab:url(${BEAT_QUEST_LAB_BG});background-position:0 0,50% 42%}}
+@media(orientation:landscape){.mhqg{--lab:url(${BEAT_QUEST_LAB_BG});background-position:0 0,50% 42%}
+ /* 上の緑の帯は、右の端まで1本にする */
+ .mhqg[data-beat-quest-gear=fuse]>.mhqg-hd{grid-column:1/-1}.mhqg>:is(.mhqg-tabs,.mhqg-who){align-self:stretch;align-items:center;border:0;background:#26342a var(--gw-header) center/cover}}
 .mhqg :is(.mhqg-tile,.mhqg-tile.wpn){background:#1c1611d9}.mhqg .mhqg-tile.empty,.mhqg .mhqg-tile.unk{background:#241e18cc}
 .mhqg .mhqg-cx p,.mhqg .mhqg-none,.mhqg .mhqg-line small{color:#fff3d6;text-shadow:0 1px 2px #0d0905,0 0 3px #0d0905}
 .mhqg.bqq .sc{background-image:linear-gradient(#17120c26,#17120c4d),url(${BEAT_QUEST_LAB_BG});background-size:auto,auto 165%;background-position:0 0,34% 82%}
@@ -68,7 +70,7 @@ const BQL_CSS = `
 .lab>.bql-tx h3{white-space:nowrap;line-height:1.3}.lab>.bql-tx p{line-height:20px;white-space:nowrap}.mhqg .lab[data-beat-quest-lab]>.bql-tx .st{min-height:0;line-height:20px}.lab>.bql-tx .st:empty{display:none}
 .bqf-stage.lab>.bql-tx>:is(h3,.kd,.st){grid-column:1}.bqf-stage.lab>.bql-tx .al{grid-area:1/2;align-self:end;text-align:right}.bqf-stage.lab>.bql-tx .at{grid-area:2/2/4/3;text-align:right;line-height:30px}
 .mhqg.crf:not(.bqc) .shop.lab>.bql-tx p:nth-of-type(2){grid-area:1/2;align-self:center;text-align:right}.mhqg.crf:not(.bqc) .shop.lab>.bql-tx .y{grid-area:2/2;text-align:right}.shop.lab>.bql-tx .users{grid-column:1/-1}
-/* ボス専用武器を作る所: 効果の字が長いので、帯の下の段を全部使う。持てる子は右上 */
+/* ボス専用武器を作る所: 効果の字が長いので、帯の下の段を全部使う。持てるモンスターは右上 */
 .mhqg.crf .shop.uq.lab[data-beat-quest-lab]{--lt:88px}.mhqg.crf:not(.bqc) .shop.uq.lab>.bql-tx .y{grid-area:3/1/4/3;justify-self:start;text-align:left;font-size:12px;line-height:16px;white-space:normal}.mhqg.crf:not(.bqc) .shop.uq.lab>.bql-tx .users{grid-area:1/2/3/3;justify-self:end;align-self:center}.mhqg.crf .shop.uq.lab>.bql-tx .users :is(img,canvas,span,div){max-height:34px}.mhqg.crf .shop.uq.lab>.bql-tx h3{font-size:16px;white-space:nowrap}
 .bqc .shop.lab>.bql-tx>*{grid-column:1/-1}.bqc .shop.lab>.bql-tx h3{overflow:hidden;text-overflow:ellipsis}
 .mhqg .lab[data-beat-quest-lab] .bqf-res{top:calc(var(--by) + var(--st));left:var(--wt);right:auto;bottom:auto}.shop.lab>.bqf{position:absolute;inset:0;pointer-events:none;z-index:1}
