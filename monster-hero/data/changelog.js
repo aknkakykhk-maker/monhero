@@ -62,6 +62,32 @@ const CHANGELOG = [
     ],
   },
   {
+    date: "2026-12-26 19:10", type:'content', group:'rhythm', status:'new',
+    title: 'モンヒロビートに新曲「Burning Flower」を追加しました',
+    image: 'images/song-art/burning-flower.jpg?v=8c9d1f9fdce7',
+    items: [
+      '静かな歌い出しからラップを経て、サビのあとの掛け声まで楽しめる1番の譜面です。演奏時間は1分39秒です。',
+      'EXPERT以上では、サビに合わせて折り返す CHAIN SLIDE が登場します。',
+      'レベルは EASY Lv.7 ／ NORMAL Lv.8 ／ HARD Lv.16 ／ EXPERT Lv.24 ／ MASTER Lv.32 ／ HELL Lv.46 ／ SINGULARITY Lv.58 です。',
+      'ノーツ数は 141 ／ 158 ／ 218 ／ 252 ／ 324 ／ 296 ／ 296 です。',
+      '曲選びの「🔒 500P」か、ビートP交換所の「曲」から、ビートP500で買えます。',
+    ],
+    assistantNotice: { id:'update_notice_burning_flower_v1', type:'content' },
+  },
+  {
+    date: "2026-12-26 18:51", type:'content', group:'rhythm', status:'new',
+    title: 'モンヒロビートに新曲「さよならの前に」を追加しました',
+    image: 'images/song-art/sayonara-no-mae-ni.jpg?v=cf76d4d66bd7',
+    items: [
+      'AAA の「さよならの前に」（2分29秒）を追加しました。静かに始まって、サビまで少しずつ盛り上がっていく歌の曲です。',
+      'EXPERT 以上では、サビに CHAIN SLIDE が流れてきます。',
+      'レベルは EASY Lv.6 ／ NORMAL Lv.8 ／ HARD Lv.11 ／ EXPERT Lv.21 ／ MASTER Lv.26 ／ HELL Lv.37 ／ SINGULARITY Lv.47 です。',
+      'ノーツ数は 137 ／ 177 ／ 231 ／ 348 ／ 387 ／ 389 ／ 389 です。',
+      'この曲はビートP500で買えます。曲選びの「🔒 500P」か、ビートP交換所の「曲」から買えます。',
+    ],
+    assistantNotice: { id:'update_notice_sayonara_no_mae_ni_v1', type:'content' },
+  },
+  {
     date: "2026-12-26 18:46", type:'update', group:'success', helpId:'success-omakase', title:'モンヒロサクセスのおまかせ育成が少し強くなります', status:'new',
     items:[
       'おまかせ育成で、能力ポイントを4ターンごとに振るようになりました。前は育成の終わりにまとめて振っていたので、もらったポイントが大会で役に立っていませんでした。',

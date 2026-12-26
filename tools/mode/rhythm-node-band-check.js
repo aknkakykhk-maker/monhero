@@ -101,6 +101,9 @@ for (const [id, ch] of Object.entries(X.RHYTHM_HELL_CHARTS || {})) if (ch && Arr
 const chained = charts.map(([id, d, ch]) => [id, d, ch.notes.filter(n => Array.isArray(n.nodeMs))]).filter(([, , l]) => l.length);
 check('CHAIN SLIDE は社長が指示した曲(だって、すきだもん…・「またね」のあとで)と、曲の一覧に chainSlide を書いた曲だけ', chained.every(([id]) => ALLOWED.has(id)), chained.map(([id, d, l]) => `${id}/${d} ${l.length}本`).join('・'));
 const segSpeed = n => { const q = n.slidePoints; let m = 0; for (let i = 1; i < q.length; i++) { const dt = (q[i].timeMs - q[i - 1].timeMs) / 1000; if (dt > 0) m = Math.max(m, Math.abs(q[i].lane - q[i - 1].lane) / dt); } return m; };
+// ゲームは帯の押し始めを半レーン単位の範囲で受ける。1.833 のような始まりは、真上を押しても取れずに MISS になる(2026-12-26 さよならの前に の HELL で3本)
+const offStart = charts.flatMap(([id, d, ch]) => ch.notes.filter(n => n.type === 'SLIDE' && Math.abs(n.slidePoints[0].lane * 2 - Math.round(n.slidePoints[0].lane * 2)) > 1e-6).map(n => `${id}/${d} ${n.timeMs} ${n.slidePoints[0].lane}レーン`));
+check('なぞる帯の始まりは半レーンの位置(それ以外は押しても取れない)', offStart.length === 0, offStart.slice(0, 4).join(' / '));
 const bad = [];
 for (const [id, d, l] of chained) for (const n of l) {
   const len = n.endTimeMs - n.timeMs, two = n.slidePoints.length === 2;
