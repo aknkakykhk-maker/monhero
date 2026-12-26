@@ -57,7 +57,7 @@ const HOME_TALK_FIT = Object.freeze({
 // 会話の印。待っている会話が無ければ null。whos … 話している助手(3人まで)・h … 印の高さ・fw … 1人の幅・w … 顔の幅の合計・out … 右へ出る吹き出しの絵も入れた幅
 const homePeerTalkWait = (st) => (st && st.homeWaiting && (st.homeWait || [])[0]) || null;
 const homePeerTalkSize = (next, h) => { const whos = [...new Set(next.talk.lines.map(l => l.who))].slice(0, 3), fw = Math.round(h * (whos.length > 2 ? 0.86 : 1.05)); return { whos, h, fw, w: fw * whos.length, out: fw * whos.length + 34 }; };
-const HOME_PEER_SIGN_UP = 62; // 縦で、名札の上に印を置く時に、板の上に空ける高さ(名札19＋印36＋顔のはみ出し)
+const HOME_PEER_SIGN_UP = 64; // 縦で、名札の上に印を置く時に、板の上に空ける高さ(名札19＋印36＋顔のはみ出し)
 // 板の置き場所。ホームの部品を測って決める(イベントの帯のすぐ下・周回の札の下)
 // signOut … 会話の印が出ている時の、印の幅(無ければ0)。縦は板の上・イベントの帯の無い横は板の右に、印の場所を空けておく
 const useHomeTalkSpot = (fitLv = -1, signOut = 0) => {
@@ -195,7 +195,7 @@ function HomePeerTalkSign({ beside = false, at: box = null }) {
       const home = ref.current && ref.current.offsetParent, main = document.querySelector('main.mh-home-refresh'); if (!home || !main) return;
       const f = home.getBoundingClientRect(), band = main.querySelector('.mh-hr-news>.mh-home-band'), jack = main.querySelector('.mh-home-raid-jack-img'), b = band && band.getBoundingClientRect(), j = jack && jack.getBoundingClientRect();
       const near = j && j.width && j.left < f.right + 12 + out && j.right > f.right && j.top < f.top + 48 && j.bottom > f.top;
-      const go = !near ? null : b && b.right <= f.left ? { h: 32, left: Math.round(b.left - f.left), top: Math.round(b.bottom + 10 - f.top) } : { h: 28, left: 'calc(100% + 12px)', top: 10 };
+      const go = !near ? null : b && b.right <= f.left ? { h: 32, left: Math.round(b.left - f.left), top: Math.round(b.bottom + 12 - f.top) } : { h: 28, left: 'calc(100% + 12px)', top: 10 };
       setLow(p => (JSON.stringify(p) === JSON.stringify(go) ? p : go));
     };
     measure();
@@ -209,7 +209,7 @@ function HomePeerTalkSign({ beside = false, at: box = null }) {
   const F = h * (spoke.length > 2 ? 0.22 : 0.26); // 顔の大きさの元。絵の場所はそのままで、枠を上へ 2px だけ広げてある(みゅあのうさ耳の先が 10% より多く切れていた・2026-12-26)
   const names = spoke.map(id => assistantById(id).name).join('と');
   const at = beside ? { left: low ? low.left : 'calc(100% + 12px)', top: low ? low.top : 10 } : !land ? { left: box.S.aw + 8, top: -19 - h }
-    : box.spot.noBand ? { left: box.spot.width + 14, top: 6 } : under ? { left: box.spot.signX, top: box.spot.signY } : { left: 0 - box.spot.dx, top: box.spot.bandB + 8 };
+    : box.spot.noBand ? { left: box.spot.width + 14, top: 6 } : under ? { left: box.spot.signX, top: box.spot.signY } : { left: 0 - box.spot.dx, top: box.spot.bandB + 10 };
   return (
     <button ref={ref} type="button" className="mh-talk-mark" data-home-peer-talk-mark data-home-talk-sign={next.reaction ? 'reaction' : 'talk'} aria-label={`${names}の会話を見る`}
       onClick={(ev) => { ev.stopPropagation(); ASSISTANT_PEER_STORE.set({ homeOpenAt: Date.now() }); }} style={{ ...at, width: w, height: h }}>
