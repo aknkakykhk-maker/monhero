@@ -66,7 +66,6 @@ const probe = () => (async () => {
   for (const img of document.querySelectorAll('img')) {
     const raw = img.getAttribute('src') || ''; const m = raw.match(/images\/assistant\/(?:([a-z-]+)\/)?(?:(face)\/)?([a-z]+)_([a-z]+)\.(?:PNG|png|webp)/);
     if (!m || !img.naturalWidth || !img.getClientRects().length) continue;
-    if (/\.webp/.test(raw) && m[1] !== 'face' && !m[2]) continue; // 顔アイコンは webp も測る。webp の立ち絵はまだ測っていない(測ると出る2件の直しと一緒に入れる・2026-12-26)
     if (img.hasAttribute('data-assistant-life-roomview-sleep-eyes')) continue; // 寝顔の重ね絵(sleep/)は立ち絵ではない。⑥で別に測る
     const costume = m[1] && m[1] !== 'face' ? m[1] : null, face = m[1] === 'face' || !!m[2];
     const who = (typeof ASSISTANTS !== 'undefined' ? ASSISTANTS : []).find(a => a.imagePrefix === m[3]);
@@ -125,6 +124,22 @@ const probe = () => (async () => {
   return { imgs: out, overlays, rot };
 })();
 
+// 測る前に、画面に出ている助手の絵を読み込み終え、動き(滑り込み・切り替わり)が止まるのを待つ。混んだ台では、決まった時間だけ待っても途中のことがある
+//   止まったかは、描画のコマが出るたびに「絵と、切っている枠の位置のずれ」を見て決める(コマが止まっている間は数えない)。ふわふわ動き続ける絵は、絵と枠がいっしょに動くか、最長6秒で測る
+//   返すのは、待っても読み込めなかった絵(前は naturalWidth が 0 の絵を黙って飛ばしていた)
+const settled = () => new Promise((done) => {
+  const t0 = performance.now(); let prev = '', since = 0, frames = 0;
+  const arts = () => [...document.querySelectorAll('img')].filter((e) => /images\/assistant\//.test(e.getAttribute('src') || '') && e.getClientRects().length).filter((e) => { const r = e.getBoundingClientRect(); return r.width >= 1 && r.height >= 1 && r.right > 0 && r.bottom > 0 && r.left < innerWidth && r.top < innerHeight; });
+  const at = (e) => { let f = e.parentElement; while (f && f !== document.body && getComputedStyle(f).overflowX === 'visible') f = f.parentElement; const a = e.getBoundingClientRect(), b = f && f !== document.body ? f.getBoundingClientRect() : { left: 0, top: 0, width: innerWidth }; return [a.left - b.left, a.top - b.top, a.width, a.height, b.width].map((x) => Math.round(x * 2)).join(); };
+  const step = () => {
+    const list = arts(), unread = list.filter((e) => !e.complete || !e.naturalWidth), now = performance.now(), key = list.map((e) => e.getAttribute('src') + at(e)).join('|');
+    if (key !== prev || unread.length) { prev = key; since = now; frames = 0; } else frames++;
+    if ((frames >= 5 && now - since >= 200) || (now - t0 > 6000 && !unread.length) || now - t0 > 15000) { done([...new Set(unread.map((e) => (e.getAttribute('src') || '').split('/').pop().split('?')[0]))]); return; }
+    requestAnimationFrame(step);
+  };
+  requestAnimationFrame(step);
+});
+
 const rows = []; // { scene, view, ...img }
 const overlayRows = [];
 const shots = []; // { scene, view, label, file }
@@ -162,6 +177,7 @@ const notes = [];
     };
     const take = async (scene, label, { settle = 350, filter = null } = {}) => {
       await page.waitForTimeout(settle);
+      const late = await page.evaluate(settled); if (late.length) notes.push(`${v.name} ${scene} ${label}: 絵が読み込めていない ${late.slice(0, 3).join('・')}`);
       const got = await page.evaluate(probe); if (v.rot && !got.rot) notes.push(`${v.name} ${scene} ${label}: 🔄横になっていない`);
       for (const r of got.imgs) if (!filter || filter(r)) rows.push({ scene: scene + SFX, view: v.id, label, ...r });
       for (const o of got.overlays) overlayRows.push({ scene, view: v.id, label, ...o });
@@ -316,6 +332,8 @@ const notes = [];
   await browser.close(); server.close();
 
   // ---- まとめ
+  // 顔の左右が切れた時は、置き場所まで出す(2026-12-27。4本同時で1回だけ「えるびんの顔 49%」が出て、まだ訳が分かっていない)
+  for (const r of rows.filter((x) => x.kind === 'face' && !x.tilt && x.seen > 0.02 && (x.cutLeft > LIMIT.cutSide || x.cutRight > LIMIT.cutSide)).slice(0, 6)) console.log(`詳細: ${r.scene} ${r.view} ${r.label} ${r.who} ${r.tag} ${JSON.stringify({ w: r.w, h: r.h, x: r.x, y: r.y, left: +r.cutLeft.toFixed(2), right: +r.cutRight.toFixed(2), box: r.box, src: r.src.split('/').slice(-2).join('/') })}`);
   const bad = [];
   const add = (r, what, num) => bad.push({ key: `${r.scene}|${r.kind}|${what}`, what, num, r });
   for (const r of rows) {
