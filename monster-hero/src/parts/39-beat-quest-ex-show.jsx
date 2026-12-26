@@ -63,6 +63,7 @@ const BQE_CSS = `
 // 絵: 子の絵(染めた色のまま)・敵の絵・光の絵。絵のある範囲を測っておき、足もとをそろえて重ねる
 // 合体技の場面の背景(ぽっけの絵・社長 r1223-868)。元の絵は tools/art-sources/beat-quest-ch1-bg/received/。場面の stage の sheets に 'sc:名前' と書いて読む
 const BEAT_QUEST_SCENE_ART = Object.freeze({
+  cellar48: 'images/story-bg/bq_castle_cellar.webp',
   slingSky: 'images/fx/battle/bq-scene-sling-sky.webp', slingGround: 'images/fx/battle/bq-scene-sling-ground.webp', slingRock: 'images/fx/battle/bq-scene-sling-rock.webp', slingClouds: 'images/fx/battle/bq-scene-sling-clouds.webp',
   railNight: 'images/fx/battle/bq-scene-rail-night.webp', railCloud: 'images/fx/battle/bq-scene-rail-cloud.webp', skyDay: 'images/fx/battle/bq-scene-sky-day.webp', skyCloud: 'images/fx/battle/bq-scene-sky-cloud.webp',
 });
