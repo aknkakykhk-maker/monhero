@@ -36,7 +36,7 @@ const TYPES = { '.js': 'text/javascript', '.html': 'text/html', '.css': 'text/cs
     const shot = async (name) => {
       await page.waitForTimeout(700); await page.evaluate(() => Promise.all([...document.images].map((i) => (i.complete ? 0 : new Promise((r) => { i.onload = i.onerror = r; setTimeout(r, 3000); })))));
       // 横へのはみ出し・画面の外のボタン・抜けた絵を測る
-      const ng = await page.evaluate(() => { const root = document.querySelector('[data-beat-quest-gear]'); if (!root) return []; const out = []; for (const x of root.querySelectorAll('b,h3,p,small,span,button,img')) { const r = x.getBoundingClientRect(); if (!r.width || x.closest('.bqf-list,.wp,.own,.mhqg-list') || root.dataset.beatQuestGear === 'loadout') continue; if (r.right > innerWidth + 1 || r.left < -1) out.push('横に出る ' + (x.textContent || x.src).slice(0, 20)); if (x.tagName === 'BUTTON' && r.bottom > innerHeight + 1) out.push('下に出る ' + x.textContent.slice(0, 20)); if (x.tagName === 'IMG' && !x.naturalWidth) out.push('絵が無い ' + x.src.slice(-40)); } return [...new Set(out)]; });
+      const ng = await page.evaluate(() => { const root = document.querySelector('[data-beat-quest-gear]'); if (!root) return []; const out = []; for (const x of root.querySelectorAll('b,h3,p,small,span,button,img')) { const r = x.getBoundingClientRect(); if (!r.width || x.closest('.bql-fig,.bqf-list,.wp,.own,.mhqg-list') || root.dataset.beatQuestGear === 'loadout') continue; if (r.right > innerWidth + 1 || r.left < -1) out.push('横に出る ' + (x.textContent || x.src).slice(0, 20)); if (x.tagName === 'BUTTON' && r.bottom > innerHeight + 1) out.push('下に出る ' + x.textContent.slice(0, 20)); if (x.tagName === 'IMG' && !x.naturalWidth) out.push('絵が無い ' + x.src.slice(-40)); } return [...new Set(out)]; });
       say(!ng.length, `${name}${ng.length ? ' → ' + ng.join(' | ') : ''}`); await page.screenshot({ path: path.join(OUT, `${TAG ? TAG + '-' : ''}${name}-${size}.jpg`), type: 'jpeg', quality: 86 });
     };
     try {
@@ -48,6 +48,13 @@ const TYPES = { '.js': 'text/javascript', '.html': 'text/html', '.css': 'text/cs
       const back = () => page.evaluate(() => document.querySelector('[data-beat-quest-gear] .mhqg-hd button').click());
       if (await page.$('[data-beat-quest-farm-open]')) {
         await click('[data-beat-quest-farm-open]'); await page.waitForSelector('[data-beat-quest-gear=arms]'); await shot('2-grow');
+        if (args.includes('--film')) { // 強化する → うまくいった → うまくいかなかった を、1本の動画にする(ffmpeg が要る)
+          const cdp = await page.context().newCDPSession(page), frames = []; cdp.on('Page.screencastFrame', (f) => { frames.push([f.metadata.timestamp, f.data]); cdp.send('Page.screencastFrameAck', { sessionId: f.sessionId }).catch(() => 0); });
+          await cdp.send('Page.startScreencast', { format: 'jpeg', quality: 90, maxWidth: W * 2, maxHeight: H * 2 }); await page.waitForTimeout(1200);
+          for (const x of [0, 0.999]) { await page.evaluate((v) => { window.__r = Math.random; Math.random = () => v; }, x); await click('[data-beat-quest-farm-plus]'); await page.waitForTimeout(300); await page.evaluate(() => { Math.random = window.__r; }); await page.waitForTimeout(2900); }
+          await cdp.send('Page.stopScreencast'); const dir = fs.mkdtempSync(path.join(OUT, 'film-')), list = frames.map(([t, d], i) => { const f = path.join(dir, `${i}.jpg`); fs.writeFileSync(f, Buffer.from(d, 'base64')); return `file '${f}'\nduration ${Math.max(0.01, i + 1 < frames.length ? frames[i + 1][0] - t : 2.4).toFixed(3)}`; }).join('\n');
+          fs.writeFileSync(path.join(dir, 'list.txt'), `${list}\nfile '${path.join(dir, `${frames.length - 1}.jpg`)}'\n`); /* 最後の1枚は、もう一度書かないと長さが効かない */ require('child_process').execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-f', 'concat', '-safe', '0', '-i', path.join(dir, 'list.txt'), '-vf', 'fps=30,scale=trunc(iw/2)*2:trunc(ih/2)*2', '-pix_fmt', 'yuv420p', '-crf', '20', path.join(OUT, `film-${size}.mp4`)]); say(frames.length > 10, `動画 ${frames.length} 枚`); return;
+        }
         if (await page.$('[data-beat-quest-farm-plus]:not([disabled])')) { if (LUCK) await page.evaluate((x) => { window.__r = Math.random; Math.random = () => x; }, Number(LUCK)); await click('[data-beat-quest-farm-plus]'); await page.waitForSelector('[data-beat-quest-farm-result]', { timeout: 8000 }); if (LUCK) await page.evaluate(() => { Math.random = window.__r; }); await shot('3-grow-after'); }
         if (await page.$('[data-beat-quest-grow-tab=craft]:not([disabled])')) { await click('[data-beat-quest-grow-tab=craft]'); await page.waitForSelector('[data-beat-quest-gear=craft]'); await shot('4-craft'); }
         if (MORE_ON) {
@@ -63,7 +70,7 @@ const TYPES = { '.js': 'text/javascript', '.html': 'text/html', '.css': 'text/cs
       await invTab('^武器'); if (await page.$('[data-beat-quest-gear-inv-weapon=w1]')) { await click('[data-beat-quest-gear-inv-weapon=w1]'); await page.waitForSelector('[data-beat-quest-gear=wforge],[data-beat-quest-gear=weapon-detail]'); await shot('5-wforge'); await back(); await page.waitForSelector('[data-beat-quest-gear=inv]'); } else console.log(`  -- ${size} 前の形の武器の札が無い`);
       await invTab('^全部');
       await click('[data-beat-quest-gear=inv] [data-beat-quest-gear-uid=g1]'); await page.waitForTimeout(400);
-      const went = await page.evaluate(() => { const b = [...document.querySelectorAll('button')].find((x) => /^(鍛冶場|研究所)$/.test(x.textContent.trim())); if (b) b.click(); return !!b; });
+      const went = await page.evaluate(() => { const b = [...document.querySelectorAll('button')].find((x) => /^(鍛冶場|強化)$/.test(x.textContent.trim())); if (b) b.click(); return !!b; });
       if (went) { await page.waitForSelector('[data-beat-quest-gear=forge]'); await shot('5-forge'); } else console.log(`  -- ${size} 持ち物の詳細に、鍛冶場のボタンが無い`);
       if (args.includes('--coach')) { // 第6話に勝った結果を保存の窓口から直に作り、「開いた時」の案内を撮る
         await page.evaluate(() => { for (let i = 0; i < 4; i++) { const b = document.querySelector('[data-beat-quest-gear] .mhqg-hd button'); if (b) b.click(); } }); await page.waitForTimeout(600);

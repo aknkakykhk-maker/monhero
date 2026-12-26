@@ -66,7 +66,7 @@ const beatQuestFarmBadLines = (st, next = '') => (st.farmWhy === 'broken' ? ['�
 const BQF_BAD_CSS = `.bqf-bad{box-sizing:border-box;grid-column:1/-1;flex:none;display:flex;flex-wrap:wrap;justify-content:center;align-items:baseline;column-gap:8px;margin:0;padding:5px 8px;border-left:4px solid #ff6b4a;background:#2c100b;color:#fff3d6;text-align:center;line-height:1.3;font-size:13px;font-weight:800}.bqf-bad b{font-size:16px;font-weight:900}`;
 const BeatQuestFarmBad = ({ st, next = '' }) => { const [a, b] = beatQuestFarmBadLines(st, next); return <p className="bqf-bad" role="alert" data-beat-quest-farm-bad={st.farmWhy}><style>{BQF_BAD_CSS}</style><b>{a}</b><span>{b}</span></p>; };
 // 武器を育てる: 上に選んだ武器、まん中に「強化」「重ねる」の2つ、下に持っている武器
-const BeatQuestArmGrowScreen = ({ st, story, first = '', wide = false, onBack, onTab = null, onKind = null, backLabel = '装備へ' }) => {
+const BeatQuestArmGrowScreen = ({ st, story, first = '', wide = false, onBack, onTab = null, onKind = null, backLabel = beatQuestLabBack(story) }) => {
   const order = Object.keys(BEAT_QUEST_ARM_GROW.rarity), held = new Set(Object.values(st.armWield).flat().filter(Boolean));
   const list = st.arms.items.slice().sort((a, b) => held.has(b.uid) - held.has(a.uid) || order.indexOf(b.rarity) - order.indexOf(a.rarity) || b.dup - a.dup || b.plus - a.plus || (a.uid < b.uid ? -1 : 1));
   const [uid, setUid] = React.useState(first), [busy, setBusy] = React.useState(false), [bad, setBad] = React.useState(false), [sure, setSure] = React.useState(''), [from] = React.useState((st.forge && st.forge.n) || 0);
@@ -79,12 +79,12 @@ const BeatQuestArmGrowScreen = ({ st, story, first = '', wide = false, onBack, o
   const kind = beatQuestArmKindName(w), free = beatQuestArmFree(w, st.armWield), lab = beatQuestLabMode(story), can = canPlus && w.plus < top;
   return (
     <div data-mh-screen data-beat-quest-gear="arms" className={`mhqg bqf bqf-${w.rarity}`}><BeatQuestGearStyle /><style>{BQF_CSS + BQQ_CSS + (wide ? BQF_WIDE_CSS : '')}</style>
-      <div className="mhqg-hd"><ScreenHead title={beatQuestLabTitle(story, '育てる')} onBack={onBack} backLabel={backLabel} compact right={beatQuestGearHeadRight(<span className="mhqg-mat" data-beat-quest-gear-shard>{BQG_SHARD}<b className="num">{st.mats.shard.toLocaleString()}</b></span>)} /></div>
+      <div className="mhqg-hd"><ScreenHead title={'育てる'} onBack={onBack} backLabel={backLabel} compact right={beatQuestGearHeadRight(<span className="mhqg-mat" data-beat-quest-gear-shard>{BQG_SHARD}<b className="num">{st.mats.shard.toLocaleString()}</b></span>)} /></div>
       <div className={`bqf-stage${lab ? ' lab' : ''}`} data-beat-quest-lab={lab || undefined} data-beat-quest-farm-stage={w.uid}><BeatQuestGcKinds kind="weapon" onKind={onKind} />
         <img key={res ? res.n : 0} className={res && res.result !== 'fail' ? 'pop' : ''} src={bqgWeaponArt(w)} alt="" draggable={false} />
         <div className="bql-tx"><h3>{beatQuestArmItemName(w)}{w.plus ? ` +${w.plus}` : ''}</h3><p className="kd">{kind}・{BEAT_QUEST_RARITY_BY_ID[w.rarity].name}・{beatQuestArmName(w)}</p><p className="st">{'★'.repeat(beatQuestArmStar(w))}</p><p className="al">攻撃</p><p className="at num">+{up(1, beatQuestArmAtkUp(w))}%</p></div>
         {lab ? <BeatQuestLabCrew target={w.uid} result={res ? res.result : ''} n={res ? res.n : 0} can={can} lack={can && st.farmOk && st.mats.shard < cost} /> : null}
-        {res ? <i className={`bqf-res${res.result === 'fail' ? ' fail' : ''}`} data-beat-quest-farm-result={res.result}>{{ ok: '成功', fail: '失敗', dup: '重ねた' }[res.result]}</i> : null}
+        {res ? <i key={`r${res.n}`} className={`bqf-res${res.result === 'fail' ? ' fail' : ''}`} data-beat-quest-farm-result={res.result}>{{ ok: '成功', fail: '失敗', dup: '重ねた' }[res.result]}</i> : null}
       </div>
       <div className="bqf-rows">{onTab ? <BeatQuestGrowTabs tab="grow" story={story} onTab={onTab} /> : null}
         <div className="bqf-row" data-beat-quest-farm-row="plus">{BQG_SHARD}<div>{!canPlus ? <><b>強化</b>第{BEAT_QUEST_FARM_OPEN.plus}話で開く</> : w.plus >= top ? <><b>強化 +{w.plus}</b>この武器の上限</> : <><b>強化 +{w.plus} → +{w.plus + 1}</b>攻撃 <em>+{up(beatQuestArmAtkUp(w), beatQuestArmAtkUp({ ...w, plus: w.plus + 1 }))}%</em><small>成功 {bqfPct(rate)}</small></>}</div>
