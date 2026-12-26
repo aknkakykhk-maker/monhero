@@ -26,7 +26,7 @@ const msxR3WhyText = (e, s) => {
   if (e.why === 'dist') return 'その間合いの適性が C 以上 要る';
   if (e.why === 'type') return 'タイプが合わない';
   if (e.why === 'techs') return `技を ${e.need}つ以上 覚えていると出られる`;
-  if (e.why === 'cond') return '体調が悪いと出られない';
+  if (e.why === 'cond') return '今回の育成で体調不良になったことがあると出られない';
   if (e.why === 'loyal') return `忠誠が ${e.need} 以上 要る`;
   if (e.why === 'fame') return `これまでの賞金の合計が ${msxFmt(e.need)}G 以上で出られる(いま ${msxFmt(s.fameTotal)}G)`;
   if (e.why === 'rank') return `賞金の段が ${e.needName} 以上で出られる(${msxFmt(e.needG)}G・いま ${msxFmt(s.fameTotal)}G)`;
@@ -62,11 +62,13 @@ const msxR3CupReward = (SUC, c, s, skipPts) => {
   return out.length ? out.join('・') : '賞金と修行チケット';
 };
 // 大会の賞品を絵つきの升目にする(確認の窓)。賞金は先頭
-const msxR3Prizes = (SUC, c) => {
+const msxR3Prizes = (SUC, c, s) => {
   const smile = Number(c.prizeMax) > Number(c.prize); // 笑顔の大会: 機嫌がよいほど多い(r1115-207 N1。芯の settle と同じ ×1.0〜1.3)
   const out = [{ id: 'g', e: '💰', name: smile ? `賞金 ${msxFmt(c.prize)}〜${msxFmt(c.prizeMax)}G` : `賞金 ${msxFmt(c.prize)}G`, desc: smile ? `勝つともらえる賞金。機嫌がよいほど多くなる(最大 ${msxFmt(c.prizeMax)}G)。ごはんや買い物に使える` : '勝つともらえる賞金。ごはんや買い物に使える(負けても ★★ 以上は一部もらえる)' }];
   const ex = SUC.EX_BY_SYS ? SUC.EX_BY_SYS[c.sys] : null;
-  if (ex && ex.rw && ex.rw.bag) Object.entries(ex.rw.bag).forEach(([k, n]) => { const it = typeof msxItemView === 'function' ? msxItemView(k) : { name: k, e: '🎁', desc: '' }; out.push({ id: k, e: it.e, img: it.img || null, name: `${it.name} ×${n}`, desc: it.desc, rare: true }); });
+  // 勝ったときに入る物をぜんぶ(芯の cupItemsOf。得意の能力・間合いで決まる実や秘薬は、いまの育成で決まる)
+  let gets = {}; try { gets = (s && typeof SUC.cupItemsOf === 'function' ? SUC.cupItemsOf(s, c.sys, c.star) : ex && ex.rw && ex.rw.bag) || {}; } catch (e) { gets = {}; }
+  Object.entries(gets).forEach(([k, n]) => { const it = typeof msxItemView === 'function' ? msxItemView(k) : { name: k, e: '🎁', desc: '' }; out.push({ id: k, e: it.e, img: it.img || null, name: `${it.name} ×${n}`, desc: it.desc, rare: !!ex }); });
   // 修行チケットは賞金ランクアップの分だけ(優勝チケットは全廃・ランクアップは全段 +1 に統一。2026-11-17 仕様是正)
   out.push({ id: 'tk', e: '🎫', name: '修行チケット', desc: '賞金ランクが上がると1段ごとに +1(負けても獲得賞金の合計で上がる)' });
   const bpz = msxR3BeatPrize(SUC, c.prize); if (bpz) out.push(bpz);
@@ -90,7 +92,7 @@ const msxPh = (str) => String(str == null ? '' : str).replace(/｜/g, '\u200b');
 // 参加確認の獲得物(2026-11-14 社長): 賞金は上の1行。その下に、アイテム(左)→ 能力・ポイント系(右)の順で全部が一度に見える升目。押すと詳細の小窓
 // 賞品の札の名前。「能力ポイント +120」のように数で終わる物は、見出しと数を別の行にし、数は折らない(r1115-201: 幅320 で「+12 ⏎ 0」と割れた)
 const MsxR3PrizeName = ({ name }) => {
-  const m = /^(.*?)[\s\u00a0]*([+＋][0-9,]+)$/.exec(String(name || ''));
+  const m = /^(.*?)[\s\u00a0]*([+＋×][0-9,]+)$/.exec(String(name || ''));
   if (!m || !m[1]) return <small className="msx-kp">{msxPh(name)}</small>;
   return <small className="msx-kp">{msxPh(m[1])}<b style={{ display: 'block', whiteSpace: 'nowrap', font: 'inherit' }}>{m[2]}</b></small>;
 };
@@ -100,20 +102,20 @@ const MsxR3PrizeBox = ({ prizes, onPick }) => {
   return (<>
     {gold ? <button type="button" className="pzg" onClick={() => onPick(gold)} data-msx-r3-prize="g"><i>賞金</i><b>{gold.name.replace(/^賞金 /, '')}</b></button> : null}
     {rest.length ? <><div className="sub">賞品</div>
-      <div className="pz">{rest.map((x) => <button type="button" key={x.id} className={`${x.rare ? 'rare' : ''}${x.pt ? ' pt' : ''}`} onClick={() => onPick(x)} data-msx-r3-prize={x.id}><span>{typeof msxItemIco === 'function' ? msxItemIco(x) : x.e}</span><MsxR3PrizeName name={x.name}/></button>)}</div></> : null}
+      <div className="pz">{rest.map((x) => <button type="button" key={x.id} className={`${x.rare ? 'rare' : ''}${x.pt ? ' pt' : ''}${String(x.name || '').replace(/｜|\s*[+＋×][0-9,]+$/g, '').length > 6 ? ' w2' : ''}`} onClick={() => onPick(x)} data-msx-r3-prize={x.id}><span>{typeof msxItemIco === 'function' ? msxItemIco(x) : x.e}</span><MsxR3PrizeName name={x.name}/></button>)}</div></> : null}
   </>);
 };
 // 受付の一覧の札に、優勝でもらえる賞品の印を並べる(r1119-052 社長「受付の一覧に賞品を出す」・参考 te-01 の賞金の右の印)。
 //   賞金は右の数字・修行チケット(賞金ランクで増える)とライバルの上乗せ(右上の帯)は出さない。押すと確認の窓で詳しく見られる
-const msxR3PrizeChips = (SUC, c) => {
-  let all = []; try { all = msxR3Prizes(SUC, c); } catch (e) { all = []; }
+const msxR3PrizeChips = (SUC, c, s) => {
+  let all = []; try { all = msxR3Prizes(SUC, c, s); } catch (e) { all = []; }
   return all.filter((x) => !['g', 'tk', 'rv', 'rvpts'].includes(x.id)).map((x) => {
     const m = /([+＋×][0-9,]+)$/.exec(String(x.name || '').replace(/｜/g, ''));
     return { ...x, n: m ? m[1] : '' };
   });
 };
-const MsxR3PrizeChips = ({ SUC, c }) => {
-  const ch = msxR3PrizeChips(SUC, c); if (!ch.length) return <span className="pzc"/>;
+const MsxR3PrizeChips = ({ SUC, c, s }) => {
+  const ch = msxR3PrizeChips(SUC, c, s); if (!ch.length) return <span className="pzc"/>;
   const show = ch.slice(0, 4); const more = ch.length - show.length;
   return (<span className="pzc" data-msx-r3-cup-prizes={c.id} aria-label={`賞品 ${ch.map((x) => String(x.name || '').replace(/｜/g, '')).join('・')}`}>
     {show.map((x) => <span key={x.id} className={`pc${x.rare ? ' rare' : ''}`}><span className="i" data-ki={x.img ? undefined : msxKiOf(x.e)}>{!x.img && msxKiOf(x.e) ? null : typeof msxItemIco === 'function' ? msxItemIco(x, '15px') : x.e}</span>{x.n ? <small>{x.n}</small> : null}</span>)}
@@ -206,13 +208,13 @@ function MsxR3Cup({ run, setRun, v, ev, onBack, onActed }) {
               <div className="hd"><span className="gr2">{kindOf(c)}</span><span className="cs">{msxR3Stars(c.star)}</span>{c.done ? <span className="dn">優勝済</span> : null}</div>
               {!(c.entry && c.entry.ok) ? <span className="why" data-ki={msxKiOf('✖')}>{msxKit() ? null : '✖ '}{msxR3WhyText(c.entry, s)}</span> : <span className="ok">出場できます</span>}
               {c.rival ? <span className="rvl"><MsxRivalOwnerIcon rival={c.rival} size={20}/><MsxRivalThumb rival={c.rival}/><b>ライバル {c.rival.name}{typeof msxRv1RecOf === 'function' && msxRv1RecOf(s, c) ? `・${msxRv1RecOf(s, c)}` : ''}</b>{c.rival.breeder ? <small>{msxBreederLabel(c.rival.breeder, c.rival.kind)}</small> : null}</span> : null}
-              <div className="gr"><MsxR3PrizeChips SUC={SUC} c={c}/><span className="g">{Number(c.prizeMax) > Number(c.prize) ? <><small>最大</small>{msxFmt(c.prizeMax)}</> : msxFmt(c.prize)}<small>G</small></span></div>
+              <div className="gr"><MsxR3PrizeChips SUC={SUC} c={c} s={s}/><span className="g">{Number(c.prizeMax) > Number(c.prize) ? <><small>最大</small>{msxFmt(c.prizeMax)}</> : msxFmt(c.prize)}<small>G</small></span></div>
             </div>
             {c.rival ? <span className="rvb">能力ポイント1.5倍</span> : null}
             <i className="v-tapmk" aria-hidden="true"/>{/* 札そのものを押すと詳細(右下の角の印・ui-rules §3-4) */}
           </button>);
       }) : <div className="msx-note">{P.key === 'final' ? '最後の期は、ヒーローズファイナルだけです' : now ? '今月の大会はありません' : 'この月の大会はありません'}</div>}
-      {cups.length <= 3 ? <MsxCupAhead SUC={SUC} s={s} vt={vt} lastTurn={lastTurn} onGo={setVt}/> : null}
+      {cups.filter((c) => !c.subType).length <= 3 /* 副タイプの杯で4つになる月も、欄は今までどおり残す(社長 r1226-017) */ ? <MsxCupAhead SUC={SUC} s={s} vt={vt} lastTurn={lastTurn} onGo={setVt}/> : null}
     </div>
     {/* 説明の帯(札の枠)をやめ、注の1行に(ui-rules §0b-6・7・r1205-045)。文は前のまま */}
     <div className="v-cupnote msx-kp" data-msx-r3-cupnote>{msxPh('出ると 1戦だけ・｜1ターン使う・｜体力は減りません・｜勝つと賞金と賞品。')}{/* 期末までの残りは上の箱の「残り◯ターン」と同じなので出さない(2026-11-20 API) */}</div>
@@ -224,7 +226,7 @@ function MsxR3Cup({ run, setRun, v, ev, onBack, onActed }) {
           <div className={`sign g-${wc.grade || 'n'}`}><span className="e">{msxKe(wc.scenario ? '📖' : (MSX_R3_CUP_ICON[wc.sys] || '🏆'))}</span><b>{wc.scenario ? wc.name : msxR3CupName(wc.sys, wc.name)}</b><small>{kindOf(wc)} {msxR3Stars(wc.star)}</small></div>
           {wc.rival ? <div className="rvl" style={{ display: 'flex', alignItems: 'center', gap: 5, marginTop: 8, fontSize: 12, fontWeight: 900, color: '#be123c' }}><MsxRivalOwnerIcon rival={wc.rival} size={22}/><MsxRivalThumb rival={wc.rival} size={22} imgStyle={{ width: 22, height: 22, borderRadius: '50%', objectFit: 'cover', objectPosition: '50% 20%' }}/><span>ライバル: {wc.rival.name}{wc.rival.breeder ? `(${msxBreederLabel(wc.rival.breeder, wc.rival.kind)})` : ''}</span></div> : null}
           <div className="sub">獲得物</div>
-          <MsxR3PrizeBox prizes={msxR3Prizes(SUC, wc)} onPick={setPrz}/>
+          <MsxR3PrizeBox prizes={msxR3Prizes(SUC, wc, s)} onPick={setPrz}/>
           {wcOk ? <div className="q">この大会に参加しますか?</div> : null}
           <div className="bt">{wcOk ? <><button type="button" onClick={() => setWin(null)}>キャンセル</button><button type="button" className="go" onClick={() => { setPick(wc.id); setWin(null); if (cur && cur.id === wc.id) go(false); else { const r = SUC.act(s, { kind: 'cup', id: wc.id }); if (r.out.ok) onActed({ ...run, s: r.state, out: null, log: [...(run.log || []), { turn: s.turn, t: `${msxR3CupName(wc.sys, wc.name)}に出た` }].slice(-20) }); } }} data-msx-r3-yes>はい</button></> : <button type="button" onClick={() => setWin(null)} data-msx-r3-close>閉じる</button>}</div>
           {prz ? <div className="det" onClick={() => setPrz(null)}><div className="dbox"><div className="e">{typeof msxItemIco === 'function' ? msxItemIco(prz) : prz.e}</div><b>{msxPh(prz.name)}</b><p className="msx-kp">{msxPh(prz.desc)}</p>{SUC.ITEMS && SUC.ITEMS[prz.id] ? <div className="own" data-msx-r3-prize-own={prz.id}><i>所持数</i><span>{(s.bag && s.bag[prz.id]) || 0}</span></div> : null}</div></div> : null}
@@ -562,7 +564,8 @@ function MsxR3Battle({ run, setRun, v, ev, ctx, bondLv, onPause, debug }) {
   //   バトル部の見せる部品(MonsucCupShow)は段を onPhase で知らせてくる。部品が無いときは、ここの step で決める
   const [showPh, setShowPh] = useState('bracket');
   // 知らせの段を見終えた大会(この画面のあいだだけ。やり直し・もう一度では出さない)
-  const [introSeen, setIntroSeen] = useState(null);
+  const lost = msxLostOf(run); // 負けて、まだ「やり直す/あきらめる」を選んでいない控え(開き直したらその画面から続ける)
+  const [introSeen, setIntroSeen] = useState(() => (lost ? `${s.turn}|${b.kind}|${b.round || 0}` : null));
   // デバッグの「勝ったことにする」→「決勝へ」の流れでも、札(card)からあとは見せる部品が出る。その段も見る(2026-11-15 r1115-048 デバッグの流れで試合の曲に替わらなかった)
   const showView = showOn || (!!debug && typeof MonsucCupShow === 'function' && (step === 'card' || step === 'watch'));
   const cupSound = showView ? (showPh === 'win' ? 'cupWin' : showPh === 'lose' ? 'cupLose' : showPh === 'cutin' || showPh === 'match' ? 'cupMatch' : 'cupPre')
@@ -594,7 +597,7 @@ function MsxR3Battle({ run, setRun, v, ev, ctx, bondLv, onPause, debug }) {
   const name = b ? msxR3BattleName(SUC, b) : st3 ? st3.name : '';
   // 負けでも、ごほうび(準優勝の賞金・チケット・ビートPなど)をもらったら見せる(r1115-202 M6)
   const msxR3HasPrize = (d) => !!d && ((d.fame || 0) > 0 || (d.tickets || 0) > 0 || (d.beat || 0) > 0 || (d.pts || 0) > 0 || (d.sand || 0) > 0 || Object.keys(d.items || {}).length > 0 || (d.titles || []).length > 0);
-  const runNoPend = () => { const o = { ...run }; delete o.showPend; return o; };
+  const runNoPend = () => { const o = { ...run }; delete o.showPend; delete o.lost; return o; };
   // 勝ち負けを付ける(負けのときは、やり直さないと決めたあと)
   const settle = (won) => {
     const before = s; const r = SUC.settle(s, won, fight && fight.use);
@@ -638,7 +641,7 @@ function MsxR3Battle({ run, setRun, v, ev, ctx, bondLv, onPause, debug }) {
       setRun({ ...runNoPend(), s: p.r.state, phase: 'battle', r3skip: undefined, arcAfter: msxArcAfterOf(SUC, s, b, won, p.opp) || undefined, log: [...(run.log || []), { turn: s.turn, t: `${name}: ${won ? '優勝' : '負け'}` }].slice(-20), out: { r3 } });
     } else commitSettle(p);
   }, []);
-  const rematchWith = (item) => { const r = SUC.rematch(s, item); if (!r.out.ok) return; setRun({ ...run, s: r.state, log: [...(run.log || []), { turn: s.turn, t: `${item === 'rainbow' ? '虹の時渡りの砂時計' : '時渡りの砂時計'}でやり直した` }].slice(-20) }); setStep('card'); };
+  const rematchWith = (item) => { const r = SUC.rematch(s, item); if (!r.out.ok) return; setRun({ ...run, lost: undefined, ...(b.kind === 'summit' ? { arcPick: `${s.turn}:${b.round}` } : {}), s: r.state, log: [...(run.log || []), { turn: s.turn, t: `${item === 'rainbow' ? '虹の時渡りの砂時計' : '時渡りの砂時計'}でやり直した` }].slice(-20) }); setStep('card'); };
   // 次へ(精算のあと): 続けて強制大会 → もう一度 / 終わり → 引退 / ふつう → ターンが進む
   const finish = (s2) => {
     const fromTurn = st3 ? st3.from : s.turn;
@@ -720,7 +723,7 @@ function MsxR3Battle({ run, setRun, v, ev, ctx, bondLv, onPause, debug }) {
   const opp = fight.opp;
   // ヒーローズファイナル: 試合の前に、助手が相手を選ぶ(1戦ごとに1回。やり直しでは出さない)
   const pickKey = b.kind === 'summit' ? `${s.turn}:${b.round}` : null;
-  if (pickKey && msxArcHas(SUC, s) && run.arcPick !== pickKey) return <MsxArcPick run={run} v={v} ev={ev} onPause={onPause} ctx={actx} bondLv={bondLv || 1} opp={opp} round={b.round} onDone={() => setRun({ ...run, arcPick: pickKey })}/>;
+  if (pickKey && !lost && msxArcHas(SUC, s) && run.arcPick !== pickKey) return <MsxArcPick run={run} v={v} ev={ev} onPause={onPause} ctx={actx} bondLv={bondLv || 1} opp={opp} round={b.round} onDone={() => setRun({ ...run, arcPick: pickKey })}/>;
   const skip = typeof SUC.canSkip === 'function' && SUC.canSkip(s);
   const foeName = opp.name || msxMonName(opp.species);
 
@@ -738,7 +741,8 @@ function MsxR3Battle({ run, setRun, v, ev, ctx, bondLv, onPause, debug }) {
   if (showOn || showDbg) {
     return <MsxR3Frame run={run} back="中断" onBack={onPause} body={
       <MonsucCupShow startAt={showDbg ? 'card' : undefined} suc={SUC} s={s} me={{ name: run.nick || msxMonName(s.species), colors: Array.isArray(run.colors) ? run.colors : null }} title={b.kind === 'cup' ? msxR3CupName(b.sys, b.name) : name} opp={{ loy: opp.loy, pop: opp.pop }}
-        fight={() => fight} settle={settleShow} onRematch={rematchWith} onNext={nextShow} onClose={onPause} onPhase={setShowPh}/>} foot={null}/>;
+        fight={() => fight} settle={settleShow} onRematch={rematchWith} onNext={nextShow} onClose={onPause} onPhase={setShowPh}
+        lost={lost} onLost={(note) => setRun({ ...run, lost: { ...note, key: msxLostKey(s) } })}/>} foot={null}/>;
   }
   // ---- 負けた(C4): やり直す/あきらめる ----
   if (step === 'lost') {

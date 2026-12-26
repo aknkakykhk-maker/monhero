@@ -74,6 +74,11 @@ check('仕様どおりの画面をこの順で通る',
     && idx('teaching') < idx('battle') && idx('battle') < idx('clear') && idx('clear') < idx('reward'),
   order.join(' → '));
 check('自己紹介から入る', /よろしく|見てるからね|覚えよ/.test(steps[0].t));
+// 強化は「4種類から2つ」(68-screen-run-result.jsx)。案内の文が画面と食い違っていた(「3つから1つ」「1つ押して」・2026-12-26)
+{
+  const said = [...assistantsSrc.matchAll(/(?:id:'(?:reward|tReward)'|battleTutorialStepOf\('reward')[^\n]*? t:'([^']+)'/g)].map((m) => m[1]);
+  check('強化を選ぶ案内の数が、画面(4種類から2つ選ぶ)と同じ', said.length === 3 && has('4種類から2つ選ぶ') && said.every((t) => /4つの中から/.test(t) && /2つ/.test(t) && !/3つ|1つ/.test(t)), said.join(' / '));
+}
 check('供モンの合流と固有技にも触れる',
   steps.some(s => s.t.includes('供モン')) && steps.some(s => s.t.includes('固有技')));
 // モード・ランキング・難易度も練習の中で説明する(バトル画面の手前でつまずかないように)
@@ -220,7 +225,7 @@ check('ヘルプの項目から開始できる',
   has("topic.launch==='battleTutorial'") && has("data-battle-tutorial-launch-first onClick={()=>startBattleTutorial('HOME','first')}")
     && has("data-battle-tutorial-launch-more onClick={()=>startBattleTutorial('HOME','more')}")
     && has("data-battle-tutorial-launch-all onClick={()=>startBattleTutorial('HOME')}"));
-check('つづきは HOME の1回きりの誘いから開始できる', has("data-battle-more-start onClick={()=>{ finishTutorial(false); startBattleTutorial('HOME','more'); }}"));
+check('つづきは HOME の1回きりの誘いから開始できる', has("data-battle-more-start onClick={tutorialPressHold(()=>{ finishTutorial(false); startBattleTutorial('HOME','more'); })}"));
 // ヘルプを開いてすぐ目に入る場所にも導線を置く(いつでも見返せるように)
 check('ヘルプのいちばん上に導線がある',
   has("onClick={()=>{setHelpCatId('battle');setHelpTopicId('tutorial');}}")

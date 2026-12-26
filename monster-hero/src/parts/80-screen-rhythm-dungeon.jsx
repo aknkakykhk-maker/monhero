@@ -553,16 +553,17 @@ const rhythmDungeonCloseRun = (st, run0) => {
 
 // 本体(60-app)から: 1曲を最後まで遊んだあと。ビートPのごほうびはここで足す(越えたその場で・力尽きても取り上げない)
 const rhythmDungeonFinishFloor = async (result) => {
-  let reward = 0;
+  let reward = 0, cleared = false;
   await RHYTHM_DUNGEON_STORE.update((st) => {
     const run = st.run;
     if (!run || !run.next) return null;
     const endLife = Number.isFinite(Number(result && result.dungeonEndLife)) ? Number(result.dungeonEndLife) : (result && result.cleared === false ? 0 : RHYTHM_DUNGEON_LIFE);
     const out = rhythmDungeonAfterFloor(run, result, endLife, run.next);
-    reward = out.reward;
+    reward = out.reward; cleared = out.cleared === true;
     if (out.state.ended) return rhythmDungeonCloseRun(st, out.state);
     return { run: out.state };
   });
+  if (cleared && typeof missionNotify === 'function') missionNotify('dungeonFloor'); // ミッションの「◯階クリア」(2026-12-26)
   if (reward > 0 && typeof addRhythmEventPoints === 'function') { try { await addRhythmEventPoints(reward); } catch (_) { /* 足せなくても潜りは続ける */ } }
   return reward;
 };
@@ -1066,7 +1067,8 @@ const RhythmDungeonGearScreen = ({ st, onBack, css, endless = false }) => {
               {rhythmDungeonItemLines(sel).map((l, i) => <p key={i} className={l.kind} style={JA_WRAP_STYLE}>{l.kind === 'sub' ? '刻印: ' : ''}{jaWrap(l.text)}</p>)}
               {rhythmDungeonCompareOn() && !worn ? <RhythmDungeonCompareRows next={sel} now={nowIt} slotName={RHYTHM_DUNGEON_SLOTS.find((x) => x.id === selBase.slot).name} />
                 : nowIt ? <p className="cmp">いまの{RHYTHM_DUNGEON_SLOTS.find((x) => x.id === selBase.slot).name}: {RHYTHM_DUNGEON_GEAR_BY_ID[nowIt.base].name}</p> : null}
-              {rhythmDungeonForgedText(sel) ? <p className="cmp" data-rhythm-dungeon-forged>{rhythmDungeonForgedText(sel)}</p> : null}
+              {rhythmDungeonForgeNextText(sel) ? <p className="cmp" data-rhythm-dungeon-forge-next>{rhythmDungeonForgeNextText(sel)}</p>
+                : rhythmDungeonForgedText(sel) ? <p className="cmp" data-rhythm-dungeon-forged>{rhythmDungeonForgedText(sel)}</p> : null}
               {rhythmDungeonCanForge(sel) ? null : <p className="cmp" data-rhythm-dungeon-noforge>この装備は、鍛えても強くならない</p>}
               {endless ? <p className="cmp">素潜りで潜ると持ち込まない</p> : null}
             </> : <p className="mhdg-note">持ち物を選ぶと中身が出る</p>}
@@ -1097,7 +1099,8 @@ const rhythmDungeonMapRow = (run, f, r) => { const song = r && rhythmDungeonSong
 // 出せる曲が無くて進めないことの知らせ(無限の入口・階の地図)。いま足りない事と、開き方
 const RhythmDungeonNeed = ({ need, title, tail = '' }) => (
   <div role="status" className="mhdg-need" data-rhythm-dungeon-need={need}><b style={JA_WRAP_STYLE}>{jaWrap(title)}</b><p style={JA_WRAP_STYLE}>{jaWrap(`1曲以上要ります。いまは0曲です。${rhythmDungeonNeedHow(need)}${tail}`)}</p></div>);
-const RhythmDungeonScreen = ({ kind: kindIn = 'dungeon', onBack, onPlayFloor, bestRecords, assistantId = 'mua', rank = null }) => {
+// backLabel … 入口の「戻る」の字。ミッションから来た時は「ミッションへ戻る」。B11 で進めない時の下のボタンも、同じ行き先を出す
+const RhythmDungeonScreen = ({ kind: kindIn = 'dungeon', onBack, backLabel = 'モード選びへ戻る', onPlayFloor, bestRecords, assistantId = 'mua', rank = null }) => {
   // 追記53(社長 12/15): 見る印の端末は、無限回廊をダンジョンの段の1つ「無限」にまとめる(段選びの5つ目・遊び方・記録・保存は今のまま)
   // 社長 12/15 選択「今の本番もまとめる」: 印の有無にかかわらず、無限回廊はダンジョンの段の5つ目「無限」から入る
   const merged = true;
@@ -1355,7 +1358,7 @@ const RhythmDungeonScreen = ({ kind: kindIn = 'dungeon', onBack, onPlayFloor, be
             <p className="mhdg-note" style={JA_WRAP_STYLE}>{jaWrap(note)}</p>
             {endless && typeof beatQuestAwakeMatsOn === 'function' && beatQuestAwakeMatsOn() ? <BeatQuestKeeperNote last={last} /> : null}
             <div className="mhdg-foot" style={{ paddingLeft: 0, paddingRight: 0 }}>
-              <PlateButton thin onClick={act(async () => { await RHYTHM_DUNGEON_STORE.update(() => ({ last: null })); onBack(); })}>モード選び</PlateButton>
+              <PlateButton thin onClick={act(async () => { await RHYTHM_DUNGEON_STORE.update(() => ({ last: null })); onBack(); })}>{backLabel.replace('へ戻る', '')}</PlateButton>
               <PlateButton onClick={closeLast}>{endless ? '入口へ ▶' : 'ほかの難易度へ ▶'}</PlateButton>
             </div>
           </div>
@@ -1372,7 +1375,7 @@ const RhythmDungeonScreen = ({ kind: kindIn = 'dungeon', onBack, onPlayFloor, be
     const left = rhythmDungeonLeft(rhythmDungeonDailyToday(st.daily), 'endless');
     return (
       <div data-mh-screen data-rhythm-dungeon="entry-endless" className="mhdg inf">{css}
-        <div className="mhdg-hd"><button type="button" className="mhdg-back" data-rhythm-dungeon-back onClick={merged ? () => setKindPick('dungeon') : onBack}>{merged ? '← 難易度選びへ戻る' : '← モード選びへ戻る'}</button>{rf && <span className="mhdg-h1">無限回廊</span>}{rhythmDungeonTurn()}</div>
+        <div className="mhdg-hd"><button type="button" className="mhdg-back" data-rhythm-dungeon-back onClick={merged ? () => setKindPick('dungeon') : onBack}>{merged ? '← 難易度選びへ戻る' : `← ${backLabel}`}</button>{rf && <span className="mhdg-h1">無限回廊</span>}{rhythmDungeonTurn()}</div>
         <div className="mhdg-body">
           <div className="mhdg-col" style={{ flex: 1 }}>
             <h1 className="mhdg-h1">{merged ? 'ダンジョン 無限' : '無限回廊'}</h1>
@@ -1413,7 +1416,7 @@ const RhythmDungeonScreen = ({ kind: kindIn = 'dungeon', onBack, onPlayFloor, be
     const say = !introSeen ? 'クリアごとに強化を選んで潜るよ！' : b.clears > 0 ? `${cc.label}は踏破ずみ！` : b.depth > 0 ? `あと${cc.floors - b.depth}階で踏破！` : 'どの難易度に潜る？';
     return (
       <div data-mh-screen data-rhythm-dungeon="entry" className="mhdg">{css}
-        <div className="mhdg-hd"><button type="button" className="mhdg-back" onClick={onBack}>← モード選びへ戻る</button>{rf && <span className="mhdg-h1">ダンジョン</span>}{rhythmDungeonTurn()}</div>
+        <div className="mhdg-hd"><button type="button" className="mhdg-back" onClick={onBack}>← {backLabel}</button>{rf && <span className="mhdg-h1">ダンジョン</span>}{rhythmDungeonTurn()}</div>
         <div className={`mhdg-body${merged ? ' five' : ''}`}>
           <div className="mhdg-col" style={{ flex: 1 }}>
             <h1 className="mhdg-h1">ダンジョン</h1>
@@ -1703,7 +1706,7 @@ const RhythmDungeonScreen = ({ kind: kindIn = 'dungeon', onBack, onPlayFloor, be
                 </div>); })}
           </div>}
           <div className="mhdg-foot" style={{ paddingLeft: 0, paddingRight: 0, marginTop: 'auto' }}>
-            {need ? <><PlateButton thin data-rhythm-dungeon-need-leave disabled={busy} onClick={onBack}>モード選びへ</PlateButton><PlateButton data-rhythm-dungeon-need-retreat disabled={busy} onClick={askRetreat}>帰還する</PlateButton></>
+            {need ? <><PlateButton thin data-rhythm-dungeon-need-leave disabled={busy} onClick={onBack}>{backLabel.replace(/戻る$/, '')}</PlateButton><PlateButton data-rhythm-dungeon-need-retreat disabled={busy} onClick={askRetreat}>帰還する</PlateButton></>
               : rhythmDungeonNeedsDoors(run)
               ? <PlateButton data-rhythm-dungeon-dive disabled={busy} onClick={run.doors && run.doors.length ? () => { setDoorPick(-1); setDoorsOpen(true); } : openDoors}>B{run.floor} の分かれ道へ ▶</PlateButton>
               : <PlateButton data-rhythm-dungeon-dive disabled={busy} onClick={reveal}>B{run.floor} へ潜る ▶</PlateButton>}

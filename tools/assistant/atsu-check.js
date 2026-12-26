@@ -145,10 +145,25 @@ check('顔の絵が8表情ぶんそろっている', face.every(p => fs.existsSy
 check('大きい絵の場所も、ある絵を指している', exps.every(e => fs.existsSync(path.join(ROOT, 'monster-hero', a.assistantFullImage(atsu, e)))));
 if (flagOn) check('公開するときは、仮の顔の絵(tempImageDir)をやめて大きい絵へ差し替えてある', !atsu.tempImageDir);
 // マーケットのあつの顔アイコン(id atsu_<表情>・images/breeder-icons/atsu_<表情>.png)は、助手の顔と同じ絵(2026-10-22 社長「アイコンも今回の絵に差し替える」)
-const sameArt = exps.filter(e => { try { return !fs.readFileSync(path.join(ROOT, 'monster-hero/images/breeder-icons', `atsu_${e}.png`)).equals(fs.readFileSync(path.join(ROOT, 'monster-hero', a.assistantFaceImage(atsu, e)))); } catch { return true; } });
-check('マーケットのあつの顔アイコン8枚は、助手の顔と同じ絵', sameArt.length === 0, sameArt.join(', '));
+//   顔は劣化なしの webp、マーケットは png なので、ファイルではなく展開した画素(大きさ・透明な所の色まで)が全部同じかを見る(2026-12-22)
+//   main の公開の仕事(compiled-check.yml の build)は npm ci --omit=optional で入れるので、sharp の本体が無い。そこだけは比べずに進む
+//   (PR の広い検査では必ず比べる)。ほかの所で sharp が読めない時は、黙って飛ばさずに落とす(2026-12-26 に、ここで公開が止まった)
+let sharp = null;
+try { sharp = require('sharp'); } catch (error) { if (process.env.GITHUB_JOB !== 'build') throw error; }
+const pixelsOf = async (f) => { const { data, info } = await sharp(f).ensureAlpha().raw().toBuffer({ resolveWithObject: true }); return { data, size: `${info.width}x${info.height}` }; };
+(async () => {
+const sameArt = [];
+for (const e of sharp ? exps : []) {
+  try {
+    const [m, f] = await Promise.all([path.join(ROOT, 'monster-hero/images/breeder-icons', `atsu_${e}.png`), path.join(ROOT, 'monster-hero', a.assistantFaceImage(atsu, e))].map(pixelsOf));
+    if (m.size !== f.size || !m.data.equals(f.data)) sameArt.push(e);
+  } catch { sameArt.push(e); }
+}
+if (sharp) check('マーケットのあつの顔アイコン8枚は、助手の顔と同じ絵', sameArt.length === 0, sameArt.join(', '));
+else console.log('飛ばした: マーケットのあつの顔アイコンの画素の比べ(公開の仕事には sharp が無い。PR の広い検査で比べ済み)');
 check('フレンド申請の知らせ・対戦画面の絵の寄せ方にもあつがいる',
   /\n  atsu: \(who\) =>/.test(read('monster-hero/src/parts/69-screen-home.jsx')) && /\n  atsu: \{ zoom:/.test(read('monster-hero/src/parts/77-screen-rhythm-multi.jsx')));
 
 console.log(failed ? `\n${failed}件のNGがあります` : '\nOK: あつの決まりは守られている');
 process.exit(failed ? 1 : 0);
+})();

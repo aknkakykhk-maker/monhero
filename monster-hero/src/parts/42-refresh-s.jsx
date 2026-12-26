@@ -2,12 +2,12 @@
 // ・曲 = ジャケットの額 / ジャケットの無い曲は、流れる場所の絵をはめたレコード盤。選んでいる物は太い金の縁
 // ・広い面は磨いた石、押す札だけ石の模様。字は磨いた面に置く
 const RF_S_OWN = 'linear-gradient(160deg,#fff3c0,#e0ad45 30%,#a36f22 70%,#ffe9a8) border-box';
-const refreshSCss = () => { const RF_S = `${RF_H} .mhs-full`; return `
+const refreshSCss = () => { const RF_S = `${RF_H} .mhs-full`, RF_B = `${RF_H} .mhs-full.is-beat main[data-rbt-songs]`; return `
 /* ---- 画面いっぱいの入れ物 ---- */
 .mhs-full{position:fixed;inset:0;display:flex;justify-content:center;background:#0a1512;color:#fff6dc}
 .mhs-full>.mhs-shell{width:100%;max-width:600px;height:100%;padding-top:calc(16px + var(--mh-sa-top,0px));padding-bottom:calc(10px + var(--mh-sa-bottom,0px))}
 .mhs-full button{touch-action:manipulation}
-.mhs-board,.mhs-pick,.mhs-gallery{flex:1;min-height:0;display:flex;flex-direction:column}
+.mhs-board,.mhs-gallery{flex:1;min-height:0;display:flex;flex-direction:column}
 .mhs-scroll{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:4px 3px 12px}
 .mhs-words{display:block;min-width:0;text-align:left}
 .mhs-words>b{display:block;font-size:13px;font-weight:900;line-height:1.3;color:#fff6dc;${RF_CARVE}}
@@ -28,7 +28,7 @@ ${RF_S} .mhs-place.is-own{background:${RF_POLISH.replace(')', ') padding-box')},
 .mhs-place>.mhs-art{position:absolute;left:8px;top:9px;width:62px}
 .mhs-place>.mhs-words{padding:6px 8px 9px;width:100%}
 .mhs-place>.mhs-words>*{word-break:auto-phrase;overflow-wrap:anywhere}
-${RF_S} :is(.mhs-place,.mhs-foe,.mhs-story,.mhs-jackets>button):active{transform:translateY(3px)}
+${RF_S} :is(.mhs-place,.mhs-foe,.mhs-story):active{transform:translateY(3px)}
 .mhs-mode{margin-bottom:12px;padding:8px;border-radius:13px;border:2px solid transparent;background:${RF_POLISH.replace(')', ') padding-box')},${RF_IRON};box-shadow:0 0 0 1px #0a0d0c}
 .mhs-mode>h3{margin:0 0 6px;font-size:16px;font-weight:900;color:#ffe9a0;${RF_CARVE}}
 .mhs-mode>div{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
@@ -43,29 +43,42 @@ ${RF_S} .mhs-story{display:flex;align-items:center;gap:10px;min-height:64px;padd
 ${RF_S} .mhs-story.is-own{background:${RF_POLISH.replace(')', ') padding-box')},${RF_S_OWN}}
 .mhs-story>.mhs-art{width:50px}.mhs-story b{word-break:auto-phrase}
 .mhs-places,.mhs-stories{margin-bottom:14px}
+/* 開いてから曲を替えた場面(判子)と、いま替えた場面(太い金のふち) */
+.mhs-scroll.is-scenes{position:relative}.mhs-foe,.mhs-story{position:relative}
+.mhs-done{position:absolute;right:6px;top:6px;padding:0 7px;border-radius:4px;font-size:11px;font-style:normal;font-weight:900;line-height:20px;color:#fff;background:#c8372d;box-shadow:0 0 0 1.5px #0a0d0c}
+.mhs-foe>.mhs-done{right:0;top:0;padding:0 5px;line-height:18px}.mhs-story>.mhs-done{position:static;flex:none;margin-left:auto}
+${RF_S} :is(.mhs-place,.mhs-foe,.mhs-story).is-last{outline:3px solid #ffe07a;outline-offset:1px}
 /* ---- 曲を選ぶ画面 ---- */
-.mhs-stage{flex:none;display:grid;grid-template-columns:122px minmax(0,1fr);gap:4px 14px;align-items:center;margin-bottom:10px;padding:10px;border:3px solid transparent;border-radius:15px;background:linear-gradient(#14231e,#0d1814) padding-box,${RF_GOLD};box-shadow:0 0 0 1.5px #0a0d0c,0 6px 10px #0008}
-.mhs-stage>.mhs-art{width:122px}
-.mhs-stage-side{min-width:0}
-.mhs-stage-side>small{display:block;font-size:11px;font-weight:900;color:#cdbf9b}.mhs-stage-side>small.is-on{color:#8ff0b0}
-.mhs-stage-side>b{display:flex;align-items:center;min-height:63px;font-size:16px;font-weight:900;line-height:1.3;overflow-wrap:anywhere;word-break:auto-phrase}
-.mhs-stage>.mhs-decide{grid-column:1/-1}
-@keyframes mhs-spin{to{transform:rotate(1turn)}}
-.mhs-art.is-spin>img{animation:mhs-spin 9s linear infinite}
-@media(prefers-reduced-motion:reduce){.mhs-art.is-spin>img{animation:none}}
-.mhs-shelf{flex:1;min-height:0;display:flex;flex-direction:column}
-.mhs-find{flex:none;display:grid;gap:8px;margin-bottom:6px}
-.mhs-find>.mhg-seg{display:flex;width:100%}.mhs-find>.mhg-seg>button{flex:1;padding:0 2px;white-space:nowrap}
-.mhs-find>input{box-sizing:border-box;width:100%;min-height:44px;padding:0 14px;border:1.5px solid #5d7168;border-radius:10px;background:#0b1512;color:#fff6dc;font-size:16px;font-weight:700;-webkit-appearance:none;appearance:none}
-.mhs-find>input::placeholder{color:#c3d0c6}
+/* 形はモンヒロビートの曲選び(42-refresh-f.jsx の refreshBeatSongsCss)と同じ物。ここは、BGM の曲だけにある物(曲名で探す欄・いまの曲とデフォルトの札・試し聴き)と、難易度が無いぶんの並びだけ */
+.mhs-full.is-beat{flex-direction:column;background:#0d0a1f;padding:var(--mh-sa-top,0px) 0 var(--mh-sa-bottom,0px)}
+.mhs-b-scene{container-type:inline-size}.mhs-b-scene>small{color:#cfc4f2}
+.mhs-b-art{aspect-ratio:1;background:#1b1338}.mhs-b-art>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:76% 50%}.mhs-b-art>s{position:absolute;inset:0;opacity:.42;mix-blend-mode:color}
+.mhs-b-sub{display:flex;align-items:center;gap:6px;min-height:18px;margin:0;font-size:11px;font-weight:900;line-height:18px;white-space:nowrap;color:#b9aede}
+.mhs-b-sub>small{font-size:11px;font-weight:700}.mhs-b-sub>small.is-on{color:#8ff0b0;font-weight:900}
+.mhs-b-sub>em{flex:none;padding:0 6px;font-size:11px;font-style:normal;line-height:18px;color:#ffe09a;background:#241a33;box-shadow:inset 0 0 0 1px #8b6a2b}
+.mhs-b-sub>em.is-now{color:#2f1b02;background:#ffd257;box-shadow:none}
+@container(max-width:130px){.rbt-row .mhs-b-sub{gap:3px}.rbt-row .mhs-b-sub>:is(small,em){font-size:10px;letter-spacing:-.06em}.rbt-row .mhs-b-sub>em{padding:0 3px}}
+/* 行が細い所で2つ重なる時は「いまの曲」だけ(選んだ曲の欄には両方出る) */@container(max-width:112px){.rbt-row .mhs-b-sub>em.is-now+em{display:none}}
+[data-rhythm-song-stats] .mhs-b-sub{flex-wrap:wrap;gap:4px 6px}[data-rhythm-song-stats] .mhs-b-sub>small{min-width:0;white-space:normal;word-break:auto-phrase;line-height:1.35}
+.mhs-b-none{margin:0;padding:24px 12px;text-align:center;font-size:13px;font-weight:700;line-height:1.7;color:#d9d0f6}
 /* 棚は送る面を1枚に分け、送るたびに札を描き直さない(4分の1の速さで 1コマ 23→19ms) */
 [data-bgm-shelf]{contain:strict;will-change:transform}
-.mhs-jackets{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px 8px}
-.mhs-jackets>button{position:relative;display:flex;flex-direction:column;align-items:stretch;min-width:0;padding:5px 5px 7px;border-radius:11px;text-align:center}
-.mhs-jackets>button>span:not(.mhs-art){display:block;margin-top:6px;font-size:11px;font-weight:800;line-height:1.3;color:#f3ead0;overflow-wrap:anywhere;word-break:auto-phrase}
-.mhs-jackets>button[aria-pressed="true"]{border-radius:11px;background:#33564a;box-shadow:inset 0 0 0 3px #ffd257}
-.mhs-jackets em{position:absolute;left:2px;top:2px;padding:2px 7px;border-radius:7px;background:#ffd257;color:#2d1c05;font-size:10px;font-style:normal;font-weight:900;box-shadow:0 0 0 1.5px #0a0d0c}
-.mhs-jackets em.is-default{background:#dfe8dc;color:#17251f}
+${RF_B} [data-rhythm-song-toolbar]>input{box-sizing:border-box;flex:none;width:100%;min-width:0;height:44px;padding:0 12px;border:0;border-radius:0;color:#f6f0ff;background:#0d081f;box-shadow:inset 0 0 0 1px #5a4d92;font-size:16px;font-weight:700;-webkit-appearance:none;appearance:none}
+${RF_B} [data-rhythm-song-toolbar]>input::placeholder{color:#a79bd0}
+${RF_B} [data-rhythm-song-detail-grid]{grid-template-areas:'art . title' 'art . stats' 'act act act'!important;grid-template-rows:1fr 1fr auto!important}
+${RF_B} [data-rhythm-song-detail-grid]>[data-rhythm-song-detail-title]{align-self:end}
+/* 字の絵が後から届いて幅が変わっても、曲名の終わりが切れないよう、折れるようにしておく */${RF_B} [data-rhythm-title-fit]{white-space:normal!important}
+${RF_B} [data-rhythm-song-stats]{align-self:start!important;margin-top:7px!important}
+${RF_B} .rbt-row:is([aria-pressed=true],[aria-pressed=false]) .rbt-t.rbt-t>b{font-size:var(--fs)!important}
+${RF_B} .rbt-row[aria-pressed=true] .mhs-b-sub>small{color:#e4dcff}
+${RF_B} [data-rhythm-song-toolbar]>input::placeholder{font-size:13px}
+${RF_B} [data-rhythm-song-act]{margin-top:12px!important}
+/* 3つのボタンの高さと上下の端をそろえる(形は曲選びのまま) */${RF_B} [data-rhythm-song-act]>.mhg-plate:is(.thin,:not(.thin)):is(button){box-sizing:border-box;min-height:58px!important;margin:0!important}
+${RF_B} [data-rhythm-song-act] .mhg-plate.thin:is(button){padding:0;white-space:nowrap;font-size:11px!important}
+${RF_B} [data-rhythm-song-act] [data-bgm-trial][data-on]::before{-webkit-mask:linear-gradient(#000,#000) center/72% 72% no-repeat!important;mask:linear-gradient(#000,#000) center/72% 72% no-repeat!important}
+${RF_B} [data-rhythm-song-act] [data-bgm-default]::before{-webkit-mask-image:var(--rfm-again)!important;mask-image:var(--rfm-again)!important}
+${RF_B} [data-rhythm-song-act] [data-bgm-decide]:disabled::before{content:none!important}
+@media(orientation:portrait) and (max-height:700px),(orientation:portrait) and (max-width:359px){${RF_B}{--j:76px}${RF_B} [data-rhythm-song-act]{--side:66px;margin-top:9px!important}${RF_B} [data-rhythm-song-act]>.mhg-plate:is(.thin,:not(.thin)):is(button){min-height:52px!important}${RF_B} [data-rhythm-song-act] [data-bgm-default]{letter-spacing:-.07em}${RF_B} [data-rhythm-song-act] [data-bgm-decide]::before{content:none!important}}
 /* ---- 絵を選ぶ ---- */
 .mhs-wall{position:relative;flex:1;min-height:0;overflow:hidden}
 .mhs-wall>button{padding:0;border:4px solid transparent;border-radius:15px;background:linear-gradient(#0b1512,#0b1512) padding-box,${RF_IRON};box-shadow:0 0 0 1.5px #0a0d0c,0 8px 14px #000a;overflow:hidden}
@@ -109,7 +122,7 @@ ${RF_S} .mhs-story.is-own{background:${RF_POLISH.replace(')', ') padding-box')},
 .mhs-artcard>.mhs-words{padding:6px 8px 7px;background:#0b1512c4}
 .mhs-artcard>.mhs-words>b{white-space:nowrap;font-size:clamp(11px,3.3vw,13px)}
 @media(max-width:359px){.mhs-tile{gap:6px;padding:5px 6px}.mhs-tile>.mhr-seal{width:30px;height:30px}.mhs-sec.is-two .mhs-words>b{font-size:11px;white-space:nowrap}.mhs-peek>i{width:50px}.mhs-peek .mhs-art{width:44px}.mhs-peek{gap:3px}.mhs-tile.is-bgm>.mhs-words>b{font-size:13px;white-space:nowrap}.mhs-tile.is-bgm{padding:9px 6px 9px 8px}.mhs-peek small{letter-spacing:-.06em}
- .mhs-stage{grid-template-columns:88px minmax(0,1fr);gap:2px 10px;padding:7px 8px;margin-bottom:7px}.mhs-stage>.mhs-art{width:88px}.mhs-stage-side>b{min-height:36px;font-size:13px}.mhs-place>.mhs-words{padding:5px 5px 7px}.mhs-find{grid-template-columns:minmax(0,2.1fr) minmax(0,1fr);gap:6px}.mhs-find>.mhg-seg>button{font-size:11px;letter-spacing:-.06em}.mhs-find>input{padding:0 8px;font-size:16px}
+ .mhs-place>.mhs-words{padding:5px 5px 7px}
  .mhs-caption>b{font-size:16px}.mhs-gallery-side{padding-top:6px}.mhs-views,.mhs-gallery-side>.mhg-tag{margin-bottom:5px}}
 /* 選んでいない物の字は、読める明るさに。選んだ物との差は、金の枠・明るい石・光る字で出す */
 ${RF_H} :is(.mhs-full,[data-settings-page],[data-battle-settings-page]) :is(.mh-tab.mh-tab[aria-selected="false"],.mhg-seg.mhg-seg>button[aria-pressed="false"]){color:#e6eee4;background:linear-gradient(#0004,#0000 45%),#22332d}
@@ -127,7 +140,7 @@ ${RF_H} [data-settings-page] .mh-panel b.block{font-size:16px;color:#ffe9a0;${RF
 /* 曲名のまとまり・別テイクの帯・色を重ねた盤・お知らせの絵 */
 .mhs-u{display:inline-block;max-width:100%;overflow-wrap:anywhere;word-break:auto-phrase}
 .mhs-art>u{position:absolute;left:0;right:0;bottom:0;padding:2px 0;border-radius:0 0 5px 5px;background:#0a1512e0;color:#ffe9a0;font-size:10px;font-weight:900;line-height:1.2;text-align:center;text-decoration:none;white-space:nowrap}
-.mhs-stage>.mhs-art>u{font-size:13px;padding:4px 0}:is(.mhs-story,.mhs-peek,.mhs-place)>.mhs-art>u,.mhs-peek .mhs-art>u{display:none}
+:is(.mhs-story,.mhs-peek,.mhs-place)>.mhs-art>u,.mhs-peek .mhs-art>u{display:none}
 .mhs-art>s{position:absolute;inset:14%;border-radius:50%;opacity:.42}
 .mhr-seal>.mhs-notice{width:82%;height:auto}
 /* ---- 中の画面(音量・画面テーマ・データ引き継ぎ・バトル設定) ---- */
@@ -184,8 +197,12 @@ R .mhs-places{grid-template-columns:repeat(4,minmax(0,1fr))}
 R .mhs-stories{grid-template-columns:repeat(2,minmax(0,1fr))}
 R .mhs-board>.mhs-scroll:has(.mhs-mode:not(.is-auto)){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 10px;align-content:start}
 R .mhs-mode.is-auto{display:grid;grid-template-columns:repeat(auto-fit,minmax(218px,1fr));gap:4px 8px}R .mhs-mode.is-auto>:is(h3,p){grid-column:1/-1}
-R .mhs-pick{flex-direction:row;gap:12px}R .mhs-stage{flex:0 0 38%;align-self:stretch;align-content:center;grid-template-columns:minmax(0,34%) minmax(0,1fr);margin:0;overflow-y:auto}R .mhs-stage>.mhs-art{width:100%}R .mhs-stage-side>b{min-height:40px;font-size:13px}
-R .mhs-find{grid-template-columns:minmax(0,1.9fr) minmax(0,1fr)}R .mhs-find>.mhg-seg>button{font-size:11px;letter-spacing:-.06em}R .mhs-jackets{grid-template-columns:repeat(auto-fill,minmax(92px,1fr))}
+R .mhs-full.is-beat main[data-rbt-songs] [data-rhythm-song-toolbar]{width:118px!important}
+R .mhs-full.is-beat main[data-rbt-songs] [data-rhythm-song-toolbar]>button b{letter-spacing:-.06em}
+R .mhs-full.is-beat main[data-rbt-songs] [data-rhythm-song-detail]{--j:clamp(96px,calc(100cqh - 130px),44cqw)}
+R .mhs-full.is-beat main[data-rbt-songs] [data-rhythm-song-detail-grid]{grid-template-areas:'art . title' 'art . stats' '. . .' 'act act act'!important;grid-template-rows:auto auto minmax(0,1fr) auto!important}
+R .mhs-full.is-beat main[data-rbt-songs] [data-rhythm-song-detail-title]{align-self:end}
+@container(max-width:300px){R .mhs-full.is-beat main[data-rbt-songs] [data-rhythm-song-act]{--side:62px;gap:5px!important}R .mhs-full.is-beat main[data-rbt-songs] [data-rhythm-song-act] .mhg-plate.thin{letter-spacing:-.08em}R .mhs-full.is-beat main[data-rbt-songs] [data-rhythm-song-act] [data-bgm-decide]{padding:0 4px;font-size:14px}R .mhs-full.is-beat main[data-rbt-songs] [data-rhythm-song-act] [data-bgm-decide]::before{content:none!important}}
 R .mhs-gallery{flex-direction:row;gap:14px}R .mhs-gallery-side{flex:0 0 42%;align-self:center;max-height:100%;overflow-y:auto;padding:0 2px}
 R .mhs-wall.is-all:not(.is-wide){display:flex;justify-content:center;max-width:none}R .mhs-wall.is-all:not(.is-wide)>button.is-tile{flex:0 1 auto;height:100%;width:auto;aspect-ratio:941/1672}
 R .mhs-wall.is-all.is-wide{container-type:size;grid-template-columns:auto auto;grid-auto-rows:auto;grid-auto-flow:column;align-content:center;justify-content:center}R .mhs-wall.is-all.is-wide>button.is-tile{grid-column:2;width:32cqw;height:auto}R .mhs-wall.is-all.is-wide>button.is-tile[aria-pressed="true"]{grid-column:1;grid-row:1/span var(--rest,2);width:64cqw;align-self:center}R .mhs-wall.is-all.is-wide>button.is-tile>span{position:absolute;left:0;right:0;bottom:0;background:#0a1512d9}R .mhs-wall.is-all.is-wide>button.is-tile{position:relative}
@@ -195,5 +212,8 @@ R .mhs-page.is-sound{flex-direction:row;align-items:flex-start}R .mhs-page.is-so
 R .mhs-page.is-theme{grid-template-columns:repeat(3,minmax(0,1fr))}R .mhs-page.is-theme>.is-all{grid-column:1;grid-row:1/span 4;align-self:start}R .is-all>.mh-theme-chips.mh-theme-chips{grid-template-columns:minmax(0,1fr)}R .mhs-zones img{height:64px}R .mhs-theme-pic>:is(canvas,img){height:72px}
 R .mhs-page.is-backup{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}R .mhs-page.is-backup>:is(.mhs-cloud,[role=tablist],.mhs-message){grid-column:1/-1;margin:0}
 R .mhs-foot{align-self:center;width:min(420px,100%);padding-top:4px}`)}
+@media(orientation:landscape) and (max-width:640px){${RF_B} [data-rhythm-song-toolbar][data-rhythm-song-toolbar]{width:92px!important}${RF_B} [data-rhythm-song-toolbar]>button{gap:0;padding-inline:5px!important}${RF_B} [data-rhythm-song-toolbar]>button b[class]{font-size:10px;letter-spacing:-.08em}${RF_B} [data-rhythm-song-toolbar]>input{padding:0 6px}${RF_B} [data-rhythm-song-toolbar]>input::placeholder{font-size:12px}}
+@media(orientation:landscape) and (min-width:641px){${RF_B} [data-rhythm-song-toolbar]{width:122px!important}}
+@container(min-height:540px){${RF_B} [data-rhythm-song-detail] [data-rhythm-song-detail-grid]{--j:min(66cqw,calc(100cqh - 330px));grid-template-areas:'art' 'title' 'stats' '.' 'act'!important;grid-template-rows:auto auto auto minmax(0,1fr) auto!important}${RF_B} [data-rhythm-song-detail] .mhs-b-sub{margin:0}}
 @media(orientation:landscape) and (max-width:600px){${RF_H} [data-settings-top]:has(>.mh-scroll){grid-template-columns:minmax(0,43fr) minmax(0,57fr)}.mhs-peek>i{width:50px}.mhs-peek .mhs-art{width:40px}.mhs-peek{gap:1px}.mhs-peek small{letter-spacing:-.06em}.mhs-artcard>.mhs-words{padding:6px 5px 7px}.mhs-artcard>.mhs-words>b{font-size:11px;letter-spacing:-.02em}.mhs-sec.is-two>.mhs-tile .mhs-words>b{font-size:11px;white-space:nowrap}.mhs-sec.is-two>.mhs-tile{gap:6px;padding:5px 6px}.mhs-tile.is-bgm{padding:9px 6px 9px 9px}.mhs-tile.is-bgm>.mhs-words>b{font-size:13px}}
 `; };
