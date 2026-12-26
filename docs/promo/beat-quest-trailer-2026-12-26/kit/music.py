@@ -97,6 +97,16 @@ def effects(src, log, game, start, n):
     return tap, se
 
 
+def add_link(z, song, first):
+    """演奏の線から光が走って技の場面が開く時の、短い風切りと低い音"""
+    import intro_sound as S
+    at = next(i for i, x in enumerate(song) if x[2]) - first
+    whoosh = S.swell(.27, 500, 5200, 41, 2.2)[:, :] * .10
+    place(z, at * FRAME - len(whoosh), whoosh.astype(np.float32), 1)
+    hit = S.taiko(42)[:SR // 2]
+    place(z, at * FRAME, np.repeat(hit[:, None], 2, 1).astype(np.float32), .16)
+
+
 def play(src):
     """時計はコマを写して1回進めた後に記録される。コマの時刻を引いて曲の頭を得る。"""
     take = read(src.with_suffix('.take.json'))
@@ -236,7 +246,16 @@ def made_sound(out, game, name):
 
     def get(src, first, count):
         p = out / src
-        return effects(p, read(p.with_suffix('.sound.json')), game, first * FRAME, count * FRAME)
+        log = read(p.with_suffix('.sound.json'))
+        # 60より細かい刻みで撮った演奏は、その分だけ音の時刻も延ばす(音の高さは変えない)
+        take = p.with_suffix('.take.json')
+        k = read(take).get('fps', 60) / 60 if src.startswith('t/') and take.exists() else 1
+        if k != 1:
+            for e in log['log'] + log['files']:
+                e['t'] *= k
+                if e.get('stop') is not None:
+                    e['stop'] *= k
+        return effects(p, log, game, first * FRAME, count * FRAME)
     if name != 'intro':
         return extra.sound(name, get)
     a, marks = intro_sound.build(get)
@@ -292,6 +311,8 @@ def render(args, movie=None):
                 check_clip(src, log, load(file), clock)
             tap, hits = effects(src, log, game, start, n)
             z = tap * .55 + hits * 1.5
+            if take:
+                add_link(z, read(src.with_suffix('.song.json')), c['in'])
             fade(z, width(.003), width(.042))
             se[dest:dest+n] = z
             print(f'{src.name} 効果音 RMS {rms(z):.3f} (打 {rms(tap):.3f}, 技 {rms(hits):.3f})')

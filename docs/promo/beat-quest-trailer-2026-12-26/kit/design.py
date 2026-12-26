@@ -1,5 +1,5 @@
 """Photographic framing, key art & trailer titles. No synthesized gameplay."""
-import os
+import json,os
 from pathlib import Path
 from functools import lru_cache
 import numpy as np
@@ -137,11 +137,62 @@ def calm_gain(c):
     base=np.pad(base,((6,6),(0,0),(0,0)),mode='edge')
     base=np.array([base[i:i+13].mean(0) for i in range(len(y))])
     return np.clip((base*1.1+.015)/np.maximum(y,1e-4),.22,1)**(1/2.2)
+LINK=15                        # 技の場面が出る何コマ前から、光が走り始めるか
+def tech_start(src):
+    """演奏の後、技の場面が出るコマ"""
+    song=json.loads((Path(os.environ['OUT'])/src).with_suffix('.song.json').read_text())
+    return next(i for i,x in enumerate(song) if x[2])
+def spark_map(h,w,cx,cy,r):
+    y,x=np.mgrid[0:h,0:w].astype(np.float32)
+    return np.hypot(x-cx,y-cy)/r
+def link(c,a,frame,start,held):
+    """演奏の線から光が相手(防御は味方)へ走り、そこから技の場面が開く。長さは変えない"""
+    t=frame-start
+    if t<-LINK or t>=10:return a
+    h,w=a.shape[:2]
+    guard='play3' in c['src']
+    x0,y0=.5*w,.795*h
+    x1,y1=(.93*w,.70*h) if guard else (.095*w,.70*h)
+    tint=np.array([255,235,170] if guard else [170,228,255],np.float32)
+    dst=(held if t>=-7 else a).astype(np.float32)
+    if t<0:
+        u=(t+LINK+1)/LINK
+        lay=np.zeros((h//2,w//2,3),np.uint8)
+        def at(q):
+            q=np.clip(q,0,1)
+            return x0+(x1-x0)*q,y0+(y1-y0)*q-np.sin(np.pi*q)*.16*h
+        head=min(1,(u/.72)**1.5)
+        n=26
+        for i in range(n):
+            p,q=at(head-.50*(i+1)/n),at(head-.50*i/n)
+            if head-.50*i/n<=0:break
+            k=(1-i/n)**1.3
+            cv2.line(lay,(int(p[0]/2),int(p[1]/2)),(int(q[0]/2),int(q[1]/2)),tuple(float(v*k) for v in tint),max(1,int(h*.030*k)),cv2.LINE_AA)
+        glow=cv2.GaussianBlur(lay,(0,0),h*.012)
+        light=cv2.resize(cv2.add(lay,cv2.multiply(glow,1.6)),(w,h)).astype(np.float32)
+        gx,gy=at(head)
+        light+=np.exp(-spark_map(h,w,gx,gy,h*.05)**2)[...,None]*255
+        if u>.72:
+            v=(u-.72)/.28
+            light+=np.exp(-spark_map(h,w,x1,y1,h*(.10+.22*v))**2)[...,None]*tint*(.6+.9*v)
+        dst+=(255-dst)*np.clip(light/255,0,1)
+        return dst.astype(np.uint8)
+    g=(t+1)/10
+    d=spark_map(h,w,x1,y1,1)
+    rad=h*.12+w*1.08*g**1.6
+    m=np.clip((rad-d)/7,0,1)[...,None]
+    dst=dst*(1-m)+a*m
+    rim=np.exp(-((d-rad)/(8+26*g))**2)[...,None]*tint
+    dst+=(255-dst)*np.clip(rim/255,0,1)
+    return dst.astype(np.uint8)
 class Layout:
     def __init__(self,c,v):
         self.c=c
         self.v=v=='v'
         self.gain=calm_gain(c) if c.get('calm') else None
+        if c['src'].startswith('t/'):
+            self.tech=tech_start(c['src'])
+            self.held=cv2.imread(str(Path(os.environ['OUT'])/c['src']/('f%05d.jpg'%(self.tech-7))))
         self.play=c['src'].startswith('t/')
         self.end=c['src']=='poster'
         self.story=c["src"].startswith("s/")
@@ -184,6 +235,7 @@ class Layout:
             return dst
         if self.play:
             if not self.v:return a
+            a=link(c,a,frame,self.tech,self.held)
             dst=crop(self.board,1080,1920,1+.036*t)
             dst[628:1236]=cv2.resize(a,(1080,608),interpolation=cv2.INTER_AREA)
             dst[623:628]=dst[1236:1241]=(112,219,255)

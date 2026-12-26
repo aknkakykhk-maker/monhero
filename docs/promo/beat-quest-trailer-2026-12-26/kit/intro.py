@@ -22,7 +22,7 @@ FPS = 60
 # 曲の拍。立ち上がりを測った値(BRAND NEW SKY の 8〜20秒は 1拍 0.4158秒で、つなぎ目の拍が 19.737秒)
 BEAT = .4158
 JOIN = 1184 / 60
-N = 831
+N = 1031
 WORDS = json.loads(os.getenv('INTRO_WORDS', '{}'))
 CAP1 = WORDS.get('cap1', 'リズムが、攻撃になる。')
 CAP2 = WORDS.get('cap2', '防ぐのも、リズム。')
@@ -37,46 +37,49 @@ def fr(k):
     return int(round(beat(k) * FPS))
 
 
-DON1, DON2, DON3, SAY1, SAY2, CUT = (fr(k) for k in (-32, -30, -28, -24, -23, -21))
+K1, K2, K3, KS1, KS2, KCUT = -40, -38, -36, -32, -31, -29      # 新コンテンツ・登場!・題・音で、・戦え。・割れる
+DON1, DON2, DON3, SAY1, SAY2, CUT = (fr(k) for k in (K1, K2, K3, KS1, KS2, KCUT))
 TRIAL, SOON, HUSH, BOLT = (fr(k) for k in (-8, -6, -3, -1))
-# 押す→当たる。(押す拍, 演奏の素材, 技の素材, 技の場面へ替わる拍数, 切り上げる拍)
-HITS = [(-18, 'near1', 'hit1', -16), (-15, 'near2', 'hit2', -13.5), (-13, 'near3', 'hit3', -12), (-10, 'near4', 'guard1', -8)]
+# 叩く→ためる→構える→当たる。(最後に叩く拍, 当たる拍, 切り上げる拍, 演奏, 最後に叩くノーツの番号, 技, 光をためるコマ数)
+# 叩く間を1発ごとに短く、ためも短くして、だんだん速くする
+HITS = [(-23.5, -22, -20, 'near1', 7, 'hit1', 15),
+        (-18, -17, -16, 'near2', 2, 'hit2', 8),
+        (-14.5, -14, -13, 'near3', 4, 'hit3', 4),
+        (-11, -10, -8, 'near4', 2, 'guard1', 8)]
+SPOT = [.50, .50, .50, .50]          # 光がたまる横の位置(最後に叩いたノーツ)
+WIPE = 9                             # 光から技の場面が開き切るまで
 
 
-OPEN = 2                 # 押したコマから、技の場面が開き始めるまで
-SPOT = [.50, .41, .47, .42]   # 押したノーツの横の位置
-
-
-def notes(src):
+def take_of(src):
     p = OUT / 't' / src
     take = json.loads(p.with_suffix('.take.json').read_text())
     song = json.loads(p.with_suffix('.song.json').read_text())
-    off = np.median([ms / 1000 - (i + 1) / 60 for i, (_, ms, _) in enumerate(song) if ms is not None])
-    return [(q[0] / 1000 - off) * 60 for q in take['all']]
+    fps = take.get('fps', 60)
+    off = np.median([ms / 1000 - (i + 1) / fps for i, (_, ms, _) in enumerate(song) if ms is not None])
+    return fps, [(q[0] / 1000 - off) * fps for q in take['all']]
 
 
+@lru_cache(maxsize=8)
 def impact(src):
-    """技の場面で、ダメージの数字が出たコマ。無ければ当たりの音の時刻。"""
+    """技の場面で、当たるコマ(当たりの音の1コマ前)"""
     log = json.loads((OUT / 'p' / src).with_suffix('.sound.json').read_text())
-    first = os.getenv('IMPACT_' + src)
-    if first:
-        return float(first)
-    hits = [e['t'] * 60 for e in log['files'] if 'se-bq-low-' in e['src'] and e['t'] > 0]
-    return hits[0] - 1
+    return [e['t'] * 60 for e in log['files'] if 'se-bq-low-' in e['src'] and e['t'] > 0][0] - 1
 
 
+@lru_cache(maxsize=1)
 def plan():
-    """出だしの中の、ゲームの映像の並び。[始め, 終わり, 素材, 素材の始めのコマ]"""
+    """出だしの中の、ゲームの映像の並び。演奏 [始め, 終わり, 素材, 素材の始めのコマ, 最後に叩くコマ] と
+    技 [始め, 終わり, 素材, 素材の始めのコマ, 当たるコマ] を交互に。演奏は、技が開き切るまで下で続く"""
     rows = []
     at = CUT
-    for i, (k, near, hit, until) in enumerate(HITS):
-        press = fr(k)
-        n0 = notes(near)[0]
-        rows.append([at, press, 't/' + near, int(round(n0)) - (press - at)])
-        end = fr(until)
-        rows.append([press, end, 'p/' + hit, int(round(impact(hit))) - OPEN])
+    for k, h, e, near, last, hit, charge in HITS:
+        press, blow, end = fr(k), fr(h), fr(e)
+        n = take_of(near)[1][last]
+        start = press + charge
+        rows.append([at, start, 't/' + near, int(round(n)) - (press - at), press])
+        rows.append([start, end, 'p/' + hit, int(round(impact(hit))) - (blow - start), blow])
         at = end
-    return rows
+    return tuple(rows)
 
 
 # ---------------------------------------------------------------- 絵の部品
@@ -297,7 +300,7 @@ def jolt(f):
     """画面の揺れ"""
     x = y = 0.
     z = 1.
-    for at, a in ((DON1, 24), (DON2, 32), (DON3, 44), (SAY1, 20), (SAY2, 26), (TRIAL, 28), (SOON, 20), *((r[0], 20) for r in plan()[1::2])):
+    for at, a in ((DON1, 24), (DON2, 32), (DON3, 44), (SAY1, 20), (SAY2, 26), (TRIAL, 28), (SOON, 20), *((r[4], 22) for r in plan()[1::2])):
         t = f - at
         if 0 <= t < 30:
             e = a * np.exp(-t / 6.5)
@@ -426,7 +429,7 @@ def scene_logo(f):
     dst *= (1 - .55 * np.clip((yx()[0] - 1150) / 600, 0, 1))[..., None]
     add(dst, radial(CX, 760, 620)[..., None] * np.array([130, 205, 255], np.float32), .55 + .5 * np.exp(-t / 12))
     beams(dst, f, .75)
-    wake = np.clip((f - fr(-26)) / 9, 0, 1)
+    wake = np.clip((f - fr(K3 + 2)) / 9, 0, 1)
     tr = trio()
     y = 1372 - 12 * (1 - np.exp(-t / 10))
     dark = shape_of(tr)
@@ -494,7 +497,7 @@ def scene_say(f):
     """音で、戦え。→ ノーツが字を左右に割る → その奥の演奏へ"""
     first = plan()[0]
     t = f - CUT
-    k0 = max(15, first[3] + (f - first[0]))     # 演奏の画面が出そろったコマから
+    k0 = max(16, first[3] + (f - first[0]))     # 演奏の画面が出そろったコマから
     if t >= 0:
         dst = highway(first[2], k0)
     else:
@@ -599,44 +602,65 @@ def words(dst, s, t, u, y, width):
         over(dst, zoomed(b, 1 + .09 * np.exp(-u / 2.4)) if u < 14 else b, CX, y)
 
 
+def gather(dst, u, cx, cy, seed):
+    """最後に叩いた所へ、光が集まる。u=0→1"""
+    r = np.random.default_rng(seed)
+    lay = np.zeros((H // 2, W // 2, 3), np.uint8)
+    for i in range(34):
+        a, d0, dl = r.uniform(0, 2 * np.pi), r.uniform(260, 620), r.uniform(0, .45)
+        q = np.clip((u - dl) / (1 - dl), 0, 1)
+        if not 0 < q < 1:
+            continue
+        d = d0 * (1 - q**1.6)
+        e = d + 34 + 90 * q
+        c = tuple(float(v * (.35 + .65 * q)) for v in (150, 225, 255))
+        p = [(cx + np.cos(a) * s, cy + np.sin(a) * s * .62) for s in (d, e)]
+        cv2.line(lay, *(tuple(int(v * 4) for v in x) for x in p), c, 2, cv2.LINE_AA, 3)
+    lay = cv2.add(lay, cv2.GaussianBlur(lay, (0, 0), 4))
+    add(dst, cv2.resize(lay, (W, H)).astype(np.float32), 1.)
+    add(dst, radial(cx, cy, 60 + 210 * u)[..., None] * np.array([205, 238, 255], np.float32), .25 + .75 * u)
+
+
 def scene_game(f):
     rows = plan()
-    r = next(x for x in rows if x[0] <= f < x[1])
-    j = rows.index(r)
+    j = next(n for n, x in enumerate(rows) if x[0] <= f < x[1])
+    r, near = rows[j], rows[j - j % 2]
     guard = j >= 6
     top = 610 if guard else PY
-    near = rows[j - j % 2]
-    t = f - r[0]
-    grow = (t - OPEN) / 8.
-    if j % 2 == 0 or grow < 1:
+    blow = rows[j - j % 2 + 1][4]
+    sx, sy = SPOT[j // 2] * W, top + 795
+    grow = (f - r[0] + 1) / WIPE if j % 2 else 0
+    if grow < 1:
         # 防御は、字を上・演奏を下にして、攻撃と見分けられるようにする
-        dst = highway(near[2], near[3] + f - near[0], 1, top)
-        if j % 2 == 0 and t < 3 and j:
+        dst = highway(near[2], max(16, near[3] + f - near[0]), 1, top)
+        if j % 2 == 0 and f - r[0] < 3 and j:
             dst += (255 - dst) * .10
+        start = near[1]
+        u = np.clip((f - near[4]) / (start - near[4]), 0, 1)
+        if f >= near[4]:
+            gather(dst, u, sx, sy, 70 + j)
     if j % 2:
-        q = max(0, t - OPEN)
-        hit = cover(game(r[2], r[3] + t), 1 + .13 * np.exp(-q / 5), .5, .5).astype(np.float32)
-        if r[2] == 'p/hit2' and t > 9:              # 続けて落ちる稲妻は、画面全体の明滅が1秒3回を超えないよう明るさを抑える
-            calm = game(r[2], r[3] + 9).mean()
+        i, q = r[3] + f - r[0], f - blow
+        z = 1 + (.12 * np.exp(-q / 5) if q >= 0 else .03 * (f - r[0]) / max(1, blow - r[0]))
+        hit = cover(game(r[2], i), z, .92, .5).astype(np.float32)
+        if r[2] == 'p/hit2' and q > 9:              # 続けて落ちる稲妻は、画面全体の明滅が1秒3回を超えないよう明るさを抑える
+            calm = game(r[2], int(r[3] + blow - r[0] + 9)).mean()
             hit *= min(1, calm * .8 / hit.mean())
         if grow >= 1:
             dst = hit
         else:
-            sx, sy = SPOT[j // 2] * W, top + 795
-            if grow > 0:
-                rad = 60 + 2050 * grow**1.7
-                y, x = yx()
-                d = np.hypot(x - sx, y - sy)
-                m = np.clip((rad - d) / 10, 0, 1)[..., None]
-                dst = dst * (1 - m) + hit * m
-                rim = np.exp(-((d - rad) / (12 + 40 * grow))**2)
-                add(dst, rim[..., None] * np.array([190, 235, 255], np.float32), 1.)
-            else:
-                add(dst, radial(sx, sy, 330)[..., None] * np.array([200, 235, 255], np.float32), .45 * (t + 1) / 2)
+            rad = 60 + 2050 * grow**1.7
+            y, x = yx()
+            d = np.hypot(x - sx, y - sy)
+            m = np.clip((rad - d) / 10, 0, 1)[..., None]
+            dst = dst * (1 - m) + hit * m
+            rim = np.exp(-((d - rad) / (12 + 40 * grow))**2)
+            add(dst, rim[..., None] * np.array([190, 235, 255], np.float32), 1.)
+    # 字の後半は、当たった瞬間に出る
     if guard:
-        words(dst, CAP2, f - rows[6][0] - 3, f - rows[7][0], 410, 940)
+        words(dst, CAP2, f - rows[6][0] - 3, f - blow, 410, 940)
     else:
-        words(dst, CAP1, 99, f - rows[1][0], 1560, 960)
+        words(dst, CAP1, f - CUT - 12, f - rows[1][4], 1560, 960)
     return dst
 
 
@@ -712,7 +736,7 @@ def frame(f):
         d = scene_wall(f)
     elif f < SAY1:
         d = scene_logo(f)
-    elif f < fr(-20):
+    elif f < CUT + 24:
         d = scene_say(f)
     elif f < TRIAL:
         d = scene_game(f)

@@ -32,7 +32,8 @@ def lead():
     quiet, n = intro.DON3, intro.N
     return [cut('o/intro',0,quiet,mute=1), cut('o/intro',quiet,n-quiet,bg=1184-(n-quiet))]
 def sample():
-    return lead()+first()[:2]
+    # 直した所だけの短い見本: 出だし〜もちのり雷特急、1曲目の終わりから技
+    return lead()+first()[:1]+[play(1,300,522)]
 def alt():
     return score([cut('g/gattai-d01',417,50,'背中に、ぽふっ。',1),
                   cut('g/gattai-d01',1035,97,'そのまま、ぽよーんっ！',1),

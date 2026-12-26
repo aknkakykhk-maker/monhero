@@ -113,31 +113,34 @@ def build(effects):
     def don(k, g, deep=1.):
         put(taiko(int(-k * 10) + 7, deep), b(k), g)
         marks.append((k, b(k)))
-    s = swell(b(-32), 60, 500, 1)
-    put(s, 0, .16)
-    don(-32, .80)
-    put(stone(1, .6), b(-32) + .015, .13)
-    don(-30, .92)
-    put(stone(2, .8), b(-30) + .015, .18)
-    put(swell(.62, 200, 3500, 2), b(-28) - .62, .20)
-    don(-28, 1.12, 1.18)
-    put(stone(3, 1.3), b(-28) + .01, .38)
-    put(swell(.55, 200, 3500, 4), b(-24) - .55, .13)
-    don(-24, .74)
-    don(-23, .82)
-    put(slash(5), b(-21) - .05, .42)
-    don(-21, .42)
-    for k, *_ in intro.HITS:
-        don(k, .50)
+    k1, k2, k3, s1, s2, cut = intro.K1, intro.K2, intro.K3, intro.KS1, intro.KS2, intro.KCUT
+    put(swell(b(k1), 60, 500, 1), 0, .16)
+    don(k1, .80)
+    put(stone(1, .6), b(k1) + .015, .13)
+    don(k2, .92)
+    put(stone(2, .8), b(k2) + .015, .18)
+    put(swell(.62, 200, 3500, 2), b(k3) - .62, .20)
+    don(k3, 1.12, 1.18)
+    put(stone(3, 1.3), b(k3) + .01, .38)
+    put(swell(.55, 200, 3500, 4), b(s1) - .55, .13)
+    don(s1, .74)
+    don(s2, .82)
+    put(slash(5), b(cut) - .05, .42)
+    don(cut, .42)
+    for i, (k, h, *_) in enumerate(intro.HITS):
+        # 光がたまる音は、当たる所で切れる
+        gap = b(h) - b(k)
+        put(swell(gap + .03, 260, 4200, 20 + i, 1.8), b(k) - .03, .24)
+        don(h, .66 if i < 3 else .58)
     put(swell(.62, 200, 3000, 6), b(-8) - .62, .15)
     don(-8, .95, 1.1)
     don(-6, .80)
-    put(swell(-3 * -intro.BEAT, 60, 1300, 8, 2.), b(-3), .22)
+    put(swell(3 * intro.BEAT, 60, 1300, 8, 2.), b(-3), .22)
     put(thunder(9), b(-1), .46)
     out = room(dry)
-    for a, e, src, start in intro.plan():
+    for a, e, src, start, _ in intro.plan():
         if src[0] == 't':
-            e += 14                                # 押した音の余韻まで
+            e += intro.WIPE                         # 技の場面が開き切るまで
         tap, hits = effects(src, start, e - a)
         z = tap * .62 + hits * 1.35
         k = min(len(z), SR * 42 // 1000)
