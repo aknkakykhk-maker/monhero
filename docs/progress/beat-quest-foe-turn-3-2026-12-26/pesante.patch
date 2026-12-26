@@ -1,0 +1,129 @@
+diff --git a/monster-hero/data/bout-moves/beat-quest-foe-body.js b/monster-hero/data/bout-moves/beat-quest-foe-body.js
+index 1c291f8..f2b9e6b 100644
+--- a/monster-hero/data/bout-moves/beat-quest-foe-body.js
++++ b/monster-hero/data/bout-moves/beat-quest-foe-body.js
+@@ -68,19 +68,72 @@
+     draw: (c, S, q) => { const p = pzSlapPose(S, q), g = msxPr(q, -250, 80), on = g > 0 && q < 650, B = on ? slapAt(S, q) : null, a = on ? g * B.a : 0;
+       if (a > 0.01) { bigArm(c, S, pzElbow(S, q, p), msxMix2(pzHandAt(S, q, p), B.w, g), B.z * msxLp(0.30, 0.74, g), a); }
+       pzArm(c, S, q, p, 1, 1 - a); } });
+-  // でこぴん: 動きと絵は元のまま(wrap を通すと、土けむりと石の絵も替わる)。寄る場所だけ下げて引き、受ける子の顔を全部写す(元は、おでこを映して口が画面の下へ切れる)
+-  M.seOf['bq:でこぴん'] = 'golem/でこぴん'; Object.defineProperty(M, 'bq:でこぴん', { enumerable: false, configurable: true, get() { const g = MSX_FX_MOVES.golem && MSX_FX_MOVES.golem['でこぴん']; if (!g) return undefined; const value = { ...g, cam: '-640 x.06 d.4 | -330 x.20 d.55 y.16 | -90 x.55 d.66 y.26 | 0 x.60 d.68 y.24 | 195 x.64 d.70 y.23 | 290 x.02 d.6 y0 o | 900 x.02 d.6 | 1100 x0 d.5' }; Object.defineProperty(M, 'bq:でこぴん', { value, enumerable: true, configurable: true }); return value; } });
++  // 指弾。肩とひじを立ち絵の岩に固定し、ひじから指の付け根までを一本の前腕でつなぐ。
++  // 元の指が出ている間はそちらだけを使う。出す前・戻す時は握った手で同じ軌道をつなぐ。
++  const rockArm = { limbs: pzLimbs, art: { ...pzCap.art, ...pzUp.art, ...pzRim.art, ...pzLow.art, ...pzBig },
++    tex: [pzCap.n, pzUp.n, pzRim.n, pzLow.n, 'bqPzBig'] };
++  KIT.lend('でこぴん', 'golem', 'でこぴん', { map: KIT.PZ_MAP,
++    over: { art: KIT.pzHand, glow: (q) => msxEnv(q, -440, 460, 340, 250),
++      bqFrame: [1, 0.81],
++      rx: '-10 | 0 | 30 r.16 h1.02 l | 190 r.13 | 200 r.10 | 330 d.30 y.42 s.8 w1.06 l | 440 d.40 y0 s1.45 w1.2 h.8 i | 455 d.41 s1.5 | 560 d.46 y.34 s1.9 o | 680 d.50 y0 s2 w1.22 h.76 i | 760 d.51 y.07 s2 | 830 d.51 y0 s2 w1.08 h.92 | 1000 d.49 s2 | 1180 d0 s2',
++      cam: '-640 x0 d.5 | -380 x.02 d.49 | -40 x.04 d.48 | 190 x.02 d.5 | 320 x0 d.5 | 1200 x0 d.5',
++      bqNum: [0.37, 0.22], numV: [0.5, 0.905], bqSeat: 1150 } });
++  wrap('でこぴん', { ...rockArm, draw: (c, S, q) => {
++    const h = S.ah, reach = msxEz(msxPr(q, -600, 220)) * (1 - msxEz(msxPr(q, 420, 340)));
++    const p = mix(REST, [1.02, 0.4, 1], reach), start = pzHandAt(S, q, p);
++    const wind = q < 0 ? msxPr(q, -330, 280) : 0;
++    const back = q < -40 ? msxLp(0.05, 0.09, msxEz(msxPr(q, -380, 340))) : 0.09 * (1 - Math.pow(msxPr(q, -40, 40), 2.4));
++    const to = msxMix2(start, [S.tx - S.d * (S.tw * 0.26 + h * (0.15 + back)) + Math.sin(q / 8) * h * 0.014 * wind, S.G - S.th * 0.87], reach);
++    if (reach < 0.04) { pzArm(c, S, q, p); return; }
++    const z = h * (0.25 + 0.05 * msxPr(q, -110, 60));
++    bigArm(c, S, pzElbow(S, q, p), [to[0] - S.d * z * 0.24, to[1]], h * 0.215, 1);
++    pzArm(c, S, q, p, 1, 0);
++    if (q <= -150 || q >= 430) msxPic(c, 'bqPzFlicka', ...to, z, 1, -S.d * 0.1 * wind, S.d, 1);
++  } });
+   // 大でこぴん: 前腕を水平に前へ。手の絵(大きな手)は、この手の場所に重なる
+-  //   大きな手が出ている間は、前腕も手に合わせて太くする(同 r1223-812)。体は少し引いて、前腕が見えるように
+-  wrap('大でこぴん', { limbs: pzLimbs, art: { ...pzCap.art, ...pzUp.art, ...pzRim.art, ...pzLow.art, ...pzBig }, tex: [pzCap.n, pzUp.n, pzRim.n, pzLow.n, 'bqPzBig'], k: (k) => k.replace('-680 d-.06', '-680 d-.12').replace('-240 d-.08', '-240 d-.20').replace('-200 d-.06', '-200 d-.18').replace('-130 d.02', '-130 d-.10').replace('0 d-.05', '0 d-.17').replace('300 d-.02', '300 d-.12'),
++  //   大きな手が出ている間は、前腕も手に合わせて太くする(同 r1223-812)。仲間の反動を含めて、両側に余白を残す
++  wrap('大でこぴん', { ...rockArm,
++    over: { bqFrame: [0.9, 0.77],
++      rx: '-10 | 0 | 80 d.06 y.10 r.30 l | 300 d.26 y.36 s.7 l | 460 d.36 y0 s1.2 w1.12 h.84 l | 540 d.40 y.16 s1.6 l | 640 d.44 y0 s2 w1.12 h.84 l | 760 d.46 s2 | 1200 d0 s2',
++      cam: '-880 x0 d.5 | -200 x.02 d.37 | 0 x0 d.5 | 1250 x0 d.5', numV: [0.5, 0.905] }, k: (k) => k.replace('-680 d-.06', '-680 d.04').replace('-240 d-.08', '-240 d.04').replace('-200 d-.06', '-200 d.04').replace('-130 d.02', '-130 d.12').replace('0 d-.05', '0 d.09').replace('300 d-.02', '300 d.06'),
+     draw: (c, S, q) => { const k = track(q, [[-780, 0], [-600, 1], [240, 1], [700, 0]])[0], j = track(q, [[-200, 0], [-130, 1, 'o'], [240, 0]])[0], p = mix(REST, [-0.30, 1.56, 1], k); const g = msxEnv(q, -330, 420, 40, 90), z = S.ah * 0.44, h0 = [S.ax + S.d * (S.aw * 0.9 + S.ah * 0.10), S.G - S.ah * 0.50];
+       // 手の場所(元の振り付けと同じ道すじ)と、その手首
+       const at = q <= -600 ? h0 : q < 240 ? track(q, [[-600, ...h0], [-200, h0[0] - S.d * 6, h0[1] + 3], [-130, h0[0] + S.d * S.ah * 0.14, h0[1] - 4, 'o'], [240, ...h0]]) : msxMix2(h0, msxTip(S, q), msxEz(msxPr(q, 240, 460))), w = [at[0] - S.d * z * (q >= -200 ? 0.42 : 0.30), at[1] + z * 0.02];
+-      const p1 = [p[0] + 0.16 * j, p[1] - 0.12 * j, 1]; bigArm(c, S, pzElbow(S, q, p1), w, S.ah * 0.285, msxPr(g, 0, 0.35)); pzArm(c, S, q, p1, 1, 1 - msxPr(g, 0.35, 0.4)); } });
++      const p1 = [p[0] + 0.16 * j, p[1] - 0.12 * j, 1]; if (g < 0.5) { pzArm(c, S, q, p1); return; }
++      bigArm(c, S, pzElbow(S, q, p1), w, S.ah * 0.285, 1);
++      pzArm(c, S, q, p1, 1, 0); } });
+   // 岩の手のひら: サクセスと同じ形・同じ面を、体と同じ岩の肌で
+   const finger = (cx, w, y0, y1, k = 0) => { const at = (u) => [cx + k * u, y0 + (y1 - y0) * u], seg = (a, b, w0, w1, tip) => { const [xa, ya] = at(a), [xb, yb] = at(b), P = (x, y) => `${x.toFixed(1)} ${y.toFixed(1)}`, i = 0.5; return [[0, `M${P(xa - w0, ya)}L${P(xb - w1, yb)}L${P(xb - w1 * i, yb - tip)}L${P(xa - w0 * i, ya - 3)}Z`], [1, `M${P(xa - w0 * i, ya - 3)}L${P(xb - w1 * i, yb - tip)}L${P(xb + w1 * i, yb - tip)}L${P(xa + w0 * i, ya - 3)}Z`], [3, `M${P(xa + w0 * i, ya - 3)}L${P(xb + w1 * i, yb - tip)}L${P(xb + w1, yb)}L${P(xa + w0, ya)}Z`]]; }; return [...seg(0, 0.52, w, w * 0.96, 2), ...seg(0.55, 0.95, w * 0.92, w * 0.72, 7)]; };
+   const pzPalm = { bqPzPalm: KIT.pzPart(240, 280, 1.6 /* 掌打で大きく映るので、きめ細かく */, [[4, 'M72 280L66 226L176 226L170 280Z'], [3, 'M88 280L84 232L140 232L140 280Z'], ...finger(62, 19, 126, 34, -10), ...finger(101, 21, 120, 12, -3), ...finger(142, 21, 120, 16, 5), ...finger(181, 18, 128, 46, 13), [2, 'M44 150L8 116L4 88L22 78L42 96L62 134Z'], [0, 'M8 116L4 88L22 78L28 104Z'], [4, 'M42 176L60 134L44 150Z'], [0, 'M42 146L66 118L184 116L204 144L184 156L64 158Z'], [1, 'M64 158L184 156L172 214L78 216Z'], [0, 'M42 146L64 158L78 216L80 238L54 216Z'], [3, 'M204 144L184 156L172 214L164 238L190 214Z'], [4, 'M78 216L172 214L164 238L80 238Z'], [2, 'M124 157L184 156L172 214L128 215Z']]) };
+-  KIT.lend('ハエたたき', 'golem', 'ハエたたき', { map: { ...KIT.PZ_MAP, golemPalm: 'bqPzPalm' }, over: { art: { ...KIT.pzHand, ...pzPalm }, glow: (q) => 1.2 * msxEnv(q, -620, 700, 300, 300) } });
++  // 剛岩掌。共用の掌を岩の掌に替え、手首を追って肩とひじを回す。振り抜く時も顔とライフの帯を離す。
++  KIT.lend('大ビンタ', 'golem', '大ビンタ', { map: { ...KIT.PZ_MAP, golemPalm: 'bqPzPalm' },
++    over: { art: { ...KIT.pzHand, ...pzPalm }, glow: (q) => msxEnv(q, -470, 560, 320, 280),
++      bqFrame: [0.93, 0.65], thick: 0.72,
++      rx: '-10 | 0 | 110 d.12 y.10 v.5 r.16 l | 260 d.30 y.16 v1.5 r.12 l | 420 d.45 y0 v2.5 r.08 l | 640 d.52 v3 w1.05 h.94 o | 780 d.52 v3 r-.08 | 1130 d0 v3',
++      cam: '-700 x0 d.5 | -220 x.02 d.45 | 0 x.02 d.5 | 380 x0 d.5 | 1180 x0 d.5',
++      bqNum: [0.20, 0.24], numV: [0.5, 0.905] } });
++  wrap('大ビンタ', { ...rockArm,
++    // 縦は振りかぶる前に一歩入り、指先が右端を越えないようにする。横の踏み込みは元のまま。
++    wide: (k) => k,
++    k: (k) => k.replace('-560 d-.06', '-560 d.16').replace('-440 x.32', '-440 x.32 d.40').replace('-340 x.4', '-340 x.4 d.40').replace('-230 x.68', '-230 x.68 d.38').replace('-130 x.72', '-130 x.72 d.36'),
++    draw: (c, S, q) => {
++    const a = q < 0 ? Math.pow(msxPr(q, -170, 170), 1.9) * 0.62 : 0.62 + 0.38 * msxO3(msxPr(q, 0, 150));
++    const ph = msxLp(Math.PI * 1.05, -0.35, a), w = msxEz(msxPr(q, -640, 300)) * (1 - msxEz(msxPr(q, 480, 300)));
++    const p = mix(REST, track(q, [[-170, -0.68, -0.5, 1], [-40, 0.14, 0.2, 1], [110, 1.12, 0.4, 1]]), w);
++    const x = S.ax + S.pose(S.hit + q).x + S.d * (S.aw * 0.1 + Math.cos(ph) * S.ah * 0.72);
++    const y = S.G - S.th * 0.58 + (Math.sin(ph) * 0.16 - 0.04) * S.ah;
++    const palm = msxMix2(msxTip(S, q), [x, y], w);
++    if (w < 0.04) { pzArm(c, S, q, p); return; }
++    bigArm(c, S, pzElbow(S, q, p), palm, S.ah * 0.22, 1);
++    pzArm(c, S, q, p, 1, 0);
++    if (q < -170 || q > 440) {
++      const z = 1 + 0.45 * msxPr(q, -400, 300) * (1 - msxPr(q, 420, 260));
++      msxPic(c, 'bqPzPalm', ...palm, S.ah * 0.36 * z * (0.68 + 0.32 * msxEz(msxPr(q, -640, 300)) * (1 - msxEz(msxPr(q, 520, 260)))), 1, S.d * msxLp(-1.2, 0.9, msxPr(q, -170, 320)), S.d);
++    }
++  } });
++  KIT.lend('ハエたたき', 'golem', 'ハエたたき', { map: { ...KIT.PZ_MAP, golemPalm: 'bqPzPalm' }, over: { art: { ...KIT.pzHand, ...pzPalm }, bqFrame: [1, 0.79],
++      rx: '-10 | 0 w1.1 h.8 l | 45 w1.32 h.58 l | 420 w1.32 h.58 | 520 w1.26 h.67 | 600 w1.34 h.56 | 690 w1.25 h.68 | 780 w1.22 h.63 | 860 w.84 h1.22 y.26 o | 980 w1.14 h.84 y0 i | 1140 d0',
++      cam: '-680 x0 d.5 | -120 x0 d.5 y.1 | 0 x0 d.5 | 1150 x0 d.5', pull: (S) => [[-680, 0], [-420, S.ah * 1.58], [-90, S.ah * 1.58], [20, S.ah * 1.12], [540, S.ah * 1.12], [900, 0]], numV: [0.5, 0.905], glow: (q) => 1.2 * msxEnv(q, -620, 700, 300, 300) } });
+   pz('ハエたたき', (S, q) => { const up = [S.ax + S.d * S.ah * 0.16, S.G - S.ah * 1.24], dn = [S.tx, S.G - S.th * 0.14], u = msxI3(msxPr(q, -110, 110)), to = [msxLp(up[0], dn[0], msxO3(u)), msxLp(up[1], dn[1], u * u)], sh = S.pt(S.hit + q, (S.limb.o[0] - 0.5) * 2, 1 - S.limb.o[1]); const p = mix(REST, pzIk(S, q, msxMix2(sh, to, 0.9)), msxEz(msxPr(q, -600, 260))); return mix(p, REST, msxEz(msxPr(q, 440, 330))); }, [-110, 20]);
+
+   // 大岩のペザンテ「掌打」(社長 r1223-816「相手にでかい掌をぶつける」): 腰を落として腕を引く → 掌が大きくなりながら、まっすぐ前へ → ドンと当たって止まる → 掌の形の風で押す → 腕を戻す
+diff --git a/monster-hero/src/parts/39-beat-quest-bout.jsx b/monster-hero/src/parts/39-beat-quest-bout.jsx
+index 75916fc..f993f86 100644
+--- a/monster-hero/src/parts/39-beat-quest-bout.jsx
++++ b/monster-hero/src/parts/39-beat-quest-bout.jsx
+@@ -38,7 +38,7 @@ const beatQuestBoutSeName = (n) => { const i = n.indexOf('/'); return ((MSX_FX_M
+ const BEAT_QUEST_FOE_FROM = Object.freeze({ 'BqDrum/百雷の乱れ打ち': 'Tiger', 'BqBandMember/闇のカプリース': 'Kuromy', 'BqBandMember/黒弓の一閃': 'Zan', 'BqBandMember/不協和音': 'Suezo' });
+ // 技の名前が、ほかの敵と同じ時の、振り付けの名前
+ const BEAT_QUEST_FOE_SAME = Object.freeze({ 'BqStory6/コンビネーション': 'コンビネーション・泥棒' });
+-const BEAT_QUEST_FOE_OWN = new Set(['BqStory1/横綱ドラゴンパンチ', 'BqDrum/大太鼓の一打', 'BqStory10/掌打', 'BqBandMember/仮面のカノン', 'BqDrum/どんどこ連打', 'BqStory10/ぐるぐるアタック', 'BqStory1/横綱バックナックル', 'BqStory4/投げ飛ばし', 'BqStory5/ベロビンタ', 'BqStory6/泣きびっくりドクロ', 'BqStory10/大ハエタタキ', 'BqStory10/大でこぴん', 'BqStory2/親分大モッチ砲', 'BqStory6/ドクロビーム', 'BqStory1/どすこい瞬撃', 'BqStory3/コンビネーション', 'BqStory6/コンビネーション', 'BqStory9/広場のワンツー', 'BqStory2/超ガッチョ', 'BqStory4/サンダー', 'BqStory4/メガレイ', 'BqStory4/ギガレイ', 'BqStory4/ギガライトニング', 'BqStory4/アストラルレイ', 'BqStory4/ギガサンダー', 'BqStory4/ビッグバン', 'BqStory4/コズミックバン', 'BqStory9/自慢の雷撃コンボ', 'BqStory9/超雷撃', 'BqStory9/広場の落雷共鳴', 'BqDrum/百雷の乱れ打ち', 'BqStory5/クロノキネシス', 'BqStory9/祭りのブリザード', 'BqStory4/なげキッス', 'BqBandMember/闇のカプリース', 'BqBandMember/黒弓の一閃', 'BqStory5/歌う', 'BqStory6/帳面RSF', 'BqStory6/運命のコイン', 'BqStory3/ばちデスブルーム', 'BqStory2/草原もっちゃん', 'BqStory2/大あばれもっさま', 'BqStory2/花冠もっさまん', 'BqStory2/親分超ローリン', 'BqBandMember/不協和音', 'BqStory5/かみつき', 'BqStory5/なめる', 'BqStory10/ハエたたき', 'BqStory10/竜巻アタック', 'BqStory1/横綱回し蹴り', 'BqStory3/乱れ咲き', 'BqStory3/夜道の連続つっつき', 'BqStory3/道草花吹雪', 'BqStory3/村はずれ捕食', 'BqStory4/ヒールレイド', 'BqStory4/ファイトクラウド', 'BqStory6/帳面連続カード', 'BqStory1/腹鼓大砲屁', 'BqStory2/草原の超モッチ砲', 'BqStory2/親分ローリンモッチ', 'BqStory2/草原のぺろりん', 'BqStory4/バン', 'BqStory4/ライトニング', 'BqStory4/レイ', 'BqStory9/祭りの終狼咆哮', 'BqStory10/でこぴん']);
++const BEAT_QUEST_FOE_OWN = new Set(['BqStory1/横綱ドラゴンパンチ', 'BqDrum/大太鼓の一打', 'BqStory10/掌打', 'BqBandMember/仮面のカノン', 'BqDrum/どんどこ連打', 'BqStory10/ぐるぐるアタック', 'BqStory1/横綱バックナックル', 'BqStory4/投げ飛ばし', 'BqStory5/ベロビンタ', 'BqStory6/泣きびっくりドクロ', 'BqStory10/大ハエタタキ', 'BqStory10/大でこぴん', 'BqStory2/親分大モッチ砲', 'BqStory6/ドクロビーム', 'BqStory1/どすこい瞬撃', 'BqStory3/コンビネーション', 'BqStory6/コンビネーション', 'BqStory9/広場のワンツー', 'BqStory2/超ガッチョ', 'BqStory4/サンダー', 'BqStory4/メガレイ', 'BqStory4/ギガレイ', 'BqStory4/ギガライトニング', 'BqStory4/アストラルレイ', 'BqStory4/ギガサンダー', 'BqStory4/ビッグバン', 'BqStory4/コズミックバン', 'BqStory9/自慢の雷撃コンボ', 'BqStory9/超雷撃', 'BqStory9/広場の落雷共鳴', 'BqDrum/百雷の乱れ打ち', 'BqStory5/クロノキネシス', 'BqStory9/祭りのブリザード', 'BqStory4/なげキッス', 'BqBandMember/闇のカプリース', 'BqBandMember/黒弓の一閃', 'BqStory5/歌う', 'BqStory6/帳面RSF', 'BqStory6/運命のコイン', 'BqStory3/ばちデスブルーム', 'BqStory2/草原もっちゃん', 'BqStory2/大あばれもっさま', 'BqStory2/花冠もっさまん', 'BqStory2/親分超ローリン', 'BqBandMember/不協和音', 'BqStory5/かみつき', 'BqStory5/なめる', 'BqStory10/ハエたたき', 'BqStory10/竜巻アタック', 'BqStory1/横綱回し蹴り', 'BqStory3/乱れ咲き', 'BqStory3/夜道の連続つっつき', 'BqStory3/道草花吹雪', 'BqStory3/村はずれ捕食', 'BqStory4/ヒールレイド', 'BqStory4/ファイトクラウド', 'BqStory6/帳面連続カード', 'BqStory1/腹鼓大砲屁', 'BqStory2/草原の超モッチ砲', 'BqStory2/親分ローリンモッチ', 'BqStory2/草原のぺろりん', 'BqStory4/バン', 'BqStory4/ライトニング', 'BqStory4/レイ', 'BqStory9/祭りの終狼咆哮', 'BqStory10/でこぴん', 'BqStory10/大ビンタ']);
+ // 戦いで本当に出る技。物語の敵は、専用の技(黒弓の一閃など)に置きかわる(beatQuestFoeTechNow と同じ引き方)
+ const beatQuestShownTech = (b, m, id) => { const L = m === b.foe ? beatQuestStoryFoeOriginals(b.bossId, m.sp, m.kind) : null; return (L && L.find((t) => t.chartId === id)) || beatQuestTechById(m.sp, id, m); };
+ // 強い炎・当たりなどの焼いた絵(39-beat-quest-power-sheets.jsx)を先に読む。大きい元の画像は持ち続けず、使うコマだけを小さく写しておく
+@@ -130,6 +130,14 @@ const beatQuestBoutGeo = (sp, colors, src) => {
+ };
+ const beatQuestBoutGeos = (x) => { const c = (m) => beatQuestBoutGeo(m.sp, Array.isArray(m.colors) && m.colors.some(Boolean) ? m.colors : null, ''), M = (x.mates || []).map(c), A = c(x.me), B = beatQuestBoutGeo(x.foe.sp, null, x.foeSrc), L = [A, B, ...M]; return { A, B, M, team: !!(x.aura && x.aura.team), ok: L.every((v) => v.ok), job: Promise.all(L.map((v) => v.job)) }; };
+ // 立ち位置: 左に味方・右に敵。敵は体の差を縮めつつ、少し大きく。横幅に収める
++// 大きく振りかぶる敵の技だけ両端に余白を残す。待ち絵・舞台・当たりの数字で同じ配置を使う。
++const beatQuestBoutFramed = (W, H, g, row, boss) => {
++  const P = beatQuestBoutPlace(W, H, g, !!(row.far || row.beam), boss);
++  if (!row.bqFrame) return P;
++  const z = row.bqFrame[W > H ? 0 : 1], x = (v) => W / 2 + (v - W / 2) * z;
++  return { ...P, A: x(P.A), B: x(P.B), hA: P.hA * z, hB: P.hB * z,
++    all: P.all && P.all.map((v) => ({ ...v, x: x(v.x), h: v.h * z, y: v.y * z })) };
++};
+ const beatQuestBoutPlace = (W, H, g, far, boss) => {
+   if (g.team) return beatQuestAuraPlace(W, H, g, boss);
+   if (g.M && g.M.length) return beatQuestBoutPlaceAll(W, H, g, boss);
+@@ -204,7 +212,7 @@ const BEAT_QUEST_BOUT = (() => {
+       const l = L = { key, canvas: document.createElement('canvas'), ready: false, dead: false, eng: null, bad: false };
+       (async () => {
+         const g = beatQuestBoutGeos(x); await Promise.all([g.job, beatQuestBoutLoad([x.sp, x.name]), x.ally ? null : beatQuestFoesLoad(), x.ally ? null : beatQuestFoeHitLoad()]); if (l.dead) return; if (!g.A.ok || !g.B.ok || (!msxFxMoveOf(x.sp, x.name) && !msxFxRowOf(x.name))) { l.bad = true; return; } if (!x.ally && !x.mates.length && msxFxMoveOf(x.sp, `${x.name}・1体`)) x.name += '・1体'; if (!x.ally && W > H && msxFxMoveOf(x.sp, `${x.name}・横`)) x.name += '・横'; // 1体ずつ順に当てる技を、1体で受ける時の振り付け / 横画面だけの振り付け
+-        const mv = msxFxMoveOf(x.sp, x.name), row = mv || msxFxRowFor(x.name, 'power', 1), rig = row.run ? await beatQuestRunPics(x.me, row.poses, beatQuestBoutArm(x, x.me, true, row)) : row.prep ? await row.prep(x.me) : true /* prep … その技のために焼く体の部品など(振り付けのファイルに書く) */, side = x.ally ? 'A' : 'B', P = beatQuestBoutPlace(W, H, g, !!(row.far || row.beam), x.foe.kind === 'boss'); if (l.dead) return; if (!rig) { l.bad = true; return; } // 走る体が焼けない時は、今までの場面で出す
++        const mv = msxFxMoveOf(x.sp, x.name), row = mv || msxFxRowFor(x.name, 'power', 1), rig = row.run ? await beatQuestRunPics(x.me, row.poses, beatQuestBoutArm(x, x.me, true, row)) : row.prep ? await row.prep(x.me) : true /* prep … その技のために焼く体の部品など(振り付けのファイルに書く) */, side = x.ally ? 'A' : 'B', P = beatQuestBoutFramed(W, H, g, row, x.foe.kind === 'boss'); if (l.dead) return; if (!rig) { l.bad = true; return; } // 走る体が焼けない時は、今までの場面で出す
+         if (MSX_FX_GUARD.bq) MSX_FX_GUARD.bq.own = !!row.ink; if (P.all && row.mate) for (const z of P.all) z.at = beatQuestBoutRealMs(row, row.mate[Number(z.id.slice(1)) - 1] || 0, beatQuestBoutAfter(x, row, null) + 60, !!x.guard); BEAT_QUEST_BOUT_MATES.list = (P.all || []).slice().sort((a, b) => (a.id < b.id ? -1 : 1)).map((z) => [z.x, P.G + z.y, z.h]);
+         const art = x.ally ? null : (beatQuestFoeStageOf(x.foe) || {}).art, o = msxFxStageOpt() || { light: true, shake: 0 }, div = document.createElement('div'), team = (...m) => ({ members: m }), pal = (m, i) => ({ species: m.sp, colors: m.colors, plain: !x.ally || i !== undefined || (x.name.startsWith('bq:') && !row.limb) /* 振り付けが自分で体を描く技は、舞台の手足を使わない */, arm: beatQuestBoutArm(x, m, i === undefined, row) }) /* plain = 腕の切り出しを作らない。技を出さない子には要らず、作ると絵の面(2048角)がいっぱいになって、技の絵が置けなくなる */, armed9 = !!beatQuestBoutArm(x, x.me, true, row), lag9 = (!armed9 && row.lagBare) || beatQuestBoutLag(x, row) /* 武器の表示が切の時は、素の技の長さに合わせる */, layer = x.aura ? beatQuestAuraOf(x.aura.ids, beatQuestFxLen() === 'short' || !!row.brief, x.risen, row.hue, lag9, row.trail && !armed9 ? row.trail : null) : null, move = [[{ name: x.name, kind: 'power' }]]; if (layer && typeof Audio_ === 'object' && Audio_) layer.se.forEach(([, f]) => Audio_.preloadSE(f)); if (layer && layer.tex.some((k) => /^aqSh/.test(k))) { await BEAT_QUEST_AURA_SHIELD.load(); if (l.dead) return; } /* 盾の絵 */ // 武器の技の効果の音は、出ると決まったこの場面の分だけ、組み立てる間に読む
+         const eng = l.eng = msxFxEngine(l.canvas, div, div, { ...o, w: W, h: H, place: P, guard: x.guard == null ? null : { k: 'bq', lv: x.guard }, num: false, venue: '', layer, frames: [{ d: 1 }], teams: { A: team(pal(x.me), ...x.mates.map((m, i) => pal(m, i))), B: team({ species: x.ally ? x.foe.sp : x.sp, src: x.foeSrc, glow: art && art.glow, cuts: x.ally ? null : row.cut, limbs: x.ally ? null : row.limbs, plain: x.plain || x.ally }) }, log: [{ [side === 'A' ? 'aMoves' : 'bMoves']: move }],
+@@ -278,7 +286,7 @@ const BeatQuestBoutStill = ({ b }) => {
+   const [, tick] = React.useState(0), ref = React.useRef(null), [box, setBox] = React.useState(null), x = BEAT_QUEST_BOUT.of(b), g = x && beatQuestBoutGeos(x), ok = !!g && g.ok;
+   React.useLayoutEffect(() => { const e = ref.current; if (e) { setBox([e.offsetWidth, e.offsetHeight]); BEAT_QUEST_BOUT.open(b, e.offsetWidth, e.offsetHeight); } }, []);
+   React.useEffect(() => { if (ok || !g) return undefined; let on = true; g.job.then(() => on && tick((v) => v + 1)); return () => { on = false; }; }, [ok]);
+-  const row = x && (msxFxMoveOf(x.sp, x.name) || msxFxRowFor(x.name, 'power', 1)), P = ok && box ? beatQuestBoutPlace(box[0], box[1], g, !!(row.far || row.beam), x.foe.kind === 'boss') : null;
++  const row = x && (msxFxMoveOf(x.sp, x.name) || msxFxRowFor(x.name, 'power', 1)), P = ok && box ? beatQuestBoutFramed(box[0], box[1], g, row, x.foe.kind === 'boss') : null;
+   const held = {}, armOf = (k) => { const m = k === 'B' ? null : k === 'A' ? x.me : x.mates[Number(k.slice(1)) - 1], a = m && beatQuestBoutArm(x, m, k === 'A', row), v = a && BEAT_QUEST_WIELD.still(a, (k === 'A' ? g.A : g.M[Number(k.slice(1)) - 1]).box, () => tick((n) => n + 1), (k === 'A' ? g.A : g.M[Number(k.slice(1)) - 1]).src); if (v && v.url) held[k] = v; return v && v.url ? <u className="arm"><img src={v.url} alt="" draggable={false} style={{ left: `${v.x * 100}%`, top: `${v.y * 100}%`, width: `${v.w * 100}%`, height: `${v.h * 100}%` }} /></u> : null; };
+   const one = (k, v = g[k], h = P[`h${k}`], x0 = P[k], y = 0, side = k) => { const w = h * v.w / v.h, [l, t, r, d] = v.box, iw = w / (r - l), ih = h / (d - t), arm9 = armOf(k); return <i key={k} className={`fig ${side}`} style={{ left: x0 - w / 2, top: P.G + y - h, width: w, height: h }}><s style={{ width: w * 0.8 }} /><u><img src={(held[k] && held[k].body) || v.src} alt="" draggable={false} style={{ left: -l * iw, top: -t * ih, width: iw, height: ih }} /></u>{arm9}</i>; };
+   const pct = (v, max) => `${Math.max(0, Math.min(100, (v / Math.max(1, max)) * 100))}%`, last = b.log[b.log.length - 1], nm = x && (x.ally ? x.me.name || beatQuestMonName(x.me.sp) : beatQuestFoeNameWrap(b.foe.name));
