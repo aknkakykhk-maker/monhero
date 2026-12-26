@@ -9,7 +9,7 @@ GitHub Pages の公開物は1GBまで(このとき 1,048MB)。音楽と効果音
 | --- | --- |
 | 置き場 | 公開バケット `game-assets` の `v1/<中身の sha256 の先頭12桁>.mp3`。読むのは誰でも・書くのはサーバーの鍵だけ |
 | 写す側 | Edge Function `asset-sync`(`supabase/functions/asset-sync/`)。音源はこのリポジトリの main の `monster-hero/` だけから読む。一覧 `asset-manifest.json` はビルドで作る物で git に無いので、公開先のゲームから読む。一覧の印・大きさと合った物だけを置く(公開が main より遅れている間の食い違いは飛ばし、次に呼んだときに置く) |
-| 読む側 | `13-asset-source.jsx` の `MH_ASSET_NET`。音を取る口は `14-audio.jsx` の `fetchAudioBytes` と `25-asset-cache.jsx` の `fetchFile` の2つだけ |
+| 読む側 | `13-asset-source.jsx` の `MH_ASSET_NET`。曲を丸ごと取る口は `14-audio.jsx` の `fetchAudioBytes` と `25-asset-cache.jsx` の `fetchFile` の2つ。**ほかに、曲の一部だけを取る `14-audio.jsx` の `fetchAudioPart`(ビートクエスト)は、まだ GitHub Pages からじかに読む**(段階3の前に直す) |
 | 見張り | 表 `game_asset_reads`(1日の数と量)・`game_asset_state`(止め札と上限)・関数 `game_asset_report` |
 | SQL | `docs/sql/game-assets/`(00 古い名前の片づけ・01 置き場と見張り・02 定期に写す・03 直近1時間の本当の読み出し・99 戻し方) |
 | 検査 | `node tools/boot/asset-storage-check.js` |
@@ -23,7 +23,11 @@ GitHub Pages の公開物は1GBまで(このとき 1,048MB)。音楽と効果音
 
 ## どこから読むか(1か所)
 
-`13-asset-source.jsx` の `MH_ASSET_SOURCE.mode`: `pages`(今までどおり) / `trial`(試しの1曲だけ) / `supabase`(全部)
+`13-asset-source.jsx` の `MH_ASSET_SOURCE.mode`: `pages`(今までどおり) / `trial`(試しの1曲だけ) / `supabase`(全曲)
+
+**置き場から読むのは、曲と環境音だけ(169本・約488MB)。効果音・声・ジングル(`se-`・`voice-`・`jingle-`)は、いつも GitHub Pages から読む**(2026-12-26)。
+小さくて数が多く(約800本・約19MB)、鳴らす直前に読む物もある。モンサクの試合の音(`se-mb-`)と公開前のビートクエストの音(`se-bq-`)は
+`asset-manifest.json` に載せていないので、置き場にも無い。聞きに行くと1音ごとに断られて遅れ、だめだった数も増える。写す側は今までどおり一覧の音源を全部写す(使わない分があってもよい)。
 
 端末にためた物を探すのは2秒まで(`cacheMs`)。端末の置き場が返事をしない時は、今までの道(`sw.js`)へ回す。
 `sw.js` の側も同時に止まる端末では、約20秒で諦めて鳴らない(`pages` の時も同じ。この仕組みで新しくできた穴ではない)。
@@ -69,7 +73,7 @@ select count(*) as plays, count(distinct device_key) as devices, count(distinct 
 
 ## 段階
 
-いま(2026-12-24): 写しは478本・494.5MB すべて済み。サーバーが線で「止める」と返すのも本番で確かめた。読み先は試しの1曲(`trial`)から始める。
+いま(2026-12-26): 写しは済み、毎時17分の写し(SQL 02)も動いている。読み先は全曲(`supabase`・段階2)。GitHub Pages にも残しているので、公開物はまだ減らない。
 
 1. **試し** — SQL 00(本番に古い名前 `game-audio` の版があるときだけ。中身が1つでもあれば何も消さずに止まる。`01` とは分けて、1回でまとめて流す)→ SQL 01 → `asset-sync` を配る → `select public.asset_sync_call('trial');` → `'check'` で外からの見え方を確かめる → `mode: 'trial'` で公開
    - 線の確かめ(1曲の試しのあいだに): `update public.game_asset_state set limit_gb = 0;` → 端末にためていない状態で試しの曲を遊ぶと Pages から鳴り、
@@ -77,7 +81,9 @@ select count(*) as plays, count(distinct device_key) as devices, count(distinct 
 2. **全曲** — `select public.asset_sync_call('all');` を残り0になるまで(約17回)→ SQL 02(1時間ごと)→ `mode: 'supabase'` で公開。GitHub Pages にも残す
 3. **Pages から外す** — 数日の記録を見て、**社長に聞いてから**。リポジトリの元の音源は消さない。始める前に決めること:
    - 戻り先が無くなるので、見張りの「止める」は音が鳴らなくなる意味に変わる。誰でも呼べる口の返事では止めず、窓口への知らせだけにする
-   - 新曲は、置き場に写し終わってからゲームに出る順番にする
+   - 新曲は、置き場に写し終わってからゲームに出る順番にする(いまは公開のあと、次の毎時17分に写る。それまでは GitHub Pages から鳴る)
+   - 曲の一部だけを取る `fetchAudioPart` も置き場から読めるようにする(いまのまま外すと、ビートクエストの曲が鳴らない)
+   - 効果音・声・ジングルは外さない
    - iPhone などで一覧(`asset-manifest.json`)の音源の行は残す(消すと、端末にためた物が掃除される)
 
 返事の見方: `select status_code, content from net._http_response order by created desc limit 1;`
@@ -95,8 +101,9 @@ select count(*) as plays, count(distinct device_key) as devices, count(distinct 
 4. それでもゲームを通さない直接の読み出しが続く時だけ、置き場の物を Storage の API から消す(公式資料では、控えは最大60秒で消える。**まだ本番で確かめていない**)。
    消すのは写した側だけで、リポジトリの元の音源と GitHub Pages には触らない。戻すときは `asset_sync_call('all')`
 
-## iPhone で試してもらうこと(段階1のあと・試しの曲は「Monster Hero」)
+## iPhone で試してもらうこと
 
-1. モンヒロビートで「Monster Hero」を遊ぶ。始まるまでの待ちと、音と判定がいつもどおりかを見る
+1. モンヒロビートで、まだ遊んでいない曲を遊ぶ(段階1では「Monster Hero」)。始まるまでの待ちと、音と判定がいつもどおりかを見る
 2. ゲームを閉じ、機内モードにして開き直し、同じ曲を遊ぶ。同じように鳴ればよい(端末にたまっている)
-3. 機内モードを戻し、別の曲も1曲遊ぶ
+3. 機内モードを戻し、長い曲も1曲遊ぶ
+4. ホームとバトルを行き来して、曲がいつもどおり替わるかを見る
