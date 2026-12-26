@@ -228,7 +228,9 @@ ${RF_H} [data-rfc-window]>div:first-child>div:last-child>:first-child{align-self
 ${RF_H} [data-rfc-window] h3{font-size:19px;color:#fff3cf;${RF_CARVE}}
 /* 窓が最大幅384pxに届かない時は「閉じる」の下に名前の幅を確保する。編集の鉛筆も同じ行 */
 @media(max-width:415px){
-${RF_H} [data-rfc-window]>div:first-child>div:last-child>:first-child>div>:first-child{max-width:100%;margin-top:34px}
+/* 名前を下げて増えた高さは、見出しの行のすき間で返す(下の中身を見る欄を縮めない) */
+${RF_H} [data-rfc-window]>div:first-child{row-gap:4px}
+${RF_H} [data-rfc-window]>div:first-child>div:last-child>:first-child>div>:first-child{max-width:100%;margin-top:34px;margin-bottom:2px}
 ${RF_H} [data-rfc-window]>div:first-child h3{font-size:16px;padding-right:0}
 }
 @media(max-width:389px){${RF_H} [data-rfc-window]>div:first-child h3{font-size:13px}}
