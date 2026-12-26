@@ -1551,6 +1551,13 @@ const beatQuestTrainLevels = (p, spot) => {
   if (!beatQuestTrainOpen(p, spot)) return [];
   return Array.from({ length: spot.hi - spot.lo + 1 }, (_, i) => spot.lo + i);
 };
+// 修行で勝てなかった時の案内。その場所のいちばん低い Lv を選んでいた時は「下げる」を勧めない(もっと低い Lv のある場所があれば、そちらを案内する)
+const beatQuestTrainLossHint = (spot, lv, noGear) => {
+  const lower = !spot || !(lv <= spot.lo), other = !lower && Object.values(BEAT_QUEST_TRAIN_SPOTS).some((l) => l.some((x) => x.lo < spot.lo && x.after <= spot.after));
+  const down = lower ? '修行の Lv を下げ' : other ? 'Lv の低い修行の場へ変え' : '';
+  if (noGear) return down ? `${down}てから、|もう一度` : 'もう一度戦ってみよう';
+  return down ? `${down}るか、|装備を見直してから、|もう一度` : '装備を見直してから、もう一度'; // | … 狭い画面で折り返してよい所(beatQuestUnlockText)
+};
 // 推奨Lvの物差し。実装されている最終話を超えた分だけ、章末から緩やかに伸ばす。
 const beatQuestTrainLord = (spot, lv) => {
   // 第1・2章の基準は従来どおり20話まで。新しい章が増えても前の章の主の強さを変えない。
@@ -3978,7 +3985,7 @@ const BeatQuestRunResult = ({ st, story, firstMode, onMap, onGear }) => {
   const lossHint = noTrainingYet
     ? (pending.length ? '戦利品を確認してから、もう一度' : onGear && !noGear ? '装備を見直してから、もう一度' : 'もう一度戦ってみよう')
     : earlyBossGearHint ? '拾った防具やお守りは、|装備の空いている枠に|付けられます。|かけらがあれば|武器も強化できます。'
-    : kind === 'train' ? (noGear ? '修行の Lv を下げてから、もう一度' : '修行の Lv を下げるか、装備を見直してから、もう一度')
+    : kind === 'train' ? beatQuestTrainLossHint(spot, run.trainLv, noGear)
       : noGear ? '修行の場で Lv を上げてから、もう一度' : '修行の場で Lv を上げるか、|装備を見直してから、|もう一度';
   // 舞台と経験値の欄は、このクエストを戦った3体のまま出す(「パーティに入れてみる」で入れ替えても変えない)
   //   3体そろうまでは、相棒と仲間になった子だけ(戦いに出た隊・beatQuestFieldParty)。戦利品の見比べも同じ隊で出す
@@ -4150,7 +4157,7 @@ const BeatQuestRunResult = ({ st, story, firstMode, onMap, onGear }) => {
         {!won && onGear && !beatQuestNoGear() && !pending.length ? <PlateButton thin data-beat-quest-result-gear onClick={() => close(onGear)}>装備</PlateButton> : null}
         {!pending.length && kind === 'story' && !beatQuestStoryEndingFirst(b) ? <PlateButton thin data-beat-quest-story-retry onClick={() => { void retry(); }}>もう一度戦う</PlateButton> : null}
         {retryFail ? <small role="status">もう一度始められませんでした</small> : null}
-        {!pending.length && spot && run.trainLv ? <PlateButton thin data-beat-quest-train-again disabled={!trainLeft && !st.farm.ticket} onClick={() => { void beatQuestTrainBegin(spot, b.tier, run.trainLv, run.trainFocus, run.seed); }}>{!trainLeft && st.farm.ticket ? `チケットでもう一度（×${st.farm.ticket}）` : `もう一度（残り${trainLeft}回）`}</PlateButton> : null}
+        {!pending.length && spot && run.trainLv ? <PlateButton thin data-beat-quest-train-again disabled={!trainLeft && !st.farm.ticket} onClick={() => { void beatQuestTrainBegin(spot, b.tier, run.trainLv, run.trainFocus, run.seed); }}>{!trainLeft && st.farm.ticket ? (wide ? `チケットでもう一度（×${st.farm.ticket}）` : <>もう一度<small>チケット×{st.farm.ticket}</small></>) : wide ? `もう一度（残り${trainLeft}回）` : <>もう一度<small>残り{trainLeft}回</small></>}</PlateButton> : null}
         {!pending.length ? (won
           ? <PlateButton data-beat-quest-close onClick={() => close(fromMap ? onMap : null)}>{fromMap ? '地図へ ▶' : '戻る ▶'}</PlateButton>
           : <PlateButton data-beat-quest-close onClick={() => close(onMap)}>{noTrainingYet ? (firstMode ? '戻る ▶' : '地図へ ▶') : '修行の場へ ▶'}</PlateButton>) : null}
@@ -4244,6 +4251,7 @@ const BEAT_QUEST_RESULT_CSS = `
 .mhbq-result .flip .face em{font-style:normal;font-size:10px;line-height:1.15;font-weight:900;color:var(--bqr-muted)}
 .mhbq-result .flip:not(:disabled):active .in{transform:translateY(2px)}
 .mhbq-result .next>span{white-space:nowrap}
+.mhbq-result [data-beat-quest-train-again] small{display:block;margin-top:2px;font-size:12px;line-height:1.2;font-weight:700} /* 縦は3つ並んで狭いので、残りの数を2行目に出す */
 @media(max-width:345px){html .mhbq-result .mhbq-ft .mhg-plate[data-beat-quest-close]{padding-inline:4px;font-size:13px;white-space:nowrap}}
 .mhbq-result .next{order:6;margin:0;padding:5px 9px;border-image:url('images/ui/beat-quest-battle/battle-foe-note.png') 24 fill / 9px / 0 stretch;background:#e1cda1;font-size:11px;line-height:1.3;font-weight:800;text-align:center}
 .mhbq-result .mhbq-ft{flex:none;position:relative;padding-top:4px;padding-bottom:calc(5px + var(--mh-sa-bottom,0px));padding-inline:max(8px,var(--mh-sa-left,0px)) max(8px,var(--mh-sa-right,0px));background:#3e2c1d}
