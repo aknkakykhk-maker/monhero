@@ -31,6 +31,7 @@ function MasuOfferingScreen({
   const [error, setError] = useState('');
   const [done, setDone] = useState(null);
   const [fx, setFx] = useState(null);
+  const countGuard = useCountGuard();
   const selected = masuMons.find(m=>String(m.id)===String(selectedId)) || null;
 
   const resetInputs = () => { setMode('diamonds'); setDiamondText(''); setLevels(1); setTimes(1); setError(''); setDone(null); setConfirmOpen(false); };
@@ -38,17 +39,17 @@ function MasuOfferingScreen({
 
   // 上限まで頼んだときの見積もり(MAXの値になる)。入力のたびに数え直す必要はないので個体と所持が変わったときだけ
   const limits = useMemo(()=>{
-    if (!selected) return { maxLevels:0, maxTimes:0, maxDiamonds:0 };
+    if (!selected) return { maxLevels:0, maxTimes:0, maxDiamonds:0, levelStop:'none' };
     const common = { masu:selected, gold, ownedItems, lockedIds, autoBreakthrough:autoBreak };
     const lv = buildMasuOffering({ ...common, mode:'levels', amount:SOUL_RANK_LEVEL_CAP });
     const rt = buildMasuOffering({ ...common, mode:'reincarnate', amount:OFFERING_MAX_REINCARNATIONS });
-    return { maxLevels:Math.max(0, lv.toLevel-lv.fromLevel), maxTimes:rt.reincarnations, maxDiamonds:donationDiamondValue(gold) };
+    return { maxLevels:Math.max(0, lv.toLevel-lv.fromLevel), maxTimes:rt.reincarnations, maxDiamonds:donationDiamondValue(gold), levelStop:lv.stopReason };
   }, [selected, gold, ownedItems, lockedIds, autoBreak]);
 
   // 打った文字から数を読む。全角数字は半角へ、小数点から先は切り捨て、桁区切りのカンマ・マイナス・ほかの文字は無視(2026-11-07)
   const diamondDigits = String(diamondText).replace(/[０-９]/g,c=>String.fromCharCode(c.charCodeAt(0)-0xFEE0)).split(/[.．。]/)[0].replace(/[^0-9]/g,'');
   const diamondAmount = Math.min(limits.maxDiamonds, Math.max(0, parseInt(diamondDigits,10) || 0));
-  const amount = mode==='diamonds' ? diamondAmount : mode==='levels' ? Math.min(levels, Math.max(1, limits.maxLevels)) : Math.min(times, Math.max(1, limits.maxTimes));
+  const amount = mode==='diamonds' ? diamondAmount : mode==='levels' ? Math.min(levels, limits.maxLevels) : Math.min(times, limits.maxTimes);
   const plan = useMemo(()=>selected ? buildMasuOffering({ masu:selected, gold, ownedItems, lockedIds, mode, amount, autoBreakthrough:autoBreak }) : null,
     [selected, gold, ownedItems, lockedIds, mode, amount, autoBreak]);
 
@@ -68,6 +69,9 @@ function MasuOfferingScreen({
   const needsConfirm = !!plan && (plan.breakthroughs>0 || plan.reincarnations>0);
   // 「転生」を頼んだのに1回も転生できないとき、途中までの経験値だけにダイヤを使い切らないよう、押せなくする
   const cannotReincarnate = mode==='reincarnate' && !!plan && plan.reincarnations<=0;
+  // 「レベル指定」で1つも上げられないとき。前は「+1 → Lv.2」と「MAX（+0レベル）」が並んでいた(2026-12-26)
+  const cannotLevel = mode==='levels' && !!selected && limits.maxLevels<=0;
+  const cannotLevelText = ({ funds:'ダイヤが足りないため、レベルを上げられません', psyche:'虹のプシュケーが足りないため、レベルを上げられません', cap:'レベル上限に届いているため、レベルを上げられません（「上限に届いたら限界突破も続ける」を入れると進めます）' })[limits.levelStop] || 'これ以上はレベルを上げられません';
 
   if (!selected) {
     const entries = sortMonsterEntries(buildUnifiedMonsterEntries([],masuMons,monsterRosterIds)).filter(e=>e.type==='masu'&&monsterEntryMatchesDisplayFlags(e,monsterDisplayFlags)&&monsterEntryMatchesLineage(e));
@@ -112,7 +116,7 @@ function MasuOfferingScreen({
       </div>}
 
       <div className="grid grid-cols-3 gap-1.5" role="tablist">
-        {OFFERING_MODES.map(key=><button key={key} role="tab" aria-selected={mode===key} onClick={()=>{setMode(key);setError('');}} className={`min-h-[44px] rounded-xl text-xs font-black active:scale-95 ${mode===key?'bg-violet-600 text-white':'bg-slate-900 border border-slate-700 text-slate-300'}`}>{OFFERING_TAB_LABELS[key]}</button>)}
+        {OFFERING_MODES.map(key=><button key={key} role="tab" aria-selected={mode===key} onClick={()=>{setMode(key);setError('');countGuard.onShort(false);}} className={`min-h-[44px] rounded-xl text-xs font-black active:scale-95 ${mode===key?'bg-violet-600 text-white':'bg-slate-900 border border-slate-700 text-slate-300'}`}>{OFFERING_TAB_LABELS[key]}</button>)}
       </div>
 
       <div className="mh-panel rounded-2xl border border-white/10 bg-slate-900/70 p-3 space-y-2">
@@ -120,13 +124,14 @@ function MasuOfferingScreen({
           <div className="text-[11px] font-black text-slate-300">使うダイヤ（自由に入力できます）</div>
           <input type="text" inputMode="numeric" pattern="[0-9]*" enterKeyHint="done" autoComplete="off" data-offering-diamond-input aria-label="お布施に使うダイヤ" value={diamondText===''?'':diamondAmount.toLocaleString()} placeholder="0" onChange={e=>setDiamondText(e.target.value)} className="w-full min-h-[48px] rounded-xl border border-slate-600 bg-black/50 p-3 text-right font-mono text-lg font-black text-white outline-none focus:border-violet-300"/>
           {/* 320 幅で「+100,000」が枠の端まで届いていた(2026-10-27 ダメダシの見回り)。狭い幅だけ、字を少し小さく・横の余白を詰める */}
-          <div className="grid grid-cols-4 gap-1.5">{OFFERING_DIAMOND_STEPS.map(step=><button key={step} className={`${stepBtn} whitespace-nowrap px-1 max-[359px]:text-[11px] max-[359px]:tracking-tight`} onClick={()=>setDiamondText(String(Math.min(limits.maxDiamonds, diamondAmount+step)))}>+{fmt(step)}</button>)}</div>
+          <div className="grid grid-cols-4 gap-1.5">{OFFERING_DIAMOND_STEPS.map(step=><button key={step} className={`${stepBtn} whitespace-nowrap px-1 max-[359px]:text-[11px] max-[359px]:tracking-tight`} disabled={diamondAmount>=limits.maxDiamonds} onClick={()=>setDiamondText(String(Math.min(limits.maxDiamonds, diamondAmount+step)))}>+{fmt(step)}</button>)}</div>
           <div className="grid grid-cols-2 gap-1.5"><button className={stepBtn} onClick={()=>setDiamondText('')}>クリア</button><button className={stepBtn} disabled={limits.maxDiamonds<=0} onClick={()=>setDiamondText(String(limits.maxDiamonds))}>MAX（{fmt(limits.maxDiamonds)}）</button></div>
         </>}
         {mode==='levels'&&<>
           <div className="text-[11px] font-black text-slate-300">上げるレベル（いまのLvから）</div>
           {/* レベル数・回数は直接打ち込める(2026-10-20 社長「個数系のやつは基本的に直接入力があったほうがいいね」) */}
-          <div className="flex items-center justify-center gap-1.5 font-mono text-2xl font-black text-white">+<CountInput value={amount} max={limits.maxLevels} onChange={setLevels} unit="レベル" label="上げるレベル" className="w-24"/><span className="ml-1 text-sm text-slate-400">→ Lv.{lvl.level+amount}</span></div>
+          <div className="flex items-center justify-center gap-1.5 font-mono text-2xl font-black text-white">+<CountInput value={amount} max={limits.maxLevels} onChange={setLevels} min={limits.maxLevels>0?1:0} onShort={countGuard.onShort} unit="レベル" label="上げるレベル" className="w-24"/><span className="ml-1 text-sm text-slate-400">→ Lv.{lvl.level+amount}</span></div>
+          {cannotLevel&&<div data-offering-no-level className="rounded-lg bg-red-950/40 p-2 text-center text-[11px] font-black text-red-300" style={JA_WRAP_STYLE}>{jaWrap(cannotLevelText)}</div>}
           <div className="grid grid-cols-6 gap-1.5">
             {[...OFFERING_LEVEL_STEPS].reverse().map(step=><button key={`m${step}`} className={stepBtn} disabled={amount<=1} onClick={()=>setLevels(Math.max(1,amount-step))}>-{step}</button>)}
             {OFFERING_LEVEL_STEPS.map(step=><button key={`p${step}`} className={stepBtn} disabled={amount>=limits.maxLevels} onClick={()=>setLevels(Math.min(limits.maxLevels,amount+step))}>+{step}</button>)}
@@ -136,7 +141,7 @@ function MasuOfferingScreen({
         {mode==='reincarnate'&&<>
           <div className="text-[11px] font-black text-slate-300">転生する回数</div>
           <div className="text-[10px] font-bold leading-relaxed text-slate-400">Lv.{REINCARNATE_MIN_LEVEL}未満なら先に経験値を与え、Lv.{REINCARNATE_MIN_LEVEL}以上になったところで転生します。これを回数ぶん続けます。固有技は「あとで決める」（固有技ポイント+1）になります。</div>
-          <div className="flex items-center justify-center gap-1.5 font-mono text-2xl font-black text-white"><CountInput value={amount} max={limits.maxTimes} onChange={setTimes} unit="回" label="転生する回数" className="w-24"/><span className="ml-1 text-sm text-slate-400">回</span></div>
+          <div className="flex items-center justify-center gap-1.5 font-mono text-2xl font-black text-white"><CountInput value={amount} max={limits.maxTimes} onChange={setTimes} min={limits.maxTimes>0?1:0} onShort={countGuard.onShort} unit="回" label="転生する回数" className="w-24"/><span className="ml-1 text-sm text-slate-400">回</span></div>
           <div className="grid grid-cols-4 gap-1.5">
             <button className={stepBtn} disabled={amount<=1} onClick={()=>setTimes(Math.max(1,amount-10))}>-10</button>
             <button className={stepBtn} disabled={amount<=1} onClick={()=>setTimes(Math.max(1,amount-1))}>-1</button>
@@ -145,6 +150,7 @@ function MasuOfferingScreen({
           </div>
           <button className={`${stepBtn} w-full`} disabled={limits.maxTimes<=0} onClick={()=>setTimes(limits.maxTimes)}>MAX（{fmt(limits.maxTimes)}回）</button>
         </>}
+        {countGuard.note&&mode!=='diamonds'&&<div role="alert" className="rounded-lg bg-red-950/40 p-2 text-center text-[11px] font-black text-red-300">1以上を入れてください</div>}
         <label className="flex min-h-[44px] items-center gap-2 rounded-xl border border-white/10 bg-black/30 px-3 text-[11px] font-black text-slate-200">
           <input type="checkbox" checked={autoBreak} onChange={e=>setAutoBreak(e.target.checked)} className="h-5 w-5"/>
           <span className="min-w-0 flex-1">上限に届いたら限界突破も続ける<small className="block text-[9px] font-bold text-slate-400">ダイヤ（Lv×{REBIRTH_COST_PER_LEVEL}）と虹のプシュケーを使います。固有技はポイントとして残します</small></span>
@@ -164,13 +170,13 @@ function MasuOfferingScreen({
         {plan.reincarnations>0&&row('転生', `${fmt(plan.reincDiamonds)} ダイヤ`)}
         {row('合計', `${fmt(plan.spent)} ダイヤ`, 'text-amber-300')}
         {row('お布施後の所持', `${fmt(plan.nextGold)} ダイヤ${plan.psycheUsed>0?` ／ プシュケー${fmt(psyche-plan.psycheUsed)}個`:''}`)}
-        {(plan.stopMessage||plan.reason)&&<div className="rounded-lg bg-amber-500/10 p-2 text-[10px] font-bold leading-relaxed text-amber-200">{plan.changed?plan.stopMessage:plan.reason}{plan.stopDetail&&plan.stopReason!=='none'?`（${plan.stopDetail}）`:''}</div>}
+        {(plan.stopMessage||plan.reason)&&!cannotLevel&&!cannotReincarnate&&<div className="rounded-lg bg-amber-500/10 p-2 text-[10px] font-bold leading-relaxed text-amber-200">{plan.changed?plan.stopMessage:plan.reason}{plan.stopDetail&&plan.stopReason!=='none'?`（${plan.stopDetail}）`:''}</div>}
       </div>}
       {cannotReincarnate&&<div data-offering-no-reincarnate className="rounded-lg bg-red-950/40 p-2 text-center text-[11px] font-black text-red-300">いまのダイヤ・上限では、1回も転生できません</div>}
       {error&&<div className="text-red-300 text-[11px] font-bold">{error}</div>}
     </div>
     <div className={SCREEN_FOOTER_CLASS}>
-      <button disabled={!plan?.ok||busy||cannotReincarnate} onClick={()=>needsConfirm?setConfirmOpen(true):run()} className="mh-button mh-button-primary w-full min-h-[52px] rounded-2xl bg-violet-600 text-sm font-black active:scale-[.98] disabled:opacity-30">お布施する</button>
+      <button disabled={!plan?.ok||busy||cannotReincarnate||cannotLevel} {...countGuard.press} onClick={countGuard.guard(()=>needsConfirm?setConfirmOpen(true):run())} className="mh-button mh-button-primary w-full min-h-[52px] rounded-2xl bg-violet-600 text-sm font-black active:scale-[.98] disabled:opacity-30">お布施する</button>
     </div>
     {confirmOpen&&plan&&<ConfirmSheet title="この内容でお布施しますか？" message={`${plan.breakthroughs>0?`限界突破 ${plan.breakthroughs}回\n`:''}${plan.reincarnations>0?`転生 ${plan.reincarnations}回（強化の振り直しになります）\n`:''}合計 ${fmt(plan.spent)} ダイヤ${plan.psycheUsed>0?` ・ プシュケー${fmt(plan.psycheUsed)}個`:''} を使います。\n元には戻せません。`} confirmLabel="お布施する" onConfirm={run} onCancel={()=>setConfirmOpen(false)}/>}
     {fx&&<MasuOfferingAnimation fx={fx} onFinish={()=>{if(!homeRefreshOn())setDone(fx.plan);setFx(null);}}/>}
