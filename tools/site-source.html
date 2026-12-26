@@ -196,6 +196,9 @@ try { if (window.localStorage.getItem('mh_home_refresh_preview_proto') === '1') 
 var BOOT_DOOR_DISC = "images/home-refresh/ui/disc.webp?v=accf625dd70f";
 var BOOT_DOOR_CARVE = "images/home-refresh/ui/disc-carve.webp?v=85cab6c7d036";
 var BOOT_DOOR_STONE = "images/home-refresh/ui/stone.webp?v=061c4af8bdac";
+// 円盤石のはまる枠(2026-12-26 社長が決めた「石の輪と金の爪」)。消えている枠の上に、光っている枠を12時から時計回りに出す。2枚は同じ形
+var BOOT_DOOR_FRAME = "images/home-refresh/ui/door-frame-unlit.webp?v=000000000000";
+var BOOT_DOOR_FRAME_LIT = "images/home-refresh/ui/door-frame-lit.webp?v=000000000000";
 var BOOT_DOOR_TIPS = ['MFバトルカードで勝つとビートPがたまる', 'BGMアレンジで場面ごとの曲を選べる', 'クイックモードは育成のためのモード', 'フリーマッチは最大5人で協力ライブ'];
 if (window.__mhBootDoor) {
   // 扉の輪の進み具合(2026-12-23 社長「滑らかにゲージ動く？」)。届いた量を 0〜80%、届いたあとの組み立てを、済んだ段ごとに 80〜100% にする
@@ -207,15 +210,17 @@ if (window.__mhBootDoor) {
     var now = function () { return performance.now(); };
     var shown = function (t) { return from + (to - from) * Math.min(1, Math.max(0, (t - t0) / span)); };
     // 右の半円が前半(0〜50%)、左の半円が後半(50〜100%)
-    var angle = function (p, left) { return 'rotate(' + ((left ? Math.max(0, p - .5) : Math.min(.5, p)) * 360 - 180).toFixed(2) + 'deg)'; };
+    // 半円(i)を回して見える所を広げ、中の絵(b)は同じだけ逆に回す。絵は止まったまま、光っている所だけが伸びる(どちらも回すだけなので、画面の処理が詰まっていても動く)
+    // まだ出ていない半円は、もう3度だけ奥へ隠す(ちょうど180度だと、端が細い光の線になって見える)
+    var angle = function (p, left, back) { var v = left ? Math.max(0, p - .5) : Math.min(.5, p); return 'rotate(' + ((v > 0 ? v * 360 - 180 : -183) * (back ? -1 : 1)).toFixed(2) + 'deg)'; };
     function draw() {
       var a = from, rings = document.querySelectorAll('.mhb.is-door:not([data-boot-door-opening]) .bd-ring'), boxes = document.querySelectorAll('.mhb.is-door:not([data-boot-door-opening])');
       for (var b = 0; b < boxes.length; b++) boxes[b].style.setProperty('--p', to.toFixed(3));
-      for (var i = 0; i < rings.length; i++) for (var side = 0; side < 2; side++) {
-        var el = rings[i].querySelector(side ? '.l > i' : '.r > i'), frames = [{ transform: angle(a, side) }]; if (!el) continue;
-        if (a < .5 && to > .5) frames.push({ transform: angle(.5, side), offset: (.5 - a) / (to - a) });
-        frames.push({ transform: angle(to, side) });
-        el.style.transform = angle(to, side);
+      for (var i = 0; i < rings.length; i++) for (var side = 0; side < 2; side++) for (var back = 0; back < 2; back++) {
+        var el = rings[i].querySelector((side ? '.l > i' : '.r > i') + (back ? ' > b' : '')), frames = [{ transform: angle(a, side, back) }]; if (!el) continue;
+        if (a < .5 && to > .5) frames.push({ transform: angle(.5, side, back), offset: (.5 - a) / (to - a) });
+        frames.push({ transform: angle(to, side, back) });
+        el.style.transform = angle(to, side, back);
         // 始まりの時刻を t0 に固定する。画面が替わっても、処理が詰まって始まりが遅れても、どの輪も同じ所を指す(替わり目で戻らない)
         try { if (el.__mhTurn) el.__mhTurn.cancel(); el.__mhTurn = el.animate(frames, { duration: span, easing: 'linear', fill: 'backwards' }); el.__mhTurn.startTime = t0; } catch (e) {}
       }
@@ -239,6 +244,7 @@ if (window.__mhBootDoor) {
   (function () {
     var st = document.documentElement.style, abs = function (u) { return 'url("' + new URL(u, document.baseURI).href + '")'; };
     st.setProperty('--bd-disc', abs(BOOT_DOOR_DISC)); st.setProperty('--bd-carve', abs(BOOT_DOOR_CARVE)); st.setProperty('--bd-stone', abs(BOOT_DOOR_STONE));
+    st.setProperty('--bd-frame', abs(BOOT_DOOR_FRAME)); st.setProperty('--bd-frame-lit', abs(BOOT_DOOR_FRAME_LIT));
   })();
   // 豆知識は、静的な画面と React の画面のどちらにも同じ時計で出す(切り替わりで文が変わらない)。画面が消えたら止める
   window.__mhBootTip = function () {
@@ -1551,15 +1557,20 @@ var TITLE_THUMBS = {"xmas":"data:image/jpeg;base64,/9j/2wBDAAwMDAwNDA4PDw4TFRIVE
   .bd-veil { position:absolute; inset:0; background:#070d1c; opacity:calc(.42 - var(--p) * .21); transition:opacity .3s linear; }
   .bd-slab { position:absolute; left:0; right:0; bottom:0; height:calc(var(--sh) + var(--sb)); box-sizing:border-box; border-top:3px solid #0000; }
   .bd-seat, .bd-ring, .bd-disc { position:absolute; left:50%; border-radius:50%; }
-  .bd-seat { width:calc(var(--d) + 34px); height:calc(var(--d) + 34px); margin-left:calc(var(--d) / -2 - 17px); top:calc(var(--gy) - var(--d) / 2 - 17px); background:radial-gradient(#050b09 60%,#0b1512); box-shadow:0 0 0 2px #0a0d0c,0 0 0 4px #8a5a18,inset 0 3px 8px #000; }
-  /* 進み具合の輪。半円2枚を回すだけで描く(塗り直しが要らないので、本体の組み立てで画面の処理が詰まっている間も動く)。角度は window.__mhDoorGauge が決める */
-  .bd-ring { width:calc(var(--d) + 28px); height:calc(var(--d) + 28px); margin-left:calc(var(--d) / -2 - 14px); top:calc(var(--gy) - var(--d) / 2 - 14px); background:#2b3a34; overflow:hidden; }
+  /* 円盤石のはまる枠(2026-12-26 社長が決めた「石の輪と金の爪」)。絵は1254角で、穴の直径944・穴の中心は(618,622)。円盤石を穴の1.03倍にして、縁を枠の下へ少し入れる(すき間を出さない)。
+     --fs 絵の箱の大きさ(円盤石の 1254/(944×1.03) 倍)。箱の中心を円盤石の中心に合わせ、絵のほうを穴のずれの分(0.71%・0.39%)動かす */
+  .bd-seat, .bd-ring { --fs:calc(var(--d) * 1.29); z-index:1; width:var(--fs); height:var(--fs); margin-left:calc(var(--fs) / -2); top:calc(var(--gy) - var(--fs) / 2); border-radius:0; pointer-events:none; }
+  .bd-seat, .bd-ring b { background:var(--bd-frame,none) calc(var(--fs) * .0071) calc(var(--fs) * .0039)/var(--fs) var(--fs) no-repeat; }
+  /* 進み具合の光。半円2枚を回すだけで描く(塗り直しが要らないので、本体の組み立てで画面の処理が詰まっている間も動く)。角度は window.__mhDoorGauge が決める。中の絵(b)は逆に回して止めておく */
   .bd-ring > span { position:absolute; top:0; width:50%; height:100%; overflow:hidden; } .bd-ring > .r { left:50%; } .bd-ring > .l { left:0; }
-  .bd-ring > span > i { position:absolute; inset:0; background:#ffd65c; will-change:transform; }
-  .bd-ring > .r > i { border-radius:0 999px 999px 0; transform-origin:0 50%; transform:rotate(-180deg); } .bd-ring > .l > i { border-radius:999px 0 0 999px; transform-origin:100% 50%; transform:rotate(-180deg); }
-  .bd-ring::after { content:""; position:absolute; inset:9px; border-radius:50%; background:#0b1512; }
+  .bd-ring > span > i { position:absolute; inset:0; overflow:hidden; will-change:transform; }
+  .bd-ring b { position:absolute; top:0; width:200%; height:100%; background-image:var(--bd-frame-lit,none); transform:rotate(183deg); will-change:transform; }
+  .bd-ring > .r > i { transform-origin:0 50%; transform:rotate(-183deg); } .bd-ring > .l > i { transform-origin:100% 50%; transform:rotate(-183deg); }
+  .bd-ring > .r b { left:-100%; } .bd-ring > .l b { left:0; }
   .bd-disc { width:var(--d); height:var(--d); margin-left:calc(var(--d) / -2); top:calc(var(--gy) - var(--d) / 2); background:#6f6248 var(--bd-disc,none) 50% 50%/102% no-repeat; box-shadow:0 0 0 1px #3b2f1c; }
   .bd-disc::before { content:""; position:absolute; inset:0; border-radius:50%; background:#0a0d0c; opacity:calc(.3 - var(--p) * .15); transition:opacity .4s; }
+  /* 枠が石の縁に落とす影(石がはまって見える) */
+  .bd-disc::after { content:""; position:absolute; inset:0; border-radius:50%; box-shadow:inset 0 5px 6px -1px #000c,inset 0 0 4px 1px #000a; }
   .bd-disc > i { position:absolute; inset:0; border-radius:50%; background:#ffd65c; opacity:0; transition:opacity .4s; -webkit-mask:var(--bd-carve,none) 50% 50%/100% no-repeat; mask:var(--bd-carve,none) 50% 50%/100% no-repeat; }
   .bd-label, .bd-pct { position:absolute; top:28px; margin:0; text-shadow:0 0 3px #000,0 1px 2px #000; }
   /* 見出しは「を」のうしろだけで折る(字の側に折れ目を入れる)。word-break:auto-phrase は、起動の最中に言葉の辞書を読んで遅くなるので使わない(2026-12-23 計測) */
@@ -1568,6 +1579,7 @@ var TITLE_THUMBS = {"xmas":"data:image/jpeg;base64,/9j/2wBDAAwMDAwNDA4PDw4TFRIVE
   .bd-tip { position:absolute; left:12px; right:12px; bottom:calc(32px + var(--sb)); margin:0; color:#f6efda; font-size:12px; line-height:18px; text-align:center; text-shadow:0 0 3px #000,0 1px 2px #000; }
   .bd-tip b { display:inline-block; margin-right:6px; padding:0 7px; border-radius:6px; background:#e0ad45; color:#1b1206; font-size:11px; text-shadow:none; }
   .bd-ver { position:absolute; left:0; right:0; bottom:calc(7px + var(--sb)); color:#fff6dc; text-shadow:0 0 3px #000,0 1px 2px #000; font:700 10px/12px monospace; letter-spacing:.04em; text-align:center; white-space:nowrap; }
+  .bd-btn, .bd-start.mhg-plate, .bd-tap { z-index:2; }
   .bd-btn { position:absolute; width:70px; height:70px; top:22px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; padding:0; border:2px solid #d9a441; border-radius:13px; background:linear-gradient(#fff3,#0000 30%,#0005),var(--bd-stone,none) 0 0/240px,#587568; box-shadow:0 0 0 1.5px #0a0d0c,0 4px 0 1.5px #3b2a12; color:#fff6dc; font-size:13px; font-weight:900; line-height:1.1; white-space:nowrap; text-shadow:0 1px 1px #000; touch-action:manipulation; -webkit-tap-highlight-color:transparent; }
   .bd-btn.is-news { left:16px; } .bd-btn.is-set { right:16px; }
   .bd-btn:active { transform:translateY(3px); box-shadow:0 0 0 1.5px #0a0d0c,0 1px 0 1.5px #3b2a12; }
@@ -1578,7 +1590,9 @@ var TITLE_THUMBS = {"xmas":"data:image/jpeg;base64,/9j/2wBDAAwMDAwNDA4PDw4TFRIVE
   .bd-tap.is-off { animation:none; opacity:0; transition:opacity .2s; }
   @keyframes bdTap { 50% { opacity:.55; } }
   .mhb.is-door.is-ready .bd-veil { opacity:0; }
-  .mhb.is-door.is-ready .bd-ring { filter:drop-shadow(0 0 5px #ffb52e); }
+  /* 押せる時の外側の光。枠は円盤石の上に重なるので、枠に filter を付けると石までにじむ。円盤石の後ろの丸から出す */
+  .bd-slab::before { content:""; position:absolute; left:50%; width:calc(var(--d) * 1.2); height:calc(var(--d) * 1.2); margin-left:calc(var(--d) * -.6); top:calc(var(--gy) - var(--d) * .6); border-radius:50%; box-shadow:0 0 9px 4px #ffb52e; opacity:0; }
+  .mhb.is-door.is-ready .bd-slab::before { opacity:1; }
   .mhb.is-door.is-ready .bd-disc > i { opacity:.7; animation:bdBreathe 2s ease-in-out infinite; }
   .mhb.is-door [data-atsutool-entry] { top:calc(8px + env(safe-area-inset-top)); bottom:auto!important; }
   @keyframes bdBreathe { 50%{ opacity:.95; } }
@@ -1618,8 +1632,8 @@ var TITLE_THUMBS = {"xmas":"data:image/jpeg;base64,/9j/2wBDAAwMDAwNDA4PDw4TFRIVE
   /* 押したあと: この画面の写し(.bd-opening)が上に残り、下で HOME を組み立てる。動かすのは transform と opacity だけ、最後に真ん中を開く */
   .bd-opening { z-index:99998!important; }
   .bd-opening .bd-seat, .bd-opening .bd-ring, .bd-opening .bd-btn, .bd-opening .bd-start, .bd-opening .bd-ver, .bd-opening .bd-tip, .bd-opening .bd-label, .bd-opening .bd-pct, .bd-opening [data-atsutool-entry] { opacity:0; transition:opacity .3s ease .1s; pointer-events:none; }
-  .bd-opening .bd-start { visibility:hidden; }
-  .bd-opening .bd-disc { will-change:transform; box-shadow:none; }
+  .bd-opening .bd-start { visibility:hidden; } .mhb.is-door.bd-opening .bd-slab::before { opacity:0; transition:opacity .3s ease .1s; }
+  .bd-opening .bd-disc { will-change:transform; box-shadow:none; } .bd-opening .bd-disc::after { opacity:0; transition:opacity .3s; }
   .bd-opening .bd-disc > i { animation:none!important; opacity:.8!important; }
   .bd-opening .bd-wait { position:absolute; left:0; right:0; bottom:calc(40px + var(--sb)); z-index:3; color:#fff6dc; font-size:13px; text-align:center; text-shadow:0 1px 3px #000,0 0 8px #000; }
   .bd-rim { position:fixed; left:0; top:0; z-index:99999; border-radius:50%; box-shadow:inset 0 0 0 6px #ffd65c; pointer-events:none; }
@@ -3442,7 +3456,7 @@ var TITLE_THUMBS = {"xmas":"data:image/jpeg;base64,/9j/2wBDAAwMDAwNDA4PDw4TFRIVE
 if (window.__mhBootDoor) try {
   (function () {
     var l = document.getElementById('loading');
-    l.innerHTML = '<div class="bd-art"><img id="mhb-thumb" class="mhb-thumb" alt=""><img id="mhb-art" class="mhb-art" data-boot-bg alt=""><i class="bd-veil"></i></div><div class="bd-slab"><i class="bd-seat"></i><i class="bd-ring" data-boot-gauge><span class="r"><i></i></span><span class="l"><i></i></span></i><span class="bd-disc" data-boot-art><i></i></span><p class="bd-label" data-boot-label>ゲームシステムを起動中</p><strong class="bd-pct" data-boot-pct>0%</strong><p class="bd-tip"><b>豆知識</b><span data-boot-tip></span></p><small class="bd-ver" id="mhb-ver"></small></div>';
+    l.innerHTML = '<div class="bd-art"><img id="mhb-thumb" class="mhb-thumb" alt=""><img id="mhb-art" class="mhb-art" data-boot-bg alt=""><i class="bd-veil"></i></div><div class="bd-slab"><i class="bd-seat"></i><i class="bd-ring" data-boot-gauge><span class="r"><i><b></b></i></span><span class="l"><i><b></b></i></span></i><span class="bd-disc" data-boot-art><i></i></span><p class="bd-label" data-boot-label>ゲームシステムを起動中</p><strong class="bd-pct" data-boot-pct>0%</strong><p class="bd-tip"><b>豆知識</b><span data-boot-tip></span></p><small class="bd-ver" id="mhb-ver"></small></div>';
     l.className = 'mhb is-door is-loading-door'; l.setAttribute('data-door-art', window.__mhBootArt.id); l.setAttribute('data-door-shape', window.__mhBootArt.shape);
     if (window.__mhBootArt.thumb) document.documentElement.style.setProperty('--bd-thumb', 'url("' + window.__mhBootArt.thumb + '")');
     window.__mhBootTip(); window.__mhBootTipTimer = setInterval(window.__mhBootTip, 500);

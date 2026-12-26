@@ -8,6 +8,7 @@
 //  ③ 高さが途中で変わっても(797→844→797)、すき間も余りも残らない
 //  ④ ブラウザの中(ホーム画面からでない)・横向きでは、背景を伸ばさない
 //  ⑤ 静的な読み込み画面から本体の画面へ替わっても、絵と円盤石が動かない
+//  ⑥ 円盤石のはまる枠: 光が伸びる間、光っている枠の絵は動かない(半円が回った分だけ、中の絵が逆に回っている)。枠と円盤石の中心がそろい、枠の絵が2枚とも出ている
 // 安全域(env)と 100svh は、配る index.html の中で実機の値に書き換えて再現する。実機の WebKit が、はみ出した所を本当に描くかはここでは分からない
 require('./first-tap').byHand(); // 「画面をタップ」が出ている形を見る
 const path = require('path'), fs = require('fs'), http = require('http');
@@ -66,7 +67,14 @@ const CASES = [
       await page.goto(`http://localhost:${server.address().port}/monster-hero/index.html`, { waitUntil: 'commit' });
       await page.waitForFunction(() => { const e = document.querySelector('#loading.is-door .mhb-art'); return e && e.getBoundingClientRect().height > 0; }, null, { timeout: 30000 });
       const first = await measure(page, '#loading.is-door'); let m = first;
-      if (whole) { await page.locator('#root .bd-tap').waitFor({ timeout: 90000 }); m = await measure(page, '#root .is-door'); }
+      if (whole) {
+        const turn = await page.evaluate(() => new Promise((done) => { const deg = (e) => { const m = new DOMMatrix(getComputedStyle(e).transform); return Math.atan2(m.b, m.a); }; let worst = 0, n = 0, mid = 0; const t0 = Date.now(); const tick = () => {
+          for (const i of document.querySelectorAll('.bd-ring > span > i')) { const a = deg(i), d = a + deg(i.firstElementChild); worst = Math.max(worst, Math.abs(Math.atan2(Math.sin(d), Math.cos(d)))); n++; if (Math.abs(a) > .2 && Math.abs(a) < 2.9) mid++; }
+          if (document.querySelector('#root .bd-tap') || Date.now() - t0 > 90000) done({ worst: +(worst * 180 / Math.PI).toFixed(2), n, mid }); else requestAnimationFrame(tick); }; tick(); }));
+        check(`${label}: 光が伸びる間、枠の絵は動かない`, turn.worst < 0.5 && turn.mid > 3, turn);
+        const f = await page.evaluate(async () => { const c = (s) => { const r = document.querySelector('#root ' + s).getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; }; const load = (s) => new Promise((ok) => { const u = /url\("?([^")]+)/.exec(getComputedStyle(document.querySelector('#root ' + s)).backgroundImage), i = new Image(); i.onload = () => ok(i.naturalWidth); i.onerror = () => ok(0); i.src = u ? u[1] : ''; if (!u) ok(0); }); return { off: ['.bd-seat', '.bd-ring'].map((s) => Math.hypot(c(s)[0] - c('.bd-disc')[0], c(s)[1] - c('.bd-disc')[1])), size: [await load('.bd-seat'), await load('.bd-ring b')] }; });
+        check(`${label}: 枠の絵が2枚とも出て、円盤石と中心がそろう`, f.off.every((v) => v < 0.6) && f.size[0] > 0 && f.size[0] === f.size[1], f);
+        await page.locator('#root .bd-tap').waitFor({ timeout: 90000 }); m = await measure(page, '#root .is-door'); }
       const ih = m.art.b - m.art.t, at = (p) => m.art.t + ih * p;
       if (tall) {
         check(`${label}: 絵の上が切れない・左右も切りすぎない`, at(ART[art].top) >= -0.5 && m.art.l >= -w * 0.02 && m.art.r <= w * 1.02, m.art);
