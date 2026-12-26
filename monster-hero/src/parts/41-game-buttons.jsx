@@ -22,6 +22,12 @@ const PlateButton = ({ tone = 'gold', thin = false, wide = false, icon = null, g
   </button>
 );
 
+// 横に並べる板の段(2026-12-26 社長「ボタンふたつの位置とかサイズ違うのはわざと？」)。主と控えの高さ・上の端・下の端・厚みがそろう。
+//   控え(thin)が左・主が右。cols … 幅の割合(例 'minmax(0,1fr) minmax(0,1.3fr)'。渡さなければ同じ幅)
+const PlateRow = ({ cols = '', className = '', style = null, children, ...rest }) => (
+  <div {...rest} className={`mhg-row${className ? ` ${className}` : ''}`} style={{ ...(cols ? { gridTemplateColumns: cols } : null), ...style }}>{children}</div>
+);
+
 // ==================== 金具の板(2026-12-22 社長「ボタンがしょぼいままだね」) ====================
 // モンヒロビートの一時停止・ビートダンジョンの画面・その確かめる窓のボタン。絵のファイルは足さず、枠を SVG で描いて伸び縮みさせる(border-image)。
 //   主 … 金・角を大きく落とす・二重の線 / ふつう … 紫の鋼・四隅の鋲 / 危ない … 赤・角がえぐれた形 / 押せない … 平らな暗い板(厚み・鋲・線なし)
