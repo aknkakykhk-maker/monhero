@@ -34,7 +34,7 @@ const SONGS={sheriruth:{marker:'sheriruth-v3',zero:711.6-2594.75,beat:324.342,le
   kaze_ga_soyogu:{marker:'kaze-ga-soyogu-v4',zero:209,beat:60000/118.88,levelRe:/const kazeGaSoyoguHellChart=mhChart\((\d+),/,gentle:true,drawers:false},
   // Against My Own Shadow(2026-10-13 社長「中くらいの HELL」)。拍は解析ファイル(authoring/against-my-own-shadow-v3-audio.json の timing)。
   // crosses は MASTER で両手の長押しが重なる所(10.72・39.23・94.24秒の2本目の始まり)
-  against_my_own_shadow:{marker:'against-my-own-shadow-v3',zero:2022.9,beat:419.1788,levelRe:/const againstMyOwnShadowHellChart=mhChart\((\d+),/,
+  against_my_own_shadow:{marker:'against-my-own-shadow-v3',zero:261.6,beat:419.3351,levelRe:/const againstMyOwnShadowHellChart=mhChart\((\d+),/,
     // 2026-10-13 社長「ヘル用に作り直して」: MASTER を土台にせず、曲の解析から作る(source:'audio')。交差は音から自動で選ぶ
     // crossDepth:-1(前 0.75): 94.2〜94.9秒の左手の空中スライドは、右手の地上スライドの真ん中を越えずに手前1レーン(レーン1.5)で止める。
     //   越えると、交わる所で帯を持ち替える遊び方では親指が空中と地上を入れ替えることになり押せない(テンポくんの bot・持ち替え --freeze 3 で
@@ -73,7 +73,7 @@ const SONGS={sheriruth:{marker:'sheriruth-v3',zero:711.6-2594.75,beat:324.342,le
   hopes_and_dreams:{marker:'hopes-and-dreams-v3',zero:2057.8,beat:351.535,levelRe:/const hopesAndDreamsHellChart=mhChart\((\d+),/,source:'audio',variant:1,crosses:'auto',crossUpper:'mover',crossDepth:-1,precision:true},
   hopes_and_dreams_short:{marker:'hopes-and-dreams-short-v3',zero:1082.2,beat:349.243,levelRe:/const hopesAndDreamsShortHellChart=mhChart\((\d+),/,source:'audio',variant:2,crosses:'auto',crossUpper:'mover',crossDepth:-1,precision:true},
   sparkling_pink_overture:{marker:'sparkling-pink-overture-v3',zero:705.7,beat:273.9678,levelRe:/const sparklingPinkOvertureHellChart=mhChart\((\d+),/,source:'audio',variant:2,crosses:'auto',crossUpper:'mover',crossDepth:-1,precision:true},
-  seasons_of_a_little_plaza:{marker:'seasons-of-a-little-plaza-v3',zero:417.8,beat:353.971,levelRe:/const seasonsOfALittlePlazaHellChart=mhChart\((\d+),/,source:'audio',variant:3,crosses:'auto',crossUpper:'mover',crossDepth:-1,precision:true,phrases:['L','ground','R','ground'],hellDensity:1.2},
+  seasons_of_a_little_plaza:{marker:'seasons-of-a-little-plaza-v3',zero:474.1,beat:353.2049,levelRe:/const seasonsOfALittlePlazaHellChart=mhChart\((\d+),/,source:'audio',variant:3,crosses:'auto',crossUpper:'mover',crossDepth:-1,precision:true,phrases:['L','ground','R','ground'],hellDensity:1.2},
   eiyuu_no_akashi:{marker:'eiyuu-no-akashi-v3',zero:1476.3,beat:371.422,levelRe:/const eiyuuNoAkashiHellChart=mhChart\((\d+),/,source:'audio',variant:0,crosses:'auto',crossUpper:'mover',crossDepth:-1,precision:true},
   eiyuu_no_akashi_milktea:{marker:'eiyuu-no-akashi-milktea-v3',zero:2391.9,beat:312.321,levelRe:/const eiyuuNoAkashiMilkteaHellChart=mhChart\((\d+),/,source:'audio',variant:0,crosses:'auto',crossUpper:'mover',crossDepth:-1,precision:true},
   // グルメレース(2026-11-18・新曲は基本 HELL あり)。64版は冒頭無音1秒足し済み(zero はずらし後の拍の頭)
@@ -89,7 +89,7 @@ const SONGS={sheriruth:{marker:'sheriruth-v3',zero:711.6-2594.75,beat:324.342,le
   beyond_the_same_sky_short:{marker:'beyond-the-same-sky-short-v3',zero:2058,beat:337.0787,levelRe:/const beyondTheSameSkyShortHellChart=mhChart\((\d+),/,source:'audio',variant:0,crosses:'auto',crossUpper:'mover',crossDepth:-1,precision:true,hellDensity:1.4},
   desert_crown:{marker:'desert-crown-v3',zero:2392,beat:600.12,levelRe:/const desertCrownHellChart=mhChart\((\d+),/,source:'audio',variant:0,crosses:'auto',crossUpper:'mover',crossDepth:-1,precision:true,hellDensity:1.6},
   // BRAND NEW SKY(2026-11-22・みゅあの曲・花の女3人のイベント)。段変えの上限(r1119-090)を守るため levelSettle を付ける
-  brand_new_sky:{marker:'brand-new-sky-v3',zero:438.1,beat:410.558,levelRe:/const brandNewSkyHellChart=mhChart\((\d+),/,source:'audio',variant:0,crosses:'auto',crossUpper:'mover',crossDepth:-1,precision:true,levelSettle:true},
+  brand_new_sky:{marker:'brand-new-sky-v3',zero:1644.3,beat:412.1085,levelRe:/const brandNewSkyHellChart=mhChart\((\d+),/,source:'audio',variant:0,crosses:'auto',crossUpper:'mover',crossDepth:-1,precision:true,levelSettle:true},
   // 全部必殺技でつ: HELL は空(スカイ)なし(2026-11-22 社長・台帳 r1119-109)。この道具で書いたあと空のノーツを同じ時刻・位置の地上へ下ろし、押さえ中の交差を位置だけで0に直した。
   //   --write し直すと空が戻るので、作り直すときは地上へ下ろす手順も通す(歯ごたえは曲の一覧の chartIntensityByDifficulty HELL:extreme)
   // 2026-11-23 作り直し(台帳 r1119-136・社長「スカイないぶんもっと難しく。ノーツ数増やして」): 書く先を -v4- の目印へ移した(旧の -v3- は残して使わない)。
@@ -140,7 +140,7 @@ const SONGS={sheriruth:{marker:'sheriruth-v3',zero:711.6-2594.75,beat:324.342,le
   // 全曲ヘル(2026-10-21 社長「全曲ヘルを実装して」)。marker・track は rhythm-runtime-notes.js の RELEASED_MARKERS・RELEASED_TRACKS、拍の頭と1拍は解析の timing
   mf_ichika_mix:{marker:'atsu-cup-theme-v3',track:'atsu_cup_theme',zero:236.1,beat:355.8066,levelRe:/const mfIchikaMixHellChart=mhChart\((\d+),/,source:'audio',variant:3,crosses:'auto',crossUpper:'mover',crossDepth:-1,hellDensity:0.8},
   monster_hero:{marker:'monster-hero-v4',track:'monster_hero_theme',zero:206,beat:346.515,levelRe:/const monsterHeroHellChart=mhChart\((\d+),/,source:'audio',variant:0,crosses:'auto',crossUpper:'mover',crossDepth:-1},
-  monster_hero_another:{marker:'monster-hero-theme-alt-v3',track:'monster_hero_theme_alt',zero:1268.3,beat:350.678,levelRe:/const monsterHeroAnotherHellChart=mhChart\((\d+),/,source:'audio',variant:1,crosses:'auto',crossUpper:'mover',crossDepth:-1},
+  monster_hero_another:{marker:'monster-hero-theme-alt-v3',track:'monster_hero_theme_alt',zero:563.8,beat:350.235,levelRe:/const monsterHeroAnotherHellChart=mhChart\((\d+),/,source:'audio',variant:1,crosses:'auto',crossUpper:'mover',crossDepth:-1},
   six_eternel_beat:{marker:'six-eternel-beat-v3',track:'six_eternel_beat',zero:562.4,beat:217.3992,levelRe:/const sixEternelBeatHellChart=mhChart\((\d+),/,source:'audio',variant:2,crosses:'auto',crossUpper:'mover',crossDepth:-1},
   six_eternel_remix:{marker:'six-eternel-remix-beat-v3',track:'six_eternel_remix_beat',zero:1452.6,beat:368.91,levelRe:/const sixEternelRemixHellChart=mhChart\((\d+),/,source:'audio',variant:3,crosses:'auto',crossUpper:'mover',crossDepth:-1},
   // 2026-10-21 社長「すてぃうぃずみーだけ上げる」(35ぐらい): 量を少し多めに拾う(hellDensity)
