@@ -977,6 +977,8 @@ const assistantLifeWatch = async (group, now = Date.now()) => {
 
 // ---------- 画面「助手たちの今」・HOME の帯(段階2) ----------
 const assistantLifeOpenScreen = () => { if (assistantLifeEnabled()) ASSISTANT_LIFE_STORE.set({ open: true }); };
+// タブを決めて開く('house' 家・'visit' フレンドの家 など)。openTab は画面の中だけの値で保存しない
+const assistantLifeOpenTab = (tab) => { if (assistantLifeEnabled()) ASSISTANT_LIFE_STORE.set({ open: true, openTab: tab }); };
 const assistantLifeCloseScreen = () => ASSISTANT_LIFE_STORE.set({ open: false });
 // 助手ライフを開いて、町の地図のその場所の窓(助手を選んだ状態)を出す。mapFocus は画面の中だけの値で保存しない
 //   (2026-11-12 社長「モンバトに助手いるけどなにもないよ?」「タップ押しても何も起きない」。「いま行くと得」のモンヒロバトルの行が
