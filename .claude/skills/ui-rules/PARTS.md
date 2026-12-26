@@ -142,6 +142,10 @@
 ```
 
 - 閉じるだけの窓は `footer` を渡さない(足に「閉じる」が1つ出る)。決める窓は `kind="go"`
+- 「はい・いいえ」だけの確認は `<ConfirmSheet title message confirmLabel danger onConfirm onCancel />`(消す・あきらめるは `danger`。赤い石)
+- 助手のお知らせ・紹介・ひとことは `<AssistantGuideSheet who title count say={assistantGuideText(文)} actions={[{label:'あとで',onClick},{label:'見に行く',kind:'go',onClick}]} />`。窓ごとに手で書かない
+- 窓の中で主と控えを横に並べる時は `<PlateRow><PlateButton thin wide>キャンセル</PlateButton><PlateButton wide>決める</PlateButton></PlateRow>`。`flex`・`grid` にじかに並べると、高さと上下の位置がずれる
+- 紺の箱(`bg-slate-900`)・べた塗りのボタン(`bg-red-600` など)・`window.confirm` で新しい窓を書くと `tools/ui/old-window-check.js` が止める
 - 助手ライフ: `<AluSheet title gain help onClose>`(右上 ✕)、結果は `<AluResult … next={{ label, onClick }} />`
 
 ## 8. 見せ場の札(お祝い・§11)
