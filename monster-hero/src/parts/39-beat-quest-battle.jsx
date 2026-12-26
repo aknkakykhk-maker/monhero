@@ -2527,7 +2527,7 @@ const beatQuestBattleLogText = (l, b, linkPrevious = false) => {
   }
   if (l.k === 'ally') return `${l.crit ? (l.superCrit ? 'スーパークリティカル! ' : 'クリティカル! ') : ''}「${l.tech}」 成績 ${l.rate}% → ${l.v.toLocaleString()} ダメージ${beatQuestFxLogText(l)}${l.streak ? `・連打 ${l.streak}` : ''}${burn}${beatQuestExLogText(l)}`;
   if (l.pre) return `${linkPrevious ? `${beatQuestPreLogText(b.log)}・` : ''}防御せずに「${l.tech}」で ${l.v} ダメージを受けた${linkPrevious ? '' : burn}`;
-  return `${l.drained ? '弱った' : ''}「${l.tech}」 ${beatQuestFoeRateText(l)} → ${l.v} ダメージを受けた${burn}${beatQuestExLogText(l)}`;
+  return `${l.drained ? '弱った' : ''}「${l.tech}」 ${beatQuestFoeRateText(l)} → ${l.v} ダメージを受けた${burn}${beatQuestExLogText(l)}${beatQuestTalentLogText(l)}`;
 };
 
 // 戦いの表を読むだけの窓。盤面は閉じるまでポインターもキーボードも操作できなくし、閉じたら元の札に戻す。
@@ -2703,6 +2703,8 @@ const BEAT_QUEST_POLISH_CSS = `
 .bqv-camp .bqp-main .bqv-tech.rest:nth-child(odd){grid-column:1/-1;flex-direction:row;display:flex;align-items:center;justify-content:space-between;min-height:44px;padding:4px 14px}
 .bqv-camp .bqp-main .bqv-tech b{font-size:16px}
 .bqv-camp .bqv-tech:has(>.bqp-cnt){position:relative;overflow:visible;padding-top:10px}.bqv-camp .bqp-main .bqv-tech:has(>.arm){padding-block:6px}.bqv-camp .bqv-tech small.arm{display:block;font-size:11px;line-height:1.2;color:#e8cf9d;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.bqv-camp .bqp-main .bqv-techs:has(.bqp-cnt){padding-top:11px}.bqp-cnt{position:absolute;right:6px;top:-9px;padding:0 6px;border-radius:3px;background:#b3261e;color:#fff;font-size:11px;font-weight:900;line-height:16px;white-space:nowrap;font-variant-numeric:tabular-nums}
+/* 低い横: 技の札が2列で狭い。長い印(アビリティ +44〜52%)が隣の札に重ならないように詰める */
+@media(max-height:360px) and (orientation:landscape){.bqp-cnt[data-beat-quest-perk-boost]{right:1px;padding:0 3px;font-size:10px;letter-spacing:-.6px}}
 .bqp-nums{display:flex;align-items:baseline;gap:9px;font-size:11px;font-weight:700;color:#f2e5c9}
 .bqp-nums strong{margin-left:3px;font-size:16px;font-weight:900;color:#ffe2a8;font-variant-numeric:tabular-nums}
 .bqv-camp .bqp-main .bqv-tech[aria-pressed="true"]{box-shadow:0 0 0 2px #fde047;transform:translateY(-1px)}
@@ -2808,13 +2810,13 @@ const BEAT_QUEST_POLISH_CSS = `
 @container bqcamp (min-aspect-ratio:1/1){.bqv-camp .bqp-wide .bqv-panel:has(>[data-beat-quest-over])>.mhqb-num{font-size:14px;line-height:1.5}}
 /* 横で選ぶ物が3つまでの時: 札を1列で大きく出し、右の欄の下を大きく空けない */
 @container bqcamp (min-aspect-ratio:1/1){
- .bqv-camp .bqp-wide .bqv-techs:not(:has(>:nth-child(4))){flex:1 1 auto;grid-template-columns:minmax(0,1fr);grid-auto-rows:minmax(44px,84px);align-content:start;gap:6px}
+ .bqv-camp .bqp-wide .bqv-techs:not(:has(>:nth-child(4))){flex:1 1 auto;grid-template-columns:minmax(0,1fr);grid-auto-rows:minmax(min-content,84px);align-content:start;gap:6px}
  .bqv-camp .bqp-wide .bqv-techs:not(:has(>:nth-child(4)))>.bqv-tech:nth-child(n){display:flex;flex-direction:column;align-items:stretch;justify-content:center;gap:3px;padding:6px 14px}
- .bqv-camp .bqp-wide .bqv-techs:not(:has(>:nth-child(4)))>.bqv-tech:nth-child(n) b{font-size:17px}
+ .bqv-camp .bqp-wide .bqv-techs:not(:has(>:nth-child(4)))>.bqv-tech:nth-child(n) b{font-size:17px;flex-wrap:nowrap}.bqv-camp .bqp-wide .bqv-techs:not(:has(>:nth-child(4)))>.bqv-tech:nth-child(n) b i{flex:none} /* 「ランク1」は名前と同じ行に置く。折れると、下の「吸収」などがボタンのふちにかかる */
  .bqv-camp .bqp-wide .bqv-techs:not(:has(>:nth-child(4)))>.bqv-tech:nth-child(n) small:not(.ds){font-size:13px;letter-spacing:0;text-align:left}
 }
 @container bqcamp (max-width:700px) and (max-height:380px) and (min-aspect-ratio:1/1){
- .bqv-camp .bqp-wide .bqv-techs:not(:has(>:nth-child(4))){grid-auto-rows:minmax(44px,54px);gap:4px}
+ .bqv-camp .bqp-wide .bqv-techs:not(:has(>:nth-child(4))){grid-auto-rows:minmax(min-content,54px);gap:4px}
  .bqv-camp .bqp-wide .bqv-techs:not(:has(>:nth-child(4)))>.bqv-tech:nth-child(n){gap:1px;padding:3px 12px}
  .bqv-camp .bqp-wide .bqv-techs:not(:has(>:nth-child(4)))>.bqv-tech:nth-child(n) b{font-size:15px}
  .bqv-camp .bqp-wide .bqv-techs:not(:has(>:nth-child(4)))>.bqv-tech:nth-child(n) small:not(.ds){font-size:12px}
@@ -3061,7 +3063,7 @@ const BeatQuestBattle = ({ st, onBack, onPlay, onLapMap = null }) => {
   const play = (tech, foe, actI = null) => {
     if (!difficulty) return;
     // 物語・修行の戦いは、技のランクと Lv の差で段が決まり、止まる等は高い段だけ(r1223-879・894。今週のボスは今までどおり・社長 12/19)。曲と流れる所は、選んでいる間に読んでおいたくじの1つ(r1223-853)
-    const ts = beatQuestTechSong(tech, boss, b.tier, foe, diffId, !!(foe && b.foe.drained), beatQuestDanStory(b), beatQuestSongTake(b));
+    const ts = beatQuestTechSong(tech, boss, b.tier, foe, diffId, !!(foe && b.foe.drained), beatQuestDanStory(b, BEAT_QUEST_STORE.get().arms), beatQuestSongTake(b));
     if (!ts) return;
     const who = foe ? b.foe : b.members[actI !== null ? actI : now.i];
     const label = foe ? `${b.foe.name}の「${tech.name}」 叩いて防ぐ` : actI !== null ? `${nameOf(who)}の「${tech.name}」` : `${nameOf(who)}の「${tech.name}」 叩いて攻撃`;
@@ -3071,7 +3073,7 @@ const BeatQuestBattle = ({ st, onBack, onPlay, onLapMap = null }) => {
     if (!foe && actI === null) { const l = beatQuestTry(b, 'ally', now.i, { rate: 1, base: 0, crit: false, marv: 0, full: false }, tech.id); if (l && l.k === 'ally') unit = (l.v / 1.5) / Math.max(1, n); }
     // firstAt … 最初のノーツの曲の時刻(遊び方の案内が「最初のノーツの2拍前」に吹き出しを出すのに読む)
     const firstAt = n ? Math.min(...ts.chart.notes.map((x) => Number(x.timeMs) || 0)) : 0;
-    const quest = { turn: true, atMs: ts.atMs, playMs: beatQuestPlayMs(ts.chart), firstAt, beatMs: ts.chart.section ? ts.chart.section.beatMs : 0, techId: foe ? null : tech.id, ...(actI !== null ? { act: { i: actI, techId: tech.id }, techId: null } : {}), techName: tech.name, habit: tech.habit || '', stars: beatQuestTechStars(tech), unit, label, foe: !!foe, face: beatQuestFaceSrc(who.sp), mon: !foe && Array.isArray(who.colors) && who.colors.some(Boolean) ? { sp: who.sp, colors: who.colors } : null, // 染めた子は、染めた顔の印
+    const quest = { turn: true, turnKey: beatQuestSceneKey(b), atMs: ts.atMs, playMs: beatQuestPlayMs(ts.chart), firstAt, beatMs: ts.chart.section ? ts.chart.section.beatMs : 0, techId: foe ? null : tech.id, ...(actI !== null ? { act: { i: actI, techId: tech.id }, techId: null } : {}), techName: tech.name, habit: tech.habit || '', stars: beatQuestTechStars(tech), unit, label, foe: !!foe, face: beatQuestFaceSrc(who.sp), mon: !foe && Array.isArray(who.colors) && who.colors.some(Boolean) ? { sp: who.sp, colors: who.colors } : null, // 染めた子は、染めた顔の印
       // 遊び方の案内(演奏の頭で止めて説明する・beatQuestPlayGate)が読む: 物語の何話か・使うガッツ・支援のわざか
       ep: b.run && !b.run.ended ? Number(b.run.story) || 0 : 0, cost: foe ? 0 : beatQuestTechCost(tech), sup: !foe && (actI !== null || !!beatQuestSupportOf(tech)) };
     BEAT_QUEST_BAKE_HOLD.on(); beatQuestTurnLiveStart(quest, b.log.length);
@@ -3160,6 +3162,10 @@ const BeatQuestBattle = ({ st, onBack, onPlay, onLapMap = null }) => {
   const lapUi = useBeatQuestLap({ b, st, ready: !sceneWant && !scene && !total, onMap: () => { beatQuestCarryStop(); void beatQuestTurnClose(); if (onLapMap) onLapMap(b.run.story); } });
   const knobs = <BeatQuestLapKnobs log={logKnob ? React.cloneElement(logKnob, null, '記録') : null} loop={lapUi.loop} onLoop={lapUi.toggle} />;
   const autoKnob = (techId, no = false) => (lapUi.lap ? <button type="button" className="bqv-notes-btn bqq-auto" data-beat-quest-auto-one disabled={no || lapUi.busy} onClick={() => { void lapUi.one(techId); }}>オート</button> : null);
+  const [lost, setLost] = React.useState(() => BEAT_QUEST_TURN_LOST.key), [saving, setSaving] = React.useState(false);
+  React.useEffect(() => { const on = () => setLost(BEAT_QUEST_TURN_LOST.key); BEAT_QUEST_TURN_LOST.on = on; on(); return () => { if (BEAT_QUEST_TURN_LOST.on === on) BEAT_QUEST_TURN_LOST.on = null; }; }, []);
+  const wideNow = useBeatQuestWideView(), lostHead = wideNow && !!lost && lost === sceneKey; // 横は高さに余りが無いので、知らせを見出しの行と入れ替える
+  const lostNote = lost && lost === sceneKey ? <p role="alert" data-beat-quest-turn-lost style={{ flex: 'none', padding: '5px 8px', background: '#562314', color: '#fff3d7', fontSize: 13, fontWeight: 700, lineHeight: 1.35, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8 }}><span style={wideNow ? { minWidth: 0, wordBreak: 'keep-all' } : { whiteSpace: 'nowrap' }}>{BEAT_QUEST_TURN_LOST.again && wideNow ? <>保存<wbr />できませんでした</> : 'この番を保存できませんでした'}</span>{BEAT_QUEST_TURN_LOST.again ? <button type="button" className="bqv-notes-btn" style={{ flex: 'none', whiteSpace: 'nowrap' }} data-beat-quest-turn-again disabled={saving} onClick={() => { const again = BEAT_QUEST_TURN_LOST.again; if (!again || saving) return; setSaving(true); void again().catch(() => {}).then(() => setSaving(false)); }}>もう一度保存</button> : null}</p> : null;
   const effectKnob = (info) => notesReady ? <button type="button" className="bqv-notes-btn" data-bq-battle-effect aria-haspopup="dialog" onClick={(e) => showNote(e, { kind: 'effect', ...info })}>効果</button> : null;
   const panel = lapUi.view ? <BeatQuestLapPanel b={b} st={st} view={lapUi.view} knobs={knobs} busy={lapUi.busy} bad={lapUi.bad} onStop={lapUi.stop} onPlayBoss={lapUi.playBoss} onAutoBoss={lapUi.autoBoss} onNext={lapUi.next} onMap={lapUi.map} /> : (
     <div className="bqv-panel">
@@ -3190,9 +3196,10 @@ const BeatQuestBattle = ({ st, onBack, onPlay, onLapMap = null }) => {
         </>) : mem && exOn.length ? (
           <BeatQuestExPanel b={b} list={exOn} spark={exSpark} book={st.combo} why={exWhy} onFire={() => { void exFire(); }} onCancel={() => { setExPick([]); setExWhy(''); }} />
         ) : mem ? (<>
-          <div className="head bqv-noted-head"><div><h3><span {...beatQuestNmFit(`${nameOf(mem)}の`)}>{nameOf(mem)}<i>の</i></span><span>行動</span></h3><small>ガッツ {gutsOf(mem)}</small></div>{knobs}</div>
+          {lostNote}
+          <div className="head bqv-noted-head" style={lostHead ? { display: 'none' } : undefined}><div><h3><span {...beatQuestNmFit(`${nameOf(mem)}の`)}>{nameOf(mem)}<i>の</i></span><span>行動</span></h3><small>ガッツ {gutsOf(mem)}</small></div>{knobs}</div>
           <div data-beat-quest-techs className="bqv-techs">
-            {techs.map((t, k) => { const cnt = typeof beatQuestTalentCount === 'function' && beatQuestTalentCount(b, now.i, t); return ( // cnt … 専用武器の今の数(大槌「ドン 1/3」)
+            {techs.map((t, k) => { const cnt = typeof beatQuestTalentCount === 'function' && beatQuestTalentCount(b, now.i, t), boost = !cnt && beatQuestPerkOn() ? beatQuestPerkBoost(b, now.i, t) : ''; return ( // cnt … 専用武器の今の数(大槌「ドン 1/3」)・boost … 今効いている能力
               <button key={t.id} type="button" className="bqv-tech" aria-pressed={pick === k} disabled={!canUse(mem, t)} onClick={() => setPick(k)}>
                 <b><svg viewBox="0 0 32 32" aria-hidden="true" focusable="false">{BEAT_QUEST_ACT_ICON[beatQuestActTone(t)]}</svg><em><BeatQuestTechNm name={t.name} /></em><i>{`ランク${beatQuestTechRank(t)}`}</i></b>
                 {twinArm(t, techs.filter((x) => x.name === t.name))}
@@ -3200,7 +3207,7 @@ const BeatQuestBattle = ({ st, onBack, onPlay, onLapMap = null }) => {
                 <small className="old">威力 {t.power}<span className="hb">・{BEAT_QUEST_HABIT_NAME[t.habit] || ''}</span>・<em>ガッツ {beatQuestTechCost(t)}</em><span className="fl"><BeatQuestFlames n={beatQuestHateFlames(mem.sp, t)} size={9} /></span></small>
                 <BeatQuestFxChips fx={beatQuestTechEffects(t, { sp: mem.sp })} />
                 <small className="ds">{beatQuestHabitText(t.habit)}</small>
-                {cnt ? <strong className="bqp-cnt" data-beat-quest-uniq-count>{cnt.name} {cnt.n}/{cnt.max}</strong> : null}
+                {cnt ? <strong className="bqp-cnt" data-beat-quest-uniq-count>{cnt.name} {cnt.n}/{cnt.max}</strong> : boost ? <strong className="bqp-cnt" data-beat-quest-perk-boost={boost}>{boost}</strong> : null}
               </button>
             ); })}
             <button type="button" data-beat-quest-rest-pick className="bqv-tech rest" aria-pressed={resting} onClick={() => setPick(restK)}>
@@ -3217,7 +3224,8 @@ const BeatQuestBattle = ({ st, onBack, onPlay, onLapMap = null }) => {
             {autoKnob(resting ? BEAT_QUEST_REST_ID : picked ? picked.id : '', !resting && !(picked && canUse(mem, picked)))}
           </div>
         </>) : foeTech ? (<>
-          <div className="head bqv-noted-head">{foeTech.chartId && foeTech.id.startsWith('bq-story-') ? (
+          {lostNote}
+          <div className="head bqv-noted-head" style={lostHead ? { display: 'none' } : undefined}>{foeTech.chartId && foeTech.id.startsWith('bq-story-') ? (
             <div className="bqv-original-foe-head"><h3 title={b.foe.name + 'の「' + foeTech.name + '」'}><span className="bqv-original-actor" style={beatQuestNmFit(`${b.foe.name}の`).style}>{b.foe.name}の</span><span className="bqv-original-move">{beatQuestFoeNm(foeTech.name)}</span></h3></div>
           ) : <div className="bqv-original-foe-head"><h3><span className="bqv-original-actor" style={beatQuestNmFit(`${b.foe.name}の`).style}>{b.foe.name}の</span><span className="bqv-original-move">{beatQuestFoeNm(foeTech.name)}</span></h3></div>}{knobs}</div>
           <p className="warn">{fp ? `${fp.target === 'all' ? '全員' : nameOf(b.members[fp.aim])}に −${fp.lo < fp.v ? `${fp.lo}〜${fp.v}` : fp.v}${fp.target === 'all' ? 'ずつ' : ''}` : ''}・{gPick === 'guard' ? `叩いた成績で防ぐ${b.foe.drained ? '(弱って短い)' : ''}` : '防御しない'}</p>

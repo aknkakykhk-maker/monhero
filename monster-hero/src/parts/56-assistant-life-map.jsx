@@ -92,6 +92,8 @@ const ASSISTANT_LIFE_MAP_HEAD = Object.freeze({
 //   2026-11-28 r1124-006 追記(社長「それもこっちでなおして」): みゅあの 0.74 を外した。11/24 に全身絵から切り出し直した絵(#7449)では顔が大きく出なくなり、0.74 のままだと
 //   みゅあだけ顔がほかの人の 0.7倍ほど(縦 5.7px・ほか 7.3〜9.2px)に縮んでいた。外すと 7.7px でそろう。地図だけの倍率なので、助手ライフの場面の大きさ・重なりは変わらない
 const ASSISTANT_LIFE_MAP_FIT = Object.freeze({ 'stand-normal/sorashido': 0.83, 'stand-normal/erubin': 0.7, sorashido_sleep: 0.82 });
+// 混んだ場所の人の並びを縮める順。0.85 は、横 844×390 で顔(目から顎)が 5px を割らない大きさ(0.8 だと、みゅあが 4.96px だった・2026-12-26)。入らなければ前と同じ 0.8・0.66
+const ASSISTANT_LIFE_MAP_CROWD_SCALES = Object.freeze([1, 0.85, 0.8, 0.66]);
 // 小さな全身(絵の描かれている範囲を測って、見た目の高さを h にそろえる。胸から上の絵は下をぼかす)
 function AssistantLifeMapFig({ who, h, sleep, spent = false }) {
   // 寝ている助手は、社長の寝顔の絵があればそれ(assistantLifeSleepSrc・2026-11-11 社長「絵をそのまま使う」)
@@ -367,7 +369,7 @@ function AssistantLifeTownMap({ life, ids, onPick, onView = null, onBeat = null,
         const a = rel(tagOf(anchor).getBoundingClientRect());
         let q = null;
         // 横小(背の低い横・figH 30)は人を縮めない(2026-11-28 社長「人は縮めず札を小さく」r1126-079 追記。0.66倍だと顔が 3.5px ほどで見分けられなかった)
-        for (const sc of (keepPeople ? [1] : [1, 0.8, 0.66])) {
+        for (const sc of (keepPeople ? [1] : ASSISTANT_LIFE_MAP_CROWD_SCALES)) {
           const w = c.offsetWidth * sc, h = c.offsetHeight * sc, cx = (a.left + a.right) / 2, cy = (a.top + a.bottom) / 2;
           const box = (l, t) => ({ left: l, top: t, right: l + w, bottom: t + h, width: w, height: h });
           const clampX = (l) => Math.max(3, Math.min(W - 3 - w, l));
@@ -402,7 +404,7 @@ function AssistantLifeTownMap({ life, ids, onPick, onView = null, onBeat = null,
         const px = ib.x + ib.w * pos[0], py = ib.y + ib.h * pos[1];
         // 建物のまわりを 6px ごとに全部、近い順に(前は上下左右と斜めの8本の線の上だけで、線のあいだの空きを見落としていた)。上下左右の順は同じ距離のときに先
         const ring = (x0, y0, w, h, far) => { const cands = []; for (let dy = -far; dy <= far; dy += 6) for (let dx = -far; dx <= far; dx += 6) { const d = Math.hypot(dx, dy); if (d > far) continue; cands.push({ left: x0 + dx, top: y0 + dy, right: x0 + dx + w, bottom: y0 + dy + h, width: w, height: h, d: d + (dx && dy ? 0.5 : 0) }); } return cands.sort((a, b) => a.d - b.d); };
-        const scales = c ? (keepPeople ? [1] : [1, 0.8, 0.66]) : [1];
+        const scales = c ? (keepPeople ? [1] : ASSISTANT_LIFE_MAP_CROWD_SCALES) : [1];
         let got = null, first = null;
         // ① ひとまとめ(札の真ん中を建物に合わせ、人はその上)
         for (const far of [120, 168]) { for (const cs of scales) {

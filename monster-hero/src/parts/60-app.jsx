@@ -5808,7 +5808,10 @@ function MonsterHeroGame() {
   checkStorageTroubleRef.current = checkStorageTrouble;
   useEffect(() => {
     const timer = setInterval(() => { if (checkStorageTroubleRef.current) checkStorageTroubleRef.current(); }, 30000);
-    return () => clearInterval(timer);
+    // 書けなかった(書けた)画面からの合図(モンサクの育成)。見回りを待たずに知らせ、もう全部書けていれば知らせを消す
+    const asked = () => { if (checkStorageTroubleRef.current && !checkStorageTroubleRef.current()) setStorageTrouble(null); };
+    window.addEventListener('mh-storage-check', asked);
+    return () => { clearInterval(timer); window.removeEventListener('mh-storage-check', asked); };
   }, []);
   // 帯に出す「なぜ終わったか」。分からないときは今までどおりの言い方に戻す
   const quickRunFinishReasonText = (reason) => ({
@@ -7725,6 +7728,7 @@ function MonsterHeroGame() {
     if (bootPhase !== 'LOADING' || !dataLoaded) return;
     let cancelled = false;
     let retryTimer = null;
+    let titleBgmMisses = 0;
     const required = async () => {
       // ゲージは index.html の __mhBoot が持つ「実際に受け取ったバイト数」で動く。
       // ここではまだ残っている読み込み(タイトルBGM)を済ませて、見出しだけを差し替える。
@@ -7744,7 +7748,9 @@ function MonsterHeroGame() {
       say('タイトルBGMを準備中'); bootDoorStep('art');
       // 扉では、絵と効果音がそろったら曲は少ししか待たない。取り終える前に1回目を押されても、音はその押しで解けているので、届きしだい流れる
       const bgmReady = early ? Promise.race([early.bgm, early.se.then(() => new Promise(r => setTimeout(() => r(true), 250)))]) : Audio_.prepareBGM(titleBgmKey, 5000);
-      if (!await bgmReady.catch(() => false)) throw new Error('title BGM unavailable');
+      // 曲だけがどうしても取れない時(曲の置き場が止まっている など)は、1回だけやり直し、だめなら曲なしで進む。
+      // 前は取れるまでくり返していて、絵がそろっていてもゲームを始められなかった(2026-12-26)。曲は、あとの画面で鳴らす時にまた取りに行く
+      if (!await bgmReady.catch(() => false) && ++titleBgmMisses < 2) throw new Error('title BGM unavailable');
       bootLoadDone('audio/bgm-title-theme.mp3'); bootDoorStep('bgm');
       await (early ? early.se : Audio_.prepareSE(5000)).catch(() => false); bootDoorStep('se');
       say('冒険の準備をととのえています');

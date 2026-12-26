@@ -764,6 +764,8 @@ const BEAT_QUEST_MAT_ART = Object.freeze({
   stone: 'images/beat-quest-materials/bq_mat_stone.webp', skin: 'images/beat-quest-materials/bq_mat_skin.webp', rock: 'images/beat-quest-materials/bq_mat_rock.webp',
   shard: 'images/beat-quest-materials/bq_item_shard.webp', ticket: 'images/beat-quest-materials/bq_item_ticket.webp',
   uniqBell: 'images/beat-quest-materials/bq_uniq_bell.webp', uniqStick: 'images/beat-quest-materials/bq_uniq_stick.webp', uniqHammer: 'images/beat-quest-materials/bq_uniq_hammer.webp',
+  uniqSpear: 'images/beat-quest-materials/bq_uniq_spear.webp', uniqAxe: 'images/beat-quest-materials/bq_uniq_axe.webp', uniqFan: 'images/beat-quest-materials/bq_uniq_fan.webp', uniqGauntlet: 'images/beat-quest-materials/bq_uniq_gauntlet.webp',
+  uniqTome: 'images/beat-quest-materials/bq_uniq_tome.webp', uniqGreatsword: 'images/beat-quest-materials/bq_uniq_greatsword.webp', uniqBaton: 'images/beat-quest-materials/bq_uniq_baton.webp',
 });
 const BQG_SHARD = (
   <svg className="shard" viewBox="0 0 28 28" aria-hidden="true"><image href={BEAT_QUEST_MAT_ART.shard} width="28" height="28" /></svg>
@@ -1403,7 +1405,8 @@ const BeatQuestAwakeScreen = ({ st, m, who, onBack }) => {
 };
 
 // 装備の画面(付け替え ⇄ 持ち物)
-const BeatQuestGearScreen = ({ st: stRaw, story, onBack, onLap = null }) => {
+const BeatQuestGearScreen = (props) => <><BeatQuestGearScreenMain {...props} />{beatQuestArmsOn(props.st) ? <BeatQuestForceBand st={props.st} /> : null}</>; // 総合力が変わった時の知らせは、育てる・作るの画面にも出す
+const BeatQuestGearScreenMain = ({ st: stRaw, story, onBack, onLap = null }) => {
   const st = beatQuestShardView(stRaw); // かけらは、周回で拾った分も合わせて見せる
   const [equipMode, setEquipMode] = React.useState('adventure');
   const [candidate, setCandidate] = React.useState(undefined); // undefinedは未選択、nullは外す
@@ -1520,8 +1523,8 @@ const BeatQuestGearScreen = ({ st: stRaw, story, onBack, onLap = null }) => {
   const who = (
     <div className="mhqg-who" data-beat-quest-gear-who>
       {party.members.map((x, i) => partyInField.includes(x) && (
-        <button key={i} type="button" aria-pressed={i === slot} onClick={() => { setSlot(i); clearPick(); }}>
-          <BeatQuestFace m={x} /><span><b {...beatQuestNmFit(x.name || beatQuestMonName(x.sp))}>{x.name || beatQuestMonName(x.sp)}</b><small className="num">Lv.{beatQuestLevelOf(x.exp, x.aw).lv}</small></span>
+        <button key={i} type="button" aria-pressed={i === slot} style={{ position: 'relative', overflow: 'visible' }} onClick={() => { setSlot(i); clearPick(); }}>
+          <BeatQuestFace m={x} /><span><b {...beatQuestNmFit(x.name || beatQuestMonName(x.sp))}>{x.name || beatQuestMonName(x.sp)}</b><small className="num">Lv.{beatQuestLevelOf(x.exp, x.aw).lv}</small></span>{armsOn && !beatQuestStarterLocked(st.starter) ? <BeatQuestPerkBadge n={beatQuestPerkWaiting(st, x)} className="low" /> : null}
         </button>
       ))}
     </div>
@@ -1723,7 +1726,7 @@ const BeatQuestGearScreen = ({ st: stRaw, story, onBack, onLap = null }) => {
             <colgroup><col /><col /><col /><col /></colgroup>
             <thead><tr><th scope="col">能力</th><th scope="col"><small>今</small><strong>{advFullName(storyCurrent)}</strong></th>
               <th scope="col"><small>候補</small><strong>{candidate === null ? '外す' : advFullName(selectedIt)}</strong></th><th scope="col">差</th></tr></thead>
-            <tbody>{[['atk', '攻撃'], ['def', '防御'], ['hp', 'ライフ'], ['speed', '素早さ']].map(([k, title]) => {
+            <tbody>{armsOn ? <BeatQuestForceDiff rows={beatQuestForceDiffRows(st, key, newStats ? { ...baseGear, storyEquip: confirmedChange.record } : null)} /> : null}{[['atk', '攻撃'], ['def', '防御'], ['hp', 'ライフ'], ['speed', '素早さ']].map(([k, title]) => {
               const delta = newStats ? newStats[k] - stats[k] : null;
               return <tr key={k}><th scope="row">{title}</th><td>{stats[k].toLocaleString()}</td><td>{newStats ? newStats[k].toLocaleString() : '—'}</td>
                 <td className={delta > 0 ? 'gain' : delta < 0 ? 'loss' : 'same'}>{delta ? `${delta > 0 ? '+' : '−'}${Math.abs(delta).toLocaleString()}` : '—'}</td></tr>;
@@ -1769,12 +1772,13 @@ const BeatQuestGearScreen = ({ st: stRaw, story, onBack, onLap = null }) => {
         {pick || typeof beatQuestLookAsk !== 'function' ? null : <div className="look" data-beat-quest-gear-look-row>
           <ChipButton data-beat-quest-gear-look="name" onClick={() => { setDiff(null); beatQuestLookAsk({ key, steps: ['name'] }); }}>名前</ChipButton>
           <ChipButton data-beat-quest-gear-look="dye" onClick={() => { setDiff(null); beatQuestLookAsk({ key, steps: ['dye'] }); }}>染める</ChipButton>
-          {armsOn && beatQuestPerkOn() && !beatQuestStarterLocked(st.starter) ? <ChipButton data-beat-quest-perk-entry onClick={() => { setDiff(null); setView('perk'); }}>能力{beatQuestPerkWaiting(st, m) ? <b className="num" style={{ marginLeft: 4, padding: '0 6px', borderRadius: 999, background: '#c23b22', color: '#fff' }}>{beatQuestPerkWaiting(st, m)}</b> : null}</ChipButton> : null}
+          {armsOn && beatQuestPerkOn() && !beatQuestStarterLocked(st.starter) ? <ChipButton data-beat-quest-perk-entry onClick={() => { setDiff(null); setView('perk'); }} style={{ position: 'relative', overflow: 'visible' }}>アビリティ<BeatQuestPerkBadge n={beatQuestPerkWaiting(st, m)} className="at" /></ChipButton> : null}
         </div>}
         {!pick && armsOn && beatQuestFarmOpen(story, 'plus') ? <ChipButton className="grow" data-beat-quest-farm-open onClick={() => { setDiff(null); setGrowArm(((st.armWield[key] || [])[0]) || ''); setGrowTab('grow'); setGrowKind('weapon'); setView('arms'); }} aria-label="武器を育てる"><em>武器を</em>育てる</ChipButton> : null}
       </div>
       {/* 「防ぎ +%」は出さない(台帳 r1214-001・段③で防御の数値に替える) */}
-      <div className="mhqg-stats" data-beat-quest-gear-stats>
+      <div className={`mhqg-stats${wide && !pick && armsOn ? ' six' : ''}`} data-beat-quest-gear-stats>
+        {armsOn ? <BeatQuestForceCells st={st} id={key} /> : null}
         <div><span>攻撃</span><b className="num">{stats.atk.toLocaleString()}</b>{dnum(diff && diff.atk)}</div>
         <div><span>防御</span><b className="num">{stats.def.toLocaleString()}</b>{dnum(diff && diff.def)}</div>
         <div><span>ライフ</span><b className="num">{stats.hp.toLocaleString()}</b>{dnum(diff && diff.hp)}</div>

@@ -252,18 +252,22 @@ const FORCE_CHECKS = [
     checks: ['battle/battle-system-select-check.js'], why: 'モンヒロバトルの入口と導線' },
   // 助手の絵(立ち絵・顔)を差し替えた・足したとき、絵の置き方を持つ所を触ったときは、使う場面の全部で切れ・伸び・ばらつきを見る(2026-11-11)。
   // 絵の余白が変わるだけで、別の画面の寄せ方が合わなくなる(ももすけの絵の差し替えで、モードえらびが顔だけの大写しになっていた)。10分あまりかかるので名指しの所だけ
-  { re: /^(monster-hero\/images\/assistant\/fullbody\/.+\.png|tools\/assistant\/(life-fullbody-art\.py|life-expression-sheets\.py|life-fullbody-(edge|pocket)-check\.js))$/,
+  { re: /^(monster-hero\/images\/assistant\/fullbody\/.+\.(png|webp)|tools\/assistant\/(life-fullbody-art\.py|life-expression-sheets\.py|life-fullbody-(edge|pocket)-check\.js))$/,
     checks: ['assistant/life-fullbody-edge-check.js', 'assistant/life-fullbody-pocket-check.js'], why: '助手の全身画のふちの透過が2値(ギザギザ)に戻っていないか・囲まれた背景の残り' },
   // 助手の絵の縁を原本と比べる(2026-11-28 r1126-095 追記2 社長「新着替えでまた同じ現象だから実装の仕方が悪い」)。
   // 白い縁取り・外の線の消え・ギザギザ・ぼやけが原本より悪ければ落ちる。絵(全身・半身・立ち絵)・原本・絵を作る道具のどれを触っても回す
   { re: /^(monster-hero\/images\/assistant\/(fullbody|santa|stand-[a-z0-9-]+|winter)\/.+\.(png|PNG|webp)|tools\/art-sources\/assistants\/.+|tools\/image\/upscale-anime\/.+|tools\/assistant\/(art_edge|art_edge_metrics|art_webp|art_source|art-edge-check|life-fullbody-art|life-xmas-art-remake|life-dra-santa-art|life-expression-sheets|life-stand-from-fullbody)\.(py|js)|tools\/assistant\/art-edge-pending\.json)$/,
     checks: ['assistant/art-edge-check.js'], why: '助手の絵の縁が原本より悪くなっていないか(白い縁取り・外の線の消え・ギザギザ・ぼやけ。r1126-095 追記2)' },
-  { re: /^monster-hero\/(images\/assistant\/(?!face\/).+\.(png|PNG)|src\/parts\/(56-assistant-life-map|56-assistant-peer)\.jsx)$/,
+  { re: /^monster-hero\/(images\/assistant\/(?!face\/).+\.(png|PNG|webp)|src\/parts\/(56-assistant-life-map|56-assistant-peer)\.jsx)$/,
     checks: ['assistant/assistant-art-scenes-check.js'], why: '助手の絵が使う場面の全部でうまく出ているか' },
-  { re: /^(monster-hero\/images\/assistant\/stand-[a-z0-9-]+\/.+\.png|monster-hero\/images\/assistant\/fullbody\/.+\.png|monster-hero\/data\/assistants\.js|tools\/assistant\/life-stand-[a-z-]+\.(py|js|json))$/,
+  { re: /^(monster-hero\/images\/assistant\/stand-[a-z0-9-]+\/.+\.(png|webp)|monster-hero\/images\/assistant\/fullbody\/.+\.(png|webp)|monster-hero\/data\/assistants\.js|tools\/assistant\/life-stand-[a-z-]+\.(py|js|json))$/,
     checks: ['assistant/life-stand-edge-check.js', 'assistant/life-stand-stale-check.js'], why: '全身画から切り出した立ち絵の上・左・右の端で、頭・腕が切れていないか(r1119-122)・全身画を替えたのに立ち絵が古いまま(r1119-153)' },
   { re: /^(monster-hero\/(images\/home-refresh\/.+|src\/parts\/(17-release-changelog-login-missions|21-home-refresh-nav|79-casebook)\.jsx)|tools\/build-asset-manifest\.js)$/,
     checks: ['image/home-refresh-manifest-check.js'], why: '新しいホームの絵が、公開の印の入・切に合わせて事前ダウンロードの一覧に載るか' },
+  // 助手の絵は WebP になった(2026-11-28 r1126-095・119)。上の決まりが png だけを見ていて、今の絵には1枚も当たっていなかったので webp を足した(2026-12-26)
+  // カードの対戦で使う立ち絵の範囲の表(84 の CARD_ART_KNOWN_BOX)。絵を替えたのに表を書き直していない(#10989)
+  { re: /^monster-hero\/images\/assistant\/(stand-normal\/)?[a-z]+_[a-z]+\.(png|PNG|webp)$|^monster-hero\/src\/parts\/84-screen-card-battle\.jsx$|^tools\/card\/card-art-box-(build|check)\.js$/,
+    checks: ['card/card-art-box-check.js'], why: '助手の立ち絵の範囲の表が、今の絵と合っているか(絵を替えたら card-art-box-build.js で書き直す)' },
   // 助手の絵・原本・保管庫・絵を作る道具を触ったら、目録(キャラごとの CATALOG.md)が現行と合っているかを見る(2026-11-23 r1119-124・r1119-128)。
   // 旧版と最新版の取り違えを防ぐ: 絵を替えたのに目録が古い・正本が無い・現行が正本より古い・旧版が元の場所へ戻った、で落ちる
   { re: /^(monster-hero\/images\/assistant\/.+|tools\/art-sources\/assistants\/.+|archive\/old-art\/.+|tools\/image\/assistant-art-(catalog|ledger).*|tools\/assistant\/(art_source|life-fullbody-art|life-expression-sheets|life-stand-from-fullbody|sorashido-umahone-busts)\.py|tools\/assistant\/life-sleep-faces-make\.js)$/,
