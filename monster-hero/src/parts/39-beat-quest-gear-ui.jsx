@@ -764,6 +764,8 @@ const BEAT_QUEST_MAT_ART = Object.freeze({
   stone: 'images/beat-quest-materials/bq_mat_stone.webp', skin: 'images/beat-quest-materials/bq_mat_skin.webp', rock: 'images/beat-quest-materials/bq_mat_rock.webp',
   shard: 'images/beat-quest-materials/bq_item_shard.webp', ticket: 'images/beat-quest-materials/bq_item_ticket.webp',
   uniqBell: 'images/beat-quest-materials/bq_uniq_bell.webp', uniqStick: 'images/beat-quest-materials/bq_uniq_stick.webp', uniqHammer: 'images/beat-quest-materials/bq_uniq_hammer.webp',
+  uniqSpear: 'images/beat-quest-materials/bq_uniq_spear.webp', uniqAxe: 'images/beat-quest-materials/bq_uniq_axe.webp', uniqFan: 'images/beat-quest-materials/bq_uniq_fan.webp', uniqGauntlet: 'images/beat-quest-materials/bq_uniq_gauntlet.webp',
+  uniqTome: 'images/beat-quest-materials/bq_uniq_tome.webp', uniqGreatsword: 'images/beat-quest-materials/bq_uniq_greatsword.webp', uniqBaton: 'images/beat-quest-materials/bq_uniq_baton.webp',
 });
 const BQG_SHARD = (
   <svg className="shard" viewBox="0 0 28 28" aria-hidden="true"><image href={BEAT_QUEST_MAT_ART.shard} width="28" height="28" /></svg>
