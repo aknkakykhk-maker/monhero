@@ -1,7 +1,7 @@
 // 4曲の HELL: 親指で押せない(横持ち・縦持ち)と、指が同じ位置に来る形を0へ。時刻・幅・数は変えず、近くの単発を2レーンまで横へずらす
 const fs=require('fs'),R=process.cwd()+'/tools/mode/',HR=require(R+'rhythm-chart-hand-rules.js'),T=require(R+'rhythm-ref-tiers.js'),SP=require(R+'rhythm-hell-sameplace-fix.js'),X=require(R+'rhythm-held-cross.js'),{tokensOf}=require(R+'rhythm-hell-confuse-fix.js'),{HELL_LANDSCAPE}=require(R+'rhythm-hell-mix.js');
 const W=process.argv.includes('--write'),F='monster-hero/data/rhythm-mode.js';let src=fs.readFileSync(F,'utf8');const {chartOf}=X.loadCharts();
-const MK={datte_sukidamon:'datte-sukidamon-v3-hell',freedom_dive:'freedom-dive-v3-hell'};
+const MK={kiki_issen_short:'kiki-issen-short-v3-hell'};
 const imp=N=>{const d=T.fromRuntime(N);return ['landscape','portrait'].map(p=>T.thumbCheck(d,T.THUMB_PROFILES[p]).issues.filter(i=>i.kind==='impossible'))};
 const hist=N=>{const c=HR.countsOf(N);return {...Object.fromEntries(Object.entries(c).filter(([,v])=>typeof v==='number')),confuse:HR.skyConfusable(N).length,flat:HR.flatCross(N).length,band:HR.heldBandBlocked(N).length,held:X.heldCrosses(N).list.length}};
 const at=i=>i.at??i.t??i.timeMs;

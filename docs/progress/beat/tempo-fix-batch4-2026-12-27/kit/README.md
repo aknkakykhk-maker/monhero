@@ -15,4 +15,4 @@
 | 8 | `song.sh <曲> back` | 全曲版へ書き、Lv.・盛り上がり・正本へ戻す |
 | 9 | `capjob.sh`(区切りは `|`・題名の版も渡せる)→ `mix7.py` → `vc7.py` → `readme.py` | 見本を撮る → 並べて拍の音 → 時刻を測る → 説明書 |
 | 9b | `thin.js` | EXPERT の叩く回数が MASTER の1.03倍を超えたら、音の弱い単発を抜く |
-| 10 | `hs3.sh`(値と候補)→ `hellmust3.js`・`fixat.js`・`headcut.js`・`addhold.js`・`bandfix.js` | HELL。最後に `sing.sh` で SINGULARITY(1曲約135秒・1曲ずつ) |
+| 10 | `hs3.sh`(値と候補)→ `hthin.js`(弱い単発を抜く)・`fixmon.js`(モンスターノーツだけ動かす)・ `hellmust3.js`・`fixat.js`・`headcut.js`・`addhold.js`・`bandfix.js` | HELL。最後に `sing.sh` で SINGULARITY(1曲約135秒・1曲ずつ) |
