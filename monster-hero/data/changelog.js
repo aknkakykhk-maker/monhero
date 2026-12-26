@@ -49,6 +49,41 @@ const CHANGELOG = [
     ],
   },
   {
+    date: "2026-12-27 03:55", type:'fix', group:'rhythm', status:'new', minor:true, helpId:'rhythm-dungeon', title:'ダンジョンの知らせと、曲名まわりなどの表示を直しました',
+    items:[
+      '■ダンジョン',
+      'ダンジョンの曲を選ぶ画面に、「曲を決めると、この階では選び直せません」と出ます。',
+      '拾った物がいっぱいのときは、宝箱の部屋に「満杯で拾えない」と出ます。',
+      '休憩所の知らせは、実際に戻ったライフの数を出します。',
+      '■曲名のまわり',
+      'short ver. などの版で遊んだとき、一時停止と結果の曲名の横に版の名前が出ます。',
+      '横画面の曲選びで、お気に入りの♡が版の切り替えに重なっていたのを直しました。',
+      '結果の「NEW RECORD」が出る瞬間に、「SCORE」の字へ重なっていたのを直しました。',
+    ],
+  },
+  {
+    date: "2026-12-27 03:55", type:'fix', group:'rhythm', status:'new', helpId:'rhythm-dungeon', title:'ダンジョンの「潜る」が、画面の下へ押し出される不具合を直しました',
+    items:[
+      '強化をたくさん取ると、階の地図で強化の札が何段にも並び、「潜る」のボタンが画面の下へ押し出されていました。',
+      '同じ強化は1つの札にまとめ、「コンボ 4個」のように数を付けます。強化の効果は変わりません。',
+    ],
+  },
+  {
+    date: "2026-12-27 03:52", type:'fix', group:'rhythm', title:'音とずれていた3つの曲の譜面を直しました', status:'new',
+    items:[
+      '「Stay With Me」(通常版と short ver.)・「天翔る翼」・「ワルキューレ」の short ver. は、ノーツが曲の音とずれていました。曲の速さに合わせて、全部の難易度の譜面を作り直しました。難しさは今までとほぼ同じです。',
+      '【通常版】Stay With Me のレベルは EASY Lv.6 ／ NORMAL Lv.7 ／ HARD Lv.11 ／ EXPERT Lv.17 ／ MASTER Lv.21 ／ HELL Lv.58 です。',
+      '【通常版】Stay With Me のノーツ数は 285 ／ 336 ／ 469 ／ 498 ／ 548 ／ 755 です。',
+      '【short ver.】Stay With Me のレベルは EASY Lv.7 ／ NORMAL Lv.10 ／ HARD Lv.14 ／ EXPERT Lv.20 ／ MASTER Lv.30 ／ HELL Lv.55 です。',
+      '【short ver.】Stay With Me のノーツ数は 217 ／ 269 ／ 357 ／ 457 ／ 535 ／ 485 です。',
+      '「天翔る翼」のレベルは EASY Lv.9 ／ NORMAL Lv.11 ／ HARD Lv.24 ／ EXPERT Lv.32 ／ MASTER Lv.47 ／ HELL Lv.63 です。',
+      '「天翔る翼」のノーツ数は 219 ／ 267 ／ 355 ／ 451 ／ 532 ／ 502 です。',
+      '【short ver.】ワルキューレのレベルは EASY Lv.9 ／ NORMAL Lv.12 ／ HARD Lv.25 ／ EXPERT Lv.33 ／ MASTER Lv.48 ／ HELL Lv.49 です。',
+      '【short ver.】ワルキューレのノーツ数は 353 ／ 430 ／ 678 ／ 739 ／ 861 ／ 621 です。',
+      '今までの自己ベストとランキングの記録は、そのまま残ります。',
+    ],
+  },
+  {
     date: "2026-12-27 02:54", type:'fix', title:'セッション券の枚数が合わなくなる不具合を直しました', status:'new', group:'rhythm',
     items:[
       'セッション券の枚数が合わなくなることがあったのを直しました。',
@@ -227,6 +262,9 @@ const CHANGELOG = [
     items:[
       '助手の説明・紹介・ワンポイントアドバイス・助手の選択・呼び方・ひとこと・時刻表示・スキップチケットの確認が、石の板と金の縁になりました。',
       'ビートランクのごほうびの窓は、紫の石です。',
+      '神殿の寄付・魂格特性・超越の窓も、同じ見た目になりました。',
+      '超越の実・虹のプシュケーの変換・魂格特性の強化は、画面が小さくても、結果の数と決めるボタンが同時に見えます。',
+      '魂格の結晶と全リセットの窓に、マスモンの絵が重なっていたのを直しました。',
     ],
   },
   {
@@ -14409,6 +14447,17 @@ const CHANGELOG = [
     ],
   },
   {
+    // 2026-10-03 ユーザー指示「2曲追加」。歯ごたえ(激しさの中間 strong)はユーザーが決めた
+    date: "2026-10-03 16:03", seenAliases:['update-1l8dbek'], type:'update', title:'新曲「Stay With Me ～Locked Fate～ short ver.」を追加しました', group:'rhythm', idTitle:'モンヒロビート：新曲「Stay With Me ～Locked Fate～ short ver.」を追加しました', status:'new',
+    image: 'images/song-art/stay-with-me.jpg?v=0a8784f80cf1',
+    items:[
+      'モンヒロビートに「Stay With Me ～Locked Fate～ short ver.」（2分57秒）を追加しました。曲えらびからすぐ遊べます。',
+      'レベルは EASY Lv.7 ／ NORMAL Lv.10 ／ HARD Lv.16 ／ EXPERT Lv.20 ／ MASTER Lv.31 です。',
+      'ノーツ数は 217 ／ 269 ／ 357 ／ 457 ／ 535 です。',
+    ],
+    assistantNotice: { id:'update_notice_stay_with_me_short_v1', type:'content' },
+  },
+  {
     // 2026-10-03 ユーザー指示「2曲追加」。歯ごたえ1.2はユーザーが決めた
     date: "2026-10-03 16:03", type:'update', title:'新曲「綺季一閃 ～花雪に舞う詠姫～ short ver.」を追加しました', group:'rhythm', idTitle:'モンヒロビート：新曲「綺季一閃 ～花雪に舞う詠姫～ short ver.」を追加しました', status:'new',
     image: 'images/song-art/kiki-issen.jpg?v=49bfb0c27729',
@@ -14418,17 +14467,6 @@ const CHANGELOG = [
       'ノーツ数は 318 ／ 368 ／ 497 ／ 592 ／ 628 です。',
     ],
     assistantNotice: { id:'update_notice_kiki_issen_short_v1', type:'content' },
-  },
-  {
-    // 2026-10-03 ユーザー指示「2曲追加」。歯ごたえ(激しさの中間 strong)はユーザーが決めた
-    date: "2026-10-03 16:03", type:'update', title:'新曲「Stay With Me ～Locked Fate～ short ver.」を追加しました', group:'rhythm', idTitle:'モンヒロビート：新曲「Stay With Me ～Locked Fate～ short ver.」を追加しました', status:'new',
-    image: 'images/song-art/stay-with-me.jpg?v=0a8784f80cf1',
-    items:[
-      'モンヒロビートに「Stay With Me ～Locked Fate～ short ver.」（2分57秒）を追加しました。曲えらびからすぐ遊べます。',
-      'レベルは EASY Lv.7 ／ NORMAL Lv.10 ／ HARD Lv.16 ／ EXPERT Lv.20 ／ MASTER Lv.31 です。',
-      'ノーツ数は 243 ／ 292 ／ 395 ／ 491 ／ 564 です。',
-    ],
-    assistantNotice: { id:'update_notice_stay_with_me_short_v1', type:'content' },
   },
   {
     // 2026-10-03 ユーザー指示「マルチ曲選択でのおまかせはみんなでの曲抽選のときは他の人のが優先されるようにして」「マルチでの演出量を完全に軽くじゃないやつも切り替えられるようにして」

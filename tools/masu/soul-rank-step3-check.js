@@ -187,7 +187,7 @@ check('連携は習得する200Pの単純UI',
   app.includes('data-soul-trait-learn-coordination')&&app.includes('習得する 200P'));
 check('魂格再編は専用確認シートから1冊消費',
   app.includes('data-soul-trait-respec-open')&&app.includes('data-soul-trait-respec-sheet')
-  &&app.includes('1冊使って再編'));
+  &&app.includes('>再編する</ModalSheetButton>'));
 check('魂格特性強化はmh_masu_monsだけを検証保存',
   (()=>{const i=app.indexOf('const commitSoulTraitUpgrade');const j=app.indexOf('const commitSoulTraitRespec',i);const b=app.slice(i,j);return b.includes("key:'mh_masu_mons'")&&!b.includes("key:'mh_owned_items'");})());
 check('魂格再編はmh_masu_mons/mh_owned_itemsを取引保存',
