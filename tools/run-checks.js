@@ -144,7 +144,7 @@ const FORCE_CHECKS = [
   // 変更の多い束では、名前だけで当たった検査が上限からあふれる。#10956 の「曲の行が2行に増えて、縦320の地図のボタンが重なる」が、束の CI で回らずに main へ入った(2026-12-26)
   { re: /^monster-hero\/src\/parts\/80-screen-rhythm-quest\.jsx$|^tools\/mode\/beat-quest-orient-check\.js$/, checks: ['mode/beat-quest-orient-check.js'], why: 'ビートクエストの地図・装備・戦いのボタンが、縦・横・回した横の全部で押せるか' },
   // 助手の顔アイコンは、社長が選んだ切り方の表(face-icons-crops.json)のとおりに切った物だけ(2026-12-24 r1223-432・465)。顔・切り元の絵・表のどれを変えても回す
-  { re: /^monster-hero\/images\/assistant\/(?:[a-z0-9-]+\/)?(?:face\/[a-z]+_[a-z]+\.PNG|[a-z]+_[a-z]+\.webp)$|^tools\/assistant\/face-icons-(crops\.json|cut\.py|cut-check\.js)$/, checks: ['assistant/face-icons-cut-check.js', 'assistant-face-check.js'], why: '助手の顔アイコンが、選んだ切り方の表のとおりか・顔が真ん中か' },
+  { re: /^monster-hero\/images\/assistant\/(?:[a-z0-9-]+\/)?(?:face\/)?[a-z]+_[a-z]+\.(?:PNG|webp)$|^tools\/assistant\/face-icons-(crops\.json|cut\.py|cut-check\.js)$/, checks: ['assistant/face-icons-cut-check.js', 'assistant-face-check.js'], why: '助手の顔アイコンが、選んだ切り方の表のとおりか・顔が真ん中か' },
   { re: /^tools\/ci\/no-production\.js$|^tools\/hooks\/no-production-env|^\.claude\/settings\.json$/, checks: ['hooks/no-production-env-check.js'], why: '直接打った検査も本番へ出ず、道具が無くても node が動くか' },
   { re: /^tools\/ci\/(no-production|block-production)|^monster-hero\/src\/parts\/26-supabase\.jsx$|^\.github\/workflows\/compiled-check\.yml$/, checks: ['repo/no-production-check.js'], why: '検査が本番の Supabase へ通信を出さないか' },
   { re: /^\.github\/workflows\/compiled-check\.yml$|^tools\/repo\/live-age\.js$/, checks: ['repo/deploy-gate-check.js', 'repo/night-news-check.js'], why: '公開を飛ばす条件と、本番が古いままの知らせ' },
@@ -168,6 +168,8 @@ const FORCE_CHECKS = [
   // 選び方そのもの(2026-11-11)。選び方を直したら、名指しで読む検査が漏れていないか・どの領域にも入らない検査が無いかを確かめる
   { re: /^tools\/run-checks(-deps)?\.js$|^tools\/run-checks-(always|known-fail)\.json$/, checks: ['run-checks-select-check.js'], why: '--changed の選び方(漏れ・どこにも入らない検査)' },
   { re: /^tools\/(run-checks|wide-checks-merge|wide-checks-shard-check)\.js$|^\.github\/workflows\/compiled-check\.yml$/, checks: ['wide-checks-shard-check.js'], why: '広い検査を台に分けても漏れ・重複が無い(--shard・まとめの道具・ワークフロー)' },
+  // 起動の扉の絵の置き方と、画面の高さが短く測られる iPhone(2026-12-26 社長「タイトル上にずれてる」)
+  { re: /^tools\/site-source\.html$|^monster-hero\/src\/parts\/21-boot-door\.jsx$|^monster-hero\/data\/images\/title-screen-.+\.jpg$|^tools\/boot\/boot-door-fit-check\.js$/, checks: ['boot/boot-door-fit-check.js'], why: 'タイトル(円盤石の扉)で絵の上・題字・円盤石が切れない・重ならない。高さが短く測られた iPhone でも下に黒い帯が残らない' },
   // モンヒロビートの重さ(2026-11-21 r1119-058 社長「モンビーは重さチェックもちゃんとしたほうがいい」)。本物の演奏画面を CPU を遅くして測り、origin/main より止まりが増えたら NG
   { re: /^monster-hero\/src\/parts\/(29-rhythm-screens|30-rhythm-play|58-screen-rhythm)\.jsx$|^tools\/mode\/rhythm-leave-leak-check\.js$/, checks: ['mode/rhythm-leave-leak-check.js'], why: 'モンヒロビートを出入り(曲えらび・演奏・やめる)したあと、HOME の DOM と監視が入る前より増えていないか(r1207-008)' },
   { re: /^monster-hero\/src\/parts\/(28-rhythm-shared|30-rhythm-play)\.jsx$|^monster-hero\/data\/rhythm-mode\.js$|^tools\/mode\/rhythm-stall-check\.js$/, checks: ['mode/rhythm-stall-check.js'], why: 'モンヒロビートの演奏画面の止まり(50ms 超のコマ)が origin/main より増えていないか' },
@@ -200,9 +202,15 @@ const FORCE_CHECKS = [
   { re: /^monster-hero\/src\/parts\/(56-assistant-life-masmon-taste|60-app)\.jsx$|^tools\/assistant\/taste-multi-wire-check\.js$/, checks: ['assistant/taste-multi-wire-check.js'], why: 'マルチの結果から、助手の好き・苦手(win / lose)へつながっているか(r1115-007)' },
   { re: /^monster-hero\/src\/parts\/(11-masu-progression|60-app|62-screen-masu-temple)\.jsx$|^tools\/masu\/soul-rank-rescue-check\.js$/, checks: ['masu/soul-rank-rescue-check.js'], why: '魂格を持つのに超越していないマスモンの救済が、対象だけを1回だけ直し、写しを残すこと' },
   { re: /^monster-hero\/src\/parts\/(11-masu-progression|25-storage|60-app|66-screen-masu-fusion)\.jsx$|^tools\/market\/wallet-.*\.js$/, checks: ['market/wallet-latest-value-check.js', 'market/wallet-screens-browser-check.js'], why: 'ダイヤ・経験値・持ち物が、どの入口でも「もらった分だけ増え、払った分だけ減る」こと(前の画面の数で計算しない)' },
+  { re: /^monster-hero\/src\/parts\/(25-storage|60-app)\.jsx$|^tools\/market\/purchase-save-.*\.js$/, checks: ['market/purchase-save-together-browser-check.js'], why: '買い物と寄付で、払う物と受け取る物がいつもそろって保存されること' },
+  { re: /^monster-hero\/src\/parts\/(20-market-notices-help|41-screen-ui|55-screen-breeder-market)\.jsx$|^tools\/market\/market-quote-.*\.js$/, checks: ['market/market-quote-browser-check.js', 'market/market-bulk-purchase-browser-check.js'], why: '数の桁・0のまま買えない・売り場どうしの残高・値札のお金・知らせの持ち越し(押した中身と見積もりが同じこと)' },
+  { re: /^monster-hero\/src\/parts\/(11-masu-progression|41-screen-ui|62-screen-masu-(offering|temple)|66-screen-masu-fusion)\.jsx$|^tools\/masu\/temple-quote-.*\.js$/, checks: ['masu/temple-quote-browser-check.js', 'masu/offering-check.js'], why: '神殿の見積もり(合体の2通り・まとめて転生の内訳・お布施の残りと止まった理由)が、実際の結果と同じこと' },
+  { re: /^monster-hero\/src\/parts\/53-screen-gift-box\.jsx$|^tools\/ui\/gift-deadline-.*\.js$/, checks: ['ui/gift-deadline-browser-check.js'], why: 'ギフトの期限を開いたまままたいだとき・受け取れなかったときに、画面の数とボタンと知らせが合っていること' },
   { re: /^monster-hero\/src\/parts\/(14-audio|60-app)\.jsx$|^monster-hero\/audio\/se-ui-|^tools\/audio\/ui-se-kind-check\.js$/, checks: ['audio/ui-se-kind-check.js'], why: 'ボタンと画面の音11種類(種類の見分け・重ならない・遅れない・消音)' },
   { re: /^monster-hero\/data\/mhsave-backup\.js$|^monster-hero\/src\/parts\/(25-storage|26-cloud-save|60-app)\.jsx$|^tools\/boot\/restore-migration-marks-check\.js$/, checks: ['boot/restore-migration-marks-check.js'], why: '引き継ぎの復元: 古いバックアップの移し替え・端末の空きが足りないとき・戻した後の上書き' },
+  { re: /^monster-hero\/src\/parts\/(35-raid-|36-raid-|39-raid-rhythm)[^/]*$|^tools\/mode\/raid-rhythm-give-back-check\.js$/, checks: ['mode/raid-rhythm-give-back-check.js'], why: '曲を読めず一度も始まらなかったレイドの回数が、1回だけ戻るか' },
   { re: /^monster-hero\/src\/parts\/(36-raid-|39-raid-rhythm|60-app)[^/]*$|^tools\/boot\/after-network-save-check\.js$/, checks: ['boot/after-network-save-check.js'], why: '通信のあとの保存で、待っている間に変わった記録を消さない・送れなくても自己ベストを残す' },
+  { re: /^monster-hero\/src\/parts\/(41-screen-ui|60-app)\.jsx$|^tools\/boot\/first-battle-offer-.*\.js$/, checks: ['boot/first-battle-offer-browser-check.js'], why: 'はじめての人の練習の誘いが、続けた押しで飛ばない・お話と重ならないこと' },
   { re: /^monster-hero\/src\/parts\/(17-release-changelog-login-missions|34-friends-api|60-app)\.jsx$|^tools\/boot\/login-day-and-link-check\.js$/, checks: ['boot/login-day-and-link-check.js'], why: '開いたまま日が変わったときのログインボーナス・招待リンクで来たはじめての人' },
   { re: /^monster-hero\/src\/parts\/(25-storage|26-cloud-auth|41-cloud-backup-ui|60-app)\.jsx$|^tools\/boot\/other-tab-cloud-lost-check\.js$/, checks: ['boot/other-tab-cloud-lost-check.js'], why: '同じ端末で2つ開いたときに育てた分を消さない・連携が外れたら知らせる' },
   { re: /^monster-hero\/data\/mhsave-backup\.js$|^monster-hero\/src\/parts\/(26-cloud-(auth|save)|41-cloud-backup-ui)\.jsx$|^tools\/boot\/cloud-kept-restore-check\.js$/, checks: ['boot/cloud-kept-restore-check.js'], why: 'アカウント連携の「控えから復元」: 消える控えを先に出す・失敗しても今のデータが残る' },
@@ -233,6 +241,7 @@ const FORCE_CHECKS = [
   // 保存キー(mh_*)は docs/spec/SAVE_DATA.md の一覧に載せる決まり。本体・データを触ったら必ず確かめる
   // (2026-10-12・新しいキーを一覧に書き忘れて main で落ちた。ファイル名の語では拾えない)
   { re: /^monster-hero\/(src\/parts\/.+\.jsx|data\/.+\.js|index\.html)$|^docs\/spec\/SAVE_DATA\.md$/, checks: ['boot/save-keys-check.js'], why: '保存キーが SAVE_DATA.md の一覧に載っているか' },
+  { re: /^monster-hero\/(sw\.js|src\/parts\/13-asset-source\.jsx)$|^tools\/boot\/sw-audio-fallback-check\.js$/, checks: ['boot/sw-audio-fallback-check.js'], why: '同じ場所に無い曲を、sw.js が置き場から読んで返すか・読み先がページの側と同じか' },
   { re: /^monster-hero\/(sw\.js|src\/parts\/(13-asset-source|14-audio|25-asset-cache)\.jsx)$|^supabase\/functions\/asset-sync\/|^docs\/sql\/game-assets\/|^tools\/boot\/asset-storage-check\.js$/, checks: ['boot/asset-storage-check.js'], why: '音源を Supabase の置き場から読む道(だめなら GitHub Pages・2回目は通信なし・中身の印の照合)と、写す側の関数の守り' },
   { re: /^monster-hero\/(sw\.js|src\/parts\/25-asset-cache\.jsx)$|^tools\/(build|stamp-version|stamp-game-build|build-asset-manifest)\.js$|^tools\/boot\/code-prefetch-check\.js$/, checks: ['boot/code-prefetch-check.js'], why: '新しい版を出したら必ず新しい本体が動くか(事前ダウンロードの JS・CSS)' },
   { re: /^(CLAUDE|AGENTS|README)\.md$|^docs\/|^\.claude\/skills\//, checks: ['rules-index-check.js'], why: 'ルールと資料' },
@@ -502,10 +511,10 @@ function keepVisualCompare(heavy, files, base) {
   process.env.MH_VC_ONLY = scenes.join(',');
   return `撮り比べ: 変わった部品が出る ${scenes.length} 画面だけ撮る(残りは夜): ${scenes.map(id => `${id}←${why.get(id)}`).join(' / ')}`;
 }
-// 絞った撮り比べの見込み(秒)。全画面だと CI で1つの大きさに8〜10分(2026-12-24 の実測 482〜607秒)
+// 絞った撮り比べの、小分け1つの見込み(秒)。全画面だと CI で1つの大きさに8〜15分(2026-12-24 482〜607秒・12-26 615〜876秒)、小分けはその半分
 function visualCompareSec(command) {
   const n = (process.env.MH_VC_ONLY || '').split(',').filter(Boolean).length;
-  return / --part rot$/.test(command) ? 120 : 60 + 540 * n / require('./browser/scene-parts').IDS.length;
+  return / --part rot$/.test(command) ? 120 : 60 + 320 * n / require('./browser/scene-parts').IDS.length;
 }
 // 組み立て後の本体を読む、5秒以下の検査か(時間の表に無い物は、画面を開かないなら短いとみなす)
 const SHORT_SOURCE_SEC = 5;
@@ -1136,12 +1145,15 @@ const PR_COST_SEC = {
   'mode/beat-quest-turn-check.js': 82,
   'novel/xmas-text-wrap-browser-check.js': 368,
   'ui/rhythm-options-reach-check.js': 100,
+  // 撮り比べの小分け。束80 の実績(縦876秒・PC662秒・横615秒)を前半・後半に分けた見込み。実績ができたらそちらを使う
+  ...Object.fromEntries([['tate', 440], ['yoko', 310], ['pc', 330]].flatMap(([t, sec]) => [1, 2].map(k => [`browser/visual-compare-check.js --part ${t}-${k}`, sec]))),
+  'browser/visual-compare-check.js --part rot': 100,
 };
 // 検査の選択が終わった後だけ使う。ゲームに変更のない場合も撮り比べの検査を実行するが、
 // 同一版を確かめてすぐ終わる（#10401 は見込み12分に対して0.2秒）。1台を空けたままにしない。
 function executionTimes(files, times) {
   if (files.some(f => f.startsWith('monster-hero/'))) return times;
-  return { ...times, 'browser/visual-compare-check.js': 1 };
+  return { ...times, ...Object.fromEntries(['browser/visual-compare-check.js', ...Object.keys(times).filter(c => c.startsWith('browser/visual-compare-check.js'))].map(c => [c, 1])) };
 }
 
 // prShards: PR の台を決める時だけ、単独実行を4組すべてを使う重さで分担する。
@@ -1207,9 +1219,9 @@ function buildShardTimes(commands, times = readTimes(), build = process.env.GITH
   };
 }
 const smallParts = (commands) => require('./ci/parts').expand(commands, new Set(Object.keys(readKnownFail())));
-// 撮り比べを分けるのは、全部の検査を回す時だけ(1本では上限の1200秒を超える・2026-12-26)。分けた結果では --intended(意図した違いの控え)が使えないので、--changed や名指しの時は1本のまま。
-// 秒数の表を作り直す回も分けない(表は検査1本ごとの秒数で、重い検査を選ぶのにも使う)
-const localParts = (commands, opts = {}) => (opts.saveTimes ? commands : commands.flatMap(c => (c.startsWith(VISUAL_COMPARE) && !(opts.areas || []).includes('all') ? [c] : smallParts([c]))));
+// 手元で同時に回す時の小分け。CI と同じ分け方(撮り比べも、1本では混んだ手元で上限の1200秒を超えるので大きさごとに分ける・2026-12-26)。
+// 秒数の表を作り直す回だけは分けない(表は検査1本ごとの秒数で、重い検査を選ぶのにも使う)
+const localParts = (commands, opts = {}) => (opts.saveTimes ? commands : smallParts(commands));
 // 選んだ検査を n 台に分ける(2026-12-07 r1207-018)。同じ入力なら必ず同じ分け方(台ごとに別々に呼んでも漏れ・重複が出ない)。
 // 同じポートを使う検査は同じ台へ(planLanes の組と同じ)。重い物から空いている台へ(LPT)。1本ずつ回す検査(solo)も台に割り振る
 function shardPlan(commands, n, times = buildShardTimes(commands), prShards = false) {

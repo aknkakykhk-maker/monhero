@@ -393,7 +393,7 @@ const cardAttachOk = (db, st, p, mon, main, c) => {
   if (w.breederMaxGuts !== undefined) return main.user === 'breeder' && !cardHasEff(main, 'attach') && (main.guts || 0) <= w.breederMaxGuts;
   if (!mon || main.user === 'breeder') return false;
   if (!(w.kinds || ['pow', 'int']).includes(main.kind)) return false;
-  if (w.area && !cardHasEff(main, 'area')) return false;
+  if (w.area && !cardHasEff(main, 'area') && !cardHasEff(main, 'split')) return false; // 急襲: 割り振る技は、2体以上に割り振る手だけ(cardAttackOptions)
   if (w.lifeMax !== undefined && mon.life > w.lifeMax) return false;
   if (w.deckEmpty && me.deck.length) return false;
   if (w.pure && !cardIsPureMon(mon)) return false;
@@ -619,7 +619,9 @@ const cardAttackOptions = (db, st) => {
         if (cardHasEff(card, 'split')) {
           // ショットガン: 割り振りごとに1つの手(target は無し・split に相手の3体ぶんの点)
           const alive = opp.mons.map((t) => cardCanTarget(card, t, st.turn));
-          cardSplits(card.damage || 0, alive).forEach((sp) => { const ts = sp.map((x, j) => (x > 0 ? { p: cardOther(p), m: j } : null)).filter(Boolean); if (cardTauntOk(st, p, ts, false)) out.push({ type: 'attack', mon: mi, hand: idxs, target: null, split: sp }); });
+          // 急襲(複数のモンスターにダメージを与える技に付ける札)は、2体以上に割り振ったときだけ(2026-12-26 社長)
+          const many = idxs.some((i) => { const w = (cardEff(cardOf(db, me.hand[i]), 'attach') || {}).when; return !!(w && w.area); });
+          cardSplits(card.damage || 0, alive).forEach((sp) => { const ts = sp.map((x, j) => (x > 0 ? { p: cardOther(p), m: j } : null)).filter(Boolean); if (many && ts.length < 2) return; if (cardTauntOk(st, p, ts, false)) out.push({ type: 'attack', mon: mi, hand: idxs, target: null, split: sp }); });
           return;
         }
         opp.mons.forEach((t, j) => { if (cardCanTarget(card, t, st.turn) && cardTauntOk(st, p, [{ p: cardOther(p), m: j }], false) && !(byTarget && cardFieldBanned(db, st, p, mi, card, idxs, 0, t))) out.push({ type: 'attack', mon: mi, hand: idxs, target: { p: cardOther(p), m: j } }); });
@@ -1262,12 +1264,13 @@ const cardApplyAction = (db, st0, act) => {
 // 先読みの深さと気まぐれは難易度で決まる(5-5)。★次の1手を選ぶ所・デッキを組む所は差し替えられる口にしておく
 // sloppy … その場の1手を、考えずに選ぶ割合(守りを出し忘れる・手札を適当にガッツへ回す・適当な相手を狙う)
 const CARD_AI_LEVELS = Object.freeze({
+  // stackGuard … 最後の1体のとき、1枚では助からない攻撃を、守りの重ね合わせで助かるかまで見る(cardAiStackGuard)
   // point … 勝ったときのビートP / loops … 勝ったときのクイック周回(◯周ぶん)。社長が案Aに決めた(台帳 #3484)
   easy:   { depth: 0, whim: 0.30, sloppy: 0.55, point: 80, loops: 14 },
   normal: { depth: 1, whim: 0.15, sloppy: 0.30, point: 110, loops: 16 },
   hard:   { depth: 2, whim: 0.08, sloppy: 0.15, point: 140, loops: 18 },
   expert: { depth: 3, whim: 0.04, sloppy: 0.06, point: 170, loops: 20 },
-  master: { depth: 3, whim: 0.01, sloppy: 0, point: 200, loops: 22, readHand: true },
+  master: { depth: 3, whim: 0.01, sloppy: 0, point: 200, loops: 22, readHand: true, stackGuard: true },
 });
 // くせの重み(設計書 5-5 の表と同じ数)
 const CARD_AI_HABITS = Object.freeze({
@@ -1667,6 +1670,34 @@ const cardAiEvadeAllCovers = (st, pd) => {
 };
 // 守りの1枚に点を付ける(出さないなら pass)
 // gopt … 戦術カード(82-card-tactics-core)から: only(守りの候補を絞る)・force(守れるなら、しきい値を見ずに守る)。無ければ今のまま
+const CARD_AI_STACK_GUARD_MAX = 3; // 重ねて試す守りの枚数の上限
+// 最後の1体が倒れる攻撃で、守りを何枚か続けて出せば負けないなら、その1枚目を返す(少ない枚数・払うガッツの少ない組から)。無ければ null
+//   1枚ずつ見る cardAiChooseGuard は「1枚では倒れるのが変わらない守り」を外すので、重ねれば助かる所を見送っていた(2026-12-26 社長)
+const cardAiStackGuard = (db, st, only = null) => {
+  const q = st.pending.defender;
+  let line = [{ s: st, head: null, paid: 0 }];
+  for (let n = 1; n <= CARD_AI_STACK_GUARD_MAX && line.length; n++) {
+    const next = [];
+    let best = null;
+    line.forEach((x) => {
+      const hand = x.s.players[q].hand;
+      const seen = new Set(); // 同じ番号の札は1回だけ試す
+      cardGuardOptions(db, x.s).filter((o) => !only || only(o)).forEach((o) => {
+        const key = `${hand[o.hand]}:${o.mon}`;
+        if (seen.has(key)) return;
+        seen.add(key);
+        const s = cardApplyAction(db, x.s, o);
+        if (!s) return;
+        const y = { s, head: x.head || o, paid: x.s.players[q].guts.length - s.players[q].guts.length + x.paid };
+        const end = cardAiSettle(db, s);
+        if (end && (end.winner === null || end.winner === q)) { if (!best || y.paid < best.paid) best = y; } else if (s.pending && s.pending.defender === q) next.push(y);
+      });
+    });
+    if (best) return best.head;
+    line = next;
+  }
+  return null;
+};
 const cardAiChooseGuard = (db, st, policy, rand, gopt = null) => {
   const pd = st.pending;
   const q = pd.defender;
@@ -1686,6 +1717,10 @@ const cardAiChooseGuard = (db, st, policy, rand, gopt = null) => {
   if (dmg <= 0) return { type: 'pass' };
   // 守らないを選ぶこともある(2026-10-29 社長「場合によっては、ガードを残さない選択もあってよい」)。倒れる攻撃はいつもどおり守る
   const dies = target.life <= dmg;
+  if (dies && passLoses && policy.level && policy.level.stackGuard && me.mons.filter((m) => !m.ko).length === 1 && opts.every(loseAfter)) {
+    const stack = cardAiStackGuard(db, st, gopt && gopt.only);
+    if (stack) return stack;
+  }
   const guardsInHand = me.hand.filter((n) => cardIsGuardKind((cardOf(db, n) || {}).kind)).length;
   // とどめ向きの子: 次の自分の番に倒せる相手がいて、守るとそのガッツが足りなくなるなら、倒れない攻撃は受ける
   const opp = st.players[cardOther(q)];
@@ -2459,7 +2494,9 @@ const cardAiBuildDeck = (db, who, levelId = 'normal', rand = null, opts = {}) =>
   // face.noise … 助手の推し・好き・素顔のデッキの強さのそろえ(83 の CARD_AI_FACE_NOISE。社長の案B・2026-11-08)。渡さなければ今と同じ
   const faceNoise = opts && opts.face && Number.isFinite(opts.face.noise) ? Math.max(-0.3, Math.min(0.6, opts.face.noise)) : 0;
   const noise = Math.max(0, cfg.noise + (((CARD_AI_DECK_TUNE[who] || {})[levelId]) || 0) + faceNoise);
-  pool.forEach((c) => { const v = cardAiCardValue(c, habit) + noise * (rnd() * 2 - 1); if (!byName[c.name] || byName[c.name].v < v) byName[c.name] = { c, v }; });
+  // 倒れた決まった種族を戻す札(ヒノトリの復活)は、その種族のモンスターが3体の中にいるときだけ(2026-12-26 社長)。乱数は同じだけ引く(ほかの札の選び方を変えない)
+  const useless = (c) => { const rv = cardEff(c, 'revive'); return !!rv && !!rv.species && !mons.some((m) => m && m.species === rv.species); };
+  pool.forEach((c) => { const v = cardAiCardValue(c, habit) + noise * (rnd() * 2 - 1); if (useless(c)) return; if (!byName[c.name] || byName[c.name].v < v) byName[c.name] = { c, v }; });
   const ranked = Object.values(byName).sort((a, b) => b.v - a.v || (a.c.no < b.c.no ? -1 : 1));
   const preferOn = levelId === 'hard' || levelId === 'expert' || levelId === 'master';
   // 方針の札は、入れたい度の上位(CARD_AI_PLAN_RANGE.preferTop)にある物だけ(この3体で使えない札・弱い札は捨てる)
