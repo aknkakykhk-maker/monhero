@@ -351,6 +351,9 @@ const FORCE_CHECKS = [
   // バトルの演出は「出す→待つ→消す」。ランを片付けると**消すほうへ到達しない**ので、
   // 片付けで捨て忘れると次のランの画面に残る(2026-09-20・誰もいない間合いに技名が出た)
   { re: /^monster-hero\/src\/parts\/60-app\.jsx$/, checks: ['battle/run-abandon-fx-check.js'], why: 'ランを片付けたときの演出' },
+  // 選ぶ画面の「メニュー → あきらめる」が、戦いの「あきらめる」と同じ中身か(2026-12-26)
+  { re: /^monster-hero\/src\/parts\/(42-refresh-run|60-app|67-screen-pick|68-screen-run-result|71-screen-battle)\.jsx$|^tools\/run\/run-menu-quit-check\.js$/,
+    checks: ['run/run-menu-quit-check.js'], why: '選ぶ画面の「メニュー」からあきらめたときの中身' },
   // バトル画面の重さ(2026-09-28)。飾りの CSS は 70-bootstrap に、見張りは 71-screen-battle にある。
   // 描き直しになる書き方・マスクは手元の速い端末では分からず、iPhone で熱くなってから気づく(2026-09-24〜25 に踏んだ)
   { re: /^monster-hero\/src\/parts\/(10-core|13-bgm-and-rhythm-settings|70-bootstrap|71-screen-battle)\.jsx$/,

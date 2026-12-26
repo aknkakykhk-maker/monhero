@@ -14803,6 +14803,36 @@ function MonsterHeroGame() {
   //   リザルトが描かれ、そのあと returnToHome() が中身を片付けるので
   //   「Cannot read properties of null (reading 'hp')」で画面が落ちる。
   //   ★報酬の付与とランキング送信はそのまま通す(やめ方は「あきらめる」と同じ)。
+  // WAVE の合間に選ぶ画面(アシストカード・トレーニング)にも、戦いと同じメニューを置く(r1226・④)。
+  //   いまのWAVEを倒し終えている(敵が0のまま残っている)ときの「あきらめる」は、次のWAVEへ進んですぐあきらめたときと同じにする
+  const quitAfterWave = () => ['REWARD_PICK', 'PICK_TEACHING'].includes(gameState) && !!enemy && enemy.hp <= 0;
+  const runMenuProps = battleTutorialStep != null ? null : { onBgm: () => setShowAutoBgmPicker(true), onHelp: () => openHelp(), onQuit: () => setShowQuitConfirm(true) };
+  // 最高到達WAVEの記録(モードごとに別々)。WAVE が始まるときと、選ぶ画面での「あきらめる」が使う。何を記録しないかの理由は、WAVE の始まり(createBattleEnemy のあと)
+  const recordReachedWave = (w) => {
+    if (!debugBattleRef.current && !speciesChallengeBattleRunRef.current
+        && (!extremeRunRef.current || isTacticsMode(runMode))) {
+      if (isTacticsMode(runMode)) {
+        const tacticsDiff = tacticsRecordDifficulty();
+        if (w>(Number(tacticsRecordsOf(runMode).waves[tacticsDiff])||0)) {
+          bumpTacticsRecord(runMode,'waves',tacticsDiff,w);
+          storeSet(bestWaveKey(runMode,tacticsDiff),w,false);
+        }
+      } else if (isQuickMode(runMode)) {
+        if (w>(quickHighestWaves[difficulty]||0)) {
+          setQuickHighestWaves(prev=>({...prev,[difficulty]:w}));
+          storeSet(bestWaveKey(BATTLE_MODE_QUICK,difficulty),w,false);
+        }
+      } else if (isProMode(runMode)) {
+        if (w>(proHighestWaves[difficulty]||0)) {
+          setProHighestWaves(prev=>({...prev,[difficulty]:w}));
+          storeSet(bestWaveKey(BATTLE_MODE_PRO,difficulty),w,false);
+        }
+      } else if (w>(highestWaves[difficulty]||0)) {
+        setHighestWaves(prev=>({...prev,[difficulty]:w}));
+        storeSet(bestWaveKey(BATTLE_MODE_CHALLENGE,difficulty),w,false);
+      }
+    }
+  };
   const handleGiveUp = useCallback(async ({ silent = false, waveDown = false } = {}) => { // waveDown … いまのWAVEをもう倒している(遠征が入の時の「離れたら締める」だけが渡す)
     // 帯に「途中でやめた」と出せるよう、理由を渡す(2026-09-07)
     stopAllAuto('retire');
@@ -14819,18 +14849,21 @@ function MonsterHeroGame() {
     runFinalizingRef.current = true;
     setRunFinalizing(true);
     setResultProcessing(true);
+    const nextWave = waveDown && !silent; // 選ぶ画面からの「あきらめる」。記録も、次のWAVEに着いた直後と同じにする(quitAfterWave)
     // 敗北時と同じく、端末内で完結する経験値・ダイヤの付与とリザルト表示を先に済ませる。
     // ランキング保存中は全面ロックを維持するが、POSTには8秒の上限がある。
     // リタイア。敗北と同じく、到達WAVEだけを残す
-    runEndWaveRef.current = wave;
+    runEndWaveRef.current = nextWave ? wave + 1 : wave;
     runClearTurnsRef.current = null;
-    runPlayedTurnsRef.current = (Number(totalTurnCountRef.current)||0) + (Number(turnCount)||0);
+    runPlayedTurnsRef.current = (Number(totalTurnCountRef.current)||0) + (nextWave ? 1 : (Number(turnCount)||0));
+    if (nextWave) recordReachedWave(wave + 1); // 最高到達も、次のWAVEが始まったときと同じに
+    if (nextWave) await saveMissionProgress('battle'); // 倒したWAVEは撃破時に数え済み。次のWAVEへの挑戦のぶん(awardRunRewards は数えない)
     try { await awardRunRewards(Math.max(0, waveDown ? wave : wave - 1)); } catch {}
     setShowQuitConfirm(false);
     if (!silent) setGaveUp(true);
     await submitRunScoreOnce();
     setResultProcessing(false);
-  }, [score, difficulty, highScores, breederName, mainHero, slots, wave]);
+  }, [score, difficulty, highScores, breederName, mainHero, slots, wave, runMode, extremeDifficulty, highestWaves, quickHighestWaves, proHighestWaves, tacticsRecords]);
 
   // ===== 曲えらびの「戻る」(2026-09-13・ユーザー指摘
   //   「止めないでもホームに戻れて自動的に周回も終わるようにしたい」) =====
@@ -19443,29 +19476,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
     // mh_species_challenge_progress_v1 側だけへ残し、mh_highest_wave_* には一切触れない
     // ★タクティクスバトルは極限で遊んでも記録する。極限ぶんは mh_tactics_highest_wave_<極限難易度>
     //   へ入るので、極限チャレンジの記録とも、チャレンジの記録とも混ざらない
-    if (!forcedEnemyKey && !debugBattleRef.current && !speciesChallengeBattleRunRef.current
-        && (!extremeRunRef.current || isTacticsMode(runMode))) {
-      if (isTacticsMode(runMode)) {
-        const tacticsDiff = tacticsRecordDifficulty();
-        if (w>(Number(tacticsRecordsOf(runMode).waves[tacticsDiff])||0)) {
-          bumpTacticsRecord(runMode,'waves',tacticsDiff,w);
-          storeSet(bestWaveKey(runMode,tacticsDiff),w,false);
-        }
-      } else if (isQuickMode(runMode)) {
-        if (w>(quickHighestWaves[difficulty]||0)) {
-          setQuickHighestWaves(prev=>({...prev,[difficulty]:w}));
-          storeSet(bestWaveKey(BATTLE_MODE_QUICK,difficulty),w,false);
-        }
-      } else if (isProMode(runMode)) {
-        if (w>(proHighestWaves[difficulty]||0)) {
-          setProHighestWaves(prev=>({...prev,[difficulty]:w}));
-          storeSet(bestWaveKey(BATTLE_MODE_PRO,difficulty),w,false);
-        }
-      } else if (w>(highestWaves[difficulty]||0)) {
-        setHighestWaves(prev=>({...prev,[difficulty]:w}));
-        storeSet(bestWaveKey(BATTLE_MODE_CHALLENGE,difficulty),w,false);
-      }
-    }
+    if (!forcedEnemyKey) recordReachedWave(w);
     const scenario=battleScenarioRef.current;
     // 練習の台本があるときは、距離・ライフ・攻撃力まで決め打ちにして毎回同じ流れにする
     const scriptedDist=scenario&&Number.isInteger(scenario.enemyDist)?scenario.enemyDist:null;
@@ -27334,7 +27345,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
           getFullEvolutionDetails={getFullEvolutionDetails} ownedTeachings={ownedTeachings}
           scenarioPicksTeaching={scenarioPicksTeaching} selectedTeachingCard={selectedTeachingCard}
           setSelectedTeachingCard={setSelectedTeachingCard} teachingPool={teachingPool}
-          phasePlan={enemy?phasePlan:null} wave={wave} slots={slots}
+          phasePlan={enemy?phasePlan:null} wave={wave} slots={slots} runMenu={runMenuProps}
         />
       )}
 
@@ -28420,7 +28431,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
           handleTraining={handleTraining} maxGuts={maxGuts} maxHp={maxHp} phasePlan={phasePlan} runMode={runMode}
           setTrainingPicks={setTrainingPicks} slots={slots}
           tacticsUnits={isTacticsMode(runMode)?tacticsUnits:null}
-          trainingPicks={trainingPicks} waveResult={waveResult}
+          trainingPicks={trainingPicks} waveResult={waveResult} runMenu={runMenuProps}
         />
       )}
 
@@ -29050,7 +29061,10 @@ const rankingSoulSpentPoints = Number.isFinite(Number(masu.soulSpentPointsSnapsh
       {/* ★設定パネルと同じ理由で body の直下へ出す(2026-09-22)。
              画面の揺れ(transform)の中に置くと、揺れているあいだ position:fixed の基準が
              viewport ではなく揺れる箱になり、safe-area ぶん位置がずれる */}
-      {showQuitConfirm&&ReactDOM.createPortal((<div className="fixed inset-0 flex flex-col items-center justify-center p-8 text-center" style={{position:'fixed',inset:0,backgroundColor:'rgba(0,0,0,0.94)',zIndex:95000,pointerEvents:'auto'}}><AlertCircle size={48} className="text-red-500 mb-4"/><h2 className="text-xl font-black text-white uppercase mb-2">降参しますか？</h2><p className="text-[11px] text-slate-400 mb-2">{raidJackRunRef.current?'リタイアします。ここまでに与えたダメージは記録されます(回数は戻りません)':debugBattle?'このデバッグ戦を終了します':<>現在のスコア {score.toLocaleString()} pt がランキングに記録されます</>}</p><div className="flex flex-col gap-3 w-full max-w-xs mt-4" style={{position:'relative',zIndex:95001}}><button type="button" onClick={handleGiveUp} style={{position:'relative',zIndex:95002,pointerEvents:'auto'}} className="w-full bg-red-600 text-white py-3 rounded-2xl font-black uppercase text-sm shadow-lg active:scale-95">降参する</button><button type="button" onClick={()=>setShowQuitConfirm(false)} style={{position:'relative',zIndex:95002,pointerEvents:'auto'}} className="w-full bg-slate-800 text-slate-300 py-3 rounded-2xl font-black uppercase text-sm active:scale-95">戦いを続ける</button></div></div>), document.body)}
+      {/* 画面の箱の外へ出す(箱の中だと、戦いの揺れで窓も動く。battle-menu-shake-check.js) */}
+      {showQuitConfirm&&ReactDOM.createPortal(<ConfirmSheet danger outside={false} zIndex={95000} title="あきらめますか？" confirmLabel="あきらめる"
+        message={raidJackRunRef.current?'ここまでに与えたダメージは記録されます。\n挑戦の回数は戻りません。':debugBattle?'このデバッグ戦を終了します。':`現在のスコア ${score.toLocaleString()} pt がランキングに記録されます。`}
+        onConfirm={()=>handleGiveUp({waveDown:quitAfterWave()})} onCancel={()=>setShowQuitConfirm(false)}/>, rotationAwarePortalTarget())}
 
       {raidJackResult&&(()=>{
         const r=raidJackResult;

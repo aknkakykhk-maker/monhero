@@ -188,7 +188,7 @@ const runOnce = async (playwright, rev) => {
         await page.locator('[data-battle-menu-button]').first().dispatchEvent('click').catch(() => {});
         await page.waitForTimeout(700);
         await clickText('^あきらめる$'); await page.waitForTimeout(900);
-        await clickText('^降参する$'); await page.waitForTimeout(2500);
+        await clickText('^(あきらめる|降参する)$'); await page.waitForTimeout(2500);
         done = await page.locator('[data-raid-jack-result]').first().isVisible().catch(() => false);
         if (!done) notes.push(`${f}戦目は降参できなかった`);
       }

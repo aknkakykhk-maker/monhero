@@ -255,7 +255,7 @@ const released = /const TACTICS_EX_SKILLS_RELEASE = true/.test(
       await page.locator('[data-battle-quit]').dispatchEvent('click');
       await page.waitForTimeout(600);
       await page.evaluate(() => {
-        const b = [...document.querySelectorAll('button')].find(x => !x.disabled && x.textContent.trim() === '降参する');
+        const b = [...document.querySelectorAll('button')].find(x => !x.disabled && x.textContent.trim() === 'あきらめる');
         if (b) b.click();
       });
       await page.waitForTimeout(1500);

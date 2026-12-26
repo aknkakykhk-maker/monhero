@@ -3019,14 +3019,15 @@ function BattleScreen({
         {liteBattleView&&<div data-lite-eco-dimmer className="absolute inset-0 bg-black/20 pointer-events-none" style={{zIndex:89999}} aria-hidden="true"/>}
         {tacticsClear?clearTopNode():<header data-battle-header className="h-[5%] min-h-[40px] shrink-0 bg-slate-900 px-1.5 flex items-center border-b border-white/5 z-[6500] overflow-hidden">
           <div className={`flex flex-1 min-w-0 items-center gap-0.5 overflow-hidden${battleTutorialSpotClass('waveInfo')}`}>{debugBattle&&!isRaidJackMode(runMode)&&<span className="text-[7px] font-black text-fuchsia-300 border border-fuchsia-500/40 rounded px-1 py-0.5 tracking-widest">DEBUG</span>}{!isRaidJackMode(runMode)&&<span className={`text-[10px] font-black bg-opacity-10 px-1 py-0.5 rounded border tracking-tight whitespace-nowrap ${difficulty==='Hard'?'text-red-400 bg-red-500 border-red-500':'text-indigo-400 bg-indigo-500 border-indigo-500'}`}>WAVE {wave}/10</span>}{/* 狭い幅ではモード名だけを縮め、ターン・スコアと右側の操作領域は動かさない。389以下は「…」で切らず「/」のあとで2行に(320 で「Beg…」。2026-10-27 ジン)。
-              WAVE を 10px にした(API 総点検③ r1123-006)ので、横の小さい画面(左の列が約330px)も同じく2行に */}<span className="min-w-0 overflow-hidden text-ellipsis text-[10px] font-black px-1 py-0.5 rounded border whitespace-nowrap max-[389px]:px-0.5 max-[389px]:tracking-[-0.04em] max-[389px]:whitespace-normal max-[389px]:leading-tight [@media(orientation:landscape)_and_(max-height:520px)_and_(max-width:700px)]:whitespace-normal [@media(orientation:landscape)_and_(max-height:520px)_and_(max-width:700px)]:leading-tight" style={{color:battleModeInfo(runMode).color,borderColor:`${battleModeInfo(runMode).color}66`,backgroundColor:'rgba(0,0,0,.35)'}}>{extremeRun?<><span className="whitespace-nowrap">極限チャレンジ</span> / <span className="whitespace-nowrap">{extremeDifficulty}</span></>:isRaidJackMode(runMode)?<span className="whitespace-nowrap">{battleModeInfo(runMode).short}</span>:<><span className="whitespace-nowrap">{battleModeInfo(runMode).short}</span> / <span className="whitespace-nowrap">{QUICK_DIFFICULTY_SETTINGS[safeDifficulty]?.label||safeDifficulty}</span></>}</span></div>
-          <div data-battle-metrics className="shrink-0 flex items-center gap-1 px-1 leading-none">
+              WAVE を 10px にした(API 総点検③ r1123-006)ので、横の小さい画面(左の列が約330px)も同じく2行に */}<span data-battle-mode-name className="min-w-0 overflow-hidden text-ellipsis text-[10px] font-black px-1 py-0.5 rounded border whitespace-nowrap max-[389px]:px-0.5 max-[389px]:tracking-[-0.04em] max-[389px]:whitespace-normal max-[389px]:leading-tight [@media(orientation:landscape)_and_(max-height:520px)_and_(max-width:700px)]:whitespace-normal [@media(orientation:landscape)_and_(max-height:520px)_and_(max-width:700px)]:leading-tight" style={{color:battleModeInfo(runMode).color,borderColor:`${battleModeInfo(runMode).color}66`,backgroundColor:'rgba(0,0,0,.35)'}}>{extremeRun?<><span className="whitespace-nowrap">極限チャレンジ</span> / <span className="whitespace-nowrap">{extremeDifficulty}</span></>:isRaidJackMode(runMode)?<span className="whitespace-nowrap">{battleModeInfo(runMode).short}</span>:<><span className="whitespace-nowrap">{battleModeInfo(runMode).short}</span> / <span className="whitespace-nowrap">{QUICK_DIFFICULTY_SETTINGS[safeDifficulty]?.label||safeDifficulty}</span></>}</span></div>
+          {/* 「メニュー」の字のぶんは、狭い幅ではここのすき間から出す(モード名を前より切らない・2026-12-26) */}
+          <div data-battle-metrics className="shrink-0 flex items-center gap-1 px-1 leading-none max-[429px]:px-0.5 [@media(orientation:landscape)_and_(max-height:520px)_and_(max-width:700px)]:px-0.5">
             {/* タクティクスは20ターンを超えると全滅あつかい。残り3ターンから赤く「あと3」と出す(2026-12-07 r1207-008 ②-8)。クラシックなどは今までどおり */}
             {(()=>{const turnsLeft=Array.isArray(tacticsUnits)?Math.max(0,20-turnCount+1):99; const late=turnsLeft<=3;
               return <div data-battle-turn data-battle-turn-left={late?turnsLeft:undefined} className={`flex flex-col items-center justify-center whitespace-nowrap font-black ${late?'text-red-400':'text-blue-400'}`}><span className="flex items-center gap-0.5 text-[10px] tracking-wide">{late?<b data-battle-turn-late className="rounded bg-red-600 px-1 text-[10px] leading-[12px] text-white">あと{turnsLeft}</b>:<><Timer size={7}/>TURN</>}</span><span className="mt-0.5 text-[10px] font-mono">{turnCount}/20</span></div>;})()}
-            {!isQuickMode(runMode)&&<div data-battle-score className="flex min-w-[64px] flex-col items-end justify-center whitespace-nowrap font-mono font-black text-amber-500"><span className="flex items-center gap-0.5 text-[10px] tracking-wide"><Award size={7}/>SCORE</span><span data-battle-score-value className="mt-0.5 text-[10px] tabular-nums">{score.toLocaleString()}</span></div>}
+            {!isQuickMode(runMode)&&<div data-battle-score className="flex min-w-[64px] max-[429px]:min-w-[50px] [@media(orientation:landscape)_and_(max-height:520px)_and_(max-width:700px)]:min-w-[50px] flex-col items-end justify-center whitespace-nowrap font-mono font-black text-amber-500"><span className="flex items-center gap-0.5 text-[10px] tracking-wide"><Award size={7}/>SCORE</span><span data-battle-score-value className="mt-0.5 text-[10px] tabular-nums">{score.toLocaleString()}</span></div>}
           </div>
-          <div data-battle-controls className="flex shrink-0 items-center gap-0.5"><button type="button" disabled={!!battleTutorial||autoRepeat} onClick={cycleBattleSpeed} aria-label={battleTutorial?'バトルのれんしゅう中は1倍固定':autoRepeat?'∞周回中は4倍固定':`バトル速度、現在${battleSpeed}倍。タップで切り替え`} title={autoRepeat?'∞周回中は×4固定':undefined} className="mh-hit-expand-y relative shrink-0 min-w-[42px] h-[28px] px-1.5 rounded-lg border-2 font-black text-[11px] leading-none active:scale-90 disabled:cursor-not-allowed disabled:opacity-60" style={{color:'#fef3c7',borderColor:'#f59e0b',backgroundColor:'rgba(120,53,15,.72)',boxShadow:'0 0 9px rgba(245,158,11,.35)'}}>×{battleSpeed}{autoRepeat&&<span className="ml-0.5 text-[10px]">固定</span>}</button><button data-battle-menu-button type="button" onClick={()=>setShowBattleMenu(true)} aria-label="設定（BGM・ヘルプ・あきらめる）" title="設定" className="mh-hit-expand-y relative shrink-0 w-[28px] h-[28px] flex items-center justify-center bg-slate-800 rounded text-slate-300 active:scale-90"><Settings size={15}/></button></div>
+          <div data-battle-controls className="flex shrink-0 items-center gap-0.5"><button type="button" disabled={!!battleTutorial||autoRepeat} onClick={cycleBattleSpeed} aria-label={battleTutorial?'バトルのれんしゅう中は1倍固定':autoRepeat?'∞周回中は4倍固定':`バトル速度、現在${battleSpeed}倍。タップで切り替え`} title={autoRepeat?'∞周回中は×4固定':undefined} className="mh-hit-expand-y relative shrink-0 min-w-[42px] h-[28px] px-1.5 rounded-lg border-2 font-black text-[11px] leading-none active:scale-90 disabled:cursor-not-allowed disabled:opacity-60" style={{color:'#fef3c7',borderColor:'#f59e0b',backgroundColor:'rgba(120,53,15,.72)',boxShadow:'0 0 9px rgba(245,158,11,.35)'}}>×{battleSpeed}{autoRepeat&&<span className="ml-0.5 text-[10px]">固定</span>}</button><button data-battle-menu-button type="button" onClick={()=>setShowBattleMenu(true)} aria-label="メニュー（BGM・ヘルプ・あきらめる）" title="メニュー" className="mh-hit-expand-y relative shrink-0 w-[44px] h-[32px] flex flex-col items-center justify-center gap-px bg-slate-800 rounded text-slate-300 active:scale-90 max-[429px]:w-[40px] [@media(orientation:landscape)_and_(max-height:520px)_and_(max-width:700px)]:w-[40px]"><Settings size={14}/>{/* 下地を広げるとモード名が切れるので、字の幅だけ詰めて左右に余白を作る */}<span className="whitespace-nowrap text-[10px] font-black leading-none" style={{transform:'scaleX(.85)'}}>メニュー</span></button></div>
         </header>}
         {/* ★簡易画面には relative z-10 が要る。バトルの背景(data-battle-stage-bg)は
               position:absolute の z-index:0 で、CSSでは「位置指定のある要素」が static より上に描かれる。
@@ -4817,26 +4818,41 @@ function BattleScreen({
         {unitDetail&&(unitDetail.side==='enemy'
           ? <BattleUnitDetailPanel side="enemy" status={typeof battleEnemyStatus==='function'?battleEnemyStatus():null} debuffs={tacticsClear?tacticsClearEnemyRows(enemyDebuffs,enemyStackCounts):enemyDebuffs} onClose={()=>setUnitDetail(null)}/>
           : <BattleUnitDetailPanel side="ally" status={typeof battleUnitStatusOf==='function'?battleUnitStatusOf(unitDetail.slot):null} chips={battleBuffChips()} marks={allyStackCounts[unitDetail.slot]} exEffects={slotEffectsOf(unitDetail.slot)} onClose={()=>setUnitDetail(null)}/>)}
-        {showBattleMenu&&ReactDOM.createPortal((
-          <div className="fixed inset-0 z-[70000] flex items-start justify-end bg-black/70 p-2" onClick={()=>setShowBattleMenu(false)}>
-            <div data-battle-menu className="mt-11 flex w-[190px] flex-col gap-1.5 rounded-2xl border border-white/20 bg-slate-900 p-2 shadow-2xl" onClick={e=>e.stopPropagation()}>
-              <div className="px-1 text-[9px] font-black uppercase tracking-[0.2em] text-slate-400">設定</div>
-              <button data-auto-bgm-button type="button" onClick={()=>{setShowBattleMenu(false);setShowAutoBgmPicker(true);}} className="flex min-h-[40px] items-center gap-2 rounded-lg border border-indigo-400/50 bg-indigo-950/60 px-2 text-[12px] font-black text-indigo-100 active:scale-95"><span className="text-[14px] leading-none">🎵</span>BGM・音量</button>
-              <div data-battle-num-setting className="rounded-lg border border-white/20 bg-slate-800 p-1.5 [&_[role=group]]:flex [&_[role=group]]:w-full [&_button]:flex-1">
-                <div className="mb-1 px-0.5 text-[11px] font-black text-slate-200">ダメージの表示</div>
-                <SegSwitch items={BATTLE_NUM_STYLES.map(o=>({id:o.id,label:o.label,attrs:{'data-battle-num-style':o.id}}))} value={battleNumStyle} onChange={id=>setBattleNumStyle(BATTLE_NUM_STYLE.set(id))}/>
-                <div className="mt-1 px-0.5 text-[10px] font-bold leading-tight text-slate-300">{(BATTLE_NUM_STYLES.find(o=>o.id===battleNumStyle)||{}).note}</div>
-              </div>
-              <button type="button" onClick={()=>{setShowBattleMenu(false);openHelp();}} className="flex min-h-[40px] items-center gap-2 rounded-lg border border-emerald-400/50 bg-emerald-950/60 px-2 text-[12px] font-black text-emerald-100 active:scale-95"><HelpCircle size={14}/>ヘルプ</button>
-              <button data-battle-quit type="button" disabled={!!battleTutorial} onClick={()=>{setShowBattleMenu(false);setShowQuitConfirm(true);}} className="flex min-h-[40px] items-center gap-2 rounded-lg border border-red-400/50 bg-red-950/60 px-2 text-[12px] font-black text-red-100 active:scale-95 disabled:opacity-30"><Flag size={14}/>あきらめる</button>
-              <button type="button" onClick={()=>setShowBattleMenu(false)} className="min-h-[36px] rounded-lg border border-white/15 bg-slate-800 text-[11px] font-black text-slate-300 active:scale-95">閉じる</button>
-            </div>
-          </div>
-        ), document.body)}
+        {showBattleMenu&&<RunMenuSheet quitDisabled={!!battleTutorial} onClose={()=>setShowBattleMenu(false)} onBgm={()=>setShowAutoBgmPicker(true)} onHelp={openHelp} onQuit={()=>setShowQuitConfirm(true)} numStyle={battleNumStyle} onNumStyle={id=>setBattleNumStyle(BATTLE_NUM_STYLE.set(id))}/>}
       </div>
     
   );
 }
+
+// バトルの途中のメニュー(BGM・ヘルプ・あきらめる)。戦いの右上の歯車と、WAVE の合間に選ぶ画面(アシストカード・トレーニング)で同じ物を開く
+const RunMenuSheet = ({ onClose, onBgm, onHelp, onQuit, quitDisabled = false, numStyle, onNumStyle }) => {
+  const go = (fn) => () => { onClose(); fn(); };
+  return <ModalSheet title="メニュー" onClose={onClose} zIndex={70000} dataProps={{ 'data-battle-menu': '' }} size="fit"
+    footer={<PlateRow style={{ width: '100%' }}>
+      <PlateButton thin wide data-mh-back="" onClick={onClose}>閉じる</PlateButton>
+      <PlateButton tone="danger" wide data-battle-quit disabled={quitDisabled} onClick={go(onQuit)}>あきらめる</PlateButton>
+    </PlateRow>}>
+    <PlateRow>
+      <PlateButton thin wide data-auto-bgm-button onClick={go(onBgm)}>BGM・音量</PlateButton>
+      <PlateButton thin wide onClick={go(onHelp)}>ヘルプ</PlateButton>
+    </PlateRow>
+    {/* ダメージの表示は、戦いの画面だけ(替えると、その場で数字の書き方が変わる) */}
+    {onNumStyle&&<div data-battle-num-setting className="mt-3">
+      <div className="mb-1 text-[13px] font-black">ダメージの表示</div>
+      <SegSwitch items={BATTLE_NUM_STYLES.map(o=>({id:o.id,label:o.label,attrs:{'data-battle-num-style':o.id}}))} value={numStyle} onChange={onNumStyle} style={{display:'grid',gridTemplateColumns:'repeat(2,minmax(0,1fr))',width:'100%'}}/>
+      <div className="mt-1 text-[11px] font-bold leading-tight">{(BATTLE_NUM_STYLES.find(o=>o.id===numStyle)||{}).note}</div>
+    </div>}
+  </ModalSheet>;
+};
+// WAVE の合間に選ぶ画面に置く、同じメニューのボタン。縦は右上・横は左上(右は選ぶ札。42-refresh-run.jsx)。形は「選び直す」と同じ石の板(mh-ph-btn)
+//   ★画面の1つめ・最後の子にしない(横の並べ方が、1つめ = 題・最後 = 決めるボタンと決めている)
+const RunMenuCorner = (menu) => {
+  const [open, setOpen] = useState(false);
+  return <>
+    <button type="button" data-run-menu-button onClick={()=>setOpen(true)} aria-label="メニュー（BGM・ヘルプ・あきらめる）" className="mh-ph-btn absolute right-2 top-2 z-10 flex h-[44px] w-[48px] flex-col items-center justify-center gap-0.5 rounded-xl"><Settings size={16}/><span className="whitespace-nowrap text-[10px] font-black leading-none">メニュー</span></button>
+    {open&&<RunMenuSheet {...menu} onClose={()=>setOpen(false)}/>}
+  </>;
+};
 
 function UltimateDistanceBreakReveal({
   difficulty, extremeDifficulty, extremeRunRef, runMode, ultimateDistanceBreakLevels,

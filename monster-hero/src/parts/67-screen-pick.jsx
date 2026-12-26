@@ -853,7 +853,7 @@ function PickSlotScreen({
 
 function PickTeachingScreen({
   battleTutorialSpotClass, confirmPickTeaching, getFullEvolutionDetails, ownedTeachings, phasePlan,
-  scenarioPicksTeaching, selectedTeachingCard, setSelectedTeachingCard, slots = null, teachingPool, wave,
+  scenarioPicksTeaching, selectedTeachingCard, setSelectedTeachingCard, slots = null, teachingPool, wave, runMenu = null,
 }) {
   // レベルは 0〜2 の3段。カードにも詳細にも同じ段の点を出して、どこまで育つかを見せる
   const TEACHING_MAX_LEVEL=2;
@@ -881,6 +881,7 @@ function PickTeachingScreen({
         <div className="mh-ph-heading"><h2 className="mh-ph-title text-xl max-[359px]:text-lg font-black italic" style={JA_WRAP_STYLE}>{jaWrap('アシストカードの継承・強化')}</h2></div>
         <p className="mh-phase-tall text-[10px] font-bold text-slate-400" style={JA_WRAP_STYLE}>{jaWrap('1枚選んで、新しく覚えるか、持っているカードを強化します')}</p>
       </div>
+      {runMenu&&<RunMenuCorner {...runMenu}/>}
       <div className="mh-phase-tall shrink-0 w-full max-w-sm mb-2"><AssistantBubble scene="pickTeaching" compact/></div>
       {/* 持っているカードとそのレベル。どれを伸ばすか決めるときに、今の手持ちを見比べられるようにする */}
       {ownedTeachings.length>0&&(

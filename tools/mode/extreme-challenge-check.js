@@ -85,7 +85,9 @@ assert(source.includes('await storeSet(extremeClearCountKey(extremeDifficulty), 
 //   「極限なら記録しない」から「クラシックの極限なら記録しない(タクティクスの極限は記録する)」
 //   へ変わった。タクティクスは記録の置き場そのものが別(mh_tactics_*)なので混ざらない。
 //   ここで見るのは「クラシックの極限がチャレンジの記録へ入らないこと」
-assert(/if \(!forcedEnemyKey && !debugBattleRef\.current && !speciesChallengeBattleRunRef\.current[\s\S]{0,120}!extremeRunRef\.current[^{]*\{/.test(source)
+// 書く所は recordReachedWave の1か所(2026-12-26 r1226-085。WAVE の始まりと、選ぶ画面での「あきらめる」が呼ぶ)
+assert(/const recordReachedWave = \(w\) => \{\s*if \(!debugBattleRef\.current && !speciesChallengeBattleRunRef\.current[\s\S]{0,120}!extremeRunRef\.current[^{]*\{/.test(source)
+  && source.includes('if (!forcedEnemyKey) recordReachedWave(w);') && (source.match(/setHighestWaves\(prev=>/g) || []).length === 1
   && /if \(!enemy && !extremeRunRef\.current && !debugBattleRef\.current && !speciesChallengeBattleRunRef\.current[^{]*\{/.test(source), 'EXTREME must not touch the challenge attempt / highest-wave records');
 // 敵の強さ: 極限だけ×13を渡し、それ以外は null(=難易度の倍率)のまま。null が 0 扱いされないこと
 assert(source.includes('const battleSetting=extremeRunRef.current?extremeRuleSetting(extremeDifficulty):null;')
