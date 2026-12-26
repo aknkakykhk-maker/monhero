@@ -5573,8 +5573,7 @@
    "subLaneWidth": 2,
    "sourceStrength": 0.92,
    "sourcePeakOffsetMs": 8.41,
-   "sourceCharacter": "BODY",
-   "cross": true
+   "sourceCharacter": "BODY"
   },
   {
    "type": "TAP",
