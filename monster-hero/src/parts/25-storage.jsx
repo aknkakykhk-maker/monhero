@@ -157,6 +157,34 @@ const storeSet = async (key, val, shared=false) => {
     return false;
   } catch (e) { noteStorageWriteFailure(key, e); return false; }
 };
+// ===== まとめて保存する時の控えと戻し(11-masu-progression.jsx の saveStoredValuesOrRollback だけが使う) =====
+// 書く前の端末の文字列を控える。localStorage で保存していない時は null
+const snapshotStoredRaw = (entries) => {
+  try {
+    if (hasWinStorage() || typeof window === 'undefined' || !window.localStorage) return null;
+    return new Map(entries.map(({ key }) => [key, window.localStorage.getItem(key)]));
+  } catch { return null; }
+};
+// 控えた文字列へ直接戻す。短くなる物から先に戻すので、元の形が入っていた端末なら必ず入る(ためし書きは通さない)。
+// 戻すのは、いま書いた中身(next)のままの物だけ。別の画面が書いた中身には触らない。
+// 返すのは、まだ戻っていない物(呼んだ側が before を書く)
+const restoreStoredRaw = (snap, entries) => {
+  const rest = [];
+  try {
+    const ls = window.localStorage;
+    const added = ({ raw, now }) => (raw === null ? -Infinity : raw.length - (now === null ? 0 : now.length));
+    const back = entries.map((entry) => ({ entry, raw: snap.get(entry.key), now: ls.getItem(entry.key), wrote: JSON.stringify(entry.next) }));
+    back.filter(({ raw, now, wrote }) => now !== raw && now === wrote).sort((a, b) => added(a) - added(b)).forEach(({ entry, raw }) => {
+      try { if (raw === null) ls.removeItem(entry.key); else ls.setItem(entry.key, raw); noteSeenRaw(entry.key, raw, true); } catch { /* 下で rest に入る */ }
+    });
+    for (const { entry, raw } of back) {
+      const before = entry.before === undefined ? null : entry.before;
+      if (ls.getItem(entry.key) === raw && (raw === null ? before === null : JSON.stringify(before) === raw)) _memStore[entry.key] = before; // 端末は元のまま。メモリの控えもそろえる
+      else rest.push(entry);
+    }
+    return rest;
+  } catch { return entries; }
+};
 // 古い記録の整理(控えを軽くした物・減らした一覧)を書く口。いま保存してある文字列より短いときだけ、ためし書きを通さずに書く。
 // 1文字も空いていない端末でも、短くする書き直しは入るので、整理で空きを作れる。
 // ★storeSet のほうは変えない。いっぱいの端末で「短くなる値だけ書ける」と、減る物(ダイヤ・ポイント)だけ残って、増える物が消える
