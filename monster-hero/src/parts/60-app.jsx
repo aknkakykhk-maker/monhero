@@ -5643,6 +5643,8 @@ function MonsterHeroGame() {
   };
   useEffect(() => {
     if (!expeditionOn() || bootPhase !== 'GAME') return undefined;
+    // 前の上限(30秒)で止まっていた速さを、残っている記録から1度だけ直す。記録を読めない時は印を付けず、次に開いた時にもう一度
+    void (async () => { try { const times = await expeditionStored(QUICK_LOOP_TIME_KEY); await updateExpedition(state => expeditionUncap(state, times)); } catch (_) { /* 30秒のまま。続けて3周すると、いつもの記録で直る */ } })();
     let unsaved = 0;
     const stop = expeditionWatchTime(ms => {
       const rows = expeditionPendingRef.current, last = rows[rows.length - 1], kind = expeditionKindRef.current, ids = expeditionIdsRef.current, extra = expeditionReadExtra(ms);
