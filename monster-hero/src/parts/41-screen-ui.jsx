@@ -921,15 +921,15 @@ const QuantityStepper = ({ value, max, onChange, unit='個', maxClass='' }) => {
 //   zIndex … 呼ぶ側の重なり順をそのまま渡す(値は変えない。窓どうしの前後が変わるため)
 const NameEditModal = ({ title, value, onChange, maxLength, onCancel, onSave, border = 'border-indigo-400/70', zIndex = MODAL_Z.dialog }) => (
   <ModalFrame label={title} border={border} onClose={onCancel} narrow zIndex={zIndex}>
-    <h3 className="text-center text-base font-black text-white">{title}</h3>
+    <h3 className="mh-win-hd text-center text-base font-black text-white">{title}</h3>
     <input type="text" value={value} onChange={e => onChange(e.target.value)} maxLength={maxLength} aria-label={title}
       onKeyDown={e => { if (e.key === 'Enter') onSave(); }}
       className="mt-3 w-full min-h-[48px] rounded-xl border border-slate-600 bg-black/50 p-3 text-center font-bold text-white outline-none focus:border-amber-300"/>
     <p className="mt-1 text-right text-[10px] font-bold text-slate-500">{String(value || '').length} / {maxLength}文字</p>
-    <div className="mt-3 grid grid-cols-2 gap-2">
+    <PlateRow className="mt-3">
       <ModalCloseButton onClick={onCancel} label="キャンセル"/>
-      <button type="button" onClick={onSave} className="mh-button mh-button-primary min-h-[48px] rounded-2xl font-black active:scale-[.98]">保存</button>
-    </div>
+      <PlateButton wide onClick={onSave}>保存</PlateButton>
+    </PlateRow>
   </ModalFrame>
 );
 // 確認の窓。title は問いかけ、message は何が起きるか(取り消せるかどうかも書く)。

@@ -283,10 +283,10 @@ const QuickGuideOverlay = ({ guideId, pages, assistant, callName, onDone, onGoAu
             <p data-quick-guide-text className={`mt-1 ${plate ? 'text-[13px]' : 'text-[12px]'} font-bold leading-relaxed text-slate-100`} style={plate ? { ...JA_WRAP_STYLE, overflowWrap: 'break-word', lineBreak: 'strict', textWrap: 'pretty' } : typeof JA_WRAP_STYLE !== 'undefined' ? JA_WRAP_STYLE : undefined}>{plate ? jaWrap(text) : text}</p>
           </div>
         </div>
-        {plate ? <div className="mt-2" style={{ display: 'grid', gridTemplateColumns: side || (last && !finish) ? '1fr' : last ? '1fr 2fr' : '1fr 1fr', gap: 8, alignItems: 'end' }}>
+        {plate ? <PlateRow className="mt-2" cols={side || (last && !finish) ? 'minmax(0,1fr)' : last ? 'minmax(0,1fr) minmax(0,1.6fr)' : ''} style={side ? { gridAutoFlow: 'row' } : null}>
           {(!last || finish) && <PlateButton thin wide data-quick-guide-later style={side ? { order: 2 } : undefined} onClick={() => onDone(false)}>{last ? 'あとで' : 'スキップ'}</PlateButton>}
           <PlateButton wide data-quick-guide-next onClick={() => (!last ? setStep(step + 1) : finish ? finish.onClick() : onDone(true))}>{!last ? '次へ ▶' : finish ? finish.label : '分かった！'}</PlateButton>
-        </div> : <div className="mt-2 flex flex-wrap items-center justify-end gap-2 landscape:max-[500px]:mt-1">
+        </PlateRow> : <div className="mt-2 flex flex-wrap items-center justify-end gap-2 landscape:max-[500px]:mt-1">
           {!last && <button type="button" data-quick-guide-later onClick={() => onDone(false)} className="min-h-[40px] rounded-xl border border-slate-500/60 px-3 text-[11px] font-black text-slate-300 active:scale-[.97]">あとで</button>}
           {last && page.goAutoSettings && onGoAutoSettings && <button type="button" data-quick-guide-go-auto onClick={() => { onDone(true); onGoAutoSettings(); }} className="min-h-[40px] rounded-xl border border-cyan-300/70 bg-cyan-800/70 px-3 text-[11px] font-black text-cyan-50 active:scale-[.97]">AUTO設定を見に行く</button>}
           <button type="button" data-quick-guide-next onClick={() => (last ? onDone(true) : setStep(step + 1))} className="min-h-[40px] min-w-[84px] rounded-xl border border-fuchsia-300/70 bg-fuchsia-700/80 px-3 text-[12px] font-black text-white active:scale-[.97]">{last ? (pages.length > 1 ? '分かった！' : 'OK') : '次へ'}</button>
