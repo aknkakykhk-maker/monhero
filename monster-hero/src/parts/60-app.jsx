@@ -10653,6 +10653,7 @@ function MonsterHeroGame() {
     const purchase = buildMarketItemPurchase({ item, gold:goldRef.current, breederPoints:breederPointsRef.current, ownedItems:ownedItemsRef.current, quantity });
     if (!purchase.ok) return false;
     marketPurchaseProcessingRef.current = true;
+    setMarketExchangeError('');
     try {
       if (item.type === 'item') {
         const saved = await saveMarketBalances(goldRef.current, ownedItemsRef.current, purchase.gold, purchase.ownedItems, storeGet, storeSet);
@@ -25275,6 +25276,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
             ownedItems={ownedItems}
             marketTab={marketTab}
             marketExchangeError={marketExchangeError}
+            onClearError={()=>setMarketExchangeError('')}
             purchaseProcessing={marketPurchaseProcessingRef.current}
             isItemOwned={isMarketItemOwned}
             frameConditionOf={(frameId,shop)=>profileFrameConditionStatus(profileFrameById(frameId),rhythmClearTotal,shop)}
@@ -25294,7 +25296,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
             legendPassLetterAvailable={legendPassSeenLoaded&&!legendPassSeenFlag&&Number(breederLevel?.level)>=LEGEND_BREEDER_PASS_LEVEL}
             onReadLegendPassLetter={()=>{ if(!eventReplay) setEventReplay({ id: LEGEND_BREEDER_PASS_STORY_ID, step: 0, live: true }); }}
             onOpenUpcomingDetail={setUpcomingMonsterDetail}
-            cardShop={(cardMarketEntry||(cardMarketVisible&&!lifeShopEntry))&&cardShopState?{ ...cardShopState, busy:false, onBuyPack:buyCardPacks, onBuyStarter:buyCardStarter, onExchange:exchangeCardPoints, onExchangeCatalog:exchangeCardCatalog, onUseCatalog:spendCardCatalog, onBuyTactics:buyTacticsPacks, onExchangeTactics:exchangeTacticsShard }:null}
+            cardShop={(cardMarketEntry||(cardMarketVisible&&!lifeShopEntry))&&cardShopState?{ ...cardShopState, point:rhythmEventPoints, busy:false, onBuyPack:buyCardPacks, onBuyStarter:buyCardStarter, onExchange:exchangeCardPoints, onExchangeCatalog:exchangeCardCatalog, onUseCatalog:spendCardCatalog, onBuyTactics:buyTacticsPacks, onExchangeTactics:exchangeTacticsShard }:null}
             initialSection={cardMarketEntry?'card':lifeShopEntry?'event':null}
             startSection={marketReturnToCard?'card':null}
             initialTab={!cardMarketEntry&&lifeShopEntry?lifeShopEntry:null}
