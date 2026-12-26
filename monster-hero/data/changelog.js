@@ -208,6 +208,12 @@ const CHANGELOG = [
     ],
   },
   {
+    date: "2026-12-26 12:06", type:'update', group:'ui', status:'new', releaseFlag:'expedition', helpId:'expedition', title:'ホームの「遠征」が、方位磁針の形になりました',
+    items:[
+      'たまった周の数が見やすくなり、1,000周からは数の背景が金色になります。小さい画面や横向きで、助手の台詞を開くと「遠征」が消える事があったのも直しました。',
+    ],
+  },
+  {
     date: "2026-12-26 11:40", type:'update', group:'battle', status:'new', helpId:'battle-log',
     title: '大きなダメージを、短く読みやすくしました',
     items: [
