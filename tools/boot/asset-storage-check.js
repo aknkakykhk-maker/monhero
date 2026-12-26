@@ -71,12 +71,13 @@ const listen = (fn) => new Promise((ok) => { const s = http.createServer(fn); s.
 async function gameSide() {
   console.log('② ゲーム(実ブラウザ)');
   const near = [], nearParts = [], far = [], reports = [];
-  let farMode = 'ok', nearAudio = true, reportReply = 'true';
+  let farMode = 'ok', nearAudio = true, songsOff = false, reportReply = 'true';
+  const { stay, re: SONG_RE } = require('../ci/pages-songs.js').config(fs.readFileSync(path.join(GAME, 'src/parts/13-asset-source.jsx'), 'utf8'));
   const page1 = await listen((req, res) => {
     const rel = decodeURIComponent(req.url.split('?')[0]).replace(/^\/+/, '');
     const file = path.join(GAME, rel || 'index.html');
     if (rel.startsWith('audio/')) near.push(rel);
-    if (!file.startsWith(GAME) || !fs.existsSync(file) || fs.statSync(file).isDirectory() || (rel.startsWith('audio/') && !nearAudio)) { res.writeHead(404); res.end(); return; }
+    if (!file.startsWith(GAME) || !fs.existsSync(file) || fs.statSync(file).isDirectory() || (rel.startsWith('audio/') && !nearAudio) || (songsOff && SONG_RE.test(rel) && !stay.includes(rel))) { res.writeHead(404); res.end(); return; }
     const part = rel.startsWith('audio/') && rangeOf(req);
     if (part) { const b = fs.readFileSync(file); nearParts.push(rel); res.writeHead(206, { 'Content-Type': 'audio/mpeg', 'Content-Length': part.e - part.a + 1, 'Content-Range': `bytes ${part.a}-${part.e}/${b.length}` }); res.end(b.subarray(part.a, part.e + 1)); return; }
     res.writeHead(200, { 'Content-Type': MIME[path.extname(file).toLowerCase()] || 'application/octet-stream', 'Cache-Control': 'no-cache' });
@@ -317,6 +318,39 @@ async function gameSide() {
     if (opened) { await page.click('.bd-tap'); check('そのまま押して、次の「TAP TO START」まで進む', await page.waitForSelector('.bd-start', { timeout: 30000 }).then(() => true, () => false)); }
     nearAudio = true;
     await c12.close();
+
+    // 曲を公開物から外した時(MH_ASSET_SOURCE.pages = 'few')。同じ場所には stay の曲しか無い
+    farMode = 'ok'; songsOff = true;
+    const c13 = await browser.newContext(), FEW = { pages: 'few', alone: { headMs: 700, stallMs: 700 }, restMs: 600000 };
+    page = await open(c13, FEW);
+    const pair = small.filter((p) => !stay.includes(p) && !/title/.test(p)), kept = stay.find((p) => /bgm-result/.test(p));
+    const tell = (x) => `${x.sha ? '読めた' : 'null'}・置き場 ${far.length}・${Math.round(x.ms)}ms`;
+    farMode = 'hang'; let x = await read(page, pair[0]);
+    check('外した後: 置き場が返事をしなくても、待ち続けない', x.sha === null && x.ms < 3000, tell(x));
+    farMode = 'ok'; far.length = 0; x = await read(page, pair[0]);
+    check('外した後: 一度だめでも休まない。同じ曲も、次に頼めば読む', x.sha === sha(bytesOf(pair[0])) && far.length === 1, tell(x));
+    farMode = '404'; await read(page, pair[1]); farMode = 'ok'; x = await read(page, pair[1]);
+    check('外した後: 置き場に無かった曲も、写った後なら読む', x.sha === sha(bytesOf(pair[1])), tell(x));
+    far.length = 0; x = await page.evaluate(async ([p, k]) => ({ got: !!(await MH_ASSET_NET.fetchResponse(p, k)) }), [pair[2], manifest.files[pair[2]].v]);
+    check('外した後: 裏の事前ダウンロードは、つながらなかったあと休む', x.got === false && far.length === 0);
+    far.length = 0; x = await page.evaluate(async ([p, k]) => { const back = MH_ASSET_NET.fetchResponse(p, k), own = MH_ASSET_NET.fetchBytes(p, k); return { back: !!(await back), own: !!(await own) }; }, [pair[4], manifest.files[pair[4]].v]);
+    check('外した後: 休んでいる裏のダウンロードと重なっても、演奏の曲は読む', x.back === false && x.own === true && far.length === 1, JSON.stringify(x));
+    far.length = 0; x = await read(page, kept); check('外した後: 残した曲は、休みのあいだ同じ場所から読む', x.sha === null && far.length === 0, tell(x));
+    farMode = 'hang'; far.length = 0; r = await play(page, song);
+    farMode = 'ok'; const r2 = await play(page, song);
+    check('外した後: 曲を読めなければ始めずに返り、つながった後のもう一度で鳴らせる', r.got === false && r.ms < 14000 && r2.got === true, `${r.got}・${r.ms}ms → ${r2.got}`);
+    await c13.close();
+    const c14 = await browser.newContext(); reportReply = 'false';
+    page = await open(c14, FEW); far.length = 0; x = await read(page, pair[3]);
+    check('外した後: 見張りが「止める」と返しても、曲は止めない', x.sha === sha(bytesOf(pair[3])) && far.length === 1, tell(x));
+    reportReply = 'true'; await c14.close();
+    // 公開物から外した曲を、また戻した時。ブラウザが前の 404 を覚えていても鳴る(SW の無い端末)
+    const c15 = await browser.newContext({ serviceWorkers: 'block' }); page = await c15.newPage(); page.on('pageerror', (e) => errors.push(String(e)));
+    await page.addInitScript((t) => { window.__mhAssetSourceTest = t; }, { ...test, mode: 'pages' });
+    await page.goto(`${base}index.html`, { waitUntil: 'load' }); await page.waitForFunction(() => typeof Audio_ !== 'undefined', null, { timeout: 90000 }); await page.waitForTimeout(1500);
+    const gone = await play(page, song); songsOff = false; const back = await play(page, song);
+    check('外した曲を公開物へ戻すと、開いたままの端末でも鳴る', gone.got === false && back.got === true, `${gone.got} → ${back.got}`);
+    await c15.close();
 
     farMode = 'ok'; reportReply = 'false';
     const c6 = await browser.newContext();

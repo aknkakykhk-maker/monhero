@@ -1362,7 +1362,9 @@ const Audio_ = (() => {
     const alive = () => { clearTimeout(timer); if (ac) timer = setTimeout(() => ac.abort(), AUDIO_STALL_MS); };
     alive();
     try {
-      const res = await fetch(audioUrlWithKey(url), ac ? { cache: 'force-cache', signal: ac.signal } : { cache: 'force-cache' });
+      const get = (cache) => fetch(audioUrlWithKey(url), ac ? { cache, signal: ac.signal } : { cache });
+      let res = await get('force-cache');
+      if (res.status === 404) res = await get('reload'); // 前に受けた 404 を、ブラウザが覚えていることがある(公開物から外した曲を戻した時に鳴るように)
       if (!res.ok) throw new Error(`audio fetch failed: ${res.status}`);
       return await readAudioBody(res, ac, alive, () => clearTimeout(timer));
     } finally { clearTimeout(timer); if (signal) signal.removeEventListener('abort', quit); }

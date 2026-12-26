@@ -70,6 +70,11 @@ jobs:
         run: |
           test -n "$BASE_SHA"
           node tools/site-release.js build "$RUNNER_TEMP/release.site" "$BASE_SHA"
+      # 公開物から外せる曲(Supabase の置き場に中身まで同じ物がある曲)の一覧。下で通信を止めるので、その前に問い合わせる。
+      # 入り切りは 13-asset-source.jsx の MH_ASSET_SOURCE.pages。失敗しても公開は止めず、曲を全部入れて出す(tools/ci/pages-songs.js)
+      - name: 公開物から外せる曲を確かめる
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        run: node tools/ci/pages-songs.js plan "$RUNNER_TEMP/pages-songs.json"
       - name: 検査から本番の Supabase への通信を止める
         run: bash tools/ci/block-production.sh
       - name: 配信物の照合後に正規版・実行環境とソースの検査を並行する
@@ -201,6 +206,7 @@ jobs:
           # 写すのは配る物の一覧(site-proof.js の listSite)だけ。編集元 src/ と読まれない debug の JSON は配らない(公開物を 1GB の上限より小さくする)
           node tools/site-proof.js stage _site
           node tools/site-proof.js compare "$RUNNER_TEMP/release.site" _site
+          node tools/ci/pages-songs.js apply "$RUNNER_TEMP/pages-songs.json" _site
           echo "version=$(jq -er .build _site/monster-hero/version.json)" >> "$GITHUB_OUTPUT"
       - name: Upload GitHub Pages artifact
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'

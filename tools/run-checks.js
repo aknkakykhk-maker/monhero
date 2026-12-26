@@ -202,6 +202,7 @@ const FORCE_CHECKS = [
   { re: /^monster-hero\/src\/parts\/(11-masu-progression|25-storage|60-app|66-screen-masu-fusion)\.jsx$|^tools\/market\/wallet-.*\.js$/, checks: ['market/wallet-latest-value-check.js', 'market/wallet-screens-browser-check.js'], why: 'ダイヤ・経験値・持ち物が、どの入口でも「もらった分だけ増え、払った分だけ減る」こと(前の画面の数で計算しない)' },
   { re: /^monster-hero\/src\/parts\/(14-audio|60-app)\.jsx$|^monster-hero\/audio\/se-ui-|^tools\/audio\/ui-se-kind-check\.js$/, checks: ['audio/ui-se-kind-check.js'], why: 'ボタンと画面の音11種類(種類の見分け・重ならない・遅れない・消音)' },
   { re: /^monster-hero\/data\/mhsave-backup\.js$|^monster-hero\/src\/parts\/(25-storage|26-cloud-save|60-app)\.jsx$|^tools\/boot\/restore-migration-marks-check\.js$/, checks: ['boot/restore-migration-marks-check.js'], why: '引き継ぎの復元: 古いバックアップの移し替え・端末の空きが足りないとき・戻した後の上書き' },
+  { re: /^monster-hero\/src\/parts\/(35-raid-|36-raid-|39-raid-rhythm)[^/]*$|^tools\/mode\/raid-rhythm-give-back-check\.js$/, checks: ['mode/raid-rhythm-give-back-check.js'], why: '曲を読めず一度も始まらなかったレイドの回数が、1回だけ戻るか' },
   { re: /^monster-hero\/src\/parts\/(36-raid-|39-raid-rhythm|60-app)[^/]*$|^tools\/boot\/after-network-save-check\.js$/, checks: ['boot/after-network-save-check.js'], why: '通信のあとの保存で、待っている間に変わった記録を消さない・送れなくても自己ベストを残す' },
   { re: /^monster-hero\/src\/parts\/(17-release-changelog-login-missions|34-friends-api|60-app)\.jsx$|^tools\/boot\/login-day-and-link-check\.js$/, checks: ['boot/login-day-and-link-check.js'], why: '開いたまま日が変わったときのログインボーナス・招待リンクで来たはじめての人' },
   { re: /^monster-hero\/src\/parts\/(25-storage|26-cloud-auth|41-cloud-backup-ui|60-app)\.jsx$|^tools\/boot\/other-tab-cloud-lost-check\.js$/, checks: ['boot/other-tab-cloud-lost-check.js'], why: '同じ端末で2つ開いたときに育てた分を消さない・連携が外れたら知らせる' },
@@ -232,6 +233,7 @@ const FORCE_CHECKS = [
   // 保存キー(mh_*)は docs/spec/SAVE_DATA.md の一覧に載せる決まり。本体・データを触ったら必ず確かめる
   // (2026-10-12・新しいキーを一覧に書き忘れて main で落ちた。ファイル名の語では拾えない)
   { re: /^monster-hero\/(src\/parts\/.+\.jsx|data\/.+\.js|index\.html)$|^docs\/spec\/SAVE_DATA\.md$/, checks: ['boot/save-keys-check.js'], why: '保存キーが SAVE_DATA.md の一覧に載っているか' },
+  { re: /^monster-hero\/src\/parts\/(13-asset-source|13-bgm-and-rhythm-settings)\.jsx$|^tools\/ci\/pages-songs(-check)?\.js$|^\.github\/workflows\/compiled-check\.yml$/, checks: ['ci/pages-songs-check.js'], why: '公開物から外すのは、置き場に同じ中身がある曲だけか・最初に鳴る曲を残しているか' },
   { re: /^monster-hero\/(sw\.js|src\/parts\/13-asset-source\.jsx)$|^tools\/boot\/sw-audio-fallback-check\.js$/, checks: ['boot/sw-audio-fallback-check.js'], why: '同じ場所に無い曲を、sw.js が置き場から読んで返すか・読み先がページの側と同じか' },
   { re: /^monster-hero\/(sw\.js|src\/parts\/(13-asset-source|14-audio|25-asset-cache)\.jsx)$|^supabase\/functions\/asset-sync\/|^docs\/sql\/game-assets\/|^tools\/boot\/asset-storage-check\.js$/, checks: ['boot/asset-storage-check.js'], why: '音源を Supabase の置き場から読む道(だめなら GitHub Pages・2回目は通信なし・中身の印の照合)と、写す側の関数の守り' },
   { re: /^monster-hero\/(sw\.js|src\/parts\/25-asset-cache\.jsx)$|^tools\/(build|stamp-version|stamp-game-build|build-asset-manifest)\.js$|^tools\/boot\/code-prefetch-check\.js$/, checks: ['boot/code-prefetch-check.js'], why: '新しい版を出したら必ず新しい本体が動くか(事前ダウンロードの JS・CSS)' },

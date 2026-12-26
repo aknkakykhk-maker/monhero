@@ -22,12 +22,21 @@ const MH_ASSET_KINDS = Object.freeze([
 const MH_ASSET_SOURCE = Object.freeze({
   mode: 'supabase',
   trial: Object.freeze(['audio/bgm-monster-hero-theme.mp3']),
+  // GitHub Pages に曲を残すか: 'all'(全部残す) / 'few'(置き場にある曲は外し、stay の曲だけ残す)。公開の道具 tools/ci/pages-songs.js も同じ値を見る。
+  //   'few' では戻り先が無いので、stay のほかの曲は、見張りの返事や休みで止めず、長めに待つ(alone の値)。★'few' にするのは、社長の確認の後
+  pages: 'all',
+  // いつも残す曲。起動・HOME・バトルなど最初に鳴る物と、前の版の端末が最初に鳴らす物
+  stay: Object.freeze([
+    'audio/bgm-heroes-horizon-title.mp3', 'audio/bgm-title.mp3', 'audio/bgm-battle.mp3', 'audio/bgm-result.mp3', 'audio/bgm-game-over.mp3', 'audio/bgm-enhance.mp3',
+    'audio/bgm-profile.mp3', 'audio/bgm-market.mp3', 'audio/bgm-pandora-boss-remix.mp3', 'audio/bgm-kaze-ga-soyogu-basho.mp3', 'audio/bgm-monster-hero-theme-alt.mp3', 'audio/bgm-dear-santa.mp3',
+  ]),
   host: 'aknkakykhk-maker.github.io',
   base: 'https://zrzevudkbgtxlbvmuziy.supabase.co/storage/v1/object/public/game-assets/v1/',
   report: 'https://zrzevudkbgtxlbvmuziy.supabase.co/rest/v1/rpc/game_asset_report',
   cacheMs: 2000,    // 端末にためた物を探す長さ。過ぎたら今までの道へ(sw.js も同じ置き場を見るので、ためてあれば取り直さない)
   headMs: 4000,     // 返事が来るまで待つ長さ
   stallMs: 6000,    // 途中で中身が届かなくなってから待つ長さ
+  alone: Object.freeze({ headMs: 12000, stallMs: 20000 }), // 戻り先が無い曲の待つ長さ
   restMs: 600000,   // つながらなかったあと、Supabase を試さずに休む長さ
   partCount: 3000000, // 曲の一部だけを読んだ分は、合わせてこの量(曲1本のおよその大きさ)になるごとに1本と数える
   reportMs: 5000,   // 読んだ数をまとめて知らせるまでの長さ
@@ -50,6 +59,9 @@ const MH_ASSET_NET = (() => {
     if (window.location.hostname !== cfg.host) return false;
     return !!(window.crypto && window.crypto.subtle); // 中身を確かめられない端末では使わない
   };
+
+  // GitHub Pages に戻り先が無い曲か
+  const alone = (cfg, path) => cfg.pages === 'few' && !cfg.stay.includes(path);
 
   // ---- 端末の置き場(事前ダウンロードと同じ場所・同じ鍵) ----
   const localKey = (path, key) => new URL(`${encodeURI(path)}?v=${key}`, window.location.href).href;
@@ -91,7 +103,8 @@ const MH_ASSET_NET = (() => {
     try {
       arm(cfg.headMs);
       // 余計な見出しは付けない(付けると、別の場所からの読み込みの下調べ(OPTIONS)が1往復増える。Range は、決まりでは下調べの要らない見出し)
-      const res = await fetch(`${cfg.base}${name}`, { cache: 'force-cache', credentials: 'omit', signal: abort.signal, ...(range ? { headers: { Range: `bytes=${range.from}-${range.to - 1}` } } : {}) });
+      // 控えは「ふつう」で読む。曲は1年の控えが付くので取り直さない。「無い」という返事は覚えさせない(強い控えで読むと、後から写した曲もずっと「無い」になる)
+      const res = await fetch(`${cfg.base}${name}`, { cache: 'default', credentials: 'omit', signal: abort.signal, ...(range ? { headers: { Range: `bytes=${range.from}-${range.to - 1}` } } : {}) });
       if (!res.ok) throw failure('http', res.status === 400 || res.status === 404); // 置き場に無い物は 400 で返る
       arm(cfg.stallMs);
       let bytes;
@@ -131,7 +144,7 @@ const MH_ASSET_NET = (() => {
   };
   const resting = (key) => serverOff || badKeys.has(key) || Date.now() < restUntil;
 
-  const load = async (cfg, path, key) => {
+  const load = async (cfg, path, key, back) => {
     const kind = kindOf(path), name = `${key}.${kind.ext}`;
     // 端末の置き場が返事をしない端末がある。そこで固まらないように、待つ長さを決めておく
     let cache = null, waiting = null;
@@ -141,9 +154,9 @@ const MH_ASSET_NET = (() => {
     })();
     const kept = await Promise.race([look, new Promise((r) => { waiting = setTimeout(() => r('late'), cfg.cacheMs); })]);
     clearTimeout(waiting);
-    if (kept === 'late') { stats.last = 'cache-late'; return null; }
-    if (kept) { stats.cached++; stats.last = 'cache'; return kept; }
-    if (resting(key)) return null;
+    if (kept === 'late' && !alone(cfg, path)) { stats.last = 'cache-late'; return null; }
+    if (kept && kept !== 'late') { stats.cached++; stats.last = 'cache'; return kept; }
+    if (resting(key) && (back || !alone(cfg, path))) return null; // 裏の事前ダウンロード(back)は、戻り先が無い曲でも休む
     try {
       const { bytes } = await download(cfg, name, key);
       stats.far++; stats.last = 'supabase';
@@ -154,25 +167,27 @@ const MH_ASSET_NET = (() => {
     } catch (e) { return failed(cfg, key, e); }
   };
 
+  const waitsOf = (cfg, path) => (alone(cfg, path) ? { ...cfg, ...cfg.alone } : cfg);
   const ask = () => { if (!asked) { asked = true; sendReport(true); } };
   // 中身(ArrayBuffer)を返す。null なら、呼んだ側が今までどおり GitHub Pages から読む
-  const fetchBytes = async (path, key) => {
-    const cfg = setting();
+  const fetchBytes = async (path, key, back = false) => {
+    const cfg = waitsOf(setting(), path);
     if (!wants(cfg, path, key)) return null;
     ask();
     let entry = running.get(key);
     if (!entry) {
-      entry = { users: 0, job: load(cfg, path, key).finally(() => running.delete(key)) };
+      entry = { users: 0, back, job: load(cfg, path, key, back).finally(() => running.delete(key)) };
       running.set(key, entry);
     }
     entry.users++;
     const bytes = await entry.job;
+    if (!bytes && entry.back && !back && alone(cfg, path)) return fetchBytes(path, key); // 休んでいる裏のダウンロードに相乗りして読めなかった時は、自分で読みに行く
     // 音に戻す処理(decodeAudioData)は渡した中身を空にするので、何人かで分けるときは写しを渡す
     return bytes && entry.users > 1 ? bytes.slice(0) : bytes;
   };
   // 事前ダウンロード用。ためる形(Response)で返す
   const fetchResponse = async (path, key) => {
-    const bytes = await fetchBytes(path, key);
+    const bytes = await fetchBytes(path, key, true);
     return bytes ? asResponse(bytes, kindOf(path)) : null;
   };
   // 曲の一部(from から to の手前まで)だけを読む。返り値は { bytes, whole } か null(null なら、呼んだ側が GitHub Pages から読む)。
@@ -180,10 +195,10 @@ const MH_ASSET_NET = (() => {
   // 数の知らせは曲1本の大きさで数えられるので、一部を読むたびに送ると何倍にもなる。partCount ごとに1本とする
   let partBytes = 0;
   const fetchPart = async (path, key, from, to) => {
-    const cfg = setting();
+    const cfg = waitsOf(setting(), path);
     if (!wants(cfg, path, key) || !(from >= 0 && to > from)) return null;
     ask();
-    if (resting(key)) return null;
+    if (resting(key) && !alone(cfg, path)) return null;
     const name = `${key}.${kindOf(path).ext}`;
     try {
       const got = await download(cfg, name, key, { from, to });
