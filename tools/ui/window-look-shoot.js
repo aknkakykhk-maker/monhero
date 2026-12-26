@@ -92,7 +92,7 @@ async function openPage(playwright, sizeTag) {
   await prepareVeteran(s);
   await s.page.addInitScript(() => { try { if (localStorage.getItem('mh_masu_mons')) return; const now = Date.now();
     localStorage.setItem('mh_masu_mons', JSON.stringify([['Mocchi', 'モッチー'], ['Suezo', 'スエゾー'], ['Golem', 'ゴーレム'], ['Tiger', 'ライガー'], ['Ham', 'ハム'], ['Pixie', 'ピクシー']].map(([baseId, name], i) => ({ id: `shot-${i}`, baseId, name, bondXp: [900000, 400000, 120000, 60000, 30000, 9000][i], createdAt: now - i * 1000 }))));
-    localStorage.setItem('mh_owned_items', JSON.stringify({ training_ticket: 9, training_ticket_l: 5, rainbow_psyche: 600, skip_ticket: 5 })); localStorage.setItem('mh_gold', '50000'); } catch (_) {} });
+    localStorage.setItem('mh_owned_items', JSON.stringify({ training_ticket: 9, training_ticket_l: 5, rainbow_psyche: 6000, skip_ticket: 5, soul_crystal: 12, soul_rank_respec_scroll: 2, transcend_reset_scroll: 3, transcend_fruit_rainbow: 15, transcend_fruit_species_Mocchi: 4 })); localStorage.setItem('mh_gold', '50000'); } catch (_) {} });
   await s.boot(); await s.dismissOverlays(10);
   s.close = async () => { await s.browser.close(); srv.close(); };
   return s;

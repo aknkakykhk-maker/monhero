@@ -6,6 +6,11 @@ const nav = (state, wait = 1200) => async (s) => { await s.page.evaluate((g) => 
 const S = (id, name, o) => ({ id, name, ...o });
 // 見た目の点検の場面(visual-scenes.js)まで、人と同じボタンで進む。続けて同じ場所の窓を撮る時は、進み直さない
 const at = (id) => async (s) => { if (s.lookAt === id) return; s.lookAt = ''; const v = require('../browser/visual-scenes').SCENES.find((x) => x.id === id); await s.backHome(); await s.dismissOverlays(6); if (!(await v.go(s))) throw new Error(`${id} へ進めない`); await s.page.waitForTimeout(700); s.lookAt = id; };
+// 魂格・超越まで育てた子で、その画面を開く(状態だけ。保存はしない)。使う道具は window-look-shoot.js の種に入っている
+const grown = (state) => async (s) => { await s.page.evaluate((g) => {
+  __S.masuMons[1]((l) => l.map((m) => (m.id === 'shot-0' ? { ...m, soulRankStage: 2, soulPointMaxReachedLevel: 560, soulPointBonus: 3, levelCap: 700, transcended: true, transcendPoints: 24, transcendStatPoints: { hp: 6, atk: 4, def: 0, guts: 0 } } : m)));
+  __S.masuMonDetail[1]({ ...__S.masuMons[0].find((m) => m.id === 'shot-0') }); __S.gameState[1](g);
+}, state); await s.page.waitForTimeout(1300); };
 const SCENES = [
   // ---- 共通の窓(手本) ----
   S('confirm', '共通の確認(askConfirm)', { ok: true, set: { confirmRequest: { title: 'この部屋を出ますか？', message: '出ると、いまの並びは元に戻せません。', confirmLabel: '出る', resolve: null } } }),
@@ -53,9 +58,15 @@ const SCENES = [
   S('dex-dye', '図鑑 → 染めてみる', { run: () => __mount(() => React.createElement(DexTryDyeSheet, { mon: ALL_PLAYER_MONSTERS.Mocchi, draft: [], onChange() {}, onCustom() {}, onApply() {}, onReset() {}, onClose() {} })) }),
   // ---- 神殿 ----
   S('donation-ok', '神殿 → 寄付の最終確認', { run: () => __mount(() => React.createElement(MasuDonationConfirm, { donationProcessing: false, donationSelectedIds: ['shot-4', 'shot-5'], draftMonsterRoster: [], executeMasuDonation() {}, gold: 0, masuMons: __S.masuMons[0], monsterRosterIds: [], setDonationConfirmOpen() {}, unlockedMonsterIds: ['Ham', 'Pixie', 'Mocchi'] })) }),
-  S('donation-end', '神殿 → 寄付完了', { run: () => __mount(() => React.createElement(MasuDonationResult, { donationResult: { name: 'ハム', count: 1, diamonds: 300, psyche: 2, rainbowPsyche: 2 }, setDonationResult() {} })) }),
+  S('donation-end', '神殿 → 寄付完了', { run: () => __mount(() => React.createElement(MasuDonationResult, { donationResult: { name: 'ハム', count: 1, diamonds: 300, psyche: 2, rainbowPsyche: 2, gold: 50300 }, setDonationResult() {} })) }),
   S('cap-fix', 'Lv30上限補償', { run: () => __mount(() => React.createElement(MasuLevelCapCompensation, { levelCapCompensation: { diamonds: 100, count: 2, total: 100, items: [] }, onCloseLevelCapCompensation() {} })) }),
   S('soul-fix', 'マスモンのお知らせ(魂格)', { run: () => __mount(() => React.createElement(MasuSoulRankRescueNotice, { masus: [{ id: 'a', name: 'モッチー', level: 510, levelCap: 600 }], onClose() {} })) }),
+  S('soul-trait', '魂格特性 → 強化', { before: grown('MASU_SOUL_TRAITS'), sel: '[data-soul-trait-sheet]', run: () => document.querySelector('[data-soul-trait-card]').click(), after: async (s) => s.page.evaluate(() => __S.soulTraitSelectedId[1](null)) }),
+  S('soul-crystal', '魂格特性 → 結晶を使う', { before: grown('MASU_SOUL_TRAITS'), sel: '[data-soul-crystal-sheet]', set: { soulCrystalOpen: true } }),
+  S('soul-respec', '魂格特性 → 全リセット', { before: grown('MASU_SOUL_TRAITS'), sel: '[data-soul-trait-respec-sheet]', set: { soulTraitRespecOpen: true } }),
+  S('tr-reset', '超越強化 → 振り直す', { before: grown('MASU_TRANSCEND_ENHANCE'), sel: '[data-transcend-reset-sheet]', set: { transcendResetOpen: true } }),
+  S('tr-exchange', '超越強化 → プシュケーを変換', { before: grown('MASU_TRANSCEND_ENHANCE'), sel: '[data-transcend-exchange-sheet]', set: { transcendExchangeOpen: true } }),
+  S('tr-fruit', '超越強化 → 実を使う', { before: grown('MASU_TRANSCEND_ENHANCE'), sel: '[data-transcend-fruit-sheet]', set: { transcendFruitOpen: true, transcendFruitItemId: 'transcend_fruit_rainbow', transcendFruitConfirmAmount: 10 }, after: async (s) => s.page.evaluate(() => { __S.transcendFruitItemId[1](''); __S.transcendFruitConfirmAmount[1](0); }) }),
   S('unique-fix', 'お詫びの配布(継承固有技)', { run: () => __mount(() => React.createElement(MasuInheritedUniqueCompensation, { setInheritedUniqueCompensation() {} })) }),
   // ---- バトル ----
   S('quit', 'バトル → 降参しますか？', { set: { showQuitConfirm: true } }),

@@ -114,61 +114,53 @@ function MasuSoulTraitsScreen({
         </div>
         {soulTraitError&&<div className="shrink-0 mt-1 text-center text-[11px] font-black text-red-400">{soulTraitError}</div>}
 
-        {selected&&<div className="fixed inset-0 z-[32000] flex items-end justify-center bg-black/70 p-3" role="dialog" aria-modal="true" aria-label={`${selected.name}の魂格特性強化`}>
-          <div data-soul-trait-sheet data-soul-trait-upgrade-sheet className="w-full max-w-sm rounded-t-2xl border-2 border-sky-500/60 bg-slate-950 p-4 shadow-2xl" style={{paddingBottom:'calc(1rem + env(safe-area-inset-bottom))'}}>
-            <div className="flex items-start justify-between gap-2"><div><div className="text-[10px] font-black text-sky-300">魂格特性</div><div className="text-lg font-black">{selected.name}</div><div className="mt-1 text-[10px] font-bold text-slate-400">{selected.desc}</div></div><button type="button" onClick={()=>{setSoulTraitSelectedId(null);setSoulTraitDraftLevels(0);setSoulTraitError('');}} className="flex min-h-[44px] shrink-0 items-center justify-center whitespace-nowrap rounded-full bg-white/10 px-3 text-[11px] font-black text-slate-200 active:scale-90">閉じる</button></div>
-            <div className="mt-3 grid grid-cols-2 gap-2 text-center">
-              <div className="rounded-xl border border-white/10 bg-black/30 p-2"><div className="text-[10px] text-slate-400 font-black">現在</div><div className="text-[13px] font-black text-white">Lv.{currentLevel}</div><div className="text-[10px] font-mono font-black text-sky-300">{formatSoulTraitEffect(selected,currentEffect)}</div></div>
-              <div className="rounded-xl border border-emerald-500/60 bg-emerald-950/20 p-2"><div className="text-[10px] text-slate-400 font-black">強化後</div><div className="text-[13px] font-black text-white">Lv.{afterLevel}</div><div className="text-[10px] font-mono font-black text-emerald-300">{formatSoulTraitEffect(selected,afterEffect)}</div></div>
-            </div>
-            {partyPreviewRows.length>0&&<div data-soul-trait-before-after className="mt-2 rounded-xl border border-emerald-500/60 bg-emerald-950/20 p-2">
-              <div className="text-[10px] font-black text-emerald-200 mb-1">現在編成の実戦値プレビュー</div>
+        {selected&&<ModalSheet label={`${selected.name}の魂格特性強化`} zIndex={32000} dataProps={{'data-soul-trait-sheet':'','data-soul-trait-upgrade-sheet':''}}
+          title={<>{selected.name}<small className="mh-gd-count">{selected.desc}</small></>}
+          footer={<><ModalSheetButton back onClick={()=>{setSoulTraitSelectedId(null);setSoulTraitDraftLevels(0);setSoulTraitError('');}}>閉じる</ModalSheetButton>
+            {!unlocked?null:selected.id==='coordination'?<ModalSheetButton kind="go" data-soul-trait-learn data-soul-trait-learn-coordination disabled={maxUpgrade<=0||soulTraitProcessingRef.current} onClick={()=>commitSoulTraitUpgrade(masu.id,selected.id,1)}>{currentLevel>=1?'習得済み':'習得する 200P'}</ModalSheetButton>
+            :<ModalSheetButton kind="go" data-soul-trait-confirm disabled={draft<=0||soulTraitProcessingRef.current} onClick={()=>commitSoulTraitUpgrade(masu.id,selected.id,draft)}>強化を決定</ModalSheetButton>}</>}>
+          <div className="space-y-2">
+            <WinRows rows={[['現在',`Lv.${currentLevel}　${formatSoulTraitEffect(selected,currentEffect)}`],['強化後',`Lv.${afterLevel}　${formatSoulTraitEffect(selected,afterEffect)}`,true]]}/>
+            {partyPreviewRows.length>0&&<div data-soul-trait-before-after className="mh-win-rows py-2">
+              <div className="text-[11px] font-black text-emerald-200 mb-1">現在編成の実戦値プレビュー</div>
               <div className="space-y-1">{partyPreviewRows.map(row=><div key={row.label} className="flex items-center justify-between gap-2 text-[11px] font-black"><span className="text-slate-400">{row.label}</span><span><b className="text-slate-300">{row.format(row.before)}</b><span className="mx-1 text-slate-400">→</span><b className="text-emerald-300">{row.format(row.after)}</b></span></div>)}</div>
             </div>}
-            <div className="mt-2 rounded-xl border border-white/10 bg-black/30 p-2 text-[11px] font-bold"><div className="flex justify-between"><span className="text-slate-400">1段階の効果</span><b>{formatSoulTraitEffect(selected,selected.effectPerLevel)}</b></div><div className="mt-1 flex justify-between"><span className="text-slate-400">1段階の必要P</span><b>{selected.costPerLevel}P</b></div><div className="mt-1 flex justify-between"><span className="text-slate-400">消費魂格P</span><b className="text-amber-300">{draftCost}P</b></div><div className="mt-1 flex justify-between"><span className="text-slate-400">強化後の未使用P</span><b className="text-sky-300">{Math.max(0,available-draftCost)}P</b></div></div>
-            {!unlocked?<div className="mt-3 rounded-xl border border-amber-500/60 bg-amber-950/30 px-3 py-3 text-center text-[10px] font-black text-amber-200">Lv500到達＋魂格進化Ⅰで強化操作が解放されます</div>
-            :selected.id==='coordination'?<button type="button" data-soul-trait-learn data-soul-trait-learn-coordination disabled={maxUpgrade<=0||soulTraitProcessingRef.current} onClick={()=>commitSoulTraitUpgrade(masu.id,selected.id,1)} className="mh-button mh-button-primary mt-3 min-h-[52px] w-full rounded-2xl bg-sky-500 text-slate-950 text-[12px] font-black active:scale-[.98] disabled:opacity-30">{currentLevel>=1?'習得済み':'習得する 200P'}</button>
-            :<>
-              <div className="mt-3 grid grid-cols-4 gap-1.5">
-                <button type="button" data-soul-trait-minus-one disabled={draft<=0} onClick={()=>addDraft(-1)} className="mh-button mh-button-secondary min-h-[48px] rounded-xl bg-slate-700 text-[11px] font-black active:scale-95 disabled:opacity-30">-1</button>
-                <button type="button" data-soul-trait-plus-one disabled={draft>=maxUpgrade} onClick={()=>addDraft(1)} className="mh-button mh-button-secondary min-h-[48px] rounded-xl bg-sky-800 text-[11px] font-black active:scale-95 disabled:opacity-30">+1</button>
-                <button type="button" data-soul-trait-plus-five disabled={draft>=maxUpgrade} onClick={()=>addDraft(5)} className="mh-button mh-button-secondary min-h-[48px] rounded-xl bg-sky-700 text-[11px] font-black active:scale-95 disabled:opacity-30">+5</button>
-                <button type="button" data-soul-trait-max disabled={maxUpgrade<=0} onClick={()=>setSoulTraitDraftLevels(maxUpgrade)} className="mh-button mh-button-secondary min-h-[48px] rounded-xl bg-violet-700 text-[11px] font-black active:scale-95 disabled:opacity-30">MAX</button>
-              </div>
+            <WinRows rows={[['1段階の効果',formatSoulTraitEffect(selected,selected.effectPerLevel)],['1段階の必要P',`${selected.costPerLevel}P`],['消費魂格P',`${draftCost}P`],['強化後の未使用P',`${Math.max(0,available-draftCost)}P`]]}/>
+            {!unlocked?<p className="mh-win-note warn" style={JA_WRAP_STYLE}>{jaWrap('Lv500到達＋魂格進化Ⅰで強化操作が解放されます')}</p>:selected.id==='coordination'?null:<>
+              <PlateRow>
+                <PlateButton thin data-soul-trait-minus-one disabled={draft<=0} onClick={()=>addDraft(-1)}>-1</PlateButton>
+                <PlateButton thin data-soul-trait-plus-one disabled={draft>=maxUpgrade} onClick={()=>addDraft(1)}>+1</PlateButton>
+                <PlateButton thin data-soul-trait-plus-five disabled={draft>=maxUpgrade} onClick={()=>addDraft(5)}>+5</PlateButton>
+                <PlateButton thin data-soul-trait-max disabled={maxUpgrade<=0} onClick={()=>setSoulTraitDraftLevels(maxUpgrade)}>MAX</PlateButton>
+              </PlateRow>
               {/* 段階は直接打ち込める(2026-11-07 社長「数値が絡む項目は基本直接入力できるように」)。強化できる段階を超えたらそこへ合わせる */}
               <div data-soul-trait-draft-input className="my-2 flex items-center justify-center gap-1.5 text-[11px] font-black text-sky-200">今回 +<CountInput value={draft} min={0} max={maxUpgrade} onChange={n=>setSoulTraitDraftLevels(n)} unit="段階" label="上げる段階" className="w-20"/>段階</div>
-              <button type="button" data-soul-trait-confirm disabled={draft<=0||soulTraitProcessingRef.current} onClick={()=>commitSoulTraitUpgrade(masu.id,selected.id,draft)} className="mh-button mh-button-primary min-h-[52px] w-full rounded-2xl bg-sky-500 text-slate-950 text-[12px] font-black active:scale-[.98] disabled:opacity-30">強化を決定</button>
             </>}
           </div>
-        </div>}
+        </ModalSheet>}
 
-        {soulCrystalOpen&&<div className="fixed inset-0 z-[32100] flex items-center justify-center bg-black/80 p-4" role="dialog" aria-modal="true" aria-label="魂格の結晶を使う確認">
-          <div data-soul-crystal-sheet className="w-full max-w-sm rounded-2xl border-2 border-fuchsia-500/60 bg-slate-950 p-5">
-            <div className="text-center text-xl mb-1">{homeRefreshOn()?<RefreshMbSeal id="gem"/>:SOUL_CRYSTAL_ITEM.emoji}</div><h3 className="text-center text-base font-black text-fuchsia-200">魂格の結晶を使う</h3>
-            <p className="mt-2 text-[10px] font-bold leading-relaxed text-slate-300">「{masu.name}」の魂格Pが、使った結晶1個につき +1 されます。使った結晶はもとに戻せません。</p>
-            <div className="mt-2 rounded-xl border border-white/10 bg-black/30 px-3 py-2 text-[10px] font-black flex justify-between"><span className="text-slate-400">総獲得 魂格P</span><span className="text-amber-300">いま {earned}P</span></div>
-            <div className="mt-1 rounded-xl border border-white/10 bg-black/30 px-3 py-2 text-[10px] font-black flex justify-between"><span className="text-slate-400">結晶の所持</span><span className="text-fuchsia-300">{crystalHave}個</span></div>
-            <div className="mt-4 grid grid-cols-1 gap-2">
-              <button type="button" data-soul-crystal-use-1 disabled={soulTraitProcessingRef.current||crystalHave<1} onClick={()=>commitSoulCrystalUse(masu.id,1)} className="mh-button mh-button-primary min-h-[48px] rounded-xl bg-fuchsia-600 text-slate-950 text-[11px] font-black active:scale-95 disabled:opacity-30">1個使う(+1P)</button>
-              {crystalHave>=10&&<button type="button" data-soul-crystal-use-10 disabled={soulTraitProcessingRef.current} onClick={()=>commitSoulCrystalUse(masu.id,10)} className="mh-button mh-button-primary min-h-[48px] rounded-xl bg-fuchsia-600 text-slate-950 text-[11px] font-black active:scale-95 disabled:opacity-30">10個使う(+10P)</button>}
-              {crystalHave>1&&<button type="button" data-soul-crystal-use-all disabled={soulTraitProcessingRef.current} onClick={()=>commitSoulCrystalUse(masu.id,crystalHave)} className="mh-button mh-button-primary min-h-[48px] rounded-xl bg-fuchsia-600 text-slate-950 text-[11px] font-black active:scale-95 disabled:opacity-30">全部使う({crystalHave}個・+{crystalHave}P)</button>}
-              <button type="button" disabled={soulTraitProcessingRef.current} onClick={()=>setSoulCrystalOpen(false)} className="mh-button mh-button-secondary min-h-[48px] rounded-xl bg-slate-700 text-[11px] font-black active:scale-95 disabled:opacity-30">キャンセル</button>
-            </div>
+        {soulCrystalOpen&&<ModalSheet title="魂格の結晶を使う" label="魂格の結晶を使う確認" zIndex={32100} dataProps={{'data-soul-crystal-sheet':''}}
+          footer={<ModalSheetButton back disabled={soulTraitProcessingRef.current} onClick={()=>setSoulCrystalOpen(false)}>キャンセル</ModalSheetButton>}>
+          <div className="space-y-3">
+            <div className="flex items-center gap-3"><span className="shrink-0 text-3xl">{homeRefreshOn()?<RefreshMbSeal id="gem"/>:SOUL_CRYSTAL_ITEM.emoji}</span><p className="mh-win-note" style={JA_WRAP_STYLE}>{jaWrap(`「${masu.name}」の魂格Pが、使った結晶1個につき +1 されます。使った結晶はもとに戻せません。`)}</p></div>
+            <WinRows rows={[['いまの総獲得 魂格P',`${earned}P`],['結晶の所持',`${crystalHave}個`,true]]}/>
+            <PlateRow style={{gridAutoFlow:'row'}}>
+              <PlateButton data-soul-crystal-use-1 disabled={soulTraitProcessingRef.current||crystalHave<1} onClick={()=>commitSoulCrystalUse(masu.id,1)}>1個使う(+1P)</PlateButton>
+              {crystalHave>=10&&<PlateButton data-soul-crystal-use-10 disabled={soulTraitProcessingRef.current} onClick={()=>commitSoulCrystalUse(masu.id,10)}>10個使う(+10P)</PlateButton>}
+              {crystalHave>1&&<PlateButton data-soul-crystal-use-all disabled={soulTraitProcessingRef.current} onClick={()=>commitSoulCrystalUse(masu.id,crystalHave)}>全部使う(+{crystalHave}P)</PlateButton>}
+            </PlateRow>
           </div>
-        </div>}
+        </ModalSheet>}
 
-        {soulTraitRespecOpen&&<div className="fixed inset-0 z-[32100] flex items-center justify-center bg-black/80 p-4" role="dialog" aria-modal="true" aria-label="魂格特性の全リセット確認">
-          <div data-soul-trait-respec-sheet className="w-full max-w-sm rounded-2xl border-2 border-cyan-500/60 bg-slate-950 p-5">
-            <div className="text-center text-xl mb-1">{homeRefreshOn()?<RefreshMbSeal id="turn"/>:'🌀'}</div><h3 className="text-center text-base font-black text-cyan-200">魂格特性を全リセット</h3>
-            <p className="mt-2 text-[10px] font-bold leading-relaxed text-slate-300">{spent>0?<>「{masu.name}」が使用した魂格P <b className="text-amber-300">{spent}P</b> を全て未使用へ戻します。</>:<>「{masu.name}」は、魂格特性にはまだ振っていません。</>}魂格段階・Lv・最高初到達Lvは変わりません。</p>
+        {soulTraitRespecOpen&&<ModalSheet title="魂格特性を全リセット" label="魂格特性の全リセット確認" zIndex={32100} dataProps={{'data-soul-trait-respec-sheet':''}}
+          footer={<><ModalSheetButton back disabled={soulTraitProcessingRef.current} onClick={()=>setSoulTraitRespecOpen(false)}>キャンセル</ModalSheetButton><ModalSheetButton kind="danger" data-soul-trait-respec-confirm disabled={soulTraitProcessingRef.current} onClick={()=>commitSoulTraitRespec(masu.id)}>1冊使って再編</ModalSheetButton></>}>
+          <div className="space-y-3">
+            <p className="mh-win-note" style={JA_WRAP_STYLE}>{spent>0?<>「{masu.name}」が使用した魂格P <b className="text-amber-300">{spent}P</b> を全て未使用へ戻します。</>:<>「{masu.name}」は、魂格特性にはまだ振っていません。</>}魂格段階・Lv・最高初到達Lvは変わりません。</p>
             {/* 結晶で増やしたぶんは結晶として持ち物へ戻る(2026-10-21 社長「結晶で使った分は結晶にもどる仕様にしたい」)。0個のときは出さない */}
-            {bonusPoints>0&&<p data-soul-trait-respec-crystal={bonusPoints} className="mt-2 rounded-xl border border-fuchsia-400/40 bg-fuchsia-950/40 px-3 py-2 text-[10px] font-black leading-relaxed text-fuchsia-100">🔮 魂格の結晶 <b className="text-fuchsia-200">{bonusPoints}個</b> が持ち物に戻ります。結晶で増やした魂格P {bonusPoints}P はこのモンスターから無くなり、戻った結晶はほかのマスモンにも使えます。</p>}
-            <div className="mt-2 rounded-xl border border-white/10 bg-black/30 px-3 py-2 text-[10px] font-black flex justify-between"><span className="text-slate-400">魂格再編の書</span><span className="text-cyan-300">{scrollHave} → {Math.max(0,scrollHave-1)}冊</span></div>
-            {bonusPoints>0&&<div className="mt-1 rounded-xl border border-white/10 bg-black/30 px-3 py-2 text-[10px] font-black flex justify-between"><span className="text-slate-400">魂格の結晶</span><span className="text-fuchsia-300">{crystalHave} → {crystalHave+bonusPoints}個</span></div>}
-            {bonusPoints>0&&<div className="mt-1 rounded-xl border border-white/10 bg-black/30 px-3 py-2 text-[10px] font-black flex justify-between"><span className="text-slate-400">このモンスターの魂格P(獲得済み)</span><span className="text-amber-300">{earned} → {Math.max(0,earned-bonusPoints)}P</span></div>}
-            <div className="mt-4 grid grid-cols-2 gap-2"><button type="button" disabled={soulTraitProcessingRef.current} onClick={()=>setSoulTraitRespecOpen(false)} className="mh-button mh-button-secondary min-h-[48px] rounded-xl bg-slate-700 text-[11px] font-black active:scale-95 disabled:opacity-30">キャンセル</button><button type="button" data-soul-trait-respec-confirm disabled={soulTraitProcessingRef.current} onClick={()=>commitSoulTraitRespec(masu.id)} className="mh-button mh-button-primary min-h-[48px] rounded-xl bg-cyan-600 text-slate-950 text-[11px] font-black active:scale-95 disabled:opacity-30">1冊使って再編</button></div>
+            {bonusPoints>0&&<p data-soul-trait-respec-crystal={bonusPoints} className="mh-win-note warn" style={JA_WRAP_STYLE}>魂格の結晶 <b>{bonusPoints}個</b> が持ち物に戻ります。結晶で増やした魂格P {bonusPoints}P はこのモンスターから無くなり、戻った結晶はほかのマスモンにも使えます。</p>}
+            <WinRows rows={[['魂格再編の書',`${scrollHave} → ${Math.max(0,scrollHave-1)}冊`],bonusPoints>0&&['魂格の結晶',`${crystalHave} → ${crystalHave+bonusPoints}個`],bonusPoints>0&&['獲得済みの魂格P',`${earned} → ${Math.max(0,earned-bonusPoints)}P`]]}/>
           </div>
-        </div>}
+        </ModalSheet>}
       </div>;
     
 }

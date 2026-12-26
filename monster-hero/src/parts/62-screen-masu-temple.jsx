@@ -290,34 +290,30 @@ const statRows=[['ライフ','hp','baseHp'],['ちから','atk','baseAtk'],['丈�
 function MasuLevelCapCompensation({
   levelCapCompensation, onCloseLevelCapCompensation,
 }) {
-  return (
-<div className="fixed inset-0 flex items-center justify-center p-5" style={{position:'fixed',inset:0,paddingTop:'max(20px, env(safe-area-inset-top))',paddingBottom:'max(20px, env(safe-area-inset-bottom))',zIndex:50000,backgroundColor:'rgba(2,6,23,.96)'}}><div className="max-w-sm w-full rounded-2xl border-2 border-amber-400 bg-slate-900 p-6 text-center"><Gem size={38} className="text-amber-300 mx-auto mb-3"/><h2 className="font-black text-lg mb-2">Lv30上限補償</h2><p className="text-[11px] text-slate-300 leading-relaxed">Lv30を超えていた未限界突破マスモンの超過絆経験値を削除し、同数のダイヤへ還元しました。</p><div className="text-2xl text-amber-300 font-black my-4">+{levelCapCompensation.diamonds.toLocaleString()} ダイヤ</div><button onClick={onCloseLevelCapCompensation} className="w-full min-h-[52px] rounded-2xl bg-amber-500 text-sm font-black text-black active:scale-[.98]">受け取る</button></div></div>
-  );
+  return <ModalSheet title="Lv30上限補償" zIndex={50000} footer={<ModalSheetButton kind="go" onClick={onCloseLevelCapCompensation}>受け取る</ModalSheetButton>}>
+    <p className="mh-win-note mb-3" style={JA_WRAP_STYLE}>{jaWrap('Lv30を超えていた未限界突破マスモンの超過絆経験値を削除し、同数のダイヤへ還元しました。')}</p>
+    <WinRows rows={[['ダイヤ',`+${levelCapCompensation.diamonds.toLocaleString()}`,true]]}/>
+  </ModalSheet>;
 }
 
 // 魂格の救済のお知らせ(2026-12-22)。どのマスモンが、Lv.いくつまで育てられるようになったかだけを出す
 function MasuSoulRankRescueNotice({ masus, onClose }) {
   return (
-    <div data-soul-rank-rescue-notice role="dialog" aria-modal="true" aria-label="マスモンのお知らせ" className="fixed inset-0 flex items-center justify-center p-5" style={{position:'fixed',inset:0,paddingTop:'max(20px, env(safe-area-inset-top))',paddingBottom:'max(20px, env(safe-area-inset-bottom))',zIndex:49998,backgroundColor:'rgba(2,6,23,.96)'}}>
-      <div className="flex max-h-full w-full max-w-sm flex-col rounded-2xl border-2 border-sky-400 bg-slate-900 p-5 text-center">
-        <h2 className="text-lg font-black text-white"><span className="inline-block">また育てられるように</span><span className="inline-block">なりました</span></h2>
-        <p className="mt-2 text-[13px] font-bold leading-relaxed text-slate-300"><span className="inline-block">魂格を引き継いだあと、</span><span className="inline-block">レベルが上がらなくなっていた</span><span className="inline-block">マスモンを直しました。</span></p>
-        <div className="mt-3 min-h-0 space-y-2 overflow-y-auto">{masus.map(m=><div key={m.id} className="rounded-xl border border-white/10 bg-slate-950 px-3 py-2">
-          <div className="break-words text-[14px] font-black text-white">{m.name}</div>
-          <div className="text-[13px] font-black text-sky-200">Lv.{m.level} ／ 上限 Lv.{m.levelCap}</div>
-        </div>)}</div>
-        <div className="mt-4 shrink-0"><PlateButton wide className="w-full" onClick={onClose}>分かった</PlateButton></div>
-      </div>
-    </div>
+    <ModalSheet label="マスモンのお知らせ" zIndex={49998} dataProps={{'data-soul-rank-rescue-notice':''}} title={<><span className="inline-block">また育てられるように</span><span className="inline-block">なりました</span></>}
+      footer={<ModalSheetButton back onClick={onClose}>分かった</ModalSheetButton>}>
+      <p className="mh-win-note mb-3"><span className="inline-block">魂格を引き継いだあと、</span><span className="inline-block">レベルが上がらなくなっていた</span><span className="inline-block">マスモンを直しました。</span></p>
+      <div className="space-y-2">{masus.map(m=><div key={m.id} className="mh-win-item"><span className="nm break-words pl-2">{m.name}</span><b style={{fontSize:14}}>Lv.{m.level} ／ 上限 Lv.{m.levelCap}</b></div>)}</div>
+    </ModalSheet>
   );
 }
 
 function MasuInheritedUniqueCompensation({
   setInheritedUniqueCompensation,
 }) {
-  return (
-<div className="fixed inset-0 flex items-center justify-center p-5" style={{position:'fixed',inset:0,paddingTop:'max(20px, env(safe-area-inset-top))',paddingBottom:'max(20px, env(safe-area-inset-bottom))',zIndex:49999,backgroundColor:'rgba(2,6,23,.96)'}}><div className="max-w-sm w-full rounded-2xl border-2 border-fuchsia-400 bg-slate-900 p-6 text-center"><div className="text-4xl mb-3">🌈</div><h2 className="font-black text-lg mb-2">お詫びの配布</h2><p className="text-[11px] text-slate-300 leading-relaxed">継承固有技Lv不具合修正のお詫びとして虹のプシュケー×20を配布しました。</p><button onClick={()=>setInheritedUniqueCompensation(false)} className="mt-5 w-full min-h-[52px] rounded-2xl bg-fuchsia-500 text-sm font-black text-white active:scale-[.98]">確認</button></div></div>
-  );
+  return <ModalSheet title="お詫びの配布" zIndex={49999} footer={<ModalSheetButton back onClick={()=>setInheritedUniqueCompensation(false)}>確認</ModalSheetButton>}>
+    <p className="mh-win-note mb-3" style={JA_WRAP_STYLE}>{jaWrap('継承固有技のLvの不具合を直したお詫びとして、虹のプシュケーを配布しました。')}</p>
+    <WinRows rows={[['虹のプシュケー','×20',true]]}/>
+  </ModalSheet>;
 }
 
 function MasuRebirthAnimation({

@@ -95,18 +95,23 @@ function MasuDonationConfirm({
   donationProcessing, donationSelectedIds, draftMonsterRoster, executeMasuDonation, gold,
   masuMons, monsterRosterIds, setDonationConfirmOpen, unlockedMonsterIds,
 }) {
-const selected=donationSelectedIds.map(id=>masuMons.find(m=>String(m.id)===String(id))).filter(Boolean);const result=buildMasuDonations({masuMons,targetIds:donationSelectedIds,gold,monsterRosterIds,draftMonsterRoster,unlockedMonsterIds,validBaseIds:Object.keys(ALL_PLAYER_MONSTERS),requiredCount:STARTER_MONSTER_IDS.length});if(!result.ok)return null;return <div className="fixed inset-0 flex items-center justify-center p-4" style={{position:'fixed',inset:0,paddingTop:'max(16px, env(safe-area-inset-top))',paddingBottom:'max(16px, env(safe-area-inset-bottom))',backgroundColor:'rgba(2,6,23,.95)',zIndex:32000}} role="dialog" aria-modal="true"><div className="mh-temple-win w-full max-w-sm rounded-2xl border-2 border-violet-400 bg-slate-900 p-5 shadow-2xl">
-      <h3 className="text-lg font-black text-violet-200 text-center mb-3">寄付の最終確認</h3><div className="flex -space-x-2 justify-center mb-3">{selected.slice(0,5).map(m=>{const base=ALL_PLAYER_MONSTERS[m.baseId];return <div key={m.id} className="w-14 h-14 rounded-xl overflow-hidden border-2 border-amber-400 bg-slate-950"><DyedMonsterImage artRoom={1} baseId={m.baseId} src={masuDisplayImageUrl(base)} alt={m.name} masuColors={getMasuColors(m)} className="w-full h-full object-contain"/></div>})}{selected.length>5&&<span className="w-14 h-14 flex items-center justify-center rounded-xl border-2 border-amber-400 bg-slate-800 font-black">+{selected.length-5}</span>}</div>
-      <div className="bg-black/40 rounded-2xl p-3 space-y-1 text-[12px] mb-3"><div className="flex justify-between"><span>選択数</span><b>{selected.length}体</b></div><div className="flex justify-between text-amber-300"><span>獲得ダイヤ合計</span><b>{result.diamonds.toLocaleString()}</b></div><div className="flex justify-between text-fuchsia-300"><span>虹のプシュケー合計</span><b>×{result.psyche}</b></div><div className="flex justify-between text-slate-300"><span>寄付後の所持ダイヤ</span><b>{result.nextGold.toLocaleString()}</b></div></div>
-      <div className="bg-amber-950/40 border border-amber-500/50 text-amber-100 text-[10px] leading-relaxed rounded-xl p-3 mb-3"><AlertCircle size={14} className="inline mr-1"/>選択した全マスモンがいなくなります。この操作は取り消せません。</div>
-      <div className="flex gap-2"><button onClick={()=>setDonationConfirmOpen(false)} disabled={donationProcessing} className="flex-1 min-h-[48px] rounded-xl bg-slate-800 text-xs font-black text-slate-300 active:scale-95 disabled:opacity-40">戻る</button><button onClick={executeMasuDonation} disabled={donationProcessing} className="flex-[2] min-h-[52px] rounded-2xl bg-gradient-to-r from-violet-600 to-amber-600 text-xs font-black text-white shadow-lg active:scale-[.98] disabled:opacity-40">{donationProcessing?'処理中…':`${selected.length}体を寄付する`}</button></div>
-    </div></div>
+const selected=donationSelectedIds.map(id=>masuMons.find(m=>String(m.id)===String(id))).filter(Boolean);const result=buildMasuDonations({masuMons,targetIds:donationSelectedIds,gold,monsterRosterIds,draftMonsterRoster,unlockedMonsterIds,validBaseIds:Object.keys(ALL_PLAYER_MONSTERS),requiredCount:STARTER_MONSTER_IDS.length});if(!result.ok)return null;
+  const close=donationProcessing?null:()=>setDonationConfirmOpen(false);
+  return <ModalSheet title="寄付の最終確認" onClose={close} zIndex={32000}
+    footer={<><ModalSheetButton back onClick={()=>setDonationConfirmOpen(false)} disabled={donationProcessing}>戻る</ModalSheetButton><ModalSheetButton kind="danger" onClick={executeMasuDonation} disabled={donationProcessing}>{donationProcessing?'処理中…':`${selected.length}体を寄付`}</ModalSheetButton></>}>
+    <div className="space-y-3">
+      <div className="flex justify-center -space-x-2">{selected.slice(0,5).map(m=>{const base=ALL_PLAYER_MONSTERS[m.baseId];return <div key={m.id} className="h-14 w-14 overflow-hidden rounded-xl border-2 border-amber-400 bg-black/50"><DyedMonsterImage artRoom={1} baseId={m.baseId} src={masuDisplayImageUrl(base)} alt={m.name} masuColors={getMasuColors(m)} className="h-full w-full object-contain"/></div>})}{selected.length>5&&<span className="flex h-14 w-14 items-center justify-center rounded-xl border-2 border-amber-400 bg-black/70 text-[16px] font-black">+{selected.length-5}</span>}</div>
+      <WinRows rows={[['選択数',`${selected.length}体`],['獲得ダイヤ合計',result.diamonds.toLocaleString(),true],['虹のプシュケー合計',`×${result.psyche}`,true],['寄付後の所持ダイヤ',result.nextGold.toLocaleString()]]}/>
+      <p className="mh-win-note warn" style={JA_WRAP_STYLE}>{jaWrap('選択した全マスモンがいなくなります。この操作は取り消せません。')}</p>
+    </div>
+  </ModalSheet>;
 }
 
 function MasuDonationResult({
   donationResult, setDonationResult,
 }) {
-  return (
-<div className="fixed inset-0 flex items-center justify-center p-4" style={{position:'fixed',inset:0,paddingTop:'max(16px, env(safe-area-inset-top))',paddingBottom:'max(16px, env(safe-area-inset-bottom))',backgroundColor:'rgba(2,6,23,.96)',zIndex:32100}}><div className="mh-temple-win w-full max-w-sm rounded-2xl border-2 border-amber-400 bg-slate-900 p-6 text-center shadow-2xl"><Gem size={48} className="text-amber-300 mx-auto mb-3"/><h3 className="text-xl font-black text-white mb-3">寄付完了</h3><p className="text-sm text-violet-200 font-bold">{donationResult.count===1?`${donationResult.name}を寄付しました`:`${donationResult.count}体をまとめて寄付しました`}</p><p className="text-lg text-amber-300 font-black mt-2">{donationResult.diamonds.toLocaleString()}ダイヤを受け取りました</p><p className="text-base text-fuchsia-300 font-black mt-1">虹のプシュケー ×{donationResult.psyche}</p><p className="text-[11px] text-slate-300 mt-2">所持ダイヤ {donationResult.gold.toLocaleString()}</p><button onClick={()=>setDonationResult(null)} className="mt-5 w-full min-h-[52px] rounded-2xl bg-gradient-to-r from-violet-600 to-amber-600 text-sm font-black text-white active:scale-[.98]">寄付一覧へ戻る</button></div></div>
-  );
+  return <ModalSheet title="寄付完了" zIndex={32100} footer={<ModalSheetButton back onClick={()=>setDonationResult(null)}>一覧へ戻る</ModalSheetButton>}>
+    <p className="mh-win-note mb-3 text-center" style={JA_WRAP_STYLE}>{donationResult.count===1?`${donationResult.name}を寄付しました`:`${donationResult.count}体をまとめて寄付しました`}</p>
+    <WinRows rows={[['もらったダイヤ',`+${donationResult.diamonds.toLocaleString()}`,true],['もらった虹のプシュケー',`×${donationResult.psyche}`,true],['所持ダイヤ',donationResult.gold.toLocaleString()]]}/>
+  </ModalSheet>;
 }

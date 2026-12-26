@@ -53,6 +53,12 @@ ${RF_H} .mh-gd-panel{border:3px solid transparent;background:${rfwBox()};box-sha
 .mh-gd-panel.tight{padding:7px 9px 6px}.mh-gd-panel.tight>.mh-gd-talk{gap:10px;margin-bottom:6px;align-items:center}
 .mh-gd-panel.tight .mh-gd-say{padding:6px 10px;font-size:13px;line-height:1.45}.mh-gd-panel.tight .mh-gd-say::before{bottom:calc(50% - 8px)}
 ${RF_H} .mh-gd-panel.tight .mhg-plate${RF_NM}{min-height:44px!important;margin:1px 2px 6px!important}
+/* 名前と値の行(数の前後・使う数など)。磨いた面に並べる。大きくしたい行は big */
+.mh-win-rows{margin:0;padding:4px 12px;border:1px solid #47574f;border-radius:10px;background:#10201b;box-shadow:inset 0 1px 3px #000}
+${RF_H} .mh-win-rows{background:${RF_POLISH}}
+.mh-win-rows>div{display:flex;min-height:32px;align-items:center;justify-content:space-between;gap:10px}.mh-win-rows>div+div{border-top:1px solid #ffffff17}
+.mh-win-rows dt{min-width:0;font-size:13px;font-weight:700;color:#d6cba9}.mh-win-rows dd{flex:none;margin:0;font-size:14px;font-weight:900;color:#fff6dc;font-variant-numeric:tabular-nums}.mh-win-rows .big dd{font-size:18px;color:#ffd96a}
+.mh-win-note{margin:0;font-size:13px;font-weight:700;line-height:1.6}.mh-win-note.warn{padding:9px 12px;border:1px solid #b3563c;border-radius:10px;background:#3a1610;color:#ffd9c9}.mh-win-err{margin:0;text-align:center;font-size:13px;font-weight:900;color:#ff9d8a}
 /* 選ぶ行(助手・時刻の形など): 磨いた面。選択中は黄のふち */
 .mh-win-pick{display:flex;width:100%;min-height:72px;align-items:center;gap:10px;padding:8px 12px;border:2px solid #47574f;border-radius:12px;background:#10201b;box-shadow:inset 0 1px 3px #000,0 3px 0 #0a0d0c;color:#fff6dc;text-align:left}
 .mh-win-pick.center{min-height:62px;justify-content:center;text-align:center}
@@ -94,6 +100,8 @@ const assistantGuideText = (text, keep = []) => {
   }
   return <>{list.filter((p) => p.t).map((p, i, all) => <React.Fragment key={i}>{i > 0 && !p.space && !all[i - 1].space && <wbr/>}{p.keep ? <span style={{ whiteSpace: 'nowrap' }}>{p.t}</span> : p.t}</React.Fragment>)}</>;
 };
+// 名前と値の行。rows … [名前, 値, 大きくするか] の並び(偽の物は飛ばす)
+const WinRows = ({ rows }) => <dl className="mh-win-rows">{rows.filter(Boolean).map(([name, value, big]) => <div key={name} className={big ? 'big' : ''}><dt>{name}</dt><dd>{value}</dd></div>)}</dl>;
 // 助手の案内の窓。
 //   who / expression … 話す助手と表情 / title・count … 題と「1 / 3」/ say … 吹き出し1つの中身 / says … 吹き出しを何個も出す時の並び(文の切れ端の並びを渡さない)
 //   image … 案内の絵 / note … 下の1行の注 / head・children … 吹き出しの上・下に足す物(一覧など)
