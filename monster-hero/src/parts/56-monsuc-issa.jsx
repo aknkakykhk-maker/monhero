@@ -206,7 +206,7 @@ const MSX_IS_CSS = `
 .msx .msx-is.res .msx-is-mon{left:86%!important;bottom:6%!important;height:62%!important}}
 @container (max-height:140px){.msx .msx-is.res .v-stamp{top:0!important;font-size:20px!important;padding:1px 10px 3px}.msx .msx-is.res .msx-is-bub2{right:3%!important;bottom:0!important}.msx .msx-is.res .msx-is-mon{bottom:56%!important;height:40%!important}}
 /* 横: 右の札が長くても、場面は画面の高さまで(下の札が切れない) */
-.msx.land .v-body>.v-scene.msx-is{align-self:start;height:calc(100vh - 48px);height:calc(100dvh - 48px);position:sticky;top:5px}
+.msx.land .v-body>.v-scene.msx-is{align-self:start;height:calc(var(--mh-vh) - 48px);position:sticky;top:5px}
 .msx .msx-is .v-issa.back{transform:translateX(-14%) scale(.92);filter:brightness(.8) drop-shadow(0 6px 6px #000a)}
 .msx .msx-is .v-issa.sad{filter:grayscale(.45) brightness(.82) drop-shadow(0 6px 6px #000a)}
 .msx .msx-is-vw{position:absolute;left:2%;bottom:-58%;height:150%;aspect-ratio:305/900;pointer-events:none}
