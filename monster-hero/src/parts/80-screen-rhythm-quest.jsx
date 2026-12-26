@@ -4674,7 +4674,8 @@ const BeatQuestScreenMain = ({ onBack, onPlay }) => {
   };
   // 初めての人の流れ(入口から 'first' で開いた・第1話をまだクリアしていない)。開いたらすぐ第1話を始め(始まりのお話 → 相棒選び → 案内つきの戦い)、
   //   クリアして戦いを閉じたら入口へ(入口が開く)。途中で戻ったら、入口を出さずにモード選びへ戻る(BEAT_QUEST_FIRST_LEFT)
-  const firstMode = openAt === 'first';
+  //   演奏から戻るとこの画面は作り直され、openAt は空になる。まだ第1話をクリアしていなければ、続きも同じ流れとして扱う
+  const firstMode = openAt === 'first' || beatQuestFirstFlow(story);
   const firstBegun = React.useRef(false);
   const firstHad = React.useRef(false); const [firstAgain, setFirstAgain] = React.useState(false); // 負けて戦いを閉じた(もう一度挑むを出す)
   const back = () => { if (firstMode && !(story && story.cleared.includes(1))) BEAT_QUEST_FIRST_LEFT.v = true; onBack(); };

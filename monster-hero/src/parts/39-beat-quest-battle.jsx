@@ -866,10 +866,17 @@ const beatQuestPredictFoe = (b) => {
 
 // ── 叩いている途中(演奏の部品 → 後ろの戦いの画面)。1ターンの演奏ごとに数え直す ──
 // unit … ノーツ1つ(MARVELOUS)のダメージ = 基礎 ÷ ノーツの数。合計の残りはフィニッシュで出す
-const BEAT_QUEST_TURN_LIVE = { q: null, unit: 0, dealt: 0, n: 0, w: 0, logAt: -1, on: null, playing: false };
+const BEAT_QUEST_TURN_LIVE = { q: null, unit: 0, dealt: 0, n: 0, w: 0, logAt: -1, on: null, reset: null, playing: false };
 // ターン制の演奏の間は、曲の準備中の「LOADING…」を出さない(戦いの画面からつなぎ目なく入る・r1213-001 社長「シームレスに」)。30-rhythm-play.jsx が読む
 const beatQuestQuietLoading = () => !!BEAT_QUEST_TURN_LIVE.playing;
 const beatQuestTurnLiveStart = (q, logAt) => { Object.assign(BEAT_QUEST_TURN_LIVE, { q, unit: Number(q && q.unit) || 0, dealt: 0, n: 0, w: 0, logAt }); };
+// 演奏を頭から始める時(初めて・リスタート)。30-rhythm-play.jsx の beginRun が呼ぶ。前の回の数え・右上の数字・敵のライフの帯を始まりへ戻す(一時停止からの続きでは呼ばない)
+const beatQuestPlayRestart = (q) => {
+  if (!q || !q.turn) return;
+  if (q.rush) beatQuestRushReset(q.rush); else beatQuestTurnLiveStart(q, BEAT_QUEST_TURN_LIVE.logAt);
+  const paint = q.rush ? BEAT_QUEST_RUSH_VIEW.reset : BEAT_QUEST_TURN_LIVE.reset;
+  if (typeof paint === 'function') { try { paint(); } catch (_) { /* 絵が戻せなくても演奏は止めない */ } }
+};
 // precise … JUST MARVELOUS(演奏の部品の preciseHit)。玉と数字をいちばん大きく見せる(#9903 で JUST MARVELOUS がいちばん強くなった)
 const beatQuestTurnOnJudge = (q, judgment, precise = false) => {
   if (q && q.rush) { beatQuestRushOnJudge(q, judgment, precise); return; } // ビートラッシュ(39-beat-quest-rush-ui.jsx)
@@ -1871,16 +1878,21 @@ const BeatQuestPlayFront = ({ quest }) => {
           // 数字の大きさも判定の順(JUST MARVELOUS がいちばん大きく、色も替える)
           const ns = just ? 1.5 : judgment === 'MARVELOUS' ? 1.15 : judgment === 'EXCELLENT' ? 1 : 0.85; if (just) n.dataset.just = '1'; else delete n.dataset.just;
           keep(n.animate([{ transform: `translate(${nx + dx}px,${ny + 10}px) scale(${0.6 * ns})`, opacity: 0 }, { transform: `translate(${nx + dx}px,${ny}px) scale(${ns})`, opacity: 1, offset: 0.25 }, { transform: `translate(${nx + dx}px,${ny - 8}px) scale(${ns})`, opacity: 0 }], { duration: 700, delay: 300, easing: 'ease-out', fill: 'backwards' })); }
-        const left = Math.max(0, hp0 - Math.round(L.dealt));
-        // 体力の棒: 赤はすぐ縮み、減った分は白く一瞬残ってから追いかける(ghost・CSS の遅れ)
-        if (hpBar) hpBar.style.width = `${(left / max) * 100}%`;
-        if (hpGhost) hpGhost.style.width = `${(left / max) * 100}%`;
-        if (hpNum) hpNum.textContent = left.toLocaleString();
-        if (runB) runB.textContent = Math.round(L.dealt).toLocaleString();
+        life();
       }
-      if (quest.foe && runB && L.n > 0) runB.textContent = `${Math.round(Math.max(0, Math.min(1, L.w / L.n)) * 100)}%`;
+      if (quest.foe && L.n > 0) sum();
     };
-    return () => { BEAT_QUEST_TURN_LIVE.on = null; anims.forEach((a) => { try { a.cancel(); } catch (_) { /* もう終わっている */ } }); };
+    // 体力の棒: 赤はすぐ縮み、減った分は白く一瞬残ってから追いかける(ghost・CSS の遅れ)
+    const sum = () => { const L = BEAT_QUEST_TURN_LIVE; if (runB) runB.textContent = quest.foe ? `${Math.round((L.n ? Math.max(0, Math.min(1, L.w / L.n)) : 0) * 100)}%` : Math.round(L.dealt).toLocaleString(); };
+    const life = () => {
+      const left = Math.max(0, hp0 - Math.round(BEAT_QUEST_TURN_LIVE.dealt));
+      if (hpBar) hpBar.style.width = `${(left / max) * 100}%`;
+      if (hpGhost) hpGhost.style.width = `${(left / max) * 100}%`;
+      if (hpNum) hpNum.textContent = left.toLocaleString();
+      sum();
+    };
+    BEAT_QUEST_TURN_LIVE.reset = () => { anims.splice(0).forEach((a) => { try { a.cancel(); } catch (_) { /* もう終わっている */ } }); if (quest.foe) sum(); else life(); };
+    return () => { BEAT_QUEST_TURN_LIVE.on = null; BEAT_QUEST_TURN_LIVE.reset = null; anims.forEach((a) => { try { a.cancel(); } catch (_) { /* もう終わっている */ } }); };
   }, [quest, wide]);
   // 札をレーンの台形の外へ収める。幅を決めてから下端の高さのレーンのふちで測り直す(2回)
   React.useLayoutEffect(() => {
