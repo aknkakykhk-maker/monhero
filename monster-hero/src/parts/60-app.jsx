@@ -25813,7 +25813,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
                     :preview.xpGain<gain&&<div data-xp-ticket-cap className="mh-win-note warn">{winWords('Lv上限のため、',`${(gain-preview.xpGain).toLocaleString()} は入りません`)}</div>}
                   <WinRows rows={[
                     ['もらえる絆経験値', `+${preview.xpGain.toLocaleString()}`, true],
-                    ['絆Lv', <>{before.level} → {after.level}{after.level>before.level&&<span className="text-emerald-300">（+{after.level-before.level}）</span>}</>],
+                    ['絆', <>Lv.{before.level} → Lv.{after.level}{after.level>before.level&&<span className="text-emerald-300"> (+{after.level-before.level})</span>}</>],
                     ['強化ポイント', `+${preview.gainedPoints}${preview.pointMultiplier>1?`（×${preview.pointMultiplier}）`:''}`],
                     ['次のLvまで', `あと ${Math.max(0, after.xpForNext-after.xpIntoLevel).toLocaleString()}`],
                   ]}/>
@@ -25830,14 +25830,12 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
           const tickets = BREEDER_MARKET_ITEMS.filter(item=>['training_ticket','training_ticket_l'].includes(item.id));
           if (!masu) return null;
           return (
-            <div className="fixed inset-0 flex items-center justify-center p-4" style={{position:'fixed',inset:0,backgroundColor:'rgba(0,0,0,0.92)',zIndex:31500,paddingTop:'calc(1rem + env(safe-area-inset-top))',paddingBottom:'calc(1rem + env(safe-area-inset-bottom))'}} role="dialog" aria-modal="true" aria-label={`${masu.name}のトレーニング`}>
-              <div data-rfc-mini={refreshCWindow()} className="bg-slate-900 border border-teal-500/50 rounded-3xl p-4 w-full max-w-sm shadow-2xl">
-                <div className="flex items-center justify-between gap-2 mb-1"><h3 className="text-sm font-black text-white">{refreshCWindow()!==undefined?'':'🎓 '}{masu.name}をトレーニング</h3><button type="button" onClick={()=>setDetailTrainingMasuId(null)} className="px-3 py-2 bg-white/5 rounded-full text-[11px] font-black text-slate-200 active:scale-90">閉じる</button></div>
-                <p className="text-[9px] text-slate-400 font-bold mb-3">使うチケットを選んでください。対象はこのマスモンのままです。</p>
-                <div className="space-y-2">{tickets.map(item=>{const count=ownedItems[item.id]||0;return <button key={item.id} disabled={count<=0} onClick={()=>{setXpTicketUse({itemId:item.id,masuId:masu.id,count:1});setDetailTrainingMasuId(null);}} className="w-full min-h-[52px] flex items-center gap-3 rounded-2xl border border-teal-500/30 bg-teal-950/40 px-3 text-left active:scale-[.98] disabled:opacity-40">{homeRefreshOn()&&itemMarkOf(item.id)?<ItemSeal id={item.id} className="is-row"/>:<span className="text-xl">{item.emoji}</span>}<span className="flex-1 min-w-0"><b className="block text-[11px] text-white truncate">{item.name}</b><small className="block text-[8px] text-teal-300">絆経験値 +{item.bondXp}</small></span><strong className="text-[10px] text-white">{count}枚</strong></button>;})}</div>
-                {tickets.every(item=>(ownedItems[item.id]||0)<=0)&&<p className="text-[9px] text-amber-300 font-bold text-center mt-3">チケットはマーケットで購入できます</p>}
-              </div>
-            </div>
+            <ModalSheet zIndex={31500} dataProps={{'data-training-sheet':''}} label={`${masu.name}のトレーニング`} title={winWords(masu.name,'をトレーニング')}
+              footer={<ModalSheetButton back onClick={()=>setDetailTrainingMasuId(null)}>閉じる</ModalSheetButton>}>
+              <p className="mh-win-note mb-2 text-center">使うチケットを選んでください</p>
+              <div className="flex flex-col gap-2.5">{tickets.map(item=>{const count=ownedItems[item.id]||0;return <button key={item.id} type="button" disabled={count<=0} onClick={()=>{setXpTicketUse({itemId:item.id,masuId:masu.id,count:1});setDetailTrainingMasuId(null);}} className="mh-win-btn row">{homeRefreshOn()&&itemMarkOf(item.id)?<ItemSeal id={item.id} className="is-row"/>:<span className="text-xl">{item.emoji}</span>}<span className="min-w-0 flex-1"><b>{winWords(item.name.replace(/チケット$/,''),'チケット')}</b><small>絆経験値 +{item.bondXp}</small></span><strong>{count}枚</strong></button>;})}</div>
+              {tickets.every(item=>(ownedItems[item.id]||0)<=0)&&<p className="mh-win-note mt-3 text-center text-[#ffd96a]">チケットはマーケットで購入できます</p>}
+            </ModalSheet>
           );
         })()}
 
@@ -26054,52 +26052,38 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
           const rows = order.map(key=>byKey.get(key)).filter(Boolean);
           const isDefault = order.every((key,index)=>key===defaultUniqueSettingKeys(masu)[index]) && initialKey===OWN_UNIQUE_KEY;
           return (
-            <div className="fixed inset-0 flex items-center justify-center p-4" style={{position:'fixed',inset:0,backgroundColor:'rgba(2,6,23,0.94)',zIndex:31500}} role="dialog" aria-modal="true" aria-label={`${masu.name}の固有技設定`}>
-              <div data-unique-setting-sheet data-rfc-mini={refreshCWindow()} className="bg-slate-900 border-2 border-violet-500 rounded-3xl p-4 w-full max-w-sm flex flex-col gap-2 shadow-2xl overflow-hidden"
-                   style={{maxHeight:'calc(var(--mh-vh) - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 32px)'}}>
-                <div className="flex items-center justify-between gap-2 shrink-0">
-                  <div className="min-w-0">
-                    <div className="text-[8px] font-black text-violet-300 uppercase tracking-widest">固有技設定</div>
-                    <div className="text-[13px] font-black text-white truncate">{masu.name}</div>
-                  </div>
-                  <button onClick={()=>setUniqueSettingMasuId(null)} className="shrink-0 px-3 py-2 bg-white/10 rounded-full text-[11px] font-black text-slate-200 active:scale-90">閉じる</button>
-                </div>
-                <div className="text-[9px] text-slate-300 font-bold leading-relaxed shrink-0">並び順はバトルで固有技を切り替えるときの順番になります。「初期技」に設定した技は、勇者モンでも供モンでも参加した時点で最初に構える固有技になります。</div>
-                <div className="flex-1 overflow-y-auto mh-scroll min-h-0 space-y-1.5">
+            <ModalSheet size="full" zIndex={31500} dataProps={{'data-unique-setting-sheet':''}} label={`${masu.name}の固有技設定`} title={<>固有技設定<small className="mh-win-sub">{masu.name}</small></>}
+              footer={<>
+                <ModalSheetButton data-unique-setting-reset disabled={isDefault} onClick={async()=>{ if(!(await askConfirm({ title:'固有技の設定を初めの状態へ戻しますか？', message:'固有技の並び順と初期技を、初めの状態（自前の固有技が先頭・初期技）へ戻します。固有技Lvと固有技ポイントは変わりません。', confirmLabel:'戻す' }))) return; resetMasuUniqueSetting(masu.id); }}>初期状態に戻す</ModalSheetButton>
+                <ModalSheetButton back onClick={()=>setUniqueSettingMasuId(null)}>閉じる</ModalSheetButton>
+              </>}>
+                <p className="mh-win-note small mb-2.5" style={JA_WRAP_STYLE}>{jaWrap('並び順はバトルで固有技を切り替えるときの順番になります。「初期技」に設定した技は、勇者モンでも供モンでも参加した時点で最初に構える固有技になります。')}</p>
+                <div className="mh-uq-list">
                   {rows.map((choice,index)=>{
                     const current = uniqueSkillAtLevel(choice.unique, choice.level);
                     const isInitial = choice.key===initialKey;
                     const isOwn = choice.key===OWN_UNIQUE_KEY;
                     const canSave = isStableUniqueSettingKey(choice.key);
                     return (
-                      <div key={choice.key} data-unique-setting-row className={`rounded-xl border px-2 py-2 min-w-0 ${isInitial?'border-violet-400/70 bg-violet-950/40':'border-white/10 bg-slate-800/60'}`}>
-                        <div className="flex items-center gap-2 min-w-0">
-                          <span className="shrink-0 w-5 text-center text-[10px] font-mono font-black text-slate-500">{index+1}</span>
-                          <span className="min-w-0 flex-1 truncate text-[11px] font-black text-white">{current?.name||choice.name}</span>
-                          <span className="shrink-0 text-[9px] font-mono font-black text-amber-300">Lv.{choice.level}</span>
+                      <div key={choice.key} data-unique-setting-row className={`mh-win-slab mh-uq${isInitial?' on':''}`}>
+                        <div className="top"><i>{index+1}</i><b>{current?.name||choice.name}</b><span>Lv.{choice.level}</span></div>
+                        <div className="tags">
+                          <span>{isOwn?'自前':'継承'}</span>
+                          {!isOwn&&choice.unique?.sourceMasuName&&<small>元{choice.unique.sourceMasuName}</small>}
+                          {isInitial&&<span data-unique-setting-initial-badge className="gold">初期技</span>}
                         </div>
-                        <div className="flex items-center gap-1 mt-0.5 pl-7 min-w-0">
-                          <span className={`shrink-0 text-[8px] font-black px-1.5 py-0.5 rounded ${isOwn?'bg-indigo-950/70 text-indigo-300':'bg-amber-950/70 text-amber-300'}`}>{isOwn?'自前':'継承'}</span>
-                          {!isOwn&&choice.unique?.sourceMasuName&&<span className="min-w-0 truncate text-[8px] text-slate-500 font-bold">元{choice.unique.sourceMasuName}</span>}
-                          {isInitial&&<span data-unique-setting-initial-badge className="shrink-0 text-[8px] font-black px-1.5 py-0.5 rounded bg-violet-600 text-white">初期技</span>}
-                        </div>
-                        <div className="flex items-center gap-1.5 mt-1.5">
-                          <button type="button" data-unique-setting-initial aria-label={`${current?.name||choice.name}を初期技に設定`} disabled={isInitial||!canSave} onClick={()=>setMasuInitialUnique(masu.id, choice.key)} className="flex-1 min-h-[44px] px-1 rounded-xl bg-violet-700 text-white text-[10px] font-black leading-tight active:scale-95 disabled:opacity-30 disabled:bg-slate-700">{isInitial?'初期技に設定ずみ':'初期技に設定'}</button>
-                          <button type="button" data-unique-setting-up aria-label={`${current?.name||choice.name}を上へ移動`} disabled={index<=0||!canSave} onClick={()=>moveMasuUniqueOrder(masu.id, choice.key, -1)} className="shrink-0 w-11 min-h-[44px] rounded-xl bg-slate-700 text-white text-base font-black active:scale-95 disabled:opacity-30">↑</button>
-                          <button type="button" data-unique-setting-down aria-label={`${current?.name||choice.name}を下へ移動`} disabled={index>=rows.length-1||!canSave} onClick={()=>moveMasuUniqueOrder(masu.id, choice.key, 1)} className="shrink-0 w-11 min-h-[44px] rounded-xl bg-slate-700 text-white text-base font-black active:scale-95 disabled:opacity-30">↓</button>
+                        <div className="acts">
+                          <button type="button" data-unique-setting-initial aria-label={`${current?.name||choice.name}を初期技に設定`} disabled={isInitial||!canSave} onClick={()=>setMasuInitialUnique(masu.id, choice.key)} className="mh-win-btn">{isInitial?'初期技に設定ずみ':'初期技に設定'}</button>
+                          <button type="button" data-unique-setting-up aria-label={`${current?.name||choice.name}を上へ移動`} disabled={index<=0||!canSave} onClick={()=>moveMasuUniqueOrder(masu.id, choice.key, -1)} className="mh-win-btn">↑</button>
+                          <button type="button" data-unique-setting-down aria-label={`${current?.name||choice.name}を下へ移動`} disabled={index>=rows.length-1||!canSave} onClick={()=>moveMasuUniqueOrder(masu.id, choice.key, 1)} className="mh-win-btn">↓</button>
                         </div>
                       </div>
                     );
                   })}
-                  {rows.length<=1&&<div className="text-[9px] text-slate-500 font-bold text-center px-2 py-1 leading-relaxed">固有技が1つだけのため、並べ替えと初期技の変更はできません。合体で固有技を継承すると設定できるようになります。</div>}
                 </div>
-                <div className="shrink-0 flex flex-col gap-1.5 pt-1 border-t border-white/10">
-                  <div className="text-[8px] text-slate-500 font-bold text-center leading-tight">固有技Lvと固有技Pは変わりません</div>
-                  <button type="button" data-unique-setting-reset disabled={isDefault} onClick={async()=>{ if(!(await askConfirm({ title:'固有技の設定を初めの状態へ戻しますか？', message:'固有技の並び順と初期技を、初めの状態（自前の固有技が先頭・初期技）へ戻します。固有技Lvと固有技ポイントは変わりません。', confirmLabel:'戻す' }))) return; resetMasuUniqueSetting(masu.id); }} className="w-full min-h-[44px] rounded-xl bg-slate-700 text-[10px] font-black active:scale-95 disabled:opacity-30">初期状態に戻す</button>
-                  <button onClick={()=>setUniqueSettingMasuId(null)} className="w-full min-h-[48px] bg-indigo-600 text-white rounded-2xl font-black text-sm uppercase active:scale-95">閉じる</button>
-                </div>
-              </div>
-            </div>
+                {rows.length<=1&&<p className="mh-win-note small mt-2.5" style={JA_WRAP_STYLE}>{jaWrap('固有技が1つだけのため、並べ替えと初期技の変更はできません。合体で固有技を継承すると設定できるようになります。')}</p>}
+                <p className="mh-gd-note">固有技Lvと固有技Pは変わりません</p>
+            </ModalSheet>
           );
         })()}
 
@@ -26611,10 +26595,10 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
             const selected=breederIcon===m.id;
             return (
               <button key={m.id} type="button" data-icon-option={m.id} aria-pressed={selected} onClick={()=>pick(m)}
-                className={`relative flex flex-col items-center gap-1 rounded-2xl border-2 p-1.5 active:scale-95 ${selected?'border-amber-400 bg-amber-950/30':'border-slate-700 bg-slate-950/40'}`}>
+                className="mh-pick-cell">
                 <BreederIcon src={m.src} id={m.id} alt={m.name} roundedClass="rounded-xl" className="aspect-square w-full"/>
                 {selected&&<PickerCheckMark/>}
-                <span className="w-full truncate text-center text-[9px] font-black leading-tight text-slate-200">{label(m)}</span>
+                <span className="nm">{label(m)}</span>
               </button>
             );
           };
@@ -26669,7 +26653,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
           const curBase=cur?ALL_PLAYER_MONSTERS[cur.baseId]:null;
           const curFace=curBase?friendsFaceIconOf(cur.baseId):null;
           return (
-            <PickerSheet title="好きなモンスター" note="フレンドがあなたのプロフィールを開いたとき、このモンスターが見えます。" onClose={closeFav} accent="border-pink-500"
+            <PickerSheet title="好きなモンスター" note="フレンドがあなたのプロフィールを開いたとき、このモンスターが見えます。" onClose={closeFav}
               preview={<>
                 {curFace?<ProfileAvatar src={curFace.src} id={curFace.id} className="h-14 w-14 shrink-0"/>:<span className="flex h-14 w-14 shrink-0 items-center justify-center text-3xl" aria-hidden="true">💗</span>}
                 <span className="min-w-0"><b className="block truncate text-[12px] font-black text-white">{curBase?curBase.name:'まだ選んでいません'}</b><small className="block text-[10px] font-bold text-pink-300">{curBase?`絆Lv.${masuBondLevelInfo(cur).level}`:'下から選んでください'}</small></span>
@@ -26679,16 +26663,16 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
               chip={favSort} onChip={setFavSort} dataPicker="favorite">
               <div className="flex flex-col gap-1.5" data-favorite-picker>
                 <button type="button" data-favorite-option="none" onClick={()=>{selectFavoriteMasu(null);setFavQuery('');setFavSort('bond');}} aria-pressed={favoriteMasuId==null}
-                  className={`min-h-[44px] rounded-xl border text-[11px] font-black active:scale-95 ${favoriteMasuId==null?'border-pink-400 bg-pink-950/60 text-pink-100':'border-slate-700 bg-slate-950/40 text-slate-300'}`}>設定しない</button>
+                  className="mh-pick-row none">設定しない</button>
                 {shown.map(({m,base,bond,power})=>{
                   const chosen=favoriteMasuId!=null&&String(m.id)===String(favoriteMasuId);
                   const face=friendsFaceIconOf(m.baseId);
                   return (
                     <button key={m.id} type="button" data-favorite-option={String(m.id)} onClick={()=>{selectFavoriteMasu(m.id);setFavQuery('');setFavSort('bond');}} aria-pressed={chosen}
-                      className={`relative flex items-center gap-2 min-h-[48px] rounded-xl border px-2 text-left active:scale-95 ${chosen?'border-pink-400 bg-pink-950/60':'border-slate-700 bg-slate-950/40'}`}>
-                      {face?<ProfileAvatar src={face.src} id={face.id} className="h-9 w-9 shrink-0"/>:<span className="h-9 w-9 shrink-0 text-center text-xl">❓</span>}
-                      <span className="min-w-0 flex-1 truncate text-[11px] font-black text-white">{base.name}</span>
-                      <span className="shrink-0 text-right text-[10px] font-black text-pink-300">絆Lv.{bond}{favSort==='power'&&power>0?<small className="block text-[9px] text-amber-300">総合力 {power.toLocaleString()}</small>:null}</span>
+                      className="mh-pick-row">
+                      {face?<ProfileAvatar src={face.src} id={face.id} className="h-11 w-11 shrink-0"/>:<span className="h-11 w-11 shrink-0 text-center text-xl">❓</span>}
+                      <span className="min-w-0 flex-1 truncate text-[13px] font-black">{base.name}</span>
+                      <span className="shrink-0 text-right text-[11px] font-black text-[#ffb3d1]">絆Lv.{bond}{favSort==='power'&&power>0?<small className="block text-[11px] text-[#ffd96a]">総合力 {power.toLocaleString()}</small>:null}</span>
                       {chosen&&<PickerCheckMark/>}
                     </button>
                   );
@@ -26728,15 +26712,15 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
               <button key={frame.id} data-profile-frame-option={frame.id} data-profile-frame-locked={owned?'no':'yes'}
                 onClick={()=>{ if(owned) selectProfileFrame(frame.id); else setFrameLockedInfo(frame.id); }}
                 aria-pressed={selected} aria-disabled={!owned}
-                className={`relative flex flex-col items-center gap-1.5 rounded-2xl border-2 p-2 active:scale-95 ${selected?'border-amber-400 bg-amber-950/30':'border-slate-700 bg-slate-950/40'}`}>
+                className={`mh-pick-cell frame${owned?'':' off'}`}>
                 <span className={`relative block ${owned?'':'opacity-45'}`}>
                   <ProfileAvatar src={resolveIconUrl(breederIcon)} id={breederIcon} frameId={frame.id} alt={frame.name} className="w-12 h-12" fallback={<User size={22} className="text-indigo-400"/>}/>
                   {!owned&&<Lock size={14} className="absolute inset-0 m-auto text-white drop-shadow-[0_0_3px_rgba(0,0,0,0.9)]"/>}
                 </span>
                 {selected&&<PickerCheckMark/>}
-                <span className={`text-[9px] font-black leading-tight text-center ${owned?'text-slate-200':'text-slate-500'}`}>{frame.name}</span>
-                {!owned&&unlock&&<span className="text-[8px] font-black leading-tight text-center text-amber-400">{(who&&who.name)||''} Lv{unlock.bondLevel}</span>}
-                {!owned&&!unlock&&profileFrameSale(frame)&&<span className="text-[8px] font-black leading-tight text-center text-amber-400">マーケットで購入</span>}
+                <span className="nm two">{winWords(...String(frame.name||'').split('・').map((x,i,l)=>i<l.length-1?`${x}・`:x))}</span>
+                {!owned&&unlock&&<span className="how">{(who&&who.name)||''} Lv{unlock.bondLevel}</span>}
+                {!owned&&!unlock&&profileFrameSale(frame)&&<span className="how">マーケットで購入</span>}
               </button>
             );
           };
@@ -26988,7 +26972,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
                 <span className="min-w-0"><b className="block truncate text-[12px] font-black text-white">{who.name}：{worn?worn.name:assistantDefaultOutfitName(who.id)}</b><small className="block text-[10px] font-bold leading-tight text-slate-400">いま着ている服</small></span>
               </>}
               chips={chipList} chip={who.id} onChip={(id)=>{ setCostumeAssistantId(id); setCostumeLockedInfo(null); }}
-              footerExtra={lockedInfo} dataPicker="assistant-costume">
+              footerExtra={lockedInfo} dataPicker="assistant-costume" stone="pink">
               <div className="grid grid-cols-3 gap-2.5">
                 {cell(null)}
                 {costumes.map(cell)}

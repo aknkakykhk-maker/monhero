@@ -72,10 +72,52 @@ ${RF_H} .mh-win-slab>.grid>.mh-button.mh-button:enabled{border:2px solid transpa
 @media(orientation:portrait) and (max-height:640px){.mh-msheet-box.ticket .mh-msheet-bd{padding-top:8px;padding-bottom:8px}.mh-msheet-box.ticket .mh-win-cols,.mh-msheet-box.ticket .mh-win-cols>div{gap:8px}.mh-msheet-box.ticket .mh-win-who .mh-win-disc{width:64px;height:64px}.mh-msheet-box.ticket .mh-win-rows>div{min-height:28px}.mh-msheet-box.ticket .mh-win-slab{padding:7px 12px}}
 .mh-fuse-row{display:flex;align-items:center;gap:12px}.mh-fuse-row .no{display:flex;align-items:baseline;justify-content:space-between;gap:8px;font-size:11px;font-weight:900;color:#ffd96a}.mh-fuse-row time{font-weight:700;color:#c3cfc6;font-variant-numeric:tabular-nums}
 .mh-fuse-row .nm{font-size:14px;font-weight:900;line-height:1.3;overflow-wrap:anywhere}.mh-fuse-row .nm small{display:inline-block;margin-left:-3px;font-size:11px;font-weight:700;color:#c3cfc6}.mh-fuse-row .xp{display:flex;flex-wrap:wrap;gap:1px 12px;font-size:11px;font-weight:900;color:#ffb3d1}.mh-fuse-row .xp span{display:flex;align-items:center;gap:3px;white-space:nowrap}.mh-fuse-row .uq{display:flex;min-width:0;align-items:center;gap:3px;margin-top:3px;font-size:11px;font-weight:900;white-space:nowrap;color:#ffe2a0}
+/* 窓の中の石のボタン(行の操作・チケットの行)。row は 絵 → 名前と説明 → 数 */
+.mh-win-btn{min-height:44px;padding:0 10px;border:2px solid #6f857a;border-radius:10px;background:#3b5a4e;color:#fff6dc;font-size:13px;font-weight:900}
+${RF_H} .mh-win-btn:enabled{border-color:transparent;background:${rfStone('#5a7d6f', 120, 40)};${RF_CARVE};box-shadow:0 0 0 1.5px #0a0d0c,0 3px 0 1.5px #3b2a12}${RF_H} .mh-win-btn:enabled:active{transform:translateY(2px);box-shadow:0 0 0 1.5px #0a0d0c,0 1px 0 1.5px #3b2a12}
+.mh-win-btn:disabled{border-color:#4a524e;background:#2b302e;color:#99a39e;box-shadow:inset 0 2px 3px #0008}
+.mh-win-btn.row{display:flex;width:100%;min-height:66px;align-items:center;gap:12px;padding:6px 14px 6px 10px;text-align:left}.mh-win-btn.row b,.mh-win-btn.row small{display:block}.mh-win-btn.row b{font-size:14px}.mh-win-btn.row small{font-size:11px;font-weight:700;color:#e9e4d2}.mh-win-btn.row strong{font-size:17px;color:#ffd96a}.mh-win-btn.row:disabled :is(small,strong){color:inherit}
+.mh-win-note.small{font-size:12px;line-height:1.55;color:#d6cba9}.mh-win-sub{display:block;font-size:11px;font-weight:700;opacity:.9}
+/* 固有技設定の1行 */
+.mh-uq-list{display:grid;grid-template-columns:minmax(0,1fr);gap:9px}
+.mh-uq .top{display:flex;align-items:center;gap:9px}.mh-uq .top i{display:grid;flex:none;width:24px;height:24px;place-items:center;border-radius:50%;background:#0b1512;box-shadow:0 0 0 1.5px #e0ad45;color:#ffe2a0;font-size:12px;font-style:normal;font-weight:900}.mh-uq .top b{flex:1;min-width:0;font-size:15px;font-weight:900;overflow-wrap:anywhere}.mh-uq .top span{flex:none;font-size:12px;font-weight:900;color:#ffd96a;font-variant-numeric:tabular-nums}
+.mh-uq .tags{display:flex;min-width:0;flex-wrap:wrap;align-items:center;gap:4px 6px;margin:4px 0 8px 33px}.mh-uq .tags span{padding:1px 7px;border-radius:5px;background:#0b1512;box-shadow:0 0 0 1px #6f857a;font-size:11px;font-weight:900}.mh-uq .tags .gold{background:#e2b048;box-shadow:none;color:#2f1b02}.mh-uq .tags small{font-size:11px;font-weight:700;color:#c3cfc6}
+.mh-uq .acts{display:grid;grid-template-columns:minmax(0,1fr) 48px 48px;gap:9px;padding:0 2px 4px}.mh-win-slab.mh-uq.on{border-color:#e0ad45;background:#1d3128}
+/* 選ぶ窓(PickerSheet): 上は動かず、一覧だけ送る */
+.mh-msheet-bd.mh-pick{display:flex;flex-direction:column;overflow:hidden;padding:0}
+.mh-pick>[data-picker-head]{display:flex;flex:none;flex-direction:column;gap:9px;padding:10px 14px 8px}.mh-pick-note{text-align:center;font-size:11px;font-weight:700;line-height:1.45;color:#d6cba9}
+.mh-pick>[data-picker-body]{flex:1;min-height:0;overflow-y:auto;padding:4px 14px 12px}.mh-pick>[data-picker-extra]{flex:none;padding:6px 14px}
+.mh-pick [data-picker-preview]{display:flex;align-items:center;gap:14px;padding:9px 16px;border:1px solid #47574f;border-radius:12px;background:#10201b;box-shadow:inset 0 1px 3px #000}.mh-pick [data-picker-preview] b{font-size:14px}.mh-pick [data-picker-preview] small{font-size:11px;color:#c3cfc6}
+.mh-pick [data-picker-search]{width:100%;min-height:44px;padding:0 14px;border:1px solid #5d7168;border-radius:10px;background:#0b1512;box-shadow:inset 0 2px 4px #000;color:#fff;font-size:13px;font-weight:700}.mh-pick [data-picker-search]::placeholder{color:#8fa39a}
+body[data-msx-rk-on] .mh-pick [data-picker-search]{border-color:#8a6236;background:#1a0f07}body[data-msx-rk-on] .mh-pick [data-picker-search]::placeholder{color:#b89c78}
+.mh-pick-chips{display:flex;gap:7px;overflow-x:auto;padding:2px 2px 4px}.mh-pick-chips>button{flex:none;min-height:40px;padding:0 13px;border:2px solid #5d7168;border-radius:10px;background:#1a2723;box-shadow:inset 0 2px 4px #0008;color:#c9d6cd;font-size:13px;font-weight:900;white-space:nowrap}.mh-pick-chips>button>span{margin-left:5px;font-size:11px}.mh-pick-chips>button[aria-selected=true]{border-color:#fde047;background:#3b5d51;color:#fff}
+.mh-pick-cell{position:relative;display:flex;min-width:0;flex-direction:column;align-items:center;gap:5px;padding:7px 5px 6px;border:2px solid #6f857a;border-radius:12px;background:#2a4238;box-shadow:0 0 0 1px #0a0d0c,0 4px 0 #0a0d0c;color:#fff6dc}
+.mh-pick-cell .nm{width:calc(100% + 6px);overflow:hidden;text-align:center;text-overflow:ellipsis;white-space:nowrap;font-size:10px;font-weight:900;line-height:1.3}.mh-pick-cell .nm.two{white-space:normal;font-size:11px}.mh-pick-cell .how{text-align:center;font-size:10px;font-weight:900;line-height:1.3;color:#ffd96a}
+.mh-pick-row{position:relative;display:flex;width:100%;min-height:56px;align-items:center;gap:11px;padding:4px 14px 4px 7px;border:2px solid #6f857a;border-radius:12px;background:#2a4238;box-shadow:0 0 0 1px #0a0d0c,0 3px 0 #0a0d0c;color:#fff6dc;text-align:left}.mh-pick-row.none{min-height:46px;justify-content:center;padding:0;font-size:13px;font-weight:900}
+.mh-pick :is(.mh-pick-cell,.mh-pick-row):active{transform:translateY(2px);box-shadow:0 0 0 1px #0a0d0c,0 1px 0 #0a0d0c}
+${RF_H} :is(.mh-pick-cell,.mh-pick-row){background:${rfStone('#3b5a4e', 120, 30, '#0000')}}.mh-pick-cell.off{background:#1a2723!important}
+.mh-pick :is(.mh-pick-cell,.mh-pick-row)[aria-pressed=true]{border-color:#fde047;background:#3f5d2c!important}
+[data-favorite-picker]{gap:9px!important}
+@media(max-width:359px){[data-picker-sheet=icon] .grid{grid-template-columns:repeat(3,minmax(0,1fr))}.mh-pick-chips{gap:5px}.mh-pick-chips>button{padding:0 9px;font-size:12px}.mh-uq .acts{gap:7px}.mh-win-btn:not(.row){padding:0 2px}.mh-msheet-box.full .mh-msheet-btn{padding:0 6px}}
+.mh-uq .acts .mh-win-btn,.mh-msheet-box.full .mh-msheet-btn{white-space:nowrap}
+@media(orientation:portrait) and (max-height:640px){.mh-pick:has(>[data-picker-extra]) .mh-pick-note{display:none}.mh-pick:has(>[data-picker-extra]) [data-picker-preview]{padding:4px 12px}}
+${RF_H} [data-assistant-costume-option] .text-\\[9px\\]{margin-inline:-6px;word-break:auto-phrase;overflow-wrap:anywhere}
+/* 鍵の掛かった物を押した時の、もらい方の知らせ */
+.mh-pick>[data-picker-extra]>div{border:1px solid #c9963f;border-radius:12px;background:#0b1512;padding:8px 10px}.mh-pick>[data-picker-extra] p{font-size:11px;line-height:1.4;color:#d6cba9}.mh-pick>[data-picker-extra] p:first-child{font-size:13px;color:#ffd96a}
+/* 助手の着替えだけは、助手の部屋と同じ桃の石 */
+${RF_H} .mh-msheet.rf[data-stone=pink]{background:#0f060bd9!important}
+${RF_H} .mh-msheet.rf[data-stone=pink] .mh-msheet-box{background:linear-gradient(#2c1b25e6,#1d1119e6) padding-box,var(--rf-st,none) 0 0/240px padding-box,linear-gradient(#6b4756,#6b4756) padding-box,${RF_GOLD}}
+${RF_H} .mh-msheet.rf[data-stone=pink] .mh-msheet-hd{background:${rfStone('#7a4a5e', 60, 0, '#0000')}}
+${RF_H} .mh-msheet.rf[data-stone=pink] .mh-msheet-ft{background:#21141c;border-top-color:#6b4756}
+${RF_H} .mh-msheet.rf[data-stone=pink] .mh-msheet-btn:not(.go,.danger)${RF_NM}:enabled{background:${rfStone('#7a4a5e', 150, 40)}!important}
+/* マスモン・ベースモンの詳細: 右上の閉じるも石の板に。足に「閉じる」がある縦の画面では1つにする */
+${RF_H} [data-rfc-window]>div:first-child button.mh-hit-expand{min-width:62px;min-height:40px;border:2px solid transparent;border-radius:10px;color:#fff6dc;font-size:13px;background:${rfStone('#466e5f', 120, 40)};${RF_CARVE};box-shadow:0 0 0 1.5px #0a0d0c,0 3px 0 1.5px #3b2a12}${RF_H} [data-rfc-window]>div:first-child button.mh-hit-expand:active{transform:translateY(2px);box-shadow:0 0 0 1.5px #0a0d0c,0 1px 0 1.5px #3b2a12}
+@media(orientation:portrait){${RF_H} [data-rfc-window]:has(>button):not([data-mh-view-rotation="true"] *)>div:first-child button.mh-hit-expand{display:none}}
 /* 小さい縦の画面(幅320など): 絵を小さくして、数字と技を先に見せる */
 @media(orientation:portrait) and (max-height:640px){.mh-scan{gap:8px}.mh-scan-who{gap:5px}.mh-scan-art{height:96px}.mh-scan-art>img{max-height:96px}.mh-scan-who .mh-win-slab{padding:5px 12px}.mh-msheet-box.full .mh-hero-art{width:104px!important;height:104px!important;margin-bottom:4px}}
 ${rfLowWide(`R .mh-msheet-box.full{max-width:min(900px,100%)}R .mh-msheet-box.full .mh-msheet-hd{min-height:32px;padding:3px 16px}R .mh-msheet-box.full .mh-msheet-bd{padding:7px 12px}R .mh-msheet-box.full .mh-msheet-ft{padding:3px 14px 4px}R .mh-msheet-box.full .mh-msheet-ft .mh-msheet-btn:only-child{min-height:44px;margin-bottom:5px}
 R .mh-scan{display:grid;grid-template-columns:184px minmax(0,1fr);gap:12px;align-items:start}R .mh-scan-who{gap:6px}R .mh-scan-art{width:184px;height:112px}R .mh-scan-art>img{max-height:112px}R .mh-scan-who .mh-win-slab{padding:5px 10px}R .mh-scan-acts{grid-template-columns:repeat(2,minmax(0,1fr))}R .mh-scan-acts .mh-win-slab{padding:7px 10px}
+R .mh-uq-list{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}R .mh-msheet-box.full .mh-msheet-bd.mh-pick{display:grid;grid-template-columns:minmax(0,38%) minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;padding:0}R .mh-pick>[data-picker-head]{grid-area:1/1;min-height:0;overflow-y:auto;gap:7px;padding:8px 6px 6px 12px}R .mh-pick:has(>[data-picker-extra]) .mh-pick-note{display:none}R .mh-pick [data-picker-preview]{padding:5px 14px}R .mh-pick>[data-picker-extra]{grid-area:2/1;padding:0 6px 6px 12px}R .mh-pick>[data-picker-body]{grid-area:1/2/-1/3;padding:8px 12px}
 R .mh-wave-list{grid-template-columns:repeat(2,minmax(0,1fr))}R .mh-skill-list{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}R .mh-msheet-box.full .mh-msheet-bd.mh-log-bd{padding:0}R .mh-log-bd li{padding-top:3px;padding-bottom:3px}R .mh-log-bd [data-battle-log-list]{padding-top:5px;padding-bottom:5px}
 R .mh-deck{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:8px 18px;align-items:start}R .mh-deck-deck{grid-column:2;grid-row:1/span 2}R .mh-deck-hand,R .mh-deck-graveyard{grid-column:1}R .mh-deck-deck .mh-deck-grid{grid-template-columns:repeat(7,minmax(0,1fr))}R .mh-deck .mh-win-h{margin-bottom:5px}
 R .mh-deck-card{aspect-ratio:auto;height:79px;padding:1px 3px 4px}R .mh-deck-ic{margin-top:0;transform:scale(.78);height:27px}R .mh-deck-nm{height:21px}`)}
@@ -193,7 +235,7 @@ const AssistantIntroSheet = ({ label, script, step, onStep, onDone }) => {
   const low = typeof window !== 'undefined' && window.innerHeight < 460;
   const line = script[step], speaker = assistantById(line.who), last = step === script.length - 1;
   // 顔を並べるのは、この台本に出てくる助手だけ(まだ登場していない助手を映さない)
-  const cast = ASSISTANT_LIST.filter((who) => script.some((l) => l.who === who.id));
+  const cast=ASSISTANT_LIST.filter(who=>script.some((l) => l.who === who.id));
   const next = () => { if (last) onDone(); else onStep(step + 1); };
   return (
     <ModalSheet place="bottom" size="guide" label={label} zIndex={77000} onClose={next} title={<>新しい助手<small className="mh-gd-count">{step + 1} / {script.length}</small></>}
