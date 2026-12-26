@@ -20,6 +20,8 @@ const rfSealOn = (id, glow, place) => `${rfSeal(id, glow)} ${place},${RF_DISC} $
 const RF_H = 'html[data-mh-refresh]';
 const RF_NM = ':not(:is(.msx,.mhdg,.mhgx) *)'; // 除く所: モンサク(木のまま)・ビートダンジョンと一時停止(別の担当のボタン)
 
+const RF_BQ = ':is(.mhbq,.mhqg,.mhbq-map,[data-beat-quest],[data-beat-quest-gear-detail],[data-rhythm-hub],.mhbqs-ft,.mhbqo-actions,.mhbql,.mhbql-dye-ft)'; // ビートクエストの画面と窓
+
 const refreshStoneCss = () => `
 ${RF_H}{--mh-bg:#0c1815;--rf-line:#5d7168;--rf-st:url('images/home-refresh/ui/stone.webp');--st-skin:var(--rf-st);--st-gold:${RF_GOLD.replace(' border-box','')};--st-edge:#0a0d0c;--st-thick:#3b2a12}
 /* ---- 地: 石の間。上から光が落ち、下へ沈む ---- */
@@ -34,6 +36,10 @@ ${RF_H} :is(.mh-tab.mh-tab[aria-selected="true"],.mhbs-screen .mhbs-tab.on)::aft
 ${RF_H} .mhg-plate:not(.thin)${RF_NM}{border:3px solid transparent;background:${rfStone('#e2b048', 20, 70)};color:#2f1b02;text-shadow:0 1px 0 #fff6;box-shadow:inset 0 0 0 1.5px #6b430f6b,0 0 0 1.5px #0a0d0c,0 5px 0 1.5px #6b430f}
 ${RF_H} .mhg-plate:not(.thin)${RF_NM}::before{content:none}
 ${RF_H} .mhg-plate:not(.thin)${RF_NM}:enabled:active{box-shadow:inset 0 2px 5px #0007,0 0 0 1.5px #0a0d0c,0 1px 0 1.5px #6b430f}
+/* ビートクエスト: 金と緑が横に並ぶので、角・余白・下の段を緑(薄い板)と同じにそろえ、色だけで見分ける */
+${RF_H} ${RF_BQ} .mhg-plate:not(.thin)${RF_NM}{border-radius:10px;border-width:2px;margin:1.5px 1.5px 5px;box-shadow:inset 0 0 0 1.5px #6b430f6b,0 0 0 1.5px #0a0d0c,0 3px 0 1.5px #6b430f}
+${RF_H} ${RF_BQ} .mhg-plate:not(.thin)${RF_NM}:enabled:active{transform:translateY(3px);box-shadow:inset 0 2px 5px #0007,0 0 0 1.5px #0a0d0c}
+${RF_H} .mhqg .mhg-chip${RF_NM}{border-radius:10px}
 ${RF_H} .mhg-plate.danger${RF_NM}{color:#fff;background:${rfStone('#b23a2a', 20, 70)};text-shadow:0 -1px 1px #0009}
 ${RF_H} .mhg-plate.pink${RF_NM}{background:${rfStone('#ee86b1', 20, 70)};color:#360a1f}
 ${RF_H} :is(.mhg-plate.thin,.mh-msheet.rf .mh-msheet-btn,.mhg-chip,.mh-button.mh-button-primary)${RF_NM}{border:2px solid transparent;color:#fff6dc;background:${rfStone('#587568', 150, 40)};${RF_CARVE};box-shadow:0 0 0 1.5px #0a0d0c,0 3px 0 1.5px #3b2a12}
@@ -210,7 +216,7 @@ const rfFlatten = (rules) => {
   try {
     const root = document.documentElement; root.setAttribute('data-mh-refresh', '');
     const tag = document.createElement('style'); tag.id = 'mh-refresh-skin-css';
-    tag.textContent = (refreshSkinCss() + refreshBattlePickCss() + refreshStoneCss() + refreshStoneBattleCss() + refreshACss() + refreshCCss() + refreshCWinCss() + refreshECss() + refreshBCss() + refreshSCss() + refreshDCss() + refreshGCss() + refreshHCss() + refreshRunCss() + refreshTacticsClearCss()).replace(/\/\*[\s\S]*?\*\//g, '');
+    tag.textContent = (refreshSkinCss() + refreshBattlePickCss() + refreshStoneCss() + refreshStoneBattleCss() + refreshACss() + refreshCCss() + refreshCWinCss() + refreshECss() + refreshBCss() + refreshSCss() + refreshDCss() + refreshGCss() + refreshHCss() + refreshRunCss() + refreshTacticsClearCss() + refreshWindowsCss()).replace(/\/\*[\s\S]*?\*\//g, '');
     document.head.appendChild(tag);
     try { rfFlatten(tag.sheet.cssRules); } catch (_) { /* ばらせなくても、見た目は同じ */ }
   } catch (_) { /* 入れられなくても、今までの見た目で遊べる */ }

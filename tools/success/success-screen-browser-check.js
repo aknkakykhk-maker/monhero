@@ -199,8 +199,10 @@ const sameState = (a, b) => {
     }
 
     // ---- ①〜⑤ 入口から通す ----
-    const SIZES = [[390, 844, '縦390'], [844, 390, '横844'], [320, 568, '幅320']];
-    for (const [w, h, tag] of SIZES) {
+    const SIZES = [[390, 844, '縦390'], [844, 390, '横844'], [320, 568, '幅320'], [390, 844, 'ミッションの入口', true]].filter((x) => !process.env.MSX_ONLY_MISSION || x[3]);
+    // real … デバッグではなく、ミッションの「行く ▶」と同じ入口から開く。ミッションの「◯ターン進める」は、こちらだけ数える(2026-12-26)
+    for (const [w, h, tag, real] of SIZES) {
+      const TB = real ? 2 : TURNS_BEFORE; // 期末の大会にかからない所で確かめる
       const errors = []; const cerr = [];
       const ctx = await browser.newContext({ viewport: { width: w, height: h } });
       const page = await ctx.newPage();
@@ -215,7 +217,9 @@ const sameState = (a, b) => {
       let saved = null;
       try {
         await toHome(page, port);
-        await openEntry(page);
+        if (real) { await page.evaluate(() => assistantLifeSuccessOpen({ from: 'mission' })); await page.waitForSelector('.msx[data-msx-view]', { timeout: 30000 }); await page.waitForTimeout(800);
+          for (let i = 0; i < 20 && await page.locator('[data-msx-beta]').count(); i++) { await page.evaluate(() => { const b = document.querySelector('[data-msx-beta]'); (b.querySelector('.msx-beta-opts button') || b.querySelector('.msx-beta-card')).click(); }); await page.waitForTimeout(150); } }
+        else await openEntry(page);
         let m = await see('home');
         check(`${tag}: 入口から開く`, m.ok && m.view === 'home' && m.text > 20, `view=${m.view}`);
         const startNew = await page.evaluate(() => { const b = [...document.querySelectorAll('.msx button')].find((x) => /新しく育成を(?:始|はじ)める/.test(x.innerText)); if (b) b.click(); return !!b; });
@@ -268,9 +272,23 @@ const sameState = (a, b) => {
           }
           return pressed;
         };
-        const p1 = await play(TURNS_BEFORE, '中断の前');
+        const p1 = await play(TB, '中断の前');
         m = await look(page);
-        check(`${tag}: ${TURNS_BEFORE} ターン進む`, m.turn === 1 + TURNS_BEFORE, `turn=${m.turn}・押した ${p1.length} 回`);
+        check(`${tag}: ${TB} ターン進む`, m.turn === 1 + TB, `turn=${m.turn}・押した ${p1.length} 回`);
+        await page.waitForTimeout(500);
+        const counted = await page.evaluate(() => { const x = JSON.parse(localStorage.getItem('mh_missions') || '{}'); return ['daily', 'weekly', 'monthly'].map((k) => (x[k] && x[k].successTurns) || 0).join(); });
+        const wantCount = real ? TB : 0;
+        check(`${tag}: ミッションの「進めたターン」は${real ? '進めた分だけ' : 'デバッグでは数えない'}`, counted === [wantCount, wantCount, wantCount].join(), counted);
+        if (real) { // 保存できなかったターンは数えず、「もう1度保存する」で書けた時に数える
+          const floors = () => page.evaluate(() => { const x = JSON.parse(localStorage.getItem('mh_missions') || '{}'); return (x.daily && x.daily.successTurns) || 0; });
+          await page.evaluate(() => { const P = Storage.prototype, set = P.setItem; window.__full = true; P.setItem = function (k, v) { if (window.__full && k === 'mh_monsuc_run_v1') throw Object.assign(new Error('full'), { name: 'QuotaExceededError' }); return set.call(this, k, v); }; });
+          let ng = 0; for (; ng < 40 && (await look(page)).turn < 2 + TB; ng++) { if (await page.locator('[data-msx-save-again]').count()) { if ((await look(page)).turn >= 2 + TB) break; await page.evaluate(() => { window.__full = false; document.querySelector('[data-msx-save-again]').click(); }); await page.waitForTimeout(500); await page.evaluate(() => { window.__full = true; }); continue; } await advance(page, 'praise'); await page.waitForTimeout(300); }
+          await page.locator('[data-msx-save-again]').waitFor({ timeout: 5000 }).catch(() => {});
+          const at = (await look(page)).turn, before = await floors(), asked = await page.locator('[data-msx-save-again]').count();
+          await page.evaluate(() => { window.__full = false; const b = document.querySelector('[data-msx-save-again]'); if (b) b.click(); }); await page.waitForTimeout(700); const saved2 = await floors();
+          check(`${tag}: 保存できなかったターンは数えず、保存し直せた時に1つだけ進む`, asked === 1 && at === 2 + TB && before === TB && saved2 === TB + 1, JSON.stringify({ at, asked, before, saved2 }));
+        }
+        if (real) { check(`${tag}: エラーが出ない`, errors.length === 0, errors.slice(0, 2).join(' / ')); continue; }
         // 2026-11-14 叱る/褒めるは大成功・失敗・サボり・修行のあとだけ出る(ふつうの成功では出ない)。出たときは上の advance が押す
         check(`${tag}: トレーニングを通った`, p1.includes('train'), p1.join(',').slice(0, 80));
         // 中断(2026-11-19 r1119-013 ⑥: 中断は左上の1つになった。下の帯には置かない)
@@ -279,7 +297,7 @@ const sameState = (a, b) => {
         await page.waitForTimeout(600);
         m = await see('paused');
         saved = await page.evaluate(() => { try { return JSON.parse(localStorage.getItem('mh_monsuc_run_v1')); } catch (e) { return null; } });
-        check(`${tag}: 中断で途中の育成が保存される`, Boolean(saved && saved.s && saved.s.turn === 1 + TURNS_BEFORE), saved && saved.s ? `turn=${saved.s.turn}` : 'なし');
+        check(`${tag}: 中断で途中の育成が保存される`, Boolean(saved && saved.s && saved.s.turn === 1 + TB), saved && saved.s ? `turn=${saved.s.turn}` : 'なし');
         // 読み直して再開
         await page.reload({ waitUntil: 'domcontentloaded' });
         await page.getByRole('button', { name: 'TAP TO START' }).click({ timeout: 90000 });

@@ -175,5 +175,10 @@ assert(!/BUILD_DATE[^\n]*ASSISTANT_UPDATE_NOTICES|ASSISTANT_UPDATE_NOTICES[^\n]*
 assert(game.includes("market:'BREEDER_MARKET'") && game.includes('setGameState(destinationState)'), 'マーケット通知からマーケットへ遷移する必要があります');
 assert(game.includes("battle:'BATTLE_MODE_SELECT'"), 'mode 通知からバトルへ遷移する必要があります');
 assert(game.includes("/^[A-Z][A-Z0-9_]*$/"), 'feature の指定遷移先だけを安全に受け付ける必要があります');
-assert(game.includes("notice.destination?'あとで':'閉じる'"));
+// 最後のページ: 行き先があれば「あとで」(行かずに終える)と「見に行く」(行き先へ)、無ければ「閉じる」だけ(2026-12-26 窓の部品 AssistantGuideSheet へ替えた)
+{
+  const at = game.indexOf('function HomeUpdateGuideOverlay('), body = game.slice(at, game.indexOf('\n}\n', at));
+  assert(at >= 0 && /:notice\.destination\?\[\{label:'あとで',onClick:\(\)=>finishUpdateGuide\(\)\},\{label:notice\.buttonLabel\|\|'見に行く',kind:'go',onClick:\(\)=>finishUpdateGuide\(notice\.destination\)\}\]/.test(body), '行き先のある通知は「あとで」と「見に行く」を出し、「あとで」では画面を移らない必要があります');
+  assert(/:\[\{label:'閉じる',onClick:\(\)=>finishUpdateGuide\(\)\}\]/.test(body), '行き先の無い通知は「閉じる」だけを出す必要があります');
+}
 console.log('assistant update notice check: OK');

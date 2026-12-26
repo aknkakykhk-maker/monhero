@@ -917,6 +917,16 @@ const rhythmDungeonSongBand = ({ songs, pickableIds, courseId, floor, usedOwners
   }
   return { band, list, lo, hi, boss };
 };
+// 出せる曲が1曲も無くて進めない階(2026-12-26 社長 r1226-038「EXPERT が要ると案内」)。戻り値は開くのに要る難易度(進めるなら '')
+//   無限回廊の B11 から先は EXPERT か MASTER。どちらもその曲の HARD をクリアすると開くので、EXPERT が1曲あればどの階でも曲が出る
+const RHYTHM_DUNGEON_ENDLESS_NEED_AT = 11;
+const rhythmDungeonFloorNeed = ({ songs, pickableIds, courseId, floor, total = 0, unlocked = null }) => (
+  rhythmDungeonSongBand({ songs, pickableIds, courseId, floor, total, unlocked }) ? '' : rhythmDungeonIsEndless(courseId) ? 'EXPERT' : rhythmDungeonFloorDiffs(courseId, floor, total)[0]);
+// その難易度の開き方(ソロライブで1曲クリアする・アシストの記録は数えない)
+const rhythmDungeonNeedHow = (need) => {
+  const by = typeof RHYTHM_DIFFICULTY_UNLOCK_BY !== 'undefined' ? RHYTHM_DIFFICULTY_UNLOCK_BY[need] : '';
+  return by ? `ソロライブで、どれか1曲の ${by} をアシストなしでクリアすると、その曲の ${need} が開きます。` : '';
+};
 const rhythmDungeonPickOf = (p, boss) => ({ songId: p.songId, owner: p.owner, diffId: p.diffId, level: p.level, boss });
 // 次の階の曲を1つ選ぶ(予知の扉・前の形の潜りの続き)
 const rhythmDungeonPickSong = (args) => {
@@ -1320,6 +1330,8 @@ const rhythmDungeonNormalizeDaily = (raw, dayKey) => {
   return { day: String(dayKey || ''), counts: Object.fromEntries(RHYTHM_DUNGEON_COURSE_IDS.map((id) => [id, n(src && src[id])])) };
 };
 const rhythmDungeonLeft = (daily, courseId) => Math.max(0, rhythmDungeonCourse(courseId).perDay - ((daily && daily.counts && daily.counts[courseId]) || 0));
+// 今日の残りの合計。いま入れる段だけを数える(まだ開いていない段の回数は入れない・2026-12-26)。ready … { 段の id: 入れるか }
+const rhythmDungeonLeftAll = (daily, ready) => RHYTHM_DUNGEON_COURSE_IDS.reduce((n, id) => n + (ready && ready[id] ? rhythmDungeonLeft(daily, id) : 0), 0);
 const rhythmDungeonUseOne = (daily, courseId) => ({ ...daily, counts: { ...daily.counts, [courseId]: ((daily.counts && daily.counts[courseId]) || 0) + 1 } });
 
 // ===== ビートダンジョンのお話(2026-12-10 社長 r1210-084・089・091。台本の全文は docs/progress/beat-dungeon-story-2026-12-10/story-script.md) =====

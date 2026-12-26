@@ -1831,6 +1831,106 @@ const WEEKLY_ROTATION_MISSIONS = Object.freeze([
   {id:'weekly_daily_claims',name:'今週のミッション',condition:'アイテムを5個使う',go:'items',key:'itemUses',target:5,rewards:[{type:'uniqueSkillResetTicket',amount:1}]},
 ]);
 const MISSION_WEEKLY_ROTATION_COUNT = WEEKLY_ROTATION_MISSIONS.length;
+// ---- ランダム枠(2026-12-26 社長 r1223-947・977) ----
+// 日も週も2枠ずつ。枠1は「しっかり」、枠2は「軽め」から1つ。日付だけから決まるので、全員同じ物が出る(端末ごとの抽選はしない)。
+//   ・報酬は遊びではなく枠に付ける。枠1は今までの曜日・週ごとの報酬(上の2つの表)、枠2は外した「チャレンジ」の報酬。もらえる量は今までと同じ
+//   ・始まっている日・週は今までの表のまま最後まで。MISSION_RANDOM_FROM より前の期間は、上の表をそのまま使う
+//   ・play … 同じ遊びの印。続けて出さない・同じ日に2つ並べないために使う / task … 助手の1行の案内に入れる「やること」
+//   ★候補を足す・並べ替えると、始まっている日・週の中身まで変わる。変えるときは、新しい開始日の表を足して、前の表は残す
+const MISSION_RANDOM_FROM = '2026-12-28';
+// 月間勝利に勇者の証片を2個足すのは、2027年1月の分から(r1223-949・977。途中で足すと、もう受け取った人と差が出る)
+const MISSION_MONTHLY_SHARD_FROM = '2027-01';
+const missionOrWins = (target) => ({ alt:{ key:'wins', target } });
+const DAILY_RANDOM_MAIN = Object.freeze([
+  {play:'challenge',tag:MISSION_TAG_BATTLE,task:'チャレンジモードを1回クリアする',condition:`チャレンジモードを1回クリアする${MISSION_BATTLE_BOTH}`,go:['challenge','tactics'],key:'challengeClears',target:1},
+  {play:'pro',tag:MISSION_TAG_BATTLE,task:'プロモードを1回クリアする',condition:'プロモードを1回クリアする(またはバトルで15回勝つ)',go:['pro','tacticsPro','challenge'],key:'proClears',target:1,...missionOrWins(15)},
+  {play:'species',tag:MISSION_TAG_BATTLE,task:'種族チャレンジを1回クリアする',condition:'種族チャレンジを1回クリアする(またはバトルで15回勝つ)',go:['species','tacticsSpecies','challenge'],key:'speciesClears',target:1,...missionOrWins(15)},
+  {play:'dungeon',tag:MISSION_TAG_BEAT,task:'ビートダンジョンで2階クリアする',condition:'ビートダンジョンで2階クリアする(またはバトルで15回勝つ)',go:['dungeon','challenge'],key:'dungeonFloors',target:2,...missionOrWins(15)},
+  {play:'beat',tag:MISSION_TAG_BEAT,task:'モンヒロビートを2曲クリアする',condition:'モンヒロビートを2曲クリアする(またはバトルで15回勝つ)',go:['beat','challenge'],key:'beatClears',target:2,...missionOrWins(15)},
+  {play:'card',tag:MISSION_TAG_CARD,task:'MFバトルカードで1回勝つ',condition:'MFバトルカードで1回勝つ(またはバトルで15回勝つ)',go:['card','challenge'],key:'cardWins',target:1,...missionOrWins(15)},
+  {play:'success',task:'モンヒロサクセスで5ターン進める',condition:'モンヒロサクセスで5ターン進める(またはバトルで15回勝つ)',go:['success','challenge'],key:'successTurns',target:5,...missionOrWins(15)},
+  {play:'quick',tag:MISSION_TAG_BATTLE,task:'クイックモードを3回クリアする',condition:'クイックモードを3回クリアする(遠征で受け取った周も数える)',go:['quick','expedition'],key:'quickClears',target:3},
+  {play:'any',tag:MISSION_TAG_ANY,task:'好きな遊びで15回勝つ',condition:'好きな遊びで15回勝つ(バトル・カードの勝ち・モンヒロビートのクリア)',go:['battle','beat','card'],key:'anyWins',target:15},
+]);
+const DAILY_RANDOM_LIGHT = Object.freeze([
+  {play:'quick',tag:MISSION_TAG_BATTLE,condition:'クイックモードを1回クリアする(遠征で受け取った周も数える)',go:['quick','expedition'],key:'quickClears',target:1},
+  {play:'beat',tag:MISSION_TAG_BEAT,condition:'モンヒロビートを1曲クリアする(またはバトルを1回クリア)',go:['beat','battle'],key:'beatClears',target:1,alt:{key:'battleClears',target:1}},
+  {play:'card',tag:MISSION_TAG_CARD,condition:'MFバトルカードで1回勝つ(またはバトルを1回クリア)',go:['card','battle'],key:'cardWins',target:1,alt:{key:'battleClears',target:1}},
+  {play:'item',condition:'アイテムを1個使う',go:'items',key:'itemUses',target:1},
+  {play:'market',condition:'マーケットで1回買う(またはバトルで3回勝つ)',go:['market','battle'],key:'marketTrades',target:1,...missionOrWins(3)},
+  {play:'friend',tag:MISSION_TAG_FRIEND,condition:'フレンドの家に置き手紙を1通(または助手と1回ふれあう)',go:['friendHouse','life'],key:'friendVisits',target:1,alt:{key:'assistantTouches',target:1}},
+  {play:'enhance',condition:'モンスターを3回強化する',go:'masu',key:'enhances',target:3},
+  {play:'success',condition:'モンヒロサクセスで2ターン進める(またはバトルで5回勝つ)',go:['success','battle'],key:'successTurns',target:2,...missionOrWins(5)},
+  {play:'any',tag:MISSION_TAG_ANY,condition:'好きな遊びで5回勝つ(バトル・カードの勝ち・モンヒロビートのクリア)',go:['battle','beat','card'],key:'anyWins',target:5},
+  {play:'assist',tag:MISSION_TAG_ASSIST,condition:'助手と2回ふれあう',go:'life',key:'assistantTouches',target:2},
+]);
+const WEEKLY_RANDOM_MAIN = Object.freeze([
+  {play:'challenge',tag:MISSION_TAG_BATTLE,condition:`チャレンジモードを3回クリアする${MISSION_BATTLE_BOTH}`,go:['challenge','tactics'],key:'challengeClears',target:3},
+  {play:'pro',tag:MISSION_TAG_BATTLE,condition:'プロモードを3回クリアする(またはバトルで45回勝つ)',go:['pro','tacticsPro','challenge'],key:'proClears',target:3,...missionOrWins(45)},
+  {play:'species',tag:MISSION_TAG_BATTLE,condition:'種族チャレンジを3回クリアする(またはバトルで45回勝つ)',go:['species','tacticsSpecies','challenge'],key:'speciesClears',target:3,...missionOrWins(45)},
+  {play:'extreme',tag:MISSION_TAG_BATTLE,condition:'極限チャレンジを1回クリアする（未解放ならクイックモードを10回クリア）',go:'extreme',key:'extremeOrQuick',target:1},
+  {play:'dungeon',tag:MISSION_TAG_BEAT,condition:'ビートダンジョンで6階クリアする(またはバトルで30回勝つ)',go:['dungeon','challenge'],key:'dungeonFloors',target:6,...missionOrWins(30)},
+  {play:'success',condition:'モンヒロサクセスで15ターン進める(またはバトルで30回勝つ)',go:['success','challenge'],key:'successTurns',target:15,...missionOrWins(30)},
+  {play:'any',tag:MISSION_TAG_ANY,condition:'好きな遊びで50回勝つ(バトル・カードの勝ち・モンヒロビートのクリア)',go:['battle','beat','card'],key:'anyWins',target:50},
+]);
+const WEEKLY_RANDOM_LIGHT = Object.freeze([
+  {play:'market',condition:'マーケットで3回買う',go:'market',key:'marketTrades',target:3},
+  {play:'item',condition:'アイテムを5個使う',go:'items',key:'itemUses',target:5},
+  {play:'item',condition:'アイテムを10個使う',go:'items',key:'itemUses',target:10},
+  {play:'friend',tag:MISSION_TAG_FRIEND,condition:'フレンドの家に置き手紙を3通(またはバトルで30回勝つ)',go:['friendHouse','challenge'],key:'friendVisits',target:3,...missionOrWins(30)},
+  {play:'expedition',tag:MISSION_TAG_BATTLE,condition:'遠征の報酬を3日受け取る(または自分でクイックモードを3回クリア)',go:['expedition','quick'],key:'expeditionDays',target:3,alt:{key:'ownQuickClears',target:3}},
+  {play:'beat',tag:MISSION_TAG_BEAT,condition:'モンヒロビートを5曲クリアする(またはバトルで30回勝つ)',go:['beat','challenge'],key:'beatClears',target:5,...missionOrWins(30)},
+  {play:'card',tag:MISSION_TAG_CARD,condition:'MFバトルカードで1回勝つ(またはバトルで30回勝つ)',go:['card','challenge'],key:'cardWins',target:1,...missionOrWins(30)},
+  {play:'enhance',condition:'モンスターを15回強化する',go:'masu',key:'enhances',target:15},
+]);
+// 候補を1回ずつ並べた「袋」を、番号を種に混ぜて順に使う。袋を使い切ったら次の袋。
+//   枠1 … 袋の境目で同じ遊びが続くときだけ、先頭の2つを入れ替える
+//   枠2 … 「同じ日の枠1」「前の回の枠2」「前後の回の枠1」と遊びが重ならない並びを、種を変えて探す
+const missionRandomShuffle = (n, seed) => {
+  let a = seed >>> 0;
+  const next = () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+  const list = Array.from({ length:n }, (_, i) => i);
+  for (let i = n - 1; i > 0; i--) { const j = Math.floor(next() * (i + 1)); [list[i], list[j]] = [list[j], list[i]]; }
+  return list;
+};
+const missionRandomPicker = (main, light, salt) => {
+  const a = [], b = [];
+  const mainAt = (i) => {
+    while (a.length <= i) {
+      const l = missionRandomShuffle(main.length, salt + (a.length / main.length) * 7919);
+      if (a.length && main[l[0]].play === main[a[a.length - 1]].play) [l[0], l[1]] = [l[1], l[0]];
+      a.push(...l);
+    }
+    return a[i];
+  };
+  const lightAt = (i) => {
+    while (b.length <= i) {
+      const at = b.length; let best = null, least = Infinity;
+      for (let t = 0; t < 400 && least > 0; t++) {
+        const l = missionRandomShuffle(light.length, salt + 500009 + (at / light.length) * 104729 + t * 31);
+        const bad = l.reduce((sum, c, j) => {
+          const near = [mainAt(at + j), mainAt(at + j + 1), ...(at + j > 0 ? [mainAt(at + j - 1)] : [])].map(x => main[x].play);
+          const prev = j ? l[j - 1] : b[at - 1];
+          return sum + near.filter(p => p === light[c].play).length + (prev !== undefined && light[prev].play === light[c].play ? 1 : 0);
+        }, 0);
+        if (bad < least) { least = bad; best = l; }
+      }
+      b.push(...best);
+    }
+    return b[i];
+  };
+  return (i) => ({ main:main[mainAt(i)], light:light[lightAt(i)] });
+};
+const missionDailyPick = missionRandomPicker(DAILY_RANDOM_MAIN, DAILY_RANDOM_LIGHT, 20261228);
+const missionWeeklyPick = missionRandomPicker(WEEKLY_RANDOM_MAIN, WEEKLY_RANDOM_LIGHT, 20270104);
+// 今の期間がランダム枠の期間なら { main, light }。まだ始まっていなければ null。20000回(日で54年)で最初へ戻る(端末の日付が大きく違うときの守り)
+const missionRandomOf = (type, now=Date.now()) => {
+  const period = type === 'daily' ? missionDailyPeriod(now) : missionWeeklyPeriod(now);
+  if (!(period >= MISSION_RANDOM_FROM)) return null;
+  const days = Math.round((Date.parse(`${period}T00:00:00Z`) - Date.parse(`${MISSION_RANDOM_FROM}T00:00:00Z`)) / 86400000);
+  return type === 'daily' ? missionDailyPick(days % 20000) : missionWeeklyPick(Math.floor(days / 7) % 20000);
+};
+const missionRandomRow = (id, name, pick, rewards) => { const { play, task, ...m } = pick; return { id, name, ...m, rewards }; };
 // 切り替えの週・月だけ残す、前の項目(PLAN.md ④)
 const MISSION_SWITCH_KEPT = Object.freeze({
   weekly: Object.freeze([
@@ -1866,32 +1966,38 @@ const missionWithComplete = (type, normal, complete, now) => {
   const when = type === 'daily' ? '日' : type === 'weekly' ? '週' : '月';
   return [...list, { ...complete, target, condition:`通常${label}${list.length}個のうち${target}個を達成する${inSwitch ? `(切り替えの${when}だけ)` : ''}` }];
 };
-const missionDailyDefinitions = (now=Date.now()) => missionWithComplete('daily', [
+const missionDailyDefinitions = (now=Date.now(), random=missionRandomOf('daily', now)) => missionWithComplete('daily', [
   {id:'daily_login',name:'今日もMonster Hero！',condition:'今日ログインする',key:'login',target:1,rewards:[{type:'diamond',amount:2000}]},
   {id:'daily_battles',name:'好きな遊びを3回',tag:MISSION_TAG_ANY,condition:'バトル・モンヒロビート1曲・カード1戦のどれでも',go:['battle','beat','card'],key:'anyPlays',target:3,rewards:[{type:'beatPoint',amount:50}]},
-  // 旧 daily_wins のIDは受取履歴互換のため維持。条件はチャレンジモードのクリア(タクティクスも含む)
-  {id:'daily_wins',name:'デイリーチャレンジ',tag:MISSION_TAG_BATTLE,condition:`チャレンジモードを1回クリアする${MISSION_BATTLE_BOTH}`,go:['challenge','tactics'],key:'challengeClears',target:1,rewards:[{type:'rainbowPsyche',amount:10}]},
+  // 旧 daily_wins のIDは受取履歴互換のため維持。条件はチャレンジモードのクリア(タクティクスも含む)。ランダム枠の期間は候補の中へ移る
+  ...(random ? [] : [{id:'daily_wins',name:'デイリーチャレンジ',tag:MISSION_TAG_BATTLE,condition:`チャレンジモードを1回クリアする${MISSION_BATTLE_BOTH}`,go:['challenge','tactics'],key:'challengeClears',target:1,rewards:[{type:'rainbowPsyche',amount:10}]}]),
   {id:'daily_enhance',name:'モンスター育成',condition:'モンスターを1回強化する',go:'masu',key:'enhances',target:1,rewards:[{type:'diamond',amount:3000}]},
   {id:'daily_assistant',name:'助手とふれあう',tag:MISSION_TAG_ASSIST,condition:'助手と1回ふれあう(助手ライフで誘う・会う・渡す/おしゃべり/フレンドの家 のどれか)',go:'life',key:'assistantTouches',target:1,rewards:[missionItemReward(MISSION_DAILY_ASSIST_ITEMS[missionPeriodWeekday(now)],1)]},
-  {...DAILY_ROTATION_MISSIONS[missionPeriodWeekday(now)]},
+  ...(random ? [
+    missionRandomRow('daily_rotation', '本日のミッション1', random.main, DAILY_ROTATION_MISSIONS[missionPeriodWeekday(now)].rewards),
+    missionRandomRow('daily_rotation2', '本日のミッション2', random.light, [{type:'rainbowPsyche',amount:10}]),
+  ] : [{...DAILY_ROTATION_MISSIONS[missionPeriodWeekday(now)]}]),
 ], {id:'daily_complete',name:'デイリーコンプリート',key:'complete',target:5,rewards:[{type:'diamond',amount:5000},{type:'beatPoint',amount:100},{type:'skipTicketHa',amount:1},missionItemReward('session_ticket',1)],complete:true}, now);
-const missionWeeklyDefinitions = (now=Date.now()) => missionWithComplete('weekly', [
+const missionWeeklyDefinitions = (now=Date.now(), random=missionRandomOf('weekly', now)) => missionWithComplete('weekly', [
   {id:'weekly_logins',name:'継続は力なり',condition:'5日ログインする(同じ日は1回)',key:'loginDays',target:5,rewards:[{type:'diamond',amount:10000}]},
   {id:'weekly_battles',name:'好きな遊び週間',tag:MISSION_TAG_ANY,condition:'好きな遊びを20回(バトル・モンヒロビート1曲・カード1戦のどれでも)',go:['battle','beat','card'],key:'anyPlays',target:20,rewards:[{type:'diamond',amount:10000},{type:'beatPoint',amount:500}]},
   {id:'weekly_enhance',name:'育成週間',condition:'モンスターを10回強化する',go:'masu',key:'enhances',target:10,rewards:[{type:'trainingTicketLarge',amount:3}]},
   // 旧 weekly_wins のIDをクイック枠へ再利用し、同期間の二重受取を防ぐ。
   {id:'weekly_wins',name:'クイック育成',tag:MISSION_TAG_BATTLE,condition:'クイックモードを5回クリアする',go:'quick',key:'quickClears',target:5,rewards:[{type:'rainbowPsyche',amount:50}]},
   // 旧IDは受取履歴互換のため維持。条件はチャレンジモードのクリア(タクティクスも含む)
-  {id:'weekly_donations',name:'チャレンジャー',tag:MISSION_TAG_BATTLE,condition:`チャレンジモードを3回クリアする${MISSION_BATTLE_BOTH}`,go:['challenge','tactics'],key:'challengeClears',target:3,rewards:[missionItemReward('hero_proof_shard',3)]},
+  ...(random ? [] : [{id:'weekly_donations',name:'チャレンジャー',tag:MISSION_TAG_BATTLE,condition:`チャレンジモードを3回クリアする${MISSION_BATTLE_BOTH}`,go:['challenge','tactics'],key:'challengeClears',target:3,rewards:[missionItemReward('hero_proof_shard',3)]}]),
   {id:'weekly_beat',name:'モンヒロビート週間',tag:MISSION_TAG_BEAT,condition:'モンヒロビートを10曲遊ぶ(またはバトルを10回)',go:['beat','battle'],key:'beatPlays',alt:{key:'battles',target:10},target:10,rewards:[{type:'beatPoint',amount:500}]},
   {id:'weekly_card',name:'カード週間',tag:MISSION_TAG_CARD,condition:'MFバトルカードで5回勝つ(またはバトルで10回勝つ)',go:['card','battle'],key:'cardWins',alt:{key:'wins',target:10},target:5,rewards:[{type:'cardPackTicket',amount:2}]},
   {id:'weekly_assistant',name:'ふれあい週間',tag:MISSION_TAG_ASSIST,condition:'助手と5日ふれあう(同じ日は1回)',go:'life',key:'assistantDays',target:5,rewards:[missionItemReward(MISSION_WEEKLY_ASSIST_ITEMS[missionWeekRotationIndex(now, MISSION_WEEKLY_ASSIST_ITEMS.length)],1)]},
-  {...WEEKLY_ROTATION_MISSIONS[missionWeekRotationIndex(now)]},
+  ...(random ? [
+    missionRandomRow('weekly_rotation', '今週のミッション1', random.main, WEEKLY_ROTATION_MISSIONS[missionWeekRotationIndex(now)].rewards),
+    missionRandomRow('weekly_rotation2', '今週のミッション2', random.light, [missionItemReward('hero_proof_shard',3)]),
+  ] : [{...WEEKLY_ROTATION_MISSIONS[missionWeekRotationIndex(now)]}]),
 ], {id:'weekly_complete',name:'ウィークリーコンプリート',key:'complete',target:7,rewards:[{type:'diamond',amount:30000},{type:'beatPoint',amount:1000},{type:'rainbowPsyche',amount:50},missionItemReward('hero_proof_shard',5),{type:'skipTicketKyu',amount:1},missionItemReward('session_ticket',3)],complete:true}, now);
 const missionMonthlyDefinitions = (now=Date.now()) => missionWithComplete('monthly', [
   {id:'monthly_logins',name:'月間ログイン',condition:'20日ログインする(同じ日は1回)',key:'loginDays',target:20,rewards:[{type:'diamond',amount:50000}]},
   {id:'monthly_battles',name:'月間プレイ',tag:MISSION_TAG_ANY,condition:'好きな遊びを100回(バトル・モンヒロビート1曲・カード1戦のどれでも)',go:['battle','beat','card'],key:'anyPlays',target:100,rewards:[{type:'rainbowPsyche',amount:100}]},
-  {id:'monthly_wins',name:'月間勝利',tag:MISSION_TAG_ANY,condition:'好きな遊びで200回勝つ(バトル・カードの勝ち・モンヒロビートのクリア)',go:['battle','beat','card'],key:'anyWins',target:200,rewards:[{type:'trainingTicketLarge',amount:10}]},
+  {id:'monthly_wins',name:'月間勝利',tag:MISSION_TAG_ANY,condition:'好きな遊びで200回勝つ(バトル・カードの勝ち・モンヒロビートのクリア)',go:['battle','beat','card'],key:'anyWins',target:200,rewards:[{type:'trainingTicketLarge',amount:10},...(missionMonthlyPeriod(now) >= MISSION_MONTHLY_SHARD_FROM ? [missionItemReward('hero_proof_shard',2)] : [])]},
   {id:'monthly_daily_completes',name:'デイリーマスター',condition:'デイリーコンプリートを20回達成する',go:'dailyTab',key:'dailyCompletes',target:20,rewards:[{type:'diamond',amount:50000}]},
   {id:'monthly_weekly_completes',name:'ウィークリーマスター',condition:'ウィークリーコンプリートを3回達成する',go:'weeklyTab',key:'weeklyCompletes',target:3,rewards:[{type:'rainbowPsyche',amount:200}]},
   {id:'monthly_quick_runs',name:'クイック月間',tag:MISSION_TAG_BATTLE,condition:'クイックモードを20回遊ぶ',go:'quick',key:'quickRuns',target:20,rewards:[{type:'skipTicketKyu',amount:2}]},
@@ -1910,7 +2016,9 @@ const MISSION_DEFS = {
 };
 // ★数える項目は足すだけ(2026-11-08 に beatPlays〜friendVisits を足した)。足りない古い保存は0で読む
 const emptyMissionCounts = () => ({login:0,battles:0,wins:0,enhances:0,dailyClaims:0,dailyCompletes:0,weeklyCompletes:0,marketTrades:0,donations:0,challengeRuns:0,quickRuns:0,modeRuns:0,challengeClears:0,quickClears:0,proClears:0,extremeClears:0,itemUses:0,speciesClears:0,
-  beatPlays:0,beatClears:0,cardPlays:0,cardWins:0,assistantTouches:0,friendVisits:0});
+  beatPlays:0,beatClears:0,cardPlays:0,cardWins:0,assistantTouches:0,friendVisits:0,
+  // 2026-12-26 に足した: ビートダンジョンで越えた階・モンヒロサクセスで進めたターン・遠征で受け取った周と、それで進めた勝ち
+  dungeonFloors:0,successTurns:0,expeditionLaps:0,expeditionWins:0});
 const missionDayList = (same, v) => (same && Array.isArray(v) ? v.filter(d => typeof d === 'string') : []);
 const normalizeMissions = (value,now=Date.now()) => {
   const dailyPeriod=missionDailyPeriod(now), weeklyPeriod=missionWeeklyPeriod(now), monthlyPeriod=missionMonthlyPeriod(now), old=value&&typeof value==='object'?value:{};
@@ -1918,7 +2026,9 @@ const normalizeMissions = (value,now=Date.now()) => {
   const counts=(same,v)=>{ const base=emptyMissionCounts(); if(!same||!v||typeof v!=='object')return base; const o={...base,...v}; Object.keys(base).forEach(k=>{ const n=Number(o[k]); o[k]=Number.isFinite(n)&&n>0?n:0; }); return o; };
   const state={version:2,dailyPeriod,weeklyPeriod,monthlyPeriod,daily:counts(dailySame,old.daily),weekly:counts(weeklySame,old.weekly),monthly:counts(monthlySame,old.monthly),sentDaily:dailySame&&Array.isArray(old.sentDaily)?old.sentDaily:[],sentWeekly:weeklySame&&Array.isArray(old.sentWeekly)?old.sentWeekly:[],sentMonthly:monthlySame&&Array.isArray(old.sentMonthly)?old.sentMonthly:[],weeklyLoginDays:missionDayList(weeklySame,old.weeklyLoginDays),monthlyLoginDays:missionDayList(monthlySame,old.monthlyLoginDays),monthlyDailyCompletePeriods:missionDayList(monthlySame,old.monthlyDailyCompletePeriods),monthlyWeeklyCompletePeriods:missionDayList(monthlySame,old.monthlyWeeklyCompletePeriods),
     // 助手とふれあった日(2026-11-08 に足した。同じ日は1回)
-    weeklyAssistantDays:missionDayList(weeklySame,old.weeklyAssistantDays),monthlyAssistantDays:missionDayList(monthlySame,old.monthlyAssistantDays)};
+    weeklyAssistantDays:missionDayList(weeklySame,old.weeklyAssistantDays),monthlyAssistantDays:missionDayList(monthlySame,old.monthlyAssistantDays),
+    // 遠征の報酬を受け取った日(2026-12-26 に足した。同じ日は1回)
+    weeklyExpeditionDays:missionDayList(weeklySame,old.weeklyExpeditionDays)};
   // 月途中の初導入や月替わりでは、導入前・前月中に既に終わっていた現在期間の
   // コンプリートを遡及加算しない。期間IDだけ記録し、次の新しい期間から数える。
   if(!monthlySame){
@@ -1935,6 +2045,9 @@ const missionCountOf = (state, type, key) => {
   const n = (k) => { const v = Number(c[k]); return Number.isFinite(v) && v > 0 ? v : 0; };
   if (key === 'loginDays') return ((type === 'monthly' ? state.monthlyLoginDays : state.weeklyLoginDays) || []).length;
   if (key === 'assistantDays') return ((type === 'monthly' ? state.monthlyAssistantDays : state.weeklyAssistantDays) || []).length;
+  if (key === 'expeditionDays') return (state.weeklyExpeditionDays || []).length;
+  // 自分で遊んだクイック(遠征で受け取った周を引く)
+  if (key === 'ownQuickClears') return Math.max(0, n('quickClears') - n('expeditionLaps'));
   // 好きな遊び: バトル(1戦)・モンヒロビート(1曲)・MFバトルカード(1戦)
   if (key === 'anyPlays') return n('battles') + n('beatPlays') + n('cardPlays');
   // 好きな遊びの勝ち: バトルの勝ち・カードの勝ち・モンヒロビートのクリア
@@ -1942,6 +2055,21 @@ const missionCountOf = (state, type, key) => {
   // バトルのクリア(チャレンジ・クイック・プロ・種族チャレンジ・極限チャレンジのどれでも)
   if (key === 'battleClears') return n('challengeClears') + n('quickClears') + n('proClears') + n('speciesClears') + n('extremeClears');
   return n(key);
+};
+// 遠征で受け取った周を、ミッションの数に足す(r1223-948・978)。1周 = クイック1回・10戦・10勝。
+//   戦った数とクイックの数は周の分だけ全部。勝った数だけ、何周を何回に分けて受け取っても1日10勝まで
+const MISSION_EXPEDITION_WAVES = 10, MISSION_EXPEDITION_DAY_WINS = 10;
+const missionAddExpedition = (value, loops, now=Date.now()) => {
+  const state = normalizeMissions(value, now), laps = Math.max(0, Math.floor(Number(loops) || 0));
+  if (!laps) return { state, quick:0, wins:0 };
+  const wins = Math.max(0, Math.min(laps * MISSION_EXPEDITION_WAVES, MISSION_EXPEDITION_DAY_WINS - state.daily.expeditionWins));
+  ['daily', 'weekly', 'monthly'].forEach((type) => {
+    const c = state[type];
+    c.quickClears += laps; c.expeditionLaps += laps; c.battles += laps * MISSION_EXPEDITION_WAVES; c.wins += wins; c.expeditionWins += wins;
+  });
+  state.monthly.quickRuns += laps; state.monthly.modeRuns += laps;
+  if (!state.weeklyExpeditionDays.includes(state.dailyPeriod)) state.weeklyExpeditionDays = [...state.weeklyExpeditionDays, state.dailyPeriod];
+  return { state, quick:laps, wins };
 };
 const missionValue = (state,type,mission,defs=null) => {
   if(mission.complete){ const normal=(defs||MISSION_DEFS[type]).filter(m=>!m.complete); return normal.filter(m=>missionValue(state,type,m)>=m.target).length; }

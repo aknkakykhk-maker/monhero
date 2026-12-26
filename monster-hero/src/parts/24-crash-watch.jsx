@@ -377,7 +377,7 @@ const CrashWatchNotice = ({ screen, mode }) => {
   return (
     <ModalFrame label="前回のプレイが途中で終わりました" onClose={close} border="border-sky-400/70" zIndex={MODAL_Z.dialog}>
       <div data-crash-notice className="space-y-3 text-white">
-        <p className="text-[16px] font-black leading-snug" style={JA_WRAP_STYLE}>{jaWrap(`前回、${crashWatchScreenLabel(last.screen, last.mode)}の途中でゲームが終わってしまったようです`)}</p>
+        <p className="mh-win-hd text-[16px] font-black leading-snug text-center" style={JA_WRAP_STYLE}>{jaWrap(`前回、${crashWatchScreenLabel(last.screen, last.mode)}の途中でゲームが終わってしまったようです`)}</p>
         <p className="text-[13px] leading-relaxed text-slate-300" style={JA_WRAP_STYLE}>{jaWrap('スマホのメモリが足りなくなると、ゲームが閉じられることがあります。ほかのアプリを閉じてから遊ぶと起きにくくなります。')}</p>
         <div className="rounded-2xl bg-slate-900 p-3 text-[12px] leading-relaxed text-slate-200">
           {list.slice(0, 3).map((e, i) => (
@@ -388,7 +388,7 @@ const CrashWatchNotice = ({ screen, mode }) => {
           ))}
         </div>
         <p className="text-[12px] leading-relaxed text-slate-400" style={JA_WRAP_STYLE}>{jaWrap('何度も起きるときは、この画面を撮って知らせてもらえると直す手がかりになります。')}</p>
-        <button type="button" data-crash-notice-close className="min-h-[44px] w-full rounded-xl bg-slate-700 text-[14px] font-black text-white" onClick={close}>閉じる</button>
+        <div className="pt-2"><PlateButton thin wide data-crash-notice-close onClick={close}>閉じる</PlateButton></div>
       </div>
     </ModalFrame>
   );

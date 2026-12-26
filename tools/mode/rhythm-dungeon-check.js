@@ -18,7 +18,7 @@ const ctx = { localStorage: { getItem: (k) => (k in store ? store[k] : null), se
 vm.createContext(ctx);
 const songsSrc = read('monster-hero/data/rhythm-mode.js');
 vm.runInContext(`${songsSrc}\nthis.__songs=RHYTHM_SONGS;this.__hell=RHYTHM_HELL_CHARTS;this.__before=RHYTHM_CHART_LEVELS_BEFORE_20261228;this.__ids=RHYTHM_DEMO_SONG_IDS;`, ctx);
-vm.runInContext(`${src}\nthis.D={rhythmDungeonOrderLevel,RHYTHM_DUNGEON_NEW_LEVEL_AT,rhythmDungeonCourseShown,RHYTHM_DUNGEON_PUBLIC_RELEASE,RHYTHM_DUNGEON_BEST_KEY,RHYTHM_DUNGEON_RUN_KEY,RHYTHM_DUNGEON_TITLES_KEY,RHYTHM_DUNGEON_BOONS,RHYTHM_DUNGEON_REWARD,rhythmDungeonIsBoss,rhythmDungeonFloorDiffs,rhythmDungeonPickSong,rhythmDungeonBoonChoices,rhythmDungeonNewRun,rhythmDungeonTakeBoon,rhythmDungeonPlayConfig,rhythmDungeonLiftJudgment,rhythmDungeonScaleLife,rhythmDungeonAfterFloor,rhythmDungeonFloorScore,rhythmDungeonUseRedraw,rhythmDungeonRetreat,rhythmDungeonWeekKey,rhythmDungeonNormalizeBest,rhythmDungeonMergeBest,rhythmDungeonNormalizeRun,rhythmDungeonNormalizeTitles,rhythmDungeonNewTitles,rhythmDungeonCourseReady,RHYTHM_DUNGEON_COURSES,RHYTHM_DUNGEON_TIER_IDS,RHYTHM_DUNGEON_DAILY_KEY,rhythmDungeonNormalizeDaily,rhythmDungeonLeft,rhythmDungeonUseOne,rhythmDungeonPool};`, ctx);
+vm.runInContext(`${src}\nthis.D={rhythmDungeonOrderLevel,RHYTHM_DUNGEON_NEW_LEVEL_AT,rhythmDungeonCourseShown,RHYTHM_DUNGEON_PUBLIC_RELEASE,RHYTHM_DUNGEON_BEST_KEY,RHYTHM_DUNGEON_RUN_KEY,RHYTHM_DUNGEON_TITLES_KEY,RHYTHM_DUNGEON_BOONS,RHYTHM_DUNGEON_REWARD,rhythmDungeonIsBoss,rhythmDungeonFloorDiffs,rhythmDungeonPickSong,rhythmDungeonBoonChoices,rhythmDungeonNewRun,rhythmDungeonTakeBoon,rhythmDungeonPlayConfig,rhythmDungeonLiftJudgment,rhythmDungeonScaleLife,rhythmDungeonAfterFloor,rhythmDungeonFloorScore,rhythmDungeonUseRedraw,rhythmDungeonRetreat,rhythmDungeonWeekKey,rhythmDungeonNormalizeBest,rhythmDungeonMergeBest,rhythmDungeonNormalizeRun,rhythmDungeonNormalizeTitles,rhythmDungeonNewTitles,rhythmDungeonCourseReady,RHYTHM_DUNGEON_COURSES,RHYTHM_DUNGEON_TIER_IDS,RHYTHM_DUNGEON_DAILY_KEY,rhythmDungeonNormalizeDaily,rhythmDungeonLeft,rhythmDungeonUseOne,rhythmDungeonLeftAll,rhythmDungeonFloorNeed,rhythmDungeonNeedHow,rhythmDungeonPickChoices,rhythmDungeonPool};`, ctx);
 const D = ctx.D;
 
 // 公開の印
@@ -167,5 +167,24 @@ ok('アシストの回は記録(最深・今週)に入れない', asBest.endless
 ok('アシストの回は称号の印も付けない', D.rhythmDungeonNewTitles({}, { ...as2.state, cleared: 30 }).length === 0 && D.rhythmDungeonNewTitles({}, { course: 'middle', conquered: true, cleared: 10, assisted: true }).length === 0);
 ok('アシストの回は週間ランキングへ送らない', /patch\.last\.course === 'endless' && !patch\.last\.assisted && !patch\.last\.preview && !patch\.last\.crossed && submitter/.test(screen));
 ok('ふつうの回は印なし', D.rhythmDungeonNewRun('endless', 0, 'd').assisted === false && D.rhythmDungeonAfterFloor(D.rhythmDungeonNewRun('endless', 0, 'd'), { score: 1, cleared: true }, 500).state.assisted === false);
+
+// 出せる曲が無い階は、理由と開き方を出す(2026-12-26 社長 r1226-038: EXPERT が1曲も開いていないと無限の B11 から先が0曲で、押しても何も起きなかった)
+{
+  const openEx = (n) => { const ex = new Set(ids.slice(0, n)); return (id, d) => ['EASY', 'NORMAL', 'HARD'].includes(d) || (['EXPERT', 'MASTER'].includes(d) && ex.has(id)); };
+  const un0 = openEx(0);
+  const floors = Array.from({ length: 60 }, (_, i) => i + 1);
+  const needAt = (courseId, floor, unlocked, total = 0) => D.rhythmDungeonFloorNeed({ songs, pickableIds: ids, courseId, floor, total, unlocked });
+  const countAt = (courseId, floor, unlocked, total = 0) => D.rhythmDungeonPickChoices({ songs, pickableIds: ids, courseId, floor, total, usedOwners: ids, unlocked, rand }).length;
+  ok('EXPERT が0曲: 無限の B1〜B10 は進める・B11 から先は EXPERT が要ると出す', floors.every((f) => needAt('endless', f, un0) === (f <= 10 ? '' : 'EXPERT')));
+  ok('EXPERT が1曲でも開けば、無限のどの階も進める', [1, 2, 10].every((n) => floors.every((f) => needAt('endless', f, openEx(n)) === '')));
+  ok('案内が出る階と、曲が出ない階がいつも同じ(押しても何も起きない階を作らない)', [0, 1, 3].every((n) => [['beginner', 3], ['middle', 3], ['upper', 5], ['hell', 5], ['endless', 0]].every(([c, t]) => (t ? floors.slice(0, t) : floors).every((f) => (needAt(c, f, openEx(n), t) !== '') === (countAt(c, f, openEx(n), t) === 0)))));
+  ok('上級・HELL で曲が無くなったら、MASTER・HELL が要ると出す', needAt('upper', 1, un0, 5) === 'MASTER' && needAt('hell', 1, un0, 5) === 'HELL');
+  ok('開き方は、本物の開く条件の表から出す', /RHYTHM_DIFFICULTY_UNLOCK_BY\[need\]/.test(src) && /EXPERT:'HARD'/.test(songsSrc));
+  ok('案内は無限の入口と階の地図に出る・分かれ道より先に出す', (screen.match(/<RhythmDungeonNeed /g) || []).length === 2 && screen.includes('if (!need && doorsOpen && rhythmDungeonNeedsDoors(run)'));
+  // 今日の残り: いま入れる段だけ
+  const day0 = D.rhythmDungeonNormalizeDaily(null, 'd'); const r0 = Object.fromEntries(Object.keys(C).map((id) => [id, D.rhythmDungeonCourseReady(songs, ids, id, un0)]));
+  ok('今日の残りは、いま入れる段だけを数える(初級3+中級3+無限1=7・全部開いていれば13)', D.rhythmDungeonLeftAll(day0, r0) === 7 && D.rhythmDungeonLeftAll(day0, Object.fromEntries(Object.keys(C).map((id) => [id, true]))) === 13, `${D.rhythmDungeonLeftAll(day0, r0)}`);
+  ok('使った回数は合計から引く・まだ入れない段は引かない', D.rhythmDungeonLeftAll(D.rhythmDungeonUseOne(day0, 'middle'), r0) === 6 && D.rhythmDungeonLeftAll(day0, null) === 0);
+}
 console.log(ng ? `NG ${ng} 件` : '全部 OK');
 process.exit(ng ? 1 : 0);

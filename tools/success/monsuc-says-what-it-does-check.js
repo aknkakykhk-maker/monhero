@@ -52,6 +52,22 @@ const run = (o = {}) => SUC.newRun({ id: 'chk', species: 'Mocchi', aid: 'mua', t
   const seen = []; for (let type = 0; type < 6; type++) { let got = false; for (let i = 0; i < 6 && !got; i++) { let s = run({ id: `p${type}-${i}`, type }); s.ev = SUC.events.norm({}); for (let t = 2; t <= 46 && !got; t++) { s.turn = t; s.acted = false; s.battle = null; s.cond = null; const o = SUC.events.open(s, 'start'); const ev = o.out.ev; s = o.state; if (ev) { if (ev.id === 'ev.self.peakout') got = true; const c = (ev.choices || []).find((x) => x.ok); const r = SUC.events.pick(s, c ? c.id || c.k || c.c || 'a' : null); s = r && r.state ? r.state : s; s.ev.pend = null; if (!s.ev.seen.includes(ev.id)) s.ev.seen.push(ev.id); } } } seen.push(got); }
   ok(seen.slice(0, 4).every(Boolean) && seen[5], `63: ピークが終わった出来事が1度も出ない型がある(超早熟・早熟・普通・晩成・超晩成・持続: ${seen.join(' ')})`);
 }
+// 2026-12-26: イッサ博士の目盛り(選ぶ前)= 本当の成功率。訪問が2回目以降の上がり分と、博士のルーペも入る
+{
+  const jsx = fs.readFileSync(path.join(PARTS, '56-monsuc-issa.jsx'), 'utf8'); const m = /const p = (s\.issaSure \? 1 : SUC\.issaRate\(.*?, x\.key\));/.exec(jsx); const shown = m ? vm.runInNewContext(`(s, x, SUC) => ${m[1]}`, { Number }) : null; const bad = [];
+  for (const met of [0, 1]) for (const key of ['stat', 'hpmax', 'loyal', 'pop']) { let win = 0; let p = 0; let all = 0; const base = { ...run({ id: 'is' }), turn: 20, issaMet: met };
+    for (let i = 0; i < 90000 && all < 900; i++) { const s = { ...base, id: `is${met}${key}${i}` }; if (!SUC.issaComes(s)) continue; const r = SUC.issa(s, key); if (!r.out.ok) continue; all += 1; if (r.out.win) win += 1; p = shown ? shown(s, { key }, SUC) : 0; }
+    if (all < 900 || Math.abs(win / all - p) > 0.055) bad.push(`${met + 1}回目 ${key}: 目盛り ${p.toFixed(2)} 本当 ${(win / all).toFixed(2)}(${all}回)`); }
+  ok(shown && !bad.length, `イッサ博士の目盛りが本当の成功率と違う: ${bad.join('・')}`);
+  const lo = run({ id: 'loupe' }); lo.turn = 20; lo.issaSure = true; lo.issaForce = true; ok(shown && shown(lo, { key: 'stat' }, SUC) === 1 && SUC.issa(lo, 'stat').out.win, 'イッサ博士: ルーペを使っても目盛りが100%でない');
+}
+// 2026-12-26: 受け継ぎ草の例の数 = 本当に足される数(ちから500の1体)
+{
+  const src = fs.readFileSync(path.join(PARTS, '56-monhero-success-start.jsx'), 'utf8'); const m = /const msxGrassEx = .*$/m.exec(src); const ex = (b4) => (m ? vm.runInNewContext(`${m[0]};msxGrassEx`, { Math, msxBeta4Rel: () => b4 })(SUC) : 0);
+  const add = (b4) => SUC.newRun({ id: 'gr', species: 'Mocchi', aid: 'mua', team: [mate(1, { stats: stats(100, { pow: 500 }) })], ...(b4 ? { rankBeta3: true, rankBeta4: true, assistFit: true } : {}) }).team[0].startAdd.v;
+  ok(ex(true) === add(true) && ex(false) === add(false), `受け継ぎ草の例の数が本当と違う(例 ${ex(true)}・${ex(false)} / 本当 ${add(true)}・${add(false)})`);
+  const help = fs.readFileSync(path.join(ROOT, 'monster-hero/data/help.js'), 'utf8'); ok(help.includes(`ちから500のモンスター1体なら +${add(true)}→+${add(true) * 2})`), '受け継ぎ草のヘルプの数が本当と違う');
+}
 // 64: 育成を終えたときのビートPは、総合力が上のランクほど減らない
 { const r = ['F', 'E', 'D', 'C', 'B', 'A', 'S', 'SS', 'SSS', 'M'].map((k) => SUC.beatOfEnd(k)); ok(r.every((x, i) => !i || x >= r[i - 1]), `64: 上のランクのほうが少ない: ${r.join('/')}`); }
 // 20・65: あつの弟子

@@ -2181,6 +2181,7 @@
       if (!it || it.use !== 'during' || it.gives || num(s.bag[key]) <= 0 || s.itemTurn === s.turn || s.over) return { state: s0, out: { ok: false } };
       if (it.awake && !awakeItemOk(s, it.awake)) return { state: s0, out: { ok: false, why: 'awake' } };
       if (it.fruit && !fruitDayOk(s)) return { state: s0, out: { ok: false, why: 'fruit-day' } };
+      if (loyalItemStop(s, it)) return { state: s0, out: { ok: false, why: 'utsu' } };
       s.bag[key] -= 1; s.itemTurn = s.turn;
       const fires = [];
       if (it.awake) { if (num(s.awake) < 1) fires.push(awakeApply(s, 1)); if (it.awake >= 2) fires.push(awakeApply(s, 2)); }
@@ -2202,7 +2203,9 @@
     const awakeItemOk = (s, k) => (k >= 2 ? num(s.awake) < 2 : num(s.awake) < 1);
     // トレーニング用の実(このターンのトレーニングの伸び ×1.5)は、このターンにトレーニングできるときだけ(大会の日・もう動いた・体調不良・デビュー戦の再挑戦では無駄になるため。r1115-202 M7)
     const fruitDayOk = (s) => Boolean(s) && !s.battle && !s.acted && !s.cond && !(s.debutLoss > 0 && !s.debutWon);
-    const itemUsable = (s, key) => { const it = ITEMS[key]; if (!it || it.use !== 'during' || it.gives || !s || s.over) return false; if (it.fruit && !fruitDayOk(s)) return false; return it.awake ? awakeItemOk(s, it.awake) : true; };
+    // 甘え度・恐れ度だけを上げる物(ブリーダーライセンス)は、「どんより」の間は何も上がらない。減るだけになるので使わせない(社長 2026-12-26 r1223-997)
+    const loyalItemStop = (s, it) => Boolean(s && s.yosu && s.yosu.utsu && (it.ama || it.fear || it.loyal) && !it.cure);
+    const itemUsable = (s, key) => { const it = ITEMS[key]; if (!it || it.use !== 'during' || it.gives || !s || s.over) return false; if (loyalItemStop(s, it)) return false; if (it.fruit && !fruitDayOk(s)) return false; return it.awake ? awakeItemOk(s, it.awake) : true; };
 
     // ---- 助手からのお願い(WISH) ----
     // どの期にどのお願いを出すか(3種類を1回ずつ・育成の id で決まる)。能力はその時いちばん低い2つのどちらか
@@ -2466,7 +2469,7 @@
       const m = monthOf(s.turn);
       // ふだんの大会は銀と銅の2つ(2026-11-14 社長「基本は参考どおり」・参考の並び)。1つ目=銀(その期の星どおりの賞金)・2つ目=銅(銀の半分)
       //   季節の月(3・6・9・12)の2つ目は、ジュニアは四季の大会・ミドルとプロは「ふつうの大会」。プロ6月だけ夏のヒーロー記念(👑)が加わる。
-      //   系統(タイプ)の大会は、ミドル7月に「うちのタイプの1つ」だけ(宝石の記念の「下の優勝で」はこれを見る)
+      //   系統(タイプ)の大会は、ミドル7月に「うちの主タイプと副タイプ」だけ(宝石の記念の「下の優勝で」はこれを見る)
       const SEASON_SYS = ['spring', 'summer', 'autumn', 'winter'];
       const yrow = CUP_STAR[p.key] ? YEAR[m - 1] : [];
       const sysList = yrow.length ? [yrow[0], SEASON_SYS.includes(yrow[1]) && p.key !== 'junior' ? 'normal' : yrow[1]] : [];
@@ -2488,6 +2491,9 @@
         list.push({ id: `${p.key}:${m}:${sys}:${star}:${k}`, sys, star, scenario: true, name: SC_NAME[s.aid], prize: cupPrizeOf(p.key, m, sys, star), ...(sys === 'scmua' ? { prizeMax: Math.round(cupPrizeOf(p.key, m, sys, star) * SMILE_MAX) } : {}), index: list.length });
       });
       const rv = rivalOf(s, list.length); if (rv) list[rv.cup].rival = rv.rival;
+      // ミドル7月は副タイプの杯も出す(社長 2026-12-26 r1223-990: 副タイプの記念大会の条件になる杯が日程に無く、出る道が無かった)。
+      //   ふつうのライバルのくじのあとに足すので、主タイプの杯・並び・ライバルは前のまま(途中の育成で開いても変わらない)
+      if (p.key === 'middle' && m === 7) { const t = TYPE_OF[s.species]; const sys = t && t.sub !== t.main ? t.sub : null; if (sys && CUP_SYS[sys] && !list.some(c => c.sys === sys)) { const star = CUP_STAR[p.key]; list.push({ id: `${p.key}:${m}:${sys}:${star}`, sys, star, name: cupNameAt(p.key, m, list.length, sys) || sys, prize: cupPrizeOf(p.key, m, sys, star), index: list.length, subType: true }); } }
       // ダービーと四大大会の決勝にはライバルを確定で出す(候補がいるときだけ。抽選のライバルと重なったら確定の方を残す)
       list.forEach(c => { if (c.sys === 'derby' || (EX_BY_SYS[c.sys] && EX_BY_SYS[c.sys].four)) { const fr = rivalForcedOf(s, c.sys); if (fr) c.rival = fr; } });
       return list.map(c => ({ ...c, entry: canEnter(s, c), done: s.wonNow.includes(`${c.sys}:${c.star}`) || s.wonBefore.includes(`${c.sys}:${c.star}`) }));

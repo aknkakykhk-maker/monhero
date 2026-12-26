@@ -19,7 +19,7 @@ const MISSION_DAILY_LINE_IDS = Object.freeze(['mua', 'kiki', 'momosuke', 'dra', 
 // 届かなかった日は、10分あけて1日3回まで呼び直す
 const MISSION_DAILY_LINE_TRIES = 3, MISSION_DAILY_LINE_RETRY_MS = 10 * 60 * 1000, MISSION_DAILY_LINE_WAIT_MS = 8000;
 const MISSION_WEEKDAY_NAMES = Object.freeze(['日', '月', '火', '水', '木', '金', '土']);
-// 文に入れる「やること」(日替わりの曜日ごと)。AI には文字で渡し、AI の文では {task} と書かせる
+// 文に入れる「やること」(日替わりの曜日ごと。ランダム枠の期間は 17 の DAILY_RANDOM_MAIN の task)。AI には文字で渡し、AI の文では {task} と書かせる
 const MISSION_DAILY_LINE_TASKS = Object.freeze({
   0: 'フレンドの家へ行く', 1: 'モンヒロビートを1曲クリアする', 2: 'MFバトルカードで1回勝つ', 3: 'クイックモードを1回クリアする',
   4: 'プロモードを1回クリアする', 5: '種族チャレンジを1回クリアする', 6: 'アイテムを1個使う',
@@ -51,8 +51,9 @@ const missionLineRewardText = (r) => {
 const missionDailyLineFacts = (now = Date.now()) => {
   const wd = typeof missionPeriodWeekday === 'function' ? missionPeriodWeekday(now) : new Date(Number(now) + 5 * 3600000).getUTCDay();
   const m = typeof DAILY_ROTATION_MISSIONS !== 'undefined' ? DAILY_ROTATION_MISSIONS[wd] : null;
+  const random = typeof missionRandomOf === 'function' ? missionRandomOf('daily', now) : null; // ランダム枠の期間は、枠1の遊び。報酬は曜日のまま
   const reward = m ? m.rewards.map(missionLineRewardText).filter(Boolean).join('と') : '';
-  return { weekday: wd, day: MISSION_WEEKDAY_NAMES[wd] || '', task: MISSION_DAILY_LINE_TASKS[wd] || '', reward };
+  return { weekday: wd, day: MISSION_WEEKDAY_NAMES[wd] || '', task: (random ? random.main.task : MISSION_DAILY_LINE_TASKS[wd]) || '', reward };
 };
 // AI の文として使ってよいか。{task}・{reward} が1つずつ・数字なし・90字まで・1行・リンクなし
 const missionDailyLineValid = (t) => typeof t === 'string' && t.length > 0 && t.length <= 90
