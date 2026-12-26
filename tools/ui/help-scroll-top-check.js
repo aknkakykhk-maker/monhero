@@ -72,7 +72,7 @@ const seed = () => {
     judge('モンヒロビートの遊びかた', beat ? await walk('[data-rhythm-demo-help-scroll]', '[data-rhythm-demo-help-open]', () => click('[data-rhythm-demo-help-back]')) : null);
     // ホームへ戻って、設定 → ヘルプ → 基本ルール(前のホームではメニューの中に設定がある)
     await click('[data-rhythm-demo-help-back]'); await page.waitForSelector('[data-rhythm-mode-options]', { state: 'attached', timeout: 15000 }).catch(() => {});
-    await press('^戻る|\\|戻る|HOMEへ戻る'); for (let i = 0; i < 40 && await has('[data-rhythm-mode-options]'); i++) await wait(250); await wait(400); await tidy();
+    await press('^戻る|\\|戻る|ホームへ戻る'); for (let i = 0; i < 40 && await has('[data-rhythm-mode-options]'); i++) await wait(250); await wait(400); await tidy();
     const opened = await go(async () => { if (!(await press('^ヘルプ\\|'))) { if (!(await press('^設定|\\|設定$'))) await press('メニュー'); } }, '[data-help-scroll]');
     if (opened) await go(() => page.evaluate(() => { const b = [...document.querySelectorAll('[data-help-scroll] button')].find((x) => /基本ルール/.test(x.innerText)); if (b) b.click(); }), '[data-help-topic]');
     judge('本編のヘルプ', opened ? await walk('[data-help-scroll]', '[data-help-topic]', () => click('[data-mh-help-back]')) : null);

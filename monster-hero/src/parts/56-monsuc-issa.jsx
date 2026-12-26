@@ -121,7 +121,7 @@ function MsxIssaMeet({ run, v, ev, ctx, onChoose }) {
   return (<>
     <MsxBand s={s} v={v} ev={ev}/>
     <div className={`v-scene msx-is meet${calm ? ' calm' : ''}`} style={{ flex: '1 1 0' }} data-msx-issa="meet">
-      <img className="bg" src="images/story-bg/monhero_night.jpg" alt=""/><div className="sh" style={{ background: '#0f0d2466' }}/>
+      <img className="bg" src="images/ui/beat-quest-lab/lab-tall.webp" alt=""/><div className="sh" style={{ background: '#1a0f0826' }}/>
       {usedVid.current ? null : <><span className="msx-is-ring" aria-hidden="true"/>
       <span className="msx-is-spark" aria-hidden="true">{[0, 1, 2, 3, 4, 5].map((i) => <i key={i} style={{ '--i': i }}/>)}</span></>}
       {vid === 'alpha' ? <MsxIssaVid kind="alpha" onEnd={vidEnd}/> : <img className={`v-issa${usedVid.current ? '' : ' msx-is-in'}`} src={MSX_ISSA_ART} alt="イッサ博士" data-msx-issa-still/>}
@@ -165,7 +165,7 @@ function MsxIssaResult({ run, res, v, ev, ctx, onNext }) {
   return (<>
     <MsxBand s={s} v={v} ev={ev}/>
     <div className={`v-scene msx-is res st${st} ${tone}${calm ? ' calm' : ''}`} style={{ flex: '1 1 0' }} data-msx-issa={done ? tone : 'drum'}>
-      <img className="bg" src="images/story-bg/monhero_night.jpg" alt=""/><div className="sh" style={{ background: '#0f0d2466' }}/>
+      <img className="bg" src="images/ui/beat-quest-lab/lab-tall.webp" alt=""/><div className="sh" style={{ background: '#1a0f0826' }}/>
       {done && win ? <><span className="v-burst msx-is-rays" aria-hidden="true"/><span className="msx-is-conf" aria-hidden="true">{[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11].map((i) => <i key={i} style={{ '--i': i }}/>)}</span></> : null}
       {st < 2 ? <span className="msx-is-dim" aria-hidden="true"/> : null}
       <img className={`v-issa${done && !win && !none ? ' sad' : ''}${st === 0 ? ' back' : ''}`} src={MSX_ISSA_ART} alt="イッサ博士"/>
@@ -196,6 +196,17 @@ function MsxIssaResult({ run, res, v, ev, ctx, onNext }) {
 
 const MSX_IS_CSS = `
 .msx .msx-is .v-issa{transition:filter .4s,transform .4s}
+/* 結果の場面: 大きな字(大成功!・失敗…)を上の空きに置き、博士はその下に立たせて顔を隠さない(r1226-121)。場面が低いときは、字と吹き出しを博士の右へ寄せる */
+.msx .msx-is.res{container-type:size}
+.msx .msx-is.res:not(.none) .v-issa{top:calc(3% + 74px);bottom:auto}.msx .msx-is.res.lose .v-issa{top:calc(3% + 82px)}
+@container (max-height:270px){.msx .msx-is.res .msx-is-bub2{font-size:11px;line-height:1.35;padding:4px 8px}}
+@container (max-height:230px){.msx .msx-is.res.st2:not(.none) .v-issa{top:6%}
+.msx .msx-is.res .v-stamp{left:27%;right:auto;margin:0;top:5%!important;font-size:28px!important;padding:2px 10px 4px}.msx .msx-is.res .v-stamp small{display:none}
+.msx .msx-is.res .msx-is-bub2{left:27%!important;right:27%!important;bottom:6px!important;padding:3px 8px}
+.msx .msx-is.res .msx-is-mon{left:86%!important;bottom:6%!important;height:62%!important}}
+@container (max-height:140px){.msx .msx-is.res .v-stamp{top:0!important;font-size:20px!important;padding:1px 10px 3px}.msx .msx-is.res .msx-is-bub2{right:3%!important;bottom:0!important}.msx .msx-is.res .msx-is-mon{bottom:56%!important;height:40%!important}}
+/* 横: 右の札が長くても、場面は画面の高さまで(下の札が切れない) */
+.msx.land .v-body>.v-scene.msx-is{align-self:start;height:calc(var(--mh-vh) - 48px);position:sticky;top:5px}
 .msx .msx-is .v-issa.back{transform:translateX(-14%) scale(.92);filter:brightness(.8) drop-shadow(0 6px 6px #000a)}
 .msx .msx-is .v-issa.sad{filter:grayscale(.45) brightness(.82) drop-shadow(0 6px 6px #000a)}
 .msx .msx-is-vw{position:absolute;left:2%;bottom:-58%;height:150%;aspect-ratio:305/900;pointer-events:none}

@@ -159,7 +159,7 @@ function MasuSoulTraitsScreen({
         {soulTraitRespecOpen&&<ModalSheet title={<>魂格特性を全リセット<small className="mh-gd-count">{masu.name}</small></>} label="魂格特性の全リセット確認" zIndex={32100} dataProps={{'data-soul-trait-respec-sheet':''}}
           footer={<><ModalSheetButton back disabled={soulTraitProcessingRef.current} onClick={()=>setSoulTraitRespecOpen(false)}>キャンセル</ModalSheetButton><ModalSheetButton kind="danger" data-soul-trait-respec-confirm disabled={soulTraitProcessingRef.current} onClick={()=>commitSoulTraitRespec(masu.id)}>再編する</ModalSheetButton></>}>
           <div className="space-y-3">
-            <p className="mh-win-note" style={JA_WRAP_STYLE}>{spent>0?winWords(<>使った魂格P <b className="text-amber-300">{spent}P</b> が、</>,'すべて未使用に戻ります。'):winWords('魂格特性には、','まだ振っていません。')}<br/>{winWords('魂格段階・Lv・最高初到達Lvは、','変わりません。')}</p>
+            <p className="mh-win-note" style={JA_WRAP_STYLE}>{spent>0?winWords(<>使った魂格P <b className="text-amber-300">{spent}P</b> が、</>,'全て未使用に戻ります。'):winWords('魂格特性には、','まだ振っていません。')}<br/>{winWords('魂格段階・Lv・最高初到達Lvは、','変わりません。')}</p>
             {/* 結晶で増やしたぶんは結晶として持ち物へ戻る(2026-10-21 社長「結晶で使った分は結晶にもどる仕様にしたい」)。0個のときは出さない */}
             {bonusPoints>0&&<p data-soul-trait-respec-crystal={bonusPoints} className="mh-win-note warn" style={JA_WRAP_STYLE}>魂格の結晶 <b>{bonusPoints}個</b> が持ち物に戻ります。結晶で増やした魂格P {bonusPoints}P はこのモンスターから無くなり、戻った結晶はほかのマスモンにも使えます。</p>}
             <WinRows rows={[['魂格再編の書',`${scrollHave} → ${Math.max(0,scrollHave-1)}冊`],bonusPoints>0&&['魂格の結晶',`${crystalHave} → ${crystalHave+bonusPoints}個`],bonusPoints>0&&['獲得済みの魂格P',`${earned} → ${Math.max(0,earned-bonusPoints)}P`]]}/>

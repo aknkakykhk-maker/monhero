@@ -3,7 +3,7 @@
 // 画面の字は、用語と決まった形で書く(社長 r1223-925)。話し言葉は助手の台詞だけ
 // 数字・名前・条件・値段は 39-beat-quest-talent.jsx の表と関数だけから読む。保存は周回の記録(mh_beat_quest_farm_v1)の項目 perks
 const BEAT_QUEST_PERK_ON = false; // 公開の印(社長の合図まで切)。切の間は、入口が出ず、選べず、戦いにも効かない
-const beatQuestPerkOn = () => BEAT_QUEST_PERK_ON === true;
+const beatQuestPerkOn = () => BEAT_QUEST_PERK_ON === true || (typeof beatQuestTryOn === 'function' && beatQuestTryOn()); // 試す入口を入れた端末でも出す
 // 遊んでいる章(選び直しの値段を決める)。終えた話の次の話がある章
 const beatQuestPerkChapter = (story) => Math.max(1, Math.ceil(Math.max(0, ...((story && Array.isArray(story.cleared) && story.cleared) || []).filter(Number.isInteger).map((n) => (beatQuestStoryAt(n + 1) ? n + 1 : n))) / 10));
 // 選ぶ・選び直す。レベル・種族・値段は画面から受け取らず、保存の直前の状態から決める

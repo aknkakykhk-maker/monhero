@@ -7,7 +7,7 @@
 //
 // 見ること:
 //   ・上の手順を自動で通し、事件簿を開いているあいだ、初回案内(バトル練習の誘い)が出ない
-//   ・事件簿を閉じると、待っていた案内が従来どおり出る(既読・完了にしていない)
+//   ・事件簿を閉じても、事件のページのあいだは案内を出さず、HOME へ戻ると出る(練習の誘いは HOME だけの案内・2026-12-26。既読・完了にしていない)
 //   ・判定より先に事件簿が開いていたときは判定を待ち、案内を「出した」印(mh_battle_tutorial_guide_shown_v1)も付けない。閉じて HOME にいると出る
 //   ・例外が出ない
 const http = require('http');
@@ -103,17 +103,26 @@ const SETUP = [/^名前を決める$/, /^アイコンを選ぶ$/];
     let overlap = false;
     for (let i = 0; i < 12; i++) { await page.waitForTimeout(500); overlap = overlap || await guideUp(); if (i === 3) await shot('a-novel-prologue'); }
     check('② 事件簿の序章に、ゲーム本体の初回案内が重ならない', !overlap);
-    // ③ 事件簿を閉じると、待っていた誘いが従来どおり出る(既読・完了にしていない)
+    // ③ 事件簿を閉じて HOME へ戻ると、待っていた誘いが出る(既読・完了にしていない)
     // 章の題のあいだは上の段が出ないので、画面を押して送りながら「閉じる」を押す
     for (let i = 0; i < 30 && await novelUp(); i++) {
       const vis = await page.evaluate(() => { const b = ['[data-xmas-novel-menu-close]', '[data-xmas-novel-close]', 'button[data-xmas-novel-menu]'].map((x) => document.querySelector(x)).find((x) => x && x.offsetParent); if (b) { b.click(); return true; } return false; });
       if (!vis) await page.mouse.click(195, 600);
       await page.waitForTimeout(500);
     }
+    const homeUp = () => page.evaluate(() => !!document.querySelector('.mh-home-player'));
+    let early = false;
+    for (let i = 0; i < 6; i++) { await page.waitForTimeout(500); early = early || (await guideUp() && !(await homeUp())); }
+    await shot('a-after-close');
+    check('③ 事件簿を閉じた先の画面(HOME ではない)には、バトル練習の誘いを出さない', !(await novelUp()) && !(await homeUp()) && !early, JSON.stringify({ novel: await novelUp(), home: await homeUp(), early }));
+    for (let i = 0; i < 12 && !await homeUp(); i++) {
+      await page.evaluate(() => { const b = [...document.querySelectorAll('button')].find((x) => x.offsetParent && /戻る/.test(`${x.getAttribute('aria-label') || ''}${x.innerText || ''}`)); if (b) b.click(); });
+      await page.waitForTimeout(500);
+    }
     let after = false;
     for (let i = 0; i < 20 && !after; i++) { await page.waitForTimeout(500); after = await guideUp(); }
-    await shot('a-after-close');
-    check('③ 事件簿を閉じると、バトル練習の誘いが従来どおり出る', !(await novelUp()) && after, JSON.stringify({ novel: await novelUp(), after }));
+    await shot('a-home');
+    check('③ HOME へ戻ると、待っていたバトル練習の誘いが出る', await homeUp() && after, JSON.stringify({ home: await homeUp(), after }));
 
     // ④ 誘いの判定より先に事件簿が開いていたとき(前から遊んでいて村の案内は済み・誘いはまだ): 判定を待ち、出した印も付けない。
     //    タイトル画面のうちに事件簿を開き、その下で HOME へ進める
