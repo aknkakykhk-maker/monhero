@@ -4916,60 +4916,61 @@ function MonsterHeroGame() {
     let sent = 0, failed = 0;
     try {
       // ① バトル(チャレンジ・プロ・極限・種族・モンビー)の記録。難易度ごとに分かれている
-      const keys = await storeList('mh_rank_', false);
+      const jobs = [], keys = await storeList('mh_rank_', false);
       for (const key of (Array.isArray(keys) ? keys : [])) {
-        if (sent + failed >= limit) break;
         const diff = key.slice('mh_rank_'.length);
         if (!diff) continue;
-        const list = await storeGet(key, [], false);
-        const pending = pendingLocalRankingEntries(list);
-        if (pending.length === 0) continue;
-        const done = [];
-        for (const entry of pending) {
-          if (sent + failed >= limit) break;
+        // モンビーの記録は難易度キーが Rhythm-<曲>-<難易度> なので、送り先の関数も分ける
+        const insert = String(diff).startsWith('Rhythm-') ? sbInsertRhythmScore : sbInsertScore;
+        for (const entry of pendingLocalRankingEntries(await storeGet(key, [], false))) {
           const row = rankingRowFromLocalEntry(entry, diff);
           if (!row) continue;
-          try {
-            // モンビーの記録は難易度キーが Rhythm-<曲>-<難易度> なので、送り先の関数も分ける
-            const insert = String(diff).startsWith('Rhythm-') ? sbInsertRhythmScore : sbInsertScore;
+          jobs.push({ id: entry.clearId,
             // 送り直しは insertResentRankingRow を通す。行には遊んだ時刻(created_at)が
             // 入っているので、DBに「いま」を刻ませない=先週の記録が今週の週間へ混ざらない
-            const res = await insertResentRankingRow(insert, row);
-            if (res?.saved === true) { done.push(entry.clearId); sent++; } else { failed++; }
-          } catch (e) {
-            failed++;
-            console.error('[ranking] resend failed:', e && e.message ? e.message : e);
-          }
+            send: () => insertResentRankingRow(insert, row),
+            // 送れたぶんにだけ印を付けて書き戻す。行は消さないし、ほかの項目も触らない
+            // 送っている間に同じ難易度の記録が足されていることがあるので、いまの一覧を読み直して印だけを付ける
+            settle: async () => storeSet(key, markLocalRankingEntriesSent(await storeGet(key, [], false), [entry.clearId]), false) });
         }
-        // 送れたぶんにだけ印を付けて書き戻す。行は消さないし、ほかの項目も触らない
-        // 送っている間に同じ難易度の記録が足されていることがあるので、いまの一覧を読み直して印だけを付ける
-        if (done.length > 0) await storeSet(key, markLocalRankingEntriesSent(await storeGet(key, [], false), done), false);
       }
       // ② モンビーの未送信キュー。こちらは送る行そのものを貯めてある
       const rhythmPending = await storeGet(RHYTHM_RANKING_PENDING_KEY, [], false);
-      if (Array.isArray(rhythmPending) && rhythmPending.length > 0) {
-        const sentIds = new Set();
-        for (const row of rhythmPending) {
-          if (sent + failed >= limit || !row || !row.clear_id) continue;
-          try {
-            const { at, error, created_at: storedCreatedAt, ...columns } = row;
-            // 退避したときの時刻(at)をそのまま created_at として送る。
-            // 付けずに送ると、送り直した瞬間が記録の時刻になってしまう
-            const createdAt = storedCreatedAt || rankingCreatedAtFromLocal(at);
-            const payload = { ...columns, ...(columns.difficulty ? { difficulty: rhythmRankingKeyToV1(columns.difficulty) } : {}), ...(createdAt ? { created_at: createdAt } : {}) };
-            const res = await insertResentRankingRow(sbInsertRhythmScore, payload);
-            if (res?.saved === true) { sentIds.add(row.clear_id); sent++; } else failed++;
-          } catch (e) {
-            failed++;
-            console.error('[rhythm-ranking] resend failed:', e && e.message ? e.message : e);
-          }
-        }
-        if (sentIds.size > 0) {
+      for (const row of (Array.isArray(rhythmPending) ? rhythmPending : [])) {
+        if (!row || !row.clear_id) continue;
+        const { at, error, created_at: storedCreatedAt, ...columns } = row;
+        // 退避したときの時刻(at)をそのまま created_at として送る。
+        // 付けずに送ると、送り直した瞬間が記録の時刻になってしまう
+        const createdAt = storedCreatedAt || rankingCreatedAtFromLocal(at);
+        const payload = { ...columns, ...(columns.difficulty ? { difficulty: rhythmRankingKeyToV1(columns.difficulty) } : {}), ...(createdAt ? { created_at: createdAt } : {}) };
+        jobs.push({ id: row.clear_id, send: () => insertResentRankingRow(sbInsertRhythmScore, payload),
           // 送っている間に、送れなかった次の曲がこの控えへ足されていることがある。いまの控えを読み直し、送れた分だけを外す
-          const latest = await storeGet(RHYTHM_RANKING_PENDING_KEY, [], false);
-          await storeSet(RHYTHM_RANKING_PENDING_KEY, (Array.isArray(latest) ? latest : []).filter(row => !(row && sentIds.has(row.clear_id))), false);
-        }
+          settle: async () => {
+            const latest = await storeGet(RHYTHM_RANKING_PENDING_KEY, [], false);
+            await storeSet(RHYTHM_RANKING_PENDING_KEY, (Array.isArray(latest) ? latest : []).filter(item => !(item && item.clear_id === row.clear_id)), false);
+          } });
       }
+      // ③ 送る。サーバーに断られた事のある記録は、ほかを送り終えてから(RANKING_REFUSED_KEY の説明)
+      const saved = await storeGet(RANKING_REFUSED_KEY, null, false), marks = normalizeRankingRefused(saved);
+      for (const job of orderRankingResendJobs(jobs, marks)) {
+        if (sent + failed >= limit) break;
+        let refused = false;
+        try {
+          const res = await job.send();
+          if (res?.saved === true) { await job.settle(); delete marks[job.id]; sent++; continue; }
+          refused = res?.keptPending === true;
+        } catch (e) {
+          refused = e?.status === 400;
+          console.error('[ranking] resend failed:', e && e.message ? e.message : e);
+        }
+        failed++;
+        if (refused) marks[job.id] = Date.now();
+        if (job.refused) break; // 前に断られた記録がまた通らない。残りは次の回に、古い順で試す
+      }
+      // もう送り直しの相手でなくなった記録の印は外す
+      const alive = new Set(jobs.map(job => job.id));
+      const next = Object.fromEntries(Object.entries(marks).filter(([id]) => alive.has(id)));
+      if (JSON.stringify(next) !== JSON.stringify(saved || {})) await storeSet(RANKING_REFUSED_KEY, next, false);
       if (sent > 0) console.info('[ranking] resent pending scores', { sent, failed });
     } catch (e) {
       console.error('[ranking] resend sweep failed:', e && e.message ? e.message : e);
