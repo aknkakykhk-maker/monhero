@@ -4,8 +4,8 @@ const vm = require('vm'), fs = require('fs'), path = require('path');
 const src = fs.readFileSync(path.join(__dirname, '../../monster-hero/src/parts/11-masu-progression.jsx'), 'utf8');
 const sb = { console, BREEDER_MARKET_ITEMS: [], ALL_PLAYER_MONSTERS: { Test: { id:'Test', distAptitude:['C','C','C','C'], baseHp:10, baseAtk:10, baseDef:10, baseGuts:10 } } };
 vm.createContext(sb);
-vm.runInContext(src + '\nthis.__x={buildMasuOffering,buildMasuReincarnationBatch,totalBondXpForLevel,offeringXpForDiamonds,offeringDiamondsForXp};', sb);
-const { buildMasuOffering: build, buildMasuReincarnationBatch: batch, totalBondXpForLevel: total, offeringXpForDiamonds: xpOf, offeringDiamondsForXp: dOf } = sb.__x;
+vm.runInContext(src + '\nthis.__x={buildMasuOffering,buildMasuReincarnationBatch,totalBondXpForLevel,offeringXpForDiamonds,offeringDiamondsForXp,reincarnateSkillGain,masuRebirthCost};', sb);
+const { buildMasuOffering: build, buildMasuReincarnationBatch: batch, totalBondXpForLevel: total, offeringXpForDiamonds: xpOf, offeringDiamondsForXp: dOf, reincarnateSkillGain: gain, masuRebirthCost: breakCost } = sb.__x;
 let fail = 0;
 const check = (name, ok, detail = '') => { console.log(`${ok ? 'OK' : 'NG'}: ${name}${ok ? '' : ' — ' + detail}`); if (!ok) fail++; };
 const masu = (o = {}) => ({ id:'m1', baseId:'Test', name:'T', bondXp:0, distAptPoints:0, statPoints:{hp:0,atk:0,def:0,guts:0}, distAptBoosts:[0,0,0,0], rebirthCount:0, levelCap:30, ...o });
@@ -27,4 +27,24 @@ check('まとめて転生: 2回でLvが99ずつ下がり、費用は1回ごと�
 const g = batch({ masu:masu({ bondXp:total(250), levelCap:250, rebirthCount:44 }), skillKey:'', gold:1e8, lockedIds:[], count:10 });
 check('まとめて転生: Lvが足りなくなったら、そこまでで止まる', g.ok && g.count === 2 && g.stopReason !== '', JSON.stringify([g.count, g.stopReason]));
 check('まとめて転生: ダイヤが足りなければ実行できない', !batch({ masu:masu({ bondXp:total(250), levelCap:250 }), skillKey:'', gold:10, lockedIds:[], count:1 }).ok);
+// 止まった理由の書き分け(2026-12-26)。指定した額を使い切っただけなのに「ダイヤが足りない」と出ていた
+const psy = { rainbow_psyche:50 };
+const h = build({ masu:masu(), gold:5e7, ownedItems:psy, mode:'diamonds', amount:100, autoBreakthrough:true });
+check('指定した額を使い切ったら、足りないとは書かない', h.ok && h.spent === 100 && h.xpGained === 15 && h.stopMessage === '', JSON.stringify([h.spent, h.stopReason, h.stopMessage]));
+const i1 = build({ masu:masu(), gold:100, ownedItems:psy, mode:'diamonds', amount:100, autoBreakthrough:true });
+check('持っている全額を指定して使い切ったときも同じ', i1.ok && i1.spent === 100 && i1.stopMessage === '', i1.stopMessage);
+const j = build({ masu:masu(), gold:100, ownedItems:psy, mode:'levels', amount:20, autoBreakthrough:true });
+check('頼んだレベルに所持が届かないときは「足りない」と書く', j.stopReason === 'funds' && /ダイヤが足りない/.test(j.stopMessage), j.stopReason);
+const atCap = masu({ bondXp:total(30) });
+const k = build({ masu:atCap, gold:5e7, ownedItems:psy, mode:'diamonds', amount:breakCost(30) - 1, autoBreakthrough:true });
+check('指定額だけが限界突破に届かないときは、指定した額の話として書く', !k.ok && k.stopReason === 'amount' && /指定した/.test(k.reason), JSON.stringify([k.stopReason, k.reason]));
+const l = build({ masu:atCap, gold:breakCost(30) - 1, ownedItems:psy, mode:'diamonds', amount:breakCost(30) - 1, autoBreakthrough:true });
+check('所持そのものが限界突破に届かないときは「足りない」', l.stopReason === 'funds', l.stopReason);
+check('入力が空・0のあいだ、お布施後の所持は今の所持のまま', build({ masu:masu(), gold:12345, ownedItems:{}, mode:'diamonds', amount:0 }).nextGold === 12345);
+// 転生の内訳(固有技のLvと、残る固有技ポイント)が、まとめて転生した結果と同じ
+for (const [lv, n] of [[0, 1], [0, 2], [7, 3], [8, 2]]) {
+  const m = masu({ bondXp:total(400), levelCap:400, rebirthCount:35, uniqueSkillLevels:{ own:lv }, uniqueSkillPoints:0 });
+  const r = batch({ masu:m, skillKey:'own', gold:1e12, lockedIds:[], count:n }), g2 = gain(lv, n);
+  check(`固有技 Lv.${lv} を ${n}回: 画面の内訳と結果が同じ`, r.ok && r.count === n && (r.nextMasu.uniqueSkillLevels.own || 0) === g2.level && r.nextMasu.uniqueSkillPoints === g2.kept, JSON.stringify([r.count, r.nextMasu && r.nextMasu.uniqueSkillLevels, r.nextMasu && r.nextMasu.uniqueSkillPoints, g2]));
+}
 process.exit(fail ? 1 : 0);
