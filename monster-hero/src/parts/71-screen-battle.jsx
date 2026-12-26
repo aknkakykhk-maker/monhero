@@ -98,8 +98,9 @@ const tacticsAimParts = (parts, totalText = '') => {
 //   6字までは1行、12字までは2行、それより長いときは3行に割り、1行の字数でカードの幅(100cqw)を
 //   割った大きさまで字を小さくする(箱の左右の余白4pxと字の丸めのぶん、6px引いてから割る)。cqw が使えない端末では、この指定が捨てられて今までの 11px になる
 // boxHeight を渡すと、その高さに行数ぶん収まる大きさでも頭打ちにする(背の低い画面で技名の欄が縮むため)
-// 「かどみうむの計算」は、ブラウザが「か／どみうむの／計算」と言葉の途中で折って下の行が切れていた(2026-12-26)。「の」の前で2行に折る(縦320の札に10pxで入るのは1行5字まで)
-const handCardNameCut = (name) => /^かどみうむの/.test(String(name || '')) ? ['かどみうむ', String(name).slice(5)] : null;
+// 「かどみうむの計算」は、ブラウザが「か／どみうむの／計算」と言葉の途中で折って下の行が切れていた(2026-12-26 r1226-124)。
+// 「ニコラオの／力」と合わせて、「の」の前で2行に折る(縦320の札に10pxで入るのは1行5字まで)
+const handCardNameCut = (name) => { const m = /^(かどみうむ|ニコラオ)(の.+)$/.exec(String(name || '')); return m ? [m[1], m[2]] : null; };
 const handCardNameText = (name) => { const cut = handCardNameCut(name); return cut ? <span className="whitespace-nowrap">{cut.map((l, k) => <React.Fragment key={k}>{k > 0 && <br/>}{l}</React.Fragment>)}</span> : name; };
 const handCardNameFit = (name, boxHeight) => {
   const n = [...String(name || '')].length || 1;
