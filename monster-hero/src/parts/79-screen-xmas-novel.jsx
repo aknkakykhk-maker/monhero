@@ -3087,24 +3087,36 @@ const xmasNovelLoad = async (script = XMAS_NOVEL_SCRIPT, caseId = xmasNovelCaseI
   try { return xmasNovelNormalize(await storeGet(xmasNovelKeyOf(XMAS_NOVEL_STORAGE_KEY, caseId), null, false), script); }
   catch (e) { return xmasNovelNormalize(null, script); }
 };
-const xmasNovelStore = async (save, script = XMAS_NOVEL_SCRIPT) => {
-  try { await storeSet(xmasNovelKeyOf(XMAS_NOVEL_STORAGE_KEY), xmasNovelNormalize(save, script), false); return true; } catch (e) { return false; }
+// 書く直前に端末の記録を読み、合わせてから書く。書けたら合わせた記録、書けなければ null を返す
+//  sync … { base } この画面が前に読んだ・書いた記録。書けなかった時は進めない(次に書く時、この画面で変えた物として扱う)
+//  ふつうの端末では、読んでから書くまでに待ちをはさまない(閉じた直後に読む画面が、書く前の記録を読まないように)
+const xmasNovelWrite = async (key, sync, value, normalize, merge, pack = (v) => v) => {
+  const at = sync || { base: null }; const before = at.base; const mine = normalize(value);
+  try {
+    let disk = null;
+    if (hasWinStorage()) disk = await storeGet(key, null, false);
+    else { try { const text = window.localStorage.getItem(key); disk = text === null ? null : parseStoredOrStash(key, text); } catch (e) { disk = null; } } // 壊れていた物は退避ずみ。この画面の記録で書き直す
+    const next = normalize(merge(at.base, mine, disk && typeof disk === 'object' && !Array.isArray(disk) ? normalize(disk) : mine)); // 無い・壊れている時は、この画面の記録のまま
+    at.base = mine;
+    if (await storeSet(key, pack(next), false) !== false && !isStorageWriteBlocked()) return next;
+  } catch (e) { /* 下で「書けなかった」にする */ }
+  if (at.base === mine) at.base = before;
+  return null;
 };
+const xmasNovelStore = (save, script = XMAS_NOVEL_SCRIPT, sync = null) => xmasNovelWrite(xmasNovelKeyOf(XMAS_NOVEL_STORAGE_KEY), sync, save, (v) => xmasNovelNormalize(v, script), xmasNovelMergeSave);
 // 周ごとの一発正解(2026-12-01): 新しいキー mh_xmas_novel_runs_v1。形は xmasNovelRunsNormalize。無い・壊れていたら既定値(1周目)
 const xmasNovelRunsLoad = async () => {
   try { const raw = await storeGet(xmasNovelKeyOf(XMAS_NOVEL_RUNS_KEY), null, false); return { runs: xmasNovelRunsNormalize(raw), had: !!(raw && typeof raw === 'object') }; }
   catch (e) { return { runs: xmasNovelRunsNormalize(null), had: false }; }
 };
-const xmasNovelRunsStore = async (runs) => { try { await storeSet(xmasNovelKeyOf(XMAS_NOVEL_RUNS_KEY), xmasNovelRunsNormalize(runs), false); return true; } catch (e) { return false; } };
+const xmasNovelRunsStore = (runs) => xmasNovelWrite(xmasNovelKeyOf(XMAS_NOVEL_RUNS_KEY), null, runs, xmasNovelRunsNormalize, xmasNovelMergeRuns);
 // 分岐の地図の読み直し(r1126-102): 新しいキー mh_xmas_novel_route_v1。形は xmasNovelRouteNormalize
 const xmasNovelRouteLoad = async (script = XMAS_NOVEL_SCRIPT) => {
   try { return xmasNovelRouteNormalize(await storeGet(xmasNovelKeyOf(XMAS_NOVEL_ROUTE_KEY), null, false), script); }
   catch (e) { return xmasNovelRouteNormalize(null, script); }
 };
-const xmasNovelRouteStore = async (route, script = XMAS_NOVEL_SCRIPT) => {
-  // 書くのは軽くした形 v2(読むのは v1・v2 とも)
-  try { await storeSet(xmasNovelKeyOf(XMAS_NOVEL_ROUTE_KEY), xmasNovelRoutePack(xmasNovelRouteNormalize(route, script)), false); return true; } catch (e) { return false; }
-};
+// 書くのは軽くした形 v2(読むのは v1・v2 とも)
+const xmasNovelRouteStore = (route, script = XMAS_NOVEL_SCRIPT, sync = null) => xmasNovelWrite(xmasNovelKeyOf(XMAS_NOVEL_ROUTE_KEY), sync, route, (v) => xmasNovelRouteNormalize(v, script), xmasNovelMergeRoute, xmasNovelRoutePack);
 // 起動画面の物(台帳 r1126-112 追記5「静かな言葉+物で見せる」): 数は出さず、背表紙の赤と鍵の灯りで集めた量を見せる
 //   背表紙 … 見た結末の割合だけ下から赤く染まる(1つでも見たら少しは染まる)。数は「綴じた結末」の中で出す
 const XmasNovelSpine = ({ seen, total }) => {
@@ -3380,7 +3392,11 @@ const XmasNovelScreen = ({ playerName: playerNameProp = '', onClose, script = nu
   const [confirmNew, setConfirmNew] = useState(false);
   const [runs, setRuns] = useState(null); // 周ごとの一発正解(mh_xmas_novel_runs_v1・2026-12-01)
   const runsRef = useRef(null);
-  const putRuns = (next) => { if (!next) return; runsRef.current = next; setRuns(next); void xmasNovelRunsStore(next); };
+  const putRuns = (next) => {
+    if (!next) return;
+    runsRef.current = next; setRuns(next);
+    void xmasNovelRunsStore(next).then((w) => { if (w && runsRef.current === next && !xmasNovelSame(w, next)) { runsRef.current = w; setRuns(w); } });
+  };
   // 絵の場所(台帳 r1129): 上の帯の下から、下の文の枠の名札の上まで。手紙・紙・大きな影・選択肢の枠は、この中に収める(CSS 変数 --nv-art-top / --nv-art-bottom)。
   //  背景だけは帯の後ろに広がる。立ち絵は useXmasNovelPlace が同じ範囲を自分で測って置く
   useEffect(() => {
@@ -3424,6 +3440,7 @@ const XmasNovelScreen = ({ playerName: playerNameProp = '', onClose, script = nu
   const volBtn = (<button type="button" className="mh-nv-btn tool" data-xmas-novel-volume-open onClick={() => setVolOpen(true)} aria-label="音量"><XmasNovelIcon d={XMAS_NOVEL_ICONS.vol} /><span className="lbl">音量</span></button>);
   const volSheet = volOpen ? <XmasNovelVolumeSheet vol={vol} onChange={changeVol} onClose={() => { if (volTimer.current) { clearTimeout(volTimer.current); volTimer.current = null; } void xmasNovelVolumeStore(vol); setVolOpen(false); }} /> : null;
   const saveRef = useRef(null);
+  const syncRef = useRef({ save: { base: null }, route: { base: null }, through: { base: null } }); // この画面が前に読んだ・書いた記録(書く前に端末の記録と合わせるため)
   const [route, setRoute] = useState(null); // 分岐の地図の読み直し(mh_xmas_novel_route_v1・r1126-102)
   const routeRef = useRef(null);
   const lastBgm = useRef(null);
@@ -3473,7 +3490,7 @@ const XmasNovelScreen = ({ playerName: playerNameProp = '', onClose, script = nu
   const [through, setThrough] = useState(null);
   const throughRef = useRef(null); // 読み込む前は null(既定値で上書きしない)
   const throughTimer = useRef(null);
-  const flushThrough = () => { if (!throughTimer.current) return; clearTimeout(throughTimer.current); throughTimer.current = null; void xmasNovelThroughStore(throughRef.current); };
+  const flushThrough = () => { if (!throughTimer.current) return; clearTimeout(throughTimer.current); throughTimer.current = null; void xmasNovelThroughStore(throughRef.current, syncRef.current.through); };
   const markThrough = (id, at) => { // at が無ければ、その結末の続きを消す(最後まで見た)
     if (!throughRef.current) return;
     const list = { ...throughRef.current.at };
@@ -3484,7 +3501,7 @@ const XmasNovelScreen = ({ playerName: playerNameProp = '', onClose, script = nu
   };
   useEffect(() => {
     let alive = true;
-    xmasNovelThroughLoad().then((v) => { if (alive) { throughRef.current = v; setThrough(v); } });
+    xmasNovelThroughLoad().then((v) => { if (alive) { syncRef.current.through.base = v; throughRef.current = v; setThrough(v); } });
     return () => { alive = false; flushThrough(); };
   }, []);
   const [guideOff, setGuideOff] = useState(null); // 案内から外れる選択の確かめ { q, key }
@@ -3507,7 +3524,7 @@ const XmasNovelScreen = ({ playerName: playerNameProp = '', onClose, script = nu
     try { prevBgm.current = typeof Audio_ !== 'undefined' && Audio_.currentBgmKey ? Audio_.currentBgmKey() : null; } catch (e) { prevBgm.current = null; }
     xmasNovelLoad(S).then((s) => {
       if (!alive) return;
-      saveRef.current = s; setSave(s);
+      syncRef.current.save.base = s; saveRef.current = s; setSave(s);
       // 分岐の地図の読み直し(r1126-102): 別のキーから読み、地図より前に通った分かれ道は今の保存から1回だけ作る
       // 周ごとの一発正解: 無ければ今の first を「1周目の記録」として作る(最高は多い方を取るだけなので、何度作っても二重に数えない)
       xmasNovelRunsLoad().then(({ runs: rn, had }) => {
@@ -3520,8 +3537,8 @@ const XmasNovelScreen = ({ playerName: playerNameProp = '', onClose, script = nu
       xmasNovelRouteLoad(S).then((r) => {
         if (!alive) return;
         const seeded = r.seeded === 1 ? r : xmasNovelRouteSeed(S, s, r);
-        routeRef.current = seeded; setRoute(seeded);
-        if (seeded !== r) void xmasNovelRouteStore(seeded, S);
+        syncRef.current.route.base = r; routeRef.current = seeded; setRoute(seeded);
+        if (seeded !== r) void xmasNovelRouteStore(seeded, S, syncRef.current.route);
       });
     });
     xmasNovelBgm('silence'); // 開いた所(題の画面)は曲なしで、柱時計の環境音(r1126-093 追記3)。前: 呪われた騎士の時計仕掛け。歌の入った Kiss からはじまるミステリーをやめ、柱時計の不穏な曲に(r1126-093)
@@ -3530,7 +3547,7 @@ const XmasNovelScreen = ({ playerName: playerNameProp = '', onClose, script = nu
   const putRoute = (next) => {
     if (!next) return;
     routeRef.current = next; setRoute(next);
-    void xmasNovelRouteStore(next, S);
+    void xmasNovelRouteStore(next, S, syncRef.current.route);
   };
   // 地図の「↺ ここから読み直す」: 読み直す前の続きを back に逃がしてから(すでにあれば、一番はじめの続きを残す)、その分かれ道の状態で始める
   const redoFrom = (cur) => {
@@ -3597,19 +3614,27 @@ const XmasNovelScreen = ({ playerName: playerNameProp = '', onClose, script = nu
     return () => clearTimeout(id);
   }, [mode, ambSceneId, ambBg, ambWait, ambHush, ambClock]);
   useEffect(() => () => { xmasNovelSeQuiet = false; xmasNovelSetAmbient('none'); }, []);
+  // 端末へ書く。端末の方にだけあった結末・読んだ印・答えは、この画面にも足す
+  const storeSave = (value) => {
+    void xmasNovelStore(value, S, syncRef.current.save).then((w) => {
+      if (!w || !saveRef.current || replayRef.current) return;
+      const grown = xmasNovelGrowSave(saveRef.current, w);
+      if (grown !== saveRef.current) { saveRef.current = grown; setSave(grown); }
+    });
+  };
   const persist = (next, now = false) => {
     saveRef.current = next; setSave(next);
     if (replayRef.current) return; // 見返しは保存しない
     if (storeTimer.current) clearTimeout(storeTimer.current);
-    if (now) { void xmasNovelStore(next, S); return; }
-    storeTimer.current = setTimeout(() => { void xmasNovelStore(saveRef.current, S); }, 400);
+    if (now) { storeSave(next); return; }
+    storeTimer.current = setTimeout(() => storeSave(saveRef.current), 400);
   };
   // 綴じた結末から見返す(r1126-115 追記23)。見返しの間はメモリの保存が見返しの位置になるので、
   //   始める前に待っている書き込みを済ませ(見返しの位置が端末に書かれないように)、読んでいる途中なら見返す前の保存を取っておく
   //   how === 'branch' … 分かれ道の少し手前から(r1204-043 社長「選択肢の分岐のあたりから」)。道は案内と同じ探し方(xmasNovelGuideReplayPlan)で、
   //   その先はこの結末へ続く選択だけを選べる(案内の光と同じ見せ方・ほかは選べない)。道が見つからない頁は結末だけ
   const replayEnding = (id, fromRead, how) => {
-    if (storeTimer.current) { clearTimeout(storeTimer.current); storeTimer.current = null; void xmasNovelStore(saveRef.current, S); }
+    if (storeTimer.current) { clearTimeout(storeTimer.current); storeTimer.current = null; storeSave(saveRef.current); }
     const base = replayRef.current && replayBaseRef.current ? replayBaseRef.current : saveRef.current; // 見返しの途中から見返す時も、見返す前の保存から
     const keep = fromRead && base && base.cur ? base : null;
     if (replayRef.current && base) { saveRef.current = base; setSave(base); }
@@ -3644,7 +3669,7 @@ const XmasNovelScreen = ({ playerName: playerNameProp = '', onClose, script = nu
   };
   const close = () => {
     flushThrough();
-    if (storeTimer.current) { clearTimeout(storeTimer.current); void xmasNovelStore(saveRef.current, S); }
+    if (storeTimer.current) { clearTimeout(storeTimer.current); storeSave(saveRef.current); }
     // 開く前の曲へゆっくり戻す。開く前に曲が無かった時も、事件簿の曲(エンドの曲など)を鳴らしたままにしない(r1126-115 追記11④)
     try {
       if (typeof Audio_ !== 'undefined') {
