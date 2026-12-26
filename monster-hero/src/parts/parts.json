@@ -713,6 +713,14 @@
       "role": "ビートクエスト合体技のフロリエル。変身後の花束と虹翼を保つ"
     },
     {
+      "file": "39-beat-quest-combo-rig-undine.jsx",
+      "role": "ビートクエスト合体技の水系の共通体（Codex準備4の既存原文）"
+    },
+    {
+      "file": "39-beat-quest-combo-rig-snegurochka.jsx",
+      "role": "ビートクエスト合体技のスネグーラチカの正本座標（Codex準備4から再利用）"
+    },
+    {
       "file": "39-beat-quest-combo-s-d17.jsx",
       "role": "ビートクエストの合体技の場面 d17(ゴースト + スプーキー)。手品の舞台・当たりの輪・薬びんの絵も、この場面だけの物としてここに置く"
     },
