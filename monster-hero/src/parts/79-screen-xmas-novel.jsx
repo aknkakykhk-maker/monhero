@@ -4562,7 +4562,13 @@ const XmasNovelScreen = ({ playerName: playerNameProp = '', onClose, script = nu
                 const chTitle = chapter && !chapter.outside ? xmasNovelChapterTitle(S, chapter, save.read) : '';
                 const showScene = !!(titleOk && scene && scene.title && !(scene.ending || (chapter && chapter.id === 'END') || /^END-/.test(String(scene.next || ''))));
                 if (!(chapter && !chapter.outside)) return null;
-                return <div className="mh-nv-serif mb-3 text-center text-[12px] text-slate-300" data-xmas-novel-where>いまの場所: {`${xmasNovelChapterLabel(chapter)}${chTitle ? `　${chTitle}` : ''}`}{showScene ? `　/　${scene.title}` : ''}</div>;
+                // 章と場面は、それぞれの途中で折らない(縦320で「夕/ごはん」と割れた)。入らない時は場面だけ次の行へ
+                return (
+                  <div className="mh-nv-serif mb-3 flex flex-wrap justify-center gap-x-3 text-center text-[12px] text-slate-300" data-xmas-novel-where>
+                    <span className="whitespace-nowrap">いまの場所: {`${xmasNovelChapterLabel(chapter)}${chTitle ? `　${chTitle}` : ''}`}</span>
+                    {showScene ? <span style={JA_LABEL_STYLE}>{xmasNovelWrap(scene.title)}</span> : null}
+                  </div>
+                );
               })()}
               <div className="space-y-2">
                 {/* 「続きを読む」と「閉じる」が同じに見え、閉じると事件簿をやめるのか分からなかった(総点検 AT-2611E-348)。
@@ -4579,7 +4585,7 @@ const XmasNovelScreen = ({ playerName: playerNameProp = '', onClose, script = nu
                 {typeof XmasNovelFloor === 'function' && xmasNovelFloorOpen(save) && (
                   <button type="button" className="mh-nv-btn wide vol" data-xmas-novel-menu-floor onClick={() => setSheet('floor')}>館の間取り</button>
                 )}
-                <div className="grid grid-cols-2 gap-2">
+                <div className="mh-cbk-two grid grid-cols-2 gap-2">
                   <button type="button" className="mh-nv-btn wide" data-xmas-novel-menu-title onClick={toTitle}>事件簿のタイトルへ</button>
                   <button type="button" className="mh-nv-btn wide" data-xmas-novel-menu-close onClick={close}>事件簿を閉じる</button>
                 </div>

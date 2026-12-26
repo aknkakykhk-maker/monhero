@@ -68,7 +68,8 @@ ${cbk(CASEBOOK_VOL, ':active')}{transform:translateY(3px);box-shadow:inset 0 1px
 .mh-nv-choice-hint:not(#_){opacity:1;color:#cdbf9f}
 .mh-nv-btn.vol:not(#_){min-height:50px;gap:8px;padding-right:12px;font-size:15px;letter-spacing:.06em}
 .mh-nv-btn.vol>.mh-nv-spine{margin-left:auto}
-[data-xmas-novel-menu-title]:not(#_),[data-xmas-novel-menu-close]:not(#_){padding:0 4px 0 14px;font-size:13px;letter-spacing:0;white-space:nowrap}
+.mh-nv-btn.wide:is([data-xmas-novel-menu-title],[data-xmas-novel-menu-close]):not(#_){padding:0 4px 0 14px;font-size:13px;letter-spacing:0;white-space:nowrap}
+@media (max-width:359px){.mh-nv-btn.wide:is([data-xmas-novel-menu-title],[data-xmas-novel-menu-close]):not(#_){padding:0 10px 0 20px}.mh-cbk-two{grid-template-columns:minmax(0,1.22fr) minmax(0,1fr)!important}}
 /* 押してすぐ次へ進む選択肢: 進む先の上に、封ろうの押された札だけを一瞬残す(進むのは待たせない) */
 .mh-cbk-ghost{position:fixed;z-index:2147483000;pointer-events:none;animation:cbk-ghost .3s linear both}
 .mh-cbk-ghost>.mh-nv-choice:not(#_){height:100%;margin:0}
