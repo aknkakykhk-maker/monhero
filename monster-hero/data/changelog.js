@@ -40,6 +40,14 @@
 //                            (公開の印の一覧 RELEASE_FLAGS には登録しない。登録の無い印は、いつも切として扱われる)
 const CHANGELOG = [
   {
+    date: "2026-12-26 18:19", type:'fix', group:'battle', minor:true, status:'new', releaseFlag:'expedition', helpId:'expedition', title:'遠征で、勇者の証片の数が出ていなかったのを直しました',
+    items:[
+      'GODで受け取る時の勇者の証片が、もらえていても画面に出ていませんでした。受け取る前と受け取った後の画面に、数が出ます。',
+      '「おかえり!」の画面で、「ブリーダー経験値」の名前に余計な記号が出ていたのを直しました。',
+      '遠征のヘルプの、「旅の速さ」「受け取り方」などの説明を分かりやすくしました。',
+    ],
+  },
+  {
     date: "2026-12-26 17:10", type:'update', group:'battle', status:'new', releaseFlag:'expedition', helpId:'expedition', title:'遠征の受け取りで、先に自動限界突破するようになりました',
     items:[
       '前は、絆経験値を配った後に1回だけ限界突破し、上限で入らない分はほかのモンスターへ回っていました。',
