@@ -40,6 +40,19 @@
 //                            (公開の印の一覧 RELEASE_FLAGS には登録しない。登録の無い印は、いつも切として扱われる)
 const CHANGELOG = [
   {
+    date: "2026-12-26 18:51", type:'content', group:'rhythm', status:'new',
+    title: 'モンヒロビートに新曲「さよならの前に」を追加しました',
+    image: 'images/song-art/sayonara-no-mae-ni.jpg?v=cf76d4d66bd7',
+    items: [
+      'AAA の「さよならの前に」（2分29秒）を追加しました。静かに始まって、サビまで少しずつ盛り上がっていく歌の曲です。',
+      'EXPERT 以上では、サビに CHAIN SLIDE が流れてきます。',
+      'レベルは EASY Lv.6 ／ NORMAL Lv.8 ／ HARD Lv.11 ／ EXPERT Lv.21 ／ MASTER Lv.26 ／ HELL Lv.37 ／ SINGULARITY Lv.47 です。',
+      'ノーツ数は 137 ／ 177 ／ 231 ／ 348 ／ 387 ／ 389 ／ 389 です。',
+      'この曲はビートP500で買えます。曲選びの「🔒 500P」か、ビートP交換所の「曲」から買えます。',
+    ],
+    assistantNotice: { id:'update_notice_sayonara_no_mae_ni_v1', type:'content' },
+  },
+  {
     date: "2026-12-26 17:55", type:'update', group:'other', status:'new', helpId:'missions',
     title:'日替わり・週替わりのミッションが2つずつに',
     items:[
