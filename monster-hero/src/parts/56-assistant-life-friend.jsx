@@ -1639,7 +1639,7 @@ function AlfMailSheet({ s, inbox, notes, fresh, onClose }) {
     <style>{`
 .alf-mail{display:flex;flex-direction:column;min-height:0;gap:8px;overflow-wrap:anywhere}
 .alf-mail .scroll{min-height:0;overflow-y:auto;overscroll-behavior:contain;display:grid;gap:8px;grid-auto-rows:max-content;padding:2px 2px 4px}
-.alf-mail select,.alf-mail input[type=text]{width:100%;min-width:0;height:44px;padding:0 8px;border-radius:12px;background:#151130;border:1px solid #8c8196;color:white;font-size:16px}
+.alf-mail select,.alf-mail input[type=text]{width:100%;min-width:0;height:44px;padding:0 8px;border-radius:12px;background:#160d13;border:1px solid #a37686;color:#fff;font-size:16px}
 .alf-mail select{font-size:13px}
 .alf-mail .draft,.alf-mail .recipients{min-width:0}
 .alf-mail .draft{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
@@ -1683,7 +1683,7 @@ function AlfMailSheet({ s, inbox, notes, fresh, onClose }) {
           <div className="draft">
           <div className="paper" data-alf-mail-preview><small>届く見本　{edit ? 'この人だけ' : '共通の言葉'}</small>{preview.text || '―'}</div>
           <AlfMailEditor value={field} onChange={update} free={free} recent={recent}/>
-          <p className="alu-n">{free ? '自由文の表示は相手の設定次第。連絡先・本名は入力不可' : '自由文が非表示のため、一言のみ'}</p>
+          <p className="alu-n">{free ? '連絡先・本名は入力不可。表示は相手の設定次第' : '自由文が非表示のため、一言のみ'}</p>
           </div>
           {edit ? <PlateButton thin onClick={() => { const m = new Map(custom); m.delete(edit); setCustom(m); setEdit(null); }}>共通の言葉に戻す</PlateButton> : <div className="recipients">
             {sentNames}

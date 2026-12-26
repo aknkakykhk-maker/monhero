@@ -128,6 +128,7 @@ const routeDb = (db) => async (r) => {
     await tap(page, WRITE); await page.locator(TO).first().waitFor();
     check(`① ${tag}: まだ書いていない10人が選ばれ、合計 500 と出る`, await page.locator(`${TO}:checked`).count() === 10 && /500/.test(await page.locator(SEND).innerText()));
     const c1 = await cut(page); check(`⑦ ${tag}: 書く窓の字が切れない`, !c1.length, c1.join(' / ')); check(`⑦ ${tag}: 「送る」が送らずに押せる`, await pressable(page, SEND));
+    if (w > h) check(`⑦ ${tag}: 注意書きが途中で隠れない`, await page.locator('.alf-mail .draft .alu-n').evaluate(p => p.getBoundingClientRect().bottom <= p.closest('.scroll').getBoundingClientRect().bottom + 1));
     await shot(page, `write-${tag}`);
     for (const bad of ['本名は書けません', 'https://example.com', '09012345678']) { await page.locator(INPUT).fill(bad); check(`① ${tag}: 「${bad}」は送れない`, await page.locator(SEND).isDisabled()); }
     await page.locator('[data-alf-mail-recent]').selectOption('1');
