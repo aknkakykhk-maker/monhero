@@ -1188,6 +1188,10 @@
       "role": "クリスマスのミステリーノベルの「遺された影」(見た死の図鑑・r1126-115 追記34)。起動画面の目次と読む画面の≡から開く。台本の〔死:〕の印(row.death)から1人1行の写真を作る。保存は mh_xmas_novel_v1 を読むだけ、「新」の印だけ新しいキー mh_xmas_novel_deaths_seen_v1"
     },
     {
+      "file": "79-casebook-skin.jsx",
+      "role": "モンヒロ事件簿の見た目「革の本と封ろう」(2026-12-26・r1226-018)。一覧・事件のページ・読む画面・表紙・窓のボタンの色と材料(CASEBOOK_SKIN_CSS / useCasebookSkin)、押した選択肢に残る封ろう casebookSealGhost、下に続く選択肢の印 CasebookMore。見た目だけで、保存・台本には触らない"
+    },
+    {
       "file": "79-casebook.jsx",
       "role": "画面: モンヒロ事件簿(常設・2026-12-22)。事件の一覧 CASEBOOK_CASES と、事件1件のページ(あらすじ・記録・開く)。読む画面は openXmasNovel(caseId で保存が分かれる)。HOME の帯の入口 HomeCasebookEntry もここ。何も保存しない"
     },
