@@ -1229,7 +1229,7 @@ const Audio_ = (() => {
   const bindResumeOnGesture = () => {
     if (resumeOnGestureBound || typeof document === 'undefined') return;
     resumeOnGestureBound = true;
-    const onGesture = () => {
+    const onGesture = (e) => {
       const ctx = audioCtx;
       if (!ctx) return;
       // 表へ戻ったあと、時計が止まっていた/起こせなかった出口は、このタップで作り直す(2026-11-15 r1115-205 社長「ゲームからタスク変えて戻ったら音が消えた」)。
@@ -1237,19 +1237,22 @@ const Audio_ = (() => {
       if (questAudioWait?.current()) { resumeAudioCtxNoWait(); return; }
       if (healOnGesture && !activeRhythmGains.size && enabled && !pageHidden) { healOnGesture = false; rebuildAudioCtx(); return; }
       if (ctx.state === 'running') return;
+      const pressing = !!e && (e.type === 'pointerdown' || e.type === 'touchstart');
       let done = null;
       try { done = ctx.resume(); } catch (e) {}
       let once = false;
       const after = () => {
         if (once) return; once = true;
         ctxTimeMark = null;
-        // タップで起こしても動かない(iOS の interrupted のまま・resume が返ってこない)ときは、作り直す。演奏中の曲があるときは作り直さない(譜面とずれる)
-        if (!questAudioWait?.current() && audioCtx === ctx && ctx.state !== 'running' && ctx.state !== 'closed' && !activeRhythmGains.size && enabled && !pageHidden) { rebuildAudioCtx(); return; }
+        // タップで起こしても動かない(iOS の interrupted のまま・resume が返ってこない)ときは、作り直す。演奏中の曲があるときは作り直さない(譜面とずれる)。
+        // 指を置いただけの合図では作り直さない(iPhone は指を離すまで音を許さないことがある。押している間に作り直すと、出口がまた閉じた所からになる)
+        if (!pressing && !questAudioWait?.current() && audioCtx === ctx && ctx.state !== 'running' && ctx.state !== 'closed' && !activeRhythmGains.size && enabled && !pageHidden) { rebuildAudioCtx(); return; }
         if (audioCtx && audioCtx.state === 'running' && enabled && !pageHidden && currentKey && !bgmSource && !jingleSource && !previewSource) playBGM(currentKey);
       };
       if (done && done.then) { done.then(after, after); setTimeout(after, 800); } else setTimeout(after, 0);
     };
-    ['pointerdown', 'touchstart', 'click', 'keydown'].forEach(type => {
+    // 指を離した合図(pointerup・touchend)でも起こす。ボタンでない所(扉の絵の上など)を押した時、iPhone では click が来ないことがある(2026-12-26)
+    ['pointerdown', 'touchstart', 'pointerup', 'touchend', 'click', 'keydown'].forEach(type => {
       try { document.addEventListener(type, onGesture, { capture: true, passive: true }); } catch (e) { document.addEventListener(type, onGesture, true); }
     });
   };
@@ -1504,7 +1507,8 @@ const Audio_ = (() => {
   };
   const startBgmLong = async (key, track, entry, request) => {
     const ctx = getAudioCtx();
-    const stale = () => !ctx || ctx !== getAudioCtx() || request !== bgmRequest || key !== currentKey || !enabled || bgmVolumePct <= 0 || pageHidden || jingleSource || previewSource;
+    const unwanted = () => !ctx || ctx !== getAudioCtx() || key !== currentKey || !enabled || bgmVolumePct <= 0 || pageHidden || jingleSource || previewSource;
+    const stale = () => request !== bgmRequest || unwanted();
     if (stale() || (bgmSource && bgmSourceKey === key)) return;
     let long = null;
     const primed = primedLong && primedLong.entry === entry && primedLong.ctx === ctx ? primedLong : null;
@@ -1536,7 +1540,14 @@ const Audio_ = (() => {
     const headSkip = once ? 0 : headSkipOf(track); // 頭の無音を飛ばす曲(裏で流す時だけ)
     // __mhTestLongBgmFromSec … 検査(tools/audio/long-bgm-chunk-check.js)だけが置く。曲の途中から流して、輪の継ぎ目を待たずに測る
     const fromSec = typeof window !== 'undefined' && Number.isFinite(Number(window.__mhTestLongBgmFromSec)) ? Math.max(0, Math.min(long.duration - 0.5, Number(window.__mhTestLongBgmFromSec))) : headSkip;
-    if (fromSec > 0) { try { await long.ready(fromSec); } catch (e) {} if (stale() || bgmSource !== holder) { if (bgmSource !== holder) long.release(); return; } }
+    if (fromSec > 0) {
+      try { await long.ready(fromSec); } catch (e) {}
+      // ここでは頼みの番号(request)を見ない。待つ間に同じ曲をもう1度頼まれると、そちらは「もう鳴っている」と見て降りるので、
+      // こちらも番号で降りると、鳴っていないのに bgmSource だけが残り、同じ曲を何度頼んでも無音になる(2026-12-26 社長「タイトルの音が最初は出なくて」)。
+      // 止められた・別の曲へ替わった時は bgmSource が替わっている。鳴らさずに終わる時は、必ず bgmSource を空ける
+      if (bgmSource !== holder) { long.release(); return; }
+      if (unwanted()) { stopOthers(); return; }
+    }
     const t0 = long.playFrom(fromSec, bgmGain, () => { const f = holder.onended; if (f) f(); }, { loop: once ? false : track.loop !== false, loopFrom: headSkip });
     if (t0 === false) { stopOthers(); return; }
     if (ctx.state !== 'running') resumeAudioCtxNoWait();
