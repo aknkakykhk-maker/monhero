@@ -27,7 +27,7 @@ const beatQuestTrialForm = () => BEAT_QUEST_TRIAL === true && globalThis.__mhBea
 // 体験版で出す武器の種類か(3体のだれかが使える種類だけ。全部入りでは全部)
 const beatQuestTrialFormOk = (form) => !beatQuestTrialForm() || typeof beatQuestArmCan !== 'function' || BEAT_QUEST_TRIAL_TEAM.some((sp) => beatQuestArmCan(sp, form));
 // 体験版の終わりの文(地図・入口・ヘルプ・更新履歴で同じ文にそろえる)
-const BEAT_QUEST_TRIAL_END = Object.freeze({ title: '第1章クリア！', text: '体験版はここまでです。続きは本番の版で。', carry: '本番の版が始まると、装備・素材などの持ち物、共通経験値、見つけた合体技はそのまま使えます。モンスターのLvと物語は、最初からになります。' });
+const BEAT_QUEST_TRIAL_END = Object.freeze({ title: '第1章クリア！', text: '体験版はここまでです。続きは正式版で遊べます。', carry: '正式版へ引き継ぐ物：装備・素材などの持ち物、共通経験値、見つけた合体技。最初からになる物：モンスターのLv・アビリティ・名前・色、物語。' });
 // 題字のロゴ(英字「BeatQuest」・社長の元絵を余白を切って 800 幅に整えた物・r1213-001 追記34)。使う所: モード選びの帯・入口の画面の上の題・物語の始まりの題字
 const BEAT_QUEST_LOGO_ART = 'images/ui/beat-quest-logo.webp';
 
@@ -241,6 +241,7 @@ const beatQuestNormalizeParty = (raw) => {
   // 経験値のしまい場所(並びを替えても育てた分は残る)。種族の名前か「m:元の id」
   const bank = {};
   if (raw && raw.bank && typeof raw.bank === 'object') for (const [k, x] of Object.entries(raw.bank)) { const v = Number(x); if (beatQuestKeyOk(k) && Number.isFinite(v) && v > 0) bank[k] = Math.floor(v); }
+  members.forEach((m) => { m.exp = Math.max(m.exp, bank[beatQuestMemberKey(m)] || 0); }); // 経験値は減らない。隊員の側が欠けていても、しまい場所の分から続ける
   // 付けた技(ターン制・②。2026-12-11 に足した項目。無い・壊れている子は自動で選ぶ)。しまい場所ごとに技の id の文字だけを4つまで覚える
   //   武器のわざの id(wq:武器の uid:枠・段3)は武器の uid が長いと24字を超えるので、その形だけは長くても残す
   const techs = {};

@@ -359,7 +359,8 @@ const MarketCostumePreview = ({ item }) => {
 // ribbon … 札の上のふちに横1行で出す帯(2026-11-06 レジェンドブリーダー優待パス「優待パス還元」)。
 // noteSlot … 品名の下に3行ぶん(帯・いつもの交換・優待の交換)の段(高さ固定)を取る。同じ一覧の札にはそろえて渡す(段の無い札だけ低くならないように)。note はその中身
 const MarketProductCard = ({ item, owned=false, comingSoon=false, comingSoonLabel='近日追加', detail=null, middle=null, onDetail, onZoom, onBuy, canBuy=false, disabled=false, dataAttrs=null, previewIcon=null, ribbon=null, noteSlot=false, note=null, row=false, onCard=null, rowNote=null }) => {
-  const usesGold=item.type==='disc'||item.type==='assist'||item.type==='item';
+  // 値札の絵と読み上げ名は、確認の窓と同じ決め方にする(2026-12-26。着替えだけ値札がブリーダーPの絵になっていた)
+  const usesGold=marketCurrencyOf(item)==='diamond';
   const usesPsyche=item.currency==='psyche';
   const usesHeroProof=item.currency==='heroProof';
   const usesHeroProofShard=item.currency==='heroProofShard';
@@ -381,7 +382,7 @@ const MarketProductCard = ({ item, owned=false, comingSoon=false, comingSoonLabe
         {rowNote&&<div className="text-[10px] font-black text-slate-400">{rowNote}</div>}
         {comingSoon?<div data-market-coming-soon-label className="max-w-full rounded-lg bg-slate-800/60 px-1.5 py-0.5 text-[10px] font-black leading-tight text-slate-400" style={{wordBreak:'keep-all',overflowWrap:'anywhere'}}>{marketLabelNodes(comingSoonLabel)}</div>
           :owned?<div className="whitespace-nowrap rounded-full bg-emerald-950/50 px-2 py-0.5 text-[10px] font-black text-emerald-400">所持済み</div>
-          :<button onClick={(e)=>{ stop(e); onBuy&&onBuy(); }} disabled={disabled||!canBuy} aria-label={`${item.name}${disabled?'（デバッグのため購入不可）':`を${priceLabel}で${usesHeroProof||usesHeroProofShard||usesBeatPoint||usesCardPoint?'交換':'購入'}`}`}
+          :<button onClick={(e)=>{ stop(e); onBuy&&onBuy(); }} disabled={disabled||!canBuy} aria-label={`${item.name}${disabled?'（デバッグのため購入不可）':`を${priceLabel}で${MARKET_CURRENCY_META[marketCurrencyOf(item)].verb}`}`}
             style={lacking?{color:'#f87171',opacity:1}:undefined}
             className={`mh-button flex min-h-[44px] max-w-full items-center gap-1 whitespace-nowrap rounded-xl px-2.5 text-[12px] font-black max-[359px]:px-1.5 max-[359px]:text-[11px] ${lacking?'bg-slate-800':disabled||!canBuy?'bg-slate-800 text-slate-500':'bg-amber-500 text-black mh-market-buybtn'}`}>{homeRefreshOn()&&marketPriceHasMark(item)?<MarketPrice item={item}/>:usesCardPoint?<><span aria-hidden="true">🃏</span><span>{item.cost.toLocaleString()}</span></>:usesBeatPoint?<><span aria-hidden="true">🎟️</span><span>{item.cost.toLocaleString()}</span></>:usesHeroProofShard?<><span aria-hidden="true">🎖️</span><span className="text-[10px]">証片 ×{item.cost.toLocaleString()}</span></>:usesHeroProof?<><span aria-hidden="true">🏅</span><span className="text-[10px]">勇者の証 ×{item.cost.toLocaleString()}</span></>:usesPsyche?<><span aria-hidden="true">🌈</span><span>{item.cost.toLocaleString()}</span></>:<>{usesGold?<Gem size={11} className="shrink-0"/>:<Coins size={11} className="shrink-0"/>}<span>{item.cost.toLocaleString()}</span></>}</button>}
       </div>
@@ -422,7 +423,7 @@ const MarketProductCard = ({ item, owned=false, comingSoon=false, comingSoonLabe
 const MARKET_CURRENCY_META = Object.freeze({
   diamond:        Object.freeze({ have:'所持ダイヤ', label:'ダイヤ',       emoji:'💎', verb:'購入', format:n=>`${n}ダイヤ`,         text:'text-cyan-200',    bar:'text-cyan-100 border-cyan-500/30 bg-cyan-950/30',          border:'border-amber-400/70',   button:'bg-amber-500 text-black',   max:'bg-amber-700', mark:'gem' }),
   breederPoint:   Object.freeze({ have:'所持ブリーダーP', label:'ブリーダーP', emoji:'🪙', verb:'購入', format:n=>`${n}ブリーダーP`,     text:'text-amber-200',   bar:'text-amber-100 border-amber-500/30 bg-amber-950/30',       border:'border-amber-400/70',   button:'bg-amber-500 text-black',   max:'bg-amber-700' }),
-  psyche:         Object.freeze({ have:'虹のプシュケー', label:'虹のプシュケー', emoji:'🌈', verb:'購入', format:n=>`${n}プシュケー`,   text:'text-fuchsia-200', bar:'text-fuchsia-200 border-fuchsia-500/30 bg-fuchsia-950/30', border:'border-fuchsia-400/70', button:'bg-fuchsia-600 text-white', max:'bg-fuchsia-800', mark:'psyche' }),
+  psyche:         Object.freeze({ have:'虹のプシュケー', label:'虹のプシュケー', emoji:'🌈', verb:'交換', format:n=>`${n}プシュケー`,   text:'text-fuchsia-200', bar:'text-fuchsia-200 border-fuchsia-500/30 bg-fuchsia-950/30', border:'border-fuchsia-400/70', button:'bg-fuchsia-600 text-white', max:'bg-fuchsia-800', mark:'psyche' }),
   heroProofShard: Object.freeze({ have:'勇者の証片', label:'勇者の証片',   emoji:'🎖️', verb:'交換', format:n=>`勇者の証片${n}個`,   text:'text-amber-100',   bar:'text-amber-100 border-amber-400/30 bg-amber-950/30',       border:'border-amber-400/70',   button:'bg-amber-500 text-black',   max:'bg-amber-700', mark:'shard' }),
   heroProof:      Object.freeze({ have:'勇者の証', label:'勇者の証',     emoji:'🏅', verb:'交換', format:n=>`勇者の証${n}個`,     text:'text-amber-200',   bar:'text-amber-200 border-amber-400/30 bg-amber-950/30',       border:'border-amber-400/70',   button:'bg-amber-500 text-black',   max:'bg-amber-700', mark:'medal' }),
   beatPoint:      Object.freeze({ have:'所持ビートP', label:'ビートP',      emoji:'🎟️', verb:'交換', format:n=>`${n}ビートP`,        text:'text-violet-200',  bar:'text-violet-100 border-violet-500/30 bg-violet-950/30',    border:'border-violet-400/70',  button:'bg-violet-500 text-white',  max:'bg-violet-800', mark:'beat' }),
@@ -602,26 +603,29 @@ const MarketPurchaseSheet = ({ item, balance, stackable=false, countUnit='個', 
   // maxCount … 持てる数の上限までの残り(渡さなければ上限なし)。上限を超えて選べると、選んだ数と買えた数が食い違う
   const maxQuantity=stackable?Math.min(affordable, Math.max(0, maxCount)):Math.min(1, affordable);
   const count=stackable?Math.min(Math.max(1, Math.floor(Number(quantity)||1)), Math.max(1, maxQuantity)):1;
-  const total=unitCost*count;
   const canConfirm=maxQuantity>0&&!pending;
+  const countGuard=useCountGuard();
+  // 見積もりに出す数。欄が空・0 のあいだは0個として出す(1個ぶんの合計を見せない。社長 r1226-028)
+  const quoted=stackable&&countGuard.short?0:count;
+  const total=unitCost*quoted;
   return <MarketModal label={`${item.name}の${meta.verb}`} border={meta.border} onClose={pending?null:onCancel}>
     <MarketModalHead item={item} accent={meta.text}/>
     <MarketCostumePreview item={item}/>
     <div className="mt-3 rounded-2xl bg-slate-900 p-3 text-center"><span className="block text-[10px] font-bold text-slate-400">{meta.have}</span><strong className={`mt-1 block text-xl font-black font-mono ${meta.text}`}>{homeRefreshOn()&&meta.mark?<GameMark id={meta.mark} size={20} className="inline align-[-3px]"/>:meta.emoji} {safeBalance.toLocaleString()}</strong></div>
     {stackable&&<>
-      <div className="mt-3 text-center text-[11px] font-black text-slate-300">{meta.verb}する数</div>
-      <QuantityStepper value={count} max={maxQuantity} unit={countUnit} maxClass={meta.max} onChange={(next)=>onQuantity&&onQuantity(next)}/>
+      <div data-market-count-label className={`mt-3 text-center text-[11px] font-black ${countGuard.note?'text-red-300':'text-slate-300'}`} role={countGuard.note?'alert':undefined}>{countGuard.note?`1${countUnit}以上を入れてください`:`${meta.verb}する数`}</div>
+      <QuantityStepper value={count} max={maxQuantity} unit={countUnit} maxClass={meta.max} onShort={countGuard.onShort} onChange={(next)=>onQuantity&&onQuantity(next)}/>
     </>}
     <div className="mt-3 space-y-1.5 rounded-2xl border border-white/10 bg-black/30 p-3 text-[12px] font-black">
-      {stackable&&<div className="flex justify-between"><span className="text-slate-400">単価</span><span>1{countUnit} = {meta.format(unitCost.toLocaleString())}</span></div>}
-      {grantAmount>0&&<div className="flex justify-between"><span className="text-slate-400">受け取り</span><span>{(grantAmount*count).toLocaleString()}{grantUnit}</span></div>}
+      {stackable&&<div data-market-order className="flex justify-between gap-2"><span className="shrink-0 text-slate-400">数と単価</span><span className="text-right">{quoted.toLocaleString()}{countUnit} × {meta.format(unitCost.toLocaleString())}</span></div>}
+      {grantAmount>0&&<div className="flex justify-between"><span className="text-slate-400">受け取り</span><span>{(grantAmount*quoted).toLocaleString()}{grantUnit}</span></div>}
       <div className="flex justify-between text-base"><span className="text-slate-300">合計</span><span className={meta.text}>{meta.format(total.toLocaleString())}</span></div>
       <div className="flex justify-between"><span className="text-slate-400">{meta.verb}後</span><span className={meta.text}>残り{meta.format(Math.max(0, safeBalance-total).toLocaleString())}</span></div>
     </div>
     {maxQuantity<=0&&<p className="mt-2 text-center text-[12px] font-black text-red-300">{meta.label}が足りません</p>}
     {error&&<p className="mt-2 text-center text-[11px] font-black text-red-300">{error}</p>}
     <div className="mt-3 grid grid-cols-1 gap-2">
-      <button type="button" disabled={!canConfirm} onClick={()=>onConfirm&&onConfirm(count)} className={`mh-button mh-button-primary min-h-[52px] rounded-2xl font-black active:scale-[.98] disabled:bg-slate-800 disabled:text-slate-500 ${meta.button}`}>{meta.verb}する</button>
+      <button type="button" disabled={!canConfirm} {...countGuard.press} onClick={countGuard.guard(()=>onConfirm&&onConfirm(count))} className={`mh-button mh-button-primary min-h-[52px] rounded-2xl font-black active:scale-[.98] disabled:bg-slate-800 disabled:text-slate-500 ${meta.button}`}>{meta.verb}する</button>
       <MarketModalClose onClick={onCancel} label="キャンセル" disabled={pending}/>
     </div>
   </MarketModal>;
@@ -1057,9 +1061,9 @@ const helpDataRows = (id) => {
       return marketItems.filter(item => skipIds.has(item.id))
         .map(item => [item.name, `${DIFFICULTY_SETTINGS[item.skipDifficulty]?.label || item.skipDifficulty} で使える ／ マーケット ${item.cost.toLocaleString()}ダイヤ`]);
     case 'items':
-      // マーケットで売らないアイテム(虹のプシュケー)は値段の代わりに入手方法を出す
+      // マーケットで売らないアイテム(虹のプシュケー)は値段の代わりに入手方法を出す。値段の単位は売り場と同じく currency で決める
       return marketItems.filter(item => item.type === 'item' && !skipIds.has(item.id))
-        .map(item => [item.name, `${item.shop === false ? 'マーケットでは買えない' : `${item.cost.toLocaleString()}ダイヤ`} ／ ${item.desc || ''}`]);
+        .map(item => [item.name, `${item.shop === false ? 'マーケットでは買えない' : item.currency === 'psyche' ? `虹のプシュケー${item.cost.toLocaleString()}個` : `${item.cost.toLocaleString()}ダイヤ`} ／ ${item.desc || ''}`]);
     // クリアでもらえる虹のプシュケー。難易度と個数は実データからそのまま作る
     case 'psycheRewards':
       return Object.entries(DIFFICULTY_SETTINGS)

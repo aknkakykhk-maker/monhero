@@ -25,7 +25,7 @@ const Q = vm.runInNewContext([
     'tacticsHateNum', 'tacticsHateProfile', 'tacticsHateGainLevel', 'tacticsHateStartOf', 'tacticsHateWeightMult',
   ]),
   part('39-beat-quest-starter').split('// ── 相棒を選ぶ画面')[0], part('39-beat-quest'),
-  part('39-beat-quest-song-beats'), part('39-beat-quest-song-chart'), part('39-beat-quest-turn'), part('39-beat-quest-song-pick'), part('39-beat-quest-weapon'), part('39-beat-quest-arm'), defs(part('39-beat-quest-arm-gift'), ['BEAT_QUEST_ARM_GIFTS', 'beatQuestArmGiftsOf']), part('39-beat-quest-force'), part('39-beat-quest-foe-set'), part('39-beat-quest-farm'), part('39-beat-quest-arm-can'), part('39-beat-quest-auto'), part('39-beat-quest-rush'), part('39-beat-quest-ex'), part('39-beat-quest-talent'), part('39-beat-quest-combo'), part('39-beat-gear-common'),
+  part('39-beat-quest-song-beats'), part('39-beat-quest-song-chart'), part('39-beat-quest-turn'), part('39-beat-quest-song-pick'), part('39-beat-quest-weapon'), part('39-beat-quest-arm'), defs(part('39-beat-quest-arm-gift'), ['BEAT_QUEST_ARM_GIFTS', 'beatQuestArmGiftId', 'beatQuestArmGiftsOf', 'beatQuestArmGiftLeft', 'beatQuestArmGiftSpOf', 'beatQuestArmGiftGive']), part('39-beat-quest-force'), part('39-beat-quest-foe-set'), part('39-beat-quest-farm'), part('39-beat-quest-arm-can'), part('39-beat-quest-auto'), part('39-beat-quest-rush'), part('39-beat-quest-ex'), part('39-beat-quest-talent'), part('39-beat-quest-combo'), part('39-beat-gear-common'),
   defs(part('80-screen-rhythm-quest'), [
     'BEAT_QUEST_STORY_FOES', 'BEAT_QUEST_STORY_BALANCE', 'beatQuestStoryBossBaseOf', 'beatQuestStoryBossOf', 'BEAT_QUEST_TIER_DIFF', 'BEAT_QUEST_RANK_MUL', 'beatQuestRankScore',
     'beatQuestNoGear', 'beatQuestEquipOf', 'BEAT_QUEST_TRAIN_SPOTS', 'beatQuestTrainPlan',
@@ -36,8 +36,8 @@ const Q = vm.runInNewContext([
     'beatQuestWeaponPlusMax, beatQuestSubSlots, beatQuestWeaponState, beatQuestEquipOf, beatQuestMemberWeaponTechs, beatQuestWeaponFx, ' +
     'beatGearNormalize, beatGearNormalizeLoadout, beatGearSlotOf, beatQuestOwnTechs, beatQuestLoadout, beatQuestStoryBossOf, beatQuestRng, ' +
     'beatQuestTypeOf, beatQuestAimWeights, beatQuestGearAtkMul, beatQuestSupportOf, beatQuestTechById, beatQuestTechCost, beatQuestPickTechFor, ' +
-    'beatQuestGearPerf, beatQuestPerfOf, beatQuestRunStart, beatQuestTurnNow, beatQuestTurnApply, beatQuestRunSettle, beatQuestRunNext, ' +
-    'beatQuestRunPlan, BEAT_QUEST_STORY_MINIONS, beatQuestStoryMinionPool, beatQuestTechChart, beatQuestTechSong, beatQuestTechRank, beatQuestTechDan, beatQuestDanStory, beatQuestDanCap, beatQuestDanShift, BEAT_QUEST_DAN_CAP, BEAT_QUEST_RANK_DAN, BEAT_QUEST_ARM_GIFTS, beatQuestForceOf, beatQuestForceSum, beatQuestForceTeam, beatQuestForceNeed, BEAT_QUEST_SONG_POOL, beatQuestFoeTechNow, BEAT_QUEST_ARM_ROLES, beatQuestFoeStats, beatQuestTurnStart, beatQuestBossTimed, beatQuestAdventurePower, beatQuestFightExp, beatQuestGuardActs, beatQuestWeaponDropRoll, ' +
+    'beatQuestGearPerf, beatQuestPerfOf, beatQuestRunStart, beatQuestTurnNow, beatQuestTurnApply, beatQuestHurtOf, beatQuestRunSettle, beatQuestRunNext, ' +
+    'beatQuestRunPlan, BEAT_QUEST_STORY_MINIONS, beatQuestStoryMinionPool, beatQuestTechChart, beatQuestTechSong, beatQuestTechRank, beatQuestTechDan, beatQuestDanStory, beatQuestDanCap, beatQuestDanShift, BEAT_QUEST_DAN_CAP, BEAT_QUEST_RANK_DAN, BEAT_QUEST_ARM_GIFTS, beatQuestArmGiftsOf, beatQuestArmGiftLeft, beatQuestArmGiftGive, beatQuestArmSlotsAt, beatQuestForceGot, beatQuestForceOf, beatQuestForceSum, beatQuestForceTeam, beatQuestForceNeed, BEAT_QUEST_SONG_POOL, beatQuestFoeTechNow, BEAT_QUEST_ARM_ROLES, beatQuestFoeStats, beatQuestTurnStart, beatQuestBossTimed, beatQuestAdventurePower, beatQuestFightExp, beatQuestGuardActs, beatQuestWeaponDropRoll, ' +
     'BEAT_QUEST_TRAIN_SPOTS, beatQuestTrainPlan, beatQuestTrainLevels, beatQuestTrainLord, beatQuestAdventureRewardLv, beatQuestLevelOf, beatQuestTrainBiasDrop, beatQuestTrainDropGroups, beatQuestRunReward, beatQuestRunDropDone, beatQuestRunDropGuard, beatQuestWeaponDropOf, beatQuestCorridorChapter, beatQuestCorridorTierCap, beatQuestRankDropLo, beatQuestRankDropHi, beatQuestWeaponsAddFromLog, beatQuestRankScore })',
 ].join('\n;\n'), { console, ALL_PLAYER_MONSTERS: require('../masmon-battle/load.js').load().data.ALL_PLAYER_MONSTERS });
 
@@ -150,7 +150,7 @@ const fight = ({ party, equip: initial }, { boss, difficulty = 2, seed, mean, st
     st.run = { step: 0, foes, exp: 0, bossDealt: 0, ended: false, gained: 0, seed, train: train.id, ch, ...(trainLv === null ? {} : { trainLv, trainFocus: '' }) };
   } else {
     st = Q.beatQuestRunStart({ party, boss, tier: difficulty, seed, equip, progression: !!story });
-    if (story) st.run.story = story;
+    if (story) Object.assign(st.run, { story, firstClear: true }); // 初めて挑む時の形で測る
   }
   const per = [], support = {}, last = new Set();
   let n = 0, turns = 0, after = 0, afterSupport = 0, reached = false;

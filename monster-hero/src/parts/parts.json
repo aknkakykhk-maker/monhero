@@ -516,6 +516,10 @@
       "role": "ビートクエストの総合力(r1223-895)。1体の数字 beatQuestForceOf・推奨 beatQuestForceNeed・譜面の段の決め手 beatQuestDanStory(39-beat-quest-song-chart.jsx の beatQuestTechDan が使う)。武器の足し分の表 BEAT_QUEST_FORCE。保存しない"
     },
     {
+      "file": "39-beat-quest-force-ui.jsx",
+      "role": "ビートクエストの総合力の見せ方(r1223-922・923): 装備の画面の「総合力」「チーム総合力」 BeatQuestForceCells・見比べ表の行 beatQuestForceDiffRows・変わった時の知らせ BeatQuestForceBand・戦いの後 BeatQuestForceRise。計算は 39-beat-quest-force.jsx。保存しない"
+    },
+    {
       "file": "39-beat-quest-foe-set.jsx",
       "role": "ビートクエストの敵の技の幅(r1223-896・901・907)。第1章のボスのふだんの技と決め技の表 BEAT_QUEST_STORY_FOE_SET・手下と修行の主の選び方 beatQuestFoeSet・番ごとの選び方 beatQuestFoeSetPick。39-beat-quest-turn.jsx の beatQuestTurnStart に章を渡した時だけ使う"
     },
@@ -929,6 +933,10 @@
       "role": "遠征の画面(力だめしの案内・出発・受け取り・絆を分ける・演出・旅の記録・力だめしの帯)。印 EXPEDITION_RELEASE が切の間は開かない"
     },
     {
+      "file": "45-expedition-team.jsx",
+      "role": "遠征だけの編成(勇者モン・距離・難易度・供モン)の計算と、組み直す画面。保存 mh_expedition_team_v1。まだ変えていない間は AUTO設定の編成で動く"
+    },
+    {
       "file": "50-error-boundary.jsx",
       "role": "画面のエラー境界 MhErrorBoundary と、デバッグ用にわざと例外を投げる部品"
     },
@@ -951,6 +959,10 @@
     {
       "file": "52-mission-daily-line.jsx",
       "role": "ミッション: 助手の1日1行の案内(中継役 mission-daily-line・決まった台詞・mh_mission_daily_line_v1)"
+    },
+    {
+      "file": "52-mission-go.jsx",
+      "role": "ミッション: その遊びの画面へ飛ぶ行き先の表(MISSION_GO_WAYS)と「行く ▶」のボタン。開き方は 60-app.jsx の goFromMission"
     },
     {
       "file": "52-screen-missions.jsx",

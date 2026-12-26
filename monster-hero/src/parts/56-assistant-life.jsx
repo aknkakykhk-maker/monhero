@@ -576,9 +576,10 @@ const assistantLifeNudge = async (kind, value, now = Date.now()) => {
   return true;
 };
 // 遊んだとき(ビート・バトル・カード・おしゃべり・助手どうし)。段が上がったら tierUp を返す
-const assistantLifeAddPlay = async (kind, now = Date.now()) => {
+// touch … ミッションの「助手とふれあう」に数えるか。勝手に始まった助手どうしの会話は false(見終えた時に 56-assistant-peer.jsx の finish が数える。r1223-986)
+const assistantLifeAddPlay = async (kind, now = Date.now(), { touch = true } = {}) => {
   // ミッションの「助手とふれあう」(2026-11-08)。おしゃべり・助手どうしを見守る・誘う・道具を贈る(ビート・バトル・カードは数えない)
-  if ((kind === 'chat' || kind === 'peer') && typeof missionNotify === 'function') missionNotify('assistantTouch');
+  if (touch && (kind === 'chat' || kind === 'peer') && typeof missionNotify === 'function') missionNotify('assistantTouch');
   if (!assistantLifeEnabled()) return { gained: 0 };
   await ASSISTANT_LIFE_STORE.load();
   const r = assistantLifeAddPlayState(ASSISTANT_LIFE_STORE.state.play, kind, assistantLifeDayKey(now));
@@ -976,6 +977,8 @@ const assistantLifeWatch = async (group, now = Date.now()) => {
 
 // ---------- 画面「助手たちの今」・HOME の帯(段階2) ----------
 const assistantLifeOpenScreen = () => { if (assistantLifeEnabled()) ASSISTANT_LIFE_STORE.set({ open: true }); };
+// タブを決めて開く('house' 家・'visit' フレンドの家 など)。openTab は画面の中だけの値で保存しない
+const assistantLifeOpenTab = (tab) => { if (assistantLifeEnabled()) ASSISTANT_LIFE_STORE.set({ open: true, openTab: tab }); };
 const assistantLifeCloseScreen = () => ASSISTANT_LIFE_STORE.set({ open: false });
 // 助手ライフを開いて、町の地図のその場所の窓(助手を選んだ状態)を出す。mapFocus は画面の中だけの値で保存しない
 //   (2026-11-12 社長「モンバトに助手いるけどなにもないよ?」「タップ押しても何も起きない」。「いま行くと得」のモンヒロバトルの行が

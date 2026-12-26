@@ -269,7 +269,7 @@ const xmasCastFaceOf = (c) => {
   if (!c) return '';
   if (!c.santa) return c.face || '';
   const dir = typeof STORY_OUTFIT_DIRS !== 'undefined' && STORY_OUTFIT_DIRS && STORY_OUTFIT_DIRS.santa;
-  return dir ? `${dir}/face/${c.id}_normal.PNG` : '';
+  return dir ? (typeof assistantArtFile==='function'?assistantArtFile(`${dir}/face/${c.id}_normal.PNG`):`${dir}/face/${c.id}_normal.PNG`) : '';
 };
 // いなくなる人(第3案・社長 2026-11-26)。at = いなくなる話 / found = 見つかる話 / box = プレゼントの箱も空になるか(もちまるは空にならない)
 const XMAS_STORY_MISSING = Object.freeze([

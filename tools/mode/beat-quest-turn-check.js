@@ -241,7 +241,7 @@ ok('計算の部品は保存に触れない', !/storeSet|storeGet|localStorage/.
   ok('表より大きいランク(6・99)や壊れたランクが来ても、いちばん上・いちばん下の段になる', danAt(6, 1, 99) === 5 && danAt(99, 1, 99) === 5 && danAt(0, 1, 99) === 1 && danAt('x', 1, 99) === 1);
   ok('総合力の差: 上なら最大1段やさしく・下なら最大半段むずかしく・0.5段きざみ・差が大きいほど同じ向き・読めない数は0', (() => { const v = Array.from({ length: 300 }, (_, i) => Q.beatQuestDanShift((i + 1) / 100)); return v[0] === 0.5 && v[299] === -1 && v[99] === 0 && v.every((x, i) => Number.isInteger(x * 2) && (!i || x <= v[i - 1])) && [NaN, undefined, 0, -1].every((x) => Q.beatQuestDanShift(x) === 0); })());
   ok('第1章の頭打ち: 味方は HELL 並みまで・敵は MASTER 並みまで・ボスの決め技だけ第7話から HELL 並み。強さの差でも越えない', R5.every((r) => [0.3, 1, 3].every((q) => danAt(r, q, 1) <= 3 && danAt(r, q, 1, true, 10) <= 2 && danAt(r, q, 1, true, 6, true) <= 2 && danAt(r, q, 1, true, 7, true) <= 3)) && danAt(3, 1, 1, true, 7, true) === 3 && danAt(3, 1, 1) === 3);
-  { const src = read('monster-hero/src/parts/39-beat-quest-battle.jsx'); ok('戦いの画面が、段の決め手(章と Lv の差)を譜面へ渡している', /beatQuestTechSong\(tech, boss, b\.tier, foe, diffId, [^\n]*beatQuestDanStory\(b\), beatQuestSongTake\(b\)\)/.test(src)); }
+  { const src = read('monster-hero/src/parts/39-beat-quest-battle.jsx'); ok('戦いの画面が、段の決め手(章と Lv の差)を譜面へ渡している', /beatQuestTechSong\(tech, boss, b\.tier, foe, diffId, [^\n]*beatQuestDanStory\(b, BEAT_QUEST_STORE\.get\(\)\.arms\), beatQuestSongTake\(b\)\)/.test(src)); }
   // 変な動き(止まる・速さが変わる・戻る): 物語と修行は、段 D が4以上だけ = HELL 並みより1つ上から(社長 r1223-879・894)。第1章は頭打ちが D3 なので、どの技にも出ない
   //   今週のボスは前のまま全部の技に付く(社長 12/19)
   const rankOf = (t) => Math.max(1, Math.min(5, Math.round(Number(t && t.rank)) || 1));
@@ -598,12 +598,30 @@ ok('計算の部品は保存に触れない', !/storeSet|storeGet|localStorage/.
   for (let k = 0; k < 300 && !lose.over; k++) lose = advance(lose, true, 0);
   ok('物語: 5ターン目以降に全滅すれば敗北', lose.over === 'lose' && lose.members.every((m) => m.hp === 0));
   let first = Q.beatQuestTurnStart({ party: { members: party.members.slice(0, 1) }, boss: { ...boss, id: 'bq_story_1' }, tier: 1 });
-  first.run = { story: 1, step: 2 };
+  first.run = { story: 1, step: 2, firstClear: true };
   first.members[0].hp = 1;
   for (let k = 0; k < 20 && !first.over && first.round < 5; k++) first = advance(first, true, 0);
   ok('第1話: 休み続けても体力は1で踏みとどまる', !first.over && first.round === 5 && first.members[0].hp === 1);
   for (let k = 0; k < 40 && !first.over; k++) first = advance(first, false);
   ok('第1話: 攻撃を再開すれば倒せる', first.over === 'win');
+  // 戦いの始まり方4つ(初めて・負けた後・終えた後の再戦・周回)を別々に見る。印は beat-quest-story-skip-check.js が本物の始め方で見る
+  const foes = Q.beatQuestRunPlan({ party, boss, seed: 5 }), hurt = (run, kind) => {
+    const s = Q.beatQuestTurnStart({ party: { members: party.members.slice(0, 1) }, boss: kind === 'boss' ? { ...boss, id: 'bq_story_x' } : foes[0], tier: 1 });
+    s.run = { step: 0, foes, ...run }; s.queue = [{ who: 'foe', i: 0 }]; s.members[0].hp = s.members[0].hpMax = 1e6; return 1e6 - Q.beatQuestTurnApply(s, 0, null).members[0].hp;
+  }, edge = (run) => {
+    let s = Q.beatQuestTurnStart({ party: { members: party.members.slice(0, 1) }, boss: { ...boss, id: 'bq_story_x' }, tier: 1 });
+    s.run = { step: 0, foes, ...run }; s.members[0].hp = 1; for (let k = 0; k < 20 && !s.over && s.round < 4; k++) s = advance(s, true, 0); return s.members[0].hp;
+  };
+  const kinds = { 初めて: { firstClear: true }, 負けた後: { firstClear: true, step: 0 }, 再戦: { firstClear: false, replayPlan: foes }, 周回: { firstClear: false, lap: true }, 印なし: {} };
+  const base = { minion: hurt({ story: 5 }, 'minion'), boss: hurt({ story: 5 }, 'boss') };
+  ok('始まり方: 比べる元のダメージが数で出る', base.minion > 10 && base.boss > 10, JSON.stringify(base));
+  for (const [name, run] of Object.entries(kinds)) {
+    const on = run.firstClear === true;
+    ok(`始まり方「${name}」: 第1話の終わり方`, edge({ story: 1, ...run }) === (on || run.lap ? 1 : 0));
+    ok(`始まり方「${name}」: 第2話の1戦目・2戦目・ボス`, (on ? Math.abs(hurt({ story: 2, ...run }, 'minion') - base.minion / 2) <= 1 : hurt({ story: 2, ...run }, 'minion') === base.minion)
+      && hurt({ story: 2, ...run, step: 1 }, 'minion') === base.minion && hurt({ story: 2, ...run }, 'boss') === base.boss);
+    ok(`始まり方「${name}」: 第3話は変わらない`, edge({ story: 3, ...run }) === 0 && hurt({ story: 3, ...run }, 'minion') === base.minion);
+  }
   let train = Q.beatQuestTurnStart({ party, boss: { ...boss, id: 'bq_train_hill' }, tier: 1 });
   train.run = { train: 'hill', step: 2 };
   for (let k = 0; k < 40 && !train.over; k++) train = advance(train, true);

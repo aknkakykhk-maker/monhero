@@ -1,0 +1,269 @@
+bq-arm-insc-ui:18 できませんでした。もう一度お試しください。
+bq-arm-insc-ui:19 まだない
+bq-arm-insc-ui:31 ); setFlash(0); setBad(false); }}>{!canInsc ? `第${BEAT_QUEST_FARM_OPEN.insc}話で開く` : x ?
+bq-arm-ui:116 保存できませんでした。もう一度お試しください。
+bq-arm:26 仲間のダメージを60%かばう
+bq-arm:29 敵が受けるダメージ +20%
+bq-arm:30 味方全員の受けるダメージ −35%
+bq-arm:32 味方全員の与えるダメージ +18%
+bq-arm:168 奇数ラウンドは食べていて動かない。食べた次は攻撃が強い
+bq-arm:170 受けるダメージが減る。防御ダウンの間だけ崩れる
+bq-aura:290 ノーダメージ
+bq-aura:293 復活!
+bq-aura:293 撃破!
+bq-auto-ui:155 保存できませんでした。もう一度お試しください。
+bq-auto-ui:160 やめる
+bq-auto-ui:193 ${streak}連勝・次は もらえる物 ${bqqPct(beatQuestLapMul(streak + 1) - 1)}
+bq-auto-ui:194 始められませんでした。もう一度お試しください。
+bq-auto-ui:195 もう一回 ▶
+bq-auto-ui:218 始められませんでした。もう一度お試しください。
+bq-auto-ui:250 作れませんでした。もう一度お試しください。
+bq-auto-ui:251 持ち物がいっぱい
+bq-auto-ui:267 分けられませんでした。もう一度お試しください。
+bq-auto-ui:268 まだ足りない
+bq-battle:663 ノーダメージ
+bq-battle:671 ノーダメージ
+bq-battle:728 パーフェクト!
+bq-battle:753 パーフェクト!
+bq-battle:755 復活!
+bq-battle:755 撃破!
+bq-battle:832 受けるダメージ+${p(fx.foeHurt)}
+bq-battle:1528 ダメージ予測
+bq-battle:1533 ダメージ予測
+bq-battle:1673 ダメージ
+bq-battle:1915 ダメージ
+bq-battle:1948 受けたダメージ
+bq-battle:1948 合計ダメージ
+bq-battle:1956 パーフェクト!
+bq-battle:2353 この枠の装備は、まだありません。クエストの戦利品で手に入ります。
+bq-battle:2355 捨てるのをやめる
+bq-battle:2386 ? `${boss.name}へのダメージ` :
+bq-battle:2390 深層はまだ開いていない
+bq-battle:2390 まだ記録が無い
+bq-battle:2403 公開の前なので、記録はまだ送らない
+bq-battle:2419 ダメージが1.2倍
+bq-battle:2425 うまく叩けなくても強い
+bq-battle:2425 うまく叩けなくても強め
+bq-battle:2425 うまく叩くほど強い
+bq-battle:2425 うまく叩かないと弱い
+bq-battle:2444 うまく叩くと効果が強くなります
+bq-battle:2521 )}」${l.v > 0 ? ` → ${l.v.toLocaleString()} ダメージ` :
+bq-battle:2525 ・${l.dmg.toLocaleString()} ダメージ
+bq-battle:2529 : ''}防御せずに「${l.tech}」で ${l.v} ダメージを受けた${linkPrevious ? '' : burn}
+bq-battle:2530 ${l.drained ? '弱った' : ''}「${l.tech}」 ${beatQuestFoeRateText(l)} → ${l.v} ダメージを受けた${burn}${beatQuestExLogText(l)}
+bq-battle:2559 まだ記録はありません。
+bq-battle:2598 攻める番では敵にもダメージを与えます。
+bq-battle:2600 ダメージ予測 ${pred.lo.toLocaleString()}〜${pred.hi.toLocaleString()}（成績85%以上）。
+bq-battle:3055 記録を保存できず、撃てませんでした。もう一度お試しください。
+bq-battle:3167 ? `${b.foe.name} 撃破!${b.foe.kind ===
+bq-battle:3168 持ち物がいっぱい(${BEAT_QUEST_GEAR_MAX})です。捨ててから受け取ってください。
+bq-battle:3179 ムー「消えるな……！」
+bq-battle:3179 ムー「……止まれっ……！」
+bq-battle:3180 みゅあ「お父さん、こっちだよ。」
+bq-battle:3187 ? `${b.foe.name} 撃破! ${run && run.train ?
+bq-battle:3188 : `ボスへのダメージ ${(st.last ? st.last.dealt : b.dealt).toLocaleString()}${st.last && st.last.newBest ?
+bq-battle:3228 受けるダメージが減る
+bq-bout:41 BqStory2/草原もっちゃん
+bq-bout:85 もんた もちき ガッチョ ガッチャー 超ガッチョ さくら吹雪 枝垂ざくら 宵闇ざくら ぺろりん ローリンモッチ 超ローリンモッチ もっちゃん もっさま もっさまん モッチ砲 大モッチ砲 超モッチ砲
+bq-bout:86 もんた もちき ガッチョ ガッチャー 超ガッチョ さくら吹雪 枝垂ざくら 宵闇ざくら ローリンモッチ 超ローリンモッチ もっちゃん もっさま もっさまん モッチ砲 大モッチ砲 超モッチ砲
+bq-bout:113 もっちゃん
+bq-combo-intro:74 編み出した!
+bq-combo-s-d01:119 キキーッ!
+bq-combo-s-d01:141 ぽよーんっ!
+bq-combo-s-d03:40 ぷくぅっ!!
+bq-combo-s-d03:40 ぺったん!
+bq-combo-s-d03:85 ぐんっ!!
+bq-combo-s-d03:85 どーん!
+bq-combo-s-d03:85 ぺったん!!
+bq-combo-s-d04:60 ぼよーん!!
+bq-combo-s-d05:57 ギロッ!
+bq-combo-s-d06:83 ジロッ!
+bq-combo-s-d06:129 ゴーレムー!!
+bq-combo-s-d06:142 ずぼっ!
+bq-combo-s-d09:62 せーのっ!!
+bq-combo-s-d13:55 ぽんっ!
+bq-combo-s-d13:64 おそろい!
+bq-combo-s-d34:72 ぱくっ!
+bq-combo-s-d34:84 ぺっ!
+bq-combo-s-t01:102 どや!
+bq-combo:25 帽子の中に、だれかいる
+bq-combo:61 水にうつる、もう1つの桜
+bq-combo:61 静かな友
+bq-combo:62 10匹いるけど、斬るのは1匹
+bq-combo:74 消えた！と思ったら、うしろ
+bq-combo:85 だまされたのは、だれ?
+bq-combo:104 ${who(w)}の受けるダメージ −${pc(v)}${r(t)}
+bq-combo:104 ${who(w)}の受けたダメージの${pc(v)}がライフに戻る${r(t)}
+bq-combo:105 敵の受けるダメージ +${pc(v)}${r(t)}
+bq-combo:106 ${c.sps.length > 2 ? 'だれかが技を撃つと、ほかの2体' : '片方が技を撃つと、もう片方'}の次の技 +${pc(v)}${r(t)}
+bq-ex-show:220 みんな
+bq-ex-ui:102 ダメージなし・味方を助ける
+bq-ex-ui:104 やめる
+bq-ex-ui:141 2体か3体の EX をいっしょに撃つと、合体技が見つかります
+bq-ex:16 受けるダメージも −30%
+bq-ex:19 にらんで敵の次の番を止め、受けるダメージ +30%
+bq-ex:20 特大の一撃。次に受けるダメージは2倍
+bq-ex:22 オン・ステージ！
+bq-ex:24 みんなをかばう
+bq-ex:24 仲間をかばい、受けるダメージ −50%
+bq-ex:27 光の一撃。攻撃 +30%・受けるダメージ −20%
+bq-ex:33 受けるダメージ −30%・毎ラウンド回復
+bq-ex:35 全員の受けるダメージ −20%
+bq-ex:36 悪夢全開！メロディ・キー
+bq-ex:36 黒い音符の一撃。敵の受けるダメージ +18%
+bq-ex:37 受けたダメージの半分が、ライフに戻る
+bq-ex:37 全員の受けるダメージ −15%
+bq-ex:38 全員の攻撃 +12%・受けるダメージ −15%・回復
+bq-farm-ui:93 できませんでした。もう一度お試しください。
+bq-farm-ui:98 }がなくなり、かけら${BEAT_QUEST_ARM_SHARDS[w.rarity]}になります。${beatQuestArmInscOf(w).length ?
+bq-farm-ui:98 }はなくなります。${food.plus ?
+bq-farm-ui:98 材料の刻印もなくなります。
+bq-foe-set:36 さみだれふだ
+bq-foe-set:37 ひゃくらい・みだれうち
+bq-fx-board:11 ダメージを受け止める守り
+bq-fx-board:13 受けるダメージ
+bq-fx-board:17 受けたダメージが戻る
+bq-fx-board:22 次に受けるダメージ
+bq-fx-board:34 受けるダメージ
+bq-fx:107 まだ
+bq-gear-craft-ui:29 与えるダメージが増える
+bq-gear-craft-ui:29 MARVELOUS が多いほど、与えるダメージが増える
+bq-gear-craft-ui:29 フルコンボの時、与えるダメージが増える
+bq-gear-craft-ui:80 できませんでした。もう一度お試しください。
+bq-gear-craft-ui:86 もう1つ作る
+bq-gear-craft-ui:95 持ち物がいっぱい
+bq-gear-craft-ui:98 まだない
+bq-gear-craft-ui:113 }); }}>{!canInsc ? `第${BEAT_QUEST_FARM_OPEN.insc}話で開く` : x ?
+bq-gear-craft-ui:122 : ''}はなくなります。${food.plus ? '材料の強化は引きつがれません。' : ''}${(food.insc || []).length ?
+bq-gear-ui:799 MARVELOUSのダメージ
+bq-gear-ui:799 フルコンボのダメージ
+bq-gear-ui:908 まだ入手できない
+bq-gear-ui:922 まだ拾っていない装備
+bq-gear-ui:985 このモンスターの武器は、まだありません。クエストの戦利品で手に入ります。
+bq-gear-ui:1179 まだ
+bq-gear-ui:1183 同じ装備がもう1つ要ります(付けていない・鍵なしの物)
+bq-gear-ui:1398 素材は戻らない。もう一度押すと覚醒する
+bq-gear-ui:1609 まだありません。クエストの戦利品で手に入ります。
+bq-gear-ui:1709 この枠の装備は、まだありません。クエストの戦利品で手に入ります。
+bq-gear-ui:1826 このモンスターの武器は、まだありません。クエストの戦利品で手に入ります。
+bq-gear-ui:1851 この枠の装備は、まだありません。クエストの戦利品で手に入ります。
+bq-perk-ui:38 選べませんでした。もう一度お試しください。
+bq-perk-ui:51 )} size={64} expression="happy" /><p>{[`レベル${cur}だね♪`,
+bq-perk-ui:51 気楽にいこ！
+bq-perk-ui:51 選んでみる
+bq-rush-result:73 もう一度受け取ってください
+bq-rush-result:80 やさしい難易度から試してみましょう
+bq-rush-result:82 もう一回 ▶
+bq-rush-ui:132 ボス 撃破！
+bq-rush-ui:132 ${R.kills.length}体目 撃破！
+bq-starter:198 まだ選んでいません
+bq-starter:201 やめる
+bq-starter:217 まだ見ぬ景色のもとへ
+bq-starter:366 ${nm}に、|名前を付けて|あげましょう
+bq-starter:479 やめる
+bq-starter:496 やめる
+bq-talent:23 サブ武器の技のダメージ +14%
+bq-talent:24 前の番と違う武器の技なら、ダメージ +10%
+bq-talent:27 この戦いで使った武器1種類につき、ダメージ +4%
+bq-talent:28 メイン武器の技のダメージ +24%
+bq-talent:33 受けるダメージ −8%
+bq-talent:35 「ガッツをためる」でライフ15%回復。次の技のダメージ +20%
+bq-talent:36 防ぐ番を成績80%以上で防ぐと、次の技のダメージ +15%
+bq-talent:38 自分のライフが半分以下の間、ダメージ +25%
+bq-talent:42 ガッツが70以上で撃つ技のダメージ +15%
+bq-talent:44 ダメージを受けた次の技が +20%
+bq-talent:46 休まず技を使うたびに、ダメージ +5%(3回まで)
+bq-talent:47 敵に弱体が2つ以上あると、ダメージ +18%
+bq-talent:48 ガッツを40以上使う技のダメージ +25%
+bq-talent:50 みんなのコーラス
+bq-talent:51 攻める技と支える技を交互に使うと、ダメージ +18%
+bq-talent:52 全員の受けるダメージ −5%
+bq-talent:54 敵のライフが30%以下の時、ダメージ +25%
+bq-talent:55 自分に強化が2つ以上あると、ダメージ +18%
+bq-talent:56 技のたびにライフを2%払い、ダメージ +8%
+bq-talent:61 ふた枝の子守歌
+bq-talent:61 回復の技の後、次の敵の番だけ全員の受けるダメージ −20%
+bq-talent:62 3回目の技のたびに、ガッツがかからず、ダメージ +25%
+bq-talent:66 ラウンドが進むたびに、ダメージ +4%(4回まで)
+bq-talent:68 技のたびに、ダメージ +20% → ガッツ +10 → ライフ8%が順番に起きる
+bq-talent:69 仲間がダメージを受けた次の技が +15%
+bq-talent:72 自分の次に動く仲間のダメージ +10%
+bq-talent:89 残ったガッツを全部食べ、10につきダメージ +25%(+100%まで)
+bq-talent:90 あふれた回復が、ライフ25%までの守りになる。守りがある間はダメージ +10%
+bq-talent:92 次に動く仲間は、技をガッツなしで撃てて、ダメージ +45%
+bq-talent:94 直前に仲間が使った武器の効果を、そっくりもう一度。自分の次の技も +35%
+bq-talent:96 使わない番のたびに歌をのみ、ダメージ +75%(3回まで)。撃つと空になる。ガッツは −15
+bq-talent:104 ラウンドの1手目のダメージ +${v}%
+bq-talent:106 弱体中の敵へのダメージ +${v}%
+bq-talent:107 受けるダメージ −${v}%
+bq-talent:108 前の番と違う武器の技のダメージ +${v}%
+bq-turn:2448 同じ技を続けるとダメージ +${beatQuestGearPct(BEAT_QUEST_GEAR_CAP.streakStep)}%ずつ(${BEAT_QUEST_GEAR_CAP.streakMax}回まで)
+bq-turn:2452 成績${beatQuestGearPct(BEAT_QUEST_GEAR_CAP.gambleAt)}%以上でダメージ +${beatQuestGearPct(BEAT_QUEST_GEAR_CAP.gambleUp)}%
+bq-turn:2452 未満はダメージ −${beatQuestGearPct(1 - BEAT_QUEST_GEAR_CAP.gambleDown)}%
+bq-turn:2454 敵の技のダメージ +6%
+bq-turn:2455 敵の技のダメージ +8%(呪い)
+bq:30 第1章クリア！
+bq:95 おもちゃの爆弾
+80-screen-rhythm-quest:1291 相棒を記録できませんでした。もう一度選んでください。
+80-screen-rhythm-quest:1859 狙う戦利品を選んで|「修行に出る」を|押しましょう。
+80-screen-rhythm-quest:2031 まだ
+80-screen-rhythm-quest:2038 色と音が戻った！
+80-screen-rhythm-quest:2187 もう一度読み込む
+80-screen-rhythm-quest:2209 もう一度遊ぶ ▶︎
+80-screen-rhythm-quest:3426 入れ替えられませんでした。もう一度お試しください。
+80-screen-rhythm-quest:3605 ここがビートクエストの入口です。
+80-screen-rhythm-quest:3777 持ち物がいっぱいです。
+80-screen-rhythm-quest:3777 武器の持ち物がいっぱいです。
+80-screen-rhythm-quest:3842 刻印を移せます。\n渡した装備は|なくなります。
+80-screen-rhythm-quest:3880 ? `第${ep ? ep.no : run.story}話 クリア!` : kind ===
+80-screen-rhythm-quest:3880 修行完了!
+80-screen-rhythm-quest:3880 4ターン終了!
+80-screen-rhythm-quest:3880 ボス撃破!
+80-screen-rhythm-quest:3891 戦利品を確認してから、もう一度
+80-screen-rhythm-quest:3891 装備を見直してから、もう一度
+80-screen-rhythm-quest:3891 もう一度戦ってみよう
+80-screen-rhythm-quest:3893 修行の Lv を下げてから、もう一度
+80-screen-rhythm-quest:3893 修行の Lv を下げるか、装備を見直してから、もう一度
+80-screen-rhythm-quest:3894 修行の場で Lv を上げてから、もう一度
+80-screen-rhythm-quest:3894 修行の場で Lv を上げるか、|装備を見直してから、|もう一度
+80-screen-rhythm-quest:3915 専用武器か「受け取らない」だよ
+80-screen-rhythm-quest:3917 ほかの品か「受け取らない」だよ
+80-screen-rhythm-quest:3929 武器の持ち物がいっぱいです。
+80-screen-rhythm-quest:3930 持ち物がいっぱいです。
+80-screen-rhythm-quest:3949 受け取れませんでした。持ち物を確かめ、もう一度お試しください。
+80-screen-rhythm-quest:3951 受け取れませんでした。持ち物を確かめ、もう一度お試しください。
+80-screen-rhythm-quest:3999 話 クリア!
+80-screen-rhythm-quest:4017 ボスへのダメージ
+80-screen-rhythm-quest:4017 ダメージ
+80-screen-rhythm-quest:4021 きき「みんな、いっしょに！」
+80-screen-rhythm-quest:4026 持ち物がいっぱい(${BEAT_QUEST_GEAR_MAX})
+80-screen-rhythm-quest:4034 パーティに入れてみる
+80-screen-rhythm-quest:4054 もう一度戦う
+80-screen-rhythm-quest:4055 もう一度始められませんでした
+80-screen-rhythm-quest:4056 チケットでもう一度（×${st.farm.ticket}）
+80-screen-rhythm-quest:4056 もう一度（残り${trainLeft}回）
+80-screen-rhythm-quest:4335 流れてくる音符、叩くたびに攻撃だよ！
+80-screen-rhythm-quest:4337 敵の攻撃も音符！叩けば防げるよ
+80-screen-rhythm-quest:4340 EX が満タン！ 押すと撃てるよ
+80-screen-rhythm-quest:4348 属性の相性で、ダメージが変わります
+80-screen-rhythm-quest:4349 ここでLv上げできるっぽい！
+80-screen-rhythm-quest:4350 週替わりの強い相手です。ダメージで順位が付きます
+80-screen-rhythm-quest:4352 武器だ！持たせると、その武器の技が使えるよ
+80-screen-rhythm-quest:4353 武器は技を、ほかの枠は付けているだけで効く力をくれます
+80-screen-rhythm-quest:4355 武器の技からも選べるよ。強い技ほど譜面が難しい！
+80-screen-rhythm-quest:4399 流れてくる音符を、|叩くたびに攻撃だよ！
+80-screen-rhythm-quest:4399 上手に叩くほど、|ダメージが大きくなるんだって
+80-screen-rhythm-quest:4402 全部 MARVELOUS なら、|スーパークリティカル！
+80-screen-rhythm-quest:4403 敵の攻撃も音符で飛んでくるよ！
+80-screen-rhythm-quest:4403 叩いた分だけ、|ダメージを防げるの
+80-screen-rhythm-quest:4404 強い技ほど|たくさん使います。|足りなくなったら|「ためる」で|戻しましょう
+80-screen-rhythm-quest:4445 叩いてみて！
+80-screen-rhythm-quest:4638 もう一度挑む
+80-screen-rhythm-quest:4666 ${lastBoss.name} 撃破!
+80-screen-rhythm-quest:4668 与えたダメージ
+80-screen-rhythm-quest:4672 今週の最大ダメージを更新
+80-screen-rhythm-quest:4683 ダメージで順位
+80-screen-rhythm-quest:4722 今週の最大ダメージ
+80-screen-rhythm-quest:4837 必殺!
+80-screen-rhythm-quest:4859 ${boss.name} 撃破!
+80-screen-rhythm-quest:4860 ボスの攻撃! 守るノーツで防ぐ

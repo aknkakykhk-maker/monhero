@@ -34,10 +34,14 @@ function MsxR3GameOver({ run, setRun, onPause }) {
   const [log, setLog] = useState(false);
   const [busy, setBusy] = useState(false);
   const [fxDone, setFxDone] = useState(false);
+  const [ng, setNg] = useState(false); // 終わりの保存が書けなかった
   useSuccessScene('gameOver');
   const again = async () => {
     if (busy) return; setBusy(true);
-    try { await msxR3GameOver(s); await msxR3ClearRun(run.id); } catch (e) {}
+    // 書けなかったら戻らずに、その場で押し直してもらう(2026-12-26。前は何も言わずに戻り、終わったはずの育成が残っていた)。押し直しても優勝ずみの大会は二重にならない
+    let done = false; try { done = !!(await msxR3GameOver(s)) && (await msxR3ClearRun(run.id)) !== false; } catch (e) { done = false; }
+    if (!done) { setBusy(false); setNg(true); if (typeof msxStorageAsk === 'function') msxStorageAsk(true); return; }
+    if (ng && typeof msxStorageAsk === 'function') msxStorageAsk(); // 書けたので、上の知らせも消してもらう
     setRun(null); onPause();
   };
   // 終わった育成なので、上の帯(残りのターン・体力・ストレス)は出さない(2026-11-20 r1119-033 育-14)。負けは題の下の1か所だけ(育-12)
@@ -54,7 +58,7 @@ function MsxR3GameOver({ run, setRun, onPause }) {
     {!fxDone && typeof MsxFxMoment === 'function' ? <MsxFxMoment kind="over" title="育成は ここまで…" sub="デビュー戦に 3回 負けた" species={s.species} colors={run.colors} onDone={() => setFxDone(true)}/> : null}
     {log ? <div className="v-card">{(run.log || []).length ? run.log.slice().reverse().map((l, i) => <div key={i} className="msx-note">{l.turn}ターン目: {l.t}</div>) : <div className="msx-note">まだありません</div>}</div> : null}
   </>);
-  const foot = <div className="v-ft"><button type="button" onClick={() => setLog(!log)}>📖 記録を見る</button><button type="button" className="go" disabled={busy} onClick={again} data-msx-r3-again>{msxKit() ? '' : '育成を終えて '}モンサクルームへ ▶</button></div>;
+  const foot = <>{ng ? <div className="v-card" style={{ margin: '0 10px 6px', textAlign: 'center' }} role="alert" data-msx-r3-over-ng>保存できませんでした。もう1度押してください</div> : null}<div className="v-ft"><button type="button" onClick={() => setLog(!log)}>📖 記録を見る</button><button type="button" className="go" disabled={busy} onClick={again} data-msx-r3-again>{msxKit() ? '' : '育成を終えて '}モンサクルームへ ▶</button></div></>;
   // 終わりの画面のボタンは行き先が分かる言葉にする(2026-11-19 r1119-025・U-22。前は「← 閉じる」で、どこへ行くか分からなかった)
   // 上は「中断」(この画面のまま閉じる)・下は「育成を終えて モンサクルームへ」(終わらせる)で、行き先の違いを言葉で分ける(育-133・呼び名は r1119-049)
   return <MsxR3Frame run={run} back="中断" onBack={onPause} body={body} foot={foot}/>;
@@ -230,7 +234,7 @@ function MsxR3Retire({ run, setRun, onPause, debug, SUC }) {
         <div><small data-ki={msxKiOf('🤝')}>{msxKit() ? '忠誠 / 人気' : '🤝 忠誠 / ⭐ 人気'}</small>{ev.loyal} / {ws.pop}</div>
         <div><small data-ki={msxKiOf('📯')}>{msxKiSplit('📯 得意(集まりやすいのは1番目)').t}</small>{(ev.top || []).map((k) => `${msxKit() ? '' : MSX_STAT_ICON[k]}${MSX_STAT_NAME[k]}`).join('・')}</div>
         {mem ? <div><small data-ki={msxKiOf('💥')}>{msxKiSplit('💥 編成での補正').t}</small>{(mem.top || []).map((k, i) => <React.Fragment key={k}>{i ? '・' : ''}<span className="nw">{`${MSX_STAT_NAME[k]} ${Math.round(mem.bonus[k] || 0)}%`}</span></React.Fragment>)}</div> : null}
-        {mem ? <div><small data-ki={msxKiOf('🧩')}>{msxKiSplit('🧩 アシストの基本値').t}</small><span className="nw">親密度 {mem.bond0}</span>・<span className="nw">タッグ +{mem.tag}%</span>・<span className="nw">得意率 +{Math.round((mem.fav || 0) * 100)}%</span></div> : null}
+        {mem ? <div><small data-ki={msxKiOf('🧩')}>{msxKiSplit('🧩 アシストの基本値').t}</small><span className="nw">親密度 {mem.bond0}</span>・<span className="nw">タッグ +{msxTagOf(mem)}%</span>・<span className="nw">得意率 +{Math.round((mem.fav || 0) * 100)}%</span></div> : null}
         {mem && mem.startAdd ? <div><small data-ki={msxKiOf('📈')}>{msxKiSplit('📈 初めの能力').t}</small>{MSX_STAT_NAME[mem.startAdd.stat]} +{mem.startAdd.v}</div> : null}
       </div>
       {(() => { const band = msxR3Band(grade.rank); const l = msxR3Line(`turn.retire.r${band}`, run, {}, `「${run.nick || 'このモンスター'}、まぢでがんばったね! 次の育成の編成に入ったら、${MSX_STAT_NAME[(ev.top || [])[0]] || 'ちから'}のトレーニングがすっごい伸びるよ!」`); return <MsxSay aid={ws.aid} ex={l.e || 'excited'} text={l.t}/>; })()}
@@ -282,18 +286,19 @@ function MsxR3Retire({ run, setRun, onPause, debug, SUC }) {
     // ★r1115-200 2: 空き確認 → 保存枠・成績・記録帳(msxR3Retire)→ 育成が終わったときのビートP → 途中の育成を消す の順。
     //   どこかで書けなければ完了にしない(育成は残す)。もう一度押すと、同じ育成IDで まだの分だけ補う(子・成績・記録帳は already で二重にならない・
     //   ビートPは途中の育成の beatSent と比べて差だけ足す)。満杯なら何も書かない(ビートPも付けない)
+    const askSpace = () => { if (typeof msxStorageAsk === 'function') msxStorageAsk(true); }; // 書けなかったら「空きを作る」の知らせもすぐ出す
     let r = null;
     try { r = await msxR3Retire({ ...run, s: ws }, ws, ev, assists, debug); } catch (e) { r = { ok: false }; }
-    if (!r || !r.ok) { setRes(r || { ok: false }); setBusy(false); setSure(false); return; }
+    if (!r || !r.ok) { if (!(r && r.full)) askSpace(); setRes(r || { ok: false }); setBusy(false); setSure(false); return; }
     // 育成が終わったときのビートP(総合力のランク・1回だけ)。途中の育成に足して保存 → 本編の財布へ(デバッグの育成は足さない・msxSaveRun)
     //   前の押しで画面にだけ beatEnd が付いていても、保存を確かめるためにもう一度保存する(足すのは差だけ)
     const end = !run.beatEnd && SUC && typeof SUC.beatOfEnd === 'function'
       ? { ...run, s: { ...run.s, beatEarned: (Number(run.s.beatEarned) || 0) + SUC.beatOfEnd((SUC.evaluate(ws) || {}).rank) }, beatEnd: true } : run;
-    let paid = false; try { paid = await setRun(end); } catch (e) { paid = false; }
+    let paid = false; try { paid = await setRun(end, true); } catch (e) { paid = false; }
     if (paid === 'stale') { setBusy(false); setSure(false); return; } // ほかの画面が先に進めていた(読み直しの窓が出る)
-    if (paid !== true) { setRes({ ok: false, why: 'beat' }); setBusy(false); setSure(false); return; }
+    if (paid !== true) { askSpace(); setRes({ ok: false, why: 'beat' }); setBusy(false); setSure(false); return; }
     let cl = false; try { cl = await msxR3ClearRun(run.id); } catch (e) { cl = false; }
-    if (cl === false) { setRes({ ok: false, why: 'clear' }); setBusy(false); setSure(false); return; }
+    if (cl === false) { askSpace(); setRes({ ok: false, why: 'clear' }); setBusy(false); setSure(false); return; }
     setRes({ ok: true, mon: r.mon, best3: r.best3 || null, rank: r.rank || null }); setStep(r.best3 && typeof MsxBest3 === 'function' ? 'best3' : 'done');
     setBusy(false); setSure(false);
   };

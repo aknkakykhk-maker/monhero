@@ -281,6 +281,8 @@ ck('run-checks-deps.js を変えたら、この検査が選ばれる', own);
   ck('⑫ どこでも使っていない絵なら、何も撮らない', by('images/a/inu.webp') === '', by('images/a/inu.webp'));
   const lack = SP.scenesFor(['monster-hero/src/parts/a.jsx'], null, { decls, map: { HomeCard: ['home'] } }).scenes;
   ck('⑫ 対応表にまだ無い画面は、いつも撮る', lack.length === SP.IDS.length, lack.join(','));
+  const [h0, h1] = SP.IDS, joined = JSON.stringify(SP.merge({ Mark: [h0], Kieta: [h0] }, { Mark: [h1], Atarashii: [h1] }, new Set(['Mark', 'Atarashii'])));
+  ck('⑫ 対応表の作り直しは、前に出ていた画面を消さず、もう無い部品だけ外す', joined === JSON.stringify({ Atarashii: [h1], Mark: [h0, h1] }), joined);
   const real = Object.entries({ '69-home-refresh.jsx': 'home', '58-screen-rhythm.jsx': 'beat-songs', '56-assistant-life-house.jsx': 'life-room' });
   const bad = real.filter(([p, id]) => !SP.scenesFor([`monster-hero/src/parts/${p}`], null).scenes.includes(id));
   ck('⑫ 本物の部品でも、その画面が選ばれる', !bad.length, JSON.stringify(bad));
@@ -293,8 +295,8 @@ ck('run-checks-deps.js を変えたら、この検査が選ばれる', own);
 // ⑬ 助手の絵を触ったら、絵を見る検査が必ず選ばれる(2026-12-26。#10989 で範囲の表の検査が選ばれなかった。決まりが png だけを見ていて、今の WebP に当たっていなかった)
 {
   const need = {
-    'monster-hero/images/assistant/kyuko_angry.webp': ['card/card-art-box-check.js'],
-    'monster-hero/images/assistant/stand-normal/kyuko_angry.webp': ['card/card-art-box-check.js', 'assistant/life-stand-edge-check.js', 'assistant/life-stand-stale-check.js', 'assistant/art-edge-check.js'],
+    'monster-hero/images/assistant/kyuko_angry.webp': ['card/card-art-box-check.js', 'assistant/assistant-art-scenes-check.js'],
+    'monster-hero/images/assistant/stand-normal/kyuko_angry.webp': ['card/card-art-box-check.js', 'assistant/assistant-art-scenes-check.js', 'assistant/life-stand-edge-check.js', 'assistant/life-stand-stale-check.js', 'assistant/art-edge-check.js'],
     'monster-hero/images/assistant/fullbody/kyuko__angry.webp': ['assistant/life-fullbody-edge-check.js', 'assistant/life-fullbody-pocket-check.js', 'assistant/life-stand-stale-check.js', 'assistant/art-edge-check.js'],
   };
   const forced = (f) => new Set(rc.FORCE_CHECKS.filter(r => r.re.test(f)).flatMap(r => r.checks));

@@ -243,6 +243,8 @@ const beatGearMakeBag = (keys, own) => {
       armorView = { blind: !saved, seal: (g && typeof g === 'object' && typeof g.armorSeal === 'string' && g.armorSeal) || '' };
     }
     const gear = beatGearNormalize(raw);
+    // 読めない品があると、次に書いた時に消える。書く前に、元の中身を控えに写す(ビートクエストの袋だけ・足すだけ)
+    if (own && g && typeof g === 'object' && g.items !== undefined && !(Array.isArray(g.items) && g.items.length <= gear.items.length)) stashCorruptStoreValue(keys.gear, JSON.stringify(g));
     const state = { gear: { items: gear.items }, mats: gear.mats, loadout: beatGearNormalizeLoadout(loadout, gear), codex: beatGearNormalizeCodex(codex, gear) };
     return { state, record: saved && !armorBroken ? saved.record : null, raw: { gear: g, loadout, codex, meta } };
   };
@@ -1034,7 +1036,8 @@ const RhythmDungeonGearScreen = ({ st, onBack, css, endless = false }) => {
               {rhythmDungeonItemLines(sel).map((l, i) => <p key={i} className={l.kind} style={JA_WRAP_STYLE}>{l.kind === 'sub' ? '刻印: ' : ''}{jaWrap(l.text)}</p>)}
               {rhythmDungeonCompareOn() && !worn ? <RhythmDungeonCompareRows next={sel} now={nowIt} slotName={RHYTHM_DUNGEON_SLOTS.find((x) => x.id === selBase.slot).name} />
                 : nowIt ? <p className="cmp">いまの{RHYTHM_DUNGEON_SLOTS.find((x) => x.id === selBase.slot).name}: {RHYTHM_DUNGEON_GEAR_BY_ID[nowIt.base].name}</p> : null}
-              {rhythmDungeonForgedText(sel) ? <p className="cmp" data-rhythm-dungeon-forged>{rhythmDungeonForgedText(sel)}</p> : null}
+              {rhythmDungeonForgeNextText(sel) ? <p className="cmp" data-rhythm-dungeon-forge-next>{rhythmDungeonForgeNextText(sel)}</p>
+                : rhythmDungeonForgedText(sel) ? <p className="cmp" data-rhythm-dungeon-forged>{rhythmDungeonForgedText(sel)}</p> : null}
               {rhythmDungeonCanForge(sel) ? null : <p className="cmp" data-rhythm-dungeon-noforge>この装備は、鍛えても強くならない</p>}
               {endless ? <p className="cmp">素潜りで潜ると持ち込まない</p> : null}
             </> : <p className="mhdg-note">持ち物を選ぶと中身が出る</p>}
