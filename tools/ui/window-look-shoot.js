@@ -65,6 +65,8 @@ const pageKit = () => {
   };
   // 遠征の札(ホームに浮く帯)が、窓の上に見えているか。札の真ん中を指して札に当たれば、上に乗っている
   window.__chipOver = () => { const c = document.querySelector('[data-expedition-chip]'); if (!c || !vis(c)) return false; const r = c.getBoundingClientRect(), t = document.elementFromPoint((r.left + r.right) / 2, (r.top + r.bottom) / 2); return !!t && c.contains(t); };
+  // 窓の幕が、うしろの画面をすっかり塗りつぶしていないか(半分くらい透けるはずの物が不透明になっていないか)
+  window.__veilSolid = () => [...document.querySelectorAll('[data-quick-guide-veil]')].some((e) => alpha(getComputedStyle(e).backgroundColor) > 0.95 || /gradient|url/.test(getComputedStyle(e).backgroundImage));
   window.__rowsAll = () => rowsOf([...document.querySelectorAll('button')].filter(vis));
 };
 // 配る時だけ、useState に名札を付ける
@@ -102,7 +104,7 @@ async function openScene(s, sc, shot = '') {
         if (sc.set) await page.evaluate((o) => { for (const [k, v] of Object.entries(o)) { if (!window.__S[k]) throw new Error(`状態が無い: ${k}`); window.__S[k][1](() => v); } }, sc.set);
         if (sc.run) await page.evaluate(sc.run);
         await page.waitForTimeout(sc.wait || 900);
-        r = await page.evaluate((q) => ({ ...window.__look(window.__before, q), chip: window.__chipOver() }), sc.sel || '');
+        r = await page.evaluate((q) => ({ ...window.__look(window.__before, q), chip: window.__chipOver(), veil: window.__veilSolid() }), sc.sel || '');
         if (shot) await page.screenshot({ path: shot, type: 'jpeg', quality: 84 });
         await page.evaluate((o) => { for (const k of Object.keys(o || {})) window.__S[k][1](() => (typeof o[k] === 'boolean' ? !o[k] : null)); window.__clear(); }, sc.set || null);
         if (sc.after) await sc.after(s);

@@ -267,7 +267,7 @@ const QuickGuideOverlay = ({ guideId, pages, assistant, callName, onDone, onGoAu
       {ring && ring.height > 0
         ? <div data-quick-guide-spot aria-hidden="true" className="pointer-events-none fixed rounded-xl border-2 border-amber-300"
             style={{ top: ring.top - pad, left: ring.left - pad, width: ring.width + pad * 2, height: ring.height + pad * 2, boxShadow: '0 0 0 9999px rgba(2,6,23,0.62), 0 0 18px rgba(252,211,77,0.75)' }}/>
-        : <div aria-hidden="true" className="pointer-events-none fixed inset-0 bg-slate-950/60"/>}
+        : <div aria-hidden="true" data-quick-guide-veil className="pointer-events-none fixed inset-0" style={{ background: 'rgba(2,6,23,0.6)' }}/>}{/* 色はじかに書く。bg-slate-950/60 だと、新しい見た目の CSS が不透明な緑に塗り替え、うしろの画面が消える */}
       <div ref={panelRef} data-quick-guide-panel data-quick-guide-side={side || undefined}
         className={`mh-gd-panel tight fixed ${side ? '' : 'left-1/2 w-[min(560px,calc(100vw-24px))] -translate-x-1/2'}`}
         style={{ ...(side ? { top: sideTop, width: sideWidth, ...(side === 'right' ? { right: 8 } : { left: 8 }) }

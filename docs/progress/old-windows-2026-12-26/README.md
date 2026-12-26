@@ -8,6 +8,8 @@
 
 - 1本目の前後(並んだボタンのずれ): [`pr1-rows-tate390.webp`](pr1-rows-tate390.webp) / [`pr1-rows-tate320.webp`](pr1-rows-tate320.webp) / [`pr1-rows-yoko844.webp`](pr1-rows-yoko844.webp)
 
+- 2本目の前後(助手の案内・プロフィール・確認の窓など): [`pr2-guide-tate390.webp`](pr2-guide-tate390.webp) / [`pr2-guide-tate320.webp`](pr2-guide-tate320.webp) / [`pr2-guide-yoko844.webp`](pr2-guide-yoko844.webp)
+
 社長 r1226-048「全部そろえる」。並んだボタンのずれは、1本目で「私」の行(ギフトを除く)とクラウドの「どちらのデータで遊びますか」を直した。残りは遠征・ギフト・事件簿(それぞれの担当)。
 
 ## 分かったこと
