@@ -1,8 +1,9 @@
 # モンヒロ｜いま何をしてる？
 
-02:10 JST 更新 · 12月27日
+02:55 JST 窓口返信確認 · 12月27日
 
 ## 最新状況（以下の過去の記録より優先）
+- **02:55 JST 窓口返信確認**：[d11 V16](requests/pokke-bq-combo-d11-v16-20261227.md) `531c59d2` 提出後、[正式返信](requests/bq-combo-reply-d11-v16-20261227-0255-claude.md) で流れ・海広間合格、足元のみの寄り・ピクシーの手・着弾強化の3点改稿。d12の舞台原画は正式採用、V8は横縦708コマ・関節5倍・数値・実効果・CPUの独立監査完了、証拠提出と作業枝内登録準備中。ビークエ担当2体が稼働、次はd11改稿、d43未開始。main `00aa3c5e` 不変・公開なし。束[#11111](https://github.com/aknkakykhk-maker/monhero/pull/11111) [CI成功](https://github.com/aknkakykhk-maker/monhero/actions/runs/51976063925)・未マージ、正月[#11112](https://github.com/aknkakykhk-maker/monhero/pull/11112) はCI成功のまま横/タブ実画面社長確認待ち。
 - **02:10 JST 確認**：正月[#11112](https://github.com/aknkakykhk-maker/monhero/pull/11112) の[CI 51976891563](https://github.com/aknkakykhk-maker/monhero/actions/runs/51976891563) 成功、横・タブレット実画面の社長確認待ち、まだ未マージ。#11102は未マージ閉鎖、束[#11111](https://github.com/aknkakykhk-maker/monhero/pull/11111) `0aa0b2f3` がその先端を含む（69コミット先）、[CI進行中](https://github.com/aknkakykhk-maker/monhero/actions/runs/51976063925)。main `00aa3c5e` 不変、配信未確認。d11はV8の光・足元構図、負荷を親と独立監査で差し戻し、着地・音符・当たりを修正中。制作1/監査1、他組動画未開始。
 - **01:50 JST 確認**：[d48 V9正式合格](requests/bq-combo-reply-d48-v9-goukaku-20261227-0148-claude.md)。朝に窓口から社長へ。d11の制作/独立監査各1体は初回会話の行数参照不具合を発見し修正中、未提出。他組動画は未開始。正月の6枚は[#11112](https://github.com/aknkakykhk-maker/monhero/pull/11112) `1d193120` に原画6/6のblob一致で組み込み候補、横/タブレット実画面の社長確認待ち、CI進行中・未マージ。main `00aa3c5e` 不変。[#11111](https://github.com/aknkakykhk-maker/monhero/pull/11111) `0aa0b2f3` はビークエ印切・タイトル枠・あつ～る入口・モンサク等の束、CI進行中。#11102も同先端でCI進行中、配信未確認。
 - **01:40 JST 確認**：[d48 V9の納品](requests/pokke-bq-combo-d48-v9-20261227.md) `25edba81`。窓口01:20の3点合格後、腕の輪郭のみ修正（横縦724F、5倍、各35技F変更、縦下段0、d01比較20、実効果板、性能2順）。実機/音未確認。窓口指定で返事を待たずに残5組を1組ずつ、d11のみ再開。6.2 Ultra制作1体・独立監査1体。正月の4枚も窓口が合格・ゲーム組み込み中と回答。main・公開変更なし。
