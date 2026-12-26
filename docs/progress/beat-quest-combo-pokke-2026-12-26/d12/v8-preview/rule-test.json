@@ -1,0 +1,118 @@
+{
+  "note": "Current actual ExRun with hit calculator stub verifies one aggregate part (power44, crit=true); fourth field 2 is visual hit count. The full combo logs individual EX contributions too; this isolated test is for combo part only. Real FxRows returns no effect row. Entire battle, formula damage, audio, account state out of scope.",
+  "registry": "['d12', 'Pixie Kuromy', '主役はどっち', '主役のいすは、1つだけ', 'ゆずれない2体', [['hit', 44, 'crit', 2]], 'atk'],",
+  "out": [
+    {
+      "rate": 0.59,
+      "fixtureTotal": 1234,
+      "hit": [
+        {
+          "i": 0,
+          "p": 44,
+          "q": 0.59,
+          "crit": true
+        }
+      ],
+      "effects": [],
+      "stage": null,
+      "team": [
+        {
+          "hp": 50,
+          "guts": 0
+        },
+        {
+          "hp": 50,
+          "guts": 0
+        },
+        {
+          "hp": 50,
+          "guts": 0
+        }
+      ]
+    },
+    {
+      "rate": 0.6,
+      "fixtureTotal": 1234,
+      "hit": [
+        {
+          "i": 0,
+          "p": 44,
+          "q": 0.6,
+          "crit": true
+        }
+      ],
+      "effects": [],
+      "stage": null,
+      "team": [
+        {
+          "hp": 50,
+          "guts": 0
+        },
+        {
+          "hp": 50,
+          "guts": 0
+        },
+        {
+          "hp": 50,
+          "guts": 0
+        }
+      ]
+    },
+    {
+      "rate": 0.8,
+      "fixtureTotal": 1234,
+      "hit": [
+        {
+          "i": 0,
+          "p": 44,
+          "q": 0.8,
+          "crit": true
+        }
+      ],
+      "effects": [],
+      "stage": null,
+      "team": [
+        {
+          "hp": 50,
+          "guts": 0
+        },
+        {
+          "hp": 50,
+          "guts": 0
+        },
+        {
+          "hp": 50,
+          "guts": 0
+        }
+      ]
+    },
+    {
+      "rate": 0.95,
+      "fixtureTotal": 1234,
+      "hit": [
+        {
+          "i": 0,
+          "p": 44,
+          "q": 0.95,
+          "crit": true
+        }
+      ],
+      "effects": [],
+      "stage": null,
+      "team": [
+        {
+          "hp": 50,
+          "guts": 0
+        },
+        {
+          "hp": 50,
+          "guts": 0
+        },
+        {
+          "hp": 50,
+          "guts": 0
+        }
+      ]
+    }
+  ]
+}

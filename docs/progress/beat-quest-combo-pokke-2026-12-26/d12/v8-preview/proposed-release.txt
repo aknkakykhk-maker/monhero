@@ -1,0 +1,15 @@
+d12「主役はどっち」V8 窓口検収用
+確認用資料だけ。ゲームへの登録・公開はこのコミットでは行わない。
+horizontal.mp4 / vertical.mp4 — 844×390 / 390×844、30fps、各354コマ
+kurabe.jpg / kurabe.json — main正本d01（上）と今回d12（下）等間隔20コマ
+d08-side-by-side.jpg — 承認済d08の既存横動画と演出の6場面を比較
+qa/{horizontal,vertical}-{Pixie,Kuromy}-5x.jpg — 代表関節の5倍図4枚
+qa/{horizontal,vertical}-{Pixie,Kuromy}-strike5x.jpg — 打点前後2コマの5倍図4枚
+qa/{horizontal,vertical}-{contacts,overview}.jpg — 2打点の前後12点・通し12点
+qa/*.json — 実画面の数字・変形・接触点・全フレーム復号、独立補助の端余白と三角面
+QA.md — 独立検収11項目、6観点、性能、現行ルール
+perf/time.csv / perf-reverse/time.csv — CPU実測2順、同じ条件
+rule-test.json — 既存のExRun/FxRowsの合体部分を検算
+sealed.jsx — 場面の封印候補（資料のみ）
+theater-sealed.png — 舞台原画1844×853（資料のみ）
+SHA256SUMS — 全資料の指紋
