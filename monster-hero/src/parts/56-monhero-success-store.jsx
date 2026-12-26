@@ -408,7 +408,8 @@ const msxRunIsStale = async (run, stored) => {
 };
 // 端末に書けなかったとき、全体の知らせ(「古い記録を整理して空きを作る」・60-app.jsx)をすぐ出してもらう合図。見回りは30秒ごとなので、待たせない。書けたあとに送ると、残りが無ければ知らせを消す
 //   ng … 書けなかった直後。取引を前の値へ戻せたときは「書けていないキー」の印が残らないので、印が無くても知らせを出してもらう
-const msxStorageAsk = (ng) => { try { window.dispatchEvent(new CustomEvent('mh-storage-check', { detail: { ng: ng === true } })); } catch (_) {} };
+//   text … 知らせの1行目を、その場の文に替える(助手への贈り物「保存できませんでした。◯◯は減っていません」)
+const msxStorageAsk = (ng, text = '') => { try { window.dispatchEvent(new CustomEvent('mh-storage-check', { detail: { ng: ng === true, text } })); } catch (_) {} };
 // まとめて書く取引(saveStoredValuesOrRollback)へ渡す書く口。書けなかったら例外にして、必ず元へ戻させる。
 //   端末がいっぱいのとき storeGet はメモリの控えを返すので、読み戻して比べるだけだと、書けていないのに「書けた」になる(2026-12-26)
 const msxSetOrThrow = async (key, val) => { if ((await storeSet(key, val)) === false) throw new Error(`保存できない: ${key}`); return true; };

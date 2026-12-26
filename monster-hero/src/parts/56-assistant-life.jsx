@@ -921,13 +921,16 @@ const assistantLifeItemInfo = (kind) => {
 };
 const assistantLifeItemInfos = () => (typeof assistantLifeGiftKinds === 'function' ? assistantLifeGiftKinds() : []).map(g => assistantLifeItemInfo(g.kind)).filter(Boolean);
 // 持ち物・交換所の説明(印が真のときだけ「何が起きるか」中心の文。偽なら今の desc)
+// 並びは、何か → 贈ると増える物 → 回数。短く(横844×390の持ち物で「使う」が送らずに押せる長さ)
 const assistantLifeItemDesc = (item) => {
   if (!item) return '';
   if (!assistantLifeEnabled()) return item.desc || '';
   const k = ASSISTANT_LIFE_ITEM_KINDS.find(x => x.itemId === item.id);
   if (!k) return item.desc || '';
   const info = assistantLifeItemInfo(k.kind);
-  return `${k.what}。助手2人に贈ると、2人の友情Lv +${info.peerAmt}・2人それぞれとあなたの仲良し度 +${info.playerAmt}(好きな物なら多め・苦手な物なら少なめ)・2人のひとこと。HOME の「🏡 助手ライフ」で、一緒にいる2人に贈る。同じ道具は1日1回・合わせて1日3回まで(朝4時に戻る)。ビートP交換所で手に入る。`;
+  // 数は贈る窓と同じ数え方(2人に3回・1人に3回は別々。同じ道具はどちらに贈っても1日1回・56-assistant-life-gifts.jsx)
+  const solo = typeof assistantLifeSoloOn === 'function' && assistantLifeSoloOn();
+  return `${k.what.split('。')[0]}。「🏡 助手ライフ」で2人に贈ると、友情 +${info.peerAmt}・仲良し度 +${info.playerAmt}ずつ${k.kind === 'cheki' ? '・思い出の写真1枚' : ''}(好みで増減)。${solo ? `1人にも贈れて、仲良し度 +${info.playerAmt}。` : ''}同じ道具は1日1回、${solo ? '2人に3回・1人に3回まで' : '合わせて3回まで'}。`;
 };
 // 道具を渡すとよさそうな2人の印(もうすぐ友情Lv が上がる/言い合いのあと)
 const assistantLifePairHint = (peerSt, life, a, b) => {
@@ -1164,7 +1167,7 @@ function AssistantLifeScreenBody({ metIds, onReplay, peerItems = null, onUseItem
     if (!give || !give.pair) return;
     const talk = await onUseItem(give.kind, give.pair);
     const info = assistantLifeItemInfo(give.kind);
-    if (!talk) { setNote(`${info.name}は、いまは贈れません(同じ道具は1日1回・合わせて1日3回・持っている数を見てください)${opts && opts.bought ? `。買った${info.name}は持ち物に残っています` : ''}`); setGive(null); return; }
+    if (!talk) { setNote(assistantGiftFailText(info.name, `${info.name}は、いまは贈れません(同じ道具は1日1回・合わせて1日3回・持っている数を見てください)`, opts && opts.bought)); setGive(null); return; }
     const g = (life.groups || []).find(x => give.pair.every(id => x.ids.includes(id)));
     setGive(null);
     playTalk(talk, { ids: give.pair, place: g ? g.place : null });
@@ -1210,7 +1213,7 @@ function AssistantLifeScreenBody({ metIds, onReplay, peerItems = null, onUseItem
                     <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-white/5 text-[24px]" aria-hidden="true">{x.emoji}</span>
                     <div className="min-w-0 flex-1">
                       <p className="text-[12px] font-black text-white">{x.name} <span className="text-[10px] text-slate-400">持っている {haveOf(x.kind)}個{usedOf(x.kind) && haveOf(x.kind) > 0 ? ' ・ 今日は贈れない' : ''}</span></p>
-                      <p className="text-[10px] leading-snug text-slate-300">{x.what.split('。')[0]}。<span className="whitespace-nowrap text-orange-300">🤝 友情Lv {assistantLifeItemRange(x).peer}</span>・<span className="whitespace-nowrap text-pink-200">💗 仲良し度 {assistantLifeItemRange(x).player}</span>(好みで変わる)・2人のひとこと</p>
+                      <p className="text-[10px] leading-snug text-slate-300">{x.what.split('。')[0]}。<span className="whitespace-nowrap text-orange-300">🤝 友情 {assistantLifeItemRange(x).peer}</span>・<span className="whitespace-nowrap text-pink-200">💗 仲良し度 {assistantLifeItemRange(x).player}</span>(好みで変わる)・2人のひとこと</p>
                     </div>
                   </div>))}
                 <p className="mt-1.5 text-[10px] leading-snug text-slate-400">手に入れる:モンヒロビートの「ビートP交換所」({itemInfos.map(x => `${x.emoji}${x.cost != null ? `${x.cost}P` : ''}`).join('・')})/贈る:下の組の「🎁 贈る」。誘う・引き合わせるは無料で、次の時間の過ごし方が変わります</p>
