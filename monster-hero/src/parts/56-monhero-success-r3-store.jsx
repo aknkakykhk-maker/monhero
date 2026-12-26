@@ -213,8 +213,7 @@ const msxR3Retire = async (run, s, ev, assists, debug) => {
 // ゲームオーバー: 保存枠には入れない(PLAN §1・TOURNAMENT §12 E は「思い出」の扱いを窓口へ)。優勝ずみの大会だけ足す
 const msxR3GameOver = async (s) => {
   const meta = msxR3AddWon(await msxR3ReadMeta(), s);
-  await storeSet(MSX_KEYS.meta, meta);
-  return meta;
+  return (await storeSet(MSX_KEYS.meta, meta)) === false ? null : meta; // null … 書けなかった(画面はその場で押し直してもらう)
 };
 // id を渡すと、保存されている育成がその id のときだけ消す(r1115-200 3a)。true 消した/もう無い・'other' 別の育成・false 書けなかった
 const msxR3ClearRun = (id) => (typeof msxClearRun === 'function' ? msxClearRun(id) : storeSet(MSX_KEYS.run, null));

@@ -1,0 +1,29 @@
+// 体験版の3体(モッチー・ライガー・スエゾー)で、能力の選び方ごとの勝ちやすさを、本体の計算そのもので測る。保存・通信なし。
+//   node sim.js '<JSON: [{id, no, pat, rate, perks:{5:..,10:..}|null}, …]>' … 1行に1つ、結果を出す。EX は撃つ(撃つかどうかも手順のうち)
+//   育ち方 A … 物語だけ・強化なし / B … 話ごとに修行1回・防具は話ごとに2つ / C … 修行5回・武器の強化は倍・防具全部(docs/progress/beat-quest-dan-894-2026-12-26/tools/grow.js と同じ)
+//   譜面の段(総合力 ÷ 推奨)で成績が下がる見込みを、味方と敵の両方に入れる。番ごとに成績を ±6点ゆらす
+'use strict';
+const fs=require('fs'),R=(process.env.MHROOT||'/home/user/monhero')+'/tools/mode/';
+const JOBS=JSON.parse(fs.readFileSync(0,'utf8')),argv=process.argv;process.argv=[argv[0],argv[1]];
+const {Q,start,perfOf}=require(R+'beat-quest-arm-balance.js');
+const DROP=[0,0,.02,.06,.1,.12],dropAt=(d)=>{d=Math.max(0,Math.min(5,d));const i=Math.floor(d);return DROP[i]+((DROP[i+1]??DROP[i])-DROP[i])*(d-i);},WAVE=[.05,-.04,.02,-.06,.04,0,-.02,.06,-.05,.03];
+let s=1;const rnd=()=>{s=(s*1664525+1013904223)>>>0;return s/4294967296;};
+const spots=Object.values(Q.BEAT_QUEST_TRAIN_SPOTS).flat(),TEAM=['Mocchi','Tiger','Suezo'],BASE=['drum_stick','stone_pendant','plain_charm','metronome'],PLUS=[0,0,1,2,2,3,3,4,4,5],lvOf=e=>Q.beatQuestLevelOf(e).lv;
+const PAT={A:[0,()=>0,()=>0,'N'],B:[1,n=>PLUS[n-1],n=>2*(n-1),'N'],C:[5,n=>Math.min(10,PLUS[n-1]*2),()=>12,'U']};
+const expAt=(pat,no)=>{const x=[0,0,0],per=PAT[pat][0];for(let k=1;k<no;k++){const n=Math.min(3,k);for(let i=0;i<n;i++)x[i]+=Q.beatQuestAdventureBaseExp(k);const sp=spots.filter(z=>z.after<=k).pop();for(let r=0;sp&&r<per;r++){const t=Math.min(sp.hi,Math.max(sp.lo,lvOf(x[0])));for(let i=0;i<n;i++)x[i]+=Q.beatQuestAdventureBaseExp(t);}}return x;};
+const setOf=(no,pat,perks,lv)=>{const [,pf,af,rar]=PAT[pat],x=lv?[0,0,0].map(()=>{let e=0;for(let l=1;l<lv;l++)e+=Q.beatQuestExpToNext(l);return e;}):expAt(pat,no),plus=pf(no),armor=no===1?0:Math.min(4*Math.min(3,no),af(no)),n=Math.min(3,no),members=TEAM.slice(0,n).map((sp,i)=>({sp,exp:x[i]})),forms=[];
+ for(let k=Math.min(10,no);k>=1;k--)for(const [f,,w] of Q.BEAT_QUEST_ARM_GIFTS[k])if(w==='before'||k<no)forms.push(f);const sl=Q.beatQuestArmSlotsAt(no),use=forms.slice(0,n*sl);
+ const arms=Q.beatQuestNormalizeArms({items:use.map((form,i)=>({uid:'a'+i,form,rarity:rar,tier:1,plus,dup:0}))}),W={},items=[],quest={},P={};
+ members.forEach((m,i)=>{const k=Q.beatQuestMemberKey(m);W[k]=Array.from({length:4},(_,z)=>use[i+z*n]?`a${i+z*n}`:null);if(perks)P[k]=Array.isArray(perks)?perks[i]:perks;const g={};BASE.forEach((b,z)=>{if(i+z*n<armor){const it={uid:'bqa-m'+i+'-'+b.replace(/_/g,'-'),from:'quest',base:b,armorTier:1,rarity:'N'};items.push(it);g[Q.beatGearSlotOf(it)]=it.uid;}});quest[k]=g;});
+ const gear=Q.beatGearNormalize({items}),L9=Q.beatGearNormalizeLoadout({quest},gear);return {party:{members,bank:{},techs:{}},equip:{gear,loadout:L9,...(armor?{common:{gear,loadout:L9}}:{}),arms,armWield:W,armSlots:sl,...(perks?{talent:{perks:P}}:{})}};};
+let C=[[0,0],[0,0],[0,0]];const play=(st0,plan,rate,d)=>{let st=st0,n=0,own=0,ex=0;while(!st.over&&n<90){const now=Q.beatQuestTurnNow(st),r=Math.min(1,rate+WAVE[n%10]);n++;
+  if(now.who==='foe'){const g=Q.beatQuestFoeTechNow(st),q=perfOf(Math.max(0,r-dropAt(g?Q.beatQuestTechDan(g,2,d,true):1)*(1-rate)/.2));st=Q.beatQuestTurnApply(st,q,null);st.log=st.log.slice(-2);continue;}
+  if(plan[30+own%10]<3){const go=Q.beatQuestExReady(st);if(go.length){st=Q.beatQuestExFire(st,go);ex+=go.length;if(st.over)break;}}
+  const m=st.members[now.i],id=m.techs[plan[own++%30]%(m.techs.length+1)],t=id&&Q.beatQuestTechById(m.sp,id,m);
+  if(!t||Q.beatQuestTechCost(t)>m.guts){st=Q.beatQuestTurnApply(st,0,Q.BEAT_QUEST_REST_ID);continue;}
+  {const h=Q.beatQuestTalentHit(st,now.i,t),c=C[now.i];c[0]++;if(h.mul>1.001||h.bolt>0)c[1]++;}st=Q.beatQuestTurnApply(st,perfOf(Math.max(0,r-dropAt(Q.beatQuestTechDan(t,2,d,false))*(1-rate)/.2)),id);}
+ const left=st.members.reduce((a,m)=>a+Math.max(0,m.hp)/m.hpMax,0)/st.members.length,win=st.over==='win';return{win,n,left,ex,v:win?n-left*1.5:200+100*st.foe.hp/st.foe.hpMax};};
+const P0=()=>Array.from({length:40},()=>Math.floor(rnd()*5));
+for(const J of JOBS){const set=setOf(J.no,J.pat,{10:'own'},J.lv),st=start(J.no,set),d=Q.beatQuestDanStory(st);const out=[[],[],[]];
+ for(let k=0;k<12;k++){s=1000+k*7919;let p=P0();C=[[0,0],[0,0],[0,0]];let b=play(st,p,J.rate,d),bc=C;for(let i=0;i<70;i++){const q=i%27===26?P0():p.slice();if(i%27!==26)for(let z=0;z<=i%3;z++)q[Math.floor(rnd()*40)]=Math.floor(rnd()*5);C=[[0,0],[0,0],[0,0]];const x=play(st,q,J.rate,d);if(x.v<=b.v){b=x;p=q;bc=C;}}bc.forEach((c,i)=>out[i].push(c));}
+ console.log(J.no,J.rate,'Lv'+J.lv,TEAM.map((t,i)=>t+' '+out[i].reduce((a,c)=>a+c[1],0)+'/'+out[i].reduce((a,c)=>a+c[0],0)).join(' | '));}

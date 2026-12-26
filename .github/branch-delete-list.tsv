@@ -1,6 +1,2 @@
 # 消してよいと確かめた枝(コミットの印<TAB>枝の名前)。tidy-branches が、頭のコミットが印と同じ枝だけ消す。
 # 2026-12-03 追跡表 r1203-005。消し終えたら次の PR で空にする。
-5e24d39936429b790dd7c3df37ac9851a0b98207	claude/party-copy-landscape-20261223
-5e24d39936429b790dd7c3df37ac9851a0b98207	claude/party-copy-landscape-20261223-review
-9c67b3e60bc5ebe450c1483302e0248fd1438a37	claude/mb-leftover-windows-prep-20261223
-2186df62edf06719c8e5b9af939a45f7ee0dd3b4	claude/mb-screens-refresh-20261222
