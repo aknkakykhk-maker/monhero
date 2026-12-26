@@ -1,8 +1,8 @@
 # サクセスくん2の引き継ぎ(2026-12-26)
 
 ## 目的
-モンヒロサクセスの直し4件を、1つの PR にまとめて公開する(窓口の指示: 検査台が混んでいるので 1〜2本にまとめる・コミットは分けたまま・本文も分けて書く・ミハリ35はまとめた版で1回)。
-窓口 `session_0113GBaCCe57vnmvsZ6f3TFr`・ミハリ35 `session_0113GBaBVfE4CLnV7tqAtjjX`・マージ係 `session_0113GBaEzqzjkcWnz7gTdYCx`。
+モンヒロサクセスの直し4件を、1つの PR にまとめて公開する(窓口の指示: 検査台が混んでいるので 1〜2本にまとめる・コミットは分けたまま・本文も分けて書く・ミハリ36はまとめた版で1回)。
+窓口 `session_0113GBaCCe57vnmvsZ6f3TFr`・ミハリ36 `session_0113GBaCVbnmQhVkMpVJ6gHb`(35は閉じた)・マージ係 `session_0113GBaEzqzjkcWnz7gTdYCx`。
 
 ## いまの状態
 - 枝 `claude/success-bundle-preview-20261226` に4件を重ねた。土台は「手元の土台」のコミット 9d9318da8(#11021 の中身)。**このコミットと、引き継ぎメモのコミットは PR に入れない**
@@ -26,7 +26,7 @@
 ## 次の1手
 1. #11021 が main に入ったら、main を取り込んで新しい枝を作り、まとめた枝の 9d9318da8 より後のコミット(メモを除く)を順に当てる
 2. ビルド → `node tools/run-checks.js --changed` → `node tools/browser/visual-compare-check.js`(違いがあれば `visual-intended.json` に社長の OK の番号で控える)→ `node tools/ctx.js gate`
-3. PR を作る(`ctx.js ci-turn push` を通す。本文は4件に分ける)→ ミハリ35 → CI が全部緑 → マージ係へ
+3. PR を作る(`ctx.js ci-turn push` を通す。本文は4件に分ける)→ ミハリ36 → CI が全部緑 → マージ係へ
 4. 公開の後、窓口へ「何を直したか・どこを見ればよいか」を知らせる
 
 ## 道具
