@@ -134,12 +134,17 @@ const cut = (page, sel) => page.evaluate((s) => {
     const s2 = await state(page), ex = await expected(page, 'gift');
     // ⑩ 同じ端末の別の窓が、持ち物を先に書いた
     const other = await page.context().newPage(); await other.goto(`http://localhost:${PORT}/monster-hero/manifest.json`);
-    await other.evaluate(() => { const o = JSON.parse(localStorage.getItem('mh_owned_items')); localStorage.setItem('mh_owned_items', JSON.stringify({ ...o, peer_gift: 1, peer_tea: 5 })); });
+    // もう1つの窓の書き込みが、この画面にも見えてから「前の中身」を控える。混んだ台で、見える前に控えて食い違った(2026-12-27 の CI。次の「別の窓で増えた物も残る」は通っていて、端末の中身は無事だった)。
+    // この画面が持ち物を書いていたら、書いた関数も出す
+    await page.evaluate(() => { window.__wrote = []; const set = Storage.prototype.setItem; Storage.prototype.setItem = function (k, v) { if (k === 'mh_owned_items') window.__wrote.push(`${v} ← ${String(new Error().stack).split('\n').slice(2, 7).map(x => x.trim().split(' ')[1]).join(' ← ')}`); return set.call(this, k, v); }; });
+    const theirs = await other.evaluate(() => { const o = JSON.parse(localStorage.getItem('mh_owned_items')); localStorage.setItem('mh_owned_items', JSON.stringify({ ...o, peer_gift: 1, peer_tea: 5 })); return localStorage.getItem('mh_owned_items'); });
+    const arrived = await page.waitForFunction((v) => localStorage.getItem('mh_owned_items') === v, theirs, { timeout: 8000, polling: 20 }).then(() => true, () => false);
     const d2 = await disk();
     await twice(page, go); await page.waitForTimeout(900);
     const s3 = await state(page);
     const d3 = await disk(), was = new Map(JSON.parse(d2));
-    check('⑩ もう1つの窓が先に書いていたら、端末の中身は変わらず、友情も上がらない', d3 === d2 && s3.peer === s2.peer && ex.peer > 0 && !await page.locator('[data-growth-fx-sheet]').count(), `${s2.peer} → ${s3.peer} ${JSON.parse(d3).filter(([k, v]) => was.get(k) !== v).map(([k]) => k).join(' ')}`);
+    check('⑩ もう1つの窓が先に書いていたら、端末の中身は変わらず、友情も上がらない', d3 === d2 && arrived && s3.peer === s2.peer && ex.peer > 0 && !await page.locator('[data-growth-fx-sheet]').count(),
+      `${s2.peer} → ${s3.peer} ${JSON.parse(d3).filter(([k, v]) => was.get(k) !== v).map(([k, v]) => `${k}: ${was.get(k)} → ${v}`).join(' ')}${arrived ? '' : ' 届いていない'} この画面が書いた: ${JSON.stringify(await page.evaluate(() => window.__wrote))}`);
     await other.close();
     await page.reload({ waitUntil: 'domcontentloaded' }); await toHome(page); await finishTalk(page); await toMap(page); await openGive();
     await twice(page, go); await page.locator('[data-growth-fx-sheet]').waitFor({ timeout: 8000 }).catch(() => {});
