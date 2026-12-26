@@ -16,7 +16,7 @@
 //   ⑫ ページのエラーが出ない
 const { eachPage } = require('../browser/each-page'); // 大きさ・場面ごとの回を同時に進める(待ちが重なるだけ。確かめる項目は同じ・2026-12-06 ブラウザ検査の見直し)
 const http = require('http'), path = require('path'), fs = require('fs');
-const root = path.resolve(__dirname, '..', '..'), PORT = 9247;
+const root = path.resolve(__dirname, '..', '..'); let PORT = 0; // 番号は空いている物を使う(固定だと、並べて回した時に後の方が EADDRINUSE で落ちる)
 const { quietBootSeed, updateNoticeSeed, oneTimeNoticeSeed } = require(path.resolve(__dirname, '..', 'boot/quiet-boot-seed'));
 const { MIME, STORY_IDS, seed, toHome, waitFaces, finishTalk, pressLife } = require(path.resolve(__dirname, 'life-browser-shared'));
 const SHOTS = process.argv.includes('--shots');
@@ -45,7 +45,7 @@ const pressable = (page, sel) => page.evaluate((s) => { const b = document.query
     if (!file.startsWith(root) || !fs.existsSync(file) || fs.statSync(file).isDirectory()) { res.writeHead(404); res.end(); return; }
     res.writeHead(200, { 'Content-Type': MIME[path.extname(file).toLowerCase()] || 'application/octet-stream' }); fs.createReadStream(file).pipe(res);
   });
-  await new Promise(r => server.listen(PORT, r));
+  await new Promise(r => server.listen(0, r)); PORT = server.address().port;
   if (SHOTS) fs.mkdirSync(shotDir, { recursive: true });
   const browser = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium' });
   const errors = [];
@@ -108,11 +108,14 @@ const pressable = (page, sel) => page.evaluate((s) => { const b = document.query
       check('② 確かめの窓は毎回出る', (await page.locator('[data-assistant-life-buy-confirm]').count()) === 1);
       // 裏クイックが回っているあいだ(助手ライフを開くと自動で始まる)は全面の演出がためられるので、小さな札で出す(2026-11-09 社長「ここで親密度上がる演出なかったよ」)
       const quickLive = await page.evaluate(() => { if (document.querySelector('[data-life-quick-run="live"]')) return 'real'; const d = document.createElement('div'); d.setAttribute('data-life-quick-run', 'live'); d.id = 'check-quick-live'; d.hidden = true; document.body.appendChild(d); return 'stub'; });
+      // 札は順に出て消えるので、押す前から画面の変わり目ごとに控える(押してから見に行くと、混んだ台で最初の「友情Lv」の札を見逃した・2026-12-26 の CI)
+      await page.evaluate(() => { const seen = window.__chips = new Set(), look = () => document.querySelectorAll('.mh-gfx-chip').forEach((e) => seen.add(e.innerText.replace(/\s+/g, ' '))); look(); window.__chipsWatch = new MutationObserver(look); window.__chipsWatch.observe(document.body, { childList: true, subtree: true, characterData: true }); });
       await page.locator('[data-assistant-life-buy-go]').click(); await page.waitForTimeout(600); await finishTalk(page);
       const chips = new Set(); let shot7 = false;
       for (let i = 0; i < 24; i++) { for (const t of await page.locator('.mh-gfx-chip').allInnerTexts().catch(() => [])) chips.add(t.replace(/\s+/g, ' ')); if (SHOTS && !shot7 && chips.size >= 2) { shot7 = true; await page.screenshot({ path: path.join(shotDir, 'tate-7-pair-fx.png') }); } await page.waitForTimeout(150); }
+      for (const t of await page.evaluate(() => { window.__chipsWatch.disconnect(); return [...window.__chips]; })) chips.add(t);
       const chipText = [...chips].join(' / ');
-      check(`④ 裏クイック中(${quickLive})に2人に贈ると、すぐ出る札で「友情Lv」と2人それぞれの「仲良し度」が出る`, /友情Lv/.test(chipText) && (chipText.match(/仲良し度/g) || []).length >= 2, chipText.slice(0, 160));
+      check(`④ 裏クイック中(${quickLive})に2人に贈ると、すぐ出る札で「友情Lv」と2人それぞれの「仲良し度」が出る`, /友情Lv/.test(chipText) && new Set([...chipText.matchAll(/([^\s・]+)・仲良し度/g)].map((x) => x[1])).size >= 2 /* 同じ人の札は足し上がって文が変わるので、名前の違いで数える */, chipText.slice(0, 160));
       await page.evaluate(() => { const d = document.getElementById('check-quick-live'); if (d) d.remove(); });
       await closeFx(page);
       await page.locator('[data-assistant-life-scene-back]').click({ timeout: 3000 }).catch(() => {}); await page.waitForTimeout(300);

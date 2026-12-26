@@ -21,6 +21,7 @@ ${RF_H} .mhg-row>.mhg-plate.thin${RF_NM}:enabled{border-width:3px;box-shadow:0 0
 ${RF_H} .mhg-row>.mhg-plate.thin${RF_NM}:enabled:active{transform:translateY(4px);box-shadow:inset 0 2px 5px #0008,0 0 0 1.5px #0a0d0c,0 1px 0 1.5px #3b2a12}
 /* ボタンが1つだけの窓: どの窓でも同じ幅(6割・220pxまで)で真ん中に置く(2026-12-26 r1226-088) */
 .mh-msheet .mh-msheet-ft>.mh-msheet-btn:only-child,.mh-msheet-box.guide .mh-msheet-ft>.mh-msheet-btn:only-child{flex:0 0 auto;width:60%;min-width:140px;max-width:220px;min-height:50px;font-size:16px!important}
+${RF_H} :is(.mh-mframe.rf :is([data-mh-back],[data-crash-notice-close]):not(.mhg-row *,.grid *),.mh-gd-panel>*,.mh-gd-panel .mhg-row>:only-child).mhg-plate.wide{display:flex;width:60%;min-width:140px;max-width:220px;min-height:50px;margin:2px auto 8px!important;font-size:16px!important;justify-self:center}
 /* 石の色ちがい(ModalSheet の stone="violet"): モンヒロビートの窓は紫の石 */
 ${RF_H} .mh-msheet.rf[data-stone=violet]{background:#07040fd9!important}
 ${RF_H} .mh-msheet.rf[data-stone=violet] .mh-msheet-box{background:linear-gradient(#1c1330e6,#120c22e6) padding-box,var(--rf-st,none) 0 0/240px padding-box,linear-gradient(#46346b,#46346b) padding-box,${RF_GOLD}}
@@ -44,6 +45,24 @@ ${RF_H}[data-mh-card] .mh-win-item{border-color:#3a516b;background:linear-gradie
 .mh-gd-count{display:block;margin-top:1px;font-size:11px;font-weight:700;opacity:.85;font-variant-numeric:tabular-nums}
 .mh-msheet-box.guide .mh-msheet-ft{gap:8px}
 .mh-msheet-box.guide .mh-msheet-btn{flex:1 1 0;min-height:50px;font-size:16px!important;white-space:nowrap}
+/* 画面の上に浮かべる案内の板(バトルのれんしゅう・画面の案内)。光らせた所を残すため、窓(幕つき)にしない */
+.mh-gd-panel{padding:12px;border:2px solid #c9963f;border-radius:16px;background:#10201b;color:#fff;box-shadow:0 6px 24px #000c}
+${RF_H} .mh-gd-panel{border:3px solid transparent;background:${rfwBox()};box-shadow:0 0 0 2px #0a0d0c,0 10px 28px #000c}
+.mh-gd-panel>.mh-gd-talk{margin-bottom:10px}
+/* 画面の案内は、光らせた所をなるべく残すため、低い板にする(縦の画面の難易度の札が隠れない高さ) */
+.mh-gd-panel.tight{padding:7px 9px 6px}.mh-gd-panel.tight>.mh-gd-talk{gap:10px;margin-bottom:6px;align-items:center}
+.mh-gd-panel.tight .mh-gd-say{padding:6px 10px;font-size:13px;line-height:1.45}.mh-gd-panel.tight .mh-gd-say::before{bottom:calc(50% - 8px)}
+${RF_H} .mh-gd-panel.tight .mhg-plate${RF_NM}{min-height:44px!important;margin:1px 2px 6px!important}
+/* 名前と値の行(数の前後・使う数など)。磨いた面に並べる。大きくしたい行は big */
+.mh-win-rows{margin:0;padding:4px 12px;border:1px solid #47574f;border-radius:10px;background:#10201b;box-shadow:inset 0 1px 3px #000}
+${RF_H} .mh-win-rows{background:${RF_POLISH}}
+.mh-win-rows>div{display:flex;min-height:32px;align-items:center;justify-content:space-between;gap:10px}.mh-win-rows>div+div{border-top:1px solid #ffffff17}
+.mh-win-rows dt{min-width:0;font-size:13px;font-weight:700;color:#d6cba9}.mh-win-rows dd{flex:none;margin:0;font-size:14px;font-weight:900;color:#fff6dc;font-variant-numeric:tabular-nums}.mh-win-rows .big dd{font-size:18px;color:#ffd96a}
+.mh-win-note{font-size:13px;font-weight:700;line-height:1.6}.mh-win-note.warn{padding:9px 12px;border:1px solid #b3563c;border-radius:10px;background:#3a1610;color:#ffd9c9}.mh-win-err{text-align:center;font-size:13px;font-weight:900;color:#ff9d8a}
+/* 縦は1列、低い横の画面は左右2列(左 = 選ぶ所・右 = 結果)。決めるボタンと結果の数が、送らずに同時に見える */
+.mh-win-cols{display:flex;flex-direction:column;gap:12px}.mh-win-cols>div{display:flex;min-width:0;flex-direction:column;gap:10px}
+@media(max-height:460px) and (min-width:520px){.mh-win-cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;align-items:start}}
+@media(max-width:460px) and (min-height:520px){[data-mh-view-rotation="true"] .mh-win-cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;align-items:start}}
 /* 選ぶ行(助手・時刻の形など): 磨いた面。選択中は黄のふち */
 .mh-win-pick{display:flex;width:100%;min-height:72px;align-items:center;gap:10px;padding:8px 12px;border:2px solid #47574f;border-radius:12px;background:#10201b;box-shadow:inset 0 1px 3px #000,0 3px 0 #0a0d0c;color:#fff6dc;text-align:left}
 .mh-win-pick.center{min-height:62px;justify-content:center;text-align:center}
@@ -51,6 +70,11 @@ ${RF_H}[data-mh-card] .mh-win-item{border-color:#3a516b;background:linear-gradie
 button.mh-win-pick:active{transform:translateY(2px);box-shadow:inset 0 1px 3px #000,0 1px 0 #0a0d0c}
 .mh-win-pick[aria-pressed=true]{border-color:#fde047;background:#2a3b1f}
 ${RF_H} .mh-win-pick{background:${RF_POLISH}}
+/* 新しい助手の紹介: 話している助手を明るく大きく */
+.mh-gd-cast{display:flex;align-items:flex-end;justify-content:center;gap:12px;margin-bottom:10px}
+.mh-gd-cast>span{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:11px;font-weight:900;color:#8fa39a;opacity:.4;transform:scale(.86);transition:opacity .18s,transform .18s}
+.mh-gd-cast>span.on{opacity:1;transform:none;color:var(--who)}
+.mh-gd-say.solo::before{display:none}
 ${RF_H} .mh-msheet.rf[data-stone=violet] .mh-win-pick{border-color:#5a4d92;background:linear-gradient(#0008,#0000 50%),#1b1338}
 ${RF_H} .mh-msheet.rf[data-stone=violet] .mh-win-pick[aria-pressed=true]{border-color:#fde047;background:${rfStone('#7a6cb8', 60, 0, '#0000')}}
 @media(max-height:460px){.mh-msheet.at-bottom .mh-msheet-box.guide{max-width:min(680px,100%)}.mh-gd-say{padding:8px 11px;font-size:13px;line-height:1.5}.mh-msheet-box.guide .mh-msheet-btn{min-height:44px}.mh-msheet-box.guide.pic .mh-msheet-bd{display:grid;grid-template-columns:minmax(0,38%) minmax(0,1fr);column-gap:14px;align-items:center}.mh-gd-pic{margin:0;max-height:54vh}}
@@ -66,6 +90,11 @@ const assistantGuideText = (text, keep = []) => {
     const m = plan[i - 1].space ? null : /^[♪☆★♡♥]+/.exec(plan[i].t);
     if (m) { plan[i - 1].t += m[0]; plan[i].t = plan[i].t.slice(m[0].length); }
   }
+  // 「ごほうび|がたまる」のように、助詞の「が」「を」だけが行の頭に来ないよう、前の言葉へ付ける(「がんばる」「がっつり」などの言葉の頭は動かさない)
+  for (let i = 1; i < plan.length; i += 1) {
+    if (plan[i - 1].space || !/[ぁ-んァ-ヶー一-龠々〇]$/.test(plan[i - 1].t) || !/^(?:を|が(?![んっちまい]))/.test(plan[i].t)) continue;
+    plan[i - 1].t += plan[i].t[0]; plan[i].t = plan[i].t.slice(1);
+  }
   const spans = keep.filter((x) => x && x.length <= 12).flatMap((x) => { const out = []; for (let at = text.indexOf(x); at >= 0; at = text.indexOf(x, at + x.length)) out.push([at, at + x.length]); return out; });
   const list = []; let pos = 0;
   for (const p of plan) { // 言葉の中の切れ目は、前の切れ端とつなぐ
@@ -75,6 +104,10 @@ const assistantGuideText = (text, keep = []) => {
   }
   return <>{list.filter((p) => p.t).map((p, i, all) => <React.Fragment key={i}>{i > 0 && !p.space && !all[i - 1].space && <wbr/>}{p.keep ? <span style={{ whiteSpace: 'nowrap' }}>{p.t}</span> : p.t}</React.Fragment>)}</>;
 };
+// 文を、渡した切れ目だけで折る(「マスモン|がいなくなります」のような変な折れ方をさせない)。1つの切れ端は15字くらいまで
+const winWords = (...words) => words.map((t, i) => <span key={i} className="inline-block">{t}</span>);
+// 名前と値の行。rows … [名前, 値, 大きくするか] の並び(偽の物は飛ばす)
+const WinRows = ({ rows }) => <dl className="mh-win-rows">{rows.filter(Boolean).map(([name, value, big]) => <div key={name} className={big ? 'big' : ''}><dt>{name}</dt><dd>{value}</dd></div>)}</dl>;
 // 助手の案内の窓。
 //   who / expression … 話す助手と表情 / title・count … 題と「1 / 3」/ say … 吹き出し1つの中身 / says … 吹き出しを何個も出す時の並び(文の切れ端の並びを渡さない)
 //   image … 案内の絵 / note … 下の1行の注 / head・children … 吹き出しの上・下に足す物(一覧など)
@@ -99,6 +132,24 @@ const AssistantGuideSheet = ({ who, expression = 'happy', title = null, label = 
         </div>}
         {children}
         {note ? <p className="mh-gd-note">{note}</p> : null}
+      </div>
+    </ModalSheet>
+  );
+};
+// 新しい助手の紹介(きき・ももすけ)。何人かで話すので、顔を並べて話している助手だけを明るくする。窓の外・中のどこを押しても次へ
+//   script … [{ who, e, t }] / onStep(次の番号) / onDone … 見たことにする(スキップも同じ)
+const AssistantIntroSheet = ({ label, script, step, onStep, onDone }) => {
+  const low = typeof window !== 'undefined' && window.innerHeight < 460;
+  const line = script[step], speaker = assistantById(line.who), last = step === script.length - 1;
+  // 顔を並べるのは、この台本に出てくる助手だけ(まだ登場していない助手を映さない)
+  const cast = ASSISTANT_LIST.filter((who) => script.some((l) => l.who === who.id));
+  const next = () => { if (last) onDone(); else onStep(step + 1); };
+  return (
+    <ModalSheet place="bottom" size="guide" label={label} zIndex={77000} onClose={next} title={<>新しい助手<small className="mh-gd-count">{step + 1} / {script.length}</small></>}
+      footer={<>{!last && <ModalSheetButton onClick={onDone}>スキップ</ModalSheetButton>}<ModalSheetButton kind={last ? '' : 'go'} onClick={next}>{last ? '閉じる' : '次へ'}</ModalSheetButton></>}>
+      <div onClick={next} style={{ '--who': speaker.accent }}>
+        <div className="mh-gd-cast">{cast.map((who) => { const on = who.id === line.who; return <span key={who.id} className={on ? 'on' : ''}><AssistantFace who={who} size={low ? 44 : on ? 84 : 64} accent={who.accent} expression={on ? line.e : 'normal'}/>{who.name}</span>; })}</div>
+        <div className="mh-gd-say solo" style={bubbleWrapStyle()}>{assistantGuideText(line.t)}</div>
       </div>
     </ModalSheet>
   );

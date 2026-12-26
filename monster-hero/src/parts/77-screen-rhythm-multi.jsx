@@ -4945,7 +4945,7 @@ const RHYTHM_MODE_SELECT_V2_CSS=`/* モンヒロビートのモード選びの�
 function RhythmMultiScreen(props) {
   return (<><RhythmMultiScreenBody {...props} /><RhythmWatchScreen songs={props.songs} resolveIconUrl={props.resolveIconUrl} /></>);
 }
-function RhythmMultiScreenBody({ profile, songs, difficultiesOf, difficultyList, bestRecords, resolveIconUrl, quickRunInfo = null, onRestartQuickRun = null, onResumeQuickRun = null, onPreviewSong = null, onUserGesture = null, multiLook = 'LIGHT', onChangeMultiLook = null, multiLiveBoard = true, onChangeMultiLiveBoard = null, multiMemberBubble = true, onBack, onStartPlay, modeSelect = null, onRoomEntered = null, rankingSupport = null, masuMons = [], masuPicker = null, buddyTickets = 0, onUseBuddyTicket = null, onRefundBuddyTicket = null, onOpenMasuBeat = null, onStepAway = null, sessionAssistants = [], guideAssistantId = '', onOpenOptions = null, onCloseOptions = null }) {
+function RhythmMultiScreenBody({ profile, songs, difficultiesOf, difficultyList, bestRecords, resolveIconUrl, quickRunInfo = null, onRestartQuickRun = null, onResumeQuickRun = null, onPreviewSong = null, onUserGesture = null, multiLook = 'LIGHT', onChangeMultiLook = null, multiLiveBoard = true, onChangeMultiLiveBoard = null, multiMemberBubble = true, onBack, onStartPlay, modeSelect = null, onRoomEntered = null, rankingSupport = null, masuMons = [], masuPicker = null, buddyTickets = 0, onUseBuddyTicket = null, onRefundBuddyTicket = null, onGrantBuddyTickets = null, onBuddySaveFailed = null, onOpenMasuBeat = null, onStepAway = null, sessionAssistants = [], guideAssistantId = '', onOpenOptions = null, onCloseOptions = null }) {
   const selectLayout = useRhythmMultiSelectLayout();
   const view = useRhythmMultiView();
   // 助手が選ぶ曲を「無料+持っている曲」にするため、持っている曲を先に読んでおく(2026-11-13。マルチで何かを止めるわけではない)
@@ -5062,15 +5062,19 @@ function RhythmMultiScreenBody({ profile, songs, difficultiesOf, difficultyList,
   //   人が来て席をゆずった … いままでどおり返す(cpuBrain.refund)
   //   部屋を出た(呼んだ人が抜けた・部屋が解散した) … 1曲も始まっていなければ返す(cpuBrain.ended)。1曲始まったら使った扱い(cpuBrain.started)
   //   アプリを閉じて残った控え … 次にモンヒロビートを開いたとき一度だけ返す(rhythmBuddySettleLeftoversOnce)
+  //   端末に書けなかったら 'save' が返る。何も動いていないので、画面の上の赤い知らせ(60-app.jsx)で伝える
+  const buddySaveNg = (text) => { if (onBuddySaveFailed) onBuddySaveFailed(text); };
   const refundBuddy = (masuId, callId) => {
-    void rhythmBuddySettle(callId, 'bump', onRefundBuddyTicket);
-    setBuddyBumped(true);
+    void rhythmBuddySettle(callId, 'bump', onRefundBuddyTicket).then((paid) => {
+      setBuddyBumped(paid === 'save' ? 'unsaved' : 'back');
+      if (paid === 'save') buddySaveNg(RHYTHM_BUDDY_REFUND_NG_TEXT);
+    });
   };
   const endBuddy = (masuId, callId) => {
-    void rhythmBuddySettle(callId, 'end', onRefundBuddyTicket).then((paid) => { if (paid) RHYTHM_BUDDY_REFUND_NOTE.add(paid); });
+    void rhythmBuddySettle(callId, 'end', onRefundBuddyTicket).then((paid) => { if (paid === 'save') buddySaveNg(RHYTHM_BUDDY_REFUND_NG_TEXT); else RHYTHM_BUDDY_REFUND_NOTE.add(paid); });
   };
   const startBuddy = (masuId, callId) => { void RHYTHM_BUDDY_STORE.update((st) => rhythmBuddyMarkStarted(st, callId)); };
-  const [buddyBumped, setBuddyBumped] = React.useState(false);
+  const [buddyBumped, setBuddyBumped] = React.useState(''); // '' / 'back'(返した)/ 'unsaved'(まだ返せていない)
   // 寝ている助手に断られたとき、呼ぶシートに出す一言 { id, line, at }
   const [buddyRefused, setBuddyRefused] = React.useState(null);
   React.useEffect(() => { RHYTHM_MULTI.setCpuBrain({ ...rhythmAssistSessionWrapBrain(rhythmBuddyMakeBrain(songs), songs), refund: refundBuddy, ended: endBuddy, started: startBuddy }); }, [buddySongKey]);
@@ -5081,13 +5085,10 @@ function RhythmMultiScreenBody({ profile, songs, difficultiesOf, difficultyList,
     if (!masu || !RHYTHM_MULTI.canSummon()) { setBuddySheet(''); return; }
     const day = rhythmBuddyDayKey(Date.now());
     const call = { id: rhythmBuddyCallId(), masuId: masu.id, at: Date.now(), load: RHYTHM_BUDDY_LOAD_ID };
-    let paid = (await RHYTHM_BUDDY_STORE.update((st) => rhythmBuddyUseFreeWithCall(st, day, call))) ? 'free' : '';
-    if (!paid && onUseBuddyTicket) {
-      try { paid = (await onUseBuddyTicket()) === true ? 'ticket' : ''; } catch (_) { paid = ''; }
-      if (paid) await RHYTHM_BUDDY_STORE.update((st) => rhythmBuddyAddCall(st, { ...call, paid: 'ticket', day }));
-    }
+    const paid = await rhythmBuddyPay(call, day, onUseBuddyTicket);
+    if (paid === 'save') { buddySaveNg(RHYTHM_BUDDY_PAY_NG_TEXT); return 'save'; }
     if (!paid) return;
-    setBuddyBumped(false);
+    setBuddyBumped('');
     const mon = RHYTHM_BUDDY_STORE.get().mons[masu.id];
     const joined = RHYTHM_MULTI.summon({ masuId: masu.id, callId: call.id, name: rhythmBuddyMasuName(masu), level: mon ? rhythmBuddyLevelInfo(mon.exp).level : 1, baseId: masu.baseId, colors: getMasuColors(masu) });
     // 払っているあいだに満員・ライブ中になって入れなかったら、払ったぶんをすぐ返す
@@ -5110,13 +5111,10 @@ function RhythmMultiScreenBody({ profile, songs, difficultiesOf, difficultyList,
       wokeUp = woke.came;
       if (!woke.came) { setBuddyRefused({ id: who.id, line: woke.line, at: Date.now() }); return 'refused'; }
     }
-    if (!paid) paid = (await RHYTHM_BUDDY_STORE.update((st) => rhythmBuddyUseFreeWithCall(st, day, call))) ? 'free' : '';
-    if (!paid && onUseBuddyTicket) {
-      try { paid = (await onUseBuddyTicket()) === true ? 'ticket' : ''; } catch (_) { paid = ''; }
-      if (paid) await RHYTHM_BUDDY_STORE.update((st) => rhythmBuddyAddCall(st, { ...call, paid: 'ticket', day }));
-    }
+    if (!paid) paid = await rhythmBuddyPay(call, day, onUseBuddyTicket);
+    if (paid === 'save') { buddySaveNg(RHYTHM_BUDDY_PAY_NG_TEXT); return 'save'; }
     if (!paid) return 'no_ticket';
-    setBuddyBumped(false);
+    setBuddyBumped('');
     const joined = RHYTHM_MULTI.summon({ masuId: key, callId: call.id, name: rhythmAssistSessionName(who.id), level: rhythmAssistSessionLevel(RHYTHM_ASSIST_SESSION_STORE.get(), who.id), baseId: '', colors: [], assistantId: who.id });
     if (!joined) endBuddy(key, call.id);
     else if (wokeUp) rhythmAssistSessionNoteWoken(who.id);
@@ -6205,7 +6203,7 @@ function RhythmMultiScreenBody({ profile, songs, difficultiesOf, difficultyList,
                   {invitePanel && inviteListBody}
                 </section>
               )}
-                {buddyBumped && <p data-rhythm-buddy-bumped className="text-[11px] font-black leading-snug text-amber-200">人が入ってきたので、呼んだマスモンは席をゆずって帰りました(使った回数・券は戻りました)</p>}
+                {buddyBumped && <p data-rhythm-buddy-bumped className="text-[11px] font-black leading-snug text-amber-200">人が入ってきたので、呼んだマスモンは席をゆずって帰りました{buddyBumped === 'back' ? '(使った回数・券は戻りました)' : ''}</p>}
                 {/* 横・🔄横では、上の帯の「呼ぶ」と同じなので隠す(B1) */}
                 <div className="landscape:hidden">{buddyCallButton()}</div>
                 {/* 招待の部屋は、開いたままほかの画面へ出られる(2026-10-29 社長・案A)。相手が来たら上の帯(RhythmMultiAwayBar)で知らせる */}
@@ -6360,7 +6358,7 @@ function RhythmMultiScreenBody({ profile, songs, difficultiesOf, difficultyList,
               humans={team.rows.filter((row) => !row.m.cpu).length}
               score={cpuRow.res.score} maxScore={((typeof RHYTHM_PLAY_DIFFICULTIES !== 'undefined' ? RHYTHM_PLAY_DIFFICULTIES : []).find((d) => d.id === cpuRow.res.diffId) || {}).maxScore || 0} />
             ) : (
-            <RhythmAssistSessionGrowth key={assistantId} assistantId={assistantId} ownerRes={myRow.res} onTickets={(n) => { for (let i = 0; i < n; i += 1) { if (onRefundBuddyTicket) void onRefundBuddyTicket(); } }} round={room.round} songId={room.songId} diffId={cpuRow.res.diffId} durationMs={song ? Number(song.playDurationMs) || 0 : 0} teamRank={team.rank}
+            <RhythmAssistSessionGrowth key={assistantId} assistantId={assistantId} ownerRes={myRow.res} onTickets={(n) => { if (onGrantBuddyTickets) void onGrantBuddyTickets(n); }} round={room.round} songId={room.songId} diffId={cpuRow.res.diffId} durationMs={song ? Number(song.playDurationMs) || 0 : 0} teamRank={team.rank}
               chartLevel={song && song.difficulties && song.difficulties[cpuRow.res.diffId] ? (typeof rhythmChartJudgeLevel === 'function' ? rhythmChartJudgeLevel(song.songId, cpuRow.res.diffId, song.difficulties[cpuRow.res.diffId]) : Number(song.difficulties[cpuRow.res.diffId].level) || 0) : 0}
               humans={team.rows.filter((row) => !row.m.cpu).length}
               score={cpuRow.res.score} maxScore={((typeof RHYTHM_PLAY_DIFFICULTIES !== 'undefined' ? RHYTHM_PLAY_DIFFICULTIES : []).find((d) => d.id === cpuRow.res.diffId) || {}).maxScore || 0} />

@@ -3353,7 +3353,7 @@ const CardAutoTicketSheet = ({ info, tickets, busy = false, onUse, onClose }) =>
     </ModalFrame>
   );
 };
-const CardBattleScreen = ({ screen, onNavigate, onExit, onHomeRefreshNavigate = null, exitLabel = '戻る', seenStoryIds = [], debug = false, cupItems = null, onBgm, onQuickLoops, onOpenMarket, topAssistant = null, rank = null, bgmPreview = null, quickRun = null, quickAutoReady = false, onSettings = null, sessionTickets = null, onUseSessionTicket = null, onRefundSessionTicket = null, raidChallenge = null }) => {
+const CardBattleScreen = ({ screen, onNavigate, onExit, onHomeRefreshNavigate = null, exitLabel = '戻る', seenStoryIds = [], debug = false, cupItems = null, onBgm, onQuickLoops, onOpenMarket, topAssistant = null, rank = null, bgmPreview = null, quickRun = null, quickAutoReady = false, onSettings = null, sessionTickets = null, onUseSessionTicket = null, raidChallenge = null }) => {
   const db = typeof CARD_BATTLE_DATA !== 'undefined' ? CARD_BATTLE_DATA : null;
   const [save, setSave] = useState(null);
   const [view, setView] = useState('top');
@@ -3426,23 +3426,25 @@ const CardBattleScreen = ({ screen, onNavigate, onExit, onHomeRefreshNavigate = 
     void cardAutoRewardLoad().then((r) => { if (alive) applyAutoLoaded(r); }).catch(() => {});
     return () => { alive = false; };
   }, [view, deckPick]);
-  // 確認の窓の「1枚使って1回ふやす」。券は 60 の consumeBuddyTicket を通し、書けなければ refundBuddyTicket で返す(96 の中で)
+  // 確認の窓の「1枚使って1回ふやす」。券は 60 の consumeBuddyTicket を通し、ごほうびの回数とひとまとまりで書く(96 の中で)
   //   count … 使う枚数(何枚使うかの窓 CardAutoTicketSheet で選ぶ。2026-11-07 社長「複数枚できるようにして」)
   const autoTicketSheet = autoTicketAsk && typeof CardAutoTicketSheet === 'function'
     ? <CardAutoTicketSheet info={autoInfo} tickets={Number.isInteger(sessionTickets) ? sessionTickets : 0} busy={autoTicketBusy} onUse={(k) => { void useAutoTicket(k); }} onClose={() => setAutoTicketAsk(false)}/> : null;
+  const autoTicketBusyRef = useRef(false); // 続けて2回押しても1回分
   const useAutoTicket = async (count = 1) => {
-    if (autoTicketBusy || typeof cardAutoRewardAddExtra !== 'function') return;
+    if (autoTicketBusyRef.current || typeof cardAutoRewardAddExtra !== 'function') return;
+    autoTicketBusyRef.current = true;
     setAutoTicketBusy(true);
     try {
-      const res = await cardAutoRewardAddExtra({ consume: onUseSessionTicket, refund: onRefundSessionTicket, count });
+      const res = await cardAutoRewardAddExtra({ consume: onUseSessionTicket, count });
       const l = res && res.loaded;
       if (l) applyAutoLoaded(l);
       // 残りがあるうちからも足せるので、使い切ったあとに戻す前の言い方はやめて「ふえました」にした(2026-11-07 部長)
       setAutoTicketNote(res && res.ok ? `オートのごほうびが${res.count}回ふえました`
         : res && res.why === 'limit' ? '今日はこれ以上ふやせません'
           : res && res.why === 'noTicket' ? 'セッション券が足りません'
-              : '保存できなかったので、セッション券は戻しました');
-    } finally { setAutoTicketBusy(false); setAutoTicketAsk(false); }
+              : '保存できませんでした。セッション券は減っていません');
+    } finally { autoTicketBusyRef.current = false; setAutoTicketBusy(false); setAutoTicketAsk(false); }
   };
   // マルチは、入口で相手を決めたあとにデッキ選びを挟む(2026-10-30 社長「相手を選んだあとにして」。91 の CARD_PVP_NEXT)。
   //   試合のあとに部屋を出て入口へ戻るとき(over → idle)は挟まない(次に相手を決めたときに選ぶ)。「もう1戦」は同じ部屋・同じデッキのまま
@@ -4810,7 +4812,8 @@ const CardBattleScreen = ({ screen, onNavigate, onExit, onHomeRefreshNavigate = 
         </div>
         {/* 2026-12-06 束5: 主は「もう1度」の金の板1つ。「この対戦を見る」「相手を選ぶ」は薄い板を上の段に並べる(前は主ボタンが2つに見えた) */}
         <div className={`${SCREEN_FOOTER_CLASS} grid grid-cols-1 gap-2`}>
-          <PlateRow>
+          {/* 小さい横の細い列では2つ並ばないので、縦に積む(「この対戦を見る」がはみ出さない幅を守る) */}
+          <PlateRow cols="repeat(auto-fit,minmax(126px,1fr))" style={{ gridAutoFlow: 'row' }}>
           {!result.replay && result.replayRec && <PlateButton thin data-card-result-replay="auto" onClick={() => { Audio_.fgSe.tap(); openReplayRec(result.replayRec, 'result'); }}>この対戦を見る</PlateButton>}
           {result.replay && <PlateButton thin data-card-result-replay onClick={() => { Audio_.fgSe.tap(); void openReplay(result.replay, 'result'); }}>この対戦を見る</PlateButton>}
           <PlateButton thin onClick={() => setView(result.share ? 'share' : 'foe')}>相手を選ぶ</PlateButton>
