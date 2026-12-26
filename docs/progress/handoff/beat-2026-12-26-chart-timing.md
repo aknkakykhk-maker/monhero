@@ -8,15 +8,52 @@
 - Grievous Lady の EASY・NORMAL は「ずらして直す」 / ほかの曲は「ひどい曲から順に直す」。難しさは今と同じに。何曲かずつ、今と直した後の動画を見せてから公開
 - 判定しきれない3曲(eiyuu_no_akashi・gourmet_race_dx・erfolg_piano)は触らない。ビートクエストの曲の表は変えない
 
-## いまの様子(2026-12-26 23:30 オトアワセくん2)
+## いまの様子(2026-12-27 0時ごろ オトアワセくん2 → 次の担当)
 
-- 1本目(この枝 `claude/departure-remake-1226`): 控え・HELL の値(ミハリ41の案で `before` を外した)・作り方の番号(52)まで済み。検査の枝 `claude/song-tempo-check-1226` を重ねてあり、速さの控えから3曲を外した。残りは PR → ミハリくん42 → マージ係
-- 2曲目からの束(枝 `claude/tempo-batch1-1226`): Stay With Me 全編・short、天翔る翼、ワルキューレ short。社長が見本を見て「4曲とも公開する」(r1226-131)。departure の PR の後に出す
-- その次の束(窓口の指示): きみ待ち♡ループ・Sparkling Pink Overture・Erfolg・もう一つの世界へ
+枝は4つ。下から順に重なっている。**どれも強制 push しない。PR の枝は `ctx.js ci-turn push`。**
 
-踏んだ穴: 写し(clone)で検査を回すと `NODE_OPTIONS` の仕掛けが二重に読まれて落ちる(写しの `tools/ci/no-production.js` を指す仲立ちに替える)。作り直した曲は一覧の `chartRevision` を実際の番号にする。`xargs -L1` は行末の空白で次の行とつながる
+| 順 | 枝 | 様子 | 次にする事 |
+| --- | --- | --- | --- |
+| 1 | `claude/song-tempo-check-1226` | PR #11100(検査だけ)。gate は「ミハリは要らない」 | CI が緑か見て、マージ係(session_0113GBaEzqzjkcWnz7gTdYCx)へ |
+| 2 | `claude/departure-remake-1226` | 控え・HELL の値・作り方の番号(52)まで済み。1 を重ねてある | `ci-turn push` で PR にする(PR の文はこのメモの下)。→ ミハリくん42(session_0113GBaDZSVXbe7dgSNfFyTi)→ マージ係 |
+| 3 | `claude/tempo-batch1-1226` | Stay With Me 全編・short、天翔る翼、ワルキューレ short。社長が見本を見て「4曲とも公開する」(r1226-131)。2 を重ねてある | 下の「3 の残り」 |
+| 4 | `claude/tempo-batch2-1227` | きみ待ち♡ループ・Sparkling Pink Overture・Erfolg・もう一つの世界へ の下ごしらえ。譜面はまだ無い | 下の「4 の残り」 |
 
-## 次の束(4〜6曲)の下調べ(波形と数字)
+### 2 の PR で伝える事
+
+- 手元の `run-checks.js --changed` は 483本中480本合格。赤3本のうち `rhythm-slide-ease-check.js` は番号を 52 にして緑
+- 残り2本は `xmas-notice-wrap-browser-check.js`(tablet・yoko)。「ココ☆ナツ」のお知らせの行頭の字で、この枝では触っていない文。**古い main(55dff909)では tablet が緑だった。今の main(00aa3c5e)で赤になるかは確かめ終わっていない**。CI の「広い検査」で見る
+- 演奏ノーツ列の控えは14譜面だけ書いた。`--update` をそのまま打つと、控えに無い346譜面も足されるので、足された分は戻す(hell-level-v4-snapshot.json も同じ・8譜面)
+
+### 3 の残り(上から順に)
+
+1. **HELL の値**(`rhythm-hell-level-check.js`): v4 が合わせ先の ±2 に入っていない。stay_with_me 47(合わせ先 50)・walkure_short 55(合わせ先 49)。表示の Lv. は変えない決め(窓口)なので、譜面のほうを直す。
+   `rhythm-hell-mix.js` の variant / hellDensity を変える(walkure_short は variant 3・0.8 で軽くなった。今は variant 2・0.85)。作り直したら `kit/hellmust.js`・`hellhand.js`(2回目の束の kit)で押しにくい所を直し、その曲の SINGULARITY を作り直す
+   - `rhythm-level-approved.json` の `before` は、この4曲では**外さない**。departure は外すのが正しかったが、この曲たちは表示の値と v4 が離れていて、外すと全部赤になる
+2. **ワルキューレ short の MASTER と HELL**(`rhythm-chart-level-check.js`): MASTER の Lv. が 49 になり、HELL の表示 49 と並んだ。「HELL は MASTER より上」に触れる。MASTER を 48 に下げる(音から外れた単発を山場で数個抜くのが素直)。直したらお知らせの数字も直す
+3. **stay_with_me_short の検査**(`rhythm-chart-rev26-check.js`・6件): つなぎ目と曲線の両方を持つ初めての曲で、検査が曲線の分を引いていない。譜面は合っている(曲線とつなぎ目を両方引くと、つなぎ目の後の打点が8分に乗る割合は 8%→44%)。
+   検査に曲線の分を足すか、つなぎ目を曲線の点([88999,0],[89000,335])で書くか。検査を直すなら、緩めていない事をミハリに見てもらう
+4. 台帳 r1226-131 の行が main に入ったら、譜面の控えを更新(変わるのは4曲×6譜面だけのはず)
+5. お知らせの時刻を直前に取り直す(文は departure と同じ書き方。窓口にまだ見せていない)→ 全部の検査 → SINGULARITY の検査 → PR → 42 → マージ係
+- 済み: HELL の手の決まり(全部緑)・速さの検査(4曲とも緑・控えから外した)・SINGULARITY・助手のセリフ(BPM とノーツ数)・見本の動画
+- ワルキューレ short の MASTER は、曲線で 13→12.1ms(線は13ms)。隣へ寄せられるノーツは1つしか無く、これ以上は音そのものが拍から散っている。42 に数字を伝える
+
+### 4 の残り
+
+- 速さ: きみ待ち 128.06(125→130 へ上がる)・Sparkling 219.00(213→222)・もう一つの世界へ 186.09(182→190)・Erfolg 160 で一定(117.5秒に -26ms の段・3拍子)。曲線と拍の表は書いてある。拍の頭は波形の立ち上がりと0〜3ms で合う
+- 作る道具を直した(Rev.53): 低い音の遅れを、曲線のある曲でも測る。Sparkling は直さないとキックが隣の16分へ移る。**検査と、曲線の無い曲の出力が1音も変わらない事の突き合わせはまだ**
+- 次: `kit/tune5.sh`(狙いの Lv. 入り)で難しさを合わせる → pipeline → HELL → 見本の動画 → 窓口。今の Lv. は きみ待ち 6/7/14/21/26/H41・Sparkling 13/16/24/30/39/H51・Erfolg 9/10/19/34/40/H63・もう一つ 8/10/14/21/26/H46
+
+### 踏んだ穴
+
+- 写し(clone)で検査を回すと `NODE_OPTIONS` の仕掛けが二重に読まれて落ちる(写しの `tools/ci/no-production.js` を指す仲立ちに替える)。写しのビルドは `MH_SITE_SOURCE_DATE_EPOCH` を渡す
+- 作り直した曲は、一覧の `chartRevision` を実際の番号にする(しないと slide-ease の検査が赤)
+- `rhythm-singularity-script.js --write` は**1曲ずつ**。2曲同時に打つと片方が消える
+- 難しさの設定 `chartIntensity` は HELL にも効く。地上だけに効かせるなら `chartIntensityByDifficulty`
+- `xargs -L1` は行末の空白で次の行とつながる
+- 見本を撮る道具に `--ver "short ver."`・`--ver 原曲` を足した(題名に副題が付く曲・版のある曲)
+
+## 前の下調べ(1回目の束は済み)
 
 | 曲 | 今の登録 | 音の速さ | 分かった事 |
 | --- | --- | --- | --- |
