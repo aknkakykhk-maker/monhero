@@ -1981,11 +1981,14 @@ function RhythmMultiSayBox({ say, member, resolveIconUrl, layout }) {
     let timer = 0;
     const fit = () => {
       clearTimeout(timer);
-      el.scrollTop = 0; delete el.dataset.more;
+      el.scrollTop = 0; delete el.dataset.more; el.style.overflowWrap = 'normal'; // 言葉の途中では折らない大きさを先にさがす
+      const fits = () => el.scrollHeight <= el.clientHeight + 1 && el.scrollWidth <= el.clientWidth + 1;
       for (const [face, px, line] of [['1', 12, 15], ['1', 11, 14], ['', 12, 15], ['', 11, 14], ['', 10, 12]]) {
         el.closest('[data-rhythm-multi-say]').dataset.face = face; el.style.fontSize = `${px}px`; el.style.lineHeight = `${line}px`;
-        if (el.scrollHeight <= el.clientHeight + 1) return;
+        if (fits()) return;
       }
+      el.style.overflowWrap = 'anywhere';
+      if (fits()) return;
       el.dataset.more = '1';
       timer = setTimeout(() => { el.scrollTop = el.scrollHeight; }, 1600);
     };
