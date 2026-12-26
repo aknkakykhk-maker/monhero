@@ -285,7 +285,8 @@ async function gameSide() {
     // まとめて読んだときの知らせは、サーバーが受け取る上限(40本)で分ける
     farMode = 'ok'; reports.length = 0;
     const c7 = await browser.newContext();
-    page = await open(c7);
+    // ここで見るのは知らせの数だけ。時間切れを試すための短い待ち(0.7秒)のまま60本を同時に読むと、混んだ台では本当に時間切れになる(2026-12-26)
+    page = await open(c7, { cacheMs: 20000, headMs: 20000, stallMs: 20000 });
     reports.length = 0;
     const many = Object.keys(manifest.files).filter((p) => small.slice(0, 80).includes(p) && !/title/.test(p)).slice(0, 60); // タイトルの曲は起動の時に読み終えている
     await page.evaluate((list) => Promise.all(list.map(([p, v]) => MH_ASSET_NET.fetchBytes(p, v))), many.map((p) => [p, manifest.files[p].v]));
