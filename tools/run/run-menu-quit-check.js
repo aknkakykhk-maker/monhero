@@ -111,6 +111,19 @@ const KEEP = /^mh_(gold|breeder_xp|breeder_points|masu_mons|owned_items|missions
       if (button === '[data-run-menu-button]') await clearOf(t, name);
       else { const cut = await t.page.evaluate(() => { const e = document.querySelector('[data-battle-mode-name]'); return e ? [e.scrollWidth - e.clientWidth, e.scrollHeight - e.clientHeight, e.innerText] : null; }); check(`⑥ ${name}: 上の帯のモード名が切れない`, !!cut && cut[0] <= 0 && cut[1] <= 0, String(cut)); }
     }
+    if (name === '戦い') { // ⑦ 点の桁が増えても、上の帯のモード名が切れず2行までに収まり、確認の窓の点もはみ出さない
+      const bad = [], names = [];
+      for (const v of ['1234567', '98765432', '2336508435', '233650843586', '43123456789012345678901']) {
+        await t.app(`setScore(${v})`); await t.page.waitForTimeout(200);
+        const got = await t.page.evaluate(() => { const e = document.querySelector('[data-battle-mode-name]'), s = document.querySelector('[data-battle-score-value]'); return { x: e.scrollWidth - e.clientWidth, y: e.scrollHeight - e.clientHeight, h: Math.round(e.getBoundingClientRect().height), s: s.innerText, sx: s.scrollWidth - s.clientWidth }; });
+        names.push(`${got.s}:${got.h}px`); if (got.x > 0 || got.y > 0 || got.h > 34 || got.sx > 0) bad.push(JSON.stringify(got));
+      }
+      check(`⑦ ${name}: 点の桁が増えても、上の帯のモード名が2行までに収まる`, bad.length === 0, bad.join(' / ') || names.join(' '));
+      await t.app('setShowQuitConfirm(true)'); await t.page.waitForTimeout(500);
+      const over = await t.page.evaluate(() => { const e = document.querySelector('[data-confirm-sheet]').parentElement; return [e.scrollWidth - e.clientWidth, e.innerText.includes('垓') || /\d{1,3}(,\d{3}){7}/.test(e.innerText)]; });
+      check(`⑦ ${name}: 桁の多い点でも、確認の窓からはみ出さない`, over[0] <= 0 && over[1], String(over));
+      await t.app('(setShowQuitConfirm(false),setScore(1234))'); await t.page.waitForTimeout(400);
+    }
     await t.page.locator(button).tap(); await t.page.waitForTimeout(400); if (name) await t.shot(`${name}-メニュー`);
     if (name) { // ⑤ メニューの4つのボタンは同じ大きさで、字が枠からはみ出さない
       const all = await t.page.evaluate(() => [...document.querySelectorAll('[data-battle-menu] button')].map((b) => { const r = b.getBoundingClientRect(), g = document.createRange(); g.selectNodeContents(b); const w = g.getBoundingClientRect(); return { seg: !!b.closest('[data-battle-num-setting]'), t: b.innerText.trim(), w: Math.round(r.width), h: Math.round(r.height), out: w.left < r.left + 3 || w.right > r.right - 3 || w.height > r.height }; }));
