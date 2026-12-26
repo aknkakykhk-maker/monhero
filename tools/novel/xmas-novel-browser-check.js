@@ -74,6 +74,8 @@ const CASES = CASES_ALL.filter((c) => !ONLY || c.shot === ONLY);
       const seen = { clue: 0, present: 0, person: 0, action: 0, wrong: 0, chapter: 0, line: 0 };
       const shots = new Set();
       let ending = null;
+      // 一瞬だけ出る「赤いにじみ」は、混んだ台だと1手ごとに見る間に出て消える。出た所を1つも逃さないように、画面が変わるたびに見張る
+      await page.evaluate(() => { window.__nvBleed = 0; const see = () => { if (document.querySelector('.mh-nv-fx.bleed')) window.__nvBleed += 1; }; new MutationObserver(see).observe(document.documentElement, { subtree: true, childList: true, attributes: true, attributeFilter: ['class'] }); });
       // 1手ごとに、画面の様子を1回で読む(ブラウザへの問い合わせを減らす)
       const look = () => page.evaluate(() => {
         const q = (s) => document.querySelector(s);
@@ -132,6 +134,7 @@ const CASES = CASES_ALL.filter((c) => !ONLY || c.shot === ONLY);
         }
         await page.waitForTimeout(40);
       }
+      if (!seen.bleed) seen.bleed = await page.evaluate(() => window.__nvBleed);
       check(`② ${vp.label}: 最後のエンディングまで通して読めた`, !!ending, ending || '着かなかった');
       check(`② ${vp.label}: 突きつけ・人を選ぶは、押して選んでから「決定」で確かめる(r1126-113)`, (seen.decide || 0) >= seen.present + seen.person && !seen.decideBroken, `決定 ${seen.decide || 0} 回 / 突きつけ ${seen.present}・人 ${seen.person}`);
       check(`② ${vp.label}: 章の札・台詞・手がかり・行動の選択・突きつけ(まちがい1回)・人を選ぶ・外側からゲームの中への切り替え・赤いにじみ・倒れた影が出た`, seen.chapter > 0 && seen.line > 0 && seen.clue > 0 && seen.action > 0 && seen.present > 0 && seen.wrong > 0 && seen.person > 0 && seen.transit > 0 && seen.bleed > 0 && seen.fallen > 0, JSON.stringify(seen));
