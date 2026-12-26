@@ -58,6 +58,13 @@ ${RF_H} [data-assistant-help-sheet] button.w-full{border:2px solid transparent!i
 ${RF_H} [data-assistant-help-sheet]>div{border:5px solid transparent!important;border-bottom:0!important;background:linear-gradient(#14241e,#101c18) padding-box,linear-gradient(180deg,#ffffff4d,#0000 40%,#0005) border-box,var(--rf-st) 0 0/240px border-box,linear-gradient(#6f877b,#6f877b) border-box;box-shadow:inset 0 0 0 1.5px #e0ad45,0 0 0 1.5px #0a0d0c}
 /* ---- ランキング: 1人ずつ石の札。1〜3位は、縁と順位の石を金・銀・銅に ---- */
 ${RF_H} .mhbs-screen [data-ranking-kind]{border:2px solid transparent;border-radius:12px;background:${rfStone('#46312a', 30, 10, 'linear-gradient(#8d7a70,#463731) border-box')};box-shadow:0 0 0 1px #0a0d0c,0 3px 0 1px #1d1411}
+/* モンスター名を省略せず、総合力では絆Lvを名前の下に。絵と詳細ボタンの高さは両一覧で共通 */
+${RF_H} .mhbs-screen [data-ranking-kind] :is([data-bond-detail],[data-power-detail]){grid-area:1/3/3/4;min-height:44px;padding-inline:8px}
+${RF_H} .mhbs-screen [data-ranking-kind] div:has(>[data-ranking-soul-badge]){display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:0 4px}
+${RF_H} .mhbs-screen [data-ranking-kind] [data-ranking-soul-badge]{grid-area:1/1/3/2}
+${RF_H} .mhbs-screen [data-ranking-kind] [data-ranking-soul-badge]+b{font-size:11px;white-space:normal}
+${RF_H} .mhbs-screen [data-ranking-kind="bond"] [data-ranking-soul-badge]+b{grid-row:1/3}
+${RF_H} .mhbs-screen [data-ranking-kind="power"] :is(strong>span:first-child,b+span){font-size:11px}
 ${RF_H} .mhbs-screen [data-ranking-kind]:nth-child(2n){background-position:0 0,140px 50px,0 0,0 0}
 ${RF_H} .mhbs-screen [data-ranking-kind] .w-7.h-7.font-black{width:32px;height:32px;border:2px solid transparent;font-size:14px;color:#f0dcc0;background:${RF_BROWN_POLISH} padding-box,linear-gradient(#8d7a70,#463731) border-box;text-shadow:0 1px 1px #000}
 ${[['bg-amber-500', '#e2b048', RF_GOLD, '#2f1b02'], ['bg-slate-300', '#b9c2c8', 'linear-gradient(160deg,#fff,#9aa6ad 40%,#5d686e 60%,#e6edf0) border-box', '#1c2226'], ['bg-orange-600', '#b9713c', 'linear-gradient(160deg,#ffd9b0,#b06a34 40%,#6b3a18 60%,#f0b07c) border-box', '#2a1204']].map(([k, face, rim, ink]) => `${RF_H} .mhbs-screen [data-ranking-kind]:has(.w-7.${k}){border-width:3px;background:${rfStone('#5b4036', 30, 10, rim)}}${RF_H} .mhbs-screen [data-ranking-kind] .w-7.h-7.font-black.${k}{color:${ink};background:${rfStone(face, 20, 10, rim)};text-shadow:0 1px 0 #fff6}`).join('\n')}
