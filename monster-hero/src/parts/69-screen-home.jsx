@@ -92,6 +92,19 @@ const HOME_EVENT_BADGE_CSS = `
 //   <head> へ1回だけ入れる(HOMEのDOMへ <style> を混ぜると配置の検査の数がずれる・上の★と同じ)
 //   字はいちばん小さくても 11px(すぐできる直し7)。横向き・タブレットは README の目安(帯の幅は最大 600px・入口は1列で遊ぶ4つを幅広に)
 const HOME_V2_CSS = `
+/* 遠征。従来のホームの幅96・刷新版の高さ44に合わせ、NEWも絵も押せる枠の内側に置く。 */
+button.mh-expedition-chip{isolation:isolate;display:grid;grid-template-columns:minmax(0,1fr);align-content:center;justify-items:center;box-sizing:border-box;width:96px;height:44px;padding:0 4px 2px 39px;white-space:nowrap;font-weight:900;color:#fff3cd;opacity:1!important}
+.mh-expedition-chip::before{content:"";position:absolute;z-index:-1;inset:0 0 2px 10px;border:2px solid transparent;border-radius:20px 10px 10px 20px;background:url('images/home-refresh/ui/stone.webp') center/240px 120px padding-box,linear-gradient(#23534d,#10251f) padding-box,linear-gradient(160deg,#fff3c0,#e0ad45 22%,#8a5a18 48%,#f4d27c 62%,#a36f22 82%,#ffe9a8) border-box;box-shadow:0 2px #3b2a12,inset 0 0 0 1px #0a0d0c}
+.mh-expedition-chip img{position:absolute;left:0;top:0;width:44px;height:44px}
+.mh-expedition-chip strong{font-size:13px;line-height:15px;letter-spacing:.08em}
+.mh-expedition-chip .laps{display:flex;align-items:baseline;justify-content:center;gap:1px;width:100%;font-size:13px;line-height:16px;font-variant-numeric:tabular-nums;color:#ffdf86;border-radius:4px}
+.mh-expedition-chip .laps b{font:900 16px/16px Arial,sans-serif}
+.mh-expedition-chip .laps small{font-size:11px;font-weight:900}
+.mh-expedition-chip[data-expedition-chip="0"] .laps{color:#efe8d4}
+.mh-expedition-chip[data-full] .laps{background:#ffdf86;color:#452509}
+.mh-expedition-chip[data-full] .laps b{font-size:13px;letter-spacing:-.04em}
+.mh-expedition-chip [data-expedition-new]{position:absolute;top:0;left:0;border:1px solid #fff5d4;border-radius:12px;padding:0 4px;background:#c8372a;color:white;font-size:11px;line-height:14px}
+@media(prefers-reduced-motion:no-preference){.mh-expedition-chip:active{transform:translateY(2px)}}
 .mh-home-v2{--v2-panel:#102522eb;--v2-line:#f7df9a88}
 /* 上の1段の上は 6px だけ(2026-11-28 台帳 r1126-088 追記1・社長「上部空いてるのってなんだっけ？」)。
    前は切り欠きの高さ env(safe-area-inset-top) も足していたが、body が同じ分をもう空けている(index.html)ので二重になり、時刻の段の下に空の絵だけの空きが出ていた。

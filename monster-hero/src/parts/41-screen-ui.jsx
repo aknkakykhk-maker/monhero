@@ -985,6 +985,8 @@ const CountInput = ({ value, max, min=1, onChange, onShort=null, unit='', label=
   };
   const draftMatches=draft!==null&&countInputClamp(readDraft(draft).n??safeMin, safeMin, safeMax)===current;
   const shown=draftMatches?draft:String(current);
+  // 空・0 のまま「+」などで数が決まったら、欄を離れるのを待たずに「足りない」を解く(ボタンを押しても欄が選ばれたままの端末がある)
+  React.useEffect(()=>{ if(draft!==null&&!draftMatches){ setDraft(null); if(onShort) onShort(false); } },[draft,draftMatches]);
   return <input type="text" inputMode="numeric" pattern="[0-9]*" enterKeyHint="done" autoComplete="off" data-quantity-input {...dataAttrs}
     aria-label={`${label}（${safeMin.toLocaleString()}〜${Math.max(safeMin,safeMax).toLocaleString()}${unit}）`}
     disabled={disabled||safeMax<safeMin||safeMax<=0} value={shown} onChange={(e)=>type(e.target.value)}
@@ -993,17 +995,23 @@ const CountInput = ({ value, max, min=1, onChange, onShort=null, unit='', label=
 };
 // 数の欄が空・0 のあいだは決めさせない(2026-12-26)。欄は離れると最小の数へそろうので、そのまま「購入する」を押した指で1個の注文が通っていた。
 //   onShort … CountInput / QuantityStepper へ渡す  /  press … 決めるボタンへ広げて渡す(押し始めに欄が空・0 だったかを覚える)
-//   guard(fn) … 押したときの処理。押し始めか今が空・0 なら fn を呼ばず、note を立てて「1個以上」を見せる(次の1回は、そろえた数で決められる)
+//   guard(fn) … 押したときの処理。押し始めか今が空・0 なら fn を呼ばない(次の1回は、そろえた数で決められる)。「1個以上」の知らせ(note)は、欄が空・0 のあいだだけ
+//               止めた直後の0.5秒は、続けて押された2回目も受けない(止まったと気づく前の連打で1個の注文が通らないように)
 //   ★ボタンを disabled にしない。disabled だと押し始めが届かず、欄を離れて押せるように戻ったところへ同じ指の click が落ちる端末がある
+const COUNT_GUARD_HOLD_MS = 500;
 const useCountGuard = () => {
   const [short,setShort]=React.useState(false);
-  const [note,setNote]=React.useState(false);
-  const shortRef=React.useRef(false), pressRef=React.useRef(false);
+  const shortRef=React.useRef(false), pressRef=React.useRef(false), holdRef=React.useRef(0);
   return {
-    short, note:short||note,
-    onShort:(v)=>{ shortRef.current=!!v; setShort(!!v); setNote(false); },
+    short, note:short, // 「1個以上」の赤い字。欄が1以上へ戻ったら、すぐ消す(r1226-063)
+    onShort:(v)=>{ shortRef.current=!!v; setShort(!!v); },
     press:{ onPointerDown:()=>{ pressRef.current=shortRef.current; }, 'aria-disabled':short||undefined, style:short?{opacity:.45}:undefined },
-    guard:(fn)=>()=>{ const stop=shortRef.current||pressRef.current; pressRef.current=false; setNote(stop); if(!stop) fn(); },
+    guard:(fn)=>()=>{
+      const stop=shortRef.current||pressRef.current; pressRef.current=false;
+      if(stop){ holdRef.current=Date.now()+COUNT_GUARD_HOLD_MS; return; }
+      if(Date.now()<holdRef.current) return;
+      fn();
+    },
   };
 };
 // value は 1〜max に収めてから onChange へ渡す。max が 0 のときは何も増やせない(MAX も押せない)
@@ -1058,6 +1066,17 @@ const ConfirmSheet = ({ title, message='', confirmLabel='OK', danger=false, onCo
       : <div className="mt-4 grid gap-2" style={{ gridTemplateColumns: 'minmax(0,1fr) minmax(0,1.3fr)' }}><ModalCloseButton onClick={onCancel} label="キャンセル"/><PlateButton wide tone={danger ? 'danger' : 'gold'} onClick={onConfirm}>{confirmLabel}</PlateButton></div>}
   </ModalFrame>
 );
+
+// 出たばかりのボタンを、続けて押した指で押させない(2026-12-26)。
+//   案内のページが替わると、前の「次へ」のあった所に「今は見ない」が来て、続けて押すと読む前に断っていた。
+//   key … ページが替わると変わる値  /  返す hold(fn) … 押したときの処理。出てから0.5秒と、速い連打(0.3秒より短い間)のあいだは fn を呼ばない
+//   ★延ばすのは速い連打だけ。0.5秒ずつ延ばすと、ふつうの速さで押し続けた人がいつまでも進めない
+const FRESH_PRESS_HOLD_MS = 500, FRESH_PRESS_REPEAT_MS = 300;
+const useFreshPressHold = (key) => {
+  const last=React.useRef(null), until=React.useRef(0);
+  if(last.current!==key){ last.current=key; until.current=Date.now()+FRESH_PRESS_HOLD_MS; }
+  return (fn)=>(...args)=>{ const now=Date.now(); if(now<until.current){ until.current=Math.max(until.current,now+FRESH_PRESS_REPEAT_MS); return undefined; } return fn(...args); };
+};
 
 // ==================== 強化フェーズ(WAVEクリア後の画面)の共通部品 ====================
 // WAVEをクリアしてから次のバトルが始まるまでに、トレーニング・供モン・配置・固有技・

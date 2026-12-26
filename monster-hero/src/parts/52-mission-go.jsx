@@ -5,7 +5,8 @@
 // ・新しい遊びをミッションに足すとき: 下の表に1行 → 60-app.jsx の goFromMission に開き方(もうある入口の開き方をそのまま呼ぶ)
 // ・飛んでも遊びは始めない(モードを選んだ所・入口まで)。チケットや回数が減る操作は人が押す
 // ・まだ開いていない遊びは飛ばさず、開く条件を1行で出す(どれも開いていないときだけ)
-//   screen … 着く画面(gameState)。この画面の「戻る」でミッションの同じ所へ戻る。'LIFE' は HOME に重ねる助手ライフ
+//   screen … 着く画面(gameState)。この画面の「戻る」でミッションの同じ所へ戻る。'LIFE' は HOME に重ねる助手ライフ。
+//            'SUCCESS' はミッションの上に重ねて開くモンヒロサクセス(閉じるとミッションがそのまま見える)
 //   mode   … バトルのモード。名前は battleModeInfo から取る(正式名を2か所に書かない)
 //   needs  … 60-app.jsx の missionGoOpen の印。真でなければまだ飛べない。lock … そのとき出す1行
 //   instead … まだ開いていないとき、代わりに開く行き先
@@ -26,6 +27,9 @@ const MISSION_GO_WAYS = Object.freeze({
   items:          { label:'アイテム', screen:'ITEM_INVENTORY' },
   life:           { label:'助手ライフ', screen:'LIFE', needs:'life' },
   friendHouse:    { label:'フレンドの家', screen:'LIFE', lifeTab:'visit', needs:'friendHouse' },
+  dungeon:        { label:'ビートダンジョン', screen:'RHYTHM_DUNGEON', needs:'dungeon' },
+  success:        { label:'モンヒロサクセス', screen:'SUCCESS', needs:'success' },
+  expedition:     { label:'遠征', screen:'EXPEDITION', needs:'expedition' },
   // ミッション画面の中のタブ
   dailyTab:       { label:'デイリー', tab:'daily' },
   weeklyTab:      { label:'ウィークリー', tab:'weekly' },
