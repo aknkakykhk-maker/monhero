@@ -176,7 +176,7 @@ check('個数を増やしても1枚ぶんしか引かない', E.rhythmEventPoint
 check('買ったあとの保存は mh_profile_frame_owned_v1 だけ(ビートP交換所)',
   app.includes('...(isFrame ? [{ key:PROFILE_FRAME_OWNED_KEY, before:storedFrames, next:exchange.ownedProfileFrames }] : []),'));
 check('買ったあとの保存は mh_profile_frame_owned_v1 だけ(ブリーダーP交換所)',
-  /else if \(item\.type === 'frame'\) \{[\s\S]{0,500}storeSet\(PROFILE_FRAME_OWNED_KEY, nextFrames, false\);/.test(app));
+  app.includes("item.type === 'frame' ? { key:PROFILE_FRAME_OWNED_KEY, empty:[], now:ownedProfileFramesRef.current, fit:normalizeOwnedProfileFrames }") && app.includes("entries.push({ key:goods.key, before:stored, next:goods.pack ? goods.pack(nextGoods) : nextGoods });") && app.includes('if (!await saveStoredValuesOrRollback(entries, storeGet, storeSet)) return failed();'));
 check('新しい保存キーを増やしていない(SAVE_DATA.md の一覧は変えなくてよい)', !/mh_profile_frame_shop|mh_frame_sale/.test(app + breeder + rhythmEvent + saveSpec));
 check('所持の判定がフレームの商品を扱う', app.includes("if (item.type === 'frame') return normalizeOwnedProfileFrames(ownedProfileFrames).includes(item.id);"));
 

@@ -32,7 +32,7 @@ const beatQuestRushConfig = (no, song, difficulty) => {
   return { damageScale: 1, quest: { turn: true, rush, ep: 0, label: '', team: allies, bossLook: boss.look || boss.sp, bossName: boss.name, bg: beatQuestRushBg(no), song, difficulty } };
 };
 // 演奏の1打(beatQuestTurnOnJudge から)。画面は BEAT_QUEST_RUSH_VIEW.on へ知らせるだけ
-const BEAT_QUEST_RUSH_VIEW = { on: null };
+const BEAT_QUEST_RUSH_VIEW = { on: null, reset: null };
 const beatQuestRushOnJudge = (q, judgment, precise) => {
   const w = Number(BEAT_QUEST_RATE_W[judgment]) || 0, hit = beatQuestRushTap(q.rush, w);
   if (typeof BEAT_QUEST_RUSH_VIEW.on === 'function') { try { BEAT_QUEST_RUSH_VIEW.on(judgment, w, hit, !!precise && judgment === 'MARVELOUS'); } catch (_) { /* 絵が出せなくても演奏は止めない */ } }
@@ -136,7 +136,12 @@ const BeatQuestRushFront = ({ quest }) => {
       } else later(life, 110);
       later(() => { paint(0, ''); const c = beatQuestRushCells(R); if (c) paint(c, color); if (next !== who) { heroes[who].className = ''; if (waits[who]) waits[who].className = ''; who = next; heroes[who].className = 'on'; if (waits[who]) waits[who].className = 'now'; } }, 340);
     };
-    return () => { BEAT_QUEST_RUSH_VIEW.on = null; if (ro) ro.disconnect(); timers.forEach(clearTimeout); anims.forEach((a) => { try { a.cancel(); } catch (_) { /* もう終わっている */ } }); };
+    // リスタート: 動いている物を止め、1体目・先頭の子・空の目盛りから
+    BEAT_QUEST_RUSH_VIEW.reset = () => {
+      timers.forEach(clearTimeout); timers.clear(); anims.splice(0).forEach((a) => { try { a.cancel(); } catch (_) { /* もう終わっている */ } });
+      heroes.forEach((x, i) => { x.className = i ? '' : 'on'; }); waits.forEach((x, i) => { x.className = i ? '' : 'now'; }); who = 0; paint(0, ''); show();
+    };
+    return () => { BEAT_QUEST_RUSH_VIEW.on = BEAT_QUEST_RUSH_VIEW.reset = null; if (ro) ro.disconnect(); timers.forEach(clearTimeout); anims.forEach((a) => { try { a.cancel(); } catch (_) { /* もう終わっている */ } }); };
   }, [quest, wide]);
   return (<div ref={ref} data-beat-quest-front data-bqr-front aria-hidden="true" className={`bqr-front${wide ? ' wide' : ''}`}>
     <div className="bqr-nm" data-lane-fit="left"><b /><div className="bqr-hp"><i /><i /></div></div>

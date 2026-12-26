@@ -11,37 +11,37 @@
 //   合体技だけ: wall 次の敵の攻撃を弱める / relay 片方が撃つと、もう片方の次の技が伸びる 大きさ ラウンド / unbare 守りを捨てずに撃つ / free ライフを払わずに撃つ / bloomUp 初めの輪の数 返す割合の倍
 const beatQuestExRow = (name, say, parts, up, plus) => Object.freeze({ name, say, parts: Object.freeze(parts.map(Object.freeze)), up, plus: Object.freeze(plus.map(Object.freeze)) });
 const BEAT_QUEST_EX = Object.freeze({
-  Mocchi: beatQuestExRow('ガッツ全開っちー', '大きくなって、攻撃 +50%。ガッツ満タン', [['guts', 'me', 100], ['atk', 'me', 0.5, 3]], '仲間のガッツも満タン', [['guts', 'mates', 100]]),
-  KenshiMocchi: beatQuestExRow('ソード・コンバージョン', '二刀に持ちかえ、クリティカル率 +40', [['hit', 30], ['crit', 'me', 40, 3], ['bolt', 'me', 0.2, 1, 3]], '2本目の剣が、追い打ち2回', [['bolt', 'me', 0.4, 2, 3]]),
-  Mitarashi: beatQuestExRow('ドラゴンだっちー', '炎の一撃の後、攻撃 +35%', [['hit', 35], ['atk', 'me', 0.35, 3]], '受けるダメージも −30%', [['take', 'me', 0.3, 3]]),
-  Tiger: beatQuestExRow('雷狼影', '雷の一撃。技を撃つたびに雷が追い打ち', [['hit', 25], ['bolt', 'me', 0.45, 1, 3]], '雷の追い打ちが2回', [['bolt', 'me', 0.7, 2, 3]]),
-  Ham: beatQuestExRow('ハムボクシング', '次の攻撃をかわし、カウンターを2回返す', [['dodge', 'me', 1], ['counter', 40, 2]], '攻撃 +30%', [['atk', 'me', 0.3, 3]]),
-  Suezo: beatQuestExRow('サイコロックオン', 'にらんで敵の次の番を止め、受けるダメージ +30%', [['stop'], ['foeTaken', 0.3, 3]], '1ラウンド長くにらむ', [['foeTaken', 0.3, 4]]),
-  Golem: beatQuestExRow('捨て身', '特大の一撃。次に受けるダメージは2倍', [['hit', 95], ['bare', 1]], '敵がひるみ、次の技が −60%', [['flinch', 0.6]]),
-  Pixie: beatQuestExRow('お気に入りの魔法', '大きな魔法。必ずクリティカル', [['hit', 70, 'crit']], '仲間のガッツ +30', [['guts', 'mates', 30]]),
-  Mia: beatQuestExRow('オン・ステージ！', '仲間が技を撃つたびに、全員のガッツ +8', [['atk', 'all', 0.12, 3], ['stage', 8, 3]], '歌声で、全員のライフ20%回復', [['heal', 'all', 0.2]]),
-  Pandora: beatQuestExRow('パンドラの箱', '悪魔が大きく撃ち、天使が全員を回復', [['hit', 50], ['heal', 'all', 0.2]], '2つの翼が、追い打ち2回', [['bolt', 'me', 0.35, 2, 3]]),
-  Monol: beatQuestExRow('みんなをかばう', '仲間をかばい、受けるダメージ −50%', [['hit', 25], ['cover', 0.8, 2], ['take', 'me', 0.5, 2]], 'ライフ30%回復', [['heal', 'me', 0.3]]),
-  Zan: beatQuestExRow('血踊', '2回かわし、追い打ち3回', [['dodge', 'me', 2], ['bolt', 'me', 0.36, 3, 3]], 'クリティカル率 +40', [['crit', 'me', 40, 3]]),
-  Eiki: beatQuestExRow('緋桜瞬歩', '桜の一撃。1回かわし、攻撃 +30%', [['hit', 30], ['dodge', 'me', 1], ['atk', 'me', 0.3, 3]], '仲間も1回かわす', [['dodge', 'mates', 1]]),
-  Ark: beatQuestExRow('抗えぬ宿命を追え', '光の一撃。攻撃 +30%・受けるダメージ −20%', [['hit', 30], ['atk', 'me', 0.3, 3], ['take', 'me', 0.2, 3]], '仲間の攻撃も +15%', [['atk', 'mates', 0.15, 3]]),
-  Iblis: beatQuestExRow('堕天の烙印', 'ライフを払い、追い打ち5回', [['cost', 'me', 0.2], ['hit', 30], ['bolt', 'me', 0.45, 5, 3]], '毎ラウンド ライフ10%回復', [['regen', 'me', 0.1, 3]]),
-  Floriel: beatQuestExRow('花結びの輪舞', '仲間の技で花が咲き、5輪で一気に返す', [['bloom', 0.6]], '咲くたびに、全員のライフ5%回復', [['bloom', 0.6, 0.05]]),
-  Snegurochka: beatQuestExRow('クリスマスプレゼント', '全員のガッツ +30・ライフ15%・攻撃 +12%', [['guts', 'all', 30], ['heal', 'all', 0.15], ['atk', 'all', 0.12, 3]], '冷気で、敵の攻撃 −25%', [['foeAtk', 0.25, 3]]),
-  Undine: beatQuestExRow('生命の泉', '倒れた仲間を起こし、弱った仲間を満タンに', [['revive', 0.5], ['heal', 'weak', 1], ['regen', 'all', 0.08, 3]], '全員のガッツ +25', [['guts', 'all', 25]]),
-  Yaobikuni: beatQuestExRow('悠久の刻', '時を止める。味方の強化も1ラウンド延びる', [['stop'], ['long', 1], ['guts', 'all', 15]], '全員のライフ20%回復', [['heal', 'all', 0.2]]),
-  Yggdrasil: beatQuestExRow('世界樹の守り', '受けるダメージ −30%・毎ラウンド回復', [['take', 'all', 0.3, 3], ['regen', 'all', 0.1, 3]], '毎ラウンド ガッツ +10', [['gutsRegen', 'all', 10, 3]]),
-  MelWhip: beatQuestExRow('スイーツパラダイス', 'あまい大波。全員のガッツ +20', [['hit', 45], ['guts', 'all', 20]], '全員のライフ20%回復', [['heal', 'all', 0.2]]),
+  Mocchi: beatQuestExRow('ガッツ全開っちー', '攻撃 +50%・ガッツ全回復', [['guts', 'me', 100], ['atk', 'me', 0.5, 3]], '味方のガッツも全回復', [['guts', 'mates', 100]]),
+  KenshiMocchi: beatQuestExRow('ソード・コンバージョン', '敵を攻撃・クリティカル率 +40・追加ダメージ1回', [['hit', 30], ['crit', 'me', 40, 3], ['bolt', 'me', 0.2, 1, 3]], '追加ダメージが2回', [['bolt', 'me', 0.4, 2, 3]]),
+  Mitarashi: beatQuestExRow('ドラゴンだっちー', '敵を攻撃・攻撃 +35%', [['hit', 35], ['atk', 'me', 0.35, 3]], '受けるダメージ −30%', [['take', 'me', 0.3, 3]]),
+  Tiger: beatQuestExRow('雷狼影', '雷で攻撃・技を使うたびに雷の追加ダメージ', [['hit', 25], ['bolt', 'me', 0.45, 1, 3]], '雷の追加ダメージが2回', [['bolt', 'me', 0.7, 2, 3]]),
+  Ham: beatQuestExRow('ハムボクシング', '攻撃を1回回避・反撃2回', [['dodge', 'me', 1], ['counter', 40, 2]], '攻撃 +30%', [['atk', 'me', 0.3, 3]]),
+  Suezo: beatQuestExRow('サイコロックオン', '敵の次の行動を止める・敵の受けるダメージ +30%', [['stop'], ['foeTaken', 0.3, 3]], '受けるダメージ増加を1ラウンド延長', [['foeTaken', 0.3, 4]]),
+  Golem: beatQuestExRow('捨て身', '特大ダメージ・次に受けるダメージ2倍', [['hit', 95], ['bare', 1]], '敵の次の攻撃 −60%', [['flinch', 0.6]]),
+  Pixie: beatQuestExRow('お気に入りの魔法', '大ダメージ・必ずクリティカル', [['hit', 70, 'crit']], 'ほかの味方のガッツ +30', [['guts', 'mates', 30]]),
+  Mia: beatQuestExRow('オン・ステージ！', '攻撃 +12%・技を使うたびにガッツ +8（全員）', [['atk', 'all', 0.12, 3], ['stage', 8, 3]], '全員のライフ20%回復', [['heal', 'all', 0.2]]),
+  Pandora: beatQuestExRow('パンドラの箱', '敵を攻撃・全員のライフ20%回復', [['hit', 50], ['heal', 'all', 0.2]], '技を使うたびに追加ダメージ2回', [['bolt', 'me', 0.35, 2, 3]]),
+  Monol: beatQuestExRow('みんなをかばう', '敵を攻撃・味方をかばう・受けるダメージ −50%', [['hit', 25], ['cover', 0.8, 2], ['take', 'me', 0.5, 2]], 'ライフ30%回復', [['heal', 'me', 0.3]]),
+  Zan: beatQuestExRow('血踊', '攻撃を2回回避・技の追加ダメージ3回', [['dodge', 'me', 2], ['bolt', 'me', 0.36, 3, 3]], 'クリティカル率 +40', [['crit', 'me', 40, 3]]),
+  Eiki: beatQuestExRow('緋桜瞬歩', '敵を攻撃・1回回避・攻撃 +30%', [['hit', 30], ['dodge', 'me', 1], ['atk', 'me', 0.3, 3]], 'ほかの味方も1回回避', [['dodge', 'mates', 1]]),
+  Ark: beatQuestExRow('抗えぬ宿命を追え', '敵を攻撃・攻撃 +30%・受けるダメージ −20%', [['hit', 30], ['atk', 'me', 0.3, 3], ['take', 'me', 0.2, 3]], 'ほかの味方の攻撃 +15%', [['atk', 'mates', 0.15, 3]]),
+  Iblis: beatQuestExRow('堕天の烙印', 'ライフ20%消費・敵を攻撃・技の追加ダメージ5回', [['cost', 'me', 0.2], ['hit', 30], ['bolt', 'me', 0.45, 5, 3]], '毎ラウンド ライフ10%回復', [['regen', 'me', 0.1, 3]]),
+  Floriel: beatQuestExRow('花結びの輪舞', '味方が技を5回使うと、合計の60%の追加ダメージ', [['bloom', 0.6]], '技のたびに全員のライフ5%回復', [['bloom', 0.6, 0.05]]),
+  Snegurochka: beatQuestExRow('クリスマスプレゼント', '全員のガッツ +30・ライフ15%・攻撃 +12%', [['guts', 'all', 30], ['heal', 'all', 0.15], ['atk', 'all', 0.12, 3]], '敵の攻撃 −25%', [['foeAtk', 0.25, 3]]),
+  Undine: beatQuestExRow('生命の泉', '1体復活・1体のライフ全回復・毎ラウンド8%回復', [['revive', 0.5], ['heal', 'weak', 1], ['regen', 'all', 0.08, 3]], '全員のガッツ +25', [['guts', 'all', 25]]),
+  Yaobikuni: beatQuestExRow('悠久の刻', '敵の行動停止・強化1ラウンド延長・ガッツ +15', [['stop'], ['long', 1], ['guts', 'all', 15]], '全員のライフ20%回復', [['heal', 'all', 0.2]]),
+  Yggdrasil: beatQuestExRow('世界樹の守り', '全員の受けるダメージ −30%・毎ラウンド10%回復', [['take', 'all', 0.3, 3], ['regen', 'all', 0.1, 3]], '毎ラウンド 全員のガッツ +10', [['gutsRegen', 'all', 10, 3]]),
+  MelWhip: beatQuestExRow('スイーツパラダイス', '敵を攻撃・全員のガッツ +20', [['hit', 45], ['guts', 'all', 20]], '全員のライフ20%回復', [['heal', 'all', 0.2]]),
   Melody: beatQuestExRow('おねがい♪メロディボックス', '全員のライフ25%回復・攻撃 +15%', [['heal', 'all', 0.25], ['atk', 'all', 0.15, 3]], '全員の受けるダメージ −20%', [['take', 'all', 0.2, 3]]),
-  Kuromy: beatQuestExRow('悪夢全開！メロディ・キー', '黒い音符の一撃。敵の受けるダメージ +18%', [['hit', 35], ['foeTaken', 0.18, 3]], 'クリティカル率 +40', [['crit', 'me', 40, 3]]),
-  Oboro: beatQuestExRow('おぼろ返し', '受けたダメージの半分が、ライフに戻る', [['heal', 'all', 0.1], ['back', 'all', 0.5, 3], ['atk', 'all', 0.1, 3]], '全員の受けるダメージ −15%', [['take', 'all', 0.15, 3]]),
-  Plant: beatQuestExRow('緑のめぐみ', '全員の攻撃 +12%・受けるダメージ −15%・回復', [['atk', 'all', 0.12, 3], ['take', 'all', 0.15, 3], ['regen', 'all', 0.06, 3]], '毎ラウンド ガッツ +10', [['gutsRegen', 'all', 10, 3]]),
-  Ghost: beatQuestExRow('オフリィアボイド', '2回かわし、クリティカル率 +50', [['hit', 25], ['dodge', 'me', 2], ['crit', 'me', 50, 3]], '仲間も1回かわす', [['dodge', 'mates', 1]]),
-  Spooky: beatQuestExRow('トリックコンフューズ', '全員を回復し、敵が1回おきに空振り', [['heal', 'all', 0.15], ['guts', 'all', 20], ['confuse', 3]], '全員の攻撃 +12%', [['atk', 'all', 0.12, 3]]),
-  Illumine: beatQuestExRow('ジエンド', '闇の一撃。影のくさびが追い打ち3回', [['hit', 30], ['bolt', 'me', 0.36, 3, 3]], 'クリティカル率 +40', [['crit', 'me', 40, 3]]),
-  Dreamy: beatQuestExRow('ミルフィーシールド', '全員にふわふわの守り・攻撃 +12%', [['shield', 'all', 0.3], ['atk', 'all', 0.12, 3]], '全員のガッツ +20', [['guts', 'all', 20]]),
-  Kyubi: beatQuestExRow('九尾幻灯', '狐火の一撃。全員の攻撃 +12%・守り −10%', [['hit', 25], ['atk', 'all', 0.12, 3], ['take', 'all', 0.1, 3]], '敵がまどい、攻撃 −25%', [['foeAtk', 0.25, 3]]),
-  Orihime: beatQuestExRow('星合の刻', '星の一撃。仲間の技に続けて追い打ち', [['hit', 25], ['bolt', 'mates', 0.2, 1, 3]], '自分の技にも追い打ち', [['bolt', 'me', 0.3, 1, 3]]),
+  Kuromy: beatQuestExRow('悪夢全開！メロディ・キー', '敵を攻撃・敵の受けるダメージ +18%', [['hit', 35], ['foeTaken', 0.18, 3]], 'クリティカル率 +40', [['crit', 'me', 40, 3]]),
+  Oboro: beatQuestExRow('おぼろ返し', '回復10%・攻撃 +10%・被ダメージの50%を回復', [['heal', 'all', 0.1], ['back', 'all', 0.5, 3], ['atk', 'all', 0.1, 3]], '全員の受けるダメージ −15%', [['take', 'all', 0.15, 3]]),
+  Plant: beatQuestExRow('緑のめぐみ', '攻撃 +12%・被ダメージ −15%・毎ラウンド回復', [['atk', 'all', 0.12, 3], ['take', 'all', 0.15, 3], ['regen', 'all', 0.06, 3]], '毎ラウンド 全員のガッツ +10', [['gutsRegen', 'all', 10, 3]]),
+  Ghost: beatQuestExRow('オフリィアボイド', '敵を攻撃・2回回避・クリティカル率 +50', [['hit', 25], ['dodge', 'me', 2], ['crit', 'me', 50, 3]], 'ほかの味方も1回回避', [['dodge', 'mates', 1]]),
+  Spooky: beatQuestExRow('トリックコンフューズ', 'ライフ15%・ガッツ +20・敵は1回おきに空振り', [['heal', 'all', 0.15], ['guts', 'all', 20], ['confuse', 3]], '全員の攻撃 +12%', [['atk', 'all', 0.12, 3]]),
+  Illumine: beatQuestExRow('ジエンド', '敵を攻撃・技の追加ダメージ3回', [['hit', 30], ['bolt', 'me', 0.36, 3, 3]], 'クリティカル率 +40', [['crit', 'me', 40, 3]]),
+  Dreamy: beatQuestExRow('ミルフィーシールド', '全員に守り（ライフの30%分）・攻撃 +12%', [['shield', 'all', 0.3], ['atk', 'all', 0.12, 3]], '全員のガッツ +20', [['guts', 'all', 20]]),
+  Kyubi: beatQuestExRow('九尾幻灯', '敵を攻撃・全員の攻撃 +12%・被ダメージ −10%', [['hit', 25], ['atk', 'all', 0.12, 3], ['take', 'all', 0.1, 3]], '敵の攻撃 −25%', [['foeAtk', 0.25, 3]]),
+  Orihime: beatQuestExRow('星合の刻', '敵を攻撃・ほかの味方の技に追加ダメージ', [['hit', 25], ['bolt', 'mates', 0.2, 1, 3]], '自分の技にも追加ダメージ', [['bolt', 'me', 0.3, 1, 3]]),
 });
 // ゲージ(満タン100): 自分の番の演奏・防ぐ番の演奏(立っている全員)。成績 95%・80%・60%・それより下。与えたダメージでは変わらない(支える役も同じ速さ)
 // left … 単発で撃った子に残るゲージ(合体技に入った子は 0)/ moodUp・moodMax … その戦いで単発を撃つたびに、次の合体技の一撃が大きくなる割合と回数の上限(r1223-335)
@@ -119,19 +119,45 @@ const beatQuestExRun = (st, i, parts, q, team) => {
 // 次の合体技の一撃に掛ける数(単発を撃った回数ぶん)
 const beatQuestExMood = (st) => 1 + BEAT_QUEST_EX_RULE.moodUp * Math.min(BEAT_QUEST_EX_RULE.moodMax, Math.max(0, Number(st && st.xMood) || 0));
 const beatQuestExForce = (m) => Math.max(Number(m.pow) || 0, Number(m.wise) || 0) || Number(m.atk) || 0;
-const beatQuestExFire = (st0, list) => {
-  const now = beatQuestTurnNow(st0), ready = beatQuestExReady(st0), go = [...new Set(Array.isArray(list) ? list : [])].filter((i) => ready.includes(i)).slice(0, 3);
-  if (!go.length || !now || now.who !== 'ally') return st0;
-  const st = JSON.parse(JSON.stringify(st0)), rows = [];
+// 撃つ子たち(go)の組と、それぞれが起こす部品。撃つ所(beatQuestExFire)と、撃つ前の説明(beatQuestExNow)が同じここを読む
+const beatQuestExPartsOf = (st, go) => {
   const hit = beatQuestComboFind(go.map((i) => st.members[i].sp)), team = hit ? hit.at.map((k) => go[k]) : [], has = (k) => !!hit && hit.c.parts.some((p) => p[0] === k);
   // サポートの合体技(kind aid)は、合体した子の EX の一撃と反撃も出さない(強化・回復などは残る)
   const aid = !!hit && hit.c.kind === 'aid';
   const pick = (parts, i) => parts.filter(([k]) => !(team.includes(i) && ((aid && (k === 'hit' || k === 'counter')) || (k === 'bare' && has('unbare')) || (k === 'cost' && has('free')))));
+  return { hit, team, pick, of: (i) => { const m = st.members[i], X = beatQuestExOf(m.sp); return pick(m.xt ? [...X.parts, ...X.plus] : X.parts, i); } };
+};
+// 部品の並びを、成績 q の時の数字の文にする(一撃のダメージは、撃った結果の方に出す)。同じ効果が2つある時は、戦いと同じく「大きさ × 残り」が上の方だけ
+const beatQuestExSay = (parts, q) => {
+  const g = beatQuestArmGrade(q), R = BEAT_QUEST_EX_RULE, pc = (v) => `${Math.round(v * 100)}%`, W = { me: '', all: '全員の', mates: 'ほかの味方の', weak: '最も弱った味方の', we: '合体した味方の' }, t = (n) => `（${n}ラウンド）`, put = new Map();
+  const say = {
+    guts: (w, v) => (v * g >= 100 ? `${W[w]}ガッツ全回復` : `${W[w]}ガッツ +${Math.round(v * g)}`), heal: (w, v) => (v * g >= 1 ? `${W[w]}ライフ全回復` : `${W[w]}ライフ${pc(v * g)}回復`), shield: (w, v) => `${W[w]}守り（ライフの${pc(v * g)}分）`,
+    atk: (w, v, n) => `${W[w]}攻撃 +${pc(v * g)}${t(n)}`, take: (w, v, n) => `${W[w]}受けるダメージ −${pc(Math.min(R.takeMax, v * g))}${t(n)}`, crit: (w, v, n) => `${W[w]}クリティカル率 +${Math.round(Math.min(R.critMax, v * g))}${t(n)}`,
+    regen: (w, v, n) => `毎ラウンド ${W[w]}ライフ${pc(v * g)}回復${t(n)}`, gutsRegen: (w, v, n) => `毎ラウンド ${W[w]}ガッツ +${Math.round(v * g)}${t(n)}`, back: (w, v, n) => `${W[w]}受けたダメージの${pc(Math.min(1, v * g))}を回復${t(n)}`,
+    bolt: (w, v, c, n) => `${W[w]}技に追加ダメージ${c}回・合計${pc(v * g)}${t(n)}`, dodge: (w, n) => `${W[w].replace(/の$/, 'が')}攻撃を${n}回回避`, counter: (p, n) => `敵の攻撃の後に反撃${n}回`, bare: (v) => `次に受けるダメージ${1 + v}倍`, cost: (w, v) => `ライフ${pc(v)}消費`,
+    revive: (v) => `戦闘不能の味方1体が復活（ライフ${pc(Math.min(1, v * g))}）`, cover: (v, n) => `ほかの味方をかばう・ダメージの${pc(Math.min(BEAT_QUEST_ARM_CAPS.cover, v * g))}${t(n)}`, long: (n) => `味方の強化を${n}ラウンド延長`, stop: () => '敵の次の行動を止める',
+    foeTaken: (v, n) => `敵の受けるダメージ +${pc(v * g)}${t(n)}`, foeAtk: (v, n) => `敵の攻撃 −${pc(Math.min(R.takeMax, v * g))}${t(n)}`, flinch: (v) => `敵の次の攻撃 −${pc(Math.min(BEAT_QUEST_ARM_CAPS.stagger, v * g))}`, confuse: (n) => `敵の攻撃が1回おきに空振り${t(n)}`,
+    stage: (v, n) => `味方が技を使うたびに全員のガッツ +${Math.round(v * g)}${t(n)}`, bloom: (v, h) => `味方が技を${R.bloomNeed}回使うと、合計の${pc(v * g)}の追加ダメージ${h ? `・技のたびに全員のライフ${pc(h)}回復` : ''}`,
+  };
+  const size = ([k, a, b, c, d]) => (k === 'bolt' ? b * d : ['atk', 'take', 'crit', 'regen', 'gutsRegen', 'back'].includes(k) ? b * c : k === 'foeTaken' || k === 'foeAtk' ? a * b : k === 'dodge' ? b : 0);
+  parts.forEach((p, i) => { if (!say[p[0]]) return; const who = typeof p[1] === 'string' ? p[1] : '', one = ['guts', 'heal'].includes(p[0]) ? i : '', key = `${p[0]}|${who}|${one}`, was = put.get(key); if (!was || size(p) >= size(was)) put.set(key, p); });
+  return [...put.values()].map(([k, ...a]) => say[k](...a));
+};
+// 撃つ前に見せる、今の数字。{ v 与えるダメージの合計, rows: [{ i, q ためた時の成績, say: [文…] }] }
+const beatQuestExNow = (st, list) => {
+  const a = beatQuestExFire(st, list), log = a === st ? null : a.log[a.log.length - 1]; if (!log) return null; const X = beatQuestExPartsOf(st, log.list.map((x) => x.i));
+  return { v: log.v, rows: log.list.map(({ i }) => ({ i, q: st.members[i].xq, say: beatQuestExSay(X.of(i), st.members[i].xq) })) };
+};
+const beatQuestExFire = (st0, list) => {
+  const now = beatQuestTurnNow(st0), ready = beatQuestExReady(st0), go = [...new Set(Array.isArray(list) ? list : [])].filter((i) => ready.includes(i)).slice(0, 3);
+  if (!go.length || !now || now.who !== 'ally') return st0;
+  const st = JSON.parse(JSON.stringify(st0)), rows = [];
+  const { hit, team, pick, of } = beatQuestExPartsOf(st, go);
   const cq = team.length ? team.reduce((n, i) => n + st.members[i].xq, 0) / team.length : 0;
   for (const i of go) {
     const m = st.members[i], X = beatQuestExOf(m.sp), q = m.xq; m.x = Math.min(BEAT_QUEST_EX_RULE.max - 1, (team.includes(i) ? 0 : BEAT_QUEST_EX_RULE.left) + Math.round(m.tl ? beatQuestTalentOwn(m, 'encore') : 0));
     const exUp = m.tl ? 1 + beatQuestTalentOwn(m, 'exHit') : 1; m.xc = (Number(m.xc) || 0) + 1;
-    rows.push({ i, name: X.name, ...(m.xt ? { best: true } : {}), v: beatQuestExRun(st, i, pick(m.xt ? [...X.parts, ...X.plus] : X.parts, i).map((p) => (p[0] === 'hit' && exUp > 1 ? [p[0], p[1] * exUp, ...p.slice(2)] : p)), q) });
+    rows.push({ i, name: X.name, ...(m.xt ? { best: true } : {}), v: beatQuestExRun(st, i, of(i).map((p) => (p[0] === 'hit' && exUp > 1 ? [p[0], p[1] * exUp, ...p.slice(2)] : p)), q) });
   }
   const lead = team.length ? team.reduce((a, i) => (beatQuestExForce(st.members[i]) > beatQuestExForce(st.members[a]) ? i : a), team[0]) : 0; // 威力は、合体した子の中でいちばん強い子の力(選んだ順では変わらない)
   const mood = beatQuestExMood(st), cv = hit ? beatQuestExRun(st, lead, pick(hit.c.parts, lead).map((p) => (p[0] === 'hit' ? [p[0], p[1] * mood, ...p.slice(2)] : p)), cq, team) : 0; // 合体技の分(成績は、合体した子の平均)
@@ -158,10 +184,11 @@ const beatQuestExAfterTech = (st, i, dmg) => {
 const beatQuestExFoe = (st) => { if (!beatQuestArmOn(st.foe.xd, 'confuse')) return 1; st.foe.xm = st.foe.xm ? 0 : 1; if (st.foe.xm) beatQuestExNote(st, { k: 'miss' }); return st.foe.xm ? 0 : 1; };
 const beatQuestExTake = (st, j) => (1 - beatQuestArmOn(st.foe.xd, 'atkDown')) * (1 - beatQuestArmOn(st.members[j].xb, 'take'));
 const beatQuestExDodge = (st, j, e) => { const m = st.members[j]; if (!(e > 0) || !(m.dodge > 0)) return false; m.dodge -= 1; beatQuestExNote(st, { k: 'dodge', i: j }); return true; };
-// ダメージを受ける: 守りが先に減り、受けた分の何割かがライフに戻る
+// ダメージを受ける: 守りが先に減り、受けた分の何割かがライフに戻る。返すのは、守りで止めた分を引いたダメージ
 const beatQuestExSuffer = (st, k, v, floor = 0) => {
   const x = st.members[k], s = Math.min(Math.max(0, v), Number(x.sh) || 0); if (s) x.sh -= s;
   const was = x.hp; x.hp = Math.max(floor, x.hp - (v - s)); const back = beatQuestArmOn(x.xb, 'back'); if (back && x.hp > 0) x.hp = Math.min(x.hpMax, x.hp + Math.round((was - x.hp) * Math.min(1, back)));
+  return Math.max(0, v - s);
 };
 // 敵の番の後: カウンター・次の1回だけの物を使い切る
 const beatQuestExFoeDone = (st) => {

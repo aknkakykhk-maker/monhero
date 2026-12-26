@@ -31,6 +31,15 @@ const XMAS_NOVEL_ENDS_CSS = `
 .mh-nve-sub { margin-top: 6px; display: flex; align-items: center; gap: 8px; font-size: 12px; letter-spacing: .12em; color: #a59c87; }
 .mh-nve-sub .ln { flex: 1; height: 1px; background: linear-gradient(90deg,#a3161f,transparent); }
 .mh-nve-sub .nt { font-size: 10px; letter-spacing: .04em; color: #6b6150; }
+/* 縦の端末では題のすぐ右に栞が来て重なるので、栞は件数の行に並べる。幅 380 未満は右の一言をやめて栞の場所を取る */
+@media (max-width: 480px) {
+  .mh-nve .mh-nve-ribbons { position: static; flex: none; }
+  .mh-nve .mh-nve-ribbons span { height: 18px; }
+}
+@media (max-width: 379px) {
+  .mh-nve-ribbons + .nt { display: none; }
+  .mh-nve[data-in-read] .mh-nve-ttl { font-size: 20px; letter-spacing: .1em; }
+}
 .mh-nve-body { position: relative; z-index: 1; flex: 1; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 0 16px calc(max(14px, env(safe-area-inset-bottom)) + 8px); }
 .mh-nve-sh { display: flex; align-items: center; gap: 8px; margin: 7px 0 3px; font-size: 13px; font-weight: 900; letter-spacing: .3em; }
 .mh-nve-sh .ln { flex: 1; height: 1px; background: rgba(109,11,18,.55); }
@@ -568,6 +577,7 @@ const xmasNovelEndNoteOf = (id) => {
 const XmasNovelEndShelf = ({ script, save, route, through, inRead, onBack, onReplay, onJump }) => {
   const [pick, setPick] = useState(null);
   const [noteOpen, setNoteOpen] = useState(false); // 綴じた結末の窓の中で、解説を開いているか
+  useMhBackLayer(() => { if (noteOpen) setNoteOpen(false); else setPick(null); }, !!pick, '[data-xmas-novel-host]');
   const [more, setMore] = useState(false); // まだの頁の窓で、2段目のヒントを開いているか
   const choose = (p) => { setNoteOpen(false); setMore(false); setPick(p); };
   const shelves = useMemo(() => xmasNovelEndsShelves(script), [script]);
@@ -616,10 +626,7 @@ const XmasNovelEndShelf = ({ script, save, route, through, inRead, onBack, onRep
             <h2 className="mh-nv-serif mh-nve-ttl">綴じた結末</h2>
             <span className="mh-nve-spine" aria-hidden="true"><i style={{ height: `${total ? Math.round((seenAll / total) * 100) : 0}%` }} /></span>
           </div>
-          {owned.length > 0 && (
-            <div className="mh-nve-ribbons" aria-hidden="true">{owned.map((id) => { const b = xmasNovelBookmarkOf(id); return b ? <span key={id} style={{ '--rb': b.tone }} /> : null; })}</div>
-          )}
-          <div className="mh-nv-serif mh-nve-sub"><span data-xmas-novel-ending-count>{total}のうち {seenAll}を綴じた</span><span className="ln" /><span className="nt">{inRead ? '閉じると続きから' : '綴じた頁を押すと開く'}</span></div>
+          <div className="mh-nv-serif mh-nve-sub"><span data-xmas-novel-ending-count>{total}のうち {seenAll}を綴じた</span><span className="ln" />{owned.length > 0 && <span className="mh-nve-ribbons" data-xmas-novel-ending-ribbons aria-hidden="true">{owned.map((id) => { const b = xmasNovelBookmarkOf(id); return b ? <span key={id} style={{ '--rb': b.tone }} /> : null; })}</span>}<span className="nt">{inRead ? '閉じると続きから' : '綴じた頁を押すと開く'}</span></div>
         </div>
         <div className="mh-nve-body">
           {shelves.map((s) => (
