@@ -174,7 +174,7 @@ const expeditionAutoBond = (awards, masuMons, cap) => {
   }
   return { gains, total, rest };
 };
-// 自動限界突破(buildAutoRepeatBreakthroughs)の結果から、使った数を出す。1体もしていない・保存できなかった時は null
+// 自動限界突破(buildAutoRepeatBreakthroughs)の結果から、使った数を出す(count は突破の回数)。1回もしていない・保存できなかった時は null
 const expeditionBreakSpent = (result, gold, psyche) => {
   const count = result && !result.saveFailed && Array.isArray(result.succeededMasuIds) ? result.succeededMasuIds.length : 0;
   return count ? { count, gold: Math.max(0, gold - result.nextGold), psyche: Math.max(0, psyche - ownedItemCount(result.nextOwnedItems, BREAKTHROUGH_ITEM_ID)) } : null;
@@ -205,6 +205,57 @@ const expeditionFreeBond = (total, alloc, masuMons, cap, awards = []) => {
   spill(awards.filter((a) => a.gain > 0 && known.has(String(a.masuId))).map((a) => [String(a.masuId), a.gain]));
   Object.keys(gains).forEach((id) => { if (!gains[id]) delete gains[id]; });
   return { gains, total, rest: todo + over, todo, left: over, full: [...full], moved: first - over };
+};
+
+// 自分の取り分(おまかせ=配り先の表 / 自由=割合)。expeditionFreeBond の始めの分け方と同じ。{ マスモンのid: 絆経験値 }
+const expeditionBondShares = (awards, free, alloc, masuMons) => {
+  const total = awards.reduce((sum, a) => sum + a.gain, 0), known = new Set(masuMons.map((m) => String(m.id))), out = {};
+  if (!free) { awards.forEach((a) => { if (known.has(String(a.masuId))) out[a.masuId] = a.gain; }); return out; }
+  const ids = Object.keys(alloc).filter((id) => alloc[id] > 0 && known.has(id)), sum = ids.reduce((s, id) => s + alloc[id], 0);
+  if (sum > 100 + 1e-6) return out;
+  ids.forEach((id) => { out[id] = Math.floor(total * Math.min(1, alloc[id] / 100)); });
+  if (Math.abs(sum - 100) < 1e-6 && ids.length) { const top = ids.reduce((a, b) => (out[b] > out[a] ? b : a)); out[top] += total - ids.reduce((s, id) => s + out[id], 0); }
+  return out;
+};
+// 絆の受け取り(社長 r1226-083)。画面の数も、本当に書く値も、この1つから出す(何も書かない)
+//   ①取り分が上限をこえるモンスターは、入る所まで「上限まで入れる → 自動限界突破1回」をくり返す ②それでも入らない分は、ほかへ回す
+//   ③回しても誰にも入らない分が残る時だけ、さらに突破して入れる ④配った後に上限のモンスターは、いつもの周回と同じく1回突破する
+//   突破の条件・費用・残す数・Lv.400 までは buildAutoRepeatBreakthroughs のまま。gold・psyche・breederXp は、受け取る物を足した後の数。cap は受け取る前のブリーダーLv
+//   { gains・rest・todo・left・full・moved(分け方と同じ), bonds, masus 書く値, broke 使った数(無ければ null) }
+const expeditionBondPlan = ({ awards, free = false, alloc = {}, masuMons, cap, gold, psyche, breederXp, reserveGold = 0, reservePsyche = 0 }) => {
+  const shares = expeditionBondShares(awards, free, alloc, masuMons), at = new Map(masuMons.map((m, i) => [String(m.id), i])), raised = masuMons.slice(), put = {}, total = awards.reduce((sum, a) => sum + a.gain, 0), done = [];
+  let purse = { gold, psyche };
+  const breakOnce = (list, ids) => { const r = buildAutoRepeatBreakthroughs({ masuIds: ids, masuMons: list, gold: purse.gold, ownedItems: { [BREAKTHROUGH_ITEM_ID]: purse.psyche }, breederXp, reserveGold, reservePsyche }); return { list: r.nextMasuMons, ids: r.succeededMasuIds, purse: { gold: r.nextGold, psyche: ownedItemCount(r.nextOwnedItems, BREAKTHROUGH_ITEM_ID) } }; };
+  const pay = (r) => { done.push(...r.ids); if (r.ids.length) purse = r.purse; };
+  // want まで入るようにする。突破しても入る場所が増えない時は、払わずに止める
+  const raise = (id, want) => {
+    const i = at.get(id), first = raised[i]; put[id] = put[id] || 0;
+    while (want > put[id]) {
+      const room = expeditionBondRoom(raised[i], cap);
+      if (want - put[id] <= room) break;
+      const r = breakOnce([room > 0 ? applyBondXpGain(raised[i], room, cap).masu : raised[i]], [id]);
+      if (!r.ids.length || !(expeditionBondRoom(r.list[0], cap) > 0)) break;
+      pay(r); raised[i] = r.list[0]; put[id] += room;
+    }
+    return raised[i] !== first;
+  };
+  // 突破で広がった空きを、受け取る前の絆から数え直して分ける
+  const share = () => { const list = raised.map((m, i) => (m === masuMons[i] ? m : { ...m, bondXp: masuMons[i].bondXp })); return free ? expeditionFreeBond(total, alloc, list, cap, awards) : expeditionAutoBond(awards, list, cap); };
+  const ids = masuMons.map((m) => String(m.id)), own = ids.filter((id) => shares[id] > 0), other = ids.filter((id) => !(shares[id] > 0) && awards.some((a) => a.gain > 0 && String(a.masuId) === id));
+  own.forEach((id) => raise(id, shares[id]));
+  let plan = share();
+  const lost = () => (free ? plan.left : plan.rest);
+  for (const id of [...own, ...other]) { if (!(lost() > 0)) break; if (raise(id, (plan.gains[id] || 0) + lost())) plan = share(); }
+  const bonds = [];
+  let masus = raised.map((m, i) => {
+    const id = String(m.id), gain = plan.gains[id] || 0;
+    if (!(gain > 0)) return m;
+    const r = applyBondXpGain(m, gain - (put[id] || 0), cap);
+    bonds.push({ id, gain, before: masuBondLevelInfo(masuMons[i]).level, after: r.after.level });
+    return r.masu;
+  });
+  if (bonds.length) { const r = breakOnce(masus, bonds.map((b) => b.id)); pay(r); masus = r.list; }
+  return { ...plan, bonds, masus, broke: expeditionBreakSpent({ succeededMasuIds: done, nextGold: purse.gold, nextOwnedItems: { [BREAKTHROUGH_ITEM_ID]: purse.psyche } }, gold, psyche) };
 };
 
 // ---- 保存の口。読む → 足し引き → 書く を1つずつ進める ----

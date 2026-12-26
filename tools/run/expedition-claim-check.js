@@ -47,10 +47,10 @@ const num = (s) => Number(String(s).replace(/[^0-9]/g, ''));
       check('絆が余る時: そのまま受け取る事もできる', b.laps === 0 && b.gold > a.gold && b.xp > a.xp && b.bond === a.bond && b.trips === a.trips + 1, JSON.stringify([a, b])); check('絆が余る時: エラーが出ない', fatal.length === 0, fatal.join(' / '));
     })(), (async () => {
       const { page, fatal } = await open({ gold: 5000000, masu: { bondXp: 9e9, rebirthCount: 0, levelCap: 100, autoRepeatBreakthroughMode: 'follow' } }), a = await read(page), want = await shown(page), line = await spent(page); await shot(page, '限界突破-受け取り');
-      const [, n, gold, psyche] = line.match(/\((\d+)体\)ダイヤ −([\d,]+)・プシュケー −([\d,]+)/) || [];
+      const [, n, gold, psyche] = line.match(/自動限界突破 ([\d,]+)回ダイヤ −([\d,]+)・プシュケー −([\d,]+)/) || [];
       await press(page, '[data-expedition-next]'); await page.waitForSelector('[data-expedition-alloc]', { timeout: 5000 }); check('自動限界突破: 絆を分ける画面にも、同じ数が出る', !!line && await spent(page) === line, line); await shot(page, '限界突破-分ける');
       await press(page, '[data-expedition-claim]'); await toRecord(page); const b = await read(page), after = await spent(page); await shot(page, '限界突破-記録');
-      check('自動限界突破: 出した数と、本当に使った数・体数が同じ', num(n) > 0 && b.breaks - a.breaks === num(n) && a.gold + want[1] - b.gold === num(gold) && a.psyche + want[3] - b.psyche === num(psyche) && num(gold) > 0, JSON.stringify([line, want, a, b])); check('自動限界突破: 旅の記録にも同じ数が出る', after === line, after);
+      check('自動限界突破: 出した数と、本当に使った数・回数が同じ', num(n) > 0 && b.breaks - a.breaks === num(n) && a.gold + want[1] - b.gold === num(gold) && a.psyche + want[3] - b.psyche === num(psyche) && num(gold) > 0, JSON.stringify([line, want, a, b])); check('自動限界突破: 旅の記録にも同じ数が出る', after === line, after);
       await page.evaluate(() => [...document.querySelectorAll('.xpd button')].pop().click()); check('自動限界突破: エラーが出ない', fatal.length === 0, fatal.join(' / '));
     })(), (async () => {
       const { page } = await open({ masu: { autoRepeatBreakthroughMode: 'off' } }); check('自動限界突破が切の時は、行を出さない', await spent(page) === '');
