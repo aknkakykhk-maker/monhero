@@ -20,7 +20,8 @@ process.env.SHOT_DSF = val('--dsf', '1');
 const SIZE = { 390: [390, 844], 320: [320, 568], 844: [844, 390], 568: [568, 320], few: [390, 844], new3: [390, 844], 360: [360, 640], minor: [390, 844], many: [390, 844], unpin: [390, 844] };
 // 細かい直しの印(minor:true)を付けて配る題(minor の回だけ。本物のデータは変えない。本物に付いている印は、この回だけ外して数をそろえる)。3つは新しい所、1つは過去の日
 const MINOR_TITLES = ['タクティクスバトルの敵の絵が、くっきり見えるようになりました', 'モンヒロビートを続けて遊ぶときのメモリと「月蝕」の描画を軽くしました', 'まとめてダウンロードする量が、約104MB少なくなりました', '図鑑・曲の鑑賞画面・音の動作を軽くしました'];
-const LAST_SEEN = '2026-12-19 23:10', FEW_KINDS = ['content', 'update', 'update']; // たまった人。この時刻までのお知らせは見た人、として開く(昔の既読の形で入れて、読み替えも一緒に通す)
+const LAST_SEEN = '2026-12-22 00:00', FEW_KINDS = ['content', 'update', 'update']; // たまった人。この時刻までのお知らせは見た人、として開く(昔の既読の形で入れて、読み替えも一緒に通す)
+//   一覧に出る未読は100件まで。これより後の「不具合以外」が100件に近づいたら、時刻を進める(2026-12-26 に 102件になって落ちた。MINOR_TITLES の新しい3つ=12/22 07:45 より前にする)
 // 少ない人(few の回だけ)。本物のお知らせは毎日増えるので、時刻を決め打ちにすると件数が変わって落ちる(2026-12-23)。
 //   本物を全部見た人に、いちばん新しい所へ見本を3件(大きい札1・1行2)だけ足して配る。本物のデータは変えない
 const FEW_DATA = `\n;(() => { const newest = CHANGELOG.map(e => (e && typeof e.date === 'string' ? e.date : '')).sort().pop(), at = (n) => new Date(Date.parse(newest.replace(' ', 'T') + ':00Z') + n * 6e4).toISOString().slice(0, 16).replace('T', ' ');
@@ -32,13 +33,13 @@ const check = (name, ok, note = '') => { if (!ok) bad += 1; console.log(`${ok ? 
 
 async function run(tag, port) {
   const [w, h] = SIZE[tag], FEW = tag === 'few' || tag === 'new3', // new3 = 同じ見本の3件で「NEW」のタブを最後まで読む回
-    SEEN_FIRST = tag === 'many' ? '2026-09-01 00:00' : LAST_SEEN; let SEEN = SEEN_FIRST;
+    SEEN_FIRST = tag === 'many' ? '2026-09-01 00:00' : tag === 'unpin' ? '2026-12-19 23:10' : LAST_SEEN; /* unpin は、イベントと新モンスター(12/19 23:33)のお知らせが未読に要る */ let SEEN = SEEN_FIRST;
   fs.mkdirSync(path.join(OUT, '_bot', tag), { recursive: true });
   const report = { headed: false, shotNo: 0, issues: [], issueKeys: new Set(), steps: [], screens: new Map() };
   const s = await openSession({ playwright, pageUrl: `http://localhost:${port}/monster-hero/index.html`, port, out: path.join(OUT, '_bot', tag), rand: () => 0.4, persona: `news-${tag}`, report, viewport: { width: 390, height: 844 } });
   const p = s.page, errs = []; p.on('pageerror', e => errs.push(String(e.message || e)));
   if (FEW) await p.route(/\/data\/changelog(?:-list)?\.js/, r => r.fulfill({ status: 200, contentType: 'text/javascript', body: fs.readFileSync(path.join(ROOT, 'monster-hero/data/changelog.js'), 'utf8') + FEW_DATA }));
-  if (tag === 'unpin') await p.route(/\/data\/changelog(?:-list)?\.js/, r => r.fulfill({ status: 200, contentType: 'text/javascript', body: `${fs.readFileSync(path.join(ROOT, 'monster-hero/data/changelog.js'), 'utf8')}\n;CHANGELOG.forEach(e => { if (e.newsPin) e.newsPin = '2026-12-23T00:00:00+09:00'; });` }));
+  if (tag === 'unpin') await p.route(/\/data\/changelog(?:-list)?\.js/, r => r.fulfill({ status: 200, contentType: 'text/javascript', body: `${fs.readFileSync(path.join(ROOT, 'monster-hero/data/changelog.js'), 'utf8')}\n;CHANGELOG.forEach(e => { if (e.newsPin) e.newsPin = '2026-12-23T00:00:00+09:00'; }); for (let i = CHANGELOG.length; i--;) if (CHANGELOG[i].date > '2026-12-19 23:33' && CHANGELOG[i].date < '2026-12-22 00:00') CHANGELOG.splice(i, 1); /* 未読を100件までに収める(この回の写しだけ) */` }));
   if (tag === 'minor') await p.route(/\/data\/changelog(?:-list)?\.js/, r => r.fulfill({ status: 200, contentType: 'text/javascript', body: `${fs.readFileSync(path.join(ROOT, 'monster-hero/data/changelog.js'), 'utf8')}\n;CHANGELOG.forEach(e => { e.minor = ${JSON.stringify(MINOR_TITLES)}.includes(e.title); });` }));
   await p.addInitScript(([old, seen]) => { try {
     localStorage.setItem('mh_changelog_timed_seen_fix_v1', 'true'); // 昔の一度きりの補正は済んだ人(まっさらだと、時刻で出る項目がまとめて未読へ戻る)

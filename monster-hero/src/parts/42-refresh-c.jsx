@@ -35,7 +35,7 @@ const RefreshMbStand = ({ mon = null }) => <span className="mhrc-stand" data-emp
 const refreshCWindow = () => (homeRefreshOn() && refreshWindowClass() ? '' : undefined);
 
 // 図鑑の詳細の札を丸ごと送る形(at … 当てる場面の頭)
-const rfDexLow = (at) => `${RF_H} ${at}.mhrc-dexcard{overflow-y:auto;overscroll-behavior:contain}${RF_H} ${at}.mhrc-dexcard [data-dex-desc]{height:auto!important;overflow:visible}${RF_H} ${at}.mhrc-dexcard [data-dex-tab-body]{flex:none;overflow:visible}`;
+const rfDexLow = (at) => `${RF_H} ${at}.mhrc-dexcard{overflow-y:auto;overscroll-behavior:contain}${RF_H} ${at}.mhrc-dexcard [data-dex-desc]{height:auto!important;overflow:visible}${RF_H} ${at}.mhrc-dexcard :is([data-dex-tab-body],[data-dex-closed]){flex:none;overflow:visible}`;
 const refreshCCss = () => `
 /* 何度も使う石の面(字を短くするため変数にする) */
 ${RF_H}{--rc0:${rfStone('#587568', 150, 40)};--rc1:${rfStone('#5e8274', 90, 30)}}
@@ -186,6 +186,10 @@ ${RF_H} .mhrc-dexcard [data-dex-category]{border-radius:7px}
 ${RF_H} :is(.mhrc-dexcard,[data-rfc-window]) [data-monster-type]{border-radius:7px;border-color:#e0ad4580;background:#0b1512;color:#fff0ca}
 ${RF_H} .mhrc-dexcard [data-dex-tab-skills] .grid>div{border:0;background:#0b1512;box-shadow:inset 0 1px 3px #000,0 0 0 1px #6f857a}
 ${RF_H} .mhrc-seal:has(>[width="34"]){width:64px;height:64px;margin:0 auto}
+/* 横の低い画面: 案内の文が最後まで見えるよう、鍵の印を小さく */
+@media(orientation:landscape) and (max-height:500px){${RF_H} [data-dex-closed] .mhrc-seal:has(>[width="34"]){width:46px;height:46px}}
+/* 幅320の図鑑の一覧: 7字・8字の名前が「…」で切れるので、その名前だけ字を縮める */
+@media(max-width:359px){${RF_H} [data-dex-entry-name]{line-height:16px}${RF_H} [data-dex-entry-name][data-len="7"]{font-size:11px!important;letter-spacing:-.02em}${RF_H} [data-dex-entry-name][data-len="8"]{font-size:10px!important;letter-spacing:-.03em}}
 @media(max-width:359px){${RF_H} [data-mh-screen]:has(>[data-dex-body])>.mh-screen-head h2{font-size:15px;letter-spacing:-.05em}${RF_H} [data-dex-side]>button>span:last-child{white-space:normal;word-break:keep-all;text-align:center;line-height:1.1}${RF_H} [data-dex-side]>button>.mh-mark{width:15px;height:15px}${RF_H} .mhrc-dexcard [data-dex-tab-skills] .grid{grid-template-columns:minmax(0,1fr)}}
 ${RF_H} .mhrc-dexcard [data-dex-tab-skills] .gap-2.font-mono{gap:5px;font-family:inherit;letter-spacing:-.05em;white-space:nowrap}
 ${RF_H} .mhrc-dexcard .py-12{padding-block:4px}

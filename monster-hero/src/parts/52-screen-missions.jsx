@@ -25,7 +25,7 @@
 // ・家具の報酬は、持っていればビートPに替えて届く。札もその値で出し、下に一言添える(受け取りと同じ missionRewardsFor)
 // 2026-12-06 束1: 札の頭に足していた飾りの絵文字(🎟️🎫)はやめ、報酬の名前だけにした
 const missionRewardChipText = (r) => giftRewardText(r);
-function MissionsScreen({ gifts, missions, missionTab, onSelectTab, onBack, onClaim, onClaimAll, ownedItems = null }) {
+function MissionsScreen({ gifts, missions, missionTab, onSelectTab, onBack, onClaim, onClaimAll, ownedItems = null, goOpen = null, onGo = null, resume = null }) {
   const state = normalizeMissions(missions), defs = MISSION_DEFS[missionTab];
   // 助手の1日1行の案内(デイリーのタブ)。いま選んでいる助手が話す。AI の文が無ければ決まった台詞
   //   畳む・開くはひとことと同じ「💬▲▼」で、ミッションの画面で1つ(mh_bubble_collapsed_v1 の screen:missions。r1119-135)
@@ -41,7 +41,7 @@ function MissionsScreen({ gifts, missions, missionTab, onSelectTab, onBack, onCl
   const periodNow = missionTab === 'daily' ? state.dailyPeriod : missionTab === 'weekly' ? state.weeklyPeriod : state.monthlyPeriod;
   const inGiftBox = (m) => (Array.isArray(gifts) ? gifts : []).some(g => g?.id === `gift_mission_${missionTab}_${periodNow}_${m.id}` && !g.claimedAt);
   // 全画面の一新(印が入の時だけ): 並べ方は下の RefreshMissionsScreen。数え方・受け取りは同じ物を渡す
-  if (homeRefreshOn()) return <RefreshMissionsScreen {...{ state, defs, missionTab, sent, resetAt, inGiftBox, gifts, onSelectTab, onBack, onClaim, onClaimAll, dailyLine, ownedItems, room }}/>;
+  if (homeRefreshOn()) return <RefreshMissionsScreen {...{ state, defs, missionTab, sent, resetAt, inGiftBox, gifts, onSelectTab, onBack, onClaim, onClaimAll, dailyLine, ownedItems, room, goOpen, onGo, resume }}/>;
   return (
     <div data-mh-screen className={SCREEN_SHELL_CLASS}>
       <ScreenHead title="ミッション" onBack={onBack} backLabel="ホームへ戻る"/>
@@ -67,7 +67,9 @@ function MissionsScreen({ gifts, missions, missionTab, onSelectTab, onBack, onCl
 }
 // 新しい見た目(全画面の一新 B組・2026-12-22)。1枚の札 = 左に「もらえる物」・右に「やること」。頭の舞台に、達成した数の石と、まとめて受け取るボタン。
 // 決まりは 42-refresh-b.jsx の .rfb-*。もらえる物が2つ以上ある札だけ、下の段に台を並べる
-function RefreshMissionsScreen({ state, defs, missionTab, sent, resetAt, inGiftBox, gifts, onSelectTab, onBack, onClaim, onClaimAll, dailyLine, ownedItems, room }) {
+function RefreshMissionsScreen({ state, defs, missionTab, sent, resetAt, inGiftBox, gifts, onSelectTab, onBack, onClaim, onClaimAll, dailyLine, ownedItems, room, goOpen, onGo, resume }) {
+  // 「行く ▶」の先から戻ったとき、押した札を同じ高さに出す(resume … { id, offset })
+  React.useLayoutEffect(() => { if (resume) missionRowRestore(resume.id, resume.offset); }, []);
   const nowMs = Date.now();
   const claimable = missionClaimableCount(state);
   const allDone = ['daily', 'weekly', 'monthly'].every((t) => MISSION_DEFS[t].every((m) => missionValue(state, t, m) >= m.target));
@@ -90,7 +92,7 @@ function RefreshMissionsScreen({ state, defs, missionTab, sent, resetAt, inGiftB
       <div className={SCREEN_LIST_CLASS}><div className="rfb-list">
         {rows.sort((a, b) => (a.ready ? 0 : 1) - (b.ready ? 0 : 1) || a.i - b.i).map(({ m, value, isSent, ready }) => {
           const rewards = missionRewardsFor(m.rewards, { ownedItems, room }), swapped = rewards.filter((r) => r.swappedFrom);
-          return <article key={m.id} data-mission-state={isSent ? 'sent' : ready ? 'ready' : 'open'} className={`rfb-quest${rewards.length > 1 ? ' multi' : ''}`}>
+          return <article key={m.id} data-mission-id={m.id} data-mission-state={isSent ? 'sent' : ready ? 'ready' : 'open'} className={`rfb-quest${rewards.length > 1 ? ' multi' : ''}`}>
             <div className="rfb-gets" data-mission-rewards>{rewards.map((r, i) => <RfReward key={i} reward={r} size={rewards.length > 1 ? 36 : 44} data-mission-reward-chip/>)}</div>
             <div className="min-w-0">
               <h3 style={JA_WRAP_STYLE}>{jaWrap(m.name)}</h3>
@@ -99,7 +101,7 @@ function RefreshMissionsScreen({ state, defs, missionTab, sent, resetAt, inGiftB
               {isSent ? <button type="button" disabled data-mission-sent className="rfb-done"><GameMark id="done" size={16}/>{inGiftBox(m) ? 'ギフトボックスに届いています' : '受け取り済み'}</button>
                 : <div className="rfb-goal">{ready
                   ? <><span className="rfb-done ready"><GameMark id="done" size={17}/>{Math.min(value, m.target)} / {m.target}</span><PlateButton onClick={() => onClaim(missionTab, m)}>受け取る</PlateButton></>
-                  : <span className="rfb-gauge" style={{ '--v': Math.min(1, value / m.target) }}>{Math.min(value, m.target)} / {m.target}</span>}</div>}
+                  : <span className="rfb-gauge" style={{ '--v': Math.min(1, value / m.target) }}>{Math.min(value, m.target)} / {m.target}</span>}{!ready && onGo && <MissionGoButton mission={m} open={goOpen || {}} onGo={onGo}/>}</div>}
             </div>
           </article>;
         })}

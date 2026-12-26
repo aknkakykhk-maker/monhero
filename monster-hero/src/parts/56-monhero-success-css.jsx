@@ -839,6 +839,14 @@ const MSX_CSS = `
 .msx .v-cupwin .pz button span{font-size:24px;line-height:1}.msx .v-cupwin .pz button small{font-size:9.5px;font-weight:900;line-height:1.2;color:#1e1b4b}
 /* 賞品の名前は 10px・1行(9.5px と「修行チケッ/ト」の折れをやめた)。320 幅は3列に */
 .msx .v-cupwin .pz button small{font-size:10px;white-space:nowrap}
+/* お話・出来事の場面(2026-12-26): 下の説明が長いと場面の高さが 0 になり、台詞が消えていた。台詞の分だけ高さを必ず取り、入りきらない画面は縦に送る(下のボタンは貼りつけて残す) */
+.msx .v-scene.msx-evsc{flex:1 0 auto;min-height:190px;display:flex;flex-direction:column}
+.msx .v-scene.msx-evsc>.v-talk{position:relative;left:auto;right:auto;bottom:auto;margin:auto 8px 8px;top:auto;flex:none}
+.msx .v-scene.msx-evsc::before{content:"";flex:none;height:84px}
+.msx .v-body:has(>.msx-evsc){overflow-y:auto;overscroll-behavior:contain}
+@media (max-height:740px){.msx .v-body:has(>.msx-evsc)>.v-ft{position:sticky;bottom:-8px;z-index:3;margin:0 -10px -8px;padding:10px 10px 8px;background:linear-gradient(180deg,#1d101600,#1d1016 14px)}}
+/* 長い名前(ライバルの上乗せ・「(大盛)×1」)は2つ分の幅にし、言葉の切れ目で折る(2026-12-26: 1つ分では隣の字と重なった) */
+.msx .v-cupwin .pz button.w2{grid-column:span 2}.msx .v-cupwin .pz button.w2 small{white-space:normal}
 @media (max-width:359px){.msx .v-cupwin .pz{grid-template-columns:repeat(3,minmax(0,1fr))}}
 .msx .v-cupwin .pz button.rare{border-color:transparent;background:linear-gradient(#fff,#fff) padding-box,linear-gradient(90deg,#f43f5e,#eab308,#22c55e,#3b82f6,#a855f7) border-box}
 .msx .v-cupwin .q{margin-top:8px;text-align:center;font-weight:900;font-size:13px}.msx .v-cupwin .q.ng{color:#dc2626;font-size:12px}
