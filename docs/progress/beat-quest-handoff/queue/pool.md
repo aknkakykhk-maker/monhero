@@ -17,7 +17,7 @@
 - 取った: コーデックス17 2026-12-26 17:49（日本時間） 13. 【12の返事を待つ間、または別の会話が取る】ビートクエスト第3章の下ごしらえ(社長が選んだ) → requests/bq-ch3-prep-20261226-claude.md。枝 claude/codex-bq-ch3-prep-20261226
 - 取った: コーデックス17 2026-12-26 18:01（日本時間） 14. 【窓口18:36: 話は合格・動画へ → requests/bq-combo-prep-3-reply-20261226-claude.md。17の順は 13→12→14。ほかへは渡さない】合体技のもう5組(12とは別の組) → requests/bq-combo-prep-3-20261226-claude.md。枝 claude/codex-bq-combo-prep-3-20261226
 - 取った: コーデックス19 2026-12-26 18:03（日本時間） 15. 【もう1つの新しい会話が取る】第1章の敵の攻撃の見せ方の続き → requests/bq-foe-turn-3-20261226-claude.md。枝 claude/codex-bq-foe-turn-20261226
-- 済み 2026-12-26 19:23 取った: コーデックス20 2026-12-26 18:06（日本時間） 16. 【窓口18:35: 話は合格・動画へ → requests/bq-combo-prep-4-reply-20261226-claude.md】合体技のさらに5組(12・14とは別の組) → requests/bq-combo-prep-4-20261226-claude.md。枝 claude/codex-bq-combo-prep-4-20261226
+- 取った: コーデックス20 2026-12-26 18:06（日本時間） 16. 【社長確認後・5組とも改稿中】【窓口18:35: 話は合格・動画へ → requests/bq-combo-prep-4-reply-20261226-claude.md】合体技のさらに5組(12・14とは別の組) → requests/bq-combo-prep-4-20261226-claude.md。枝 claude/codex-bq-combo-prep-4-20261226
 - 取った: ぽっけ 17. 【ぽっけ専用。コーデックスは取らない。窓口18:42: 準備1は合格・d48 だけ動画へ → requests/pokke-bq-combo-reply1-20261226-claude.md】合体技の6組(d48 d11 d12 d43 d58 t04) → requests/pokke-bq-combo-20261226-claude.md。枝 pokke/bq-combo-20261226
 - 18. 【ぽっけ専用。コーデックスは取らない】残りの合体技39組 → requests/pokke-bq-combo-rest-20261226-claude.md。枝 pokke/bq-combo-20261226(17の続き)
 
