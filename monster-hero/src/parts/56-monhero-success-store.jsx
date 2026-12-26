@@ -634,6 +634,14 @@ const msxSceneBg = (turn = 1) => {
   const bg = pick && pick.image ? pick.image : MSX_OLD_BG[time];
   return { bg: typeof msxPolBg === 'function' ? msxPolBg(bg) : bg, time: label, season: cal.season };
 };
+// 育成の家の絵を、時間を決めて出す(季節はその月のもの)。サボった・失敗・ゲームオーバー・物語の後半で使う(r1226-076)
+const msxHomeBg = (time, turn = 1) => {
+  const pick = typeof window !== 'undefined' && typeof window.successHomeScene === 'function' ? window.successHomeScene(msxCalendar(Math.max(1, Math.round(msxNum(turn, 1)))).season, time) : null;
+  const bg = pick && pick.image ? pick.image : MSX_OLD_BG[time];
+  return typeof msxPolBg === 'function' ? msxPolBg(bg) : bg;
+};
+// トレーニングの結果の背景: 大成功・成功 = 牧場 / 失敗 = 家の夕方 / サボった = 家の昼
+const msxResBg = (result, turn) => (result === 'fail' ? msxHomeBg('evening', turn) : result === 'sab' ? msxHomeBg('day', turn) : 'images/story-bg/monsuc_farm.webp');
 // 大会の会場(debut / cup / hero / summit)
 const msxVenueBg = (venue) => { const f = typeof window !== 'undefined' && typeof window.successSceneById === 'function' ? window.successSceneById(`venue-${venue}`) : null; return f && f.image ? f.image : 'images/story-bg/monhero_town.jpg'; };
 const MSX_RANK_ORDER = Object.freeze(['G', 'F', 'E', 'D', 'C', 'B', 'A', 'S', 'SS', 'M']);

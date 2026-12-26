@@ -8,12 +8,17 @@ const MSX_ACT_MS = 2000;
 const MSX_ACT_MOVE = Object.freeze({ life: 1, pow: 1, wise: 1, hit: 1, eva: 1, tough: 1 });
 // 修行の行き先ごとの動き(段1・段2)。strike 溜めて突進して斬る / slam 跳んで叩きつけ / spin 回って跳ぶ / float 浮かんで光る
 const MSX_QSTAGE_MOVE = Object.freeze({ fire: ['strike', 'slam'], ice: ['slam', 'strike'], wind: ['spin', 'strike'], star: ['float', 'slam'] });
-// 修行の段ごとの景色(背景の絵 + 色のかぶせ)
+// 修行の段の景色 [絵, 色のかぶせ, 寄せ方]。1つの行き先に絵は1枚で、2段目は同じ絵の別の所を見せる(r1226-076)。
+// 寄せ方は、モンスターの足元(場面の真ん中あたり)に平らな地面が来るように決めてある
 const MSX_QSTAGE_BG = Object.freeze({
-  fire: [['forest_evening', 'rgba(255,90,20,.35)'], ['desert_oilfield', 'rgba(255,40,0,.38)']],
-  ice: [['forest_morning', 'rgba(120,200,255,.35)'], ['forest_night', 'rgba(150,220,255,.4)']],
-  wind: [['forest_deep', 'rgba(120,255,170,.25)'], ['desert_hall', 'rgba(200,255,220,.25)']],
-  star: [['monhero_night', 'rgba(150,120,255,.3)'], ['dark_void', 'rgba(200,170,255,.3)']],
+  fire: [['images/story-bg/monsuc_shugyo_fire.webp', 'rgba(60,8,0,.18)', { scale: '1.1', transformOrigin: '50% 100%', objectPosition: '50% 88%' }],
+    ['images/story-bg/monsuc_shugyo_fire.webp', 'rgba(120,16,0,.28)', { scale: '1.5', transformOrigin: '18% 60%', objectPosition: '50% 90%' }]],
+  ice: [['images/story-bg/xmas_mountain_road.jpg', 'rgba(40,90,150,.18)', { scale: '1.2', transformOrigin: '50% 100%', objectPosition: '12% 100%' }],
+    ['images/story-bg/xmas_mountain_road.jpg', 'rgba(60,130,210,.3)', { scale: '1.35', transformOrigin: '50% 100%', objectPosition: '96% 100%' }]],
+  wind: [['images/story-bg/bq_windmill_hill.webp', 'rgba(20,70,50,.12)', { scale: '1.25', transformOrigin: '50% 100%', objectPosition: '40% 50%' }],
+    ['images/story-bg/bq_windmill_hill.webp', 'rgba(40,120,80,.24)', { scale: '1.6', transformOrigin: '88% 92%' }]],
+  star: [['images/story-bg/monsuc_shugyo_star.webp', 'rgba(20,16,70,.12)', { scale: '1.2', transformOrigin: '50% 100%', objectPosition: '50% 100%' }],
+    ['images/story-bg/monsuc_shugyo_star.webp', 'rgba(60,40,140,.24)', { scale: '1.6', transformOrigin: '82% 88%', objectPosition: '50% 100%' }]],
 });
 // 修行の行き先ごとの舞うもの
 const MSX_QSTAGE_PT = Object.freeze({ fire: '🔥', ice: '❄️', wind: '🍃', star: '✨' });
@@ -39,8 +44,6 @@ const msxUseTimedSe = (list, deps) => {
   }, deps);
 };
 const msxActCalm = () => typeof msxFxCalm === 'function' && msxFxCalm();
-// 修行の段の背景(行き先ごとの表 MSX_QSTAGE_BG の名前から作る。どれも story-bg の絵)
-const msxQstageBgUrl = (name) => 'images/story-bg/' + String(name || 'forest_evening') + '.jpg';
 
 function MsxTrainAct({ run, o, onDone }) {
   msxActEnsureCss();
@@ -147,11 +150,11 @@ function MsxShugyoStages({ run, o, line, onDone }) {
   const s = run.s;
   const say = line ? line('turn.drill.start', 'よし、集中していこう！') : { t: 'よし、集中していこう！' };
   const pair = num ? stages[num - 1] || [] : [];
-  const [bg, tint] = bgs[Math.max(0, Math.min(bgs.length - 1, (num || stages.length) - 1))] || bgs[0];
+  const [bg, tint, pos] = bgs[Math.max(0, Math.min(bgs.length - 1, (num || stages.length) - 1))] || bgs[0];
   const sup = !!o.super;
   return (
     <div className={`msx-qst qs${typeof st === 'number' ? st : 'x'} c-${o.course || 'fire'}${st === 'team' ? ' st-team' : ''}${st === 'lot' ? ' st-lot' : ''}`} onClick={finish} data-msx-qstage={st}>
-      <img key={`bg${num}`} className="bg" src={msxQstageBgUrl(bg)} alt=""/>
+      <img key={`bg${num}`} className="bg" src={bg} alt="" style={pos}/>
       <span className="tint" style={{ background: st === 0 ? 'rgba(15,13,36,.55)' : tint }}/>
       {st === 0 ? (<div className="say">
         {typeof msxFace === 'function' ? <img className="fc" src={msxFace(s.aid, 'excited')} alt=""/> : null}
@@ -161,7 +164,7 @@ function MsxShugyoStages({ run, o, line, onDone }) {
         <div key={`ban${n}`} className="ban q2"><small>STAGE {num}</small>{pair.map((x) => `${MSX_STAT_ICON[x]} ${MSX_STAT_NAME[x]}`).join(' & ')}
           <em>{course ? `${course.name}で鍛える2つの能力` : '行き先で鍛える2つの能力'}{sup ? '(超修行は2回分)' : ''}</em></div>
         <div key={`pt${n}`} className="pts" aria-hidden="true">{Array.from({ length: 10 }, (_, i) => <i key={i} style={{ '--i': i }}>{MSX_QSTAGE_PT[o.course] || '✨'}</i>)}</div>
-        <div key={`me${n}`} className={`me q-${qmv}`}><span className="aura" aria-hidden="true"/><MsxMonArt run={run} className="mon" live noPeak/></div>
+        <i className="qsd" aria-hidden="true"/><div key={`me${n}`} className={`me q-${qmv}`}><span className="aura" aria-hidden="true"/><MsxMonArt run={run} className="mon" live noPeak/></div>
         {qmv === 'float' ? null : <span key={`sl${n}`} className={`slash ${qmv === 'slam' ? 's2' : 's1'}${qmv === 'spin' ? ' sp' : ''}`} aria-hidden="true"/>}
         <span key={`fl${n}`} className="qflash" aria-hidden="true"/>
         <MsxQfxRows key={`qg${n}`} run={run} o={o} keys={pair}/>
@@ -315,6 +318,7 @@ const MSX_ACT_CSS = `
 .msx .msx-qst .say .bub .plan{display:block;margin-top:4px;font-size:11px;color:#9a3412}
 .msx .msx-qst .ban.q2{top:3%;font-size:16px;padding:3px 0 5px}.msx .msx-qst .ban.q2 small{font-size:22px}.msx .msx-qst .ban.q2 em{display:block;font-style:normal;font-size:11px;-webkit-text-stroke:0;text-shadow:0 1px 2px #000;color:#fde68a;margin-top:2px}
 .msx .msx-qst:not(.qs0) .me .mon{bottom:47%;height:27%}
+.msx .msx-qst .qsd{position:absolute;left:50%;bottom:calc(47% - 6px);width:34%;height:16px;margin-left:-17%;border-radius:50%;background:radial-gradient(closest-side,#05071499,#05071455 60%,#05071400)}
 .msx .msx-qst .qg{position:absolute;left:8px;right:8px;bottom:22px;display:grid;gap:5px;z-index:4}
 .msx .msx-qst .qg-none{background:#0f172add;border-radius:10px;padding:8px;color:#e2e8f0;font-size:12px;font-weight:800;text-align:center}
 .msx .msx-qst .qg-row{display:grid;grid-template-columns:76px minmax(0,1fr) 74px;grid-template-areas:"k bar v" "p p p";align-items:center;column-gap:6px;row-gap:3px;background:#0f172ad9;border:1px solid #475569;border-radius:12px;padding:5px 8px;animation:msxActBan .3s ease-out both}
