@@ -226,7 +226,7 @@ const BGM_UNRELEASED_TRACKS = Object.freeze([]);
 // 場面の曲として裏で流す時(playBGM)だけ、頭の無音を飛ばす秒数(2026-12-24 社長「無音を飛ばす」r1223-561)。くり返しの2周目からも、ここへ戻る。
 // 演奏・鑑賞・曲選びとBGMアレンジの試聴は、曲の頭から鳴らす(譜面の時刻は曲の頭から数える)。音が始まる少し手前の秒を書く。
 // 後ろの2曲は、クリスマスのイベントページとレイド戦の曲。お話の曲は、間が場面に合っているかもしれないので入れない
-const BGM_HEAD_SKIP_SEC = Object.freeze({ melo_dear_santa: 2.12, melo_kiss_mystery: 2.5, melo_winter_fall: 2.19, melo_heroes_horizon: 1.8 });
+const BGM_HEAD_SKIP_SEC = Object.freeze({ melo_dear_santa: 2.12, melo_kiss_mystery: 2.5, melo_winter_fall: 2.19, melo_heroes_horizon: 1.8, title_light_heroes_horizon: 1.8 });
 const BGM_TRACK_BY_ID = Object.fromEntries(BGM_TRACKS.map(track => [track.id, track]));
 // 曲を選ぶ一覧(BGMアレンジ・自動戦闘のBGM・MFバトルカードの対戦BGMとその「おまかせ」)に出すかどうか(2026-11-26 ミハリの指摘・PR #7771)。
 // 公開を止めている曲は、はじめから BGM_TRACKS に入れない(上の BGM_UNRELEASED_TRACKS)。鳴らす口(BGM_TRACK_BY_ID)は絞らない。HOME やレイドの曲として決まった時刻から鳴らす物は、一覧に出る前でも鳴らせる。
@@ -253,6 +253,12 @@ const bgmTrackListed = (track, nowMs = Date.now()) => {
 const bgmListedTracks = (nowMs = Date.now()) => BGM_TRACKS.filter((track) => bgmTrackListed(track, nowMs));
 BGM_PROTO_TRACKS.forEach(track => { if (!BGM_TRACK_BY_ID[track.id]) BGM_TRACK_BY_ID[track.id] = track; });
 BGM_UNRELEASED_TRACKS.forEach(track => { if (!BGM_TRACK_BY_ID[track.id]) BGM_TRACK_BY_ID[track.id] = track; });
+// タイトル画面で流す時だけ使う軽い版(2026-12-26 社長が聴き比べて「違いが気にならないので軽い版」r1223-918)。曲は全部受け取ってから鳴るので、軽いほど早く鳴り始める。
+// 選ぶ一覧・試聴・演奏・HOME などは元の音のまま。保存する曲の番号も元の曲のまま(この番号は保存しない)
+const BGM_TITLE_LIGHT = Object.freeze({ melo_heroes_horizon: { id:'title_light_heroes_horizon', src:'audio/bgm-heroes-horizon-title.mp3' } });
+Object.entries(BGM_TITLE_LIGHT).forEach(([id, light]) => { BGM_TRACK_BY_ID[light.id] = { ...BGM_TRACK_BY_ID[id], ...light }; });
+// タイトル画面で鳴らす曲。HOME にも同じ曲を選んでいる人は、タイトルから HOME へ切れずに続くよう、元の音のまま
+const titleBgmKeyOf = arrangement => { const id = arrangement && arrangement.title; return BGM_TITLE_LIGHT[id] && arrangement.home !== id ? BGM_TITLE_LIGHT[id].id : id; };
 const BGM_TRACK_BY_KEY = Object.fromEntries(BGM_TRACKS.filter(track => track.legacyKey).map(track => [track.legacyKey, track]));
 // 音ゲーは曲データ側で既存track IDだけを持ち、音源・音量・ループ情報は必ずBGM_TRACKSから解決する。
 const rhythmSongTrack = song => BGM_TRACK_BY_ID[song?.bgmTrackId] || null;
