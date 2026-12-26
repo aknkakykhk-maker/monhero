@@ -4925,7 +4925,7 @@ function MonsterHeroGame() {
         for (const entry of pendingLocalRankingEntries(await storeGet(key, [], false))) {
           const row = rankingRowFromLocalEntry(entry, diff);
           if (!row) continue;
-          jobs.push({ id: entry.clearId,
+          jobs.push({ id: entry.clearId, status: entry.nationalError?.status,
             // 送り直しは insertResentRankingRow を通す。行には遊んだ時刻(created_at)が
             // 入っているので、DBに「いま」を刻ませない=先週の記録が今週の週間へ混ざらない
             send: () => insertResentRankingRow(insert, row),
@@ -4943,7 +4943,7 @@ function MonsterHeroGame() {
         // 付けずに送ると、送り直した瞬間が記録の時刻になってしまう
         const createdAt = storedCreatedAt || rankingCreatedAtFromLocal(at);
         const payload = { ...columns, ...(columns.difficulty ? { difficulty: rhythmRankingKeyToV1(columns.difficulty) } : {}), ...(createdAt ? { created_at: createdAt } : {}) };
-        jobs.push({ id: row.clear_id, send: () => insertResentRankingRow(sbInsertRhythmScore, payload),
+        jobs.push({ id: row.clear_id, status: error?.status, send: () => insertResentRankingRow(sbInsertRhythmScore, payload),
           // 送っている間に、送れなかった次の曲がこの控えへ足されていることがある。いまの控えを読み直し、送れた分だけを外す
           settle: async () => {
             const latest = await storeGet(RHYTHM_RANKING_PENDING_KEY, [], false);

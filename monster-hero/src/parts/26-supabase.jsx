@@ -989,11 +989,11 @@ const markLocalRankingEntriesSent = (list, sentClearIds) => {
 const RANKING_REFUSED_KEY = 'mh_ranking_refused_v1';
 const normalizeRankingRefused = (raw) => Object.fromEntries(Object.entries(raw && typeof raw === 'object' && !Array.isArray(raw) ? raw : {})
   .filter(([id, at]) => id && Number.isFinite(at)));
-// 送る順に並べる。jobs の1件は { id, … }。refused … 断られた事のある記録か
+// 送る順に並べる。jobs の1件は { id, status, … }(status … 退避した時に控えた、断られたわけの番号)。refused … 断られた事のある記録か
 const orderRankingResendJobs = (jobs, refused) => {
-  const marks = normalizeRankingRefused(refused), has = (job) => Object.prototype.hasOwnProperty.call(marks, job.id);
+  const marks = normalizeRankingRefused(refused), has = (job) => Object.prototype.hasOwnProperty.call(marks, job.id) || Number(job.status) === 400;
   return [...jobs.filter(job => !has(job)).map(job => ({ ...job, refused: false })),
-    ...jobs.filter(has).sort((a, b) => marks[a.id] - marks[b.id]).map(job => ({ ...job, refused: true }))];
+    ...jobs.filter(has).sort((a, b) => (marks[a.id] || 0) - (marks[b.id] || 0)).map(job => ({ ...job, refused: true }))];
 };
 
 // 送り直しの1件を実際に送る。
