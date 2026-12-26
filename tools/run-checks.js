@@ -1210,9 +1210,9 @@ function buildShardTimes(commands, times = readTimes(), build = process.env.GITH
   };
 }
 const smallParts = (commands) => require('./ci/parts').expand(commands, new Set(Object.keys(readKnownFail())));
-// 撮り比べを分けるのは、全部の検査を回す時だけ(1本では上限の1200秒を超える・2026-12-26)。分けた結果では --intended(意図した違いの控え)が使えないので、--changed や名指しの時は1本のまま。
-// 秒数の表を作り直す回も分けない(表は検査1本ごとの秒数で、重い検査を選ぶのにも使う)
-const localParts = (commands, opts = {}) => (opts.saveTimes ? commands : commands.flatMap(c => (c.startsWith(VISUAL_COMPARE) && !(opts.areas || []).includes('all') ? [c] : smallParts([c]))));
+// 手元で同時に回す時の小分け。CI と同じ分け方(撮り比べも、1本では混んだ手元で上限の1200秒を超えるので大きさごとに分ける・2026-12-26)。
+// 秒数の表を作り直す回だけは分けない(表は検査1本ごとの秒数で、重い検査を選ぶのにも使う)
+const localParts = (commands, opts = {}) => (opts.saveTimes ? commands : smallParts(commands));
 // 選んだ検査を n 台に分ける(2026-12-07 r1207-018)。同じ入力なら必ず同じ分け方(台ごとに別々に呼んでも漏れ・重複が出ない)。
 // 同じポートを使う検査は同じ台へ(planLanes の組と同じ)。重い物から空いている台へ(LPT)。1本ずつ回す検査(solo)も台に割り振る
 function shardPlan(commands, n, times = buildShardTimes(commands), prShards = false) {
