@@ -1,0 +1,10 @@
+# narabe.py 出力 列の数 1枚の幅 画像… … 写真を名前つきで並べる
+import sys,os
+from PIL import Image,ImageDraw
+out,n,w=sys.argv[1],int(sys.argv[2]),int(sys.argv[3]); F=sys.argv[4:]
+I=[]
+for f in F:
+    a=Image.open(f).convert('RGB'); h=round(w*a.height/a.width); a=a.resize((w,h)); d=ImageDraw.Draw(a); t=os.path.basename(f)[:40]; d.rectangle((0,0,7*len(t),12),fill='black'); d.text((2,0),t,fill='yellow'); I.append(a)
+h=max(a.height for a in I); r=(len(I)+n-1)//n; M=Image.new('RGB',(n*(w+4),r*(h+4)),'white')
+for i,a in enumerate(I): M.paste(a,((i%n)*(w+4),(i//n)*(h+4)))
+M.save(out,quality=88); print(out,M.size)
