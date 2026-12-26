@@ -1,2 +1,3 @@
 # 消してよいと確かめた枝(コミットの印<TAB>枝の名前)。tidy-branches が、頭のコミットが印と同じ枝だけ消す。
 # 2026-12-03 追跡表 r1203-005。消し終えたら次の PR で空にする。
+0c6da52e366cada268ff772be108fa06aff8f556	claude/yomimono-friends-relay-stub

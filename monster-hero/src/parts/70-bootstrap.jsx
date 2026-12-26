@@ -3532,6 +3532,24 @@ const createAnimationStyle = () => {
     /* 父の回想(第1・2章の話の memory:true の行): 第0章の絵を少し色あせさせて、今の場面と分ける */
     [data-story-memory] [data-story-bg]::before{filter:sepia(.42) saturate(.78) brightness(.96);transition:filter .5s}
     [data-story-memory] [data-story-bg]::after{content:'';position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 0 90px 24px rgba(40,24,8,.55)}
+    /* モンヒロ事件簿の序章(id が xmas_story_ で始まるお話)の下半分(社長 r1226-018): 事件簿の本編と同じ、暗い窓・赤い名札・革の板。材料は 79-casebook-skin.jsx と同じ絵。ほかのお話には効かない */
+    [data-event-story^="xmas_story_"] [data-story-sheet][data-story-sheet] { border-color: #6d0b12; border-radius: 6px 6px 0 0; background: linear-gradient(180deg, #14100e, #070505); box-shadow: 0 -10px 30px rgba(0,0,0,.65); font-family: 'Hiragino Mincho ProN', 'Yu Mincho', 'YuMincho', 'Noto Serif JP', serif; }
+    [data-event-story^="xmas_story_"] [data-story-sheet] [data-story-title-line], [data-event-story^="xmas_story_"] [data-story-sheet] p { color: #b3a487; }
+    [data-event-story^="xmas_story_"] [data-story-sheet] [data-story-line-box][data-story-line-box] { border: 0; border-radius: 4px; padding: 10px 14px; background: linear-gradient(180deg, #19120f, #0b0807); box-shadow: 0 0 0 1px rgba(109,11,18,.6) !important; }
+    [data-event-story^="xmas_story_"] [data-story-sheet] [data-story-line-box] > span:first-child:not(:last-child) { margin: -2px 0 2px -14px; padding: 2px 14px 2px 12px; border-radius: 0 2px 2px 0; border-left: 5px solid #a3161f; background: #241512 !important; color: #e2d9c4 !important; font-size: 12px; }
+    [data-event-story^="xmas_story_"] [data-story-sheet] [data-story-line-box] > span:nth-child(2) { color: #eee4cd; }
+    [data-event-story^="xmas_story_"] [data-story-speaker] > span:nth-child(2) { display: none; } /* 名前は台詞の箱の名札だけ */
+    [data-event-story^="xmas_story_"] [data-story-speaker] > span:first-child { filter: none !important; }
+    [data-event-story^="xmas_story_"] [data-story-speaker] *, [data-event-story^="xmas_story_"] [data-story-cast] * { box-shadow: none !important; border-color: #8d7650 !important; }
+    [data-event-story^="xmas_story_"] [data-story-banner][data-story-banner] { border: 1px solid #6d0b12 !important; border-radius: 4px !important; background: rgba(13,9,8,.91) !important; box-shadow: 0 8px 20px rgba(0,0,0,.6) !important; }
+    [data-event-story^="xmas_story_"] [data-story-buttons][data-story-buttons] > button { position: relative; isolation: isolate; min-height: 48px; margin-bottom: 5px; border-radius: 3px 6px 6px 3px; color: #eadfc6; font-family: inherit; font-size: 15px; letter-spacing: .06em; white-space: nowrap; text-shadow: 0 1px 1px #000;
+      background: linear-gradient(90deg, #0008 0, #0002 7px, #0009 9px, #fff1 11px, #0000 16px), url('images/ui/casebook/leather.webp') 0 0/64px 64px, #2a1916;
+      box-shadow: inset 0 1px 0 #ffffff24, 0 1px 0 #0b0504, 0 2px 0 #b8a27a, 0 3px 0 #75623f, 0 4px 0 #a8926a, 0 5px 0 #140807, 0 8px 10px #0008; transition: transform .07s, box-shadow .07s; }
+    [data-event-story^="xmas_story_"] [data-story-buttons][data-story-buttons] > button::before { content: ''; position: absolute; z-index: -1; inset: 3px 3px 3px 12px; border: 17px solid transparent; border-image: url('images/ui/casebook/foil.webp') 56 / 17px stretch; opacity: .42; pointer-events: none; }
+    [data-event-story^="xmas_story_"] [data-story-buttons][data-story-buttons] > button:last-child { color: #fbe8b8; background: linear-gradient(90deg, #0008 0, #0002 7px, #0009 9px, #fff2 11px, #0000 16px), url('images/ui/casebook/leather.webp') 0 0/64px 64px, #741a1d; }
+    [data-event-story^="xmas_story_"] [data-story-buttons][data-story-buttons] > button:last-child::before { opacity: 1; }
+    [data-event-story^="xmas_story_"] [data-story-buttons][data-story-buttons] > button:active { transform: translateY(4px); box-shadow: inset 0 2px 6px #000a, 0 1px 0 #75623f, 0 2px 3px #000c; }
+    @media (max-width: 355px) { [data-event-story^="xmas_story_"] [data-story-buttons][data-story-buttons]:has(> :nth-child(2)) { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); } }
     /* ビートクエストのお話の下半分(社長 r1223-482・483): 戦いの画面と同じ木の板・紙・緑の石・金の板。本編と読み返しの両方(id が bq_ で始まる物)。ほかのお話には効かない */
     [data-event-story^="bq_"] [data-story-bg][data-story-bg-frame="game"] { background: radial-gradient(ellipse at 50% 40%, #33261a 0%, #120d08 75%); }
     [data-event-story^="bq_"] [data-story-bg][data-story-bg-frame="game"]::before { box-shadow: 0 0 0 5px #3b2a1b, 0 0 0 7px #a98549, 0 0 0 10px #1c130b, 0 8px 22px #000; }
