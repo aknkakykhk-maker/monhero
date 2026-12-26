@@ -770,13 +770,14 @@ const render = (data) => {
   // 事件簿の記録・再開などが初めて場面を読むまで、大きな配列を作らない。
   // 台本と本体を同じ版に保ち、通信が切れても同期で読めるよう、本文は JSON で同梱する。
   const { scenes, ...header } = data;
-  const body = JSON.stringify(JSON.stringify(scenes));
+  // 外側を一重引用符にして、JSON 内の二重引用符すべてに \\ を足さずに済ませる。
+  const body = JSON.stringify(scenes).replace(/['\\]/g, '\\$&');
   return `// ===== クリスマスのミステリーノベルの台本データ(生成物・手で直さない) =====
 // 直すのは台本 ${data.src}。作り直し: node tools/novel/xmas-novel-build.js(書き方は docs/progress/xmas-novel/FORMAT.md)
 // 形: { v, src, chapters:[{id,no,label,title}], ruby?:[{b:字,r:読み}], scenes:[{id,chapter,title,cond,bgm,bg,next,ending?,rows:[行]}] }。行の t は line/band/clue/panel/flag/q
 const XMAS_NOVEL_SCRIPT = ${JSON.stringify(header).slice(0, -1)},
   get scenes() {
-    const value = JSON.parse(${body});
+    const value = JSON.parse('${body}');
     Object.defineProperty(this, 'scenes', { value, writable: true, enumerable: true, configurable: true });
     return value;
   }
