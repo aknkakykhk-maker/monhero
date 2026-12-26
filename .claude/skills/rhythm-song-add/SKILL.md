@@ -703,6 +703,16 @@ git add -A && git commit    # ②③のとおり確認は取らない
 # PR とマージは AGENTS.md「PR とマージ」の順番で(node tools/ctx.js ship)
 ```
 
+**曲の置き場(Supabase)へ上げる作業も、公開物から外す作業も、しない(自動)。** 新曲は、最初の公開では公開物に入り、次の毎時17分に置き場へ写り、そのあとの公開で公開物から外れる。
+公開の記録の「置き場に同じ中身が無い曲 1本は残す」は正しい動き。**リポジトリの mp3 は消さない**(写す元)。
+公開の次の17分を過ぎたら、手元を main に合わせて `node tools/build.js` をし、写ったかを1回見る(読むだけ):
+
+```bash
+MH_PRODUCTION_OK=1 node tools/ci/pages-songs.js plan "$SCRATCH/songs.json"   # 「置き場に同じ中身が無い曲」に新曲が出なければ、写っている
+```
+
+2時間たっても出るなら窓口へ。くわしくは [`docs/spec/ASSET_STORAGE.md`](../../../docs/spec/ASSET_STORAGE.md)「曲を足す・作り直すとき」
+
 ---
 
 ## 実際に踏んだ落とし穴（3曲ぶん）
