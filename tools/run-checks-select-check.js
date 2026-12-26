@@ -290,5 +290,23 @@ ck('run-checks-deps.js を変えたら、この検査が選ばれる', own);
   if (keep === undefined) delete process.env.MH_VC_ONLY; else process.env.MH_VC_ONLY = keep;
 }
 
+// ⑬ 助手の絵を触ったら、絵を見る検査が必ず選ばれる(2026-12-26。#10989 で範囲の表の検査が選ばれなかった。決まりが png だけを見ていて、今の WebP に当たっていなかった)
+{
+  const need = {
+    'monster-hero/images/assistant/kyuko_angry.webp': ['card/card-art-box-check.js'],
+    'monster-hero/images/assistant/stand-normal/kyuko_angry.webp': ['card/card-art-box-check.js', 'assistant/life-stand-edge-check.js', 'assistant/life-stand-stale-check.js', 'assistant/art-edge-check.js'],
+    'monster-hero/images/assistant/fullbody/kyuko__angry.webp': ['assistant/life-fullbody-edge-check.js', 'assistant/life-fullbody-pocket-check.js', 'assistant/life-stand-stale-check.js', 'assistant/art-edge-check.js'],
+  };
+  const forced = (f) => new Set(rc.FORCE_CHECKS.filter(r => r.re.test(f)).flatMap(r => r.checks));
+  for (const [f, checks] of Object.entries(need)) {
+    const lack = checks.filter(c => !forced(f).has(c));
+    ck(`⑬ ${f.split('assistant/')[1]} を触ったら、絵の検査が必ず回る`, fs.existsSync(path.join(__dirname, '..', f)) && !lack.length, lack.join(', ') || '絵が無い');
+  }
+  // 絵の決まりが、もう無い拡張子だけを見る形に戻っていないか: 助手の絵を名指しする決まりは、今ある絵に1枚は当たる
+  const pics = require('child_process').execFileSync('git', ['ls-files', 'monster-hero/images/assistant'], { cwd: path.join(__dirname, '..'), encoding: 'utf8' }).split('\n').filter(Boolean);
+  const empty = rc.FORCE_CHECKS.filter(r => /images\\\/assistant/.test(r.re.source) && !pics.some(f => r.re.test(f)));
+  ck('⑬ 助手の絵を名指しする決まりが、今ある絵に当たる', pics.length > 0 && !empty.length, empty.flatMap(r => r.checks).join(', '));
+}
+
 console.log(failed ? `\nNG ${failed}件` : '\nすべて OK');
 process.exit(failed ? 1 : 0);

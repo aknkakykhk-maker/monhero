@@ -1,4 +1,4 @@
-# ビートクエストの素材・かけら・チケット・専用武器の絵(12枚)を、届いた原本から 256×256 の webp にする。
+# ビートクエストの素材・かけら・チケット・専用武器・アビリティの絵を、届いた原本から 256×256 の webp にする。
 #   原本: tools/art-sources/beat-quest-materials/received/*.png(1024×1024 の透過 PNG・1枚に1つ)
 #   出力: monster-hero/images/beat-quest-materials/<名前>.webp
 #   やり方は武器の絵(beat-quest-weapon-cut.py)と同じ: 描いてある所の外枠で切り、長い辺を 232px に縮めて真ん中へ。縁の掃除・ぼかし・塗り直しはしない
