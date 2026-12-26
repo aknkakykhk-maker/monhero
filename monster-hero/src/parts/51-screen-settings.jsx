@@ -407,12 +407,12 @@ function ScreenThemeModal({ screenTheme, onChange, titleArt, onChangeTitleArt, h
     SCREEN_THEME_CATEGORIES.forEach(category => { if (screenTheme[category.id] !== initial.theme[category.id]) onChange(category.id, initial.theme[category.id]); });
     onClose();
   };
-  // 「おまかせ」がいま何になるか(AT-2611E-161)。クリスマスの絵はタイトルとホームだけ・イベントの期間だけ
+  // 「おまかせ」がいま何になるか(AT-2611E-161)。クリスマスとお正月の絵はタイトルとホームだけ・その期間だけ
   const nowMs = Date.now();
-  const xmasOpen = typeof titleArtXmasOpenAt === 'function' && titleArtXmasOpenAt(nowMs);
-  const xmasEnd = (() => { try { const d = new Date(TITLE_ART_XMAS_UNTIL() - 60000 + 9 * 3600000); return `${d.getUTCMonth() + 1}/${d.getUTCDate()} ${d.getUTCHours()}:${String(d.getUTCMinutes()).padStart(2, '0')}`; } catch (_) { return ''; } })();
-  const autoNote = xmasOpen
-    ? jaWrapParts('いまはクリスマスイベントの期間中', <span style={{ whiteSpace: 'nowrap' }}>{xmasEnd ? `(${xmasEnd}まで)。` : '。'}</span>, 'タイトル画面とホーム画面はクリスマス、ほかの画面はクラシックです。期間が終わると、どれもクラシックに戻ります。')
+  const season = titleArtXmasOpenAt(nowMs) ? { name: 'クリスマス', span: 'クリスマスイベント', until: TITLE_ART_XMAS_UNTIL() } : newyearArtOpenAt(nowMs) ? { name: 'お正月', span: 'お正月', until: NEWYEAR_ART_UNTIL() } : null;
+  const seasonEnd = (() => { try { const d = new Date(season.until - 60000 + 9 * 3600000); return `${d.getUTCMonth() + 1}/${d.getUTCDate()} ${d.getUTCHours()}:${String(d.getUTCMinutes()).padStart(2, '0')}`; } catch (_) { return ''; } })();
+  const autoNote = season
+    ? jaWrapParts(`いまは${season.span}の期間中`, <span style={{ whiteSpace: 'nowrap' }}>{seasonEnd ? `(${seasonEnd}まで)。` : '。'}</span>, `タイトル画面とホーム画面は${season.name}、ほかの画面はクラシックです。期間が終わると、どれもクラシックに戻ります。`)
     : 'いまは、どの画面もクラシックです。';
   ensureArtPickerCss();
   if (homeRefreshOn()) return <ScreenThemeStone rows={rows} note={autoNote} setAll={setAll} onCancel={cancel} onClose={onClose} titleArt={titleArt} homeArt={homeArt}/>;

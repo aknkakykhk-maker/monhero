@@ -172,6 +172,7 @@ const FORCE_CHECKS = [
   { re: /^tools\/run-checks(-deps)?\.js$|^tools\/run-checks-(always|known-fail)\.json$/, checks: ['run-checks-select-check.js'], why: '--changed の選び方(漏れ・どこにも入らない検査)' },
   { re: /^tools\/(run-checks|wide-checks-merge|wide-checks-shard-check)\.js$|^\.github\/workflows\/compiled-check\.yml$/, checks: ['wide-checks-shard-check.js'], why: '広い検査を台に分けても漏れ・重複が無い(--shard・まとめの道具・ワークフロー)' },
   // 起動の扉の絵の置き方と、画面の高さが短く測られる iPhone(2026-12-26 社長「タイトル上にずれてる」)
+  { re: /^tools\/site-source\.html$|^monster-hero\/src\/parts\/(13-bgm-and-rhythm-settings|17-release-changelog-login-missions|35-raid-xmas)\.jsx$|^monster-hero\/data\/(rhythm-event\.js|images\/(title-screen|home-background)-.+\.jpg)$|^tools\/boot\/season-art-check\.js$/, checks: ['boot/season-art-check.js'], why: '季節のタイトルとホームの絵が決めた時刻に替わる。起動の先読みと本体が同じ絵を選ぶ' },
   { re: /^tools\/site-source\.html$|^monster-hero\/src\/parts\/21-boot-door\.jsx$|^monster-hero\/data\/images\/title-screen-.+\.jpg$|^tools\/boot\/boot-door-fit-check\.js$/, checks: ['boot/boot-door-fit-check.js'], why: 'タイトル(円盤石の扉)で絵の上・題字・円盤石が切れない・重ならない。高さが短く測られた iPhone でも下に黒い帯が残らない' },
   // モンヒロビートの重さ(2026-11-21 r1119-058 社長「モンビーは重さチェックもちゃんとしたほうがいい」)。本物の演奏画面を CPU を遅くして測り、origin/main より止まりが増えたら NG
   { re: /^monster-hero\/src\/parts\/(29-rhythm-screens|30-rhythm-play|58-screen-rhythm)\.jsx$|^tools\/mode\/rhythm-leave-leak-check\.js$/, checks: ['mode/rhythm-leave-leak-check.js'], why: 'モンヒロビートを出入り(曲えらび・演奏・やめる)したあと、HOME の DOM と監視が入る前より増えていないか(r1207-008)' },
