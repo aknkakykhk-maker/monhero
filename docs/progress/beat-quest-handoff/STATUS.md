@@ -1,8 +1,11 @@
 # モンヒロ｜いま何をしてる？
 
-18:50 JST 更新 · 12月26日
+19:10 JST 更新 · 12月26日
 
 ## 最新状況（以下の過去の記録より優先）
+- **19:10 JST 確認**：main `8abf9501`。束85・86統合後の [Pages 51930042570](https://github.com/aknkakykhk-maker/monhero/actions/runs/51930042570) は失敗。窓口が公開時の sharp 不足（atsu-check.js）と特定し、[#11075](https://github.com/aknkakykhk-maker/monhero/pull/11075) をmain統合。公開ジョブだけ画素比較なし、PRでは比較を維持との説明。新 [Pages 51932281841](https://github.com/aknkakykhk-maker/monhero/actions/runs/51932281841) 進行中、配信成功は未確認。期限付きミッション #11070 はCI成功・未マージ、別中継配信も未確認。体験版公開は保留。
+- **ぽっけの合体技45組**：d48 [初稿の横縦動画・計測](requests/pokke-bq-combo-d48-video-20261226.md) `0e375262` を提出後、社長19:08「参考動画とつくりちがくない？」。承認済みd08/d10との比較で寄り引き・溜め・着弾の専用カットと効果板が弱いことを確認し、[再点検](requests/pokke-bq-combo-d48-recheck-20261226.md)を窓口へ通知。A束6組の話・決め絵・体も並行制作中（19:10 時点で6体のチーム、担当完了者は順次切替）。他44組の動画は窓口のd48改良版OK前は停止。main・公開は変更なし。
+- **別担当**：山15 [ペザンテ動画報告](requests/bq-foe-turn-3-20261226-1859-codex19.md)、山16 d25/d52/d45 の個別報告が増加、窓口が担当。重複着手しない。
 - **18:50 JST 確認**：束85 [#11068](https://github.com/aknkakykhk-maker/monhero/pull/11068)・束86 [#11067](https://github.com/aknkakykhk-maker/monhero/pull/11067) main `25b4bebc` に統合済み。束86 [CI](https://github.com/aknkakykhk-maker/monhero/actions/runs/51923919057) 4組・build・比較・集約すべて成功、束85の個別run 51924641106 は中止（束86に先端e9faea50を含む）。[Pages](https://github.com/aknkakykhk-maker/monhero/actions/runs/51930042570) は進行中なので配信完了は未確認。レイド #11033・事件簿 #11028・曲の再取得 #11050・マルチ選曲 #11051 も統合。#11052 はまだ別候補。体験版公開は社長のiPhone確認・合図まで保留。WebP立ち絵の測定除外はmainの[検査L69](https://github.com/aknkakykhk-maker/monhero/blob/25b4bebc4891f2c0dd3a66683619bee6cde01322/tools/assistant/assistant-art-scenes-check.js#L69) に残存、顔だけで緑になるため2件の立ち絵修正と測定復帰を窓口へ継続依頼。
 - **期限付きミッション**：[#11070](https://github.com/aknkakykhk-maker/monhero/pull/11070) `e482a67c` [CI成功](https://github.com/aknkakykhk-maker/monhero/actions/runs/51926476417)、まだ未マージ。前提の束85 #11068 は統合済み。12/28 04:00 JST切替までにmain・Pagesに加え、PR本文指定の **mission-daily-line 中継役の別配信** が必要（窓口担当）。日付切替前後、旧タブを開いたままの場合・再入場を検査用環境で確認。新しいミッションと古い曜日の文が当日キャッシュされて食い違わないこと。生の本番AI文生成・書き込みなし、実機は未確認。
 - **山12〜17**：窓口18:36の[返事](requests/bq-combo-prep-3-reply-20261226-claude.md)で17の順序は第3章13→12動画→14動画に変更（14の5話合格、森・煙・打点など動画で修正）。コーデックス19はペザンテ4技試作、横縦・5倍・負荷の提出前。20は山16の5話合格、d25から動画化（18:43時点の縦数字調整）。ぽっけ山17は[全6組の準備1](requests/pokke-bq-combo-prep1-20261226.md) `e394d620`、6体作業済み、[窓口の返事](requests/pokke-bq-combo-reply1-20261226-claude.md)で6組と3体の目視合格。次はd48だけ動画（白縁・両手から光・驚きのけぞり・不要音符除去）→2回目の返事。残り5組はまだ動画にしない。専用の担当が返信を確認して進めるため重複しない。新曲「さよならの前に」・曲切りスキルも別担当が取得済み。
