@@ -412,10 +412,11 @@ const CHANGELOG = [
     ],
   },
   {
-    date: "2026-12-26 03:18", seenAliases:['fix-zbwrm5'], type:'fix', group:'assistant', minor:true, title:'ききときゅうこの絵の、欠けやちぎれを直しました', status:'new',
+    date: "2026-12-26 03:18", seenAliases:['fix-zbwrm5','fix-1dvzrnz'], type:'fix', group:'assistant', minor:true, title:'助手の絵の欠けと、ホームの会話の印の重なりを直しました', status:'new',
     items:[
       'ききのツインテールの絵で、髪の毛先がちぎれて見えていたのを直しました。',
       'きゅうこのふだんの服の絵で、袖やフリルの欠け・髪の毛先のちぎれ・ふちの白い点が見えていたのを、全部の表情で直しました。',
+      'ホームで助手どうしの会話を知らせる印(顔と吹き出し)が、助手の絵や台詞の箱・イベントの帯に重なっていたのを、重ならない所へ動かしました。',
     ],
   },
   {
