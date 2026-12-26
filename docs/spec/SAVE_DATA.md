@@ -35,7 +35,7 @@
 | `mh_volume_curve_migrated_v1` | boolean / `false` | 音量の目盛りを新しい曲線(効果音 3乗・BGM 4乗・2026-11-30)へ一度だけ置き換えた印。`true` なら置き換えない |
 | `mh_volume_curve_prev_v1` | object / `null` | 置き換える前の `mh_se_volume`・`mh_bgm_volume` の控え `{ v:1, se, bgm }`(元に戻すとき用。前からあれば上書きしない) |
 | `mh_bgm_arrangement` | object / 既定の組み合わせ | 場面ごとに選んだBGMのtrack ID。読み込み時に正規化し、知らない項目・不正なIDは既定値で補う |
-| `mh_title_art` | string / `'auto'` | タイトル画像アレンジ。`'auto'`(おまかせ)・`'halloween'`・`'classic'`。無い・知らない値は `'auto'`。起動時の先読み(index.html)もこのキーを読む |
+| `mh_title_art` | string / `'auto'` | タイトル画像アレンジ。`'auto'`(おまかせ)・`'newyear'`・`'xmas'`・`'halloween'`・`'classic'`。無い・知らない値は `'auto'`。起動時の先読み(index.html)もこのキーを読む |
 | `mh_home_art` | string / `'auto'` | ホーム画面アレンジ。値は `mh_title_art` と同じ |
 | `mh_home_assistant_comment_v1` | boolean / `true` | HOMEの助手コメント(吹き出しと「💬 おしゃべり」ボタン)の入/切。無い・壊れているときは「入」(今の見た目が既定) |
 | `mh_screen_theme_v1` | object / 全部 `'auto'` | 画面テーマ。`{ menu, market, temple, battle, rhythm }` に `'auto'`/`'halloween'`/`'classic'`。`normalizeScreenTheme` で知らない項目・不正な値は `'auto'` に補う(docs/spec/SCREEN_THEME.md) |
