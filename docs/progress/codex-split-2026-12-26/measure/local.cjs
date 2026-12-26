@@ -15,6 +15,7 @@ async function local(run) {
     if (state.handle?.(name,res)) return
     const file = path.resolve(state.root,'.'+name)
     if(!file.startsWith(path.resolve(state.root,'monster-hero')+'/') || !fs.statSync(file,{throwIfNoEntry:false})?.isFile()){
+      state.missing.push(name)
       res.writeHead(404).end()
       return
     }
@@ -39,7 +40,7 @@ async function local(run) {
   state.url='http://127.0.0.1:'+server.address().port+'/monster-hero/'
   const browser=await chromium.launch({executablePath:'/usr/bin/chromium',args:['--no-sandbox','--disable-background-networking','--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE 127.0.0.1']})
   state.page=async(sw='block')=>{
-    state.hits=[]
+    state.hits=[]; state.missing=[]
     const page=await browser.newPage({viewport:{width:390,height:844},hasTouch:true,isMobile:true,deviceScaleFactor:1,locale:'ja-JP',timezoneId:'Asia/Tokyo',serviceWorkers:sw})
     page.on('pageerror',e=>console.error(e.message.slice(0,250)))
     return page

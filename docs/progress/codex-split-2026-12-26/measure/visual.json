@@ -1,0 +1,58 @@
+[
+  {
+    "name": "ホーム",
+    "version": 0,
+    "digest": "5461567e3ad46c37da103c7436d6069683c913c55296960308f05f09685fc841",
+    "content": "d22fb0ffe4fd6ba0564a864c3ddf24da9fc87d2099ddfeda166fdff22b097775",
+    "errors": 0
+  },
+  {
+    "name": "一覧",
+    "version": 0,
+    "digest": "234d6a56f14b09c951e5187addd4f6fba43ff9208bdb8e4be9a9c4cc8895ac06",
+    "content": "0be11afff096a6025675980366c9ec4b6ccc5ff04471fb6ec51b4f3fc0f5ec1c",
+    "errors": 0
+  },
+  {
+    "name": "事件の詳細",
+    "version": 0,
+    "digest": "13ef27cdd282b5847cbb4e3900358d7aa679a3e8276d4c4440e90c6cea926497",
+    "content": "c584f1a98eb4a72dccef3044d0e414f8f98b899a37a2da5e78853d8923130639",
+    "errors": 0
+  },
+  {
+    "name": "表紙",
+    "version": 0,
+    "digest": "731606ab5379bc0d77547758c7052813e4333b9c8e4c8ca4673a0d52499b3921",
+    "content": "336002a190b58f246974e2a3ad42d88ce55dd950d2e176a6821da4d2ee5aed86",
+    "errors": 0
+  },
+  {
+    "name": "ホーム",
+    "version": 1,
+    "digest": "5461567e3ad46c37da103c7436d6069683c913c55296960308f05f09685fc841",
+    "content": "d22fb0ffe4fd6ba0564a864c3ddf24da9fc87d2099ddfeda166fdff22b097775",
+    "errors": 0
+  },
+  {
+    "name": "一覧",
+    "version": 1,
+    "digest": "234d6a56f14b09c951e5187addd4f6fba43ff9208bdb8e4be9a9c4cc8895ac06",
+    "content": "0be11afff096a6025675980366c9ec4b6ccc5ff04471fb6ec51b4f3fc0f5ec1c",
+    "errors": 0
+  },
+  {
+    "name": "事件の詳細",
+    "version": 1,
+    "digest": "13ef27cdd282b5847cbb4e3900358d7aa679a3e8276d4c4440e90c6cea926497",
+    "content": "c584f1a98eb4a72dccef3044d0e414f8f98b899a37a2da5e78853d8923130639",
+    "errors": 0
+  },
+  {
+    "name": "表紙",
+    "version": 1,
+    "digest": "731606ab5379bc0d77547758c7052813e4333b9c8e4c8ca4673a0d52499b3921",
+    "content": "336002a190b58f246974e2a3ad42d88ce55dd950d2e176a6821da4d2ee5aed86",
+    "errors": 0
+  }
+]

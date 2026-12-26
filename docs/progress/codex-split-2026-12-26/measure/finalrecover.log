@@ -1,0 +1,13 @@
+{
+  ver: '22838cc76b16',
+  next: 'b26863af3366',
+  bytes: [ 24056366, 23536164 ],
+  gzip: [ 5801636, 5771946 ]
+}
+更新直後のホーム、旧保存一致 [
+  '/monster-hero/game-system.compiled.js?v=22838cc76b16',
+  '/monster-hero/game-system.compiled.js?v=b26863af3366'
+]
+切断のまま続きからを開き、序章の次の表示を確認
+読込失敗を捕捉 2
+ホームに復帰、未読のまま、再試行で表紙まで成功
