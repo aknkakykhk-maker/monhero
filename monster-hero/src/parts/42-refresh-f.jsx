@@ -1072,7 +1072,7 @@ ${u}[data-rhythm-max-combo]{font-size:46px!important}
 ${s}>[data-player-rank-gain]{grid-column:1!important;grid-row:3/span 23!important;align-self:start!important;margin:16px 0 0!important}
 ${rfbOf(`${s}>`, RFB_NEWS)}{grid-column:1/-1!important;grid-row:auto!important;margin-top:16px!important}
 ${u}[data-rhythm-result-actions]{padding-inline:20px!important}
-@media(max-width:759px){${s}{column-gap:12px!important;padding:12px 12px 10px!important}${u}[data-rhythm-result-score-card] [data-rhythm-result-score]{font-size:44px!important}${u}[data-rhythm-result-judgment-table]{padding:4px 10px!important;font-size:13px!important}${u}[data-rhythm-max-combo]{font-size:32px!important}${u}.rbt-mon{display:none}}
+@media(max-width:759px){${u}[data-player-rank-gain]{padding-inline:10px!important}${u}[data-player-rank-gain] .mh-prxb>div:first-child{flex-wrap:nowrap!important;column-gap:5px!important;white-space:nowrap}${u}[data-player-rank-gain-add]{font-size:16px!important}${u}[data-player-rank-gain] .mh-prxb>div:first-child>span:last-child{font-size:11px!important;letter-spacing:-.04em}${s}{column-gap:12px!important;padding:12px 12px 10px!important}${u}[data-rhythm-result-score-card] [data-rhythm-result-score]{font-size:44px!important}${u}[data-rhythm-result-judgment-table]{padding:4px 10px!important;font-size:13px!important}${u}[data-rhythm-max-combo]{font-size:32px!important}${u}.rbt-mon{display:none}}
 }`;
 };
 // 広い画面(幅640以上・高さ600以上。タブレット・折りたたみ・パソコン)の、待ち合わせ・難易度選び・結果(2026-12-26 r1226-051)。スマホの大きさでは何も変えない
