@@ -871,7 +871,6 @@ function PickTeachingScreen({
     // safe-area は body が持っているので、ここでは足さない(41-screen-ui.jsx の注意書き)
     // mh-ph-* … タクティクス新盤面と同じ飾り(濃紺の地・金の縁・回る光の縁・宝石)。--ph は画面の識別色
     <div data-screen="teaching" style={{position:"absolute",inset:0,zIndex:30000,'--ph':'192,132,252'}} className="mh-phase mh-ph-bg absolute inset-0 px-4 py-3 flex flex-col items-center overflow-hidden">
-      {runMenu&&<RunMenuCorner {...runMenu}/>}
       <div className="mb-2 text-center shrink-0 flex flex-col items-center gap-1">
         {/* WAVEのあとは強化フェーズの並び、ラン開始時は札だけ */}
         {phasePlan
@@ -881,6 +880,7 @@ function PickTeachingScreen({
         <div className="mh-ph-heading"><h2 className="mh-ph-title text-xl max-[359px]:text-lg font-black italic" style={JA_WRAP_STYLE}>{jaWrap('アシストカードの継承・強化')}</h2></div>
         <p className="mh-phase-tall text-[10px] font-bold text-slate-400" style={JA_WRAP_STYLE}>{jaWrap('1枚選んで、新しく覚えるか、持っているカードを強化します')}</p>
       </div>
+      {runMenu&&<RunMenuCorner {...runMenu}/>}
       <div className="mh-phase-tall shrink-0 w-full max-w-sm mb-2"><AssistantBubble scene="pickTeaching" compact/></div>
       {/* 持っているカードとそのレベル。どれを伸ばすか決めるときに、今の手持ちを見比べられるようにする */}
       {ownedTeachings.length>0&&(

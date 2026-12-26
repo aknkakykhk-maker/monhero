@@ -4778,10 +4778,10 @@ function BattleScreen({
 }
 
 // バトルの途中のメニュー(BGM・ヘルプ・あきらめる)。戦いの右上の歯車と、WAVE の合間に選ぶ画面(アシストカード・トレーニング)で同じ物を開く
-const RunMenuSheet = ({ onClose, onBgm, onHelp, onQuit, quitDisabled = false }) => {
+const RunMenuSheet = ({ onClose, onBgm, onHelp, onQuit, quitDisabled = false, left = false }) => {
   const go = (fn) => () => { onClose(); fn(); };
   return ReactDOM.createPortal((
-    <div className="fixed inset-0 z-[70000] flex items-start justify-end bg-black/70 p-2" onClick={onClose}>
+    <div className={`fixed inset-0 z-[70000] flex items-start bg-black/70 p-2 ${left?'':'justify-end'}`} onClick={onClose}>
       <div data-battle-menu className="mt-11 flex w-[190px] flex-col gap-1.5 rounded-2xl border border-white/20 bg-slate-900 p-2 shadow-2xl" onClick={e=>e.stopPropagation()}>
         <div className="px-1 text-[11px] font-black text-slate-400">メニュー</div>
         <button data-auto-bgm-button type="button" onClick={go(onBgm)} className="flex min-h-[44px] items-center gap-2 rounded-lg border border-indigo-400/50 bg-indigo-950/60 px-2 text-[13px] font-black text-indigo-100 active:scale-95"><span className="w-4 text-center text-[14px] leading-none">🎵</span>BGM・音量</button>
@@ -4792,12 +4792,13 @@ const RunMenuSheet = ({ onClose, onBgm, onHelp, onQuit, quitDisabled = false }) 
     </div>
   ), document.body);
 };
-// WAVE の合間に選ぶ画面の右上に置く、同じメニューのボタン
+// WAVE の合間に選ぶ画面に置く、同じメニューのボタン。縦は右上・横は左上(右は選ぶ札。42-refresh-run.jsx)。メニューはボタンのある側に開く
+//   ★画面の1つめ・最後の子にしない(横の並べ方が、1つめ = 題・最後 = 決めるボタンと決めている)
 const RunMenuCorner = (menu) => {
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(null); // null=閉じている / 'left'・'right'=開いた側
   return <>
-    <button type="button" data-run-menu-button onClick={()=>setOpen(true)} aria-label="メニュー（BGM・ヘルプ・あきらめる）" className="absolute right-2 top-2 z-10 flex h-[44px] w-[48px] flex-col items-center justify-center gap-0.5 rounded-xl border border-white/20 bg-slate-900/80 text-slate-200 active:translate-y-px"><Settings size={16}/><span className="whitespace-nowrap text-[10px] font-black leading-none">メニュー</span></button>
-    {open&&<RunMenuSheet {...menu} onClose={()=>setOpen(false)}/>}
+    <button type="button" data-run-menu-button onClick={(e)=>{ const b=e.currentTarget; setOpen(b.offsetLeft<(b.offsetParent?.offsetWidth||0)/2?'left':'right'); }} aria-label="メニュー（BGM・ヘルプ・あきらめる）" className="absolute right-2 top-2 z-10 flex h-[44px] w-[48px] flex-col items-center justify-center gap-0.5 rounded-xl border border-white/20 bg-slate-900/80 text-slate-200 active:translate-y-px"><Settings size={16}/><span className="whitespace-nowrap text-[10px] font-black leading-none">メニュー</span></button>
+    {open&&<RunMenuSheet {...menu} left={open==='left'} onClose={()=>setOpen(null)}/>}
   </>;
 };
 

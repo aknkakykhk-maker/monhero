@@ -6,7 +6,9 @@
 //   ② WAVE 1 を倒した後のトレーニングの画面であきらめる = 次の WAVE 2 へ進んで、すぐあきらめる
 //   ③ 戦う前のアシストカードの画面であきらめる = WAVE 1 へ進んで、すぐあきらめる
 //   比べる物: 経験値・ダイヤ・絆・マスモン登録できるか・着いた WAVE・ターン・ミッションの数・遊んだ結果の保存
-//   ★③で助手の仲良し度だけは違う: 戦い始めた時・カードを覚えた時に上がる物なので、始める前にやめると上がらないrequire('../shared-serve'); // :8899 が無ければ立てる
+//   ★③で助手の仲良し度だけは違う: 戦い始めた時・カードを覚えた時に上がる物なので、始める前にやめると上がらない。
+//     ミッションの数(挑戦の数は戦いの始まりで数える)と、最高到達 WAVE の記録(WAVE が始まったときに付く)も同じ。「始める前にやめたら増やさない」は窓口の決め(2026-12-26)
+require('../shared-serve'); // :8899 が無ければ立てる
 const fs = require('fs'), path = require('path');
 const { passTitle, waitTitle } = require('../boot/pass-boot');
 const { quietBootSeed } = require('../boot/quiet-boot-seed');
@@ -73,22 +75,38 @@ const KEEP = /^mh_(gold|breeder_xp|breeder_points|masu_mons|owned_items|missions
     for (let i = 0; i < 20 && await t.gs() !== 'REWARD_PICK'; i++) { await t.click('^次へ進む'); await t.page.waitForTimeout(500); }
     await t.page.waitForTimeout(1500);
   };
+  // ④ メニューが、題・進み具合の札・選ぶ札に重ならない
+  const clearOf = async (t, name) => {
+    const bad = await t.page.evaluate((s) => {
+      const m = document.querySelector(s), b = m.getBoundingClientRect(), hit = (r) => r.width > 0 && r.right > b.left + 1 && r.left < b.right - 1 && r.bottom > b.top + 1 && r.top < b.bottom - 1, out = [];
+      const walk = document.createTreeWalker(m.parentElement, NodeFilter.SHOW_TEXT);
+      for (let n; (n = walk.nextNode());) { if (m.contains(n) || !n.data.trim()) continue; const r = document.createRange(); r.selectNodeContents(n); if ([...r.getClientRects()].some(hit)) out.push(n.data.trim()); }
+      for (const e of m.parentElement.querySelectorAll('button')) if (e !== m && hit(e.getBoundingClientRect())) out.push('ボタン:' + e.innerText.slice(0, 12));
+      return out;
+    }, '[data-run-menu-button]');
+    check(`④ ${name}: メニューのボタンが、字にも札にも重ならない`, bad.length === 0, bad.join(' / '));
+  };
   // トレーニングから次の戦いまで(あいだの画面は、いちばん上の物を選ぶ)
   const toBattle = async (t) => {
+    let looked = false; // 選んだ後の演出のあいだは、同じ画面の名前のままメニューが消える。見るのは着いた最初の1回
     for (let i = 0; i < 40 && await t.gs() !== 'BATTLE'; i++) {
       const g = await t.gs();
-      if (g === 'REWARD_PICK') { await t.click('^走り込み'); await t.page.waitForTimeout(300); await t.click('^走り込み'); await t.page.waitForTimeout(300); await t.click('^決定する$'); }
+      if (g === 'REWARD_PICK') { const run = () => t.page.evaluate(() => { const b = [...document.querySelectorAll('.mh-phase-cards button')].find((e) => e.textContent.includes('走り込み')); if (b) b.click(); }); await run(); await t.page.waitForTimeout(300); await run(); await t.page.waitForTimeout(300); await t.click('^決定する$'); }
       else if (g === 'PICK_ALLY') { await t.page.locator('button').filter({ hasText: 'スエゾー' }).first().dispatchEvent('click').catch(() => {}); await t.page.waitForTimeout(500); await t.click('供モンに選ぶ|仲間に'); }
       else if (g === 'PICK_SLOT') await t.click('^(零|中|遠)距離');
-      else if (g === 'PICK_TEACHING') await pickTeaching(t);
+      else if (g === 'PICK_TEACHING') { if (!looked) { looked = true; await t.shot('WAVEの後のアシストカード'); await clearOf(t, 'WAVE の後のアシストカード'); } await pickTeaching(t); }
       else await t.click('^(次へ|決定|習得|強化する|あとで|とばす|スキップ)');
       await t.page.waitForTimeout(800);
     }
-    await t.until('BATTLE'); await t.page.waitForTimeout(2500);
+    if (await t.gs() !== 'BATTLE') { await t.shot('止まった所'); throw new Error(`次の戦いに着けない(${await t.gs()})`); }
+    await t.page.waitForTimeout(2500);
   };
   const quit = async (t, button, name) => {
     const g = await t.gs(); await t.app('setScore(1234)'); await t.page.waitForTimeout(200); // 点は与えたダメージで揺れるので、そろえてから比べる
-    if (name) await t.shot(name);
+    if (name) {
+      await t.shot(name);
+      if (button === '[data-run-menu-button]') await clearOf(t, name);
+    }
     await t.page.locator(button).tap(); await t.page.waitForTimeout(400); if (name) await t.shot(`${name}-メニュー`);
     await t.page.locator('[data-battle-quit]').tap(); await t.page.waitForTimeout(500);
     if (name) {
@@ -103,7 +121,9 @@ const KEEP = /^mh_(gold|breeder_xp|breeder_points|masu_mons|owned_items|missions
   };
   const same = (label, a, b) => {
     for (const k of ['wave', 'turns', 'breeder', 'gold', 'bond', 'allies']) check(`${label}: ${{ wave: '着いた WAVE', turns: 'ターン', breeder: 'ブリーダー経験値', gold: 'ダイヤ', bond: '勇者モンの絆', allies: '供モンの絆' }[k]}が同じ`, JSON.stringify(a[k]) === JSON.stringify(b[k]), `${JSON.stringify(a[k])} / ${JSON.stringify(b[k])}`.slice(0, 200));
-    const keys = [...new Set([...Object.keys(a.store), ...Object.keys(b.store)])], diff = keys.filter((k) => a.store[k] !== b.store[k]);
+    const keys = [...new Set([...Object.keys(a.store), ...Object.keys(b.store)])], early = label.includes('③'), diff = keys.filter((k) => a.store[k] !== b.store[k] && !(early && ['mh_missions', 'mh_highest_wave_Beginner'].includes(k)));
+    if (early) check(`${label}: ミッションの数は増えない(始める前にやめたので)`, a.store.mh_missions !== b.store.mh_missions);
+    if (early) check(`${label}: 最高到達 WAVE の記録は付かない(WAVE 1 が始まる前なので)`, a.store.mh_highest_wave_Beginner === undefined && b.store.mh_highest_wave_Beginner === '1');
     check(`${label}: 端末に残った保存が同じ(${keys.join('・')})`, ['mh_gold', 'mh_breeder_xp', 'mh_missions'].every((k) => label.includes('③') || keys.includes(k)) && diff.length === 0, diff.map((k) => `${k}: ${String(a.store[k]).slice(0, 160)} / ${String(b.store[k]).slice(0, 160)}`).join(' ‖ '));
   };
   try {

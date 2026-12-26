@@ -14671,6 +14671,32 @@ function MonsterHeroGame() {
   //   いまのWAVEを倒し終えている(敵が0のまま残っている)ときの「あきらめる」は、次のWAVEへ進んですぐあきらめたときと同じにする
   const quitAfterWave = () => ['REWARD_PICK', 'PICK_TEACHING'].includes(gameState) && !!enemy && enemy.hp <= 0;
   const runMenuProps = battleTutorialStep != null ? null : { onBgm: () => setShowAutoBgmPicker(true), onHelp: () => openHelp(), onQuit: () => setShowQuitConfirm(true) };
+  // 最高到達WAVEの記録(モードごとに別々)。WAVE が始まるときと、選ぶ画面での「あきらめる」が使う。何を記録しないかの理由は、WAVE の始まり(createBattleEnemy のあと)
+  const recordReachedWave = (w) => {
+    if (!debugBattleRef.current && !speciesChallengeBattleRunRef.current
+        && (!extremeRunRef.current || isTacticsMode(runMode))) {
+      if (isTacticsMode(runMode)) {
+        const tacticsDiff = tacticsRecordDifficulty();
+        if (w>(Number(tacticsRecordsOf(runMode).waves[tacticsDiff])||0)) {
+          bumpTacticsRecord(runMode,'waves',tacticsDiff,w);
+          storeSet(bestWaveKey(runMode,tacticsDiff),w,false);
+        }
+      } else if (isQuickMode(runMode)) {
+        if (w>(quickHighestWaves[difficulty]||0)) {
+          setQuickHighestWaves(prev=>({...prev,[difficulty]:w}));
+          storeSet(bestWaveKey(BATTLE_MODE_QUICK,difficulty),w,false);
+        }
+      } else if (isProMode(runMode)) {
+        if (w>(proHighestWaves[difficulty]||0)) {
+          setProHighestWaves(prev=>({...prev,[difficulty]:w}));
+          storeSet(bestWaveKey(BATTLE_MODE_PRO,difficulty),w,false);
+        }
+      } else if (w>(highestWaves[difficulty]||0)) {
+        setHighestWaves(prev=>({...prev,[difficulty]:w}));
+        storeSet(bestWaveKey(BATTLE_MODE_CHALLENGE,difficulty),w,false);
+      }
+    }
+  };
   const handleGiveUp = useCallback(async ({ silent = false, waveDown = false } = {}) => { // waveDown … いまのWAVEをもう倒している(遠征が入の時の「離れたら締める」だけが渡す)
     // 帯に「途中でやめた」と出せるよう、理由を渡す(2026-09-07)
     stopAllAuto('retire');
@@ -14694,13 +14720,14 @@ function MonsterHeroGame() {
     runEndWaveRef.current = nextWave ? wave + 1 : wave;
     runClearTurnsRef.current = null;
     runPlayedTurnsRef.current = (Number(totalTurnCountRef.current)||0) + (nextWave ? 1 : (Number(turnCount)||0));
+    if (nextWave) recordReachedWave(wave + 1); // 最高到達も、次のWAVEが始まったときと同じに
     if (nextWave) await saveMissionProgress('battle'); // 倒したWAVEは撃破時に数え済み。次のWAVEへの挑戦のぶん(awardRunRewards は数えない)
     try { await awardRunRewards(Math.max(0, waveDown ? wave : wave - 1)); } catch {}
     setShowQuitConfirm(false);
     if (!silent) setGaveUp(true);
     await submitRunScoreOnce();
     setResultProcessing(false);
-  }, [score, difficulty, highScores, breederName, mainHero, slots, wave]);
+  }, [score, difficulty, highScores, breederName, mainHero, slots, wave, runMode, extremeDifficulty, highestWaves, quickHighestWaves, proHighestWaves, tacticsRecords]);
 
   // ===== 曲えらびの「戻る」(2026-09-13・ユーザー指摘
   //   「止めないでもホームに戻れて自動的に周回も終わるようにしたい」) =====
@@ -19306,29 +19333,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
     // mh_species_challenge_progress_v1 側だけへ残し、mh_highest_wave_* には一切触れない
     // ★タクティクスバトルは極限で遊んでも記録する。極限ぶんは mh_tactics_highest_wave_<極限難易度>
     //   へ入るので、極限チャレンジの記録とも、チャレンジの記録とも混ざらない
-    if (!forcedEnemyKey && !debugBattleRef.current && !speciesChallengeBattleRunRef.current
-        && (!extremeRunRef.current || isTacticsMode(runMode))) {
-      if (isTacticsMode(runMode)) {
-        const tacticsDiff = tacticsRecordDifficulty();
-        if (w>(Number(tacticsRecordsOf(runMode).waves[tacticsDiff])||0)) {
-          bumpTacticsRecord(runMode,'waves',tacticsDiff,w);
-          storeSet(bestWaveKey(runMode,tacticsDiff),w,false);
-        }
-      } else if (isQuickMode(runMode)) {
-        if (w>(quickHighestWaves[difficulty]||0)) {
-          setQuickHighestWaves(prev=>({...prev,[difficulty]:w}));
-          storeSet(bestWaveKey(BATTLE_MODE_QUICK,difficulty),w,false);
-        }
-      } else if (isProMode(runMode)) {
-        if (w>(proHighestWaves[difficulty]||0)) {
-          setProHighestWaves(prev=>({...prev,[difficulty]:w}));
-          storeSet(bestWaveKey(BATTLE_MODE_PRO,difficulty),w,false);
-        }
-      } else if (w>(highestWaves[difficulty]||0)) {
-        setHighestWaves(prev=>({...prev,[difficulty]:w}));
-        storeSet(bestWaveKey(BATTLE_MODE_CHALLENGE,difficulty),w,false);
-      }
-    }
+    if (!forcedEnemyKey) recordReachedWave(w);
     const scenario=battleScenarioRef.current;
     // 練習の台本があるときは、距離・ライフ・攻撃力まで決め打ちにして毎回同じ流れにする
     const scriptedDist=scenario&&Number.isInteger(scenario.enemyDist)?scenario.enemyDist:null;
