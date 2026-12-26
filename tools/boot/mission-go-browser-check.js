@@ -100,7 +100,10 @@ const goDays = (() => {
         for (const [key, label] of [['daily', 'デイリー'], ['weekly', 'ウィークリー'], ['monthly', 'マンスリー']]) { await tabTo(page, label); await page.waitForTimeout(500);
           // 低い画面は、まだ達成していない札が見える所まで送る
           if (h < 700) await page.evaluate(() => { const a = [...document.querySelectorAll('.rfb-quest')].filter((x) => x.dataset.missionState === 'open')[1]; let p = a && a.parentElement; while (p && !(/auto|scroll/.test(getComputedStyle(p).overflowY) && p.scrollHeight > p.clientHeight + 1)) p = p.parentElement; if (p) p.scrollTop += a.getBoundingClientRect().top - p.getBoundingClientRect().top - 6; });
+          // MG_SHOT_ROTATION=1 … 日替わり・週替わりの札が見える所まで送る
+          if (process.env.MG_SHOT_ROTATION) await page.evaluate(() => { const a = [...document.querySelectorAll('[data-mission-id]')].filter((x) => /rotation|weekly_market|weekly_daily_claims/.test(x.dataset.missionId)); if (a.length) a[a.length - 1].scrollIntoView({ block: 'end' }); });
           await page.waitForTimeout(150); await page.screenshot({ path: path.join(SHOT, `${name}-${key}.png`) }); }
+        if (process.env.MG_SHOT_ROTATION) return;
         await tabTo(page, 'デイリー');
         const pick = page.locator('[data-mission-id="daily_battles"] [data-mission-go]');
         if (await pick.count()) { await pick.dispatchEvent('click'); await page.waitForTimeout(500); await page.screenshot({ path: path.join(SHOT, `${name}-pick.png`) });
