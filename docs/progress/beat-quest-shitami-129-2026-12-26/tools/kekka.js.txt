@@ -1,0 +1,29 @@
+// 写し(印4つ真)で、通しの最後の保存から地図を開き、CSS を差し込んで前後を撮る
+const http=require('http'),fs=require('fs'),path=require('path');const {chromium}=require('playwright');
+const ROOT=process.env.SNAP,K='/tmp/claude-0/s/551254340389/scratchpad/kit/tooshi/',OUT='/tmp/claude-0/s/551254340389/scratchpad/map/';
+const seeds=require('/home/user/monhero/tools/boot/quiet-boot-seed'),{passTitle}=require('/home/user/monhero/tools/boot/pass-boot');
+const CSS=fs.existsSync(process.argv[2]||'')?fs.readFileSync(process.argv[2],'utf8'):'';
+const M={'.html':'text/html','.js':'text/javascript','.css':'text/css','.json':'application/json','.png':'image/png','.jpg':'image/jpeg','.webp':'image/webp','.svg':'image/svg+xml'};
+(async()=>{const sv=http.createServer((q,r)=>{const f=path.join(ROOT,decodeURIComponent(q.url.split('?')[0]));if(!fs.existsSync(f)||fs.statSync(f).isDirectory()){r.writeHead(404);return r.end();}r.writeHead(200,{'Content-Type':M[path.extname(f)]||'application/octet-stream'});fs.createReadStream(f).pipe(r);}).listen(0);const P=sv.address().port;
+const br=await chromium.launch();const st=JSON.parse(fs.readFileSync(K+'844x390-Tiger/state-844x390.json'));const store=st.storage||st;
+await Promise.all([[390,844],[390,664],[320,568],[844,390],[568,320]].map(async([W,H])=>{const c=await br.newContext({viewport:{width:W,height:H},hasTouch:true,isMobile:true,deviceScaleFactor:1,serviceWorkers:'block'}),p=await c.newPage();
+await p.route(/supabase\.co/,r=>r.fulfill({status:200,contentType:'application/json',body:'[]'}));
+await p.addInitScript(s=>{if(sessionStorage.getItem('x'))return;for(const[k,v]of Object.entries(s))localStorage.setItem(k,typeof v==='string'?v:JSON.stringify(v));sessionStorage.setItem('x','1');},store);
+for(const f of['eventStorySeed','updateNoticeSeed','loginBonusDoneSeed','oneTimeNoticeSeed'])await p.addInitScript(seeds[f]());
+await p.goto(`http://localhost:${P}/monster-hero/index.html`,{waitUntil:'load',timeout:90000});await p.getByRole('button',{name:'TAP TO START'}).click({force:true,timeout:90000});await passTitle(p,{timeout:30000});await p.waitForSelector('main.mh-home-scene',{timeout:60000});
+const cl=q=>p.evaluate(q=>{const b=document.querySelector(q);if(b)b.click();return!!b;},q);
+for(let i=0;i<8;i++){const t=await p.evaluate(()=>{const b=[...document.querySelectorAll('button')].find(b=>b.offsetParent&&/^(確認|受け取る|閉じる|OK|あとで読む|スキップ)$/.test(b.innerText.trim()));if(b)b.click();return!!b;});if(!t)break;await p.waitForTimeout(250);}
+await cl('[data-home-fac="rhythm"]');await p.waitForSelector('[data-rhythm-mode-hub]',{timeout:30000});await cl('[data-rhythm-mode-hub]');await p.waitForSelector('[data-rhythm-hub-story]',{timeout:30000});await p.waitForTimeout(600);await cl('[data-rhythm-hub-story]');await p.waitForSelector('[data-beat-quest-map-card]',{timeout:30000});await p.waitForTimeout(1500);
+await kekka(p,W,H);await c.close();}));
+await br.close();sv.close();})().catch(e=>{console.log('NG',e.message.slice(0,400));process.exit(1)});
+
+async function kekka(p,W,H){
+  const max=await p.evaluate(()=>{const m=beatQuestFarmRow('minion'),b=beatQuestFarmRow('boss');return {武器の最大:2*Math.ceil(m.n*Math.min(1,m.rate))+Math.ceil(b.n),minion:m,boss:b};});if(W===390&&H===844)console.log(JSON.stringify(max));
+  for(const [name,n] of [['futsuu',3],['saidai',max['武器の最大']]]){
+    await p.evaluate(async([n,name])=>{const cur=BEAT_QUEST_STORE.get().battle;if(!cur||cur.over)await beatQuestStoryBegin(6,1);await BEAT_QUEST_STORE.update(s=>{const b=s.battle,F=['whip','greatsword','chakram','gauntlet','katana','stick','baton','hammer'],R=['R','U','R','N','L'];return{battle:{...b,over:'win',foe:{...b.foe,hp:0},run:{...b.run,step:b.run.foes.length-1,ended:true,dropTaken:true,drop:[],got:['fgrass_charm','wood_bracelet','plain_sword'].map((d,i)=>(s.gear.items[i*2]||{}).base||d),farmGot:Array.from({length:n},(_,i)=>({uid:'t'+i,form:F[i%8],rarity:R[i%5],tier:2,plus:0,dup:0})),farmShard:18,farmMats:Object.fromEntries(beatQuestMatsOf('',6).map(k=>[k,2])),trip:name==='saidai'?2:0}}};});},[n,name]);
+    await p.waitForTimeout(1200);for(let k=0;k<12;k++){const t=await p.evaluate(()=>{const b=[...document.querySelectorAll('button')].find(x=>x.offsetParent&&/^(スキップ|次へ|分かった)$/.test(x.innerText.trim()));if(b)b.click();return!!b;});if(!t)break;await p.waitForTimeout(400);}
+    await p.waitForTimeout(3000);
+    console.log(W+'x'+H,name,await p.evaluate(()=>{const v=x=>x.offsetParent!==null,R=x=>x.getBoundingClientRect(),body=document.querySelector('.mhbq-result .mhbq-body');if(!body)return'結果が出ていない '+document.body.innerText.slice(0,90).replace(/\s+/g,' ');const f=R(document.querySelector('.mhbq-ft')).top,hs=[...document.querySelectorAll('.mhbq-result .h')].filter(v).map(x=>x.innerText),its=[...document.querySelectorAll('.mhbq-result .flip,.mhbq-result .bqf-it')].filter(v),hid=its.filter(x=>R(x).bottom>f+1||R(x).right>innerWidth),cut=its.flatMap(x=>[...x.querySelectorAll('b,span,i')]).filter(x=>x.scrollWidth>x.clientWidth+1&&x.clientWidth>0&&getComputedStyle(x).display!=='inline').length,all=[...body.querySelectorAll('.stage,.show,.exps,.bqr-perk,.drops,.bqf-got')].filter(v).map(x=>x.className.split(' ')[0]+' '+Math.round(R(x).top)+'〜'+Math.round(R(x).bottom)).join(' ');return`見出し[${hs}] 品${its.length} 隠れ${hid.length} 字切れ${cut} 中身${body.scrollHeight}/${body.clientHeight} ボタンの上${Math.round(f)} | ${all}`;}));
+    await p.screenshot({path:OUT+`kekka-${name}-${W}x${H}.png`});
+  }
+}
