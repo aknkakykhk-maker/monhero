@@ -1,0 +1,293 @@
+[
+  {
+    "src": "o/intro",
+    "n": 133,
+    "title": "",
+    "field": 1,
+    "in": 0,
+    "mute": 1
+  },
+  {
+    "src": "o/intro",
+    "n": 699,
+    "title": "",
+    "field": 1,
+    "in": 133,
+    "bg": 286
+  },
+  {
+    "src": "o/intro",
+    "n": 199,
+    "title": "",
+    "field": 1,
+    "in": 832,
+    "bg": 985
+  },
+  {
+    "src": "g/gattai-d01",
+    "n": 168,
+    "title": "もちのり雷特急",
+    "field": 4,
+    "in": 842,
+    "calm": 35,
+    "bg": 1184
+  },
+  {
+    "src": "s/story-bell",
+    "n": 179,
+    "title": "いつもの鐘の音。",
+    "field": 5,
+    "in": 3,
+    "bg": 1352
+  },
+  {
+    "src": "s/story-king",
+    "n": 149,
+    "title": "ある日、世界から",
+    "field": 6,
+    "in": 2,
+    "bg": 1531
+  },
+  {
+    "src": "s/story-field",
+    "n": 149,
+    "title": "音が消えた。",
+    "field": 0,
+    "in": 6,
+    "bg": 1680
+  },
+  {
+    "src": "u/starter",
+    "n": 255,
+    "title": "きみの相棒は？",
+    "field": 1,
+    "in": 0,
+    "pos": [
+      0.5,
+      0.45
+    ],
+    "zoom": [
+      1.0,
+      1.011
+    ],
+    "bg": 1829
+  },
+  {
+    "src": "u/starter",
+    "n": 92,
+    "title": "きみの相棒は？",
+    "field": 1,
+    "in": 255,
+    "pos": [
+      0.5,
+      0.45
+    ],
+    "zoom": [
+      1.011,
+      1.0
+    ],
+    "bg": 2084
+  },
+  {
+    "src": "u/map",
+    "n": 354,
+    "title": "音を、取り戻せ。",
+    "field": 0,
+    "in": 24,
+    "last": 353,
+    "fall": 78,
+    "fall_at": 252,
+    "dusk": [
+      264,
+      66
+    ],
+    "bg": 2176
+  },
+  {
+    "src": "u/select",
+    "n": 200,
+    "title": "技を選んで、",
+    "field": 1,
+    "in": 0,
+    "who": 0,
+    "last": 194,
+    "zoom": [
+      1,
+      1.012
+    ],
+    "ahead": "t/play1",
+    "song_at": -184,
+    "sharp": 1,
+    "dawn": 16
+  },
+  {
+    "src": "t/play1",
+    "n": 506,
+    "title": "叩いて、攻めろ！",
+    "field": 1,
+    "in": 16,
+    "who": 0,
+    "song": "Monster Hero"
+  },
+  {
+    "src": "o/cmp1",
+    "n": 140,
+    "title": "",
+    "field": 1,
+    "in": 0,
+    "after": "t/play1",
+    "song_at": 522
+  },
+  {
+    "src": "t/play2",
+    "n": 499,
+    "title": "雷を落とせ！",
+    "field": 3,
+    "in": 27,
+    "who": 1,
+    "song": "Emerald Rush"
+  },
+  {
+    "src": "t/play3",
+    "n": 418,
+    "title": "叩いて、守れ！",
+    "field": 4,
+    "in": 25,
+    "who": 2,
+    "song": "Glass Crown"
+  },
+  {
+    "src": "o/cmp3",
+    "n": 140,
+    "title": "",
+    "field": 1,
+    "in": 0,
+    "after": "t/play3",
+    "song_at": 443
+  },
+  {
+    "src": "t/play4",
+    "n": 475,
+    "title": "熱視線！",
+    "field": 2,
+    "in": 20,
+    "who": 2,
+    "song": "Rebellion ～Beyond the Lock～"
+  },
+  {
+    "src": "t/play5",
+    "n": 532,
+    "title": "超ガッチョ！",
+    "field": 0,
+    "in": 20,
+    "who": 0,
+    "song": "全部必殺技でつ( `･ω･)"
+  },
+  {
+    "src": "p/boss-in",
+    "n": 76,
+    "title": "ボス、登場！",
+    "field": 2,
+    "in": 0,
+    "sharp": 1,
+    "bg": 6083
+  },
+  {
+    "src": "p/boss-tech",
+    "n": 148,
+    "title": "百雷・乱れ打ち",
+    "field": 2,
+    "in": 10,
+    "calm": 35,
+    "bg": 6159
+  },
+  {
+    "src": "p/boss-tech2",
+    "n": 148,
+    "title": "スカーレットノヴァ",
+    "field": 3,
+    "in": 2,
+    "bg": 6307
+  },
+  {
+    "src": "g/gattai-t01",
+    "n": 1219,
+    "title": "中庭トリオ全速力",
+    "field": 1,
+    "in": 32,
+    "calm": 40,
+    "bg": 6455
+  },
+  {
+    "src": "p/arm1",
+    "n": 123,
+    "title": "モッチー × 斧",
+    "field": 3,
+    "in": 4,
+    "who": 0,
+    "bg": 7674
+  },
+  {
+    "src": "p/arm2",
+    "n": 86,
+    "title": "ライガー × 剣",
+    "field": 2,
+    "in": 0,
+    "who": 1,
+    "bg": 7797
+  },
+  {
+    "src": "p/arm3",
+    "n": 123,
+    "title": "スエゾー × 扇",
+    "field": 4,
+    "in": 2,
+    "who": 2,
+    "bg": 7883
+  },
+  {
+    "src": "u/gear",
+    "n": 320,
+    "title": "相棒に、どの装備？",
+    "field": 0,
+    "in": 0,
+    "zoom": [
+      1,
+      1.014
+    ],
+    "pos": [
+      0.5,
+      0.51
+    ],
+    "bg": 8006
+  },
+  {
+    "src": "u/forge",
+    "n": 197,
+    "title": "武器を鍛えろ！",
+    "field": 8,
+    "in": 9,
+    "who": 0,
+    "zoom": [
+      1,
+      1.018
+    ],
+    "bg": 8326
+  },
+  {
+    "src": "o/last",
+    "n": 87,
+    "title": "",
+    "field": 1,
+    "in": 0,
+    "bg": 8523
+  },
+  {
+    "src": "poster",
+    "n": 345,
+    "title": "",
+    "field": 1,
+    "in": 0,
+    "bg": 8610
+  }
+]

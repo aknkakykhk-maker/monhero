@@ -32,6 +32,7 @@ fi
 python3 "$KIT/intro.py" frames
 python3 "$KIT/extra.py" frames cmp1 cmp3 last
 python3 "$KIT/edit.py"
+cp "$OUT/trailer.json" "$KIT/cuts.json"                 # soon.py が使う場面の切れ目
 base="$OUT/trailer"
 python3 "$KIT/music.py" "$OUT" "$SITE" "$base.json" "$base.wav"
 python3 "$KIT/prerender.py" "$base.json" v

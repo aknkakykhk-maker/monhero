@@ -8,6 +8,7 @@ from PIL import Image,ImageDraw,ImageFont,ImageOps,ImageFilter
 
 art=Path(os.environ['SITE'])/'monster-hero/images'
 soon=os.environ.get('SOON','1')!='0'
+soon_text=os.environ.get('SOON_TEXT') or '近日公開'      # 公開日が決まったら、日付を入れて書き出す(kit/soon.py)
 navy='#0c1536'
 gold='#ffdb70'
 white='#fffff6'
@@ -62,7 +63,7 @@ def poster(vertical):
         bg.paste(p,(0,285),m)
         text(bg,'ビートクエスト',540,1496,94,white,936,6,True)
         text(bg,'体験版',540,1650,122,gold,820,6,True)
-        if soon:text(bg,'近日公開',540,1786,58,white,850,4)
+        if soon:text(bg,soon_text,540,1786,58,white,850,4)
     else:
         bg=Image.new('RGB',(1920,1080),navy)
         text(p,'モンスターヒーロー',259,734,22,gold,361,0,True)

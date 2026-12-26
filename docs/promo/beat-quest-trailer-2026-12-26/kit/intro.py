@@ -26,6 +26,7 @@ N = 1031
 WORDS = json.loads(os.getenv('INTRO_WORDS', '{}'))
 CAP1 = WORDS.get('cap1', 'リズムが、攻撃になる。')
 CAP2 = WORDS.get('cap2', '防ぐのも、リズム。')
+SOON_TEXT = os.getenv('SOON_TEXT') or '近日公開'        # 公開日が決まったら、日付を入れて書き出す(kit/soon.py)
 SLOGAN = WORDS.get('slogan', ['音で、', '戦え。'])
 
 
@@ -728,7 +729,7 @@ def scene_soon(f):
         ring(dst, t, CX, 715, 1200, 24, k=.6)
     s = f - SOON
     sparks(dst, s, CX, 966, 32, 100)
-    slam(s, sheen(fit('近日公開', 760, tone='silver', track=.05), s - 18), CX, 966, dst, big=2.2)
+    slam(s, sheen(fit(SOON_TEXT, 760, tone='silver', track=.05), s - 18), CX, 966, dst, big=2.2)
     embers(dst, f, .6 * (1 - hush))
     if 0 <= t < 9:
         add(dst, np.float32([235, 235, 255]) * np.ones((1, 1, 3), np.float32), .5 * np.exp(-t / 2.6))

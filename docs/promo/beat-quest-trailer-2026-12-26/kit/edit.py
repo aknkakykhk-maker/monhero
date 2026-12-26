@@ -29,8 +29,10 @@ def first():
 def lead():
     # 出だし。題が出る拍から曲が入り、そのまま「もちのり雷特急」へ続く
     import intro
-    quiet, n = intro.DON3, intro.N
-    return [cut('o/intro',0,quiet,mute=1), cut('o/intro',quiet,n-quiet,bg=1184-(n-quiet))]
+    quiet, soon, n = intro.DON3, intro.TRIAL, intro.N
+    # 「体験版 近日公開」の所で分けておく(kit/soon.py が、そこだけ差し替えられる)
+    return [cut('o/intro',0,quiet,mute=1), cut('o/intro',quiet,soon-quiet,bg=1184-(n-quiet)),
+            cut('o/intro',soon,n-soon,bg=1184-(n-soon))]
 # 最初の紹介から攻撃の紹介へ移る所。ここだけ、最初の曲を下げて一呼吸おく
 FALL=78                        # 曲を下げる長さ 1.3秒
 REST=24                        # 下げ切った後の一呼吸 0.4秒
@@ -53,7 +55,7 @@ def play(i,start,end):
     title=['叩いて、攻めろ！','雷を落とせ！','叩いて、守れ！','熱視線！','超ガッチョ！'][i-1]
     return cut('t/play'+str(i),start,end-start,title,[1,3,4,2,0][i-1],who=[0,1,2,2,0][i-1],song=song)
 def drum():
-    return [cut('p/boss-in',0,80,'ボス、登場！',2),
+    return [cut('p/boss-in',0,76,'ボス、登場！',2,sharp=1),
             cut('p/boss-tech',10,148,'百雷・乱れ打ち',2,calm=35)]
 def three():
     return [cut('g/gattai-t01',32,148,'３体で、放て！',4),
@@ -73,7 +75,7 @@ def songs():
 def battle():
     # In the feature keep the conversation and the entire move in the same take.
     return score(drum()+[cut('p/boss-tech2',2,148,'スカーレットノヴァ',3),
-                         cut('g/gattai-t01',32,1219,'中庭トリオ全速力',1,calm=40)],6079)
+                         cut('g/gattai-t01',32,1219,'中庭トリオ全速力',1,calm=40)],6083)
 
 def choose():
     return [cut('u/select',0,PICK,'技を選んで、',1,who=0,last=194,zoom=[1,1.012],ahead='t/play1',song_at=16-PICK,sharp=1,dawn=16)]
