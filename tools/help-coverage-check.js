@@ -92,6 +92,13 @@ check('公開前のアシカは表に出ない', g.TEACHING_CARDS.filter(c => c.
 check('スキップチケットは3種すべて出る', rowCount('skipTickets') === Object.keys(g.SKIP_TICKET_BY_DIFFICULTY).length, `${rowCount('skipTickets')}件`);
 const plainItems = g.BREEDER_MARKET_ITEMS.filter(i => i.type === 'item' && !Object.values(g.SKIP_TICKET_BY_DIFFICULTY).includes(i.id));
 check('スキップ以外のアイテムも全種類出る', rowCount('items') === plainItems.length, `${rowCount('items')}件 / 実データ${plainItems.length}件`);
+// 値段の単位は売り場の通貨と同じにする(虹の超越の実が「1,000ダイヤ」と出ていた・2026-12-26)
+const wrongUnit = plainItems.filter(item => item.shop !== false).filter(item => {
+  const row = g.helpDataRows('items').find(r => r[0] === item.name);
+  const price = item.currency === 'psyche' ? `虹のプシュケー${item.cost.toLocaleString()}個` : `${item.cost.toLocaleString()}ダイヤ`;
+  return !row || !row[1].startsWith(price) || (item.currency && item.currency !== 'psyche' && item.currency !== 'diamond');
+});
+check('アイテムの値段の単位が、売り場の通貨と同じ', wrongUnit.length === 0, wrongUnit.map(item => item.name).join(','));
 check('ログインボーナスは7日ぶん出る', rowCount('loginBonus') === g.LOGIN_BONUS_REWARDS.length, `${rowCount('loginBonus')}件`);
 check('デイリーミッションは全件出る', rowCount('missionsDaily') === g.MISSION_DEFS.daily.length, `${rowCount('missionsDaily')}件`);
 check('ウィークリーミッションは全件出る', rowCount('missionsWeekly') === g.MISSION_DEFS.weekly.length, `${rowCount('missionsWeekly')}件`);
