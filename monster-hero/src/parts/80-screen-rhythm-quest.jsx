@@ -2300,7 +2300,7 @@ const BeatQuestMapScreen = ({ tier, party, trainDaily, adventureEquip, starter, 
               <PlateButton thin aria-label="推奨レベルを上げる" disabled={trainLv >= spot.hi} onClick={() => pickTrain({ lv: trainLv + 1 })}>＋</PlateButton>
             </div>
             <BeatQuestForceNote lv={trainLv} party={party} starter={starter} equip={adventureEquip} />
-            <p data-beat-quest-train-song>{BEAT_QUEST_SONG_POOL.includes(lord.songId) ? <>最初の曲：{beatQuestSongOf(lord)?.displayName || BEAT_QUEST_SONG_GRID[lord.songId].name}<span className="nx"><br />2回目からは毎回変わります</span></> : '曲：演奏のたびに変わります'}</p>
+            <p data-beat-quest-train-song>曲：ランダム</p>
             {beatQuestNoGear() ? null : beatQuestArmsOn(BEAT_QUEST_STORE.get()) ? null : compactTrain ? (
               <label>戦利品の狙い
                 <select value={trainTarget} onChange={(e) => pickTrain({ target: e.target.value })}>
@@ -2681,8 +2681,7 @@ const BEAT_QUEST_TRAVEL_CSS = `
 .mhbq-wide.mhbq-map .mhbq-map-card:has([data-beat-quest-train-card])>[data-beat-quest-map-continue]{display:none}
 .mhbq-wide.mhbq-map .mhbq-map-card:has([data-beat-quest-train-card]){gap:4px;padding-block:6px}.mhbq-wide.mhbq-map .mhbq-map-card:has([data-beat-quest-train-card]) .mhbq-train-options{margin:0;gap:0}
 .mhbq-wide.mhbq-map .mhbq-map-card:has([data-beat-quest-train-card])>[data-beat-quest-map-go]{position:sticky;bottom:0;z-index:1;flex-shrink:0}
-/* 320px の画面では、曲の行を1行に。札が高くなると、地図の話の印の端が隠れて押しにくい */
-@media (orientation:landscape) and (max-height:345px),(orientation:portrait) and (max-width:345px){.mhbq-map .mhbq-train-options [data-beat-quest-train-song] .nx{display:none}}
+/* 320px の画面では、札を詰める。札が高くなると、地図の話の印の端が隠れて押しにくい */
 @media (orientation:landscape) and (max-height:345px),(orientation:portrait) and (max-width:345px){.mhbq-wide.mhbq-map .mhbq-map-card:has([data-beat-quest-train-card]){gap:2px;padding:3px 10px}.mhbq-wide.mhbq-map .mhbq-map-card [data-beat-quest-train-card]{gap:2px 8px}.mhbq-wide.mhbq-map .mhbq-map-card [data-beat-quest-train-card] .txt small{display:none}.mhbq-wide.mhbq-map .mhbq-map-card [data-beat-quest-train-card] .face{width:34px!important;height:34px!important;flex-basis:34px}.mhbq-wide.mhbq-map .mhbq-map-card:has([data-beat-quest-train-card])>[data-beat-quest-map-go]{min-height:44px;height:44px}.mhbq-wide.mhbq-map .mhbq-map-card [data-beat-quest-train-song]{margin:0;font-size:11px;line-height:1.3}.mhbq-wide.mhbq-map .mhbq-map-card .bqq-tk{gap:4px;padding:0;font-size:11px}.mhbq-wide.mhbq-map .mhbq-map-card .bqq-tk>span{gap:2px}.mhbq-wide.mhbq-map .mhbq-map-card .bqq-tk i{width:9px;height:9px;border-width:1px}.mhbq-wide.mhbq-map .mhbq-map-card .bqq-tk img{width:22px;height:22px}}
 /* 横の幅が700まで(縦のまま回した時は高さが700まで): 札の右の列は字が1字ずつになるほど狭い。「落ちる物」を次の段へ下ろし、「出発」まで送らずに見せる */
 @media (orientation:landscape) and (max-width:700px),(orientation:portrait) and (max-height:700px){
@@ -3427,6 +3426,10 @@ const BEAT_QUEST_STAT_ROW_STYLE = Object.freeze({ display: 'grid', gridTemplateC
 const BEAT_QUEST_STAT_KEY_STYLE = Object.freeze({ display: 'block', fontStyle: 'normal', fontSize: 10, fontWeight: 700, lineHeight: 1.2, color: '#94a3b8' });
 const BEAT_QUEST_STAT_NUM_STYLE = Object.freeze({ display: 'block', fontSize: 11, fontStyle: 'normal', fontWeight: 900, lineHeight: 1.3, color: '#e2e8f0' });
 const beatQuestStatsAtLv = (spId, lv) => { const sp = beatQuestSpeciesOf(spId) || BEAT_QUEST_SPECIES.Mocchi; return beatQuestStatsAt(sp.id, lv); };
+// 入口に出す能力: 戦いに出る隊の、戦いが始まる時の数(装備と、武器で戦う時の Lv の伸びも入る)Map(隊員 → { atk, def, hp, spd })。計算できない時は空(育ちだけの数を出す)
+const beatQuestHubStats = (q, equip) => {
+  try { const field = beatQuestFieldParty(q.party, q.starter), team = beatQuestForceTeam(field, equip); return new Map(field.members.map((m, i) => [m, { atk: team[i].atk, def: team[i].def, hp: team[i].hpMax, spd: team[i].speed }])); } catch (e) { return new Map(); }
+};
 // 字の幅を取らないよう、項目名(10px)の下に数字(11px)を置く 2列×2段(攻撃・防御 / 体力・素早さ)。体力が4けたでも 320 幅の札に収まる
 const BeatQuestStatRow = ({ s }) => (
   <span data-beat-quest-stats style={BEAT_QUEST_STAT_ROW_STYLE}>
@@ -3592,6 +3595,7 @@ const RhythmBeatHubScreen = ({ onBack, onQuest, onDungeon, onEndless, onOptions 
   const q = useBeatQuestStore(true), trial = beatQuestTrialForm(); // 体験版は、今週のボスの札と今週の最大を出さない
   const [pickSlot, setPickSlot] = React.useState(null);
   const hubGear = beatQuestEquipOf(q, true); // 3体に持たせる武器
+  const hubStats = beatQuestHubStats(q, hubGear); // 戦いが始まる時の能力(装備の画面・総合力と同じ数)
   const hubArmed = typeof BEAT_QUEST_WIELD === 'object' && q.party.members.some((m) => BEAT_QUEST_WIELD.dress(m, hubGear) !== m);
   const hubLocked = beatQuestStarterLocked(q.starter), hubField = new Set(beatQuestFieldParty(q.party, q.starter).members);
   // 物語の進み具合(主役のボタンに「いまの話」を出す)。読めないときは話を出さない
@@ -3650,7 +3654,7 @@ const RhythmBeatHubScreen = ({ onBack, onQuest, onDungeon, onEndless, onOptions 
                 <button key={i} type="button" data-rhythm-hub-slot={i} data-tail={m.sp === 'Tiger' ? '' : undefined} className={`mhbh-mem${i === 1 ? ' mid' : ''}`} onClick={() => setPickSlot(i)}>
                   <span className="sh" aria-hidden="true" style={{ background: el.color }} />
                   <BeatQuestBody m={typeof BEAT_QUEST_WIELD === 'object' ? BEAT_QUEST_WIELD.dress(m, hubGear) : m} size={300} className="art" />
-                  <span className="plate"><b {...beatQuestNmFit(m.name || beatQuestMonName(m.sp))}>{m.name || beatQuestMonName(m.sp)}</b><small style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>Lv.{lv.lv}<BeatQuestElementIcon el={ms.el} size={20} /></small><BeatQuestStatRow s={ms} /></span>
+                  <span className="plate"><b {...beatQuestNmFit(m.name || beatQuestMonName(m.sp))}>{m.name || beatQuestMonName(m.sp)}</b><small style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>Lv.{lv.lv}<BeatQuestElementIcon el={ms.el} size={20} /></small><BeatQuestStatRow s={hubStats.get(m) || ms} /></span>
                 </button>
               );
             })}
@@ -4317,6 +4321,7 @@ const BEAT_QUEST_RESULT_CSS = `
 [data-beat-quest-drop-detail] .mh-msheet-hd{min-height:37px;padding:5px 10px;border:0;background:#354339 url('images/ui/beat-quest-battle/battle-header.png') center/100% 100% no-repeat;color:#fff2d3}
 [data-beat-quest-drop-detail] .mh-msheet-hd h3{font:900 16px/1.2 "Yu Mincho","Hiragino Mincho ProN","Noto Serif CJK JP",serif}
 [data-beat-quest-drop-detail] .mh-msheet-bd{padding:0;overflow:auto;color:#34291c}
+[data-beat-quest-drop-detail] :is(.mh-msheet-bd,.bqr-detail-paper){background:#dfcba4;color:#34291c}
 [data-beat-quest-drop-detail] .bqr-detail-paper{min-width:0;padding:8px 10px;overflow-wrap:anywhere}
 [data-beat-quest-drop-detail] .bqr-detail-facts{min-width:0}
 [data-beat-quest-drop-detail] .bqr-detail-hero{display:grid;grid-template-columns:92px minmax(0,1fr);align-items:center;gap:6px;padding:6px 8px;border:0 solid transparent;border-image:url('images/ui/beat-quest-battle/battle-foe-note.png') 24 fill / 12px / 0 stretch}

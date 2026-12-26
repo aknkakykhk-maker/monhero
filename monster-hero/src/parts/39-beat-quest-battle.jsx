@@ -3218,7 +3218,7 @@ const BeatQuestBattle = ({ st, onBack, onPlay, onLapMap = null }) => {
           </div>
           <div className={`bqv-options${lapUi.lap ? ' bqq-3' : ''}`}>
             {(resting || picked) ? effectKnob({ mode: 'ally', t: picked, m: mem, pred }) : null}
-            {resting ? <PlateButton data-beat-quest-rest onClick={() => { void beatQuestTurnRest(); }}>ガッツをためる +{BEAT_QUEST_GUTS_REST} ▶</PlateButton>
+            {resting ? <PlateButton data-beat-quest-rest onClick={() => { if (scene) sceneDone(); /* 技の場面の間に、キーボードや読み上げで押した時 */ void beatQuestTurnRest(); }}>ガッツをためる +{BEAT_QUEST_GUTS_REST} ▶</PlateButton>
               : picked && canUse(mem, picked) ? <BeatQuestActButton data-beat-quest-attack tone={beatQuestActTone(picked)} label={picked.name} onClick={() => play(picked, false)} />
                 : <PlateButton data-beat-quest-attack disabled>技を選ぶ</PlateButton>}
             {autoKnob(resting ? BEAT_QUEST_REST_ID : picked ? picked.id : '', !resting && !(picked && canUse(mem, picked)))}
