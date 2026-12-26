@@ -852,7 +852,7 @@ function PickSlotScreen({
 
 function PickTeachingScreen({
   battleTutorialSpotClass, confirmPickTeaching, getFullEvolutionDetails, ownedTeachings, phasePlan,
-  scenarioPicksTeaching, selectedTeachingCard, setSelectedTeachingCard, slots = null, teachingPool, wave,
+  scenarioPicksTeaching, selectedTeachingCard, setSelectedTeachingCard, slots = null, teachingPool, wave, runMenu = null,
 }) {
   // レベルは 0〜2 の3段。カードにも詳細にも同じ段の点を出して、どこまで育つかを見せる
   const TEACHING_MAX_LEVEL=2;
@@ -871,6 +871,7 @@ function PickTeachingScreen({
     // safe-area は body が持っているので、ここでは足さない(41-screen-ui.jsx の注意書き)
     // mh-ph-* … タクティクス新盤面と同じ飾り(濃紺の地・金の縁・回る光の縁・宝石)。--ph は画面の識別色
     <div data-screen="teaching" style={{position:"absolute",inset:0,zIndex:30000,'--ph':'192,132,252'}} className="mh-phase mh-ph-bg absolute inset-0 px-4 py-3 flex flex-col items-center overflow-hidden">
+      {runMenu&&<RunMenuCorner {...runMenu}/>}
       <div className="mb-2 text-center shrink-0 flex flex-col items-center gap-1">
         {/* WAVEのあとは強化フェーズの並び、ラン開始時は札だけ */}
         {phasePlan

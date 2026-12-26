@@ -3010,7 +3010,7 @@ function BattleScreen({
               return <div data-battle-turn data-battle-turn-left={late?turnsLeft:undefined} className={`flex flex-col items-center justify-center whitespace-nowrap font-black ${late?'text-red-400':'text-blue-400'}`}><span className="flex items-center gap-0.5 text-[10px] tracking-wide">{late?<b data-battle-turn-late className="rounded bg-red-600 px-1 text-[10px] leading-[12px] text-white">あと{turnsLeft}</b>:<><Timer size={7}/>TURN</>}</span><span className="mt-0.5 text-[10px] font-mono">{turnCount}/20</span></div>;})()}
             {!isQuickMode(runMode)&&<div data-battle-score className="flex min-w-[64px] flex-col items-end justify-center whitespace-nowrap font-mono font-black text-amber-500"><span className="flex items-center gap-0.5 text-[10px] tracking-wide"><Award size={7}/>SCORE</span><span data-battle-score-value className="mt-0.5 text-[10px] tabular-nums">{score.toLocaleString()}</span></div>}
           </div>
-          <div data-battle-controls className="flex shrink-0 items-center gap-0.5"><button type="button" disabled={!!battleTutorial||autoRepeat} onClick={cycleBattleSpeed} aria-label={battleTutorial?'バトルのれんしゅう中は1倍固定':autoRepeat?'∞周回中は4倍固定':`バトル速度、現在${battleSpeed}倍。タップで切り替え`} title={autoRepeat?'∞周回中は×4固定':undefined} className="mh-hit-expand-y relative shrink-0 min-w-[42px] h-[28px] px-1.5 rounded-lg border-2 font-black text-[11px] leading-none active:scale-90 disabled:cursor-not-allowed disabled:opacity-60" style={{color:'#fef3c7',borderColor:'#f59e0b',backgroundColor:'rgba(120,53,15,.72)',boxShadow:'0 0 9px rgba(245,158,11,.35)'}}>×{battleSpeed}{autoRepeat&&<span className="ml-0.5 text-[10px]">固定</span>}</button><button data-battle-menu-button type="button" onClick={()=>setShowBattleMenu(true)} aria-label="設定（BGM・ヘルプ・あきらめる）" title="設定" className="mh-hit-expand-y relative shrink-0 w-[28px] h-[28px] flex items-center justify-center bg-slate-800 rounded text-slate-300 active:scale-90"><Settings size={15}/></button></div>
+          <div data-battle-controls className="flex shrink-0 items-center gap-0.5"><button type="button" disabled={!!battleTutorial||autoRepeat} onClick={cycleBattleSpeed} aria-label={battleTutorial?'バトルのれんしゅう中は1倍固定':autoRepeat?'∞周回中は4倍固定':`バトル速度、現在${battleSpeed}倍。タップで切り替え`} title={autoRepeat?'∞周回中は×4固定':undefined} className="mh-hit-expand-y relative shrink-0 min-w-[42px] h-[28px] px-1.5 rounded-lg border-2 font-black text-[11px] leading-none active:scale-90 disabled:cursor-not-allowed disabled:opacity-60" style={{color:'#fef3c7',borderColor:'#f59e0b',backgroundColor:'rgba(120,53,15,.72)',boxShadow:'0 0 9px rgba(245,158,11,.35)'}}>×{battleSpeed}{autoRepeat&&<span className="ml-0.5 text-[10px]">固定</span>}</button><button data-battle-menu-button type="button" onClick={()=>setShowBattleMenu(true)} aria-label="設定（BGM・ヘルプ・あきらめる）" title="メニュー" className="mh-hit-expand-y relative shrink-0 w-[44px] h-[32px] flex flex-col items-center justify-center gap-px bg-slate-800 rounded text-slate-300 active:scale-90"><Settings size={14}/><span className="whitespace-nowrap text-[10px] font-black leading-none">メニュー</span></button></div>
         </header>}
         {/* ★簡易画面には relative z-10 が要る。バトルの背景(data-battle-stage-bg)は
               position:absolute の z-index:0 で、CSSでは「位置指定のある要素」が static より上に描かれる。
@@ -4771,21 +4771,35 @@ function BattleScreen({
         {unitDetail&&(unitDetail.side==='enemy'
           ? <BattleUnitDetailPanel side="enemy" status={typeof battleEnemyStatus==='function'?battleEnemyStatus():null} debuffs={tacticsClear?tacticsClearEnemyRows(enemyDebuffs,enemyStackCounts):enemyDebuffs} onClose={()=>setUnitDetail(null)}/>
           : <BattleUnitDetailPanel side="ally" status={typeof battleUnitStatusOf==='function'?battleUnitStatusOf(unitDetail.slot):null} chips={battleBuffChips()} marks={allyStackCounts[unitDetail.slot]} exEffects={slotEffectsOf(unitDetail.slot)} onClose={()=>setUnitDetail(null)}/>)}
-        {showBattleMenu&&ReactDOM.createPortal((
-          <div className="fixed inset-0 z-[70000] flex items-start justify-end bg-black/70 p-2" onClick={()=>setShowBattleMenu(false)}>
-            <div data-battle-menu className="mt-11 flex w-[190px] flex-col gap-1.5 rounded-2xl border border-white/20 bg-slate-900 p-2 shadow-2xl" onClick={e=>e.stopPropagation()}>
-              <div className="px-1 text-[9px] font-black uppercase tracking-[0.2em] text-slate-400">設定</div>
-              <button data-auto-bgm-button type="button" onClick={()=>{setShowBattleMenu(false);setShowAutoBgmPicker(true);}} className="flex min-h-[40px] items-center gap-2 rounded-lg border border-indigo-400/50 bg-indigo-950/60 px-2 text-[12px] font-black text-indigo-100 active:scale-95"><span className="text-[14px] leading-none">🎵</span>BGM・音量</button>
-              <button type="button" onClick={()=>{setShowBattleMenu(false);openHelp();}} className="flex min-h-[40px] items-center gap-2 rounded-lg border border-emerald-400/50 bg-emerald-950/60 px-2 text-[12px] font-black text-emerald-100 active:scale-95"><HelpCircle size={14}/>ヘルプ</button>
-              <button data-battle-quit type="button" disabled={!!battleTutorial} onClick={()=>{setShowBattleMenu(false);setShowQuitConfirm(true);}} className="flex min-h-[40px] items-center gap-2 rounded-lg border border-red-400/50 bg-red-950/60 px-2 text-[12px] font-black text-red-100 active:scale-95 disabled:opacity-30"><Flag size={14}/>あきらめる</button>
-              <button type="button" onClick={()=>setShowBattleMenu(false)} className="min-h-[36px] rounded-lg border border-white/15 bg-slate-800 text-[11px] font-black text-slate-300 active:scale-95">閉じる</button>
-            </div>
-          </div>
-        ), document.body)}
+        {showBattleMenu&&<RunMenuSheet quitDisabled={!!battleTutorial} onClose={()=>setShowBattleMenu(false)} onBgm={()=>setShowAutoBgmPicker(true)} onHelp={openHelp} onQuit={()=>setShowQuitConfirm(true)}/>}
       </div>
     
   );
 }
+
+// バトルの途中のメニュー(BGM・ヘルプ・あきらめる)。戦いの右上の歯車と、WAVE の合間に選ぶ画面(アシストカード・トレーニング)で同じ物を開く
+const RunMenuSheet = ({ onClose, onBgm, onHelp, onQuit, quitDisabled = false }) => {
+  const go = (fn) => () => { onClose(); fn(); };
+  return ReactDOM.createPortal((
+    <div className="fixed inset-0 z-[70000] flex items-start justify-end bg-black/70 p-2" onClick={onClose}>
+      <div data-battle-menu className="mt-11 flex w-[190px] flex-col gap-1.5 rounded-2xl border border-white/20 bg-slate-900 p-2 shadow-2xl" onClick={e=>e.stopPropagation()}>
+        <div className="px-1 text-[11px] font-black text-slate-400">メニュー</div>
+        <button data-auto-bgm-button type="button" onClick={go(onBgm)} className="flex min-h-[44px] items-center gap-2 rounded-lg border border-indigo-400/50 bg-indigo-950/60 px-2 text-[13px] font-black text-indigo-100 active:scale-95"><span className="w-4 text-center text-[14px] leading-none">🎵</span>BGM・音量</button>
+        <button type="button" onClick={go(onHelp)} className="flex min-h-[44px] items-center gap-2 rounded-lg border border-emerald-400/50 bg-emerald-950/60 px-2 text-[13px] font-black text-emerald-100 active:scale-95"><HelpCircle size={16}/>ヘルプ</button>
+        <button data-battle-quit type="button" disabled={quitDisabled} onClick={go(onQuit)} className="flex min-h-[44px] items-center gap-2 rounded-lg border border-red-400/50 bg-red-950/60 px-2 text-[13px] font-black text-red-100 active:scale-95 disabled:opacity-30"><Flag size={16}/>あきらめる</button>
+        <button type="button" onClick={onClose} className="min-h-[44px] rounded-lg border border-white/15 bg-slate-800 text-[13px] font-black text-slate-300 active:scale-95">閉じる</button>
+      </div>
+    </div>
+  ), document.body);
+};
+// WAVE の合間に選ぶ画面の右上に置く、同じメニューのボタン
+const RunMenuCorner = (menu) => {
+  const [open, setOpen] = useState(false);
+  return <>
+    <button type="button" data-run-menu-button onClick={()=>setOpen(true)} aria-label="メニュー（BGM・ヘルプ・あきらめる）" className="absolute right-2 top-2 z-10 flex h-[44px] w-[48px] flex-col items-center justify-center gap-0.5 rounded-xl border border-white/20 bg-slate-900/80 text-slate-200 active:translate-y-px"><Settings size={16}/><span className="whitespace-nowrap text-[10px] font-black leading-none">メニュー</span></button>
+    {open&&<RunMenuSheet {...menu} onClose={()=>setOpen(false)}/>}
+  </>;
+};
 
 function UltimateDistanceBreakReveal({
   difficulty, extremeDifficulty, extremeRunRef, runMode, ultimateDistanceBreakLevels,

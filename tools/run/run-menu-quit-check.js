@@ -1,0 +1,122 @@
+// WAVE の合間に選ぶ画面(トレーニング・アシストカード)の「メニュー → あきらめる」が、戦いの「あきらめる」と同じ中身かを実ブラウザで比べる(2026-12-26・④)。
+//
+//   node tools/run/run-menu-quit-check.js      SHOT_DIR=… SIZE=390x844 で止め絵も撮る
+//
+//   ① 「あきらめる」を押しただけでは終わらない(確認の窓が出て、「戦いを続ける」で元の画面へ戻る)
+//   ② WAVE 1 を倒した後のトレーニングの画面であきらめる = 次の WAVE 2 へ進んで、すぐあきらめる
+//   ③ 戦う前のアシストカードの画面であきらめる = WAVE 1 へ進んで、すぐあきらめる
+//   比べる物: 経験値・ダイヤ・絆・マスモン登録できるか・着いた WAVE・ターン・ミッションの数・遊んだ結果の保存
+//   ★③で助手の仲良し度だけは違う: 戦い始めた時・カードを覚えた時に上がる物なので、始める前にやめると上がらないrequire('../shared-serve'); // :8899 が無ければ立てる
+const fs = require('fs'), path = require('path');
+const { passTitle, waitTitle } = require('../boot/pass-boot');
+const { quietBootSeed } = require('../boot/quiet-boot-seed');
+const { chromium } = require('playwright');
+const URL = process.env.SMOKE_URL || 'http://localhost:8899/monster-hero/index.html', SHOT = process.env.SHOT_DIR || '';
+const [W, H] = (process.env.SIZE || '390x844').split('x').map(Number);
+let failed = 0;
+const check = (name, ok, detail = '') => { console.log(`${ok ? 'OK' : 'NG'}: ${name}${detail === '' ? '' : ` — ${detail}`}`); if (!ok) failed++; };
+const masu = { id: 'もちまる', baseId: 'Mocchi', name: 'もちまる', bondXp: 200, colors: [], levelCap: 30, rebirthCount: 0, distAptPoints: 0, distApt: ['C', 'C', 'C', 'C'], statPoints: { hp: 0, atk: 0, def: 0, guts: 0 }, uniqueSkillLevels: { own: 0 }, inheritedUniques: [], reincarnateCount: 0 };
+// 比べる保存。遊んだ結果が残る物だけ(端末の番号・時刻・助手のくじは毎回変わるので入れない)
+const KEEP = /^mh_(gold|breeder_xp|breeder_points|masu_mons|owned_items|missions|unlocked|monster_roster|expedition|dex|xp_|soul)|hs_|hiscore|high_?score|record|highlight|history|clear|rank|stats|wave|run_/i, DROP = /sent|sync|seen|log/i;
+
+(async () => {
+  const browser = await chromium.launch(fs.existsSync('/opt/pw-browsers/chromium') ? { executablePath: '/opt/pw-browsers/chromium' } : {});
+  const errors = [];
+  const boot = async () => {
+    const context = await browser.newContext({ viewport: { width: W, height: H }, deviceScaleFactor: SHOT ? 2 : 1, isMobile: true, hasTouch: true, serviceWorkers: 'block' });
+    await context.route(/supabase\.co/, (r) => r.abort());
+    await context.route(/\/(game\/|game-system\.compiled)[^/]*\.js/, async (route) => {
+      const res = await route.fetch(); const body = await res.text();
+      await route.fulfill({ response: res, body: body.replace(/const claimGiftIds\s*=\s*async/, (m) => `window.__APP=(code)=>eval(code);${m}`) });
+    });
+    await context.addInitScript((m) => {
+      const put = (k, v) => localStorage.setItem(k, JSON.stringify(v));
+      for (const k of ['mh_intro_done', 'mh_onboarded', 'mh_tutorial_seen_v1', 'mh_battle_tutorial_seen_v1', 'mh_battle_tutorial_guide_shown_v1', 'mh_assistant_unlock_seen_v1', 'mh_update_notice_seen_v1', 'mh_rhythm_tutorial_seen_v1', 'mh_kiki_intro_seen_v1', 'mh_masu_migrated']) put(k, true);
+      put('mh_breeder_name', 'テスト'); put('mh_breeder_icon', '🐣'); put('mh_assistant_selected_v1', 'mua'); put('mh_gold', 5000); put('mh_masu_mons', [m]);
+    }, masu);
+    await context.addInitScript(quietBootSeed());
+    const page = await context.newPage(); page.on('pageerror', (e) => errors.push(e.message));
+    await page.goto(URL, { waitUntil: 'load', timeout: 60000 });
+    await page.getByRole('button', { name: 'TAP TO START' }).click({ timeout: 60000, force: true });
+    await waitTitle(page, { timeout: 40000 }); await passTitle(page, { by: 'pointerdown' });
+    await page.waitForFunction(() => window.__APP && window.__APP('dataLoaded') && window.__APP('gameState') === 'HOME', null, { timeout: 40000 });
+    await page.waitForTimeout(600);
+    const app = (code) => page.evaluate((c) => { const v = window.__APP(c); return v === undefined || typeof v === 'function' ? null : JSON.parse(JSON.stringify(v)); }, code);
+    const gs = () => app('gameState'), until = (name, ms = 15000) => page.waitForFunction((n) => window.__APP('gameState') === n, name, { timeout: ms });
+    const click = (re, last = false) => page.evaluate(([s, l]) => { const rx = new RegExp(s), all = [...document.querySelectorAll('button')].filter((b) => b.offsetParent && !b.disabled && rx.test((b.innerText || '').replace(/\s+/g, ' ').trim())); const b = l ? all.pop() : all[0]; if (!b) return false; b.click(); return true; }, [re, last]);
+    const shot = async (name) => { if (!SHOT) return; fs.mkdirSync(SHOT, { recursive: true }); await page.waitForTimeout(1500); await page.screenshot({ path: path.join(SHOT, `${name}-${W}x${H}.png`) }); };
+    await app("(setLoginBonusPopup(null),setDailyMasuAdvice(null),setShowRaidXmasIntro&&0)").catch(() => {});
+    await app("setGameState('BATTLE_SYSTEM_SELECT')"); await page.waitForTimeout(700);
+    await page.locator('[data-battle-system="systemClassic"]').dispatchEvent('click'); await page.waitForTimeout(700);
+    await page.locator('article').filter({ hasText: 'チャレンジモード' }).first().getByRole('button', { name: '難易度を選ぶ' }).dispatchEvent('click'); await page.waitForTimeout(700);
+    await page.locator('.snap-mandatory > article').filter({ hasText: 'Beginner' }).first().getByRole('button', { name: 'この難易度で挑戦' }).dispatchEvent('click');
+    await until('PICK_HERO'); await page.waitForTimeout(500);
+    await page.locator('button').filter({ hasText: /モッチー|もちまる/ }).first().dispatchEvent('click'); await page.waitForTimeout(500);
+    await page.locator('button').filter({ hasText: /^勇者モンに選ぶ$/ }).first().dispatchEvent('click'); await until('PICK_SLOT'); await page.waitForTimeout(500);
+    await click('^近距離'); await until('PICK_TEACHING'); await page.waitForTimeout(2500);
+    return { page, app, gs, until, click, shot };
+  };
+  const pickTeaching = async (t) => { await t.page.evaluate(() => [...document.querySelectorAll('[data-screen="teaching"] button')].find((b) => /ニコラオの力/.test(b.innerText)).click()); await t.page.waitForTimeout(400); await t.click('^(習得する|強化する)'); };
+  // WAVE 1 を1撃で倒して、トレーニングの画面まで
+  const clearWave = async (t) => {
+    await t.until('BATTLE'); await t.page.waitForTimeout(2800); await t.app('setEnemy((e)=>({...e,hp:1}))');
+    for (let i = 0; i < 6 && await t.gs() === 'BATTLE'; i++) {
+      await t.page.evaluate(() => {
+        const c = [...document.querySelectorAll('[data-hand-card]')].filter((x) => x.getAttribute('data-card-usable') !== 'false').find((x) => /攻撃/.test(x.innerText || '')); window.__picked = !!c; if (!c) return;
+        const r = c.getBoundingClientRect(), p = { bubbles: true, cancelable: true, clientX: r.left + r.width / 2, clientY: r.top + r.height / 2, pointerId: 1, pointerType: 'touch', isPrimary: true };
+        c.dispatchEvent(new PointerEvent('pointerdown', p)); setTimeout(() => window.dispatchEvent(new PointerEvent('pointerup', p)), 200);
+      });
+      await t.page.waitForTimeout(550); await t.page.evaluate(() => { const e = document.querySelector('[data-slot-index="1"]'); if (e && window.__picked) e.click(); }); await t.page.waitForTimeout(250);
+      await t.page.evaluate(() => { const b = document.querySelector('[data-battle-action]'); if (b && !b.disabled) b.click(); }); await t.page.waitForTimeout(3000);
+      if (await t.click('^次へ進む')) await t.page.waitForTimeout(900);
+    }
+    for (let i = 0; i < 20 && await t.gs() !== 'REWARD_PICK'; i++) { await t.click('^次へ進む'); await t.page.waitForTimeout(500); }
+    await t.page.waitForTimeout(1500);
+  };
+  // トレーニングから次の戦いまで(あいだの画面は、いちばん上の物を選ぶ)
+  const toBattle = async (t) => {
+    for (let i = 0; i < 40 && await t.gs() !== 'BATTLE'; i++) {
+      const g = await t.gs();
+      if (g === 'REWARD_PICK') { await t.click('^走り込み'); await t.page.waitForTimeout(300); await t.click('^走り込み'); await t.page.waitForTimeout(300); await t.click('^決定する$'); }
+      else if (g === 'PICK_ALLY') { await t.page.locator('button').filter({ hasText: 'スエゾー' }).first().dispatchEvent('click').catch(() => {}); await t.page.waitForTimeout(500); await t.click('供モンに選ぶ|仲間に'); }
+      else if (g === 'PICK_SLOT') await t.click('^(零|中|遠)距離');
+      else if (g === 'PICK_TEACHING') await pickTeaching(t);
+      else await t.click('^(次へ|決定|習得|強化する|あとで|とばす|スキップ)');
+      await t.page.waitForTimeout(800);
+    }
+    await t.until('BATTLE'); await t.page.waitForTimeout(2500);
+  };
+  const quit = async (t, button, name) => {
+    const g = await t.gs(); await t.app('setScore(1234)'); await t.page.waitForTimeout(200); // 点は与えたダメージで揺れるので、そろえてから比べる
+    if (name) await t.shot(name);
+    await t.page.locator(button).tap(); await t.page.waitForTimeout(400); if (name) await t.shot(`${name}-メニュー`);
+    await t.page.locator('[data-battle-quit]').tap(); await t.page.waitForTimeout(500);
+    if (name) {
+      await t.shot(`${name}-確認`);
+      const asked = await t.app('showQuitConfirm') === true && await t.app('gaveUp') !== true; await t.click('^戦いを続ける$'); await t.page.waitForTimeout(400);
+      check(`① ${name}: 押しただけでは終わらず、「戦いを続ける」で戻る`, asked && await t.gs() === g && await t.app('showQuitConfirm') === false && await t.app('gaveUp') !== true);
+      await t.page.locator(button).tap(); await t.page.waitForTimeout(400); await t.page.locator('[data-battle-quit]').tap(); await t.page.waitForTimeout(500);
+    }
+    await t.click('^降参する$'); await t.page.waitForFunction(() => window.__APP('gaveUp') === true && window.__APP('resultProcessing') === false, null, { timeout: 20000 }); await t.page.waitForTimeout(1200);
+    const sum = await t.app('finalRewardSummary'), store = await t.page.evaluate(([a, b]) => { const keep = new RegExp(a, 'i'), drop = new RegExp(b, 'i'), o = {}; for (const k of Object.keys(localStorage).sort()) if (keep.test(k) && !drop.test(k)) o[k] = localStorage.getItem(k); return o; }, [KEEP.source, DROP.source]);
+    return { wave: await t.app('runEndWaveRef.current'), turns: await t.app('runPlayedTurnsRef.current'), breeder: sum.breederXpGain, gold: (sum.goldAfter || 0) - (sum.goldBefore || 0), bond: sum.heroBondGain, allies: sum.allyBondGains, store };
+  };
+  const same = (label, a, b) => {
+    for (const k of ['wave', 'turns', 'breeder', 'gold', 'bond', 'allies']) check(`${label}: ${{ wave: '着いた WAVE', turns: 'ターン', breeder: 'ブリーダー経験値', gold: 'ダイヤ', bond: '勇者モンの絆', allies: '供モンの絆' }[k]}が同じ`, JSON.stringify(a[k]) === JSON.stringify(b[k]), `${JSON.stringify(a[k])} / ${JSON.stringify(b[k])}`.slice(0, 200));
+    const keys = [...new Set([...Object.keys(a.store), ...Object.keys(b.store)])], diff = keys.filter((k) => a.store[k] !== b.store[k]);
+    check(`${label}: 端末に残った保存が同じ(${keys.join('・')})`, ['mh_gold', 'mh_breeder_xp', 'mh_missions'].every((k) => label.includes('③') || keys.includes(k)) && diff.length === 0, diff.map((k) => `${k}: ${String(a.store[k]).slice(0, 160)} / ${String(b.store[k]).slice(0, 160)}`).join(' ‖ '));
+  };
+  try {
+    const [r1, r2, s1, s2] = await Promise.all([
+      (async () => { const t = await boot(); await pickTeaching(t); await clearWave(t); return quit(t, '[data-run-menu-button]', 'トレーニング'); })(),
+      (async () => { const t = await boot(); await pickTeaching(t); await clearWave(t); await toBattle(t); return quit(t, '[data-battle-menu-button]'); })(),
+      (async () => { const t = await boot(); return quit(t, '[data-run-menu-button]', 'アシストカード'); })(),
+      (async () => { const t = await boot(); await pickTeaching(t); await t.until('BATTLE'); await t.page.waitForTimeout(2500); return quit(t, '[data-battle-menu-button]', '戦い'); })(),
+    ]);
+    same('② WAVE 1 を倒した後', r1, r2); same('③ 戦う前', s1, s2);
+  } catch (e) { check('最後まで進める', false, String(e.message).slice(0, 400)); }
+  check('画面のエラーが無い', errors.length === 0, errors.slice(0, 2).join(' / '));
+  await browser.close();
+  console.log(failed ? `\n${failed}件NG` : '\nすべてOK');
+  process.exit(failed ? 1 : 0);
+})();
