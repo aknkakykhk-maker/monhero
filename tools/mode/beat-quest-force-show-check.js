@@ -32,7 +32,7 @@ let ng = 0; const ok = (n, v, more = '') => { if (!v) ng++; console.log(`${v ? '
       window.__mhBeatQuestFull = false; window.__se = 0; const was = Audio_.fgPlaySeFile; Audio_.fgPlaySeFile = (s, o) => { if (/levelup-s\.mp3/.test(s)) window.__se++; return was(s, o); };
       const members = ['Mocchi', 'Tiger', 'Suezo'].map((sp) => ({ sp, exp: 700 })), k = members.map(beatQuestMemberKey);
       const arms = beatQuestNormalizeArms({ items: ['bell', 'axe', 'greatsword'].map((form, i) => ({ uid: `n${i}`, form, rarity: 'N', tier: 1, plus: 2, dup: 0 })) });
-      await BEAT_QUEST_STORE.update((s) => ({ party: { ...s.party, members }, mats: { ...s.mats, shard: 99 }, arms, armWield: { [k[0]]: ['n0', null, null, null], [k[1]]: ['n1', null, null, null] }, armOk: true, farm: { ...s.farm, perks: Object.fromEntries(k.map((x) => [x, { 5: 'sub_stage' }])) } })); // アビリティは選び終えた形(残っていると、地図には「装備に空きがあります」より先に「アビリティを選ぶ」が出る)
+      await BEAT_QUEST_STORE.update((s) => ({ party: { ...s.party, members }, mats: { ...s.mats, shard: 99 }, arms, armWield: { [k[0]]: ['n0', null, null, null], [k[1]]: ['n1', null, null, null] }, armOk: true, farm: { ...s.farm, perks: Object.fromEntries(k.map((x) => [x, { 5: 'sub_stage', 10: 'own' }])) } })); // アビリティは選び終えた形(残っていると、地図には「装備に空きがあります」より先に「アビリティを選ぶ」が出る)
     });
     await cl('[data-beat-quest-story-open]'); await page.waitForSelector('[data-beat-quest-road]', { timeout: 9000 }); await wait(800);
     const chip = await page.evaluate(() => Number((document.querySelector('[data-beat-quest-force] dd') || {}).textContent?.replace(/\D/g, '')));
