@@ -63,6 +63,8 @@ const pageKit = () => {
     return { open: true, tag: [...root.attributes].filter((a) => /^data-/.test(a.name)).map((a) => a.name).slice(0, 3).join(' '), says: root.querySelectorAll('.mh-gd-say').length, box: box ? skinOf(box) : 'なし', boxBg: box ? `${getComputedStyle(box).backgroundColor}` : '',
       btns: bs.map((e) => ({ t: label(e), k: skinOf(e), bg: getComputedStyle(e).backgroundColor, h: Math.round(e.getBoundingClientRect().height) })), rows: rowsOf(bs) };
   };
+  // 遠征の札(ホームに浮く帯)が、窓の上に見えているか。札の真ん中を指して札に当たれば、上に乗っている
+  window.__chipOver = () => { const c = document.querySelector('[data-expedition-chip]'); if (!c || !vis(c)) return false; const r = c.getBoundingClientRect(), t = document.elementFromPoint((r.left + r.right) / 2, (r.top + r.bottom) / 2); return !!t && c.contains(t); };
   window.__rowsAll = () => rowsOf([...document.querySelectorAll('button')].filter(vis));
 };
 // 配る時だけ、useState に名札を付ける
@@ -100,7 +102,7 @@ async function openScene(s, sc, shot = '') {
         if (sc.set) await page.evaluate((o) => { for (const [k, v] of Object.entries(o)) { if (!window.__S[k]) throw new Error(`状態が無い: ${k}`); window.__S[k][1](() => v); } }, sc.set);
         if (sc.run) await page.evaluate(sc.run);
         await page.waitForTimeout(sc.wait || 900);
-        r = await page.evaluate((q) => window.__look(window.__before, q), sc.sel || '');
+        r = await page.evaluate((q) => ({ ...window.__look(window.__before, q), chip: window.__chipOver() }), sc.sel || '');
         if (shot) await page.screenshot({ path: shot, type: 'jpeg', quality: 84 });
         await page.evaluate((o) => { for (const k of Object.keys(o || {})) window.__S[k][1](() => (typeof o[k] === 'boolean' ? !o[k] : null)); window.__clear(); }, sc.set || null);
         if (sc.after) await sc.after(s);
@@ -125,7 +127,7 @@ if (require.main === module) (async () => {
       const { r, err } = await openScene(s, sc, path.join(OUT, `${sc.id}-${z}.jpg`));
       const flat = (r.btns || []).filter((b) => b.k === 'flat');
       all.push({ id: sc.id, name: sc.name, size: z, ...r, err, errs: s.errs.slice(0, 2) });
-      console.log(`${z} ${sc.id}: ${err ? `失敗 ${err}` : !r.open ? '開かない' : `箱=${r.box} 平ら=${flat.length}/${r.btns.length}${flat.length ? `(${flat.map((b) => b.t).slice(0, 4).join('・')})` : ''}`}${(r.rows || []).length ? ` ずれ=${r.rows.slice(0, 2).map((d) => `${d.a}${d.ha}|${d.b}${d.hb} 上${d.top}下${d.bottom}字${d.text}`).join(' / ')}` : ''}${s.errs.length ? ` エラー:${s.errs[0].slice(0, 90)}` : ''}`);
+      console.log(`${z} ${sc.id}: ${err ? `失敗 ${err}` : !r.open ? '開かない' : `箱=${r.box} 平ら=${flat.length}/${r.btns.length}${flat.length ? `(${flat.map((b) => b.t).slice(0, 4).join('・')})` : ''}`}${(r.rows || []).length ? ` ずれ=${r.rows.slice(0, 2).map((d) => `${d.a}${d.ha}|${d.b}${d.hb} 上${d.top}下${d.bottom}字${d.text}`).join(' / ')}` : ''}${r.open && r.chip ? ' 遠征の札が窓の上に乗っている' : ''}${s.errs.length ? ` エラー:${s.errs[0].slice(0, 90)}` : ''}`);
       const blank = await page.evaluate(() => !document.querySelector('.mh-app') || !document.body.innerText.trim()).catch(() => true);
       if (blank) { await page.reload(); await s.boot(); await s.dismissOverlays(10); }
     }
