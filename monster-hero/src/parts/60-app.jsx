@@ -2752,6 +2752,8 @@ function MonsterHeroGame() {
   const giftClaimingRef = useRef(false);
   const [pendingItemUse, setPendingItemUse] = useState(null); // アイテム欄で「使う」を押した後、対象のマスモンを選ぶ画面用(itemId)
   const [xpTicketUse, setXpTicketUse] = useState(null); // 絆経験値チケットをまとめて使う画面用 {itemId, masuId, count}
+  const xpTicketGuard = useCountGuard(); // その枚数の欄が空・0 のあいだは使わせない(41-screen-ui.jsx)。画面を開くたびに白紙へ戻す
+  useEffect(() => { xpTicketGuard.onShort(false); }, [xpTicketUse?.itemId, xpTicketUse?.masuId]);
   const [detailTrainingMasuId, setDetailTrainingMasuId] = useState(null); // 詳細から対象を引き継いで使うトレーニングチケット選択
   const [dyeTargetMasuId, setDyeTargetMasuId] = useState(null); // 染色もどき: 対象に選んだマスモンid(色選択モーダル表示のトリガー)
   const [dyePreviewColors, setDyePreviewColors] = useState([]); // 染色もどき: 確定前にプレビュー中の部位別色id配列(染色①②③)
@@ -12291,6 +12293,7 @@ function MonsterHeroGame() {
     donationProcessingRef.current = true;
     setDonationProcessing(true);
     setDonationError('');
+    let stored = false; // 保存まで済んだか(済んだ後の処理が止まっても「変わっていません」と出さない)
     try {
       // state更新前の連打でも同じ個体を再利用できないよう、同期参照からIDで再取得する。
       const result = buildMasuDonations({
@@ -12309,13 +12312,15 @@ function MonsterHeroGame() {
         { key:'mh_monster_roster', before:monsterRosterIds, next:result.nextRoster },
       ], storeGet, storeSet);
       if (!saved) throw new Error('donation save failed');
+      stored = true;
+      // 保存できたら、先に画面の数をそろえる(このあとの処理が止まっても、画面が寄付の前のままにならないように)
       masuMonsRef.current = result.nextMasuMons;
       ownedItemsRef.current=nextItems; setOwnedItems(nextItems);
-      await saveMissionProgress('donation', result.donated.length);
       setMasuMons(result.nextMasuMons);
       setGold(result.nextGold);
       setMonsterRosterIds(result.nextRoster);
       setDraftMonsterRoster(result.nextDraftRoster);
+      await saveMissionProgress('donation', result.donated.length);
       let repairedRosters = monsterPartySets.rosters.map(roster=>[...roster]);
       let remaining = [...masuMonsRef.current, ...result.donated];
       result.donated.forEach(donated=>{
@@ -12336,7 +12341,8 @@ function MonsterHeroGame() {
       setDonationAnimation(null);
       setDonationResult({ count:result.donated.length, name:result.donated[0]?.name, diamonds: result.diamonds, psyche:result.psyche, gold: result.nextGold });
     } catch (error) {
-      setDonationError('寄付を保存できませんでした。マスモンもダイヤも変わっていません。もう1度お試しください。');
+      if (stored) { setDonationSelectedIds([]); setDonationConfirmOpen(false); setDonationAnimation(null); }
+      setDonationError(stored ? '寄付は済んでいます。結果の表示だけ出せませんでした。' : '寄付を保存できませんでした。マスモンもダイヤも変わっていません。もう1度お試しください。');
     } finally {
       donationProcessingRef.current = false;
       setDonationProcessing(false);
@@ -25783,7 +25789,8 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
           const maxUse = Math.min(have, bondXpTicketsToCap(masu, item.bondXp));
           const atCap = !usedResult && maxUse <= 0 && have > 0;
           const count = Math.max(1, Math.min(xpTicketUse.count||1, Math.max(1, maxUse)));
-          const gain = (item.bondXp||0) * count;
+          const quotedCount = !usedResult && xpTicketGuard.short ? 0 : count; // 見積もりに出す枚数。欄が空・0 のあいだは0枚
+          const gain = (item.bondXp||0) * quotedCount;
           const preview = usedResult || applyBondXpGain(masu, gain);
           const before = preview.before;
           const after = preview.after;
@@ -25805,12 +25812,12 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
 
                   <div className="bg-black/30 rounded-xl p-3 border border-white/5">
                     {!usedResult&&<div className="flex items-center justify-between">
-                      <span className="text-[11px] font-black text-slate-300">使う枚数</span>
+                      <span data-xp-ticket-count-label role={xpTicketGuard.note?'alert':undefined} className={`text-[11px] font-black ${xpTicketGuard.note?'text-red-300':'text-slate-300'}`}>{xpTicketGuard.note?'1枚以上を入れてください':'使う枚数'}</span>
                       <span className="text-[10px] font-mono font-black text-teal-300">所持 {have.toLocaleString()}枚</span>
                     </div>}
                     {/* 数の選び方はマーケットと同じ QuantityStepper(2026-10-01 にそろえた。以前は ± とスライダーと「最大」) */}
                     {usedResult?<div className="text-center text-sm font-black text-teal-300">{xpTicketUse.usedCount}枚 使用しました</div>:
-                    <QuantityStepper value={count} max={maxUse} unit="枚" onChange={setCount}/>}
+                    <QuantityStepper value={count} max={maxUse} unit="枚" onShort={xpTicketGuard.onShort} onChange={setCount}/>}
                   </div>
 
                   <div className="mt-3 bg-black/30 rounded-xl p-3 border border-white/5">
@@ -25831,7 +25838,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
                 </div>
               </div>
               <div className={`${SCREEN_FOOTER_CLASS} grid grid-cols-1 gap-2`}>
-                {!usedResult&&<button onClick={async()=>{ const result=await useBondXpTickets(item.id, masu.id, count); if(result){void saveMissionProgress('itemUse',result.usedCount);setXpTicketUse({itemId:item.id,masuId:masu.id,count:result.usedCount,usedCount:result.usedCount,result});} }} disabled={maxUse<=0} className="mh-button mh-button-primary min-h-[52px] rounded-2xl font-black active:scale-[.98] disabled:opacity-30">{count}枚 使う</button>}
+                {!usedResult&&<button data-xp-ticket-use {...xpTicketGuard.press} onClick={xpTicketGuard.guard(async()=>{ const result=await useBondXpTickets(item.id, masu.id, count); if(result){void saveMissionProgress('itemUse',result.usedCount);setXpTicketUse({itemId:item.id,masuId:masu.id,count:result.usedCount,usedCount:result.usedCount,result});} })} disabled={maxUse<=0} className="mh-button mh-button-primary min-h-[52px] rounded-2xl font-black active:scale-[.98] disabled:opacity-30">{quotedCount}枚 使う</button>}
                 <ModalCloseButton onClick={()=>setXpTicketUse(null)} label={usedResult?'閉じる':'キャンセル'}/>
               </div>
             </div>
