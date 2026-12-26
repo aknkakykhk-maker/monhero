@@ -141,7 +141,7 @@ const beatQuestLapStart = ({ party, equip, boss, no, ch = 1, seed, tier = 2 }) =
   for (const f of plans) if (foes.length < BEAT_QUEST_LAP.minions && !foes.some((x) => x.sp === f.sp)) foes.push(f); // 同じ手下は続けて出さない
   while (foes.length < BEAT_QUEST_LAP.minions) foes.push(plans[foes.length]);
   const all = beatQuestRunPlan({ party, boss, seed }); foes.push(all[all.length - 1]);
-  const battle = beatQuestTurnStart({ party, boss: foes[0], tier, equip, progression: true });
+  const battle = beatQuestTurnStart({ party, boss: foes[0], tier, equip, progression: true, ch });
   battle.run = { lap: true, story: no, ch, step: 0, foes, exp: 0, bossDealt: 0, ended: false, gained: 0, seed: seed >>> 0, drop: [], dropTaken: '', firstClear: false, sum: { down: 0, exp: 0, shared: 0, farmGot: [], farmMats: {}, farmShard: 0, farmTicket: 0 } };
   return battle;
 };

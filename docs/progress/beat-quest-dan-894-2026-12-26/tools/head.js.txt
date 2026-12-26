@@ -1,0 +1,9 @@
+// head.js 出力 幅x高 … : 第1章の全部の敵の技で、敵の番の見出しと予告を撮り、はみ出しを測る
+const T='/home/user/monhero/tools/mode/beat-quest-fx-foe-sheet.js';const fs=require('fs');
+let s=fs.readFileSync(T,'utf8');const S='$SCRATCH/';
+// 元の道具の「撮る所」だけを、見出しの測りに替える
+s=s.replace("path.resolve(__dirname, '..', '..')","'/home/user/monhero'");
+const i=s.indexOf("if (A.includes('--perf'))");
+s=s.slice(0,i)+`{ await page.waitForTimeout(300); const r=await page.evaluate(()=>{const out=[];for(const q of ['.bqv-original-foe-head h3','.bqp-next>div>b','.bqv-next b']){for(const e of document.querySelectorAll(q)){if(!e.offsetParent)continue;const b=e.getBoundingClientRect();let over=0;const p=e.parentElement.getBoundingClientRect();over=Math.max(0,e.scrollWidth-e.clientWidth);const rg=document.createRange();rg.selectNodeContents(e);const R=[...rg.getClientRects()].reduce((a,x)=>[Math.min(a[0],x.left),Math.max(a[1],x.right),Math.min(a[2],x.top),Math.max(a[3],x.bottom)],[1e9,0,1e9,0]);out.push([q.slice(1,9),e.innerText.replace(/\\n/g,'/'),'右'+Math.round(R[1]),'枠'+Math.round(p.right),'高'+Math.round(R[3]-R[2]),over?'★は'+over:'',R[1]>innerWidth||R[1]>p.right+1?'★右':'' ,R[2]<0?'★上':'',getComputedStyle(e).fontSize].join(' '));}}return out;});console.log(ep,name,JSON.stringify(r)); await page.screenshot({path:path.join(OUT,W+'x'+H+'-'+ep+'-'+name+'.jpg'),type:'jpeg',quality:85}); rows.push({title:name,cell:[]}); continue; }
+      `+s.slice(i);
+fs.writeFileSync(S+'head-run.js',s);
