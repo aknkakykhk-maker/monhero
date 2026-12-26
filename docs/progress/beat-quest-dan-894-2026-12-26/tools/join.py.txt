@@ -1,0 +1,10 @@
+import subprocess,json
+from PIL import Image,ImageDraw,ImageFont
+S='$SCRATCH/v/';F=ImageFont.truetype('/usr/share/fonts/truetype/wqy/wqy-zenhei.ttc',26)
+L=[('a1','味方のランク1「もんた」… EXPERT 並み'),('a2','味方のランク2「ぺろりん」… MASTER 並み'),('a3','味方のランク3「ガッチャー」… HELL 並み(第1章の味方はここまで)'),('f1','敵のランク1「乱れ太鼓」… EXPERT 並み'),('f2','敵のランク2「ばち回し」… MASTER 並み'),('f3','敵のランク3「轟天・大太鼓」… HELL 並み(第7話からの決め技)')]
+inp=[];fl=[]
+for i,(n,t) in enumerate(L):
+    m=Image.new('RGB',(844,40),'#111');ImageDraw.Draw(m).text((10,5),t,font=F,fill='#ffd76a');m.save(S+n+'.png');inp+=['-i',S+n+'.mp4','-loop','1','-t','30','-i',S+n+'.png']
+    fl.append(f'[{2*i}:v]trim=start=2.2,setpts=PTS-STARTPTS,pad=844:430:0:40[p{i}];[p{i}][{2*i+1}:v]overlay=0:0:shortest=1,setsar=1,fps=30[v{i}];[{2*i}:a]atrim=start=2.2,asetpts=PTS-STARTPTS[a{i}]')
+fl.append(''.join(f'[v{i}][a{i}]' for i in range(6))+'concat=n=6:v=1:a=1[v][a]')
+subprocess.run(['ffmpeg','-y','-loglevel','error',*inp,'-filter_complex',';'.join(fl),'-map','[v]','-map','[a]','-c:v','libx264','-crf','23','-pix_fmt','yuv420p','-c:a','aac','-b:a','160k','-movflags','+faststart','/home/user/monhero/docs/progress/beat-quest-dan-894-2026-12-26/6-rank-fumen.mp4'],check=True)

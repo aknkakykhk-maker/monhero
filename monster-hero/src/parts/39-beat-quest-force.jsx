@@ -1,0 +1,47 @@
+// ==================== ビートクエストの総合力(社長 r1223-895) ====================
+// 1体の強さを1つの数字にした物。モンヒロバトルの総合力とは別の数字。保存しない(毎回、戦いの計算から出す)
+//   総合力 = √(攻めの強さ × 耐える強さ) × 素早さ × 武器
+//   攻め・耐える・素早さは、戦いの式(BEAT_QUEST_FORMULA)で使う攻撃・防御・ライフ・素早さから。Lv・防具・刻印の分は、その数字にもう入っているので足さない
+//   武器は、能力の数字に出ない分(技が増える・技の威力が伸びる・回復する)だけを、下の表で足す
+// 表の数は、同じ隊で1つずつ変えて「どれだけ強い敵に勝てるか」を測って決めた(docs/progress/beat-quest-dan-894-2026-12-26/README.md)
+const BEAT_QUEST_FORCE = Object.freeze({
+  bare: 0.83, each: 0.17, grow: 0.335, // 武器の倍率 = bare + 武器1本ごとに(each + grow × 威力の伸び)。1本・伸びなしで 1
+  form: Object.freeze({ bell: 0.5, flute: 0.3 }), // 最大ライフの割合で回復する武器の上乗せ。1体が2本持っても1回だけ
+  spd: 0.1, spdRef: 50,
+});
+// m … 戦いの隊員(beatQuestTurnStart の members の1つ)
+const beatQuestForceOf = (m) => {
+  if (!m) return 0;
+  const F = BEAT_QUEST_FORMULA, W = BEAT_QUEST_FORCE, n = (v, d = 0) => (Number.isFinite(Number(v)) ? Number(v) : d), atk = Math.max(n(m.pow), n(m.wise));
+  const hit = F.atkBase + atk * F.atkStat, life = n(m.hpMax) * (F.defRef + n(m.tough) * F.defTough + atk * F.defSame) / F.defRef;
+  const arms = Object.values(m.wt || {}).filter((t) => t && beatQuestArmRoleOf(t.form)), kinds = new Set(arms.map((t) => t.form));
+  const arm = W.bare + arms.reduce((x, t) => x + W.each + W.grow * Math.max(0, n(t.power) / beatQuestArmRoleOf(t.form).power - 1), 0) + Object.keys(W.form).reduce((x, k) => x + (kinds.has(k) ? W.form[k] : 0), 0);
+  return Math.round(Math.sqrt(Math.max(0, hit * life)) * (Math.max(1, n(m.speed, W.spdRef)) / W.spdRef) ** W.spd * arm);
+};
+const beatQuestForceSum = (members) => (Array.isArray(members) ? members : []).reduce((x, m) => x + beatQuestForceOf(m), 0);
+// 今の隊が、戦いに出た時の隊員(総合力を出すためだけに作る。戦いは始めない)
+const beatQuestForceTeam = (party, equip) => beatQuestTurnStart({ party, boss: beatQuestStoryBossOf(1), tier: 2, equip, progression: true }).members;
+// 推奨の総合力: 推奨 Lv の、体験版の3体が、その話までにもらう武器だけを持った隊(防具なし)。ボスの強さを決めた時と同じ隊(tools/mode/beat-quest-arm-balance.js)なので、手で1つずつ書かずに済む
+//   lv … 推奨 Lv(物語は話の番号・修行は選んだ Lv)/ size … 戦いに出る数(第1話は1体・第2話は2体)
+const beatQuestForceNeed = (() => {
+  const cache = new Map(), PLUS = [0, 0, 1, 2, 2, 3, 3, 4, 4, 5];
+  return (lv, size = 3) => {
+    const no = Math.max(1, Math.round(Number(lv)) || 1), n = Math.max(1, Math.min(3, size)), key = `${no}|${n}`;
+    if (!cache.has(key)) {
+      let exp = 0; for (let l = 1; l < no; l++) exp += beatQuestExpToNext(l);
+      const members = BEAT_QUEST_TRIAL_TEAM.slice(0, n).map((sp) => ({ sp, exp })), slots = beatQuestArmSlotsAt(no), forms = [];
+      for (let k = Math.min(10, no); k >= 1; k--) forms.push(...beatQuestArmGiftsOf(k, 'before').map(([f]) => f), ...(k < no ? beatQuestArmGiftsOf(k, 'after').map(([f]) => f) : []));
+      const use = forms.slice(0, n * slots), plus = no <= 10 ? PLUS[no - 1] : Math.min(10, 5 + Math.floor((no - 10) / 2));
+      const arms = beatQuestNormalizeArms({ items: use.map((form, i) => ({ uid: `n${i}`, form, rarity: 'N', tier: 1, plus, dup: 0 })) }), armWield = {};
+      members.forEach((m, i) => { armWield[beatQuestMemberKey(m)] = Array.from({ length: BEAT_QUEST_ARM_SLOTS }, (_, s) => (use[i + s * n] ? `n${i + s * n}` : null)); });
+      cache.set(key, beatQuestForceSum(beatQuestForceTeam({ members, bank: {}, techs: {} }, { gear: { items: [] }, loadout: {}, arms, armWield, armSlots: slots })));
+    }
+    return cache.get(key);
+  };
+})();
+// 戦いから、物語・修行の段の決め手 { ratio: 隊の総合力 ÷ 推奨, ch: 章, no: 話 } を出す。物語・修行でなければ null
+const beatQuestDanStory = (b) => {
+  const run = b && b.run; if (!run || !(run.story || run.train)) return null;
+  const members = Array.isArray(b.members) ? b.members : [], need = beatQuestForceNeed(Number(run.trainLv) || Number(run.story) || 1, members.length);
+  return { ratio: need > 0 && members.length ? beatQuestForceSum(members) / need : 1, ch: Number(run.ch) || 1, no: Number(run.story) || Number(run.trainLv) || 0 };
+};

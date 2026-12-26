@@ -34,7 +34,7 @@ const BEAT_QUEST_ARM_ROLES = Object.freeze({
   hammer: Object.freeze({ power: 22, rank: 2, guts: 24, stagger: 0.6, say: '敵の次の技を −60%' }),
   katana: Object.freeze({ power: 28, rank: 3, guts: 40, spendBuff: 0.4, say: '自分の強化を使い切る・1つ +40%' }),
   chakram: Object.freeze({ power: 22, rank: 2, guts: 20, longWeak: 1, say: '敵の弱体を1ラウンド延ばす' }),
-  greatsword: Object.freeze({ power: 54, rank: 4, guts: 60, vsDefDown: 0.5, say: '敵が防御ダウン中なら +50%' }),
+  greatsword: Object.freeze({ power: 30, rank: 3, guts: 42, vsDefDown: 0.5, say: '敵が防御ダウン中なら +50%' }),
   tome: Object.freeze({ power: 14, rank: 1, guts: 16, wall: 0.7, say: '味方全員が次に受ける攻撃を −70%' }),
   scythe: Object.freeze({ power: 27, rank: 3, guts: 34, spendWeak: 0.5, drain: 0.25, say: '敵の弱体を使い切る・1つ +50%' }),
 });

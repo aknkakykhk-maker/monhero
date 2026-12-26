@@ -88,9 +88,10 @@ const CHANGELOG = [
     ],
   },
   {
-    date: "2026-12-26 03:18", type:'fix', group:'assistant', minor:true, title:'ききのツインテールの、ちぎれた毛先を直しました', status:'new',
+    date: "2026-12-26 03:18", seenAliases:['fix-zbwrm5'], type:'fix', group:'assistant', minor:true, title:'ききときゅうこの絵の、欠けやちぎれを直しました', status:'new',
     items:[
       'ききのツインテールの絵で、髪の毛先がちぎれて見えていたのを直しました。',
+      'きゅうこのふだんの服の絵で、袖やフリルの欠け・髪の毛先のちぎれ・ふちの白い点が見えていたのを、全部の表情で直しました。',
     ],
   },
   {
