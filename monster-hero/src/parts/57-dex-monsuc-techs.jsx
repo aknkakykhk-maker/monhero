@@ -213,7 +213,8 @@ function DexMonsucTechsBody({ mon, colors, techs, seen }) {
       {/* 舞台が出ている時だけ。技が出ている間は消して、飛び上がる子や大きい技に重ねない */}
       {live === true && foeMon && <ChipButton className={`dxm-foe${tiny ? ' tiny' : ''}${now.e.ev === 'tech' ? ' hush' : ''}`} data-dex-foe-open aria-haspopup="dialog" aria-label={`相手と会場を選ぶ(いまは${foeMon.name})`} icon={tiny ? null : dexMonsucFace(foeMon)} onClick={() => { Audio_.se.tap(); setFoeOpen(true); }}>相手・会場</ChipButton>}
       {foeOpen && <DexMonsucSetSheet list={foes} foe={foe} venue={venue} onFoe={pickFoe} onVenue={pickVenue} onClose={() => { Audio_.se.tap(); setFoeOpen(false); }}/>}
-      {live !== true && live !== 'swap' && <div className="dxm-still">{mon.imgUrl ? dexMonsterArtImage(mon, mon.name, false, colors, null, false) : <DexMonsterArt mon={mon} alt={mon.name}/>}</div>}
+      {/* 動きを減らす設定や読み込み中の止め絵は、上下8%ずつ空けて低い舞台にも全身を収める */}
+      {live !== true && live !== 'swap' && <div className="dxm-still" style={{maxWidth:size[1] ? size[1] * 0.84 : undefined}}>{mon.imgUrl ? dexMonsterArtImage(mon, mon.name, false, colors, null, false) : <DexMonsterArt mon={mon} alt={mon.name}/>}</div>}
     </div>
     <div className="dxm-line" role="group" aria-label="間合い">
       {DEX_MONSUC_DIST.map(([n, c], d) => <button type="button" key={n} data-dex-monsuc-dist={d} aria-pressed={d === dist} disabled={!rows[d].length} style={{ '--dc': c }} onClick={() => goDist(d)}><b>{n}</b><small>{rows[d].length}技</small></button>)}

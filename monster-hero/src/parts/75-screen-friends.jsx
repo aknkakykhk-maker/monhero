@@ -613,7 +613,7 @@ function FriendsScreen({ resolveIconUrl, target = null, requestCount = 0, onBack
                 {sum && (
                   <dl className="grid grid-cols-2 gap-x-3 gap-y-2.5">
                     {stat('プレイ時間', sum.playSeconds != null ? friendsPlaytimeText(sum.playSeconds) : '—', null, 'text-sky-200')}
-                    {stat('遊びはじめ', friendsDayText(sum.startedOn) || '—', sum.startedOn ? 'プレイ時間の記録が始まった日' : null, 'text-sky-200')}
+                    {stat('遊びはじめ', friendsDayText(sum.startedOn) || '—', sum.startedOn ? 'プレイ時間の記録開始日' : null, 'text-sky-200')}
                     {stat('最高絆Lv', sum.bestBond != null ? `Lv.${sum.bestBond}` : '—', monName(sum.bestBondMon), 'text-pink-200')}
                     {stat('最高総合力', sum.bestPower != null ? Number(sum.bestPower).toLocaleString() : '—', monName(sum.bestPowerMon), 'text-amber-200')}
                   </dl>
