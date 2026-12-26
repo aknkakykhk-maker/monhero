@@ -4585,7 +4585,7 @@ const XmasNovelScreen = ({ playerName: playerNameProp = '', onClose, script = nu
                 {typeof XmasNovelFloor === 'function' && xmasNovelFloorOpen(save) && (
                   <button type="button" className="mh-nv-btn wide vol" data-xmas-novel-menu-floor onClick={() => setSheet('floor')}>館の間取り</button>
                 )}
-                <div className="mh-cbk-two grid grid-cols-2 gap-2">
+                <div className="grid grid-cols-2 gap-2">
                   <button type="button" className="mh-nv-btn wide" data-xmas-novel-menu-title onClick={toTitle}>事件簿のタイトルへ</button>
                   <button type="button" className="mh-nv-btn wide" data-xmas-novel-menu-close onClick={close}>事件簿を閉じる</button>
                 </div>
