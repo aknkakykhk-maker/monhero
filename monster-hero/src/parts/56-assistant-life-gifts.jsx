@@ -683,7 +683,7 @@ function AssistantLifeGiftSheet({ give, setGive, life, peerSt, haveOf, nameOf, o
         <div className="flex shrink-0 items-center gap-2">
           <AssistantLifeFaces ids={people} size={32}/>
           <p className="min-w-0 flex-1 text-[13px] min-[380px]:text-[16px] font-black leading-tight text-white" style={{ wordBreak: 'keep-all', overflowWrap: 'anywhere' }} data-assistant-life-give-title>{soloWho ? `${nameOf(soloWho)}に贈る` : pair.length === 2 ? <>{nameOf(pair[0])}と<wbr/>{nameOf(pair[1])}に贈る</> : '2人に贈る'}</p>
-          {lifeOn && <button type="button" data-assistant-life-give-help aria-label="贈り物のきまり" aria-expanded={help} onClick={() => { if (scrollBody.current) scrollBody.current.scrollTop = 0; setHelp(v => !v); }}
+          {lifeOn && <button type="button" data-assistant-life-give-help aria-label="贈り物の決まり" aria-expanded={help} onClick={() => { if (scrollBody.current) scrollBody.current.scrollTop = 0; setHelp(v => !v); }}
             className={`min-h-[44px] min-w-[44px] shrink-0 rounded-full border text-[13px] font-black active:translate-y-0.5 ${help ? 'border-amber-300 bg-amber-400/25 text-white' : 'border-white/25 text-slate-200'}`}>？</button>}
         </div>
         {lifeOn && <div className="my-1 flex shrink-0 flex-wrap items-center gap-1" data-assistant-life-give-lefts>
