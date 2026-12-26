@@ -1609,12 +1609,12 @@ var TITLE_THUMBS = {"xmas":"data:image/jpeg;base64,/9j/2wBDAAwMDAwNDA4PDw4TFRIVE
     .mhb.is-door, .mhb.is-door[data-door-art] { --gap:var(--mh-gap,0px); --cut:.011; --sh:161px; --d:116px; --gy:12px; --room:68px; --sb:max(0px,calc(env(safe-area-inset-bottom,0px) - var(--gap) - 12px)); --iw:min(max(100vw,calc(var(--box) / var(--ar))),calc((var(--box) - var(--room)) / (var(--ar) * (var(--logo) - var(--cut))))); --up:calc(var(--ih) * var(--cut) * -1); --side:min(calc(100vw - var(--iw)),calc(var(--iw) * .09)); bottom:calc(-1 * var(--gap)); }
     .mhb.is-door .bd-slab { bottom:var(--gap); }
     .bd-art::after { height:calc(var(--sh) + var(--sb) + var(--gap) + 40px); }
-    .bd-btn { top:2px; }
+    .bd-btn { top:-4px; }
     .bd-art { background:linear-gradient(90deg,#0a1512b3,#0a151200 24%,#0a151200 76%,#0a1512b3),#0a1512 var(--bd-thumb,none) 50% var(--up)/100vw var(--ih) no-repeat; }
     .bd-art::before { left:0; width:100vw; margin-left:0; background:linear-gradient(90deg,#0a1512b3,#0a151200 24%,#0a151200 76%,#0a1512b3),var(--bd-thumb,none) 0 calc(var(--ih) * (.13 - var(--end)))/100vw var(--ih) no-repeat; }
     .bd-art .mhb-art, .bd-art .mhb-thumb { --m1:linear-gradient(#000 calc(100% * (var(--end) - .1)),#0000 calc(100% * var(--end))); --m2:linear-gradient(90deg,#0000,#000 var(--side),#000 calc(100% - var(--side)),#0000); -webkit-mask-image:var(--m1),var(--m2); -webkit-mask-composite:source-in; mask-image:var(--m1),var(--m2); mask-composite:intersect; }
   }
-  @media(max-aspect-ratio:81/100) and (max-height:700px){ .mhb.is-door, .mhb.is-door[data-door-art] { --sh:147px; --d:100px; --gy:6px; --room:66px; } .bd-btn { top:-8px; } }
+  @media(max-aspect-ratio:81/100) and (max-height:700px){ .mhb.is-door, .mhb.is-door[data-door-art] { --sh:147px; --d:100px; --gy:6px; --room:66px; } .bd-btn { top:-18px; } }
   /* 押したあと: この画面の写し(.bd-opening)が上に残り、下で HOME を組み立てる。動かすのは transform と opacity だけ、最後に真ん中を開く */
   .bd-opening { z-index:99998!important; }
   .bd-opening .bd-seat, .bd-opening .bd-ring, .bd-opening .bd-btn, .bd-opening .bd-start, .bd-opening .bd-ver, .bd-opening .bd-tip, .bd-opening .bd-label, .bd-opening .bd-pct, .bd-opening [data-atsutool-entry] { opacity:0; transition:opacity .3s ease .1s; pointer-events:none; }
