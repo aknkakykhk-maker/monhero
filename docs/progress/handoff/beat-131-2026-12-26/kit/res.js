@@ -1,0 +1,16 @@
+// 第1章の結果の画面(修行の時間切れ・チケット・修行の勝ち・物語の負け)を撮って、ボタンの字のはみ出しを測る: node res.js <出力先> <名> <幅> <高>
+const kit=require('./kit');const[,,O,N,W,H]=process.argv;const j=JSON.stringify;require('fs').mkdirSync(O,{recursive:true});
+const state={mh_beat_quest_starter_v2:j({v:1,pick:'Tiger',joined:['Mocchi','Suezo']}),mh_beat_quest_party_v2:j({members:[{sp:'Tiger',exp:120},{sp:'Mocchi',exp:100},{sp:'Suezo',exp:90}],bank:{Tiger:120,Mocchi:100,Suezo:90}}),mh_beat_quest_story_v2:j({v:1,started:[1,2,3,4,5,6,7,8,9],cleared:[1,2,3,4,5,6,7,8]}),mh_beat_quest_tutorial_v2:j({v:1,seen:['hub-open']})};
+(async()=>{const k=await kit.open({W:+W,H:+H,dpr:2,state});const{page,ev}=k;
+await ev(()=>{beatQuestTutorialCache={v:1,seen:new Proxy([],{get:(t,x)=>x==='includes'?()=>true:Reflect.get(t,x)})};});
+await k.click('[data-rhythm-mode-hub]');await k.wait(()=>!!document.querySelector('[data-rhythm-hub]'),60);await k.clickText('物語');await k.wait(()=>!!document.querySelector('.mhbq-map'),60);
+await page.addStyleTag({content:'[data-beat-quest-coach],[data-bq-ch1-unlock]{display:none!important}'});
+const end=async(over,ticket)=>ev(async([over,ticket])=>{await BEAT_QUEST_STORE.update(s=>{const b={...s.battle,over,dealt:4728,foe:{...s.battle.foe,hp:over==='win'?0:s.battle.foe.hp}};const n=beatQuestRunSettle(b);const e={battle:{...n,run:{...n.run,ended:true,drop:[],replayDrops:null,armorOffers:undefined}}};if(ticket)Object.assign(e,{trainDaily:{day:beatQuestTrainDayKey(Date.now()),used:5,n:5,count:5},farm:{...s.farm,ticket}});return e;});},[over,ticket]);
+const measure=()=>ev(()=>({cut:(()=>{const e=document.querySelector('[data-beat-quest-result-next]');if(!e)return 0;const r=e.getBoundingClientRect();return Math.round(Math.max(0,...[...e.querySelectorAll('span')].map(x=>x.getBoundingClientRect()).flatMap(q=>[q.right-r.right,r.left-q.left,q.bottom-r.bottom,r.top-q.top])));})(),next:document.querySelector('[data-beat-quest-result-next]')?.innerText,b:[...document.querySelectorAll('.mhbq-ft button')].map(b=>{const r=b.getBoundingClientRect(),t=document.createRange();t.selectNodeContents(b.querySelector('span')||b);const q=t.getBoundingClientRect();return{t:b.innerText.replace(/\s+/g,' '),w:Math.round(r.width),h:Math.round(r.height),out:Math.round(Math.max(0,r.left-q.left,q.right-r.right,r.top-q.top,q.bottom-r.bottom)),off:b.disabled||undefined};})}));
+const cases=[['train-min','time',0,'t',null],['train-up','time',0,'t',1],['ticket','time',3,'t',null],['train-win','win',0,'t',null],['story','lose',0,'s',3]];
+for(const[n,over,ticket,kind,x]of cases){
+ const ok=await ev(async([kind,x])=>{await BEAT_QUEST_STORE.update(()=>({battle:null}));if(kind==='s'){await beatQuestStoryBegin(x,1,true);return!!BEAT_QUEST_STORE.get().battle;}
+  const spot=Object.values(BEAT_QUEST_TRAIN_SPOTS).flat().find(s=>s.id==='c1_windmill');return beatQuestTrainBegin(spot,1,spot.lo+(x||0),null);},[kind,x]);
+ await end(over,ticket);const r=await k.wait(()=>!!document.querySelector('[data-beat-quest-run-result]'),25);await page.waitForTimeout(1800);
+ {const m=await measure();console.log(`${W}x${H} ${n} 始め:${!!ok} 画面:${!!r} 案内のはみ出し:${m.cut} ボタン:${m.b.map(x=>x.out)}`,m.next||'');}await page.screenshot({path:`${O}/${N}-${n}-${W}x${H}.png`});}
+console.log('errors',k.errors.join('|'));await k.close();})().catch(e=>{console.log('NG',String(e).slice(0,500));process.exit(1)});
