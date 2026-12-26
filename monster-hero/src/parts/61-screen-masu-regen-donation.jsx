@@ -102,7 +102,7 @@ const selected=donationSelectedIds.map(id=>masuMons.find(m=>String(m.id)===Strin
     <div className="space-y-3">
       <div className="flex justify-center -space-x-2">{selected.slice(0,5).map(m=>{const base=ALL_PLAYER_MONSTERS[m.baseId];return <div key={m.id} className="h-14 w-14 overflow-hidden rounded-xl border-2 border-amber-400 bg-black/50"><DyedMonsterImage artRoom={1} baseId={m.baseId} src={masuDisplayImageUrl(base)} alt={m.name} masuColors={getMasuColors(m)} className="h-full w-full object-contain"/></div>})}{selected.length>5&&<span className="flex h-14 w-14 items-center justify-center rounded-xl border-2 border-amber-400 bg-black/70 text-[16px] font-black">+{selected.length-5}</span>}</div>
       <WinRows rows={[['選択数',`${selected.length}体`],['獲得ダイヤ合計',result.diamonds.toLocaleString(),true],['虹のプシュケー合計',`×${result.psyche}`,true],['寄付後の所持ダイヤ',result.nextGold.toLocaleString()]]}/>
-      <p className="mh-win-note warn" style={JA_WRAP_STYLE}>{winWords('選んだマスモンは、','すべていなくなります。','この操作は','取り消せません。')}</p>
+      <p className="mh-win-note warn" style={JA_WRAP_STYLE}>{winWords('選んだマスモンは、','すべていなくなります。','この操作は取り消せません。')}</p>
     </div>
   </ModalSheet>;
 }
