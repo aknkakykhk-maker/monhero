@@ -147,12 +147,14 @@ const transformed = babel.transformSync(
   '  ArrowLeft, ChevronRight, getDebugEnemyOptions, difficulty, setDebugEnemyKey, debugBattleRef, setDebugBattle, setDebugOutcome, setGameState, openDebugSettings, requestDebugSettings,\n' +
   // ヘルプの見出しに出す助手。本体では「いま選んでいる助手」がそのまま入る
   '  activeAssistant }) => (<>\n' +
-  helpJsx + '\n</>);\nmodule.exports = { HelpScreen, HELP_GUIDE, dataRows: helpDataRows, helpTopicById, AssistantBubble, setRefreshOnForCheck };',
+  helpJsx + '\n</>);\nmodule.exports = { HelpScreen, HELP_GUIDE, dataRows: helpDataRows, helpTopicById, AssistantBubble, AssistantFace, setRefreshOnForCheck };',
   { presets: [[PRESET_REACT, { runtime: 'classic' }]], filename: 'help-render-check.jsx' }
 );
 
 const moduleScope = { exports: {} };
-new Function('module', 'exports', 'React', transformed.code)(moduleScope, moduleScope.exports, React);
+// 助手の説明の窓は、本物の部品(42-refresh-windows.jsx)で描く。顔は本体の AssistantFace を使う(2026-12-26 r1226-088)
+const { AssistantGuideSheet } = require('./ui/guide-sheet-for-check').guideSheets(React, { AssistantFace: (props) => React.createElement(moduleScope.exports.AssistantFace, props) });
+new Function('module', 'exports', 'React', 'AssistantGuideSheet', transformed.code)(moduleScope, moduleScope.exports, React, AssistantGuideSheet);
 const { HelpScreen, HELP_GUIDE, dataRows, helpTopicById } = moduleScope.exports;
 // 助手の顔は data/assistants.js の一覧から先頭(既定の助手)を使う
 const defaultAssistant = (typeof ASSISTANTS_FOR_HELP !== 'undefined' && ASSISTANTS_FOR_HELP[0]) || { id:'mua', name:'みゅあ', accent:'#f472b6', emoji:'💖', imageDir:'images/assistant', imagePrefix:'myua' };

@@ -22,9 +22,11 @@ const check = (name, ok, detail = '') => { console.log(`${ok ? 'OK' : 'NG'}: ${n
 let chromium; let sharp;
 try { ({ chromium } = require(path.join(ROOT, 'tools', 'node_modules', 'playwright'))); sharp = require(path.join(ROOT, 'tools', 'node_modules', 'sharp')); } catch (e) { console.log('SKIP: playwright か sharp が入っていないので確かめられません'); process.exit(0); }
 const { quietBootSeed, updateNoticeSeed } = require(path.resolve(__dirname, '..', 'boot', 'quiet-boot-seed'));
-const PORT = 9321;
+let PORT = 0; // 空いている番号を使う(小分けを並べて回してもぶつからないように)
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.png': 'image/png', '.PNG': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.json': 'application/json', '.mp3': 'audio/mpeg', '.svg': 'image/svg+xml', '.woff2': 'font/woff2' };
-const POSTURES = [
+// CI の台は姿勢を4つずつの小分けで回す(1本では混んだ台で506秒・2026-12-27)。手で打つときは全部
+const PARTS = require('../ci/parts').pick(['a', 'b', 'c']);
+const ALL_POSTURES = [
   ['tate-390', 390, 844, false, { top: 59, bottom: 34, left: 0, right: 0 }],
   ['tate-320', 320, 568, false, { top: 20, bottom: 0, left: 0, right: 0 }],
   ['rot-320', 320, 568, true, { top: 20, bottom: 0, left: 0, right: 0 }],
@@ -39,6 +41,7 @@ const POSTURES = [
   ['wide-653', 653, 760, false, { top: 0, bottom: 0, left: 0, right: 0 }],
   ['wide-1000', 1000, 860, false, { top: 0, bottom: 0, left: 0, right: 0 }],
 ];
+const POSTURES = ALL_POSTURES.filter((_, i) => PARTS.includes('abc'[i % 3]));
 const MEASURE = () => {
   const R = (e) => e && e.getBoundingClientRect();
   const hit = (a, b) => a && b && Math.min(a.right, b.right) - Math.max(a.left, b.left) > 1 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 1;
@@ -112,7 +115,7 @@ const MEASURE = () => {
   const server = await new Promise((r) => { const s = http.createServer((req, res) => {
     const f = path.join(ROOT, decodeURIComponent(req.url.split('?')[0]));
     if (!f.startsWith(ROOT) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { res.writeHead(404); res.end(); return; }
-    res.writeHead(200, { 'Content-Type': TYPES[path.extname(f)] || 'application/octet-stream' }); fs.createReadStream(f).pipe(res); }); s.listen(PORT, () => r(s)); });
+    res.writeHead(200, { 'Content-Type': TYPES[path.extname(f)] || 'application/octet-stream' }); fs.createReadStream(f).pipe(res); }); s.listen(0, () => { PORT = s.address().port; r(s); }); });
   const browser = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium' });
   const errors = [];
   try {
