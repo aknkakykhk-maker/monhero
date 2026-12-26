@@ -52,6 +52,8 @@ const serve = () => new Promise((r) => { const s = http.createServer((req, res) 
       try { const list = JSON.parse(localStorage.getItem(key) || '[]'); localStorage.setItem(key, JSON.stringify([...list, ...add])); } catch (e) { /* 本体の既定に任せる */ }
       if (preview) localStorage.setItem('mh_rhythm_dungeon_story_preview_proto', '1'); else localStorage.removeItem('mh_rhythm_dungeon_story_preview_proto');
       if (best) localStorage.setItem('mh_rhythm_dungeon_best_v1', JSON.stringify(best));
+      // 無限回廊の B11 から先は、EXPERT・MASTER を開いた曲が無いと帯の代わりに進めない理由が出る(2026-12-26 r1226-038)。帯を見る検査なので、1曲を開いた端末にする
+      localStorage.setItem('mh_rhythm_best_v1', JSON.stringify({ monster_hero: { HARD: { clear: true }, EXPERT: { clear: true }, MASTER: { clear: true } } }));
     }, [storyKey, opts.seen || [], !!opts.preview, opts.best || null]);
     const boot = async () => {
       await page.goto(`http://localhost:${PORT}/monster-hero/index.html`, { waitUntil: 'domcontentloaded' });
