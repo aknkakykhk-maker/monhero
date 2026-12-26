@@ -2622,14 +2622,14 @@ const ASSIST_FACE_EYES = Object.freeze({
   meloso: [0.38,0.49, 0.68,0.54],
   momosuke: [0.39,0.61, 0.60,0.54],
   poltz: [0.31,0.54, 0.56,0.51],
-  kyuko: [0.33,0.60, 0.60,0.49],
-  sorashido: [0.39,0.55, 0.55,0.51],
-  erubin: [0.36,0.44, 0.55,0.37],
+  kyuko: [0.35,0.61, 0.62,0.49],
+  sorashido: [0.41,0.57, 0.61,0.52],
+  erubin: [0.28,0.56, 0.48,0.46],
 });
 const assistFaceFit = ([lx,ly,rx,ry]) => {
   const cx=(lx+rx)/2, cy=(ly+ry)/2;
   // 端に余白が出ない範囲で目を中央に置く。元絵の外周の白線も枠の外へ。
-  const scale=Math.max(0.27/Math.hypot(rx-lx,ry-ly), 0.52/Math.min(cx,1-cx,cy,1-cy));
+  const scale=Math.max(0.26/Math.hypot(rx-lx,ry-ly), 0.52/Math.min(cx,1-cx,cy,1-cy));
   return {scale, x:(0.5-cx)*100*scale, y:(0.5-cy)*100*scale};
 };
 const ASSIST_CARD_ICON_STYLES = Object.freeze({
