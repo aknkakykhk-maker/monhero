@@ -95,10 +95,11 @@ const audioFile=(()=>{const t=require('./rhythm-runtime-notes.js').RELEASED_TRAC
   await page.waitForSelector('[data-rhythm-mode-solo],[data-rhythm-demo-start],[data-rhythm-demo-home]',{timeout:30000}).catch(()=>{});
   await page.evaluate(()=>document.querySelector('[data-rhythm-mode-solo]')?.click());
   for(let i=0;i<5;i++){if(!(await clickText('^確認$|受け取る|閉じる|OK')))break;await page.waitForTimeout(300);}
-  const display=await page.evaluate(id=>(RHYTHM_SONGS.find(s=>s.songId===id)||{}).displayName,SONG);
+  // 版のある曲(Monster Hero -Another- など)は、一覧には頭の曲の名前だけが出る。頭の曲を選んでから、版のボタンを押す
+  const [display,verLabel,own]=await page.evaluate(id=>{const n=i=>(RHYTHM_SONGS.find(s=>s.songId===i)||{}).displayName,h=typeof rhythmSongVersionHead==='function'?rhythmSongVersionHead(id):id;return [n(h),h!==id||argLabel(id)?argLabel(id):'',n(id)];function argLabel(i){return typeof rhythmSongVersionLabel==='function'?rhythmSongVersionLabel(i):'';}},SONG);
   // 題名は副題が付いて出ることがあるので、始まりが同じ行を選ぶ。版(short ver. など)は、そのあと版のボタンで選ぶ
   await page.evaluate(t=>{const L=[...document.querySelectorAll('[data-rhythm-song-list] button, [data-rhythm-song-list] [role=button]')],ls=x=>(x.innerText||'').split('\n').map(l=>l.trim());const el=L.find(x=>ls(x).some(l=>l===t))||L.find(x=>ls(x).some(l=>l.startsWith(t+' ')));if(el){el.scrollIntoView();el.click();}},display);
-  await page.waitForTimeout(600);if(argOf('--ver'))console.log('版',argOf('--ver'),await clickText('^'+argOf('--ver').replace('.','\\.')+'$'));
+  await page.waitForTimeout(600);const VER=argOf('--ver')||verLabel;if(VER)console.log('版',VER,await clickText('^'+VER.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'$'));
   await page.waitForTimeout(800);
   await clickText('^\\d+ '+DIFF);await page.waitForTimeout(300);
   await page.screenshot({path:path.join(TMP,'select.png')});
@@ -106,6 +107,8 @@ const audioFile=(()=>{const t=require('./rhythm-runtime-notes.js').RELEASED_TRAC
   await page.evaluate(()=>{window.__mhSong=null;document.querySelector('[data-rhythm-demo-start]').click();});
   await page.waitForSelector('[data-rhythm-play-area]',{timeout:30000}).catch(async e=>{const f=path.join(OUT,NAME+'-fail.png');await page.screenshot({path:f});console.error('演奏が始まらない。画面の写し:',f);throw e;});
   await page.waitForFunction(()=>!!window.__mhSong,null,{timeout:30000});
+  // 選び損ねると一覧のいちばん上の曲が始まる。違う曲を撮らないよう、ここで止める
+  {const t=await page.evaluate(()=>document.querySelector('[data-rhythm-play-area]')?.closest('body').innerText||''),N=x=>x.replace(/\s+/g,'').toLowerCase();if(!N(t).includes(N(own).slice(0,12))||!t.includes(DIFF)){console.error('✗ 違う曲か難易度が始まった:',t.replace(/\s+/g,' ').slice(0,120));process.exit(3);}}
   await page.waitForFunction(sec=>{const s=window.__mhSong;return s&&(s.ctx.currentTime-s.t)>=sec-0.6;},from,{timeout:(from+60)*1000,polling:50});
   // 曲の頭から撮るとき、題の絵や「3・2・1」の間に時計を止めると、自動演奏だけが先に進んでしまう(2026-12-22 通しの動画の最初が全部 MISS になった)。
   //   ゲームの画面の曲の時間が進み始めるのを待ってから止める

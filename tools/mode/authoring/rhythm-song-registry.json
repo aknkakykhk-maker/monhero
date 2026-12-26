@@ -5211,6 +5211,9 @@
    "chartIntensity": "strong",
    "chartIntensityByDifficulty": {
     "EXPERT": "mild"
+   },
+   "sustainScale": {
+    "EXPERT": 0.9
    }
   },
   "kiss_mystery": {
