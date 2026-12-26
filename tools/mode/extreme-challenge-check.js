@@ -167,7 +167,7 @@ for (const name of ['chaosDifficulty', 'ultimateDifficulty', 'infinityDifficulty
   assert(sceneLines(name) >= 5, `the ${name} preview scene needs at least 5 lines`);
 }
 assert(source.includes('data-extreme-difficulty-card={setting.id}') && source.includes('h-[400px] flex flex-col') && !source.includes('h-[382px]'), 'all five EXTREME tier cards must share one expanded fixed outer height');
-assert(source.includes("lines.push(['自動回復補正',signed],['間合い適性補正',signed])") && source.includes('grid grid-cols-[auto_1fr] items-start gap-2 text-[11px] leading-snug'), 'rule-detail labels and values must remain aligned and unbroken');
+assert(source.includes("lines.push(['自動回復補正',signed],['間合い適性補正',signed])") && source.includes('grid grid-cols-[auto_1fr] items-start gap-2 text-[12px] leading-snug'), 'rule-detail labels and values must remain aligned and unbroken');
 for (const expected of ["['与ダメージ',specialRulePercent(rules.damageDealt)]", "['供モン加入ボーナス',specialRulePercent(rules.allyJoinBonus)]", "['消費ガッツ',specialRulePercent(rules.gutsCost)]"]) {
   assert(source.includes(expected), `CHAOS debug card must label its planned special rule: ${expected}`);
 }
