@@ -426,8 +426,8 @@
     courses: Object.freeze({
       fire: { name: '炎の谷', stages: [['hit', 'life'], ['tough', 'eva']] },
       ice: { name: '氷の峰', stages: [['pow', 'tough'], ['life', 'wise']] },
-      wind: { name: '風の森', stages: [['eva', 'hit'], ['wise', 'pow']] },
-      star: { name: '星の湖', stages: [['wise', 'life'], ['eva', 'pow']] },
+      wind: { name: '風の丘', stages: [['eva', 'hit'], ['wise', 'pow']] },
+      star: { name: '星の丘', stages: [['wise', 'life'], ['eva', 'pow']] },
     }),
     fixed: Object.freeze({ base: 8, pct: Object.freeze([0.02, 0.0075, 0.005]), overlap: 0.5 }), // 決まった数値(2026-11-14 社長): 行き先の基礎 +8・得意 1位2%/2位0.75%/3位0.5%・重なりは 1/2 ずつ
     gain: 0.9,                 // 1段で2つの能力に「軽いトレーニング1回ぶん」× 0.9 ずつ(2段で4能力ぶん)
@@ -440,7 +440,7 @@
     rank: Object.freeze({ base: Object.freeze([70, 55, 40, 25, 15]), spread: Object.freeze([29, 44, 59, 74, 84]) }),
     roleRank: Object.freeze({ light: 1, mid: 2, skill: 3, gdown: 3, heavy: 4, far: 4, big: 5, ult: 5 }), // 技表にランク(rank 1〜5)が無い技は、技の種類から
     q: Object.freeze({ stat: 0.6, loyal: 0.2, pop: 0.1, season: 0.1, powerFull: 14000 }), // 能力は総合力 ÷ powerFull(評価 S の入り口 14,000 で 1)
-    season: Object.freeze({ star: [3, 4, 5], fire: [6, 7, 8], wind: [9, 10, 11], ice: [12, 1, 2] }), // 行き先の旬の月(星の湖=春・炎の谷=夏・風の森=秋・氷の峰=冬)
+    season: Object.freeze({ star: [3, 4, 5], fire: [6, 7, 8], wind: [9, 10, 11], ice: [12, 1, 2] }), // 行き先の旬の月(星の丘=春・炎の谷=夏・風の丘=秋・氷の峰=冬)
     miss: 15,                  // その技を外すたびに、その技だけ次から +15(技ごとに持つ)
     superAdd: 15, superMax: 2, superTickets: 2, // 超修行: 率 +15・育成中2回まで・チケット2枚(2026-11-13 社長)
     draAdd: 10,                // ドラ: 修行で技を覚えやすい

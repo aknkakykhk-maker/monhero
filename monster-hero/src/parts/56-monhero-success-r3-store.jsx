@@ -42,6 +42,12 @@ const msxR3BattleName = (SUC, b) => {
   if (b.kind === 'cup') return `${msxR3CupName(b.sys, b.name)} ${msxR3Stars(b.star)}`;
   return (SUC.FORCED[b.kind] || {}).name || '大会';
 };
+// 勝ち負けを付けたあとの段(run.out.r3)から、会場を選ぶための { kind, star, sys } を作る。控えの名前は「大会名 ★★」なので、同じ作り方の名前で探す
+const msxR3EndBattle = (SUC, s, st3) => {
+  if (!st3) return null;
+  const c = st3.kind === 'cup' && typeof SUC.cupsOf === 'function' ? (SUC.cupsOf({ ...s, turn: st3.from || s.turn }) || []).find((x) => msxR3BattleName(SUC, { kind: 'cup', sys: x.sys, name: x.name, star: x.star }) === st3.name) : null;
+  return { kind: st3.kind, ...(c ? { star: c.star, sys: c.sys } : {}) };
+};
 const msxR3BattleIcon = (b) => (!b ? '🏆' : b.kind === 'cup' ? (MSX_R3_CUP_ICON[b.sys] || '🏆') : b.kind === 'summit' ? '🗻' : b.kind === 'debut' ? '🎀' : b.kind === 'pro' ? '👑' : '🏆');
 const msxR3Grade = (power) => {
   const S = msxSuc && msxSuc.SUC;

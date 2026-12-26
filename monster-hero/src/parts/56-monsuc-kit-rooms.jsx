@@ -37,7 +37,7 @@ H :is([class*="bg-slate-900"]){background:linear-gradient(#0000,#0005),#2a1a0e v
 H .mfz-slot{border-color:#c9963f!important}H .mfz-slot.now{background:#6b3410!important;border-color:#ffd976!important}
 H .msx-tp .bk{background:none!important;border:10px solid!important;border-image:var(--k-foot) 40 fill/11px stretch!important;border-radius:0;color:var(--kc-foot);padding:0 3px;box-shadow:none}
 /* 庭の絵は木の額に入れる */
-H :is(.v-p1art,.mm-desk,.bmf){border:11px solid!important;border-image:var(--k-frame) 62/18px stretch!important;border-radius:0;box-shadow:none;background-color:transparent!important}
+H :is(.v-p1art,.bmf){border:11px solid!important;border-image:var(--k-frame) 62/18px stretch!important;border-radius:0;box-shadow:none;background-color:transparent!important}
 /* マスモンの画面の入口の札 */
 H .mm-card.mm-card{background:none!important;border:13px solid!important;border-image:var(--k-board) 40 fill/14px stretch!important;border-radius:0;box-shadow:none!important;filter:drop-shadow(0 4px 3px #0008);color:var(--kc-board)!important;padding:2px 4px}H .mm-card.mm-card *{color:inherit!important;text-shadow:none!important}H .mm-card.mm-card::before,H .mm-card.mm-card::after{content:none}H .mm-card.mm-card:disabled{border-image-source:var(--k-boardoff)!important;color:#e4e2da!important}
 /* 印の大きさ */
@@ -51,18 +51,18 @@ H :is(button.mm-fav,button.mm-ed) *{color:inherit!important}
 .msx.kit.land[data-msx-wood]:not([data-msx-view="play"],[data-msx-view="home"]) .v-body:not(.p1):not(.one){display:flex;flex-direction:column;overflow-x:hidden;overflow-y:auto}.msx.kit.land[data-msx-wood]:not([data-msx-view="play"],[data-msx-view="home"]) .v-body:not(.p1):not(.one)>*{flex-shrink:0}
 .msx.kit.land[data-msx-wood] .v-body.p1{overflow-x:hidden;overflow-y:auto}.msx.kit.land[data-msx-wood] .msx-bmg,.msx.kit.land[data-msx-wood] .v-body>:has(>.msx-bm){grid-template-columns:repeat(6,minmax(0,1fr))!important}
 .msx.kit.land[data-msx-wood] .v-body:has(.r3-mscene,.r3-medal,.r3-gcard) .v-sayrow{grid-column:2;grid-row:auto;align-self:start;margin:0}.msx.kit.land[data-msx-wood] .v-body:has(.r3-mscene,.r3-medal,.r3-gcard) .v-st .br{display:flex}
-.msx.kit.land[data-msx-wood] .mm-gate .mm-desk{height:150px;flex:none}
+
 .msx.kit.land[data-msx-wood] .msx-tp-team .mcd-f{aspect-ratio:auto!important;height:74px!important}.msx.kit.land[data-msx-wood] .msx-tp .v-ft{flex:none}
 .msx.kit.land[data-msx-wood] .msx-team6 .mcd-f{aspect-ratio:auto!important;height:92px!important}
 .msx.kit.land[data-msx-wood] .v-body>:has(>.msx-bm),.msx.kit.land[data-msx-wood] :has(>.msx-bm){grid-template-columns:repeat(6,minmax(0,1fr))!important}
-.msx.kit.land[data-msx-wood] :has(>.mm-desk){display:grid!important;grid-template-columns:1fr 1fr;gap:8px;width:100%;align-items:stretch}.msx.kit.land[data-msx-wood] :has(>.mm-desk)>.mm-desk{height:auto!important;min-height:250px!important}
+
 .msx.kit.land[data-msx-wood] .mm-gridw :has(>[data-msx-r3-boxmon]){grid-template-columns:repeat(8,minmax(0,1fr))!important}
 .msx.kit.land[data-msx-wood] .v-ft .mhg-plate{min-height:46px!important}
 H .v-ft>.mhg-plate:not(.thin):not(.msx-go-plate):enabled{border:13px solid!important;border-image:var(--k-go) 48 fill/16px stretch!important;color:#fff;-webkit-text-stroke:4px #7a2506;paint-order:stroke fill;text-shadow:0 2px 0 #5b1a03}
 .msx.kit.land[data-msx-wood] .v-body .v-ft{position:sticky;bottom:0}
 H .msx-ft3>.go{font-size:16.5px!important;letter-spacing:-.05em;padding:0 2px;white-space:nowrap}H .mcd .mcd-nmt{transform-origin:0 50%}
 H .ap-tile .ic[data-ki]::before{width:32px;height:32px;margin:-2px 0}H .ap-big .ic[data-ki]::before{width:46px;height:46px;margin:0}H .v-aidfeat .ic[data-ki]::before{width:38px;height:38px;margin:0}
-H .mm-card.mm-card{--pt-pic:#e3cb9a}H .mm-card.mm-card :has(>.mm-pics){background:#e3cb9a!important}
+H .mm-card.mm-card{--pt-pic:#e3cb9a}
 /* 入口の部屋(モンサクルーム)。N = 部屋の根。下の共通メニュー・場面の絵・題字には触らない */
 N .v-hd{background:#1a0f08e6;border-bottom:1.5px solid #c9963f;color:#fff3d0}N .v-hd .ti{color:#fff3d0}
 N .v-hm-refresh.v-body,N .v-hm{background:none;color:#ffe6ac}N .v-hm-refresh .v-hm-refresh-logo{border-bottom-color:#c9963f66}
