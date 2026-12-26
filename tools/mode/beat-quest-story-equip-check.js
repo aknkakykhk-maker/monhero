@@ -10,7 +10,7 @@ const mk=(uid,base,slot,fx)=>({uid,base,slot,fx,from:'quest'});
 const bag={gear:{items:[mk('v','leather_vest','chest',{defFlat:7,hpFlat:46}),mk('r1','kiki_ribbon_n','charm',{atk:.03}),mk('r2','kiki_ribbon_l','charm',{atk:.06}),mk('h','plain_charm','charm',{hp:.05}),mk('s','metronome','inst',{atkFlat:8}),mk('a','plain_sword','arm',{atkFlat:18})]},loadout:old};
 const baseline=JSON.stringify(bag), disk=new Map(), writes=[]; let fail=0, readFail=false, bagFail=false;
 const keep=['mh_beat_quest_bag_loadout_v2','mh_beat_quest_party_v2','mh_beat_quest_rank_v1','mh_gear_common_loadout_v1'];
-keep.forEach((k,i)=>disk.set(k,JSON.stringify({持ち主:i})));
+keep.forEach((k,i)=>disk.set(k,JSON.stringify({持ち主:i,...(k.includes('_party_')?{members:[]}:{})})));
 const previous=keep.map(k=>disk.get(k));
 const common=read('39-beat-gear-common.jsx'), quest=read('80-screen-rhythm-quest.jsx');
 const ctx={beatQuestKeyOk:(k)=>['Mocchi','Tiger','m:b01'].includes(k),beatGearSlotOf:x=>x?.slot,BEAT_GEAR_UID_RE:/^[\w-]{1,40}$/,

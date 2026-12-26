@@ -57,7 +57,8 @@ const prog = new vm.Script([
   cut(quest, 'const beatQuestStoryMark =', '// 物語の遠征を始める'), `this.Q = { ${NAMES.map((n) => `${n}: typeof ${n} === 'undefined' ? null : ${n}`).join(', ')} };`].join('\n;\n'));
 const NOW = Date.UTC(2026, 11, 24, 3), boot = (disk, fail = () => false, blind = () => false, locks = null) => { // fail … 書けない / blind … 読めない
   const sets = [], ls = { get length() { return Object.keys(disk).length; }, key: (i) => Object.keys(disk)[i] || null, getItem: (k) => { if (blind(k)) throw new Error('読めない'); return Object.hasOwn(disk, k) ? disk[k] : null; }, setItem: (k, v) => { disk[k] = String(v); }, removeItem: (k) => { delete disk[k]; } };
-  const ctx = vm.createContext({ console, __mhBeatQuestFull: true, NOW, _memStore: {}, isStorageWriteBlocked: () => false, parseStoredOrStash: (_k, r) => JSON.parse(r), AbortController, setTimeout, clearTimeout, ...(locks ? { navigator: { locks } } : {}), stashCorruptStoreValue: (k, raw) => { disk[`mh_corrupt_${k}_v1`] ??= raw; }, window: { localStorage: ls, dispatchEvent() {}, setTimeout, clearTimeout }, localStorage: ls, rhythmBuddyDayKey: (t) => new Date(t + 5 * 3600000).toISOString().slice(0, 10),
+  const stash = (k, raw) => { if (!fail(`mh_corrupt_${k}_v1`)) disk[`mh_corrupt_${k}_v1`] ??= raw; };
+  const ctx = vm.createContext({ console, __mhBeatQuestFull: true, NOW, _memStore: {}, isStorageWriteBlocked: () => false, CORRUPT_STORE_PREFIX: 'mh_corrupt_', parseStoredOrStash: (k, r) => { try { return JSON.parse(r); } catch (e) { stash(k, r); throw e; } }, AbortController, setTimeout, clearTimeout, ...(locks ? { navigator: { locks } } : {}), stashCorruptStoreValue: stash, window: { localStorage: ls, dispatchEvent() {}, setTimeout, clearTimeout }, localStorage: ls, rhythmBuddyDayKey: (t) => new Date(t + 5 * 3600000).toISOString().slice(0, 10),
     storeGet: async (k, d) => { try { return JSON.parse(ls.getItem(k)) ?? d; } catch (_) { return d; } }, storeSet: async (k, v) => { sets.push(k); if (fail(k)) return false; disk[k] = JSON.stringify(v); return true; } });
   // 時刻とくじを固定する(同じ事をすれば、いつも同じ中身になる)
   vm.runInContext('{ let r = 7; Math.random = () => { r = (r * 16807) % 2147483647; return (r % 1e6) / 1e6; }; globalThis.WIN = () => { Math.random = () => 0; }; Date.now = () => NOW; }', ctx); prog.runInContext(ctx); return { ...ctx.Q, disk, sets, win: () => vm.runInContext('WIN()', ctx), S: () => ctx.Q.BEAT_QUEST_STORE.get() };
@@ -140,6 +141,21 @@ const guard = async () => {
   { const ng = []; const last = boot({}).beatQuestStarterMatesOf('Tiger')[1]; for (const joined of [[null, last], ['x', last]]) { const z = await start(base(1, 1, { ...MORE, mh_beat_quest_starter_v2: { v: 1, pick: 'Tiger', joined } })); if (z.beatQuestFieldParty(z.S().party, z.S().starter).members.length !== 3 || z.beatQuestStarterJoinFor(z.S().starter, 9).length) ng.push(JSON.stringify(joined)); } ok('読み方・仲間', ng); }
   { const ng = []; for (const v of ['{', '"x"', '[]', '{"used":3}', '{"day":5,"used":3}']) { const d = { ...base(1, 1), [DK]: v }, z = await start(d); if (z.beatQuestTrainDailyLeft(z.S().trainDaily, NOW) !== 0) ng.push(`${v}: 回数が戻っている`); await exp(1)(z); if (z.beatQuestTrainDailyLeft(read(d, DK), NOW) !== 0 || z.beatQuestTrainDailyLeft(read(d, DK), NOW + 2 * 86400000) !== 5) ng.push(`${v}: 書き直していない`); } const z = await start(base(1, 1)); if (z.beatQuestTrainDailyLeft(z.S().trainDaily, NOW) !== 5) ng.push('初めての人は5回'); ok('読み方・修行の回数', ng); }
   { const ng = [], bag = JSON.parse(base(500, 1).mh_beat_quest_bag_v2), odd = { ...bag, items: [{ ...bag.items[0], base: '知らない品' }, ...bag.items.slice(1)] }, d = base(500, 1, { mh_beat_quest_bag_v2: odd }), z = await start(d); await z.BEAT_QUEST_STORE.update((s) => ({ mats: { ...s.mats, shard: s.mats.shard + 1 } })); const now = read(d, 'mh_beat_quest_bag_v2'); if (!bag.items.slice(1).every((x) => now.items.some((y) => y.uid === x.uid)) || now.mats.shard !== 501) ng.push('ほかの品'); if (d.mh_corrupt_mh_beat_quest_bag_v2_v1 !== JSON.stringify(odd)) ng.push('元の中身の控えが無い'); ok('読み方・装備の袋', ng); }
+  // 4. はじめからになる知らせ
+  { const ng = [], ST = 'mh_beat_quest_starter_v2', full = () => base(1, 1, { ...MORE, [SK]: { v: 1, started: [1, 2, 3], cleared: [1, 2] } }), same = (a, b) => JSON.stringify(a) === JSON.stringify(b), plain = (d) => Object.fromEntries(Object.entries(d).filter(([k]) => !k.startsWith('mh_corrupt_')));
+    for (const d of [{}, full(), { ...full(), [SK]: 'null' }]) if ((await start(d)).S().reset) ng.push('読めているのに出る');
+    for (const [k, name] of [[SK, '物語の進み具合'], [ST, '最初の相棒'], [PK, 'モンスターの経験値']]) for (const v of ['{', '', '"x"', '7', '{}', '[]']) {
+      const at = `${name} ${v}`, box = `mh_corrupt_${k}_v1`, d = { ...full(), [k]: v }, was = json(d), z = await start(d), r = z.S().reset;
+      if (z.S().entryRead !== 'ready' || !r || !same(r.names, [name]) || r.kept !== true) ng.push(`${at}: 知らせ ${JSON.stringify(r)}`);
+      if (d[box] !== v) ng.push(`${at}: 控え`); if (!same(plain(d), was)) ng.push(`${at}: 読むだけで書いている`);
+      z.BEAT_QUEST_STORE.resetSeen(); await z.BEAT_QUEST_STORE.load(); if (z.S().reset) ng.push(`${at}: 読んだ後にも出る`);
+      if (!(await start(json(d))).S().reset) ng.push(`${at}: 書く前に開き直すと出ない`);
+      const old = { ...json(d), [box]: '前の控え' }; await start(old); if (old[box] !== '前の控え') ng.push(`${at}: 前の控えが替わる`);
+      const no = { ...was }, y = await start(no, (x) => x === box); if (y.S().entryRead !== 'failed' || await exp(1)(y) || !same(no, was)) ng.push(`${at}: 控えが無いのに進む`);
+    }
+    { const d = { ...full(), [SK]: '{' }, z = await start(d); z.BEAT_QUEST_STORE.resetSeen(); await z.beatQuestStoryMark('started', 1); if (!same(read(d, SK).started, [1]) || (await start(json(d))).S().reset) ng.push('書いた後にも出る'); d[SK] = '{{'; await z.BEAT_QUEST_STORE.load(); if (!z.S().reset) ng.push('もう一度の時に出ない'); }
+    { const d = { ...full(), [PK]: '{"x":1}' }; delete d[ST]; const z = await start(d); if (z.S().entryRead !== 'ready' || !z.S().reset || d[`mh_corrupt_${PK}_v1`] !== '{"x":1}') ng.push('相棒がまだの時'); }
+    { const z = await start({ ...full(), [SK]: '{', [ST]: '{', [PK]: '{' }); if (z.S().reset.names.length !== 3) ng.push('3つとも'); } ok('はじめからの知らせ', ng); }
 };
 const HOW = { 落ちる: 0, '1回だけ書けない': 0, ずっと書けない: 0 }, only = process.argv[2];
 (async () => {
