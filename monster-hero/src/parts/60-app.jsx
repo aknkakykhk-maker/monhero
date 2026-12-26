@@ -12470,7 +12470,7 @@ function MonsterHeroGame() {
         const count = Math.floor(Number(loops)), mode = normalizeQuickRewardPolicy(policy), got = expeditionRewards(id, count, mode), masus = masuMonsRef.current || masuMons;
         const lvBefore = levelInfo(breederXpRef.current), nextXp = breederXpRef.current + got.xp, lvAfter = levelInfo(nextXp), levels = Math.max(0, lvAfter.level - lvBefore.level);
         const awards = got.bond > 0 ? expeditionBondAwards(got.bond) : [], total = awards.reduce((sum, a) => sum + a.gain, 0);
-        const plan = free ? expeditionFreeBond(total, alloc, masus, lvBefore.level) : expeditionAutoBond(awards, masus, lvBefore.level);
+        const plan = free ? expeditionFreeBond(total, alloc, masus, lvBefore.level, awards) : expeditionAutoBond(awards, masus, lvBefore.level);
         if (free && got.bond > 0 && plan.rest !== 0) return { ok: false, reason: 'rest' };
         const bonds = [];
         const nextMasus = masus.map(m => {
@@ -12484,7 +12484,9 @@ function MonsterHeroGame() {
         if (got.psyche > 0) nextItems[BREAKTHROUGH_ITEM_ID] = ownedItemCount(items, BREAKTHROUGH_ITEM_ID) + got.psyche;
         if (got.shard > 0) nextItems[HERO_PROOF_SHARD_ITEM_ID] = ownedItemCount(items, HERO_PROOF_SHARD_ITEM_ID) + got.shard;
         const clears = clearsBefore + count;
-        const nextState = { ...spent, prefs: { policy: mode, difficulty: id, free: got.bond > 0 ? free : before.prefs.free, alloc: got.bond > 0 && free ? alloc : before.prefs.alloc } };
+        // 空きがあるのに0%のまま受け取った編成のモンスターは、決めた事として覚える(次から知らせない)。上限で入らなかった物は入れない
+        const zero = got.bond > 0 && free ? awards.map(a => String(a.masuId)).filter(id => !(alloc[id] > 0) && masus.some(m => String(m.id) === id && expeditionBondRoom(m, lvBefore.level) > 0)) : before.prefs.zero;
+        const nextState = { ...spent, prefs: { policy: mode, difficulty: id, free: got.bond > 0 ? free : before.prefs.free, alloc: got.bond > 0 && free ? alloc : before.prefs.alloc, zero } };
         const entries = [{ key: EXPEDITION_KEY, before, next: normalizeExpedition(nextState) }, { key: 'mh_gold', before: goldRef.current, next: nextGold }, { key: 'mh_owned_items', before: items, next: nextItems },
           { key: clearKey, before: clearsBefore, next: clears }];
         if (got.xp > 0) entries.push({ key: 'mh_breeder_xp', before: breederXpRef.current, next: nextXp });

@@ -22,11 +22,12 @@ html[data-mh-refresh] .xpd .xpb>.mhg-plate.thin.mhg-plate.mhg-plate{--pl-line:rg
 html[data-mh-refresh] .xpd .xpb>.mhg-plate.thin:enabled{border-width:3px!important}
 html[data-mh-refresh] .xpd .xpb>.mhg-plate.thin.mhg-plate.mhg-plate:disabled{--pl-line:#55685d}
 html[data-mh-refresh] .xpd .xpb>.mhg-plate.thin.mhg-plate.mhg-plate:enabled:active{transform:translateY(4px);box-shadow:inset 0 0 0 1.5px var(--pl-line),0 0 0 1.5px #0a0d0c,0 1px 0 1.5px #1d3f37}
-.xpd .evn{display:flex;gap:8px;align-items:flex-start}.xpd .evn>.mhg-plate{margin:0 1.5px!important}
+.xpd .evn{display:grid;grid-template-columns:1fr 1fr 2fr;gap:0 10px;margin-bottom:8px}.xpd .evn>.mhg-plate{width:auto;min-height:44px;margin:0 0 3px!important;padding:0 2px}.xpd .evn>.mhg-seg{display:grid;grid-template-columns:1fr 1fr;margin-left:4px}.xpd .evn>.mhg-seg>button{padding:0;font-size:14px}
 .xpd .rw{display:grid;grid-template-columns:28px 1fr auto;align-items:center;gap:6px;min-height:34px}
-.xpd .pm{padding:0!important;min-width:44px;font-size:20px!important}
+.xpd .pm{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;padding:0!important;min-width:44px;font-size:20px!important}
 .xpd .list{overflow-y:auto;min-height:0;flex:1;padding-top:0;padding-bottom:0}
-.xpd .row{display:grid;grid-template-columns:44px minmax(0,1fr) 44px max(60px,var(--xpv,0px)) 44px;align-items:center;gap:4px;min-height:54px;border-top:1px solid rgba(255,255,255,.08)}.xpd .row:first-child{border-top:0}.xpd .row{content-visibility:auto;contain-intrinsic-size:auto 54px}.xpd .row.auto{grid-template-columns:44px minmax(0,1fr) auto}.xpd .row .pm{margin:0 0 3px!important}
+.xpd .row{display:grid;grid-template-columns:44px minmax(0,1fr) 44px max(60px,var(--xpv,0px)) 44px;align-items:center;gap:4px;min-height:54px;border-top:1px solid rgba(255,255,255,.08)}.xpd .row:first-child{border-top:0}.xpd .row{content-visibility:auto;contain-intrinsic-size:auto 66px;padding:4px 2px}.xpd .next{position:relative;height:5px;margin:3px 6px 1px 0;border-radius:999px;background:rgba(255,255,255,.16);overflow:hidden}.xpd .next i{position:absolute;left:0;top:0;bottom:0;border-radius:999px}.xpd .al,.xpd .al .list{min-width:0}.xpd .out{display:grid;grid-template-columns:minmax(0,1fr);gap:6px;margin-top:4px;padding:10px 0 6px;border-top:2px solid rgba(253,224,71,.5)}.xpd .out .mhg-seg{display:grid;grid-template-columns:64px 64px}.xpd .out .mhg-seg>button{padding:0}.xpd .out input{flex:1;min-width:0;height:44px;border-radius:12px;border:1px solid rgba(255,255,255,.2);background:rgba(0,0,0,.35);padding:0 10px;font-size:16px;font-weight:700;color:#fff}.xpd .more{position:sticky;bottom:0;z-index:2;display:block;width:100%;min-height:44px;border-top:1px solid rgba(255,255,255,.2);background:#10231d;color:#fde047;font-size:13px;font-weight:900}
+.xpd .row.auto{grid-template-columns:44px minmax(0,1fr) auto}.xpd .row .pm{margin:0 0 3px!important}
 .xpd .face{width:44px;height:44px;overflow:hidden;border-radius:8px}.xpd .face img{width:100%;height:100%}
 .xpd .al{display:flex;flex-direction:column;flex:1;min-height:0}
 .xpd .g4{display:grid;grid-template-columns:1fr 1fr;gap:6px}.xpd .g4>div{display:flex;align-items:center;gap:6px;padding:6px 10px;min-width:0}
@@ -50,7 +51,7 @@ html[data-mh-refresh] .xpd .xpb>.mhg-plate.thin.mhg-plate.mhg-plate:enabled:acti
 .xpd .side{gap:6px}.xpd .side>.mh-panel{padding-top:4px;padding-bottom:4px}.xpd .rws{display:grid;grid-template-columns:1fr 1fr;gap:0 16px}.xpd .rec{padding-top:8px!important;padding-bottom:8px!important}.xpd .al{display:grid;grid-template-columns:300px minmax(0,1fr);grid-template-rows:1fr auto;gap:0 12px}.xpd .al .list{grid-column:2;grid-row:1/3}.xpd .al .foot{grid-column:1;grid-row:2}.xpd-trial{left:75%;top:auto;bottom:8px}
 .xpd .rws{grid-template-columns:auto auto;gap:0 12px}.xpd .rws .rw{min-height:28px;grid-template-columns:24px 1fr auto}.xpd .rws .mhg-ico{--ico:22px!important}.xpd .rws .rw>span:not(.mhg-ico){font-size:12px;letter-spacing:-.03em;line-height:1.2;word-break:keep-all}.xpd .rws .rw>b{font-size:15px;letter-spacing:-.02em}
 .xpd .side>.go2{position:sticky;bottom:0;z-index:2;padding-bottom:4px;background:var(--mh-bg,#0b1020)}}
-@media (orientation:landscape) and (max-height:600px) and (max-width:720px){.xpd .al{grid-template-columns:232px minmax(0,1fr);gap:0 8px}.xpd .al .list{padding-left:6px;padding-right:6px}.xpd .row{grid-template-columns:36px minmax(0,1fr) 40px var(--xpv,48px) 40px}.xpd .row .face{width:36px;height:36px}.xpd .row .pm{min-width:40px}}
+@media (orientation:landscape) and (max-height:600px) and (max-width:720px){.xpd .al{grid-template-columns:232px minmax(0,1fr);gap:0 8px}.xpd [data-expedition-alloc-note]{font-size:11px;line-height:16px;margin-bottom:0}.xpd .al .list{padding-left:6px;padding-right:6px}.xpd .row{grid-template-columns:36px minmax(0,1fr) 40px var(--xpv,48px) 40px}.xpd .row .face{width:36px;height:36px}.xpd .row .pm{min-width:40px}}
 /* 場面が細い横の画面は、「編成を変える」を上の段・たまった旅の枠をその下の段に置く */
 @media (orientation:landscape) and (max-height:600px) and (max-width:780px){.xpd .sc:has(.xpd-edit) .num{top:46px;padding:4px 10px}.xpd .sc:has(.xpd-edit) .num:has([data-expedition-song-laps]) .lead{display:none}}
 @media (orientation:landscape) and (max-height:600px){.xpd .cols>.left.home{flex:1 1 0}.xpd .road{height:50px;margin-top:0}.xpd .road .w{width:28px;height:28px;top:3px;margin-left:-14px}.xpd .share,.xpd .kinds{margin-top:4px}.xpd .kinds{gap:4px}.xpd .kinds i{width:34px;height:34px}}
@@ -189,9 +190,15 @@ const ExpeditionRecord = ({ team, result, folded, onFold, onClose }) => {
 };
 
 // ---- 受け取り・絆を分ける ----
+// 「−」「＋」。押すと少しずつ、押し続けると一度に(＋は残り全部・−は0)。r1226-060
+const ExpeditionHold = ({ onTap, onHold, ...rest }) => {
+  const timer = useRef(null), held = useRef(false), stop = () => clearTimeout(timer.current), up = () => { stop(); if (held.current) setTimeout(() => { held.current = false; }, 60); };
+  useEffect(() => stop, []);
+  return <PlateButton thin className="pm" {...rest} onPointerDown={() => { stop(); held.current = false; timer.current = setTimeout(() => { held.current = true; onHold(); }, 500); }} onPointerUp={up} onPointerLeave={up} onPointerCancel={up} onContextMenu={(e) => e.preventDefault()} onClick={() => { stop(); if (held.current) held.current = false; else onTap(); }}/>;
+};
 const ExpeditionScreen = ({ api, start = null, onClose }) => {
   const [data, setData] = useState(null), [viewNow, setView] = useState(start === 'speed' ? 'speed' : 'get'), [guide, setGuide] = useState(null), [policy, setPolicy] = useState(null), [diffNow, setDiff] = useState(null), [loops, setLoops] = useState(null);
-  const [free, setFree] = useState(false), [alloc, setAlloc] = useState({}), [asNumber, setAsNumber] = useState(false), [pick, setPick] = useState(false), [busy, setBusy] = useState(false), [error, setError] = useState(''), [result, setResult] = useState(null), [folded, setFolded] = useState(false);
+  const [free, setFree] = useState(false), [alloc, setAlloc] = useState({}), [asNumber, setAsNumber] = useState(false), [find, setFind] = useState(''), [order, setOrder] = useState('lv'), listRef = useRef(null), outRef = useRef(null), touchedRef = useRef(false), toldRef = useRef(false), [outSeen, setOutSeen] = useState(false), [pick, setPick] = useState(false), [busy, setBusy] = useState(false), [error, setError] = useState(''), [result, setResult] = useState(null), [folded, setFolded] = useState(false);
   const [openTeam, setOpenTeam] = useState(false); // AUTO設定の「遠征の編成へ」から来た。読み終わったら組み直す画面を出す
   const [edit, setEdit] = useState(null); // 編成を組み直している間 { draft, spot }
   useEffect(() => { let alive = true; void api.load().then((d) => { if (!alive) return; const p = d.state.prefs, pol = normalizeQuickRewardPolicy(p.policy); setData(d); setPolicy(pol); setDiff(start === 'speed' && d.ids.includes(api.trialDifficulty()) ? api.trialDifficulty() : d.first); setFree(p.free); setAlloc(Object.fromEntries(Object.entries(p.alloc).filter(([id]) => d.masus.some((m) => String(m.masu.id) === id)))); setFolded(d.state.folded); if (start !== 'speed' && !d.state.started && !Object.keys(d.state.pace).length) setView('first'); if (start === 'team') setOpenTeam(true); else if (start !== 'speed' && start !== 'wait') { void api.markTutorial({ opened: true }); if (expeditionTutorialWanted(d.state, d.tutorial)) openGuide(d); } }); return () => { alive = false; }; }, []);
@@ -261,30 +268,56 @@ const ExpeditionScreen = ({ api, start = null, onClose }) => {
     setError(r.reason === 'rest' ? '絆を分け終わっていません' : r.reason === 'short' ? 'たまった旅が足りません' : r.reason === 'save' ? '端末に保存できませんでした。空きを作ってから押してください' : '受け取れませんでした。もう一度押してください');
     if (r.reason === 'rest') setView('alloc');
   };
-  const planOf = (byFree, by) => (byFree ? expeditionFreeBond(bondTotal, by, rawMasus, data.cap) : expeditionAutoBond(awards, rawMasus, data.cap));
+  // 編成に居て空きもあるのに、割合が0%のまま(上限で0%にした後に、上限が上がったなど)のモンスター。0%のまま受け取った事のある物(prefs.zero)は、決めた事なので数えない
+  const zeroOf = (by) => awards.map((a) => String(a.masuId)).filter((id) => !by[id] && !state.prefs.zero.includes(id)).filter((id) => { const m = masus.find((x) => String(x.masu.id) === id); return m && expeditionBondRoom(m.masu, data.cap) > 0; });
+  const planOf = (byFree, by) => (byFree ? expeditionFreeBond(bondTotal, by, rawMasus, data.cap, awards) : expeditionAutoBond(awards, rawMasus, data.cap));
   const broke = diff && count > 0 && !sample ? api.forecast({ difficulty: diff, loops: count, policy, gains: planOf(free, alloc).gains }) : null;
-  // 「全部受け取る」: いま選んでいる難易度と方針で、たまった分を全部。絆の分け方だけ、前に受け取った時と同じ。絆が余る時は受け取らず、分ける画面で余りを見せる(r1223-972・973)
+  // 「全部受け取る」: いま選んでいる難易度と方針で、たまった分を全部。絆の分け方は、いま画面で決めている物(開いた時は、前に受け取った時の物)。前は、分け方を直しても前の割合で配っていた(r1226-059)。絆が余る時は受け取らず、分ける画面で余りを見せる(r1223-972・973)
   const receiveAll = () => {
-    const all = expeditionRewards(diff, max, policy), rows = all.bond > 0 ? api.awards(all.bond) : [], sum = rows.reduce((s, a) => s + a.gain, 0), p = state.prefs, mine = Object.fromEntries(Object.entries(p.alloc).filter(([id]) => masus.some((m) => String(m.masu.id) === id)));
-    const rest = (p.free ? expeditionFreeBond(sum, mine, rawMasus, data.cap) : expeditionAutoBond(rows, rawMasus, data.cap)).rest;
-    if (sum > 0 && rest > 0) { setError(''); setLoops(null); setFree(p.free); setAlloc(mine); setView('alloc'); return; }
-    void receive({ difficulty: diff, loops: max, policy, free: p.free, alloc: mine });
+    const all = expeditionRewards(diff, max, policy), rows = all.bond > 0 ? api.awards(all.bond) : [], sum = rows.reduce((s, a) => s + a.gain, 0);
+    const rest = (free ? expeditionFreeBond(sum, alloc, rawMasus, data.cap, rows) : expeditionAutoBond(rows, rawMasus, data.cap)).rest;
+    // 0%のままのモンスターが居る時は、1度だけ分ける画面へ寄せて知らせる。自分で割合を触った後・もう知らせた後は止めない
+    const tell = sum > 0 && free && !touchedRef.current && !toldRef.current && zeroOf(alloc).length > 0;
+    if (tell) toldRef.current = true;
+    if (tell || (sum > 0 && rest > 0)) { setError(''); setLoops(null); setView('alloc'); return; }
+    void receive({ difficulty: diff, loops: max, policy, free, alloc });
   };
   if (view === 'alloc') {
-    const plan = planOf(free, alloc), used = Object.values(alloc).reduce((s, v) => s + v, 0), order = new Map(awards.map((a, i) => [String(a.masuId), i]));
-    const rows = masus.filter((m) => free || order.has(String(m.masu.id))).sort((a, b) => (order.get(String(a.masu.id)) ?? 999) - (order.get(String(b.masu.id)) ?? 999));
-    const change = (id, d) => setAlloc((cur) => { const now = cur[id] || 0, room = 100 - Object.values(cur).reduce((s, v) => s + v, 0), next = Math.max(0, Math.round((now + Math.min(d, room)) * 10) / 10), out = { ...cur, [id]: next }; if (!next) delete out[id]; return out; });
-    const even = () => { const list = awards.map((a) => String(a.masuId)), each = Math.floor(1000 / list.length) / 10, out = {}; list.forEach((id, i) => { out[id] = i ? each : Math.round((100 - each * (list.length - 1)) * 10) / 10; }); setAlloc(out); };
+    const plan = planOf(free, alloc), used = Object.values(alloc).reduce((s, v) => s + v, 0), place = new Map(awards.map((a, i) => [String(a.masuId), i]));
+    const rows = masus.filter((m) => place.has(String(m.masu.id))).sort((a, b) => place.get(String(a.masu.id)) - place.get(String(b.masu.id)));
+    // 編成外のマスモン。自由の時だけ、編成の下に並べる(r1226-060)
+    const outAll = free ? masus.filter((m) => !place.has(String(m.masu.id))) : [], roomOf = new Map(outAll.map((m) => [m, order === 'room' ? expeditionBondRoom(m.masu, data.cap) : expeditionInt(m.masu.bondXp)]));
+    const outs = outAll.filter((m) => m.name.includes(find.trim())).sort((a, b) => roomOf.get(b) - roomOf.get(a));
+    const seeOut = () => { const list = listRef.current, head = outRef.current; if (list && head) setOutSeen(head.getBoundingClientRect().top < list.getBoundingClientRect().bottom - 60); };
+    const put = (next) => { touchedRef.current = true; setAlloc(next); };
+    // 「＋」は、残りがあれば残りから。残りが無ければ、いちばん多いモンスターから移す(r1226-059)
+    const change = (id, d) => put((cur) => {
+      const now = cur[id] || 0, left = Math.max(0, 100 - Object.values(cur).reduce((s, v) => s + v, 0)), out = { ...cur }, tidy = (v) => Math.max(0, Math.round(v * 10) / 10);
+      const from = d > 0 && left < .05 ? Object.keys(cur).filter((k) => k !== id && cur[k] > 0).sort((a, b) => cur[b] - cur[a])[0] : null, add = d < 0 ? d : from ? Math.min(d, cur[from]) : Math.min(d, left);
+      if (from) out[from] = tidy(cur[from] - add);
+      out[id] = tidy(now + add);
+      [id, from].forEach((k) => { if (k && !out[k]) delete out[k]; });
+      return out;
+    });
+    const even = () => { const list = awards.map((a) => String(a.masuId)), each = Math.floor(1000 / list.length) / 10, out = {}; list.forEach((id, i) => { out[id] = i ? each : Math.round((100 - each * (list.length - 1)) * 10) / 10; }); put(out); };
     const bondText = expeditionFmt(bondTotal); // 1体に入る数の桁。増やしても「−」「＋」にくっつかないよう、欄の幅を先に決める
-    const fullNames = free ? plan.full : [], note = plan.rest > 0 ? (free ? fullNames.length ? `${(masus.find((m) => String(m.masu.id) === fullNames[0]) || {}).name || ''}は上限。余り ${expeditionFmt(plan.rest)}` : `あと ${expeditionFmt(plan.rest)} を分けてください` : `みんな上限。${expeditionFmt(plan.rest)} は入りません`) : '';
+    const zero = free && !plan.todo ? zeroOf(alloc).length : 0;
+    // 「まだ割合を決めていない分」と「上限で入らない分」は別の事なので、別の行で知らせる(r1226-059)
+    const notes = !free ? [plan.rest > 0 && `みんな上限。${expeditionFmt(plan.rest)} は入りません`] : [plan.todo > 0 && `まだ決めていない ${expeditionFmt(plan.todo)}(＋の長押しで全部)`, plan.moved > 0 && `上限で入らない ${expeditionFmt(plan.moved)} は、ほかへ回す`, plan.left > 0 && `みんな上限。${expeditionFmt(plan.left)} は入りません`, zero > 0 && `編成の${zero}体が0%のまま。「＋」か「均等」で分けられる`];
+    const allocRow = (m) => { const id = String(m.masu.id), gain = plan.gains[id] || 0, r = applyBondXpGain(m.masu, gain, data.cap), pct = alloc[id] || 0, sum = expeditionFmt(gain), small = asNumber && sum.length <= 8 ? 'text-[13px]' : 'text-[11px]', stop = expeditionBondRoom(m.masu, data.cap) <= gain, part = (v) => Math.max(0, Math.min(100, v.xpIntoLevel / v.xpForNext * 100)), from = part(r.before), to = part(r.after);
+      return <div key={id} className={`row${free ? '' : ' auto'}`} data-expedition-alloc-row={id}><ExpeditionFace mon={m.mon}/><div className="min-w-0"><div className="truncate text-[13px] font-black">{m.name}<span className="ml-1 text-[11px] font-bold text-slate-400">{m.slot}</span></div><div className="whitespace-nowrap text-[11px] font-bold tabular-nums">Lv.{r.before.level}<span style={{ color: r.after.level > r.before.level ? '#fde047' : '#94a3b8' }}> → {r.after.level}</span></div>
+          <div className="next" data-expedition-alloc-next aria-hidden="true"><i style={{ width: `${stop ? 100 : to}%`, background: stop ? '#64748b' : '#fde047' }}/>{!stop && r.after.level === r.before.level && <i style={{ width: `${from}%`, background: '#8a7a3a' }}/>}</div><div className={`whitespace-nowrap text-[10px] font-bold tabular-nums ${stop ? 'text-red-400' : 'text-slate-300'}`}>{stop ? '上限' : `次Lvまで ${expeditionFmt(r.after.xpForNext - r.after.xpIntoLevel)}`}</div></div>
+        {free ? <><ExpeditionHold aria-label={`${m.name}を減らす`} disabled={!pct} onTap={() => change(id, -5)} onHold={() => change(id, -100)}>−</ExpeditionHold><div className="flex flex-col items-center whitespace-nowrap tabular-nums" data-expedition-alloc-value={`${pct}/${gain}`}><b className={`font-black ${asNumber ? small : 'text-[13px]'}`}>{asNumber ? sum : `${pct}%`}</b><small className="text-[11px] font-bold" style={{ color: '#cbd5e1' }}>{asNumber ? `${pct}%` : sum}</small></div><ExpeditionHold aria-label={`${m.name}を増やす`} disabled={pct >= 99.95} onTap={() => change(id, 5)} onHold={() => { if (used < 99.95) change(id, 100); }}>＋</ExpeditionHold></> : <b className="text-[13px] font-black tabular-nums">+{sum}</b>}</div>; };
     return page('alloc', <ExpeditionShell title="絆を分ける" back="受け取りへ戻る" onBack={() => setView('get')}><div className="al"><div>
       <SegSwitch style={{ display: 'grid', gridTemplateColumns: '1fr 1fr' }} items={[{ id: 'auto', label: 'おまかせ' }, { id: 'free', label: '自由' }]} value={free ? 'free' : 'auto'} onChange={(v) => { setFree(v === 'free'); if (v === 'free' && !Object.keys(alloc).length) even(); }}/>
-      <div className="my-2 flex shrink-0 flex-wrap items-end justify-between gap-2"><div><div className="text-[11px] font-bold text-slate-300">{free ? '残り / 合計' : '合計'}</div><b className="whitespace-nowrap text-[16px] font-black tabular-nums">{free ? `${expeditionFmt(plan.rest)} / ` : ''}{expeditionFmt(bondTotal)}</b></div>
-        {free ? <div className="evn"><PlateButton thin onClick={even}>均等</PlateButton><SegSwitch items={[{ id: 'p', label: '割合' }, { id: 'n', label: '数' }]} value={asNumber ? 'n' : 'p'} onChange={(v) => setAsNumber(v === 'n')}/></div> : <span className="text-[11px] font-bold text-slate-300">勇者 1・供 1/2・控え 1/4</span>}</div>
-      <div className="mb-2 text-[13px] font-black" style={{ color: '#fde047', minHeight: 20 }}>{error || note}</div>{broke && <div className="mb-2"><ExpeditionSpent broke={broke}/></div>}</div>
-      <div className={`list ${SCREEN_PANEL_CLASS}`} data-expedition-alloc={free ? 'free' : 'auto'} style={{ '--xpv': `${asNumber ? Math.max(48, bondText.length * (bondText.length > 8 ? 6.8 : 7.8) + 4) : 48}px` }}>{rows.map((m) => { const id = String(m.masu.id), gain = plan.gains[id] || 0, r = applyBondXpGain(m.masu, gain, data.cap), pct = alloc[id] || 0;
-        return <div key={id} className={`row${free ? '' : ' auto'}`}><ExpeditionFace mon={m.mon}/><div className="min-w-0"><div className="truncate text-[13px] font-black">{m.name}<span className="ml-1 text-[11px] font-bold text-slate-400">{m.slot}</span></div><div className="whitespace-nowrap text-[11px] font-bold tabular-nums">Lv.{r.before.level}<span style={{ color: r.after.level > r.before.level ? '#fde047' : '#94a3b8' }}> → {r.after.level}</span>{fullNames.includes(id) && <span className="text-red-400"> 上限</span>}</div></div>
-          {free ? <><PlateButton thin className="pm" aria-label={`${m.name}を減らす`} disabled={!pct} onClick={() => change(id, -5)}>−</PlateButton><b className={`text-center font-black tabular-nums ${asNumber && bondText.length > 8 ? 'text-[11px]' : 'text-[13px]'}`}>{asNumber ? expeditionFmt(gain) : `${pct}%`}</b><PlateButton thin className="pm" aria-label={`${m.name}を増やす`} disabled={used >= 99.95} onClick={() => change(id, 5)}>＋</PlateButton></> : <b className="text-[13px] font-black tabular-nums">+{expeditionFmt(gain)}</b>}</div>; })}</div>
+      <div className="my-2 flex shrink-0 flex-wrap items-baseline justify-between gap-x-2"><div className="whitespace-nowrap"><span className="text-[11px] font-bold text-slate-300">{free ? '残り / 合計 ' : '合計 '}</span><b className="text-[16px] font-black tabular-nums">{free ? `${expeditionFmt(plan.rest)} / ` : ''}{expeditionFmt(bondTotal)}</b></div>
+        {!free && <span className="text-[11px] font-bold text-slate-300">勇者 1・供 1/2・控え 1/4</span>}</div>
+      {free && <div className="evn"><PlateButton thin onClick={even}>均等</PlateButton><PlateButton thin data-expedition-alloc-clear disabled={!used} onClick={() => put({})}>クリア</PlateButton><SegSwitch items={[{ id: 'p', label: '割合' }, { id: 'n', label: '数' }]} value={asNumber ? 'n' : 'p'} onChange={(v) => setAsNumber(v === 'n')}/></div>}
+      <div className="mb-2 text-[13px] font-black leading-5" data-expedition-alloc-note style={{ color: '#fde047', minHeight: 20 }}>{error || notes.filter(Boolean).map((t) => <div key={t} style={JA_LABEL_STYLE}>{jaWrap(t)}</div>)}</div>{broke && <div className="mb-2"><ExpeditionSpent broke={broke}/></div>}</div>
+      <div ref={listRef} onScroll={seeOut} className={`list ${SCREEN_PANEL_CLASS}`} data-expedition-alloc={free ? 'free' : 'auto'} style={{ '--xpv': `${Math.max(48, bondText.length * (asNumber && bondText.length <= 8 ? 7.8 : 6.8) + 4)}px` }}>{rows.map(allocRow)}
+        {outAll.length > 0 && <><div ref={outRef} className="out" data-expedition-alloc-out={outAll.length}><h3 className="text-[13px] font-black">編成外のマスモン {outAll.length}体</h3><div className="flex items-center gap-2"><input type="search" value={find} onChange={(e) => setFind(e.target.value)} placeholder="名前で探す" aria-label="名前で探す" enterKeyHint="search"/><SegSwitch items={[{ id: 'lv', label: 'Lv順' }, { id: 'room', label: '空き順' }]} value={order} onChange={setOrder}/></div></div>
+          {outs.map(allocRow)}{!outs.length && <p className="py-3 text-center text-[11px] font-bold text-slate-300">見つかりません</p>}
+          {!outSeen && <button type="button" className="more" data-expedition-alloc-more onClick={() => { const list = listRef.current; list.scrollTo({ top: list.scrollTop + outRef.current.getBoundingClientRect().top - list.getBoundingClientRect().top - 8, behavior: 'smooth' }); }}>▼ 編成外のマスモン {outAll.length}体</button>}</>}</div>
       <div className="foot mt-2 shrink-0"><PlateButton wide data-expedition-claim disabled={busy || (free && plan.rest > 0)} onClick={() => receive({ difficulty: diff, loops: count, policy, free, alloc })}>受け取る</PlateButton></div></div></ExpeditionShell>);
   }
   const step = max >= 50 ? 10 : 1, row = (src, name, v) => <div className="rw" key={name}><GameIcon src={src} size={28}/><span className="text-[13px] font-bold">{name.split('|').map((x, i) => <React.Fragment key={x}>{i > 0 && <wbr/>}{x}</React.Fragment>)}</span><b className="text-[16px] font-black tabular-nums">+{expeditionFmt(v)}</b></div>, rest = diff ? Math.max(0, (1 - ((state.pool[diff]?.laps || 0) % 1)) * expeditionPace(state, diff)) : 0;
