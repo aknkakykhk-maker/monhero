@@ -450,6 +450,7 @@ const BATTLE_SETTING_GROUPS = Object.freeze([
 function BattleSettingsStone({ onBack, screenStyle, onScreenStyle, cardLook, onCardLook, fxSettings, onFx, autoLoad }) {
   const [tab, setTab] = useState('look');
   const [openHelp, setOpenHelp] = useState('');
+  const [numStyle, setNumStyle] = useState(() => BATTLE_NUM_STYLE.value);
   const settings = normalizeBattleFxSettings(fxSettings);
   const taken = BATTLE_SETTING_GROUPS.flatMap(group => group.keys || []);
   const group = BATTLE_SETTING_GROUPS.find(item => item.id === tab) || BATTLE_SETTING_GROUPS[0];
@@ -477,6 +478,7 @@ function BattleSettingsStone({ onBack, screenStyle, onScreenStyle, cardLook, onC
       <div key={group.id} data-battle-settings className={`${SCREEN_LIST_CLASS} mhs-choices w-full max-w-md mx-auto pb-4`}>
         {group.id === 'look' && row({ key: 'screen', title: 'タクティクスバトル画面', desc: 'タクティクスバトルの表示を選びます。通常のクラシックバトルには影響しません。戦闘ルールは旧／新で共通です。', options: BATTLE_SCREEN_STYLE_LABELS, value: screenStyle, onChange: onScreenStyle, attrs: { 'data-battle-screen-setting': '' }, optionAttr: 'data-battle-screen-style' })}
         {group.id === 'look' && row({ key: 'card', title: '行動カードの見た目', desc: 'タクティクスバトル(新)の手札のカードの見た目を選びます。カードの効果や大きさ・操作は同じです。', options: BATTLE_CARD_LOOKS, value: cardLook, onChange: onCardLook, attrs: { 'data-battle-card-look-setting': '' }, optionAttr: 'data-battle-card-look' })}
+        {group.id === 'look' && row({ key: 'num', title: 'ダメージの表示', desc: BATTLE_NUM_STYLE_DESC, options: BATTLE_NUM_STYLES, value: numStyle, onChange: id => setNumStyle(BATTLE_NUM_STYLE.set(id)), attrs: { 'data-battle-num-setting': '' }, optionAttr: 'data-battle-num-style' })}
         {items.map(item => row({ key: item.key, title: item.title, desc: item.desc, options: item.options, value: settings[item.key], onChange: id => onFx(item.key, id), attrs: { 'data-battle-fx-setting': item.key }, optionAttr: 'data-battle-fx-option',
           extra: item.key === 'load' && autoLoad && autoLoad !== settings.load ? <p data-battle-fx-auto-note>かくつきが続いたので、いまは「{(item.options.find(option => option.id === autoLoad) || {}).label}」で表示しています。アプリを開き直すか、ここで選び直すと元に戻ります。</p> : null }))}
       </div>

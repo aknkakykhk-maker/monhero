@@ -850,15 +850,82 @@ const JA_LABEL_STYLE = Object.freeze({ ...JA_WRAP_STYLE, textWrap: 'balance' });
 // 切り上げると持っていない数に見えるので、端は切り捨てる。保存値は変えない(出し方だけ)
 // 1億未満の書式は、呼ぶたびに作らず1つを使い回す(toLocaleString() と同じ既定の書式。裏クイック中の HOME で毎秒十数回呼ばれる・2026-11-28 台帳 r1126-104 追記4)
 let compactCountFmt = null;
+// 京(1万兆)・垓(1万京)まで同じ書き方(2026-12-26 r1223-951)。端は「上から3桁ぶんの単位」で先に割って切り捨てる(1.15兆 が 1.14兆 にならない)
 const compactCount = (value) => {
   const n = Math.floor(Number(value));
   if (!Number.isFinite(n)) return '0';
   const a = Math.abs(n);
-  if (a < 1e8) { try { if (!compactCountFmt) compactCountFmt = new Intl.NumberFormat(); return compactCountFmt.format(n); } catch (_) { return n.toLocaleString(); } }
-  const [unit, div] = a >= 1e12 ? ['兆', 1e12] : ['億', 1e8];
-  const v = a / div, digits = v >= 100 ? 0 : v >= 10 ? 1 : 2, f = Math.pow(10, digits);
-  return `${n < 0 ? '-' : ''}${(Math.floor(v * f) / f).toLocaleString(undefined, { maximumFractionDigits: digits })}${unit}`;
+  const group = (x) => { try { if (!compactCountFmt) compactCountFmt = new Intl.NumberFormat(); return compactCountFmt.format(x); } catch (_) { return x.toLocaleString(); } };
+  if (a < 1e8) return group(n);
+  const [unit, div] = a >= 1e20 ? ['垓', 1e20] : a >= 1e16 ? ['京', 1e16] : a >= 1e12 ? ['兆', 1e12] : ['億', 1e8];
+  const f = a >= div * 100 ? 1 : a >= div * 10 ? 10 : 100, k = Math.floor(a / (div / f));
+  return `${n < 0 ? '-' : ''}${f === 1 ? group(k) : k / f}${unit}`;
 };
+// 設定「ダメージの表示」(2026-12-26 r1223-998 社長「ダメージ表記は設定で変えられるように」)。設定 → バトル設定と、戦いの中の歯車の両方から変えられる。
+//   保存は新しいキー mh_battle_num_style_v1('short' / 'full')だけ。無い・壊れているときは 'short'(短く)。見せる字だけに効く
+const BATTLE_NUM_STYLES = Object.freeze([
+  { id: 'short', label: '短く', note: '2.17億 のように出す' },
+  { id: 'full', label: '細かく', note: '217,812,183 のように出す' },
+]);
+const normalizeBattleNumStyle = (v) => (v === 'full' ? 'full' : 'short');
+const BATTLE_NUM_STYLE = (() => {
+  const KEY = 'mh_battle_num_style_v1';
+  let style = 'short';
+  try { style = normalizeBattleNumStyle(localStorage.getItem(KEY)); } catch (e) { style = 'short'; }
+  return {
+    get value() { return style; },
+    set(next) { style = normalizeBattleNumStyle(next); try { localStorage.setItem(KEY, style); } catch (e) {} return style; },
+  };
+})();
+const BATTLE_NUM_STYLE_DESC = '戦いの画面とWAVEリザルトで、1億からのダメージ・回復・ライフなどの出し方を選びます。「細かく」でも、狭くて字が読めない大きさになる所は短く出ます。ログとスコアは、いつも細かい数字です。ダメージの計算は変わりません。';
+// 戦いの数字の出し方(2026-12-26 r1223-951 社長「表記は億から変えて、ログでは細かく出るように」)。
+//   見せる字だけ。計算・保存・ランキングへ送る値には使わない。
+//   battleNumText … 文の中の4桁以上の数を、画面用(1億から短く)か full(ログ用・区切りつきの全部の桁)に直す。
+//     keep … 直してはいけない言葉(数字の入ったマスモンの名前)
+const battleNumText = (text, full = false, keep = null) => {
+  const t = String(text ?? '');
+  const name = Array.isArray(keep) ? keep.find(k => k && /\d{4}/.test(k) && t.includes(k)) : null;
+  if (name) return t.split(name).map(part => battleNumText(part, full, keep.filter(k => k !== name))).join(name);
+  return t.replace(/\d[\d,]*(?:\.\d+)?(?:e\+\d+)?/g, (m) => {
+    const tail = m.endsWith(',') ? ',' : '', n = Number(m.replace(/,/g, ''));
+    if (!(n >= 1000) || (n < 1e8 && m.includes('.'))) return m;
+    return `${full ? battleFullNum(n) : compactCount(n)}${tail}`;
+  });
+};
+// ログ用の細かい数。書式は compactCount と同じ1つを使い回す
+const battleFullNum = (value) => { const n = Math.floor(Number(value)) || 0; if (Math.abs(n) >= 1e8) { if (!compactCountFmt) compactCount(0); if (compactCountFmt) return compactCountFmt.format(n); } return Math.abs(n) >= 1e8 ? n.toLocaleString() : compactCount(n); };
+// 補正の割合(0.5 → 50)。1,000%までは小数1桁、そこから区切りつきの整数、1万%からは「192万」、1億%からは「2.17億」。
+//   枠の隅の札は幅90pxほど(320幅)で、ダメージと同じ「1億から」だと画面の外へ出るので、割合だけ万から縮める
+const battlePctNum = (rate, room = 0, base = 11) => {
+  const p = Math.abs((Number(rate) || 0) * 100);
+  if (p < 1000) return p.toFixed(1);
+  if (BATTLE_NUM_STYLE.value === 'full' && battleNumEm(`+${battleFullNum(p)}%`) * Math.min(base, 10) <= room) return battleFullNum(p); // 「細かく」は、枠に入る桁まで
+  if (p < 1e4 || p >= 1e8) return compactCount(p);
+  const f = p >= 1e6 ? 1 : p >= 1e5 ? 10 : 100, k = Math.floor(p / (1e4 / f));
+  return `${f === 1 ? compactCount(k) : k / f}万`;
+};
+// 「細かく」のとき、置ける幅(room・px)に1行で入る大きさまで字を縮める。min より小さくなる所は短い書き方にする。
+//   build … 数の書き方(fmt)を受け取って文を返す関数。1億未満だけの文は、どちらの設定でも同じ字・同じ大きさのまま
+const battleFit = (build, room, base, min = 10) => {
+  const short = build(compactCount);
+  if (BATTLE_NUM_STYLE.value !== 'full') return { t: short };
+  const full = build(battleFullNum);
+  if (full === short) return { t: short };
+  const size = Math.min(base, Math.floor(room / battleNumEm(full) * 10) / 10);
+  return size >= min ? { t: full, s: size < base ? size : undefined } : { t: short };
+};
+const BattleNum = ({ of, room, base, min = 10 }) => {
+  const { t, s } = battleFit(typeof of === 'function' ? of : (fmt) => fmt(of), room, base, min);
+  return s ? <span data-battle-num-fit style={{ fontSize: `${s}px` }}>{t}</span> : t;
+};
+// 戦いの列の幅・味方の枠1つの幅(px・見込み)。横の低い画面は左の6割弱が戦いの列
+const battleColPx = () => { const w = typeof window === 'undefined' ? 390 : window.innerWidth, h = typeof window === 'undefined' ? 844 : window.innerHeight; return w > h && h <= 520 ? w * .58 : Math.min(w, 600); };
+const battleSlotPx = () => (battleColPx() - 48) / 4;
+const battleResultPx = () => { const w = typeof window === 'undefined' ? 390 : window.innerWidth, h = typeof window === 'undefined' ? 844 : window.innerHeight; return (w > h && h <= 520 ? w * .5 : Math.min(w, 448)) - 72; }; // WAVE の結果の札の中の幅(見込み)
+// 「細かく」で敵の上限まで並べると名前が折れる桁(13桁から・狭い画面)では、上限を出さない(残りの割合は棒で分かる)
+const battleHpMaxHidden = (max) => BATTLE_NUM_STYLE.value === 'full' && Number(max) >= 1e10 && battleColPx() < 600;
+// 数字の札の字の幅(em)。枠の横幅から字の大きさの上限を決めるのに使う
+const battleNumEm = (text) => { let w = 0; for (const c of String(text ?? '')) w += /\d/.test(c) ? .66 : /[,.!\s]/.test(c) ? .36 : c === '+' || c === '-' ? .66 : 1.02; return Math.max(1, w); };
 // 縮めた数。押すと細かい数が小さな札で出る(2.5秒で消える)。縮めていないときはふつうの字のまま
 const CompactCount = ({ value, className = '', style }) => {
   const [open, setOpen] = React.useState(false);
