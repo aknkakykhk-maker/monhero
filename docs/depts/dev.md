@@ -36,6 +36,7 @@ node tools/ctx.js brief               いまの状態
 - `monster-hero/src/parts/44-*`
 - `monster-hero/src/parts/50-*`
 - `monster-hero/src/parts/51-*`
+- `monster-hero/src/parts/52-mission-go.jsx`
 - `monster-hero/src/parts/52-screen-missions.jsx`
 - `monster-hero/src/parts/53-*`
 - `monster-hero/src/parts/54-*`
