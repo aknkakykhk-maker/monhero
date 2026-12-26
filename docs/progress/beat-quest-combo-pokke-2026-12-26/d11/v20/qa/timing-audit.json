@@ -1,0 +1,84 @@
+{
+  "horizontal": {
+    "dataPlanDialogBoardExactVsV16": true,
+    "roi": [
+      329,
+      78,
+      844,
+      390
+    ],
+    "stopFrames": 3,
+    "stopAndRelease": [
+      {
+        "t": 4433.333333333336,
+        "file": "frame-00258.png"
+      },
+      {
+        "t": 4466.6666666666715,
+        "file": "frame-00259.png",
+        "mae": 0.005771305285868392,
+        "nz": 492
+      },
+      {
+        "t": 4500,
+        "file": "frame-00260.png",
+        "mae": 0.005767156252593146,
+        "nz": 495
+      },
+      {
+        "t": 4533.333333333336,
+        "file": "frame-00261.png",
+        "mae": 27.665096257571985,
+        "nz": 126115
+      },
+      {
+        "t": 4566.6666666666715,
+        "file": "frame-00262.png",
+        "mae": 19.949614139905403,
+        "nz": 142818
+      }
+    ],
+    "note": "Fixed source 4430-4510ms, comparison excludes number region. 30fps sampling establishes the visible pause, source establishes 80ms. Following 2 release frames should differ."
+  },
+  "vertical": {
+    "dataPlanDialogBoardExactVsV16": true,
+    "roi": [
+      0,
+      101,
+      390,
+      573
+    ],
+    "stopFrames": 3,
+    "stopAndRelease": [
+      {
+        "t": 4433.333333333336,
+        "file": "frame-00258.png"
+      },
+      {
+        "t": 4466.6666666666715,
+        "file": "frame-00259.png",
+        "mae": 0.03705091988990294,
+        "nz": 1973
+      },
+      {
+        "t": 4500,
+        "file": "frame-00260.png",
+        "mae": 0.03637367811096625,
+        "nz": 1978
+      },
+      {
+        "t": 4533.333333333336,
+        "file": "frame-00261.png",
+        "mae": 24.299004056207448,
+        "nz": 129465
+      },
+      {
+        "t": 4566.6666666666715,
+        "file": "frame-00262.png",
+        "mae": 16.90634325655512,
+        "nz": 157051
+      }
+    ],
+    "note": "Fixed source 4430-4510ms, comparison excludes number region. 30fps sampling establishes the visible pause, source establishes 80ms. Following 2 release frames should differ."
+  }
+}

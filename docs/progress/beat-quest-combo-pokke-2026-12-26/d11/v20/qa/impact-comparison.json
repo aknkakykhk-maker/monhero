@@ -1,0 +1,628 @@
+{
+  "horizontal": {
+    "hitTimes": [
+      3820,
+      4430,
+      4430
+    ],
+    "comparisonSha": [
+      "221a9341e6e191d07eee7b80917588f9a3c0bdec1c82eb28cf4d3d56b66d9f3f",
+      "100df3157ea35306317fcfb2786b9d17b462a0d416779a18f5fa97436a1124d9",
+      "2b7aeba57fe70bc05833bd1502d26d77254cf7863ae480689e061f794f52a43d"
+    ],
+    "records": [
+      {
+        "relativeMs": -140,
+        "references": [
+          {
+            "file": "frame-00196.png",
+            "sceneMs": 3666.6666666666715,
+            "brightFraction": 0.07029104386924293,
+            "warmFraction": 0.010751610159193098
+          },
+          {
+            "file": "frame-00254.png",
+            "sceneMs": 4300,
+            "brightFraction": 0.0004891238303560578,
+            "warmFraction": 0.017496050552922592
+          },
+          {
+            "file": "frame-00254.png",
+            "sceneMs": 4300,
+            "brightFraction": 0.0004891238303560578,
+            "warmFraction": 0.01743832786486815
+          }
+        ]
+      },
+      {
+        "relativeMs": -70,
+        "references": [
+          {
+            "file": "frame-00198.png",
+            "sceneMs": 3733.3333333333358,
+            "brightFraction": 0.07297970591809454,
+            "warmFraction": 0.010745534086766314
+          },
+          {
+            "file": "frame-00256.png",
+            "sceneMs": 4366.6666666666715,
+            "brightFraction": 0.0004405152509417912,
+            "warmFraction": 0.017486936444282414
+          },
+          {
+            "file": "frame-00256.png",
+            "sceneMs": 4366.6666666666715,
+            "brightFraction": 0.0004405152509417912,
+            "warmFraction": 0.017471746263215456
+          }
+        ]
+      },
+      {
+        "relativeMs": -30,
+        "references": [
+          {
+            "file": "frame-00200.png",
+            "sceneMs": 3800,
+            "brightFraction": 0.0626807631546968,
+            "warmFraction": 0.00600923563008871
+          },
+          {
+            "file": "frame-00257.png",
+            "sceneMs": 4400,
+            "brightFraction": 0.0004010207801676996,
+            "warmFraction": 0.017468708227002066
+          },
+          {
+            "file": "frame-00257.png",
+            "sceneMs": 4400,
+            "brightFraction": 0.0004010207801676996,
+            "warmFraction": 0.017468708227002066
+          }
+        ]
+      },
+      {
+        "relativeMs": 0,
+        "references": [
+          {
+            "file": "frame-00201.png",
+            "sceneMs": 3833.3333333333358,
+            "brightFraction": 0.01908494349252643,
+            "warmFraction": 0.024714424595941184
+          },
+          {
+            "file": "frame-00258.png",
+            "sceneMs": 4433.333333333336,
+            "brightFraction": 0.0009964758779924658,
+            "warmFraction": 0.05100558998663264
+          },
+          {
+            "file": "frame-00258.png",
+            "sceneMs": 4433.333333333336,
+            "brightFraction": 0.0023878964637258477,
+            "warmFraction": 0.047062218981650264
+          }
+        ]
+      },
+      {
+        "relativeMs": 35,
+        "references": [
+          {
+            "file": "frame-00202.png",
+            "sceneMs": 3866.6666666666715,
+            "brightFraction": 0.019191274759995137,
+            "warmFraction": 0.020263701543322396
+          },
+          {
+            "file": "frame-00259.png",
+            "sceneMs": 4466.6666666666715,
+            "brightFraction": 0.0006622918945193827,
+            "warmFraction": 0.043854052740308666
+          },
+          {
+            "file": "frame-00259.png",
+            "sceneMs": 4466.6666666666715,
+            "brightFraction": 0.0023878964637258477,
+            "warmFraction": 0.041566411471624744
+          }
+        ]
+      },
+      {
+        "relativeMs": 70,
+        "references": [
+          {
+            "file": "frame-00203.png",
+            "sceneMs": 3900,
+            "brightFraction": 0.019279377810183497,
+            "warmFraction": 0.018064163324826833
+          },
+          {
+            "file": "frame-00260.png",
+            "sceneMs": 4500,
+            "brightFraction": 0.00040405881638109125,
+            "warmFraction": 0.038027099283023454
+          },
+          {
+            "file": "frame-00260.png",
+            "sceneMs": 4500,
+            "brightFraction": 0.0023878964637258477,
+            "warmFraction": 0.03876230404666424
+          }
+        ]
+      },
+      {
+        "relativeMs": 105,
+        "references": [
+          {
+            "file": "frame-00204.png",
+            "sceneMs": 3933.3333333333358,
+            "brightFraction": 0.018693036820998907,
+            "warmFraction": 0.017365414995746748
+          },
+          {
+            "file": "frame-00261.png",
+            "sceneMs": 4533.333333333336,
+            "brightFraction": 0.0003858305991007413,
+            "warmFraction": 0.03477640053469437
+          },
+          {
+            "file": "frame-00261.png",
+            "sceneMs": 4533.333333333336,
+            "brightFraction": 0.020497630331753555,
+            "warmFraction": 0.06132276096731073
+          }
+        ]
+      },
+      {
+        "relativeMs": 145,
+        "references": [
+          {
+            "file": "frame-00205.png",
+            "sceneMs": 3966.6666666666715,
+            "brightFraction": 0.013792684408798153,
+            "warmFraction": 0.01729250212662535
+          },
+          {
+            "file": "frame-00262.png",
+            "sceneMs": 4566.6666666666715,
+            "brightFraction": 0.00040709685259448294,
+            "warmFraction": 0.03247660712115688
+          },
+          {
+            "file": "frame-00262.png",
+            "sceneMs": 4566.6666666666715,
+            "brightFraction": 0.029918580629481103,
+            "warmFraction": 0.055829991493498606
+          }
+        ]
+      },
+      {
+        "relativeMs": 215,
+        "references": [
+          {
+            "file": "frame-00207.png",
+            "sceneMs": 4033.3333333333358,
+            "brightFraction": 0.0012212905577834489,
+            "warmFraction": 0.0172013610402236
+          },
+          {
+            "file": "frame-00264.png",
+            "sceneMs": 4633.333333333336,
+            "brightFraction": 0.000306841657552558,
+            "warmFraction": 0.02684104994531535
+          },
+          {
+            "file": "frame-00264.png",
+            "sceneMs": 4633.333333333336,
+            "brightFraction": 0.027782841171466763,
+            "warmFraction": 0.038446348280471505
+          }
+        ]
+      },
+      {
+        "relativeMs": 300,
+        "references": [
+          {
+            "file": "frame-00210.png",
+            "sceneMs": 4133.333333333336,
+            "brightFraction": 0.0012425568112771905,
+            "warmFraction": 0.017198323004010207
+          },
+          {
+            "file": "frame-00267.png",
+            "sceneMs": 4733.333333333336,
+            "brightFraction": 0.00033722201968647465,
+            "warmFraction": 0.020537124802527645
+          },
+          {
+            "file": "frame-00267.png",
+            "sceneMs": 4733.333333333336,
+            "brightFraction": 0.0009782476607121157,
+            "warmFraction": 0.020187750637987605
+          }
+        ]
+      },
+      {
+        "relativeMs": 415,
+        "references": [
+          {
+            "file": "frame-00213.png",
+            "sceneMs": 4233.333333333336,
+            "brightFraction": 0.0007990035241220076,
+            "warmFraction": 0.017198323004010207
+          },
+          {
+            "file": "frame-00270.png",
+            "sceneMs": 4833.333333333336,
+            "brightFraction": 0.0002157005711508081,
+            "warmFraction": 0.01725604569206465
+          },
+          {
+            "file": "frame-00270.png",
+            "sceneMs": 4833.333333333336,
+            "brightFraction": 0.0005438084821971078,
+            "warmFraction": 0.017265159800704824
+          }
+        ]
+      },
+      {
+        "relativeMs": 550,
+        "references": [
+          {
+            "file": "frame-00217.png",
+            "sceneMs": 4366.6666666666715,
+            "brightFraction": 6.987483290800826e-05,
+            "warmFraction": 0.017198323004010207
+          },
+          {
+            "file": "frame-00274.png",
+            "sceneMs": 4966.6666666666715,
+            "brightFraction": 0.00022177664357759145,
+            "warmFraction": 0.01725604569206465
+          },
+          {
+            "file": "frame-00274.png",
+            "sceneMs": 4966.6666666666715,
+            "brightFraction": 0.0002916514764855997,
+            "warmFraction": 0.01725604569206465
+          }
+        ]
+      },
+      {
+        "relativeMs": 700,
+        "references": [
+          {
+            "file": "frame-00222.png",
+            "sceneMs": 4533.333333333336,
+            "brightFraction": 0.0,
+            "warmFraction": 0.017198323004010207
+          },
+          {
+            "file": "frame-00279.png",
+            "sceneMs": 5133.333333333336,
+            "brightFraction": 0.0,
+            "warmFraction": 0.01725604569206465
+          },
+          {
+            "file": "frame-00279.png",
+            "sceneMs": 5133.333333333336,
+            "brightFraction": 0.00026127111435168306,
+            "warmFraction": 0.01725908372827804
+          }
+        ]
+      }
+    ]
+  },
+  "vertical": {
+    "hitTimes": [
+      3820,
+      4430,
+      4430
+    ],
+    "comparisonSha": [
+      "221a9341e6e191d07eee7b80917588f9a3c0bdec1c82eb28cf4d3d56b66d9f3f",
+      "100df3157ea35306317fcfb2786b9d17b462a0d416779a18f5fa97436a1124d9",
+      "2b7aeba57fe70bc05833bd1502d26d77254cf7863ae480689e061f794f52a43d"
+    ],
+    "records": [
+      {
+        "relativeMs": -140,
+        "references": [
+          {
+            "file": "frame-00196.png",
+            "sceneMs": 3666.6666666666715,
+            "brightFraction": 0.050589379025397986,
+            "warmFraction": 0.011912139992708713
+          },
+          {
+            "file": "frame-00254.png",
+            "sceneMs": 4300,
+            "brightFraction": 0.0004314011423016162,
+            "warmFraction": 0.00019443431765706648
+          },
+          {
+            "file": "frame-00254.png",
+            "sceneMs": 4300,
+            "brightFraction": 0.0004283631060882246,
+            "warmFraction": 0.00019443431765706648
+          }
+        ]
+      },
+      {
+        "relativeMs": -70,
+        "references": [
+          {
+            "file": "frame-00198.png",
+            "sceneMs": 3733.3333333333358,
+            "brightFraction": 0.05217827196500182,
+            "warmFraction": 0.011423016162352655
+          },
+          {
+            "file": "frame-00256.png",
+            "sceneMs": 4366.6666666666715,
+            "brightFraction": 0.00032810791104629966,
+            "warmFraction": 0.00646494106209746
+          },
+          {
+            "file": "frame-00256.png",
+            "sceneMs": 4366.6666666666715,
+            "brightFraction": 0.00032810791104629966,
+            "warmFraction": 0.006458864989670677
+          }
+        ]
+      },
+      {
+        "relativeMs": -30,
+        "references": [
+          {
+            "file": "frame-00200.png",
+            "sceneMs": 3800,
+            "brightFraction": 0.0329809211325799,
+            "warmFraction": 0.0048395916879329206
+          },
+          {
+            "file": "frame-00257.png",
+            "sceneMs": 4400,
+            "brightFraction": 0.0003007655851257747,
+            "warmFraction": 0.011009843237331389
+          },
+          {
+            "file": "frame-00257.png",
+            "sceneMs": 4400,
+            "brightFraction": 0.0003007655851257747,
+            "warmFraction": 0.011009843237331389
+          }
+        ]
+      },
+      {
+        "relativeMs": 0,
+        "references": [
+          {
+            "file": "frame-00201.png",
+            "sceneMs": 3833.3333333333358,
+            "brightFraction": 0.01649349860250334,
+            "warmFraction": 0.039181553044112284
+          },
+          {
+            "file": "frame-00258.png",
+            "sceneMs": 4433.333333333336,
+            "brightFraction": 0.0008810305018835824,
+            "warmFraction": 0.06096731073034391
+          },
+          {
+            "file": "frame-00258.png",
+            "sceneMs": 4433.333333333336,
+            "brightFraction": 0.0023605541378053227,
+            "warmFraction": 0.05667760359703488
+          }
+        ]
+      },
+      {
+        "relativeMs": 35,
+        "references": [
+          {
+            "file": "frame-00202.png",
+            "sceneMs": 3866.6666666666715,
+            "brightFraction": 0.017754283631060883,
+            "warmFraction": 0.025826345850042533
+          },
+          {
+            "file": "frame-00259.png",
+            "sceneMs": 4466.6666666666715,
+            "brightFraction": 0.0005589986632640661,
+            "warmFraction": 0.0492344148742253
+          },
+          {
+            "file": "frame-00259.png",
+            "sceneMs": 4466.6666666666715,
+            "brightFraction": 0.0023605541378053227,
+            "warmFraction": 0.04673714910681735
+          }
+        ]
+      },
+      {
+        "relativeMs": 70,
+        "references": [
+          {
+            "file": "frame-00203.png",
+            "sceneMs": 3900,
+            "brightFraction": 0.017283388017985176,
+            "warmFraction": 0.019607485721229796
+          },
+          {
+            "file": "frame-00260.png",
+            "sceneMs": 4500,
+            "brightFraction": 0.0003038036213391664,
+            "warmFraction": 0.036748086037185566
+          },
+          {
+            "file": "frame-00260.png",
+            "sceneMs": 4500,
+            "brightFraction": 0.0023605541378053227,
+            "warmFraction": 0.0382276096731073
+          }
+        ]
+      },
+      {
+        "relativeMs": 105,
+        "references": [
+          {
+            "file": "frame-00204.png",
+            "sceneMs": 3933.3333333333358,
+            "brightFraction": 0.0177482075586341,
+            "warmFraction": 0.01784238668124924
+          },
+          {
+            "file": "frame-00261.png",
+            "sceneMs": 4533.333333333336,
+            "brightFraction": 0.0002825373678454247,
+            "warmFraction": 0.031440636772390326
+          },
+          {
+            "file": "frame-00261.png",
+            "sceneMs": 4533.333333333336,
+            "brightFraction": 0.019133552071940698,
+            "warmFraction": 0.05782901932191032
+          }
+        ]
+      },
+      {
+        "relativeMs": 145,
+        "references": [
+          {
+            "file": "frame-00205.png",
+            "sceneMs": 3966.6666666666715,
+            "brightFraction": 0.014418519868756835,
+            "warmFraction": 0.01775124559484749
+          },
+          {
+            "file": "frame-00262.png",
+            "sceneMs": 4566.6666666666715,
+            "brightFraction": 0.00021266253493741646,
+            "warmFraction": 0.02731802163081784
+          },
+          {
+            "file": "frame-00262.png",
+            "sceneMs": 4566.6666666666715,
+            "brightFraction": 0.028715518288978004,
+            "warmFraction": 0.052482075586340986
+          }
+        ]
+      },
+      {
+        "relativeMs": 215,
+        "references": [
+          {
+            "file": "frame-00207.png",
+            "sceneMs": 4033.3333333333358,
+            "brightFraction": 0.001579778830963665,
+            "warmFraction": 0.01732895856118605
+          },
+          {
+            "file": "frame-00264.png",
+            "sceneMs": 4633.333333333336,
+            "brightFraction": 0.00019443431765706648,
+            "warmFraction": 0.021214606878113988
+          },
+          {
+            "file": "frame-00264.png",
+            "sceneMs": 4633.333333333336,
+            "brightFraction": 0.02870640418033783,
+            "warmFraction": 0.03409588042289464
+          }
+        ]
+      },
+      {
+        "relativeMs": 300,
+        "references": [
+          {
+            "file": "frame-00210.png",
+            "sceneMs": 4133.333333333336,
+            "brightFraction": 0.0012729371734111071,
+            "warmFraction": 0.017304654271478915
+          },
+          {
+            "file": "frame-00267.png",
+            "sceneMs": 4733.333333333336,
+            "brightFraction": 0.00020354842629724147,
+            "warmFraction": 0.019091019564953213
+          },
+          {
+            "file": "frame-00267.png",
+            "sceneMs": 4733.333333333336,
+            "brightFraction": 0.001184834123222749,
+            "warmFraction": 0.01867784663993195
+          }
+        ]
+      },
+      {
+        "relativeMs": 415,
+        "references": [
+          {
+            "file": "frame-00213.png",
+            "sceneMs": 4233.333333333336,
+            "brightFraction": 0.0008111556689755742,
+            "warmFraction": 0.01730769230769231
+          },
+          {
+            "file": "frame-00270.png",
+            "sceneMs": 4833.333333333336,
+            "brightFraction": 0.0001853202090168915,
+            "warmFraction": 0.017301616235265525
+          },
+          {
+            "file": "frame-00270.png",
+            "sceneMs": 4833.333333333336,
+            "brightFraction": 0.00040709685259448294,
+            "warmFraction": 0.017304654271478915
+          }
+        ]
+      },
+      {
+        "relativeMs": 550,
+        "references": [
+          {
+            "file": "frame-00217.png",
+            "sceneMs": 4366.6666666666715,
+            "brightFraction": 0.0,
+            "warmFraction": 0.017304654271478915
+          },
+          {
+            "file": "frame-00274.png",
+            "sceneMs": 4966.6666666666715,
+            "brightFraction": 0.0,
+            "warmFraction": 0.017301616235265525
+          },
+          {
+            "file": "frame-00274.png",
+            "sceneMs": 4966.6666666666715,
+            "brightFraction": 0.0004678575768623162,
+            "warmFraction": 0.017304654271478915
+          }
+        ]
+      },
+      {
+        "relativeMs": 700,
+        "references": [
+          {
+            "file": "frame-00222.png",
+            "sceneMs": 4533.333333333336,
+            "brightFraction": 0.0,
+            "warmFraction": 0.017304654271478915
+          },
+          {
+            "file": "frame-00279.png",
+            "sceneMs": 5133.333333333336,
+            "brightFraction": 0.0,
+            "warmFraction": 0.017301616235265525
+          },
+          {
+            "file": "frame-00279.png",
+            "sceneMs": 5133.333333333336,
+            "brightFraction": 0.00035545023696682463,
+            "warmFraction": 0.017301616235265525
+          }
+        ]
+      }
+    ]
+  }
+}
