@@ -38,17 +38,25 @@ ${RF_H} .mh-msheet.rf[data-stone=brown] .mh-msheet-ft{background:#1b1210;border-
 ${RF_H} .mh-msheet.rf[data-stone=brown] .mh-msheet-btn:not(.go,.danger)${RF_NM}:enabled{background:${rfStone('#8a7067', 150, 40)}!important}
 ${RF_H} .mh-msheet.rf[data-stone=brown] :is(.mh-win-rows,.mh-win-slab,.mh-win-pick){border-color:#5a443d;background:${RF_POLISH.replace('#0b1512,#16241f', '#120b0a,#1e1412')}}
 ${RF_H} .mh-msheet.rf[data-stone=brown] :is(.border-t,.border-b){border-color:#5a443d}
+${RF_H} .mh-msheet.rf[data-stone=brown] .mh-log-bd li.text-center{border-color:#c9963f99;background:#5c4740;color:#ffe2a0}
+${RF_H} .mh-msheet.rf[data-stone=brown] .mh-log-bd li[class*=bg-slate]{border-color:#5a443d;background:#2a1c18;color:#fff6dc}
 .mh-win-slab{padding:10px 12px;border:1px solid #47574f;border-radius:10px;background:#10201b;box-shadow:inset 0 1px 3px #000;color:#fff6dc;text-align:left}
 .mh-win-h{display:flex;align-items:center;gap:8px;margin:0 0 8px;font-size:13px;font-weight:900;color:#ffe2a0}.mh-win-h::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,#e0ad4599,#0000)}.mh-win-h b{color:#fff6dc;font-variant-numeric:tabular-nums}
 /* 中身の多い窓(山札・敵を解析など): 低い横の画面では、画面いっぱい近くまで広げる */
 .mh-msheet-box.full{max-width:600px}
 .mh-scan{display:flex;flex-direction:column;gap:12px}.mh-scan-who{display:flex;min-width:0;flex-direction:column;align-items:center;gap:10px;text-align:center}
-.mh-scan-acts{display:grid;gap:8px;align-items:start;text-align:left}
+.mh-scan-acts{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;align-items:start;text-align:left}
+.mh-msheet-bd.mh-log-bd{display:flex;overflow:hidden;padding:0}
+.mh-wave-list,.mh-skill-list{display:grid;grid-template-columns:minmax(0,1fr);gap:8px}
+.mh-win-slab.mh-wave{padding:4px 8px}.mh-win-slab.mh-wave.boss{border-color:#c9963f!important}
+.mh-win-slab.mh-skill{padding:0;border-width:2px}.mh-win-slab.mh-skill.on{border-color:#fde047!important}.mh-win-slab.mh-skill.off{opacity:.6}
+.mh-deck-card{box-shadow:inset 0 1px 0 #ffffff59,0 3px 0 #0a0605}.mh-win-tab{flex:none;box-shadow:inset 0 1px 0 #ffffff2e,0 3px 0 #0a0605;min-height:38px;padding:0 14px;border:2px solid #6b5148;border-radius:10px;background:#2a1c18;color:#e9dfc4;font-size:13px;font-weight:900;white-space:nowrap}.mh-win-tab[aria-pressed=true]{border-color:#fde047;background:#5c4740;color:#fff}.mh-win-tab.small{min-height:30px;padding:0 10px;border-width:1px;font-size:11px}
 .mh-deck{display:flex;flex-direction:column;gap:14px}.mh-deck-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
 /* 小さい縦の画面(幅320など): 絵を小さくして、数字と技を先に見せる */
 @media(orientation:portrait) and (max-height:640px){.mh-scan{gap:8px}.mh-scan-who{gap:5px}.mh-scan-art{height:96px}.mh-scan-art>img{max-height:96px}.mh-scan-who .mh-win-slab{padding:5px 12px}.mh-msheet-box.full .mh-hero-art{width:104px!important;height:104px!important;margin-bottom:4px}}
 ${rfLowWide(`R .mh-msheet-box.full{max-width:min(900px,100%)}R .mh-msheet-box.full .mh-msheet-hd{min-height:32px;padding:3px 16px}R .mh-msheet-box.full .mh-msheet-bd{padding:7px 12px}R .mh-msheet-box.full .mh-msheet-ft{padding:3px 14px 4px}R .mh-msheet-box.full .mh-msheet-ft .mh-msheet-btn:only-child{min-height:44px;margin-bottom:5px}
 R .mh-scan{display:grid;grid-template-columns:184px minmax(0,1fr);gap:12px;align-items:start}R .mh-scan-who{gap:6px}R .mh-scan-art{width:184px;height:112px}R .mh-scan-art>img{max-height:112px}R .mh-scan-who .mh-win-slab{padding:5px 10px}R .mh-scan-acts{grid-template-columns:repeat(2,minmax(0,1fr))}R .mh-scan-acts .mh-win-slab{padding:7px 10px}
+R .mh-wave-list{grid-template-columns:repeat(2,minmax(0,1fr))}R .mh-skill-list{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}R .mh-msheet-box.full .mh-msheet-bd.mh-log-bd{padding:0}R .mh-log-bd li{padding-top:3px;padding-bottom:3px}R .mh-log-bd [data-battle-log-list]{padding-top:5px;padding-bottom:5px}
 R .mh-deck{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:8px 18px;align-items:start}R .mh-deck-deck{grid-column:2;grid-row:1/span 2}R .mh-deck-hand,R .mh-deck-graveyard{grid-column:1}R .mh-deck-deck .mh-deck-grid{grid-template-columns:repeat(7,minmax(0,1fr))}R .mh-deck .mh-win-h{margin-bottom:5px}
 R .mh-deck-card{aspect-ratio:auto;height:79px;padding:1px 3px 4px}R .mh-deck-ic{margin-top:0;transform:scale(.78);height:27px}R .mh-deck-nm{height:21px}`)}
 /* もらった物の行: 磨いた面に、円い石の台の絵 → 名前 → 数 */

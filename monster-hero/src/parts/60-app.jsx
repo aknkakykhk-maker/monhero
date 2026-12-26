@@ -70,12 +70,12 @@ function makeBattleLogStore() {
 function BattleLogEntries({store}) {
   const battleLog = React.useSyncExternalStore(store.subscribe, store.get);
   return (
-    <div data-battle-log-list ref={el=>{ if(el) el.scrollTop=el.scrollHeight; }} className="flex-1 min-h-0 overflow-y-auto mh-scroll px-4 py-3">
+    <div data-battle-log-list ref={el=>{ if(el) el.scrollTop=el.scrollHeight; }} className="min-h-0 w-full overflow-y-auto mh-scroll px-3 py-2">
       {battleLog.length===0
-        ? <p className="mt-6 text-center text-[11px] font-black text-slate-500">まだ記録がありません。カードを使うとここに残ります。</p>
-        : <ol className="mx-auto flex w-full max-w-md flex-col gap-1" style={{containerType:'inline-size'}}>
+        ? <p className="mh-win-note my-6 text-center">まだ記録がありません。カードを使うとここに残ります。</p>
+        : <ol className="flex w-full flex-col gap-1" style={{containerType:'inline-size'}}>
             {battleLog.map(line=>(
-              <li key={line.id} className={`rounded-lg border px-3 py-1.5 text-[11px] font-black leading-snug ${BATTLE_LOG_TONE_STYLE[line.tone]||BATTLE_LOG_TONE_STYLE.default}`} style={/\d[\d,]{14,}/.test(line.text)?{fontSize:`clamp(10px, calc((100cqw - 28px) / ${battleNumEm(line.text).toFixed(2)}), 11px)`}:undefined}>{line.text}</li>
+              <li key={line.id} className={`rounded-lg border px-3 py-1.5 text-[12px] font-black leading-snug ${BATTLE_LOG_TONE_STYLE[line.tone]||BATTLE_LOG_TONE_STYLE.default}`} style={/\d[\d,]{14,}/.test(line.text)?{fontSize:`clamp(10px, calc((100cqw - 28px) / ${battleNumEm(line.text).toFixed(2)}), 11px)`}:undefined}>{line.text}</li>
             ))}
           </ol>}
     </div>
@@ -23075,28 +23075,24 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
           if(!setting)return null;
           const groups=extremeRuleDetailGroups(setting.id);
           const close=()=>setExtremeRuleDetail(null);
-          return <div className="fixed inset-0 flex items-end justify-center" style={{position:'fixed',inset:0,zIndex:70500,backgroundColor:'rgba(2,6,23,.96)'}} role="dialog" aria-modal="true" aria-label={`${setting.label} ルール詳細`} onClick={close}>
-            <section data-extreme-rule-detail={setting.id} onClick={e=>e.stopPropagation()} className="w-full max-w-md flex flex-col rounded-t-3xl border-t-2 border-x-2 border-fuchsia-400 bg-slate-950" style={{maxHeight:'calc(var(--mh-vh) - env(safe-area-inset-top) - 1rem)',paddingBottom:'calc(.75rem + env(safe-area-inset-bottom))'}}>
-              <header className="shrink-0 flex items-center justify-between gap-2 border-b border-white/10 px-4 py-2">
-                <div className="min-w-0"><small className="block text-[9px] font-black tracking-widest text-slate-400">極限チャレンジ</small><h2 className="truncate text-lg font-black text-fuchsia-200">{setting.label} ルール詳細</h2></div>
-                <button aria-label="閉じる" onClick={close} className="shrink-0 flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full bg-white/10 active:scale-95"><X/></button>
-              </header>
-              <div data-extreme-rule-detail-body className="min-h-0 flex-1 overflow-y-auto mh-scroll px-4 py-3 space-y-3">
-                <p className="rounded-xl bg-black/40 px-3 py-2 text-[11px] leading-relaxed text-slate-200">{setting.description}</p>
-                <div className="grid grid-cols-3 gap-1.5">{[['敵強度',`×${setting.power}`],['スコア',`×${setting.score}`],['経験値',`×${setting.xp}`],['ダイヤ',`×${setting.gold}`],['虹のプシュケー',`${setting.psyche}個`],['WAVE',`${ENEMY_SEQUENCE.length}WAVE`]].map(([label,value])=><div key={label} className="rounded-lg bg-black/35 px-1 py-1 text-center text-[9px] leading-tight text-slate-400">{label}<b className="block text-[12px] leading-tight text-white">{value}</b></div>)}</div>
-                {groups.map(group=><section key={group.title} className="rounded-2xl border border-fuchsia-400/40 bg-fuchsia-950/40 px-3 py-2">
-                  <h3 className="text-[10px] font-black tracking-widest text-amber-300">【{group.title}】</h3>
-                  <dl className="mt-1 space-y-1">{group.lines.map(([label,value])=><div key={label} className="grid grid-cols-[auto_1fr] items-start gap-2 text-[11px] leading-snug"><dt className="shrink-0 text-slate-300">{label}</dt><dd className="min-w-0 text-right font-black text-white">{value}</dd></div>)}</dl>
-                </section>)}
-                {groups.length===0&&<p className="rounded-xl bg-black/40 px-3 py-2 text-[11px] text-slate-300">この難易度に特殊ルールはありません。</p>}
-                <p className="text-[9px] leading-relaxed text-slate-500">ここを開いても難易度の選択は変わりません。閉じると元の難易度選択に戻ります。</p>
+          return <ModalSheet label={`${setting.label} ルール詳細`} title={<>{setting.label} ルール詳細<small className="mh-gd-count">極限チャレンジ</small></>} size="full" stone="brown" zIndex={70500} onClose={close} dataProps={{'data-extreme-rule-detail':setting.id}}>
+            <div data-extreme-rule-detail-body className="mh-win-cols">
+              <div>
+                <p className="mh-win-note" style={JA_WRAP_STYLE}>{jaWrap(setting.description)}</p>
+                <WinRows rows={[['敵強度',`×${setting.power}`],['スコア',`×${setting.score}`],['経験値',`×${setting.xp}`],['ダイヤ',`×${setting.gold}`],['虹のプシュケー',`${setting.psyche}個`],['WAVE',`${ENEMY_SEQUENCE.length}WAVE`]]}/>
               </div>
-              <div className="shrink-0 px-4 pt-2"><button onClick={close} className="min-h-[44px] w-full rounded-2xl bg-fuchsia-600 text-sm font-black text-white active:scale-[.99]">閉じる</button></div>
-            </section>
-          </div>;
+              <div>
+                {groups.map(group=><section key={group.title}>
+                  <h3 className="mh-win-h">【{group.title}】</h3>
+                  <dl className="mh-win-slab space-y-1.5">{group.lines.map(([label,value])=><div key={label} className="grid grid-cols-[auto_1fr] items-start gap-2 text-[12px] leading-snug"><dt className="shrink-0 text-[#d6cba9]">{label}</dt><dd className="min-w-0 text-right font-black">{value}</dd></div>)}</dl>
+                </section>)}
+                {groups.length===0&&<p className="mh-win-note" style={JA_WRAP_STYLE}>{jaWrap('この難易度に特殊ルールはありません。')}</p>}
+              </div>
+            </div>
+          </ModalSheet>;
         })()}
 
-        {showWaveDetails&&(()=>{const extreme=gameState==='EXTREME_DIFFICULTY_SELECT';const extremePreviewSetting=ALL_EXTREME_DIFFICULTIES.find(setting=>setting.id===extremeDifficulty)||EXTREME_SETTING;const waveDifficulty=extreme?'Normal':safeDifficulty;const powerOverride=extreme?extremePreviewSetting.power:null;const waveMode=extreme?BATTLE_MODE_CHALLENGE:battleMode;const waveExtremeRun=extreme||(isTacticsMode(waveMode)&&isExtremeDifficultyId(safeDifficulty));const waveRuleId=specialRuleDifficultyForRun(waveMode,safeDifficulty,waveExtremeRun,extreme?extremePreviewSetting.id:safeDifficulty);const wavesGrow=isTacticsMode(waveMode)||ultimateEnemyTurnMultiplier(1,waveRuleId)>1;const label=extreme?extremePreviewSetting.label:QUICK_DIFFICULTY_SETTINGS[safeDifficulty].label;return <div className="fixed inset-0 flex items-center justify-center p-3" style={{zIndex:70000,backgroundColor:'rgba(2,6,23,.96)',paddingTop:'calc(.75rem + env(safe-area-inset-top))',paddingBottom:'calc(.75rem + env(safe-area-inset-bottom))'}} role="dialog" aria-modal="true"><section className="w-full max-w-md max-h-full flex flex-col rounded-3xl border-2 border-indigo-400 bg-slate-950 p-4"><header className="flex items-center justify-between mb-3"><div><small className="text-indigo-300 font-black">{label}</small><h2 className="text-xl font-black">全WAVE詳細</h2></div><button aria-label="閉じる" onClick={()=>{setWaveScanPreview(null);setShowWaveDetails(false);}} className="p-3 rounded-full bg-white/10"><X/></button></header><div className="flex-1 min-h-0 overflow-y-auto mh-scroll space-y-2">{wavesGrow&&<p data-wave-detail-note className="text-[11px] font-bold leading-snug text-slate-300" style={JA_WRAP_STYLE}>{jaWrap('戦いが進むと、敵はここに出ている数字より強くなります')}</p>}{ENEMY_SEQUENCE.map((enemyKey,index)=>{const enemy=applyExtremeEnemyRules(createBattleEnemy(index+1,waveDifficulty,null,powerOverride,extremeWaveEnemyMultiplier(waveRuleId,index+1),{mode:waveMode}),waveRuleId,index+1);const shield=enemyShellPool(enemy);const boss=index===ENEMY_SEQUENCE.length-1;return <article key={`${enemyKey}-${index}`} data-wave={index+1} role="button" tabIndex={0} aria-label={`WAVE ${index+1} ${enemy.name}を解析`} onClick={()=>setWaveScanPreview({enemy,wave:index+1,difficulty:waveDifficulty,mode:waveMode})} onKeyDown={e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();setWaveScanPreview({enemy,wave:index+1,difficulty:waveDifficulty,mode:waveMode});}}} className={`grid grid-cols-[30px_104px_minmax(0,1fr)] max-[359px]:grid-cols-[26px_72px_minmax(0,1fr)] items-center gap-2 max-[359px]:gap-1.5 rounded-2xl border bg-slate-900 px-2 py-1 cursor-pointer active:scale-[.99] ${boss?'border-amber-400/40 min-h-[120px]':'border-white/10 min-h-[64px]'}`}><b className={`${boss?'text-amber-300':'text-indigo-300'} whitespace-nowrap`}>W{index+1}</b><div data-wave-art className="relative w-[104px] max-[359px]:w-[72px] h-full min-h-[60px] flex items-center justify-center overflow-hidden">{enemy.imgUrl?<img src={mhSmallArt(enemy.imgUrl)} alt={enemy.name} style={enemyArtStyle(enemy.id,'waveDetail')} className="w-14 h-14 object-contain"/>:<span className="text-3xl">{enemy.emoji}</span>}</div>{/* 名前は「…」で切らず、言葉の切れ目で折る(320で1字・375で「ブラッ…」になっていた。ダメダシ見回り 10/26 #1・#2)。ライフ・攻撃力は名前の下へ */}<div className="min-w-0"><b data-wave-name className={`block text-sm leading-tight ${boss?'text-amber-300':''}`} style={JA_WRAP_STYLE}>{jaWrap(enemy.name)}</b>{boss&&<span className="block text-[9px] leading-tight font-black text-amber-400">BOSS</span>}<div data-wave-stats className="mt-0.5 text-[10px] leading-tight text-slate-300 whitespace-nowrap"><div>ライフ <b className="text-white">{enemy.maxHp.toLocaleString()}</b></div>{shield>0&&<div data-wave-shield>シールド <b className="text-white">{shield.toLocaleString()}</b></div>}<div>攻撃力 <b className="text-white">{enemy.atk.toLocaleString()}</b></div></div></div></article>})}</div></section></div>})()}
+        {showWaveDetails&&(()=>{const extreme=gameState==='EXTREME_DIFFICULTY_SELECT';const extremePreviewSetting=ALL_EXTREME_DIFFICULTIES.find(setting=>setting.id===extremeDifficulty)||EXTREME_SETTING;const waveDifficulty=extreme?'Normal':safeDifficulty;const powerOverride=extreme?extremePreviewSetting.power:null;const waveMode=extreme?BATTLE_MODE_CHALLENGE:battleMode;const waveExtremeRun=extreme||(isTacticsMode(waveMode)&&isExtremeDifficultyId(safeDifficulty));const waveRuleId=specialRuleDifficultyForRun(waveMode,safeDifficulty,waveExtremeRun,extreme?extremePreviewSetting.id:safeDifficulty);const wavesGrow=isTacticsMode(waveMode)||ultimateEnemyTurnMultiplier(1,waveRuleId)>1;const label=extreme?extremePreviewSetting.label:QUICK_DIFFICULTY_SETTINGS[safeDifficulty].label;return <ModalSheet label="全WAVE詳細" title={<>全WAVE詳細<small className="mh-gd-count">{label}</small></>} size="full" stone="brown" zIndex={70000} onClose={()=>{setWaveScanPreview(null);setShowWaveDetails(false);}}>{wavesGrow&&<p data-wave-detail-note className="mh-win-note mb-2" style={JA_WRAP_STYLE}>{jaWrap('戦いが進むと、敵はここに出ている数字より強くなります')}</p>}<div className="mh-wave-list">{ENEMY_SEQUENCE.map((enemyKey,index)=>{const enemy=applyExtremeEnemyRules(createBattleEnemy(index+1,waveDifficulty,null,powerOverride,extremeWaveEnemyMultiplier(waveRuleId,index+1),{mode:waveMode}),waveRuleId,index+1);const shield=enemyShellPool(enemy);const boss=index===ENEMY_SEQUENCE.length-1;return <article key={`${enemyKey}-${index}`} data-wave={index+1} role="button" tabIndex={0} aria-label={`WAVE ${index+1} ${enemy.name}を解析`} onClick={()=>setWaveScanPreview({enemy,wave:index+1,difficulty:waveDifficulty,mode:waveMode})} onKeyDown={e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();setWaveScanPreview({enemy,wave:index+1,difficulty:waveDifficulty,mode:waveMode});}}} className={`grid grid-cols-[30px_104px_minmax(0,1fr)] max-[359px]:grid-cols-[26px_72px_minmax(0,1fr)] items-center gap-2 max-[359px]:gap-1.5 mh-win-slab mh-wave cursor-pointer active:scale-[.99] ${boss?'boss min-h-[120px]':'min-h-[64px]'}`}><b className={`text-[#ffe2a0] whitespace-nowrap`}>W{index+1}</b><div data-wave-art className="relative w-[104px] max-[359px]:w-[72px] h-full min-h-[60px] flex items-center justify-center overflow-hidden">{enemy.imgUrl?<img src={mhSmallArt(enemy.imgUrl)} alt={enemy.name} style={enemyArtStyle(enemy.id,'waveDetail')} className="w-14 h-14 object-contain"/>:<span className="text-3xl">{enemy.emoji}</span>}</div>{/* 名前は「…」で切らず、言葉の切れ目で折る(320で1字・375で「ブラッ…」になっていた。ダメダシ見回り 10/26 #1・#2)。ライフ・攻撃力は名前の下へ */}<div className="min-w-0"><b data-wave-name className={`block text-sm leading-tight ${boss?'text-amber-300':''}`} style={JA_WRAP_STYLE}>{jaWrap(enemy.name)}</b>{boss&&<span className="block text-[11px] leading-tight font-black text-amber-300">BOSS</span>}<div data-wave-stats className="mt-0.5 text-[12px] leading-tight text-[#e9dfc4] whitespace-nowrap tabular-nums"><div>ライフ <b className="text-white">{enemy.maxHp.toLocaleString()}</b></div>{shield>0&&<div data-wave-shield>シールド <b className="text-white">{shield.toLocaleString()}</b></div>}<div>攻撃力 <b className="text-white">{enemy.atk.toLocaleString()}</b></div></div></div></article>})}</div></ModalSheet>})()}
         {gameState==='BATTLE_MENU'&&(
           <div data-mh-screen className="flex-1 flex flex-col h-full min-h-0 px-4" style={{paddingTop:'.35rem',paddingBottom:'.35rem'}}>
             {/* 戻るボタン。ランキングを見ているときは、いきなりホームへ帰らず
@@ -28741,16 +28737,10 @@ const rankingSoulSpentPoints = Number.isFinite(Number(masu.soulSpentPointsSnapsh
           ★新しいものが上。開いているあいだはAUTOの進行も止まる(上のblockedで見ている)ので、
             AUTO∞で回していても落ち着いて読める */}
       {showBattleLog&&(
-        <div className="fixed inset-0 flex flex-col" style={{position:'fixed',inset:0,backgroundColor:'#020617',zIndex:40000,paddingTop:'env(safe-area-inset-top)',paddingBottom:'env(safe-area-inset-bottom)'}} role="dialog" aria-modal="true" aria-label="バトルの記録">
-          <header className="flex shrink-0 items-center justify-between gap-2 border-b border-white/10 bg-slate-950/95 px-5 py-3">
-            <div className="min-w-0">
-              <h3 className="text-lg font-black italic uppercase text-amber-300">Battle Log</h3>
-              <small className="block font-black text-slate-400" style={JA_LABEL_STYLE}>{jaWrap(`古い順・1番下が最新（最大${BATTLE_LOG_LIMIT}件）`)}</small>
-            </div>
-            <button onClick={()=>setShowBattleLog(false)} className="min-h-[44px] shrink-0 whitespace-nowrap rounded-full bg-white/10 px-5 text-[11px] text-white active:scale-90">閉じる</button>
-          </header>
+        <ModalSheet label="バトルの記録" size="full" stone="brown" zIndex={40000} onClose={()=>setShowBattleLog(false)} bodyClassName="mh-log-bd"
+          title={<>バトルの記録<small className="mh-gd-count">{jaWrap(`古い順・1番下が最新（最大${BATTLE_LOG_LIMIT}件）`)}</small></>}>
           <BattleLogEntries store={battleLogStore} />
-        </div>
+        </ModalSheet>
       )}
       {showDeckInfo&&(<ModalSheet title="山札" size="full" stone="brown" zIndex={40000} onClose={()=>setShowDeckInfo(false)}>{(()=>{
         const renderCard=(c,isUsed)=>(<button key={c.uid} onClick={()=>setFocusedCard(c)} style={TYPE_INLINE_STYLE[c.type]||{}} className={`mh-deck-card relative w-full aspect-square rounded-xl border-2 p-1 flex flex-col items-center justify-between bg-gradient-to-b active:scale-95 transition-all ${TYPE_COLORS[c.type]} ${isUsed?'opacity-35 grayscale':''}`}>{isUsed&&<div className="absolute top-0.5 right-0.5 text-[10px] font-black text-white bg-black/70 px-1 rounded uppercase z-10">済</div>}<div className="mh-deck-ic text-3xl mt-1.5">{cardIconNode(c.icon,32,c.id)}</div><div className="w-full text-center flex flex-col justify-end gap-0.5"><div className="mh-deck-nm text-[9px] font-black leading-tight w-full whitespace-normal h-7 flex items-center justify-center overflow-hidden uppercase italic px-0.5 [container-type:inline-size]" style={JA_LABEL_STYLE}>{(()=>{/* 「しっぽア/タック」「ニコラ/オの力」と語の途中で折れていた(2026-10-27 バトル中の窓の見回り)。言葉の切れ目で折り、いちばん長いかたまりが入らないときだけ字を縮める */const pts=jaWrapPoints(c.name);const longest=Math.max(1,...String(typeof pts==='string'?pts:c.name).split('\u200B').map(t=>[...t].length));return <span className="block w-full" style={{fontSize:`min(10px, calc(100cqw / ${longest+0.3}))`}}>{jaWrap(c.name)}</span>;})()}</div><div className="text-[9px] font-black bg-black/40 text-white rounded py-1 flex items-center justify-center gap-0.5"><Zap size={9}/>{getCardGuts(c)}</div></div></button>);
@@ -28812,60 +28802,52 @@ const rankingSoulSpentPoints = Number.isFinite(Number(masu.soulSpentPointsSnapsh
         }
         const title = card.type==='atk'?'通常技を選ぶ':(card.type==='range_atk'?'距離技を選ぶ':'固有技を選ぶ');
         return (
-          <div className="fixed inset-0 z-[60000] flex items-end justify-center" style={{backgroundColor:'rgba(0,0,0,0.85)'}} onClick={()=>setSkillPicker(null)}>
-            <div className="bg-slate-900 border-t-2 border-x-2 border-indigo-500 rounded-t-3xl p-4 w-full max-w-md max-h-[75vh] flex flex-col gap-2" onClick={e=>e.stopPropagation()} style={{paddingBottom:'calc(1rem + env(safe-area-inset-bottom))'}}>
-              <div className="flex justify-between items-center border-b border-white/10 pb-2 shrink-0">
-                <h3 className="text-sm font-black text-white uppercase italic">{title}</h3>
-                <button onClick={()=>setSkillPicker(null)} className="px-3 py-1.5 bg-white/10 rounded-full text-[11px] font-black text-slate-200 active:scale-90">閉じる</button>
-              </div>
+          <ModalSheet title={title} size="full" stone="brown" zIndex={60000} onClose={()=>setSkillPicker(null)}>
               {card.type==='unique'&&uniqueSources.length>1&&(
-                <div className="flex gap-1.5 pb-2 border-b border-white/10 shrink-0 overflow-x-auto">
+                <div className="mb-2 flex gap-1.5 overflow-x-auto pb-2">
                   {uniqueSources.map(opt=>{
                     const isActiveSource=activeSlotUniqueKey(slotUniqueChoice, card.ownerSlotIdx, slots[card.ownerSlotIdx])===opt.key;
                     // タブ名は「自分の技」「みゅあの技」ではなく血統名(ザン・ピクシー等)にする。
                     // 引き継いだ技は出どころが分かるよう色を変え、印を付ける
                     const isInherited = opt.key !== 'own';
                     const lineage = (ALL_PLAYER_MONSTERS[opt.unique.monId]||{}).name || opt.unique.monId || '?';
-                    const activeCls = isInherited ? 'bg-amber-600 border-amber-300 text-white' : 'bg-indigo-600 border-indigo-300 text-white';
-                    const idleCls = isInherited ? 'bg-amber-950/50 border-amber-600/40 text-amber-300' : 'bg-slate-800 border-slate-700 text-slate-400';
-                    return(<button key={opt.key} onClick={()=>applyUniqueChoiceForSlot(card.ownerSlotIdx,opt.key)} className={`shrink-0 px-3 py-1.5 rounded-full text-[9px] font-black border-2 whitespace-nowrap active:scale-95 ${isActiveSource?activeCls:idleCls}`}>{isInherited&&'⇄ '}{lineage}</button>);
+                    return(<button key={opt.key} onClick={()=>applyUniqueChoiceForSlot(card.ownerSlotIdx,opt.key)} aria-pressed={isActiveSource} className="mh-win-tab">{isInherited&&'⇄ '}{lineage}</button>);
                   })}
                 </div>
               )}
-              <div className="overflow-y-auto mh-scroll flex-1 grid grid-cols-1 gap-1.5 pt-1">
+              <div className="mh-skill-list">
                 {tiles.map(t=>(
-                  <div key={t.key} className={`w-full rounded-xl border-2 transition-all ${t.unlocked?(t.isActive?'bg-indigo-600/40 border-indigo-400 ring-2 ring-indigo-300':'bg-slate-800/70 border-slate-600'):'bg-slate-950/60 border-slate-800 grayscale opacity-45'}`}>
-                    <button disabled={!t.unlocked} onClick={()=>{t.onSelect(); setSkillPicker(null);}} className="w-full px-3 pt-2 pb-1.5 text-left active:scale-95">
+                  <div key={t.key} className={`mh-win-slab mh-skill${t.isActive?' on':''}${t.unlocked?'':' off'}`}>
+                    <button disabled={!t.unlocked} onClick={()=>{t.onSelect(); setSkillPicker(null);}} className="w-full px-3 pt-2 pb-1.5 text-left active:opacity-80">
                       <div className="flex items-center justify-between gap-2">
-                        <div className={`text-[11px] font-black truncate ${t.unlocked?'text-white':'text-slate-500'}`}>{t.label}{t.isActive&&<span className="ml-1 text-[8px] text-indigo-300">(使用中)</span>}</div>
-                        {!t.unlocked&&<span className="text-[9px] text-slate-500 shrink-0">🔒未解放</span>}
+                        <div className="min-w-0 truncate text-[14px] font-black">{t.label}{t.isActive&&<span className="ml-1.5 text-[11px] text-[#fde047]">使用中</span>}</div>
+                        {!t.unlocked&&<span className="shrink-0 text-[11px] font-bold text-[#cdbf9b]">未解放</span>}
                       </div>
                       {/* 技威力だけでは強さが分かりにくいため、消費ガッツと会心率も併記する */}
                       {t.unlocked&&(
-                        <div className="flex items-center gap-2.5 mt-1">
-                          <span className="text-[9px] font-mono text-red-400 font-bold">威力 {t.power}</span>
-                          {t.guts>0&&<span className="text-[9px] font-mono text-amber-400 font-bold">消費ガッツ {t.guts}</span>}
-                          {t.crit>0&&<span className="text-[9px] font-mono text-yellow-300 font-bold">会心 {t.crit}%</span>}
+                        <div className="flex items-center flex-wrap gap-x-3 mt-0.5">
+                          <span className="text-[12px] text-red-300 font-bold tabular-nums">威力 {t.power}</span>
+                          {t.guts>0&&<span className="text-[12px] text-amber-300 font-bold tabular-nums">消費ガッツ {t.guts}</span>}
+                          {t.crit>0&&<span className="text-[12px] text-yellow-200 font-bold tabular-nums">会心 {t.crit}%</span>}
                         </div>
                       )}
-                      {t.sub&&<div className="text-[8px] text-amber-400 font-bold truncate mt-0.5">{t.sub}</div>}
+                      {t.sub&&<div className="text-[11px] text-amber-300 font-bold truncate mt-0.5">{t.sub}</div>}
                     </button>
                     {/* 効果の説明。枠に収まらない長さなら「詳細」から全文を見られるようにする */}
                     {t.unlocked&&t.effect&&(
                       <div className="flex items-center gap-1.5 px-3 pb-2">
-                        <div className="text-[8px] text-slate-300 leading-tight flex-1 min-w-0 truncate">{t.effect}</div>
+                        <div className="text-[11px] text-[#e9dfc4] leading-tight flex-1 min-w-0 truncate">{t.effect}</div>
                         {t.effect.length>18&&(
-                          <button onClick={(e)=>{e.stopPropagation(); setSkillEffectDetail({name:t.label, power:t.power, guts:t.guts, crit:t.crit, effect:t.effect});}} className="shrink-0 text-[8px] font-black text-indigo-300 bg-indigo-950/60 border border-indigo-500/40 rounded-full px-2 py-0.5 active:scale-90">詳細</button>
+                          <button onClick={(e)=>{e.stopPropagation(); setSkillEffectDetail({name:t.label, power:t.power, guts:t.guts, crit:t.crit, effect:t.effect});}} className="mh-win-tab small">詳細</button>
                         )}
                       </div>
                     )}
                   </div>
                 ))}
               </div>
-              {isAtkFamily&&<div className="text-[8px] text-slate-500 text-center pt-1 shrink-0">敵と同じ距離枠にいる味方の間合い適性・距離ダメージ補正の合計値を上げると、上位レベルが解放されます</div>}
-              {card.type==='unique'&&<div className="text-[8px] text-slate-500 text-center pt-1 shrink-0">固有技の強化(強化ポイント)で上位レベルが解放されます</div>}
-            </div>
-          </div>
+              {isAtkFamily&&<div className="mh-gd-note" style={JA_WRAP_STYLE}>{jaWrap('敵と同じ距離枠にいる味方の間合い適性・距離ダメージ補正の合計値を上げると、上位レベルが解放されます')}</div>}
+              {card.type==='unique'&&<div className="mh-gd-note" style={JA_WRAP_STYLE}>{jaWrap('固有技の強化(強化ポイント)で上位レベルが解放されます')}</div>}
+          </ModalSheet>
         );
       })()}
       {/* ★技の一覧(skillPicker)を開いているあいだは出さない。一覧より手前に出るので、
