@@ -4,21 +4,21 @@
   {
    "scene": "life-bond",
    "size": "tate",
-   "maxRate": 15,
+   "maxRate": 11.9,
    "reason": "友情の画面に、会わせると始まる時刻の1行を足した",
    "ok": "r1223-1002"
   },
   {
    "scene": "life-bond",
    "size": "yoko",
-   "maxRate": 11,
+   "maxRate": 8.4,
    "reason": "友情の画面に、会わせると始まる時刻の1行を足した",
    "ok": "r1223-1002"
   },
   {
    "scene": "life-bond",
    "size": "pc",
-   "maxRate": 21,
+   "maxRate": 19.4,
    "reason": "友情の画面に、会わせると始まる時刻の1行を足した",
    "ok": "r1223-1002"
   }
