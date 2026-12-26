@@ -1,6 +1,6 @@
 # 引き継ぎ(ガッタイくん → 次の会話)2026-12-27
 
-- 枝 `claude/beat-quest-combo-d25-20261227`。d25 は動画まで出来て、**窓口(session_0113GBaCCe57vnmvsZ6f3TFr)の合格待ち**。社長の OK まで PR・main・公開の印に触らない
+- 枝 `claude/beat-quest-combo-d25-20261227`。d25 は窓口(session_0113GBaCCe57vnmvsZ6f3TFr)が見て、直しはひじだけ → ガッタイくん2が直した。**朝に窓口が社長に見せる**。社長の OK まで PR・main・公開の印に触らない
 - 先に読む物: このフォルダの `README.md`(流れ・部品の使い方・撮り方・重さ・確かめていない事)
 - d25 に直しが来たら: `39-beat-quest-combo-s-d25.jsx` を直す → `render.cjs d25 --live --wide --times …` で6秒で見る → `node tools/build.js`(約80秒)→ `render.cjs d25 --wide` と `--portrait` を同時に(約30秒)→ 5倍の写真
 - 合格したら次の組へ1組ずつ: d52 → d45 → d59 → d53(材料は枝 `claude/codex-bq-combo-prep-4-20261226`、直す所の表はその README)。d52・d59・d53 は、ここの人魚の体がそのまま使える
