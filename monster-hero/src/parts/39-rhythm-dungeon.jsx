@@ -715,6 +715,14 @@ const rhythmDungeonForgedText = (it) => {
   const now = Object.entries(b.fx).filter(([k]) => RHYTHM_DUNGEON_FORGE_LABELS[k]).map(([k, v]) => RHYTHM_DUNGEON_FORGE_LABELS[k](Math.round(v * (1 + 0.1 * plus))));
   return now.length ? `鍛えて いまは ${now.join('・')}` : '';
 };
+// 鍛える前に見せる「今 → 次」の1行。数字は演奏で使う計算(rhythmDungeonGearStats)から出す。整数に丸めて変わらない段は「変化なし」。鍛えられない物・+5 は空(2026-12-26)
+const rhythmDungeonForgeNextText = (it) => {
+  const b = it && RHYTHM_DUNGEON_GEAR_BY_ID[it.base]; const plus = Math.max(0, Math.min(RHYTHM_DUNGEON_PLUS_MAX, Number(it && it.plus) || 0));
+  if (!b || !rhythmDungeonCanForge(it) || plus >= RHYTHM_DUNGEON_PLUS_MAX) return '';
+  const at = (n) => rhythmDungeonGearStats({ loot: [{ ...it, plus: n, affixes: [] }], gear: { [b.slot]: it.uid } });
+  const now = at(plus), next = at(plus + 1);
+  return `鍛えると ${Object.keys(b.fx).filter((k) => RHYTHM_DUNGEON_FORGE_LABELS[k]).map((k) => { const label = RHYTHM_DUNGEON_FORGE_LABELS[k]; return `${label(now[k])} → ${next[k] === now[k] ? '変化なし' : label(next[k]).replace(/^[^+]*/, '')}`; }).join('・')}`;
+};
 const rhythmDungeonForgeCost = (it) => (rhythmDungeonCanForge(it) && it.plus < RHYTHM_DUNGEON_PLUS_MAX ? RHYTHM_DUNGEON_FORGE_COST[it.rarity] * (it.plus + 1) : 0);
 // 鍛える(+1。決まった効果の数字が +10%/段)
 const rhythmDungeonForge = (gear, uid) => {
