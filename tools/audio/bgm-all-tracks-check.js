@@ -35,11 +35,19 @@ const EXEMPT = new Map([
   ['bgm-nv-forgotten-tombs.mp3', 'クリスマスの事件簿の中だけで流す(2026-12-08 社長「BGMアレンジには入れない」)'],
   ['bgm-nv-insistent.mp3', 'クリスマスの事件簿の中だけで流す(2026-12-08 社長「BGMアレンジには入れない」)'],
   ['bgm-nv-iswear.mp3', 'クリスマスの事件簿の中だけで流す(2026-12-08 社長「BGMアレンジには入れない」)'],
+  ['bgm-heroes-horizon-title.mp3', 'タイトル画面で流す時だけの軽い版(2026-12-26 社長 r1223-918)。元の曲は一覧にある(下の A2 で見張る)'],
 ]);
 const files = fs.readdirSync(path.join(root, 'monster-hero/audio')).filter((f) => /^bgm-.*\.mp3$/.test(f));
 const inTracks = new Set(tracks.map((t) => path.basename(t.src)));
 const lost = files.filter((f) => !inTracks.has(f) && !EXEMPT.has(f));
 check('audio/ の BGM の音源が、すべて BGM_TRACKS に入っている(BGMアレンジで選べる)', lost.length === 0, lost.join(', ') || `${files.length}ファイル / 例外 ${EXEMPT.size}`);
+// A2. タイトル用の軽い版(BGM_TITLE_LIGHT)は、元の曲が BGM_TRACKS にあって選べる物だけ。例外の表に載せた軽い版も、ここに登録した物だけ
+const lightLine = (settings.match(/const BGM_TITLE_LIGHT = Object\.freeze\((\{.*\})\);/) || [])[1];
+const lights = lightLine ? Object.entries(Function(`return (${lightLine})`)()) : [];
+const lightFiles = lights.map(([, l]) => path.basename(l.src)), lightBad = [
+  ...lights.filter(([id]) => !tracks.some((t) => t.id === id)).map(([id]) => `元の曲が一覧に無い: ${id}`),
+  ...[...EXEMPT.keys()].filter((f) => /-title\.mp3$/.test(f) && !lightFiles.includes(f)).map((f) => `軽い版の登録が無い: ${f}`)];
+check('タイトル用の軽い版は、元の曲が BGMアレンジで選べる物だけ', lights.length > 0 && lightBad.length === 0, lightBad.join(', ') || `${lights.length}曲`);
 const staleExempt = [...EXEMPT.keys()].filter((f) => !files.includes(f));
 check('例外の一覧に、もう無いファイルが残っていない', staleExempt.length === 0, staleExempt.join(', ') || '');
 

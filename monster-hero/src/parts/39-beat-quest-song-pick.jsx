@@ -85,7 +85,7 @@ const beatQuestSongLeave = () => { Object.assign(BEAT_QUEST_DRAW, { key: '', use
 const beatQuestSongQuit = () => { beatQuestSongLeave(); if (typeof Audio_ === 'object' && Audio_ && typeof Audio_.dropQuestParts === 'function') Audio_.dropQuestParts(); };
 
 // 演奏画面へ渡す「曲」(その技の短い譜面だけを持つ)。atMs から鳴らし、playDurationMs で終わる
-// short … 削られた敵の技(②)。頭から6割の長さ / plain … 物語・修行の戦い(技ランク1を素直な流れにする)。今週のボスは偽
+// short … 削られた敵の技(②)。頭から6割の長さ / plain … 物語・修行の戦いなら beatQuestDanStory(戦い)。今週のボスは偽
 // take … くじの1つ(beatQuestSongTake)。無ければ boss.songId の曲で、いつも同じ所・同じ並び(検査と撮る道具)
 const beatQuestTechSong = (tech, boss, tier, foe, diffId, short = false, plain = false, take = null) => {
   const songId = take ? take.songId : boss.songId, song = beatQuestSongTrack(songId);
