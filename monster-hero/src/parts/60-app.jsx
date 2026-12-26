@@ -2457,22 +2457,28 @@ function MonsterHeroGame() {
   };
   // 助手どうしの差し入れ・友情のしるしを1個使う(2026-11-07)。今日まだ使っていないかを先に確かめ、持ち物を1個減らして保存できたときだけ
   //   2人の仲良し度を上げる(56-assistant-peer.jsx の assistantPeerUseItem)。返すのは2人のひとことの台本(使えなければ null)
+  // 贈っている途中は、次の1回を受けない(続けて2回押しても、減る道具も上がる量も1回分。2026-12-26)
+  const assistantGiftBusyRef = useRef(false);
   const useAssistantPeerItem = async (kind, pair) => {
-    // 助手ライフの道具は10種類(56-assistant-life-gifts.jsx・2026-11-08)。贈れるか(同じ道具は1日1回・合わせて3回)は先に確かめる
-    const giftDef = typeof assistantLifeGiftOf === 'function' ? assistantLifeGiftOf(kind) : null;
-    const itemId = giftDef ? giftDef.itemId : kind === 'gift' ? 'peer_gift' : kind === 'token' ? 'peer_token' : null;
-    if (!itemId || typeof assistantPeerUseItem !== 'function' || RELEASE_FLAGS.assistantPeer !== true) return null;
-    await ASSISTANT_PEER_STORE.load();
-    if (typeof assistantLifeGiftReason === 'function') { await ASSISTANT_LIFE_GIFT_STORE.load(); if (assistantLifeGiftReason(kind, ASSISTANT_PEER_STORE.state, 1)) return null; }
-    else if (assistantPeerItemUsedToday(ASSISTANT_PEER_STORE.state, kind)) return null;
-    const have = ownedItemCount(ownedItemsRef.current, itemId);
-    if (have <= 0) return null;
-    const nextItems = { ...ownedItemsRef.current, [itemId]: have - 1 };
-    ownedItemsRef.current = nextItems;
-    setOwnedItems(nextItems);
-    try { await storeSet('mh_owned_items', nextItems, false); } catch { return null; }
-    void saveMissionProgress('itemUse');
-    return assistantPeerUseItem(kind, pair);
+    if (assistantGiftBusyRef.current) return null;
+    assistantGiftBusyRef.current = true;
+    try {
+      // 助手ライフの道具は10種類(56-assistant-life-gifts.jsx・2026-11-08)。贈れるか(同じ道具は1日1回・合わせて3回)は先に確かめる
+      const giftDef = typeof assistantLifeGiftOf === 'function' ? assistantLifeGiftOf(kind) : null;
+      const itemId = giftDef ? giftDef.itemId : kind === 'gift' ? 'peer_gift' : kind === 'token' ? 'peer_token' : null;
+      if (!itemId || typeof assistantPeerUseItem !== 'function' || RELEASE_FLAGS.assistantPeer !== true) return null;
+      await ASSISTANT_PEER_STORE.load();
+      if (typeof assistantLifeGiftReason === 'function') { await ASSISTANT_LIFE_GIFT_STORE.load(); if (assistantLifeGiftReason(kind, ASSISTANT_PEER_STORE.state, 1)) return null; }
+      else if (assistantPeerItemUsedToday(ASSISTANT_PEER_STORE.state, kind)) return null;
+      const have = ownedItemCount(ownedItemsRef.current, itemId);
+      if (have <= 0) return null;
+      const nextItems = { ...ownedItemsRef.current, [itemId]: have - 1 };
+      ownedItemsRef.current = nextItems;
+      setOwnedItems(nextItems);
+      try { await storeSet('mh_owned_items', nextItems, false); } catch { return null; }
+      void saveMissionProgress('itemUse');
+      return await assistantPeerUseItem(kind, pair); // 上がり終わるまで受けない
+    } finally { assistantGiftBusyRef.current = false; }
   };
   // 助手ライフの家具を1つ贈る(段階B・2026-11-08)。贈れるか(まだ贈っていない家具か)を先に確かめ、持ち物を1つ減らして保存できたときだけ部屋に置く
   const giveAssistantLifeFurn = async (who, key) => {
@@ -2516,19 +2522,23 @@ function MonsterHeroGame() {
   }, [ownedItems]);
   // 助手1人に道具を贈る(2026-11-08 社長 SOLO-GIFT-PLAN.md)。贈れるか確かめてから持ち物を1つ減らし、減らせたときだけ記録・仲良し度を入れる
   const giveAssistantLifeSolo = async (who, kind) => {
-    if (typeof assistantLifeSoloGive !== 'function' || typeof assistantLifeSoloOn !== 'function' || !assistantLifeSoloOn()) return null;
-    const def = assistantLifeGiftOf(kind);
-    if (!def) return null;
-    await ASSISTANT_LIFE_GIFT_STORE.load();
-    const have = ownedItemCount(ownedItemsRef.current, def.itemId);
-    const peerSt = typeof ASSISTANT_PEER_STORE !== 'undefined' ? ASSISTANT_PEER_STORE.state : null;
-    if (assistantLifeSoloReason(kind, peerSt, have)) return null;
-    const nextItems = { ...ownedItemsRef.current, [def.itemId]: have - 1 };
-    ownedItemsRef.current = nextItems;
-    setOwnedItems(nextItems);
-    try { await storeSet('mh_owned_items', nextItems, false); } catch { return null; }
-    void saveMissionProgress('itemUse');
-    return assistantLifeSoloGive(who, kind);
+    if (assistantGiftBusyRef.current) return null;
+    assistantGiftBusyRef.current = true;
+    try {
+      if (typeof assistantLifeSoloGive !== 'function' || typeof assistantLifeSoloOn !== 'function' || !assistantLifeSoloOn()) return null;
+      const def = assistantLifeGiftOf(kind);
+      if (!def) return null;
+      await ASSISTANT_LIFE_GIFT_STORE.load();
+      const have = ownedItemCount(ownedItemsRef.current, def.itemId);
+      const peerSt = typeof ASSISTANT_PEER_STORE !== 'undefined' ? ASSISTANT_PEER_STORE.state : null;
+      if (assistantLifeSoloReason(kind, peerSt, have)) return null;
+      const nextItems = { ...ownedItemsRef.current, [def.itemId]: have - 1 };
+      ownedItemsRef.current = nextItems;
+      setOwnedItems(nextItems);
+      try { await storeSet('mh_owned_items', nextItems, false); } catch { return null; }
+      void saveMissionProgress('itemUse');
+      return await assistantLifeSoloGive(who, kind);
+    } finally { assistantGiftBusyRef.current = false; }
   };
   // 性格のたねを1個使って、マスモンの性格を選び直す(2026-11-06 社長の決定 C)。
   // 先に相棒の保存(mh_rhythm_buddy_v1)を書き換え、できたときだけたねを1個減らす(減ったのに性格が変わらない、を作らない)
@@ -6345,6 +6355,10 @@ function MonsterHeroGame() {
   // はじめて遊ぶ人は、HOME に着くたびにお話を1本だけ(STORY_ONE_AT_A_TIME_KEY)。この HOME でもう流したかを覚え、HOME を離れたら戻す
   const [storyOneAtATime, setStoryOneAtATime] = useState(false);
   const storyShownThisHomeRef = useRef(false);
+  // 「つづきのれんしゅう」の誘いを出すかの判定中か。判定が終わるまでお話を待たせる(読み込みが遅いと、誘いとお話が重なっていた・2026-12-26)
+  const battleMoreCheckingRef = useRef(false);
+  const [battleMoreTick, setBattleMoreTick] = useState(0); // 判定が終わるたびに進めて、待たせたお話をもう一度見に行く
+  const battleMoreUndecided = () => battleMoreCheckingRef.current || (realBattlePlayedRef.current && runStage === null); // 裏で周回しているあいだ(runStage が残る)は、判定が動かないので待たせない
   // 最初の本番のバトルを終えたか。既定は真(前から遊んでいる人・読み込み前は何も変えない)。はじめての人で印がまだ無いときだけ偽にする
   const [firstBattleDone, setFirstBattleDone] = useState(true);
   const realBattleSeenRef = useRef(false);
@@ -6550,6 +6564,8 @@ function MonsterHeroGame() {
     if (!(bootPhase === 'GAME' && gameState === 'HOME' && onboarded && !onboardingPreview
       && tutorialStep == null && kikiIntroStep == null && momosukeIntroStep == null && !eventReplay
       && battleGuideChecked && battleTutorialStep == null && !loginBonusPopup)) return;
+    // ★本番のバトルのあとは、「つづきのれんしゅう」の誘いの判定が終わるまで待つ。誘いが出たら、閉じてから(または練習のあとで)流す
+    if (battleMoreUndecided()) return;
     // ★はじめて遊ぶ人は、続けて流すのを1本まで(2026-10-27 社長)。並んだお話は消さずに待たせ、HOME を離れて戻ったときに流す
     if (storyOneAtATime && storyShownThisHomeRef.current) return;
     // 案3: はじめての人は、最初の本番のバトルを終えるまで自動では流さない(HOME の札・回想からは見られる)。案6: ワンポイントアドバイスの窓が出ているあいだも待つ
@@ -6569,7 +6585,7 @@ function MonsterHeroGame() {
       rhythmEventStoryStartedRef.current = [...rhythmEventStoryStartedRef.current, storyId];
     }
     setEventReplay({ id: storyId, step: 0, live: true });
-  }, [rhythmEventStoryPending, bootPhase, gameState, onboarded, onboardingPreview, tutorialStep, kikiIntroStep, momosukeIntroStep, eventReplay, battleGuideChecked, battleTutorialStep, loginBonusPopup, storyOneAtATime, firstBattleDone, dailyMasuAdvice]);
+  }, [rhythmEventStoryPending, bootPhase, gameState, onboarded, onboardingPreview, tutorialStep, kikiIntroStep, momosukeIntroStep, eventReplay, battleGuideChecked, battleTutorialStep, loginBonusPopup, storyOneAtATime, firstBattleDone, dailyMasuAdvice, battleMoreTick]);
   // 行動カードの絵は、ゲームに入ったら(バトルが始まる前に)1回だけ読み込んでおく。出すときだけ(公開の印かデバッグの切り替え)
   useEffect(() => { if (bootPhase === 'GAME' && battleCardArtOn()) preloadBattleCardArt(); }, [bootPhase, battleCardArtDebug]);
   // 難易度 HELL のお話を、公開した日に全員へ1回だけ流す(RHYTHM_HELL_STORY_TRIGGER が 'release'・2026-10-12 社長の決定)。
@@ -6866,13 +6882,13 @@ function MonsterHeroGame() {
   // タクティクスバトルの導入も同じ置き方で、HOMEで1度だけ流す。
   // ★ほかの会話が出ているあいだは待つ(重ねて出すと、どちらも読めない)
   useEffect(() => {
-    if (!tacticsIntroPending) return;
+    if (!tacticsIntroPending || battleMoreUndecided()) return;
     if (!(bootPhase === 'GAME' && gameState === 'HOME' && onboarded && !onboardingPreview
       && tutorialStep == null && kikiIntroStep == null && momosukeIntroStep == null
       && !rhythmEventStoryPending && !eventReplay && !loginBonusPopup)) return;
     setTacticsIntroPending(false);
     setEventReplay({ id: 'tactics_intro', step: 0, live: true });
-  }, [tacticsIntroPending, bootPhase, gameState, onboarded, onboardingPreview, tutorialStep, kikiIntroStep, momosukeIntroStep, rhythmEventStoryPending, eventReplay, loginBonusPopup]);
+  }, [tacticsIntroPending, bootPhase, gameState, onboarded, onboardingPreview, tutorialStep, kikiIntroStep, momosukeIntroStep, rhythmEventStoryPending, eventReplay, loginBonusPopup, battleMoreTick]);
   // ★開催の時刻になった瞬間に遊んでいた人にも届ける。
   //   「開催中か」を見ていたのは起動したときの1回だけだったので、15:00より前から
   //   ゲームを開いたままだった人には、会話も助手の告知も出なかった
@@ -12526,7 +12542,7 @@ function MonsterHeroGame() {
       });
       if (!out.ok) return out;
       // ミッション・仲良し度・自動の限界突破は、いつもの周回と同じ入口へ。仲良し度は1日の上限で止まるので、上限に届く回数だけ呼ぶ
-      try { await saveMissionProgress('quickClear', out.loops); for (let i = 0; i < Math.min(out.loops, 10); i++) addAssistantBond('quickClear'); } catch (_) {}
+      try { out.mission = await saveMissionExpedition(out.loops); for (let i = 0; i < Math.min(out.loops, 10); i++) addAssistantBond('quickClear'); } catch (_) {}
       try { const gold = goldRef.current, psyche = ownedItemCount(ownedItemsRef.current, BREAKTHROUGH_ITEM_ID); out.broke = expeditionBreakSpent(await executeAutoRepeatBreakthroughs(out.bonds.map(b => b.id)), gold, psyche); } catch (_) {}
       return out;
     } finally { expeditionClaimingRef.current = false; }
@@ -12642,14 +12658,16 @@ function MonsterHeroGame() {
     return (<>
       {gameState === 'HOME' && !assistantLifeOpenNow && !successScreenOpen && onboarded && (
         <QuickAnywhereFloat screen="HOME" data-home-refresh={homeRefreshEnabled ? '' : undefined} data-expedition-chip={expeditionChip === null ? 'new' : expeditionChip} aria-label={expeditionChip === null ? '遠征を開く' : `遠征 ${expeditionChip}周ぶん。押すと受け取り`} onClick={() => openExpedition('open')}
-          className="z-[70] flex flex-col items-center justify-center rounded-2xl border border-amber-300/70 bg-slate-950/90 px-2 text-[11px] font-black leading-[16px] text-white active:translate-y-px" style={{ minHeight: 44, minWidth: 84, maxWidth: 98 }}>
-          <span>遠征</span><span className="max-w-full truncate text-[13px] tabular-nums" style={{ color: '#fde047' }}>{expeditionChip === null ? '始める' : `${expeditionChip.toLocaleString()}周ぶん`}</span>
-          {expeditionNew.badge && <span data-expedition-new className="absolute rounded-full bg-red-600 px-1.5 text-[10px] font-black leading-[16px] text-white" style={{ top: -8, right: -4 }}>NEW</span>}
+          className="mh-expedition-chip z-[70]" data-full={expeditionChip >= 1000 ? '' : undefined}>
+          <img src="images/home-expedition/compass.webp" alt="" draggable={false}/>
+          <strong>遠征</strong>
+          <span className="laps">{expeditionChip === null ? '始める' : <><b>{expeditionChip.toLocaleString('ja-JP', expeditionChip >= 100000 ? { notation: 'compact', maximumSignificantDigits: 3 } : undefined)}</b><small>周</small></>}</span>
+          {expeditionNew.badge && <span data-expedition-new>NEW</span>}
         </QuickAnywhereFloat>)}
       {gameState === 'HOME' && !assistantLifeOpenNow && !successScreenOpen && expeditionNew.hint && !expeditionHintHoldRef.current && activeAssistant && !quickGuideBusy && !quickGuideActive && !xmasNovelOpen
         && !rhythmEventStoryPending && !rhythmHellGuide && !onboardingPreview && !(RELEASE_FLAGS.friends===true && friendRequestInfo.count>0 && friendNoticeDismissed!==(friendRequestInfo.ids||[]).join(',')) && (
         <ExpeditionHomeHint assistant={activeAssistant} onShown={() => { void markExpeditionTutorial({ home: true }); }} onGone={() => setExpeditionNew(cur => ({ ...cur, hint: false }))} onHold={() => { expeditionHintHoldRef.current = true; setExpeditionNew(cur => ({ ...cur, hint: false })); }} onOpen={() => { void markExpeditionTutorial({ home: true }); openExpedition('open'); }}/>)}
-      {gameState==='EXPEDITION' && <ExpeditionScreen key={expeditionView} api={expeditionApi} start={expeditionView} onClose={closeExpedition}/>}
+      {gameState==='EXPEDITION' && <ExpeditionScreen key={expeditionView} api={expeditionApi} start={expeditionView} onClose={missionBack('EXPEDITION', closeExpedition)} back={missionBackLabel('EXPEDITION', 'ホームへ戻る')}/>}
       {expeditionTrial && runStage && isRunStage(gameState) && <ExpeditionTrialBar laps={expeditionTrial.laps} onStop={() => { void endExpeditionTrial(false); }}/>}
     </>);
   };
@@ -13993,6 +14011,9 @@ function MonsterHeroGame() {
     setGameState(assistantChosen ? 'PROFILE' : 'ASSISTANT_SELECT');
   }, [bootPhase, gameState, onboarded, onboardingPreview, assistantChosen]);
 
+  // 練習の誘い(はじめて・つづき)は HOME の案内。ほかの画面・お話・サクセスの上には出さず、HOME に戻ったら同じ頁から出す
+  const battleOfferAway = (tutorialKind === 'battleGuide' || tutorialKind === 'battleMore') && (gameState !== 'HOME' || !!eventReplay || !!successScreenOpen);
+  const tutorialPressHold = useFreshPressHold(`${tutorialKind}:${tutorialStep}:${battleOfferAway}`); // 誘いのページのボタンは、出てすぐの続けた押しを受けない(41-screen-ui.jsx)
   // 既存の村案内とは別に、バトルチュートリアルをまだ完了していない人へ一度だけ案内する。
   // 初回プロフィール設定や村案内と重ならないよう、それらが閉じたHOMEで判定する。
   useEffect(() => {
@@ -14028,8 +14049,9 @@ function MonsterHeroGame() {
     if (runStage === 'BATTLE' && !debugBattleRef.current && battleTutorialStep == null) realBattlePlayedRef.current = true;
   }, [runStage, battleTutorialStep]);
   useEffect(() => {
-    if (bootPhase !== 'GAME' || gameState !== 'HOME' || runStage !== null || !realBattlePlayedRef.current || tutorialStep != null || battleTutorialStep != null || xmasNovelOpen) return;
+    if (bootPhase !== 'GAME' || gameState !== 'HOME' || runStage !== null || !realBattlePlayedRef.current || tutorialStep != null || battleTutorialStep != null || xmasNovelOpen || eventReplay) return;
     realBattlePlayedRef.current = false;
+    battleMoreCheckingRef.current = true;
     let cancelled = false;
     (async () => {
       try {
@@ -14042,10 +14064,10 @@ function MonsterHeroGame() {
         if (cancelled || seen === true || !f.done || m.offered) return;
         await storeSet(BATTLE_TUTORIAL_MORE_KEY, { ...m, offered: true }, false);
         if (!cancelled) { setTutorialKind('battleMore'); setTutorialStep(0); }
-      } catch {}
+      } catch {} finally { battleMoreCheckingRef.current = false; setBattleMoreTick(v => v + 1); }
     })();
     return () => { cancelled = true; };
-  }, [bootPhase, gameState, runStage, tutorialStep, battleTutorialStep, xmasNovelOpen]);
+  }, [bootPhase, gameState, runStage, tutorialStep, battleTutorialStep, xmasNovelOpen, eventReplay]);
   // ===== 入口3画面の一言(2026-11-11 社長 2=A) =====
   // バトルの仕組み・モード・難易度をえらぶ画面を、ふだん(れんしゅう以外で)初めて開いたとき、一度だけ下に出す。
   // れんしゅうを全部見た人(seen)には出さない。出したら mh_battle_tutorial_first_v1.hints に書く(同じ画面で二度出さない)
@@ -14501,7 +14523,7 @@ function MonsterHeroGame() {
     // 記録を残さない戦い(バトルのれんしゅう・デバッグ戦)ではミッションも進めない。
     // 正式実装前のモンスターを連れた周回も同じ扱いにする
     // ビート・カード・助手・フレンドの数(2026-11-08)はバトルの周回と関係ないので、ここでは止めない
-    const battleEvent=!['beatPlay','beatClear','cardPlay','cardWin','assistantTouch','friendVisit'].includes(event);
+    const battleEvent=!['beatPlay','beatClear','cardPlay','cardWin','assistantTouch','friendVisit','dungeonFloor','successTurn'].includes(event);
     if (battleEvent && (debugBattleRef.current || runHasDebugOnlyMonster())) return;
     const n=Math.max(0,Math.floor(Number(amount)||0));
     if(n<=0)return;
@@ -14510,7 +14532,8 @@ function MonsterHeroGame() {
       // バトルの勝ち。2026-11-08 から日・週も数える(「バトルで10回勝つ」の別の道)
       win:{key:'wins',daily:true,weekly:true,monthly:true},
       enhance:{key:'enhances',daily:true,weekly:true,monthly:true},
-      market:{key:'marketTrades',daily:false,weekly:true,monthly:true},
+      // 日は 2026-12-26 から数える(ランダム枠の「マーケットで1回買う」)
+      market:{key:'marketTrades',daily:true,weekly:true,monthly:true},
       challengeRun:{key:'challengeRuns',daily:false,weekly:false,monthly:true},
       quickRun:{key:'quickRuns',daily:false,weekly:false,monthly:true},
       modeRun:{key:'modeRuns',daily:false,weekly:false,monthly:true},
@@ -14528,6 +14551,9 @@ function MonsterHeroGame() {
       cardWin:{key:'cardWins',daily:true,weekly:true,monthly:true},
       assistantTouch:{key:'assistantTouches',daily:true,weekly:true,monthly:true},
       friendVisit:{key:'friendVisits',daily:true,weekly:true,monthly:true},
+      // ランダム枠(2026-12-26)。ビートダンジョンで越えた階・モンヒロサクセスで進めたターン
+      dungeonFloor:{key:'dungeonFloors',daily:true,weekly:true,monthly:true},
+      successTurn:{key:'successTurns',daily:true,weekly:true,monthly:true},
     }[event];
     if(!rule)return;
     const next=normalizeMissions(missionsRef.current);
@@ -14539,6 +14565,14 @@ function MonsterHeroGame() {
     if(event==='assistantTouch'){ const day=missionDailyPeriod(); if(!next.weeklyAssistantDays.includes(day))next.weeklyAssistantDays=[...next.weeklyAssistantDays,day]; if(!next.monthlyAssistantDays.includes(day))next.monthlyAssistantDays=[...next.monthlyAssistantDays,day]; }
     const reconciled=reconcileMonthlyMissionCompletions(next);
     missionsRef.current=reconciled; setMissions(reconciled); await storeSet('mh_missions',reconciled,false);
+  };
+  // 遠征で受け取った周をミッションに数える(r1223-948・978。数え方は 17 の missionAddExpedition)。返すのは進んだ数(旅の記録に出す)
+  const saveMissionExpedition = async (loops) => {
+    const { state, quick, wins } = missionAddExpedition(missionsRef.current, loops);
+    if (!quick) return null;
+    const reconciled = reconcileMonthlyMissionCompletions(state);
+    missionsRef.current = reconciled; setMissions(reconciled); await storeSet('mh_missions', reconciled, false);
+    return { quick, wins };
   };
   // 開いたまま朝4時をまたいだとき、ログインボーナスと「ログイン」のミッションを届ける(起動のときと同じ決まり)。
   //   HOME にいて画面が見えているときだけ動く。同じ日の2回目は grantLoginBonus が渡さない。3つを1つの取引で保存し、書けなければ何も変えない
@@ -14679,6 +14713,9 @@ function MonsterHeroGame() {
       quick: isQuickDifficultyUnlocked('Beginner', clearCounts, proClearCounts, extremeDifficultyClearCounts),
       tactics: battleModePlayable(BATTLE_MODE_TACTICS), pro, tacticsPro: pro && battleModePlayable(BATTLE_MODE_TACTICS_PRO),
       species, tacticsSpecies: species && battleModePlayable(BATTLE_MODE_TACTICS_SPECIES), extreme: extremeUnlocked,
+      dungeon: RHYTHM_MODE_PUBLIC_RELEASE === true && typeof rhythmDungeonOpen === 'function' && rhythmDungeonOpen(),
+      success: typeof assistantLifeSuccessOn === 'function' && assistantLifeSuccessOn(),
+      expedition: expeditionOn() && isQuickDifficultyUnlocked('Beginner', clearCounts, proClearCounts, extremeDifficultyClearCounts),
       life, friendHouse: life && typeof alfEnabled === 'function' && alfEnabled(),
     };
   };
@@ -14698,6 +14735,7 @@ function MonsterHeroGame() {
     const way = MISSION_GO_WAYS[wayId];
     if (!way || missionGoBusyRef.current) return;
     if (way.tab) { setMissionTab(way.tab); return; }
+    if (way.screen === 'SUCCESS') { assistantLifeSuccessOpen({ from: 'mission' }); return; }
     missionGoBusyRef.current = true;
     const trip = { screen: way.screen, tab: missionTab, id: mission.id, offset };
     setMissionTrip(trip);
@@ -14705,6 +14743,8 @@ function MonsterHeroGame() {
       if (way.screen === 'LIFE') { MISSION_LIFE_BACK.on = () => backToMissions(trip); setGameState('HOME'); if (way.lifeTab) assistantLifeOpenTab(way.lifeTab); else assistantLifeOpenScreen(); }
       else if (wayId === 'battle') openBattleSystemSelect();
       else if (wayId === 'beat') await openRhythmDemo();
+      else if (wayId === 'dungeon') await openRhythmDemo({ to: way.screen });
+      else if (wayId === 'expedition') openExpedition('open');
       else if (wayId === 'card') { setCardOrigin('home'); setGameState('CARD_TOP'); }
       else if (wayId === 'market') await openHomeMarket();
       else if (way.screen === 'SPECIES_CHALLENGE_SELECT') { setBattleSystem(battleSystemOf(way.mode).id); await openSpeciesChallengeSelection({ saveProgress: !debugBattle, fromDebug: debugBattle, mode: way.mode }); }
@@ -24347,7 +24387,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
           onReturn={()=>{void openRhythmDemo({to:'RHYTHM_MULTI'});}} />
         {(gameState==='RHYTHM_DUNGEON'||gameState==='RHYTHM_ENDLESS')&&<RhythmDungeonScreen kind={gameState==='RHYTHM_ENDLESS'?'endless':'dungeon'} bestRecords={rhythmBestRecords} rank={rhythmDungeonRankApi}
           // 追記53(社長 12/15): ダンジョン(無限回廊は段の「無限」)の入口はモード選びの「ダンジョン」だけ。ビートクエストの入口からは来ないので、戻るはモード選びへ
-          onBack={()=>setGameState('RHYTHM_MODE_SELECT')}
+          onBack={missionBack('RHYTHM_DUNGEON',()=>setGameState('RHYTHM_MODE_SELECT'))} backLabel={missionBackLabel('RHYTHM_DUNGEON','モード選びへ戻る')}
           onPlayFloor={(song,difficulty,config)=>{if(rhythmSettings.quietDuringPlay)RHYTHM_QUIET_MODE.enter();setRhythmPlay({song,difficulty,from:'dungeon',dungeon:config,dungeonBack:gameState});setGameState('RHYTHM_PLAY');}}/>}
         {/* 入口まとめ・ビートクエスト(2026-12-11 段1・r1211-022)。見る印 mh_beat_quest_preview_proto の端末だけ開ける */}
         {gameState==='RHYTHM_HUB'&&(<RhythmBeatHubScreen onBack={()=>setGameState('RHYTHM_MODE_SELECT')}
@@ -24410,7 +24450,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
             onSolo:()=>{RHYTHM_RANK_ALL.back=false;setGameState('RHYTHM_DEMO_HOME');},
             // ビートダンジョン(2026-12-10・80-screen-rhythm-dungeon.jsx)。公開の印かデバッグの見る印のときだけ札を出す
             onDungeon:(typeof rhythmDungeonOpen==='function'&&rhythmDungeonOpen())?()=>setGameState('RHYTHM_DUNGEON'):null,
-            onEndless:()=>setGameState('RHYTHM_ENDLESS'),
+            onEndless:()=>setGameState('RHYTHM_ENDLESS'),bestRecords:rhythmBestRecords,
             onHub:(typeof rhythmDungeonOpen==='function'&&rhythmDungeonOpen()&&typeof beatQuestOpen==='function'&&beatQuestOpen())?()=>setGameState('RHYTHM_HUB'):null,
             onHelp:()=>{setRhythmHelpTopicId(null);setGameState('RHYTHM_DEMO_HELP');},
             onMonsters:()=>{setRhythmMonsterPickerOpen(false);setRhythmMonsterMessage('');setGameState('RHYTHM_DEMO_MONSTERS');},
@@ -28244,7 +28284,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
       )}
       {/* 事件簿(body に重ねて開く・z-index 140)を開いているあいだは、初回案内を出さない(台帳 r1206-018)。
           状態はそのまま持つので、閉じれば同じ頁から出る(既読・完了にはしない) */}
-      {tutorialStep!=null&&!xmasNovelOpen&&(()=>{
+      {tutorialStep!=null&&!xmasNovelOpen&&!battleOfferAway&&(()=>{
         const intro=tutorialKind==='intro';
         const battleMore=tutorialKind==='battleMore';
         // つづきの誘いは、はじめての案内と同じ見た目(スキップなし・次へ)で出す
@@ -28295,14 +28335,14 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
             )}
             {page.offer==='battleGuide'&&(
               <div className="w-full grid grid-cols-1 gap-2 mt-3">
-                <PlateButton wide onClick={()=>{ finishTutorial(false); startBattleTutorial('HOME','first'); }}>チュートリアルを見る</PlateButton>
-                <PlateButton thin wide onClick={()=>setTutorialStep(v=>v+1)}>今は見ない</PlateButton>
+                <PlateButton wide onClick={tutorialPressHold(()=>{ finishTutorial(false); startBattleTutorial('HOME','first'); })}>チュートリアルを見る</PlateButton>
+                <PlateButton thin wide data-battle-guide-later onClick={tutorialPressHold(()=>setTutorialStep(v=>v+1))}>今は見ない</PlateButton>
               </div>
             )}
             {page.offer==='battleMore'&&(
               <div className="w-full grid grid-cols-1 gap-2 mt-3" data-battle-more-offer>
-                <PlateButton wide data-battle-more-start onClick={()=>{ finishTutorial(false); startBattleTutorial('HOME','more'); }}>つづきのれんしゅうをやる</PlateButton>
-                <button data-battle-more-later onClick={()=>{ void (async()=>{ try{ const cur=normalizeBattleTutorialMore(await storeGet(BATTLE_TUTORIAL_MORE_KEY,null,false)); await storeSet(BATTLE_TUTORIAL_MORE_KEY,{...cur,offered:true,declined:true},false); }catch{} })(); setTutorialStep(v=>v+1); }} className="min-h-[48px] rounded-2xl bg-slate-800 text-slate-200 font-black text-sm active:scale-[.98]">今は見ない</button>
+                <PlateButton wide data-battle-more-start onClick={tutorialPressHold(()=>{ finishTutorial(false); startBattleTutorial('HOME','more'); })}>つづきのれんしゅうをやる</PlateButton>
+                <button data-battle-more-later onClick={tutorialPressHold(()=>{ void (async()=>{ try{ const cur=normalizeBattleTutorialMore(await storeGet(BATTLE_TUTORIAL_MORE_KEY,null,false)); await storeSet(BATTLE_TUTORIAL_MORE_KEY,{...cur,offered:true,declined:true},false); }catch{} })(); setTutorialStep(v=>v+1); })} className="min-h-[48px] rounded-2xl bg-slate-800 text-slate-200 font-black text-sm active:scale-[.98]">今は見ない</button>
               </div>
             )}
             {page.declined&&(
