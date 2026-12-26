@@ -3817,6 +3817,28 @@
     "subdivisionsPerBeat": 4,
     "source": "command"
    }
+  },
+  "sayonara_no_mae_ni": {
+   "flowPlacement": true,
+   "chainSlide": true,
+   "chainShapes": true,
+   "stemsV4": true,
+   "audio": "monster-hero/audio/bgm-sayonara-no-mae-ni.mp3",
+   "chartRevision": 52,
+   "audioSha256": "0f83289c587394978c67ceb90c625e71dee741cd72049b6dd589c9c063b499c9",
+   "durationMs": 148558,
+   "analyzedTiming": {
+    "bpm": 98,
+    "beatZeroMs": 2196,
+    "beatsPerBar": 4,
+    "subdivisionsPerBeat": 4,
+    "source": "command"
+   },
+   "chartIntensity": "extreme",
+   "masterDensity": 1.3,
+   "sustainScale": {
+    "EXPERT": 0.93
+   }
   }
  }
 }
