@@ -23,3 +23,5 @@
 19:51 JST [E束6組の準備完了](../requests/pokke-bq-combo-rest-E-20261226.md) [作業コミット](https://github.com/aknkakykhk-maker/monhero/commit/48af49be08b3a10250f0d762c457c2ac45a70ba0)。A/C/D/Eで24組、F6組の準備へ。B/Gは別担当報告受領、二重制作なし。d48の新改稿と独立動画検査を並行、他動画は最新d48承認まで停止。
 
 20:03 JST [F束6組・担当30組準備完了](../requests/pokke-bq-combo-rest-F-20261226.md) [作業コミット](https://github.com/aknkakykhk-maker/monhero/commit/3733c191340c131442c5947cff3914af08fe5b23)。B/Gは別担当9組の準備報告受領済。d48初期手本に合わせたv5仕上げを再撮影・独立検査中。他動画は窓口の最新d48承認まで停止。
+
+20:10 JST [d48初期手本改稿v5cの最終候補](../requests/pokke-bq-combo-d48-early-style-20261226.md) [作業コミット](https://github.com/aknkakykhk-maker/monhero/commit/5fb139e666ee84d8a81f2b3fd1c03ff209490c0a)。横縦全724コマ・5倍120枚・効果板・同条件性能の独立検査合格。社長へ動画2本送付済み。窓口復活、最新d48の明確な承認待ち。残り5組の演出計画のみ確認済み、他動画・新コードは停止。
