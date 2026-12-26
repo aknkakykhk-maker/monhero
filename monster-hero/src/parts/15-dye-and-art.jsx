@@ -2670,5 +2670,5 @@ const cardIconDrawUrl = (rawIcon, sizePx) => {
 };
 // icon欄が画像なら<img>、絵文字ならそのまま返す。sizePxは画像のときの表示サイズ
 const cardIconNode = (icon, sizePx, cardId) => isImageIconValue(icon)
-  ? <img src={cardIconDrawUrl(icon, sizePx)} data-face-small={faceFitSmall(sizePx)&&faceFitOf(icon)?'1':undefined} alt="" draggable={false} style={monsterArtStyle(cardIconDrawUrl(icon, sizePx), {width:sizePx,height:sizePx,WebkitTouchCallout:'none',WebkitUserSelect:'none',userSelect:'none',pointerEvents:'none'})} className={`rounded-full ${monsterArtUrlNeedsContain(icon)?'object-contain':'object-cover'} inline-block shrink-0`}/>
+  ? <img src={cardIconDrawUrl(icon, sizePx)} data-face-small={faceFitSmall(sizePx)&&faceFitOf(icon)?'1':undefined} alt="" draggable={false} style={monsterArtStyle(cardIconDrawUrl(icon, sizePx), {width:sizePx,height:sizePx,...(faceFitOf(icon)?{height:'auto',aspectRatio:'1 / 1'}:{}),WebkitTouchCallout:'none',WebkitUserSelect:'none',userSelect:'none',pointerEvents:'none'})} className={`rounded-full ${monsterArtUrlNeedsContain(icon)?'object-contain':'object-cover'} inline-block shrink-0`}/>
   : icon;

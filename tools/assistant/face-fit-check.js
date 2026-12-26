@@ -66,6 +66,8 @@ const fit = load();
   check('④ 置き方の値が数になっている', /NaN|undefined|Infinity/.test(css) ? ['数でない値がある'] : []);
   check('④ 地の色が全員にある', [...new Set([...css.matchAll(/--fg-([a-z]+)/g)].map((m) => m[1]))].filter((n) => !site.includes(`--fg-${n}:`) || !site.includes(`[data-face-bg="${n}"]`)));
   check('④ 縮めた写しを作る3か所も、同じ置き方で描いている', ['42-refresh-b.jsx', '42-refresh-h.jsx', '41-home-refresh-battle.jsx'].filter((f) => !/faceFitDraw\(/.test(part(f))));
+  // 2026-12-27: 縦320の手札は枠が狭く、26×26 の箱が 22×26 に潰れて、顔の右が切れ下に隙間が出ていた
+  check('④ カードの絵は、狭い枠でも正方形のまま縮む', /const cardIconNode[\s\S]{0,420}faceFitOf\(icon\)\?\{height:'auto',aspectRatio:'1 \/ 1'\}/.test(part('15-dye-and-art.jsx')) ? [] : ['cardIconNode の aspectRatio が無い']);
   check('④ 助手の絵に、表の外の拡大が残っていない(二重に拡大する)', [...part('20-market-notices-help.jsx').matchAll(/^\s+(kiki_icon|mua|atsu\w*|dra\w*|kiki\w*): \{ scale/gm)].map((m) => m[1]));
   console.log(ng ? `\n${ng}件のNGがあります` : '\nすべてOK');
   process.exit(ng ? 1 : 0);
