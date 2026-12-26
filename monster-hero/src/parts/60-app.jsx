@@ -21605,55 +21605,32 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
     const offset = total - shown.length;
     const rows = shown.map((h, idx) => ({ ...h, no: offset + idx + 1 })).reverse();
     return (
-      <div className="fixed inset-0 flex items-center justify-center p-4" style={{position:'fixed',inset:0,backgroundColor:'rgba(2,6,23,0.94)',zIndex}} role="dialog" aria-modal="true" aria-label={`${mon.name}の合体詳細`}>
-        <div className="bg-slate-900 border-2 border-amber-500 rounded-3xl p-4 w-full max-w-sm flex flex-col gap-2 shadow-2xl h-auto overflow-hidden"
-             style={{maxHeight:'calc(var(--mh-vh) - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 32px)'}}>
-          <div className="flex items-center justify-between shrink-0">
-            <h3 className="text-[11px] font-black text-amber-300 uppercase tracking-widest flex items-center gap-1"><Sparkles size={12}/>合体詳細</h3>
-          </div>
-          {renderMonsterSummaryHeader({
-            mon, masu, onClose: close, power, compact: true,
-            extraLine: <div className="text-[10px] font-black text-amber-200">合体回数 {total}回</div>,
-          })}
-          <div className="flex-1 overflow-y-auto mh-scroll min-h-0 space-y-1.5">
-            {renderDetailSectionLabel('合体履歴', total > 0 ? '新しい合体が上' : null)}
-            {total === 0 && (
-              <div className="text-[10px] text-slate-400 font-bold text-center py-6">まだ合体履歴はありません</div>
-            )}
-            {total > 0 && !hasDetail && (
-              <div className="bg-black/40 p-3 rounded-xl border border-white/10 text-center">
-                <div className="text-[11px] font-black text-amber-200">合体回数 {total}回</div>
-                <div className="text-[9px] text-slate-400 font-bold mt-1 leading-relaxed">詳細な合体履歴はこの記録には保存されていません</div>
-              </div>
-            )}
+      <ModalSheet size="full" zIndex={zIndex} dataProps={{'data-fusion-detail':''}} label={`${mon.name}の合体詳細`} title="合体詳細"
+        footer={<ModalSheetButton back onClick={close}>閉じる</ModalSheetButton>}>
+        <div className="mh-win-cols">
+          <div className="mh-fuse-who mh-win-slab">{renderMonsterSummaryHeader({ mon, masu, power, compact: true })}</div>
+          <div>
+            <h4 className="mh-win-h !mb-0">合体履歴 <b>{total}回</b>{rows.length > 1 && <small className="text-[11px] font-bold text-[#c3cfc6]">新しい合体が上</small>}</h4>
+            {total === 0 && <p className="mh-win-note py-4 text-center">まだ合体履歴はありません</p>}
+            {total > 0 && !hasDetail && <p className="mh-win-note text-center" style={JA_WRAP_STYLE}>{jaWrap('詳細な合体履歴はこの記録には保存されていません')}</p>}
             {rows.map((h) => (
-              <div key={h.no} className="bg-black/40 rounded-xl border border-amber-500/20 px-2.5 py-2">
-                <div className="flex items-baseline justify-between gap-2">
-                  <span className="text-[10px] font-mono font-black text-amber-400/80 shrink-0">#{h.no}</span>
-                  {fusionDateText(h.timestamp) && <span className="text-[8px] text-slate-500 font-bold tabular-nums shrink-0">{fusionDateText(h.timestamp)}</span>}
-                </div>
-                <div className="text-[11px] font-black text-white truncate mt-0.5">
-                  {h.subName || h.subBaseName || '記録なし'}
-                  {h.subBaseName && <span className="text-[9px] text-slate-400 font-bold">（{h.subBaseName}）</span>}
-                </div>
-                <div className="flex flex-wrap items-center gap-x-2.5 gap-y-0.5 mt-1">
-                  {h.subBondLevel != null && <span className="text-[9px] text-pink-300 font-black flex items-center gap-0.5"><Heart size={8}/>相手の絆 Lv.{h.subBondLevel}</span>}
-                  {h.xpGained != null && <span className="text-[9px] text-pink-200 font-mono font-black tabular-nums">+{h.xpGained.toLocaleString()} XP</span>}
-                </div>
-                {h.inherited && (
-                  <div className="mt-1 text-[9px] font-black text-amber-300 flex items-center gap-1 bg-amber-950/40 border border-amber-500/30 rounded-lg px-2 py-1">
-                    <Zap size={9}/>固有技を継承{h.inheritedUnique?.name && <span className="text-amber-100 truncate">：{h.inheritedUnique.name}</span>}
+              <div key={h.no} className="mh-win-slab mh-fuse-row">
+                <span className="mh-win-disc">{h.subBaseId ? <img src={ALL_PLAYER_MONSTERS[h.subBaseId].iconUrl} alt="" className="h-full w-full object-contain"/> : null}</span>
+                <div className="min-w-0 flex-1">
+                  <div className="no"><span>{h.no}回目</span>{fusionDateText(h.timestamp) && <time>{fusionDateText(h.timestamp)}</time>}</div>
+                  <div className="nm">{h.subName || h.subBaseName || '記録なし'}{h.subBaseName && <small>（{h.subBaseName}）</small>}</div>
+                  <div className="xp">
+                    {h.subBondLevel != null && <span><Heart size={10}/>相手の絆Lv.{h.subBondLevel}</span>}
+                    {h.xpGained != null && <span>+{h.xpGained.toLocaleString()} XP</span>}
                   </div>
-                )}
+                  {h.inherited && <div className="uq"><Zap size={11} className="shrink-0"/><span className="min-w-0 truncate">固有技を継承{h.inheritedUnique?.name ? `：${h.inheritedUnique.name}` : ''}</span></div>}
+                </div>
               </div>
             ))}
-            {shown.length > 0 && offset > 0 && (
-              <div className="text-[8px] text-slate-500 font-bold text-center pt-1">この記録には直近{shown.length}件ぶんの履歴が残っています（全{total}回）</div>
-            )}
+            {shown.length > 0 && offset > 0 && <p className="mh-gd-note">{winWords(`この記録には直近${shown.length}件ぶんの`, `履歴が残っています（全${total}回）`)}</p>}
           </div>
-          <button onClick={close} className="w-full min-h-[48px] bg-amber-600 text-white rounded-2xl font-black text-sm uppercase shadow-lg shrink-0 active:scale-95">閉じる</button>
         </div>
-      </div>
+      </ModalSheet>
     );
   };
 
@@ -25733,17 +25710,13 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
         {/* アイテムの使用対象マスモンを選ぶ画面(アイテム欄で「使う」を押した直後) */}
         {pendingItemUse&&(()=>{
           const item = BREEDER_MARKET_ITEMS.find(i=>i.id===pendingItemUse);
-          /* 全画面のかぶせなので body の余白が届かない。ここだけは safe-area を自分で取る。
-             data-mh-screen は横画面で左右2カラムへ組み替えるための目印 */
           return (
-            <div data-mh-screen className="fixed inset-0 flex flex-col p-4" style={{position:'fixed',inset:0,backgroundColor:'rgba(2,6,23,0.97)',zIndex:31000,paddingTop:'calc(1rem + env(safe-area-inset-top))'}}>
-              <ScreenHead title={`${item?.name||''}を使う相手を選ぶ`} accent="text-teal-400" onBack={()=>setPendingItemUse(null)} backLabel="アイテムへ戻る"/>
-              <ScreenLead>対象のマスモンをタップしてください</ScreenLead>
-              <div className={SCREEN_LIST_CLASS}>
+            <ModalSheet size="full" zIndex={31000} dataProps={{'data-item-target-sheet':''}} label={`${item?.name||''}を使う相手を選ぶ`} title={winWords(`${item?.name||''}を`,'使う相手を選ぶ')}
+              footer={<ModalSheetButton back onClick={()=>setPendingItemUse(null)}>閉じる</ModalSheetButton>}>
                 {masuMons.length===0?(
                   <ScreenEmpty emoji="🐾" lines={['まだマスモンがいません。','バトルをクリアしてマスモンを登録すると使えます。']}/>
                 ):(
-                  <div className="grid grid-cols-4 gap-2 pb-4">
+                  <div className="mh-win-mons">
                     {masuMons.map(masu=>{
                       const base = ALL_PLAYER_MONSTERS[masu.baseId];
                       if (!base) return null;
@@ -25761,18 +25734,17 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
                             void askConfirm({ title:`「${masu.name}」の強化ポイントを戻しますか？`, message:'間合い適性・ステータス強化に使った強化ポイントを、全て未使用に戻します。絆Lvはそのままです。絆ポイントリセットの書を1冊使います。', confirmLabel:'戻す' })
                               .then(ok=>{ if (ok) { void useBondResetScroll(masu.id); setPendingItemUse(null); } });
                           }
-                        }} className="rounded-2xl border-2 border-teal-900/50 bg-slate-900 p-1.5 flex flex-col items-center gap-0.5 active:scale-95 min-h-[44px]">
-                          <div className="w-10 h-10 rounded-full overflow-hidden border border-teal-400/40 shrink-0"><DyedMonsterImage baseId={masu.baseId} src={base.iconUrl} alt={masu.name} masuColors={getMasuColors(masu)} className="w-full h-full object-cover"/></div>
-                          <div className="text-[11px] font-black text-teal-200 truncate w-full text-center leading-tight">{masu.name}</div>
-                          <div className="text-[10px] text-slate-400 font-bold truncate w-full text-center leading-tight">({base.name})</div>
-                          <div className="text-[10px] text-pink-300 font-black flex items-center gap-0.5 leading-none"><Heart size={9}/>絆Lv.{lvl.level}</div>
+                        }} className="mh-win-mon">
+                          <span className="mh-win-disc"><DyedMonsterImage baseId={masu.baseId} src={base.iconUrl} alt={masu.name} masuColors={getMasuColors(masu)} className="w-full h-full object-contain"/></span>
+                          <b>{masu.name}</b>
+                          <small>{base.name}</small>
+                          <em><Heart size={9}/>絆Lv.{lvl.level}</em>
                         </button>
                       );
                     })}
                   </div>
                 )}
-              </div>
-            </div>
+            </ModalSheet>
           );
         })()}
 
@@ -25796,51 +25768,40 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
           const gaugePct = (l)=>Math.max(0, Math.min(100, (l.xpIntoLevel/Math.max(1,l.xpForNext))*100));
           const setCount = (n)=>setXpTicketUse(p=>({...p, count: Math.max(1, Math.min(maxUse, n))}));
           return (
-            <div className="fixed inset-0 flex flex-col p-4" style={{position:'fixed',inset:0,backgroundColor:'rgba(2,6,23,0.97)',zIndex:31500,paddingTop:'calc(1rem + env(safe-area-inset-top))'}}>
-              <ScreenHead title={`${item.name}を使う`} accent="text-teal-400" onBack={()=>setXpTicketUse(null)} backLabel="アイテムへ戻る"/>
-              <div className="flex-1 min-h-0 overflow-y-auto mh-scroll">
-                <div className="bg-slate-900 border border-teal-500/40 rounded-2xl p-4">
-                  <div className="flex items-center gap-3 mb-3">
-                    <div className="w-14 h-14 rounded-full overflow-hidden border border-teal-400/40 shrink-0"><DyedMonsterImage baseId={masu.baseId} src={base.iconUrl} alt={masu.name} masuColors={getMasuColors(masu)} className="w-full h-full object-cover"/></div>
-                    <div className="min-w-0">
-                      <div className="text-sm font-black text-white truncate">{masu.name}</div>
-                      <div className="text-[9px] text-slate-500 font-bold truncate">({base.name})</div>
-                      <div className="text-[10px] text-pink-300 font-black flex items-center gap-1 mt-0.5"><Heart size={10}/>絆Lv.{before.level}{after.level>before.level&&<span className="text-emerald-400"> → {after.level}</span>}</div>
-                    </div>
+            <ModalSheet size="full ticket" zIndex={31500} dataProps={{'data-xp-ticket-sheet':''}} label={`${item.name}を使う`} title={winWords(`${item.name}を`,'使う')}
+              footer={<>
+                <ModalSheetButton back onClick={()=>setXpTicketUse(null)}>{usedResult?'閉じる':'キャンセル'}</ModalSheetButton>
+                {!usedResult&&<ModalSheetButton kind="go" data-xp-ticket-use {...xpTicketGuard.press} onClick={xpTicketGuard.guard(async()=>{ const result=await useBondXpTickets(item.id, masu.id, count); if(result){void saveMissionProgress('itemUse',result.usedCount);setXpTicketUse({itemId:item.id,masuId:masu.id,count:result.usedCount,usedCount:result.usedCount,result});} })} disabled={maxUse<=0}>{quotedCount}枚 使う</ModalSheetButton>}
+              </>}>
+              <div className="mh-win-cols">
+                <div>
+                  <div className="mh-win-who">
+                    <span className="mh-win-disc"><DyedMonsterImage baseId={masu.baseId} src={base.iconUrl} alt={masu.name} masuColors={getMasuColors(masu)} className="w-full h-full object-contain"/></span>
+                    <div className="min-w-0 flex-1"><b>{masu.name}</b><small>{base.name}</small><em><Heart size={11}/>絆Lv.{before.level}</em></div>
                   </div>
-
-                  <div className="bg-black/30 rounded-xl p-3 border border-white/5">
-                    {!usedResult&&<div className="flex items-center justify-between">
-                      <span data-xp-ticket-count-label role={xpTicketGuard.note?'alert':undefined} className={`text-[11px] font-black ${xpTicketGuard.note?'text-red-300':'text-slate-300'}`}>{xpTicketGuard.note?'1枚以上を入れてください':'使う枚数'}</span>
-                      <span className="text-[10px] font-mono font-black text-teal-300">所持 {have.toLocaleString()}枚</span>
+                  <div className="mh-win-slab">
+                    {!usedResult&&<div className="flex items-center justify-between text-[13px] font-black">
+                      <span data-xp-ticket-count-label role={xpTicketGuard.note?'alert':undefined} className={xpTicketGuard.note?'text-red-300':''}>{xpTicketGuard.note?'1枚以上を入れてください':'使う枚数'}</span>
+                      <span className="tabular-nums text-[#ffd96a]">所持 {have.toLocaleString()}枚</span>
                     </div>}
                     {/* 数の選び方はマーケットと同じ QuantityStepper(2026-10-01 にそろえた。以前は ± とスライダーと「最大」) */}
-                    {usedResult?<div className="text-center text-sm font-black text-teal-300">{xpTicketUse.usedCount}枚 使用しました</div>:
+                    {usedResult?<div className="text-center text-base font-black text-[#ffd96a]">{xpTicketUse.usedCount}枚 使用しました</div>:
                     <QuantityStepper value={count} max={maxUse} unit="枚" onShort={xpTicketGuard.onShort} onChange={setCount}/>}
                   </div>
-
-                  <div className="mt-3 bg-black/30 rounded-xl p-3 border border-white/5">
-                    <div className="flex justify-between items-center text-[11px] font-black mb-2">
-                      <span className="text-slate-400 uppercase tracking-wider">もらえる絆経験値</span>
-                      <span className="text-emerald-400 font-mono text-base">+{preview.xpGain.toLocaleString()}</span>
-                    </div>
-                    {atCap?<div data-xp-ticket-cap className="mb-2 rounded-lg bg-red-950/40 px-2 py-1.5 text-[11px] font-black text-red-300" style={JA_WRAP_STYLE}>{jaWrap(`Lv上限なので、経験値は入りません${normalizeMasuProgression(masu).levelCap<MAX_MASU_LEVEL_CAP?'。先に神殿で限界突破してください':''}`)}</div>
-                      :preview.xpGain<gain&&<div data-xp-ticket-cap className="mb-2 rounded-lg bg-amber-950/40 px-2 py-1.5 text-[11px] font-black text-amber-300">Lv上限のため、{(gain-preview.xpGain).toLocaleString()} は入りません</div>}
-                    <div className="text-[9px] text-slate-500 font-bold mb-1">絆Lv.{before.level} → <span className="text-white font-black">Lv.{after.level}</span>{after.level>before.level&&<span className="text-emerald-400 font-black"> (+{after.level-before.level})</span>}</div>
-                    <div className="text-[10px] text-amber-300 font-black mb-2">強化ポイント +{preview.gainedPoints}{preview.pointMultiplier>1?`（×${preview.pointMultiplier}）`:``}</div>
-                    <div className="w-full h-2 bg-slate-800 rounded-full overflow-hidden border border-pink-500/20 relative">
-                      <div className="h-full bg-slate-600 absolute inset-y-0 left-0" style={{width:`${gaugePct(before)}%`}}></div>
-                      <div className="h-full bg-gradient-to-r from-pink-500 to-rose-400 absolute inset-y-0 left-0" style={{width:`${gaugePct(after)}%`}}></div>
-                    </div>
-                    <div className="text-[8px] text-slate-500 font-mono mt-1 text-right">次のLvまで あと {Math.max(0, after.xpForNext-after.xpIntoLevel).toLocaleString()}</div>
-                  </div>
+                </div>
+                <div>
+                  {atCap?<div data-xp-ticket-cap className="mh-win-note warn">{winWords('Lv上限なので、','経験値は入りません',...(normalizeMasuProgression(masu).levelCap<MAX_MASU_LEVEL_CAP?['。','先に神殿で限界突破してください']:[]))}</div>
+                    :preview.xpGain<gain&&<div data-xp-ticket-cap className="mh-win-note warn">{winWords('Lv上限のため、',`${(gain-preview.xpGain).toLocaleString()} は入りません`)}</div>}
+                  <WinRows rows={[
+                    ['もらえる絆経験値', `+${preview.xpGain.toLocaleString()}`, true],
+                    ['絆Lv', <>{before.level} → {after.level}{after.level>before.level&&<span className="text-emerald-300">（+{after.level-before.level}）</span>}</>],
+                    ['強化ポイント', `+${preview.gainedPoints}${preview.pointMultiplier>1?`（×${preview.pointMultiplier}）`:''}`],
+                    ['次のLvまで', `あと ${Math.max(0, after.xpForNext-after.xpIntoLevel).toLocaleString()}`],
+                  ]}/>
+                  <div className="mh-win-gauge"><i style={{width:`${gaugePct(after)}%`}}/><i className="was" style={{width:`${after.level>before.level?0:gaugePct(before)}%`}}/></div>
                 </div>
               </div>
-              <div className={`${SCREEN_FOOTER_CLASS} grid grid-cols-1 gap-2`}>
-                {!usedResult&&<button data-xp-ticket-use {...xpTicketGuard.press} onClick={xpTicketGuard.guard(async()=>{ const result=await useBondXpTickets(item.id, masu.id, count); if(result){void saveMissionProgress('itemUse',result.usedCount);setXpTicketUse({itemId:item.id,masuId:masu.id,count:result.usedCount,usedCount:result.usedCount,result});} })} disabled={maxUse<=0} className="mh-button mh-button-primary min-h-[52px] rounded-2xl font-black active:scale-[.98] disabled:opacity-30">{quotedCount}枚 使う</button>}
-                <ModalCloseButton onClick={()=>setXpTicketUse(null)} label={usedResult?'閉じる':'キャンセル'}/>
-              </div>
-            </div>
+            </ModalSheet>
           );
         })()}
 
