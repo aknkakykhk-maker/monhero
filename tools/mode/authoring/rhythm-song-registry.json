@@ -402,23 +402,33 @@
    "challengeFactor": 0.9
   },
   "freedom_dive": {
-   "chartRevision": 38,
+   "chartRevision": 53,
    "audio": "monster-hero/audio/bgm-freedom-dive.mp3",
    "audioSha256": "34616b2fccd33a1201305344b615f2441b1a9219045c8c2629676ad6cfc8c42c",
    "durationMs": 145404,
    "analyzedTiming": {
     "bpm": 222.22,
-    "beatZeroMs": 117,
+    "beatZeroMs": 188,
     "beatsPerBar": 4,
     "subdivisionsPerBeat": 4,
     "source": "command"
    },
-   "chartIntensity": "extreme",
    "flowPlacement": true,
    "handFinish": {
     "EASY": "smooth",
     "NORMAL": "smooth",
     "HARD": "smooth"
+   },
+   "splices": [
+    {
+     "atMs": 118750,
+     "shiftMs": -22
+    }
+   ],
+   "challengeFactor": 1.08,
+   "chartIntensity": "extreme",
+   "chartIntensityByDifficulty": {
+    "MASTER": "strong"
    }
   },
   "the_city_beneath_the_comets": {
@@ -668,7 +678,7 @@
   },
   "makutsu_no_senritsu": {
    "audio": "monster-hero/audio/bgm-makutsu-no-senritsu.mp3",
-   "chartRevision": 38,
+   "chartRevision": 53,
    "audioSha256": "8db199451f0b9a9d1d6bd3a3f0c249601e49f403c464dae16d7dbe6362adb998",
    "durationMs": 148584,
    "analyzedTiming": {
@@ -687,7 +697,129 @@
    },
    "sustainScale": {
     "MASTER": 0.2
-   }
+   },
+   "warpPoints": [
+    [
+     1515,
+     -458.1
+    ],
+    [
+     6515,
+     -367.9
+    ],
+    [
+     11515,
+     -300.8
+    ],
+    [
+     16515,
+     -227.8
+    ],
+    [
+     21515,
+     -164.3
+    ],
+    [
+     26515,
+     -98.6
+    ],
+    [
+     31515,
+     -32
+    ],
+    [
+     36515,
+     30.2
+    ],
+    [
+     41515,
+     87
+    ],
+    [
+     46515,
+     140
+    ],
+    [
+     51515,
+     185.5
+    ],
+    [
+     56515,
+     220
+    ],
+    [
+     61515,
+     246.3
+    ],
+    [
+     66515,
+     265
+    ],
+    [
+     71515,
+     274
+    ],
+    [
+     76515,
+     272.2
+    ],
+    [
+     81515,
+     261.5
+    ],
+    [
+     86515,
+     246.6
+    ],
+    [
+     91515,
+     230.7
+    ],
+    [
+     96515,
+     206.3
+    ],
+    [
+     101515,
+     169.7
+    ],
+    [
+     106515,
+     116.8
+    ],
+    [
+     111515,
+     70.2
+    ],
+    [
+     116515,
+     3.8
+    ],
+    [
+     121515,
+     -60.5
+    ],
+    [
+     126515,
+     -132.1
+    ],
+    [
+     131515,
+     -207.8
+    ],
+    [
+     136515,
+     -285.1
+    ],
+    [
+     141515,
+     -371.1
+    ],
+    [
+     146515,
+     -463.3
+    ]
+   ]
   },
   "only_my_railgun": {
    "audio": "monster-hero/audio/bgm-only-my-railgun.mp3",
@@ -1027,7 +1159,7 @@
   },
   "wrath_of_the_thorn_king": {
    "audio": "monster-hero/audio/bgm-wrath-of-the-thorn-king.mp3",
-   "chartRevision": 28,
+   "chartRevision": 53,
    "audioSha256": "d1ea326a4ee27057c26a19f9e8e94ba29eca75464470641a982062f064728311",
    "durationMs": 96444,
    "analyzedTiming": {
@@ -1039,82 +1171,86 @@
    },
    "warpPoints": [
     [
-     2839,
-     61
+     2088,
+     -304
     ],
     [
-     7615,
-     172
+     7088,
+     -211.4
     ],
     [
-     12824,
-     294
+     12088,
+     -110.2
     ],
     [
-     17577,
-     383
+     17088,
+     -27.1
     ],
     [
-     22722,
-     440
+     22088,
+     10.2
     ],
     [
-     27844,
-     473
+     27088,
+     87.7
     ],
     [
-     32529,
-     494
+     32088,
+     119.7
     ],
     [
-     37630,
-     507
+     37088,
+     144.7
     ],
     [
-     42722,
-     511
+     42088,
+     150.4
     ],
     [
-     47798,
-     499
+     47088,
+     161.9
     ],
     [
-     52855,
-     468
+     52088,
+     156.1
     ],
     [
-     57904,
-     429
+     57088,
+     143.7
     ],
     [
-     62532,
-     393
+     62088,
+     95.9
     ],
     [
-     67576,
-     349
+     67088,
+     36.9
     ],
     [
-     72611,
-     296
+     72088,
+     -1.8
     ],
     [
-     77641,
-     237
+     77088,
+     -38.8
     ],
     [
-     82667,
-     175
+     82088,
+     -76.8
     ],
     [
-     87691,
-     111
+     87088,
+     -138.8
     ],
     [
-     92715,
-     48
+     92088,
+     -193.7
     ]
-   ]
+   ],
+   "challengeFactor": 1.08,
+   "chartIntensityByDifficulty": {
+    "NORMAL": "mild"
+   }
   },
   "monster": {
    "audio": "monster-hero/audio/bgm-monster.mp3",
@@ -3103,7 +3239,7 @@
   "datte_sukidamon": {
    "flowPlacement": true,
    "audio": "monster-hero/audio/bgm-datte-sukidamon.mp3",
-   "chartRevision": 45,
+   "chartRevision": 53,
    "audioSha256": "c0a0324b2fe2ab122e0a0fb3e8fc442320572141845ed71c306f5631796e5584",
    "durationMs": 122040,
    "analyzedTiming": {
@@ -3113,7 +3249,108 @@
     "subdivisionsPerBeat": 4,
     "source": "auto-corrected"
    },
-   "challengeFactor": 0.93
+   "warpPoints": [
+    [
+     3312,
+     -185.6
+    ],
+    [
+     8312,
+     -139.6
+    ],
+    [
+     13312,
+     -85.8
+    ],
+    [
+     18312,
+     -69.4
+    ],
+    [
+     23312,
+     -35.1
+    ],
+    [
+     28312,
+     -9.1
+    ],
+    [
+     33312,
+     1.5
+    ],
+    [
+     38312,
+     29.4
+    ],
+    [
+     43312,
+     55
+    ],
+    [
+     48312,
+     76.6
+    ],
+    [
+     53312,
+     101.5
+    ],
+    [
+     58312,
+     115.2
+    ],
+    [
+     63312,
+     121.8
+    ],
+    [
+     68312,
+     121.3
+    ],
+    [
+     73312,
+     108.8
+    ],
+    [
+     78312,
+     100.6
+    ],
+    [
+     83312,
+     85.9
+    ],
+    [
+     88312,
+     25.5
+    ],
+    [
+     93312,
+     2.4
+    ],
+    [
+     98312,
+     -19.4
+    ],
+    [
+     103312,
+     -57.7
+    ],
+    [
+     108312,
+     -87.2
+    ],
+    [
+     113312,
+     -120.5
+    ],
+    [
+     118312,
+     -157.4
+    ]
+   ],
+   "challengeFactor": 0.93,
+   "chartIntensityByDifficulty": {
+    "MASTER": "mild"
+   }
   },
   "matane_no_atode": {
    "flowPlacement": true,
