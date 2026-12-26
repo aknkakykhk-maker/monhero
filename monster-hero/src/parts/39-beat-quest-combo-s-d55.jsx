@@ -24,14 +24,15 @@ const beatQuestD55Pad = (make, toe) => make(420, 420, (g) => {
     g.fillStyle = radial(-50,-72,201,['#ffdfcf','#ff8d98','#ee5074','#af386e']);
     g.fill(p); g.strokeStyle = '#eb647f'; g.lineWidth = 4; g.stroke(p);
     oval(-27,-83,22,8,'#fffddf',-.5); oval(-92,9,12,5,'#ffe4da',-.6);
+    g.restore();
   }
 });
 const BEAT_QUEST_SCENE_D55 = Object.freeze({
   flow: [0,1,2,3,4,'N',[0,6160],[6160,7500,5]], again: [0,7500], key: [3330,5910], hits: [5050],
   stage: {
-    sheets: ['sc:skyDay','sc:skyCloud'], rigs:{ Dreamy:BEAT_QUEST_RIG_DREAMY },
-    team:[['im'],['im']],foe:['im'],tex:['d55Palm','d55Toe','gP','gC','gY','gW'],
-    make: ({make})=>({d55Palm:()=>beatQuestD55Pad(make,false),d55Toe:()=>beatQuestD55Pad(make,true)}),
+    sheets: ['sc:skyDay','sc:skyCloud','pw:starM'], rigs:{ Dreamy:BEAT_QUEST_RIG_DREAMY },
+    team:[['im'],['im']],foe:['im'],tex:['d55Palm','d55Toe','pwStarM','pwSparkM','pwShockM','gP','gC','gY','gW'],
+    make: Q=>({...beatQuestPowerCut(Q,['M']),d55Palm:()=>beatQuestD55Pad(Q.make,false),d55Toe:()=>beatQuestD55Pad(Q.make,true)}),
     warm: (X,A)=>[()=>{const o=A.team[0].art;if(o) beatQuestKyubiPieces(o,X.skin(o,'im'));}]
   },
   num: (t,wide)=>wide?[.338,.174]:[.5,.914],
@@ -43,6 +44,9 @@ const BEAT_QUEST_SCENE_D55 = Object.freeze({
   draw:(K0,t)=>{
     const K=beatQuestStageKit(K0),{g,A,cap,W,H,wide,cx,pic,seg,mix,rnd,limp,light}=K;
     const [ky,dr]=cap.map(v=>v.art),fox=beatQuestKyubiKit(K),dream=beatQuestDreamyKit(K);
+    const P=beatQuestPowerKit(K),ms=t-5050;
+    // 肉球の押し込みを80ms見せてから、弾みの途中で元の時刻に戻す。
+    if(ms>=0&&ms<290)t=5100+240*seg(ms,80,290);
     const p=(a,b)=>seg(t,a,b),e=(a,b)=>{const q=p(a,b);return q*q*(3-2*q);};
     const {sin,cos,PI}=Math,N=Math.min(W,H),S=N/390,arc=(a,b)=>sin(PI*p(a,b));
     const sky=A.sheets['sc:skyDay'],cloud=A.sheets['sc:skyCloud'];
@@ -97,12 +101,26 @@ const BEAT_QUEST_SCENE_D55 = Object.freeze({
     const ax=cx,ay=H*(wide?.51:.386+.088*stage),two=arc(900,3090);
     const destX=W*(wide?.835:.5), destY=H*(wide?.886:.311);
     const tx=destX-(wide?.203*N:0),ty=destY-N*(wide?.31:.108);
+    // 尾の持ち主から雲の持ち主へ。技名の下に顔を置き、糸が出会う前に全景へ戻す。
+    g.save();
+    if(!A.calm&&t<2210){
+      const left=t<1060;
+      const u=left?e(120,440):1-e(1670,2210);
+      const scale=1+u*(left?1.52+.22*e(420,1060):1.64+.21*e(1060,1730));
+      const x=left?kx:dx,y=left?kyY-kyH*.758:drY-drH*.751;
+      const gx=W*(wide?(left?.32:.68):(left?.405:.595)),gy=H*(wide?.505:.445);
+      g.translate(mix(x,gx,u),mix(y,gy,u));g.scale(scale,scale);g.translate(-x,-y);
+      const x0=left?kx:dx;
+      pic('pwStarM',x0,y,N*.81,0,{a:.57*u,rot:t*.00094});
+      light(left?'gY':'gC',x0,y,N*.573,u*.75);
+    }
+    if(!A.calm&&ms>=0&&ms<540)P.quake(ms,.045);
     // 顔を横切らないよう、金の尾と水色の雲は両側から別々の弧を描く。
     const ribbon=(origin,end,side,progress,tint)=>{
       const [x,y]=origin,[xx,yy]=end;
       const at=q=>{
         const a=sin(q*PI),reach=mix(x,xx,q);
-        return [reach-side*a*N*(wide?.015:.14),mix(y,yy,q)+a*N*(wide?side*.23:side*.093)];
+        return [reach+side*a*N*(wide?-.015:.12),mix(y,yy,q)+a*N*(wide?side*.23:side*.093)];
       };
       const head=at(progress);
       const thick=N*.053*arc(1180,2820);
@@ -125,8 +143,8 @@ const BEAT_QUEST_SCENE_D55 = Object.freeze({
       for(let i=0;i<9;i++){
         const f=(i-4)/4,u=e(813+i*52,1670+i*52)-e(2690,3350);
         if(u<.01)continue;
-        const x=kx+kyH*.086,y=kyY-kyH*.32;
-        const xx=mix(x,mix(kx+.53*kyH,ax+N*.126*cos(i*1.4),merge),u);
+        const x=kx+kyH*(wide?.086:.2),y=kyY-kyH*.32;
+        const xx=mix(x,mix(kx+.53*kyH,ax+N*(wide?.126:.063)*cos(i*1.4),merge),u);
         const yy=mix(y,mix(kyY-kyH*(.58-.43*f),ay+N*.144*sin(i*1.4),merge),u);
         const len=Math.hypot(xx-x,yy-y),b=(14+14*merge)*S*u;
         const w=b*(f*.67+.35*sin(i+t/143))+(wide?0:-15*S);
@@ -147,12 +165,12 @@ const BEAT_QUEST_SCENE_D55 = Object.freeze({
       const f=e(1100,2430),u=e(1270,2490);
       for(let i=0;i<10;i++){
         const r=i*2.4+sin(t/290),q=e(970+i*53,2150+i*54);
-        const x=mix(dx-drH*.14,ax+N*(.085*(1-merge)+cos(r)*.135),q);
+        const x=mix(dx-drH*.14,ax+N*(.085*(1-merge)+cos(r)*(wide?.135:.05)),q);
         const y=mix(drY-drH*.23,ay+sin(r)*N*.134,q)-sin(q*PI)*N*(.122+.058*cos(r));
-        pic(cloud,x,y,N*(.096+.143*q),0,{rot:q*.3*sin(r),a:e(949+i*53,1150+i*53)-e(2740,3250)});
+        pic(cloud,x-(wide?0:drH*.195),y,N*(.096+.143*q),0,{rot:q*.3*sin(r),a:e(949+i*53,1150+i*53)-e(2740,3250)});
       }
       ribbon([kx+kyH*.27,kyY-kyH*.286],[ax,ay],1,f,'#ffbe35');
-      ribbon([dx-drH*.19,drY-drH*.3],[ax,ay],-1,u,'#6feaff');
+      ribbon([dx-drH*(wide?.19:.31),drY-drH*.3],[ax,ay],-1,u,'#6feaff');
       if(lantern)flare(...lantern,S*(6+18*two));
     }
     if(t>3120&&t<6200){
@@ -191,6 +209,10 @@ const BEAT_QUEST_SCENE_D55 = Object.freeze({
         const a=i*.142,k=seg(t,4750+i*46,4900+i*46);
         ring(px-(wide?N*a:0),py+(wide?0:N*a),(.017+.074*k)*N,3.1,3,'#fff6a2',v*k*.67);
       }
+    }
+    if(ms>=0&&ms<470){
+      P.flare(tx,ty,Math.max(ms,80),{c:'M',r:.76,s:4});
+      if(ms>80)pic('pwShockM',tx,ty,N*(.53+1.1*e(80,470)),0,{a:1-e(80,470)});
     }
     if(z>.001){
       const angle=(wide?1.36:-.07)*rush+sin(t/245)*.106+(1-release)*1.027;
@@ -237,5 +259,6 @@ const BEAT_QUEST_SCENE_D55 = Object.freeze({
       light('gP',x,y,N*.29,a*.6);paw(x,y,S*.416*a,-.211+.27*bob,true);
       for(let i=0;i<9;i++)flare(x+cos(i*2.4)*S*81,y+sin(i*2.4)*S*78,S*10*a);
     }
+    g.restore();
   }
 });

@@ -2,7 +2,7 @@
 const BEAT_QUEST_SCENE_D33 = Object.freeze({
   flow: [0, 1, 2, 3, 4, 5, 'N', [0, 7350]], again: [0, 7350], key: [4680, 7050],
   hits: [3770, 4320, 4810, 5260, 6320],
-  num: (t, wide) => [wide && t >= 6320 ? 0.72 : 0.5, wide ? 0.152 : 0.128, wide ? 0.7 : 0.64],
+  num: (t, wide) => [wide && t >= 6320 ? 0.83 : 0.5, wide ? 0.13 : 0.128, wide ? 0.7 : 0.64],
   se: [[50, 'k-foot-1', -6], [390, 'k-gust-1', -4], [860, 'mb-p-leaf', -2], [1350, 'mb-p-leap', -4],
     [1560, 'k-whip-1', -3], [1670, 'k-gust-2', -2], [1810, 'mb-p-stomp', -3], [1990, 'mb-p-gust', -4],
     [2380, 'mb-p-glint', -3], [2680, 'mb-p-leaf', -1], [3340, 'mb-p-bell', -4], [3450, 'mb-p-swing-m', -3],
@@ -12,22 +12,34 @@ const BEAT_QUEST_SCENE_D33 = Object.freeze({
   stage: {
     rigs: { Yggdrasil: BEAT_QUEST_RIG_YGGDRASIL },
     team: [['im'], ['im']], foe: ['im'],
-    tex: ['grove', 'decoy', 'leaf33', 'gold33', 'gW', 'gY', 'gC', 'gO', 'streak'],
+    sheets: beatQuestPowerSheets(['Y'], ['hit']),
+    tex: [...beatQuestPowerTex(['Y'], ['hit']), 'grove', 'decoy', 'leaf33', 'gold33', 'gW', 'gY', 'gC', 'gO', 'streak'],
     make: (Q) => {
       const state = {}, { make, team } = Q;
-      const blade = (gold) => make(150, 86, (x) => {
+      // 葉の先は細く、根元に深い切れ込み。枝分かれする葉脈と光沢は飛ぶ前に描いておく。
+      const blade = (gold) => make(300, 172, (x) => {
+        x.scale(2, 2);
         const grad = x.createLinearGradient(35, 2, 68, 78);
         grad.addColorStop(0, gold ? '#fffde0' : '#eaff92');
         grad.addColorStop(0.48, gold ? '#ffdd39' : '#87ca25');
         grad.addColorStop(0.5, gold ? '#ef8713' : '#238039');
         grad.addColorStop(1, gold ? '#ffc841' : '#60b738');
         x.fillStyle = grad; x.strokeStyle = gold ? '#fff6b5' : '#184e2c'; x.lineWidth = 4;
-        const leaf = new Path2D('M19 51 Q40 -11 145 17 Q90 111 19 51Z');
+        const leaf = new Path2D('M17 54 Q20 36 38 22 L35 29 Q44 15 68 10 L64 15 Q81 4 105 9 L99 12 Q123 14 147 7 Q137 26 112 46 L120 44 Q108 55 82 64 L88 65 Q69 75 47 69 L52 73 Q28 69 17 54Z');
         x.fill(leaf); x.stroke(leaf);
         x.strokeStyle = gold ? '#ffffde' : '#e4f696';
-        x.stroke(new Path2D('M4 61 Q58 33 132 21 M42 45 L61 20 M62 38 L86 58 M81 33 L97 16'));
+        x.stroke(new Path2D('M3 64 Q43 43 88 31 Q118 25 143 10'));
+        x.save(); x.clip(leaf); x.lineWidth = 1.25;
+        for (let j = 0; j < 8; j++) {
+          const p = 28 + j * 12, q = 51 - j * 4.15;
+          x.stroke(new Path2D(`M${p} ${q} q 6 -20 20 -29 M${p} ${q} q 14 14 37 12`));
+        }
+        x.restore();
+        x.fillStyle = '#ffffffbf';
+        x.fill(new Path2D('M35 35 Q47 21 76 16 L67 20 Q50 24 35 35Z M81 48 Q100 45 110 36 Q98 47 81 48Z'));
       });
       return {
+        ...beatQuestPowerCut(Q, ['Y']),
         grove: () => state,
         'golem-im': () => state.foe && beatQuestGolemBake({ ...Q, team: [{ art: state.foe }] }, 0, 'im'),
         leaf33: () => blade(false), gold33: () => blade(true),
@@ -42,33 +54,48 @@ const BEAT_QUEST_SCENE_D33 = Object.freeze({
     warm: (X, A) => [() => {
       const s = X.tex('grove');
       beatQuestExArt.load('images/story-bg/bq3_bg_grove.jpg').then((im) => { s.bg = im; });
+      beatQuestExArt.load('images/ui/beat-quest-fx/painted-strike.webp').then((im) => { s.brush = im; });
+      beatQuestExArt.load('images/fx/battle/leaf-green.webp').then((im) => { s.leaves = im; });
       if (/\/golem\.png/i.test(A.foe?.im?.src || '')) { s.foe = A.foe; X.tex('golem-im'); }
     }, () => {
       const o = A.team[0].art;
       if (o) beatQuestKyubiPieces(o, X.skin(o, 'im'));
     }],
   },
-  draw: (K0, t) => {
+  draw: (K0, time) => {
+    // 交差する瞬間を83ms保ち、飛び出してから元の時刻に追い付く。
+    const t = time < 6320 ? time : time < 6403 ? 6320 : Math.min(time, 6320 + (time - 6403) * 1.36);
     const K = beatQuestStageKit(K0), { g, A, X, W, H, U, wide, cap, mix, seg, out, cl, pic, light, shadow, rnd, needle } = K;
     const [ky, ygg] = cap.map((q) => q.art), fox = beatQuestKyubiKit(K), rock = beatQuestGolemKit(K);
     const grove = X.tex('grove'), golem = grove.foe && X.tex('golem-im'), hits = BEAT_QUEST_SCENE_D33.hits;
     const { sin, cos, PI } = Math, ease = (a, b) => 0.5 - 0.5 * cos(PI * seg(t, a, b)), hop = (a, b) => sin(PI * seg(t, a, b));
+    const powerFX = beatQuestPowerKit(K);
+    // 本編の筆の一撃は上から金・赤・風。葉の渦の一枚は112画素。
+    const brush = (kind, frame, x, y, w, angle, a, flip = false) => {
+      const leaves = kind === 2, im = leaves ? grove.leaves : grove.brush;
+      if (!im || a <= 0.005) return;
+      const n = leaves ? 112 : 120;
+      const u = leaves ? frame : frame % 2, v = leaves ? 0 : kind * 4 + Math.floor(frame / 2);
+      pic({ im, r: [u * n, v * n, n, n] }, x, y, w, w, { rot: angle, a, flip, op: 'lighter' });
+    };
     const vanish = ease(380, 765), dodge = ease(1250, 1740), dash = ease(1320, 1680), peek = ease(2000, 2520);
-    const charge = ease(5330, 5800) - ease(5990, 6310), final = hop(6400, 6960), bow = ease(6730, 7190);
+    const charge = ease(5330, 5800) - ease(5990, 6310), final = ease(6320, 6840), bow = ease(6610, 7090);
     const send = [3450, 4050, 4550, 5020, 5950], leave = [2650, 3510, 4080, 4570, 5200], catchAt = [3320, 3970, 4480, 4950, 5740];
-    let recoil = 0, strike = 0, lift = 0;
+    let recoil = 0, tilt = 0, strike = 0, lift = 0;
     hits.forEach((at, i) => {
       const k = send[i];
-      recoil += i === 4 ? 1.35 * hop(at + 55, at + 500) : hop(at + 22, at + 314);
+      const jolt = i === 4 ? 0 : (out(seg(t, at, at + 112)) - ease(at + 115, at + 360));
+      recoil += jolt;
+      tilt += jolt * (i % 2 ? -1 : 1);
       strike += hop(k - 72, k + 229) - 0.63 * hop(k - 232, k - 72);
       lift += hop(leave[i] - 120, leave[i] + 220);
     });
     // 小道を正面に。飛んでいる葉と見分けるため、背景の明るさを落とす。
     if (grove.bg) {
-      const size = Math.max(W * 2.45, H * 1.16) * (1 + 0.05 * dash + 0.09 * charge - 0.065 * bow);
+      const size = Math.max(W * 2.45, H * 1.16) * (1 + 0.1 * dash + 0.25 * charge + 0.2 * (1 - ease(370, 800)) + 0.16 * hop(2410, 3030) - 0.065 * bow);
       g.drawImage(grove.bg, W * (0.53 - 0.04 * peek) - size * 0.778, H * 0.78 - size * (wide ? 0.48 : 0.705), size, size);
     } else K.bg();
-    K.fill('#021c22', 0.22 + 0.25 * peek + 0.23 * charge - 0.26 * bow);
+    K.fill('#021c22', 0.22 + 0.25 * peek + 0.38 * charge - 0.26 * bow);
     const flutter = (x, y, n, p, r, gold) => {
       if (p <= 0 || p >= 1) return;
       for (let i = 0; i < n; i++) {
@@ -110,20 +137,32 @@ const BEAT_QUEST_SCENE_D33 = Object.freeze({
       pic('leaf33', x * W, p * H, U * (0.023 + 0.033 * rnd(i + 5)), 0, { rot: i + p * 9, a: 0.42 * sin(p * PI) });
     }
     g.save();
-    K.shake(U * (0.019 * recoil + 0.042 * hop(6390, 6570)));
+    K.shake(U * (0.041 * recoil + 0.085 * hop(6320, 6540)));
     const miss = hop(1530, 2200), wind = hop(860, 1480), lean = ease(1350, 1660) - ease(1930, 2570);
     const eh = wide ? Math.min(H * 0.57, W * 0.277) : Math.min(W * 0.59, H * 0.34);
-    const fy = H * (wide ? 0.89 : 0.845), ey = fy - eh * (0.29 * hop(1320, 1800) + 0.04 * recoil + 0.103 * final);
+    const fy = H * (wide ? 0.89 : 0.845), ey = fy - eh * (0.29 * hop(1320, 1800) + 0.18 * recoil + (wide ? 0.31 : 0.78) * sin(final * PI) + 0.45 * final);
     const landing = W * (wide ? 0.53 : 0.65);
-    const ex = mix(W * (wide ? 0.742 : 0.57), landing, dash) - W * (wide ? 0.038 : 0.15) * ease(1920, 2560) - eh * (0.075 * recoil + 0.115 * bow);
-    const yh = wide ? Math.min(H * 0.61, W * 0.28) : Math.min(W * 0.46, H * 0.25);
-    const yx = W * (wide ? 0.21 - 0.058 * dodge : 0.29 - 0.045 * dodge) + yh * (0.058 * lift + 0.036 * bow);
-    const ground = H * (wide ? 0.893 : 0.49 - 0.035 * dodge);
+    const ex = mix(W * (wide ? 0.742 : 0.57), landing, dash) - W * (wide ? 0.038 : 0.15) * ease(1920, 2560) - eh * (0.175 * recoil + 0.1 * tilt + (wide ? 0.69 : 0.31) * final);
+    const yh = (wide ? Math.min(H * 0.61, W * 0.28) : Math.min(W * 0.46, H * 0.25)) * (1 + (wide ? 0.31 : 0.26) * bow);
+    const yx = W * (wide ? 0.21 - 0.058 * dodge : 0.29 - 0.045 * dodge) + yh * (0.058 * lift + (wide ? 0.47 : 0.005) * bow);
+    const ground = H * (wide ? 0.893 + 0.04 * bow : 0.49 - 0.035 * dodge + 0.201 * bow);
     const yy = ground - yh * (0.2 * hop(1240, 1810) + 0.072 * lift + 0.035 * sin(t / 137) + 0.12 * hop(6750, 7200));
-    const kh = wide ? Math.min(H * 0.608, W * 0.273) : Math.min(W * 0.465, H * 0.25);
-    const kx = W * (t < 1600 ? mix(wide ? 0.47 : 0.73, wide ? 0.285 : 0.42, vanish) : mix(0.57, wide ? 0.834 : 0.753, peek)) - kh * (0.11 * strike + 0.058 * bow);
-    const kfloor = H * (wide ? 0.885 : 0.478), kyFoot = kfloor - kh * (0.15 * hop(0, 745) + 0.22 * hop(2010, 2640) + 0.05 * sin(t / 130) + 0.065 * strike + 0.076 * charge + 0.025 * hop(6710, 7220));
+    const kh = (wide ? Math.min(H * 0.608, W * 0.273) : Math.min(W * 0.465, H * 0.25)) * (1 + (wide ? 0.31 : 0.22) * bow);
+    const kx = W * (t < 1600 ? mix(wide ? 0.47 : 0.73, wide ? 0.285 : 0.42, vanish) : mix(0.57, wide ? 0.834 : 0.753, peek)) - kh * (0.11 * strike + (wide ? 0.43 : 0.012) * bow);
+    const kfloor = H * (wide ? 0.885 + 0.045 * bow : 0.478 + 0.181 * bow), kyFoot = kfloor - kh * (0.15 * hop(0, 745) + 0.22 * hop(2010, 2640) + 0.05 * sin(t / 130) + 0.065 * strike + 0.076 * charge + 0.025 * hop(6710, 7220));
     const visible = 1 - ease(510, 756) + ease(2060, 2260);
+    // かくれる瞬間はキュービを、枝からの一枚目はユグドラシルを追う。
+    // 最後は提灯と顔を両方見せ、放つ動きで敵まで引く。
+    const close = (weight, x, y, zoom, h) => {
+      if (!weight) return;
+      g.translate(mix(x, W * 0.5, weight), mix(y, H * h, weight));
+      const scale = 1 + (zoom - 1) * weight;
+      g.scale(scale, scale);
+      g.translate(-x, -y);
+    };
+    close(1 - ease(362, 855), kx - kh * 0.074, kyFoot - kh * 0.72, wide ? 3.12 : 3.36, 0.535);
+    close(ease(2360, 2550) - ease(2720, 3080), yx + yh * 0.075, yy - yh * 0.655, wide ? 3.35 : 3.65, 0.52);
+    close(ease(5450, 5720) - ease(5960, 6260), kx - kh * 0.17, kyFoot - kh * 0.682, wide ? 2.53 : 2.46, 0.54);
     const drawFox = () => {
       shadow(kx, kh * 0.31, visible * 0.37, kfloor);
       return fox(ky, kx, kyFoot, kh, { a: visible, mid: 0.48, rot: 0.08 * sin(t / 145) - 0.31 * strike + 0.17 * charge - 0.26 * hop(1900, 2550),
@@ -158,16 +197,29 @@ const BEAT_QUEST_SCENE_D33 = Object.freeze({
     K.body(ygg, 'Yggdrasil', yx, yy, yh, { mid: 0.5, rot: 0.05 * sin(t / 153) - 0.21 * hop(1260, 1920) + 0.15 * lift,
       pose: { leaf: [0.07 * cos(t / 127) - 0.215 * lift], girl: [0.067 * sin(t / 150) + 0.054 * lift], top: [0, 0, 5 * sin(t / 89)] } });
     flutter(yx + yh * 0.29, yy - yh * 0.38, 18, seg(t, 460, 1130), U * 0.43, false);
-    const fade = A.kill ? 1 - ease(6700, 7100) : 1;
+    // 五発目は奥へ飛ばす。足を回転軸とするゴーレムは胸の中心に軸を移す。
+    const fade = 1 - ease(6570, 6810);
     shadow(ex, eh * 0.4, 0.43 * fade, fy);
-    const enemy = { a: fade, rot: -0.14 * lean - 0.12 * recoil - 0.26 * final - 0.055 * bow };
+    const enemy = { a: fade, rot: -0.14 * lean - 0.19 * recoil - 0.32 * tilt - PI * 1.07 * final };
+    if (final > 0 || recoil > 0) {
+      const z = 1 - final * 0.72;
+      g.save(); g.translate(ex, ey - eh * 0.5);
+      g.rotate(enemy.rot); enemy.rot = 0;
+      g.scale(z, z); g.translate(-ex, -ey + eh * 0.5);
+    }
     if (golem) rock.golem(ex, ey, eh, { ...enemy, skin: 'im', L: arm, R: [0.08 + 0.58 * wind - 0.42 * lean + recoil * 0.56, -0.58 * wind],
       look: -0.85 + peek * 1.45 - 1.6 * ease(5300, 5900), nod: 0.12 * miss + 0.16 * recoil, twist: -0.078 * lean - 0.13 * ease(5300, 5900), crouch: 0.76 * wind + 0.59 * miss + 0.32 * bow });
     else K.limp(A.foe, ex, ey, eh, { ...enemy, bend: wind * 0.17 + lean * 0.13 + recoil * 0.1, white: 0.34 * recoil });
+    if (final > 0 || recoil > 0) g.restore();
     if (t > 1370 && t < 1870) {
       const q = seg(t, 1370, 1730);
       const missArc = v => [tailX + (0.75 - 0.88 * v) * eh, tailY - eh * (0.49 * (1 - v) + 0.092 * sin(v * PI))];
       trail(missArc, cl(q - 0.76), q, U * 0.046, windLine, hop(1370, 1870));
+    }
+    if (t >= 1520 && t < 2140) {
+      const p = seg(t, 1520, 2140);
+      brush(2, Math.floor(10 * p), tailX, tailY, U * 0.81, -1.5 * p, 0.96);
+      brush(1, Math.min(3, Math.floor(6 * p)), tailX, tailY, U * (0.32 + 0.52 * out(p)), 0.26 - p, 1 - p);
     }
     flutter(tailX, tailY, 26, seg(t, 1600, 2330), U * 0.51, false);
     if (t > 1760 && t < 2580) K.mark('!?', ex, ey - eh * 1.12, U * 0.129 * hop(1760, 2580), { c: '#ffef96' });
@@ -184,9 +236,9 @@ const BEAT_QUEST_SCENE_D33 = Object.freeze({
         const sign = i % 2 ? -1 : 1;
         const incoming = v => [
           mix(sx, lx, v),
-          mix(sy, ly, v) + U * sin(v * PI) * (wide ? 0.55 : 0.125) * (1 + sign * 0.095)
+          mix(sy, ly, v) + U * sin(v * PI) * (wide ? 0.45 : 0.128) * (1 + sign * 0.095)
         ];
-        const power = last ? 1.51 : 1;
+        const power = last ? 1.35 : 1;
         // 枝先からは緑色の葉。地面近くを通って提灯に届いた時だけ金色に変わる。
         light('gC', sx, sy, U * 0.176 * power, hop(start - 160, start + 180) * 0.65);
         if (t < arrive + 125) {
@@ -195,7 +247,8 @@ const BEAT_QUEST_SCENE_D33 = Object.freeze({
           const [x, y] = incoming(p), [u, v] = incoming(p - 0.017);
           if (t < arrive) {
             light('gY', x, y, U * 0.107 * power, 0.42);
-            pic('leaf33', x, y, U * 0.182 * power, 0, { rot: Math.atan2(y - v, x - u) + 0.24, a: ease(start - 145, start + 70) });
+            brush(1, Math.min(3, Math.floor(p * 4)), x, y, U * 0.52 * power, Math.atan2(y - v, x - u) + 1, 0.93);
+            pic('leaf33', x, y, U * 0.305 * power, 0, { rot: Math.atan2(y - v, x - u) + 0.24, a: ease(start - 145, start + 70) });
           }
         }
         const catchGlow = hop(arrive - 56, k + 115);
@@ -212,15 +265,16 @@ const BEAT_QUEST_SCENE_D33 = Object.freeze({
         if (t < arrive) return;
         // 提灯を振り抜く。五発目は敵の向きが変わり、葉が肩の後ろに食い込む。
         const q = seg(t, k, at), fast = 0.42 * q + 0.58 * q * q;
-        const bx = ex + eh * ((last ? 0.232 : 0.16) - 0.12 * recoil - 0.18 * final);
-        const by = ey - eh * [0.54, 0.684, 0.57, 0.728, 0.678][i];
+        const bx = (t >= at ? W * (wide ? 0.492 : 0.5) : ex) + eh * (last ? 0.155 : 0.119);
+        const by = (t >= at ? fy : ey) - eh * [0.54, 0.684, 0.57, 0.728, 0.596][i];
         const path = v => [
           mix(lx, bx, v) + (wide ? 0 : (last ? 0.184 : 0.086 * sign) * U) * sin(PI * v),
           mix(ly, by, v) + (wide ? (last ? -0.201 : 0.103 * sign) * U : 0) * sin(PI * v)
         ];
         const [x, y] = path(fast), [u, v] = path(fast - 0.018);
-        const r = U * (last ? 0.273 : 0.167), angle = Math.atan2(y - v, x - u);
+        const r = U * (last ? 0.28 + 0.126 * q : 0.225 + 0.069 * q), angle = Math.atan2(y - v, x - u);
         if (hit < 1) {
+          brush(0, Math.min(3, Math.floor(q * 4)), x, y, r * 1.62, angle + 0.52, 0.94 * (1 - hit));
           trail(path, cl(fast - 0.77 + out(hit) * 0.77), fast, r * 0.425, gold, 1 - hit);
           for (let j = 1; j <= 3; j++) {
             const h = fast - j * 0.095;
@@ -233,6 +287,14 @@ const BEAT_QUEST_SCENE_D33 = Object.freeze({
         // 打つたび斬り返しの向きが逆になる。最後の一枚だけ、交差する二筋と波紋を残す。
         if (hit < 1) {
           const impact = out(hit), alpha = 1 - hit;
+          // 斬撃は着弾点に残し、吹き飛ぶ相手とは切り離す。
+          const edge = Math.min(3, 1 + Math.floor(hit * 4));
+          brush(0, edge, bx, by, r * (last ? 2.9 : 2.12), 0.08, alpha, sign < 0);
+          if (last) {
+            brush(0, edge, bx, by, r * 2.9, -0.08, alpha, true);
+            powerFX.flare(bx, by, t - at, { r: 0.44, s: 8 });
+            powerFX.blow(bx, by, fy, t - at, { r: 0.71, n: 6, s: 4, ring: '' });
+          }
           light('gO', bx, by, r * 1.57, 0.54 * alpha);
           light('gW', bx, by, r * 0.68, 0.82 * alpha);
           const slash = (direction, fadeIn, strength) => {
@@ -244,8 +306,8 @@ const BEAT_QUEST_SCENE_D33 = Object.freeze({
             trail(cut, 0, 0.5, d, gold, alpha);
             trail(v => cut(1 - v), 0, 0.5, d, gold, alpha);
           };
-          slash(sign, hit + 0.043, 1);
-          if (last) slash(-sign, (hit - 0.163) * 1.6, 0.9);
+          slash(sign, hit + (last ? 0.43 : 0.14), 1);
+          if (last) slash(-sign, hit + 0.42, 0.9);
           for (let j = 0; j < (last ? 14 : 7); j++) {
             const a = j * 2.4 + 0.51 * i, dist = r * (0.58 + 1.1 * impact) * (0.54 + 0.46 * rnd(j + 3));
             needle(bx, by, a, dist * (0.16 + 0.67 * impact), dist, r * 0.097, alpha);
