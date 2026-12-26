@@ -64,6 +64,7 @@ const check = (name, ok, detail = '') => { console.log(`${ok ? 'OK' : 'NG'}: ${n
       check(`② ${at}「${typed}」のあいだ、見積もりは0個・残りは今の所持のまま`, ['0個 × 500ダイヤ', '合計 0ダイヤ', '残り999,999,999ダイヤ'].every((s) => new RegExp(`(^|[^\\d])${s}`).test('' + d0)), d0.slice(-90));
       await t.ok.tap({ force: true }); await t.page.waitForTimeout(700);
       check(`② ${at}「${typed}」のまま押しても買わない`, (await t.store('mh_gold')) === 999999999 && !(await t.store('mh_owned_items')).bond_reset_scroll);
+      check(`② ${at}「1個以上」の字は、欄が1以上に戻ったら消えている`, (await t.dialog()).includes('1個以上を入れてください') === !(Number(await t.input.inputValue()) >= 1));
     }
     await t.input.blur(); await t.page.waitForTimeout(100); await t.ok.tap({ force: true }); await t.page.waitForTimeout(900);
     check(`② ${at} 1にそろったあと、もう1度押すと1個だけ買う`, (await t.store('mh_gold')) === 999999499 && (await t.store('mh_owned_items')).bond_reset_scroll === 1);
