@@ -59,8 +59,9 @@ const check = (name, ok, detail = '') => { console.log(`${ok ? 'OK' : 'NG'}: ${n
     await t.page.locator('[role=dialog] button').filter({ hasText: 'MAX' }).tap();
     check(`① ${at} MAX(1999999)の桁が全部見える`, (await t.input.inputValue()) === '1999999' && await fits());
     for (const typed of ['0', '']) {
-      await t.input.tap(); await t.input.fill(typed); await t.page.waitForTimeout(150);
+      await t.input.tap(); await t.input.fill(typed); await t.page.waitForTimeout(150); const d0 = await t.dialog();
       check(`② ${at}「${typed}」のあいだ「1個以上」と出る`, (await t.dialog()).includes('1個以上を入れてください'));
+      check(`② ${at}「${typed}」のあいだ、見積もりは0個・残りは今の所持のまま`, ['0個 × 500ダイヤ', '合計 0ダイヤ', '残り999,999,999ダイヤ'].every((s) => new RegExp(`(^|[^\\d])${s}`).test('' + d0)), d0.slice(-90));
       await t.ok.tap({ force: true }); await t.page.waitForTimeout(700);
       check(`② ${at}「${typed}」のまま押しても買わない`, (await t.store('mh_gold')) === 999999999 && !(await t.store('mh_owned_items')).bond_reset_scroll);
     }

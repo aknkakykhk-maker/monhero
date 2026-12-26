@@ -603,9 +603,11 @@ const MarketPurchaseSheet = ({ item, balance, stackable=false, countUnit='個', 
   // maxCount … 持てる数の上限までの残り(渡さなければ上限なし)。上限を超えて選べると、選んだ数と買えた数が食い違う
   const maxQuantity=stackable?Math.min(affordable, Math.max(0, maxCount)):Math.min(1, affordable);
   const count=stackable?Math.min(Math.max(1, Math.floor(Number(quantity)||1)), Math.max(1, maxQuantity)):1;
-  const total=unitCost*count;
   const canConfirm=maxQuantity>0&&!pending;
   const countGuard=useCountGuard();
+  // 見積もりに出す数。欄が空・0 のあいだは0個として出す(1個ぶんの合計を見せない。社長 r1226-028)
+  const quoted=stackable&&countGuard.short?0:count;
+  const total=unitCost*quoted;
   return <MarketModal label={`${item.name}の${meta.verb}`} border={meta.border} onClose={pending?null:onCancel}>
     <MarketModalHead item={item} accent={meta.text}/>
     <MarketCostumePreview item={item}/>
@@ -615,8 +617,8 @@ const MarketPurchaseSheet = ({ item, balance, stackable=false, countUnit='個', 
       <QuantityStepper value={count} max={maxQuantity} unit={countUnit} maxClass={meta.max} onShort={countGuard.onShort} onChange={(next)=>onQuantity&&onQuantity(next)}/>
     </>}
     <div className="mt-3 space-y-1.5 rounded-2xl border border-white/10 bg-black/30 p-3 text-[12px] font-black">
-      {stackable&&<div data-market-order className="flex justify-between gap-2"><span className="shrink-0 text-slate-400">数と単価</span><span className="text-right">{count.toLocaleString()}{countUnit} × {meta.format(unitCost.toLocaleString())}</span></div>}
-      {grantAmount>0&&<div className="flex justify-between"><span className="text-slate-400">受け取り</span><span>{(grantAmount*count).toLocaleString()}{grantUnit}</span></div>}
+      {stackable&&<div data-market-order className="flex justify-between gap-2"><span className="shrink-0 text-slate-400">数と単価</span><span className="text-right">{quoted.toLocaleString()}{countUnit} × {meta.format(unitCost.toLocaleString())}</span></div>}
+      {grantAmount>0&&<div className="flex justify-between"><span className="text-slate-400">受け取り</span><span>{(grantAmount*quoted).toLocaleString()}{grantUnit}</span></div>}
       <div className="flex justify-between text-base"><span className="text-slate-300">合計</span><span className={meta.text}>{meta.format(total.toLocaleString())}</span></div>
       <div className="flex justify-between"><span className="text-slate-400">{meta.verb}後</span><span className={meta.text}>残り{meta.format(Math.max(0, safeBalance-total).toLocaleString())}</span></div>
     </div>
