@@ -3934,12 +3934,14 @@ const BEAT_QUEST_CH1_COACH = Object.freeze({
 const BEAT_QUEST_CH1_COACH_ART = Object.freeze({
   equipment: 'images/ui/beat-quest-unlock/unlock-equipment.webp',
   forge: 'images/ui/beat-quest-unlock/unlock-forge.webp',
+  lab: 'images/ui/beat-quest-unlock/unlock-forge.webp',
   engraving: 'images/ui/beat-quest-unlock/unlock-engraving.webp'
 });
 // 新しい武器を持っている時の「育てる」。開く話は BEAT_QUEST_FARM_OPEN / BEAT_QUEST_CRAFT_OPEN と同じ(検査が突き合わせる)。grow.insc … 刻印の公開の印が入っている時だけ
 const BEAT_QUEST_CH1_GROW_COACH = Object.freeze({
   3: ['強化', 'forge', 'かけらで|武器を強くできます。'],
   5: ['作る', 'forge', '集めた素材で|好きな武器を|作れます。'],
+  6: ['研究所', 'lab', 'イッサ博士が|工房を研究所に|変えました。'],
   7: ['重ねる', 'forge', '同じ武器を重ねて|もっと|強くできます。'],
   9: ['刻印', 'engraving', '刻印を|ほかの装備から|移せます。'],
   10: ['伝説を作る', 'forge', '伝説の武器を|作れます。']
@@ -4155,7 +4157,7 @@ const BeatQuestRunResult = ({ st, story, firstMode, onMap, onGear }) => {
           ? <PlateButton data-beat-quest-close onClick={() => close(fromMap ? onMap : null)}>{fromMap ? '地図へ ▶' : '戻る ▶'}</PlateButton>
           : <PlateButton data-beat-quest-close onClick={() => close(onMap)}>{noTrainingYet ? (firstMode ? '戻る ▶' : '地図へ ▶') : '修行の場へ ▶'}</PlateButton>) : null}
       </div>
-      {coach ? <BeatQuestUnlockScene title={coach[0]} label={run.story === 1 ? '装備が解放されました' : `「${coach[0]}」が解放されました`} badge={run.story === 1 ? '装備 解放' : coachPlace}
+      {coach ? <BeatQuestUnlockScene title={coach[0]} label={run.story === 1 ? '装備が解放されました' : `「${coach[0]}」が解放されました`} badge={run.story === 1 ? '装備 解放' : coach[1] === 'lab' ? 'イッサ博士' : coachPlace}
     picture={BEAT_QUEST_CH1_COACH_ART[coach[1]]} lines={[beatQuestUnlockText(coach[2])]}
     dataProps={{ 'data-bq-ch1-unlock': run.story }} onNext={() => setClosedCoach(coachKey)} /> : null}
       {dropInfo ? <BeatQuestResultDropDetail key={dropView} info={dropInfo} party={beatQuestFieldParty(st.party, st.starter).members} equip={beatQuestEquipOf(st, kind === 'story' || kind === 'train')} busy={dropBusy} blocked={dropBlocked} failed={dropFailure} adventureLootGuide={adventureLootGuide} onClose={closeDrop} onTake={takeDrop} /> : null}

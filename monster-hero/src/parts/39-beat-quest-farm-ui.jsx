@@ -76,13 +76,14 @@ const BeatQuestArmGrowScreen = ({ st, story, first = '', wide = false, onBack, o
   const res = st.forge && st.forge.uid === w.uid && st.forge.n > from ? st.forge : null, canPlus = beatQuestFarmOpen(story, 'plus'), canDup = beatQuestFarmOpen(story, 'dup'), starAt = BEAT_QUEST_ARM_GROW.stars.find((n) => n > w.dup);
   const act = async (fn) => { if (busy) return; setBusy(true); setBad(false); const ok = await fn(); setBusy(false); setBad(!ok); setSure(''); };
   const lootId = (BEAT_QUEST_MAT_SETS[beatQuestFormSet(w.form)] || [])[1] || '', loot = !food && lootId && st.farmOk && (st.farm.mats[lootId] || 0) >= BEAT_QUEST_FUSE_LOOT;
-  const kind = beatQuestArmKindName(w), free = beatQuestArmFree(w, st.armWield);
+  const kind = beatQuestArmKindName(w), free = beatQuestArmFree(w, st.armWield), lab = beatQuestLabMode(story), can = canPlus && w.plus < top;
   return (
     <div data-mh-screen data-beat-quest-gear="arms" className={`mhqg bqf bqf-${w.rarity}`}><BeatQuestGearStyle /><style>{BQF_CSS + BQQ_CSS + (wide ? BQF_WIDE_CSS : '')}</style>
-      <div className="mhqg-hd"><ScreenHead title="育てる" onBack={onBack} backLabel={backLabel} compact right={beatQuestGearHeadRight(<span className="mhqg-mat" data-beat-quest-gear-shard>{BQG_SHARD}<b className="num">{st.mats.shard.toLocaleString()}</b></span>)} /></div>
-      <div className="bqf-stage" data-beat-quest-farm-stage={w.uid}><BeatQuestGcKinds kind="weapon" onKind={onKind} />
+      <div className="mhqg-hd"><ScreenHead title={beatQuestLabTitle(story, '育てる')} onBack={onBack} backLabel={backLabel} compact right={beatQuestGearHeadRight(<span className="mhqg-mat" data-beat-quest-gear-shard>{BQG_SHARD}<b className="num">{st.mats.shard.toLocaleString()}</b></span>)} /></div>
+      <div className={`bqf-stage${lab ? ' lab' : ''}`} data-beat-quest-lab={lab || undefined} data-beat-quest-farm-stage={w.uid}><BeatQuestGcKinds kind="weapon" onKind={onKind} />
         <img key={res ? res.n : 0} className={res && res.result !== 'fail' ? 'pop' : ''} src={bqgWeaponArt(w)} alt="" draggable={false} />
-        <div><h3>{beatQuestArmItemName(w)}{w.plus ? ` +${w.plus}` : ''}</h3><p>{kind}・{BEAT_QUEST_RARITY_BY_ID[w.rarity].name}・{beatQuestArmName(w)}</p><p className="st">{'★'.repeat(beatQuestArmStar(w))}</p><p>攻撃</p><p className="at num">+{up(1, beatQuestArmAtkUp(w))}%</p></div>
+        <div className="bql-tx"><h3>{beatQuestArmItemName(w)}{w.plus ? ` +${w.plus}` : ''}</h3><p className="kd">{kind}・{BEAT_QUEST_RARITY_BY_ID[w.rarity].name}・{beatQuestArmName(w)}</p><p className="st">{'★'.repeat(beatQuestArmStar(w))}</p><p className="al">攻撃</p><p className="at num">+{up(1, beatQuestArmAtkUp(w))}%</p></div>
+        {lab ? <BeatQuestLabCrew mode={lab} target={w.uid} result={res ? res.result : ''} n={res ? res.n : 0} can={can} lack={can && st.farmOk && st.mats.shard < cost} /> : null}
         {res ? <i className={`bqf-res${res.result === 'fail' ? ' fail' : ''}`} data-beat-quest-farm-result={res.result}>{{ ok: '成功', fail: '失敗', dup: '重ねた' }[res.result]}</i> : null}
       </div>
       <div className="bqf-rows">{onTab ? <BeatQuestGrowTabs tab="grow" story={story} onTab={onTab} /> : null}
