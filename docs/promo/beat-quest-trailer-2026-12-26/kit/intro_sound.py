@@ -1,0 +1,146 @@
+"""出だしの音。大太鼓・低い響き・石の割れる音・切る音・雷は、ここで波形から作る(外の音源は使わない)。
+叩いた音と技の音は、撮影したゲームの音をその時刻に置く。"""
+import os
+from pathlib import Path
+import numpy as np
+import intro
+
+SR = 48000
+
+
+def band(x, lo, hi):
+    n = 1 << (len(x) + 256 - 1).bit_length()
+    f = np.fft.rfftfreq(n, 1 / SR)
+    g = 1 / np.sqrt(1 + (lo / np.maximum(f, 1))**6) / np.sqrt(1 + (f / hi)**6)
+    return np.fft.irfft(np.fft.rfft(x, n, axis=0) * (g[:, None] if x.ndim > 1 else g), n, axis=0)[:len(x)]
+
+
+def ts(sec):
+    return np.arange(int(sec * SR)) / SR
+
+
+def norm(a, peak=1.):
+    return a * (peak / np.max(np.abs(a)))
+
+
+def taiko(seed, deep=1.):
+    r = np.random.default_rng(seed)
+    t = ts(1.7)
+    out = np.zeros_like(t)
+    for mode, amp, dec in ((1, 1., .34), (1.59, .42, .15), (2.14, .30, .11), (2.65, .20, .07), (3.6, .13, .05)):
+        f = mode * (64 / deep + 58 * np.exp(-t / .030))
+        out += amp * np.exp(-t / dec) * np.sin(2 * np.pi * np.cumsum(f) / SR)
+    out = np.tanh(2.1 * out) * .8                      # 小さいスピーカーでも聞こえる倍音
+    out += .55 * band(r.normal(size=len(t)), 260, 2100) * np.exp(-t / .022)
+    out += .26 * band(r.normal(size=len(t)), 90, 420) * np.exp(-t / .11)
+    out += .62 * np.exp(-t / .62) * np.sin(2 * np.pi * 43 * t) * (1 - np.exp(-t / .012))
+    out[-4800:] *= np.linspace(1, 0, 4800)
+    return norm(out)
+
+
+def stone(seed, sec=.9):
+    """石のくだける音。短い粒をばらまく"""
+    r = np.random.default_rng(seed)
+    out = np.zeros((int(sec * SR), 2))
+    for _ in range(90):
+        at = int(min(.86, r.gamma(1.3, .10)) * sec * SR)
+        n = int(r.uniform(.006, .045) * SR)
+        lo = r.uniform(300, 2400)
+        g = band(r.normal(size=n), lo, lo * 2.6) * np.exp(-np.arange(n) / (n * .28))
+        n = min(n, len(out) - at)
+        p = r.uniform(.2, .8)
+        out[at:at + n] += (g[:n] * r.uniform(.2, 1) * np.exp(-at / SR / .35))[:, None] * [p, 1 - p]
+    return norm(out)
+
+
+def swell(sec, lo, hi, seed, p=2.6):
+    r = np.random.default_rng(seed)
+    n = int(sec * SR)
+    u = np.linspace(0, 1, n)
+    a = band(r.normal(size=(n, 2)), lo, hi) * (u**p)[:, None]
+    a += (.7 * np.sin(2 * np.pi * np.cumsum(38 + 40 * u**2) / SR) * u**p)[:, None]
+    a[-240:] *= np.linspace(1, 0, 240)[:, None]
+    return norm(a)
+
+
+def slash(seed):
+    r = np.random.default_rng(seed)
+    t = ts(.55)
+    a = np.zeros((len(t), 2))
+    x = r.normal(size=(len(t), 2))
+    for i, (f, at) in enumerate(((2200, .02), (3800, .045), (6200, .07), (3000, .11))):
+        a += band(x, f * .75, f * 1.35) * np.exp(-((t - at) / .028)**2)[:, None]
+    ring = sum(np.sin(2 * np.pi * f * t) * np.exp(-t / d) * g for f, d, g in ((2637, .16, .5), (3951, .11, .35), (5274, .08, .2)))
+    return norm(a) + .22 * (ring * np.clip((t - .03) / .01, 0, 1))[:, None]
+
+
+def thunder(seed):
+    r = np.random.default_rng(seed)
+    t = ts(2.0)
+    x = r.normal(size=(len(t), 2))
+    a = band(x, 900, 7000) * (np.exp(-t / .045) + .5 * np.exp(-((t - .09) / .03)**2))[:, None]
+    a += 1.6 * band(x, 50, 380) * (np.exp(-t / .55) * (1 + .5 * np.sin(2 * np.pi * 5.3 * t)))[:, None]
+    a[-9600:] *= np.linspace(1, 0, 9600)[:, None]
+    return norm(a)
+
+
+def room(a, seed=3, wet=.20):
+    r = np.random.default_rng(seed)
+    t = ts(1.5)
+    ir = band(r.normal(size=(len(t), 2)), 110, 3200) * np.exp(-t / .38)[:, None]
+    ir[:int(.012 * SR)] = 0
+    ir /= np.sqrt((ir**2).sum(0))
+    n = 1 << (len(a) + len(ir)).bit_length()
+    w = np.fft.irfft(np.fft.rfft(a, n, axis=0) * np.fft.rfft(ir, n, axis=0), n, axis=0)[:len(a)]
+    return a + wet * w
+
+
+def build(effects):
+    """effects(素材, 始めのコマ, 終わりのコマ) → (叩く音, 技の音)"""
+    n = intro.N * SR // 60
+    dry = np.zeros((n, 2))
+    b = intro.beat
+
+    def put(a, at, g):
+        i = int(round(at * SR))
+        a = a if a.ndim > 1 else np.repeat(a[:, None], 2, 1)
+        lo, hi = max(0, i), min(n, i + len(a))
+        if hi > lo:
+            dry[lo:hi] += g * a[lo - i:hi - i]
+
+    marks = []
+
+    def don(k, g, deep=1.):
+        put(taiko(int(-k * 10) + 7, deep), b(k), g)
+        marks.append((k, b(k)))
+    s = swell(b(-32), 60, 500, 1)
+    put(s, 0, .16)
+    don(-32, .80)
+    put(stone(1, .6), b(-32) + .015, .13)
+    don(-30, .92)
+    put(stone(2, .8), b(-30) + .015, .18)
+    put(swell(.62, 200, 3500, 2), b(-28) - .62, .20)
+    don(-28, 1.12, 1.18)
+    put(stone(3, 1.3), b(-28) + .01, .38)
+    put(swell(.55, 200, 3500, 4), b(-24) - .55, .13)
+    don(-24, .74)
+    don(-23, .82)
+    put(slash(5), b(-21) - .05, .42)
+    don(-21, .42)
+    for k, *_ in intro.HITS:
+        don(k, .50)
+    put(swell(.62, 200, 3000, 6), b(-8) - .62, .15)
+    don(-8, .95, 1.1)
+    don(-6, .80)
+    put(swell(-3 * -intro.BEAT, 60, 1300, 8, 2.), b(-3), .22)
+    put(thunder(9), b(-1), .46)
+    out = room(dry)
+    for a, e, src, start in intro.plan():
+        if src[0] == 't':
+            e += 14                                # 押した音の余韻まで
+        tap, hits = effects(src, start, e - a)
+        z = tap * .62 + hits * 1.35
+        k = min(len(z), SR * 42 // 1000)
+        z[-k:] *= np.linspace(1, 0, k)[:, None]
+        out[a * 800:a * 800 + len(z)] += z
+    return out.astype(np.float32), marks

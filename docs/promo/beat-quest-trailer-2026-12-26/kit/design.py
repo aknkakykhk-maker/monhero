@@ -1,0 +1,196 @@
+"""Photographic framing, key art & trailer titles. No synthesized gameplay."""
+import os
+from pathlib import Path
+from functools import lru_cache
+import numpy as np
+import cv2
+from PIL import Image,ImageDraw,ImageFont,ImageOps,ImageFilter
+
+art=Path(os.environ['SITE'])/'monster-hero/images'
+soon=os.environ.get('SOON','1')!='0'
+navy='#0c1536'
+gold='#ffdb70'
+white='#fffff6'
+def rgb(im):
+    return cv2.cvtColor(np.asarray(im.convert('RGB')),cv2.COLOR_RGB2BGR)
+@lru_cache(maxsize=30)
+def pic(name):
+    return Image.open(art/name).convert('RGBA')
+def sprite(base,name,x,y,w,h):
+    obj=pic(name)
+    r=min(w/obj.width,h/obj.height)
+    obj=obj.resize((round(obj.width*r),round(obj.height*r)),Image.Resampling.LANCZOS)
+    base.paste(obj,(round(x-obj.width/2),round(y-obj.height/2)),obj)
+def text(base,s,x,y,size,color=white,limit=None,stroke=0,serif=False,slant=0):
+    face=os.getenv('MINCHO' if serif else 'GOTHIC','/usr/share/fonts/opentype/noto/Noto'+('Serif' if serif else 'Sans')+'CJK-Bold.ttc')
+    f=ImageFont.truetype(face,size)
+    l,t,r,b=f.getbbox(s)
+    bdr=stroke+5
+    a=Image.new('RGBA',(r-l+2*bdr,b-t+2*bdr))
+    ImageDraw.Draw(a).text((bdr-l,bdr-t),s,font=f,fill=color,stroke_width=stroke,stroke_fill=navy)
+    if slant:
+        a=a.transform((int(a.width+a.height*slant),a.height),Image.Transform.AFFINE,
+                      (1,slant,-slant*a.height,0,1,0),resample=Image.Resampling.BICUBIC)
+    if limit and a.width>limit:
+        a=a.resize((limit,round(a.height*limit/a.width)),Image.Resampling.LANCZOS)
+    base.paste(a,(round(x-a.width/2),round(y-a.height/2)),a)
+def crop(a,w,h,z=1,x=.5,y=.5):
+    H,W=a.shape[:2]
+    r=max(w/W,h/H)*z
+    m=np.array([[r,0,np.clip(w*.5-W*r*x,w-W*r,0)],[0,r,np.clip(h*.5-H*r*y,h-H*r,0)]],np.float32)
+    return cv2.warpAffine(a,m,(w,h),borderMode=cv2.BORDER_REPLICATE)
+def gradient(im,colors):
+    h=im.height
+    shade=Image.new('RGBA',(1,h))
+    for (u,a),(v,b) in zip(colors,colors[1:]):
+        for i in range(round(h*u),round(h*v)):
+            shade.putpixel((0,i),(6,13,43,round(a+(b-a)*(i/h-u)/(v-u))))
+    im.paste(shade.resize(im.size),(0,0),shade.resize(im.size))
+def poster(vertical):
+    original=art.parents[1]/'tools/art-sources/beat-quest-trial/received'
+    p=Image.open(original/('beat-quest-trial-notice-'+('square' if vertical else 'wide_v2')+'.png')).convert('RGB')
+    if vertical:
+        bg=ImageOps.fit(pic('story-bg/bq_op_02_windmill.jpg'),(1080,1920)).convert('RGB')
+        gradient(bg,[(0,80),(.4,0),(.67,100),(.9,226),(1,240)])
+        text(p,'モンスターヒーロー',512,953,43,gold,810,0,True)
+        p=p.resize((1080,1080),Image.Resampling.LANCZOS)
+        m=Image.new('L',p.size,255)
+        for i in range(16):
+            for y in (i,1079-i):ImageDraw.Draw(m).line((0,y,1080,y),round(i*255/16))
+        sky=p.crop((0,0,1080,12)).resize((1080,285)).filter(ImageFilter.GaussianBlur(22))
+        bg.paste(sky,(0,0))
+        bg.paste(p,(0,285),m)
+        text(bg,'ビートクエスト',540,1496,94,white,936,6,True)
+        text(bg,'体験版',540,1650,122,gold,820,6,True)
+        if soon:text(bg,'近日公開',540,1786,58,white,850,4)
+    else:
+        bg=Image.new('RGB',(1920,1080),navy)
+        text(p,'モンスターヒーロー',259,734,22,gold,361,0,True)
+        bg.paste(p.resize((1920,960),Image.Resampling.LANCZOS),(0,0))
+        ImageDraw.Draw(bg).line((0,960,1920,960),fill=gold,width=4)
+        text(bg,'ビートクエスト　体験版'+('　｜　近日公開' if soon else ''),960,1016,58,gold,1780,0,True)
+    return rgb(bg)
+logo='ui/beat-quest-logo.webp'
+mon=['monsters/mocchi.png','monsters/tiger.PNG','monsters/suezo.png']
+fields=['bq_op_01_field.jpg','bq_op_02_windmill.jpg','bq_op_03_cave.jpg','bq_op_04_rock.jpg','bq_op_05_night.jpg','bq0_bell_tower.jpg','bq_castle_hall.jpg','bq0_town_morning.jpg','bq_town_shop.jpg']
+def field(k,size):
+    return ImageOps.fit(pic('story-bg/'+fields[k]),size,centering=(.5,.26)).convert('RGB')
+def party(im,x,y,w):
+    for j,dx,dy,z in [(1,-.31,0,.42),(2,.31,-.025,.42),(0,0,.02,.38)]:
+        sprite(im,mon[j],x+dx*w,y+dy*w,z*w,z*w)
+def rule(im,x,y,w):
+    d=ImageDraw.Draw(im)
+    d.line((x-w//2,y,x+w//2,y),fill=gold,width=3)
+    for t in (x-w//2,x+w//2):
+        d.polygon([(t-10,y),(t,y-10),(t+10,y),(t,y+10)],gold)
+
+def stage(c):
+    im=field(c.get('field',1),(1920,1080))
+    gradient(im,[(0,90),(.35,5),(.56,30),(.84,218),(1,250)])
+    x=561
+    sprite(im,logo,x,172,762,243)
+    j=c.get('who')
+    if j is None:party(im,x,517,1050)
+    else:sprite(im,mon[j],x,515,550,550)
+    rule(im,x,803,785)
+    text(im,c['title'],x,915,106,white,1010,7,True,.09)
+    return rgb(im)
+def rhythm(c):
+    im=field(c['field'],(1080,1920))
+    gradient(im,[(0,90),(.15,30),(.34,135),(.67,200),(.84,100),(1,235)])
+    sprite(im,logo,540,140,609,194)
+    j=c['who']
+    sprite(im,mon[j],541,419,410,410)
+    text(im,c['title'],540,1416,116,gold,986,9,False,.13)
+    rule(im,540,1545,863)
+    text(im,'♪  '+c['song'],540,1642,66,white,1000,4,True)
+    return rgb(im)
+def label(c,h):
+    a=Image.new('RGBA',(1080,h))
+    shade=Image.new('RGBA',(1,h))
+    for i in range(h):
+        shade.putpixel((0,i),(4,10,34,int(218*(1-abs(i/h-.57)*1.75)**1.4)))
+    a.paste(shade.resize(a.size))
+    text(a,c['caption'],540,h*.55,c.get('size',100),gold if c.get('gold') else white,992,7,False,.12)
+    return cv2.cvtColor(np.asarray(a),cv2.COLOR_RGBA2BGRA)
+def overlay(a,img,x,y,amount=1):
+    h,w=img.shape[:2]
+    x0,y0=max(0,x),max(0,y)
+    x1,y1=min(a.shape[1],x+w),min(a.shape[0],y+h)
+    if x0>=x1 or y0>=y1:return
+    front=img[y0-y:y1-y,x0-x:x1-x]
+    dst=a[y0:y1,x0:x1]
+    m=front[:,:,3:4].astype(np.float32)*(amount/255.)
+    dst[:]=(1-m)*dst+m*front[:,:,:3]
+class Layout:
+    def __init__(self,c,v):
+        self.c=c
+        self.v=v=='v'
+        self.play=c['src'].startswith('t/')
+        self.end=c['src']=='poster'
+        self.story=c["src"].startswith("s/")
+        self.wide_action=not self.v and c["src"].startswith(("g/","p/"))
+        if self.wide_action:
+            from wings import light,boards
+            self.board=boards(c)
+            self.light=light
+            return
+        if self.story:self.board=story(c,self.v)
+        elif self.end:self.board=poster(self.v)
+        elif self.play and self.v:self.board=rhythm(c)
+        elif not self.play and not self.v:self.board=stage(c)
+        self.title=label(c,300) if c.get('caption') and self.v else None
+    def render(self,a,i):
+        c=self.c
+        n=c['n']
+        t=i/max(1,n-1)
+        # The final line of dialogue holds for a beat. Push in until the cut to the burst.
+        frame=c["in"]+i
+        if c["src"]=="g/gattai-t01" and 666<=frame<775:
+            a=crop(a,1080,1920,1+.041*(frame-666)/109,.5,.53)
+        if self.wide_action:return self.light(self.board,a)
+        if self.end:
+            h,w=self.board.shape[:2]
+            return crop(self.board,w,h,1+(.042 if self.v else .022)*(1-t))
+        if self.story:
+            dst=self.board.copy()
+            region=a[57:1183]
+            zoom=1.005+.065*t
+            if self.v:
+                dst[321:1541]=crop(region,1080,1220,zoom)
+                dst[316:321]=dst[1541:1546]=(112,219,255)
+            else:
+                dst[:,960:]=crop(region,960,1080,zoom)
+                dst[:,955:960]=(112,219,255)
+            return dst
+        if self.play:
+            if not self.v:return a
+            dst=crop(self.board,1080,1920,1+.036*t)
+            dst[628:1236]=cv2.resize(a,(1080,608),interpolation=cv2.INTER_AREA)
+            dst[623:628]=dst[1236:1241]=(112,219,255)
+            return dst
+        z0,z1=c.get('zoom',[1,1])
+        z=z0+(z1-z0)*t
+        x,y=c.get('pos',[.5,.5])
+        if self.v:
+            dst=a if z==1 else crop(a,1080,1920,z,x,y)
+            if self.title is not None:
+                if dst is a:dst=a.copy()
+                u=min(1,(i+1)/8)
+                overlay(dst,self.title,int(90*(1-u)**3),c.get('y',1550)-150,u)
+            return dst
+        dst=crop(self.board,1920,1080,1+.026*t)
+        left=1170
+        dst[:,left:left+608]=crop(a,608,1080,z,x,y)
+        for p in [left-5,left+608]:dst[:,p:p+5]=(112,219,255)
+        return dst
+
+def story(c,vertical):
+    im=field(c['field'],(1080,1920) if vertical else (1920,1080))
+    gradient(im,[(0,135),(.25,120),(.55,90),(.8,198),(1,245)])
+    x=540 if vertical else 470
+    sprite(im,logo,x,165 if vertical else 275,726,251)
+    if not vertical:party(im,x,574,814)
+    rule(im,x,1624 if vertical else 800,746)
+    text(im,c['title'],x,1730 if vertical else 905,91,white,965 if vertical else 888,6,True)
+    return rgb(im)
