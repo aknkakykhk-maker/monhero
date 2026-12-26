@@ -65,6 +65,7 @@ const BQE_CSS = `
 const BEAT_QUEST_SCENE_ART = Object.freeze({
   slingSky: 'images/fx/battle/bq-scene-sling-sky.webp', slingGround: 'images/fx/battle/bq-scene-sling-ground.webp', slingRock: 'images/fx/battle/bq-scene-sling-rock.webp', slingClouds: 'images/fx/battle/bq-scene-sling-clouds.webp',
   railNight: 'images/fx/battle/bq-scene-rail-night.webp', railCloud: 'images/fx/battle/bq-scene-rail-cloud.webp', skyDay: 'images/fx/battle/bq-scene-sky-day.webp', skyCloud: 'images/fx/battle/bq-scene-sky-cloud.webp',
+  iceDawn: 'images/fx/battle/bq-scene-ice-dawn.webp', iceDay: 'images/fx/battle/bq-scene-ice-day.webp', // d25 の凍った湖(物語の雪の絵から焼いた物)
 });
 const beatQuestExArt = (() => {
   const box = new Map();
