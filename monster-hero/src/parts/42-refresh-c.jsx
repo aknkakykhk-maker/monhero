@@ -135,8 +135,8 @@ ${RF_H} [data-mb-list="pasture"] .mh-mb-card>div:has(>.text-emerald-200){positio
 ${RF_H} [data-mb-list="pasture"] .text-emerald-200{color:#0f2408;font-size:10px;white-space:nowrap}
 /* ==== アシスト: 1人ずつ、石の額に入った肖像 ==== */
 ${RF_H} [data-mb-list="assist"] .mh-mb-card{gap:0;padding:5px 5px 6px}
-${RF_H} [data-mb-list="assist"] .mh-mb-art-l{width:100%!important;height:121px!important;border:0;border-radius:9px;background:radial-gradient(80% 90% at 50% 30%,#54776a,#13211c)!important;box-shadow:inset 0 0 0 1.5px #0a0d0c,inset 0 3px 6px #000a}
-${RF_H} [data-mb-list="assist"] .mh-mb-art-l>*{width:auto!important;height:100%!important;aspect-ratio:1;-webkit-mask:linear-gradient(90deg,#0000,#000 13%,#000 87%,#0000);mask:linear-gradient(90deg,#0000,#000 13%,#000 87%,#0000);border-radius:0!important}
+${RF_H} [data-mb-list="assist"] .mh-mb-art-l{width:100%!important;height:121px!important;border:0;border-radius:9px;justify-content:var(--face-edge,center);background:var(--face-window,radial-gradient(80% 90% at 50% 30%,#54776a,#13211c))!important;box-shadow:inset 0 0 0 1.5px #0a0d0c,inset 0 3px 6px #000a}
+${RF_H} [data-mb-list="assist"] .mh-mb-art-l>*{width:auto!important;height:100%!important;aspect-ratio:1;border-radius:0!important;transform:translateX(var(--face-shift,0));-webkit-mask:var(--face-fade,none);mask:var(--face-fade,none)}
 ${RF_H} [data-mb-list="assist"] .mh-monster-card-name{min-height:27px;height:25px;margin-top:-4px;z-index:1;display:flex;align-items:center;justify-content:center;border-radius:7px;background:${RF_POLISH};box-shadow:0 0 0 1px #8ea59a;font-size:13px}
 ${RF_H} [data-mb-list="assist"] .mh-mb-card[aria-pressed="true"] .mh-monster-card-name{color:#ffe9a0;box-shadow:0 0 0 1.5px #e0ad45}
 /* ==== AUTO: 方針は、印を彫った4つの石。供モンは、決めたモンスターが円盤石に立つ ==== */

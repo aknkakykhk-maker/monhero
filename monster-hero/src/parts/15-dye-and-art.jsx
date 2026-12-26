@@ -2612,16 +2612,7 @@ const PatternPlacementPreview = ({ masu, base, colors, settings, selectedDecal, 
 // ブリーダーの教えのアイコンがパスの文字列のまま画面に出る不具合を出した。
 // 判定はこの1か所に集約し、以後どちらの形でも画像として扱えるようにする。
 const isImageIconValue = (v) => typeof v === 'string' && (v.startsWith('images/') || v.startsWith('data:') || /^https?:\/\//.test(v));
-// ききの元画像は全身を含むため、アシストカードで使う丸アイコンだけ顔へ寄せる。
-// 同じ画像を使うプロフィール用アイコンは別IDなので、従来のプロフィール構図を維持する。
-const KIKI_FACE_ICON_ADJUSTMENT = Object.freeze({ scale:2.37, x:0, y:19 });
 const iconAdjustmentTransformStyle = ({ scale=1, x=0, y=0 }={}) => ({ transform:`translate(${x}%, ${y}%) scale(${scale})`, transformOrigin:'center center' });
-const ASSIST_CARD_ICON_STYLES = Object.freeze({
-  kiki: KIKI_FACE_ICON_ADJUSTMENT,
-});
-const AssistCardIcon = ({ icon, cardId, className='', style }) => (
-  <span aria-hidden="true" style={style} className={`relative overflow-hidden rounded-full inline-block shrink-0 align-middle ${className}`}><img src={icon} alt="" draggable={false} style={monsterArtStyle(icon, {WebkitTouchCallout:'none',WebkitUserSelect:'none',userSelect:'none',pointerEvents:'none',...iconAdjustmentTransformStyle(ASSIST_CARD_ICON_STYLES[cardId])}, "absolute inset-0 w-full h-full object-contain", 1)} className="absolute inset-0 w-full h-full object-contain"/></span>
-);
 // 全画面演出(effect)の見た目。種類ごとの大きさ・光り方・色をここ1か所にまとめる。
 // 以前は表示側のJSXへ `effect.type==='unique'?…:(effect.type==='enhance'?…:…)` を
 // 4か所へ書き並べていたため、種類を1つ足すだけで同じ三項演算子を全部直す必要があった。
@@ -2677,7 +2668,5 @@ const cardIconDrawUrl = (icon, sizePx) => {
 };
 // icon欄が画像なら<img>、絵文字ならそのまま返す。sizePxは画像のときの表示サイズ
 const cardIconNode = (icon, sizePx, cardId) => isImageIconValue(icon)
-  ? (ASSIST_CARD_ICON_STYLES[cardId]
-    ? <AssistCardIcon icon={icon} cardId={cardId} style={{width:sizePx,height:sizePx}}/>
-    : <img src={cardIconDrawUrl(icon, sizePx)} alt="" draggable={false} style={monsterArtStyle(cardIconDrawUrl(icon, sizePx), {width:sizePx,height:sizePx,WebkitTouchCallout:'none',WebkitUserSelect:'none',userSelect:'none',pointerEvents:'none'})} className={`rounded-full ${monsterArtUrlNeedsContain(icon)?'object-contain':'object-cover'} inline-block shrink-0`}/>)
+  ? <img src={cardIconDrawUrl(icon, sizePx)} data-face-small={faceFitSmall(sizePx)&&faceFitOf(icon)?'1':undefined} alt="" draggable={false} style={monsterArtStyle(cardIconDrawUrl(icon, sizePx), {width:sizePx,height:sizePx,WebkitTouchCallout:'none',WebkitUserSelect:'none',userSelect:'none',pointerEvents:'none'})} className={`rounded-full ${monsterArtUrlNeedsContain(icon)?'object-contain':'object-cover'} inline-block shrink-0`}/>
   : icon;

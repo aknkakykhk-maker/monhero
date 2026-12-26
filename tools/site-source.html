@@ -300,16 +300,25 @@ var TITLE_THUMBS = {"xmas":"data:image/jpeg;base64,/9j/2wBDAAwMDAwNDA4PDw4TFRIVE
 <link rel="stylesheet" href="tailwind.css?v=000000000000" media="print" fetchpriority="high" onload="this.media='all';__mhBoot.done('tailwind.css','見た目を読み込み中')" onerror="__mhBoot.fail('tailwind.css')">
 <style>
   /* 助手の顔アイコンの地(2026-12-24 r1223-432)。顔の絵は背景が透明なので、その助手の色の地をここで1か所だけ付ける。
-     絵の道(…/assistant/…/face/<名前>_)で選ぶので、どの画面で出しても同じ地になる。縮めた写しで出す所は data-face-bg で付ける。あつは、先に読んだマーケットのアイコン(同じ絵)を使い回すので、その道も足す。
+     絵の道(…/assistant/…/face/<名前>_)で選ぶので、どの画面で出しても同じ地になる。縮めた写しで出す所は data-face-bg で付ける。頭の大きさと位置は 15-face-fit.jsx がそろえる(同じ --fg- の色を使う)。あつは、先に読んだマーケットのアイコン(同じ絵)を使い回すので、その道も足す。
      影で隠す話し手(data-story-secret)には付けない(四角く塗りつぶされる)。ももすけは髪が淡いので、地を少し濃くした */
-  :is(img[src*="/assistant/"][src*="/face/myua_"],[data-face-bg="myua"]):not([data-story-secret]) { background:linear-gradient(118deg,#ffdcec 0 56%,#f8b3d5 56.4%) !important; }
-  :is(img[src*="/assistant/"][src*="/face/atsu_"],img[src*="/breeder-icons/atsu_"],[data-face-bg="atsu"]):not([data-story-secret]) { background:linear-gradient(118deg,#ffdccb 0 56%,#f4a78f 56.4%) !important; }
-  :is(img[src*="/assistant/"][src*="/face/kiki_"],[data-face-bg="kiki"]):not([data-story-secret]) { background:linear-gradient(118deg,#ffe0d6 0 56%,#ffb3a0 56.4%) !important; }
-  :is(img[src*="/assistant/"][src*="/face/dra_"],[data-face-bg="dra"]):not([data-story-secret]) { background:linear-gradient(118deg,#dff7d2 0 56%,#a4e3a0 56.4%) !important; }
-  :is(img[src*="/assistant/"][src*="/face/momosuke_"],[data-face-bg="momosuke"]):not([data-story-secret]) { background:linear-gradient(118deg,#c79be0 0 56%,#a873c8 56.4%) !important; }
-  :is(img[src*="/assistant/"][src*="/face/kyuko_"],[data-face-bg="kyuko"]):not([data-story-secret]) { background:linear-gradient(118deg,#fff0cf 0 56%,#ffd68f 56.4%) !important; }
-  :is(img[src*="/assistant/"][src*="/face/sorashido_"],[data-face-bg="sorashido"]):not([data-story-secret]) { background:linear-gradient(118deg,#d3f7f0 0 56%,#8fe0d6 56.4%) !important; }
-  :is(img[src*="/assistant/"][src*="/face/erubin_"],[data-face-bg="erubin"]):not([data-story-secret]) { background:linear-gradient(118deg,#fbeccb 0 56%,#e8c98c 56.4%) !important; }
+  :root { --fg-myua:linear-gradient(118deg,#ffdcec 0 56%,#f8b3d5 56.4%); --fg-atsu:linear-gradient(118deg,#ffdccb 0 56%,#f4a78f 56.4%); --fg-kiki:linear-gradient(118deg,#ffe0d6 0 56%,#ffb3a0 56.4%); --fg-dra:linear-gradient(118deg,#dff7d2 0 56%,#a4e3a0 56.4%); --fg-momosuke:linear-gradient(118deg,#c79be0 0 56%,#a873c8 56.4%); --fg-kyuko:linear-gradient(118deg,#fff0cf 0 56%,#ffd68f 56.4%); --fg-sorashido:linear-gradient(118deg,#d3f7f0 0 56%,#8fe0d6 56.4%); --fg-erubin:linear-gradient(118deg,#fbeccb 0 56%,#e8c98c 56.4%);
+    /* アシストカードとプロフィールだけに出る人。mua はみゅあのカードの絵の名前 */
+    --fg-mua:var(--fg-myua); --fg-melopanman:linear-gradient(118deg,#fff0cf 0 56%,#ffd68f 56.4%); --fg-poltz:linear-gradient(118deg,#d3f7f0 0 56%,#8fe0d6 56.4%); --fg-nicolao:linear-gradient(118deg,#e3e6ff 0 56%,#b9bff0 56.4%); --fg-cadmium:linear-gradient(118deg,#d9ecff 0 56%,#a9cdf0 56.4%); --fg-myaru:linear-gradient(118deg,#ffe6c8 0 56%,#f3bd86 56.4%); }
+  :is(img[src*="/assistant/"][src*="/face/myua_"],[data-face-bg="myua"]):not([data-story-secret]) { background:var(--fg-myua) !important; }
+  :is(img[src*="/assistant/"][src*="/face/atsu_"],img[src*="/breeder-icons/atsu_"],[data-face-bg="atsu"]):not([data-story-secret]) { background:var(--fg-atsu) !important; }
+  :is(img[src*="/assistant/"][src*="/face/kiki_"],[data-face-bg="kiki"]):not([data-story-secret]) { background:var(--fg-kiki) !important; }
+  :is(img[src*="/assistant/"][src*="/face/dra_"],[data-face-bg="dra"]):not([data-story-secret]) { background:var(--fg-dra) !important; }
+  :is(img[src*="/assistant/"][src*="/face/momosuke_"],[data-face-bg="momosuke"]):not([data-story-secret]) { background:var(--fg-momosuke) !important; }
+  :is(img[src*="/assistant/"][src*="/face/kyuko_"],[data-face-bg="kyuko"]):not([data-story-secret]) { background:var(--fg-kyuko) !important; }
+  :is(img[src*="/assistant/"][src*="/face/sorashido_"],[data-face-bg="sorashido"]):not([data-story-secret]) { background:var(--fg-sorashido) !important; }
+  :is(img[src*="/assistant/"][src*="/face/erubin_"],[data-face-bg="erubin"]):not([data-story-secret]) { background:var(--fg-erubin) !important; }
+  [data-face-bg="mua"] { background:var(--fg-mua) !important; }
+  [data-face-bg="melopanman"] { background:var(--fg-melopanman) !important; }
+  [data-face-bg="poltz"] { background:var(--fg-poltz) !important; }
+  [data-face-bg="nicolao"] { background:var(--fg-nicolao) !important; }
+  [data-face-bg="cadmium"] { background:var(--fg-cadmium) !important; }
+  [data-face-bg="myaru"] { background:var(--fg-myaru) !important; }
   html, body { margin:0; padding:0; background:#000; overscroll-behavior:none; -webkit-tap-highlight-color:transparent; height:100%; }
   /* ページそのものの拡大(2本指のピンチ・連続タップの拡大)を止める(2026-11-11 社長「たまにタップズレが起きる。モンビー中や、起動直後の更新情報を見るとき」)。
      iPhone は viewport の user-scalable=no / maximum-scale を無視するので、演奏中(自前で止めている)以外の画面では拡大できてしまっていた。

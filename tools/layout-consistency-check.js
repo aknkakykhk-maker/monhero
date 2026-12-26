@@ -188,11 +188,10 @@ check('購入ボタンの通貨表示がカード内に収まる',
     `札 ${labels.length}種(フレームの条件 ${frameLabels.length})${over.length ? ` / 3行以上: ${over.map(l => [].concat(l).join('')).join('、')}` : ''}`);
   check('所持済みの札は折り返さない', has('rounded-full whitespace-nowrap">所持済み</div>'));
 }
-// 拡大量は表示コードへ直接書かず、アイコンIDごとの表を1か所に持つ。
-// ききはマーケット商品とアシストカードの両方で同じ値を使うので、定数を共有する
+// 拡大量は表示コードへ直接書かず、絵ごとの表を1か所に持つ。
+// 助手とアシストカードの顔は 15-face-fit.jsx の表(2026-12-26 r1226-005)。ほかのアイコンは IDごとの MARKET_PROFILE_ICON_STYLES
 check('ききの拡大量を1か所の表で持ち、縦横比と円形クリップを保つ',
-  has('const KIKI_FACE_ICON_ADJUSTMENT = Object.freeze({ scale:2.37, x:0, y:19 });')
-    && has('kiki_icon: KIKI_FACE_ICON_ADJUSTMENT,') && has('kiki: KIKI_FACE_ICON_ADJUSTMENT,')
+  has('const FACE_FIT_CARDS = {') && /\bkiki:\[[^\]]*\{[^}]*a:1024 \/ 1536 \}\]/.test(source) && !has('KIKI_FACE_ICON_ADJUSTMENT') && !has('ASSIST_CARD_ICON_STYLES')
     && has("transform:`translate(${x}%, ${y}%) scale(${scale})`, transformOrigin:'center center'")
     && has('className="absolute inset-0 w-full h-full object-contain"')
     && !has('images/breeder-icons/kiki.PNG') /* 画像パス判定を表示コードへ重複させない */);
