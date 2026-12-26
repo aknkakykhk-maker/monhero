@@ -36,11 +36,11 @@ const BEAT_QUEST_SCENE_D48 = Object.freeze({
   again:[0,6880],key:[3000,4690],hits:[3820],
   stage:{
     sheets:['sc:cellar48', ...beatQuestPowerSheets(['R'],['beam','star','hit'])],
-    tex:['d48Cellar','pixie-im','Ghost-im',...beatQuestPowerTex(['R'],['beam','star','hit']), 'gP','gW'],
+    tex:['d48Cellar','pixie-im','Ghost-im',...beatQuestPowerTex(['R'],['beam','star','hit']), 'gP','gW','streak'],
     team:[[],[]],foe:[],make:beatQuestD48Art,
     warm:(X,A)=>[()=>{X.d48EnemyArm=beatQuestD48EnemyArm(A.foe);} ]
   },
-  num:(t,wide)=>wide?[.52,.81]:[.32,.12],
+  num:(t,wide)=>wide?(t<4560?[.15,.17]:[.50,.15]):[.3,.12],
   se:[[730,'mb-p-hover',-8],[980,'mb-p-pop',-4],[1120,'mb-p-squeak',-4],[1310,'mb-p-tense',-8],[2600,'rise',-6],[3250,'mb-p-light-on',-3],[3470,'mb-p-swing-xl',-5],[3580,'mb-p-glint',-5],[3820,'mb-crit-boom',-3],[4050,'mb-p-thud-l',-5],[4730,'mb-p-whirl',-5],[5340,'mb-p-swing-xl',-3],[5610,'mb-p-thud-l',-2],[6030,'mb-p-boing',-6]],
   draw(K0,t){
     const K=beatQuestStageKit(K0),{g,A,X,W,H,U,wide,seg,mix,cl,out,pic,light}=K,pixie=beatQuestPixieKit(K),{float}=beatQuestFloatKit(K),P=beatQuestPowerKit(K);
@@ -60,16 +60,100 @@ const BEAT_QUEST_SCENE_D48 = Object.freeze({
     const foeX=ex+eFall*U*(wide?.04:.012)+(A.kill?0:punch*U*(wide?-.095:-.04)),foeY=ef-eFall*.085*U+(A.kill?0:punch*U*.035);
     const impact=[ex,ef-eh*.63];
     const field=X.tex('d48Cellar');
+    // 独立したカット。手本の「開き→ため→当たり→結び」と同じメリハリを、d48 の喜劇に合わせる。
+    // カメラは全員を拡大したまま切るのではなく、そのカットの役者を画面内に置き直す。
+    const backDrop=(tone,zoom=1,ox=0,oy=0)=>{
+      if(field){const w=field.width||field.naturalWidth,h=field.height||field.naturalHeight,k=Math.max(W/w,H/h)*zoom;
+        g.drawImage(field,(W-w*k)*.5+ox,(H-h*k)*.53+oy,w*k,h*k);}
+      else K.fill('#170d25');
+      const q=g.createLinearGradient(0,0,W,H);q.addColorStop(0,tone[0]);q.addColorStop(.43,tone[1]);q.addColorStop(1,tone[2]);g.fillStyle=q;g.fillRect(0,0,W,H);
+      const v=g.createRadialGradient(W*.5,H*.53,U*.13,W*.5,H*.53,Math.max(W,H)*.64);v.addColorStop(0,'#08031800');v.addColorStop(1,'#070313df');g.fillStyle=v;g.fillRect(0,0,W,H);
+    };
+    const streaks=(x,y,intensity,red=true)=>{
+      if(intensity<=.01)return;
+      const q=g.createRadialGradient(x,y,U*.06,x,y,Math.max(W,H)*.8);q.addColorStop(0,red?'#ffb2a700':'#d3c4ff00');q.addColorStop(.4,red?'#ff71531a':'#b0a1f310');q.addColorStop(1,red?'#ff2e3f5e':'#7866d543');
+      g.save();g.globalAlpha*=intensity;g.fillStyle=q;g.fillRect(0,0,W,H);
+      for(let i=0;i<(A.lite?14:26);i++){const a=i*2.399963+(i%5)*.024,rr=U*(.40+((i*71)%100)/120),l=U*(.32+((i*31)%100)/90),f=(t/95+i*.127)%1;
+        const a0=rr+l*f*.47,a1=a0+l*(.6+.35*(1-f));g.strokeStyle=red?(i%3?'#ffc2a3a0':'#fff3dfd9'):(i%3?'#b6a3ffc0':'#e8e5ffce');g.lineWidth=(i%4===0?2.4:.85)*(wide?1:1.05);g.beginPath();g.moveTo(x+Math.cos(a)*a0,y+Math.sin(a)*a0);g.lineTo(x+Math.cos(a)*a1,y+Math.sin(a)*a1);g.stroke();}
+      g.restore();
+    };
+    // 怖がる二人を寄りで見せる。顔は正本、ゴーストは1体だけ。前の暗い地下室を保つ。
+    if(t>=1050&&t<2180){
+      const k=swing(1050,1190,1720,2180),titleClear=ease(seg(t,1400,1650)),
+        h=wide?H*mix(.70,.82,titleClear):W*.91,hh=h*(wide?.74:.70),base=wide?H*.93:H*.82,
+        x=wide?W*mix(.35,.42,titleClear):W*.445,y=base;
+
+      backDrop(['#28134ebd','#4d24a688','#0f0823b1'],1.28,wide?W*.08:-W*.02,0);
+      streaks(W*.49,H*.4,.32*k,false);
+      K.shadow(x,h*.17,.47,y);
+      float('Ghost',wide?W*.66:W*.665,y-h*(wide?.24:.62),hh,{skin:'im',rot:(wide?.26:.15)*k,tail:.1*Math.sin(t/230),L:[268,649,-.08],R:[799,440,.1]});
+      pixie(x-k*h*(wide?.14:.04),y-h*.06*k,h,{L:[.25+.33*k,-.25-.45*k],R:[.43+.27*k,-.5-.38*k],ll:[.14,-.24*k],lr:[.12,-.15*k],wing:-.22*k,wingR:.07+.14*k,tail:.13*k,tilt:-.06*k,rot:(wide?-.37:-.32)*k,mid:.13,mark:v=>{
+        if(k>.04&&v.face){const [fx,fy]=v.face;for(let i=0;i<3;i++){const a=-2.35+i*.55,d=h*.22;g.save();g.globalAlpha*=k;g.strokeStyle='#ffebbd';g.lineWidth=3;g.lineCap='round';g.beginPath();g.moveTo(fx+Math.cos(a)*d,fy+Math.sin(a)*d);g.lineTo(fx+Math.cos(a)*(d+h*.12),fy+Math.sin(a)*(d+h*.12));g.stroke();g.restore();}}
+      }});
+      return;
+    }
+    // 両手へためるカット。技の光を手の前だけに置き、背景の圧力線も中心へ集める。
+    if(t>=2180&&t<3250){
+      const p=ease(seg(t,2180,3160)),h=wide?H*.89:W*mix(.94,1.00,p),x=wide?W*.41:W*mix(.43,.24,p),y=wide?H*.94:H*mix(.80,.78,p);
+      backDrop(['#4e0719b8','#ac1e2ba5','#290723bf'],1.56,wide?W*.17:0,0);
+      streaks(W*.56,H*.55,.44+.53*p,true);
+      const chargeLight=g.createRadialGradient(W*(wide?.59:.66),H*.48,0,W*(wide?.59:.66),H*.48,U*.76);
+      chargeLight.addColorStop(0,'#ff765880');chargeLight.addColorStop(.32,'#e9324166');chargeLight.addColorStop(1,'#c51b2d00');g.save();g.globalCompositeOperation='screen';g.globalAlpha=p;g.fillStyle=chargeLight;g.fillRect(0,0,W,H);g.restore();
+      K.shadow(x,h*.17,.47,y);
+      let m;
+      pixie(x+h*.03*p,y,h,{L:[mix(.04,-.98,p),mix(-.05,-.82,p)],R:[mix(.04,.58,p),mix(-.05,.53,p)],ll:[.07,-.05],lr:[.13,-.1*p],wing:-.12+.19*p,wingR:.11+.17*p,tail:.14*p,tilt:-.02,rot:.12*p,mid:.10,mark:v=>{m=v;}});
+      if(m&&p>.14){const l=m.handL,r=m.handR,v=[(l[0]+r[0])*.5,(l[1]+r[1])*.5],u=[Math.max(l[0],r[0])+h*.065,v[1]];
+        for(const [i,hand] of[l,r].entries()){
+          const dx=u[0]-hand[0],dy=u[1]-hand[1],len=Math.hypot(dx,dy);
+          if(len>2)pic('pwBeamR'+((Math.floor(t/50)+i)%4),(hand[0]+u[0])*.5,(hand[1]+u[1])*.5,h*.13*p,len,{rot:Math.atan2(dy,dx)-Math.PI*.5,a:.60*p});
+          light('gP',...hand,h*.07*p,.88);
+          pic('pwStarR',...hand,h*.14*p,0,{a:p*.93,rot:t/290+i});
+        }
+        pic('pwShockR',...u,h*(.18+.22*p),0,{rot:t/210,a:.65*p,op:'lighter'});
+        pic('pwStarR',...u,h*(.1+.31*p),0,{rot:t/180,a:.93*p});
+        for(let j=0;j<12;j++){const a=j*2.399963+t/337,r=h*(.16+.19*((j*3+t/20)%11)/11)*(1-.35*p);pic('pwStarR',u[0]+Math.cos(a)*r,u[1]+Math.sin(a)*r,h*.038,0,{a:.55*p,rot:j});}
+      }
+      if(t>3160){const v=seg(t,3160,3250);g.save();g.globalAlpha*=v*.37;const flare=g.createRadialGradient(W*.52,H*.52,0,W*.52,H*.52,U*.68);flare.addColorStop(0,'#fff0e0');flare.addColorStop(.25,'#ff5a5944');flare.addColorStop(1,'#ff1e3000');g.fillStyle=flare;g.fillRect(0,0,W,H);g.restore();}
+      return;
+    }
+    // 命中の瞬間だけ、敵の胸へカット。手から飛んだ一本の光が入り、強い一撃で止まり、反動が返る。
+    if(t>=3820&&t<4560){
+      const ms=t-3820,p=cl(ms/740),kick=1-seg(ms,0,220),h=wide?H*.91:W*.82,
+        x=wide?W*.66:W*.465,y=wide?H*.94:H*.68,ix=x-h*.02,iy=y-h*.52;
+      backDrop(['#790d20cf','#aa1b39ab','#290b2bd9'],1.49,wide?-W*.13:0,0);
+      streaks(ix,iy,.84*(1-p),true);
+      const bh=h*.65,head=ms<155?Math.sin(ms/155*Math.PI):0;
+      K.shadow(x,h*.34,.46,y);
+      if(A.foe&&gone>0){K.mon(A.foe,x+kick*h*.06,y-kick*h*.08,h,{rot:.23*kick+.12*head,sy:1-.075*kick,a:gone,flip:false});}
+      if(ms<330){const xx=wide?-W*.12:W*.03,yy=wide?iy+h*.20:H*.94,L=Math.hypot(ix-xx,iy-yy),ang=Math.atan2(iy-yy,ix-xx)-Math.PI*.5;pic('pwBeamR'+(Math.floor(t/50)%4),(xx+ix)/2,(yy+iy)/2,h*(.27+.16*kick),L,{rot:ang,a:1-seg(ms,70,330)});}
+      // 大きな光を胸だけに集め、頭頂より上を暗いまま保つ。
+      P.flare(ix,iy,ms,{r:wide?.83:.58,s:2,c:'R',glow:'gP'});
+      pic('pwShockR',ix,iy,h*(.5+.85*out(p)),0,{a:(1-p)*.82,op:'lighter',rot:.3});
+      if(ms<95)pic('pwStarR',ix,iy,h*.46,0,{a:1-seg(ms,45,95),rot:.6});
+      P.sparks(ix,iy,ms,bh,{c:'R',s:21,n:A.lite?10:20});
+      if(ms<200)K.shake((1-ms/200)*U*.041);
+      return;
+    }
+    // カメラを戻して空振り後、二人の強がりを少し寄った明るい着地で締める。
+    if(t>=6180&&!A.kill){
+      const p=ease(seg(t,6180,6880)),h=wide?H*.82:W*.98,hh=h*.74,y=wide?H*.93:H*.84,x=wide?W*.38:W*.36;
+      backDrop(['#1d153773','#522d4342','#0f071b83'],1.18,0,0);
+      float('Ghost',wide?W*.62:W*.665,y-h*(wide?.18:.57),hh,{skin:'im',rot:-.06+.07*Math.sin(t/170),tail:.12*Math.sin(t/220),L:[276,626,-.08],R:[790,559,.1]});
+      K.shadow(x,h*.17,.42,y);
+      pixie(x,y-h*.035*Math.sin(p*Math.PI),h,{L:[.26,-.37],R:[.23,-.24],ll:[.05,-.02],lr:[.13,-.08],wing:-.08+.06*Math.sin(t/210),wingR:.12,tail:.13*Math.sin(t/110),rot:.035*Math.sin(t/70)*(1-.45*p),tilt:-.025,mid:.1});
+      return;
+    }
+
     if(field){const w=field.width||field.naturalWidth,h=field.height||field.naturalHeight,k=Math.max(W/w,H/h);g.drawImage(field,(W-w*k)*.5, (H-h*k)*.54,w*k,h*k);}
     // 暗い地下室に橙の灯りだけ残す。輪郭の発光を作る skin は使わない。
     const shade=g.createLinearGradient(0,0,0,H);shade.addColorStop(0,'#160d2994');shade.addColorStop(.38,'#21142b43');shade.addColorStop(.82,'#26101c50');shade.addColorStop(1,'#150b20ba');g.fillStyle=shade;g.fillRect(0,0,W,H);
     const vignette=g.createRadialGradient(W*.5,H*.57,Math.min(W,H)*.22,W*.5,H*.52,Math.max(W,H)*.61);vignette.addColorStop(0,'#08061500');vignette.addColorStop(1,'#08061584');g.fillStyle=vignette;g.fillRect(0,0,W,H);
-    if(fire>0){const c=g.createRadialGradient((px+ex)*.5,(py+impact[1])*.5,0,(px+ex)*.5,(py+impact[1])*.5,U*.78);c.addColorStop(0,'#ff55252b');c.addColorStop(1,'#ff552500');g.fillStyle=c;g.fillRect(0,0,W,H);}
+    if(fire>0){streaks(impact[0],impact[1],.46*fire,true);const c=g.createRadialGradient((px+ex)*.5,(py+impact[1])*.5,0,(px+ex)*.5,(py+impact[1])*.5,U*.78);c.addColorStop(0,'#ff55252b');c.addColorStop(1,'#ff552500');g.fillStyle=c;g.fillRect(0,0,W,H);}
     K.shadow(px,ph*.17,.48, yf); K.shadow(foeX,eh*.37,.42*gone,ef);
     // 飛んでいく先は手先から敵の胸。ゴーストは直線の途中に来る。
     const arms={
-      L:[mix(.04,-.78,brace)+startle*.39, mix(-.05,-.61,brace)-startle*.48],
-      R:[mix(.04,.65,brace)+startle*.49, mix(-.05,.60,brace)-startle*.61]
+      L:[mix(.04,-.98,brace)+startle*.39, mix(-.05,-.82,brace)-startle*.48],
+      R:[mix(.04,.58,brace)+startle*.49, mix(-.05,.53,brace)-startle*.61]
     };
     // ゴーレムの拳は石の実画素。実際は誰に当たっても、敵が狙いを外した動きで終わる。
     const enemy=()=>{if(!A.foe||gone<=0)return;const E=X.d48EnemyArm;
@@ -125,8 +209,8 @@ const BEAT_QUEST_SCENE_D48 = Object.freeze({
     // 敵の見当違いの拳は味方より下に。二人が距離を取り、何にも当たらず石床をたたく。
     if(!A.kill&&t>=5290&&t<6070){const qp=seg(t,5290,5670),k=1-seg(t,5670,6070),sx=foeX-eh*.56,sy=foeY-eh*.2;
       if(qp<.95){g.save();g.globalAlpha*=k*.7;g.strokeStyle='#e7c69b';g.lineWidth=3.2;g.lineCap='round';g.beginPath();g.ellipse(sx+eh*.20,sy-eh*.22,eh*.35,eh*.30,-.68,Math.PI*.68,Math.PI*(.68+.75*out(qp)));g.stroke();g.restore();}
-      if(t>=5600)P.ground(sx,sy+eh*.25,t-5600,{r:.34,crack:null});
+      if(t>=5600){P.ground(sx,sy+eh*.25,t-5600,{r:.52,crack:null});if(t<5780)K.shake(U*.018*(1-seg(t,5600,5780)));}
     }
-    if(t>=6180&&!A.kill){const p=seg(t,6180,6880);for(let i=0;i<3;i++){const a=i*Math.PI*2/3+t/190;pic('pwStarR', foeX+Math.cos(a)*eh*.16,foeY-eh*1.07+Math.sin(a)*eh*.065,U*.033,0,{a:.58*(1-.3*p)});}}
+    if(t>=5960&&!A.kill){const p=seg(t,5960,6180);for(let i=0;i<3;i++){const a=i*Math.PI*2/3+t/190;pic('pwStarR', foeX+Math.cos(a)*eh*.16,foeY-eh*1.07+Math.sin(a)*eh*.065,U*.033,0,{a:.58*(1-.3*p)});}}
   }
 });
