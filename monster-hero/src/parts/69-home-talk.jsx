@@ -126,8 +126,11 @@ function HomeTalkPanel({ fixed = false, who, expression, others = [], head = nul
     };
     look();
     const t = setInterval(look, 700);
+    // 板の大きさが変わったら(字の読み込みなど)、0.7秒待たずにその場で縮める。下のドックに一瞬かかっていた(2026-12-26)
+    const ro = typeof ResizeObserver === 'function' && ref.current ? new ResizeObserver(look) : null;
+    if (ro) ro.observe(ref.current);
     window.addEventListener('resize', look);
-    return () => { clearInterval(t); window.removeEventListener('resize', look); };
+    return () => { clearInterval(t); if (ro) ro.disconnect(); window.removeEventListener('resize', look); };
   }, [fitKey, lv, spot]);
   React.useEffect(() => { if (fitKey == null) return undefined; let was = `${window.innerWidth}x${window.innerHeight}`; const f = () => { const now = `${window.innerWidth}x${window.innerHeight}`; if (now !== was) { was = now; setFit({ key: fitKey, lv: 0 }); } }; window.addEventListener('resize', f); return () => window.removeEventListener('resize', f); }, [fitKey]);
   if (!spot) return null;
