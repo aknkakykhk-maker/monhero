@@ -506,11 +506,11 @@ const assistantLifeTagNames = (text, budget) => {
   return `${out.join('・')}${rest ? ` ほか${rest}人` : ''}`;
 };
 // other … よその家(フレンドの家)を描くとき { put }。自分のセッションの Lv は出さず、家具は控えの置き方で描く(56-assistant-life-friend.jsx)
-function AssistantLifeRoom({ id, met, look, x, y, w, h, state, onOpen, idx, other = null, v2 = false, compact = false, typed = false }) {
+function AssistantLifeRoom({ id, met, look, x, y, w, h, state, onOpen, idx, other = null, v2 = false, compact = false, typed = false, big = false }) { // big … 縦いっぱいに伸ばした家(顔を少し大きく)
   const pw = typed ? 11 : 10; // 名札の1字の幅(型に載せた家は 11px)
   // 顔の大きさ。型に載せた家の狭い部屋は、11px の吹き出し(2行)が顔にかからないよう少し小さく。幅 80px 未満は吹き出しを出さない(居場所は「みんなの今」と部屋で読める)
   const rf = typed && !other && homeRefreshOn(); // 新しい見た目: どの部屋にも顔を大きく出す(42-refresh-h.jsx)
-  const faceSz = rf ? Math.round(Math.min(w * (state && state.in && state.in.length > 1 ? 0.42 : 0.58), h < 100 ? h - 40 : (h - 52) * 0.9)) : Math.round(Math.min(typed && w < 110 ? 36 : 40, h * (typed && w < 110 ? .4 : .44)));
+  const faceSz = rf ? Math.round(Math.min(w * (state && state.in && state.in.length > 1 ? 0.42 : big ? 0.68 : 0.58), h < 100 ? h - 40 : (h - 52) * 0.9)) : Math.round(Math.min(typed && w < 110 ? 36 : 40, h * (typed && w < 110 ? .4 : .44)));
   const bubOn = rf || !typed || w >= 80;
   const L = ASSISTANT_LIFE_ROOM_LOOK[id];
   const view = ASSISTANT_LIFE_VIEW[look][idx % 2];
@@ -585,13 +585,17 @@ function AssistantLifeRoom({ id, met, look, x, y, w, h, state, onOpen, idx, othe
 // 家(縦: 4階×2部屋 / 横: 2段×4部屋)。部屋・居間・屋根裏の位置は注文書 HOUSE-ART-ORDER.md と同じ並び
 // hname・other … よその家(フレンドの家)を描くとき。other は { [助手]: { put } }(56-assistant-life-friend.jsx)
 // grid4 … 開いたトップに置くとき(2026-11-11 社長 案A 家の断面図)。縦でも横と同じ 4部屋×2段にして、画面の上に収める(部屋の中の札は横の決まりで描く)
-function AssistantLifeHouseArt({ width, land: landIn, look, rooms, metSet, onOpen, diary, pop, onBoard, life = null, peerSt = null, hname = '🏡 助手の家', other = null, v2 = false, grid4 = false, typed = false, artH = 0 }) {
-  const rf = typed && !other && homeRefreshOn(); // artH … 新しい見た目の横だけ、使ってよい高さ
+function AssistantLifeHouseArt({ width, land: landIn, look, rooms, metSet, onOpen, diary, pop, onBoard, life = null, peerSt = null, hname = '🏡 助手の家', other = null, v2 = false, grid4 = false, typed = false, artH = 0, fillH = 0 }) {
+  const rf = typed && !other && homeRefreshOn(); // artH … 新しい見た目の横だけ、使ってよい高さ / fillH … 縦で、家を縦いっぱいに伸ばす時の高さ(「みんなの部屋」・56-assistant-life-now.jsx)
   const g4 = grid4 && !landIn, land = landIn || g4;
   const wall = 6, cols = land ? 4 : 2, rows = land ? 2 : 4;
   const rw = (width - wall * (cols + 1)) / cols;
-  const rh = rf && artH ? Math.max(74, Math.floor((artH - 30 - (artH < 230 ? 0 : 50) - wall * 4) / 2)) : rf && g4 ? (typeof window !== 'undefined' && window.innerHeight < 640 ? 92 : Math.round(Math.max(rw * 1.27, 108))) : g4 ? Math.round(rw * 1.12) : land ? Math.round(rw * 0.74) : Math.round(rw * 0.5);
-  const lh = rf ? (artH ? (artH < 230 ? 0 : 50) : typeof window !== 'undefined' && window.innerHeight < 640 ? 54 : 60) : land ? 62 : 78, roofH = rf && artH ? 30 : g4 ? 40 : land ? 44 : 64;
+  const rh0 = rf && artH ? Math.max(74, Math.floor((artH - 30 - (artH < 230 ? 0 : 50) - wall * 4) / 2)) : rf && g4 ? (typeof window !== 'undefined' && window.innerHeight < 640 ? 92 : Math.round(Math.max(rw * 1.27, 108))) : g4 ? Math.round(rw * 1.12) : land ? Math.round(rw * 0.74) : Math.round(rw * 0.5);
+  const lh0 = rf ? (artH ? (artH < 230 ? 0 : 50) : typeof window !== 'undefined' && window.innerHeight < 640 ? 54 : 60) : land ? 62 : 78, roofH0 = rf && artH ? 30 : g4 ? 40 : land ? 44 : 64;
+  // 縦いっぱい: 余った高さを、屋根と居間へ少し、残りを部屋へ(部屋は幅の1.95倍まで。それより余ったら居間と屋根へ)
+  const extra = rf && g4 && !artH && fillH ? Math.max(0, fillH - (roofH0 + rows * (rh0 + wall) + lh0 + wall * 2)) : 0;
+  const rh = rh0 + Math.min(Math.floor(extra * 0.32), Math.max(0, Math.round(rw * 1.95) - rh0)), restH = extra - (rh - rh0) * rows;
+  const roofH = roofH0 + Math.floor(restH * 0.55), lh = lh0 + Math.floor(restH * 0.45);
   const bodyH = wall + rows * (rh + wall) + lh + wall, ly = wall + rows * (rh + wall);
   const night = look === 'night';
   const items = (diary.items || []).slice(-3).reverse();
@@ -620,13 +624,13 @@ function AssistantLifeHouseArt({ width, land: landIn, look, rooms, metSet, onOpe
       <div className="mhl-frame" style={{ top: roofH, height: bodyH }}>
         {ASSISTANT_LIFE_HOUSE_ORDER.map((id, i) => {
           const r = Math.floor(i / cols), c = i % cols;
-          return <AssistantLifeRoom key={id} id={id} idx={i + r} met={metSet.has(id)} look={look} x={wall + c * (rw + wall)} y={wall + r * (rh + wall)} w={rw} h={rh} state={rooms[id]} onOpen={onOpen} v2={v2 && !other} other={other ? (other[id] || {}) : null} compact={land} typed={typed}/>;
+          return <AssistantLifeRoom key={id} id={id} idx={i + r} met={metSet.has(id)} look={look} x={wall + c * (rw + wall)} y={wall + r * (rh + wall)} w={rw} h={rh} state={rooms[id]} onOpen={onOpen} v2={v2 && !other} other={other ? (other[id] || {}) : null} compact={land} typed={typed} big={extra > 0}/>;
         })}
         <div className="mhl-liv" data-assistant-life-living data-flat={lh === 0 ? '1' : undefined} style={{ left: wall, top: ly, width: width - 2 * wall, height: lh, filter: night ? 'brightness(.62)' : undefined }}>
           <button type="button" ref={boardRef} className="mhl-board text-left" data-assistant-life-board onClick={onBoard} style={{ width: Math.min(width * (land ? (typed ? (width <= 320 ? (rf ? .515 : .575) : .5) : .42) : .52), typed ? 280 : 240) }} aria-label="今日あったことを全部見る">
             {/* 型に載せた家は字が 11px。見出しは「›」だけにして1件だけ出す(全部は下の「今日あったこと」の札と、押して開く掲示板で読める) */}
             <b className="flex items-center gap-1">{rf ? <>今日あったこと</> : <>📌 今日あったこと</>}{typed ? <span className="ml-auto">›</span> : null}{!typed && items.length > 0 && <span className="mhl-board-more" data-assistant-life-board-more={restN}>{restN > 0 ? `ほか${restN}件 ›` : '全部 ›'}</span>}</b>
-            {items.length ? items.slice(0, land || typed ? 1 : 2).map((x, i) => <p key={i} data-assistant-life-board-item><AssistantLifeChunks text={`${noTime ? '' : `${x.t} `}${assistantLifeBoardShort(x.text, land ? 2 : 1)}`}/></p>) : <p><AssistantLifeChunks text={typed ? '👀 見ると ここに残ります' : '👀 見守ると ここに残ります'}/></p>}
+            {items.length ? items.slice(0, lh > 80 && extra ? 2 : land || typed ? 1 : 2).map((x, i) => <p key={i} data-assistant-life-board-item><AssistantLifeChunks text={`${noTime ? '' : `${x.t} `}${assistantLifeBoardShort(x.text, land ? 2 : 1)}`}/></p>) : <p><AssistantLifeChunks text={typed ? '👀 見ると ここに残ります' : '👀 見守ると ここに残ります'}/></p>}
           </button>
           <div className="mhl-door" style={{ left: width * (land ? .62 : .66), height: lh - 14 }}/>
           <span className="absolute text-[24px]" style={{ left: width * (land ? .62 : .66) + 46, bottom: 6 }} aria-hidden="true">🛋️</span>

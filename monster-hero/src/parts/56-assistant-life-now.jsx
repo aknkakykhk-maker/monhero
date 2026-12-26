@@ -26,26 +26,50 @@ const assistantLifeNowPhoto = (peerSt, pairs) => {
 };
 const assistantLifeNowPairs = (ids) => ids.flatMap((a, i) => ids.slice(i + 1).map(b => [a, b]));
 
-// 並ぶ人の真ん中(幅に対する割合)と、1人が使ってよい幅
-const LFN_SPOTS = Object.freeze({ 1: [[50], 86], 2: [[30, 70], 50], 3: [[19, 50, 81], 38], 4: [[14, 38, 62, 86], 29] });
+// 夜の窓が描いてある絵: 昼・朝・夕方は、窓のガラスの所だけを、助手の部屋の窓と同じ景色(ASSISTANT_LIFE_VIEW)に替える。
+//   数は絵の中の点(size … 絵の1辺)。panes … ガラスの形(桟と、手前のランプはよける)・view … 景色を置く四角 [左, 上, 幅, 高さ]
+const LFN_NIGHT_WINDOW = Object.freeze({ cardroom: { size: 1254, view: [120, 462, 265, 210],
+  panes: 'M164 553.5V552A88.3 88.3 0 0 1 245.8 464V553.5ZM258.8 464A88.3 88.3 0 0 1 341 552V553.5H258.8ZM258.8 566.3H341V665.5H258.8ZM164 566.3H245.8V665.5H184.5V663L188 660.5V657L170 641.5L169 634L164 629.5Z' } });
+function LfnDayWindow({ place, look }) {
+  const win = look !== 'night' && LFN_NIGHT_WINDOW[place]; if (!win) return null;
+  const [x, y, width, height] = win.view, id = `lfn-win-${place}`;
+  return (<svg className="bg" viewBox={`0 0 ${win.size} ${win.size}`} preserveAspectRatio="xMidYMax slice" aria-hidden="true" data-lfn-day-window={look}>
+    <clipPath id={id}><path d={win.panes}/></clipPath>
+    <image href={mhSmallArt((ASSISTANT_LIFE_VIEW[look] || ASSISTANT_LIFE_VIEW.noon)[0])} {...{ x, y, width, height }} preserveAspectRatio="xMidYMid slice" clipPath={`url(#${id})`}/>
+  </svg>);
+}
 // 今いる人の絵: その場所の絵の前に、全身で立つ。全身の絵が無い助手(顔だけの絵)は、床の近くに顔を大きく
+//   並び方: 絵の幅をそのまま使って、すきまを少しだけあけて真ん中へ寄せる(絵の余白はほとんど無いので、重ならない)。入りきらない時は全員を同じ割合で小さく
 function AssistantLifeNowStage({ cast, look }) {
-  const ref = React.useRef(null), [size, setSize] = React.useState({ w: 0, h: 0 });
+  const ref = React.useRef(null), [size, setSize] = React.useState({ w: 0, h: 0 }), [ars, setArs] = React.useState({});
   React.useLayoutEffect(() => { const el = ref.current; if (!el) return undefined; const f = () => setSize(p => (p.w === el.clientWidth && p.h === el.clientHeight ? p : { w: el.clientWidth, h: el.clientHeight })); f(); const ro = new ResizeObserver(f); ro.observe(el); return () => ro.disconnect(); }, []);
-  const { w: W, h: H } = size, people = cast.ids.slice(0, 4), [spots, wide] = LFN_SPOTS[people.length || 1];
-  const host = cast.place === 'home' ? (people.length ? assistantLifeHostOf(people) : null) : null, room = host && rflRoomArt(host);
+  const { w: W, h: H } = size;
+  const people = cast.ids.slice(0, 4).map(id => { const who = assistantById(id), full = who && assistantFullBodyImage(who, 'happy'); return who && { id, full, src: full || assistantFullImage(who, 'happy') }; }).filter(Boolean);
+  // 1人の時は大きく。2人からは、頭が上の名札(下の端が58px)にかからない高さまで
+  const tall = people.length === 1 ? H * 0.86 : Math.min(H * 0.75, Math.max(H * 0.6, H * 0.96 - 60)), gap = tall * 0.05;
+  const tallOf = (p) => tall * (p.full ? 1 : 0.53), wideOf = (p) => tallOf(p) * (ars[p.id] || 0.45);
+  const k = Math.min(1, (W * 0.96 - gap * (people.length - 1)) / Math.max(1, people.reduce((n, p) => n + wideOf(p), 0)));
+  const host = cast.place === 'home' ? (people.length ? assistantLifeHostOf(people.map(p => p.id)) : null) : null, room = host && rflRoomArt(host);
   return (<div ref={ref} className="lfn-stage" data-look={look} data-lfn-place={cast.place}>
     {W > 0 && (room ? <RfLifeRoomArt id={host} W={W} H={H} floorY={Math.round(H * 0.7)} look={look} asleep={false}/>
-      : <><img className="bg" src={rflSceneArt(cast.place, look)} alt="" draggable={false}/><i className={`t-${look}`}/></>)}
-    {H > 0 && people.map((id, i) => {
-      const who = assistantById(id); if (!who) return null;
-      const full = assistantFullBodyImage(who, 'happy'), h = Math.round(H * (!full ? 0.4 : people.length === 1 ? 0.86 : H < 215 ? 0.68 : 0.75));
-      return <span key={id} className="who" data-lfn-who={id} style={{ left: `${spots[i]}%`, width: `${wide}%`, height: h, '--i': i }}><RfLifePic src={full || assistantFullImage(who, 'happy')} px={Math.ceil(h * rflDpr() / 64) * 64}/></span>;
-    })}
+      : <><img className="bg" src={rflSceneArt(cast.place, look)} alt="" draggable={false}/><LfnDayWindow place={cast.place} look={look}/><i className={`t-${look}`}/></>)}
+    {H > 0 && <div className="row" style={{ gap }}>{people.map((p, i) => {
+      const h = Math.round(tallOf(p) * k);
+      return <span key={p.id} className="who" data-lfn-who={p.id} style={{ width: Math.round(wideOf(p) * k), height: h, '--i': i }}>
+        <RfLifePic src={p.src} px={Math.ceil(h * rflDpr() / 64) * 64} onLoad={(e) => { const t = e.currentTarget, ar = t.naturalWidth / Math.max(1, t.naturalHeight); setArs(o => (o[p.id] === ar ? o : { ...o, [p.id]: ar })); }}/></span>;
+    })}</div>}
   </div>);
 }
 // at … 1人の時は、顔にかからないように端へ寄せる('left' / 寝ている時は枕の反対の 'right')
 const LfnTitle = ({ name, place, at }) => <div className={`lfn-title${at ? ` ${at}` : ''}`} data-lfn-title><b>{name}</b><small>{place}</small></div>;
+
+// 「みんなの部屋」の家を、置き場所いっぱいに出す(背の低い縦では今までの高さのまま)
+//   縦 … 下の札までの高さいっぱい(上下に空の帯を残さない) / 横 … 札が2つだけなので家の側を広く取り(下の CSS の 66%)、その幅いっぱい
+function LfnHouseFill({ box, scene }) {
+  const ref = React.useRef(null), [at, setAt] = React.useState(null);
+  React.useLayoutEffect(() => { const el = ref.current; if (el) setAt(box.wide ? { w: el.clientWidth - 6 } : { fill: el.clientHeight - 8 }); }, []); // 8 … 屋根の上に少しだけ空
+  return <div ref={ref} style={{ flex: 1, alignSelf: 'stretch', display: 'grid', alignItems: 'end', height: box.wide ? '100%' : undefined }}>{scene({ ...box, ...at })}</div>;
+}
 
 function AssistantLifeNowHouse({ land, life, ids, metSet, look, peerSt, nameOf, tabs, tab, onTab, onBack, unwatched, onWatch, note, top, onGuide, onGive, onRoom, onProfile, overlay, houseScene, near = null,
   first = false, onInvite, onGiveIds, onReplay, onGivePair, peerItems, onUseItem, partnerOk, awayFriend }) {
@@ -61,7 +85,7 @@ function AssistantLifeNowHouse({ land, life, ids, metSet, look, peerSt, nameOf, 
   const go = (k) => { setView('now'); setPick(null); if (k !== 'house') onTab(k); };
   const frame = { tab, tabs, onTab: go, wideMin: 600, 'data-assistant-life-typed-house': '1', 'data-lfn': view, 'data-lfn-size': size };
   if (view === 'rooms') return (
-    <AluFrame {...frame} title="みんなの部屋" onBack={() => setView('now')} backProps={{ 'data-assistant-life-close': undefined, 'data-lfn-rooms-back': '' }} scene={houseScene} overlay={overlay}>
+    <AluFrame {...frame} title="みんなの部屋" onBack={() => setView('now')} backProps={{ 'data-assistant-life-close': undefined, 'data-lfn-rooms-back': '' }} scene={(box) => <LfnHouseFill key={`${w}x${h}`} box={box} scene={houseScene}/>} overlay={overlay}>
       <div className="lfn-panel" data-lfn-panel><style>{LFN_CSS}</style>
         {note ? <p className="lfn-note" data-assistant-life-note>{note}</p> : null}
         <PlateButton tone="pink" wide onClick={() => setView('now')} data-lfn-back-now>{count === 2 ? '今のふたりへ' : '今のようすへ'}</PlateButton>
@@ -153,15 +177,17 @@ ${RF_H} .alu .lfn-panel .mhg-plate{white-space:nowrap}${RF_H} .alu .lfn-panel .l
 .lfn-title.left{left:10px;transform:none;padding-inline:14px}.lfn-title.right{left:auto;right:10px;transform:none;padding-inline:14px}
 .lfn-title b{font-size:16px;font-weight:900}.lfn-title small{font-size:11px;font-weight:700;color:#ffd977}
 .lfn-stage{position:absolute;inset:0;overflow:hidden;background:#48283f}
+.lfn-stage>.row{position:absolute;z-index:2;inset:auto 0 4%;display:flex;align-items:flex-end;justify-content:center}
 .lfn-stage>.bg{position:absolute;inset:0;width:100%;height:100%;max-width:none;object-fit:cover;object-position:50% 100%}
 .lfn-stage>i{position:absolute;inset:0}.lfn-stage>.t-night{background:#0a103073}.lfn-stage>.t-evening{background:#ff8a3026}
-.lfn-stage>.who{position:absolute;z-index:2;bottom:4%;transform:translateX(-50%);animation:lfnHello .5s calc(var(--i)*.3s + .2s) ease-in-out;transform-origin:50% 100%}
-.lfn-stage>.who>img{display:block;width:100%;height:100%;max-width:none;object-fit:contain;object-position:50% 100%;filter:drop-shadow(0 6px 4px #381a2666)}
-.lfn-stage[data-look="night"]>.who>img{filter:brightness(.9) drop-shadow(0 6px 4px #0008)}
-@keyframes lfnHello{40%{transform:translate(-50%,4px) rotate(-2deg)}70%{transform:translate(-50%,-3px)}}
-@media(prefers-reduced-motion:reduce){.lfn-stage>.who{animation:none}}
+.lfn-stage .who{flex:none;animation:lfnHello .5s calc(var(--i)*.3s + .2s) ease-in-out;transform-origin:50% 100%}
+.lfn-stage .who>img{display:block;width:100%;height:100%;max-width:none;object-fit:contain;object-position:50% 100%;filter:drop-shadow(0 6px 4px #381a2666)}
+.lfn-stage[data-look="night"] .who>img{filter:brightness(.9) drop-shadow(0 6px 4px #0008)}
+@keyframes lfnHello{40%{transform:translateY(4px) rotate(-2deg)}70%{transform:translateY(-3px)}}
+@media(prefers-reduced-motion:reduce){.lfn-stage .who{animation:none}}
 ${RF_H} [data-lfn][data-alu-wide] .alu-body{gap:0;padding-top:0;padding-inline:var(--mh-sa-left,0px) var(--mh-sa-right,0px)}
 ${RF_H} [data-lfn][data-alu-wide] .alu-scene{flex:0 0 55%;margin:0;border-radius:0;box-shadow:none}
+${RF_H} [data-lfn="rooms"][data-alu-wide] .alu-scene{flex-basis:min(66%,660px)}[data-lfn="rooms"][data-alu-wide] [data-rfl-house] .mhl-room .bb.bb b{letter-spacing:-.06em}
 ${RF_H} [data-lfn][data-alu-wide] .alu-main{max-width:none;border-left:3px solid #e0ad45}
 [data-lfn][data-alu-wide] .lfn-panel{align-content:center;min-height:100%;box-sizing:border-box;width:100%;max-width:560px;border-top:0;background:none}
 ${RF_H} [data-lfn][data-alu-wide] .alu-main>.lfn-panel.lfn-panel{margin:0 auto!important}

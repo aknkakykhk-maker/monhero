@@ -54,8 +54,8 @@ function AssistantLifeHouseTyped({ land = false, life, ids, metSet, look, rooms,
     const landArt = box.wide && land;
     const width = rf ? Math.min(box.wide ? box.w : box.w + 24, 640) : assistantLifeTypedArtWidth(box, landArt);
     return (
-      <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: box.wide ? '100%' : undefined, padding: rf ? '6px 0 0' : '6px 0' }} data-assistant-life-top-house data-look={rf ? look : undefined}>
-        <AssistantLifeHouseArt width={width} land={landArt} look={look} rooms={rooms} metSet={metSet} onOpen={onRoom} diary={diary} pop={false} onBoard={onBoard} life={life} peerSt={peerSt} v2 grid4={!landArt} typed artH={rf && box.wide ? box.h - 6 : 0} />
+      <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: box.wide ? '100%' : undefined, padding: rf ? (box.fill ? 0 : '6px 0 0') : '6px 0' }} data-assistant-life-top-house data-look={rf ? look : undefined}>
+        <AssistantLifeHouseArt width={width} land={landArt} look={look} rooms={rooms} metSet={metSet} onOpen={onRoom} diary={diary} pop={false} onBoard={onBoard} life={life} peerSt={peerSt} v2 grid4={!landArt} typed artH={rf && box.wide ? box.h - 6 : 0} fillH={box.fill || 0} />
       </div>);
   };
   const g0 = unwatched[0];
