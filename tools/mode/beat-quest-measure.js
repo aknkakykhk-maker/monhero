@@ -150,7 +150,7 @@ const fight = ({ party, equip: initial }, { boss, difficulty = 2, seed, mean, st
     st.run = { step: 0, foes, exp: 0, bossDealt: 0, ended: false, gained: 0, seed, train: train.id, ch, ...(trainLv === null ? {} : { trainLv, trainFocus: '' }) };
   } else {
     st = Q.beatQuestRunStart({ party, boss, tier: difficulty, seed, equip, progression: !!story });
-    if (story) st.run.story = story;
+    if (story) Object.assign(st.run, { story, firstClear: true }); // 初めて挑む時の形で測る
   }
   const per = [], support = {}, last = new Set();
   let n = 0, turns = 0, after = 0, afterSupport = 0, reached = false;
