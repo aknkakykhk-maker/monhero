@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // モンヒロ事件簿のボタンを、押す所がある画面ごとに撮る(社長 r1226-018「事件簿のボタン古いね」「事件簿らしくしてね」)。
 //   前と後を同じ場面で比べるための道具。保存は試しのブラウザの中だけ(手元・本番のセーブデータには触れない)。
+// --measure で、字のはみ出し・44px に足りない押す所も書き出す
 // 使い方: node tools/novel/casebook-button-shots.js <出力ディレクトリ> [--only 名前,名前] [--sizes 844x390,390x844] [--css 差し込む見た目.css] [--scale 2]
 //   --list で場面の名前を出す / --css は、まだ組み込んでいない見た目を差し込んで撮る(見本用)
 'use strict';
@@ -24,7 +25,7 @@ const { S, N } = box.E;
 const plain = (o) => JSON.parse(JSON.stringify(o));
 const readOf = (sc) => (sc.rows || []).filter((r) => r.id).map((r) => `${sc.id}:${r.id}`);
 const early = S.scenes.filter((s) => ['C0', 'C1', 'C2', 'C3', 'C4'].includes(s.chapter) && !s.ending && !s.jumpOnly);
-const allClues = [...new Set(S.scenes.flatMap((s) => (s.rows || []).map((r) => r.clue && JSON.stringify({ n: r.clue, d: r.x || '' }))).filter(Boolean))].slice(0, 6).map((x) => JSON.parse(x));
+const allClues = [1, 2, 3, 4, 5, 6].map((n) => ({ n: `見本の手がかり ${n}`, d: 'ここに手がかりの説明が入ります(写真に物語の中身を写さないための見本の文)' }));
 const at = (id) => { const sc = S.scenes.find((s) => (s.rows || []).some((r) => r.id === id)); return { sc, i: sc.rows.findIndex((r) => r.id === id) }; };
 const saveAt = (sc, idx, o = {}) => plain(N({ cur: { scene: sc.id, idx, flags: { f_A1: 1 }, clues: o.clues || [], ans: {}, panel: {} }, read: early.flatMap(readOf), endings: ['END-G', 'END-M1'], endAt: { 'END-G': '2026-12-20T12:00:00.000Z' }, ...o.top }, S));
 // 問い(形ごとに1つずつ): 台本から探す
@@ -79,7 +80,7 @@ const SCENES = {
   bookmarks: go(saveAt(a1.sc, line), 'bookmarks'),
   'new-confirm': { ...go(saveAt(a1.sc, line), ''), act: click('[data-xmas-novel-new]') },
 };
-if (present) { SCENES.present = go(saveAt(present.sc, present.i, { clues: allClues })); }
+if (present) { SCENES.present = { ...go(saveAt(present.sc, present.i, { clues: allClues })), act: async (p) => { await p.locator('[data-xmas-novel-present-view="all"]').click({ timeout: 1500 }).catch(() => {}); await p.locator('[data-xmas-novel-present]').first().click({ timeout: 3000 }); await p.evaluate(() => { const q = document.querySelector('[data-xmas-novel-question]'); if (q) q.textContent = '(見本)手がかりを1つ選んで、突きつけよう'; }); await p.waitForTimeout(400); } }; }
 if (args.includes('--list')) { console.log(Object.keys(SCENES).join(' ')); process.exit(0); }
 
 (async () => {
@@ -124,6 +125,21 @@ if (args.includes('--list')) { console.log(Object.keys(SCENES).join(' ')); proce
         }
         if (s.act) await s.act(page);
         await page.waitForTimeout(400);
+        if (args.includes('--measure')) {
+          const m = await page.evaluate(() => {
+            const root = document.querySelector('[data-xmas-novel-host]') || document.querySelector('[data-event-story]') || document.querySelector('[data-casebook]'), out = [];
+            root.querySelectorAll('button').forEach((b) => {
+              const r = b.getBoundingClientRect(); if (!r.width || getComputedStyle(b).visibility === 'hidden') return;
+              const name = (b.innerText || b.getAttribute('aria-label') || '').replace(/\s+/g, ' ').slice(0, 16), g = document.createRange(); g.selectNodeContents(b);
+              const t = [...g.getClientRects()].filter((x) => x.width > 1), right = Math.max(0, ...t.map((x) => x.right)), left = Math.min(1e9, ...t.map((x) => x.left));
+              if (r.height < 43.5) out.push(`低い ${name} ${Math.round(r.height)}`);
+              if (right > r.right + 1 || left < r.left - 1 || b.scrollWidth > b.clientWidth + 1) out.push(`はみ出し ${name} ${Math.round(right - r.right)}`);
+              if (r.right > innerWidth + 1 || r.left < -1) out.push(`画面の外 ${name}`);
+            });
+            return [...new Set(out)];
+          });
+          if (m.length) console.log(`  測: ${n} ${w}x${h} ${m.join(' / ')}`);
+        }
         await page.screenshot({ path: path.join(OUT, `${n}-${w}x${h}.png`) });
         console.log(`OK: ${n} ${w}x${h}`);
       } catch (e) { bad += 1; console.log(`NG: ${n} ${w}x${h} — ${String(e).split('\n')[0]}`); await page.screenshot({ path: path.join(OUT, `NG-${n}-${w}x${h}.png`) }).catch(() => {}); }
@@ -131,7 +147,7 @@ if (args.includes('--list')) { console.log(Object.keys(SCENES).join(' ')); proce
     if (errors.length) { bad += 1; console.log(`NG: エラー ${w}x${h} ${errors[0]}`); }
     await ctx.close();
   };
-  await Promise.all([0, 1, 2].map(async () => { while (jobs.length) await worker(jobs.shift()); }));
+  await Promise.all([0, 1, 2, 3].map(async () => { while (jobs.length) await worker(jobs.shift()); }));
   await browser.close(); server.close();
   process.exit(bad ? 1 : 0);
 })();

@@ -5,18 +5,18 @@
 //  通った分かれ道は「↺」から、その問いの直前の状態(手がかり帳・登場人物パネル・フラグ・派)で読み直せる。
 //  状態は mh_xmas_novel_route_v1(79-xmas-novel-engine.jsx の xmasNovelRoute*)。この部品は読むだけで、保存は呼ぶ側がする
 const XMAS_NOVEL_MAP_CSS = `
-.mh-nvm { position: absolute; inset: 0; z-index: 12; display: flex; flex-direction: column; color: #eef3ff; font-family: inherit; animation: mh-nv-fade .2s ease both;
+.mh-nvm { position: absolute; inset: 0; z-index: 12; display: flex; flex-direction: column; color: #f1e6cc; font-family: inherit; animation: mh-nv-fade .2s ease both;
   background: radial-gradient(ellipse at 50% -10%, rgba(232,200,115,.18), transparent 55%),
-    linear-gradient(rgba(120,150,220,.07) 1px, transparent 1px) 0 0/22px 22px,
-    linear-gradient(90deg, rgba(120,150,220,.07) 1px, transparent 1px) 0 0/22px 22px,
-    linear-gradient(#0b1430, #101b3d 60%, #0b1430); }
-.mh-nvm-head { flex: none; padding: calc(max(10px, env(safe-area-inset-top)) + 2px) 16px 0; background: linear-gradient(#0b1430 80%, rgba(11,20,48,0)); }
+    linear-gradient(rgba(199,155,82,.05) 1px, transparent 1px) 0 0/22px 22px,
+    linear-gradient(90deg, rgba(199,155,82,.05) 1px, transparent 1px) 0 0/22px 22px,
+    linear-gradient(#140c0a, #1f1310 60%, #140c0a); }
+.mh-nvm-head { flex: none; padding: calc(max(10px, env(safe-area-inset-top)) + 2px) 16px 0; background: linear-gradient(#140c0a 80%, rgba(20,12,10,0)); }
 .mh-nvm-top { display: flex; flex-direction: column; gap: 8px; }
 .mh-nvm-ttl { display: flex; align-items: center; gap: 8px; }
 .mh-nvm-ttl h2 { font-size: 19px; font-weight: 900; color: #e8c873; letter-spacing: .06em; white-space: nowrap; }
 .mh-nvm-x { margin-left: auto; flex: none; width: 44px; height: 44px; border-radius: 50%; border: 1px solid #b8913a; color: #e8c873; display: grid; place-items: center; font-weight: 900; }
-.mh-nvm-help-btn { flex: none; width: 44px; height: 44px; border-radius: 50%; border: 1px solid #5a6893; color: #b4c2e4; display: grid; place-items: center; font-weight: 900; font-size: 16px; }
-.mh-nvm-help-btn[aria-expanded="true"] { background: #b4c2e4; color: #0b1430; }
+.mh-nvm-help-btn { flex: none; width: 44px; height: 44px; border-radius: 50%; border: 1px solid #8a6d4a; color: #cdbf9f; display: grid; place-items: center; font-weight: 900; font-size: 16px; }
+.mh-nvm-help-btn[aria-expanded="true"] { background: #cdbf9f; color: #140c0a; }
 .mh-nvm-row { display: flex; gap: 8px; align-items: center; }
 .mh-nvm-tab { flex: 1; min-width: 0; min-height: 44px; text-align: center; padding: 6px 4px; border-radius: 999px; font-size: 13px; font-weight: 900; border: 1px solid #b8913a; color: #e8c873; white-space: nowrap; }
 .mh-nvm-tab[data-on] { background: linear-gradient(#e8c873, #b8913a); color: #2a1a05; }
@@ -29,57 +29,57 @@ const XMAS_NOVEL_MAP_CSS = `
 .mh-nvm-tl[data-past] { margin-top: 22px; }
 .mh-nvm-tl[data-past]::before { background: repeating-linear-gradient(#c9b28a 0 6px, transparent 6px 11px); box-shadow: none; }
 .mh-nvm-day { position: relative; display: flex; align-items: center; gap: 6px; margin: 14px 0 0; font-size: 13px; font-weight: 900; color: #e8c873; letter-spacing: .04em; }
-.mh-nvm-day::before { content: ""; position: absolute; left: -21px; top: 50%; width: 11px; height: 11px; margin-top: -5.5px; border-radius: 50%; background: #0b1430; border: 3px solid #e8c873; }
+.mh-nvm-day::before { content: ""; position: absolute; left: -21px; top: 50%; width: 11px; height: 11px; margin-top: -5.5px; border-radius: 50%; background: #140c0a; border: 3px solid #e8c873; }
 .mh-nvm-tl[data-past] .mh-nvm-day { color: #c9b28a; } .mh-nvm-tl[data-past] .mh-nvm-day::before { border-color: #c9b28a; }
 .mh-nvm-day[data-now]::before { border-color: #fff; background: #c8323c; box-shadow: 0 0 0 2px #c8323c, 0 0 12px rgba(255,80,80,.9); }
 .mh-nvm-day em { font-style: normal; font-size: 10px; padding: 1px 6px; border-radius: 3px; background: #c8323c; color: #fff; }
 .mh-nvm-day[data-small] { margin-top: 8px; font-size: 11px; color: var(--c, #7fb8e6); }
 .mh-nvm-day[data-small]::before { display: none; }
-.mh-nvm-ctm { display: inline-block; margin-right: 6px; padding: 0 6px; border-radius: 4px; font-size: 10px; font-weight: 800; color: #0b1430; background: var(--c, #e8c873); vertical-align: 2px; }
-.mh-nvm-tm { margin: 6px 0 0 -4px; font-size: 10px; font-weight: 800; color: #9fb0d8; }
+.mh-nvm-ctm { display: inline-block; margin-right: 6px; padding: 0 6px; border-radius: 4px; font-size: 10px; font-weight: 800; color: #140c0a; background: var(--c, #e8c873); vertical-align: 2px; }
+.mh-nvm-tm { margin: 6px 0 0 -4px; font-size: 10px; font-weight: 800; color: #bfae8d; }
 .mh-nvm-tm::before { content: "🕰 "; }
 /* 章から分かれた枝 */
-.mh-nvm-branch { display: flex; align-items: center; gap: 6px; width: calc(100% - 22px); margin: 6px 0 0 22px; min-height: 44px; padding: 4px 10px; border-radius: 10px; border: 1px dashed var(--c); color: var(--c); background: rgba(20,33,74,.45); font-size: 12px; font-weight: 900; text-align: left; position: relative; }
+.mh-nvm-branch { display: flex; align-items: center; gap: 6px; width: calc(100% - 22px); margin: 6px 0 0 22px; min-height: 44px; padding: 4px 10px; border-radius: 10px; border: 1px dashed var(--c); color: var(--c); background: rgba(38,25,20,.45); font-size: 12px; font-weight: 900; text-align: left; position: relative; }
 .mh-nvm-branch::before { content: ""; position: absolute; left: -16px; top: -8px; width: 14px; height: 30px; border-left: 2px solid var(--c); border-bottom: 2px solid var(--c); border-bottom-left-radius: 8px; }
 .mh-nvm-brn { flex: 1; min-width: 0; }
 .mh-nvm-brin { margin-left: 22px; padding-left: 10px; border-left: 2px dashed var(--c); }
-.mh-nvm-help { margin: 8px 0 0; padding: 8px 10px; border-radius: 10px; background: rgba(20,33,74,.85); border: 1px solid #3a4670; }
-.mh-nvm-legend { display: flex; flex-wrap: wrap; gap: 4px 10px; font-size: 12.5px; color: #b4c2e4; }
-.mh-nvm-kinds { margin-top: 6px; font-size: 12.5px; line-height: 1.6; color: #b4c2e4; }
+.mh-nvm-help { margin: 8px 0 0; padding: 8px 10px; border-radius: 10px; background: rgba(38,25,20,.85); border: 1px solid #5e4632; }
+.mh-nvm-legend { display: flex; flex-wrap: wrap; gap: 4px 10px; font-size: 12.5px; color: #cdbf9f; }
+.mh-nvm-kinds { margin-top: 6px; font-size: 12.5px; line-height: 1.6; color: #cdbf9f; }
 .mh-nvm-kinds b { color: #e8c873; white-space: nowrap; }
 .mh-nvm-body { flex: 1; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 6px 16px calc(max(16px, env(safe-area-inset-bottom)) + 12px); }
 .mh-nvm-lane { margin: 12px 0 2px; padding: 2px 10px; border-left: 3px solid var(--c, #b8913a); font-size: 11px; font-weight: 900; color: var(--c, #e8c873); letter-spacing: .08em; }
 /* 章・編の札(押すと中の分かれ道が開く) */
-.mh-nvm-chap { position: relative; display: flex; align-items: center; gap: 6px; min-height: 52px; margin-top: 6px; padding: 3px 8px 3px 10px; border-radius: 12px; background: rgba(20,33,74,.6); border: 1px solid #2b3658; }
+.mh-nvm-chap { position: relative; display: flex; align-items: center; gap: 6px; min-height: 52px; margin-top: 6px; padding: 3px 8px 3px 10px; border-radius: 12px; background: rgba(38,25,20,.6); border: 1px solid #47332a; }
 .mh-nvm-chap::before { content: ""; position: absolute; left: 0; top: 9px; bottom: 9px; width: 4px; border-radius: 2px; background: var(--c, #e8c873); }
 .mh-nvm-chap[data-open] { border-color: color-mix(in srgb, var(--c, #e8c873) 55%, transparent); }
 .mh-nvm-fold { display: flex; align-items: center; gap: 8px; flex: 1; min-width: 0; min-height: 44px; text-align: left; color: inherit; }
 .mh-nvm-fold:disabled { cursor: default; }
-.mh-nvm-chev { flex: none; width: 12px; text-align: center; font-size: 12px; color: #9fb0d8; }
+.mh-nvm-chev { flex: none; width: 12px; text-align: center; font-size: 12px; color: #bfae8d; }
 .mh-nvm-door { flex: none; width: 52px; height: 32px; border-radius: 16px 16px 3px 3px; background: linear-gradient(#6b4423, #3e2612); border: 2px solid #e8c873; display: grid; place-items: center; font-size: 10.5px; font-weight: 900; color: #e8c873; }
 .mh-nvm-cname { min-width: 0; flex: 1; font-size: 14.5px; font-weight: 900; line-height: 1.3; }
-.mh-nvm-cnt { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; margin-top: 3px; font-size: 12px; font-weight: 700; color: #9fb0d8; }
-.mh-nvm-bar { display: inline-block; width: 48px; height: 5px; border-radius: 3px; background: #2b3658; overflow: hidden; }
+.mh-nvm-cnt { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; margin-top: 3px; font-size: 12px; font-weight: 700; color: #bfae8d; }
+.mh-nvm-bar { display: inline-block; width: 48px; height: 5px; border-radius: 3px; background: #47332a; overflow: hidden; }
 .mh-nvm-bar > i { display: block; height: 100%; background: var(--c, #e8c873); }
 .mh-nvm-dots { display: inline-flex; flex-wrap: wrap; gap: 3px; }
 .mh-nvm-dots > i { width: 9px; height: 9px; border-radius: 50%; background: var(--k); box-shadow: 0 0 4px var(--k); }
-.mh-nvm-lock { display: flex; align-items: center; gap: 8px; margin-top: 8px; min-height: 44px; padding: 8px 12px; border-radius: 12px; border: 1px dashed #3a4670; color: #66739a; font-size: 12.5px; font-weight: 800; }
+.mh-nvm-lock { display: flex; align-items: center; gap: 8px; margin-top: 8px; min-height: 44px; padding: 8px 12px; border-radius: 12px; border: 1px dashed #5e4632; color: #8a7a62; font-size: 12.5px; font-weight: 800; }
 .mh-nvm-lock small { margin-left: auto; font-size: 12px; font-weight: 700; }
 /* 開いた章の中の分かれ道 */
-.mh-nvm-in { margin: 2px 0 4px 18px; padding: 2px 0 2px 12px; border-left: 2px solid #3a4670; }
+.mh-nvm-in { margin: 2px 0 4px 18px; padding: 2px 0 2px 12px; border-left: 2px solid #5e4632; }
 .mh-nvm-it { position: relative; display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 2px 0; }
 .mh-nvm-mk { flex: none; width: 26px; height: 26px; display: grid; place-items: center; font-size: 12px; font-weight: 900; }
 .mh-nvm-mk[data-k="action"] { transform: rotate(45deg) scale(.86); background: #7a1f28; border: 2px solid #f0a0a0; border-radius: 4px; }
 .mh-nvm-mk[data-k="action"] > span { transform: rotate(-45deg); }
 .mh-nvm-mk[data-k="present"] { border-radius: 50%; background: #173a2a; border: 2px solid #8fd6a8; }
 .mh-nvm-mk[data-k="person"] { border-radius: 6px; background: #3a2a5a; border: 2px solid #c7b2ff; }
-.mh-nvm-mk[data-k="detour"] { border-radius: 4px; background: #1d2a44; border: 2px dashed #9fb4e0; color: #cfdcff; }
-.mh-nvm-it[data-dark] .mh-nvm-mk { background: #1a2342; border-color: #3a4670; color: #5d6a90; }
+.mh-nvm-mk[data-k="detour"] { border-radius: 4px; background: #2a1c16; border: 2px dashed #cdb98c; color: #e6d9bd; }
+.mh-nvm-it[data-dark] .mh-nvm-mk { background: #1e1411; border-color: #5e4632; color: #8a7a62; }
 .mh-nvm-it[data-now] .mh-nvm-mk { box-shadow: 0 0 0 3px #fff, 0 0 16px 4px rgba(255,90,90,.9); }
 .mh-nvm-lab { min-width: 0; flex: 1; font-size: 14px; font-weight: 800; line-height: 1.35; }
-.mh-nvm-lab small { display: block; font-size: 12px; font-weight: 600; color: #9fb0d8; }
-.mh-nvm-it[data-dark] .mh-nvm-lab { color: #8290b8; }
-.mh-nvm-it[data-dark] .mh-nvm-lab small { color: #66739a; }
+.mh-nvm-lab small { display: block; font-size: 12px; font-weight: 600; color: #bfae8d; }
+.mh-nvm-it[data-dark] .mh-nvm-lab { color: #a09072; }
+.mh-nvm-it[data-dark] .mh-nvm-lab small { color: #8a7a62; }
 /* 読み直しの↺: 見た目は32pxのまま、押せる範囲を44pxに広げる(総点検 AT-2611E-376) */
 .mh-nvm-redo::after { content: ""; position: absolute; inset: -6px; }
 .mh-nvm-redo { position: relative; flex: none; min-width: 32px; height: 32px; padding: 0 9px; border-radius: 16px; border: 1px solid #b8913a; color: #e8c873; background: rgba(232,200,115,.08); display: inline-flex; align-items: center; gap: 2px; font-size: 11px; font-weight: 900; white-space: nowrap; }
@@ -94,52 +94,52 @@ const XMAS_NOVEL_MAP_CSS = `
 .mh-nvm-orn small { display: block; font-size: 11.5px; font-weight: 700; color: rgba(255,255,255,.82); }
 .mh-nvm-orn[data-still] { opacity: .62; }
 /* まだ見ていない札も紺に溶けないように(総点検 AT-2611E-386) */
-.mh-nvm-orn[data-unseen] { background: #1b2546; border-color: #5a6893; border-style: dashed; color: #9aa7cc; }
-.mh-nvm-orn[data-unseen]::before { background: #2a3456; box-shadow: none; }
-.mh-nvm-orn[data-unseen] small { color: #7f8cb3; }
-.mh-nvm-foot { margin-top: 16px; padding: 10px 12px; border-radius: 12px; border: 1px solid #3a4670; font-size: 12.5px; color: #9fb0d8; line-height: 1.6; background: rgba(20,33,74,.6); }
-.mh-nvm-sheet { position: absolute; inset: 0; z-index: 2; display: flex; align-items: flex-end; background: rgba(5,8,20,.55); }
-.mh-nvm-panel { width: 100%; padding: 16px 16px calc(max(16px, env(safe-area-inset-bottom)) + 6px); border-radius: 18px 18px 0 0; background: linear-gradient(#18244d, #0d1634); border-top: 2px solid #e8c873; box-shadow: 0 -10px 30px rgba(0,0,0,.5); }
+.mh-nvm-orn[data-unseen] { background: #241814; border-color: #8a6d4a; border-style: dashed; color: #b3a487; }
+.mh-nvm-orn[data-unseen]::before { background: #3a2a22; box-shadow: none; }
+.mh-nvm-orn[data-unseen] small { color: #a09072; }
+.mh-nvm-foot { margin-top: 16px; padding: 10px 12px; border-radius: 12px; border: 1px solid #5e4632; font-size: 12.5px; color: #bfae8d; line-height: 1.6; background: rgba(38,25,20,.6); }
+.mh-nvm-sheet { position: absolute; inset: 0; z-index: 2; display: flex; align-items: flex-end; background: rgba(4,2,2,.62); }
+.mh-nvm-panel { width: 100%; padding: 16px 16px calc(max(16px, env(safe-area-inset-bottom)) + 6px); border-radius: 18px 18px 0 0; background: linear-gradient(#261814, #120a08); border-top: 2px solid #e8c873; box-shadow: 0 -10px 30px rgba(0,0,0,.5); }
 .mh-nvm-panel h3 { font-size: 15px; font-weight: 900; color: #e8c873; }
 .mh-nvm-q { margin-top: 8px; padding: 8px 10px; border-radius: 10px; background: rgba(120,20,30,.35); box-shadow: 0 0 0 1px rgba(232,120,120,.6); font-size: 13px; font-weight: 800; line-height: 1.5; }
-.mh-nvm-panel ul { margin-top: 10px; font-size: 13px; line-height: 1.7; color: #d9e2ff; }
+.mh-nvm-panel ul { margin-top: 10px; font-size: 13px; line-height: 1.7; color: #e6d9bd; }
 .mh-nvm-btn { display: block; width: 100%; margin-top: 10px; padding: 12px 0; text-align: center; border-radius: 12px; font-weight: 900; font-size: 15px; }
 .mh-nvm-btn[data-main] { background: linear-gradient(#e8c873, #b8913a); color: #2a1a05; }
 .mh-nvm-btn[data-sub] { border: 1px solid #b8913a; color: #e8c873; }
 /* 見方の切り替え(まだの結末へ/時系列・2026-12-01) */
-.mh-nvm-view { flex: 1; min-width: 0; min-height: 44px; border-radius: 12px; font-size: 14px; font-weight: 900; border: 1px solid #5a6893; color: #cfdcff; background: rgba(20,33,74,.6); white-space: nowrap; }
-.mh-nvm-view[data-on] { background: #eef3ff; color: #0b1430; border-color: #eef3ff; }
+.mh-nvm-view { flex: 1; min-width: 0; min-height: 44px; border-radius: 12px; font-size: 14px; font-weight: 900; border: 1px solid #8a6d4a; color: #e6d9bd; background: rgba(38,25,20,.6); white-space: nowrap; }
+.mh-nvm-view[data-on] { background: #f1e6cc; color: #140c0a; border-color: #f1e6cc; }
 .mh-nvm-view em { display: inline-block; margin-left: 6px; padding: 0 7px; border-radius: 999px; font-style: normal; font-size: 12px; background: #c8323c; color: #fff; vertical-align: 1px; }
 .mh-nvm-left { display: inline-block; flex: none; margin-left: 6px; padding: 1px 8px; border-radius: 999px; font-size: 12px; font-weight: 900; color: #fff; background: #c8323c; box-shadow: 0 0 8px rgba(255,80,80,.55); vertical-align: 2px; white-space: nowrap; }
-.mh-nvm-todo-lead { margin: 6px 0 4px; font-size: 13px; line-height: 1.6; color: #cfdcff; }
-.mh-nvm-tg { margin-top: 8px; border-radius: 12px; background: rgba(20,33,74,.6); border: 1px solid #2b3658; }
-.mh-nvm-tg[data-open] { border-color: #5a6893; }
+.mh-nvm-todo-lead { margin: 6px 0 4px; font-size: 13px; line-height: 1.6; color: #e6d9bd; }
+.mh-nvm-tg { margin-top: 8px; border-radius: 12px; background: rgba(38,25,20,.6); border: 1px solid #47332a; }
+.mh-nvm-tg[data-open] { border-color: #8a6d4a; }
 .mh-nvm-tg-h { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 52px; padding: 6px 12px; text-align: left; color: inherit; }
 .mh-nvm-tg-n { flex: 1; min-width: 0; font-size: 15px; font-weight: 900; color: #e8c873; }
-.mh-nvm-tg-n small { display: block; font-size: 13px; color: #eef3ff; }
-.mh-nvm-lock[data-xmas-novel-map-todo-unread], .mh-nvm-lock[data-xmas-novel-map-todo-veiled] { flex-direction: column; align-items: flex-start; gap: 2px; color: #9fb0d8; font-size: 13.5px; }
+.mh-nvm-tg-n small { display: block; font-size: 13px; color: #f1e6cc; }
+.mh-nvm-lock[data-xmas-novel-map-todo-unread], .mh-nvm-lock[data-xmas-novel-map-todo-veiled] { flex-direction: column; align-items: flex-start; gap: 2px; color: #bfae8d; font-size: 13.5px; }
 .mh-nvm-lock[data-xmas-novel-map-todo-unread] small, .mh-nvm-lock[data-xmas-novel-map-todo-veiled] small { margin-left: 0; }
 .mh-nvm-tg-c { flex: none; display: flex; flex-direction: column; align-items: flex-end; gap: 2px; }
 .mh-nvm-tg-l { font-size: 12px; font-weight: 800; color: #d9c9a5; }
 .mh-nvm-tg-in { padding: 0 10px 10px; display: flex; flex-direction: column; gap: 8px; }
-.mh-nvm-todo { position: relative; display: flex; flex-direction: column; gap: 2px; width: 100%; min-height: 56px; padding: 8px 12px 8px 16px; border-radius: 10px; text-align: left; color: #eef3ff; background: #1b2546; border: 1px solid #3a4670; }
+.mh-nvm-todo { position: relative; display: flex; flex-direction: column; gap: 2px; width: 100%; min-height: 56px; padding: 8px 12px 8px 16px; border-radius: 10px; text-align: left; color: #f1e6cc; background: #241814; border: 1px solid #5e4632; }
 .mh-nvm-todo::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 6px; border-radius: 10px 0 0 10px; background: var(--k, #c8323c); }
 .mh-nvm-todo:active { transform: translateY(1px); }
 .mh-nvm-todo-k { font-size: 12px; font-weight: 800; color: #d9c9a5; }
 .mh-nvm-todo-p { font-size: 14px; font-weight: 900; line-height: 1.4; }
 .mh-nvm-todo-go { align-self: flex-end; margin-top: 2px; padding: 3px 10px; border-radius: 999px; border: 1px solid #e8c873; color: #e8c873; font-size: 12.5px; font-weight: 900; }
-.mh-nvm-todo-s { display: block; font-size: 12px; font-weight: 700; color: #9fb0d8; }
+.mh-nvm-todo-s { display: block; font-size: 12px; font-weight: 700; color: #bfae8d; }
 .mh-nvm-todo-c { font-size: 12.5px; font-weight: 800; color: #e7c66a; }
-.mh-nvm-todo[data-locked] { background: #151c36; }
-.mh-nvm-todo[data-locked] .mh-nvm-todo-p { color: #b4c2e4; }
-.mh-nvm-orn[data-xmas-novel-map-todo] { cursor: pointer; border-color: #e8c873; color: #eef3ff; }
+.mh-nvm-todo[data-locked] { background: #1a110e; }
+.mh-nvm-todo[data-locked] .mh-nvm-todo-p { color: #cdbf9f; }
+.mh-nvm-orn[data-xmas-novel-map-todo] { cursor: pointer; border-color: #e8c873; color: #f1e6cc; }
 .mh-nvm-orn[data-xmas-novel-map-todo] small { color: #e8c873; }
 .mh-nvm-way-k { display: inline-block; padding: 2px 10px; border-radius: 999px; font-size: 12px; font-weight: 900; color: #fff; background: var(--k, #9a3434); }
 .mh-nvm-panel h3 { margin-top: 6px; }
 .mh-nvm-way { margin: 10px 0 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 8px; }
-.mh-nvm-way li { position: relative; padding: 8px 10px 8px 38px; border-radius: 10px; background: rgba(20,33,74,.85); border: 1px solid #3a4670; font-size: 14px; font-weight: 800; line-height: 1.5; }
-.mh-nvm-way li::before { content: attr(data-step); position: absolute; left: 10px; top: 9px; width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center; font-size: 12px; font-weight: 900; color: #0b1430; background: #e8c873; }
-.mh-nvm-way li b { display: block; font-size: 12px; color: #9fb0d8; }
+.mh-nvm-way li { position: relative; padding: 8px 10px 8px 38px; border-radius: 10px; background: rgba(38,25,20,.85); border: 1px solid #5e4632; font-size: 14px; font-weight: 800; line-height: 1.5; }
+.mh-nvm-way li::before { content: attr(data-step); position: absolute; left: 10px; top: 9px; width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center; font-size: 12px; font-weight: 900; color: #140c0a; background: #e8c873; }
+.mh-nvm-way li b { display: block; font-size: 12px; color: #bfae8d; }
 .mh-nvm-need { display: block; }
 .mh-nvm-need[data-ok] { color: #8fd6a8; }
 .mh-nvm-need[data-split] { color: #f0d9a8; }

@@ -504,7 +504,7 @@ html.mh-nv-open body > :not([data-xmas-novel-host]) *::before, html.mh-nv-open b
 @media (orientation: landscape) and (max-height: 560px) {
   .mh-nv-sheet .mh-nv-panel { overflow-y: auto; -webkit-overflow-scrolling: touch; }
   .mh-nv-sheet .mh-nv-panel > .mh-nv-scroll { flex: none; overflow: visible; }
-  .mh-nv-decide { position: sticky; bottom: calc(-1 * max(14px, env(safe-area-inset-bottom))); z-index: 2; margin-left: -14px; margin-right: -14px; padding: 8px 14px 10px; background: #0b1430; }
+  .mh-nv-decide { position: sticky; bottom: calc(-1 * max(14px, env(safe-area-inset-bottom))); z-index: 2; margin-left: -14px; margin-right: -14px; padding: 8px 14px 10px; background: #0d0807; }
   .mh-nv-decide .mh-nv-btn.wide { min-height: 44px; }
 }
 .mh-nv-decide .mh-nv-btn:not(:disabled) { background: #8f1d24; color: #fff3e0; box-shadow: 0 0 0 1px #e8c46a; }
@@ -933,6 +933,7 @@ html.mh-nv-open body > :not([data-xmas-novel-host]) *::before, html.mh-nv-open b
 }
 `;
 const useXmasNovelCss = () => {
+  useCasebookSkin();
   useEffect(() => {
     if (typeof document === 'undefined' || document.getElementById('mh-xmas-novel-css')) return;
     const tag = document.createElement('style');
@@ -3064,13 +3065,13 @@ const XmasNovelVolumeSheet = ({ vol, onChange, onClose }) => {
         <div className="mh-nv-serif mh-nv-gold mb-1 text-center text-[18px] font-black">音量</div>
         <div className="mh-nv-plain mb-3 text-center text-[11px] font-bold text-slate-300">事件簿の中だけの音量です(ゲーム全体の音量とは別。100 でゲームの音量 100 と同じ大きさ)</div>
         <div className="space-y-3">
-          {XMAS_NOVEL_VOLUME_KINDS.map(({ k, label, icon, note, gradient, ring }) => (
+          {XMAS_NOVEL_VOLUME_KINDS.map(({ k, label, note, gradient, ring }) => (
             <div key={k} data-xmas-novel-volume={k} className="mh-nv-vol-row">
               <div className="mh-nv-plain text-[11px] font-bold text-slate-400">{note}</div>
               {/* ゲームの音量設定と同じ部品(VolumeSlider・16-ranking-detail-and-widgets.jsx)。0〜100 を1ずつ。−／＋でも1ずつ動く(2026-11-29 社長「1単位で細かく」「他の音量と同じように」) */}
               <div className="mt-1 flex items-center gap-1.5">
-                <div className="min-w-0 flex-1"><VolumeSlider label={label} icon={icon} value={v[k]} onChange={(n) => set(k, Math.max(0, Math.min(100, Math.round(Number(n) || 0))))} gradient={gradient} thumbRing={ring} /></div>
-                <button type="button" className="mh-nv-btn shrink-0" data-xmas-novel-volume-mute={k} data-on={v[k] <= 0 ? '' : undefined}
+                <div className="min-w-0 flex-1"><VolumeSlider label={label} icon={null} value={v[k]} onChange={(n) => set(k, Math.max(0, Math.min(100, Math.round(Number(n) || 0))))} gradient={gradient} thumbRing={ring} /></div>
+                <button type="button" className="mh-nv-btn sm shrink-0" data-xmas-novel-volume-mute={k} data-on={v[k] <= 0 ? '' : undefined}
                   onClick={() => set(k, v[k] > 0 ? 0 : (last.current[k] || 100))}>{v[k] > 0 ? '消す' : '戻す'}</button>
               </div>
             </div>
@@ -4102,7 +4103,7 @@ const XmasNovelScreen = ({ playerName: playerNameProp = '', onClose, script = nu
             <div className="mh-nv-serif mh-nv-gold mb-2 text-[17px] font-black">はじめから遊びますか？</div>
             <p className="mh-nv-plain mb-3 text-[12px] leading-relaxed text-slate-200">{xmasNovelWrap('いまの続きの場所は消えます。綴じた結末・読んだ印はそのまま残ります。一発で解いた鍵は新しい周で数え直し、最も良い周の記録が残ります')}</p>
             <div className="space-y-2">
-              <button type="button" className="mh-nv-btn wide" data-xmas-novel-new-ok onClick={() => { setConfirmNew(false); newGame(); }}>はじめから</button>
+              <button type="button" className="mh-nv-btn wide" data-on="" data-xmas-novel-new-ok onClick={() => { setConfirmNew(false); newGame(); }}>はじめから</button>
               <button type="button" className="mh-nv-btn wide" onClick={() => setConfirmNew(false)}>やめる</button>
             </div>
           </div>
@@ -4492,7 +4493,7 @@ const XmasNovelScreen = ({ playerName: playerNameProp = '', onClose, script = nu
                   <div key={c.n} className="mh-nv-clue" data-xmas-novel-clue={c.n} data-pick={picked && picked.key === c.n ? '' : undefined} data-xmas-novel-guide-mark={q && isGuided(c.n) ? '' : undefined} style={q && isGuided(c.n) ? guideGlow : undefined}>
                     <div className="flex items-center gap-2">
                       <div className="mh-nv-serif mh-nv-gold min-w-0 flex-1 text-[15px] font-black">{q && isGuided(c.n) ? guideMark : null}【{c.n}】</div>
-                      {q && <button type="button" className="mh-nv-btn shrink-0" data-xmas-novel-present={c.n} data-on={picked && picked.key === c.n ? '' : undefined} aria-pressed={!!(picked && picked.key === c.n)} onClick={() => choose(c.n, c.n)}>{picked && picked.key === c.n ? '選んだ' : 'これを選ぶ'}</button>}
+                      {q && <button type="button" className="mh-nv-btn sm shrink-0" data-xmas-novel-present={c.n} data-on={picked && picked.key === c.n ? '' : undefined} aria-pressed={!!(picked && picked.key === c.n)} onClick={() => choose(c.n, c.n)}>{picked && picked.key === c.n ? '選んだ' : 'これを選ぶ'}</button>}
                     </div>
                     <p className="mh-nv-plain mt-1 whitespace-pre-wrap text-[12px] leading-relaxed text-slate-200">{xmasNovelWrap(c.d)}</p>
                   </div>
@@ -4535,7 +4536,7 @@ const XmasNovelScreen = ({ playerName: playerNameProp = '', onClose, script = nu
                   return (
                     <button type="button" key={o.i} className="mh-nv-choice mh-nv-serif" data-xmas-novel-option={o.i} data-pick={picked && picked.key === o.i ? '' : undefined} aria-pressed={!!(picked && picked.key === o.i)}
                       data-xmas-novel-option-seen={readMark || undefined} data-xmas-novel-guide-mark={isGuided(o.i) ? '' : undefined} style={isGuided(o.i) ? guideGlow : readMark === 'read' ? { opacity: 0.58 } : undefined}
-                      onClick={() => (q.score || q.once ? choose(o.i, xmasNovelFill(o.x, playerName)) : guardAnswer(q, o.i))}>
+                      onClick={(e) => (q.score || q.once ? choose(o.i, xmasNovelFill(o.x, playerName)) : (casebookSealGhost(e.currentTarget), guardAnswer(q, o.i)))}>
                       {isGuided(o.i) ? guideMark : null}
                       {readMark === 'new' && !o.mark ? <span data-xmas-novel-option-new className="mr-1 inline-block align-middle" style={{ width: 7, height: 7, borderRadius: 9, background: '#8fd0ff', boxShadow: '0 0 6px rgba(143,208,255,.8)', transform: 'translateY(-2px)' }} aria-label="まだ読んでいない先" /> : null}
                       {/* 新しく出た選択肢の印は「新」の札(✦ は見取り図で名指しの印なので使わない・総点検 AT-2611E-385) */}{o.mark ? <span data-xmas-novel-option-mark className="mr-1.5 inline-block rounded px-1 align-[1px] text-[10px] font-black leading-[16px]" style={{ color: '#1a1205', background: '#e8c873' }} aria-label="新しい選択肢">新</span> : null}{o.gold ? <span data-xmas-novel-option-gold className="mh-nv-gold">{xmasNovelWrap(xmasNovelFill(o.x, playerName))}</span> : (() => {
@@ -4552,7 +4553,7 @@ const XmasNovelScreen = ({ playerName: playerNameProp = '', onClose, script = nu
                 })()}
               </div>
               {q.once && <div className="mh-nv-plain mt-2 text-[11px] font-bold text-rose-200">決定したら、やり直しはできません</div>}
-              {(q.score || q.once) && decideBar('に決める')}
+              {q.score || q.once ? decideBar('に決める') : <CasebookMore key={q.id} />}
             </>)}
             {sheet === 'menu' && (<>
               <div className="mh-nv-serif mh-nv-gold mb-1 text-center text-[18px] font-black">メニュー</div>
@@ -4568,18 +4569,20 @@ const XmasNovelScreen = ({ playerName: playerNameProp = '', onClose, script = nu
                     続きを読むを主にし、ほかは行き先を書く。続きが残る注記は下に1回だけ */}
                 <button type="button" className="mh-nv-btn wide" data-on="" onClick={() => setSheet(null)}>続きを読む</button>
                 {typeof XmasNovelEndShelf === 'function' && (
-                  <button type="button" className="mh-nv-btn wide mh-nv-serif flex items-center justify-center gap-2" data-xmas-novel-menu-endings onClick={() => setSheet('endings')}>
+                  <button type="button" className="mh-nv-btn wide vol" data-xmas-novel-menu-endings onClick={() => setSheet('endings')}>
                     綴じた結末<XmasNovelSpine seen={endingsAll.filter((e) => save.endings.includes(e.id)).length} total={endingsAll.length} />
                   </button>
                 )}
                 {typeof XmasNovelDeaths === 'function' && xmasNovelDeathsCount(S, save).open.length > 0 && (
-                  <button type="button" className="mh-nv-btn wide mh-nv-serif" data-xmas-novel-menu-deaths onClick={() => setSheet('deaths')}>遺された影</button>
+                  <button type="button" className="mh-nv-btn wide vol" data-xmas-novel-menu-deaths onClick={() => setSheet('deaths')}>遺された影</button>
                 )}
                 {typeof XmasNovelFloor === 'function' && xmasNovelFloorOpen(save) && (
-                  <button type="button" className="mh-nv-btn wide mh-nv-serif" data-xmas-novel-menu-floor onClick={() => setSheet('floor')}>館の間取り</button>
+                  <button type="button" className="mh-nv-btn wide vol" data-xmas-novel-menu-floor onClick={() => setSheet('floor')}>館の間取り</button>
                 )}
-                <button type="button" className="mh-nv-btn wide" data-xmas-novel-menu-title onClick={toTitle}>事件簿のタイトルへ</button>
-                <button type="button" className="mh-nv-btn wide" data-xmas-novel-menu-close onClick={close}>事件簿を閉じる</button>
+                <div className="grid grid-cols-2 gap-2">
+                  <button type="button" className="mh-nv-btn wide" data-xmas-novel-menu-title onClick={toTitle}>事件簿のタイトルへ</button>
+                  <button type="button" className="mh-nv-btn wide" data-xmas-novel-menu-close onClick={close}>事件簿を閉じる</button>
+                </div>
               </div>
               <div className="mh-nv-plain mt-2 text-center text-[12px] text-slate-300">どれを選んでも、読んでいた所は残ります</div>
             </>)}
