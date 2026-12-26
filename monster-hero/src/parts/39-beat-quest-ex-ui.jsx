@@ -29,6 +29,7 @@ button.bqx-g[aria-pressed=true] .tube{box-shadow:0 0 0 3px #fff,0 0 0 7px #ffd23
 .bqx-p .one{position:relative;display:flex;align-items:center;gap:6px;min-height:76px;padding:0 8px 0 0;background:#2a1a10;border:2px solid #c98b32;overflow:hidden}
 .bqx-p .one .pic{align-self:end;flex:none;width:58px;height:72px;overflow:hidden}.bqx-p .one .pic img{width:100%;height:100%;object-fit:contain;object-position:center bottom}
 .bqx-p .one div{min-width:0}.bqx-p .one small{display:block;font-size:11px;color:#e2cda5}.bqx-p .one b{display:block;font-size:14px;line-height:1.25;color:#fff6dc;overflow-wrap:anywhere;word-break:auto-phrase}.bqx-p .one i{font-style:normal;font-size:11px;font-weight:900;color:#ffb03a}
+.bqx-p .row.n2 .one{gap:4px;padding-right:4px}.bqx-p .row.n2 .one .pic{width:46px}.bqx-p .row.n2 b{font-size:13px} /* 2体の時: iPhone の横で、技名の最後の1字だけが次の行へ落ちない幅にする */
 .bqx-p .row.n3 .one{flex-direction:column;align-items:stretch;padding:0 6px 5px;gap:0;text-align:center}.bqx-p .row.n3 .pic{align-self:center;height:46px}.bqx-p .row.n3 b{font-size:12px}
 .bqx-p .aid{margin:0 0 8px;text-align:center;font-size:14px;line-height:22px;font-weight:900;color:#fff}.bqx-p .aid b{display:inline-block;margin-right:8px;padding:0 10px;background:#205b45}
 .bqx-p .say{margin:4px 0 6px;min-height:20px;text-align:center;font-size:14px;line-height:1.4;font-weight:900;color:#ffe08a;word-break:auto-phrase}

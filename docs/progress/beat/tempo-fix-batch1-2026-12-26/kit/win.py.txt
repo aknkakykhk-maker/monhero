@@ -1,0 +1,14 @@
+# 見本にする区間選び: 秒ごとの窓で、今の拍と直した後の拍の所の音の強さ(平均の何倍か)
+import json,os,numpy as np
+from run2 import env,DT
+S=json.load(open('songs.json'))
+G={'stay_with_me':((352.9619,440),(468.75,934)),'stay_with_me_short':((352.9619,474),(468.75,968)),'amakakeru_tsubasa':((288.802,2021),(337.0787,18)),'walkure_short':((277.743,23),(370.3704,96))}
+for k,g in G.items():
+    E=env(np.nan_to_num(np.load('cache/'+os.path.basename(S[k]['audio'])+'.npz')['y'].astype(np.float32)));T=np.arange(len(E))*DT;y=[]
+    for a in range(0,int(T[-1]/1000)-15,5):
+        r=[]
+        for i,(b,z) in enumerate(g):
+            if 'me_short' in k and a>=88:z=z+(335 if i else -278.7)
+            t=np.arange(np.ceil((a*1000-z)/b),((a+15)*1000-z)/b)*b+z;j=(t[:,None]+np.arange(-12,13,4.))/DT;j=np.clip(j.astype(int),0,len(E)-1);r.append(round(float(E[j].max(1).mean()/E[(T>=a*1000)&(T<a*1000+15000)].mean()),2))
+        y.append((a,*r))
+    print(k,y)
