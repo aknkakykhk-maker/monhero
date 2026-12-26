@@ -1,4 +1,26 @@
 {
  "note": "撮り比べの「意図した違い」の控え。社長が写真で OK した見た目の変更だけを、その PR の間だけ1画面・1サイズずつ書く。main に入ったら消す。書き方は docs/rules/BUILD_CHECKS.md",
- "entries": []
+ "entries": [
+  {
+   "scene": "home-assistant-help",
+   "size": "tate",
+   "maxRate": 66.1,
+   "reason": "助手の説明の窓を、石の板と金の縁の共通の窓(AssistantGuideSheet)にした",
+   "ok": "r1226-088"
+  },
+  {
+   "scene": "home-assistant-help",
+   "size": "yoko",
+   "maxRate": 37,
+   "reason": "助手の説明の窓を、石の板と金の縁の共通の窓(AssistantGuideSheet)にした",
+   "ok": "r1226-088"
+  },
+  {
+   "scene": "home-assistant-help",
+   "size": "pc",
+   "maxRate": 19.7,
+   "reason": "助手の説明の窓を、石の板と金の縁の共通の窓(AssistantGuideSheet)にした",
+   "ok": "r1226-088"
+  }
+ ]
 }

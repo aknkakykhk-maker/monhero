@@ -10,6 +10,7 @@
 - 1本目の足し(BGMアレンジの曲選び。ジャンル・並べ替えの窓を紫の石へ、下の3つのボタンの高さと上下をそろえる): [`pr1-bgm-tate390.webp`](pr1-bgm-tate390.webp) / [`pr1-bgm-tate320.webp`](pr1-bgm-tate320.webp) / [`pr1-bgm-yoko844.webp`](pr1-bgm-yoko844.webp)
 
 - 2本目の前後(助手の案内・プロフィール・確認の窓など): [`pr2-guide-tate390.webp`](pr2-guide-tate390.webp) / [`pr2-guide-tate320.webp`](pr2-guide-tate320.webp) / [`pr2-guide-yoko844.webp`](pr2-guide-yoko844.webp)
+- 2本目の小さい横(568×320)の直し(前回のプレイが途中で終わりました・カードの結果のボタン): [`pr2-low-yoko568.webp`](pr2-low-yoko568.webp)
 
 社長 r1226-048「全部そろえる」。並んだボタンのずれは、1本目で「私」の行(ギフトを除く)とクラウドの「どちらのデータで遊びますか」を直した。残りは遠征・ギフト・事件簿(それぞれの担当)。
 
