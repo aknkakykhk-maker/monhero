@@ -15,6 +15,42 @@ const beatQuestD10Art = ({ make, hs, puff }) => {
   const gas = Object.fromEntries([[29, ['#a08430', '#dcc258', '#f8eaa8']], [47, ['#a87f34', '#dcb45a', '#f8e0a4']], [71, ['#98903c', '#c6c060', '#ece8a8']]].map(([seed, col], i) => [`gas${i}`, () => make(220, 220, (x) => { x.drawImage(puff(seed, col), 0, 0); x.globalCompositeOperation = 'destination-in'; const q = x.createRadialGradient(110, 110, 40, 110, 110, 104); q.addColorStop(0, '#000000f0'); q.addColorStop(0.5, '#000000d8'); q.addColorStop(0.8, '#00000070'); q.addColorStop(1, '#00000000'); x.fillStyle = q; x.fillRect(0, 0, 220, 220); })]));
   return { star, lance, thn0: () => puff(19, ['#23263c', '#4c5676', '#a8b2cc']), thn1: () => puff(83, ['#1c1f34', '#434d6c', '#97a2c0']), soot0: () => puff(41, ['#2a2228', '#5c5058', '#9c9098']), soot1: () => puff(77, ['#241d24', '#50454e', '#8c8088']), smk0: () => puff(31, ['#9a96a0', '#dcd8e0', '#ffffff']), smk1: () => puff(67, ['#8c8894', '#ccc8d2', '#ffffff']), ...gas };
 };
+// 立ち絵の色だけを使って、横を向いた時の後ろ脚と口元を整える。準備中に光・表情ごとに一度。
+const beatQuestD10Tiger = (X, o, skin, look) => {
+  const box = X.turned || (X.turned = new Map()), key = 'd10:' + skin + ':' + look;
+  if (box.has(key)) return box.get(key).swap;
+  if (!o || look === 'sulk') return beatQuestTigerFace(X, o, skin, look);
+  const rig = X.rig(X.bare(o, 'Tiger'), 'Tiger', skin);
+  let src = X;
+  if (look === 'roar' || look === 'growl') {
+    // 共通の口が線の色を拾う1画素 (456,395) は毛の色と混じる。
+    // 下絵の写しで、開いた口に隠れるこの1点だけ口の内側の色に寄せる。顔や牙の輪郭はそのまま。
+    const head = rig.find((q) => q.n === 'head'), [a, b, w, h] = head.b;
+    const cv = document.createElement('canvas'); cv.width = head.cv.width; cv.height = head.cv.height;
+    const g = cv.getContext('2d'), dx = (x) => Math.round((x - a) * cv.width / w), dy = (y) => Math.round((y - b) * cv.height / h);
+    g.drawImage(head.cv, 0, 0);
+    g.imageSmoothingEnabled = false; g.globalAlpha = 0.85;
+    g.drawImage(head.cv, dx(503), dy(358), 1, 1, dx(456), dy(395), 1, 1);
+    src = { ...X, rig: () => rig.map((q) => q === head ? { ...head, cv } : q) };
+  }
+  const face = beatQuestTigerFace(src, o, skin, look);
+  // 尾の下に紛れた脚の白だけを抜く。尾を立てた時に後ろ脚との間に残る四角い切り口には、
+  // 同じ胴の右側の毛並みを丸く延ばす。染めた毛と光の色をそのまま使う。
+  const pair = beatQuestTurn(X, o, 'Tiger', skin, 'd10legs', {
+    tail: { paint: (g) => { g.globalCompositeOperation = 'destination-out'; g.fill(new Path2D('M668 580L682 580Q705 652 720 695H668Z')); } },
+  });
+  if (!pair.hip) {
+    const { cv, b } = rig.find((q) => q.n === 'body'), c = document.createElement('canvas');
+    c.width = 100; c.height = 180;
+    const g = c.getContext('2d'); g.translate(-656, -496);
+    g.clip(new Path2D('M660 504Q769 507 728 655L720 644L712 665L660 623Z'));
+    g.drawImage(cv, (694 - b[0]) * cv.width / b[2], (510 - b[1]) * cv.height / b[3], 16 * cv.width / b[2], 124 * cv.height / b[3], 660, 496, 80, 179);
+    pair.hip = c;
+  }
+  const swap = { ...face, tail: pair.tail, hip: pair.hip };
+  box.set(key, { swap });
+  return swap;
+};
 const BEAT_QUEST_D10_FACES = Object.freeze([[0, 'cool', 'side'], [0, 'cool', 'roar'], [1, 'warm', 'side'], [1, 'warm', 'yell'], [1, 'warm', 'grit'], [0, 'im', 'roar'], [0, 'im', 'growl'], [1, 'im', 'side'], [1, 'im', 'gasp'], [1, 'im', 'yell'], [1, 'im', 'grit'], [0, 'im', 'sulk'], [0, 'zap', 'roar'], [0, 'zap', 'side']]);
 const BEAT_QUEST_SCENE_D10 = Object.freeze({
 flow: [0, 1, 2, 3, 'N', [0, 3800], [3800, 4860, 4, 1060], [4860, 5600, 5, 740], [5600, 8000], [8000, 8750, 6, 1650], [8750, 9550, 7, 1650]], again: [2600, 7750], key: [5600, 7560], hits: [1240, 2040, 3080, 6800],
@@ -23,7 +59,7 @@ flow: [0, 1, 2, 3, 'N', [0, 3800], [3800, 4860, 4, 1060], [4860, 5600, 5, 740], 
     tex: beatQuestCutTex(['B', 'O']).filter((k) => !/^(fx(Claw|Swirl|Ball)[BO]|bgO|bgD|wave|gL|gC)$/.test(k)) /* この話で使わない絵は作らない */.concat(...beatQuestPowerTex(['Y'], ['bolt', 'hit']), ...beatQuestPowerTex(['B'], ['star']), 'gC', 'gO', 'gas0', 'gas1', 'gas2', 'lance', 'star', 'thn0', 'thn1', 'gY', 'dust0', 'smk0', 'smk1', 'soot0', 'soot1'),
     rigs: { Ham: BEAT_QUEST_HAM_RIG }, team: [['im', 'cool'], ['im', 'warm']], foe: ['im', 'mid', 'hitB', 'hitO', 'char', 'gold', 'gas10'],
     lit: { cool: ['#c4c8ff', '#7fe4ff', -11, -5], warm: ['#ffdcc0', '#ffd060', -11, -5], mid: ['#b49ad8', '#ffd0a8', -7, -6], hitB: ['#9db4ff', '#c8f6ff', -13, -2], hitO: ['#ffb08a', '#fff0b0', -13, -2], char: ['#8d8092', '#ffe2a0', -8, -7], gold: ['#ffe9a0', '#ffffff', -10, -8], gas10: ['#e2d890', '#f4ecb4', -7, -6], zap: ['#c0b4ff', '#ffe27a', 9, -9] },
-    warm: (X, A) => [() => beatQuestHamKit({ X, A, mix: (a, b, p) => a + (b - a) * p }).taper(A.team[1].art, 'warm', 1), ...BEAT_QUEST_D10_FACES.map(([i, skin, k]) => () => beatQuestD10Face(X, A.team[i].art, i, skin, k)), () => beatQuestRunBake(X, A.team[0].art, 'Tiger', 'cool'), () => beatQuestD10Back(X, A.team[1].art, 'warm'), () => beatQuestD10Down(X, A.foe)],
+    warm: (X, A) => [() => beatQuestHamKit({ X, A, mix: (a, b, p) => a + (b - a) * p }).taper(A.team[1].art, 'warm', 1), ...BEAT_QUEST_D10_FACES.map(([i, skin, k]) => () => i ? beatQuestD10Face(X, A.team[i].art, i, skin, k) : beatQuestD10Tiger(X, A.team[i].art, skin, k)), () => beatQuestRunBake(X, A.team[0].art, 'Tiger', 'cool'), () => beatQuestD10Back(X, A.team[1].art, 'warm'), () => beatQuestD10Down(X, A.foe)],
     make: (Q) => ({ ...beatQuestPowerCut(Q, ['Y', 'B']), ...beatQuestCutArt(Q, ['B', 'O']), ...beatQuestD10Art(Q) }),
   },
   num: (t, wide) => (t < 1800 ? [wide ? 0.82 : 0.72, wide ? 0.82 : 0.7, 0.75] : t < 2600 ? [wide ? 0.14 : 0.3, wide ? 0.2 : 0.86, 0.75] : t < 6800 ? [wide ? 0.86 : 0.74, wide ? 0.38 : 0.88, 0.8] : [wide ? (t < 8000 ? 0.8 : 0.85) : 0.43 /* 右上の「飛ばす」に触れない所 */, wide ? (t < 8000 ? 0.82 : 0.26) : 0.12, wide && t >= 8000 ? 0.85 : 1.1]),
@@ -31,7 +67,11 @@ flow: [0, 1, 2, 3, 'N', [0, 3800], [3800, 4860, 4, 1060], [4860, 5600, 5, 740], 
   se: [[0, 'k-gust-1', -2], [120, 'k-whip-1', -4], [300, 'mb-p-glint', -5], [610, 'k-gust-2', -2], [650, 'k-foot-1', -4], [820, 'k-foot-2', -4], [1010, 'k-foot-1', -4], [1110, 'k-whip-1', -1], [1240, 'k-thrust-2', 2], [1244, 'low-1', 0], [1960, 'k-gust-1', -1], [2040, 'k-fist-2', 2], [2044, 'low-2', 1], [2620, 'mb-p-charge-e', -3], [2790, 'mb-p-zap', -2], [3080, 'k-bolt-2', 3], [3082, 'low-1', 3], [4870, 'mb-p-boing', -2], [5420, 'mb-p-spin', -4], [5630, 'mb-p-breath-in', -2], [5900, 'mb-p-onara-s', 0], [6240, 'mb-p-onara-l', 2], [6800, 'mb-p-bonk', -3], [7540, 'mb-p-thud', 0], [8030, 'mb-p-stomp', -2], [8770, 'mb-p-leap-l', -4], [9010, 'k-body-1', -2]],
   draw: (K0, t) => {
     const K = beatQuestStageKit(K0), { g, W, H, wide, seg, mix, out, inn, light, back, cl, cap, T, rnd, X, cx, pic, limp, needle } = K, { ham, punch } = beatQuestHamKit(K), C = beatQuestCutKit(K, t, ['B', 'O']), { claws, impact, M, ez, jolt, noFoe, cover, dirt, comet, puffs } = C, { cat: tigerAt } = beatQuestTigerKit(K), { run, steps } = beatQuestRunKit(K), P = beatQuestPowerKit(K), I = BEAT_QUEST_COMBO_INKS, [ti, ha] = cap.map((q) => q.art), foe = K.A.foe;
-    const cat = (x, y, h, o = {}) => tigerAt(ti, x, y, h, { skin: 'cool', ...o }), hare = (x, y, h, { look = 'side', skin = 'warm', flip = true, pose = {}, ...o } = {}) => ham(ha, x, y, h, { flip, skin, swap: look ? beatQuestD10Face(X, ha, 1, skin, look) : null, pose: look ? { ...pose, head: [(pose.head || [])[0] || 0, ((pose.head || [])[1] || 0) - 12, (pose.head || [])[2] || 0], el: [(pose.el || [])[0] || 0, -4, 0, 0.88, 1], er: [(pose.er || [])[0] || 0, -14, 0, 1, 1] } : pose, ...o });
+    const cat = (x, y, h, o = {}) => {
+      const swap = beatQuestD10Tiger(X, ti, o.skin || 'cool', o.look || 'side');
+      tigerAt(ti, x, y, h, { skin: 'cool', ...o, swap, hold: swap.hip && o.side > 0.4 ? { body: () => g.drawImage(swap.hip, 656, 496) } : null });
+    };
+    const hare = (x, y, h, { look = 'side', skin = 'warm', flip = true, pose = {}, ...o } = {}) => ham(ha, x, y, h, { flip, skin, swap: look ? beatQuestD10Face(X, ha, 1, skin, look) : null, pose: look ? { ...pose, head: [(pose.head || [])[0] || 0, ((pose.head || [])[1] || 0) - 12, (pose.head || [])[2] || 0], el: [(pose.el || [])[0] || 0, -4, 0, 0.88, 1], er: [(pose.er || [])[0] || 0, -14, 0, 1, 1] } : pose, ...o });
 
     // A 開き: 青いライガーと橙のハムの顔。目が相手を見て、火花
     if (t < 600) { C.open({ end: 600, hit: 290,
