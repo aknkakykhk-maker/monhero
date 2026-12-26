@@ -6,7 +6,7 @@
 //   ・公開の印 monheroSuccess が偽のあいだは何も出さない(msxReleased)。何も保存しない
 const ALSX_HOST = { open: null, subs: new Set(), set(v) { this.open = v; this.subs.forEach(f => { try { f(v); } catch (_) {} }); } };
 const assistantLifeSuccessOn = () => { try { return typeof msxReleased === 'function' && !!msxReleased() && typeof MonheroSuccessScreen === 'function'; } catch (_) { return false; } };
-// 開く。印が偽なら何もしない(false)。from: 'room' | 'place'
+// 開く。印が偽なら何もしない(false)。from: 'room' | 'place' | 'mission'(ミッションの「行く ▶」)
 const assistantLifeSuccessOpen = (opts = {}) => {
   if (!assistantLifeSuccessOn()) return false;
   const o = opts && typeof opts === 'object' ? opts : {};
@@ -27,6 +27,6 @@ function AssistantLifeSuccessHost({ callNameOf, bondLvOf, onOpenChange, onHomeRe
   useEffect(() => { const f = (v) => setOpen(v); ALSX_HOST.subs.add(f); return () => { ALSX_HOST.subs.delete(f); }; }, []);
   useEffect(() => { try { if (onOpenChange) onOpenChange(!!open); } catch (_) {} }, [!!open]);
   if (!open || !assistantLifeSuccessOn()) return null;
-  return <MonheroSuccessScreen key={open.at} onClose={() => ALSX_HOST.set(null)} callNameOf={callNameOf} bondLvOf={bondLvOf}
+  return <MonheroSuccessScreen key={open.at} homeLabel={open.from === 'mission' ? 'ミッションへ戻る' : undefined} onClose={() => ALSX_HOST.set(null)} callNameOf={callNameOf} bondLvOf={bondLvOf}
     onHomeRefreshNavigate={typeof onHomeRefreshNavigate === 'function' ? (place) => { ALSX_HOST.set(null); onHomeRefreshNavigate(place); } : null}/>;
 }
