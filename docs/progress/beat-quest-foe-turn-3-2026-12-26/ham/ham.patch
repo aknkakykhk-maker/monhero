@@ -1,0 +1,244 @@
+diff --git a/monster-hero/data/bout-moves/beat-quest-foe-body.js b/monster-hero/data/bout-moves/beat-quest-foe-body.js
+index 80e004a..eca4c98 100644
+--- a/monster-hero/data/bout-moves/beat-quest-foe-body.js
++++ b/monster-hero/data/bout-moves/beat-quest-foe-body.js
+@@ -467,7 +467,7 @@
+         // 足のまわりを回る風
+         for (let i = 0; i < 3; i++) { const a = q / 50 + i * 2.1; sweep(c, 'bqSwK', px, py, s * (205 + 26 * i), 0.96, a, a + 1.9, s * 62, 0.95 * msxPr(go, 0.1, 0.3)); } }
+       for (const [ex9, ey9] of [[0, 0], [W, 0], [0, HH9], [W, HH9]]) msxPic(c, 'orb', ex9, ey9, R0 * 1.0, 0.6 * u, 0, 1, 1, '#04100b'); }
+-    fill('#04100b', Math.max(q < -250 ? 1 - Math.abs(q - KEYE[0]) / 60 : 0, q > -250 ? Math.min(msxPr(q, -86, 26), 1 - msxPr(q, -54, 44)) : 0)); c.restore(); c.a = a0; };
++    fill('#04100b', 0.36 * Math.max(q < -250 ? 1 - Math.abs(q - KEYE[0]) / 60 : 0, q > -250 ? Math.min(msxPr(q, -86, 26), 1 - msxPr(q, -54, 44)) : 0)); c.restore(); c.a = a0; };
+   M['bq:横綱回し蹴り'] = {
+     bqLead: 1060, bqSeat: 1580, thick: 0.62, len: 1600, num: [0, 0.03], stop: 50, hy: 0.55, pw: 4, ht: 'blow', m: [0, 150, 270, 370, LAST], gm: [0, 150, 270, 370, LAST], jolt: [[-700, 9], [LAST, 18]], marks: { lift: -980, stomp: -700, whirl: -640, rush: -430, windup: -420, kicks: KICKS, last: LAST, land: 1060 },
+     k: '-1060 a1 | -1050 a0 | -980 w1.07 h.92 | -800 r-.20 h1.03 | -742 r-.22 h1.04 | -700 r0 w1.18 h.80 i | -590 w1.04 h.97 | -440 w1.14 h.85 r.05 | -61 x.50 w1.06 h.94 | 0 x.84 y.02 r-.08 w1 h1 i | 60 x.85 y.02 r-.08 | 150 x.86 y.04 r-.05 | 270 x.87 y.06 r-.09 | 370 x.88 y.08 r-.06 | 440 x.86 y.05 r-.02 | 560 x.80 y0 w1.16 h.82 r.10 | 600 x.80 w1.17 h.81 r.10 | 640 x.92 y.10 r-.24 w.97 h1.06 i | 820 x.92 y.11 r-.20 | 960 x.90 y0 r0 w1.12 h.88 | 1010 a0 x.89 w1 h1 | 1020 a1 x.89 | 1400 x0',
+@@ -487,13 +487,198 @@
+     se: [['lift', 'mb-p-swing-l', -12, 0.7], ['stomp', 'mb-p-stomp', -3, 0.7], ['whirl', 'mb-p-gust-l', -9, 0.9], ['rush', 'mb-p-swing-xl', -5, 0.7], ['kicks', 'mb-p-swing-l', -8, 1.05], ['kicks', 'mb-p-hit-l', -7, 1.05], ['last', 'mb-p-swing-xl', -5, 0.85], ['last', 'mb-p-crash', -3, 0.85], ['last', 'mb-p-hit-l', -4, 0.75], ['land', 'mb-p-thud-l', -5, 0.9]],
+   };
+   // どすこい瞬撃: 八方からける姿は、前へける絵と後ろへける絵の2枚
+-  wrap('どすこい瞬撃', { limbs: hmCut((f, k) => [kicked(f, false, k), kicked(f, true, k)]), kick: (c, S, F, B) => kickPic(c, S, Math.abs(B) > Math.abs(F) ? S.limb.k : `${S.limb.k.slice(0, -1)}c`) });
++  wrap('どすこい瞬撃', { k: (k) => k.replace(/d1[.]25/g, 'd.86').replace(/w[.]3 h1[.]25/g, 'w.67 h1.1'), thick: 0.68, numV: [0.5, 0.905],
++    over: { bqFrame: [0.74, 0.57], pull: (S) => [[-230, 0], [0, S.ah * 2.02], [800, S.ah * 2.02], [1040, S.ah * 1.70], [1480, S.ah * 1.79], [1780, 0]], cam: '-760 x0 d.5 | -210 x.05 d.52 | 0 x.03 d.66 y.15 | 600 x.04 d.70 y.16 | 800 x0 d.70 y.1 | 1200 x.06 d.67 y.20 | 1380 x.02 d.63 y.08 | 2000 x0 d.5' },
++    limbs: hmCut((f, k) => [kicked(f, false, k), kicked(f, true, k)]), kick: (c, S, F, B) => kickPic(c, S, Math.abs(B) > Math.abs(F) ? S.limb.k : `${S.limb.k.slice(0, -1)}c`) });
+   // 横綱ドラゴンパンチ: 腕を肩で回して突き上げる
+   const hmLimbs = limbs({ o: HO, t: [165, 668], hole: HAP, under: (x, paste) => { x.save(); path(x, [[384, 510], [366, 520], [347, 541], [338, 566], [336, 592], [349, 592], [360, 612], [410, 612], [410, 510]]); x.clip(); paste(292, 540, 56, 334, 508, 106); x.restore(); } });
+   const hmPose = (q) => track(q, [[-120, 0], [-30, -0.34], [70, 1.84, 'o'], [330, 1.74], [545, 0]])[0];
+   const hmDraw = (c, S, q) => { const F = frame(S, q), one = (t, al) => { c.save(); c.a *= al; F.on(c); c.save(); c.translate(F.X(HO[0]), F.Y(HO[1])); const a = hmPose(t), u = 0.6 + 0.4 * msxPr(Math.abs(a), 0.1, 0.8); c.rotate(a); const root = (p, m) => { if (al < 1 || m <= 0) return; c.save(); c.a *= m; c.scale(u, u); put(c, F, p, HO); c.restore(); }; root(hmRoot, 1); put(c, F, hmArm, HO); root(hmRootF, msxPr(Math.abs(a), 0.4, 0.5)); c.restore(); if (al === 1) { const [x, y, w, h] = hmFur.b; c.img(hmFur.n, F.X(x), F.Y(y), w * F.k, h * F.k); } c.restore(); }; if (q > -20 && q < 90) for (let i = 3; i > 0; i--) one(q - i * 14, 0.2); one(q, 1); };
+   wrap('横綱ドラゴンパンチ', { limbs: hmLimbs, art: { ...hmArm.art, ...hmRoot.art, ...hmRootF.art, ...hmFur.art }, tex: [hmArm.n, hmRoot.n, hmRootF.n, hmFur.n], draw: hmDraw });
+
++  // 第1話の小技。共用の振り付けから当たり・音・守り・相手の動きを借りる。
++  // 飛び蹴り2つは譜面が違っても、元の舞台で使う振り付けと長さは同じ。
++  const biscuit = M['bq:横綱ドラゴンパンチ'].cut;
++  const hamSeat = { numV: [0.5, 0.905], bqSeat: 1410, cut: biscuit };
++  // つま先／拳で光った焼き菓子は、青の玉を抜ける。金の玉なら自分の側へ跳ね返る。
++  const jamBurst = (c, S, q, x, y, z, col, lift) => {
++    if (q < -110 || q >= 620) return;
++    const back = S.res === 'guard', dir = back ? -S.d : S.d, u = msxPr(q, 24, 275);
++    const px = x + dir * z * (back ? 1.25 : 0.84) * msxO3(u);
++    const py = y - z * (lift * u + (back ? 0.68 : 0.18) * Math.sin(u * Math.PI));
++    const light = msxEnv(q, -110, 300, 105, 130);
++    msxPic(c, 'orb', px, py, z * 1.8, light * 0.8, 0, 1, 1, col);
++    msxPic(c, 'bqCookie', px, py, z * (0.24 + 0.61 * light), light * 0.85, dir * (u * 2.7 - 0.46), 1, 1 - 0.30 * msxEnv(q, -40, 105, 48, 88));
++    if (q > 25) msxFly(c, S, 12, q - 25, { k: ['grit', 'bqNote', 'grit'], x, y, an: dir > 0 ? -0.46 : -2.68,
++      sp: 2.15, v: z * 1.95, g: z * 1.4, s: z * 0.16, life: 590, spin: 4, sd: 31, c: col });
++  };
++  // 体の絵の上端から耳の付け根まで。頭の輪郭より上だけを曲げ、付け根でずれを0にする。
++  const bendEars = (c, S, q, key, glow, draw, x, y, w, h, uv) => {
++    if (uv || !S.limb.box || glow || c.a < 0.96) return false;
++    const [l, t, r, b] = S.limb.box, v = (0.282 - t) / (b - t), mid = (0.45 - l) / (r - l);
++    const bend = msxEnv(q, -440, 550, 295, 370) * Math.sin((q + 135) / 107);
++    if (v <= 0 || v >= 0.4 || Math.abs(bend) < 0.01) return false;
++    draw(key, x, y + h * v, w, h * (1 - v), [0, v, 1, 1]);
++    for (const side of [-1, 1]) {
++      const a = side < 0 ? 0 : mid, e = side < 0 ? mid : 1;
++      const at = (u, f) => [x + w * (u + (1 - f) ** 2 * (0.106 * bend + side * Math.abs(bend) * 0.020)),
++        y + h * v * (f + (1 - f) ** 2 * bend ** 2 * 0.115)];
++      for (let i = 0; i < 5; i++) {
++        const u = i / 5, m = (i + 1) / 5;
++        c.quad(key, [at(a, u), at(e, u), at(e, m), at(a, m)], [a, u * v, e, m * v]);
++      }
++    }
++    return true;
++  };
++  // 突っ張りは軽い探り、引き、腰の入った二打目。旋風裏拳は回りながら低く構え、振り抜く。
++  const hamPunch = (hook) => (c, S, q) => {
++    const F = frame(S, q);
++    const [a, reach] = track(q, hook
++      ? [[-90, 0, 1], [-52, -0.32, 1], [0, 0.63, 1.40, 'o'], [90, 0.96, 1.24], [190, 0.62, 1.05], [300, 0, 1]]
++      : [[-150, 0, 1], [-78, -0.22, 1], [0, 0.52, 1.22, 'o'], [43, 0.49, 1.18],
++        [157, -0.33, 0.94], [211, -0.30, 0.96], [250, 0.49, 1.46, 'o'], [374, 0.56, 1.37], [475, 0.60, 1.12], [620, 0, 1]]);
++    c.save(); F.on(c); c.save(); c.translate(F.X(HO[0]), F.Y(HO[1])); c.rotate(a);
++    put(c, F, hmRoot, HO);
++    c.scale(reach, 1 + (reach - 1) * 0.22); put(c, F, hmArm, HO); put(c, F, hmRootF, HO); c.restore();
++    const [x, y, w, h] = hmFur.b;
++    c.img(hmFur.n, F.X(x), F.Y(y), w * F.k, h * F.k);
++    c.restore();
++  };
++  for (const hook of [false, true]) {
++    const name = hook ? '大耳バックナックル' : '丘越えワン・ツー';
++    const cam = hook ? '-560 x0 d.5 | -170 x.04 d.45 | 0 x.14 d.68 y.10 | 250 x.07 d.62 y.06 | 930 x0 d.5'
++      : '-460 x0 d.5 | -130 x.03 d.48 | 0 x.09 d.63 | 250 x.15 d.67 y.04 | 490 x.08 d.68 | 1100 x0 d.5';
++    wrap(name, { own: ['ham', hook ? 'バックナックル' : 'ワン・ツー'], thick: 0.69,
++      over: { ...hamSeat, cam, bqFrame: [0.91, hook ? 0.69 : 0.73] }, limbs: hmLimbs, body: hook ? bendEars : null,
++      art: { ...hmArm.art, ...hmRoot.art, ...hmRootF.art, ...hmFur.art },
++      tex: [hmArm.n, hmRoot.n, hmRootF.n, hmFur.n], draw: hamPunch(hook),
++      add: [{ t: ['bqNote', 'bqCookie', 'grit', ...KIT.HIT_T('Y')],
++        b: (c, S, q) => {
++          const y = S.G - S.th * (hook ? 0.69 : 0.50);
++          KIT.hitBack(c, S, q - (hook ? 0 : 250), S.tx - S.d * S.tw * 0.46, y, hook ? 0.64 : 0.52, 'Y', 2);
++        },
++        f: (c, S, q) => {
++          if (hook) swirlAt(c, S, q);
++          const v = q - (hook ? 0 : 250), x = S.tx - S.d * S.tw * 0.46, y = S.G - S.th * (hook ? 0.69 : 0.50);
++          jamBurst(c, S, v, x, y, S.th * (hook ? 0.78 : 0.61), hook ? '#ff9df1' : '#ffc260', hook ? 0.45 : 0);
++          if (!hook) KIT.hitFront(c, S, q - 390, x + S.d * S.tw * 0.33, y, 0.34, 'Y', 3, 5);
++        } }],
++    });
++  }
++  // 足の絵は「豪脚・大車輪」と「どすこい瞬撃」の部品を共用。しめ縄の下に股関節を隠す。
++  const kickKit = M['bq:横綱回し蹴り'];
++  const hamFlight = { limbs: kickKit.limbs, art: { ...hmLeg.art, ...hmKick.art, ...hmRim.art },
++    tex: [hmLeg.n, hmKick.n, hmRim.n], kick: (c, S, a) => kickLeg(c, S, Math.min(1.68, Math.abs(a))) };
++  // 低い助走は草色の一本線。丘越えは踏み切った所に五線の丘を残し、頂点から金の音符ごと降りる。
++  for (const high of [false, true]) {
++    const song = high ? '#ffce56' : '#72ffc0';
++    const k = high
++      ? '-640 | -510 d-.08 w1.14 h.86 | -350 x.19 y.09 r.18 | -250 x.36 y0 r.15 w1.2 h.78 | -249 a0 x.36 | -138 x.59 y.57 r-.35 o | -86 x.72 y.56 r-.44 | 0 x1.09 y.14 r-.15 i | 65 x1.09 y.14 r-.12 | 290 x.7 y.41 r.2 o | 560 x.46 y0 r0 i | 561 a1 x.46 w1.25 h.74 | 704 x.36 y.06 | 960 x0 y0'
++      : '-640 | -540 d-.08 w1.14 h.84 | -440 x.12 y.055 r.14 | -340 x.28 y0 r.19 | -250 x.4 y0 r.18 w1.1 h.86 | -249 a0 x.4 | -120 x.65 y.23 r-.22 l | 0 x1.1 y.145 r-.22 l | 75 x1.1 y.145 r-.22 | 295 x.72 y.32 r-.11 o | 560 x.48 y0 i | 561 a1 x.48 w1.1 h.85 | 700 x.35 | 960 x0';
++    const cam = high ? '-640 x0 d.5 | -245 x.03 d.47 y.04 | -128 x.04 d.5 y.48 | 0 x.10 d.6 y.17 | 325 x0 d.5 y.2 | 760 x0 d.5'
++      : '-640 x0 d.5 | -250 x.05 d.45 | 0 x.15 d.61 y.15 | 250 x.04 d.58 y.16 | 900 x0 d.5';
++    wrap(high ? '丘越え飛び蹴り' : '飛び蹴り', { own: ['ham', '飛び蹴り'], ...hamFlight,
++      k: () => k, over: { ...hamSeat, cam, bqFrame: high ? [0.80, 0.68] : [0.86, 0.68],
++        pull: (S) => [[-340, 0], [-155, S.ah * (high ? 1.68 : 1.35)], [90, S.ah * 1.36], [315, S.ah * 1.51], [560, 0]] },
++      add: [{ t: ['bqCookie', 'bqNote', 'grit', ...KIT.HIT_T('Y')],
++        b: (c, S, q) => {
++          const a = msxEnv(q, -320, 455, 160, 350), z = S.ah, d = S.d;
++          if (high && a > 0) {
++            const at = (v, j) => [msxLp(S.ax - d * z * 0.15, S.tx, v), S.G - z * (0.05 + 0.61 * Math.sin(v * Math.PI) + j * 0.035)];
++            for (let j = 0; j < 5; j++) {
++              const line = Array.from({ length: 17 }, (_, i) => at(i / 16 * msxO3(msxPr(q, -300, 300)), j));
++              msxStrip(c, line, z * 0.010, z * 0.012, 'white', a * 0.30, a * 0.86, j % 2 ? '#ff8b28' : song);
++            }
++            for (let j = 0; j < 7; j++) {
++              const v = msxFr(1 + q / 650 + j / 7);
++              msxPic(c, 'bqNote', ...at(v, j % 4), z * 0.125, a * Math.sin(v * Math.PI), v - 0.5, 1, 1, song);
++            }
++          }
++          KIT.hitBack(c, S, q, S.tx - d * S.tw * 0.35, S.G - S.th * 0.49, high ? 0.8 : 0.50);
++        },
++        f: (c, S, q) => {
++          const x = S.tx - S.d * S.tw * 0.35, y = S.G - S.th * 0.49;
++          jamBurst(c, S, q, x, y, S.th * (high ? 0.79 : 0.53), song, high ? -0.28 : 0.36);
++          if (high) KIT.hitGround(c, S, q, x, 0.56);
++        } }],
++    });
++  }
++  // 馬蹴りは背中を向けて片足で踏みとどまる。背面の蹴りは縄と毛まで重ねて焼いた1枚。
++  wrap('大耳後ろ蹴り', { own: ['ham', '後ろ蹴り'], thick: 0.70, body: bendEars,
++    limbs: hmCut((f, k) => [kicked(f, true, k), kicked(f, false, k)]),
++    kick: (c, S) => kickPic(c, S, S.limb.k.slice(0, -1) + 'c'),
++    k: () => '-660 | -540 v0 | -260 v.5 d-.02 | -140 v.5 d.04 r.08 w1.09 h.89 | -50 v.5 d.10 w1.17 h.80 | -49 a0 d.1 | 0 x1 v.5 y.08 r-.15 l | 205 x1 y.08 r-.12 | 420 x.54 y0 r-.04 | 421 a1 x.54 w1.12 h.88 | 660 x.48 v1 | 980 x0',
++    over: { ...hamSeat, bqFrame: [0.90, 0.54], bqNum: [0.84, 0.56], cam: '-660 x0 d.5 | -240 x.03 d.49 | 0 x.12 d.57 y.08 | 150 x.12 d.58 y.08 | 320 x0 d.5 | 900 x0 d.5 y.21 | 1360 x0 d.5',
++      rx: '-10 | 0 | 40 d.08 w.78 h1.02 l | 140 d.09 w.80 h1.0 | 150 d.09 | 338 d.63 y.17 r.36 l | 440 d.73 y.1 w.74 h1.13 | 580 d.64 y.25 s.24 | 900 d.49 y.45 s.77 o | 1140 d.2 y0 s1 w1.3 h.62 i | 1240 y.05 s1 | 1330 y0 d.1 s1 | 1460 d0 s1' },
++    add: [{ t: ['bqNote', 'bqCookie', 'grit', ...KIT.HIT_T('Y')],
++      b: (c, S, q) => KIT.hitBack(c, S, q, S.tx - S.d * S.tw * 0.37, S.G - S.th * 0.4, 0.67),
++      f: (c, S, q) => {
++        swirlAt(c, S, q);
++        jamBurst(c, S, q, S.tx - S.d * S.tw * 0.37, S.G - S.th * 0.4, S.th * 0.69, '#ffbe73', 0.16);
++      } }],
++  });
++  // ドラゴンキックは元の竜、月、三段の当たりを維持。月の前で耳と相手の両方を追う。
++  wrap('ドラゴンキック', { own: ['ham', 'ドラゴンキック'], ...hamFlight,
++    over: { ...hamSeat, bqFrame: [0.81, 0.67], bqNum: [0.84, 0.60],
++      pull: (S) => {
++        const top = S.ah * 1.62 + S.th * 1.78;
++        return KIT.live(S) ? [[-150, 0], [0, S.ah * 1.38], [238, top * 0.93], [550, top], [1200, top], [1390, S.ah + S.th], [1660, S.ah * 1.82], [1900, 0]]
++          : [[-130, 0], [0, S.ah * 1.44], [165, S.ah * 2.32], [350, S.ah * 1.83], [500, 0]];
++      }, cam: '-700 x0 d.5 | -260 x.06 d.40 | 0 x.16 d.64 y.22 | 135 x.05 d.64 y.70 | 380 x0 d.62 y1.00 | 660 x.06 d.64 y1.28 | 1180 x.06 d.64 y1.28 | 1260 x.04 d.66 y.56 | 1390 x.12 d.67 y.12 i | 1670 x0 d.5 y.46 | 1990 x0 d.5 y0' },
++    add: [{ t: ['bqCookie', 'grit', 'bqNote', ...KIT.HIT_T('Y')],
++      b: (c, S, q) => { if (KIT.live(S)) KIT.hitGround(c, S, q - S.multi[S.multi.length - 1], S.tx, 0.72); },
++      f: (c, S, q) => {
++        if (!KIT.live(S)) jamBurst(c, S, q, S.tx - S.d * S.tw * 0.44, S.G - S.th * 0.54, S.th * 0.63, '#ffcf36', 0.62);
++        else jamBurst(c, S, q - S.multi[S.multi.length - 1], S.tx, S.G - S.th * 0.24, S.th * 0.75, '#ffcf36', 0.64);
++      } }],
++  });
++  // 地下のおなら。小さな「ぷ」で地面が順にふくらみ、足もとから三段で噴く。
++  // 元の当たり・守り・相手の転び方はそのまま。守った時は、風も菓子もハム側へ戻る。
++  const underHill = {
++    cut: biscuit, thick: 0.72, numV: [0.5, 0.905], bqFrame: [0.78, 0.62],
++    k: '-760 | -640 | -560 v.5 r.10 | -480 r-.10 | -400 r.08 | -330 r-.06 w1.08 h.90 | -300 y.05 w.96 h1.05 l | -240 y0 | -130 w1.18 h.74 r.09 | -90 d-.06 r-.12 w.96 h1.06 o | 260 d-.08 r-.10 | 420 d-.04 r0 | 620 v1 w1.12 h.86 | 760 d0 y.04 | 900 y0',
++    cam: '-760 x0 d.5 | -300 x.04 d.5 | -60 x0 d.5 | 180 x.04 d.5 | 760 x0 d.5',
++    p: [{ t: ['bqCookie', 'grit', 'puff', 'crack', ...KIT.HIT_T('Y')],
++      b: (c, S, q) => {
++        const { G, d, th: h } = S, guard = S.res === 'guard';
++        const x = S.tx - d * h * (guard ? 0.42 : 0.08), start = S.ax + d * S.ah * 0.20;
++        wash9(c, S, 0.46 * msxEnv(q, -400, 800, 230, 400), '#141330');
++        // かすかな黄緑の光が土を押す。盛り上がった順に土の塊が落ちる。
++        for (let i = 0; i < 6; i++) {
++          const u = msxPr(q, -300 + i * 50, 235);
++          if (u <= 0 || u >= 1) continue;
++          const a = Math.sin(Math.PI * u), px = msxLp(start, x, i / 6), z = h * (0.34 + i * 0.061);
++          msxPic(c, 'orb', px, G, z * 1.8, a, 0, 1, 0.5, '#aff549');
++          msxPic(c, 'bqpRock' + i % 3, px, G - z * 0.36 * a, z * 0.62, a, (u - 0.5) * d, 1.25, 0.82);
++          msxPic(c, 'ring', px, G, z * (1 + u), a, 0, 1, 0.22, '#efffb6');
++        }
++        if (q < 0 || S.res === 'evade') return;
++        KIT.hitBack(c, S, q, x, G - h * 0.18, 0.42, 'Y', 4);
++        KIT.hitGround(c, S, q, x, 0.48);
++        for (const t of S.multi) {
++          const u = msxPr(q, t, 370);
++          if (u <= 0 || u >= 1) continue;
++          const f = msxO3(u), px = x + d * f * h * (guard ? -0.96 : 0.26), y = G - h * f * (guard ? 0.36 : 1.24);
++          msxPic(c, 'orb', px, y, h, (1 - u) * 0.86, 0, 0.8, 1.3, '#aaf238');
++          msxPic(c, 'ring', px, y, h * (0.35 + f), 1 - u, guard ? d * 1.17 : d * 0.16, 1, 0.29, '#e4ff77');
++        }
++      },
++      f: (c, S, q) => {
++        const { G, d, th: h } = S, guard = S.res === 'guard', x = S.tx - d * h * (guard ? 0.42 : 0.08);
++        swirlAt(c, S, q);
++        msxPuff(c, S.ax + d * S.ah * 0.18, G, q + 300, S.ah * 0.26, 0, 5, '#d8ff82');
++        if (q < 0 || S.res === 'evade') return;
++        msxQuake(c, x, G + 3, q, h, 580);
++        KIT.hitFront(c, S, q, x, G - h * 0.18, 0.30, 'Y', 4, 4);
++        msxFly(c, S, 14, q, { k: ['bqCookie', 'grit', 'grit'], x, y: G - h * 0.15, an: -Math.PI / 2 + d * (guard ? -0.96 : 0.23), sp: guard ? 1.15 : 2.28, v: h * 1.5, g: h * 1.9, s: h * 0.14, life: 880, spin: 5, sd: 17 });
++        if (KIT.live(S)) msxPuff(c, S.tx + S.rx(760).x + d * h * 0.4, G + 4, q - 760, h * 0.34, 0, 6);
++      } }],
++  };
++  KIT.lend('地下のおなら', 'ham', 'おなら', { over: underHill, own: underHill.p });
++  wrap('横綱バックナックル', { numV: [0.5, 0.905],
++    over: { bqFrame: [0.90, 0.68], bqNum: [0.84, 0.60], pull: (S) => [[-235, 0], [0, S.ah * 1.32], [295, S.th * 2.32], [450, S.th * 2.32], [640, 0]], cam: '-1000 x0 d.5 | -790 x.02 d.46 | -430 x.06 d.47 y.04 | 0 x.16 d.68 y.07 | 330 x.05 d.63 y.57 | 520 x.04 d.62 y.47 | 640 x.15 d.62 y0 i | 940 x.06 d.52 | 1350 x0 d.5' } });
++  wrap('横綱回し蹴り', { numV: [0.5, 0.905], over: { bqFrame: [0.94, 0.59], bqNum: [0.84, 0.61] } });
++
+   // ==== 第5話 迷路の主スエゾー ==== 口の場所は絵の口(元の技は、目のあたりから出る)
+   const SZ = () => [BEAT_QUEST_STORY_BOSS_ART[5].body], mzLimbs = { o: [0.5, 0.5], t: [0.5, 0.5], e: 0.3, cut: (im, L, box) => ({ arm: msxFxCanvas(2, 2, () => {}), big: null, body: msxFxCanvas(2, 2, () => {}), len: 0.5, back: 0, wid: 0.1, o: [0.5, 0.5], t: [0.5, 0.5], e: 0.3, box }) };
+   // なめる: 桃色の光の帯を、口からのびる本物の舌に。相手の足もとから巻きついてのぼり、来た道をもどって口へしまう(時刻は同じ)
+diff --git a/monster-hero/data/bout-moves/beat-quest-foe-shiage.js b/monster-hero/data/bout-moves/beat-quest-foe-shiage.js
+index 752af6e..4ce5910 100644
+--- a/monster-hero/data/bout-moves/beat-quest-foe-shiage.js
++++ b/monster-hero/data/bout-moves/beat-quest-foe-shiage.js
+@@ -154,7 +154,13 @@
+   const FIRE = -90;
+   const gas = (c, S, q, front) => { const g = q - FIRE; if (g <= 0 || g > 520) return; const A = [S.ax + S.d * S.ah * 0.28, S.G - S.ah * 0.26], y1 = S.G - S.th * 0.55, far = (S.d > 0 ? S.vr : S.vl) + S.d * S.W * 0.55, B = [far, msxLp(A[1], y1, (far - A[0]) / ((S.tx - A[0]) || 1))], L = Math.hypot(B[0] - A[0], B[1] - A[1]), near = (Math.abs(S.tx - A[0]) - S.tw * 1.5) / Math.abs(far - A[0]); cutBeam(c, front, L, Math.max(0.1, Math.min(0.5, near)), () => beam(c, A[0], A[1], B[0], B[1], g, S.th * 1.25, { ink: 'G', dur: 480, s: 2, muzzle: 0.7, root: 0.16, fine: 84, splash: 0 })); };
+   const cannon = { t: [...BEAM_T('G').slice(0, 4), ...STAR_T('G')], b: (c, S, q) => { gas(c, S, q, false); if (S.res !== 'evade') softBack(c, S, q, S.tx - S.d * S.tw * 0.2, S.G - S.th * 0.55, 0.5, 'G', 3); }, f: (c, S, q) => { gas(c, S, q, true); if (S.res !== 'evade') hitFront(c, S, q, S.tx - S.d * S.tw * 0.2, S.G - S.th * 0.55, 0.42, 'G', 3, 4, false); } };
+-  lend('腹鼓大砲屁', 'ham', '大砲屁', { both: [-960, 1.26], add: [cannon], over: { numV: LOW, power: ['beamB'], gm: [0] } });
++  // 腹鼓の反動。画面の外へ飛ばさず、音が鳴る時刻に同じ場所へ尻もちをつく。
++  lend('腹鼓大砲屁', 'ham', '大砲屁', { add: [cannon], over: {
++    numV: LOW, power: ['beamB'], gm: [0], bqFrame: [0.81, 0.59], thick: 0.69,
++    k: '-1040 | -900 w1.06 h.98 | -440 w1.34 h1.06 | -400 w1.38 h1.05 y.02 | -330 w1.36 h1.05 y.06 | -230 v.5 w1.39 h1.02 | -110 w1.44 h.94 | -80 w.80 h1.14 l | 120 d-.09 y.32 s-.16 l | 420 d-.08 y.65 s-.55 o | 720 d.02 y.71 s-.87 | 930 d.08 y.63 s-1 v1 r-.12 | 1180 d.04 y.52 r.18 | 1420 d0 y0 w1.34 h.60 i | 1540 y.10 w.94 h1.08 | 1640 y0 | 1860',
++    cam: '-1040 x0 d.5 | -440 x.04 d.44 | -110 x0 d.5 | 80 x.04 d.55 | 650 x0 d.5 | 1410 x.04 d.45 | 1700 x0 d.5',
++    pull: (S) => [[-300, 0], [-60, S.ah * 1.28], [230, S.ah * 1.91], [850, S.ah * 1.91], [1180, S.ah * 1.67], [1420, 0]],
++  } });
+   fix('腹鼓大砲屁', (g) => parts(g, (o, i) => (i ? {} : { f: o.f && ((c, S, q) => { const st = c.strip; let n = 0; const on = q > FIRE && q < 610; c.strip = function (P, ...v) { if (on && n < 20 && P.length === 2 && v[2] === 'halo') { n++; return; } st.call(this, P, ...v); }; let m = 0; const now = S.pose(S.hit + q), S2 = q > -60 && q < 200 ? { ...S, pose: (t) => (m++ < 7 ? now : S.pose(t)) } : S; /* 飛ばされる体の後ろの、棒のような光を出さない(光の通り道を1点にする)。残像はそのまま */ try { o.f(c, S2, q); } finally { c.strip = st; } }) })));
+
+   // ---- 第9話「祭りの終狼咆哮」: 後ろの大きな影の顔が、いつも画面の上の外だった。影を少し小さくして引き、顔が見える所へ ----
+diff --git a/monster-hero/src/parts/39-beat-quest-bout.jsx b/monster-hero/src/parts/39-beat-quest-bout.jsx
+index f993f86..22e821a 100644
+--- a/monster-hero/src/parts/39-beat-quest-bout.jsx
++++ b/monster-hero/src/parts/39-beat-quest-bout.jsx
+@@ -39,6 +39,7 @@ const BEAT_QUEST_FOE_FROM = Object.freeze({ 'BqDrum/百雷の乱れ打ち': 'Tig
+ // 技の名前が、ほかの敵と同じ時の、振り付けの名前
+ const BEAT_QUEST_FOE_SAME = Object.freeze({ 'BqStory6/コンビネーション': 'コンビネーション・泥棒' });
+ const BEAT_QUEST_FOE_OWN = new Set(['BqStory1/横綱ドラゴンパンチ', 'BqDrum/大太鼓の一打', 'BqStory10/掌打', 'BqBandMember/仮面のカノン', 'BqDrum/どんどこ連打', 'BqStory10/ぐるぐるアタック', 'BqStory1/横綱バックナックル', 'BqStory4/投げ飛ばし', 'BqStory5/ベロビンタ', 'BqStory6/泣きびっくりドクロ', 'BqStory10/大ハエタタキ', 'BqStory10/大でこぴん', 'BqStory2/親分大モッチ砲', 'BqStory6/ドクロビーム', 'BqStory1/どすこい瞬撃', 'BqStory3/コンビネーション', 'BqStory6/コンビネーション', 'BqStory9/広場のワンツー', 'BqStory2/超ガッチョ', 'BqStory4/サンダー', 'BqStory4/メガレイ', 'BqStory4/ギガレイ', 'BqStory4/ギガライトニング', 'BqStory4/アストラルレイ', 'BqStory4/ギガサンダー', 'BqStory4/ビッグバン', 'BqStory4/コズミックバン', 'BqStory9/自慢の雷撃コンボ', 'BqStory9/超雷撃', 'BqStory9/広場の落雷共鳴', 'BqDrum/百雷の乱れ打ち', 'BqStory5/クロノキネシス', 'BqStory9/祭りのブリザード', 'BqStory4/なげキッス', 'BqBandMember/闇のカプリース', 'BqBandMember/黒弓の一閃', 'BqStory5/歌う', 'BqStory6/帳面RSF', 'BqStory6/運命のコイン', 'BqStory3/ばちデスブルーム', 'BqStory2/草原もっちゃん', 'BqStory2/大あばれもっさま', 'BqStory2/花冠もっさまん', 'BqStory2/親分超ローリン', 'BqBandMember/不協和音', 'BqStory5/かみつき', 'BqStory5/なめる', 'BqStory10/ハエたたき', 'BqStory10/竜巻アタック', 'BqStory1/横綱回し蹴り', 'BqStory3/乱れ咲き', 'BqStory3/夜道の連続つっつき', 'BqStory3/道草花吹雪', 'BqStory3/村はずれ捕食', 'BqStory4/ヒールレイド', 'BqStory4/ファイトクラウド', 'BqStory6/帳面連続カード', 'BqStory1/腹鼓大砲屁', 'BqStory2/草原の超モッチ砲', 'BqStory2/親分ローリンモッチ', 'BqStory2/草原のぺろりん', 'BqStory4/バン', 'BqStory4/ライトニング', 'BqStory4/レイ', 'BqStory9/祭りの終狼咆哮', 'BqStory10/でこぴん', 'BqStory10/大ビンタ']);
++['丘越えワン・ツー', '飛び蹴り', '地下のおなら', '大耳後ろ蹴り', '大耳バックナックル', '丘越え飛び蹴り', 'ドラゴンキック'].forEach((n) => BEAT_QUEST_FOE_OWN.add(`BqStory1/${n}`));
+ // 戦いで本当に出る技。物語の敵は、専用の技(黒弓の一閃など)に置きかわる(beatQuestFoeTechNow と同じ引き方)
+ const beatQuestShownTech = (b, m, id) => { const L = m === b.foe ? beatQuestStoryFoeOriginals(b.bossId, m.sp, m.kind) : null; return (L && L.find((t) => t.chartId === id)) || beatQuestTechById(m.sp, id, m); };
+ // 強い炎・当たりなどの焼いた絵(39-beat-quest-power-sheets.jsx)を先に読む。大きい元の画像は持ち続けず、使うコマだけを小さく写しておく

@@ -1,6 +1,50 @@
-# 第1章の敵の番　大岩のペザンテ
+# 第1章の敵の番　大きなハムと大岩のペザンテ
 
 ## 引き継ぎ
+
+### 大きなハム　前回の3技を除く11技
+
+2026年12月26日　山15番・受け持ち164。ここでコーデックス19は作業を停止。続きはクロードが担当。横動画は9技を両方の守りで撮ったところで中断し、連結前のため未収録。描画量の比較と「短く」「なし」の全技確認も未完了。記録帳どろぼう以降は未着手。
+
+[縦390×844](ham/ham-390x844.jpg)　｜　[縦320×693](ham/ham-320x693.jpg)　｜　[付け根の5倍](ham/ham-joints.png)
+
+縦の各行は左から「防げなかった → みごとに防いだ」の順。最初の5技は第1章の実際の組から呼び出した。後ろの6技は元の物語の技表で試した別枠。技の組や出現率は変えていない。前回の横綱ドラゴンパンチ・横綱正拳・暗けいは[初回の比較資料](previous-844x390.jpg)を参照。
+
+#### 試作の範囲
+
+- [ハムの差分](ham/ham.patch)はペザンテの差分を当てた後に使う。横と縦の体の大きさを別々に調整する既存の `beatQuestBoutFramed` を再利用した。初回の比較用 `previous-five.patch` は別の試作で、今回の撮影には重ねない。
+- `monster-hero/src/parts/39-beat-quest-bout.jsx` の専用登録を `BqStory1` だけ7技追加した。共用の `ham.js` を一切変えず、元の技から長さ・当たりと守りの時刻・音を引き継いだ。丘越え飛び蹴りの譜面は超飛び蹴りだが、元の舞台は名前で飛び蹴りを選ぶ。2技ともその長さを守った。
+- 体は `monster-hero/images/monsters/bq-story/boss/1.webp`。腕には `beat-quest-foe-body.js` の `hmLimbs` と `hmArm / hmRoot / hmRootF / hmFur` を使い、`hamPunch` で肩を回す。胸の白い毛は手前に残す。耳は `bendEars` で付け根より上だけをしならせ、顔や毛を描き足していない。
+- 前蹴りは同じファイルの `kickLeg` で、先にしめ縄の奥の足を抜く。馬蹴りは `kicked` の後ろ足側を使う。勢い余って受け手が横の画面外へ消えていた所は、同じ時刻に手前で跳ね返る動きにした。横の高い跳躍は `pull` で地面を残したまま引いた。横綱回し蹴りの暗幕はペザンテと同じく濃さを元の36%にした。
+- 焼き菓子は `monster-hero/data/bout-moves/beat-quest-foes.js` の横綱ドラゴンパンチの `bqCookie` で、手にある現物から光の形が飛び出す。金の玉に当たるとハム側へ返る。光・土煙・岩は同ファイルの `KIT.hitBack / hitFront / hitGround` と `bqpRock`、風は元の技のもの。腹鼓大砲屁の反動と専用の引き具合は `beat-quest-foe-shiage.js`。水・氷・炎の絵の追加はない。
+- 数字を左のままにすると馬蹴りで戻る相手にかぶった。カメラの向きを上げるだけでは、月の所でハムの耳が切れた。最後の当たりは元の技の静止時間も含むので、固定の時刻を足さずに舞台の最後の当たりを参照した。
+
+#### 同じ条件で撮る
+
+別の作業場所を用意し、試作差分を当てる前の状態から実行。工具は下のペザンテと共通。`--count` は前後とも各技を31時点で描き、描画を送る回数と三角形を記録する。短く・なしは動画に連結せず別に保存する。撮影用ブラウザーはローカルのゲーム素材だけを開き、実際の保存領域を使わない。
+
+```sh
+set -eu
+d=docs/progress/beat-quest-foe-turn-3-2026-12-26
+out=$(mktemp -d)
+export CHROMIUM_PATH=/usr/bin/chromium
+git apply --check "$d/pesante.patch"
+git apply "$d/pesante.patch"
+node tools/build.js
+node "$d/replay/capture.cjs" --ham --out "$out/before" --count
+git apply --check "$d/ham/ham.patch"
+git apply "$d/ham/ham.patch"
+node tools/build.js
+node "$d/replay/capture.cjs" --ham --out "$out/after" --count
+node "$d/replay/capture.cjs" --ham --out "$out/film"
+python3 "$d/replay/encode.py" --ham "$out/film" "$out/ham.mp4"
+node "$d/replay/capture.cjs" --ham --out "$out/port" --cuts --size 390x844
+node "$d/replay/capture.cjs" --ham --out "$out/port" --cuts --size 320x693
+node "$d/replay/capture.cjs" --ham --out "$out/short" --fx short --cuts
+node "$d/replay/capture.cjs" --ham --out "$out/none" --fx none
+```
+
+### 大岩のペザンテ　前回の引き継ぎ
 
 [横844×390の修正版・音あり](pesante.mp4) ｜ [暗転した4コマの前後](pesante-fade.jpg) ｜ [縦390×844](pesante-fade-390x844.jpg) ｜ [縦320×693](pesante-fade-320x693.jpg) ｜ [試作差分](pesante.patch)
 

@@ -1,7 +1,8 @@
 #!/usr/bin/env node
-// ペザンテの試作専用。例は node capture.cjs --out film --tech 竜巻アタック,掌打
-// --tech を省くと7技。各技とも防げなかった時、みごとに防いだ時の順に撮影する。
-// --cuts を指定すると「砂塵嵐」「山崩し」の正面への切り替えと当たりの前後だけを撮る。
+// 敵の番の試作。引数なしの技の組はペザンテ7技。--ham で大きなハムの残り11技。
+// 例は node capture.cjs --ham --out film --tech 丘越えワン・ツー,大耳後ろ蹴り
+// 各技で「防げなかった」「みごとに防いだ」の順。--cuts はペザンテの暗転調査かハムの8時点。
+// --fx short は短縮した舞台、--fx none は結果の小窓1枚だけ。出力先は設定ごとに変える。
 // --count を指定した場合は31時点での描画量だけを info.json に記録する。
 'use strict';
 
@@ -11,31 +12,35 @@ const { parseArgs } = require('node:util');
 const ROOT = path.resolve(__dirname, '../../../..');
 const GAME = fs.realpathSync(path.join(ROOT, 'monster-hero'));
 const ORIGIN = 'http://localhost';
-const MOVES = ['でこぴん', '大ビンタ', 'ハエたたき', '竜巻アタック', 'ぐるぐるアタック', '掌打', '大でこぴん'];
+const HAM = process.argv.slice(2).includes('--ham');
+const MOVES = HAM ? ['丘越えワン・ツー', '大耳後ろ蹴り', '大耳バックナックル', '横綱回し蹴り', '横綱バックナックル', '飛び蹴り', '地下のおなら', '腹鼓大砲屁', '丘越え飛び蹴り', 'どすこい瞬撃', 'ドラゴンキック']
+  : ['でこぴん', '大ビンタ', 'ハエたたき', '竜巻アタック', 'ぐるぐるアタック', '掌打', '大でこぴん'];
 
 require(path.join(ROOT, 'tools/ci/no-production.js'));
 const { chromium } = require(require.resolve('playwright', { paths: [path.join(ROOT, 'tools')] }));
 
 function options() {
-  const { values: { out, size, tech, count, cuts } } = parseArgs({ options: {
-    out: { type: 'string' }, size: { type: 'string', default: '844x390' },
+  const { values: { out, size, tech, count, cuts, fx } } = parseArgs({ options: {
+    ham: { type: 'boolean' }, out: { type: 'string' }, fx: { type: 'string', default: 'full' }, size: { type: 'string', default: '844x390' },
     tech: { type: 'string' }, cuts: { type: 'boolean', default: false }, count: { type: 'boolean', default: false }
   } });
   if (!out) throw Error('--out に出力名の先頭部分を指定してください');
   if (!['844x390', '390x844', '320x693'].includes(size)) throw Error('未対応の --size ' + size);
   if (cuts && count) throw Error('--cuts と --count は別々に使ってください');
-  const allowed = cuts ? ['竜巻アタック', '掌打'] : MOVES;
+  if (!['full', 'short', 'none'].includes(fx)) throw Error('未対応の --fx ' + fx);
+  if (count && fx === 'none') throw Error('演出なしでは舞台の描画量は測れません');
+  const allowed = !HAM && cuts ? ['竜巻アタック', '掌打'] : MOVES;
   const moves = tech === undefined ? allowed : tech.split(',').map(s => s.trim().normalize('NFC'));
   if (new Set(moves).size !== moves.length || moves.some(n => !allowed.includes(n)))
     throw Error('--tech は次の元の技名から重複なしで指定してください。' + allowed.join(','));
   const [width, height] = size.split('x').map(Number);
   const targets = moves.flatMap(name => ['bad', 'good'].map(judge => ({
-    name, judge, width, height, dir: path.join(path.resolve(out) + '-' + judge + '-' + size, '10-' + name)
+    episode: HAM ? 1 : 10, name, judge, width, height, fx, dir: path.join(path.resolve(out) + '-' + judge + '-' + size, (HAM ? '1-' : '10-') + name)
   })));
   for (const { dir } of targets) {
     if (fs.existsSync(dir)) throw Error('撮影先がすでにあります。別の --out を指定してください。' + dir);
   }
-  return { targets, cuts, count, viewport: { width, height } };
+  return { targets, cuts, count, fx, viewport: { width, height } };
 }
 
 // サーバーは立ち上げず、仮の localhost の静的ファイルだけを手元から返す。
@@ -93,7 +98,6 @@ async function setup(page, count) {
     window.showScene = node => ReactDOM.flushSync(() => root.render(node));
     const start = BEAT_QUEST_FX_STAGE.start;
     BEAT_QUEST_FX_STAGE.start = o => (window.shotStage = start(o));
-    BEAT_QUEST_FX_LEN.pick = () => 'full';
     Audio_.fgPlaySeFile = () => Promise.resolve({ stop() {} });
     if (count) {
       const gl = WebGLRenderingContext.prototype;
@@ -108,20 +112,23 @@ async function setup(page, count) {
   await page.clock.install();
 }
 
-// ブラウザ内で実行。物語10話のボスと検査用の隊から実際のターンの結果を得る。
-async function prepare({ name, judge, width, height }) {
+// ブラウザ内で実行。物語のボスと検査用の隊から実際のターンの結果を得る。
+async function prepare({ episode, name, judge, width, height, fx }) {
   const party = { members: ['Mocchi', 'Tiger', 'Suezo'].map(sp => ({ sp, exp: 900 })) };
-  const foes = beatQuestRunPlan({ party, boss: beatQuestStoryBossOf(10), seed: 11 });
+  const foes = beatQuestRunPlan({ party, boss: beatQuestStoryBossOf(episode), seed: 11 });
   const boss = foes.at(-1);
   const list = beatQuestStoryFoeOriginals(boss.id, boss.sp, 'boss')
     || BEAT_QUEST_FOE_LOOK_TECHS[BEAT_QUEST_LOOK_TECH_OF[boss.look] || boss.look] || beatQuestTechsOf(boss.sp);
   const move = list.find(m => m.name === name);
   if (!move) throw Error('元の技がありません。' + name);
   const id = move.chartId || move.id;
-  // 大でこぴんだけは現行の第1章の6技の外で指定する。
-  const b = beatQuestTurnStart({ party, boss, tier: 2, equip: null, progression: true,
-    ...(name === '大でこぴん' ? {} : { ch: 1 }) });
-  b.run = { step: foes.length - 1, foes, exp: 0, bossDealt: 0, ended: false, gained: 0, seed: 11, story: 10, ch: 1 };
+  // 物語の現行セットを優先。未採用の技だけ元の名前のまま別枠で試す。
+  const turnOptions = { party, boss, tier: 2, equip: null, progression: true };
+  const story = beatQuestTurnStart({ ...turnOptions, ch: 1 });
+  if (!story.foe.set) throw Error('第1章の技の組がありません');
+  const chapter = Object.hasOwn(story.foe.set.rows, id);
+  const b = chapter ? story : beatQuestTurnStart(turnOptions);
+  b.run = { step: foes.length - 1, foes, exp: 0, bossDealt: 0, ended: false, gained: 0, seed: 11, story: episode, ch: 1 };
   b.foe = { ...b.foe, techs: [id],
     ...(b.foe.set?.rows[id] ? { set: { ...b.foe.set, n: [id], best: [] } } : {}) };
   b.queue = [...b.queue].sort((p, q) => (q.who === 'foe') - (p.who === 'foe') || (p.i || 0) - (q.i || 0));
@@ -131,20 +138,49 @@ async function prepare({ name, judge, width, height }) {
   const turn = window.shotTurn = beatQuestTurnApply(b, perf, null, null);
   const last = turn.log.at(-1);
   window.shotStage = null;
+  BEAT_QUEST_FX_LEN.pick = () => fx;
+  const meta = { chapter, fx, tech: last.tech, mv: last.mv || last.tech, guard: beatQuestFoeGuardLv(last) };
+  if (fx === 'none') return { ...meta, lack: [] };
   BEAT_QUEST_BOUT.open(turn, width, height);
   for (let i = 0; BEAT_QUEST_BOUT.state(turn) === 'wait' && i < 1200; i++)
     await new Promise(resolve => setTimeout(resolve, 25));
   const lack = BEAT_QUEST_BOUT.lack;
   if (BEAT_QUEST_BOUT.state(turn) !== 'ready' || lack.length) throw Error('舞台の準備失敗 ' + JSON.stringify(lack));
-  return { tech: last.tech, mv: last.mv || last.tech, guard: beatQuestFoeGuardLv(last), lack };
+  return { ...meta, lack };
+}
+
+function moments(name, { hit, end }) {
+  if (!HAM) return [name === '竜巻アタック' ? -680 : -640, -120, -60, -56, 110, 520]
+    .map(dt => Math.max(0, Math.min(end - 5, hit + dt)));
+  // 6、7枚目は追い打ちや着地。短縮時は最後までに収まる2点を取る。
+  const span = end - hit;
+  const offsets = span < 800 ? [190, 350] : {
+    '丘越えワン・ツー': [286, 426],
+    '横綱回し蹴り': [415, 685],
+    '横綱バックナックル': [370, 748],
+    '地下のおなら': [216, 520],
+    '腹鼓大砲屁': [193, 520],
+    'どすこい瞬撃': [507, 1044],
+    'ドラゴンキック': [914, 1050]
+  }[name] || [300, 520];
+  return [-0.75 * hit, -0.38 * hit, -0.11 * hit, 0, 80, ...offsets, span * 0.84]
+    .map(t => Math.round(hit + t));
 }
 
 async function shoot(page, cdp, target, { warmup, count, cuts }) {
-  const { name, judge, dir } = target;
+  const { name, judge, dir, fx } = target;
   const meta = await page.evaluate(prepare, target);
   if (meta.mv !== name || meta.guard !== (judge === 'good' ? 2 : 0)) throw Error('技か守りが違います。' + JSON.stringify(meta));
   await page.clock.pauseAt(new Date(await page.evaluate(() => Date.now() + 5000)));
-  const stage = await page.evaluate(count => {
+  const stage = await page.evaluate(({ count, fx }) => {
+    if (fx === 'none') {
+      window.showScene(React.createElement(BeatQuestPlainHit, { b: window.shotTurn, onDone() {} }));
+      const note = document.querySelector('#sample [data-bq-plain="foe"]');
+      if (!note || !note.innerText.includes(window.shotTurn.log.at(-1).tech) || window.shotStage)
+        throw Error('演出なしの結果表示を確認できません');
+      window.shotAnimations = document.querySelector('#sample').getAnimations({ subtree: true });
+      return { hit: 0, end: BEAT_QUEST_PLAIN_MS, se: [], bout: false };
+    }
     if (count) window.shotOps = [];
     window.showScene(React.createElement(BeatQuestScene, { b: window.shotTurn, onDone() {} }));
     const run = window.shotStage;
@@ -152,9 +188,10 @@ async function shoot(page, cdp, target, { warmup, count, cuts }) {
       throw Error('舞台が開始できません');
     window.shotAnimations = document.querySelector('#sample').getAnimations({ subtree: true });
     return { hit: run.hit, end: run.end, se: run.se.list, bout: true };
-  }, count);
-  const times = warmup ? [1000, 1800]
-    : cuts ? [name === '竜巻アタック' ? -680 : -640, -120, -60, -56, 110, 520].map(dt => stage.hit + dt)
+  }, { count, fx });
+  const times = fx === 'none' ? [200]
+    : warmup ? [Math.round(stage.hit / 2), stage.hit]
+    : cuts ? moments(name, stage)
     : count ? Array.from({ length: 31 }, (_, i) => Math.round((stage.end - 5) * i / 30))
     : Array.from({ length: Math.floor(stage.end * 30 / 1000) }, (_, i) => Math.round(i * 1000 / 30));
   if (!warmup) fs.mkdirSync(dir, { recursive: true });
@@ -194,7 +231,7 @@ async function shoot(page, cdp, target, { warmup, count, cuts }) {
 }
 
 async function main() {
-  const { targets, viewport, cuts, count } = options();
+  const { targets, viewport, cuts, count, fx } = options();
   const browser = await chromium.launch({
     executablePath: process.env.CHROMIUM_PATH || undefined,
     args: ['--disable-background-networking', '--use-angle=swiftshader', '--enable-unsafe-swiftshader']
@@ -208,7 +245,7 @@ async function main() {
     page.on('pageerror', error => errors.push(error.message));
     await setup(page, count);
     // 初回の白いコマを避ける。練習の2枚はファイルにも本数にも含めない。
-    if (!count) await shoot(page, cdp, { name: 'でこぴん', judge: 'bad', ...viewport }, { warmup: true, count });
+    if (!count && fx !== 'none') await shoot(page, cdp, { ...targets[0], name: HAM ? MOVES[0] : 'でこぴん', judge: 'bad' }, { warmup: true, count });
     for (const target of targets) {
       await shoot(page, cdp, target, { count, cuts });
       if (errors.length) throw Error(errors.join('\n'));

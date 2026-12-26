@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""ペザンテの7技×守り2通りを、舞台の指定した効果音とともに1本にまとめる。"""
+"""ペザンテの7技、または大きなハムの11技の守り2通りを、舞台の指定した効果音とともに1本にまとめる。"""
 
 import argparse
 import json
@@ -11,11 +11,14 @@ import tempfile
 GAME = Path(__file__).resolve().parents[4] / 'monster-hero'
 AUDIO = (GAME / 'audio').resolve()
 MOVES = ('でこぴん', '大ビンタ', 'ハエたたき', '竜巻アタック', 'ぐるぐるアタック', '掌打', '大でこぴん')
+HAM_MOVES = ('丘越えワン・ツー', '大耳後ろ蹴り', '大耳バックナックル', '横綱回し蹴り', '横綱バックナックル', '飛び蹴り', '地下のおなら', '腹鼓大砲屁', '丘越え飛び蹴り', 'どすこい瞬撃', 'ドラゴンキック')
 FPS = 30
 
 
-def inspect_shot(directory, name, guard):
+def inspect_shot(directory, name, guard, ham=False):
     info = json.loads((directory / 'info.json').read_text(encoding='utf-8'))
+    if ham and (info['chapter'] != (name in HAM_MOVES[:5]) or info['fx'] != 'full'):
+        raise ValueError(f'技の組か演出の長さが不正です。{directory}')
     if (info['mv'] != name or info['guard'] != guard or info['lack']
             or not info['bout'] or not 0 < info['hit'] < info['end']):
         raise ValueError(f'技、守り、舞台のいずれかが不正です。{directory}')
@@ -98,16 +101,18 @@ def main():
     parser.add_argument('prefix', type=Path, help='capture.cjs の --out に渡した値')
     parser.add_argument('output', type=Path, help='書き出す新しい mp4 ファイル')
     parser.add_argument('--size', choices=('844x390', '390x844', '320x693'), default='844x390')
+    parser.add_argument('--ham', action='store_true', help='大きなハムの残り11技を連結する')
     args = parser.parse_args()
     output = args.output.absolute()
     if output.suffix.lower() != '.mp4' or output.exists() or output.is_symlink():
         parser.error('書き出し先には既存のファイルと重ならない .mp4 を指定してください。')
 
     shots = []
-    for name in MOVES:
+    episode = 1 if args.ham else 10
+    for name in (HAM_MOVES if args.ham else MOVES):
         for judge, guard in [('bad', 0), ('good', 2)]:
-            directory = Path(f'{args.prefix.absolute()}-{judge}-{args.size}') / f'10-{name}'
-            shots.append((directory, inspect_shot(directory, name, guard)))
+            directory = Path(f'{args.prefix.absolute()}-{judge}-{args.size}') / f'{episode}-{name}'
+            shots.append((directory, inspect_shot(directory, name, guard, args.ham)))
     total = sum(info['frames'] for _, info in shots)
     output.parent.mkdir(parents=True, exist_ok=True)
     # 入力の写真をそのまま残す。連結用の一覧には一時フォルダ内の連番だけを書く。
@@ -122,7 +127,7 @@ def main():
             print(info['tech'], info['guard'], info['frames'], flush=True)
         order = folder / 'order.txt'
         order.write_text(''.join(entries), encoding='ascii')
-        movie = folder / 'pesante.mp4'
+        movie = folder / 'sample.mp4'
         run('-f', 'concat', '-safe', '1', '-i', order, '-c:v', 'copy',
             '-c:a', 'aac', '-b:a', '160k', '-movflags', '+faststart', movie)
         verify(movie, args.size, total)
