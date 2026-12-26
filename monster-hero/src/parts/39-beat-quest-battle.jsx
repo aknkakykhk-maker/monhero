@@ -2703,6 +2703,8 @@ const BEAT_QUEST_POLISH_CSS = `
 .bqv-camp .bqp-main .bqv-tech.rest:nth-child(odd){grid-column:1/-1;flex-direction:row;display:flex;align-items:center;justify-content:space-between;min-height:44px;padding:4px 14px}
 .bqv-camp .bqp-main .bqv-tech b{font-size:16px}
 .bqv-camp .bqv-tech:has(>.bqp-cnt){position:relative;overflow:visible;padding-top:10px}.bqv-camp .bqp-main .bqv-tech:has(>.arm){padding-block:6px}.bqv-camp .bqv-tech small.arm{display:block;font-size:11px;line-height:1.2;color:#e8cf9d;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.bqv-camp .bqp-main .bqv-techs:has(.bqp-cnt){padding-top:11px}.bqp-cnt{position:absolute;right:6px;top:-9px;padding:0 6px;border-radius:3px;background:#b3261e;color:#fff;font-size:11px;font-weight:900;line-height:16px;white-space:nowrap;font-variant-numeric:tabular-nums}
+/* 低い横: 技の札が2列で狭い。長い印(アビリティ +44〜52%)が隣の札に重ならないように詰める */
+@media(max-height:360px) and (orientation:landscape){.bqp-cnt[data-beat-quest-perk-boost]{right:1px;padding:0 3px;font-size:10px;letter-spacing:-.6px}}
 .bqp-nums{display:flex;align-items:baseline;gap:9px;font-size:11px;font-weight:700;color:#f2e5c9}
 .bqp-nums strong{margin-left:3px;font-size:16px;font-weight:900;color:#ffe2a8;font-variant-numeric:tabular-nums}
 .bqv-camp .bqp-main .bqv-tech[aria-pressed="true"]{box-shadow:0 0 0 2px #fde047;transform:translateY(-1px)}
