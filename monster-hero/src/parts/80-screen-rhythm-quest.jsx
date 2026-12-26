@@ -269,12 +269,13 @@ const beatQuestStoryNormalize = (raw) => {
 const beatQuestStoryWith = (p, field, no) => beatQuestStoryNormalize({ ...p, [field]: [...p[field], no] });
 // ゲームを2つ開いていても、読んでから書き終わるまでを1つずつ進める(ブラウザの鍵)。鍵の無い古い端末では、書く直前の見比べだけで守る
 //   もう1つの窓が鍵を持ったまま眠っている時は、待ち続けずにやめる(呼ぶ側は「書けなかった」「読めなかった」にする)
+//   鍵を取っても、前の窓の書き込みが届くのは少し遅れる。25-storage.jsx の mhTurnRun で、届いたのを確かめてから読む(待つのは最長2秒・IndexedDB の無い端末では待たない)
 const BEAT_QUEST_LOCK_WAIT_MS = 5000;
 const beatQuestAlone = (fn) => {
   const locks = typeof navigator !== 'undefined' && navigator ? navigator.locks : null;
   if (!locks || typeof locks.request !== 'function' || typeof AbortController !== 'function') return fn();
   const stop = new AbortController(), timer = setTimeout(() => stop.abort(), BEAT_QUEST_LOCK_WAIT_MS);
-  return locks.request('beat-quest-save', { signal: stop.signal }, () => { clearTimeout(timer); return fn(); }).finally(() => clearTimeout(timer));
+  return locks.request('beat-quest-save', { signal: stop.signal }, () => { clearTimeout(timer); return typeof mhTurnRun === 'function' && typeof window !== 'undefined' && window.indexedDB && !isStorageWriteBlocked() ? mhTurnRun('beat-quest-save', fn) : fn(); }).finally(() => clearTimeout(timer));
 };
 // ── 保存の窓口(読み書きは1本の列に並べる) ──
 // 保存済みの値だけを読む。共通の storeGet は読み取り失敗時にメモリの前回値を返すため、
@@ -549,8 +550,9 @@ const beatQuestTurnBegin = (tier, ch = 1) => BEAT_QUEST_STORE.update((s) => {
 // 「ためる」(技を使わずガッツを戻す。譜面は無い)。技と同じく、決着(精算・遠征の終わり・物語・ランキング)の道を通す
 //   (ボス戦の最後の番が「ためる」でも遠征が終わる・r1212-002 点検係の指摘)
 // 1手を保存できず、戦いが前の番のままの時に、戦いの画面へ知らせる(39-beat-quest-battle.jsx)。key … 知らせる番・on … 画面の描き直し
-const BEAT_QUEST_TURN_LOST = { key: '', on: null };
-const beatQuestTurnNote = (lost) => { const b = BEAT_QUEST_STORE.get().battle; BEAT_QUEST_TURN_LOST.key = lost && b && !b.over && typeof beatQuestSceneKey === 'function' ? beatQuestSceneKey(b) : ''; if (typeof BEAT_QUEST_TURN_LOST.on === 'function') BEAT_QUEST_TURN_LOST.on(); };
+//   again … その番の成績を持ったまま、もう一度保存する(演奏した番だけ。同じ番にしか当たらないので、2回は入らない)
+const BEAT_QUEST_TURN_LOST = { key: '', on: null, again: null };
+const beatQuestTurnNote = (lost, again = null) => { BEAT_QUEST_TURN_LOST.again = lost ? again : null; const b = BEAT_QUEST_STORE.get().battle; BEAT_QUEST_TURN_LOST.key = lost && b && !b.over && typeof beatQuestSceneKey === 'function' ? beatQuestSceneKey(b) : ''; if (typeof BEAT_QUEST_TURN_LOST.on === 'function') BEAT_QUEST_TURN_LOST.on(); };
 const beatQuestTurnRest = async () => {
   let acted = false, skip = false; // skip … この番ではもう打てない(二度押しなど)。知らせない
   const ok = await BEAT_QUEST_STORE.update((s) => {
@@ -814,7 +816,7 @@ const beatQuestTurnDone = async (result, quest) => {
     const res = beatQuestTurnResolve(s, beatQuestRunSettle(nb));
     return wm && wm.weapons !== s.weapons ? { ...res, weapons: wm.weapons, ...(wm.ups.length ? { wup: { n: ((s.wup && s.wup.n) || 0) + 1, ups: wm.ups } } : {}) } : res;
   });
-  beatQuestTurnNote(!skip && !ok);
+  const lost = !skip && !ok; beatQuestTurnNote(lost, lost && quest.turnKey ? () => beatQuestTurnDone(result, quest) : null);
   beatQuestTurnAfter();
 };
 // 1手を打ったあとの決着(技・ためるの共通)。遠征が終わっていなければ戦いの状態だけ、終わったら経験値・今週の記録を返す
@@ -1311,6 +1313,7 @@ const beatQuestStoryBegin = async (no, tier, skip = false, previous = null, repl
       if (s.battle !== previous || !previous.over || !previous.run?.ended || previous.run.story !== no) return null;
       if (beatQuestStoryEndingFirst(previous) || (previous.run.drop?.length && !previous.run.dropTaken)) return null;
     } else if (direct && s.battle) return null;
+    if (beatQuestStarterJoinFor(s.starter, no).length) return null; // この話までの仲間が入っていないまま、戦いを始めない
     const party = beatQuestFieldParty(s.party, s.starter), equip = beatQuestEquipOf(s, true);
     const seed = (Date.now() ^ Math.floor(Math.random() * 1e9)) >>> 0;
     const at = beatQuestStoryAt(no);
@@ -1327,7 +1330,8 @@ const beatQuestStoryBegin = async (no, tier, skip = false, previous = null, repl
     return { battle, last: null };
   });
   // 初回で負けた話は同じ物語の戦いから。クリア済みの話だけ山場から再戦する。
-  if (previous) return starter && !beatQuestStarterJoinFor(starter, no).length ? go(beatQuestStoryCanSkip(p, no, starter)) : false;
+  //   仲間の加入が残っていない記録なら、先に加入を保存してから
+  if (previous) { const due = starter ? beatQuestStarterJoinFor(starter, no) : []; return starter && (!due.length || await beatQuestStarterJoinSave(due).catch(() => false)) ? go(beatQuestStoryCanSkip(p, no, BEAT_QUEST_STORE.get().starter)) : false; }
   if (skip) return beatQuestStoryCanSkip(p, no, starter) ? go(true) : false;
   const started = () => { void beatQuestStoryMark('started', no).catch(() => null).then(() => go(false)); };
   // 第1話で相棒を選んでいなければ(mh_beat_quest_starter_v2 が無い)、始まりの途中で選ぶ(最初の相棒 12/14)。

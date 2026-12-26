@@ -33,12 +33,12 @@ const beatQuestLapGo = () => BEAT_QUEST_STORE.update((s) => {
 });
 // オートで1手。techId … 自分で選んだ技(無ければ自動)
 const beatQuestAutoDo = async (techId = '') => {
-  let acted = false;
-  await BEAT_QUEST_STORE.update((s) => {
-    if (!s.battle || s.battle.over || !s.battle.run || !s.battle.run.lap || !beatQuestTurnNow(s.battle)) return null;
-    acted = true; return beatQuestTurnResolve(s, beatQuestRunSettle(beatQuestTripAuto(beatQuestAutoTurn(s.battle, techId))));
+  let skip = false;
+  const ok = await BEAT_QUEST_STORE.update((s) => {
+    if (!s.battle || s.battle.over || !s.battle.run || !s.battle.run.lap || !beatQuestTurnNow(s.battle)) { skip = true; return null; }
+    return beatQuestTurnResolve(s, beatQuestRunSettle(beatQuestTripAuto(beatQuestAutoTurn(s.battle, techId))));
   });
-  if (acted) beatQuestTurnAfter(); return acted;
+  beatQuestTurnNote(!skip && !ok); if (ok) beatQuestTurnAfter(); return ok; // 保存できた時だけ「打てた」と答える(ずっとオートはここで止まる)
 };
 const beatQuestUid = () => `a${Date.now().toString(36)}${Math.floor(Math.random() * 1e6).toString(36)}`;
 const beatQuestCraftGo = async (form, rarity) => {
