@@ -1469,14 +1469,13 @@ const ASSISTANT_UNLOCK_NOTICES = [
     expression: 'excited',
     when: (ctx) => Number(ctx && ctx.newProfileFrameCount) > 0,
     title: '新しい飾り枠をもらったよ',
-    // 遷移先は書かない。この案内はプロフィール画面に出るので、
-    // 「フレーム：〜」のボタンはもう目の前にある
+    // 遷移先は書かない。この案内はプロフィール画面に出る(フレームは「見た目」の扉の先)
     pages: (ctx) => {
       const names = (ctx && Array.isArray(ctx.newProfileFrameNames)) ? ctx.newProfileFrameNames.filter(Boolean) : [];
       const who = (ctx && ctx.newProfileFrameAssistantName) || 'あたし';
       return [
         `{name}、ありがとう！ ${who}との仲良し度が上がったから、新しい飾り枠が届いたよ♪`,
-        names.length ? `もらったのは「${names.join('」「')}」。プロフィールの「フレーム：〜」から選べるよ。` : 'プロフィールの「フレーム：〜」から選べるよ。',
+        names.length ? `もらったのは「${names.join('」「')}」。プロフィールの「見た目」の「フレーム」から選べるよ。` : 'プロフィールの「見た目」の「フレーム」から選べるよ。',
         'ブリーダーアイコンの外側に重なる飾りだから、アイコンはそのままなんだ。全国ランキングにも出るよ！',
         'まだ鍵が付いているものは、その助手との仲良し度を上げるともらえるよ。押すと、あとどれくらいか見られるんだ。',
       ];
