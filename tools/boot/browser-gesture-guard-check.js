@@ -106,7 +106,7 @@ const seed=()=>{ if (sessionStorage.getItem('s')) return; sessionStorage.setItem
         await page.waitForTimeout(1800);
         const opened=await page.evaluate(s=>!!document.querySelector(s),sel);
         if(sel==='.msx'){
-          // モンサクの「HOMEへ戻る」が見えて、手前で押せる状態になっていることも確認。
+          // モンサクの「ホームへ戻る」が見えて、手前で押せる状態になっていることも確認。
           await page.locator('.msx[data-msx-view="home"] .v-hd [data-mh-back]').click({trial:true,timeout:10000});
         }
         await page.goBack().catch(()=>{});

@@ -169,7 +169,7 @@ const LINES_PER_SIZE = 6;
           tapBad.push(`${probe.side}「${probe.text.slice(0, 12)}」→ ${after.home ? 'セリフが変わらない' : 'HOMEから別の画面へ移った'}`);
           if (!after.home) {   // 開いてしまった画面からHOMEへ戻す
             if (SHOT) await page.screenshot({ path: `${SHOT}/opened-${w}x${h}.png` });
-            await page.locator('button[aria-label="戻る"], button[aria-label="HOMEへ戻る"], button:has-text("もどる"), button:has-text("戻る"), button:has-text("HOME")').filter({ visible: true }).first().click({ timeout: 5000 }).catch(() => {});
+            await page.locator('button[aria-label="戻る"], button[aria-label="ホームへ戻る"], button:has-text("もどる"), button:has-text("戻る"), button:has-text("HOME")').filter({ visible: true }).first().click({ timeout: 5000 }).catch(() => {});
             await page.locator('[data-home-raid-say]').waitFor({ timeout: 10000 }).catch(() => {});
           }
         }

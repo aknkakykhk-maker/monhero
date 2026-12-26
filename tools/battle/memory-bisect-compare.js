@@ -129,7 +129,7 @@ const runOnce = async (playwright, rev) => {
     for (let i = 0; i < 20 && !(await atHome()); i++) {
       const res = page.locator('[data-raid-jack-result] button').filter({ hasText: /戻る|HOME|閉じる/ }).first();
       if (await res.isVisible().catch(() => false)) { await res.dispatchEvent('click').catch(() => {}); await page.waitForTimeout(900); continue; }
-      if (!(await clickText('^(HOME|ホーム|ホームへ|HOMEへ戻る|ホームに戻る)$'))) {
+      if (!(await clickText('^(HOME|ホーム|ホームへ|ホームへ戻る|ホームに戻る)$'))) {
         if (!(await clickText('^(閉じる|とじる|OK|あとで)$')) && !(await clickText('^(← ?)?(戻る|もどる)$|^←$|^(モード選び|HOME|ホーム)へ戻る$'))) {
           // デバッグ画面などは左上の矢印だけ(字が無い)なので、画面の左上のボタンを押す
           await page.evaluate(() => { const b = [...document.querySelectorAll('button')].filter((x) => x.offsetParent && !x.disabled).map((x) => [x, x.getBoundingClientRect()]).filter(([, r]) => r.top < 120 && r.left < 120 && r.width > 0).sort((a, c) => a[1].top - c[1].top)[0]; if (b) b[0].click(); }).catch(() => {});

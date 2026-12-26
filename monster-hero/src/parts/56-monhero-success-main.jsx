@@ -540,7 +540,7 @@ function MonheroSuccessScreen({ onClose, onFarm = null, callNameOf, bondLvOf, de
   // タイトル(2026-11-16 UI改修): 入口を押したら、まずロゴと背景のあるタイトルを見せ、その同じ画面で育成データを読み込む。
   //   準備中も「閉じる」で閉じられ、失敗したらその場で「もう一度読み込む」ができる
   if (view === 'loading' || view === 'fail') content = (<>
-    <MsxHd back="HOMEへ戻る" onBack={onClose}/>
+    <MsxHd back="ホームへ戻る" onBack={onClose}/>
     <div className="v-body v-hm">
       <div className="v-scene hm">
         <img className="bg" src={msxSceneBg(1).bg} alt=""/><div className="sh"/>
@@ -705,7 +705,7 @@ function MsxHomeBefore({ data, run, debug, onClose, onContinue, onNew, setMeta, 
     <>
       {dex && typeof MsxDex === 'function' ? <MsxDex aid={s ? s.aid : 'mua'} nick={run ? run.nick : ''} onClose={() => setDex(false)}/> : null}
       {/* モンサクの最初の画面の名前は「モンサクルーム」(ゲーム全体の HOME と言い分ける。r1119-049 窓-33) */}
-      <MsxHd back="HOMEへ戻る" onBack={onClose} sub="モンサクルーム"/>
+      <MsxHd back="ホームへ戻る" onBack={onClose} sub="モンサクルーム"/>
       <div className="v-body v-hm">
         <div className="v-scene hm">
           <img className="bg" src={msxSceneBg(s ? s.turn : 1).bg} alt=""/><div className="sh"/>
@@ -761,7 +761,7 @@ function MsxHomeRefresh({ data, run, debug, onClose, onContinue, onNew, setMeta,
       {dex && typeof MsxDex === 'function' ? <MsxDex aid={s ? s.aid : 'mua'} nick={run ? run.nick : ''} onClose={() => setDex(false)}/> : null}
       {/* モンサクの最初の画面の名前は「モンサクルーム」(ゲーム全体の HOME と言い分ける。r1119-049 窓-33) */}
       <style>{MSX_REFRESH_HOME_CSS}</style>
-      <MsxHd back="HOMEへ戻る" onBack={onClose} title="モンサクルーム"/>
+      <MsxHd back="ホームへ戻る" onBack={onClose} title="モンサクルーム"/>
       <div className="v-body v-hm v-hm-refresh" data-msx-refresh-entry>
         <div className="v-hm-refresh-logo">
           <div className="v-hm-logo"><img src={MSX_LOGO_ART} alt="モンヒロサクセス"/>{typeof MsxBetaMark === 'function' ? <MsxBetaMark/> : null}</div>

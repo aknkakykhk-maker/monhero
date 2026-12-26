@@ -275,7 +275,7 @@ async function openSession({ playwright, pageUrl, port, out, rand, persona, repo
       // 窓の閉じるボタンは「更新履歴を閉じる」「×」のように名前がまちまち
       const close = (await s.listButtons()).find((b) => b.overlay && /閉じる|とじる|^×$|^✕$/.test(b.label));
       if (close) { await s.tap(close, 'HOME へ戻る(窓を閉じる)'); continue; }
-      if (!(await s.tapLabel(/^(戻る|もどる|HOMEへ|ホームへ|HOME|←|トップへ戻る)$/, 900))) break;
+      if (!(await s.tapLabel(/^(戻る|もどる|ホームへ戻る|ホームへ|HOME|←|トップへ戻る)$/, 900))) break;
     }
     if (await atHome()) return true;
     await s.boot().catch(async (e) => { await s.addIssue('進めない', `HOMEへ戻れない: ${e.message}`); });

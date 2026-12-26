@@ -32,7 +32,7 @@ const check = (name, ok, detail = '') => { console.log(`  ${ok ? 'OK' : 'NG'}  $
   check('11本の音が、起動のあとで先に広がっている', await page.evaluate(() => Audio_.uiSeState().ready) === 11, JSON.stringify(await page.evaluate(() => Audio_.uiSeState())));
 
   const CASES = [
-    ['<button>閉じる</button>', 'back'], ['<div role="dialog"><button>閉じる</button></div>', 'close'], ['<div aria-modal="true"><button aria-label="閉じる">✕</button></div>', 'close'], ['<button>← 戻る</button>', 'back'], ['<button>HOMEへ戻る</button>', 'back'], ['<button>キャンセル</button>', 'back'],
+    ['<button>閉じる</button>', 'back'], ['<div role="dialog"><button>閉じる</button></div>', 'close'], ['<div aria-modal="true"><button aria-label="閉じる">✕</button></div>', 'close'], ['<button>← 戻る</button>', 'back'], ['<button>ホームへ戻る</button>', 'back'], ['<button>キャンセル</button>', 'back'],
     ['<button role="tab" aria-selected="false">素材</button>', 'tab'], ['<button aria-pressed="false">炎</button>', 'tab'], ['<button aria-pressed="false">自動 OFF</button>', 'on'], ['<button aria-pressed="true">自動 ON</button>', 'off'],
     ['<button role="switch" aria-checked="false">音</button>', 'on'], ['<button role="switch" aria-checked="true">音</button>', 'off'], ['<button aria-disabled="true">使う</button>', 'error'], ['<button disabled>使う</button>', 'error'],
     ['<button>決定</button>', 'decide'], ['<button>合体する</button>', 'decide'], ['<button>受け取る</button>', 'decide'], ['<button>交換する</button>', 'buy'], ['<button>購入する</button>', 'buy'], ['<button>バトル開始</button>', 'go'], ['<button>挑戦する</button>', 'go'],

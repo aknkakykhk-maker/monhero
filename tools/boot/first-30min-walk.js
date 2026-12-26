@@ -288,7 +288,7 @@ async function walk(browser, base, orient) {
     for (let i = 0; i < 5; i++) {
       const s = await state();
       if (s.home && !s.dialogs.length) return true;
-      if (!(await tap(/^(←|戻る|もどる|HOME|ホーム|ホームへ|HOMEへ戻る|閉じる|とじる|×|✕)/, { count: false }))) break;
+      if (!(await tap(/^(←|戻る|もどる|HOME|ホーム|ホームへ|ホームへ戻る|閉じる|とじる|×|✕)/, { count: false }))) break;
       await wait(500);
     }
     // 戻れなければ開き直す(保存はそのまま)
