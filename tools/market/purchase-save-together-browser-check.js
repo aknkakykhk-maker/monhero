@@ -6,6 +6,7 @@
 //   ① 成立したとき … 値段ぶんだけ減り、その品だけが増える
 //   ② 成立しなかったとき … 保存も画面の数も前のまま。変わっていない事が画面の文で分かる
 //   ③ 続けて2回呼んでも1回ぶん
+//   ④ 寄付が成立したあとの処理だけ止まったとき、「変わっていません」と出さず、画面の数は寄付の後の数になる
 // 道具・ギフト・合体などは wallet-screens-browser-check.js、まとめて保存する関数そのものは masu/save-transaction-check.js
 require('../shared-serve'); // :8899 が無ければ立てる
 const { passTitle, waitTitle } = require('../boot/pass-boot');
@@ -37,7 +38,7 @@ const KINDS = [
       const put = (k, v) => localStorage.setItem(k, JSON.stringify(v));
       for (const k of ['mh_intro_done', 'mh_onboarded', 'mh_tutorial_seen_v1', 'mh_battle_tutorial_seen_v1', 'mh_battle_tutorial_guide_shown_v1', 'mh_assistant_unlock_seen_v1', 'mh_update_notice_seen_v1', 'mh_rhythm_tutorial_seen_v1', 'mh_kiki_intro_seen_v1', 'mh_momosuke_intro_seen_v1', 'mh_inherited_unique_level_compensation_v1', 'mh_masu_level_cap_migrated_v1', 'mh_masu_level_cap_compensation_notice_seen_v1']) put(k, true);
       put('mh_breeder_name', 'テスト'); put('mh_breeder_icon', '🐣'); put('mh_assistant_selected_v1', 'mua'); put('mh_gold', 5000000); put('mh_breeder_points', 50); put('mh_owned_items', { rainbow_psyche: 10 }); put('mh_masu_mons', mons);
-    }, [masu('のこる', 'Mocchi', 5000), masu('送る', 'Suezo', 1755)]);
+    }, [masu('のこる', 'Mocchi', 5000), masu('送る', 'Suezo', 1755), masu('あとで送る', 'Golem', 1755)]);
     await context.addInitScript(quietBootSeed());
     const page = await context.newPage(); page.on('pageerror', (e) => errors.push(e.message));
     await page.goto(URL, { waitUntil: 'load', timeout: 60000 });
@@ -80,7 +81,14 @@ const KINDS = [
     }
     const gold = await store('mh_gold'), gain = await app("donationDiamondValue(cappedBondXp(getMasuMon('送る')))"), psyche = await app("donationPsycheValue(getMasuMon('送る'))");
     await donate(); await page.waitForTimeout(300);
-    check('①③ 寄付: 続けて2回でも1体ぶん', (await store('mh_masu_mons')).length === 1 && (await store('mh_gold')) === gold + gain && (await store('mh_owned_items')).rainbow_psyche === 10 + psyche, `+${gain}ダイヤ・プシュケー+${psyche}`);
+    check('①③ 寄付: 続けて2回でも1体ぶん', (await store('mh_masu_mons')).length === 2 && (await store('mh_gold')) === gold + gain && (await store('mh_owned_items')).rainbow_psyche === 10 + psyche, `+${gain}ダイヤ・プシュケー+${psyche}`);
+    // ④ 保存の後に通る編成の組み直しを、わざと止める
+    await page.waitForFunction(() => window.__APP('donationResult'), null, { timeout: 8000 });
+    await app("(setDonationResult(null),setGameState('MASU_DONATION'),setDonationSelectedIds(['あとで送る']))"); await page.waitForTimeout(500);
+    const gold2 = await store('mh_gold');
+    await app('(monsterPartySets.rosters=null)'); await donate(); await page.waitForTimeout(300);
+    const gold3 = await store('mh_gold'), word = await app('donationError');
+    check('④ 寄付: 成立したあとの処理だけ止まったら、済んだ事が分かる文と、後の数が出る', gold3 > gold2 && (await shown('mh_gold')) === gold3 && (await shown('mh_masu_mons')).length === 1 && /寄付は済んでいます/.test(word) && !/変わっていません/.test(word), word);
   } catch (e) { check('最後まで進める', false, String(e.message).slice(0, 300)); }
   check('画面のエラーが無い', errors.length === 0, errors.slice(0, 2).join(' / '));
   await browser.close();
