@@ -1,0 +1,2 @@
+S=/tmp/claude-0/s/028403192573/scratchpad; cd $S/open; export NODE_PATH=$(npm root -g) NODE_OPTIONS="--use-openssl-ca --max-old-space-size=8192 --require=$S/pre.cjs"
+f=$1; b=$(basename $f .js); s=$(date +%s); timeout 900 node "$@" > $S/r/$b.txt 2>&1; echo "$? $(( $(date +%s)-s ))s $b" >> $S/r/_res

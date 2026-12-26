@@ -1,0 +1,6 @@
+require('/home/user/monhero/tools/mode/lib/beat-quest-battle-page')(async ({ page, must, ev, fresh, until, gauge, has, coach, shot, W, H }) => {
+  await fresh(); await until('ally'); await gauge(); for(let i=0;i<60&&(await ev(()=>document.querySelectorAll('[data-beat-quest-ex-pick]').length))<3;i++){await coach();await page.waitForTimeout(150)}
+  for(const set of [[0,1],[0,2],[1,2],[0,1,2]]){await ev(()=>document.querySelector('[data-beat-quest-ex-cancel]')?.click());await page.waitForTimeout(300);for(const k of set){await ev(j=>document.querySelectorAll('[data-beat-quest-ex-pick]')[j].click(),k);await page.waitForTimeout(250)}
+   const l=await ev(()=>[...document.querySelectorAll('.bqx-p .one b')].map(b=>{const r=document.createRange(),t=[];const w=document.createTreeWalker(b,4);let y=null;while(w.nextNode()){const s=w.currentNode;for(let i=0;i<s.length;i++){r.setStart(s,i);r.setEnd(s,i+1);const q=r.getBoundingClientRect();if(!q.width)continue;if(y===null||Math.abs(q.top-y)>3){t.push('');y=q.top}t[t.length-1]+=s.data[i]}}return t.join('/')}));
+   must(l.length===set.length&&!l.some(x=>x.split('/').some((z,i,a)=>a.length>1&&z.length===1)),`${W}x${H} ${set.length}体: ${l.join(' ・ ')}`);if(set.join()==='1,2')await shot('ex')}
+});
