@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="ja">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>第20話　ただいまの続き｜ひれの結び目</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#10283c;color:#fff3cf;font:700 16px "Noto Serif CJK JP","Hiragino Mincho ProN",serif}
+main,canvas{position:fixed;inset:0;width:100%;height:100%;overflow:hidden}
+main{background:url(../../../../monster-hero/images/story-bg/bq2_bg_undersea_hall.jpg) center 67% / cover}
+header,aside,button{position:absolute;text-align:center}
+header{top:max(12px,env(safe-area-inset-top));left:max(16px,env(safe-area-inset-left));background:#343626 url(../../../../monster-hero/images/ui/beat-quest-battle/battle-header.png) center / cover;
+padding:8px 16px;border:1px solid #bf9c60;box-shadow:0 2px #342516;line-height:22px}
+header b{color:#ffdf83;margin-right:12px;font-size:13px}
+aside{top:47%;transform:translateY(-50%);left:max(5%,env(safe-area-inset-left));width:28%;max-width:310px;padding:22px 0 26px;
+background:url(../../../../monster-hero/images/ui/beat-quest-battle/battle-foe-note.png) center / 100% 100%;color:#38271d}
+small{font-size:13px;color:#6f421e}
+h1{font-size:20px;font-weight:900;margin:4px auto 8px}
+p{font:700 13px "Noto Sans CJK JP",sans-serif;margin:0}
+button{font:inherit;color:inherit;cursor:pointer;border:0;padding:0;touch-action:manipulation}
+#mode{left:max(5%,env(safe-area-inset-left));bottom:max(24px,env(safe-area-inset-bottom));width:28%;max-width:310px;height:50px;text-shadow:0 2px #151c20;
+background:transparent url(../../../../monster-hero/images/ui/beat-quest-battle/battle-btn-act.png) center / 100% 100%}
+#mode:active{transform:translateY(3px)}
+#target{border-radius:50%;background:none;transform:translate(-50%,-50%)}
+button:focus-visible{outline:3px solid #ffe78a}
+@media(max-aspect-ratio: 7/5){
+  header,aside,#mode{left:50%;transform:translateX(-50%);width:min(80%,310px)}
+  header{top:max(4%,env(safe-area-inset-top))}
+  aside{top:auto;bottom:max(13%,calc(env(safe-area-inset-bottom) + 64px));padding:14px 0 18px}
+  #mode{bottom:max(4%,env(safe-area-inset-bottom))}
+  #mode:active{transform:translate(-50%,3px)}
+}
+@media(max-height:360px){aside{padding:12px 0 16px}#mode{bottom:10px}header{top:8px}}
+</style>
+<main>
+<canvas aria-hidden="true"></canvas>
+<header><b>第20話</b>ただいまの続き</header>
+<aside aria-live="polite"><small>海原のバルカ</small><h1>読み込み中</h1><p></p></aside>
+<button id="mode" disabled>自分で狙う</button>
+<button id="target" aria-label="左ひれの下の結び目を狙う" hidden></button>
+</main>
+<script src="scene20.js"></script>
+</html>
