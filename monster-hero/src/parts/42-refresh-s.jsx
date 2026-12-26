@@ -73,11 +73,12 @@ ${RF_B} .rbt-row:is([aria-pressed=true],[aria-pressed=false]) .rbt-t.rbt-t>b{fon
 ${RF_B} .rbt-row[aria-pressed=true] .mhs-b-sub>small{color:#e4dcff}
 ${RF_B} [data-rhythm-song-toolbar]>input::placeholder{font-size:13px}
 ${RF_B} [data-rhythm-song-act]{margin-top:12px!important}
-${RF_B} [data-rhythm-song-act] .mhg-plate.thin{flex:0 0 74px;width:74px;padding:0;white-space:nowrap}
+/* 3つのボタンの高さと上下の端をそろえる(形は曲選びのまま) */${RF_B} [data-rhythm-song-act]>.mhg-plate:is(.thin,:not(.thin)):is(button){box-sizing:border-box;min-height:58px!important;margin:0!important}
+${RF_B} [data-rhythm-song-act] .mhg-plate.thin:is(button){padding:0;white-space:nowrap;font-size:11px!important}
 ${RF_B} [data-rhythm-song-act] [data-bgm-trial][data-on]::before{-webkit-mask:linear-gradient(#000,#000) center/72% 72% no-repeat!important;mask:linear-gradient(#000,#000) center/72% 72% no-repeat!important}
 ${RF_B} [data-rhythm-song-act] [data-bgm-default]::before{-webkit-mask-image:var(--rfm-again)!important;mask-image:var(--rfm-again)!important}
 ${RF_B} [data-rhythm-song-act] [data-bgm-decide]:disabled::before{content:none!important}
-@media(orientation:portrait) and (max-height:700px),(orientation:portrait) and (max-width:359px){${RF_B}{--j:76px}${RF_B} [data-rhythm-song-act]{margin-top:9px!important}${RF_B} [data-rhythm-song-act] .mhg-plate.thin{flex-basis:66px;width:66px}${RF_B} [data-rhythm-song-act] [data-bgm-default]{letter-spacing:-.07em}${RF_B} [data-rhythm-song-act] [data-bgm-decide]::before{content:none!important}}
+@media(orientation:portrait) and (max-height:700px),(orientation:portrait) and (max-width:359px){${RF_B}{--j:76px}${RF_B} [data-rhythm-song-act]{--side:66px;margin-top:9px!important}${RF_B} [data-rhythm-song-act]>.mhg-plate:is(.thin,:not(.thin)):is(button){min-height:52px!important}${RF_B} [data-rhythm-song-act] [data-bgm-default]{letter-spacing:-.07em}${RF_B} [data-rhythm-song-act] [data-bgm-decide]::before{content:none!important}}
 /* ---- 絵を選ぶ ---- */
 .mhs-wall{position:relative;flex:1;min-height:0;overflow:hidden}
 .mhs-wall>button{padding:0;border:4px solid transparent;border-radius:15px;background:linear-gradient(#0b1512,#0b1512) padding-box,${RF_IRON};box-shadow:0 0 0 1.5px #0a0d0c,0 8px 14px #000a;overflow:hidden}
@@ -201,7 +202,7 @@ R .mhs-full.is-beat main[data-rbt-songs] [data-rhythm-song-toolbar]>button b{let
 R .mhs-full.is-beat main[data-rbt-songs] [data-rhythm-song-detail]{--j:clamp(96px,calc(100cqh - 130px),44cqw)}
 R .mhs-full.is-beat main[data-rbt-songs] [data-rhythm-song-detail-grid]{grid-template-areas:'art . title' 'art . stats' '. . .' 'act act act'!important;grid-template-rows:auto auto minmax(0,1fr) auto!important}
 R .mhs-full.is-beat main[data-rbt-songs] [data-rhythm-song-detail-title]{align-self:end}
-@container(max-width:300px){R .mhs-full.is-beat main[data-rbt-songs] [data-rhythm-song-act]{gap:5px!important}R .mhs-full.is-beat main[data-rbt-songs] [data-rhythm-song-act] .mhg-plate.thin{flex-basis:62px;width:62px;letter-spacing:-.08em}R .mhs-full.is-beat main[data-rbt-songs] [data-rhythm-song-act] [data-bgm-decide]{padding:0 4px;font-size:14px}R .mhs-full.is-beat main[data-rbt-songs] [data-rhythm-song-act] [data-bgm-decide]::before{content:none!important}}
+@container(max-width:300px){R .mhs-full.is-beat main[data-rbt-songs] [data-rhythm-song-act]{--side:62px;gap:5px!important}R .mhs-full.is-beat main[data-rbt-songs] [data-rhythm-song-act] .mhg-plate.thin{letter-spacing:-.08em}R .mhs-full.is-beat main[data-rbt-songs] [data-rhythm-song-act] [data-bgm-decide]{padding:0 4px;font-size:14px}R .mhs-full.is-beat main[data-rbt-songs] [data-rhythm-song-act] [data-bgm-decide]::before{content:none!important}}
 R .mhs-gallery{flex-direction:row;gap:14px}R .mhs-gallery-side{flex:0 0 42%;align-self:center;max-height:100%;overflow-y:auto;padding:0 2px}
 R .mhs-wall.is-all:not(.is-wide){display:flex;justify-content:center;max-width:none}R .mhs-wall.is-all:not(.is-wide)>button.is-tile{flex:0 1 auto;height:100%;width:auto;aspect-ratio:941/1672}
 R .mhs-wall.is-all.is-wide{container-type:size;grid-template-columns:auto auto;grid-auto-rows:auto;grid-auto-flow:column;align-content:center;justify-content:center}R .mhs-wall.is-all.is-wide>button.is-tile{grid-column:2;width:32cqw;height:auto}R .mhs-wall.is-all.is-wide>button.is-tile[aria-pressed="true"]{grid-column:1;grid-row:1/span var(--rest,2);width:64cqw;align-self:center}R .mhs-wall.is-all.is-wide>button.is-tile>span{position:absolute;left:0;right:0;bottom:0;background:#0a1512d9}R .mhs-wall.is-all.is-wide>button.is-tile{position:relative}
