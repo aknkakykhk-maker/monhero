@@ -70,14 +70,6 @@ const CHANGELOG = [
     ],
   },
   {
-    date: "2026-12-26 20:07", type:'fix', group:'battle', status:'new', helpId:'ranking', title:'とても高いスコアが、ランキングに載らない不具合を直しました',
-    items:[
-      '約922京を超えるスコアは、全国ランキングへ送れていませんでした。いまは、もっと高いスコアも載ります。',
-      '送れずに端末に残っていた記録は、消えていません。トップ画面に戻ると、自動でもう1度送ります。',
-      '送れない記録がたくさんあると、ほかの記録もなかなか送られませんでした。いまは、送れる記録から先に送ります。',
-    ],
-  },
-  {
     date: "2026-12-26 19:10", type:'content', group:'rhythm', status:'new',
     title: 'モンヒロビートに新曲「Burning Flower」を追加しました',
     image: 'images/song-art/burning-flower.jpg?v=8c9d1f9fdce7',
