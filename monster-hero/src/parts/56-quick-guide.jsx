@@ -68,7 +68,7 @@ const QUICK_GUIDE_PAGES = Object.freeze({
 });
 // ヘルプから見返すときのまとまり(光らせる所は無しで、ページを続けて流す)
 const QUICK_GUIDE_REPLAYS = Object.freeze({ g1: ['g1a', 'g1b'], g2: ['g2'], g3: ['g3a', 'g3b', 'g3c'] });
-// 遠征が入の時の差し替え(2026-12-24)。裏で回さないので、g2.4(開いたら自動で始める)は g2.6(遠征に出る編成)へ替え、g3(裏周回)は出さない
+// 遠征が入の時の差し替え(2026-12-24)。裏で回さないので、g2.4(開いたら自動で始める)は g2.6(遠征の編成)へ替え、g3(裏周回)は出さない
 const quickGuideExpedition = () => typeof expeditionOn === 'function' && expeditionOn();
 const QUICK_GUIDE_EXPEDITION_PAGE = Object.freeze({ id: 'g2.6', spot: '[data-auto-settings-section="quickRun"]', must: '[data-auto-settings-section="quickRun"] h3' });
 const quickGuidePagesOf = (guideId) => { const pages = QUICK_GUIDE_PAGES[guideId] || []; return quickGuideExpedition() ? pages.map((p) => (p.id === 'g2.4' ? QUICK_GUIDE_EXPEDITION_PAGE : p)) : pages; };
