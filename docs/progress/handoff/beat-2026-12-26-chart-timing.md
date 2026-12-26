@@ -3,7 +3,11 @@
 次の会話は CLAUDE.md → `tools/mode/CLAUDE.md` → このメモの順に読む。前の会話の中身は読みに行かない。
 **このメモは枝 `claude/tempo-batch2-1227` の物がいちばん新しい**(ほかの枝の同じメモは古い)。
 
-## 社長の決め(台帳)
+## 目的
+
+登録した速さや拍の頭が音と違い、ノーツが音とずれている曲を、ひどい順に4曲ずつ作り直す。難しさは今と近いまま。
+
+## 社長の言葉・決まった事(台帳)
 
 - r1226-115〜118: departure は案A / 記録と自己ベストはそのまま残す / Grievous Lady の EASY・NORMAL はずらす / ほかはひどい曲から4曲ずつ、難しさは今と近いまま・見本の動画を見せてから公開
 - r1226-131: 1回目の4曲を公開する(main に入っている) / r1226-149: 2回目の4曲を公開する(#11126 で main に入る見込み。5:35 の時点ではまだ)
@@ -22,7 +26,7 @@
 
 役: 窓口 session_0113GBaCCe57vnmvsZ6f3TFr / マージ係 session_0113GBaEzqzjkcWnz7gTdYCx / 検査部 ミハリくん45 session_0113GBaCjPWHNen7HhqVML43
 
-## 次にする事(上から順に)
+## 次の1手(上から順に)
 
 1. **束100 が main に入ったら**、本番で Stay With Me 2曲・天翔る翼・ワルキューレ short を確かめて窓口へ一言
    (`curl <本番>/monster-hero/data/rhythm-mode.js` を読んで、拍の表・Lv.・ノーツ数を main と比べる)
@@ -48,7 +52,15 @@
 - MF × ICHIKA MIX は、曲の前半と後半で小節の頭が2拍ずれる(メドレーのつなぎ)。前半に合わせた
 - 綺季一閃の手組みの見せ場(`singularity/hand/kiki_issen.json`)は、小節の頭が1拍動いたので番号を1つ減らしてある
 
+## 触るファイルと関数
+
+- 曲ごと: `tools/mode/authoring/rhythm-song-registry.json`(速さ・`warpPoints`・`splices`・難しさの設定)/ `tools/mode/song-files/common.txt`(拍の表・Lv.)/ `tools/mode/rhythm-hell-mix.js` の曲の行 / `monster-hero/rhythm-charts/<曲>.js` / `monster-hero/data/rhythm-singularity.js`
+- 控え: `rhythm-released-chart-lock.json`・`rhythm-released-play-notes-lock.json`・`rhythm-song-tempo-baseline.json`・`authoring/hell-level-v4-snapshot.json`(直した曲だけ)
+- 知らせ: `monster-hero/data/changelog.js`・`33-rhythm-assistant-session-lines.jsx`・`docs/progress/beat-assistant-session/lines/listen-<曲>.txt`
+
 ## 気をつける事
+
+- 試して駄目だった事: 「だって、すきだもん…」の曲線を打点に寄せて細かくする(別の測り方では今の曲線がいちばん合っていた)/ 速さの検査で低い音の遅れを引く(FREEDOM DiVE↓ は緑になるが、検査は変えず控えに理由を書いて残した)
 
 - **HELL の難しさの合わせ先は `rhythm-level-approved.json` の before の HELL**(±2)。今の譜面を測った値ではない
 - ミハリの申し送り: Stay With Me の2曲は、別の測り方だと音の山がノーツより10〜20ms早い。社長から「少し遅い」と言われたら最初にここを見る
@@ -56,7 +68,7 @@
 - 3回目の Wrath of the Thorn King は、下ごしらえの「3拍子・106」が見立て違いで、4拍子・1拍3つ割り(`confirmedTiming`)で作った
 - 枝の古い親が手元に無い時は、その枝のコミットを番号で `--depth=1` 取得し、親がそろったら `.git/shallow` からその番号を外す(`git fetch --depth=1` を枝に打つと、また印が付く)
 
-## 前の会話までに分かった事
+## 試して駄目だった事・前の会話までに分かった事
 
 - **写しの作り方**: 浅い取得なので `git clone --shared` は8GBを全部写す。`git init` → `.git/objects/info/alternates` に元の `.git/objects` → `.git/shallow` を写す → `update-ref` → `reset --hard` が軽い。`tools/node_modules` はリンク。
   `docs/` は3.8GB あるので、譜面を作るだけなら sparse checkout で外す。`NODE_OPTIONS` の `--require` を写しの `tools/ci/no-production.js` に替える(二重に読むと落ちる)
