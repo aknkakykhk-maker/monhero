@@ -10099,7 +10099,8 @@ function MonsterHeroGame() {
       const savedGifts = await storeGet('mh_gifts', [], false);
       const beforeGifts = Array.isArray(savedGifts) ? savedGifts : [];
       const grant = grantGiftOnce(beforeGifts, gift);
-      if (!grant.granted) return false;
+      // もう届いている(窓を2つ開いていて、もう片方が先に届けた)。増やさず、届いている事だけ返す
+      if (!grant.granted) return beforeGifts.some(g => g && g.id === gift.id) ? 'already' : false;
       const saved = await saveStoredValuesOrRollback([{ key:'mh_gifts', before:beforeGifts, next:grant.gifts }], storeGet, storeSet);
       if (!saved) return false;
       setGifts(grant.gifts);

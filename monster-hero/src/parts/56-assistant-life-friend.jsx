@@ -620,7 +620,8 @@ const alfGiveBeatP = async (kind, giftId, st) => {
   if (!amount || !_alfGiftSender) return 0;
   let ok = false;
   try { ok = await _alfGiftSender({ id: giftId, title: kind === 'look' ? 'フレンドの家へ遊びに行ったおみやげ' : '助手のフレンドの家のおみやげ', source: 'assistantLifeFriend', rewards: [{ type: 'beatPoint', amount }] }); } catch { ok = false; }
-  return ok ? amount : 0;
+  // 置き手紙は1軒に1日1通なので、もう届いている物はこの1通の分。おみやげは1日の合計に足すので、いま届けた時だけ数える
+  return ok === true || (ok === 'already' && kind === 'look') ? amount : 0;
 };
 const alfAddKnown = (pairs) => {
   const known = { ...ALF_STORE.state.known };
