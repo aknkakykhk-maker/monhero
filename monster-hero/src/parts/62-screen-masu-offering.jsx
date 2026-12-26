@@ -50,8 +50,10 @@ function MasuOfferingScreen({
   const diamondDigits = String(diamondText).replace(/[０-９]/g,c=>String.fromCharCode(c.charCodeAt(0)-0xFEE0)).split(/[.．。]/)[0].replace(/[^0-9]/g,'');
   const diamondAmount = Math.min(limits.maxDiamonds, Math.max(0, parseInt(diamondDigits,10) || 0));
   const amount = mode==='diamonds' ? diamondAmount : mode==='levels' ? Math.min(levels, limits.maxLevels) : Math.min(times, limits.maxTimes);
-  const plan = useMemo(()=>selected ? buildMasuOffering({ masu:selected, gold, ownedItems, lockedIds, mode, amount, autoBreakthrough:autoBreak }) : null,
-    [selected, gold, ownedItems, lockedIds, mode, amount, autoBreak]);
+  // 見積もりに使う数。レベル・回数の欄が空・0 のあいだは0として出す(マーケットの数の欄と同じ。社長 r1226-028)
+  const quoted = mode!=='diamonds' && countGuard.short ? 0 : amount;
+  const plan = useMemo(()=>selected ? buildMasuOffering({ masu:selected, gold, ownedItems, lockedIds, mode, amount:quoted, autoBreakthrough:autoBreak }) : null,
+    [selected, gold, ownedItems, lockedIds, mode, quoted, autoBreak]);
 
   const run = async () => {
     if (busy || !plan?.ok) return;
@@ -68,7 +70,7 @@ function MasuOfferingScreen({
   };
   const needsConfirm = !!plan && (plan.breakthroughs>0 || plan.reincarnations>0);
   // 「転生」を頼んだのに1回も転生できないとき、途中までの経験値だけにダイヤを使い切らないよう、押せなくする
-  const cannotReincarnate = mode==='reincarnate' && !!plan && plan.reincarnations<=0;
+  const cannotReincarnate = mode==='reincarnate' && !!plan && plan.reincarnations<=0 && !countGuard.short;
   // 「レベル指定」で1つも上げられないとき。前は「+1 → Lv.2」と「MAX（+0レベル）」が並んでいた(2026-12-26)
   const cannotLevel = mode==='levels' && !!selected && limits.maxLevels<=0;
   const cannotLevelText = ({ funds:'ダイヤが足りないため、レベルを上げられません', psyche:'虹のプシュケーが足りないため、レベルを上げられません', cap:'レベル上限に届いているため、レベルを上げられません（「上限に届いたら限界突破も続ける」を入れると進めます）' })[limits.levelStop] || 'これ以上はレベルを上げられません';
@@ -130,7 +132,7 @@ function MasuOfferingScreen({
         {mode==='levels'&&<>
           <div className="text-[11px] font-black text-slate-300">上げるレベル（いまのLvから）</div>
           {/* レベル数・回数は直接打ち込める(2026-10-20 社長「個数系のやつは基本的に直接入力があったほうがいいね」) */}
-          <div className="flex items-center justify-center gap-1.5 font-mono text-2xl font-black text-white">+<CountInput value={amount} max={limits.maxLevels} onChange={setLevels} min={limits.maxLevels>0?1:0} onShort={countGuard.onShort} unit="レベル" label="上げるレベル" className="w-24"/><span className="ml-1 text-sm text-slate-400">→ Lv.{lvl.level+amount}</span></div>
+          <div className="flex items-center justify-center gap-1.5 font-mono text-2xl font-black text-white">+<CountInput value={amount} max={limits.maxLevels} onChange={setLevels} min={limits.maxLevels>0?1:0} onShort={countGuard.onShort} unit="レベル" label="上げるレベル" className="w-24"/><span className="ml-1 text-sm text-slate-400">→ Lv.{lvl.level+quoted}</span></div>
           {cannotLevel&&<div data-offering-no-level className="rounded-lg bg-red-950/40 p-2 text-center text-[11px] font-black text-red-300" style={JA_WRAP_STYLE}>{jaWrap(cannotLevelText)}</div>}
           <div className="grid grid-cols-6 gap-1.5">
             {[...OFFERING_LEVEL_STEPS].reverse().map(step=><button key={`m${step}`} className={stepBtn} disabled={amount<=1} onClick={()=>setLevels(Math.max(1,amount-step))}>-{step}</button>)}
@@ -176,7 +178,7 @@ function MasuOfferingScreen({
       {error&&<div className="text-red-300 text-[11px] font-bold">{error}</div>}
     </div>
     <div className={SCREEN_FOOTER_CLASS}>
-      <button disabled={!plan?.ok||busy||cannotReincarnate||cannotLevel} {...countGuard.press} onClick={countGuard.guard(()=>needsConfirm?setConfirmOpen(true):run())} className="mh-button mh-button-primary w-full min-h-[52px] rounded-2xl bg-violet-600 text-sm font-black active:scale-[.98] disabled:opacity-30">お布施する</button>
+      <button disabled={(!plan?.ok&&!countGuard.short)||busy||cannotReincarnate||cannotLevel} {...countGuard.press} onClick={countGuard.guard(()=>needsConfirm?setConfirmOpen(true):run())} className="mh-button mh-button-primary w-full min-h-[52px] rounded-2xl bg-violet-600 text-sm font-black active:scale-[.98] disabled:opacity-30">お布施する</button>
     </div>
     {confirmOpen&&plan&&<ConfirmSheet title="この内容でお布施しますか？" message={`${plan.breakthroughs>0?`限界突破 ${plan.breakthroughs}回\n`:''}${plan.reincarnations>0?`転生 ${plan.reincarnations}回（強化の振り直しになります）\n`:''}合計 ${fmt(plan.spent)} ダイヤ${plan.psycheUsed>0?` ・ プシュケー${fmt(plan.psycheUsed)}個`:''} を使います。\n元には戻せません。`} confirmLabel="お布施する" onConfirm={run} onCancel={()=>setConfirmOpen(false)}/>}
     {fx&&<MasuOfferingAnimation fx={fx} onFinish={()=>{if(!homeRefreshOn())setDone(fx.plan);setFx(null);}}/>}

@@ -67,12 +67,16 @@ const masu = (id, baseId, more) => ({ id, baseId, name: id, bondXp: 0, colors: [
     check('③ 2回まとめて転生: 技はLv.2・ポイントは+2・転生ぶんは+20', s.includes('Lv.0 → Lv.2') && s.includes('固有技ポイント +2') && s.includes('今回の転生ぶん +20'));
     const gold = await t.store('mh_gold');
     await t.page.locator('[data-reincarnate-times] [data-quantity-input]').fill('0');
+    await t.page.waitForTimeout(150); s = await t.text();
+    check('⑤ 回数が0のあいだ、見積もりは0回ぶん', s.includes('固有技ポイント +0') && s.includes('今回の転生ぶん +0') && /必要ダイヤ 0(?![\d,])/.test(s) && s.includes('Lv.400 → Lv.400'));
     await t.page.locator('button:has-text("転生する")').last().tap({ force: true }); await t.page.waitForTimeout(700);
     check('⑤ 回数が0のまま押しても転生しない', (await t.store('mh_gold')) === gold && (await t.text()).includes('1回以上を入れてください'));
 
     await t.app("setGameState('MASU_OFFERING')"); await t.page.locator('button:has-text("新入り")').first().tap(); await t.page.waitForTimeout(400);
     check('④ 未入力のとき、お布施後の所持は今の所持のまま', (await t.text()).includes(`お布施後の所持 ${gold.toLocaleString()} ダイヤ`));
     await t.page.locator('[role=tab]:has-text("レベル指定")').tap(); await t.page.locator('[data-mh-offering] [data-quantity-input]').fill('');
+    await t.page.waitForTimeout(150); s = await t.text();
+    check('⑤ レベルが空のあいだ、見積もりは0・残りは今の所持のまま', s.includes('合計 0 ダイヤ') && s.includes(`お布施後の所持 ${gold.toLocaleString()} ダイヤ`));
     await t.page.locator('button').filter({ hasText: /^お布施する$/ }).tap({ force: true }); await t.page.waitForTimeout(700);
     check('⑤ レベルが空のまま押してもお布施しない', (await t.store('mh_gold')) === gold && (await t.text()).includes('1以上を入れてください'));
   };
