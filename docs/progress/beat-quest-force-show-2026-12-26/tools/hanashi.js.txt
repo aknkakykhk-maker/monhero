@@ -1,0 +1,5 @@
+const fs=require('fs'),D='/home/user/monhero/monster-hero/src/parts/';
+const files=fs.readdirSync(D).filter(f=>/^39-beat-(quest|gear)|^80-screen-rhythm-quest/.test(f)&&f.endsWith('.jsx'));
+const RX=/(てね|だよ|だね|よね|かな|みよう|しよう|ましょう|くれま|くれる|もらえ|もらい|ちゃ|じゃ|けど|もう1|もう一|まだ|ちょっと|いっぱい|すごい|たくさん|の子|この子|その子|どの子|あなた|みんな|だれ|やめる|みる|おこう|こう。|だけだ|なくなり|ダメ|OK|うまく|いっしょ|がんば|さあ|ここが|ここで|！|!)/;
+let n=0;for(const f of files){const t=fs.readFileSync(D+f,'utf8').replace(/\/\*[\s\S]*?\*\//g,m=>m.replace(/[^\n]/g,' '));t.split('\n').forEach((l,i)=>{const s=l.replace(/(^|[^:'"`\\])\/\/.*$/,'$1');const seg=[...s.matchAll(/'([^'\n]*[ぁ-んァ-ヶ一-龠][^'\n]*)'|`([^`\n]*[ぁ-んァ-ヶ一-龠][^`\n]*)`|>([^<>{}\n]*[ぁ-んァ-ヶ一-龠][^<>{}\n]*)</g)].map(m=>(m[1]||m[2]||m[3]).trim()).filter(x=>RX.test(x)&&x.length<120);for(const x of new Set(seg)){n++;console.log(f.replace('.jsx','').replace('39-beat-quest','bq')+':'+(i+1)+' '+x);}});}
+console.error(n);
