@@ -88,7 +88,8 @@ const NEW_EQUIP_KEY = 'mh_beat_quest_story_equip_v1';
 // 12/24 武器と技の作り直し: 新しい武器と持ち方のキー2つ(39-beat-quest-arm.jsx)と、合体技の覚え書き1つ(39-beat-quest-combo.jsx)
 const NEW_ARM_KEYS = ['mh_beat_quest_weapons_v3', 'mh_beat_quest_wield_v3', 'mh_beat_quest_combo_v1', 'mh_beat_quest_farm_v1'];
 // 12/18 酒場(#10160 の引き取り): 酒場の名簿と入れ替えの印も _v2 なので、ほかの進みと一緒に消す
-const EXPECT_RESET = ['party','best','story','tutorial','starter','weapons','wield','wield_sub','bag','bag_loadout','bag_book','bag_armor','ui','weekly','tx','tavern','tavern_tx'].map((s) => 'mh_beat_quest_' + s + '_v2').concat(NEW_EQUIP_KEY, NEW_ARM_KEYS);
+const PRE = NEW_EQUIP_KEY.replace(/story_equip_v1$/, ''); // 公開の後は mh_beat_quest_open_(kokai.py が替える)
+const EXPECT_RESET = ['party','best','story','tutorial','starter','weapons','wield','wield_sub','bag','bag_loadout','bag_book','bag_armor','ui','weekly','tx','tavern','tavern_tx'].map((s) => PRE + s + '_v2').concat(NEW_EQUIP_KEY, NEW_ARM_KEYS);
 ok('手動で消す一覧は従来15個と酒場2個と新しい物語の付け方1個と新しい武器3個の完全一致(重複・余分・不足は不可)', same([...RESET].sort(), [...EXPECT_RESET].sort()), RESET.length);
 ok('今読んでいる _v2 と新しい物語の付け方と新しい武器3個だけ・旧版の _v1 は消さない', RESET.every((k) => /_v2$/.test(k) || k === NEW_EQUIP_KEY || NEW_ARM_KEYS.includes(k)), RESET.filter((k) => !/_v2$/.test(k) && k !== NEW_EQUIP_KEY && !NEW_ARM_KEYS.includes(k)).join(' '));
 ok('消すのはビートクエストだけのキー(mh_beat_quest_ で始まる)', RESET.every((k) => k.startsWith('mh_beat_quest_')));
