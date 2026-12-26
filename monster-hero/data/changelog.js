@@ -57,6 +57,16 @@ const CHANGELOG = [
     ],
   },
   {
+    date: "2026-12-26 11:33", seenAliases:['fix-nh9e54'], type:'fix', group:'battle', minor:true, title:'小さい画面での、バトルの字の切れを直しました', status:'new',
+    items: [
+      '■黒いサンタのレイド',
+      '幅のせまいスマホで、今日の挑戦の「残り ◯ 回」が途中で切れていたのを直しました。',
+      '■タクティクスのカード',
+      '小さい画面で、長い技名が隣のカードの名前とくっついたり、絵に重なったりしていたのを直しました。',
+      '言葉の途中で次の行へ分かれていた技名も直しました。',
+    ],
+  },
+  {
     date: "2026-12-26 11:20", type:'update', group:'battle', status:'new', releaseFlag:'expedition', helpId:'expedition', title:'遠征の編成を、遠征の画面で変えられるようになりました',
     items:[
       '遠征の画面の「編成を変える」で、勇者モン・供モン3体・それぞれの距離・難易度を選べます。そのまま「力だめし」もできます。',
@@ -131,13 +141,6 @@ const CHANGELOG = [
       '前の曲に戻したいときは、BGMアレンジの「基本」にある「タイトル」から「Monster Hero -Another-」を選べます。',
     ],
     assistantNotice: { id:'update_notice_heroes_horizon_v1', type:'content' },
-  },
-  {
-    date: "2026-12-26 06:38", type:'fix', group:'battle', minor:true, title:'タクティクスのカードの長い技名を、読みやすくしました', status:'new',
-    items: [
-      '小さい画面で、長い技名が隣のカードの名前とくっついたり、絵に重なったりしていたのを直しました。',
-      '言葉の途中で次の行へ分かれていた技名も直しました。',
-    ],
   },
   {
     date: "2026-12-26 06:25", type:'fix', group:'rhythm', minor:true, title:'無限回廊の「今週の最深」が隠れるのを直しました', status:'new',
