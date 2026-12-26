@@ -1,6 +1,6 @@
 // ===== モンヒロサクセス: マスモン一覧(モンサク)の画面(2026-11-14 社長「マスモンの画面は画像参照」・台帳 #6112) =====
 // 参考の組み立て: docs/reference/line-mf/master-monster-2026-11-14/(REF-MAP の「保存枠(マスモンの画面)」mm-02〜04)。絵・名前・固有の見た目は写さない
-//   入口(mm-02 型の1段): 助手+吹き出し+大きな札2枚「マスモン一覧」「合体」+もどる
+//   入口: 牧場に新しいマスモンが5体まで立つ(MsxMmGate・r1226-071)+ マスモンボックス・合体・メモリアルモンスターの板 + 思い出の段
 //   一覧(mm-03): 顔の丸い升目5列・右上に評価の印・下の欄は切り替え(総合力/評価/名前/Lv/種族/世代/育てた助手)・お気に入りのハート・タブ「一覧/お別れ」・並べ替え・所持数
 //   詳細(mm-04): 左に立ち絵・名前・Lv・評価の印・総合力/右上のタブ 基礎・特徴・適性/下のタブ 技・アシスト・育成情報/貸し出し・お別れ・とじる
 // 呼び名: 画面の題・札は「マスモン一覧」を基本に、本編のマスモンと混ざる所では「(モンサク)」を添える。「保存枠」の字は画面に出さない(社長)
@@ -146,34 +146,43 @@ function MsxTeachPick({ m }) {
   </div>);
 }
 
-// ---- 見本(公開しない): 入口の作り直しの2案。window.__MM_GATE = 'a' / 'b' のときだけ出る。無いときは今までの入口のまま ----
-const msxMmGateLook = () => (typeof window !== 'undefined' && (window.__MM_GATE === 'a' || window.__MM_GATE === 'b') ? window.__MM_GATE : '');
+// ---- 入口(2026-12-26 r1226-071 案A「マスモンが主役」): 牧場に、新しいマスモンを5体まで立たせる。押すと詳細、戻ると入口 ----
 const MSX_MG_BG = 'images/story-bg/monsuc_farm.webp';
-// 牧場に立つ1体(押すと詳細)。絵は小さい写し・動かさない(100体いても重くしない)
-const MsxMgMon = ({ m, onOpen }) => (
-  <button type="button" className="mg-mon" onClick={() => onOpen(m)} aria-label={`${m.nick || msxMonName(m.species)}の詳細`} data-msx-mg-mon={m.id}>
-    <i className="sd" aria-hidden="true"/><MsxMmArt m={m} size={96} thumb/>
-    <span className="nm"><em className={msxRankCls(m.rank)}>{m.rank || '—'}</em><b>{m.nick || msxMonName(m.species)}</b></span>
-  </button>
-);
-// 思い出(お別れ・合体の親)を絵で見せる段。1体もいなければ出さない
+// 絵ごとの体の高さと足元の余白をそろえる [大きさの倍率, 下げる量(%), 横へずらす量(%)]。images/monster-body-s を測った値。無い種族はそのまま
+const MSX_MG_STAND = Object.freeze({
+  Ark: [1.07, 22], Dreamy: [0.86, 0], Eiki: [0.86, 0], Floriel: [0.96, 6], Ghost: [0.86, 0], Golem: [1.01, 10],
+  Ham: [0.96, 5], Iblis: [1.13, 24], Illumine: [0.86, 0], KenshiMocchi: [0.95, 4], Kuromy: [0.86, 0], Kyubi: [0.86, 0],
+  MelWhip: [0.86, 0], Melody: [0.86, 0], Mia: [0.91, 4], Mitarashi: [0.99, 6], Mocchi: [0.97, 6], Monol: [0.95, 4],
+  Oboro: [1.03, 9], Orihime: [0.86, 0], Pandora: [0.9, 4], Pixie: [1.06, 6], Plant: [1.07, 15], Snegurochka: [0.96, 5],
+  Spooky: [0.86, 0], Suezo: [1.22, 13], Tiger: [1.18, 15, -13], Undine: [0.89, 2, -6], Yaobikuni: [0.88, 2, -6], Yggdrasil: [0.86, 0],
+  Zan: [0.95, 5]
+});
+const msxMgStand = (species) => { const v = MSX_MG_STAND[species]; return v ? { transform: `translate(${v[2] || 0}%,${v[1]}%) scale(${v[0]})` } : undefined; };
+const msxMgLong = (name) => (Array.from(name).length > 6 ? ' lg' : ''); // 7字からは字を1段小さくして収める
+// 絵は小さい写しで、動かさない(100体いても、出すのは5体まで)
+const MsxMgMon = ({ m, onOpen }) => {
+  const name = m.nick || msxMonName(m.species);
+  return (<button type="button" className="mg-mon" onClick={() => onOpen(m)} aria-label={`${name}の詳細`} data-msx-mg-mon={m.id}>
+    <span className="bd"><i className="sd" aria-hidden="true"/><span className="st" style={msxMgStand(m.species)}><MsxMmArt m={m} size={96} thumb/></span></span>
+    <span className={`nm${msxMgLong(name)}`}><em className={msxRankCls(m.rank)}>{m.rank || '—'}</em><b>{name}</b></span>
+  </button>);
+};
+// 思い出(合体の親・お別れしたマスモン)を絵で見せる段。1体もいなければ出さない
 const MsxMgMemo = ({ list }) => (list.length ? (
   <div className="mg-memo" data-msx-mg-memo><b>思い出</b><div>{list.slice(-5).reverse().map((m, i) => (
-    <span key={i}><MsxMmArt m={m} size={40} thumb/><small>{m.nick || msxMonName(m.species)}</small></span>))}</div></div>) : null);
-function MsxMmGateNew({ look, box, assistN, aid, canFuse, onMon, onList, onFuse, onAssist }) {
+    <span key={i}><MsxMmArt m={m} size={44} thumb/><em className={msxRankCls(m.rank)}>{m.rank || '—'}</em><small>{m.nick || msxMonName(m.species)}</small></span>))}</div></div>) : null);
+function MsxMmGate({ box, assistN, aid, canFuse, onMon, onList, onFuse, onAssist }) {
   const n = box.mons.length;
-  const mons = box.mons.slice(look === 'a' ? -5 : -8).reverse(); // 新しい順
-  const say = <div className="mg-bub" style={JA_WRAP_STYLE}>{jaWrap(n ? '育てたマスモンの様子を見にきたの?' : 'まだマスモンは、いないみたい。育成を最後まで終えると、ここに来るよ!')}</div>;
-  const aidImg = <img className="mg-aid" src={msxBody(aid, 'happy')} alt="" draggable={false}/>;
-  return (<div className={`mm-gate mg mg-${look}${n ? '' : ' mg-0'}`} style={{ '--ac': (msxWho(aid) || {}).accent || '#f472b6' }}>
+  const mons = box.mons.slice(-5).reverse(); // 新しい順。前の列に3体・奥の列に2体
+  return (<div className={`mm-gate mg${n ? '' : ' mg-0'}`} style={{ '--ac': (msxWho(aid) || {}).accent || '#f472b6' }}>
     <div className="mg-scene"><img className="mg-bg" src={mhSmallArt(MSX_MG_BG)} alt="" draggable={false}/>
-      {look === 'a' && n ? <div className="mg-field" data-n={mons.length}>
+      {n ? <div className="mg-field" data-n={mons.length}>
         {mons.length > 3 ? <div className="mg-row back">{mons.slice(3).map((m) => <MsxMgMon key={m.id} m={m} onOpen={onMon}/>)}</div> : null}
         <div className="mg-row front">{mons.slice(0, 3).map((m) => <MsxMgMon key={m.id} m={m} onOpen={onMon}/>)}</div></div> : null}
-      <div className="mg-talk">{say}{aidImg}</div>
+      <div className="mg-talk"><div className="mg-bub" style={JA_WRAP_STYLE} data-msx-mm-bub>{jaWrap(n ? '育てたマスモンの様子を見にきたの?' : 'まだマスモンは、いないみたい。育成を最後まで終えると、ここに来るよ!')}</div>
+        <img className="mg-aid" src={msxBody(aid, 'happy')} alt="" draggable={false}/></div>
     </div>
     <div className="mg-side">
-      {look === 'b' && n ? <div className="mg-shelf">{mons.map((m) => <MsxMgMon key={m.id} m={m} onOpen={onMon}/>)}</div> : null}
       <div className="mm-cards">
         <PlaceTile tone="stone" shape="big" className="mm-card" label="マスモンボックス" sub={`${n} / ${box.cap}体`} onClick={onList} data-msx-mm-open-list data-msx-r3-mmlist/>
         <PlaceRow cols={canFuse ? 2 : 1} className="mm-cards2">
@@ -185,74 +194,52 @@ function MsxMmGateNew({ look, box, assistN, aid, canFuse, onMon, onList, onFuse,
     </div>
   </div>);
 }
+// 背景(幅は場面の2倍・下から決めた高さ)は、手前の柵と奥の小屋のあいだの草に、2列の足元が乗る位置に合わせてある
 const MSX_MG_CSS = `
 html[data-mh-refresh] .msx:has(.mg):not([data-msx-wood]) .v-hd{height:44px;padding:0 10px;background:linear-gradient(180deg,#ffffff38,#fff0 24%,#0000 58%,#00000061),url('images/home-refresh/ui/stone.webp') 30px 10px/240px,#3d5a4c;border-bottom:3px solid #e0ad45;box-shadow:0 1px 0 #6b430f,0 5px 9px #0008;position:relative;z-index:2}
-.msx .mg{gap:8px}
+.msx .mg{gap:8px;--talk:158px;--ms:108px;--mb:96px;--bw:120px;--bg:-197px}
 .msx .mg-scene{position:relative;flex:1 1 0;min-height:0;border-radius:14px;overflow:hidden;box-shadow:0 0 0 2px #e0ad45,0 4px 0 #3b2a12;margin:2px}
-.msx .mg-bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 82%}
+.msx .mg-bg{position:absolute;left:-50%;bottom:var(--bg);width:200%;max-width:none;height:auto}
 .msx .mg-side{flex:none;display:flex;flex-direction:column;gap:6px;min-width:0}
 .msx .mg .mhp-tile.big{min-height:60px;justify-content:center;text-align:center}.msx .mg .mhp-tile.big .mhp-tile-text{align-items:center;flex:0 1 auto}
-.msx .mg-field{position:absolute;left:4px;right:4px;bottom:var(--talk);display:flex;flex-direction:column;align-items:center}
-.msx .mg{--talk:158px;--ms:124px;--mb:104px}
-.msx .mg-row{display:flex;justify-content:center;width:100%}.msx .mg-row.back{gap:10px;margin-bottom:-4px}
-.msx .mg-mon{position:relative;display:flex;flex-direction:column;align-items:center;flex:0 1 33.3%;min-width:0;padding:0;background:none;border:0;color:#fff}
+.msx .mg-field{position:absolute;left:0;right:0;bottom:var(--talk);display:flex;flex-direction:column;align-items:center}
+.msx .mg-row{display:flex;justify-content:center;width:100%}.msx .mg-row.back{margin-bottom:-14px}
+.msx .mg-mon{position:relative;display:flex;flex-direction:column;align-items:center;flex:0 0 33.3%;min-width:0;padding:0;background:none;border:0;color:#fff}
+.msx .mg-row.back .mg-mon{flex-basis:var(--bw);--ms:var(--mb)}
 .msx .mg-mon:active{transform:translateY(3px)}
-.msx .mg-mon .mm-art{width:var(--ms)!important;height:var(--ms)!important;max-width:100%;position:relative}
-.msx .mg-row.back .mg-mon .mm-art{width:var(--mb)!important;height:var(--mb)!important}
-.msx .mg-mon .sd{position:absolute;left:50%;bottom:26px;width:72%;height:18px;transform:translateX(-50%);border-radius:50%;background:radial-gradient(closest-side,#10240a99,#10240a00)}
-.msx .mg-mon .nm{display:flex;align-items:center;gap:3px;max-width:100%;height:22px;margin-top:-4px;padding:0 6px 0 3px;box-sizing:border-box;border-radius:8px;background:#17231de6;position:relative}
-.msx .mg-mon .nm b{font-size:11px;font-weight:900;line-height:22px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.msx .mg-mon .bd{position:relative;display:block;width:var(--ms);height:var(--ms);max-width:100%}
+.msx .mg-mon .st{position:absolute;inset:0;transform-origin:50% 100%}.msx .mg-mon .mm-art{width:100%!important;height:100%!important}
+.msx .mg-mon .sd{position:absolute;left:12%;right:12%;bottom:-8px;height:18px;border-radius:50%;background:radial-gradient(closest-side,#0d2208b3,#0d220866 60%,#0d220800)}
+.msx .mg-mon .nm{display:flex;align-items:center;gap:3px;max-width:calc(100% - 6px);height:22px;margin-top:4px;padding:0 6px 0 3px;box-sizing:border-box;border-radius:8px;background:#17231de6;position:relative}
+.msx .mg-mon .nm b{font-size:11px;font-weight:900;line-height:22px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.msx .mg-mon .nm.lg{max-width:calc(100% - 4px)}.msx .mg-mon .nm.lg b{font-size:10px}
 .msx .mg-mon .nm em{font-style:normal;flex:none;font-size:11px;line-height:16px;min-width:16px;height:16px;padding:0;text-align:center;border-radius:5px}
-.msx .mg-field[data-n="1"]{--ms:210px}.msx .mg-field[data-n="1"] .mg-mon{flex-basis:70%}
-.msx .mg-field[data-n="2"]{--ms:165px}.msx .mg-field[data-n="2"] .mg-mon{flex-basis:48%}
+.msx .mg-field[data-n="1"]{--ms:200px}.msx .mg-field[data-n="1"] .mg-mon{flex-basis:70%}
+.msx .mg-field[data-n="2"]{--ms:150px}.msx .mg-field[data-n="2"] .mg-mon{flex-basis:46%}
 .msx .mg-talk{position:absolute;left:10px;right:4px;bottom:0;height:calc(var(--talk) - 8px);display:flex;align-items:flex-end;justify-content:flex-end;gap:14px;pointer-events:none}
 .msx .mg-aid{flex:none;height:100%;width:auto;max-width:48%;object-fit:contain;object-position:right bottom}
-.msx .mg-bub{position:relative;flex:0 1 auto;align-self:center;background:#fff;color:#1e1b4b;border:2px solid var(--ac);border-radius:14px;padding:8px 12px;font-size:13px;font-weight:900;line-height:1.5}
+.msx .mg-bub{position:relative;flex:0 1 auto;align-self:center;max-width:190px;background:#fff;color:#1e1b4b;border:2px solid var(--ac);border-radius:14px;padding:8px 12px;font-size:13px;font-weight:900;line-height:1.5}
 .msx .mg-bub::after{content:'';position:absolute;right:-8px;top:50%;width:12px;height:12px;margin-top:-7px;background:#fff;border:2px solid var(--ac);border-width:2px 2px 0 0;transform:rotate(45deg)}
-.msx .mg-0{--talk:300px}.msx .mg-0 .mg-aid{max-width:62%}.msx .mg-0 .mg-bub{align-self:flex-start;margin-top:40px}
 .msx .mg-memo{display:flex;align-items:center;gap:8px;min-height:64px;padding:4px 10px;border-radius:12px;background:#0f1c17;box-shadow:inset 0 0 0 1px #5d7168}
 .msx .mg-memo>b{flex:none;font-size:13px;font-weight:900;color:#f3d494}
 .msx .mg-memo>div{flex:1;min-width:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}
-.msx .mg-memo span:not(.mm-art){display:flex;flex-direction:column;align-items:center;min-width:0}
+.msx .mg-memo>div>span{position:relative;display:flex;flex-direction:column;align-items:center;min-width:0}
+.msx .mg-memo em{position:absolute;left:0;top:28px;font-style:normal;font-size:10px;font-weight:900;line-height:14px;min-width:14px;height:14px;padding:0;text-align:center;border-radius:4px}
 .msx .mg-memo small{max-width:100%;font-size:10px;font-weight:700;line-height:14px;color:#dbe7e0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-/* 案B: 助手は今に近い大きさ・マスモンは横に送る大きな列 */
-.msx .mg-b .mg-talk{top:0;height:auto;left:10px;right:0}
-.msx .mg-b .mg-aid{height:86%;max-width:66%}
-.msx .mg-b .mg-bub{align-self:flex-start;margin-top:22px;margin-right:-60px;z-index:1}
-.msx .mg-b .mg-bub::after{right:44px;top:auto;bottom:-8px;margin:0;border-width:0 2px 2px 0}
-.msx .mg-shelf{display:flex;gap:6px;overflow-x:auto;padding:4px 6px 8px;border-radius:14px;background:linear-gradient(#0000 52%,#5b8f3a 52%,#3f6f2a) ,#a9d3ea;box-shadow:inset 0 0 0 2px #e0ad45;scrollbar-width:none}
-.msx .mg-shelf .mg-mon{flex:0 0 104px;--ms:104px}
-.msx.s320 .mg{gap:6px;--talk:104px;--ms:84px;--mb:70px}.msx.s320 .mg-side{gap:4px}.msx.s320 .mg .mhp-tile.big{min-height:48px;padding:4px}.msx.s320 .mg .mhp-tile.small{min-height:46px;padding:2px}
-.msx.s320 .mg-bub{font-size:11px;padding:6px 8px}.msx.s320 .mg-memo{min-height:50px;padding:2px 8px}.msx.s320 .mg-memo .mm-art{width:32px!important;height:32px!important}
-.msx.s320 .mg-mon .nm{padding:0 3px 0 2px;height:18px}.msx.s320 .mg-mon .nm b{font-size:10px;line-height:18px}.msx.s320 .mg-mon .nm em{font-size:10px;min-width:14px;height:14px;line-height:14px}.msx.s320 .mg-mon .sd{bottom:20px;height:12px}
-.msx.s320 .mg-field[data-n="1"]{--ms:140px}.msx.s320 .mg-field[data-n="2"]{--ms:115px}.msx.s320 .mg-0{--talk:210px}
-.msx.s320 .mg-shelf{padding:2px 4px 4px}.msx.s320 .mg-shelf .mg-mon{flex-basis:80px;--ms:76px}
-.msx.land .mg{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:10px;--talk:112px;--ms:92px;--mb:78px}.msx.land .mg-scene{min-height:0;height:auto}.msx.land .mg-side{justify-content:center}
-/* 案A: 芝生の上に2列とも足が乗るよう、絵を寄せる(手前の柵の外に助手) */
-.msx .mg-a .mg-bg{inset:auto;left:50%;bottom:-46px;width:300%;max-width:none;height:auto;width:152%;transform:translateX(-50%)}
-.msx.s320 .mg-a .mg-bg{width:114%;bottom:-6px}
-.msx .mg-a .mg-bub{max-width:190px}
-.msx .mg-memo .mm-art{width:44px!important;height:44px!important}
-.msx .mg-shelf{background:#6f9a3c url('images/story-bg/monsuc_farm.webp') 50% 70%/200% auto}
-.msx .mg-b .mg-talk{gap:12px;left:8px}
-.msx .mg-b .mg-aid{height:92%;max-width:64%}
-.msx .mg-b .mg-bub{align-self:center;margin:0;max-width:126px;padding:8px 10px}
-.msx .mg-b .mg-bub::after{right:-8px;top:50%;bottom:auto;margin-top:-7px;border-width:2px 2px 0 0}
-.msx.s320 .mg-b .mg-bub{max-width:100px;padding:6px 8px}
-/* 横(パソコンだけに出る): 左に牧場・右に札 */
+/* 0体: 助手を真ん中に大きく・吹き出しは頭の上に広く */
+.msx .mg-0 .mg-talk{height:auto;left:8px;right:8px;flex-direction:column;align-items:center;gap:14px}
+.msx .mg-0 .mg-aid{height:300px;max-width:100%;object-position:50% 100%}
+.msx .mg-0 .mg-bub{max-width:280px}.msx .mg-0 .mg-bub::after{right:50%;top:auto;bottom:-8px;margin:0 -6px 0 0;border-width:0 2px 2px 0}
+.msx.s320 .mg{gap:6px;--talk:104px;--ms:84px;--mb:74px;--bw:96px;--bg:-188px}.msx.s320 .mg-side{gap:4px}.msx.s320 .mg .mhp-tile.big{min-height:48px;padding:4px}.msx.s320 .mg .mhp-tile.small{min-height:46px;padding:2px}
+.msx.s320 .mg-bub{font-size:11px;padding:6px 8px}.msx.s320 .mg-memo{min-height:50px;padding:2px 8px}.msx.s320 .mg-memo .mm-art{width:32px!important;height:32px!important}.msx.s320 .mg-memo em{top:18px}
+.msx.s320 .mg-mon .nm{padding:0 4px 0 2px;height:18px}.msx.s320 .mg-mon .nm b{font-size:10px;line-height:18px}.msx.s320 .mg-mon .nm em{font-size:10px;min-width:14px;height:14px;line-height:14px}
+.msx.s320 .mg-mon .nm.lg{padding:0 4px}.msx.s320 .mg-mon .nm.lg em{position:absolute;left:-2px;top:-11px}
+.msx.s320 .mg-field[data-n="1"]{--ms:140px}.msx.s320 .mg-field[data-n="2"]{--ms:112px}.msx.s320 .mg-0 .mg-aid{height:190px}
+/* 横(パソコンだけに出る。スマホの横は「縦向きにしてね」): 左に牧場・右に札。マスモンは1列 */
 .msx.land .v-body:has(>.mg){display:block;overflow:hidden}
-.msx.land .mg.mg{height:100%;padding-bottom:8px;box-sizing:border-box;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);--ms:98px;--mb:98px;--talk:126px}
-.msx.land .mg .mg-side{min-height:0;gap:6px}
-.msx.land .mg .mg-field{flex-direction:row;justify-content:center;align-items:flex-end}.msx.land .mg .mg-row{width:auto;flex:3 1 0;min-width:0;gap:0;margin:0}.msx.land .mg .mg-row.back{flex:2 1 0}.msx.land .mg .mg-row .mg-mon{flex:1 1 0}
-.msx.land .mg-a .mg-bg{width:100%;bottom:-150px}
-.msx.land .mg-b .mg-aid{height:88%}.msx.land .mg-b .mg-bub{max-width:190px}
-.msx.land .mg .mg-shelf .mg-mon{flex-basis:92px;--ms:84px}
-.msx.land .mg-0.mg .mg-aid{height:190px}
-/* 0体: 吹き出しは助手の頭の上に広く */
-.msx .mg-0.mg .mg-talk{top:auto;height:auto;left:8px;right:8px;flex-direction:column;align-items:center;justify-content:flex-end;gap:14px}
-.msx .mg-0.mg .mg-aid{height:300px;max-width:100%;object-position:50% 100%}.msx.s320 .mg-0.mg .mg-aid{height:190px}
-.msx .mg-0.mg .mg-bub{align-self:center;margin:0;max-width:280px;padding:8px 12px}
-.msx .mg-0.mg .mg-bub::after{right:50%;top:auto;bottom:-8px;margin:0 -6px 0 0;border-width:0 2px 2px 0}
+.msx.land .mg{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:10px;height:100%;padding-bottom:8px;box-sizing:border-box;--ms:92px;--mb:92px;--talk:126px;--bg:-143px}
+.msx.land .mg-side{min-height:0;justify-content:center}.msx.land .mg-bg{left:0;width:116%}
+.msx.land .mg-field{flex-direction:row;align-items:flex-end}.msx.land .mg-row{width:auto;flex:3 1 0;min-width:0}.msx.land .mg-row.back{flex-grow:2;margin:0}.msx.land .mg .mg-row .mg-mon{flex:1 1 0}
+.msx.land .mg-0 .mg-aid{height:190px}
 `;
 
 function MsxR3Box({ onClose, fromMb = false }) {
@@ -263,9 +250,7 @@ function MsxR3Box({ onClose, fromMb = false }) {
   const [fav, setFav] = useState([]);
   const [view, setViewState] = useState(msxMmNormView(null));
   const [page, setPage] = useState('gate'); // 'gate' 入口 / 'list' 一覧 / 'detail' 詳細 / 'edit' 名前と染色 / 'fuse' 合体
-  const [bubOff, setBubOff] = useState(false); // 入口の吹き出しをタップで消した
-  const [fromGate, setFromGate] = useState(false); // 見本: 入口の絵から詳細を開いた(戻ると入口へ)
-  const gateLook = msxMmGateLook();
+  const [fromGate, setFromGate] = useState(false); // 入口の絵から詳細を開いた(戻ると入口へ)
   const [tab, setTab] = useState('list'); // 一覧のタブ 'list' / 'bye'(お別れをまとめて選ぶ)
   const [pick, setPick] = useState([]); // お別れで選んだ子の id
   const [byeAsk, setByeAsk] = useState(null); // お別れの確かめ { ids }
@@ -402,27 +387,9 @@ function MsxR3Box({ onClose, fromMb = false }) {
   // ---- 入口(mm-02 型) ----
   else if (page === 'gate' || (page === 'fuse' && fuseEl)) {
     title = boxTitle;
-    if (gateLook) body = <MsxMmGateNew look={gateLook} box={box} assistN={assist ? assist.mons.length : 0} aid={aid} canFuse={typeof MonsucFuseSheet === 'function'}
+    body = <MsxMmGate box={box} assistN={assist ? assist.mons.length : 0} aid={aid} canFuse={typeof MonsucFuseSheet === 'function'}
       onMon={(m) => { setFromGate(true); setSel(m.id); setPage('detail'); setTechSel(null); setMsg(''); }} onList={() => { setPage('list'); setTab('list'); setMsg(''); }}
       onFuse={() => setPage('fuse')} onAssist={() => { setPage('assist'); setApick([]); setMsg(''); }}/>;
-    else body = (<div className="mm-gate">
-      <div className="mm-desk"><img className="mm-bg" src={msxKit() && !fromMb ? 'images/story-bg/bq_inn_room.webp' : 'images/story-bg/monhero_town.jpg'} alt=""/><img className="mm-aid" src={msxBody(aid, 'happy')} alt=""/>
-        {!bubOff && !fuseEl ? <div className="mm-bub" onClick={() => setBubOff(true)} role="button" style={JA_WRAP_STYLE} data-msx-mm-bub>{jaWrap(box.mons.length ? '育てたマスモンの様子を見にきたの?' : 'まだマスモンは、いないみたい。育成を最後まで終えると、ここに来るよ!')}</div> : null}</div>
-      {/* 入口は町の石畳の色の板(ui-rules §0b-1・r1205-045 神殿の手本と同じ部品)。いちばん使うボックスを大きく・絵つき、合体とメモリアルモンスターは小さい板。
-          黄の光るふち・絵文字のアイコンはやめた(黄は選択中の色)。押した先・data-* の目印は前のまま */}
-      <div className="mm-cards">
-        <PlaceTile tone="stone" shape="big" className="mm-card" label="マスモンボックス" sub={`${box.mons.length} / ${box.cap}体`}
-          pic={box.mons.length ? <span className="mm-pics">{box.mons.slice(-3).reverse().map((m) => <MsxMmArt key={m.id} m={m} size={44} thumb/>)}</span> : null}
-          onClick={() => { setPage('list'); setTab('list'); setMsg(''); }} data-msx-mm-open-list data-msx-r3-mmlist/>
-        <PlaceRow cols={typeof MonsucFuseSheet === 'function' ? 2 : 1} className="mm-cards2">
-          {typeof MonsucFuseSheet === 'function' ? <PlaceTile tone="stone" shape="small" className="mm-card" label="合体" sub={box.mons.length < 2 ? '2体からできる' : '2体から1体へ'}
-            onClick={() => setPage('fuse')} disabled={box.mons.length < 2} data-msx-r3-fuse/> : null}
-          <PlaceTile tone="stone" shape="small" className="mm-card mm-asb" label="メモリアルモンスター" sub={`${assist ? assist.mons.length : 0} / ${MSX_ASSIST_CAP}体`}
-            onClick={() => { setPage('assist'); setApick([]); setMsg(''); }} data-msx-mm-open-assist/>
-        </PlaceRow>
-      </div>
-      {box.memory.length ? <div className="mm-memo">思い出: {box.memory.slice(-5).map((m) => `${m.nick || msxMonName(m.species)}(${m.rank || '—'})`).join('・')}</div> : null}
-    </div>);
     foot = null; // 戻るは左上の1つ(2026-11-19 r1119-013 ⑥ B-3。下の帯にも同じ「← 戻る」があった)
   }
   // ---- メモリアルモンスター(合体の親・お別れしたモンスター。育成には使えない・編成にだけ入れる。外すと消える) ----
@@ -558,7 +525,7 @@ function MsxR3Box({ onClose, fromMb = false }) {
   }
   else { body = <div className="msx-note">見つかりませんでした</div>; foot = null; }
   return (<>
-    <style>{MSX_R3_CSS}</style><style>{MSX_MM_CSS}</style>{gateLook ? <style>{MSX_MG_CSS}</style> : null}
+    <style>{MSX_R3_CSS}</style><style>{MSX_MM_CSS}</style><style>{MSX_MG_CSS}</style>
     {/* 左上の戻るは、その画面の1つだけの出口(B-3・B-9)。メモモンは入口へ戻る(前は下の帯と行き先が違い、一覧へ戻っていた) */}
     <MsxHd back="戻る" onBack={page === 'gate' ? onClose
       : page === 'list' && tab === 'bye' ? () => { setTab('list'); setPick([]); }
@@ -575,25 +542,16 @@ function MsxR3Box({ onClose, fromMb = false }) {
 const MSX_MM_CSS = `
 .msx .mm{gap:0}
 .msx .mm-gate{flex:1 1 0;min-height:0;display:flex;flex-direction:column;gap:12px;padding-top:8px}
-.msx .mm-desk{position:relative;flex:1 1 0;min-height:200px;border-radius:16px;overflow:hidden;background:#2b3a2c;border:2px solid #e9dfc3;box-shadow:0 4px 0 #4f4630}
-/* 参考 mm-02 の組み立て: 右に助手の上半身、左に吹き出し。場面の高さに上限を付けて、助手が下に寄って上が大きく空かないようにする */
-.msx .mm-bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 60%}
-.msx .mm-aid{position:absolute;right:-4%;bottom:0;height:92%;width:60%;object-fit:contain;object-position:right bottom;filter:drop-shadow(0 4px 8px #0008)}
-.msx .mm-bub{cursor:pointer;position:absolute;z-index:1;left:10px;top:30%;max-width:62%;background:#fff;color:#1e1b4b;border-radius:14px;padding:10px 12px;font-size:13px;font-weight:900;line-height:1.5;box-shadow:0 4px 0 #0005}
 .msx .mm-cards{display:flex;flex-direction:column;gap:4px;flex:none}
 .msx .mm-keep{margin-top:4px;font-size:11px;font-weight:800;color:#c7d2fe;line-height:1.5}
 /* 入口の板(41-place-ui.jsx の PlaceTile)を .msx の中でも同じ形に。.msx button{padding:0} と :active{scale} に負けないように(.msx button.mhg-plate と同じ手) */
-.msx .mm-gate .mm-desk{flex:1 1 0;min-height:150px}
 .msx .mm-gate button.mhp-tile{padding:6px 10px}
 .msx .mm-gate button.mhp-tile.big{padding:8px 12px}
 .msx .mm-gate button.mhp-tile.small{padding:6px 4px;min-height:56px}
 .msx .mm-gate button.mhp-tile:enabled:active{transform:translateY(3px)}
 .msx .mm-gate button.mhp-tile:disabled{filter:grayscale(1);opacity:.55;cursor:default}
 .msx .mm-gate .mhp-row{margin-bottom:4px}
-.msx .mm-gate .mhp-tile.big .mhp-tile-pic{width:auto;min-width:56px;padding:0 6px}
-.msx .mm-pics{display:flex;align-items:flex-end;gap:2px}
-@media (max-width:359px){.msx .mm-gate .mhp-tile.small .mhp-tile-text>b{font-size:11px}.msx .mm-pics .mm-art{width:34px!important;height:34px!important}.msx .mm-gate .mhp-tile.big .mhp-tile-pic{min-width:44px;padding:0 4px}}
-.msx .mm-memo{font-size:10.5px;color:#cbd5e1;font-weight:700;line-height:1.5}
+@media (max-width:359px){.msx .mm-gate .mhp-tile.small .mhp-tile-text>b{font-size:11px}}
 .msx .mm-tabs{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:6px;margin-top:6px}
 .msx .mm-tabs button{min-height:44px;border-radius:12px;background:#1e1a36;border:1.5px solid #4a4380;font-size:13px;font-weight:900;text-align:center}
 .msx .mm-tabs button.on{background:linear-gradient(90deg,#f472b6,#fb923c);border-color:#fde047}
