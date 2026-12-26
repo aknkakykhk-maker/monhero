@@ -1,0 +1,69 @@
+// IPHONE.md の 3〜10 を、初めての人の形で本番のアドレスで通す。 node walk.js 大きさ 相棒
+const L=require('./lib.js');const [size,pick]=[process.argv[2]||'390x844',process.argv[3]||'Mocchi'],[W,H]=size.split('x').map(Number);
+const dir='/tmp/hb-prof-'+size+pick,out=`${__dirname}/walk-${size}-${pick}`;
+(async()=>{let h=await L.open({dir,W,H,out,fresh:true});const S=()=>h.js(h.SCREEN).catch(()=>'?');
+const keys=()=>h.js(()=>{const o={};for(const k of Object.keys(localStorage))if(/^(mh_|lmf_)/.test(k))o[k]=localStorage.getItem(k);return o});
+const story=()=>h.js(()=>JSON.parse(localStorage.getItem('mh_beat_quest_story_v2')||'null'));
+const sum=()=>h.js(()=>{const s=BEAT_QUEST_STORE.get();return JSON.stringify({隊:s.party.members.map(m=>[m.sp,m.exp]),装備:s.gear.items.length,武器:(s.arms&&s.arms.items||[]).length})});
+const enter=async()=>{await h.closeAll();await h.tap('[data-home-fac="rhythm"]');await h.p.waitForSelector('[data-rhythm-mode-hub]',{timeout:40000});await h.closeAll();await h.wait(700)};
+try{
+ await h.boot();h.say('版 '+await h.js(()=>fetch('version.json',{cache:'no-store'}).then(r=>r.text())));
+ // 入口
+ await h.tap('.mh-home-settings','設定');await h.wait(900);await h.shot('settei');await h.tap('button','デバッグ設定');await h.wait(1200);await h.shot('debug');await h.tap('[data-debug-group=trials] summary');await h.wait(500);await h.tap('[data-debug-trial=beat_quest_preview] [data-debug-trial-set=on]');await h.wait(400);await h.shot('ireru');h.must(await h.js(()=>localStorage.getItem('mh_beat_quest_preview_proto'))!=null,'設定→デバッグ設定→「ビートクエストを試す」が入になる',await h.text('[data-debug-trial=beat_quest_preview]'));
+ const k0=await keys();await h.boot(true);await enter();h.must(await h.has('[data-rhythm-mode-hub]'),'帯が出る',await h.text('[data-rhythm-mode-hub]'));await h.shot('obi');
+ // 4 帯→お話→相棒→名前
+ const t4=Date.now();await h.tap('[data-rhythm-mode-hub]');let n=0,scr='';for(let i=0;i<200;i++){await h.wait(350);scr=await S();if(scr==='戦い')break;
+  if(scr==='オープニング'){await h.wait(1200);await h.shot('opening');await h.js(()=>(document.querySelector('[data-beat-quest-opening-skip]')||document.querySelector('[data-beat-quest-opening-go]'))?.click());continue}
+  if(scr==='お話'){n++;if(n%12===1)await h.shot('hanashi');await h.js(()=>{const s=document.querySelector('[data-event-story]');const b=[...s.querySelectorAll('button')].find(x=>/^次へ$/.test(x.innerText.trim()));(b||s.querySelector('[data-story-sheet]')||s).click()});continue}
+  if(scr==='相棒選び'){h.say(`  相棒選びまで ${Math.round((Date.now()-t4)/1000)}秒・お話 ${n}枚`);await h.shot('aibou');await h.tap(`[data-beat-quest-starter-card="${pick}"]`);await h.wait(400);await h.tap('[data-beat-quest-starter-go]');await h.wait(1200);continue}
+  if(scr==='名前・染め'){await h.shot('namae');await h.p.fill('[data-beat-quest-look-name]','ルビィ').catch(()=>{});await h.js(()=>{(document.querySelector('[data-beat-quest-look-ok]')||document.querySelector('[data-beat-quest-look-skip]')).click()});await h.wait(900);continue}
+  if(scr==='染め'){await h.shot('some');await h.js(()=>(document.querySelector('[data-beat-quest-look-skip]')||document.querySelector('[data-beat-quest-look-ok]')).click());await h.wait(900);continue}
+  const c=await h.js(()=>{const b=document.querySelector('[data-rhythm-hub-intro-ok],[data-beat-quest-coach] button');if(b)b.click();return !!b});if(!c&&i%20===19)h.say(`  いま ${scr} ${JSON.stringify(await h.btns())}`)}
+ h.must(scr==='戦い','帯から最初の戦いまで着く',`${Math.round((Date.now()-t4)/1000)}秒・お話 ${n}枚・いま ${scr}`);await h.wait(1500);await h.shot('tatakai');
+ // 5〜8 戦い
+ let plays=0,rot=0,re=0,done=0;const T=Date.now();for(let i=0;i<900&&!done;i++){await h.wait(300);await h.watch();scr=await S();
+  const c=await h.js(()=>{const b=[...document.querySelectorAll('[data-beat-quest-coach]')].find(e=>e.getClientRects().length);const x=b&&[...b.querySelectorAll('button')].find(y=>!y.disabled);if(x)x.click();return b?b.innerText.replace(/\s+/g,' '):''});if(c){if(h.lastc!==c){h.lastc=c;h.say('  案内: '+c.slice(0,80))}}
+  if(scr==='お話'){await h.js(()=>{const s=document.querySelector('[data-event-story]');const b=[...s.querySelectorAll('button')];(b.find(x=>/^スキップ/.test(x.innerText.trim()))||b.find(x=>/^次へ$/.test(x.innerText.trim()))||s).click()});continue}
+  if(scr==='戦利品'||scr==='話の結果'){
+   if(scr==='戦利品'){await h.wait(900);await h.shot('senrihin');await h.js(()=>{const d=document.querySelector('[data-beat-quest-drops]');(d.querySelector('[data-beat-quest-drop-weapon] button,button[data-beat-quest-drop-weapon]')||d.querySelector('button')).click()});await h.wait(600);await h.js(()=>document.querySelector('[data-beat-quest-drop-confirm]')?.click());await h.wait(900);continue}
+   await h.wait(3500);await h.shot('kekka');h.say('  話の結果: '+(await h.text('[data-beat-quest-run-result]')).slice(0,220));
+   if(await h.has('[data-beat-quest-result-drop]:not([disabled])')){await h.tap('[data-beat-quest-result-drop]:not([disabled])');await h.wait(600);await h.js(()=>document.querySelector('[data-beat-quest-drop-confirm]')?.click());await h.wait(1500)}
+   for(let k=0;k<4&&await h.has('[data-bq-unlock-scene] button');k++){h.say('  解放: '+(await h.text('[data-bq-unlock-scene]')).slice(0,100));await h.shot('kaihou');await h.tap('[data-bq-unlock-scene] button');await h.wait(900)}
+   await h.js(()=>[...document.querySelectorAll('button')].find(x=>x.getClientRects().length&&/^分かった$/.test(x.innerText.trim()))?.click());await h.wait(700);
+   await h.tap('[data-beat-quest-run-result] button','^(地図へ|次へ|閉じる|クエストへ)');await h.wait(1500);continue}
+  if(scr==='地図'){done=1;break}
+  if(scr==='結果'||scr==='結果2'){if(h.lr!==plays){h.lr=plays;await h.wait(1000);await h.shot('kekka-ban')}await h.js(()=>(document.querySelector('[data-beat-quest-result-skip]')||document.querySelector('[data-beat-quest-result-next], [data-beat-quest-next]')||document.querySelector('[data-beat-quest-close]'))?.click());await h.wait(700);continue}
+  if(scr==='戦い'){const can=await h.has('[data-beat-quest-attack]:not([disabled]), [data-beat-quest-guard]');if(!can){await h.js(()=>document.querySelector('[data-beat-quest-rest]')?.click());continue}
+   if(plays===1&&!rot){rot=1;const o=[];for(const w of[1,2]){await h.tap('button','^(横画面|縦画面)$',5000).then(q=>o.push(q.t)).catch(e=>o.push(String(e).slice(0,120)));await h.wait(1600);await h.shot('muki'+w);const f=await h.js(h.OVERFLOW);if(f&&f.length)h.say('  はみ出し('+w+'回目): '+f.join(' / ').replace(/\n/g,' '))}h.must(o.length===2&&!/Error/.test(o.join()),'向きのボタンを2回押す',o.join(' → '));continue}
+   if(plays===2&&!re){re=1;const b0=await sum(),s0=await story(),bt=await h.js(()=>{const b=BEAT_QUEST_STORE.get().battle;return b?JSON.stringify({step:b.run&&b.run.step,foe:b.foe&&b.foe.name,hp:b.foe&&b.foe.hp}):null});await h.ctx.close();h.say('  ブラウザを閉じた → 開き直す');
+    const old=h;h=await L.open({dir,W,H,out,fresh:false});h.n=old.n;h.bad=old.bad;await h.boot();await enter();await h.tap('[data-rhythm-mode-hub]');await h.wait(2500);await h.shot('hirakinaoshi');
+    h.must(await sum()===b0,'開き直しても、隊・経験値・装備が同じ',await sum());h.must(JSON.stringify(await story())===JSON.stringify(s0),'物語の進みが同じ',JSON.stringify(s0));
+    h.say(`  前の戦い ${bt} → いま ${await S()} ${JSON.stringify(await h.btns())}`);
+    if(await S()!=='戦い'){for(let j=0;j<30&&await S()!=='戦い'&&await S()!=='お話';j++){const q=await h.js(()=>{const b=document.querySelector('[data-rhythm-hub-story-continue],[data-rhythm-hub-story],[data-beat-quest-story-open]');const g=document.querySelector('[data-beat-quest-map-go]'),k=document.querySelector('[data-beat-quest-story-skip]');const x=[k,g,b].find(e=>e&&e.getClientRects().length);if(x)x.click();return x?x.innerText.replace(/\s+/g,' ').slice(0,30):''});if(q)h.say('  押した: '+q);await h.wait(1200)}}
+    h.must(/戦い|お話/.test(await S()),'もう一度、戦いに入れる',await S());continue}
+   plays++;await h.play(String(plays));await h.wait(1200)}}
+ h.must(done,'第1話を最後まで通して地図へ',`演奏${plays}回・${Math.round((Date.now()-T)/1000)}秒 ${await sum()}`);
+ // 9 装備
+ await h.wait(900);await h.shot('chizu');h.say('  地図: '+(await h.text('[data-beat-quest-map-card]')).slice(0,200));
+ await h.tap('[data-beat-quest-map-gear]','',5000).catch(async e=>{h.must(false,'「装備に空きがあります」を押す',String(e)+' / '+await h.text('[data-beat-quest-map-card]'))});await h.wait(1200);await h.shot('soubi');h.say('  装備: '+S()+JSON.stringify(await h.btns()));
+ const sv=()=>h.js(()=>JSON.stringify(Object.keys(localStorage).filter(k=>/^mh_beat_quest_/.test(k)&&!/tutorial/.test(k)).sort().map(k=>[k,localStorage.getItem(k)])));const q0=await sv(),n0=(await h.text('[data-beat-quest-gear]')).match(/総合力 [\d,]+/)||[''];
+ await h.js(()=>document.querySelector('[data-beat-quest-coach] button')?.click());let put='';for(const k of['アクセ1を選ぶ','防具を選ぶ']){await h.tap(`button[aria-label="${k}"]`,'',4000).catch(e=>h.say(String(e).slice(0,160)));await h.wait(900);await h.shot('soubi-erabu');const t=await h.js(()=>{const b=[...document.querySelectorAll('[data-beat-quest-gear-item], .mhqg-pick button')].find(x=>x.getClientRects().length&&!x.disabled&&x.getAttribute('aria-pressed')!=='true'&&!/^(閉じる|選び直す|外す|育てる|鍛える)$/.test((x.innerText||'').trim()));if(!b)return'';const t=(b.innerText||b.getAttribute('aria-label')||'').replace(/\s+/g,' ');b.click();return t});h.say('  '+k+' → '+(t||'付ける物が無い')+' '+JSON.stringify(await h.btns()).slice(0,260));if(!t)continue;await h.wait(700);await h.shot('soubi-kuraberu');await h.tap('button','^(付ける|装備する|これにする|決定|装備|付け替える)',4000).catch(e=>h.say(String(e).slice(0,200)));await h.wait(1000);await h.shot('soubi-ato');if(await sv()!==q0){put=t;break}}
+ h.must(!!put,'装備を付ける',put+' '+n0[0]+' → '+((await h.text('[data-beat-quest-gear]')).match(/総合力 [\d,]+/)||[''])[0]);
+ const fs=require('fs');fs.writeFileSync(out+'/state.json',JSON.stringify(await keys()));
+ for(let i=0;i<6&&await S()!=='地図';i++){await h.js(()=>(document.querySelector('[data-beat-quest-gear] .mhqg-hd button')||document.querySelector('[data-beat-quest-coach] button'))?.click());await h.wait(700)}
+ // 10 第2話
+ await h.shot('chizu2');h.say('  地図: '+(await h.text('[data-beat-quest-map-card]')).slice(0,200));await h.tap('[data-beat-quest-map-go], [data-beat-quest-story-skip]');let p2=0,win='';for(let i=0;i<700&&!win;i++){await h.wait(300);await h.watch();scr=await S();
+  await h.js(()=>{const b=[...document.querySelectorAll('[data-beat-quest-coach]')].find(e=>e.getClientRects().length);const x=b&&[...b.querySelectorAll('button')].find(y=>!y.disabled);if(x)x.click()});
+  if(scr==='お話'){await h.js(()=>{const s=document.querySelector('[data-event-story]');const b=[...s.querySelectorAll('button')];(b.find(x=>/^スキップ/.test(x.innerText.trim()))||b.find(x=>/^次へ$/.test(x.innerText.trim()))||s).click()});continue}
+  if(scr==='名前・染め'||scr==='染め'){await h.js(()=>(document.querySelector('[data-beat-quest-look-skip]')||document.querySelector('[data-beat-quest-look-ok]')).click());continue}
+  if(scr==='物語の装備'){await h.js(()=>document.querySelector('[data-beat-quest-story-equip-apply]')?.click());continue}
+  if(scr==='地図'&&p2){win=((await story()).cleared||[]).includes(2)?'win':'';if(win)break}
+  if(scr==='話の結果'){win=await h.js(()=>document.querySelector('[data-beat-quest-run-result]').getAttribute('data-beat-quest-run-result'));break}
+  if(scr==='戦利品'){await h.wait(600);await h.js(()=>document.querySelector('[data-beat-quest-drops] button').click());await h.wait(500);await h.js(()=>document.querySelector('[data-beat-quest-drop-confirm]')?.click());continue}
+  if(scr==='結果'||scr==='結果2'){await h.js(()=>(document.querySelector('[data-beat-quest-result-skip]')||document.querySelector('[data-beat-quest-result-next], [data-beat-quest-next]')||document.querySelector('[data-beat-quest-close]'))?.click());continue}
+  if(scr==='戦い'){if(!(await h.has('[data-beat-quest-attack]:not([disabled]), [data-beat-quest-guard]'))){await h.js(()=>document.querySelector('[data-beat-quest-rest]')?.click());continue}if(!p2)await h.shot('dai2wa');p2++;await h.play('2-'+p2);await h.wait(900)}}
+ await h.wait(2500);await h.shot('kekka2');h.must(win==='win','第2話を戦って勝つ',`${win}・演奏${p2}回 `+(await h.text('[data-beat-quest-run-result]')).slice(0,160));
+ fs.writeFileSync(out+'/state2.json',JSON.stringify(await keys()));
+}catch(e){h.must(false,'止まった',String(e.stack||e).slice(0,400));h.say(JSON.stringify(await h.btns().catch(()=>0)));await h.shot('ng')}
+h.say('送ろうとした(止めた・書く物だけ) '+[...new Set(h.sent)].filter(x=>/^POST/.test(x)).join(' ').replace(/\/rest\/v1\//g,'').slice(0,500));
+h.say(`終わり NG ${h.bad} 画面のエラー ${h.errs.length}`);await h.ctx.close()})();

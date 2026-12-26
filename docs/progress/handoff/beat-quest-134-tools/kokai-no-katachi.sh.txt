@@ -1,0 +1,6 @@
+cd /home/user/monhero; S=/tmp/claude-0/s/801921030606/scratchpad/kagi; rm -f $S/res*.txt; node tools/build.js > $S/build.txt 2>&1 || { echo 組み立て失敗; tail -5 $S/build.txt; exit; }; echo 組み立てた > $S/built
+D=/tmp/claude-0/s/801921030606/scratchpad/snap-open; mkdir -p $D/monster-hero $D/tools/mode
+for f in monster-hero/*; do b=$(basename $f); case $b in audio|src) ln -s $PWD/$f $D/monster-hero/$b;; images) cp -rl $f $D/monster-hero/;; *) cp -r $f $D/monster-hero/;; esac; done
+for f in tools/*; do b=$(basename $f); [ $b = mode ] || ln -s $PWD/$f $D/tools/$b; done
+for f in tools/mode/*; do case $f in *.js) cp $f $D/tools/mode/;; *) ln -s $PWD/$f $D/tools/mode/;; esac; done; ln -s $PWD/docs $D/docs; echo 写した > $S/snapped
+ls tools/mode/beat-quest-*-check.js tools/boot/save-keys-check.js tools/image-asset-check.js tools/check-syntax.js tools/undefined-reference-check.js | while read f; do grep -q "playwright\|chromium" $f || echo $f; done | xargs -P 3 -I{} bash -c 'f={}; o='$S'/$(basename $f).txt; timeout 170 node $f > $o 2>&1 && echo "OK $f" || echo "NG $f"' > $S/res.txt; grep -c OK $S/res.txt; grep NG $S/res.txt

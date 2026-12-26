@@ -1,0 +1,15 @@
+// IPHONE.md の 3(セーブを消す)と、試す入口の入/切で記録が残るか。 node walk3.js 大きさ state.json
+const L=require('./lib.js');const size=process.argv[2]||'390x844',[W,H]=size.split('x').map(Number);
+(async()=>{const h=await L.open({dir:'/tmp/hb-prof3-'+size,W,H,out:`${__dirname}/walk3-${size}`,fresh:true,state:process.argv[3]});
+const keys=()=>h.js(()=>{const o={};for(const k of Object.keys(localStorage))if(/^(mh_|lmf_)/.test(k))o[k]=localStorage.getItem(k);return o});
+const dbg=async()=>{await h.closeAll();await h.tap('.mh-home-settings','設定');await h.wait(900);await h.tap('button','デバッグ設定');await h.wait(1200)};
+const set=async on=>{await dbg();if(!(await h.js(()=>document.querySelector('[data-debug-group=trials]').open)))await h.tap('[data-debug-group=trials] summary');await h.wait(500);await h.tap(`[data-debug-trial=beat_quest_preview] [data-debug-trial-set=${on}]`);await h.wait(500);await h.boot(true)};
+const belt=async()=>{await h.tap('[data-home-fac="rhythm"]');await h.wait(3500);await h.closeAll();const t=await h.text('[data-rhythm-mode-hub]');await h.shot('obi');await h.boot(true);return t};
+const bq=o=>JSON.stringify(Object.keys(o).filter(k=>/beat_quest|gear_common/.test(k)&&k!=='mh_beat_quest_preview_proto').sort().map(k=>[k,o[k]]));
+try{await h.boot();await set('on');const a=await keys();h.say('ビートクエストの保存 '+Object.keys(a).filter(k=>/beat_quest/.test(k)).join(' '));h.say('入の帯「'+await belt()+'」');
+ await set('off');h.say('切の帯「'+await belt()+'」');h.must(bq(await keys())===bq(a),'切にしても記録が残る');await set('on');h.must(bq(await keys())===bq(a),'もう一度入にしても記録が同じ');
+ const b=await keys();await dbg();await h.tap('button','モンヒロビート デバッグ');await h.wait(1500);await h.shot('beatdebug');h.say('  モンヒロビート デバッグの画面: '+JSON.stringify(await h.btns()).slice(0,500));if(!(await h.js(()=>!!document.querySelector('[data-debug-beat-quest-reset-go]')))){for(const t of await h.js(()=>[...document.querySelectorAll('[role=tab],[data-rhythm-debug-tab]')].map(x=>x.innerText.trim()))){await h.tap('[role=tab],[data-rhythm-debug-tab]',t.replace(/[.*+?^${}()|[\]\\]/g,'.').slice(0,8));await h.wait(500);if(await h.js(()=>!!document.querySelector('[data-debug-beat-quest-reset-go]'))){h.say('  見つけたタブ: '+t);break}}}
+ await h.shot('kesu');await Promise.all([h.p.waitForNavigation({timeout:60000}).catch(()=>{}),h.tap('[data-debug-beat-quest-reset-go]')]);await h.boot();const c=await keys();const gone=Object.keys(b).filter(k=>!(k in c)||(/beat_quest/.test(k)&&c[k]!==b[k])),oth=Object.keys(b).filter(k=>!/beat_quest/.test(k)&&c[k]!==b[k]);
+ h.say('消えた・変わったビートクエストの保存 '+gone.join(' '));h.say('残ったビートクエストの保存 '+Object.keys(c).filter(k=>/beat_quest/.test(k)).map(k=>k+'='+String(c[k]).slice(0,40)).join(' '));h.say('ほかの遊びで変わった保存 '+oth.join(' '));
+ await h.tap('[data-home-fac="rhythm"]');await h.wait(3000);await h.closeAll();await h.tap('[data-rhythm-mode-hub]');await h.wait(3000);h.must(/オープニング|お話/.test(await h.js(h.SCREEN)),'消した後は、始まりのお話から',await h.js(h.SCREEN));await h.shot('hajime');
+}catch(e){h.must(false,'止まった',String(e.message).slice(0,400));await h.shot('ng')}h.say(`終わり NG ${h.bad} 画面のエラー ${h.errs.length}`);await h.ctx.close()})();

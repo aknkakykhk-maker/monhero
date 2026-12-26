@@ -1,0 +1,8 @@
+#!/bin/bash
+# 本番のアドレスで3本を一緒に回す
+cd "$(dirname "$0")"; unset BASE; export NODE_PATH=$(npm root -g)
+S=$PWD/../pt/tate-Mocchi/state-after8.json
+node walk.js 390x844 Mocchi > hon1.txt 2>&1 &
+EP=9 node walk2.js 844x390 $S > hon2.txt 2>&1 &
+node walk3.js 390x844 $S > hon3.txt 2>&1 &
+wait; grep -h '終わり NG' hon1.txt hon2.txt hon3.txt
