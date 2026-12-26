@@ -155,7 +155,7 @@ function WaveResultScreen({
                 <div className="text-orange-300/80 font-mono leading-none" style={{fontSize:'7px'}}><BattleNum of={f=>`累計${f(cumDmg)}`} room={battleResultPx()/4-14} base={7} min={7}/></div>
                 <div className="font-mono font-black text-cyan-300 leading-none" style={{fontSize:'9px'}}>+{battlePctNum(total/100,battleResultPx()/4-14)}%</div>
                 {gained>0&&<div className="text-emerald-400 font-mono leading-none" style={{fontSize:'7px'}}>{normalGained!==gained?`通常 +${battlePctNum(normalGained/100)} → 実際 +${battlePctNum(gained/100)}`:`(+${battlePctNum(gained/100)})`}</div>}
-                {mon&&<div className="text-indigo-300 font-mono font-black leading-none" style={{fontSize:'8px'}}>適性込合計+{battlePctNum(combinedTotal/100,battleResultPx()/4-14)}%</div>}
+                {mon&&<div className="text-indigo-300 font-mono font-black leading-none" style={{fontSize:'8px'}}>適性込合計{combinedTotal<0?'-':'+'}{battlePctNum(combinedTotal/100,battleResultPx()/4-14)}%</div>}
               </div>);})}
           </div>
         </div>)}

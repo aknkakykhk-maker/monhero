@@ -20,7 +20,7 @@ const OUT = path.resolve(args[0] || '.'), MODE = opt('--mode', 'classic'), TAG =
 const SIZES = opt('--sizes', '390x844,320x568,844x390,1000x1240').split(',').map((s) => s.split('x').map(Number));
 const PORT = Number(opt('--port', '8941')), VIDEO = args.includes('--video'), SECS = Number(opt('--secs', '14')), ONLY = opt('--only', ''), NUM = opt('--num', 'short');
 const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json', '.css': 'text/css', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.svg': 'image/svg+xml', '.mp3': 'audio/mpeg', '.ico': 'image/x-icon' };
-const HOOK = 'window.__dd={addPopup:(...a)=>addPopup(...a),setDistDmgBonus,setEnemy,setHp,setMaxHp,setWaveResult,setGameState,setShowBattleLog,setEnemyIntent,setEnemyNextIntent};\n';
+const HOOK = 'window.__dd={addPopup:(...a)=>addPopup(...a),setDistDmgBonus,setEnemy,setHp,setMaxHp,setWaveResult,setGameState,setShowBattleLog,setEnemyIntent,setEnemyNextIntent,setDistAptPct};\n';
 const serve = () => new Promise((resolve) => { const s = http.createServer((q, r) => {
   const rel = decodeURIComponent(q.url.split('?')[0]).replace(/^\/+/, '');
   const file = [OVER && path.join(path.resolve(OVER), rel), path.join(ROOT, rel)].find((f) => f && fs.existsSync(f) && !fs.statSync(f).isDirectory());
@@ -172,6 +172,8 @@ const open = async (page) => {
         await page.evaluate((N) => window.__dd.setWaveResult((r) => r && ({ ...r, totalDamage: N, totalAllDamage: N * 4, distDamage: [N * .4, N * .3, N * .2, N * .1].map(Math.floor), totalDistDamage: [N, N * .8, N * .5, N * .3].map(Math.floor), normalGainedDistBonus: [4308, 3231, 21.54, 1.07], gainedDistBonus: [4308, 3231, 21.54, 1.07], newDistBonus: [2178121.844, 19278.86, 123.4, 1.5] })), N);
         await page.waitForTimeout(1600); if (!(await page.getByText('WAVE 与ダメージ').count())) throw new Error('結果の画面が先へ進んだ');
         await page.screenshot({ path: path.join(OUT, `${MODE}-${sw}x${sh}-result-${TAG}.png`) }); }
+      // 適性がマイナスの距離(補正+1%・適性-20%)
+      if (ONLY === 'result') { await page.setViewportSize({ width: SIZES[0][0], height: SIZES[0][1] }); await page.evaluate(() => { window.__dd.setDistAptPct([-.2, 0, 0, 0]); window.__dd.setWaveResult((r) => ({ ...r, newDistBonus: [.01, .01, .01, .01] })); }); await page.waitForTimeout(500); console.log('適性込合計:', await page.evaluate(() => (document.body.innerText.match(/適性込合計\s*[^\n]*/) || [''])[0])); await page.screenshot({ path: path.join(OUT, `${MODE}-minus-${TAG}.png`) }); }
       if (errors.length) { ng++; console.log('例外', errors.slice(0, 3)); }
       await ctx.close();
     }

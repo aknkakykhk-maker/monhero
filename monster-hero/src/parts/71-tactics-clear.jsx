@@ -104,7 +104,7 @@ const TacticsClearRail = ({ enemy, enemyDist, moveTo, chances, showAll, dists, b
     <div data-tactics-clear-rail data-tactics-range-lane={enemyDist} data-tactics-range-move={moveTo != null && moveTo !== enemyDist ? String(moveTo) : undefined} className="tc-rail">
       {[0, 1, 2, 3].map((i) => {
         const here = enemyDist === i, next = moveTo === i && !here, pct = chances ? chances[i] : null, lv = broken[i] || 0;
-        const dist = dists && Number.isFinite(dists[i]) ? dists[i] * 100 : null;
+        const dist = dists && Number.isFinite(dists[i]) ? (Math.abs(dists[i]) < 10 ? Number((dists[i] * 100).toFixed(1)) : dists[i] * 100) : null;
         const eye = dist == null && Number.isInteger(pct) && pct > 0 && (showAll || i === best);
         return (
           <span key={i} data-tactics-range-cell={i} data-tactics-range-enemy={here ? 'true' : undefined} data-tc-dist={i} className={`${here ? 'is-here' : ''}${next ? ' is-next' : ''}${lv ? ' is-broken' : ''}`}

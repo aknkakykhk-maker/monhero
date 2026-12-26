@@ -30,4 +30,10 @@ const has = (name, ok) => { if (!ok) ng++; console.log(`${ok ? 'OK' : 'NG'}: ${n
 has('吹き出しは元の字(text)を残し、描く字(shown)を別に持つ', app.includes('{id,text,shown,side,color,slot:popupSlot,fx}'));
 has('吹き出しを描く所は、どれも短い字を使う', !battle.includes('{p.text}</div>') && battle.split('{p.shown??p.text}</div>').length > 6);
 has('ログは細かい数字にする', app.includes("battleNumText(String(text ?? '').trim(), true, battleNumKeepNames())"));
+// battlePctNum は符号を落とすので、マイナスになる所は符号を別に付ける(「適性込合計」が −19% なのに +19% と出た・2026-12-26 ミハリの指摘)
+const result = read('68-screen-run-result.jsx'), clear = read('71-tactics-clear.jsx');
+const apt = (/適性込合計(\{combinedTotal<0\?'-':'\+'\})\{battlePctNum\(/.exec(result) || [])[1];
+has('「適性込合計」はマイナスなら - を付ける', !!apt); if (apt) eq('適性込合計 補正+1%・適性-20%', new Function('combinedTotal', `return ${apt.slice(1, -1)}`)(-19) + battlePctNum(-0.19) + '%', '-19.0%');
+has('枠の下の距離補正は符号を別に付ける', battle.includes("{totalBonus>0?'+':''}{totalBonus<0?'-':''}{battlePctNum(totalBonus,") && clear.includes("{dist > 0 ? '+' : dist < 0 ? '−' : ''}"));
+has('列の見出しの距離補正は、丸めてから符号を決める(「+0%」にしない)', clear.includes('Number((dists[i] * 100).toFixed(1)) : dists[i] * 100'));
 console.log(ng ? `NG ${ng}` : 'すべてOK'); process.exit(ng ? 1 : 0);
