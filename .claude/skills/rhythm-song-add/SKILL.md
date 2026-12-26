@@ -50,7 +50,8 @@ description: Add a new song to モンヒロビート (the rhythm-game mode of �
 - **譜面の見本は、音つきの動画・普通の速さ・字幕つきで見せる**(2026-12-10 r1210-100 社長「そんな画像見せられても全くわかんないよね」)。
   GIF・止め絵だけで見せない。MASTER は曲の頭から終わりまでの通しを1本、HELL は山場を含む30秒ほどを1本。縦持ち・幅360ほどの mp4。
   撮るのは `node tools/mode/rhythm-chart-sample-video.js --notes <譜面.json> --song <曲> --marker <曲>-v3-master --diff MASTER --clips 0-<曲の秒> --fps 15 --w 360 --h 780`
-  (自動の手は空中のノーツも空中の線の高さで叩く。MISS が出たら道具を直してから撮る)。
+  **HELL は `--notes`・`--marker` を付けず** `--song <曲> --diff HELL --clips <山場>` で、いまの譜面をそのまま撮る(差し替えでは空中の高さが落ちる)。
+  MISS(「途中で切れた」)が出たら見せずに、譜面か道具のどちらが悪いかを調べて直してから撮る(譜面の側の間違いが見つかったことがある)。
   字幕は場面(ボスの登場・止まって動く×3 など)の秒の間だけ出す。ASS ファイルを書き、`ffmpeg -i <動画> -vf subtitles=<字幕.ass> -c:a copy <出力>` で焼く(日本語の字体は WenQuanYi Zen Hei)。
   できた動画は `docs/progress/<作業の場所>/` にコミットして窓口へ送る
 - **遊ぶ長さは5分まで**(`rhythm-song-length-check.js` の `MAX_PLAY_MS`)。超える曲は一覧の `playEndMs` で小節の区切りに終える(デュラハンの形)。
@@ -77,6 +78,8 @@ description: Add a new song to モンヒロビート (the rhythm-game mode of �
 | 音源 | mp4 / m4a / mp3 のどれか1つ |
 | ジャケット | 画像1枚 |
 | 歌詞カード(届いたときだけ) | 画像(裏ジャケット等)。§3 の終わりのとおり登録する |
+
+「短く切って」と頼まれた長い曲・写真から作るジャケットは、先に [`song-short-cut`](../song-short-cut/SKILL.md) スキルで仕上げる。
 
 **曲名は音源のファイル名から取る。** UTF-8を16進で綴った形で届くことがある
 （`E7A681E696AD…` → `禁断のレジスタンス`）。
@@ -218,7 +221,7 @@ node -e "require('./tools/node_modules/sharp')('<元絵>')
 | 譜面のマーカー（`RELEASED_MARKERS` / `// <…-notes>`） | `-` 区切り＋`-v3` | `freedom-dive-v3` |
 | ファイル名 | `-` 区切り | `bgm-freedom-dive.mp3` / `freedom-dive.jpg` |
 
-新曲の `RELEASED_MARKERS` と `RELEASED_TRACKS` は曲ファイルから作る。音源IDが曲IDと異なる場合は `trackId` に書く。
+新曲は `tools/mode/rhythm-runtime-notes.js` の `RELEASED_MARKERS` と `RELEASED_TRACKS` へ1行ずつ足す(忘れると、盛り上がる区間が書かれず、§6 の `collect` が「曲の一覧情報が不正です」で止まる)。音源IDが曲IDと異なる場合は `trackId` に書く。
 曲ファイルの `beats` が `RHYTHM_SONG_BEATS` に入る（道の演出の拍の線が使う）。
 値は解析ファイルの `timing` の `[beatMs, beatZeroMs, beatsPerBar]`。`node tools/mode/rhythm-song-beats-check.js` が抜けと写し間違いを見つける。
 §6 で入れ物を作ってから `node tools/mode/rhythm-song-climax.js --write` を打つ（盛り上がる区間の表 `RHYTHM_SONG_CLIMAX`。オプション「盛り上がりの光」が使う）。
@@ -411,7 +414,7 @@ CHAIN SLIDE の決めごと(台帳 r1209-017 とその追記)どおりの帯を�
 
 1. §6 の曲情報の `levels` に `"HELL":1` を含めて入れ物を作る。
 2. `RHYTHM_HELL_CHARTS` と `RHYTHM_PROTO_SONGS` の `<songId>_hell_debug` は自動で付く。
-3. `rhythm-hell-mix.js` の `SONGS` は `beats` と `hell` の内容から作る。標準は
+3. `rhythm-hell-mix.js` の `SONGS` へ、直前の新曲の行にならって1行足す(無いと `--write` が断る。`zero`・`beat` は曲ファイルの `beats` と同じ値)。標準は
    `source:'audio'`・`crosses:'auto'`・`crossUpper:'mover'`・`crossDepth:-1`・**`precision:true`**（2026-11-11）。
    比べる `variant` や曲に固有の設定は曲ファイルの `hell` に書く。`drawers` は書かない。
 4. `variant` を 0〜3 で比べ、**モンスター4個・水平クロス0・帯の中0**を満たすうち、横持ちの「交差」「届きにくい」が少ないものを選ぶ
