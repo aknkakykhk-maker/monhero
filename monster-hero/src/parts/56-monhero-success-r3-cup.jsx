@@ -552,7 +552,7 @@ function MsxR3PreDesk({ run, v, ev, onBack, onGo, onPause }) {
 function MsxR3Battle({ run, setRun, v, ev, ctx, bondLv, onPause, debug }) {
   const { SUC } = msxSuc;
   const s = run.s; const b = s.battle; const st3 = run.out && run.out.r3 ? run.out.r3 : null; // 勝ち負けを付けたあとの段
-  const st3B = st3 ? { kind: st3.kind, ...(st3.kind === 'cup' && typeof SUC.cupsOf === 'function' ? (() => { const c = (SUC.cupsOf({ ...s, turn: st3.from || s.turn }) || []).find((x) => x.name === st3.name); return c ? { star: c.star, sys: c.sys } : {}; })() : {}) } : null; // 結果の段の会場(試合と同じ会場にそろえる)
+  const st3B = msxR3EndBattle(SUC, s, st3); // 結果の段の会場(試合と同じ会場にそろえる)
   const [engine, setEngine] = useState(typeof window !== 'undefined' ? window.ASSISTANT_MASMON_BATTLE || null : null);
   const [failed, setFailed] = useState(false);
   const [tables, setTables] = useState(false);
