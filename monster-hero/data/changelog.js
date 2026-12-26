@@ -40,7 +40,7 @@
 //                            (公開の印の一覧 RELEASE_FLAGS には登録しない。登録の無い印は、いつも切として扱われる)
 const CHANGELOG = [
   {
-    date: "2026-12-26 13:07", type:'fix', group:'ui', status:'new', minor:true, title:'ホームの会話の印が、助手の絵に重ならないようにしました',
+    date: "2026-12-26 13:07", type:'fix', group:'assistant', status:'new', minor:true, title:'ホームの会話の印が、助手の絵に重ならないようにしました',
     items:[
       'ホームで助手どうしの会話を知らせる印(顔と吹き出し)が、助手の絵や台詞の箱・イベントの帯に重なっていたのを、重ならない所へ動かしました。',
     ],
