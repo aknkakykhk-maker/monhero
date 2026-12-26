@@ -12502,7 +12502,7 @@ function MonsterHeroGame() {
       });
       if (!out.ok) return out;
       // ミッション・仲良し度・自動の限界突破は、いつもの周回と同じ入口へ。仲良し度は1日の上限で止まるので、上限に届く回数だけ呼ぶ
-      try { await saveMissionProgress('quickClear', out.loops); for (let i = 0; i < Math.min(out.loops, 10); i++) addAssistantBond('quickClear'); } catch (_) {}
+      try { out.mission = await saveMissionExpedition(out.loops); for (let i = 0; i < Math.min(out.loops, 10); i++) addAssistantBond('quickClear'); } catch (_) {}
       try { const gold = goldRef.current, psyche = ownedItemCount(ownedItemsRef.current, BREAKTHROUGH_ITEM_ID); out.broke = expeditionBreakSpent(await executeAutoRepeatBreakthroughs(out.bonds.map(b => b.id)), gold, psyche); } catch (_) {}
       return out;
     } finally { expeditionClaimingRef.current = false; }
@@ -12625,7 +12625,7 @@ function MonsterHeroGame() {
       {gameState === 'HOME' && !assistantLifeOpenNow && !successScreenOpen && expeditionNew.hint && !expeditionHintHoldRef.current && activeAssistant && !quickGuideBusy && !quickGuideActive && !xmasNovelOpen
         && !rhythmEventStoryPending && !rhythmHellGuide && !onboardingPreview && !(RELEASE_FLAGS.friends===true && friendRequestInfo.count>0 && friendNoticeDismissed!==(friendRequestInfo.ids||[]).join(',')) && (
         <ExpeditionHomeHint assistant={activeAssistant} onShown={() => { void markExpeditionTutorial({ home: true }); }} onGone={() => setExpeditionNew(cur => ({ ...cur, hint: false }))} onHold={() => { expeditionHintHoldRef.current = true; setExpeditionNew(cur => ({ ...cur, hint: false })); }} onOpen={() => { void markExpeditionTutorial({ home: true }); openExpedition('open'); }}/>)}
-      {gameState==='EXPEDITION' && <ExpeditionScreen key={expeditionView} api={expeditionApi} start={expeditionView} onClose={closeExpedition}/>}
+      {gameState==='EXPEDITION' && <ExpeditionScreen key={expeditionView} api={expeditionApi} start={expeditionView} onClose={missionBack('EXPEDITION', closeExpedition)} back={missionBackLabel('EXPEDITION', 'ホームへ戻る')}/>}
       {expeditionTrial && runStage && isRunStage(gameState) && <ExpeditionTrialBar laps={expeditionTrial.laps} onStop={() => { void endExpeditionTrial(false); }}/>}
     </>);
   };
@@ -14477,7 +14477,7 @@ function MonsterHeroGame() {
     // 記録を残さない戦い(バトルのれんしゅう・デバッグ戦)ではミッションも進めない。
     // 正式実装前のモンスターを連れた周回も同じ扱いにする
     // ビート・カード・助手・フレンドの数(2026-11-08)はバトルの周回と関係ないので、ここでは止めない
-    const battleEvent=!['beatPlay','beatClear','cardPlay','cardWin','assistantTouch','friendVisit'].includes(event);
+    const battleEvent=!['beatPlay','beatClear','cardPlay','cardWin','assistantTouch','friendVisit','dungeonFloor','successTurn'].includes(event);
     if (battleEvent && (debugBattleRef.current || runHasDebugOnlyMonster())) return;
     const n=Math.max(0,Math.floor(Number(amount)||0));
     if(n<=0)return;
@@ -14504,6 +14504,9 @@ function MonsterHeroGame() {
       cardWin:{key:'cardWins',daily:true,weekly:true,monthly:true},
       assistantTouch:{key:'assistantTouches',daily:true,weekly:true,monthly:true},
       friendVisit:{key:'friendVisits',daily:true,weekly:true,monthly:true},
+      // ランダム枠(2026-12-26)。ビートダンジョンで越えた階・モンヒロサクセスで進めたターン
+      dungeonFloor:{key:'dungeonFloors',daily:true,weekly:true,monthly:true},
+      successTurn:{key:'successTurns',daily:true,weekly:true,monthly:true},
     }[event];
     if(!rule)return;
     const next=normalizeMissions(missionsRef.current);
@@ -14515,6 +14518,14 @@ function MonsterHeroGame() {
     if(event==='assistantTouch'){ const day=missionDailyPeriod(); if(!next.weeklyAssistantDays.includes(day))next.weeklyAssistantDays=[...next.weeklyAssistantDays,day]; if(!next.monthlyAssistantDays.includes(day))next.monthlyAssistantDays=[...next.monthlyAssistantDays,day]; }
     const reconciled=reconcileMonthlyMissionCompletions(next);
     missionsRef.current=reconciled; setMissions(reconciled); await storeSet('mh_missions',reconciled,false);
+  };
+  // 遠征で受け取った周をミッションに数える(r1223-948・978。数え方は 17 の missionAddExpedition)。返すのは進んだ数(旅の記録に出す)
+  const saveMissionExpedition = async (loops) => {
+    const { state, quick, wins } = missionAddExpedition(missionsRef.current, loops);
+    if (!quick) return null;
+    const reconciled = reconcileMonthlyMissionCompletions(state);
+    missionsRef.current = reconciled; setMissions(reconciled); await storeSet('mh_missions', reconciled, false);
+    return { quick, wins };
   };
   // 開いたまま朝4時をまたいだとき、ログインボーナスと「ログイン」のミッションを届ける(起動のときと同じ決まり)。
   //   HOME にいて画面が見えているときだけ動く。同じ日の2回目は grantLoginBonus が渡さない。3つを1つの取引で保存し、書けなければ何も変えない
@@ -14655,6 +14666,9 @@ function MonsterHeroGame() {
       quick: isQuickDifficultyUnlocked('Beginner', clearCounts, proClearCounts, extremeDifficultyClearCounts),
       tactics: battleModePlayable(BATTLE_MODE_TACTICS), pro, tacticsPro: pro && battleModePlayable(BATTLE_MODE_TACTICS_PRO),
       species, tacticsSpecies: species && battleModePlayable(BATTLE_MODE_TACTICS_SPECIES), extreme: extremeUnlocked,
+      dungeon: RHYTHM_MODE_PUBLIC_RELEASE === true && typeof rhythmDungeonOpen === 'function' && rhythmDungeonOpen(),
+      success: typeof assistantLifeSuccessOn === 'function' && assistantLifeSuccessOn(),
+      expedition: expeditionOn() && isQuickDifficultyUnlocked('Beginner', clearCounts, proClearCounts, extremeDifficultyClearCounts),
       life, friendHouse: life && typeof alfEnabled === 'function' && alfEnabled(),
     };
   };
@@ -14674,6 +14688,7 @@ function MonsterHeroGame() {
     const way = MISSION_GO_WAYS[wayId];
     if (!way || missionGoBusyRef.current) return;
     if (way.tab) { setMissionTab(way.tab); return; }
+    if (way.screen === 'SUCCESS') { assistantLifeSuccessOpen({ from: 'mission' }); return; }
     missionGoBusyRef.current = true;
     const trip = { screen: way.screen, tab: missionTab, id: mission.id, offset };
     setMissionTrip(trip);
@@ -14681,6 +14696,8 @@ function MonsterHeroGame() {
       if (way.screen === 'LIFE') { MISSION_LIFE_BACK.on = () => backToMissions(trip); setGameState('HOME'); if (way.lifeTab) assistantLifeOpenTab(way.lifeTab); else assistantLifeOpenScreen(); }
       else if (wayId === 'battle') openBattleSystemSelect();
       else if (wayId === 'beat') await openRhythmDemo();
+      else if (wayId === 'dungeon') await openRhythmDemo({ to: way.screen });
+      else if (wayId === 'expedition') openExpedition('open');
       else if (wayId === 'card') { setCardOrigin('home'); setGameState('CARD_TOP'); }
       else if (wayId === 'market') await openHomeMarket();
       else if (way.screen === 'SPECIES_CHALLENGE_SELECT') { setBattleSystem(battleSystemOf(way.mode).id); await openSpeciesChallengeSelection({ saveProgress: !debugBattle, fromDebug: debugBattle, mode: way.mode }); }
@@ -24311,7 +24328,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
           onReturn={()=>{void openRhythmDemo({to:'RHYTHM_MULTI'});}} />
         {(gameState==='RHYTHM_DUNGEON'||gameState==='RHYTHM_ENDLESS')&&<RhythmDungeonScreen kind={gameState==='RHYTHM_ENDLESS'?'endless':'dungeon'} bestRecords={rhythmBestRecords} rank={rhythmDungeonRankApi}
           // 追記53(社長 12/15): ダンジョン(無限回廊は段の「無限」)の入口はモード選びの「ダンジョン」だけ。ビートクエストの入口からは来ないので、戻るはモード選びへ
-          onBack={()=>setGameState('RHYTHM_MODE_SELECT')}
+          onBack={missionBack('RHYTHM_DUNGEON',()=>setGameState('RHYTHM_MODE_SELECT'))} backLabel={missionBackLabel('RHYTHM_DUNGEON','モード選びへ戻る')}
           onPlayFloor={(song,difficulty,config)=>{if(rhythmSettings.quietDuringPlay)RHYTHM_QUIET_MODE.enter();setRhythmPlay({song,difficulty,from:'dungeon',dungeon:config,dungeonBack:gameState});setGameState('RHYTHM_PLAY');}}/>}
         {/* 入口まとめ・ビートクエスト(2026-12-11 段1・r1211-022)。見る印 mh_beat_quest_preview_proto の端末だけ開ける */}
         {gameState==='RHYTHM_HUB'&&(<RhythmBeatHubScreen onBack={()=>setGameState('RHYTHM_MODE_SELECT')}

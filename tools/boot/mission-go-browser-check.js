@@ -2,6 +2,7 @@
 // ミッションの「行く ▶」を実際に押して、着く画面と、「戻る」で同じタブ・同じ札の高さへ戻るかを確かめる(2026-12-26 r1223-938)。
 //   node tools/boot/mission-go-browser-check.js
 //   MG_SHOT_DIR=<フォルダ> … 4つの大きさ(縦390×844・縦320×568・横844×390・広い1000×1240)の止め絵だけ撮る(行き来はしない)
+//   MG_SHIFT_MS=<ミリ秒> … 止め絵の時計をその分だけ進める(ランダム枠の日を撮るとき)
 //   MG_ROOT=<フォルダ>     … 先にこのフォルダのファイルを配る(直す前の版の止め絵を撮るとき)
 //   外の網へは一切出ない(手元の配信だけ)。日ごと・週ごとに替わる項目は、時計を進めた画面をいくつか並べて回す
 'use strict';
@@ -28,14 +29,26 @@ const serve = () => new Promise((resolve) => {
 const DAY = 86400000;
 // 着いた画面(gameState)。LIFE は助手ライフが開いているか
 const LAND = { battle: 'BATTLE_SYSTEM_SELECT', beat: 'RHYTHM_MODE_SELECT', card: 'CARD_TOP', quick: 'BATTLE_DIFFICULTY_SELECT', challenge: 'BATTLE_DIFFICULTY_SELECT', tactics: 'BATTLE_DIFFICULTY_SELECT', pro: 'BATTLE_DIFFICULTY_SELECT',
-  tacticsPro: 'BATTLE_DIFFICULTY_SELECT', species: 'SPECIES_CHALLENGE_SELECT', tacticsSpecies: 'SPECIES_CHALLENGE_SELECT', extreme: 'EXTREME_DIFFICULTY_SELECT', masu: 'MASU_MONS', market: 'BREEDER_MARKET', items: 'ITEM_INVENTORY', life: 'LIFE', friendHouse: 'LIFE' };
+  tacticsPro: 'BATTLE_DIFFICULTY_SELECT', species: 'SPECIES_CHALLENGE_SELECT', tacticsSpecies: 'SPECIES_CHALLENGE_SELECT', extreme: 'EXTREME_DIFFICULTY_SELECT', masu: 'MASU_MONS', market: 'BREEDER_MARKET', items: 'ITEM_INVENTORY', life: 'LIFE', friendHouse: 'LIFE',
+  dungeon: 'RHYTHM_DUNGEON', success: 'SUCCESS', expedition: 'EXPEDITION' };
+// 2026-12-28 からのランダム枠で、行き先を全部通れる日を選ぶ(17 の表と選び方をそのまま読む)
+const goDays = (() => {
+  const login = fs.readFileSync(path.join(root, 'monster-hero/src/parts/17-release-changelog-login-missions.jsx'), 'utf8'), end = login.indexOf('const STAT_POINT_GAIN'), ctx = {};
+  require('vm').createContext(ctx); require('vm').runInContext(`${login.slice(login.indexOf('const LOGIN_BONUS_REWARDS'), end > 0 ? end : undefined)}\nglobalThis.__f=missionRandomOf;globalThis.__from=MISSION_RANDOM_FROM;`, ctx);
+  const from = Math.max(Date.now(), Date.parse(`${ctx.__from}T03:00:00Z`)), list = [];
+  for (let i = 0; i < 200; i++) { const t = from + i * DAY, d = ctx.__f('daily', t), w = ctx.__f('weekly', t); list.push({ shift: t - Date.now(), market: w.light.play === 'market', ways: [d.main, d.light, w.main, w.light].flatMap((x) => [].concat(x.go)) }); }
+  // 1つ目はマーケットの週(寄り道の確かめに使う)。残りは、まだ通っていない行き先がいちばん多い日から
+  const left = new Set(Object.keys(LAND).filter((k) => !['tactics', 'tacticsPro', 'tacticsSpecies'].includes(k))), out = [];
+  for (let i = 0; i < 4; i++) { const score = (x) => x.ways.filter((k, j) => left.has(k) && x.ways.indexOf(k) === j).length; const x = list.filter((v) => i > 0 || v.market).sort((a, b) => score(b) - score(a))[0]; x.ways.forEach((k) => left.delete(k)); out.push(x.shift); }
+  return out;
+})();
 
 (async () => {
   let playwright;
   try { playwright = require('playwright'); } catch { console.log('SKIP: playwright が入っていないので確認できません'); process.exit(0); }
   const server = await serve(), port = server.address().port;
   const browser = await playwright.chromium.launch({ executablePath: '/opt/pw-browsers/chromium' });
-  const open = async ({ name, w, h, shift = 0, fresh = false }) => {
+  const open = async ({ name, w, h, shift = SHOT ? (Number(process.env.MG_SHIFT_MS) || 0) : 0, fresh = false }) => {
     const errors = [];
     const context = await browser.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: SHOT ? 2 : 1, serviceWorkers: 'block' });
     const page = await context.newPage();
@@ -74,7 +87,7 @@ const LAND = { battle: 'BATTLE_SYSTEM_SELECT', beat: 'RHYTHM_MODE_SELECT', card:
     return { page, errors, name, context };
   };
   const tabTo = async (page, label) => { await page.locator('[data-mh-screen] [role=tab],[data-mh-screen] button').filter({ hasText: new RegExp(`^${label}`) }).first().dispatchEvent('click'); await page.waitForTimeout(250); };
-  const nowScreen = (page) => page.evaluate(() => (document.querySelector('[data-rfb="missions"]') ? 'MISSIONS' : ASSISTANT_LIFE_STORE.state.open ? 'LIFE' : (JSON.stringify(MH_SCREEN_TRAIL.list ? MH_SCREEN_TRAIL.list() : MH_SCREEN_TRAIL).match(/([A-Z_]{4,})</g) || []).pop()?.slice(0, -1) || ''));
+  const nowScreen = (page) => page.evaluate(() => (document.querySelector('[data-monhero-success]') ? 'SUCCESS' : document.querySelector('[data-rfb="missions"]') ? 'MISSIONS' : ASSISTANT_LIFE_STORE.state.open ? 'LIFE' : (JSON.stringify(MH_SCREEN_TRAIL.list ? MH_SCREEN_TRAIL.list() : MH_SCREEN_TRAIL).match(/([A-Z_]{4,})</g) || []).pop()?.slice(0, -1) || ''));
   const waitScreen = async (page, want) => { for (let i = 0; i < 200; i++) { if (await nowScreen(page) === want) return true; await page.waitForTimeout(100); } return false; };
   const readyRows = (page) => page.evaluate(() => [...document.querySelectorAll('[data-mission-state="ready"]')].map((a) => a.dataset.missionId).join());
   // 札の、送る箱の中での高さ
@@ -127,7 +140,9 @@ const LAND = { battle: 'BATTLE_SYSTEM_SELECT', beat: 'RHYTHM_MODE_SELECT', card:
             await page.waitForTimeout(500);
             for (const sel of ['[data-assistant-life-intro]', '[data-assistant-life-guide] button']) { const x = page.locator(sel).first(); if (way !== 'life' && way !== 'friendHouse') break; if (await x.isVisible().catch(() => false)) { await x.dispatchEvent('click', {}, { timeout: 1500 }).catch(() => {}); await page.waitForTimeout(500); } } // 自分で消えることもある
             if (way === 'friendHouse') check(`${T}friendHouse: フレンドのタブが開く`, await page.locator('[data-alu-tab="visit"][aria-selected="true"]').count() > 0);
-            const back = page.locator('[data-rhythm-back]:visible,[data-assistant-life-close]:visible,button[aria-label="ミッションへ戻る"]:visible,button[aria-label="戻る"]:visible,button[aria-label="1つ前へ戻る"]:visible');
+            // はじめて開いた時の、みゅあの案内を読み終える(窓を押すと次へ・2択は1つ目)
+            if (way === 'success') { const x = page.locator('[data-msx-beta]'); await x.waitFor({ timeout: 6000 }).catch(() => {}); for (let i = 0; i < 20 && await x.count(); i++) { const o = x.locator('.msx-beta-opts button'); await (await o.count() ? o.first() : x.locator('.msx-beta-card')).click(); await page.waitForTimeout(150); } }
+            const back = page.locator('[data-monhero-success] [data-mh-back]:visible,.mhdg-back:visible,[data-rhythm-back]:visible,[data-assistant-life-close]:visible,button[aria-label="ミッションへ戻る"]:visible,button[aria-label="戻る"]:visible,button[aria-label="1つ前へ戻る"]:visible');
             for (let i = 0; i < 3 && await nowScreen(page) !== 'MISSIONS'; i++) { if (await back.count()) await back.first().click({ timeout: 15000 }); await page.waitForTimeout(400); }
             const home = await waitScreen(page, 'MISSIONS'); await page.waitForTimeout(200);
             const after = home ? await rowTop(page, r.id) : null;
@@ -139,13 +154,9 @@ const LAND = { battle: 'BATTLE_SYSTEM_SELECT', beat: 'RHYTHM_MODE_SELECT', card:
         if (opt.after) await opt.after(page, T);
         check(`${T}実行時エラーなし`, errors.length === 0, errors.slice(0, 2).join(' / '));
       };
-      // 週替わりの並び(17 の WEEKLY_ROTATION_MISSIONS): 1=極限チャレンジ・2=マーケット・3=種族チャレンジ・4=フレンドの家。その週の日曜(フレンドの家の日)まで時計を進める
-      const sun = ((7 - new Date(Date.now() + 5 * 3600000).getUTCDay()) % 7) * DAY;
-      const weekNow = Math.floor((Date.now() + sun + 5 * 3600000 - Date.parse('2026-08-24T00:00:00Z')) / (7 * DAY)) % 7;
-      const at = (i) => sun + ((i - weekNow + 7) % 7) * 7 * DAY;
       await Promise.all([
-        run({ name: '縦390 マーケットの週', w: 390, h: 844, shift: at(2), after: strayCheck }), run({ name: '縦320 種族の週', w: 320, h: 568, shift: at(3) }),
-        run({ name: '横844 フレンドの週', w: 844, h: 390, shift: at(4) }), run({ name: '広い1000 極限の週', w: 1000, h: 1240, shift: at(1) }), run({ name: 'はじめの人 土曜', w: 390, h: 844, fresh: true, shift: sun + 6 * DAY }),
+        run({ name: '縦390 マーケットの週', w: 390, h: 844, shift: goDays[0], after: strayCheck }), run({ name: '縦320', w: 320, h: 568, shift: goDays[1] }),
+        run({ name: '横844', w: 844, h: 390, shift: goDays[2] }), run({ name: '広い1000', w: 1000, h: 1240, shift: goDays[3] }), run({ name: 'はじめの人', w: 390, h: 844, fresh: true, shift: goDays[0] }),
       ]);
       const missed = Object.keys(LAND).filter((k) => !['tactics', 'tacticsSpecies'].includes(k) && ![...seen].some((x) => x.replace(/\d+$/, '') === k)); // タクティクスの2つは未公開
       check('公開中の行き先を全部通った', missed.length === 0, missed.join(' '));
