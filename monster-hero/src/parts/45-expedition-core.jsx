@@ -174,6 +174,11 @@ const expeditionAutoBond = (awards, masuMons, cap) => {
   }
   return { gains, total, rest };
 };
+// 自動限界突破(buildAutoRepeatBreakthroughs)の結果から、使った数を出す。1体もしていない・保存できなかった時は null
+const expeditionBreakSpent = (result, gold, psyche) => {
+  const count = result && !result.saveFailed && Array.isArray(result.succeededMasuIds) ? result.succeededMasuIds.length : 0;
+  return count ? { count, gold: Math.max(0, gold - result.nextGold), psyche: Math.max(0, psyche - ownedItemCount(result.nextOwnedItems, BREAKTHROUGH_ITEM_ID)) } : null;
+};
 // 自由: 割合(%)を量へ直す。端数はいちばん多い子へ寄せて、合計を変えない
 const expeditionFreeBond = (total, alloc, masuMons, cap) => {
   const ids = Object.keys(alloc).filter((id) => alloc[id] > 0 && masuMons.some((m) => String(m.id) === id)), sum = ids.reduce((s, id) => s + alloc[id], 0), gains = {}, full = [];
