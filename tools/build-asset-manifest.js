@@ -156,7 +156,17 @@ function buildManifest({ homeRefresh = homeRefreshPublic(), dyeV2 = dyeV2Public(
     .digest('hex').slice(0, 12);
   // 本体の切れ端の並び(index.html の GAME_CHUNKS)。SW がこれを見て、置き場の切れ端から本体を組み立てる(2026-12-12 r1211-031 続き)
   const game = gameChunkList();
-  return { manifest: { version: 1, id, packs, files, ...(game ? { game } : {}) }, beat };
+  return { manifest: { version: 1, id, packs, files, ...(game ? { game } : {}), far: farOf() }, beat };
+}
+
+// 音源の置き場(13-asset-source.jsx)の読み先と、「止まっているか」を聞く口。sw.js が、置き場を読む前に見る(2026-12-26・docs/spec/ASSET_STORAGE.md)。
+//   ゲームの側の値をそのまま載せる(sw.js に書き写すと、片方だけ切り替わる)。key は、ゲームの本体に載っている公開用の物と同じ
+function farOf() {
+  const part = (f) => fs.readFileSync(path.join(GAME_DIR, 'src', 'parts', f), 'utf8'), one = (src, re) => (src.match(re) || [])[1];
+  const src = part('13-asset-source.jsx'), body = src.slice(src.indexOf('const MH_ASSET_SOURCE = Object.freeze({'));
+  const far = { mode: one(body, /\n  mode: '([a-z]+)'/), report: one(body, /\n  report: '([^']+)'/), key: one(part('26-supabase.jsx'), /\nconst SUPABASE_KEY = '([^']+)'/) };
+  if (!far.mode || !far.report || !far.key) throw new Error('音源の置き場の設定を読めません(13-asset-source.jsx・26-supabase.jsx)');
+  return far;
 }
 
 // { v: 本体の版, size: 本体の大きさ, chunks: [[ファイル, 版, 大きさ], …] }。切れ端が無ければ null
@@ -174,7 +184,7 @@ function gameChunkList() {
 function serialize(manifest) {
   // 1ファイル1行にして、差分が読める形にする
   const lines = Object.entries(manifest.files).map(([k, f]) => `    ${JSON.stringify(k)}: ${JSON.stringify(f)}`);
-  const game = manifest.game ? `,\n  "game": ${JSON.stringify(manifest.game)}` : '';
+  const game = (manifest.game ? `,\n  "game": ${JSON.stringify(manifest.game)}` : '') + `,\n  "far": ${JSON.stringify(manifest.far)}`;
   return `{\n  "version": ${manifest.version},\n  "id": ${JSON.stringify(manifest.id)},\n  "packs": ${JSON.stringify(manifest.packs)},\n  "files": {\n${lines.join(',\n')}\n  }${game}\n}\n`;
 }
 

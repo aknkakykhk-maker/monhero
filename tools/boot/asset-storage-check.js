@@ -342,7 +342,19 @@ async function gameSide() {
     await c13.close();
     const c14 = await browser.newContext(); reportReply = 'false';
     page = await open(c14, FEW); far.length = 0; x = await read(page, pair[3]);
-    check('外した後: 見張りが「止める」と返しても、曲は止めない', x.sha === sha(bytesOf(pair[3])) && far.length === 1, tell(x));
+    check('外した後: サーバーが「止める」と返したら、残していない曲も置き場から読まない(2026-12-26 窓口)', x.sha === null && far.length === 0 && x.ms < 1000, tell(x));
+    r = await play(page, song); check('外した後: 止まっていて曲が無い時、演奏は始めずに返る(窓が出て戻れる)', r.got === false && far.length === 0 && r.ms < 5000, `${r.got}・${r.ms}ms`);
+    // 画面の曲は、残してある HOME の曲に替わる。鳴らし始めた音の中身で見分ける(先に、ふつうに鳴らした時の中身を取っておく)
+    x = await page.evaluate(async (src) => {
+      const raw = AudioBufferSourceNode.prototype.start; let marks = [];
+      AudioBufferSourceNode.prototype.start = function (...a) { const d = this.buffer && this.buffer.getChannelData(0); let n = 0; if (d) for (let i = 0; i < d.length; i += 97) n += Math.abs(d[i]); marks.push(n.toFixed(2)); return raw.apply(this, a); };
+      const first = async (id) => { marks = []; await Audio_.playBGM(id); await new Promise((r) => setTimeout(r, 300)); return marks[0] || null; };
+      const battle = await first('original_battle'), home = await first('original_home'); await first('original_battle');
+      const instead = await first(BGM_TRACKS.find((t) => t.src === src).id), next = await first('original_battle'); AudioBufferSourceNode.prototype.start = raw;
+      return { home, battle, instead, next };
+    }, pair[3]);
+    check('外した後: 止まっていて曲が無い時、画面の曲は HOME の曲に替わる(無音にしない)', !!x.home && x.home !== x.battle && x.instead === x.home, JSON.stringify(x));
+    check('外した後: 替わった後も、次の画面の曲へはいつもどおり替わる', !!x.battle && x.next === x.battle);
     reportReply = 'true'; await c14.close();
     // 公開物から外した曲を、また戻した時。ブラウザが前の 404 を覚えていても鳴る(SW の無い端末)
     const c15 = await browser.newContext({ serviceWorkers: 'block' }); page = await c15.newPage(); page.on('pageerror', (e) => errors.push(String(e)));

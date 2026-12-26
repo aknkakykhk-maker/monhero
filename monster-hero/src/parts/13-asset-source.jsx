@@ -23,7 +23,7 @@ const MH_ASSET_SOURCE = Object.freeze({
   mode: 'supabase',
   trial: Object.freeze(['audio/bgm-monster-hero-theme.mp3']),
   // GitHub Pages に曲を残すか: 'all'(全部残す) / 'few'(置き場にある曲は外し、stay の曲だけ残す)。公開の道具 tools/ci/pages-songs.js も同じ値を見る。
-  //   'few' では戻り先が無いので、stay のほかの曲は、見張りの返事や休みで止めず、長めに待つ(alone の値)。★'few' にするのは、社長の確認の後
+  //   'few' では戻り先が無いので、stay のほかの曲は、つながらなかった後も休まず、長めに待つ(alone の値)。サーバーが「止める」と返した時だけ読まない。★'few' にするのは、社長の確認の後
   pages: 'all',
   // いつも残す曲。起動・HOME・バトルなど最初に鳴る物と、前の版の端末が最初に鳴らす物
   stay: Object.freeze([
@@ -156,7 +156,7 @@ const MH_ASSET_NET = (() => {
     clearTimeout(waiting);
     if (kept === 'late' && !alone(cfg, path)) { stats.last = 'cache-late'; return null; }
     if (kept && kept !== 'late') { stats.cached++; stats.last = 'cache'; return kept; }
-    if (resting(key) && (back || !alone(cfg, path))) return null; // 裏の事前ダウンロード(back)は、戻り先が無い曲でも休む
+    if (serverOff || (resting(key) && (back || !alone(cfg, path)))) return null; // 裏の事前ダウンロード(back)は、戻り先が無い曲でも休む
     try {
       const { bytes } = await download(cfg, name, key);
       stats.far++; stats.last = 'supabase';
@@ -181,7 +181,7 @@ const MH_ASSET_NET = (() => {
     }
     entry.users++;
     const bytes = await entry.job;
-    if (!bytes && entry.back && !back && alone(cfg, path)) return fetchBytes(path, key); // 休んでいる裏のダウンロードに相乗りして読めなかった時は、自分で読みに行く
+    if (!bytes && entry.back && !back && !serverOff && alone(cfg, path)) return fetchBytes(path, key); // 休んでいる裏のダウンロードに相乗りして読めなかった時は、自分で読みに行く
     // 音に戻す処理(decodeAudioData)は渡した中身を空にするので、何人かで分けるときは写しを渡す
     return bytes && entry.users > 1 ? bytes.slice(0) : bytes;
   };
@@ -198,7 +198,7 @@ const MH_ASSET_NET = (() => {
     const cfg = waitsOf(setting(), path);
     if (!wants(cfg, path, key) || !(from >= 0 && to > from)) return null;
     ask();
-    if (resting(key) && !alone(cfg, path)) return null;
+    if (serverOff || (resting(key) && !alone(cfg, path))) return null;
     const name = `${key}.${kindOf(path).ext}`;
     try {
       const got = await download(cfg, name, key, { from, to });
@@ -208,5 +208,5 @@ const MH_ASSET_NET = (() => {
       return got;
     } catch (e) { return failed(cfg, key, e); }
   };
-  return { fetchBytes, fetchPart, fetchResponse, stats: () => ({ ...stats, serverOff, resting: Date.now() < restUntil }) };
+  return { fetchBytes, fetchPart, fetchResponse, alone: (path) => alone(setting(), path), stats: () => ({ ...stats, serverOff, resting: Date.now() < restUntil }) };
 })();

@@ -1580,7 +1580,14 @@ const Audio_ = (() => {
       if (e && e.longEntry) return startBgmLong(track.id, track, e.longEntry, request);
       // 1回だけ流す曲が読み込めなかったら、並びの次へ進めてもらう(この呼び出しが今も最新のときだけ。止めた後には呼ばない)
       const o = bgmOnce;
-      if (o && o.key === track.id && request === bgmRequest && currentKey === track.id) { bgmOnce = null; try { o.onFail && o.onFail(); } catch (e) {} }
+      if (o && o.key === track.id && request === bgmRequest && currentKey === track.id) { bgmOnce = null; try { o.onFail && o.onFail(); } catch (e) {} return; }
+      // 公開物に残していない曲を置き場から読めなかった(止まっている・つながらない): 無音にせず、必ず残してある HOME の曲を代わりに流す(2026-12-26)。
+      // 頼まれた曲の名前のまま鳴らすので、場面が替わればいつもどおり替わる。1回だけ流す場面の曲(特別編)には使わない
+      const other = resolveTrack('original_home');
+      if (!stillWanted() || typeof MH_ASSET_NET === 'undefined' || !MH_ASSET_NET.alone(track.src) || onceOf(track)) return;
+      const key2 = sceneBufferKey(other.src);
+      return loadBuffer(key2, null, true).then((buffer) => { if (!stillWanted()) return; rememberSongBuffer(key2); startBgmBuffer(track.id, other, buffer, request); })
+        .catch((err) => (err && err.longEntry ? startBgmLong(track.id, other, err.longEntry, request) : null)); // これも読めなければ、鳴らないだけ
     });
   };
   // key を1回だけ流す曲にする(鳴らすのは playBGM)。null で外す。handlers … { onEnd(), onFail() }
