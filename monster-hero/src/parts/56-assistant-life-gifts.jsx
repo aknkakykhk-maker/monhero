@@ -759,25 +759,27 @@ function AssistantLifeGiftSheet({ give, setGive, life, peerSt, haveOf, nameOf, o
     </div>);
 }
 
-// 思い出アルバムの「📸 チェキ」(撮った日ごと。新しい順に6枚まで並べ、ほかは数だけ)
-// pair が1人([id])のときは、その助手ひとりのチェキ(1人に贈ったとき ❸A。部屋のシートに出す)
+// 同じ日の写真は、順序や保存枚数が変わっても同じ場所にする。日付はゲーム内の撮影日。
 function AssistantLifeChekiRow({ pair }) {
   const st = useAssistantLifeGiftState();
+  const [expanded, setExpanded] = React.useState(false);
   if (!Array.isArray(pair) || (pair.length !== 2 && pair.length !== 1)) return null;
-  const pk = pair.length === 1 ? String(pair[0]) : typeof assistantPeerPairKey === 'function' ? assistantPeerPairKey(pair[0], pair[1]) : [...pair].sort().join('-');
+  const pk = pair.length === 1 ? String(pair[0]) : assistantPeerPairKey(pair[0], pair[1]);
   const days = (st.cheki && st.cheki[pk]) || [];
   if (!days.length) return null;
-  const show = days.slice(-6).reverse();
+  const show = days.slice(expanded ? 0 : -3).reverse();
   return (
     <div className="mt-2" data-assistant-life-cheki={pk}>
-      <p className="text-[11px] font-black text-amber-200">📸 チェキ {days.length}枚</p>
+      <p className="text-[12px] font-black text-amber-200">チェキ　{days.length}枚・タップで拡大</p>
       <div className="mt-1 grid grid-cols-3 gap-1.5">
-        {show.map((d, i) => (
-          <div key={`${d}-${i}`} className="rounded-md bg-white p-1 pb-0.5 shadow" style={{ transform: `rotate(${i % 2 ? 2 : -2}deg)` }}>
-            <div className="flex aspect-square items-center justify-center rounded-sm bg-gradient-to-br from-pink-200 to-sky-200"><AssistantLifeFaces ids={pair} size={28}/></div>
-            <p className="text-center text-[9px] font-black text-slate-700">{String(d).slice(5).replace('-', '/')}</p>
-          </div>))}
+        {show.map((d, i) => {
+          const day = Math.floor(Date.parse(d) / 86400000) || 0;
+          return <LifeAlbumPrint key={d + '-' + i} cheki pair={pair} scene={20 + Math.abs(day % 5)}
+            label={String(d).slice(5).replace('-', '/')} title={d}/>;
+        })}
       </div>
+      {days.length > 3 && <button type="button" className="min-h-[44px] w-full text-[12px] font-bold text-sky-100"
+        aria-expanded={expanded} onClick={() => setExpanded(v => !v)}>{expanded ? '最新の3枚' : '全' + days.length + '枚を表示'}</button>}
     </div>);
 }
 
