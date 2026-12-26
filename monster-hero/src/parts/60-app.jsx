@@ -5804,8 +5804,12 @@ function MonsterHeroGame() {
   const checkStorageTroubleRef = useRef(null);
   checkStorageTroubleRef.current = checkStorageTrouble;
   useEffect(() => {
-    const timer = setInterval(() => { if (checkStorageTroubleRef.current) checkStorageTroubleRef.current(); }, 30000);
-    return () => clearInterval(timer);
+    const check = () => { if (checkStorageTroubleRef.current) checkStorageTroubleRef.current(); };
+    const timer = setInterval(check, 30000);
+    // 書けなかった(書けた)画面からの合図(モンサクの育成)。見回りを待たずに知らせ、もう全部書けていれば知らせを消す
+    const asked = () => { if (checkStorageTroubleRef.current && !checkStorageTroubleRef.current()) setStorageTrouble(null); };
+    window.addEventListener('mh-storage-check', asked);
+    return () => { clearInterval(timer); window.removeEventListener('mh-storage-check', asked); };
   }, []);
   // 帯に出す「なぜ終わったか」。分からないときは今までどおりの言い方に戻す
   const quickRunFinishReasonText = (reason) => ({
