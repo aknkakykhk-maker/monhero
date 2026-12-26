@@ -49,6 +49,14 @@ const CHANGELOG = [
     ],
   },
   {
+    date: "2026-12-26 09:55", type:'update', group:'battle', status:'new', releaseFlag:'expedition', helpId:'expedition', title:'遠征の速さの上限をなくしました',
+    items:[
+      '1周30秒より速くても30秒として数えていたのを、本当の速さで数えるようにしました。1周25秒なら、1時間にたまる周は 120周 → 144周です。',
+      '続けて3周した記録が残っている難易度は、自動で本当の速さに変わります。30秒のままの時は、もう一度「力だめし」をすると変わります。',
+      'たまっている周は、そのまま残ります。',
+    ],
+  },
+  {
     date: "2026-12-26 06:40", type:'content', group:'rhythm', status:'new',
     title: "2期のテーマソング「HEROES' HORIZON」を追加しました",
     image: 'images/song-art/heroes-horizon.jpg?v=11c358f51675',
