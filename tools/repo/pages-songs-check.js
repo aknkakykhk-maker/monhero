@@ -1,5 +1,5 @@
 // 公開物から曲を外す道具(tools/ci/pages-songs.js)が、確かめられた曲だけを外すか(2026-12-26)。通信はしない(偽の置き場)。
-//   node tools/ci/pages-songs-check.js
+//   node tools/repo/pages-songs-check.js
 //   ① 設定をゲームの側から読める・外さない曲(stay)が全部ある・合計が大きすぎない・最初に鳴る曲が入っている
 //   ② 中身まで同じ曲だけ外す。無い・大きさ違い・中身違い・つながらない は残す。効果音・声・ジングル・stay には問い合わせもしない
 //   ③ 問い合わせられない時: 残すと大きすぎる時だけ、前の公開で外していた同じ中身の曲を外したままにする
@@ -8,7 +8,7 @@
 //   ⑥ 公開の手順での順番(通信を止める前に一覧・照合の後に除く)
 'use strict';
 const fs = require('fs'), path = require('path'), os = require('os'), { createHash } = require('crypto'), { spawnSync } = require('child_process');
-const ROOT = path.resolve(__dirname, '..', '..'), T = require('./pages-songs.js');
+const ROOT = path.resolve(__dirname, '..', '..'), T = require('../ci/pages-songs.js');
 let ng = 0; const check = (name, ok, more = '') => { console.log(`${ok ? 'OK' : 'NG'}: ${name}${more ? ` — ${more}` : ''}`); if (!ok) ng++; };
 const hash = (a, b) => createHash(a).update(b).digest('hex');
 const PART = 'monster-hero/src/parts/13-asset-source.jsx', src = fs.readFileSync(path.join(ROOT, PART), 'utf8');
@@ -65,7 +65,7 @@ const TMP = fs.mkdtempSync(path.join(os.tmpdir(), 'pages-songs-'));
   check('④ 一覧と配信先が合わない時は、1本も消さない', threw && fs.readdirSync(path.join(site3, 'monster-hero/audio')).length === 11 && !fs.existsSync(path.join(site3, T.LIST)));
 
   // ⑤
-  const cli = (...x) => spawnSync(process.execPath, [path.join(__dirname, 'pages-songs.js'), ...x], { encoding: 'utf8', env: { ...process.env, GITHUB_STEP_SUMMARY: '' } });
+  const cli = (...x) => spawnSync(process.execPath, [path.join(__dirname, '../ci/pages-songs.js'), ...x], { encoding: 'utf8', env: { ...process.env, GITHUB_STEP_SUMMARY: '' } });
   const bad = cli('apply', path.join(TMP, 'nai.json'), site3); check('⑤ 一覧が無くても 0 で終わり、注意を出し、何も消さない', bad.status === 0 && /::warning/.test(bad.stdout) && fs.readdirSync(path.join(site3, 'monster-hero/audio')).length === 11, bad.stdout.trim().slice(0, 90));
 
   // ⑥
