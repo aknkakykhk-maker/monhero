@@ -232,7 +232,7 @@ R main[data-rbt-songs] [data-rhythm-song-detail]:has([data-rhythm-difficulty=SIN
 R main[data-rbt-songs] [data-rhythm-song-detail]:has([data-rhythm-song-notice-landscape]){--j:clamp(96px,calc(100cqh - 182px),40cqw)}R main[data-rbt-songs] [data-rhythm-song-detail]:has([data-rhythm-song-notice-landscape]):has([data-rhythm-difficulty=SINGULARITY]){--j:clamp(96px,calc(100cqh - 223px),40cqw)}
 R main[data-rbt-songs] [data-rhythm-song-detail-grid]{min-height:100%!important;grid-template-areas:'art . title' 'art . stats' '. . .' 'diff diff diff' 'hint hint hint' 'note note note' 'act act act'!important;grid-template-rows:auto auto minmax(0,1fr) auto auto auto auto!important}
 R main[data-rbt-songs] [data-rhythm-song-title]{order:1;flex-basis:0!important}
-R main[data-rbt-songs] [data-rhythm-song-detail-grid]>[data-rhythm-song-detail-title]>.flex{position:relative}R main[data-rbt-songs] [data-rhythm-song-favorite]{position:absolute;right:-5px;top:calc(100% - 5px);margin:0}
+R main[data-rbt-songs] [data-rhythm-song-detail-grid]>[data-rhythm-song-detail-title]>.flex{position:relative}R main[data-rbt-songs] [data-rhythm-song-favorite]{position:absolute;right:-5px;top:calc(100% + 1px);margin:0}
 R main[data-rbt-songs] [data-rhythm-song-versions]{order:3;flex:1 0 100%!important;margin:3px 0 0!important}R main[data-rbt-songs] [data-rhythm-song-version]{flex:1 1 0;max-width:none!important}
 R main[data-rbt-songs] [data-rhythm-song-meta]{margin-top:5px!important}R main[data-rbt-songs] [data-rhythm-song-meta]>[data-rhythm-demo-level],R main[data-rbt-songs] [data-rhythm-song-meta]>[data-rhythm-demo-ticks]{display:none!important}
 R main[data-rbt-songs] [data-rhythm-song-stats]{align-self:start;margin:6px 0 0 9px}

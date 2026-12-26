@@ -318,7 +318,8 @@ const rhythmDungeonChooseDoor = (state, index, rand = Math.random) => {
     if (kind === 'helper') return { state: { ...next, buddyNext: true }, note: '助手が次の階を一緒に叩いてくれる' };
     if (kind === 'rest') {
       const heal = RHYTHM_DUNGEON_REST_HEAL;
-      return { state: { ...next, life: Math.min(state.maxLife, state.life + heal) }, note: `休憩所でライフ +${heal}` };
+      const life = Math.min(state.maxLife, state.life + heal), got = life - state.life; // 実際に戻った分を出す(満タンの近くでは300より少ない)
+      return { state: { ...next, life }, note: got > 0 ? `休憩所でライフ +${got}${life >= state.maxLife ? '(満タン)' : ''}` : '休憩所。ライフは満タンのまま' };
     }
     return { state: { ...next, swap: true }, note: '' };
   }
@@ -569,6 +570,8 @@ const rhythmDungeonFloorDrop = (state, rand = Math.random) => {
   return rhythmDungeonRollItem(state, rand, { minRarity: boss ? 'R' : 'N', up: cursed || state.slainNow === true ? 0.5 : 0, boss, legendChance: deepBoss ? 0.25 : undefined });
 };
 // 拾った物を潜りの持ち物へ(上限を超えたら拾わない)。戻り値は state に足す項目
+// 拾った物がいっぱい(もう拾えない)
+const rhythmDungeonLootFull = (state) => (Array.isArray(state && state.loot) ? state.loot.length : 0) >= RHYTHM_DUNGEON_LOOT_RUN_MAX;
 const rhythmDungeonAddLoot = (state, item) => {
   const loot = Array.isArray(state.loot) ? state.loot : [];
   if (!item || loot.length >= RHYTHM_DUNGEON_LOOT_RUN_MAX) return { loot, found: null };
@@ -972,6 +975,12 @@ const rhythmDungeonChooseSong = (state, index) => {
 
 // 強化の数を数える
 const rhythmDungeonBoonCount = (boons, id) => (Array.isArray(boons) ? boons.filter((b) => b === id).length : 0);
+// 画面に出す強化のまとまり。同じ種類は1つにして数を付ける(取った順)。[{ id, n }]
+const rhythmDungeonBoonGroups = (boons) => {
+  const out = [];
+  for (const id of Array.isArray(boons) ? boons : []) { const g = out.find((x) => x.id === id); if (g) g.n++; else if (RHYTHM_DUNGEON_BOON_BY_ID[id]) out.push({ id, n: 1 }); }
+  return out;
+};
 // 出せる強化(持てる数を超える物・使い残しの引き直しは出さない)
 // 次が最後の階のときは、もう働く場面の無い強化(階を越えたあとの回復・扉の先が見える)を出さない(2026-12-22 総点検83番)
 const RHYTHM_DUNGEON_BOONS_AFTER_ONLY = Object.freeze(['heal80', 'foresight', 'perfect']);

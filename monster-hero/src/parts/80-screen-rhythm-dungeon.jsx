@@ -635,6 +635,7 @@ const RHYTHM_DUNGEON_CSS = `
 .mhdg-next small{font-size:10px;font-weight:700;color:#fda4af;white-space:nowrap}
 .mhdg-boons{display:flex;flex-wrap:wrap;gap:4px;align-items:center;font-size:11px;font-weight:700;color:#94a3b8}
 .mhdg-boon{display:inline-flex;align-items:center;justify-content:center;min-width:44px;height:28px;padding:0 6px;border-radius:8px;font-size:11px;font-weight:900;white-space:nowrap;border:1px solid}
+.mhdg-boon>i{margin-left:3px;font-style:normal;font-size:10px;color:#fff}
 .mhdg-boon.life200{color:#fecdd3;border-color:#fb7185;background:#4c0519}
 .mhdg-boon.heal80{color:#bbf7d0;border-color:#34d399;background:#064e3b}
 .mhdg-boon.wide{color:#bae6fd;border-color:#38bdf8;background:#082f49}
@@ -966,7 +967,7 @@ const useRhythmDungeonWide = () => {
 // 縦横の切り替え(社長 12/17「全部の画面にいつでも」)。PC では部品のほうが出さない
 const rhythmDungeonTurn = (cls = 'mhdg-turn') => (typeof RhythmOrientationButton === 'function' ? <RhythmOrientationButton className={cls} /> : null);
 
-const RhythmDungeonBoonChip = ({ id }) => { const b = RHYTHM_DUNGEON_BOON_BY_ID[id]; return b ? <span className={`mhdg-boon ${id}${b.mark.length >= 3 ? ' long' : ''}`}>{b.mark}</span> : null; };
+const RhythmDungeonBoonChip = ({ id, n = 1 }) => { const b = RHYTHM_DUNGEON_BOON_BY_ID[id]; return b ? <span className={`mhdg-boon ${id}${b.mark.length >= 3 ? ' long' : ''}`} {...(n > 1 ? { 'data-n': n, 'aria-label': `${b.name} ${n}個` } : {})}>{b.mark}{n > 1 ? <i>{n}個</i> : null}</span> : null; };
 // 助手の絵は data/assistants.js の取り出し方を使う(パスを直に書かない)
 const rhythmDungeonAssistant = (assistantId) => (typeof ASSISTANTS !== 'undefined' ? (ASSISTANTS.find((a) => a.id === assistantId) || ASSISTANTS[0]) : null);
 const rhythmDungeonFaceSrc = (assistantId, mood = 'happy') => { const who = rhythmDungeonAssistant(assistantId); return who && typeof assistantFaceImage === 'function' ? assistantFaceImage(who, mood) : ''; };
@@ -1567,7 +1568,7 @@ const RhythmDungeonScreen = ({ kind: kindIn = 'dungeon', onBack, onPlayFloor, be
     const seeing = rhythmDungeonBoonCount(run.boons, 'foresight') > 0;
     const sel = run.doors[doorPick] || null;
     const selCurses = sel && sel.curses && (sel.kind === 'curse' || (seeing && sel.kind === 'mystery')) ? sel.curses : [];
-    const say = sel ? (sel.kind === 'curse' ? '呪いの部屋、ほうびが多いぢゃん。行っちゃう？' : sel.kind === 'rest' ? 'ちょっと休んでいこ！' : sel.kind === 'ante' ? '番人の前で、強化を入れかえられるよ' : sel.kind === 'mystery' ? '何が出るかお楽しみぢゃん！' : sel.kind === 'treasure' ? '宝箱！ 短い曲で、かならず何か落ちるよ' : sel.kind === 'altar' ? 'ライフをささげると、いい物が出るって……' : sel.kind === 'shop' ? 'お店！ ビートPで買い物できるよ' : sel.kind === 'helper' ? '次の階、いっしょに叩こっか！' : 'いつもの部屋だね') : 'どの扉に入る？';
+    const say = sel ? (sel.kind === 'curse' ? '呪いの部屋、ほうびが多いぢゃん。行っちゃう？' : sel.kind === 'rest' ? 'ちょっと休んでいこ！' : sel.kind === 'ante' ? '番人の前で、強化を入れかえられるよ' : sel.kind === 'mystery' ? '何が出るかお楽しみぢゃん！' : sel.kind === 'treasure' ? (rhythmDungeonLootFull(run) ? '拾った物がいっぱいだから、宝箱の物は受け取れないよ' : '宝箱！ 短い曲で、かならず何か落ちるよ') : sel.kind === 'altar' ? 'ライフをささげると、いい物が出るって……' : sel.kind === 'shop' ? 'お店！ ビートPで買い物できるよ' : sel.kind === 'helper' ? '次の階、いっしょに叩こっか！' : 'いつもの部屋だね') : 'どの扉に入る？';
     return (
       <div data-mh-screen data-rhythm-dungeon="doors" className="mhdg">{css}{retreatSheet}
         <div className="mhdg-hd"><button type="button" className="mhdg-back" data-rhythm-dungeon-retreat disabled={busy} onClick={askRetreat}>← 帰還する</button><span className="mhdg-h1">B{run.floor} 分かれ道</span><span className="mhdg-ey">{c.label}</span></div>
@@ -1580,7 +1581,7 @@ const RhythmDungeonScreen = ({ kind: kindIn = 'dungeon', onBack, onPlayFloor, be
                   <span className="in" /><span className="st">{room.stamp}</span>
                   <b>{room.name}</b>
                   <small>{d.pick ? `${d.pick.diffId} Lv.${d.pick.level}` : room.desc}</small>
-                  {room.gain ? <span className="gain">{room.gain}</span> : null}
+                  {room.gain ? <span className="gain">{shown === 'treasure' && rhythmDungeonLootFull(run) ? '満杯で拾えない' : room.gain}</span> : null}
                 </button>); })}
             </div>
           </div>
@@ -1612,6 +1613,7 @@ const RhythmDungeonScreen = ({ kind: kindIn = 'dungeon', onBack, onPlayFloor, be
                 <span style={{ minWidth: 0 }}><b>{song ? (typeof rhythmSongFullName === 'function' ? rhythmSongFullName(song) : song.displayName) : p.songId}</b><small>{p.diffId} Lv.{p.level}</small></span></button>); })}
           </div>
         </div>
+        <p className="mhdg-note" data-rhythm-dungeon-choose-note style={{ margin: 0, flexShrink: 0 }}>曲を決めると、この階では選び直せません</p>
         <div className="mhdg-foot">
           {canRedraw && <PlateButton thin data-rhythm-dungeon-redraw disabled={busy} onClick={redraw}>引き直す</PlateButton>}
           <PlateButton data-rhythm-dungeon-choose disabled={songPick < 0 || busy} onClick={chooseSong}>この曲で ▶</PlateButton>
@@ -1677,7 +1679,7 @@ const RhythmDungeonScreen = ({ kind: kindIn = 'dungeon', onBack, onPlayFloor, be
           {run.note ? <p className="mhdg-note" data-rhythm-dungeon-note>{run.note}</p> : null}
           {!startedHere.current && run.floors.length > 0 ? <p className="mhdg-note" data-rhythm-dungeon-resume>続きから B{run.floor}(4時を過ぎると帰還したことになります)</p> : null}
           {run.v2 ? <div className="mhdg-boons" data-rhythm-dungeon-gear>装備{RHYTHM_DUNGEON_SLOTS.map((sl) => { const uid = run.gear && run.gear[sl.id]; const it = uid ? (run.loot || []).find((x) => x.uid === uid) : null; return <RhythmDungeonGearArt key={sl.id} item={it} size={28} />; })}<span>拾った物 {(run.loot || []).length}</span></div> : null}
-          <div className="mhdg-boons">強化{run.boons.length ? run.boons.map((id, i) => <RhythmDungeonBoonChip key={`${id}-${i}`} id={id} />) : <span>なし</span>}</div>
+          <div className="mhdg-boons" data-rhythm-dungeon-boons={run.boons.length}>強化{run.boons.length ? rhythmDungeonBoonGroups(run.boons).map((g) => <RhythmDungeonBoonChip key={g.id} id={g.id} n={g.n} />) : <span>なし</span>}</div>
           {/* 横だけ: 左の列の下の空きに、次の階の扉 */}
           {rf && wide && <RefreshDungeonGate course={run.course} door boss={boss} mark={{ t: `B${run.floor}`, c: '#fff' }} recTitle="次は" rec={boss ? 'ボスの階' : `B${run.floor}`}/>}
         </div>

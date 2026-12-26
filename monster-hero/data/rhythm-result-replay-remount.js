@@ -27,7 +27,7 @@
         const inPause=!!button.closest?.('[data-rhythm-pause-menu]');
         // 属性なら文言を変えても外れない。属性の無い古い並びのために文言も残す
         const isPauseRestart=inPause&&(button.hasAttribute('data-rhythm-pause-restart')||label==='リスタート');
-        return {button,inPause,isPauseRestart,isResultReplay:label==='もう一度プレイ'&&inResult};
+        return {button,inPause,isPauseRestart,isResultReplay:inResult&&(button.hasAttribute('data-rhythm-result-retry')||label==='もう一度プレイ')};
       };
       const stop=event=>{
         if(event.cancelable)event.preventDefault();
