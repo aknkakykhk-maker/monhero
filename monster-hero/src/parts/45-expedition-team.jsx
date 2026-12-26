@@ -40,7 +40,7 @@ const EXPEDITION_TEAM_CSS = `
 .xpt .gr{flex:1;min-height:0;overflow-y:auto;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:max-content;gap:6px;align-content:start}
 .xpt .tl{position:relative;display:flex;flex-direction:column;align-items:center;min-width:0;height:112px;border-radius:12px;border:2px solid rgba(255,255,255,.14);background:rgba(0,0,0,.3);padding:2px 2px 4px}.xpt .tl[aria-pressed=true]{border-color:#fde047}.xpt .tl:disabled{opacity:.45}
 .xpt .tl .face{width:52px;height:52px;flex:none;background:#5f7f7a}.xpt .tl .tg{height:16px;line-height:16px;color:#fde047}
-.xpt .ft{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:8px;align-items:end;flex:none}
+.xpt .ft{flex:none}
 @media (min-width:700px) and (min-height:601px){.xpt .sp{height:min(300px,28vh)}.xpt .gr{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}.xpt .tl{height:172px}.xpt .tl .face{width:112px;height:112px}}
 @media (max-width:360px){.xpt .sp{height:104px}.xpt .tl .face{width:46px;height:46px}.xpt .tl{height:104px}}
 @media (orientation:landscape) and (max-height:600px){.xpt{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;gap:6px 12px}.xpt .l{gap:6px;overflow-y:auto}.xpt .sp{height:114px}.xpt .gr{grid-row:1/3;grid-column:2;grid-template-columns:repeat(4,minmax(0,1fr))}.xpt .ft{grid-column:1}}
@@ -63,6 +63,6 @@ const ExpeditionTeamView = ({ draft, roster, spot, onSpot, onDraft, diffCard, er
       {spot > 0 && <button type="button" className="tl" aria-pressed={!now.entry} onClick={() => onDraft(expeditionTeamPut(draft, spot, null))}><span className="flex flex-1 items-center text-[13px] font-black">おまかせ</span></button>}
       {roster.map((row) => { const word = wordOf(row.entry); return <button key={row.entry} type="button" className="tl" aria-pressed={now.entry === row.entry} disabled={spot > 0 && draft.hero === row.entry && !now.entry} data-expedition-team-mon={row.entry} onClick={() => onDraft(expeditionTeamPut(draft, spot, row.entry))}>
         <span className="tg text-[11px] font-black">{word}</span><ExpeditionFace mon={row.mon}/><span className="block w-full truncate text-center text-[11px] font-black leading-4">{row.name}</span><span className="block whitespace-nowrap text-[10px] font-bold leading-4 tabular-nums text-slate-300">{row.power}</span></button>; })}</div>
-    <div className="ft"><PlateButton thin wide data-expedition-team-save disabled={!ready || busy} onClick={onSave}>決定</PlateButton><PlateButton wide data-expedition-team-trial disabled={!ready || busy || !canTrial} onClick={onTrial}>力だめし ▶</PlateButton></div>
+    <div className="ft xpb"><PlateButton thin wide data-expedition-team-save disabled={!ready || busy} onClick={onSave}>決定</PlateButton><PlateButton wide data-expedition-team-trial disabled={!ready || busy || !canTrial} onClick={onTrial}>力だめし ▶</PlateButton></div>
   </div>;
 };

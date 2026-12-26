@@ -14,7 +14,14 @@ const EXPEDITION_CSS = `
 .xpd .sc .tm{position:absolute;inset:0}.xpd .sc .m{position:absolute}.xpd .sc .m img{width:100%;height:100%}
 .xpd .num{position:absolute;left:8px;top:8px;background:rgba(8,12,28,.82);border-radius:12px;padding:8px 12px;z-index:5}
 .xpd .xpd-edit{position:absolute;right:8px;top:8px;z-index:6}
-.xpd .dfr{display:flex;gap:8px;align-items:stretch}.xpd .dfr>.mhg-tap{flex:1;min-width:0}.xpd .dfr>.mhg-plate{flex:none;min-height:44px}
+.xpd .dfr{display:flex;gap:8px;align-items:stretch}.xpd .dfr>.mhg-tap{flex:1;min-width:0}.xpd .dfr>.mhg-plate{flex:none;min-height:44px;margin:0 1.5px 3px 0!important}
+/* 横に並ぶ2つのボタンは、上の端・高さ・幅・字の中心・下の影までそろえ、色だけで見分ける(r1226-031)。皮(42)より強くするため .mhg-plate を重ねる */
+.xpd .xpb{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:8px;align-items:start}
+.xpd .xpb>.mhg-plate.mhg-plate.mhg-plate.mhg-plate.mhg-plate{width:auto;height:48px;min-height:48px;margin:2px 2px 8px;padding:0 8px;border-radius:12px;font-size:16px}
+html[data-mh-refresh] .xpd .xpb>.mhg-plate.thin.mhg-plate.mhg-plate{--pl-line:#e3c27a;box-shadow:inset 0 0 0 1.5px var(--pl-line),0 0 0 2px #0a1612,0 5px 0 0 #16302a,0 5px 0 2px #0a1612}
+html[data-mh-refresh] .xpd .xpb>.mhg-plate.thin.mhg-plate.mhg-plate:disabled{--pl-line:#55685d}
+html[data-mh-refresh] .xpd .xpb>.mhg-plate.thin.mhg-plate.mhg-plate:enabled:active{transform:translateY(4px);box-shadow:inset 0 0 0 1.5px var(--pl-line),0 0 0 2px #0a1612,0 1px 0 0 #16302a,0 1px 0 2px #0a1612}
+.xpd .evn{display:flex;gap:8px;align-items:flex-start}.xpd .evn>.mhg-plate{margin:0 1.5px!important}
 .xpd .rw{display:grid;grid-template-columns:28px 1fr auto;align-items:center;gap:6px;min-height:34px}
 .xpd .pm{padding:0!important;min-width:44px;font-size:20px!important}
 .xpd .list{overflow-y:auto;min-height:0;flex:1;padding-top:0;padding-bottom:0}
@@ -41,7 +48,8 @@ const EXPEDITION_CSS = `
 @media (orientation:landscape) and (max-height:600px){.xpd .cols{flex-direction:row}.xpd .cols>.sc,.xpd .cols>.left{flex:0 0 40%;min-height:0}.xpd .left{display:flex;flex-direction:column;gap:8px}.xpd .side{flex:1;overflow-y:auto}.xpd .mh-screen-head{margin-bottom:6px!important;padding-bottom:2px!important}
 .xpd .side{gap:6px}.xpd .side>.mh-panel{padding-top:4px;padding-bottom:4px}.xpd .rws{display:grid;grid-template-columns:1fr 1fr;gap:0 16px}.xpd .rec{padding-top:8px!important;padding-bottom:8px!important}.xpd .al{display:grid;grid-template-columns:300px minmax(0,1fr);grid-template-rows:1fr auto;gap:0 12px}.xpd .al .list{grid-column:2;grid-row:1/3}.xpd .al .foot{grid-column:1;grid-row:2}.xpd-trial{left:75%;top:auto;bottom:8px}
 .xpd .rws{grid-template-columns:auto auto;gap:0 12px}.xpd .rws .rw{min-height:28px;grid-template-columns:24px 1fr auto}.xpd .rws .mhg-ico{--ico:22px!important}.xpd .rws .rw>span:not(.mhg-ico){font-size:12px;letter-spacing:-.03em;line-height:1.2;word-break:keep-all}.xpd .rws .rw>b{font-size:15px;letter-spacing:-.02em}
-.xpd .side>.go2{position:sticky;bottom:0;z-index:2;padding-bottom:4px;background:var(--mh-bg,#0b1020)}}
+.xpd .side>.go2{position:sticky;bottom:0;z-index:2;padding-bottom:4px;background:var(--mh-bg,#0b1020);box-shadow:0 -8px 0 var(--mh-bg,#0b1020)}}
+@media (orientation:landscape) and (max-height:600px) and (max-width:720px){.xpd .al{grid-template-columns:260px minmax(0,1fr);gap:0 8px}.xpd .al .list{padding-left:6px;padding-right:6px}.xpd .row{grid-template-columns:36px minmax(0,1fr) 40px 42px 40px;gap:3px}.xpd .row .face{width:36px;height:36px}.xpd .row .pm{min-width:40px}}
 @media (orientation:landscape) and (max-height:600px){.xpd .cols>.left.home{flex:1 1 0}.xpd .road{height:50px;margin-top:0}.xpd .road .w{width:28px;height:28px;top:3px;margin-left:-14px}.xpd .share,.xpd .kinds{margin-top:4px}.xpd .kinds{gap:4px}.xpd .kinds i{width:34px;height:34px}}
 @media (orientation:landscape) and (max-height:600px){.xpd .rws.one{grid-template-columns:1fr 1fr}.xpd .rws.one .rw>span:not(.mhg-ico){position:absolute;clip-path:inset(50%);white-space:nowrap}}
 @media (orientation:landscape) and (max-height:600px) and (max-width:720px){.xpd .rws{grid-template-columns:1fr 1fr}.xpd .rws .rw>span:not(.mhg-ico){position:absolute;clip-path:inset(50%);white-space:nowrap}}
@@ -268,7 +276,7 @@ const ExpeditionScreen = ({ api, start = null, onClose }) => {
     return page('alloc', <ExpeditionShell title="絆を分ける" back="受け取りへ戻る" onBack={() => setView('get')}><div className="al"><div>
       <SegSwitch style={{ display: 'grid', gridTemplateColumns: '1fr 1fr' }} items={[{ id: 'auto', label: 'おまかせ' }, { id: 'free', label: '自由' }]} value={free ? 'free' : 'auto'} onChange={(v) => { setFree(v === 'free'); if (v === 'free' && !Object.keys(alloc).length) even(); }}/>
       <div className="my-2 flex shrink-0 flex-wrap items-end justify-between gap-2"><div><div className="text-[11px] font-bold text-slate-300">{free ? '残り / 合計' : '合計'}</div><b className="whitespace-nowrap text-[16px] font-black tabular-nums">{free ? `${expeditionFmt(plan.rest)} / ` : ''}{expeditionFmt(bondTotal)}</b></div>
-        {free ? <div className="flex gap-2"><PlateButton thin onClick={even}>均等</PlateButton><SegSwitch items={[{ id: 'p', label: '割合' }, { id: 'n', label: '数' }]} value={asNumber ? 'n' : 'p'} onChange={(v) => setAsNumber(v === 'n')}/></div> : <span className="text-[11px] font-bold text-slate-300">勇者 1・供 1/2・控え 1/4</span>}</div>
+        {free ? <div className="evn"><PlateButton thin onClick={even}>均等</PlateButton><SegSwitch items={[{ id: 'p', label: '割合' }, { id: 'n', label: '数' }]} value={asNumber ? 'n' : 'p'} onChange={(v) => setAsNumber(v === 'n')}/></div> : <span className="text-[11px] font-bold text-slate-300">勇者 1・供 1/2・控え 1/4</span>}</div>
       <div className="mb-2 text-[13px] font-black" style={{ color: '#fde047', minHeight: 20 }}>{error || note}</div>{broke && <div className="mb-2"><ExpeditionSpent broke={broke}/></div>}</div>
       <div className={`list ${SCREEN_PANEL_CLASS}`} data-expedition-alloc={free ? 'free' : 'auto'}>{rows.map((m) => { const id = String(m.masu.id), gain = plan.gains[id] || 0, r = applyBondXpGain(m.masu, gain, data.cap), pct = alloc[id] || 0;
         return <div key={id} className={`row${free ? '' : ' auto'}`}><ExpeditionFace mon={m.mon}/><div className="min-w-0"><div className="truncate text-[13px] font-black">{m.name}<span className="ml-1 text-[11px] font-bold text-slate-400">{m.slot}</span></div><div className="whitespace-nowrap text-[11px] font-bold tabular-nums">Lv.{r.before.level}<span style={{ color: r.after.level > r.before.level ? '#fde047' : '#94a3b8' }}> → {r.after.level}</span>{fullNames.includes(id) && <span className="text-red-400"> 上限</span>}</div></div>
@@ -285,7 +293,7 @@ const ExpeditionScreen = ({ api, start = null, onClose }) => {
       <section className={SCREEN_PANEL_CLASS}><div className={`rws${long ? ' one' : ''}`}>{row(EXPEDITION_ITEM.xp, 'ブリーダー|経験値', got.xp)}{row(EXPEDITION_ITEM.gold, 'ダイヤ', got.gold)}{row(EXPEDITION_ITEM.bond, '絆経験値|(合計)', bondTotal)}{row(EXPEDITION_ITEM.psyche, '虹のプシュケー', got.psyche)}</div><ExpeditionSpent broke={broke}/></section>
       <div className="dfr">{diffCard}{diff && <PlateButton thin data-expedition-retrial disabled={!data.ready || !ids.length} onClick={() => { const r = api.trial(diff); if (r) setError(r); }}>力だめし</PlateButton>}</div>
       {error && <p className="text-center text-[11px] font-bold text-red-400">{error}</p>}
-      <div className="go2" style={{ display: 'grid', gridTemplateColumns: state.total.trips > 0 ? '1fr 1fr' : '1fr', gap: 8, alignItems: 'end' }}>{state.total.trips > 0 && <PlateButton thin wide data-expedition-same disabled={busy || !max} onClick={receiveAll}>全部受け取る</PlateButton>}
+      <div className="go2 xpb">{state.total.trips > 0 && <PlateButton thin wide data-expedition-same disabled={busy || !max} onClick={receiveAll}>全部受け取る</PlateButton>}
         <PlateButton wide data-expedition-next disabled={busy || !count} onClick={() => { setError(''); if (bondTotal > 0) setView('alloc'); else void receive({ difficulty: diff, loops: count, policy }); }}>{bondTotal > 0 ? '絆を分ける ▶' : '受け取る'}</PlateButton></div>
     </div></div>
     {picker}
