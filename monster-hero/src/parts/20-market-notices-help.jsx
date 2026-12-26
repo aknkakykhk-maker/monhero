@@ -359,7 +359,8 @@ const MarketCostumePreview = ({ item }) => {
 // ribbon … 札の上のふちに横1行で出す帯(2026-11-06 レジェンドブリーダー優待パス「優待パス還元」)。
 // noteSlot … 品名の下に3行ぶん(帯・いつもの交換・優待の交換)の段(高さ固定)を取る。同じ一覧の札にはそろえて渡す(段の無い札だけ低くならないように)。note はその中身
 const MarketProductCard = ({ item, owned=false, comingSoon=false, comingSoonLabel='近日追加', detail=null, middle=null, onDetail, onZoom, onBuy, canBuy=false, disabled=false, dataAttrs=null, previewIcon=null, ribbon=null, noteSlot=false, note=null, row=false, onCard=null, rowNote=null }) => {
-  const usesGold=item.type==='disc'||item.type==='assist'||item.type==='item';
+  // 値札の絵と読み上げ名は、確認の窓と同じ決め方にする(2026-12-26。着替えだけ値札がブリーダーPの絵になっていた)
+  const usesGold=marketCurrencyOf(item)==='diamond';
   const usesPsyche=item.currency==='psyche';
   const usesHeroProof=item.currency==='heroProof';
   const usesHeroProofShard=item.currency==='heroProofShard';
@@ -604,16 +605,17 @@ const MarketPurchaseSheet = ({ item, balance, stackable=false, countUnit='個', 
   const count=stackable?Math.min(Math.max(1, Math.floor(Number(quantity)||1)), Math.max(1, maxQuantity)):1;
   const total=unitCost*count;
   const canConfirm=maxQuantity>0&&!pending;
+  const countGuard=useCountGuard();
   return <MarketModal label={`${item.name}の${meta.verb}`} border={meta.border} onClose={pending?null:onCancel}>
     <MarketModalHead item={item} accent={meta.text}/>
     <MarketCostumePreview item={item}/>
     <div className="mt-3 rounded-2xl bg-slate-900 p-3 text-center"><span className="block text-[10px] font-bold text-slate-400">{meta.have}</span><strong className={`mt-1 block text-xl font-black font-mono ${meta.text}`}>{homeRefreshOn()&&meta.mark?<GameMark id={meta.mark} size={20} className="inline align-[-3px]"/>:meta.emoji} {safeBalance.toLocaleString()}</strong></div>
     {stackable&&<>
-      <div className="mt-3 text-center text-[11px] font-black text-slate-300">{meta.verb}する数</div>
-      <QuantityStepper value={count} max={maxQuantity} unit={countUnit} maxClass={meta.max} onChange={(next)=>onQuantity&&onQuantity(next)}/>
+      <div data-market-count-label className={`mt-3 text-center text-[11px] font-black ${countGuard.note?'text-red-300':'text-slate-300'}`} role={countGuard.note?'alert':undefined}>{countGuard.note?`1${countUnit}以上を入れてください`:`${meta.verb}する数`}</div>
+      <QuantityStepper value={count} max={maxQuantity} unit={countUnit} maxClass={meta.max} onShort={countGuard.onShort} onChange={(next)=>onQuantity&&onQuantity(next)}/>
     </>}
     <div className="mt-3 space-y-1.5 rounded-2xl border border-white/10 bg-black/30 p-3 text-[12px] font-black">
-      {stackable&&<div className="flex justify-between"><span className="text-slate-400">単価</span><span>1{countUnit} = {meta.format(unitCost.toLocaleString())}</span></div>}
+      {stackable&&<div data-market-order className="flex justify-between gap-2"><span className="shrink-0 text-slate-400">数と単価</span><span className="text-right">{count.toLocaleString()}{countUnit} × {meta.format(unitCost.toLocaleString())}</span></div>}
       {grantAmount>0&&<div className="flex justify-between"><span className="text-slate-400">受け取り</span><span>{(grantAmount*count).toLocaleString()}{grantUnit}</span></div>}
       <div className="flex justify-between text-base"><span className="text-slate-300">合計</span><span className={meta.text}>{meta.format(total.toLocaleString())}</span></div>
       <div className="flex justify-between"><span className="text-slate-400">{meta.verb}後</span><span className={meta.text}>残り{meta.format(Math.max(0, safeBalance-total).toLocaleString())}</span></div>
@@ -621,7 +623,7 @@ const MarketPurchaseSheet = ({ item, balance, stackable=false, countUnit='個', 
     {maxQuantity<=0&&<p className="mt-2 text-center text-[12px] font-black text-red-300">{meta.label}が足りません</p>}
     {error&&<p className="mt-2 text-center text-[11px] font-black text-red-300">{error}</p>}
     <div className="mt-3 grid grid-cols-1 gap-2">
-      <button type="button" disabled={!canConfirm} onClick={()=>onConfirm&&onConfirm(count)} className={`mh-button mh-button-primary min-h-[52px] rounded-2xl font-black active:scale-[.98] disabled:bg-slate-800 disabled:text-slate-500 ${meta.button}`}>{meta.verb}する</button>
+      <button type="button" disabled={!canConfirm} {...countGuard.press} onClick={countGuard.guard(()=>onConfirm&&onConfirm(count))} className={`mh-button mh-button-primary min-h-[52px] rounded-2xl font-black active:scale-[.98] disabled:bg-slate-800 disabled:text-slate-500 ${meta.button}`}>{meta.verb}する</button>
       <MarketModalClose onClick={onCancel} label="キャンセル" disabled={pending}/>
     </div>
   </MarketModal>;
