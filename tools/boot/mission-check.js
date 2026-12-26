@@ -187,6 +187,8 @@ check('種族チャレンジのクリアは保存する周回だけ数える',
 // 2026-09-26 は「モンヒロビートは入れない」だったが、2026-11-08 社長 ①A で入れた。遊びを決めた項目には「またはバトル」の別の道を付ける
 const beatDefs=[...daily,...weekly,...monthly,...Object.values(m.DAILY_ROTATION_MISSIONS)].filter(x=>/モンヒロビート|MFバトルカード/.test(x.condition)&&!/好きな遊び|バトル・モンヒロビート/.test(x.condition));
 check('モンヒロビート・カードだけの項目には「またはバトル」の別の道がある',beatDefs.length>=5&&beatDefs.every(x=>x.alt&&/^(battles|wins|battleClears)$/.test(x.alt.key)&&x.alt.target>0));
+// 勝手に始まった助手どうしの会話は数えない。印を押して見終えた会話だけ数える(r1223-986)
+check('「助手とふれあう」は、助手ライフで見守った時と、印を押して見終えた会話だけ数える',source.includes("assistantLifeAddPlay('peer', now, { touch: scene === 'life' })")&&source.includes("if (c.opened && typeof missionNotify === 'function') missionNotify('assistantTouch')")&&source.includes("pick: null, opened: true"));
 check('ビート・カード・助手・フレンドを数える口がある',source.includes("await saveMissionProgress('beatPlay')")&&source.includes("missionNotify('cardWin')")&&source.includes("missionNotify('assistantTouch')")&&source.includes("missionNotify('friendVisit')"));
 const usedKeys=new Set([...daily,...weekly,...monthly].filter(x=>!x.complete).map(x=>x.key));
 const counted=new Set(['login','loginDays','extremeOrQuick','dailyCompletes','weeklyCompletes','anyPlays','anyWins','battleClears','assistantDays',...Object.keys(m.emptyMissionCounts())]);

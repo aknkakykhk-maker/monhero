@@ -687,7 +687,8 @@ const assistantPeerMarkShown = (talk, { scene, special, now = Date.now() }) => {
   }
   ASSISTANT_PEER_STORE.set(patch);
   // 助手たちの今: 見守った分のにぎわい・言い合いのあとは2人が距離をおく・見た台本は14日出さない(公開の印 assistantLife の後ろ)
-  if (typeof assistantLifeAddPlay === 'function') void assistantLifeAddPlay('peer', now);
+  //   ミッションの「助手とふれあう」は、助手ライフで見守った時だけここで数える。ほかの画面は勝手に始まるので数えない(r1223-986)
+  if (typeof assistantLifeAddPlay === 'function') void assistantLifeAddPlay('peer', now, { touch: scene === 'life' });
   if (typeof assistantLifeMarkSeen === 'function') assistantLifeMarkSeen(talk, now);
   if (talk.kind === 'quarrel' && typeof assistantLifeNote === 'function') void assistantLifeNote('quarrel', { pair: assistantPeerPairKey(talk.pair[0], talk.pair[1]), now });
 };
@@ -746,7 +747,7 @@ function AssistantPeerTalk({ screen = '', scene, metIds, selectedId, replay = nu
     homeOpenRef.current = at;
     const next = (ASSISTANT_PEER_STORE.state.homeWait || [])[0];
     if (!homeHold || cur || !next) return; // 待ちから外すのは見終わった時(finish)。途中で離れても、次にまた印から見られる
-    setCur({ talk: next.talk, special: next.special, step: 0, phase: 'lines', pick: null, ...(next.reaction ? { replay: true, reaction: true } : {}), ...(next.paid ? { paid: true } : {}) });
+    setCur({ talk: next.talk, special: next.special, step: 0, phase: 'lines', pick: null, opened: true, ...(next.reaction ? { replay: true, reaction: true } : {}), ...(next.paid ? { paid: true } : {}) });
   }, [st.homeOpenAt]);
   // HOME で窓を開いたら、押した顔の近くに出す(2026-11-28 台帳 r1126-073 追記3。前は画面の下のまん中に出て、入口の札にかぶった)。
   //   出す位置だけを HOME の部品の位置から測って決める(中身は変えない)。縦とタブレットは顔の下、背の低い横は帯の右。
@@ -817,6 +818,7 @@ function AssistantPeerTalk({ screen = '', scene, metIds, selectedId, replay = nu
     if (!replay) assistantPeerHomeWaitDrop(c.talk.id); // 点を足す前に外す(同じ会話で2回足さない)
     // 見返し・ひとこと(reaction)は何も増やさない。遊びのあとのひとこと(replay を渡されていないとき)は onReplayEnd を呼ばない
     if (c.replay) { if ((!c.reaction || replay) && typeof onReplayEnd === 'function') onReplayEnd(); return; }
+    if (c.opened && typeof missionNotify === 'function') missionNotify('assistantTouch'); // 印を押して見た会話だけ、「助手とふれあう」に数える(r1223-986)
     if (paid) return; // 点はもう付けてある
     await reward(c);
   }, [onReplayEnd, replay]);

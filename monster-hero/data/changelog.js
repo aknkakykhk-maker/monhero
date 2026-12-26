@@ -40,6 +40,15 @@
 //                            (公開の印の一覧 RELEASE_FLAGS には登録しない。登録の無い印は、いつも切として扱われる)
 const CHANGELOG = [
   {
+    date: "2026-12-26 11:12", type:'fix', group:'assistant', status:'new', helpId:'missions',
+    title:'「助手とふれあう」が勝手に達成になるのを直しました',
+    items:[
+      '助手どうしの会話が自動で流れたり、HOMEに会話の印が付いたりしただけで、ミッションの「助手とふれあう」が進んでいました。',
+      '自分で見た会話だけを数えます。HOMEの印を押して会話を見ると、1回進みます。',
+      '助手ライフで見守る・誘う・渡すは、今までどおり進みます。達成や受け取りの済んだ分は、そのままです。',
+    ],
+  },
+  {
     date: "2026-12-26 06:40", type:'content', group:'rhythm', status:'new',
     title: "2期のテーマソング「HEROES' HORIZON」を追加しました",
     image: 'images/song-art/heroes-horizon.jpg?v=11c358f51675',
