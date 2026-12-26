@@ -18,4 +18,4 @@ def make(v):
     out.alpha_composite(back.crop(((bw - W) // 2, 0, (bw - W) // 2 + W, back.height)), (0, HORIZON + 24 - back.height))
     os.makedirs(os.path.join(ROOT, 'venues'), exist_ok=True)
     out.convert('RGB').save(os.path.join(ROOT, 'venues', v + '.webp'), quality=82, method=6)
-for name in ('debut', 'cup', 'hero', 'summit', 'stadium-hero'): make(name)
+for name in ('debut', 'cup', 'hero', 'summit'): make(name)
