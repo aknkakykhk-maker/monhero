@@ -40,6 +40,13 @@
 //                            (公開の印の一覧 RELEASE_FLAGS には登録しない。登録の無い印は、いつも切として扱われる)
 const CHANGELOG = [
   {
+    date: "2026-12-26 18:51", type:'update', group:'other', status:'new', releaseFlag:'fxBundle', title:'タイトルの円盤石の枠を新しい絵に',
+    items:[
+      'タイトルの円盤石が、石の輪と金の爪の枠にはまるようになりました。',
+      '読み込みが進むほど、枠の溝に金色の光がのびていきます。',
+    ],
+  },
+  {
     date: "2026-12-26 15:40", type:'fix', group:'battle', status:'new', releaseFlag:'expedition', helpId:'expedition', title:'遠征で、直した割合が使われないことがあったのを直しました',
     items:[
       '絆経験値の割合を変えてから「全部受け取る」を押すと、前の割合で配られていたのを直しました。',
