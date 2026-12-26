@@ -1,7 +1,7 @@
 # 山16番・d25　水の手ほどき　改稿
 
-作業枝　
-先端　
+作業枝　claude/codex-bq-combo-prep-4-20261226
+先端　fbdd9d396831a490e8ebeab72231f2400751373b
 
 [上が初稿・下が改稿](https://github.com/aknkakykhk-maker/monhero/blob/fbdd9d396831a490e8ebeab72231f2400751373b/docs/progress/beat-quest-combo-prep-4-2026-12-26/d25/compare.mp4)　｜　[初回の横](https://github.com/aknkakykhk-maker/monhero/blob/fbdd9d396831a490e8ebeab72231f2400751373b/docs/progress/beat-quest-combo-prep-4-2026-12-26/d25/d25-844x390.mp4)　｜　[初回の縦](https://github.com/aknkakykhk-maker/monhero/blob/fbdd9d396831a490e8ebeab72231f2400751373b/docs/progress/beat-quest-combo-prep-4-2026-12-26/d25/d25-390x844.mp4)　｜　[付け根5倍と計測](https://github.com/aknkakykhk-maker/monhero/blob/fbdd9d396831a490e8ebeab72231f2400751373b/docs/progress/beat-quest-combo-prep-4-2026-12-26/d25/README.md)
 
