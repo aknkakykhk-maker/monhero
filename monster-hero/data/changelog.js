@@ -5284,7 +5284,7 @@ const CHANGELOG = [
     image:'images/song-art/kimimachi-loop.jpg?v=78bf05050de5',
     items:[
       'モンヒロビートに「きみ待ち♡ループ」を追加しました。ももすけの曲（2分42秒・BPM 167）です。',
-      'レベルは EASY Lv.6 ／ NORMAL Lv.7 ／ HARD Lv.14 ／ EXPERT Lv.21 ／ MASTER Lv.26 ／ HELL Lv.37 ／ SINGULARITY Lv.47 です。',
+      'レベルは EASY Lv.6 ／ NORMAL Lv.7 ／ HARD Lv.14 ／ EXPERT Lv.21 ／ MASTER Lv.26 ／ HELL Lv.37 です。',
       'ノーツ数は 207 ／ 237 ／ 361 ／ 483 ／ 541 ／ 501 です。',
       'イベント「咲かせて！ハナウタ・ノート」のあいだは無料で遊べます。イベントが終わったあとは、ビートP500で買って遊ぶ曲になります。',
     ],
