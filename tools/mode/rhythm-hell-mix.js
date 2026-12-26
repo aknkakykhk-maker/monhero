@@ -98,7 +98,7 @@ const SONGS={sheriruth:{marker:'sheriruth-v3',zero:711.6-2594.75,beat:324.342,le
   //   そのあと社長の選択「A＋B＋C＋D 全部」で、必殺技の決め・地上で描く大技・ききの連打を置き直した(776ノーツ・Lv.76。docs/progress/beat/zenbu-hell-remake/README.md)。--write し直すとこれも消える
   zenbu_hissatsuwaza:{marker:'zenbu-hissatsuwaza-v4',zero:1236.1,beat:310.29,levelRe:/const zenbuHissatsuwazaV4HellChart=mhChart\((\d+),/,source:'audio',variant:1,crosses:'auto',crossUpper:'mover',crossDepth:-1,phrases:['ground'],hellDensity:1.4},
   walkure:{marker:'walkure-v3',zero:70,beat:277.743,levelRe:/const walkureHellChart=mhChart\((\d+),/,source:'audio',variant:0,crosses:'auto',crossUpper:'mover',crossDepth:-1,precision:true,phrases:['ground','L','ground','R'],levelSettle:true},
-  walkure_short:{marker:'walkure-short-v3',zero:1207,beat:370.3704,levelRe:/const walkureShortHellChart=mhChart\((\d+),/,source:'audio',variant:2,crosses:'auto',crossUpper:'mover',crossDepth:-1,precision:true,hellDensity:0.85},
+  walkure_short:{marker:'walkure-short-v3',zero:1207,beat:370.3704,levelRe:/const walkureShortHellChart=mhChart\((\d+),/,source:'audio',variant:0,crosses:'auto',crossUpper:'mover',crossDepth:-1,precision:true,hellDensity:0.78},
   battle_5:{marker:'battle-5-v3',zero:423.9,beat:352.94,levelRe:/const battle5HellChart=mhChart\((\d+),/,source:'audio',variant:0,crosses:'auto',crossUpper:'mover',crossDepth:-1,precision:true},
   battle_5_short:{marker:'battle-5-short-v3',zero:423.6,beat:352.943,levelRe:/const battle5ShortHellChart=mhChart\((\d+),/,source:'audio',variant:2,crosses:'auto',crossUpper:'mover',crossDepth:-1,precision:true},
   kimimachi_loop:{marker:'kimimachi-loop-v3',zero:764.8,beat:360.038,levelRe:/const kimimachiLoopHellChart=mhChart\((\d+),/,source:'audio',variant:1,crosses:'auto',crossUpper:'mover',crossDepth:-1,precision:true,levelSettle:true},
@@ -144,7 +144,7 @@ const SONGS={sheriruth:{marker:'sheriruth-v3',zero:711.6-2594.75,beat:324.342,le
   six_eternel_beat:{marker:'six-eternel-beat-v3',track:'six_eternel_beat',zero:562.4,beat:217.3992,levelRe:/const sixEternelBeatHellChart=mhChart\((\d+),/,source:'audio',variant:2,crosses:'auto',crossUpper:'mover',crossDepth:-1},
   six_eternel_remix:{marker:'six-eternel-remix-beat-v3',track:'six_eternel_remix_beat',zero:1452.6,beat:368.91,levelRe:/const sixEternelRemixHellChart=mhChart\((\d+),/,source:'audio',variant:3,crosses:'auto',crossUpper:'mover',crossDepth:-1},
   // 2026-10-21 社長「すてぃうぃずみーだけ上げる」(35ぐらい): 量を少し多めに拾う(hellDensity)
-  stay_with_me:{marker:'pandora-boss-v3',track:'pandora_boss',zero:934,beat:468.75,levelRe:/const stayWithMeHellChart=mhChart\((\d+),/,source:'audio',variant:0,hellDensity:1.02,crosses:'auto',crossUpper:'mover',crossDepth:-1},
+  stay_with_me:{marker:'pandora-boss-v3',track:'pandora_boss',zero:934,beat:468.75,levelRe:/const stayWithMeHellChart=mhChart\((\d+),/,source:'audio',variant:1,hellDensity:1.15,crosses:'auto',crossUpper:'mover',crossDepth:-1},
   kiki_issen:{marker:'eiki-boss-v3',track:'eiki_boss',zero:188.4,beat:387.07,levelRe:/const kikiIssenHellChart=mhChart\((\d+),/,source:'audio',variant:2,crosses:'auto',crossUpper:'mover',crossDepth:-1},
   close_to_your_heart:{marker:'close-to-your-heart-v4',track:'close_to_your_heart',zero:570.5,beat:461.655,levelRe:/const closeToYourHeartHellChart=mhChart\((\d+),/,source:'audio',variant:0,crosses:'auto',crossUpper:'mover',crossDepth:-1},
   eiki_boss_remix:{marker:'eiki-boss-remix-v3',track:'eiki_boss_remix',zero:992.5,beat:389.196,levelRe:/const eikiBossRemixHellChart=mhChart\((\d+),/,source:'audio',variant:0,crosses:'auto',crossUpper:'mover',crossDepth:-1},

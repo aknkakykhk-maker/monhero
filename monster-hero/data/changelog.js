@@ -40,17 +40,17 @@
 //                            (公開の印の一覧 RELEASE_FLAGS には登録しない。登録の無い印は、いつも切として扱われる)
 const CHANGELOG = [
   {
-    date: "2026-12-26 23:21", type:'fix', group:'rhythm', title:'音とずれていた3つの曲の譜面を直しました', status:'new',
+    date: "2026-12-27 00:01", type:'fix', group:'rhythm', title:'音とずれていた3つの曲の譜面を直しました', status:'new',
     items:[
       '「Stay With Me」(通常版と short ver.)・「天翔る翼」・「ワルキューレ」の short ver. は、ノーツが曲の音とずれていました。曲の速さに合わせて、全部の難易度の譜面を作り直しました。難しさは今までとほぼ同じです。',
       '【通常版】Stay With Me のレベルは EASY Lv.6 ／ NORMAL Lv.7 ／ HARD Lv.11 ／ EXPERT Lv.17 ／ MASTER Lv.21 ／ HELL Lv.58 です。',
-      '【通常版】Stay With Me のノーツ数は 285 ／ 336 ／ 469 ／ 498 ／ 548 ／ 666 です。',
+      '【通常版】Stay With Me のノーツ数は 285 ／ 336 ／ 469 ／ 498 ／ 548 ／ 755 です。',
       '【short ver.】Stay With Me のレベルは EASY Lv.7 ／ NORMAL Lv.10 ／ HARD Lv.14 ／ EXPERT Lv.20 ／ MASTER Lv.30 ／ HELL Lv.55 です。',
       '【short ver.】Stay With Me のノーツ数は 217 ／ 269 ／ 357 ／ 457 ／ 535 ／ 485 です。',
       '「天翔る翼」のレベルは EASY Lv.9 ／ NORMAL Lv.11 ／ HARD Lv.24 ／ EXPERT Lv.32 ／ MASTER Lv.47 ／ HELL Lv.63 です。',
       '「天翔る翼」のノーツ数は 219 ／ 267 ／ 355 ／ 451 ／ 532 ／ 502 です。',
-      '【short ver.】ワルキューレのレベルは EASY Lv.9 ／ NORMAL Lv.12 ／ HARD Lv.25 ／ EXPERT Lv.33 ／ MASTER Lv.49 ／ HELL Lv.49 です。',
-      '【short ver.】ワルキューレのノーツ数は 353 ／ 430 ／ 678 ／ 739 ／ 864 ／ 682 です。',
+      '【short ver.】ワルキューレのレベルは EASY Lv.9 ／ NORMAL Lv.12 ／ HARD Lv.25 ／ EXPERT Lv.33 ／ MASTER Lv.48 ／ HELL Lv.49 です。',
+      '【short ver.】ワルキューレのノーツ数は 353 ／ 430 ／ 678 ／ 739 ／ 861 ／ 621 です。',
       '今までの自己ベストとランキングの記録は、そのまま残ります。',
     ],
   },

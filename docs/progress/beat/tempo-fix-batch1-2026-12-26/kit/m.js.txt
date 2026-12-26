@@ -1,0 +1,6 @@
+// m.js <曲>…  HELL の v4/v5・ノーツ・押せない・同じ位置
+const R=process.cwd()+'/tools/mode/',H=require(R+'rhythm-hell-level.js'),L=require(R+'rhythm-chart-level.js'),HR=require(R+'rhythm-chart-hand-rules.js'),T=require(R+'rhythm-ref-tiers.js'),SP=require(R+'rhythm-hell-sameplace-fix.js'),X=require(R+'rhythm-held-cross.js');
+const {chartOf}=X.loadCharts();
+for(const id of process.argv.slice(2)){const ch=chartOf(id,'HELL'),N=Array.from(ch.notes,n=>({...n})),d=T.fromRuntime(N),imp=p=>T.thumbCheck(d,T.THUMB_PROFILES[p]).issues.filter(i=>i.kind==='impossible').length;
+const e=H.hellLevel(ch,{explain:true,songId:id});
+console.log(id,'v4',e.level,'(素',e.base,')','v5',L.chartLevel(ch,{formula:'v5',songId:id,difficulty:'HELL'}).level,'n',N.length,'空中',N.filter(n=>n.skyHeight>0).length,'モ',N.filter(n=>n.monsterSlot).length,'押せない',imp('landscape')+'/'+imp('portrait'),'同位置',SP.skyHits(N).length,'水平',HR.flatCross(N).length,'帯',HR.heldBandBlocked(N).length,'まぎれ',HR.skyConfusable(N).length,JSON.stringify(e.groups));}

@@ -4,11 +4,12 @@
 //   ・音源の一覧の splices と、ゲームの拍の表(RHYTHM_SONG_BEATS の4つ目)が同じ値
 //   ・ゲームの拍の線の計算(rhythmBeatZeroAt / rhythmBeatLineTime)が、つなぎ目の前後で正しい拍の時刻を返す
 //   ・つなぎ目を書いた曲の譜面のノーツは、つなぎ目の前は格子に、後ろは格子+ずれに乗っている
+//     拍のずれの曲線(warpPoints・Rev.28)も書いた曲は、格子にその曲線の分も足した所で見る(曲線の無い曲は足す分が0で、見方は変わらない)
 //   ・strong は extreme の倍率の平方根(ちょうど半分の強さ)で、届く幅と EASY・NORMAL の16分は広げない
 'use strict';
 const fs=require('fs'),path=require('path'),vm=require('vm');
 const {CHART_REVISION_CODE_LATEST}=require('./rhythm-chart-v3-revision.js');
-const {SPLICE_REVISION,spliceWarp,tempoWarpForRevision}=require('./rhythm-chart-tempo-warp.js');
+const {SPLICE_REVISION,spliceWarp,curveShiftAt,tempoWarpForRevision}=require('./rhythm-chart-tempo-warp.js');
 const {RELEASED_TRACKS}=require('./rhythm-runtime-notes.js');
 
 const ROOT=path.resolve(__dirname,'..','..');
@@ -46,18 +47,24 @@ for(const [trackId,entry] of spliced){
   ok(`${trackId}: 拍の表のつなぎ目が音源の一覧と同じ`,!!grid&&JSON.stringify(grid.splices)===JSON.stringify(entry.splices.map(s=>[s.atMs,s.shiftMs])),grid?JSON.stringify(grid.splices):'表に無い');
   if(!grid)continue;
   const [at,shift]=grid.splices[0];
-  ok(`${trackId}: 拍の頭はつなぎ目の前はそのまま・後ろはずれを足す`,rhythmBeatZeroAt(grid,at-1)===grid.zeroMs&&rhythmBeatZeroAt(grid,at+1)===grid.zeroMs+shift);
+  // 曲線の分は、ゲームの計算でなく音源の一覧の点から出す(ゲームの計算が間違っていたら気づけるように)
+  const points=Array.isArray(entry.warpPoints)?entry.warpPoints:[],curve=ms=>points.length<2?0:curveShiftAt(points,ms);
+  ok(`${trackId}: 拍の頭はつなぎ目の前はそのまま・後ろはずれを足す`,rhythmBeatZeroAt(grid,at-1)===grid.zeroMs+curve(at-1)&&rhythmBeatZeroAt(grid,at+1)===grid.zeroMs+shift+curve(at+1));
   const k=Math.ceil((at-grid.zeroMs)/grid.beatMs)+2,t0=grid.zeroMs+k*grid.beatMs;
-  ok(`${trackId}: つなぎ目より後ろの拍の線はずれを足した時刻に引く`,rhythmBeatLineTime(grid,t0)===t0+shift&&rhythmBeatLineTime(grid,grid.zeroMs)===grid.zeroMs);
-  // 譜面のノーツ: つなぎ目の前は格子、後ろは格子+ずれ(±20ms)
+  ok(`${trackId}: つなぎ目より後ろの拍の線はずれを足した時刻に引く`,rhythmBeatLineTime(grid,t0)===t0+shift+curve(t0)&&rhythmBeatLineTime(grid,grid.zeroMs)===grid.zeroMs+curve(grid.zeroMs));
+  // 譜面のノーツ: つなぎ目の前は格子、後ろは格子+ずれ(±20ms)。どちらも曲線の分を足した時刻と比べる
   const song=RHYTHM_SONGS.find(s=>s.songId===songId),step=grid.beatMs/4;
-  const near=(ms,zero)=>{const q=(ms-zero)/step;return Math.abs(q-Math.round(q))*step<=20;};
+  const near=(ms,sh)=>{const k=Math.round((ms-grid.zeroMs-sh)/step);
+    for(let i=k-4;i<=k+4;i++){const g=grid.zeroMs+i*step;if(Math.abs(g+curve(g)+sh-ms)<=20)return true;}return false;};
   for(const [difficulty,chart] of Object.entries(song.difficulties)){
     const notes=chart&&Array.isArray(chart.notes)?chart.notes:[];if(!notes.length)continue;
     const after=notes.filter(n=>n.timeMs>=at+300),before=notes.filter(n=>n.timeMs<at-300);
-    const onAfter=after.filter(n=>near(n.timeMs,grid.zeroMs+shift)).length,onBefore=before.filter(n=>near(n.timeMs,grid.zeroMs)).length;
+    const onAfter=after.filter(n=>near(n.timeMs,shift)).length,onBefore=before.filter(n=>near(n.timeMs,0)).length;
     ok(`${songId} ${difficulty}: つなぎ目の前後のノーツがそれぞれの格子に乗る(98%以上)`,onBefore>=before.length*.98&&onAfter>=after.length*.98,
       `前 ${onBefore}/${before.length}・後 ${onAfter}/${after.length}`);
+    // 見方がゆるくなっていない事: 16分の半分だけずらしたノーツは、乗らないと数える
+    const off=notes.filter(n=>near(n.timeMs+step/2,n.timeMs>=at?shift:0)).length;
+    ok(`${songId} ${difficulty}: 16分の半分ずらしたノーツは格子に乗らない(2%以下)`,off<=notes.length*.02,`${off}/${notes.length}`);
   }
 }
 
