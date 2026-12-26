@@ -38,7 +38,7 @@
 
 ### 次の1手
 
-1. 【済み】#11022・#11042・#11047・#11053・#11058・#11060 は 12/26 18:45 に main に入った(束85 #11068・束86 #11067)。エンセイくん8にも知らせた。main に入った後の公開(`build`・`tidy-branches`)は、18:46 の時点で動いている途中だったので、終わりまでは見ていない
+1. 【済み】#11022・#11042・#11047・#11053・#11058・#11060 は 12/26 18:45 に main に入った(束85 #11068・束86 #11067)。エンセイくん8は閉じていたので、後任のエンセイくん9(session_0113GBaCP3eEmBkEEqRXQB2S)へ知らせた。main に入った後の公開(`build`・`tidy-branches`)は、18:46 の時点で動いている途中だったので、終わりまでは見ていない
 2. 【済み】撮り比べの秒数。束86(2cd19c09)の CI で、tate-1 387・tate-2 229・yoko-1 386・yoko-2 207・pc-1 335・pc-2 238・rot 72秒。どれも10分以内。助手の絵の縁は 130秒。台ごとの長さは 45〜56分
 3. `masu/unique-boost-screens-check.js` が、`42-refresh-c.jsx`(マスモンの詳細の見た目)だけを変えた #11023 で選ばれず、束で初めて赤になった(マージ係の頼み・急がない)。`planForChanges` で選ばれない理由を確かめ、`FORCE_CHECKS` に足す。落ちた文: 「[縦] ③ 内わけを開いても、詳細の中身を見る場所が残る(縦の真ん中の欄が潰れない) — 190」
 4. 束83 で台が取り消されて、回し直しの結果が無い検査: `ranking/breeder-level-table-check.js`・`mode/rhythm-clear-view-check.js`・`monster/dex-tech-foe-check.js`。【済み】束86 の CI では、台4つと `wide-checks` がすべて緑。breeder-level-table・rhythm-clear-view・unique-boost-screens は OK の行も見た。`dex-tech-foe-check.js` は、束86 の台の記録に名前が見つからず、回ったかは未確認
@@ -47,7 +47,7 @@
 
 ### そのほか
 
-- ミハリは替わる事が多い。頼む前に窓口か `node tools/ctx.js who` で今の担当を見る(12/26 16:14 はミハリくん38 session_0113GBaDBtxYHYerfqjUf62H)
+- ミハリは替わる事が多い。頼む前に窓口か `node tools/ctx.js who` で今の担当を見る(12/26 18:50 はミハリくん39 session_0113GBaFD8g3j2CREcXwgXy9。`who` の表示は古い事がある)
 - ビークエくん127(session_0113GBaCvcgjiGWLmVroKBxp)は、#10997 の `BEAT_QUEST_STORY_NO_MAX`(999)と `beat-quest-story-normalize-check.js` を、自分の枝 `claude/beat-quest-save-127` の新しい場所へ合わせる約束
 - `assistant-art-scenes-check.js` は、会話の印が出るかどうかが抽選で変わるので、回によって測る枚数が違う(落ちたら、その絵が前の回に出ていたかを見る)
 - 撮り比べの「意図した違い」の控えが、分けた結果で次の回に引き継がれるかは、実際には回していない
