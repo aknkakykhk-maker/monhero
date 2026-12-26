@@ -354,13 +354,15 @@ const DexStatusTag = ({ status, size = 'sm', announced = false }) => {
 // 詳細を開くと一覧は作り直されるので、画面の外で覚えておき、戻ったらそこへ戻す。保存はしない(読み込み直すと上から)。
 // 覚えるのは札を押した瞬間。絞り込みが替わっていたとき・M/B管理へ戻ったときは上から
 const dexListScrollMemo = { filter: null, top: 0 };
+// 主血統の絞り込み。一覧と、詳細の左右の送りで同じ物を使う(詳細だけ全種を送って、絞り込みの外へ出ていた・2026-12-26 点検)
+const dexFilterEntries = (entries, filter) => (!filter || filter === 'all' ? entries : entries.filter(mon => dexEntryLineageOf(mon).main.id === filter));
 function MonsterDexScreen({ dexLineageFilter, unlockedMonsterIds, onSelectLineage, onOpenDetail, onBackToManagement }) {
       const monsters=dexMonsterList();
       const unlockedCount=monsters.filter(mon=>unlockedMonsterIds.includes(mon.id)).length;
       // 入手済み → 未入手 → 未実装 の順に、区切りの見出しを付けて並べる(2026-10-26 社長)
       const entries=dexScreenEntries(unlockedMonsterIds);
       const filters=dexScreenMainLineages();
-      const shown=dexLineageFilter==='all'?entries:entries.filter(mon=>dexEntryLineageOf(mon).main.id===dexLineageFilter);
+      const shown=dexFilterEntries(entries,dexLineageFilter);
       // 4体以上なら、この描画の間だけ絵の道から種を引く表を作る(1〜3体は短い元の探索のまま・コーデックス3の差分)
       const idsByPath=shown.length>=4 && typeof monsterArtIdsByPath==='function' ? monsterArtIdsByPath() : null;
       const sections=DEX_ENTRY_STATUSES.map(s=>({...s,list:shown.filter(mon=>dexEntryStatusOf(mon,unlockedMonsterIds)===s.id)})).filter(s=>s.list.length>0);
@@ -408,7 +410,7 @@ function MonsterDexScreen({ dexLineageFilter, unlockedMonsterIds, onSelectLineag
                       {/* 血統チップと同じ理由。丸く切り抜くと円の外側へかかる部分が切れるので、
                           少し縮めて中央へ置き、全身が円の中へ収まるようにする */}
                       <DexListIcon>{()=><DexMonsterIcon src={iconSrc} idsByPath={idsByPath}/>}</DexListIcon>
-                      <div className="text-[11px] font-black truncate w-full text-center leading-tight text-amber-100">{mon.name}</div>
+                      <div data-dex-entry-name data-len={mon.name.length>=8?'8':mon.name.length===7?'7':undefined} className="text-[11px] font-black truncate w-full text-center leading-tight text-amber-100">{mon.name}</div>
                       {unlocked
                         ? <div className="text-[10px] font-black text-amber-400/80 leading-tight">{monsterCategoryName(category)}</div>
                         : <DexStatusTag status={section.id} announced={dexDraftAnnounced(mon)}/>}
@@ -423,10 +425,12 @@ function MonsterDexScreen({ dexLineageFilter, unlockedMonsterIds, onSelectLineag
         </div>
       </div>);}
 
-function MonsterDexDetailScreen({ dexMonsterId, dexTab, unlockedMonsterIds, masuMons, dexColorKey, onSelectColor, tryDyeDraft, onOpenTryDye, onTryDyeChange, onTryDyeCustom, onTryDyeReset, onCloseTryDye, getAtkSkillLevels, getUniqueSkillLevels, swipeRef, onMissing, onBackToList, onOpenAttackPreview, onSelectMonster, onSelectTab, onStopPreview }) {
-      // 前後へ移る順も一覧と同じ(入手済み → 未入手 → 未実装)。未入手と未実装は、立ち絵・説明・血統だけを見せる
+function MonsterDexDetailScreen({ dexMonsterId, dexLineageFilter='all', dexTab, unlockedMonsterIds, masuMons, dexColorKey, onSelectColor, tryDyeDraft, onOpenTryDye, onTryDyeChange, onTryDyeCustom, onTryDyeReset, onCloseTryDye, getAtkSkillLevels, getUniqueSkillLevels, swipeRef, onMissing, onBackToList, onOpenAttackPreview, onSelectMonster, onSelectTab, onStopPreview }) {
+      // 前後へ移る順も一覧と同じ(入手済み → 未入手 → 未実装。一覧で血統を絞っていれば、その中だけ)。未入手と未実装は、立ち絵・説明・血統だけを見せる
       const [idleMotion,toggleIdleMotion]=useDexIdleMotion();
-      const monsters=dexScreenEntries(unlockedMonsterIds);
+      const allEntries=dexScreenEntries(unlockedMonsterIds);
+      const filtered=dexFilterEntries(allEntries,dexLineageFilter);
+      const monsters=filtered.some(m=>m.id===dexMonsterId)?filtered:allEntries; // ほかの入口から、絞り込みの外のモンスターを開いた時は全種
       const [colorSheetOpen,setColorSheetOpen]=useState(false); // 色の見本にするマスモンの一覧(開いているあいだだけ)
       // 変身前の姿がある子(フロリエル)は、ふだんは変身前で立たせ、切り替えで変身後も見る(2026-12-20 社長・バトルの「待機は変身前」と同じ)
       const [dexForm,setDexForm]=useState('before');
@@ -444,7 +448,7 @@ function MonsterDexDetailScreen({ dexMonsterId, dexTab, unlockedMonsterIds, masu
       // 攻撃演出そのものは MONSTER_ATTACK_PREVIEW で再生する。ここでは立ち絵を静止で見せ、
       // 途中で移動・離脱したときに向こうの再生が残らないよう止める口だけ持つ
       const stopDexAttackPreview=onStopPreview;
-      const go=(delta)=>{ stopDexAttackPreview(); const next=monsters[(index+delta+monsters.length)%monsters.length]; if(!next) return; onSelectMonster(next.id); Audio_.se.tap(); };
+      const go=(delta)=>{ if(monsters.length<2) return; stopDexAttackPreview(); const next=monsters[(index+delta+monsters.length)%monsters.length]; if(!next) return; onSelectMonster(next.id); Audio_.se.tap(); };
       // 血統1つぶんの見せ方。絵があるときだけ絵を出し、無い血統は名前だけにする
       const lineageChip=(lineage)=><DexLineageChip lineage={lineage} iconUrl={lineageIconUrl(lineage)} faceMon={(lineage && lineage.monId && typeof ALL_PLAYER_MONSTERS!=='undefined' && ALL_PLAYER_MONSTERS[lineage.monId])||null}/>;
       const tabs=[['basic','基本'],['stats','能力'],['skills','技']];
@@ -514,7 +518,7 @@ function MonsterDexDetailScreen({ dexMonsterId, dexTab, unlockedMonsterIds, masu
                   <DexSideLabel text={idleMotion?'⏸ 動きを止める':'▶ 動かす'}/>
                 </button>
               : <span className="min-h-[44px]" aria-hidden="true"/>}
-            <button type="button" data-dex-prev aria-label="前のモンスター" onClick={()=>go(-1)} className="w-11 min-h-[44px] shrink-0 rounded-full bg-black/50 border border-amber-400/40 text-amber-200 flex items-center justify-center active:scale-90"><ChevronLeft size={22}/></button>
+            <button type="button" data-dex-prev aria-label="前のモンスター" disabled={monsters.length<2} onClick={()=>go(-1)} className="w-11 min-h-[44px] shrink-0 rounded-full bg-black/50 border border-amber-400/40 text-amber-200 flex items-center justify-center active:scale-90"><ChevronLeft size={22}/></button>
             {/* 色を変えて見る(マスモンを選んでその子の色) */}
             {unlocked
               ? <DexColorPickButton masuMons={masuMons} mon={mon} value={dexColorKey} onOpen={()=>setColorSheetOpen(true)}/>
@@ -545,7 +549,7 @@ function MonsterDexDetailScreen({ dexMonsterId, dexTab, unlockedMonsterIds, masu
                   <DexSideLabel text="▶ 攻撃アクション"/>
                 </button>
               : <span className="min-h-[44px]" aria-hidden="true"/>}
-            <button type="button" data-dex-next aria-label="次のモンスター" onClick={()=>go(1)} className="w-11 min-h-[44px] shrink-0 rounded-full bg-black/50 border border-amber-400/40 text-amber-200 flex items-center justify-center active:scale-90"><ChevronRight size={22}/></button>
+            <button type="button" data-dex-next aria-label="次のモンスター" disabled={monsters.length<2} onClick={()=>go(1)} className="w-11 min-h-[44px] shrink-0 rounded-full bg-black/50 border border-amber-400/40 text-amber-200 flex items-center justify-center active:scale-90"><ChevronRight size={22}/></button>
             {/* 図鑑の中だけで染めてみる */}
             {unlocked
               ? <button type="button" data-dex-color-try onClick={()=>{Audio_.se.tap();const cur=dexSelectedColors(masuMons, mon.id, dexColorKey);onOpenTryDye(formNow==='before'?((cur&&cur.colorsBefore)||[]):(cur||[]));}}
@@ -648,7 +652,7 @@ function MonsterDexDetailScreen({ dexMonsterId, dexTab, unlockedMonsterIds, masu
                 </div>)}
               </div>
             </>):(
-              <div className="flex-1 min-h-0 flex items-center justify-center">
+              <div data-dex-closed className="flex-1 min-h-0 overflow-y-auto mh-scroll flex justify-center" style={{alignItems:'safe center'}}>
                 <ScreenEmpty emoji={homeRefreshOn()?<RefreshMbSeal id={status==='draft'?'day':'lock'} size={34}/>:status==='draft'?'🛠️':'🔒'} lines={status==='draft'
                   ?['まだ仲間にできないモンスターです','能力・技・特性は、まだ記録されていません。']
                   :['まだ入手していないモンスターです','マーケットで円盤石を手に入れて解放すると、能力・技・特性が図鑑に記録されます。']}/>
