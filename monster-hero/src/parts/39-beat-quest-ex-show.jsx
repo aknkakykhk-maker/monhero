@@ -65,6 +65,7 @@ const BQE_CSS = `
 const BEAT_QUEST_SCENE_ART = Object.freeze({
   cellar48: 'images/story-bg/bq_castle_cellar.webp',
   d11Hall: 'images/story-bg/bq2_bg_undersea_hall.jpg', d11Guard: 'images/beat-quest-armor/chest-shield-N.webp',
+  d12Theater: 'images/fx/battle/bq-scene-d12-theater.png',
   slingSky: 'images/fx/battle/bq-scene-sling-sky.webp', slingGround: 'images/fx/battle/bq-scene-sling-ground.webp', slingRock: 'images/fx/battle/bq-scene-sling-rock.webp', slingClouds: 'images/fx/battle/bq-scene-sling-clouds.webp',
   railNight: 'images/fx/battle/bq-scene-rail-night.webp', railCloud: 'images/fx/battle/bq-scene-rail-cloud.webp', skyDay: 'images/fx/battle/bq-scene-sky-day.webp', skyCloud: 'images/fx/battle/bq-scene-sky-cloud.webp',
 });
