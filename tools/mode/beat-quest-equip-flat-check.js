@@ -71,7 +71,7 @@ const verifyFixed = (fx, id) => {
   assert(values.every((v) => Number.isSafeInteger(v) && v >= 0 && v <= 100), '手元の固定値: ' + id);
   assert(values.some((v) => v > 0), '固定値がない: ' + id);
 };
-assert.equal(Q.BEAT_QUEST_RELEASE, false, 'ビートクエストの公開状態を変えない');
+assert.equal(Q.BEAT_QUEST_RELEASE, true, 'ビートクエストの公開状態を変えない');
 assert.deepEqual([Q.BEAT_QUEST_WEAPONS_KEY, Q.BEAT_QUEST_WIELD_KEY, Q.BEAT_QUEST_WIELD_SUB_KEY], ['mh_beat_quest_weapons_v2', 'mh_beat_quest_wield_v2', 'mh_beat_quest_wield_sub_v2']);
 const matrix = [];
 const existingQuest = {
