@@ -40,7 +40,7 @@
 //                            (公開の印の一覧 RELEASE_FLAGS には登録しない。登録の無い印は、いつも切として扱われる)
 const CHANGELOG = [
   {
-    date: "2026-12-26 18:19", type:'fix', group:'battle', minor:true, status:'new', releaseFlag:'expedition', helpId:'expedition', title:'遠征で、勇者の証片の数が出ていなかったのを直しました',
+    date: "2026-12-26 18:19", type:'fix', group:'battle', minor:true, status:'new', releaseFlag:'expedition', helpId:'expedition', title:'遠征でもらった勇者の証片の数が、画面に出ていなかったのを直しました',
     items:[
       'GODで受け取る時の勇者の証片が、もらえていても画面に出ていませんでした。受け取る前と受け取った後の画面に、数が出ます。',
       '「おかえり!」の画面で、「ブリーダー経験値」の名前に余計な記号が出ていたのを直しました。',
