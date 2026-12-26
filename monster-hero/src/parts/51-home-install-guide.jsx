@@ -103,7 +103,7 @@ function HomeScreenGuideSheet({ onClose, onNever = null, onOpenBackup, mode = nu
   const backupText = inApp
     ? ['「データ引き継ぎ」の「バックアップコードを作成」→「コードをコピー」で控え、メモなどに貼って残します。', '(「バックアップファイルを保存(.mhsave)」でも作れます)']
     : ['「データ引き継ぎ」の「バックアップファイルを保存(.mhsave)」を押し、「ファイルに保存」を選びます。', '(「バックアップコードを作成」→「コードをコピー」でも作れます)'];
-  const backupBody = <>{w(backupText[0])}<br/>{w(backupText[1])}<PlateButton wide className="mt-2" data-home-screen-guide-backup onClick={onOpenBackup}>データ引き継ぎを開く</PlateButton></>;
+  const backupBody = <>{w(backupText[0])}<br/>{w(backupText[1])}<div className="pt-3"><PlateButton wide data-home-screen-guide-backup onClick={onOpenBackup}>データ引き継ぎを開く</PlateButton></div></>;
   const addBody = 'Safari の下にある共有ボタン(四角から上向きの矢印)を押し、「ホーム画面に追加」→ 右上の「追加」。';
   return (
     <ModalSheet title={w(inApp ? 'Safari で開いて、ホーム画面に追加しよう' : 'ホーム画面に追加して遊ぼう')} label="ホーム画面に追加" zIndex={MODAL_Z.dialog - 10} dataProps={{ 'data-home-screen-guide': kind }}

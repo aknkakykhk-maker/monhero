@@ -19,6 +19,14 @@ ${RF_H} .mh-mframe.rf .mh-win-hd small{display:block;margin-top:2px;color:#e9dfc
 ${RF_H} .mhg-row>.mhg-plate${RF_NM}{height:auto;min-height:52px!important;margin:2px 2px 8px!important;padding:0 4px;border-radius:12px!important;font-size:16px!important}
 ${RF_H} .mhg-row>.mhg-plate.thin${RF_NM}:enabled{border-width:3px;box-shadow:0 0 0 1.5px #0a0d0c,0 5px 0 1.5px #3b2a12}
 ${RF_H} .mhg-row>.mhg-plate.thin${RF_NM}:enabled:active{transform:translateY(4px);box-shadow:inset 0 2px 5px #0008,0 0 0 1.5px #0a0d0c,0 1px 0 1.5px #3b2a12}
+/* ボタンが1つだけの窓: どの窓でも同じ幅(6割・220pxまで)で真ん中に置く(2026-12-26 r1226-088) */
+.mh-msheet .mh-msheet-ft>.mh-msheet-btn:only-child,.mh-msheet-box.guide .mh-msheet-ft>.mh-msheet-btn:only-child{flex:0 0 auto;width:60%;min-width:140px;max-width:220px;min-height:50px;font-size:16px!important}
+${RF_H} :is(.mh-mframe.rf :is([data-mh-back],[data-crash-notice-close]):not(.mhg-row *,.grid *),.mh-gd-panel>*,.mh-gd-panel .mhg-row>:only-child).mhg-plate.wide{display:flex;width:60%;min-width:140px;max-width:220px;min-height:50px;margin:2px auto 8px!important;font-size:16px!important;justify-self:center}
+/* 石の色ちがい(ModalSheet の stone="violet"): モンヒロビートの窓は紫の石 */
+${RF_H} .mh-msheet.rf[data-stone=violet] .mh-msheet-box{background:linear-gradient(#1c1330e6,#120c22e6) padding-box,var(--rf-st,none) 0 0/240px padding-box,linear-gradient(#46346b,#46346b) padding-box,${RF_GOLD}}
+${RF_H} .mh-msheet.rf[data-stone=violet] .mh-msheet-hd{background:${rfStone('#4a3378', 60, 0, '#0000')}}
+${RF_H} .mh-msheet.rf[data-stone=violet] .mh-msheet-ft{background:#150e26;border-top-color:#58457f}
+${RF_H} .mh-msheet.rf[data-stone=violet] .mh-msheet-btn:not(.go,.danger)${RF_NM}:enabled{background:${rfStone('#66539a', 150, 40)}!important}
 /* もらった物の行: 磨いた面に、円い石の台の絵 → 名前 → 数 */
 ${RF_H} .mh-win-item{display:flex;min-height:52px;align-items:center;gap:10px;padding:4px 12px 4px 6px;border:1px solid #47574f;border-radius:10px;background:${RF_POLISH};box-shadow:inset 0 1px 3px #000}
 ${RF_H}[data-mh-card] .mh-win-item{border-color:#3a516b;background:linear-gradient(#0b1420,#142235)}
@@ -68,6 +76,11 @@ const assistantGuideText = (text, keep = []) => {
   for (let i = 1; i < plan.length; i += 1) {
     const m = plan[i - 1].space ? null : /^[♪☆★♡♥]+/.exec(plan[i].t);
     if (m) { plan[i - 1].t += m[0]; plan[i].t = plan[i].t.slice(m[0].length); }
+  }
+  // 「ごほうび|がたまる」のように、助詞の「が」「を」だけが行の頭に来ないよう、前の言葉へ付ける(「がんばる」「がっつり」などの言葉の頭は動かさない)
+  for (let i = 1; i < plan.length; i += 1) {
+    if (plan[i - 1].space || !/[ぁ-んァ-ヶー一-龠々〇]$/.test(plan[i - 1].t) || !/^(?:を|が(?![んっちまい]))/.test(plan[i].t)) continue;
+    plan[i - 1].t += plan[i].t[0]; plan[i].t = plan[i].t.slice(1);
   }
   const spans = keep.filter((x) => x && x.length <= 12).flatMap((x) => { const out = []; for (let at = text.indexOf(x); at >= 0; at = text.indexOf(x, at + x.length)) out.push([at, at + x.length]); return out; });
   const list = []; let pos = 0;

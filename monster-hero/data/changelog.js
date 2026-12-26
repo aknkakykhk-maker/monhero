@@ -40,6 +40,16 @@
 //                            (公開の印の一覧 RELEASE_FLAGS には登録しない。登録の無い印は、いつも切として扱われる)
 const CHANGELOG = [
   {
+    date: "2026-12-26 17:03", type:'fix', group:'ui', minor:true, status:'new', title:'画面の案内の間、うしろの画面が見えなくなるのを直しました',
+  },
+  { // 窓の見た目をそろえる 2本目(社長 r1226-088)。見た目だけなので書きため(§0)
+    date: "2026-12-26 17:03", type:'update', group:'ui', status:'new', releaseFlag:'fxBundle', title:'助手の案内やプロフィールの窓を、新しい見た目にそろえました',
+    items:[
+      '助手の説明・紹介・ワンポイントアドバイス・助手の選択・呼び方・ひとこと・時刻表示・スキップチケットの確認が、石の板と金の縁になりました。',
+      'ビートランクのごほうびの窓は、紫の石です。',
+    ],
+  },
+  {
     date: "2026-12-26 15:49", type:'fix', group:'ui', minor:true, status:'new', releaseFlag:'expedition', title:'ログインボーナスの数に「遠征」の札が重なるのを直しました',
   },
   {
