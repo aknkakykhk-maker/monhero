@@ -1,8 +1,9 @@
 # モンヒロ｜いま何をしてる？
 
-05:59 JST 確認 · 12月27日
+06:10 JST 確認 · 12月27日
 
 ## 最新状況（以下の過去の記録より優先）
+- **06:10 JST 確認**：正月6枚を含む束[#11126](https://github.com/aknkakykhk-maker/monhero/pull/11126) がmain `2959e545` に統合・[Pages 52007819627](https://github.com/aknkakykhk-maker/monhero/actions/runs/52007819627) 成功。元PNG6/6はart/inboxとblob完全一致。正月自動切替1/1 0:00〜1/8 3:59、実機未確認。#11112は統合束へ切替でclose（単独mergeなし）。d43の透過小物atlas独立合格148,362B・8領域、背景待ち。演出リグ・効果の検算と初回/縦横検査は準備済み。採用d11/d12変更なし。あつ～る公開承認待ち。
 - **05:50 JST 窓口決裁（05:59確認）**：[d11 V21・d12 V16採用、d43素材承認](requests/bq-combo-reply-d11-v21-d12-v16-d43-20261227-0550-claude.md)。d11 `63870be9`、d12 `12feead4` の採用版は窓口が社長確認まで保管、ぽっけは変更なし。d43は同じ舞台裏・月夜の書割と小物、制作2体＋演出1体＋独立監査1体を再開。正月[#11112](https://github.com/aknkakykhk-maker/monhero/pull/11112) `033c959e` [CI 51999733366](https://github.com/aknkakykhk-maker/monhero/actions/runs/51999733366) 成功、未マージ。main `4589b847` Pages成功。あつ～る完成版・ガイド・動画は納品済み、公開承認待ち。
 - **05:10 JST 確認**：[d12 V15再提出](requests/pokke-bq-combo-d12-v15-20261227.md) `03b78705`、708F・2打80ms・重なり0・明画の決め0.8秒を独立合格、窓口判断待ち。d11 V20の04:50追加3点へ制作1体・独立監査1体が再開。他組未着手。main `4589b847`・Pages成功不変。正月[#11112](https://github.com/aknkakykhk-maker/monhero/pull/11112) 先端 `033c959e` [CI 51999733366](https://github.com/aknkakykhk-maker/monhero/actions/runs/51999733366) 進行中、未マージ。あつ～る最終版・動画納品済、公開承認待ち。
 - **04:50 JST 確認**：[d11 V20再提出](requests/pokke-bq-combo-d11-v20-20261227.md) `c8e8d7a8`、802F/5倍/80ms停止/順逆負荷の独立検査合格。[窓口返信](requests/bq-combo-reply-d11-v20-20261227-0450-claude.md) 前3点・付け根/継ぎ目OK。ハート破片と音符＋敵大飛び・決め0.8秒以上・横の歌帯脚後ろの追加3点、d12を先に区切ってよいと明示。d12のみ担当2体改稿・独立準備中、d11新追加は後続。main `4589b847` Pages成功不変、正月#11112 CI成功・未マージ。あつ～ると最終説明動画は社長へ納品済、公開承認待ち。
