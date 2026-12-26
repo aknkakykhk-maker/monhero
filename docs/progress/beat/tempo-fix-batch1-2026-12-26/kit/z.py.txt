@@ -1,0 +1,9 @@
+# 拍(4分)・8分の頭の時刻と、小節の頭の見込みを包絡から
+import json,os,numpy as np
+from run2 import env,DT
+S=json.load(open('songs.json'))
+for k,b,a,e in(('stay_with_me',128,20,270),('stay_with_me_short',128,10,86),('stay_with_me_short',128,92,170),('amakakeru_tsubasa',178,10,105),('walkure_short',162,30,175)):
+    E=env(np.load('cache/'+os.path.basename(S[k]['audio'])+'.npz')['y'].astype(np.float32));T=np.arange(len(E))*DT;m=(T>a*1000)&(T<e*1000);x=E[m];t=T[m];p=60000/b
+    g=np.arange(0,p*4,5.);P=np.array([x[np.abs((t-o+p*2)%(p*4)-p*2)<8].mean() for o in g])/x.mean()
+    top=np.argsort(-P)[:1];o=g[top[0]]%(p/4)
+    print(k,(a,e),'16分の頭',round(o,1),'16枠の強さ',[ (round(o+i*p/4),round(float(np.interp(o+i*p/4,g,P)),2)) for i in range(16)])

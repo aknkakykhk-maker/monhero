@@ -5,18 +5,24 @@
 // 保存は新しいキー RHYTHM_BUDDY_KEY だけ。マスモン本体の保存には触れない。セッション券の枚数は本体(60-app)が持ち、props で受け取る
 
 // 保存の窓口。読み書きは1本の列に並べ、同時に書いて片方が消えることを防ぐ。読むときは必ず正規化する
+// 呼んだ1回を払う・返すときの保存。entries を全部書けたら true、1つでも書けなければ全部を前の値へ戻して 'save'
+const rhythmBuddySaveTogether = async (entries) => ((await saveStoredValuesOrRollback(entries, storeGet, msxSetOrThrow)) ? true : 'save');
 const RHYTHM_BUDDY_STORE = (() => {
   let state = rhythmBuddyNormalize(null);
+  let kept = null; // 最後に読んだ・書いた中身。save が書けなかったとき、ここへ戻す
   let loaded = false;
   let chain = Promise.resolve();
   const listeners = new Set();
   const emit = () => listeners.forEach((fn) => { try { fn(state); } catch (_) { /* 画面側の失敗で保存を止めない */ } });
+  const read = async () => {
+    try { kept = await storeGet(RHYTHM_BUDDY_KEY, null); state = rhythmBuddyNormalize(kept); } catch (_) { /* 読めなければ既定値のまま */ }
+    loaded = true;
+  };
   const api = {
     get: () => state,
     load() {
       chain = chain.then(async () => {
-        try { state = rhythmBuddyNormalize(await storeGet(RHYTHM_BUDDY_KEY, null)); } catch (_) { /* 読めなければ既定値のまま */ }
-        loaded = true;
+        await read();
         emit();
       });
       return chain;
@@ -25,15 +31,29 @@ const RHYTHM_BUDDY_STORE = (() => {
     update(fn) {
       let out = null;
       chain = chain.then(async () => {
-        if (!loaded) {
-          try { state = rhythmBuddyNormalize(await storeGet(RHYTHM_BUDDY_KEY, null)); } catch (_) { /* 既定値のまま */ }
-          loaded = true;
-        }
+        if (!loaded) await read();
         const next = fn(state);
         if (!next) return;
         out = rhythmBuddyNormalize(next);
-        state = out;
+        state = out; kept = out;
         try { await storeSet(RHYTHM_BUDDY_KEY, state); } catch (_) { /* 保存できなくても遊びは続ける */ }
+        emit();
+      });
+      return chain.then(() => out);
+    },
+    // 払う・返すとき用の update。端末に書けたときだけ状態を進める(書けなければ前のまま)。
+    //   saver(entries) … 券も一緒に動くとき、60-app.jsx の consumeBuddyTicket・refundBuddyTicket へ渡して、控えと券をひとまとまりで書く
+    //   戻り値: true / false(fn が null を返した・券が無い)/ 'save'(書けなかった)
+    save(fn, saver = rhythmBuddySaveTogether) {
+      let out = false;
+      chain = chain.then(async () => {
+        if (!loaded) await read();
+        const next = fn(state);
+        if (!next) return;
+        const after = rhythmBuddyNormalize(next);
+        try { out = await saver([{ key: RHYTHM_BUDDY_KEY, before: kept, next: after }]); } catch (_) { out = 'save'; }
+        if (out !== true) return;
+        state = after; kept = after;
         emit();
       });
       return chain.then(() => out);
@@ -73,28 +93,44 @@ const useRhythmBuddyRefundNote = () => {
   }, [note]);
   return note ? rhythmBuddyRefundText(note.free, note.tickets) : '';
 };
-// 控えを1つ片づけて、払ったものを返す。控えを消すのと無料1回を返すのは同じ書き込み(二重に返らない)。券は refundTicket で1枚足す。
-// 戻り値: 返したもの 'free' / 'ticket' / ''(返さなかった・片づけ済み)
+// 呼んだ1回を払う: 先に今日の無料ぶん、なければセッション券を1枚(useTicket)。払ったのと控えは同じひとまとまりで書く。
+// 戻り値: 'free' / 'ticket' / ''(払えるものが無い)/ 'save'(端末に書けなかった。無料の回数も券も減っていない)
+const rhythmBuddyPay = async (call, day, useTicket) => {
+  const free = await RHYTHM_BUDDY_STORE.save((st) => rhythmBuddyUseFreeWithCall(st, day, call));
+  if (free) return free === true ? 'free' : 'save';
+  if (!useTicket) return '';
+  const paid = await RHYTHM_BUDDY_STORE.save((st) => rhythmBuddyAddCall(st, { ...call, paid: 'ticket', day }), (entries) => useTicket(1, entries));
+  return paid === true ? 'ticket' : paid ? 'save' : '';
+};
+const RHYTHM_BUDDY_PAY_NG_TEXT = '保存できなかったので、呼べませんでした。無料の回数もセッション券も減っていません';
+const RHYTHM_BUDDY_REFUND_NG_TEXT = '保存できなかったので、まだ返せていません。空きを作って開き直すと、回数とセッション券が返ります';
+// 控えを1つ片づけて、払ったものを返す。控えを消すのと、無料1回・券1枚(refundTicket)を返すのは同じひとまとまり(二重に返らない・消えない)。
+// 戻り値: 返したもの 'free' / 'ticket' / ''(返さなかった・片づけ済み)/ 'save'(書けなかった。控えは残っていて、次に画面を開いたときに返す)
+const RHYTHM_BUDDY_SETTLE_LEFT = new Map(); // 書けずに残っている控え(callId → how)
 const rhythmBuddySettle = async (callId, how, refundTicket) => {
   if (!callId) return '';
   let r = null;
-  await RHYTHM_BUDDY_STORE.update((st) => { r = rhythmBuddySettleCall(st, callId, how, rhythmBuddyDayKey(Date.now())); return r ? r.next : null; });
-  if (!r || !r.refund) return '';
-  if (r.refund === 'ticket') { if (!refundTicket) return ''; try { await refundTicket(); } catch (_) { return ''; } }
-  return r.refund;
+  const saved = await RHYTHM_BUDDY_STORE.save(
+    (st) => { r = rhythmBuddySettleCall(st, callId, how, rhythmBuddyDayKey(Date.now())); return r ? r.next : null; },
+    (entries) => (r.refund === 'ticket' && refundTicket ? refundTicket(1, entries) : rhythmBuddySaveTogether(entries)));
+  if (saved === 'save') { RHYTHM_BUDDY_SETTLE_LEFT.set(callId, how); return r.refund ? 'save' : ''; }
+  RHYTHM_BUDDY_SETTLE_LEFT.delete(callId);
+  return saved !== true || (r.refund === 'ticket' && !refundTicket) ? '' : r.refund;
 };
-// アプリを閉じて残った控えを、起動ごとに一度だけ片づける(モンヒロビートの画面を開いたとき)
+// アプリを閉じて残った控えを、起動ごとに一度だけ片づける(モンヒロビートの画面を開いたとき)。書けなければ、次に開いたときにもう一度
 let rhythmBuddyLeftoversDone = false;
 const rhythmBuddySettleLeftoversOnce = async (refundTicket) => {
+  for (const [callId, how] of [...RHYTHM_BUDDY_SETTLE_LEFT]) RHYTHM_BUDDY_REFUND_NOTE.add(await rhythmBuddySettle(callId, how, refundTicket));
   if (rhythmBuddyLeftoversDone) return;
   rhythmBuddyLeftoversDone = true;
   let r = null;
-  await RHYTHM_BUDDY_STORE.update((st) => { r = rhythmBuddySettleLeftovers(st, RHYTHM_BUDDY_LOAD_ID, rhythmBuddyDayKey(Date.now())); return r ? r.next : null; });
-  if (!r) return;
-  let tickets = 0;
-  for (let i = 0; i < r.tickets; i += 1) { if (!refundTicket) break; try { await refundTicket(); tickets += 1; } catch (_) { break; } }
+  const saved = await RHYTHM_BUDDY_STORE.save(
+    (st) => { r = rhythmBuddySettleLeftovers(st, RHYTHM_BUDDY_LOAD_ID, rhythmBuddyDayKey(Date.now())); return r ? r.next : null; },
+    (entries) => (r.tickets > 0 && refundTicket ? refundTicket(r.tickets, entries) : rhythmBuddySaveTogether(entries)));
+  if (saved === 'save') { rhythmBuddyLeftoversDone = false; return; }
+  if (saved !== true) return;
   if (r.free) RHYTHM_BUDDY_REFUND_NOTE.add('free', r.free);
-  if (tickets) RHYTHM_BUDDY_REFUND_NOTE.add('ticket', tickets);
+  if (r.tickets && refundTicket) RHYTHM_BUDDY_REFUND_NOTE.add('ticket', r.tickets);
 };
 
 const useRhythmBuddyState = () => {
@@ -866,23 +902,30 @@ function RhythmBuddySheet({ masuMons = [], masuPicker = null, songName, tickets 
   const duoNow = assistOn && pickedAssistantIds.length && typeof rhythmAssistSessionDuosNow === 'function'
     ? rhythmAssistSessionDuosNow([...calledIds.map((c) => rhythmAssistSessionIdOf(c)).filter(Boolean), ...pickedAssistantIds]).filter((d) => pickedAssistantIds.includes(d.a) || pickedAssistantIds.includes(d.b))
     : [];
+  // 払っているあいだは、次の1回を受けない(続けて2回押しても1回分)
+  const busyRef = React.useRef(false);
   const callAll = async () => {
-    if (busy || !picks.length || shortTickets > 0) return;
+    if (busyRef.current || !picks.length || shortTickets > 0) return;
+    busyRef.current = true;
     setBusy(true);
     // 前に断られた一言は、呼び直したら消す(来てくれたのに古い一言が残っていた・ミハリの指摘 B5)
     if (typeof onCallStart === 'function') { try { onCallStart(); } catch (_) { /* 消せなくても続ける */ } }
     const list = picks.slice();
+    let left = []; // 端末に書けずに止まったら、呼べていない相手の印を残す(そのまま押し直せる)
     try {
       for (const p of list) {
-        if (p.kind === 'masu') { const masu = (masuMons || []).find((x) => x && x.id === p.id); if (masu) await pick(masu); }
-        else { const who = (assistants || []).find((x) => x && x.id === p.id); if (who && pickAssistant) await pickAssistant(who); }
+        let r = '';
+        if (p.kind === 'masu') { const masu = (masuMons || []).find((x) => x && x.id === p.id); if (masu) r = await pick(masu); }
+        else { const who = (assistants || []).find((x) => x && x.id === p.id); if (who && pickAssistant) r = await pickAssistant(who); }
+        if (r === 'save') { left = list.slice(list.indexOf(p)); break; }
       }
-    } finally { setBusy(false); setPicks([]); }
+    } finally { busyRef.current = false; setBusy(false); setPicks(left); }
   };
   const choose = async (masu) => {
-    if (busy || !canPay) return;
+    if (busyRef.current || !canPay) return;
+    busyRef.current = true;
     setBusy(true);
-    try { await pick(masu); } finally { setBusy(false); }
+    try { await pick(masu); } finally { busyRef.current = false; setBusy(false); }
   };
   // まとめて呼ぶ帯(選んだ数・空き席・使う回数・デュオ)。タブをまたいで1つ
   const showMultiBar = !!(masuPicker || assistOn) && !detail;

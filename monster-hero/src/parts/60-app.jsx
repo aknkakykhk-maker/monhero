@@ -2445,20 +2445,51 @@ function MonsterHeroGame() {
   const [masuBeatBack, setMasuBeatBack] = useState('MB_MANAGEMENT');
   const openMasuBeat = (from) => { setMasuBeatBack(from === 'RHYTHM_MODE_SELECT' ? 'RHYTHM_MODE_SELECT' : 'MB_MANAGEMENT'); setGameState('RHYTHM_MASU_BEAT'); };
   // セッション券を1枚使う(モンヒロビートのマルチでマスモンを呼ぶとき。docs/spec/RHYTHM_BUDDY.md)。
-  // 1日の無料ぶんを使い切ったあとにだけ呼ばれる。持っていなければ false
-  const consumeBuddyTicket = async () => {
-    const have = ownedItemCount(ownedItemsRef.current, RHYTHM_BUDDY_TICKET_ITEM_ID);
-    if (have <= 0) return false;
-    const nextItems = { ...ownedItemsRef.current, [RHYTHM_BUDDY_TICKET_ITEM_ID]: have - 1 };
-    ownedItemsRef.current = nextItems;
-    setOwnedItems(nextItems);
-    await storeSet('mh_owned_items', nextItems, false);
-    return true;
+  // 1日の無料ぶんを使い切ったあとにだけ呼ばれる。
+  //   entries … 券と一緒に変わる保存(呼んだ控え・カードのごほうびの回数)。券とひとまとまりで書き、1つでも書けなければ全部前のまま(2026-12-27)
+  //   戻り値: true / false(券が足りない)/ 'save'(端末に書けなかった。券は減っていない)。画面の枚数は、書けてから変える
+  const buddyTicketQueueRef = useRef(Promise.resolve()); // 続けて呼ばれても1つずつ
+  const moveBuddyTickets = (delta, entries = []) => {
+    const run = buddyTicketQueueRef.current.then(async () => {
+      const before = ownedItemsRef.current, have = ownedItemCount(before, RHYTHM_BUDDY_TICKET_ITEM_ID);
+      if (have + delta < 0) return false;
+      const next = { ...before, [RHYTHM_BUDDY_TICKET_ITEM_ID]: have + delta };
+      // 短くなる物から先に書く(使うときは券、返すときは控えが先)
+      const items = { key: 'mh_owned_items', before, next };
+      const saved = await saveStoredValuesOrRollback(delta < 0 ? [items, ...entries] : [...entries, items], storeGet, msxSetOrThrow);
+      const now = ownedItemsRef.current;
+      if (now === before) { if (saved) setOwnedItems(next); return saved ? true : 'save'; }
+      // 書いているあいだに別の所で持ち物が変わっていたら、いまの中身のほうへ足し引きして書き直す
+      const merged = saved ? { ...now, [RHYTHM_BUDDY_TICKET_ITEM_ID]: Math.max(0, ownedItemCount(now, RHYTHM_BUDDY_TICKET_ITEM_ID) + delta) } : now;
+      if (saved) setOwnedItems(merged);
+      await storeSet('mh_owned_items', merged, false);
+      return saved ? true : 'save';
+    });
+    buddyTicketQueueRef.current = run.catch(() => {});
+    return run;
   };
+  const consumeBuddyTicket = (count = 1, entries = []) => moveBuddyTickets(-count, entries);
   // 助手どうしの差し入れ・友情のしるしを1個使う(2026-11-07)。今日まだ使っていないかを先に確かめ、持ち物を1個減らして保存できたときだけ
   //   2人の仲良し度を上げる(56-assistant-peer.jsx の assistantPeerUseItem)。返すのは2人のひとことの台本(使えなければ null)
   // 贈っている途中は、次の1回を受けない(続けて2回押しても、減る道具も上がる量も1回分。2026-12-26)
   const assistantGiftBusyRef = useRef(false);
+  // 贈る物を1個減らす口。贈る側(assistantPeerUseItem・assistantLifeSoloGive・assistantLifeFurnGive)が、友情・仲良し度・今日贈った印と
+  //   ひとまとまりで保存する。ここでは減らした後の中身を渡すだけで、画面の数は保存できてから(commit)進める(2026-12-26)
+  const assistantGiftPay = (itemId, onPaid) => () => {
+    const before = ownedItemsRef.current, have = ownedItemCount(before, itemId);
+    if (have <= 0) return null;
+    const next = { ...before, [itemId]: have - 1 };
+    // cancel … 保存できずに前の値へ戻した時。待つ間に別の所で変わった分を、いまの中身で書き直す
+    return { entry: { key: 'mh_owned_items', before, next }, cancel: () => { if (ownedItemsRef.current !== before) void storeSet('mh_owned_items', ownedItemsRef.current, false); }, commit: () => {
+      if (ownedItemsRef.current === before) setOwnedItems(next);
+      else { // 保存を待つ間に別の所で持ち物が変わっていたら、いまの中身から1個減らして書き直す
+        const now = ownedItemsRef.current, merged = { ...now, [itemId]: Math.max(0, ownedItemCount(now, itemId) - 1) };
+        setOwnedItems(merged);
+        void storeSet('mh_owned_items', merged, false);
+      }
+      onPaid();
+    } };
+  };
   const useAssistantPeerItem = async (kind, pair) => {
     if (assistantGiftBusyRef.current) return null;
     assistantGiftBusyRef.current = true;
@@ -2470,31 +2501,21 @@ function MonsterHeroGame() {
       await ASSISTANT_PEER_STORE.load();
       if (typeof assistantLifeGiftReason === 'function') { await ASSISTANT_LIFE_GIFT_STORE.load(); if (assistantLifeGiftReason(kind, ASSISTANT_PEER_STORE.state, 1)) return null; }
       else if (assistantPeerItemUsedToday(ASSISTANT_PEER_STORE.state, kind)) return null;
-      const have = ownedItemCount(ownedItemsRef.current, itemId);
-      if (have <= 0) return null;
-      const nextItems = { ...ownedItemsRef.current, [itemId]: have - 1 };
-      ownedItemsRef.current = nextItems;
-      setOwnedItems(nextItems);
-      try { await storeSet('mh_owned_items', nextItems, false); } catch { return null; }
-      void saveMissionProgress('itemUse');
-      return await assistantPeerUseItem(kind, pair); // 上がり終わるまで受けない
+      return await assistantPeerUseItem(kind, pair, assistantGiftPay(itemId, () => void saveMissionProgress('itemUse'))); // 上がり終わるまで受けない
     } finally { assistantGiftBusyRef.current = false; }
   };
   // 助手ライフの家具を1つ贈る(段階B・2026-11-08)。贈れるか(まだ贈っていない家具か)を先に確かめ、持ち物を1つ減らして保存できたときだけ部屋に置く
   const giveAssistantLifeFurn = async (who, key) => {
-    if (typeof assistantLifeFurnGive !== 'function' || typeof assistantLifeFurnEnabled !== 'function' || !assistantLifeFurnEnabled()) return null;
-    const def = assistantLifeFurnOf(key);
-    if (!def) return null;
-    await ASSISTANT_LIFE_GIFT_STORE.load();
-    if (assistantLifeRoomOf(who).got[key]) return null;
-    const have = ownedItemCount(ownedItemsRef.current, def.itemId);
-    if (have <= 0) return null;
-    const nextItems = { ...ownedItemsRef.current, [def.itemId]: have - 1 };
-    ownedItemsRef.current = nextItems;
-    setOwnedItems(nextItems);
-    try { await storeSet('mh_owned_items', nextItems, false); } catch { return null; }
-    void saveMissionProgress('itemUse');
-    return assistantLifeFurnGive(who, key);
+    if (assistantGiftBusyRef.current) return null;
+    assistantGiftBusyRef.current = true;
+    try {
+      if (typeof assistantLifeFurnGive !== 'function' || typeof assistantLifeFurnEnabled !== 'function' || !assistantLifeFurnEnabled()) return null;
+      const def = assistantLifeFurnOf(key);
+      if (!def) return null;
+      await ASSISTANT_LIFE_GIFT_STORE.load();
+      if (assistantLifeRoomOf(who).got[key]) return null;
+      return await assistantLifeFurnGive(who, key, assistantGiftPay(def.itemId, () => void saveMissionProgress('itemUse')));
+    } finally { assistantGiftBusyRef.current = false; }
   };
   // 🏥 特別な治療を1枚使う(2026-11-12 社長・ビートP交換所 300P)。病院の回でけが・病気が残っているかを先に確かめ、持ち物を1枚減らして保存できたときだけ治す。
   //   治せなかったときは1枚戻す(56-assistant-life-body.jsx の assistantLifeBodyCure)
@@ -2532,12 +2553,7 @@ function MonsterHeroGame() {
       const have = ownedItemCount(ownedItemsRef.current, def.itemId);
       const peerSt = typeof ASSISTANT_PEER_STORE !== 'undefined' ? ASSISTANT_PEER_STORE.state : null;
       if (assistantLifeSoloReason(kind, peerSt, have)) return null;
-      const nextItems = { ...ownedItemsRef.current, [def.itemId]: have - 1 };
-      ownedItemsRef.current = nextItems;
-      setOwnedItems(nextItems);
-      try { await storeSet('mh_owned_items', nextItems, false); } catch { return null; }
-      void saveMissionProgress('itemUse');
-      return await assistantLifeSoloGive(who, kind);
+      return await assistantLifeSoloGive(who, kind, Math.random, assistantGiftPay(def.itemId, () => void saveMissionProgress('itemUse')));
     } finally { assistantGiftBusyRef.current = false; }
   };
   // 性格のたねを1個使って、マスモンの性格を選び直す(2026-11-06 社長の決定 C)。
@@ -2615,11 +2631,16 @@ function MonsterHeroGame() {
       void syncBeatRankToServer(next);
     } catch (_) { /* 経験値が書けなくても、曲の記録の保存は止めない */ }
   };
-  const refundBuddyTicket = async () => {
-    const nextItems = { ...ownedItemsRef.current, [RHYTHM_BUDDY_TICKET_ITEM_ID]: ownedItemCount(ownedItemsRef.current, RHYTHM_BUDDY_TICKET_ITEM_ID) + 1 };
-    ownedItemsRef.current = nextItems;
-    setOwnedItems(nextItems);
-    await storeSet('mh_owned_items', nextItems, false);
+  const refundBuddyTicket = (count = 1, entries = []) => moveBuddyTickets(count, entries);
+  // 助手のセッションLv の節目でもらうセッション券
+  const grantBuddyTickets = (count) => {
+    const run = buddyTicketQueueRef.current.then(async () => {
+      const nextItems = { ...ownedItemsRef.current, [RHYTHM_BUDDY_TICKET_ITEM_ID]: ownedItemCount(ownedItemsRef.current, RHYTHM_BUDDY_TICKET_ITEM_ID) + count };
+      setOwnedItems(nextItems);
+      await storeSet('mh_owned_items', nextItems, false);
+    });
+    buddyTicketQueueRef.current = run.catch(() => {});
+    return run;
   };
   const [trainingSelectedId, setTrainingSelectedId] = useState(null);
   const [trainingDifficulty, setTrainingDifficulty] = useState('BEGINNER');
@@ -5809,9 +5830,9 @@ function MonsterHeroGame() {
     return true;
   };
   // 取引の保存に失敗したとき(元へ戻したあとは「失敗したキー」が残らないので、見回りを待たずにここで知らせる)
-  const showStorageSaveFailed = () => {
+  const showStorageSaveFailed = (text = '保存できなかったので、アイテムは使っていません。端末の空きが足りないようです') => {
     if (isOtherTabAhead()) return; // 保存を止めてある(端末の空きのせいではない)。「ほかの画面で進んでいます」の窓が出ている
-    setStorageTrouble({ text:'保存できなかったので、アイテムは使っていません。端末の空きが足りないようです', detail:'', at:Date.now() });
+    setStorageTrouble({ text, detail:'', at:Date.now() });
   };
   // 見回り。★手で長いランを遊んでいるあいだも気づけるようにするために要る。
   //   AUTO∞は1周ごとに上を通るが、手動のチャレンジは何時間も終わらないので、
@@ -5823,7 +5844,10 @@ function MonsterHeroGame() {
     const timer = setInterval(() => { if (checkStorageTroubleRef.current) checkStorageTroubleRef.current(); }, 30000);
     // 書けなかった(書けた)画面からの合図(モンサクの育成)。見回りを待たずに知らせ、もう全部書けていれば知らせを消す
     const asked = (e) => {
-      if (!checkStorageTroubleRef.current || checkStorageTroubleRef.current()) return;
+      if (!checkStorageTroubleRef.current) return;
+      const known = checkStorageTroubleRef.current(); // 書けていないキーが残っていれば、ここで AUTO∞ も止まる
+      if (e && e.detail && e.detail.ng === true && e.detail.text) { setStorageTrouble({ text: String(e.detail.text), detail: '', at: Date.now() }); return; }
+      if (known) return;
       setStorageTrouble(e && e.detail && e.detail.ng === true ? { text: storageTroubleTextFor(getStorageHealth()), detail: '', at: Date.now() } : null);
     };
     window.addEventListener('mh-storage-check', asked);
@@ -10060,6 +10084,14 @@ function MonsterHeroGame() {
   }, [grantProfileFrames, deliverAssistantBondRewards]);
   // 助手どうしの掛け合い・今日のペアで、出てきた助手それぞれの仲良し度を増やす(2026-11-07・56-assistant-peer.jsx)
   useEffect(() => { if (typeof assistantPeerSetPlayerBondAdder === 'function') assistantPeerSetPlayerBondAdder(addAssistantBondFor); }, [addAssistantBondFor]);
+  // 足したら保存がどうなるか(書かない)。贈り物で、持ち物の減りとまとめて保存するため(56-assistant-peer.jsx)。増やさない助手の決まりは上の addAssistantBondFor と同じ
+  useEffect(() => { if (typeof assistantPeerSetPlayerBondPlanner === 'function') assistantPeerSetPlayerBondPlanner((assistantId, actionKey, amount = null) => {
+    const id = normalizeAssistantId(assistantId);
+    if (typeof assistantUnlockedBy === 'function' && !assistantUnlockedBy(id, rhythmEventStorySeenRef.current)) return null;
+    if (!assistantPartnerAllowed(assistantPartnerRef.current, id)) return null;
+    const before = normalizeAssistantBond(assistantBondsRef.current[id]), result = gainAssistantBond(before, actionKey, Date.now(), amount);
+    return result.changed ? { key: assistantBondKeyFor(id), before, next: result.state } : null;
+  }); }, []);
   // 助手ライフの贈るシートの「数字の重み」(次の段まで)に、助手ごとの仲良し度の点を読ませる(読むだけ)
   useEffect(() => { if (typeof assistantLifeSetBondPointsReader === 'function') assistantLifeSetBondPointsReader((id) => normalizeAssistantBond(assistantBondsRef.current[normalizeAssistantId(id)]).points); }, []);
   // 助手ライフから交換所の道具・家具の棚を開く
@@ -10090,7 +10122,8 @@ function MonsterHeroGame() {
       const savedGifts = await storeGet('mh_gifts', [], false);
       const beforeGifts = Array.isArray(savedGifts) ? savedGifts : [];
       const grant = grantGiftOnce(beforeGifts, gift);
-      if (!grant.granted) return false;
+      // もう届いている(窓を2つ開いていて、もう片方が先に届けた)。増やさず、届いている事だけ返す
+      if (!grant.granted) return beforeGifts.some(g => g && g.id === gift.id) ? 'already' : false;
       const saved = await saveStoredValuesOrRollback([{ key:'mh_gifts', before:beforeGifts, next:grant.gifts }], storeGet, storeSet);
       if (!saved) return false;
       setGifts(grant.gifts);
@@ -22043,7 +22076,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
   // 進み具合は --p の1つの値で、ゲージ・歩くモッチー・夜の幕が一緒に動く(transform と opacity だけ)。
   // 静的な画面は、こちらの背景の絵が出てから消す(bootArtShown)。同じ形が下にできてから上を外すので、切り替わりで跳ねない
   if ((bootPhase === 'LOADING' || bootPhase === 'ENTRY_READY') && bootDoorOn()) return (
-    <><BootDoorScreen ready={bootPhase==='ENTRY_READY'} label={bootProgress.label} art={titleArtSrc(titleArt, titleShape)} artId={resolveTitleArt(titleArt)} shape={/-wide\./.test(titleArtSrc(titleArt, titleShape))?'wide':/-square\./.test(titleArtSrc(titleArt, titleShape))?'square':'portrait'}
+    <><BootDoorScreen ready={bootPhase==='ENTRY_READY'} label={bootProgress.label} art={titleArtSrc(titleArt, titleShape)} artId={titleArtShownId(titleArt, titleShape)} shape={/-wide\./.test(titleArtSrc(titleArt, titleShape))?'wide':/-square\./.test(titleArtSrc(titleArt, titleShape))?'square':'portrait'}
       artOn={bootArtOn} artInstant={bootArtInstant} onArt={bootArtShown} onArtFail={bootArtFailed} calm={bootCalm} pressed={entryAnimating} step={doorStep} onTap={tapDoor} onStart={startFromDoor}
       unread={hasUnreadChangelog?changelogUnreadCount:0} onNews={openChangelog} onSettings={()=>setShowTitleSettings(true)} playerId={titlePlayerId} modal={bootPhase==='ENTRY_READY'?titleModal:null}/>
       {updateNotice}{storageTroubleNotice}{typeof CloudConflictNotice==='function'&&<CloudConflictNotice/>}{typeof OtherTabNotice==='function'&&<OtherTabNotice/>}</>
@@ -24403,7 +24436,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
           onQuest={()=>setGameState('RHYTHM_QUEST')} onDungeon={()=>setGameState('RHYTHM_DUNGEON')} onEndless={()=>setGameState('RHYTHM_ENDLESS')} onOptions={()=>{setRhythmOptionsDraft(null);setRhythmOptionsBack('RHYTHM_HUB');setGameState('RHYTHM_OPTIONS');}}/>)}
         {gameState==='RHYTHM_QUEST'&&(<BeatQuestScreen onBack={()=>setGameState('RHYTHM_HUB')}
           onPlay={(song,difficulty,config)=>{if(rhythmSettings.quietDuringPlay)RHYTHM_QUIET_MODE.enter();setRhythmPlay({song,difficulty,from:'quest',dungeon:config});setGameState('RHYTHM_PLAY');}}/>)}
-        {(gameState==='RHYTHM_MULTI'||gameState==='RHYTHM_MODE_SELECT')&&<RhythmMultiScreen key={gameState} profile={{name:breederName,level:breederLevel.level,icon:breederIcon,frame:profileFrameId}} resolveIconUrl={resolveIconUrl} masuMons={masuMons} masuPicker={{entries:unifiedMonsterEntriesSingleType.filter(e=>e.type==='masu'),renderSortFilterBar:renderMonsterSortFilterBar,renderCardBody:renderMonsterCardBody,cardClass:MONSTER_CARD_CLASS,cardStyle:MONSTER_CARD_STYLE}} buddyTickets={ownedItemCount(ownedItems, RHYTHM_BUDDY_TICKET_ITEM_ID)} onUseBuddyTicket={consumeBuddyTicket} onRefundBuddyTicket={refundBuddyTicket} onOpenMasuBeat={()=>openMasuBeat(gameState)} guideAssistantId={selectedAssistantId} sessionAssistants={rhythmAssistSessionEnabled()&&typeof assistantsUnlockedFrom==='function'?assistantsUnlockedFrom(rhythmEventStorySeen).filter(who=>who.id!=='momosuke'||momosukeIntroSeenFlag):[]} songs={rhythmDemoSongs(RHYTHM_SONGS)} difficultiesOf={song=>rhythmDemoDifficulties(song,RHYTHM_PLAY_DIFFICULTIES)} difficultyList={rhythmDemoDifficultyList(RHYTHM_PLAY_DIFFICULTIES)} bestRecords={rhythmBestRecords} onPreviewSong={setRhythmMultiPreviewSongId}
+        {(gameState==='RHYTHM_MULTI'||gameState==='RHYTHM_MODE_SELECT')&&<RhythmMultiScreen key={gameState} profile={{name:breederName,level:breederLevel.level,icon:breederIcon,frame:profileFrameId}} resolveIconUrl={resolveIconUrl} masuMons={masuMons} masuPicker={{entries:unifiedMonsterEntriesSingleType.filter(e=>e.type==='masu'),renderSortFilterBar:renderMonsterSortFilterBar,renderCardBody:renderMonsterCardBody,cardClass:MONSTER_CARD_CLASS,cardStyle:MONSTER_CARD_STYLE}} buddyTickets={ownedItemCount(ownedItems, RHYTHM_BUDDY_TICKET_ITEM_ID)} onUseBuddyTicket={consumeBuddyTicket} onRefundBuddyTicket={refundBuddyTicket} onGrantBuddyTickets={grantBuddyTickets} onBuddySaveFailed={showStorageSaveFailed} onOpenMasuBeat={()=>openMasuBeat(gameState)} guideAssistantId={selectedAssistantId} sessionAssistants={rhythmAssistSessionEnabled()&&typeof assistantsUnlockedFrom==='function'?assistantsUnlockedFrom(rhythmEventStorySeen).filter(who=>who.id!=='momosuke'||momosukeIntroSeenFlag):[]} songs={rhythmDemoSongs(RHYTHM_SONGS)} difficultiesOf={song=>rhythmDemoDifficulties(song,RHYTHM_PLAY_DIFFICULTIES)} difficultyList={rhythmDemoDifficultyList(RHYTHM_PLAY_DIFFICULTIES)} bestRecords={rhythmBestRecords} onPreviewSong={setRhythmMultiPreviewSongId}
           onUserGesture={()=>{/* 全画面と画面ロック防止は、指で押した直後しか許されない。準備完了を押したこの場で頼んでおく(ひとりのときの「決定」と同じ) */if(rhythmSettings.quietDuringPlay)RHYTHM_QUIET_MODE.enter();}}
           multiLook={rhythmSettings.multiLook||'LIGHT'}
           multiLiveBoard={rhythmSettings.multiLiveBoard!==false}
@@ -25015,7 +25048,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
         {roomLinkNotice&&(<div className="pointer-events-none fixed inset-x-0 top-0 z-[99000] flex justify-center px-2 pt-[max(env(safe-area-inset-top),6px)]"><div data-room-link-notice role="alert" className="pointer-events-auto w-full max-w-md rounded-2xl border-2 border-sky-400 bg-slate-900/95 p-3 shadow-2xl"><p className="text-[13px] font-black leading-snug text-white" style={JA_WRAP_STYLE}>{jaWrap(roomLinkNotice)}</p><button type="button" className="mt-2 min-h-[44px] w-full rounded-xl bg-slate-700 text-[14px] font-black text-white" onClick={()=>setRoomLinkNotice('')}>閉じる</button></div></div>)}
         <CardMultiAwayBar busy={CARD_PVP_NOTICE_BUSY.includes(gameState)} onReturn={()=>{CARD_PVP_BACK.request();if(!String(gameState).startsWith('CARD_'))setCardOrigin('home');setGameState('CARD_TOP');}}/>
         <CardPvpInviteNotice enabled={!!cardBattleEntryVisible&&(cardPvpOpen()||!!cardBattleDebugHome)} busy={CARD_PVP_NOTICE_BUSY.includes(gameState)} onAccept={()=>{if(!String(gameState).startsWith('CARD_'))setCardOrigin('home');setGameState('CARD_TOP');}}/>
-        {(gameState==='CARD_TOP'||gameState==='CARD_BATTLE'||(gameState==='CARD_PACK_OPEN'&&!cardPackOpen))&&(<CardBattleScreen raidChallenge={cardRaidChallenge} screen={gameState} onNavigate={setGameState} sessionTickets={ownedItemCount(ownedItems,RHYTHM_BUDDY_TICKET_ITEM_ID)} onUseSessionTicket={consumeBuddyTicket} onRefundSessionTicket={refundBuddyTicket} onExit={missionBack('CARD_TOP',exitCardBattle)} exitLabel={cardOrigin==='debug'?'デバッグ設定へ戻る':missionBackLabel('CARD_TOP','ホームへ戻る')} seenStoryIds={rhythmEventStorySeen||[]} debug={cardOrigin==='debug'} onBgm={playCardBgm} onQuickLoops={awardCardQuickLoops}
+        {(gameState==='CARD_TOP'||gameState==='CARD_BATTLE'||(gameState==='CARD_PACK_OPEN'&&!cardPackOpen))&&(<CardBattleScreen raidChallenge={cardRaidChallenge} screen={gameState} onNavigate={setGameState} sessionTickets={ownedItemCount(ownedItems,RHYTHM_BUDDY_TICKET_ITEM_ID)} onUseSessionTicket={consumeBuddyTicket} onExit={missionBack('CARD_TOP',exitCardBattle)} exitLabel={cardOrigin==='debug'?'デバッグ設定へ戻る':missionBackLabel('CARD_TOP','ホームへ戻る')} seenStoryIds={rhythmEventStorySeen||[]} debug={cardOrigin==='debug'} onBgm={playCardBgm} onQuickLoops={awardCardQuickLoops}
           quickRun={quickBackgroundOff?null:cardQuickRunView()}
           quickAutoReady={autoQuickRunConfigured(autoSettings)} onSettings={(settings)=>setCardQuickAutoStart(!!(settings&&settings.quickAutoStart))} onOpenMarket={()=>{setCardMarketEntry(true);setMarketExchangeError('');void loadCardShop();setGameState('BREEDER_MARKET');}}
           topAssistant={cardTopAssistant}
