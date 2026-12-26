@@ -20,7 +20,7 @@ const KEEP = path.join(REPO, 'tools', 'art-sources', 'png-originals');
 // 替えた絵の控え: 元の png の道筋 → 展開した画素の指紋。検査はこれと配る webp を比べる(元の png は CI へ取り寄せない)
 const LEDGER = path.join(__dirname, 'png-to-webp.json');
 // もう全部 webp にしたフォルダ(png を置かない)。中のフォルダも含む
-const DONE_DIRS = ['images/story-sil', 'images/story-guests'];
+const DONE_DIRS = ['images/story-sil', 'images/story-guests', 'images/assistant', 'images/small-art/assistant'];
 const ENCODE = { lossless: true, exact: true, effort: 6, quality: 90 }; // quality は劣化なしでは「詰める手間」の意味
 
 function walk(dir) {
@@ -72,8 +72,9 @@ async function main() {
     for (const d of ok) {
       const rel = path.relative(GAME, d.file).split(path.sep).join('/'), to = rel.replace(/\.png$/i, '.webp');
       const dst = path.join(GAME, to), keep = path.join(KEEP, rel);
-      if (fs.existsSync(dst)) throw Error('同じ名前の webp がもうあります ' + to);
-      if (fs.existsSync(keep) && !fs.readFileSync(keep).equals(fs.readFileSync(d.file))) throw Error('違う中身の元の絵がもうあります ' + keep);
+      // 絵の差し替え: 前にこの道具で替えた絵なら置き換える。前の元の png は、画素の指紋を付けた名前で残す
+      if (fs.existsSync(dst) && !ledger[rel]) throw Error('この道具で作っていない webp がもうあります ' + to);
+      if (fs.existsSync(keep) && !fs.readFileSync(keep).equals(fs.readFileSync(d.file))) fs.renameSync(keep, keep.replace(/(\.png)$/i, `.${ledger[rel] || 'old'}$1`));
       fs.writeFileSync(dst, d.out);
       fs.mkdirSync(path.dirname(keep), { recursive: true });
       fs.renameSync(d.file, keep);
