@@ -144,7 +144,7 @@ const FORCE_CHECKS = [
   // 変更の多い束では、名前だけで当たった検査が上限からあふれる。#10956 の「曲の行が2行に増えて、縦320の地図のボタンが重なる」が、束の CI で回らずに main へ入った(2026-12-26)
   { re: /^monster-hero\/src\/parts\/80-screen-rhythm-quest\.jsx$|^tools\/mode\/beat-quest-orient-check\.js$/, checks: ['mode/beat-quest-orient-check.js'], why: 'ビートクエストの地図・装備・戦いのボタンが、縦・横・回した横の全部で押せるか' },
   // 助手の顔アイコンは、社長が選んだ切り方の表(face-icons-crops.json)のとおりに切った物だけ(2026-12-24 r1223-432・465)。顔・切り元の絵・表のどれを変えても回す
-  { re: /^monster-hero\/images\/assistant\/(?:[a-z0-9-]+\/)?(?:face\/[a-z]+_[a-z]+\.PNG|[a-z]+_[a-z]+\.webp)$|^tools\/assistant\/face-icons-(crops\.json|cut\.py|cut-check\.js)$/, checks: ['assistant/face-icons-cut-check.js', 'assistant-face-check.js'], why: '助手の顔アイコンが、選んだ切り方の表のとおりか・顔が真ん中か' },
+  { re: /^monster-hero\/images\/assistant\/(?:[a-z0-9-]+\/)?(?:face\/)?[a-z]+_[a-z]+\.(?:PNG|webp)$|^tools\/assistant\/face-icons-(crops\.json|cut\.py|cut-check\.js)$/, checks: ['assistant/face-icons-cut-check.js', 'assistant-face-check.js'], why: '助手の顔アイコンが、選んだ切り方の表のとおりか・顔が真ん中か' },
   { re: /^tools\/ci\/no-production\.js$|^tools\/hooks\/no-production-env|^\.claude\/settings\.json$/, checks: ['hooks/no-production-env-check.js'], why: '直接打った検査も本番へ出ず、道具が無くても node が動くか' },
   { re: /^tools\/ci\/(no-production|block-production)|^monster-hero\/src\/parts\/26-supabase\.jsx$|^\.github\/workflows\/compiled-check\.yml$/, checks: ['repo/no-production-check.js'], why: '検査が本番の Supabase へ通信を出さないか' },
   { re: /^\.github\/workflows\/compiled-check\.yml$|^tools\/repo\/live-age\.js$/, checks: ['repo/deploy-gate-check.js', 'repo/night-news-check.js'], why: '公開を飛ばす条件と、本番が古いままの知らせ' },
@@ -258,7 +258,7 @@ const FORCE_CHECKS = [
   // 白い縁取り・外の線の消え・ギザギザ・ぼやけが原本より悪ければ落ちる。絵(全身・半身・立ち絵)・原本・絵を作る道具のどれを触っても回す
   { re: /^(monster-hero\/images\/assistant\/(fullbody|santa|stand-[a-z0-9-]+|winter)\/.+\.(png|PNG|webp)|tools\/art-sources\/assistants\/.+|tools\/image\/upscale-anime\/.+|tools\/assistant\/(art_edge|art_edge_metrics|art_webp|art_source|art-edge-check|life-fullbody-art|life-xmas-art-remake|life-dra-santa-art|life-expression-sheets|life-stand-from-fullbody)\.(py|js)|tools\/assistant\/art-edge-pending\.json)$/,
     checks: ['assistant/art-edge-check.js'], why: '助手の絵の縁が原本より悪くなっていないか(白い縁取り・外の線の消え・ギザギザ・ぼやけ。r1126-095 追記2)' },
-  { re: /^monster-hero\/(images\/assistant\/(?!face\/).+\.(png|PNG)|src\/parts\/(56-assistant-life-map|56-assistant-peer)\.jsx)$/,
+  { re: /^monster-hero\/(images\/assistant\/(?!face\/).+\.(png|PNG|webp)|src\/parts\/(56-assistant-life-map|56-assistant-peer)\.jsx)$/,
     checks: ['assistant/assistant-art-scenes-check.js'], why: '助手の絵が使う場面の全部でうまく出ているか' },
   { re: /^(monster-hero\/images\/assistant\/stand-[a-z0-9-]+\/.+\.(png|webp)|monster-hero\/images\/assistant\/fullbody\/.+\.(png|webp)|monster-hero\/data\/assistants\.js|tools\/assistant\/life-stand-[a-z-]+\.(py|js|json))$/,
     checks: ['assistant/life-stand-edge-check.js', 'assistant/life-stand-stale-check.js'], why: '全身画から切り出した立ち絵の上・左・右の端で、頭・腕が切れていないか(r1119-122)・全身画を替えたのに立ち絵が古いまま(r1119-153)' },
