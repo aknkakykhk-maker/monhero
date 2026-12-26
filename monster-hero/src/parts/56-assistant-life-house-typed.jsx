@@ -335,7 +335,7 @@ function AssistantLifeFriendsTyped({ life, ids, metIds, peerSt, nameOf, tabs, ta
   peerItems = null, onUseItem = null, onGivePair = null, onRoom = null, result = null, onResultClose }) {
   const [albumPair, setAlbumPair] = React.useState(null);
   const [sheet, setSheet] = React.useState(null); // 'intro' | 'road' | 'all'
-  const [note, setNote] = React.useState('');
+  const meeting = useAssistantLifeMeeting();
   const st = peerSt || { bond: {} };
   const list = (metIds || []).filter(id => ids.includes(id));
   // 見ていない組(家の「見る」と同じ)の中の2人と、ほかの組の2人
@@ -346,11 +346,8 @@ function AssistantLifeFriendsTyped({ life, ids, metIds, peerSt, nameOf, tabs, ta
   const open = steps.filter(s => s.nextLv);
   const best = open.filter(s => groupOf[s.pk]).sort((x, y) => x.need - y.need)[0] || null;
   const soon = open.filter(s => !best || s.pk !== best.pk).sort((x, y) => x.need - y.need).slice(0, 4);
-  const introNext = (() => { try { const slot = assistantLifeSlotAt(); return ((life && life.nudges && life.nudges.introduce) || []).find(x => x.abs === slot.abs + 1) || null; } catch (_) { return null; } })();
-  const introduce = async (s) => {
-    let ok = false; try { ok = await assistantLifeNudge('introduce', [s.a, s.b]); } catch (_) { ok = false; }
-    setNote(ok ? `${nameOf(s.a)}と${nameOf(s.b)}が、次の時間に一緒に過ごしやすくなりました` : '次の時間に会わせる2人は、もう決まっています');
-  };
+  const introNext = meeting.next;
+  const introduce = s => meeting.reserve([s.a, s.b]);
   const duo = (s) => (
     <div style={{ display: 'flex' }} aria-hidden="true">
       {[s.a, s.b].map((id, k) => <div key={id} style={{ width: 30, height: 30, borderRadius: '50%', overflow: 'hidden', border: '2px solid #fff', background: '#312e5a', marginLeft: k ? -10 : 0 }}>{typeof AssistantFace === 'function' && assistantById(id) ? <AssistantFace who={assistantById(id)} size={26} /> : null}</div>)}
@@ -397,7 +394,7 @@ function AssistantLifeFriendsTyped({ life, ids, metIds, peerSt, nameOf, tabs, ta
       </AluSheet>)
     : sheet === 'all' ? (
       <AluSheet title="全部のペアと思い出アルバム" gain="友情Lv" onClose={() => setSheet(null)}>
-        {typeof AssistantPeerMap === 'function' ? <AssistantPeerMap metIds={metIds} onReplay={(t) => { setSheet(null); onReplay && onReplay(t); }} peerItems={peerItems} onUseItem={onUseItem} v2 onGivePair={onGivePair} /> : null}
+        {typeof AssistantPeerMap === 'function' ? <AssistantPeerMap metIds={metIds} onReplay={(t) => { setSheet(null); onReplay && onReplay(t); }} peerItems={peerItems} onUseItem={onUseItem} v2 onGivePair={onGivePair ? pair => { setSheet(null); onGivePair(pair); } : null} /> : null}
       </AluSheet>)
     : null;
   return (
@@ -412,7 +409,7 @@ function AssistantLifeFriendsTyped({ life, ids, metIds, peerSt, nameOf, tabs, ta
       <PlateButton tone="pink" wide className="alu-go-plate" style={{ flex: 'none' }} data-alu-go data-assistant-life-friends-go disabled={!best} gain={goGain}
         onClick={() => best && onWatch && onWatch(groupOf[best.pk])}>{goLabel}</PlateButton>
       </div>
-      {note ? <div className="alu-card alu-n" data-assistant-life-friends-note>{note}</div> : null}
+      <div className="alu-n" role="status" data-assistant-life-friends-note>会わせる ・ {meeting.label}</div>
       {soon.length ? (
         <div className="alu-card" data-assistant-life-friends-soon>
           <div className="alu-h" style={{ marginBottom: 2 }}>もうすぐ Lv が上がるペア</div>

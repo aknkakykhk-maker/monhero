@@ -40,6 +40,11 @@
 //                            (公開の印の一覧 RELEASE_FLAGS には登録しない。登録の無い印は、いつも切として扱われる)
 const CHANGELOG = [
   {
+    date: "2026-12-26 10:20", type:'content', group:'assistant', status:'new',
+    title:'関係図から2人に贈る前に、友情と仲良し度の上がり方を確認できます',
+    items:['プロフィールでも、贈り物の好みや今日の残り回数を確認できます。','関係図と2人の思い出アルバムから、時刻を見て引き合わせを予約できます。'],
+  },
+  {
     date: "2026-12-26 06:40", type:'content', group:'rhythm', status:'new',
     title: "2期のテーマソング「HEROES' HORIZON」を追加しました",
     image: 'images/song-art/heroes-horizon.jpg?v=11c358f51675',
