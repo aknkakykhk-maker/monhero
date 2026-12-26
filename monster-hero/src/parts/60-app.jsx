@@ -2457,22 +2457,28 @@ function MonsterHeroGame() {
   };
   // 助手どうしの差し入れ・友情のしるしを1個使う(2026-11-07)。今日まだ使っていないかを先に確かめ、持ち物を1個減らして保存できたときだけ
   //   2人の仲良し度を上げる(56-assistant-peer.jsx の assistantPeerUseItem)。返すのは2人のひとことの台本(使えなければ null)
+  // 贈っている途中は、次の1回を受けない(続けて2回押しても、減る道具も上がる量も1回分。2026-12-26)
+  const assistantGiftBusyRef = useRef(false);
   const useAssistantPeerItem = async (kind, pair) => {
-    // 助手ライフの道具は10種類(56-assistant-life-gifts.jsx・2026-11-08)。贈れるか(同じ道具は1日1回・合わせて3回)は先に確かめる
-    const giftDef = typeof assistantLifeGiftOf === 'function' ? assistantLifeGiftOf(kind) : null;
-    const itemId = giftDef ? giftDef.itemId : kind === 'gift' ? 'peer_gift' : kind === 'token' ? 'peer_token' : null;
-    if (!itemId || typeof assistantPeerUseItem !== 'function' || RELEASE_FLAGS.assistantPeer !== true) return null;
-    await ASSISTANT_PEER_STORE.load();
-    if (typeof assistantLifeGiftReason === 'function') { await ASSISTANT_LIFE_GIFT_STORE.load(); if (assistantLifeGiftReason(kind, ASSISTANT_PEER_STORE.state, 1)) return null; }
-    else if (assistantPeerItemUsedToday(ASSISTANT_PEER_STORE.state, kind)) return null;
-    const have = ownedItemCount(ownedItemsRef.current, itemId);
-    if (have <= 0) return null;
-    const nextItems = { ...ownedItemsRef.current, [itemId]: have - 1 };
-    ownedItemsRef.current = nextItems;
-    setOwnedItems(nextItems);
-    try { await storeSet('mh_owned_items', nextItems, false); } catch { return null; }
-    void saveMissionProgress('itemUse');
-    return assistantPeerUseItem(kind, pair);
+    if (assistantGiftBusyRef.current) return null;
+    assistantGiftBusyRef.current = true;
+    try {
+      // 助手ライフの道具は10種類(56-assistant-life-gifts.jsx・2026-11-08)。贈れるか(同じ道具は1日1回・合わせて3回)は先に確かめる
+      const giftDef = typeof assistantLifeGiftOf === 'function' ? assistantLifeGiftOf(kind) : null;
+      const itemId = giftDef ? giftDef.itemId : kind === 'gift' ? 'peer_gift' : kind === 'token' ? 'peer_token' : null;
+      if (!itemId || typeof assistantPeerUseItem !== 'function' || RELEASE_FLAGS.assistantPeer !== true) return null;
+      await ASSISTANT_PEER_STORE.load();
+      if (typeof assistantLifeGiftReason === 'function') { await ASSISTANT_LIFE_GIFT_STORE.load(); if (assistantLifeGiftReason(kind, ASSISTANT_PEER_STORE.state, 1)) return null; }
+      else if (assistantPeerItemUsedToday(ASSISTANT_PEER_STORE.state, kind)) return null;
+      const have = ownedItemCount(ownedItemsRef.current, itemId);
+      if (have <= 0) return null;
+      const nextItems = { ...ownedItemsRef.current, [itemId]: have - 1 };
+      ownedItemsRef.current = nextItems;
+      setOwnedItems(nextItems);
+      try { await storeSet('mh_owned_items', nextItems, false); } catch { return null; }
+      void saveMissionProgress('itemUse');
+      return await assistantPeerUseItem(kind, pair); // 上がり終わるまで受けない
+    } finally { assistantGiftBusyRef.current = false; }
   };
   // 助手ライフの家具を1つ贈る(段階B・2026-11-08)。贈れるか(まだ贈っていない家具か)を先に確かめ、持ち物を1つ減らして保存できたときだけ部屋に置く
   const giveAssistantLifeFurn = async (who, key) => {
@@ -2516,19 +2522,23 @@ function MonsterHeroGame() {
   }, [ownedItems]);
   // 助手1人に道具を贈る(2026-11-08 社長 SOLO-GIFT-PLAN.md)。贈れるか確かめてから持ち物を1つ減らし、減らせたときだけ記録・仲良し度を入れる
   const giveAssistantLifeSolo = async (who, kind) => {
-    if (typeof assistantLifeSoloGive !== 'function' || typeof assistantLifeSoloOn !== 'function' || !assistantLifeSoloOn()) return null;
-    const def = assistantLifeGiftOf(kind);
-    if (!def) return null;
-    await ASSISTANT_LIFE_GIFT_STORE.load();
-    const have = ownedItemCount(ownedItemsRef.current, def.itemId);
-    const peerSt = typeof ASSISTANT_PEER_STORE !== 'undefined' ? ASSISTANT_PEER_STORE.state : null;
-    if (assistantLifeSoloReason(kind, peerSt, have)) return null;
-    const nextItems = { ...ownedItemsRef.current, [def.itemId]: have - 1 };
-    ownedItemsRef.current = nextItems;
-    setOwnedItems(nextItems);
-    try { await storeSet('mh_owned_items', nextItems, false); } catch { return null; }
-    void saveMissionProgress('itemUse');
-    return assistantLifeSoloGive(who, kind);
+    if (assistantGiftBusyRef.current) return null;
+    assistantGiftBusyRef.current = true;
+    try {
+      if (typeof assistantLifeSoloGive !== 'function' || typeof assistantLifeSoloOn !== 'function' || !assistantLifeSoloOn()) return null;
+      const def = assistantLifeGiftOf(kind);
+      if (!def) return null;
+      await ASSISTANT_LIFE_GIFT_STORE.load();
+      const have = ownedItemCount(ownedItemsRef.current, def.itemId);
+      const peerSt = typeof ASSISTANT_PEER_STORE !== 'undefined' ? ASSISTANT_PEER_STORE.state : null;
+      if (assistantLifeSoloReason(kind, peerSt, have)) return null;
+      const nextItems = { ...ownedItemsRef.current, [def.itemId]: have - 1 };
+      ownedItemsRef.current = nextItems;
+      setOwnedItems(nextItems);
+      try { await storeSet('mh_owned_items', nextItems, false); } catch { return null; }
+      void saveMissionProgress('itemUse');
+      return await assistantLifeSoloGive(who, kind);
+    } finally { assistantGiftBusyRef.current = false; }
   };
   // 性格のたねを1個使って、マスモンの性格を選び直す(2026-11-06 社長の決定 C)。
   // 先に相棒の保存(mh_rhythm_buddy_v1)を書き換え、できたときだけたねを1個減らす(減ったのに性格が変わらない、を作らない)
