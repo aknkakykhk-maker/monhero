@@ -27,7 +27,7 @@ const fs = require('fs');
 const quiet = require(path.resolve(__dirname, '..', 'boot/quiet-boot-seed'));
 const { setSafeArea } = require(path.resolve(__dirname, '..', 'browser/stable-shot'));
 const root = path.resolve(__dirname, '..', '..');
-const PORT = Number(process.env.PORT || 8994);
+let PORT = Number(process.env.PORT || 0); // 決めなければ空いている番号(小分けを並べて回してもぶつからないように)
 const SHOT_DIR = process.env.SHOT_DIR || '';
 const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json', '.css': 'text/css', '.png': 'image/png', '.PNG': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.svg': 'image/svg+xml', '.mp3': 'audio/mpeg', '.m4a': 'audio/mp4', '.woff2': 'font/woff2' };
 const serve = () => new Promise((resolve) => {
@@ -37,7 +37,7 @@ const serve = () => new Promise((resolve) => {
     res.writeHead(200, { 'Content-Type': MIME[path.extname(file)] || 'application/octet-stream' });
     fs.createReadStream(file).pipe(res);
   });
-  server.listen(PORT, () => resolve(server));
+  server.listen(PORT, () => { PORT = server.address().port; resolve(server); });
 });
 let failed = 0, cases = 0;
 const problems = [];
@@ -53,11 +53,13 @@ const seed = () => {
   put('mh_inherited_unique_level_compensation_v1', true); put('mh_inherited_unique_level_compensation_pending_v1', false);
   put('mh_monster_roster', ['Suezo', 'Golem', 'Tiger']); put('mh_clears_Beginner', 3); put('mh_quick_clears_Beginner', 3);
 };
-const DEVICES = [
+const PARTS = require('../ci/parts').pick(['w375', 'w390', 'w320']); // CI の台は機種ごとの小分けで回す(1本では混んだ台で500秒近い・2026-12-26)。手で打つときは全部
+const ALL_DEVICES = [
   { name: 'SE', w: 375, h: 667, safe: { top: 0, bottom: 0 } },
   { name: '14', w: 390, h: 844, safe: { top: 47, bottom: 34 } },
   { name: '小さい', w: 320, h: 568, safe: { top: 20, bottom: 0 } },
 ];
+const DEVICES = ALL_DEVICES.filter((d) => PARTS.includes(`w${d.w}`));
 // 前の設定の画面にだけある名前・書き方。新しい画面の説明に出たら、読む人がどの項目か分からない
 const OLD_WORDS = ['描画方式', '視点演出', '道の演出', '盛り上がりの光', '押したときの光', 'コンボの節目', '判定の演出', 'ライブ背景', 'タップ音量', 'BGM音量', '軽量モード', '演出量', 'レーンカバー', '自己ベスト比', 'フルコンボ表示', 'ノーツサイズ', 'タイミング調整', '判定文字表示', 'タップ時の振動', '見た目のおまかせ', '両サイドのマスモン｜', 'FAST/SLOW表示', '画質', '「ON」', '「OFF」', '既定はON', '既定はOFF', 'ONに', 'OFFに', 'ONの', 'OFF の', 'OFF に'];
 const VIEWS = [{ name: '縦', land: false, rot: 0 }, { name: '横', land: true, rot: 0 }, { name: '🔄横90', land: false, rot: 90 }, { name: '🔄横270', land: false, rot: 270 }];
@@ -179,7 +181,7 @@ const VIEWS = [{ name: '縦', land: false, rot: 0 }, { name: '横', land: true, 
       }
       check(`[${tag}] 詳しい設定の項目が揃っている`, rows >= 76, `${rows}個`);
       // ④-3 説明の文は前の画面と同じ物を使い、名前だけ RBTO_WORDS(42-refresh-f-options.jsx)で替えている。文は大きさで変わらないので、1つの大きさだけで全部開いて読む
-      if (dev === DEVICES[0] && view === VIEWS[0]) {
+      if (dev === ALL_DEVICES[0] && view === VIEWS[0]) {
         const left = [];
         for (const id of shelfIds) {
           await click(`[data-rbto-shelf="${id}"]`); await wait(160);
