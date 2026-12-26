@@ -781,6 +781,14 @@
       "role": "ビートクエストの合体技の場面 d62「星を待つ石」。表への登録は 39-beat-quest-combo-scene.jsx"
     },
     {
+      "file": "39-beat-quest-combo-rig-yaobikuni.jsx",
+      "role": "ビートクエストの合体技のヤオビクニの腕と尾びれの切り分け"
+    },
+    {
+      "file": "39-beat-quest-combo-s-d27.jsx",
+      "role": "ビートクエストの合体技の場面 d27「千年ばなし」。表への登録は 39-beat-quest-combo-scene.jsx"
+    },
+    {
       "file": "39-beat-quest-combo-scene.jsx",
       "role": "ビートクエストの合体技の作り込んだ場面(r1223-326〜339)。組ごとの時間割・当たる時刻・音・絵の描き方と、のびる体・二刀・斬撃・カメラの道具。流すのは 39-beat-quest-ex-show.jsx。ここに無い組は今までの6種の動き"
     },
