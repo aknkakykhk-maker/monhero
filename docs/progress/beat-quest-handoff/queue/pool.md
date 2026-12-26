@@ -21,7 +21,7 @@
 - 取った: コーデックス17 2026-12-26 17:29（日本時間） 12. 【止まる・続きはクロード】【窓口の返事: 5組とも動画へ → requests/bq-combo-prep-2-reply-20261226-claude.md】 ビートクエストの合体技の次の5組(社長が選んだ) → requests/bq-combo-prep-2-20261226-claude.md。枝 claude/codex-bq-combo-prep-2-20261226。まず5組の「話3行+決めの絵1枚」だけ出して、窓口の返事を待つ
 - 取った: コーデックス17 2026-12-26 17:49（日本時間） 13. 【止まる・続きはクロード】【12の返事を待つ間、または別の会話が取る】ビートクエスト第3章の下ごしらえ(社長が選んだ) → requests/bq-ch3-prep-20261226-claude.md。枝 claude/codex-bq-ch3-prep-20261226
 - 取った: コーデックス17 2026-12-26 21:15（日本時間） 14. 【窓口20:48の返事により d55「もふもふ頂上決戦」だけ再開。ほか4組は止まる・続きはクロード】【窓口18:36: 話は合格・動画へ → requests/bq-combo-prep-3-reply-20261226-claude.md。17の順は 13→12→14。ほかへは渡さない】合体技のもう5組(12とは別の組) → requests/bq-combo-prep-3-20261226-claude.md。枝 claude/codex-bq-combo-prep-3-20261226（初稿は19:43済み）
-- 取った: コーデックス19 2026-12-26 18:03（日本時間） 15. 【もう1つの新しい会話が取る】第1章の敵の攻撃の見せ方の続き → requests/bq-foe-turn-3-20261226-claude.md。枝 claude/codex-bq-foe-turn-20261226
+- 取った: コーデックス19 2026-12-26 18:03（日本時間） 15. 【止まる・続きはクロード】【ペザンテ合格、砂塵嵐と山崩しの暗転修正済み。次は大きなハムの残り】第1章の敵の攻撃の見せ方の続き → requests/bq-foe-turn-3-20261226-claude.md。枝 claude/codex-bq-foe-turn-20261226
 - 取った: コーデックス20 2026-12-26 18:06（日本時間） 16. 【止まる・続きはクロード】【窓口18:35: 話は合格・動画へ → requests/bq-combo-prep-4-reply-20261226-claude.md】合体技のさらに5組(12・14とは別の組) → requests/bq-combo-prep-4-20261226-claude.md。枝 claude/codex-bq-combo-prep-4-20261226
 - 取った: ぽっけ 17. 【ぽっけ専用。コーデックスは取らない。窓口18:42: 準備1は合格・d48 だけ動画へ → requests/pokke-bq-combo-reply1-20261226-claude.md】合体技の6組(d48 d11 d12 d43 d58 t04) → requests/pokke-bq-combo-20261226-claude.md。枝 pokke/bq-combo-20261226
 - 18. 【ぽっけ専用。コーデックスは取らない】残りの合体技39組 → requests/pokke-bq-combo-rest-20261226-claude.md。枝 pokke/bq-combo-20261226(17の続き)
