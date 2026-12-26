@@ -39,6 +39,7 @@ ${RF_H} .mhg-plate:not(.thin)${RF_NM}:enabled:active{box-shadow:inset 0 2px 5px 
 /* ビートクエスト: 金と緑が横に並ぶので、角・余白・下の段を緑(薄い板)と同じにそろえ、色だけで見分ける */
 ${RF_H} ${RF_BQ} .mhg-plate:not(.thin)${RF_NM}{border-radius:10px;border-width:2px;margin:1.5px 1.5px 5px;box-shadow:inset 0 0 0 1.5px #6b430f6b,0 0 0 1.5px #0a0d0c,0 3px 0 1.5px #6b430f}
 ${RF_H} ${RF_BQ} .mhg-plate:not(.thin)${RF_NM}:enabled:active{transform:translateY(3px);box-shadow:inset 0 2px 5px #0007,0 0 0 1.5px #0a0d0c}
+${RF_H} .mhqg .mhg-chip${RF_NM}{border-radius:10px}
 ${RF_H} .mhg-plate.danger${RF_NM}{color:#fff;background:${rfStone('#b23a2a', 20, 70)};text-shadow:0 -1px 1px #0009}
 ${RF_H} .mhg-plate.pink${RF_NM}{background:${rfStone('#ee86b1', 20, 70)};color:#360a1f}
 ${RF_H} :is(.mhg-plate.thin,.mh-msheet.rf .mh-msheet-btn,.mhg-chip,.mh-button.mh-button-primary)${RF_NM}{border:2px solid transparent;color:#fff6dc;background:${rfStone('#587568', 150, 40)};${RF_CARVE};box-shadow:0 0 0 1.5px #0a0d0c,0 3px 0 1.5px #3b2a12}
