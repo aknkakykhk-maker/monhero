@@ -133,9 +133,14 @@ ok('同じ曲の同じ時刻は、いつ見ても同じ動き(巻き戻しても
 
 // コンボ数を道とかぶる間だけ薄くする(r1223-181・r1223-187)
 {const look=read('monster-hero/src/parts/30-rhythm-hud-look.jsx');game.LIFT.ratio=game.LIFT.base=.39;game.LINE.ratio=.8;let times=0,close=0,all=0,dim=0,odd=0;
-  for(const song of songs.filter((_,i)=>i%5===0)){const cam=game.sg.camera(song),end=game.hellChart(song).durationMs,o=cam.covers({far:[-900,-900,-800,-800],road:[380,250,460,300],combo:[742,51,838,102]},844,390,end);
-    if(o.far.length||o.road.length!==1||o.road[0][0]!==0)odd++;all+=end;for(const [i,[a,b]] of o.combo.entries()){times++;dim+=b-a;if(b-a<250||(i&&a-o.combo[i-1][1]<=1200))close++;}}
-  ok('コンボ数と道がかぶる時間を台本から出せる(画面の外は0・道の真ん中はずっと)',!odd&&times>0,`横画面で薄いのは ${(dim/all*100).toFixed(1)}%`);
+  // 全曲を見る。抜き取りだと、曲が増えて順番がずれるたびに当たる曲が変わり、前からある曲で急に落ちた(2026-12-26)
+  // 道が画面の真ん中から外れてよいのは、叩くノーツが1つも無い間だけ(MŪ：偽りの凱歌の 76.9〜79.0秒のような、休みの見せ場)
+  const offRoad=[];
+  for(const song of songs){const chart=game.hellChart(song),cam=game.sg.camera(song),end=chart.durationMs,o=cam.covers({far:[-900,-900,-800,-800],road:[380,250,460,300],combo:[742,51,838,102]},844,390,end);
+    const gaps=[];let from=0;for(const [x,y] of o.road){if(x>from)gaps.push([from,x]);from=Math.max(from,y);}if(from<end)gaps.push([from,end]);
+    const hit=gaps.filter(([x,y])=>chart.notes.some(n=>n.timeMs<=y&&(n.endTimeMs||n.timeMs)>=x));if(gaps.length)offRoad.push(`${song} ${gaps.map(([x,y])=>(x/1000).toFixed(1)+'〜'+(y/1000).toFixed(1)+'秒').join('・')}`);
+    if(o.far.length||!o.road.length||hit.length)odd++;all+=end;for(const [i,[a,b]] of o.combo.entries()){times++;dim+=b-a;if(b-a<250||(i&&a-o.combo[i-1][1]<=1200))close++;}}
+  ok('コンボ数と道がかぶる時間を台本から出せる(画面の外は0・道の真ん中は、ノーツのある間はずっと)',!odd&&times>0,`横画面で薄いのは ${(dim/all*100).toFixed(1)}%・休みの間だけ外れる曲 ${offRoad.join(' / ')||'なし'}`);
   ok('かぶりが細かく出入りしても、ちらつかない(1.2秒以内はつなぐ・0.25秒未満は数えない)',!close);
   const css=look.split('\n').filter(l=>/hl-dim|LOOK_WILD_COMBO\}/.test(l)&&l.startsWith('$'));
   ok('小さくする・薄くするのは、道が大きく動く段だけ',css.length>0&&css.every(l=>l.includes('[data-rhythm-view-wild="1"]'))&&/camera=\{singularCam\?eclipseCam:null\}/.test(play)&&/if\(!area\|\|!camera\|\|!camera\.covers\)return null/.test(look));
