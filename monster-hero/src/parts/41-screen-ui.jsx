@@ -220,9 +220,10 @@ const rotationAwarePortalTarget = () => {
 };
 // 新しい見た目(印が入のとき)を当てる窓の印。モンサクは木のまま(2026-12-22 社長)なので、モンサクを開いている間の窓には付けない
 const refreshWindowClass = () => (homeRefreshOn() && typeof document !== 'undefined' && !document.querySelector('[data-monhero-success]') ? ' rf' : '');
+// 画面より高い窓でも上が切れないよう、真ん中寄せは箱の my-auto でする(items-center だと、はみ出した上の分へ送れない・2026-12-26)
 const ModalFrame = ({ label, border='border-amber-400/70', onClose, children, narrow=false, zIndex=MODAL_Z.dialog }) => (
-  <div onClick={onClose||undefined} className={`mh-mframe${refreshWindowClass()} fixed inset-0 flex items-center justify-center overflow-y-auto px-4`} style={{position:'fixed',inset:0,paddingTop:'max(16px, env(safe-area-inset-top))',paddingBottom:'max(16px, env(safe-area-inset-bottom))',backgroundColor:'rgba(2,6,23,0.94)',zIndex}} role="dialog" aria-modal="true" aria-label={label}>
-    <div onClick={e=>e.stopPropagation()} className={`w-full ${narrow?'max-w-[280px]':'max-w-sm'} rounded-3xl border-2 ${border} bg-slate-950 p-4 shadow-2xl`}>{children}</div>
+  <div onClick={onClose||undefined} className={`mh-mframe${refreshWindowClass()} fixed inset-0 flex items-start justify-center overflow-y-auto px-4`} style={{position:'fixed',inset:0,paddingTop:'max(16px, env(safe-area-inset-top))',paddingBottom:'max(16px, env(safe-area-inset-bottom))',backgroundColor:'rgba(2,6,23,0.94)',zIndex}} role="dialog" aria-modal="true" aria-label={label}>
+    <div onClick={e=>e.stopPropagation()} className={`my-auto w-full ${narrow?'max-w-[280px]':'max-w-sm'} rounded-3xl border-2 ${border} bg-slate-950 p-4 shadow-2xl`}>{children}</div>
   </div>
 );
 // 2026-12-06 束1(r1206-004): 全部の窓の「閉じる・キャンセル」を副の薄い板(PlateButton thin)にそろえた

@@ -4810,7 +4810,8 @@ const CardBattleScreen = ({ screen, onNavigate, onExit, onHomeRefreshNavigate = 
         </div>
         {/* 2026-12-06 束5: 主は「もう1度」の金の板1つ。「この対戦を見る」「相手を選ぶ」は薄い板を上の段に並べる(前は主ボタンが2つに見えた) */}
         <div className={`${SCREEN_FOOTER_CLASS} grid grid-cols-1 gap-2`}>
-          <PlateRow>
+          {/* 小さい横の細い列では2つ並ばないので、縦に積む(「この対戦を見る」がはみ出さない幅を守る) */}
+          <PlateRow cols="repeat(auto-fit,minmax(126px,1fr))" style={{ gridAutoFlow: 'row' }}>
           {!result.replay && result.replayRec && <PlateButton thin data-card-result-replay="auto" onClick={() => { Audio_.fgSe.tap(); openReplayRec(result.replayRec, 'result'); }}>この対戦を見る</PlateButton>}
           {result.replay && <PlateButton thin data-card-result-replay onClick={() => { Audio_.fgSe.tap(); void openReplay(result.replay, 'result'); }}>この対戦を見る</PlateButton>}
           <PlateButton thin onClick={() => setView(result.share ? 'share' : 'foe')}>相手を選ぶ</PlateButton>

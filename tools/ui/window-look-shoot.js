@@ -69,7 +69,9 @@ const pageKit = () => {
   window.__chipOver = () => { const c = document.querySelector('[data-expedition-chip]'); if (!c || !vis(c)) return false; const r = c.getBoundingClientRect(), t = document.elementFromPoint((r.left + r.right) / 2, (r.top + r.bottom) / 2); return !!t && c.contains(t); };
   // 窓の幕が、うしろの画面をすっかり塗りつぶしていないか(半分くらい透けるはずの物が不透明になっていないか)
   window.__veilSolid = () => [...document.querySelectorAll('[data-quick-guide-veil]')].some((e) => alpha(getComputedStyle(e).backgroundColor) > 0.95 || /gradient|url/.test(getComputedStyle(e).backgroundImage));
-  window.__rowsAll = () => rowsOf([...document.querySelectorAll('button')].filter(vis));
+  // いちばん手前に見えているボタンだけ(窓や次の画面の後ろに残っている物は、押せないので測らない)
+  const front = (e) => { const r = e.getBoundingClientRect(), t = document.elementFromPoint((r.left + r.right) / 2, (r.top + r.bottom) / 2); return !t || e.contains(t) || t.contains(e); };
+  window.__rowsAll = () => rowsOf([...document.querySelectorAll('button')].filter((e) => vis(e) && front(e)));
 };
 // 配る時だけ、useState に名札を付ける
 const instrument = (code) => code.replace(/const \[(\w+), (\w+)\] = (?:React\.)?useState\(/g, 'const [$1, $2] = __ust("$1", ');
