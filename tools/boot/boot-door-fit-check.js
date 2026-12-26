@@ -11,6 +11,7 @@
 //  ⑥ 円盤石のはまる枠: 光が伸びる間、光っている枠の絵は動かない(半円が回った分だけ、中の絵が逆に回っている)。枠と円盤石の中心がそろい、枠の絵が2枚とも出ている
 //  ⑦ 枠の絵が遅い・届かない時(光る枠だけ遅い/光る枠だけ届かない/2枚とも届かない)も、数字と同じだけ輪が伸び、起動が絵を待たない。
 //     片方だけの絵は出さない。遅れて届いたら絵の枠に替わる(2026-12-26 ぽっけの点検)
+//  ⑧ お正月の横長・四角の絵で、3体の顔と題字が、画面の外や円盤石の下に入らない(横・タブレット横・折りたたみ・PC)
 // 安全域(env)と 100svh は、配る index.html の中で実機の値に書き換えて再現する。実機の WebKit が、はみ出した所を本当に描くかはここでは分からない
 require('./first-tap').byHand(); // 「画面をタップ」が出ている形を見る
 const path = require('path'), fs = require('fs'), http = require('http');
@@ -19,7 +20,9 @@ const { quietBootSeed } = require('./quiet-boot-seed');
 const ROOT = path.resolve(__dirname, '..', '..');
 const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json', '.css': 'text/css', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.svg': 'image/svg+xml' };
 // 絵の中の場所(縦の割合)。top = 切れてはいけない一番上(月・飾り)、logo = 題字の下の先
-const ART = { xmas: { top: 0.012, logo: 0.846 }, halloween: { top: 0.028, logo: 0.93 }, classic: { top: 0.055, logo: 0.655 } };
+const ART = { newyear: { top: 0.02, logo: 0.738 }, xmas: { top: 0.012, logo: 0.846 }, halloween: { top: 0.028, logo: 0.93 }, classic: { top: 0.055, logo: 0.655 } };
+// お正月の横長・四角の絵で、画面の中に入り、円盤石に隠れてはいけない所(縦の割合)。横長は 題字の上の飾り〜モッチーの口、四角は 3体の頭〜題字の下の先
+const NEWYEAR_BOX = { wide: { top: 0.055, end: 0.36 }, square: { top: 0.13, end: 0.94 } };
 let bad = 0;
 const check = (name, ok, detail) => { if (!ok) bad++; console.log(`  ${ok ? 'OK' : 'NG'}  ${name}${!ok && detail !== undefined ? ' — ' + JSON.stringify(detail) : ''}`); };
 // 名前・幅・本当の高さ・測られる高さ・上の余白・下の余白・ホーム画面からか
@@ -29,6 +32,11 @@ const CASES = [
   { name: 'iPhone のブラウザの中', ...PHONE, h: 797, top: 0, bottom: 0, app: false },
   { name: '縦320×568', w: 320, H: 568, h: 568 }, { name: '縦375×667', w: 375, H: 667, h: 667 }, { name: '縦360×800', w: 360, H: 800, h: 800 }, { name: 'タブレット縦', w: 768, H: 1024, h: 1024 },
   { name: '横844×390', w: 844, H: 390, h: 390, bottom: 21, app: true },
+];
+const LAND = [
+  { name: '横844×390', w: 844, H: 390, h: 390, bottom: 21, app: true, shape: 'wide' }, { name: '横568×320', w: 568, H: 320, h: 320, shape: 'wide' }, { name: 'PC 1366×768', w: 1366, H: 768, h: 768, shape: 'wide' },
+  { name: 'タブレット横1024×768', w: 1024, H: 768, h: 768, shape: 'wide' }, { name: 'タブレット横1180×820', w: 1180, H: 820, h: 820, shape: 'wide' },
+  { name: '折りたたみ横1104×884', w: 1104, H: 884, h: 884, shape: 'square' }, { name: '四角1000×1000', w: 1000, H: 1000, h: 1000, shape: 'square' },
 ];
 
 (async () => {
@@ -46,7 +54,7 @@ const CASES = [
     const box = (e) => { const r = e.getBoundingClientRect(); return { l: r.left, t: r.top, r: r.right, b: r.bottom }; };
     const q = (s) => { const e = door.querySelector(s); return e && box(e); };
     const text = (s) => { const e = door.querySelector(s); if (!e) return null; const g = document.createRange(); g.selectNodeContents(e); return box(g); };
-    return { door: box(door), bg: q('.bd-art'), art: q('.mhb-art'), seat: q('.bd-seat'), disc: q('.bd-disc'), tap: text('.bd-tap'), ver: text('.bd-ver'), news: q('.bd-btn.is-news'), set: q('.bd-btn.is-set'), gap: document.documentElement.style.getPropertyValue('--mh-gap'), w: innerWidth };
+    return { door: box(door), bg: q('.bd-art'), art: q('.mhb-art'), seat: q('.bd-seat'), disc: q('.bd-disc'), tap: text('.bd-tap'), ver: text('.bd-ver'), news: q('.bd-btn.is-news'), set: q('.bd-btn.is-set'), gap: document.documentElement.style.getPropertyValue('--mh-gap'), w: innerWidth, src: (door.querySelector('.mhb-art') || { getAttribute: () => '' }).getAttribute('src') || (window.__mhBootArt || {}).url };
   }, root);
 
   const one = async (c, art, whole) => {
@@ -62,6 +70,8 @@ const CASES = [
         Object.defineProperty(navigator, 'standalone', { value: app, configurable: true });
         // 端末の画面の大きさは、測られる高さが変わっても変わらない(setViewportSize は screen まで変えてしまうので、ここで決めておく)
         Object.defineProperty(screen, 'width', { get: () => sw, configurable: true }); Object.defineProperty(screen, 'height', { get: () => sh, configurable: true });
+        // お正月の絵は 1/1 から。始まる前の時計では選べないので、時計を進めておく
+        if (a === 'newyear') { const RD = Date, off = Date.parse('2027-01-02T12:00:00+09:00') - RD.now(); window.Date = class extends RD { constructor(...n) { if (n.length) super(...n); else super(RD.now() + off); } static now() { return RD.now() + off; } }; }
         const put = (k, v) => localStorage.setItem(k, JSON.stringify(v));
         put('mh_title_art', a); put('mh_breeder_name', 'テスト'); put('mh_breeder_icon', 'Mocchi'); put('mh_onboarded', true); put('mh_intro_done', true); put('mh_tutorial_seen_v1', true); put('mh_masu_migrated', true); put('mh_first_battle_done_v1', true); put('mh_assistant_selected_v1', 'mua');
       }, [art, !!c.app, w, H]);
@@ -82,6 +92,10 @@ const CASES = [
         check(`${label}: 絵の上が切れない・左右も切りすぎない`, at(ART[art].top) >= -0.5 && m.art.l >= -w * 0.02 && m.art.r <= w * 1.02, m.art);
         check(`${label}: 題字と円盤石が重ならない`, at(ART[art].logo) <= m.seat.t + 1, [at(ART[art].logo), m.seat.t]);
         check(`${label}: 絵が小さくなりすぎない`, m.art.r - m.art.l >= w * 0.6, m.art);
+      }
+      if (c.shape) {
+        const box = NEWYEAR_BOX[c.shape];
+        check(`${label}: ${c.shape} の絵が出て、顔と題字が画面の中・円盤石の上にある`, new RegExp(`-${c.shape}\\.`).test(m.src) && at(box.top) >= -0.5 && at(box.end) <= m.seat.t + 1, [m.src, at(box.top), at(box.end), m.seat.t]);
       }
       const want = tall && c.app ? H : h; // 背景の下の端が来るはずの高さ
       check(`${label}: 背景が画面の下まであり、余らない`, Math.abs(m.bg.b - want) <= 0.5 && Math.abs(m.door.b - want) <= 0.5, [m.bg.b, m.door.b, want]);
@@ -134,8 +148,8 @@ const CASES = [
   };
   const COLD = [['光る枠だけ遅い', { lit: 'late' }], ['光る枠だけ届かない', { lit: 'none' }], ['2枚とも届かない', { lit: 'none', unlit: 'none' }]].flatMap(([n, l]) => [[320, 568], [844, 390]].map(([w, h]) => [n, l, w, h]));
   try {
-    // クリスマスは本体まで通す(1つ数秒)。ハロウィンとクラシックは静的な画面で同じ決まりを見る。4つずつ同時に進める
-    const jobs = [...COLD.map((c) => () => cold(c)), ...CASES.map((c) => () => one(c, 'xmas', true)), ...['halloween', 'classic'].flatMap((a) => CASES.map((c) => () => one(c, a, false)))];
+    // クリスマスは本体まで通す(1つ数秒)。お正月・ハロウィン・クラシックは静的な画面で同じ決まりを見る。4つずつ同時に進める
+    const jobs = [...COLD.map((c) => () => cold(c)), ...LAND.map((c) => () => one(c, 'newyear', false)), ...CASES.map((c) => () => one(c, 'xmas', true)), ...['newyear', 'halloween', 'classic'].flatMap((a) => CASES.map((c) => () => one(c, a, false)))];
     const run = async () => { for (let j = jobs.shift(); j; j = jobs.shift()) await j().catch((e) => check('最後まで進める', false, String(e.message).slice(0, 200))); };
     await Promise.all([run(), run(), run(), run()]);
   } finally { await browser.close(); server.closeAllConnections(); server.close(); }

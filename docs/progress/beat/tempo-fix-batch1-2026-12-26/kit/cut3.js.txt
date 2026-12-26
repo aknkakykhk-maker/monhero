@@ -1,0 +1,5 @@
+// ワルキューレ short の MASTER: 山場の、音から30msほど外れた弱い単発を3つ抜く
+const fs=require('fs');for(const k of ['chart','fixed']){const p=`tools/mode/authoring/walkure-short-v3-${k}-master.json`,raw=fs.readFileSync(p,'utf8'),c=JSON.parse(raw),b=c.notes.length;
+ for(const g of [1585,1606,1227]){const h=c.notes.filter(n=>n.grid===g&&n.type==='TAP'&&!n.monsterSlot);if(h.length!==1)throw Error(k+g+' '+h.length);c.notes.splice(c.notes.indexOf(h[0]),1);}
+ const old=c.noteCount;c.noteCount=c.notes.length;if(c.typeCounts&&c.typeCounts.TAP)c.typeCounts.TAP-=3;const ind=/^\{\n( +)/.exec(raw);
+ fs.writeFileSync(p,JSON.stringify(c,null,ind?ind[1].length:0)+(raw.endsWith('\n')?'\n':''));console.log(k,b,'→',c.notes.length,old,JSON.stringify(c.typeCounts),c.densityPerSecond);}

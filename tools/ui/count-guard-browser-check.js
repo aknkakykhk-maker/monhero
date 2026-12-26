@@ -84,7 +84,7 @@ const masu = (id, baseId, more) => ({ id, baseId, name: id, bondXp: 0, colors: [
     start = await items();
     await app("(setMasuMonDetail(getMasuMon('スエ')),setTranscendExchangeWant(1),setTranscendExchangeOpen(true),setGameState('MASU_TRANSCEND_ENHANCE'))");
     const psyche = start.rainbow_psyche, per = await app('TRANSCEND_PSYCHE_PER_POINT');
-    await run({ name: '虹のプシュケーの変換', box: '[data-transcend-exchange-sheet]', go: '[data-transcend-exchange-commit]', zero: ['使う🌈 0', `交換後の🌈 ${psyche.toLocaleString()}`], word: '1ポイント以上を入れてください', plus: '変換するポイントを増やす', done: async (n) => { const v = psyche - (await items()).rainbow_psyche; return n ? v === n * per : v !== 0; } });
+    await run({ name: '虹のプシュケーの変換', box: '[data-transcend-exchange-sheet]', go: '[data-transcend-exchange-commit]', zero: ['使うプシュケー 0', `残るプシュケー ${psyche.toLocaleString()}`], word: '1ポイント以上を入れてください', plus: '変換するポイントを増やす', done: async (n) => { const v = psyche - (await items()).rainbow_psyche; return n ? v === n * per : v !== 0; } });
     await app("(setTranscendExchangeOpen(false),setMasuMonDetail(null),setGameState('ITEM_INVENTORY'))");
 
     // カードのAUTOの券の窓は、部品だけを開く(使った枚数は受け取るだけ。通しは card/card-auto-ticket-browser-check.js)
