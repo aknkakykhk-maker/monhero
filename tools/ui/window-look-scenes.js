@@ -1,0 +1,124 @@
+// 窓の見た目の点検の場面の表(window-look-shoot.js が使う)。
+//   ok … 新しい部品へ替え終わった窓(window-look-check.js が見張る)
+//   set … 本体の状態(useState の名前 → 値)/ run … ページの中で動かす関数(__mount で窓を組み立てて出す)/ before … 先に開く画面 / sel … 窓の根
+'use strict';
+const nav = (state, wait = 1200) => async (s) => { await s.page.evaluate((g) => window.__S.gameState[1](g), state); await s.page.waitForTimeout(wait); };
+const S = (id, name, o) => ({ id, name, ...o });
+// 見た目の点検の場面(visual-scenes.js)まで、人と同じボタンで進む。続けて同じ場所の窓を撮る時は、進み直さない
+const at = (id) => async (s) => { if (s.lookAt === id) return; s.lookAt = ''; const v = require('../browser/visual-scenes').SCENES.find((x) => x.id === id); await s.backHome(); await s.dismissOverlays(6); if (!(await v.go(s))) throw new Error(`${id} へ進めない`); await s.page.waitForTimeout(700); s.lookAt = id; };
+const SCENES = [
+  // ---- 共通の窓(手本) ----
+  S('confirm', '共通の確認(askConfirm)', { ok: true, set: { confirmRequest: { title: 'この部屋を出ますか？', message: '出ると、いまの並びは元に戻せません。', confirmLabel: '出る', resolve: null } } }),
+  S('confirm-danger', '共通の確認・消す', { ok: true, set: { confirmRequest: { title: 'このデッキを消しますか？', message: 'デッキだけを消します。カードは残ります。', confirmLabel: '消す', danger: true, resolve: null } } }),
+  S('reward', 'ギフト → 手に入れたもの', { ok: true, set: { rewardReceipt: { title: 'ギフトを受け取りました', count: 3, rewards: [{ type: 'diamond', amount: 5000 }, { type: 'gameItem', itemId: 'training_ticket', amount: 3 }, { type: 'gameItem', itemId: 'rainbow_psyche', amount: 20 }] } } }),
+  // ---- 設定・起動 ----
+  S('title-back', '設定 → タイトル画面へ戻りますか？', { ok: true, set: { showOfficialTitleConfirm: true } }),
+  S('game-update', '設定 → 最新のゲームデータを読み込み直す', { ok: true, set: { showGameUpdateConfirm: true } }),
+  S('crash', '起動 → 前回のプレイが途中で終わりました', { ok: true, wait: 2200, run: () => { CRASH_WATCH.unseen = () => [{ screen: 'BATTLE', mode: 'quick', at: Date.now(), playedSec: 1260, mem: 412, device: 'iPhone' }]; __mount(() => React.createElement(CrashWatchNotice, { screen: 'HOME', mode: '' })); } }),
+  S('home-guide', '設定 → ホーム画面に追加', { run: () => __mount(() => React.createElement(HomeScreenGuideSheet, { onClose() {}, onOpenBackup() {} })) }),
+  S('name-edit', '名前を変更', { ok: true, run: () => __mount(() => React.createElement(NameEditModal, { title: 'マスモンの名前を変更', value: 'モッチー', onChange() {}, maxLength: 12, onCancel() {}, onSave() {} })) }),
+  S('cloud-restore', 'アカウント連携 → 復元する', { ok: true, run: () => { __mount(() => React.createElement(CloudBackupSheet, { onClose() {} })); setTimeout(() => { __S.session[1]({ access_token: 'x', refresh_token: 'x', user: { id: 'look' } }); __S.view[1]('restore'); }, 400); } }),
+  S('cloud-forget', 'アカウント連携 → クラウドのデータを消す', { ok: true, run: () => { __mount(() => React.createElement(CloudBackupSheet, { onClose() {} })); setTimeout(() => { __S.session[1]({ access_token: 'x', refresh_token: 'x', user: { id: 'look' } }); __S.view[1]('forget'); }, 400); } }),
+  S('cloud-conflict', 'アカウント連携 → どちらのデータで遊びますか', { ok: true, run: () => { __mount(() => React.createElement(CloudBackupSheet, { onClose() {} })); setTimeout(() => { __S.session[1]({ access_token: 'x', refresh_token: 'x', user: { id: 'look' } }); __S.view[1]('conflict'); }, 400); } }),
+  S('call-style', 'プロフィール → 助手 → 呼び方', { set: { showCallStylePicker: true } }),
+  S('assistant-pick', 'プロフィール → 助手 → いっしょに遊ぶ助手', { set: { showAssistantPicker: true } }),
+  S('message-edit', 'プロフィール → ひとこと', { set: { showMessageEditor: true } }),
+  S('replay', 'プロフィール → イベント回想', { set: { showEventReplayList: true } }),
+  S('news', 'お知らせ(更新履歴)', { set: { showChangelog: true } }),
+  S('help', 'ヘルプ', { set: { showHelp: true } }),
+  S('login-list', 'ギフト → ログインボーナス一覧', { set: { showLoginBonusList: true } }),
+  S('login-pop', 'ログインボーナス', { ok: true, run: () => { __S.loginBonusGuideBusy && __S.loginBonusGuideBusy[1](false); __S.loginBonusPopup[1]({ day: 3, rewards: [{ type: 'diamond', amount: 3000 }] }); }, after: async (s) => s.page.evaluate(() => __S.loginBonusPopup[1](null)) }),
+  // ---- 助手の案内 ----
+  S('guide-start', '初めての案内', { set: { tutorialStep: 1 } }),
+  S('guide-advice', 'ワンポイントアドバイス', { set: { dailyMasuAdvice: { debugCount: null, eligible: true } } }),
+  S('guide-battle', 'バトルのれんしゅうの案内', { set: { battleTutorialStep: 0 } }),
+  S('guide-quick', '画面の案内(1回だけ)', { run: () => __mount(() => React.createElement(QuickGuideOverlay, { guideId: 'x', pages: Object.keys(ASSISTANT_QUICK_GUIDE_LINES.mua).slice(0, 2).map((id) => ({ id })), assistant: ASSISTANTS[0] || ASSISTANTS.mua, callName: 'モンヒロくん', onDone() {}, onGoAutoSettings() {} })) }),
+  S('guide-plate', '画面の案内(板のボタン・途中)', { run: () => __mount(() => React.createElement(QuickGuideOverlay, { guideId: 'x', look: 'plate', pages: Object.keys(ASSISTANT_QUICK_GUIDE_LINES.mua).slice(0, 2).map((id) => ({ id })), assistant: ASSISTANTS[0] || ASSISTANTS.mua, callName: 'モンヒロくん', onDone() {}, finish: { label: 'やってみる', onClick() {} } })) }),
+  S('guide-friend', 'フレンド申請のお知らせ', { ok: true, says: 1, run: () => __mount(() => React.createElement(HomeFriendRequestNotice, { activeAssistant: ASSISTANTS[0] || ASSISTANTS.mua, count: 2, names: ['テスト', 'テスト2'], onOpen() {}, onLater() {} })) }),
+  S('guide-update', '新しいお知らせの一覧', { run: () => __mount(() => React.createElement(HomeUpdateGuideBundle, { activeAssistant: ASSISTANTS[0] || ASSISTANTS.mua, assistantBondLevelNow: 3, assistantCallStyle: 'kun', breederName: 'モンヒロくん', selectedAssistantId: 'mua', updateGuideQueue: [{ id: 'a', title: '大型アップデート！ ゲームが新しい見た目に', pages: ['画面が新しくなったよ♪'] }, { id: 'b', title: '技の演出を強化', pages: ['技が派手になったよ♪'] }], openUpdateGuideDetail() {}, dismissUpdateGuideAll() {} })) }),
+  S('guide-monsuc', 'みゅあからのお知らせ(モンサクの話の埋め合わせ)', { set: { monsucStorySkip: { skippedAt: 1, shownAt: 0 } } }),
+  // ---- M/B管理 ----
+  S('mb-sort', 'M/B管理 → 並べ替え・表示設定', { before: nav('MASUMON_LIST'), set: { showSortFilterModal: true } }),
+  S('mb-ticket-pick', 'M/B管理 → アイテムを使う相手', { before: nav('MASUMON_LIST'), set: { pendingItemUse: 'training_ticket' } }),
+  S('mb-ticket', 'M/B管理 → チケットを使う枚数', { before: nav('MASUMON_LIST'), set: { xpTicketUse: { itemId: 'training_ticket', masuId: 'shot-0', count: 1 } } }),
+  S('mb-train', 'M/B管理 → トレーニング', { before: nav('MASUMON_LIST'), set: { detailTrainingMasuId: 'shot-0' } }),
+  S('mb-unique', 'M/B管理 → 固有技設定', { before: nav('MASUMON_LIST'), set: { uniqueSettingMasuId: 'shot-0' } }),
+  S('mb-color', '染色 → カスタムカラー', { before: nav('MASUMON_LIST'), set: { customColorPicker: { mode: 'dex', idx: 0, h: 210, s: 0.7, v: 0.7 } } }),
+  S('mb-teach', '詳細 → 技の説明', { run: () => __S.rosterDetailTeaching[1](Object.values(typeof TEACHINGS === 'object' ? TEACHINGS : {})[0] || { id: 'x', name: '技', effect: '効果', levels: [] }), after: async (s) => s.page.evaluate(() => __S.rosterDetailTeaching[1](null)) }),
+  S('mb-skill', '詳細 → 技の段', { run: () => __S.rosterSkillDetail[1]({ mon: ALL_PLAYER_MONSTERS.Mocchi, kind: 'atk' }), after: async (s) => s.page.evaluate(() => __S.rosterSkillDetail[1](null)) }),
+  S('skill-effect', '技の効果', { set: { skillEffectDetail: { name: '桜吹雪', power: 120, guts: 25, crit: 10, effect: '相手のガッツを少し減らす' } } }),
+  S('boost', '詳細 → オリジナル強化', { run: () => { const m = __S.masuMons[0][0]; __mount(() => React.createElement(UniqueBoostSheet, { masu: m, skillKey: 'own', onClose() {}, onCommit() {} })); } }),
+  S('dex-color', '図鑑 → 色の見本', { run: () => __mount(() => React.createElement(DexMasuColorSheet, { masuMons: __S.masuMons[0], mon: ALL_PLAYER_MONSTERS.Mocchi, value: null, onSelect() {}, onClose() {} })) }),
+  S('dex-dye', '図鑑 → 染めてみる', { run: () => __mount(() => React.createElement(DexTryDyeSheet, { mon: ALL_PLAYER_MONSTERS.Mocchi, draft: [], onChange() {}, onCustom() {}, onApply() {}, onReset() {}, onClose() {} })) }),
+  // ---- 神殿 ----
+  S('donation-ok', '神殿 → 寄付の最終確認', { run: () => __mount(() => React.createElement(MasuDonationConfirm, { donationProcessing: false, donationSelectedIds: ['shot-4', 'shot-5'], draftMonsterRoster: [], executeMasuDonation() {}, gold: 0, masuMons: __S.masuMons[0], monsterRosterIds: [], setDonationConfirmOpen() {}, unlockedMonsterIds: ['Ham', 'Pixie', 'Mocchi'] })) }),
+  S('donation-end', '神殿 → 寄付完了', { run: () => __mount(() => React.createElement(MasuDonationResult, { donationResult: { name: 'ハム', count: 1, diamonds: 300, psyche: 2, rainbowPsyche: 2 }, setDonationResult() {} })) }),
+  S('cap-fix', 'Lv30上限補償', { run: () => __mount(() => React.createElement(MasuLevelCapCompensation, { levelCapCompensation: { diamonds: 100, count: 2, total: 100, items: [] }, onCloseLevelCapCompensation() {} })) }),
+  S('soul-fix', 'マスモンのお知らせ(魂格)', { run: () => __mount(() => React.createElement(MasuSoulRankRescueNotice, { masus: [{ id: 'a', name: 'モッチー', level: 510, levelCap: 600 }], onClose() {} })) }),
+  S('unique-fix', 'お詫びの配布(継承固有技)', { run: () => __mount(() => React.createElement(MasuInheritedUniqueCompensation, { setInheritedUniqueCompensation() {} })) }),
+  // ---- バトル ----
+  S('quit', 'バトル → 降参しますか？', { set: { showQuitConfirm: true } }),
+  S('skip', 'クイック → スキップチケットを使いますか？', { run: () => __mount(() => React.createElement(SkipConfirmDialog, { difficulty: 'Normal', executeBattleSkip() {}, ownedItems: { skip_ticket: 5 }, setSkipConfirmOpen() {}, skipFlow: { itemId: (BREEDER_MARKET_ITEMS.find((i) => /スキップ/.test(i.name)) || {}).id, hero: 'Mocchi' }, skipFlowCount: () => 1 })) }),
+  S('skip-info', 'クイック → スキップの説明', { run: () => __S.skipInfoItemId[1]((BREEDER_MARKET_ITEMS.find((i) => /スキップ/.test(i.name)) || {}).id), after: async (s) => s.page.evaluate(() => __S.skipInfoItemId[1](null)) }),
+  S('wave', '難易度 → 全WAVE詳細', { before: nav('DIFFICULTY_SELECT'), set: { showWaveDetails: true } }),
+  S('extreme-rule', '極限 → ルール詳細', { before: nav('EXTREME_DIFFICULTY_SELECT'), run: () => __S.extremeRuleDetail[1](ALL_EXTREME_DIFFICULTIES[0].id), after: async (s) => s.page.evaluate(() => __S.extremeRuleDetail[1](null)) }),
+  S('party-rank', 'ランキング → 編成の詳しい情報', { run: () => __S.rankingPartyDetail[1]({ userName: 'テスト', level: 12, score: 12345, party: [{ id: 'Mocchi', name: 'モッチー' }], hero: 'Mocchi' }), after: async (s) => s.page.evaluate(() => __S.rankingPartyDetail[1](null)) }),
+  S('mon-rank', 'ランキング → モンスターの詳細(出せない時)', { set: { rankingMonsterDetail: { id: 'none' } } }),
+  S('regist', 'マスモンとして登録', { run: () => __mount(() => React.createElement(MasuRegisterModal, { mon: ALL_PLAYER_MONSTERS.Mocchi, hero: ALL_PLAYER_MONSTERS.Mocchi, masuNameInput: 'モッチー', setMasuNameInput() {}, setMasuRegisterOpen() {} })) }),
+  // ---- モンヒロビート ----
+  S('beat-hell', '曲えらび → HELL の遊び方', { run: () => __mount(() => React.createElement(RhythmHellGuide, { pageIndex: 0, onPage() {}, onClose() {} })) }),
+  S('beat-prize', '週間ランキングの報酬', { run: () => __mount(() => React.createElement(RhythmEventRewardModal, { prize: { event: { id: 'x', kind: 'weekly', name: '第1回 週間ランキング' }, prizes: [], participation: { rewards: [{ type: 'diamond', amount: 3000 }] } }, onClaim() {}, claiming: false })) }),
+  S('beat-buddy-sort', 'マスモンの一覧 → 並べ替え・絞り込み', { run: () => __mount(() => React.createElement(RhythmBuddyListSheet, { tab: 'sort', settings: {}, onChange() {}, onTab() {}, onClose() {} })) }),
+  S('beat-lyric', '歌詞カードを大きく見る', { run: () => __mount(() => React.createElement(RhythmLyricZoomView, { src: 'images/title.webp', onClose() {} })) }),
+  // ---- MFバトルカード ----
+  S('card-teaser', 'MFバトルカード 近日公開', { run: () => __mount(() => React.createElement(CardBattleTeaser, { onClose() {} })) }),
+  S('card-void', '対戦 → この試合は続けられません', { run: () => __mount(() => React.createElement(CardPvpVoidDialog, { onExit() {} })) }),
+  S('card-status', '対戦 → かかっている効果', { run: () => __mount(() => React.createElement(CardStatusSheet, { name: 'モッチー', list: [], onClose() {} })) }),
+  S('card-quick', 'クイック周回の様子', { run: () => __mount(() => React.createElement(CardQuickRunDetail, { quickRun: null, autoReady: true, autoDifficulty: 'normal', onClose() {} })) }),
+  S('card-catalog', 'マーケット → バトルカードカタログ', { run: () => __mount(() => React.createElement(CardCatalogSheet, { db: CARD_BATTLE_DATA, catalogs: 2, collection: {}, busy: false, onUse() {}, onClose() {} })) }),
+  // ---- 助手ライフ・モンサク ----
+  S('life-profile', '助手の紹介', { run: () => __mount(() => React.createElement(AssistantLifeProfileSheet, { id: 'mua', onClose() {} })) }),
+  S('chat', '助手とおしゃべり', { run: () => __mount(() => React.createElement(AssistantChatWindow, { assistant: ASSISTANTS[0] || ASSISTANTS.mua, playerName: 'モンヒロくん', callName: 'モンヒロくん', bondLevel: 3, bondTitle: '', bondTone: '', onExchange() {}, onClose() {} })) }),
+  S('monsuc-shop', 'モンサク → 持ちこみの品', { run: () => __mount(() => React.createElement(MonsucCarryShop, { onClose() {} })) }),
+  S('monsuc-fuse', 'モンサク → 合体する(決める前)', { run: () => {
+    const st = { life: 100, pow: 100, int: 100, hit: 100, spd: 100, def: 100 }, mon = (id, species) => ({ id, species, name: species, raised: true, st, techs: [], cols: [], score: 100 });
+    const suc = Object.assign({}, monsucFuseCore(), { fusePlan: () => ({ ok: true, add: st, child: { species: 'Mocchi', st, techs: [], aptBase: [], gen: 1 } }) });
+    __mount(() => React.createElement(MonsucFuseSheet, { box: { mons: [mon('a', 'Mocchi'), mon('b', 'Suezo')] }, suc, onClose() {} }));
+    setTimeout(() => { __S.mainId[1]('a'); __S.matId[1]('b'); }, 300);
+  } }),
+  S('card-result', '対戦の結果 → 下のボタン', { before: at('card-top'), run: () => {
+    __S.result[1]({ demo: true, outcome: 'win', reward: 10, opened: null, saved: true, who: 'mua', level: 'normal', loops: 1, quick: null, facts: {}, talk: null, replay: 'look' }); __S.view[1]('result');
+  }, after: async (s) => { await s.page.evaluate(() => __S.view[1]('top')); s.lookAt = ''; } }),
+  S('raid-reward', 'レイド → 報酬一覧', { run: () => __mount(() => React.createElement(RaidJackRewardList, { onClose() {}, claimed: {} })) }),
+  S('atsu', 'あつ～る', { run: () => __mount(() => React.createElement(AtsutoolOverlay, { onClose() {} })) }),
+  S('stamp', 'マイスタンプ', { run: () => __mount(() => React.createElement(MultiStampEditor, { onClose() {} })) }),
+  // ---- 起動の紹介・告知(1件) ----
+  S('guide-notice', 'アップデートのお知らせ(1件)', { ok: true, says: 1, run: () => __S.updateGuideQueue[1]([{ id: 'look-x', title: '大型アップデート！ ゲームが新しい見た目に', pages: ['ホームも、バトルも、マーケットも、ぜんぶ新しい見た目になったよ♪ いっしょに見に行こ！', '2つ目のお話だよ'], destination: 'MARKET', buttonLabel: '見に行く' }]), after: async (s) => s.page.evaluate(() => __S.updateGuideQueue[1]([])) }),
+  S('intro-kiki', 'ききの紹介', { set: { kikiIntroStep: 0 } }),
+  S('intro-momo', 'ももすけの紹介', { set: { momosukeIntroStep: 0 } }),
+  S('partner', 'NEW PARTNER(助手になりました)', { run: () => __mount(() => React.createElement(AssistantPartnerUnlockFx, { who: assistantById('dora'), line: 'よろしくな！', effects: [], onChoose() {}, onLater() {} })) }),
+  S('peer-album', '助手どうしの思い出アルバム', { run: () => __mount(() => React.createElement(AssistantPeerAlbum, { pair: ['mua', 'kiki'], onClose() {}, onReplay() {} })) }),
+  S('life-item', '助手ライフの初めての贈り物', { run: () => __mount(() => React.createElement(AssistantLifeItemIntro, { peerItems: { cookie: 1 } })) }),
+  S('rank-detail', 'プロフィール → ランクごとのごほうび', { run: () => __mount(() => React.createElement(PlayerRankDetail, { kind: 'beat', xp: 1200, rewardsOf: () => [], how: '演奏すると上がります', onClose() {} })) }),
+  S('clock', '時計 → 時刻表示', { set: { formatOpen: true } }),
+  S('soul-up', 'M/B管理 → 研究所', { run: () => __mount(() => React.createElement(MonsterLabScreen, { onClose() {}, onOpenDex() {} })) }),
+  // ---- 曲えらび(実際の画面の中) ----
+  S('beat-sort', '曲えらび → 並べ替え', { before: at('beat-songs'), set: { sortOpen: true } }),
+  S('beat-genre', '曲えらび → ジャンル', { before: at('beat-songs'), set: { genreOpen: true } }),
+  S('beat-art', '曲えらび → ジャケットを大きく見る', { before: at('beat-songs'), set: { artZoom: true } }),
+  S('beat-ask', '曲えらび → 曲を買いますか？', { before: at('beat-songs'), run: () => { __S.buyAsk[1](Object.assign({}, RHYTHM_SONGS[0])); }, after: async (s) => s.page.evaluate(() => __S.buyAsk[1](null)) }),
+  S('beat-rank', '曲えらび → 全国ランキング', { before: at('beat-ranking') }),
+  // ---- 戦いの中 ----
+  S('fight-menu', 'バトル → 設定(歯車)', { before: at('battle-play'), set: { showBattleMenu: true } }),
+  S('fight-deck', 'バトル → 山札', { before: at('battle-play'), set: { showDeckInfo: true } }),
+  S('fight-log', 'バトル → 記録', { before: at('battle-play'), set: { showBattleLog: true } }),
+  S('fight-enemy', 'バトル → 敵を解析', { before: at('battle-play'), set: { showEnemyInfo: true } }),
+  S('fight-hero', 'バトル → 勇者モンのステータス', { before: at('battle-play'), set: { showHeroInfo: true } }),
+  S('fight-bgm', 'バトル → BGM・音量', { before: at('battle-play'), set: { showAutoBgmPicker: true } }),
+  S('fight-quit', 'バトル → 降参しますか？(戦いの上)', { before: at('battle-play'), set: { showQuitConfirm: true } }),
+  S('fight-skill', 'バトル → 技を選ぶ', { before: at('battle-play'), set: { skillPicker: { handIndex: 0 } } }),
+  S('fight-busy', 'バトル → クリア結果を処理中', { before: at('battle-play'), set: { resultProcessing: true } }),
+  // ---- 助手ライフ ----
+  S('life-place', '助手ライフ → 町の場所', { before: at('life-top') }),
+];
+module.exports = { SCENES, nav };

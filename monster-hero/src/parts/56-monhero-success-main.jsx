@@ -610,12 +610,12 @@ function MonheroSuccessScreen({ onClose, onFarm = null, callNameOf, bondLvOf, de
         {omaBusy ? <div className="msx-ov msx-fade" data-msx-oma-busy><div className="msx-sheet" style={{ textAlign: 'center', fontSize: 13, fontWeight: 900 }}>🤖 助手が育てています…</div></div> : null}
         {betaKeys && !ask && typeof MsxBetaTalk === 'function' ? <MsxBetaTalk keys={betaKeys.keys} ctx={betaKeys.ctx} onDone={betaKeys.onDone}/> : null}
         {/* 画面の上には「空きを作る」の知らせ(60-app.jsx)が出るので、重ならないよう下に寄せる */}
-        {saveNg && !ask ? <div className="msx-ov msx-fade" style={{ alignItems: 'flex-end' }} data-msx-save-ng role="alertdialog" aria-label="保存できませんでした"><div className="msx-sheet">
+        {saveNg && !ask ? <div className="msx-ov msx-fade" style={{ alignItems: 'flex-end', zIndex: 9100 /* 試合・決着の画面(.msc-root 9000)の下に隠れないように */ }} data-msx-save-ng role="alertdialog" aria-label="保存できませんでした"><div className="msx-sheet">
           <div style={{ fontSize: 15, fontWeight: 900, lineHeight: 1.5 }}>{saveNg.again ? 'まだ保存できません' : '保存できませんでした'}</div>
           <div style={{ fontSize: 13, fontWeight: 700, lineHeight: 1.6 }}>保存し直すと、この結果のまま続けられます。保存しないで閉じると、前に保存した所へ戻ります</div>
           <button type="button" className="msx-btn go" disabled={saveNg.busy} onClick={saveAgain} data-msx-save-again>もう1度保存する</button>
           <button type="button" className="msx-btn sub" disabled={saveNg.busy} onClick={toHome} data-msx-save-leave>中断する</button></div></div> : null}
-        {ask && <div className="msx-ov msx-fade"><div className="msx-sheet"><div style={{ fontSize: 13, fontWeight: 900, lineHeight: 1.6 }}>{ask.text}</div>
+        {ask && <div className="msx-ov msx-fade" style={{ zIndex: 9100 }} data-msx-ask><div className="msx-sheet"><div style={{ fontSize: 13, fontWeight: 900, lineHeight: 1.6 }}>{ask.text}</div>
           <button type="button" className="msx-btn go" onClick={() => { const f = ask.onYes; setAsk(null); f(); }}>{ask.yes}</button>
           <button type="button" className="msx-btn sub" onClick={() => setAsk(null)}>キャンセル</button></div></div>}
       </div>
@@ -743,7 +743,7 @@ function MsxHomeBefore({ data, run, debug, onClose, onContinue, onNew, setMeta, 
           <button type="button" className="v-hm-cont" onClick={onContinue} data-msx-home-cont>
             <span className="t">{s.over ? '▶ 結果を見る' : '▶ 続きから'}</span>
             <span className="d">{pair.nm}{pair.sp ? `(${pair.sp})` : ''}・{msxAidName(s.aid)}編</span>
-            <span className="d2">{s.over ? 'この育成は終わりました(引退の続きから)' : `${v.period.name}・残り${v.period.left}ターン`}</span>
+            <span className="d2">{s.over ? (s.over === 'gameover' ? 'デビュー戦に負けて終わりました' : 'この育成は終わりました(引退の続きから)') : `${v.period.name}・残り${v.period.left}ターン`}</span>
           </button>
         ) : <div className="v-hm-lead">{typeof msxKit === 'function' && msxKit() ? 'モンスターと助手を選んで、46ターンの育成を始めよう' : '育てるモンスターを選んで、46ターンの育成を始めよう'}<small>編成の6体が集まったトレーニングほど、よく伸びる</small></div>}
         <button type="button" className={s ? 'v-hm-new' : 'v-big v-hm-new'} onClick={onNew} data-msx-home-new>🌱 新しく育成を始める</button>
@@ -803,7 +803,7 @@ function MsxHomeRefresh({ data, run, debug, onClose, onContinue, onNew, setMeta,
             <span className="v-hm-refresh-copy">
               <span className="t">{s.over ? '結果を見る' : '続きから'}</span>
               <span className="d">{pair.nm}{pair.sp ? `(${pair.sp})` : ''}・{msxAidName(s.aid)}編</span>
-              <span className="d2">{s.over ? 'この育成は終わりました(引退の続きから)' : `${v.period.name}・残り${v.period.left}ターン`}</span>
+              <span className="d2">{s.over ? (s.over === 'gameover' ? 'デビュー戦に負けて終わりました' : 'この育成は終わりました(引退の続きから)') : `${v.period.name}・残り${v.period.left}ターン`}</span>
             </span>
             <span className="v-hm-refresh-action-arrow" aria-hidden="true">›</span>
           </button>
@@ -935,7 +935,7 @@ function MsxPlay({ run, setRun, onPause, onFarm = null, onQuit, callNameOf, bond
   const [preDesk, setPreDesk] = useState(false);
   const preB = run.phase === 'battle' && s.battle && s.battle.kind !== 'cup' ? s.battle : null;
   const preKey = preB ? `${s.turn}|${preB.kind}|${preB.round || 0}` : null;
-  const preOn = !!(preB && typeof MsxR3PreDesk === 'function' && !preB.retry && !preB.again && !(run.out && run.out.r3) && !run.showPend && !run.r3skip && preAt !== preKey);
+  const preOn = !!(preB && typeof MsxR3PreDesk === 'function' && !preB.retry && !preB.again && !(run.out && run.out.r3) && !run.showPend && !msxLostOf(run) && !run.r3skip && preAt !== preKey);
   const [, setScriptTick] = useState(0);
   // 台本(共通 + 助手の分)を読む。読み終わったら描き直して台詞を出す
   useEffect(() => { let alive = true; msxScriptLoad(s.aid).then(() => { if (alive) setScriptTick((n) => n + 1); }); return () => { alive = false; }; }, [s.aid]);
@@ -1539,6 +1539,7 @@ function MsxBag({ run, setRun, v, ev, onClose }) {
     setRun({ ...run, s: r.state, log });
   };
   const blocked = t && !t.carry && typeof SUC.itemUsable === 'function' && !SUC.itemUsable(s, t.id); // 覚醒の実の期の条件・覚醒ずみ
+  const whyNot = blocked ? SUC.ITEMS && SUC.ITEMS[t.id] && SUC.ITEMS[t.id].fruit ? 'この日はトレーニングできないので使えない' : s.yosu && s.yosu.utsu && SUC.ITEMS && SUC.ITEMS[t.id] && (SUC.ITEMS[t.id].ama || SUC.ITEMS[t.id].fear) ? '「どんより」の間は使えない' : 'いまは使えない' : null; // 使えない理由(下のボタンと、選んだ物の札の両方に出す。縦320ではボタンが画面の下に隠れる)
   const ifxOn = ifx && typeof MsxItemUseFx === 'function';
   return (<>
     {ifxOn ? <MsxBand key={`ifx-${ifx.id}`} s={s} v={v} ev={ev} hpFrom={ifx.s0.hp} stFrom={ifx.s0.stress}/> : <MsxBand s={s} v={v} ev={ev}/>}
@@ -1554,10 +1555,10 @@ function MsxBag({ run, setRun, v, ev, onClose }) {
         </div>
         {!bagList.length && !carryList.length ? <div className="msx-note">持ちこんだ物はありません</div> : null}
         {/* 選んだ物の説明は札の下・使うボタンの上(育-231: 見出し→札→説明→使うボタンの順に詰める) */}
-        {t ? <div className="v-bsel"><span className="e" style={{ fontSize: 26 }}>{msxItemIco(t)}</span><div><b>{t.name}</b><small>{t.desc}</small><small className="lim">{t.carry ? '始める前から効いている' : '育成中、いつでも使える'}</small></div></div> : null}
+        {t ? <div className="v-bsel"><span className="e" style={{ fontSize: 26 }}>{msxItemIco(t)}</span><div><b>{t.name}</b><small>{t.desc}</small><small className="lim">{t.carry ? '始める前から効いている' : whyNot || '育成中、いつでも使える'}</small></div></div> : null}
         <div className="v-bnote">{msxKe('⏳ ')}時渡りの砂時計: バトルに敗北したときにやり直せる<br/>{msxKe('🌈 ')}虹の時渡りの砂時計: 敗北したとき相手を変えてやり直せる<br/><span className="dim2" style={JA_WRAP_STYLE}>{jaWrap('色のうすい物は、ここでは使えません(始める前から効く物・大会で負けたときの砂時計)')}</span></div>
         <button type="button" className="v-big" style={{ fontSize: 14, padding: 9, marginTop: 0, color: '#fff' }} disabled={!t || t.carry || usedNow || blocked} onClick={use}>
-          {usedNow ? 'このターンはもう使った' : blocked ? (SUC.ITEMS && SUC.ITEMS[t.id] && SUC.ITEMS[t.id].fruit ? 'この日はトレーニングできないので使えない' : 'いまは使えない') : t && !t.carry ? <>{msxItemIco(t)} {t.name}を使う</> : '使う'}</button>
+          {usedNow ? 'このターンはもう使った' : blocked ? whyNot : t && !t.carry ? <>{msxItemIco(t)} {t.name}を使う</> : '使う'}</button>
       </div>
     </div>
     <MsxStRow who={s} stats={s.stats}/>

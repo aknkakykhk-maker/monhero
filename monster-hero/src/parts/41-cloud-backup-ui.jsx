@@ -163,10 +163,10 @@ function CloudBackupSheet({ onClose, initialView = 'main', zIndex }) {
       </>
     );
     footer = (
-      <div className="flex gap-2 w-full">
-        <PlateButton thin={ahead !== 'local'} className="flex-1" data-cloud-keep="local" disabled={disabled} onClick={keepLocal}>この端末 ▶</PlateButton>
-        <PlateButton thin={ahead !== 'cloud'} className="flex-1" data-cloud-keep="cloud" disabled={disabled} onClick={() => restore('latest', 'not_chosen')}>クラウド ▶</PlateButton>
-      </div>
+      <PlateRow className="w-full">
+        <PlateButton thin={ahead !== 'local'} wide data-cloud-keep="local" disabled={disabled} onClick={keepLocal}>この端末 ▶</PlateButton>
+        <PlateButton thin={ahead !== 'cloud'} wide data-cloud-keep="cloud" disabled={disabled} onClick={() => restore('latest', 'not_chosen')}>クラウド ▶</PlateButton>
+      </PlateRow>
     );
   } else if (view === 'restore') {
     title = 'クラウドから復元します';
@@ -188,10 +188,10 @@ function CloudBackupSheet({ onClose, initialView = 'main', zIndex }) {
       </>
     );
     footer = (
-      <div className="flex gap-2 w-full">
-        <PlateButton thin className="flex-1" disabled={disabled} onClick={() => setView('main')}>キャンセル</PlateButton>
-        <PlateButton className="flex-1" data-cloud-restore-go disabled={disabled} onClick={() => restore('latest', 'before_restore')}>復元する</PlateButton>
-      </div>
+      <PlateRow className="w-full">
+        <PlateButton thin wide disabled={disabled} onClick={() => setView('main')}>キャンセル</PlateButton>
+        <PlateButton wide data-cloud-restore-go disabled={disabled} onClick={() => restore('latest', 'before_restore')}>復元する</PlateButton>
+      </PlateRow>
     );
   } else if (view === 'done') {
     title = '復元しました';
@@ -225,10 +225,10 @@ function CloudBackupSheet({ onClose, initialView = 'main', zIndex }) {
       </>
     );
     footer = (
-      <div className="flex gap-2 w-full">
-        <PlateButton thin className="flex-1" disabled={disabled} onClick={() => setView('kept')}>キャンセル</PlateButton>
-        <PlateButton className="flex-1" data-cloud-kept-go disabled={disabled || !row} onClick={() => restore(kept.slot, kept.other)}>復元する</PlateButton>
-      </div>
+      <PlateRow className="w-full">
+        <PlateButton thin wide disabled={disabled} onClick={() => setView('kept')}>キャンセル</PlateButton>
+        <PlateButton wide data-cloud-kept-go disabled={disabled || !row} onClick={() => restore(kept.slot, kept.other)}>復元する</PlateButton>
+      </PlateRow>
     );
   } else if (view === 'forget') {
     title = 'クラウドのデータを消します';
@@ -239,10 +239,10 @@ function CloudBackupSheet({ onClose, initialView = 'main', zIndex }) {
       </>
     );
     footer = (
-      <div className="flex gap-2 w-full">
-        <PlateButton thin className="flex-1" disabled={disabled} onClick={() => setView('main')}>キャンセル</PlateButton>
-        <PlateButton tone="danger" className="flex-1" data-cloud-forget-go disabled={disabled} onClick={forget}>消す</PlateButton>
-      </div>
+      <PlateRow className="w-full">
+        <PlateButton thin wide disabled={disabled} onClick={() => setView('main')}>キャンセル</PlateButton>
+        <PlateButton tone="danger" wide data-cloud-forget-go disabled={disabled} onClick={forget}>消す</PlateButton>
+      </PlateRow>
     );
   } else {
     body = (
@@ -353,10 +353,10 @@ function CloudLostNotice() {
   return (
     <ModalSheet title="アカウント連携が切れました" label="アカウント連携のお知らせ" onClose={done} dataProps={{ 'data-cloud-lost-notice': 'true' }}
       footer={(
-        <div className="flex gap-2 w-full">
-          <PlateButton thin className="flex-1" data-cloud-lost-close onClick={done}>閉じる</PlateButton>
-          <PlateButton className="flex-1" data-cloud-lost-open onClick={() => { done(); setOpen(true); }}>連携し直す</PlateButton>
-        </div>
+        <PlateRow className="w-full">
+          <PlateButton thin wide data-cloud-lost-close onClick={done}>閉じる</PlateButton>
+          <PlateButton wide data-cloud-lost-open onClick={() => { done(); setOpen(true); }}>連携し直す</PlateButton>
+        </PlateRow>
       )}>
       <p style={JA_WRAP_STYLE} className="text-[13px] font-bold leading-relaxed">{jaWrap('クラウドへの自動の保存が止まっています。連携し直すと、続きから保存します。')}</p>
       <p style={JA_WRAP_STYLE} className="mt-2 text-[11px] font-bold leading-relaxed text-[var(--mh-muted)]">{jaWrap('この端末のデータと、保存ずみのデータは消えていません。')}</p>
@@ -437,10 +437,10 @@ function CloudLinkTip() {
   return (
     <ModalSheet title="アカウント連携のおすすめ" label="アカウント連携のおすすめ" onClose={() => setShow(false)} dataProps={{ 'data-cloud-link-tip': '1' }}
       footer={(
-        <div className="flex gap-2 w-full">
-          <PlateButton thin className="flex-1" data-cloud-link-tip-later onClick={() => setShow(false)}>あとで</PlateButton>
-          <PlateButton className="flex-1" data-cloud-link-tip-go onClick={() => { setShow(false); setSheet(true); }}>連携する</PlateButton>
-        </div>
+        <PlateRow className="w-full">
+          <PlateButton thin wide data-cloud-link-tip-later onClick={() => setShow(false)}>あとで</PlateButton>
+          <PlateButton wide data-cloud-link-tip-go onClick={() => { setShow(false); setSheet(true); }}>連携する</PlateButton>
+        </PlateRow>
       )}>
       <div className="flex flex-col gap-2">
         <p style={JA_LABEL_STYLE} className="text-[13px] font-bold leading-relaxed">Google と連携しておくと、セーブを自動で保存できます。</p>
@@ -498,10 +498,10 @@ function CloudLinkAssistantTip({ activeAssistant, blocked = false }) {
   return (
     <ModalSheet title="アカウント連携のおすすめ" label="アカウント連携のおすすめ" onClose={() => setShow(false)} dataProps={{ 'data-cloud-link-assistant-tip': who ? who.id : '1' }}
       footer={(
-        <div className="flex gap-2 w-full">
-          <PlateButton thin className="flex-1" data-cloud-link-assistant-tip-later onClick={() => setShow(false)}>あとで</PlateButton>
-          <PlateButton className="flex-1" data-cloud-link-assistant-tip-go onClick={() => { setShow(false); setSheet(true); }}>連携する ▶</PlateButton>
-        </div>
+        <PlateRow className="w-full">
+          <PlateButton thin wide data-cloud-link-assistant-tip-later onClick={() => setShow(false)}>あとで</PlateButton>
+          <PlateButton wide data-cloud-link-assistant-tip-go onClick={() => { setShow(false); setSheet(true); }}>連携する ▶</PlateButton>
+        </PlateRow>
       )}>
       <div className="flex items-end gap-2">
         {who && <AssistantFace who={who} size={64} accent={accent} expression="happy"/>}
