@@ -1,0 +1,10 @@
+# 速さが動く曲: 16拍ごとの真の拍を、拍追いから滑らかな曲線にする。基準の速さの格子からのずれ
+import json,os,sys,numpy as np
+from run2 import env,DT
+from dp import beats
+S=json.load(open('songs.json'))
+def go(k,b,tights=(50,100,300)):
+    E=env(np.load('cache/'+os.path.basename(S[k]['audio'])+'.npz')['y'].astype(np.float32));D=E[:len(E)//2*2].reshape(-1,2).mean(1).astype(float);hop=2*DT/1000
+    for ti in tights:
+        bt=beats(np.maximum(D-1,0)**.5,hop,b,ti)*hop*1000;v=[(int(bt[i]/1000),round(60000/np.polyfit(np.arange(33),bt[i:i+33],1)[0],2)) for i in range(0,len(bt)-33,24)];print(k,b,ti,v)
+go('kimimachi_loop',128.5);go('walkure',162,(100,600))

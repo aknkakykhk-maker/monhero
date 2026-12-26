@@ -156,7 +156,7 @@ check('スキップ画面のBGMが決まっている', has("SKIP_PICK: 'enhance'
 const helpSrc = fs.readFileSync(path.join(root, 'monster-hero/data/help.js'), 'utf8');
 check('ヘルプにスキップチケットの説明がある', helpSrc.includes("{ t:'data', id:'skipTickets' }") && helpSrc.includes('まとめて使うと受け取る量も枚数ぶんになります'));
 // 所持数がどこでも分かるようにする
-check('確認画面で使う前後の所持数が分かる', has('所持数 {ownedItems[skipFlow.itemId]||0}枚 → {Math.max(0,(ownedItems[skipFlow.itemId]||0)-useCount)}枚'));
+check('確認画面で使う前後の所持数が分かる', has('<span className="nm">所持数</span><b>{ownedItems[skipFlow.itemId]||0}枚 → {Math.max(0,(ownedItems[skipFlow.itemId]||0)-useCount)}枚</b>'));
 check('リザルトで残り枚数が分かる', has('を{skipResult.count||1}枚使いました（残り {ownedItems[skipResult.itemId]||0}枚）') && has('itemId: item.id,'));
 
 // --- 複数枚をまとめて使う ---
@@ -206,7 +206,7 @@ check('枚数を選ぶボタンがある',
 check('使う枚数は数を打ち込める(数字のキーボードの欄)', has('<CountInput value={n} max={max} onChange={changeSkipCount} unit="枚" label="使う枚数"'));
 check('所持数を超える枚数は選べない', has('disabled={n>=max}') && has('disabled={n<=1}'));
 check('確認画面とリザルトに使った枚数が出る',
-  has('{item?.name}を{useCount}枚使いますか？') && has('経験値とダイヤを{useCount}周ぶん受け取ります') && has('count,'));
+  has('label={`${item?.name}を${useCount}枚使いますか？`}') && has('{useCount}枚使いますか？</span></>}') && has('経験値とダイヤを${useCount}周ぶん受け取ります`}') && has('count,'));
 check('リザルトに使った枚数を残す', skipBlock.includes('itemEmoji: item.emoji, count,'));
 check('説明モーダルにも所持数を出す', has('所持数: <b className="text-white">{ownedItems[item.id]||0}</b> 枚'));
 // 難易度カードのバッジは中央に来ている1難易度ぶんしか見えないため、
