@@ -59,7 +59,7 @@ ${RF_S} :is(.mhs-place,.mhs-foe,.mhs-story).is-last{outline:3px solid #ffe07a;ou
 .mhs-b-sub>em.is-now{color:#2f1b02;background:#ffd257;box-shadow:none}
 @container(max-width:130px){.rbt-row .mhs-b-sub{gap:3px}.rbt-row .mhs-b-sub>:is(small,em){font-size:10px;letter-spacing:-.06em}.rbt-row .mhs-b-sub>em{padding:0 3px}}
 /* 行が細い所で2つ重なる時は「いまの曲」だけ(選んだ曲の欄には両方出る) */@container(max-width:112px){.rbt-row .mhs-b-sub>em.is-now+em{display:none}}
-[data-rhythm-song-stats] .mhs-b-sub{flex-wrap:wrap;gap:4px 6px}
+[data-rhythm-song-stats] .mhs-b-sub{flex-wrap:wrap;gap:4px 6px}[data-rhythm-song-stats] .mhs-b-sub>small{min-width:0;white-space:normal;word-break:auto-phrase;line-height:1.35}
 .mhs-b-none{margin:0;padding:24px 12px;text-align:center;font-size:13px;font-weight:700;line-height:1.7;color:#d9d0f6}
 /* 棚は送る面を1枚に分け、送るたびに札を描き直さない(4分の1の速さで 1コマ 23→19ms) */
 [data-bgm-shelf]{contain:strict;will-change:transform}
