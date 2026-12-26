@@ -47,8 +47,9 @@ const beatQuestForceNeed = (() => {
   };
 })();
 // その話(修行は Lv と同じ番号の話)の山場の前にもらう武器を、もう持っているか。地図と戦いで同じ物を使う。やり直しや2回目からは持っているので、入れた推奨と比べる
-//   arms … 武器の箱(BEAT_QUEST_STORE の arms)。付けていなくても、持っていれば「持っている」(外して弱くなった分は、そのまま数字に出す)
-const beatQuestForceGot = (arms, no) => { const items = arms && Array.isArray(arms.items) ? arms.items : []; return beatQuestArmGiftsOf(Math.max(1, Math.round(Number(no)) || 1), 'before').every(([form]) => items.some((w) => w && w.form === form)); };
+//   戦いで落ちた同じ種類の武器は数えない(お話で渡した印 arms.gifts を見る)
+//   arms … 武器の箱(BEAT_QUEST_STORE の arms)。もらった物は付けていなくても、その種類を持っていれば「持っている」(外して弱くなった分は、そのまま数字に出す)
+const beatQuestForceGot = (arms, no) => { const items = arms && Array.isArray(arms.items) ? arms.items : [], gifts = arms && Array.isArray(arms.gifts) ? arms.gifts : [], n = Math.max(1, Math.round(Number(no)) || 1); return beatQuestArmGiftsOf(n, 'before').every(([form]) => gifts.includes(beatQuestArmGiftId(n, form)) && items.some((w) => w && w.form === form)); };
 // 戦いから、物語・修行の段の決め手 { ratio: 隊の総合力 ÷ 推奨, ch: 章, no: 話 } を出す。物語・修行でなければ null
 const beatQuestDanStory = (b, arms) => {
   const run = b && b.run; if (!run || !(run.story || run.train)) return null;

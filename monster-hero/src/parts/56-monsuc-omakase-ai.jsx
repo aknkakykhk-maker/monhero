@@ -42,6 +42,7 @@ const msxOmaCupKind = (c) => (c.scenario ? 'story' : (c.ex || c.grade === 'gold'
 const msxOmaTrW = (plan) => { const w = {}; const W = [4, 3, 2, 1.5, 1, 0.5]; plan.order.forEach((k, i) => { w[k] = plan.even ? 1 : W[i]; }); return w; };
 // 育成で伸びた能力のうち、残す割合(自分で育てた場合の 6割くらいになるように試算で決めた値。tools/success/monsuc-omakase-sim.js)
 const MSX_OMA_GAIN = 0.58;
+const MSX_OMA_PTS_EVERY = 4; // 能力ポイントを配る間隔(ターン)
 
 const msxOmaRng = (text) => {
   let h = 2166136261; const t = String(text);
@@ -89,8 +90,11 @@ const msxOmaPlay = (SUC, s0, o) => {
     const a = SUC.awakeOpen(s, when); if (a && a.state) s = a.state;
     if (a && a.out && a.out.fire) scenes.push({ k: 'awake', turn: s.turn, kind: a.out.fire.kind || 1 });
   };
-  let guard = 0;
+  let guard = 0; let ptsAt = 0;
   while (!s.over && guard++ < 300) {
+    // 能力ポイントは4ターンごとに配る(社長 2026-12-26 r1223-989。前は最後だけで、大会に弱いまま出ていた)。残りは今までどおり最後に配る
+    //   大会のあとはターンが settle で進むので、ターンの終わりではなくここ(どちらから来ても通る所)で見る
+    if (s.turn % MSX_OMA_PTS_EVERY === 0 && s.turn !== ptsAt && typeof SUC.autoPts === 'function') { ptsAt = s.turn; const q = SUC.autoPts(s); if (ok(q)) s = q.state; }
     if (s.battle) {
       const b = s.battle; const name = cupName(b, s); const bt = s.turn;
       let f = null; try { f = typeof opt.fight === 'function' ? opt.fight(s) : null; } catch (e) { f = null; }
