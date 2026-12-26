@@ -1,7 +1,7 @@
-# 引き継ぎメモ: 音とずれた譜面の直し(2026-12-27 5:45 オトアワセくん4 → 次の担当)
+# 引き継ぎメモ: 音とずれた譜面の直し(2026-12-27 7:00 オトアワセくん5)
 
 次の会話は CLAUDE.md → `tools/mode/CLAUDE.md` → このメモの順に読む。前の会話の中身は読みに行かない。
-**このメモは枝 `claude/tempo-batch2-1227` の物がいちばん新しい**(ほかの枝の同じメモは古い)。
+**このメモは、いちばん後ろの束の枝(いまは `claude/tempo-batch5-1227`)の物がいちばん新しい。**
 
 ## 目的
 
@@ -14,47 +14,33 @@
 ## 決まった事
 
 - r1226-115〜118: departure は案A / 記録と自己ベストはそのまま残す / Grievous Lady の EASY・NORMAL はずらす / ほかはひどい曲から4曲ずつ、難しさは今と近いまま・見本の動画を見せてから公開
-- r1226-131: 1回目の4曲を公開する(main に入っている) / r1226-149: 2回目の4曲を公開する(#11126 で main に入る見込み。5:35 の時点ではまだ)
-- 3回目の4曲: 見本の動画を窓口へ渡した。**社長の返事待ち(窓口が朝に見せる)**
+- r1226-131: 1回目の4曲を公開する(main に入っている) / r1226-149: 2回目の4曲を公開する(台帳は main に入った)
+- 3回目・4回目の4曲ずつ: 見本の動画を窓口へ渡した。**社長の返事待ち(窓口が朝にまとめて聞く)**。OK まで PR を出さない
 - 判定しきれない3曲(eiyuu_no_akashi・gourmet_race_dx・erfolg_piano)は触らない
 
 ## いまの様子(枝は下から順に重なっている。強制 push しない)
 
 | 枝 | 様子 |
 | --- | --- |
-| departure(#11109) | 束97 で本番に出た。本番のファイルで確かめ済み。済み |
-| `claude/tempo-batch1-1226`(88d895a72) | **PR #11128**。CI 全部緑・ミハリくん45 の OK 済み。マージ係が束100 に載せる(6:45〜7:00ごろの見込み)。先端は動かさない |
-| `claude/tempo-batch2-1227`(このメモの枝) | 1回目の束(main 束97 入り)を重ね済み。手元の検査468本のうち466本が合格。赤は譜面の控え2本だけ |
-| `claude/tempo-batch3-1227`(f422651e7) | 譜面・HELL・SINGULARITY・見本の動画まで完成。社長の返事待ち |
-| `claude/tempo-batch4-1227`(c0ec6a16f) | 4回目の下ごしらえ。3回目の束の上 |
+| departure(#11109)・1回目(#11128) | main に入った(束97・束100) |
+| `claude/tempo-batch2-1227` | main(束100)を取り込み、控え2本を更新し、お知らせの時刻を取り直した。PR → ミハリ → マージ係 |
+| `claude/tempo-batch3-1227`(b0704d36c) | 譜面・HELL・SINGULARITY・見本まで完成。FREEDOM DiVE↓ の EXPERT は、速い連打が MASTER より多かったので6個抜いた(Lv.33)。社長の返事待ち |
+| `claude/tempo-batch4-1227`(ef9d5d9cc) | 同じ所まで完成(HELL・SINGULARITY も)。社長の返事待ち。3回目の束を重ね済み |
+| `claude/tempo-batch5-1227` | 5回目(monster_hero_another・brand_new_sky・seasons_of_a_little_plaza・Against My Own Shadow)。EASY〜MASTER の書き出しまで。4回目の束の上 |
 
 役: 窓口 session_0113GBaCCe57vnmvsZ6f3TFr / マージ係 session_0113GBaEzqzjkcWnz7gTdYCx / 検査部 ミハリくん45 session_0113GBaCjPWHNen7HhqVML43
 
 ## 次の1手(上から順に)
 
-1. **束100 が main に入ったら**、本番で Stay With Me 2曲・天翔る翼・ワルキューレ short を確かめて窓口へ一言
-   (`curl <本番>/monster-hero/data/rhythm-mode.js` を読んで、拍の表・Lv.・ノーツ数を main と比べる)
-2. **2回目の束の PR**: main を取り込む(台帳 r1226-149 が要る)→ ビルド → 控え2本を `--update --reason "… 台帳「<r1226-149 の行の一部>」"` で更新
-   → `rhythm-released-play-notes-lock.json` は控えに無かった譜面(SINGULARITY など約360)が足されるので、その分は消して `changedCount` を直す → お知らせの時刻を取り直す → `changelog-id-stable-check.js --fix`
-   → `run-checks.js --changed --base origin/main` → `ci-turn push "題" --body-file <本文>`(裏で・道具は30分で切れるので、切れたら打ち直すと元の順番に戻る)→ ミハリ → 緑でマージ係
-3. **3回目の束**: 社長の OK が出たら、2回目が main に入ったあとに同じ手順。お知らせ(4曲の Lv.・ノーツ数)・前のお知らせのノーツ数・助手のセリフ(`listen:wrath_of_the_thorn_king` の「229ノーツでLv.22」・`listen:freedom_dive` の Lv.・ノーツ数)・全部の検査がまだ
-4. **4回目の束**(下)
-5. その後は速さの検査の `--report` のひどい順。次は monster_hero_another・brand_new_sky・megalovania_smash(160・3つ割り。ずれは6msなので速さの表だけかもしれない)・seasons_of_a_little_plaza。ワルキューレ全編は162だが4〜8分ごろの拍が弱く、決めきれないので外してある
-
-## 4回目の束(枝 `claude/tempo-batch4-1227`・道具は `docs/progress/beat/tempo-fix-batch4-2026-12-27/kit/`)
-
-| 曲(トラック名) | 音の速さ | 今の Lv.(E/N/H/X/M) | 作った譜面の Lv. | HELL の合わせ先(v4・±2) |
-| --- | --- | --- | --- | --- |
-| 綺季一閃 全編(eiki_boss) | 153→155.4 へ上がる | 8/10/16/25/31 | 8/10/16/24/33(設定での見込み) | 48 |
-| 綺季一閃 short | 同じ。101秒のつなぎ目 +28ms(全編との突き合わせ) | 9/10/17/25/28 | 9/9/18/23/31 | 45 |
-| 戦場の疾風 | 139.4→142 へ上がる | 8/9/14/26/30 | 7/9/14/25/31 | 47 |
-| MF × ICHIKA MIX(atsu_cup_theme) | 168.6 前後で揺れる | 7/9/14/21/26 | 7/9/15/20/27 | 38 |
-
-- 綺季一閃 全編は、自動修正が MASTER に押せない所を残して止まった → `rhythm-chart-flow-fix.js --write` → `nudge.js`
-- 次は `early2.js` → `song.sh <曲> back`(1曲ずつ)→ 見本の動画 → 窓口 → HELL → SINGULARITY
-- 見本の区間: MF 71-85・116-132 / 綺季一閃 17-31・233-249 / short 17-31・173-189 / 戦場 95-109・173-189
-- MF × ICHIKA MIX は、曲の前半と後半で小節の頭が2拍ずれる(メドレーのつなぎ)。前半に合わせた
-- 綺季一閃の手組みの見せ場(`singularity/hand/kiki_issen.json`)は、小節の頭が1拍動いたので番号を1つ減らしてある
+1. **2回目の束の PR** を最後まで(ミハリ → CI 全部緑 → マージ係)。main に入ったら、本番で4曲を確かめて窓口へ一言
+   (`curl <本番>/monster-hero/data/rhythm-mode.js` を、4回目の kit の `prod.js` で手元のビルドと比べる)
+2. **3回目・4回目の束**: 社長の OK が出たら1束ずつ。main を取り込む(台帳の行が要る)→ お知らせ(4曲の Lv.・ノーツ数)・前のお知らせのノーツ数・助手のセリフ
+   (3回目は `listen:wrath_of_the_thorn_king` の「229ノーツでLv.22」・`listen:freedom_dive`)→ 控え2本を `--update --reason "… 台帳「<行の一部>」"` →
+   `rhythm-released-play-notes-lock.json` は控えに無かった譜面(SINGULARITY など約360)が足されるので、その分は消して `changedCount` を直す → 4回目は HELL の値の控え(`rhythm-hell-level-check.js --update`)も →
+   `changelog-id-stable-check.js --fix` → `run-checks.js --changed --base origin/main` → `ci-turn push`(裏で)→ ミハリ → 緑でマージ係
+3. **5回目の束**: 見本の動画 → 窓口 → HELL → SINGULARITY(手順は 4回目の kit の README)
+4. その後は速さの検査の `--report` のひどい順。make_room は 154.9 か 103.4(3つ割り)かを先に決める。megalovania_smash は 120・3つ割りで、ずれは6msなので速さの表だけかもしれない。
+   ワルキューレ全編は162だが4〜8分ごろの拍が弱く、決めきれないので外してある
 
 ## 触るファイルと関数
 
@@ -78,6 +64,10 @@
   `docs/` は3.8GB あるので、譜面を作るだけなら sparse checkout で外す。`NODE_OPTIONS` の `--require` を写しの `tools/ci/no-production.js` に替える(二重に読むと落ちる)
 - **配信物は git に無い**。写しでは先に `node tools/build.js`。`run-checks.js` は計画を立てる所だけで2分以上かかるので、裏で本番の形で回す
 - `rhythm-mode.js` を手で直した後に SINGULARITY も変わるとビルドが断る。正本(`rhythm-charts/`・`common.txt`)へ戻してから `rhythm-mode.js` を消してビルドし、`kit/blk.js` で中身を突き合わせる
+- **撮る前に MASTER を決め切る**: `rhythm-expert-master-order-check.js`(EXPERT の叩く回数・速い連打が MASTER の1.03倍まで → `thin.js`)と「最初のノーツは2秒より後」(`early2.js`・スライドも扱える)を先に通す
+- 見本を撮っている間は、撮る写しの `rhythm-mode.js` を書き換えない(HELL の候補は `hs3.sh` が別の場所で作るので並べてよい)
+- 静かな所で拍追いが半拍すべる事がある(速さが急に下がって戻る)。前後の速さが同じなら `fixk8.py` で拍を1つ足してつなぐ。小節の頭が全部の区間でそろえば合っている
+- 帯の中の決まりより前の曲(`rhythm-held-band-existing.json`)は、手の仕上げが「何もしない」で終わる。作り直す曲は一覧から外してから生成する
 - 自動修正が「押せない」を残して止まった曲は `rhythm-chart-flow-fix.js --write` → `kit/nudge.js`。HELL は `kit/hscan.sh`(値と候補)→ `hellmust.js` → `fixat.js`(1か所ずつ)
 - HELL で忘れやすい決まり: 最初のノーツは2秒より後(`early2.js`・`headcut.js`)・長押しとスライドの割合が EXPERT 以上(`band.js`・`addhold.js`)・スライドの始まりは0.5刻み・EXPERT の叩く回数は MASTER の1.03倍まで
 - `hscan.sh` を並べるときは、曲・variant・密度の組が同じだとフォルダがぶつかる。`xargs -L1` は行末の空白で次の行とつながる(見本が11本撮れていなかった)
