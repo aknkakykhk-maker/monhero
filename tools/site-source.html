@@ -105,9 +105,20 @@ window.__mhBoot = (function () {
   function watch(fn) { watchers.push(fn); return function () { var i = watchers.indexOf(fn); if (i >= 0) watchers.splice(i, 1); }; }
 
   // 大きいファイルは受け取ったバイト数をそのまま出す。
-  // ここで取ったものはブラウザのキャッシュに載るので、あとで <img> や <script> が
-  // 同じURLを読むときに取り直しにはならない。
   function prefetch(name, url, then, priority) {
+    if (name === 'game-system.compiled.js') {
+      // 大きい本体は fetch してもキャッシュに残らず、script が同じ物をまた取ることがある。
+      // 同じ用途の先読みに合流する。未対応・失敗時も通常の script の読み込みと再試行に任せる。
+      try {
+        var link = document.createElement('link');
+        link.rel = 'preload';
+        link.as = 'script';
+        link.href = url;
+        document.head.appendChild(link);
+      } catch (e) { /* 先読みは必須ではない */ }
+      if (then) then();
+      return;
+    }
     if (!SIZES[name] || typeof fetch !== 'function') { if (then) then(); return; }
     try {
       fetch(url, priority ? { credentials: 'same-origin', priority: priority } : { credentials: 'same-origin' }).then(function (res) {
@@ -149,7 +160,7 @@ var BOOT_MOCCHI_WALK = "images/ui/boot-mocchi-walk.webp?v=eed6b8765eab";
 //   切れ端を Blob にまとめて読むと URL が毎回変わり、iPhone で毎回 16MB の解析をやり直していた)。
 //   事前ダウンロードの SW が本体の組み立てを知っていれば(sw.js の assembleGame)、先に切れ端(GAME_CHUNKS)を取って置き場にため、
 //   SW がそれをつないで本体を返す。公開で変わった切れ端だけネットから取ればよい。SW が無い・答えないときは、本体を丸ごと先読みする。
-//   どちらも、先読みが終わってから下の loadGame が <script> を足す(同じ本体を2回取りに行かない)
+//   切れ端は取り終えてから、丸ごとは先読みを始めたら下の loadGame が同じ URL の <script> を足す
 window.__mhBootStartGame = (function () {
   var started = false;
   return function () {
@@ -3529,7 +3540,7 @@ if (window.__mhBootDoor) try {
     attempts++;
     try { window.__mhBootStartGame(); } catch (e) {}
     window.__mhBoot.say('ゲーム本体を読み込み中');
-    // 1回目は、先読み(切れ端か本体丸ごと)が終わるのを待ってから <script> を足す(同じ本体を2回取りに行かない)
+    // 1回目は、先読みの準備ができてから <script> を足す(同じ本体を2回取りに行かない)
     if (attempts === 1 && window.__mhGameParts) {
       window.__mhGameParts.then(function(){ runGame('game-system.compiled.js?v=' + GAME_BUILD); });
       return;
