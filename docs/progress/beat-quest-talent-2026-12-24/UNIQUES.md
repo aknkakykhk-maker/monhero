@@ -44,4 +44,8 @@
 - 3体が別々の専用武器を持った時の計算はしていない
 
 ## 絵
-10枚とも届き、画面に入れた(原本 `tools/art-sources/beat-quest-materials/received/`・表示用は `tools/art/beat-quest-materials-cut.py` で256×256)。残り7枚は 12/26。縁を除いた中の透けは、前の3枚と同じ(濃さ200未満の画素が0)。写真: [`uniq-art/`](uniq-art/)。印 `BEAT_QUEST_UQ_ON` は切のまま。印を入にする前に、大剣の強さ合わせ(上の「弱い所」)が要る
+10枚とも届き、画面に入れた(原本 `tools/art-sources/beat-quest-materials/received/`・表示用は `tools/art/beat-quest-materials-cut.py` で256×256)。残り7枚は 12/26。縁を除いた中の透けは、前の3枚と同じ(濃さ200未満の画素が0)。写真: [`uniq-art/`](uniq-art/)。印 `BEAT_QUEST_UQ_ON` は切のまま
+
+## 専用武器の印を入れる前にやる事(12/26 窓口)
+1. 大剣の強さをもう一度合わせる(上の「弱い所」)
+2. 効果の文を、925の決まりの「条件：効果 数値」の形にそろえる。今は「ドン、ドドン」「歌をのみ」「そっくりもう一度」のような話し言葉

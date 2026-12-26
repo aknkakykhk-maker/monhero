@@ -8,7 +8,7 @@ const assert = require('node:assert/strict'), fs = require('node:fs'), path = re
 const root = path.resolve(__dirname, '../..'), read = (n) => fs.readFileSync(path.join(root, 'monster-hero', n), 'utf8'), part = (n) => read(`src/parts/${n}.jsx`);
 const cut = (s, a, b) => { const i = s.indexOf(a), j = s.indexOf(b, i + 1); assert(i >= 0 && j > i, a); return s.slice(i, j); }, json = (x) => JSON.parse(JSON.stringify(x)), eq = (a, b, m) => assert.deepEqual(json(a), json(b), m);
 const ARMS = 'mh_beat_quest_weapons_v3', FARM = 'mh_beat_quest_farm_v1', BAG = 'mh_beat_quest_bag_v2', ALL = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
-const NAMES = ['BEAT_QUEST_STORE', 'BEAT_QUEST_UQ_ON', 'BEAT_QUEST_UNIQUES', 'BEAT_QUEST_WEAPON_BAG_MAX', 'beatQuestUqList', 'beatQuestUqNeeds', 'beatQuestUqGo', 'beatQuestUqMake', 'beatQuestUqArt', 'bqgWeaponArt', 'beatQuestArmItemName', 'beatQuestArmSet', 'beatQuestArmFodder', 'beatQuestArmMerge', 'beatQuestMemberKey', 'beatQuestEquipOf', 'beatQuestTurnStart', 'beatQuestTalentCount', 'beatQuestCraftGo'];
+const NAMES = ['BEAT_QUEST_STORE', 'BEAT_QUEST_UQ_ON', 'BEAT_QUEST_UNIQUES', 'BEAT_QUEST_WEAPON_BAG_MAX', 'beatQuestUqList', 'beatQuestUqNeeds', 'beatQuestUqGo', 'beatQuestUqMake', 'beatQuestUqArt', 'beatQuestUqNameParts', 'bqgWeaponArt', 'beatQuestArmItemName', 'beatQuestArmSet', 'beatQuestArmFodder', 'beatQuestArmMerge', 'beatQuestMemberKey', 'beatQuestEquipOf', 'beatQuestTurnStart', 'beatQuestTalentCount', 'beatQuestCraftGo'];
 const quest = part('80-screen-rhythm-quest'), dungeon = part('80-screen-rhythm-dungeon'), gear = part('39-beat-quest-gear-ui'), src = part('39-beat-quest-unique');
 const build = (on) => new vm.Script([read('data/assistant-masmon-techs.js'), part('39-beat-quest'), cut(part('39-beat-quest-starter'), 'const BEAT_QUEST_STARTER_KEY', '// ── 相棒を選ぶ画面'), part('39-rhythm-dungeon'),
   ...['39-beat-quest-turn', '39-beat-quest-weapon', '39-beat-quest-arm', '39-beat-quest-farm', '39-beat-quest-arm-can', '39-beat-quest-auto', '39-beat-quest-gear-craft', '39-beat-quest-ex', '39-beat-quest-talent', '39-beat-quest-arm-insc'].map(part), src.replace(/const BEAT_QUEST_UQ_ON = \w+;/, `const BEAT_QUEST_UQ_ON = ${on};`), ...['39-beat-quest-combo', '39-beat-gear-common'].map(part),
@@ -29,6 +29,7 @@ const same = async (z, go, name) => { const was = json(z.disk); assert(!(await g
 const tests = {
   async '10本とも絵があり、作る画面に並ぶ'() {
     const z = await start(); eq(z.beatQuestUqList(), Object.keys(z.BEAT_QUEST_UNIQUES)); eq(z.beatQuestUqList().length, 10); eq(new Set(z.beatQuestUqList().map((id) => z.beatQuestUqArt(z.beatQuestUqMake(id)))).size, 10, '絵の取り違えが無い');
+    eq(z.beatQuestUqList().map((id) => z.beatQuestUqNameParts(id).join('/')), ['まんぷく/知らずの槍', 'ぷるぷる鈴', '根しばりの/戦斧', '追い風の/大扇', '迷路番の/手甲', '消えない/記録帳', 'こだまの/ばち', '歌をのむ/大剣', '大歓声の/指揮棒', '大岩の/大槌'], '大きい名前は、言葉の切れ目で折る');
     for (const id of z.beatQuestUqList()) { const x = z.beatQuestUqMake(id); assert(fs.existsSync(path.join(root, 'monster-hero', z.beatQuestUqArt(x))), id); eq([z.bqgWeaponArt(x), z.beatQuestArmItemName(x)], [z.beatQuestUqArt(x), z.BEAT_QUEST_UNIQUES[id].name]); }
     for (const x of [w('b', 'spear', { uniq: 'u_bell' }), w('b', 'bell', { uniq: 'later' }), w('b', 'bell'), null]) eq(z.beatQuestUqArt(x), '', '知らない物・種類が合わない物は、ふつうの武器として見せる');
   },
