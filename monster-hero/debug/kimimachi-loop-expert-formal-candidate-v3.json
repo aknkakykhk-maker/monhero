@@ -8068,8 +8068,8 @@
   {
    "type": "HOLD",
    "grid": 1256,
-   "lane": 2,
-   "subLane": 5,
+   "lane": 3,
+   "subLane": 6,
    "subLaneWidth": 5,
    "sourceStrength": 0.46,
    "sourcePeakOffsetMs": 12.32,
@@ -8078,12 +8078,12 @@
    "holdPoints": [
     {
      "grid": 1256,
-     "subLane": 5,
+     "subLane": 6,
      "subLaneWidth": 5
     },
     {
      "grid": 1260,
-     "subLane": 5,
+     "subLane": 6,
      "subLaneWidth": 4
     },
     {
@@ -8108,13 +8108,13 @@
    "type": "SLIDE",
    "grid": 1258,
    "durationGrids": 12,
-   "lane": 2,
+   "lane": 1.5,
    "endLane": 1,
    "subLaneWidth": 2,
    "slidePoints": [
     {
      "grid": 1258,
-     "lane": 2,
+     "lane": 1.5,
      "subLaneWidth": 2,
      "ease": "inout"
     },

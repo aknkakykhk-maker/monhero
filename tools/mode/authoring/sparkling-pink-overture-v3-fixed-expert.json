@@ -3750,13 +3750,13 @@
    "type": "SLIDE",
    "grid": 68,
    "durationGrids": 8,
-   "lane": 4,
+   "lane": 4.5,
    "endLane": 3,
    "subLaneWidth": 2,
    "slidePoints": [
     {
      "grid": 68,
-     "lane": 4,
+     "lane": 4.5,
      "subLaneWidth": 2,
      "ease": "inout"
     },

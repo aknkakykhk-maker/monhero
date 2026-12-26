@@ -1142,12 +1142,12 @@
      0.229,
      0.228,
      0.218,
-     0.221,
-     0.066
+     0.219,
+     0.068
     ],
     "leftRightBias": 0.01,
     "centerShare": 0.446,
-    "edgeShare": 0.104,
+    "edgeShare": 0.106,
     "meanMove": 0.35,
     "maxMove": 3,
     "moveSpeedPerSecond": 1.17,
@@ -1155,7 +1155,7 @@
     "fastPairs": 406,
     "fingerTravel": [
      310.5,
-     309.5
+     310.5
     ]
    },
    "types": {

@@ -2342,7 +2342,11 @@
    "challengeFactor": 1.18,
    "chartIntensity": "strong",
    "chartIntensityByDifficulty": {
-    "EXPERT": "extreme"
+    "EXPERT": "extreme",
+    "HELL": "extreme"
+   },
+   "sustainScale": {
+    "HELL": 0.7
    }
   },
   "erfolg_piano": {

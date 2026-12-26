@@ -775,7 +775,7 @@
     "motifTotal": 22,
     "motifSame": 2,
     "phraseConsistency": 0.31,
-    "phraseEcho": 0.432,
+    "phraseEcho": 0.424,
     "phraseEchoTotal": 125,
     "phraseVariations": 5,
     "mirrorRate": 0.424,
@@ -924,12 +924,12 @@
      0.021,
      0.252,
      0.176,
-     0.222,
-     0.277,
+     0.22,
+     0.279,
      0.052
     ],
     "leftRightBias": 0.103,
-    "centerShare": 0.398,
+    "centerShare": 0.396,
     "edgeShare": 0.073,
     "meanMove": 0.2,
     "maxMove": 3,
@@ -937,8 +937,8 @@
     "hardJumps": 0,
     "fastPairs": 309,
     "fingerTravel": [
-     151.3,
-     180.3
+     153.8,
+     176.8
     ]
    },
    "types": {
