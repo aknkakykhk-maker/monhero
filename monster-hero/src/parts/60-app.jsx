@@ -5342,35 +5342,38 @@ function MonsterHeroGame() {
   // キュー側が同一URLを除外し、同時取得を2件に抑えるため、低速通信でも一斉取得しない。
   useEffect(() => {
     if (bootPhase !== 'GAME' || gameState !== 'HOME') return;
-    const rankingEntries = [
-      ...Object.values(localRankings).flat(),
-      ...Object.values(breederRankingPool).flat(),
-      ...(Array.isArray(bondLevelRows) ? bondLevelRows : []),
-      ...Object.values(bondRankingData || {}).flat(),
-    ];
-    // 持っていない着せ替えの顔アイコン(約160枚・十数MB)は、ここでは読まない(アイコンを選ぶ画面を開いたときに読む)。
-    //   2026-12-05 r1205-010: 起動直後に回線を占めて、開いた画面の絵が遅れていた
-    const rankingIconUrls = [
-      ...breederIconOptions({ ownedMarketIconIds: expandOwnedMarketIcons(ownedMarketIcons) }).map(option=>option.src),
-      ...rankingEntries.map(entry=>resolveIconUrl(entry?.icon)),
-    ];
-    imagePreloadQueue.add(rankingIconUrls);
-
-    const rosterBaseIds = monsterRosterIds.map(id => {
-      const value = String(id || '');
-      if (!value.startsWith('masu:')) return value;
-      return masuMons.find(masu=>String(masu.id)===value.slice(5))?.baseId;
-    }).filter(Boolean);
-    const allIds = Object.keys(ALL_PLAYER_MONSTERS);
-    const ownedBaseIds = [...new Set([...unlockedMonsterIds, ...masuMons.map(masu=>masu.baseId)])].filter(id=>ALL_PLAYER_MONSTERS[id]);
     const imageUrlsFor = ids => ids.flatMap(id => {
       const monster = ALL_PLAYER_MONSTERS[id];
       return monster ? [monster.imgUrl, monster.iconUrl] : [];
     });
-    imagePreloadQueue.add(imageUrlsFor(rosterBaseIds));
-    imagePreloadQueue.add(imageUrlsFor(ownedBaseIds));
+    // 起動の扉が開く間は、画面に必要な絵を優先する。すぐ別の画面へ行く場合は予約を取り消す。
+    const warm = setTimeout(() => {
+      const rankingEntries = [
+        ...Object.values(localRankings).flat(),
+        ...Object.values(breederRankingPool).flat(),
+        ...(Array.isArray(bondLevelRows) ? bondLevelRows : []),
+        ...Object.values(bondRankingData || {}).flat(),
+      ];
+      // 持っていない着せ替えの顔アイコン(約160枚・十数MB)は、ここでは読まない(アイコンを選ぶ画面を開いたときに読む)。
+      //   2026-12-05 r1205-010: 起動直後に回線を占めて、開いた画面の絵が遅れていた
+      const rankingIconUrls = [
+        ...breederIconOptions({ ownedMarketIconIds: expandOwnedMarketIcons(ownedMarketIcons) }).map(option=>option.src),
+        ...rankingEntries.map(entry=>resolveIconUrl(entry?.icon)),
+      ];
+      imagePreloadQueue.add(rankingIconUrls);
+
+      const rosterBaseIds = monsterRosterIds.map(id => {
+        const value = String(id || '');
+        if (!value.startsWith('masu:')) return value;
+        return masuMons.find(masu=>String(masu.id)===value.slice(5))?.baseId;
+      }).filter(Boolean);
+      const ownedBaseIds = [...new Set([...unlockedMonsterIds, ...masuMons.map(masu=>masu.baseId)])].filter(id=>ALL_PLAYER_MONSTERS[id]);
+      imagePreloadQueue.add(imageUrlsFor(rosterBaseIds));
+      imagePreloadQueue.add(imageUrlsFor(ownedBaseIds));
+    }, 3000);
+    const allIds = Object.keys(ALL_PLAYER_MONSTERS);
     const later = setTimeout(() => { imagePreloadQueue.add(imageUrlsFor(allIds.filter(id => !ALL_PLAYER_MONSTERS[id]?.debugOnly))); }, 15000);
-    return () => clearTimeout(later);
+    return () => { clearTimeout(warm); clearTimeout(later); };
   }, [bootPhase, gameState, localRankings, breederRankingPool, bondLevelRows, bondRankingData, monsterRosterIds, unlockedMonsterIds, masuMons, ownedMarketIcons]);
   const openPastureSettings = () => { setDraftHomePastureIds([...homePastureIds]); setGameState('PASTURE_SETTINGS'); };
   const toggleDraftPasture = (id) => setDraftHomePastureIds(prev => {
