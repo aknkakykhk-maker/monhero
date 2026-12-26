@@ -101,7 +101,10 @@ const KEEP = /^mh_(gold|breeder_xp|breeder_points|masu_mons|owned_items|missions
     if (await t.gs() !== 'BATTLE') { await t.shot('止まった所'); throw new Error(`次の戦いに着けない(${await t.gs()})`); }
     await t.page.waitForTimeout(2500);
   };
+  // ミッションの「挑戦の数」(battles)を、日・週・月ぶん全部並べる。保存が無ければ空
+  const tries = (t) => t.page.evaluate(() => { const out = []; const walk = (o) => { for (const [k, v] of Object.entries(o || {})) { if (k === 'battles') out.push(Number(v) || 0); else if (v && typeof v === 'object') walk(v); } }; walk(JSON.parse(localStorage.getItem('mh_missions') || '{}')); return out; });
   const quit = async (t, button, name) => {
+    const triesBefore = await tries(t);
     const g = await t.gs(); await t.app('setScore(1234)'); await t.page.waitForTimeout(200); // 点は与えたダメージで揺れるので、そろえてから比べる
     if (name) {
       await t.shot(name);
@@ -129,12 +132,14 @@ const KEEP = /^mh_(gold|breeder_xp|breeder_points|masu_mons|owned_items|missions
     }
     await t.click('^あきらめる$'); await t.page.waitForFunction(() => window.__APP('gaveUp') === true && window.__APP('resultProcessing') === false, null, { timeout: 20000 }); await t.page.waitForTimeout(1200);
     const sum = await t.app('finalRewardSummary'), store = await t.page.evaluate(([a, b]) => { const keep = new RegExp(a, 'i'), drop = new RegExp(b, 'i'), o = {}; for (const k of Object.keys(localStorage).sort()) if (keep.test(k) && !drop.test(k)) o[k] = localStorage.getItem(k); return o; }, [KEEP.source, DROP.source]);
-    return { wave: await t.app('runEndWaveRef.current'), turns: await t.app('runPlayedTurnsRef.current'), breeder: sum.breederXpGain, gold: (sum.goldAfter || 0) - (sum.goldBefore || 0), bond: sum.heroBondGain, allies: sum.allyBondGains, store };
+    const triesAfter = await tries(t), tried = triesAfter.map((n, i) => n - (triesBefore[i] || 0));
+    return { tried, wave: await t.app('runEndWaveRef.current'), turns: await t.app('runPlayedTurnsRef.current'), breeder: sum.breederXpGain, gold: (sum.goldAfter || 0) - (sum.goldBefore || 0), bond: sum.heroBondGain, allies: sum.allyBondGains, store };
   };
   const same = (label, a, b) => {
     for (const k of ['wave', 'turns', 'breeder', 'gold', 'bond', 'allies']) check(`${label}: ${{ wave: '着いた WAVE', turns: 'ターン', breeder: 'ブリーダー経験値', gold: 'ダイヤ', bond: '勇者モンの絆', allies: '供モンの絆' }[k]}が同じ`, JSON.stringify(a[k]) === JSON.stringify(b[k]), `${JSON.stringify(a[k])} / ${JSON.stringify(b[k])}`.slice(0, 200));
     const keys = [...new Set([...Object.keys(a.store), ...Object.keys(b.store)])], early = label.includes('③'), diff = keys.filter((k) => a.store[k] !== b.store[k] && !(early && ['mh_missions', 'mh_highest_wave_Beginner'].includes(k)));
-    if (early) check(`${label}: ミッションの数は増えない(始める前にやめたので)`, a.store.mh_missions !== b.store.mh_missions);
+    // 押す前と後の差で見る。戦いの中でやめた時は、日・週・月とも1つずつ増える
+    check(`${label}: ミッションの挑戦の数は${early ? '増えない(始める前にやめたので)' : '1つだけ増える'}。戦いの中でやめた時は1つ`, a.tried.every((n) => n === (early ? 0 : 1)) && (early || a.tried.length === 3) && b.tried.length === 3 && b.tried.every((n) => n === 1), `${JSON.stringify(a.tried)} / ${JSON.stringify(b.tried)}`);
     if (early) check(`${label}: 最高到達 WAVE の記録は付かない(WAVE 1 が始まる前なので)`, a.store.mh_highest_wave_Beginner === undefined && b.store.mh_highest_wave_Beginner === '1');
     check(`${label}: 端末に残った保存が同じ(${keys.join('・')})`, ['mh_gold', 'mh_breeder_xp', 'mh_missions'].every((k) => label.includes('③') || keys.includes(k)) && diff.length === 0, diff.map((k) => `${k}: ${String(a.store[k]).slice(0, 160)} / ${String(b.store[k]).slice(0, 160)}`).join(' ‖ '));
   };

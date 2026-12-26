@@ -12767,7 +12767,7 @@ function MonsterHeroGame() {
   };
   // ジャック戦のぶん。周回数は使ったターン数×2(raidJackQuickLoops)。デバッグの強制表示(別のイベントID)の戦いには配らない
   const awardRaidJackQuickLoops = async (turnsUsed) => awardBackQuickLoops(raidJackQuickLoops(turnsUsed));
-  const awardRunRewards = async (wavesCleared) => {
+  const awardRunRewards = async (wavesCleared, { countTry = true } = {}) => { // countTry … false は、WAVE 1 が始まる前にやめた時だけ
     // awaitより前に同期ロックする。敗北effectとボタン連打が同時に到達しても報酬は一度だけ。
     if (rewardsAwardedRef.current) return;
     rewardsAwardedRef.current = true;
@@ -12776,7 +12776,7 @@ function MonsterHeroGame() {
     postRunMasuMonsRef.current = null;
     runHeroBondLevelRef.current = null;
     // 敗北・リタイア時は未決着だった現在WAVEを「挑戦」にだけ数える。勝利WAVEは撃破時に記録済み。
-    if (wavesCleared < wave) await saveMissionProgress('battle');
+    if (countTry && wavesCleared < wave) await saveMissionProgress('battle');
     if (wavesCleared <= 0) { setFinalRewardSummary({ quickMode: isQuickMode(runMode), breederXpGain: 0, breederLevelBefore: breederLevel, breederLevelAfter: breederLevel, goldBefore: goldRef.current, goldAfter: goldRef.current, heroBondGain: null, allyBondGains: [], waveHistory }); return; }
     // 極限チャレンジはスコア×20・経験値×25・ダイヤ×7.5。通常の難易度表ではなく EXTREME_SETTING を使う
     const { scoreMult, goldMult: goldMultBase, xpMult: xpMultBase } = runRewardMultipliers();
@@ -14806,6 +14806,8 @@ function MonsterHeroGame() {
   // WAVE の合間に選ぶ画面(アシストカード・トレーニング)にも、戦いと同じメニューを置く(r1226・④)。
   //   いまのWAVEを倒し終えている(敵が0のまま残っている)ときの「あきらめる」は、次のWAVEへ進んですぐあきらめたときと同じにする
   const quitAfterWave = () => ['REWARD_PICK', 'PICK_TEACHING'].includes(gameState) && !!enemy && enemy.hp <= 0;
+  // WAVE 1 が始まる前のアシストカードの画面での「あきらめる」。まだ挑んでいないので、ミッションの挑戦の数に入れない
+  const quitBeforeStart = () => gameState === 'PICK_TEACHING' && wave <= 1 && !quitAfterWave();
   const runMenuProps = battleTutorialStep != null ? null : { onBgm: () => setShowAutoBgmPicker(true), onHelp: () => openHelp(), onQuit: () => setShowQuitConfirm(true) };
   // 最高到達WAVEの記録(モードごとに別々)。WAVE が始まるときと、選ぶ画面での「あきらめる」が使う。何を記録しないかの理由は、WAVE の始まり(createBattleEnemy のあと)
   const recordReachedWave = (w) => {
@@ -14833,7 +14835,7 @@ function MonsterHeroGame() {
       }
     }
   };
-  const handleGiveUp = useCallback(async ({ silent = false, waveDown = false } = {}) => { // waveDown … いまのWAVEをもう倒している(遠征が入の時の「離れたら締める」だけが渡す)
+  const handleGiveUp = useCallback(async ({ silent = false, waveDown = false, beforeStart = false } = {}) => { // waveDown … いまのWAVEをもう倒している(遠征が入の時の「離れたら締める」だけが渡す)
     // 帯に「途中でやめた」と出せるよう、理由を渡す(2026-09-07)
     stopAllAuto('retire');
     if (debugBattleRef.current) {
@@ -14858,7 +14860,7 @@ function MonsterHeroGame() {
     runPlayedTurnsRef.current = (Number(totalTurnCountRef.current)||0) + (nextWave ? 1 : (Number(turnCount)||0));
     if (nextWave) recordReachedWave(wave + 1); // 最高到達も、次のWAVEが始まったときと同じに
     if (nextWave) await saveMissionProgress('battle'); // 倒したWAVEは撃破時に数え済み。次のWAVEへの挑戦のぶん(awardRunRewards は数えない)
-    try { await awardRunRewards(Math.max(0, waveDown ? wave : wave - 1)); } catch {}
+    try { await awardRunRewards(Math.max(0, waveDown ? wave : wave - 1), { countTry: !beforeStart }); } catch {}
     setShowQuitConfirm(false);
     if (!silent) setGaveUp(true);
     await submitRunScoreOnce();
@@ -29064,7 +29066,7 @@ const rankingSoulSpentPoints = Number.isFinite(Number(masu.soulSpentPointsSnapsh
       {/* 画面の箱の外へ出す(箱の中だと、戦いの揺れで窓も動く。battle-menu-shake-check.js) */}
       {showQuitConfirm&&ReactDOM.createPortal(<ConfirmSheet danger outside={false} zIndex={95000} title="あきらめますか？" confirmLabel="あきらめる"
         message={raidJackRunRef.current?'ここまでに与えたダメージは記録されます。\n挑戦の回数は戻りません。':debugBattle?'このデバッグ戦を終了します。':`現在のスコア ${score.toLocaleString()} pt がランキングに記録されます。`}
-        onConfirm={()=>handleGiveUp({waveDown:quitAfterWave()})} onCancel={()=>setShowQuitConfirm(false)}/>, rotationAwarePortalTarget())}
+        onConfirm={()=>handleGiveUp({waveDown:quitAfterWave(),beforeStart:quitBeforeStart()})} onCancel={()=>setShowQuitConfirm(false)}/>, rotationAwarePortalTarget())}
 
       {raidJackResult&&(()=>{
         const r=raidJackResult;
