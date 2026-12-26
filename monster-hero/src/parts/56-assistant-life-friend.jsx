@@ -1513,9 +1513,9 @@ const alfMailOne = async (job, self, day, sent, stopped) => {
     if (!current || (current.note && !ALF_STORE.state.settings.noteShow)) return skip;
     if (current.thanks != null) return { status: 'お礼済み' };
     // 通信が切れても、先に届いたお礼を上書きしない。
-    const path = `${ALF_TABLE_VISITS}?id=eq.${visit}&visitor_id=eq.${id}&host_id=eq.${self}&select=id,thanks`;
-    const updated = await alfRequest(path + '&thanks=is.null', { method: 'PATCH', prefer: 'return=representation', body: { thanks: word } });
-    const row = updated[0] || (await alfRequest(path))[0];
+    const query = `id=eq.${visit}&visitor_id=eq.${id}&host_id=eq.${self}&select=id,thanks`;
+    const updated = await alfRequest(`${ALF_TABLE_VISITS}?${query}&thanks=is.null`, { method: 'PATCH', prefer: 'return=representation', body: { thanks: word } });
+    const row = updated[0] || (await alfRequest(`${ALF_TABLE_VISITS}?${query}`))[0];
     if (!row || row.id !== visit || !Number.isInteger(row.thanks)) return skip;
     ALF_STORE.set({ visits: ALF_STORE.state.visits.map(v => v.id === visit ? { ...v, thanks: row.thanks } : v) });
     return { status: 'お礼済み' };
