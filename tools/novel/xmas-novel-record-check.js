@@ -39,6 +39,10 @@ const boot = (init = {}) => {
     check('書いた物を返し、画面へ結末を足せる(続きの場所は動かさない)', (() => { const g = b.E.xmasNovelGrowSave({ ...mine, cur: cur(s1, 5) }, w); return g.endings.includes('END-B') && g.cur.idx === 5 && b.E.xmasNovelGrowSave(g, w) === g; })());
     const text = b.raw(KEY); await b.E.xmasNovelStore(w, S, { base: w }); await b.E.xmasNovelStore(w, S, null);
     check('同じ物を何度書いても中身は変わらない', b.raw(KEY) === text);
+    const m2 = { ...w, cur: cur(s1, 3) }; const s3 = { base: w }; await b.E.xmasNovelStore(m2, S, s3); await b.E.xmasNovelStore({ ...m2, cur: cur(s1, 4) }, S, s3); // 続けて書く(端末の文が前に書いた時のまま)
+    check('続けて書いた時も、続きの場所と記録がそろう', s3.text === b.raw(KEY) && b.get(KEY).cur.idx === 4 && b.get(KEY).endings.length === 2);
+    b.put(KEY, { ...b.get(KEY), endings: ['END-M1', 'END-B', 'END-G'] }); await b.E.xmasNovelStore({ ...m2, cur: cur(s1, 5) }, S, s3); await b.E.xmasNovelStore({ ...m2, cur: cur(s1, 6) }, S, s3);
+    check('続けて書く途中で端末の記録が増えても、減らない', b.get(KEY).endings.length === 3 && b.get(KEY).cur.idx === 6, J(b.get(KEY).endings));
   }
   { // 読み進めていない画面が書く
     const b = boot({ [KEY]: old }); const mine = await b.E.xmasNovelLoad(); const sync = { base: mine }; b.put(KEY, ahead);

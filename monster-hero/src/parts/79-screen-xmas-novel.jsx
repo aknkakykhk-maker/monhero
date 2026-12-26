@@ -3088,17 +3088,28 @@ const xmasNovelLoad = async (script = XMAS_NOVEL_SCRIPT, caseId = xmasNovelCaseI
   catch (e) { return xmasNovelNormalize(null, script); }
 };
 // 書く直前に端末の記録を読み、合わせてから書く。書けたら合わせた記録、書けなければ null を返す
-//  sync … { base } この画面が前に読んだ・書いた記録。書けなかった時は進めない(次に書く時、この画面で変えた物として扱う)
+//  sync … { base, text } この画面が前に読んだ・書いた記録と、その時に端末へ書いた文。書けなかった時は進めない(次に書く時、この画面で変えた物として扱う)
+//    端末の文が前に書いた時のままなら、合わせる物が無いので、そのまま書く(送るたびに読み直して重くしない)
 //  ふつうの端末では、読んでから書くまでに待ちをはさまない(閉じた直後に読む画面が、書く前の記録を読まないように)
 const xmasNovelWrite = async (key, sync, value, normalize, merge, pack = (v) => v) => {
   const at = sync || { base: null }; const before = at.base; const mine = normalize(value);
   try {
-    let disk = null;
+    let disk = null; let same = false;
     if (hasWinStorage()) disk = await storeGet(key, null, false);
-    else { try { const text = window.localStorage.getItem(key); disk = text === null ? null : parseStoredOrStash(key, text); } catch (e) { disk = null; } } // 壊れていた物は退避ずみ。この画面の記録で書き直す
-    const next = normalize(merge(at.base, mine, disk && typeof disk === 'object' && !Array.isArray(disk) ? normalize(disk) : mine)); // 無い・壊れている時は、この画面の記録のまま
-    at.base = mine;
-    if (await storeSet(key, pack(next), false) !== false && !isStorageWriteBlocked()) return next;
+    else {
+      try {
+        const text = window.localStorage.getItem(key); same = text !== null && text === at.text;
+        disk = text === null || same ? null : parseStoredOrStash(key, text);
+      } catch (e) { disk = null; } // 壊れていた物は退避ずみ。この画面の記録で書き直す
+    }
+    const both = !same && disk && typeof disk === 'object' && !Array.isArray(disk); // 無い・壊れている時は、この画面の記録のまま
+    const next = both ? normalize(merge(at.base, mine, normalize(disk))) : mine;
+    const out = pack(next);
+    at.base = mine; at.text = null;
+    if (await storeSet(key, out, false) !== false && !isStorageWriteBlocked()) {
+      if (at.base === mine && (!both || xmasNovelSame(next, mine))) at.text = JSON.stringify(out); // 読み返さない(その間に端末の文が変わっていても取り違えない)
+      return next;
+    }
   } catch (e) { /* 下で「書けなかった」にする */ }
   if (at.base === mine) at.base = before;
   return null;
