@@ -1161,6 +1161,30 @@ const rhythmDungeonAfterFloor = (state, result, endLife, pick = null, rand = Mat
   const picks = (bossNow ? 2 : 1) + zan;
   return { state: { ...base, ...(loot || {}), life: Math.max(1, life), boons, cleared: state.floor, floor: state.floor + 1, picksLeft: picks, points: state.points + reward, ...(state.v2 ? { played: (Number(state.played) || 0) + 1 } : {}) }, reward, cleared: true };
 };
+// ---- 無限回廊: 演奏の途中で閉じて戻れるのは、1つの階で1回だけ(2026-12-26 社長 r1226-045) ----
+//   run.play … { floor(どの階の数か), back(その階で戻った回数), on(曲が鳴り始めて、まだ終わっていない) }。無い回(前からある保存)は0回から数える
+//   付けるのは曲が本当に鳴り始めた時だけ(曲を読めずに始まらなかった時は数えない)。ほかの段には付けない
+const RHYTHM_DUNGEON_BACK_MAX = 1;
+const rhythmDungeonPlayOf = (run) => (run && rhythmDungeonIsEndless(run.course) && run.play && run.play.floor === run.floor ? run.play : null);
+const rhythmDungeonBackCount = (run) => { const p = rhythmDungeonPlayOf(run); return p ? p.back : 0; };
+// 曲が鳴り始めた。変わらないときは同じ物を返す
+const rhythmDungeonPlayBegan = (run) => {
+  if (!run || run.ended || !run.next || !rhythmDungeonIsEndless(run.course)) return run;
+  const p = rhythmDungeonPlayOf(run);
+  return p && p.on ? run : { ...run, play: { floor: run.floor, back: p ? p.back : 0, on: true } };
+};
+// ダンジョンの画面へ戻った時に呼ぶ。演奏の途中で閉じていたら1回と数え、決まりの回数を越えたら、その階は失敗(力尽きた時と同じ計算)
+const rhythmDungeonPlayResume = (run) => {
+  const p = rhythmDungeonPlayOf(run);
+  if (!p || !p.on || !run.next || run.ended) return run;
+  if (p.back < RHYTHM_DUNGEON_BACK_MAX) return { ...run, play: { floor: run.floor, back: p.back + 1, on: false } };
+  return { ...rhythmDungeonAfterFloor(run, { cleared: false, score: 0 }, 0, run.next).state, play: null, closedOut: true };
+};
+const rhythmDungeonNormalizePlay = (raw) => {
+  const p = raw && raw.play; const n = (v) => (Number.isFinite(Number(v)) ? Math.max(0, Math.floor(Number(v))) : 0);
+  if (!p || typeof p !== 'object' || !rhythmDungeonIsEndless(raw.course) || n(p.floor) !== Math.max(1, n(raw.floor))) return {};
+  return { play: { floor: n(p.floor), back: Math.min(RHYTHM_DUNGEON_BACK_MAX, n(p.back)), on: p.on === true } };
+};
 // 引き直しを使う(次の階の曲を別の曲に)
 const rhythmDungeonUseRedraw = (state) => {
   if (!state || rhythmDungeonBoonCount(state.boons, 'redraw') < 1) return state;
@@ -1240,6 +1264,8 @@ const rhythmDungeonNormalizeRun = (raw, dayKey = '') => {
     offer: Array.isArray(raw.offer) ? raw.offer.filter((b) => RHYTHM_DUNGEON_BOON_BY_ID[b]).slice(0, RHYTHM_DUNGEON_OFFER_COUNT) : [],
     ...(raw.v2 === true ? rhythmDungeonNormalizeV2(raw) : {}),
     ...rhythmDungeonNormalizeShort(raw),
+    ...rhythmDungeonNormalizePlay(raw),
+    ...(Number.isInteger(raw.useNo) && raw.useNo > 0 && raw.useNo <= 99 ? { useNo: raw.useNo } : {}),
   };
 };
 // 新しい形(12/17)の項目。階の数は保存の値をそのまま使う(区切りの前に始めた回は前の形のまま・時刻で決め直さない)
@@ -1322,6 +1348,12 @@ const rhythmDungeonNormalizeDaily = (raw, dayKey) => {
   return { day: String(dayKey || ''), counts: Object.fromEntries(RHYTHM_DUNGEON_COURSE_IDS.map((id) => [id, n(src && src[id])])) };
 };
 const rhythmDungeonLeft = (daily, courseId) => Math.max(0, rhythmDungeonCourse(courseId).perDay - ((daily && daily.counts && daily.counts[courseId]) || 0));
+// 潜りに残した「今日の何回目か」(run.useNo)と、今日の回数をそろえる。回数の方が少なければ、潜りの数に合わせる(同じなら同じ物を返す)
+const rhythmDungeonDailyWithRun = (daily, run) => {
+  const no = run && Number(run.useNo); const c = run && run.course;
+  if (!daily || !(no > 0) || !RHYTHM_DUNGEON_COURSES[c] || (run.day && run.day !== daily.day) || ((daily.counts && daily.counts[c]) || 0) >= no) return daily;
+  return { ...daily, counts: { ...daily.counts, [c]: no } };
+};
 // 今日の残りの合計。いま入れる段だけを数える(まだ開いていない段の回数は入れない・2026-12-26)。ready … { 段の id: 入れるか }
 const rhythmDungeonLeftAll = (daily, ready) => RHYTHM_DUNGEON_COURSE_IDS.reduce((n, id) => n + (ready && ready[id] ? rhythmDungeonLeft(daily, id) : 0), 0);
 const rhythmDungeonUseOne = (daily, courseId) => ({ ...daily, counts: { ...daily.counts, [courseId]: ((daily.counts && daily.counts[courseId]) || 0) + 1 } });
