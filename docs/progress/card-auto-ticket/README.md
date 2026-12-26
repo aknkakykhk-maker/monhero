@@ -44,9 +44,8 @@
 ## 5. 券を減らす処理
 
 - 今あるセッション券の減らし方: **60-app.jsx の `consumeBuddyTicket`**(モンヒロビートのマルチでマスモンを呼ぶとき)。持ち物 `mh_owned_items` の `RHYTHM_BUDDY_TICKET_ITEM_ID`(= `'session_ticket'`、33-rhythm-buddy.jsx)を1減らして保存する
-- 返すとき: **60-app.jsx の `refundBuddyTicket`**
 - MFバトルカードの画面(84 の CardBattleScreen)には今、持ち物と券の関数を渡していないので、60 から「券の枚数」と「1枚使う」を渡す形にする(同じ `consumeBuddyTicket` を通す。別の減らし方は作らない)
-- 順番: 券を1枚減らす → `extra` を1足して保存。足す保存に失敗したら `refundBuddyTicket` で1枚返す(券だけ減ってごほうびが戻らない、を作らない)
+- 保存: 券の減りと `extra` を、`consumeBuddyTicket(枚数, [一緒に書く保存])` でひとまとまりに書く。書けなければどちらも前のまま(2026-12-27)
 - ランキングへは何も送らない(ごほうびの回数は端末だけ)
 
 ## 6. 更新履歴の文案(社長の「この文で」が要る)
