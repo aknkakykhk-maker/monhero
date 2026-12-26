@@ -83,8 +83,54 @@ const beatQuestD48Eyes = Q => {
     return {x:x0,y:y0,frames};
   });
 };
+// d48の極寄りで見える腕の切り出し境界だけを補修する。
+// 元の白い上腕に分離時に1〜3pxの赤/紫の翼の色が残る列を、同じ腕の同じ行の肌画素へ戻す。
+// 袖の赤、指、顔、胴、翼、肌の輪郭・アルファは不変。明らかな離れた小片だけは透明へ戻す。
+const beatQuestD48Pixie = Q=>{
+  const r=beatQuestPixieArt(Q,0)['pixie-im']();if(!r)return null;
+  let fixed=0,removed=0;
+  for(const l of r.layers){
+    if(l.index!==1&&l.index!==2)continue;
+    const {w,h,part:d}=l,src=new Uint8ClampedArray(d);
+    const skin=i=>{const a=src[i+3];return a>=185&&src[i]/a>.79&&src[i+1]/a>.60&&src[i+2]/a>.57&&Math.abs(src[i]-src[i+1])/a<.27;};
+    for(let y=0;y<h;y++){const yy=r.oy+l.b+y;if(yy<389||yy>539)continue;
+      for(let x=0;x<w;x++){const i=(y*w+x)*4,a=src[i+3];if(a<12)continue;
+        const r0=src[i]/a,g0=src[i+1]/a,b0=src[i+2]/a,
+          fringe=yy<=508?(!skin(i)||a<240||g0<.75):(!skin(i)&&b0>r0*.76&&g0<.71);
+        if(!fringe)continue;
+        let donor=-1;
+        for(let n=1;n<=5&&donor<0;n++)for(const xx of[x-n,x+n])if(xx>=0&&xx<w&&skin((y*w+xx)*4)){donor=(y*w+xx)*4;break;}
+        if(donor>=0){for(let m=0;m<3;m++)d[i+m]=Math.round(src[donor+m]*a/src[donor+3]);fixed++;}
+      }
+    }
+    // 袖の外へ離れた数画素の翼残片だけ除く。手の指や輪郭の半透明画素は残す。
+    const mark=new Uint16Array(w*h),stack=new Uint32Array(w*h),sizes=[0];
+    for(let i=0;i<w*h;i++){if(mark[i]||d[i*4+3]<28)continue;const n=sizes.length;let z=0,count=0;
+      stack[z++]=i;mark[i]=n;
+      while(z){const q=stack[--z],x=q%w;count++;
+        for(const k of[x?q-1:-1,x<w-1?q+1:-1,q-w,q+w])if(k>=0&&k<w*h&&!mark[k]&&d[k*4+3]>=28){mark[k]=n;stack[z++]=k;}
+      }sizes[n]=count;
+    }
+    const major=sizes.indexOf(Math.max(...sizes));
+    for(let i=0;i<w*h;i++)if(d[i*4+3]&&mark[i]!==major){
+      const x=i%w,y=(i/w)|0;let near=false;
+      for(let yy=Math.max(0,y-1);yy<=Math.min(h-1,y+1);yy++)for(let xx=Math.max(0,x-1);xx<=Math.min(w-1,x+1);xx++)if(mark[yy*w+xx]===major)near=true;
+      if(!near&&(mark[i]===0||sizes[mark[i]]<20)){d.fill(0,i*4,i*4+4);removed++;}
+    }
+    // 同じ縮小面生成法を再実行。動いている間に画素の読み書きはしない。
+    for(let z=1;z<l.mip.length;z++){const prev=l.mip[z-1],curr=l.mip[z],data=curr.data;data.fill(0);
+      for(let yy=0;yy<curr.h;yy++)for(let xx=0;xx<curr.w;xx++){
+        const i=(yy*curr.w+xx)*4;for(let b=0;b<2;b++)for(let a=0;a<2;a++){
+          if(yy*2+b>=prev.h||xx*2+a>=prev.w)continue;const k=((yy*2+b)*prev.w+xx*2+a)*4;
+          for(let m=0;m<4;m++)data[i+m]+=prev.data[k+m]*.25;
+        }
+      }
+    }
+  }
+  r.d48Seam={fixed,removed};return r;
+};
 const beatQuestD48Art = Q => ({
-  ...beatQuestPixieArt(Q, 0),
+  'pixie-im':()=>beatQuestD48Pixie(Q),
   d48PixieEyes:()=>beatQuestD48Eyes(Q),
   ...beatQuestFloatArt(Q, 1, 'Ghost', ['im']),
   ...beatQuestD48Light(Q),
@@ -101,6 +147,53 @@ const beatQuestD48Art = Q => ({
     });
     return Q.make(w,h,g=>{g.drawImage(im,0,0,w,h);g.drawImage(patch,405*scale,724*scale,320*scale,226*scale);});
   },
+  // 白魔法が通る短い時間だけ使う、正本の地下室の実画素で作った白銀の照明面。
+  // 奥の階段へ光が先に届き、床は奥から手前へ広がる長い照射、柱の内面は明るく外面は影。
+  // 白を全面に掛けず、元の石の凹凸・階段・木の樽をそのまま読めるように露出差を作る。
+  d48SilverCellar:()=>{
+    const f=Q.tex('d48Cellar');if(!f)return null;
+    const n=850,k=n/f.width;
+    return Q.make(n,Math.round(f.height*k),(g,W,H)=>{
+      g.drawImage(f,0,0,W,H);const q=g.getImageData(0,0,W,H),d=q.data;
+      const cl=v=>Math.max(0,Math.min(1,v)),ss=v=>{v=cl(v);return v*v*(3-2*v);};
+      // 同じガウス式の4097点表を先に用意。画素ごとの指数計算は避ける。
+      const lut=Float32Array.from({length:4097},(_,i)=>Math.exp(-i/256)),
+        bell=(x,c,r)=>{const v=(x-c)/r,z=v*v*256;if(z>=4096)return 0;const i=z|0;return lut[i]+(lut[i+1]-lut[i])*(z-i);},
+        ux=Float32Array.from({length:W},(_,i)=>(i+.5)/W),
+        wx=Float32Array.from(ux,u=>bell(u,.50,.28)),sx=Float32Array.from(ux,u=>bell(u,.50,.112)),
+        cx=Float32Array.from(ux,u=>bell(u,.301,.024)+bell(u,.699,.024)),ax2=Float32Array.from(ux,u=>((u-.5)/.145)**2);
+      for(let y=0;y<H;y++){const v=(y+.5)/H,depth=ss((v-.56)/.44),
+          wa=.62+.38*bell(v,.43,.26),st=bell(v,.47,.17)*.42,co=bell(v,.38,.23)*.36,ay2=((v-.47)/.215)**2;
+        for(let x=0;x<W;x++){const u=ux[x],i=(y*W+x)*4,
+            wall=wx[x]*wa,arch=bell(Math.sqrt(ax2[x]+ay2),1,.19)*.26,step=sx[x]*st,column=cx[x]*co;
+          let floor=0;
+          if(depth>0){const lane=bell(u,.50+depth*.055,.082+depth*.31),
+              castL=bell(u,.27-depth*.255,.034+depth*.040),castR=bell(u,.73+depth*.25,.040+depth*.042),
+              barrel=(bell(u,.12-depth*.08,.105+depth*.025)+bell(u,.88+depth*.08,.09+depth*.026))*depth,
+              shadows=(castL+castR)*(.25+.70*depth)+barrel*.38;
+            floor=cl(.26+.88*lane-.82*shadows);}
+          const strength=cl((1-depth)*cl(.15+wall+arch+step+column)+depth*floor);
+          const lum=.2126*d[i]+.7152*d[i+1]+.0722*d[i+2],dark=.62+.20*strength;
+          // 銀白の強い反射を上げながら、暗い石の割れ目が消えないよう元の明暗を残す。
+          const z=cl(strength*.79),base=lum*dark;
+          const a=base+(255-base)*z*.84;
+          d[i]=Math.round(cl((a*.97)/255)*255);d[i+1]=Math.round(cl((a*1.012)/255)*255);
+          d[i+2]=Math.round(cl((a*1.075+7*(1-strength))/255)*255);
+        }}
+      g.putImageData(q,0,0);
+    });
+  },
+  d48SilverStairs:()=>{
+    const f=Q.tex('d48SilverCellar');if(!f)return null;const k=f.width/1254;
+    return Q.make(418,482,g=>g.drawImage(f,407*k,268*k,418*k,482*k,0,0,418,482));
+  },
+  // 術者・ゴーストの長い影は元の透明絵そのものの輪郭。足元を基点に床へ投影する。
+  ...Object.fromEntries([['d48CastPixie',0],['d48CastGhost',1]].map(([name,at])=>[name,()=>{
+    const o=Q.team[at]&&Q.team[at].art;if(!o||!o.im||!o.r)return null;
+    const sw=o.r[2],sh=o.r[3],z=Math.min(1,320/sh),w=Math.max(1,Math.round(sw*z)),h=Math.max(1,Math.round(sh*z));
+    return Q.make(w,h,g=>{g.drawImage(o.im,...o.r,0,0,w,h);g.globalCompositeOperation='source-in';
+      g.fillStyle='#101b32';g.fillRect(0,0,w,h);});
+  }])),
   // 同じ地下室の正本を3層へ。新しい部屋や物は描かない。
   // 奥の階段は元の面、床と左右の石柱は元画素から別に焼く。
   // 合わせ目は細い透明の帯でつなぎ、各層の視差は小さく保つ。
@@ -154,11 +247,11 @@ const BEAT_QUEST_SCENE_D48 = Object.freeze({
   again:[0,6880],key:[3000,4690],hits:[3820],
   stage:{
     sheets:['sc:cellar48','light', ...beatQuestPowerSheets(['V'],['beam','star','hit'])],
-    tex:['d48Cellar','d48Floor','d48NearL','d48NearR','d48Barrels','d48Stairs','pixie-im','d48PixieEyes','Ghost-im','d48ChargeStar','d48Orbit','d48RayFlow','d48HitBloom','d48HitRing','d48HitDust',...beatQuestPowerTex(['V'],['beam','star','hit']), 'gW','streak'],
+    tex:['d48Cellar','d48SilverCellar','d48SilverStairs','d48CastPixie','d48CastGhost','d48Floor','d48NearL','d48NearR','d48Barrels','d48Stairs','pixie-im','d48PixieEyes','Ghost-im','d48ChargeStar','d48Orbit','d48RayFlow','d48HitBloom','d48HitRing','d48HitDust',...beatQuestPowerTex(['V'],['beam','star','hit']), 'gW','streak'],
     team:[[],[]],foe:[],make:beatQuestD48Art,
     warm:(X,A)=>[()=>{X.d48EnemyArm=beatQuestD48EnemyArm(A.foe);} ]
   },
-  num:(t,wide)=>wide?(t<3900?[.33,.205]:t<4560?[.18,.18]:[.50,.18]):t>=3900&&t<4560?[.50,.83]:[.50,.125],
+  num:(t,wide)=>wide?(t<3900?[.33,.205]:t<5000?[.18,.18]:[.50,.15]):t>=3900&&t<4860?[.50,.83]:t>=4860&&t<5500?[.26,.105]:[.50,.125],
   se:[[730,'mb-p-hover',-8],[980,'mb-p-pop',-4],[1120,'mb-p-squeak',-4],[1310,'mb-p-tense',-8],[2600,'rise',-6],[3250,'mb-p-light-on',-3],[3470,'mb-p-swing-xl',-5],[3580,'mb-p-glint',-5],[3820,'mb-crit-boom',-3],[4050,'mb-p-thud-l',-5],[4730,'mb-p-whirl',-5],[5340,'mb-p-swing-xl',-3],[5610,'mb-p-thud-l',-2],[6030,'mb-p-boing',-6]],
   draw(K0,t){
     const K=beatQuestStageKit(K0),{g,A,X,W,H,U,wide,seg,mix,cl,out,pic,light}=K,pixieBase=beatQuestPixieKit(K),{float}=beatQuestFloatKit(K),P=beatQuestPowerKit(K);
@@ -174,10 +267,12 @@ const BEAT_QUEST_SCENE_D48 = Object.freeze({
       pixieBase(x,foot,h,o);
       let e=1,w=0;
       if(t>=1050&&t<1670)e=1+.22*swing(1050,1150,1490,1670);
-      else if(t>=1670&&t<2180)e=1-.16*during(1730,2100);
+      else if(t>=1670&&t<2180)e=1-.12*during(1730,2100);
+      if(t>=1690&&t<2050)w=swing(1690,1790,1940,2050)*.87;
       else if(t>=2180&&t<4450)e=1-.38*during(2180,2590)*(1-during(3900,4450));
-      if(t>=6080&&t<6350)w=swing(6090,6210,6280,6350);
-      if(t>=6600)w=swing(6600,6680,6750,6865);
+      if(t>=6080&&t<6280)w=swing(6090,6170,6220,6280);
+      if(t>=6280&&t<6600)e=1+.18*swing(6280,6400,6530,6600);
+      if(t>=6600)w=swing(6600,6700,6770,6865);
       const k=[e*(1-.52*w),e],eyes=X.tex('d48PixieEyes');
       if(!eyes||!(h>0)||(o.a!=null&&o.a<.999)||k.every(v=>Math.abs(v-1)<.025))return;
       const u=h/956,mid=h*(o.mid||0),lim=(v,a,b)=>Math.max(a,Math.min(b,v)),
@@ -205,7 +300,7 @@ const BEAT_QUEST_SCENE_D48 = Object.freeze({
     const field=X.tex('d48Cellar');
     // 独立したカット。手本の「開き→ため→当たり→結び」と同じメリハリを、d48 の喜劇に合わせる。
     // カメラは全員を拡大したまま切るのではなく、そのカットの役者を画面内に置き直す。
-    const backDrop=(tone,zoom=1,ox=0,oy=0,depth=.0,tilt=0)=>{
+    const backDrop=(tone,zoom=1,ox=0,oy=0,depth=.0,tilt=0,illum=0)=>{
       if(field){
         const w=field.width||field.naturalWidth,h=field.height||field.naturalHeight,k=Math.max(W/w,H/h)*zoom,
           xx=(W-w*k)*.5+ox,yy=(H-h*k)*.53+oy;
@@ -219,10 +314,18 @@ const BEAT_QUEST_SCENE_D48 = Object.freeze({
           if(left)g.drawImage(left,xx+nf,yy+nfy,left.width*k,left.height*k);
           if(right)g.drawImage(right,xx+(w-right.width)*k+nf,yy+nfy,right.width*k,right.height*k);
         }
+        if(illum>0){const silver=X.tex('d48SilverCellar');if(silver){g.save();g.globalAlpha=illum;g.drawImage(silver,xx,yy,w*k,h*k);g.restore();}}
         g.restore();
       }else K.fill('#170d25');
+      g.save();g.globalAlpha*=1-.88*illum;
       const q=g.createLinearGradient(0,0,W,H);q.addColorStop(0,tone[0]);q.addColorStop(.43,tone[1]);q.addColorStop(1,tone[2]);g.fillStyle=q;g.fillRect(-40,-40,W+80,H+80);
-      const v=g.createRadialGradient(W*.5,H*.53,U*.13,W*.5,H*.53,Math.max(W,H)*.64);v.addColorStop(0,'#08031800');v.addColorStop(1,'#070313cf');g.fillStyle=v;g.fillRect(-40,-40,W+80,H+80);
+      const v=g.createRadialGradient(W*.5,H*.53,U*.13,W*.5,H*.53,Math.max(W,H)*.64);v.addColorStop(0,'#08031800');v.addColorStop(1,'#070313cf');g.fillStyle=v;g.fillRect(-40,-40,W+80,H+80);g.restore();
+    };
+    // 床だけの投影。輪郭の実画素を光の反対に倒し、遠くなるほど影は薄くなる。
+    const cast=(key,x,y,h,dx,dy,a=.30)=>{
+      const im=X.tex(key);if(!im||a<=0)return;const w=h*im.width/im.height;
+      g.save();g.globalAlpha*=a;g.translate(x,y);g.transform(1,0,-dx/h,-dy/h,0,0);
+      g.drawImage(im,-w*.5,-h,w,h);g.restore();
     };
     const streaks=(x,y,intensity,spell=true)=>{
       if(intensity<=.01)return;
@@ -238,6 +341,19 @@ const BEAT_QUEST_SCENE_D48 = Object.freeze({
       g.translate(x,y+s*2.2*v);g.scale(s/16,s/16);g.fillStyle='#d8f4ff';
       g.strokeStyle='#3f86b8';g.lineWidth=2;g.beginPath();g.moveTo(0,-11);
       g.quadraticCurveTo(8,1,0,6);g.quadraticCurveTo(-8,1,0,-11);g.fill();g.stroke();g.restore();};
+    // 縦の極寄りはd01/d02/d08の映画式に、顔と手の別カメラを上下へ分ける。
+    // 同じ一人の二つの視点(上は顔、下は実手)。どちらにも腰・腿を描かない。
+    const closeBand=(fn,top=true,left=.535,right=.575)=>{
+      if(wide){fn();return;}
+      const yl=H*left,yr=H*right;
+      g.save();g.beginPath();
+      if(top){g.moveTo(0,0);g.lineTo(W,0);g.lineTo(W,yr);g.lineTo(0,yl);}
+      else{g.moveTo(0,yl);g.lineTo(W,yr);g.lineTo(W,H);g.lineTo(0,H);}
+      g.closePath();g.clip();fn();g.restore();
+    };
+    const closeSeam=(left=.535,right=.575)=>{if(wide)return;g.save();
+      g.strokeStyle='#100d22';g.lineWidth=U*.025;g.beginPath();g.moveTo(0,H*left);g.lineTo(W,H*right);g.stroke();
+      g.strokeStyle='#8a859b80';g.lineWidth=U*.003;g.stroke();g.restore();};
     // ゴーストは地下室の樽の後ろからひょいと顔を出す。実画素の樽を手前に一度だけ置く。
     if(t>=430&&t<790){
       const p=out(seg(t,430,790)),h=wide?H*.77:H*.57,x=wide?W*.53:W*.52,
@@ -252,82 +368,103 @@ const BEAT_QUEST_SCENE_D48 = Object.freeze({
         g.drawImage(barrels,bx,by,w,bh);}
       return;
     }
-    // 顔と帽子の近景で「いたよ」と驚かす。極寄りは顔を見切らず、体の続きだけが画面外。
+    // 顔と帽子の近景で「いたよ」と驚かす。縦は帽子・尾まで画面内、上の技名と離す。
     if(t>=790&&t<1050){
-      const p=out(seg(t,790,1050)),h=wide?H*(.86+.06*p):H*(.68+.08*p),
-        x=wide?W*.73:W*.52,y=wide?H*1.13:H*.87;
+      const p=out(seg(t,790,1050)),h=wide?H*(.86+.06*p):H*(.56+.025*p),
+        x=wide?W*.73:W*.48,y=wide?H*1.13:H*.81;
       backDrop(['#1b0a39db','#40255d94','#0c0818cf'],1.85+p*.15,-W*.07,0,1,-.03);
       float('Ghost',x,y-h*.025*Math.sin(p*Math.PI),h,{skin:'im',rot:.035*Math.sin(t/105),tail:.15*Math.sin(t/115),nod:-.04*Math.sin(p*Math.PI),
         hatQ:.04*Math.sin(p*Math.PI),L:[247,571,-.13],R:[818,mix(510,431,p),.15]});
       return;
     }
-    // ピクシーの全身が後ろへ倒れるほどの反応。一度だけ寄り、髪・顔は描き換えない。
-    if(t>=1050&&t<1380){
-      const p=seg(t,1050,1720),snap=swing(1050,1170,1380,1700),k=.28+.72*snap,
-        clear=ease(seg(t,1380,1580)),h=wide?H*mix(.72,.87,clear):H*.54,
-        x=wide?W*.50:W*(.585+.05*snap),y=wide?H*.95:H*.84;
-      backDrop(['#261041d0','#52318a60','#100720b0'],1.55+p*.15,W*.05*p,0,1,-.055*k);
-      streaks(W*.49,H*.4,.42*snap,false);
-      K.shadow(x,h*.17,.37,y);
-      // とっさに肘を上げて胸をかばい、両膝を内へ折る・翼をたたむ防御姿勢。
-      // 全体の傾きだけでなく、肩/肘、股/膝、翼根、尾を個別に動かす。
-      pixie(x-h*.09*k,y-h*.030*k,h,{L:[.37+.56*k,-.41-.42*k],R:[.42+.50*k,-.39-.46*k],
-        ll:[.13+.05*k,-.20*k],lr:[.15+.035*k,-.22*k],wing:-.26*k,wingR:-.20*k,tail:.19*k,
-        tilt:-.09*k,rot:-.28*k,mid:.18,sy:1-.04*k});
+    // 目前にゴーストが急に飛び出す→ピクシーは肩をすくめ、足を引き、翼を閉じて一歩後退。
+    // 後半は手前へ回ったゴーストの後ろをピクシーが覗く。二体は同じ場所で本当に重なる。
+    if(t>=1050&&t<1600){
+      const pop=out(seg(t,1050,1135)),back=out(seg(t,1050,1300)),hide=ease(seg(t,1210,1500)),
+        snap=swing(1050,1115,1330,1500),ph=wide?H*.73:H*.405,gh=wide?H*.70:H*.31,
+        x=wide?mix(W*.48,W*.327,back):mix(W*.47,W*.345,back),
+        y=wide?H*.94-ph*.018*back+ph*.026*hide:H*.86+ph*.06*hide,
+        gx=wide?mix(W*.68,W*.365,hide):mix(W*.68,W*.43,hide),
+        gy=(wide?mix(H*.98,H*.91,hide):mix(H*.72,H*.84,hide))-gh*(wide?.055:.12)*Math.sin(Math.PI*pop);
+      backDrop(['#261041ad','#52318a52','#1007209f'],1.39+.08*back,
+        wide?W*.05*back:W*.015*back,0,1,-.035*snap);
+      streaks(gx,gy-gh*.65,.48*snap,false);K.shadow(x,ph*.17,.42,y+ph*.03);
+      let m;
+      pixie(x,y,ph,{L:[mix(.05,-.95,back),mix(-.05,-.85,back)],R:[mix(.05,-.93,back),mix(-.05,-.83,back)],
+        ll:[mix(.03,-.18,back),.23*back],lr:[.19*back,-.23*back],
+        wing:-.33*back,wingR:-.33*back,tail:.24*back,
+        tilt:-.14*hide-.07*snap,nod:6*back,rot:-.32*snap-.43*hide,mid:.43,sy:1-.095*back-.08*hide,mark:v=>{m=v;}});
+      if(m&&back>.22)sweat(m.face[0]-ph*.15,m.face[1]-ph*.04,U*.037,seg(t,1140,1590));
+      // ゴーストは目の前へひょいと飛び、手をぱっと上げる。そのあとピクシーを庇う位置へ。
+      K.shadow(gx,gh*.23,.32,wide?H*.94:gy+gh*.14);
+      float('Ghost',gx,gy,gh,{skin:'im',rot:.05-.17*snap+.065*hide,tail:.18*snap+.11*Math.sin(t/113),
+        nod:-.075*snap+.035*hide,hatQ:.11*snap-.035*hide,
+        L:[mix(281,234,pop)+35*hide,mix(727,493,pop)+120*hide,-.17],
+        R:[mix(746,824,pop)-15*hide,mix(722,428,pop)+115*hide,.18]});
       return;
     }
-    // のけぞりの勢いを持ったまま顔へ寄る。元の顔、耳、首と肩を保ち、驚き→踏ん張りを読ませる。
-    if(t>=1380&&t<2180){
-      const p=ease(seg(t,1380,2180)),snap=1-out(seg(t,1380,1495)),
-        h=(wide?H*1.91:W*3.15)*(1+.10*snap-.05*p),
-        x=W*(wide?.51:.53)+U*.018*(1-p), faceY=H*(wide?.60:.43),y=faceY+h*.824,rot=-.17*(1-p);
-      backDrop(['#140827ed','#492365af','#150c2ad2'],2.25+.20*snap,-W*.07*p,H*.035*p,1,-.045*(1-p));
-      streaks(W*.50,H*.48,.42*(1-p),false);
-      // 顔を中心に傾けるため、足の原点で回転させない。頭・顔自体を書き換えない。
-      g.save();g.translate(x,faceY);g.rotate(rot);g.translate(-x,-faceY);
-      let m;pixie(x,y,h,{L:[.86*(1-p),-.77*(1-p)],R:[.88*(1-p),-.82*(1-p)],
-        tilt:-.115*(1-p),nod:-4*(1-p)+2*Math.sin(p*Math.PI),wing:-.11*(1-p),wingR:.08,tail:.08*Math.sin(t/90),mark:v=>{m=v;}});
-      if(m&&t<1940)sweat(m.face[0]+h*.135,m.face[1]-h*.035,U*.050,seg(t,1380,1940));
-      g.restore();
-      return;
+    // ゴーストの肩の後ろから顔を出し、怖いまま「平気」の仕草をして横へ出る。
+    // 顔・手・胸上の近景に限定。腰から下はカメラ外。
+    if(t>=1600&&t<2180){
+      const p=ease(seg(t,1600,1880)),h=wide?H*2.11:W*2.12,
+        x=wide?mix(W*.34,W*.35,p):W*.50,
+        faceY=wide?H*.48:H*.29,y=faceY+h*.824,rot=wide?mix(-.10,.03,p):mix(-.065,.015,p),
+        gh=wide?H*.98:H*.40,gx=wide?mix(W*.67,W*.75,p):W*.53,
+        gy=wide?H*1.06:H*.985;
+      backDrop(['#211335b9','#57416a66','#100a20b8'],1.93+.10*p,wide?W*.035:W*.02,H*.03,1,-.02*(1-p));
+      let m;
+      closeBand(()=>{pixie(x,y,h,{
+        // 縦上段は胸の前で両手を組み直す。顔と両手が斜めの境界より上に収まる。
+        // 横はV7bの両手を開く姿勢を保持。
+        L:wide?[mix(-.56,.54,p),mix(-.82,.50,p)]:[mix(-.92,-.99,p),mix(-.82,-.85,p)],
+        R:wide?[mix(-.44,.62,p),mix(-.80,.70,p)]:[mix(-.91,-.99,p),mix(-.80,-.85,p)],
+        tilt:mix(-.11,.095,p),nod:mix(4,-5,p),wing:mix(-.22,.06,p),wingR:mix(-.20,.08,p),
+        tail:.10*Math.sin(t/115),rot,mid:.82,mark:v=>{m=v;}});
+        if(m&&p<.82)sweat(m.face[0]-h*.13,m.face[1]-h*.025,U*.042,seg(t,1600,2110));},true);
+      // ゴーストの顔と両手を別視点で大きく。前へ出たピクシーを見て誘う腕の動き。
+      closeBand(()=>{float('Ghost',gx,gy,gh,{skin:'im',rot:.05+.05*Math.sin(t/120),tail:.10*Math.sin(t/105),hatQ:.03*Math.sin(t/85),
+        L:[mix(252,278,p),mix(577,626,p),-.12],R:[mix(802,837,p),mix(505,562,p),.06]});},false);
+      closeSeam();return;
     }
     // 溜めは部屋をしっかり暗くし、両手に旋る手描きの光が集まる。
     // 最後は顔・肩・両手を同じ近景で見せる。口や髪から光を出さない。
     if(t>=2180&&t<3250){
       const p=ease(seg(t,2180,3160)),tight=t>=2630,last=ease(seg(t,2630,3250)),
-        h=tight?(wide?H*1.61:W*1.94):(wide?H*.91:H*.56),
-        x=tight?(wide?W*.37:W*.165):wide?W*.44:W*.40,
-        y=tight?(wide?H*.325+h*.824:H*.40+h*.824):(wide?H*.94:H*.82),
-        rot=tight?.045:.095*p;
+        h=wide?(tight?H*2.15:H*1.99):H*1.40,
+        x=wide?(tight?W*.31:W*.37):-W*.385,
+        y=H*(wide?.44:.45)+h*.824,rot=tight?.025:.055*p,
+        b=wide?mix(.96,1,p):mix(.955,1,p),
+        pose={L:[mix(.04,-.98,b),mix(-.05,-.82,b)],R:[mix(.04,wide?.58:.15,b),mix(-.05,wide?.53:.85,b)],
+          ll:[.11+.06*p,-.04-.10*p],lr:[.12+.06*p,-.10*p],wing:-.18+.36*p,wingR:-.12+.34*p,
+          tail:.17*Math.sin(t/130)*p,tilt:-.035*(1-p),rot,mid:.82};
       backDrop(['#0a081be8','#1c2148d7','#080619ea'],tight?2.40:1.62,
         wide?W*.12*p:-W*.045,H*.015*p,1,tight?.022:0);
-      // 溜まってゆく明るさは手の付近だけ。暗い部屋との落差を残す。
-      const ccx=W*(wide?.64:.74),ccy=H*(tight?.65:.54),chargeLight=g.createRadialGradient(ccx,ccy,0,ccx,ccy,U*.69);
-      chargeLight.addColorStop(0,'#e3e8ff55');chargeLight.addColorStop(.30,'#aab8e530');chargeLight.addColorStop(1,'#8997cd00');
-      g.save();g.globalCompositeOperation='screen';g.globalAlpha=p;g.fillStyle=chargeLight;g.fillRect(0,0,W,H);g.restore();
+      const ccx=W*(wide?.64:.64),ccy=H*(wide?.62:.76),q=g.createRadialGradient(ccx,ccy,0,ccx,ccy,U*.82);
+      q.addColorStop(0,'#e3e8ff62');q.addColorStop(.30,'#aab8e535');q.addColorStop(1,'#8997cd00');
+      g.save();g.globalCompositeOperation='screen';g.globalAlpha=p;g.fillStyle=q;g.fillRect(0,0,W,H);g.restore();
       streaks(ccx,ccy,.27+.40*p,true);
-      if(!tight)K.shadow(x,h*.17,.35,y);
-      let m;const b=tight?mix(.72,1,last):p;
-      pixie(x+h*.02*p,y-h*.007*Math.sin(t/70)*p,h,{L:[mix(.04,-.98,b),mix(-.05,-.82,b)],R:[mix(.04,.58,b),mix(-.05,.53,b)],
-        ll:[.11+.06*p,-.04-.10*p],lr:[.12+.06*p,-.10*p],wing:-.18+.36*p,wingR:-.12+.34*p,tail:.17*Math.sin(t/130)*p,tilt:-.035*(1-p),rot,mid:.14,mark:v=>{m=v;}});
-      if(m&&p>.06){
-        const l=m.handL,r=m.handR,v=[(l[0]+r[0])*.5,(l[1]+r[1])*.5],
-          u=[Math.max(l[0],r[0])+h*(wide?.060:.026),v[1]],sz=U*(wide?.91:.64)*(.35+.65*p);
-        // 既存の描き込んだ光の輪と星。手の前に厚い光を集め、白い芯と銀白のリボンを旋らせる。
-        for(const [i,hand] of[l,r].entries()){
-          const dx=u[0]-hand[0],dy=u[1]-hand[1],len=Math.hypot(dx,dy),ang=Math.atan2(dy,dx);
-          if(len>3)pic('pwBeamV'+((Math.floor(t/50)+i)%4),(hand[0]+u[0])*.5,(hand[1]+u[1])*.5,sz*.27,len,{rot:ang-Math.PI*.5,a:.66*p});
-          light('gW',...hand,sz*.10,.45*p);
-          pic('d48ChargeStar',...hand,sz*.20,0,{a:.63*p,rot:t/240+i});
+      // 同じ高さと姿勢の頭と手を別カメラへ。可動体の合成はキャッシュされた同じ絵を再利用。
+      if(!wide)closeBand(()=>{pixie(W*.50,H*.285+h*.824,h,pose);},true);
+      let m;
+      closeBand(()=>{
+        pixie(x+h*.02*p,y-h*.007*Math.sin(t/70)*p,h,{...pose,mark:v=>{m=v;}});
+        if(m&&p>.06){
+          const l=m.handL,r=m.handR,v=[(l[0]+r[0])*.5,(l[1]+r[1])*.5],
+            u=[wide?Math.max(l[0],r[0])+h*.045:Math.min(W*.74,Math.max(l[0],r[0])+h*.015),v[1]],sz=U*(wide?.83:.63)*(.35+.65*p);
+          for(const [i,hand] of[l,r].entries()){
+            const dx=u[0]-hand[0],dy=u[1]-hand[1],len=Math.hypot(dx,dy),ang=Math.atan2(dy,dx);
+            if(len>3)pic('pwBeamV'+((Math.floor(t/50)+i)%4),(hand[0]+u[0])*.5,(hand[1]+u[1])*.5,sz*.25,len,{rot:ang-Math.PI*.5,a:.66*p});
+            light('gW',...hand,sz*.10,.45*p);pic('d48ChargeStar',...hand,sz*.19,0,{a:.77*p,rot:t/240+i});
+          }
+          light('gW',...u,sz*.24,.72*p);
+          pic('d48Orbit',...u,sz*1.24,sz*.88,{a:.89*p,rot:-t/175});
+          pic('d48HitDust',...u,sz*1.12,0,{a:.36*p,rot:t/345});
+          if(p>.60)pic('d48Orbit',...u,sz*.94,sz*.66,{a:.55*p,rot:t/145});
+          pic('d48ChargeStar',...u,sz*.66,0,{a:.91*p,rot:t/240});
+          if(t>=3100)pic('d48HitBloom',...u,sz*.42*(.8+.22*Math.sin(t/34)),0,{a:.60*p,rot:.22});
         }
-        light('gW',...u,sz*.26,.78*p);
-        pic('d48Orbit',...u,sz*1.30,sz*.93,{a:.91*p,rot:-t/175});
-        pic('d48HitDust',...u,sz*1.17,0,{a:.38*p,rot:t/345});
-        if(p>.60)pic('d48Orbit',...u,sz*1.05,sz*.72,{a:.55*p,rot:t/145});
-        pic('d48ChargeStar',...u,sz*.76,0,{a:.93*p,rot:t/240});
-        if(t>=3100)pic('d48HitBloom',...u,sz*.45*(.8+.22*Math.sin(t/34)),0,{a:.60*p,rot:.22});
-      }
-      return;
+      },false);
+      closeSeam();return;
     }
     // 放った白光そのものを一瞬だけ追う。奥の石柱・床が逆向きへ流れ、太い光が画面を横断する。
     // 次の引きの絵でゴーストの腹を通る位置が読める。ここは未命中。
@@ -337,10 +474,11 @@ const BEAT_QUEST_SCENE_D48 = Object.freeze({
         dx=b[0]-a[0],dy=b[1]-a[1],n=Math.hypot(dx,dy),ang=Math.atan2(dy,dx),w=U*(wide?.91:.64);
       // 奥の階段の暗い開口部の元絵を斜めに大きく追う専用の画角。
       // 色だけ変えた全景でなく、物の位置と見えている場所が切り替わる。
-      const stairs=X.tex('d48Stairs');if(stairs){const k=Math.max(W/stairs.width,H/stairs.height)*1.43;
+      const stairs=X.tex('d48SilverStairs');if(stairs){const k=Math.max(W/stairs.width,H/stairs.height)*1.43;
         g.drawImage(stairs,(W-stairs.width*k)*.5-W*.12*p,(H-stairs.height*k)*.65+H*.065*p,stairs.width*k,stairs.height*k);
-        K.fill('#121a31',.50);}
-      else backDrop(['#10132bcf','#49537472','#0c132bdf'],1.50,-W*.24*p,wide?0:H*.20*p,1.30,wide?-.02:.035);
+        // 白銀になった奥へ光が走る。階段の石目を残す。
+      }
+      else backDrop(['#10132bcf','#49537472','#0c132bdf'],1.50,-W*.24*p,wide?0:H*.20*p,1.30,wide?-.02:.035,1);
       light('gW',...b,U*.55,.42);
       pic('d48RayFlow',(a[0]+b[0])*.5,(a[1]+b[1])*.5,w,n,{rot:ang+Math.PI*.5,a:.96});
       pic('pwBeamV'+(Math.floor(t/40)%4),(a[0]+b[0])*.5,(a[1]+b[1])*.5,w*.52,n,{rot:ang-Math.PI*.5,a:.85});
@@ -349,58 +487,100 @@ const BEAT_QUEST_SCENE_D48 = Object.freeze({
     }
     // 手から来た白い光がゴーストの腹を通り抜ける、二人の関係を見せる大写し。
     // 単なる交互の顔カットにしない。画面の右/上への抜けを次の敵の画へつなぐ。
-    if(t>=3540&&t<3730){
-      const p=seg(t,3540,3730),ph=wide?H*.84:W*.86,gh=wide?H*.86:W*.75,
-        x=wide?W*.22:W*.32,y=wide?H*.94:H*.92,target=wide?[W*1.10,H*.51]:[W*.80,H*.255];
-      backDrop(['#1b244684','#4d648b4f','#0b172fae'],1.53,wide?-W*.08*p:-W*.015*p,0,1.1,wide?.012:0);
-      let m;K.shadow(x,ph*.175,.42,y);
+    if(t>=3520&&t<3770){
+      const p=seg(t,3520,3770),amp=ease(seg(t,3550,3720)),ph=wide?H*.82:W*.83,gh=wide?H*.66:W*.68,
+        x=wide?W*.22:W*.32,y=wide?H*.94:H*.92,target=wide?[W*1.10,H*.59]:[W*.775,H*.255];
+      backDrop(['#1b244684','#4d648b4f','#0b172fae'],1.53,wide?-W*.08*p:-W*.015*p,0,1.1,wide?.012:0,1);
+      let m;cast('d48CastPixie',x,y,ph,wide?-U*.57:-U*.25,U*.20,.38);K.shadow(x,ph*.175,.42,y);
       // 腕を前へ振り切って足を踏ん張る、放った時の姿勢。顔は公式正本のまま。
-      pixie(x,y,ph,{L:[-.97,-.82],R:[.58,.53],ll:[.18,-.13],lr:[.17,-.10],
-        wing:.13,wingR:.16,tail:.16+.04*Math.sin(t/90),tilt:-.025,rot:.11,mid:.14,mark:v=>{m=v;}});
+      pixie(x+ph*.05*amp,y-ph*.015*amp,ph,{L:[-.97,-.82],R:[.58,.53],ll:[mix(.03,.19,amp),-.23],lr:[-.10,.13],
+        wing:.13+.10*amp,wingR:.16+.10*amp,tail:.16+.04*Math.sin(t/90),tilt:-.025,rot:.11+.06*amp,mid:.28,mark:v=>{m=v;}});
       if(m){const l=m.handL,r=m.handR,origin=[Math.max(l[0],r[0])+ph*.045,(l[1]+r[1])*.5],
         dx=target[0]-origin[0],dy=target[1]-origin[1],len=Math.hypot(dx,dy),ang=Math.atan2(dy,dx),
-        u=wide?.49:.36,through=[origin[0]+dx*u,origin[1]+dy*u],rot=wide?.035:-.77,
+        u=wide?mix(.45,.49,amp):mix(.34,.36,amp),through=[origin[0]+dx*u,origin[1]+dy*u],rot=wide?.02+.075*Math.sin(amp*Math.PI):-.77,
         gx=through[0]+(wide?0:gh*.20),gy=through[1]+gh*(wide?.25:.21),bw=U*(wide?.62:.33);
-        const ray=(h,a)=>{pic('d48RayFlow',(origin[0]+target[0])*.5,(origin[1]+target[1])*.5,h,len,{rot:ang+Math.PI*.5,a});
-          pic('pwBeamV'+Math.floor(t/42)%4,(origin[0]+target[0])*.5,(origin[1]+target[1])*.5,h*.48,len,{rot:ang-Math.PI*.5,a:a*.83});};
+        const ray=(aa,bb,h,a)=>{const ddx=bb[0]-aa[0],ddy=bb[1]-aa[1],nn=Math.hypot(ddx,ddy),q=Math.atan2(ddy,ddx);
+          pic('d48RayFlow',(aa[0]+bb[0])*.5,(aa[1]+bb[1])*.5,h,nn,{rot:q+Math.PI*.5,a});
+          pic('pwBeamV'+Math.floor(t/42)%4,(aa[0]+bb[0])*.5,(aa[1]+bb[1])*.5,h*.48,nn,{rot:q-Math.PI*.5,a:a*.83});};
         for(const hand of[l,r]){const ax=origin[0]-hand[0],ay=origin[1]-hand[1],n=Math.hypot(ax,ay);
           pic('pwBeamV'+Math.floor(t/44)%4,(hand[0]+origin[0])*.5,(hand[1]+origin[1])*.5,U*.14,n,{rot:Math.atan2(ay,ax)-Math.PI*.5,a:.95});
           pic('d48ChargeStar',...hand,U*.10,0,{a:.77,rot:t/180});}
-        ray(bw,.94);
+        // 腹へ入る光と出る光を一本の軸で連続させる。ゴーストが両手を開くほど出口側だけ大きい。
+        const before=[through[0]-dx*.05,through[1]-dy*.05],after=[through[0]+dx*.05,through[1]+dy*.05],
+          outW=bw*mix(.62,1.24,amp);
+        ray(origin,after,bw*.56,.98);ray(before,target,outW,.96);
+        cast('d48CastGhost',gx,wide?H*.91:gy+gh*.12,gh,wide?U*.60:U*.26,U*.19,.30);
         K.shadow(gx,gh*.20,.29,wide?H*.93:gy+gh*.12);
-        float('Ghost',gx,gy,gh,{skin:'im',rot,tail:.15*Math.sin(t/100),
-          L:[271,mix(610,555,p),-.12],R:[807,mix(492,450,p),.13]});
-        // 透過する腹の小面積にだけ淡い本物の光を重ねる。顔・帽子へ線を描かない。
-        g.save();g.beginPath();g.ellipse(through[0],through[1],gh*.16,gh*.16,rot,0,Math.PI*2);g.clip();
-        ray(bw*.33,.66);pic('d48Orbit',...through,gh*.36,gh*.27,{a:.52,rot:.4,op:'screen'});g.restore();
+        float('Ghost',gx,gy,gh,{skin:'im',rot,tail:.14*Math.sin(t/85)+.10*amp,nod:-.07*Math.sin(amp*Math.PI),
+          hatQ:.09*Math.sin(amp*Math.PI),L:[mix(334,223,amp),mix(685,568,amp),-.20],
+          R:[mix(704,825,amp),mix(775,570,amp),.18]});
+        // 腹の内側の輪→外へ広がる光。顔・帽子は隠さず、同じひとつの光が抜けるだけ。
+        g.save();g.beginPath();g.ellipse(through[0],through[1],gh*.18,gh*.17,rot,0,Math.PI*2);g.clip();
+        ray(before,after,bw*.38,.75);pic('d48Orbit',...through,gh*.38,gh*.29,{a:.64,rot:.4,op:'screen'});g.restore();
+        pic('d48Orbit',...after,gh*(.32+.34*amp),gh*.30,{a:.57*amp,rot:ang+Math.PI*.5,op:'screen'});
       }
       return;
     }
     // 一度当たって止めたあと、敵だけへ切る。胸から押し戻され、飛び、後ろの石床へ退く。
     if(t>=3900&&t<4560){
-      const ms=t-3820,post=Math.max(0,ms-80),p=ease(seg(post,0,570)),air=Math.sin(Math.PI*p),
+      const ms=t-3820,post=Math.max(0,ms-80),p=Math.pow(seg(post,0,610),1.12),air=Math.sin(Math.PI*p),
         kick=1-seg(post,0,210),land=Math.sin(Math.PI*seg(post,475,650)),
-        h=(wide?H*.84:W*.87)*(1-.17*p),
-        x=wide?mix(W*.59,W*.79,p):mix(W*.43,W*.58,p),
-        y=wide?H*.95-h*.19*air+h*.03*land:mix(H*.77,H*.49,p)-h*.16*air+h*.022*land,
+        h=(wide?H*.84:W*.87)*(1-.16*p),
+        x=wide?mix(W*.59,W*1.21,p):mix(W*.43,W*.69,p),
+        y=wide?mix(H*.95,H*.59,p)-h*.21*air:mix(H*.77,-H*.11,p)-h*.21*air,
         ix=x-h*.035,iy=y-h*.57;
       // 奥の石を同じ座標に置き、敵だけの移動距離と反動が分かるようにする。
-      backDrop(['#202746db','#59679094','#11182ddb'],1.70,wide?-W*.08:-W*.03,0,.70,0);
+      backDrop(['#202746db','#59679094','#11182ddb'],1.70,wide?-W*.08:-W*.03,0,.70,0,1-.64*p);
       streaks(ix,iy,.76*kick,true);
-      K.shadow(x,h*.34,.46*(1-.55*air),wide?H*.95:mix(H*.77,H*.49,p));
-      if(A.foe&&gone>0)K.mon(A.foe,x,y,h,{rot:.32*kick+.31*air-.09*land,sy:1-.045*kick-.025*land,a:gone,flip:false});
+      K.shadow(x,h*.34,.46*(1-.55*air)*(1-seg(post,350,570)),wide?H*.95:mix(H*.77,H*.49,p));
+      if(A.foe&&gone>0)K.mon(A.foe,x,y,h,{rot:.32*kick+.54*air+.41*p,sy:1-.045*kick-.025*land,a:gone,flip:false});
       // ひとつの胸の衝撃が、白の絵から散る絵へ移る。白い光には赤炎・雷色を入れない。
       const z=U*(wide?1.35:1.03),a=1-seg(post,0,420);
       pic('d48HitBloom',ix,iy,z*(.79+.45*out(p)),0,{a:a*.96,rot:.19});
       pic('d48HitRing',ix,iy,z*(.65+.98*out(p)),0,{a:a*.65,rot:.28});
       pic('d48HitDust',ix,iy,z*(.9+.40*p),0,{a:(1-seg(post,120,570))*.66,rot:.25});
       P.sparks(ix,iy,post,h*.87,{c:'V',s:21,n:A.lite?9:18,dur:690});
-      if(post>=480&&!A.kill)P.ground(x,wide?H*.95:mix(H*.77,H*.49,p),post-480,{r:wide?.60:.50,crack:null});
+      // 敵は勢いを残して画面外へ。別の当たりや着地の追加ダメージはない。
       if(post<230)K.shake((1-post/230)*U*.049);
       return;
     }
+    // 画面外へ飛んだ敵が、混乱したまま間違った方へよろけながら戻る。
+    // ここは新しいヒットではなく、一度だけの着弾の余韻と空振りの助走。
+    if(t>=4560&&t<4860&&!A.kill){
+      const p=out(seg(t,4560,4860)),h=wide?H*.89:W*.90,
+        x=wide?mix(W*1.17,W*.70,p):mix(W*.80,W*.62,p),
+        y=wide?mix(H*.61,H*.95,p):mix(-H*.04,H*.67,p),rot=mix(.57,-.30,p);
+      backDrop(['#2c27346e','#634d393d','#14102094'],1.46,wide?-W*.07:W*.025,0,1.05,.025*(1-p),.35*(1-p));
+      K.shadow(x,h*.32,.27*p,wide?H*.95:H*.67);streaks(x,y-h*.5,.65*(1-p),false);
+      if(A.foe)K.mon(A.foe,x,y,h,{rot,sy:1-.08*Math.sin(Math.PI*p)});
+      return;
+    }
+    // よろけて突っ込む敵の拳と、ゴーストが先に横へ飛んでピクシーを誘導する回避。
+    // 三体の整列でなく、敵と二人の間に見える空間をつくる。
+    if(t>=4860&&t<5500&&!A.kill){
+      const p=seg(t,4860,5500),jump=out(seg(t,4880,5240)),punch=out(seg(t,5060,5470)),
+        ph=wide?H*.78:H*.41,gh=wide?H*.64:H*.28,eh=wide?H*.82:W*.73,
+        px=wide?mix(W*.44,W*.20,jump):mix(W*.48,W*.348,jump),py=(wide?H*.95:H*.91)-ph*.10*Math.sin(jump*Math.PI),
+        gx=wide?mix(W*.49,W*.16,jump):mix(W*.58,W*.36,jump),gy=(wide?H*.66:H*.61)-gh*.12*Math.sin(jump*Math.PI),
+        ex=wide?mix(W*.78,W*.665,punch):mix(W*.70,W*.62,punch),ey=wide?H*.95:H*.54;
+      backDrop(['#30233086','#795b4752','#1c1226b8'],1.25,-W*.07*p,0,1.0,-.025*punch);
+      K.shadow(px,ph*.17,.35,wide?H*.95:H*.91);K.shadow(ex,eh*.31,.36,ey);
+      const E=X.d48EnemyArm,br=.14-.24*punch;
+      if(A.foe){
+        if(E){const z=eh/911,q=punch*1.37;g.save();g.translate(ex,ey);g.rotate(br);g.scale(z,z);g.translate(-533,-962);
+          g.save();g.translate(270,493);g.rotate(q);g.translate(-270,-493);g.drawImage(E.arm,0,0,1066,1066);g.restore();g.drawImage(E.base,0,0,1066,1066);
+          g.save();g.translate(270,493);g.rotate(q*.43);g.translate(-270,-493);g.drawImage(E.joint,0,0,1066,1066);g.restore();g.restore();}
+        else K.mon(A.foe,ex,ey,eh,{rot:br,sy:1-.05*punch});
+      }
+      float('Ghost',gx,gy,gh,{skin:'im',rot:-.27*jump,tail:.25*jump,hatQ:-.10*jump,
+        L:[mix(281,213,jump),mix(727,533,jump),-.22],R:[mix(746,803,jump),mix(722,677,jump),.15]});
+      pixie(px,py,ph,{L:[-.44*jump,-.80*jump],R:[.80*jump,.28*jump],
+        ll:[-.13*jump,.21*jump],lr:[.18*jump,-.23*jump],wing:-.27*jump,wingR:-.18*jump,tail:.25*jump,
+        tilt:-.07*jump,rot:-.34*jump,mid:.42});
+      return;
+    }
     // 空振りの拳を床の高さで独立に見せる。直前の引きの絵で二人は退避済み。
-    if(t>=5500&&t<6060&&!A.kill){
+    if(t>=5500&&t<5840&&!A.kill){
       const ms=t-5500,drop=ease(seg(t,5500,5610)),rest=swing(5610,5670,5740,6010),
         h=wide?H*1.18:W*1.18,x=wide?W*.67:W*.89,fy=H*(wide?.80:.79),
         z=h/911,q=mix(.88,.04,drop)+.09*rest,bodyRot=mix(-.05,-.58,drop)+.055*rest,
@@ -434,50 +614,63 @@ const BEAT_QUEST_SCENE_D48 = Object.freeze({
       }
       return;
     }
-    // 強がって胸を張った直後、足元にだけ切り込む。震える両膝と足を実際に交互に動かし、
-    // 直後の二人に戻って、ゴーストが口元を押さえる動きの落ちを見せる。
-    if(t>=6350&&t<6600){
-      const p=seg(t,6350,6600),j=Math.sin((t-6350)*Math.PI*2/123),
-        h=wide?H*1.60:H*1.60,x=W*.50,y=H*(wide?.90:.88);
-      const stone=X.tex('d48Floor');if(stone){const k=Math.max(W/stone.width,H/stone.height)*1.14;
-        g.drawImage(stone,0,stone.height*.14,stone.width,stone.height*.86,(W-stone.width*k)*.5+U*.015*Math.sin(p*Math.PI),(H-stone.height*k)*.32,stone.width*k,stone.height*k);
-        K.fill('#261830',.30);}
-      else backDrop(['#2e203a76','#7e543a55','#170d2a8a'],1.65,0,-H*.12,1,0);
-      K.shadow(x,h*.17,.46,y);
-      pixie(x,y,h,{L:[.68,.62],R:[.18,-.85],ll:[.055+.12*j,-.08-.14*j],lr:[.055+.12*j,-.08-.14*j],wing:.015,wingR:.08,tail:.09,tilt:.055,nod:-2,mid:.12});
+    // 外れた拳に引きずられて、敵はそのままもう一度画面外へよろける。追加ヒットなし。
+    if(t>=5840&&t<6060&&!A.kill){
+      const p=out(seg(t,5840,6060)),h=wide?H*.82:W*.81,
+        x=wide?mix(W*.71,W*1.18,p):mix(W*.63,W*.95,p),
+        y=wide?mix(H*.93,H*1.11,p):mix(H*.69,H*1.19,p);
+      backDrop(['#2f231e72','#7b593936','#1b101a9c'],1.43,-W*.04*p,0,.85,.035*p);
+      if(A.foe)K.mon(A.foe,x,y,h,{rot:mix(-.37,.62,p),sy:1-.06*Math.sin(Math.PI*p)});
+      P.ground(wide?W*.59:W*.63,wide?H*.88:H*.76,t-5610,{r:wide?.68:.54,crack:null});
       return;
     }
-    // 結び：ピクシーは腕を腰へ持っていき、強がるいつもの顔で立つ。
-    // しかし最後の足だけ小刻みに震える。ゴーストは片手を口の横に持ち上げ、肩を揺らして笑う。
+    // 結びの三つの芝居。平気と言う → 足を覗かれ慌てて引く → ついに胸を張り直す。
+    // 全身と両方の顔を残す。腰から下だけを切るカットは作らない。
     if(t>=6060){
-      const p=ease(seg(t,6060,6880)),proud=ease(seg(t,6060,6230)),step=Math.sin(Math.PI*seg(t,6060,6370)),
-        h=wide?H*.86:H*.49,hh=h*(wide?.76:.68),y=wide?H*.93:H*.87,x=wide?W*.40:W*.36,
-        trem=seg(t,6360,6430),j=Math.sin((t-6350)*Math.PI*2/123)*trem;
-      backDrop(['#281f376e','#6e513a27','#120b2373'],1.30,W*.03*(1-p),0,1,0);
-      const gx=wide?W*.64:W*.70,gy=y-h*(wide?.18:.60)-hh*.045*Math.sin(t/80);
-      float('Ghost',gx,gy,hh,{skin:'im',rot:-.10+.075*Math.sin(t/92),tail:.15*Math.sin(t/150),
-        hatQ:.045*Math.sin(t/146),L:[mix(281,237,p),mix(727,539,p),-.16],
+      const p=ease(seg(t,6060,6880)),proud=ease(seg(t,6060,6190)),
+        tease=swing(6210,6420,6690,6845),shy=swing(6280,6430,6610,6775),
+        settle=ease(seg(t,6650,6865)),step=Math.sin(Math.PI*seg(t,6060,6320)),
+        h=wide?H*(.82+.075*settle):H*(.465+.026*settle),hh=h*(wide?.72:.63-.07*tease),
+        y=(wide?H*.94:H*.89)-h*.04*Math.sin(Math.PI*shy),
+        x=wide?W*(.42-.057*shy):W*(.425-.042*shy),
+        trem=seg(t,6270,6380),j=Math.sin((t-6350)*Math.PI*2/123)*trem;
+      backDrop(['#281f376e','#6e513a27','#120b2373'],1.27+.12*settle,W*.03*(1-p),0,1,0);
+      // 足をからかう時は本当に膝の方へ低く降りて手を伸ばす。笑いながら戻り、両目を翼で隠さない。
+      const gx=wide?W*(.70-.037*tease):W*(.718+.012*tease),
+        gy=mix(y-h*(wide?.20:.59),y-h*.035,tease)-hh*.045*Math.sin(t/80);
+      const ghostTease=()=>float('Ghost',gx,gy,hh,{skin:'im',rot:wide?-.09-.22*tease+.085*Math.sin(t/75):.055+.095*tease+.025*Math.sin(t/75),
+        tail:.20*Math.sin(t/115),nod:.13*tease,hatQ:.09*Math.sin(t/117),
+        L:[mix(281,187,tease),mix(727,845,tease),-.19],
         R:[mix(746,693,p),mix(722,500,p),.15]});
+      if(tease<=.22)ghostTease();
       K.shadow(x,h*.17,.39,y);
-      // 胴・顔・腕・翼は落ち着いたまま。下半身だけ左右の股と膝を反対の拍で振る。
-      let m;pixie(x+h*.035*p,y-h*.029*step,h,{L:[mix(.45,.68,proud),mix(-.43,.62,proud)],R:[mix(.44,.18,proud),mix(-.43,-.85,proud)],
-        ll:[.055+.12*j,-.08-.14*j],lr:[.055+.12*j,-.08-.14*j],
-        wing:.055+.035*(1-trem),wingR:.12,tail:.09,rot:.025*(1-p),tilt:.115*proud,nod:-5*proud,mid:.12,mark:v=>{m=v;}});
-      // 胸を張り「平気」というふうに片手を上げ、もう片手を腰へ。最後の冷汗は外側だけ。
-      if(m&&t>=6600)sweat(m.face[0]-h*.135,m.face[1]-h*.025,U*.030,seg(t,6600,6920));
+      // 片手で強がる。足を見られると慌てて手を胸へ引き、もう一方を顔横に上げ、一歩踏み直す。
+      // 最後は再び顎を上げ、片手を腰、もう一方で「平気」と反発する。
+      let m;pixie(x+h*.025*p,y-h*.024*step-h*.035*shy,h,{
+        L:[mix(mix(.45,.68,proud),-.98,shy),mix(mix(-.43,.62,proud),-.85,shy)],
+        R:[mix(mix(.44,.18,proud),.87,shy),mix(mix(-.43,-.85,proud),.73,shy)],
+        ll:[mix(.035+.15*j,-.16,shy)+.025*j*shy,mix(-.07-.15*j,.22,shy)],
+        lr:[mix(.035+.15*j,.19,shy)-.025*j*shy,mix(-.07-.15*j,-.23,shy)],
+        wing:mix(.055,-.19,shy),wingR:mix(.12,-.20,shy),tail:wide?.09+.14*shy:.09+.17*tease,
+        rot:.025*(1-p)-.23*shy,tilt:.115*proud-.20*shy,nod:-5*proud+9*shy,mid:.42,mark:v=>{m=v;}});
+      // 足を覗くため手前へ降りたゴーストは、実際にピクシーの尾より前の奥行きに置く。
+      if(tease>.22)ghostTease();
+      if(m&&t>=6320&&t<6630)sweat(m.face[0]-h*.14,m.face[1]-h*.035,U*.039,seg(t,6320,6630));
+      else if(m&&t>=6670)sweat(m.face[0]-h*.135,m.face[1]-h*.025,U*.029,seg(t,6670,6920));
       return;
     }
 
     // 引きの場面だけ全員を同じ画面に置き、腹を抜ける直線と回避の空きが読み取れる。
     const sweep=swing(3250,3390,3930,4070),pan=(wide?W*.045:W*.035)*sweep;
-    backDrop(['#0b101f9f','#22304e48','#100b238c'],1.10+.09*sweep,wide?W*.024*Math.sin(t/420)-pan:W*.015*Math.sin(t/320)-pan,0,.60+.6*sweep,-.012*sweep);
+    backDrop(['#0b101f9f','#22304e48','#100b238c'],1.10+.09*sweep,wide?W*.024*Math.sin(t/420)-pan:W*.015*Math.sin(t/320)-pan,0,.60+.6*sweep,-.012*sweep,beamScene?1:0);
     if(fire>0){
       // 発射の瞬間、照明の暖色を引き、白い光を石畳と柱へ走らせる。顔はまだ重ねない。
       const c=g.createRadialGradient((px+ex)*.5,(py+impact[1])*.5,0,(px+ex)*.5,(py+impact[1])*.5,U*1.14);
-      c.addColorStop(0,'#eef2ffb4');c.addColorStop(.4,'#c4d5f85c');c.addColorStop(1,'#a5b6e000');
+      c.addColorStop(0,'#eef2ff50');c.addColorStop(.4,'#c4d5f824');c.addColorStop(1,'#a5b6e000');
       g.save();g.globalAlpha*=.25+.75*sweep;g.globalCompositeOperation='screen';g.fillStyle=c;g.fillRect(0,0,W,H);g.restore();
       streaks(impact[0],impact[1],.35+.42*sweep,true);
     }
+    if(beamScene){cast('d48CastPixie',px,yf,ph,wide?-U*.54:-U*.26,U*.20,.39);cast('d48CastGhost',gx,wide?stand-8:gy+gh*.15,gh,wide?U*.66:U*.27,U*.21,.32);}
     K.shadow(px,ph*.17,.48, yf); K.shadow(foeX,eh*.37,.42*gone,ef);
     // 飛んでいく先は手先から敵の胸。ゴーストは直線の途中に来る。
     const arms={
