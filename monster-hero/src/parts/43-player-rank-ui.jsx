@@ -148,7 +148,7 @@ function PlayerRankRewards({ kind = 'beat', rank = 1, rewardsOf, cls = '' }) {
           return (
             <li key={r} ref={r === Math.max(2, cur) ? curRef : null} data-player-rank-reward-row={r} data-got={got ? 'true' : 'false'}
               className={`flex items-start gap-2 rounded-lg border px-2 py-1.5 ${next ? `${k.border} bg-white/10` : r % 5 === 0 ? 'border-pink-300/40 bg-pink-500/10' : 'border-white/5 bg-slate-900/60'} ${got ? 'opacity-55' : ''}`}>
-              <div className="w-[52px] shrink-0 leading-tight">
+              <div className="w-[62px] shrink-0 whitespace-nowrap leading-tight">
                 <b className={`block text-[12px] font-black tabular-nums ${k.accent}`}>{`ランク${r}`}</b>
                 {got && <small className="block text-[9px] font-black text-emerald-300">✓ もらった</small>}
                 {next && <small className="block text-[9px] font-black text-amber-200">▶ 次</small>}
@@ -177,19 +177,16 @@ function PlayerRankDetail({ kind = 'beat', xp = 0, rewardsOf, how = '', onClose 
   const info = playerRankInfo(xp);
   const close = () => { if (typeof Audio_ !== 'undefined' && Audio_.fgSe) Audio_.fgSe.tap(); if (onClose) onClose(); };
   return (
-    <div data-player-rank-detail={kind} role="dialog" aria-modal="true" aria-label={k.label} className="fixed inset-0 z-[80] flex items-center justify-center bg-black/65 p-3" onClick={close}>
-      <div className={`flex max-h-[calc(var(--mh-vh)-24px)] w-full max-w-[380px] flex-col rounded-2xl border-2 bg-gradient-to-b from-violet-950 to-slate-950 p-3 text-white ${k.border}`} onClick={(e) => e.stopPropagation()}>
+    <ModalSheet title="ランクごとのごほうび" label={k.label} zIndex={80} stone={kind === 'beat' ? 'violet' : ''} onClose={close} dataProps={{ 'data-player-rank-detail': kind }} bodyClassName="flex flex-col"
+      footer={<ModalSheetButton back data-player-rank-detail-close onClick={close}>閉じる</ModalSheetButton>}>
         {/* 背の低い画面(横向きのスマホ)では札を小さくして、ごほうびの一覧に高さを回す */}
         <div className="flex shrink-0 justify-center [@media(max-height:480px)]:hidden"><PlayerRankBadge kind={kind} rank={info.rank} size="lg"/></div>
         <div className="hidden shrink-0 justify-center [@media(max-height:480px)]:flex"><PlayerRankBadge kind={kind} rank={info.rank} size="sm"/></div>
         <div className="mt-2 shrink-0"><PlayerRankGauge kind={kind} info={info} note={`次のランクまで あと${(info.need - info.into).toLocaleString()}`}/></div>
-        <b className={`mt-2 block text-[13px] font-black ${k.accent}`}>ランクごとのごほうび</b>
-        <p className="mb-1 text-[10px] font-bold text-slate-300 [@media(max-height:480px)]:hidden" style={JA_WRAP_STYLE}>{jaWrap('ランクが上がると、そのランクの物をもらえます。下へ送ると先のランクも見られます。')}</p>
+        <p className="mt-2 mb-1 text-[11px] font-bold text-[var(--mh-muted)] [@media(max-height:480px)]:hidden" style={JA_WRAP_STYLE}>{jaWrap('ランクが上がると、そのランクの物をもらえます。下へ送ると先のランクも見られます。')}</p>
         <PlayerRankRewards kind={kind} rank={info.rank} rewardsOf={rewardsOf} cls="min-h-[96px] shrink"/>
-        {how && <p className="mt-2 shrink-0 text-[11px] font-bold leading-relaxed text-slate-300 [@media(max-height:480px)]:hidden" style={JA_WRAP_STYLE}>{jaWrap(how)}</p>}
-        <button type="button" data-player-rank-detail-close onClick={close} className="mh-button mt-2 min-h-[44px] w-full shrink-0 rounded-xl text-[14px] font-black">閉じる</button>
-      </div>
-    </div>
+        {how && <p className="mt-2 shrink-0 text-[11px] font-bold leading-relaxed text-[var(--mh-muted)] [@media(max-height:480px)]:hidden" style={JA_WRAP_STYLE}>{jaWrap(how)}</p>}
+    </ModalSheet>
   );
 }
 

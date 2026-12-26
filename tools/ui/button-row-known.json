@@ -1,0 +1,13 @@
+{
+ "note": "元からずれている並び(大きさ・場面・ボタンの字 → 測った値)。直したら node tools/ui/button-row-check.js --all --sizes tate,s320,yoko --write。手で足さない",
+ "rows": {
+  "tate\tbattle-menu\t👀 修行を見る|📣 応援する 今日#/#": "高さ 44/44・上 0・下 0・字 -5.7",
+  "tate\tbattle-menu\t📣 応援する 今日#/#|⚔ マスモンで対戦(β)": "高さ 44/44・上 0・下 0・字 5.8",
+  "tate\tbattle-play\t山札と手札を見る|緊急回復": "高さ 32/32・上 0・下 0・字 6.8",
+  "tate\tbeat-songs\t# EASY|# NORMAL": "高さ 53/46・上 6・下 -1・字 5",
+  "tate\tbeat-songs\tランダムに選ぶ|決定": "高さ 60/56・上 0.5・下 -3・字 -11.7",
+  "tate\tbeat-top\tダンジョン 今日あと #回|🏆 ランキング 全国とマスモン": "高さ 72/72・上 0・下 0・字 -4.8",
+  "tate\tmb-master\t並べ替え 血統▲|種族": "高さ 46/46・上 0・下 0・字 -5.6",
+  "tate\tmb-party\t並べ替え 血統▲|種族": "高さ 46/46・上 0・下 0・字 -5.6"
+ }
+}
