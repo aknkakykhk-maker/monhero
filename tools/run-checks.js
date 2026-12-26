@@ -140,7 +140,11 @@ function alwaysChecks() {
   try { const j = JSON.parse(fs.readFileSync(ALWAYS_FILE, 'utf8')); return Array.isArray(j.checks) ? j.checks.filter(c => typeof c === 'string' && fs.existsSync(path.join(TOOLS_DIR, c.split(' ')[0]))) : []; }
   catch { return []; }
 }
+// tools/audio/ の検査の全部。足した検査も自分で入る
+const AUDIO_CHECKS = fs.readdirSync(path.join(TOOLS_DIR, 'audio')).filter(f => /-check\.js$/.test(f)).sort().map(f => `audio/${f}`);
 const FORCE_CHECKS = [
+  // 曲の読み先と音の本体。#11135 で読み先を置き場へ替えた時、音を実際に鳴らす検査が1本も選ばれず、title-first-tap-sound-check が後で main で赤になった(2026-12-27)
+  { re: /^monster-hero\/src\/parts\/(13-asset-source|14-audio)\.jsx$/, checks: [...AUDIO_CHECKS, 'mode/rhythm-audio-fail-check.js', 'novel/xmas-novel-bgm-return-check.js', 'boot/boot-check.js', 'boot/boot-first-paint-check.js', 'boot/load-error-retry-browser-check.js'], why: '曲の読み先・音の本体を変えても、曲が鳴り・読めない時も止まらず・起動するか' },
   // お知らせの一覧・詳細・タブ・NEW の印は、お知らせの本物の中身を開いて見る。束100・99 では「changelog」の語だけの当たりになり、上限からあふれて回っていなかった(2026-12-27)
   { re: /^monster-hero\/data\/changelog(-list|-body)?\.js$/, checks: ['changelog/changelog-group-check.js', 'changelog/collapsed-detail-check.js', 'changelog/event-tab-check.js', 'changelog/news-read-check.js', 'changelog/raid-jack-visible-check.js', 'changelog/seen-across-tabs-check.js'], why: 'お知らせの一覧・詳細・タブ・NEW の印が、いまの中身で崩れないか' },
   // 公開中の譜面。束100(#11133・1397本が当たって709本だけ回した)では、譜面を変えたのに譜面の検査が上限からあふれ、CI が緑のまま main で赤になった(2026-12-27)。全曲の譜面を見る短い物だけを必ず回す

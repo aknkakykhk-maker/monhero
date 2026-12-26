@@ -197,6 +197,8 @@ ck('run-checks-deps.js を変えたら、この検査が選ばれる', own);
   ck(`お知らせの中身を変えたら、changelog/ の検査が全部回る(${news.length}本)`, news.length >= 15 && !lost('monster-hero/data/changelog.js', news).length, lost('monster-hero/data/changelog.js', news).join(', '));
   const charts = ['mode/rhythm-chart-v3-check.js', 'mode/rhythm-chart-hand-rules-check.js', 'mode/rhythm-chart-flow-check.js', 'mode/rhythm-chart-level-check.js'];
   ck('公開中の譜面を変えたら、全曲の譜面を見る4本が回る', !lost('monster-hero/rhythm-charts/x.js', charts).length, lost('monster-hero/rhythm-charts/x.js', charts).join(', '));
+  const audio = [...all.filter(c => /^audio\//.test(c)), 'mode/rhythm-audio-fail-check.js', 'boot/boot-check.js'], src = 'monster-hero/src/parts/13-asset-source.jsx';
+  ck(`曲の読み先を変えたら、tools/audio/ の全部と、曲が読めない時・起動の検査が回る(${audio.length}本)`, audio.length >= 35 && !lost(src, audio).length && rc.planForChanges([src], areas, false, 60, idx).picked.includes('audio/title-first-tap-sound-check.js'), lost(src, audio).join(', '));
   const dye = ['image/dye-precision-check.js', 'image/mocchi-dye-mask-check.js'], art = 'monster-hero/images/monsters/example.png';
   ck('モンスターの絵を変えたら、そのフォルダを読む染めの検査が回る', !lost(art, dye).length, lost(art, dye).join(', '));
   ck('別の下のフォルダだけを見る検査は、結び付けない', !idx.named(art).has('image/dye-v2-check.js') && idx.named('monster-hero/images/monsters/dye2/example.png').has('image/dye-v2-check.js'));
