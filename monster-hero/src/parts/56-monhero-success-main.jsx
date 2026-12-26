@@ -600,12 +600,12 @@ function MonheroSuccessScreen({ onClose, onFarm = null, callNameOf, bondLvOf, de
         {omaBusy ? <div className="msx-ov msx-fade" data-msx-oma-busy><div className="msx-sheet" style={{ textAlign: 'center', fontSize: 13, fontWeight: 900 }}>🤖 助手が育てています…</div></div> : null}
         {betaKeys && !ask && typeof MsxBetaTalk === 'function' ? <MsxBetaTalk keys={betaKeys.keys} ctx={betaKeys.ctx} onDone={betaKeys.onDone}/> : null}
         {/* 画面の上には「空きを作る」の知らせ(60-app.jsx)が出るので、重ならないよう下に寄せる */}
-        {saveNg && !ask ? <div className="msx-ov msx-fade" style={{ alignItems: 'flex-end' }} data-msx-save-ng role="alertdialog" aria-label="保存できませんでした"><div className="msx-sheet">
+        {saveNg && !ask ? <div className="msx-ov msx-fade" style={{ alignItems: 'flex-end', zIndex: 9100 /* 試合・決着の画面(.msc-root 9000)の下に隠れないように */ }} data-msx-save-ng role="alertdialog" aria-label="保存できませんでした"><div className="msx-sheet">
           <div style={{ fontSize: 15, fontWeight: 900, lineHeight: 1.5 }}>{saveNg.again ? 'まだ保存できません' : '保存できませんでした'}</div>
           <div style={{ fontSize: 13, fontWeight: 700, lineHeight: 1.6 }}>保存し直すと、この結果のまま続けられます。保存しないで閉じると、前に保存した所へ戻ります</div>
           <button type="button" className="msx-btn go" disabled={saveNg.busy} onClick={saveAgain} data-msx-save-again>もう1度保存する</button>
           <button type="button" className="msx-btn sub" disabled={saveNg.busy} onClick={toHome} data-msx-save-leave>中断する</button></div></div> : null}
-        {ask && <div className="msx-ov msx-fade"><div className="msx-sheet"><div style={{ fontSize: 13, fontWeight: 900, lineHeight: 1.6 }}>{ask.text}</div>
+        {ask && <div className="msx-ov msx-fade" style={{ zIndex: 9100 }} data-msx-ask><div className="msx-sheet"><div style={{ fontSize: 13, fontWeight: 900, lineHeight: 1.6 }}>{ask.text}</div>
           <button type="button" className="msx-btn go" onClick={() => { const f = ask.onYes; setAsk(null); f(); }}>{ask.yes}</button>
           <button type="button" className="msx-btn sub" onClick={() => setAsk(null)}>キャンセル</button></div></div>}
       </div>
@@ -925,7 +925,7 @@ function MsxPlay({ run, setRun, onPause, onFarm = null, onQuit, callNameOf, bond
   const [preDesk, setPreDesk] = useState(false);
   const preB = run.phase === 'battle' && s.battle && s.battle.kind !== 'cup' ? s.battle : null;
   const preKey = preB ? `${s.turn}|${preB.kind}|${preB.round || 0}` : null;
-  const preOn = !!(preB && typeof MsxR3PreDesk === 'function' && !preB.retry && !preB.again && !(run.out && run.out.r3) && !run.showPend && !run.r3skip && preAt !== preKey);
+  const preOn = !!(preB && typeof MsxR3PreDesk === 'function' && !preB.retry && !preB.again && !(run.out && run.out.r3) && !run.showPend && !msxLostOf(run) && !run.r3skip && preAt !== preKey);
   const [, setScriptTick] = useState(0);
   // 台本(共通 + 助手の分)を読む。読み終わったら描き直して台詞を出す
   useEffect(() => { let alive = true; msxScriptLoad(s.aid).then(() => { if (alive) setScriptTick((n) => n + 1); }); return () => { alive = false; }; }, [s.aid]);
