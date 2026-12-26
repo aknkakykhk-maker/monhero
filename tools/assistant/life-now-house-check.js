@@ -5,6 +5,7 @@
 //   ③ 押した先: 贈る = その2人への贈る窓 / 話す・誘う = だれの部屋へ行くか / 次の写真 = 2人のアルバム / 手紙 = フレンド / みんなの部屋 = 家の断面図 → 戻る / 2人を見る = 場面
 //      みんなの部屋は、縦では家が下の札までの高さいっぱい(上下に空の帯を残さない)
 //   ⑤ 送ると出る下の所に、今日の目標・7日のごほうび・今日あったこと・予定・みんなの今・見かたが全部ある(今までの家の押せる物の一覧と突き合わせる)
+//   ⑥ 7日のごほうびを今もらえる時だけ、最初の画面に小さな印が出る
 //   ④ 印が切なら、今までの家のまま(この画面の目印がどこにも無い)
 const http = require('http'), path = require('path'), fs = require('fs');
 const root = path.resolve(__dirname, '..', '..');
@@ -112,6 +113,14 @@ const STATES = [
     check(`⑤ ${size} 下の物も、はみ出さず 44px 以上`, !low.length, low.join(' / '));
     if (SHOTS) { for (const [n, q] of [['more-1', '.rfl-base [data-alu-goal]'], ['more-2', '[data-assistant-life-typed-diary]']]) { await page.locator(q).evaluate(e => e.scrollIntoView({ block: 'start' })); await page.waitForTimeout(400); await shot(page, size, n); } }
     await page.locator('[data-assistant-life-typed-daily] button').first().click(); await page.locator('[data-assistant-life-v2-status] button').first().click(); await page.evaluate(() => { document.querySelector('[data-alu-main]').scrollTop = 0; });
+    // ⑥ 7日のごほうびを今もらえる時だけ、最初の画面に小さな印。押すと、その札が開いて見える。もらえない時(6日より前・この時間帯はもう聞いた)は出ない
+    const mark = page.locator('[data-lfn-reward-mark]'), days = (n, heard) => page.evaluate(([k, h]) => { const S = ASSISTANT_LIFE_DAILY_STORE; S.state = { day: assistantLifePerkDay(), heard: h ? [assistantLifeSlotAt().id] : [], days: Array.from({ length: k }, (_, i) => `2026-01-0${i + 1}`), claims: 0 }; S.subs.forEach(f => f()); }, [n, heard]);
+    const none = await mark.count(); await days(5, false); await page.waitForTimeout(150); const five = await mark.count(); await days(6, true); await page.waitForTimeout(150); const heard = await mark.count(); await days(6, false); await page.waitForTimeout(400); await shot(page, size, 'mark');
+    const m6 = await mark.count() ? await page.evaluate(() => { const b = document.querySelector('[data-lfn-reward-mark]'), r = b.getBoundingClientRect(), s = document.querySelector('[data-alu-scene]').getBoundingClientRect(), hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return r.height >= 43.5 && r.width >= 43.5 && r.right <= s.right && r.bottom <= s.bottom && b.contains(hit) && ![...document.querySelectorAll('[data-lfn-who]')].some(e => { const q = e.getBoundingClientRect(); return q.right > r.left + 6 && q.left < r.right && q.bottom > r.top; }); }) : false;
+    check(`⑥ ${size} ごほうびの印は、もらえる時だけ出て、人に重ならず押せる`, !none && !five && !heard && m6, [none, five, heard, m6].join(' '));
+    await press('[data-lfn-reward-mark]'); await page.waitForTimeout(400);
+    check(`⑥ ${size} 印を押すと、7日のごほうびの札が開いて見える`, await page.evaluate(() => { const e = document.querySelector('[data-assistant-life-daily-stamps="6"]'), g = document.querySelector('[data-assistant-life-daily-go],[data-assistant-life-daily-listen]'), m = document.querySelector('[data-alu-main]').getBoundingClientRect(); if (!e || !g) return false; const r = g.getBoundingClientRect(); return r.top >= m.top - 1 && r.bottom <= m.bottom + 1; }));
+    await days(0, false); await page.locator('[data-assistant-life-typed-daily] button').first().click(); await page.evaluate(() => { document.querySelector('[data-alu-main]').scrollTop = 0; });
     await press('[data-lfn-rooms]'); let ok = await see('[data-assistant-life-room="mua"]'); await page.waitForTimeout(500); mine = [...mine, ...await page.evaluate(PRESS)]; await shot(page, size, 'rooms');
     const band = await page.evaluate(() => { const s = document.querySelector('[data-alu-scene]').getBoundingClientRect(), a = document.querySelector('.mhl-house').getBoundingClientRect(); return [Math.round(a.top - s.top), Math.round(s.bottom - a.bottom)]; });
     const cut = await page.evaluate(() => [...document.querySelectorAll('.mhl-room :is(.tag,.bb) b')].filter(b => { const p = b.parentElement.getBoundingClientRect(), r = document.createRange(); r.selectNodeContents(b); const t = r.getBoundingClientRect(); return t.height > p.height + 2 || t.width > p.width + 2; }).map(b => b.textContent));

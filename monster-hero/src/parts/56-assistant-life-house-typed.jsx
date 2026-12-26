@@ -124,7 +124,7 @@ function AssistantLifeHouseTyped({ land = false, life, ids, metSet, look, rooms,
         <div data-assistant-life-typed-guide-row><PlateButton thin wide onClick={onGuide} data-assistant-life-guide-open>助手ライフの見かた</PlateButton></div>) : null}
     </>);
   // 「今のふたり」の最初の画面(印 assistantLifeNowHouse・56-assistant-life-now.jsx)。印が切なら now は null で、下の今の並びのまま
-  if (now) return <AssistantLifeNowHouse {...now} {...{ land, life, ids, metSet, look, peerSt, nameOf, tabs, tab, onTab, onBack, unwatched, onWatch, note, top, onGuide, onGive, onRoom, near }}
+  if (now) return <AssistantLifeNowHouse {...now} onDaily={dailyCard ? () => setOpenDaily(true) : null} {...{ land, life, ids, metSet, look, peerSt, nameOf, tabs, tab, onTab, onBack, unwatched, onWatch, note, top, onGuide, onGive, onRoom, near }}
     houseScene={scene} more={<><RfLifeBase view={goal} onKind={(k) => { const f = kindGo[k]; if (f) f(); }} extra={tier ? `${tier.label} 友情×${tier.mult}` : null}/><RfLifeReward rest={near ? near.remain : null} text={rewardText}/>{daily}{tail}</>} onProfile={profileList ? () => setOpenProfile(true) : null} overlay={resultNode || profileNode || guideNode}/>;
   // 主ボタン: 厚い桃の板(手本の部屋の「話す」と同じ形・r1205-045)。上がる物は言葉で
   const goBtn = (

@@ -63,6 +63,15 @@ function AssistantLifeNowStage({ cast, look, low = false }) {
 // at … 1人の時は、顔にかからないように端へ寄せる('left' / 寝ている時は枕の反対の 'right')
 const LfnTitle = ({ name, place, at }) => <div className={`lfn-title${at ? ` ${at}` : ''}`} data-lfn-title><b>{name}</b><small>{place}</small></div>;
 
+// 7日のごほうびを今もらえる時だけ、絵の右下に出る小さな印。押すと、下の「7日のごほうび」を開いてそこへ送る
+function LfnRewardMark({ onOpen }) {
+  const [on, setOn] = React.useState(false);
+  React.useEffect(() => { let live = true; const S = ASSISTANT_LIFE_DAILY_STORE, f = () => { if (live) setOn(assistantLifeDailyReady()); }; S.subs.add(f); S.load().then(f); return () => { live = false; S.subs.delete(f); }; });
+  if (!on) return null;
+  return (<button type="button" className="lfn-mark" aria-label="7日のごほうびがもらえます" data-lfn-reward-mark
+    onClick={() => { onOpen(); requestAnimationFrame(() => requestAnimationFrame(() => { const el = document.querySelector('[data-lfn="now"] [data-assistant-life-typed-daily]'); if (el) el.scrollIntoView({ block: 'start' }); })); }}>
+    <img src="images/home-refresh/items/peer_gift.webp" alt="" draggable={false}/><b>ごほうび</b></button>);
+}
 // 「みんなの部屋」の家を、置き場所いっぱいに出す(背の低い縦では今までの高さのまま)
 //   縦 … 下の札までの高さいっぱい(上下に空の帯を残さない) / 横 … 札が2つだけなので家の側を広く取り(下の CSS の 66%)、その幅いっぱい
 function LfnHouseFill({ box, scene }) {
@@ -71,7 +80,7 @@ function LfnHouseFill({ box, scene }) {
   return <div ref={ref} style={{ flex: 1, alignSelf: 'stretch', display: 'grid', alignItems: 'end', height: box.wide ? '100%' : undefined }}>{scene({ ...box, ...at })}</div>;
 }
 
-function AssistantLifeNowHouse({ land, life, ids, metSet, look, peerSt, nameOf, tabs, tab, onTab, onBack, unwatched, onWatch, note, top, onGuide, onGive, onRoom, onProfile, overlay, houseScene, more = null, near = null,
+function AssistantLifeNowHouse({ land, life, ids, metSet, look, peerSt, nameOf, tabs, tab, onTab, onBack, unwatched, onWatch, note, top, onGuide, onGive, onRoom, onProfile, overlay, houseScene, more = null, onDaily = null, near = null,
   first = false, onInvite, onGiveIds, onReplay, onGivePair, peerItems, onUseItem, partnerOk, awayFriend }) {
   const [view, setView] = React.useState('now'); // 'now' 今のふたり / 'rooms' みんなの部屋(家の断面図)
   const [pick, setPick] = React.useState(null); // 'talk' | 'play' … だれの部屋へ行くか
@@ -122,6 +131,7 @@ function AssistantLifeNowHouse({ land, life, ids, metSet, look, peerSt, nameOf, 
     {one && cast.place === 'home' ? <AssistantLifeRoomScene id={one} look={look} land={land} people={[one]} sleepIds={cast.sleep ? [one] : []} team={assistantLifeRoomMasmons(one, life)} title="" sub="" dock={null} layoutWho={assistantLifeRoomEditEnabled() ? one : null} hero/>
       : <AssistantLifeNowStage key={`${cast.place}|${cast.ids.join()}`} cast={cast} look={look} low={h < 760 && h > w}/>}
     <LfnTitle name={name} place={place} at={one ? (cast.sleep ? 'right' : 'left') : ''}/>
+    {onDaily ? <LfnRewardMark onOpen={onDaily}/> : null}
   </>);
   const pickSheet = pick ? (
     <AluSheet title={pick === 'talk' ? 'だれと話す？' : 'だれを誘う？'} gain="仲良し度" onClose={() => setPick(null)}>
@@ -183,6 +193,8 @@ ${RF_H} .alu .lfn-panel .mhg-plate{white-space:nowrap}${RF_H} .alu .lfn-panel .l
 .lfn-title{position:absolute;z-index:6;top:8px;left:50%;transform:translateX(-50%);display:grid;justify-items:center;padding:5px 22px 6px;border:2px solid #f0c87e;border-radius:14px;background:#3a1b2cf2;box-shadow:0 3px 5px #180c1899;color:#fff7e5;white-space:nowrap;line-height:1.3;pointer-events:none}
 .lfn-title.left{left:10px;transform:none;padding-inline:14px}.lfn-title.right{left:auto;right:10px;transform:none;padding-inline:14px}
 .lfn-title b{font-size:16px;font-weight:900}.lfn-title small{font-size:11px;font-weight:700;color:#ffd977}
+.alu .lfn-mark{position:absolute;z-index:7;right:8px;bottom:8px;display:flex;align-items:center;gap:4px;min-width:44px;height:44px;padding:0 10px 0 6px;border:2px solid #ffd977;border-radius:22px;background:#3a1b2cf2;box-shadow:0 3px 5px #180c1899;color:#ffd977;font-size:13px;white-space:nowrap}.lfn-mark img{width:28px;height:28px;object-fit:contain}.alu .lfn-mark::after{content:"";position:absolute;right:1px;top:-3px;width:11px;height:11px;border-radius:50%;border:2px solid #fff6e6;background:#d23b52}.alu .lfn-mark:active{transform:translateY(2px)}
+[data-lfn-size~="low"] .lfn-mark{padding:0;justify-content:center}[data-lfn-size~="low"] .lfn-mark b{display:none}
 .lfn-stage{position:absolute;inset:0;overflow:hidden;background:#48283f}
 .lfn-stage>.row{position:absolute;z-index:2;inset:auto 0 4%;display:flex;align-items:flex-end;justify-content:center}
 .lfn-stage>.bg{position:absolute;inset:0;width:100%;height:100%;max-width:none;object-fit:cover;object-position:50% 100%}
