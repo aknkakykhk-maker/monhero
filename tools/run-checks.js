@@ -141,6 +141,8 @@ function alwaysChecks() {
   catch { return []; }
 }
 const FORCE_CHECKS = [
+  // 公開中の譜面。束100(#11133・1397本が当たって709本だけ回した)では、譜面を変えたのに譜面の検査が上限からあふれ、CI が緑のまま main で赤になった(2026-12-27)。全曲の譜面を見る短い物だけを必ず回す
+  { re: /^monster-hero\/rhythm-charts\/[^/]+\.js$|^tools\/mode\/song-files\//, checks: ['mode/rhythm-chart-v3-check.js', 'mode/rhythm-chart-hand-rules-check.js', 'mode/rhythm-chart-flow-check.js', 'mode/rhythm-chart-level-check.js'], why: '公開中の全曲の譜面が、手の決まり・流れ・レベルの決まりを守るか' },
   // マスモンの詳細と固有技の強化は、画面を開いて見る検査が部品を名指ししないので、42-refresh-c.jsx だけを変えた #11023 で選ばれず、束で初めて赤になった(2026-12-26)
   { re: /^monster-hero\/src\/parts\/(42-refresh-[cd]|63-unique-boost-sheet|66-screen-masu-fusion)\.jsx$/, checks: ['masu/unique-boost-screens-check.js'], why: 'マスモンの詳細・固有技の強化・合体の確認が、縦・横・回した横で潰れないか' },
   // 変更の多い束では、名前だけで当たった検査が上限からあふれる。#10956 の「曲の行が2行に増えて、縦320の地図のボタンが重なる」が、束の CI で回らずに main へ入った(2026-12-26)
