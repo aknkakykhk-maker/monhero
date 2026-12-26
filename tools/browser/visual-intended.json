@@ -61,6 +61,8 @@
   { "scene": "life-room", "size": "pc", "maxRate": 0.25, "reason": "助手の顔の大きさと位置を全画面でそろえた", "ok": "r1226-027" },
   { "scene": "beat-top", "size": "pc", "maxRate": 0.24, "reason": "助手の顔の大きさと位置を全画面でそろえた", "ok": "r1226-027" },
   { "scene": "monsuc-main", "size": "pc", "maxRate": 0.19, "reason": "助手の顔の大きさと位置を全画面でそろえた", "ok": "r1226-027" },
+  { "scene": "battle-play", "size": "pc", "maxRate": 0.24, "reason": "手札のアシストカードの顔を色付きの丸にそろえ、名前を「の」の前で折った", "ok": "r1226-124" },
+  { "scene": "battle-play", "size": "yoko", "maxRate": 0.41, "reason": "手札のアシストカードの顔を色付きの丸にそろえ、名前を「の」の前で折った", "ok": "r1226-124" },
   { "scene": "battle-play", "size": "tate", "maxRate": 0.6, "reason": "手札のアシストカードの顔を色付きの丸にそろえ、名前を「の」の前で折った", "ok": "r1226-124" }
  ]
 }
