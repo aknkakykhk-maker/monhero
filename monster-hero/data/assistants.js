@@ -20104,7 +20104,7 @@ const ASSISTANT_BATTLE_TUTORIAL_BODY = [
   { id:'clearNext',    at:'WAVE_RESULT',   e:'happy',   title:'次へ進もう', t:'「次へ進む」を押すと強化フェーズだよ！', spot:'waveNext', wait:'act' },
   // 強化フェーズ
   { id:'rewardTalk',   at:'REWARD_PICK',   e:'happy',   title:'能力アップ', t:'クリアのたびに強くなれる！ 3つから1つ選べるんだ。', spot:'rewards', wait:'next' },
-  { id:'reward',       at:'REWARD_PICK',   e:'wink',    title:'選んでみて', t:'好きな強化を1つ押してね♪', spot:'rewards', wait:'act' },
+  { id:'reward',       at:'REWARD_PICK',   e:'wink',    title:'選んでみて', t:'4つの中から2つ選んで、「決定する」を押してね♪ 同じのを2回でもいいよ。', spot:'rewards', wait:'act' },
 ];
 // しめくくり。ここだけは入口によって話す中身が変わる(モードの数がちがうため)
 const ASSISTANT_BATTLE_TUTORIAL_OUTRO_V1 = [
@@ -20164,7 +20164,7 @@ const ASSISTANT_BATTLE_TUTORIAL_FIRST = [
   battleTutorialStepOf('act',          { id:'f_finish' }),
   battleTutorialStepOf('clear',        { id:'f_clear' }),
   battleTutorialStepOf('clearNext',    { id:'f_clearNext' }),
-  battleTutorialStepOf('reward',       { id:'f_reward',  title:'強くなろう', t:'クリアのたびに3つから1つ強化をえらべるよ。好きなのを押してね♪' }),
+  battleTutorialStepOf('reward',       { id:'f_reward',  title:'強くなろう', t:'クリアのたびに、4つの中から2つ強化を選べるよ。選んだら「決定する」を押してね♪' }),
   { id:'f_end', at:'*', e:'happy', title:'はじめの1戦、ばっちり！', t:'これでバトルの流れはばっちり！ くわしいことは、あとで「つづきのれんしゅう」で教えるね。いってらっしゃい{name}！', wait:'end' },
 ];
 // つづきのれんしゅう: 勇者えらびから始め、今の本体(必殺技・アシスト・緊急回復・距離技・技変更・固有技)と、しめくくりを通す
@@ -20274,7 +20274,7 @@ const ASSISTANT_BATTLE_TUTORIAL_TACTICS_BODY = [
   { id:'tClearNext',   at:'WAVE_RESULT',   e:'happy',   title:'次へ進もう', t:'「次へ進む」を押すと強化フェーズだよ！', spot:'waveNext', wait:'act' },
   // 強化フェーズ
   { id:'tRewardTalk',  at:'REWARD_PICK',   e:'happy',   title:'能力アップ', t:'クリアのたびに強くなれる！ 3つから1つ選べるんだ。', spot:'rewards', wait:'next' },
-  { id:'tReward',      at:'REWARD_PICK',   e:'wink',    title:'選んでみて', t:'好きな強化を1つ押してね♪', spot:'rewards', wait:'act' },
+  { id:'tReward',      at:'REWARD_PICK',   e:'wink',    title:'選んでみて', t:'4つの中から2つ選んで、「決定する」を押してね♪ 同じのを2回でもいいよ。', spot:'rewards', wait:'act' },
 ];
 const ASSISTANT_BATTLE_TUTORIAL_TACTICS_OUTRO = [
   { id:'tAlly',        at:'*',             e:'normal',  title:'このあとは', t:'WAVE2・4・6では供モンが合流するよ。ライフもガッツも、そのモンスターのぶんが増えるんだ。', wait:'next' },

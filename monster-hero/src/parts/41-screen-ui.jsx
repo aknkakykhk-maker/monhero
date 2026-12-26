@@ -903,6 +903,15 @@ const CountInput = ({ value, max, min=1, onChange, onShort=null, unit='', label=
     onFocus={(e)=>e.target.select()} onBlur={()=>{ setDraft(null); if(onShort) onShort(false); }} onKeyDown={(e)=>{ if(e.key==='Enter') e.currentTarget.blur(); }}
     style={{fontSize:20,...(shown.length>9?{fontSize:16}:{})}} className={`min-h-[44px] min-w-0 rounded-xl border border-white/20 bg-black/40 px-1 text-center font-black font-mono text-white outline-none focus:border-amber-300 disabled:opacity-40 ${className}`}/>;
 };
+// 出たばかりのボタンを、続けて押した指で押させない(2026-12-26)。
+//   案内のページが替わると、前の「次へ」のあった所に「今は見ない」が来て、続けて押すと読む前に断っていた。
+//   key … ページが替わると変わる値  /  返す hold(fn) … 押したときの処理。出てから0.5秒と、続けて押しているあいだは fn を呼ばない
+const FRESH_PRESS_HOLD_MS = 500;
+const useFreshPressHold = (key) => {
+  const last=React.useRef(null), until=React.useRef(0);
+  if(last.current!==key){ last.current=key; until.current=Date.now()+FRESH_PRESS_HOLD_MS; }
+  return (fn)=>(...args)=>{ const now=Date.now(); if(now<until.current){ until.current=now+FRESH_PRESS_HOLD_MS; return undefined; } return fn(...args); };
+};
 // 数の欄が空・0 のあいだは決めさせない(2026-12-26)。欄は離れると最小の数へそろうので、そのまま「購入する」を押した指で1個の注文が通っていた。
 //   onShort … CountInput / QuantityStepper へ渡す  /  press … 決めるボタンへ広げて渡す(押し始めに欄が空・0 だったかを覚える)
 //   guard(fn) … 押したときの処理。押し始めか今が空・0 なら fn を呼ばず、note を立てて「1個以上」を見せる(次の1回は、そろえた数で決められる)
