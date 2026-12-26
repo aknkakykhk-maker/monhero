@@ -108,8 +108,8 @@
    "audioSha256": "b6683818f250cb8777113961ddc522b02a60687f9a3f6830184a3924ec956fd2",
    "durationMs": 274400,
    "analyzedTiming": {
-    "bpm": 169.99,
-    "beatZeroMs": 440,
+    "bpm": 128,
+    "beatZeroMs": 934,
     "beatsPerBar": 4,
     "subdivisionsPerBeat": 4,
     "source": "command"
@@ -119,6 +119,54 @@
     "EASY": "smooth",
     "NORMAL": "smooth",
     "HARD": "smooth"
+   },
+   "warpPoints": [
+    [
+     0,
+     -195
+    ],
+    [
+     5000,
+     -160
+    ],
+    [
+     10000,
+     -126
+    ],
+    [
+     15000,
+     -95
+    ],
+    [
+     20000,
+     -66
+    ],
+    [
+     25000,
+     -46
+    ],
+    [
+     30000,
+     -30
+    ],
+    [
+     35000,
+     -13
+    ],
+    [
+     40000,
+     -3
+    ],
+    [
+     45000,
+     0
+    ]
+   ],
+   "challengeFactor": 0.85,
+   "chartIntensityByDifficulty": {
+    "EASY": "mild",
+    "NORMAL": "mild",
+    "HARD": "mild"
    }
   },
   "eiki_boss": {
@@ -517,11 +565,11 @@
   "stay_with_me_short": {
    "audio": "monster-hero/audio/bgm-stay-with-me-short.mp3",
    "chartRevision": 38,
-   "audioSha256": "54a59963e97936b3e09e5897fe1802a6510ae69df76f9c0332eb401a20557bfa",
-   "durationMs": 176580,
+   "audioSha256": "d836a069998dfe7ec606a722aecf70f09182fca49fc07adb9660f3b76000dce2",
+   "durationMs": 176614,
    "analyzedTiming": {
-    "bpm": 169.99,
-    "beatZeroMs": 474,
+    "bpm": 128,
+    "beatZeroMs": 968,
     "beatsPerBar": 4,
     "subdivisionsPerBeat": 4,
     "source": "command"
@@ -529,19 +577,66 @@
    "splices": [
     {
      "atMs": 89000,
-     "shiftMs": -278.7
+     "shiftMs": 335
     }
    ],
-   "chartIntensity": "strong",
-   "chartIntensityByDifficulty": {
-    "EXPERT": "mild",
-    "MASTER": "extreme"
-   },
    "flowPlacement": true,
    "handFinish": {
     "EASY": "smooth",
     "NORMAL": "smooth",
     "HARD": "smooth"
+   },
+   "warpPoints": [
+    [
+     34,
+     -195
+    ],
+    [
+     5034,
+     -160
+    ],
+    [
+     10034,
+     -126
+    ],
+    [
+     15034,
+     -95
+    ],
+    [
+     20034,
+     -66
+    ],
+    [
+     25034,
+     -46
+    ],
+    [
+     30034,
+     -30
+    ],
+    [
+     35034,
+     -13
+    ],
+    [
+     40034,
+     -3
+    ],
+    [
+     45034,
+     0
+    ]
+   ],
+   "challengeFactor": 0.93,
+   "chartIntensity": "strong",
+   "chartIntensityByDifficulty": {
+    "EXPERT": "mild",
+    "MASTER": "extreme"
+   },
+   "sustainScale": {
+    "NORMAL": 0.7,
+    "EXPERT": 0.4
    }
   },
   "kiki_issen_short": {
@@ -1962,25 +2057,23 @@
   },
   "amakakeru_tsubasa": {
    "flowPlacement": true,
-   "chartIntensityByDifficulty": {
-    "EXPERT": "mild",
-    "MASTER": "extreme"
-   },
    "audio": "monster-hero/audio/bgm-amakakeru-tsubasa.mp3",
    "chartRevision": 40,
    "audioSha256": "2b283f9e6aea890ceacdbc12c7fc11b138bd6a37d7895f5cee08f3f5f05d1fc2",
    "durationMs": 109296,
    "analyzedTiming": {
-    "bpm": 207.76,
-    "beatZeroMs": 2021,
-    "beatsPerBar": 4,
+    "bpm": 178,
+    "beatZeroMs": 18,
+    "beatsPerBar": 3,
     "subdivisionsPerBeat": 4,
     "source": "command"
    },
    "chartIntensity": "strong",
-   "sustainScale": {
-    "MASTER": 0.2
-   }
+   "chartIntensityByDifficulty": {
+    "EXPERT": "mild",
+    "MASTER": "extreme"
+   },
+   "masterDensity": 1.2
   },
   "beyond_the_same_sky": {
    "flowPlacement": true,
@@ -2071,22 +2164,26 @@
    "audioSha256": "4ac3e2f2af3e4ccf29c9f83eb9295a21357befd38663b182838c13c4a46313f8",
    "durationMs": 180428,
    "analyzedTiming": {
-    "bpm": 216.03,
-    "beatZeroMs": 23,
-    "beatsPerBar": 4,
+    "bpm": 162,
+    "beatZeroMs": 1207,
+    "beatsPerBar": 6,
     "subdivisionsPerBeat": 4,
     "source": "command"
-   },
-   "chartIntensityByDifficulty": {
-    "EXPERT": "mild",
-    "MASTER": "extreme"
-   },
-   "sustainScale": {
-    "MASTER": 0.2
    },
    "handFinish": {
     "EXPERT": "smooth",
     "MASTER": "smooth"
+   },
+   "chartIntensityByDifficulty": {
+    "EASY": "strong",
+    "NORMAL": "strong",
+    "HARD": "extreme",
+    "EXPERT": "mild",
+    "MASTER": "extreme"
+   },
+   "sustainScale": {
+    "NORMAL": 0.6,
+    "EXPERT": 0.4
    }
   },
   "battle_5": {

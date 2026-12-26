@@ -1,0 +1,2 @@
+cd $1; s=$(date +%s); t=$2; n=$3; shift 3; a=(); for x in "$@"; do a+=(--target "$x"); done
+node tools/mode/rhythm-chart-tune.js --track $t "${a[@]}" > /tmp/claude-0/s/239763179475/scratchpad/an/tune-$t-$n.log 2>&1; echo "tune $t $n exit $? $(( $(date +%s)-s ))秒" >> /tmp/claude-0/s/239763179475/scratchpad/an/tune-done.txt

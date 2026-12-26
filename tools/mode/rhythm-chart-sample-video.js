@@ -58,7 +58,7 @@ const PORT=Number(argOf('--port',9411));
   res.writeHead(200,{'Content-Type':t});fs.createReadStream(f).pipe(res);}).listen(PORT);
  const {chromium}=require(path.join(__dirname,'..','node_modules','playwright'));
  const b=await chromium.launch({executablePath:'/opt/pw-browsers/chromium',args:['--autoplay-policy=no-user-gesture-required','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
- const audioFile=path.join(ROOT,'monster-hero/audio',`bgm-${SONG.replace(/_/g,'-')}.mp3`);
+ const audioFile=path.join(ROOT,'monster-hero/audio',`bgm-${SONG==='stay_with_me'?'pandora-boss':SONG.replace(/_/g,'-')}.mp3`);
  const clipFiles=[];let gifFrames=[];
  for(const [from,to] of CLIPS){
   const page=await b.newPage({viewport:{width:W,height:H},deviceScaleFactor:1,hasTouch:true,isMobile:true,serviceWorkers:'block'});page.on('requestfailed',r=>{if(!/supabase/.test(r.url()))console.error('読めなかった',r.url().slice(0,160),r.failure()?.errorText);});page.on('pageerror',e=>console.error('画面のエラー',e.message));page.on('console',m=>{if(m.type()==='error')console.error('画面の記録',m.text().slice(0,300));});
@@ -94,7 +94,9 @@ const PORT=Number(argOf('--port',9411));
   await page.evaluate(()=>document.querySelector('[data-rhythm-mode-solo]')?.click());
   for(let i=0;i<5;i++){if(!(await clickText('^確認$|受け取る|閉じる|OK')))break;await page.waitForTimeout(300);}
   const display=await page.evaluate(id=>(RHYTHM_SONGS.find(s=>s.songId===id)||{}).displayName,SONG);
-  await page.evaluate(t=>{const el=[...document.querySelectorAll('[data-rhythm-song-list] button, [data-rhythm-song-list] [role=button]')].find(x=>(x.innerText||'').split('\n').some(l=>l.trim()===t));if(el){el.scrollIntoView();el.click();}},display);
+  // 題名は副題が付いて出ることがあるので、始まりが同じ行を選ぶ。版(short ver. など)は、そのあと版のボタンで選ぶ
+  await page.evaluate(t=>{const L=[...document.querySelectorAll('[data-rhythm-song-list] button, [data-rhythm-song-list] [role=button]')],ls=x=>(x.innerText||'').split('\n').map(l=>l.trim());const el=L.find(x=>ls(x).some(l=>l===t))||L.find(x=>ls(x).some(l=>l.startsWith(t+' ')));if(el){el.scrollIntoView();el.click();}},display);
+  await page.waitForTimeout(600);if(argOf('--ver'))console.log('版',argOf('--ver'),await clickText('^'+argOf('--ver').replace('.','\\.')+'$'));
   await page.waitForTimeout(800);
   await clickText('^\\d+ '+DIFF);await page.waitForTimeout(300);
   await page.screenshot({path:path.join(TMP,'select.png')});
@@ -107,6 +109,7 @@ const PORT=Number(argOf('--port',9411));
   //   ゲームの画面の曲の時間が進み始めるのを待ってから止める
   await page.waitForFunction(([sec,songId])=>{const text=(document.querySelector('[data-rhythm-play-area]')?.closest('body')||document.body).innerText,m=/(\d+):(\d\d)\s*\/\s*\d+:\d\d/.exec(text),left=/残り\s*(\d+):(\d\d)/.exec(text);
     /* 時間の表示が「残り 0:40」だけの画面では、曲の長さから引いて今の時間にする */const total=Number(((RHYTHM_SONGS.find(s=>s.songId===songId)||{}).difficulties||{}).EASY?.durationMs)/1000,at=m?Number(m[1])*60+Number(m[2]):left&&total?total-Number(left[1])*60-Number(left[2]):-1;return at>=Math.max(1,Math.floor(sec));},[from,SONG],{timeout:(from+90)*1000,polling:30});
+  console.log('演奏画面',await page.evaluate(()=>document.body.innerText.replace(/\s+/g,' ').slice(0,60)));
   await page.evaluate(sec=>window.__mhFreezeSong(sec),from);
   await page.addStyleTag({content:'[data-rhythm-life],[data-rhythm-life-down-slam],[data-rhythm-down-vignette]{visibility:hidden!important}'});
   await page.waitForTimeout(800);

@@ -1,0 +1,8 @@
+# 4曲だけ打点を作り、細かい速さ・拍の頭・動きを見る
+import json,subprocess,os,numpy as np,mt,run1
+from concurrent.futures import ProcessPoolExecutor
+if __name__=='__main__':
+    data=json.loads(subprocess.run(['node','-e',mt.NODE,mt.ROOT],capture_output=True,text=True,check=True).stdout);json.dump(data,open('songs.json','w'))
+    ids=['stay_with_me','stay_with_me_short','amakakeru_tsubasa','walkure_short','walkure','kimimachi_loop']
+    with ProcessPoolExecutor(3) as ex:list(ex.map(run1.ons,[mt.ROOT+'/'+data[k]['audio'] for k in ids]))
+    print('ok')
