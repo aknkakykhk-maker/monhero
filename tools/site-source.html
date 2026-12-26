@@ -1585,7 +1585,6 @@ var TITLE_THUMBS = {"xmas":"data:image/jpeg;base64,/9j/2wBDAAwMDAwNDA4PDw4TFRIVE
   .mhb.is-door.is-ready .bd-veil { opacity:0; }
   .mhb.is-door.is-ready .bd-ring { filter:drop-shadow(0 0 5px #ffb52e); }
   .mhb.is-door.is-ready .bd-disc > i { opacity:.7; animation:bdBreathe 2s ease-in-out infinite; }
-  .mhb.is-door [data-atsutool-entry] { top:calc(8px + env(safe-area-inset-top)); bottom:auto!important; }
   @keyframes bdBreathe { 50%{ opacity:.95; } }
   @media(max-height:619px){ .bd-pct { right:8px; font-size:24px; } .bd-start.mhg-plate { left:calc(50% - 105px); width:210px; } .bd-btn { top:-8px; } .bd-btn.is-news { left:6px; } .bd-btn.is-set { right:6px; } .bd-btn em { right:-4px; } }
   @media(orientation:landscape) and (max-height:619px){
@@ -1622,7 +1621,7 @@ var TITLE_THUMBS = {"xmas":"data:image/jpeg;base64,/9j/2wBDAAwMDAwNDA4PDw4TFRIVE
   @media(max-aspect-ratio:81/100) and (max-height:700px){ .mhb.is-door, .mhb.is-door[data-door-art] { --sh:147px; --d:100px; --gy:6px; --room:66px; } .bd-btn { top:-18px; } }
   /* 押したあと: この画面の写し(.bd-opening)が上に残り、下で HOME を組み立てる。動かすのは transform と opacity だけ、最後に真ん中を開く */
   .bd-opening { z-index:99998!important; }
-  .bd-opening .bd-seat, .bd-opening .bd-ring, .bd-opening .bd-btn, .bd-opening .bd-start, .bd-opening .bd-ver, .bd-opening .bd-tip, .bd-opening .bd-label, .bd-opening .bd-pct, .bd-opening [data-atsutool-entry] { opacity:0; transition:opacity .3s ease .1s; pointer-events:none; }
+  .bd-opening .bd-seat, .bd-opening .bd-ring, .bd-opening .bd-btn, .bd-opening .bd-start, .bd-opening .bd-ver, .bd-opening .bd-tip, .bd-opening .bd-label, .bd-opening .bd-pct { opacity:0; transition:opacity .3s ease .1s; pointer-events:none; }
   .bd-opening .bd-start { visibility:hidden; }
   .bd-opening .bd-disc { will-change:transform; box-shadow:none; }
   .bd-opening .bd-disc > i { animation:none!important; opacity:.8!important; }

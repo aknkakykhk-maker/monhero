@@ -39,7 +39,6 @@ function BootDoorScreen({ ready, label, art, artId, shape, artOn, artInstant, on
           <small className="bd-ver">VERSION {BUILD_DATE}</small>
         </>}
       </div>
-      {ready && !modal && typeof AtsutoolEntry === 'function' && <AtsutoolEntry/>}
       {modal}
     </main>
   );
