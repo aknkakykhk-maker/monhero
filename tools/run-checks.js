@@ -232,6 +232,7 @@ const FORCE_CHECKS = [
   // 保存キー(mh_*)は docs/spec/SAVE_DATA.md の一覧に載せる決まり。本体・データを触ったら必ず確かめる
   // (2026-10-12・新しいキーを一覧に書き忘れて main で落ちた。ファイル名の語では拾えない)
   { re: /^monster-hero\/(src\/parts\/.+\.jsx|data\/.+\.js|index\.html)$|^docs\/spec\/SAVE_DATA\.md$/, checks: ['boot/save-keys-check.js'], why: '保存キーが SAVE_DATA.md の一覧に載っているか' },
+  { re: /^monster-hero\/(sw\.js|src\/parts\/13-asset-source\.jsx)$|^tools\/boot\/sw-audio-fallback-check\.js$/, checks: ['boot/sw-audio-fallback-check.js'], why: '同じ場所に無い曲を、sw.js が置き場から読んで返すか・読み先がページの側と同じか' },
   { re: /^monster-hero\/(sw\.js|src\/parts\/(13-asset-source|14-audio|25-asset-cache)\.jsx)$|^supabase\/functions\/asset-sync\/|^docs\/sql\/game-assets\/|^tools\/boot\/asset-storage-check\.js$/, checks: ['boot/asset-storage-check.js'], why: '音源を Supabase の置き場から読む道(だめなら GitHub Pages・2回目は通信なし・中身の印の照合)と、写す側の関数の守り' },
   { re: /^monster-hero\/(sw\.js|src\/parts\/25-asset-cache\.jsx)$|^tools\/(build|stamp-version|stamp-game-build|build-asset-manifest)\.js$|^tools\/boot\/code-prefetch-check\.js$/, checks: ['boot/code-prefetch-check.js'], why: '新しい版を出したら必ず新しい本体が動くか(事前ダウンロードの JS・CSS)' },
   { re: /^(CLAUDE|AGENTS|README)\.md$|^docs\/|^\.claude\/skills\//, checks: ['rules-index-check.js'], why: 'ルールと資料' },
