@@ -471,11 +471,11 @@ const MSC_CSS = `
 //   決勝の相手は能力6つと技(試合の前の画面と同じ値)。ほかの出場者はこの大会では戦わないので、種の得意な間合いと覚える技だけ
 // 相手が使う技(試合・組み合わせ表・試合の前の画面で同じ物を見る。2026-12-26: 表示だけ種の技表の先頭を出していて、試合と違った)。
 //   ライバルは芯が選んだ技(techIds)をそのまま。無い相手は種の技表の先頭から個数ぶん(r1116-002)
-function monsucFoeTechs(list, opp) {
+const monsucFoeTechs = (list, opp) => {
   const all = Array.isArray(list) ? list : []; const o = opp || {};
   const own = Array.isArray(o.techIds) ? o.techIds.map((id) => all.find((t) => t.id === id)).filter(Boolean) : [];
   return own.length ? own : all.slice(0, Math.max(1, Number(o.techs) || 2));
-}
+};
 function MscEntrantPeek({ suc, s, info, catalog, e, isFoe, known, name, no, colors, onClose }) {
   const o = (isFoe && info.opp) || {};
   const DIST = typeof AMBW_DIST !== 'undefined' ? AMBW_DIST : ['零', '近', '中', '遠'];

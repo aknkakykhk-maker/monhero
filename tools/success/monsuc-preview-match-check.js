@@ -60,7 +60,7 @@ for (const aid of ['mua', 'atsu', 'kiki']) for (const b4 of [true, false]) for (
 // ⑥
 {
   const CUP = part('56-monhero-success-cup.jsx'); const R3 = part('56-monhero-success-r3-store.jsx');
-  const f = vm.runInNewContext(`${cut(CUP, 'function monsucFoeTechs', 'function MscEntrantPeek')};monsucFoeTechs`, { Array, Math, Number });
+  const f = vm.runInNewContext(`${cut(CUP, 'const monsucFoeTechs', 'function MscEntrantPeek')};monsucFoeTechs`, { Array, Math, Number });
   const all = ['a', 'b', 'c', 'd'].map((id) => ({ id })); const ids = (o) => f(all, o).map((t) => t.id).join('');
   ok(ids({ techIds: ['d', 'b'], techs: 2 }) === 'db' && ids({ techs: 3 }) === 'abc' && ids({ techIds: ['x'], techs: 1 }) === 'a' && ids({}) === 'ab', '⑥ 相手の技の選び方');
   ok(/isFoe \? monsucFoeTechs\(allTechs, o\)/.test(CUP) && /const foeTechs = monsucFoeTechs\(/.test(CUP) && /const ots = monsucFoeTechs\(/.test(R3), '⑥ 組み合わせ表・試合の前・試合が同じ選び方を見ていない');
