@@ -462,21 +462,32 @@ const overflowing = (page, rootSel) => page.evaluate((sel) => {
       for (const text of ['よろしく!', 'もちまる、調子どう?', 'ナイス!']) { await C.evaluate((t) => RHYTHM_MULTI.sendChat(t), text); await C.waitForTimeout(1300); }
       // 席の吹き出しは席のカードの中に収める(2026-11-07 社長のスクショ: 助手を呼ぶと吹き出しが増え、横・🔄横で席の下の曲の一覧に重なっていた・マモリ)。
       //   長い発言で、縦・横・🔄横のどれでも、吹き出しが自分の席のカードからはみ出さないことを見る
-      await C.evaluate(() => RHYTHM_MULTI.sendChat('今日はいっぱい遊ぼうね!いちばん長い吹き出しでもはみ出さないか見ています'));
-      await C.waitForTimeout(400);
+      //   2026-12-26 から、選曲の画面の発言は札の外の1か所(題字の場所)に順番に出る。長い発言の番が来るのを待ち、
+      //   題字の場所に最後まで出て、参加者の札・曲の一覧・上のボタンに重ならないことを見る
+      const LONG_SAY = '今日はいっぱい遊ぼうね!いちばん長い吹き出しでもはみ出さないか見ています';
+      const sayLong = async () => {
+        await C.evaluate((t) => RHYTHM_MULTI.sendChat(t), LONG_SAY);
+        await C.waitForFunction((t) => (document.querySelector('[data-rhythm-multi-say-text]')?.textContent || '') === t, LONG_SAY, { timeout: 16000 }).catch(() => {});
+      };
       for (const [w, h, rotated, label] of [[390, 844, false, '縦画面'], [844, 390, false, '横画面'], [390, 844, true, '回転(横)']]) {
         await C.setViewportSize({ width: w, height: h });
         await C.evaluate((on) => RHYTHM_VIEW_ROTATION.set(on ? 90 : 0), !!rotated);
         await C.waitForTimeout(rotated ? 900 : 500);
+        await sayLong();
         const bub = await C.evaluate(() => {
-          const list = [...document.querySelectorAll('[data-rhythm-multi-chat-bubble]:not([data-rhythm-multi-result-bubble])')].filter((el) => el.getBoundingClientRect().width > 0);
-          if (!list.length) return '(吹き出しが無い)';
-          return list.map((el) => {
-            const c = el.parentElement.getBoundingClientRect(); const b = (el.firstElementChild || el).getBoundingClientRect();
-            return b.top < c.top - 2 || b.bottom > c.bottom + 2 || b.left < c.left - 2 || b.right > c.right + 2 ? `はみ出し(下 ${Math.round(b.bottom - c.bottom)}px・右 ${Math.round(b.right - c.right)}px)` : '';
-          }).filter(Boolean).join(' / ');
+          if (document.querySelector('[data-rhythm-multi-member] [data-rhythm-multi-chat-bubble]')) return '札の上に吹き出しが出ている(名前と曲名が隠れる)';
+          const el = document.querySelector('[data-rhythm-multi-say-box]');
+          if (!el || !(el.getBoundingClientRect().width > 0)) return '(吹き出しが無い)';
+          const t = el.querySelector('[data-rhythm-multi-say-text]'); const b = el.getBoundingClientRect(); const out = [];
+          if (!/見ています$/.test(t.textContent)) out.push(`長い発言が出ていない(${t.textContent.slice(0, 10)})`);
+          if (t.scrollHeight > t.clientHeight + 1) out.push(`最後まで見えない(${t.scrollHeight}/${t.clientHeight})`);
+          document.querySelectorAll('[data-rhythm-multi] > header button, [data-rhythm-multi-member], [data-rhythm-song-list]').forEach((e) => {
+            const c = e.getBoundingClientRect();
+            if (Math.min(b.right, c.right) - Math.max(b.left, c.left) > 1 && Math.min(b.bottom, c.bottom) - Math.max(b.top, c.top) > 1) out.push(`「${(e.innerText || '').trim().slice(0, 8)}」に重なる`);
+          });
+          return out.join(' / ');
         });
-        check(`席の吹き出し(${label}): 長い発言でも、吹き出しが席のカードからはみ出さない(下の曲の一覧・部屋の札に重ならない)`, bub === '', bub);
+        check(`選曲の吹き出し(${label}): 長い発言でも最後まで読めて、部屋の札・曲の一覧・上のボタンに重ならない`, bub === '', bub);
       }
       await C.setViewportSize({ width: 390, height: 844 });
       await C.evaluate(() => RHYTHM_VIEW_ROTATION.set(0));

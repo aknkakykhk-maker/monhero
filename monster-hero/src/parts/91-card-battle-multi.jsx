@@ -456,7 +456,7 @@ const cardPvpIconId = (v) => {
 const cardPvpIconSrc = (v) => {
   const id = cardPvpIconId(v);
   if (!id) return null;
-  if (isImageIconValue(id)) return id;
+  if (isImageIconValue(id)) return typeof assistantArtFile === 'function' ? assistantArtFile(id) : id; // 前の記録の .PNG の道筋も今の絵へ(2026-12-22)
   try { const m = ALL_PLAYER_MONSTERS[id]; if (m && m.iconUrl) return m.faceIconUrl || m.iconUrl; } catch (_) { /* 無い環境 */ }
   try { const it = BREEDER_MARKET_ITEMS.find((x) => x.id === id && x.type === 'icon'); if (it) return it.icon; } catch (_) { /* 無い環境 */ }
   return null;

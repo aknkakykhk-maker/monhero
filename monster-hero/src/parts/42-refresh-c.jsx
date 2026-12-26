@@ -35,7 +35,7 @@ const RefreshMbStand = ({ mon = null }) => <span className="mhrc-stand" data-emp
 const refreshCWindow = () => (homeRefreshOn() && refreshWindowClass() ? '' : undefined);
 
 // 図鑑の詳細の札を丸ごと送る形(at … 当てる場面の頭)
-const rfDexLow = (at) => `${RF_H} ${at}.mhrc-dexcard{overflow-y:auto;overscroll-behavior:contain}${RF_H} ${at}.mhrc-dexcard [data-dex-desc]{height:auto!important;overflow:visible}${RF_H} ${at}.mhrc-dexcard [data-dex-tab-body]{flex:none;overflow:visible}`;
+const rfDexLow = (at) => `${RF_H} ${at}.mhrc-dexcard{overflow-y:auto;overscroll-behavior:contain}${RF_H} ${at}.mhrc-dexcard [data-dex-desc]{height:auto!important;overflow:visible}${RF_H} ${at}.mhrc-dexcard :is([data-dex-tab-body],[data-dex-closed]){flex:none;overflow:visible}`;
 const refreshCCss = () => `
 /* 何度も使う石の面(字を短くするため変数にする) */
 ${RF_H}{--rc0:${rfStone('#587568', 150, 40)};--rc1:${rfStone('#5e8274', 90, 30)}}
@@ -96,6 +96,8 @@ ${RF_H} [data-dex-entry].mh-mb-card{--g:#d9b45c;isolation:isolate;min-height:0;g
 ${RF_H} [data-dex-entry].mh-mb-card::before{content:"";position:absolute;z-index:-1;left:50%;top:7px;width:88px;height:88px;margin-left:-44px;border-radius:50%;background:url("images/home-refresh/ui/disc.webp") 50% 50%/102% no-repeat;box-shadow:0 0 0 2px var(--g),0 4px 5px 1px #000a}
 ${RF_H} [data-dex-entry]>span:first-child{width:94px;height:94px;border:0;border-radius:0;background:none!important;overflow:visible;filter:drop-shadow(0 3px 2px #000a)}
 ${RF_H} [data-dex-entry]>span:first-child>img{padding:2%!important}
+/* 3列のまま、固定名の最長8字にも札の左右の余白を使う */
+@media(max-width:389px){${RF_H} [data-dex-entry]>div.truncate{width:calc(100% + 6px);font-size:11px;letter-spacing:-.06em}}
 ${RF_H} [data-dex-entry]>div{color:#fff6dc;font-size:12px;text-shadow:0 1px 2px #000,0 0 3px #000}
 ${RF_H} [data-dex-entry]>div.text-\\[10px\\]{color:#ffd96a;font-size:10px}
 ${RF_H} [data-dex-entry]>[data-monster-type-badge]{width:100%;min-height:22px;border-radius:7px;background:${RF_POLISH};box-shadow:inset 0 1px 3px #000}
@@ -186,6 +188,10 @@ ${RF_H} .mhrc-dexcard [data-dex-category]{border-radius:7px}
 ${RF_H} :is(.mhrc-dexcard,[data-rfc-window]) [data-monster-type]{border-radius:7px;border-color:#e0ad4580;background:#0b1512;color:#fff0ca}
 ${RF_H} .mhrc-dexcard [data-dex-tab-skills] .grid>div{border:0;background:#0b1512;box-shadow:inset 0 1px 3px #000,0 0 0 1px #6f857a}
 ${RF_H} .mhrc-seal:has(>[width="34"]){width:64px;height:64px;margin:0 auto}
+/* 横の低い画面: 案内の文が最後まで見えるよう、鍵の印を小さく */
+@media(orientation:landscape) and (max-height:500px){${RF_H} [data-dex-closed] .mhrc-seal:has(>[width="34"]){width:46px;height:46px}}
+/* 幅320の図鑑の一覧: 7字・8字の名前が「…」で切れるので、その名前だけ字を縮める */
+@media(max-width:359px){${RF_H} [data-dex-entry-name]{line-height:16px}${RF_H} [data-dex-entry-name][data-len="7"]{font-size:11px!important;letter-spacing:-.02em}${RF_H} [data-dex-entry-name][data-len="8"]{font-size:10px!important;letter-spacing:-.03em}}
 @media(max-width:359px){${RF_H} [data-mh-screen]:has(>[data-dex-body])>.mh-screen-head h2{font-size:15px;letter-spacing:-.05em}${RF_H} [data-dex-side]>button>span:last-child{white-space:normal;word-break:keep-all;text-align:center;line-height:1.1}${RF_H} [data-dex-side]>button>.mh-mark{width:15px;height:15px}${RF_H} .mhrc-dexcard [data-dex-tab-skills] .grid{grid-template-columns:minmax(0,1fr)}}
 ${RF_H} .mhrc-dexcard [data-dex-tab-skills] .gap-2.font-mono{gap:5px;font-family:inherit;letter-spacing:-.05em;white-space:nowrap}
 ${RF_H} .mhrc-dexcard .py-12{padding-block:4px}
@@ -224,6 +230,20 @@ ${RF_H} [data-rfc-window]>div:first-child>div:last-child>:first-child{position:s
 ${RF_H} [data-rfc-window]>div:first-child>div:last-child>:nth-child(-n+2){grid-column:2}
 ${RF_H} [data-rfc-window]>div:first-child>div:last-child>:first-child{align-self:end}${RF_H} [data-rfc-window]>div:first-child>div:last-child>:nth-child(2){align-self:start}
 ${RF_H} [data-rfc-window] h3{font-size:19px;color:#fff3cf;${RF_CARVE}}
+/* 窓が最大幅384pxに届かない時は「閉じる」の下に名前の幅を確保する。編集の鉛筆も同じ行 */
+@media(max-width:415px){
+/* 名前を下げて増えた高さは、見出しの行のすき間で返す(下の中身を見る欄を縮めない) */
+${RF_H} [data-rfc-window]>div:first-child{row-gap:4px}
+${RF_H} [data-rfc-window]>div:first-child>div:last-child>:first-child>div>:first-child{max-width:100%;margin-top:34px;margin-bottom:2px}
+${RF_H} [data-rfc-window]>div:first-child h3{font-size:16px;padding-right:0}
+}
+@media(max-width:389px){${RF_H} [data-rfc-window]>div:first-child h3{font-size:13px}}
+/* 背の低い縦画面で総合力の内わけを開くと、中身の欄が 0px になり下のボタンが枠の外へ切れていた。開いている間だけ窓の中をまるごと送り、下のボタンは見える所に残す */
+@media(orientation:portrait) and (max-height:700px){
+${RF_H} [data-rfc-window]:has([data-power-breakdown]){overflow-y:auto}
+${RF_H} [data-rfc-window]:has([data-power-breakdown])>[data-monster-detail-body]{flex:none;overflow:visible}
+${RF_H} [data-rfc-window]:has([data-power-breakdown])>[data-rfc-grow]{position:sticky;bottom:-12px;z-index:3}
+}
 ${RF_H} [data-rfc-window]>div:first-child .bg-gradient-to-r.from-amber-950\\/70{border:0;background:${RF_POLISH};box-shadow:inset 0 1px 3px #000,0 0 0 1px #6f857a}
 ${RF_H} [data-rfc-window]>div:first-child .bg-gradient-to-r.from-amber-950\\/70 .font-mono{font-family:inherit;font-size:24px;color:#ffd96a}
 ${RF_H} [data-rfc-window]>div:first-child .text-amber-300.uppercase{font-size:11px;letter-spacing:0}
@@ -281,7 +301,13 @@ ${RF_H} :is(.mhrc-mon,.mh-mb-art,[data-mb-team]>button,[data-mb-pasture]>button,
 ${rfLand(`R [data-mb-hero].mh-refresh-facility-art{position:absolute!important;z-index:-1;left:0;bottom:0;width:36.5%!important;max-width:none;height:50%!important;margin:0;border-radius:0 14px 0 0;box-shadow:0 0 0 2px #e0ad45}R [data-mb-hero] .mh-refresh-facility-front>p{display:none}R [data-mb-entry] .mhp-row{margin-bottom:6px}R [data-mb-entry] .mhp-tile.big{min-height:78px;padding:3px 6px}R [data-mb-entry] .mhp-tile.big b{font-size:15px}R [data-mb-entry] .mhp-tile.big small{display:none}R .mhrc-trio>i{width:38px;height:38px}R .mhrc-trio>i:first-child{width:46px;height:46px}R .mhrc-rowmons{grid-template-columns:repeat(8,1fr)}R [data-mb-entry] .mhp-tile.small.wood{min-height:44px}R .mhrc-seal{width:32px;height:32px}R [data-mb-entry] .mhrc-shelf>.mhp-tile.navy{min-height:46px}R [data-mb-entry] .mhrc-shelf small{display:none}
 R [data-dex-entry]>span:first-child{width:78px;height:78px}R [data-dex-entry].mh-mb-card::before{width:74px;height:74px;margin-left:-37px;top:4px}
 R [data-mb-team]:not([data-mb-team="assist"])>button{width:42px;height:42px}R [data-mb-pasture]{height:60px;margin-bottom:9px;padding:6px 8px 4px;grid-template-rows:minmax(0,1fr)}R [data-mb-pasture]>*{aspect-ratio:auto;min-height:0}R [data-mb-pasture]>.mh-mb-slot{height:100%}R [data-mb-hero].mh-refresh-facility-art{height:60%!important}R [data-mh-screen]:has([data-amgr-band])>[data-mb-hero].mh-refresh-facility-art{height:38%!important}R [data-amgr-band]{position:relative;z-index:2;margin:0;gap:0 8px;padding:3px 8px 5px 10px}R [data-amgr-band]>p,R [data-amgr-band]>p[data-amgr-band-life]{grid-column:1;line-height:14px;letter-spacing:-.03em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}R [data-amgr-band]>p:nth-child(2){font-size:10px;letter-spacing:-.05em}R [data-amgr-band] [data-amgb-life-chip]{padding-block:1px}R [data-amgr-band]>button{grid-row:1/4}R [data-mh-screen]:has(>* [data-mb-team="assist"])>.mh-screen-head h2,R [data-mh-screen]:has(>[data-mb-team="assist"])>.mh-screen-head h2{font-size:17px;letter-spacing:-.04em}R [data-mb-list="pasture"] .mh-mb-card>div:has(>.text-emerald-200){top:60px}R [data-mb-list="assist"]{grid-template-columns:repeat(3,minmax(0,1fr))}R [data-mb-list="assist"] .mh-mb-art-l{height:92px!important}
-R [data-dex-skill-stage]>.mh-screen-head.mh-screen-head{margin:-8px -16px 0 0;padding-inline:8px}R [data-dex-art]{height:210px!important}R [data-dex-stage]{height:236px}R [data-rfc-teach]{display:grid;max-width:560px;grid-template-columns:140px minmax(0,1fr);align-items:center}R [data-rfc-teach]>div:first-child{grid-row:1/4}R [data-rfc-window]{max-width:680px}R [data-rfc-window]>div:first-child{grid-template-columns:128px minmax(0,1fr) minmax(0,1fr)}R [data-rfc-window]>div:first-child>div:first-child{grid-row:1/6}R [data-rfc-window]>div:first-child>div:last-child>*{grid-column:2}R [data-rfc-window]>div:first-child>div:last-child>:nth-child(2){grid-column:3;grid-row:1;margin-top:38px}R [data-rfc-window]>div:first-child>[class]>[data-power-breakdown]{grid-column:2/-1;grid-row:7}R [data-rfc-window]>div:first-child>div:last-child>[data-masu-lock-row]{grid-column:3;grid-row:2/6;align-self:center}R [data-rfc-window] [data-growth-stat-list]{grid-template-columns:repeat(4,minmax(0,1fr))}`)}
+R [data-dex-skill-stage]>.mh-screen-head.mh-screen-head{margin:-8px -16px 0 0;padding-inline:8px}R [data-dex-art]{height:210px!important}R [data-dex-stage]{height:236px}
+/* 横のアシスト詳細は題と閉じるを枠内に残し、説明だけを送る。イベントの注がある時は1行足す */
+R [data-rfc-teach]{display:grid;max-width:560px;height:100%;grid-template-columns:140px minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto;align-items:center}
+R [data-rfc-teach]:has([data-teach-detail-note]){grid-template-rows:auto auto minmax(0,1fr) auto}
+R [data-rfc-teach]>div:first-child{grid-row:1/-1}
+R [data-rfc-teach]>.overflow-y-auto{align-self:stretch}
+R [data-rfc-window]{max-width:680px}R [data-rfc-window]>div:first-child{grid-template-columns:128px minmax(0,1fr) minmax(0,1fr)}R [data-rfc-window]>div:first-child>div:first-child{grid-row:1/6}R [data-rfc-window]>div:first-child>div:last-child>*{grid-column:2}R [data-rfc-window]>div:first-child>div:last-child>:nth-child(2){grid-column:3;grid-row:1;margin-top:38px}R [data-rfc-window]>div:first-child>[class]>[data-power-breakdown]{grid-column:2/-1;grid-row:7}R [data-rfc-window]>div:first-child>div:last-child>[data-masu-lock-row]{grid-column:3;grid-row:2/6;align-self:center}R [data-rfc-window] [data-growth-stat-list]{grid-template-columns:repeat(4,minmax(0,1fr))}`)}
 @media(orientation:landscape) and (max-width:700px){${RF_H} [data-mh-screen]:has(>* [data-mb-team="assist"])>.mh-screen-head h2{font-size:13px}}
 /* 縦横ボタンで回した横: 場所の札が列の終わりへ落ちていたので、端末を横にした時と同じ場所(見出しの下)へ */
 ${RF_H} [data-mh-view-rotation="true"] ${RF_SHELL}>.mhp-hero.band:has(.mhp-hero-plate){grid-row-end:auto!important;align-self:auto!important}

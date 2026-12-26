@@ -38,6 +38,7 @@
 | [`tools/mode/CLAUDE.md`](../../tools/mode/CLAUDE.md) | 譜面生成ツール |
 | [`changelog-help-update` スキル](../../.claude/skills/changelog-help-update/SKILL.md) | 更新履歴・ヘルプ・助手の告知 |
 | [`rhythm-song-add` スキル](../../.claude/skills/rhythm-song-add/SKILL.md) | 新曲 |
+| [`song-short-cut` スキル](../../.claude/skills/song-short-cut/SKILL.md) | 長い曲を短く切ってつなぐ・写真からジャケット |
 | `monster-add`・`ui-rules` スキル | 新しい味方モンスター / 見た目 |
 | [`docs/depts/`](../depts/README.md) | 部ごとの手引き(自分の部の1枚だけ) |
 

@@ -57,7 +57,7 @@ ${LAMP}[aria-pressed="true"] .mhg-lamp-dot{background:radial-gradient(circle at 
 ${LAMP}[aria-pressed="true"] .mhg-lamp-dot::after{content:"";position:absolute;left:8.5px;top:4px;width:6px;height:12px;border:solid #3a2208;border-width:0 3.5px 3.5px 0;transform:rotate(42deg)}
 ${rgRoot()} .mhg-tag.lamp.lamp.lamp{color:#a9b8c8;background:linear-gradient(#0006,#0000 45%),#152234}${rgRoot()} .mhg-tag.lamp.lamp.lamp[aria-pressed="true"]{color:#fff;background:${rfStone('#48719c', 90, 30)}}
 /* カードのオプションの「立ち絵・コメント」も同じ見分け */
-${RF_H} [data-card-options] [data-rhythm-mode-assistant-toggles]>button{min-height:44px;padding:0 14px;border:2px solid transparent;border-radius:11px;color:#a9b8c8;font-size:12px;background:linear-gradient(#0006,#0000 45%),#152234;box-shadow:inset 0 2px 4px #000a,0 0 0 1px #4d6784}
+${RF_H} [data-card-options] [data-rhythm-mode-assistant-toggles]>button{min-height:44px;padding:0 6px;word-break:keep-all;overflow-wrap:normal;border:2px solid transparent;border-radius:11px;color:#a9b8c8;font-size:12px;background:linear-gradient(#0006,#0000 45%),#152234;box-shadow:inset 0 2px 4px #000a,0 0 0 1px #4d6784}
 ${RF_H} [data-card-options] [data-rhythm-mode-assistant-toggles]>button[aria-pressed="true"]{border:3px solid transparent;color:#fff;background:${rfStone('#48719c', 40, 30)};box-shadow:0 0 0 1.5px #0a0d0c,0 3px 0 1.5px #5a3d12;${RF_CARVE}}
 ${LAMP}:disabled{color:#99a39e;background:#2b302e;box-shadow:inset 0 0 0 1.5px #4a524e;text-shadow:none}
 ${rfLand(`R ${P}{padding-left:max(12px,var(--mh-sa-left,0px));padding-right:max(12px,var(--mh-sa-right,0px))}
