@@ -119,6 +119,9 @@ const probe = () => (async () => {
   for (const el of document.querySelectorAll('[data-assistant-life-roomview-sleep-eyes]')) {
     const base = el.parentElement && [...el.parentElement.querySelectorAll('img')].find(i => i !== el && !i.hasAttribute('data-assistant-life-roomview-sleep-eyes') && /images\/assistant\//.test(i.getAttribute('src') || ''));
     if (!base || !el.getClientRects().length) continue; const a = R(el), b = R(base);
+    // 閉じた目の線(SVG)は、顔アイコンの置き方の表(15-face-fit.jsx)と同じだけずらして重ねる。顔の絵のほうも同じ分だけ動いているので、動かした後の場所で比べる
+    const fit = el.tagName.toLowerCase() === 'svg' && typeof faceFitOf === 'function' ? faceFitOf(base.getAttribute('src'), faceFitSmall(b.r - b.l + 4)) : null;
+    if (fit) { const w = b.r - b.l, h = b.b - b.t; b.l += fit.x * w; b.t += fit.y * h; b.r = b.l + fit.s * w; b.b = b.t + fit.s * h; }
     overlays.push({ who: el.getAttribute('data-assistant-life-roomview-sleep-eyes'), d: Math.max(Math.abs(a.l - b.l), Math.abs(a.t - b.t), Math.abs(a.r - b.r), Math.abs(a.b - b.b)) });
   }
   return { imgs: out, overlays, rot };

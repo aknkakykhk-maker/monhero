@@ -254,7 +254,7 @@ const AssistantFace = ({ who, size = 88, accent, expression = null }) => {
          style={{ width:`${size}px`, height:`${size}px`, boxSizing:'border-box', border:`${edge}px solid ${accent}`, borderRadius:'22%', boxShadow:`0 ${Math.max(1, Math.round(size * 0.04))}px 0 ${assistantFaceShade(accent)}, 0 0 0 1px #0b1020`, ...(who.secret ? { background:'linear-gradient(180deg, #9a5a4a 0%, #e7a25c 55%, #f4c784 100%)' } : {}) }}>
       {src
         ? <img src={sharedAssistantFace(who, src)} alt={who.name} className={`w-full h-full ${who.imageFit === 'contain' ? 'object-contain p-0.5' : 'object-cover'}`}
-               data-story-secret={who.secret ? '1' : undefined}
+               data-story-secret={who.secret ? '1' : undefined} data-face-small={faceFitSmall(size) ? '1' : undefined}
                // シークレットの話し手(storyVariantWho)は、誰か分からないように影で描く(こげ茶の塗りつぶし)
                style={who.secret ? { filter:'brightness(0) invert(.12) sepia(1) saturate(1.2)' } : undefined}
                onError={()=>setSrc(src === fallback ? null : fallback)}/>
@@ -510,7 +510,7 @@ const BubbleFoldButton = ({ open, onToggle, size = 'md', className = '', who = n
       aria-label={open ? 'ひとことをたたむ' : 'ひとことを開く'} title={open ? '助手のひとことを畳む' : '助手のひとことを出す'} {...attrs}
       className={`mh-bubble-fold mhg-chip shrink-0 ${className}`}
       style={{ flexDirection:'column', justifyContent:'center', gap:'2px', width: size === 'sm' ? '44px' : '52px', height:'44px', padding:'3px 0 2px', borderRadius:'12px', margin:'0 0 2px' }}>
-      {faceSrc && <img src={faceSrc} alt="" aria-hidden="true" draggable={false} className="block shrink-0 rounded-full object-cover" style={{ width:'20px', height:'20px', border:`1px solid ${(face && face.accent) || '#55618a'}` }}/>}
+      {faceSrc && <img src={faceSrc} data-face-small="1" alt="" aria-hidden="true" draggable={false} className="block shrink-0 rounded-full object-cover" style={{ width:'20px', height:'20px', border:`1px solid ${(face && face.accent) || '#55618a'}` }}/>}
       <span style={{ fontSize:'11px', lineHeight:1 }}>{open ? 'たたむ' : '開く'}</span>
     </button>
   );

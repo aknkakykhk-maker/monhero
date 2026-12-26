@@ -56,12 +56,13 @@ function ShrunkArt({ src, maxHeight = 720, ...rest }) {
       const canvas = canvasRef.current;
       if (!live || !canvas) return;
       const scale = Math.min(1, maxHeight / Math.max(1, image.naturalHeight));
-      canvas.width = Math.max(1, Math.round(image.naturalWidth * scale));
-      canvas.height = Math.max(1, Math.round(image.naturalHeight * scale));
+      const fit = faceFitOf(src); // 助手の顔は頭の大きさと位置をそろえて写す
+      canvas.width = fit ? faceFitSide(image, maxHeight, fit) : Math.max(1, Math.round(image.naturalWidth * scale));
+      canvas.height = fit ? canvas.width : Math.max(1, Math.round(image.naturalHeight * scale));
       const ctx = canvas.getContext('2d');
       if (!ctx) { setPlain(true); return; }
       ctx.imageSmoothingQuality = 'high';
-      ctx.drawImage(image, 0, 0, canvas.width, canvas.height);
+      if (fit) faceFitDraw(ctx, image, canvas.width, fit); else ctx.drawImage(image, 0, 0, canvas.width, canvas.height);
     };
     image.onerror = () => { if (live) setPlain(true); };
     image.src = src;

@@ -91,16 +91,14 @@ check('③ 基準の点は、顔の範囲(FACE_BOXES)の中にある', outside.l
 
   // ⑤ 手書きの寄せ。いまある分(2026-10-26)だけを認める。増やすときは基準の側(顔アイコンを作り直す)で直す
   // 円盤石の行(◯◯_disc_icon と、モンスターの id そのもの)は円盤を真ん中に置く値なので数えない。ライガー(Tiger)は顔の行
-  const ALLOWED_MARKET = ['kiki_icon', 'snegurochka_awakened_icon', 'mua'];
-  const ALLOWED_ASSIST = ['kiki'];
+  const ALLOWED_MARKET = ['snegurochka_awakened_icon']; // 助手の絵(きき・みゅあ)は 15-face-fit.jsx の表へ移した(2026-12-26);
   const marketBlock = (market.match(/const MARKET_PROFILE_ICON_STYLES = \{([\s\S]*?)\n\};/) || [])[1] || '';
   const marketKeys = [...marketBlock.matchAll(/^\s{2}([A-Za-z_]+):/gm)].map((m) => m[1]);
   const faceRows = marketKeys.filter((k) => !/_disc_icon$/.test(k) && (!/^[A-Z]/.test(k) || k === 'Tiger'));
   const extraMarket = faceRows.filter((id) => !ALLOWED_MARKET.includes(id));
   check('⑤ マーケット・プロフィールの手書きの寄せ(顔の分)が増えていない', marketKeys.length > 10 && extraMarket.length === 0, extraMarket.length ? `増えた: ${extraMarket.join('・')} … 顔アイコンを基準で作り直して、寄せを使わない` : `${faceRows.length}件(これから基準へ移す)`);
-  const assistBlock = (dyeArt.match(/const ASSIST_CARD_ICON_STYLES = Object\.freeze\(\{([\s\S]*?)\}\);/) || [])[1] || '';
-  const assistRows = [...assistBlock.matchAll(/^\s+([a-z_]+):/gm)].map((m) => m[1]);
-  const extraAssist = assistRows.filter((id) => !ALLOWED_ASSIST.includes(id));
+  // アシストカードの寄せは 15-face-fit.jsx の表1つだけ。ID ごとの寄せの表・拡大の定数を、ほかに作らない(二重に拡大する)
+  const extraAssist = [...`${dyeArt}\n${market}`.matchAll(/const (ASSIST_CARD_ICON_STYLES|[A-Z_]+_ICON_ADJUSTMENT)\b/g)].map((m) => m[1]);
   check('⑤ アシストカードの手書きの寄せが増えていない', extraAssist.length === 0, extraAssist.join('・'));
 
   console.log(failed ? `\n${failed}件のNGがあります` : '\nすべてOK');

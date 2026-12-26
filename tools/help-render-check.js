@@ -134,6 +134,8 @@ const helpJsx = source.slice(from, to + END.length);
 const stubIcon = ({ size }) => React.createElement('i', { 'data-size': size });
 const transformed = babel.transformSync(
   `${helpData}\n${dataTablePrelude}\n` +
+  // 助手の顔の置き方の表(15-face-fit.jsx)。AssistantFace が枠の大きさの判定に使う
+  grab(source, 'const FACE_FIT_FACES = {', '// ① の CSS。') +
   // 本体側の「読み込めなかったときの守り」も同じ形で用意する
   // 公開前の項目を隠す絞り込みも本体と同じものを使う(このcheckでは全部を公開扱いにして中身まで描く)
   'const releasedForPlayers = () => true;\n' +
@@ -291,6 +293,7 @@ check('途中の項目では次の項目名を出す', text(render({ helpCatId: 
 // --- 読み込めなかったときも落ちない ---
 const emptyTransformed = babel.transformSync(
   `${dataTablePrelude}\n` +
+  grab(source, 'const FACE_FIT_FACES = {', '// ① の CSS。') +
   'const HELP_GUIDE = [];\nconst HELP_GUIDE_INTRO = "";\n' +
   'const helpCategoryById = () => null;\nconst helpTopicById = () => null;\n' +
   'const HelpScreen = ({ showHelp, helpCatId, helpTopicId, helpAssistantOpen, helpShort = false, setShowHelp, setHelpCatId, setHelpTopicId, setHelpAssistantOpen,\n' +

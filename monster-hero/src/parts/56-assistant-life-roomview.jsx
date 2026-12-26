@@ -245,8 +245,10 @@ function AssistantLifeSleepGlassesOff({ g, pid, isFace, w, h, style }) {
     </svg>);
 }
 function AssistantLifeSleepEyes({ pid, src, w, h, style }) {
+  // SVG の目・メガネを外した顔は、顔アイコンの置き方(15-face-fit.jsx)と同じだけ動かす。寝顔の絵(_sleep.PNG)は、その絵の置き方が同じ表にある
+  const over = typeof faceFitOverStyle === 'function' ? { ...style, ...faceFitOverStyle(src, w, h) } : style;
   const gl = assistantLifeSleepGlassesDef(pid, src);
-  if (gl) return <AssistantLifeSleepGlassesOff g={gl} pid={pid} isFace={/\/face\//.test(String(src || ''))} w={w} h={h} style={style}/>;
+  if (gl) return <AssistantLifeSleepGlassesOff g={gl} pid={pid} isFace={/\/face\//.test(String(src || ''))} w={w} h={h} style={over}/>;
   // すでに社長の寝顔の絵を出している(全身を差し替えた)ときは何も重ねない
   if (/_sleep\.(?:PNG|webp)/i.test(String(src || ''))) return null;
   {
@@ -257,7 +259,7 @@ function AssistantLifeSleepEyes({ pid, src, w, h, style }) {
       // 顔アイコンの枠の中(半透明の黒)では、下の起きている顔が寝顔のすき間から透けないよう、後ろを暗く塗る
       //   (2026-11-15 r1115-108 あつの顔を新しい全身画から作り直したら、古い絵の寝顔と王冠の位置がずれて透けた)
       const isFaceIcon = /\/face\//.test(String(src || ''));
-      return <img data-assistant-life-roomview-sleep-eyes={pid} src={art} alt="" aria-hidden="true" draggable={false}
+      return <img data-assistant-life-roomview-sleep-eyes={pid} src={art} data-face-small={isFaceIcon && typeof faceFitSmall === 'function' && faceFitSmall(w + 4) ? '1' : undefined} alt="" aria-hidden="true" draggable={false}
         style={{ position: 'absolute', width: w, height: h, maxWidth: 'none', pointerEvents: 'none', ...(isFaceIcon ? { background: '#16122a', borderRadius: '18%' } : {}), ...style, filter }}/>;
     }
   }
@@ -268,7 +270,7 @@ function AssistantLifeSleepEyes({ pid, src, w, h, style }) {
   if (!def || !who || !assistantLifeSleepMeasured(pid, src)) return null;
   const fid = `mhlse-${pid}${isFace ? '-f' : ''}`;
   return (
-    <svg data-assistant-life-roomview-sleep-eyes={pid} width={w} height={h} viewBox={`0 0 ${w} ${h}`} style={{ position: 'absolute', overflow: 'visible', pointerEvents: 'none', ...style }}>
+    <svg data-assistant-life-roomview-sleep-eyes={pid} width={w} height={h} viewBox={`0 0 ${w} ${h}`} style={{ position: 'absolute', overflow: 'visible', pointerEvents: 'none', ...over }}>
       <defs><filter id={fid} x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation={Math.max(0.6, w * 0.006)}/></filter></defs>
       {def.eyes.map(([fx, fy, fw, fh, skin], i) => {
         const cx = fx * w, cy = fy * h, ew = fw * w, eh = fh * h;
