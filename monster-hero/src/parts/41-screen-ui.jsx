@@ -220,9 +220,10 @@ const rotationAwarePortalTarget = () => {
 };
 // 新しい見た目(印が入のとき)を当てる窓の印。モンサクは木のまま(2026-12-22 社長)なので、モンサクを開いている間の窓には付けない
 const refreshWindowClass = () => (homeRefreshOn() && typeof document !== 'undefined' && !document.querySelector('[data-monhero-success]') ? ' rf' : '');
+// 画面より高い窓でも上が切れないよう、真ん中寄せは箱の my-auto でする(items-center だと、はみ出した上の分へ送れない・2026-12-26)
 const ModalFrame = ({ label, border='border-amber-400/70', onClose, children, narrow=false, zIndex=MODAL_Z.dialog }) => (
-  <div onClick={onClose||undefined} className={`mh-mframe${refreshWindowClass()} fixed inset-0 flex items-center justify-center overflow-y-auto px-4`} style={{position:'fixed',inset:0,paddingTop:'max(16px, env(safe-area-inset-top))',paddingBottom:'max(16px, env(safe-area-inset-bottom))',backgroundColor:'rgba(2,6,23,0.94)',zIndex}} role="dialog" aria-modal="true" aria-label={label}>
-    <div onClick={e=>e.stopPropagation()} className={`w-full ${narrow?'max-w-[280px]':'max-w-sm'} rounded-3xl border-2 ${border} bg-slate-950 p-4 shadow-2xl`}>{children}</div>
+  <div onClick={onClose||undefined} className={`mh-mframe${refreshWindowClass()} fixed inset-0 flex items-start justify-center overflow-y-auto px-4`} style={{position:'fixed',inset:0,paddingTop:'max(16px, env(safe-area-inset-top))',paddingBottom:'max(16px, env(safe-area-inset-bottom))',backgroundColor:'rgba(2,6,23,0.94)',zIndex}} role="dialog" aria-modal="true" aria-label={label}>
+    <div onClick={e=>e.stopPropagation()} className={`my-auto w-full ${narrow?'max-w-[280px]':'max-w-sm'} rounded-3xl border-2 ${border} bg-slate-950 p-4 shadow-2xl`}>{children}</div>
   </div>
 );
 // 2026-12-06 束1(r1206-004): 全部の窓の「閉じる・キャンセル」を副の薄い板(PlateButton thin)にそろえた
@@ -1059,17 +1060,20 @@ const NameEditModal = ({ title, value, onChange, maxLength, onCancel, onSave, bo
 );
 // 確認の窓。title は問いかけ、message は何が起きるか(取り消せるかどうかも書く)。
 // danger のときは決定ボタンを危険な操作の型(mh-button-danger)にする(削除など、元に戻せない操作)
+// label … 題に部品を渡す時の、読み上げの字
+// cancelLabel … 控えのボタンの字(「いいえ」「戦いを続ける」など)/ children … 文の下に足す物
 // outside=false … 窓の外を押しても閉じない / busy … 処理中(両方のボタンを押せなくする)。busyLabel はその間の字
-const ConfirmSheet = ({ title, message='', confirmLabel='OK', danger=false, onConfirm, onCancel, zIndex=MODAL_Z.confirm, outside=true, busy=false, busyLabel='' }) => (
-  <ModalFrame label={title} border={danger?'border-red-400/70':'border-amber-400/70'} onClose={outside?onCancel:null} zIndex={zIndex}>
+const ConfirmSheet = ({ title, message='', confirmLabel='OK', danger=false, onConfirm, onCancel, zIndex=MODAL_Z.confirm, outside=true, busy=false, busyLabel='', cancelLabel='キャンセル', children=null, label='' }) => (
+  <ModalFrame label={label||title} border={danger?'border-red-400/70':'border-amber-400/70'} onClose={outside?onCancel:null} zIndex={zIndex}>
     <h3 data-confirm-sheet className={`mh-win-hd${danger?' danger':''} text-center text-base font-black leading-snug ${danger?'text-red-200':'text-amber-200'}`} style={JA_LABEL_STYLE}>{typeof title==='string'?jaWrap(title):title}</h3>
     {/* 1行の文は真ん中・折れる文は左そろえ(w-fit で箱ごと真ん中へ) */}
     {message&&<p className="mx-auto mt-3 w-fit whitespace-pre-line text-[13px] font-bold leading-relaxed text-slate-200" style={JA_WRAP_STYLE}>{typeof message==='string'?jaWrap(message):message}</p>}
+    {children}
     {/* 足は「キャンセル(左・副)/ 決める(右・主)」の順(ui-rules §14)。消す操作は赤の板(2026-12-06 束1) */}
     {/* 決める字が長い(7字以上)ときは 320 幅で収まらないので、縦に2段(上が決める) */}
     {String(confirmLabel).length > 6
-      ? <div className="mt-4 grid grid-cols-1 gap-2"><PlateButton wide tone={danger ? 'danger' : 'gold'} disabled={busy} onClick={onConfirm}>{busy && busyLabel ? busyLabel : confirmLabel}</PlateButton><ModalCloseButton onClick={onCancel} disabled={busy} label="キャンセル"/></div>
-      : <PlateRow className="mt-4"><ModalCloseButton onClick={onCancel} disabled={busy} label="キャンセル"/><PlateButton wide tone={danger ? 'danger' : 'gold'} disabled={busy} onClick={onConfirm}>{busy && busyLabel ? busyLabel : confirmLabel}</PlateButton></PlateRow>}
+      ? <div className="mt-4 grid grid-cols-1 gap-2"><PlateButton wide tone={danger ? 'danger' : 'gold'} disabled={busy} onClick={onConfirm}>{busy && busyLabel ? busyLabel : confirmLabel}</PlateButton><ModalCloseButton onClick={onCancel} disabled={busy} label={cancelLabel}/></div>
+      : <PlateRow className="mt-4"><ModalCloseButton onClick={onCancel} disabled={busy} label={cancelLabel}/><PlateButton wide tone={danger ? 'danger' : 'gold'} disabled={busy} onClick={onConfirm}>{busy && busyLabel ? busyLabel : confirmLabel}</PlateButton></PlateRow>}
   </ModalFrame>
 );
 

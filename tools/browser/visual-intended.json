@@ -2,144 +2,74 @@
  "note": "撮り比べの「意図した違い」の控え。社長が写真で OK した見た目の変更だけを、その PR の間だけ1画面・1サイズずつ書く。main に入ったら消す。書き方は docs/rules/BUILD_CHECKS.md",
  "entries": [
   {
-   "scene": "life-friend",
+   "scene": "home-assistant-help",
    "size": "tate",
-   "maxRate": 34.8,
-   "reason": "フレンドの画面の置き手紙の札を、「まとめて書く」「置き手紙を読む」の2つのボタンに替えた",
-   "ok": "r1226-042"
+   "maxRate": 66.1,
+   "reason": "助手の説明の窓を、石の板と金の縁の共通の窓(AssistantGuideSheet)にした",
+   "ok": "r1226-088"
   },
   {
-   "scene": "life-friend",
+   "scene": "home-assistant-help",
    "size": "yoko",
-   "maxRate": 8.4,
-   "reason": "フレンドの画面の置き手紙の札を、「まとめて書く」「置き手紙を読む」の2つのボタンに替えた",
-   "ok": "r1226-042"
+   "maxRate": 37,
+   "reason": "助手の説明の窓を、石の板と金の縁の共通の窓(AssistantGuideSheet)にした",
+   "ok": "r1226-088"
   },
   {
-   "scene": "life-friend",
+   "scene": "home-assistant-help",
    "size": "pc",
-   "maxRate": 12.7,
-   "reason": "フレンドの画面の置き手紙の札を、「まとめて書く」「置き手紙を読む」の2つのボタンに替えた",
-   "ok": "r1226-042"
-  },
-  {
-   "scene": "beat-songs",
-   "size": "pc",
-   "maxRate": 78,
-   "reason": "1人の曲選びを、パソコンの画面いっぱいに使う(左に一覧・右に選んだ曲)",
-   "ok": "r1226-091"
+   "maxRate": 19.7,
+   "reason": "助手の説明の窓を、石の板と金の縁の共通の窓(AssistantGuideSheet)にした",
+   "ok": "r1226-088"
   },
   {
    "scene": "beat-songs-versions",
-   "size": "pc",
-   "maxRate": 78,
-   "reason": "1人の曲選びを、パソコンの画面いっぱいに使う(左に一覧・右に選んだ曲)",
-   "ok": "r1226-091"
-  },
-  {
-   "scene": "beat-result",
-   "size": "pc",
-   "maxRate": 83,
-   "reason": "1人で遊んだ後の結果画面を、パソコンの画面いっぱいに使う(左に曲とランク・右に点と判定)",
-   "ok": "r1226-091"
-  },
-  {
-   "scene": "beat-result-record",
-   "size": "pc",
-   "maxRate": 83,
-   "reason": "1人で遊んだ後の結果画面を、パソコンの画面いっぱいに使う(左に曲とランク・右に点と判定)",
-   "ok": "r1226-091"
-  },
-  {
-   "scene": "beat-result-fc",
-   "size": "pc",
-   "maxRate": 83,
-   "reason": "1人で遊んだ後の結果画面を、パソコンの画面いっぱいに使う(左に曲とランク・右に点と判定)",
-   "ok": "r1226-091"
-  },
-  {
-   "scene": "battle-menu",
-   "size": "tate",
-   "maxRate": 0.8,
-   "reason": "戻るボタンの字を「ホームへ戻る」にそろえた",
-   "ok": "r1226-032"
-  },
-  {
-   "scene": "monsuc-home",
-   "size": "tate",
-   "maxRate": 0.8,
-   "reason": "戻るボタンの字を「ホームへ戻る」にそろえた",
-   "ok": "r1226-032"
-  },
-  {
-   "scene": "temple",
-   "size": "tate",
-   "maxRate": 0.8,
-   "reason": "戻るボタンの字を「ホームへ戻る」にそろえた",
-   "ok": "r1226-032"
-  },
-  {
-   "scene": "settings",
-   "size": "tate",
-   "maxRate": 0.8,
-   "reason": "戻るボタンの字を「ホームへ戻る」にそろえた",
-   "ok": "r1226-032"
-  },
-  {
-   "scene": "temple",
    "size": "yoko",
-   "maxRate": 9.5,
-   "reason": "戻るボタンの字を「ホームへ戻る」にそろえた",
-   "ok": "r1226-032"
+   "maxRate": 2.7,
+   "reason": "曲選びのせまい一覧で、ランクの字がジャケットに隠れないよう、ジャケットと円盤石の大きさと位置を変えた",
+   "ok": "r1226-108"
   },
   {
-   "scene": "battle-menu",
+   "scene": "beat-songs",
    "size": "yoko",
-   "maxRate": 0.8,
-   "reason": "戻るボタンの字を「ホームへ戻る」にそろえた",
-   "ok": "r1226-032"
+   "maxRate": 2.6,
+   "reason": "曲選びのせまい一覧で、ランクの字がジャケットに隠れないよう、ジャケットと円盤石の大きさと位置を変えた",
+   "ok": "r1226-108"
   },
   {
-   "scene": "monsuc-home",
+   "scene": "beat-songs-versions-rot",
+   "size": "tate",
+   "maxRate": 2.6,
+   "reason": "曲選びのせまい一覧で、ランクの字がジャケットに隠れないよう、ジャケットと円盤石の大きさと位置を変えた",
+   "ok": "r1226-108"
+  },
+  {
+   "scene": "beat-play",
    "size": "yoko",
-   "maxRate": 0.8,
-   "reason": "戻るボタンの字を「ホームへ戻る」にそろえた",
-   "ok": "r1226-032"
+   "maxRate": 1.1,
+   "reason": "演奏中の曲の進みの線を、画面の上の端から残り時間の下へ移した",
+   "ok": "r1226-108"
   },
   {
-   "scene": "settings",
-   "size": "yoko",
-   "maxRate": 0.8,
-   "reason": "戻るボタンの字を「ホームへ戻る」にそろえた",
-   "ok": "r1226-032"
+   "scene": "beat-play",
+   "size": "rot",
+   "maxRate": 1.1,
+   "reason": "演奏中の曲の進みの線を、画面の上の端から残り時間の下へ移した",
+   "ok": "r1226-108"
   },
   {
-   "scene": "battle-menu",
+   "scene": "beat-play",
+   "size": "tate",
+   "maxRate": 0.9,
+   "reason": "演奏中の曲の進みの線を、画面の上の端から残り時間の下へ移した",
+   "ok": "r1226-108"
+  },
+  {
+   "scene": "beat-play",
    "size": "pc",
-   "maxRate": 0.35,
-   "reason": "戻るボタンの字を「ホームへ戻る」にそろえた",
-   "ok": "r1226-032"
-  },
-  {
-   "scene": "monsuc-home",
-   "size": "pc",
-   "maxRate": 0.35,
-   "reason": "戻るボタンの字を「ホームへ戻る」にそろえた",
-   "ok": "r1226-032"
-  },
-  {
-   "scene": "temple",
-   "size": "pc",
-   "maxRate": 0.35,
-   "reason": "戻るボタンの字を「ホームへ戻る」にそろえた",
-   "ok": "r1226-032"
-  },
-  {
-   "scene": "settings",
-   "size": "pc",
-   "maxRate": 0.35,
-   "reason": "戻るボタンの字を「ホームへ戻る」にそろえた",
-   "ok": "r1226-032"
+   "maxRate": 0.6,
+   "reason": "演奏中の曲の進みの線を、画面の上の端から残り時間の下へ移した",
+   "ok": "r1226-108"
   }
  ]
 }

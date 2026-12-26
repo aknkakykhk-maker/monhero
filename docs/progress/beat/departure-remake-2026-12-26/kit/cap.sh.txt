@@ -1,0 +1,3 @@
+# 名前 根 曲 難易度 区間 ポート [見本json マーカー]
+cd /home/user/monhero; S=/tmp/claude-0/s/037019741920/scratchpad; s=$(date +%s)
+node tools/mode/rhythm-chart-sample-video.js --root $2 --song $3 --diff $4 --clips $5 --out $S/vid/$1 --name $1 --fps 15 --w 360 --h 780 --port $6 ${7:+--notes $7 --marker $8} > $S/vid/$1.log 2>&1; echo "$1 exit $? $(( $(date +%s)-s ))秒 $(grep 自動演奏 $S/vid/$1.log | cut -c1-160)" >> $S/vid/done.txt
