@@ -1,4 +1,8 @@
 {
  "note": "撮り比べの「意図した違い」の控え。社長が写真で OK した見た目の変更だけを、その PR の間だけ1画面・1サイズずつ書く。main に入ったら消す。書き方は docs/rules/BUILD_CHECKS.md",
- "entries": []
+ "entries": [
+  {"scene": "beat-songs", "size": "yoko", "maxRate": 0.15, "reason": "横の曲選びの♡を6px下げ、版の札から離した", "ok": "r1226-093"},
+  {"scene": "beat-songs-versions", "size": "yoko", "maxRate": 0.15, "reason": "横の曲選びの♡を6px下げ、版の札から離した", "ok": "r1226-093"},
+  {"scene": "beat-songs-versions-rot", "size": "tate", "maxRate": 0.15, "reason": "横の曲選びの♡を6px下げ、版の札から離した", "ok": "r1226-093"}
+ ]
 }

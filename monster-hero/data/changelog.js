@@ -47,7 +47,7 @@ const CHANGELOG = [
     ],
   },
   {
-    date: "2026-12-26 22:38", seenAliases:['fix-136r0j'], type:'fix', group:'rhythm', status:'new', minor:true, helpId:'rhythm-dungeon', title:'ダンジョンの知らせと、曲名まわりなどの表示を直しました',
+    date: "2026-12-26 22:38", seenAliases:['fix-136r0j','fix-o1wxn1'], type:'fix', group:'rhythm', status:'new', minor:true, helpId:'rhythm-dungeon', title:'ダンジョンの知らせと、曲名まわりなどの表示を直しました',
     items:[
       '■ダンジョン',
       'ダンジョンの曲を選ぶ画面に、「曲を決めると、この階では選び直せません」と出ます。',
