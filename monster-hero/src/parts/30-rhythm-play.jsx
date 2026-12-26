@@ -1909,6 +1909,7 @@ const rhythmRecordSeDelayOf=(isNewRecord,failed,practice,celebrateSeWhen)=>!isNe
    「フルコンボの大きな表示」を「なし」にしたときだけ出さない。おまかせでは、動きを減らす設定でも控えめな形で出す */
 const rhythmFullComboBandMode=settings=>{const v=rhythmFxPick(settings,'fullComboBig');if(v==='OFF'||v==='NONE')return 'off';
   return 'full';};// ★2026-11-24(r1119-143 追記4): おまかせは軽量モード・演出量「最小」でも全部出す(控えめな形にしない)
+const RHYTHM_QUEST_BAND_MS=1600; // ビートクエストの演奏で、フルコンボの帯を見せておく長さ(帯を出した時だけ)
 const RHYTHM_FULLCOMBO_CONFETTI=Object.freeze(Array.from({length:22},(_,k)=>Object.freeze({x:((k*37)%100)+.5,h:(k*47)%360,d:((k*13)%9)/20,s:.8+((k*7)%5)/10,r:((k*29)%2)?1:-1})));
 const RhythmTapTest=({song,difficulty,settings:settingsIn,bestRecord,monsterEntries,onComplete,onExit,raidPlay=false,holdResultCount=false,quickRunAward=null,beatRankAward=null,onRankBarFull=null,onRankBarDone=null,onRankBarStart=null,debugPlay=false,tutorial=false,calibrating=false,onApplyCalibration=null,multi=false,multiRewardScale=1,lineAdjust=null,breederName='',rankTrialAtMs=0,regularSolo=false,onPlayHell=null,voiceAssistantId='',dungeon=null})=>{
   /* ビートダンジョン(39-rhythm-dungeon.jsx の rhythmDungeonPlayConfig)。null のときはふつうの演奏とまったく同じ */
@@ -2501,7 +2502,7 @@ const RhythmTapTest=({song,difficulty,settings:settingsIn,bestRecord,monsterEntr
   const luckGaugeRef=useRef(null),luckPointsRef=useRef(null),luckBannerTimerRef=useRef(null);
   const [luckyRush,setLuckyRush]=useState(false);
   const [luckyBanner,setLuckyBanner]=useState(null);
-  const luckOn=settings.luckyRush!==false&&!tutorial&&!calibrating&&!multi&&!(dungeon&&dungeon.quest&&dungeon.quest.rush);
+  const luckOn=settings.luckyRush!==false&&!tutorial&&!calibrating&&!multi&&!(dungeon&&dungeon.quest&&dungeon.quest.turn);
   // 置いたまま使い回す形(monSteadyOn)では React を通さず、文字と印だけ書く(出し入れすると演奏画面全体を2回作り直していた・2026-12-22)
   const luckBannerElRef=useRef(null);
   const showLuckyBanner=useCallback((text,kind)=>{RHYTHM_FRAME_DIAG.cue(kind==='rush'?'rush':'lucky');/* かくつきの記録に、文字が出た時刻を残す */if(luckBannerTimerRef.current)clearTimeout(luckBannerTimerRef.current);
@@ -3167,9 +3168,9 @@ run.combo=keptCombo;run.maxCombo=Math.max(run.maxCombo,keptCombo);run.counts[jud
 /* 最後のノーツを取りきった瞬間、BAD・MISS・落とした刻みが無ければ演奏画面の上へ「FULL COMBO」の帯を出す(曲の終わりを待たない)。
    判定・スコア・保存には触らない。称号の決め方はリザルトと同じ rhythmResultAchievements。アシスト・練習・タイミング合わせ・判定ラインの調整では出さない */
 if(!run.fullComboBandShown&&!assistOn&&!tutorial&&!calibrating&&!lineAdjustRef.current&&chart.totalNotes>0&&RHYTHM_JUDGMENT_IDS.reduce((sum,id)=>sum+(Number(run.counts[id])||0),0)>=chart.totalNotes){run.fullComboBandShown=true;
-  const ach=rhythmResultAchievements(run.counts,chart.totalNotes,run.tickRules?run.tickMiss:0,{marv:run.nodeBelowMarv,exc:run.nodeBelowExc});resultVoiceRef.current.prepare(rhythmCelebrateTierOf(ach));/* ビートクエストの番の演奏では、帯も締めの光も出さない(すぐ戦いへ戻る) */const bandMode=questTurnRef.current?'off':rhythmFullComboBandMode(settingsLiveRef.current||settings);const bandEl=fullComboBandRef.current;
+  const ach=rhythmResultAchievements(run.counts,chart.totalNotes,run.tickRules?run.tickMiss:0,{marv:run.nodeBelowMarv,exc:run.nodeBelowExc});resultVoiceRef.current.prepare(rhythmCelebrateTierOf(ach));/* ビートクエストの番の演奏では、帯も締めの光も出さない(すぐ戦いへ戻る)。1曲通すビートラッシュでは出す */const bandMode=questTurnRef.current&&!dungeonRef.current.quest.rush?'off':rhythmFullComboBandMode(settingsLiveRef.current||settings);const bandEl=fullComboBandRef.current;
   if(bandEl&&bandMode!=='off'&&(ach.fullCombo||ach.allExcellent||ach.allMarvelous)){const tier=ach.allMarvelous?'am':ach.allExcellent?'ae':'fc';const label=bandEl.querySelector('[data-rhythm-fullcombo-title]');if(label)label.textContent=tier==='am'?'ALL MARVELOUS':tier==='ae'?'ALL EXCELLENT':'FULL COMBO';
-    bandEl.dataset.tier=tier;bandEl.dataset.mode=bandMode;bandEl.hidden=false;bandEl.dataset.on='1';
+    bandEl.dataset.tier=tier;bandEl.dataset.mode=bandMode;bandEl.hidden=false;bandEl.dataset.on='1';run.fullComboBandAt=performance.now();
     /* 締めの光(③-2): 最後の1打で判定線が幅いっぱいに光り、ふちを大きな光が奥へ駆け上がる */
     if(canvasNotes&&!settings.lightweightMode)RHYTHM_CANVAS_RENDERER.pushEdgeRun(tier);}}
 // ライフ変化は能力(無敵・我慢)を通してから反映する。判定・コンボ・スコアそのものは変えない(§4.2)
@@ -3441,7 +3442,7 @@ if(settings.timingDisplay==='METER'&&judgment!=='MISS'&&typeof deltaMs==='number
   /* ビートクエストのターン制(T1): 6秒の譜面を終えたら、お祝い・結果の画面を出さずにすぐクエストの画面へ戻る(結果は onComplete で渡し済み)。questdone … 演奏の最後の絵を残したまま、戻るのを待っている */
   //   フルコンボの時は今までどおり status が celebrate になり、音もそこで鳴る。絵(大きな表示)だけを出さない
   const questTurnExitRef=useRef(false);
-  useEffect(()=>{if(!(dungeon&&dungeon.quest&&dungeon.quest.turn))return;if((view.status==='questdone'||view.status==='celebrate'||view.status==='result')&&!questTurnExitRef.current){questTurnExitRef.current=true;const t=setTimeout(()=>{if(typeof onExit==='function')onExit();},60);return ()=>clearTimeout(t);}return undefined;},[view.status]);
+  useEffect(()=>{if(!(dungeon&&dungeon.quest&&dungeon.quest.turn))return;if((view.status==='questdone'||view.status==='celebrate'||view.status==='result')&&!questTurnExitRef.current){questTurnExitRef.current=true;/* フルコンボの帯が出ている時(ビートラッシュ)は、出てから1.6秒は見せてから戻る。曲の終わりが早い譜面で、お祝いが途中で切れないように。お祝いの状態が1.8秒で終わるより先に戻る */const at=runRef.current?.fullComboBandAt,left=at?RHYTHM_QUEST_BAND_MS-(performance.now()-at):0;const t=setTimeout(()=>{if(typeof onExit==='function')onExit();},Math.max(60,left));return ()=>clearTimeout(t);}return undefined;},[view.status]);
   // 見せ場の光は、止まった演奏の輪のかわりに、ノーツと同じ板へ描く(板も層も足さない)。結果へ進む・押して飛ばすと、すぐ止まる
   //   ビートクエストの番の演奏では描かない(演奏の最後の絵のまま戦いへ戻る)
   useEffect(()=>{
