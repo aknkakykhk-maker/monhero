@@ -6,6 +6,8 @@
 //   ② 初めての本番のバトルのあと、「つづきのれんしゅう」の誘いが出ているあいだは、待たせたお話を流さない(保存の読み込みが遅いときも)
 //   ③ その誘いから練習を始めても、お話は後ろに出ない
 //   ④ 誘いを断って閉じると、待たせたお話が流れる
+//   ⑤ ふつうの速さ(0.4秒おき)で押し続けた人は、待たされ続けずに進める
+//   ⑥ 誘いは HOME だけに出る。ほかの画面では隠れ、HOME に戻ると同じ頁から出る
 // 強化を選ぶ文(4つの中から2つ)は battle/battle-tutorial-check.js
 require('../shared-serve'); // :8899 が無ければ立てる
 const { passTitle, waitTitle } = require('./pass-boot');
@@ -75,7 +77,18 @@ const check = (name, ok, detail = '') => { console.log(`${ok ? 'OK' : 'NG'}: ${n
     await page.waitForTimeout(700); await page.locator('[data-battle-guide-later]').tap(); await page.waitForTimeout(300);
     check('① 少しおいて「今は見ない」を押すと進む', (await app('tutorialStep')) === last + 1);
   };
-  const results = await Promise.allSettled([more(0), more(60), start(), twice()]);
+  const steady = async () => {
+    const { page, app } = await boot(0), later = page.locator('[data-battle-guide-later]');
+    const last = await page.evaluate(() => window.__APP('assistantBattleGuidePages(selectedAssistantId, storyOneAtATime && !firstBattleDone)').findIndex((p) => p.offer === 'battleGuide'));
+    await app(`(setTutorialKind('battleGuide'),setTutorialStep(${last}))`); await later.waitFor();
+    const press = () => page.evaluate(() => { const b = document.querySelector('[data-battle-guide-later]'); if (b) b.click(); return !!b; });
+    let n = 0; while (n < 6 && await press()) { n++; await page.waitForTimeout(400); }
+    check('⑤ 0.4秒おきに押し続けても、3回までに進める', n <= 3 && (await app('tutorialStep')) === last + 1, `${n}回`);
+    await app(`setTutorialStep(${last})`); await later.waitFor(); await app("setGameState('BATTLE_MENU')"); await page.waitForTimeout(500);
+    const away = await later.count(); await app("setGameState('HOME')"); await page.waitForTimeout(500);
+    check('⑥ HOME を離れると誘いが隠れ、戻ると同じ頁から出る', away === 0 && await later.count() === 1 && (await app('tutorialStep')) === last, `離れた所 ${away}・戻った所 ${await later.count()}`);
+  };
+  const results = await Promise.allSettled([more(0), more(60), start(), twice(), steady()]);
   results.forEach((r) => { if (r.status === 'rejected') check('最後まで進める', false, String(r.reason.message).slice(0, 300)); });
   check('画面のエラーが無い', errors.length === 0, errors.slice(0, 2).join(' / '));
   await browser.close();

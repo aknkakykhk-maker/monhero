@@ -291,7 +291,6 @@ function MonsterHeroGame() {
   const [tutorialStep, setTutorialStep] = useState(null);
   // 'intro'=最初のあいさつ / 'tour'=村の案内 / 'battleGuide'=バトル練習の初回案内
   const [tutorialKind, setTutorialKind] = useState('tour');
-  const tutorialPressHold = useFreshPressHold(`${tutorialKind}:${tutorialStep}`); // 誘いのページのボタンは、出てすぐの続けた押しを受けない(41-screen-ui.jsx)
   // 助手のデバッグ表示。'lines'=全セリフ / 'expressions'=全表情 / 'conditions'=条件つき / 'spam'=連打
   const [assistantDebug, setAssistantDebug] = useState(null);
   // 助手えらび(はじめての人)。選んだ助手と、くわしい紹介を開いている助手(2026-11-11 案9。顔と一言を1行ずつ並べ、紹介はタップで開く)
@@ -13955,6 +13954,9 @@ function MonsterHeroGame() {
     setGameState(assistantChosen ? 'PROFILE' : 'ASSISTANT_SELECT');
   }, [bootPhase, gameState, onboarded, onboardingPreview, assistantChosen]);
 
+  // 練習の誘い(はじめて・つづき)は HOME の案内。ほかの画面・お話・サクセスの上には出さず、HOME に戻ったら同じ頁から出す
+  const battleOfferAway = (tutorialKind === 'battleGuide' || tutorialKind === 'battleMore') && (gameState !== 'HOME' || !!eventReplay || !!successScreenOpen);
+  const tutorialPressHold = useFreshPressHold(`${tutorialKind}:${tutorialStep}:${battleOfferAway}`); // 誘いのページのボタンは、出てすぐの続けた押しを受けない(41-screen-ui.jsx)
   // 既存の村案内とは別に、バトルチュートリアルをまだ完了していない人へ一度だけ案内する。
   // 初回プロフィール設定や村案内と重ならないよう、それらが閉じたHOMEで判定する。
   useEffect(() => {
@@ -28135,7 +28137,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
       )}
       {/* 事件簿(body に重ねて開く・z-index 140)を開いているあいだは、初回案内を出さない(台帳 r1206-018)。
           状態はそのまま持つので、閉じれば同じ頁から出る(既読・完了にはしない) */}
-      {tutorialStep!=null&&!xmasNovelOpen&&(()=>{
+      {tutorialStep!=null&&!xmasNovelOpen&&!battleOfferAway&&(()=>{
         const intro=tutorialKind==='intro';
         const battleMore=tutorialKind==='battleMore';
         // つづきの誘いは、はじめての案内と同じ見た目(スキップなし・次へ)で出す
