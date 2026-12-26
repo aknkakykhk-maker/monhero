@@ -73,8 +73,9 @@ const moduleScope = { exports: {} };
 // お話・お知らせの文は言葉の区切りの部品(21-assistant.jsx の bubbleWrap)を通して描く(2026-10-24)。ここでは文の中身だけを見るので、そのまま返す
 const BUBBLE_WRAP_STUB = 'const bubbleWrap = (t) => t, bubbleWrapStyle = () => undefined;\n'
   // お話の真ん中のモンスター(2026-10-27・21-assistant.jsx)。ここでは位置を測らず、絵の対応も空にしておく
-  + 'const storyMeasureRef = () => undefined, STORY_MONSTER_ART = {}, withMonsterIdleArt = (id, art) => art;\n';
-new Function('module', 'exports', 'React', BUBBLE_WRAP_STUB + transformed.code)(moduleScope, moduleScope.exports, React);
+  + 'const storyMeasureRef = () => undefined, STORY_MONSTER_ART = {}, withMonsterIdleArt = (id, art) => art;\n'
+  + 'const { AssistantGuideSheet, assistantGuideText } = SHEETS;\n'; // 案内の窓は本物の部品で描く
+new Function('module', 'exports', 'React', 'SHEETS', BUBBLE_WRAP_STUB + transformed.code)(moduleScope, moduleScope.exports, React, require('../ui/guide-sheet-for-check').guideSheets(React, { AssistantFace }));
 const { Screen } = moduleScope.exports;
 
 const UNLOCK = A.ASSISTANT_CALL_STYLE_UNLOCK_LEVEL;
@@ -162,6 +163,7 @@ const buttonsOf = (element) => {
   const walk = (node) => {
     if (Array.isArray(node)) return node.forEach(walk);
     if (!node || typeof node !== 'object' || !node.props) return;
+    if (Array.isArray(node.props.actions)) node.props.actions.filter(Boolean).forEach((a) => { if (typeof a.onClick === 'function') found.push(a.onClick); }); // 案内の窓(AssistantGuideSheet)の足のボタン
     if (node.type === 'button' && typeof node.props.onClick === 'function') found.push(node.props.onClick);
     walk(node.props.children);
   };
@@ -189,7 +191,7 @@ check('画面へ直接書いた本文が混ざっていない',
   !/[ぁ-んァ-ヶ一-龠]/.test(jsx
     .replace(/\{\/\*[\s\S]*?\*\/\}/g, '')
     .replace(/^[ \t]*\/\/.*$/gm, '')
-    .replace(/>次へ<|>閉じる</g, '><')
+    .replace(/label:'(?:次へ|閉じる)'/g, '')
     .replace(/'見に行く'/g, "''")));
 check('画面側がこの案内を呼び出している', calledFromScreen);
 

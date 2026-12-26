@@ -36,6 +36,22 @@ ${RF_H}[data-mh-card] .mh-win-item{border-color:#3a516b;background:linear-gradie
 .mh-gd-count{display:block;margin-top:1px;font-size:11px;font-weight:700;opacity:.85;font-variant-numeric:tabular-nums}
 .mh-msheet-box.guide .mh-msheet-ft{gap:8px}
 .mh-msheet-box.guide .mh-msheet-btn{flex:1 1 0;min-height:50px;font-size:16px!important;white-space:nowrap}
+/* 画面の上に浮かべる案内の板(バトルのれんしゅう・画面の案内)。光らせた所を残すため、窓(幕つき)にしない */
+.mh-gd-panel{padding:12px;border:2px solid #c9963f;border-radius:16px;background:#10201b;color:#fff;box-shadow:0 6px 24px #000c}
+${RF_H} .mh-gd-panel{border:3px solid transparent;background:${rfwBox()};box-shadow:0 0 0 2px #0a0d0c,0 10px 28px #000c}
+.mh-gd-panel>.mh-gd-talk{margin-bottom:10px}
+/* 選ぶ行(助手・時刻の形など): 磨いた面。選択中は黄のふち */
+.mh-win-pick{display:flex;width:100%;min-height:72px;align-items:center;gap:10px;padding:8px 12px;border:2px solid #47574f;border-radius:12px;background:#10201b;box-shadow:inset 0 1px 3px #000,0 3px 0 #0a0d0c;color:#fff6dc;text-align:left}
+.mh-win-pick.center{min-height:62px;justify-content:center;text-align:center}
+.mh-win-pick.off{opacity:.72;box-shadow:inset 0 1px 3px #000}
+button.mh-win-pick:active{transform:translateY(2px);box-shadow:inset 0 1px 3px #000,0 1px 0 #0a0d0c}
+.mh-win-pick[aria-pressed=true]{border-color:#fde047;background:#2a3b1f}
+${RF_H} .mh-win-pick{background:${RF_POLISH}}
+/* 新しい助手の紹介: 話している助手を明るく大きく */
+.mh-gd-cast{display:flex;align-items:flex-end;justify-content:center;gap:12px;margin-bottom:10px}
+.mh-gd-cast>span{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:11px;font-weight:900;color:#8fa39a;opacity:.4;transform:scale(.86);transition:opacity .18s,transform .18s}
+.mh-gd-cast>span.on{opacity:1;transform:none;color:var(--who)}
+.mh-gd-say.solo::before{display:none}
 @media(max-height:460px){.mh-msheet.at-bottom .mh-msheet-box.guide{max-width:min(680px,100%)}.mh-gd-say{padding:8px 11px;font-size:13px;line-height:1.5}.mh-msheet-box.guide .mh-msheet-btn{min-height:44px}.mh-msheet-box.guide.pic .mh-msheet-bd{display:grid;grid-template-columns:minmax(0,38%) minmax(0,1fr);column-gap:14px;align-items:center}.mh-gd-pic{margin:0;max-height:54vh}}
 @media(max-width:359px){.mh-gd-talk{gap:9px}.mh-gd-say{padding:9px 10px;font-size:13px}.mh-msheet-box.guide .mh-msheet-btn{padding:0 6px}}
 `;
@@ -82,6 +98,24 @@ const AssistantGuideSheet = ({ who, expression = 'happy', title = null, label = 
         </div>}
         {children}
         {note ? <p className="mh-gd-note">{note}</p> : null}
+      </div>
+    </ModalSheet>
+  );
+};
+// 新しい助手の紹介(きき・ももすけ)。何人かで話すので、顔を並べて話している助手だけを明るくする。窓の外・中のどこを押しても次へ
+//   script … [{ who, e, t }] / onStep(次の番号) / onDone … 見たことにする(スキップも同じ)
+const AssistantIntroSheet = ({ label, script, step, onStep, onDone }) => {
+  const low = typeof window !== 'undefined' && window.innerHeight < 460;
+  const line = script[step], speaker = assistantById(line.who), last = step === script.length - 1;
+  // 顔を並べるのは、この台本に出てくる助手だけ(まだ登場していない助手を映さない)
+  const cast = ASSISTANT_LIST.filter((who) => script.some((l) => l.who === who.id));
+  const next = () => { if (last) onDone(); else onStep(step + 1); };
+  return (
+    <ModalSheet place="bottom" size="guide" label={label} zIndex={77000} onClose={next} title={<>新しい助手<small className="mh-gd-count">{step + 1} / {script.length}</small></>}
+      footer={<>{!last && <ModalSheetButton onClick={onDone}>スキップ</ModalSheetButton>}<ModalSheetButton kind={last ? '' : 'go'} onClick={next}>{last ? '閉じる' : '次へ'}</ModalSheetButton></>}>
+      <div onClick={next} style={{ '--who': speaker.accent }}>
+        <div className="mh-gd-cast">{cast.map((who) => { const on = who.id === line.who; return <span key={who.id} className={on ? 'on' : ''}><AssistantFace who={who} size={low ? 44 : on ? 84 : 64} accent={who.accent} expression={on ? line.e : 'normal'}/>{who.name}</span>; })}</div>
+        <div className="mh-gd-say solo" style={bubbleWrapStyle()}>{assistantGuideText(line.t)}</div>
       </div>
     </ModalSheet>
   );

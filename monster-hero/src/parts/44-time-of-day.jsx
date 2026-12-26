@@ -165,25 +165,17 @@ const TimeOfDayClock = ({ home = false }) => {
   if (!home) return <span ref={ref} className="mh-tod-clock" data-time-of-day-clock={st.slot.id} aria-label={label}>{inside}</span>;
   return <>
     <button type="button" ref={ref} className="mh-tod-clock" data-time-of-day-clock={st.slot.id} aria-label={`${label}。表示形式を変更`} onClick={() => setFormatOpen(true)}>{inside}</button>
-    {formatOpen && typeof document !== 'undefined' && ReactDOM.createPortal(<div data-time-of-day-format-sheet role="dialog" aria-modal="true" aria-label="時刻表示" onClick={() => setFormatOpen(false)}
-      style={{ position:'fixed', inset:0, zIndex:2147483647, display:'flex', alignItems:'center', justifyContent:'center', padding:'16px', background:'#020617bb' }}>
-      <div onClick={(e) => e.stopPropagation()} style={{ width:'min(300px, 92%)', borderRadius:'18px', border:'1px solid #fcd34d88', background:'#0f172af2', color:'#f8fafc', padding:'14px', boxShadow:'0 12px 36px #000b' }}>
-        <div style={{ display:'flex', alignItems:'center', justifyContent:'space-between', gap:'10px' }}>
-          <div><b style={{ display:'block', fontSize:'14px' }}>🕐 時刻表示</b><span style={{ display:'block', marginTop:'2px', color:'#cbd5e1', fontSize:'10px', fontWeight:700 }}>日本時間で表示します</span></div>
-          <button type="button" data-time-of-day-format-close onClick={() => setFormatOpen(false)}
-            style={{ minWidth:'42px', minHeight:'36px', borderRadius:'12px', border:'1px solid #64748b', background:'#1e293b', color:'#e2e8f0', fontSize:'11px', fontWeight:900 }}>閉じる</button>
-        </div>
-        <div style={{ display:'grid', gridTemplateColumns:'1fr 1fr', gap:'8px', marginTop:'12px' }}>
-          {[['24h', '24時間', '18:32'], ['12h', 'AM・PM', 'PM 6:32']].map(([value, title, sample]) => {
-            const selected = st.settings.format === value;
-            return <button key={value} type="button" data-time-of-day-format={value} aria-pressed={selected} onClick={() => timeOfDaySetSettings({ format: value })}
-              style={{ minHeight:'62px', borderRadius:'14px', border:`2px solid ${selected ? '#fcd34d' : '#475569'}`, background:selected ? '#fcd34d' : '#1e293b', color:selected ? '#0f172a' : '#e2e8f0', padding:'8px', fontWeight:900 }}>
-              <span style={{ display:'block', fontSize:'12px' }}>{title}</span><span style={{ display:'block', marginTop:'3px', fontSize:'11px', opacity:.82, fontVariantNumeric:'tabular-nums' }}>{sample}</span>
-            </button>;
-          })}
-        </div>
+    {formatOpen && <ModalSheet title="時刻表示" size="narrow" zIndex={2147483647} onClose={() => setFormatOpen(false)} dataProps={{ 'data-time-of-day-format-sheet': '' }}
+      footer={<ModalSheetButton back data-time-of-day-format-close onClick={() => setFormatOpen(false)}>閉じる</ModalSheetButton>}>
+      <p className="mb-3 text-center text-[11px] font-bold text-[var(--mh-muted)]">日本時間で表示します</p>
+      <div className="grid grid-cols-2 gap-2">
+        {[['24h', '24時間', '18:32'], ['12h', 'AM・PM', 'PM 6:32']].map(([value, title, sample]) => (
+          <button key={value} type="button" data-time-of-day-format={value} aria-pressed={st.settings.format === value} onClick={() => timeOfDaySetSettings({ format: value })} className="mh-win-pick center">
+            <span><b className="block text-[13px]">{title}</b><small className="mt-0.5 block text-[16px] font-black tabular-nums">{sample}</small></span>
+          </button>
+        ))}
       </div>
-    </div>, document.body)}
+    </ModalSheet>}
   </>;
 };
 

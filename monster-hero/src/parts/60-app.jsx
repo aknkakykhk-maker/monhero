@@ -10252,18 +10252,10 @@ function MonsterHeroGame() {
     const last=page===pages.length-1;
     const who=activeAssistant;
     return(
-    <div data-assistant-unlock-notice={scene} className="fixed inset-0 flex items-end justify-center" style={{position:'fixed',inset:0,zIndex:76000,backgroundColor:'rgba(2,6,23,.94)'}} role="dialog" aria-modal="true" aria-label={notice.title}>
-      <div className="w-full max-w-md max-h-[calc(var(--mh-vh)-env(safe-area-inset-top))] overflow-y-auto rounded-t-3xl border-t-2 border-x-2 border-pink-400 bg-slate-950 p-4" style={{paddingBottom:'calc(1rem + env(safe-area-inset-bottom))'}}>
-        <h2 className="mb-1 text-center text-base font-black text-pink-200" style={bubbleWrapStyle()}>{/* お知らせは名前・日時・曲名で割らない部品で折る(2026-11-28 総点検) */}{(()=>{const t=notice.title;return typeof t==='string'&&typeof XmasNovelWrap==='function'?<XmasNovelWrap text={t}/>:bubbleWrap(t);})()}</h2><p className="mb-3 text-center text-[10px] font-bold text-slate-400">{page+1} / {pages.length}</p>
-        <div className="flex items-end gap-2"><AssistantFace who={who} size={76} accent={who.accent} expression={notice.expression||'happy'}/><div className="flex-1 rounded-2xl border-2 border-pink-400 bg-slate-900 px-3 py-3 text-[13px] font-bold leading-relaxed text-white" style={bubbleWrapStyle()}>{/* お知らせは名前・日時・曲名で割らない部品で折る(2026-11-28 総点検) */}{(()=>{const t=assistantSpeakText(pages[page],breederName,assistantBondLevelNow,assistantCallStyle,selectedAssistantId);return typeof t==='string'&&typeof XmasNovelWrap==='function'?<XmasNovelWrap text={t}/>:bubbleWrap(t);})()}</div></div>
-        {!last
-          ?<button onClick={()=>setAssistantUnlockPage(page+1)} className="mt-4 min-h-[50px] w-full rounded-2xl bg-pink-500 text-sm font-black text-slate-950">次へ</button>
-          :<div className={`mt-4 grid ${notice.destination?'grid-cols-2':'grid-cols-1'} gap-2`}>
-            {notice.destination&&<button onClick={()=>finishAssistantUnlockNotice(notice.id,notice.destination)} className="min-h-[50px] rounded-2xl bg-pink-500 text-sm font-black text-slate-950">{notice.buttonLabel||'見に行く'}</button>}
-            <button onClick={()=>finishAssistantUnlockNotice(notice.id)} className={`min-h-[50px] rounded-2xl text-sm font-black ${notice.destination?'bg-slate-800 text-slate-200':'bg-pink-500 text-slate-950'}`}>閉じる</button>
-          </div>}
-      </div>
-    </div>);
+    <AssistantGuideSheet who={who} expression={notice.expression||'happy'} label={notice.title} title={assistantGuideText(notice.title)} count={pages.length>1?`${page+1} / ${pages.length}`:''} zIndex={76000}
+      say={assistantGuideText(assistantSpeakText(pages[page],breederName,assistantBondLevelNow,assistantCallStyle,selectedAssistantId))} dataProps={{'data-assistant-unlock-notice':scene}}
+      actions={!last?[{label:'次へ',kind:'go',onClick:()=>setAssistantUnlockPage(page+1)}]
+        :[{label:'閉じる',onClick:()=>finishAssistantUnlockNotice(notice.id)},notice.destination&&{label:notice.buttonLabel||'見に行く',kind:'go',onClick:()=>finishAssistantUnlockNotice(notice.id,notice.destination)}]}/>);
   };
   // 吹き出しを使わず、その場面のセリフを直接並べたいとき(日次アドバイスなど)。
   // いま選んでいる助手のぶんだけを返すので、画面側に助手ごとの分岐を書かなくてよい
@@ -26152,38 +26144,31 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
         )}
 
         {showCallStylePicker&&(
-          // 低い画面(横667×375 など)で上がはみ出さないよう、外側を縦に流せるようにして、窓は高さが足りるときだけ真ん中へ(ミハリ 2026-11-08)
-          <div data-call-style-picker className="fixed inset-0 flex flex-col items-center overflow-y-auto mh-scroll p-6 [@media(max-height:520px)]:p-3" style={{position:'fixed',inset:0,backgroundColor:'rgba(0,0,0,0.92)',zIndex:90000}}>
-            <div className="bg-slate-900 rounded-3xl p-6 [@media(max-height:520px)]:p-4 w-full max-w-xs shadow-2xl my-auto shrink-0" style={{border:`1px solid ${activeAssistant.accent}`}}>
-              <h3 className="text-lg font-black text-white mb-1 text-center">{activeAssistant.name}の呼び方</h3>
+          <ModalSheet title={`${activeAssistant.name}の呼び方`} zIndex={90000} dataProps={{'data-call-style-picker':''}}
+            footer={assistantBondLevelNow>=ASSISTANT_CALL_STYLE_UNLOCK_LEVEL
+              ?<><ModalSheetButton back onClick={()=>setShowCallStylePicker(false)}>閉じる</ModalSheetButton><ModalSheetButton kind="go" onClick={()=>{chooseAssistantCallStyle(tempCallStyle);setShowCallStylePicker(false);}}>保存</ModalSheetButton></>
+              :<ModalSheetButton back onClick={()=>setShowCallStylePicker(false)}>閉じる</ModalSheetButton>}>
               {/* 会話で決めた呼び方・助手のあだ名(2026-11-08)。Lv6 より前でもここで外せる。外すのは新しいキーの行だけ */}
               {(()=>{const talked=assistantCallnames[selectedAssistantId]&&assistantCallnames[selectedAssistantId].call;const nick=assistantNicknames[selectedAssistantId]&&assistantNicknames[selectedAssistantId].nick;
                 if(!talked&&!nick)return null;
-                return(<div data-callname-profile className="mb-3 space-y-1.5 rounded-2xl border border-white/10 bg-black/40 p-2.5">
+                return(<div data-callname-profile className="mb-3 space-y-1.5 rounded-xl border border-[#47574f] bg-black/30 p-2.5">
                   {talked&&<div className="flex items-center gap-2"><p className="min-w-0 flex-1 text-[11px] font-bold leading-snug text-slate-300 [word-break:keep-all] [overflow-wrap:anywhere]">会話で決めた呼び方：<span className="font-black" style={{color:activeAssistant.accent}}>{assistantFillCallTemplate(talked,breederName)}</span></p>
-                    <button type="button" data-callname-reset onClick={()=>{setAssistantCallnameFor(selectedAssistantId,null,'chat');setTempCallStyle(assistantCallStyle||'');}} className="shrink-0 min-h-[36px] rounded-xl border border-slate-600 bg-slate-800 px-2.5 text-[10px] font-black text-slate-200 active:scale-95">元に戻す</button></div>}
+                    <ChipButton data-callname-reset onClick={()=>{setAssistantCallnameFor(selectedAssistantId,null,'chat');setTempCallStyle(assistantCallStyle||'');}} className="shrink-0">元に戻す</ChipButton></div>}
                   {nick&&<div className="flex items-center gap-2"><p className="min-w-0 flex-1 text-[11px] font-bold leading-snug text-slate-300 [word-break:keep-all] [overflow-wrap:anywhere]">{activeAssistant.name}のあだ名：<span className="font-black text-white">{nick}</span></p>
-                    <button type="button" data-nickname-reset onClick={()=>setAssistantNicknameFor(selectedAssistantId,null)} className="shrink-0 min-h-[36px] rounded-xl border border-slate-600 bg-slate-800 px-2.5 text-[10px] font-black text-slate-200 active:scale-95">外す</button></div>}
+                    <ChipButton data-nickname-reset onClick={()=>setAssistantNicknameFor(selectedAssistantId,null)} className="shrink-0">外す</ChipButton></div>}
                 </div>);})()}
               {assistantBondLevelNow>=ASSISTANT_CALL_STYLE_UNLOCK_LEVEL?(<>
-              <p className="text-[9px] text-slate-500 text-center mb-3 leading-tight" style={JA_WRAP_STYLE}>{jaWrap('仲良し度がLv6になったので、呼び方を自由に決められます。')}<span className="whitespace-nowrap">「{'{name}'}」</span>{jaWrap('と書くと、そこがあなたの名前に置き換わります。')}</p>
-              <input type="text" value={tempCallStyle} onChange={e=>setTempCallStyle(e.target.value)} maxLength={(typeof ASSISTANT_CALL_STYLE_MAX_LEN!=='undefined'&&ASSISTANT_CALL_STYLE_MAX_LEN)||16} placeholder={`例: {name}さん`} className="w-full bg-black/50 border border-slate-700 rounded-xl p-3 text-white font-bold text-center mb-2"/>
-              <div className="flex flex-wrap gap-1.5 justify-center mb-4">
+              <p className="mb-3 text-[11px] font-bold leading-relaxed text-[var(--mh-muted)]" style={JA_WRAP_STYLE}>{jaWrap('仲良し度がLv6になったので、呼び方を自由に決められます。')}<span className="whitespace-nowrap">「{'{name}'}」</span>{jaWrap('と書くと、そこがあなたの名前に置き換わります。')}</p>
+              <input type="text" value={tempCallStyle} onChange={e=>setTempCallStyle(e.target.value)} maxLength={(typeof ASSISTANT_CALL_STYLE_MAX_LEN!=='undefined'&&ASSISTANT_CALL_STYLE_MAX_LEN)||16} placeholder={`例: {name}さん`} className="mb-2 min-h-[48px] w-full rounded-xl border border-[#47574f] bg-black/40 p-3 text-center text-[16px] font-bold text-white"/>
+              <div className="flex flex-wrap justify-center gap-2 mb-3">
                 {((typeof assistantCallStylesOf==='function'&&assistantCallStylesOf(selectedAssistantId))||[]).map(style=>(
-                  <button key={style.id} type="button" onClick={()=>setTempCallStyle(style.template)} className="px-2.5 min-h-[30px] rounded-full text-[10px] font-black bg-slate-800 border border-slate-700 text-slate-300 active:scale-95">{style.label}</button>
+                  <ChipButton key={style.id} onClick={()=>setTempCallStyle(style.template)}>{style.label}</ChipButton>
                 ))}
               </div>
-              <p className="text-[9px] text-slate-500 text-center mb-3">いまの呼び方プレビュー: <span className="font-black" style={{color:activeAssistant.accent}}>{(tempCallStyle||'').includes('{name}')?(typeof assistantFillCallTemplate==='function'?assistantFillCallTemplate(tempCallStyle,breederName||'あなた'):tempCallStyle.replace('{name}',breederName||'あなた')):(tempCallStyle||assistantSpeakText('{name}',breederName,assistantBondLevelNow,null,selectedAssistantId))}</span></p>
-              <div className="flex gap-2 mb-2">
-                <button onClick={()=>setShowCallStylePicker(false)} className="flex-1 bg-slate-800 text-slate-400 py-3 rounded-xl font-bold text-xs">閉じる</button>
-                <button onClick={()=>{chooseAssistantCallStyle(tempCallStyle);setShowCallStylePicker(false);}} className="flex-1 text-white py-3 rounded-xl font-black text-xs" style={{backgroundColor:activeAssistant.accent}}>保存</button>
-              </div>
-              <button onClick={()=>{chooseAssistantCallStyle('');setTempCallStyle('');setShowCallStylePicker(false);}} className="w-full text-[10px] text-slate-500 font-bold py-1 active:scale-95">仲良し度の呼び方に戻す</button>
-              </>):(
-                <button onClick={()=>setShowCallStylePicker(false)} className="w-full bg-slate-800 text-slate-400 py-3 rounded-xl font-bold text-xs">閉じる</button>
-              )}
-            </div>
-          </div>
+              <p className="mb-3 text-center text-[13px] font-bold">いまの呼び方プレビュー: <span className="font-black" style={{color:activeAssistant.accent}}>{(tempCallStyle||'').includes('{name}')?(typeof assistantFillCallTemplate==='function'?assistantFillCallTemplate(tempCallStyle,breederName||'あなた'):tempCallStyle.replace('{name}',breederName||'あなた')):(tempCallStyle||assistantSpeakText('{name}',breederName,assistantBondLevelNow,null,selectedAssistantId))}</span></p>
+              <div className="text-center"><ChipButton onClick={()=>{chooseAssistantCallStyle('');setTempCallStyle('');setShowCallStylePicker(false);}}>仲良し度の呼び方に戻す</ChipButton></div>
+              </>):<p className="py-2 text-[13px] font-bold leading-relaxed" style={JA_WRAP_STYLE}>{jaWrap(`仲良し度がLv${ASSISTANT_CALL_STYLE_UNLOCK_LEVEL}になると、呼び方を自由に決められます。`)}</p>}
+          </ModalSheet>
         )}
 
         {/* プロフィールからの助手変更。仲良し度も呼び方も助手ごとに分けてあるので、
@@ -26200,12 +26185,10 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
             line={assistantPartnerUnlockLine(who.id)} effects={ASSISTANT_PARTNER_UNLOCK_EFFECTS} onChoose={()=>done(true)} onLater={()=>done(false)}/>;
         })()}
         {showAssistantPicker&&(
-          <div className="fixed inset-0 flex flex-col items-center justify-center p-5" style={{position:'fixed',inset:0,backgroundColor:'rgba(0,0,0,0.92)',zIndex:90000}}>
-            <div className="bg-slate-900 border border-white/15 rounded-3xl p-5 w-full max-w-xs shadow-2xl max-h-full overflow-y-auto mh-scroll">
-              <h3 className="text-base font-black text-white mb-1 text-center">いっしょに遊ぶ助手</h3>
-              <p className="text-[9px] text-slate-500 text-center mb-3 leading-tight">いつでも変えられます。仲良し度と呼び方は助手ごとに分かれているので、切り替えても消えません。</p>
-              {assistantPartner.mode==='earn'&&<p data-assistant-partner-note className="text-[9px] text-cyan-200 text-center -mt-2 mb-3 leading-tight">モンヒロバトルで助手のアシストカードを{ASSISTANT_PARTNER_NEED}回使うと、その助手を選べるようになります(オートも数えます)。</p>}
-              <div className="space-y-2 mb-3">
+          <ModalSheet title="いっしょに遊ぶ助手" zIndex={90000} onClose={()=>setShowAssistantPicker(false)}>
+              <p className="mb-3 text-[11px] font-bold leading-relaxed text-[var(--mh-muted)]" style={JA_WRAP_STYLE}>{jaWrap('いつでも変えられます。仲良し度と呼び方は助手ごとに分かれているので、切り替えても消えません。')}</p>
+              {assistantPartner.mode==='earn'&&<p data-assistant-partner-note className="mb-3 text-[11px] font-bold leading-relaxed text-cyan-200" style={JA_WRAP_STYLE}>モンヒロバトルで助手のアシストカードを{ASSISTANT_PARTNER_NEED}回使うと、その助手を選べるようになります(オートも数えます)。</p>}
+              <div className="space-y-2">
                 {/* 公開の印が立つまでの助手(あつ)は、鍵つきの「？？？」としても出さない(assistantReleased) */}
                 {ASSISTANT_LIST.filter(who=>assistantReleased(who.id)).map(who=>{
                   const active=who.id===selectedAssistantId;
@@ -26217,11 +26200,11 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
                   const locked=(who.id==='momosuke'&&!momosukeIntroSeenFlag)
                     ||!assistantUnlockedBy(who.id,rhythmEventStorySeen);
                   if(locked) return(
-                    <div key={who.id} className="w-full min-h-[76px] rounded-2xl px-3 py-2.5 flex items-center gap-2.5 border border-white/10 bg-slate-950/60 opacity-60">
+                    <div key={who.id} className="mh-win-pick off">
                       <span className="text-2xl" aria-hidden="true">🔒</span>
                       <span className="min-w-0 flex-1">
-                        <b className="block text-[12px] font-black text-slate-400">？？？</b>
-                        <small className="block text-[9px] text-slate-500 leading-tight">{who.id==='atsu'?'助手たちともっと仲良くなると、会えるかもしれません。':assistantUnlockStoryId(who.id)?'イベントの話を最後まで見ると選べるようになります。':'HOMEでの出会いを見ると選べるようになります。'}</small>
+                        <b className="block text-[13px] font-black text-slate-400">？？？</b>
+                        <small className="block text-[11px] text-[var(--mh-muted)] leading-snug">{who.id==='atsu'?'助手たちともっと仲良くなると、会えるかもしれません。':assistantUnlockStoryId(who.id)?'イベントの話を最後まで見ると選べるようになります。':'HOMEでの出会いを見ると選べるようになります。'}</small>
                       </span>
                     </div>
                   );
@@ -26230,11 +26213,11 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
                     const need=ASSISTANT_PARTNER_NEED;const n=Math.min(assistantCardUses[who.id]||0,need);const cardName=assistantPartnerCardName(who.id);
                     const owned=Array.isArray(unlockedTeachingIds)&&unlockedTeachingIds.includes(who.id);
                     return(
-                      <div key={who.id} data-assistant-partner-locked={who.id} className="w-full min-h-[76px] rounded-2xl px-3 py-2.5 flex items-center gap-2.5 border border-white/10 bg-slate-950/60">
+                      <div key={who.id} data-assistant-partner-locked={who.id} className="mh-win-pick off">
                         <span className="shrink-0" style={{opacity:.6,filter:'saturate(.35)'}}><AssistantFace who={who} size={52} accent="#64748b" expression="normal"/></span>
                         <span className="min-w-0 flex-1">
-                          <b className="block text-[12px] font-black text-slate-300">{who.name}<span className="ml-1 rounded-full bg-slate-700 px-1.5 py-0.5 text-[8.5px] text-slate-200 align-middle">まだ助手ではありません</span></b>
-                          <small className="block text-[9px] text-slate-400 leading-tight mt-0.5">{owned?<>「{cardName}」をモンヒロバトルで使った回数 <b className="text-slate-200 tabular-nums whitespace-nowrap">{n} / {need}</b></>:<>「{cardName}」を手に入れて、モンヒロバトルで{need}回使うと選べます</>}</small>
+                          <b className="block text-[13px] font-black text-slate-300">{who.name}<span className="ml-1 rounded-full bg-slate-700 px-1.5 py-0.5 text-[10px] text-slate-200 align-middle">まだ助手ではありません</span></b>
+                          <small className="block text-[11px] text-[var(--mh-muted)] leading-snug mt-0.5">{owned?<>「{cardName}」をモンヒロバトルで使った回数 <b className="text-slate-200 tabular-nums whitespace-nowrap">{n} / {need}</b></>:<>「{cardName}」を手に入れて、モンヒロバトルで{need}回使うと選べます</>}</small>
                           {owned&&<span className="block h-1.5 rounded-full bg-slate-800 overflow-hidden mt-1"><span className="block h-full rounded-full" style={{width:`${Math.round(n/need*100)}%`,background:'linear-gradient(90deg,#38bdf8,#a78bfa)'}}/></span>}
                         </span>
                       </div>
@@ -26242,21 +26225,18 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
                   }
                   return(
                     <button key={who.id} type="button" onClick={()=>{chooseAssistant(who.id);setShowAssistantPicker(false);}} aria-pressed={active}
-                      className="w-full min-h-[76px] rounded-2xl px-3 py-2.5 flex items-center gap-2.5 text-left active:scale-[.97]"
-                      style={{border:`2px solid ${active?who.accent:'rgba(255,255,255,.12)'}`,backgroundColor:active?`${who.accent}22`:'rgba(15,23,42,.7)'}}>
+                      className="mh-win-pick">
                       <AssistantFace who={who} size={52} accent={who.accent} expression={active?'happy':'normal'}/>
                       <span className="min-w-0 flex-1">
-                        <b className="block text-[12px] font-black text-white">{who.name}{active&&<span className="ml-1 text-[9px]" style={{color:who.accent}}>選択中</span>}</b>
-                        <small className="block text-[9px] text-slate-400 leading-tight">{who.tagline||''}</small>
-                        <small className="block text-[9px] font-black mt-0.5" style={{color:who.accent}}>Lv.{lv} {t?t.title:''}</small>
+                        <b className="block text-[13px] font-black text-white">{who.name}{active&&<span className="ml-1 text-[11px]" style={{color:who.accent}}>選択中</span>}</b>
+                        <small className="block text-[11px] text-[var(--mh-muted)] leading-snug">{who.tagline||''}</small>
+                        <small className="block text-[11px] font-black mt-0.5" style={{color:who.accent}}>Lv.{lv} {t?t.title:''}</small>
                       </span>
                     </button>
                   );
                 })}
               </div>
-              <button onClick={()=>setShowAssistantPicker(false)} className="w-full bg-slate-800 text-slate-400 py-3 rounded-xl font-bold text-xs">閉じる</button>
-            </div>
-          </div>
+          </ModalSheet>
         )}
 
         {/* 難易度 HELL の説明(お話「空まで届くビート」のあと・デバッグのボタン)。閉じたら、来た一覧へ戻る */}
@@ -26514,21 +26494,15 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
             ・押したその場で反映して保存する(閉じるまで見比べられるよう、モーダルは開いたまま)
             ・並ぶのは公開済み(released:true)のフレームだけ。未公開の豪華フレームは出ない */}
         {showMessageEditor&&(
-          <div className="fixed inset-0 flex flex-col items-center justify-center p-6" style={{position:'fixed',inset:0,backgroundColor:'rgba(0,0,0,0.92)',zIndex:90000}}>
-            <div className="bg-slate-900 border border-pink-500 rounded-3xl p-5 w-full max-w-xs shadow-2xl">
-              <h3 className="text-lg font-black text-white mb-1 text-center">ひとこと</h3>
-              <p className="text-[9px] text-slate-500 text-center mb-3 leading-tight">フレンドがあなたのプロフィールを開いたとき、名前の下に出ます。{FRIEND_MESSAGE_MAX}文字までです。</p>
+          <ModalSheet title="ひとこと" size="narrow" zIndex={90000}
+            footer={<><ModalSheetButton back onClick={()=>setShowMessageEditor(false)}>キャンセル</ModalSheetButton><ModalSheetButton kind="go" data-message-save onClick={()=>saveProfileMessage(tempMessage)}>保存する</ModalSheetButton></>}>
+              <p className="mb-3 text-[11px] font-bold leading-relaxed text-[var(--mh-muted)]" style={JA_WRAP_STYLE}>{jaWrap(`フレンドがあなたのプロフィールを開いたとき、名前の下に出ます。${FRIEND_MESSAGE_MAX}文字までです。`)}</p>
               <input type="text" data-message-input value={tempMessage} maxLength={FRIEND_MESSAGE_MAX} autoComplete="off" spellCheck={false}
                 onChange={e=>setTempMessage(e.target.value)} placeholder="例: 音ゲーすきです"
-                className="w-full min-h-[48px] rounded-xl border border-white/15 bg-black/40 px-3 text-center text-[14px] font-bold text-white placeholder:text-slate-600"/>
-              <div className="mt-1 text-right text-[10px] font-bold text-slate-500">{friendsCleanMessage(tempMessage).length}/{FRIEND_MESSAGE_MAX}</div>
-              <div className="mt-3 grid grid-cols-1 gap-2">
-                <button type="button" data-message-save onClick={()=>saveProfileMessage(tempMessage)} className="mh-button mh-button-primary min-h-[48px] rounded-2xl font-black active:scale-[.98]">保存する</button>
-                {profileMessage&&<button type="button" data-message-clear onClick={()=>saveProfileMessage('')} className="min-h-[44px] rounded-2xl border border-white/20 bg-slate-800 text-[12px] font-black text-slate-200 active:scale-[.98]">ひとことを消す</button>}
-                <ModalCloseButton onClick={()=>setShowMessageEditor(false)} label="キャンセル"/>
-              </div>
-            </div>
-          </div>
+                className="min-h-[48px] w-full rounded-xl border border-[#47574f] bg-black/40 px-3 text-center text-[16px] font-bold text-white placeholder:text-slate-500"/>
+              <div className="mt-1 text-right text-[11px] font-bold text-[var(--mh-muted)]">{friendsCleanMessage(tempMessage).length}/{FRIEND_MESSAGE_MAX}</div>
+              {profileMessage&&<div className="mt-1 text-center"><ChipButton data-message-clear onClick={()=>saveProfileMessage('')}>ひとことを消す</ChipButton></div>}
+          </ModalSheet>
         )}
         {showFavoritePicker&&(()=>{
           // 好きなモンスターを選ぶ窓(PickerSheet)。数が増えても探せるよう、名前で探す・絆Lv順/総合力順/名前順で並べ替える。
@@ -27030,31 +27004,28 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
       {marketItemDetail&&<MarketItemDetail item={marketItemDetail} owned={ownedItemCount(ownedItems, marketItemDetail.id)} grantText={marketItemDetail.grantText||''} onClose={()=>setMarketItemDetail(null)}/>}
 
       {skipInfoItemId&&(()=>{const item=BREEDER_MARKET_ITEMS.find(i=>i.id===skipInfoItemId); if(!item) return null; const label=DIFFICULTY_SETTINGS[item.skipDifficulty]?.label||item.skipDifficulty; return(
-        <div className="fixed inset-0 flex items-center justify-center p-4" style={{position:'fixed',inset:0,backgroundColor:'rgba(0,0,0,0.92)',zIndex:41000}} role="dialog" aria-modal="true" aria-label="スキップの説明">
-          <div className="bg-slate-900 border-2 border-teal-500 rounded-3xl p-5 w-full max-w-sm shadow-2xl">
-            <div className="flex items-center gap-2 mb-3">{homeRefreshOn()&&itemMarkOf(item.id)?<ItemSeal id={item.id} className="is-head"/>:<span className="text-3xl">{item.emoji}</span>}<h3 className="text-base font-black text-teal-300">{item.name}</h3></div>
-            <div className="space-y-2 text-[11px] text-slate-200 leading-relaxed">
-              <p><b className="text-white">{item.name}</b>を1枚使うと、クイックの{label}を<b className="text-white">ボスまで倒したとき</b>と同じ絆経験値・ブリーダー経験値・ダイヤを受け取れます。</p>
-              <p>スキップを押すと、勇者モンと供モン3体を選ぶ画面に進みます。同じ画面で<b className="text-white">使う枚数</b>を決められ、まとめて使うと受け取る量も枚数ぶんになります。決めたあとに確認が出て、「はい」でチケットを使います。</p>
-              <div className="bg-black/40 rounded-xl border border-teal-500/30 p-3 text-[10px] leading-relaxed">
-                <div className="text-teal-300 font-black mb-1">受け取れるもの</div>
+        <ModalSheet title={item.name} label="スキップの説明" zIndex={41000} onClose={()=>setSkipInfoItemId(null)}>
+            <div className="mb-2 flex justify-center">{homeRefreshOn()&&itemMarkOf(item.id)?<ItemSeal id={item.id} className="is-head"/>:<span className="text-3xl">{item.emoji}</span>}</div>
+            <div className="space-y-2 text-[13px] font-bold leading-relaxed">
+              <p style={JA_WRAP_STYLE}><b className="text-white whitespace-nowrap">{item.name}</b>{jaWrap(`を1枚使うと、クイックの${label}を`)}<wbr/><b className="text-white">{jaWrap('ボスまで倒したとき')}</b>{jaWrap('と同じ絆経験値・ブリーダー経験値・ダイヤを受け取れます。')}</p>
+              <p style={JA_WRAP_STYLE}>{jaWrap('スキップを押すと、勇者モンと供モン3体を選ぶ画面に進みます。同じ画面で')}<wbr/><b className="text-white whitespace-nowrap">使う枚数</b>{jaWrap('を決められ、まとめて使うと受け取る量も枚数ぶんになります。決めたあとに確認が出て、「はい」でチケットを使います。')}</p>
+              <div className="rounded-xl border border-[#47574f] bg-black/30 p-3 text-[11px] leading-relaxed">
+                <div className="mb-1 text-[13px] font-black text-[#ffd96a]">受け取れるもの</div>
                 <div>・勇者モンの絆経験値（マスモンのみ）</div>
                 <div>・選んだ供モンは1/2、編成内で選ばなかったマスモンは1/4</div>
                 <div>・ブリーダー経験値とブリーダーP</div>
                 <div>・ダイヤ</div>
               </div>
-              <div className="bg-black/40 rounded-xl border border-white/10 p-3 text-[10px] leading-relaxed text-slate-400">
-                <div className="text-slate-300 font-black mb-1">受け取れないもの</div>
+              <div className="rounded-xl border border-[#47574f] bg-black/30 p-3 text-[11px] leading-relaxed text-[var(--mh-muted)]">
+                <div className="mb-1 text-[13px] font-black text-white">受け取れないもの</div>
                 <div>・虹のプシュケー</div>
                 <div>・スコアとランキングへの記録</div>
                 <div>・クリア回数・ミッションの進捗</div>
                 <div>・マスモン登録（マスモンでないモンスターには絆経験値が入りません）</div>
               </div>
-              <p className="text-slate-400">所持数: <b className="text-white">{ownedItems[item.id]||0}</b> 枚（マーケットでも購入できます）</p>
+              <p className="text-[var(--mh-muted)]">所持数: <b className="text-white">{ownedItems[item.id]||0}</b> 枚（マーケットでも購入できます）</p>
             </div>
-            <button onClick={()=>setSkipInfoItemId(null)} className="w-full mt-4 bg-teal-600 text-white py-3 rounded-2xl font-black text-sm uppercase active:scale-95">閉じる</button>
-          </div>
-        </div>);})()}
+        </ModalSheet>);})()}
 
       {/* スキップ: 勇者モンと供モン3体を選ぶ */}
       {gameState==='SKIP_PICK'&&skipFlow&&(
@@ -27284,12 +27255,8 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
         const lv=assistantBondLevelOf(normalizeAssistantBond(assistantBondsRef.current.mua).points);
         const text=lv<=2?'{name}、HOMEに新しいボタンが出ています！ 1番乗りで、いっしょに行けたらうれしいです♪':'{name}、HOMEに新しいボタンが出てるよ！ 1番乗りで、いっしょに行こ♪';
         return(
-        <div data-monsuc-story-skip-notice className="fixed inset-0 flex items-end justify-center" style={{position:'fixed',inset:0,zIndex:75000,backgroundColor:'rgba(2,6,23,.9)'}} role="dialog" aria-modal="true" aria-label="みゅあからのお知らせ">
-          <div className="w-full max-w-md rounded-t-3xl border-t-2 border-x-2 border-pink-400 bg-slate-950 p-4" style={{paddingBottom:'calc(1rem + env(safe-area-inset-bottom))'}}>
-            <div className="flex items-end gap-2"><AssistantFace who={who} size={72} accent={who.accent} expression="excited"/><div className="flex-1 rounded-2xl border-2 border-pink-400 bg-slate-900 px-3 py-3 text-[13px] font-bold leading-relaxed text-white" style={bubbleWrapStyle()}>{/* お知らせは名前・日時・曲名で割らない部品で折る(2026-11-28 総点検) */}{(()=>{const t=assistantSpeakText(text,breederName,lv,assistantCallStyles.mua||null,'mua');return typeof t==='string'&&typeof XmasNovelWrap==='function'?<XmasNovelWrap text={t}/>:bubbleWrap(t);})()}</div></div>
-            <button type="button" onClick={()=>markMonsucStorySkip('shownAt')} className="mt-4 min-h-[50px] w-full rounded-2xl bg-pink-500 text-sm font-black text-slate-950 active:scale-[.98]">閉じる</button>
-          </div>
-        </div>);})()}
+        <AssistantGuideSheet who={who} expression="excited" label="みゅあからのお知らせ" say={assistantGuideText(assistantSpeakText(text,breederName,lv,assistantCallStyles.mua||null,'mua'))}
+          dataProps={{'data-monsuc-story-skip-notice':''}} actions={[{label:'閉じる',onClick:()=>markMonsucStorySkip('shownAt')}]}/>);})()}
       {/* 過去イベントから読むクリスマス特別編。閉じると回想の同じ一覧へ戻る */}
       {xmasSpecialReader&&<XmasSpecial backTo="一覧" onSpecialBgm={selectXmasSpecialBgm} onClose={()=>{selectXmasSpecialBgm(null);if(xmasSpecialReader==='debug')setShowDebugStoryList(true);else setShowEventReplayList(true);setXmasSpecialReader(false);}}/>}
       {eventReplay!=null&&(()=>{
@@ -27873,15 +27840,12 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
       })()}
 
       {dailyMasuAdvice&&(()=>{if(xmasNovelOpen||successScreenOpen)return null;/* 事件簿の上には出さない(r1206-018)。モンサクの画面の上にも出さない(閉じて HOME に戻ったら出す・2026-12-08) */const who=activeAssistant;const lines=assistantSceneLinesFor(dailyMasuAdvice.shortcut===false?'dailyMasuAdviceBasic':'dailyMasuAdvice');const eligible=dailyMasuAdvice.eligible!==false;return(
-        <div className="fixed inset-0 flex items-end justify-center" style={{position:'fixed',inset:0,zIndex:75000,backgroundColor:'rgba(2,6,23,.94)'}} role="dialog" aria-modal="true" aria-label="みゅあのワンポイントアドバイス">
-          <div className="w-full max-w-md rounded-t-3xl border-t-2 border-x-2 border-pink-400 bg-slate-950 p-4" style={{paddingBottom:'calc(1rem + env(safe-area-inset-bottom))'}}>
-            {dailyMasuAdvice.debugCount!=null&&<div className="mb-2 rounded-lg bg-fuchsia-700 px-2 py-1 text-center text-[9px] font-black text-white">DEBUG・登録数{dailyMasuAdvice.debugCount}体を想定</div>}
-            <h2 className="mb-3 text-center text-base font-black text-pink-200">みゅあのワンポイントアドバイス</h2>
-            {eligible?<div className="flex items-end gap-2"><AssistantFace who={who} size={72} accent={who.accent} expression={lines[0]?.e||'wink'}/><div className="flex-1 space-y-2" style={{minHeight:'44px',color:'#ffffff',visibility:'visible'}}>{lines.slice(0,3).map((line,i)=><div key={i} className="relative rounded-2xl border-2 border-pink-400 bg-slate-900 px-3 py-2 text-[12px] font-bold leading-relaxed text-white whitespace-pre-line" style={{minHeight:'36px',color:'#ffffff',backgroundColor:'#0f172a',display:'block',...JA_WRAP_STYLE}}>{jaWrap(assistantSpeakText(dailyMasuAdviceText(line.t),breederName,assistantBondLevelNow,assistantCallStyle,selectedAssistantId))}</div>)}</div></div>
-            :<div className="rounded-2xl border-2 border-slate-600 bg-slate-900 px-4 py-5 text-center text-sm font-black text-slate-100" style={{minHeight:'64px',color:'#f1f5f9',backgroundColor:'#0f172a'}}>いまは出ない案内です。<br/><small>登録数8体以上では、通常プレイ中にこの案内は表示されません。</small></div>}
-            <div className={`mt-4 grid ${eligible?'grid-cols-2':'grid-cols-1'} gap-2`}>{eligible&&<button onClick={tryDailyMasuAdvice} className="min-h-[50px] rounded-2xl bg-pink-500 text-sm font-black text-slate-950 active:scale-[.98]">やってみる</button>}<button onClick={closeDailyMasuAdvice} className="min-h-[50px] rounded-2xl bg-slate-700 text-sm font-black text-white active:scale-[.98]">閉じる</button></div>
-          </div>
-        </div>);})()}
+        <AssistantGuideSheet who={eligible?who:null} expression={lines[0]?.e||'wink'} label="みゅあのワンポイントアドバイス" title="みゅあのワンポイントアドバイス"
+          head={dailyMasuAdvice.debugCount!=null?<div className="mb-2 rounded-lg bg-fuchsia-700 px-2 py-1 text-center text-[10px] font-black text-white">DEBUG・登録数{dailyMasuAdvice.debugCount}体を想定</div>:null}
+          says={eligible?lines.slice(0,3).map((line)=>assistantGuideText(assistantSpeakText(dailyMasuAdviceText(line.t),breederName,assistantBondLevelNow,assistantCallStyle,selectedAssistantId))):[]}
+          actions={[{label:'閉じる',onClick:closeDailyMasuAdvice},eligible&&{label:'やってみる',kind:'go',onClick:tryDailyMasuAdvice}]}>
+          {!eligible&&<p className="py-3 text-center text-[13px] font-black" style={JA_WRAP_STYLE}>{jaWrap('いまは出ない案内です。登録数8体以上では、通常プレイ中にこの案内は表示されません。')}</p>}
+        </AssistantGuideSheet>);})()}
 
       {assistantDebug&&(()=>{
         const who=activeAssistant;
@@ -28049,32 +28013,30 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
           {!acting&&<div aria-hidden="true" onClick={(e)=>e.stopPropagation()} style={{position:'fixed',inset:0,zIndex:91000,backgroundColor:battleTutorial.spot?'rgba(2,6,23,0.55)':'rgba(2,6,23,0.75)'}}/>}
           {/* 光らせている場所が画面の上半分にあるときは下へ、そうでなければ上へ。
               上に出しっぱなしだとモードのタブや敵のHPバーを吹き出しが隠してしまう */}
-          <div className="fixed inset-x-0 flex justify-center px-3" style={battleTutorialAtBottom
+          <div className={`mh-ontop${refreshWindowClass()} fixed inset-x-0 flex justify-center px-3`} style={battleTutorialAtBottom
             ?{position:'fixed',left:0,right:0,bottom:0,zIndex:92000,paddingBottom:'calc(.5rem + env(safe-area-inset-bottom))',pointerEvents:'none'}
             :{position:'fixed',left:0,right:0,top:0,zIndex:92000,paddingTop:'calc(.5rem + env(safe-area-inset-top))',pointerEvents:'none'}} role="dialog" aria-modal={!acting} aria-label="バトルチュートリアル">
             {acting?(
               /* 操作の番。読むものは出さず、何をすればよいかだけを細いバーで伝える */
               <div className="flex items-center gap-2 pl-1.5 pr-2 py-1.5 rounded-full border-2" style={{borderColor:who.accent,backgroundColor:'rgba(2,6,23,0.9)',pointerEvents:'auto'}}>
                 <AssistantFace who={who} size={26} accent={who.accent} expression={battleTutorial.e}/>
-                <span className="text-[10px] font-black whitespace-nowrap" style={{color:who.accent}}>{battleTutorial.title||'光っているところを操作してね'}</span>
-                <button onClick={()=>endBattleTutorial(false)} className="px-2.5 min-h-[26px] whitespace-nowrap rounded-full bg-white/10 text-slate-300 text-[9px] font-black active:scale-95">チュートリアルをやめる</button>
+                <span className="min-w-0 text-[11px] font-black whitespace-nowrap" style={{color:who.accent}}>{battleTutorial.title||'光っているところを操作してね'}</span>
+                <button onClick={()=>endBattleTutorial(false)} className="mhg-chip"><span>チュートリアルをやめる</span></button>
               </div>
             ):(
-              <div className="w-full max-w-md rounded-3xl border-2 p-3" style={{borderColor:who.accent,backgroundColor:'rgba(2,6,23,0.98)',pointerEvents:'auto',boxShadow:'0 6px 30px rgba(2,6,23,.9)'}}>
-                <div className="flex items-center justify-between gap-2 mb-1.5">
-                  <span className="text-[9px] font-black tracking-widest" style={{color:who.accent}}>れんしゅう {battleTutorialStep+1} / {total}</span>
-                  <button onClick={()=>endBattleTutorial(false)} className="px-3 min-h-[30px] whitespace-nowrap rounded-full bg-white/10 text-slate-300 text-[10px] font-black active:scale-95">チュートリアルをやめる</button>
+              <div className="mh-gd-panel w-full max-w-md" style={{pointerEvents:'auto'}}>
+                <div className="mb-2 flex items-center justify-between gap-2">
+                  <span className="text-[11px] font-black tabular-nums">れんしゅう {battleTutorialStep+1} / {total}</span>
+                  <button onClick={()=>endBattleTutorial(false)} className="mhg-chip"><span>チュートリアルをやめる</span></button>
                 </div>
-                <div className="flex items-end gap-2">
+                <div className="mh-gd-talk" style={{'--who':who.accent}}>
                   <AssistantFace who={who} size={64} accent={who.accent} expression={battleTutorial.e}/>
-                  <div className="relative flex-1 min-w-0 rounded-2xl border-2 px-3 py-2" style={{borderColor:who.accent,backgroundColor:'rgba(15,23,42,0.96)'}}>
-                    <span className="absolute" style={{left:'-9px',bottom:'14px',width:0,height:0,borderTop:'7px solid transparent',borderBottom:'7px solid transparent',borderRight:`9px solid ${who.accent}`}}/>
-                    <span className="block text-[9px] font-black tracking-widest" style={{color:who.accent}}>{who.name}</span>
-                    {battleTutorial.title&&<span className="block text-[11px] font-black text-white mt-0.5">{battleTutorial.title}</span>}
-                    <span className="block text-[12px] text-white leading-relaxed mt-0.5">{assistantSpeakText(battleTutorial.t, breederName, assistantBondLevelNow, assistantCallStyle, selectedAssistantId)}</span>
-                  </div>
+                  <div className="mh-gd-says"><div className="mh-gd-say" style={bubbleWrapStyle()}>
+                    {battleTutorial.title&&<b className="block text-[13px]" style={{color:'#ffe3a0'}}>{assistantGuideText(battleTutorial.title)}</b>}
+                    {assistantGuideText(assistantSpeakText(battleTutorial.t, breederName, assistantBondLevelNow, assistantCallStyle, selectedAssistantId))}
+                  </div></div>
                 </div>
-                <button onClick={()=>{ if(last) endBattleTutorial(true); else setBattleTutorialStep(v=>v==null?v:Math.min(total-1,v+1)); }} className="w-full mt-2 min-h-[44px] rounded-2xl font-black text-sm text-black active:scale-[.98]" style={{backgroundColor:who.accent}}>{last?'終わる':'次へ'}</button>
+                <PlateButton wide className="mt-2" onClick={()=>{ if(last) endBattleTutorial(true); else setBattleTutorialStep(v=>v==null?v:Math.min(total-1,v+1)); }}>{last?'終わる':'次へ'}</PlateButton>
               </div>
             )}
           </div>
@@ -28876,7 +28838,8 @@ const rankingSoulSpentPoints = Number.isFinite(Number(masu.soulSpentPointsSnapsh
       {/* ★設定パネルと同じ理由で body の直下へ出す(2026-09-22)。
              画面の揺れ(transform)の中に置くと、揺れているあいだ position:fixed の基準が
              viewport ではなく揺れる箱になり、safe-area ぶん位置がずれる */}
-      {showQuitConfirm&&ReactDOM.createPortal((<div className="fixed inset-0 flex flex-col items-center justify-center p-8 text-center" style={{position:'fixed',inset:0,backgroundColor:'rgba(0,0,0,0.94)',zIndex:95000,pointerEvents:'auto'}}><AlertCircle size={48} className="text-red-500 mb-4"/><h2 className="text-xl font-black text-white uppercase mb-2">降参しますか？</h2><p className="text-[11px] text-slate-400 mb-2">{raidJackRunRef.current?'リタイアします。ここまでに与えたダメージは記録されます(回数は戻りません)':debugBattle?'このデバッグ戦を終了します':<>現在のスコア {score.toLocaleString()} pt がランキングに記録されます</>}</p><div className="flex flex-col gap-3 w-full max-w-xs mt-4" style={{position:'relative',zIndex:95001}}><button type="button" onClick={handleGiveUp} style={{position:'relative',zIndex:95002,pointerEvents:'auto'}} className="w-full bg-red-600 text-white py-3 rounded-2xl font-black uppercase text-sm shadow-lg active:scale-95">降参する</button><button type="button" onClick={()=>setShowQuitConfirm(false)} style={{position:'relative',zIndex:95002,pointerEvents:'auto'}} className="w-full bg-slate-800 text-slate-300 py-3 rounded-2xl font-black uppercase text-sm active:scale-95">戦いを続ける</button></div></div>), document.body)}
+      {showQuitConfirm&&ReactDOM.createPortal((<ConfirmSheet title="降参しますか？" danger zIndex={95000} outside={false} confirmLabel="降参する" cancelLabel="戦いを続ける" onConfirm={handleGiveUp} onCancel={()=>setShowQuitConfirm(false)}
+        message={raidJackRunRef.current?'リタイアします。ここまでに与えたダメージは記録されます(回数は戻りません)':debugBattle?'このデバッグ戦を終了します':`現在のスコア ${score.toLocaleString()} pt がランキングに記録されます`}/>), document.body)}
 
       {raidJackResult&&(()=>{
         const r=raidJackResult;

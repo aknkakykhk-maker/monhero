@@ -168,6 +168,9 @@ const homeWindowNames = (text) => {
     if (tag) { names.add(tag[1]); continue; }
     const bare = rest.match(/<div\s+(data-[a-z0-9-]+)/);
     if (bare && /aria-modal|className="fixed/.test(rest)) names.add(bare[1]);
+    // 共通の窓の部品で出す物(2026-12-26)。目印は dataProps で渡す
+    const sheet = rest.match(/<(?:AssistantGuideSheet|ModalSheet)\b[\s\S]*?dataProps=\{\{\s*'(data-[a-z0-9-]+)'/);
+    if (sheet) names.add(sheet[1]);
   }
   return [...names].sort();
 };

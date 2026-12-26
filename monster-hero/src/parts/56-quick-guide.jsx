@@ -256,7 +256,6 @@ const QuickGuideOverlay = ({ guideId, pages, assistant, callName, onDone, onGoAu
     if (atTop && roomTop < panelH) { const top = panelH + gap + pad + 10; ring = { ...rect, top, height: Math.max(0, rect.bottom - top) }; }
     if (!atTop && roomBottom < panelH) { const bottom = vh - panelH - gap - pad - 10; ring = { ...rect, height: Math.max(0, Math.min(rect.bottom, bottom) - rect.top) }; }
   }
-  const face = assistant && typeof assistantFaceImage === 'function' ? assistantFaceImage(assistant, line.e || 'normal') : null;
   // 画面のいちばん外(document.body)へ出す。バトルの技の名前の札なども body へ出ているので、画面の中に描くと、
   //   重なり順の数字が大きくても札の下になる(横画面で窓の題に重なった・2026-11-07 レフェリーくんの止め絵)
   const plate = look === 'plate';
@@ -270,31 +269,26 @@ const QuickGuideOverlay = ({ guideId, pages, assistant, callName, onDone, onGoAu
             style={{ top: ring.top - pad, left: ring.left - pad, width: ring.width + pad * 2, height: ring.height + pad * 2, boxShadow: '0 0 0 9999px rgba(2,6,23,0.62), 0 0 18px rgba(252,211,77,0.75)' }}/>
         : <div aria-hidden="true" className="pointer-events-none fixed inset-0 bg-slate-950/60"/>}
       <div ref={panelRef} data-quick-guide-panel data-quick-guide-side={side || undefined}
-        className={`fixed rounded-2xl border-2 ${plate ? '' : 'border-fuchsia-300/70'} bg-slate-950/95 p-3 shadow-2xl landscape:max-[500px]:p-2 ${side ? '' : 'left-1/2 w-[min(560px,calc(100vw-24px))] -translate-x-1/2'}`}
-        style={{ ...(plate && assistant ? { borderColor: assistant.accent } : {}), ...(side ? { top: sideTop, width: sideWidth, ...(side === 'right' ? { right: 8 } : { left: 8 }) }
+        className={`mh-gd-panel fixed ${side ? '' : 'left-1/2 w-[min(560px,calc(100vw-24px))] -translate-x-1/2'}`}
+        style={{ ...(side ? { top: sideTop, width: sideWidth, ...(side === 'right' ? { right: 8 } : { left: 8 }) }
           : atTop ? { top: 'calc(10px + var(--mh-sa-top, 0px))' } : { bottom: 'calc(10px + var(--mh-sa-bottom, 0px))' }) }}>
-        <div className="flex items-start gap-2.5">
-          {plate && assistant ? <AssistantFace who={assistant} size={vh < 500 ? 44 : 64} accent={assistant.accent} expression={line.e}/> : face && <img src={face} alt="" aria-hidden="true" className="h-12 w-12 shrink-0 rounded-full border-2 border-fuchsia-300/70 bg-slate-900 object-cover object-top landscape:max-[500px]:h-9 landscape:max-[500px]:w-9"/>}
-          <div className="min-w-0 flex-1">
-            <div className="flex items-center gap-2">
-              <b className={`min-w-0 flex-1 text-[13px] font-black text-amber-100 ${side ? 'leading-snug' : 'truncate'}`}>{line.title || ''}</b>
-              {pages.length > 1 && <span className="shrink-0 text-[10px] font-black tabular-nums text-slate-400">{step + 1} / {pages.length}</span>}
-            </div>
-            <p data-quick-guide-text className={`mt-1 ${plate ? 'text-[13px]' : 'text-[12px]'} font-bold leading-relaxed text-slate-100`} style={plate ? { ...JA_WRAP_STYLE, overflowWrap: 'break-word', lineBreak: 'strict', textWrap: 'pretty' } : typeof JA_WRAP_STYLE !== 'undefined' ? JA_WRAP_STYLE : undefined}>{plate ? jaWrap(text) : text}</p>
-          </div>
+        <div className="mb-1.5 flex items-center gap-2">
+          <b className={`min-w-0 flex-1 text-[13px] font-black ${side ? 'leading-snug' : 'truncate'}`} style={{ color: '#ffe3a0' }}>{line.title || ''}</b>
+          {pages.length > 1 && <span className="shrink-0 text-[11px] font-black tabular-nums">{step + 1} / {pages.length}</span>}
         </div>
-        {plate ? <PlateRow className="mt-2" cols={side || (last && !finish) ? 'minmax(0,1fr)' : ''} style={side ? { gridAutoFlow: 'row' } : null}>
-          {(!last || finish) && <PlateButton thin wide data-quick-guide-later style={side ? { order: 2 } : undefined} onClick={() => onDone(false)}>{last ? 'あとで' : 'スキップ'}</PlateButton>}
-          <PlateButton wide data-quick-guide-next onClick={() => (!last ? setStep(step + 1) : finish ? finish.onClick() : onDone(true))}>{!last ? '次へ ▶' : finish ? finish.label : '分かった！'}</PlateButton>
-        </PlateRow> : <div className="mt-2 flex flex-wrap items-center justify-end gap-2 landscape:max-[500px]:mt-1">
-          {!last && <button type="button" data-quick-guide-later onClick={() => onDone(false)} className="min-h-[40px] rounded-xl border border-slate-500/60 px-3 text-[11px] font-black text-slate-300 active:scale-[.97]">あとで</button>}
-          {last && page.goAutoSettings && onGoAutoSettings && <button type="button" data-quick-guide-go-auto onClick={() => { onDone(true); onGoAutoSettings(); }} className="min-h-[40px] rounded-xl border border-cyan-300/70 bg-cyan-800/70 px-3 text-[11px] font-black text-cyan-50 active:scale-[.97]">AUTO設定を見に行く</button>}
-          <button type="button" data-quick-guide-next onClick={() => (last ? onDone(true) : setStep(step + 1))} className="min-h-[40px] min-w-[84px] rounded-xl border border-fuchsia-300/70 bg-fuchsia-700/80 px-3 text-[12px] font-black text-white active:scale-[.97]">{last ? (pages.length > 1 ? '分かった！' : 'OK') : '次へ'}</button>
-        </div>}
+        <div className="mh-gd-talk" style={{ '--who': assistant ? assistant.accent : undefined }}>
+          {assistant && <AssistantFace who={assistant} size={vh < 500 ? 44 : 64} accent={assistant.accent} expression={line.e}/>}
+          <div className="mh-gd-says"><p data-quick-guide-text className="mh-gd-say" style={bubbleWrapStyle()}>{assistantGuideText(text)}</p></div>
+        </div>
+        {last && !finish && page.goAutoSettings && onGoAutoSettings && <PlateButton thin wide className="mt-2" data-quick-guide-go-auto onClick={() => { onDone(true); onGoAutoSettings(); }}>AUTO設定を見に行く</PlateButton>}
+        <PlateRow className="mt-2" cols={side || (last && !finish) ? 'minmax(0,1fr)' : ''} style={side ? { gridAutoFlow: 'row' } : null}>
+          {(!last || finish) && <PlateButton thin wide data-quick-guide-later style={side ? { order: 2 } : undefined} onClick={() => onDone(false)}>{last || !plate ? 'あとで' : 'スキップ'}</PlateButton>}
+          <PlateButton wide data-quick-guide-next onClick={() => (!last ? setStep(step + 1) : finish ? finish.onClick() : onDone(true))}>{!last ? '次へ ▶' : finish ? finish.label : plate || pages.length > 1 ? '分かった！' : 'OK'}</PlateButton>
+        </PlateRow>
       </div>
     </div>
   );
-  const overlay = plate ? <div className={`mh-ontop${refreshWindowClass()}`} style={{ display: 'contents' }}>{body}</div> : body; // 板のボタンに、いまの画面の見た目を当てる
+  const overlay = <div className={`mh-ontop${refreshWindowClass()}`} style={{ display: 'contents' }}>{body}</div>; // 板のボタンに、いまの画面の見た目を当てる
   const target = quickGuidePortalTarget();
   return target && typeof ReactDOM === 'object' && ReactDOM.createPortal ? ReactDOM.createPortal(overlay, target) : overlay;
 };

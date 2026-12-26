@@ -91,7 +91,7 @@ function HomeScreenGuideSheet({ onClose, onNever = null, onOpenBackup, mode = nu
   const w = (x) => (typeof x === 'string' && typeof jaWrap === 'function'
     ? <span style={typeof JA_WRAP_STYLE !== 'undefined' ? JA_WRAP_STYLE : undefined}>{jaWrap(x)}</span> : x);
   const step = (no, title, body) => (
-    <li data-home-screen-guide-step={no} className="flex gap-2.5 rounded-2xl border border-white/10 bg-slate-950/70 p-3 text-left">
+    <li data-home-screen-guide-step={no} className="flex gap-2.5 rounded-xl border border-[#47574f] bg-black/30 p-3 text-left">
       <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-amber-400 text-[12px] font-black text-slate-950">{no}</span>
       <div className="min-w-0">
         <div className="text-[12px] font-black leading-snug text-white">{w(title)}</div>
@@ -103,21 +103,18 @@ function HomeScreenGuideSheet({ onClose, onNever = null, onOpenBackup, mode = nu
   const backupText = inApp
     ? ['「データ引き継ぎ」の「バックアップコードを作成」→「コードをコピー」で控え、メモなどに貼って残します。', '(「バックアップファイルを保存(.mhsave)」でも作れます)']
     : ['「データ引き継ぎ」の「バックアップファイルを保存(.mhsave)」を押し、「ファイルに保存」を選びます。', '(「バックアップコードを作成」→「コードをコピー」でも作れます)'];
-  const backupBody = <>{w(backupText[0])}<br/>{w(backupText[1])}<button type="button" data-home-screen-guide-backup onClick={onOpenBackup} className="mt-2 block min-h-[44px] w-full rounded-xl bg-indigo-600 px-3 text-[12px] font-black text-white active:scale-95">💾 データ引き継ぎを開く</button></>;
+  const backupBody = <>{w(backupText[0])}<br/>{w(backupText[1])}<PlateButton wide className="mt-2" data-home-screen-guide-backup onClick={onOpenBackup}>データ引き継ぎを開く</PlateButton></>;
   const addBody = 'Safari の下にある共有ボタン(四角から上向きの矢印)を押し、「ホーム画面に追加」→ 右上の「追加」。';
-  return windowOnTop(
-    <div data-home-screen-guide={kind} role="dialog" aria-modal="true" aria-label="ホーム画面に追加"
-      className={`mh-ontop${refreshWindowClass()} fixed inset-0 flex items-center justify-center p-4`} style={{ position: 'fixed', inset: 0, zIndex: MODAL_Z.dialog - 10, backgroundColor: 'rgba(0,0,0,0.82)', overscrollBehavior: 'contain',
-        paddingTop: 'max(16px, var(--mh-sa-top, 0px))', paddingBottom: 'max(16px, var(--mh-sa-bottom, 0px))' }}>
-      <div className="flex w-full max-w-sm max-h-full flex-col overflow-hidden rounded-3xl border border-amber-300/60 bg-slate-900 shadow-2xl">
-       <div className="mh-scroll min-h-0 flex-1 overflow-y-auto p-4 pb-3" style={{ overscrollBehavior: 'contain' }}>
-        <div className="mh-dialog-head flex items-start justify-between gap-2">
-          <h3 className="text-[16px] font-black leading-snug text-white">{w(inApp ? '📲 Safari で開いて、ホーム画面に追加しよう' : '📲 ホーム画面に追加して遊ぼう')}</h3>
-        </div>
-        <p className="mt-1 text-[11px] font-bold leading-relaxed text-slate-300">{w(inApp
+  return (
+    <ModalSheet title={w(inApp ? 'Safari で開いて、ホーム画面に追加しよう' : 'ホーム画面に追加して遊ぼう')} label="ホーム画面に追加" zIndex={MODAL_Z.dialog - 10} dataProps={{ 'data-home-screen-guide': kind }}
+      footer={<>
+        {onNever && <ModalSheetButton data-home-screen-guide-never onClick={onNever}>もう表示しない</ModalSheetButton>}
+        <ModalSheetButton back data-home-screen-guide-close onClick={onClose}>閉じる</ModalSheetButton>
+      </>}>
+        <p className="text-[11px] font-bold leading-relaxed text-slate-300">{w(inApp
           ? 'いまは X や LINE などのアプリの中で開いています。Safari で開いてホーム画面に追加すると、アプリのように画面が広くなり、ブラウザの操作が出なくなります。'
           : 'アプリのように画面が広くなり、ブラウザの操作(画面の左端をなぞると戻る、など)が出なくなります。')}</p>
-        <div data-home-screen-guide-warning className="mt-3 rounded-2xl border border-red-300/70 bg-red-950/60 p-3 text-left">
+        <div data-home-screen-guide-warning className="mt-3 rounded-xl border border-red-300/70 bg-red-950/60 p-3 text-left">
           <div className="text-[12px] font-black text-red-200">{w(inApp ? '⚠ 開き直す前に、必ずバックアップを作ってください' : '⚠ 追加する前に、必ずバックアップを作ってください')}</div>
           <div className="mt-1 text-[11px] font-bold leading-relaxed text-red-100/90">{w(inApp
             ? 'アプリの中の画面と、Safari・ホーム画面のアプリでは、保存データが別々です。そのまま開き直すと、初めからになります。'
@@ -136,16 +133,10 @@ function HomeScreenGuideSheet({ onClose, onNever = null, onOpenBackup, mode = nu
             {step(3, '追加したアイコンから開いて、データを戻す', MH_HOME_SCREEN_RESTORE_TEXT)}
           </>}
         </ol>
-        <p className="mt-3 text-[10px] font-bold leading-relaxed text-slate-400">{w(inApp
+        <p className="mt-3 text-[11px] font-bold leading-relaxed text-[var(--mh-muted)]">{w(inApp
           ? '戻したあとは、ホーム画面のアイコンから遊んでください。アプリの中の画面とホーム画面のアプリの両方で遊ぶと、進み方が別々になります。'
           : '戻したあとは、ホーム画面のアイコンから遊んでください。Safari とアプリの両方で遊ぶと、進み方が別々になります。')}</p>
-       </div>
-        <div className="flex shrink-0 gap-2 border-t border-white/10 px-4 py-3">
-          {onNever && <button type="button" data-home-screen-guide-never onClick={onNever} className="min-h-[44px] flex-1 rounded-xl border border-white/10 bg-slate-800 px-2 text-[11px] font-black text-slate-300 active:scale-95">もう表示しない</button>}
-          <button type="button" data-home-screen-guide-close onClick={onClose} className="mh-button min-h-[44px] flex-1 rounded-xl bg-amber-400 px-2 text-[12px] font-black text-slate-950 active:scale-95">閉じる</button>
-        </div>
-      </div>
-    </div>
+    </ModalSheet>
   );
 }
 

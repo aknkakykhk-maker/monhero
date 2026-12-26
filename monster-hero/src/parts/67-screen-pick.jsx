@@ -77,18 +77,10 @@ function SkipConfirmDialog({
   difficulty, executeBattleSkip, ownedItems, setSkipConfirmOpen, skipFlow, skipFlowCount,
 }) {
 const item=BREEDER_MARKET_ITEMS.find(i=>i.id===skipFlow.itemId); const useCount=skipFlowCount(); return(
-    <div className="fixed inset-0 flex items-center justify-center p-4" style={{position:'fixed',inset:0,paddingTop:'max(16px, env(safe-area-inset-top))',paddingBottom:'max(16px, env(safe-area-inset-bottom))',backgroundColor:'rgba(0,0,0,0.92)',zIndex:41000}} role="dialog" aria-modal="true">
-      <div className="bg-slate-900 border-2 border-teal-500 rounded-3xl p-5 w-full max-w-sm shadow-2xl text-center">
-        <div className="text-4xl mb-2">{item?.emoji}</div>
-        <h3 className="text-base font-black text-white mb-1">{item?.name}を{useCount}枚使いますか？</h3>
-        <div className="text-[11px] text-slate-400 font-bold mb-2">{DIFFICULTY_SETTINGS[skipFlow.difficulty]?.label} を最後まで進めた扱いで、経験値とダイヤを{useCount}周ぶん受け取ります</div>
-        <div className="text-[11px] font-black text-teal-200 bg-black/40 border border-teal-500/30 rounded-xl py-2 mb-4">所持数 {ownedItems[skipFlow.itemId]||0}枚 → {Math.max(0,(ownedItems[skipFlow.itemId]||0)-useCount)}枚</div>
-        <div className="flex gap-2">
-          <button onClick={()=>setSkipConfirmOpen(false)} className="w-2/5 bg-slate-800 text-slate-300 py-3.5 rounded-2xl font-black text-sm">いいえ</button>
-          <button onClick={executeBattleSkip} className="w-3/5 bg-teal-600 text-white py-3.5 rounded-2xl font-black text-sm shadow-lg active:scale-95">はい</button>
-        </div>
-      </div>
-    </div>);
+    <ConfirmSheet label={`${item?.name}を${useCount}枚使いますか？`} title={<><span className="whitespace-nowrap">{item?.name}</span>を<wbr/><span className="whitespace-nowrap">{useCount}枚使いますか？</span></>} zIndex={41000} outside={false} confirmLabel="はい" cancelLabel="いいえ" onConfirm={executeBattleSkip} onCancel={()=>setSkipConfirmOpen(false)}
+      message={`${DIFFICULTY_SETTINGS[skipFlow.difficulty]?.label} を最後まで進めた扱いで、経験値とダイヤを${useCount}周ぶん受け取ります`}>
+      <div className="mh-win-item mt-3"><span className="pic">{homeRefreshOn()&&item&&itemMarkOf(item.id)?<ItemSeal id={item.id}/>:<span className="text-3xl">{item?.emoji}</span>}</span><span className="nm">所持数</span><b>{ownedItems[skipFlow.itemId]||0}枚 → {Math.max(0,(ownedItems[skipFlow.itemId]||0)-useCount)}枚</b></div>
+    </ConfirmSheet>);
 }
 
 function SkipResultScreen({

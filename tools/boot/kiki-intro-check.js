@@ -131,7 +131,9 @@ if (jsx.length > 0) {
   const BUBBLE_WRAP_STUB = 'const bubbleWrap = (t) => t, bubbleWrapStyle = () => undefined;\n'
   // お話の真ん中のモンスター(2026-10-27・21-assistant.jsx)。ここでは位置を測らず、絵の対応も空にしておく
   + 'const storyMeasureRef = () => undefined, STORY_MONSTER_ART = {}, withMonsterIdleArt = (id, art) => art;\n';
-  new Function('module', 'exports', 'React', BUBBLE_WRAP_STUB + transformed.code)(moduleScope, moduleScope.exports, React);
+  // 紹介の窓は本物の部品(42-refresh-windows.jsx の AssistantIntroSheet)で描く
+  const sheets = require('../ui/guide-sheet-for-check').guideSheets(React, { AssistantFace, ASSISTANT_LIST: ASSISTANTS, assistantById: (id) => ASSISTANTS.find(x => x.id === id) || ASSISTANTS[0] });
+  new Function('module', 'exports', 'React', 'AssistantIntroSheet', BUBBLE_WRAP_STUB + transformed.code)(moduleScope, moduleScope.exports, React, sheets.AssistantIntroSheet);
   const seen = [];
   const render = (stepAt) => ReactDOMServer.renderToStaticMarkup(React.createElement(moduleScope.exports.Screen, {
     kikiIntroStep: stepAt, setKikiIntroStep: (v) => seen.push(v),
@@ -151,7 +153,13 @@ if (jsx.length > 0) {
     ['mua', 'kiki'].every(id => first.includes(`data-face="${id}"`)));
   check('この会話に出てこない助手は並ばない',
     ASSISTANTS.filter(w => !['mua', 'kiki'].includes(w.id)).every(w => !first.includes(`data-face="${w.id}"`)));
-  check('タップで次へ進める', /aria-label="次へ"/.test(first) && /次へ/.test(text(first)));
+  check('タップで次へ進める(窓の外・窓の中・ボタン)', (() => {
+    if (!/data-sheet-outside/.test(first) || !/次へ/.test(text(first))) return false;
+    const go = []; const el = sheets.AssistantIntroSheet({ label: '', script, step: 0, onStep: (v) => go.push(v), onDone: () => go.push('done') });
+    el.props.onClose(); el.props.children.props.onClick();
+    const end = sheets.AssistantIntroSheet({ label: '', script, step: script.length - 1, onStep: (v) => go.push(v), onDone: () => go.push('done') }); end.props.onClose();
+    return JSON.stringify(go) === '[1,1,"done"]';
+  })());
   // 全ステップで、発言者の顔と本文が食い違わないこと
   check('どのセリフでも発言者と顔が一致する', script.every((l, i) => {
     const html = render(i);
@@ -163,9 +171,9 @@ if (jsx.length > 0) {
   check('進み具合が分かる', /1 \/ /.test(text(first)));
   // iPhone縦画面で見切れないための作り
   check('縦画面で見切れない作りになっている',
-    /max-h-\[calc\(var\(--mh-vh\)-env\(safe-area-inset-top\)\)\]/.test(first)
-      && /overflow-y-auto/.test(first)
-      && /env\(safe-area-inset-bottom\)/.test(first));
+    // 高さ・送り・切り欠きの余白は、共通の窓(ModalSheet)と下に寄せる形(at-bottom)の CSS が受け持つ
+    /const AssistantIntroSheet[\s\S]*?<ModalSheet place="bottom"/.test(source) && /\.mh-msheet-box\{[^}]*max-height:100%/.test(source) && /\.mh-msheet-bd\{[^}]*overflow-y:auto/.test(source)
+      && /\.mh-msheet\.at-bottom\{[^}]*env\(safe-area-inset-top\)[^}]*env\(safe-area-inset-bottom\)/.test(source));
 }
 
 // --- イベントBGM ---

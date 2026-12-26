@@ -191,7 +191,8 @@ check('通常イベントと回想で同じBGM設定を使う',
 check('イベントが終われば元の画面のBGMへ戻る', /const eventBgmScene[\s\S]{0,400}?: null\)/.test(gameSrc));
 // 3か所のうち、回想の再生は「ゲスト(ジャック・ぱんぷきん)も話し手に含める」storyCastOf へ替わった(2026-10)。どちらも「台本に出る人だけ」を並べる
 check('会話に出てくる助手だけを並べる（無関係な助手を映さない）',
-  (gameSrc.match(/const cast=ASSISTANT_LIST\.filter\(who=>script\.some\(l=>l\.who===who\.id\)\);/g) || []).length === 2
+  // 2026-12-26: きき・ももすけの紹介は1つの部品(AssistantIntroSheet)にまとめた。並べるのは台本に出る助手だけ、は変わらない
+  /const cast = ASSISTANT_LIST\.filter\(\(who\) => script\.some\(\(l\) => l\.who === who\.id\)\);/.test(gameSrc) && (gameSrc.match(/<AssistantIntroSheet /g) || []).length === 2
     // 2026-10-22: 登場まで顔を伏せる助手(hideUntilFirstLine・あつ)は、初めて話す行までは並べない。台本に出る人だけ、は変わらない
     // 2026-11-05: 衣装・シークレットの行(「助手id@…」)は元の助手として数える(storyBase)
     // 2026-11-28 r1126-090 追記2: 下の欄で話すお客さん(speakBottom)で顔の絵があり、顔を出す人(noFace でない)は並べる。台本に出る人だけ、は変わらない

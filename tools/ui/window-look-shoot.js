@@ -57,7 +57,7 @@ const pageKit = () => {
     if (!root) { const now = [...window.__fixed()].filter((e) => !before.has(e)); const top = now.filter((e) => !now.some((o) => o !== e && o.contains(e))); root = top.sort((a, b) => (Number(getComputedStyle(b).zIndex) || 0) - (Number(getComputedStyle(a).zIndex) || 0))[0] || null; }
     if (!root) return { open: false, rows: rowsOf([...document.querySelectorAll('button')].filter(vis)) };
     // 窓の箱 = 幕の中で、地の色か絵を持ついちばん外の物
-    let box = null; const q = [...root.children]; if (root.matches('.mh-title-dialog')) box = root;
+    let box = null; const q = [...root.children]; if (root.matches('.mh-title-dialog,.mh-gd-panel')) box = root;
     while (q.length && !box) { const e = q.shift(); if (!vis(e)) continue; const k = skinOf(e), r = e.getBoundingClientRect(); if (k !== 'plain' && r.width > 120 && r.height > 60) box = e; else q.push(...e.children); }
     const bs = [...root.querySelectorAll('button')].filter(vis);
     return { open: true, tag: [...root.attributes].filter((a) => /^data-/.test(a.name)).map((a) => a.name).slice(0, 3).join(' '), says: root.querySelectorAll('.mh-gd-say').length, box: box ? skinOf(box) : 'なし', boxBg: box ? `${getComputedStyle(box).backgroundColor}` : '',

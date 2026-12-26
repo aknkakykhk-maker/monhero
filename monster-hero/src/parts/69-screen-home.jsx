@@ -1163,47 +1163,8 @@ function KikiIntroOverlay({
     const script=(typeof ASSISTANT_KIKI_INTRO!=='undefined'&&ASSISTANT_KIKI_INTRO)||[];
     if(script.length===0) return null;
     const step=Math.max(0,Math.min(kikiIntroStep,script.length-1));
-    const line=script[step];
-    const speaker=assistantById(line.who);
-    const last=step===script.length-1;
-    // 顔を並べるのは、この台本に出てくる助手だけ。
-    // 全員を並べると、まだ登場していない助手までここに映ってしまう
-    const cast=ASSISTANT_LIST.filter(who=>script.some(l=>l.who===who.id));
-    const next=()=>{ if(last) markKikiIntroSeen(); else setKikiIntroStep(step+1); };
-    return(
-    <div className="fixed inset-0 flex items-end justify-center" style={{position:'fixed',inset:0,zIndex:77000,backgroundColor:'rgba(2,6,23,.95)'}} role="dialog" aria-modal="true" aria-label="ききが助手に加わりました">
-      {/* どこを押しても次へ進む。最後の1回で見たことにする */}
-      <button type="button" onClick={next} aria-label="次へ" className="absolute inset-0 w-full h-full" style={{background:'transparent'}}/>
-      <div className="relative w-full max-w-md max-h-[calc(var(--mh-vh)-env(safe-area-inset-top))] overflow-y-auto mh-scroll rounded-t-3xl border-t-2 border-x-2 border-pink-400 bg-slate-950 p-4" style={{paddingBottom:'calc(1rem + env(safe-area-inset-bottom))',pointerEvents:'none'}}>
-        <p className="mb-2 text-center text-[10px] font-black tracking-widest text-pink-300">新しい助手</p>
-        {/* 2人を並べて出し、いま話しているほうを明るくする */}
-        <div className="mb-3 flex items-end justify-center gap-3">
-          {cast.map(who=>{
-            const talking=who.id===line.who;
-            return(
-              <div key={who.id} className={`flex flex-col items-center gap-1 ${talking?'':'opacity-35'}`} style={{transform:talking?'scale(1)':'scale(.86)',transition:'opacity .18s, transform .18s'}}>
-                <AssistantFace who={who} size={talking?84:64} accent={who.accent} expression={talking?line.e:'normal'}/>
-                <span className="text-[9px] font-black" style={{color:talking?who.accent:'#64748b'}}>{who.name}</span>
-              </div>
-            );
-          })}
-        </div>
-        <div className="rounded-2xl border-2 bg-slate-900 px-3 py-3" style={{borderColor:speaker.accent}}>
-          <span className="block text-[9px] font-black tracking-widest" style={{color:speaker.accent}}>{speaker.name}</span>
-          <span className="block text-[13px] font-bold leading-relaxed text-white mt-1" style={bubbleWrapStyle()}>{bubbleWrap(line.t)}</span>
-        </div>
-        <p className="mt-2 text-center text-[11px] font-bold tabular-nums text-slate-300">
-          {step+1} / {script.length}
-        </p>
-        {/* スキップ(2026-10-10・改善部の提案K2「あたらしい助手の紹介が10ページでスキップが無い」とユーザー指示)。
-            飛ばしても、最後まで見たときと同じ markKikiIntroSeen を通る(見たことになり、次の起動で出ない。回想からいつでも見直せる) */}
-        <div className={`relative mt-3 grid ${last?'grid-cols-1':'grid-cols-[1fr_2fr]'} gap-2`} style={{pointerEvents:'auto'}}>
-          {!last&&<button type="button" onClick={(e)=>{e.stopPropagation();markKikiIntroSeen();}} className="min-h-[50px] rounded-2xl bg-slate-700 text-sm font-black text-white active:scale-[.98]">スキップ</button>}
-          <button type="button" onClick={(e)=>{e.stopPropagation();next();}} className="min-h-[50px] rounded-2xl bg-pink-500 text-sm font-black text-slate-950 active:scale-[.98]">{last?'閉じる':'次へ'}</button>
-        </div>
-      </div>
-    </div>);
-  
+    // どこを押しても次へ進む。スキップ・最後の「閉じる」は見たことにする(回想からいつでも見直せる)
+    return <AssistantIntroSheet label="ききが助手に加わりました" script={script} step={step} onStep={setKikiIntroStep} onDone={markKikiIntroSeen}/>;
 }
 
 function MomosukeIntroOverlay({
@@ -1213,42 +1174,8 @@ function MomosukeIntroOverlay({
     const script=(typeof ASSISTANT_MOMOSUKE_INTRO!=='undefined'&&ASSISTANT_MOMOSUKE_INTRO)||[];
     if(script.length===0) return null;
     const step=Math.max(0,Math.min(momosukeIntroStep,script.length-1));
-    const line=script[step];
-    const speaker=assistantById(line.who);
-    const last=step===script.length-1;
-    const cast=ASSISTANT_LIST.filter(who=>script.some(l=>l.who===who.id));
-    const next=()=>{ if(last) markMomosukeIntroSeen(); else setMomosukeIntroStep(step+1); };
-    return(
-    <div className="fixed inset-0 flex items-end justify-center" style={{position:'fixed',inset:0,zIndex:77000,backgroundColor:'rgba(2,6,23,.95)'}} role="dialog" aria-modal="true" aria-label="ももすけが助手に加わりました">
-      <button type="button" onClick={next} aria-label="次へ" className="absolute inset-0 w-full h-full" style={{background:'transparent'}}/>
-      <div className="relative w-full max-w-md max-h-[calc(var(--mh-vh)-env(safe-area-inset-top))] overflow-y-auto mh-scroll rounded-t-3xl border-t-2 border-x-2 border-pink-300 bg-slate-950 p-4" style={{paddingBottom:'calc(1rem + env(safe-area-inset-bottom))',pointerEvents:'none'}}>
-        <p className="mb-2 text-center text-[10px] font-black tracking-widest text-pink-200">新しい助手</p>
-        {/* 3人を並べて、いま話しているひとりを明るくする */}
-        <div className="mb-3 flex items-end justify-center gap-3">
-          {cast.map(who=>{
-            const talking=who.id===line.who;
-            return(
-              <div key={who.id} className={`flex flex-col items-center gap-1 ${talking?'':'opacity-35'}`} style={{transform:talking?'scale(1)':'scale(.86)',transition:'opacity .18s, transform .18s'}}>
-                <AssistantFace who={who} size={talking?76:56} accent={who.accent} expression={talking?line.e:'normal'}/>
-                <span className="text-[9px] font-black" style={{color:talking?who.accent:'#64748b'}}>{who.name}</span>
-              </div>
-            );
-          })}
-        </div>
-        <div className="rounded-2xl border-2 bg-slate-900 px-3 py-3" style={{borderColor:speaker.accent}}>
-          <span className="block text-[9px] font-black tracking-widest" style={{color:speaker.accent}}>{speaker.name}</span>
-          <span className="block text-[13px] font-bold leading-relaxed text-white mt-1" style={bubbleWrapStyle()}>{bubbleWrap(line.t)}</span>
-        </div>
-        <p className="mt-2 text-center text-[11px] font-bold tabular-nums text-slate-300">{step+1} / {script.length}</p>
-        {/* スキップ(2026-10-07・モンヒロくんの報告とユーザー指示)。39場面あり、イベントのお話のように飛ばせなかった。
-            飛ばしても見たことになり、回想(EVENT_REPLAYS の momosuke_intro)からいつでも見直せる */}
-        <div className={`relative mt-3 grid ${last?'grid-cols-1':'grid-cols-[1fr_2fr]'} gap-2`} style={{pointerEvents:'auto'}}>
-          {!last&&<button type="button" onClick={(e)=>{e.stopPropagation();markMomosukeIntroSeen();}} className="min-h-[50px] rounded-2xl bg-slate-700 text-sm font-black text-white active:scale-[.98]">スキップ</button>}
-          <button type="button" onClick={(e)=>{e.stopPropagation();next();}} className="min-h-[50px] rounded-2xl bg-pink-400 text-sm font-black text-slate-950 active:scale-[.98]">{last?'閉じる':'次へ'}</button>
-        </div>
-      </div>
-    </div>);
-  
+    // どこを押しても次へ進む。スキップ・最後の「閉じる」は見たことにする(回想からいつでも見直せる)
+    return <AssistantIntroSheet label="ももすけが助手に加わりました" script={script} step={step} onStep={setMomosukeIntroStep} onDone={markMomosukeIntroSeen}/>;
 }
 
 // フレンド申請が届いているときの、助手の知らせ(HOMEに来たときだけ)。
@@ -1281,17 +1208,15 @@ function HomeUpdateGuideBundle({ activeAssistant, assistantBondLevelNow, assista
 const who=activeAssistant;
 const headline=n=>{const pages=(typeof assistantNoticePagesFor==='function')?assistantNoticePagesFor(n,who&&who.id):(Array.isArray(n.pages)?n.pages:[]);const first=pages[0];const text=(typeof assistantNoticePageText==='function')?assistantNoticePageText(first):String(first||'');return assistantSpeakText(text,breederName,assistantBondLevelNow,assistantCallStyle,selectedAssistantId);};
 return(
-  <div data-update-guide-bundle className="fixed inset-0 flex items-end justify-center" style={{position:'fixed',inset:0,zIndex:76000,backgroundColor:'rgba(2,6,23,.94)'}} role="dialog" aria-modal="true" aria-label="新しいお知らせの一覧">
-    <div className="w-full max-w-md max-h-[calc(var(--mh-vh)-env(safe-area-inset-top))] flex flex-col overflow-hidden rounded-t-3xl border-t-2 border-x-2 border-pink-400 bg-slate-950 p-4" style={{paddingBottom:'calc(env(safe-area-inset-bottom) + 16px)'}}>
-      <div className="flex items-center gap-2"><AssistantFace who={who} size={56} accent={who.accent} expression="happy"/><div className="flex-1 rounded-2xl border-2 border-pink-400 bg-slate-900 p-2.5 text-sm font-bold text-white">新しいお知らせが{updateGuideQueue.length}件あるよ♪ 読みたいものだけ「詳しく」で開いてね。</div></div>
-      <div className="mt-3 min-h-0 flex-1 space-y-2 overflow-y-auto">{updateGuideQueue.map(n=><div key={n.id} data-update-guide-bundle-item={n.id} className="flex items-center gap-2 rounded-2xl border border-pink-400/40 bg-slate-900/80 p-2.5">
-        <div className="min-w-0 flex-1"><div className="text-[13px] font-black leading-snug text-pink-200" style={typeof JA_LABEL_STYLE!=='undefined'?JA_LABEL_STYLE:undefined}>{typeof jaWrap==='function'?jaWrap(n.title):n.title}</div><div className="mt-0.5 truncate text-[10px] font-bold text-slate-400">{headline(n)}</div></div>
-        <button type="button" onClick={()=>openUpdateGuideDetail(n.id)} className="min-h-[44px] shrink-0 rounded-xl bg-pink-500 px-3 text-xs font-black text-slate-950">詳しく</button>
-      </div>)}</div>
-      <button type="button" data-update-guide-bundle-later onClick={dismissUpdateGuideAll} className="mt-4 min-h-[50px] w-full shrink-0 rounded-2xl bg-slate-700 text-sm font-black text-white">あとで読む</button>
-      <p data-update-guide-bundle-foot className="mt-2 shrink-0 text-center text-[10px] font-bold text-slate-500">更新履歴からいつでも読めます</p>
-    </div>
-  </div>);
+  <AssistantGuideSheet who={who} label="新しいお知らせの一覧" title="新しいお知らせ" zIndex={76000} dataProps={{'data-update-guide-bundle':''}}
+    count={<span data-update-guide-bundle-foot>更新履歴からいつでも読めます</span>}
+    say={assistantGuideText(`新しいお知らせが${updateGuideQueue.length}件あるよ♪ 読みたいものだけ「詳しく」で開いてね。`)}
+    actions={[{label:'あとで読む',onClick:dismissUpdateGuideAll,props:{'data-update-guide-bundle-later':''}}]}>
+    <div className="mt-3 space-y-2">{updateGuideQueue.map(n=><div key={n.id} data-update-guide-bundle-item={n.id} className="mh-win-item">
+      <div className="min-w-0 flex-1 py-1 pl-2"><div className="text-[13px] font-black leading-snug" style={JA_LABEL_STYLE}>{jaWrap(n.title)}</div><div className="mt-0.5 truncate text-[11px] font-bold text-[var(--mh-muted)]">{headline(n)}</div></div>
+      <ChipButton className="shrink-0" onClick={()=>openUpdateGuideDetail(n.id)}>詳しく</ChipButton>
+    </div>)}</div>
+  </AssistantGuideSheet>);
 }
 function HomeUpdateGuideOverlay({
   activeAssistant, assistantBondLevelNow, assistantCallStyle, breederName, finishUpdateGuide,
