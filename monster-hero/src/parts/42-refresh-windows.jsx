@@ -58,7 +58,7 @@ ${RF_H} .mh-gd-panel.tight .mhg-plate${RF_NM}{min-height:44px!important;margin:1
 ${RF_H} .mh-win-rows{background:${RF_POLISH}}
 .mh-win-rows>div{display:flex;min-height:32px;align-items:center;justify-content:space-between;gap:10px}.mh-win-rows>div+div{border-top:1px solid #ffffff17}
 .mh-win-rows dt{min-width:0;font-size:13px;font-weight:700;color:#d6cba9}.mh-win-rows dd{flex:none;margin:0;font-size:14px;font-weight:900;color:#fff6dc;font-variant-numeric:tabular-nums}.mh-win-rows .big dd{font-size:18px;color:#ffd96a}
-.mh-win-note{margin:0;font-size:13px;font-weight:700;line-height:1.6}.mh-win-note.warn{padding:9px 12px;border:1px solid #b3563c;border-radius:10px;background:#3a1610;color:#ffd9c9}.mh-win-err{margin:0;text-align:center;font-size:13px;font-weight:900;color:#ff9d8a}
+.mh-win-note{font-size:13px;font-weight:700;line-height:1.6}.mh-win-note.warn{padding:9px 12px;border:1px solid #b3563c;border-radius:10px;background:#3a1610;color:#ffd9c9}.mh-win-err{text-align:center;font-size:13px;font-weight:900;color:#ff9d8a}
 /* 選ぶ行(助手・時刻の形など): 磨いた面。選択中は黄のふち */
 .mh-win-pick{display:flex;width:100%;min-height:72px;align-items:center;gap:10px;padding:8px 12px;border:2px solid #47574f;border-radius:12px;background:#10201b;box-shadow:inset 0 1px 3px #000,0 3px 0 #0a0d0c;color:#fff6dc;text-align:left}
 .mh-win-pick.center{min-height:62px;justify-content:center;text-align:center}
