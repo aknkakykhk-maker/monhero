@@ -1543,7 +1543,7 @@ function AssistantLifeHouse({ metIds, onReplay, peerItems = null, onUseItem = nu
     setRoomId(null); setScene(null); setNote('');
     setGive({ ids: list, pair: ps[0] || null, solo: who, kind });
   };
-  const openGive = (gids, pickKind = null) => {
+  const openGive = (gids, pickKind = null, pairOnly = false) => {
     const list = Array.isArray(gids) ? gids : (gids && gids.ids) || [];
     if (list.length === 1 && soloOn) { openGiveSolo(list[0], list, pickKind); return; }
     if (list.length < 2) return;
@@ -1551,7 +1551,7 @@ function AssistantLifeHouse({ metIds, onReplay, peerItems = null, onUseItem = nu
     const ps = []; for (let i = 0; i < list.length; i++) for (let j = i + 1; j < list.length; j++) ps.push([list[i], list[j]]);
     const best = ps.find(([a, b]) => assistantLifePairHint(peerSt, life, a, b).near) || ps.find(([a, b]) => assistantLifePairHint(peerSt, life, a, b).after) || ps[0];
     setRoomId(null); setScene(null); setNote('');
-    setGive({ ids: list, pair: list.length === 2 ? [...list] : best, kind });
+    setGive({ ids: list, pair: list.length === 2 ? [...list] : best, kind, pairOnly });
   };
   // opts.bought … 買って贈る(2026-11-08)で買った品。贈れなかったときは持ち物に残ることを添える
   // 道具タブの「🛒 ◯P で買って贈る」(2026-11-08)。その道具を選んだ贈るシートを、いま一緒にいる2人(1人用ならいる助手)で開く。
@@ -1733,7 +1733,7 @@ function AssistantLifeHouse({ metIds, onReplay, peerItems = null, onUseItem = nu
     : tab === 'where' ? null // 地図は画面いっぱい(下の whereView)
     : tab === 'visit' && typeof AssistantLifeFriendPage === 'function' ? <AssistantLifeFriendPage life={life}/>
     : tab === 'profile' && typeof AssistantLifeProfilePage === 'function' ? <>{uiV2 && typeof AssistantMasmonNoteBand === 'function' && <AssistantMasmonNoteBand land={land}/>}{/* 📒 育成ノートは紹介へ(r1119-075 ④・段12 でマスモンへ) */}<AssistantLifeProfilePage metIds={metIds} bondLevelOf={bondLevelOf} land={land} onMasmon={setMasmonId}/></> // 📖 紹介(56-assistant-life-profile.jsx)
-    : tab === 'friends' ? (<div className="px-3 pb-3 pt-1">{uiV2 && typeof AssistantLifeRewardRoad === 'function' && <AssistantLifeRewardRoad ids={ids.filter(partnerOk)} peerSt={peerSt} nameOf={nameOf} onRoom={setRoomId}/>}{uiV2 && typeof AssistantLifeIntroduceCard === 'function' && <AssistantLifeIntroduceCard ids={ids.filter(partnerOk)} life={life}/>}{typeof AssistantPeerMap === 'function' && <AssistantPeerMap metIds={metIds} onReplay={(t) => playTalk(t, null)} peerItems={peerItems} onUseItem={onUseItem} v2={uiV2} onGivePair={canGive ? (pair) => openGive(pair) : null}/>}</div>)
+    : tab === 'friends' ? (<div className="px-3 pb-3 pt-1">{uiV2 && typeof AssistantLifeRewardRoad === 'function' && <AssistantLifeRewardRoad ids={ids.filter(partnerOk)} peerSt={peerSt} nameOf={nameOf} onRoom={setRoomId}/>}{uiV2 && typeof AssistantLifeIntroduceCard === 'function' && <AssistantLifeIntroduceCard ids={ids.filter(partnerOk)} life={life}/>}{typeof AssistantPeerMap === 'function' && <AssistantPeerMap metIds={metIds} onReplay={(t) => playTalk(t, null)} peerItems={peerItems} onUseItem={onUseItem} v2={uiV2} onGivePair={canGive ? (pair) => openGive(pair, assistantLifePairGiftFirst(peerSt, haveOf), true) : null}/>}</div>)
     : itemsBody;
   const showSharedHomeNav = typeof onHomeRefreshNavigate === 'function' && tab === 'house' && !roomId && !scene && !dailyScene &&
     !intro && !give && !boardOpen && !callPicker && !giftOpen && !masmonId && !guideOpen;
@@ -1773,7 +1773,7 @@ function AssistantLifeHouse({ metIds, onReplay, peerItems = null, onUseItem = nu
             tabs={assistantLifeUiV2Tabs().map(([key, icon, label]) => ({ key, icon, label }))} tab={tab}
             onTab={(k) => { setMapFocusPlace(null); setMapFocusAssistantId(null); setGiftOpen(false); setTab(k); setRoomId(null); }} onBack={backFromUiV2}
             unwatched={unwatched} onWatch={(g) => { if (g) watch(g); }} onReplay={(t) => playTalk(t, null)} peerItems={peerItems} onUseItem={onUseItem}
-            onGivePair={canGive ? (pair) => openGive(pair) : null} onRoom={setRoomId} result={aluResult} onResultClose={() => setAluResult(null)}/>
+            onGivePair={canGive ? (pair) => openGive(pair, assistantLifePairGiftFirst(peerSt, haveOf), true) : null} onRoom={setRoomId} result={aluResult} onResultClose={() => setAluResult(null)}/>
         ) : typedHouse ? (
           <AssistantLifeHouseTyped land={land} life={life} ids={ids} metSet={metSet} look={look} rooms={rooms} diary={diary} peerSt={peerSt} nameOf={nameOf}
             tabs={assistantLifeUiV2Tabs().map(([key, icon, label]) => ({ key, icon, label }))} tab={tab}

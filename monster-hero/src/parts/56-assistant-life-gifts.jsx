@@ -197,6 +197,12 @@ const assistantLifeGiftReason = (kind, peerSt, have = 1, st = ASSISTANT_LIFE_GIF
   if (have <= 0) return '持っていません(ビートP交換所で手に入ります)';
   return '';
 };
+// ペアの窓の初期選択。使える手持ち → 本日未使用 → 先頭。未知の好みは選ぶ順にも使わない。
+const assistantLifePairGiftFirst = (peerSt, haveOf) => {
+  const gifts = assistantLifeGiftKinds();
+  const available = gifts.filter(g => !assistantLifeGiftReason(g.kind, peerSt));
+  return (available.find(g => haveOf(g.kind) > 0) || available[0] || gifts[0] || {}).kind;
+};
 // 道具の kind・key か、家具の key(段階B)
 const assistantLifeGiftKeyOf = (kindOrKey) => {
   const g = assistantLifeAnyGiftDef(kindOrKey);
@@ -424,17 +430,17 @@ const assistantLifeWeightOf = (pts, lo, hi, levels, key) => {
 function AssistantLifeGiftWeight({ w, tone, gainText, kind }) {
   if (!w) return null;
   const col = tone === 'peer' ? ['bg-orange-400', 'bg-orange-200'] : ['bg-pink-500', 'bg-pink-200'];
-  if (w.max) return <p data-assistant-life-give-weight={`${kind}:max`} className="mt-0.5 text-[10px] font-bold leading-snug text-slate-300">Lv{w.lv}(1番上の段)</p>;
+  if (w.max) return <p data-assistant-life-give-weight={`${kind}:max`} className="text-[11px] font-bold text-slate-300">Lv{w.lv}（最高）</p>;
   return (
-    <div data-assistant-life-give-weight={`${kind}:${w.lv}`} className="mt-0.5">
-      <div className="flex h-[6px] overflow-hidden rounded-full bg-slate-950/80" aria-hidden="true">
+    <div data-assistant-life-give-weight={`${kind}:${w.lv}`}>
+      <div className="flex h-1 overflow-hidden rounded-full bg-slate-950/80" aria-hidden="true">
         <span className={col[0]} style={{ width: `${w.now * 100}%` }}/>
-        <span className={`${col[1]} animate-pulse`} style={{ width: `${Math.min(1 - w.now, w.add) * 100}%` }}/>
+        <span className={col[1]} style={{ width: `${Math.min(1 - w.now, w.add) * 100}%` }}/>
       </div>
-      {/* 2026-11-11 社長「贈るやつも見た目とか分かりにくい」: 「段の25〜75%」は棒の明るい所が同じことを言うので字から外し、「あと◯で LvN → 起きること」の1行に */}
-      <p className="mt-0.5 text-[11px] font-bold leading-snug text-slate-200" style={{ wordBreak: 'keep-all', overflowWrap: 'anywhere' }}>
-        {w.reach ? <b className="text-amber-200">この1回で Lv{w.next} に！</b> : <span className="inline-block">あと{w.left}で Lv{w.next}{w.maybe ? <b className="text-amber-200">(好きなら この1回で届く)</b> : ''}</span>}
-        {gainText ? <>{' '}<span className="inline-block text-slate-400">→ {gainText}</span></> : null}
+      <p className="text-[11px] font-bold leading-snug text-slate-200">
+        <span className="inline-block">{tone === 'peer' ? `Lv${w.next}まであと${w.left}ポイント` : `あと${w.left}で Lv${w.next}`}</span>
+        {w.reach ? <b className="inline-block text-yellow-200">　今回で到達</b> : w.maybe ? <b className="inline-block text-yellow-200">　好み次第で到達</b> : null}
+        {gainText && <span className="inline-block text-slate-300"> → {gainText}</span>}
       </p>
     </div>);
 }
@@ -604,6 +610,7 @@ function AssistantLifeGiftSheet({ give, setGive, life, peerSt, haveOf, nameOf, o
   const st = useAssistantLifeGiftState();
   const beatP = useAssistantLifeBeatPoints();
   const [buying, setBuying] = React.useState(false);
+  const scrollBody = React.useRef(null);
   const [help, setHelp] = React.useState(false);
   const soloOn = assistantLifeSoloOn();
   const soloWho = soloOn && give.solo ? give.solo : null;
@@ -620,7 +627,7 @@ function AssistantLifeGiftSheet({ give, setGive, life, peerSt, haveOf, nameOf, o
   // 買って贈る: 持っていないだけで、ほかは贈れるとき(1日の回数・同じ道具は1日1回を先に確かめる)
   const reasonOf = () => { const s2 = ASSISTANT_LIFE_GIFT_STORE.state; return soloWho ? assistantLifeSoloReason(info.kind, peerSt, 1, s2) : assistantLifeGiftReason(info.kind, peerSt, 1, s2); };
   const buyable = lifeOn && have <= 0 && !reasonOf() && assistantLifeCanBuy(info) && (!!soloWho || pair.length === 2);
-  const leftToday = lifeOn ? (soloWho ? assistantLifeSoloLeft(st) : assistantLifeGiftLeft(peerSt, st)) : null;
+  const pairOnly = give.pairOnly && pair.length === 2;
   const pairs = [];
   for (let i = 0; i < give.ids.length; i++) for (let j = i + 1; j < give.ids.length; j++) pairs.push([give.ids[i], give.ids[j]]);
   const samePair = (p) => !soloWho && pair.length === 2 && p.every(id => pair.includes(id));
@@ -633,9 +640,9 @@ function AssistantLifeGiftSheet({ give, setGive, life, peerSt, haveOf, nameOf, o
   const tagCls = { like: 'bg-pink-600 text-white', mid: 'bg-slate-600 text-white', bad: 'bg-cyan-700 text-white', unknown: 'bg-slate-700 text-slate-200' };
   // 好みが分からない人は「ふつう」の量を1つ出し、横に(好みで変わる)(2026-11-11 社長 案3 A)
   const playerText = (i) => (soloWho ? (shown[i] === 'unknown' ? `+${info.player}` : `+${assistantLifeSoloAmount(soloWho, info.key)}`)
-    : !amt ? '' : shown[i] === 'unknown' ? `+${info.player}` : `+${amt.player[i]}`);
+    : !amt ? '' : !lifeOn || shown[i] === 'unknown' ? `+${info.player}` : `+${amt.player[i]}`);
   const vary = (i) => (lifeOn && shown[i] === 'unknown' ? '(好みで変わる)' : '');
-  const peerText = !amt ? '' : lifeOn ? assistantLifeGiftPeerShown(info, shown) : `+${amt.peer}`;
+  const peerText = !amt ? '' : lifeOn ? assistantLifeGiftPeerShown(info, shown) : `+${info.peer}`;
   // 数字の重み(好みが分からない人は幅のまま。隠れた好みが数字から分からないようにする)
   const bondLv = typeof ASSISTANT_BOND_LEVELS !== 'undefined' ? ASSISTANT_BOND_LEVELS : [];
   const peerLv = typeof ASSISTANT_PEER_BOND_LEVELS !== 'undefined' ? ASSISTANT_PEER_BOND_LEVELS : [];
@@ -645,111 +652,139 @@ function AssistantLifeGiftSheet({ give, setGive, life, peerSt, haveOf, nameOf, o
     return assistantLifeWeightOf(assistantLifeBondPointsOf(pair[i]), lo, hi, bondLv, 'need'); };
   const peerNums = String(amt && lifeOn ? assistantLifeGiftPeerShown(info, shown, { range: true }) : peerText).replace(/\+/g, '').split('〜').map(Number).filter(Number.isFinite);
   const peerW = amt && hint && peerNums.length ? assistantLifeWeightOf(hint.pts, peerNums[0], peerNums[peerNums.length - 1], peerLv, 'min') : null;
-  // ---- 見せ方(2026-11-11 社長「贈るやつも見た目とか分かりにくい仕様だから、全体的にそのへんも見直して」。きまり・量・保存は変えていない) ----
-  // 回数は「2人に」「1人に」の2本を並べて出す/説明ときまりは「？」に畳む/道具の札に 持っている数・値段・今日は済み を出す
   const pairLeft = lifeOn ? assistantLifeGiftLeft(peerSt, st) : null;
   const soloLeft = lifeOn && soloOn ? assistantLifeSoloLeft(st) : null;
   const usedToday = lifeOn ? { ...assistantLifeGiftUsedMap(peerSt, st), ...(soloOn ? assistantLifeSoloUsedMap(st) : {}) } : {};
   const anyUnknown = lifeOn && shown.includes('unknown');
   const short = buyable && Number.isFinite(beatP) && info.cost > beatP ? info.cost - beatP : 0;
   const leftPill = (on, n, text, attr) => (
-    <span {...attr} className={`shrink-0 whitespace-nowrap rounded-full px-2 text-[11px] font-black leading-[24px] ${on ? (n > 0 ? 'bg-amber-400/25 text-amber-100 ring-1 ring-amber-300/70' : 'bg-rose-500/20 text-rose-200 ring-1 ring-rose-300/60') : 'bg-slate-800 text-slate-400'}`}>{text} {n > 0 ? `あと${n}回` : '今日はおしまい'}</span>);
+    <span {...attr} className={`shrink-0 whitespace-nowrap rounded-full px-2 text-[11px] font-black leading-[24px] ${on ? (n > 0 ? 'bg-amber-400/25 text-amber-100' : 'bg-rose-500/20 text-rose-200') : 'bg-slate-800 text-slate-300'}`}>{text} あと{n}回</span>);
   return (
-    <div data-assistant-life-give-sheet={info.kind} className="absolute inset-0 flex items-end justify-center bg-black/70" style={{ zIndex: 30 }} onClick={() => setGive(null)}>
-      <div className="max-h-full w-full max-w-md overflow-y-auto rounded-t-3xl border-t-2 border-amber-300/60 bg-slate-900 p-3" style={{ paddingBottom: 'calc(0.75rem + env(safe-area-inset-bottom))' }} onClick={ev => ev.stopPropagation()}>
-        <div className="flex items-center gap-2">
-          <AssistantLifeFaces ids={people} size={30}/>
-          <p className="min-w-0 flex-1 text-[15px] font-black leading-tight text-white" style={{ wordBreak: 'keep-all', overflowWrap: 'anywhere' }} data-assistant-life-give-title>{rfMark('🎁 ')}{soloWho ? `${nameOf(soloWho)}に贈る` : pair.length === 2 ? <>{nameOf(pair[0])}と<wbr/>{nameOf(pair[1])}に贈る</> : '2人に贈る'}</p>
-          {lifeOn && <button type="button" data-assistant-life-give-help aria-expanded={help} onClick={() => setHelp(v => !v)}
-            className={`min-h-[44px] shrink-0 rounded-full border px-3 text-[12px] font-black active:scale-95 ${help ? 'border-amber-300 bg-amber-400/25 text-white' : 'border-white/25 text-slate-200'}`}>？ きまり</button>}
+    <div data-assistant-life-give-sheet={info.kind} className="absolute inset-0 flex items-end justify-center bg-black/70" style={{ zIndex: 30, containerType: 'inline-size' }} onClick={() => setGive(null)}>
+      <style>{`
+        .mhl-gift-body { display: grid; gap: 8px; grid-template-columns: minmax(0, 1fr); }
+        .mhl-gift-short { display: none; }
+        @container (max-width: 379px) {
+          .mhl-gift-body [data-gift-pair-only] { grid-template-columns: repeat(5,minmax(0,1fr)) !important; }
+          [data-gift-pair-only] [data-assistant-life-give-kind-name] { min-height: 0 !important; }
+          [data-gift-pair-only] .mhl-gift-full { display: none; }
+          [data-gift-pair-only] .mhl-gift-short { display: block; }
+        }
+        @container (min-width: 660px) {
+          [data-assistant-life-give-sheet] > .mhl-gift-window { max-width: 780px; }
+          .mhl-gift-body { grid-template-columns: 1.1fr 1fr; align-items: start; gap: 12px; }
+          .mhl-gift-body [role=tablist] { grid-template-columns: repeat(4,minmax(0,1fr)) !important; }
+        }
+        @container (min-width: 760px) {
+          .mhl-gift-body [role=tablist] { grid-template-columns: repeat(5,minmax(0,1fr)) !important; }
+        }
+      `}</style>
+      <div role="dialog" aria-modal="true" aria-label="贈り物" className="mhl-gift-window flex max-h-full w-full max-w-md flex-col rounded-t-3xl border-t-2 border-amber-300/60 bg-slate-900 px-3 pt-2" style={{ paddingBottom: 'calc(12px + env(safe-area-inset-bottom))' }} onClick={ev => ev.stopPropagation()}>
+        <div className="flex shrink-0 items-center gap-2">
+          <AssistantLifeFaces ids={people} size={32}/>
+          <p className="min-w-0 flex-1 text-[13px] min-[380px]:text-[16px] font-black leading-tight text-white" style={{ wordBreak: 'keep-all', overflowWrap: 'anywhere' }} data-assistant-life-give-title>{soloWho ? `${nameOf(soloWho)}に贈る` : pair.length === 2 ? <>{nameOf(pair[0])}と<wbr/>{nameOf(pair[1])}に贈る</> : '2人に贈る'}</p>
+          {lifeOn && <button type="button" data-assistant-life-give-help aria-label="贈り物のきまり" aria-expanded={help} onClick={() => { if (scrollBody.current) scrollBody.current.scrollTop = 0; setHelp(v => !v); }}
+            className={`min-h-[44px] min-w-[44px] shrink-0 rounded-full border text-[13px] font-black active:translate-y-0.5 ${help ? 'border-amber-300 bg-amber-400/25 text-white' : 'border-white/25 text-slate-200'}`}>？</button>}
         </div>
-        {lifeOn && <div className="mt-1.5 flex flex-wrap items-center gap-1.5" data-assistant-life-give-lefts>
-          {leftPill(!soloWho, pairLeft, '🤝 2人に', soloWho ? { 'data-assistant-life-give-left-other': pairLeft } : { 'data-assistant-life-give-left': pairLeft })}
-          {soloLeft != null && leftPill(!!soloWho, soloLeft, '💗 1人に', soloWho ? { 'data-assistant-life-give-left': soloLeft } : { 'data-assistant-life-give-left-other': soloLeft })}
-          <span className="text-[11px] font-bold text-slate-400">同じ道具は1⁠日1回・朝4時に戻る</span>
+        {lifeOn && <div className="my-1 flex shrink-0 flex-wrap items-center gap-1" data-assistant-life-give-lefts>
+          {leftPill(!soloWho, pairLeft, pairOnly ? '今日' : '2人に', soloWho ? { 'data-assistant-life-give-left-other': pairLeft } : { 'data-assistant-life-give-left': pairLeft })}
+          {!pairOnly && soloLeft != null && leftPill(!!soloWho, soloLeft, '1人に', soloWho ? { 'data-assistant-life-give-left': soloLeft } : { 'data-assistant-life-give-left-other': soloLeft })}
+          <span className="text-[11px] font-bold text-slate-300">同じ道具は1⁠日1回・朝4時更新</span>
         </div>}
-        {!lifeOn && leftToday != null && <span data-assistant-life-give-left={leftToday} className="mt-1 inline-block rounded-full bg-slate-800 px-2 text-[11px] font-black leading-[22px] text-amber-200">今日あと {leftToday}回</span>}
-        {lifeOn && help && <div className="mt-1.5" data-assistant-life-give-help-body><AssistantLifeGiftExplain compact/><AssistantLifeGiftRules solo={soloOn}/></div>}
-        {(pairs.length > 1 || (soloOn && give.ids.length >= 1 && (pairs.length || give.ids.length > 1))) && (
-          <div className="mt-2" data-assistant-life-give-who>
-            <p className="text-[11px] font-black text-slate-300">だれに贈る？</p>
-            <div className="mt-1 flex flex-wrap gap-1.5">
-              {pairs.map(p => (
-                <button key={p.join('-')} type="button" data-assistant-life-give-pair={p.join('-')} aria-pressed={samePair(p)} onClick={() => toPair(p)}
-                  className={`min-h-[44px] rounded-full border px-3 text-[12px] font-black active:scale-95 ${samePair(p) ? 'border-amber-300 bg-amber-400/25 text-white' : 'border-white/15 text-slate-300'}`}>🤝 {p.map(nameOf).join('と')}に</button>))}
-              {soloOn && give.ids.map(id => (
-                <button key={id} type="button" data-assistant-life-give-solo={id} aria-pressed={soloWho === id} onClick={() => toSolo(id)}
-                  className={`min-h-[44px] rounded-full border px-3 text-[12px] font-black active:scale-95 ${soloWho === id ? 'border-pink-300 bg-pink-400/25 text-white' : 'border-white/15 text-slate-300'}`}>💗 {nameOf(id)}だけに</button>))}
+        <div ref={scrollBody} className="min-h-0 overflow-y-auto">
+          {lifeOn && help && <div className="mb-2" data-assistant-life-give-help-body><AssistantLifeGiftExplain compact/><AssistantLifeGiftRules solo={soloOn}/></div>}
+          <div className="mhl-gift-body">
+            <div className="min-w-0">
+              {!pairOnly && (pairs.length > 1 || (soloOn && give.ids.length >= 1 && (pairs.length || give.ids.length > 1))) && (
+                <div className="mb-2" data-assistant-life-give-who>
+                  <div className="flex flex-wrap gap-1">
+                    {pairs.map(p => (
+                      <button key={p.join('-')} type="button" data-assistant-life-give-pair={p.join('-')} aria-pressed={samePair(p)} onClick={() => toPair(p)}
+                        className={`min-h-[44px] rounded-full border px-3 text-[13px] font-black active:translate-y-0.5 ${samePair(p) ? 'border-amber-300 bg-amber-400/25 text-white' : 'border-white/15 text-slate-300'}`}>{p.map(nameOf).join('と')}に</button>))}
+                    {soloOn && give.ids.map(id => (
+                      <button key={id} type="button" data-assistant-life-give-solo={id} aria-pressed={soloWho === id} onClick={() => toSolo(id)}
+                        className={`min-h-[44px] rounded-full border px-3 text-[13px] font-black active:translate-y-0.5 ${soloWho === id ? 'border-pink-300 bg-pink-400/25 text-white' : 'border-white/15 text-slate-300'}`}>{nameOf(id)}だけに</button>))}
+                  </div>
+                </div>)}
+              <div className="grid grid-cols-4 gap-1 min-[380px]:grid-cols-5" role="tablist" aria-label="贈り物" data-gift-pair-only={pairOnly ? '1' : undefined}>
+                {gifts.map(x => {
+                  const words = assistantLifeGiftWrapName(x);
+                  const on = x.kind === info.kind;
+                  const n = haveOf(x.kind);
+                  const done = !!usedToday[x.kind];
+                  const ls = people.map(id => (lifeOn ? assistantLifeGiftShownLike(id, x.key, st) : 'mid'));
+                  // 好みの印は、分かっている 好き・苦手 だけ(分からない「?」を全部の札に並べない。分からないことは下の行の「好み ？」で言う)
+                  const marks = ls.some(l => l === 'like' || l === 'bad') ? ls.map(l => (l === 'like' ? '💗' : l === 'bad' ? '💧' : '・')).join('') : '';
+                  return (
+                    <button key={x.kind} type="button" role="tab" aria-selected={on} data-assistant-life-give-kind={x.kind} data-assistant-life-give-kind-state={done ? 'done' : n > 0 ? 'have' : 'none'} onClick={() => setGive({ ...give, kind: x.kind })}
+                      className={`relative min-h-[64px] rounded-xl border px-0.5 pb-0.5 pt-1 text-center active:translate-y-0.5 ${on ? 'border-amber-300 bg-amber-400/20' : 'border-white/10 bg-slate-800/60'}`}>
+                      <span className={`block text-[20px] leading-none ${done || n <= 0 ? 'opacity-50' : ''}`} aria-hidden="true">{rfLifeItem(x)}</span>
+                      <span className={`mt-0.5 block text-[10px] font-black leading-[1.15] ${done || n <= 0 ? 'text-slate-400' : 'text-white'}`} style={{ wordBreak: 'keep-all', minHeight: '2.3em' }} data-assistant-life-give-kind-name>
+                        <span className="mhl-gift-full">{words.map((w, i) => <React.Fragment key={i}>{i > 0 && <wbr/>}<span className="whitespace-nowrap">{w}</span></React.Fragment>)}</span>
+                        {pairOnly && <span className="mhl-gift-short" aria-label={x.name}>{x.key === 'tea' ? '紅茶' : words[words.length - 1]}</span>}
+                      </span>
+                      <span className={`block whitespace-nowrap text-[10px] font-black leading-tight ${done ? 'text-slate-400' : n > 0 ? 'text-amber-200' : 'text-violet-300'}`}>{done ? '本日済' : n > 0 ? `所持 ${n}` : lifeOn && x.cost != null ? <>{rfMark('🛒')}{x.cost}P</> : '所持 0'}</span>
+                      {marks && <em className="absolute right-0.5 top-0.5 rounded-full bg-slate-950/90 px-1 text-[10px] font-black not-italic leading-[14px]">{marks}</em>}
+                    </button>); })}
+              </div>
             </div>
-          </div>)}
-        <p className="mt-2 text-[11px] font-black text-slate-300">どれを贈る？</p>
-        <div className="mt-1 grid grid-cols-4 gap-1 min-[380px]:grid-cols-5" role="tablist">
-          {gifts.map(x => {
-            const on = x.kind === info.kind;
-            const n = haveOf(x.kind);
-            const done = !!usedToday[x.kind];
-            const ls = people.map(id => (lifeOn ? assistantLifeGiftShownLike(id, x.key, st) : 'mid'));
-            // 好みの印は、分かっている 好き・苦手 だけ(分からない「?」を全部の札に並べない。分からないことは下の行の「好み ？」で言う)
-            const marks = ls.some(l => l === 'like' || l === 'bad') ? ls.map(l => (l === 'like' ? '💗' : l === 'bad' ? '💧' : '・')).join('') : '';
-            return (
-              <button key={x.kind} type="button" role="tab" aria-selected={on} data-assistant-life-give-kind={x.kind} data-assistant-life-give-kind-state={done ? 'done' : n > 0 ? 'have' : 'none'} onClick={() => setGive({ ...give, kind: x.kind })}
-                className={`relative min-h-[64px] rounded-xl border px-0.5 pb-0.5 pt-1 text-center active:scale-[.97] ${on ? 'border-amber-300 bg-amber-400/20' : 'border-white/10 bg-slate-800/60'}`}>
-                <span className={`block text-[20px] leading-none ${done || n <= 0 ? 'opacity-50' : ''}`} aria-hidden="true">{rfLifeItem(x)}</span>
-                <span className={`mt-0.5 block text-[10px] font-black leading-[1.15] ${done || n <= 0 ? 'text-slate-400' : 'text-white'}`} style={{ wordBreak: 'keep-all', minHeight: '2.3em' }} data-assistant-life-give-kind-name>{assistantLifeGiftWrapName(x).map((w, i) => <React.Fragment key={i}>{i > 0 && <wbr/>}<span className="whitespace-nowrap">{w}</span></React.Fragment>)}</span>
-                <span className={`block whitespace-nowrap text-[10px] font-black leading-tight ${done ? 'text-slate-400' : n > 0 ? 'text-amber-200' : 'text-violet-300'}`}>{done ? '今日は済み' : n > 0 ? `持ち ${n}` : lifeOn && x.cost != null ? <>{rfMark('🛒')}{x.cost}P</> : '持ち 0'}</span>
-                {marks && <em className="absolute right-0.5 top-0.5 rounded-full bg-slate-950/90 px-1 text-[10px] font-black not-italic leading-[14px]">{marks}</em>}
-              </button>); })}
-        </div>
-        <div className="mt-2 flex items-center gap-2">
-          <span className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-white/5 text-[28px] [[data-assistant-life-land='1']_&]:hidden" aria-hidden="true">{rfLifeItem(info)}</span>
-          <div className="min-w-0 flex-1">
-            <p className="text-[14px] font-black text-white"><span data-assistant-life-give-name>{info.name}</span> <span className={`whitespace-nowrap text-[11px] ${have > 0 ? 'text-amber-200' : 'text-violet-300'}`} data-assistant-life-give-have={have}>{have > 0 ? `持っている ${have}個` : '持っていない'}</span>{info.cost != null && <span className="whitespace-nowrap text-[11px] font-bold text-slate-400"> ビートP交換所 {info.cost}P</span>}</p>
-            <p className="text-[11px] leading-snug text-slate-300 [[data-assistant-life-land='1']_&]:hidden">{soloWho && info.key === 'cheki' ? `その場で写真が出るカメラ。思い出アルバムに${nameOf(soloWho)}ひとりの1枚が増えます` : info.what}</p>
+            <div className="min-w-0 space-y-1" aria-live="polite">
+              <div className="flex items-center gap-2">
+                <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-white/5 text-[28px]" aria-hidden="true">{rfLifeItem(info)}</span>
+                <div className="min-w-0 flex-1">
+                  <p className="text-[13px] font-black text-white"><span data-assistant-life-give-name>{info.name}</span> <span className={`whitespace-nowrap text-[11px] ${have > 0 ? 'text-amber-200' : 'text-violet-300'}`} data-assistant-life-give-have={have}>所持 {have}個</span>
+                    {info.cost != null && <span className="inline-block whitespace-nowrap text-[11px] text-slate-300">　ビートP交換所 {info.cost}P</span>}</p>
+                  {info.key === 'cheki'
+                    ? <p className="text-[11px] leading-snug text-slate-300">思い出アルバムに{soloWho ? 'ひとり' : '2人'}の写真を1枚追加</p>
+                    : (soloWho || help) && <p className="text-[11px] leading-snug text-slate-300">{info.what}</p>}
+                  {anyUnknown && <p data-assistant-life-give-unknown className="text-[11px] font-bold leading-snug text-slate-300">好み ？ の増加量は「ふつう」の場合の目安</p>}
+                </div>
+              </div>
+              {soloWho && info.key === 'monplush' && typeof AssistantLifeTasteGiftPicker === 'function' && <AssistantLifeTasteGiftPicker who={soloWho} nameOf={nameOf}/>}
+              {!soloWho && <div className="rounded-xl bg-slate-800/80 px-2 py-1" data-assistant-life-give-peer>
+                <div className="flex items-center justify-between gap-1 text-[13px] font-black leading-tight text-white">
+                  <span>2人の友情{peerW ? `Lv${peerW.lv}` : ''}</span>
+                  <span className="whitespace-nowrap text-yellow-200"><b className="text-[20px]">{peerText}</b> ポイント</span>
+                </div>
+                {lifeOn && <AssistantLifeGiftWeight w={peerW} tone="peer" kind="peer" gainText={peerW && !peerW.max ? ASSISTANT_LIFE_PEER_LV_GAIN[peerW.next] || '' : ''}/>}
+                {!lifeOn && hint && left != null && <p className="text-[11px] text-white">Lv{hint.lv + 1}まであと{left}ポイント</p>}
+              </div>}
+              {people.map((id, i) => {
+                const w = lifeOn && playerW(i);
+                return (
+                  <div key={id} className="rounded-xl bg-slate-800/80 px-2 py-1" data-assistant-life-give-person={`${id}:${shown[i]}`}>
+                    <div className="flex items-center gap-1 text-[13px] font-black leading-tight text-white">
+                      <span>{nameOf(id)}</span>
+                      {lifeOn && <span className={`whitespace-nowrap rounded-full px-1 text-[11px] ${tagCls[shown[i]]}`}>{shown[i] === 'unknown' ? '好み ？' : ASSISTANT_LIFE_GIFT_LABEL[shown[i]]}</span>}
+                      <span className="ml-auto whitespace-nowrap text-[11px] text-pink-200">あなたとの仲良し度 <b className="text-[16px] text-yellow-200">{playerText(i)}</b></span>
+                    </div>
+                    {w && <AssistantLifeGiftWeight w={w} tone="player" kind={`player-${id}`} gainText={!w.max && soloWho ? assistantLifeBondLvGain(w.next) : ''}/>}
+                  </div>);
+              })}
+              {!lifeOn && <p className="text-[11px] leading-snug text-slate-400">1⁠日1回・朝4時更新</p>}
+              {lifeOn && have <= 0 && !buyable && !reasonOf() && <AssistantLifeShopButton tab="item"/>}
+            </div>
           </div>
         </div>
-        {soloWho && info.key === 'monplush' && typeof AssistantLifeTasteGiftPicker === 'function' && <AssistantLifeTasteGiftPicker who={soloWho} nameOf={nameOf}/>}
-        <div className="mt-1.5 space-y-1 text-[12px]">
-          {people.map((id, i) => (
-            <div key={id} className="rounded-lg bg-slate-800/80 px-2 py-1" data-assistant-life-give-person={`${id}:${shown[i]}`}>
-              <div className="flex items-center gap-2">
-                <span className="min-w-0 shrink truncate font-black text-white">{nameOf(id)}</span>
-                {lifeOn && <span className={`shrink-0 rounded-full px-1.5 text-[11px] font-black ${tagCls[shown[i]]}`}>{shown[i] === 'unknown' ? '好み ？' : ASSISTANT_LIFE_GIFT_LABEL[shown[i]]}</span>}
-                <span className="ml-auto whitespace-nowrap font-black text-pink-200">💗 あなたとの仲良し度 <b className="text-[14px] text-white">{playerText(i)}</b>{vary(i) && <span className="text-[10.5px] font-bold text-slate-300">{vary(i)}</span>}</span>
-              </div>
-              {lifeOn && <AssistantLifeGiftWeight w={playerW(i)} tone="player" kind={`player-${id}`} gainText={(() => { const w = playerW(i); return w && !w.max ? assistantLifeBondLvGain(w.next) : ''; })()}/>}
-            </div>))}
-          {!soloWho && <div className="rounded-lg bg-slate-800/80 px-2 py-1" data-assistant-life-give-peer>
-            <div className="flex items-center gap-2">
-              <span className="min-w-0 truncate font-black text-white">{pair.length === 2 ? pair.map(nameOf).join('と') : '2人'}</span>
-              <span className="ml-auto whitespace-nowrap font-black text-orange-300">🤝 2人の友情Lv <b className="text-[14px] text-white">{peerText}</b>{anyUnknown && <span className="text-[10.5px] font-bold text-slate-300">(好みで変わる)</span>}{!lifeOn && hint && left != null ? `(あと${left}で Lv${hint.lv + 1})` : ''}</span>
-            </div>
-            {lifeOn && <AssistantLifeGiftWeight w={peerW} tone="peer" kind="peer" gainText={peerW && !peerW.max ? ASSISTANT_LIFE_PEER_LV_GAIN[peerW.next] || '' : ''}/>}
-          </div>}
-        </div>
-        {anyUnknown && <p data-assistant-life-give-unknown className="mt-1 text-[11px] font-bold leading-snug text-slate-300 [[data-assistant-life-land='1']_&]:hidden">「好み ？」の助手は、贈ると好みが分かります(💗好きなら多め・💧苦手なら少なめ)</p>}
-        {soloWho && <p className="mt-1 text-[11px] font-bold leading-snug text-slate-400 [[data-assistant-life-land='1']_&]:hidden">1人に贈ると、上がるのは仲良し度だけです(友情Lv は2人に贈ると上がります)</p>}
-        {!lifeOn && <p className="mt-1 text-[10px] leading-snug text-slate-400">1⁠日1回(朝4時に戻る)・持っている {have}個</p>}
         {buyable && (short > 0
-          ? <p data-assistant-life-give-buy-hint data-assistant-life-give-buy-short={short} className="mt-1.5 rounded-xl bg-rose-500/15 px-2 py-1 text-[11.5px] font-black leading-snug text-rose-200">ビートPが足りません(所持 {beatP.toLocaleString()}P・あと{short.toLocaleString()}P)。ビートPはモンヒロビートやバトルカードで貯まります</p>
-          : <p data-assistant-life-give-buy-hint className="mt-1.5 rounded-xl bg-violet-500/15 px-2 py-1 text-[11.5px] font-black leading-snug text-violet-100">持っていない道具も、ここで買ってそのまま贈れます(所持ビートP {Number.isFinite(beatP) ? beatP.toLocaleString() : '…'})</p>)}
-        {reason && !buyable && <p data-assistant-life-give-reason className="mt-1.5 rounded-xl bg-slate-800 px-2 py-1 text-[11px] font-bold text-slate-300">{reason}</p>}
-        {lifeOn && have <= 0 && !buyable && <div className="mt-1.5"><AssistantLifeShopButton tab="item"/></div>}
-        {/* やめる・贈るは、シートを下へ送らなくても押せるように下に貼り付ける(横で説明と重みが増えても隠れない) */}
-        <div className="sticky -mx-3 mt-2 flex gap-2 bg-slate-900 px-3 pb-3 pt-1.5" data-assistant-life-give-actions style={{ bottom: 'calc(-0.75rem - env(safe-area-inset-bottom))', marginBottom: 'calc(-0.75rem - env(safe-area-inset-bottom))', paddingBottom: 'calc(0.75rem + env(safe-area-inset-bottom))' }}>
-          <button type="button" data-assistant-life-give-cancel data-mhl-sheet-close onClick={() => setGive(null)} className="min-h-[44px] flex-1 rounded-xl border border-slate-600 text-[12px] font-black text-slate-300 active:scale-[.98]">キャンセル</button>
+          ? <p data-assistant-life-give-buy-hint data-assistant-life-give-buy-short={short} className="mt-1 shrink-0 text-[11px] font-black leading-snug text-rose-200">ビートP不足（所持 {beatP.toLocaleString()}P・あと{short.toLocaleString()}Pで購入可）</p>
+          : <p data-assistant-life-give-buy-hint className="mt-1 shrink-0 text-[11px] font-black leading-snug text-violet-100">買ってそのまま贈れます（所持ビートP {Number.isFinite(beatP) ? beatP.toLocaleString() : '…'}）</p>)}
+        {reason && !buyable && <p data-assistant-life-give-reason className="mt-1 shrink-0 text-[13px] font-bold leading-snug text-rose-200">{reason}</p>}
+        <div className="mt-2 flex shrink-0 gap-2 bg-slate-900" data-assistant-life-give-actions>
+          <button type="button" data-assistant-life-give-cancel data-mhl-sheet-close onClick={() => setGive(null)} className="min-h-[48px] flex-1 rounded-xl border border-slate-600 text-[13px] font-black text-slate-300 active:translate-y-0.5">キャンセル</button>
           {buyable ? <button type="button" data-assistant-life-give-buy={info.kind} disabled={short > 0} onClick={() => setBuying(true)}
-            className="min-h-[44px] flex-[2] rounded-xl border border-violet-300/80 bg-violet-600 text-[14px] font-black text-white active:scale-[.98] disabled:opacity-40">{assistantLifeBuyLabel(info)}</button>
+            className="min-h-[48px] flex-[2] rounded-xl border border-violet-300/80 bg-violet-600 text-[13px] font-black text-white active:translate-y-0.5 disabled:opacity-40">{assistantLifeBuyLabel(info)}</button>
           : <button type="button" data-assistant-life-give-go disabled={!!reason || (!soloWho && pair.length !== 2)} onClick={() => onGive()}
-            className="min-h-[44px] flex-[2] rounded-xl border border-amber-300/70 bg-amber-400/20 text-[14px] font-black text-amber-100 active:scale-[.98] disabled:opacity-40">{homeRefreshOn() ? null : <>{info.emoji} </>}贈る</button>}
+            className="min-h-[48px] flex-[2] rounded-xl border border-amber-300/70 bg-amber-400/20 text-[13px] font-black text-amber-100 active:translate-y-0.5 disabled:opacity-40">{pairOnly ? 'この2人に贈る' : '贈る'}</button>}
         </div>
       </div>
       {buying && <AssistantLifeBuyConfirm item={info} to={soloWho ? nameOf(soloWho) : pair.map(nameOf).join('と')} onClose={() => setBuying(false)}
-        gains={[...people.map((id, i) => ({ text: `💗 ${nameOf(id)}との仲良し度 ${playerText(i)}${vary(i)}` })), ...(!soloWho ? [{ text: `🤝 2人の友情Lv ${peerText}${anyUnknown ? '(好みで変わる)' : ''}`, cls: 'text-orange-300' }] : [])]}
+        gains={[...people.map((id, i) => ({ text: `💗 ${nameOf(id)}との仲良し度 ${playerText(i)}${vary(i)}` })), ...(!soloWho ? [{ text: `🤝 2人の友情Lv ${peerText}ポイント${anyUnknown ? '(好みで変わる)' : ''}`, cls: 'text-orange-300' }] : [])]}
         check={reasonOf} give={() => onGive({ bought: info })}/>}
     </div>);
 }
 
-// 思い出アルバムの「📸 チェキ」(撮った日ごと。新しい順に6枚まで並べ、ほかは数だけ)
+// 思い出アルバムの「チェキ」(撮った日ごと。新しい順に6枚まで並べ、ほかは数だけ)
 // pair が1人([id])のときは、その助手ひとりのチェキ(1人に贈ったとき ❸A。部屋のシートに出す)
 function AssistantLifeChekiRow({ pair }) {
   const st = useAssistantLifeGiftState();
@@ -758,14 +793,22 @@ function AssistantLifeChekiRow({ pair }) {
   const days = (st.cheki && st.cheki[pk]) || [];
   if (!days.length) return null;
   const show = days.slice(-6).reverse();
+  // 記録は撮影日だけ。2人のチェキはいつも笑顔の立ち絵で再現する。
+  const duo = pair.length === 2;
   return (
     <div className="mt-2" data-assistant-life-cheki={pk}>
-      <p className="text-[11px] font-black text-amber-200">📸 チェキ {days.length}枚</p>
-      <div className="mt-1 grid grid-cols-3 gap-1.5">
+      <p className="text-[11px] font-black text-amber-200">チェキ {days.length}枚</p>
+      <div className={duo ? 'mt-1 grid grid-cols-2 gap-2' : 'mt-1 grid grid-cols-3 gap-1.5'}>
         {show.map((d, i) => (
-          <div key={`${d}-${i}`} className="rounded-md bg-white p-1 pb-0.5 shadow" style={{ transform: `rotate(${i % 2 ? 2 : -2}deg)` }}>
-            <div className="flex aspect-square items-center justify-center rounded-sm bg-gradient-to-br from-pink-200 to-sky-200"><AssistantLifeFaces ids={pair} size={28}/></div>
-            <p className="text-center text-[9px] font-black text-slate-700">{String(d).slice(5).replace('-', '/')}</p>
+          <div key={`${d}-${i}`} className="rounded-lg bg-white p-1 pb-0.5" style={{ transform: `rotate(${i % 2 ? 2 : -2}deg)` }}>
+            {duo ? (
+              <div className="relative overflow-hidden rounded-lg bg-sky-200" style={{ aspectRatio: '4 / 3' }}>
+                <AssistantPeerPortraits pair={pair} expressions={['happy', 'happy']}/>
+              </div>
+            ) : (
+              <div className="flex aspect-square items-center justify-center rounded-sm bg-gradient-to-br from-pink-200 to-sky-200"><AssistantLifeFaces ids={pair} size={28}/></div>
+            )}
+            <p className="text-center text-[11px] font-black text-slate-700">{String(d).slice(5).replace('-', '/')}</p>
           </div>))}
       </div>
     </div>);

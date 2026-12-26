@@ -241,33 +241,57 @@ function assistantLifeUiV2Tabs() {
 }
 
 // 引き合わせる(「きずな」の上)。2人を選ぶと、次の時間に一緒に過ごしやすくなる。決まりは今までと同じ(assistantLifeNudge('introduce'))
-function AssistantLifeIntroduceCard({ ids, life }) {
+// 予約の表示はどの入口でも保存済みの次の枠から引く。日付をまたぐ枠だけ「明日」を付ける。
+function useAssistantLifeIntroduction() {
+  const { life, loaded } = useAssistantLifeState();
+  const [slot, setSlot] = React.useState(() => assistantLifeSlotAt());
+  const [error, setError] = React.useState('');
+  const pending = React.useRef(false);
+  React.useEffect(() => {
+    const refresh = () => { setSlot(assistantLifeSlotAt()); setError(''); };
+    const timer = setTimeout(refresh, Math.max(1, (slot.abs + 1) * 7200000 - 9 * 3600000 - Date.now()));
+    document.addEventListener('visibilitychange', refresh);
+    return () => { clearTimeout(timer); document.removeEventListener('visibilitychange', refresh); };
+  }, [slot.abs]);
+  const next = assistantLifeSlotOfAbs(slot.abs + 1);
+  const time = `${next.from === 0 ? '明日' : ''}${next.from}〜${next.to}時`;
+  const find = l => l.nudges.introduce.find(n => n.abs === next.abs);
+  const booked = find(life);
+  const label = booked ? `予約済み　${booked.pair.split('-').map(assistantLifeName).join('と')}　${time}` : `${time}　一緒に過ごしやすくなる`;
+  const reserve = async pair => {
+    if (!loaded || pending.current || !pair.every(assistantLifePartnerOk) || find(ASSISTANT_LIFE_STORE.state.life)) return false;
+    const now = Date.now();
+    if (assistantLifeSlotAt(now).abs !== slot.abs) { setSlot(assistantLifeSlotAt(now)); return false; }
+    pending.current = true;
+    let ok = false;
+    try { ok = await assistantLifeNudge('introduce', pair, now); } catch (_) { ok = false; }
+    pending.current = false;
+    setError(ok ? '' : '予約失敗・再試行可能');
+    return ok;
+  };
+  return { life, booked, label, time, error, reserve, disabled: !loaded || !!booked };
+}
+
+function AssistantLifeIntroduceCard({ ids }) {
   const [pick, setPick] = React.useState([]);
-  const [done, setDone] = React.useState('');
+  const intro = useAssistantLifeIntroduction();
   const list = (ids || []).filter(Boolean);
   if (list.length < 2) return null;
-  const slot = assistantLifeSlotAt();
-  const introNext = ((life && life.nudges && life.nudges.introduce) || []).find(n => n.abs === slot.abs + 1) || null;
   const nameOf = assistantLifeName;
   const go = async () => {
-    if (pick.length !== 2) return;
-    let ok = false; try { ok = await assistantLifeNudge('introduce', pick); } catch (_) { ok = false; }
-    if (ok) { setDone(`${nameOf(pick[0])}と${nameOf(pick[1])}が、次の時間に一緒に過ごしやすくなりました`); setPick([]); }
+    if (pick.length === 2 && await intro.reserve(pick)) setPick([]);
   };
   return (
     <div data-assistant-life-introduce className="mb-2 rounded-2xl border border-sky-300/50 bg-slate-950/90 p-2.5">
-      <p className="flex items-baseline gap-2 text-[14px] font-black text-sky-100">🤝 引き合わせる<span className="ml-auto text-[11px] font-bold text-emerald-300">無料</span></p>
-      <p className="mb-1.5 text-[11.5px] font-bold leading-snug text-slate-200" style={JA_WRAP_STYLE}>{jaWrap('2人を選ぶと、次の時間に一緒に過ごしやすくなります。言い合いのあとなら、仲直りのきっかけに。')}</p>
+      <p className="mb-2 text-[13px] font-bold text-sky-100" role="status" data-assistant-life-introduce-done={intro.booked ? '' : undefined}>{intro.error || intro.label}</p>
       <div className="flex flex-wrap gap-1.5">
         {list.map(id => { const on = pick.includes(id); return (
-          <button key={id} type="button" data-assistant-life-pick={id} aria-pressed={on} onClick={() => { setDone(''); setPick(p => on ? p.filter(x => x !== id) : [...p, id].slice(-2)); }}
-            className={`min-h-[44px] rounded-full border px-3 text-[12.5px] font-black active:scale-95 ${on ? 'border-sky-300 bg-sky-500/40 text-white' : 'border-white/25 bg-slate-800 text-slate-100'}`}>{nameOf(id)}</button>); })}
+          <button key={id} type="button" data-assistant-life-pick={id} disabled={intro.disabled} aria-pressed={on} onClick={() => { setPick(p => on ? p.filter(x => x !== id) : [...p, id].slice(-2)); }}
+            className={`min-h-[44px] rounded-full border px-3 text-[13px] font-black active:scale-95 ${on ? 'border-sky-300 bg-sky-500/40 text-white' : 'border-white/25 bg-slate-800 text-slate-100'}`}>{nameOf(id)}</button>); })}
       </div>
-      <button type="button" data-assistant-life-introduce-go disabled={pick.length !== 2 || !!introNext} onClick={go}
-        className="mt-2 min-h-[44px] w-full rounded-xl border border-sky-300/60 bg-sky-500/25 px-2 text-[12.5px] font-black text-sky-50 active:scale-[.98] disabled:border-transparent disabled:bg-slate-800 disabled:text-slate-400">
-        {introNext ? `次の時間は ${String(introNext.pair).split('-').map(nameOf).join('と')} を引き合わせます` : pick.length === 2 ? `${nameOf(pick[0])}と${nameOf(pick[1])}に、次の時間に一緒に過ごしてもらう` : '2人を選んでください'}
-      </button>
-      {done && <p data-assistant-life-introduce-done className="mt-1.5 rounded-xl border border-sky-300/40 bg-slate-950/90 px-2 py-1.5 text-[11.5px] font-bold text-sky-100">{done}</p>}
+      <PlateButton wide tone="pink" data-assistant-life-introduce-go disabled={pick.length !== 2 || intro.disabled} onClick={go} style={{ marginTop: 8 }}>
+        {intro.booked ? '予約済み' : pick.length === 2 ? '引き合わせる' : '助手を2人選択'}
+      </PlateButton>
     </div>);
 }
 
