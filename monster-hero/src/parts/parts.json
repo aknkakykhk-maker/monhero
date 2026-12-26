@@ -965,6 +965,10 @@
       "role": "ミッション: 助手の1日1行の案内(中継役 mission-daily-line・決まった台詞・mh_mission_daily_line_v1)"
     },
     {
+      "file": "52-mission-go.jsx",
+      "role": "ミッション: その遊びの画面へ飛ぶ行き先の表(MISSION_GO_WAYS)と「行く ▶」のボタン。開き方は 60-app.jsx の goFromMission"
+    },
+    {
       "file": "52-screen-missions.jsx",
       "role": "画面: ミッション(MISSIONS)。受け取りは MonsterHeroGame 側に残し、props で受ける"
     },

@@ -81,7 +81,7 @@ const serve = () => new Promise((r) => { const s = http.createServer((req, res) 
     const florielOpen = await page.evaluate(() => typeof FLORIEL_OPEN !== 'undefined' && !!FLORIEL_OPEN);
     const starterN = await page.locator('[data-beat-quest-starter-card]').count(), florielN = await page.locator('[data-beat-quest-starter-card="Floriel"]').count();
     check(`② 一覧は${florielOpen ? '31種(フロリエルあり)' : '30種(フロリエルなし)'}・ジャックはいない`, starterN === (florielOpen ? 31 : 30) && florielN === (florielOpen ? 1 : 0) && await page.locator('[data-beat-quest-starter-card="Jack"]').count() === 0, `${starterN}種・フロリエル ${florielN}`);
-    check('② 選ぶまで「この相棒と行く」は押せない', await page.evaluate(() => document.querySelector('[data-beat-quest-starter-go]').disabled));
+    check('② 選ぶまで「この相棒に決定」は押せない', await page.evaluate(() => document.querySelector('[data-beat-quest-starter-go]').disabled));
     await shot(page, '1-pick');
     await page.evaluate(() => document.querySelector('[data-beat-quest-starter-card="Mocchi"]')?.click());
     await page.waitForTimeout(300);

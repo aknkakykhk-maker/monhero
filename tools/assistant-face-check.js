@@ -23,7 +23,8 @@
 const fs = require('fs');
 const path = require('path');
 const vm = require('vm');
-const { createCanvas, loadImage } = require('canvas');
+const { createCanvas } = require('canvas');
+const { loadAny: loadImage } = require('./image/load-any'); // 顔アイコンは劣化なしの webp(2026-12-22)
 
 const root = path.resolve(__dirname, '..');
 const web = path.join(root, 'monster-hero');

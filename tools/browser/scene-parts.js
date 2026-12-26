@@ -103,17 +103,36 @@ function drift(parts, map = readMap()) {
   for (const [name, scenes] of Object.entries(parts)) for (const id of scenes) if (!(map[name] || []).includes(id)) out.push(`${name}→${id}`);
   return out;
 }
+// 前の対応表に、今回見えた分を足す。時刻や抽選で出たり出なかったりする部品(会話の印・寝顔など)は、1回の撮影に写らなくても、出る画面を消さない
+//   (2026-12-26: そのまま上書きすると HomePeerTalkSign から HOME が消えた)。alive: いまのソースにある部品の名前。もう無い部品と、もう無い画面だけ外す
+function merge(before, now, alive) {
+  const out = {};
+  for (const name of [...new Set([...Object.keys(before), ...Object.keys(now)])].sort()) {
+    const scenes = IDS.filter((id) => (before[name] || []).includes(id) || (now[name] || []).includes(id));
+    if ((now[name] || alive.has(name)) && scenes.length) out[name] = scenes;
+  }
+  return out;
+}
+const aliveParts = () => {
+  const out = new Set(), game = path.join(ROOT, 'monster-hero'); // 部品は src/parts のほか data/ にもある(rhythm-result-replay-remount.js など)
+  for (const dir of [path.join(game, 'src', 'parts'), path.join(game, 'data')]) for (const f of fs.readdirSync(dir).filter((n) => /\.jsx?$/.test(n))) {
+    for (const m of fs.readFileSync(path.join(dir, f), 'utf8').matchAll(/(?:function|const|let|class)\s+([A-Z][\w$]*)/g)) out.add(m[1]);
+  }
+  return out;
+};
 const render = (parts) => `{\n "_comment": "画面に出ている部品 → 撮り比べの画面。node tools/browser/scene-parts.js --write で作り直す(手で直さない)",\n "parts": {\n${Object.entries(parts).map(([k, v]) => `  ${JSON.stringify(k)}: ${JSON.stringify(v)}`).join(',\n')}\n }\n}\n`;
 
-module.exports = { scenesFor, declsOf, collect, drift, readMap, TYPICAL, WIDE, IDS };
+module.exports = { scenesFor, declsOf, collect, drift, merge, readMap, TYPICAL, WIDE, IDS };
 
 if (require.main === module) {
   if (process.argv.includes('--write')) {
     const parts = collect(path.join(ROOT, 'tools', 'out', 'visual-compare', 'head'));
     const seen = new Set(Object.values(parts).flat()), lack = IDS.filter((id) => !seen.has(id));
     if (lack.length) { console.log(`NG: 部品を読めていない画面がある(書かない): ${lack.join(' ')}`); process.exit(1); }
-    fs.writeFileSync(MAP, render(parts));
-    console.log(`対応表を書きました: 部品 ${Object.keys(parts).length} 個 × 画面 ${IDS.length}`);
+    const before = readMap(), alive = aliveParts(), next = merge(before, parts, alive);
+    const gone = Object.keys(before).filter((n) => !next[n]);
+    fs.writeFileSync(MAP, render(next));
+    console.log(`対応表を書きました: 部品 ${Object.keys(next).length} 個 × 画面 ${IDS.length}(足した ${drift(parts, before).length} 件${gone.length ? `・もう無い部品を外した: ${gone.join(' ')}` : ''})`);
   } else {
     const RC = require('../run-checks');
     const i = process.argv.indexOf('--base'), base = i > 0 ? process.argv[i + 1] : 'origin/main';

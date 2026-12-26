@@ -53,7 +53,7 @@ const BQ_FIT_CSS = `
  .bqp-wide .bqp-next.now>div{display:flex;flex-direction:column;justify-content:center;gap:1px}.bqp-wide .bqp-next.now>div>small{line-height:1}.bqp-wide .bqp-next.now>div>b{display:block;max-width:none;overflow:visible;font-size:11px;line-height:1.1}
  /* 味方の番: 下の1行に、左 = 敵から受ける数(味方の足もと)・右 = 与える数(敵の足もと)。隊と敵はその上に立たせ、顔に何も重ねない */
  .bqp-wide .bqp-next:not(.now){left:var(--bq-sl);right:auto;bottom:1cqh;padding:2px 8px;gap:5px}.bqp-wide .bqp-next:not(.now) small i{display:none}.bqp-wide .bqp-next:not(.now) img{width:22px;height:22px}.bqp-wide .bqp-next:not(.now) strong{font-size:min(16px,calc(116px/var(--n)))} /* けた数が多い時は字を詰めて、右の「倒せる?」に重ねない */
- .bqv-camp .bqp-wide .bqp-field .bqp-pred{display:flex;align-items:center;gap:4px;right:4px;bottom:calc(1cqh + 3px)}.bqv-camp .bqp-field .bqp-pred small i{display:none}.bqv-camp .bqp-field .bqp-pred em{margin:0;order:-1}.bqp-field .bqp-pred:has(em) small{display:none}
+ .bqv-camp .bqp-wide .bqp-field .bqp-pred{display:flex;flex-wrap:wrap;justify-content:flex-end;align-items:center;gap:1px 4px;right:4px;bottom:calc(1cqh + 3px)}.bqv-camp .bqp-field .bqp-pred small i{display:none}.bqp-field .bqp-pred .x{display:contents}.bqp-field .bqp-pred .x em{order:-1}.bqp-field .bqp-pred .x .cr{flex:0 0 100%;text-align:right}.bqp-field .bqp-pred:has(em) small:not(.cr){display:none}
  .bqv-camp .bqp-wide .bqp-field .bqp-pred b{font-size:min(20px,calc(160px/var(--n)));-webkit-text-stroke-width:4px}
  .bqp-wide .bqp-field:not(.foeturn) .bqp-allies .p0.p0{bottom:14cqh;height:min(62cqh,calc(86cqh - 57px))}.bqp-wide .bqp-field.foeturn .bqp-allies .p0.p0{height:min(68cqh,calc(98cqh - 57px))} /* 57px … 上の帯の下の端。名前が2行で場面が低くなっても、頭を帯に掛けない */
  .bqp-wide .bqp-field .bqp-allies :is(.p1,.p2,.p1.armed,.p2.armed,.p1.armed.hi,.p2.armed.hi){bottom:19cqh}
@@ -75,7 +75,7 @@ const BQ_FIT_CSS = `
  .bqp-main:not(.bqp-wide) .bqp-field.foeturn .p0{bottom:18cqh;height:50cqh}
  .bqp-main:not(.bqp-wide) .bqp-field.foeturn .bqp-sub>.steps{position:absolute;left:-7px;top:0;flex-direction:column} /* 何戦目かの◇は左の端に縦に。手前の味方の頭を空ける */
  .bqp-main:not(.bqp-wide) .bqp-foe-art.bqfl{--z:calc(var(--sS)*.78cqh);top:calc(96cqh - var(--z)*.957)} /* ボスの頭を上の帯の下に出す */
- .bqp-main:not(.bqp-wide) .bqp-pred{display:flex;align-items:center;gap:4px;right:6px;bottom:1cqh}.bqp-main:not(.bqp-wide) .bqp-pred small i{display:none}.bqp-main:not(.bqp-wide) .bqp-pred em{margin:0;order:-1}.bqp-main:not(.bqp-wide) .bqp-pred b{font-size:min(22px,calc(190px/var(--n)))} /* 見込みの数は1行で足もとへ */
+ .bqp-main:not(.bqp-wide) .bqp-pred{display:flex;flex-wrap:wrap;justify-content:flex-end;align-items:center;gap:1px 4px;right:6px;bottom:1cqh}.bqp-main:not(.bqp-wide) .bqp-pred small i{display:none}.bqp-main:not(.bqp-wide) .bqp-pred .x{flex:0 0 100%;margin:0}.bqp-main:not(.bqp-wide) .bqp-pred b{font-size:min(22px,calc(190px/var(--n)))} /* 見込みの数は足もとへ。クリティカルと「倒せる」は次の行 */
  .bqp-main:not(.bqp-wide) .bqp-field.foeturn .bqp-order{left:auto;right:4px;top:74px;flex-direction:column;gap:1px} /* 順番の顔は「苦手」の札の下に縦に。どちらの頭にもかけない */
  .bqv-camp .bqp-main:not(.bqp-wide) .bqp-field.foeturn .bqp-order img{width:18px;height:18px}.bqv-camp .bqp-main:not(.bqp-wide) .bqp-field.foeturn .bqp-order :is(.now img,img.now){width:24px;height:24px}
  .bqp-main:not(.bqp-wide) .bqp-field.foeturn .bqp-sub{right:8px}.bqp-main:not(.bqp-wide) .bqp-field.foeturn :is(.bqp-sub>.tag:first-of-type,.bqp-sub>.steps+.tag){left:auto;right:0;top:0}

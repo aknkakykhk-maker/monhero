@@ -19,7 +19,7 @@
   一覧は減らすだけ。載せた絵が通るようになったら NG(一覧から外す)。新しい絵をここへ足して通すのは禁止
   同じファイルの keep は、社長が「今のまま」と決めた絵(理由つき・台帳の行を書く)。落ちても数えない
 """
-import glob, importlib.util, json, os, sys
+import concurrent.futures, glob, importlib.util, json, multiprocessing, os, sys
 import numpy as np
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -106,6 +106,31 @@ def pairs():
     return out
 
 
+ROWS = []  # 分かれた先(fork)からも同じ一覧が見えるように、ここに置く
+
+
+def compare_row(i):
+    return M.compare(ROWS[i][1], ROWS[i][0])
+
+
+def compare_all():
+    """絵ごとの比べを2つに分けて回す(比べる中身は1枚ずつ回すのと同じ)。ART_EDGE_JOBS=1 で1枚ずつ
+    分けた先がメモリ不足などで消えたら、まだの絵をここで1枚ずつ測る(multiprocessing.Pool は、消えると永久に待つ・2026-12-26)"""
+    jobs = int(os.environ.get('ART_EDGE_JOBS') or min(2, os.cpu_count() or 1))
+    done = {}
+    if jobs > 1:
+        with concurrent.futures.ProcessPoolExecutor(jobs, mp_context=multiprocessing.get_context('fork')) as pool:
+            waits = {i: pool.submit(compare_row, i) for i in range(len(ROWS))}
+            for i, w in waits.items():
+                try:
+                    done[i] = w.result()
+                except concurrent.futures.process.BrokenProcessPool:
+                    pass
+        if len(done) < len(ROWS):
+            print('分けた先が途中で消えたので、残りの %d 組を1枚ずつ測る' % (len(ROWS) - len(done)))
+    return [done[i] if i in done else compare_row(i) for i in range(len(ROWS))]
+
+
 def main():
     show_all = '--all' in sys.argv
     only = sys.argv[sys.argv.index('--only') + 1] if '--only' in sys.argv else None
@@ -116,15 +141,14 @@ def main():
         pending = pj.get('files', {})
         keep = pj.get('keep', {})
     rows, bad, waiting, cleared = [], [], [], []
-    for row in pairs():
+    rel_of = lambda served: os.path.relpath(served, IMG) if served.startswith(IMG) else os.path.relpath(served, ROOT)
+    ROWS[:] = [row for row in pairs() if not only or only in rel_of(row[0])]
+    for row, (d, s) in zip(ROWS, compare_all()):
         served, orig, label = row[:3]
         only_keys = row[3] if len(row) > 3 else None
-        rel = os.path.relpath(served, IMG) if served.startswith(IMG) else os.path.relpath(served, ROOT)
+        rel = rel_of(served)
         # 待ち・例外の一覧は表の名前(.png)で書く。WebP にした絵(art_webp.py・r1126-119 追記1)も同じ名前で引く
         key = rel[:-5] + '.png' if rel.endswith('.webp') else rel
-        if only and only not in rel:
-            continue
-        d, s = M.compare(orig, served)
         f = [k for k in M.failures(d) if not only_keys or k in only_keys]
         rows.append({'file': rel, 'source': label, 'scale': round(s, 3), **{k: round(v, 4) for k, v in d.items()}, 'fail': f})
         mark = 'NG' if f else 'ok'
