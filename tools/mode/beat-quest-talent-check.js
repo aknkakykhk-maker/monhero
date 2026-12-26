@@ -88,6 +88,29 @@ const hitOf = (st, i, k) => Q.beatQuestTalentHit(st, i, st.members[i].wt[st.memb
   ok('見抜く目: 弱体1つ・EX の弱体だけでも効き、無ければ効かない', near(own('Suezo', (st) => { st.foe.ad = { defDown: { v: 0.2, t: 1 } }; }).mul, 1.2) && near(own('Suezo', (st) => { st.foe.xd = { taken: { v: 0.3, t: 1 } }; }).mul, 1.2) && near(own('Suezo', () => {}).mul, 1));
   ok('孤高の稲光: ラウンドの1手目だけ 12% の追い打ち', near(own('Tiger', (st) => { st.armActed = false; }).bolt, 0.12) && near(own('Tiger', (st) => { st.armActed = true; }).bolt, 0));
   ok('Ⅱ でも、回数の上限・狐火の回数は変わらず、かわすのは2回', same(Q.beatQuestPerkTwo([['up', 'mates', 0.1, 2], ['tails', 9, 16], ['dodge', 1]]), [['up', 'mates', 0.1 * 1.5, 2], ['tails', 9, 24], ['dodge', 2]]));
+  // 2回目(Ⅱ)の文の数字が、戦いの計算と同じか。文の「→」の後の数を読み、条件をそろえた戦いで出る数と比べる(窓口の頼み・r1223-937 の後)
+  const grown = (t) => [...t.matchAll(/→\s[+−]?([\d.]+)(%?)/g)].map((m) => Number(m[1]) / (m[2] ? 100 : 1)), first = (id, n) => T.STEPS.find(([k, l]) => l.includes(id) && k < n), rate3 = (v) => Math.round(v * 1000) / 1000;
+  const again = T.STEPS.flatMap(([n, l]) => l.filter((id) => first(id, n)).map((id) => ({ n, id, was: first(id, n)[0] })));
+  ok('2回目に選べるのは13回分(共通12・固有1)', again.length === 13 && again.filter((x) => x.id === 'own').length === 1, js(again));
+  const set2 = (sp, x) => ({ [key(sp)]: { [x.was]: x.id, [x.n]: x.id } }), stOf = (sp, x, edit) => { const team = [sp, ...TEAM.filter((y) => y !== sp)].slice(0, 3), st = B.start(10, lift(equipOf(10, team, FORMS, x ? set2(sp, x) : null))); if (edit) edit(st, st.members[0]); return st; };
+  // どれも「2つ選んだ戦い」から出す。[条件をそろえる, 出る数(文の順), 技の札に出る物は true]
+  const up = (k, edit) => (x, sp) => { const st = stOf(sp, x, edit), h = hitOf(st, 0, k), t = st.members[0].wt[st.members[0].techs[k]]; return { v: [h.mul > 1 ? h.mul - 1 : h.bolt], mark: Q.beatQuestPerkBoost(st, 0, t) }; }, fight = (st) => { st.armActed = true; };
+  const REAL = {
+    sub_stage: up(1, fight), solo: up(0, fight), swap_beat: up(1, (st, m) => { m.tl.prev = 'x'; }), parry: up(1, (st, m) => { m.tl.parry = 1; }), opening: up(1), dawn: up(1, (st, m) => { m.hp = 1; }),
+    quartet: (x, sp) => { const a = up(1)(x, sp), b = up(1, (st, m) => { m.tl.kinds = ['p', 'q', 'r', 's', 'u']; })(x, sp); return { v: [a.v[0], b.v[0]], mark: a.mark }; },
+    cloak: (x, sp) => ({ v: [1 - Q.beatQuestTalentTake(stOf(sp, x), 0)] }),
+    heartbeat: (x, sp) => ({ v: [Q.beatQuestTalentGain(stOf(sp, x).members[0], null) - 1] }),
+    sub_craft: (x, sp) => { const w = (st) => st.members[0].wt[st.members[0].techs[1]].fxUp; return { v: [w(stOf(sp, x)) / w(stOf(sp, null)) - 1] }; },
+    encore: (x, sp) => { const st = stOf(sp, x, (s, m) => { m.x = 100; s.foe.hp = s.foe.hpMax *= 50; }), no = stOf(sp, null, (s, m) => { m.x = 100; s.foe.hp = s.foe.hpMax *= 50; }); return { v: [Q.beatQuestExFire(st, [0]).members[0].x - Q.beatQuestExFire(no, [0]).members[0].x] }; },
+    breath: (x, sp) => { const st = stOf(sp, x, (s, m) => { m.hp = 1; }), i = Q.beatQuestTurnNow(st).i; if (i !== 0) { st.queue = [...st.queue.filter((q) => q.who === 'ally' && q.i === 0), ...st.queue.filter((q) => !(q.who === 'ally' && q.i === 0))]; st.at = 0; } const r = Q.beatQuestTurnApply(st, 0, Q.BEAT_QUEST_REST_ID), m = r.members[0], h = hitOf(r, 0, 1); return { v: [(m.hp - 1) / m.hpMax, h.mul - 1], mark: Q.beatQuestPerkBoost(r, 0, m.wt[m.techs[1]]) }; },
+  };
+  const OWN2 = { Mocchi: up(1, (st, m) => { m.guts = 60; }), Suezo: up(1, (st) => { st.foe.ad = { defDown: { v: 0.2, t: 1 } }; }), Tiger: up(1, (st) => { st.armActed = false; }) };
+  const bad2 = [], look = (x, sp, real) => { const say = Q.beatQuestPerkSay(sp, x.id, true), n = grown(say), r = real(x, sp); if (n.length !== r.v.length || n.some((v, k) => Math.abs(v - rate3(r.v[k])) > 0.0011) || (r.mark && !r.mark.includes(`+${Q.beatQuestPerkPct(n[x.id === 'breath' ? 1 : 0])}`))) bad2.push(`${say} / ${js(r)}`); };
+  for (const x of again) if (x.id === 'own') for (const [sp, f] of Object.entries(OWN2)) look(x, sp, f); else if (!REAL[x.id]) bad2.push(`${x.id} の確かめが無い`); else look(x, 'Mocchi', REAL[x.id]);
+  ok('2回目の文の数字が、戦いで出る数・技の札の印と同じ(共通12種・体験版の固有3種)', !bad2.length, bad2.join(' | '));
+  const cut = (k, v) => (Object.hasOwn(Q.BEAT_QUEST_TALENT_CAPS, k) ? Math.min(Q.BEAT_QUEST_TALENT_CAPS[k], v) : v), own2 = Object.keys(OWN).filter((sp) => { const want = OWN[sp].fx.flatMap((p) => { const q = Q.beatQuestPerkTwo([p])[0]; return [...p.flatMap((v, i) => (i && typeof v === 'number' && q[i] !== v ? [v < 1 ? rate3(cut(p[0], q[i])) : Math.round(cut(p[0], q[i]))] : [])), ...(p[0] === 'up' && p[3] ? [rate3(cut('up', q[2] * q[3]))] : [])]; }); return !same([...new Set(grown(Q.beatQuestPerkSay(sp, 'own', true)).map(rate3))].sort(), [...new Set(want)].sort()); });
+  ok('固有31種の2回目の文に、増える数が全部出る', !own2.length, own2.join());
+  ok('1回目の文には「→」を出さない・一覧も選ぶ札も同じ関数の文を使う', [...Object.keys(P)].every((id) => Q.beatQuestPerkSay('Mocchi', id) === P[id].say) && (read('parts/39-beat-quest-perk-ui.jsx').match(/beatQuestPerkSay\(m\.sp, x(\.id)?, (x\.)?two\)/g) || []).length === 2 && !/\.say\b/.test(read('parts/39-beat-quest-perk-ui.jsx')));
   const cap = field({ [M]: { 5: 'sub_stage', 10: 'swap_beat', 20: 'quartet', 30: 'dawn', 35: 'sub_stage', 40: 'swap_beat', 50: 'quartet' } }, {}, FORMS, (st) => { const L = st.members[0].tl; L.prev = 'x'; L.kinds = ['a', 'b', 'c', 'd']; st.members[0].hp = 1; });
   ok('攻撃の上乗せは、合わせて +50% で止まる', near(hitOf(cap, 0, 1).mul, 1.5));
   const u = field({}, { a0: { uniq: 'u_spear' } }, FORMS, (st) => { st.armActed = true; st.members[0].guts = 86; }), t = u.members[0].wt['wa:a0'];

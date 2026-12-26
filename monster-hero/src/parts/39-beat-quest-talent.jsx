@@ -66,7 +66,7 @@ const BEAT_QUEST_PERK_OWN = Object.freeze({
   Oboro: beatQuestPerkRow('夜ふけの聞き役', '固有', '防御の成績60%以上：全員のライフ3%回復', [['ear80', 0.03]]),
   Plant: beatQuestPerkRow('ふかぶか大根っこ', '固有', 'ラウンド経過ごと：ダメージ +4%(最大 +16%)', [['up', 'round', 0.04, 4]]),
   Ghost: beatQuestPerkRow('たねなしの早がわり', '固有', '前の番と別の武器の技：クリティカル率 +30', [['crit', 'swap', 30]]),
-  Spooky: beatQuestPerkRow('びっくり箱のカデンツ', '固有', '技ごとに順番：ダメージ +20%→ガッツ +10→ライフ8%回復', [['box', 0.2, 10, 0.08]]),
+  Spooky: beatQuestPerkRow('びっくり箱のカデンツ', '固有', '技ごとに順番：ダメージ +20%・ガッツ +10・ライフ8%回復', [['box', 0.2, 10, 0.08]]),
   Illumine: beatQuestPerkRow('無言の護衛', '固有', '仲間がダメージを受けた直後の技：ダメージ +15%', [['up', 'mateHurt', 0.15]]),
   Dreamy: beatQuestPerkRow('ひだまりの毛布', '固有', '戦いの開始時：全員にライフ12%分の守り', [['shield', 0.12]]),
   Kyubi: beatQuestPerkRow('九つめの狐火', '固有', '隊の技9回ごと：狐火の一撃(威力16)', [['tails', 9, 16]]),
@@ -144,6 +144,17 @@ const beatQuestPerkPick = (s, { key, sp, lv, step, id, chapter = 1 }) => {
 // ── 部品の並びを集める ──
 // Ⅱ の分の足し算。up の回数の上限・狐火の回数は変えない。かわす回数は1回増える
 const beatQuestPerkTwo = (fx) => fx.map((p) => p.map((v, i) => (!i || typeof v !== 'number' || (p[0] === 'up' && i === 3) || (p[0] === 'tails' && i === 1) || p[0] === 'long' ? v : p[0] === 'dodge' ? v + 1 : v * BEAT_QUEST_PERK_RULE.two)));
+// 数の出し方(画面の文・技の札・戦いで同じ)。割合は小数1けたまで
+const beatQuestPerkPct = (v) => `${Math.round(v * 1000) / 10}%`;
+// 効果の文。two … 2つ目に選んだ時は「+18% → +27%」のように、1つ目だけの時と、合わせた後の本当の数(上限で止まる物は、止まった後の数)を並べる。条件の数(「：」の前)は変えない
+const beatQuestPerkSay = (sp, id, two = false) => {
+  const p = beatQuestPerkOf(sp, id); if (!p) return ''; if (!two) return p.say;
+  const C = BEAT_QUEST_TALENT_CAPS, map = {}, cap = (k, v) => (Object.hasOwn(C, k) ? Math.min(C[k], v) : v);
+  const put = (k, a, b) => { const pct = Math.abs(a) < 1; map[pct ? beatQuestPerkPct(a) : `${Math.round(a)}`] = pct ? beatQuestPerkPct(cap(k, b)) : `${Math.round(cap(k, b))}`; };
+  p.fx.forEach((a) => { const b = beatQuestPerkTwo([a])[0]; a.forEach((v, i) => { if (i && typeof v === 'number' && b[i] !== v) put(a[0], v, b[i]); }); if (a[0] === 'up' && a[3]) put('up', a[2] * a[3], b[2] * b[3]); });
+  const at = p.say.indexOf('：') + 1;
+  return p.say.slice(0, at) + p.say.slice(at).replace(/([+−]?)(\d+(?:\.\d+)?%?)/g, (t, s, n) => (map[n] ? `${t}\u00a0→\u00a0${s}${map[n]}` : t)); // 矢印の所で行を折らない
+};
 const beatQuestPerkFx = (perks, key, sp, lv) => { const l = beatQuestPerkList(perks, key, sp, lv); return l.filter((x) => !x.two).flatMap(({ id }) => { const fx = beatQuestPerkOf(sp, id).fx; return l.some((x) => x.two && x.id === id) ? beatQuestPerkTwo(fx) : fx; }); };
 // 武器1本の刻印のうち、使える物(知らない物・壊れた数は飛ばす・幅の外は幅の中へ)
 const beatQuestArmInscOf = (w) => (w && Array.isArray(w.insc) ? w.insc : []).filter((x) => x && typeof x.id === 'string' && Object.hasOwn(BEAT_QUEST_ARM_INSC, x.id) && Number.isFinite(x.v) && (!BEAT_QUEST_ARM_INSC[x.id].only || BEAT_QUEST_ARM_INSC[x.id].only === w.rarity)).slice(0, BEAT_QUEST_ARM_INSC_MAX).map(({ id, v }) => ({ id, v: Math.max(BEAT_QUEST_ARM_INSC[id].lo, Math.min(BEAT_QUEST_ARM_INSC[id].hi, Math.round(v))) }));
@@ -274,7 +285,7 @@ const beatQuestTalentFoeDone = (st0, st, raw, guarded) => {
 };
 const beatQuestTalentRoundEnd = (st) => st.members.forEach((m) => { const v = m.hp > 0 ? beatQuestTalentOwn(m, 'nurse') : 0, k = v ? beatQuestArmWeakest(st) : -1; if (k >= 0) beatQuestTalentHeal(st.members[k], v); });
 // 技の札に出す、今この技で効いている能力(「アビリティ +18%」)。追い打ちだけの時は「追い打ち +12%」(この技のダメージの数字には入らないため)。無ければ空
-const beatQuestPerkBoost = (st, i, t) => { if (!st.tl || !t) return ''; const h = beatQuestTalentHit(st, i, t), n = Math.round((h.mul * (1 + h.bolt) - 1) * 100); return n > 0 ? `${h.mul > 1 ? 'アビリティ' : '追い打ち'} +${n}%` : ''; };
+const beatQuestPerkBoost = (st, i, t) => { if (!st.tl || !t) return ''; const h = beatQuestTalentHit(st, i, t), v = h.mul * (1 + h.bolt) - 1; return v > 0.0005 ? `${h.mul > 1 ? 'アビリティ' : '追い打ち'} +${beatQuestPerkPct(v)}` : ''; };
 // 戦いの記録の文(1戦に1回だけ耐えた)
 const beatQuestTalentLogText = (l) => ((Array.isArray(l.tl) ? l.tl : []).some((e) => e.k === 'endure') ? `・アビリティ「${BEAT_QUEST_PERKS.last_note.name}」で耐えた` : '');
 // 技の札に出す「今の数」(大槌「ドン 1/3」など)。{ name, n, max } か null
