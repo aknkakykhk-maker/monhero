@@ -4,7 +4,7 @@ const BEAT_QUEST_SCENE_D59 = Object.freeze({
   again: [1840, 6860],
   key: [3910, 5890],
   hits: [5410],
-  num: (t, wide) => [wide ? 0.35 : 0.5, t < 6270 ? (wide ? 0.185 : 0.12) : -2],
+  num: (t, wide) => [wide ? 0.47 : 0.5, t < 6110 ? (wide ? 0.14 : 0.12) : -2],
   se: [
     [40, 'mb-p-frost-wind', -6],
     [590, 'mb-p-thud', -5],
@@ -24,17 +24,23 @@ const BEAT_QUEST_SCENE_D59 = Object.freeze({
     [5990, 'mb-p-ripple', -4],
     [6390, 'mb-p-bell', -5],
   ],
-  stage: {
-    tex: ['Spooky-im'],
-    team: [[], []],
-    foe: [],
-    make: (Q) => (Q.team[1].art ? beatQuestFloatArt(Q, 1, 'Spooky', ['im']) : { 'Spooky-im': () => null }),
-    warm: (_, A) => [
-      () => {
-        if (A.team[0].art) beatQuestWaterParts(A.team[0].art.im, BEAT_QUEST_RIG_SNEGUROCHKA);
-      },
-    ],
-  },
+  stage: beatQuestLakeCutStage(
+    {
+      tex: ['Spooky-im'],
+      team: [[], []],
+      foe: [],
+      make: (Q) => (Q.team[1].art ? beatQuestFloatArt(Q, 1, 'Spooky', ['im']) : { 'Spooky-im': () => null }),
+      warm: (_, A) => [
+        () => {
+          if (A.team[0].art) beatQuestWaterParts(A.team[0].art.im, BEAT_QUEST_RIG_SNEGUROCHKA);
+        },
+      ],
+    },
+    ['I', 'O'],
+    ['ice', 'light', 'sc:railNight', 'sc:railCloud'],
+    'B',
+    true,
+  ),
   pose: ({ mon, cap, H, W, wide }, x, y, h) => {
     const z = Math.min(h, wide ? H * 0.55 : W * 0.67),
       f = y - (wide ? z * 0.23 : 0);
@@ -45,6 +51,7 @@ const BEAT_QUEST_SCENE_D59 = Object.freeze({
     const { A, g, cap, T, wide, rnd, seg, mix, out, mon } = K;
     const B = beatQuestMeadow(K, '#211054af', '#2354aeca'),
       { oval, at, alpha, star, lin, rect, glow, path, line, rad, burst, gleam } = B;
+    const { C, P, K: S, fx, camera, cold, mist } = beatQuestLakeFilm(K, t, ['I', 'O']);
     const { float, hat } = beatQuestFloatKit({ ...K, X: A.stage });
     const w = wide ? 844 : 390,
       h = wide ? 390 : 844;
@@ -65,18 +72,74 @@ const BEAT_QUEST_SCENE_D59 = Object.freeze({
       rush = slide * slide * (3 - 2 * slide),
       power = e(5060, 5410) - settle;
     const snowline = wide ? 245 : 491;
-    rect(0, snowline, w, h - snowline, lin(0, snowline, 0, h, '#efffff', '#859cdb', '#e6fcff'));
+    C.cover(A.sheets['sc:railNight'], 1.12, w * f * 0.025, 0);
+    C.cover(A.sheets['sc:railCloud'], 1.14, w * b * 0.058, 0, 0.72);
+    glow(w * 0.67, snowline - 54, 295, '#76ecffbb');
+    const drift = (cx, cy, r, s) => {
+      for (let i = 0; i < 26; i++) {
+        const v = (s * 0.002 + rnd(i) * 2 + 2) % 1;
+        const px = cx + r * (0.46 - v) * 1.76,
+          py = cy + r * (0.35 - rnd(i + 65)) * 0.95;
+        fx('acts', 'x-flake', px, py, 13 + rnd(i * 2 + 4) * 27, i + v, Math.sin(v * Math.PI) * 0.84, 'lighter');
+      }
+    };
+    // 準備は二体を一緒に。帽子とマフラーの仕上げは前から寄る。
+    if (t < 1750) camera(wide ? 326 : 163, wide ? 205 : 553, wide ? 1.19 : 1.01, -0.013);
+    else if (t < 2320) camera(wide ? 475 : 231, wide ? 177 : 561, (wide ? 1.36 : 1.19) + 0.17 * e(1750, 2210), 0.036);
+    else if (t < 2920) {
+      const q = e(2320, 2770);
+      C.cover('fxPanI', 1.19, 0, 0);
+      C.lines(-0.15, 18, 0.49, 1.5);
+      const x = w * (wide ? 0.36 : 0.35),
+        y = h * (wide ? 1.36 : 0.83),
+        z = wide ? 502 : 441;
+      const [a, c] = beatQuestWaterPose(g, cap[0].art, BEAT_QUEST_RIG_SNEGUROCHKA, x, y, z, {
+        rot: 0.19 * q,
+        arms: [0.36, -0.18 - q * 1.14],
+        tail: 0.16 * f,
+        fin: 0.21 * b,
+      })[1];
+      fx('ice', 'ih3', a, c, 372 * q, -0.24, 0.88, 'lighter');
+      fx('acts', 'x-flake', a, c, 98 * q, t * 0.003);
+      mist(a, c, 342, t - 2510, true, 21);
+      drift(a, c, 312, t);
+      gleam(a, c, -0.18, 142 * q);
+      g.restore();
+      return;
+    } else if (t < 3630) {
+      const q = e(2920, 3390),
+        x = w * 0.49,
+        y = h * (wide ? 0.81 : 0.68),
+        z = wide ? 252 : 273;
+      C.cover('bgI', 1.13 + 0.19 * q, 0, 0, 0.99);
+      P.quake(t - 3370, 0.04);
+      fx('ice', 'ib2', x, y - 97, 394 * q, -0.1, 0.95);
+      cold(x, y - 9, z, 0.47 * q, 0.12 * q);
+      fx('ice', 'ih1', x, y + 16, 308 * q, 0.05);
+      mist(x, y, 317, t - 3110, true, 21);
+      fx('ice', 'ih0', x, y, 272, 0.07, Math.sin(u(3220, 3610) * Math.PI) * 0.59, 'lighter');
+      drift(x, y, 503, t);
+      g.restore();
+      return;
+    } else if (t < 4630) camera(wide ? 321 : 188, wide ? 201 : 606, (wide ? 1.28 : 1.09) + 0.18 * reach - 0.19 * push, -0.04 + 0.08 * push);
+    else if (t >= 6160) camera(wide ? 317 : 195, wide ? 212 : 538, wide ? 1.15 : 1.04, 0);
+
+    rect(-380, snowline, w + 760, h + 200, lin(0, snowline, 0, h, '#efffff', '#859cdb', '#e6fcff'));
+    for (let i = 0; i < 77; i++) {
+      const r = 1 + 2.6 * rnd(i + 9);
+      oval(w * rnd(13 + i), snowline + rnd(1 + i) * h * 0.39, 2.2 * r, r * 0.45, '#f6ffff9a');
+    }
     for (let i = 0; i < 14; i++) {
       const x = (i - 5) * 96;
       path('M' + (w / 2 + x * 0.34) + ' ' + snowline + ' L' + (w / 2 + x) + ' ' + h + ' l28 0Z', '#334eab37');
     }
-    for (let i = 0; i < w / 44 + 1; i++) {
+    for (let i = -2; i < w / 44 + 1; i++) {
       const x = i * 44;
       rect(x, snowline - 35, 11, 41, lin(x, 0, x + 11, 0, '#885357', '#39264b'));
       oval(x + 5, snowline - 35, 7, 4, '#fff');
     }
-    rect(0, snowline - 21, w, 11, '#583849');
-    rect(0, snowline - 21, w, 4, '#f0ffff');
+    rect(-50, snowline - 21, w + 100, 11, '#583849');
+    rect(-50, snowline - 21, w + 100, 4, '#f0ffff');
     for (let i = 0; i < 82; i++) {
       const r = 1 + rnd(i + 7) * 2;
       oval(rnd(i + 8) * w + f * 6, (rnd(i + 1) * h + T * (0.016 + 0.011 * r)) % h, r, r, '#ffffffcb');
@@ -117,36 +180,81 @@ const BEAT_QUEST_SCENE_D59 = Object.freeze({
       sy0 = wide ? 318 : 516 + 27 * reveal - 181 * e(3800, 4960) + 130 * settle;
     const mx = mix(startX + (push - release * 0.1) * 22, wide ? 524 : 172, rush) - hit * 21 + settle * (wide ? 4 : 98);
     const my = mix(startY, wide ? 218 : 424, rush) - Math.sin(rush * Math.PI) * 28 + settle * (wide ? 3 : 122);
-    const hand = beatQuestWaterPose(g, cap[0].art, BEAT_QUEST_RIG_SNEGUROCHKA, sx, sy0 + b * 4, wide ? 246 : 176, {
-      rot: 0.06,
-      arms: [0.09, -0.38 - 0.76 * build + 0.14 * f + 0.72 * settle],
-      tail: 0.12 * f,
-      fin: 0.14 * b,
-    })[1];
-    if (reveal > 0)
-      alpha(reveal, () => {
-        oval(foeX, foeY, 102, 13, '#1733776b');
-        mon(A.foe, foeX, foeY, foeH, { rot: 0.08 * freeze + 0.27 * hit - 0.2 * settle });
-        for (let i = -4; i <= 4; i++) beatQuestLakeIce(B, foeX + 20 * i, foeY + 8, 38, (47 + 41 * rnd(i + 6)) * freeze, i * 0.12);
-      });
-    if (t > 600 && t < 3520)
-      for (let i = 0; i < 36; i++) {
-        const dst = t < 2230 ? [mx, my - 78] : [foeX, foeY],
-          q = (t - (t < 2230 ? 610 : 2230) - i * 19) / 775;
-        if (q < 0 || q > 1) continue;
-        star(
-          mix(hand[0], dst[0], q),
-          mix(hand[1], dst[1], q) - q * (1 - q) * 311 + 7 * Math.sin(i * 2),
-          3 + rnd(i + 9) * 7,
-          '#e5ffff',
-          q * 3,
-        );
+    const run = t >= 4630 && t < 5210,
+      impact = t >= 5210 && t < 6160,
+      ms = t - 5410;
+    const q = K.cl(P.after(ms) / 480),
+      smash = out(q);
+    const ix = wide ? 648 : 203,
+      iy = wide ? 240 : 347;
+    if (run) {
+      C.cover('bgI', 1.41, -w * 0.31 * (rush - 0.56), 0);
+      C.lines(wide ? -0.13 : 1.44, 29, 0.88, 2.25);
+      camera(
+        mx,
+        my - 14,
+        wide ? 1.32 + 0.13 * rush : 1.53,
+        -0.18 + 0.13 * rush,
+        w * (wide ? 0.27 + 0.4 * rush : 0.51),
+        h * (wide ? 0.565 : 0.71 - 0.36 * rush),
+      );
+      fx('ice', 'ih3', mx - (wide ? 137 : 0), my + (wide ? 46 : 174), 390, wide ? -0.24 : 1.46, 0.87, 'lighter');
+      drift(mx, my, 484, t);
+    } else if (impact) {
+      C.cover('bgI', 1.21, 0, 0);
+      C.cover('fxPanO', 1.13, 0, 0, 0.64 * (1 - u(5550, 6010)));
+      P.hush(ms, 0.62, '#0a0520', 144, 321);
+      P.quake(ms, 0.087);
+      camera(
+        ix,
+        iy,
+        (wide ? 1.26 : 1.13) + 0.12 * e(5210, 5400) - 0.26 * smash,
+        -0.14 + 0.19 * smash,
+        w * (wide ? 0.51 : 0.5),
+        h * (wide ? 0.6 : 0.53),
+      );
+      P.flare(ix, iy, ms, { r: 0.9, c: 'B' });
+      fx('light', 'yh0', ix, iy, 476 * (1 - smash), 0.03, ms >= 0 ? 0.86 : 0, 'lighter');
+      const x = foeX + smash * (wide ? 77 : 12),
+        y = foeY - smash * (wide ? 24 : 75);
+      cold(x, y, foeH, 0.33 * (1 - smash), 0.1 + 0.48 * smash, ms >= 0 && ms < 85 ? 0.78 : 0);
+      fx('ice', 'ih1', foeX, foeY, 277, 0.08, 1 - smash);
+      if (ms >= 0) mist(ix, iy, 432, ms - 80, true, 25);
+    }
+    if (!run && !impact) {
+      const hand =
+        t < 1750 || t >= 6160
+          ? beatQuestWaterPose(g, cap[0].art, BEAT_QUEST_RIG_SNEGUROCHKA, sx, sy0 + b * 4, wide ? 246 : 176, {
+              rot: 0.06,
+              arms: [0.09, -0.38 - 0.76 * build + 0.14 * f + 0.72 * settle],
+              tail: 0.12 * f,
+              fin: 0.14 * b,
+            })[1]
+          : null;
+      if (t >= 6160) {
+        drift(w * 0.62, h * 0.38, 285, t);
+        fx('light', 'yh3', mx, my, 362, 0.026, 0.65, 'lighter');
       }
-    oval(spx, sy + 5, sh * 0.31, 9, '#39267552');
+      if (t > 540 && t < 1430) mist(mx, my, 147, t - 550);
+      if (hand && t > 600 && t < 1750)
+        for (let i = 0; i < 36; i++) {
+          const dst = [mx, my - 78],
+            q = (t - 610 - i * 19) / 775;
+          if (q < 0 || q > 1) continue;
+          star(
+            mix(hand[0], dst[0], q),
+            mix(hand[1], dst[1], q) - q * (1 - q) * 311 + 7 * Math.sin(i * 2),
+            3 + rnd(i + 9) * 7,
+            '#e5ffff',
+            q * 3,
+          );
+        }
+      oval(spx, sy + 5, sh * 0.31, 9, '#39267552');
+    }
     // 手は肩の周りの弧をたどる。押すぶんは体ごと踏み込む。
     const a = 1.11 - 1.12 * reach + 1.02 * release;
     const R = [612 + 159 * Math.cos(a), 588 + 134 * Math.sin(a), 0.23 * reach];
-    if (slide > 0 && t < 5650)
+    if (run)
       alpha(1 - hit, () => {
         for (let i = 0; i < 17; i++) {
           const p = slide * rnd(i + 11),
@@ -156,7 +264,7 @@ const BEAT_QUEST_SCENE_D59 = Object.freeze({
         }
       });
     if (build > 0) {
-      oval(mx, sy + 2, 76 * build, 10, '#24539b65');
+      if (!run && !impact) oval(mx, sy + 2, 76 * build, 10, '#24539b65');
       const rot = wide ? 0.17 * rush - 0.12 * settle : -0.2 * rush + 0.17 * settle;
       at(mx, my + (1 - build) * 77, rot, z * build, () => {
         snowball(0, 30, 82);
@@ -176,7 +284,7 @@ const BEAT_QUEST_SCENE_D59 = Object.freeze({
           brim();
           g.restore();
         }
-        if (dress > 0) alpha(dress, () => scarf(0, -15 - 42 * (1 - dress), -0.07 + 0.08 * f, 0.88));
+        if (dress > 0) alpha(dress, () => scarf(0, -15 - 42 * (1 - dress), -0.07 + 0.08 * f + (run ? 0.21 * Math.sin(t * 0.027) : 0), 0.88));
         // 雪のこぶしは枝の先につけたまま振る。
         at(57, 38, 0.84 - (wide ? 1.22 : 2.27) * power, 1, () => {
           line(0, 0, 87, 0, '#593236', 12);
@@ -186,22 +294,23 @@ const BEAT_QUEST_SCENE_D59 = Object.freeze({
         snowball(-28 - 37 * release, 82 - 39 * release, 23);
       });
     }
-    if (cap[1].art)
+    if (!run && !impact && cap[1].art)
       float('Spooky', spx, spy, sh, { R, L: [243 - 32 * reach, 710 - 72 * push + 30 * f, -0.2], nod: 0.028 * b, tail: 0, hatQ: 0 });
     if (t > 4150 && t < 4590) star(spx + sh * 0.29, sy - sh * 0.425, 13 * Math.sin(Math.PI * u(4150, 4590)), '#fff898');
-    if (t >= 5410 && t < 6370) {
-      const q = u(5410, 6370),
-        x = wide ? 655 : 205,
-        y = wide ? 242 : 349;
-      alpha(1 - q, () => {
-        burst(x, y, 89 + 92 * q, '#ff7820', '#fff585');
-        gleam(x, y, -0.19, 141, '#ffffff');
-        for (let i = 0; i < 31; i++) {
-          const a = i * 2.4,
-            d = 30 + q * (133 + rnd(i) * 86);
-          oval(x + Math.cos(a) * d, y + Math.sin(a) * d + q * q * 61, 3 + (i % 5), 3 + (i % 5), '#ecffff', '#a9d9ff');
-        }
-      });
+
+    if (run) {
+      const a = wide ? -0.18 : -1.46;
+      fx('ice', 'ib3', mx + 85, my + 11, 121 * power, a, 0.69, 'lighter');
+      gleam(mx + 83, my + 12, a, 59 * power);
+    }
+    if (impact && ms >= 0) {
+      P.ball(ix, iy, 119, ms, { an: wide ? -0.28 : -1.3, gy: iy + 141 });
+      fx('light', 'yh3', ix, iy, 269 + smash * 310, smash, 0.95 * (1 - q), 'lighter');
+      for (let i = 0; i < 17; i++) {
+        const a = i * 2.4,
+          d = (53 + 244 * rnd(i + 13)) * smash;
+        fx('acts', 'x-flake', ix + Math.cos(a) * d, iy + Math.sin(a) * d + q * q * 96, 45 * (1 - q), i + q * 6, 0.9);
+      }
     }
     g.restore();
   },
