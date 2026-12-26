@@ -254,7 +254,7 @@
 | r1223-938 | ミッションくん | claude/mission-go-1226 | 526c3b47952a10cd0ec63d0ab1abb88334e06948 | 2026-12-26 11:06 | 2026-12-26 14:24 | マージ済み | [#11007](https://github.com/aknkakykhk-maker/monhero/pull/11007) | 束80の先頭。CI 待ち(r1223-954・970)【自動: 束 #11037 に入った】【自動: 先端が main に入っている】 |
 | raid-remaining-320-1226 | ヘルプくん | claude/raid-remaining-320-1226 | f5558eb17a6b1badd4752f2f6a54715f73f51273 | 2026-12-26 12:28 | 2026-12-26 14:24 | マージ済み | 未作成 | 幅320のレイドの残り回数の切れ(検査473本合格・写真OK r1223-995・束80へ載せる予定)【自動: 束 #11037 に入った】【自動: 先端が main に入っている】 |
 | r1226-044 | モグリくん | claude/beat-dungeon-b11-1226 | 4d835fc006eeef757279c622b8b3537e2448eefb | 2026-12-26 14:24 | 2026-12-26 20:08 | マージ済み | [#11064](https://github.com/aknkakykhk-maker/monhero/pull/11064) | 束88(#11077)で main に入った main eccbd6aa40fd64f922dce6e956c719dafa136b1e |
-| beat-burning-flower-1226 | コーデックス | codex-burning-flower-final | a5d24a5d54132290501c625f8b833bec421f9c9d | 2026-12-26 17:41 | 2026-12-26 17:41 | 準備済み | 未作成 | [モンビー新曲 Burning Flower・1番・検査係へ](../requests/beat-burning-flower-20261226-1741-codex.md) |
+| beat-burning-flower-1226 | コーデックス | codex-burning-flower-final | a5d24a5d54132290501c625f8b833bec421f9c9d | 2026-12-26 17:41 | 2026-12-26 17:41 | 保留 | 未作成 | (窓口 12/26 20:52: シンキョクくんが枝 claude/song-burning-flower で引き取り済み。そちらで PR を出す) [モンビー新曲 Burning Flower・1番・検査係へ](../requests/beat-burning-flower-20261226-1741-codex.md) |
 | r1226-052 | モグリくん | claude/beat-dungeon-return-1226 | c269bbd49c3a94f03d36b6fcb8990718b50a0b72 | 2026-12-26 20:47 | 2026-12-26 20:47 | 準備済み | 未作成 | 社長OK r1226-052・ミハリ37 OK済み・40が取り込み後の差を確認中・手元の検査OK |
 
 ## 12月22日朝の切り替えに備えた控え（コーデックス12）
