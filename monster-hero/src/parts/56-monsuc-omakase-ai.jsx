@@ -94,6 +94,7 @@ const msxOmaPlay = (SUC, s0, o) => {
     if (s.battle) {
       const b = s.battle; const name = cupName(b, s); const bt = s.turn;
       let f = null; try { f = typeof opt.fight === 'function' ? opt.fight(s) : null; } catch (e) { f = null; }
+      if (typeof opt.fight === 'function' && !f) return { s, scenes, err: 'fight' }; // 試合を計算できない時は、勝ち負けを決めずにやめる(2026-12-26: 前は負けになり、3敗で終わっていた)
       const won = !!(f && f.won);
       const x = SUC.settle(s, won, f ? f.use : null); if (!x || !x.state) break;
       s = x.state;
