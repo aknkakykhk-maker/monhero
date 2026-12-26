@@ -84,10 +84,12 @@ const fingerprint = (base, files) => {
   for (const f of [...files, INTENDED.FILE]) { h.update(f); try { h.update(fs.readFileSync(path.join(ROOT, f))); } catch (e) { h.update('gone'); } }
   return h.digest('hex').slice(0, 16);
 };
+const partDir = (tag) => path.join(ROOT, 'tools', 'out', `visual-compare-${tag}`);
+const readPart = (tag) => { try { return JSON.parse(fs.readFileSync(path.join(partDir(tag), 'result-partial.json'), 'utf8')); } catch (e) { return null; } };
 const readResult = () => { try { return JSON.parse(fs.readFileSync(RESULT, 'utf8')); } catch (e) { return null; } };
 // 大きさごとに分けて回した結果(--part)を1つにまとめる。全部の大きさがそろい、同じ中身を、画面を絞らずに撮った時(whole)だけ使う
 const readParts = () => {
-  const all = SIZES.map((z) => { try { return JSON.parse(fs.readFileSync(path.join(ROOT, 'tools', 'out', `visual-compare-${z.tag}`, 'result-partial.json'), 'utf8')); } catch (e) { return null; } });
+  const all = SIZES.map((z) => readPart(z.tag));
   if (all.some((r) => !r || !r.whole || r.fingerprint !== (all[0] || {}).fingerprint)) return null;
   const join = (k) => all.flatMap((r) => r[k] || []);
   return { ...all[0], parts: true, diffs: join('diffs'), missed: join('missed'), safeNew: join('safeNew'), skipped: all.every((r) => r.skipped), changelog: { issues: all.flatMap((r) => (r.changelog || {}).issues || []) } };
@@ -112,19 +114,24 @@ if (has('--status')) {
 
 if (has('--intended')) {
   const why = opt('--intended');
-  const r = readResult();
+  const one = readResult();
   if (!why || why.startsWith('--')) { console.log('NG: 理由を書く → --intended "<何を変えたので、どの画面がどう変わるか>"'); process.exit(1); }
+  // 大きさごとに分けて撮った結果(--part)にも控える。手元で同時に回すと、CI と同じに分かれるため(2026-12-26)
+  const parts = isFresh(one) ? null : readParts(), r = isFresh(parts) ? parts : one;
   if (!r || !isFresh(r)) { console.log('NG: 先に撮り比べを回す(前の結果が無い・古い) → node tools/browser/visual-compare-check.js'); process.exit(1); }
-  for (const d of r.diffs) if (!d.intended) {
-    d.intended = why;
-    // 控えたときの枝の止め絵を残す。次に撮った絵がこれと同じあいだだけ「意図した違い」として通す
-    const from = path.join(OUT, 'head', d.size, `${d.id}.png`), to = path.join(OUT, 'intended', `${d.size}-${d.id}.png`);
-    fs.mkdirSync(path.dirname(to), { recursive: true });
-    if (fs.existsSync(from)) fs.copyFileSync(from, to);
-    fs.rmSync(to.replace(/\.png$/, '.move'), { force: true });
-    if (fs.existsSync(from.replace(/\.png$/, '.move'))) fs.copyFileSync(from.replace(/\.png$/, '.move'), to.replace(/\.png$/, '.move'));
+  const places = r.parts ? SIZES.map((z) => { const dir = partDir(z.tag); return { dir, file: path.join(dir, 'result-partial.json'), r: readPart(z.tag) }; }) : [{ dir: OUT, file: RESULT, r }];
+  for (const at of places) {
+    for (const d of at.r.diffs) if (!d.intended) {
+      d.intended = why;
+      // 控えたときの枝の止め絵を残す。次に撮った絵がこれと同じあいだだけ「意図した違い」として通す
+      const from = path.join(at.dir, 'head', d.size, `${d.id}.png`), to = path.join(at.dir, 'intended', `${d.size}-${d.id}.png`);
+      fs.mkdirSync(path.dirname(to), { recursive: true });
+      if (fs.existsSync(from)) fs.copyFileSync(from, to);
+      fs.rmSync(to.replace(/\.png$/, '.move'), { force: true });
+      if (fs.existsSync(from.replace(/\.png$/, '.move'))) fs.copyFileSync(from.replace(/\.png$/, '.move'), to.replace(/\.png$/, '.move'));
+    }
+    fs.writeFileSync(at.file, JSON.stringify(at.r, null, 1));
   }
-  fs.writeFileSync(RESULT, JSON.stringify(r, null, 1));
   console.log(`控えた: 意図した違い ${r.diffs.length} 画面(${why})`);
   console.log('PR の本文に書く1行:');
   console.log(`  撮り比べ: 違い ${r.diffs.length} 画面(意図した違い: ${why}) — ${r.diffs.map((d) => `${d.name}(${d.sizeName})`).join('・')}`);
@@ -487,7 +494,8 @@ const pool = async (jobs, n) => { let i = 0; await Promise.all(Array.from({ leng
   const scenes = SCENES.filter((sc) => !only.length || only.includes(sc.id));
   const tags = SIZES.map((z) => z.tag).filter((t) => !sizeTags.length || sizeTags.includes(t));
   const pairs = scenes.flatMap((sc) => (sc.sizes || DEFAULT_SIZES).filter((t) => tags.includes(t)).map((t) => [sc, t]));
-  const prev = readResult();
+  // 前の結果(控えの引き継ぎに使う)。大きさ1つの回は、その大きさの前の結果を見る
+  const prev = PART ? readPart(PART) : readResult();
 
   // 更新履歴の中身は、比べる側にも枝のものを配る(2026-12-22 窓口)。1件足すたびに赤くなるのを止めるため。
   // 窓の部品や CSS の変更は今までどおり差になる。足した項目の崩れは比べても出ないので、changelog-fit.js が直に測る
@@ -526,6 +534,11 @@ const pool = async (jobs, n) => { let i = 0; await Promise.all(Array.from({ leng
       if (ms.length) jobs.push(() => monsuc(side, rev, PORT_BASE + 2 + (side === 'base' ? 0 : 1), ms, tgs));
     }
     try { await pool(jobs, POOL); } finally { servers.forEach((sv) => sv.close()); }
+    // 仕事ごと途中で止まった(ブラウザが落ちた等)時の、撮れていない画面も「撮れなかった」に数える。
+    // 前は数えず、0枚しか撮れていないのに「OK: 違い 0 画面」になった(2026-12-26)
+    for (const [side] of sides) for (const sc of scs) for (const tag of (sc.sizes || DEFAULT_SIZES).filter((t) => tgs.includes(t))) {
+      if (!fs.existsSync(shotFile(side, tag, sc.id)) && !missed.some((x) => x.side === side && x.id === sc.id && x.size === tag)) miss(side, sc, tag, '途中で止まって撮れていない');
+    }
     fs.rmSync(path.join(OUT, '_bot'), { recursive: true, force: true });
     fs.rmSync(path.join(OUT, '_monsuc'), { recursive: true, force: true });
   };
