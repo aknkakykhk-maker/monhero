@@ -68,6 +68,7 @@ const BEAT_QUEST_SCENE_ART = Object.freeze({
   iceDawn: 'images/fx/battle/bq-scene-ice-dawn.webp', iceDay: 'images/fx/battle/bq-scene-ice-day.webp', // d25 の凍った湖(物語の雪の絵から焼いた物)
   gardenDawn: 'images/fx/battle/bq-scene-garden-dawn.webp', gardenDay: 'images/fx/battle/bq-scene-garden-day.webp', // d52 の庭(物語のハーブの丘の絵から焼いた物)
   rainField: 'images/fx/battle/bq-scene-rain-field.webp', rainClear: 'images/fx/battle/bq-scene-rain-clear.webp', rainTree: 'images/fx/battle/bq-scene-tree.webp', // d45 の雨の野原と大樹(物語の見張り塔の野原と、林の絵から焼いた物)
+  snowDusk: 'images/fx/battle/bq-scene-snow-dusk.webp', snowMorn: 'images/fx/battle/bq-scene-snow-morn.webp', // d59 の冬の畑(物語の雪の山道の絵から焼いた物)
 });
 const beatQuestExArt = (() => {
   const box = new Map();
