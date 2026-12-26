@@ -9060,7 +9060,7 @@ const RHYTHM_CHART_LEVELS = Object.freeze({
   makutsu_no_senritsu:Object.freeze({EASY:7,NORMAL:9,HARD:17,EXPERT:22,MASTER:28}),
   the_city_beneath_the_comets:Object.freeze({EASY:10,NORMAL:12,HARD:23,EXPERT:30,MASTER:41}),
   the_city_beneath_the_comets_full:Object.freeze({EASY:10,NORMAL:12,HARD:22,EXPERT:35,MASTER:48}),
-  freedom_dive:Object.freeze({EASY:17,NORMAL:24,HARD:25,EXPERT:34,MASTER:39}),
+  freedom_dive:Object.freeze({EASY:17,NORMAL:24,HARD:25,EXPERT:33,MASTER:39}),
   only_my_railgun:Object.freeze({EASY:7,NORMAL:9,HARD:14,EXPERT:20,MASTER:22}),
   big_bridge_no_shitou:Object.freeze({EASY:9,NORMAL:12,HARD:18,EXPERT:26,MASTER:33}),
   rising_hope:Object.freeze({EASY:8,NORMAL:11,HARD:17,EXPERT:24,MASTER:32}),
