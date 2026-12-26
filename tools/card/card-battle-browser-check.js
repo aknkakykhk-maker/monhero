@@ -22,7 +22,7 @@ const fs = require('fs');
 const { eventStorySeed } = require(path.resolve(__dirname, '..', 'boot/quiet-boot-seed'));
 
 const root = path.resolve(__dirname, '..', '..');
-const PORT = Number(process.env.CARD_PORT) || 8994; // 別の検査と同時に回すときは CARD_PORT で変える
+let PORT = Number(process.env.CARD_PORT) || 0; // 決めなければ空いている番号(別の検査と並べて回してもぶつからない)
 const SHOT = process.env.CARD_SHOT_DIR || '';
 // 画面の大きさ(既定は iPhone 13 の 390×844。SE は CARD_VIEWPORT=375x667)
 const [VW, VH] = (process.env.CARD_VIEWPORT || '390x844').split('x').map(Number);
@@ -35,7 +35,7 @@ const serve = () => new Promise((resolve) => {
     res.writeHead(200, { 'Content-Type': MIME[path.extname(file)] || MIME[path.extname(file).toLowerCase()] || 'application/octet-stream' });
     fs.createReadStream(file).pipe(res);
   });
-  server.listen(PORT, () => resolve(server));
+  server.listen(PORT, () => { PORT = server.address().port; resolve(server); });
 });
 
 // 公開の印(17-release-changelog-login-missions.jsx の RELEASE_FLAGS.cardBattle)。立つとマルチ対戦が開く(91 の cardPvpOpen)。
@@ -429,11 +429,15 @@ const shot = async (page, name) => { if (SHOT) { fs.mkdirSync(SHOT, { recursive:
         });
         if (!chip) continue;
         if (SHOT) await shot(page, '44a-turn-summary-chip');
-        const tapped = await page.locator('[data-card-turn-summary-chip]').click({ timeout: 3000 }).then(() => true).catch(() => false);
+        // 札は3.5秒で自分から消える。押す直前に消えると、クリックは別の所に当たるのに「押せた」と返る。札に届いたかを控えて見分ける(2026-12-27 の CI)
+        await page.evaluate(() => { window.__sumHit = false; if (!window.__sumWatch) { window.__sumWatch = true; document.addEventListener('click', (e) => { if (e.target.closest && e.target.closest('[data-card-turn-summary-chip]')) window.__sumHit = true; }, true); } });
+        await page.locator('[data-card-turn-summary-chip]').click({ timeout: 3000 }).catch(() => {});
+        const tapped = await page.evaluate(() => window.__sumHit);
         if (!tapped && !(await page.locator('[data-card-turn-summary-chip]').count())) continue;
         fitShots.add('sum'); sumChip = chip; // 押せたのに開かない・札が残っているのに押せない時は、ここで opened が 0 になって落ちる
+        if (tapped) await page.locator('[data-card-turn-summary]').waitFor({ timeout: 5000 }).catch(() => {}); // 届いたのに開かなければ、待っても 0 のままで落ちる
         await page.waitForTimeout(300);
-        sumChip.opened = await page.locator('[data-card-turn-summary]').count(); await measureStage();
+        sumChip.opened = await page.locator('[data-card-turn-summary]:visible').count(); await measureStage();
         if (SHOT) await shot(page, '44-turn-summary');
       }
       (await page.locator('[data-card-pose]').evaluateAll((els) => els.map((e) => e.getAttribute('data-card-pose')))).forEach((x) => poseSeen.add(x));
@@ -561,7 +565,7 @@ const shot = async (page, name) => { if (SHOT) { fs.mkdirSync(SHOT, { recursive:
     check(`⑲ 相手のターンの見せ方(番の帯・技の帯の札・大きいカード・まとめ・記録の一覧)が出て、字が切れない`,
       ['番の帯', '技の帯の札', '大きいカードの文', 'まとめ', '記録の一覧'].every((x) => fitSeen.has(x)) && ![...stageClip].some((x) => /番の帯|大きいカード|まとめ|記録の一覧|技の帯の札/.test(x)),
       `見えたもの: ${[...fitSeen].join('・')}`);
-    check('⑩-2 相手の番のまとめは小さな1行で、モンスターにかぶらず、押すと開く', !sumChip || (sumChip.h <= 28 && !sumChip.over.length && sumChip.opened === 1), JSON.stringify(sumChip));
+    check('⑩-2 相手の番のまとめは小さな1行で、モンスターにかぶらず、押すと開く', !sumChip || (sumChip.h <= 28 && !sumChip.over.length && sumChip.opened === 1), sumChip ? JSON.stringify(sumChip) : '札を押せた番が無かった');
     check('⑩ 技を出すと、攻撃した子がモンヒロの技の動きをする', motionSeen || poseSeen.has('attack'), `見えた動き: ${[...poseSeen].join('・')}`);
     check('⑤ 自分の番を何ターンも進められる(技・守り・ガッツ)', gutsTurns >= 3 && errors.length === 0, `技 ${myActions} 回・守りの番 ${guards} 回・ターン終了 ${gutsTurns} 回`);
     // 捨て札の一覧

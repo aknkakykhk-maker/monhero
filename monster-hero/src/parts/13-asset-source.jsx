@@ -23,8 +23,8 @@ const MH_ASSET_SOURCE = Object.freeze({
   mode: 'supabase',
   trial: Object.freeze(['audio/bgm-monster-hero-theme.mp3']),
   // GitHub Pages に曲を残すか: 'all'(全部残す) / 'few'(置き場にある曲は外し、stay の曲だけ残す)。公開の道具 tools/ci/pages-songs.js も同じ値を見る。
-  //   'few' では戻り先が無いので、stay のほかの曲は、つながらなかった後も休まず、長めに待つ(alone の値)。サーバーが「止める」と返した時だけ読まない。★'few' にするのは、社長の確認の後
-  pages: 'all',
+  //   'few' では戻り先が無いので、stay のほかの曲は、つながらなかった後も休まず、長めに待つ(alone の値)。サーバーが「止める」と返した時だけ読まない。★戻す時は 'all' にして公開する(手順: docs/spec/ASSET_STORAGE.md「戻し方」)
+  pages: 'few',
   // いつも残す曲。起動・HOME・バトルなど最初に鳴る物と、前の版の端末が最初に鳴らす物
   stay: Object.freeze([
     'audio/bgm-heroes-horizon-title.mp3', 'audio/bgm-title.mp3', 'audio/bgm-battle.mp3', 'audio/bgm-result.mp3', 'audio/bgm-game-over.mp3', 'audio/bgm-enhance.mp3',
