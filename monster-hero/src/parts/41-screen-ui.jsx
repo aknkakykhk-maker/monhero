@@ -1082,7 +1082,7 @@ const TrainingCountUp = ({ from, to, delay = 0, duration = 900, format = null })
 // 大きな数字を、枠の幅に収まるように字の大きさを自動で縮める入れ物(はみ出し防止)。
 //   finalText … 最後に出る文字。これの幅で縮み方を決める(数え上げの途中は短いので、縮み方は途中で変わらない)
 //   子 … 実際に出す数字(TrainingCountUp など)。親の字の大きさ(em)を基準に、倍率だけ掛ける。無ければ finalText を出す
-//   hug … 中身に合わせて幅が決まる箱(難易度の札)に入れる時。箱が広がれる所までを使える幅とする
+//   hug … 中身に合わせて幅が決まる箱(難易度の札)に入れる時。数字の長さで箱が広がらないよう、幅の計算に入らない形(width:0・min-width:100%)で置く
 //   short・min … 縮めた字が min(px)より小さくなる時は、子の代わりに short(「43.1垓」など)を出す(2026-12-26 r1226-089)
 const FitNumber = ({ finalText, children, className = '', style = null, short = null, min = 10, hug = false }) => {
   const shortRef = React.useRef(null);
@@ -1095,11 +1095,7 @@ const FitNumber = ({ finalText, children, className = '', style = null, short = 
     const fit = () => {
       const o = outerRef.current, z = sizerRef.current;
       if (!o || !z) return;
-      // 縮めた後の狭い幅で測ると、向きを替えた時に広がれないので、いっぱいに広げて測る
-      const keep = [o.style.width, o.style.maxWidth];
-      if (hug) { o.style.width = '9999px'; o.style.maxWidth = '100%'; }
       const avail = o.clientWidth;
-      if (hug) [o.style.width, o.style.maxWidth] = keep;
       let need = z.scrollWidth, cut = false;
       if (!(avail > 0) || !(need > 0)) return;
       if (shortRef.current && need > avail && (parseFloat(getComputedStyle(o).fontSize) || 0) * avail / need < min) { cut = true; need = shortRef.current.scrollWidth; }
@@ -1112,10 +1108,10 @@ const FitNumber = ({ finalText, children, className = '', style = null, short = 
     try { if (typeof ResizeObserver === 'function') { ro = new ResizeObserver(fit); ro.observe(outerRef.current); } } catch (e) {}
     window.addEventListener('resize', fit);
     return () => { window.removeEventListener('resize', fit); if (ro) ro.disconnect(); };
-  }, [text, short, min, hug]);
+  }, [text, short, min]);
   const hidden = { position: 'absolute', left: 0, top: 0, width: 0, height: 0, overflow: 'hidden', visibility: 'hidden', whiteSpace: 'nowrap', pointerEvents: 'none' };
   return (
-    <div ref={outerRef} data-fit-number data-fit-number-short={useShort ? text : undefined} className={`relative w-full min-w-0 ${className}`} style={style || undefined}>
+    <div ref={outerRef} data-fit-number data-fit-number-short={useShort ? text : undefined} className={`relative ${hug ? '' : 'w-full min-w-0'} ${className}`} style={hug ? { ...style, width: 0, minWidth: '100%' } : style || undefined}>
       <span ref={sizerRef} aria-hidden="true" style={hidden}>{text}</span>
       {short !== null && <span ref={shortRef} aria-hidden="true" style={hidden}>{short}</span>}
       <div data-fit-number-inner style={{ fontSize: `${scale}em`, whiteSpace: 'nowrap', lineHeight: 1.1 }}>{useShort ? short : children == null ? text : children}</div>
