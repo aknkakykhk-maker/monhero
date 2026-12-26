@@ -55,6 +55,14 @@ const CHANGELOG = [
     ],
   },
   {
+    date: "2026-12-26 13:40", type:'fix', title:'タイトルの曲が鳴らないことがあったのを直しました', status:'new', group:'ui',
+    items:[
+      '最初の画面をタップしても、タイトルの曲が流れないことがありました。',
+      '最初の画面のどこをタップしても、曲が流れます。',
+      '音を切っているときは、今までどおり鳴りません。',
+    ],
+  },
+  {
     date: "2026-12-26 11:18", type:'fix', group:'assistant', status:'new', helpId:'missions',
     title:'「助手とふれあう」が勝手に達成になるのを直しました',
     items:[
