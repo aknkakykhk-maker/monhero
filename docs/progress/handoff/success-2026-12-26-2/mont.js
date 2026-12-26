@@ -1,0 +1,6 @@
+// node mont.js 出力 題 幅 前 後 [前 後 ...]
+const {chromium}=require('playwright');const fs=require('fs');const [out,title,w,...im]=process.argv.slice(2);
+(async()=>{const b=await chromium.launch();const p=await b.newPage({viewport:{width:Number(w)*2+60,height:600},deviceScaleFactor:1.5});
+const u=f=>'data:image/png;base64,'+fs.readFileSync(f).toString('base64');const L=i=>i%2?'後':'前';
+await p.setContent(`<body style="margin:0;background:#111;color:#fff;font:700 18px sans-serif;padding:16px"><div id=x><div style="margin-bottom:10px">${title}</div><div style="display:grid;grid-template-columns:repeat(2,${w}px);gap:12px 28px">${im.map((f,i)=>`<div><div style="color:${i%2?'#7dffb0':'#ffb07d'}">${L(i)}</div><img style="width:${w}px;display:block" src="${u(f)}"></div>`).join('')}</div></div>`);
+await p.waitForTimeout(300);const s=await p.locator('#x').screenshot({type:'png'});const d=await p.evaluate(async x=>{const i=new Image();i.src='data:image/png;base64,'+x;await i.decode();const c=document.createElement('canvas');c.width=i.width;c.height=i.height;c.getContext('2d').drawImage(i,0,0);return c.toDataURL('image/webp',.88)},s.toString('base64'));fs.writeFileSync(out,Buffer.from(d.split(',')[1],'base64'));await b.close()})();
