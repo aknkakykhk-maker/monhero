@@ -1,0 +1,20 @@
+from PIL import Image,ImageDraw,ImageFont
+import subprocess,sys
+f=subprocess.check_output("fc-list :lang=ja file | head -1 | cut -d: -f1",shell=True,text=True).strip();F=ImageFont.truetype(f,30)
+N={'map':'地図','arms':'武器の見比べ','arms2':'武器の見比べ(下)','grow':'育てる','melt':'分解の確かめ','tech':'技セット','fight':'戦い','effect':'効果の窓','lose':'負けた後','coach':'第1話の後','hub':'体験版の終わり(入口)','mapend':'体験版の終わり(地図)','starter':'相棒選び'}
+S=['844x390','390x844','320x568']
+def row(k):
+    a=[[Image.open(f'zg/{k}-{t}-{s}.png').convert('RGB') for t in('mae','ato')] for s in S]
+    a=[[i.resize((i.width*7//10,i.height*7//10)) for i in p] for p in a]
+    L=a[0][0].width; H=max(a[0][0].height*2+90,a[1][0].height+45,a[2][0].height+45); W=L+20+(a[1][0].width+a[2][0].width)*2+60
+    I=Image.new('RGB',(W,H+46),(18,16,30));D=ImageDraw.Draw(I);D.text((8,4),N[k],font=F,fill=(255,255,255))
+    y=46
+    for t,i in zip('前後',a[0]): D.text((8,y+4),f'{t} 横844×390',font=F,fill=(255,215,120)); I.paste(i,(0,y+45)); y+=i.height+45
+    x=L+20
+    for p,n in((a[1],'縦390×844'),(a[2],'縦320')):
+        for t,i in zip('前後',p): D.text((x+4,50),f'{t} {n}',font=F,fill=(255,215,120)); I.paste(i,(x,91)); x+=i.width+15
+    return I
+for name,ks in (('1-chizu-buki',['map','arms','arms2']),('2-sodateru',['grow','melt']),('3-tatakai',['tech','fight','effect']),('4-kekka',['lose','coach']),('5-hajime-owari',['starter','hub','mapend'])):
+    R=[row(k) for k in ks];W=max(r.width for r in R);I=Image.new('RGB',(W,sum(r.height+20 for r in R)),(18,16,30));y=0
+    for r in R: I.paste(r,(0,y));y+=r.height+20
+    I.save(f'sheets/{name}.jpg',quality=85);I.resize((I.width//2,I.height//2)).save(f'sheets/s-{name}.png');print(name,I.size)

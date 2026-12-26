@@ -1163,7 +1163,7 @@
     // その札の「足し算」と「タッグ」(ASSIST §4)
     const cardMult = (s, card) => {
       const loy = loyalOf(s); let add = 0; let tag = 0; const tags = [];
-      card.members.forEach(i => { const m = s.team[i]; add += (memberEffect(m, card.stat, loy) + evMod(s, 'boost', i) + dscAdd(s, i) + dscMate(s, i)) / 100; if (s.bond[i] >= BOND.tag || dscTag(s, i)) { const tp = assistLv(m, 'tagpow'); tag += (m.tag + (tp ? num(aOf('tagpow', 'v', tp)) : 0)) / 100; tags.push(i); } });
+      card.members.forEach(i => { const m = s.team[i]; add += (memberEffect(m, card.stat, loy) + evMod(s, 'boost', i) + dscAdd(s, i) + dscMate(s, i)) / 100; if (s.bond[i] >= BOND.tag || dscTag(s, i)) { tag += tagPowerOf(m) / 100; tags.push(i); } });
       if (card.members.length >= GATHER.groupMin) add += (GATHER.groupAdd * 100 + withSum(s, card, 'ninzu')) / 100; // 👥トレ人数効果アップ
       if (card.kind === 'train' && card.members.length === 0 && dscOf(s)) add -= DISCIPLE.solo; // あつ: アシモンのいない札(ひとりの練習)は伸び −15%
       if (card.kind === 'train') {
@@ -1398,11 +1398,16 @@
     const UK3 = Object.freeze({ bond: BOND.max, aidBond: 80, p: 0.5 });
     const uk3Gate = (s, card, i) => s.bond[i] >= UK3.bond && s.aidBond >= UK3.aidBond && Array.isArray(card.tags) && card.tags.includes(i);
 
+    // トレーニング1回で入る経験(いまの経験 xp のとき)と、次の Lv までの回数。実行(act)と「あと◯回」が同じ式を見る(2026-12-26: あつの育成で「あと2回」と出て1回で上がっていた)
+    const trainXpGain = (s, xp) => 1 + dscTech(s, 'eva') * DSC_TECH.eva.xp + (atsuT(s) && num(xp) > AX3.atsu.from ? AX3.atsu.xp : 0);
+    const trainLvTimes = (s, xp0) => { const lv = trainLvOf(xp0); if (lv >= TRAIN_LV.max) return 0; let x = num(xp0); let n = 0; while (trainLvOf(x) <= lv && n < 99) { x += trainXpGain(s, x); n += 1; } return n; };
+    // その子の友情タッグの強さ(%)= 段の分 + ⚡応援効果アップ。計算と表示が同じ数を見る
+    const tagPowerOf = (m) => { const tp = assistLv(m, 'tagpow'); return num(m && m.tag) + (tp ? num(aOf('tagpow', 'v', tp)) : 0); };
     const peek = (s) => {
       const p = periodOf(s.turn);
       const cards = gatherOf(s);
       const view = {};
-      for (const [key, c] of Object.entries(cards)) { const xp = num(s.trainXp && s.trainXp[key]); const lv = trainLvOf(xp); view[key] = { ...c, ...cardMult(s, c), fail: r2(failRateOf(s, c)), great: r2(greatRateOf(s, c)), sab: r2(sabRateOf(s, c)), lv, xp, next: lv >= TRAIN_LV.max ? 0 : TRAIN_LV.need[lv] - xp }; }
+      for (const [key, c] of Object.entries(cards)) { const xp = num(s.trainXp && s.trainXp[key]); const lv = trainLvOf(xp); view[key] = { ...c, ...cardMult(s, c), fail: r2(failRateOf(s, c)), great: r2(greatRateOf(s, c)), sab: r2(sabRateOf(s, c)), lv, xp, next: lv >= TRAIN_LV.max ? 0 : TRAIN_LV.need[lv] - xp, nextN: trainLvTimes(s, xp) }; }
       const retry = s.debutLoss > 0 && !s.debutWon;
       const can = s.over ? [] : s.cond ? ['cond'] : retry ? ['retry'] : ['train', 'rest', 'play'].concat(cupsOf(s).some(c => c.entry.ok) ? ['cup'] : [], shugyoLeft(s) > 0 && !shugyoHpShort(s, false) ? ['shugyo'] : [], s.yosu.sabori || s.yosu.utsu ? ['clinic'] : []);
       return { turn: s.turn, period: p, toEnd: TOTAL_TURNS - s.turn + 1, cards: view, sab: r2(sabRateOf(s)), can, shugyo: { left: shugyoLeft(s), tickets: s.tickets, techs: learnable(s), superLeft: superLeft(s), hp: shugyoHpOf(s, false), superHp: shugyoHpOf(s, true), short: shugyoHpShort(s, false), superShort: shugyoHpShort(s, true) }, cups: cupsOf(s), issa: !s.acted ? false : (!s.issaDone && issaComes(s)), story: s.acted ? null : storyDue(s), retry, cond: s.cond };
@@ -1588,7 +1593,7 @@
       const a = a2Of(s); if (!a || s.aid !== 'kyuko') return null; const T = AID2.kyuko; const p = periodOf(s.turn);
       const on = !!(a.l && s.turn < a.l.t + T.ahead); const boards = [];
       if (on) for (let t = s.turn; t < a.l.t + T.ahead && t <= TOTAL_TURNS; t++) { const c = gatherOf({ ...s, turn: t }); boards.push({ t, cards: Object.fromEntries(KEYS.map(k => [k, c[cardKey('train', k)].members.slice()])) }); }
-      return { ok: a2Free(s) && a.p !== p.key && p.left >= T.ahead, used: a.p === p.key, on, boards, bet: on && Number.isInteger(a.l.b) ? { t: a.l.b, k: a.l.k } : null };
+      return { ok: a2Free(s) && a.p !== p.key && p.left >= T.ahead, used: a.p === p.key, on, boards, bet: on && Number.isInteger(a.l.b) && a.l.b >= s.turn ? { t: a.l.b, k: a.l.k } : null }; // 過ぎた勝負の日は出さない(先読みの間は決め直せる)
     };
     const a2Look = (s0) => {
       const v = a2See(s0); if (!v || !v.ok) return { state: s0, out: { ok: false, why: 'no-look' } };
@@ -1706,7 +1711,7 @@
         const pol = C.policyOf(s.pol);
         const ck = cardKey(kind, stat); const tlv = trainLvOf(s.trainXp[ck]); const tlvE = Math.min(TRAIN_LV.max, tlv + trainLvAdd(s, card)); // 📶トレレベルアップ
         const mult = BASE.light * (1 + (s.good && s.good.trainGood ? GOOD.trainGood.train : 0)) * TRAIN_LV.mult[tlvE - 1] * a2x.mul * pol.gain * ageOf(s) * R.mult * (1 + card.add) * (1 + card.tag) * (card.loyM || loyalMult(loyalOf(s)));
-        s.trainXp[ck] = num(s.trainXp[ck]) + 1 + dscTech(s, 'eva') * DSC_TECH.eva.xp + (atsuT(s) && num(s.trainXp[ck]) > AX3.atsu.from ? AX3.atsu.xp : 0); out.trainLv = trainLvOf(s.trainXp[ck]); out.lvUp = out.trainLv > tlv;
+        s.trainXp[ck] = num(s.trainXp[ck]) + trainXpGain(s, s.trainXp[ck]); out.trainLv = trainLvOf(s.trainXp[ck]); out.lvUp = out.trainLv > tlv;
         dscTrain(s, card, out); // あつの弟子: 一緒にトレーニングしたら Lv +1(伸びはこの回の前の Lv のまま)・ときどき弟子イベント
         const combo = comboOf(s)[stat];
         const shares = arr ? arrFor(isB4(s)).shares : [1, BASE.sub[0], BASE.sub[1]];
@@ -1943,8 +1948,14 @@
       if (a2x.add) gain[stat] += a2x.add; // きゅうこの勝負の足し算も見込みに入れる
       let it = 0; card.members.forEach(i => { const lv = assistLv(s.team[i], 'itawari'); if (lv) it += aOf('itawari', 'v', lv) / 100 * (s.hp3 === 1 ? HP3_MUL : 1); });
       const hb = (axm.hpAdd ? BASE.hp + axm.hpAdd : BASE.hp * kikiHpMul(s)) * Math.max(0.4, 1 - dscTech(s, 'life') * DSC_TECH.life.hp); // 一撃入魂は 16+50・弟子の技「打たれ強さ」も実行と同じに
-      return { gain, hp: s.hp3 === 1 ? Math.round(hb * (1 - it) * axm.hp - hp3Kf(s, card)) : Math.round(hb * (1 - (s.hp3 === 1 ? it : Math.min(capOf('itawari', 60) / 100, it))) * axm.hp), // β3 の試し: トレ後回復を差し引いた数(負なら体力が増える)
-       stress: Math.round(BASE.stress * pol.stress * (BASE.stress * pol.stress > 0 ? (1 - cutOf(s, card, 'kibarashi')) * axm.stress : 1)), fail: axOn ? r2(card.fail * axm.fail) : card.fail, great: card.great, sab: card.sab, lv: card.lv, ...(arr ? { arrange: { stats: arr.stats.slice(), call: arr.call }, mult: card.mult } : {}),
+      // 体力: 💧トレ後回復と、ソラシドの約束の日の +hp2a も実行と同じに差し引く(負なら体力が増える)。ストレス: きゅうこの勝負の日(1話 b)は増えない。
+      //   失敗・サボり: 3話 b の約束の日・勝負の日は起きないので 0 にし、sure を付ける(2026-12-26: 見込みだけ、ふだんの数のままだった)
+      const lim = (x) => clamp(Math.round(x), 0, s.hpMax); // 実行と同じ順で、0 と上限で止めながら数える
+      let hpTo = s.hp3 === 1 ? lim(s.hp - hb * (1 - it) * axm.hp + hp3Kf(s, card)) : lim(s.hp - hb * (1 - Math.min(capOf('itawari', 60) / 100, it)) * axm.hp);
+      const kfPv = s.hp3 === 1 ? 0 : withSum(s, card, 'kaifuku'); if (kfPv) hpTo = lim(hpTo + kfPv);
+      if (a2x.hp) hpTo = lim(hpTo + a2x.hp);
+      return { gain, hp: s.hp - hpTo,
+       stress: a2x.calm && BASE.stress * pol.stress > 0 ? 0 : Math.round(BASE.stress * pol.stress * (BASE.stress * pol.stress > 0 ? (EV ? EV.mod(s, 'stress') : 1) * (1 - cutOf(s, card, 'kibarashi')) * axm.stress : 1)), fail: a2x.sure ? 0 : axOn ? r2(card.fail * axm.fail) : card.fail, great: r2(card.great + a2x.great), sab: a2x.sure ? 0 : card.sab, ...(a2x.sure ? { sure: true } : {}), lv: card.lv, ...(arr ? { arrange: { stats: arr.stats.slice(), call: arr.call }, mult: card.mult } : {}),
        ...(axc ? { ax: { ...axc, on: axOn, mul: r2(ax3Mul(s, stat, !!(axc && axc.ok)).skill) } } : {}) }; // ax … 声援・一撃が使えるか(β3 の育成だけ)
     };
     // 休む・遊ぶ・通院の「選ぶ前の見込み」(Issue #6807 UI-2: 押す前に結果の範囲・確率・固定の変化を出す)。
@@ -2873,7 +2884,7 @@
       events: EV,
       VERSION, FIT_AT, FIT_MUL, FIT4_AT, fitEff, aptTop3, STORY, KEYS, STAT_NAMES, STAT_MAX, PERIODS, TOTAL_TURNS, FORCED, SUMMIT, SUMMIT_PTS, BASE, RESULTS, RATE, REST, PLAY, CLINIC, COND, LOYAL, GATHER, FAV_BY_RANK, BOND, STORY, LOTTERY,
       polOfBond, POL_BANDS, CUP_PTS, techRate, techBoostConds, CAP_UP, STAT_ABS, statCapOf, capOfTeam, capTopOf, capRateOf, powerOverOf, techAptAdd, techCellOf, techCells, techPickNorm, techPickLocked, setTechPick, GROW_BY_SPECIES, speciesType, aptStr, gatherChanceOf, normStats, ASSISTS, ISSA, PTS, XP, SHUGYO, TECH_POWER, MASTERY, POP_TURN_MULT, techRowsOf, techPowerOfRows, powerOf, techBoostOf, techUseOf, ITEMS, ITEM_FX: Object.freeze({ fruit: FRUIT_MULT, pop: POP_TURN_MULT, elixir: ELIXIR_ADD }), GOOD, CARRY_MAX, useItem, FAME_V, FAME_SCALE, TICKET_BASE, TRAIN_LV, trainLvOf, REMATCH, canRematch, rematch, canSkip, battleKey, cupPrizeOf, SMILE_MAX, PRIZE, BEAT_PRIZE, beatOfPrize, BEAT_END, beatOfEnd, MEALS, meal, mealSkip, MEAL_SKIP_FEAR, mealOpts, MEAL_PICK, MEAL_WATCH_MULT, ticketsOfPrize, TECH_MAX, techsOf, canLearn, techRate, learnable, techRank, shugyoQ, superLeft, techMissOf, techCanon, canonTechList, shugyoLeft, shugyoHpOf, shugyoHpShort, shugyoPartsOf, shugyoPartsFit, shugyoMulOf, teachFrom, teachSelf, UK3, uk3Gate, techOfRun, techsOfRun, BENCH: BENCH_USE, STAR_MULT, TAG_POWER, BOND_START, RANK_ADD, TRAIN_COMBO, AIDS, speciesList, shugyoGainOf, EX_CUPS, EX_BY_SYS, cupItemsOf, CUP_REWARD, FAME_RANK, FAME_RANK_MAX, rankStepOf, rankNameOf, rankNeedG, rankTicketsOf, FOUR_DONE, fourWinsOf, forecastOf, ELIXIR_ADD, FRUIT_MULT,
-      rngOf, periodOf, aptMult, initStats, memberOf, memberEffect, newRun, gatherOf, cardMult, peek, failRateOf, sabRateOf, greatRateOf,
+      rngOf, periodOf, aptMult, initStats, memberOf, memberEffect, tagPowerOf, newRun, gatherOf, cardMult, peek, failRateOf, sabRateOf, greatRateOf,
       arcOf, AID2, a2Of, a2Pick, a2Plan, a2Write, a2See, a2Look, a2Bet, a2Trouble, a2Help, a2Guests, a2Today,
       AX3, ax3For, arrFor, ax3Can, ax3Of, ax3Pick, atsuT, TRAIN_COMBO_B3, trainComboOf, comboOf,
       act: actW, WISH, wishDue, wishAnswer, wishView, wishCheck, RV1_TURNS, rv1Of, rv1Scene, rv1Seen, ARRANGE, DISCIPLE, DSC_TECH, dscOf, dscRank, dscTech, dscChoices, dscChoose, arrLeft, arrPromise, arrCallOk, react, reactOf, issa, issaComes, issaRate, endTurn, opponents: opponentsOf, settle: settleW, cupsOf, canEnter, bracketOf, gradeOf, GRADE_STEP, stayV, SC_CUPS, SC_NAME, ASST_STORY, storyEnd, markSpecial, battleMods, battleBuffs, peakTurn, ASTORY, storyDue, storyStep, preview, carePreview, restore, ARC, PARTY, summitPick, endingOf, endingSeen, CUP_SYS, YEAR, RIVAL, CUP_PRIZE, spendPts, autoPts, ptsCost, evaluate, assistPointsOf, loyalOf, loyalMult, top3Of, sumOf,

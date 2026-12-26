@@ -52,6 +52,7 @@ function BgmPlacePic({ src, ...rest }) {
 }
 // 曲 → ジャケット。モンヒロビートで公開している曲の絵だけを使う(公開前の曲の絵を先に見せない)
 let bgmJacketMap = null;
+const bgmJacketLarge = {}; // 小さい版 → 元の絵(選んだ曲を大きく見せる1枚だけに使う)
 const bgmJacketOf = (trackId) => {
   if (!bgmJacketMap) {
     bgmJacketMap = {};
@@ -60,7 +61,7 @@ const bgmJacketOf = (trackId) => {
         if (!song || !song.bgmTrackId || bgmJacketMap[song.bgmTrackId]) return;
         if (typeof rhythmSongReleased === 'function' && !rhythmSongReleased(song.songId)) return;
         const src = typeof rhythmSongArtThumbSrc === 'function' ? rhythmSongArtThumbSrc(song) : '';
-        if (src) bgmJacketMap[song.bgmTrackId] = src;
+        if (src) { bgmJacketMap[song.bgmTrackId] = src; bgmJacketLarge[src] = (typeof rhythmSongArtSrc === 'function' && rhythmSongArtSrc(song)) || src; }
       });
     } catch (_) { /* 絵が無くても、曲の名前で選べる */ }
   }
@@ -69,11 +70,11 @@ const bgmJacketOf = (trackId) => {
   const base = String(trackId || '').replace(/_(short|full|beat)$/, '');
   return bgmJacketMap[base] || bgmJacketMap[`${base}_short`] || bgmJacketMap[`${base}_beat`] || '';
 };
-function BgmArt({ trackId, spin = false }) {
+function BgmArt({ trackId }) {
   const jacket = bgmJacketOf(trackId);
   if (jacket) return <span className="mhs-art" aria-hidden="true"><img src={jacket} alt="" loading="lazy" decoding="async" draggable={false}/>{bgmTakeLabel(trackId) ? <u>{bgmTakeLabel(trackId)}</u> : null}</span>;
   const { art: place, tint } = bgmDiscOf(trackId), art = BGM_DISC_ART[place] || BGM_DISC_ART.stage;
-  return <span className={`mhs-art is-disc${spin ? ' is-spin' : ''}`} aria-hidden="true"><BgmPlacePic src={art}/>{tint ? <s style={{ background: tint }}/> : null}</span>;
+  return <span className="mhs-art is-disc" aria-hidden="true"><BgmPlacePic src={art}/>{tint ? <s style={{ background: tint }}/> : null}</span>;
 }
 // 同じジャケットの曲(全編とショート、別テイクなど)は、絵の下の帯に違いを短く出す
 const BGM_TAKES = Object.freeze([[/battle remix/, 'バトルリミックス'], [/(remix|リミックス)/i, 'リミックス'], [/(short ver|ショート)/, 'ショート'], [/ full$/, 'フル'], [/-Another-/, 'Another'], [/-BGM-/, 'BGM'], [/ピアノ/, 'ピアノ'], [/おっくせんまん/, 'おっくせんまん']]);
@@ -121,7 +122,7 @@ function StoneFullScreen({ label, children, ...rest }) {
 // ---- 試し聴き。1曲だけを読み込んで鳴らす。消音・BGMの音量0の時は、読み込みも音も出さない ----
 function useBgmTrial({ muted, volume }) {
   const [trial, setTrial] = useState({ id: null, state: 'off' }); // state: off / load / play / quiet(消音・音量0) / fail
-  const turn = useRef(0);
+  const turn = useRef(0), lastAt = useRef(0);
   const stop = () => { turn.current += 1; setTrial({ id: null, state: 'off' }); if (Audio_.previewingKey()) Audio_.stopPreview(true); };
   const start = async (id) => {
     const mine = ++turn.current;
@@ -129,6 +130,9 @@ function useBgmTrial({ muted, volume }) {
     setTrial({ id, state: 'load' });
     // 起動の扉の「設定」から来た時は、まだ「TAP TO START」を押していないので音が切れている。この1押しの中で入れる(iOS は押した処理の中だけで許す)
     if (!Audio_.isEnabled()) Audio_.setEnabled(true);
+    // 続けて選び替えている間は読み込まず、手が止まった1曲だけを読む(何曲も一度に読み込むと iPhone のメモリを使う)
+    const busy = Date.now() - lastAt.current < 450; lastAt.current = Date.now();
+    if (busy) { await new Promise(done => setTimeout(done, RHYTHM_PREVIEW_DELAY_MS)); if (turn.current !== mine) return; }
     if (Audio_.previewingKey() === id) Audio_.stopPreview(false);
     const ok = await Audio_.previewBGM(id);
     if (turn.current !== mine) return;
@@ -145,64 +149,134 @@ function useBgmTrial({ muted, volume }) {
   return { trial, start, stop };
 }
 
-const BGM_PICK_FILTERS = Object.freeze([
-  { id: 'all', label: '全て' },
-  { id: 'game', label: 'ゲーム' },
-  { id: 'jacket', label: 'ジャケット' },
+// ---- 1つの場面の曲を選ぶ(2026-12-26 社長「変更する場面を選んだら曲選択画面にいくようにしたい」→「モンヒロビートの曲選びにする」) ----
+// 見た目は、モンヒロビートの曲選びと同じ印(data-rbt-songs・data-rhythm-song-…・.rbt-…)を付けて 42-refresh-f.jsx の決まりをそのまま使う。ここだけの違いは 42-refresh-s.jsx の .is-beat。
+// BGM の曲には難易度・点・ランクが無く、ゲームの曲は譜面も持たないので、演奏の曲選び(RhythmSongSelect)そのものは呼ばない
+const BGM_PICK_GENRES = Object.freeze([
+  Object.freeze({ id: 'all', label: '全て', note: '選べる曲を全部', has: () => true }),
+  Object.freeze({ id: 'game', label: 'ゲーム', note: 'HOMEやバトルなどの曲', has: (id) => !bgmJacketOf(id) }),
+  Object.freeze({ id: 'beat', label: 'モンヒロビート', note: 'モンヒロビートで遊べる曲', has: (id) => !!bgmJacketOf(id) }),
 ]);
-
-// 1つの場面の曲を選ぶ。上に選んでいる曲を大きく、下にジャケットの棚
-function BgmScenePicker({ scene, sceneLabel, current, muted, volume, onDecide, onBack }) {
+const BGM_PICK_SORTS = Object.freeze([
+  Object.freeze({ id: 'list', label: '標準', note: 'ゲームの曲、モンヒロビートの曲の順' }),
+  Object.freeze({ id: 'back', label: '標準の逆', note: '標準を下から並べた順' }),
+  Object.freeze({ id: 'name', label: '名前順', note: '曲名のあいうえお・アルファベット順' }),
+]);
+const bgmSortTracks = (tracks, sort) => {
+  if (sort === 'back') return [...tracks].reverse();
+  if (sort !== 'name') return tracks;
+  return [...tracks].sort((a, b) => { try { return a.name.localeCompare(b.name, 'ja'); } catch (_) { return a.name < b.name ? -1 : a.name > b.name ? 1 : 0; } });
+};
+// 一覧の行の曲名。1行に入る大きさ(15pxまで)。入らない長い名前は2行に入る大きさ(13〜10px)にし、それでも入らない時だけ「…」(全部の名前は、選んだ曲の欄に出る)
+const bgmRowFontSize = (name) => { const em = rhythmTitleFitEm(name).toFixed(2); return `clamp(10px, max(calc(100cqw / ${em}), min(13px, calc(165cqw / ${em}))), 15px)`; };
+// 「BGM 2」「short ver.」のように離したくない所は、折れない空白でつなぐ
+const bgmRowName = (name) => bgmNameUnits(name).map(parts => parts.map(part => part.replace(/ /g, '\u00a0').replace(/[-～~]/g, '\u2060$&\u2060')).join('\u200b')).join(' ');
+// 四角い曲の絵。ジャケットの無い曲は、流れる場所の絵(BGM_TRACK_DISC)
+function BgmSquareArt({ trackId, large = false }) {
+  const jacket = bgmJacketOf(trackId), { art, tint } = bgmDiscOf(trackId);
+  const Box = large ? 'div' : 'span';
+  return <Box aria-hidden="true" {...(large ? { 'data-rhythm-song-art-zoom': '' } : {})} className={`mhs-b-art relative block shrink-0 overflow-hidden ${large ? '' : 'w-12 rbt-j'}`}>
+    {jacket ? <img key={jacket} src={large ? bgmJacketLarge[jacket] || jacket : jacket} alt="" loading={large ? undefined : 'lazy'} decoding="async" draggable={false}/> : <><BgmPlacePic src={BGM_DISC_ART[art] || BGM_DISC_ART.stage}/>{tint ? <s style={{ background: tint }}/> : null}</>}
+  </Box>;
+}
+// 下から出る選ぶ所(ジャンル・並べ替え)。形はモンヒロビートの曲選びと同じ
+function BgmPickSheet({ kind, title, items, value, countOf = null, onPick, onClose }) {
+  const box = useRef(null);
+  useEffect(() => { const on = box.current && box.current.querySelector('[aria-pressed="true"]'); if (on) on.focus({ preventScroll: true }); }, []);
+  return <div {...{ [`data-rhythm-${kind}-sheet`]: '' }} className="fixed inset-0 z-[9000] flex items-end justify-center" style={{ backgroundColor: 'rgba(0,0,0,0.72)' }} onClick={onClose}>
+    <section ref={box} role="dialog" aria-modal="true" aria-label={title} onClick={e => e.stopPropagation()} onKeyDown={e => { if (e.key === 'Escape') { e.stopPropagation(); onClose(); } }}
+      className="max-h-[80%] w-full max-w-md overflow-y-auto rounded-t-3xl border-t border-cyan-300/60 bg-slate-900 p-4" style={{ paddingBottom: 'calc(1rem + var(--mh-sa-bottom))' }}>
+      <h3 className="text-sm font-black text-white">{title}</h3>
+      <div className="mt-3 space-y-1.5">{items.map(item => (
+        <button key={item.id} type="button" {...{ [`data-rhythm-${kind}-option`]: item.id }} aria-pressed={item.id === value} onClick={() => onPick(item.id)}
+          className="flex min-h-[52px] w-full items-center justify-between gap-2 rounded-xl border-2 px-3 text-left">
+          <span className="min-w-0"><b className="block text-[13px] font-black text-white">{item.label}</b><small className="block text-[11px] font-bold text-slate-400">{item.note}</small></span>
+          {countOf ? <small className="shrink-0 text-[11px] font-black tabular-nums text-slate-300">{countOf(item)}曲</small> : null}
+        </button>
+      ))}</div>
+      <button type="button" {...{ [`data-rhythm-${kind}-close`]: '' }} onClick={onClose} className="mt-3 min-h-[52px] w-full rounded-xl bg-slate-700 text-sm font-black text-white">閉じる</button>
+    </section>
+  </div>;
+}
+function BgmScenePicker({ scene, sceneLabel, current, muted, volume, sort, onSort, onDecide, onBack }) {
+  ensureRefreshBeatCss();
   const fallback = DEFAULT_BGM_ARRANGEMENT[scene];
   const [pick, setPick] = useState(current);
-  const [filter, setFilter] = useState('all');
+  const [genreId, setGenreId] = useState('all');
   const [word, setWord] = useState('');
+  const [sheet, setSheet] = useState(''); // 'genre' / 'sort'
+  const [aim, setAim] = useState({ id: current }); // 一覧のまん中へ寄せる曲(開いた時はいまの曲・「デフォルト」を押した時はその曲)
+  const list = useRef(null);
   const { trial, start, stop } = useBgmTrial({ muted, volume });
-  // いまの曲とデフォルトの曲を棚の先頭に置く
+  // 選べる曲は bgmListedTracks のまま。一覧に無い曲を選んである時だけ、その曲とデフォルトの曲を先頭に足す
   const tracks = useMemo(() => {
-    const list = bgmListedTracks();
-    const first = [current, fallback].filter((id, i, all) => BGM_TRACK_BY_ID[id] && all.indexOf(id) === i);
-    return [...first.map(id => BGM_TRACK_BY_ID[id]), ...list.filter(track => !first.includes(track.id))];
+    const listed = bgmListedTracks(), extra = [current, fallback].filter((id, i, all) => BGM_TRACK_BY_ID[id] && all.indexOf(id) === i && !listed.some(track => track.id === id));
+    return [...extra.map(id => BGM_TRACK_BY_ID[id]), ...listed];
   }, [current, fallback]);
-  const key = word.trim().toLowerCase();
-  const shown = tracks.filter(track => (filter === 'all' || (filter === 'jacket') === !!bgmJacketOf(track.id)) && (!key || track.name.toLowerCase().includes(key)));
-  const playing = trial.id === pick && (trial.state === 'play' || trial.state === 'load');
-  const note = trial.id === pick && trial.state === 'quiet' ? (muted ? '消音中です' : 'BGMの音量が0です')
-    : trial.id === pick && trial.state === 'fail' ? '読み込めませんでした'
-    : trial.id === pick && trial.state === 'load' ? '読み込み中'
-    : trial.id === pick && trial.state === 'play' ? '試し聴き中'
-    : pick === fallback ? 'デフォルトの曲' : '';
-  const choose = (id) => { setPick(id); if (id === pick && playing) stop(); else void start(id); };
+  const sorted = useMemo(() => bgmSortTracks(tracks, sort), [tracks, sort]);
+  const genre = BGM_PICK_GENRES.find(item => item.id === genreId) || BGM_PICK_GENRES[0], key = word.trim().toLowerCase();
+  const shown = sorted.filter(track => genre.has(track.id) && (!key || track.name.toLowerCase().includes(key)));
+  // 絵の高さは決まっているので、描いた直後の位置でまん中へ寄せられる。回した横でも、変換前の縦の位置(offsetTop)で合う
+  React.useLayoutEffect(() => {
+    const box = list.current, row = box && box.querySelector(`[data-bgm-track="${aim.id}"]`);
+    if (row) box.scrollTop = row.offsetTop - (box.clientHeight - row.offsetHeight) / 2;
+  }, [aim, sort]);
+  React.useLayoutEffect(() => { if (key && list.current) list.current.scrollTop = 0; }, [key, genreId]);
+  const mine = trial.id === pick ? trial.state : 'off', playing = mine === 'play' || mine === 'load';
+  const note = mine === 'quiet' ? (muted ? '消音中です' : 'BGMの音量が0です') : mine === 'fail' ? '読み込めませんでした' : mine === 'load' ? '読み込み中' : mine === 'play' ? '試し聴き中' : '';
+  const choose = (id) => { if (id === pick && playing) { stop(); return; } setPick(id); void start(id); };
+  const toDefault = () => { setGenreId('all'); setWord(''); setPick(fallback); setAim({ id: fallback }); if (!(pick === fallback && playing)) void start(fallback); };
+  const badge = (id) => <>{id === current ? <em className="is-now">いまの曲</em> : null}{id === fallback ? <em>デフォルト</em> : null}</>;
+  const sortNow = BGM_PICK_SORTS.find(item => item.id === sort) || BGM_PICK_SORTS[0];
+  const tool = (kind, label, text) => (
+    <button type="button" {...{ [kind === 'genre' ? 'data-rhythm-genre-open' : 'data-rhythm-song-sort']: '' }} aria-haspopup="dialog" aria-expanded={sheet === kind} onClick={() => setSheet(kind)}
+      className="flex min-h-[44px] min-w-0 flex-1 items-center justify-between gap-1 px-3 text-[11px] font-black landscape:min-h-[52px] landscape:flex-none landscape:px-2">
+      <span className="min-w-0 truncate text-left landscape:flex landscape:flex-col landscape:items-start landscape:leading-tight">
+        <small className="text-[11px] font-black max-[359px]:hidden landscape:text-[10px]">{label}<span className="landscape:hidden">：</span></small><b className="max-w-full truncate font-black">{text}</b>
+      </span><span aria-hidden="true" className="shrink-0">▾</span>
+    </button>
+  );
   return (
-    <div className={`${SCREEN_SHELL_CLASS} mhs-shell`} data-bgm-picker={scene}>
-      <ScreenHead title={sceneLabel} onBack={() => { stop(); onBack(); }} backLabel="場面へ戻る"/>
-      <div className="mhs-pick">
-        <div className="mhs-stage">
-          <BgmArt trackId={pick} spin={trial.id === pick && trial.state === 'play'}/>
-          <div className="mhs-stage-side">
-            <small data-bgm-trial-state={trial.state} className={playing ? 'is-on' : ''}>{note || '\u00a0'}</small>
-            <b><span><BgmName id={pick}/></span></b>
-            <PlateButton thin wide data-bgm-trial onClick={() => (playing ? stop() : void start(pick))}>{playing ? '■ 止める' : '▶ 試し聴き'}</PlateButton>
+    <main data-rhythm-demo-home data-rbt-songs="1" data-bgm-picker={scene} className="relative flex h-full min-h-0 w-full flex-1 flex-col overflow-hidden">
+      <header className="z-10 flex shrink-0 items-center gap-1 px-2 py-1">
+        <button type="button" aria-label="場面へ戻る" onClick={() => { stop(); onBack(); }} className="flex min-h-[44px] min-w-[44px] shrink-0 items-center gap-0.5 px-1 text-slate-300"><ArrowLeft size={20}/><span className="whitespace-nowrap text-[11px] font-black max-[499px]:hidden">場面へ戻る</span></button>
+        <div className="mhs-b-scene min-w-0 flex-1"><h2 className="truncate font-black leading-tight text-white" style={{ fontSize: rhythmTitleFitSize(sceneLabel, 19, 11) }}>{sceneLabel}</h2><small className="block text-[11px] font-black leading-tight">この場面の曲</small></div>
+      </header>
+      <div data-rhythm-song-select className="flex min-h-0 flex-1 flex-col landscape:flex-row">
+        <div className="flex min-h-0 min-w-0 flex-1 flex-col landscape:flex-row">
+          <div data-rhythm-song-toolbar className="flex shrink-0 flex-wrap items-center gap-1.5 px-2 pt-2 landscape:w-[104px] landscape:flex-col landscape:flex-nowrap landscape:items-stretch landscape:gap-2 landscape:pb-2 landscape:pr-0">
+            {tool('genre', 'ジャンル', genre.label)}{tool('sort', '並べ替え', sortNow.label)}
+            <input type="search" value={word} onChange={e => setWord(e.target.value)} placeholder="曲名で探す" aria-label="曲名で探す" autoComplete="off" spellCheck={false}/>
           </div>
-          <PlateButton wide className="mhs-decide" data-bgm-decide disabled={pick === current} onClick={() => onDecide(pick)}>{pick === current ? 'いまの曲' : 'この曲にする'}</PlateButton>
-        </div>
-        <div className="mhs-shelf">
-          <div className="mhs-find">
-            <SegSwitch items={BGM_PICK_FILTERS} value={filter} onChange={setFilter}/>
-            <input type="search" value={word} onChange={e => setWord(e.target.value)} placeholder="曲名" aria-label="曲名で探す"/>
-          </div>
-          <div className="mhs-scroll" data-bgm-shelf>
-            {shown.length ? <div className="mhs-jackets">{shown.map(track => (
-              <button key={track.id} type="button" data-bgm-track={track.id} aria-pressed={track.id === pick} onClick={() => choose(track.id)}>
-                <BgmArt trackId={track.id}/>
-                <span><BgmName id={track.id}/></span>
-                {track.id === current ? <em>いまの曲</em> : track.id === fallback ? <em className="is-default">デフォルト</em> : null}
-              </button>
-            ))}</div> : <ScreenEmpty emoji="" lines={['その名前の曲はありません', 'ほかの言葉で探してください']}/>}
+          <div ref={list} data-rhythm-song-list data-bgm-shelf className="mh-scroll relative min-h-0 min-w-0 flex-1 overflow-y-auto px-2 py-2">
+            {shown.length ? <ul data-rhythm-song-block="main">{shown.map(track => { const on = track.id === pick, jacket = !!bgmJacketOf(track.id); return (
+              <li key={track.id}><button type="button" data-bgm-track={track.id} data-bgm-kind={jacket ? 'beat' : 'game'} aria-pressed={on} onClick={() => choose(track.id)} className="rbt-row flex w-full items-center text-left [container-type:inline-size]">
+                <BgmSquareArt trackId={track.id}/><RefreshBeatDisc mini/>
+                <span className="relative min-w-0 flex-1 [container-type:inline-size]">
+                  <span className="rbt-t flex items-center overflow-hidden"><b className="min-w-0 flex-1 font-black text-white" style={{ display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden', lineHeight: 1.2, wordBreak: 'keep-all', overflowWrap: 'anywhere', '--fs': bgmRowFontSize(track.name) }}>{bgmRowName(track.name)}</b></span>
+                  <span className="mhs-b-sub">{track.id === current || track.id === fallback ? badge(track.id) : <small>{jacket ? 'モンヒロビート' : 'ゲーム'}</small>}</span>
+                </span>
+              </button></li>); })}</ul> : <p className="mhs-b-none">その名前の曲はありません。<br/>ほかの言葉で探してください。</p>}
           </div>
         </div>
+        <aside data-rhythm-song-detail data-rbt-listen={mine === 'play' ? '1' : '0'} className="shrink-0 landscape:w-[44%] landscape:max-w-[440px] landscape:overflow-y-auto landscape:[container-type:size]">
+          <div data-rhythm-song-detail-grid className="grid items-start">
+            <div data-rhythm-song-detail-art className="relative" style={{ gridArea: 'art' }}><BgmSquareArt trackId={pick} large/><RefreshBeatDisc/></div>
+            <div data-rhythm-song-detail-title className="min-w-0" style={{ gridArea: 'title' }}>
+              <div className="flex"><RhythmFitTitle key={pick} song={{ displayName: bgmTrackName(pick) }} maxPx={18} oneMinPx={15} minPx={11} lines={3} maxH={58} lastH={58} className="block min-w-0 flex-1 overflow-hidden font-black leading-[1.15] text-white"/></div>
+            </div>
+            <div data-rhythm-song-stats className="min-w-0" style={{ gridArea: 'stats' }}><p className="mhs-b-sub">{badge(pick)}<small data-bgm-trial-state={mine} aria-live="polite" className={playing ? 'is-on' : ''}>{note}</small></p></div>
+            <div data-rhythm-song-act className="flex" style={{ gridArea: 'act' }}>
+              <PlateButton thin data-bgm-trial data-on={playing ? '1' : undefined} onClick={() => (playing ? stop() : void start(pick))}>{playing ? '止める' : '試し聴き'}</PlateButton>
+              <PlateButton className="min-w-0 flex-1" data-bgm-decide disabled={pick === current} onClick={() => onDecide(pick)}>{pick === current ? 'いまの曲' : 'この曲にする'}</PlateButton>
+              <PlateButton thin data-bgm-default disabled={pick === fallback} aria-label="デフォルトの曲に合わせる" onClick={toDefault}>デフォルト</PlateButton>
+            </div>
+          </div>
+        </aside>
       </div>
-    </div>
+      {sheet === 'genre' && <BgmPickSheet kind="genre" title="ジャンル" items={BGM_PICK_GENRES} value={genre.id} countOf={item => tracks.filter(track => item.has(track.id)).length} onPick={id => { setGenreId(id); setAim({ id: pick }); setSheet(''); }} onClose={() => setSheet('')}/>}
+      {sheet === 'sort' && <BgmPickSheet kind="sort" title="曲の並べ替え" items={BGM_PICK_SORTS} value={sortNow.id} onPick={id => { onSort(id); setAim({ id: pick }); setSheet(''); }} onClose={() => setSheet('')}/>}
+    </main>
   );
 }
 
@@ -210,26 +284,37 @@ function BgmArrangeStone({ categories, battleModes, toggles, arrangement, onChan
   const [tab, setTab] = useState('basic');
   const [scene, setScene] = useState(null); // { id, label }
   const [askReset, setAskReset] = useState(false);
+  const [sort, setSort] = useState('list'); // 曲の並べ替え。続けて別の場面を替える時も同じ並びのまま(保存はしない)
+  const [done, setDone] = useState([]); // この画面を開いてから曲を替えた場面。最後の1つが、いま替えた場面
   const scroller = useRef(null);
   const place = useRef(0); // 曲えらびから戻った時に、見ていた所へ戻す
-  React.useLayoutEffect(() => { if (!scene && scroller.current) scroller.current.scrollTop = place.current; }, [scene]);
+  React.useLayoutEffect(() => {
+    const box = scroller.current; if (scene || !box) return;
+    box.scrollTop = place.current;
+    // 端末の向きが変わって並びが変わった時も、いま替えた場面が必ず見える所へ
+    const card = box.querySelector('[data-bgm-done="last"]'); if (!card) return;
+    let top = 0; for (let n = card; n && n !== box; n = n.offsetParent) top += n.offsetTop;
+    if (top < box.scrollTop || top + card.offsetHeight > box.scrollTop + box.clientHeight) box.scrollTop = top - (box.clientHeight - card.offsetHeight) / 2;
+  }, [scene]);
   const open = (id, label) => { place.current = scroller.current ? scroller.current.scrollTop : 0; setScene({ id, label }); };
   const changed = (id) => arrangement[id] !== DEFAULT_BGM_ARRANGEMENT[id];
   if (scene) return (
-    <StoneFullScreen label={`${scene.label}の曲`} data-bgm-studio="pick">
-      <BgmScenePicker key={scene.id} scene={scene.id} sceneLabel={scene.label} current={arrangement[scene.id]} muted={muted} volume={volume} onBack={() => setScene(null)}
+    <StoneFullScreen label={`${scene.label}の曲`} className="mhs-full is-beat" data-bgm-studio="pick">
+      <BgmScenePicker key={scene.id} scene={scene.id} sceneLabel={scene.label} current={arrangement[scene.id]} muted={muted} volume={volume} sort={sort} onSort={setSort} onBack={() => setScene(null)}
         onDecide={(id) => {
           // 試し聴きを先に止めてから曲を入れ、そのあとで場面の曲へ戻す(前の曲が一瞬鳴る・2つ重なる、を防ぐ)
-          Audio_.stopPreview(false); onChange(scene.id, id); setScene(null); setTimeout(() => Audio_.stopPreview(true), 0);
+          Audio_.stopPreview(false); onChange(scene.id, id); setDone(ids => [...ids.filter(x => x !== scene.id), scene.id]); setScene(null); setTimeout(() => Audio_.stopPreview(true), 0);
         }}/>
     </StoneFullScreen>
   );
   const category = categories.find(item => item.id === tab) || categories[0];
+  const lastDone = done[done.length - 1];
   const sceneButton = (kind, id, name, fullName = name) => (
-    <button key={id} type="button" className={`mhs-${kind}${changed(id) ? ' is-own' : ''}`} data-bgm-scene={id} aria-label={`${fullName}の曲を選ぶ。いまは${bgmTrackName(arrangement[id])}`} onClick={() => open(id, fullName)}>
+    <button key={id} type="button" className={`mhs-${kind}${changed(id) ? ' is-own' : ''}${id === lastDone ? ' is-last' : ''}`} data-bgm-scene={id} data-bgm-done={id === lastDone ? 'last' : done.includes(id) ? 'yes' : undefined} aria-label={`${fullName}の曲を選ぶ。いまは${bgmTrackName(arrangement[id])}`} onClick={() => open(id, fullName)}>
       {kind === 'place' && (id === 'title' && titleArtUrl ? <ShrunkArt src={titleArtUrl} maxHeight={420} className="mhs-place-bg is-title"/> : <BgmPlacePic className="mhs-place-bg" src={BGM_DISC_ART[BGM_SCENE_ART[id]] || BGM_DISC_ART.plaza}/>)}
       <BgmArt trackId={arrangement[id]}/>
       <span className="mhs-words"><b>{name}</b><small><BgmName id={arrangement[id]}/></small></span>
+      {done.includes(id) ? <em className="mhs-done">変更</em> : null}
     </button>
   );
   return (
@@ -238,7 +323,7 @@ function BgmArrangeStone({ categories, battleModes, toggles, arrangement, onChan
         <ScreenHead title="BGMアレンジ" onBack={onClose} backLabel={backLabel}/>
         <div className="mhs-board">
           <ScreenTabs items={categories.map(item => ({ id: item.id, label: item.label }))} value={category.id} onChange={(id) => { setTab(id); place.current = 0; if (scroller.current) scroller.current.scrollTop = 0; }}/>
-          <div className="mhs-scroll" ref={scroller}>
+          <div className="mhs-scroll is-scenes" ref={scroller}>
             {category.id === 'battle' ? battleModes.map(mode => (
               <section key={mode.id} className="mhs-mode" data-bgm-mode={mode.id}>
                 <h3>{mode.label}</h3>
@@ -255,7 +340,7 @@ function BgmArrangeStone({ categories, battleModes, toggles, arrangement, onChan
         </div>
       </div>
       {askReset && <ModalSheet title="全てデフォルトの曲へ" size="narrow" zIndex={MODAL_Z.confirm} onClose={() => setAskReset(false)}
-        footer={<><ModalSheetButton back onClick={() => setAskReset(false)}>キャンセル</ModalSheetButton><ModalSheetButton kind="danger" data-bgm-reset-ok onClick={() => { onReset(); setAskReset(false); }}>戻す</ModalSheetButton></>}>
+        footer={<><ModalSheetButton back onClick={() => setAskReset(false)}>キャンセル</ModalSheetButton><ModalSheetButton kind="danger" data-bgm-reset-ok onClick={() => { onReset(); setDone([]); setAskReset(false); }}>戻す</ModalSheetButton></>}>
         <p className="text-[13px] font-bold leading-relaxed" style={JA_LABEL_STYLE}>{jaWrap('自分で選んだ曲も含めて、どの場面もデフォルトの曲に戻ります。')}</p>
       </ModalSheet>}
     </StoneFullScreen>
@@ -450,6 +535,7 @@ const BATTLE_SETTING_GROUPS = Object.freeze([
 function BattleSettingsStone({ onBack, screenStyle, onScreenStyle, cardLook, onCardLook, fxSettings, onFx, autoLoad }) {
   const [tab, setTab] = useState('look');
   const [openHelp, setOpenHelp] = useState('');
+  const [numStyle, setNumStyle] = useState(() => BATTLE_NUM_STYLE.value);
   const settings = normalizeBattleFxSettings(fxSettings);
   const taken = BATTLE_SETTING_GROUPS.flatMap(group => group.keys || []);
   const group = BATTLE_SETTING_GROUPS.find(item => item.id === tab) || BATTLE_SETTING_GROUPS[0];
@@ -477,6 +563,7 @@ function BattleSettingsStone({ onBack, screenStyle, onScreenStyle, cardLook, onC
       <div key={group.id} data-battle-settings className={`${SCREEN_LIST_CLASS} mhs-choices w-full max-w-md mx-auto pb-4`}>
         {group.id === 'look' && row({ key: 'screen', title: 'タクティクスバトル画面', desc: 'タクティクスバトルの表示を選びます。通常のクラシックバトルには影響しません。戦闘ルールは旧／新で共通です。', options: BATTLE_SCREEN_STYLE_LABELS, value: screenStyle, onChange: onScreenStyle, attrs: { 'data-battle-screen-setting': '' }, optionAttr: 'data-battle-screen-style' })}
         {group.id === 'look' && row({ key: 'card', title: '行動カードの見た目', desc: 'タクティクスバトル(新)の手札のカードの見た目を選びます。カードの効果や大きさ・操作は同じです。', options: BATTLE_CARD_LOOKS, value: cardLook, onChange: onCardLook, attrs: { 'data-battle-card-look-setting': '' }, optionAttr: 'data-battle-card-look' })}
+        {group.id === 'look' && row({ key: 'num', title: 'ダメージの表示', desc: BATTLE_NUM_STYLE_DESC, options: BATTLE_NUM_STYLES, value: numStyle, onChange: id => setNumStyle(BATTLE_NUM_STYLE.set(id)), attrs: { 'data-battle-num-setting': '' }, optionAttr: 'data-battle-num-style' })}
         {items.map(item => row({ key: item.key, title: item.title, desc: item.desc, options: item.options, value: settings[item.key], onChange: id => onFx(item.key, id), attrs: { 'data-battle-fx-setting': item.key }, optionAttr: 'data-battle-fx-option',
           extra: item.key === 'load' && autoLoad && autoLoad !== settings.load ? <p data-battle-fx-auto-note>かくつきが続いたので、いまは「{(item.options.find(option => option.id === autoLoad) || {}).label}」で表示しています。アプリを開き直すか、ここで選び直すと元に戻ります。</p> : null }))}
       </div>

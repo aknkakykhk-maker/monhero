@@ -26,6 +26,6 @@
 
 ## 形式(2026-11-29 r1126-119 追記1・社長の選択「A 画質90の WebP」)
 
-- 顔アイコンを除く助手の絵(全身・胸像の置き場・立ち絵)は **WebP 画質90**(透け方は可逆 `alpha_quality=100`)。顔アイコンは PNG のまま
+- 顔アイコンを除く助手の絵(全身・胸像の置き場・立ち絵)は **WebP 画質90**(透け方は可逆 `alpha_quality=100`)。顔アイコンは**劣化なしの WebP**(2026-12-26)。道具で PNG を書いたあと `node tools/image/png-to-webp.js images/assistant --write` で替える(画素は1つも変わらない)
 - 道具は `tools/assistant/art_webp.py` の `save()` で書く(決まりはゲームの `assistantArtFile` と同じ)。データには今までの名前(`.PNG`/`.png`)を書けば、配信の名前はゲームが読み替える
 - PNG で入ってしまった絵は `python3 tools/assistant/art-webp-convert.py --write`(縮小・ぼかし・縁の掃除なし)。比べ絵は `tools/assistant/art-webp-compare.py`

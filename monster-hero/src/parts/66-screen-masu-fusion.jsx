@@ -237,6 +237,16 @@ function MasuFusionScreen({
         // 上限で切り捨てられる絆経験値。あるときは事前に知らせる
         const wastedXp = Math.max(0, (beforeXp + subXp) - afterXp);
         const mainPointsNow = main.distAptPoints || 0;
+        // 通常合体と「限界突破して合体」では、届くLv・入る経験値・使うダイヤが違う。2つを混ぜずに並べて見せる(2026-12-26)
+        const breakLostXp = breakthroughPlan.wastedXp;
+        const fusionRoutes = [
+          { key:'normal', name:['通常合体'], level:afterLvl.level, gain:Math.max(0,afterXp-beforeXp), lost:wastedXp, psyche:0, diamond:normalTotalDiamondCost, left:normalDiamondAfter },
+          ...(breakthroughPlan.count>0?[{ key:'break', name:['限界突破','して合体'], level:Math.min(breakthroughPlan.plannedLevel,breakthroughPlan.levelCap), gain:Math.max(0,subXp-breakLostXp), lost:breakLostXp, psyche:breakthroughPlan.psycheCost, diamond:totalDiamondCost, left:diamondAfter }]:[]),
+        ];
+        // 9桁(1億)からは縮める。320 幅で2列に並べても、となりの数字とくっつかないように
+        const routeRow = (label, pick, cls) => <><span className="text-slate-400">{label}</span>{fusionRoutes.map(r=><span key={r.key} data-fusion-route={r.key} className={`text-right font-black tabular-nums ${cls(r)}`}>{pick(r)}</span>)}</>;
+        // 上限を超えても、上限の次のLvに届かなければ限界突破は選べない。あといくつ要るかを出す
+        const breakMissingXp = wastedXp>0 && breakthroughPlan.count===0 && mainCap<MAX_MASU_LEVEL_CAP ? Math.max(1, totalBondXpForLevel(mainCap+1)-(beforeXp+subXp)) : 0;
         return (
           <div data-mh-screen className={SCREEN_SHELL_CLASS}>
             <ScreenHead title="合体の確認" accent="text-violet-400" backLabel="副を選ぶへ戻る"
@@ -276,8 +286,19 @@ function MasuFusionScreen({
                 {fusionInheritSoulRank&&soulInheritancePreview.heroProofShortage>0&&<div className="mt-1.5 text-[11px] font-black text-red-300">勇者の証 あと {soulInheritancePreview.heroProofShortage}</div>}
                 {fusionInheritSoulRank&&soulInheritancePreview.diamondShortage>0&&<div className="mt-1.5 text-[11px] font-black text-red-300">魂格継承分だけでダイヤ あと {soulInheritancePreview.diamondShortage.toLocaleString()}</div>}
               </button>}
+              {/* 選べる合体の中身を、いちばん先に見える所へ並べる。技の引き継ぎや魂格の継承を選ぶと、ここの数も変わる */}
+              <div data-fusion-routes={fusionRoutes.length} className={`${TEMPLE_CARD_CLASS} mb-2 grid items-center gap-x-2 gap-y-1.5 rounded-2xl border p-3 text-[11px] font-bold ${fusionRoutes.length>1?'grid-cols-[auto_minmax(0,1fr)_minmax(0,1fr)]':'grid-cols-[auto_minmax(0,1fr)]'}`}>
+                {fusionRoutes.length>1&&<><span/>{fusionRoutes.map(r=><span key={r.key} className="text-right text-[11px] font-black leading-tight text-slate-100">{r.name.map(part=><span key={part} className="inline-block whitespace-nowrap">{part}</span>)}</span>)}</>}
+                {routeRow('到達Lv', r=>`Lv.${r.level}`, ()=>'text-[13px] text-pink-300')}
+                {routeRow('入る経験値', r=>`+${compactCount(r.gain)}`, ()=>'text-emerald-300')}
+                {routeRow('失う経験値', r=>compactCount(r.lost), r=>r.lost>0?'text-amber-300':'text-slate-300')}
+                {fusionRoutes.length>1&&routeRow('プシュケー', r=>r.psyche>0?`${r.psyche.toLocaleString()}個`:'なし', r=>r.psyche>breakthroughPlan.psycheHave?'text-red-300':'text-fuchsia-300')}
+                {routeRow('使うダイヤ', r=>compactCount(r.diamond), r=>r.left<0?'text-red-300':'text-amber-300')}
+                <span className="text-slate-400">合体後ダイヤ残高</span>{fusionRoutes.map(r=><span key={r.key} className={`text-right font-black tabular-nums ${r.left<0?'text-red-300':'text-emerald-300'}`}>{r.left<0?`あと${compactCount(-r.left)}必要`:compactCount(r.left)}</span>)}
+                {breakMissingXp>0&&<span data-fusion-break-missing className="col-span-full mt-1 rounded-lg bg-amber-950/40 px-2 py-1.5 leading-relaxed text-amber-200" style={JA_WRAP_STYLE}>{jaWrap(`「限界突破して合体」は、上限の次の Lv.${mainCap+1} に届くと選べます（あと ${breakMissingXp.toLocaleString()} XP）`)}</span>}
+              </div>
               <div className={`${TEMPLE_CARD_CLASS} mb-2 rounded-2xl border p-3`}>
-                <div className="text-[13px] font-black text-slate-100 mb-2">合体後の「{main.name}」</div>
+                <div className="text-[13px] font-black text-slate-100 mb-2">{breakthroughPlan.count>0?'通常合体':'合体'}後の「{main.name}」</div>
                 <div className="grid grid-cols-3 items-center gap-1 mb-2">
                   <div className="text-center">
                     <div className="text-[10px] text-slate-400 font-bold">いま</div>
@@ -304,7 +325,7 @@ function MasuFusionScreen({
                 </div>}
               </div>
               {breakthroughPlan.count>0&&<div className={`${TEMPLE_CARD_CLASS} mb-2 rounded-2xl border p-3 space-y-1`}>
-                <div className="flex justify-between text-[12px] font-black text-violet-200"><span>合体後予定</span><span>Lv.{breakthroughPlan.plannedLevel}</span></div>
+                <div className="flex justify-between text-[12px] font-black text-violet-200"><span>限界突破して合体すると</span><span>Lv.{Math.min(breakthroughPlan.plannedLevel,breakthroughPlan.levelCap)}（上限 Lv.{breakthroughPlan.levelCap}）</span></div>
                 <div className="flex justify-between text-[11px] font-bold"><span className="text-slate-400">現在のLv上限</span><span>Lv.{mainCap}</span></div>
                 <div className="flex justify-between text-[12px] font-black"><span className="text-slate-300">必要な限界突破</span><span className="text-violet-300">×{breakthroughPlan.count}</span></div>
                 <div className={`flex justify-between text-[11px] font-bold ${breakthroughPlan.psycheShortage?'text-red-300':'text-fuchsia-300'}`}><span>虹のプシュケー</span><span>{breakthroughPlan.psycheHave.toLocaleString()} / {breakthroughPlan.psycheCost.toLocaleString()}{breakthroughPlan.psycheShortage?`（あと${breakthroughPlan.psycheShortage.toLocaleString()}個）`:''}</span></div>
@@ -317,12 +338,9 @@ function MasuFusionScreen({
               <div className={`${SCREEN_PANEL_CLASS} ${TEMPLE_CARD_CLASS} mb-2 space-y-1.5`}>
                 <div className="flex justify-between text-[11px] font-bold"><span className="text-slate-400">副の数</span><span className="text-violet-300 font-black">{selectedSubs.length}体</span></div>
                 <div className="flex justify-between text-[11px] font-bold"><span className="text-slate-400">合計獲得予定XP</span><span className="text-pink-300 font-black">{subXp.toLocaleString()} XP</span></div>
-                <div className="flex justify-between text-[11px] font-bold"><span className="text-slate-400">実際に入るXP</span><span className="text-emerald-300 font-black">{Math.max(0,afterXp-beforeXp).toLocaleString()} XP</span></div>
-                <div className="flex justify-between text-[11px] font-bold"><span className="text-slate-400">失われるXP</span><span className={wastedXp>0?"text-amber-300 font-black":"text-slate-300 font-black"}>{wastedXp.toLocaleString()} XP</span></div>
-                <div className="flex justify-between text-[11px] font-bold"><span className="text-slate-400">合体後予定Lv</span><span className="text-pink-300 font-black">Lv.{afterLvl.level}</span></div>
                 <div className="flex justify-between text-[11px] font-bold"><span className="text-slate-400">転生育成ボーナス</span><span className="text-amber-300 font-black">{reincarnateTransfer.count}回分 / +{reincarnateTransfer.points}P</span></div>
                 {reincarnateTransfer.count>0&&<div className="text-[10px] leading-relaxed text-slate-400">{selectedSubs.length===1?`副自身 ${normalizeMasuProgression(sub).reincarnateCount}回＋継承済み ${inheritedReincarnateCountOf(sub)}回分を全量継承します`:`選択した副${selectedSubs.length}体の転生由来分を全て累積します`}</div>}
-                <div className="pt-2 border-t border-white/10 text-[11px] font-black text-violet-200 tracking-wider">ダイヤ消費</div>
+                <div className="pt-2 border-t border-white/10 text-[11px] font-black text-violet-200 tracking-wider">ダイヤの内訳</div>
                 <div className="flex justify-between text-[11px] font-bold"><span className="text-slate-400">所持ダイヤ</span><span className="text-white font-black">{Math.max(0, Math.floor(Number(gold)||0)).toLocaleString()}</span></div>
                 {fusionInheritSoulRank&&soulInheritancePreview.eligible&&<>
                   <div className="flex justify-between text-[11px] font-bold"><span className="text-slate-400">魂格継承ダイヤ</span><span className="text-sky-300 font-black">{soulDiamondCost.toLocaleString()}</span></div>
@@ -331,10 +349,7 @@ function MasuFusionScreen({
                 <div className="flex justify-between text-[11px] font-bold"><span className="text-slate-400">継承する固有技数</span><span className="text-amber-300 font-black">{inheritancePlan.inheritCount}個</span></div>
                 <div className="flex justify-between gap-2 text-[11px] font-bold"><span className="text-slate-400 shrink-0">継承対象</span><span className="text-amber-200 font-black text-right">{inheritancePlan.inheritedEntries.length?inheritancePlan.inheritedEntries.map(entry=>`${entry.sub.name}「${entry.chosen?.unique?.name||entry.subBase.unique.name}」`).join('、'):'なし'}</span></div>
                 <div className="flex justify-between text-[11px] font-bold"><span className="text-slate-400">固有技継承ダイヤ合計</span><span className="text-amber-300 font-black">{inheritCost.toLocaleString()}</span></div>
-                <div className="flex justify-between text-[11px] font-bold"><span className="text-slate-400">限界突破 ×{breakthroughPlan.count}</span><span className="text-amber-300 font-black">{breakthroughDiamondCost.toLocaleString()}</span></div>
-                <div className="border-t border-white/15 pt-2 flex justify-between text-[13px] font-black"><span className="text-slate-200">合計消費</span><span className={diamondShortage?'text-red-300':'text-amber-300'}>{totalDiamondCost.toLocaleString()}</span></div>
-                <div className="flex justify-between text-[13px] font-black"><span className="text-slate-200">合体後ダイヤ残高</span><span className={diamondShortage?'text-red-300':'text-emerald-300'}>{Math.max(0, diamondAfter).toLocaleString()}</span></div>
-                {diamondShortage>0&&<div className="text-[11px] text-red-300 font-black text-right">あと{diamondShortage.toLocaleString()}ダイヤ必要</div>}
+                {breakthroughPlan.count>0&&<div className="flex justify-between text-[11px] font-bold"><span className="text-slate-400">限界突破 ×{breakthroughPlan.count}</span><span className="text-amber-300 font-black">{breakthroughDiamondCost.toLocaleString()}</span></div>}
               </div>
               <div className="space-y-2 mb-2">
                 {/* 副1体ごとに、引き継ぐ技を1つ選ぶ(副の自前の技+副が前に引き継いだ技・いちばん上は「引き継がない」)。
@@ -390,7 +405,7 @@ function MasuFusionScreen({
               const result = await executeMasuFusion(true);
               if (!result) return;
               setFusionResultData(result); setFusionStep('anim'); if (!homeRefreshOn()) Audio_.se.fusion();
-            }} disabled={!!diamondShortage||!!soulProofShortage||!breakthroughPlan.canAfford||fusionProcessingRef.current} className="mhg-plate wide w-full min-h-[52px] py-2 leading-tight"><span>限界突破 ×{breakthroughPlan.count} して合体<span className="mt-1 block text-[10px] font-bold opacity-80">{totalDiamondCost.toLocaleString()}ダイヤ消費 → 残り{Math.max(0, diamondAfter).toLocaleString()}</span></span></button>}
+            }} disabled={!!diamondShortage||!!soulProofShortage||!breakthroughPlan.canAfford||fusionProcessingRef.current} className="mhg-plate wide w-full min-h-[52px] py-2 leading-tight"><span>限界突破 ×{breakthroughPlan.count} して合体<span className="mt-1 block text-[10px] font-bold opacity-80">Lv.{fusionRoutes[1].level} ・ {totalDiamondCost.toLocaleString()}ダイヤ消費 → 残り{Math.max(0, diamondAfter).toLocaleString()}</span></span></button>}
             <button onClick={async()=>{
               if (!canAfford) return;
               const result = await executeMasuFusion(false);
@@ -398,7 +413,7 @@ function MasuFusionScreen({
               setFusionResultData(result);
               setFusionStep('anim');
               if (!homeRefreshOn()) Audio_.se.fusion(); // 新しい演出は、自分で音を重ねる(43-rite-fx.jsx の RITE_SOUNDS)
-            }} disabled={!canAfford||fusionProcessingRef.current} className={`mhg-plate wide${breakthroughPlan.count>0?' thin':''} w-full min-h-[52px] py-2 leading-tight`}><span>{breakthroughPlan.count>0?'通常合体':'合体する'}<span className="mt-1 block text-[10px] font-bold opacity-80">{normalTotalDiamondCost.toLocaleString()}ダイヤ消費{fusionInheritSoulRank&&soulHeroProofCost>0?` + 証${soulHeroProofCost}`:''} → 残り{Math.max(0, normalDiamondAfter).toLocaleString()}</span></span></button>
+            }} disabled={!canAfford||fusionProcessingRef.current} className={`mhg-plate wide${breakthroughPlan.count>0?' thin':''} w-full min-h-[52px] py-2 leading-tight`}><span>{breakthroughPlan.count>0?'通常合体':'合体する'}<span className="mt-1 block text-[10px] font-bold opacity-80">Lv.{afterLvl.level} ・ {normalTotalDiamondCost.toLocaleString()}ダイヤ消費{fusionInheritSoulRank&&soulHeroProofCost>0?` + 証${soulHeroProofCost}`:''} → 残り{Math.max(0, normalDiamondAfter).toLocaleString()}</span></span></button>
             </div>
           </div>
         );
