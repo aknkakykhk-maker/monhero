@@ -1463,7 +1463,7 @@ const xmasNovelFaceOf = (id) => {
   if (!c) return '';
   if (c.kind === 'assistant') {
     const dir = typeof STORY_OUTFIT_DIRS !== 'undefined' && STORY_OUTFIT_DIRS && STORY_OUTFIT_DIRS.santa ? STORY_OUTFIT_DIRS.santa : '';
-    return dir ? `${dir}/face/${id}_normal.PNG` : '';
+    return dir ? (typeof assistantArtFile === 'function' ? assistantArtFile(`${dir}/face/${id}_normal.PNG`) : `${dir}/face/${id}_normal.PNG`) : '';
   }
   return c.face || '';
 };
