@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="ja">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>助手ライフ　画面案</title>
+<style>
+*{box-sizing:border-box}
+:root{--gold:#f7ce87;--cream:#fff7e5;--rose:#ffa7bf;--cocoa:#291726;--stone:url(../../../../monster-hero/images/home-refresh/ui/stone.webp);font:700 14px/1.45 "Noto Sans CJK JP",sans-serif;color:var(--cream)}
+body{margin:0;display:grid;grid-template-rows:52px 1fr 60px;height:100svh;background:#271625;overflow:hidden}
+header,footer,.plate,.wood,.title{background-image:var(--stone);background-size:100% 100%;background-blend-mode:luminosity}
+header,footer{position:relative;display:grid;align-items:center;padding:0 10px;background-color:#532938;border-color:var(--gold);z-index:1}
+header{grid-template-columns:1fr auto 1fr;border-bottom:2px solid var(--gold);box-shadow:0 3px 8px #28162066}
+header>span{text-align:right;font-size:12px}
+header strong{font-size:18px;letter-spacing:.07em;text-shadow:0 2px 2px #210b1d}
+header .plate{width:80px;min-height:42px}
+footer{grid-template-columns:repeat(5,1fr);padding:4px 6px 6px;gap:4px;border-top:2px solid var(--gold);background-color:#301925}
+footer .plate{padding:0;min-height:45px;font-size:13px}
+.plate{position:relative;display:flex;align-items:center;justify-content:center;gap:6px;text-align:center;font-size:14px;font-weight:900;min-height:46px;background-color:#673d50;box-shadow:0 2px 0 #140916,inset 0 1px 2px #fff6, inset 0 -3px 2px #250a2259;border:1px solid #d9aa80;outline:1px solid #210d23;border-radius:10px;text-shadow:0 1px 2px #201126;padding:0 8px}
+.plate.on,.main{background-color:#ef8ca5;border:2px solid #ffde91;color:#411528;text-shadow:0 1px 1px #ffd9d498}
+.main{font-size:18px;height:54px;box-shadow:0 4px 0 #88482d,inset 0 2px 2px #ffe5d890,inset 0 -5px 3px #85113d44}
+.plate img{width:34px;height:34px;object-fit:contain}
+.plate small{color:inherit}
+small{font-size:12px;color:#edcbae;display:block;font-weight:700}
+b,strong{font-weight:900}em{font-style:normal;color:var(--gold)}
+main{min-height:0;display:grid;grid-template-rows:minmax(0,1fr) auto}
+.scene{position:relative;overflow:hidden;isolation:isolate;background-size:cover;background-position:center;background-color:#48283f}
+.scene:after{content:"";position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 0 25px #230f183b}
+.stage{position:absolute;inset:0;overflow:hidden}
+.cast{position:absolute;bottom:4%;height:72%;width:48%;object-fit:contain;object-position:center bottom;transform:translateX(-50%)}
+.shade{position:absolute;width:26%;bottom:1.5%;height:6%;background:radial-gradient(ellipse,#40202f87,transparent 71%);transform:translateX(-50%)}
+.title{position:absolute;top:14px;left:50%;transform:translateX(-50%);text-align:center;background-color:#35192bee;box-shadow:0 2px 5px #17081388;border:2px solid #eac37f;outline:1px solid #522428;padding:6px 24px 7px;white-space:nowrap;font-size:17px;border-radius:20% 20% 20% 20%/50%;line-height:1.4}
+.title:before,.title:after{content:"";width:6px;height:6px;transform:rotate(45deg);position:absolute;left:11px;top:44%;background:var(--gold)}
+.title:after{left:auto;right:11px}
+.title small{color:#ffdea0}
+.panel{background-color:#482432;padding:14px 12px 16px;display:flex;flex-direction:column;gap:12px;border-top:3px double var(--gold);box-shadow:0 -4px 10px #260d1866;z-index:1;justify-content:center}
+.panel>*{flex-shrink:0}
+.bar{height:8px;border-radius:5px;background:#130d1a;overflow:hidden;margin-top:7px}
+.bar i{background:#f78ca8;display:block;height:100%;border-radius:6px}
+.rail{display:flex;align-items:center;gap:8px}
+.rail>.plate{flex:1}
+.row{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.entry{background:#251321e8;padding:10px 12px;border:1px solid #925860;border-radius:10px}
+.entry strong{font-size:16px}
+.entry hr,.list hr{border:none;border-top:1px solid #905365;margin:8px 0}
+.disc{flex:none;border-radius:50%;border:2px solid #f7c47b;background:#5f3342;outline:2px solid #46212a;object-fit:cover;width:44px;height:44px}
+.faces{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.faces>div{display:flex;flex-direction:column;gap:4px;align-items:center;font-size:12px}
+.faces .disc{width:48px;height:48px}
+.shelf{display:flex;flex-wrap:nowrap;gap:8px;overflow:hidden;align-items:center;padding:4px}
+.shelf img{width:54px;height:54px;object-fit:contain}
+strong.big{font-size:20px}
+.pair{display:flex;align-items:center;gap:6px}
+.pair img:nth-child(2){margin-left:-12px}
+.hold{flex:1}
+.note{position:relative;color:#592f30;background:#fff1ce;box-shadow:0 3px 0 #c69562,0 5px 0 #522128;border:5px double #c59154;border-radius:6px;padding:15px 14px}
+.note small{color:#834b44}
+.letter{position:absolute;top:18%;left:9%;width:82%;transform:rotate(-4deg);min-height:140px;display:flex;gap:10px;flex-direction:column;justify-content:center}
+.letter img{position:absolute;width:32%;right:-5%;bottom:-28%;transform:rotate(13deg)}
+.pin{position:absolute;transform:translate(-50%,-50%);display:flex;align-items:center;gap:5px;padding:5px;border-radius:9px;color:white;background:#301d2df5;border:2px solid #d9ac73;box-shadow:0 3px 4px #29122e80;font-size:13px}
+.pin .disc{width:34px;height:34px}
+.pin:after{content:"";border:7px solid transparent;border-top-color:#ffd481;position:absolute;top:100%;left:42%}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.frame{border:5px solid #fff1d8;border-bottom-width:22px;box-shadow:0 3px 6px #10051fa6;position:relative;color:#4c2431;background:#fff1d8}
+.frame .art{position:relative;overflow:hidden;background-size:cover;background-position:center;aspect-ratio:4/3}
+.frame .caption{position:absolute;top:100%;width:100%;font-size:12px;text-align:center;line-height:22px}
+.frame .cast{height:88%;bottom:6%}
+.photo{position:absolute;left:6%;right:6%;top:50%;transform:translateY(-50%) rotate(-3deg)}
+.tape{position:absolute;top:-10px;background:#ffd88acf;left:32%;width:36%;height:19px;transform:rotate(3deg)}
+.snapshots{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.turn{display:flex;align-items:center;gap:10px;margin:4px 0}
+.turn>div{flex:1}
+.tag{font-size:13px;display:inline-block;padding:2px 6px;border-radius:4px;color:#421c21;background:var(--gold)}
+.leftbar{position:absolute;left:12px;right:12px;bottom:12px}
+.time{padding:6px 9px;border:1px solid #c39160;background:#37182d;color:var(--gold);border-radius:6px;font-variant-numeric:tabular-nums}
+.ribbon{display:flex;align-items:center;gap:8px;text-align:center;color:var(--gold);font-size:13px}
+.ribbon:before,.ribbon:after{content:"";height:1px;background:#c18c67;flex:1}
+@media(orientation:landscape){
+body{grid-template-rows:48px 1fr 52px}
+main{grid-template-rows:100%;grid-template-columns:54% 46%}
+.panel{border:0;border-left:3px double var(--gold);gap:9px;padding:8px 12px;box-shadow:-4px 0 8px #13081455}
+.title{top:9px;padding:4px 24px;font-size:16px}
+.cast{height:71%}
+.main{height:50px}
+.entry{padding:7px 10px}
+footer{padding:2px 6px 4px}
+.letter{width:68%;left:16%}
+.photo{left:17%;right:17%}
+.faces{grid-template-columns:repeat(4,1fr)}
+.faces .disc{width:44px;height:44px}
+.shelf img{width:44px;height:44px}
+.extra{display:none}
+}
+@media(max-width:340px){
+body{grid-template-rows:48px 1fr 52px}
+footer .plate{font-size:12px;min-height:42px}
+.panel{gap:8px;padding:10px}
+.entry{padding:7px 8px}
+.extra{display:none}
+.main{height:48px;font-size:16px}
+.plate{padding:0 4px}
+.plate img{width:28px;height:28px}
+.title{top:8px;font-size:15px;padding:4px 20px}
+.cast{height:64%}
+}
+@media(min-width:900px) and (orientation:portrait){
+.panel{padding:24px 14%;gap:18px}
+.title{top:24px;font-size:21px}
+footer{padding-left:12%;padding-right:12%}
+header{padding:0 12%}
+}
+</style>
+<header></header><main><div class="scene"></div><div class="panel wood"></div></main><footer></footer>
+<script>
+const root='../../../../monster-hero/';
+const img=(url,cls='',style='')=>'<img alt="" class="'+cls+'" style="'+style+'" src="'+root+'images/'+url+'">';
+const scene=n=>'life-album/'+String(n).padStart(2,'0')+'.webp';
+const item=k=>img('home-refresh/items/'+k+'.webp');
+const bg=k=>"url('"+root+"images/"+k+"')";
+const area=(h,n)=>'<div class="title">'+h+(n?'<small>'+n+'</small>':'')+'</div>';
+const names={mua:'みゅあ',kiki:'きき',atsu:'あつ',kyuko:'きゅうこ',sorashido:'ソラシド',momosuke:'ももすけ',dra:'ドラ',erubin:'えるびん'};
+const face=id=>img('assistant/face/'+(id==='mua'?'myua':id)+'_happy.PNG','disc');
+const who=(id,x,ex='happy',extra='')=>'<div class="shade" style="left:'+x+'%"></div>'+img('assistant/fullbody/'+id+'__'+ex+'.webp','cast','left:'+x+'%;'+extra);
+const pair=(a='mua',b='kiki')=>who(a,31)+who(b,69,'wink');
+const bar=n=>'<div class="bar"><i style="width:'+n+'%"></i></div>';
+const big=(s,h='')=>'<div class="plate main">'+s+(h?'<small>'+h+'</small>':'')+'</div>';
+const slot=(s,k='')=>'<div class="plate">'+(k?item(k):'')+s+'</div>';
+const rail=(...s)=>'<div class="rail">'+s.join('')+'</div>';
+const entry=s=>'<div class="entry">'+s+'</div>';
+const label=(s,v)=>'<div class="row"><strong>'+s+'</strong><em>'+v+'</em></div>';
+const ribbon=s=>'<div class="ribbon">'+s+'</div>';
+const small=s=>'<small>'+s+'</small>';
+const badge=s=>'<span class="tag">'+s+'</span>';
+const photo=(n,s,a='mua',b='kiki')=>'<div class="frame"><div class="art" style="background-image:'+bg(scene(n))+'">'+pair(a,b)+'</div><div class="caption">'+s+'</div></div>';
+const pin=(x,y,s,id)=>'<div class="pin" style="left:'+x+'%;top:'+y+'%">'+(id?face(id):'')+s+'</div>';
+const places=['家','町','友情','フレンド','マスモン'];
+const tab=(s,i,k)=>'<div class="plate '+(i===k?'on':'')+'">'+s+'</div>';
+const band=(t,name,k)=>'<div class="turn"><span class="time">'+t+'</span>'+face(k)+'<div>'+name+'</div></div>';
+const door=(id,t,u)=>'<div class="turn">'+face(id)+'<div>'+t+small(u)+'</div></div>';
+const pics='<div class="snapshots">'+photo(1,'町の広場')+photo(2,'朝の市場')+photo(8,'湯けむり')+'</div>';
+const faces='<div class="faces">'+Object.entries(names).map(([id,name])=>'<div>'+face(id)+name+'</div>').join('')+'</div>';
+const woods='home-refresh/ui/stone.webp';
+const pages={
+ first:['家',0,scene(9),pair()+area('みゅあときき','おやつ屋さん'),
+    entry(label('はじめての掛け合い','友情＋')+small('2人の友情 Lv1　・　最初の写真まであと1種類'))+
+    big('2人を見る')+rail(slot('みんなの部屋'),slot('遊び方'))],
+ result:['家',0,scene(9),'<div class="photo">'+photo(9,'おやつの台所　　みゅあときき')+'<i class="tape"></i></div>',
+    entry(label('新しい写真　おやつの台所','2 / 12')+small('見た掛け合い　2種類'))+big('写真を開く')+rail(slot('2人に贈る','peer_gift'),slot('家へ'))],
+
+ home:['家',0,scene(9),pair()+area('みゅあときき','おやつ屋さん'),
+    big('2人を見る','友情＋')+rail(slot('贈る','peer_gift'),slot('話す'),slot('誘う'))+
+    '<div class="rail"><div class="hold">'+entry(label('次の写真','あと1種類')+small('おやつの台所')+bar(50))+'</div><div>'+slot('手紙 3通','solo_letter')+'</div></div>'+
+    '<div class="extra">'+ribbon('みんなの部屋')+'<div style="height:8px"></div>'+faces+'</div><div class="compact">'+slot('みんなの部屋')+'</div>'],
+ room:['みゅあの部屋',0,'life-room/mua-tate-day.webp',who('mua',51,'happy','width:80%;height:71%')+area('みゅあ','部屋でひと休み'),
+    entry(label('仲良し度　Lv1','あと40で Lv2')+bar(33))+big('みゅあと話す','仲良し度＋')+
+    rail(slot('贈る','peer_gift'),slot('誘う'),slot('模様替え'))+rail(slot('チェキ　5枚','peer_cheki'),slot('育成ノート'))+
+    '<div class="extra">'+entry(label('好きな贈り物','詳しく')+small('分かった好み　2 / 14'))+'</div>'],
+ town:['町',1,'../data/images/home-background-xmas.jpg',
+    pin(26,28,'おやつ屋さん','kiki')+pin(73,38,'中庭','kyuko')+pin(42,59,'図書室','atsu')+pin(71,80,'神殿','dra'),
+    entry(door('kyuko','きゅうこ　中庭','マスモン全員のストレス −5'))+big('中庭を見る','今の様子')+
+    rail(slot('次の行き先'),slot('今日の予定表'))+
+    '<div class="extra">'+entry(door('atsu','あつ　図書室','マスモン1体の技の熟練 ＋1')+'<hr>'+door('mua','みゅあ　おやつ屋さん','ききと一緒'))+'</div>'],
+ friend:['友情',2,scene(11),pair()+area('みゅあときき','次の友情Lvが近い2人'),
+    entry(label('友情 Lv5','あと15で Lv6')+bar(94))+
+    '<div class="row"><b>16:00 から一緒に過ごしやすい</b><em>無料</em></div>'+big('引き合わせる')+
+    rail(slot('2人に贈る','peer_gift'),slot('写真　6枚','peer_cheki'))+
+    '<div class="extra">'+entry(label('ほかの2人','関係図')+'<hr>'+rail(face('mua'),face('atsu'),'<span class="hold">みゅあとあつ</span>','あと40'))+'</div>'],
+ gift:['2人に贈る',2,scene(2),pair()+area('みゅあときき','今日あと3回'),
+    '<div class="shelf">'+['gift','token','cake','onigiri','tea','earphone','puzzle','sleeve','cheki','flower'].map((s,i)=>'<span style="'+(i?'':'outline:2px solid #ffcf79;border-radius:6px;background:#92623a')+'">'+item('peer_'+s)+'</span>').join('')+'</div>'+
+    entry(label('おやつバスケット','持ち 2個')+'<hr>'+label('みゅあ　好み ？','仲良し度 約＋30')+label('きき　　好み ？','仲良し度 約＋30')+'<hr>'+label('友情 約＋15','次のLvまで 15')+small('好みで変化 ・ 同じ道具は1日1回'))+
+    big('この2人に贈る','1個')+'<div class="extra">'+small('回数の回復　朝4時')+'</div>'],
+ mail:['フレンド',3,scene(20),'<div class="note letter">'+small('届く見本　　共通の言葉')+'<strong class="big">ありがとう</strong><div style="border-top:1px dashed #b58356"></div>'+small('あおいさんへ')+item('solo_letter')+'</div>',
+    rail(slot('一言'),slot('自由文'),slot('履歴'))+
+    entry(label('宛先　10人','全て外す')+'<hr>'+rail(badge('✓'),'あおいさん','<span class="hold"></span>',slot('変更'))+
+    '<div class="extra"><hr>'+rail(badge('✓'),'ゆうとさん','<span class="hold"></span>',slot('変更'))+'</div>')+
+    big('10人に送る','ビートP ＋500')+rail(slot('届いた手紙　3通'),slot('家を訪ねる'))],
+ album:['思い出アルバム',2,woods,'<div class="photo">'+photo(8,'湯けむり　　みゅあときき')+'<i class="tape"></i></div>',
+    pics+entry(label('次の写真　おやつの台所','あと1種類')+bar(50))+big('掛け合いを見返す')+'<div class="extra">'+rail(slot('友情　2 / 7'),slot('チェキ　3枚','peer_cheki'))+'</div>'],
+ ranch:['マスモン',4,scene(5),who('mua',22,'wink','width:36%;height:54%;bottom:18%')+'<div class="shade" style="left:60%;width:54%"></div>'+img('monster-body-s/MelWhip.webp','cast','left:61%;height:64%;width:58%')+area('ほいっぷちゃん','みゅあのマスモン'),
+    entry(label('育成ノート','次の予定　18:00')+'<hr>'+rail('疲れ','<div class="hold">'+bar(20)+'</div>','ストレス','<div class="hold">'+bar(40)+'</div>'))+
+    big('ほいっぷちゃんを見る')+rail(slot('予定を組む'),slot('応援に行く'))+'<div class="extra">'+entry(door('mua','みゅあ　仲良し度 Lv3','次のマスモン　仲良し度 Lv5'))+'</div>'],
+ book:['ふたりの写真帳',0,scene(13),'<div class="photo">'+photo(12,'夏の花火　　みゅあときき')+'<i class="tape"></i></div>',
+    entry(label('次の写真　紅葉の庭','あと1種類')+small('見た掛け合い　5 / 6')+bar(83))+big('2人を見る','友情＋')+pics+
+    '<div class="extra">'+rail(slot('ほかの2人'),slot('チェキ','peer_cheki'))+'</div>'],
+ clock:['町の一日',1,'../data/images/home-background-xmas.jpg',
+    pin(26,22,'広場','atsu')+pin(73,38,'中庭','mua')+pin(32,58,'図書室','kyuko')+pin(71,77,'神殿','dra'),
+    entry(label('きゅうこの予定','今日')+band('14:00','図書室','kyuko')+'<hr>'+band('16:00','おまかせ','kyuko'))+
+    big('次の行き先を選ぶ')+'<div class="extra">'+rail(slot('おまかせ'),slot('ほかの助手'))+'</div>']
+};
+const page=location.hash.slice(1)||'home';
+const [title,selected,background,art,panel]=pages[page];
+document.querySelector('header').innerHTML=slot('← 戻る')+'<strong>'+title+'</strong><span>15:00　昼<br>次に動く 16:00</span>';
+document.querySelector('footer').innerHTML=places.map((s,i)=>tab(s,i,selected)).join('');
+document.body.className=page;
+document.querySelector('.scene').style.backgroundImage=bg(background);
+document.querySelector('.scene').innerHTML='<div class="stage">'+art+'</div>';
+document.querySelector('.panel').innerHTML=panel;
+</script>
+<style>
+.compact{display:none}
+.first .cast{width:57%;height:70%}
+.first .stage{background:linear-gradient(to top,#49213248,transparent 28%)}
+.result .photo{transform:translateY(-50%) rotate(3deg)}
+.gift .shelf{overflow-x:auto;scrollbar-width:none}
+.gift .shelf>span{height:54px}
+.gift .shelf>span:first-child{margin-left:2px}
+@media(orientation:landscape){.gift .shelf>span{height:42px}.gift .shelf{padding:4px}}
+
+@media(orientation:landscape),(max-width:340px){.compact{display:block}}
+@media(orientation:landscape){.snapshot{height:80px}.shelf{padding:2px}.shelf img{height:40px;width:40px}}
+</style>
+</html>
