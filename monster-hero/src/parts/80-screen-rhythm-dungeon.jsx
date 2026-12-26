@@ -1098,7 +1098,7 @@ const rhythmDungeonMapRow = (run, f, r) => { const song = r && rhythmDungeonSong
 // 出せる曲が無くて進めないことの知らせ(無限の入口・階の地図)。いま足りない事と、開き方
 const RhythmDungeonNeed = ({ need, title, tail = '' }) => (
   <div role="status" className="mhdg-need" data-rhythm-dungeon-need={need}><b style={JA_WRAP_STYLE}>{jaWrap(title)}</b><p style={JA_WRAP_STYLE}>{jaWrap(`1曲以上要ります。いまは0曲です。${rhythmDungeonNeedHow(need)}${tail}`)}</p></div>);
-// backLabel … 入口の「戻る」の字。ミッションから来た時は「ミッションへ戻る」
+// backLabel … 入口の「戻る」の字。ミッションから来た時は「ミッションへ戻る」。B11 で進めない時の下のボタンも、同じ行き先を出す
 const RhythmDungeonScreen = ({ kind: kindIn = 'dungeon', onBack, backLabel = 'モード選びへ戻る', onPlayFloor, bestRecords, assistantId = 'mua', rank = null }) => {
   // 追記53(社長 12/15): 見る印の端末は、無限回廊をダンジョンの段の1つ「無限」にまとめる(段選びの5つ目・遊び方・記録・保存は今のまま)
   // 社長 12/15 選択「今の本番もまとめる」: 印の有無にかかわらず、無限回廊はダンジョンの段の5つ目「無限」から入る
@@ -1704,7 +1704,7 @@ const RhythmDungeonScreen = ({ kind: kindIn = 'dungeon', onBack, backLabel = '�
                 </div>); })}
           </div>}
           <div className="mhdg-foot" style={{ paddingLeft: 0, paddingRight: 0, marginTop: 'auto' }}>
-            {need ? <><PlateButton thin data-rhythm-dungeon-need-leave disabled={busy} onClick={onBack}>モード選びへ</PlateButton><PlateButton data-rhythm-dungeon-need-retreat disabled={busy} onClick={askRetreat}>帰還する</PlateButton></>
+            {need ? <><PlateButton thin data-rhythm-dungeon-need-leave disabled={busy} onClick={onBack}>{backLabel.replace(/戻る$/, '')}</PlateButton><PlateButton data-rhythm-dungeon-need-retreat disabled={busy} onClick={askRetreat}>帰還する</PlateButton></>
               : rhythmDungeonNeedsDoors(run)
               ? <PlateButton data-rhythm-dungeon-dive disabled={busy} onClick={run.doors && run.doors.length ? () => { setDoorPick(-1); setDoorsOpen(true); } : openDoors}>B{run.floor} の分かれ道へ ▶</PlateButton>
               : <PlateButton data-rhythm-dungeon-dive disabled={busy} onClick={reveal}>B{run.floor} へ潜る ▶</PlateButton>}
