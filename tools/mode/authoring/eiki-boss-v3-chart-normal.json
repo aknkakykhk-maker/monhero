@@ -3403,14 +3403,14 @@
  "notes": [
   {
    "type": "HOLD",
-   "grid": 12,
+   "grid": 13,
    "lane": 0,
    "subLane": 0,
    "subLaneWidth": 6,
    "sourceStrength": 0.59,
    "sourcePeakOffsetMs": -13.66,
    "sourceCharacter": "FULL",
-   "durationGrids": 13
+   "durationGrids": 12
   },
   {
    "type": "TAP",

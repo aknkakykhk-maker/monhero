@@ -740,7 +740,7 @@
   }
  },
  "level": 9,
- "noteCount": 837,
+ "noteCount": 836,
  "typeCounts": {
   "TAP": 673,
   "HOLD": 59,
@@ -5044,25 +5044,15 @@
  ],
  "notes": [
   {
-   "type": "TAP",
-   "grid": 8,
-   "lane": 2,
-   "subLane": 5,
-   "subLaneWidth": 4,
-   "sourceStrength": 0.48,
-   "sourcePeakOffsetMs": -6.84,
-   "sourceCharacter": "FULL"
-  },
-  {
    "type": "HOLD",
-   "grid": 12,
+   "grid": 13,
    "lane": 3,
    "subLane": 6,
    "subLaneWidth": 4,
    "sourceStrength": 0.59,
    "sourcePeakOffsetMs": -13.66,
    "sourceCharacter": "FULL",
-   "durationGrids": 13
+   "durationGrids": 12
   },
   {
    "type": "TAP",

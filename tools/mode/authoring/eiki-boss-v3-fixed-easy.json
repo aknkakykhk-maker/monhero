@@ -2991,14 +2991,14 @@
  "notes": [
   {
    "type": "HOLD",
-   "grid": 12,
+   "grid": 13,
    "lane": 1,
    "subLane": 2,
    "subLaneWidth": 6,
    "sourceStrength": 0.59,
    "sourcePeakOffsetMs": -13.66,
    "sourceCharacter": "FULL",
-   "durationGrids": 13
+   "durationGrids": 12
   },
   {
    "type": "TAP",
@@ -4670,8 +4670,8 @@
   {
    "type": "TAP",
    "grid": 1184,
-   "lane": 1,
-   "subLane": 3,
+   "lane": 0,
+   "subLane": 0,
    "subLaneWidth": 4,
    "sourceStrength": 0.93,
    "sourcePeakOffsetMs": 25.22,
@@ -5667,8 +5667,8 @@
   {
    "type": "TAP",
    "grid": 1798,
-   "lane": 2,
-   "subLane": 4,
+   "lane": 0,
+   "subLane": 0,
    "subLaneWidth": 6,
    "sourceStrength": 0.79,
    "sourcePeakOffsetMs": -1.54,
@@ -5862,8 +5862,8 @@
   {
    "type": "TAP",
    "grid": 1878,
-   "lane": 1,
-   "subLane": 2,
+   "lane": 0,
+   "subLane": 0,
    "subLaneWidth": 6,
    "sourceStrength": 0.55,
    "sourcePeakOffsetMs": 5.24,
@@ -6432,8 +6432,8 @@
   {
    "type": "TAP",
    "grid": 2170,
-   "lane": 2,
-   "subLane": 4,
+   "lane": 0,
+   "subLane": 0,
    "subLaneWidth": 6,
    "sourceStrength": 0.4,
    "sourcePeakOffsetMs": 8.03,
@@ -7207,5 +7207,13 @@
    "maxPasses": 8
   },
   "fixes": []
+ },
+ "handFinish": {
+  "mode": "smooth",
+  "moved": 4,
+  "lastResort": {
+   "actions": [],
+   "left": []
+  }
  }
 }

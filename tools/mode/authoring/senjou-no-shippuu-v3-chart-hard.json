@@ -2513,16 +2513,6 @@
  "notes": [
   {
    "type": "TAP",
-   "grid": 16,
-   "lane": 0,
-   "subLane": 1,
-   "subLaneWidth": 4,
-   "sourceStrength": 0.38,
-   "sourcePeakOffsetMs": 10.4,
-   "sourceCharacter": "PUNCH"
-  },
-  {
-   "type": "TAP",
    "grid": 20,
    "lane": 1,
    "subLane": 3,

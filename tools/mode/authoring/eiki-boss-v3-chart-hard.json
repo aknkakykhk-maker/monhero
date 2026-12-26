@@ -632,7 +632,7 @@
   }
  },
  "level": 5,
- "noteCount": 653,
+ "noteCount": 652,
  "typeCounts": {
   "HOLD": 41,
   "TAP": 553,
@@ -4068,14 +4068,14 @@
  "notes": [
   {
    "type": "HOLD",
-   "grid": 12,
+   "grid": 13,
    "lane": 2,
    "subLane": 4,
    "subLaneWidth": 5,
    "sourceStrength": 0.59,
    "sourcePeakOffsetMs": -13.66,
    "sourceCharacter": "FULL",
-   "durationGrids": 13
+   "durationGrids": 12
   },
   {
    "type": "HOLD",
