@@ -20,9 +20,11 @@ once('src/parts/39-beat-quest.jsx', 'const BEAT_QUEST_RELEASE = false;', 'const 
 once('src/parts/10-core.jsx', 'const BEAT_QUEST_TRIAL_NOTICE_RELEASE = false;', 'const BEAT_QUEST_TRIAL_NOTICE_RELEASE = true;')
 once('src/parts/39-beat-quest-perk-ui.jsx', 'const BEAT_QUEST_PERK_ON = false;', 'const BEAT_QUEST_PERK_ON = true;')
 once('src/parts/39-beat-quest-wield.jsx', 'const BEAT_QUEST_WIELD_RELEASE = false;', 'const BEAT_QUEST_WIELD_RELEASE = true;')
-# 印が切の間だけの検査2本も、公開の形の値に替える(間違って入れた時に気づくための見張りなので、消さない)
+# 印が切の間だけの検査2本(3か所と1か所)も、公開の形の値に替える(間違って入れた時に気づくための見張りなので、消さない)
 once('../tools/mode/beat-quest-equip-flat-check.js', "assert.equal(Q.BEAT_QUEST_RELEASE, false, 'ビートクエストの公開状態を変えない');", "assert.equal(Q.BEAT_QUEST_RELEASE, true, 'ビートクエストの公開状態を変えない');")
 once('../tools/mode/beat-quest-check.js', "ok('公開の印は偽(不具合でいったん取り下げ・社長 12/15 18時)', Q.BEAT_QUEST_RELEASE === false);", "ok('公開の印は真(体験版の再開)', Q.BEAT_QUEST_RELEASE === true);")
+once('../tools/mode/beat-quest-check.js', "ok('公開の印が偽なら、見る印が無い端末では開かない(取り下げ中)', Q.beatQuestOpen() === false);", "ok('公開の印が真なら、見る印が無い端末でも開く', Q.beatQuestOpen() === true);")
+once('../tools/mode/beat-quest-check.js', "return \\{ ok: false, reason: 'off' \\};/.test(screen) && Q.BEAT_QUEST_RELEASE === false);", "return \\{ ok: false, reason: 'off' \\};/.test(screen) && /^const BEAT_QUEST_TRIAL = true;/m.test(src));")
 # 2. ポスター(「体験版 公開中」)。12/15 の絵は残し、新しい名前で足す
 key = lambda f: hashlib.sha256(open(f, 'rb').read()).hexdigest()[:12]
 P = {k: (os.path.join(H, f'poster-{k}.jpg'), f'images/events/{n}') for k, n in (('square', 'beat-quest-trial-open.jpg'), ('wide', 'beat-quest-trial-open-wide.jpg'))}
