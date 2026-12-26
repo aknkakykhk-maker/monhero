@@ -401,6 +401,7 @@ const BEAT_QUEST_GEAR_CSS = `
 .mhqg-stage{flex:1 1 0;min-height:110px;position:relative;border:1px solid #343e66;border-radius:16px;background:#0a0f20;overflow:hidden}
 .mhqg-stage::before{content:'';position:absolute;left:14%;right:14%;bottom:9%;height:16%;border-radius:50%;background:#1c2444}
 .mhqg-stage > svg{position:absolute;left:0;right:0;margin:0 auto;top:17%;height:72%;width:auto;max-width:80%}
+.mhqg-stage > img.fbox{position:absolute;left:0;right:0;margin:0 auto;top:24%;height:64%;width:auto;max-width:80%;object-fit:contain;object-position:50% 100%}
 .mhqg-stage > svg.pop{animation:mhqgPop .45s ease-out}
 .mhqg-stage > img.wart{position:absolute;left:0;right:0;margin:0 auto;top:22%;height:66%;width:auto;max-width:80%;object-fit:contain;pointer-events:none}
 .mhqg-stage > img.wart.pop{animation:mhqgPop .45s ease-out}
@@ -443,6 +444,7 @@ const BEAT_QUEST_GEAR_CSS = `
 .mhqg-boxes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) 20px minmax(0,1fr);gap:8px;align-items:center;flex:none}
 .mhqg-boxes .arrow{text-align:center;color:#9aa6c8;font-size:16px}
 .mhqg-boxes .mhqg-tile.empty::after{content:''}
+.mhqg-boxes > .mhqg-tile > img.fbox{width:100%;height:100%;padding:12%;box-sizing:border-box;object-fit:contain}
 .mhqg-boxes > .mhqg-tile > svg{position:absolute;left:11%;top:9%;width:78%;height:78%}
 .mhqg-line{display:flex;align-items:center;gap:8px;flex:none;white-space:nowrap}
 .mhqg-line small{font-size:11px;color:#9aa6c8;flex:none;width:92px}
@@ -782,9 +784,8 @@ const BQG_SOUL = (
 const BQG_KEEPER = (
   <svg className="shard" viewBox="0 0 28 28" aria-hidden="true"><path d="M14 2 25 6V14C25 20 20 24 14 26 8 24 3 20 3 14V6Z" fill="#6ee7b7" stroke="#05070f" strokeWidth="1.5" strokeLinejoin="round" /><path d="M14 7 20 9V14C20 17 17 20 14 21Z" fill="#d1fae5" /></svg>
 );
-const BQG_BOX = (
-  <svg viewBox="-2 -2 68 68" aria-hidden="true"><g stroke="#2b1a10" strokeWidth="2.6" strokeLinejoin="round"><rect x="9" y="24" width="46" height="32" rx="4" fill="#f5f0e5" /><path d="M6 12H58V26H6Z" fill="var(--rc)" /><rect x="27" y="19" width="10" height="14" rx="3" fill="#2b1a10" /></g><path d="M12 16H30" stroke="#fff" strokeOpacity=".55" strokeWidth="2.4" strokeLinecap="round" /></svg>
-);
+// 合成の箱。レア度の色は、箱の下の線で分ける
+const BQG_BOX = <img className="fbox" src="images/ui/beat-quest-lab/fuse-box.webp" alt="" draggable={false} />;
 // 数字で比べられる効き目(攻撃・体力・防御)。割合を % の整数で返す
 // 表示の言葉だけを統一。技・装備の固有名や保存済みの刻印IDは変更しない。
 const bqgStatCaption = (text) => typeof text === 'string' ? text.replace(/体力/g, 'ライフ') : text;
