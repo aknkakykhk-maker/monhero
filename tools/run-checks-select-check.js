@@ -187,6 +187,29 @@ ck('run-checks-deps.js を変えたら、この検査が選ばれる', own);
     rc.isBroadForceRule(rc.FORCE_CHECKS.find(r => r.checks.includes('browser/visual-compare-check.js'))) && !rc.isBroadForceRule(rc.FORCE_CHECKS.find(r => r.checks.includes('mode/rhythm-fullcombo-se-check.js'))));
 }
 
+// ⑨ 変更の多い束でも、変えた物に直に関わる検査は上限で落ちない(2026-12-27。束100 で譜面・お知らせの検査が落ちていた)
+{
+  const crowd = parts.map(p => `monster-hero/src/parts/${p}`); // 部品を全部変えた束(語の当たりが上限をはるかに超える)
+  const at = (f) => rc.planForChanges([...crowd, f], areas, false, 60, idx);
+  ck('見張りの束は、上限で落ちる検査が100本を超える(ここが緩いと、下の見張りが空振りする)', at('monster-hero/data/changelog.js').dropped > 100);
+  const lost = (f, cs) => { const s = new Set(at(f).picked); return cs.filter(c => !s.has(c)); };
+  const news = all.filter(c => /^changelog\//.test(c));
+  ck(`お知らせの中身を変えたら、changelog/ の検査が全部回る(${news.length}本)`, news.length >= 15 && !lost('monster-hero/data/changelog.js', news).length, lost('monster-hero/data/changelog.js', news).join(', '));
+  const charts = ['mode/rhythm-chart-v3-check.js', 'mode/rhythm-chart-hand-rules-check.js', 'mode/rhythm-chart-flow-check.js', 'mode/rhythm-chart-level-check.js'];
+  ck('公開中の譜面を変えたら、全曲の譜面を見る4本が回る', !lost('monster-hero/rhythm-charts/x.js', charts).length, lost('monster-hero/rhythm-charts/x.js', charts).join(', '));
+  const dye = ['image/dye-precision-check.js', 'image/mocchi-dye-mask-check.js'], art = 'monster-hero/images/monsters/example.png';
+  ck('モンスターの絵を変えたら、そのフォルダを読む染めの検査が回る', !lost(art, dye).length, lost(art, dye).join(', '));
+  ck('別の下のフォルダだけを見る検査は、結び付けない', !idx.named(art).has('image/dye-v2-check.js') && idx.named('monster-hero/images/monsters/dye2/example.png').has('image/dye-v2-check.js'));
+  // 変えた行の名前を見ている検査: 上限(60)を超える90本でも、先のファイルの名前の語で当たっていても、落ちない・夜へ送られない
+  const f = 'monster-hero/src/parts/69-screen-home.jsx', name = 'HomeAssistantCommentToggle', line = fs.readFileSync(path.join(ROOT, f), 'utf8').split('\n').findIndex(l => l.startsWith(`function ${name}(`)) + 1;
+  const every = new Set(rc.alwaysChecks()), pic = 'monster-hero/images/song-art/rhythm-example.jpg', seen = all.filter(c => /^mode\/rhythm-/.test(c) && !every.has(c) && !(idx.named(f) || new Set()).has(c)).slice(0, 90);
+  const fake = { ...idx, assembled: new Set(), ident: new Map([[f, new Set(seen)]]), identNames: new Map([[f, new Map(seen.map(c => [c, new Set([name])]))]]) };
+  const p = rc.planForChanges([pic, f], areas, false, 60, fake, new Map([[f, { ranges: [[line, line]], text: '' }]]));
+  const night = new Set(rc.nightlyOnly(p.picked, p.kind, Object.fromEntries(seen.map(c => [c, 300])), p.reads, p.forcedSpecific));
+  const gone = seen.filter(c => !p.picked.includes(c) || night.has(c));
+  ck(`変えた行の名前を見ている検査は、上限を超えても落ちず、夜へも送られない(${seen.length}本)`, line > 0 && seen.length === 90 && !gone.length, `${gone.length}本: ${gone.slice(0, 6).join(', ')}`);
+}
+
 // 重い検査(実測 60 秒超)は公開では回さず夜だけ(2026-12-08 r1207-012 追記3 案3)。残す物は重くても公開で回す
 {
   const t = { 'x/heavy-browser-check.js': 300, 'x/light-check.js': 10, 'ranking/x-save-browser-check.js': 300, 'x/self-heavy-check.js': 300, 'check-syntax.js': 300 };

@@ -141,6 +141,8 @@ function alwaysChecks() {
   catch { return []; }
 }
 const FORCE_CHECKS = [
+  // お知らせの一覧・詳細・タブ・NEW の印は、お知らせの本物の中身を開いて見る。束100・99 では「changelog」の語だけの当たりになり、上限からあふれて回っていなかった(2026-12-27)
+  { re: /^monster-hero\/data\/changelog(-list|-body)?\.js$/, checks: ['changelog/changelog-group-check.js', 'changelog/collapsed-detail-check.js', 'changelog/event-tab-check.js', 'changelog/news-read-check.js', 'changelog/raid-jack-visible-check.js', 'changelog/seen-across-tabs-check.js'], why: 'お知らせの一覧・詳細・タブ・NEW の印が、いまの中身で崩れないか' },
   // 公開中の譜面。束100(#11133・1397本が当たって709本だけ回した)では、譜面を変えたのに譜面の検査が上限からあふれ、CI が緑のまま main で赤になった(2026-12-27)。全曲の譜面を見る短い物だけを必ず回す
   { re: /^monster-hero\/rhythm-charts\/[^/]+\.js$|^tools\/mode\/song-files\//, checks: ['mode/rhythm-chart-v3-check.js', 'mode/rhythm-chart-hand-rules-check.js', 'mode/rhythm-chart-flow-check.js', 'mode/rhythm-chart-level-check.js'], why: '公開中の全曲の譜面が、手の決まり・流れ・レベルの決まりを守るか' },
   // マスモンの詳細と固有技の強化は、画面を開いて見る検査が部品を名指ししないので、42-refresh-c.jsx だけを変えた #11023 で選ばれず、束で初めて赤になった(2026-12-26)
@@ -587,10 +589,11 @@ function planForChanges(files, areas, wide, limit, depIndex, hunks) {
         if (!must.has(c)) { reasons.set(c, `組み立て後の本体で、このファイルの名前を見ている短い検査（${f}）`); rank.set(c, 0.5); if (!kind.has(c) || kind.get(c) === 'token') kind.set(c, 'ident'); }
         must.add(c); continue;
       }
-      if (reasons.has(c)) continue;
+      // 束では、先に見たファイルの名前の語だけで当たっていることがある。変えた行の名前を見ていると分かったら、そちらを理由にする(語だけの扱いのままだと、上限で落ち・長い物は夜へ送られた・2026-12-27)
+      if (reasons.has(c) && !(touched && kind.get(c) === 'token')) continue;
       if (touched) {
         const hit = [...(deps.identNames.get(f).get(c) || [])].find(n => touched.has(n));
-        if (!hit) { identSkipped.add(c); continue; }
+        if (!hit) { if (!reasons.has(c)) identSkipped.add(c); continue; }
         reasons.set(c, `変えた所に関わる名前 ${hit} を見ている（${f}）`); rank.set(c, 0.5); kind.set(c, 'ident');
         continue;
       }
@@ -631,9 +634,10 @@ function planForChanges(files, areas, wide, limit, depIndex, hunks) {
   }
   const mustList = [...must].filter(c => !required.includes(c)).sort();
   const rest = [...reasons.keys()].filter(c => !required.includes(c) && !must.has(c))
-    .sort((a, b) => (rank.get(a) - rank.get(b)) || a.localeCompare(b));
+    .sort((a, b) => (rank.get(a) - rank.get(b)) || ((kind.get(b) === 'ident') - (kind.get(a) === 'ident')) || a.localeCompare(b));
   // 上限(--limit)から引くのは必須検査だけ。いつも回す短い検査と、上の must(確実に要るもの)は数に入れない
-  const room = wide ? rest.length : Math.max(0, limit - (core ? areas.get('required').length : 0));
+  // 変えた行の名前を見ている検査は、変更の多い束で上限を超えても落とさない(2026-12-27)
+  const room = wide ? rest.length : Math.max(0, limit - (core ? areas.get('required').length : 0), rest.filter(c => kind.get(c) === 'ident').length);
   const picked = [...required, ...mustList, ...rest.slice(0, room)];
   for (const c of picked) identSkipped.delete(c);
   const forceBroad = new Set([...kind].filter(([c, k]) => k === 'force' && !forcedSpecific.has(c)).map(([c]) => c));
