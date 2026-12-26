@@ -49,7 +49,7 @@ const INPUT = 'input[aria-label="相手のフレンドコード"]';
       Object.keys(extra).forEach((k) => put(k, extra[k]));
     }, store);
     for (const f of ['eventStorySeed', 'updateNoticeSeed', 'loginBonusDoneSeed', 'oneTimeNoticeSeed']) await page.addInitScript(seeds[f]());
-    await page.route((u) => u.hostname !== 'localhost', (route) => {
+    await page.route(/^https?:\/\/(?!localhost[:/])/, (route) => { // 外のホストは全部(rest/v1 も functions/v1 も)ここで受ける。本物へは出さない
       const req = route.request(), url = req.url(), json = (status, body) => route.fulfill({ status, contentType: 'application/json', body: body === undefined ? '' : JSON.stringify(body) });
       if (/\/rpc\/friend/.test(url)) return net.down(url) ? route.abort() : json(404, { code: 'PGRST202' });
       if (/\/rest\/v1\/friend_/.test(url) || /\/rest\/v1\/breeder_profiles\?.*breeder_id=in\./.test(url)) {
