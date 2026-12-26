@@ -64,6 +64,7 @@ const BQE_CSS = `
 // 合体技の場面の背景(ぽっけの絵・社長 r1223-868)。元の絵は tools/art-sources/beat-quest-ch1-bg/received/。場面の stage の sheets に 'sc:名前' と書いて読む
 const BEAT_QUEST_SCENE_ART = Object.freeze({
   cellar48: 'images/story-bg/bq_castle_cellar.webp',
+  d11Hall: 'images/story-bg/bq2_bg_undersea_hall.jpg', d11Guard: 'images/beat-quest-armor/chest-shield-N.webp',
   slingSky: 'images/fx/battle/bq-scene-sling-sky.webp', slingGround: 'images/fx/battle/bq-scene-sling-ground.webp', slingRock: 'images/fx/battle/bq-scene-sling-rock.webp', slingClouds: 'images/fx/battle/bq-scene-sling-clouds.webp',
   railNight: 'images/fx/battle/bq-scene-rail-night.webp', railCloud: 'images/fx/battle/bq-scene-rail-cloud.webp', skyDay: 'images/fx/battle/bq-scene-sky-day.webp', skyCloud: 'images/fx/battle/bq-scene-sky-cloud.webp',
 });

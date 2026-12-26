@@ -1,0 +1,1 @@
+{"horizontal": {"detected": 32, "minEdgePadding": [14, 35, 524, 225], "framesOnBoundary": 0}, "vertical": {"detected": 32, "minEdgePadding": [16, 639, 8, 49], "framesOnBoundary": 0}}

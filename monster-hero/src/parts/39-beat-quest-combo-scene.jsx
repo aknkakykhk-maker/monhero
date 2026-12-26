@@ -69,6 +69,7 @@ const BEAT_QUEST_COMBO_SCENES = Object.freeze({
   // ゴースト + スプーキー: 39-beat-quest-combo-s-d17.jsx
   d17: BEAT_QUEST_SCENE_D17,
   d48: BEAT_QUEST_SCENE_D48,
+  d11: BEAT_QUEST_SCENE_D11,
   // ライガー + スエゾー: 39-beat-quest-combo-s-d05.jsx
   d05: BEAT_QUEST_SCENE_D05,
   // モッチー + ミタラシ + 剣士モッチー: 39-beat-quest-combo-s-t09.jsx

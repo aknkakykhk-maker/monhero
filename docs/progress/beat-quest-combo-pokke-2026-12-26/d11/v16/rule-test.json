@@ -1,0 +1,253 @@
+{
+  "note": "Real ExRun/AfterTech/RoundEnd, damage calculator stub counts calls/parameter only (does not measure actual damage). Skill user = third party member. All three alive. No game writes.",
+  "out": [
+    {
+      "rate": 0.59,
+      "oneVisualDamageFixture": 1234,
+      "hit": [
+        {
+          "i": 0,
+          "p": 42,
+          "q": 0.59
+        }
+      ],
+      "start": {
+        "v": 7,
+        "t": 3
+      },
+      "runs": [
+        {
+          "turn": 1,
+          "stage": {
+            "v": 7,
+            "t": 3
+          },
+          "guts": [
+            7,
+            7,
+            7
+          ]
+        },
+        {
+          "turn": 2,
+          "stage": {
+            "v": 7,
+            "t": 2
+          },
+          "guts": [
+            14,
+            14,
+            14
+          ]
+        },
+        {
+          "turn": 3,
+          "stage": {
+            "v": 7,
+            "t": 1
+          },
+          "guts": [
+            21,
+            21,
+            21
+          ]
+        },
+        {
+          "turn": 4,
+          "stage": null,
+          "guts": [
+            21,
+            21,
+            21
+          ]
+        }
+      ]
+    },
+    {
+      "rate": 0.6,
+      "oneVisualDamageFixture": 1234,
+      "hit": [
+        {
+          "i": 0,
+          "p": 42,
+          "q": 0.6
+        }
+      ],
+      "start": {
+        "v": 11,
+        "t": 3
+      },
+      "runs": [
+        {
+          "turn": 1,
+          "stage": {
+            "v": 11,
+            "t": 3
+          },
+          "guts": [
+            11,
+            11,
+            11
+          ]
+        },
+        {
+          "turn": 2,
+          "stage": {
+            "v": 11,
+            "t": 2
+          },
+          "guts": [
+            22,
+            22,
+            22
+          ]
+        },
+        {
+          "turn": 3,
+          "stage": {
+            "v": 11,
+            "t": 1
+          },
+          "guts": [
+            33,
+            33,
+            33
+          ]
+        },
+        {
+          "turn": 4,
+          "stage": null,
+          "guts": [
+            33,
+            33,
+            33
+          ]
+        }
+      ]
+    },
+    {
+      "rate": 0.8,
+      "oneVisualDamageFixture": 1234,
+      "hit": [
+        {
+          "i": 0,
+          "p": 42,
+          "q": 0.8
+        }
+      ],
+      "start": {
+        "v": 14,
+        "t": 3
+      },
+      "runs": [
+        {
+          "turn": 1,
+          "stage": {
+            "v": 14,
+            "t": 3
+          },
+          "guts": [
+            14,
+            14,
+            14
+          ]
+        },
+        {
+          "turn": 2,
+          "stage": {
+            "v": 14,
+            "t": 2
+          },
+          "guts": [
+            28,
+            28,
+            28
+          ]
+        },
+        {
+          "turn": 3,
+          "stage": {
+            "v": 14,
+            "t": 1
+          },
+          "guts": [
+            42,
+            42,
+            42
+          ]
+        },
+        {
+          "turn": 4,
+          "stage": null,
+          "guts": [
+            42,
+            42,
+            42
+          ]
+        }
+      ]
+    },
+    {
+      "rate": 0.95,
+      "oneVisualDamageFixture": 1234,
+      "hit": [
+        {
+          "i": 0,
+          "p": 42,
+          "q": 0.95
+        }
+      ],
+      "start": {
+        "v": 18,
+        "t": 3
+      },
+      "runs": [
+        {
+          "turn": 1,
+          "stage": {
+            "v": 18,
+            "t": 3
+          },
+          "guts": [
+            18,
+            18,
+            18
+          ]
+        },
+        {
+          "turn": 2,
+          "stage": {
+            "v": 18,
+            "t": 2
+          },
+          "guts": [
+            36,
+            36,
+            36
+          ]
+        },
+        {
+          "turn": 3,
+          "stage": {
+            "v": 18,
+            "t": 1
+          },
+          "guts": [
+            54,
+            54,
+            54
+          ]
+        },
+        {
+          "turn": 4,
+          "stage": null,
+          "guts": [
+            54,
+            54,
+            54
+          ]
+        }
+      ]
+    }
+  ]
+}
