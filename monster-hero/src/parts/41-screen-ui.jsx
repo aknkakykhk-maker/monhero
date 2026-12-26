@@ -245,6 +245,7 @@ const ModalCloseButton = ({ onClick, label='閉じる', disabled=false }) => (
 //   onClose  … 閉じる。footer を渡さないと、足に「閉じる」(closeLabel)を1つ出す
 //   footer   … 足に並べるボタン(ModalSheetButton)。取り消しのボタンには back を付ける(ブラウザの戻るがそれを押す)
 //   size     … '' / 'wide'(横に広い中身)/ 'narrow'(確かめるだけの小さい窓)/ 'fit'(短い確かめ。低い画面でも中身の高さのまま)
+//   stone    … 'violet' = 紫の石(モンヒロビートの窓)。渡さなければ、いまの画面の石
 //   place    … 'bottom' = 画面の下に寄せる(助手の案内の窓)
 //   rim      … 枠の色(CSS の色)。その画面の識別色を使うとき
 //   dataProps… 窓の根に付ける data-* (検査の目印)
@@ -294,11 +295,11 @@ const windowOnTop = (node) => {
 };
 // すでに手書きしてある窓を、中身を変えずに箱の外へ出す(包みは場所を取らない)。画面の箱の中にいた時と同じ色が当たる
 const shellWindow = (node) => windowOnTop(<div className={`mh-ontop${refreshWindowClass()}`} style={{ display: 'contents' }}>{node}</div>);
-const ModalSheet = ({ title = null, label = '', onClose = null, footer = null, closeLabel = '閉じる', size = '', place = '', rim = null, zIndex = MODAL_Z.dialog, dataProps = null, bodyClassName = '', bodyStyle = null, children }) => {
+const ModalSheet = ({ title = null, label = '', onClose = null, footer = null, closeLabel = '閉じる', size = '', place = '', stone = '', rim = null, zIndex = MODAL_Z.dialog, dataProps = null, bodyClassName = '', bodyStyle = null, children }) => {
   ensureModalSheetCss();
   const node = (
     <div className={`mh-msheet${refreshWindowClass()}${place === 'bottom' ? ' at-bottom' : ''}`} role="dialog" aria-modal="true" aria-label={label || (typeof title === 'string' ? title : '')}
-      style={{ zIndex }} onClick={onClose || undefined} {...(dataProps || {})}>
+      style={{ zIndex }} data-stone={stone || undefined} onClick={onClose || undefined} {...(dataProps || {})}>
       <div className={`mh-msheet-box ${size}`} onClick={(event) => event.stopPropagation()} style={rim ? { '--mh-msheet-rim': rim } : undefined}>
         {title != null && <div className="mh-msheet-hd"><h3>{title}</h3></div>}
         <div className={`mh-msheet-bd ${bodyClassName}`} style={bodyStyle || undefined}>{children}</div>

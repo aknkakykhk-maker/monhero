@@ -19,6 +19,14 @@ ${RF_H} .mh-mframe.rf .mh-win-hd small{display:block;margin-top:2px;color:#e9dfc
 ${RF_H} .mhg-row>.mhg-plate${RF_NM}{height:auto;min-height:52px!important;margin:2px 2px 8px!important;padding:0 4px;border-radius:12px!important;font-size:16px!important}
 ${RF_H} .mhg-row>.mhg-plate.thin${RF_NM}:enabled{border-width:3px;box-shadow:0 0 0 1.5px #0a0d0c,0 5px 0 1.5px #3b2a12}
 ${RF_H} .mhg-row>.mhg-plate.thin${RF_NM}:enabled:active{transform:translateY(4px);box-shadow:inset 0 2px 5px #0008,0 0 0 1.5px #0a0d0c,0 1px 0 1.5px #3b2a12}
+/* ボタンが1つだけの窓: どの窓でも同じ幅(6割・220pxまで)で真ん中に置く(2026-12-26 r1226-088) */
+.mh-msheet .mh-msheet-ft>.mh-msheet-btn:only-child,.mh-msheet-box.guide .mh-msheet-ft>.mh-msheet-btn:only-child{flex:0 0 auto;width:60%;min-width:140px;max-width:220px;min-height:50px;font-size:16px!important}
+/* 石の色ちがい(ModalSheet の stone="violet"): モンヒロビートの窓は紫の石 */
+${RF_H} .mh-msheet.rf[data-stone=violet]{background:#07040fd9!important}
+${RF_H} .mh-msheet.rf[data-stone=violet] .mh-msheet-box{background:linear-gradient(#1c1330e6,#120c22e6) padding-box,var(--rf-st,none) 0 0/240px padding-box,linear-gradient(#46346b,#46346b) padding-box,${RF_GOLD}}
+${RF_H} .mh-msheet.rf[data-stone=violet] .mh-msheet-hd{background:${rfStone('#4a3378', 60, 0, '#0000')}}
+${RF_H} .mh-msheet.rf[data-stone=violet] .mh-msheet-ft{background:#150e26;border-top-color:#58457f}
+${RF_H} .mh-msheet.rf[data-stone=violet] .mh-msheet-btn:not(.go,.danger)${RF_NM}:enabled{background:${rfStone('#66539a', 150, 40)}!important}
 /* もらった物の行: 磨いた面に、円い石の台の絵 → 名前 → 数 */
 ${RF_H} .mh-win-item{display:flex;min-height:52px;align-items:center;gap:10px;padding:4px 12px 4px 6px;border:1px solid #47574f;border-radius:10px;background:${RF_POLISH};box-shadow:inset 0 1px 3px #000}
 ${RF_H}[data-mh-card] .mh-win-item{border-color:#3a516b;background:linear-gradient(#0b1420,#142235)}
@@ -36,6 +44,15 @@ ${RF_H}[data-mh-card] .mh-win-item{border-color:#3a516b;background:linear-gradie
 .mh-gd-count{display:block;margin-top:1px;font-size:11px;font-weight:700;opacity:.85;font-variant-numeric:tabular-nums}
 .mh-msheet-box.guide .mh-msheet-ft{gap:8px}
 .mh-msheet-box.guide .mh-msheet-btn{flex:1 1 0;min-height:50px;font-size:16px!important;white-space:nowrap}
+/* 選ぶ行(助手・時刻の形など): 磨いた面。選択中は黄のふち */
+.mh-win-pick{display:flex;width:100%;min-height:72px;align-items:center;gap:10px;padding:8px 12px;border:2px solid #47574f;border-radius:12px;background:#10201b;box-shadow:inset 0 1px 3px #000,0 3px 0 #0a0d0c;color:#fff6dc;text-align:left}
+.mh-win-pick.center{min-height:62px;justify-content:center;text-align:center}
+.mh-win-pick.off{opacity:.72;box-shadow:inset 0 1px 3px #000}
+button.mh-win-pick:active{transform:translateY(2px);box-shadow:inset 0 1px 3px #000,0 1px 0 #0a0d0c}
+.mh-win-pick[aria-pressed=true]{border-color:#fde047;background:#2a3b1f}
+${RF_H} .mh-win-pick{background:${RF_POLISH}}
+${RF_H} .mh-msheet.rf[data-stone=violet] .mh-win-pick{border-color:#5a4d92;background:linear-gradient(#0008,#0000 50%),#1b1338}
+${RF_H} .mh-msheet.rf[data-stone=violet] .mh-win-pick[aria-pressed=true]{border-color:#fde047;background:${rfStone('#7a6cb8', 60, 0, '#0000')}}
 @media(max-height:460px){.mh-msheet.at-bottom .mh-msheet-box.guide{max-width:min(680px,100%)}.mh-gd-say{padding:8px 11px;font-size:13px;line-height:1.5}.mh-msheet-box.guide .mh-msheet-btn{min-height:44px}.mh-msheet-box.guide.pic .mh-msheet-bd{display:grid;grid-template-columns:minmax(0,38%) minmax(0,1fr);column-gap:14px;align-items:center}.mh-gd-pic{margin:0;max-height:54vh}}
 @media(max-width:359px){.mh-gd-talk{gap:9px}.mh-gd-say{padding:9px 10px;font-size:13px}.mh-msheet-box.guide .mh-msheet-btn{padding:0 6px}}
 `;
