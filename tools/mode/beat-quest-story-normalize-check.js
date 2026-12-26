@@ -9,13 +9,15 @@ const path = require('node:path');
 const vm = require('node:vm');
 const root = path.resolve(__dirname, '../..');
 const ui = fs.readFileSync(path.join(root, 'monster-hero/src/parts/80-screen-rhythm-quest.jsx'), 'utf8');
-const from = ui.indexOf('const BEAT_QUEST_STORY_NO_MAX =');
-const to = ui.indexOf('\n};', ui.indexOf('const beatQuestStoryNormalize ='));
+// 上限の定数は関数のすぐ後ろ(「// 話ごとの山場の敵」の手前)に置く。beat-quest-prologue-check.js がこの間を切り出して読むため
+const from = ui.indexOf('const beatQuestStoryNormalize =');
+const to = ui.indexOf('\n', ui.indexOf('const BEAT_QUEST_STORY_NO_MAX =', from));
+assert.ok(ui.slice(from, to).includes('BEAT_QUEST_STORY_NO_MAX =') && to < ui.indexOf('// 話ごとの山場の敵', from), '上限の定数は、関数と「話ごとの山場の敵」の間に置く');
 assert.ok(from >= 0 && to > from, 'beatQuestStoryNormalize と上限の定数が見つからない');
 assert.ok(ui.includes("const BEAT_QUEST_STORY_KEY = 'mh_beat_quest_story_v2';"), '保存キーの名前を変えない');
 const scope = {};
 vm.createContext(scope);
-vm.runInContext(`${ui.slice(from, to + 3)}\nthis.norm = beatQuestStoryNormalize; this.max = BEAT_QUEST_STORY_NO_MAX;`, scope);
+vm.runInContext(`${ui.slice(from, to)}\nthis.norm = beatQuestStoryNormalize; this.max = BEAT_QUEST_STORY_NO_MAX;`, scope);
 const norm = (x) => JSON.parse(JSON.stringify(scope.norm(x)));
 
 assert.ok(scope.max >= 120, '上限は最終話(第120話)以上');
@@ -63,7 +65,7 @@ const open = (text, broken) => {
   };
   c.window = { localStorage: { getItem: () => { if (broken) throw new Error('読めない'); return box.text; } } };
   vm.createContext(c);
-  vm.runInContext(`const BEAT_QUEST_STORY_KEY = '${KEY}';\nconst BEAT_QUEST_STORY_NONE = Object.freeze({ none: true });\n${ui.slice(from, to + 3)}\n${bodyOf('beatQuestStoryRead')}\nconst beatQuestStoryLoad = async () => beatQuestStoryRead();\n${bodyOf('beatQuestStoryMark')}\nthis.mark = beatQuestStoryMark; this.read = beatQuestStoryRead;`, c);
+  vm.runInContext(`const BEAT_QUEST_STORY_KEY = '${KEY}';\nconst BEAT_QUEST_STORY_NONE = Object.freeze({ none: true });\n${ui.slice(from, to)}\n${bodyOf('beatQuestStoryRead')}\nconst beatQuestStoryLoad = async () => beatQuestStoryRead();\n${bodyOf('beatQuestStoryMark')}\nthis.mark = beatQuestStoryMark; this.read = beatQuestStoryRead;`, c);
   return { box, mark: c.mark, read: async () => JSON.parse(JSON.stringify(await c.read())) };
 };
 (async () => {
