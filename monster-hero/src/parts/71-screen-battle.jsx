@@ -98,15 +98,19 @@ const tacticsAimParts = (parts, totalText = '') => {
 //   6字までは1行、12字までは2行、それより長いときは3行に割り、1行の字数でカードの幅(100cqw)を
 //   割った大きさまで字を小さくする(箱の左右の余白4pxと字の丸めのぶん、6px引いてから割る)。cqw が使えない端末では、この指定が捨てられて今までの 11px になる
 // boxHeight を渡すと、その高さに行数ぶん収まる大きさでも頭打ちにする(背の低い画面で技名の欄が縮むため)
+// 「かどみうむの計算」は、ブラウザが「か／どみうむの／計算」と言葉の途中で折って下の行が切れていた(2026-12-26)。「の」の前で2行に折る(縦320の札に10pxで入るのは1行5字まで)
+const handCardNameCut = (name) => /^かどみうむの/.test(String(name || '')) ? ['かどみうむ', String(name).slice(5)] : null;
+const handCardNameText = (name) => { const cut = handCardNameCut(name); return cut ? <span className="whitespace-nowrap">{cut.map((l, k) => <React.Fragment key={k}>{k > 0 && <br/>}{l}</React.Fragment>)}</span> : name; };
 const handCardNameFit = (name, boxHeight) => {
   const n = [...String(name || '')].length || 1;
   // ★10px を下限にする(2026-12-06 束4 r1206-007: 320 幅で「ニコラオの力」が 6.6px まで縮んでいた)。
   //   1行は5字まで(320 幅のカードの中に 10px で入る字数)にして行数を決め、下限で入らないぶんは行を増やす
-  const lines = Math.min(3, n <= 5 ? 1 : Math.ceil(n / 5));
-  const perLine = Math.ceil(n / lines);
-  const lh = lines === 3 ? 1.0 : 1.12;
+  const cut = handCardNameCut(name);
+  const lines = cut ? cut.length : Math.min(3, n <= 5 ? 1 : Math.ceil(n / 5));
+  const perLine = cut ? Math.max(...cut.map((l) => [...l].length)) : Math.ceil(n / lines);
+  const lh = cut || lines === 3 ? 1.0 : 1.12;
   const byHeight = boxHeight ? `, calc(${boxHeight} / ${(lines * lh).toFixed(2)})` : '';
-  return { fontSize: `max(10px, min(11px, calc((100cqw - 2px) / ${perLine})${byHeight}))`, lineHeight: String(lh), wordBreak: 'auto-phrase', letterSpacing: perLine >= 5 ? '-0.08em' : undefined };
+  return { fontSize: `max(10px, min(11px, calc((100cqw - 2px) / ${perLine})${byHeight}))`, lineHeight: String(lh), wordBreak: 'auto-phrase', letterSpacing: cut ? '-0.1em' : perLine >= 5 ? '-0.08em' : undefined };
 };
 // 手札のカードの中の段の高さ。★カードの高さは画面の高さで変わる(844pxで133px、667pxで111px)。
 // 固定の px のままだと、背の低い画面では「⇄ 技変更」の帯を足したぶん(もとから4px)下へはみ出していた。
@@ -4655,7 +4659,7 @@ function BattleScreen({
                 <div data-decoration className="flex shrink-0 items-center justify-center rounded-[11px] border border-white/[.16] bg-black/20" style={{marginTop:HAND_CARD_FIT.iconTop,width:HAND_CARD_FIT.icon,height:HAND_CARD_FIT.icon,boxShadow:'inset 0 1px 0 rgba(255,255,255,.25), inset 0 -4px 8px rgba(0,0,0,.35)'}}>{cardIconNode(c.icon,26,c.id)}</div><div className="w-full text-center flex flex-col justify-end gap-0.5" style={{containerType:'inline-size'}}>{/* ★技名は押しても技の一覧を開かない(カードを選ぶだけ)。一覧はガッツの段の上の「⇄ 技変更」から開く
                     (2026-09-24 ユーザー指摘「技変更一覧が誤タップで反応しやすい」・場所はユーザー選択)。
                     それまでは技名の欄(カード幅×30px)がまるごと押し場所で、カードを選ぶつもりの指が当たっていた */}
-                <div data-card-name className="text-[11px] font-black leading-[13px] w-full whitespace-normal flex items-center justify-center overflow-hidden px-0 text-center" style={{height:tacticsNewLayout?HAND_CARD_FIT.nameRich:HAND_CARD_FIT.name,...handCardNameFit(c.name,tacticsNewLayout?HAND_CARD_FIT.nameRich:HAND_CARD_FIT.name)}}>{tacticsNewLayout?<span data-card-name-text data-card-name-band {...(tacticsClear?tacticsClearNameSize(c.name):{})}>{tacticsClear?tacticsClearNameLines(c.name).map((l,k)=><React.Fragment key={k}>{k>0&&<br/>}{l}</React.Fragment>):c.name}</span>:cardArt?<span data-card-name-text style={battleCardNameFit(c.name)}>{battleCardNameLines(c.name).map((l,k)=>(<React.Fragment key={k}>{k>0&&<br/>}{l}</React.Fragment>))}</span>:c.name}</div>{(()=>{
+                <div data-card-name className="text-[11px] font-black leading-[13px] w-full whitespace-normal flex items-center justify-center overflow-hidden px-0 text-center" style={{height:tacticsNewLayout?HAND_CARD_FIT.nameRich:HAND_CARD_FIT.name,...handCardNameFit(c.name,tacticsNewLayout?HAND_CARD_FIT.nameRich:HAND_CARD_FIT.name)}}>{tacticsNewLayout?<span data-card-name-text data-card-name-band {...(tacticsClear?tacticsClearNameSize(c.name):{})}>{tacticsClear?tacticsClearNameLines(c.name).map((l,k)=><React.Fragment key={k}>{k>0&&<br/>}{l}</React.Fragment>):c.name}</span>:cardArt?<span data-card-name-text style={battleCardNameFit(c.name)}>{battleCardNameLines(c.name).map((l,k)=>(<React.Fragment key={k}>{k>0&&<br/>}{l}</React.Fragment>))}</span>:handCardNameText(c.name)}</div>{(()=>{
                   // カードの表に「ジャンル」と「誰に効くか」を出す(仕様: BATTLE_NEW_MODE_PLAN.md 4.4
                   // 「単体効果と全体効果が分かるようにカード説明に表示するようにしたい」)。
                   // ★言葉はアプリ側の cardGenreLabel / cardScopeLabel から引く。カードをタップした
