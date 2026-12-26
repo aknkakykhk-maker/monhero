@@ -31,8 +31,8 @@ const HOME_TALK_CSS = `
 .mh-talk-choices{display:grid;gap:7px;margin:8px 0 0}
 .mh-talk-choices button{min-height:44px;padding:5px 10px;border:2px solid transparent;border-radius:10px;background:${rfStone('#8a4a68', 60, 20)};box-shadow:0 0 0 1px #0a0d0c,0 3px 0 1px #2c1c0c;font-size:13px;font-weight:900;line-height:1.3;text-align:left;word-break:auto-phrase}
 .mh-talk-mark{position:absolute;box-sizing:border-box;z-index:4;padding:0;border:3px solid transparent;border-radius:14px;background:${rfStone('#3f6458', 120, 40)};box-shadow:0 0 0 1.5px #0a0d0c,0 5px 0 -1px #2c1c0c,0 9px 12px #0008;pointer-events:auto}
-.mh-talk-mark::after{content:'';position:absolute;inset:-8px -14px -8px -4px}
-.mh-talk-mark svg{position:absolute;right:-24px;top:-9px;width:30px;height:24px;animation:mhTalkMark 1.6s ease-in-out infinite}
+.mh-talk-mark::after{content:'';position:absolute;inset:-8px -24px -8px -4px}
+.mh-talk-mark svg{position:absolute;right:-34px;top:-9px;width:30px;height:24px;animation:mhTalkMark 1.6s ease-in-out infinite}
 @keyframes mhTalkMark{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
 @media(prefers-reduced-motion:reduce){.mh-talk-mark svg{animation:none}}
 .mh-home-refresh .mh-hr-upper .mh-hr-news>.mh-home-assistant:has(>.mh-talk){grid-column:1!important;grid-row:auto!important;width:auto!important;max-width:none!important;justify-self:start;align-self:start;position:relative;margin-bottom:-600px;pointer-events:none}
@@ -56,7 +56,7 @@ const HOME_TALK_FIT = Object.freeze({
 });
 // 会話の印。待っている会話が無ければ null。whos … 話している助手(3人まで)・h … 印の高さ・fw … 1人の幅・w … 顔の幅の合計・out … 右へ出る吹き出しの絵も入れた幅
 const homePeerTalkWait = (st) => (st && st.homeWaiting && (st.homeWait || [])[0]) || null;
-const homePeerTalkSize = (next, h) => { const whos = [...new Set(next.talk.lines.map(l => l.who))].slice(0, 3), fw = Math.round(h * (whos.length > 2 ? 0.86 : 1.05)); return { whos, h, fw, w: fw * whos.length, out: fw * whos.length + 24 }; };
+const homePeerTalkSize = (next, h) => { const whos = [...new Set(next.talk.lines.map(l => l.who))].slice(0, 3), fw = Math.round(h * (whos.length > 2 ? 0.86 : 1.05)); return { whos, h, fw, w: fw * whos.length, out: fw * whos.length + 34 }; };
 const HOME_PEER_SIGN_UP = 62; // 縦で、名札の上に印を置く時に、板の上に空ける高さ(名札19＋印36＋顔のはみ出し)
 // 板の置き場所。ホームの部品を測って決める(イベントの帯のすぐ下・周回の札の下)
 // signOut … 会話の印が出ている時の、印の幅(無ければ0)。縦は板の上・イベントの帯の無い横は板の右に、印の場所を空けておく
@@ -81,7 +81,7 @@ const useHomeTalkSpot = (fitLv = -1, signOut = 0) => {
       // 横は、レイドの絵(吹き出しを出すと右へ寄る)と右上の時計・周回の札の手前まで
       const wall = Math.min(m.right - 8, jr && jr.width ? jr.left - 14 : 1e5, jn && jn.width && W > H ? jn.left - 12 : 1e5, (beside || kind === 'land') && rib ? rib.getBoundingClientRect().left - 14 : 1e5);
       const signRight = signOut && kind === 'land' && !bb ? signOut + 20 : 0;
-      const width = beside ? Math.max(180, wall - left) : size.wide ? Math.min(560, Math.max(300, wall - left - signRight)) : Math.min(IW - 16 - signRight, size.max);
+      const width = beside ? Math.max(180, wall - left) : size.wide ? Math.min(560, Math.max(300, wall - left - signRight)) : Math.min(IW - 16, size.max, signRight ? wall - left - signRight : 1e5);
       // 周回の札(右上)に ✕ がかからないように、その下へ下げる
       const lap = document.querySelector('button[data-quick-anywhere][data-screen="HOME"]'), l = lap ? lap.getBoundingClientRect() : null;
       // 縦は遠征の定位置を先に空ける。移動後のボタンを測ると吹き出しと互いに押し合う。

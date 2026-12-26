@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// ホームの「助手どうしの会話の印」(顔と吹き出し)が、台詞の箱・立ち絵・名札・時計・遠征・イベントの帯・レイド・下の入口のどれとも重ならない事を測る(社長 r1226-009・約1分)
+// ホームの「助手どうしの会話の印」(顔と吹き出し)が、台詞の箱・立ち絵・名札・時計・遠征・イベントの帯・レイド・下の入口のどれとも重ならない事と、吹き出しが顔にかからない事を測る(社長 r1226-009・約1分)
 //   縦390×844・縦320×568・横844×390・横568×320 × イベント中/後 × 台詞の開閉 × 印なし・2人・3人(台詞を開いた時は、長い台詞も)
 //   node tools/browser/home-peer-sign-spot-check.js     SHOT_DIR=… で止め絵も撮る
 'use strict';
@@ -23,6 +23,7 @@ const look = (p) => p.evaluate(() => {
   const things = [['台詞の箱', talk], ['立ち絵', talk?.querySelector('.mh-talk-art.l')], ['名札', talk?.querySelector('.mh-talk-nm')], ['×', talk?.querySelector('.mh-talk-x')], ['遠征', chip], ['時計', document.querySelector('.mh-hr-ribbon [data-quick-anywhere-slot]')?.previousElementSibling], ['イベントの帯', document.querySelector('.mh-hr-news>.mh-home-band')], ['レイド', document.querySelector('.mh-home-raid-jack-img')], ['レイドの題', document.querySelector('[data-home-raid-jack-title]')?.parentElement], ['下の入口', document.querySelector('.mh-home-dock')], ['助手の顔', document.querySelector('.mh-home-assistant-fold [data-home-assistant-toggle]')], ...[...document.querySelectorAll('.mh-home-dock button')].map((b) => ['入口の札', b])].filter(([, e]) => seen(e));
   if (sign) { const rs = [sign, ...sign.querySelectorAll('.mh-talk-art,svg')].map(box), all = { left: Math.min(...rs.map((r) => r.left)), top: Math.min(...rs.map((r) => r.top)), right: Math.max(...rs.map((r) => r.right)), bottom: Math.max(...rs.map((r) => r.bottom)) };
     for (const [n, e] of things) if (n !== '下の入口' && hit(all, box(e))) bad.push(`印と${n}`); if (all.left < 0 || all.right > innerWidth || all.top < 0) bad.push('印が画面の外');
+    const dots = box(sign.querySelector('svg')); if ([...sign.querySelectorAll('.mh-talk-art')].some((e) => hit(dots, box(e)))) bad.push('吹き出しと顔');
     const r = box(sign), h = document.elementFromPoint((r.left + r.right) / 2, (r.top + r.bottom) / 2); if (!h || !sign.contains(h)) bad.push('印を押せない'); }
   if (talk) for (const [n, e] of things) if (['遠征', '時計', 'レイドの題', '入口の札'].includes(n) && (hit(box(talk), box(e)) || hit(box(talk.querySelector('.mh-talk-x')), box(e)))) bad.push(`箱と${n}`);
   const tx = talk?.querySelector('[data-bubble-text]'), b = talk && box(talk); if (tx) { const r = box(tx); if (r.bottom > b.bottom || r.right > b.right) bad.push('台詞が箱からはみ出す'); }
