@@ -2493,7 +2493,7 @@
       const rv = rivalOf(s, list.length); if (rv) list[rv.cup].rival = rv.rival;
       // ミドル7月は副タイプの杯も出す(社長 2026-12-26 r1223-990: 副タイプの記念大会の条件になる杯が日程に無く、出る道が無かった)。
       //   ふつうのライバルのくじのあとに足すので、主タイプの杯・並び・ライバルは前のまま(途中の育成で開いても変わらない)
-      if (p.key === 'middle' && m === 7) { const t = TYPE_OF[s.species]; const sys = t && t.sub !== t.main ? t.sub : null; if (sys && CUP_SYS[sys] && !list.some(c => c.sys === sys)) { const star = CUP_STAR[p.key]; list.push({ id: `${p.key}:${m}:${sys}:${star}`, sys, star, name: cupNameAt(p.key, m, list.length, sys) || sys, prize: cupPrizeOf(p.key, m, sys, star), index: list.length }); } }
+      if (p.key === 'middle' && m === 7) { const t = TYPE_OF[s.species]; const sys = t && t.sub !== t.main ? t.sub : null; if (sys && CUP_SYS[sys] && !list.some(c => c.sys === sys)) { const star = CUP_STAR[p.key]; list.push({ id: `${p.key}:${m}:${sys}:${star}`, sys, star, name: cupNameAt(p.key, m, list.length, sys) || sys, prize: cupPrizeOf(p.key, m, sys, star), index: list.length, subType: true }); } }
       // ダービーと四大大会の決勝にはライバルを確定で出す(候補がいるときだけ。抽選のライバルと重なったら確定の方を残す)
       list.forEach(c => { if (c.sys === 'derby' || (EX_BY_SYS[c.sys] && EX_BY_SYS[c.sys].four)) { const fr = rivalForcedOf(s, c.sys); if (fr) c.rival = fr; } });
       return list.map(c => ({ ...c, entry: canEnter(s, c), done: s.wonNow.includes(`${c.sys}:${c.star}`) || s.wonBefore.includes(`${c.sys}:${c.star}`) }));
