@@ -556,6 +556,8 @@ const RaidJackScreen = ({ ev = RAID_EVENT_JACK, ways = null, initialTier = 0, on
         {tab === 'a' && totals === undefined && <div data-raid-jack-loading className="py-6 text-center text-[11px] text-slate-300">読み込み中…</div>}
         {!(tab === 'a' && (totals === undefined || !totalsReady)) && tiers.map((t, i) => {
           const isOpen = unlocked(i);
+          // いま本当に挑める段階だけ「挑戦できる」。残り0回・期間の外・通信できない時は「解放済み」(下の挑戦ボタンと同じ条件)
+          const canGo = isOpen && open && totalsReady && remaining > 0;
           // 未解放の札は低く。同じ案内の文は最初の未解放の札にだけ出す(4枚に同じ文が並んでいた・束8 r1206-011・ui-rules §0b-1・9)
           const firstLocked = tiers.findIndex((_, k) => !unlocked(k));
           const quiet = !isOpen && i !== current;
@@ -578,8 +580,8 @@ const RaidJackScreen = ({ ev = RAID_EVENT_JACK, ways = null, initialTier = 0, on
               <div className="min-w-0 flex-1">
                 <div className="flex items-center gap-2">
                   <span className="truncate text-[13px] font-black text-white">{i + 1}. {isPumpkin ? ev.afterBoss.name : raidTierNameOf(ev, tab, i, lockedOf)}</span>
-                  <span className={`shrink-0 rounded-full px-1.5 py-0.5 text-[10px] font-black ${isPumpkin ? 'bg-amber-500 text-slate-950' : done ? 'bg-emerald-600 text-white' : isOpen ? 'bg-orange-600 text-white' : 'bg-slate-700 text-slate-300'}`}>
-                    {isPumpkin ? ev.afterBossBadge : done ? '討伐済み' : isOpen ? '解放済み' : '未解放'}
+                  <span className={`shrink-0 rounded-full px-1.5 py-0.5 text-[10px] font-black ${isPumpkin ? 'bg-amber-500 text-slate-950' : done ? 'bg-emerald-600 text-white' : canGo ? 'bg-orange-600 text-white' : isOpen ? 'bg-slate-600 text-white' : 'bg-slate-700 text-slate-300'}`}>
+                    {isPumpkin ? ev.afterBossBadge : done ? '討伐済み' : canGo ? '挑戦できる' : isOpen ? '解放済み' : '未解放'}
                   </span>
                 </div>
                 {tab === 'a' ? (

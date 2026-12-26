@@ -198,7 +198,7 @@ const check = (name, ok, detail = '') => { console.log(`${ok ? 'OK' : 'NG'}: ${n
     let t = await raidText();
     // まだ開いていない段階の名前は「？？？」に伏せる(台帳 r1126-097 追記2)。番号は残る
     check('A: 5段階が並ぶ(開いた段階は名前・未解放は？？？)', ['1. ジャック男爵', '2. ジャック子爵', '3. ？？？', '4. ？？？', '5. ？？？'].every((n) => t.includes(n)) && !['ジャック伯爵', 'ジャック公爵', 'ジャック大王'].some((n) => t.includes(n)));
-    check('A: 男爵は討伐済み・子爵は解放済み・伯爵以降は未解放', /1\. ジャック男爵\s*討伐済み/.test(t) && /2\. ジャック子爵\s*解放済み/.test(t) && /3\. ？？？\s*未解放/.test(t) && /5\. ？？？\s*未解放/.test(t), t.replace(/\s+/g, ' ').slice(0, 200));
+    check('A: 男爵は討伐済み・子爵は挑戦できる・伯爵以降は未解放', /1\. ジャック男爵\s*討伐済み/.test(t) && /2\. ジャック子爵\s*挑戦できる/.test(t) && /3\. ？？？\s*未解放/.test(t) && /5\. ？？？\s*未解放/.test(t), t.replace(/\s+/g, ' ').slice(0, 200));
     check('A: 共有HPと参加人数が出る(子爵 3,200,000 のうち 500,000 を削った)', /ライフ 2,700,000 \/ 3,200,000/.test(t) && /7人が参加/.test(t));
     const silhouettes = await page.locator('[data-raid-jack-tier] img').evaluateAll((els) => els.map((e) => e.style.filter));
     check('A: 未解放の段階はシルエット(黒塗り)で見せる', silhouettes.slice(2).every((f) => /brightness\(0\)/.test(f)) && !/brightness\(0\)/.test(silhouettes[1]), JSON.stringify(silhouettes));
@@ -389,13 +389,20 @@ const check = (name, ok, detail = '') => { console.log(`${ok ? 'OK' : 'NG'}: ${n
     await page.locator('[data-raid-jack-result]').getByRole('button', { name: '戻る' }).click();
     await page.locator('[data-raid-jack-debug]').waitFor({ timeout: 20000 });
 
+    // 今日の残りが0の時は、開いている段階の札を「挑戦できる」にしない(下の挑戦ボタンと食い違わせない・2026-12-27)
+    const usedBackup = await page.evaluate(() => { const k = 'mh_raid_jack_v1'; const v = localStorage.getItem(k); const o = JSON.parse(v); o.a.used = 99; localStorage.setItem(k, JSON.stringify(o)); return v; });
     // ⑤ B
     await page.locator('[data-raid-open]').click();
     await page.locator('[data-raid-jack-screen]').waitFor({ timeout: 20000 });
+    await page.waitForFunction(() => /2\. ジャック子爵/.test(document.querySelector('[data-raid-jack-screen]').innerText), null, { timeout: 30000 });
+    t = await raidText();
+    check('A: 今日の残りが0の時は「解放済み」で、「挑戦できる」は出ない', /今日の残り\s*0/.test(t) && /2\. ジャック子爵\s*解放済み/.test(t) && !/挑戦できる/.test(t), t.replace(/\s+/g, ' ').slice(0, 200));
+    if (SHOT) await page.screenshot({ path: `${SHOT}/raid-a-used-up.png` });
+    await page.evaluate((v) => localStorage.setItem('mh_raid_jack_v1', v), usedBackup);
     await page.getByRole('tab', { name: 'グランドスラム' }).click();
     await page.waitForFunction(() => /初級ジャック/.test(document.querySelector('[data-raid-jack-screen]').innerText), null, { timeout: 30000 });
     t = await raidText();
-    check('B: 初級だけ解放済み、中級以降は未解放', /1\. 初級ジャック\s*解放済み/.test(t) && /2\. ？？？\s*未解放/.test(t) && /5\. ？？？\s*未解放/.test(t), t.replace(/\s+/g, ' ').slice(0, 180));
+    check('B: 初級だけ挑戦でき、中級以降は未解放', /1\. 初級ジャック\s*挑戦できる/.test(t) && /2\. ？？？\s*未解放/.test(t) && /5\. ？？？\s*未解放/.test(t), t.replace(/\s+/g, ' ').slice(0, 180));
     await page.waitForFunction(() => /累計ダメージランキング/.test(document.querySelector('[data-raid-jack-screen]').innerText) && /3,000,000/.test(document.querySelector('[data-raid-jack-screen]').innerText), null, { timeout: 30000 });
     check('B: 累計ダメージランキング(5段階の合計)に数字が出る', /累計ダメージランキング/.test(await raidText()) && /3,000,000/.test(await raidText()));
     check('B: 自分の累計(70,000)が出る', /あなた 70,000/.test(await page.locator('[data-raid-jack-mine]').innerText()));
@@ -411,13 +418,13 @@ const check = (name, ok, detail = '') => { console.log(`${ok ? 'OK' : 'NG'}: ${n
     await page.waitForFunction(() => /無制限/.test(document.querySelector('[data-raid-jack-screen]').innerText), null, { timeout: 30000 });
     t = await raidText();
     check('B: 回数は無制限と出て、買い足しは押せない', /今日の残り\s*無制限/.test(t) && await page.locator('[data-raid-jack-buy]').isDisabled());
-    check('B: 全段階が「解放済み」(未解放が1つも無い)', !/未解放/.test(t) && /5\. 極級ジャック\s*解放済み/.test(t), t.replace(/\s+/g, ' ').slice(0, 200));
+    check('B: 全段階が「挑戦できる」(未解放が1つも無い)', !/未解放/.test(t) && /5\. 極級ジャック\s*挑戦できる/.test(t), t.replace(/\s+/g, ' ').slice(0, 200));
     await page.locator('[data-raid-jack-tier="b5"]').click();
     check('B: 極級でも挑戦ボタンが押せる', await page.locator('[data-raid-jack-challenge]').isEnabled());
     await page.getByRole('tab', { name: 'レイドバトル' }).click();
     await page.waitForFunction(() => /無制限/.test(document.querySelector('[data-raid-jack-screen]').innerText), null, { timeout: 30000 });
     t = await raidText();
-    check('A: 全段階が「解放済み」(未解放が1つも無い)', !/未解放/.test(t) && /5\. ジャック大王\s*解放済み/.test(t), t.replace(/\s+/g, ' ').slice(0, 200));
+    check('A: 全段階が「挑戦できる」(未解放が1つも無い)', !/未解放/.test(t) && /5\. ジャック大王\s*挑戦できる/.test(t), t.replace(/\s+/g, ' ').slice(0, 200));
     // ⑦ 大王を倒したあと: 「累計ダメージ(全段階の合計)」のランキングへ切り替えられる
     check('大王が倒れる前は、ランキングの切り替えが出ない', (await page.locator('[data-raid-jack-all-toggle]').count()) === 0);
     bossDown = true;
