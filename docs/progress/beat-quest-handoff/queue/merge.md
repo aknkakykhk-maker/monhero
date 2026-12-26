@@ -256,7 +256,7 @@
 | r1226-044 | モグリくん | claude/beat-dungeon-b11-1226 | 4d835fc006eeef757279c622b8b3537e2448eefb | 2026-12-26 14:24 | 2026-12-26 20:08 | マージ済み | [#11064](https://github.com/aknkakykhk-maker/monhero/pull/11064) | 束88(#11077)で main に入った main eccbd6aa40fd64f922dce6e956c719dafa136b1e |
 | beat-burning-flower-1226 | コーデックス | codex-burning-flower-final | a5d24a5d54132290501c625f8b833bec421f9c9d | 2026-12-26 17:41 | 2026-12-26 17:41 | 保留 | 未作成 | (窓口 12/26 20:52: シンキョクくんが枝 claude/song-burning-flower で引き取り済み。そちらで PR を出す) [モンビー新曲 Burning Flower・1番・検査係へ](../requests/beat-burning-flower-20261226-1741-codex.md) |
 | r1226-052 | モグリくん | claude/beat-dungeon-return-1226 | 6c1c3eeef3365b9163710d5efc3716e132e8ad64 | 2026-12-26 20:47 | 2026-12-27 03:04 | マージ済み | [#11097](https://github.com/aknkakykhk-maker/monhero/pull/11097) | 束96(#11111)で main に入った main 1515fd95b2f43141d7488c13535b5cc3c4adb54d |
-| r1226-093 | モグリくん | claude/beat-dungeon-next-1226 | 61d873e2fbaea9c8b5181611bd78bd281ee81fc6 | 2026-12-27 03:44 | 2026-12-27 03:44 | 準備済み | 未作成 | 点検の直し3本目。社長OK r1226-093・ミハリ不要(道具の判定)・手元の検査OK。PRを作る |
+| r1226-093 | モグリくん | claude/beat-dungeon-next-1226 | 61d873e2fbaea9c8b5181611bd78bd281ee81fc6 | 2026-12-27 03:44 | 2026-12-27 03:45 | 処理中 | 未作成 | 点検の直し3本目。社長OK r1226-093・ミハリ不要(道具の判定)・手元の検査OK。PRを作る |
 
 ## 12月22日朝の切り替えに備えた控え（コーデックス12）
 
