@@ -40,6 +40,13 @@
 //                            (公開の印の一覧 RELEASE_FLAGS には登録しない。登録の無い印は、いつも切として扱われる)
 const CHANGELOG = [
   {
+    date: "2026-12-26 18:46", type:'update', group:'battle', status:'new', title:'AUTO設定の決定し忘れを、移る前に知らせます',
+    items:[
+      'AUTO設定を変えたあと「決定」を押さずにほかの画面へ移ろうとすると、確かめる窓が出るようになりました。',
+      '「キャンセル」を押すと、変えた所を残したままAUTO設定に戻れます。',
+    ],
+  },
+  {
     date: "2026-12-26 15:40", type:'fix', group:'battle', status:'new', releaseFlag:'expedition', helpId:'expedition', title:'遠征で、直した割合が使われないことがあったのを直しました',
     items:[
       '絆経験値の割合を変えてから「全部受け取る」を押すと、前の割合で配られていたのを直しました。',
