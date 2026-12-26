@@ -1,0 +1,33 @@
+import os,sys
+for k in('OPENBLAS_NUM_THREADS','OMP_NUM_THREADS','MKL_NUM_THREADS','NUMBA_NUM_THREADS'):os.environ[k]='1'
+import json,subprocess,time,numpy as np,mt
+from concurrent.futures import ProcessPoolExecutor
+C='cache';os.makedirs(C,exist_ok=True)
+def ons(path):
+    import librosa
+    k=C+'/'+os.path.basename(path)+'.npz'
+    if os.path.exists(k):z=np.load(k);return z['t'],z['w']
+    raw=subprocess.run(['ffmpeg','-v','error','-i',path,'-ac','1','-ar','22050','-f','f32le','-'],capture_output=True,check=True).stdout
+    y=np.frombuffer(raw,np.float32)
+    # 道具と同じ計算
+    S=librosa.feature.melspectrogram(y=y,sr=22050,n_fft=512,hop_length=64,n_mels=48)
+    L=librosa.power_to_db(S+1e-7);lag=6
+    f=np.r_[np.zeros(lag),np.maximum(0,L[:,lag:]-L[:,:-lag]).mean(0)]
+    pk=librosa.util.peak_pick(f,pre_max=12,post_max=12,pre_avg=40,post_avg=40,delta=2.0,wait=16)
+    t=(np.arange(len(f))*64/22050-lag*64/22050/2)[pk]*1000
+    # 別の測り方用: 振幅の立ち上がり(低域/全域)の生の包絡 1ms刻み
+    np.savez(k,t=t,w=f[pk],f=f.astype(np.float32),y=(y[:len(y)//2*2].reshape(-1,2).mean(1)).astype(np.float16))
+    return t,f[pk]
+mt.onsets=ons
+def job(a):
+    t0=time.time();r=mt.measure(a);r['sec']=time.time()-t0;return r
+if __name__=='__main__':
+    data=json.loads(subprocess.run(['node','-e',mt.NODE,mt.ROOT],capture_output=True,text=True,check=True).stdout)
+    json.dump(data,open('songs.json','w'))
+    ids=sorted(data,key=lambda k:-os.path.getsize(mt.ROOT+'/'+data[k]['audio']))
+    print(len(ids),'曲',flush=True)
+    out=[]
+    with ProcessPoolExecutor(4) as ex:
+        for r in ex.map(job,[(k,data[k],[]) for k in ids]):out.append(r)
+    json.dump(out,open('r1.json','w'),ensure_ascii=False,indent=1)
+    print('1曲の平均秒',np.mean([r['sec'] for r in out]))

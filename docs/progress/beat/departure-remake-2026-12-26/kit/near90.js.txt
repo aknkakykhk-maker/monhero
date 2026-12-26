@@ -1,0 +1,3 @@
+const fs=require('fs'),vm=require('vm'),R=require('/home/user/monhero/tools/mode/rhythm-chart-hand-rules.js');
+const c=vm.runInNewContext(fs.readFileSync('/home/user/monhero/monster-hero/data/rhythm-mode.js','utf8')+'\n;({m:RHYTHM_SONGS})',{});
+for(const [id,d] of [['departure','MASTER'],['departure_short','EXPERT'],['grievous_lady','EASY'],['grievous_lady','NORMAL']]){const n=c.m.find(s=>s.songId===id).difficulties[d].notes,a=R.analyze(n).fastSameSide;console.log(id,d,JSON.stringify(a));for(const x of a)console.log(n.filter(k=>Math.abs(k.timeMs-x.at)<700).map(k=>`${k.type}@${k.timeMs}${k.endTimeMs?'-'+k.endTimeMs:''} s${k.subLane} w${k.subLaneWidth}${k.monsterSlot?' M'+k.monsterSlot:''}`).join('\n  '));}

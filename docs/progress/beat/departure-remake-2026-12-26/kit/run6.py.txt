@@ -1,0 +1,45 @@
+import json,os,numpy as np
+from concurrent.futures import ProcessPoolExecutor
+from run2 import env,DT,shift
+C={r['id']:r for r in json.load(open('r3.json'))}
+def job(x):
+    k,s=x;E=env(np.load('cache/'+os.path.basename(s['audio'])+'.npz')['y'].astype(np.float32));Em=E.mean()
+    Es=np.convolve(E,np.ones(5)/5,'same')
+    reg=60000/s['beats'][0];bases=[60000/np.median(np.diff(C[k]['beats'])),reg]
+    if reg*.75>70:bases.append(reg*.75)
+    # 曲で共通の癖
+    al=np.concatenate([np.array(n,float) for n in s['notes'].values()]);Ls=np.arange(-36,37,4.)
+    f=lambda t,l:Es[np.clip(np.round((t+l)/DT).astype(int),0,len(E)-1)]
+    lag=Ls[np.argmax([f(al,l).mean() for l in Ls])]
+    res={d:[[],[],[]] for d in s['notes']};wins=[]
+    end=al.max()
+    for a in np.arange(0,end,12000):
+        best=(-1,)
+        for bb in bases:
+            for b in bb*np.arange(.97,1.0301,.002):
+                g=30000/b;j=np.arange(0,12000/g)[None,:]*g;ph=np.arange(0,g,6)[:,None];p=ph+j
+                ev=(p//1000%2==0);v=f(a+p,0);sc=((v*ev).sum(1)/ev.sum(1));i=sc.argmax()
+                if sc[i]>best[0]:best=(sc[i],b,ph[i,0])
+        _,b,ph=best;g=15000/b
+        nn=[0,0]
+        for d,n in s['notes'].items():
+            t=np.unique(np.array(n,float));t=t[(t>=a)&(t<a+12000)&((t-a)//1000%2==1)]
+            if not len(t):continue
+            sn=a+ph+np.round((t+lag-a-ph)/g)*g
+            res[d][0]+=list(f(t,lag));res[d][1]+=list(f(sn,0));res[d][2]+=list(abs(sn-t-lag))
+            if d=='MASTER':nn=[f(t,lag).mean()/Em,f(sn,0).mean()/Em,float(np.median(abs(sn-t-lag))),len(t)]
+        wins.append([int(a/1000),round(b,1)]+[round(float(z),2) for z in nn])
+    o=dict(id=k,lag=float(lag),win=wins,ch={})
+    rg=np.random.default_rng(0)
+    for d,(x0,x1,e) in res.items():
+        x0,x1=np.array(x0),np.array(x1);D=x1-x0;bs=[D[rg.integers(0,len(D),len(D))].mean() for _ in range(300)]
+        o['ch'][d]=dict(now=round(float(x0.mean()/Em),2),fit=round(float(x1.mean()/Em),2),z=round(float(D.mean()/np.std(bs)),1),err=round(float(np.median(e)),1))
+    return o
+if __name__=='__main__':
+    data=json.load(open('songs.json'))
+    with ProcessPoolExecutor(4) as ex:o=list(ex.map(job,data.items(),chunksize=1))
+    json.dump(o,open('r6.json','w'),ensure_ascii=False)
+    A={r['id']:r for r in json.load(open('r1.json'))}
+    for r in sorted(o,key=lambda r:-r['ch']['MASTER']['z']):
+        m,e=r['ch']['MASTER'],r['ch']['EASY'];a=A[r['id']]['charts']
+        print(r['id'],'M',m['now'],'>',m['fit'],'z',m['z'],'err',m['err'],'| E',e['now'],'>',e['fit'],'z',e['z'],'| 道具mid',a['EASY']['mid'],a['MASTER']['mid'])

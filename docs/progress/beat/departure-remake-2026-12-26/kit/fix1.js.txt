@@ -1,0 +1,18 @@
+const fs=require('fs'),M='/home/user/monhero/monster-hero/rhythm-charts/',AU='/home/user/monhero/tools/mode/authoring/';
+const q=285.7143/4;
+// Grievous Lady EASY・NORMAL: 全ノーツの時刻(始まり・終わり)を16分1つぶん後ろへ。レーン・幅・種類・枠は変えない
+let f=M+'grievous_lady.js',s=fs.readFileSync(f,'utf8'),n=0;
+for(const d of ['easy','normal']){const A=`// <grievous-lady-v3-${d}-notes>`,B=`// </grievous-lady-v3-${d}-notes>`,a=s.indexOf(A)+A.length,b=s.indexOf(B);
+  const body=s.slice(a,b),done=body.replace(/\b([th])\(([^()]*)\)/g,(m,k,x)=>{const v=x.split(',');if(v.some(y=>!/^-?[\d.]+$/.test(y)))throw Error(m);
+    // 格子の番号で数えてから時刻へ戻す(丸めの誤差をためない)
+    const mv=t=>Math.round(2240+(Math.round((t-2240)/q)+1)*q);const chk=t=>{if(Math.abs(2240+Math.round((t-2240)/q)*q-t)>1.01)throw Error('格子に無い '+m);};
+    chk(+v[0]);v[0]=mv(+v[0]);if(k==='h'){chk(+v[3]);v[3]=mv(+v[3]);}n++;return `${k}(${v.join(',')})`;});
+  s=s.slice(0,a)+done+s.slice(b);}
+fs.writeFileSync(f,s);console.log('Grievous ずらした',n);
+// departure: 同じ側の押し始めが90ms未満の所。直前の単発を反対の手の側へ(時刻・幅・数は同じ)
+for(const [g,from,to,j,lane] of [['departure.js','t(43064,1,3,0)','t(43064,8,3,0)','departure-v3-fixed-master',[1,8]],['departure_short.js','t(32518,6,5,0)','t(32518,1,5,0)','departure-short-v3-fixed-expert',[6,1]]]){
+  f=M+g;s=fs.readFileSync(f,'utf8');const k=s.split(from).length-1;console.log(g,from,k,'か所');const name=j.includes('short')?'departure-short-v3-expert':'departure-v3-master',a=s.indexOf(`// <${name}-notes>`),b=s.indexOf(`// </${name}-notes>`),i=s.indexOf(from,a);if(i<0||i>b||s.indexOf(from,i+1)>0&&s.indexOf(from,i+1)<b)throw Error('1か所に決まらない');
+  s=s.slice(0,i)+to+s.slice(i+from.length);fs.writeFileSync(f,s);
+  const p=AU+j+'.json',raw=fs.readFileSync(p,'utf8'),o=JSON.parse(raw),t=+/\((\d+)/.exec(from)[1],hit=o.notes.filter(x=>Math.abs(o.beatZeroMs+x.grid*60000/o.bpm/o.subdivisionsPerBeat-t)<2&&x.type==='TAP'&&x.subLane===lane[0]);
+  if(hit.length!==1)throw Error(j+' '+hit.length);hit[0].subLane=lane[1];hit[0].lane=Math.floor(lane[1]/2);
+  const ind=/^\{\n( +)/.exec(raw);fs.writeFileSync(p,JSON.stringify(o,null,ind?ind[1].length:0)+(raw.endsWith('\n')?'\n':''));}

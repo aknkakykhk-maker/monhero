@@ -1,0 +1,12 @@
+// 作業用の写しだけ: 全曲版に書いた departure 2曲の譜面と一覧の行を、曲別の正本と common.txt へ戻す
+const fs=require('fs'),[lab,orig]=process.argv.slice(2);
+const RT='monster-hero/data/rhythm-mode.js',src=fs.readFileSync(`${lab}/${RT}`,'utf8'),old=fs.readFileSync(`${orig}/${RT}`,'utf8');
+const {markerBlock}=require('/home/user/monhero/tools/mode/rhythm-runtime-notes.js');
+for(const [id,m] of [['departure','departure-v3'],['departure_short','departure-short-v3']]){const f=`${lab}/monster-hero/rhythm-charts/${id}.js`;let s=fs.readFileSync(f,'utf8');
+  for(const d of ['easy','normal','hard','expert','master','hell']){const n=`${m}-${d}`,a=markerBlock(src,n),b=markerBlock(s,n);if(!a||!b)throw Error(n);s=s.slice(0,b.from)+src.slice(a.from,a.to)+s.slice(b.to);}
+  fs.writeFileSync(f,s);}
+const strip=t=>{for(const m of ['departure-v3','departure-short-v3'])for(const d of ['easy','normal','hard','expert','master','hell']){const b=markerBlock(t,`${m}-${d}`);t=t.slice(0,b.from)+t.slice(b.to);}return t.split('\n');};
+const A=strip(old),B=strip(src);if(A.length!==B.length)throw Error('行数が違う '+A.length+' '+B.length);
+let c=fs.readFileSync(`${lab}/tools/mode/song-files/common.txt`,'utf8');let n=0;
+A.forEach((l,i)=>{if(l===B[i])return;const k=c.split(l).length-1;if(k!==1){console.log('common に',k,'回:',l.length,l.slice(0,120));return;}c=c.replace(l,()=>B[i]);n++;console.log('  直した行:',B[i].slice(0,160));});
+fs.writeFileSync(`${lab}/tools/mode/song-files/common.txt`,c);console.log(lab,n,'行');

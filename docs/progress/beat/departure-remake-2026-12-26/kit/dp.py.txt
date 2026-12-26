@@ -1,0 +1,21 @@
+import numpy as np
+from numba import njit
+@njit(cache=True)
+def _dp(x,p,tight):
+    n=len(x);lo=int(round(p/2));hi=int(round(p*2));pen=np.empty(hi+1)
+    for d in range(lo,hi+1):pen[d]=tight*np.log(d/p)**2
+    C=np.zeros(n);B=np.full(n,-1)
+    for i in range(n):
+        best=-1e18;bj=-1
+        for d in range(lo,min(hi,i)+1):
+            v=C[i-d]-pen[d]
+            if v>best:best=v;bj=i-d
+        if bj>=0 and best>0:C[i]=x[i]+best;B[i]=bj
+        else:C[i]=x[i]
+    return C,B
+def beats(D,hop_s,bpm,tight):
+    p=60/bpm/hop_s;x=D/D.std()
+    w=np.exp(-.5*(np.arange(-20,21)/ (0.008/hop_s))**2);x=np.convolve(x,w/w.sum(),'same');x=x/x.std()
+    C,B=_dp(x,p,float(tight));e=len(C)-int(p*2);i=e+int(np.argmax(C[e:]));o=[]
+    while i>=0:o.append(i);i=B[i]
+    return np.array(o[::-1])

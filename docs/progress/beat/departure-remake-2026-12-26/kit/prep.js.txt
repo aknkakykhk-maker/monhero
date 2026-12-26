@@ -1,0 +1,6 @@
+const fs=require('fs'),[lab,cf,cs]=process.argv.slice(2);const p=f=>`${lab}/${f}`;
+let f=p('tools/mode/authoring/rhythm-song-registry.json'),r=JSON.parse(fs.readFileSync(f));
+if(+cf<1)r.songs.departure.challengeFactor=+cf;if(+cs<1)r.songs.departure_short.challengeFactor=+cs;fs.writeFileSync(f,JSON.stringify(r,null,1));
+f=p('tools/mode/rhythm-hell-mix.js');let s=fs.readFileSync(f,'utf8');
+s=s.replace("departure:{marker:'departure-v3',zero:621,beat:384.0","departure:{marker:'departure-v3',zero:876,beat:340.9091").replace("departure_short:{marker:'departure-short-v3',zero:641,beat:384.0","departure_short:{marker:'departure-short-v3',zero:899,beat:340.9091");fs.writeFileSync(f,s);
+for(const [id,a,b] of [['departure',621,876],['departure_short',641,899]]){for(const g of ['monster-hero/data/rhythm-mode.js',`monster-hero/rhythm-charts/${id}.js`]){f=p(g);s=fs.readFileSync(f,'utf8');const re=new RegExp(`\\[\\s*384(\\.0)?,\\s*${a},\\s*4\\s*\\]`,'g');const n=(s.match(re)||[]).length;s=s.replace(re,`[340.9091,${b},4]`);fs.writeFileSync(f,s);console.log(lab,g,'拍の表',n);}}

@@ -1,0 +1,15 @@
+import subprocess,numpy as np,sys
+def load(f):return np.frombuffer(subprocess.run(['ffmpeg','-v','error','-i',f,'-ac','1','-ar','22050','-f','f32le','-'],capture_output=True).stdout,np.float32)
+w=np.exp(-2j*np.pi*np.outer(np.arange(128),[1700/22050,2400/22050]))*np.hanning(128)[:,None]
+def look(y,s,L,a,beat,zero,nm):
+    fr=np.lib.stride_tricks.sliding_window_view(y,128)[::11];e=np.log(np.abs(fr@w).max(1)+1e-3);d=np.maximum(0,e[10:]-e[:-10]);T=(np.arange(len(d))+10)*11/22050*1000+3
+    k=np.arange(np.ceil((a*1000-zero)/beat),(a*1000+L*1000-zero-80)/beat);t=zero+k*beat-a*1000+s*1000
+    r=[(np.interp(t+o,T,d).mean()/d.mean(),o) for o in range(-160,161,2)];b=max(r);print(nm,len(t),'回 ずれ',b[1],'ms 強さ比',round(float(b[0]),1))
+if __name__=='__main__':
+    N,W=(384,621),(60000/176,876)
+    for i,(a,L) in enumerate(((0,20),(24,14),(82,18))):
+        for j,g in enumerate((N,W)):
+            look(load(f'vid/departure-now-vs-fixed-{i}{j}.wav'),0,L,a,*g,f'wav{i}{j}');pass
+    y=load(sys.argv[1]);s=0
+    for i,(a,L) in enumerate(((0,20),(24,14),(82,18))):
+        for j,g in enumerate((N,W)):look(y,s,L,a,*g,f'通し{i}{j}');s+=L

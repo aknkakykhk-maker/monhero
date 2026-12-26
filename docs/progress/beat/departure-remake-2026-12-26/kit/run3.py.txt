@@ -1,0 +1,60 @@
+import os,sys
+for k in('OPENBLAS_NUM_THREADS','OMP_NUM_THREADS','MKL_NUM_THREADS','NUMBA_NUM_THREADS'):os.environ[k]='1'
+import json,time,numpy as np
+from concurrent.futures import ProcessPoolExecutor
+from run2 import env,shift,DT,LG,prof
+R1={r['id']:r for r in json.load(open('r1.json'))};R2={r['id']:r for r in json.load(open('r2.json'))}
+def fold(b):
+    while b<85:b*=2
+    while b>=200:b/=2     # 拍として追う速さ。8分・16分の格子は同じになる
+    return b
+def subs(bt,n): return np.interp(np.arange(0,len(bt)-1+1e-9,1/n),np.arange(len(bt)),bt)
+def con(E,t,lag):
+    p=prof(E,t);return p[abs(LG-lag)<=8].max()/E.mean()
+def snap(t,g):
+    i=np.clip(np.searchsorted(g,t),1,len(g)-1);return np.where(abs(g[i]-t)<abs(g[i-1]-t),g[i],g[i-1])
+def job(a):
+    from dp import beats
+    k,s=a;t0=time.time();z=np.load('cache/'+os.path.basename(s['audio'])+'.npz');E=env(z['y'].astype(np.float32))
+    D=E[:len(E)//2*2].reshape(-1,2).mean(1).astype(np.float64);hop=2*DT/1000
+    reg=60000/s['beats'][0];cand=[]
+    for b in {round(fold(x),2) for x in(reg,reg*.75,R1[k]['best'],R2[k]['best2'],R2[k]['near2'] or reg)}:
+        for tight in(100,600):
+            f=beats(np.maximum(D-1,0)**.5,hop,b,tight)
+            bt=np.asarray(f)*hop*1000
+            if len(bt)<30:continue
+            ivl=np.diff(bt);
+            g8=subs(bt,2);g16=subs(bt,4);off=g16[1::2]
+            # 拍の頭は追いかけで選んだ場所なので、選んでいない8分裏で点を付ける
+            c8=prof(E,g8[1::2])[abs(LG)<=8].max()/E.mean();cb=prof(E,bt)[abs(LG)<=8].max()/E.mean()
+            cand.append((c8+cb*.3,b,tight,round(float(c8),2),round(float(cb),2),bt))
+    cand.sort(key=lambda c:-c[0]);_,b,ti,c8,cb,bt=cand[0]
+    loc=60000/np.array([np.median(np.diff(bt)[i:i+16]) for i in range(0,len(bt)-16,8)])
+    # 登録の格子(つなぎ目・曲線込み)の8分裏の点
+    T0=s['beats'][1];per=s['beats'][0];gr=np.arange(T0,len(E)*DT-200,per/2);gr=gr+shift(gr,s['beats'])
+    pr=prof(E,gr);reg8=pr.max()/E.mean()
+    o=dict(id=k,bpm3=b,tight=ti,off8=c8,beat=cb,reg8=round(float(reg8),2),loc=[round(float(np.percentile(loc,q)),2) for q in(5,50,95)],
+      bpmMean=round(float(60000*(len(bt)-1)/(bt[-1]-bt[0])),3),cands=[(c[1],c[2],c[3],c[4]) for c in cand[:5]],charts={})
+    g16=subs(bt,4);g12=np.unique(np.r_[g16,subs(bt,3)])
+    for d,n in s['notes'].items():
+        t=np.unique(np.array(n,float));lag=R2[k]['charts'][d]['lag'];P=prof(E,t)
+        # 今のノーツの癖(一定のずれ)は引いてから本当の拍へ寄せる。癖は格子との差の真ん中でも比べる
+        best=None
+        for L in np.arange(-60,61,4.):
+            sn=snap(t+L,g16);c=con(E,sn,0)
+            dd=np.median(abs(sn-(t+L)));
+            if best is None or dd<best[0]:best=(dd,L,c,sn)
+        dd,L,c,sn=best;e=abs(sn-(t+L))
+        now=con(E,t,lag)
+        W=[]
+        for a0 in np.arange(0,t[-1],10000):
+            m=(t>=a0)&(t<a0+10000)
+            if m.sum()>=6:W.append([int(a0/1000),round(float(np.median((sn-(t+L))[m])),0),round(float(np.median(e[m])),0),round(float(con(E,t[m],lag)),2),round(float(con(E,sn[m],0)),2)])
+        o['charts'][d]=dict(now=round(float(now),2),snap=round(float(c),2),err=round(float(dd),1),e25=round(float((e>25).mean()*100)),L=float(L),win=W)
+    o['beats']=[round(float(x),1) for x in bt];o['sec']=time.time()-t0;return o
+if __name__=='__main__':
+    data=json.load(open('songs.json'));ids=sys.argv[1:] or list(data)
+    with ProcessPoolExecutor(4) as ex:o=list(ex.map(job,[(k,data[k]) for k in ids]))
+    json.dump(o,open('r3.json' if len(sys.argv)<2 else 'r3t.json','w'),ensure_ascii=False);print(len(o),np.mean([r['sec'] for r in o]))
+    if len(sys.argv)>1:
+        for r in o:r.pop('beats');[c.pop('win') for c in r['charts'].values()];print(json.dumps(r,ensure_ascii=False))

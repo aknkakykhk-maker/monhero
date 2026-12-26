@@ -1,0 +1,39 @@
+import run3,os,json,sys,numpy as np
+from concurrent.futures import ProcessPoolExecutor
+from run2 import env,DT,LG,prof
+import mt
+A={r['id']:r for r in json.load(open('r1.json'))};B={r['id']:r for r in json.load(open('r2.json'))};C={r['id']:r for r in json.load(open('r3.json'))}
+def job(a):
+    k,s=a;z=np.load('cache/'+os.path.basename(s['audio'])+'.npz');E=env(z['y'].astype(np.float32));c=C[k];bt=np.array(c['beats'])
+    # 速さの動き: 32拍ごとの傾き
+    v=np.array([60000/np.polyfit(np.arange(33),bt[i:i+33],1)[0] for i in range(0,len(bt)-33,8)])
+    g16=run3.subs(bt,4);isb=np.arange(len(g16))%4==0
+    allt=np.unique(np.concatenate([np.array(n,float) for n in s['notes'].values()]))
+    # 曲で共通の癖: 全難易度のノーツをまとめて、近い打点との差の真ん中(±35msだけで2回)
+    o=z['t'];e=mt.near(allt,o);m=0.
+    P=prof(E,allt);m0=float(LG[P.argmax()])
+    cen=max(np.arange(-40,41,2.),key=lambda x:(abs(e-x)<=12).sum());m=float(np.median(e[abs(e-cen)<=15]))
+    out=dict(id=k,bias=round(m,1),tempo=[round(float(np.percentile(v,q)),2) for q in(5,50,95)],charts={})
+    for d,n in s['notes'].items():
+        t=np.unique(np.array(n,float));ee=mt.near(t,o);ee=ee[abs(ee)<=70];ab=abs(ee-m)
+        L=c['charts'][d]['L'];i=np.clip(np.searchsorted(g16,t+L),1,len(g16)-1);i=np.where(abs(g16[i]-t-L)<abs(g16[i-1]-t-L),i,i-1)
+        h=~isb[i];r=dict(mid2=round(float(np.median(ab)),1),o25=round(float((ab>25).mean()*100)),o40=round(float((ab>40).mean()*100)))
+        if h.sum()>=30:
+            u=t[h];w=g16[i][h];lag=B[k]['charts'][d]['lag']
+            r['hn']=round(float(run3.con(E,u,lag)),2);r['hs']=round(float(run3.con(E,w,0)),2)
+        W=c['charts'][d]['win'];bad=[x[0] for x in W if x[2]>=12 and x[4]>x[3]*1.2]
+        r['bad']=len(bad);r['nw']=len(W);r['badAt']=bad
+        out['charts'][d]=r
+    return out
+if __name__=='__main__':
+    data=json.load(open('songs.json'))
+    with ProcessPoolExecutor(4) as ex:o=list(ex.map(job,data.items()))
+    json.dump(o,open('r4.json','w'),ensure_ascii=False)
+    print('id 登録 fit | 最良 fit | 速さ5-50-95 | E mid2/25/40 bad | M mid2/25/40 hn>hs bad/nw')
+    def key(r):
+        m=r['charts']['MASTER'];return -m['bad']/max(1,m['nw'])
+    for r in sorted(o,key=key):
+        k=r['id'];a=A[k];E=r['charts']['EASY'];M=r['charts']['MASTER'];H=r['charts'].get('HELL')
+        if M['bad']/M['nw']<.08 and E['bad']/E['nw']<.08 and M['mid2']<8 and E['mid2']<8: continue
+        f=lambda c:f"{c['mid2']}/{c['o25']}/{c['o40']} h{c.get('hn')}>{c.get('hs')} b{c['bad']}/{c['nw']}"
+        print(k,a['bpm'],a['fit'],'|',a['best'],a['bestFit'],'|',r['tempo'],'|',f(E),'|',f(M),'|',M['badAt'] if 0<M['bad']<M['nw']*.75 else '')

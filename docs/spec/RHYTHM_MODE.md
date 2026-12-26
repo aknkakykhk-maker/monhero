@@ -8766,3 +8766,10 @@ songId `the_kiosk_beat`。元の音源(mp3)とジャケットは `tools/art-sour
 - MHB CHART ENGINE Rev.50。強弱に合わせた左右の流れと折り返すチェインスライドを使う。ボス曲なので `chartIntensity:'extreme'`。生成時の `challengeFactor` を1.0／1.15／1.3で比べ、MASTERの密度を保ち、NORMALとHARDにも段差が残る1.15を採用。
 - 45.156秒から減速し、選択の声で2度戻す。67.489秒からはキックの切れ目で4度止める。HELLは34.489秒から右手、87.822秒から左手が空中に回る見せ場を作った。
 - 終わりは音源に合わせて手で仕上げた。16分の格子番号1152と1158で2打、アナウンスの間は叩かず、1248〜1263で再開、1264（107.822秒）で終了。EASYは4分、NORMALとHARDは8分、EXPERTは4つごとに1音休み、MASTERは左右交互に16打、HELLは左手を空中に置いたまま右手と交互に16打。再生成時は声と残響を拾うため、最後の2打から先は仕上げ済みの譜面を参照する。
+
+## departure! の作り直し（2026-12-26・台帳 r1226-115）
+
+- 登録の速さが 156.25 BPM で、音(176 BPM)とずれていた。`departure` は 176 BPM・拍の頭 876ms、`departure_short` は 176 BPM・拍の頭 899ms で全難易度を作り直した
+- **歯ごたえ**: 社長の決め「今と同じ難しさで公開」に合わせ、`departure` は `challengeFactor:0.76`、`departure_short` は `challengeFactor:0.78`。自動のままだと MASTER が Lv.25 / 28 になり、前の 22 / 24 より重くなる
+- HELL の `variant` は 3 / 0。4通りのうち、測った Lv. が前と同じ 36 で、交差と届きにくい所が少ない物を選んだ
+- 比べた数字と見本: `docs/progress/beat/departure-remake-2026-12-26/README.md`

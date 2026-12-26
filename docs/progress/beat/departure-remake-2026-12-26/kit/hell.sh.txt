@@ -1,0 +1,1 @@
+cd /tmp/claude-0/s/037019741920/scratchpad/lab$1; s=$(date +%s); node tools/mode/rhythm-hell-mix.js --song $2 --variant $3 > ../hell/$1-$2-$3.log 2>&1; echo "$1 $2 $3 exit $? $(( $(date +%s)-s ))秒" >> ../hell/done.txt
