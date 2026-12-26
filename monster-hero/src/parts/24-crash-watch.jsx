@@ -375,9 +375,10 @@ const CrashWatchNotice = ({ screen, mode }) => {
   const last = list[0];
   const close = () => { CRASH_WATCH.markSeen(); setList([]); };
   return (
-    <ModalFrame label="前回のプレイが途中で終わりました" onClose={close} border="border-sky-400/70" zIndex={MODAL_Z.dialog}>
-      <div data-crash-notice className="space-y-3 text-white">
-        <p className="mh-win-hd text-[16px] font-black leading-snug text-center" style={JA_WRAP_STYLE}>{jaWrap(`前回、${crashWatchScreenLabel(last.screen, last.mode)}の途中でゲームが終わってしまったようです`)}</p>
+    <ModalSheet label="前回のプレイが途中で終わりました" onClose={close} dataProps={{ 'data-crash-notice': '' }}
+      title={<span style={JA_WRAP_STYLE}>{jaWrap(`前回、${crashWatchScreenLabel(last.screen, last.mode)}の途中でゲームが終わってしまったようです`)}</span>}
+      footer={<ModalSheetButton back data-crash-notice-close onClick={close}>閉じる</ModalSheetButton>}>
+      <div className="space-y-3 text-white">
         <p className="text-[13px] leading-relaxed text-slate-300" style={JA_WRAP_STYLE}>{jaWrap('スマホのメモリが足りなくなると、ゲームが閉じられることがあります。ほかのアプリを閉じてから遊ぶと起きにくくなります。')}</p>
         <div className="rounded-2xl bg-slate-900 p-3 text-[12px] leading-relaxed text-slate-200">
           {list.slice(0, 3).map((e, i) => (
@@ -388,8 +389,7 @@ const CrashWatchNotice = ({ screen, mode }) => {
           ))}
         </div>
         <p className="text-[12px] leading-relaxed text-slate-400" style={JA_WRAP_STYLE}>{jaWrap('何度も起きるときは、この画面を撮って知らせてもらえると直す手がかりになります。')}</p>
-        <div className="pt-2"><PlateButton thin wide data-crash-notice-close onClick={close}>閉じる</PlateButton></div>
       </div>
-    </ModalFrame>
+    </ModalSheet>
   );
 };

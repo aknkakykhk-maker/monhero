@@ -1,0 +1,71 @@
+import os,sys
+for k in('OPENBLAS_NUM_THREADS','OMP_NUM_THREADS','MKL_NUM_THREADS'):os.environ[k]='1'
+import json,time,numpy as np
+from concurrent.futures import ProcessPoolExecutor
+R='/home/user/monhero'
+SR=11025;H=22;DT=H/SR*1000   # 約2ms
+def env(y):
+    n=256
+    y=np.r_[np.zeros(n//2),y,np.zeros(n)].astype(np.float32)
+    fr=np.lib.stride_tricks.sliding_window_view(y,n)[::H]
+    S=np.abs(np.fft.rfft(fr*np.hanning(n).astype(np.float32),axis=1)).astype(np.float32)
+    # 8帯域にまとめ log圧縮。道具(mel48・dB・n_fft512)とは窓も帯域も圧縮も違う
+    ed=[0,3,6,10,16,26,42,70,129];B=np.stack([S[:,a:b].sum(1) for a,b in zip(ed,ed[1:])],1)
+    B=np.log1p(B/ (np.median(B,0)+1e-6)*2)
+    d=np.zeros(len(B));L=5
+    d[L:]=np.maximum(0,B[L:]-B[:-L]).sum(1)
+    d=np.r_[d[L//2:],np.zeros(L//2)]
+    w=int(3000/DT);m=np.convolve(d,np.ones(w)/w,'same')+1e-3
+    return np.minimum(d/m,8)
+def shift(t,b):
+    s=np.zeros_like(t)
+    if len(b)>3 and b[3]:
+        for at,sh in b[3]: s=np.where(t>=at,sh,s)
+    if len(b)>4 and b[4]:
+        p=np.array(b[4],float);s=s+np.interp(t,p[:,0],p[:,1])
+    return s
+LG=np.arange(-100,101,4.)
+def prof(E,t):
+    i=np.round((t[:,None]+LG)/DT).astype(int);ok=(i>=0)&(i<len(E))
+    return np.where(ok,E[np.clip(i,0,len(E)-1)],0).mean(0)
+def job(a):
+    k,s=a;t0=time.time()
+    z=np.load('cache/'+os.path.basename(s['audio'])+'.npz');E=env(z['y'].astype(np.float32))
+    T=np.arange(len(E))*DT;out=dict(id=k,charts={})
+    for d,n in s['notes'].items():
+        t=np.unique(np.array(n,float));P=prof(E,t);g=LG[P.argmax()]
+        c=P.max()/P.mean()
+        W=[]
+        step=10000 if len(t)/ (t[-1]/1000)>1.5 else 20000
+        for a0 in np.arange(0,t[-1],step):
+            u=t[(t>=a0)&(t<a0+step)]
+            if len(u)<8: continue
+            p=prof(E,u);W.append([a0/1000,float(LG[p.argmax()]-g),round(float(p.max()/p.mean()),2),round(float(p[abs(LG-g)<=12].max()/p.max()),2)])
+        out['charts'][d]=dict(lag=float(g),contrast=round(float(c),2),win=W)
+    # 拍の格子(登録の表・つなぎ目と曲線込み)に対する位相を10秒ごとに。8分で折る
+    b=s['beats'];per=b[0]/2
+    ph=(T-b[1]-shift(T,b))/per
+    w=np.maximum(E-1,0);Z=w*np.exp(-2j*np.pi*ph)
+    tot=abs(Z.sum())/w.sum();out['gridCoh']=round(float(tot),3)
+    g0=np.angle(Z.sum());G=[]
+    for a0 in np.arange(0,T[-1],10000):
+        m=(T>=a0)&(T<a0+10000)
+        if w[m].sum()<200:continue
+        q=Z[m].sum();G.append([a0/1000,round(float(np.angle(q*np.exp(-1j*g0))/(2*np.pi)*per*-1),1),round(float(abs(q)/w[m].sum()),3)])
+    out['grid']=G
+    # 速さを通しで探す(8分の周期性・60-220)
+    dw=4;m=len(w)//dw*dw;x=w[:m].reshape(-1,dw).sum(1);x=x-x.mean()
+    N=2**22;F=np.abs(np.fft.rfft(x,N));fr=np.fft.rfftfreq(N,DT*dw/1000)
+    def at(bpm): return np.interp(bpm/30,fr,F)+ np.interp(bpm/60,fr,F)*.7+np.interp(bpm/15,fr,F)*.7
+    B=np.arange(60,220,.01);v=at(B);out['best2']=round(float(B[v.argmax()]),2)
+    r=60000/b[0];near=B[abs(B/r-1)<.01];out['near2']=round(float(near[at(near).argmax()]),3) if len(near) else None
+    out['regRatio']=round(float(at(np.array([r]))[0]/v.max()),2)
+    out['sec']=time.time()-t0
+    return out
+if __name__=='__main__':
+    data=json.load(open('songs.json'));ids=sys.argv[1:] or list(data)
+    with ProcessPoolExecutor(4) as ex: o=list(ex.map(job,[(k,data[k]) for k in ids]))
+    json.dump(o,open('r2.json' if len(sys.argv)<2 else 'r2t.json','w'),ensure_ascii=False)
+    print(len(o),np.mean([r['sec'] for r in o]))
+    if len(sys.argv)>1:
+        for r in o:print(json.dumps(r,ensure_ascii=False)[:2500])

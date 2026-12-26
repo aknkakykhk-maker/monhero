@@ -12,7 +12,7 @@ const RFB_TIER_TEXT = Object.freeze({ fc: 'FULL COMBO', ae: 'ALL EXCELLENT', am:
 const RefreshBeatDisc = ({ mini = false, rank = '', color = '', tier = '', down = false, letter = true }) => {
   const t = down ? 'ng' : RFB_TIER[tier] || (rank ? 'ok' : 'no');
   const mark = rank && letter ? <b className={color}><u>{rank}</u></b> : null;
-  if (mini) return <i aria-hidden={rank ? undefined : true} className={`rbt-mini ${rank ? color : ''}`} data-t={t}>{rank}</i>;
+  if (mini) return <i aria-hidden={rank ? undefined : true} className={`rbt-mini ${rank ? color : ''}`} data-t={t} data-n={rank.length}>{rank}</i>;
   return <i aria-hidden="true" className="rbt-disc" data-t={t}><i className="rbt-base"/><i className="rbt-rim"/><i className="rbt-turn"><i className="rbt-face"/><i className="rbt-lit"/></i><i className="rbt-spun"/><i className="rbt-sheen"/>{mark}</i>;
 };
 
@@ -64,6 +64,8 @@ const RFB_NEWS = ['[data-rhythm-result-quick-run]', '[data-rhythm-result-quick-r
 const refreshBeatDiscCss = () => `
 /* 一覧の円盤は、影まで描いた1枚の絵(行ごとに影やぼかしを描かない)。ジャケットに隠れる左の36%は絵に入れていない。置き方は tools/image/beat-disc.js の PL・PT・CW・CH と対 */
 ${RFB_H} .rbt-mini{position:absolute;z-index:0;left:36px;top:50%;width:50px;height:50px;margin-top:-26px;box-sizing:border-box;padding-left:21px;font-size:17px;line-height:50px;text-align:center;font-weight:900;font-style:normal;letter-spacing:-.07em;-webkit-text-stroke:3px #140a1f;paint-order:stroke fill;-webkit-text-fill-color:color-mix(in srgb,currentColor 80%,#fff)}
+/* 字の箱(padding-left から右)は、ジャケットの右のふちから円盤の右のふちまで = 見えている所のまん中。ジャケットか円盤の大きさ・位置を変えたら、padding-left も合わせる。2字のランク(SS・MF)は一段小さく */
+${RFB_H} .rbt-mini[data-n="2"]{font-size:15px}
 ${RFB_H} .rbt-mini::before{content:"";position:absolute;z-index:-1;left:36%;top:-2%;width:74%;height:116%;background:url('images/home-refresh/ui/disc-mini.webp') 0 0/500% 100% no-repeat}
 ${RFB_H} .rbt-mini[data-t=ok]::before{background-position:25% 0}${RFB_H} .rbt-mini[data-t=fc]::before{background-position:50% 0}${RFB_H} .rbt-mini[data-t=ae]::before{background-position:75% 0}${RFB_H} .rbt-mini[data-t=am]::before{background-position:100% 0}
 ${RFB_H} .rbt-disc>b{position:absolute;display:block;text-align:center;font-weight:900;font-style:normal;letter-spacing:-.07em;line-height:1}
@@ -136,10 +138,11 @@ ${S} .rbt-v{display:block!important;padding:0!important;border:0!important;backg
 ${S} [data-rhythm-song-row-level-tone]{padding:2px 6px!important;border-radius:0!important;background:#0d081f!important;box-shadow:inset 0 0 0 1px var(--d,#ff9dba)}
 ${S} .rbt-l{color:var(--d)!important}${S} b.rbt-l{font-size:15px}
 ${Object.entries(RFB_DIFF).map(([k, [d, b]]) => `${S} [data-rhythm-song-row-level-tone=${k}]{--d:${d}}${S} [data-rhythm-difficulty=${k}]{--d:${d};--db:${b}}`).join('')}
-@container(max-width:262px){${S} .rbt-j{margin-right:-14px}${S} .rbt-row>.rbt-mini{left:26px}${S} .rbt-row[aria-pressed=true]>.rbt-j{width:50px;margin-right:-12px}${S} .rbt-row[aria-pressed=true] .rbt-mini{left:34px;width:54px;height:54px;margin-top:-27px;padding-left:20px;line-height:54px}}
+/* 幅の狭い一覧(切り欠きのある横の iPhone もここ)。円盤だけを左へ寄せると字がジャケットに隠れるので、ジャケットも小さくする(2026-12-26 r1226-101) */
+@container(max-width:262px){${S} .rbt-j{width:46px;margin-right:-11px}${S} .rbt-row>.rbt-mini{left:35px;width:46px;height:46px;margin-top:-23px;padding-left:19px;line-height:46px}${S} .rbt-row>.rbt-mini[data-n="2"]{font-size:14px}${S} .rbt-row[aria-pressed=true]>.rbt-j{margin-right:-12px}}
 ${S} .rbt-row[aria-pressed=true]{min-height:76px!important;margin:3px 0 4px;gap:52px!important;padding:8px 14px 12px 12px!important;${rfbPlate('#7a6cb8', 20, 50, 'sel')}}
 ${S} .rbt-row[aria-pressed=true]>.rbt-j{width:57px}
-${S} .rbt-row[aria-pressed=true] .rbt-mini{left:45px;top:calc(50% - 2px);width:62px;height:62px;margin-top:-31px;padding-left:28px;font-size:21px;line-height:62px}
+${S} .rbt-row[aria-pressed=true] .rbt-mini{left:45px;top:calc(50% - 2px);width:62px;height:62px;margin-top:-31px;padding-left:24px;font-size:21px;line-height:62px}${S} .rbt-row[aria-pressed=true] .rbt-mini[data-n="2"]{font-size:19px}
 ${S} .rbt-row[aria-pressed=true] .rbt-t b{color:#fff6d8!important;text-shadow:0 0 8px #ffb52e88,0 -1px 1px #000,0 1px 2px #000}${S} .rbt-row[aria-pressed=true] .rbt-v{color:#e4dcff!important}
 /* 下の台: 選んだ曲 */
 ${S} [data-rhythm-song-detail]{padding:10px 12px 9px!important;border:0!important;border-top:3px solid #e0ad45!important;background:${rfbStone('#3b3070', 80, 60, '#ffffff1f,#0000 30%,#0007')}!important;box-shadow:0 -1px 0 #05030c,0 -8px 14px #0007}
