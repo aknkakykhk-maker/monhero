@@ -98,7 +98,7 @@ const pressable = (page, sel) => page.evaluate((s) => { const b = document.query
       // ③ やめる
       await page.locator('[data-assistant-life-give-buy]').click(); await page.waitForTimeout(400);
       const conf = await page.locator('[data-assistant-life-buy-confirm]').innerText().catch(() => '');
-      check('② 確かめの窓: 品名・「ビートP ◯ で買って、そのまま ◯◯ に贈ります」・所持ビートP 前→後・上がる量', /ほかほかおにぎり/.test(conf) && new RegExp(`ビートP ${cost} で買って、\\s*そのまま .+と.+ に贈ります`).test(conf) && conf.includes(`1,240 → ${(1240 - cost).toLocaleString()}`) && /仲良し度 \+/.test(conf) && /友情Lv \+/.test(conf), conf.replace(/\s+/g, ' ').slice(0, 140));
+      check('② 確かめの窓: 品名・「ビートP ◯ で買って、そのまま ◯◯ に贈ります」・所持ビートP 前→後・上がる量', /ほかほかおにぎり/.test(conf) && new RegExp(`ビートP ${cost} で買って、\\s*そのまま .+と.+ に贈ります`).test(conf) && conf.includes(`1,240 → ${(1240 - cost).toLocaleString()}`) && /仲良し度 \+/.test(conf) && /2人の友情 \+/.test(conf), conf.replace(/\s+/g, ' ').slice(0, 140));
       if (SHOTS) await page.screenshot({ path: path.join(shotDir, 'tate-2-confirm.png') });
       const ownBefore = await owned(page);
       await page.locator('[data-assistant-life-buy-cancel]').click(); await page.waitForTimeout(250);
@@ -112,7 +112,7 @@ const pressable = (page, sel) => page.evaluate((s) => { const b = document.query
       const chips = new Set(); let shot7 = false;
       for (let i = 0; i < 24; i++) { for (const t of await page.locator('.mh-gfx-chip').allInnerTexts().catch(() => [])) chips.add(t.replace(/\s+/g, ' ')); if (SHOTS && !shot7 && chips.size >= 2) { shot7 = true; await page.screenshot({ path: path.join(shotDir, 'tate-7-pair-fx.png') }); } await page.waitForTimeout(150); }
       const chipText = [...chips].join(' / ');
-      check(`④ 裏クイック中(${quickLive})に2人に贈ると、すぐ出る札で「友情Lv」と2人それぞれの「仲良し度」が出る`, /友情Lv/.test(chipText) && (chipText.match(/仲良し度/g) || []).length >= 2, chipText.slice(0, 160));
+      check(`④ 裏クイック中(${quickLive})に2人に贈ると、すぐ出る札で「友情」と2人それぞれの「仲良し度」が出る`, /友情/.test(chipText) && !/友情Lv/.test(chipText) && (chipText.match(/仲良し度/g) || []).length >= 2, chipText.slice(0, 160));
       await page.evaluate(() => { const d = document.getElementById('check-quick-live'); if (d) d.remove(); });
       await closeFx(page);
       await page.locator('[data-assistant-life-scene-back]').click({ timeout: 3000 }).catch(() => {}); await page.waitForTimeout(300);
@@ -143,7 +143,7 @@ const pressable = (page, sel) => page.evaluate((s) => { const b = document.query
       await page.locator('[data-assistant-life-give-buy]').click(); await page.waitForTimeout(400);
       const conf2 = await page.locator('[data-assistant-life-buy-confirm]').innerText().catch(() => '');
       const letterCost = await costOf(page, 'solo_letter');
-      check('⑦ 1人に贈るシートでも確かめの窓(友情Lv の行は無い)', /手書きの手紙/.test(conf2) && /仲良し度 \+/.test(conf2) && !/友情Lv/.test(conf2) && conf2.includes(`3,000 → ${(3000 - letterCost).toLocaleString()}`), conf2.replace(/\s+/g, ' ').slice(0, 120));
+      check('⑦ 1人に贈るシートでも確かめの窓(友情の行は無い)', /手書きの手紙/.test(conf2) && /仲良し度 \+/.test(conf2) && !/友情/.test(conf2) && conf2.includes(`3,000 → ${(3000 - letterCost).toLocaleString()}`), conf2.replace(/\s+/g, ' ').slice(0, 120));
       await page.locator('[data-assistant-life-buy-go]').click(); await page.waitForTimeout(1200); await finishTalk(page); await closeFx(page);
       await page.locator('[data-assistant-life-scene-back]').click({ timeout: 3000 }).catch(() => {}); await page.waitForTimeout(300);
       const solo = await page.evaluate(() => JSON.parse(localStorage.getItem('mh_assistant_life_solo_gift_v1') || 'null'));

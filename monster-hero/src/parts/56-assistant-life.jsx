@@ -927,7 +927,9 @@ const assistantLifeItemDesc = (item) => {
   const k = ASSISTANT_LIFE_ITEM_KINDS.find(x => x.itemId === item.id);
   if (!k) return item.desc || '';
   const info = assistantLifeItemInfo(k.kind);
-  return `${k.what}。助手2人に贈ると、2人の友情Lv +${info.peerAmt}・2人それぞれとあなたの仲良し度 +${info.playerAmt}(好きな物なら多め・苦手な物なら少なめ)・2人のひとこと。HOME の「🏡 助手ライフ」で、一緒にいる2人に贈る。同じ道具は1日1回・合わせて1日3回まで(朝4時に戻る)。ビートP交換所で手に入る。`;
+  // 数は贈る窓と同じ数え方(2人に3回・1人に3回は別々。同じ道具はどちらに贈っても1日1回・56-assistant-life-gifts.jsx)
+  const solo = typeof assistantLifeSoloOn === 'function' && assistantLifeSoloOn();
+  return `${k.what}。助手2人に贈ると、2人の友情 +${info.peerAmt}・2人それぞれとあなたの仲良し度 +${info.playerAmt}。${solo ? `1人にも贈れます(その助手との仲良し度 +${info.playerAmt})。` : ''}好きな物なら多め・苦手な物なら少なめ。HOME の「🏡 助手ライフ」から贈る。同じ道具は1日1回で、${solo ? '2人に3回・1人に3回まで' : '合わせて3回まで'}(朝4時に戻る)。ビートP交換所で手に入る。`;
 };
 // 道具を渡すとよさそうな2人の印(もうすぐ友情Lv が上がる/言い合いのあと)
 const assistantLifePairHint = (peerSt, life, a, b) => {
@@ -1164,7 +1166,7 @@ function AssistantLifeScreenBody({ metIds, onReplay, peerItems = null, onUseItem
     if (!give || !give.pair) return;
     const talk = await onUseItem(give.kind, give.pair);
     const info = assistantLifeItemInfo(give.kind);
-    if (!talk) { setNote(`${info.name}は、いまは贈れません(同じ道具は1日1回・合わせて1日3回・持っている数を見てください)${opts && opts.bought ? `。買った${info.name}は持ち物に残っています` : ''}`); setGive(null); return; }
+    if (!talk) { setNote(`${assistantGiftFailText(info.name, `${info.name}は、いまは贈れません(同じ道具は1日1回・合わせて1日3回・持っている数を見てください)`)}${opts && opts.bought ? `。買った${info.name}は持ち物に残っています` : ''}`); setGive(null); return; }
     const g = (life.groups || []).find(x => give.pair.every(id => x.ids.includes(id)));
     setGive(null);
     playTalk(talk, { ids: give.pair, place: g ? g.place : null });

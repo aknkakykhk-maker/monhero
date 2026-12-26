@@ -331,13 +331,17 @@ const assistantPeerSaveBond = () => {
   try { storeSet(ASSISTANT_PEER_BOND_STORE_KEY, st.bond, false); storeSet(ASSISTANT_PEER_BOND_DAY_KEY, st.bondDay, false); } catch {}
 };
 // 2人の仲良し度を上げる。上がった結果を返す(上がらなければ gained:0)
+// いま足したらどうなるか(計算だけ。書かない)。読み込みが済んでから呼ぶ
+const assistantPeerGainNow = (a, b, action, amount = null) => {
+  const opts = typeof assistantLifeGainOptsNow === 'function' ? assistantLifeGainOptsNow() : null;
+  return assistantPeerGainState(ASSISTANT_PEER_STORE.state, a, b, action, assistantPeerDayKey(), Number.isFinite(amount) ? { ...(opts || {}), amount } : opts);
+};
 const assistantPeerGain = async (a, b, action, amount = null) => {
   if (!assistantPeerEnabled()) return { gained: 0 };
   await ASSISTANT_PEER_STORE.load();
   // 助手たちの今(公開の印 assistantLife)が真なら、その日のにぎわいの段で仲良くなり方が変わる
   if (typeof assistantLifeEnabled === 'function' && assistantLifeEnabled()) { try { await ASSISTANT_LIFE_STORE.load(); } catch {} }
-  const opts = typeof assistantLifeGainOptsNow === 'function' ? assistantLifeGainOptsNow() : null;
-  const r = assistantPeerGainState(ASSISTANT_PEER_STORE.state, a, b, action, assistantPeerDayKey(), Number.isFinite(amount) ? { ...(opts || {}), amount } : opts);
+  const r = assistantPeerGainNow(a, b, action, amount);
   if (r.gained > 0) { ASSISTANT_PEER_STORE.set(r.st); assistantPeerSaveBond(); }
   // 友情Lv が上がった演出(44-growth-fx.jsx)。どの道で上がっても、ここ1か所から呼ぶ。道具のときは道具の演出の中で見せるので呼ばない。
   //   助手たちの今(印 assistantLife)の公開と一緒に出す。見た目だけ(保存・計算は触らない)
@@ -359,6 +363,28 @@ const assistantPeerGainSwitch = (prev, next) => { if (prev && next && prev !== n
 // 60-app.jsx が addAssistantBondFor(助手id, 行動) を渡しておく。行動は data/assistants.js の ASSISTANT_BOND_ACTIONS の peer*
 let assistantPeerPlayerBondAdder = null;
 const assistantPeerSetPlayerBondAdder = (fn) => { assistantPeerPlayerBondAdder = typeof fn === 'function' ? fn : null; };
+// 足したら保存がどうなるかを、書かずに返す口(60-app.jsx)。(助手id, 行動, 量) → { key, before, next } / 変わらないなら null
+let assistantPeerPlayerBondPlanner = null;
+const assistantPeerSetPlayerBondPlanner = (fn) => { assistantPeerPlayerBondPlanner = typeof fn === 'function' ? fn : null; };
+const assistantPlayerBondEntry = (id, action, amount = null) => (assistantPeerPlayerBondPlanner ? assistantPeerPlayerBondPlanner(id, action, amount) : null);
+// ===== 贈った時の保存(2026-12-26) =====
+// 持ち物の減り・友情・仲良し度・今日贈った印・分かった好みを、1つのまとまりで書く(saveStoredValuesOrRollback)。
+// 1つでも書けなければ全部を前の値へ戻して false。呼ぶ側は、true の時だけ画面の数・演出を進める。
+//   ・書く前に空きを試す(probeStorageWritable)。足りなければ何も書かない
+//   ・持ち物は並びの最後に置く(増える物を先に、減る物を後に)
+//   ・同じ端末の別の画面が先に進んでいたら、古い中身で上書きしないように何も書かない
+let assistantGiftSaveNg = false; // 直前の贈り物が、保存できずに止まった
+const assistantGiftSaveTogether = async (entries, paid = null) => {
+  assistantGiftSaveNg = true;
+  checkOtherTab();
+  if (isOtherTabAhead()) return false;
+  const ok = probeStorageWritable() && await saveStoredValuesOrRollback([...entries, paid && paid.entry].filter(Boolean), storeGet, msxSetOrThrow);
+  assistantGiftSaveNg = !ok;
+  if (!ok) { if (paid) paid.cancel(); msxStorageAsk(true); } // 「古い記録を整理して空きを作る」の知らせをすぐ出してもらう
+  return ok;
+};
+// 贈れなかった時の文。保存できなかった時だけ言い方を変える(name … 品物の名前)
+const assistantGiftFailText = (name, usual) => (assistantGiftSaveNg ? `保存できませんでした。${name}は減っていません` : usual);
 // 台本の {name} を、話している助手がプレイヤーを呼ぶ呼び方にする(60-app.jsx が assistantCallName を渡す)。渡される前は「あなた」
 let assistantPeerPlayerCaller = null;
 const assistantPeerSetPlayerCaller = (fn) => { assistantPeerPlayerCaller = typeof fn === 'function' ? fn : null; };
@@ -477,7 +503,10 @@ const assistantPeerItemUsedToday = (st, kind, now = Date.now()) => {
 // 品物を使った(持ち物はもう1個減らしてある)。仲良し度を上げ、2人のひとことの掛け合いを返す
 // 助手ライフ(印 assistantLife)が真なら、道具は10種類・2人の好みで上がる量が変わる(56-assistant-life-gifts.jsx・2026-11-08 社長)。
 //   同じ道具は1日1回・合わせて1日3回。🧺🤝 は前のキー(mh_assistant_peer_gift_v1)にも書く(前の版と同じ日に二重に使えないように)
-const assistantPeerUseItem = async (kind, pair) => {
+// pay … 持ち物を1個減らす口(60-app.jsx の assistantGiftPay)。呼ぶと { entry, commit, cancel }(持っていなければ null)。
+//   書く物を全部決める → まとめて保存 → 保存できてから画面の数と演出、の順。保存できなければ何も変えずに null
+const assistantPeerUseItem = async (kind, pair, pay = null) => {
+  assistantGiftSaveNg = false;
   const lifeGifts = assistantPeerLifeOn() && typeof assistantLifeGiftOf === 'function';
   const old = kind === 'gift' || kind === 'token';
   if (!assistantPeerEnabled() || !Array.isArray(pair) || pair.length !== 2 || pair[0] === pair[1]) return null;
@@ -485,32 +514,41 @@ const assistantPeerUseItem = async (kind, pair) => {
   await ASSISTANT_PEER_STORE.load();
   if (lifeGifts) { await ASSISTANT_LIFE_GIFT_STORE.load(); if (assistantLifeGiftReason(kind, ASSISTANT_PEER_STORE.state, 1)) return null; }
   else if (assistantPeerItemUsedToday(ASSISTANT_PEER_STORE.state, kind)) return null;
+  if (typeof assistantLifeEnabled === 'function' && assistantLifeEnabled()) { try { await ASSISTANT_LIFE_STORE.load(); } catch {} }
+  // ここから保存までは待ちを入れない(決めた中身が古くならないように)
+  const paid = pay ? pay() : null;
+  if (pay && !paid) return null;
   const st = ASSISTANT_PEER_STORE.state;
   const day = assistantPeerDayKey();
+  const entries = [], peerPatch = {};
   if (old) {
     const g = st.gift && st.gift.day === day ? st.gift : { day, gift: null, token: null };
-    const next = { ...g, [kind]: assistantPeerPairKey(pair[0], pair[1]) };
-    ASSISTANT_PEER_STORE.set({ gift: next });
-    try { storeSet(ASSISTANT_PEER_GIFT_KEY, next, false); } catch {}
+    peerPatch.gift = { ...g, [kind]: assistantPeerPairKey(pair[0], pair[1]) };
+    entries.push({ key: ASSISTANT_PEER_GIFT_KEY, before: st.gift, next: peerPatch.gift });
   }
-  const pointsBefore = assistantPeerPoints(ASSISTANT_PEER_STORE.state, pair[0], pair[1]);
-  let r, playerGains, likes = null, bondBefore = [], bondAfter = [];
-  if (lifeGifts) {
-    const amt = assistantLifeGiftAmounts(kind, pair);
-    likes = amt.likes;
-    r = await assistantPeerGain(pair[0], pair[1], 'lifeItem', amt.peer);
-    playerGains = amt.player;
-    const bondPts = () => pair.map(id => (typeof assistantLifeBondPointsOf === 'function' ? assistantLifeBondPointsOf(id) : null));
-    bondBefore = bondPts();
-    pair.forEach((id, i) => { if (assistantPeerPlayerBondAdder) { try { assistantPeerPlayerBondAdder(id, 'lifeGift', amt.player[i]); } catch {} } });
-    bondAfter = bondPts();
-    await assistantLifeGiftRecord(kind, pair);
-  } else {
-    r = await assistantPeerGain(pair[0], pair[1], kind);
-    assistantPeerAddPlayerBond(pair, kind === 'gift' ? 'peerGift' : 'peerToken');
-    const pa = typeof ASSISTANT_BOND_ACTIONS !== 'undefined' && ASSISTANT_BOND_ACTIONS[kind === 'gift' ? 'peerGift' : 'peerToken'];
-    playerGains = [pa ? pa.amount : 0, pa ? pa.amount : 0];
+  const pointsBefore = assistantPeerPoints(st, pair[0], pair[1]);
+  const amt = lifeGifts ? assistantLifeGiftAmounts(kind, pair) : null;
+  const likes = amt ? amt.likes : null;
+  const bondAction = lifeGifts ? 'lifeGift' : kind === 'gift' ? 'peerGift' : 'peerToken';
+  const pa = typeof ASSISTANT_BOND_ACTIONS !== 'undefined' && ASSISTANT_BOND_ACTIONS[bondAction];
+  const playerGains = amt ? amt.player : [pa ? pa.amount : 0, pa ? pa.amount : 0];
+  const r = assistantPeerGainNow(pair[0], pair[1], lifeGifts ? 'lifeItem' : kind, amt ? amt.peer : null);
+  if (r.gained > 0) {
+    Object.assign(peerPatch, { bond: r.st.bond, bondDay: r.st.bondDay });
+    entries.push({ key: ASSISTANT_PEER_BOND_STORE_KEY, before: st.bond, next: r.st.bond }, { key: ASSISTANT_PEER_BOND_DAY_KEY, before: st.bondDay, next: r.st.bondDay });
   }
+  pair.forEach((id, i) => entries.push(assistantPlayerBondEntry(id, bondAction, amt ? amt.player[i] : null)));
+  const record = lifeGifts ? assistantLifeGiftRecordPlan(kind, pair) : null;
+  if (record) entries.push(...record.entries);
+  if (!await assistantGiftSaveTogether(entries, paid)) return null;
+  // 保存できた。画面の数を進める
+  if (paid) paid.commit();
+  ASSISTANT_PEER_STORE.set(peerPatch);
+  if (record) ASSISTANT_LIFE_GIFT_STORE.set(record.patch);
+  const bondPts = () => pair.map(id => (typeof assistantLifeBondPointsOf === 'function' ? assistantLifeBondPointsOf(id) : null));
+  const bondBefore = bondPts();
+  pair.forEach((id, i) => assistantPeerAddPlayerBond([id], bondAction, amt ? amt.player[i] : null));
+  const bondAfter = bondPts();
   // 品物を渡した演出(44-growth-fx.jsx)。名前と絵は演出の側が持ち物の表から取る。好みは1人ずつ(likes)
   // 助手ライフで裏クイックが回っているあいだは、全面の演出はためられて、助手ライフを閉じるまで出ない(44-growth-fx の GROWTH_FX_HOLD_SHEET_SELECTOR)。
   //   贈ったのはその場の操作なので、そのときはすぐ出る小さな札で「2人の友情Lv」と「2人それぞれとの仲良し度」を出す
@@ -1076,7 +1114,7 @@ function AssistantPeerAlbum({ pair, onClose, onReplay, peerItems = null, onUseIt
     if (!talk) {
       setGive(null);
       // 買ってすぐは haveOf がまだ買う前の数なので、理由は「1つある」として見る
-      const why = assistantLifeGiftReason(give.kind, ASSISTANT_PEER_STORE.state, opts?.bought ? 1 : haveOf(give.kind));
+      const why = assistantGiftFailText((assistantLifeGiftOf(give.kind) || {}).name || '道具', assistantLifeGiftReason(give.kind, ASSISTANT_PEER_STORE.state, opts?.bought ? 1 : haveOf(give.kind)));
       setUseMsg([why, opts?.bought && '購入した道具は持ち物に残っています'].filter(Boolean).join('　') || '持ち物・贈れる回数を確認');
     }
   };

@@ -516,7 +516,8 @@ if (process.argv.includes('--stats')) {
     const off = G("assistantLifeItemDesc(BREEDER_MARKET_ITEMS.find(x => x.id === 'peer_gift'))");
     flags.assistantLife = true;
     const on = G("assistantLifeItemDesc(BREEDER_MARKET_ITEMS.find(x => x.id === 'peer_gift'))");
-    check('⑧ 持ち物・交換所の説明は、印が真のときだけ「何が起きるか」中心の文', off === G("BREEDER_MARKET_ITEMS.find(x => x.id === 'peer_gift').desc") && /友情Lv \+15/.test(on) && /助手ライフ/.test(on) && /1日1回/.test(on)); // 2026-11-07 名前を「助手ライフ」にそろえた
+    check('⑧ 持ち物・交換所の説明は、印が真のときだけ「何が起きるか」中心の文', off === G("BREEDER_MARKET_ITEMS.find(x => x.id === 'peer_gift').desc") && /2人の友情 \+15/.test(on) && !/友情Lv \+/.test(on) && /助手ライフ/.test(on) && /1日1回/.test(on));
+    check('⑧ 1人にも贈れる印が入なら、説明に「1人にも贈れます」と別々の回数が出る(切なら書かない)', (() => { const F = G('RELEASE_FLAGS'), was = F.assistantLifeSolo, it = G("BREEDER_MARKET_ITEMS.find(x => x.id === 'peer_gift')"), d = (v) => { F.assistantLifeSolo = v; return G('assistantLifeItemDesc')(it); }; const a = d(true), b = d(false); F.assistantLifeSolo = was; return /1人にも贈れます/.test(a) && /2人に3回・1人に3回まで/.test(a) && !/1人/.test(b) && /合わせて3回まで/.test(b); })()); // 2026-11-07 名前を「助手ライフ」にそろえた
   }
   // ⑦ のために入れ物を読み込む前へ戻す
   lstore.loading = null;

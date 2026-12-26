@@ -12,7 +12,7 @@
 
 const GROWTH_FX_KINDS = Object.freeze({
   bond:    { color: '#f472b6', deep: '#9d174d', icon: '💗', particle: '♥', label: '仲良し度' },
-  friend:  { color: '#fb923c', deep: '#9a3412', icon: '🤝', particle: '✦', label: '友情Lv' },
+  friend:  { color: '#fb923c', deep: '#9a3412', icon: '🤝', particle: '✦', label: '友情Lv', gainLabel: '友情' },
   star:    { color: '#facc15', deep: '#a16207', icon: '★', particle: '★', label: '絆Lv' },
   session: { color: '#c084fc', deep: '#6b21a8', icon: '🎤', particle: '♪', label: 'セッションLv' },
   beat:    { color: '#a3e635', deep: '#3f6212', icon: '🎵', particle: '♪', label: 'ビートLv' },
@@ -226,7 +226,7 @@ const growthFxPeerItem = ({ pair, itemId, pointsBefore, pointsAfter, levelBefore
   const item = items.find(i => i && i.id === itemId) || {};
   const [a, b] = pair;
   const rows = [];
-  if (gain > 0) rows.push({ kind: 'friend', label: '2人の友情Lv', levelFrom: levelBefore, levelTo: levelAfter,
+  if (gain > 0) rows.push({ kind: 'friend', label: '2人の友情', levelFrom: levelBefore, levelTo: levelAfter,
     pctFrom: growthFxPeerPct(pointsBefore), pctTo: growthFxPeerPct(pointsAfter), gain });
   // 好みが渡っていれば、1人ずつの行にして好みを字で出す(2026-11-11 社長 案5 A「結果の札に好み」。顔の表情だけだと、好みが分かったことに気づけない)
   const likeWord = (i) => { const l = Array.isArray(likes) ? likes[i] : null; return l === 'like' ? '・💗 好き！' : l === 'bad' ? '・💧 苦手…' : l === 'mid' ? '・ふつう' : ''; };
@@ -500,7 +500,7 @@ const GrowthFxChip = ({ chip, level, held }) => {
   return (
     <div className={`mh-gfx-chip${out ? ' out' : ''}`} data-growth-fx-chip={chip.kind} style={{ '--gc': k.color }}>
       <span key={`i${chip.rev}`} className="ico beat" aria-hidden="true">{cardIconNode(k.icon, 13)}</span>
-      <span className="min-w-0"><span className="who block">{chip.name ? `${chip.name}・` : ''}{k.label}</span>
+      <span className="min-w-0"><span className="who block">{chip.name ? `${chip.name}・` : ''}{k.gainLabel || k.label}</span>
         <span className="bar block"><i style={{ width: `${chip.pctTo}%` }}/></span></span>
       <span key={`n${chip.rev}`} className="num pop">+{Number(chip.gain).toLocaleString()}</span>
       {pts.map(i => <span key={`p${chip.rev}-${i}`} className="pt" aria-hidden="true" style={{ '--dx': `${(i * 53) % 50 - 25}px`, animationDelay: `${0.15 + i * 0.1}s` }}>{k.particle}</span>)}

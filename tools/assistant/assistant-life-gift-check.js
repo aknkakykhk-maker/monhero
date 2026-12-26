@@ -42,6 +42,7 @@ const itemSrc = fs.readFileSync(path.join(root, 'monster-hero/data/breeder.js'),
 const offerSrc = fs.readFileSync(path.join(root, 'monster-hero/data/rhythm-event.js'), 'utf8').split('\n').filter(l => /Object\.freeze\(\{ id:'(peer|furn)_[a-z]+'/.test(l)).map(l => l.trim().replace(/,$/, ''));
 vm.runInContext(`var BREEDER_MARKET_ITEMS = [${itemSrc.join(',')}]; var RHYTHM_EVENT_POINT_SHOP_OFFERS = [${offerSrc.join(',')}];`, ctx);
 vm.runInContext('var assistantBubbleDayKey = () => __day(); var assistantPeerDayKey = () => __day(); var jstDayKey4 = () => __day(); var assistantById = (id) => ASSISTANTS.find(a => a.id === id);', ctx);
+require('./gift-save-shared').installGiftSave(ctx); // 贈った時にまとめて保存する部品(本物)
 load('monster-hero/src/parts/56-assistant-peer.jsx');
 load('monster-hero/src/parts/56-assistant-life.jsx');
 load('monster-hero/src/parts/56-assistant-life-gifts.jsx');

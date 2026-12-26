@@ -546,7 +546,7 @@ function BreederMarketScreen({
             // ダイヤの品は受け取る数が名前(ダイヤ ×300)に入っていて、持ち数は所持ダイヤと同じなので中段は空ける
             const middle=offer.kind==='diamond'
               ? null
-              : ownedMiddle(ownedItemCount(ownedItems, offer.itemId), item.base?{...item.base,cost:offer.cost,currency:'beatPoint'}:null, {grantText});
+              : ownedMiddle(ownedItemCount(ownedItems, offer.itemId), item.base?{...item.base,desc:item.desc,cost:offer.cost,currency:'beatPoint'}:null, {grantText});
             // 優待パス還元の札(2026-11-06 社長「画面ひどい」で作り直し): 帯は札の上のふちに横1行、品名の下に「いつもの交換(取り消し線)」と
             // 「優待パスの交換」を2行。どちらも折り返さない。段の高さは同じ一覧の札すべてでそろえる(legendPassSlot)。「値下げ」とは書かない
             const passNote=offer.legendPass?<>

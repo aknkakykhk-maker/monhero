@@ -47,6 +47,7 @@ const load = (rel) => {
 load('monster-hero/data/assistants.js');
 load('monster-hero/data/assistant-life-rel-talks.js'); // 関係の出来事の台本(段10で data/ へ)
 vm.runInContext('var assistantBubbleDayKey = () => __day(); var assistantPeerDayKey = () => __day(); var jstDayKey4 = (t) => (t === __oldAt ? "2026-11-07" : __day()); var assistantById = (id) => ASSISTANTS.find(a => a.id === id); var AssistantFace = () => null;', ctx);
+require('./gift-save-shared').installGiftSave(ctx); // 贈った時にまとめて保存する部品(本物)
 load('monster-hero/src/parts/56-assistant-peer.jsx');
 load('monster-hero/src/parts/56-assistant-life.jsx');
 load('monster-hero/src/parts/56-assistant-life-house.jsx');

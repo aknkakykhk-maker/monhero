@@ -2459,6 +2459,23 @@ function MonsterHeroGame() {
   //   2人の仲良し度を上げる(56-assistant-peer.jsx の assistantPeerUseItem)。返すのは2人のひとことの台本(使えなければ null)
   // 贈っている途中は、次の1回を受けない(続けて2回押しても、減る道具も上がる量も1回分。2026-12-26)
   const assistantGiftBusyRef = useRef(false);
+  // 贈る物を1個減らす口。贈る側(assistantPeerUseItem・assistantLifeSoloGive・assistantLifeFurnGive)が、友情・仲良し度・今日贈った印と
+  //   ひとまとまりで保存する。ここでは減らした後の中身を渡すだけで、画面の数は保存できてから(commit)進める(2026-12-26)
+  const assistantGiftPay = (itemId, onPaid) => () => {
+    const before = ownedItemsRef.current, have = ownedItemCount(before, itemId);
+    if (have <= 0) return null;
+    const next = { ...before, [itemId]: have - 1 };
+    // cancel … 保存できずに前の値へ戻した時。待つ間に別の所で変わった分を、いまの中身で書き直す
+    return { entry: { key: 'mh_owned_items', before, next }, cancel: () => { if (ownedItemsRef.current !== before) void storeSet('mh_owned_items', ownedItemsRef.current, false); }, commit: () => {
+      if (ownedItemsRef.current === before) setOwnedItems(next);
+      else { // 保存を待つ間に別の所で持ち物が変わっていたら、いまの中身から1個減らして書き直す
+        const now = ownedItemsRef.current, merged = { ...now, [itemId]: Math.max(0, ownedItemCount(now, itemId) - 1) };
+        setOwnedItems(merged);
+        void storeSet('mh_owned_items', merged, false);
+      }
+      onPaid();
+    } };
+  };
   const useAssistantPeerItem = async (kind, pair) => {
     if (assistantGiftBusyRef.current) return null;
     assistantGiftBusyRef.current = true;
@@ -2470,31 +2487,21 @@ function MonsterHeroGame() {
       await ASSISTANT_PEER_STORE.load();
       if (typeof assistantLifeGiftReason === 'function') { await ASSISTANT_LIFE_GIFT_STORE.load(); if (assistantLifeGiftReason(kind, ASSISTANT_PEER_STORE.state, 1)) return null; }
       else if (assistantPeerItemUsedToday(ASSISTANT_PEER_STORE.state, kind)) return null;
-      const have = ownedItemCount(ownedItemsRef.current, itemId);
-      if (have <= 0) return null;
-      const nextItems = { ...ownedItemsRef.current, [itemId]: have - 1 };
-      ownedItemsRef.current = nextItems;
-      setOwnedItems(nextItems);
-      try { await storeSet('mh_owned_items', nextItems, false); } catch { return null; }
-      void saveMissionProgress('itemUse');
-      return await assistantPeerUseItem(kind, pair); // 上がり終わるまで受けない
+      return await assistantPeerUseItem(kind, pair, assistantGiftPay(itemId, () => void saveMissionProgress('itemUse'))); // 上がり終わるまで受けない
     } finally { assistantGiftBusyRef.current = false; }
   };
   // 助手ライフの家具を1つ贈る(段階B・2026-11-08)。贈れるか(まだ贈っていない家具か)を先に確かめ、持ち物を1つ減らして保存できたときだけ部屋に置く
   const giveAssistantLifeFurn = async (who, key) => {
-    if (typeof assistantLifeFurnGive !== 'function' || typeof assistantLifeFurnEnabled !== 'function' || !assistantLifeFurnEnabled()) return null;
-    const def = assistantLifeFurnOf(key);
-    if (!def) return null;
-    await ASSISTANT_LIFE_GIFT_STORE.load();
-    if (assistantLifeRoomOf(who).got[key]) return null;
-    const have = ownedItemCount(ownedItemsRef.current, def.itemId);
-    if (have <= 0) return null;
-    const nextItems = { ...ownedItemsRef.current, [def.itemId]: have - 1 };
-    ownedItemsRef.current = nextItems;
-    setOwnedItems(nextItems);
-    try { await storeSet('mh_owned_items', nextItems, false); } catch { return null; }
-    void saveMissionProgress('itemUse');
-    return assistantLifeFurnGive(who, key);
+    if (assistantGiftBusyRef.current) return null;
+    assistantGiftBusyRef.current = true;
+    try {
+      if (typeof assistantLifeFurnGive !== 'function' || typeof assistantLifeFurnEnabled !== 'function' || !assistantLifeFurnEnabled()) return null;
+      const def = assistantLifeFurnOf(key);
+      if (!def) return null;
+      await ASSISTANT_LIFE_GIFT_STORE.load();
+      if (assistantLifeRoomOf(who).got[key]) return null;
+      return await assistantLifeFurnGive(who, key, assistantGiftPay(def.itemId, () => void saveMissionProgress('itemUse')));
+    } finally { assistantGiftBusyRef.current = false; }
   };
   // 🏥 特別な治療を1枚使う(2026-11-12 社長・ビートP交換所 300P)。病院の回でけが・病気が残っているかを先に確かめ、持ち物を1枚減らして保存できたときだけ治す。
   //   治せなかったときは1枚戻す(56-assistant-life-body.jsx の assistantLifeBodyCure)
@@ -2532,12 +2539,7 @@ function MonsterHeroGame() {
       const have = ownedItemCount(ownedItemsRef.current, def.itemId);
       const peerSt = typeof ASSISTANT_PEER_STORE !== 'undefined' ? ASSISTANT_PEER_STORE.state : null;
       if (assistantLifeSoloReason(kind, peerSt, have)) return null;
-      const nextItems = { ...ownedItemsRef.current, [def.itemId]: have - 1 };
-      ownedItemsRef.current = nextItems;
-      setOwnedItems(nextItems);
-      try { await storeSet('mh_owned_items', nextItems, false); } catch { return null; }
-      void saveMissionProgress('itemUse');
-      return await assistantLifeSoloGive(who, kind);
+      return await assistantLifeSoloGive(who, kind, Math.random, assistantGiftPay(def.itemId, () => void saveMissionProgress('itemUse')));
     } finally { assistantGiftBusyRef.current = false; }
   };
   // 性格のたねを1個使って、マスモンの性格を選び直す(2026-11-06 社長の決定 C)。
@@ -10059,6 +10061,14 @@ function MonsterHeroGame() {
   }, [grantProfileFrames, deliverAssistantBondRewards]);
   // 助手どうしの掛け合い・今日のペアで、出てきた助手それぞれの仲良し度を増やす(2026-11-07・56-assistant-peer.jsx)
   useEffect(() => { if (typeof assistantPeerSetPlayerBondAdder === 'function') assistantPeerSetPlayerBondAdder(addAssistantBondFor); }, [addAssistantBondFor]);
+  // 足したら保存がどうなるか(書かない)。贈り物で、持ち物の減りとまとめて保存するため(56-assistant-peer.jsx)。増やさない助手の決まりは上の addAssistantBondFor と同じ
+  useEffect(() => { if (typeof assistantPeerSetPlayerBondPlanner === 'function') assistantPeerSetPlayerBondPlanner((assistantId, actionKey, amount = null) => {
+    const id = normalizeAssistantId(assistantId);
+    if (typeof assistantUnlockedBy === 'function' && !assistantUnlockedBy(id, rhythmEventStorySeenRef.current)) return null;
+    if (!assistantPartnerAllowed(assistantPartnerRef.current, id)) return null;
+    const before = normalizeAssistantBond(assistantBondsRef.current[id]), result = gainAssistantBond(before, actionKey, Date.now(), amount);
+    return result.changed ? { key: assistantBondKeyFor(id), before, next: result.state } : null;
+  }); }, []);
   // 助手ライフの贈るシートの「数字の重み」(次の段まで)に、助手ごとの仲良し度の点を読ませる(読むだけ)
   useEffect(() => { if (typeof assistantLifeSetBondPointsReader === 'function') assistantLifeSetBondPointsReader((id) => normalizeAssistantBond(assistantBondsRef.current[normalizeAssistantId(id)]).points); }, []);
   // 助手ライフから交換所の道具・家具の棚を開く

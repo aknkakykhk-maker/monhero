@@ -64,7 +64,7 @@ const assistantLifeShopNoteOf = (itemId) => {
   if (!g) return null;
   return assistantLifeIsSoloOnly(g.key)
     ? { tone: 'p', mark: '💗 1人に', lines: [`💗 +${g.player}`, '1人用'] }
-    : { tone: 'a', mark: '🤝 2人に', lines: [`友情Lv +${g.peer}`, `💗 +${g.player}`] };
+    : { tone: 'a', mark: '🤝 2人に', lines: [`友情 +${g.peer}`, `💗 +${g.player}`] };
 };
 // 持っている数(60-app の ownedItems から)。{ [kind]: 数 }
 const assistantLifeGiftCounts = (ownedItems) => {
@@ -215,11 +215,13 @@ const assistantLifeGiftShownLike = (who, kindOrKey, st = ASSISTANT_LIFE_GIFT_STO
   return k.furniture ? assistantLifeFurnLike(who, k.key) : assistantLifeGiftLike(who, kindOrKey);
 };
 
-// 贈った記録(持ち物はもう減らしてある)。その日の数・分かった好み・チェキを残す
-const assistantLifeGiftRecord = async (kind, pair) => {
-  await ASSISTANT_LIFE_GIFT_STORE.load();
+// 変える分(patch)を、まとめて保存する行(before / next)にする
+const assistantLifeGiftEntries = (st, patch) => [['day', ASSISTANT_LIFE_GIFT_DAY_KEY], ['solo', ASSISTANT_LIFE_SOLO_GIFT_KEY], ['likes', ASSISTANT_LIFE_GIFT_LIKES_KEY], ['cheki', ASSISTANT_LIFE_GIFT_CHEKI_KEY], ['room', ASSISTANT_LIFE_ROOM_KEY]]
+  .filter(([k]) => patch[k]).map(([k, key]) => ({ key, before: st[k], next: patch[k] }));
+// 2人に贈った記録(その日の数・分かった好み・チェキ)。ここでは決めるだけで、書くのは assistantPeerUseItem がまとめて行う
+const assistantLifeGiftRecordPlan = (kind, pair) => {
   const g = assistantLifeGiftOf(kind);
-  if (!g) return;
+  if (!g) return null;
   const day = assistantLifeGiftToday();
   const st = ASSISTANT_LIFE_GIFT_STORE.state;
   const pk = typeof assistantPeerPairKey === 'function' ? assistantPeerPairKey(pair[0], pair[1]) : [...pair].sort().join('-');
@@ -229,10 +231,7 @@ const assistantLifeGiftRecord = async (kind, pair) => {
   const likes = { ...st.likes, known };
   const patch = { day: nextDay, likes };
   if (g.key === 'cheki') patch.cheki = { ...st.cheki, [pk]: [...(st.cheki[pk] || []), day].slice(-ASSISTANT_LIFE_GIFT_CHEKI_MAX) };
-  ASSISTANT_LIFE_GIFT_STORE.set(patch);
-  try { storeSet(ASSISTANT_LIFE_GIFT_DAY_KEY, nextDay, false); } catch {}
-  try { storeSet(ASSISTANT_LIFE_GIFT_LIKES_KEY, likes, false); } catch {}
-  if (patch.cheki) { try { storeSet(ASSISTANT_LIFE_GIFT_CHEKI_KEY, patch.cheki, false); } catch {} }
+  return { patch, entries: assistantLifeGiftEntries(st, patch) };
 };
 // 2人のひとこと(掛け合いの形)。コトバ・ツムギの台詞(ASSISTANT_LIFE_GIFT_LINES)があればそれ、無ければ仮の1行
 const assistantLifeGiftLine = (who, g, like, rand = Math.random) => {
@@ -293,7 +292,9 @@ const assistantLifeAddBondWithFx = (who, actionKey, amount) => {
   if (Number.isFinite(before) && Number.isFinite(after) && after > before && typeof growthFxAssistantBond === 'function') { try { growthFxAssistantBond(who, before, after); } catch {} }
 };
 // 1人に贈った(持ち物はもう減らしてある)。その日の数・分かった好み・チェキ(その助手ひとりの1枚)・仲良し度・今日あったこと。ひとことの形を返す
-const assistantLifeSoloGive = async (who, kind, rand = Math.random) => {
+// pay … 持ち物を1個減らす口(assistantPeerUseItem と同じ)。まとめて保存できてから、画面の数と演出を進める
+const assistantLifeSoloGive = async (who, kind, rand = Math.random, pay = null) => {
+  assistantGiftSaveNg = false;
   await ASSISTANT_LIFE_GIFT_STORE.load();
   const g = assistantLifeGiftOf(kind);
   if (!g || !who) return null;
@@ -304,12 +305,13 @@ const assistantLifeSoloGive = async (who, kind, rand = Math.random) => {
   const likes = { ...st.likes, known };
   const patch = { solo, likes };
   if (g.key === 'cheki') patch.cheki = { ...st.cheki, [who]: [...(st.cheki[who] || []), day].slice(-ASSISTANT_LIFE_GIFT_CHEKI_MAX) };
-  ASSISTANT_LIFE_GIFT_STORE.set(patch);
-  try { storeSet(ASSISTANT_LIFE_SOLO_GIFT_KEY, solo, false); } catch {}
-  try { storeSet(ASSISTANT_LIFE_GIFT_LIKES_KEY, likes, false); } catch {}
-  if (patch.cheki) { try { storeSet(ASSISTANT_LIFE_GIFT_CHEKI_KEY, patch.cheki, false); } catch {} }
   const like = assistantLifeGiftLike(who, g.key);
   const amount = assistantLifeSoloAmount(who, g.key);
+  const paid = pay ? pay() : null;
+  if (pay && !paid) return null;
+  if (!await assistantGiftSaveTogether([assistantPlayerBondEntry(who, 'lifeGift', amount), ...assistantLifeGiftEntries(st, patch)], paid)) return null;
+  if (paid) paid.commit();
+  ASSISTANT_LIFE_GIFT_STORE.set(patch);
   assistantLifeAddBondWithFx(who, 'lifeGift', amount);
   if (typeof assistantLifeDiaryAdd === 'function') void assistantLifeDiaryAdd(`${typeof assistantLifeName === 'function' ? assistantLifeName(who) : who}に${g.name}を贈った`, [who], { kind: 'give' });
   const line = assistantLifeSoloLine(who, g, like, rand);
@@ -501,7 +503,7 @@ const assistantLifeGiftGainsFor = (kind, pair, nameOf, st = ASSISTANT_LIFE_GIFT_
   if (!amt) return [];
   const shown = pair.map(id => assistantLifeGiftShownLike(id, g.key, st));
   return [...pair.map((id, i) => ({ text: `💗 ${nameOf(id)}との仲良し度 ${shown[i] === 'unknown' ? `+${g.player}(好みで変わる)` : `+${amt.player[i]}`}` })),
-    { text: `🤝 2人の友情Lv ${assistantLifeGiftPeerShown(g, shown)}`, cls: 'text-orange-300' }];
+    { text: `🤝 2人の友情 ${assistantLifeGiftPeerShown(g, shown)}`, cls: 'text-orange-300' }];
 };
 const assistantLifeBuyLabel = (item) => `🛒 ${item.cost}P で買って贈る`;
 // 確かめの窓。item … { itemId, name, emoji, cost } / to … 贈る相手の言い方 / gains … [{ text, cls }] 上がる量
@@ -582,7 +584,7 @@ function AssistantLifeItemRow({ x, solo = false, have = 0, used = false, action 
       <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-white/5 text-[24px]" aria-hidden="true">{homeRefreshOn() ? rfLifeItem(g) : x.emoji}</span>
       <div className="min-w-0 flex-1">
         <p className="text-[12.5px] font-black leading-snug text-white" style={{ wordBreak: 'keep-all', overflowWrap: 'anywhere' }}>{x.name} <span className={`whitespace-nowrap text-[11px] ${used ? 'text-slate-400' : have > 0 ? 'text-amber-200' : 'text-slate-400'}`}>{used && have > 0 ? '今日は済み' : `持ち ${have}`}</span></p>
-        <p className="text-[11px] font-bold leading-snug">{!solo && <><span className="whitespace-nowrap text-orange-300">🤝 友情Lv +{g.peer}</span><span className="text-slate-300">・</span></>}<span className="whitespace-nowrap text-pink-200" data-assistant-life-item-solo-amt={solo ? '' : undefined}>💗 仲良し度 +{g.player}</span></p>
+        <p className="text-[11px] font-bold leading-snug">{!solo && <><span className="whitespace-nowrap text-orange-300">🤝 友情 +{g.peer}</span><span className="text-slate-300">・</span></>}<span className="whitespace-nowrap text-pink-200" data-assistant-life-item-solo-amt={solo ? '' : undefined}>💗 仲良し度 +{g.player}</span></p>
       </div>
       {action}
     </div>);
@@ -723,7 +725,7 @@ function AssistantLifeGiftSheet({ give, setGive, life, peerSt, haveOf, nameOf, o
           {!soloWho && <div className="rounded-lg bg-slate-800/80 px-2 py-1" data-assistant-life-give-peer>
             <div className="flex flex-wrap items-center gap-x-2">
               <span className="shrink-0 font-black text-white">{pair.length === 2 ? pair.map(nameOf).join('と') : '2人'}</span>
-              <span className="ml-auto whitespace-nowrap font-black text-orange-300">🤝 2人の友情Lv <b className="text-[14px] text-white">{peerText}</b>{anyUnknown && <span className="text-[10.5px] font-bold text-slate-300">(好みで変わる)</span>}{!lifeOn && hint && left != null ? `(あと${left}で Lv${hint.lv + 1})` : ''}</span>
+              <span className="ml-auto whitespace-nowrap font-black text-orange-300">🤝 2人の友情 <b className="text-[14px] text-white">{peerText}</b>{anyUnknown && <span className="text-[10.5px] font-bold text-slate-300">(好みで変わる)</span>}{!lifeOn && hint && left != null ? `(あと${left}で Lv${hint.lv + 1})` : ''}</span>
             </div>
             {lifeOn && <AssistantLifeGiftWeight w={peerW} tone="peer" kind="peer" gainText={peerW && !peerW.max ? ASSISTANT_LIFE_PEER_LV_GAIN[peerW.next] || '' : ''}/>}
           </div>}
@@ -756,7 +758,7 @@ function AssistantLifeGiftSheet({ give, setGive, life, peerSt, haveOf, nameOf, o
         </div>
       </div>
       {buying && <AssistantLifeBuyConfirm item={info} to={soloWho ? nameOf(soloWho) : pair.map(nameOf).join('と')} onClose={() => setBuying(false)}
-        gains={[...people.map((id, i) => ({ text: `💗 ${nameOf(id)}との仲良し度 ${playerText(i)}${vary(i)}` })), ...(!soloWho ? [{ text: `🤝 2人の友情Lv ${peerText}${anyUnknown ? '(好みで変わる)' : ''}`, cls: 'text-orange-300' }] : [])]}
+        gains={[...people.map((id, i) => ({ text: `💗 ${nameOf(id)}との仲良し度 ${playerText(i)}${vary(i)}` })), ...(!soloWho ? [{ text: `🤝 2人の友情 ${peerText}${anyUnknown ? '(好みで変わる)' : ''}`, cls: 'text-orange-300' }] : [])]}
         check={reasonOf} give={() => giveOnce({ bought: info })}/>}
     </div>);
 }
@@ -878,20 +880,24 @@ const assistantLifeFurnTalk = (who, key, rand = Math.random) => {
   return lines.length ? { id: `furn-${key}-${who}`, pair: [who], lv: 1, scene: 'any', furniture: key, like, lines } : null;
 };
 // 家具を贈った(60-app が持ち物を1つ減らしてから呼ぶ)。部屋に置き、好みが分かり、仲良し度が上がる。返すのはひとことの台本(贈れなければ null)
-const assistantLifeFurnGive = async (who, key) => {
+// pay … 持ち物を1個減らす口(assistantPeerUseItem と同じ)
+const assistantLifeFurnGive = async (who, key, pay = null) => {
+  assistantGiftSaveNg = false;
   if (!assistantLifeFurnEnabled()) return null;
   await ASSISTANT_LIFE_GIFT_STORE.load();
   const st = ASSISTANT_LIFE_GIFT_STORE.state;
   const r = assistantLifeFurnGiveState(st.room, who, key, assistantLifeGiftToday());
   if (!r) return null;
-  assistantLifeRoomSave(r.room);
+  const known = { ...st.likes.known, [who]: { ...(st.likes.known[who] || {}), [key]: 'gift' } };
+  const patch = { room: r.room, likes: { ...st.likes, known } };
+  const amount = assistantLifeFurnAmount(who, key);
+  const paid = pay ? pay() : null;
+  if (pay && !paid) return null;
+  if (!await assistantGiftSaveTogether([assistantPlayerBondEntry(who, 'lifeFurn', amount), ...assistantLifeGiftEntries(st, patch)], paid)) return null;
+  if (paid) paid.commit();
+  ASSISTANT_LIFE_GIFT_STORE.set(patch);
   // ミッションの「助手とふれあう」(2026-11-08)
   if (typeof missionNotify === 'function') missionNotify('assistantTouch');
-  const known = { ...st.likes.known, [who]: { ...(st.likes.known[who] || {}), [key]: 'gift' } };
-  const likes = { ...st.likes, known };
-  ASSISTANT_LIFE_GIFT_STORE.set({ likes });
-  try { storeSet(ASSISTANT_LIFE_GIFT_LIKES_KEY, likes, false); } catch {}
-  const amount = assistantLifeFurnAmount(who, key);
   assistantLifeAddBondWithFx(who, 'lifeFurn', amount);
   const f = assistantLifeFurnOf(key);
   if (typeof assistantLifeDiaryAdd === 'function') void assistantLifeDiaryAdd(`${typeof assistantLifeName === 'function' ? assistantLifeName(who) : who}の部屋に${f.name}を贈った`, [who], { kind: 'give' });
@@ -1116,7 +1122,7 @@ function AssistantLifeFurnSheet({ id, furnItems, onGiveFurn, onClose, onTalk, la
     const talk = typeof onGiveFurn === 'function' ? await onGiveFurn(id, k) : null;
     setBusy(false);
     const f = assistantLifeFurnOf(k);
-    if (!talk) { setMsg(`いまは贈れません(持っている数を見てください)${bought && f ? `。買った${f.name}は持ち物に残っています` : ''}`); return; }
+    if (!talk) { setMsg(`${assistantGiftFailText(f ? f.name : '家具', 'いまは贈れません(持っている数を見てください)')}${bought && f ? `。買った${f.name}は持ち物に残っています` : ''}`); return; }
     rfLifeSeGift([talk.like]);
     const likeText = talk.like === 'like' ? '💗 好きな家具！' : talk.like === 'bad' ? '💧 ちょっと苦手…' : '';
     const text = `${who.name}に${f.emoji} ${f.name}を贈った。💗 仲良し度 +${talk.amount}${likeText ? ` ・ ${likeText}` : ''}${talk.placed ? '' : `(${ASSISTANT_LIFE_FURN_SLOTS[f.slot].label}はふさがっているので押し入れへ)`}`;
