@@ -816,9 +816,10 @@ function AssistantPeerTalk({ screen = '', scene, metIds, selectedId, replay = nu
     // 開いた直後の隙間で先に点が付いた時も2重に足さないよう、待ちの側の印も見る(外す前に)
     const paid = c.paid || (!replay && (ASSISTANT_PEER_STORE.state.homeWait || []).some(x => x.talk.id === c.talk.id && x.paid));
     if (!replay) assistantPeerHomeWaitDrop(c.talk.id); // 点を足す前に外す(同じ会話で2回足さない)
-    // 見返し・ひとこと(reaction)は何も増やさない。遊びのあとのひとこと(replay を渡されていないとき)は onReplayEnd を呼ばない
+    // HOME の印を押して見た会話だけ、「助手とふれあう」に数える。遊びのあとのひとことも、印を押して見たなら数える(r1223-986)
+    if (c.opened && typeof missionNotify === 'function') missionNotify('assistantTouch');
+    // 見返し・ひとこと(reaction)は点を増やさない。遊びのあとのひとこと(replay を渡されていないとき)は onReplayEnd を呼ばない
     if (c.replay) { if ((!c.reaction || replay) && typeof onReplayEnd === 'function') onReplayEnd(); return; }
-    if (c.opened && typeof missionNotify === 'function') missionNotify('assistantTouch'); // 印を押して見た会話だけ、「助手とふれあう」に数える(r1223-986)
     if (paid) return; // 点はもう付けてある
     await reward(c);
   }, [onReplayEnd, replay]);
