@@ -1,5 +1,7 @@
 // MFバトルカード: 長く遊んでも重くならないかを見張る(2026-11-11 カード部カルク 軽量化・部長ソランドの条件)。
 //   node tools/card/card-perf-check.js                 対戦5回+画面の行き来30回(縦 390×844・5〜10分)
+//   node tools/card/card-perf-check.js --part taisen  対戦だけ(ikiki = 行き来。CI の台はこの小分けで回す。1本では上限の600秒に近い・2026-12-26)
+//     行き来の回も、対戦を1回してから始める(1本で回す時と同じく、対戦の画面を開いた後の値と比べるため)
 //   PERF_BATTLES=3 PERF_LOOPS=10 node tools/card/card-perf-check.js   回数を変える
 //
 // 測るのは tools/card/card-perf-measure.js(同じ道具を回して、出てきた数字で決める)
@@ -35,7 +37,8 @@ if (!pw) { console.log('SKIP: playwright が無いので、画面の測りは飛
 // 空いているポートを使う(ほかの検査と同時に回しても、ぶつからない)
 const freePort = () => { const r = spawnSync(process.execPath, ['-e', "const s=require('net').createServer().listen(0,()=>{console.log(s.address().port);s.close()})"], { encoding: 'utf8' }); return String(r.stdout || '').trim() || '8963'; };
 const out = path.join(os.tmpdir(), `card-perf-check-${process.pid}.json`);
-const B = Number(process.env.PERF_BATTLES || 5), L = Number(process.env.PERF_LOOPS || 30);
+const PARTS = require('../ci/parts').pick(['taisen', 'ikiki']);
+const B = PARTS.includes('taisen') ? Number(process.env.PERF_BATTLES || 5) : 1, L = PARTS.includes('ikiki') ? Number(process.env.PERF_LOOPS || 30) : 0;
 const r = spawnSync(process.execPath, [path.join(__dirname, 'card-perf-measure.js')], {
   env: { ...process.env, PERF_BATTLES: String(B), PERF_LOOPS: String(L), PERF_CPU: process.env.PERF_CPU || '1', PERF_OUT: out, CARD_PORT: process.env.CARD_PORT || freePort() },
   encoding: 'utf8', timeout: 40 * 60 * 1000, maxBuffer: 64 * 1024 * 1024,

@@ -18,9 +18,9 @@
 //   node tools/mode/rhythm-gpu-band-check.js --extra <譜面.json>  まだ main に無い譜面(HELL など)も比べる。[{songId,difficulties:{名前:{notes,scrollChanges,scrollGroups}}}] の形
 const fs=require('fs'),path=require('path'),http=require('http');
 // 番号はほかの検査と重ねない(まとめて回したときにぶつかるため)
-const ROOT=path.resolve(__dirname,'../..'),PARTS=['a','b','c','d','e','f'];
-// CI では譜面を6つに分けて別々の台で回す(全譜面で6分あまり)。手で打つときは全部。番号は空いている物を使う
-const parts=require('../ci/parts').pick(['a','b','c','d','e','f']);let PORT=Number(process.env.GPU_BAND_PORT)||0;
+const ROOT=path.resolve(__dirname,'../..'),PARTS=['a','b','c','d','e','f','g','h'];
+// CI では譜面を8つに分けて別々の台で回す(全譜面で6分あまり)。手で打つときは全部。番号は空いている物を使う
+const parts=require('../ci/parts').pick(['a','b','c','d','e','f','g','h']);let PORT=Number(process.env.GPU_BAND_PORT)||0;
 const QUICK=process.argv.includes('--quick');
 const ONLY=(()=>{const i=process.argv.indexOf('--song');return i>=0?process.argv[i+1]:'';})();
 const DUMP=(()=>{const i=process.argv.indexOf('--dump');return i>=0?path.resolve(process.argv[i+1]):'';})();

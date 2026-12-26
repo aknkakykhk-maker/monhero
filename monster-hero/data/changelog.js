@@ -3282,12 +3282,12 @@ const CHANGELOG = [
   },
   // 新曲「ココ☆ナツ」(2026-12-06 社長・台帳 r1206-016。ビートP500(2026-12-06 社長の指摘で無料から直した)・HELL あり・止まって動く流れと、ノーツで描いた形つき)
   {
-    date: "2026-12-06 15:02", seenAliases:['content-1nwrvx7'], type:'content', group:'rhythm', status:'new',
+    date: "2026-12-06 15:02", seenAliases:['content-1nwrvx7','content-1fvmtd3'], type:'content', group:'rhythm', status:'new',
     title:'新曲「ココ☆ナツ」を追加しました',
     image:'images/song-art/coconatsu.jpg?v=16c0d28d702d',
     items:[
       'モンヒロビートに「ココ☆ナツ」（1分39秒・BPM 175）を追加しました。ビートP500で買えます（曲選びの「🔒 500P」か、ビートP交換所の「曲」から）。',
-      '音が一瞬止まる所でノーツも止まり、また動き出す、遊び心のある譜面です。スライドで描いた☆や♡、「ナツ」の文字も流れてきます。',
+      '音が一瞬止まる所でノーツも止まり、また動き出す、遊び心のある譜面です。☆や♡の形のスライドと、「ナツ」の文字も流れてきます。',
       'レベルは EASY Lv.8 ／ NORMAL Lv.10 ／ HARD Lv.13 ／ EXPERT Lv.24 ／ MASTER Lv.29 ／ HELL Lv.40 です。',
       'ノーツ数は 159 ／ 180 ／ 253 ／ 314 ／ 350 ／ 414 です。',
     ],
