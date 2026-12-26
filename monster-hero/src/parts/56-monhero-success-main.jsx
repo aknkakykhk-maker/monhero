@@ -440,14 +440,24 @@ function MonheroSuccessScreen({ onClose, onFarm = null, callNameOf, bondLvOf, de
   const revRef = useRef(0);
   const setRunLoaded = (r) => { revRef.current = r && Number.isFinite(Number(r.rev)) ? Number(r.rev) : 0; setRunState(r); };
   // 保存の結果を返す(true 書けた・false 書けなかった・'stale' ほかの画面が先に進めていたので書かなかった)
-  const setRun = (r0) => {
+  //   書けなかったら saveNg に控え、同じ中身を保存し直すまで次の行動へ進ませない(2026-12-26)。own … 呼んだ画面が自分で知らせる(引退)
+  const [saveNg, setSaveNg] = useState(null); // null | { run, busy }
+  const setRun = (r0, own) => {
     let r = r0 && typeof msxBeatMark === 'function' ? msxBeatMark(r0) : r0; // ビートPを渡した量も持つ(56-monhero-success-store)。デバッグの育成は財布に足さない
     if (r) { revRef.current += 1; r = { ...r, rev: revRef.current }; }
     setRunState(r);
     if (!r) return Promise.resolve(true);
     const p = msxSaveRun(r, !!debug);
-    Promise.resolve(p).then((res) => { if (res === 'stale') setAsk({ text: 'ほかの画面で、この育成が先に進んでいます。保存されている続きを読み直します', yes: '読み直す', onYes: toHome }); }).catch(() => {});
+    Promise.resolve(p).then((res) => { if (res === true) setSaveNg(null); else if (res === false && !own) { setSaveNg({ run: r, busy: false }); if (typeof msxStorageAsk === 'function') msxStorageAsk(); } if (res === 'stale') setAsk({ text: 'ほかの画面で、この育成が先に進んでいます。保存されている続きを読み直します', yes: '読み直す', onYes: toHome }); }).catch(() => {});
     return p;
+  };
+  const saveAgain = async () => {
+    if (!saveNg || saveNg.busy) return;
+    const r = saveNg.run; setSaveNg({ run: r, busy: true });
+    let res = false; try { res = await msxSaveRunAgain(r, !!debug); } catch (e) { res = false; }
+    if (res === false) { setSaveNg({ run: r, busy: false, again: true }); if (typeof msxStorageAsk === 'function') msxStorageAsk(); return; }
+    setSaveNg(null); if (typeof msxStorageAsk === 'function') msxStorageAsk(); // 全部書けていれば、上の知らせも消える
+    if (res === 'stale') setAsk({ text: 'ほかの画面で、この育成が先に進んでいます。保存されている続きを読み直します', yes: '読み直す', onYes: toHome });
   };
   const setMeta = (meta) => { setData((d) => ({ ...d, meta })); msxSaveMeta(meta); };
   // 交換所で買ったあと、持ちこみの数を含む meta だけを保存から読み直す(ほかの項目はそのまま)。
@@ -455,7 +465,7 @@ function MonheroSuccessScreen({ onClose, onFarm = null, callNameOf, bondLvOf, de
   const refreshMeta = async () => { try { const raw = await storeGet(MSX_KEYS.meta, null); const m = msxNormMeta(raw); setData((d) => (d ? { ...d, meta: m } : d)); } catch (e) {} };
   // ホームへ戻るときは保存を読み直す(回3の引退で保存枠・meta が書き足されたあと、古い中身で上書きしないように)
   //   ★先に並べた保存が終わってから読む(r1115-171 c)
-  const toHome = () => { (typeof msxSaveWait === 'function' ? msxSaveWait() : Promise.resolve()).then(() => msxReadAll(msxSuc.SUC)).then((d) => { setData(d); setRunLoaded(d.run); }).catch(() => {}); setView('home'); };
+  const toHome = () => { setSaveNg(null); (typeof msxSaveWait === 'function' ? msxSaveWait() : Promise.resolve()).then(() => msxReadAll(msxSuc.SUC)).then((d) => { setData(d); setRunLoaded(d.run); }).catch(() => {}); setView('home'); };
 
   const startingRef = useRef(false); // 保存を待つ間の二度押しで、アイテムを2回減らさない(r1115-200)
   const [omaBusy, setOmaBusy] = useState(false); // おまかせ育成で最後まで育てている間(56-monsuc-omakase.jsx)
@@ -588,6 +598,12 @@ function MonheroSuccessScreen({ onClose, onFarm = null, callNameOf, bondLvOf, de
         {content}
         {omaBusy ? <div className="msx-ov msx-fade" data-msx-oma-busy><div className="msx-sheet" style={{ textAlign: 'center', fontSize: 13, fontWeight: 900 }}>🤖 助手が育てています…</div></div> : null}
         {betaKeys && !ask && typeof MsxBetaTalk === 'function' ? <MsxBetaTalk keys={betaKeys.keys} ctx={betaKeys.ctx} onDone={betaKeys.onDone}/> : null}
+        {/* 画面の上には「空きを作る」の知らせ(60-app.jsx)が出るので、重ならないよう下に寄せる */}
+        {saveNg && !ask ? <div className="msx-ov msx-fade" style={{ alignItems: 'flex-end' }} data-msx-save-ng role="alertdialog" aria-label="保存できませんでした"><div className="msx-sheet">
+          <div style={{ fontSize: 15, fontWeight: 900, lineHeight: 1.5 }}>{saveNg.again ? 'まだ保存できません' : '保存できませんでした'}</div>
+          <div style={{ fontSize: 13, fontWeight: 700, lineHeight: 1.6 }}>保存し直すと、この結果のまま続けられます。保存しないで閉じると、前に保存した所へ戻ります</div>
+          <button type="button" className="msx-btn go" disabled={saveNg.busy} onClick={saveAgain} data-msx-save-again>もう1度保存する</button>
+          <button type="button" className="msx-btn sub" disabled={saveNg.busy} onClick={toHome} data-msx-save-leave>中断する</button></div></div> : null}
         {ask && <div className="msx-ov msx-fade"><div className="msx-sheet"><div style={{ fontSize: 13, fontWeight: 900, lineHeight: 1.6 }}>{ask.text}</div>
           <button type="button" className="msx-btn go" onClick={() => { const f = ask.onYes; setAsk(null); f(); }}>{ask.yes}</button>
           <button type="button" className="msx-btn sub" onClick={() => setAsk(null)}>キャンセル</button></div></div>}
