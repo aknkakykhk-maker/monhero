@@ -390,7 +390,7 @@ const msxDbgHp3Write = (on) => { try { if (on) localStorage.setItem(MSX_DBG_HP3_
 const msxDbgUk3Read = () => { try { return localStorage.getItem(MSX_DBG_UK3_KEY) === '1'; } catch (_) { return false; } };
 const msxDbgUk3Write = (on) => { try { if (on) localStorage.setItem(MSX_DBG_UK3_KEY, '1'); else localStorage.removeItem(MSX_DBG_UK3_KEY); } catch (_) {} };
 
-function MonheroSuccessScreen({ onClose, onFarm = null, callNameOf, bondLvOf, debug = false, startView = null, onHomeRefreshNavigate = null }) {
+function MonheroSuccessScreen({ onClose, onFarm = null, callNameOf, bondLvOf, debug = false, startView = null, onHomeRefreshNavigate = null, homeLabel = 'HOMEへ戻る' }) {
   const [view, setView] = useState('loading');
   const [data, setData] = useState(null);
   const [run, setRunState] = useState(null);
@@ -438,7 +438,15 @@ function MonheroSuccessScreen({ onClose, onFarm = null, callNameOf, bondLvOf, de
   }, [loadTry]);
   // 保存の版番号(r1115-200 3b): この画面が最後に読んだ/書いた版。保存のたびに +1 して、ほかの画面が先に進めていたら書かずに読み直す
   const revRef = useRef(0);
-  const setRunLoaded = (r) => { revRef.current = r && Number.isFinite(Number(r.rev)) ? Number(r.rev) : 0; setRunState(r); };
+  // ミッションの「◯ターン進める」(2026-12-26)。missionTurnRef は最後に保存できた(読み込んだ)育成とターン。おまかせ育成(まとめて最後まで)とデバッグは数えない
+  const missionTurnRef = useRef(null);
+  const missionTurnOf = (r) => (r && r.s ? { id: r.s.id, turn: Number(r.s.turn) } : null);
+  const missionTurnSaved = (r) => { // 保存できた時だけ呼ぶ。書けなかったターンは、保存し直せた時に数える
+    if (debug) return;
+    const was = missionTurnRef.current, now = missionTurnOf(r); missionTurnRef.current = now;
+    if (was && now && was.id === now.id && now.turn > was.turn && typeof missionNotify === 'function') missionNotify('successTurn', now.turn - was.turn);
+  };
+  const setRunLoaded = (r) => { revRef.current = r && Number.isFinite(Number(r.rev)) ? Number(r.rev) : 0; missionTurnRef.current = missionTurnOf(r); setRunState(r); };
   // 保存の結果を返す(true 書けた・false 書けなかった・'stale' ほかの画面が先に進めていたので書かなかった)
   //   書けなかったら saveNg に控え、同じ中身を保存し直すまで次の行動へ進ませない(2026-12-26)。own … 呼んだ画面が自分で知らせる(引退)
   const [saveNg, setSaveNg] = useState(null); // null | { run, busy }
@@ -449,6 +457,7 @@ function MonheroSuccessScreen({ onClose, onFarm = null, callNameOf, bondLvOf, de
     setRunState(r);
     if (!r) return Promise.resolve(true);
     const p = msxSaveRun(r, !!debug);
+    Promise.resolve(p).then((res) => { if (res !== false && res !== 'stale') missionTurnSaved(r); }).catch(() => {});
     Promise.resolve(p).then((res) => { if (res === true) { setSaveNg(null); if (ngRef.current) { ngRef.current = false; msxStorageAsk(); } } else if (res === false) { ngRef.current = true; if (!own) { setSaveNg({ run: r, busy: false }); msxStorageAsk(true); } } if (res === 'stale') setAsk({ text: 'ほかの画面で、この育成が先に進んでいます。保存されている続きを読み直します', yes: '読み直す', onYes: toHome }); }).catch(() => {});
     return p;
   };
@@ -457,6 +466,7 @@ function MonheroSuccessScreen({ onClose, onFarm = null, callNameOf, bondLvOf, de
     const r = saveNg.run; setSaveNg({ run: r, busy: true });
     let res = false; try { res = await msxSaveRunAgain(r, !!debug); } catch (e) { res = false; }
     if (res === false) { setSaveNg({ run: r, busy: false, again: true }); msxStorageAsk(true); return; }
+    if (res !== 'stale') missionTurnSaved(r);
     setSaveNg(null); ngRef.current = false; msxStorageAsk(); // 全部書けていれば、上の知らせも消える
     if (res === 'stale') setAsk({ text: 'ほかの画面で、この育成が先に進んでいます。保存されている続きを読み直します', yes: '読み直す', onYes: toHome });
   };
@@ -551,7 +561,7 @@ function MonheroSuccessScreen({ onClose, onFarm = null, callNameOf, bondLvOf, de
   // タイトル(2026-11-16 UI改修): 入口を押したら、まずロゴと背景のあるタイトルを見せ、その同じ画面で育成データを読み込む。
   //   準備中も「閉じる」で閉じられ、失敗したらその場で「もう一度読み込む」ができる
   if (view === 'loading' || view === 'fail') content = (<>
-    <MsxHd back="HOMEへ戻る" onBack={onClose}/>
+    <MsxHd back={homeLabel} onBack={onClose}/>
     <div className="v-body v-hm">
       <div className="v-scene hm">
         <img className="bg" src={msxSceneBg(1).bg} alt=""/><div className="sh"/>
@@ -562,7 +572,7 @@ function MonheroSuccessScreen({ onClose, onFarm = null, callNameOf, bondLvOf, de
           <button type="button" className="msx-btn go" style={{ marginTop: 10 }} onClick={() => { setView('loading'); setLoadTry((t) => t + 1); }}>もう1度読み込む</button></div>}
     </div>
   </>);
-  else if (view === 'home') content = <MsxHome data={data} run={run} debug={debug} onClose={onClose} onHomeRefreshNavigate={!ask ? onHomeRefreshNavigate : null} onBase={typeof MsxBaseMons === 'function' ? () => setView('basemon') : null} onBox={typeof MsxR3Box === 'function' ? () => setView('box') : null} onContinue={() => setView('play')} onNew={() => (run && !run.s.over ? setAsk({ text: '途中の育成があります。新しく始めると、いまの育成はなくなります', yes: '新しく始める', onYes: () => setView('start') }) : setView('start'))} setMeta={setMeta} onWipe={quit} onRank={() => setView('rank')}/>;
+  else if (view === 'home') content = <MsxHome homeLabel={homeLabel} data={data} run={run} debug={debug} onClose={onClose} onHomeRefreshNavigate={!ask ? onHomeRefreshNavigate : null} onBase={typeof MsxBaseMons === 'function' ? () => setView('basemon') : null} onBox={typeof MsxR3Box === 'function' ? () => setView('box') : null} onContinue={() => setView('play')} onNew={() => (run && !run.s.over ? setAsk({ text: '途中の育成があります。新しく始めると、いまの育成はなくなります', yes: '新しく始める', onYes: () => setView('start') }) : setView('start'))} setMeta={setMeta} onWipe={quit} onRank={() => setView('rank')}/>;
   else if (view === 'start') content = <MsxStart data={data} SUC={msxSuc.SUC} onCancel={() => setView('home')} onStart={startRun} bondLvOf={bondLvOf} callNameOf={callNameOf} onOpenShop={() => setCarryShop(true)} debug={!!debug}/>;
   else if (view === 'basemon' && typeof MsxBaseMons === 'function') content = <MsxBaseMons data={data} onClose={() => setView('home')}/>;
   else if (view === 'box' && typeof MsxR3Box === 'function') content = <MsxR3Box onClose={startView === 'box' ? onClose : toHome} fromMb={startView === 'box'}/>;
@@ -706,7 +716,7 @@ function MsxHomeEntryMark() {
 }
 // はじめの画面: 公開の印 homeRefresh が入なら新しい形、切なら今までの形
 const MsxHome = (props) => homeRefreshOn() ? <MsxHomeRefresh {...props}/> : <MsxHomeBefore {...props}/>;
-function MsxHomeBefore({ data, run, debug, onClose, onContinue, onNew, setMeta, onWipe, onRank, onBox, onBase }) {
+function MsxHomeBefore({ data, run, debug, onClose, onContinue, onNew, setMeta, onWipe, onRank, onBox, onBase, homeLabel }) {
   const SUC = msxSuc.SUC;
   const s = run && run.s;
   const v = s && !s.over ? SUC.peek(s) : null;
@@ -722,7 +732,7 @@ function MsxHomeBefore({ data, run, debug, onClose, onContinue, onNew, setMeta, 
     <>
       {dex && typeof MsxDex === 'function' ? <MsxDex aid={s ? s.aid : 'mua'} nick={run ? run.nick : ''} onClose={() => setDex(false)}/> : null}
       {/* モンサクの最初の画面の名前は「モンサクルーム」(ゲーム全体の HOME と言い分ける。r1119-049 窓-33) */}
-      <MsxHd back="HOMEへ戻る" onBack={onClose} sub="モンサクルーム"/>
+      <MsxHd back={homeLabel} onBack={onClose} sub="モンサクルーム"/>
       <div className="v-body v-hm">
         <div className="v-scene hm">
           <img className="bg" src={msxSceneBg(s ? s.turn : 1).bg} alt=""/><div className="sh"/>
@@ -761,7 +771,7 @@ function MsxHomeBefore({ data, run, debug, onClose, onContinue, onNew, setMeta, 
 }
 // ---- はじめの画面(題字ロゴ・続きから・新しく始める・保存枠/ランキング/図鑑の札・デバッグの道具) ----
 // 途中の育成があるときは「▶ 続きから」をいちばん大きく、無いときは「新しく育成をはじめる」をいちばん大きく(2026-11-14 社長の選んだ案)
-function MsxHomeRefresh({ data, run, debug, onClose, onContinue, onNew, setMeta, onWipe, onRank, onBox, onBase, onHomeRefreshNavigate = null }) {
+function MsxHomeRefresh({ data, run, debug, onClose, onContinue, onNew, setMeta, onWipe, onRank, onBox, onBase, onHomeRefreshNavigate = null, homeLabel }) {
   const SUC = msxSuc.SUC;
   const s = run && run.s;
   const v = s && !s.over ? SUC.peek(s) : null;
@@ -778,7 +788,7 @@ function MsxHomeRefresh({ data, run, debug, onClose, onContinue, onNew, setMeta,
       {dex && typeof MsxDex === 'function' ? <MsxDex aid={s ? s.aid : 'mua'} nick={run ? run.nick : ''} onClose={() => setDex(false)}/> : null}
       {/* モンサクの最初の画面の名前は「モンサクルーム」(ゲーム全体の HOME と言い分ける。r1119-049 窓-33) */}
       <style>{MSX_REFRESH_HOME_CSS}</style>
-      <MsxHd back="HOMEへ戻る" onBack={onClose} title="モンサクルーム"/>
+      <MsxHd back={homeLabel} onBack={onClose} title="モンサクルーム"/>
       <div className="v-body v-hm v-hm-refresh" data-msx-refresh-entry>
         <div className="v-hm-refresh-logo">
           <div className="v-hm-logo"><img src={MSX_LOGO_ART} alt="モンヒロサクセス"/>{typeof MsxBetaMark === 'function' ? <MsxBetaMark/> : null}</div>
