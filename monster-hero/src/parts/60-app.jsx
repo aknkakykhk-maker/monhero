@@ -12427,6 +12427,15 @@ function MonsterHeroGame() {
     const allyIds = (Array.isArray(autoSettings?.allies) ? autoSettings.allies : []).map(ally => resolveRosterEntryToMon(ally?.rosterEntry)).filter(mon => mon && mon.masuId != null).map(mon => mon.masuId);
     return buildRunBondAwards({ gain, heroMasuId: heroMon?.masuId ?? null, participantMasuIds: allyIds, monsterRosterIds, masuMons: masuMonsRef.current || masuMons });
   };
+  // 受け取った後の自動限界突破で使う数の見込み。受け取った後の残高と絆で、本物と同じ関数を通す(何も書かない)。使わない時は null
+  const expeditionBreakForecast = ({ difficulty: id, loops, policy, gains }) => {
+    const got = expeditionRewards(id, loops, policy), items = ownedItemsRef.current, level = levelInfo(breederXpRef.current).level, ids = [];
+    const masus = (masuMonsRef.current || masuMons).map(m => { const gain = gains[String(m.id)] || 0; if (!(gain > 0)) return m; ids.push(String(m.id)); return applyBondXpGain(m, gain, level).masu; });
+    if (!ids.length) return null;
+    const gold = goldRef.current + got.gold, psyche = ownedItemCount(items, BREAKTHROUGH_ITEM_ID) + got.psyche;
+    return expeditionBreakSpent(buildAutoRepeatBreakthroughs({ masuIds: ids, masuMons: masus, gold, ownedItems: { ...items, [BREAKTHROUGH_ITEM_ID]: psyche }, breederXp: breederXpRef.current + got.xp,
+      reserveGold: autoSettings?.breakthroughReserve?.gold || 0, reservePsyche: autoSettings?.breakthroughReserve?.psyche || 0 }), gold, psyche);
+  };
   const claimExpedition = async ({ difficulty: id, loops, policy, free = false, alloc = {} }) => {
     if (!expeditionOn() || expeditionClaimingRef.current || isStorageWriteBlocked()) return { ok: false, reason: 'busy' };
     if (!expeditionIdsRef.current.includes(id)) return { ok: false, reason: 'difficulty' };
@@ -12473,7 +12482,7 @@ function MonsterHeroGame() {
       if (!out.ok) return out;
       // ミッション・仲良し度・自動の限界突破は、いつもの周回と同じ入口へ。仲良し度は1日の上限で止まるので、上限に届く回数だけ呼ぶ
       try { await saveMissionProgress('quickClear', out.loops); for (let i = 0; i < Math.min(out.loops, 10); i++) addAssistantBond('quickClear'); } catch (_) {}
-      try { await executeAutoRepeatBreakthroughs(out.bonds.map(b => b.id)); } catch (_) {}
+      try { const gold = goldRef.current, psyche = ownedItemCount(ownedItemsRef.current, BREAKTHROUGH_ITEM_ID); out.broke = expeditionBreakSpent(await executeAutoRepeatBreakthroughs(out.bonds.map(b => b.id)), gold, psyche); } catch (_) {}
       return out;
     } finally { expeditionClaimingRef.current = false; }
   };
@@ -12568,6 +12577,7 @@ function MonsterHeroGame() {
     },
     claim: claimExpedition,
     awards: expeditionBondAwards,
+    forecast: expeditionBreakForecast,
     trial: startExpeditionTrial,
     trialDifficulty: () => expeditionTrialDoneRef.current,
     begin: () => updateExpedition(state => (state.started ? state : { ...state, started: true })),
