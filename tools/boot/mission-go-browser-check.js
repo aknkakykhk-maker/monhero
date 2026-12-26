@@ -61,6 +61,8 @@ const LAND = { battle: 'BATTLE_SYSTEM_SELECT', beat: 'RHYTHM_MODE_SELECT', card:
     // 外の網は全部止める(手元の配信だけ通す)
     await page.route((u) => u.hostname !== 'localhost', (route) => (/\/rest\/v1\//.test(route.request().url()) ? route.fulfill({ status: 200, contentType: 'application/json', body: '[]' }) : route.fulfill({ status: 503, contentType: 'application/json', body: '{}' })));
     await page.route('**/functions/v1/**', (route) => route.fulfill({ status: 503, contentType: 'application/json', body: '{}' })); // 助手の中継(本物の AI)も呼ばない
+    // 仲良し度などのお祝いの窓がボタンに重なったら、閉じてから押す(押せないこと自体は、今までどおり落ちる)
+    await page.addLocatorHandler(page.locator('[data-growth-fx-sheet]'), (sheet) => sheet.first().dispatchEvent('click', {}, { timeout: 1500 }).catch(() => {}), { noWaitAfter: true });
     await page.goto(`http://localhost:${port}/monster-hero/index.html`, { waitUntil: 'domcontentloaded' });
     await page.getByRole('button', { name: 'TAP TO START' }).click({ timeout: 90000 });
     const top = page.getByRole('button', { name: 'トップ画面へ進む' }), home = page.locator('button[aria-label="モンヒロバトル"]');
