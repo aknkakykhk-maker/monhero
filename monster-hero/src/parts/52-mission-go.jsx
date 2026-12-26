@@ -1,7 +1,7 @@
 // ===== ミッションから、その遊びの画面へ飛ぶ(2026-12-26 r1223-938) =====
 //
 // ・どこへ飛ぶかは、ミッションの定義(17 の DAILY_ROTATION_MISSIONS など)の go に、下の表の名前で書く。
-//   いくつかの遊びで進むミッションは go:['battle','beat','card'] のように並べる。押すと「どれで進める？」の窓が出る
+//   いくつかの遊びで進むミッションは go:['battle','beat','card'] のように並べる。押すと「遊びを選ぶ」の窓が出る
 // ・新しい遊びをミッションに足すとき: 下の表に1行 → 60-app.jsx の goFromMission に開き方(もうある入口の開き方をそのまま呼ぶ)
 // ・飛んでも遊びは始めない(モードを選んだ所・入口まで)。チケットや回数が減る操作は人が押す
 // ・まだ開いていない遊びは飛ばさず、開く条件を1行で出す(どれも開いていないときだけ)
@@ -61,7 +61,7 @@ function MissionGoButton({ mission, open, onGo }) {
   const go = (id) => { setPicking(false); onGo(id, mission, missionRowOffset(mission.id)); };
   return <>
     <PlateButton thin data-mission-go={ways.join(' ')} aria-label={ways.length > 1 ? `${mission.name}を進める遊びを選ぶ` : `${missionGoLabel(ways[0])}へ行く`} onClick={() => (ways.length > 1 ? setPicking(true) : go(ways[0]))}>行く ▶</PlateButton>
-    {picking && <ModalSheet title="どれで進める？" onClose={() => setPicking(false)} dataProps={{ 'data-mission-go-pick':mission.id }}>
+    {picking && <ModalSheet title="遊びを選ぶ" onClose={() => setPicking(false)} dataProps={{ 'data-mission-go-pick':mission.id }}>
       <div className="flex flex-col gap-2">{ways.map((id) => <PlateButton key={id} thin wide data-mission-go-way={id} onClick={() => go(id)}>{missionGoLabel(id)}</PlateButton>)}</div>
     </ModalSheet>}
   </>;

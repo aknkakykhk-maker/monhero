@@ -40,6 +40,15 @@
 //                            (公開の印の一覧 RELEASE_FLAGS には登録しない。登録の無い印は、いつも切として扱われる)
 const CHANGELOG = [
   {
+    date: "2026-12-26 10:35", type:'update', group:'ui', status:'new', helpId:'missions',
+    title:'ミッションから、その遊びの画面へ行けます',
+    items:[
+      'まだ達成していないミッションに「行く ▶」が付きました。押すと、そのミッションを進められる画面が開きます。',
+      '進め方がいくつかあるミッションでは、「行く ▶」のあとに遊びを選べます。',
+      '開いた画面の「戻る」を押すと、ミッションの同じ所に戻ります。モンヒロバトルを遊び終えたときは、ホームに戻ります。',
+    ],
+  },
+  {
     date: "2026-12-26 06:40", type:'content', group:'rhythm', status:'new',
     title: "2期のテーマソング「HEROES' HORIZON」を追加しました",
     image: 'images/song-art/heroes-horizon.jpg?v=11c358f51675',

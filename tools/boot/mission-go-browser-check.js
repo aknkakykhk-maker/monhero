@@ -74,6 +74,7 @@ const LAND = { battle: 'BATTLE_SYSTEM_SELECT', beat: 'RHYTHM_MODE_SELECT', card:
   const tabTo = async (page, label) => { await page.locator('[data-mh-screen] [role=tab],[data-mh-screen] button').filter({ hasText: new RegExp(`^${label}`) }).first().dispatchEvent('click'); await page.waitForTimeout(250); };
   const nowScreen = (page) => page.evaluate(() => (document.querySelector('[data-rfb="missions"]') ? 'MISSIONS' : ASSISTANT_LIFE_STORE.state.open ? 'LIFE' : (JSON.stringify(MH_SCREEN_TRAIL.list ? MH_SCREEN_TRAIL.list() : MH_SCREEN_TRAIL).match(/([A-Z_]{4,})</g) || []).pop()?.slice(0, -1) || ''));
   const waitScreen = async (page, want) => { for (let i = 0; i < 200; i++) { if (await nowScreen(page) === want) return true; await page.waitForTimeout(100); } return false; };
+  const readyRows = (page) => page.evaluate(() => [...document.querySelectorAll('[data-mission-state="ready"]')].map((a) => a.dataset.missionId).join());
   // 札の、送る箱の中での高さ
   const rowTop = (page, id) => page.evaluate((x) => { const el = document.querySelector(`[data-mission-id="${x}"]`); return el ? Math.round(el.getBoundingClientRect().top) : null; }, id);
   try {
@@ -115,7 +116,7 @@ const LAND = { battle: 'BATTLE_SYSTEM_SELECT', beat: 'RHYTHM_MODE_SELECT', card:
             const btn = page.locator(`[data-mission-id="${r.id}"] [data-mission-go]`);
             if (!(await btn.count())) continue; // 途中で達成した(助手のおしゃべりなど)。同じ行き先は、ほかの札で確かめる
             seen.add(key);
-            await btn.scrollIntoViewIfNeeded(); const before = await rowTop(page, r.id);
+            await btn.scrollIntoViewIfNeeded(); const before = await rowTop(page, r.id), readyBefore = await readyRows(page);
             await btn.click();
             if (r.go.includes(' ')) await page.locator(`[data-mission-go-way="${way}"]`).click();
             if (/Tab$/.test(way)) { await page.waitForTimeout(200); check(`${T}${way}: ミッション画面の中でタブが替わる`, await page.locator(`[data-mission-id^="${way.replace('Tab', '')}_"]`).count() > 0); await tabTo(page, label); continue; }
@@ -128,7 +129,9 @@ const LAND = { battle: 'BATTLE_SYSTEM_SELECT', beat: 'RHYTHM_MODE_SELECT', card:
             for (let i = 0; i < 3 && await nowScreen(page) !== 'MISSIONS'; i++) { if (await back.count()) await back.first().click({ timeout: 15000 }); await page.waitForTimeout(400); }
             const home = await waitScreen(page, 'MISSIONS'); await page.waitForTimeout(200);
             const after = home ? await rowTop(page, r.id) : null;
-            check(`${T}${way}: 戻ると ${label} の同じ札が同じ高さ`, home && after !== null && Math.abs(after - before) <= 2, `${before} → ${after}`); if (!home) return;
+            // 離れているあいだに別の札が達成になると、その札が上へ来て並びが変わる。そのときは、押した札が画面の中に見えていればよい
+            const moved = home && (await readyRows(page)) !== readyBefore;
+            check(`${T}${way}: 戻ると ${label} の同じ札が${moved ? '見えている(ほかの札が達成して並びが変わった)' : '同じ高さ'}`, home && after !== null && (moved ? after >= 0 && after < opt.h : Math.abs(after - before) <= 2), `${before} → ${after}`); if (!home) return;
           }
         }
         if (opt.after) await opt.after(page, T);
