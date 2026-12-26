@@ -469,12 +469,19 @@ const MSC_CSS = `
 // ---- 組み合わせ表(B1)。勝ち上がりの線が段ごとに伸びる。result が 'win' なら決勝の線が優勝まで伸びる ----
 // 組み合わせ表で出場者の行を押したときの窓(2026-11-21 再点検 バ-45「相手を押しても強さや技が見られない」)。
 //   決勝の相手は能力6つと技(試合の前の画面と同じ値)。ほかの出場者はこの大会では戦わないので、種の得意な間合いと覚える技だけ
+// 相手が使う技(試合・組み合わせ表・試合の前の画面で同じ物を見る。2026-12-26: 表示だけ種の技表の先頭を出していて、試合と違った)。
+//   ライバルは芯が選んだ技(techIds)をそのまま。無い相手は種の技表の先頭から個数ぶん(r1116-002)
+const monsucFoeTechs = (list, opp) => {
+  const all = Array.isArray(list) ? list : []; const o = opp || {};
+  const own = Array.isArray(o.techIds) ? o.techIds.map((id) => all.find((t) => t.id === id)).filter(Boolean) : [];
+  return own.length ? own : all.slice(0, Math.max(1, Number(o.techs) || 2));
+};
 function MscEntrantPeek({ suc, s, info, catalog, e, isFoe, known, name, no, colors, onClose }) {
   const o = (isFoe && info.opp) || {};
   const DIST = typeof AMBW_DIST !== 'undefined' ? AMBW_DIST : ['零', '近', '中', '遠'];
   const sp = catalog && catalog.species ? catalog.species[e.species] : null;
   const allTechs = (sp && Array.isArray(sp.techs) ? sp.techs : []);
-  const techs = isFoe ? allTechs.slice(0, Math.max(1, mscNum(o.techs, 2))) : allTechs.slice(0, 3);
+  const techs = isFoe ? monsucFoeTechs(allTechs, o) : allTechs.slice(0, 3);
   const apt = sp && Array.isArray(sp.apt) ? sp.apt : null;
   const st = o.stats || null;
   const brd = e.breeder && typeof msxBreederLabel === 'function' ? msxBreederLabel(e.breeder, e.rivalKind || o.rivalKind) : '';
@@ -619,7 +626,7 @@ function MonsucBattleCard({ suc, s, info, catalog, odds, noSulk, onReady, onResu
   const aptOf = (sp, me) => (me && typeof suc.aptGradesOf === 'function' ? suc.aptGradesOf(s) : (catalog && catalog.species[sp] && catalog.species[sp].apt) || ['C', 'C', 'C', 'C']);
   const techsOf = (sp, ids) => { const all = (catalog && catalog.species[sp] && catalog.species[sp].techs) || []; return ids.map(id => all.find(t => t.id === id)).filter(Boolean); };
   const myTechs = typeof suc.techsOfRun === 'function' ? suc.techsOfRun(s) : techsOf(s.species, Array.isArray(s.techs) ? s.techs : []); // 受け継いだ技も(β3 の試しの育成だけ。ほかは今までと同じ)
-  const foeTechs = ((catalog && catalog.species[o.species] && catalog.species[o.species].techs) || []).slice(0, Math.max(1, mscNum(o.techs, 2)));
+  const foeTechs = monsucFoeTechs(catalog && catalog.species[o.species] && catalog.species[o.species].techs, o);
   const loy = typeof suc.loyalOf === 'function' ? suc.loyalOf(s) : 0;
   const sumMe = MSC_STAT_KEYS.reduce((a, k) => a + mscNum(me[k]), 0);
   // 育てた人: 名札込みで長いと能力タブの右列が画面外へはみ出す(13文字の名前で実測)。「育てた人 ［プレイヤー］きき」までは1行に収まるので、それを超えたら折り返す

@@ -141,9 +141,9 @@ const serve = () => new Promise(r => { const s = http.createServer((req, res) =>
     r = await typeAndRead('3.7');
     ok('小数は点より前だけ(3)になる', r.value === '3' && /合計 300ダイヤ/.test(r.sheet), r.value);
     r = await typeAndRead('');
-    ok('空のあいだは1として数える(合計100ダイヤ)', /合計 100ダイヤ/.test(r.sheet), r.sheet.slice(0, 120));
+    ok('空のあいだは0個・合計0ダイヤで、残りは今の所持のまま(社長 r1226-028)', /0個 × 100ダイヤ/.test(r.sheet) && /合計 0ダイヤ/.test(r.sheet) && /残り48,900ダイヤ/.test(r.sheet), r.sheet.slice(0, 120));
     r = await typeAndRead('0');
-    ok('0のあいだも1として数える', /合計 100ダイヤ/.test(r.sheet));
+    ok('0のあいだも同じ', /合計 0ダイヤ/.test(r.sheet) && /残り48,900ダイヤ/.test(r.sheet));
     await input.blur(); await page.waitForTimeout(150);
     ok('欄を離れると、そろえた数(1)が出る', (await input.inputValue()) === '1');
     await typeAndRead('7');
