@@ -688,15 +688,11 @@
     "subdivisionsPerBeat": 4,
     "source": "command"
    },
-   "challengeFactor": 1.6,
    "flowPlacement": true,
    "handFinish": {
     "EASY": "smooth",
     "NORMAL": "smooth",
     "HARD": "smooth"
-   },
-   "sustainScale": {
-    "MASTER": 0.2
    },
    "warpPoints": [
     [
@@ -819,7 +815,18 @@
      146515,
      -463.3
     ]
-   ]
+   ],
+   "challengeFactor": 0.97,
+   "sustainScale": {
+    "EXPERT": 0.5
+   },
+   "chartIntensityByDifficulty": {
+    "EASY": "strong",
+    "NORMAL": "strong",
+    "HARD": "extreme",
+    "EXPERT": "mild"
+   },
+   "masterDensity": 1.13
   },
   "only_my_railgun": {
    "audio": "monster-hero/audio/bgm-only-my-railgun.mp3",
@@ -1163,11 +1170,11 @@
    "audioSha256": "d1ea326a4ee27057c26a19f9e8e94ba29eca75464470641a982062f064728311",
    "durationMs": 96444,
    "analyzedTiming": {
-    "bpm": 141.507,
-    "beatZeroMs": 234,
+    "bpm": 141.8305,
+    "beatZeroMs": 1524.2,
     "beatsPerBar": 4,
-    "subdivisionsPerBeat": 4,
-    "source": "command"
+    "subdivisionsPerBeat": 3,
+    "source": "confirmed"
    },
    "warpPoints": [
     [
@@ -1247,10 +1254,18 @@
      -193.7
     ]
    ],
-   "challengeFactor": 1.08,
-   "chartIntensityByDifficulty": {
-    "NORMAL": "mild"
-   }
+   "confirmedTiming": {
+    "bpm": 141.8305,
+    "beatMs": 423.0402,
+    "beatZeroMs": 1524.2,
+    "beatsPerBar": 4,
+    "subdivisionsPerBeat": 3
+   },
+   "challengeFactor": 0.9,
+   "sustainScale": {
+    "EXPERT": 0.9
+   },
+   "masterDensity": 1.05
   },
   "monster": {
    "audio": "monster-hero/audio/bgm-monster.mp3",
