@@ -18,9 +18,10 @@ const EXPEDITION_CSS = `
 /* 横に並ぶ2つのボタンは、上の端・高さ・幅・字の中心・下の影までそろえ、色だけで見分ける(r1226-031・041。寸法は PlateRow と同じ)。皮(42)より強くするため .mhg-plate を重ねる */
 .xpd .xpb{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:8px;align-items:start}
 .xpd .xpb>.mhg-plate.mhg-plate.mhg-plate.mhg-plate.mhg-plate{width:auto;height:52px;min-height:52px;margin:2px 2px 8px;padding:0 4px;border-radius:12px;font-size:16px}
-html[data-mh-refresh] .xpd .xpb>.mhg-plate.thin.mhg-plate.mhg-plate{--pl-line:#e3c27a;box-shadow:inset 0 0 0 1.5px var(--pl-line),0 0 0 2px #0a1612,0 5px 0 0 #16302a,0 5px 0 2px #0a1612}
+html[data-mh-refresh] .xpd .xpb>.mhg-plate.thin.mhg-plate.mhg-plate{--pl-line:rgba(8,26,21,.42);box-shadow:inset 0 0 0 1.5px var(--pl-line),0 0 0 1.5px #0a0d0c,0 5px 0 1.5px #1d3f37}
+html[data-mh-refresh] .xpd .xpb>.mhg-plate.thin:enabled{border-width:3px!important}
 html[data-mh-refresh] .xpd .xpb>.mhg-plate.thin.mhg-plate.mhg-plate:disabled{--pl-line:#55685d}
-html[data-mh-refresh] .xpd .xpb>.mhg-plate.thin.mhg-plate.mhg-plate:enabled:active{transform:translateY(4px);box-shadow:inset 0 0 0 1.5px var(--pl-line),0 0 0 2px #0a1612,0 1px 0 0 #16302a,0 1px 0 2px #0a1612}
+html[data-mh-refresh] .xpd .xpb>.mhg-plate.thin.mhg-plate.mhg-plate:enabled:active{transform:translateY(4px);box-shadow:inset 0 0 0 1.5px var(--pl-line),0 0 0 1.5px #0a0d0c,0 1px 0 1.5px #1d3f37}
 .xpd .evn{display:flex;gap:8px;align-items:flex-start}.xpd .evn>.mhg-plate{margin:0 1.5px!important}
 .xpd .rw{display:grid;grid-template-columns:28px 1fr auto;align-items:center;gap:6px;min-height:34px}
 .xpd .pm{padding:0!important;min-width:44px;font-size:20px!important}
