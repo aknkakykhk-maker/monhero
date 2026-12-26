@@ -12502,14 +12502,22 @@ function MonsterHeroGame() {
     if (next.difficulty) await updateExpedition(state => (state.prefs.difficulty === next.difficulty ? state : { ...state, prefs: { ...state.prefs, difficulty: next.difficulty } }));
     return true;
   };
-  // 受け取った後の自動限界突破で使う数の見込み。受け取った後の残高と絆で、本物と同じ関数を通す(何も書かない)。使わない時は null
-  const expeditionBreakForecast = ({ difficulty: id, loops, policy, gains }) => {
-    const got = expeditionRewards(id, loops, policy), items = ownedItemsRef.current, level = levelInfo(breederXpRef.current).level, ids = [];
-    const masus = (masuMonsRef.current || masuMons).map(m => { const gain = gains[String(m.id)] || 0; if (!(gain > 0)) return m; ids.push(String(m.id)); return applyBondXpGain(m, gain, level).masu; });
-    if (!ids.length) return null;
-    const gold = goldRef.current + got.gold, psyche = ownedItemCount(items, BREAKTHROUGH_ITEM_ID) + got.psyche;
-    return expeditionBreakSpent(buildAutoRepeatBreakthroughs({ masuIds: ids, masuMons: masus, gold, ownedItems: { ...items, [BREAKTHROUGH_ITEM_ID]: psyche }, breederXp: breederXpRef.current + got.xp,
-      reserveGold: autoSettings?.breakthroughReserve?.gold || 0, reservePsyche: autoSettings?.breakthroughReserve?.psyche || 0 }), gold, psyche);
+  // 絆の配り方と、いっしょにする自動限界突破(45-expedition-core.jsx の expeditionBondPlan)。受け取る前の画面も claimExpedition も、これを通す(何も書かない)
+  const expeditionBondOf = ({ difficulty: id, loops, policy, free = false, alloc = {} }) => {
+    const got = expeditionRewards(id, loops, policy), awards = got.bond > 0 ? expeditionBondAwards(got.bond) : [];
+    return expeditionBondPlan({ awards, free, alloc, masuMons: masuMonsRef.current || masuMons, cap: levelInfo(breederXpRef.current).level, breederXp: breederXpRef.current + got.xp,
+      gold: goldRef.current + got.gold, psyche: ownedItemCount(ownedItemsRef.current, BREAKTHROUGH_ITEM_ID) + got.psyche,
+      reserveGold: autoSettings?.breakthroughReserve?.gold || 0, reservePsyche: autoSettings?.breakthroughReserve?.psyche || 0 });
+  };
+  // 画面は描くたびに聞くので、同じ中身なら前の答えを返す(「受け取る」と「全部受け取る」の2つぶん)
+  const expeditionBondMemoRef = useRef([]);
+  const expeditionBondForecast = (o) => {
+    const key = [o.difficulty, o.loops, o.policy, !!o.free, JSON.stringify(o.free ? o.alloc : null), masuMonsRef.current || masuMons, goldRef.current, ownedItemsRef.current, breederXpRef.current, autoSettings, expeditionTeamSaved, monsterRosterIds];
+    const hit = expeditionBondMemoRef.current.find(m => m.key.every((v, i) => v === key[i]));
+    if (hit) return hit.plan;
+    const plan = expeditionBondOf(o);
+    expeditionBondMemoRef.current = [{ key, plan }, ...expeditionBondMemoRef.current].slice(0, 2);
+    return plan;
   };
   const claimExpedition = async ({ difficulty: id, loops, policy, free = false, alloc = {} }) => {
     if (!expeditionOn() || expeditionClaimingRef.current || isStorageWriteBlocked()) return { ok: false, reason: 'busy' };
@@ -12525,19 +12533,12 @@ function MonsterHeroGame() {
         if (!spent) return { ok: false, reason: 'short' };
         const count = Math.floor(Number(loops)), mode = normalizeQuickRewardPolicy(policy), got = expeditionRewards(id, count, mode), masus = masuMonsRef.current || masuMons;
         const lvBefore = levelInfo(breederXpRef.current), nextXp = breederXpRef.current + got.xp, lvAfter = levelInfo(nextXp), levels = Math.max(0, lvAfter.level - lvBefore.level);
-        const awards = got.bond > 0 ? expeditionBondAwards(got.bond) : [], total = awards.reduce((sum, a) => sum + a.gain, 0);
-        const plan = free ? expeditionFreeBond(total, alloc, masus, lvBefore.level, awards) : expeditionAutoBond(awards, masus, lvBefore.level);
+        const awards = got.bond > 0 ? expeditionBondAwards(got.bond) : [], plan = expeditionBondOf({ difficulty: id, loops: count, policy: mode, free, alloc });
         if (free && got.bond > 0 && plan.rest !== 0) return { ok: false, reason: 'rest' };
-        const bonds = [];
-        const nextMasus = masus.map(m => {
-          const gain = plan.gains[String(m.id)] || 0;
-          if (!(gain > 0)) return m;
-          const r = applyBondXpGain(m, gain, lvBefore.level);
-          bonds.push({ id: String(m.id), gain, before: r.before.level, after: r.after.level });
-          return r.masu;
-        });
-        const nextGold = goldRef.current + got.gold, nextPoints = breederPointsRef.current + levels, items = ownedItemsRef.current, nextItems = { ...items };
-        if (got.psyche > 0) nextItems[BREAKTHROUGH_ITEM_ID] = ownedItemCount(items, BREAKTHROUGH_ITEM_ID) + got.psyche;
+        const { bonds, broke, masus: nextMasus } = plan;
+        // 自動限界突破で使う分も、ここで引く。絆・ダイヤ・虹のプシュケーは、下の1つの取引でいっしょに書く(r1226-083)
+        const nextGold = goldRef.current + got.gold - (broke?.gold || 0), nextPoints = breederPointsRef.current + levels, items = ownedItemsRef.current, nextItems = { ...items };
+        if (got.psyche > 0 || broke) nextItems[BREAKTHROUGH_ITEM_ID] = ownedItemCount(items, BREAKTHROUGH_ITEM_ID) + got.psyche - (broke?.psyche || 0);
         if (got.shard > 0) nextItems[HERO_PROOF_SHARD_ITEM_ID] = ownedItemCount(items, HERO_PROOF_SHARD_ITEM_ID) + got.shard;
         const clears = clearsBefore + count;
         // 空きがあるのに0%のまま受け取った編成のモンスターは、決めた事として覚える(次から知らせない)。上限で入らなかった物は入れない
@@ -12554,12 +12555,11 @@ function MonsterHeroGame() {
         if (got.xp > 0) setBreederXp(nextXp);
         if (levels > 0) setBreederPoints(nextPoints);
         if (bonds.length) { masuMonsRef.current = nextMasus; setMasuMons(nextMasus); }
-        return { ok: true, id, loops: count, policy: mode, got: { ...got, bond: bonds.reduce((sum, b) => sum + b.gain, 0) }, bonds, breeder: [lvBefore.level, lvAfter.level], trip: before.since, total: spent.total };
+        return { ok: true, id, loops: count, policy: mode, got: { ...got, bond: bonds.reduce((sum, b) => sum + b.gain, 0) }, bonds, broke, breeder: [lvBefore.level, lvAfter.level], trip: before.since, total: spent.total };
       });
       if (!out.ok) return out;
-      // ミッション・仲良し度・自動の限界突破は、いつもの周回と同じ入口へ。仲良し度は1日の上限で止まるので、上限に届く回数だけ呼ぶ
+      // ミッション・仲良し度は、いつもの周回と同じ入口へ。仲良し度は1日の上限で止まるので、上限に届く回数だけ呼ぶ
       try { out.mission = await saveMissionExpedition(out.loops); for (let i = 0; i < Math.min(out.loops, 10); i++) addAssistantBond('quickClear'); } catch (_) {}
-      try { const gold = goldRef.current, psyche = ownedItemCount(ownedItemsRef.current, BREAKTHROUGH_ITEM_ID); out.broke = expeditionBreakSpent(await executeAutoRepeatBreakthroughs(out.bonds.map(b => b.id)), gold, psyche); } catch (_) {}
       return out;
     } finally { expeditionClaimingRef.current = false; }
   };
@@ -12660,7 +12660,7 @@ function MonsterHeroGame() {
     },
     claim: claimExpedition,
     awards: expeditionBondAwards,
-    forecast: expeditionBreakForecast,
+    forecast: expeditionBondForecast,
     trial: startExpeditionTrial,
     trialDifficulty: () => expeditionTrialDoneRef.current,
     begin: () => updateExpedition(state => (state.started ? state : { ...state, started: true })),
