@@ -6,9 +6,33 @@
 const BEAT_QUEST_D17_ART = Object.freeze({ red: ['#2c0716', '#6d1228', '#b32a3a', '#e2564e'], gold: '#ffd66b', mint: '#4ff0cc', paper: ['#ffd66b', '#4ff0cc', '#fff6dc', '#ff6f61'] });
 const beatQuestD17Art = (S) => {
   const { make, lin, glow, hs } = S, [r0, r1, r2, r3] = BEAT_QUEST_D17_ART.red;
+  // 草原と舞台の絵を作る時だけ、切り分けたままの座標でつなぐ。染めた子もその胴の色を使う。
+  const ghost = beatQuestFloatArt(S, 0, 'Ghost', ['im', 'stage']);
+  const join = (build) => () => {
+    const r = build(), { body, tail, T, rgb } = r.P, x = body.cv.getContext('2d'), y = tail.cv.getContext('2d');
+    // あごの丸みに沿って影を薄くし、腕が重なる高さでは肩と同じ色にする。
+    x.save(); x.globalCompositeOperation = 'source-atop';
+    x.save(); x.clip(new Path2D(beatQuestFloatForms.Ghost.torso));
+    const light = x.createLinearGradient(0, 640, 0, 690);
+    light.addColorStop(0, rgb(T.arm)); light.addColorStop(1, rgb(T.arm, 1, 0));
+    x.fillStyle = light; x.fillRect(300, 540, 400, 150);
+    x.translate(500, 545); x.scale(1, 0.36);
+    const shade = x.createRadialGradient(0, 0, 0, 0, 0, 197);
+    shade.addColorStop(0, rgb(T.neck)); shade.addColorStop(1, rgb(T.neck, 1, 0));
+    x.fillStyle = shade; x.fillRect(-200, 0, 400, 200); x.restore();
+    // 胴の右端を尾に溶かし、揺れた時に腰からはみ出す尾の根元の上下の角を丸める。
+    x.globalCompositeOperation = 'destination-out';
+    const edge = x.createRadialGradient(800, 935, 108, 800, 935, 141);
+    edge.addColorStop(0, '#000'); edge.addColorStop(1, '#0000');
+    x.fillStyle = edge; x.fill(new Path2D('M660 890Q700 890 707 869H720V1024H660Z')); x.restore();
+    y.save(); y.globalCompositeOperation = 'destination-out'; y.fillStyle = '#000';
+    const corners = new Path2D('M620 840H720V870Q680 871 660 854Z M620 978Q649 1019 699 1001V1030H620Z');
+    y.fill(corners); y.restore();
+    return r;
+  };
   const star = (x, cx, cy, r, c) => { x.fillStyle = c; x.beginPath(); for (let i = 0; i < 10; i++) { const a = i * Math.PI / 5 - Math.PI / 2, q = i % 2 ? r * 0.44 : r; x.lineTo(cx + Math.cos(a) * q, cy + Math.sin(a) * q); } x.fill(); };
   return {
-    ...beatQuestFloatArt(S, 0, 'Ghost', ['im', 'stage']), ...beatQuestFloatArt(S, 1, 'Spooky', ['im', 'stage']),
+    'Ghost-im': join(ghost['Ghost-im']), 'Ghost-stage': join(ghost['Ghost-stage']), ...beatQuestFloatArt(S, 1, 'Spooky', ['im', 'stage']),
     gG: () => glow('#ffc74f'), gM: () => glow('#2fe6bd'),
     // 幕1枚(左)。右は裏返す。ひだの影と、すその金のふさ
     curtain: () => make(420, 760, (x, w, h) => { x.fillStyle = r1; x.fillRect(0, 0, w, h); let a = 0, i = 0; while (a < w) { const d = 34 + 26 * hs(i * 3 + 1), q = x.createLinearGradient(a, 0, a + d, 0); q.addColorStop(0, r0); q.addColorStop(0.3, r2); q.addColorStop(0.46, r3); q.addColorStop(0.62, r1); q.addColorStop(1, r0); x.fillStyle = q; x.fillRect(a, 0, d + 1, h); a += d; i++; }
