@@ -4,22 +4,30 @@
 const images = '../../../monster-hero/images/';
 const names = {mua:'みゅあ', kiki:'きき', atsu:'あつ', kyuko:'きゅうこ', sorashido:'ソラシド', momosuke:'ももすけ', dra:'ドラ', erubin:'えるびん'};
 const order = ['mua','kiki','momosuke','dra','atsu','kyuko','sorashido','erubin'];
+// data/assistants.js の各助手のあいさつ
 const lines = {
-  mua:'まだ、オーブンのいい匂いがするね。',
-  kiki:'もう一枚、半分こしようよ！', atsu:'おっ、ちょうど話し相手がほしかったんだ。',
-  kyuko:'こんど、一緒に本を選びませんか？', sorashido:'その曲、次のライブでやろうか。',
-  momosuke:'新しいステップ、見てくれる？', dra:'この一枚、どこで出そうかな。', erubin:'いいところに来たね。一戦どうだい？'
+  "mua": "困ったことがあったら、あたしに聞いてね♪",
+  "kiki": "困ったことがあったら、いつでも私に聞いてくださいね。",
+  "momosuke": "困ったことがあったら、ももに聞いてもいいよ？ ……ま、聞くよね♡",
+  "dra": "おでに聞いてくれてもええんやで。膝以外もちゃんと役に立つからな。えへへ",
+  "atsu": "困ったら呼んで。とりあえず一緒になんとかしよ！",
+  "kyuko": "ほい！ 困ったら呼んでねぇ。組み方なら任せて笑",
+  "sorashido": "呼びましたか？笑 攻略のことなら自分に聞いてください！",
+  "erubin": "おけ！ 呼んでくれてありがとう☺️"
 };
 const main = document.querySelector('main');
 const tabs = [['home','家'],['town','町'],['friend','友情'],['mail','フレンド'],['pet','マスモン']];
+// data/assistants.js の kiki-mua-1。「ひめちん」はみゅあの呼び方。
 const story = [
-  ['みゅあ','最後の一枚、ききちゃんにあげるね。','happy','surprise'],
-  ['きき','待って、半分こしよ。ほら、割ってみて！','surprise','wink'],
-  ['みゅあ','あっ、ふたつともハートになった！','excited','happy']
+  ['みゅあ','ひめちん、今日のおやつ何にする？ あたしはいちごのやつ一択ぢゃん♪','happy','normal'],
+  ['きき','私はチョコがいいでつ♪ 半分こしましょうか','happy','happy'],
+  ['みゅあ','さすがひめちん、わかってる〜！','excited','happy']
 ];
 let view = 'home', historyStack = [], member = 'mua', line = 0;
 let photo = false, present = '', invited = false, letters = 3, pet = false;
-let talked = new Set();
+const talked = new Set();
+let choice = '';
+const landscape = matchMedia('(orientation:landscape)');
 const item = key => '<img alt="" src="'+images+'home-refresh/items/'+key+'.webp">';
 const btn = (id, label, cls='') => '<button class="'+cls+'" data-act="'+id+'">'+label+'</button>';
 const big = (id,label) => btn(id,label,'primary');
@@ -63,6 +71,16 @@ function show(title,art,controls,cls='kitchen',bg='') {
   main.innerHTML='<section class="scene '+cls+'">'+art+'</section><section class="panel" aria-live="polite">'+controls+'</section>';
   if(bg) main.firstElementChild.style.backgroundImage='url("'+images+bg+'")';
   main.scrollTop=0;
+  if (view==='home' || view==='story') {
+    const stage = main.firstElementChild;
+    const figures = Array.from(stage.querySelectorAll('.cast'));
+    stage.classList.add('waiting');
+    Promise.allSettled(figures.map(img => img.decode())).then(()=>{
+      if (!stage.isConnected) return;
+      stage.classList.remove('waiting');
+      if (view==='home' && !photo) stage.classList.add('greet');
+    });
+  }
 }
 function render() {
   const watch = big('story',photo?'話を見返す':'2人を見る <small>友情＋</small>');
@@ -79,20 +97,21 @@ function render() {
         info('<em>'+(line+1)+' / 3</em>'+speaker,words)+big('next',line===2?(photo?'写真を見る':'写真に残す'):'つづき'));
     }
     case 'result':
-      return show('思い出','<div class="photo"><div class="shot kitchen">'+pair()+'</div><strong>おやつの台所　 みゅあときき</strong></div>',
+      return show('思い出','<button class="photo" data-act="zoom" aria-label="おやつの台所の写真を開く"><span class="shot kitchen">'+pair()+'</span><strong>おやつの台所　 みゅあときき</strong></button>',
         info('おやつの台所','思い出アルバム　1枚')+openPhoto+row(gift,house()));
     case 'zoom':
       return show('おやつの台所',pair(),row(btn('story','話を見返す'),house()),'kitchen big');
     case 'album':
       return show('アルバム',pair()+kitchen,info('おやつの台所',photo?'写真を1枚集めました':'2人の話をあと1種類見ると写真に')+(photo?openPhoto:watch)+house());
     case 'gift':
-      return show('2人に贈る',pair('happy','happy')+kitchen,present?
-        info('2人に'+present+'を贈りました','きき「あとで一緒にいただこうね！」　友情＋5')+house():
+      return show('2人に贈る',pair('happy','happy')+kitchen+(present||choice?'<span class="offering">'+item((present||choice)==='ケーキ'?'peer_cake':'peer_tea')+'</span>':''),present?
+        info('2人に'+present+'を贈りました','友情＋5')+house():
+        choice ? info('みゅあとききへ',choice+'を1つ　友情＋5')+big('give',choice+'を贈る')+btn('change','選び直す'):
         info('みゅあとききへ','どちらか1つ　友情＋5')+row(btn('cake',item('peer_cake')+'ケーキ'),btn('tea',item('peer_tea')+'お茶'))+house());
     case 'talk':
       return show('話す',pair()+kitchen,info('どちらの部屋へ行く？')+row(btn('room-mua','みゅあ'),btn('room-kiki','きき'))+house());
     case 'invite':
-      return show('誘う',pair()+kitchen,invited?info('16:00　中庭で待ち合わせ','みゅあ「ききちゃんも一緒だよ！」')+house():
+      return show('誘う',pair()+kitchen,invited?info('16:00　中庭で待ち合わせ','みゅあとききを誘いました')+house():
         info('次の予定','16:00に2人を中庭へ誘います')+big('promise','2人を誘う')+house());
     case 'rooms':
       return show('みんなの部屋',rooms(),info('助手の家','今日はみゅあとききがおやつ屋さんへ')+big('home','今のふたりへ'),'house');
@@ -101,7 +120,7 @@ function render() {
     case 'room': {
       const id=member;
       return show(names[id]+'の部屋',cast(id,'happy','alone'),info(names[id],talked.has(id)?lines[id]:'部屋でひと休み')+
-        (talked.has(id)?big('rooms','みんなの部屋'):big('hello',names[id]+'と話す'))+house(),'room','life-room/'+id+'-tate-day.webp');
+        (talked.has(id)?big('rooms','みんなの部屋'):big('hello',names[id]+'と話す'))+house(),'room','life-room/'+id+(landscape.matches?'-yoko-day.webp':'-tate-day.webp'));
     }
     case 'friend':
       return show('友情',pair()+kitchen,info('友情 Lv1　'+points()+' / 100','みゅあときき')+watch+row(gift,btn('album','アルバム')));
@@ -118,18 +137,22 @@ function render() {
 }
 function act(id){
   if(id==='reset'){ location.reload(); return; }
-  if(id==='back'){ view=historyStack.pop() || (view==='home'?'exit':'home'); }
+  if(id==='back' && choice && view==='gift'){ choice=''; }
+  else if(id==='back'){ view=historyStack.pop() || (view==='home'?'exit':'home'); }
   else if(id==='next'){
     if(line<2) line++;
     else { photo=true; view='result'; historyStack=[]; }
   }
-  else if(id==='cake'||id==='tea') present=id==='cake'?'ケーキ':'お茶';
+  else if(id==='cake'||id==='tea') choice=id==='cake'?'ケーキ':'お茶';
+  else if(id==='change') choice='';
+  else if(id==='give'&&choice) { present=choice; choice=''; }
   else if(id==='hello') talked.add(member);
   else if(id==='promise') invited=true;
   else if(id==='thanks') letters=0;
   else if(id==='cheer') pet=true;
   else {
     if(id===view) return;
+    choice='';
     if(tabs.some(t=>t[0]===id)) historyStack=[];
     else historyStack.push(view);
     if(id.startsWith('room-')) {member=id.slice(5); id='room';}
@@ -137,11 +160,12 @@ function act(id){
     view=id;
   }
   render();
+  if (document.activeElement===document.body) main.focus({preventScroll:true});
 }
 document.addEventListener('click',e=>{
   const button=e.target.closest('[data-act]');
   if(button) act(button.dataset.act);
 });
 document.addEventListener('keydown',e=>{if(e.key==='Escape') act('back');});
-window.addEventListener('resize',()=>{if(view==='rooms') render();});
+window.addEventListener('resize',()=>{if(view==='rooms'||view==='room') render();});
 render();

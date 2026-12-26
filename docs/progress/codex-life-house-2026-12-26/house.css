@@ -84,3 +84,17 @@ button.info{display:block}
 
 .info small{display:block;margin-top:2px}
 @media(max-width:360px){h1{font-size:16px}}
+main:focus{outline:none}
+.scene.waiting .cast{opacity:0;animation:none}
+.greet .cast{animation:hello .52s ease-in-out;transform-origin:50% 100%}
+.greet .cast.right{animation-delay:.48s}
+@keyframes hello{40%{transform:translate(-50%,4px) rotate(-2deg)}70%{transform:translate(-50%,-3px)}}
+button.photo{display:block;border:0;border-radius:0;text-shadow:none;outline:none}
+button.photo:focus-visible{outline:3px solid var(--gold)}
+.photo .shot{display:block;width:100%}
+.photo strong{white-space:nowrap}
+.offering{position:absolute;bottom:7%;width:18%;animation:nod .45s ease-out}
+.offering img{width:100%;display:block;filter:drop-shadow(0 3px 4px #31182a88)}
+.panel .info small{font-size:14px;line-height:1.55;line-break:strict;overflow-wrap:anywhere}
+.panel button.info small{font-size:12px}
+@media(prefers-reduced-motion:reduce){.greet .cast,.offering{animation:none}}
