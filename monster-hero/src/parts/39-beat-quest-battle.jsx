@@ -1824,7 +1824,7 @@ const BeatQuestPlayBack = ({ quest }) => {
 //   その札の下端の高さでのレーンの左右のふち(rhythmProjectBoundary の外側の2本)から決める。
 //   測るのは器の中の座標(offset*)なので、横向きボタンで器を回していても同じ形になる。札の間は 6px あける
 // 「だれの「技」 叩いて防ぐ」を、狭い札で「だれの」と「」を省けるように分ける
-const BeatQuestPlayLabel = ({ text }) => { const m = /^(.*?)の「(.*)」 ?(.*)$/.exec(text); return m ? <><i className="w">{m[1]}の</i><b><i className="q">「</i>{m[2]}<i className="q">」</i></b>{m[3] ? <em> {m[3]}</em> : null}</> : text; };
+const BeatQuestPlayLabel = ({ text }) => { const m = /^(.*?)の「(.*)」 ?(.*)$/.exec(text); return m ? <><i className="w">{m[1]}の</i><b><i className="q">「</i>{m[2]}<i className="q">」</i></b>{m[3] ? <em> {m[3].replace(/て(?=.)/, 'て\n').split('\n').map((x, i) => <React.Fragment key={x}>{i ? <wbr /> : null}<span style={{ whiteSpace: 'nowrap' }}>{x}</span></React.Fragment>)}</em> : null}</> : text; }; // 「叩いて」「防ぐ」の途中では折らない
 const beatQuestLaneFit = (root) => {
   if (!root || typeof rhythmProjectBoundary !== 'function') return;
   const W = root.offsetWidth, H = root.offsetHeight; if (!(W > 0 && H > 0)) return;
