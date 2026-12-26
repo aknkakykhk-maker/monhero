@@ -8,7 +8,7 @@
 // 見る文: 台本(79-xmas-novel-script.jsx)の全場面の全行(本編・幕間・過去編・全エンド・強制バッド・名指しエンド・おまけ・序章。あつ派・ソラシド派の両方の行)
 //   地の文の帯・台詞(しぐさの前置き+「」の中)・音の行(大きい音+小さい説明)・手がかりを書きとめた行・手がかりの札の説明・手がかり帳・
 //   人の札の文・問い・選択肢・ログ・章の札・題の札・エンドの札とエンドヒストリーの題
-// 幅: 縦(390×844)・横(844×390)・タブレット(820×1180)。画面と同じ CSS を入れ、同じ枠の中に置く
+// 幅: 縦(390×844)・横(844×390)・タブレット(820×1180)と、せまい縦(320×568・360×640・375×667。2026-12-26 に台詞が枠の右へ出ていた)。画面と同じ CSS を入れ、同じ枠の中に置く
 // 言葉の途中とみなす所(部品の決めた折り目とは別に、ここで独立に見る):
 //   ・道具(Intl.Segmenter)の言葉の切れ目でない所(「コー／ト」「い／く」)
 //   ・名前・手がかりの名前・かぎかっこの中の短い名前・日時・数と単位・「……」の中(「黒いサン／タ」「「二通目の招待状」を書／きとめた」は道具の切れ目でもあるので、こちらで見る)
@@ -35,7 +35,8 @@ const bracketSplitOk = (s, i, spans, cuts, max, width, gramBreak) => {
   if (!hit.length) return false;
   return hit.every(([x, y]) => {
     if (!/^[「『【]/.test(s.slice(x, y))) return false;
-    const punct = /[、。！？!?]/.test(s.slice(x + 1, y - 1));
+    // 閉じかっこのすぐ前の句読点では折れない(かっこが行の頭に来る)ので、折れる所には数えない
+    const punct = /[、。！？!?]/.test(s.slice(x + 1, y - 1).replace(/[、。！？!?]+$/, ''));
     if (punct ? !/[、。！？!?]$/.test(s.slice(0, i)) : !gramBreak(s, i)) return false;
     const next = Math.min(...[...cuts].filter((c) => c >= y), s.length);
     return width(s.slice(x, next)) > max;
@@ -140,20 +141,22 @@ check('台本の文を集められた', jobs.length > 2000, `${jobs.length}本(�
   let chromium;
   try { ({ chromium } = require(path.join(ROOT, 'tools/node_modules/playwright'))); } catch { console.log('SKIP: playwright が入っていないので確かめられません'); process.exit(failed ? 1 : 0); }
   const browser = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium' });
-  const VIEWS = [{ label: '縦', width: 390, height: 844 }, { label: '横', width: 844, height: 390 }, { label: 'タブレット', width: 820, height: 1180 }];
+  const VIEWS = [{ label: '縦', width: 390, height: 844 }, { label: '横', width: 844, height: 390 }, { label: 'タブレット', width: 820, height: 1180 },
+    { label: '縦320', width: 320, height: 568 }, { label: '縦360', width: 360, height: 640 }, { label: '縦375', width: 375, height: 667 }];
   const modes = BEFORE ? ['before', 'after'] : ['after'];
   const result = {};
   try {
-    for (const vp of VIEWS) {
+    // 幅ごとに別の頁なので、3つずつ並べて回す(結果は幅ごとに分かれる)
+    const runView = async (vp) => {
       const page = await browser.newPage({ viewport: { width: vp.width, height: vp.height } });
-      await page.setContent(`<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>*{box-sizing:border-box}html,body{margin:0;font-family:"Hiragino Sans","Noto Sans CJK JP","Noto Sans JP",sans-serif}${cssM[1]}</style><div id=root class="mh-nv" style="position:fixed;inset:0"></div>`);
+      await page.setContent(`<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>*{box-sizing:border-box}html,body{margin:0;font-family:"Hiragino Sans","Noto Sans CJK JP","Noto Sans JP",sans-serif}.fs28{font-size:28px}.fs30{font-size:30px}${cssM[1]}</style><div id=root class="mh-nv" style="position:fixed;inset:0"></div>`);
       for (const mode of modes) {
         const out = await page.evaluate(({ uiSrc, nvSrc, scriptSrc, castSrc, jobs, mode, splitSrc }) => {
           const bracketSplitOk = new Function(`return (${splitSrc});`)();
           // eslint-disable-next-line no-eval
           const XMAS_NOVEL_SCRIPT = new Function(`${scriptSrc}\nreturn XMAS_NOVEL_SCRIPT;`)();
           const XMAS_NOVEL_CAST = castSrc ? new Function(`${castSrc}\nreturn XMAS_NOVEL_CAST;`)() : [];
-          const api = new Function('XMAS_NOVEL_SCRIPT', 'XMAS_NOVEL_CAST', `${uiSrc}\n${nvSrc}\nreturn { xmasNovelWrapPlan, xmasNovelKeepWords, XMAS_NOVEL_KEEP_RES, xmasNovelGramBreak, xmasNovelWidth, xmasNovelBracketFits };`)(XMAS_NOVEL_SCRIPT, XMAS_NOVEL_CAST);
+          const api = new Function('XMAS_NOVEL_SCRIPT', 'XMAS_NOVEL_CAST', `${uiSrc}\n${nvSrc}\nreturn { xmasNovelWrapPlan, xmasNovelFitMax, xmasNovelKeepWords, XMAS_NOVEL_KEEP_RES, xmasNovelGramBreak, xmasNovelWidth, xmasNovelBracketFits };`)(XMAS_NOVEL_SCRIPT, XMAS_NOVEL_CAST);
           const root = document.getElementById('root');
           const el = (tag, cls, style) => { const d = document.createElement(tag); if (cls) d.className = cls; if (style) d.style.cssText = style; return d; };
           // 画面と同じ枠を組む。返すのは [外側, 文を入れる所]
@@ -173,7 +176,8 @@ check('台本の文を集められた', jobs.length > 2000, `${jobs.length}本(�
             if (place === 'endcard' || place === 'titlecard' || place === 'chaptercard') {
               const c = el('div', 'mh-nv-card', 'animation:none');
               const w = place === 'endcard' ? el('div', '', 'width:100%;max-width:24rem') : el('div', 'mh-nv-plain mh-nv-cardtext');
-              const t = el('div', 'mh-nv-serif mh-nv-gold', `font-size:${place === 'endcard' ? 28 : 30}px;font-weight:900;line-height:1.25`);
+              // 字の大きさは画面の text-[28px]・text-[30px] と同じ規則(クラス)で当てる(せまい端末で縮める CSS が勝つように)
+              const t = el('div', `${place === 'endcard' ? 'mh-nv-card-end fs28' : 'mh-nv-card-title fs30'} mh-nv-serif mh-nv-gold`, 'animation:none;font-weight:900;line-height:1.25');
               w.appendChild(t); c.appendChild(w); return [c, t];
             }
             if (place === 'history') {
@@ -191,10 +195,18 @@ check('台本の文を集められた', jobs.length > 2000, `${jobs.length}本(�
             return [sheet, t];
           };
           // 直す前: 文をそのまま置く(1文字ずつ折れる)。直したあと: XmasNovelWrap と同じ組み方
+          // 1行の字数は、画面(useXmasNovelFit)と同じく文の箱の実幅から決める
+          const maxOf = (t, place) => {
+            if (['endcard', 'titlecard', 'chaptercard'].includes(place)) return 10;
+            const box = t.closest('.mh-nv-text');
+            if (!box) return 18;
+            const w = box.clientWidth, fs = parseFloat(getComputedStyle(box).fontSize);
+            return place === 'say' ? api.xmasNovelFitMax(w, fs, 1) : place === 'lead' ? api.xmasNovelFitMax(w, 13) : place === 'se-sound' ? api.xmasNovelFitMax(w, 21 * 1.14) : place === 'se-note' ? 18 : api.xmasNovelFitMax(w, fs);
+          };
           const fillIn = (t, text, place) => {
             const allowed = new Set();
             if (mode === 'before') { t.appendChild(document.createTextNode(text)); return allowed; }
-            const plan = api.xmasNovelWrapPlan(text, ['endcard', 'titlecard', 'chaptercard'].includes(place) ? 10 : undefined); let pos = 0;
+            const plan = api.xmasNovelWrapPlan(text, maxOf(t, place)); let pos = 0;
             plan.forEach((p, i) => {
               const prev = plan[i - 1];
               if (i > 0 && !p.space && !(prev && prev.space)) t.appendChild(document.createElement('wbr'));
@@ -228,7 +240,7 @@ check('台本の文を集められた', jobs.length > 2000, `${jobs.length}本(�
             const tops = []; let txt = '';
             const walk = document.createTreeWalker(t, NodeFilter.SHOW_TEXT);
             for (let n = walk.nextNode(); n; n = walk.nextNode()) for (let i = 0; i < n.textContent.length; i++) { range.setStart(n, i); range.setEnd(n, i + 1); const r = range.getBoundingClientRect(); tops.push(r.width || r.height ? r.top : null); txt += n.textContent[i]; }
-            const kmax = ['endcard', 'titlecard', 'chaptercard'].includes(j.place) ? 10 : 18;
+            const kmax = maxOf(t, j.place);
             const spans = keepSpans(txt, kmax), edges = wordEdges(txt);
             const reasons = [];
             let prevTop = null, lineStart = 0;
@@ -263,7 +275,8 @@ check('台本の文を集められた', jobs.length > 2000, `${jobs.length}本(�
         result[`${vp.label}:${mode}`] = out;
       }
       await page.close();
-    }
+    };
+    for (let i = 0; i < VIEWS.length; i += 3) await Promise.all(VIEWS.slice(i, i + 3).map(runView));
   } finally { await browser.close(); }
 
   const kinds = [...new Set(jobs.map((j) => j.kind))];

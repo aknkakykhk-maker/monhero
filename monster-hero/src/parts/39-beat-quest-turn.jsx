@@ -1975,10 +1975,10 @@ const beatQuestFoeAim = (st) => {
 };
 // 番を終える。perf … 成績 0〜1(数)か { rate, crit }。techId … 味方の技(敵の番は null・「ためる」は BEAT_QUEST_REST_ID)
 // 遊び方を教える戦い(r1213-001 追記13): 物語の第1話は負けない(味方の体力は1より下がらない)・第2話の最初の手下戦は敵の攻撃が半分。
-//   印は戦いの状態に持たず、遠征の run.story と run.step から決める(保存しない・画面ではなく計算に置く。ダメージ予測にもそのまま効く)
+//   印は戦いの状態に持たず、遠征の run(story・step・firstClear・lap)から決める(保存しない・画面ではなく計算に置く。ダメージ予測にもそのまま効く)
 const beatQuestLessonOf = (st) => {
-  const no = st && st.run ? Number(st.run.story) || 0 : 0;
-  return { hpFloor: no === 1 ? 1 : 0, foeAtk: no === 2 && st.run.step === 0 ? 0.5 : 1 };
+  const run = (st && st.run) || {}, no = Number(run.story) || 0, first = run.firstClear === true;
+  return { hpFloor: no === 1 && (first || run.lap === true) ? 1 : 0, foeAtk: no === 2 && first && run.step === 0 && st.foe.kind !== 'boss' ? 0.5 : 1 };
 };
 // ── 支援・回復のわざと、防ぐ番の別の行動(社長 12/14・台帳「防ぐ番の行動」「何もしない」) ──
 // 支援・回復のわざは当てない(ダメージを出さない)。効き目は攻める番と同じ★の曲線(beatQuestTechMul ÷ 1.5 = 0〜1)で決まる

@@ -7,7 +7,7 @@
 //   node tools/browser/visual-compare-check.js                    main(origin/main との分かれ目)と今の作業ツリーを撮り比べる
 //   node tools/browser/visual-compare-check.js --base <版>        比べる相手の版を名指しする
 //   node tools/browser/visual-compare-check.js --only home,beat-result --sizes tate,rot   画面・大きさを絞る
-//   node tools/browser/visual-compare-check.js --part yoko        大きさ1つだけ(CI は大きさごとに分け、全部の大きさを台に割り振る。1回では上限の20分を超えるため・2026-12-23)
+//   node tools/browser/visual-compare-check.js --part yoko-1      小分けの1つだけ(CI と手元の同時の回は、小分けを全部、台や組に割り振る。1回では上限の20分を超えるため・2026-12-23)
 //   node tools/browser/visual-compare-check.js --list             画面の組を出す
 //   node tools/browser/visual-compare-check.js --self             両方とも今の作業ツリーで撮る(何も変えないとき違い0件になるかの確かめ)
 //   node tools/browser/visual-compare-check.js --head-only        今の作業ツリーだけ撮る(比べない。画面の組が撮れるかの確かめ)
@@ -44,9 +44,22 @@ const argv = process.argv.slice(2);
 const opt = (name) => { const i = argv.indexOf(name); return i >= 0 ? (argv[i + 1] || '') : ''; };
 const has = (name) => argv.includes(name);
 // CI の小分け(tools/ci/parts.js)。結果の置き場とポートは分ごとに分け、同じ台で同時に回っても混ざらないようにする
-const PARTS = require('../ci/parts').pick(['tate', 'yoko', 'pc', 'rot']);
-const PART = has('--part') ? PARTS[0] : '';
-{ const all = SIZES.map((z) => z.tag); if (!PART && (PARTS.length !== all.length || all.some((t) => !PARTS.includes(t)))) { console.log(`NG: 小分けの大きさ(${PARTS.join('・')})が compare-scenes.js の SIZES(${all.join('・')})とそろっていない`); process.exit(1); } }
+//   縦・横・PC は、1画面ずつ順に開く画面(walk)が時間を決めるので、その並びを前半(-1)と後半(-2)に分ける。
+//   束の CI で、縦1つが混んだ台で上限の20分を超えた(2026-12-26)。撮る画面と比べ方は同じ
+const PART = require('../ci/parts').pick(['tate-1', 'tate-2', 'yoko-1', 'yoko-2', 'pc-1', 'pc-2', 'rot']).length === 1 ? opt('--part') : '';
+const ALL_PARTS = require('../ci/parts').namesIn(fs.readFileSync(__filename, 'utf8'));
+const sizeOfPart = (part) => part.replace(/-\d$/, '');
+// その分で撮る (画面, 大きさ)。モンヒロビートは前半、モンサクは後半と一緒に撮る(どちらも walk と同時に進む)
+const pairsOfPart = (part) => {
+  const tag = sizeOfPart(part), half = Number((/-(\d)$/.exec(part) || [])[1]) || 0, mine = SCENES.filter((sc) => (sc.sizes || DEFAULT_SIZES).includes(tag));
+  const walks = mine.filter((sc) => sc.kind === 'walk'), first = new Set(walks.slice(0, Math.ceil(walks.length / 2)));
+  return mine.filter((sc) => !half || half === (sc.kind === 'walk' ? (first.has(sc) ? 1 : 2) : sc.kind === 'beat' ? 1 : 2)).map((sc) => [sc, tag]);
+};
+// 小分けを全部合わせると、全部の画面と大きさがちょうど1回ずつになるか。漏れ・重なりがあれば撮る前に止める
+{
+  const want = SCENES.flatMap((sc) => (sc.sizes || DEFAULT_SIZES).map((t) => `${sc.id}/${t}`)).sort(), got = ALL_PARTS.flatMap((x) => pairsOfPart(x).map(([sc, t]) => `${sc.id}/${t}`)).sort();
+  if (want.join() !== got.join()) { console.log(`NG: 小分け(${ALL_PARTS.join('・')})を合わせても、全部の画面・大きさがちょうど1回ずつにならない(${got.length}/${want.length})`); process.exit(1); }
+}
 const OUT = path.join(ROOT, 'tools', 'out', PART ? `visual-compare-${PART}` : 'visual-compare');
 const RESULT = path.join(OUT, 'result.json');
 const rel = (p) => path.relative(ROOT, p).split(path.sep).join('/');
@@ -54,7 +67,7 @@ const rel = (p) => path.relative(ROOT, p).split(path.sep).join('/');
 // ---- 比べ方の物差し ----
 const MIN_PIXELS = 40;        // 違う画素がこれ以下なら数えない(字のふちのにじみ)
 const MIN_RATE = 0.0002;      // 違う画素の割合がこれ以下なら数えない(0.02%)
-const PORT_BASE = (Number(process.env.VC_PORT) || 9461) + (PART ? 10 * (1 + SIZES.findIndex((z) => z.tag === PART)) : 0); // 9461=main・9462=枝・9463/9464=モンサクの道具
+const PORT_BASE = (Number(process.env.VC_PORT) || 9461) + (PART ? 10 * (1 + ALL_PARTS.indexOf(PART)) : 0); // 9461=main・9462=枝・9463/9464=モンサクの道具
 const POOL = Number(process.env.VC_POOL) || 4;
 
 const git = (args, o = {}) => execFileSync('git', args, { cwd: ROOT, maxBuffer: 1 << 30, stdio: ['ignore', 'pipe', 'ignore'], ...o });
@@ -84,10 +97,12 @@ const fingerprint = (base, files) => {
   for (const f of [...files, INTENDED.FILE]) { h.update(f); try { h.update(fs.readFileSync(path.join(ROOT, f))); } catch (e) { h.update('gone'); } }
   return h.digest('hex').slice(0, 16);
 };
+const partDir = (tag) => path.join(ROOT, 'tools', 'out', `visual-compare-${tag}`);
+const readPart = (tag) => { try { return JSON.parse(fs.readFileSync(path.join(partDir(tag), 'result-partial.json'), 'utf8')); } catch (e) { return null; } };
 const readResult = () => { try { return JSON.parse(fs.readFileSync(RESULT, 'utf8')); } catch (e) { return null; } };
 // 大きさごとに分けて回した結果(--part)を1つにまとめる。全部の大きさがそろい、同じ中身を、画面を絞らずに撮った時(whole)だけ使う
 const readParts = () => {
-  const all = SIZES.map((z) => { try { return JSON.parse(fs.readFileSync(path.join(ROOT, 'tools', 'out', `visual-compare-${z.tag}`, 'result-partial.json'), 'utf8')); } catch (e) { return null; } });
+  const all = ALL_PARTS.map(readPart);
   if (all.some((r) => !r || !r.whole || r.fingerprint !== (all[0] || {}).fingerprint)) return null;
   const join = (k) => all.flatMap((r) => r[k] || []);
   return { ...all[0], parts: true, diffs: join('diffs'), missed: join('missed'), safeNew: join('safeNew'), skipped: all.every((r) => r.skipped), changelog: { issues: all.flatMap((r) => (r.changelog || {}).issues || []) } };
@@ -112,19 +127,24 @@ if (has('--status')) {
 
 if (has('--intended')) {
   const why = opt('--intended');
-  const r = readResult();
+  const one = readResult();
   if (!why || why.startsWith('--')) { console.log('NG: 理由を書く → --intended "<何を変えたので、どの画面がどう変わるか>"'); process.exit(1); }
+  // 大きさごとに分けて撮った結果(--part)にも控える。手元で同時に回すと、CI と同じに分かれるため(2026-12-26)
+  const parts = isFresh(one) ? null : readParts(), r = isFresh(parts) ? parts : one;
   if (!r || !isFresh(r)) { console.log('NG: 先に撮り比べを回す(前の結果が無い・古い) → node tools/browser/visual-compare-check.js'); process.exit(1); }
-  for (const d of r.diffs) if (!d.intended) {
-    d.intended = why;
-    // 控えたときの枝の止め絵を残す。次に撮った絵がこれと同じあいだだけ「意図した違い」として通す
-    const from = path.join(OUT, 'head', d.size, `${d.id}.png`), to = path.join(OUT, 'intended', `${d.size}-${d.id}.png`);
-    fs.mkdirSync(path.dirname(to), { recursive: true });
-    if (fs.existsSync(from)) fs.copyFileSync(from, to);
-    fs.rmSync(to.replace(/\.png$/, '.move'), { force: true });
-    if (fs.existsSync(from.replace(/\.png$/, '.move'))) fs.copyFileSync(from.replace(/\.png$/, '.move'), to.replace(/\.png$/, '.move'));
+  const places = r.parts ? ALL_PARTS.map((x) => ({ dir: partDir(x), file: path.join(partDir(x), 'result-partial.json'), r: readPart(x) })) : [{ dir: OUT, file: RESULT, r }];
+  for (const at of places) {
+    for (const d of at.r.diffs) if (!d.intended) {
+      d.intended = why;
+      // 控えたときの枝の止め絵を残す。次に撮った絵がこれと同じあいだだけ「意図した違い」として通す
+      const from = path.join(at.dir, 'head', d.size, `${d.id}.png`), to = path.join(at.dir, 'intended', `${d.size}-${d.id}.png`);
+      fs.mkdirSync(path.dirname(to), { recursive: true });
+      if (fs.existsSync(from)) fs.copyFileSync(from, to);
+      fs.rmSync(to.replace(/\.png$/, '.move'), { force: true });
+      if (fs.existsSync(from.replace(/\.png$/, '.move'))) fs.copyFileSync(from.replace(/\.png$/, '.move'), to.replace(/\.png$/, '.move'));
+    }
+    fs.writeFileSync(at.file, JSON.stringify(at.r, null, 1));
   }
-  fs.writeFileSync(RESULT, JSON.stringify(r, null, 1));
   console.log(`控えた: 意図した違い ${r.diffs.length} 画面(${why})`);
   console.log('PR の本文に書く1行:');
   console.log(`  撮り比べ: 違い ${r.diffs.length} 画面(意図した違い: ${why}) — ${r.diffs.map((d) => `${d.name}(${d.sizeName})`).join('・')}`);
@@ -482,12 +502,14 @@ const pool = async (jobs, n) => { let i = 0; await Promise.all(Array.from({ leng
   const files = servedDiff(base);
   const fp = fingerprint(base, files);
   // MH_VC_ONLY … run-checks.js --changed が、変わった部品から選んだ画面(tools/browser/scene-parts.js)
-  const only = (opt('--only') || process.env.MH_VC_ONLY || '').split(',').filter(Boolean), sizeTags = PART ? [PART] : opt('--sizes').split(',').filter(Boolean);
+  const only = (opt('--only') || process.env.MH_VC_ONLY || '').split(',').filter(Boolean), sizeTags = PART ? [sizeOfPart(PART)] : opt('--sizes').split(',').filter(Boolean);
   const partial = only.length > 0 || sizeTags.length > 0 || self || headOnly;
-  const scenes = SCENES.filter((sc) => !only.length || only.includes(sc.id));
+  const partScenes = PART ? new Set(pairsOfPart(PART).map(([sc]) => sc)) : null;
+  const scenes = SCENES.filter((sc) => (!only.length || only.includes(sc.id)) && (!partScenes || partScenes.has(sc)));
   const tags = SIZES.map((z) => z.tag).filter((t) => !sizeTags.length || sizeTags.includes(t));
   const pairs = scenes.flatMap((sc) => (sc.sizes || DEFAULT_SIZES).filter((t) => tags.includes(t)).map((t) => [sc, t]));
-  const prev = readResult();
+  // 前の結果(控えの引き継ぎに使う)。大きさ1つの回は、その大きさの前の結果を見る
+  const prev = PART ? readPart(PART) : readResult();
 
   // 更新履歴の中身は、比べる側にも枝のものを配る(2026-12-22 窓口)。1件足すたびに赤くなるのを止めるため。
   // 窓の部品や CSS の変更は今までどおり差になる。足した項目の崩れは比べても出ないので、changelog-fit.js が直に測る
@@ -526,6 +548,11 @@ const pool = async (jobs, n) => { let i = 0; await Promise.all(Array.from({ leng
       if (ms.length) jobs.push(() => monsuc(side, rev, PORT_BASE + 2 + (side === 'base' ? 0 : 1), ms, tgs));
     }
     try { await pool(jobs, POOL); } finally { servers.forEach((sv) => sv.close()); }
+    // 仕事ごと途中で止まった(ブラウザが落ちた等)時の、撮れていない画面も「撮れなかった」に数える。
+    // 前は数えず、0枚しか撮れていないのに「OK: 違い 0 画面」になった(2026-12-26)
+    for (const [side] of sides) for (const sc of scs) for (const tag of (sc.sizes || DEFAULT_SIZES).filter((t) => tgs.includes(t))) {
+      if (!fs.existsSync(shotFile(side, tag, sc.id)) && !missed.some((x) => x.side === side && x.id === sc.id && x.size === tag)) miss(side, sc, tag, '途中で止まって撮れていない');
+    }
     fs.rmSync(path.join(OUT, '_bot'), { recursive: true, force: true });
     fs.rmSync(path.join(OUT, '_monsuc'), { recursive: true, force: true });
   };
@@ -558,13 +585,13 @@ const pool = async (jobs, n) => { let i = 0; await Promise.all(Array.from({ leng
   diffs.sort((x, y) => y.rate - x.rate);
   // 足した・直した更新履歴の項目を窓で開いて測る(はみ出し・切れ・折れ・絵の欠け)
   let fit = { measured: 0, skipped: [], issues: [] };
-  if (logEntries.length && PART !== 'rot' && (!only.length || only.includes('home-changelog'))) {
+  if (logEntries.length && !/^rot$|-2$/.test(PART) && (!only.length || only.includes('home-changelog'))) {
     const go = (WALK_SCENES.find((w) => w.id === 'home-changelog') || {}).go;
     const server = await makeServer('head', null, PORT_BASE + 1);
     try {
       fit = await FIT.measure({
         entries: logEntries,
-        sizes: [...SIZES.filter((z) => !z.rot && (!sizeTags.length || sizeTags.includes(z.tag))), ...(PART && PART !== 'tate' ? [] : [FIT.NARROW])],
+        sizes: [...SIZES.filter((z) => !z.rot && (!sizeTags.length || sizeTags.includes(z.tag))), ...(PART && PART !== 'tate-1' ? [] : [FIT.NARROW])],
         session: (size) => newSession('head', PORT_BASE + 1, size, `fit-${size.tag}`, FIT.clockFor(logEntries, FIXED_NOW)),
         open: async (s) => { await prepareVeteran(s); await s.boot(); await s.backHome(); await s.dismissOverlays(10); return go(s); },
       });

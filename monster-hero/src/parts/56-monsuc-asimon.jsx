@@ -66,7 +66,7 @@ function MsxAssistDetail({ rec = null, mem, name, sub, kind = 'box', dropped = 0
             <b className="nm">{name}</b><small className="sub">{sub && String(sub).includes(role) ? msxSubWithout(sub, name) : [role, msxSubWithout(sub, name)].filter(Boolean).join('・')}</small>
             <div className="kv" data-msx-asd-support>
               {[['bond', '初めの親密度', mem.bond0, '育成を始めたときの親密度。'],
-                ['tag', '友情タッグ', `+${Math.round(Number(mem.tag) || 0)}%`, '親密度80から、いっしょのトレーニングの伸びが上がる。'],
+                ['tag', '友情タッグ', `+${Math.round(Number(msxTagOf(mem)) || 0)}%`, '親密度80から、いっしょのトレーニングの伸びが上がる。'],
                 ['fav', '得意率', <>{`+${Math.round((Number(mem.fav) || 0) * 100)}%`}{top[0] ? <><wbr/><span style={{ whiteSpace: 'nowrap' }}>{`(${MSX_STAT_ICON[top[0]] || ''}${MSX_STAT_NAME[top[0]] || ''})`}</span></> : null}</>, '来たとき、1番得意な能力のトレーニングに行く確率。'], // r1119-054: 1位の得意だけ・強さの段で15〜35%
                 kind === 'base' ? null : ['pow', '総合力', msxFmt(pow || 0), '6つの能力から出す強さ。']].filter(Boolean).map(([k, t, v]) => (
                 <button type="button" key={k} className={kvTip === k ? 'on' : ''} aria-expanded={kvTip === k} onClick={() => setKvTip(kvTip === k ? null : k)} data-msx-asd-kv={k}><i>{t}</i><b style={{ textAlign: 'center' }}>{v}</b></button>))}
