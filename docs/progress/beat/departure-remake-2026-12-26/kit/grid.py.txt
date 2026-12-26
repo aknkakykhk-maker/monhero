@@ -1,0 +1,12 @@
+# 次の束: 真の速さ・拍の頭・動き(曲線)を細かく出す
+import json,os,numpy as np
+from run2 import env,DT
+S=json.load(open('songs.json'));C={r['id']:r for r in json.load(open('r3.json'))}
+for k,b0 in(('kimimachi_loop',128),('stay_with_me',128),('stay_with_me_short',128),('amakakeru_tsubasa',178),('walkure',162),('walkure_short',162)):
+    E=env(np.load('cache/'+os.path.basename(S[k]['audio'])+'.npz')['y'].astype(np.float32));T=np.arange(len(E))*DT;x=np.maximum(E-1,0)
+    B=np.arange(b0*.985,b0*1.015,.004);v=[abs((x*np.exp(-2j*np.pi*T*b/30000)).sum())/x.sum() for b in B];b=B[int(np.argmax(v))];per=30000/b
+    q=lambda m:(x[m]*np.exp(-2j*np.pi*T[m]/per)).sum();ph0=np.angle(q(slice(None)))
+    out=[]
+    for a in range(0,int(T[-1]/1000)-8,15 if T[-1]<3e5 else 45):
+        m=(T>=a*1000)&(T<(a+15)*1000);z=q(m);out.append((a,int(round(-((np.angle(z*np.exp(-1j*ph0)))/(2*np.pi)*per))),round(float(abs(z)/x[m].sum()),2)))
+    print(k,'速さ',round(b,3),'まとまり',round(max(v),3),'8分',round(per,1),'位相(秒,ms,強さ)',out)

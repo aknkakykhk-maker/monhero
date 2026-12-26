@@ -181,6 +181,7 @@ ok('ふつうの回は印なし', D.rhythmDungeonNewRun('endless', 0, 'd').assis
   ok('上級・HELL で曲が無くなったら、MASTER・HELL が要ると出す', needAt('upper', 1, un0, 5) === 'MASTER' && needAt('hell', 1, un0, 5) === 'HELL');
   ok('開き方は、本物の開く条件の表から出す', /RHYTHM_DIFFICULTY_UNLOCK_BY\[need\]/.test(src) && /EXPERT:'HARD'/.test(songsSrc));
   ok('案内は無限の入口と階の地図に出る・分かれ道より先に出す', (screen.match(/<RhythmDungeonNeed /g) || []).length === 2 && screen.includes('if (!need && doorsOpen && rhythmDungeonNeedsDoors(run)'));
+  ok('進めない時の下のボタンは、本当の戻り先を出す(ミッションから来た時は「ミッションへ」)', screen.includes("data-rhythm-dungeon-need-leave disabled={busy} onClick={onBack}>{backLabel.replace(/戻る$/, '')}</PlateButton>") && /backLabel=\{missionBackLabel\('RHYTHM_DUNGEON','モード選びへ戻る'\)\}/.test(app));
   // 今日の残り: いま入れる段だけ
   const day0 = D.rhythmDungeonNormalizeDaily(null, 'd'); const r0 = Object.fromEntries(Object.keys(C).map((id) => [id, D.rhythmDungeonCourseReady(songs, ids, id, un0)]));
   ok('今日の残りは、いま入れる段だけを数える(初級3+中級3+無限1=7・全部開いていれば13)', D.rhythmDungeonLeftAll(day0, r0) === 7 && D.rhythmDungeonLeftAll(day0, Object.fromEntries(Object.keys(C).map((id) => [id, true]))) === 13, `${D.rhythmDungeonLeftAll(day0, r0)}`);

@@ -1702,30 +1702,32 @@
   "departure": {
    "flowPlacement": true,
    "audio": "monster-hero/audio/bgm-departure.mp3",
-   "chartRevision": 39,
+   "chartRevision": 52,
    "audioSha256": "ad4d5a6838c8d5513da5b74924e8b382b55288b068473fbb935853c0659b4150",
    "durationMs": 297352,
    "analyzedTiming": {
-    "bpm": 156.25,
-    "beatZeroMs": 621,
+    "bpm": 176,
+    "beatZeroMs": 876,
     "beatsPerBar": 4,
     "subdivisionsPerBeat": 4,
-    "source": "detected"
-   }
+    "source": "command"
+   },
+   "challengeFactor": 0.76
   },
   "departure_short": {
    "flowPlacement": true,
    "audio": "monster-hero/audio/bgm-departure-short.mp3",
-   "chartRevision": 39,
+   "chartRevision": 52,
    "audioSha256": "d2dcbe5c72a879fb1e476627377793d1aec6579a1a25efe6263347514017fdf1",
    "durationMs": 105378,
    "analyzedTiming": {
-    "bpm": 156.25,
-    "beatZeroMs": 641,
+    "bpm": 176,
+    "beatZeroMs": 899,
     "beatsPerBar": 4,
     "subdivisionsPerBeat": 4,
     "source": "command"
-   }
+   },
+   "challengeFactor": 0.78
   },
   "rpg": {
    "flowPlacement": true,
@@ -3817,6 +3819,46 @@
     "subdivisionsPerBeat": 4,
     "source": "command"
    }
+  },
+  "sayonara_no_mae_ni": {
+   "flowPlacement": true,
+   "chainSlide": true,
+   "chainShapes": true,
+   "stemsV4": true,
+   "audio": "monster-hero/audio/bgm-sayonara-no-mae-ni.mp3",
+   "chartRevision": 52,
+   "audioSha256": "0f83289c587394978c67ceb90c625e71dee741cd72049b6dd589c9c063b499c9",
+   "durationMs": 148558,
+   "analyzedTiming": {
+    "bpm": 98,
+    "beatZeroMs": 2196,
+    "beatsPerBar": 4,
+    "subdivisionsPerBeat": 4,
+    "source": "command"
+   },
+   "chartIntensity": "extreme",
+   "masterDensity": 1.3,
+   "sustainScale": {
+    "EXPERT": 0.93
+   }
+  },
+  "burning_flower": {
+   "chartRevision": 52,
+   "audio": "monster-hero/audio/bgm-burning-flower.mp3",
+   "audioSha256": "e1f8a919b6e2231681cfe3b6817d9b919fbb8b2d4852ce2136f6527628b78c3d",
+   "durationMs": 99165,
+   "analyzedTiming": {
+    "bpm": 132,
+    "beatZeroMs": 2515,
+    "beatsPerBar": 4,
+    "subdivisionsPerBeat": 4,
+    "source": "command"
+   },
+   "chainSlide": true,
+   "chainShapes": true,
+   "flowPlacement": true,
+   "challengeFactor": 1.2,
+   "masterDensity": 1.16
   }
  }
 }

@@ -38,7 +38,9 @@ const pageKit = () => {
   const rowsOf = (all) => {
     const btns = all.filter(texty);
     const items = btns.map((e) => { const r = e.getBoundingClientRect(); let cy = null;
-      try { const w = document.createTreeWalker(e, NodeFilter.SHOW_TEXT); let t = null, a = 1e9, z = -1e9; while (w.nextNode()) { t = w.currentNode; if (!t.nodeValue.trim()) continue; const g = document.createRange(); g.selectNodeContents(t); const q = g.getBoundingClientRect(); if (q.height) { a = Math.min(a, q.top); z = Math.max(z, q.bottom); } } if (z > a) cy = (a + z) / 2; } catch (_) {}
+      // 字の中心は、ボタンのいちばん大きい字だけで見る(数の印・下の小さい説明の有り無しは、ずれではない)
+      try { const w = document.createTreeWalker(e, NodeFilter.SHOW_TEXT), got = []; while (w.nextNode()) { const t = w.currentNode; if (!t.nodeValue.trim()) continue; const g = document.createRange(); g.selectNodeContents(t); const q = g.getBoundingClientRect(); if (q.height > 0) got.push([parseFloat(getComputedStyle(t.parentElement).fontSize) || 0, q.top, q.bottom]); }
+        const big = Math.max(...got.map((x) => x[0])), top = got.filter((x) => x[0] >= big - 0.5); if (top.length) cy = (Math.min(...top.map((x) => x[1])) + Math.max(...top.map((x) => x[2]))) / 2; } catch (_) {}
       return { e, r, cy, t: label(e), p: e.parentElement }; });
     const out = [];
     for (let i = 0; i < items.length; i++) for (let j = i + 1; j < items.length; j++) {
@@ -57,7 +59,7 @@ const pageKit = () => {
     if (!root) { const now = [...window.__fixed()].filter((e) => !before.has(e)); const top = now.filter((e) => !now.some((o) => o !== e && o.contains(e))); root = top.sort((a, b) => (Number(getComputedStyle(b).zIndex) || 0) - (Number(getComputedStyle(a).zIndex) || 0))[0] || null; }
     if (!root) return { open: false, rows: rowsOf([...document.querySelectorAll('button')].filter(vis)) };
     // 窓の箱 = 幕の中で、地の色か絵を持ついちばん外の物
-    let box = null; const q = [...root.children]; if (root.matches('.mh-title-dialog')) box = root;
+    let box = null; const q = [...root.children]; if (root.matches('.mh-title-dialog,.mh-gd-panel')) box = root;
     while (q.length && !box) { const e = q.shift(); if (!vis(e)) continue; const k = skinOf(e), r = e.getBoundingClientRect(); if (k !== 'plain' && r.width > 120 && r.height > 60) box = e; else q.push(...e.children); }
     const bs = [...root.querySelectorAll('button')].filter(vis);
     return { open: true, tag: [...root.attributes].filter((a) => /^data-/.test(a.name)).map((a) => a.name).slice(0, 3).join(' '), says: root.querySelectorAll('.mh-gd-say').length, box: box ? skinOf(box) : 'なし', boxBg: box ? `${getComputedStyle(box).backgroundColor}` : '',
@@ -65,7 +67,11 @@ const pageKit = () => {
   };
   // 遠征の札(ホームに浮く帯)が、窓の上に見えているか。札の真ん中を指して札に当たれば、上に乗っている
   window.__chipOver = () => { const c = document.querySelector('[data-expedition-chip]'); if (!c || !vis(c)) return false; const r = c.getBoundingClientRect(), t = document.elementFromPoint((r.left + r.right) / 2, (r.top + r.bottom) / 2); return !!t && c.contains(t); };
-  window.__rowsAll = () => rowsOf([...document.querySelectorAll('button')].filter(vis));
+  // 窓の幕が、うしろの画面をすっかり塗りつぶしていないか(半分くらい透けるはずの物が不透明になっていないか)
+  window.__veilSolid = () => [...document.querySelectorAll('[data-quick-guide-veil]')].some((e) => alpha(getComputedStyle(e).backgroundColor) > 0.95 || /gradient|url/.test(getComputedStyle(e).backgroundImage));
+  // いちばん手前に見えているボタンだけ(窓や次の画面の後ろに残っている物は、押せないので測らない)
+  const front = (e) => { const r = e.getBoundingClientRect(), t = document.elementFromPoint((r.left + r.right) / 2, (r.top + r.bottom) / 2); return !t || e.contains(t) || t.contains(e); };
+  window.__rowsAll = () => rowsOf([...document.querySelectorAll('button')].filter((e) => vis(e) && front(e)));
 };
 // 配る時だけ、useState に名札を付ける
 const instrument = (code) => code.replace(/const \[(\w+), (\w+)\] = (?:React\.)?useState\(/g, 'const [$1, $2] = __ust("$1", ');
@@ -102,7 +108,7 @@ async function openScene(s, sc, shot = '') {
         if (sc.set) await page.evaluate((o) => { for (const [k, v] of Object.entries(o)) { if (!window.__S[k]) throw new Error(`状態が無い: ${k}`); window.__S[k][1](() => v); } }, sc.set);
         if (sc.run) await page.evaluate(sc.run);
         await page.waitForTimeout(sc.wait || 900);
-        r = await page.evaluate((q) => ({ ...window.__look(window.__before, q), chip: window.__chipOver() }), sc.sel || '');
+        r = await page.evaluate((q) => ({ ...window.__look(window.__before, q), chip: window.__chipOver(), veil: window.__veilSolid() }), sc.sel || '');
         if (shot) await page.screenshot({ path: shot, type: 'jpeg', quality: 84 });
         await page.evaluate((o) => { for (const k of Object.keys(o || {})) window.__S[k][1](() => (typeof o[k] === 'boolean' ? !o[k] : null)); window.__clear(); }, sc.set || null);
         if (sc.after) await sc.after(s);
