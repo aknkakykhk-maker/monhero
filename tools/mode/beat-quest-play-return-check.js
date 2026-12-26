@@ -1,10 +1,10 @@
 #!/usr/bin/env node
 // ビートクエスト: 演奏が終わってから戦いの絵が出るまでの間に、別の画面が1コマも入らないか(2026-12-27。「記録を読み込んでいます」だけの深緑の画面が一瞬はさまっていた)。
-//   node tools/mode/beat-quest-play-return-check.js [--size 390x844] [--cpu 4] [--only attack,full,guard,ex,combo,first,quit,slow] [--shots <フォルダ>] [--base <本番のアドレス>]
+//   node tools/mode/beat-quest-play-return-check.js [--size 390x844] [--cpu 4] [--only attack,full,finish,guard,ex,combo,first,quit,slow] [--shots <フォルダ>] [--base <本番のアドレス>]
 //   画面が描き替わるたびに、いま出ている画面を控える。攻撃・防ぐ番・EX・合体技の後と、途中でやめた時、読み込みがとても遅い時(戦いの絵が出る前に止まったままにならないか)
 'use strict';
 require('./lib/beat-quest-battle-page')(async ({ page, must, ev, wait, click, has, coach, begin, fresh, until, gauge, notes, HANDS, ATK, DEF, argOf }) => {
-  const ONLY = argOf('--only', 'attack,full,guard,ex,combo,first,quit,slow').split(',');
+  const ONLY = argOf('--only', 'attack,full,finish,guard,ex,combo,first,quit,slow').split(',');
   // 画面が描き替わるたびに、出ている画面と時刻を控える
   await ev(() => { const L = window.__mhSeen = []; const at = () => { const q = (s) => { const e = document.querySelector(s); return !!(e && e.getClientRects().length); };
     if (q('[data-rhythm-celebrating="1"]')) return 'お祝いの表示'; // フルコンボの大きな表示も、この演奏では出さない
@@ -17,6 +17,9 @@ require('./lib/beat-quest-battle-page')(async ({ page, must, ev, wait, click, ha
   if (ONLY.includes('attack')) { await until('ally'); await begin(ATK, '攻撃'); await back('攻撃の後'); }
   if (ONLY.includes('full')) { await fresh(); await until('ally'); await begin(ATK, '全部叩く'); await ev(HANDS, [0, await notes()]); await back('全部叩いた後');
     must(await ev(() => BEAT_QUEST_STORE.get().battle.log.filter((x) => x.k === 'ally').pop().full === true), '全部叩けている(フルコンボ)'); }
+  // 演奏の一撃で倒し切った時。勝ちの場面も戦いの画面の中で出る
+  if (ONLY.includes('finish')) { await fresh(); await until('ally'); await ev(() => BEAT_QUEST_STORE.update((s) => ({ battle: { ...s.battle, foe: { ...s.battle.foe, hp: 1 } } }))); await begin(ATK, '倒し切る'); await ev(HANDS, [0, await notes()]); await back('倒し切った後');
+    must(await ev(() => BEAT_QUEST_STORE.get().battle.over === 'win'), '倒し切ると勝ちになる'); }
   if (ONLY.includes('guard')) { await until('foe'); await begin(DEF, '防ぐ番'); await back('防ぐ番の後'); }
   for (const [key, n, what] of [['ex', 1, 'EX'], ['combo', 2, '合体技']]) if (ONLY.includes(key)) { await fresh(); await until('ally'); await gauge(); for (let i = 0; i < 60 && !(await has('[data-beat-quest-ex-pick]')); i++) { await coach(); await page.waitForTimeout(150); }
     for (let k = 0; k < n; k++) { await ev((j) => document.querySelectorAll('[data-beat-quest-ex-pick]')[j].click(), k); await page.waitForTimeout(300); } await page.waitForTimeout(500);
