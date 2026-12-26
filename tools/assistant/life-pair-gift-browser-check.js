@@ -110,6 +110,8 @@ const cut = (page, sel) => page.evaluate((s) => {
   // ⑨⑩ 縦320(文が長くなるので狭い画面で見る)
   const full = async () => {
     const page = await open(320, 568);
+    const old = await page.evaluate(() => { const rows = new Map(helpDataRows('items')); return ASSISTANT_LIFE_ITEM_KINDS.map(k => BREEDER_MARKET_ITEMS.find(i => i.id === k.itemId)).filter(i => !(rows.get(i.name) || '').endsWith(` ／ ${assistantLifeItemDesc(i)}`)).map(i => i.name); });
+    check('⑪ ヘルプの「アイテムの表」の贈り物の説明が、持ち物・交換所と同じ', !old.length, old.join(' '));
     const openGive = async () => { if (!await page.locator(album).count()) { await page.locator(`[data-assistant-peer-row="${PAIR}"]`).click(); await page.locator(album).waitFor(); } await page.locator('[data-assistant-peer-give-sheet]').click(); await page.locator('[data-assistant-life-give-kind="gift"]').click(); };
     const go = '[data-assistant-life-give-go]', disk = () => page.evaluate(() => JSON.stringify(Object.entries(localStorage).filter(([k]) => /^mh_(owned_items|assistant_(peer|bond|life))/.test(k)).sort()));
     await openGive();
