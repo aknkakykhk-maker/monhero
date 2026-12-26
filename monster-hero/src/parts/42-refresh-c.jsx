@@ -234,6 +234,12 @@ ${RF_H} [data-rfc-window]>div:first-child>div:last-child>:first-child>div>:first
 ${RF_H} [data-rfc-window]>div:first-child h3{font-size:16px;padding-right:0}
 }
 @media(max-width:389px){${RF_H} [data-rfc-window]>div:first-child h3{font-size:13px}}
+/* 背の低い縦画面で総合力の内わけを開くと、中身の欄が 0px になり下のボタンが枠の外へ切れていた。開いている間だけ窓の中をまるごと送り、下のボタンは見える所に残す */
+@media(orientation:portrait) and (max-height:700px){
+${RF_H} [data-rfc-window]:has([data-power-breakdown]){overflow-y:auto}
+${RF_H} [data-rfc-window]:has([data-power-breakdown])>[data-monster-detail-body]{flex:none;overflow:visible}
+${RF_H} [data-rfc-window]:has([data-power-breakdown])>[data-rfc-grow]{position:sticky;bottom:-12px;z-index:3}
+}
 ${RF_H} [data-rfc-window]>div:first-child .bg-gradient-to-r.from-amber-950\\/70{border:0;background:${RF_POLISH};box-shadow:inset 0 1px 3px #000,0 0 0 1px #6f857a}
 ${RF_H} [data-rfc-window]>div:first-child .bg-gradient-to-r.from-amber-950\\/70 .font-mono{font-family:inherit;font-size:24px;color:#ffd96a}
 ${RF_H} [data-rfc-window]>div:first-child .text-amber-300.uppercase{font-size:11px;letter-spacing:0}
