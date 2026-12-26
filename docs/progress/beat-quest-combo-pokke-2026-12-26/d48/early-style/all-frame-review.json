@@ -1,0 +1,56 @@
+{
+  "horizontal": {
+    "count": 362,
+    "uniquePixels": 311,
+    "repeatFrames": 51,
+    "boardDuration": {
+      "firstMs": 9766.666666666666,
+      "allMs": 10566.666666666666,
+      "lastMs": 12033.333333333334,
+      "revealMs": 800,
+      "stayMs": 1500.0000000000018,
+      "expected": {
+        "step": 800,
+        "stay": 1500
+      }
+    },
+    "fps": 30,
+    "viewport": [
+      844,
+      390
+    ],
+    "errors": 0,
+    "missing": 0,
+    "filter": {
+      "emulated": true,
+      "attempted": 0
+    }
+  },
+  "vertical": {
+    "count": 362,
+    "uniquePixels": 311,
+    "repeatFrames": 51,
+    "boardDuration": {
+      "firstMs": 9766.666666666666,
+      "allMs": 10566.666666666666,
+      "lastMs": 12033.333333333334,
+      "revealMs": 800,
+      "stayMs": 1500.0000000000018,
+      "expected": {
+        "step": 800,
+        "stay": 1500
+      }
+    },
+    "fps": 30,
+    "viewport": [
+      390,
+      844
+    ],
+    "errors": 0,
+    "missing": 0,
+    "filter": {
+      "emulated": true,
+      "attempted": 0
+    }
+  }
+}

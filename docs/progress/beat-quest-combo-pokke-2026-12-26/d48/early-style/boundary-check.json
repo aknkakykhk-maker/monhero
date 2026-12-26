@@ -1,0 +1,412 @@
+{
+  "horizontal": {
+    "redEdgeContactFramingCheck": [],
+    "reactionBboxes": [
+      {
+        "frame": "frame-00118.png",
+        "sceneMs": 1066.6666666666715,
+        "bboxRed": [
+          241,
+          88,
+          559,
+          368
+        ]
+      },
+      {
+        "frame": "frame-00119.png",
+        "sceneMs": 1100,
+        "bboxRed": [
+          247,
+          88,
+          561,
+          371
+        ]
+      },
+      {
+        "frame": "frame-00120.png",
+        "sceneMs": 1133.3333333333358,
+        "bboxRed": [
+          251,
+          90,
+          564,
+          374
+        ]
+      },
+      {
+        "frame": "frame-00121.png",
+        "sceneMs": 1166.6666666666715,
+        "bboxRed": [
+          252,
+          91,
+          565,
+          376
+        ]
+      },
+      {
+        "frame": "frame-00122.png",
+        "sceneMs": 1200,
+        "bboxRed": [
+          254,
+          91,
+          569,
+          376
+        ]
+      },
+      {
+        "frame": "frame-00123.png",
+        "sceneMs": 1233.3333333333358,
+        "bboxRed": [
+          255,
+          91,
+          570,
+          377
+        ]
+      },
+      {
+        "frame": "frame-00124.png",
+        "sceneMs": 1266.6666666666715,
+        "bboxRed": [
+          257,
+          91,
+          574,
+          378
+        ]
+      },
+      {
+        "frame": "frame-00125.png",
+        "sceneMs": 1300,
+        "bboxRed": [
+          257,
+          91,
+          577,
+          378
+        ]
+      },
+      {
+        "frame": "frame-00126.png",
+        "sceneMs": 1333.3333333333358,
+        "bboxRed": [
+          258,
+          91,
+          531,
+          379
+        ]
+      },
+      {
+        "frame": "frame-00127.png",
+        "sceneMs": 1366.6666666666715,
+        "bboxRed": [
+          259,
+          91,
+          535,
+          380
+        ]
+      },
+      {
+        "frame": "frame-00128.png",
+        "sceneMs": 1400,
+        "bboxRed": [
+          260,
+          89,
+          586,
+          381
+        ]
+      },
+      {
+        "frame": "frame-00129.png",
+        "sceneMs": 1433.3333333333358,
+        "bboxRed": [
+          260,
+          80,
+          537,
+          381
+        ]
+      },
+      {
+        "frame": "frame-00130.png",
+        "sceneMs": 1466.6666666666715,
+        "bboxRed": [
+          261,
+          67,
+          541,
+          381
+        ]
+      },
+      {
+        "frame": "frame-00131.png",
+        "sceneMs": 1500,
+        "bboxRed": [
+          257,
+          51,
+          541,
+          381
+        ]
+      },
+      {
+        "frame": "frame-00132.png",
+        "sceneMs": 1533.3333333333358,
+        "bboxRed": [
+          255,
+          38,
+          543,
+          381
+        ]
+      },
+      {
+        "frame": "frame-00133.png",
+        "sceneMs": 1566.6666666666715,
+        "bboxRed": [
+          255,
+          30,
+          547,
+          381
+        ]
+      },
+      {
+        "frame": "frame-00134.png",
+        "sceneMs": 1600,
+        "bboxRed": [
+          257,
+          29,
+          546,
+          381
+        ]
+      },
+      {
+        "frame": "frame-00135.png",
+        "sceneMs": 1633.3333333333358,
+        "bboxRed": [
+          257,
+          29,
+          550,
+          381
+        ]
+      },
+      {
+        "frame": "frame-00136.png",
+        "sceneMs": 1666.6666666666715,
+        "bboxRed": [
+          257,
+          29,
+          550,
+          381
+        ]
+      },
+      {
+        "frame": "frame-00137.png",
+        "sceneMs": 1700,
+        "bboxRed": [
+          255,
+          29,
+          554,
+          382
+        ]
+      }
+    ]
+  },
+  "vertical": {
+    "redEdgeContactFramingCheck": [],
+    "reactionBboxes": [
+      {
+        "frame": "frame-00118.png",
+        "sceneMs": 1066.6666666666715,
+        "bboxRed": [
+          27,
+          251,
+          363,
+          703
+        ]
+      },
+      {
+        "frame": "frame-00119.png",
+        "sceneMs": 1100,
+        "bboxRed": [
+          63,
+          251,
+          351,
+          700
+        ]
+      },
+      {
+        "frame": "frame-00120.png",
+        "sceneMs": 1133.3333333333358,
+        "bboxRed": [
+          27,
+          253,
+          347,
+          695
+        ]
+      },
+      {
+        "frame": "frame-00121.png",
+        "sceneMs": 1166.6666666666715,
+        "bboxRed": [
+          25,
+          256,
+          347,
+          692
+        ]
+      },
+      {
+        "frame": "frame-00122.png",
+        "sceneMs": 1200,
+        "bboxRed": [
+          31,
+          256,
+          350,
+          692
+        ]
+      },
+      {
+        "frame": "frame-00123.png",
+        "sceneMs": 1233.3333333333358,
+        "bboxRed": [
+          31,
+          256,
+          340,
+          692
+        ]
+      },
+      {
+        "frame": "frame-00124.png",
+        "sceneMs": 1266.6666666666715,
+        "bboxRed": [
+          31,
+          256,
+          344,
+          692
+        ]
+      },
+      {
+        "frame": "frame-00125.png",
+        "sceneMs": 1300,
+        "bboxRed": [
+          28,
+          256,
+          344,
+          692
+        ]
+      },
+      {
+        "frame": "frame-00126.png",
+        "sceneMs": 1333.3333333333358,
+        "bboxRed": [
+          28,
+          256,
+          345,
+          692
+        ]
+      },
+      {
+        "frame": "frame-00127.png",
+        "sceneMs": 1366.6666666666715,
+        "bboxRed": [
+          26,
+          256,
+          346,
+          692
+        ]
+      },
+      {
+        "frame": "frame-00128.png",
+        "sceneMs": 1400,
+        "bboxRed": [
+          26,
+          256,
+          348,
+          692
+        ]
+      },
+      {
+        "frame": "frame-00129.png",
+        "sceneMs": 1433.3333333333358,
+        "bboxRed": [
+          29,
+          255,
+          350,
+          693
+        ]
+      },
+      {
+        "frame": "frame-00130.png",
+        "sceneMs": 1466.6666666666715,
+        "bboxRed": [
+          29,
+          254,
+          350,
+          695
+        ]
+      },
+      {
+        "frame": "frame-00131.png",
+        "sceneMs": 1500,
+        "bboxRed": [
+          29,
+          252,
+          352,
+          697
+        ]
+      },
+      {
+        "frame": "frame-00132.png",
+        "sceneMs": 1533.3333333333358,
+        "bboxRed": [
+          29,
+          252,
+          356,
+          699
+        ]
+      },
+      {
+        "frame": "frame-00133.png",
+        "sceneMs": 1566.6666666666715,
+        "bboxRed": [
+          30,
+          251,
+          356,
+          700
+        ]
+      },
+      {
+        "frame": "frame-00134.png",
+        "sceneMs": 1600,
+        "bboxRed": [
+          30,
+          251,
+          358,
+          702
+        ]
+      },
+      {
+        "frame": "frame-00135.png",
+        "sceneMs": 1633.3333333333358,
+        "bboxRed": [
+          30,
+          251,
+          361,
+          703
+        ]
+      },
+      {
+        "frame": "frame-00136.png",
+        "sceneMs": 1666.6666666666715,
+        "bboxRed": [
+          30,
+          251,
+          364,
+          703
+        ]
+      },
+      {
+        "frame": "frame-00137.png",
+        "sceneMs": 1700,
+        "bboxRed": [
+          75,
+          251,
+          365,
+          704
+        ]
+      }
+    ]
+  }
+}
