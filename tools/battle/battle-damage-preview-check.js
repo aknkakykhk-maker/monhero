@@ -60,7 +60,7 @@ assert(source.includes("guard = enemyIntent.variant === 'pierce' ? 0 : tacticsSl
 // 2026-09-22: 連撃は1発ずつに加えて合計も出す(合計がどこにも出ず「結局いくつ食らうか」が読めなかった)。
 // ★同じ日に予告を敵の絵の右下の札へ移したので、吹き出し1本に詰める書き方(plannedBubbleText)はやめ、
 //   合計を大きい字・1発ずつの内訳をその下の小さい字に分けた(札の幅100pxでは1行に入らない)
-assert(source.includes("const plannedTotalText=plannedHit.raw>plannedDmg?`${plannedHit.raw}→${plannedDmg}`:`${plannedDmg}`;")
+assert(source.includes("const plannedTotalText=plannedHit.raw>plannedDmg?`${compactCount(plannedHit.raw)}→${compactCount(plannedDmg)}`:compactCount(plannedDmg);")
   && source.includes('>{plannedTotalText}</div>')
   && source.includes('>{plannedText}</div>'), '敵予告は軽減後の予定値を表示する');
 

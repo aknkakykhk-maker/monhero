@@ -682,17 +682,17 @@ check('置けるかの判定も画面へ渡す', has('tacticsCanAssign={tacticsC
     has('fx.hits=scaleTacticsHitAmounts((hit.amounts||[]).filter(value=>value>0),fd);'));
   // ★予告は丸1本の帯から、敵の絵の右の札へ変えた(2026-09-22)。数字の作り方は同じまま
   check('札も枠も同じ形で出す',
-    hasScreen("const plannedText=plannedHit.parts.join('・');")
+    hasScreen("const plannedText=plannedHit.parts.map(compactCount).join('・');")
       && hasScreen('>{plannedText}</div>')
       // ★枠のほうは 2026-09-22 に「🎯-合計」と1発ずつの内訳の2段になった(main 側の直し)
-      && hasScreen(">{slotAimHit.parts.join('・')}</span>"));
+      && hasScreen(">{slotAimHit.parts.map(compactCount).join('・')}</span>"));
   // ★1発ずつ並べると**合計がどこにも出ない**ので「結局いくつ食らうか」が読めなかった
   //   (2026-09-22 ユーザー指摘「連撃ダメージで合計ダメージと軽減後の合計ダメージが
   //    ないといくつくらうかわからない」)。ガードが効いていれば「軽減前→軽減後」で出す。
   // ★同じ日に予告を右下の札へ移したので、合計は札の大きい字、1発ずつの内訳はその下の小さい字になった
   //   (吹き出し1本に詰めていたころの plannedBubbleText は、札の幅100pxでは折り返すのでやめた)
   check('連撃は合計も出す',
-    hasScreen("const plannedTotalText=plannedHit.raw>plannedDmg?`${plannedHit.raw}→${plannedDmg}`:`${plannedDmg}`;")
+    hasScreen("const plannedTotalText=plannedHit.raw>plannedDmg?`${compactCount(plannedHit.raw)}→${compactCount(plannedDmg)}`:compactCount(plannedDmg);")
       && hasScreen('>{plannedTotalText}</div>'));
   check('軽減前の合計も持ち歩く',
     hasScreen('return { taken, raw, parts: hits > 1 ? scaleTacticsHitAmounts')
@@ -709,8 +709,8 @@ check('置けるかの判定も画面へ渡す', has('tacticsCanAssign={tacticsC
   //   いちばん知りたいのは「結局いくつ食らうか」なので、合計を先に読ませる
   check('狙われている枠にその子の予定ダメージを出す',
     hasScreen('data-tactics-aimed-damage={slotAimHit.taken}')
-      && hasScreen("<span>{slotAimHit.shared?<AimShareMark/>:'🎯'}{slotAimHit.taken>0?`-${slotAimHit.taken}`:slotAimHit.voidedBy?'無効':''}</span>")
-      && hasScreen("{slotAimHit.parts.length>1&&<span className=\"text-[7px] font-bold text-red-200/90\">{slotAimHit.parts.join('・')}</span>}"));
+      && hasScreen("<span>{slotAimHit.shared?<AimShareMark/>:'🎯'}{slotAimHit.taken>0?`-${compactCount(slotAimHit.taken)}`:slotAimHit.voidedBy?'無効':''}</span>")
+      && hasScreen("{slotAimHit.parts.length>1&&<span className=\"text-[7px] font-bold text-red-200/90\">{slotAimHit.parts.map(compactCount).join('・')}</span>}"));
   // ★枠の中に出すものは**1本の縦積み**に入れる(2026-09-23 ユーザー指摘「表示が被ってて見えない」)。
   //   それまでは札ごとに top-0 / top-[18px] / top-[21px] と上からの距離で避けていて、
   //   札が2枚になる・連撃で内訳が2行になると必ず重なった。位置で避ける書き方へ戻さない
@@ -730,7 +730,7 @@ check('置けるかの判定も画面へ渡す', has('tacticsCanAssign={tacticsC
     hasScreen('const showPlannedInBubble=coverActive||!enemyIntent.targetsAll;')
       && hasScreen(':rawDmg>0&&showPlannedInBubble&&plannedText?(')
       // あつの挑発系で止めたときだけは全員0なので札に出してよい。そのときも全体攻撃は数字を1つにまとめない(「0」だけ)
-      && hasScreen("{showPlannedInBubble?`${plannedHit.raw}→0`:'0'}"));
+      && hasScreen("{showPlannedInBubble?`${compactCount(plannedHit.raw)}→0`:'0'}"));
   // ★連撃だと予告の時点で分かる(2026-09-21 ユーザー指摘「敵の連撃技が連撃表示になってない」)
   // ★連撃だと予告の時点で分かる(2026-09-21 ユーザー指摘「敵の連撃技が連撃表示になってない」)。
   //   2026-09-22 から、何連撃かを出すのは**右上の吹き出し**(noticeLabel)だけにした

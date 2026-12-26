@@ -7,7 +7,7 @@ const tacticsClearSeen = () => { try { const v = JSON.parse(localStorage.getItem
 const markTacticsClearSeen = (id) => { try { localStorage.setItem(TACTICS_CLEAR_SEEN_KEY, JSON.stringify({ ...tacticsClearSeen(), [id]: true })); } catch (_) { /* 残せなくても戦いは止めない */ } };
 // 味方の絵の箱(px)。CSS の --tc-art と同じ値(パンドラの2体だけは JS で大きさを決めるので、ここで渡す)
 const tacticsClearArtPx = () => (typeof window === 'undefined' ? 78 : window.innerWidth > window.innerHeight && window.innerHeight <= 520 ? 58 : window.innerHeight <= 700 ? 61 : 80);
-const tcNum = (n) => Number(n || 0).toLocaleString();
+const tcNum = (n) => compactCount(n || 0); // 1億からは「172億」「1.92兆」(r1223-951)
 
 // ==== 効果の印(2026-12-22 社長「これごちゃごちゃするから難しいよね なんとかいい感じに仕上げてみて」) ====
 // 5種(攻撃・守り・回復・ガッツ・特別)を色と絵で、強化は上がとがった札、弱体は下がとがった札で見分ける。数字は残りターン、溜まる物は×数。
@@ -103,14 +103,14 @@ const TacticsClearRail = ({ enemy, enemyDist, moveTo, chances, showAll, dists, b
     <div data-tactics-clear-rail data-tactics-range-lane={enemyDist} data-tactics-range-move={moveTo != null && moveTo !== enemyDist ? String(moveTo) : undefined} className="tc-rail">
       {[0, 1, 2, 3].map((i) => {
         const here = enemyDist === i, next = moveTo === i && !here, pct = chances ? chances[i] : null, lv = broken[i] || 0;
-        const dist = dists && Number.isFinite(dists[i]) ? Number((dists[i] * 100).toFixed(1)) : null;
+        const dist = dists && Number.isFinite(dists[i]) ? dists[i] * 100 : null;
         const eye = dist == null && Number.isInteger(pct) && pct > 0 && (showAll || i === best);
         return (
           <span key={i} data-tactics-range-cell={i} data-tactics-range-enemy={here ? 'true' : undefined} data-tc-dist={i} className={`${here ? 'is-here' : ''}${next ? ' is-next' : ''}${lv ? ' is-broken' : ''}`}
             aria-label={`${RANGE_LABELS[i]}距離${here ? '・敵がいる' : ''}${next ? '・敵が次に来る' : ''}${lv ? `・BREAK Lv${lv} 与ダメージ${100 * (0.5 ** lv)}%` : ''}${eye ? `・狙われやすさ ${pct}%` : ''}`}>
             {here && (enemy.imgUrl ? <img src={enemy.imgUrl} alt=""/> : <Skull size={13}/>)}
             {here && !eye && !lv && dist == null && <u>敵</u>}<b>{next ? `→${RANGE_LABELS[i]}` : RANGE_LABELS[i]}</b>
-            {dist != null && <em data-dist-chip className={dist < 0 ? 'is-low' : dist > 0 ? 'is-up' : ''}>{dist > 0 ? '+' : dist < 0 ? '−' : ''}{Math.abs(dist)}%</em>}
+            {dist != null && <em data-dist-chip className={dist < 0 ? 'is-low' : dist > 0 ? 'is-up' : ''}>{dist > 0 ? '+' : dist < 0 ? '−' : ''}{Math.abs(dist) < 1000 ? Number(Math.abs(dist).toFixed(1)) : battlePctNum(dist / 100)}%</em>}
             {lv > 0 && dist == null && <u className="brk">与{100 * (0.5 ** lv)}%</u>}
             {eye && !(lv > 0 && here) && <i data-tactics-hate={i} data-tactics-hate-pct={pct}><GameMark id="look" size={11}/>{pct}%</i>}
           </span>);

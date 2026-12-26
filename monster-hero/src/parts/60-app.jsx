@@ -73,9 +73,9 @@ function BattleLogEntries({store}) {
     <div data-battle-log-list ref={el=>{ if(el) el.scrollTop=el.scrollHeight; }} className="flex-1 min-h-0 overflow-y-auto mh-scroll px-4 py-3">
       {battleLog.length===0
         ? <p className="mt-6 text-center text-[11px] font-black text-slate-500">まだ記録がありません。カードを使うとここに残ります。</p>
-        : <ol className="mx-auto flex w-full max-w-md flex-col gap-1">
+        : <ol className="mx-auto flex w-full max-w-md flex-col gap-1" style={{containerType:'inline-size'}}>
             {battleLog.map(line=>(
-              <li key={line.id} className={`rounded-lg border px-3 py-1.5 text-[11px] font-black leading-snug ${BATTLE_LOG_TONE_STYLE[line.tone]||BATTLE_LOG_TONE_STYLE.default}`}>{line.text}</li>
+              <li key={line.id} className={`rounded-lg border px-3 py-1.5 text-[11px] font-black leading-snug ${BATTLE_LOG_TONE_STYLE[line.tone]||BATTLE_LOG_TONE_STYLE.default}`} style={/\d[\d,]{14,}/.test(line.text)?{fontSize:`clamp(10px, calc((100cqw - 28px) / ${battleNumEm(line.text).toFixed(2)}), 11px)`}:undefined}>{line.text}</li>
             ))}
           </ol>}
     </div>
@@ -15266,8 +15266,10 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
   const battleActorName = (slotIdx) => slots[slotIdx]?.masuName || slots[slotIdx]?.name || '味方';
   // 数字だけの吹き出し(「1234」「-567」)は、誰から誰への数字なのかが文だけでは分からない。
   // 出ている側から主語を補って、読める1行にする
+  // 数字の入ったマスモンの名前(「ハム2026」など)は、数字の書き方を直さない
+  const battleNumKeepNames = () => slots.map(s => s?.masuName).filter(n => n && /\d{4}/.test(n));
   const battleLogLineFromPopup = (text, side) => {
-    const raw = String(text ?? '').trim();
+    const raw = battleNumText(String(text ?? '').trim(), true, battleNumKeepNames()); // ログは区切りをつけた細かい数字のまま
     if (!raw) return '';
     const toEnemy = side === 'enemy';
     const numeric = raw.match(/^-?([\d,]+)(!!)?$/);
@@ -15312,7 +15314,9 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
       // ★敵の上に出す文字のうち、ダメージの数字ではないもの(スタン・咆哮・再生・移動など)は fx 印を付ける。
       //   画面は fx を小さな札にして敵の足元へ並べ、大きなダメージの数字とは別の場所に出す(重なって読めなかった・2026-10-06 ユーザー指示)
       const fx = side === 'enemy' && !isEnemyDamagePopupText(text);
-      setPopups(prev=>[...prev,{id,text,side,color,slot:popupSlot,fx}]);
+      // text は元の字のまま(会心・合計の見分けに使う)。画面に描くのは shown(1億から「172億」・r1223-951)
+      const shown = battleNumText(text, false, battleNumKeepNames());
+      setPopups(prev=>[...prev,{id,text,shown,side,color,slot:popupSlot,fx}]);
       setTimeout(()=>setPopups(p=>p.filter(x=>x.id!==id)),battleMs(2500));
     }
     if (log !== false) pushBattleLog(typeof log === 'string' ? log : battleLogLineFromPopup(text, side));
@@ -16639,7 +16643,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
             const fdC=applyImmediateTakenReduction(hitC.taken);
             const afterC=damageTacticsAiCopy(copyNow,fdC);
             addPopup(`🤖 ${tacticsAiCopyName(copyNow)} −${fdC}`,'hero','text-sky-200 font-black text-lg drop-shadow-md');
-            pushBattleLog(`${tacticsAiCopyName(copyNow)}に${fdC}ダメージ`,'enemy');
+            pushBattleLog(`${tacticsAiCopyName(copyNow)}に${battleFullNum(fdC)}ダメージ`,'enemy');
             if(afterC) commitAiCopy(afterC); else clearAiCopy('倒されて消えた');
             if(!targets.length) await battleWait(600);
             tookEnemyAttack=!!copyHit; // AIコピーが受けたときも「受け止めた」に数える
@@ -18376,7 +18380,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
         // Show combined total for multi-hit
         if(multiHit){
           await battleWait(150);
-          addPopup(`合計 ${totalDmg}`,'enemy',`text-white text-3xl font-black drop-shadow-[0_0_20px_rgba(255,255,255,0.6)]`,`このターンで 敵に 合計 ${totalDmg.toLocaleString()} ダメージ`);
+          addPopup(`合計 ${totalDmg}`,'enemy',`text-white text-3xl font-black drop-shadow-[0_0_20px_rgba(255,255,255,0.6)]`,`敵に 合計 ${battleFullNum(totalDmg)} ダメージ`);
           await battleWait(600);
         }
       }
