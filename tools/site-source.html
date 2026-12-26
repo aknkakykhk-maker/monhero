@@ -274,12 +274,13 @@ var TITLE_THUMBS = {"xmas":"data:image/jpeg;base64,/9j/2wBDAAwMDAwNDA4PDw4TFRIVE
   // 扉の画面だけ、端末の画面の高さとの差を --mh-gap で渡して、背景を下まで伸ばす。差が無い時・ブラウザの中・横向き・大きく違う時は渡さない(今までどおり)
   window.__mhDoorGap = function () {
     try {
-      var d = window.navigator.standalone === true && window.innerWidth === window.screen.width && window.innerHeight > window.innerWidth ? window.screen.height - window.innerHeight : 0;
+      var d = window.navigator.standalone === true && window.innerWidth === window.screen.width && window.innerHeight > window.innerWidth ? window.screen.height - Math.min(window.innerHeight, document.documentElement.clientHeight || Infinity) : 0;
       var st = document.documentElement.style;
       if (d > 0 && d <= 70) st.setProperty('--mh-gap', d + 'px'); else st.removeProperty('--mh-gap');
     } catch (e) {}
   };
-  window.__mhDoorGap(); window.addEventListener('resize', window.__mhDoorGap);
+  // 測られる高さは、同じ端末でも開き方や戻り方で変わる(帯が出る時と出ない時がある)ので、変わりそうな時に測り直す
+  window.__mhDoorGap(); ['resize', 'orientationchange', 'pageshow'].forEach(function (k) { window.addEventListener(k, window.__mhDoorGap); }); document.addEventListener('visibilitychange', window.__mhDoorGap);
   // 取り終えた絵は、起動の画面の背景にも出す(夜の幕ごしに見え、読み込みが進むほど明るくなる)。
   // 取り終えてから <img> に渡すので、同じ絵を2回取りに行かない。取れなかったときは星空のまま
   window.__mhBootArt = { url: url, ready: false, thumb: TITLE_THUMBS[id] || '', id: id, shape: /-wide\./.test(url) ? 'wide' : /-square\./.test(url) ? 'square' : 'portrait' };
