@@ -477,7 +477,7 @@ HELL:(t,h,f,s,T,F,S)=>[
   "hell": {
     "variant": 2
   },
-  "thumbHash": "03a57f8516dd",
+  "thumbHash": "cf76d4d66bd7",
   "judgeLevels": {
     "EASY": 6,
     "NORMAL": 8,
