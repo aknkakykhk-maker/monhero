@@ -1570,12 +1570,14 @@ const Audio_ = (() => {
   // 曲が取れなかった・解けなかった時の取り直し(2026-12-26)。前はそこであきらめ、通信が戻っても、次の場面へ移るまで無音のままだった。
   // 間をあけて BGM_MISS_WAITS_MS の回数まで。使い切ったあとも、画面を触った時と通信が戻った時に頼み直す
   const BGM_MISS_WAITS_MS = [2000, 2000, 3000, 3000, 5000, 5000, 8000, 10000, 15000, 30000];
+  let jingleWaiting = 0;
   let missedKey = null, missTimer = null, missFor = null, missCount = 0;
   const retryMissedBgm = (fresh = false) => {
     const key = missedKey;
     if (!key) return;
     if (key !== currentKey) { missedKey = null; clearTimeout(missTimer); return; }
-    if (bgmSource || jingleSource || previewSource || !enabled || pageHidden || bgmVolumePct <= 0) return;
+    // 試聴・ジングルの読み込み中(previewKey・jingleWaiting)も割り込まない。どちらも、終わると場面の曲を頼み直す
+    if (bgmSource || jingleSource || jingleWaiting || previewKey || !enabled || pageHidden || bgmVolumePct <= 0) return;
     missedKey = null; clearTimeout(missTimer);
     if (fresh) missCount = 0;
     playBGM(key);
@@ -1695,6 +1697,7 @@ const Audio_ = (() => {
       if (request !== previewRequest) return false;
       let long = null;
       if (longEntry) { long = await openLongSong(ctx, longEntry); if (request !== previewRequest || ctx !== getAudioCtx() || !bgmGain) { long.release(); return false; } }
+      stopOthers(); // 試聴を読み込んでいる間に、場面の曲が鳴り始めている事がある。2つ重ねない(2026-12-26 ミハリ37)
       applyTrackGain(track);
       let source;
       if (long) {
@@ -2437,7 +2440,9 @@ const Audio_ = (() => {
     if (!enabled || bgmVolumePct <= 0 || pageHidden || !JINGLE_FILES[key]) return;
     const request = ++bgmRequest;
     try {
-      const buffer = await loadBuffer(JINGLE_FILES[key]);
+      jingleWaiting++;
+      let buffer = null;
+      try { buffer = await loadBuffer(JINGLE_FILES[key]); } finally { jingleWaiting--; }
       if (request !== bgmRequest || !enabled || pageHidden) return;
       stopJingles(); stopOthers();
       const ctx = await ensureAudioCtxRunning(); if (!ctx) return;

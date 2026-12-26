@@ -11,6 +11,7 @@
 //   ・頭の無音を飛ばす曲(ホーム・イベント・レイド戦などの曲も、鳴らす口は同じ playBGM)を続けて2回頼んでも、必ず鳴る
 //   ・通信が切れていて曲が取れなくても、つながり直せば、触らなくても鳴り始める
 //   ・別のアプリへ切り替えて戻る・ほかの曲に替えてから戻す、のあとも鳴る(社長の端末では、どちらも無音から直った操作)
+//   ・曲を取り損ねた後に試聴を押しても、場面の曲と試聴が重ならない
 //   ・音をずっと取り上げられたままの時、1回のタップで出口を作り直すのは1回まで
 //   ・画面を出したまま iOS に音を取り上げられた(interrupted)・時計だけ止まった後も、次の1回のタップで鳴る(マイクを使うアプリがある時など)
 // 外へはつながない(ローカルのサーバーだけ)
@@ -151,6 +152,26 @@ const RIG = (lock) => {
     check(`${name}: 隠すと止まり、戻ると鳴る`, got.hidden === 0 && got.back !== null, got);
     check(`${name}: ほかの曲に替えると鳴り、タイトルの曲へ戻しても鳴る`, got.other !== null && got.otherIs && got.again !== null && got.src.length === 1, got);
   };
+  // 場面の曲を取り損ねる → 試聴を押す(遅く届く)。byTap … 試聴を押したその指で、場面の曲の取り直しも始まる
+  const overlap = async (name, page) => {
+    for (const [scene, listen, byTap] of [['melo_winter_fall', 'melo_battle_5', false], ['melo_kiss_mystery', 'melo_battle_5_short', true]]) {
+      const src = await page.evaluate((ks) => ks.map((k) => BGM_TRACK_BY_ID[k].src.split('/').pop()), [scene, listen]);
+      let open = false; const is = (i) => (u) => decodeURIComponent(u.pathname).endsWith('/' + src[i]);
+      await page.route(is(0), async (r) => { if (open) { await new Promise((x) => setTimeout(x, byTap ? 600 : 0)); r.continue().catch(() => {}); } else r.abort().catch(() => {}); });
+      await page.route(is(1), async (r) => { await new Promise((x) => setTimeout(x, 3500)); r.continue().catch(() => {}); });
+      await page.evaluate((k) => { Audio_.stopBGM(); Audio_.playBGM(k); }, scene); await page.waitForTimeout(500);
+      const missed = await page.evaluate(() => !window.__mhAudioDebug().playing.length); open = true; // 本当に取り損ねたか(先に読めている曲では、この形にならない)
+      const got = await page.evaluate(async ([k, tap]) => {
+        if (tap) document.dispatchEvent(new Event('pointerdown', { bubbles: true }));
+        Audio_.previewBGM(k); let most = 0; const t0 = performance.now(), kinds = new Set();
+        while (performance.now() - t0 < 6500) { most = Math.max(most, window.__songSources()); window.__mhAudioDebug().playing.forEach((p) => kinds.add(p.kind)); await new Promise((r) => setTimeout(r, 30)); }
+        const last = window.__mhAudioDebug().playing[0] || {}; Audio_.stopPreview(); let back = null;
+        for (const t1 = performance.now(); performance.now() - t1 < 6000 && back === null;) { await new Promise((r) => setTimeout(r, 200)); if ((window.__mhAudioDebug().playing[0] || {}).kind === 'bgm') back = await window.__heard(3000); } // 止めた直後の余韻は数えない
+        return { most, kinds: [...kinds], last: last.kind, back, backTo: Audio_.currentBgmKey(), now: (window.__mhAudioDebug().playing[0] || {}).key };
+      }, [listen, byTap]);
+      check(`${name}: ${byTap ? '取り直しと同じ指で試聴を押しても' : '取り直しの時間が来ても'}、重ならず試聴が鳴る。止めると場面の曲へ戻る`, missed && got.most === 1 && got.last === 'preview' && got.back !== null && got.backTo === scene && got.now === scene, { missed, ...got });
+    }
+  };
   const allTaken = async (name, page, tap) => {
     const before = await page.evaluate(() => { window.__allTaken = true; return window.__mhAudioDiagnose().rebuilds; });
     await tap(); await page.waitForTimeout(1300);
@@ -160,6 +181,7 @@ const RIG = (lock) => {
     check(`${name}: 音が返れば、次の1回のタップで鳴る`, await page.evaluate(() => window.__heard(6000)) !== null, 0);
   };
   const jobs = [
+    ['取り損ねた後の試聴', { lock: false, then: overlap }],
     ['切り替えて戻る・曲を替えて戻す', { then: leave }],
     ['音をずっと取り上げられたまま', { then: allTaken }],
     ['続けて2回頼む', { lock: false, then: twice }],
