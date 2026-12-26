@@ -143,7 +143,7 @@ const reset = (raw, tickets) => { box.store = raw ? { [KEY]: raw } : {}; box.tic
 
   // ⑩ 画面の部品
   check('⑩ 何枚使うかの窓は QuantityStepper(打ち込み欄つき)で、最大は券と今日あとふやせる回数の小さいほう', /<QuantityStepper value=\{k\} max=\{max\}/.test(ui) && /const max = Math\.min\(have, extraLeft\)/.test(ui));
-  check('⑩ 確定の前に「券 ◯枚 → オートのごほうび +◯回(残り ◯回になります)」を見せる', /券 \$\{k\}枚 → オートのごほうび \+\$\{k\}回\(残り \$\{left \+ k\}回になります\)/.test(ui) && /\$\{k\}枚使って\+\$\{k\}回/.test(ui));
+  check('⑩ 確定の前に「券 ◯枚 → オートのごほうび +◯回(残り ◯回になります)」を見せる(枚数が空・0のあいだは0枚)', /q = countGuard\.short \? 0 : k;/.test(ui) && /券 \$\{q\}枚 → オートのごほうび \+\$\{q\}回\(残り \$\{left \+ q\}回になります\)/.test(ui) && /\$\{q\}枚使って\+\$\{q\}回/.test(ui) && /countGuard\.guard\(\(\) => \{ if \(typeof onUse === 'function'\) onUse\(k\); \}\)/.test(ui));
   check('⑩ 残りが0のときだけ目立たせる(札の data-card-auto-reward-bar が empty / left)', /data-card-auto-reward-bar=\{empty \? 'empty' : 'left'\}/.test(ui));
   check('⑩ 結果の画面にも同じ札とボタンを出す(84)', /result\.auto && !result\.demo && typeof CardAutoRewardBar === 'function' && <CardAutoRewardBar info=\{autoInfo\}/.test(card) && /\{autoTicketSheet\}\n      <\/div>\n    \);\n  \}\n\n  \/\/ ---- 記録 ----/.test(card));
 

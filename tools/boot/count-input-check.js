@@ -55,6 +55,18 @@ const sites = [
 ];
 for (const [label, f, needle] of sites) check(`${label}は数を打ち込める`, read(f).includes(needle));
 
+// ③-2 0 から選べる欄(min={0})のほかは、空・0 のあいだに決めさせない作り(onShort → useCountGuard)を通す(2026-12-26)
+{
+  const loose = [];
+  for (const f of files) {
+    const src = read(f);
+    for (const m of src.matchAll(/<(?:CountInput|QuantityStepper) (?:[^>]|=>)*?\/>/g)) {
+      if (!/ onShort=\{/.test(m[0]) && !/ min=\{0\}/.test(m[0])) loose.push(`${f}:${src.slice(0, m.index).split('\n').length}`);
+    }
+  }
+  check('1以上を選ぶ欄は、空・0のまま決められない作り(onShort)になっている', loose.length === 0, loose.join(' / '));
+}
+
 // ④ 動き(部品だけを取り出し、Babel で JSX を外して、React の useState と createElement を差し替えて動かす)
 {
   const clampSrc = (ui.match(/const countInputClamp = [^\n]+\n/) || [''])[0];
@@ -63,7 +75,7 @@ for (const [label, f, needle] of sites) check(`${label}は数を打ち込める`
     const babel = require(path.join(ROOT, 'tools/node_modules/@babel/core'));
     const code = babel.transformSync(`${clampSrc}const CountInput = ${def}\n};`, { presets: [require.resolve(path.join(ROOT, 'tools/node_modules/@babel/preset-react'))], babelrc: false, configFile: false }).code;
     let state;
-    const React = { useState: (init) => [state === undefined ? init : state, (v) => { state = v; }], createElement: (type, props) => props };
+    const React = { useEffect: () => {}, useState: (init) => [state === undefined ? init : state, (v) => { state = v; }], createElement: (type, props) => props };
     const F = new Function('React', `${code}\nreturn CountInput;`)(React);
     const run = (typed, max) => {
       state = undefined; let got = null;
