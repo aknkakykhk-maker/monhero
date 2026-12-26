@@ -76,7 +76,7 @@ const CHANGELOG = [
     ],
   },
   {
-    date: "2026-12-26 16:45", seenAliases:['fix-1f8ek8b'], type:'fix', group:'ui', minor:true, title:'名前や文字の切れを直し、画面の見た目をそろえました', status:'new',
+    date: "2026-12-26 16:45", seenAliases:['fix-1f8ek8b','fix-x1but1'], type:'fix', group:'ui', minor:true, title:'名前や文字の切れを直し、画面の見た目をそろえました', status:'new',
     items:[
       '総合力ランキングと小さい画面の図鑑・詳細で、モンスターの名前が途中で切れないようにしました。',
       '総合力ランキングの種族ボタンで、選んでいる種族が分かるようにしました。',
