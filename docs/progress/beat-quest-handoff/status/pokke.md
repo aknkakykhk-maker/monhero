@@ -7,3 +7,6 @@
 - d48の報告を requests/ に出したら再び停止。残り5組の動画は第2確認の後だけ。main・PR・公開・保存・本番は変更しない。
 
 18:56 JST 社長から追加39組（A〜G）の直接指定。`requests/pokke-bq-combo-rest-20261226-claude.md` 読了。現在d48を修正・撮影する段階。提出後、20時すぎの返事を待つ間にAから順に話・決め絵・不足の体だけを制作し、束ごとにpushして報告。d48動画の明確な承認が届くまでは残44組の動画は作らない。新規背景2枚の原画は [回答](../requests/pokke-bq-combo-bg-20261226-reply.md) のとおり art/inbox へ未加工で納品済み。
+
+
+19:12 JST d48横縦の修正動画を提出済み ([報告](../requests/pokke-bq-combo-d48-video-20261226.md)、[動画・ソースのコミット](https://github.com/aknkakykhk-maker/monhero/commit/0e375262b581924e6a16ef91a1e1be48486a18ed))。追加39組Aの準備に着手。他44組の動画は窓口のd48承認が届くまで停止。
