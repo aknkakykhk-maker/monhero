@@ -12,7 +12,7 @@
 //   ⑦ 印が偽なら、帯・帳・棚・印が無く、すてきの表へ通信しない
 'use strict';
 const http = require('http'), path = require('path'), fs = require('fs');
-const root = path.resolve(__dirname, '..', '..'), PORT = 9247;
+const root = path.resolve(__dirname, '..', '..'); let PORT = 0; // 番号は空いている物を使う(固定だと、並べて回した時に後の方が EADDRINUSE で落ちる)
 const { quietBootSeed, updateNoticeSeed, oneTimeNoticeSeed } = require(path.resolve(__dirname, '..', 'boot/quiet-boot-seed'));
 const { MIME, STORY_IDS, INTRO_KEYS, seed, toHome, waitFaces } = require(path.resolve(__dirname, 'life-browser-shared'));
 const shotArg = process.argv.indexOf('--shots');
@@ -85,7 +85,7 @@ const textProblems = (page, sel) => page.evaluate((s) => {
     if (!file.startsWith(root) || !fs.existsSync(file) || fs.statSync(file).isDirectory()) { res.writeHead(404); res.end(); return; }
     res.writeHead(200, { 'Content-Type': MIME[path.extname(file).toLowerCase()] || 'application/octet-stream' }); fs.createReadStream(file).pipe(res);
   });
-  await new Promise(r => server.listen(PORT, r));
+  await new Promise(r => server.listen(0, r)); PORT = server.address().port;
   const browser = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium' });
   const shot = async (page, name) => { if (shotDir) await page.screenshot({ path: path.join(shotDir, `${name}.png`) }); };
   const open = async ({ w, h, on = true }) => {

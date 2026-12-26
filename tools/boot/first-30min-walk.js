@@ -88,7 +88,9 @@ const readState = () => {
     if (s.matches('button,[role="button"]')) spotButtons.push(s);
     spotButtons.push(...s.querySelectorAll('button,[role="button"]'));
   }
-  const reachSpot = spotButtons.filter((b) => b.offsetParent && !b.disabled && onTop(b));
+  // 横に並ぶ札では、端に少しだけ見えている隣の札も光る。真ん中が画面の外の物は押せないので外す
+  const inView = (b) => { const r = b.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2; return x > 0 && y > 0 && x < window.innerWidth && y < window.innerHeight; };
+  const reachSpot = spotButtons.filter((b) => b.offsetParent && !b.disabled && inView(b) && onTop(b));
   const first = reachSpot[0] && reachSpot[0].getBoundingClientRect();
   const locks = buttons.filter((b) => /🔒|ロック中|未解放/.test(b.innerText || '') && !/Lv|クリア|で開く|で解放|まで/.test(b.innerText || '')).map(label);
   return {
@@ -144,12 +146,12 @@ async function walk(browser, base, orient) {
     if (s.locks.length) note('鍵', name, `開け方の書かれていない鍵: ${s.locks.slice(0, 4).join('・')}`);
     return s;
   };
-  // 見えている字で押す(本物のクリック。届かなければ JS の click)
+  // 見えている字(文字列で渡した時は HOME の施設の印)で押す(本物のクリック。届かなければ JS の click)
   const tap = async (re, { count = true } = {}) => {
-    const hit = await page.evaluate((src) => {
+    const hit = await page.evaluate(({ src, fac }) => {
       const re2 = new RegExp(src);
       const label = (b) => ((b.innerText || '').trim().split('\n')[0] || b.getAttribute('aria-label') || '').trim();
-      const b = [...document.querySelectorAll('button,[role="button"]')].find((x) => x.offsetParent && !x.disabled && re2.test(label(x)));
+      const b = [...document.querySelectorAll('button,[role="button"]')].find((x) => x.offsetParent && !x.disabled && (fac ? x.getAttribute('data-home-fac') === fac : re2.test(label(x))));
       if (!b) return null;
       const r = b.getBoundingClientRect();
       const x = r.left + r.width / 2, y = r.top + r.height / 2;
@@ -157,7 +159,7 @@ async function walk(browser, base, orient) {
       const top = !!e && (b.contains(e) || e.contains(b));
       if (!top) b.click();
       return { x, y, top, label: label(b) };
-    }, re.source);
+    }, typeof re === 'string' ? { src: '', fac: re } : { src: re.source, fac: '' });
     if (!hit) return null;
     if (hit.top) await page.mouse.click(hit.x, hit.y);
     if (count) taps += 1;
@@ -251,7 +253,9 @@ async function walk(browser, base, orient) {
       for (let i = 0; i < 60 && !tutorial.reachedBattle; i++) {
         const t = await talk('れんしゅう');
         if (tutorial.acts === 0) tutorial.talkBeforeFirstAct += t.taps;
-        const s = await state();
+        let s = await state();
+        // 開いた窓の下の方に光る所がある時は、人と同じように送って出す(横の画面の「勇者モンに選ぶ」)
+        if (s.spot.marked && !s.spot.reachable && await page.evaluate(() => { const d = [...document.querySelectorAll('[role="dialog"] .is-battle-tutorial-spot, .is-battle-tutorial-spot')].filter((e) => e.offsetParent).pop(); if (d) d.scrollIntoView({ block: 'center', inline: 'center' }); return !!d; })) { await wait(400); s = await state(); }
         if (/ALLY LIFE|ACTION CARDS/.test(await page.evaluate(() => document.body.innerText))) { tutorial.reachedBattle = true; break; }
         if (s.spot.marked && !s.spot.reachable) {
           const cover = s.dialogs.filter((d) => d !== 'バトルチュートリアル');
@@ -270,9 +274,9 @@ async function walk(browser, base, orient) {
       if (tutorial.talkBeforeFirstAct >= LONG_TALK) note('長い', 'れんしゅう', `最初に自分で押すまで「次へ」が${tutorial.talkBeforeFirstAct}手続く`);
       await scene('れんしゅうのバトル', { tutorial });
       // 続きは人が遊ぶ所。ここで抜ける(「やめる」→ 確かめの窓があれば進む)
-      await tap(/^やめる$/);
+      if (!(await tap(/^(チュートリアルを)?やめる$/))) note('行止', 'れんしゅう', 'れんしゅうをやめるボタンが見つからない');
       await wait(500);
-      await tap(/^(やめる|はい|終わる|OK|れんしゅうをやめる)$/);
+      await tap(/^((チュートリアルを)?やめる|はい|終わる|OK|れんしゅうをやめる)$/);
       await wait(1200);
     }
   }
@@ -329,9 +333,10 @@ async function walk(browser, base, orient) {
   const badges = (home.text.match(/NEW|！|!/g) || []).length;
 
   // ---- 7. HOME から行ける所を1つずつ開く ----
+  // 施設は HOME のボタンの印(data-home-fac)で探す(札の字は「モンヒロ」「ビート」のように分かれていて、字では見つからない)
   const visits = [
-    ['ギフト', /^ギフト/], ['ミッション', /^ミッション/], ['マーケット', /^マーケット/], ['モンヒロビート', /モンヒロビート/],
-    ['助手ライフ', /^🏡|助手ライフ/], ['MFバトルカード', /MFバトルカード/], ['MB管理', /^M\/B管理/], ['神殿', /^神殿/], ['モンヒロバトル', /^モンヒロバトル/],
+    ['ギフト', /^ギフト/], ['ミッション', /^ミッション/], ['マーケット', 'market'], ['モンヒロビート', 'rhythm'],
+    ['助手ライフ', 'life'], ['MFバトルカード', 'card'], ['MB管理', 'management'], ['神殿', 'temple'], ['モンヒロバトル', 'battle'],
   ];
   let giftClaim = null;
   for (const [name, re] of visits) {

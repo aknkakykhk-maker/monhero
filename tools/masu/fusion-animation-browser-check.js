@@ -100,19 +100,18 @@ const run = async (browser, scenario) => {
   await clickButton(/副1体で確認へ/);
   await page.waitForFunction(() => document.body.innerText.includes('合体の確認'));
 
-  const action = scenario.breakthrough ? /限界突破 .*して合体/ : scenario.name === 'normal' ? /合体する|通常合体/ : /通常合体/;
-  await clickButton(action);
-
-  // 新しい見た目(公開の印が入)では、儀式の部品(43-rite-fx.jsx の RefreshRite・data-mh-rite="fusion")が、コマごとに位置と濃さを書いて動かす。
-  // CSS の動きの名前が無いので、同じ事(2体が出る・染めた絵が両方に出る・2体が重なって1つになる・光る)を、毎コマの値で見る
-  await page.waitForFunction(() => document.querySelector('[data-mh-rite="fusion"]') || [...document.querySelectorAll('*')].some(node => getComputedStyle(node).animationName === 'fusionSlideInLeft'));
-  let phase1, merge, flash;
-  if (await page.evaluate(() => !!document.querySelector('[data-mh-rite="fusion"]'))) {
-    const seen = await page.evaluate(() => new Promise((resolve) => {
-      const host = document.querySelector('[data-mh-rite="fusion"]'), at = (n) => host.querySelector(`[data-rite="${n}"]`), t0 = performance.now();
+  // 儀式の見張りは、合体を押す前から始める(押した後に始めると、混んだ台では「離れて出た所」のコマを見逃す・2026-12-26)。
+  // 儀式はコマの時刻だけで進むので、コマが何百ミリ秒も空いた時は1コマで40ミリ秒までしか進めない(途中の形が、必ず1度は画面に出る)
+  await page.evaluate(() => {
+    const raf = window.requestAnimationFrame.bind(window); let last = 0, clock = 0, seenAt = -1;
+    window.requestAnimationFrame = (fn) => raf((now) => { if (now !== seenAt) { clock = last ? clock + Math.min(40, now - last) : now; last = now; seenAt = now; } fn(clock); });
+    window.__riteSeen = new Promise((resolve) => {
+      let host = null; const at = (n) => host.querySelector(`[data-rite="${n}"]`), t0 = performance.now();
       const o = { left: false, right: false, dyed: [0, 0], apart: 0, near: 1e9, subGone: false, flash: 0, ready: '' };
       const dyed = (el) => [...el.querySelectorAll('img')].filter((img) => /^(data|blob):/.test(img.getAttribute('src') || '')).length;
       const step = () => {
+        host = host || document.querySelector('[data-mh-rite="fusion"]');
+        if (!host) { if (performance.now() - t0 > 40000) resolve(null); else requestAnimationFrame(step); return; }
         const mon = at('mon'), sub = at('sub'), f = at('flash');
         if (mon && sub && f) {
           const a = mon.getBoundingClientRect(), b = sub.getBoundingClientRect(), oa = Number(getComputedStyle(mon).opacity), ob = Number(getComputedStyle(sub).opacity);
@@ -127,10 +126,20 @@ const run = async (browser, scenario) => {
         o.ready = host.getAttribute('data-ready') || '';
         // 「閉じる」が押せるようになったら終わり(「合体完了！」の字は、光る前から見えない形で置いてある)
         const end = [...host.querySelectorAll('button')].some((b) => (b.innerText || '').trim() === '閉じる' && !b.disabled);
-        if (end || performance.now() - t0 > 20000) resolve({ ...o, end }); else requestAnimationFrame(step);
+        if (end || performance.now() - t0 > 60000) resolve({ ...o, end }); else requestAnimationFrame(step);
       };
       step();
-    }));
+    });
+  });
+  const action = scenario.breakthrough ? /限界突破 .*して合体/ : scenario.name === 'normal' ? /合体する|通常合体/ : /通常合体/;
+  await clickButton(action);
+
+  // 新しい見た目(公開の印が入)では、儀式の部品(43-rite-fx.jsx の RefreshRite・data-mh-rite="fusion")が、コマごとに位置と濃さを書いて動かす。
+  // CSS の動きの名前が無いので、同じ事(2体が出る・染めた絵が両方に出る・2体が重なって1つになる・光る)を、毎コマの値で見る
+  await page.waitForFunction(() => document.querySelector('[data-mh-rite="fusion"]') || [...document.querySelectorAll('*')].some(node => getComputedStyle(node).animationName === 'fusionSlideInLeft'));
+  let phase1, merge, flash;
+  if (await page.evaluate(() => !!document.querySelector('[data-mh-rite="fusion"]'))) {
+    const seen = await page.evaluate(() => window.__riteSeen);
     console.log(`INFO 新しい儀式 ${JSON.stringify(seen)}`);
     phase1 = { left: seen.left, right: seen.right, dyedImages: seen.dyed[0] + seen.dyed[1], dyedPerSide: seen.dyed };
     merge = seen.ready === '1' && seen.end && seen.apart > 30 && seen.near < seen.apart * .95 && seen.subGone; // 離れて出た2体が寄り、副が主に吸い込まれて消える

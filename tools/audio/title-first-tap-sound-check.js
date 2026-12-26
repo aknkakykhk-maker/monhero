@@ -164,13 +164,14 @@ const RIG = (lock) => {
       const missed = await page.evaluate(() => !window.__mhAudioDebug().playing.length); open = true; // 本当に取り損ねたか(先に読めている曲では、この形にならない)
       const got = await page.evaluate(async ([k, tap]) => {
         if (tap) document.dispatchEvent(new Event('pointerdown', { bubbles: true }));
-        Audio_.previewBGM(k); let most = 0; const t0 = performance.now(), kinds = new Set();
-        while (performance.now() - t0 < 6500) { most = Math.max(most, window.__songSources()); window.__mhAudioDebug().playing.forEach((p) => kinds.add(p.kind)); await new Promise((r) => setTimeout(r, 30)); }
+        Audio_.previewBGM(k); let most = 0, from = null; const t0 = performance.now(), kinds = new Set();
+        // 混んだ台では、届いてから解き終わるまでが延びる。鳴り始めるまで(最長20秒)待ち、鳴り始めてから3秒、重ならないかを見る。待つ間も数える
+        while (performance.now() - t0 < (from === null ? 20000 : Math.max(6500, from + 3000))) { if (from === null && window.__mhAudioDebug().playing.some((p) => p.kind === 'preview')) from = performance.now() - t0; most = Math.max(most, window.__songSources()); window.__mhAudioDebug().playing.forEach((p) => kinds.add(p.kind)); await new Promise((r) => setTimeout(r, 30)); }
         const last = window.__mhAudioDebug().playing[0] || {}; Audio_.stopPreview(); let back = null;
         for (const t1 = performance.now(); performance.now() - t1 < 6000 && back === null;) { await new Promise((r) => setTimeout(r, 200)); if ((window.__mhAudioDebug().playing[0] || {}).kind === 'bgm') back = await window.__heard(3000); } // 止めた直後の余韻は数えない
-        return { most, kinds: [...kinds], last: last.kind, back, backTo: Audio_.currentBgmKey(), now: (window.__mhAudioDebug().playing[0] || {}).key };
+        return { most, from: from === null ? null : Math.round(from), kinds: [...kinds], last: last.kind, back, backTo: Audio_.currentBgmKey(), now: (window.__mhAudioDebug().playing[0] || {}).key };
       }, [listen, byTap]);
-      check(`${name}: ${byTap ? '取り直しと同じ指で試聴を押しても' : '取り直しの時間が来ても'}、重ならず試聴が鳴る。止めると場面の曲へ戻る`, missed && got.most === 1 && got.last === 'preview' && got.back !== null && got.backTo === scene && got.now === scene, { missed, ...got });
+      check(`${name}: ${byTap ? '取り直しと同じ指で試聴を押しても' : '取り直しの時間が来ても'}、重ならず試聴が鳴る。止めると場面の曲へ戻る`, missed && got.most === 1 && got.last === 'preview' && got.back !== null && got.backTo === scene && got.now === scene, { missed, ...got }); if (process.env.MH_SAY) console.log('試聴の鳴り始め', JSON.stringify(got));
     }
   };
   const quiet = async (name, page) => {
