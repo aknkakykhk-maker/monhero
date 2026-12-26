@@ -921,7 +921,8 @@ const assistantLifeItemInfo = (kind) => {
 };
 const assistantLifeItemInfos = () => (typeof assistantLifeGiftKinds === 'function' ? assistantLifeGiftKinds() : []).map(g => assistantLifeItemInfo(g.kind)).filter(Boolean);
 // 持ち物・交換所の説明(印が真のときだけ「何が起きるか」中心の文。偽なら今の desc)
-const assistantLifeItemDesc = (item) => {
+// inShop … 交換所の中で出す時(手に入る所は書かない)
+const assistantLifeItemDesc = (item, inShop = false) => {
   if (!item) return '';
   if (!assistantLifeEnabled()) return item.desc || '';
   const k = ASSISTANT_LIFE_ITEM_KINDS.find(x => x.itemId === item.id);
@@ -929,7 +930,7 @@ const assistantLifeItemDesc = (item) => {
   const info = assistantLifeItemInfo(k.kind);
   // 数は贈る窓と同じ数え方(2人に3回・1人に3回は別々。同じ道具はどちらに贈っても1日1回・56-assistant-life-gifts.jsx)
   const solo = typeof assistantLifeSoloOn === 'function' && assistantLifeSoloOn();
-  return `${k.what}。助手2人に贈ると、2人の友情 +${info.peerAmt}・2人それぞれとあなたの仲良し度 +${info.playerAmt}。${solo ? `1人にも贈れます(その助手との仲良し度 +${info.playerAmt})。` : ''}好きな物なら多め・苦手な物なら少なめ。HOME の「🏡 助手ライフ」から贈る。同じ道具は1日1回で、${solo ? '2人に3回・1人に3回まで' : '合わせて3回まで'}(朝4時に戻る)。ビートP交換所で手に入る。`;
+  return `${k.what}。助手2人に贈ると、2人の友情 +${info.peerAmt}・あなたとの仲良し度 +${info.playerAmt}ずつ(好みで増減)。${solo ? `1人にも贈れます(仲良し度 +${info.playerAmt})。` : ''}「🏡 助手ライフ」から贈る。同じ道具は1日1回で、${solo ? '2人に3回・1人に3回まで' : '合わせて3回まで'}(朝4時に戻る)。${inShop ? '' : 'ビートP交換所で手に入る。'}`;
 };
 // 道具を渡すとよさそうな2人の印(もうすぐ友情Lv が上がる/言い合いのあと)
 const assistantLifePairHint = (peerSt, life, a, b) => {
