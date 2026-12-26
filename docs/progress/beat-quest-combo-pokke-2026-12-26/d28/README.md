@@ -18,4 +18,4 @@
 
 ## 絵に使ったもの
 
-背景は `monster-hero/images/story-bg/bq_whisper_cave.webp`。ザンはA束のリグ、敵のゴーレムは既存リグを使用。モノリスは公式立ち絵を割れ目に沿って左右に分けた。
+背景は `monster-hero/images/story-bg/bq_whisper_cave.webp`。ザンはA束のリグ、敵のゴーレムは既存リグを使用。モノリスは山14の `beatQuestMonolKit` で描いた石を割れ目に沿って左右に分けた。

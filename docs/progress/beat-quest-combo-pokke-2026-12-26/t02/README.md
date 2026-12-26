@@ -18,4 +18,4 @@
 
 ## 絵に使ったもの
 
-背景は `monster-hero/images/story-bg/bq4_bg_flue.webp`。ゴーレムは既存リグ、ザンはA束のリグを使用。モノリスは公式立ち絵にゴーレムの拳を映し、敵のデュラハンは公式立ち絵を使用。
+背景は `monster-hero/images/story-bg/bq4_bg_flue.webp`。ゴーレムは既存リグ、ザンはA束のリグを使用。山14の `beatQuestMonolKit` の反射を使い、石面にゴーレムの拳を映した。敵のデュラハンは公式立ち絵を使用。

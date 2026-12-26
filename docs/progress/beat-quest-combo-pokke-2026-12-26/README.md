@@ -69,6 +69,6 @@ Aの動画・実機・完成場面の描画時間は未確認。d48改良動画�
 | d28 | [とけた封印](d28/README.md) | 石の中から飛び出したザンが、封印を割った敵の拳に斬り返す |
 | t02 | [背中は石まかせ](t02/README.md) | ゴーレムの拳とモノリスの石面に映った拳が、ザンを矢のように押し出す |
 
-A束のザン・剣士モッチー、既存のピクシー・ゴーレムと、[山16のエイキ](https://github.com/aknkakykhk-maker/monhero/blob/82fcf0918fa39a516f1f828fd51fc14dc4082381/monster-hero/src/parts/39-beat-quest-combo-rig-eiki.jsx)・[山14のキュービ](https://github.com/aknkakykhk-maker/monhero/blob/7f8cdc9543e1de2a2e57e483d4c489ad6a6dd8bd/monster-hero/src/parts/39-beat-quest-combo-rig-kyubi.jsx)を絵に使用。ライガーは正面で頭をなでる位置が見える公式立ち絵。モノリスは山14の体が届くまで立ち絵を使用する。ほかの枝のコードはこの束に重ねて収録していない。
+A束のザン・剣士モッチー、既存のピクシー・ゴーレムと、[山16のエイキ](https://github.com/aknkakykhk-maker/monhero/blob/82fcf0918fa39a516f1f828fd51fc14dc4082381/monster-hero/src/parts/39-beat-quest-combo-rig-eiki.jsx)・[山14のキュービ](https://github.com/aknkakykhk-maker/monhero/blob/7f8cdc9543e1de2a2e57e483d4c489ad6a6dd8bd/monster-hero/src/parts/39-beat-quest-combo-rig-kyubi.jsx)を絵に使用。ライガーは正面で頭をなでる位置が見える公式立ち絵。d28・t02は[山14のモノリス](https://github.com/aknkakykhk-maker/monhero/blob/d2467df09ae61794946fe2cbb5b6104d081f3a96/monster-hero/src/parts/39-beat-quest-combo-rig-monol.jsx)を受け取り、割れた石と拳の映り込みに使用。ほかの枝のコードはこの束に重ねて収録していない。
 
 [技名・ひとこと・効き目の正本](https://github.com/aknkakykhk-maker/monhero/blob/390b3e455c6f426ab774186443a9742d46e228f7/monster-hero/src/parts/39-beat-quest-combo.jsx)と[初回・習得後の掛け合い](https://github.com/aknkakykhk-maker/monhero/blob/390b3e455c6f426ab774186443a9742d46e228f7/monster-hero/src/parts/39-beat-quest-combo-lines.jsx)を参照。各組に話3行と横1688×780の絵1枚。動画はd48改良版の窓口OK待ち。ゲーム登録・実機確認・描画時間の測定はまだ。
