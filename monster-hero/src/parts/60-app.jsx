@@ -28909,9 +28909,10 @@ const rankingSoulSpentPoints = Number.isFinite(Number(masu.soulSpentPointsSnapsh
       {/* ★設定パネルと同じ理由で body の直下へ出す(2026-09-22)。
              画面の揺れ(transform)の中に置くと、揺れているあいだ position:fixed の基準が
              viewport ではなく揺れる箱になり、safe-area ぶん位置がずれる */}
-      {showQuitConfirm&&<ConfirmSheet danger outside={false} zIndex={95000} title="あきらめますか？" confirmLabel="あきらめる"
+      {/* 画面の箱の外へ出す(箱の中だと、戦いの揺れで窓も動く。battle-menu-shake-check.js) */}
+      {showQuitConfirm&&ReactDOM.createPortal(<ConfirmSheet danger outside={false} zIndex={95000} title="あきらめますか？" confirmLabel="あきらめる"
         message={raidJackRunRef.current?'ここまでに与えたダメージは記録されます。\n挑戦の回数は戻りません。':debugBattle?'このデバッグ戦を終了します。':`現在のスコア ${score.toLocaleString()} pt がランキングに記録されます。`}
-        onConfirm={()=>handleGiveUp({waveDown:quitAfterWave()})} onCancel={()=>setShowQuitConfirm(false)}/>}
+        onConfirm={()=>handleGiveUp({waveDown:quitAfterWave()})} onCancel={()=>setShowQuitConfirm(false)}/>, rotationAwarePortalTarget())}
 
       {raidJackResult&&(()=>{
         const r=raidJackResult;

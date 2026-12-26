@@ -106,8 +106,13 @@ const KEEP = /^mh_(gold|breeder_xp|breeder_points|masu_mons|owned_items|missions
     if (name) {
       await t.shot(name);
       if (button === '[data-run-menu-button]') await clearOf(t, name);
+      else { const cut = await t.page.evaluate(() => { const e = document.querySelector('[data-battle-mode-name]'); return e ? [e.scrollWidth - e.clientWidth, e.scrollHeight - e.clientHeight, e.innerText] : null; }); check(`⑥ ${name}: 上の帯のモード名が切れない`, !!cut && cut[0] <= 0 && cut[1] <= 0, String(cut)); }
     }
     await t.page.locator(button).tap(); await t.page.waitForTimeout(400); if (name) await t.shot(`${name}-メニュー`);
+    if (name) { // ⑤ メニューの4つのボタンは同じ大きさで、字が枠からはみ出さない
+      const plates = await t.page.evaluate(() => [...document.querySelectorAll('[data-battle-menu] button')].map((b) => { const r = b.getBoundingClientRect(), g = document.createRange(); g.selectNodeContents(b); const w = g.getBoundingClientRect(); return { t: b.innerText.trim(), w: Math.round(r.width), h: Math.round(r.height), out: w.left < r.left + 3 || w.right > r.right - 3 || w.height > r.height }; }));
+      check(`⑤ ${name}: メニューの4つのボタンが同じ大きさで、字が枠に収まる`, plates.length === 4 && plates.every((b) => !b.out && Math.abs(b.w - plates[0].w) <= 1 && Math.abs(b.h - plates[0].h) <= 1), plates.map((b) => `${b.t} ${b.w}×${b.h}${b.out ? ' はみ出し' : ''}`).join(' / '));
+    }
     await t.page.locator('[data-battle-quit]').tap(); await t.page.waitForTimeout(500);
     if (name) {
       await t.shot(`${name}-確認`);
