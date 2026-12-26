@@ -23,7 +23,7 @@ const CASEBOOK_CASES = Object.freeze([
 const casebookCasesAt = (nowMs = Date.now()) => CASEBOOK_CASES.filter((c) => nowMs >= Date.parse(c.openAt));
 const casebookCaseNo = (c) => `事件 ${String(c.no).padStart(2, '0')}`;
 
-// 色と形は新しいホーム(大型アップデート)に合わせる: 上の帯は濃い緑 + 金の線、入口と絵は木の額縁、札は緑
+// 置き方と大きさ。色と材料(革・箔・紙の束)は 79-casebook-skin.jsx。ホームの看板(.mh-cb-sign)だけは、ホームの看板と同じ木の額縁
 const CASEBOOK_CSS = `
 .mh-cb{background:#1c2b25 linear-gradient(180deg,#22362e 0,#17241f 70%);color:#fff3d6}
 .mh-cb.mh-screen-shell{padding-bottom:0}
@@ -88,7 +88,7 @@ const CASEBOOK_CSS = `
 .mh-cb-sign small{font-size:11px;font-weight:800;color:#f0dcae;letter-spacing:.06em}.mh-cb-sign b{font-size:16px;font-weight:950;letter-spacing:-.05em}
 `;
 const useCasebookCss = () => {
-  useXmasEventCss();
+  useXmasEventCss(); useCasebookSkin();
   useEffect(() => {
     if (typeof document === 'undefined' || document.getElementById('mh-casebook-css')) return;
     const el = document.createElement('style'); el.id = 'mh-casebook-css'; el.textContent = CASEBOOK_CSS; document.head.appendChild(el);

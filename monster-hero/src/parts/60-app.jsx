@@ -4928,60 +4928,61 @@ function MonsterHeroGame() {
     let sent = 0, failed = 0;
     try {
       // ① バトル(チャレンジ・プロ・極限・種族・モンビー)の記録。難易度ごとに分かれている
-      const keys = await storeList('mh_rank_', false);
+      const jobs = [], keys = await storeList('mh_rank_', false);
       for (const key of (Array.isArray(keys) ? keys : [])) {
-        if (sent + failed >= limit) break;
         const diff = key.slice('mh_rank_'.length);
         if (!diff) continue;
-        const list = await storeGet(key, [], false);
-        const pending = pendingLocalRankingEntries(list);
-        if (pending.length === 0) continue;
-        const done = [];
-        for (const entry of pending) {
-          if (sent + failed >= limit) break;
+        // モンビーの記録は難易度キーが Rhythm-<曲>-<難易度> なので、送り先の関数も分ける
+        const insert = String(diff).startsWith('Rhythm-') ? sbInsertRhythmScore : sbInsertScore;
+        for (const entry of pendingLocalRankingEntries(await storeGet(key, [], false))) {
           const row = rankingRowFromLocalEntry(entry, diff);
           if (!row) continue;
-          try {
-            // モンビーの記録は難易度キーが Rhythm-<曲>-<難易度> なので、送り先の関数も分ける
-            const insert = String(diff).startsWith('Rhythm-') ? sbInsertRhythmScore : sbInsertScore;
+          jobs.push({ id: entry.clearId, status: entry.nationalError?.status,
             // 送り直しは insertResentRankingRow を通す。行には遊んだ時刻(created_at)が
             // 入っているので、DBに「いま」を刻ませない=先週の記録が今週の週間へ混ざらない
-            const res = await insertResentRankingRow(insert, row);
-            if (res?.saved === true) { done.push(entry.clearId); sent++; } else { failed++; }
-          } catch (e) {
-            failed++;
-            console.error('[ranking] resend failed:', e && e.message ? e.message : e);
-          }
+            send: () => insertResentRankingRow(insert, row),
+            // 送れたぶんにだけ印を付けて書き戻す。行は消さないし、ほかの項目も触らない
+            // 送っている間に同じ難易度の記録が足されていることがあるので、いまの一覧を読み直して印だけを付ける
+            settle: async () => storeSet(key, markLocalRankingEntriesSent(await storeGet(key, [], false), [entry.clearId]), false) });
         }
-        // 送れたぶんにだけ印を付けて書き戻す。行は消さないし、ほかの項目も触らない
-        // 送っている間に同じ難易度の記録が足されていることがあるので、いまの一覧を読み直して印だけを付ける
-        if (done.length > 0) await storeSet(key, markLocalRankingEntriesSent(await storeGet(key, [], false), done), false);
       }
       // ② モンビーの未送信キュー。こちらは送る行そのものを貯めてある
       const rhythmPending = await storeGet(RHYTHM_RANKING_PENDING_KEY, [], false);
-      if (Array.isArray(rhythmPending) && rhythmPending.length > 0) {
-        const sentIds = new Set();
-        for (const row of rhythmPending) {
-          if (sent + failed >= limit || !row || !row.clear_id) continue;
-          try {
-            const { at, error, created_at: storedCreatedAt, ...columns } = row;
-            // 退避したときの時刻(at)をそのまま created_at として送る。
-            // 付けずに送ると、送り直した瞬間が記録の時刻になってしまう
-            const createdAt = storedCreatedAt || rankingCreatedAtFromLocal(at);
-            const payload = { ...columns, ...(columns.difficulty ? { difficulty: rhythmRankingKeyToV1(columns.difficulty) } : {}), ...(createdAt ? { created_at: createdAt } : {}) };
-            const res = await insertResentRankingRow(sbInsertRhythmScore, payload);
-            if (res?.saved === true) { sentIds.add(row.clear_id); sent++; } else failed++;
-          } catch (e) {
-            failed++;
-            console.error('[rhythm-ranking] resend failed:', e && e.message ? e.message : e);
-          }
-        }
-        if (sentIds.size > 0) {
+      for (const row of (Array.isArray(rhythmPending) ? rhythmPending : [])) {
+        if (!row || !row.clear_id) continue;
+        const { at, error, created_at: storedCreatedAt, ...columns } = row;
+        // 退避したときの時刻(at)をそのまま created_at として送る。
+        // 付けずに送ると、送り直した瞬間が記録の時刻になってしまう
+        const createdAt = storedCreatedAt || rankingCreatedAtFromLocal(at);
+        const payload = { ...columns, ...(columns.difficulty ? { difficulty: rhythmRankingKeyToV1(columns.difficulty) } : {}), ...(createdAt ? { created_at: createdAt } : {}) };
+        jobs.push({ id: row.clear_id, status: error?.status, send: () => insertResentRankingRow(sbInsertRhythmScore, payload),
           // 送っている間に、送れなかった次の曲がこの控えへ足されていることがある。いまの控えを読み直し、送れた分だけを外す
-          const latest = await storeGet(RHYTHM_RANKING_PENDING_KEY, [], false);
-          await storeSet(RHYTHM_RANKING_PENDING_KEY, (Array.isArray(latest) ? latest : []).filter(row => !(row && sentIds.has(row.clear_id))), false);
-        }
+          settle: async () => {
+            const latest = await storeGet(RHYTHM_RANKING_PENDING_KEY, [], false);
+            await storeSet(RHYTHM_RANKING_PENDING_KEY, (Array.isArray(latest) ? latest : []).filter(item => !(item && item.clear_id === row.clear_id)), false);
+          } });
       }
+      // ③ 送る。サーバーに断られた事のある記録は、ほかを送り終えてから(RANKING_REFUSED_KEY の説明)
+      const saved = await storeGet(RANKING_REFUSED_KEY, null, false), marks = normalizeRankingRefused(saved);
+      for (const job of orderRankingResendJobs(jobs, marks)) {
+        if (sent + failed >= limit) break;
+        let refused = false;
+        try {
+          const res = await job.send();
+          if (res?.saved === true) { await job.settle(); delete marks[job.id]; sent++; continue; }
+          refused = res?.keptPending === true;
+        } catch (e) {
+          refused = e?.status === 400;
+          console.error('[ranking] resend failed:', e && e.message ? e.message : e);
+        }
+        failed++;
+        if (refused) marks[job.id] = Date.now();
+        if (job.refused) break; // 前に断られた記録がまた通らない。残りは次の回に、古い順で試す
+      }
+      // もう送り直しの相手でなくなった記録の印は外す
+      const alive = new Set(jobs.map(job => job.id));
+      const next = Object.fromEntries(Object.entries(marks).filter(([id]) => alive.has(id)));
+      if (JSON.stringify(next) !== JSON.stringify(saved || {})) await storeSet(RANKING_REFUSED_KEY, next, false);
       if (sent > 0) console.info('[ranking] resent pending scores', { sent, failed });
     } catch (e) {
       console.error('[ranking] resend sweep failed:', e && e.message ? e.message : e);
@@ -12502,14 +12503,22 @@ function MonsterHeroGame() {
     if (next.difficulty) await updateExpedition(state => (state.prefs.difficulty === next.difficulty ? state : { ...state, prefs: { ...state.prefs, difficulty: next.difficulty } }));
     return true;
   };
-  // 受け取った後の自動限界突破で使う数の見込み。受け取った後の残高と絆で、本物と同じ関数を通す(何も書かない)。使わない時は null
-  const expeditionBreakForecast = ({ difficulty: id, loops, policy, gains }) => {
-    const got = expeditionRewards(id, loops, policy), items = ownedItemsRef.current, level = levelInfo(breederXpRef.current).level, ids = [];
-    const masus = (masuMonsRef.current || masuMons).map(m => { const gain = gains[String(m.id)] || 0; if (!(gain > 0)) return m; ids.push(String(m.id)); return applyBondXpGain(m, gain, level).masu; });
-    if (!ids.length) return null;
-    const gold = goldRef.current + got.gold, psyche = ownedItemCount(items, BREAKTHROUGH_ITEM_ID) + got.psyche;
-    return expeditionBreakSpent(buildAutoRepeatBreakthroughs({ masuIds: ids, masuMons: masus, gold, ownedItems: { ...items, [BREAKTHROUGH_ITEM_ID]: psyche }, breederXp: breederXpRef.current + got.xp,
-      reserveGold: autoSettings?.breakthroughReserve?.gold || 0, reservePsyche: autoSettings?.breakthroughReserve?.psyche || 0 }), gold, psyche);
+  // 絆の配り方と、いっしょにする自動限界突破(45-expedition-core.jsx の expeditionBondPlan)。受け取る前の画面も claimExpedition も、これを通す(何も書かない)
+  const expeditionBondOf = ({ difficulty: id, loops, policy, free = false, alloc = {} }) => {
+    const got = expeditionRewards(id, loops, policy), awards = got.bond > 0 ? expeditionBondAwards(got.bond) : [];
+    return expeditionBondPlan({ awards, free, alloc, masuMons: masuMonsRef.current || masuMons, cap: levelInfo(breederXpRef.current).level, breederXp: breederXpRef.current + got.xp,
+      gold: goldRef.current + got.gold, psyche: ownedItemCount(ownedItemsRef.current, BREAKTHROUGH_ITEM_ID) + got.psyche,
+      reserveGold: autoSettings?.breakthroughReserve?.gold || 0, reservePsyche: autoSettings?.breakthroughReserve?.psyche || 0 });
+  };
+  // 画面は描くたびに聞くので、同じ中身なら前の答えを返す(「受け取る」と「全部受け取る」の2つぶん)
+  const expeditionBondMemoRef = useRef([]);
+  const expeditionBondForecast = (o) => {
+    const key = [o.difficulty, o.loops, o.policy, !!o.free, JSON.stringify(o.free ? o.alloc : null), masuMonsRef.current || masuMons, goldRef.current, ownedItemsRef.current, breederXpRef.current, autoSettings, expeditionTeamSaved, monsterRosterIds];
+    const hit = expeditionBondMemoRef.current.find(m => m.key.every((v, i) => v === key[i]));
+    if (hit) return hit.plan;
+    const plan = expeditionBondOf(o);
+    expeditionBondMemoRef.current = [{ key, plan }, ...expeditionBondMemoRef.current].slice(0, 2);
+    return plan;
   };
   const claimExpedition = async ({ difficulty: id, loops, policy, free = false, alloc = {} }) => {
     if (!expeditionOn() || expeditionClaimingRef.current || isStorageWriteBlocked()) return { ok: false, reason: 'busy' };
@@ -12525,19 +12534,12 @@ function MonsterHeroGame() {
         if (!spent) return { ok: false, reason: 'short' };
         const count = Math.floor(Number(loops)), mode = normalizeQuickRewardPolicy(policy), got = expeditionRewards(id, count, mode), masus = masuMonsRef.current || masuMons;
         const lvBefore = levelInfo(breederXpRef.current), nextXp = breederXpRef.current + got.xp, lvAfter = levelInfo(nextXp), levels = Math.max(0, lvAfter.level - lvBefore.level);
-        const awards = got.bond > 0 ? expeditionBondAwards(got.bond) : [], total = awards.reduce((sum, a) => sum + a.gain, 0);
-        const plan = free ? expeditionFreeBond(total, alloc, masus, lvBefore.level, awards) : expeditionAutoBond(awards, masus, lvBefore.level);
+        const awards = got.bond > 0 ? expeditionBondAwards(got.bond) : [], plan = expeditionBondOf({ difficulty: id, loops: count, policy: mode, free, alloc });
         if (free && got.bond > 0 && plan.rest !== 0) return { ok: false, reason: 'rest' };
-        const bonds = [];
-        const nextMasus = masus.map(m => {
-          const gain = plan.gains[String(m.id)] || 0;
-          if (!(gain > 0)) return m;
-          const r = applyBondXpGain(m, gain, lvBefore.level);
-          bonds.push({ id: String(m.id), gain, before: r.before.level, after: r.after.level });
-          return r.masu;
-        });
-        const nextGold = goldRef.current + got.gold, nextPoints = breederPointsRef.current + levels, items = ownedItemsRef.current, nextItems = { ...items };
-        if (got.psyche > 0) nextItems[BREAKTHROUGH_ITEM_ID] = ownedItemCount(items, BREAKTHROUGH_ITEM_ID) + got.psyche;
+        const { bonds, broke, masus: nextMasus } = plan;
+        // 自動限界突破で使う分も、ここで引く。絆・ダイヤ・虹のプシュケーは、下の1つの取引でいっしょに書く(r1226-083)
+        const nextGold = goldRef.current + got.gold - (broke?.gold || 0), nextPoints = breederPointsRef.current + levels, items = ownedItemsRef.current, nextItems = { ...items };
+        if (got.psyche > 0 || broke) nextItems[BREAKTHROUGH_ITEM_ID] = ownedItemCount(items, BREAKTHROUGH_ITEM_ID) + got.psyche - (broke?.psyche || 0);
         if (got.shard > 0) nextItems[HERO_PROOF_SHARD_ITEM_ID] = ownedItemCount(items, HERO_PROOF_SHARD_ITEM_ID) + got.shard;
         const clears = clearsBefore + count;
         // 空きがあるのに0%のまま受け取った編成のモンスターは、決めた事として覚える(次から知らせない)。上限で入らなかった物は入れない
@@ -12554,12 +12556,11 @@ function MonsterHeroGame() {
         if (got.xp > 0) setBreederXp(nextXp);
         if (levels > 0) setBreederPoints(nextPoints);
         if (bonds.length) { masuMonsRef.current = nextMasus; setMasuMons(nextMasus); }
-        return { ok: true, id, loops: count, policy: mode, got: { ...got, bond: bonds.reduce((sum, b) => sum + b.gain, 0) }, bonds, breeder: [lvBefore.level, lvAfter.level], trip: before.since, total: spent.total };
+        return { ok: true, id, loops: count, policy: mode, got: { ...got, bond: bonds.reduce((sum, b) => sum + b.gain, 0) }, bonds, broke, breeder: [lvBefore.level, lvAfter.level], trip: before.since, total: spent.total };
       });
       if (!out.ok) return out;
-      // ミッション・仲良し度・自動の限界突破は、いつもの周回と同じ入口へ。仲良し度は1日の上限で止まるので、上限に届く回数だけ呼ぶ
+      // ミッション・仲良し度は、いつもの周回と同じ入口へ。仲良し度は1日の上限で止まるので、上限に届く回数だけ呼ぶ
       try { out.mission = await saveMissionExpedition(out.loops); for (let i = 0; i < Math.min(out.loops, 10); i++) addAssistantBond('quickClear'); } catch (_) {}
-      try { const gold = goldRef.current, psyche = ownedItemCount(ownedItemsRef.current, BREAKTHROUGH_ITEM_ID); out.broke = expeditionBreakSpent(await executeAutoRepeatBreakthroughs(out.bonds.map(b => b.id)), gold, psyche); } catch (_) {}
       return out;
     } finally { expeditionClaimingRef.current = false; }
   };
@@ -12660,7 +12661,7 @@ function MonsterHeroGame() {
     },
     claim: claimExpedition,
     awards: expeditionBondAwards,
-    forecast: expeditionBreakForecast,
+    forecast: expeditionBondForecast,
     trial: startExpeditionTrial,
     trialDifficulty: () => expeditionTrialDoneRef.current,
     begin: () => updateExpedition(state => (state.started ? state : { ...state, started: true })),
@@ -13504,13 +13505,13 @@ function MonsterHeroGame() {
         <div className={`mb-2 text-[10px] font-black ${r.saved?'text-emerald-200':'text-amber-200'}`}>{r.failed?'保存に失敗しました':r.saved?'種族チャレンジ クリア':'種族チャレンジ クリア（保存なし確認）'}</div>
         <div className="grid grid-cols-2 gap-1 text-[10px] text-slate-200">
           <span>種族 / 難易度</span><b className="text-right">{speciesName}／{labelOf(r.difficultyId)}</b>
-          <span>今回のスコア</span><b className="text-right break-all min-w-0">{r.score.toLocaleString()}</b>
+          <span>今回のスコア</span><b className="text-right min-w-0"><ScoreFit value={r.score}/></b>
           <span>クリアターン</span><b className="text-right">{r.clearTurns!==null?`${r.clearTurns}T`:'—'}</b>
           <span>初回報酬</span><b className="text-right">{r.rewardGranted?`超越の実（${speciesName}）×${r.rewardAmount}`:'なし（取得済み）'}</b>
           <span>次の解放</span><b className="text-right">{nextLabel||'これ以上なし'}</b>
         </div>
         {r.saved
-          ? <div className="mt-2 border-t border-white/10 pt-2 text-[9px] text-emerald-200">自己ベスト {record.bestScore.toLocaleString()}pt ／ 最短 {record.bestTurns!==null?`${record.bestTurns}T`:'—'} ／ クリア {record.clears}回</div>
+          ? <div className="mt-2 border-t border-white/10 pt-2 text-[9px] text-emerald-200">自己ベスト {scoreText(record.bestScore, 110, 9)}pt ／ 最短 {record.bestTurns!==null?`${record.bestTurns}T`:'—'} ／ クリア {record.clears}回</div>
           : <div className="mt-2 border-t border-white/10 pt-2 text-[9px] text-amber-200">この確認では保存していません。実際に保存して確かめるときは、デバッグ設定の「実進行保存で実戦確認」から始めてください。</div>}
       </div>
     );
@@ -22097,7 +22098,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
     const finiteNumber = value => value==null || value==='' ? null : (Number.isFinite(Number(value)) ? Number(value) : null);
     const scoreValue = finiteNumber(entry?.score);
     const breederLevelValue = finiteNumber(entry?.level);
-    const scoreLabel = Number.isFinite(scoreValue) ? `${scoreValue.toLocaleString()} pt` : 'スコアの記録なし';
+    const scoreLabel = Number.isFinite(scoreValue) ? `${scoreText(scoreValue, scoreRowRoom())} pt` : 'スコアの記録なし'; // 全部の桁は「パーティー詳細」で見られる
     const breederLevelLabel = Number.isFinite(breederLevelValue) && breederLevelValue>0 ? `ブリーダーLv.${breederLevelValue}` : 'ブリーダーLvの記録なし';
     const speciesLabel = showSpecies ? speciesRankingLabel(entry?.difficulty) : null;
     // クリアした記録は「何ターンで終えたか」、途中で終わった記録は「どのWAVEまで行ったか」。
@@ -22303,7 +22304,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
         </span>
         {empty
           ? <small className="shrink-0 text-right text-[9px] font-black text-slate-500">記録なし</small>
-          : <b className="min-w-0 max-w-[60%] break-all text-right text-[13px] font-black text-cyan-200">{score.toLocaleString()}<small className="ml-0.5 text-[8px] text-slate-400">pt</small></b>}
+          : <b className="shrink-0 whitespace-nowrap text-right text-[13px] font-black text-cyan-200">{scoreText(score, scoreRowRoom(), 13)}<small className="ml-0.5 text-[8px] text-slate-400">pt</small></b>}
       </div>
     );
     // 「自己ベスト」タブの中身。自分の種族別ベストをその難易度で並べて比べる(通信しない)
@@ -23367,7 +23368,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
                         {modeSoon?(
                         <div className="mhbt-score mhbt-score-hero"><b aria-hidden="true">🔒</b><small>遊べるようになったらお知らせします</small></div>
                         ):(
-                        <div className="mhbt-score mhbt-score-hero"><b>{isSpecies?(speciesLocked?'🔒 未解放':`${speciesChallengeTotalClearedCount(speciesChallengeProgressOf(m.id))} 組`):isExtreme?(extremeLocked?'🔒 未解放':`${modeBestScore.toLocaleString()} pt`):ranked?`${modeBestScore.toLocaleString()} pt`:`WAVE ${rec.wave}`}</b><small>{isSpecies?(speciesLocked?'解放条件':'クリアした種族×難易度'):isExtreme?(extremeLocked?'解放条件':'最高スコア'):ranked?'最高スコア':`${DIFFICULTY_SETTINGS[safeDifficulty]?.label||safeDifficulty}の記録`} ・ {isSpecies?(speciesLocked?SPECIES_CHALLENGE_UNLOCK_TEXT:modeHasRanking(m.id)?`全${speciesChallengeLineages().length*SPECIES_CHALLENGE_DIFFICULTY_IDS.length}組中`:'🧪 DEBUG・一般公開前'):isExtreme?(extremeLocked?EXTREME_UNLOCK_TEXT:`クリア ${rec.clears}回`):ranked?`最高到達 WAVE ${rec.wave}`:`クリア ${rec.clears}回`}</small></div>)}
+                        <div className="mhbt-score mhbt-score-hero"><b>{isSpecies?(speciesLocked?'🔒 未解放':`${speciesChallengeTotalClearedCount(speciesChallengeProgressOf(m.id))} 組`):isExtreme?(extremeLocked?'🔒 未解放':<ScoreFit hug value={modeBestScore} unit=" pt" min={15}/>):ranked?<ScoreFit hug value={modeBestScore} unit=" pt" min={15}/>:`WAVE ${rec.wave}`}</b><small>{isSpecies?(speciesLocked?'解放条件':'クリアした種族×難易度'):isExtreme?(extremeLocked?'解放条件':'最高スコア'):ranked?'最高スコア':`${DIFFICULTY_SETTINGS[safeDifficulty]?.label||safeDifficulty}の記録`} ・ {isSpecies?(speciesLocked?SPECIES_CHALLENGE_UNLOCK_TEXT:modeHasRanking(m.id)?`全${speciesChallengeLineages().length*SPECIES_CHALLENGE_DIFFICULTY_IDS.length}組中`:'🧪 DEBUG・一般公開前'):isExtreme?(extremeLocked?EXTREME_UNLOCK_TEXT:`クリア ${rec.clears}回`):ranked?`最高到達 WAVE ${rec.wave}`:`クリア ${rec.clears}回`}</small></div>)}
                         {/* カードへ出す3行。どのモードも【売り】→【報酬】→【記録】の順でそろえてある。細かい説明は「？」で全部読める */}
                         <ul className="mhbt-feats mt-auto [@media(orientation:landscape)_and_(max-height:520px)]:mt-4 [@media(orientation:landscape)_and_(max-height:520px)]:col-start-2 [@media(orientation:landscape)_and_(max-height:520px)]:row-start-1 [@media(orientation:landscape)_and_(max-height:520px)]:row-span-3 [@media(orientation:landscape)_and_(max-height:520px)]:self-start">{m.highlights.map(([,text])=>(
                           <li key={text}><span className="truncate">{text}</span></li>
@@ -23453,7 +23454,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
                         <h3 className="mhbt-name truncate text-[22px]">{setting.label}</h3>
                         <div className="mt-1 h-[42px] shrink-0 rounded-xl bg-black/40 px-2.5 py-1 shadow-[inset_0_0_0_1px_rgba(255,255,255,.12)]">
                           <small className="block text-[8px] text-white/70 font-black">{setting.available?`${setting.label}の記録`:'難易度情報'}</small>
-                          <b className="block text-right text-base italic leading-tight text-white">{setting.available&&unlocked?`${(extremeBestScores[setting.id]||0).toLocaleString()} pt`:'？？？'}</b>
+                          <b className="block text-right text-base italic leading-tight text-white">{setting.available&&unlocked?<ScoreFit value={extremeBestScores[setting.id]||0} unit=" pt" min={12}/>:'？？？'}</b>
                           <span className="block text-right text-[9px] text-amber-300">{setting.available&&unlocked?`クリア ${extremeClearCounts[setting.id]||0}回`:setting.id==='NIGHTMARE'?'EXTREMEクリアで解放':setting.id==='CHAOS'?'NIGHTMAREクリアで解放':setting.id==='ULTIMATE'&&!ultimateUnlocked?'CHAOSクリアで解放':setting.id==='INFINITY'&&!infinityUnlocked?'ULTIMATEクリアで解放':setting.id==='GOD'&&!godUnlocked?'INFINITYクリアで解放':setting.id==='RAGNAROK'&&!ragnarokUnlocked?'GODクリアで解放':setting.id==='HELHEIM'&&!helheimUnlocked?'RAGNAROKクリアで解放':setting.id==='ETERNAL'&&!eternalUnlocked?'HELHEIMクリアで解放':setting.id==='INFERNO'&&!infernoUnlocked?'ETERNALクリアで解放':setting.id==='EREBUS'&&!erebusUnlocked?'INFERNOクリアで解放':setting.id==='ACHERON'&&!acheronUnlocked?`${EREBUS_SETTING.label}クリアで解放`:setting.id==='COCYTUS'&&!cocytusUnlocked?`${ACHERON_SETTING.label}クリアで解放`:'選択できません'}</span>
                         </div>
                         {previewable?<>
@@ -23622,7 +23623,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
                           
                           {/* タクティクスで記録が無い難易度は、大きな「0 pt」ではなく小さな「未挑戦」(r1119-155 案A。難易度名より目立っていた) */}
                           {tacticsDiff&&!species&&!(Number(rec.score)>0)&&!(Number(rec.wave)>0)?<span data-tactics-untried className="inline-block rounded-full border px-2.5 py-0.5 text-[12px] font-black not-italic" style={{borderColor:'currentColor',opacity:.8}}>未挑戦</span>:
-                          <b>{species?`${speciesRecord(key).bestScore.toLocaleString()} pt`:ranked?`${rec.score.toLocaleString()} pt`:`WAVE ${rec.wave}`}</b>}
+                          <b>{species?<ScoreFit hug value={speciesRecord(key).bestScore} unit=" pt" min={15}/>:ranked?<ScoreFit hug value={rec.score} unit=" pt" min={15}/>:`WAVE ${rec.wave}`}</b>}
                           <small>{species?'この種族での自己ベスト':ranked?'自己ベストスコア':'最高到達WAVE'} ・ {species?`クリア ${speciesRecord(key).clears}回${speciesRecord(key).bestTurns!==null?` ／ 最短 ${speciesRecord(key).bestTurns}T`:''}`:ranked?`最高到達 WAVE ${rec.wave}`:`クリア ${rec.clears}回`}</small>
                         </div>
                         <div className="mhbt-cells" style={{gridTemplateColumns:`repeat(${rateCells(setting).length},minmax(0,1fr))`}}>{rateCells(setting).map(([label,value,boosted])=><div key={label}>{label}<b className={boosted?'underline decoration-2':''}>{value}</b></div>)}</div>
@@ -24237,6 +24238,8 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
           if(rhythmPlay.from==='preview')return;
           // 曲鑑賞(r1119-112)も、何も残さない(スコア・自己ベスト・ランキング・ビートP・周回・ミッション・日課)
           if(rhythmPlay.from==='listen')return;
+          // ダンジョン: 階の結果は、ほかの記録や周回のごほうびを待たずに先に保存する(2026-12-26)。下のダンジョンの所で、終わるのを待つ
+          const dungeonFloorDone=rhythmPlay.from==='dungeon'&&typeof rhythmDungeonFinishFloor==='function'?rhythmDungeonFinishFloor(result):null;
           // ビートクエスト(2026-12-11 段1): ダンジョンと同じく、ビートランク・ミッション・クリア回数だけ入れ、戦いの結果を覚える。
           // 自己ベスト・全国ランキング・実績には入れない(CLAUDE.md ⑦)
           if(rhythmPlay.from==='quest'){
@@ -24347,7 +24350,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
                 setRhythmBestRecords(records);void recordRhythmAchievements(records,{initialRecords:rhythmBestRecords});}
               catch(e){console.error('[rhythm-dungeon] bare best save failed:',e&&e.message?e.message:e);}
             }
-            if(typeof rhythmDungeonFinishFloor==='function')await rhythmDungeonFinishFloor(result);
+            await dungeonFloorDone;
             return;
           }
           if(result?.assist===true)return;
@@ -24375,7 +24378,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
             if(RHYTHM_HELL_STORY_TRIGGER==='after-result')rhythmHellStoryAfterResultRef.current=true;
             else if(RHYTHM_HELL_STORY_TRIGGER==='home'||RHYTHM_HELL_STORY_TRIGGER==='release')setRhythmEventStoryPending(prev=>prev||RHYTHM_HELL_STORY_ID);
           }
-          void recordRhythmAchievements(records,{initialRecords:rhythmBestRecords});if(rhythmPlay.from==='demo'||rhythmPlay.from==='multi'||rhythmPlay.from==='raid')submitRhythmRankingScore(rhythmPlay.song,rhythmPlay.difficulty,result);}} onExit={(info)=>{if(rhythmPlay.from==='raid'){void exitRaidJackRhythmPlay(info?.noSong===true);return;}if(rhythmPlay.from==='quest'){if(rhythmPlay.dungeon?.quest?.rush)BEAT_QUEST_OPEN_AT.v='map';setRhythmPlay(null);setGameState('RHYTHM_QUEST');return;}if(rhythmPlay.from==='dungeon'){/* 結果まで行かずにやめたら、その階は数えずに帰還(終えた後なら何もしない) */if(typeof rhythmDungeonAbandonFloor==='function')void rhythmDungeonAbandonFloor();setRhythmPlay(null);setGameState(rhythmPlay.dungeonBack==='RHYTHM_ENDLESS'?'RHYTHM_ENDLESS':'RHYTHM_DUNGEON');return;}if(rhythmPlay.from==='multi'&&!RHYTHM_MULTI.hasReported(rhythmPlay.multiStartId))RHYTHM_MULTI.reportResult(rhythmPlay.multiStartId,null,true,{diffId:rhythmPlay.difficulty.id});if(rhythmPlay.from==='lineAdjust'){rhythmLineAdjustRestore(rhythmLineAdjust?.orig);setRhythmLineAdjust(null);}if(rhythmPlay.from==='preview')setRhythmPreview(null);const back=rhythmPlay.from==='multi'?'RHYTHM_MULTI':rhythmPlay.from==='calibration'||rhythmPlay.from==='lineAdjust'||rhythmPlay.from==='preview'?'RHYTHM_OPTIONS':rhythmPlay.backTo==='RHYTHM_DEBUG_SELECT'?'RHYTHM_DEBUG_SELECT':rhythmPlay.backTo==='RHYTHM_NOTE_DEX'?'RHYTHM_NOTE_DEX':rhythmPlay.from==='debug'||rhythmPlay.from==='proto'?'RHYTHM_DEBUG':'RHYTHM_DEMO_HOME';setRhythmPlay(null);setGameState(back);if(rhythmHellStoryAfterResultRef.current){rhythmHellStoryAfterResultRef.current=false;setEventReplay({id:RHYTHM_HELL_STORY_ID,step:0,live:true});}}} debugPlay={rhythmPlay.from==='debug'||rhythmPlay.from==='proto'} tutorial={rhythmPlay.from==='tutorial'||rhythmPlay.from==='notedex'} calibrating={rhythmPlay.from==='calibration'} lineAdjust={rhythmPlay.from==='lineAdjust'?rhythmLineAdjustProps:rhythmPlay.from==='preview'?rhythmPreviewProps:rhythmPlay.from==='listen'?rhythmListenProps:null} onApplyCalibration={async measured=>{
+          void recordRhythmAchievements(records,{initialRecords:rhythmBestRecords});if(rhythmPlay.from==='demo'||rhythmPlay.from==='multi'||rhythmPlay.from==='raid')submitRhythmRankingScore(rhythmPlay.song,rhythmPlay.difficulty,result);}} onExit={(info)=>{if(rhythmPlay.from==='raid'){void exitRaidJackRhythmPlay(info?.noSong===true);return;}if(rhythmPlay.from==='quest'){if(rhythmPlay.dungeon?.quest?.rush)BEAT_QUEST_OPEN_AT.v='map';setRhythmPlay(null);setGameState('RHYTHM_QUEST');return;}if(rhythmPlay.from==='dungeon'){/* 結果まで行かずにやめたら、その階は数えずに帰還(終えた後なら何もしない)。曲を読めず一度も始まらなかった時は帰還にせず、同じ曲を選んだ画面へ戻す */if(info?.noSong!==true&&typeof rhythmDungeonAbandonFloor==='function')void rhythmDungeonAbandonFloor();setRhythmPlay(null);setGameState(rhythmPlay.dungeonBack==='RHYTHM_ENDLESS'?'RHYTHM_ENDLESS':'RHYTHM_DUNGEON');return;}if(rhythmPlay.from==='multi'&&!RHYTHM_MULTI.hasReported(rhythmPlay.multiStartId))RHYTHM_MULTI.reportResult(rhythmPlay.multiStartId,null,true,{diffId:rhythmPlay.difficulty.id});if(rhythmPlay.from==='lineAdjust'){rhythmLineAdjustRestore(rhythmLineAdjust?.orig);setRhythmLineAdjust(null);}if(rhythmPlay.from==='preview')setRhythmPreview(null);const back=rhythmPlay.from==='multi'?'RHYTHM_MULTI':rhythmPlay.from==='calibration'||rhythmPlay.from==='lineAdjust'||rhythmPlay.from==='preview'?'RHYTHM_OPTIONS':rhythmPlay.backTo==='RHYTHM_DEBUG_SELECT'?'RHYTHM_DEBUG_SELECT':rhythmPlay.backTo==='RHYTHM_NOTE_DEX'?'RHYTHM_NOTE_DEX':rhythmPlay.from==='debug'||rhythmPlay.from==='proto'?'RHYTHM_DEBUG':'RHYTHM_DEMO_HOME';setRhythmPlay(null);setGameState(back);if(rhythmHellStoryAfterResultRef.current){rhythmHellStoryAfterResultRef.current=false;setEventReplay({id:RHYTHM_HELL_STORY_ID,step:0,live:true});}}} debugPlay={rhythmPlay.from==='debug'||rhythmPlay.from==='proto'} tutorial={rhythmPlay.from==='tutorial'||rhythmPlay.from==='notedex'} calibrating={rhythmPlay.from==='calibration'} lineAdjust={rhythmPlay.from==='lineAdjust'?rhythmLineAdjustProps:rhythmPlay.from==='preview'?rhythmPreviewProps:rhythmPlay.from==='listen'?rhythmListenProps:null} onApplyCalibration={async measured=>{
           // 測った値をその場で設定へ入れて保存し、オプションへ戻す。
           // 判定窓・スコア・ランキングには触れない(入れるのは judgmentTimingOffsetMs だけ)
           const offsetMs=Number(measured&&measured.offsetMs);
@@ -25095,7 +25098,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
                 <button data-species-real-run-start onClick={()=>{if(!window.confirm('実際の種族チャレンジ進行・所持品を変更します。よろしいですか？'))return;openSpeciesChallengeSelection({saveProgress:true,fromDebug:true});}} className="min-h-[46px] w-full rounded-xl bg-red-700 text-[10px] font-black text-white">実進行を保存する実戦を始める</button>
               </article>
               <article data-transcend-fruit-debug className="space-y-2 rounded-2xl border border-fuchsia-400/50 bg-fuchsia-950/20 p-3"><h3 className="text-[11px] font-black text-fuchsia-200">超越の実 → 超越ポイント確認</h3>{selectedMasu?<><label className="block text-[9px] font-black">所持マスモン<select aria-label="所持マスモン" value={selectedMasu.id} onChange={e=>{setTranscendFruitDebugMasuId(e.target.value);setTranscendFruitDebugItemId('');setTranscendFruitDebugResult(null);}} className="mt-1 block min-h-[44px] w-full rounded-xl bg-slate-900 px-3">{masuMons.map(m=><option key={m.id} value={m.id}>{m.name}／{ALL_PLAYER_MONSTERS[m.baseId]?.name||m.baseId}</option>)}</select></label><div className="grid grid-cols-2 gap-2 text-center text-[9px]"><span className="rounded-lg bg-slate-900 p-2">対応種族の実<br/><b>{transcendFruitOwnedCount(ownedItems,speciesFruitId)}</b></span><span className="rounded-lg bg-slate-900 p-2">虹の実<br/><b>{transcendFruitOwnedCount(ownedItems,RAINBOW_TRANSCEND_FRUIT_ITEM_ID)}</b></span></div><div className="grid grid-cols-2 gap-2"><button aria-pressed={selectedFruitId===speciesFruitId} onClick={()=>setTranscendFruitDebugItemId(speciesFruitId)} className={`min-h-[44px] rounded-xl text-[9px] font-black ${selectedFruitId===speciesFruitId?'bg-fuchsia-700 ring-2 ring-white':'bg-slate-800'}`}>対応種族の実を選択</button><button aria-pressed={selectedFruitId===RAINBOW_TRANSCEND_FRUIT_ITEM_ID} onClick={()=>setTranscendFruitDebugItemId(RAINBOW_TRANSCEND_FRUIT_ITEM_ID)} className={`min-h-[44px] rounded-xl text-[9px] font-black ${selectedFruitId===RAINBOW_TRANSCEND_FRUIT_ITEM_ID?'bg-fuchsia-700 ring-2 ring-white':'bg-slate-800'}`}>虹の実を選択</button></div><div>{!selectedFruitId&&<p className="text-center text-[8px] font-black text-amber-300">使う実を選んでください。</p>}</div><div className="grid grid-cols-3 gap-2"><button disabled={!selectedFruitId} onClick={()=>useFruit(1)} className="min-h-[44px] rounded-xl bg-emerald-700 font-black disabled:opacity-30">1</button><button disabled={!selectedFruitId} onClick={()=>useFruit(10)} className="min-h-[44px] rounded-xl bg-emerald-700 font-black disabled:opacity-30">10</button><button disabled={!selectedFruitId} onClick={()=>useFruit(transcendFruitOwnedCount(ownedItems,selectedFruitId))} className="min-h-[44px] rounded-xl bg-emerald-700 font-black disabled:opacity-30">MAX</button></div><div className="rounded-xl bg-black/30 p-2 text-center text-[10px]">超越P：{transcendFruitDebugResult?`${transcendFruitDebugResult.before} → ${transcendFruitDebugResult.after}${transcendFruitDebugResult.ok?'':'（失敗・変更なし）'}`:`${Math.max(0,Math.floor(Number(selectedMasu.transcendPoints)||0))} → ―`}</div><div className="grid grid-cols-2 gap-2"><button onClick={()=>grantFruit(speciesFruitId)} className="min-h-[40px] rounded-xl border border-fuchsia-500 text-[8px] font-black">対応種族の実 +10</button><button onClick={()=>grantFruit(RAINBOW_TRANSCEND_FRUIT_ITEM_ID)} className="min-h-[40px] rounded-xl border border-fuchsia-500 text-[8px] font-black">虹の実 +10</button></div></>:<p className="text-[9px] text-slate-400">所持マスモンがいません。</p>}</article>
-              {SPECIES_CHALLENGE_DIFFICULTY_IDS.map(id=>{const unlocked=isSpeciesChallengeDifficultyUnlocked(id,clearedIds,undefined,cocytusKeptOpenIdsFor(cocytusOpenKept,speciesId)),cleared=isSpeciesChallengeCleared(speciesChallengeProgress,speciesId,id),claimed=isSpeciesChallengeFirstRewardClaimed(speciesChallengeProgress,speciesId,id);return <article key={id} data-species-difficulty={id} className={`rounded-xl border p-3 ${unlocked?'border-emerald-500/40 bg-slate-900':'border-white/10 bg-slate-950 opacity-65'}`}><div className="flex items-center justify-between gap-2"><b className="text-[11px]">{difficultyLabel(id)}</b><span className={`rounded-full px-2 py-1 text-[8px] font-black ${unlocked?'bg-emerald-900 text-emerald-200':'bg-slate-800 text-slate-400'}`}>{unlocked?'解放':'未解放'}</span></div><div className="mt-2 grid grid-cols-3 gap-1 text-center text-[8px]"><span className={cleared?'text-emerald-300':'text-slate-500'}>cleared<br/><b>{String(cleared)}</b></span><span className={claimed?'text-amber-300':'text-slate-500'}>firstRewardClaimed<br/><b>{String(claimed)}</b></span><span className="text-fuchsia-200">初回報酬<br/><b>超越の実 ×{speciesChallengeFirstClearReward(id)}</b></span></div>{/* 自己記録も種族×難易度ごとに独立していることをここで確認できる */}{(()=>{const record=speciesChallengeRecord(speciesChallengeProgress,speciesId,id);return <div data-species-record={id} className="mt-1 rounded-lg bg-black/30 px-2 py-1 text-center text-[8px] text-cyan-200">自己ベスト {record.bestScore.toLocaleString()}pt ／ 最短 {record.bestTurns!==null?`${record.bestTurns}T`:'—'} ／ クリア {record.clears}回</div>;})()}</article>;})}
+              {SPECIES_CHALLENGE_DIFFICULTY_IDS.map(id=>{const unlocked=isSpeciesChallengeDifficultyUnlocked(id,clearedIds,undefined,cocytusKeptOpenIdsFor(cocytusOpenKept,speciesId)),cleared=isSpeciesChallengeCleared(speciesChallengeProgress,speciesId,id),claimed=isSpeciesChallengeFirstRewardClaimed(speciesChallengeProgress,speciesId,id);return <article key={id} data-species-difficulty={id} className={`rounded-xl border p-3 ${unlocked?'border-emerald-500/40 bg-slate-900':'border-white/10 bg-slate-950 opacity-65'}`}><div className="flex items-center justify-between gap-2"><b className="text-[11px]">{difficultyLabel(id)}</b><span className={`rounded-full px-2 py-1 text-[8px] font-black ${unlocked?'bg-emerald-900 text-emerald-200':'bg-slate-800 text-slate-400'}`}>{unlocked?'解放':'未解放'}</span></div><div className="mt-2 grid grid-cols-3 gap-1 text-center text-[8px]"><span className={cleared?'text-emerald-300':'text-slate-500'}>cleared<br/><b>{String(cleared)}</b></span><span className={claimed?'text-amber-300':'text-slate-500'}>firstRewardClaimed<br/><b>{String(claimed)}</b></span><span className="text-fuchsia-200">初回報酬<br/><b>超越の実 ×{speciesChallengeFirstClearReward(id)}</b></span></div>{/* 自己記録も種族×難易度ごとに独立していることをここで確認できる */}{(()=>{const record=speciesChallengeRecord(speciesChallengeProgress,speciesId,id);return <div data-species-record={id} className="mt-1 rounded-lg bg-black/30 px-2 py-1 text-center text-[8px] text-cyan-200">自己ベスト {scoreText(record.bestScore, 110, 9)}pt ／ 最短 {record.bestTurns!==null?`${record.bestTurns}T`:'—'} ／ クリア {record.clears}回</div>;})()}</article>;})}
             </section>
           </main>;
         })()}
@@ -28605,7 +28608,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
       {rankingPartyDetail&&(()=>{
         const entry=rankingPartyDetail;
         const finite=v=>(v==null||v===''?null:(Number.isFinite(Number(v))?Number(v):null));
-        const score=finite(entry?.score), lv=finite(entry?.level);
+        const score=finite(entry?.score), lv=finite(entry?.level), wideScore=score!=null&&score.toLocaleString().length>15;
         // 記録の並び順がそのまま距離の枠(零・近・中・遠)。空きは null で残っている。
         // 古い記録は詰めて入っていることがあるので、4枠ぶんあるときだけ距離として扱う
         const raw=Array.isArray(entry?.party)?entry.party:null;
@@ -28626,11 +28629,13 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
                 <div className="text-[13px] font-black text-white truncate">{entry?.userName||'名無しのブリーダー'}</div>
                 <div className="text-[9px] text-indigo-300">{lv!=null&&lv>0?`ブリーダーLv.${lv}`:'ブリーダーLvの記録なし'}</div>
               </div>
-              <div className="text-right shrink-0">
+              {!wideScore&&<div className="text-right shrink-0">
                 <div className="text-[7px] text-slate-400 uppercase tracking-widest">Score</div>
                 <div className="text-[13px] font-black text-indigo-200">{score!=null?`${score.toLocaleString()} pt`:'スコアの記録なし'}</div>
-              </div>
+              </div>}
             </div>
+            {/* 桁の多い点を名前の横に置くと、名前とブリーダーLv が読めなくなる。下の1行に分けて、全部の桁を出す */}
+            {wideScore&&<div data-ranking-detail-score className="shrink-0 text-right"><div className="text-[10px] text-slate-400">スコア</div><div className="text-[13px] font-black text-indigo-200"><ScoreFit value={score} unit=" pt" min={8}/></div></div>}
             <div className="border-t border-white/10 shrink-0"></div>
             {(members===null||members.length===0)?(
               /* 編成が残っていない古い記録でも、勇者モンの名前だけは残っていることがある */
@@ -29050,7 +29055,7 @@ const rankingSoulSpentPoints = Number.isFinite(Number(masu.soulSpentPointsSnapsh
       {/* ★設定パネルと同じ理由で body の直下へ出す(2026-09-22)。
              画面の揺れ(transform)の中に置くと、揺れているあいだ position:fixed の基準が
              viewport ではなく揺れる箱になり、safe-area ぶん位置がずれる */}
-      {showQuitConfirm&&ReactDOM.createPortal((<div className="fixed inset-0 flex flex-col items-center justify-center p-8 text-center" style={{position:'fixed',inset:0,backgroundColor:'rgba(0,0,0,0.94)',zIndex:95000,pointerEvents:'auto'}}><AlertCircle size={48} className="text-red-500 mb-4"/><h2 className="text-xl font-black text-white uppercase mb-2">降参しますか？</h2><p className="text-[11px] text-slate-400 mb-2">{raidJackRunRef.current?'リタイアします。ここまでに与えたダメージは記録されます(回数は戻りません)':debugBattle?'このデバッグ戦を終了します':<>現在のスコア {score.toLocaleString()} pt がランキングに記録されます</>}</p><div className="flex flex-col gap-3 w-full max-w-xs mt-4" style={{position:'relative',zIndex:95001}}><button type="button" onClick={handleGiveUp} style={{position:'relative',zIndex:95002,pointerEvents:'auto'}} className="w-full bg-red-600 text-white py-3 rounded-2xl font-black uppercase text-sm shadow-lg active:scale-95">降参する</button><button type="button" onClick={()=>setShowQuitConfirm(false)} style={{position:'relative',zIndex:95002,pointerEvents:'auto'}} className="w-full bg-slate-800 text-slate-300 py-3 rounded-2xl font-black uppercase text-sm active:scale-95">戦いを続ける</button></div></div>), document.body)}
+      {showQuitConfirm&&ReactDOM.createPortal((<div className="fixed inset-0 flex flex-col items-center justify-center p-8 text-center" style={{position:'fixed',inset:0,backgroundColor:'rgba(0,0,0,0.94)',zIndex:95000,pointerEvents:'auto'}}><AlertCircle size={48} className="text-red-500 mb-4"/><h2 className="text-xl font-black text-white uppercase mb-2">降参しますか？</h2><p className="text-[11px] text-slate-400 mb-2">{raidJackRunRef.current?'リタイアします。ここまでに与えたダメージは記録されます(回数は戻りません)':debugBattle?'このデバッグ戦を終了します':<>現在のスコア {scoreText(score, 240, 11)} pt がランキングに記録されます</>}</p><div className="flex flex-col gap-3 w-full max-w-xs mt-4" style={{position:'relative',zIndex:95001}}><button type="button" onClick={handleGiveUp} style={{position:'relative',zIndex:95002,pointerEvents:'auto'}} className="w-full bg-red-600 text-white py-3 rounded-2xl font-black uppercase text-sm shadow-lg active:scale-95">降参する</button><button type="button" onClick={()=>setShowQuitConfirm(false)} style={{position:'relative',zIndex:95002,pointerEvents:'auto'}} className="w-full bg-slate-800 text-slate-300 py-3 rounded-2xl font-black uppercase text-sm active:scale-95">戦いを続ける</button></div></div>), document.body)}
 
       {raidJackResult&&(()=>{
         const r=raidJackResult;
@@ -29066,7 +29071,7 @@ const rankingSoulSpentPoints = Number.isFinite(Number(masu.soulSpentPointsSnapsh
           <div className="mh-rjresult-in w-full max-w-xs rounded-2xl border border-orange-400/50 bg-orange-950/30 p-4 text-left mb-3" style={{'--d':'1250ms'}}>
             <div className="text-[10px] text-orange-200 font-black mb-1">与えたダメージ</div>
             <div data-raid-jack-damage className="text-3xl font-black text-white text-right"><TrainingCountUp from={0} to={r.damage} delay={1400} duration={1300} format={v=>v.toLocaleString()}/></div>
-            {r.way==='rhythm'?<><div data-raid-jack-rhythm-rows className="mt-2 grid grid-cols-2 gap-1 text-[10px] text-slate-200"><span>曲</span><b className="truncate text-right">{r.songName||'-'}{r.difficultyName?`(${r.difficultyName})`:''}</b><span>スコア</span><b className="text-right break-all min-w-0">{r.score.toLocaleString()}</b>{r.assist&&<><span>アシストモード</span><b className="text-right">ダメージにならない</b></>}{r.pumpkin?<><span>体力</span><b className="text-right">∞</b></>:lifeOk&&<><span>{RD.bossWord}の残りライフ(みんなの分を引いた計算)</span><b className="text-right">{r.lifeLeft.toLocaleString()}</b></>}</div>{!r.pumpkin&&lifeOk&&Number.isFinite(r.lifeBefore)&&r.lifeMax>0&&<div data-raid-jack-life-bar className="mt-2"><div className="mh-rjresult-bar" aria-hidden="true"><i style={{'--from':Math.min(1,r.lifeBefore/r.lifeMax),'--to':Math.min(1,r.lifeLeft/r.lifeMax)}}/></div><div className="mt-0.5 text-right text-[9px] font-black text-red-200">{r.lifeBefore.toLocaleString()} → {r.lifeLeft.toLocaleString()}</div></div>}</>:r.way==='card'?<div data-raid-card-rows className="mt-2 grid grid-cols-2 gap-1 text-[10px] text-slate-200"><span>対戦の結果</span><b className="text-right">{r.detail&&r.detail.won===true?'勝ち':r.detail&&r.detail.won===false?'負け':'-'}</b>{r.detail&&Number.isFinite(r.detail.turns)&&<><span>ターン</span><b className="text-right">{r.detail.turns}</b></>}{r.pumpkin?<><span>体力</span><b className="text-right">∞</b></>:lifeOk&&<><span>{RD.bossWord}の残りライフ(みんなの分を引いた計算)</span><b className="text-right">{r.lifeLeft.toLocaleString()}</b></>}</div>:<div className="mt-2 grid grid-cols-2 gap-1 text-[10px] text-slate-200"><span>使ったターン</span><b className="text-right">{r.turns} / {RD.turns}</b>{r.kind==='a'&&<><span>{RD.bossWord}の残りライフ(みんなの分を引いた計算)</span><b className="text-right">{lifeOk?r.lifeLeft.toLocaleString():'-'}</b><span>固有技とアシカの成長</span><b data-raid-jack-levelups className="text-right">{r.levelUps}回</b><span hidden data-raid-jack-growths>{r.growths||0}</span></>}</div>}
+            {r.way==='rhythm'?<><div data-raid-jack-rhythm-rows className="mt-2 grid grid-cols-2 gap-1 text-[10px] text-slate-200"><span>曲</span><b className="truncate text-right">{r.songName||'-'}{r.difficultyName?`(${r.difficultyName})`:''}</b><span>スコア</span><b className="text-right min-w-0"><ScoreFit value={r.score}/></b>{r.assist&&<><span>アシストモード</span><b className="text-right">ダメージにならない</b></>}{r.pumpkin?<><span>体力</span><b className="text-right">∞</b></>:lifeOk&&<><span>{RD.bossWord}の残りライフ(みんなの分を引いた計算)</span><b className="text-right">{r.lifeLeft.toLocaleString()}</b></>}</div>{!r.pumpkin&&lifeOk&&Number.isFinite(r.lifeBefore)&&r.lifeMax>0&&<div data-raid-jack-life-bar className="mt-2"><div className="mh-rjresult-bar" aria-hidden="true"><i style={{'--from':Math.min(1,r.lifeBefore/r.lifeMax),'--to':Math.min(1,r.lifeLeft/r.lifeMax)}}/></div><div className="mt-0.5 text-right text-[9px] font-black text-red-200">{r.lifeBefore.toLocaleString()} → {r.lifeLeft.toLocaleString()}</div></div>}</>:r.way==='card'?<div data-raid-card-rows className="mt-2 grid grid-cols-2 gap-1 text-[10px] text-slate-200"><span>対戦の結果</span><b className="text-right">{r.detail&&r.detail.won===true?'勝ち':r.detail&&r.detail.won===false?'負け':'-'}</b>{r.detail&&Number.isFinite(r.detail.turns)&&<><span>ターン</span><b className="text-right">{r.detail.turns}</b></>}{r.pumpkin?<><span>体力</span><b className="text-right">∞</b></>:lifeOk&&<><span>{RD.bossWord}の残りライフ(みんなの分を引いた計算)</span><b className="text-right">{r.lifeLeft.toLocaleString()}</b></>}</div>:<div className="mt-2 grid grid-cols-2 gap-1 text-[10px] text-slate-200"><span>使ったターン</span><b className="text-right">{r.turns} / {RD.turns}</b>{r.kind==='a'&&<><span>{RD.bossWord}の残りライフ(みんなの分を引いた計算)</span><b className="text-right">{lifeOk?r.lifeLeft.toLocaleString():'-'}</b><span>固有技とアシカの成長</span><b data-raid-jack-levelups className="text-right">{r.levelUps}回</b><span hidden data-raid-jack-growths>{r.growths||0}</span></>}</div>}
           </div>
           {r.opened&&<div className="mh-rjresult-in mh-rjresult-pop mb-2 text-sm font-black text-emerald-300" style={{'--d':'2700ms'}}>次の段階が開きました！</div>}
           {r.quickAward&&r.quickAward.expedition&&<div data-raid-jack-expedition className="mh-rjresult-in mb-3 flex w-full max-w-xs items-center justify-between rounded-2xl border border-cyan-400/40 bg-cyan-950/20 p-3 text-[13px] font-black" style={{'--d':'2000ms'}}><span className="text-cyan-300">遠征</span><span className="text-white">+{r.quickAward.loops.toLocaleString()}周ぶん</span></div>}
@@ -29094,7 +29099,7 @@ const rankingSoulSpentPoints = Number.isFinite(Number(masu.soulSpentPointsSnapsh
           <h2 className="text-2xl font-black text-white mb-4">{debugOutcome==='win'?'勝利':debugOutcome==='lose'?'敗北':'リタイア'}</h2>
           {extremeRun&&!speciesChallengeBattleRun&&<div className="w-full max-w-xs mb-4 rounded-2xl border border-fuchsia-400/50 bg-fuchsia-950/30 p-3 text-left">
             <div className="text-[10px] text-fuchsia-200 font-black mb-2">EXTREME 検証結果（保存されません）</div>
-            <div className="grid grid-cols-2 gap-1 text-[10px] text-slate-200"><span>今回のスコア</span><b className="text-right">{score.toLocaleString()}</b><span>10WAVE 経験値</span><b className="text-right">{xpForWavesCleared(10,activeExtremeSetting.xp).toLocaleString()}</b><span>10WAVE ダイヤ</span><b className="text-right">{goldForWavesCleared(10,activeExtremeSetting.gold).toLocaleString()}</b><span>クリア時プシュケー</span><b className="text-right">{activeExtremeSetting.psyche}</b></div>
+            <div className="grid grid-cols-2 gap-1 text-[10px] text-slate-200"><span>今回のスコア</span><b className="min-w-0 text-right"><ScoreFit value={score}/></b><span>10WAVE 経験値</span><b className="text-right">{xpForWavesCleared(10,activeExtremeSetting.xp).toLocaleString()}</b><span>10WAVE ダイヤ</span><b className="text-right">{goldForWavesCleared(10,activeExtremeSetting.gold).toLocaleString()}</b><span>クリア時プシュケー</span><b className="text-right">{activeExtremeSetting.psyche}</b></div>
           </div>}
           {/* 種族チャレンジのクリア結果。デバッグ表示と本番のCHAMPIONで同じカードを使う */}
           {speciesChallengeClearCardNode()}

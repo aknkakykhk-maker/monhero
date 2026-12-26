@@ -774,6 +774,7 @@
   "mode/rhythm-small-screen-layout-check.js": 42,
   "mode/rhythm-song-art-zoom-check.js": 16,
   "mode/rhythm-song-beats-check.js": 1.6,
+  "mode/rhythm-song-tempo-check.js": 1.8,
   "mode/rhythm-song-challenge-check.js": 1.2,
   "mode/rhythm-song-detail-landscape-fit-check.js": 164.8,
   "mode/rhythm-song-genre-check.js": 0.8,

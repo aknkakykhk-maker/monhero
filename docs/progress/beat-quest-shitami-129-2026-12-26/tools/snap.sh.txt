@@ -1,0 +1,9 @@
+#!/bin/bash
+# snap.sh 名前 … 今の組み立てを写し、写しの中だけ公開の印4つを真にする(手元の枝は触らない)。約20秒
+B=${BASE:-/home/user/monhero}; D=${KIT_OUT:?置き場を KIT_OUT で渡す}/snap-$1; rm -rf "$D"; mkdir -p "$D/monster-hero" "$D/tools/mode"; cd "$B" || exit 1
+for f in monster-hero/*; do b=$(basename "$f"); case $b in images|audio|src) ln -s "$B/monster-hero/$b" "$D/monster-hero/$b";; *) cp -r "$f" "$D/monster-hero/";; esac; done
+for f in tools/*; do b=$(basename "$f"); [ "$b" = mode ] || ln -s "$B/tools/$b" "$D/tools/$b"; done
+for f in tools/mode/*; do case $f in *.js) cp "$f" "$D/tools/mode/";; *) ln -s "$B/$f" "$D/tools/mode/";; esac; done
+ln -s "$B/docs" "$D/docs"; [ -f package.json ] && cp package.json "$D/"; [ -d node_modules ] && ln -s "$B/node_modules" "$D/node_modules"
+cp "$(dirname "$(readlink -f "$0" 2>/dev/null || echo "$0")")"/after-clear-more.js "$D/tools/mode/" 2>/dev/null
+for k in BEAT_QUEST_RELEASE BEAT_QUEST_TRIAL_NOTICE_RELEASE BEAT_QUEST_WIELD_RELEASE BEAT_QUEST_PERK_ON; do grep -rl "const $k = false" "$D/monster-hero/game" "$D/monster-hero/game-system.compiled.js" | xargs -r sed -i "s/const $k = false/const $k = true/"; n=$(grep -rl "const $k = true" "$D/monster-hero/game" | wc -l); echo "$k 真: ${n}か所"; [ "$n" -ge 1 ] || exit 1; done; du -sh "$D"

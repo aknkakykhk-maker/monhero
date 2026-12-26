@@ -469,6 +469,9 @@ const AUTO_METER_WORSE=3;
   }
   console.log(`  打点 ${onsets.length}件  ${Object.entries(characterCounts).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`${k} ${v}`).join(' / ')}`);
   console.log(`  格子への乗り: ±15ms ${(gridFit.within15ms*100).toFixed(0)}% / ±30ms ${(gridFit.within30ms*100).toFixed(0)}% / ±43ms ${(gridFit.within43ms*100).toFixed(0)}%`);
+  // 速さを比べるのはこちら(±43ms は速い候補ほど高く出る)。強い打点が8分の格子±15ms に集まる割合が、でたらめの何倍か
+  {const {gather}=require('./rhythm-song-tempo-check.js'),s=onsets.map(o=>o.strength).sort((a,b)=>a-b),line=s[s.length>>1],strong=onsets.filter(o=>o.strength>=line).map(o=>o.timeMs);
+    if(strong.length)console.log(`  格子への集まり: ${gather(strong,timing.bpm).toFixed(2)}倍（8分±15ms・でたらめなら1倍。候補の中でいちばん高い速さを選ぶ）`);}
   console.log(`  区切り ${structure.sections.length}個 (${structure.sections.map(s=>s.label).join('')}) / 繰り返し ${structure.repeats.length}組 / ${structure.bars.length}小節`);
   if(warnings.length){
     console.log(`  あやしい点 ${warnings.length}件（うち止めるべきもの ${criticalWarnings(warnings).length}件）`);
