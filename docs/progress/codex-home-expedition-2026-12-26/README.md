@@ -50,3 +50,38 @@
 - `60-app.jsx` と `69-screen-home.jsx` で絵、名前、周回数、NEW を表示。
 - `69-home-talk.jsx` で縦画面の入口を空け、`45-quick-anywhere-float.jsx` で横画面のレイドと重なる場合に別の空きを確認。
 - 遠征の加算、受け取り、保存キー、公開設定に変更はありません。生成物はコミット対象外です。
+
+## 確認したこと
+
+- 基準は着手時の [main の c07b11b38](https://github.com/aknkakykhk-maker/monhero/commit/c07b11b3834eca82080c9da1db9f8aed7ff2425f)。Chromium の外部通信を止め、手元のサーバーとテスト用の保存データで確認しました。ランキング関係の検査は模擬応答を使い、本番への書き込みはありません。
+- 4サイズで案3の押せる範囲は96×44px。ボタンの中央を押せて、他の操作や助手の吹き出しと重ならないことを測りました。320×568では「動きを減らす」も確認。320×568と844×390で助手の台詞を開閉し、3,260周と88,888周のデータで受け取り画面への移動を確認しました。
+- `node tools/build.js`、`node tools/build.js --check`、`node tools/run/expedition-core-check.js` は通過。追加の `node tools/run/expedition-core-check.js --browser` も58項目すべて通過しました。ブラウザでの加算、連打しても1回だけ受け取れること、保存失敗時に残高が減らないことを含みます。原本3点とWebP3点の寸法と透過、ホーム全体の写真16枚の寸法、資料内の画像リンクを確認しました。
+- 指定名の検査はこの版では `tools/browser/` 内にないため、実体の `node tools/home-layout-check.js` を実行。155項目が通り、768×1024、1024×768、690×700で「バトル」「サクセス」の文字が札の下端を越える判定が3件ありました。新ホーム用の `tools/ui/home-refresh-layout-check.js` でも同じ3件です。
+  同じ測り方で変更前と案3を比較しました。上記3サイズと1000×1240で、文字範囲の下端はどちらの版も「バトル」が約1.58px、「サクセス」が約1.84pxだけボタンの下に出ています。検査の許容値は1pxです。遠征以外の題字と検査は変更していません。
+- `node tools/run-checks.js --changed --fresh` は手元494本中、488本通過、5本NG、1本時間切れでした。資料をそろえた後の `--changed --plan` で増えた `boot/debug-menu-layout-check.js` も個別に実行して通過しました。GitHubのCIに回る132本の一括実行はしていません。
+
+| 一括検査で残った6本 | 再確認の結果 |
+| --- | --- |
+| `audio/ui-se-kind-check.js` | 外部通信遮断でTone.jsを読めず失敗。ゲーム指定の14.8.49を手元に用意し、ゲームに記載の完全性検証値と一致することを確かめてから、ブラウザの通信を止めたままローカルで読み込むと全項目通過。 |
+| `ui/rhythm-multi-play-guard-check.js` | 一括実行で600秒の時間切れ。画面を順に開くと8条件すべて通過。 |
+| `ui/home-refresh-layout-check.js` | 上記の題字3件が未通過。 |
+| `mode/rhythm-notch-screens-check.js` | 曲選びでジャケットを開けず失敗。画面を順に開く再検査ですべて通過。 |
+| `ui/rhythm-multi-refresh-result-check.js` | 回転表示と横向きで、結果の「FULL COMBO」と名前が重なるなど4件が未通過。CIで使う版のChromiumと日本語フォントでも再現。 |
+| `boot/asset-storage-check.js` | 並列実行で再生時間と音源の取得時間が基準を超過。他のブラウザを閉じた後、同じ検査を単独で実行して36項目すべて通過。 |
+
+## 引き継ぎ用
+
+```text
+■窓口への引き継ぎ
+枝　claude/codex-home-expedition-20261226（main未反映・PRなし）
+実装と絵　https://github.com/aknkakykhk-maker/monhero/commit/d49367c80a52136e41ac301583c0d85e2ccc4c63
+写真のコミット　https://github.com/aknkakykhk-maker/monhero/commit/dfe9911ae40f9bbae511f52bdf8811b3bd37b451
+写真と説明　https://github.com/aknkakykhk-maker/monhero/tree/claude/codex-home-expedition-20261226/docs/progress/codex-home-expedition-2026-12-26
+比較はcompare.webp、状態別はstates.webp、ホーム全体4サイズ×4種はshots/、受け取り画面はreceipt.webp。
+社長に選んでほしいこと　案1「旅の道」、案2「旅かばん」、案3「方位磁針」のどれをホームに置くか。旅とごほうびがひと目で伝わる案3がおすすめです。
+動く見本は案3。1,000周から数字の背景だけ金色にしました。案1・2は写真での見本です。加算・受け取り・保存キーは変更していません。
+検査　ビルドと遠征専用58項目は通過。外部通信を切ったChromiumで4サイズ、NEWと5桁の併記、受け取り画面への移動を確認しました。
+変更分の一括検査は494本中488本通過、5本NG、1本時間切れ。個別に再検査し、4本は通過しました（ボタン音は照合済みのTone.jsを手元から読み込み）。
+未通過　ホーム配置は155項目通過、3件NG。タブレット縦横と折りたたみ画面で「バトル」「サクセス」の題字が枠を越えます。変更前のmainでも同じでした。リズムゲームの結果画面も「FULL COMBO」と名前の重なりなど4件NGです。
+未確認　iPhone・Android実機、GitHubのCI、本番環境。本番データやランキングへの書き込みはありません。
+```
