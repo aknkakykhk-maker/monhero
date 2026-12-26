@@ -3318,8 +3318,8 @@ if(settings.timingDisplay==='METER'&&judgment!=='MISS'&&typeof deltaMs==='number
     const celebrateTitle=achievements.allMarvelous?'ALL MARVELOUS!!':achievements.allExcellent?'ALL EXCELLENT!!':achievements.fullCombo?'FULL COMBO!':null;
     // ★2026-11-24(台帳 r1119-143 追記4・社長「フルコンボしたときになにも演出なかった」→「結果と同じくいつも出す」):
     //   演出量「最小」・軽量モード(自動で入る物も)では出していなかったのをやめ、いつも出す。止めるのは「フルコンボの大きな表示」を「出さない」にしたときだけ
-    /* ビートクエストのターン制は、お祝い・結果の画面を出さず、演奏の最後の絵のまま戦いへ戻る(2026-12-27)。音は、お祝い画面を出さない設定と同じ所で鳴る */const questTurn=!!(dungeonRef.current&&dungeonRef.current.quest&&dungeonRef.current.quest.turn);
-    const showCelebrate=!!celebrateTitle&&!failed&&!questTurn&&rhythmFxOn(settings,'fullComboBig',true);
+    /* ビートクエストのターン制は、お祝い・結果の画面を出さず、演奏の最後の絵のまま戦いへ戻る(2026-12-27)。音は、お祝い画面を出さない設定と同じ所(下)で鳴る */const questTurn=!!(dungeonRef.current&&dungeonRef.current.quest&&dungeonRef.current.quest.turn);
+    const showCelebrate=!!celebrateTitle&&!failed&&rhythmFxOn(settings,'fullComboBig',true);
     // 曲の終わり「月蝕」: ひとりの演奏では、ふつうのクリアと失敗にも見せ場を付ける。「フルコンボの大きな表示」を「出さない」にした人には出さない
     const showFinale=finaleReady()&&!multi&&!raidPlay&&!dungeonRef.current&&!calibrating&&rhythmFxOn(settings,'fullComboBig',true);
     // ハイスコアを更新したときの演出(2026-10-06・ユーザー指示「ハイスコア更新したときはもっとちゃんと演出がほしい」)の材料。
@@ -3338,7 +3338,7 @@ if(settings.timingDisplay==='METER'&&judgment!=='MISS'&&typeof deltaMs==='number
     /* フルコンボ・ALL EXCELLENT・ALL MARVELOUS の音は、お祝い画面が出ない設定(軽量モード・演出量が最小・フルコン演出OFF)でも鳴らす(2026-11-20 社長
        「フルコンボのとき鳴っていた SE が気づいたら無くなっている」)。お祝い画面が出るときは、その画面に入ったところで鳴る(下の status==='celebrate')ので、ここでは鳴らさない(二重に鳴らさない)。
        ノーツの効果音がOFF・音量0・全体ミュートのときは playFullCombo の中で鳴らない */
-    if(rhythmCelebrateSeWhen(celebrateTitle,failed,showCelebrate)==='result'){try{RHYTHM_NOTE_SE_RUNTIME.playFullCombo(rhythmCelebrateTierOf(achievements)||'fc');}catch{}resultVoiceRef.current.play(rhythmCelebrateTierOf(achievements));}
+    if(rhythmCelebrateSeWhen(celebrateTitle,failed,showCelebrate&&!questTurn)==='result'){try{RHYTHM_NOTE_SE_RUNTIME.playFullCombo(rhythmCelebrateTierOf(achievements)||'fc');}catch{}resultVoiceRef.current.play(rhythmCelebrateTierOf(achievements));}
     if(eventPointAward&&eventPointAward.amount>0&&typeof addRhythmEventPoints==='function')void addRhythmEventPoints(eventPointAward.amount);
     /* ラッキーラッシュのおまけ。公開の曲を最後まで遊んだときだけ(アシスト・練習・デバッグは除く)。上限10P、イベント・キャンペーンの期間外は1/5 */
     setLuckyRush(false);
