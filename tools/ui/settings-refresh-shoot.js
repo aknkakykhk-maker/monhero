@@ -125,6 +125,14 @@ async function run(tag, port) {
     await p.locator('.mhs-tile', { hasText: '音量設定' }).click(); await p.locator('[data-audio-mute-lamp]').click(); await p.locator('.mhs-full .mh-screen-head button').click();
     net.length = 0; await tap('.mhs-tile.is-bgm'); await tap('[data-bgm-scene="home"]'); await tap(`[data-bgm-track="${songs[8]}"]`); await p.waitForTimeout(900);
     v = await state(); check(`${tag} 消音中は、読み込みも音も出ない`, v.st === 'quiet' && v.live === 0 && !net.length, JSON.stringify(v) + net.join(','));
+    // BGMの音量0(消音は切)の試し聴き
+    await p.locator('[aria-label="場面へ戻る"]').click(); await p.locator('.mhs-full .mh-screen-head button').click();
+    await p.locator('.mhs-tile', { hasText: '音量設定' }).click(); await p.locator('[data-audio-mute-lamp]').click();
+    for (let i = 0; i < 110 && (await p.evaluate(() => localStorage.getItem('mh_bgm_volume'))) !== '0'; i++) await p.locator('[aria-label="BGMの音量を下げる"]').click();
+    const vol = await p.evaluate(() => localStorage.getItem('mh_bgm_volume')); await p.locator('.mhs-full .mh-screen-head button').click();
+    net.length = 0; await tap('.mhs-tile.is-bgm'); await tap('[data-bgm-scene="home"]'); await tap(`[data-bgm-track="${songs[9]}"]`); await p.waitForTimeout(900);
+    v = await state(); const why = await p.locator('[data-bgm-trial-state]').innerText(); check(`${tag} BGMの音量0の時は、読み込みも音も出ず、理由が出る`, vol === '0' && v.st === 'quiet' && v.live === 0 && !net.length && why === 'BGMの音量が0です', `音量${vol} ${why} ${JSON.stringify(v)}${net.join(',')}`);
+    await shot('pick-vol0');
     };
     check(`${tag} 決めるまでは設定が変わらない`, (await saved()) === before);
     await tap('[data-bgm-trial]'); await p.waitForTimeout(300); v = await state(); check(`${tag} 止めると、場面の曲だけに戻る`, v.st === 'off' && v.live <= 1, JSON.stringify(v));
