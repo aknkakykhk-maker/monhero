@@ -1142,14 +1142,14 @@
    "assist": "a0ea151766697833"
   },
   "grievous_lady/easy": {
-   "notes": "a215e5bd6860767f",
-   "mirror": "cdded8ef4be50ac4",
-   "assist": "a215e5bd6860767f"
+   "notes": "817d54149901479b",
+   "mirror": "b0ad781a207e9518",
+   "assist": "817d54149901479b"
   },
   "grievous_lady/normal": {
-   "notes": "dca714e8cab8b8bd",
-   "mirror": "86f237c9e8e86d58",
-   "assist": "dca714e8cab8b8bd"
+   "notes": "6eac31b6c4f9bee9",
+   "mirror": "b39e751c17aab33e",
+   "assist": "6eac31b6c4f9bee9"
   },
   "grievous_lady/hard": {
    "notes": "02ca117ca8e3faf3",
@@ -1832,64 +1832,64 @@
    "assist": "f5d84709d0a9870e"
   },
   "departure/easy": {
-   "notes": "45e68a2cc1f2b20e",
-   "mirror": "c1a1b97df0152a88",
-   "assist": "45e68a2cc1f2b20e"
+   "notes": "0c620b2487de1be1",
+   "mirror": "5bbef308c4e45515",
+   "assist": "0c620b2487de1be1"
   },
   "departure/normal": {
-   "notes": "b124713bf4c901cd",
-   "mirror": "9b2cea756c03786d",
-   "assist": "7dbd34b7b129b058"
+   "notes": "0f69b7959cfe7eff",
+   "mirror": "b0df4bca1acab395",
+   "assist": "530b628e6791b31d"
   },
   "departure/hard": {
-   "notes": "35fadbeccce51c6a",
-   "mirror": "9a9cfa518b219edf",
-   "assist": "1cb5ea78f7f97951"
+   "notes": "066a570f375f7a9e",
+   "mirror": "c6c4d9bae8d303b5",
+   "assist": "b7b9fa7a8074f597"
   },
   "departure/expert": {
-   "notes": "dd21377e29e83ee8",
-   "mirror": "3dc476c46166f5dd",
-   "assist": "911f6967d3d99045"
+   "notes": "8d4f8e5051867508",
+   "mirror": "2db322a3e628f455",
+   "assist": "b3916cec51ef6cee"
   },
   "departure/master": {
-   "notes": "080285a8b28782a7",
-   "mirror": "18b23c9128f61979",
-   "assist": "4468f296b89f23c1"
+   "notes": "44c630b368940f64",
+   "mirror": "0dc53b5fd418bf2d",
+   "assist": "5aa9d4ac0cdcfe54"
   },
   "departure/hell": {
-   "notes": "fbc4b7ba41790d5e",
-   "mirror": "d961da70420429ca",
-   "assist": "6bdc42a79c12d9ec"
+   "notes": "568729101176cc3e",
+   "mirror": "ab6c8ada03907f8b",
+   "assist": "3b7247a83d9ad1b8"
   },
   "departure_short/easy": {
-   "notes": "1d29b5c232ef49eb",
-   "mirror": "0b2d1e5f5ccdf76a",
-   "assist": "1d29b5c232ef49eb"
+   "notes": "ebc1b1b459892e2e",
+   "mirror": "6dce31d21ed76b43",
+   "assist": "ebc1b1b459892e2e"
   },
   "departure_short/normal": {
-   "notes": "e5b74774164c0956",
-   "mirror": "0a04db5dbd75fbdc",
-   "assist": "b8d934ceeeec256f"
+   "notes": "47f83985e456364f",
+   "mirror": "cb438129b34fabd7",
+   "assist": "d8e7a78871f417fa"
   },
   "departure_short/hard": {
-   "notes": "7ba1f13f27ffff08",
-   "mirror": "135d1efdc0ead396",
-   "assist": "bd7eaceec60dcae1"
+   "notes": "c6d67f9e3ef64522",
+   "mirror": "c9b6ab1510c72aab",
+   "assist": "a8fbb780296f7509"
   },
   "departure_short/expert": {
-   "notes": "f7ece9644e4131a3",
-   "mirror": "63ec2e04623d3234",
-   "assist": "5b4bf4e5a9cf2ea5"
+   "notes": "b52b6e335b117e39",
+   "mirror": "fe4a26759420c5da",
+   "assist": "88cfb392510029e9"
   },
   "departure_short/master": {
-   "notes": "4fc5ebc5c51adeb0",
-   "mirror": "b6c114a12cd2443b",
-   "assist": "1b1bc1e077ccd15d"
+   "notes": "0abf3d15a3523a53",
+   "mirror": "85b0890708c231e9",
+   "assist": "8fbecfce6a0a08db"
   },
   "departure_short/hell": {
-   "notes": "624163a750bdc346",
-   "mirror": "7f1c7556c932309a",
-   "assist": "91708db4a1740494"
+   "notes": "0250449048c65250",
+   "mirror": "e980d4c1c41b02bd",
+   "assist": "fc4616db89e1c533"
   },
   "rpg/easy": {
    "notes": "fd486c3a37dc6313",
@@ -2492,6 +2492,11 @@
    "at": "2026-12-22 13:24",
    "reason": "Journey EXPERT のモンスターノーツの枠の番号を上から順(1→2→3→4)に直した。台帳「2026-12-22 r1222-050 ビート部(Journey の譜面」",
    "changedCount": 1
+  },
+  {
+   "at": "2026-12-26 22:35",
+   "reason": "departure! 全編・short ver. を音の速さ(176)で作り直し、Grievous Lady の EASY・NORMAL を16分1つ後ろへずらした。台帳「r1226-115 ビート部(departure の譜面の作り直しの公開」 台帳「r1226-117 ビート部(Grievous Lady の EASY・NORMAL のずれ」",
+   "changedCount": 14
   }
  ]
 }
