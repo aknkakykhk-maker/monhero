@@ -2114,11 +2114,11 @@ const beatQuestTurnApply = (st0, perf, techId, act = null) => {
       if (!Array.isArray(st.rd)) st.rd = st.members.map(() => 0);
       st.rd[now.i] = (Number(st.rd[now.i]) || 0) + dmg;
       // 弱体の型の効き目(前は ×0.75)は、追加の効果の「攻撃ダウン」へ移した(社長 12/14 Q3・二重にかけない)。敵にかかる効果はここでかける
-      const foeFx = st.armed ? beatQuestArmApply(st, now.i, t, p, dmg) : beatQuestFoeFxApply(st, now.i, t, p, dmg);
+      const armFx = st.armed ? beatQuestArmApplyLog(st, now.i, t, p, dmg) : null, foeFx = armFx ? armFx.fx : beatQuestFoeFxApply(st, now.i, t, p, dmg);
       if (st.armed) beatQuestQuirkHit(st, now.i, dmg, foeFx);
       const fxs = st.armed ? foeFx : [...foeFx, ...beatQuestSelfFxApply(st, now.i, t, p, sf, dmg)];
       const drain = foeFx.includes('atkDown') || foeFx.includes('para');
-      st.log.push({ k: 'ally', i: now.i, tech: t ? t.name : '', id: t ? t.id : '', habit: t ? t.habit : '', rate: Math.round(raw * 100), v: dmg, ...(p.jc ? { jc: p.jc } : {}), ...(critHit ? { crit: true } : {}), ...(crit2 && crit2.k === 2 ? { superCrit: true } : {}), ...(crit2 ? { critP: Math.round(crit2.chance) } : {}), ...(drain ? { drain: true } : {}), ...(fxs.length ? { fx: fxs } : {}), ...(sf.multi > 0 ? { hits: 2 } : {}), ...(streak ? { streak } : {}), ...(p.full === true ? { full: true } : {}) });
+      st.log.push({ k: 'ally', i: now.i, tech: t ? t.name : '', id: t ? t.id : '', habit: t ? t.habit : '', rate: Math.round(raw * 100), v: dmg, ...(p.jc ? { jc: p.jc } : {}), ...(critHit ? { crit: true } : {}), ...(crit2 && crit2.k === 2 ? { superCrit: true } : {}), ...(crit2 ? { critP: Math.round(crit2.chance) } : {}), ...(drain ? { drain: true } : {}), ...(fxs.length ? { fx: fxs } : {}), ...(armFx && armFx.heal > 0 ? { hl: armFx.heal } : {}), ...(armFx && armFx.rise >= 0 ? { rise: armFx.rise } : {}), ...(sf.multi > 0 ? { hits: 2 } : {}), ...(streak ? { streak } : {}), ...(p.full === true ? { full: true } : {}) });
       beatQuestHateAdd(st, now.i, beatQuestHateGain(m.sp, beatQuestHateKind(t, st.log[st.log.length - 1])));
     }
     if (st.armed && t) { const hit = st.dealt - dealt0; beatQuestExGain(m, 'own', raw, t); beatQuestExAfterTech(st, now.i, hit); if (st.tl) beatQuestTalentAfter(st0, st, now.i, t, raw, hit); }
@@ -2143,8 +2143,8 @@ const beatQuestTurnApply = (st0, perf, techId, act = null) => {
       const am = st.members[act.i], at = beatQuestTechById(am.sp, act.techId, am);
       if (at && st.armed && beatQuestArmGuardTech(at) && (!Number.isFinite(am.guts) || am.guts >= beatQuestTechCost(at))) {
         if (Number.isFinite(am.guts)) am.guts = Math.max(0, am.guts - beatQuestTechCost(at));
-        const fxs = beatQuestArmApply(st, act.i, at, p); pre = 'sup';
-        st.log.push({ k: 'heal', sup: 'arm', i: act.i, tech: at.name, id: at.id, rate: Math.round(raw * 100), v: 0, fx: fxs }); beatQuestExAfterTech(st, act.i, 0); if (st.tl) beatQuestTalentAid(st, act.i, at, raw, st.tl.last);
+        const { fx: fxs, heal, rise } = beatQuestArmApplyLog(st, act.i, at, p); pre = 'sup';
+        st.log.push({ k: 'heal', sup: 'arm', i: act.i, tech: at.name, id: at.id, rate: Math.round(raw * 100), v: heal, fx: fxs, ...(heal > 0 ? { hl: heal } : {}), ...(rise >= 0 ? { rise } : {}) }); beatQuestExAfterTech(st, act.i, 0); if (st.tl) beatQuestTalentAid(st, act.i, at, raw, st.tl.last);
       } else if (at && beatQuestSupportOf(at) && (!Number.isFinite(am.guts) || am.guts >= beatQuestTechCost(at))) {
         if (Number.isFinite(am.guts)) am.guts = Math.max(0, am.guts - beatQuestTechCost(at));
         beatQuestSupportApply(st, act.i, at, p); pre = 'sup';

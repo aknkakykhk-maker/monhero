@@ -26,7 +26,7 @@ const msxR3WhyText = (e, s) => {
   if (e.why === 'dist') return 'その間合いの適性が C 以上 要る';
   if (e.why === 'type') return 'タイプが合わない';
   if (e.why === 'techs') return `技を ${e.need}つ以上 覚えていると出られる`;
-  if (e.why === 'cond') return '体調が悪いと出られない';
+  if (e.why === 'cond') return '今回の育成で体調不良になったことがあると出られない';
   if (e.why === 'loyal') return `忠誠が ${e.need} 以上 要る`;
   if (e.why === 'fame') return `これまでの賞金の合計が ${msxFmt(e.need)}G 以上で出られる(いま ${msxFmt(s.fameTotal)}G)`;
   if (e.why === 'rank') return `賞金の段が ${e.needName} 以上で出られる(${msxFmt(e.needG)}G・いま ${msxFmt(s.fameTotal)}G)`;
@@ -183,7 +183,7 @@ function MsxR3Cup({ run, setRun, v, ev, onBack, onActed }) {
   const wcOk = !!(wc && now && wc.entry && wc.entry.ok);
   const body = (<>
     <MsxBand s={s} v={v} ev={ev}/>
-    <div className="v-scene low" style={{ flex: '0 0 auto', minHeight: 128 }}><img className="bg" src="images/story-bg/monhero_town.jpg" alt=""/><div className="sh"/>
+    <div className="v-scene low" style={{ flex: '0 0 auto', minHeight: 128 }}><img className="bg" src="images/story-bg/monsuc_cup_front.webp" alt="" style={{ objectPosition: '50% 47%' }}/><div className="sh"/>
       <img className="rcv-myua" src={msxBody(s.aid, 'happy')} alt="" style={{ position: 'absolute', left: '-2%', bottom: '-98%', height: '190%', width: 'auto', maxWidth: 'none' }}/>
       <div className="v-ev-h cup">大会の受付</div>
       <div className="v-ibub" style={{ left: '38%', top: 'auto', bottom: 8 }}>{openLine.t}</div>
@@ -214,7 +214,7 @@ function MsxR3Cup({ run, setRun, v, ev, onBack, onActed }) {
             <i className="v-tapmk" aria-hidden="true"/>{/* 札そのものを押すと詳細(右下の角の印・ui-rules §3-4) */}
           </button>);
       }) : <div className="msx-note">{P.key === 'final' ? '最後の期は、ヒーローズファイナルだけです' : now ? '今月の大会はありません' : 'この月の大会はありません'}</div>}
-      {cups.length <= 3 ? <MsxCupAhead SUC={SUC} s={s} vt={vt} lastTurn={lastTurn} onGo={setVt}/> : null}
+      {cups.filter((c) => !c.subType).length <= 3 /* 副タイプの杯で4つになる月も、欄は今までどおり残す(社長 r1226-017) */ ? <MsxCupAhead SUC={SUC} s={s} vt={vt} lastTurn={lastTurn} onGo={setVt}/> : null}
     </div>
     {/* 説明の帯(札の枠)をやめ、注の1行に(ui-rules §0b-6・7・r1205-045)。文は前のまま */}
     <div className="v-cupnote msx-kp" data-msx-r3-cupnote>{msxPh('出ると 1戦だけ・｜1ターン使う・｜体力は減りません・｜勝つと賞金と賞品。')}{/* 期末までの残りは上の箱の「残り◯ターン」と同じなので出さない(2026-11-20 API) */}</div>
@@ -275,7 +275,7 @@ function MsxR3Bracket({ run, s, v, ev, b, name, opp, foeName, skip, debug, settl
     || (opp.rival ? <>「決勝の相手は <b>ライバルの {foeName}</b>! 勝てば 能力ポイントが1.5倍!」</> : opp.champ ? <>「決勝の相手は <b>王者の {foeName}</b>! {opp.note || '強敵だよ'}。胸を借りるつもりでいこう!」</> : <>「決勝の相手は <b>{foeName}</b>。{opp.note || 'しっかり見ていこう'}!」</>);
   const body = (<>
     <MsxBand s={s} v={v} ev={ev}/>
-    <div className="v-bk1"><img className="bg" src="images/story-bg/monhero_plaza_evening.jpg" alt=""/><div className="sh"/><div className="tt">{name}{b.retry ? `(再挑戦 ${b.retry}回目)` : ''}</div></div>
+    <div className="v-bk1"><img className="bg" src={msxArenaBg(b)} alt=""/><div className="sh"/><div className="tt">{name}{b.retry ? `(再挑戦 ${b.retry}回目)` : ''}</div></div>
     <div className="v-bkc" data-msx-r3-bracket={stage}>
       <div className="rows">{E.map((x, i) => {
         const k = x.you ? 'me' : x.rival ? 'rv' : x.champ ? 'ch' : '';
@@ -510,7 +510,7 @@ function MsxR3PreDesk({ run, v, ev, onBack, onGo, onPause }) {
   const icon = msxR3BattleIcon(b);
   const body = (<>
     <MsxBand s={s} v={v} ev={ev}/>
-    <div className="v-scene" style={{ flex: '1 1 0', minHeight: 200 }} data-msx-r3-pre-scene><img className="bg" src="images/story-bg/monhero_town.jpg" alt=""/><div className="sh"/>
+    <div className="v-scene" style={{ flex: '1 1 0', minHeight: 200 }} data-msx-r3-pre-scene><img className="bg" src="images/story-bg/monsuc_cup_front.webp" alt="" style={{ objectPosition: '50% 60%' }}/><div className="sh"/>
       <img src={msxBody(s.aid, 'happy')} alt="" style={{ position: 'absolute', left: '-4%', bottom: 0, height: '96%', maxWidth: '62%', objectFit: 'contain', objectPosition: 'bottom' }}/>
       <div className="v-ev-h cup">大会の受付</div>
       <div className="v-ibub msx-kp" style={{ left: '44%', right: 10, top: 'auto', bottom: 12, fontSize: 13 }}>{openLine.t}</div>
@@ -552,6 +552,7 @@ function MsxR3PreDesk({ run, v, ev, onBack, onGo, onPause }) {
 function MsxR3Battle({ run, setRun, v, ev, ctx, bondLv, onPause, debug }) {
   const { SUC } = msxSuc;
   const s = run.s; const b = s.battle; const st3 = run.out && run.out.r3 ? run.out.r3 : null; // 勝ち負けを付けたあとの段
+  const st3B = msxR3EndBattle(SUC, s, st3); // 結果の段の会場(試合と同じ会場にそろえる)
   const [engine, setEngine] = useState(typeof window !== 'undefined' ? window.ASSISTANT_MASMON_BATTLE || null : null);
   const [failed, setFailed] = useState(false);
   const [tables, setTables] = useState(false);
@@ -564,7 +565,8 @@ function MsxR3Battle({ run, setRun, v, ev, ctx, bondLv, onPause, debug }) {
   //   バトル部の見せる部品(MonsucCupShow)は段を onPhase で知らせてくる。部品が無いときは、ここの step で決める
   const [showPh, setShowPh] = useState('bracket');
   // 知らせの段を見終えた大会(この画面のあいだだけ。やり直し・もう一度では出さない)
-  const [introSeen, setIntroSeen] = useState(null);
+  const lost = msxLostOf(run); // 負けて、まだ「やり直す/あきらめる」を選んでいない控え(開き直したらその画面から続ける)
+  const [introSeen, setIntroSeen] = useState(() => (lost ? `${s.turn}|${b.kind}|${b.round || 0}` : null));
   // デバッグの「勝ったことにする」→「決勝へ」の流れでも、札(card)からあとは見せる部品が出る。その段も見る(2026-11-15 r1115-048 デバッグの流れで試合の曲に替わらなかった)
   const showView = showOn || (!!debug && typeof MonsucCupShow === 'function' && (step === 'card' || step === 'watch'));
   const cupSound = showView ? (showPh === 'win' ? 'cupWin' : showPh === 'lose' ? 'cupLose' : showPh === 'cutin' || showPh === 'match' ? 'cupMatch' : 'cupPre')
@@ -596,7 +598,7 @@ function MsxR3Battle({ run, setRun, v, ev, ctx, bondLv, onPause, debug }) {
   const name = b ? msxR3BattleName(SUC, b) : st3 ? st3.name : '';
   // 負けでも、ごほうび(準優勝の賞金・チケット・ビートPなど)をもらったら見せる(r1115-202 M6)
   const msxR3HasPrize = (d) => !!d && ((d.fame || 0) > 0 || (d.tickets || 0) > 0 || (d.beat || 0) > 0 || (d.pts || 0) > 0 || (d.sand || 0) > 0 || Object.keys(d.items || {}).length > 0 || (d.titles || []).length > 0);
-  const runNoPend = () => { const o = { ...run }; delete o.showPend; return o; };
+  const runNoPend = () => { const o = { ...run }; delete o.showPend; delete o.lost; return o; };
   // 勝ち負けを付ける(負けのときは、やり直さないと決めたあと)
   const settle = (won) => {
     const before = s; const r = SUC.settle(s, won, fight && fight.use);
@@ -640,7 +642,7 @@ function MsxR3Battle({ run, setRun, v, ev, ctx, bondLv, onPause, debug }) {
       setRun({ ...runNoPend(), s: p.r.state, phase: 'battle', r3skip: undefined, arcAfter: msxArcAfterOf(SUC, s, b, won, p.opp) || undefined, log: [...(run.log || []), { turn: s.turn, t: `${name}: ${won ? '優勝' : '負け'}` }].slice(-20), out: { r3 } });
     } else commitSettle(p);
   }, []);
-  const rematchWith = (item) => { const r = SUC.rematch(s, item); if (!r.out.ok) return; setRun({ ...run, s: r.state, log: [...(run.log || []), { turn: s.turn, t: `${item === 'rainbow' ? '虹の時渡りの砂時計' : '時渡りの砂時計'}でやり直した` }].slice(-20) }); setStep('card'); };
+  const rematchWith = (item) => { const r = SUC.rematch(s, item); if (!r.out.ok) return; setRun({ ...run, lost: undefined, ...(b.kind === 'summit' ? { arcPick: `${s.turn}:${b.round}` } : {}), s: r.state, log: [...(run.log || []), { turn: s.turn, t: `${item === 'rainbow' ? '虹の時渡りの砂時計' : '時渡りの砂時計'}でやり直した` }].slice(-20) }); setStep('card'); };
   // 次へ(精算のあと): 続けて強制大会 → もう一度 / 終わり → 引退 / ふつう → ターンが進む
   const finish = (s2) => {
     const fromTurn = st3 ? st3.from : s.turn;
@@ -661,7 +663,7 @@ function MsxR3Battle({ run, setRun, v, ev, ctx, bondLv, onPause, debug }) {
       const side = msxKit() ? { left: '26%' } : null; // 木の画面: モンスターは左・札は右に分ける(縦では札が頭に重なっていた。総点検 2026-12-22)
       const body = (<>
         <MsxBand s={s} v={v} ev={ev}/>
-        <div className={`v-scene${side ? ' msx-r3-upside' : ''}`} style={{ flex: '1 1 0', minHeight: 200 }}><img className="bg" src="images/story-bg/monhero_plaza_evening.jpg" alt=""/><div className="sh"/><div className="v-burst"/>
+        <div className={`v-scene${side ? ' msx-r3-upside' : ''}`} style={{ flex: '1 1 0', minHeight: 200 }}><img className="bg" src={msxArenaBg(st3B)} alt=""/><div className="sh"/><div className="v-burst"/>
           {/* バ-29: ランクが上がる瞬間はモンスターを真ん中に大きく(喜んで跳ねる)。ランク名ともらえる物は無地の札に載せて順に出す */}
           <div className="gr" style={{ bottom: 'calc(6% - 5px)', ...side }}/><MsxMonArt run={run} noPeak className="mon msx-r3-hop" style={{ bottom: '6%', height: '54%', ...side }}/>
           <div className="v-stamp msx-pop" style={{ top: '5%', fontSize: 34 }}>ランク UP!</div>
@@ -684,7 +686,7 @@ function MsxR3Battle({ run, setRun, v, ev, ctx, bondLv, onPause, debug }) {
       const rows = msxR3PrizeRows(d, s, st3.rival).filter((r) => r[1] !== '賞金ランク' && r[1] !== '賞金'); // バ-04: 賞金とランクはピラミッドの1か所だけ
       const body = (<>
         <MsxBand s={s} v={v} ev={ev}/>
-        <div className="v-scene" style={{ flex: '1 1 0', minHeight: 210 }}><img className="bg" src="images/story-bg/monhero_plaza_evening.jpg" alt=""/><div className="sh"/><div className="v-burst"/>
+        <div className="v-scene" style={{ flex: '1 1 0', minHeight: 210 }}><img className="bg" src={msxArenaBg(st3B)} alt=""/><div className="sh"/><div className="v-burst"/>
           {/* バ-05: モンスターを場面の主役の大きさに(足もとの影が炎に見えないよう影は下へ) */}
           <div className="gr" style={{ bottom: 'calc(8% - 5px)' }}/><MsxMonArt run={run} noPeak className="mon" style={{ bottom: '8%', height: '62%' }}/>
           <div className={`v-stamp msx-pop${st3.won ? '' : ' ng'}`} style={{ top: '4%', fontSize: st3.won ? 42 : 34 }} data-msx-r3-prize-stamp={st3.won ? 'win' : 'second'}>{st3.won ? msxR3WinWord(st3.kind, st3.round) : '準優勝'}<small>{cardIconNode(st3.icon, 16)} {st3.name}{st3.won && st3.foe && st3.foe.name ? `・1戦: ${st3.foe.name} に勝った` : ''}</small></div>
@@ -703,7 +705,7 @@ function MsxR3Battle({ run, setRun, v, ev, ctx, bondLv, onPause, debug }) {
     //   古い保存で ごはんの段(stage 'meal')にいた育成も ここに出て、「次へ」で進める(権利は そのまま残る)
     const body = (<>
       <MsxBand s={s} v={v} ev={ev}/>
-      <div className={`v-scene ${st3.won ? '' : 'dk'}`} style={{ flex: '1 1 0', minHeight: 260 }}><img className="bg" src="images/story-bg/monhero_plaza_evening.jpg" alt=""/><div className="sh"/>{st3.won ? <div className="v-burst"/> : null}
+      <div className={`v-scene ${st3.won ? '' : 'dk'}`} style={{ flex: '1 1 0', minHeight: 260 }}><img className="bg" src={msxArenaBg(st3B)} alt=""/><div className="sh"/>{st3.won ? <div className="v-burst"/> : null}
         <div className="gr" style={{ bottom: 'calc(40% - 5px)' }}/><MsxMonArt run={run} className="mon" style={{ bottom: '40%', height: '34%', ...(st3.won ? {} : { filter: 'grayscale(.5) drop-shadow(0 8px 5px #0009)' }) }}/>
         <div className={`v-stamp ${st3.won ? '' : 'ng'}`} style={{ top: '4%', fontSize: st3.won ? 42 : 34 }}>{st3.won ? '優勝!' : '負けた…'}<small>{cardIconNode(st3.icon, 16)} {st3.name}{d.fame ? `・賞金 💰${msxFmt(d.fame)}` : ''}</small></div>
         {!st3.won && !s.over ? (
@@ -722,7 +724,7 @@ function MsxR3Battle({ run, setRun, v, ev, ctx, bondLv, onPause, debug }) {
   const opp = fight.opp;
   // ヒーローズファイナル: 試合の前に、助手が相手を選ぶ(1戦ごとに1回。やり直しでは出さない)
   const pickKey = b.kind === 'summit' ? `${s.turn}:${b.round}` : null;
-  if (pickKey && msxArcHas(SUC, s) && run.arcPick !== pickKey) return <MsxArcPick run={run} v={v} ev={ev} onPause={onPause} ctx={actx} bondLv={bondLv || 1} opp={opp} round={b.round} onDone={() => setRun({ ...run, arcPick: pickKey })}/>;
+  if (pickKey && !lost && msxArcHas(SUC, s) && run.arcPick !== pickKey) return <MsxArcPick run={run} v={v} ev={ev} onPause={onPause} ctx={actx} bondLv={bondLv || 1} opp={opp} round={b.round} onDone={() => setRun({ ...run, arcPick: pickKey })}/>;
   const skip = typeof SUC.canSkip === 'function' && SUC.canSkip(s);
   const foeName = opp.name || msxMonName(opp.species);
 
@@ -740,7 +742,8 @@ function MsxR3Battle({ run, setRun, v, ev, ctx, bondLv, onPause, debug }) {
   if (showOn || showDbg) {
     return <MsxR3Frame run={run} back="中断" onBack={onPause} body={
       <MonsucCupShow startAt={showDbg ? 'card' : undefined} suc={SUC} s={s} me={{ name: run.nick || msxMonName(s.species), colors: Array.isArray(run.colors) ? run.colors : null }} title={b.kind === 'cup' ? msxR3CupName(b.sys, b.name) : name} opp={{ loy: opp.loy, pop: opp.pop }}
-        fight={() => fight} settle={settleShow} onRematch={rematchWith} onNext={nextShow} onClose={onPause} onPhase={setShowPh}/>} foot={null}/>;
+        fight={() => fight} settle={settleShow} onRematch={rematchWith} onNext={nextShow} onClose={onPause} onPhase={setShowPh}
+        lost={lost} onLost={(note) => setRun({ ...run, lost: { ...note, key: msxLostKey(s) } })}/>} foot={null}/>;
   }
   // ---- 負けた(C4): やり直す/あきらめる ----
   if (step === 'lost') {
@@ -750,7 +753,7 @@ function MsxR3Battle({ run, setRun, v, ev, ctx, bondLv, onPause, debug }) {
     const debutLeft = b.kind === 'debut' ? Math.max(0, 3 - (s.debutLoss || 0) - 1) : null;
     const body = (<>
       <MsxBand s={s} v={v} ev={ev}/>
-      <div className="v-scene dk" style={{ flex: '1 1 0', minHeight: 300 }}><img className="bg" src="images/story-bg/monhero_plaza_evening.jpg" alt=""/><div className="sh"/>
+      <div className="v-scene dk" style={{ flex: '1 1 0', minHeight: 300 }}><img className="bg" src={msxArenaBg(b)} alt=""/><div className="sh"/>
         <div className="gr" style={{ bottom: 'calc(44% - 5px)' }}/><MsxMonArt run={run} className="mon" style={{ bottom: '44%', height: '30%', filter: 'grayscale(.5) drop-shadow(0 8px 5px #0009)', transform: 'translateX(-50%) rotate(-8deg)' }}/>
         <div className="v-stamp ng" style={{ top: '5%' }}>負けた…<small>{msxR3BattleIcon(b)} {name} {foeName} に負けた</small></div>
         <div className="v-meal" style={{ borderColor: '#7dd3fc', boxShadow: '0 0 18px #38bdf866' }}>
@@ -787,7 +790,7 @@ function MsxR3Battle({ run, setRun, v, ev, ctx, bondLv, onPause, debug }) {
     const techDistText = (t) => (Array.isArray(t.dist) ? t.dist.map((d) => (typeof MSX_DIST_NAMES !== 'undefined' ? MSX_DIST_NAMES : ['零', '近', '中', '遠'])[d] || '').filter(Boolean).join('・') : '');
     const body = (<>
       <MsxBand s={s} v={v} ev={ev}/>
-      <div className="v-bcs"><img className="bg" src="images/story-bg/monhero_plaza_evening.jpg" alt=""/><div className="sh"/>
+      <div className="v-bcs"><img className="bg" src={msxArenaBg(b)} alt=""/><div className="sh"/>
         <div className="ttl">{name} ・ 1戦</div>
         {s.awake && typeof MsxKira === 'function' && typeof msxKiraOf === 'function' ? <MsxKira kind={msxKiraOf(s.awake)} src={msxMonImg(s.species)} className="ml"><img src={msxMonImg(s.species)} alt="" style={monsterArtStyle(msxMonImg(s.species), { height: '100%', objectFit: 'contain' })}/></MsxKira> : <img className="ml" src={msxMonImg(s.species)} style={monsterArtStyle(msxMonImg(s.species))} alt=""/>}<img className="mr" src={msxMonImg(opp.species)} style={monsterArtStyle(msxMonImg(opp.species))} alt=""/><div className="vsw">VS</div>
         <div className="nb l"><b>{run.nick}</b><small><i className={msxRankCls(ev.rank)}>{ev.rank}</i> {msxFmt(ev.power)}</small></div>

@@ -78,9 +78,12 @@ const monsucLossWhy = (log, meName) => {
 // 技が届く間合い(0〜3 のどれに届く技があるか)
 const monsucReachOf = (techs) => [0, 1, 2, 3].map((d) => (Array.isArray(techs) ? techs : []).some((t) => t && Array.isArray(t.dist) && t.dist.includes(d)));
 const MSC_VENUE_IMG = Object.freeze({
-  debut: 'images/success/scenes/venue-debut.png', cup: 'images/success/scenes/venue-cup.png',
-  hero: 'images/success/scenes/venue-hero.png', summit: 'images/success/scenes/venue-summit.png',
+  // 試合の闘技場(images/success/bout)を1枚に重ねた絵。tools/success/art/venue-flat.py が作る(r1226-076)
+  debut: 'images/success/venues/debut.webp', cup: 'images/success/venues/cup.webp',
+  hero: 'images/success/venues/hero.webp', summit: 'images/success/venues/summit.webp',
 });
+// 大会の札・組み合わせ・結果の背景。b = s.battle と同じ形({ kind, star, sys })。会場の選び方は試合と同じ
+const msxArenaBg = (b) => { const k = b && b.kind; return MSC_VENUE_IMG[k === 'summit' || k === 'debut' ? k : k === 'cup' && (String(b.sys || '').startsWith('hero') || b.star >= 4) ? 'hero' : 'cup']; };
 // 特別な1話の効き目(芯 ASST_STORY[aid].special)→ 対戦の芯の上乗せ(buffs)と、カットインの見え方
 const MSC_SPECIAL = Object.freeze({
   mua: { word: '声援!', sub: 'みんなの声が 届いた' },
@@ -387,7 +390,7 @@ const MSC_CSS = `
 .msc-hero.lose::before{content:'';position:absolute;inset:0;z-index:1;background:linear-gradient(180deg,rgba(15,23,42,.78),rgba(15,23,42,.9));-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)} /* バ-03: 観客席の点に字が埋もれる → 暗く・ぼかす */
 @keyframes msc-spin{to{transform:rotate(360deg)}}
 .msc-hero .big{position:absolute;z-index:3;left:0;right:0;top:14px;text-align:center;font-size:54px;font-weight:900;letter-spacing:.06em;animation:msc-fade .5s ease-out both}
-.msc-hero.win .big{color:#fde047;-webkit-text-stroke:2px #9a3412;text-shadow:0 5px 0 #7c2d12,0 0 22px rgba(251,191,36,.85)}
+.msc-hero.win .big{color:#fde047;-webkit-text-stroke:2px #9a3412;text-shadow:0 5px 0 #7c2d12,0 0 22px rgba(251,191,36,.85);paint-order:stroke fill}
 .msc-hero.lose .big{left:50%;right:auto;width:max-content;max-width:92%;color:#fff;-webkit-text-stroke:2px #0f172a;paint-order:stroke fill;text-shadow:0 4px 0 #0f172a,0 0 14px rgba(0,0,0,.9);font-size:46px;background:rgba(2,6,23,.72);border-radius:14px;padding:0 16px 4px;animation:msc-lose-drop .7s cubic-bezier(.3,1.5,.6,1) both}
 @keyframes msc-lose-drop{from{opacity:0;transform:translate(-50%,-60px) rotate(0)}to{opacity:1;transform:translate(-50%,0) rotate(-4deg)}}
 .msc-hero.lose .sub{top:92px}
@@ -808,8 +811,14 @@ function MonsucCupWin({ suc, s, info, match, out, onNext }) {
   );
 }
 
+// 負けた画面に出す中身(最後に受けた技の名前・負けたわけ)。試合の記録が無ければ空
+const monsucLoseNote = (log, meName) => {
+  if (!Array.isArray(log)) return {};
+  const t = log.filter((x) => x && x.ev === 'tech' && x.side === 'B' && x.hit);
+  return { foe: t.length && t[t.length - 1].name ? String(t[t.length - 1].name) : '', why: monsucLossWhy(log, meName) || '' };
+};
 // ---- 負け(C4)。やり直し(砂時計)か あきらめる ----
-function MonsucCupLose({ suc, s, info, match, onRematch, onGiveUp, onSkipAnim }) {
+function MonsucCupLose({ suc, s, info, match, note, onRematch, onGiveUp, onSkipAnim }) {
   const o = info.opp || {};
   const b = s.battle || {};
   const left = Math.max(0, mscNum(suc.REMATCH && suc.REMATCH.max, 3) - mscNum(s.rematchUsed));
@@ -817,13 +826,9 @@ function MonsucCupLose({ suc, s, info, match, onRematch, onGiveUp, onSkipAnim })
   const can = (k) => (typeof suc.canRematch === 'function' ? suc.canRematch(s, k) : has(k) > 0 && left > 0);
   const summit = b.kind === 'summit';
   const coach = mscAssistant(s.aid);
-  const why = (() => {
-    if (!match || !match.r) return '';
-    const t = match.r.log.filter(x => x.ev === 'tech' && x.side === 'B' && x.hit);
-    return t.length ? `${t[t.length - 1].name}が 効いてたね…` : 'あと少しだったね…';
-  })();
-  // なぜ負けたか(1行・Fable の点検①-7)
-  const lossWhy = match && match.r ? monsucLossWhy(match.r.log, info.meName) : null;
+  const nt = note || monsucLoseNote(match && match.r ? match.r.log : null, info.meName); // note: 負けたときに控えた中身(開き直しても同じ文を出す)
+  const why = nt.foe ? `${nt.foe}が 効いてたね…` : nt.why != null ? 'あと少しだったね…' : '';
+  const lossWhy = nt.why || null; // なぜ負けたか(1行・Fable の点検①-7)
   return (
     <div className="msc-wrap" data-msc-lose>
       <div className="msc-hero lose" style={{ backgroundImage: `url(${MSC_VENUE_IMG[info.venue] || MSC_VENUE_IMG.cup})` }}>
@@ -852,10 +857,10 @@ function MonsucCupShow(props) {
   const b = (s && s.battle) || {};
   return <MonsucCupShowInner key={[s && s.id, s && s.turn, b.kind, b.id, b.round, b.retry, b.again, b.reroll].join('|')} {...props}/>;
 }
-function MonsucCupShowInner({ suc, s, me, settle, onRematch, onNext, onClose, startAt, previewOut, fight, opp, title, autoOnly, onPhase }) {
+function MonsucCupShowInner({ suc, s, me, settle, onRematch, onNext, onClose, startAt, previewOut, fight, opp, title, autoOnly, onPhase, lost, onLost }) {
   const [engine, setEngine] = useState(typeof window !== 'undefined' ? window.ASSISTANT_MASMON_BATTLE || null : null);
   const [failed, setFailed] = useState(false);
-  const [phase, setPhase] = useState(startAt || 'bracket'); // bracket → card → cutin → match → win / lose
+  const [phase, setPhase] = useState(lost ? 'lose' : startAt || 'bracket'); // lost = 前に負けたときの控え(開き直しても「やり直す/あきらめる」から続ける)。bracket → card → cutin → match → win / lose
   const [out, setOut] = useState(startAt === 'win' ? (previewOut || {}) : null); // startAt・previewOut は止め絵を撮るときだけ
   const rootRef = useRef(null);
   // バトルの曲は試合のあいだ(cutin・match)だけ。組み合わせ表・札・決着はモンサクの曲(cupPre・cupWin・cupLose。2026-11-14 社長の曲)
@@ -904,10 +909,17 @@ function MonsucCupShowInner({ suc, s, me, settle, onRematch, onNext, onClose, st
   const odds = useMemo(() => (engine && oddsInput ? monsucOdds(engine, oddsInput) : null), [engine, oddsInput]);
   // 自分で操作した試合の結果(負けの画面の「何が効いたか」に使う)
   const [played, setPlayed] = useState(null);
+  const [lostNote, setLostNote] = useState(lost || null); // 負けた試合の控え { use, foe, why }
   const shown = played && played.result ? { ...match, r: played.result } : match;
+  // 技の熟練は、画面で戦った試合で使った回数で数える(記録が無い「結果だけ見る」などは、これまでどおり計算ずみの試合)
+  const useOf = (x) => (x && x.result && Array.isArray(x.result.log) && typeof suc.techUseOf === 'function' ? suc.techUseOf(x.result.log, 'A') : undefined);
   const finish = (won, extra) => {
-    if (extra && extra.result) setPlayed(extra);
-    if (won) { const o = typeof settle === 'function' ? settle(true) : null; setOut(o || {}); setPhase('win'); } else setPhase('lose');
+    const now = extra && extra.result ? extra : null; setPlayed(now); // やり直したあとの「結果だけ見る」で、前の試合の記録を残さない
+    if (won) { const o = typeof settle === 'function' ? settle(true, useOf(now)) : null; setOut(o || {}); setPhase('win'); return; }
+    // 負けた: 選ぶ前に閉じても続けられるように、先に控えを渡して保存してもらう
+    const r = now ? now.result : match && match.r; const note = { use: useOf(now), ...monsucLoseNote(r && r.log, info && info.meName) };
+    setLostNote(note); if (typeof onLost === 'function') onLost(note);
+    setPhase('lose');
   };
   const canSkip = typeof suc.canSkip === 'function' && suc.canSkip(s);
   let body = null;
@@ -923,7 +935,7 @@ function MonsucCupShowInner({ suc, s, me, settle, onRematch, onNext, onClose, st
       : <p className="msc-note">{failed ? '試合を読み込めませんでした。もう1度開いてください' : '試合の準備をしています…'}</p>;
   }
   else if (phase === 'win') body = <MonsucCupWin suc={suc} s={s} info={info} match={shown} out={out} onNext={() => onNext && onNext(out)}/>;
-  else if (phase === 'lose') body = <MonsucCupLose suc={suc} s={s} info={info} match={shown} onRematch={(k) => onRematch && onRematch(k)} onGiveUp={() => { const o = typeof settle === 'function' ? settle(false) : null; if (onNext) onNext(o); }}/>;
+  else if (phase === 'lose') body = <MonsucCupLose suc={suc} s={s} info={info} match={shown} note={lostNote} onRematch={(k) => onRematch && onRematch(k)} onGiveUp={() => { const o = typeof settle === 'function' ? settle(false, (lostNote && lostNote.use) || undefined) : null; if (onNext) onNext(o); }}/>;
   return (
     <div className="msc-root ambw-root" ref={rootRef} data-msc-root data-msc-phase={phase}>
       <style>{AMBW_CSS}{MSC_CSS}</style>

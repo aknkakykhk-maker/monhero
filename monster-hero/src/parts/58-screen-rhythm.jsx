@@ -19,7 +19,7 @@ function RhythmInfoScreen({
   return (
       <main data-rhythm-info className="flex h-full flex-1 flex-col bg-slate-950 text-white">
         <header className="z-10 flex shrink-0 items-center gap-2 border-b border-cyan-400/15 bg-slate-950/95 px-3 py-1" style={{paddingTop:'calc(0.25rem + var(--mh-sa-top))'}}>
-          <button aria-label="HOMEへ戻る" onClick={returnToHome} className="flex min-h-[44px] items-center gap-0.5 px-2 text-slate-400"><ArrowLeft size={18}/><span className="whitespace-nowrap text-[11px] font-black">HOMEへ戻る</span></button>
+          <button aria-label="ホームへ戻る" onClick={returnToHome} className="flex min-h-[44px] items-center gap-0.5 px-2 text-slate-400"><ArrowLeft size={18}/><span className="whitespace-nowrap text-[11px] font-black">ホームへ戻る</span></button>
           <div className="min-w-0"><small className="block text-[8px] font-black text-cyan-300">COMING SOON</small><h2 className="text-sm font-black tracking-widest text-cyan-200">モンヒロビート</h2></div>
         </header>
         <div className="flex-1 overflow-y-auto mh-scroll px-4 pb-6 pt-3" style={{paddingBottom:'calc(1.5rem + var(--mh-sa-bottom))'}}>
@@ -37,7 +37,7 @@ function RhythmInfoScreen({
               {jaWrap('いまは譜面を制作している段階です。通常プレイからは開始できません。ハイスコアの記録や報酬の付与も行いません。')}
             </small>
           </div>
-          <button onClick={returnToHome} className="mt-5 min-h-[48px] w-full rounded-xl bg-slate-700 text-sm font-black">HOMEへ戻る</button>
+          <button onClick={returnToHome} className="mt-5 min-h-[48px] w-full rounded-xl bg-slate-700 text-sm font-black">ホームへ戻る</button>
         </div>
       </main>
   );
@@ -394,7 +394,9 @@ function RhythmSongSelectScreen({
   setQuickRunStartError, setQuickRunStopConfirm, setRhythmSelectedDifficultyId, setRhythmSelectedSongId, spotClass,
   startQuickRunFromRhythm, wave, monsterSlots=[], raidChallenge=null, debugAll=false,
 }) {
-      // ランキングの「みんな」の行から飛んで来た時だけ、選んだ曲の行を一覧のまん中へ寄せる(1回だけ)
+      // 広い画面(タブレット・折りたたみ・パソコン)では、マルチの選曲と同じ「左に一覧・右に選んだ曲」で幅いっぱいに使う(2026-12-26 r1226-051)
+        const soloWide=useRhythmMultiSelectLayout()==='wide'&&!debugAll&&homeRefreshOn();
+        // ランキングの「みんな」の行から飛んで来た時だけ、選んだ曲の行を一覧のまん中へ寄せる(1回だけ)
       const [fromRankAll]=useState(()=>{const jumped=!debugAll&&RHYTHM_RANK_ALL.jumped;RHYTHM_RANK_ALL.jumped=false;return jumped;});
       // ★デバッグの全解放の曲えらび(debugAll・2026-10-26 社長室「デバッグモードが分かりにくい: モンヒロビートのデバッグの曲えらびを本物と同じ画面に」)。
       //   同じ画面を使い、曲は公開曲・公開前・試作の枠を全部、難易度は HELL まで、鍵は見ない(unlockAll)。演奏は記録しない(呼ぶ側が from:'proto')。
@@ -517,7 +519,7 @@ function RhythmSongSelectScreen({
         [!!rhythmEventNotice,!!rhythmSixLaneIntroVisible,!!rhythmLookIntroVisible,!!quickRhythmBackgroundVisible].filter(Boolean).length;
       return (<>
       {!debugAll&&(homeRefreshOn()?ensureRefreshBeatCss():<style data-rhythm-solo-picker-skin>{RHYTHM_SOLO_PICKER_CSS}</style>)}
-      <main data-rhythm-demo-home={debugAll?undefined:true} data-rbt-songs={!debugAll&&homeRefreshOn()?'1':undefined} data-rhythm-debug-select={debugAll?true:undefined} className="relative flex h-full min-h-0 flex-1 flex-col overflow-hidden bg-slate-950 text-white">
+      <main data-rhythm-demo-home={debugAll?undefined:true} data-rbt-songs={!debugAll&&homeRefreshOn()?'1':undefined} data-mls={soloWide?'wide':undefined} data-rhythm-debug-select={debugAll?true:undefined} className="relative flex h-full min-h-0 flex-1 flex-col overflow-hidden bg-slate-950 text-white">
         {/* 周回を締めているあいだ。いまは報酬の付与と記録だけで端末の中で完結するので
             ほぼ一瞬だが、まれに引っかかったときに2度押しされないよう薄い幕だけ残す
             (2026-09-14・ユーザー指摘「待ち時間が長くてストレス」。
@@ -784,7 +786,7 @@ function RhythmSongSelectScreen({
             「これは体験版です…」の長い断り書きと横画面の案内はここから外した。
             曲を選ぶ画面でいちばん要るのは曲の並びで、読み物は場所を取りすぎるため
             (2026-09-05・ユーザー指示)。同じ内容はチュートリアルと「📖 遊びかた」にある。 */}
-        <RhythmSongSelect soloPanel={!debugAll}
+        <RhythmSongSelect soloPanel={!debugAll} roomLayout={soloWide?'wide':''}
           squeezeWide
           songs={songs}
           difficulties={difficulties}

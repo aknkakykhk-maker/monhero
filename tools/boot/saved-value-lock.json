@@ -391,6 +391,7 @@
   "mh_rank_",
   "mh_ranking_cache",
   "mh_ranking_debug",
+  "mh_ranking_refused_v1",
   "mh_refresh",
   "mh_restore_score_leftover_v1",
   "mh_rhythm_achievements_v1",

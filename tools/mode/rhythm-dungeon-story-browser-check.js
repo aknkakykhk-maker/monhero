@@ -4,6 +4,7 @@
 //   ② デバッグの印を入れた端末では、HOME に着くと第1話が流れ、最後まで送れて(14行)、見た印(mh_rhythm_event_story_v1 の id)が付く
 //   ③ 初級を踏破していない人には第2話は届かない。踏破した人には第2話(9行)が届く(1回に1話)
 //   ④ ダンジョンの中: 中級B5(ボスの階の前)に1行・無限回廊の次が11階(10階に到達)に帯。ふつうの階には出ない。帯をタップすると消える
+//      無限回廊の B11 から先は EXPERT を開いた曲が要る(r1226-038)ので、帯を見る端末は曲を開いておく。開いていない間は「曲が必要」の知らせだけで、開いて戻ると帯が出る
 //   node tools/mode/rhythm-dungeon-story-browser-check.js
 //   SHOT_DIR=<フォルダ> SHOT_W=320 SHOT_H=568 SHOT_TAG=s320 を付けると止め絵も撮る
 const { passTitle } = require('../boot/pass-boot');
@@ -117,10 +118,14 @@ const serve = () => new Promise((r) => { const s = http.createServer((req, res) 
       if (story) { const r = await playThrough(o.page, story, '第2話', null); check('③ 第2話は 9行', r.lines === 9, `${r.lines}行`); }
       await o.ctx.close(); }
     // ④ ダンジョンの中の帯
-    const band = async (courseKind, patch, label, expect) => {
-      const o = await open({ preview: true, seen: IDS }); await o.boot();
+    // 曲を開いておく(どの曲も HARD をアシストなしでクリア済み → EXPERT が開く)。保存の形は本物の自己ベストと同じ
+    const openExpert = (page) => page.evaluate(() => { const rec = Object.fromEntries(rhythmDungeonPickableIds().map((id) => [id, { HARD: { bestScore: 800000, maxCombo: 10, played: true, clear: true } }]));
+      for (const k of ['mh_rhythm_best_v1', 'mh_rhythm_best_v2']) localStorage.setItem(k, JSON.stringify(rec)); });
+    const band = async (courseKind, patch, label, expect, { expert = true, from = null } = {}) => {
+      const o = from || await open({ preview: true, seen: IDS }); if (!from) await o.boot();
+      if (expert) { await o.page.waitForFunction(() => typeof rhythmDungeonPickableIds === 'function', null, { timeout: 30000 }); await openExpert(o.page); await o.boot(); }
       await o.page.waitForFunction(() => typeof RHYTHM_DUNGEON_STORE !== 'undefined', null, { timeout: 30000 }).catch(() => {});
-      await o.page.evaluate(async ([kind, p]) => {
+      if (!from) await o.page.evaluate(async ([kind, p]) => {
         await RHYTHM_DUNGEON_STORE.load();
         await RHYTHM_DUNGEON_STORE.update((s) => ({ run: { ...rhythmDungeonNewRun(kind, Date.now(), RHYTHM_DUNGEON_STORE.today()), ...p } }));
       }, [courseKind, patch]);
@@ -144,6 +149,10 @@ const serve = () => new Promise((r) => { const s = http.createServer((req, res) 
       check('④ 帯をタップすると消える', !(await o.page.$('[data-rhythm-dungeon-story-band]')));
       check('④ 実行時エラーが無い', o.errors.length === 0, o.errors.join(' / ').slice(0, 200)); await o.ctx.close(); }
     { const o = await band('endless', { floor: 11, cleared: 10 }, '無限回廊の次が11階(10階に到達)に、ききのひとこと', /10階に到達.*もう10階でつ/); await shot(o.page, '4-endless'); await o.ctx.close(); }
+    { const o = await band('endless', { floor: 11, cleared: 10 }, 'EXPERT を開いた曲が無い時の11階には、帯を出さない', null, { expert: false });
+      check('④ 代わりに「EXPERT の曲が必要」の知らせが出る', !!(await o.page.$('[data-rhythm-dungeon-need="EXPERT"]')));
+      await band('endless', {}, 'EXPERT を開いて戻ると、同じ11階で、ききのひとことが見られる', /10階に到達.*もう10階でつ/, { from: o });
+      check('④ 曲を開いた後は、知らせが消える', !(await o.page.$('[data-rhythm-dungeon-need]'))); await o.ctx.close(); }
     { const o = await band('middle', { floor: 2, cleared: 1 }, '中級B2(ふつうの階)には出ない', null); await o.ctx.close(); }
     { const o = await band('endless', { floor: 101, cleared: 100 }, '無限回廊の次が101階(100階に到達)に、4人そろう', /100階に到達.*100階でつ.*100階だって.*100階笑.*全員そろって100階/); await o.ctx.close(); }
   } finally { await browser.close(); server.close(); }

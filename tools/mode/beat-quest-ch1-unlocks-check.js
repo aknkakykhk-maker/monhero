@@ -43,7 +43,8 @@ vm.runInContext(between('const BEAT_QUEST_CH1_FORGE_EP', '// まとめて分解'
   // 新しい武器を持っている時は「育てる」の知らせ。実際に開く話(BEAT_QUEST_FARM_OPEN / BEAT_QUEST_CRAFT_OPEN)と同じ話で出て、鍛冶場の言葉は出ない
   const part = (f, n) => { const t = fs.readFileSync(path.join(__dirname, '../../monster-hero/src/parts', f), 'utf8'), m = new RegExp('const ' + n + ' = Object\\.freeze\\((\\{[^}]*\\})\\)').exec(t); assert(m, n); return vm.runInNewContext('(' + m[1] + ')'); };
   const farm = part('39-beat-quest-farm.jsx', 'BEAT_QUEST_FARM_OPEN'), craft = part('39-beat-quest-auto.jsx', 'BEAT_QUEST_CRAFT_OPEN');
-  const want = { [farm.plus]: '強化', [craft.craft]: '作る', [farm.dup]: '重ねる', [farm.insc]: '刻印', [craft.legend]: '伝説を作る' };
+  const lab = Number(/const BEAT_QUEST_LAB_EP = (\d+);/.exec(fs.readFileSync(path.join(__dirname, '../../monster-hero/src/parts/39-beat-quest-lab.jsx'), 'utf8'))[1]); // 研究所になる話(博士に会う話)
+  const want = { [farm.plus]: '強化', [craft.craft]: '作る', [lab]: '研究所', [farm.dup]: '重ねる', [farm.insc]: '刻印', [craft.legend]: '伝説を作る' };
   assert.deepEqual(Object.fromEntries(Object.entries(env.BEAT_QUEST_CH1_GROW_COACH).map(([n, v]) => [n, v[0]])), want);
   for (let n = 1; n <= 12; n++) for (const insc of [true, false]) { const c = show(n, {}, 'win', false, { insc }), name = n === 1 ? '装備工房' : n === farm.insc && !insc ? null : want[n] || null; assert.equal(c ? c[0] : null, name); if (c) assert.ok(!/鍛冶場|限界突破|進化/.test(c.join())); notices++; }
   console.log('合格：鍛冶場の可否と更新入口 '+boundaries+'組、初回／再戦／未受領など '+(notices+5)+'組。');

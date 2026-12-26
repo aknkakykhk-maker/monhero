@@ -1,0 +1,14 @@
+// 博士の一言が欄に入るか・結果の印と重なるかを、全部の一言で測る。 SITE= node say.js 大きさ [足すCSS] [撮る先]
+const fs=require('fs');const src=fs.readFileSync(__dirname+'/lab.js','utf8');
+const size=process.argv[2],css=process.argv[3]&&fs.existsSync(process.argv[3])?fs.readFileSync(process.argv[3],'utf8'):'';
+process.env.OUT=process.env.OUT||'/tmp/claude-0/s/935112406542/scratchpad/kit/say';
+const body=src.replace(/for\(const \[id,op\] of Object\.entries\(OPS\)\)\{[\s\S]*?\n  \}\n \}catch\(e\)\{say\(false,'止まった/,`
+  const CSS=${JSON.stringify(css)};
+  const meas=async(name)=>{if(CSS)await page.addStyleTag({content:CSS});await wait(250);const r=await js(()=>{const p=document.querySelector('.bql-say'),lab=p.closest('.lab'),L=lab.getBoundingClientRect(),st=lab.querySelector('.bqf-res,.res')||document.querySelector('.bqf-res,.mhqg-stage>.res'),out=[];const T=Object.values(BEAT_QUEST_LAB_SAY).flat();const old=p.innerHTML;for(const t of T){p.innerHTML=t.replace(/、/g,'、|').replace(/ /g,' |').split('|').map(x=>'<span>'+x.trim()+'</span>'+(x.endsWith(' ')?' ':'')).join('');const b=p.getBoundingClientRect(),s=st&&st.getBoundingClientRect();out.push({t,lines:Math.round((b.height-8)/parseFloat(getComputedStyle(p).lineHeight)),cut:Math.max(0,Math.round(b.bottom-L.bottom)),over:s&&Math.min(b.right,s.right)-Math.max(b.left,s.left)>4?Math.max(0,Math.round(Math.min(b.bottom,s.bottom)-Math.max(b.top,s.top))):0})}p.innerHTML=old;const cs=getComputedStyle(p);return{lab:[Math.round(L.width),Math.round(L.height)],fs:cs.fontSize,mw:Math.round(p.getBoundingClientRect().width),stamp:!!st,n:out.length,bad:out.filter(x=>x.cut||x.over>5).map(x=>[x.t,x.lines,x.cut,x.over].join(' '))}});console.log(size,name,JSON.stringify(r));await page.screenshot({path:OUT+'/say-'+name+'-'+size+(CSS?'-ato':'')+'.jpg',type:'jpeg',quality:88})};
+  await luck(0.5);await luck(0);await OPS.plus.open();await OPS.plus.go();await wait(900);await meas('plus');
+  await OPS.dup.open();await OPS.dup.go();await wait(900);await meas('dup');
+  await OPS.craft.open();await OPS.craft.go();await wait(900);await meas('craft');
+  await OPS.gear.open();await OPS.gear.go();await wait(900);await meas('gear');
+  await OPS.reroll.open();await OPS.reroll.go();await wait(900);await meas('reroll');
+ }catch(e){say(false,'止まった`);
+require('vm').runInThisContext(require('module').wrap(body))(exports,require,module,__filename,__dirname);
