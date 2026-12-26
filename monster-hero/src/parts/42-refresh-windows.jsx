@@ -28,6 +28,16 @@ ${RF_H} .mh-msheet.rf[data-stone=violet] .mh-msheet-box{background:linear-gradie
 ${RF_H} .mh-msheet.rf[data-stone=violet] .mh-msheet-hd{background:${rfStone('#4a3378', 60, 0, '#0000')}}
 ${RF_H} .mh-msheet.rf[data-stone=violet] .mh-msheet-ft{background:#150e26;border-top-color:#58457f}
 ${RF_H} .mh-msheet.rf[data-stone=violet] .mh-msheet-btn:not(.go,.danger)${RF_NM}:enabled{background:${rfStone('#66539a', 150, 40)}!important}
+/* 戦いの中の窓は、難易度の札と同じ茶の石 */
+${RF_H} .mh-msheet.rf[data-stone=brown]{background:#0b0605d9!important}
+${RF_H} .mh-msheet.rf[data-stone=brown] .mh-msheet-box{background:linear-gradient(#1f1512e6,#170f0de6) padding-box,var(--rf-st,none) 0 0/240px padding-box,linear-gradient(#5c4740,#5c4740) padding-box,${RF_GOLD}}
+${RF_H} .mh-msheet.rf[data-stone=brown] .mh-msheet-hd{background:${rfStone('#6d5047', 60, 0, '#0000')}}
+${RF_H} .mh-msheet.rf[data-stone=brown] .mh-msheet-ft{background:#1b1210;border-top-color:#6b5148}
+${RF_H} .mh-msheet.rf[data-stone=brown] .mh-msheet-btn:not(.go,.danger)${RF_NM}:enabled{background:${rfStone('#8a7067', 150, 40)}!important}
+${RF_H} .mh-msheet.rf[data-stone=brown] :is(.mh-win-rows,.mh-win-slab,.mh-win-pick){border-color:#5a443d;background:${RF_POLISH.replace('#0b1512,#16241f', '#120b0a,#1e1412')}}
+${RF_H} .mh-msheet.rf[data-stone=brown] :is(.border-t,.border-b){border-color:#5a443d}
+.mh-win-slab{padding:10px 12px;border:1px solid #47574f;border-radius:10px;background:#10201b;box-shadow:inset 0 1px 3px #000;color:#fff6dc;text-align:left}
+.mh-win-h{display:flex;align-items:center;gap:8px;margin:0 0 8px;font-size:13px;font-weight:900;color:#ffe2a0}.mh-win-h::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,#e0ad4599,#0000)}.mh-win-h b{color:#fff6dc;font-variant-numeric:tabular-nums}
 /* もらった物の行: 磨いた面に、円い石の台の絵 → 名前 → 数 */
 ${RF_H} .mh-win-item{display:flex;min-height:52px;align-items:center;gap:10px;padding:4px 12px 4px 6px;border:1px solid #47574f;border-radius:10px;background:${RF_POLISH};box-shadow:inset 0 1px 3px #000}
 ${RF_H}[data-mh-card] .mh-win-item{border-color:#3a516b;background:linear-gradient(#0b1420,#142235)}
