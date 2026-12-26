@@ -137,6 +137,25 @@ function syncPartsAndGameSystem({ dryRun = false, fromParts = false } = {}) {
   throw new Error('parts と game-system.jsx の両方が別々に変更されています。どちらを正とするか決めて、parts を正にするなら `node tools/build.js --from-parts`、game-system.jsx を正にするなら parts を git checkout で戻してから `node tools/build.js` を実行してください');
 }
 
+// 配信用は行番号を保ったまま、行頭の空白だけを省く。
+// テンプレート内の台詞・CSS、行継続した文字列、ライセンス注記はそのまま残す。
+function trimReleaseIndent(code) {
+  const ast = require('@babel/parser').parse(code, { sourceType: 'script', attachComment: false });
+  const spans = [...ast.comments];
+  babel.types.traverseFast(ast, node => {
+    if ((node.type === 'TemplateElement' || node.type === 'StringLiteral' || node.type === 'DirectiveLiteral')
+        && node.loc.start.line !== node.loc.end.line) spans.push(node);
+  });
+  spans.sort((a, b) => a.start - b.start);
+  let i = 0;
+  return code.replace(/\n +/g, (space, offset) => {
+    // 関数やオブジェクトの終端を行頭の深さで識別する検査がある。
+    if (code[offset + space.length] === '}') return space;
+    while (i < spans.length && spans[i].end <= offset) i++;
+    return i < spans.length && spans[i].start <= offset ? space : '\n';
+  });
+}
+
 // game-system.jsx をBabelで変換する。構文エラーはここで例外になる(check-syntax.jsもこれを使う)
 // forRelease: 配信用(build.js)だけコメントを外す。コメントは実行に関係せず、
 // 本体の約2割を占めていて、更新のたびに全員が取り直していた(gzip後で約375KB)。
@@ -157,8 +176,9 @@ function transformGameSystem({ forRelease = false } = {}) {
     ...(forRelease ? { generatorOpts: { jsescOption: { minimal: true } } } : {}),
     sourceType: 'script',
   });
-  writeTransformCache(cached.file, out.code);
-  return out.code;
+  const code = forRelease ? trimReleaseIndent(out.code) : out.code;
+  writeTransformCache(cached.file, code);
+  return code;
 }
 
 // 変換の使い回し(2026-12-09 r1209-005 ⑤ 検査を速くする)。
@@ -174,7 +194,7 @@ function readTransformCache(src, forRelease) {
   if ((process.env.CI && !process.env.MH_TRANSFORM_CACHE_DIR) || process.env.MH_NO_TRANSFORM_CACHE) return { code: null, file: null };
   try {
     const versions = ['@babel/core', '@babel/preset-react'].map((n) => require(`${n}/package.json`).version).join('/');
-    const key = require('crypto').createHash('sha256').update(`v1\n${versions}\n${forRelease ? 'release' : 'check'}\n`).update(src).digest('hex').slice(0, 32);
+    const key = require('crypto').createHash('sha256').update(`v1\n${versions}\n${forRelease ? 'release-indent2' : 'check'}\n`).update(src).digest('hex').slice(0, 32);
     const file = path.join(TRANSFORM_CACHE_DIR, `${key}.js`);
     if (!fs.existsSync(file)) return { code: null, file };
     const text = fs.readFileSync(file, 'utf8');
