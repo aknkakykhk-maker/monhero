@@ -1,6 +1,6 @@
 # ビートクエスト体験版 公開の時に出る文と、入れる手順(2026-12-25)
 
-**文の正本は `monster-hero/data/changelog.js` の「ビートクエスト体験版が、新しくなって戻ってきました」と `monster-hero/data/help.js` の `beat-quest`。** 下の写しは 12/26 朝の物で、その後に「総合力」「推奨」「今日勝った数」「正式版への引き継ぎ」を足し、話し言葉を直した(ビークエくん125)。
+**文の正本は `monster-hero/data/changelog.js` の「ビートクエスト体験版が、新しくなって戻ってきました」と `monster-hero/data/help.js` の `beat-quest`。** 下の写しは 12/26 朝の物で、その後に「総合力」「推奨」「アビリティ」「今日勝った数」「正式版への引き継ぎ」を足し、話し言葉を直した(ビークエくん125)。
 
 **まだ何も出ていない。** 社長が iPhone で見て合図をくれるまで、公開の印は切のまま。文は枝のデータから道具で写した(手で打ち直していない)。
 
@@ -139,13 +139,14 @@
 
 公開の PR は出していない。社長の合図の後に出す。
 
-下の表の物は、`python3 docs/progress/beat-quest-trial-release-2026-12-25/kokai.py --aizu <合図の台帳の番号>` で一度に入る(印3つ・ポスター・お知らせの日時)。**社長の合図が窓口から来るまで動かさない。** 12/25 に手元で1回試し、元に戻してある。
+下の表の物は、`python3 docs/progress/beat-quest-trial-release-2026-12-25/kokai.py --aizu <合図の台帳の番号>` で一度に入る(印4つ・ポスター・お知らせの日時)。**社長の合図が窓口から来るまで動かさない。** 12/25 に手元で1回試し、元に戻してある。
 
 | 所 | 変える事 |
 | --- | --- |
 | `src/parts/39-beat-quest.jsx` | `BEAT_QUEST_RELEASE` を真に |
 | `src/parts/10-core.jsx` | `BEAT_QUEST_TRIAL_NOTICE_RELEASE` を真に(必ず上と一緒) |
 | `BEAT_QUEST_WIELD_RELEASE` の所(`node tools/ctx.js find BEAT_QUEST_WIELD_RELEASE`) | 真に(装備した武器を持って戦う・r1223-698。必ず上と一緒) |
+| `src/parts/39-beat-quest-perk-ui.jsx` | `BEAT_QUEST_PERK_ON` を真に(アビリティ・r1223-926・933。必ず上と一緒。切のままだと、ヘルプとお知らせに書いたアビリティが画面に無い) |
 | `data/changelog.js` | 上の項目の日時を、PR を出す時の実際の時刻に(書いてある日時から3日より遅れると NEW が付かない)・ポスターの絵を付ける・`newsPin`(お知らせの一番上に留める期限。今は大型アップデートと同じ 2027-01-06)を、公開の日に合わせて直す |
 | `data/breeder.js` | 告知のお話の絵を「体験版 公開中」のポスターに |
 | `src/parts/39-beat-quest.jsx` | `BEAT_QUEST_TRIAL` は真のまま(体験版の形) |

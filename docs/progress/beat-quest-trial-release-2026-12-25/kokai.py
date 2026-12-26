@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""ビートクエスト体験版の公開の時に入れる物を、一度で入れる(印3つ・お知らせの日時と絵・告知のお話の絵)。
+"""ビートクエスト体験版の公開の時に入れる物を、一度で入れる(印4つ・お知らせの日時と絵・告知のお話の絵)。
   python3 docs/progress/beat-quest-trial-release-2026-12-25/kokai.py --aizu <台帳の番号> [--pin 2027-01-06]
 社長の合図が窓口から来るまで動かさない。--aizu(合図の台帳の番号。例 r1226-001)が無いと、何も書かずに止まる。
 この後: node tools/build.js → beat-quest-release-flags-check.js・beat-quest-release-flip-check.js・beat-quest-trial-check.js・player-words-check.js・image-asset-check.js
-止める時は、印の3つを false に戻すだけ(遊んだ人の保存は消えない)。"""
+止める時は、印の4つを false に戻すだけ(遊んだ人の保存は消えない)。"""
 import sys, re, hashlib, shutil, os, datetime
 A = sys.argv[1:]
 opt = lambda k, d='': A[A.index(k) + 1] if k in A and A.index(k) + 1 < len(A) else d
@@ -15,9 +15,10 @@ def once(p, a, b):
     s = edits.get(p) or open(os.path.join(M, p), encoding='utf8').read()
     if s.count(a) != 1: sys.exit(f'止めました: {p} に「{a[:60]}」が {s.count(a)} か所。何も書いていません')
     edits[p] = s.replace(a, b)
-# 1. 印3つ(必ず一緒)
+# 1. 印4つ(必ず一緒)
 once('src/parts/39-beat-quest.jsx', 'const BEAT_QUEST_RELEASE = false;', 'const BEAT_QUEST_RELEASE = true;')
 once('src/parts/10-core.jsx', 'const BEAT_QUEST_TRIAL_NOTICE_RELEASE = false;', 'const BEAT_QUEST_TRIAL_NOTICE_RELEASE = true;')
+once('src/parts/39-beat-quest-perk-ui.jsx', 'const BEAT_QUEST_PERK_ON = false;', 'const BEAT_QUEST_PERK_ON = true;')
 once('src/parts/39-beat-quest-wield.jsx', 'const BEAT_QUEST_WIELD_RELEASE = false;', 'const BEAT_QUEST_WIELD_RELEASE = true;')
 # 2. ポスター(「体験版 公開中」)。12/15 の絵は残し、新しい名前で足す
 key = lambda f: hashlib.sha256(open(f, 'rb').read()).hexdigest()[:12]
