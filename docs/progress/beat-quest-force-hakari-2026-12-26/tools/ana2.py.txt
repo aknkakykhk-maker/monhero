@@ -1,0 +1,18 @@
+import json,glob,math,sys,collections as C
+R=[json.loads(l) for f in glob.glob(sys.argv[1]) for l in open(f) if l[0]=='{']
+m=lambda a:sum(a)/len(a)
+G=C.defaultdict(dict); L=C.defaultdict(list)
+for r in R:
+    h,f=r['name'].split(':'); (G[(r["no"],r["rate"],f)].setdefault(h,[]) if False else None); G[(r["no"],r["rate"],f)][h]=G[(r["no"],r["rate"],f)].get(h) or r; L[(r["no"],r["rate"],f,h)].append(r)
+out=C.defaultdict(list); fo=C.defaultdict(list)
+for key,d in G.items():
+    b=d['なし']
+    for h,r in [(h,r) for h in d for r in L[key+(h,)]]:
+        if h=='なし': continue
+        for x,y in zip(r['k'],b['k']): out[(h,key[0],key[1])].append(x-y)
+        fo[(h,key[0],key[1])].append(math.log(r['F']/b['F']))
+print('隊の強さが何倍になったか(ふつうの武器と替えた時)')
+rates=sorted({k[2] for k in out}); nos=sorted({k[1] for k in out})
+for h in sorted({k[0] for k in out}):
+    print(h,'式',f"{math.exp(m([v for k in fo if k[0]==h for v in fo[k]])):.2f}",'| 実測',' '.join(f"{no}話{int(r*100)}%:{math.exp(m(out[(h,no,r)])):.2f}" for no in nos for r in rates if (h,no,r) in out),'| 平均',f"{math.exp(m([v for k in out if k[0]==h for v in out[k]])):.2f}", 'ずれ幅±%.2f'%( (sum((v-m([v for k in out if k[0]==h for v in out[k]]))**2 for k in out if k[0]==h for v in out[k])/sum(len(out[k]) for k in out if k[0]==h))**.5/ (sum(len(out[k]) for k in out if k[0]==h))**.5*2))
+print('土台の k', {f"{no}-{r}": round(math.exp(m([m(d['なし']['k']) for kk,d in G.items() if kk[:2]==(no,r)])),2) for no in nos for r in rates})

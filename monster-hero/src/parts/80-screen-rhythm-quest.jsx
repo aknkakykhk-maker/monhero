@@ -1924,7 +1924,7 @@ const BeatQuestTrainIntro = () => {
     return () => { alive = false; };
   }, []);
   const lines = [<><span className="mhbq-unlock-nowrap">ボスと1戦。</span><span className="mhbq-unlock-nowrap">経験値を獲得。</span><span className="mhbq-unlock-nowrap">1日5回まで。</span></>, beatQuestUnlockText('チーム総合力は|3体の総合力の合計です。\n推奨より高いほど|譜面がやさしくなります。'),
-    beatQuestUnlockText(beatQuestNoGear() ? '準備ができたら|「修行に出る」を|押してください。' : '狙う戦利品を選んで|「修行に出る」を|押しましょう。')];
+    beatQuestUnlockText(beatQuestNoGear() ? '準備ができたら|「修行に出る」を|押してください。' : '戦利品を選び、|「修行に出る」を|押してください。')];
   const next = () => {
     if (step < lines.length - 1) { setStep(step + 1); return; }
     beatQuestTrainIntroSeen = true; setStep(-1);
@@ -2096,7 +2096,7 @@ const BeatQuestRoadMap = ({ road, base, ch, p, cur, setSel, starter, party, onNe
         {size.step && BEAT_QUEST_ROAD_NEXT[ch.chapter] ? <BeatQuestRoadTile road={ch.chapter} n={BEAT_QUEST_ROAD_NEXT[ch.chapter]} i={road.length} size={size} near={view >= road.length - 2} clear={allDone} reveal={false} /> : null}
         {size.step ? road.map((r, i) => { const e = base + r.ep, open = p ? beatQuestStoryOpenNo(p, e) : false, clear = cleared.includes(e), on = !!(cur && cur.ep === e), info = ch.episodes.find((x) => x.no === r.ep), sp = r.train ? beatQuestTrainSpot(r.train) : null, spOpen = sp ? beatQuestTrainOpen(p, sp) : false;
           return <React.Fragment key={r.ep}>
-            <button type="button" data-beat-quest-story-ep={e} data-open={open ? '1' : undefined} data-done={clear ? '1' : undefined} aria-pressed={on} className={`road-sign${clear ? ' done' : open ? ' open' : ' lock'}`} style={{ left: spotX(i) + size.step * 0.02 }} onClick={() => setSel({ ep: e })}><small>第{r.ep}話{clear ? ' クリア' : open ? '' : ' まだ'}</small><b>{open || clear ? info.title : '？？？'}</b></button>
+            <button type="button" data-beat-quest-story-ep={e} data-open={open ? '1' : undefined} data-done={clear ? '1' : undefined} aria-pressed={on} className={`road-sign${clear ? ' done' : open ? ' open' : ' lock'}`} style={{ left: spotX(i) + size.step * 0.02 }} onClick={() => setSel({ ep: e })}><small>第{r.ep}話{clear ? ' クリア' : open ? '' : ' 未解放'}</small><b>{open || clear ? info.title : '？？？'}</b></button>
             {sp ? <button type="button" data-beat-quest-train={r.train} data-open={spOpen ? '1' : undefined} aria-pressed={!!(cur && cur.train === r.train)} className={`road-train${spOpen ? ' open' : ' lock'}`} style={{ left: i * size.step + Math.min(size.step * 0.76, size.step / 2 + size.vw / 2 - 86) }} onClick={() => setSel({ train: r.train })}><small>{spOpen ? '修行の場' : '修行(未解放)'}</small><b>{sp.name}</b></button> : null}
           </React.Fragment>; }) : null}
         {size.step ? <button type="button" className={`road-end${allDone ? ' open' : ''}`} style={{ left: road.length * size.step + size.step * 0.4 }} disabled={!allDone || !onNextChapter} onClick={onNextChapter || undefined}><small>{allDone ? '道はつづく' : 'この先'}</small><b>第{ch.chapter + 1}章へ{allDone && onNextChapter ? ' ▶' : ''}</b></button> : null}
@@ -3770,7 +3770,7 @@ const BeatQuestDropFlip = ({ baseId, i, armor = null, taken = false, fresh = fal
         <span className="face">
           <i>{rarity.name}</i>
           <span className="pic" aria-hidden="true"><BeatQuestResultDropArt info={info} /></span>
-          <b>{base.name}</b><small>{String(base.gain || '').replace(/体力/g, 'ライフ')}</small>{taken ? <em>手に入れた</em> : null}
+          <b>{base.name}</b><small>{String(base.gain || '').replace(/体力/g, 'ライフ')}</small>{taken ? <em>入手</em> : null}
         </span>
       </span>
     </button>
@@ -3862,7 +3862,7 @@ const BeatQuestResultDropDetail = ({ info, party, equip, busy, blocked, failed, 
       footer={<div className="bqr-detail-foot">
         {blocked || failed ? <p role="status" data-beat-quest-drop-note>{blocked || failed}</p> : null}
         <div className="bqr-detail-actions">
-          <ModalSheetButton back data-beat-quest-drop-back aria-disabled={busy || undefined} onClick={onClose}>{adventureLootGuide && (blocked === '持ち物がいっぱいです。' || blocked === '武器の持ち物がいっぱいです。') ? '戦利品の一覧へ' : '閉じる'}</ModalSheetButton>
+          <ModalSheetButton back data-beat-quest-drop-back aria-disabled={busy || undefined} onClick={onClose}>{adventureLootGuide && (blocked === '持ち物が上限です。' || blocked === '武器の持ち物が上限です。') ? '戦利品の一覧へ' : '閉じる'}</ModalSheetButton>
           <ModalSheetButton kind="go" data-beat-quest-drop-confirm disabled={!!blocked || busy} onClick={onTake}>{busy ? '受け取り中…' : '受け取る'}</ModalSheetButton>
         </div>
       </div>}>
@@ -3923,7 +3923,7 @@ const BeatQuestResultDropDetail = ({ info, party, equip, busy, blocked, failed, 
 // 初クリアした戦いの結果でだけ案内する。選択中の札は所有品ではない。受け取りの保存失敗・見送りだけの時は出さない。
 // 文の \n は改行、| は折ってよい所(beatQuestUnlockText で語のまとまりごとに包む)
 const BEAT_QUEST_CH1_COACH = Object.freeze({
-  1: ['装備工房', 'equipment', '拾った装備を|仲間に付けよう。'],
+  1: ['装備工房', 'equipment', '装備の画面で、|入手した装備を|付けられます。'],
   4: ['強化', 'forge', 'かけらで|装備を強化できます。'],
   5: ['進化', 'forge', '進化で|装備の★を|上げられます。'],
   6: ['限界突破', 'forge', '同じ装備で|刻印枠を増やせます。'],
@@ -3938,9 +3938,9 @@ const BEAT_QUEST_CH1_COACH_ART = Object.freeze({
 });
 // 新しい武器を持っている時の「育てる」。開く話は BEAT_QUEST_FARM_OPEN / BEAT_QUEST_CRAFT_OPEN と同じ(検査が突き合わせる)。grow.insc … 刻印の公開の印が入っている時だけ
 const BEAT_QUEST_CH1_GROW_COACH = Object.freeze({
-  3: ['強化', 'forge', 'かけらで|武器を強くできます。'],
+  3: ['強化', 'forge', 'かけらで|武器を強化できます。'],
   5: ['作る', 'forge', '集めた素材で|好きな武器を|作れます。'],
-  7: ['重ねる', 'forge', '同じ武器を重ねて|もっと|強くできます。'],
+  7: ['重ねる', 'forge', '同じ種類の武器を|重ねて|強化できます。'],
   9: ['刻印', 'engraving', '刻印を|ほかの装備から|移せます。'],
   10: ['伝説を作る', 'forge', '伝説の武器を|作れます。']
 });
@@ -3976,10 +3976,10 @@ const BeatQuestRunResult = ({ st, story, firstMode, onMap, onGear }) => {
   const noGear = beatQuestNoGear();
   const earlyBossGearHint = !won && kind === 'story' && run.story >= 9 && run.firstClear === true && !run.replayPlan && !pending.length && onGear && !noGear;
   const lossHint = noTrainingYet
-    ? (pending.length ? '戦利品を確認してから、もう一度' : onGear && !noGear ? '装備を見直してから、もう一度' : 'もう一度戦ってみよう')
-    : earlyBossGearHint ? '拾った防具やお守りは、|装備の空いている枠に|付けられます。|かけらがあれば|武器も強化できます。'
-    : kind === 'train' ? (noGear ? '修行の Lv を下げてから、もう一度' : '修行の Lv を下げるか、装備を見直してから、もう一度')
-      : noGear ? '修行の場で Lv を上げてから、もう一度' : '修行の場で Lv を上げるか、|装備を見直してから、|もう一度';
+    ? (pending.length ? '戦利品の確認後に再挑戦できます' : onGear && !noGear ? '装備を変更して再挑戦できます' : '再挑戦できます')
+    : earlyBossGearHint ? '入手した防具やお守りは、|装備の空いている枠に|付けられます。|かけらがあれば|武器も強化できます。'
+    : kind === 'train' ? (noGear ? '修行の Lv を下げ、再挑戦できます' : '修行の Lv か装備を変更し、再挑戦できます')
+      : noGear ? '修行で Lv を上げ、再挑戦できます' : '修行や装備の変更で強化し、|再挑戦できます';
   // 舞台と経験値の欄は、このクエストを戦った3体のまま出す(「パーティに入れてみる」で入れ替えても変えない)
   //   3体そろうまでは、相棒と仲間になった子だけ(戦いに出た隊・beatQuestFieldParty)。戦利品の見比べも同じ隊で出す
   const [fought] = React.useState(() => beatQuestFieldParty(st.party, st.starter).members);
@@ -4017,8 +4017,8 @@ const BeatQuestRunResult = ({ st, story, firstMode, onMap, onGear }) => {
   const dropInfo = dropView ? beatQuestResultDropInfo(dropView, armorOffer) : null;
   const dropBlocked = !dropInfo ? '' : !pending.includes(dropView) ? 'この戦利品はもう選べません。'
     : armorBroken && armorOffer ? BEAT_QUEST_ARMOR_BROKEN_NOTE
-    : dropInfo.w ? (!st.wok ? '武器の持ち物を確かめられないため、受け取れません。' : wFull ? '武器の持ち物がいっぱいです。' : '')
-    : full ? '持ち物がいっぱいです。' : '';
+    : dropInfo.w ? (!st.wok ? '武器の持ち物を確かめられないため、受け取れません。' : wFull ? '武器の持ち物が上限です。' : '')
+    : full ? '持ち物が上限です。' : '';
   const openDrop = (id, button) => {
     if (takeInFlight.current || !pending.includes(id)) return;
     setFromDrop(button); setDropFailure(''); setDropView(id);
@@ -4119,7 +4119,7 @@ const BeatQuestRunResult = ({ st, story, firstMode, onMap, onGear }) => {
         {got.length || pending.length ? (
           <div className="drops" data-beat-quest-result-drops data-bq-drop-capacity-coach={capacityGuide?.[1]}>
             {armorBroken ? <p className="h" data-beat-quest-armor-broken>{BEAT_QUEST_ARMOR_BROKEN_NOTE}</p> : null}
-            <p className="h">{pending.length ? (capacityGuide?.[0] || (!adventureLootGuide && full ? `持ち物がいっぱい(${BEAT_QUEST_GEAR_MAX})` : run.replayDrops ? `戦利品を1つ選ぶ（${run.replayDropIndex + 1}/${run.replayDrops.length}）` : '戦利品を1つ選ぶ')) : '手に入れた物'}</p>
+            <p className="h">{pending.length ? (capacityGuide?.[0] || (!adventureLootGuide && full ? `持ち物が上限(${BEAT_QUEST_GEAR_MAX})` : run.replayDrops ? `戦利品を1つ選ぶ（${run.replayDropIndex + 1}/${run.replayDrops.length}）` : '戦利品を1つ選ぶ')) : '手に入れた物'}</p>
             <div className="cards">
               {got.map((id, i) => <BeatQuestDropFlip key={`g${i}`} baseId={id} i={i} armor={(run.gotArmor || []).find((x) => x.at === i && x.base === id)} taken shown={i >= gotAtOpen.current} fresh={tryIn.some((x) => x.id === id)} />)}
               {pending.map((id, i) => <BeatQuestDropFlip key={`p${run.replayDropIndex ?? 0}-${id}`} baseId={id} i={got.length + i} armor={beatQuestRunArmorOffer(run, id)} onPick={(e) => openDrop(id, e.currentTarget)} />)}
@@ -4277,6 +4277,8 @@ const BEAT_QUEST_RESULT_CSS = `
 .mhbq-wide.mhbq-result .show b{font-size:clamp(18px,3.3vw,25px)}
 .mhbq-wide.mhbq-result .flip{min-height:96px}
 
+/* 負けた後: 3枚の札の下の案内の行が、送らなくても全部読めるように、低い横だけ札の絵を小さくする(社長 r1223-987) */
+.mhbq-wide.mhbq-result .col:has(>.next)>.drops{--bqr-drop-art:clamp(34px,calc(var(--mh-vh) - 334px),84px)}
 /* 568×320 と縦横ボタンで同じ大きさになった時も、経験値の最後の行まで初めから見える。 */
 .mhbq-wide.mhbq-result .mhbq-body{container:bqr-result-main / inline-size}
 @container bqr-result-main (max-width:610px){
@@ -4298,7 +4300,9 @@ const BEAT_QUEST_RESULT_CSS = `
 }
 .mhbq-wide.mhbq-result .mhbq-body:has(.drops) .col.l{align-self:start;width:100%}
 /* 低い横で選ぶ物が残っている時は、3枚の札を先に見せる */
-@media (orientation:landscape) and (max-height:345px){.mhbq-wide.mhbq-result .col:has(.flip:not(.taken))>.drops{order:-1}}
+@media (orientation:landscape) and (max-height:345px){.mhbq-wide.mhbq-result .col:has(.flip:not(.taken))>:is(.drops,.next){order:-1}
+ .mhbq-wide.mhbq-result .col:has(>.next){gap:3px}.mhbq-wide.mhbq-result .col:has(>.next) .flip{min-height:80px}.mhbq-wide.mhbq-result .col:has(>.next)>.next{padding-block:3px}
+ .mhbq-wide.mhbq-result .col:has(>.next)>.show{padding:1px 8px}.mhbq-wide.mhbq-result .col:has(>.next)>.show b{font-size:15px;line-height:1.1}}
 /* 横の結果で、もう全部受け取った時: 札を小さな1行の札にして、下のボタンに隠さない。同じ見出し「手に入れた物」は1つにする */
 .mhbq-wide.mhbq-result .col:has(>.drops):not(:has(.flip:not(.taken))) .show{order:-1}
 .mhbq-wide.mhbq-result .drops:not(:has(.flip:not(.taken))) .flip{min-height:0;opacity:1}
