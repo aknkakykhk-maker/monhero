@@ -4184,6 +4184,8 @@ const BEAT_QUEST_RESULT_CSS = `
 .mhbq-wide.mhbq-result .show b{font-size:clamp(18px,3.3vw,25px)}
 .mhbq-wide.mhbq-result .flip{min-height:96px}
 
+/* 負けた後: 3枚の札の下の案内の行が、送らなくても全部読めるように、低い横だけ札の絵を小さくする(社長 r1223-987) */
+.mhbq-wide.mhbq-result .col:has(>.next)>.drops{--bqr-drop-art:clamp(34px,calc(var(--mh-vh) - 334px),84px)}
 /* 568×320 と縦横ボタンで同じ大きさになった時も、経験値の最後の行まで初めから見える。 */
 .mhbq-wide.mhbq-result .mhbq-body{container:bqr-result-main / inline-size}
 @container bqr-result-main (max-width:610px){
@@ -4205,7 +4207,9 @@ const BEAT_QUEST_RESULT_CSS = `
 }
 .mhbq-wide.mhbq-result .mhbq-body:has(.drops) .col.l{align-self:start;width:100%}
 /* 低い横で選ぶ物が残っている時は、3枚の札を先に見せる */
-@media (orientation:landscape) and (max-height:345px){.mhbq-wide.mhbq-result .col:has(.flip:not(.taken))>.drops{order:-1}}
+@media (orientation:landscape) and (max-height:345px){.mhbq-wide.mhbq-result .col:has(.flip:not(.taken))>:is(.drops,.next){order:-1}
+ .mhbq-wide.mhbq-result .col:has(>.next){gap:3px}.mhbq-wide.mhbq-result .col:has(>.next) .flip{min-height:80px}.mhbq-wide.mhbq-result .col:has(>.next)>.next{padding-block:3px}
+ .mhbq-wide.mhbq-result .col:has(>.next)>.show{padding:1px 8px}.mhbq-wide.mhbq-result .col:has(>.next)>.show b{font-size:15px;line-height:1.1}}
 /* 横の結果で、もう全部受け取った時: 札を小さな1行の札にして、下のボタンに隠さない。同じ見出し「手に入れた物」は1つにする */
 .mhbq-wide.mhbq-result .col:has(>.drops):not(:has(.flip:not(.taken))) .show{order:-1}
 .mhbq-wide.mhbq-result .drops:not(:has(.flip:not(.taken))) .flip{min-height:0;opacity:1}
