@@ -375,7 +375,7 @@ const RhythmHudLook=({song,chart,endMs,art,isLandscape,intro,milestone,status,se
   React.useLayoutEffect(()=>{
     const root=ref.current&&ref.current.closest('main');if(!root)return;const before=phaseRef.current;phaseRef.current=phase;if(phase!=='open'&&flyStop.current)flyStop.current();if(phase!=='open'||before==='open')return;if(before===''||light){hangNow.current();return;}
     const ease='cubic-bezier(.16,.9,.24,1)',go=(sel,from,delay)=>{const el=root.querySelector(sel);if(el&&typeof el.animate==='function')el.animate([{transform:from,opacity:0},{transform:'none',opacity:1}],{duration:420,delay,easing:ease,fill:'backwards'});};
-    go('[data-rhythm-hud-left]','translateX(-105%)',120);go('[data-rhythm-hud-right]','translateX(105%)',120);go('[data-rhythm-song-clock]','translateY(-26px)',200);
+    go('[data-rhythm-hud-left]','translateX(-105%)',120);go('[data-rhythm-hud-right]','translateX(105%)',120);go('[data-rhythm-song-clock]','translateY(-26px)',200);go('[data-hl-line]','translateY(-26px)',200);
     root.querySelectorAll('[data-rhythm-side-monster]').forEach((el,i)=>{if(typeof el.animate==='function')el.animate([{transform:`translateX(${i%2===0?'-':''}130%)`},{transform:'none'}],{duration:460,delay:220+i*60,easing:ease,fill:'backwards'});});
     const jacket=jacketRef.current,flyer=flyRef.current,from=root.querySelector(RHYTHM_HUD_LOOK_FLY_FROM),box=from&&RHYTHM_VIEW_ROTATION.rectOf(from),edge=from?from.clientLeft:0,wide=box?box.width-edge*2:0;
     if(jacket&&flyer&&wide>0&&jacket.offsetWidth>0&&typeof flyer.animate==='function'){
@@ -491,15 +491,17 @@ ${M} [data-rhythm-life-damage]{right:calc(100% + 5px)${X};left:auto${X};top:3px$
 ${wide} [data-rhythm-life-damage]{right:auto${X};left:0${X}}${M} [data-life-state="down"] [data-rhythm-life-damage]{display:none}
 ${M} [data-rhythm-pause]{border:0;background:none;box-shadow:none;color:transparent;font-size:0;margin-top:2px;margin-right:-10px}
 ${M} [data-rhythm-pause]::before{content:"";width:15px;height:17px;border:solid #fff;border-width:0 5px;box-shadow:0 2px 0 ${ink}}
-/* ── 曲の進み: 画面の上のふちの線(金=サビ)。残りの時間は右の刃の下に大きく ── */
+/* ── 曲の進み(金=サビ)。前は画面の上のふちの端から端までで、道の奥から降ってくるノーツに重なった(2026-12-26 r1226-102 社長「微妙に上の線がノーツが振ってくるの邪魔してる」)。
+   いまは道の外の短い線。下に地と金(data-hl-line)、その上に進み(data-rhythm-song-clock)。進みは金より少し細く、過ぎたサビも下のふちに残る。残りの時間は右の刃の下に大きく ── */
+${M}{--hl-pl:auto;--hl-pr:calc(38px + var(--hl-r));--hl-pt:calc(var(--hl-top) + 70px);--hl-pw:70px}${wide}{--hl-pr:var(--hl-side);--hl-pt:calc(var(--hl-top) + 25px)}
 ${M} [data-rhythm-song-clock]{left:0${X};right:0${X};top:0${X};width:auto${X};height:0;visibility:visible${X}}
 ${M} [data-rhythm-song-clock]>div:first-child{position:static}
-${M} [data-rhythm-song-clock]>div:first-child>div{position:absolute;left:0;right:0;top:var(--mh-sa-top,0px);width:auto;height:5px;border:0;border-radius:0;background:rgba(5,4,23,.78)}
+${M} [data-rhythm-song-clock]>div:first-child>div{position:absolute;left:var(--hl-pl);right:var(--hl-pr);top:var(--hl-pt);width:var(--hl-pw);height:3px;border:0;border-radius:0;background:none}
 ${M} [data-rhythm-song-clock]>div:first-child>div>i{border-radius:0;background:linear-gradient(90deg,#67e8f9,#f9a8d4)}
 ${M} [data-rhythm-song-time]{display:none}
-${M} [data-hl-line]{position:absolute;left:0;right:0;top:var(--mh-sa-top,0px);height:5px;z-index:31;pointer-events:none}
-${M} [data-hl-line]>i{position:absolute;top:0;bottom:0;background:var(--hl-gold);opacity:.5}
-${M}[data-rhythm-hud-high] [data-hl-line]>i{opacity:.95}
+${M} [data-hl-line]{position:absolute;left:var(--hl-pl);right:var(--hl-pr);top:var(--hl-pt);width:var(--hl-pw);height:5px;z-index:29;background:rgba(5,4,23,.86);pointer-events:none}
+${M} [data-hl-line]>i{position:absolute;top:0;bottom:0;background:var(--hl-gold);opacity:.8}
+${M}[data-rhythm-hud-high] [data-hl-line]>i{opacity:1}
 ${M} [data-hl-left]{position:absolute;z-index:30;right:calc(38px + var(--hl-r));top:calc(var(--hl-top) + 49px);display:flex;align-items:flex-end;gap:4px;line-height:1;color:#fff;text-shadow:0 2px 0 ${ink};pointer-events:none}
 ${M} [data-hl-left] small{padding-bottom:3px;font-size:11px;font-weight:900;color:#c9d4ff}
 ${M} [data-hl-left] b{display:block;contain:strict;width:2.3em;height:1.1em;text-align:right;font-size:19px;font-weight:900;font-style:italic;letter-spacing:-.03em;line-height:1;font-variant-numeric:tabular-nums;transform-origin:100% 100%}
@@ -508,8 +510,8 @@ ${wide} [data-hl-left]{right:var(--hl-side);top:calc(var(--hl-top) + 2px)}
 ${M}[data-rhythm-hud-last] [data-hl-left] b{color:var(--hl-gold);animation:mhHlLast 1s cubic-bezier(.2,.8,.3,1) infinite}
 @keyframes mhHlLast{0%{transform:scale(1.28)}45%,100%{transform:scale(1)}}
 ${M} [data-rhythm-pace]{position:absolute;left:auto;right:var(--hl-r);top:calc(var(--hl-top) + 76px);contain:strict;width:136px;height:15px;max-width:none;text-align:right;font-size:12px;font-style:italic;letter-spacing:-.02em;text-shadow:0 2px 0 ${ink}${X}}
-${M}[data-hl-fw] [data-rhythm-pace]{font-size:calc(12px*var(--hl-fp))}${wide} [data-rhythm-pace]{right:var(--hl-side);top:calc(var(--hl-top) + 28px)}${wide} [data-hl-record]{right:calc(var(--hl-side) - 8px);top:calc(var(--hl-top) + 27px);padding:3px 8px 3px 10px;font-size:11px}
-@container (max-width:700px) and (min-aspect-ratio:1/1){${wide} :is([data-rhythm-pace],[data-hl-record]){display:none}${wide} [data-hl-left] b{font-size:16px}${wide} [data-hl-left] small{padding-bottom:1px}${wide} [data-rhythm-life-value]{font-size:18px${X}}${wide} [data-rhythm-life-damage]{font-size:13px${X}}${wide} [data-hl-rankup]{font-size:13px}}
+${M}[data-hl-fw] [data-rhythm-pace]{font-size:calc(12px*var(--hl-fp))}${wide} [data-rhythm-pace]{right:var(--hl-side);top:calc(var(--hl-top) + 33px)}${wide} [data-hl-record]{right:calc(var(--hl-side) - 8px);top:calc(var(--hl-top) + 31px);padding:1px 8px 1px 10px;font-size:11px}
+@container (max-width:700px) and (min-aspect-ratio:1/1){${wide} :is([data-rhythm-pace],[data-hl-record]){display:none}${wide} :is([data-hl-line],[data-rhythm-song-clock]){--hl-pw:46px}${wide} [data-hl-left] b{font-size:16px}${wide} [data-hl-left] small{padding-bottom:1px}${wide} [data-rhythm-life-value]{font-size:18px${X}}${wide} [data-rhythm-life-damage]{font-size:13px${X}}${wide} [data-hl-rankup]{font-size:13px}}
 /* ── コンボと判定(字は RHYTHM_HUD_INK の板) ── */
 ${M} [data-rhythm-combo-box]{visibility:visible${X}}
 /* 道が大きく動く段では、コンボ数を小さくし、横画面では止めるボタンの下の右端へ寄せる。道とかぶる間だけ薄くする(rhythmHudLookDim が印を付ける) */

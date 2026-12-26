@@ -3,7 +3,7 @@
 //
 // ・描くのは叩いた時の光と同じ筆(30-rhythm-light-pen.jsx)。絵・板・層は足さない。ノーツより下に描く
 // ・サビは、曲ごとの「盛り上がる区間」の表(RHYTHM_SONG_CLIMAX)と拍の表(RHYTHM_SONG_BEATS)から決める。譜面・点・判定には触れない
-// ・サビで光らせるのは、道の縁(拍に合わせて脈打つ)と、道の外をのぼる光の粒だけ。道の中は光らせない(ノーツを見えにくくしない)
+// ・サビで光らせるのは、道の縁(拍に合わせて脈打つ)と、道の外をのぼる光の粒、入る時に1回だけ縁の外を走る金の光だけ。道の中は光らせない(ノーツを見えにくくしない)
 // ・まぶしさの決めごと: 画面全体の明るさを変えるのは、サビの直前・入る時・出る時だけ。拍に合わせて動くのは縁と粒だけで、速い曲では2拍に1回にして、1秒に3回より多く明滅させない
 const RHYTHM_SCENE_LIGHT_IN_MS=260,RHYTHM_SCENE_LIGHT_OUT_MS=900;
 
@@ -36,7 +36,7 @@ const rhythmCreateSceneLight=pen=>{
   const out=u=>1-(1-u)*(1-u)*(1-u),clamp=v=>v<0?0:v>1?1:v;
   const rnd=(s,i)=>{let t=(s+Math.imul(i+1,0x6D2B79F5))|0;t=Math.imul(t^(t>>>15),t|1);t^=t+Math.imul(t^(t>>>7),t|61);return ((t^(t>>>14))>>>0)/4294967296;};
   // 粒ごとに変わらない乱数は、先に計算しておく。道の縁の色(左 = 水色・右 = 桃)と、サビの金・月の白
-  const RV=[3,7,11,13].map(k=>Float32Array.from({length:28},(_,i)=>rnd(k,i))),L=rhythmLightInk('#6fe3ff','#1b7bff'),R=rhythmLightInk('#ff9be0','#c33bd8'),GOLD=rhythmLightInk('#ffe08a','#ff9a2e'),MOON=rhythmLightInk('#d7e6ff','#6f8dff'),WAVE=rhythmLightInk('#ffc23d','#ff8a12');
+  const RV=[3,7,11,13].map(k=>Float32Array.from({length:28},(_,i)=>rnd(k,i))),L=rhythmLightInk('#6fe3ff','#1b7bff'),R=rhythmLightInk('#ff9be0','#c33bd8'),GOLD=rhythmLightInk('#ffe08a','#ff9a2e'),MOON=rhythmLightInk('#d7e6ff','#6f8dff'),RUSH=rhythmLightInk('#ffc23d','#ff8a12'),RUSH_MS=1000;
   let W=0,H=0,line=0,k=1,l0=0,l1=0,r0=0,r1=0;
   // 道の左右の縁の x(y の1次式)。係数は1コマに1回だけ計算する
   const xl=y=>l0+l1*y,xr=y=>r0+r1*y;
@@ -47,6 +47,7 @@ const rhythmCreateSceneLight=pen=>{
   const along=(index,side,p0,p1,h0,h1,g0,g1)=>{const y0=depth(p0),y1=depth(p1),x=side<0?xl:xr;pen.ink(side<0?L:R);pen.beam(index,x(y0),y0,h0*(.25+.75*p0*p0)*k,x(y1),y1,h1*(.25+.75*p1*p1)*k,g0,g1);};
   // 縁から外側へだけ広がる光(道の中は塗らない)
   const glowOut=(side,p0,p1,w0,w1,g0,g1)=>{const y0=depth(p0),y1=depth(p1),x=side<0?xl:xr;pen.ink(side<0?L:R);pen.side(x(y0),y0,side*w0*k,x(y1),y1,side*w1*k,g0,g1);};
+  const goldOut=(side,p0,p1,w0,w1,g0,g1)=>{const y0=depth(p0),y1=depth(p1),x=side<0?xl:xr;pen.ink(RUSH);pen.side(x(y0),y0,side*w0*k,x(y1),y1,side*w1*k,g0,g1);};
   // 道の外側にただよう粒の場所(左右の三角の空き)
   const outside=(side,q,y)=>side<0?Math.max(6*k,xl(y)-(10+q*92)*k):Math.min(W-6*k,xr(y)+(10+q*92)*k);
   // 拍に合わせた明るさ(拍の頭で1・すぐ下がる)。速い曲では2拍に1回
@@ -73,13 +74,13 @@ const rhythmCreateSceneLight=pen=>{
       for(let i=0;i<MOTES;i++){const o=i*3,c=t*MOTE[o]+MOTE[o+1],n=Math.floor(c),v=c-n;if(cell[i]!==n){cell[i]=n;seat[i]=rnd(n*31+i,i);}
         const left=i%2===0,y=line*(1.02-.86*v),d=(10+seat[i]*92)*k,x=(left?Math.max(6*k,xl(y)-d):Math.min(W-6*k,xr(y)+d))+Math.sin(sway+i)*6*k,z=MOTE[o+2]*zk,a=Math.sin(Math.PI*v)*g;
         if(i%3===0){pen.ink(GOLD);pen.star(x,y,z*2.2,z*2.6,a*(.65+.35*Math.sin(blink+i*2)));}else{pen.ink(left?L:R);pen.dot(1,x,y,z,z*1.25,a*.95);}}
-      // 入る時の1回だけ: 金の波が、奥から手前へ道を横切る(ノーツより下・うすく)。線に着いたら、線に沿ってほどける
-      if(s.since>=0&&s.since<760){const e=s.since/400;pen.ink(WAVE);
-        if(e<1){const at=u=>H*(.1+(line/H-.1)*Math.pow(clamp(u),1.9)),y=at(e),th=(4+11*e)*k,y2=at(e-.22),q=e<.12?e/.12:1,m=(xl(y)+xr(y))/2,w=(xr(y)-xl(y))/2;pen.begin(3);pen.row(xl(y2),y2,xr(y2),y2,0);pen.row(xl(y),y,xr(y),y,.26*q);
-          pen.begin(2);pen.row(m-w,y-th,m-w,y+th,.4*q);pen.row(m,y-th,m,y+th,.6*q);pen.row(m+w,y-th,m+w,y+th,.4*q);pen.ink(GOLD);pen.lens(1,m,y,w,1.2+1.4*e,1,0,.4*q);}
-        else{const v=(s.since-400)/360,m=(xl(line)+xr(line))/2,w=xr(line)-xl(line);pen.lens(2,m,line,w*(.5+.24*out(v)),(15-8*v)*k,1,0,(1-v)*g);pen.dot(2,m,line,w*(.5+.2*v),(28-10*v)*k,(1-v)*.6*g);}}
+      // 入る時の1回だけ: 金の光が、左右の縁の外側だけを奥から手前へ走り、通ったあとの縁が外へ向けて金にともって消える
+      // (前は金の波が道を横切っていた。横長の光が降ってくるので、ノーツと紛らわしい。2026-12-26 r1226-103 社長。道の中には何も出さない)
+      if(s.since>=0&&s.since<RUSH_MS){const h=out(clamp(s.since/460)),fade=1-clamp((s.since-380)/(RUSH_MS-380)),tip=1-clamp((s.since-400)/160);
+        for(let side=-1;side<2;side+=2){goldOut(side,.02,Math.max(.03,h),12,74,0,.95*fade*g);
+          if(tip>0){goldOut(side,Math.max(0,h-.2),h,16,120,0,tip*g);goldOut(side,h,Math.min(1.02,h+.05),120,40,tip*g,0);const y=depth(h),z=(.3+.7*h*h)*k;pen.ink(MOON);pen.star((side<0?xl(y):xr(y))+side*16*z,y,15*z,34*z,tip*g);}}}
       // 入る時: 判定線の両はしから、粒がいっせいに吹き上がる
-      if(s.since>=0&&s.since<900)for(let i=0;i<26;i++){const side=i%2?1:-1,w=clamp((s.since-60*RV[3][i])/(560+300*RV[2][i]));if(!(w>0&&w<1))continue;const x=(side<0?xl(line):xr(line))+side*(RV[0][i]*46-6)*k,y=line-(40+390*RV[1][i])*k*out(w),z=(4.4+4.6*RV[3][i])*k*(1-.55*w);pen.ink(i%3?GOLD:MOON);if(i%3===0)pen.star(x,y,z*2.3,z*3,(1-w)*g);else pen.dot(1,x,y,z,z*1.5,Math.pow(1-w,.7)*g);}
+      if(s.since>=0&&s.since<900)for(let i=0;i<26;i++){const side=i%2?1:-1,w=clamp((s.since-60*RV[3][i])/(560+300*RV[2][i]));if(!(w>0&&w<1))continue;const x=(side<0?xl(line):xr(line))+side*(12+RV[0][i]*46)*k,y=line-(40+390*RV[1][i])*k*out(w),z=(4.4+4.6*RV[3][i])*k*(1-.55*w);pen.ink(i%3?GOLD:MOON);if(i%3===0)pen.star(x,y,z*2.3,z*3,(1-w)*g);else pen.dot(1,x,y,z,z*1.5,Math.pow(1-w,.7)*g);}
     },
   };
 };

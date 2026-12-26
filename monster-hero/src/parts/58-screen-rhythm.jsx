@@ -394,7 +394,9 @@ function RhythmSongSelectScreen({
   setQuickRunStartError, setQuickRunStopConfirm, setRhythmSelectedDifficultyId, setRhythmSelectedSongId, spotClass,
   startQuickRunFromRhythm, wave, monsterSlots=[], raidChallenge=null, debugAll=false,
 }) {
-      // ランキングの「みんな」の行から飛んで来た時だけ、選んだ曲の行を一覧のまん中へ寄せる(1回だけ)
+      // 広い画面(タブレット・折りたたみ・パソコン)では、マルチの選曲と同じ「左に一覧・右に選んだ曲」で幅いっぱいに使う(2026-12-26 r1226-051)
+        const soloWide=useRhythmMultiSelectLayout()==='wide'&&!debugAll&&homeRefreshOn();
+        // ランキングの「みんな」の行から飛んで来た時だけ、選んだ曲の行を一覧のまん中へ寄せる(1回だけ)
       const [fromRankAll]=useState(()=>{const jumped=!debugAll&&RHYTHM_RANK_ALL.jumped;RHYTHM_RANK_ALL.jumped=false;return jumped;});
       // ★デバッグの全解放の曲えらび(debugAll・2026-10-26 社長室「デバッグモードが分かりにくい: モンヒロビートのデバッグの曲えらびを本物と同じ画面に」)。
       //   同じ画面を使い、曲は公開曲・公開前・試作の枠を全部、難易度は HELL まで、鍵は見ない(unlockAll)。演奏は記録しない(呼ぶ側が from:'proto')。
@@ -517,7 +519,7 @@ function RhythmSongSelectScreen({
         [!!rhythmEventNotice,!!rhythmSixLaneIntroVisible,!!rhythmLookIntroVisible,!!quickRhythmBackgroundVisible].filter(Boolean).length;
       return (<>
       {!debugAll&&(homeRefreshOn()?ensureRefreshBeatCss():<style data-rhythm-solo-picker-skin>{RHYTHM_SOLO_PICKER_CSS}</style>)}
-      <main data-rhythm-demo-home={debugAll?undefined:true} data-rbt-songs={!debugAll&&homeRefreshOn()?'1':undefined} data-rhythm-debug-select={debugAll?true:undefined} className="relative flex h-full min-h-0 flex-1 flex-col overflow-hidden bg-slate-950 text-white">
+      <main data-rhythm-demo-home={debugAll?undefined:true} data-rbt-songs={!debugAll&&homeRefreshOn()?'1':undefined} data-mls={soloWide?'wide':undefined} data-rhythm-debug-select={debugAll?true:undefined} className="relative flex h-full min-h-0 flex-1 flex-col overflow-hidden bg-slate-950 text-white">
         {/* 周回を締めているあいだ。いまは報酬の付与と記録だけで端末の中で完結するので
             ほぼ一瞬だが、まれに引っかかったときに2度押しされないよう薄い幕だけ残す
             (2026-09-14・ユーザー指摘「待ち時間が長くてストレス」。
@@ -784,7 +786,7 @@ function RhythmSongSelectScreen({
             「これは体験版です…」の長い断り書きと横画面の案内はここから外した。
             曲を選ぶ画面でいちばん要るのは曲の並びで、読み物は場所を取りすぎるため
             (2026-09-05・ユーザー指示)。同じ内容はチュートリアルと「📖 遊びかた」にある。 */}
-        <RhythmSongSelect soloPanel={!debugAll}
+        <RhythmSongSelect soloPanel={!debugAll} roomLayout={soloWide?'wide':''}
           squeezeWide
           songs={songs}
           difficulties={difficulties}
