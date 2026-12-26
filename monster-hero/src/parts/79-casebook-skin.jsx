@@ -102,7 +102,7 @@ ${cbk(CASEBOOK_VOL, ':active')}{transform:translateY(3px);box-shadow:inset 0 1px
 .mh-nv-bm-slot[data-picked]:not(#_){box-shadow:0 0 0 1px #f0d28c,0 2px 0 #75623f;background:#33130f}
 .mh-nv-bm-slot:active{transform:translateY(1px)}
 .mh-nv-bm-slot .nm:not(#_){color:#a89c86}.mh-nv-bm-slot .st:not(#_){color:#9a8e7a}.mh-nv-bm-slot[data-on] .nm:not(#_){color:#eee4cd}.mh-nv-bm-slot[data-on] .st:not(#_){color:#e0c48c}
-/* 表紙の目次: いちばん上だけ赤い革、ほかは紙に刷った目次の行 */
+/* 表紙の目次: 1番上だけ赤い革、ほかは紙に刷った目次の行 */
 .mh-nv-boot-btn:not(.primary):not(#_){background:none;box-shadow:none;border-bottom:1px solid #c79b5240;border-radius:0;transition:transform .07s,background .07s}
 .mh-nv-boot-btn:not(#_) .no{color:var(--cbk-gold)}
 .mh-nv-boot-btn:not(.primary):not(:disabled):not(#_):active{transform:translateX(4px);background:linear-gradient(90deg,#80191e99,#80191e00)}

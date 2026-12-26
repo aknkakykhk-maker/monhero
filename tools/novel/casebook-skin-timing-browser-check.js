@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // モンヒロ事件簿の見た目「革の本と封ろう」(79-casebook-skin.jsx・r1226-018)を、本物の画面で確かめる。
-//   node tools/novel/casebook-skin-browser-check.js
+//   node tools/novel/casebook-skin-timing-browser-check.js
 //   ・選択肢を押すと待たずに次へ進む。押した札の写し(封ろう)は 0.4 秒までに消え、当たり判定が無い
 //   ・選択肢が窓に入りきらない時だけ「あと◯つ」の印が出て、下まで送ると消える
 //   ・序章の革のボタンは、xmas_story_ のお話だけに効く(ほかのお話の番号では、前からの見た目のまま)

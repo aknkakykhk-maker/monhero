@@ -5,7 +5,7 @@
 - `1〜4-yoko-mae-ato` 横 844×390 の前と後 / `5・6-tate-390` / `7-tate-320` / `ugoki-yoko.mp4`・`ugoki-tate.mp4` 動き
 - 部品: `monster-hero/src/parts/79-casebook-skin.jsx`(序章だけは `70-bootstrap.jsx`。`xmas_story_` のお話だけに効く)
 - 足した絵: 3枚・合計 15.8KB(革 11.2 / 飾り罫 2.5 / 封ろう 2.1)。描く道具 `python3 tools/art/casebook-materials.py`(案Bの絵は消した)
-- 確かめ: `node tools/novel/casebook-skin-browser-check.js`(押して約 0.03 秒で次へ進む・封ろうは 0.26 秒までに押し終わり、写しは 0.45 秒までに消える)
+- 確かめ: `node tools/novel/casebook-skin-timing-browser-check.js`(押して約 0.03 秒で次へ進む・封ろうは 0.26 秒までに押し終わり、写しは 0.45 秒までに消える)
 - 見つけて直した前からの不具合: 縦 320×568 で選択肢が8つの窓は下へ送れず、下の選択肢を押せなかった
 - 手がかり帳の写真は、物語の中身を写さないための見本の文
 
