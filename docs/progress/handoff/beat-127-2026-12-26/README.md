@@ -31,6 +31,14 @@
 - EX: 効果は撃つ時ではなく、ためた時の成績 `m.xq` で決まる。撃つ前の板に今の数字を出す。説明(`say`)の数字は 1倍 の時の物。31種 × 4つの成績で、出した数字と `beatQuestExRun` の結果を突き合わせる
 - 笛: `beatQuestArmApply` の前後でライフの差を記録し、復活・続く効果は分けて出す。名前の無い効果だけの時に「・」が残る(`beatQuestFxLogText`)
 
+- 125(session_0113GBaBt4NdchNhdjQqXBbW)との分け方: EX の説明の文(`BEAT_QUEST_EX` の1行目と up)は全部こちらが直す。125は触らない。書き方の案(r1223-925・数と効き目は実際に合わせる):
+  - モッチー「攻撃 +◯%・ガッツ全回復(または +◯)」 / ライガー「雷で攻撃・技を使うたびに雷の追加ダメージ」、up「雷の追加ダメージが2回」 / スエゾー「敵の次の行動を止める・敵の受けるダメージ +30%」、up「敵の受けるダメージ +30% を1ラウンド延長」
+- 武器の短い字は125が `beatQuestArmShort(form)` にした(枝 `claude/beat-quest-yougo-1226`・PR #10998 の上)。20種の突き合わせの検査で、`t.say` と一緒にこれも見る
+
+## 125から受けた物(まだ)
+
+- 技の場面が出ている間に、キーボードや読み上げで「ガッツをためる」を押すと「の「」成績 undefined%」と出る。最後の記録が `k:'rest'` の時に、`39-beat-quest-battle.jsx` の `BeatQuestScene` と `BeatQuestPlainHit` が rate の無い記録を描くため(指では押せない)
+
 ## ④⑦⑧
 
 126の表のとおり。④は `80-screen-rhythm-quest.jsx` の `.mh-msheet-bd`(字の色 #34291c)と `.bqr-detail-paper`・`.bqr-detail-facts` に地の色が無い。
