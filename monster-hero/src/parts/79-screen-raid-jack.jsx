@@ -519,7 +519,8 @@ const RaidJackScreen = ({ ev = RAID_EVENT_JACK, ways = null, initialTier = 0, on
           </div>
           <button type="button" data-raid-jack-buy disabled={busy || !open || unlimited} onClick={buy}
             className="min-h-[44px] shrink-0 rounded-lg border border-amber-400/60 bg-amber-950/40 px-1.5 text-[11px] font-black leading-tight text-amber-100 active:scale-95 disabled:border-white/15 disabled:bg-slate-900 disabled:text-slate-400">
-            1回追加<br /><small className="text-[10px] opacity-90">ビートP {Number(ev.extraCost).toLocaleString()}(所持 {(Number(beatPoints) || 0).toLocaleString()})</small><br /><small data-raid-jack-buy-until className="text-[10px]">次の朝4:00まで</small>
+            {/* 幅320では値段を1行目へ寄せて狭くし、左の「残り ◯ 回」が切れないようにする(2026-12-26) */}
+            1回追加<span className="hidden text-[10px] max-[359px]:inline">({Number(ev.extraCost).toLocaleString()}P)</span><br /><small className="text-[10px] opacity-90"><span className="max-[359px]:hidden">ビートP {Number(ev.extraCost).toLocaleString()}(</span>所持 {(Number(beatPoints) || 0).toLocaleString()}<span className="max-[359px]:hidden">)</span></small><br /><small data-raid-jack-buy-until className="text-[10px]">次の朝4:00まで</small>
           </button>
           <button type="button" data-raid-jack-ranking-open onClick={() => setShowRanking(true)} aria-label="ランキング"
             className="min-h-[44px] w-[44px] shrink-0 rounded-lg border border-orange-300/60 bg-orange-950/50 text-[11px] font-black leading-tight text-orange-100 active:scale-95">順位</button>
@@ -578,7 +579,7 @@ const RaidJackScreen = ({ ev = RAID_EVENT_JACK, ways = null, initialTier = 0, on
                 <div className="flex items-center gap-2">
                   <span className="truncate text-[13px] font-black text-white">{i + 1}. {isPumpkin ? ev.afterBoss.name : raidTierNameOf(ev, tab, i, lockedOf)}</span>
                   <span className={`shrink-0 rounded-full px-1.5 py-0.5 text-[10px] font-black ${isPumpkin ? 'bg-amber-500 text-slate-950' : done ? 'bg-emerald-600 text-white' : isOpen ? 'bg-orange-600 text-white' : 'bg-slate-700 text-slate-300'}`}>
-                    {isPumpkin ? ev.afterBossBadge : done ? '討伐済み' : isOpen ? '挑戦できる' : '未解放'}
+                    {isPumpkin ? ev.afterBossBadge : done ? '討伐済み' : isOpen ? '解放済み' : '未解放'}
                   </span>
                 </div>
                 {tab === 'a' ? (
