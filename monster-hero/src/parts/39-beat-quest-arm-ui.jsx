@@ -73,8 +73,8 @@ const BeatQuestArmSlots = ({ st, m, reach, pick, wide, onPick, onCombo }) => {
     <style>{BQA_CSS + (wide ? BQA_WIDE_CSS : '') + BQG_FIT_CSS + (wide ? BQG_FIT_WIDE_CSS : '')}</style>
     {X ? <div className={`bqa-ex${best ? ' best' : ''}`} data-beat-quest-ex-band={best ? 'best' : 'base'}>
       <div className="lead"><span className="tag">{best ? '真EX' : 'EX'}</span>{onCombo ? <ChipButton data-beat-quest-combo-open onClick={onCombo}>合体技</ChipButton> : null}</div>
-      <div><b>{X.name}</b><p>{X.say}</p>
-        {best ? <p className="up">＋ {X.up}</p> : <p className="need">{beatQuestWeaponFormsOf(m.sp).map((f) => BEAT_QUEST_WEAPON_FORM_BY_ID[f].name).join('・')}のどれかで 真EX</p>}</div>
+      <div><b>{X.name}</b><p style={JA_WRAP_STYLE}>{jaWrap(X.say)}</p>
+        {best ? <p className="up" style={JA_WRAP_STYLE}>＋ {jaWrap(X.up)}</p> : <p className="need">{beatQuestWeaponFormsOf(m.sp).map((f) => BEAT_QUEST_WEAPON_FORM_BY_ID[f].name).join('・')}のどれかで 真EX</p>}</div>
     </div> : null}
     {BQA_NAMES.map((name, i) => {
       const w = row[i] ? st.arms.items.find((x) => x.uid === row[i]) : null, shut = i >= open;
