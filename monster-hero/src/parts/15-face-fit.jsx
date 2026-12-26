@@ -54,10 +54,13 @@ const faceFitOf = (src, small = false) => {
   return row ? { ...faceFitPlace(row, card ? null : who.o, small), ground: m[2] } : null;
 };
 // アシストカード編成の絵の窓: 丸にせず、窓いっぱいに地の2色を敷いて人物を置く(2026-12-26 r1226-011)。
-// 絵の端で髪や腕がまっすぐ切れている物は、片側だけなら切り口が窓の端に来るように寄せる(edge・shift = 絵の中の切り口までの幅)。
-// 両側が切れている物は寄せきれないので、絵の左右の端だけを地の色へなじませる(fade)。CSS は 42-refresh-c.jsx
-const FACE_FIT_WINDOW = { nicolao:{ edge:'flex-end', shift:'14.5%' }, sorashido:{ edge:'flex-start' }, mua:{ fade:1 }, atsu:{ fade:1 }, momosuke:{ fade:1 }, melopanman:{ fade:1 } };
-const faceWindowStyle = (icon) => { const f = faceFitOf(icon), w = f && FACE_FIT_WINDOW[f.ground] || {}; return f ? { '--face-window': `var(--fg-${f.ground})`, '--face-ground': 'none', '--face-edge': w.edge, '--face-shift': w.shift, '--face-fade': w.fade ? 'linear-gradient(90deg,#0000,#000 9%,#000 91%,#0000)' : undefined } : undefined; };
+// 絵の端で髪や腕がまっすぐ切れている物は、切り口だけを地の色へなじませる(fade)。CSS は 42-refresh-c.jsx
+//   sides … 絵の左右の端 / path … 絵の途中に切り口がある物の、見せる所の形(100×100・ふちをぼかす。ニコラオは右の髪と左の首もと)
+//   edge … 集中線が左の端で切れている物は、切り口が窓の端に来るように寄せる
+const FACE_FIT_WINDOW = { nicolao:{ path:'M-30 -30H130V33H81.5V130H30.5V71L26.5 63.5H-30Z' }, sorashido:{ edge:'flex-start' }, mua:{ sides:1 }, atsu:{ sides:1 }, momosuke:{ sides:1 }, melopanman:{ sides:1 } };
+const faceWindowFade = (w) => w.sides ? 'linear-gradient(90deg,#0000,#000 9%,#000 91%,#0000)'
+  : w.path ? `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><filter id="b" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="2"/></filter><path d="${w.path}" filter="url(#b)"/></svg>`)}") 0 0/100% 100% no-repeat` : undefined;
+const faceWindowStyle = (icon) => { const f = faceFitOf(icon), w = f && FACE_FIT_WINDOW[f.ground] || {}; return f ? { '--face-window': `var(--fg-${f.ground})`, '--face-ground': 'none', '--face-edge': w.edge, '--face-fade': faceWindowFade(w) } : undefined; };
 // 縮めた写しを作る所で、正方形(一辺 n)の canvas に描く
 const faceFitDraw = (ctx, image, n, f) => ctx.drawImage(image, f.x * n, (f.y + f.s * (1 - f.a) / 2) * n, f.s * n, f.s * f.a * n);
 // 写しの一辺。出す大きさ goal まで。元の絵より細かくはしない
