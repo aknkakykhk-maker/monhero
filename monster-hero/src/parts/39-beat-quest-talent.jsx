@@ -284,8 +284,24 @@ const beatQuestTalentFoeDone = (st0, st, raw, guarded) => {
   st.tl.veil = 0;
 };
 const beatQuestTalentRoundEnd = (st) => st.members.forEach((m) => { const v = m.hp > 0 ? beatQuestTalentOwn(m, 'nurse') : 0, k = v ? beatQuestArmWeakest(st) : -1; if (k >= 0) beatQuestTalentHeal(st.members[k], v); });
+// 自分の技(空いた枠の技)で、今の部品が本当に増やす割合の [小さい方, 大きい方]。弱い一撃の補い(ownLift)が後に掛かり、強くなった分だけ補いが減るので、式の数より小さくなり、成績でも変わる。
+//   ダメージ予測と同じ成績85%〜100%を、部品あり・なしで打って比べる。敵は倒れない体力にする(割合は変えない)
+const beatQuestPerkReal = (st, i, t) => {
+  const foe = { ...st.foe, hp: st.foe.hp * 1e6, hpMax: st.foe.hpMax * 1e6 }, on = { ...st, over: null, queue: [{ who: 'ally', i }], foe }, off = { ...on, members: st.members.map((m) => (m.tl ? { ...m, tl: { ...m.tl, fx: [] } } : m)), tl: { ...st.tl, next: null } }, out = [];
+  for (const rate of [0.85, 0.9, 0.95, 1]) for (const marv of [0.5, 0.75, 1]) {
+    const hit = (s) => beatQuestTurnApply(s, { rate, base: rate, crit: false, critForce: 0, marv, just: marv === 1 ? 1 : 0, full: rate === 1 }, t.id).dealt - st.dealt, a = hit(off); if (a > 0) out.push(hit(on) / a - 1);
+  }
+  return out.length ? [Math.min(...out), Math.max(...out)] : [0, 0];
+};
 // 技の札に出す、今この技で効いている能力(「アビリティ +18%」)。追い打ちだけの時は「追い打ち +12%」(この技のダメージの数字には入らないため)。無ければ空
-const beatQuestPerkBoost = (st, i, t) => { if (!st.tl || !t) return ''; const h = beatQuestTalentHit(st, i, t), v = h.mul * (1 + h.bolt) - 1; return v > 0.0005 ? `${h.mul > 1 ? 'アビリティ' : '追い打ち'} +${beatQuestPerkPct(v)}` : ''; };
+const beatQuestPerkBoost = (st, i, t) => {
+  if (!st.tl || !t) return ''; const h = beatQuestTalentHit(st, i, t), v = h.mul * (1 + h.bolt) - 1, name = h.mul > 1 ? 'アビリティ' : '追い打ち'; if (!(v > 0.0005)) return '';
+  if (t.from !== 'arm') { // 式の数と1点より離れる時だけ、幅で出す(それより近い差は、ダメージの端数の丸め)
+    const [a, z] = beatQuestPerkReal(st, i, t).map((r) => Math.max(0, Math.round(r * 100)));
+    if (Math.abs(a - v * 100) > 1.5 || Math.abs(z - v * 100) > 1.5) return z > 0 ? `${name} +${a < z ? `${a}〜` : ''}${z}%` : '';
+  }
+  return `${name} +${beatQuestPerkPct(v)}`;
+};
 // 戦いの記録の文(1戦に1回だけ耐えた)
 const beatQuestTalentLogText = (l) => ((Array.isArray(l.tl) ? l.tl : []).some((e) => e.k === 'endure') ? `・アビリティ「${BEAT_QUEST_PERKS.last_note.name}」で耐えた` : '');
 // 技の札に出す「今の数」(大槌「ドン 1/3」など)。{ name, n, max } か null

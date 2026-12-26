@@ -230,7 +230,7 @@ const RAID_EVENT_XMAS = Object.freeze({
   afterBossNote: '共有ライフは無限です。毎回いっぱいのライフから戦い、与えたダメージが累計に足されます',
   lockedNote: `前の段階の${RAID_XMAS_EVENT.name}を止めると姿を現します`,
   lastTierWord: '最後の段階',
-  rankNote: '段階1〜4は倒れた時点、最後の段階は期間の終わりに順位が決まります',
+  rankNote: '段階1〜4は倒れた時点、最後の段階は期間の終わりに順位が決まります。倒れなかった段階の順位報酬はありません',
   endLabel: '12/31 4:00',
   rewards: RAID_XMAS_REWARDS,
   freePerDay: RAID_XMAS_FREE_PER_DAY,
