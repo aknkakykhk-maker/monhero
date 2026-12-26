@@ -1,0 +1,19 @@
+// 写し(印4つ真)で、通しの最後の保存から地図を開き、CSS を差し込んで前後を撮る
+const http=require('http'),fs=require('fs'),path=require('path');const {chromium}=require('playwright');
+const ROOT=process.env.SNAP,K='/tmp/claude-0/s/551254340389/scratchpad/kit/tooshi/',OUT='/tmp/claude-0/s/551254340389/scratchpad/map/';
+const seeds=require('/home/user/monhero/tools/boot/quiet-boot-seed'),{passTitle}=require('/home/user/monhero/tools/boot/pass-boot');
+const CSS=fs.existsSync(process.argv[2]||'')?fs.readFileSync(process.argv[2],'utf8'):'';
+const M={'.html':'text/html','.js':'text/javascript','.css':'text/css','.json':'application/json','.png':'image/png','.jpg':'image/jpeg','.webp':'image/webp','.svg':'image/svg+xml'};
+(async()=>{const sv=http.createServer((q,r)=>{const f=path.join(ROOT,decodeURIComponent(q.url.split('?')[0]));if(!fs.existsSync(f)||fs.statSync(f).isDirectory()){r.writeHead(404);return r.end();}r.writeHead(200,{'Content-Type':M[path.extname(f)]||'application/octet-stream'});fs.createReadStream(f).pipe(r);}).listen(0);const P=sv.address().port;
+const br=await chromium.launch();const st=JSON.parse(fs.readFileSync(K+'844x390-Tiger/state-844x390.json'));const store=st.storage||st;
+await Promise.all([[844,390],[568,320],[667,375],[390,844],[320,568]].map(async([W,H])=>{const c=await br.newContext({viewport:{width:W,height:H},hasTouch:true,isMobile:true,deviceScaleFactor:1,serviceWorkers:'block'}),p=await c.newPage();
+await p.route(/supabase\.co/,r=>r.fulfill({status:200,contentType:'application/json',body:'[]'}));
+await p.addInitScript(s=>{if(sessionStorage.getItem('x'))return;for(const[k,v]of Object.entries(s))localStorage.setItem(k,typeof v==='string'?v:JSON.stringify(v));sessionStorage.setItem('x','1');},store);
+for(const f of['eventStorySeed','updateNoticeSeed','loginBonusDoneSeed','oneTimeNoticeSeed'])await p.addInitScript(seeds[f]());
+await p.goto(`http://localhost:${P}/monster-hero/index.html`,{waitUntil:'load',timeout:90000});await p.getByRole('button',{name:'TAP TO START'}).click({force:true,timeout:90000});await passTitle(p,{timeout:30000});await p.waitForSelector('main.mh-home-scene',{timeout:60000});
+const cl=q=>p.evaluate(q=>{const b=document.querySelector(q);if(b)b.click();return!!b;},q);
+for(let i=0;i<8;i++){const t=await p.evaluate(()=>{const b=[...document.querySelectorAll('button')].find(b=>b.offsetParent&&/^(確認|受け取る|閉じる|OK|あとで読む|スキップ)$/.test(b.innerText.trim()));if(b)b.click();return!!b;});if(!t)break;await p.waitForTimeout(250);}
+await cl('[data-home-fac="rhythm"]');await p.waitForSelector('[data-rhythm-mode-hub]',{timeout:30000});await cl('[data-rhythm-mode-hub]');await p.waitForSelector('[data-rhythm-hub-story]',{timeout:30000});await p.waitForTimeout(600);await cl('[data-rhythm-hub-story]');await p.waitForSelector('[data-beat-quest-map-card]',{timeout:30000});await p.waitForTimeout(1500);
+const read=()=>p.evaluate(()=>{const c=document.querySelector('[data-beat-quest-map-card]'),R=c.getBoundingClientRect(),B=[...c.querySelectorAll('button')].pop().getBoundingClientRect();return`札 ${Math.round(R.top)}〜${Math.round(R.bottom)} 中身${c.scrollHeight}/見える${c.clientHeight} 最後のボタン ${Math.round(B.top)}〜${Math.round(B.bottom)} / 画面${innerHeight}`;});
+console.log(`${W}x${H} 前`,await read());await p.screenshot({path:`${OUT}mae-${W}x${H}.png`});if(CSS){await p.addStyleTag({content:CSS});await p.waitForTimeout(400);console.log(`${W}x${H} 後`,await read());await p.screenshot({path:`${OUT}ato-${W}x${H}.png`});}await c.close();}));
+await br.close();sv.close();})().catch(e=>{console.log('NG',e.message.slice(0,400));process.exit(1)});
