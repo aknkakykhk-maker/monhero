@@ -107,6 +107,7 @@ const STATES = [
     check(`⑤ ${size} 続きがある事が、下の端で分かる`, peek >= 10 && peek <= 60, `${peek}px`);
     await page.locator('[data-assistant-life-typed-daily] button').first().click({ timeout: 15000 }); await page.locator('[data-assistant-life-v2-status] button').first().click({ timeout: 15000 }); await page.waitForTimeout(300);
     mine = await page.evaluate(PRESS);
+    check(`⑤ ${size} 読むだけの札「次のごほうび」もある`, /次のごほうび/.test(await page.locator('[data-alu-main] .rfl-lintel.reward').innerText().catch(() => '')));
     const low = await page.evaluate(() => { const m = document.querySelector('[data-alu-main]'), bad = []; for (const b of m.querySelectorAll('button')) { const q = b.getBoundingClientRect(); const box = m.getBoundingClientRect(); if (q.left < box.left + 2 || q.right > box.right - 2) bad.push(`横にはみ出す ${b.innerText}`); if (q.height < 43.5) bad.push(`小さい ${b.innerText} ${Math.round(q.height)}`); } return bad; });
     check(`⑤ ${size} 下の物も、はみ出さず 44px 以上`, !low.length, low.join(' / '));
     if (SHOTS) { for (const [n, q] of [['more-1', '.rfl-base [data-alu-goal]'], ['more-2', '[data-assistant-life-typed-diary]']]) { await page.locator(q).evaluate(e => e.scrollIntoView({ block: 'start' })); await page.waitForTimeout(400); await shot(page, size, n); } }

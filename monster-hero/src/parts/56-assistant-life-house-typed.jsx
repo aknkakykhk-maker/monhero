@@ -39,8 +39,8 @@ function AssistantLifeHouseTyped({ land = false, life, ids, metSet, look, rooms,
     : <AluNextReward rest={null} text="見る・話す・贈るで仲良し度が上がると、ごほうびが届きます" />;
   // 📖 紹介(r1119-114 社長「家の上に📖ボタン」): 次のごほうびの右に置き、押すと助手全員の紹介の一覧(前の「📖 紹介」のタブと同じ物)を窓で開く
   const showHouseGuide = homeRefreshOn() && metSet.has('momosuke');
-  const head = rf ? <RfLifeReward rest={near ? near.remain : null} guide={showHouseGuide} onList={profileList ? () => setOpenProfile(true) : null}
-    text={near ? `${nameOf(near.id)}の仲良し度 Lv${near.nextLv}${near.opens.length ? ` → ${near.opens.join('・')}` : ''}` : '見る・話す・贈るで仲良し度が上がると、ごほうびが届きます'}/>
+  const rewardText = near ? `${nameOf(near.id)}の仲良し度 Lv${near.nextLv}${near.opens.length ? ` → ${near.opens.join('・')}` : ''}` : '見る・話す・贈るで仲良し度が上がると、ごほうびが届きます';
+  const head = rf ? <RfLifeReward rest={near ? near.remain : null} guide={showHouseGuide} onList={profileList ? () => setOpenProfile(true) : null} text={rewardText}/>
     : profileList || showHouseGuide ? (
     <div style={{ display: 'flex', gap: 8, alignItems: 'stretch', flex: 'none' }} data-assistant-life-house-head>
       <div style={{ flex: 1, minWidth: 0 }}>{reward}</div>
@@ -125,7 +125,7 @@ function AssistantLifeHouseTyped({ land = false, life, ids, metSet, look, rooms,
     </>);
   // 「今のふたり」の最初の画面(印 assistantLifeNowHouse・56-assistant-life-now.jsx)。印が切なら now は null で、下の今の並びのまま
   if (now) return <AssistantLifeNowHouse {...now} {...{ land, life, ids, metSet, look, peerSt, nameOf, tabs, tab, onTab, onBack, unwatched, onWatch, note, top, onGuide, onGive, onRoom, near }}
-    houseScene={scene} more={<><RfLifeBase view={goal} onKind={(k) => { const f = kindGo[k]; if (f) f(); }} extra={tier ? `${tier.label} 友情×${tier.mult}` : null}/>{daily}{tail}</>} onProfile={profileList ? () => setOpenProfile(true) : null} overlay={resultNode || profileNode || guideNode}/>;
+    houseScene={scene} more={<><RfLifeBase view={goal} onKind={(k) => { const f = kindGo[k]; if (f) f(); }} extra={tier ? `${tier.label} 友情×${tier.mult}` : null}/><RfLifeReward rest={near ? near.remain : null} text={rewardText}/>{daily}{tail}</>} onProfile={profileList ? () => setOpenProfile(true) : null} overlay={resultNode || profileNode || guideNode}/>;
   // 主ボタン: 厚い桃の板(手本の部屋の「話す」と同じ形・r1205-045)。上がる物は言葉で
   const goBtn = (
     <PlateButton tone="pink" wide className="alu-go-plate" style={{ flex: 'none' }} onClick={() => { if (g0 && onWatch) onWatch(); }} disabled={!g0} gain={g0 ? '友情+' : ''} data-alu-go data-assistant-life-today-act="watch">
