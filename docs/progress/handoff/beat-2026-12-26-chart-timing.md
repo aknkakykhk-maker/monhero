@@ -8,6 +8,28 @@
 - Grievous Lady の EASY・NORMAL は「ずらして直す」 / ほかの曲は「ひどい曲から順に直す」。難しさは今と同じに。何曲かずつ、今と直した後の動画を見せてから公開
 - 判定しきれない3曲(eiyuu_no_akashi・gourmet_race_dx・erfolg_piano)は触らない。ビートクエストの曲の表は変えない
 
+## いちばん新しい様子(2026-12-27 0:10 オトアワセくん3・社長の指示で一時停止)
+
+**下の「いまの様子」と「3 の残り」「4 の残り」より、ここが新しい。**
+
+1. **PR #11100**(速さの検査): CI 全部緑。マージ係が束95 に載せた(0:45ごろ main に入る見込み)
+2. **departure**(`claude/departure-remake-1226`・先端 2e8401eaf): まだ push も PR もしていない。検査の列に並んで待っている(`ci-turn push`)。
+   - 残り2本の赤(`xmas-notice-wrap` の tablet・yoko)は、今の main(00aa3c5e)でも同じ場所で赤と確かめた。窓口へ知らせ済み。この PR では直さない
+   - ミハリくん42: 中身は問題なし。正式な OK は PR の先端で控えの差を見てから。PR ができたら先端を直に知らせる
+3. **4曲の束**(`claude/tempo-batch1-1226`): 残りの3つは直した
+   - HELL の値: Stay With Me は variant 1・1.15、ワルキューレ short は variant 0・0.78 で、どちらも v4=49(合わせ先 50・49)。SINGULARITY も作り直した
+   - ワルキューレ short の MASTER: 弱い単発を3個抜いて Lv.48
+   - `rhythm-chart-rev26-check.js`: 許す幅はそのままで曲線の分を足した。ミハリに見てもらう
+   - **まだ**: 全部の検査(`run-checks.js --changed` は CPU の取り合いで計画の途中で時間切れ。合否は出ていない)・台帳131 の行が main に入ったあとの譜面の控え(4曲×6譜面)・お知らせの時刻の取り直し・PR
+4. **次の束**(`claude/tempo-batch2-1227`)
+   - Sparkling 13/15/22/30/38・きみ待ち 6/7/13/20/28 の地上5難易度はできた(ずれ 20→2ms・23→4ms・押せない所0・最初のノーツ2秒より後)。一覧の Lv. はまだ書いていない
+   - HELL はまだ。v4 の合わせ先は きみ待ち 39・Sparkling 51・Erfolg 58・もう一つ 43(±2)。`kit/hscan.sh` で比べる
+   - Erfolg のつまみの候補: `challengeFactor` 1.18・`chartIntensity` strong で 9/11/18/30/41(今は 9/10/19/34/40)。EXPERT だけ少し軽い。もう一つの世界へ は探している途中
+   - この枝には速さの検査(#11100)がまだ重なっていない。作り方の番号 53 の突き合わせ(曲線の無い曲が1音も変わらない事)もまだ
+
+- 写しの作り方: 浅い取得なので `git clone --shared` は全部写してしまう(8GB)。`git init` → `objects/info/alternates` に元の `.git/objects` → `.git/shallow` を写す、が軽い
+- 自動修正が「押せない」を残して止まった曲は、`rhythm-chart-flow-fix.js --write` → 残りを `kit/nudge.js` で半レーンずつ
+
 ## いまの様子(2026-12-27 0時ごろ オトアワセくん2 → 次の担当)
 
 枝は4つ。下から順に重なっている。**どれも強制 push しない。PR の枝は `ctx.js ci-turn push`。**
