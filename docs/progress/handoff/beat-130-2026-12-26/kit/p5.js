@@ -1,0 +1,27 @@
+// ⑤の前後の写真: OVER=<版> node p5.js <出力先> <名> <幅> <高>
+const kit=require('./kit');const[,,O,N,W,H]=process.argv;const j=JSON.stringify;
+const ok={mh_beat_quest_starter_v2:j({v:1,pick:'Mocchi',joined:['Tiger','Suezo']}),mh_beat_quest_party_v2:j({members:[{sp:'Mocchi',exp:2431},{sp:'Tiger',exp:2358},{sp:'Suezo',exp:2224}],bank:{Mocchi:2431,Tiger:2358,Suezo:2224}}),mh_beat_quest_story_v2:j({v:1,started:[1,2,3,4],cleared:[1,2,3]}),mh_beat_quest_tutorial_v2:j({v:1,seen:['hub-open']})};
+(async()=>{const k=await kit.open({W:+W,H:+H,dpr:2,state:ok});const shot=async n=>{await k.page.waitForTimeout(700);await k.page.screenshot({path:`${O}/${N}-${n}-${W}x${H}.png`});};
+try{await k.click('[data-rhythm-mode-hub]');await k.wait(()=>!!document.querySelector('[data-rhythm-hub]'),60);await k.ev(()=>{void beatQuestStoryBegin(3,2,true);BEAT_QUEST_OPEN_AT.v='map';});await k.clickText('物語');
+ for(let i=0;i<60;i++){if(await k.ev(()=>[...document.querySelectorAll('[data-beat-quest-attack],[data-beat-quest-guard]')].some(e=>e.getClientRects().length)))break;await k.click('[data-beat-quest-look-skip]')||await k.clickText('^スキップ','[data-event-story]');await k.page.waitForTimeout(300);}
+ await k.page.addStyleTag({content:'[data-beat-quest-coach]{display:none!important}'});
+ console.log(N,W,'武装',await k.ev(()=>{beatQuestTutorialCache={v:1,seen:new Proxy([],{get:(t,k)=>k==='includes'?()=>true:Reflect.get(t,k)})};
+  const s=BEAT_QUEST_STORE.get(),b0=s.battle;window.__mk=(sps,forms)=>{const party={members:sps.map(sp=>({sp,exp:2400})),bank:{},techs:{}},arms=beatQuestNormalizeArms({items:forms.map((form,i)=>({uid:'a'+i,form,rarity:'N',tier:1,plus:0,dup:0}))}),armWield={};party.members.forEach((m,i)=>{armWield[beatQuestMemberKey(m)]=['a'+i,null,null,null];});
+   const b=beatQuestTurnStart({party,boss:beatQuestStoryBossOf(3),tier:2,equip:{gear:{items:[]},loadout:{},arms,armWield,armSlots:1},progression:true,ch:1});b.run={...b0.run};b.members.forEach(m=>{m.guts=100;});return b;};
+  window.__put=(b)=>{BEAT_QUEST_SCENE_SEEN.key=beatQuestSceneKey(b);BEAT_QUEST_BOSS_SEEN.key=b.run?`${b.run.seed}|${b.run.step}|${b.foe.phase||0}`:'';return BEAT_QUEST_STORE.update(()=>({battle:b}));};
+  const b=window.__mk(['Mocchi','Tiger','Suezo'],['flute','axe','fan']);return JSON.stringify([!!b.armed,b.members.map(m=>m.techs)]);}));
+ await k.page.waitForTimeout(4500);
+ const q=`b.queue=[{who:'ally',i:0},{who:'ally',i:1},{who:'ally',i:2},{who:'foe',i:0}];`;
+ // 1・2 武器の技の「効果」: 笛(復活)・手甲(行が多い)
+ for(const [n,f] of [['1-fue','flute'],['2-gauntlet','gauntlet'],['3-scythe','scythe']]){await k.ev(async([q,f])=>{const b=window.__mk(['Mocchi','Tiger','Suezo'],[f,'axe','fan']);eval(q);await window.__put(b);},[q,f]);await k.page.waitForTimeout(900);
+  // 武器の技の札を選ぶ
+  await k.ev(()=>{const b=BEAT_QUEST_STORE.get().battle,m=b.members[0],id=m.techs.find(x=>/^wa:/.test(x)),nm=beatQuestTechById(m.sp,id,m).name;const e=[...document.querySelectorAll('button')].find(x=>x.getClientRects().length&&(x.innerText||'').includes(nm));if(e)e.click();return !!e;});
+  await k.page.waitForTimeout(300);console.log(N,W,n,await k.clickText('^効果$'));await shot(n);await k.page.keyboard.press('Escape');await k.page.waitForTimeout(300);}
+ // 4〜6 EX の撃つ板: 1体・3体・いちばん長い3体
+ for(const [n,sps,pick] of [['4-ex1',['Mocchi','Tiger','Suezo'],1],['5-ex3',['Mocchi','Tiger','Suezo'],3],['6-exlong',['Undine','Iblis','Floriel'],3]]){await k.ev(async([q,sps])=>{const b=window.__mk(sps,['spear','axe','fan']);eval(q);b.members.forEach((m,i)=>{m.x=100;m.xq=[1,.8,.55][i];m.xt=i!==1;});await window.__put(b);},[q,sps]);await k.page.waitForTimeout(900);
+  for(let i=0;i<pick;i++){await k.ev(()=>{const e=[...document.querySelectorAll('[data-beat-quest-ex-pick][aria-pressed=false]')].find(x=>x.getClientRects().length);if(e)e.click();return !!e;});await k.page.waitForTimeout(350);}
+  const r=await k.ev(()=>{const p=document.querySelector('.bqx-p'),f=document.querySelector('[data-beat-quest-ex-fire]'),w=document.querySelector('.bqx-p .now');const c=(e)=>{if(!e)return null;const r=e.getBoundingClientRect();return [r.left,r.top,r.right,r.bottom].map(Math.round);};return JSON.stringify({板:c(p),撃つ:c(f),今:c(w),送り:w?[w.scrollHeight,w.clientHeight]:null});});console.log(N,W,n,r);await shot(n);await k.click('[data-beat-quest-ex-cancel]');await k.page.waitForTimeout(300);}
+ // 7・8 合計の札と記録: 笛(攻める番・守る番)
+ for(const [n,guard] of [['7-fue-seme',0],['8-fue-mamori',1]]){console.log(N,W,n,await k.ev(async(guard)=>{const b=window.__mk(['Mocchi','Tiger','Suezo'],['flute','axe','fan']);b.members.forEach(m=>{m.hp=Math.round(m.hpMax*.4);});b.members[2].hp=0;b.queue=guard?[{who:'foe',i:0}]:[{who:'ally',i:0},{who:'foe',i:0}];const id=b.members[0].techs.find(x=>/^wa:/.test(x)),p={rate:.96,base:.96,marv:.7,just:.2};const a=guard?beatQuestTurnApply(b,p,null,{i:0,techId:id}):beatQuestTurnApply(b,p,id);await window.__put(a);const l=a.log.find(x=>x.id===id)||a.log.at(-1);const old=document.getElementById('tt');if(old)old.remove();const d=document.createElement('div');d.id='tt';(document.querySelector('.bqp-main').parentElement).appendChild(d);ReactDOM.createRoot(d).render(React.createElement(BeatQuestTotal,{b:a,log:l,onDone(){}}));return beatQuestBattleLogText(l,a);},guard));await shot(n);}
+ console.log(N,W,'エラー',k.errors.join('|')||'なし');
+}catch(e){console.log(N,W,'ERR',String(e).slice(0,400));await k.page.screenshot({path:`${O}/${N}-err-${W}.png`});}await k.close();})();
