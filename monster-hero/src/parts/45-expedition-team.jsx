@@ -39,7 +39,7 @@ const EXPEDITION_TEAM_CSS = `
 .xpt .ds{display:grid;gap:4px}.xpt .ds button{min-height:44px;border-radius:12px;border:2px solid transparent;color:#fff;display:flex;align-items:center;justify-content:center;gap:4px}.xpt .ds button[aria-pressed=true]{border-color:#fde047}.xpt .ds button[aria-pressed=false]{box-shadow:inset 0 0 0 40px rgba(8,12,28,.42)}
 .xpt .gr{flex:1;min-height:0;overflow-y:auto;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:max-content;gap:6px;align-content:start}
 .xpt .tl{position:relative;display:flex;flex-direction:column;align-items:center;min-width:0;height:112px;border-radius:12px;border:2px solid rgba(255,255,255,.14);background:rgba(0,0,0,.3);padding:2px 2px 4px}.xpt .tl[aria-pressed=true]{border-color:#fde047}.xpt .tl:disabled{opacity:.45}
-.xpt .tl .face{width:52px;height:52px;flex:none}.xpt .tl .tg{height:16px;line-height:16px;color:#fde047}
+.xpt .tl .face{width:52px;height:52px;flex:none;background:#5f7f7a}.xpt .tl .tg{height:16px;line-height:16px;color:#fde047}
 .xpt .ft{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:8px;align-items:end;flex:none}
 @media (min-width:700px) and (min-height:601px){.xpt .sp{height:min(300px,28vh)}.xpt .gr{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}.xpt .tl{height:172px}.xpt .tl .face{width:112px;height:112px}}
 @media (max-width:360px){.xpt .sp{height:104px}.xpt .tl .face{width:46px;height:46px}.xpt .tl{height:104px}}
