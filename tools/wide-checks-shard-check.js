@@ -29,6 +29,23 @@ const times = JSON.parse(fs.readFileSync(path.join(__dirname, 'run-checks-times.
     !solo.length && lanes.some(l => l.commands.length === 2 && pair.every(c => l.commands.includes(c))));
   ck('別のマシンでは起動時の操作を同時に回せる', rc.shardPlan(pair, 2).every(sh => sh.commands.length === 1));
 }
+// 台の中の組は、空いたらほかの組の残りを取る。4つの組が同時に取りに来ても、漏れ・重複が無く、同じポートの検査は分かれない
+{
+  const dir = fs.mkdtempSync(path.join(require('os').tmpdir(), 'queue-check-')), file = path.join(dir, 'queue.json');
+  const { lanes, solo } = rc.planLanes(all, 4, times), want = all.filter(c => !solo.includes(c));
+  const units = lanes.flatMap((l, lane) => l.groups.map(g => ({ lane, sec: g.sec, commands: g.commands })));
+  ck('組の中のまとまりを足すと、選んだ検査と同じ', same(units.flatMap(u => u.commands).slice().sort(), want.slice().sort()));
+  fs.writeFileSync(file, JSON.stringify(units));
+  // 組0は早く終わり、組3は遅い。1まとまり取るごとに、組の番号×2ミリ秒かかる
+  const code = `const rc=require(process.argv[3]),l=+process.argv[1],got=[];for(const c of rc.takeFromQueue(process.argv[2],l)){got.push(c);Atomics.wait(new Int32Array(new SharedArrayBuffer(4)),0,0,l*2);}require('fs').writeFileSync(process.argv[2]+'.out'+l,JSON.stringify(got));`;
+  fs.writeFileSync(path.join(dir, 'lane.js'), code.replace(/process\.argv\[(\d)\]/g, (_, k) => `process.argv[${+k + 1}]`));
+  require('child_process').spawnSync('sh', ['-c', 'for l in 0 1 2 3; do "$0" "$1" $l "$2" "$3" & done; wait', process.execPath, path.join(dir, 'lane.js'), file, path.join(__dirname, 'run-checks.js')], { stdio: 'inherit', timeout: 60000 });
+  const got = [0, 1, 2, 3].map(l => { try { return JSON.parse(fs.readFileSync(`${file}.out${l}`, 'utf8')); } catch { return []; } });
+  ck('4つの組が同時に取りに来ても、漏れも重複も無い', same(got.flat().slice().sort(), want.slice().sort()), `${got.flat().length} / ${want.length}`);
+  ck('同じポートを使う検査は、取り合いの後も同じ組が続けて回す', units.filter(u => u.commands.length > 1).every(u => got.some(g => { const k = g.indexOf(u.commands[0]); return k >= 0 && same(g.slice(k, k + u.commands.length), u.commands); })));
+  ck('先に終わった組は、ほかの組の残りを取る', got[0].some(c => !lanes[0].commands.includes(c)));
+  fs.rmSync(dir, { recursive: true, force: true });
+}
 for (const n of [1, 2, 3, 4, 5, 8]) {
   const a = rc.shardPlan(sample, n), b = rc.shardPlan(sample, n);
   const flat = [].concat(...a.map(s => s.commands));

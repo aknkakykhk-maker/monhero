@@ -789,6 +789,7 @@ function parseArgs(argv) {
     else if (a === '--save-times') opts.saveTimes = true;
     else if (a === '--serial') opts.serial = true;
     else if (a === '--lane') opts.lane = String(argv[++i] || '');
+    else if (a === '--queue') opts.queue = String(argv[++i] || '');
     else if (a === '--script') opts.scripts = (opts.scripts || []).concat(String(argv[++i] || '').split(',').filter(Boolean));
     else if (a.startsWith('--area=')) opts.areas.push(...a.slice(7).split(',').filter(Boolean));
     else if (!a.startsWith('--')) opts.areas.push(a);
@@ -1191,14 +1192,14 @@ function planLanes(commands, n, times = readTimes(), prShards = false, separateM
   const groups = new Map();
   metas.forEach((m, i) => { if (m.solo) return; const r = find(i); if (!groups.has(r)) groups.set(r, []); groups.get(r).push(m); });
   // 重い組から、いちばん空いている組へ(LPT)
-  const lanes = Array.from({ length: n }, () => ({ commands: [], sec: 0 }));
+  const lanes = Array.from({ length: n }, () => ({ commands: [], groups: [], sec: 0 }));
   [...groups.values()].map(g => ({ g, sec: g.reduce((a, m) => a + m.sec, 0) })).sort((a, b) => b.sec - a.sec).forEach(({ g, sec }) => {
     const lane = lanes.reduce((min, l) => (l.sec < min.sec ? l : min), lanes[0]);
-    lane.commands.push(...g.map(m => m.c)); lane.sec += sec;
+    lane.commands.push(...g.map(m => m.c)); lane.groups.push({ commands: g.map(m => m.c), sec }); lane.sec += sec;
   });
   // 並びは元の順に戻す(領域ごとのまとまりを保つ)
   const order = new Map(commands.map((c, i) => [c, i]));
-  lanes.forEach(l => l.commands.sort((a, b) => order.get(a) - order.get(b)));
+  lanes.forEach(l => { l.commands.sort((a, b) => order.get(a) - order.get(b)); l.groups.forEach(g => g.commands.sort((a, b) => order.get(a) - order.get(b))); l.groups.sort((a, b) => order.get(a.commands[0]) - order.get(b.commands[0])); });
   const solo = metas.filter(m => m.solo).map(m => m.c);
   return { lanes: lanes.filter(l => l.commands.length), solo, soloSec: metas.filter(m => m.solo).reduce((a, m) => a + m.sec, 0) };
 }
@@ -1235,6 +1236,17 @@ function shardPlan(commands, n, times = buildShardTimes(commands), prShards = fa
   shards.forEach(sh => sh.commands.sort((a, b) => order.get(a) - order.get(b)));
   return shards;
 }
+// 台の中の組が、次に回す検査を1まとまりずつ取る。自分の分を先に取り、無くなったら、ほかの組の残りのうち見込みのいちばん長い物を取る。
+// 見込みと実際の差で、先に終わった組が最大11分遊んでいた(束86・2026-12-26)。同じポートを使う検査は1まとまりなので、分かれて同時に回ることはない。
+// 取った印は mkdir(同時に取りに来ても、1つの組だけが作れる)
+function* takeFromQueue(file, lane) {
+  const units = JSON.parse(fs.readFileSync(file, 'utf8')).map((u, i) => ({ ...u, i }));
+  const mine = units.filter(u => u.lane === lane), others = units.filter(u => u.lane !== lane).sort((a, b) => (b.sec - a.sec) || (a.i - b.i));
+  for (const u of [...mine, ...others]) {
+    try { fs.mkdirSync(`${file}.${u.i}`); } catch (e) { if (e.code === 'EEXIST') continue; throw e; }
+    yield* u.commands;
+  }
+}
 async function runParallel(commands, opts, wanted) {
   const { lanes, solo, soloSec } = planLanes(commands, opts.parallel, opts.prTimes || opts.localTimes);
   if (opts.plan) {
@@ -1248,15 +1260,16 @@ async function runParallel(commands, opts, wanted) {
   console.log(`検査 ${commands.length} 本を ${lanes.length} 組で同時に回す(見込み: ${lanes.map(l => Math.round(l.sec / 60) + '分').join(' / ')})・最後に1本ずつ ${solo.length} 本(${Math.round(soloSec / 60)}分)`);
   let server = null;
   if (opts.server) { server = await startServer(); console.log(`  (${server.note})`); }
+  const queue = path.join(tmp, 'queue.json');
+  fs.writeFileSync(queue, JSON.stringify(lanes.flatMap((l, lane) => l.groups.map(g => ({ lane, sec: g.sec, commands: g.commands })))));
   const runLane = (lane, idx) => new Promise((resolve) => {
-    const list = path.join(tmp, `lane${idx}.txt`), out = path.join(tmp, `lane${idx}.json`);
-    const args = [__filename, '--lane', String(idx), '--no-server', '--timeout', String(opts.timeoutSec), '--json', out, '--script', lane.commands.join(','), ...(opts.recordKey ? ['--record-key', opts.recordKey] : [])];
+    const out = path.join(tmp, `lane${idx}.json`);
+    const args = [__filename, '--lane', String(idx), '--no-server', '--timeout', String(opts.timeoutSec), '--json', out, '--script', lane.commands.join(','), '--queue', queue, ...(opts.recordKey ? ['--record-key', opts.recordKey] : [])];
     const child = spawn(process.execPath, args, { cwd: REPO_ROOT, stdio: ['ignore', 'pipe', 'pipe'] });
     let buf = '';
     const onData = (d) => { buf += d; let k; while ((k = buf.indexOf('\n')) >= 0) { const line = buf.slice(0, k); buf = buf.slice(k + 1); if (/^(OK|NG|TIMEOUT|SKIP|MISSING)\s/.test(line)) console.log(`[組${idx + 1}] ${line}`); } };
     child.stdout.on('data', onData); child.stderr.on('data', () => {});
-    child.on('close', () => { let j = null; try { j = JSON.parse(fs.readFileSync(out, 'utf8')); } catch {} resolve(j ? j.results : lane.commands.map(c => ({ command: c, status: 'NG', sec: 0, output: '組が結果を返さなかった' }))); });
-    void list;
+    child.on('close', () => { let j = null; try { j = JSON.parse(fs.readFileSync(out, 'utf8')); } catch {} resolve(j ? j.results : []); });
   });
   let results = [];
   // 共有の配信は、1本ずつ回す番でも使い続ける。自分で配信を立てる検査の前だけ止め、閉じ切るまで待つ
@@ -1283,7 +1296,9 @@ async function runParallel(commands, opts, wanted) {
   const known = readKnownFail();
   try {
     const laneResults = await Promise.all(lanes.map(runLane));
-    results = (opts.reused || []).map(command => ({ command, status: 'OK', sec: 0, reused: true })).concat(laneResults.flat());
+    const byCommand = new Map(laneResults.flat().map(r => [r.command, r]));
+    // どの組が取ったかに関係なく、選んだ検査を1本ずつ照らす。結果の無い物は、組が途中で止まった物なので赤にする
+    results = (opts.reused || []).map(command => ({ command, status: 'OK', sec: 0, reused: true })).concat(lanes.flatMap(l => l.commands).map(c => byCommand.get(c) || { command: c, status: 'NG', sec: 0, output: '組が結果を返さなかった' }));
     // 自分で配信を立てる検査・時間を測る検査は、ほかが終わってから1本ずつ
     for (const command of solo) results.push(await runSolo(command, '1本ずつ'));
     // 同時に回して落ちたものは、もう一度だけ1本で回す。1本で通ったら「同時に回すと落ちる」として分けて出す(OK に数える)
@@ -1504,7 +1519,7 @@ async function main() {
   const known = readKnownFail();
   const started = Date.now();
   try {
-    for (const command of commands) {
+    for (const command of (opts.lane && opts.queue ? takeFromQueue(opts.queue, Number(opts.lane)) : commands)) {
       const meta = scriptMeta(command);
       let res;
       if (!meta.exists) res = { status: 'MISSING', sec: 0, output: '' };
@@ -1555,5 +1570,5 @@ function printGate(opts) {
 }
 
 // 選び方を見張る検査(run-checks-select-check.js)から読み込めるようにする。直接打ったときだけ回す
-module.exports = { changedFiles, keepVisualCompare, checkEnv, buildShardTimes, executionTimes, localTimes, nightlyOnly, NIGHT_LIST, NIGHTLY_ONLY_SEC, shardPlan, localParts, isBroadForceRule, opensBrowser, splitLocal, failLinesOf, failureText, PROTECT_RE, stampOnlyFiles, knownFailOf, normFailLine, readKnownFail, treeKey, changedHunks, planForChanges, planLanes, portsOf, portsOfCheck, scriptMeta, discoverAreas, FORCE_CHECKS, REQUIRED, GENERATED_RE, alwaysChecks };
+module.exports = { changedFiles, keepVisualCompare, checkEnv, buildShardTimes, executionTimes, localTimes, nightlyOnly, NIGHT_LIST, NIGHTLY_ONLY_SEC, shardPlan, takeFromQueue, localParts, isBroadForceRule, opensBrowser, splitLocal, failLinesOf, failureText, PROTECT_RE, stampOnlyFiles, knownFailOf, normFailLine, readKnownFail, treeKey, changedHunks, planForChanges, planLanes, portsOf, portsOfCheck, scriptMeta, discoverAreas, FORCE_CHECKS, REQUIRED, GENERATED_RE, alwaysChecks };
 if (require.main === module) main().catch(e => { console.error('NG: run-checks 自体が失敗:', e && e.stack || e); process.exit(2); });
