@@ -1,9 +1,9 @@
 // ── ビートクエスト: 周回の計算(社長 12/24・台帳 r1223-341〜395。設計 docs/progress/beat-quest-farm-2026-12-24/FARM.md) ──
-// クエストバトル(手下3戦とボス・連勝)・オート・素材・作る・修行チケット・共通経験値。数字はこの下の表だけから読む。
+// クエストバトル(手下3戦とボス・今日の勝利)・オート・素材・作る・修行チケット・共通経験値。数字はこの下の表だけから読む。
 // ここは計算と保存の形だけ(画面・読み書きは持たない)。保存は mh_beat_quest_farm_v1 に項目を足す(39-beat-quest-farm.jsx)
 const BEAT_QUEST_LAP = Object.freeze({
   minions: 3,                                       // 1回は、手下3戦とボスの4戦(r1223-437)。演奏でもオートでも同じ
-  streakUp: 0.1, streakMax: 0.5,                    // 連勝ボーナス: 2勝目から +10% ずつ、6勝目で +50% が上限
+  dayUp: 0.02, dayMax: 0.5,                         // 今日の勝利の上乗せ: 2勝目から +2% ずつ、26勝目で +50% が上限(r1223-969)
   exp: 0.25, unit: 13, weight: Object.freeze({ minion: 1, boss: 10 }), // 1周(手下3+ボス = 13)で、初めてのクリアの 1/4
   share: 1,                                         // 戦いの経験値とは別に、1体分と同じ量が共通経験値にたまる(r1223-406)
   autoRate: 0.5,                                    // オートの技の成績の扱い
@@ -35,18 +35,18 @@ const beatQuestLapNum = (v, max = 1e9) => (Number.isFinite(v) && v > 0 ? Math.mi
 const beatQuestLapState = (raw) => {
   const r = raw && typeof raw === 'object' && !Array.isArray(raw) ? raw : {}, box = (x) => (x && typeof x === 'object' && !Array.isArray(x) ? x : {});
   const nums = (x, max) => Object.fromEntries(Object.entries(box(x)).filter(([k, v]) => /^[\w-]{1,24}$/.test(k) && beatQuestLapNum(v, max)).map(([k, v]) => [k, beatQuestLapNum(v, max)]));
-  const ep = beatQuestLapNum(box(r.streak).no, 999), n = beatQuestLapNum(box(r.streak).n, 9999);
+  const ep = beatQuestLapNum(box(r.streak).no, 999), n = beatQuestLapNum(box(r.streak).n, 9999), dw = box(r.dayWins), dn = typeof dw.day === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(dw.day) ? beatQuestLapNum(dw.n, 9999) : 0; // streak … 前の連勝。もう読まないが、消さずに持っておく
   return { mats: nums(r.mats), ticket: beatQuestLapNum(r.ticket, BEAT_QUEST_TICKET_MAX), ticketGot: Array.isArray(r.ticketGot) ? [...new Set(r.ticketGot.filter((x) => Number.isInteger(x) && x > 0 && x < 1000))] : [],
-    streak: ep && n ? { no: ep, n } : { no: 0, n: 0 }, exp: beatQuestLapNum(r.exp), rushBest: nums(r.rushBest, 9999), rushLast: Number.isSafeInteger(r.rushLast) && r.rushLast > 0 ? r.rushLast : 0, bagUsed: beatQuestLapNum(r.bagUsed) }; // bagUsed … 装備の袋のかけらから、武器などに使った数(袋は減らさず、合計から引く)
+    streak: ep && n ? { no: ep, n } : { no: 0, n: 0 }, dayWins: dn ? { day: dw.day, n: dn } : { day: '', n: 0 }, exp: beatQuestLapNum(r.exp), rushBest: nums(r.rushBest, 9999), rushLast: Number.isSafeInteger(r.rushLast) && r.rushLast > 0 ? r.rushLast : 0, bagUsed: beatQuestLapNum(r.bagUsed) }; // bagUsed … 装備の袋のかけらから、武器などに使った数(袋は減らさず、合計から引く)
 };
-const BEAT_QUEST_LAP_KEYS = Object.freeze(['mats', 'ticket', 'ticketGot', 'streak', 'exp', 'rushBest', 'rushLast', 'bagUsed']);
+const BEAT_QUEST_LAP_KEYS = Object.freeze(['mats', 'ticket', 'ticketGot', 'streak', 'dayWins', 'exp', 'rushBest', 'rushLast', 'bagUsed']);
 
-// ── 連勝 ── 次の回へ引き継ぐ。別の話へ行くと1から
-const beatQuestLapStreak = (farm, no) => (farm && farm.streak && farm.streak.no === no ? farm.streak.n : 0);
-// 連勝 n の時にかかる倍率。n … この勝ちを入れた数(1勝目は1倍)
-const beatQuestLapMul = (n) => 1 + Math.min(BEAT_QUEST_LAP.streakMax, Math.max(0, n - 1) * BEAT_QUEST_LAP.streakUp);
-// 勝ち負けの後の連勝。played … 1回でも演奏した戦いか。オートだけの勝ちは、連勝が途切れないが増えもしない
-const beatQuestLapStep = (farm, { no, won, played }) => { const n = beatQuestLapStreak(farm, no); return { ...farm, streak: won ? { no, n: played ? n + 1 : Math.max(1, n) } : { no: 0, n: 0 } }; };
+// ── 今日の勝利 ── 全部の話で同じ数。負けても、途中でやめても減らない。朝4時に0へ戻る(日の区切りと、時計を戻した時の扱いは修行の場の1日の回数と同じ)
+const beatQuestLapDay = (farm, now = Date.now()) => (farm && farm.dayWins && farm.dayWins.n && farm.dayWins.day >= beatQuestTrainDayKey(now) ? farm.dayWins.n : 0);
+// 今日 n 勝の時にかかる倍率。n … この勝ちを入れた数(1勝目は1倍)
+const beatQuestLapMul = (n) => 1 + Math.min(BEAT_QUEST_LAP.dayMax, Math.max(0, n - 1) * BEAT_QUEST_LAP.dayUp);
+// 勝ち負けの後の記録。played … 1回でも演奏した戦いか。オートだけの勝ちは数えない(上乗せは、今日の数のまま付く)
+const beatQuestLapStep = (farm, { won, played }, now = Date.now()) => { const today = beatQuestTrainDayKey(now), n = beatQuestLapDay(farm, now); return won && played ? { ...farm, dayWins: { day: n && farm.dayWins.day > today ? farm.dayWins.day : today, n: Math.min(9999, n + 1) } } : farm; };
 // 端数は、その割合で1つ増える(平均が合う)
 const beatQuestLapRound = (v, rnd) => { const n = Math.floor(v + 1e-9), rest = v - n; return n + (rest > 1e-9 && rnd() < rest ? 1 : 0); };
 // その話・その場所の素材 [手下, ボス]。第10話は手下がひびき石・ボスが大岩の鼓石。第2章からは、まだ素材を決めていないので無し
@@ -56,7 +56,7 @@ const beatQuestMatsRoll = (spot, no, mat, loot, rnd) => {
   const ids = beatQuestMatsOf(spot, no), out = {}; if (!ids) return out;
   const a = beatQuestLapRound(mat, rnd), b = beatQuestLapRound(loot, rnd); if (a) out[ids[0]] = a; if (b) out[ids[1]] = (out[ids[1]] || 0) + b; return out;
 };
-// 周回の1体ぶん。mul … 連勝の倍率(ビートラッシュは半分)
+// 周回の1体ぶん。mul … 今日の勝利の倍率(ビートラッシュは半分)
 const beatQuestLapRoll = ({ kind, no, chapter = 1, owned = [], usable = null, mul = 1 }, rnd = Math.random) => {
   const K = kind === 'boss' ? 'boss' : 'minion', D = BEAT_QUEST_LAP_DROP[K], arms = [];
   if (rnd() < Math.min(1, D.rate * mul)) arms.push(beatQuestFarmArm({ kind: K, no, chapter, owned, usable }, rnd));
@@ -146,12 +146,12 @@ const beatQuestLapStart = ({ party, equip, boss, no, ch = 1, seed, tier = 2 }) =
   return battle;
 };
 const beatQuestLapSettle = (st) => ({ ...st, run: { ...st.run, settled: st.run.step, gained: 0, drop: [], dropTaken: '', ended: st.over !== 'win' || st.run.step >= st.run.foes.length - 1 } });
-// 1戦の決着: 経験値・共通経験値・落ちた物・連勝を、1回の更新にまとめる。同じ戦いを2回は受け取らない(run.lapDone … 受け取った戦いの番号)
-const beatQuestLapResolve = (s, battle, uidOf) => {
+// 1戦の決着: 経験値・共通経験値・落ちた物・今日の勝利を、1回の更新にまとめる。同じ戦いを2回は受け取らない(run.lapDone … 受け取った戦いの番号)
+const beatQuestLapResolve = (s, battle, uidOf, now = Date.now()) => {
   const run = battle.run; if (!battle.over || run.lapDone === run.step || run.settled !== run.step) return { battle };
-  const won = battle.over === 'win', no = run.story, kind = battle.foe.kind === 'boss' ? 'boss' : 'minion', played = run.hand === true, farm = s.farmOk ? beatQuestLapStep(s.farm, { no, won, played }) : s.farm;
+  const won = battle.over === 'win', no = run.story, kind = battle.foe.kind === 'boss' ? 'boss' : 'minion', played = run.hand === true, farm = s.farmOk ? beatQuestLapStep(s.farm, { won, played }, now) : s.farm;
   if (!won) return { battle: { ...battle, run: { ...run, lapDone: run.step } }, ...(s.farmOk ? { farm } : {}), last: { won, dealt: battle.dealt, newBest: false, exp: 0, lap: no } };
-  const mul = beatQuestLapMul(beatQuestLapStreak(farm, no)), rnd = beatQuestRng((run.seed ^ (run.step + 1) * 2654435761) >>> 0);
+  const mul = beatQuestLapMul(beatQuestLapDay(farm, now)), rnd = beatQuestRng((run.seed ^ (run.step + 1) * 2654435761) >>> 0);
   const hits = battle.log.filter((x) => (x.k === 'ally' || (x.k === 'heal' && x.onAttack)) && Number.isFinite(x.rate)), rate = hits.length ? hits.reduce((n, x) => n + x.rate, 0) / hits.length / 100 : 0;
   const fade = beatQuestExpFade(battle, no), exp = beatQuestLapExp({ kind, no, rate, fade, mul }), shared = s.farmOk ? beatQuestSharedOf(exp) : 0;
   const field = new Set(beatQuestFieldParty(s.party, s.starter).members.map(beatQuestMemberKey));

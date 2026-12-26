@@ -293,8 +293,8 @@ ck('run-checks-deps.js を変えたら、この検査が選ばれる', own);
 // ⑬ 助手の絵を触ったら、絵を見る検査が必ず選ばれる(2026-12-26。#10989 で範囲の表の検査が選ばれなかった。決まりが png だけを見ていて、今の WebP に当たっていなかった)
 {
   const need = {
-    'monster-hero/images/assistant/kyuko_angry.webp': ['card/card-art-box-check.js'],
-    'monster-hero/images/assistant/stand-normal/kyuko_angry.webp': ['card/card-art-box-check.js', 'assistant/life-stand-edge-check.js', 'assistant/life-stand-stale-check.js', 'assistant/art-edge-check.js'],
+    'monster-hero/images/assistant/kyuko_angry.webp': ['card/card-art-box-check.js', 'assistant/assistant-art-scenes-check.js'],
+    'monster-hero/images/assistant/stand-normal/kyuko_angry.webp': ['card/card-art-box-check.js', 'assistant/assistant-art-scenes-check.js', 'assistant/life-stand-edge-check.js', 'assistant/life-stand-stale-check.js', 'assistant/art-edge-check.js'],
     'monster-hero/images/assistant/fullbody/kyuko__angry.webp': ['assistant/life-fullbody-edge-check.js', 'assistant/life-fullbody-pocket-check.js', 'assistant/life-stand-stale-check.js', 'assistant/art-edge-check.js'],
   };
   const forced = (f) => new Set(rc.FORCE_CHECKS.filter(r => r.re.test(f)).flatMap(r => r.checks));
