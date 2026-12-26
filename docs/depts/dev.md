@@ -23,7 +23,7 @@ node tools/ctx.js brief               いまの状態
 - `monster-hero/src/parts/20-market-notices-help.jsx`
 - `monster-hero/src/parts/21-home-*`
 - `monster-hero/src/parts/21-boot-door.jsx`
-- `monster-hero/src/parts/21-ring-load.jsx`
+- `monster-hero/src/parts/21-ring-*`
 - `monster-hero/src/parts/23-rpg-debug.jsx`
 - `monster-hero/src/parts/25-*`
 - `monster-hero/src/parts/26-*`
@@ -37,14 +37,14 @@ node tools/ctx.js brief               いまの状態
 - `monster-hero/src/parts/50-*`
 - `monster-hero/src/parts/51-*`
 - `monster-hero/src/parts/52-mission-go.jsx`
-- `monster-hero/src/parts/52-screen-missions.jsx`
+- `monster-hero/src/parts/52-screen-*`
 - `monster-hero/src/parts/53-*`
 - `monster-hero/src/parts/54-*`
 - `monster-hero/src/parts/55-*`
 - `monster-hero/src/parts/56-quick-guide.jsx`
 - `monster-hero/src/parts/56-screen-profile.jsx`
-- `monster-hero/src/parts/56-monhero-success-*.jsx`
-- `monster-hero/src/parts/56-monsuc-*.jsx`
+- `monster-hero/src/parts/56-monhero-success-*`
+- `monster-hero/src/parts/56-monsuc-*`
 - `monster-hero/src/parts/59-*`
 - `monster-hero/src/parts/60-app.jsx`(開かない)
 - `monster-hero/src/parts/61-*`
@@ -53,7 +53,7 @@ node tools/ctx.js brief               いまの状態
 - `monster-hero/src/parts/64-*`
 - `monster-hero/src/parts/65-*`
 - `monster-hero/src/parts/66-*`
-- `monster-hero/src/parts/69-*home*.jsx`
+- `monster-hero/src/parts/69-*home*`
 - `monster-hero/src/parts/70-bootstrap.jsx`(開かない)
 - `monster-hero/src/parts/72-*`
 - `monster-hero/src/parts/76-*`
@@ -90,7 +90,7 @@ node tools/ctx.js brief               いまの状態
 - P/25-storage.jsx・P/26-supabase.jsx は保存データとランキングの土台。変えたら ミハリ確認が要る
 - はじめての人だけに書く印(!wasOnboarded の分岐・finishOnboarding)を足したら、復元で片づける一覧 MH_FIRST_TIMER_MARK_KEYS(data/mhsave-backup.js)にも足す。見張り: node tools/boot/restore-first-timer-marks-check.js
 - モンサクの画面を作る・直す前に docs/reference/line-mf/REF-MAP.md でその画面の行を引き、実物(画像・動画のコマ)を自分の目で見る(要約だけで作らない)
-- モンサクの画面は docs/spec/MONSUC_UI.md の決まりにそろえる
+- モンサクの画面は docs/spec/MONSUC_UI.md の決まり(使い方・数字のそろえ方・結果の出し方・札の形)にそろえる
 
 ## 資料(要る節だけ `node tools/ctx.js doc <ファイル> <見出し>`)
 
