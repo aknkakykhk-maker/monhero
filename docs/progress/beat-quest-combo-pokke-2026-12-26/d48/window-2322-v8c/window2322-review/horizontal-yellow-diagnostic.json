@@ -1,0 +1,497 @@
+[
+  {
+    "file": "frame-00201.png",
+    "sceneMs": 3833.3333333333358,
+    "yellowBBoxDiagnostic": [
+      24,
+      28,
+      296,
+      130
+    ],
+    "yellowPixels": 8576
+  },
+  {
+    "file": "frame-00202.png",
+    "sceneMs": 3866.6666666666715,
+    "yellowBBoxDiagnostic": [
+      39,
+      32,
+      259,
+      120
+    ],
+    "yellowPixels": 6996
+  },
+  {
+    "file": "frame-00203.png",
+    "sceneMs": 3900,
+    "yellowBBoxDiagnostic": [
+      45,
+      35,
+      254,
+      118
+    ],
+    "yellowPixels": 6267
+  },
+  {
+    "file": "frame-00204.png",
+    "sceneMs": 3933.3333333333358,
+    "yellowBBoxDiagnostic": [
+      46,
+      36,
+      252,
+      117
+    ],
+    "yellowPixels": 6030
+  },
+  {
+    "file": "frame-00205.png",
+    "sceneMs": 3966.6666666666715,
+    "yellowBBoxDiagnostic": [
+      47,
+      36,
+      252,
+      117
+    ],
+    "yellowPixels": 6017
+  },
+  {
+    "file": "frame-00206.png",
+    "sceneMs": 4000,
+    "yellowBBoxDiagnostic": [
+      47,
+      36,
+      252,
+      117
+    ],
+    "yellowPixels": 6017
+  },
+  {
+    "file": "frame-00207.png",
+    "sceneMs": 4033.3333333333358,
+    "yellowBBoxDiagnostic": [
+      47,
+      36,
+      252,
+      117
+    ],
+    "yellowPixels": 6017
+  },
+  {
+    "file": "frame-00208.png",
+    "sceneMs": 4066.6666666666715,
+    "yellowBBoxDiagnostic": [
+      47,
+      36,
+      252,
+      117
+    ],
+    "yellowPixels": 6017
+  },
+  {
+    "file": "frame-00209.png",
+    "sceneMs": 4100,
+    "yellowBBoxDiagnostic": [
+      47,
+      36,
+      252,
+      117
+    ],
+    "yellowPixels": 6017
+  },
+  {
+    "file": "frame-00210.png",
+    "sceneMs": 4133.333333333336,
+    "yellowBBoxDiagnostic": [
+      47,
+      36,
+      252,
+      117
+    ],
+    "yellowPixels": 6017
+  },
+  {
+    "file": "frame-00211.png",
+    "sceneMs": 4166.6666666666715,
+    "yellowBBoxDiagnostic": [
+      47,
+      36,
+      252,
+      117
+    ],
+    "yellowPixels": 6017
+  },
+  {
+    "file": "frame-00212.png",
+    "sceneMs": 4200,
+    "yellowBBoxDiagnostic": [
+      47,
+      36,
+      252,
+      117
+    ],
+    "yellowPixels": 6017
+  },
+  {
+    "file": "frame-00213.png",
+    "sceneMs": 4233.333333333336,
+    "yellowBBoxDiagnostic": [
+      47,
+      36,
+      252,
+      117
+    ],
+    "yellowPixels": 6017
+  },
+  {
+    "file": "frame-00214.png",
+    "sceneMs": 4266.6666666666715,
+    "yellowBBoxDiagnostic": [
+      47,
+      36,
+      252,
+      117
+    ],
+    "yellowPixels": 6017
+  },
+  {
+    "file": "frame-00215.png",
+    "sceneMs": 4300,
+    "yellowBBoxDiagnostic": [
+      47,
+      36,
+      252,
+      117
+    ],
+    "yellowPixels": 6017
+  },
+  {
+    "file": "frame-00216.png",
+    "sceneMs": 4333.333333333336,
+    "yellowBBoxDiagnostic": [
+      47,
+      36,
+      252,
+      117
+    ],
+    "yellowPixels": 6017
+  },
+  {
+    "file": "frame-00217.png",
+    "sceneMs": 4366.6666666666715,
+    "yellowBBoxDiagnostic": [
+      47,
+      36,
+      252,
+      117
+    ],
+    "yellowPixels": 6017
+  },
+  {
+    "file": "frame-00218.png",
+    "sceneMs": 4400,
+    "yellowBBoxDiagnostic": [
+      47,
+      36,
+      252,
+      117
+    ],
+    "yellowPixels": 6017
+  },
+  {
+    "file": "frame-00219.png",
+    "sceneMs": 4433.333333333336,
+    "yellowBBoxDiagnostic": [
+      47,
+      36,
+      252,
+      117
+    ],
+    "yellowPixels": 6017
+  },
+  {
+    "file": "frame-00220.png",
+    "sceneMs": 4466.6666666666715,
+    "yellowBBoxDiagnostic": [
+      47,
+      36,
+      252,
+      117
+    ],
+    "yellowPixels": 6017
+  },
+  {
+    "file": "frame-00221.png",
+    "sceneMs": 4500,
+    "yellowBBoxDiagnostic": [
+      47,
+      36,
+      252,
+      117
+    ],
+    "yellowPixels": 6017
+  },
+  {
+    "file": "frame-00222.png",
+    "sceneMs": 4533.333333333336,
+    "yellowBBoxDiagnostic": [
+      47,
+      36,
+      252,
+      117
+    ],
+    "yellowPixels": 6017
+  },
+  {
+    "file": "frame-00223.png",
+    "sceneMs": 4566.6666666666715,
+    "yellowBBoxDiagnostic": [
+      47,
+      36,
+      252,
+      117
+    ],
+    "yellowPixels": 6017
+  },
+  {
+    "file": "frame-00224.png",
+    "sceneMs": 4600,
+    "yellowBBoxDiagnostic": [
+      47,
+      36,
+      252,
+      117
+    ],
+    "yellowPixels": 6017
+  },
+  {
+    "file": "frame-00225.png",
+    "sceneMs": 4633.333333333336,
+    "yellowBBoxDiagnostic": [
+      47,
+      36,
+      252,
+      117
+    ],
+    "yellowPixels": 6017
+  },
+  {
+    "file": "frame-00226.png",
+    "sceneMs": 4666.6666666666715,
+    "yellowBBoxDiagnostic": [
+      47,
+      36,
+      378,
+      197
+    ],
+    "yellowPixels": 6018
+  },
+  {
+    "file": "frame-00227.png",
+    "sceneMs": 4700,
+    "yellowBBoxDiagnostic": [
+      47,
+      36,
+      378,
+      197
+    ],
+    "yellowPixels": 6019
+  },
+  {
+    "file": "frame-00228.png",
+    "sceneMs": 4733.333333333336,
+    "yellowBBoxDiagnostic": [
+      47,
+      36,
+      377,
+      197
+    ],
+    "yellowPixels": 6018
+  },
+  {
+    "file": "frame-00229.png",
+    "sceneMs": 4766.6666666666715,
+    "yellowBBoxDiagnostic": [
+      47,
+      36,
+      252,
+      117
+    ],
+    "yellowPixels": 6017
+  },
+  {
+    "file": "frame-00230.png",
+    "sceneMs": 4800,
+    "yellowBBoxDiagnostic": [
+      47,
+      36,
+      252,
+      117
+    ],
+    "yellowPixels": 6017
+  },
+  {
+    "file": "frame-00231.png",
+    "sceneMs": 4833.333333333336,
+    "yellowBBoxDiagnostic": [
+      47,
+      36,
+      252,
+      117
+    ],
+    "yellowPixels": 6017
+  },
+  {
+    "file": "frame-00232.png",
+    "sceneMs": 4866.6666666666715,
+    "yellowBBoxDiagnostic": [
+      319,
+      14,
+      634,
+      272
+    ],
+    "yellowPixels": 6062
+  },
+  {
+    "file": "frame-00233.png",
+    "sceneMs": 4900,
+    "yellowBBoxDiagnostic": [
+      296,
+      14,
+      634,
+      269
+    ],
+    "yellowPixels": 6059
+  },
+  {
+    "file": "frame-00234.png",
+    "sceneMs": 4933.333333333336,
+    "yellowBBoxDiagnostic": [
+      271,
+      14,
+      631,
+      235
+    ],
+    "yellowPixels": 6043
+  },
+  {
+    "file": "frame-00235.png",
+    "sceneMs": 4966.6666666666715,
+    "yellowBBoxDiagnostic": [
+      188,
+      14,
+      601,
+      230
+    ],
+    "yellowPixels": 6028
+  },
+  {
+    "file": "frame-00236.png",
+    "sceneMs": 5000,
+    "yellowBBoxDiagnostic": [
+      156,
+      14,
+      571,
+      251
+    ],
+    "yellowPixels": 6032
+  },
+  {
+    "file": "frame-00237.png",
+    "sceneMs": 5033.333333333336,
+    "yellowBBoxDiagnostic": [
+      121,
+      14,
+      541,
+      119
+    ],
+    "yellowPixels": 6049
+  },
+  {
+    "file": "frame-00238.png",
+    "sceneMs": 5066.6666666666715,
+    "yellowBBoxDiagnostic": [
+      98,
+      14,
+      511,
+      168
+    ],
+    "yellowPixels": 6044
+  },
+  {
+    "file": "frame-00239.png",
+    "sceneMs": 5100,
+    "yellowBBoxDiagnostic": [
+      84,
+      14,
+      481,
+      176
+    ],
+    "yellowPixels": 5805
+  },
+  {
+    "file": "frame-00240.png",
+    "sceneMs": 5133.333333333336,
+    "yellowBBoxDiagnostic": [
+      73,
+      123,
+      191,
+      251
+    ],
+    "yellowPixels": 19
+  },
+  {
+    "file": "frame-00241.png",
+    "sceneMs": 5166.6666666666715,
+    "yellowBBoxDiagnostic": [
+      65,
+      125,
+      193,
+      277
+    ],
+    "yellowPixels": 17
+  },
+  {
+    "file": "frame-00242.png",
+    "sceneMs": 5200,
+    "yellowBBoxDiagnostic": [
+      65,
+      125,
+      191,
+      257
+    ],
+    "yellowPixels": 19
+  },
+  {
+    "file": "frame-00243.png",
+    "sceneMs": 5233.333333333336,
+    "yellowBBoxDiagnostic": [
+      61,
+      125,
+      191,
+      256
+    ],
+    "yellowPixels": 19
+  },
+  {
+    "file": "frame-00244.png",
+    "sceneMs": 5266.6666666666715,
+    "yellowBBoxDiagnostic": [
+      61,
+      125,
+      191,
+      256
+    ],
+    "yellowPixels": 20
+  },
+  {
+    "file": "frame-00245.png",
+    "sceneMs": 5300,
+    "yellowBBoxDiagnostic": [
+      61,
+      125,
+      191,
+      256
+    ],
+    "yellowPixels": 20
+  }
+]

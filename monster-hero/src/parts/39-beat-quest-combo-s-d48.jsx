@@ -242,6 +242,23 @@ const beatQuestD48EnemyArm = (foe) => {
   const joint=make(g=>{g.clip(new Path2D('M207 449L255 473L342 451L334 500L335 514L286 537L234 539L208 508L199 489L209 471Z'));g.drawImage(im,0,0,1066,1066);});
   return {base,arm,joint};
 };
+// 被弾ゴーレムの腰で公式画像を二分。頭、腕、石の面は描き直さず一体のまま回す。
+const beatQuestD48HitParts = (foe) => {
+  if(!foe||!foe.im||!/golem\.png(?:$|\?)/i.test(foe.im.src||''))return null;
+  const mask=new Path2D('M357 520 Q420 516 440 525 Q456 573 490 580 Q531 594 575 580 Q612 570 626 525 Q650 516 709 520 L720 671 L732 695 L731 775 L738 840 L814 995 L255 995 L325 843 L331 775 L331 702 L345 670Z');
+  const layer=lower=>{const c=document.createElement('canvas');c.width=c.height=640;
+    const g=c.getContext('2d');g.scale(640/1066,640/1066);
+    if(lower){g.clip(mask);g.drawImage(foe.im,0,0,1066,1066);}
+    else {g.drawImage(foe.im,0,0,1066,1066);g.globalCompositeOperation='destination-out';g.fill(mask);}return c;};
+  // 腰のひねりで原画では隠れていた左右の付け根が見える。太ももの上部の石そのものを
+  // 同じ画素から小さい重なり代として採り、胸と脚の間の空白だけ塞ぐ（顔や新しい部品を描かない）。
+  const hip=side=>{const c=document.createElement('canvas');c.width=142;c.height=148;const g=c.getContext('2d');
+    const x=side?551:373;g.translate(-x,-505);const path=new Path2D();
+    const pts=[[414,510],[475,531],[507,571],[496,628],[469,648],[388,634],[374,616],[394,555]];
+    for(const [i,[a,b]] of pts.entries())path[i?'lineTo':'moveTo'](side?1066-a:a,b);path.closePath();g.clip(path);g.drawImage(foe.im,0,0,1066,1066);
+    return {cv:c,x};};
+  return {low:layer(true),high:layer(false),hips:[hip(false),hip(true)]};
+};
 const BEAT_QUEST_SCENE_D48 = Object.freeze({
   flow: [[0,1050,0],[1050,2280,1],'N',[2280,4240,2],[4240,5350,3],[5350,6880,4]],
   again:[0,6880],key:[3000,4690],hits:[3820],
@@ -249,16 +266,38 @@ const BEAT_QUEST_SCENE_D48 = Object.freeze({
     sheets:['sc:cellar48','light', ...beatQuestPowerSheets(['V'],['beam','star','hit'])],
     tex:['d48Cellar','d48SilverCellar','d48SilverStairs','d48CastPixie','d48CastGhost','d48Floor','d48NearL','d48NearR','d48Barrels','d48Stairs','pixie-im','d48PixieEyes','Ghost-im','d48ChargeStar','d48Orbit','d48RayFlow','d48HitBloom','d48HitRing','d48HitDust',...beatQuestPowerTex(['V'],['beam','star','hit']), 'gW','streak'],
     team:[[],[]],foe:[],make:beatQuestD48Art,
-    warm:(X,A)=>[()=>{X.d48EnemyArm=beatQuestD48EnemyArm(A.foe);} ]
+    warm:(X,A)=>[()=>{X.d48EnemyArm=beatQuestD48EnemyArm(A.foe);X.d48HitParts=beatQuestD48HitParts(A.foe);} ]
   },
-  num:(t,wide)=>wide?(t<3900?[.33,.205]:t<5000?[.18,.18]:[.50,.15]):t>=3900&&t<4860?[.50,.83]:t>=4860&&t<5500?[.26,.105]:[.50,.125],
+  num:(t,wide)=>wide?(t<4860?[.18,.205]:[.633-.192*Math.max(0,Math.min(1,(t-4930)/180)),.15]):t>=3820&&t<4860?[.50,.90]:t>=4860&&t<5500?[.26,.105]:[.50,.125],
   se:[[730,'mb-p-hover',-8],[980,'mb-p-pop',-4],[1120,'mb-p-squeak',-4],[1310,'mb-p-tense',-8],[2600,'rise',-6],[3250,'mb-p-light-on',-3],[3470,'mb-p-swing-xl',-5],[3580,'mb-p-glint',-5],[3820,'mb-crit-boom',-3],[4050,'mb-p-thud-l',-5],[4730,'mb-p-whirl',-5],[5340,'mb-p-swing-xl',-3],[5610,'mb-p-thud-l',-2],[6030,'mb-p-boing',-6]],
-  draw(K0,t){
+  draw(K,t){
+    this.paint(K,t);
+    // ex-show の各描画呼び出しは A の新しいスプレッドコピーを渡す。
+    // 再演の冒頭のこの一画だけ、共通 text で同じ題字・時刻・文字順を描く。
+    // 文字ごとの拡大の上限を実フォントの画素矩形で決める。絵/次フレーム/共通部品は動かさない。
+    if(K.A.short&&t<1500){
+      const {g,W,H,wide,cl,out}=K,row=Array.from(K.A.name||''),s=Math.min(W*.12,wide?H*.14:48,W*.92/Math.max(4,row.length)),
+        cx=W*.5-(wide?Math.min(52,W*.059):0),cy=H*(wide?.14:.10)-(wide&&t>=430&&t<790?15*Math.min(1,(t-430)/100):0),size=s*.98,edge=size*.13+2.0;
+      g.save();g.font='900 '+size+'px "Hiragino Sans","Noto Sans JP","Noto Sans CJK JP",sans-serif';g.textAlign='center';g.textBaseline='middle';
+      for(let i=0;i<row.length;i++){
+        const d=t*2.6-i*95;if(d<=0)continue;
+        const x=cx+(i-(row.length-1)*.5)*s,pp=1-out(d/170),rot=pp*.30,co=Math.cos(rot),si=Math.sin(rot),
+          m=g.measureText(row[i]),xs=[-m.actualBoundingBoxLeft-edge,m.actualBoundingBoxRight+edge],ys=[-m.actualBoundingBoxAscent-edge,m.actualBoundingBoxDescent+edge],
+          pts=xs.flatMap(u=>ys.map(v=>[u*co-v*si,u*si+v*co])),
+          ax=Math.max(.01,-Math.min(...pts.map(p=>p[0]))),bx=Math.max(.01,Math.max(...pts.map(p=>p[0]))),
+          ay=Math.max(.01,-Math.min(...pts.map(p=>p[1]))),by=Math.max(.01,Math.max(...pts.map(p=>p[1]))),
+          safeR=(wide&&t<430?W*.728:W-4),z=Math.min(1+2.4*pp,(x-4)/ax,(safeR-x)/bx,(cy-4)/ay,(H-4-cy)/by);
+        K.text(row[i],x,cy,size,{z,rot,a:cl(d/60)*(1-cl((t-1250)/250)),edge:K.L.deep,k:.26,c:'#ffffff'});
+      }
+      g.restore();K.A.short=false; // 同じ名を2回出さない。再演冒頭 ph[3]===0 の幕はそのまま。
+    }
+  },
+  paint(K0,t){
     const K=beatQuestStageKit(K0),{g,A,X,W,H,U,wide,seg,mix,cl,out,pic,light}=K,pixieBase=beatQuestPixieKit(K),{float}=beatQuestFloatKit(K),P=beatQuestPowerKit(K);
     // 命中の実時刻は動かさない。3820から80msだけ体・光の絵の時刻を固定し、
     // カメラの揺れは本来のフレーム時刻に従わせる（30fpsで2〜3コマ）。
     const realT=t,hitStop=realT>=3820&&realT<3900;
-    if(hitStop){t=3820;g.save();K.shake(U*.045*(.94-.20*seg(realT,3820,3900)));}
+    if(hitStop)t=3820;
     const beamScene=t>=3250&&t<=3820;
     const ease=p=>p*p*(3-2*p),during=(a,b)=>ease(seg(t,a,b)),swing=(a,b,c,d)=>during(a,b)*(1-during(c,d));
     // 公式の目の開閉のみ。頭の剛体変換(同じ原点・傾き・上下・全体カメラ)へ載せ、
@@ -521,27 +560,94 @@ const BEAT_QUEST_SCENE_D48 = Object.freeze({
       }
       return;
     }
-    // 一度当たって止めたあと、敵だけへ切る。胸から押し戻され、飛び、後ろの石床へ退く。
-    if(t>=3900&&t<4560){
-      const ms=t-3820,post=Math.max(0,ms-80),p=Math.pow(seg(post,0,610),1.12),air=Math.sin(Math.PI*p),
+    // 胸に届いた瞬間を同じ画で80ms止める。押し込まれた胴を挟んで頭と足を遅らせ、
+    // くの字が読めてから、すでにある吹き飛びの軌道へつなぐ。同じ攻撃・同じ時刻。
+    if(realT>=3820&&realT<4560){
+      if(hitStop){g.save();K.shake(U*.045*(.94-.20*seg(realT,3820,3900)));}
+      const post=Math.max(0,realT-3900),p=Math.pow(seg(post,0,610),1.12),air=Math.sin(Math.PI*p),
         kick=1-seg(post,0,210),land=Math.sin(Math.PI*seg(post,475,650)),
-        h=(wide?H*.84:W*.87)*(1-.16*p),
-        x=wide?mix(W*.59,W*1.21,p):mix(W*.43,W*.69,p),
-        y=wide?mix(H*.95,H*.59,p)-h*.21*air:mix(H*.77,-H*.11,p)-h*.21*air,
+        h0=(wide?H*.84:W*.87)*(1-.16*p), cut=1-ease(seg(post,97,220)),
+        fold=ease(seg(post,0,84))*(1-ease(seg(post,128,220))),
+        h=mix(h0,wide?H*.95:W*1.13,cut),
+        x=mix(wide?mix(W*.59,W*1.21,p):mix(W*.43,W*.69,p),wide?W*.56:W*(.493+.185*fold),cut),
+        y=mix(wide?mix(H*.95,H*.59,p)-h0*.21*air:mix(H*.77,-H*.11,p)-h0*.21*air,wide?H*.98:H*.77,cut)-h*.10*fold,
+        rot=(.32*kick+.54*air+.41*p)*(1-cut),sy=(1-.045*kick-.025*land)*(1-cut)+cut*(1-.15*fold),
         ix=x-h*.035,iy=y-h*.57;
-      // 奥の石を同じ座標に置き、敵だけの移動距離と反動が分かるようにする。
-      backDrop(['#202746db','#59679094','#11182ddb'],1.70,wide?-W*.08:-W*.03,0,.70,0,1-.64*p);
-      streaks(ix,iy,.76*kick,true);
+      backDrop(['#202746db','#59679094','#11182ddb'],1.70+.25*cut,wide?-W*.08:-W*.03,0,.70,0,1-.64*p);
+      streaks(ix,iy,.76*kick*(1-cut),true);
       K.shadow(x,h*.34,.46*(1-.55*air)*(1-seg(post,350,570)),wide?H*.95:mix(H*.77,H*.49,p));
-      if(A.foe&&gone>0)K.mon(A.foe,x,y,h,{rot:.32*kick+.54*air+.41*p,sy:1-.045*kick-.025*land,a:gone,flip:false});
-      // ひとつの胸の衝撃が、白の絵から散る絵へ移る。白い光には赤炎・雷色を入れない。
-      const z=U*(wide?1.35:1.03),a=1-seg(post,0,420);
-      pic('d48HitBloom',ix,iy,z*(.79+.45*out(p)),0,{a:a*.96,rot:.19});
-      pic('d48HitRing',ix,iy,z*(.65+.98*out(p)),0,{a:a*.65,rot:.28});
-      pic('d48HitDust',ix,iy,z*(.9+.40*p),0,{a:(1-seg(post,120,570))*.66,rot:.25});
-      P.sparks(ix,iy,post,h*.87,{c:'V',s:21,n:A.lite?9:18,dur:690});
+      const o=A.foe,r=o&&o.r;
+      let tipX=ix,tipY=iy;
+      if(r&&gone>0){
+        const z=Math.min(h/r[3],W*(wide?.96:.88-.12*fold*cut-.028*(1-ease(seg(post,0,40))))/r[2],h*1.5/r[2]),hh=r[3]*z,ww=r[2]*z;
+        // 頭・足は剛体のまま。腰の両側のみ連続する2つのせん断面。境界を共有し、
+        // 異なる絵の継ぎ合わせ・別の顔・二重の輪郭は作らない。
+        const rows=[0,.22,.53,.88,1],offset=[.095,.095,-.162,.095,.095].map(v=>v*hh*fold);
+        const parts=X.d48HitParts;
+        if(fold<.00001)K.mon(o,x,y,!wide&&post===0?hh:h,{rot,sy,a:gone,flip:false});
+        else if(parts){
+          // 足先の慣性を残し腰を引く。上体は引かれた腰を支点に逆方向へ反る。
+          // 腕、肩、首と顔を同じ剛体として保つので、石がゴムのように細長くならない。
+          const lo=-.43*fold,up=.48*fold,hip=[533,552],
+            lowX=533+(hip[0]-533)*Math.cos(lo)-(hip[1]-935)*Math.sin(lo),
+            lowY=935+(hip[0]-533)*Math.sin(lo)+(hip[1]-935)*Math.cos(lo);
+          g.save();g.globalAlpha*=gone;g.translate(x,y);g.rotate(rot);g.scale(z,z*sy);g.translate(-(r[0]+r[2]/2),-(r[1]+r[3]));
+          // 腿の元絵を、その上端は上体、下端は脚と同じ座標に連続させる。上に2部品を載せるので
+          // 切り口は見えず、脚を浮かせても骨盤と脚の間に背景の穴があかない。
+          for(let i=0;i<2;i++){const u=i?626:440,v=519,b=621,hj=parts.hips[i],
+            ax=lowX+(u-hip[0])*Math.cos(up)-(v-hip[1])*Math.sin(up),ay=lowY+(u-hip[0])*Math.sin(up)+(v-hip[1])*Math.cos(up),
+            bx=533+(u-533)*Math.cos(lo)-(b-935)*Math.sin(lo),by=935+(u-533)*Math.sin(lo)+(b-935)*Math.cos(lo),
+            ang=.5*(lo+up),co=Math.cos(ang),si=Math.sin(ang),rx=(bx-ax)/(b-v),ry=(by-ay)/(b-v);
+            g.save();g.transform(co,si,rx,ry,ax-co*u-rx*v,ay-si*u-ry*v);g.drawImage(hj.cv,hj.x,505);g.restore();}
+          g.save();g.translate(533,935);g.rotate(lo);g.translate(-533,-935);g.drawImage(parts.low,0,0,1066,1066);g.restore();
+          g.save();g.translate(lowX,lowY);g.rotate(up);g.translate(-hip[0],-hip[1]);g.drawImage(parts.high,0,0,1066,1066);g.restore();g.restore();
+          const hx=lowX+(456-hip[0])*Math.cos(up)-(385-hip[1])*Math.sin(up),hy=lowY+(456-hip[0])*Math.sin(up)+(385-hip[1])*Math.cos(up),
+            ox=(hx-(r[0]+r[2]/2))*z,oy=(hy-(r[1]+r[3]))*z*sy;
+          tipX=x+ox*Math.cos(rot)-oy*Math.sin(rot);tipY=y+ox*Math.sin(rot)+oy*Math.cos(rot);
+        }else{
+          g.save();g.globalAlpha*=gone;g.translate(x,y);g.rotate(rot);g.scale(1,sy);
+          for(let i=0;i<4;i++){
+            const a=rows[i],b=rows[i+1],q=(offset[i+1]-offset[i])/((b-a)*hh);
+            const overlap=i<3?.6/z/r[3]:0,span=b-a+overlap;
+            g.save();g.translate(offset[i],hh*(a-1));g.transform(1,0,q,1,0,0);
+            g.drawImage(o.im,r[0],r[1]+a*r[3],r[2],span*r[3],-ww/2,0,ww,span*hh);g.restore();
+          }
+          g.restore();
+        }
+        // 元絵の胸のやや左に接触。光の先端も同じ姿勢・支点・回転で追従する。
+        const chest=.36,ox=mix(offset[1],offset[2],(chest-rows[1])/(rows[2]-rows[1]))-.10*ww,oy=(chest-1)*hh*sy;
+        if(!parts||fold<.00001){tipX=x+ox*Math.cos(rot)-oy*Math.sin(rot);tipY=y+ox*Math.sin(rot)+oy*Math.cos(rot);}
+      }
+      if(realT<4120){
+        const hold=1-ease(seg(post,40,145)),spark=1-ease(seg(post,55,212));
+        if(hold>.001){const ax=-U*.05,ay=wide?tipY+U*.08:H*.87,
+          len=Math.hypot(tipX-ax,tipY-ay),ang=Math.atan2(tipY-ay,tipX-ax);
+          // 胸へ続く細い一本。顔と体の外形は白飛びさせず、接触点だけを鋭い白に。
+          pic('d48RayFlow',(ax+tipX)/2,(ay+tipY)/2,h*.22,len,{rot:ang+Math.PI*.5,a:hold});
+          pic('pwBeamV0',(ax+tipX)/2,(ay+tipY)/2,h*.105,len,{rot:ang-Math.PI*.5,a:.95*hold});
+          g.save();g.strokeStyle='#fff';g.lineCap='round';g.lineWidth=Math.max(1.8,h*.012*hold);
+          g.globalAlpha*=.94*hold;g.beginPath();g.moveTo(ax,ay);g.lineTo(tipX,tipY);g.stroke();g.restore();}
+        if(spark>.001){light('gW',tipX,tipY,h*.089,spark*.70);
+          pic('d48ChargeStar',tipX,tipY,h*.24,0,{a:spark*.95,rot:.24});
+          pic('pwStarV',tipX,tipY,h*.17,0,{a:spark,rot:.05});}
+      }
+      const z=U*(wide?1.35:1.03),a=1-seg(post,0,420),reveal=ease(seg(post,151,300));
+      // 粒は敵の姿勢を見せた後だけ。奥の石と前からの敵の吹き飛びを引き継ぐ。
+      const flare=ease(seg(post,142,166))*(1-ease(seg(post,193,248)));
+      // 同じ着弾の最後の広がり。胸への接触と腰の折れを読めた後だけ、元の白銀の光が敵を包む。
+      if(flare>.001){const sz=U*(wide?1.32:1.03);light('gW',tipX,tipY,sz*.48,.59*flare);
+        pic('d48HitRing',tipX,tipY,sz*1.05,0,{a:.78*flare,rot:.30});
+        pic('d48HitBloom',tipX,tipY,sz*1.15,0,{a:.99*flare,rot:.22});
+        pic('d48ChargeStar',tipX,tipY,sz*.60,0,{a:.87*flare,rot:.18});
+        pic('pwStarV',tipX,tipY,sz*.84,0,{a:.73*flare,rot:.42});}
+      if(reveal>.001){
+        pic('d48HitBloom',ix,iy,z*(.79+.45*out(p)),0,{a:reveal*a*.96,rot:.19});
+        pic('d48HitRing',ix,iy,z*(.65+.98*out(p)),0,{a:reveal*a*.65,rot:.28});
+        pic('d48HitDust',ix,iy,z*(.9+.40*p),0,{a:reveal*(1-seg(post,120,570))*.66,rot:.25});
+        g.save();g.globalAlpha*=reveal;P.sparks(ix,iy,post,h*.87,{c:'V',s:21,n:A.lite?9:18,dur:690});g.restore();
+      }
       // 敵は勢いを残して画面外へ。別の当たりや着地の追加ダメージはない。
-      if(post<230)K.shake((1-post/230)*U*.049);
+      if(hitStop)g.restore();
       return;
     }
     // 画面外へ飛んだ敵が、混乱したまま間違った方へよろけながら戻る。
@@ -560,8 +666,8 @@ const BEAT_QUEST_SCENE_D48 = Object.freeze({
     if(t>=4860&&t<5500&&!A.kill){
       const p=seg(t,4860,5500),jump=out(seg(t,4880,5240)),punch=out(seg(t,5060,5470)),
         ph=wide?H*.78:H*.41,gh=wide?H*.64:H*.28,eh=wide?H*.82:W*.73,
-        px=wide?mix(W*.44,W*.20,jump):mix(W*.48,W*.348,jump),py=(wide?H*.95:H*.91)-ph*.10*Math.sin(jump*Math.PI),
-        gx=wide?mix(W*.49,W*.16,jump):mix(W*.58,W*.36,jump),gy=(wide?H*.66:H*.61)-gh*.12*Math.sin(jump*Math.PI),
+        px=wide?mix(W*.44,W*.20,jump)-W*.105*(1-ease(seg(t,4860,5000))):mix(W*.48,W*.348,jump),py=(wide?H*.95:H*.91)-ph*.10*Math.sin(jump*Math.PI),
+        gx=wide?mix(W*.49,W*.16,jump)-W*.105*(1-ease(seg(t,4860,5000))):mix(W*.58,W*.36,jump),gy=(wide?H*.736:H*.61)-gh*.12*Math.sin(jump*Math.PI),
         ex=wide?mix(W*.78,W*.665,punch):mix(W*.70,W*.62,punch),ey=wide?H*.95:H*.54;
       backDrop(['#30233086','#795b4752','#1c1226b8'],1.25,-W*.07*p,0,1.0,-.025*punch);
       K.shadow(px,ph*.17,.35,wide?H*.95:H*.91);K.shadow(ex,eh*.31,.36,ey);
@@ -693,7 +799,7 @@ const BEAT_QUEST_SCENE_D48 = Object.freeze({
     if(peek<.48){ghostShadow();ghost();}
     let marks;
     pixie(px,py,ph,{...arms,ll:[.03+.15*startle,-.13*startle],lr:[.02+.13*evade,-.12*startle],wing:.03-.23*startle+.19*fire,wingR:.06+.18*fire,tail:.10*Math.sin(t/300)+.18*startle,tilt:-.05-.05*startle,rot:sway,mid:.08,mark:v=>{marks=v;}});
-    if(!marks){if(peek>=.48){ghostShadow();ghost();}if(hitStop)g.restore();return;}
+    if(!marks){if(peek>=.48){ghostShadow();ghost();}return;}
     const l=marks.handL,r=marks.handR,mid=[(l[0]+r[0])*.5,(l[1]+r[1])*.5],origin=[Math.max(l[0],r[0])+U*.035,mid[1]-U*.01];
     // 腹の真ん中を通すため浮く高さを変える。縦では光が上へ向かうので、顔は線から左へ逃す。
     const through=[mix(origin[0],impact[0],.48),mix(origin[1],impact[1],.48)];
@@ -732,26 +838,12 @@ const BEAT_QUEST_SCENE_D48 = Object.freeze({
       if(midArc>0)pic('d48Orbit',hx,hy,gh*.36,gh*.27,{a:midArc*.47,rot:.7,op:'screen'});
       g.restore();
     }
-    // 一撃の数字は共通の表示。胸の当たりから短い光と細かな光の粒が散る。
-    if(hitStop){
-      // 80msはこの決めの一枚。白い描き込みのある爆発で敵の体が一瞬隠れ、
-      // 光線の起点とゴーストは左の空間に残す。数字は従来の共通表示で1つだけ。
-      const sz=U*(wide?1.17:.91);
-      // 元の透明な輪郭のまま、敵を隠す大径。四角い切り口を見せない。
-      // 白い芯は胸に保ち、向こうのゴーストの顔は光束の外に残す。
-      const ix=impact[0]+(wide?U*.045:U*.018),iy=impact[1];
-      light('gW',ix,iy,sz*.46,.54);
-      pic('d48HitRing',ix,iy,sz*1.06,0,{a:.71,rot:.30});
-      pic('d48HitBloom',ix,iy,sz*1.16,0,{a:1,rot:.22});
-      pic('d48ChargeStar',ix,iy,sz*.57,0,{a:.81,rot:.18});
-      pic('pwStarV',ix,iy,sz*.82,0,{a:.72,rot:.42});
-    }
     // 敵の見当違いの拳は味方より下に。二人が距離を取り、何にも当たらず石床をたたく。
     if(!A.kill&&t>=5290&&t<6070){const qp=seg(t,5290,5670),k=1-seg(t,5670,6070),sx=foeX-eh*.56,sy=foeY-eh*.2;
       if(qp<.95){g.save();g.globalAlpha*=k*.7;g.strokeStyle='#e7c69b';g.lineWidth=3.2;g.lineCap='round';g.beginPath();g.ellipse(sx+eh*.20,sy-eh*.22,eh*.35,eh*.30,-.68,Math.PI*.68,Math.PI*(.68+.75*out(qp)));g.stroke();g.restore();}
       if(t>=5600){P.ground(sx,sy+eh*.25,t-5600,{r:.52,crack:null});if(t<5780)K.shake(U*.018*(1-seg(t,5600,5780)));}
     }
     if(t>=5960&&!A.kill){const p=seg(t,5960,6180);for(let i=0;i<3;i++){const a=i*Math.PI*2/3+t/190;pic('pwStarV', foeX+Math.cos(a)*eh*.16,foeY-eh*1.07+Math.sin(a)*eh*.065,U*.033,0,{a:.58*(1-.3*p)});}}
-    if(hitStop)g.restore();
+    
   }
 });

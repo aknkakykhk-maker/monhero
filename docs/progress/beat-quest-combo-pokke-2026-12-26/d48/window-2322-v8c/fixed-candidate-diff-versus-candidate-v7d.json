@@ -1,0 +1,1842 @@
+{
+  "horizontal": {
+    "ref": {
+      "injectedSha256": "2813d89ef15f77bf326657494ce2fbfc6092ee1fdb2de5f555dc820dcfe67e49",
+      "sourceName": "scene-v7d.jsx",
+      "repoHead": "a90e703b47d6f6a578812d3440770b9c638ae109",
+      "file": "monster-hero/src/parts/39-beat-quest-combo-s-d48.jsx"
+    },
+    "candidate": {
+      "injectedSha256": "0f2df22d1c5caafaec19e7da4bc877baadefc5d37f34a7b7190fce4b229c4f52",
+      "sourceName": "scene-v8c.jsx",
+      "repoHead": "58da45a585580b4914c020a63dea59ebc68d9280",
+      "file": "monster-hero/src/parts/39-beat-quest-combo-s-d48.jsx"
+    },
+    "total": 362,
+    "uniqueEncoded": 311,
+    "sceneTotal": 207,
+    "sceneDifferent": 94,
+    "otherDifferent": 14,
+    "changes": [
+      {
+        "file": "frame-00087.png",
+        "sceneMs": 33.33333333333576,
+        "type": "scene",
+        "changedPixels": 6549,
+        "bounds": [
+          147,
+          20,
+          262,
+          92
+        ]
+      },
+      {
+        "file": "frame-00088.png",
+        "sceneMs": 66.66666666667152,
+        "type": "scene",
+        "changedPixels": 9917,
+        "bounds": [
+          155,
+          12,
+          327,
+          95
+        ]
+      },
+      {
+        "file": "frame-00089.png",
+        "sceneMs": 100,
+        "type": "scene",
+        "changedPixels": 11109,
+        "bounds": [
+          155,
+          9,
+          370,
+          102
+        ]
+      },
+      {
+        "file": "frame-00090.png",
+        "sceneMs": 133.33333333333576,
+        "type": "scene",
+        "changedPixels": 16318,
+        "bounds": [
+          155,
+          4,
+          445,
+          104
+        ]
+      },
+      {
+        "file": "frame-00091.png",
+        "sceneMs": 166.66666666667152,
+        "type": "scene",
+        "changedPixels": 19030,
+        "bounds": [
+          155,
+          6,
+          501,
+          103
+        ]
+      },
+      {
+        "file": "frame-00092.png",
+        "sceneMs": 200,
+        "type": "scene",
+        "changedPixels": 22768,
+        "bounds": [
+          155,
+          0,
+          556,
+          115
+        ]
+      },
+      {
+        "file": "frame-00093.png",
+        "sceneMs": 233.33333333333576,
+        "type": "scene",
+        "changedPixels": 25578,
+        "bounds": [
+          155,
+          0,
+          623,
+          121
+        ]
+      },
+      {
+        "file": "frame-00094.png",
+        "sceneMs": 266.6666666666715,
+        "type": "scene",
+        "changedPixels": 33860,
+        "bounds": [
+          155,
+          0,
+          694,
+          136
+        ]
+      },
+      {
+        "file": "frame-00095.png",
+        "sceneMs": 300,
+        "type": "scene",
+        "changedPixels": 22350,
+        "bounds": [
+          155,
+          20,
+          647,
+          89
+        ]
+      },
+      {
+        "file": "frame-00096.png",
+        "sceneMs": 333.33333333333576,
+        "type": "scene",
+        "changedPixels": 21430,
+        "bounds": [
+          155,
+          22,
+          645,
+          85
+        ]
+      },
+      {
+        "file": "frame-00097.png",
+        "sceneMs": 366.6666666666715,
+        "type": "scene",
+        "changedPixels": 21437,
+        "bounds": [
+          155,
+          22,
+          645,
+          85
+        ]
+      },
+      {
+        "file": "frame-00098.png",
+        "sceneMs": 400,
+        "type": "scene",
+        "changedPixels": 21429,
+        "bounds": [
+          155,
+          22,
+          645,
+          85
+        ]
+      },
+      {
+        "file": "frame-00099.png",
+        "sceneMs": 433.33333333333576,
+        "type": "scene",
+        "changedPixels": 21429,
+        "bounds": [
+          155,
+          22,
+          645,
+          85
+        ]
+      },
+      {
+        "file": "frame-00100.png",
+        "sceneMs": 466.6666666666715,
+        "type": "scene",
+        "changedPixels": 22167,
+        "bounds": [
+          155,
+          16,
+          645,
+          85
+        ]
+      },
+      {
+        "file": "frame-00101.png",
+        "sceneMs": 500,
+        "type": "scene",
+        "changedPixels": 24208,
+        "bounds": [
+          155,
+          12,
+          645,
+          85
+        ]
+      },
+      {
+        "file": "frame-00102.png",
+        "sceneMs": 533.3333333333358,
+        "type": "scene",
+        "changedPixels": 26364,
+        "bounds": [
+          155,
+          7,
+          645,
+          85
+        ]
+      },
+      {
+        "file": "frame-00103.png",
+        "sceneMs": 566.6666666666715,
+        "type": "scene",
+        "changedPixels": 26366,
+        "bounds": [
+          155,
+          7,
+          645,
+          85
+        ]
+      },
+      {
+        "file": "frame-00104.png",
+        "sceneMs": 600,
+        "type": "scene",
+        "changedPixels": 26368,
+        "bounds": [
+          155,
+          7,
+          645,
+          85
+        ]
+      },
+      {
+        "file": "frame-00105.png",
+        "sceneMs": 633.3333333333358,
+        "type": "scene",
+        "changedPixels": 26371,
+        "bounds": [
+          155,
+          7,
+          645,
+          85
+        ]
+      },
+      {
+        "file": "frame-00106.png",
+        "sceneMs": 666.6666666666715,
+        "type": "scene",
+        "changedPixels": 26372,
+        "bounds": [
+          155,
+          7,
+          645,
+          85
+        ]
+      },
+      {
+        "file": "frame-00107.png",
+        "sceneMs": 700,
+        "type": "scene",
+        "changedPixels": 26371,
+        "bounds": [
+          155,
+          7,
+          645,
+          85
+        ]
+      },
+      {
+        "file": "frame-00108.png",
+        "sceneMs": 733.3333333333358,
+        "type": "scene",
+        "changedPixels": 26368,
+        "bounds": [
+          155,
+          7,
+          645,
+          85
+        ]
+      },
+      {
+        "file": "frame-00109.png",
+        "sceneMs": 766.6666666666715,
+        "type": "scene",
+        "changedPixels": 26367,
+        "bounds": [
+          155,
+          7,
+          645,
+          85
+        ]
+      },
+      {
+        "file": "frame-00110.png",
+        "sceneMs": 800,
+        "type": "scene",
+        "changedPixels": 21303,
+        "bounds": [
+          155,
+          22,
+          645,
+          85
+        ]
+      },
+      {
+        "file": "frame-00111.png",
+        "sceneMs": 833.3333333333358,
+        "type": "scene",
+        "changedPixels": 21313,
+        "bounds": [
+          155,
+          22,
+          645,
+          85
+        ]
+      },
+      {
+        "file": "frame-00112.png",
+        "sceneMs": 866.6666666666715,
+        "type": "scene",
+        "changedPixels": 21306,
+        "bounds": [
+          155,
+          22,
+          645,
+          85
+        ]
+      },
+      {
+        "file": "frame-00113.png",
+        "sceneMs": 900,
+        "type": "scene",
+        "changedPixels": 21311,
+        "bounds": [
+          155,
+          22,
+          645,
+          85
+        ]
+      },
+      {
+        "file": "frame-00114.png",
+        "sceneMs": 933.3333333333358,
+        "type": "scene",
+        "changedPixels": 21319,
+        "bounds": [
+          155,
+          22,
+          645,
+          85
+        ]
+      },
+      {
+        "file": "frame-00115.png",
+        "sceneMs": 966.6666666666715,
+        "type": "scene",
+        "changedPixels": 21320,
+        "bounds": [
+          155,
+          22,
+          645,
+          85
+        ]
+      },
+      {
+        "file": "frame-00116.png",
+        "sceneMs": 1000,
+        "type": "scene",
+        "changedPixels": 21325,
+        "bounds": [
+          155,
+          22,
+          645,
+          85
+        ]
+      },
+      {
+        "file": "frame-00117.png",
+        "sceneMs": 1033.3333333333358,
+        "type": "scene",
+        "changedPixels": 21320,
+        "bounds": [
+          155,
+          22,
+          645,
+          85
+        ]
+      },
+      {
+        "file": "frame-00118.png",
+        "sceneMs": 1066.6666666666715,
+        "type": "scene",
+        "changedPixels": 21350,
+        "bounds": [
+          155,
+          22,
+          645,
+          85
+        ]
+      },
+      {
+        "file": "frame-00119.png",
+        "sceneMs": 1100,
+        "type": "scene",
+        "changedPixels": 21345,
+        "bounds": [
+          155,
+          22,
+          645,
+          85
+        ]
+      },
+      {
+        "file": "frame-00120.png",
+        "sceneMs": 1133.3333333333358,
+        "type": "scene",
+        "changedPixels": 21359,
+        "bounds": [
+          155,
+          22,
+          645,
+          85
+        ]
+      },
+      {
+        "file": "frame-00121.png",
+        "sceneMs": 1166.6666666666715,
+        "type": "scene",
+        "changedPixels": 21361,
+        "bounds": [
+          155,
+          22,
+          645,
+          85
+        ]
+      },
+      {
+        "file": "frame-00122.png",
+        "sceneMs": 1200,
+        "type": "scene",
+        "changedPixels": 21361,
+        "bounds": [
+          155,
+          22,
+          645,
+          85
+        ]
+      },
+      {
+        "file": "frame-00123.png",
+        "sceneMs": 1233.3333333333358,
+        "type": "scene",
+        "changedPixels": 21357,
+        "bounds": [
+          155,
+          22,
+          645,
+          85
+        ]
+      },
+      {
+        "file": "frame-00124.png",
+        "sceneMs": 1266.6666666666715,
+        "type": "scene",
+        "changedPixels": 21562,
+        "bounds": [
+          155,
+          22,
+          645,
+          85
+        ]
+      },
+      {
+        "file": "frame-00125.png",
+        "sceneMs": 1300,
+        "type": "scene",
+        "changedPixels": 21570,
+        "bounds": [
+          155,
+          22,
+          645,
+          85
+        ]
+      },
+      {
+        "file": "frame-00126.png",
+        "sceneMs": 1333.3333333333358,
+        "type": "scene",
+        "changedPixels": 21574,
+        "bounds": [
+          155,
+          22,
+          645,
+          85
+        ]
+      },
+      {
+        "file": "frame-00127.png",
+        "sceneMs": 1366.6666666666715,
+        "type": "scene",
+        "changedPixels": 21547,
+        "bounds": [
+          155,
+          22,
+          645,
+          85
+        ]
+      },
+      {
+        "file": "frame-00128.png",
+        "sceneMs": 1400,
+        "type": "scene",
+        "changedPixels": 21492,
+        "bounds": [
+          155,
+          22,
+          645,
+          85
+        ]
+      },
+      {
+        "file": "frame-00129.png",
+        "sceneMs": 1433.3333333333358,
+        "type": "scene",
+        "changedPixels": 21404,
+        "bounds": [
+          155,
+          22,
+          645,
+          85
+        ]
+      },
+      {
+        "file": "frame-00130.png",
+        "sceneMs": 1466.6666666666715,
+        "type": "scene",
+        "changedPixels": 21164,
+        "bounds": [
+          155,
+          22,
+          645,
+          85
+        ]
+      },
+      {
+        "file": "frame-00201.png",
+        "sceneMs": 3833.3333333333358,
+        "type": "scene",
+        "changedPixels": 324867,
+        "bounds": [
+          0,
+          0,
+          843,
+          389
+        ]
+      },
+      {
+        "file": "frame-00202.png",
+        "sceneMs": 3866.6666666666715,
+        "type": "scene",
+        "changedPixels": 326882,
+        "bounds": [
+          0,
+          0,
+          843,
+          389
+        ]
+      },
+      {
+        "file": "frame-00203.png",
+        "sceneMs": 3900,
+        "type": "scene",
+        "changedPixels": 324865,
+        "bounds": [
+          0,
+          0,
+          843,
+          389
+        ]
+      },
+      {
+        "file": "frame-00204.png",
+        "sceneMs": 3933.3333333333358,
+        "type": "scene",
+        "changedPixels": 324933,
+        "bounds": [
+          0,
+          0,
+          843,
+          389
+        ]
+      },
+      {
+        "file": "frame-00205.png",
+        "sceneMs": 3966.6666666666715,
+        "type": "scene",
+        "changedPixels": 324681,
+        "bounds": [
+          0,
+          0,
+          843,
+          389
+        ]
+      },
+      {
+        "file": "frame-00206.png",
+        "sceneMs": 4000,
+        "type": "scene",
+        "changedPixels": 324551,
+        "bounds": [
+          0,
+          0,
+          843,
+          389
+        ]
+      },
+      {
+        "file": "frame-00207.png",
+        "sceneMs": 4033.3333333333358,
+        "type": "scene",
+        "changedPixels": 322022,
+        "bounds": [
+          0,
+          0,
+          843,
+          389
+        ]
+      },
+      {
+        "file": "frame-00208.png",
+        "sceneMs": 4066.6666666666715,
+        "type": "scene",
+        "changedPixels": 319292,
+        "bounds": [
+          0,
+          0,
+          843,
+          389
+        ]
+      },
+      {
+        "file": "frame-00209.png",
+        "sceneMs": 4100,
+        "type": "scene",
+        "changedPixels": 296321,
+        "bounds": [
+          0,
+          0,
+          843,
+          389
+        ]
+      },
+      {
+        "file": "frame-00210.png",
+        "sceneMs": 4133.333333333336,
+        "type": "scene",
+        "changedPixels": 148076,
+        "bounds": [
+          36,
+          0,
+          843,
+          373
+        ]
+      },
+      {
+        "file": "frame-00211.png",
+        "sceneMs": 4166.6666666666715,
+        "type": "scene",
+        "changedPixels": 136932,
+        "bounds": [
+          36,
+          0,
+          843,
+          370
+        ]
+      },
+      {
+        "file": "frame-00212.png",
+        "sceneMs": 4200,
+        "type": "scene",
+        "changedPixels": 13423,
+        "bounds": [
+          36,
+          16,
+          262,
+          127
+        ]
+      },
+      {
+        "file": "frame-00213.png",
+        "sceneMs": 4233.333333333336,
+        "type": "scene",
+        "changedPixels": 13420,
+        "bounds": [
+          36,
+          16,
+          262,
+          127
+        ]
+      },
+      {
+        "file": "frame-00214.png",
+        "sceneMs": 4266.6666666666715,
+        "type": "scene",
+        "changedPixels": 13420,
+        "bounds": [
+          36,
+          16,
+          262,
+          127
+        ]
+      },
+      {
+        "file": "frame-00215.png",
+        "sceneMs": 4300,
+        "type": "scene",
+        "changedPixels": 13419,
+        "bounds": [
+          36,
+          16,
+          262,
+          127
+        ]
+      },
+      {
+        "file": "frame-00216.png",
+        "sceneMs": 4333.333333333336,
+        "type": "scene",
+        "changedPixels": 13423,
+        "bounds": [
+          36,
+          16,
+          262,
+          127
+        ]
+      },
+      {
+        "file": "frame-00217.png",
+        "sceneMs": 4366.6666666666715,
+        "type": "scene",
+        "changedPixels": 13428,
+        "bounds": [
+          36,
+          16,
+          262,
+          127
+        ]
+      },
+      {
+        "file": "frame-00218.png",
+        "sceneMs": 4400,
+        "type": "scene",
+        "changedPixels": 13423,
+        "bounds": [
+          36,
+          16,
+          262,
+          127
+        ]
+      },
+      {
+        "file": "frame-00219.png",
+        "sceneMs": 4433.333333333336,
+        "type": "scene",
+        "changedPixels": 13434,
+        "bounds": [
+          36,
+          16,
+          262,
+          127
+        ]
+      },
+      {
+        "file": "frame-00220.png",
+        "sceneMs": 4466.6666666666715,
+        "type": "scene",
+        "changedPixels": 13437,
+        "bounds": [
+          36,
+          16,
+          262,
+          127
+        ]
+      },
+      {
+        "file": "frame-00221.png",
+        "sceneMs": 4500,
+        "type": "scene",
+        "changedPixels": 13443,
+        "bounds": [
+          36,
+          16,
+          262,
+          127
+        ]
+      },
+      {
+        "file": "frame-00222.png",
+        "sceneMs": 4533.333333333336,
+        "type": "scene",
+        "changedPixels": 13438,
+        "bounds": [
+          36,
+          16,
+          262,
+          127
+        ]
+      },
+      {
+        "file": "frame-00223.png",
+        "sceneMs": 4566.6666666666715,
+        "type": "scene",
+        "changedPixels": 13419,
+        "bounds": [
+          36,
+          16,
+          262,
+          127
+        ]
+      },
+      {
+        "file": "frame-00224.png",
+        "sceneMs": 4600,
+        "type": "scene",
+        "changedPixels": 13419,
+        "bounds": [
+          36,
+          16,
+          262,
+          127
+        ]
+      },
+      {
+        "file": "frame-00225.png",
+        "sceneMs": 4633.333333333336,
+        "type": "scene",
+        "changedPixels": 13415,
+        "bounds": [
+          36,
+          16,
+          262,
+          127
+        ]
+      },
+      {
+        "file": "frame-00226.png",
+        "sceneMs": 4666.6666666666715,
+        "type": "scene",
+        "changedPixels": 13417,
+        "bounds": [
+          36,
+          16,
+          262,
+          127
+        ]
+      },
+      {
+        "file": "frame-00227.png",
+        "sceneMs": 4700,
+        "type": "scene",
+        "changedPixels": 13426,
+        "bounds": [
+          36,
+          16,
+          262,
+          127
+        ]
+      },
+      {
+        "file": "frame-00228.png",
+        "sceneMs": 4733.333333333336,
+        "type": "scene",
+        "changedPixels": 13423,
+        "bounds": [
+          36,
+          16,
+          262,
+          127
+        ]
+      },
+      {
+        "file": "frame-00229.png",
+        "sceneMs": 4766.6666666666715,
+        "type": "scene",
+        "changedPixels": 13423,
+        "bounds": [
+          36,
+          16,
+          262,
+          127
+        ]
+      },
+      {
+        "file": "frame-00230.png",
+        "sceneMs": 4800,
+        "type": "scene",
+        "changedPixels": 13427,
+        "bounds": [
+          36,
+          16,
+          262,
+          127
+        ]
+      },
+      {
+        "file": "frame-00231.png",
+        "sceneMs": 4833.333333333336,
+        "type": "scene",
+        "changedPixels": 13435,
+        "bounds": [
+          36,
+          16,
+          262,
+          127
+        ]
+      },
+      {
+        "file": "frame-00232.png",
+        "sceneMs": 4866.6666666666715,
+        "type": "scene",
+        "changedPixels": 93769,
+        "bounds": [
+          36,
+          4,
+          645,
+          379
+        ]
+      },
+      {
+        "file": "frame-00233.png",
+        "sceneMs": 4900,
+        "type": "scene",
+        "changedPixels": 89808,
+        "bounds": [
+          36,
+          0,
+          645,
+          379
+        ]
+      },
+      {
+        "file": "frame-00234.png",
+        "sceneMs": 4933.333333333336,
+        "type": "scene",
+        "changedPixels": 74706,
+        "bounds": [
+          36,
+          0,
+          641,
+          379
+        ]
+      },
+      {
+        "file": "frame-00235.png",
+        "sceneMs": 4966.6666666666715,
+        "type": "scene",
+        "changedPixels": 65906,
+        "bounds": [
+          36,
+          0,
+          611,
+          379
+        ]
+      },
+      {
+        "file": "frame-00236.png",
+        "sceneMs": 5000,
+        "type": "scene",
+        "changedPixels": 43004,
+        "bounds": [
+          107,
+          0,
+          581,
+          261
+        ]
+      },
+      {
+        "file": "frame-00237.png",
+        "sceneMs": 5033.333333333336,
+        "type": "scene",
+        "changedPixels": 41627,
+        "bounds": [
+          73,
+          0,
+          551,
+          268
+        ]
+      },
+      {
+        "file": "frame-00238.png",
+        "sceneMs": 5066.6666666666715,
+        "type": "scene",
+        "changedPixels": 39516,
+        "bounds": [
+          49,
+          0,
+          532,
+          274
+        ]
+      },
+      {
+        "file": "frame-00239.png",
+        "sceneMs": 5100,
+        "type": "scene",
+        "changedPixels": 44711,
+        "bounds": [
+          32,
+          4,
+          532,
+          279
+        ]
+      },
+      {
+        "file": "frame-00240.png",
+        "sceneMs": 5133.333333333336,
+        "type": "scene",
+        "changedPixels": 44693,
+        "bounds": [
+          22,
+          4,
+          532,
+          282
+        ]
+      },
+      {
+        "file": "frame-00241.png",
+        "sceneMs": 5166.6666666666715,
+        "type": "scene",
+        "changedPixels": 44751,
+        "bounds": [
+          17,
+          4,
+          532,
+          283
+        ]
+      },
+      {
+        "file": "frame-00242.png",
+        "sceneMs": 5200,
+        "type": "scene",
+        "changedPixels": 44755,
+        "bounds": [
+          14,
+          4,
+          532,
+          284
+        ]
+      },
+      {
+        "file": "frame-00243.png",
+        "sceneMs": 5233.333333333336,
+        "type": "scene",
+        "changedPixels": 44738,
+        "bounds": [
+          14,
+          4,
+          532,
+          285
+        ]
+      },
+      {
+        "file": "frame-00244.png",
+        "sceneMs": 5266.6666666666715,
+        "type": "scene",
+        "changedPixels": 44658,
+        "bounds": [
+          14,
+          4,
+          532,
+          285
+        ]
+      },
+      {
+        "file": "frame-00245.png",
+        "sceneMs": 5300,
+        "type": "scene",
+        "changedPixels": 44459,
+        "bounds": [
+          14,
+          4,
+          532,
+          285
+        ]
+      },
+      {
+        "file": "frame-00246.png",
+        "sceneMs": 5333.333333333336,
+        "type": "scene",
+        "changedPixels": 26555,
+        "bounds": [
+          14,
+          12,
+          209,
+          285
+        ]
+      },
+      {
+        "file": "frame-00247.png",
+        "sceneMs": 5366.6666666666715,
+        "type": "scene",
+        "changedPixels": 26544,
+        "bounds": [
+          14,
+          12,
+          209,
+          285
+        ]
+      },
+      {
+        "file": "frame-00248.png",
+        "sceneMs": 5400,
+        "type": "scene",
+        "changedPixels": 26545,
+        "bounds": [
+          14,
+          12,
+          209,
+          284
+        ]
+      },
+      {
+        "file": "frame-00249.png",
+        "sceneMs": 5433.333333333336,
+        "type": "scene",
+        "changedPixels": 26553,
+        "bounds": [
+          14,
+          12,
+          209,
+          285
+        ]
+      },
+      {
+        "file": "frame-00250.png",
+        "sceneMs": 5466.6666666666715,
+        "type": "scene",
+        "changedPixels": 26536,
+        "bounds": [
+          14,
+          12,
+          209,
+          285
+        ]
+      },
+      {
+        "file": "frame-00294.png",
+        "sceneMs": null,
+        "type": "fx-board",
+        "changedPixels": 8549,
+        "bounds": [
+          277,
+          62,
+          843,
+          188
+        ]
+      },
+      {
+        "file": "frame-00295.png",
+        "sceneMs": null,
+        "type": "fx-board",
+        "changedPixels": 8445,
+        "bounds": [
+          124,
+          64,
+          799,
+          197
+        ]
+      },
+      {
+        "file": "frame-00296.png",
+        "sceneMs": null,
+        "type": "fx-board",
+        "changedPixels": 6542,
+        "bounds": [
+          82,
+          65,
+          737,
+          190
+        ]
+      },
+      {
+        "file": "frame-00297.png",
+        "sceneMs": null,
+        "type": "fx-board",
+        "changedPixels": 7285,
+        "bounds": [
+          72,
+          67,
+          747,
+          197
+        ]
+      },
+      {
+        "file": "frame-00298.png",
+        "sceneMs": null,
+        "type": "fx-board",
+        "changedPixels": 7457,
+        "bounds": [
+          74,
+          67,
+          749,
+          197
+        ]
+      },
+      {
+        "file": "frame-00299.png",
+        "sceneMs": null,
+        "type": "fx-board",
+        "changedPixels": 78,
+        "bounds": [
+          754,
+          111,
+          754,
+          188
+        ]
+      },
+      {
+        "file": "frame-00317.png",
+        "sceneMs": null,
+        "type": "fx-board",
+        "changedPixels": 39572,
+        "bounds": [
+          0,
+          209,
+          500,
+          294
+        ]
+      },
+      {
+        "file": "frame-00318.png",
+        "sceneMs": null,
+        "type": "fx-board",
+        "changedPixels": 4522,
+        "bounds": [
+          0,
+          214,
+          440,
+          291
+        ]
+      },
+      {
+        "file": "frame-00319.png",
+        "sceneMs": null,
+        "type": "fx-board",
+        "changedPixels": 5547,
+        "bounds": [
+          44,
+          207,
+          554,
+          291
+        ]
+      },
+      {
+        "file": "frame-00320.png",
+        "sceneMs": null,
+        "type": "fx-board",
+        "changedPixels": 5438,
+        "bounds": [
+          131,
+          221,
+          538,
+          280
+        ]
+      },
+      {
+        "file": "frame-00321.png",
+        "sceneMs": null,
+        "type": "fx-board",
+        "changedPixels": 5415,
+        "bounds": [
+          141,
+          221,
+          548,
+          280
+        ]
+      },
+      {
+        "file": "frame-00322.png",
+        "sceneMs": null,
+        "type": "fx-board",
+        "changedPixels": 5548,
+        "bounds": [
+          94,
+          207,
+          546,
+          284
+        ]
+      },
+      {
+        "file": "frame-00323.png",
+        "sceneMs": null,
+        "type": "fx-board",
+        "changedPixels": 5644,
+        "bounds": [
+          89,
+          207,
+          541,
+          283
+        ]
+      },
+      {
+        "file": "frame-00324.png",
+        "sceneMs": null,
+        "type": "fx-board",
+        "changedPixels": 5585,
+        "bounds": [
+          85,
+          207,
+          537,
+          283
+        ]
+      }
+    ],
+    "board": {
+      "firstMs": 9766.666666666666,
+      "allMs": 10566.666666666666,
+      "lastMs": 12033.333333333334,
+      "revealMs": 800,
+      "stayMs": 1500.0000000000018,
+      "expected": {
+        "step": 800,
+        "stay": 1500
+      }
+    }
+  },
+  "vertical": {
+    "ref": {
+      "injectedSha256": "2813d89ef15f77bf326657494ce2fbfc6092ee1fdb2de5f555dc820dcfe67e49",
+      "sourceName": "scene-v7d.jsx",
+      "repoHead": "a90e703b47d6f6a578812d3440770b9c638ae109",
+      "file": "monster-hero/src/parts/39-beat-quest-combo-s-d48.jsx"
+    },
+    "candidate": {
+      "injectedSha256": "0f2df22d1c5caafaec19e7da4bc877baadefc5d37f34a7b7190fce4b229c4f52",
+      "sourceName": "scene-v8c.jsx",
+      "repoHead": "58da45a585580b4914c020a63dea59ebc68d9280",
+      "file": "monster-hero/src/parts/39-beat-quest-combo-s-d48.jsx"
+    },
+    "total": 362,
+    "uniqueEncoded": 311,
+    "sceneTotal": 207,
+    "sceneDifferent": 32,
+    "otherDifferent": 8,
+    "changes": [
+      {
+        "file": "frame-00094.png",
+        "sceneMs": 266.6666666666715,
+        "type": "scene",
+        "changedPixels": 10804,
+        "bounds": [
+          285,
+          18,
+          389,
+          151
+        ]
+      },
+      {
+        "file": "frame-00201.png",
+        "sceneMs": 3833.3333333333358,
+        "type": "scene",
+        "changedPixels": 329101,
+        "bounds": [
+          0,
+          0,
+          389,
+          843
+        ]
+      },
+      {
+        "file": "frame-00202.png",
+        "sceneMs": 3866.6666666666715,
+        "type": "scene",
+        "changedPixels": 329079,
+        "bounds": [
+          0,
+          0,
+          389,
+          843
+        ]
+      },
+      {
+        "file": "frame-00203.png",
+        "sceneMs": 3900,
+        "type": "scene",
+        "changedPixels": 326248,
+        "bounds": [
+          0,
+          0,
+          389,
+          843
+        ]
+      },
+      {
+        "file": "frame-00204.png",
+        "sceneMs": 3933.3333333333358,
+        "type": "scene",
+        "changedPixels": 327025,
+        "bounds": [
+          0,
+          0,
+          389,
+          843
+        ]
+      },
+      {
+        "file": "frame-00205.png",
+        "sceneMs": 3966.6666666666715,
+        "type": "scene",
+        "changedPixels": 327820,
+        "bounds": [
+          0,
+          0,
+          389,
+          843
+        ]
+      },
+      {
+        "file": "frame-00206.png",
+        "sceneMs": 4000,
+        "type": "scene",
+        "changedPixels": 327632,
+        "bounds": [
+          0,
+          0,
+          389,
+          843
+        ]
+      },
+      {
+        "file": "frame-00207.png",
+        "sceneMs": 4033.3333333333358,
+        "type": "scene",
+        "changedPixels": 326393,
+        "bounds": [
+          0,
+          0,
+          389,
+          843
+        ]
+      },
+      {
+        "file": "frame-00208.png",
+        "sceneMs": 4066.6666666666715,
+        "type": "scene",
+        "changedPixels": 325020,
+        "bounds": [
+          0,
+          0,
+          389,
+          843
+        ]
+      },
+      {
+        "file": "frame-00209.png",
+        "sceneMs": 4100,
+        "type": "scene",
+        "changedPixels": 305783,
+        "bounds": [
+          0,
+          0,
+          389,
+          843
+        ]
+      },
+      {
+        "file": "frame-00210.png",
+        "sceneMs": 4133.333333333336,
+        "type": "scene",
+        "changedPixels": 161497,
+        "bounds": [
+          0,
+          0,
+          389,
+          807
+        ]
+      },
+      {
+        "file": "frame-00211.png",
+        "sceneMs": 4166.6666666666715,
+        "type": "scene",
+        "changedPixels": 143933,
+        "bounds": [
+          0,
+          0,
+          389,
+          807
+        ]
+      },
+      {
+        "file": "frame-00212.png",
+        "sceneMs": 4200,
+        "type": "scene",
+        "changedPixels": 27618,
+        "bounds": [
+          79,
+          646,
+          305,
+          807
+        ]
+      },
+      {
+        "file": "frame-00213.png",
+        "sceneMs": 4233.333333333336,
+        "type": "scene",
+        "changedPixels": 27613,
+        "bounds": [
+          79,
+          646,
+          305,
+          807
+        ]
+      },
+      {
+        "file": "frame-00214.png",
+        "sceneMs": 4266.6666666666715,
+        "type": "scene",
+        "changedPixels": 27618,
+        "bounds": [
+          79,
+          646,
+          305,
+          807
+        ]
+      },
+      {
+        "file": "frame-00215.png",
+        "sceneMs": 4300,
+        "type": "scene",
+        "changedPixels": 27616,
+        "bounds": [
+          79,
+          646,
+          305,
+          807
+        ]
+      },
+      {
+        "file": "frame-00216.png",
+        "sceneMs": 4333.333333333336,
+        "type": "scene",
+        "changedPixels": 27616,
+        "bounds": [
+          79,
+          646,
+          305,
+          807
+        ]
+      },
+      {
+        "file": "frame-00217.png",
+        "sceneMs": 4366.6666666666715,
+        "type": "scene",
+        "changedPixels": 27613,
+        "bounds": [
+          79,
+          646,
+          305,
+          807
+        ]
+      },
+      {
+        "file": "frame-00218.png",
+        "sceneMs": 4400,
+        "type": "scene",
+        "changedPixels": 27609,
+        "bounds": [
+          79,
+          646,
+          305,
+          807
+        ]
+      },
+      {
+        "file": "frame-00219.png",
+        "sceneMs": 4433.333333333336,
+        "type": "scene",
+        "changedPixels": 27607,
+        "bounds": [
+          79,
+          646,
+          305,
+          807
+        ]
+      },
+      {
+        "file": "frame-00220.png",
+        "sceneMs": 4466.6666666666715,
+        "type": "scene",
+        "changedPixels": 27609,
+        "bounds": [
+          79,
+          646,
+          305,
+          807
+        ]
+      },
+      {
+        "file": "frame-00221.png",
+        "sceneMs": 4500,
+        "type": "scene",
+        "changedPixels": 27603,
+        "bounds": [
+          79,
+          646,
+          305,
+          807
+        ]
+      },
+      {
+        "file": "frame-00222.png",
+        "sceneMs": 4533.333333333336,
+        "type": "scene",
+        "changedPixels": 27604,
+        "bounds": [
+          79,
+          646,
+          305,
+          807
+        ]
+      },
+      {
+        "file": "frame-00223.png",
+        "sceneMs": 4566.6666666666715,
+        "type": "scene",
+        "changedPixels": 27609,
+        "bounds": [
+          79,
+          646,
+          305,
+          807
+        ]
+      },
+      {
+        "file": "frame-00224.png",
+        "sceneMs": 4600,
+        "type": "scene",
+        "changedPixels": 27602,
+        "bounds": [
+          79,
+          646,
+          305,
+          807
+        ]
+      },
+      {
+        "file": "frame-00225.png",
+        "sceneMs": 4633.333333333336,
+        "type": "scene",
+        "changedPixels": 27601,
+        "bounds": [
+          79,
+          646,
+          305,
+          807
+        ]
+      },
+      {
+        "file": "frame-00226.png",
+        "sceneMs": 4666.6666666666715,
+        "type": "scene",
+        "changedPixels": 27595,
+        "bounds": [
+          79,
+          646,
+          305,
+          807
+        ]
+      },
+      {
+        "file": "frame-00227.png",
+        "sceneMs": 4700,
+        "type": "scene",
+        "changedPixels": 27586,
+        "bounds": [
+          79,
+          646,
+          305,
+          807
+        ]
+      },
+      {
+        "file": "frame-00228.png",
+        "sceneMs": 4733.333333333336,
+        "type": "scene",
+        "changedPixels": 27592,
+        "bounds": [
+          79,
+          646,
+          305,
+          807
+        ]
+      },
+      {
+        "file": "frame-00229.png",
+        "sceneMs": 4766.6666666666715,
+        "type": "scene",
+        "changedPixels": 27579,
+        "bounds": [
+          79,
+          646,
+          305,
+          807
+        ]
+      },
+      {
+        "file": "frame-00230.png",
+        "sceneMs": 4800,
+        "type": "scene",
+        "changedPixels": 27589,
+        "bounds": [
+          79,
+          646,
+          305,
+          807
+        ]
+      },
+      {
+        "file": "frame-00231.png",
+        "sceneMs": 4833.333333333336,
+        "type": "scene",
+        "changedPixels": 27594,
+        "bounds": [
+          79,
+          646,
+          305,
+          807
+        ]
+      },
+      {
+        "file": "frame-00317.png",
+        "sceneMs": null,
+        "type": "fx-board",
+        "changedPixels": 26750,
+        "bounds": [
+          0,
+          439,
+          240,
+          555
+        ]
+      },
+      {
+        "file": "frame-00318.png",
+        "sceneMs": null,
+        "type": "fx-board",
+        "changedPixels": 2634,
+        "bounds": [
+          0,
+          445,
+          300,
+          555
+        ]
+      },
+      {
+        "file": "frame-00319.png",
+        "sceneMs": null,
+        "type": "fx-board",
+        "changedPixels": 5249,
+        "bounds": [
+          0,
+          445,
+          366,
+          555
+        ]
+      },
+      {
+        "file": "frame-00320.png",
+        "sceneMs": null,
+        "type": "fx-board",
+        "changedPixels": 5295,
+        "bounds": [
+          14,
+          456,
+          260,
+          534
+        ]
+      },
+      {
+        "file": "frame-00321.png",
+        "sceneMs": null,
+        "type": "fx-board",
+        "changedPixels": 5581,
+        "bounds": [
+          20,
+          456,
+          266,
+          534
+        ]
+      },
+      {
+        "file": "frame-00322.png",
+        "sceneMs": null,
+        "type": "fx-board",
+        "changedPixels": 5632,
+        "bounds": [
+          19,
+          456,
+          265,
+          534
+        ]
+      },
+      {
+        "file": "frame-00323.png",
+        "sceneMs": null,
+        "type": "fx-board",
+        "changedPixels": 5586,
+        "bounds": [
+          16,
+          456,
+          262,
+          534
+        ]
+      },
+      {
+        "file": "frame-00324.png",
+        "sceneMs": null,
+        "type": "fx-board",
+        "changedPixels": 5409,
+        "bounds": [
+          0,
+          436,
+          389,
+          554
+        ]
+      }
+    ],
+    "board": {
+      "firstMs": 9766.666666666666,
+      "allMs": 10566.666666666666,
+      "lastMs": 12033.333333333334,
+      "revealMs": 800,
+      "stayMs": 1500.0000000000018,
+      "expected": {
+        "step": 800,
+        "stay": 1500
+      }
+    }
+  }
+}
