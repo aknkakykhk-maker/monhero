@@ -1,0 +1,5 @@
+# 資料だけを、main の上の別の枝へ積んで送る(手元の作業ツリーは触らない)
+cd /home/user/monhero; S=/tmp/claude-0/s/935112406542/scratchpad; D=docs/progress/beat-quest-saigo-no-tooshi-133-2026-12-26; B=claude/beat-quest-tooshi-shiryo-133
+export GIT_INDEX_FILE=$S/idx; P=$(git rev-parse -q --verify refs/heads/$B || git rev-parse main); git read-tree $P
+cd $S/docs133; find . -type f | sed 's#^\./##' | while read f; do h=$(git -C /home/user/monhero hash-object -w "$S/docs133/$f"); echo "100644 $h 0	$D/$f"; done > $S/ent; cd /home/user/monhero; git update-index --index-info < $S/ent
+c=$(printf '%s\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_0113GBaEwFhPKz5981RTo7R1\n' "$1" | git commit-tree $(git write-tree) -p $P); git update-ref refs/heads/$B $c; unset GIT_INDEX_FILE; git push -q origin $B 2>&1 | tail -2; git show --stat --format='%h %s' $B | tail -25 | cut -c1-140

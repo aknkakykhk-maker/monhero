@@ -1,0 +1,5 @@
+#!/bin/bash
+# tooshi.sh 写しの名前 [同時に回す数] < 並び(1行 = 大きさ 相棒 足す引数…) … 第1話〜第10話の通しを、並びの順に回す。1本 約15分
+W=${KIT_OUT:?}; SNAP=$W/snap-$1; N=${2:-3}; export NODE_PATH=$(npm root -g) SNAP W
+one(){ set -- $1; o=$W/tooshi/$1-$2; mkdir -p "$o"; s=$1; p=$2; shift 2; (cd "$SNAP" && timeout 2700 node tools/mode/beat-quest-playthrough.js --release --real 1 --size "$s" --pick "$p" --out "$o" "$@" > "$o/log.txt" 2>&1); echo "終わり $s $p コード$? $(grep -c 'ページのエラー' "$o/log.txt")件のエラー ★$(grep -c '★' "$o/log.txt")"; }; export -f one
+grep -v '^\s*$' | xargs -d '\n' -P "$N" -I{} bash -c 'one "{}"'
