@@ -14273,7 +14273,7 @@ const CHANGELOG = [
     items:[
       'モンヒロビートに「Stay With Me ～Locked Fate～ short ver.」（2分57秒）を追加しました。曲えらびからすぐ遊べます。',
       'レベルは EASY Lv.7 ／ NORMAL Lv.10 ／ HARD Lv.16 ／ EXPERT Lv.20 ／ MASTER Lv.31 です。',
-      'ノーツ数は 243 ／ 292 ／ 395 ／ 491 ／ 564 です。',
+      'ノーツ数は 217 ／ 269 ／ 357 ／ 457 ／ 535 です。',
     ],
     assistantNotice: { id:'update_notice_stay_with_me_short_v1', type:'content' },
   },
