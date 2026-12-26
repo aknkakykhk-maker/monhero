@@ -1551,6 +1551,14 @@ const beatQuestTrainLevels = (p, spot) => {
   if (!beatQuestTrainOpen(p, spot)) return [];
   return Array.from({ length: spot.hi - spot.lo + 1 }, (_, i) => spot.lo + i);
 };
+// 修行で勝てなかった時の案内。その場所のいちばん低い Lv を選んでいた時は「下げる」を勧めない(もっと低い Lv のある場所があれば、そちらを案内する)
+const beatQuestTrainLossHint = (spot, lv, noGear) => {
+  const lower = !spot || !(lv <= spot.lo), other = !lower && Object.values(BEAT_QUEST_TRAIN_SPOTS).some((l) => l.some((x) => x.lo < spot.lo && x.after <= spot.after));
+  // | … 狭い画面で折り返してよい所(beatQuestUnlockText)
+  if (lower) return noGear ? '修行の Lv を下げ、|再挑戦できます' : '修行の Lv か装備を変更し、|再挑戦できます';
+  if (other) return noGear ? 'Lv の低い修行の場で|再挑戦できます' : '装備の変更か、|Lv の低い修行の場で|再挑戦できます';
+  return noGear ? '再挑戦できます' : '装備を変更して|再挑戦できます';
+};
 // 推奨Lvの物差し。実装されている最終話を超えた分だけ、章末から緩やかに伸ばす。
 const beatQuestTrainLord = (spot, lv) => {
   // 第1・2章の基準は従来どおり20話まで。新しい章が増えても前の章の主の強さを変えない。
@@ -3674,7 +3682,7 @@ const RhythmBeatHubScreen = ({ onBack, onQuest, onDungeon, onEndless, onOptions 
           {/* 装備(GAPS 10): 装備を出す形なら押せる。装備なしの体験版の印(BEAT_QUEST_TRIAL_NO_GEAR)のあいだだけ準備中 */}
           {beatQuestNoGear() || !story?.cleared.includes(1) || typeof BeatQuestGearScreen !== 'function'
             ? <PlaceTile data-rhythm-hub-gear tone="wood" shape="small" disabled className="mhbh-utility is-soon" pic={gearCrest} label="装備工房" />
-            : <PlaceTile data-rhythm-hub-gear tone="wood" shape="small" className="mhbh-utility" onClick={() => go('gear')} pic={gearCrest} label={<>装備工房<BeatQuestPerkBadge n={beatQuestPerkWaitingAll(q)} className="at" /></>} />}
+            : <PlaceTile data-rhythm-hub-gear tone="wood" shape="small" className="mhbh-utility" onClick={() => go('gear')} pic={beatQuestLabMode(story) ? <BeatQuestLabCrest /> : gearCrest} label={<>{beatQuestLabHome(story)}<BeatQuestPerkBadge n={beatQuestPerkWaitingAll(q)} className="at" /></>} />}
         </PlaceRow>
         <div className="mhbh-pics">
           {/* 下の2枚は新しい遊び(ビートアタック・マスモン3体で潜る無限回廊)だけ。旧ダンジョンへは飛ばさない(追記52・53)。作るまでは準備中 */}
@@ -3695,9 +3703,9 @@ const RhythmBeatHubScreen = ({ onBack, onQuest, onDungeon, onEndless, onOptions 
           <div className="box">
             <div className="hd"><img src="images/story-guests/takt_face.webp" alt="" draggable={false} /><b>タクト</b></div>
             <p>ここがビートクエストの入口です。</p>
-            <p>次の話に進むなら「物語」へ。装備を変えたいときは「装備工房」へ。</p>
+            <p>次の話に進むなら「物語」へ。装備を変えたいときは「{beatQuestLabHome(story)}」へ。</p>
             {!beatQuestNoGear() && (q.gear.items.length > 0 || q.weapons?.items?.length > 0)
-              ? <PlateButton data-rhythm-hub-intro-equip onClick={() => { closeIntro(); go('gear'); }}>装備工房へ</PlateButton> : null}
+              ? <PlateButton data-rhythm-hub-intro-equip onClick={() => { closeIntro(); go('gear'); }}>{beatQuestLabHome(story)}へ</PlateButton> : null}
             <PlateButton data-rhythm-hub-intro-ok onClick={closeIntro}>分かった</PlateButton>
           </div>
         </div>
@@ -3938,12 +3946,14 @@ const BEAT_QUEST_CH1_COACH = Object.freeze({
 const BEAT_QUEST_CH1_COACH_ART = Object.freeze({
   equipment: 'images/ui/beat-quest-unlock/unlock-equipment.webp',
   forge: 'images/ui/beat-quest-unlock/unlock-forge.webp',
+  lab: 'images/ui/beat-quest-lab/lab-wide.webp',
   engraving: 'images/ui/beat-quest-unlock/unlock-engraving.webp'
 });
 // 新しい武器を持っている時の「育てる」。開く話は BEAT_QUEST_FARM_OPEN / BEAT_QUEST_CRAFT_OPEN と同じ(検査が突き合わせる)。grow.insc … 刻印の公開の印が入っている時だけ
 const BEAT_QUEST_CH1_GROW_COACH = Object.freeze({
   3: ['強化', 'forge', 'かけらで|武器を強化できます。'],
   5: ['作る', 'forge', '集めた素材で|好きな武器を|作れます。'],
+  6: ['研究所', 'lab', 'イッサ博士が|工房を研究所に|変えました。'],
   7: ['重ねる', 'forge', '同じ種類の武器を|重ねて|強化できます。'],
   9: ['刻印', 'engraving', '刻印を|ほかの装備から|移せます。'],
   10: ['伝説を作る', 'forge', '伝説の武器を|作れます。']
@@ -3982,7 +3992,7 @@ const BeatQuestRunResult = ({ st, story, firstMode, onMap, onGear }) => {
   const lossHint = noTrainingYet
     ? (pending.length ? '戦利品の確認後に再挑戦できます' : onGear && !noGear ? '装備を変更して再挑戦できます' : '再挑戦できます')
     : earlyBossGearHint ? '入手した防具やお守りは、|装備の空いている枠に|付けられます。|かけらがあれば|武器も強化できます。'
-    : kind === 'train' ? (noGear ? '修行の Lv を下げ、再挑戦できます' : '修行の Lv か装備を変更し、再挑戦できます')
+    : kind === 'train' ? beatQuestTrainLossHint(spot, run.trainLv, noGear)
       : noGear ? '修行で Lv を上げ、再挑戦できます' : '修行や装備の変更で強化し、|再挑戦できます';
   // 舞台と経験値の欄は、このクエストを戦った3体のまま出す(「パーティに入れてみる」で入れ替えても変えない)
   //   3体そろうまでは、相棒と仲間になった子だけ(戦いに出た隊・beatQuestFieldParty)。戦利品の見比べも同じ隊で出す
@@ -4048,7 +4058,7 @@ const BeatQuestRunResult = ({ st, story, firstMode, onMap, onGear }) => {
       takeInFlight.current = false; setDropBusy(false);
     }
   };
-  const [closedCoach, setClosedCoach] = React.useState(''), coachPlace = beatQuestArmsOn(st) ? '育てる' : '鍛冶場';
+  const [closedCoach, setClosedCoach] = React.useState(''), coachPlace = run.story > BEAT_QUEST_LAB_EP ? '研究所' : beatQuestArmsOn(st) ? '育てる' : '鍛冶場';
   const coachKey = String(run.story) + ':' + String(run.seed);
   const coach = !last.storySaving && !last.storySaveFailed && !dropView && !dropBusy && !swap && closedCoach !== coachKey ? beatQuestChapterResultCoach(b, beatQuestNoGear(), beatQuestGrowNow(st)) : null;
   React.useLayoutEffect(() => {
@@ -4154,12 +4164,12 @@ const BeatQuestRunResult = ({ st, story, firstMode, onMap, onGear }) => {
         {!won && onGear && !beatQuestNoGear() && !pending.length ? <PlateButton thin data-beat-quest-result-gear onClick={() => close(onGear)}>装備</PlateButton> : null}
         {!pending.length && kind === 'story' && !beatQuestStoryEndingFirst(b) ? <PlateButton thin data-beat-quest-story-retry onClick={() => { void retry(); }}>もう一度戦う</PlateButton> : null}
         {retryFail ? <small role="status">もう一度始められませんでした</small> : null}
-        {!pending.length && spot && run.trainLv ? <PlateButton thin data-beat-quest-train-again disabled={!trainLeft && !st.farm.ticket} onClick={() => { void beatQuestTrainBegin(spot, b.tier, run.trainLv, run.trainFocus, run.seed); }}>{!trainLeft && st.farm.ticket ? `チケットでもう一度（×${st.farm.ticket}）` : `もう一度（残り${trainLeft}回）`}</PlateButton> : null}
+        {!pending.length && spot && run.trainLv ? <PlateButton thin data-beat-quest-train-again disabled={!trainLeft && !st.farm.ticket} onClick={() => { void beatQuestTrainBegin(spot, b.tier, run.trainLv, run.trainFocus, run.seed); }}>{!trainLeft && st.farm.ticket ? (wide ? `チケットでもう一度（×${st.farm.ticket}）` : <>もう一度<small>チケット×{st.farm.ticket}</small></>) : wide ? `もう一度（残り${trainLeft}回）` : <>もう一度<small>残り{trainLeft}回</small></>}</PlateButton> : null}
         {!pending.length ? (won
           ? <PlateButton data-beat-quest-close onClick={() => close(fromMap ? onMap : null)}>{fromMap ? '地図へ ▶' : '戻る ▶'}</PlateButton>
           : <PlateButton data-beat-quest-close onClick={() => close(onMap)}>{noTrainingYet ? (firstMode ? '戻る ▶' : '地図へ ▶') : '修行の場へ ▶'}</PlateButton>) : null}
       </div>
-      {coach ? <BeatQuestUnlockScene title={coach[0]} label={run.story === 1 ? '装備が解放されました' : `「${coach[0]}」が解放されました`} badge={run.story === 1 ? '装備 解放' : coachPlace}
+      {coach ? <BeatQuestUnlockScene title={coach[0]} label={run.story === 1 ? '装備が解放されました' : `「${coach[0]}」が解放されました`} badge={run.story === 1 ? '装備 解放' : coach[1] === 'lab' ? 'イッサ博士' : coachPlace}
     picture={BEAT_QUEST_CH1_COACH_ART[coach[1]]} lines={[beatQuestUnlockText(coach[2])]}
     dataProps={{ 'data-bq-ch1-unlock': run.story }} onNext={() => setClosedCoach(coachKey)} /> : null}
       {dropInfo ? <BeatQuestResultDropDetail key={dropView} info={dropInfo} party={beatQuestFieldParty(st.party, st.starter).members} equip={beatQuestEquipOf(st, kind === 'story' || kind === 'train')} busy={dropBusy} blocked={dropBlocked} failed={dropFailure} adventureLootGuide={adventureLootGuide} onClose={closeDrop} onTake={takeDrop} /> : null}
@@ -4248,6 +4258,7 @@ const BEAT_QUEST_RESULT_CSS = `
 .mhbq-result .flip .face em{font-style:normal;font-size:10px;line-height:1.15;font-weight:900;color:var(--bqr-muted)}
 .mhbq-result .flip:not(:disabled):active .in{transform:translateY(2px)}
 .mhbq-result .next>span{white-space:nowrap}
+.mhbq-result [data-beat-quest-train-again] small{display:block;margin-top:2px;font-size:12px;line-height:1.2;font-weight:700} /* 縦は3つ並んで狭いので、残りの数を2行目に出す */
 @media(max-width:345px){html .mhbq-result .mhbq-ft .mhg-plate[data-beat-quest-close]{padding-inline:4px;font-size:13px;white-space:nowrap}}
 .mhbq-result .next{order:6;margin:0;padding:5px 9px;border-image:url('images/ui/beat-quest-battle/battle-foe-note.png') 24 fill / 9px / 0 stretch;background:#e1cda1;font-size:11px;line-height:1.3;font-weight:800;text-align:center}
 .mhbq-result .mhbq-ft{flex:none;position:relative;padding-top:4px;padding-bottom:calc(5px + var(--mh-sa-bottom,0px));padding-inline:max(8px,var(--mh-sa-left,0px)) max(8px,var(--mh-sa-right,0px));background:#3e2c1d}
@@ -4710,7 +4721,8 @@ const BeatQuestScreenMain = ({ onBack, onPlay }) => {
   };
   // 初めての人の流れ(入口から 'first' で開いた・第1話をまだクリアしていない)。開いたらすぐ第1話を始め(始まりのお話 → 相棒選び → 案内つきの戦い)、
   //   クリアして戦いを閉じたら入口へ(入口が開く)。途中で戻ったら、入口を出さずにモード選びへ戻る(BEAT_QUEST_FIRST_LEFT)
-  const firstMode = openAt === 'first';
+  //   演奏から戻るとこの画面は作り直され、openAt は空になる。まだ第1話をクリアしていなければ、続きも同じ流れとして扱う
+  const firstMode = openAt === 'first' || beatQuestFirstFlow(story);
   const firstBegun = React.useRef(false);
   const firstHad = React.useRef(false); const [firstAgain, setFirstAgain] = React.useState(false); // 負けて戦いを閉じた(もう一度挑むを出す)
   const back = () => { if (firstMode && !(story && story.cleared.includes(1))) BEAT_QUEST_FIRST_LEFT.v = true; onBack(); };

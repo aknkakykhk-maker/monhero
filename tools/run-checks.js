@@ -152,6 +152,9 @@ const FORCE_CHECKS = [
   { re: /^monster-hero\/data\/rhythm-mode\.js$/, checks: ['mode/rhythm-song-files-check.js','mode/rhythm-song-addition-check.js','mode/rhythm-play-smoke-check.js'], why: '一覧と曲別の譜面を全曲版と照合し、1曲追加も検証' },
   // ボタン・タブ・札の字に絵文字を入れない(2026-12-05 社長「下のタブの表示が絵文字も文字数に含めてるから見た目が悪い」)。元から有る物は一覧で見送り、新しく足した物だけ止める
   { re: /^monster-hero\/src\/parts\/.*\.jsx$|^tools\/ui\/ui-emoji-label-(check|scan)\.js$|^tools\/ui\/ui-emoji-label-known\.json$/, checks: ['ui/ui-emoji-label-check.js'], why: 'ボタン・タブ・札の字に新しく絵文字を足していないか(ui-rules §0b)' },
+  // 古い見た目(平らなべた塗り)の窓を増やさない・並んだボタンの高さをそろえる(2026-12-26 社長「ここもしょぼいまま」「ボタンふたつの位置とかサイズ違うのはわざと？」)
+  { re: /^monster-hero\/src\/parts\/.*\.jsx$|^tools\/ui\/old-window-(check|scan)\.js$|^tools\/ui\/old-window-known\.json$/, checks: ['ui/old-window-check.js'], why: '古い見た目の窓・ずれる並びを新しく足していないか(ui-rules §14)' },
+  { re: /^monster-hero\/src\/parts\/(41-screen-ui|41-game-buttons|42-refresh-(skin|stone|windows))\.jsx$|^tools\/ui\/window-look-(check|scenes|shoot)\.js$/, checks: ['ui/window-look-check.js'], why: '共通の窓が石の見た目のままか・並んだボタンがずれないか(縦390・縦320)' },
   // 縦に送る画面が横へ動かない(2026-12-24 r1223-154。桁の多い人のプロフィールが左右にずれた)。プロフィールの4枚を4つの幅で測る。全部の場面は --all を手で
   { re: /^monster-hero\/src\/parts\/(56-screen-profile|42-refresh-(b|skin))\.jsx$|^tools\/ui\/refresh-sideways-check\.js$/, checks: ['ui/refresh-sideways-check.js'], why: 'プロフィールが横へ動かないか・大きい数が札に収まるか(幅320〜430)' },
   // チャッピー(外部AI)に絵を作らせるプロンプト(2026-11-29 社長「忘れないようなちゃんとルール化しといて」)。手本の GitHub リンク・main へコミット・クロードへの引き継ぎの3つ
