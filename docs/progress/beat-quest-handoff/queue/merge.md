@@ -250,6 +250,7 @@
 | bout-perf-dye | オチナイくん5 | claude/bout-perf-dye-20261225 | 497b21d983d5031396305d067f796a4681886491 | 2026-12-25 14:54 | 2026-12-26 04:16 | 保留 | [#10867](https://github.com/aknkakykhk-maker/monhero/pull/10867) | 試合の重さ比べを本当に染める・染色の検査が30秒で止まる(ミハリくん29 OK・CI全部成功・squashで単独)【自動: #10867 は閉じている。続けるなら resume で末尾へ】 |
 | r1223-814 | アイコンくん2 | claude/skill-icon-original-20261225 | e420dac680aa41e14a88664c282fb8f6de67f412 | 2026-12-25 21:13 | 2026-12-25 21:21 | マージ済み | [#10918](https://github.com/aknkakykhk-maker/monhero/pull/10918) | モンサク102技の専用アイコン・手元の検査456本OK・ミハリ不要・社長OK済み【自動: 先端が main に入っている】 |
 | help-text-raid-1226 | ヘルプくん | claude/help-text-raid-1226 | 32ab288ce9794b2cf094a9de42bf0191576db4ad | 2026-12-26 11:06 | 2026-12-26 11:06 | 処理中 | 未作成 | PRを作りCIへ |
+| r1223-938 | ミッションくん | claude/mission-go-1226 | 910851c0f5e5af84c8b0bb9b0a555a67f7469c85 | 2026-12-26 11:06 | 2026-12-26 11:06 | 準備済み | [#11007](https://github.com/aknkakykhk-maker/monhero/pull/11007) | 行く ▶(r1223-954・970)。ミハリ34の確認待ち |
 
 ## 12月22日朝の切り替えに備えた控え（コーデックス12）
 
