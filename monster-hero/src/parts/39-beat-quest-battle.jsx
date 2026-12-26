@@ -2628,7 +2628,7 @@ const BeatQuestBattleEffect = ({ info, b }) => {
       })}</ul>
       {fx.some((e) => (e.turns || e.id === 'elWeak') && !BEAT_QUEST_FX_BY_FOE_TURN.includes(e.id) && !(isBoss && e.id === 'slow')) ? <p>1ラウンドは、全員の番がひと回りするまでです。</p> : null}
     </> : t.from === 'arm' && !replaced ? <><p><b>追加効果</b></p><ul data-beat-quest-arm-rows={t.form}>{beatQuestArmRows(b, m, t).map((e) => (e.at
-      ? <li key={e.id}><b>{e.name}：{e.who ? `${e.who} ` : ''}{e.at[1].s}{e.at[1].turns ? `・${e.at[1].turns}ラウンド` : ''}</b><span>{e.at.map((x, k) => <span key={x.rate} style={{ display: 'inline-block', marginRight: 8 }}>{x.rate ? `成績${pct(x.rate)}以上` : `${pct(e.at[k - 1].rate)}未満`} {x.s}{x.turns !== e.at[1].turns ? `・${x.turns}ラウンド` : ''}</span>)}</span></li>
+      ? <li key={e.id}><b>{e.name}：<span style={{ display: 'inline-block', margin: 0, font: 'inherit', color: 'inherit' }}>{e.who ? `${e.who} ` : ''}{e.at[1].s}{e.at[1].turns ? `・${e.at[1].turns}ラウンド` : ''}</span></b><span>{e.at.map((x, k) => <span key={x.rate} style={{ display: 'inline-block', marginRight: 8 }}>{x.rate ? `成績${pct(x.rate)}以上` : `${pct(e.at[k - 1].rate)}未満`} {x.s}{x.turns !== e.at[1].turns ? `・${x.turns}ラウンド` : ''}</span>)}</span></li>
       : <li key={e.id}><b>{e.text}</b></li>))}</ul></> : !replaced ? <p>追加効果なし。</p> : null}
   </>;
 };
