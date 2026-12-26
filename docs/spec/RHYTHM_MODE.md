@@ -8774,3 +8774,10 @@ songId `the_kiosk_beat`。元の音源(mp3)とジャケットは `tools/art-sour
 ### Burning Flower（burning_flower・2026-12-26）
 
 1番の掛け声まで残すB版。演奏開始の余白を2.1秒加え、132 BPM、最初の拍は2515ms。自動生成ではMASTERが200ノーツで、全難易度の密度が既存曲の下位5%を下回った。challengeFactor 1.20でMASTERが273ノーツになったが、最密4秒がEXPERTの25打を下回ったため、masterDensity 1.16で25打に合わせた。3案から選ばれたMASTER Lv.32・324ノーツを採用。HELLは空中と地上を行き来するvariant 1、SINGULARITYは「夜の街」と「激しい」を組み合わせる。
+
+## departure! の作り直し（2026-12-26・台帳 r1226-115）
+
+- 登録の速さが 156.25 BPM で、音(176 BPM)とずれていた。`departure` は 176 BPM・拍の頭 876ms、`departure_short` は 176 BPM・拍の頭 899ms で全難易度を作り直した
+- **歯ごたえ**: 社長の決め「今と同じ難しさで公開」に合わせ、`departure` は `challengeFactor:0.76`、`departure_short` は `challengeFactor:0.78`。自動のままだと MASTER が Lv.25 / 28 になり、前の 22 / 24 より重くなる
+- HELL の `variant` は 3 / 0。4通りのうち、測った Lv. が前と同じ 36 で、交差と届きにくい所が少ない物を選んだ
+- 比べた数字と見本: `docs/progress/beat/departure-remake-2026-12-26/README.md`
