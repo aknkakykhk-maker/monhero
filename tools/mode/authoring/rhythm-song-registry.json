@@ -2103,10 +2103,6 @@
     "subdivisionsPerBeat": 4,
     "source": "command"
    },
-   "chartIntensity": "strong",
-   "chartIntensityByDifficulty": {
-    "EXPERT": "mild"
-   },
    "warpPoints": [
     [
      1254,
@@ -2208,7 +2204,15 @@
      121254,
      -324.9
     ]
-   ]
+   ],
+   "challengeFactor": 1.08,
+   "chartIntensity": "strong",
+   "chartIntensityByDifficulty": {
+    "EASY": "extreme",
+    "HARD": "extreme",
+    "EXPERT": "mild",
+    "MASTER": "mild"
+   }
   },
   "seasons_of_a_little_plaza": {
    "flowPlacement": true,
@@ -2617,15 +2621,6 @@
     "subdivisionsPerBeat": 4,
     "source": "command"
    },
-   "sustainScale": {
-    "MASTER": 0.7
-   },
-   "chartIntensityByDifficulty": {
-    "HARD": "mild",
-    "EXPERT": "mild",
-    "MASTER": "strong",
-    "HELL": "extreme"
-   },
    "warpPoints": [
     [
      4030,
@@ -2755,7 +2750,18 @@
      159030,
      -456.4
     ]
-   ]
+   ],
+   "challengeFactor": 1.08,
+   "chartIntensityByDifficulty": {
+    "HARD": "mild",
+    "EXPERT": "mild",
+    "HELL": "extreme"
+   },
+   "masterDensity": 1.15,
+   "sustainScale": {
+    "MASTER": 0.7,
+    "EXPERT": 0.4
+   }
   },
   "brand_new_sky": {
    "flowPlacement": true,

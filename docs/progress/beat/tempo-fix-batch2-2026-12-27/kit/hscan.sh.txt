@@ -1,0 +1,8 @@
+# hscan.sh <写し> <曲> <variant> <density>
+S=/tmp/claude-0/s/222811200812/scratchpad; L=$S/$1; d=$S/hs/$1-$2-$3-$4; rm -rf $d; mkdir -p $d/monster-hero/data; cp -as $L/tools $d/tools 2>/dev/null
+for x in $L/monster-hero/*; do [ "$(basename $x)" = data ] || ln -s $x $d/monster-hero/; done; cp $L/monster-hero/data/*.js $d/monster-hero/data/
+cd $d; rm tools/mode/rhythm-hell-mix.js; cp $L/tools/mode/rhythm-hell-mix.js tools/mode/
+sed -i "/^  $2:/{s/variant:[0-9]/variant:$3/;s/,hellDensity:[0-9.]*//;s/},\$/,hellDensity:$4},/}" tools/mode/rhythm-hell-mix.js
+export NODE_OPTIONS="--use-openssl-ca --max-old-space-size=3000 --preserve-symlinks --preserve-symlinks-main"
+s=$(date +%s); timeout 400 node tools/mode/rhythm-hell-mix.js --song $2 --write > log.txt 2>&1; e=$?
+echo "v$3 d$4 exit$e $(( $(date +%s)-s ))秒 $(grep -oE '交差[0-9]+' log.txt | head -1) $(node $S/kit/m.js $2 2>&1 | tail -1)" | tee -a $S/hs.txt; cp monster-hero/data/rhythm-mode.js $S/hs/$1-$2-$3-$4.js; rm -rf $d

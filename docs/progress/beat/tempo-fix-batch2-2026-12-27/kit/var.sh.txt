@@ -1,0 +1,4 @@
+# var.sh <曲> <名前> <設定JSON>  … 書き出しは作業フォルダだけ
+t=$1; d=$S/var/$t-$2; rm -rf $d; mkdir -p $d
+node tools/mode/rhythm-chart-v3-generate.js --track $t --output-dir $d --write --song-settings "$3" > $d/log.txt 2>&1 || tail -2 $d/log.txt
+node -e 'const r=require("./tools/mode/rhythm-chart-review.js"),[t,d,n]=process.argv.slice(1),L=r.loadAuthoring(t,{dir:d});console.log(t,n,Object.entries(L.charts).map(([k,c])=>{const m=r.measureChart(c,L.audio,{difficulty:k});return (k=="EXPERT"?"X":k[0])+" Lv"+m.level+" n"+m.notes}).join(" | "))' $t $d $2

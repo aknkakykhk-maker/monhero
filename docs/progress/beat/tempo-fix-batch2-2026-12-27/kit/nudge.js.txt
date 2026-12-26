@@ -1,0 +1,7 @@
+// nudge.js <track> <難易度> <格子,格子…> … その格子の単発を±3サブレーンまで動かし、両手の指のシミュレートで押せないが0になる最初の形を fixed に書く
+const fs=require('fs'),{spawnSync}=require('child_process'),[t,d,gs]=process.argv.slice(2),p=`tools/mode/authoring/${t.replace(/_/g,'-')}-v3-fixed-${d.toLowerCase()}.json`,raw=fs.readFileSync(p,'utf8');
+const sim=()=>{const r=spawnSync(process.execPath,['tools/mode/'+process.env.SIM,'--track',t,...(process.env.SIMARG||'').split(' ').filter(Boolean)],{encoding:'utf8'}),m=new RegExp(d+': \\d+ノーツ\\s+押せない (\\d+)件').exec(r.stdout);if(!m)throw Error(r.stdout.slice(0,500)+r.stderr.slice(0,300));return +m[1];};
+const ind=/^\{\n( +)/.exec(raw),W=c=>fs.writeFileSync(p,JSON.stringify(c,null,ind?ind[1].length:0)+(raw.endsWith('\n')?'\n':''));
+console.log('前',sim());let done=false;
+for(const step of [1,-1,2,-2,3,-3]){for(const g of gs.split(',').map(Number)){const c=JSON.parse(raw),n=c.notes.find(n=>n.grid===g);if(!n||!['TAP','FLICK'].includes(n.type))continue;const s=n.subLane+step;if(s<0||s+n.subLaneWidth>12)continue;n.subLane=s;n.lane=Math.floor(s/2);W(c);const v=sim();console.log(g,step,v);if(v===0){done=true;break;}}if(done)break;}
+if(!done)fs.writeFileSync(p,raw);
