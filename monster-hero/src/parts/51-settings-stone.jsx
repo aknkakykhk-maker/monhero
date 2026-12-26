@@ -380,7 +380,7 @@ function ArtPickerStone({ pickerId, heading, options, value, resolveArt, onChang
             {options.map(frame)}
           </div>
           <div className="mhs-gallery-side">
-            <p className="mhs-caption"><b>{shown.label}</b><small style={JA_LABEL_STYLE}>{jaWrap(shown.desc)}</small></p>
+            <p className="mhs-caption"><b>{shown.label}</b><small style={JA_LABEL_STYLE}>{jaWrap(shape === 'wide' && shown.shapeOnly && !shown.wideSrc ? '縦画面だけの絵です。横画面では、ふだんの絵になります' : shown.desc)}</small></p>
             <div className="mhs-views">
               <SegSwitch items={[{ id: 'big', label: '大きく' }, { id: 'all', label: '並べる' }]} value={view} onChange={setView}/>
               <SegSwitch items={[{ id: 'tall', label: '縦画面' }, { id: 'wide', label: '横画面' }]} value={shape} onChange={setShape}/>
@@ -422,8 +422,8 @@ function SettingsStoneTop({ glance, onOpenPage, actions, showHomeScreenGuide, up
       <SettingsTile mark="sound" label="音量設定" now={g.muted ? '消音中' : `BGM ${g.bgmVolume}・効果音 ${g.seVolume}`} onClick={actions.audio}/>
     </section>
     <section className="mhs-sec is-two"><h3>見た目</h3>
-      {art(g.titleArt, resolveTitleArt(g.titleArt), TITLE_ART_OPTIONS, 'タイトル画像アレンジ', titleArtSrc(g.titleArt, shape), actions.titleArt, { 'data-open-title-art': '' })}
-      {art(g.homeArt, resolveHomeArt(g.homeArt), HOME_ART_OPTIONS, 'ホーム画面アレンジ', homeArtSrc(g.homeArt, shape), actions.homeArt, { 'data-open-home-art': '' })}
+      {art(g.titleArt, titleArtShownId(g.titleArt, shape), TITLE_ART_OPTIONS, 'タイトル画像アレンジ', titleArtSrc(g.titleArt, shape), actions.titleArt, { 'data-open-title-art': '' })}
+      {art(g.homeArt, homeArtShownId(g.homeArt, shape), HOME_ART_OPTIONS, 'ホーム画面アレンジ', homeArtSrc(g.homeArt, shape), actions.homeArt, { 'data-open-home-art': '' })}
       <SettingsTile mark="brush" label="画面テーマ" onClick={actions.theme} data-open-screen-theme=""/>
       <SettingsTile mark="clock" label="時間帯と時計" onClick={() => onOpenPage('time')}/>
     </section>
@@ -487,7 +487,7 @@ function ScreenThemeStone({ rows, note, setAll, onCancel, onClose, titleArt, hom
   const shape = settingsArtShape();
   // 「おまかせ」の時も、いま実際に出ている見た目の名前を出す
   const nameOf = (row) => {
-    const id = row.id === 'title' ? resolveTitleArt(row.value) : row.id === 'home' ? resolveHomeArt(row.value) : resolveScreenTheme(row.value);
+    const id = row.id === 'title' ? titleArtShownId(row.value, shape) : row.id === 'home' ? homeArtShownId(row.value, shape) : resolveScreenTheme(row.value);
     return `いまは${((row.choices || SCREEN_THEME_CHOICES).find(choice => choice.id === id) || {}).label || 'クラシック'}`;
   };
   return (

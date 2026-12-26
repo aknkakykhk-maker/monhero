@@ -1,0 +1,8 @@
+import numpy as np
+z=np.load('cache/bgm-pandora-boss.mp3.npz');t,w=z['t'],z['w'];p=60000/128/4
+wm=np.median(w);o=[]
+for a,b in zip(t,w):
+    if a>42000 or b<wm*.9:continue
+    exp=np.interp(a,[5000,36000],[-164,-4]) # 直線の見込み
+    g=(a-934-exp)/p;k=round(g);o.append((round(a/1000,2),k%4,int(a-934-k*p),round(float(b/wm),1)))
+print(' '.join(f'{a}:{k}:{d}:{s}' for a,k,d,s in o))

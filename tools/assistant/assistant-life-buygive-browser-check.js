@@ -115,7 +115,7 @@ const pressable = (page, sel) => page.evaluate((s) => { const b = document.query
       for (let i = 0; i < 24; i++) { for (const t of await page.locator('.mh-gfx-chip').allInnerTexts().catch(() => [])) chips.add(t.replace(/\s+/g, ' ')); if (SHOTS && !shot7 && chips.size >= 2) { shot7 = true; await page.screenshot({ path: path.join(shotDir, 'tate-7-pair-fx.png') }); } await page.waitForTimeout(150); }
       for (const t of await page.evaluate(() => { window.__chipsWatch.disconnect(); return [...window.__chips]; })) chips.add(t);
       const chipText = [...chips].join(' / ');
-      check(`④ 裏クイック中(${quickLive})に2人に贈ると、すぐ出る札で「友情Lv」と2人それぞれの「仲良し度」が出る`, /友情Lv/.test(chipText) && (chipText.match(/仲良し度/g) || []).length >= 2, chipText.slice(0, 160));
+      check(`④ 裏クイック中(${quickLive})に2人に贈ると、すぐ出る札で「友情Lv」と2人それぞれの「仲良し度」が出る`, /友情Lv/.test(chipText) && new Set([...chipText.matchAll(/([^\s・]+)・仲良し度/g)].map((x) => x[1])).size >= 2 /* 同じ人の札は足し上がって文が変わるので、名前の違いで数える */, chipText.slice(0, 160));
       await page.evaluate(() => { const d = document.getElementById('check-quick-live'); if (d) d.remove(); });
       await closeFx(page);
       await page.locator('[data-assistant-life-scene-back]').click({ timeout: 3000 }).catch(() => {}); await page.waitForTimeout(300);
