@@ -32,12 +32,19 @@ button.bqx-g[aria-pressed=true] .tube{box-shadow:0 0 0 3px #fff,0 0 0 7px #ffd23
 .bqx-p .row.n3 .one{flex-direction:column;align-items:stretch;padding:0 6px 5px;gap:0;text-align:center}.bqx-p .row.n3 .pic{align-self:center;height:46px}.bqx-p .row.n3 b{font-size:12px}
 .bqx-p .aid{margin:0 0 8px;text-align:center;font-size:14px;line-height:22px;font-weight:900;color:#fff}.bqx-p .aid b{display:inline-block;margin-right:8px;padding:0 10px;background:#205b45}
 .bqx-p .say{margin:4px 0 6px;min-height:20px;text-align:center;font-size:14px;line-height:1.4;font-weight:900;color:#ffe08a;word-break:auto-phrase}
-.bqx-p .say.hot{animation:bqxPulse .7s ease-in-out infinite alternate}.bqx-p .say.why{color:#ffb8a6}
+.bqx-p{display:flex;flex-direction:column;min-height:0}.bqx-p>*{flex:none}.bqx-p>.now{flex:0 1 auto;min-height:36px;overflow-y:auto;margin:0 0 8px;font-size:13px;line-height:1.45;font-weight:700;color:#fff6dc}
+.bqx-p .now p{margin:0 0 4px;word-break:auto-phrase}.bqx-p .now small{display:block;font-size:11px;color:#e2cda5}.bqx-p .now span{display:inline-block;margin-right:10px}
+.bqx-p .now.many{font-size:12px;line-height:1.35}.bqx-p .now.many p{margin:0 0 2px}.bqx-p .now.many small{display:inline-block;margin-right:6px}.bqx-p .now.many span{margin-right:8px}
+.bqx-p>.now[data-more]{-webkit-mask-image:linear-gradient(#000 calc(100% - 26px),#0004);mask-image:linear-gradient(#000 calc(100% - 26px),#0004)}
+.bqx-p>.now[data-more]~.go::before{content:'▼ 下に続き';position:absolute;z-index:2;left:50%;bottom:calc(100% + 1px);transform:translateX(-50%);padding:0 10px;background:#2a1a10;color:#fff0ce;font-size:11px;font-weight:900;line-height:18px;white-space:nowrap;pointer-events:none}
+.bqx-p .say:empty{display:none}.bqx-p .say.hot{animation:bqxPulse .7s ease-in-out infinite alternate}.bqx-p .say.why{color:#ffb8a6}
 .bqx-p .spark{position:absolute;left:50%;top:50%;width:84px;height:84px;margin:-42px;z-index:2;pointer-events:none;background:url('images/ui/beat-quest-fx/crit-rainbow-star.webp') center/contain no-repeat;animation:bqxSpin .5s steps(4) infinite}
-.bqx-p .n3~.spark{top:26px;width:60px;height:60px;margin:-30px}.bqx-p .wrap{position:relative}.bqx-p .go{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px;align-items:stretch}
+.bqx-p .n3~.spark{top:26px;width:60px;height:60px;margin:-30px}.bqx-p .wrap{position:relative}.bqx-p .go{position:relative;display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px;align-items:stretch}
 .bqx-p .go .fire{min-height:54px;border:0;border-bottom:5px solid #8d4a0e;background:#f2ac26;color:#5b1406;font-size:20px;font-weight:900}.bqx-p .go .fire.hot{background:#ffd23f}
 @keyframes bqxPulse{to{color:#fff}}@keyframes bqxZap{to{transform:translateX(-100%)}}@keyframes bqxUp{0%{transform:translateY(12px) scale(.6);opacity:0}16%{transform:translateY(-2px) scale(1.25);opacity:1}30%,75%{transform:none;opacity:1}to{transform:translateY(-6px);opacity:0}}@keyframes bqxBang{0%{opacity:.95}to{opacity:0}}@keyframes bqxStar{0%{transform:scale(.3)}to{transform:scale(1.5) rotate(30deg)}}@keyframes bqxSpin{to{transform:rotate(90deg) scale(1.12)}}
 @container bqcamp (max-height:655px){.bqv-camp .bqp-main:not(.bqp-wide):has(.bqx-g) .bqv-turn-cue{top:26%}.bqx-p .one{min-height:52px}.bqx-p .one .pic{height:50px;width:52px}.bqx-p .go .fire{min-height:46px}.bqx-g{min-height:26px;margin-top:3px}.bqx-g em{font-size:15px}.bqx-g b{font-size:16px}.bqp-mem:has(.bqx-g) .marks{height:14px;overflow:hidden}}
+@container bqcamp (min-aspect-ratio:1/1){.bqx-p .row{margin:4px 0 0}.bqx-p .row.n3 .pic{height:28px}.bqx-p .say{margin:3px 0}.bqx-p>.now{margin-bottom:5px}}
+@container bqcamp (max-height:330px){.bqx-p .row:is(.n2,.n3) .one{min-height:0;padding:3px 4px}.bqx-p .row:is(.n2,.n3) .pic,.bqx-p .row:is(.n2,.n3)~.spark{display:none}.bqx-p .go .fire{min-height:44px}}
 @media(prefers-reduced-motion:reduce){.bqx-p *,.bqx-g *{animation:none!important}.bqx-g .bang,.bqx-g .up{display:none}}`;
 
 // その子の色(絵のいちばん目立つ色を、ゲージで見える明るさにしたもの)
@@ -91,6 +98,7 @@ const BeatQuestExGauge = ({ m, id, ready, on, trio = false, wait = false, onPick
 // 撃つ板: 選んだ子と EX → まだ編み出していない組なら合図・編み出した組なら名前 → 撃つ
 const BeatQuestExPanel = ({ b, list, spark, book, why, onFire, onCancel }) => {
   const hit = beatQuestComboFind(list.map((i) => b.members[i].sp)), known = hit && book && beatQuestComboFound(book, hit.c.id) ? hit.c : null, n = list.length, aid = !!hit && hit.c.kind === 'aid'; // サポートは、まだ編み出していなくても先に知らせる
+  const now = why ? null : beatQuestExNow(b, list); // 今の数字: 大きさは、ゲージをためた時の成績で決まる
   return (
     <div className="bqx-p" data-beat-quest-ex-panel={spark ? 'spark' : known ? 'combo' : 'ex'}>
       <div className="head bqv-noted-head"><div><h3>EXを撃つ</h3></div><small style={{ display: 'block' }}>撃っても、このターンの技は使えます</small></div>
@@ -98,7 +106,12 @@ const BeatQuestExPanel = ({ b, list, spark, book, why, onFire, onCancel }) => {
         <div className={`row n${n}`}>{list.map((i) => { const m = b.members[i], X = beatQuestExOf(m.sp); return <div key={i} className="one"><span className="pic"><BeatQuestSceneArt m={m} /></span><div><small>{m.name || beatQuestMonName(m.sp)}{m.xt ? <i> 真EX</i> : null}</small><b style={JA_LABEL_STYLE}>{beatQuestNmCut(X.name)}</b></div></div>; })}</div>
         {spark ? <i className="spark" aria-hidden="true" /> : null}
       </div>
-      {why ? <p className="say why" role="alert">{why}</p> : <p className={`say${spark ? ' hot' : ''}`}>{spark ? `${hit.c.sps.length}体の力が、ひびき合っている…` : known ? `合体技「${known.name}」` : n === 1 ? beatQuestExOf(b.members[list[0]].sp).say : ''}</p>}
+      {why ? <p className="say why" role="alert">{why}</p> : <p className={`say${spark ? ' hot' : ''}`}>{spark ? `${hit.c.sps.length}体の力が、ひびき合っている…` : known ? `合体技「${known.name}」` : ''}</p>}
+      {now ? <div className={`now${n > 1 ? ' many' : ''}`} data-beat-quest-ex-now ref={beatQuestMoreRef}>
+        {n > 1 && now.v > 0 ? <p><span>ダメージ合計 {now.v.toLocaleString()}</span></p> : null}
+        {now.rows.map((r) => { const m = b.members[r.i]; return <p key={r.i}><small>{n > 1 ? `${m.name || beatQuestMonName(m.sp)}・成績` : 'ゲージをためた成績 '}{Math.round(r.q * 100)}%</small>{r.say.map((s, k) => <span key={k}>{s}</span>)}</p>; })}
+        {n === 1 && now.v > 0 ? <p><span>ダメージ {now.v.toLocaleString()}</span></p> : null}
+      </div> : null}
       {aid && !why ? <p className="aid" data-beat-quest-ex-aid><b>サポート</b>ダメージなし・味方を助ける</p> : null}
       {!aid && !why && (known || spark) && beatQuestExMood(b) > 1 ? <p className="aid" data-beat-quest-ex-mood><b>勢い</b>合体の一撃 +{Math.round((beatQuestExMood(b) - 1) * 100)}%</p> : null}
       <div className="go"><ChipButton data-beat-quest-ex-cancel onClick={onCancel}>やめる</ChipButton><button type="button" className={`fire${spark ? ' hot' : ''}`} data-beat-quest-ex-fire onClick={onFire}>{n > 1 ? `${n}体で撃つ` : '撃つ'}</button></div>
