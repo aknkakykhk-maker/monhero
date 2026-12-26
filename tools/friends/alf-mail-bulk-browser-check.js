@@ -10,6 +10,7 @@
 //   ⑥ まとめてお礼: まだ返していない分だけ。先に付いたお礼は書き換えない
 //   ⑦ 縦390・縦320・横844 で字が切れない・はみ出さない・「送る」が押せる / ページのエラーが出ない
 'use strict';
+const { eachPage } = require('../browser/each-page'); // 同時に開く画面は3つまで・混んでいれば減らす(ほかの検査を遅くしない)
 const http = require('http'), path = require('path'), fs = require('fs');
 const root = path.resolve(__dirname, '..', '..'), PORT = 9265;
 const { quietBootSeed, updateNoticeSeed, oneTimeNoticeSeed } = require('../boot/quiet-boot-seed');
@@ -241,7 +242,7 @@ const routeDb = (db) => async (r) => {
   };
   const jobs = { ten390: () => ten(390, 844), ten320: () => ten(320, 568), ten844: () => ten(844, 390), reopen, tabs, guard, crowd };
   const only = process.env.ALF_ONLY ? process.env.ALF_ONLY.split(',') : Object.keys(jobs);
-  await Promise.all(only.map(k => jobs[k]().catch(e => check(`${k}: 途中で止まった`, false, e.message.split('\n').slice(0, 4).join(' ')))));
+  await eachPage(only, k => jobs[k]().catch(e => check(`${k}: 途中で止まった`, false, e.message.split('\n').slice(0, 4).join(' '))));
   check('⑦ ページのエラーが出ない', errors.length === 0, errors.slice(0, 3).join(' / '));
   await browser.close(); server.close();
   console.log(failed ? `NG ${failed}件` : 'すべてOK');
