@@ -81,6 +81,8 @@ const songStart = (t) => t.S.update((s) => { const r = t.g('rhythmDungeonPlayBeg
   {
     const play = read('monster-hero/src/parts/30-rhythm-play.jsx');
     ok('印は曲が鳴り始めた所でだけ付ける', (play.match(/onSongStart/g) || []).length === 2 && /void dungeonRef\.current\.onSongStart\(\);\nrhythmSongPlaySignal\(true,song\.songId\);/.test(play));
+    const app = read('monster-hero/src/parts/60-app.jsx'), at = app.indexOf('const dungeonFloorDone='), wait = app.indexOf('await dungeonFloorDone;');
+    ok('階の結果は、ほかの記録や周回のごほうびより先に保存する(1回だけ)', at > 0 && wait > at && at < app.indexOf("if(rhythmPlay.from==='quest'){", at) && !app.slice(app.lastIndexOf('onComplete={async(result,merged)=>{', at), at).includes("autoRepeatStartingRef.current=false") && (app.match(/rhythmDungeonFinishFloor\(result\)/g) || []).length === 1);
     ok('戻った画面と失敗の画面に、決まりを必ず出す', screen.includes('<b>この階で戻れるのは1回だけ</b>') && /last\.closedOut \? '演奏の途中で2回閉じたので/.test(screen));
   }
   console.log(ng ? `NG ${ng} 件` : '全部 OK'); process.exit(ng ? 1 : 0);
