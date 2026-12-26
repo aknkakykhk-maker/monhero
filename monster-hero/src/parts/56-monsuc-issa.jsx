@@ -121,7 +121,7 @@ function MsxIssaMeet({ run, v, ev, ctx, onChoose }) {
   return (<>
     <MsxBand s={s} v={v} ev={ev}/>
     <div className={`v-scene msx-is meet${calm ? ' calm' : ''}`} style={{ flex: '1 1 0' }} data-msx-issa="meet">
-      <img className="bg" src="images/story-bg/monhero_night.jpg" alt=""/><div className="sh" style={{ background: '#0f0d2466' }}/>
+      <img className="bg" src="images/ui/beat-quest-lab/lab-tall.webp" alt=""/><div className="sh" style={{ background: '#1a0f0826' }}/>
       {usedVid.current ? null : <><span className="msx-is-ring" aria-hidden="true"/>
       <span className="msx-is-spark" aria-hidden="true">{[0, 1, 2, 3, 4, 5].map((i) => <i key={i} style={{ '--i': i }}/>)}</span></>}
       {vid === 'alpha' ? <MsxIssaVid kind="alpha" onEnd={vidEnd}/> : <img className={`v-issa${usedVid.current ? '' : ' msx-is-in'}`} src={MSX_ISSA_ART} alt="イッサ博士" data-msx-issa-still/>}
@@ -165,7 +165,7 @@ function MsxIssaResult({ run, res, v, ev, ctx, onNext }) {
   return (<>
     <MsxBand s={s} v={v} ev={ev}/>
     <div className={`v-scene msx-is res st${st} ${tone}${calm ? ' calm' : ''}`} style={{ flex: '1 1 0' }} data-msx-issa={done ? tone : 'drum'}>
-      <img className="bg" src="images/story-bg/monhero_night.jpg" alt=""/><div className="sh" style={{ background: '#0f0d2466' }}/>
+      <img className="bg" src="images/ui/beat-quest-lab/lab-tall.webp" alt=""/><div className="sh" style={{ background: '#1a0f0826' }}/>
       {done && win ? <><span className="v-burst msx-is-rays" aria-hidden="true"/><span className="msx-is-conf" aria-hidden="true">{[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11].map((i) => <i key={i} style={{ '--i': i }}/>)}</span></> : null}
       {st < 2 ? <span className="msx-is-dim" aria-hidden="true"/> : null}
       <img className={`v-issa${done && !win && !none ? ' sad' : ''}${st === 0 ? ' back' : ''}`} src={MSX_ISSA_ART} alt="イッサ博士"/>
