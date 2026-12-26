@@ -228,20 +228,20 @@ def master(music, se, dest):
     loudness(a)
 
 
-@lru_cache(maxsize=1)
-def _opening(out, game):
+@lru_cache(maxsize=4)
+def made_sound(out, game, name):
+    """出だし・比べ・最後の字の音"""
+    import extra
     import intro_sound
 
     def get(src, first, count):
         p = out / src
         return effects(p, read(p.with_suffix('.sound.json')), game, first * FRAME, count * FRAME)
+    if name != 'intro':
+        return extra.sound(name, get)
     a, marks = intro_sound.build(get)
     print('出だしの太鼓(拍, 秒)', [(k, round(t, 4)) for k, t in marks])
     return a
-
-
-def opening_se(args, game):
-    return _opening(args.out, game)
 
 
 def render(args, movie=None):
@@ -267,6 +267,10 @@ def render(args, movie=None):
         take = None
         if c.get('mute'):
             file = None
+        elif c.get('after'):
+            # 前の演奏の曲を、そのまま続ける
+            t, at = play(args.out / c['after'])
+            file, offset = game / t['url'].split('?')[0].lstrip('/'), at + c['song_at'] * FRAME
         elif c.get('bg') is not None:
             file, offset = game / BGM, c['bg'] * FRAME
         else:
@@ -281,7 +285,7 @@ def render(args, movie=None):
             cues.append([dest, n, file, offset])
         if c['src'].startswith('o/'):
             if track is None:
-                se[dest:dest+n] = opening_se(args, game)[start:start+n]
+                se[dest:dest+n] = made_sound(args.out, game, src.name)[start:start+n]
         elif c['src'] != 'poster' and (take or track is None):
             log = read(src.with_suffix('.sound.json'))
             if take and track is None:

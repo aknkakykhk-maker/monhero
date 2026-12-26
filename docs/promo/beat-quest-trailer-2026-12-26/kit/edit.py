@@ -25,7 +25,7 @@ def first():
         shots[0]['in']+=12
         shots[0]['n']-=12
         return score(alt()+shots,1184)
-    return score([cut('g/gattai-d01',842,168,'もちのり雷特急',4)]+shots,1184)
+    return score([cut('g/gattai-d01',842,168,'もちのり雷特急',4,calm=35)]+shots,1184)
 def lead():
     # 出だし。題が出る拍から曲が入り、そのまま「もちのり雷特急」へ続く
     import intro
@@ -46,8 +46,8 @@ def play(i,start,end):
     title=['叩いて、攻めろ！','雷を落とせ！','叩いて、守れ！','熱視線！','超ガッチョ！'][i-1]
     return cut('t/play'+str(i),start,end-start,title,[1,3,4,2,0][i-1],who=[0,1,2,2,0][i-1],song=song)
 def drum():
-    return [cut('p/boss-in',10,123,'ボス、登場！',2),
-            cut('p/boss-tech',10,148,'百雷・乱れ打ち',2)]
+    return [cut('p/boss-in',0,93,'ボス、登場！',2,zoom=[1,1.05],pos=[.5,.5]),
+            cut('p/boss-tech',10,148,'百雷・乱れ打ち',2,calm=35)]
 def three():
     return [cut('g/gattai-t01',32,148,'３体で、放て！',4),
             cut('g/gattai-t01',779,468,'中庭トリオ全速力',1)]
@@ -57,12 +57,16 @@ def bridge():
 def opening():
     return first()+score([cut('u/map',24,298,'音を、取り戻せ。',0)],1184+992)
 def songs():
-    return [play(1,16,522),play(2,27,526),play(3,25,443),play(4,20,495),play(5,20,552)]
+    # 1曲目(攻撃)と3曲目(防御)の後ろに、叩きそこねた時との比べを入れる。曲はそのまま続く
+    import extra
+    comp=lambda name,i,at:cut('o/'+name,0,extra.SIZES[name],after=f't/play{i}',song_at=at)
+    return [play(1,16,522),comp('cmp1',1,522),play(2,27,526),play(3,25,443),comp('cmp3',3,443),
+            play(4,20,495),play(5,20,552)]
 
 def battle():
     # In the feature keep the conversation and the entire move in the same take.
     return score(drum()+[cut('p/boss-tech2',2,148,'スカーレットノヴァ',3),
-                         cut('g/gattai-t01',32,1219,'中庭トリオ全速力',1)],6036)
+                         cut('g/gattai-t01',32,1219,'中庭トリオ全速力',1,calm=40)],6066)
 
 def choose():
     return score([cut('u/select',0,195,'技を選んで、',1,who=0,zoom=[1,1.012])],2474)
@@ -74,15 +78,14 @@ def finish():
         cut('p/arm3',2,123,'スエゾー × 扇',4,who=2),
         cut('u/gear',0,320,'相棒に、どの装備？',0,zoom=[1,1.014],pos=[.5,.51]),
         cut('u/forge',9,197,'武器を鍛えろ！',8,who=0,zoom=[1,1.018]),
-        cut('poster',0,432)],7674)
+        cut('o/last',0,87),
+        cut('poster',0,345)],7674)
 
 def feature():
-    return opening()+choose()+songs()+battle()+finish()
+    return lead()+opening()+choose()+songs()+battle()+finish()
 
 if __name__=='__main__':
-    write('opening',first()[:-1],900)
-    write('bridge',bridge(),1200)
-    write('alternate',alt(),180)
+    write('sample',sample())
     cuts=feature()
     write('trailer',cuts)
     f=0

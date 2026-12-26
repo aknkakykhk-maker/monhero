@@ -122,10 +122,26 @@ def overlay(a,img,x,y,amount=1):
     dst=a[y0:y1,x0:x1]
     m=front[:,:,3:4].astype(np.float32)*(amount/255.)
     dst[:]=(1-m)*dst+m*front[:,:,:3]
+def calm_gain(c):
+    """続けて光る技の場面で、1秒3回を超える明滅にならないように、画面の場所ごとに、突き出た明るさだけを抑える倍率"""
+    folder=Path(os.environ['OUT'])/c['src']
+    lum=[]
+    for i in range(c['n']):
+        a=cv2.imread(str(folder/('f%05d.jpg'%(c['in']+i))),cv2.IMREAD_REDUCED_COLOR_8)
+        a=(cv2.cvtColor(a,cv2.COLOR_BGR2GRAY)/255.)**2.2
+        lum.append(cv2.resize(a.astype(np.float32),(7,12),interpolation=cv2.INTER_AREA))
+    y=np.array([cv2.GaussianBlur(v,(0,0),.8) for v in lum])
+    k=19
+    pad=np.pad(y,((k,k),(0,0),(0,0)),mode='edge')
+    base=np.array([np.percentile(pad[i:i+2*k+1],c['calm'],axis=0) for i in range(len(y))])
+    base=np.pad(base,((6,6),(0,0),(0,0)),mode='edge')
+    base=np.array([base[i:i+13].mean(0) for i in range(len(y))])
+    return np.clip((base*1.1+.015)/np.maximum(y,1e-4),.22,1)**(1/2.2)
 class Layout:
     def __init__(self,c,v):
         self.c=c
         self.v=v=='v'
+        self.gain=calm_gain(c) if c.get('calm') else None
         self.play=c['src'].startswith('t/')
         self.end=c['src']=='poster'
         self.story=c["src"].startswith("s/")
@@ -144,6 +160,9 @@ class Layout:
         c=self.c
         n=c['n']
         t=i/max(1,n-1)
+        if self.gain is not None and self.gain[i].min()<.995:
+            g=cv2.resize(self.gain[i].astype(np.float32),(a.shape[1],a.shape[0]),interpolation=cv2.INTER_CUBIC)
+            a=(a*np.clip(g,.2,1)[...,None]).astype(np.uint8)
         # The final line of dialogue holds for a beat. Push in until the cut to the burst.
         frame=c["in"]+i
         if c["src"]=="g/gattai-t01" and 666<=frame<775:

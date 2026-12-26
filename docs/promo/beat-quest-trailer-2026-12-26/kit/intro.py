@@ -596,7 +596,7 @@ def words(dst, s, t, u, y, width):
         k = min(1, (t + 1) / 7)
         over(dst, zoomed(a, 1 + .10 * (1 - k)**2), CX, y, k)
     if u >= 0:
-        over(dst, zoomed(b, 1 + .16 * np.exp(-u / 2.4)) if u < 14 else b, CX, y)
+        over(dst, zoomed(b, 1 + .09 * np.exp(-u / 2.4)) if u < 14 else b, CX, y)
 
 
 def scene_game(f):
@@ -687,7 +687,7 @@ def scene_soon(f):
     tr = trio()
     pop = 1 + .05 * np.exp(-max(0, t) / 6)
     z = pop * (1 + .05 * u)
-    y = 1425
+    y = 1474
     if hush:
         over(dst, zoomed(shape_of(tr, (255, 190, 220)), z), CX, y)
         over(dst, zoomed(tr, z), CX, y, 1 - .55 * hush + (.55 * np.exp(-b / 9) if b >= 0 else 0))
@@ -699,8 +699,8 @@ def scene_soon(f):
     if t >= 0:
         ring(dst, t, CX, 715, 1200, 24, k=.6)
     s = f - SOON
-    sparks(dst, s, CX, 985, 32, 100)
-    slam(s, sheen(fit('近日公開', 760, tone='silver', track=.05), s - 18), CX, 985, dst, big=2.2)
+    sparks(dst, s, CX, 966, 32, 100)
+    slam(s, sheen(fit('近日公開', 760, tone='silver', track=.05), s - 18), CX, 966, dst, big=2.2)
     embers(dst, f, .6 * (1 - hush))
     if 0 <= t < 9:
         add(dst, np.float32([235, 235, 255]) * np.ones((1, 1, 3), np.float32), .5 * np.exp(-t / 2.6))

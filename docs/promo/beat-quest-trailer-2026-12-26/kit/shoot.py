@@ -41,6 +41,9 @@ near(1,'2 0 枝垂ざくら','monster_hero:8',TECHS='0:枝垂ざくら')
 near(2,'3 1 落雷共鳴','emerald_rush:3',TECHS='1:落雷共鳴')
 near(3,'7 0 超ガッチョ','zenbu_hissatsuwaza:8',TECHS='0:超ガッチョ',XS='88,100,100')
 near(4,'6 2 防御','glass_crown:10',FOETECH='怪盗・髑髏おどし')
+# 成績の違いを見せる比べ。play1・play3 と同じ曲・譜面を、3つに1つだけ叩いた時の技の場面(実際の演奏の結果)
+add('c','slip1','play.js slip1 2 0 枝垂ざくら',VIEW='768x432',EXP=5000,TECHS='0:枝垂ざくら',TAKE='monster_hero:8:7',LATE=1,SLIP=3,SEC=4)
+add('c','slip3','play.js slip3 6 2 防御',VIEW='768x432',EXP=5000,FOETECH='怪盗・髑髏おどし',TAKE='glass_crown:10:7',LATE=1,SLIP=3,SEC=4)
 def shoot(key):
     folder,args,opts=shots[key]
     print("撮影",key,flush=True)

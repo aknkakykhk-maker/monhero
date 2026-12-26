@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
-# Run from the original checkout. W must be outside it.
+# リポジトリの根元から実行する。W は作業ツリーの外に置く。縦(1080×1920)の1本を書き出す
 set -euo pipefail
 KIT=$(cd "$(dirname "$0")" && pwd)
 cd "$(git -C "$KIT" rev-parse --show-toplevel)"
-export REV=${REV:-9b1b4782f0bec31f72810baa598429706f3e8e5b}
+export REV=${REV:-00aa3c5e9ad18aed28ef1db094d4419ad699d39d}
 export W=${W:-"$(dirname "$PWD")/beat-work"}
 mkdir -p "$W"
 W=$(cd "$W" && pwd)
@@ -15,14 +15,7 @@ mode=${1:-all}
 shift || :
 case "$mode" in
     all) ;;
-    shot|edit)
-        if [[ ! -s $OUT/revision ]]; then
-            echo 'この W では、先に all で全場面を撮影してください。' >&2
-            exit 1
-        fi
-        if [[ $(cat "$OUT/revision") != "$sha" ]]; then
-            echo '前の版の映像を再利用します。版ごとの撮影履歴は out/takes.tsv を確認してください。' >&2
-        fi ;;
+    shot|edit) [[ -s $OUT/revision ]] || { echo 'この W では、先に all で全場面を撮影してください。' >&2; exit 1; } ;;
     *) echo 'all | shot <場面名>... | edit'; exit 2 ;;
 esac
 if [[ ! -e $SITE/source-revision ]]; then bash "$KIT/prepare.sh"; fi
@@ -35,18 +28,14 @@ if [[ $mode != edit ]]; then
     printf '%s\t%s\t%s\n' "$sha" "$mode" "$*" >> "$OUT/takes.tsv"
     echo "$sha" > "$OUT/revision"
 fi
-python3 "$KIT/edit.py" all
-for name in opening bridge trailer alternate; do
-    base="$OUT/$name"
-    versions=vh
-    case "$name" in opening|bridge) versions=v ;; esac
-    args=("$OUT" "$SITE" "$base.json" "$base.wav")
-    python3 "$KIT/music.py" "${args[@]}"
-    python3 "$KIT/encode.py" "$base.json" "$versions"
-    files=("$base-v.mp4")
-    if [[ $versions = vh ]]; then files+=("$base-h.mp4"); fi
-    python3 "$KIT/check.py" --cuts "$base.json" --out "$W/review" "${files[@]}"
-    if [[ $name = trailer || $name = bridge ]]; then
-        python3 "$KIT/music.py" "${args[@]}" "${files[@]}"
-    fi
-done
+# 出だし・比べ・最後の字を絵にする → 編集表 → 音 → 合成 → 検査
+python3 "$KIT/intro.py" frames
+python3 "$KIT/extra.py" frames cmp1 cmp3 last
+python3 "$KIT/edit.py"
+base="$OUT/trailer"
+python3 "$KIT/music.py" "$OUT" "$SITE" "$base.json" "$base.wav"
+python3 "$KIT/prerender.py" "$base.json" v
+python3 "$KIT/encode.py" "$base.json" v
+python3 "$KIT/check.py" --cuts "$base.json" --out "$W/review" "$base-v.mp4"
+python3 "$KIT/music.py" "$OUT" "$SITE" "$base.json" "$base.wav" "$base-v.mp4"
+python3 "$KIT/flash.py" "$base-v.mp4"
