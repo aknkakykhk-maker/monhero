@@ -120,6 +120,7 @@
 "beyond_the_falling_sky_full":{"EASY":[9,180],"NORMAL":[11,179.089],"HARD":[19,148.891],"EXPERT":[26,124.808],"MASTER":[32,110.485],"HELL":[40,98.821]},
 "beyond_the_falling_sky":{"EASY":[8,180],"NORMAL":[11,179.089],"HARD":[18,152.971],"EXPERT":[25,127.279],"MASTER":[33,108.799],"HELL":[41,97.609]},
 "heroes_horizon":{"EASY":[7,181.423],"NORMAL":[10,187.83],"HARD":[17,157.405],"EXPERT":[26,124.808],"MASTER":[30,114.109],"HELL":[43,95.312]},
-"sayonara_no_mae_ni":{"EASY":[6,195.959],"NORMAL":[8,210],"HARD":[11,195.681],"EXPERT":[21,138.873],"MASTER":[26,122.573],"HELL":[37,102.749]}
+"sayonara_no_mae_ni":{"EASY":[6,195.959],"NORMAL":[8,210],"HARD":[11,195.681],"EXPERT":[21,138.873],"MASTER":[26,122.573],"HELL":[37,102.749]},
+"burning_flower":{"EASY":[7,181.423],"NORMAL":[8,210],"HARD":[16,162.25],"EXPERT":[24,129.904],"MASTER":[32,110.485],"HELL":[46,93.75]}
 }
 }

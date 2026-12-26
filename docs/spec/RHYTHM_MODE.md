@@ -8770,3 +8770,7 @@ songId `the_kiosk_beat`。元の音源(mp3)とジャケットは `tools/art-sour
 ### さよならの前に（sayonara_no_mae_ni・2026-12-26）
 
 5分25秒の曲を2分27秒に切ってつなぎ、頭に無音を1.3秒足した版。98.00 BPM、最初の拍は2196ms。自動のままではMASTERが236ノーツと薄いので、曲調を `pop` にし、`chartIntensity:'extreme'` と `masterDensity:1.3` を使う。`sustainScale` のEXPERT 0.93は、MASTERの帯の割合がEXPERTを下回らないため。3案から社長がMASTER Lv.26・387ノーツを選んだ。HELLはvariant 2、SINGULARITYは「切ない」と「夜の街」。作業の記録は `docs/progress/beat/sayonara-no-mae-ni-2026-12-26/`。
+
+### Burning Flower（burning_flower・2026-12-26）
+
+1番の掛け声まで残すB版。演奏開始の余白を2.1秒加え、132 BPM、最初の拍は2515ms。自動生成ではMASTERが200ノーツで、全難易度の密度が既存曲の下位5%を下回った。challengeFactor 1.20でMASTERが273ノーツになったが、最密4秒がEXPERTの25打を下回ったため、masterDensity 1.16で25打に合わせた。3案から選ばれたMASTER Lv.32・324ノーツを採用。HELLは空中と地上を行き来するvariant 1、SINGULARITYは「夜の街」と「激しい」を組み合わせる。
