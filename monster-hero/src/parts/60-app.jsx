@@ -291,6 +291,7 @@ function MonsterHeroGame() {
   const [tutorialStep, setTutorialStep] = useState(null);
   // 'intro'=最初のあいさつ / 'tour'=村の案内 / 'battleGuide'=バトル練習の初回案内
   const [tutorialKind, setTutorialKind] = useState('tour');
+  const tutorialPressHold = useFreshPressHold(`${tutorialKind}:${tutorialStep}`); // 誘いのページのボタンは、出てすぐの続けた押しを受けない(41-screen-ui.jsx)
   // 助手のデバッグ表示。'lines'=全セリフ / 'expressions'=全表情 / 'conditions'=条件つき / 'spam'=連打
   const [assistantDebug, setAssistantDebug] = useState(null);
   // 助手えらび(はじめての人)。選んだ助手と、くわしい紹介を開いている助手(2026-11-11 案9。顔と一言を1行ずつ並べ、紹介はタップで開く)
@@ -6345,6 +6346,10 @@ function MonsterHeroGame() {
   // はじめて遊ぶ人は、HOME に着くたびにお話を1本だけ(STORY_ONE_AT_A_TIME_KEY)。この HOME でもう流したかを覚え、HOME を離れたら戻す
   const [storyOneAtATime, setStoryOneAtATime] = useState(false);
   const storyShownThisHomeRef = useRef(false);
+  // 「つづきのれんしゅう」の誘いを出すかの判定中か。判定が終わるまでお話を待たせる(読み込みが遅いと、誘いとお話が重なっていた・2026-12-26)
+  const battleMoreCheckingRef = useRef(false);
+  const [battleMoreTick, setBattleMoreTick] = useState(0); // 判定が終わるたびに進めて、待たせたお話をもう一度見に行く
+  const battleMoreUndecided = () => battleMoreCheckingRef.current || (realBattlePlayedRef.current && runStage === null); // 裏で周回しているあいだ(runStage が残る)は、判定が動かないので待たせない
   // 最初の本番のバトルを終えたか。既定は真(前から遊んでいる人・読み込み前は何も変えない)。はじめての人で印がまだ無いときだけ偽にする
   const [firstBattleDone, setFirstBattleDone] = useState(true);
   const realBattleSeenRef = useRef(false);
@@ -6550,6 +6555,8 @@ function MonsterHeroGame() {
     if (!(bootPhase === 'GAME' && gameState === 'HOME' && onboarded && !onboardingPreview
       && tutorialStep == null && kikiIntroStep == null && momosukeIntroStep == null && !eventReplay
       && battleGuideChecked && battleTutorialStep == null && !loginBonusPopup)) return;
+    // ★本番のバトルのあとは、「つづきのれんしゅう」の誘いの判定が終わるまで待つ。誘いが出たら、閉じてから(または練習のあとで)流す
+    if (battleMoreUndecided()) return;
     // ★はじめて遊ぶ人は、続けて流すのを1本まで(2026-10-27 社長)。並んだお話は消さずに待たせ、HOME を離れて戻ったときに流す
     if (storyOneAtATime && storyShownThisHomeRef.current) return;
     // 案3: はじめての人は、最初の本番のバトルを終えるまで自動では流さない(HOME の札・回想からは見られる)。案6: ワンポイントアドバイスの窓が出ているあいだも待つ
@@ -6569,7 +6576,7 @@ function MonsterHeroGame() {
       rhythmEventStoryStartedRef.current = [...rhythmEventStoryStartedRef.current, storyId];
     }
     setEventReplay({ id: storyId, step: 0, live: true });
-  }, [rhythmEventStoryPending, bootPhase, gameState, onboarded, onboardingPreview, tutorialStep, kikiIntroStep, momosukeIntroStep, eventReplay, battleGuideChecked, battleTutorialStep, loginBonusPopup, storyOneAtATime, firstBattleDone, dailyMasuAdvice]);
+  }, [rhythmEventStoryPending, bootPhase, gameState, onboarded, onboardingPreview, tutorialStep, kikiIntroStep, momosukeIntroStep, eventReplay, battleGuideChecked, battleTutorialStep, loginBonusPopup, storyOneAtATime, firstBattleDone, dailyMasuAdvice, battleMoreTick]);
   // 行動カードの絵は、ゲームに入ったら(バトルが始まる前に)1回だけ読み込んでおく。出すときだけ(公開の印かデバッグの切り替え)
   useEffect(() => { if (bootPhase === 'GAME' && battleCardArtOn()) preloadBattleCardArt(); }, [bootPhase, battleCardArtDebug]);
   // 難易度 HELL のお話を、公開した日に全員へ1回だけ流す(RHYTHM_HELL_STORY_TRIGGER が 'release'・2026-10-12 社長の決定)。
@@ -6866,13 +6873,13 @@ function MonsterHeroGame() {
   // タクティクスバトルの導入も同じ置き方で、HOMEで1度だけ流す。
   // ★ほかの会話が出ているあいだは待つ(重ねて出すと、どちらも読めない)
   useEffect(() => {
-    if (!tacticsIntroPending) return;
+    if (!tacticsIntroPending || battleMoreUndecided()) return;
     if (!(bootPhase === 'GAME' && gameState === 'HOME' && onboarded && !onboardingPreview
       && tutorialStep == null && kikiIntroStep == null && momosukeIntroStep == null
       && !rhythmEventStoryPending && !eventReplay && !loginBonusPopup)) return;
     setTacticsIntroPending(false);
     setEventReplay({ id: 'tactics_intro', step: 0, live: true });
-  }, [tacticsIntroPending, bootPhase, gameState, onboarded, onboardingPreview, tutorialStep, kikiIntroStep, momosukeIntroStep, rhythmEventStoryPending, eventReplay, loginBonusPopup]);
+  }, [tacticsIntroPending, bootPhase, gameState, onboarded, onboardingPreview, tutorialStep, kikiIntroStep, momosukeIntroStep, rhythmEventStoryPending, eventReplay, loginBonusPopup, battleMoreTick]);
   // ★開催の時刻になった瞬間に遊んでいた人にも届ける。
   //   「開催中か」を見ていたのは起動したときの1回だけだったので、15:00より前から
   //   ゲームを開いたままだった人には、会話も助手の告知も出なかった
@@ -14028,8 +14035,9 @@ function MonsterHeroGame() {
     if (runStage === 'BATTLE' && !debugBattleRef.current && battleTutorialStep == null) realBattlePlayedRef.current = true;
   }, [runStage, battleTutorialStep]);
   useEffect(() => {
-    if (bootPhase !== 'GAME' || gameState !== 'HOME' || runStage !== null || !realBattlePlayedRef.current || tutorialStep != null || battleTutorialStep != null || xmasNovelOpen) return;
+    if (bootPhase !== 'GAME' || gameState !== 'HOME' || runStage !== null || !realBattlePlayedRef.current || tutorialStep != null || battleTutorialStep != null || xmasNovelOpen || eventReplay) return;
     realBattlePlayedRef.current = false;
+    battleMoreCheckingRef.current = true;
     let cancelled = false;
     (async () => {
       try {
@@ -14042,10 +14050,10 @@ function MonsterHeroGame() {
         if (cancelled || seen === true || !f.done || m.offered) return;
         await storeSet(BATTLE_TUTORIAL_MORE_KEY, { ...m, offered: true }, false);
         if (!cancelled) { setTutorialKind('battleMore'); setTutorialStep(0); }
-      } catch {}
+      } catch {} finally { battleMoreCheckingRef.current = false; setBattleMoreTick(v => v + 1); }
     })();
     return () => { cancelled = true; };
-  }, [bootPhase, gameState, runStage, tutorialStep, battleTutorialStep, xmasNovelOpen]);
+  }, [bootPhase, gameState, runStage, tutorialStep, battleTutorialStep, xmasNovelOpen, eventReplay]);
   // ===== 入口3画面の一言(2026-11-11 社長 2=A) =====
   // バトルの仕組み・モード・難易度をえらぶ画面を、ふだん(れんしゅう以外で)初めて開いたとき、一度だけ下に出す。
   // れんしゅうを全部見た人(seen)には出さない。出したら mh_battle_tutorial_first_v1.hints に書く(同じ画面で二度出さない)
@@ -28295,14 +28303,14 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
             )}
             {page.offer==='battleGuide'&&(
               <div className="w-full grid grid-cols-1 gap-2 mt-3">
-                <PlateButton wide onClick={()=>{ finishTutorial(false); startBattleTutorial('HOME','first'); }}>チュートリアルを見る</PlateButton>
-                <PlateButton thin wide onClick={()=>setTutorialStep(v=>v+1)}>今は見ない</PlateButton>
+                <PlateButton wide onClick={tutorialPressHold(()=>{ finishTutorial(false); startBattleTutorial('HOME','first'); })}>チュートリアルを見る</PlateButton>
+                <PlateButton thin wide data-battle-guide-later onClick={tutorialPressHold(()=>setTutorialStep(v=>v+1))}>今は見ない</PlateButton>
               </div>
             )}
             {page.offer==='battleMore'&&(
               <div className="w-full grid grid-cols-1 gap-2 mt-3" data-battle-more-offer>
-                <PlateButton wide data-battle-more-start onClick={()=>{ finishTutorial(false); startBattleTutorial('HOME','more'); }}>つづきのれんしゅうをやる</PlateButton>
-                <button data-battle-more-later onClick={()=>{ void (async()=>{ try{ const cur=normalizeBattleTutorialMore(await storeGet(BATTLE_TUTORIAL_MORE_KEY,null,false)); await storeSet(BATTLE_TUTORIAL_MORE_KEY,{...cur,offered:true,declined:true},false); }catch{} })(); setTutorialStep(v=>v+1); }} className="min-h-[48px] rounded-2xl bg-slate-800 text-slate-200 font-black text-sm active:scale-[.98]">今は見ない</button>
+                <PlateButton wide data-battle-more-start onClick={tutorialPressHold(()=>{ finishTutorial(false); startBattleTutorial('HOME','more'); })}>つづきのれんしゅうをやる</PlateButton>
+                <button data-battle-more-later onClick={tutorialPressHold(()=>{ void (async()=>{ try{ const cur=normalizeBattleTutorialMore(await storeGet(BATTLE_TUTORIAL_MORE_KEY,null,false)); await storeSet(BATTLE_TUTORIAL_MORE_KEY,{...cur,offered:true,declined:true},false); }catch{} })(); setTutorialStep(v=>v+1); })} className="min-h-[48px] rounded-2xl bg-slate-800 text-slate-200 font-black text-sm active:scale-[.98]">今は見ない</button>
               </div>
             )}
             {page.declined&&(
