@@ -353,9 +353,9 @@
   }
  },
  "level": 7,
- "noteCount": 839,
+ "noteCount": 826,
  "typeCounts": {
-  "TAP": 756,
+  "TAP": 743,
   "HOLD": 45,
   "SLIDE": 23,
   "FLICK": 15
@@ -5346,16 +5346,6 @@
   },
   {
    "type": "TAP",
-   "grid": 25,
-   "lane": 1,
-   "subLane": 3,
-   "subLaneWidth": 3,
-   "sourceStrength": 0.36,
-   "sourcePeakOffsetMs": -18.75,
-   "sourceCharacter": "BODY"
-  },
-  {
-   "type": "TAP",
    "grid": 28,
    "lane": 2,
    "subLane": 4,
@@ -7304,16 +7294,6 @@
   },
   {
    "type": "TAP",
-   "grid": 394,
-   "lane": 0,
-   "subLane": 0,
-   "subLaneWidth": 4,
-   "sourceStrength": 0.32,
-   "sourcePeakOffsetMs": -4.5,
-   "sourceCharacter": "PUNCH"
-  },
-  {
-   "type": "TAP",
    "grid": 396,
    "lane": 0,
    "subLane": 0,
@@ -7513,16 +7493,6 @@
    "sourcePeakOffsetMs": -2.5,
    "sourceCharacter": "PUNCH",
    "cross": true
-  },
-  {
-   "type": "TAP",
-   "grid": 440,
-   "lane": 2,
-   "subLane": 5,
-   "subLaneWidth": 4,
-   "sourceStrength": 0.31,
-   "sourcePeakOffsetMs": 11,
-   "sourceCharacter": "PUNCH"
   },
   {
    "type": "TAP",
@@ -9233,16 +9203,6 @@
   },
   {
    "type": "TAP",
-   "grid": 738,
-   "lane": 0,
-   "subLane": 0,
-   "subLaneWidth": 4,
-   "sourceStrength": 0.32,
-   "sourcePeakOffsetMs": -6.5,
-   "sourceCharacter": "PUNCH"
-  },
-  {
-   "type": "TAP",
    "grid": 740,
    "lane": 0,
    "subLane": 0,
@@ -9697,16 +9657,6 @@
    "sourceCharacter": "FULL",
    "chord": true,
    "chordRun": "parallel"
-  },
-  {
-   "type": "TAP",
-   "grid": 818,
-   "lane": 3,
-   "subLane": 7,
-   "subLaneWidth": 3,
-   "sourceStrength": 0.33,
-   "sourcePeakOffsetMs": 5.5,
-   "sourceCharacter": "BODY"
   },
   {
    "type": "TAP",
@@ -11047,16 +10997,6 @@
   },
   {
    "type": "TAP",
-   "grid": 1086,
-   "lane": 2,
-   "subLane": 5,
-   "subLaneWidth": 4,
-   "sourceStrength": 0.3,
-   "sourcePeakOffsetMs": 0.5,
-   "sourceCharacter": "PUNCH"
-  },
-  {
-   "type": "TAP",
    "grid": 1088,
    "lane": 2,
    "subLane": 4,
@@ -11553,16 +11493,6 @@
    "sourceStrength": 0.76,
    "sourcePeakOffsetMs": -4,
    "sourceCharacter": "FULL"
-  },
-  {
-   "type": "TAP",
-   "grid": 1182,
-   "lane": 4,
-   "subLane": 8,
-   "subLaneWidth": 4,
-   "sourceStrength": 0.33,
-   "sourcePeakOffsetMs": 8.5,
-   "sourceCharacter": "PUNCH"
   },
   {
    "type": "TAP",
@@ -12145,16 +12075,6 @@
   },
   {
    "type": "TAP",
-   "grid": 1306,
-   "lane": 0,
-   "subLane": 1,
-   "subLaneWidth": 4,
-   "sourceStrength": 0.32,
-   "sourcePeakOffsetMs": -6.5,
-   "sourceCharacter": "PUNCH"
-  },
-  {
-   "type": "TAP",
    "grid": 1308,
    "lane": 0,
    "subLane": 0,
@@ -12325,16 +12245,6 @@
   },
   {
    "type": "TAP",
-   "grid": 1336,
-   "lane": 2,
-   "subLane": 5,
-   "subLaneWidth": 4,
-   "sourceStrength": 0.35,
-   "sourcePeakOffsetMs": -3,
-   "sourceCharacter": "PUNCH"
-  },
-  {
-   "type": "TAP",
    "grid": 1338,
    "lane": 2,
    "subLane": 5,
@@ -12482,16 +12392,6 @@
    "sourceStrength": 0.58,
    "sourcePeakOffsetMs": -3,
    "sourceCharacter": "FULL"
-  },
-  {
-   "type": "TAP",
-   "grid": 1370,
-   "lane": 0,
-   "subLane": 1,
-   "subLaneWidth": 4,
-   "sourceStrength": 0.35,
-   "sourcePeakOffsetMs": -14.5,
-   "sourceCharacter": "PUNCH"
   },
   {
    "type": "TAP",
@@ -13626,16 +13526,6 @@
   },
   {
    "type": "TAP",
-   "grid": 1598,
-   "lane": 2,
-   "subLane": 5,
-   "subLaneWidth": 3,
-   "sourceStrength": 0.35,
-   "sourcePeakOffsetMs": 10.5,
-   "sourceCharacter": "BODY"
-  },
-  {
-   "type": "TAP",
    "grid": 1600,
    "lane": 3,
    "subLane": 6,
@@ -14124,16 +14014,6 @@
    "sourcePeakOffsetMs": 1.5,
    "sourceCharacter": "FULL",
    "durationGrids": 7
-  },
-  {
-   "type": "TAP",
-   "grid": 1698,
-   "lane": 1,
-   "subLane": 3,
-   "subLaneWidth": 4,
-   "sourceStrength": 0.34,
-   "sourcePeakOffsetMs": -12.5,
-   "sourceCharacter": "PUNCH"
   },
   {
    "type": "TAP",
@@ -15188,16 +15068,6 @@
    "sourceStrength": 1,
    "sourcePeakOffsetMs": -6,
    "sourceCharacter": "FULL"
-  },
-  {
-   "type": "TAP",
-   "grid": 1966,
-   "lane": 0,
-   "subLane": 1,
-   "subLaneWidth": 4,
-   "sourceStrength": 0.32,
-   "sourcePeakOffsetMs": -1.5,
-   "sourceCharacter": "PUNCH"
   },
   {
    "type": "TAP",

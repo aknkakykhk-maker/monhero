@@ -48,7 +48,7 @@ const CHANGELOG = [
       '「きみ待ち♡ループ」のレベルは EASY Lv.6 ／ NORMAL Lv.7 ／ HARD Lv.13 ／ EXPERT Lv.20 ／ MASTER Lv.28 ／ HELL Lv.41 です。',
       '「きみ待ち♡ループ」のノーツ数は 204 ／ 231 ／ 349 ／ 477 ／ 500 ／ 534 です。',
       '【原曲】Erfolg のレベルは EASY Lv.9 ／ NORMAL Lv.12 ／ HARD Lv.18 ／ EXPERT Lv.31 ／ MASTER Lv.41 ／ HELL Lv.63 です。',
-      '【原曲】Erfolg のノーツ数は 381 ／ 459 ／ 617 ／ 839 ／ 878 ／ 938 です。',
+      '【原曲】Erfolg のノーツ数は 381 ／ 459 ／ 617 ／ 826 ／ 878 ／ 938 です。',
       '「もう一つの世界へ」のレベルは EASY Lv.8 ／ NORMAL Lv.10 ／ HARD Lv.14 ／ EXPERT Lv.21 ／ MASTER Lv.24 ／ HELL Lv.46 です。',
       '「もう一つの世界へ」のノーツ数は 349 ／ 440 ／ 609 ／ 652 ／ 753 ／ 972 です。',
       '今までの自己ベストとランキングの記録は、そのまま残ります。',
@@ -14283,7 +14283,7 @@ const CHANGELOG = [
   },
   {
     // 2026-10-03 ユーザー指示「2曲追加」。歯ごたえ(激しさの中間 strong)はユーザーが決めた
-    date: "2026-10-03 16:03", type:'update', title:'新曲「Stay With Me ～Locked Fate～ short ver.」を追加しました', group:'rhythm', idTitle:'モンヒロビート：新曲「Stay With Me ～Locked Fate～ short ver.」を追加しました', status:'new',
+    date: "2026-10-03 16:03", seenAliases:['update-1l8dbek'], type:'update', title:'新曲「Stay With Me ～Locked Fate～ short ver.」を追加しました', group:'rhythm', idTitle:'モンヒロビート：新曲「Stay With Me ～Locked Fate～ short ver.」を追加しました', status:'new',
     image: 'images/song-art/stay-with-me.jpg?v=0a8784f80cf1',
     items:[
       'モンヒロビートに「Stay With Me ～Locked Fate～ short ver.」（2分57秒）を追加しました。曲えらびからすぐ遊べます。',
@@ -17967,7 +17967,7 @@ const CHANGELOG = [
     // リンクは link:{url,label} で出す。https だけ通し、target="_blank" と
     //   rel="noopener noreferrer" が付く(17-release-changelog-login-missions.jsx の
     //   changelogSafeLink)。
-    date: "2026-09-14 20:28", type:'update', title:'新曲「もう一つの世界へ」を追加しました', group:'rhythm', idTitle:'モンヒロビート：新曲「もう一つの世界へ」を追加しました', status:'new',
+    date: "2026-09-14 20:28", seenAliases:['update-1r9ibg1'], type:'update', title:'新曲「もう一つの世界へ」を追加しました', group:'rhythm', idTitle:'モンヒロビート：新曲「もう一つの世界へ」を追加しました', status:'new',
     image: 'images/song-art/mou-hitotsu-no-sekai-e.jpg?v=82a25df70a16',
     link: { url:'https://crimon.pages.dev/', label:'CREATE MONSTERS を開く' },
     items:[
