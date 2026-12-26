@@ -6,6 +6,10 @@
 - 見本(前と後): [`1-sample-tate390.webp`](1-sample-tate390.webp) 縦390 / [`2-sample-tate320.webp`](2-sample-tate320.webp) 縦320 / [`3-sample-yoko844.webp`](3-sample-yoko844.webp) 横844
 - 直す前の窓の写真: [`now-1.webp`](now-1.webp) / [`now-2.webp`](now-2.webp) / [`now-3.webp`](now-3.webp) / [`now-4.webp`](now-4.webp)
 
+- 1本目の前後(並んだボタンのずれ): [`pr1-rows-tate390.webp`](pr1-rows-tate390.webp) / [`pr1-rows-tate320.webp`](pr1-rows-tate320.webp) / [`pr1-rows-yoko844.webp`](pr1-rows-yoko844.webp)
+
+社長 r1226-048「全部そろえる」。並んだボタンのずれは、1本目で「私」の行(ギフトを除く)とクラウドの「どちらのデータで遊びますか」を直した。残りは遠征・ギフト・事件簿(それぞれの担当)。
+
 ## 分かったこと
 
 1. **石の見た目は、共通の確認の窓でも負けていた。** `42-refresh-stone.jsx`(石と金の縁)より `42-refresh-skin.jsx`(平らな緑)の CSS の方が強く、`ModalFrame` を使う窓は、ボタンだけ石で箱は平らだった。`42-refresh-windows.jsx` で直した
@@ -37,7 +41,7 @@
 | `41-cloud-backup-ui.jsx:501` CloudLinkAssistantTip | あとで / 連携する ▶ | 私 |
 | `41-screen-ui.jsx:929` NameEditModal | キャンセル / 保存 | 私 |
 | `45-expedition-ui.jsx:267` ExpeditionScreen | 全部受け取る / 力だめし / 絆を分ける ▶ / 受け取る | エンセイくん6 |
-| `53-screen-gift-box.jsx:36` GiftBoxScreen | 件 全て受け取る / 全て受け取る / ログインボーナス | 私 |
+| `53-screen-gift-box.jsx:36` GiftBoxScreen | 件 全て受け取る / 全て受け取る / ログインボーナス | ウリバくん2(ギフト) |
 | `56-monsuc-fuse.jsx:254` MonsucFuseSheet | キャンセル / 合体しています… / 本当に合体する / 合体する | 私 |
 | `56-quick-guide.jsx:286` QuickGuideOverlay | あとで / スキップ / 次へ ▶ / 分かった！ | 私 |
 | `60-app.jsx:22425` MonsterHeroGame | 閉じる / ギフトを確認 | 私 |
