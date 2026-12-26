@@ -92,7 +92,7 @@ const BeatQuestArmWindow = ({ st, m, at, boxRef, wide, onClose, onDone, onGrow =
   React.useEffect(() => { const el = boxRef && boxRef.current, box = el && el.parentElement; if (!wide && box && box.scrollHeight > box.clientHeight) box.scrollTop += el.getBoundingClientRect().top - box.getBoundingClientRect().top; }, [cand, wide]);
   const holder = (w) => { const k = Object.keys(st.armWield).find((x) => st.armWield[x].includes(w.uid)); if (!k) return ''; if (k === key) return BQA_NAMES[st.armWield[k].indexOf(w.uid)]; const x = st.party.members.find((y) => beatQuestMemberKey(y) === k); return x ? x.name || beatQuestMonName(x.sp) : 'ほかの仲間'; };
   const list = st.arms.items.slice().sort((a, b) => beatQuestArmBest(m.sp, b) - beatQuestArmBest(m.sp, a) || order.indexOf(b.rarity) - order.indexOf(a.rarity) || b.dup - a.dup || b.plus - a.plus);
-  const T = (w) => (w ? beatQuestArmTech(w) : null), a = T(cur), b = T(next), rows = [['威力', 'power', 1], ['ガッツ', 'guts', -1], ['難しさ', 'rank', 0]];
+  const T = (w) => (w ? beatQuestArmTech(w) : null), a = T(cur), b = T(next), rows = [['威力', 'power', 1], ['ガッツ', 'guts', -1], ['技のランク', 'rank', 0]];
   const full = (w) => (w ? `${beatQuestArmItemName(w)}${w.plus ? ` +${w.plus}` : ''}` : 'なし'), from = next ? holder(next) : '', move = !!from;
   const twin = !!next && typeof beatQuestUqClash === 'function' && beatQuestUqClash(st.armWield, st.arms, key, at, next.uid), no = !!next && (twin || !beatQuestArmCanUse(m.sp, next)); // この子は持てない(r1223-422)・専用武器は1体に1本
   const go = async () => { if (busy || no) return; setBusy(true); setBad(false); const ok = await beatQuestArmSet(key, at, cand); setBusy(false); if (ok) { setCand(undefined); if (onDone) onDone(); } else setBad(true); };
@@ -108,8 +108,8 @@ const BeatQuestArmWindow = ({ st, m, at, boxRef, wide, onClose, onDone, onGrow =
         </div>}
         {diff ? <table className="mhqg-compare-table" aria-label="武器による技の変化">
           <colgroup><col /><col /><col /><col /></colgroup>
-          <thead><tr><th scope="col">技</th><th scope="col"><small>今</small><strong>{full(cur)}</strong></th><th scope="col"><small>候補</small><strong>{next ? full(next) : '外す'}</strong></th><th scope="col">差</th></tr></thead>
-          <tbody>{rows.map(([label, k, good]) => { const d = a && b ? Math.round((b[k] - a[k]) * 10) / 10 : 0; return <tr key={k}><th scope="row">{label}</th><td>{a ? a[k] : '—'}</td><td>{b ? b[k] : '—'}</td><td className={!d || !good ? 'same' : d * good > 0 ? 'gain' : 'loss'}>{d ? `${d > 0 ? '+' : '−'}${Math.abs(d)}` : '—'}</td></tr>; })}</tbody>
+          <thead><tr><th scope="col">項目</th><th scope="col"><small>今</small><strong>{full(cur)}</strong></th><th scope="col"><small>候補</small><strong>{next ? full(next) : '外す'}</strong></th><th scope="col">差</th></tr></thead>
+          <tbody><BeatQuestForceDiff rows={beatQuestForceDiffRows(st, key, no ? null : { ...beatQuestEquipOf(st, true), armWield: beatQuestArmEquip(st.armWield, st.arms, key, at, cand) })} />{rows.map(([label, k, good]) => { const d = a && b ? Math.round((b[k] - a[k]) * 10) / 10 : 0; return <tr key={k}><th scope="row">{label}</th><td>{a ? a[k] : '—'}</td><td>{b ? b[k] : '—'}</td><td className={!d || !good ? 'same' : d * good > 0 ? 'gain' : 'loss'}>{d ? `${d > 0 ? '+' : '−'}${Math.abs(d)}` : '—'}</td></tr>; })}</tbody>
         </table> : null}
         {(diff ? [['今', a, cur], ['候補', b, next]] : [['', a, cur]]).map(([label, t, x]) => { const u = typeof beatQuestUqOf === 'function' && beatQuestUqOf(x); return <p key={label || 'one'} className="bqa-role">{label ? `${label}: ` : ''}<b>{t ? t.say : '自分の技で戦う'}</b>{u ? <><br />{u.say}</> : null}</p>; })}
         {diff && move ? <p className="mhqg-compare-guide" data-beat-quest-arm-move>今は「{from}」が持っています。ここへ移します。</p> : null}

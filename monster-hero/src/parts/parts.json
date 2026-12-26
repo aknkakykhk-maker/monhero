@@ -516,6 +516,10 @@
       "role": "ビートクエストの総合力(r1223-895)。1体の数字 beatQuestForceOf・推奨 beatQuestForceNeed・譜面の段の決め手 beatQuestDanStory(39-beat-quest-song-chart.jsx の beatQuestTechDan が使う)。武器の足し分の表 BEAT_QUEST_FORCE。保存しない"
     },
     {
+      "file": "39-beat-quest-force-ui.jsx",
+      "role": "ビートクエストの総合力の見せ方(r1223-922・923): 装備の画面の「総合力」「チーム総合力」 BeatQuestForceCells・見比べ表の行 beatQuestForceDiffRows・変わった時の知らせ BeatQuestForceBand・戦いの後 BeatQuestForceRise。計算は 39-beat-quest-force.jsx。保存しない"
+    },
+    {
       "file": "39-beat-quest-foe-set.jsx",
       "role": "ビートクエストの敵の技の幅(r1223-896・901・907)。第1章のボスのふだんの技と決め技の表 BEAT_QUEST_STORY_FOE_SET・手下と修行の主の選び方 beatQuestFoeSet・番ごとの選び方 beatQuestFoeSetPick。39-beat-quest-turn.jsx の beatQuestTurnStart に章を渡した時だけ使う"
     },

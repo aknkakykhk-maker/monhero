@@ -26,7 +26,7 @@ const beatQuestFarmState = (raw, readOk = true, broken = false) => {
   const farmWhy = farmOk ? '' : broken || (readOk === true && !(beatQuestArmBox(raw) && raw.v > 1)) ? 'broken' : 'read';
   return { farmOk, farmWhy, farm: { shard: beatQuestMatNum(r.shard), owed: Array.isArray(r.owed) ? r.owed : [], ...beatQuestLapState(r), raw: r } };
 };
-// 周回で足した項目(素材・チケット・連勝など)は、中身がある時か、前から書いてあった時だけ書く
+// 周回で足した項目(素材・チケット・今日の勝利など)は、中身がある時か、前から書いてあった時だけ書く
 const beatQuestFarmForSave = (farm) => {
   const lap = beatQuestLapState(farm), none = beatQuestLapState(null), same = (k) => JSON.stringify(lap[k]) === JSON.stringify(none[k]);
   return { ...farm.raw, v: 1, shard: beatQuestMatNum(farm.shard), owed: farm.owed, ...Object.fromEntries(BEAT_QUEST_LAP_KEYS.filter((k) => !same(k) || (farm.raw && k in farm.raw)).map((k) => [k, lap[k]])) };

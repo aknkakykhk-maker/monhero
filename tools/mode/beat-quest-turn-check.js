@@ -241,7 +241,7 @@ ok('計算の部品は保存に触れない', !/storeSet|storeGet|localStorage/.
   ok('表より大きいランク(6・99)や壊れたランクが来ても、いちばん上・いちばん下の段になる', danAt(6, 1, 99) === 5 && danAt(99, 1, 99) === 5 && danAt(0, 1, 99) === 1 && danAt('x', 1, 99) === 1);
   ok('総合力の差: 上なら最大1段やさしく・下なら最大半段むずかしく・0.5段きざみ・差が大きいほど同じ向き・読めない数は0', (() => { const v = Array.from({ length: 300 }, (_, i) => Q.beatQuestDanShift((i + 1) / 100)); return v[0] === 0.5 && v[299] === -1 && v[99] === 0 && v.every((x, i) => Number.isInteger(x * 2) && (!i || x <= v[i - 1])) && [NaN, undefined, 0, -1].every((x) => Q.beatQuestDanShift(x) === 0); })());
   ok('第1章の頭打ち: 味方は HELL 並みまで・敵は MASTER 並みまで・ボスの決め技だけ第7話から HELL 並み。強さの差でも越えない', R5.every((r) => [0.3, 1, 3].every((q) => danAt(r, q, 1) <= 3 && danAt(r, q, 1, true, 10) <= 2 && danAt(r, q, 1, true, 6, true) <= 2 && danAt(r, q, 1, true, 7, true) <= 3)) && danAt(3, 1, 1, true, 7, true) === 3 && danAt(3, 1, 1) === 3);
-  { const src = read('monster-hero/src/parts/39-beat-quest-battle.jsx'); ok('戦いの画面が、段の決め手(章と Lv の差)を譜面へ渡している', /beatQuestTechSong\(tech, boss, b\.tier, foe, diffId, [^\n]*beatQuestDanStory\(b\), beatQuestSongTake\(b\)\)/.test(src)); }
+  { const src = read('monster-hero/src/parts/39-beat-quest-battle.jsx'); ok('戦いの画面が、段の決め手(章と Lv の差)を譜面へ渡している', /beatQuestTechSong\(tech, boss, b\.tier, foe, diffId, [^\n]*beatQuestDanStory\(b, BEAT_QUEST_STORE\.get\(\)\.arms\), beatQuestSongTake\(b\)\)/.test(src)); }
   // 変な動き(止まる・速さが変わる・戻る): 物語と修行は、段 D が4以上だけ = HELL 並みより1つ上から(社長 r1223-879・894)。第1章は頭打ちが D3 なので、どの技にも出ない
   //   今週のボスは前のまま全部の技に付く(社長 12/19)
   const rankOf = (t) => Math.max(1, Math.min(5, Math.round(Number(t && t.rank)) || 1));
