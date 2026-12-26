@@ -48,6 +48,8 @@ const serve = () => new Promise((resolve) => {
     await page.addInitScript(quiet.quietBootSeed()); await page.addInitScript(quiet.updateNoticeSeed()); await page.addInitScript(quiet.expeditionOffSeed());
     await page.route((u) => u.hostname !== 'localhost', (route) => (/\/rest\/v1\//.test(route.request().url()) ? route.fulfill({ status: 200, contentType: 'application/json', body: '[]' }) : route.fulfill({ status: 503, contentType: 'application/json', body: '{}' })));
     await page.route('**/functions/v1/**', (route) => route.fulfill({ status: 503, contentType: 'application/json', body: '{}' }));
+    // 仲良し度などのお祝いの窓は、いつ出るか決まっていない。ボタンに重なったら閉じてから押す(押せないこと自体は、今までどおり落ちる)
+    await page.addLocatorHandler(page.locator('[data-growth-fx-sheet]'), (sheet) => sheet.first().dispatchEvent('click', {}, { timeout: 1500 }).catch(() => {}), { noWaitAfter: true });
     await page.goto(`http://localhost:${port}/monster-hero/index.html`, { waitUntil: 'domcontentloaded' });
     await page.getByRole('button', { name: 'TAP TO START' }).click({ timeout: 90000 });
     const top = page.getByRole('button', { name: 'トップ画面へ進む' }), home = page.locator('button[aria-label="モンヒロバトル"]');
@@ -58,7 +60,7 @@ const serve = () => new Promise((resolve) => {
       battle: !!document.querySelector('[data-battle-auto-button]'), missions: !!document.querySelector('[data-rfb="missions"]'), life: ASSISTANT_LIFE_STORE.state.open }; });
     const until = async (fn, ms = 30000) => { for (let t = 0; t < ms; t += 100) { const s = await state(); if (fn(s)) return s; await page.waitForTimeout(100); } return null; };
     const go = async (id, way) => { const b = page.locator(`[data-mission-id="${id}"] [data-mission-go]`); await b.click(); const w = page.locator(`[data-mission-go-way="${way}"]`); if (await w.count()) await w.click(); };
-    const back = async () => { for (let i = 0; i < 6 && !(await state()).missions; i++) { await page.evaluate(() => { const fx = document.querySelector('[data-growth-fx-sheet]'); if (fx) fx.click(); }); await page.waitForTimeout(400); for (const sel of ['[data-assistant-life-intro]']) { const x = page.locator(sel).first(); if (await x.isVisible().catch(() => false)) await x.dispatchEvent('click', {}, { timeout: 1500 }).catch(() => {}); } await page.locator('[data-rhythm-back]:visible,[data-assistant-life-close]:visible,button[aria-label="ミッションへ戻る"]:visible,button[aria-label="戻る"]:visible').first().click({ timeout: 15000 }); await page.waitForTimeout(500); } return (await state()).missions; };
+    const back = async () => { for (let i = 0; i < 6 && !(await state()).missions; i++) { for (const sel of ['[data-assistant-life-intro]']) { const x = page.locator(sel).first(); if (await x.isVisible().catch(() => false)) await x.dispatchEvent('click', {}, { timeout: 1500 }).catch(() => {}); } await page.locator('[data-rhythm-back]:visible,[data-assistant-life-close]:visible,button[aria-label="ミッションへ戻る"]:visible,button[aria-label="戻る"]:visible').first().click({ timeout: 15000 }); await page.waitForTimeout(500); } return (await state()).missions; };
     if (!(await until((x) => x.strip === 'live', 20000))) console.log('知らせ: ホームで周回が始まらない');
     if (!stay) await page.locator('button.mh-home-mission,button[aria-label^="ミッション"]').first().dispatchEvent('click');
     if (!stay) await page.locator('[data-mission-claim-all]').waitFor({ timeout: 20000 });
