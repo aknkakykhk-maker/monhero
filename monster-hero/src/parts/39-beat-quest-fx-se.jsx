@@ -51,7 +51,7 @@ const beatQuestFxSeLoad = (b) => {
 // サクセスの舞台の用意が長引いた時・作れなかった時: 前の場面へ切り替わるので、その1手の音をここで読む(ふだんは鳴らないので、戦いの始めには読まない)
 const beatQuestFxSeLate = (b) => {
   const last = b && b.log && b.log[b.log.length - 1], m = last && (last.k === 'foe' ? b.foe : last.k === 'ally' ? b.members[last.i] : null); if (!m || typeof Audio_ === 'undefined' || !Audio_ || typeof Audio_.preloadSE !== 'function') return;
-  const T = m.techs || [], id = T.find((x) => x === last.id) || T.find((x) => (beatQuestShownTech(b, m, x) || {}).name === last.tech); if (id) beatQuestFxSeOf(b, m, id, true).forEach((n) => Audio_.preloadSE(beatQuestSeFile(n)));
+  const T = m.techs || [], id = T.find((x) => x === last.id) || T.find((x) => (beatQuestShownTech(b, m, x) || {}).name === (m === b.foe ? beatQuestLogMove(last) : last.tech)); if (id) beatQuestFxSeOf(b, m, id, true).forEach((n) => Audio_.preloadSE(beatQuestSeFile(n)));
   [...beatQuestFxTameOf(b, last), ...beatQuestSceneSe(last).map((x) => x.src)].forEach((f) => { beatQuestSeTame(f); Audio_.preloadSE(f); });
 };
 // 前の場面の溜めの音のファイル(演出の部品の時刻表から引く。見せ場の形も)

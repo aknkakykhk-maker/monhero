@@ -16,8 +16,8 @@ const env = { out: {}, Math, JSON, Number, Object, Array, String, Promise, Date,
   normalizeQuickRewardPolicy: (v) => (v === 'psyche' || v === 'diamond' ? v : 'growth'), goldForWavesClearedInMode: (w, m) => w * 100 * m, xpForWavesClearedInMode: (w, m) => w * 10 * m, bondXpForWavesClearedInMode: (w, m) => w * 10 * m, quickDifficultySetting: (id) => ({ xp: id === 'Hell' ? 3 : 1, gold: 1 }),
   applyQuickXpPolicy: (v, m, p) => (p === 'growth' ? v : 0), applyQuickDiamondPolicy: (v, m, p) => (p === 'diamond' ? v * 2 : v), applyQuickPsychePolicy: (v, m, p) => (p === 'psyche' ? v * 2 : v), clearPsycheReward: () => 3, heroProofShardClearReward: () => 0,
   cappedBondXp: (m, g) => Math.min(m.cap, m.bondXp + g), quickLoopNow: () => env.clock, storeGet: async () => null, storeSet: async () => true, mhTurnLocked: (n, f) => f() };
-const names = ['normalizeExpedition', 'expeditionAddTime', 'expeditionAddLoops', 'expeditionLaps', 'expeditionSpend', 'expeditionPaceOf', 'expeditionTrialPush', 'expeditionSetPace', 'expeditionRewards', 'expeditionBestDifficulty', 'expeditionDefaultDifficulty', 'expeditionAutoBond', 'expeditionFreeBond', 'expeditionWatchTime', 'expeditionKindOf', 'expeditionOn', 'expeditionReadMs', 'expeditionReadStart'];
-vm.createContext(env); vm.runInContext(`${P('45-expedition-core.jsx')}\n${names.map((n) => `out.${n}=${n};`).join('')}`, env);
+const names = ['normalizeExpedition', 'expeditionAddTime', 'expeditionAddLoops', 'expeditionLaps', 'expeditionSpend', 'expeditionPaceOf', 'expeditionTrialPush', 'expeditionSetPace', 'expeditionPace', 'expeditionUncap', 'expeditionRewards', 'expeditionBestDifficulty', 'expeditionDefaultDifficulty', 'expeditionAutoBond', 'expeditionFreeBond', 'expeditionWatchTime', 'expeditionKindOf', 'expeditionOn', 'expeditionReadMs', 'expeditionReadStart'];
+vm.createContext(env); vm.runInContext(`${P('45-quick-loop-time.jsx').split('// 1周ぶんの時計')[0]}\n${P('45-expedition-core.jsx')}\n${names.map((n) => `out.${n}=${n};`).join('')}`, env);
 const X = env.out, empty = () => X.normalizeExpedition(null), IDS = ['Normal', 'Hell'], HOUR = 3600000;
 
 for (const bad of [undefined, 1, 'x', [], {}, { pool: [] }, { pool: { Normal: 5, '../x': { laps: 9, units: 9 }, Hell: { laps: NaN, units: 1 } }, pace: { Normal: 'a' }, since: 3, total: null, prefs: [] }]) check(`壊れた値 ${JSON.stringify(bad)} は空になる`, Object.keys(empty()).every((k) => JSON.stringify(X.normalizeExpedition(bad)[k]) === JSON.stringify(empty()[k])));
@@ -27,9 +27,14 @@ check('印が切の間は使わない', /const EXPEDITION_RELEASE = (true|false)
 let s = X.expeditionAddTime(empty(), HOUR, IDS, 'beat');
 check('記録が無い時は1時間30周', X.expeditionLaps(s, 'Normal') === 30 && X.expeditionLaps(s, 'Hell') === 30);
 const fast = X.expeditionSetPace(empty(), 'Normal', 5000), slow = X.expeditionSetPace(empty(), 'Normal', 9e6);
-check('速さは30秒〜2分20秒に収まる', fast.pace.Normal === 30000 && slow.pace.Normal === 140000);
-check('速さは難易度ごとに別', X.expeditionLaps(X.expeditionAddTime(fast, HOUR, IDS), 'Normal') === 120 && X.expeditionLaps(X.expeditionAddTime(fast, HOUR, IDS), 'Hell') === 30);
+check('速さに30秒の上限は無い。下の守りは10秒・遅い方は2分20秒まで', X.expeditionPace(fast, 'Normal') === 10000 && X.expeditionPace(X.expeditionSetPace(empty(), 'Normal', 22345), 'Normal') === 22345 && slow.pace.Normal === 140000);
+check('速さは難易度ごとに別', X.expeditionLaps(X.expeditionAddTime(fast, HOUR, IDS), 'Normal') === 360 && X.expeditionLaps(X.expeditionAddTime(fast, HOUR, IDS), 'Hell') === 30);
 check('一度出した速さは遅くならない', X.expeditionSetPace(fast, 'Normal', 90000) === fast);
+// 30秒より速い値は fast に入れ、pace は30秒までにする。前の版の画面(pace を30秒にそろえ、知らない項目は残す)が書き戻しても、速さが消えない
+const quick = X.expeditionSetPace(empty(), 'Normal', 22000), oldTab = X.normalizeExpedition({ ...clone(quick), pace: { Normal: 30000 } });
+check('30秒より速い値の持ち方: 読み直し・前の版の書き戻しで消えない', quick.pace.Normal === 30000 && quick.fast.Normal === 22000 && X.expeditionPace(X.normalizeExpedition(clone(quick)), 'Normal') === 22000 && X.expeditionPace(oldTab, 'Normal') === 22000);
+check('30秒より速い値も、遅くならず・速くなる時だけ変わる', X.expeditionSetPace(quick, 'Normal', 25000) === quick && X.expeditionSetPace(quick, 'Normal', 22000) === quick && X.expeditionPace(X.expeditionSetPace(quick, 'Normal', 21000), 'Normal') === 21000 && X.expeditionPace(X.expeditionSetPace(X.expeditionSetPace(empty(), 'Normal', 45000), 'Normal', 24000), 'Normal') === 24000);
+check('壊れた fast は使わない', [{ Normal: 'a' }, { Normal: -1 }, { Normal: 50000 }, [], 5, { Hell: 20000 }].every((f) => { const v = X.normalizeExpedition({ pace: { Normal: 30000, Hell: 60000 }, fast: f }); return X.expeditionPace(v, 'Normal') === 30000 && X.expeditionPace(v, 'Hell') === 60000; }) && X.expeditionPace(X.normalizeExpedition({ pace: { Normal: 30000 }, fast: { Normal: 5 } }), 'Normal') === 10000);
 check('後から速くなっても、たまった分は変わらない', X.expeditionLaps(X.expeditionSetPace(s, 'Normal', 30000), 'Normal') === 30);
 check('換えられない難易度にはたまらない', X.expeditionLaps(s, 'GOD') === 0);
 s = X.expeditionAddLoops(s, 4, IDS, { name: '曲', score: 5 });
@@ -63,6 +68,18 @@ check('1つも倒せない時は速さを出さない', X.expeditionPaceOf([1, 2
 let roll = null; for (let i = 0; i < 3; i++) roll = X.expeditionTrialPush(roll, 'Normal', clear(40000), i * 40000, (i + 1) * 40000);
 check('続けて3周', roll.rows.length === 3 && X.expeditionPaceOf(roll.rows) === 40000);
 check('難易度が変わる・間が空くと数え直す・速回しは使わない', X.expeditionTrialPush(roll, 'Hell', clear(40000), 120000, 160000).rows.length === 1 && X.expeditionTrialPush(roll, 'Normal', clear(40000), 140000, 180000).rows.length === 1 && X.expeditionTrialPush(roll, 'Normal', { ...clear(40000), fast: true }, 120000, 160000) === null);
+
+// 前の上限(30秒)で止まっていた速さを、周の時間の記録(mh_quick_loop_time_v1)から1度だけ直す
+const AT = Date.UTC(2026, 11, 26), lap = (from, ms, more = {}) => ({ ms, seen: ms, at: AT + from + ms, ...more }), times = (c, l = [], id = 'Normal') => ({ v: 1, by: { [id]: { clear: c, lose: l } } });
+const capped = X.normalizeExpedition({ started: true, pace: { Normal: 30000, Hell: 41000 }, pool: { Normal: { laps: 12.5, units: 6 }, Hell: { laps: 9, units: 6 } }, since: { ms: 5000 } }), un = (t, st = capped, id = 'Normal') => X.expeditionPace(X.expeditionUncap(st, t), id);
+const three = [lap(44000, 22000), lap(21000, 23000), lap(0, 21000)];
+check('上限を直す: 続けて3周の合計から出し、いちばん速い3周を選ぶ', un(times(three)) === 22000 && un(times([lap(336000, 18000), lap(318000, 18000), lap(300000, 18000), ...three])) === 18000);
+{ const t = times(three), before = JSON.stringify([capped, t]), after = X.expeditionUncap(capped, t); check('上限を直す: たまっている周・旅の記録・ほかの難易度は変わらない', JSON.stringify([after.pool, after.since, after.pace]) === JSON.stringify([capped.pool, capped.since, capped.pace]) && !after.fast.Hell && JSON.stringify([capped, t]) === before);
+  check('上限を直す: 1度だけ。直した後・止まっている難易度が無い時は、何も書かない', after.uncapped === true && X.expeditionUncap(after, times([lap(300000, 15000), lap(285000, 15000), lap(270000, 15000)])) === after && X.normalizeExpedition(clone(after)).uncapped === true && [empty(), X.expeditionSetPace(empty(), 'Normal', 45000)].every((st) => X.expeditionUncap(st, t) === st)); }
+check('上限を直す: 記録が無い・壊れている・足りない時は30秒のまま', [null, undefined, 5, 'x', { by: [] }, { by: { Normal: { clear: 'a' } } }, times(three.slice(0, 2)), times(three, [], 'Hell'), times([lap(62000, 31000), lap(31000, 31000), lap(0, 31000)])].every((t) => un(t) === 30000));
+check('上限を直す: 負けた周は、力だめしと同じ割合と始め直しの時間で数える', un(times([lap(40000, 20000), lap(0, 20000)], [lap(20000, 15000, { wave: 6 })])) === Math.round((20000 + 20000 + 15000 + 4000) / 2.5));
+check('上限を直す: 間が空いた・速回しがはさまった・時計が戻った所は、続きと見ない', [times([lap(60000, 22000), lap(21000, 23000), lap(0, 21000)]), times([lap(44000, 22000), lap(21000, 23000, { fast: true }), lap(0, 21000)]), times([lap(20000, 22000), lap(10000, 23000), lap(0, 21000)])].every((t) => un(t) === 30000));
+check('上限を直す: 遠征の公開より前の周(裏で回した周が混ざる)は使わない', un(times(three.map((r) => ({ ...r, at: r.at - 3 * 24 * HOUR })))) === 30000);
 
 const g = X.expeditionRewards('Normal', 10, 'growth'), d = X.expeditionRewards('Normal', 10, 'diamond'), p = X.expeditionRewards('Normal', 10, 'psyche');
 check('寄せ方は今の報酬方針と同じ', g.xp === 1000 && g.gold === 10000 && g.psyche === 30 && d.xp === 0 && d.gold === 20000 && d.bond === 0 && p.psyche === 60 && p.gold === 10000);

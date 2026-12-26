@@ -1,0 +1,2 @@
+import fcntl,socket,struct
+s=socket.socket(socket.AF_INET,socket.SOCK_DGRAM);r=struct.pack('16sH14s',b'lo',0x1|0x40,b'');fcntl.ioctl(s,0x8914,r)

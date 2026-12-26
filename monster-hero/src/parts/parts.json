@@ -512,6 +512,14 @@
       "role": "ビートクエストのお話で新しい武器を受け取る所(r1223-261): 渡す武器の表 BEAT_QUEST_ARM_GIFTS・台詞・渡す計算 beatQuestArmGiftGive・あとで渡す分 beatQuestArmGiftLate・山場の前の入口 beatQuestRunGo。渡した印は武器の箱(mh_beat_quest_weapons_v3)の gifts"
     },
     {
+      "file": "39-beat-quest-force.jsx",
+      "role": "ビートクエストの総合力(r1223-895)。1体の数字 beatQuestForceOf・推奨 beatQuestForceNeed・譜面の段の決め手 beatQuestDanStory(39-beat-quest-song-chart.jsx の beatQuestTechDan が使う)。武器の足し分の表 BEAT_QUEST_FORCE。保存しない"
+    },
+    {
+      "file": "39-beat-quest-foe-set.jsx",
+      "role": "ビートクエストの敵の技の幅(r1223-896・901・907)。第1章のボスのふだんの技と決め技の表 BEAT_QUEST_STORY_FOE_SET・手下と修行の主の選び方 beatQuestFoeSet・番ごとの選び方 beatQuestFoeSetPick。39-beat-quest-turn.jsx の beatQuestTurnStart に章を渡した時だけ使う"
+    },
+    {
       "file": "39-beat-quest-ex.jsx",
       "role": "ビートクエストの EX(r1223-258〜273)の表と計算だけ。31体の EX と真EX の一押し・1体1本のゲージ(演奏でたまる・次の戦いへ持ち越す)・1〜3体を選んで同時に撃つ・効果の部品(合体技も同じ部品を使う)。新しい武器で戦う時だけ動く。画面と保存へはまだつないでいない",
       "pure": true
