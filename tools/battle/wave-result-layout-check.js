@@ -47,7 +47,7 @@ check('ボタンは縮まないので必ず画面内に残る', /shrink-0[^"`]*`
 // 点数の欄は、幅に合わせて字を縮める部品 FitNumber(41-screen-ui.jsx)を使う。寸法に効くので、ダミーにせず本体をそのまま切り出す
 //   (2026-11-28: 点数の欄が FitNumber に替わったあと、この切り出しに無くて「画面を描ける」が落ちていた)
 const fitFrom = whole.indexOf('const FitNumber = (');
-const fitTo = fitFrom >= 0 ? whole.indexOf('\n};\n', fitFrom) + 4 : -1;
+const fitTo = fitFrom >= 0 ? whole.indexOf('const scoreText = ', fitFrom) : -1; // 点の入れ物 ScoreFit まで(2026-12-26)
 if (fitFrom < 0 || fitTo < 4) { console.error('NG: FitNumber の本体が見つかりませんでした'); process.exit(1); }
 const fitNumberSrc = whole.slice(fitFrom, fitTo);
 // ダメージの数字の書き方と、枠に収める部品(BattleNum など・2026-12-26 r1223-951)も寸法に効くので、同じく本体をそのまま切り出す

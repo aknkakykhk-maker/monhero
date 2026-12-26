@@ -6,6 +6,7 @@ require('../shared-serve'); // :8899 が無ければ立てる
 //
 // 【背景】Android の縦画面で、優勝の結果画面のスコア「23,365,084,358,63…」(17桁)が枠の右から画面の外まで出ていた。
 // 直し方: 数字の入れ物 FitNumber(41-screen-ui.jsx)が、最後に出る文字の幅から字の大きさを枠に合わせて縮める。
+// 2026-12-26(r1226-089): 点の入れ物は ScoreFit(FitNumber を使う)。縮めて字が小さくなりすぎる時は「43.1垓」のように短く出す。
 // 【確かめ方】本物の部品(FitNumber・TrainingCountUp)と、本物の結果画面の枠のJSX(68-screen-run-result.jsx)を
 // そのまま取り出し、本物のCSS(monster-hero/tailwind.css)で、いろいろな桁数・幅で組んで測る。
 const fs = require('fs');
@@ -25,16 +26,18 @@ const check = (name, ok, detail = '') => { console.log(`${ok ? 'OK' : 'NG'}: ${n
 // ---- 本物のソースから取り出す ----
 const cut = (src, from, to) => { const a = src.indexOf(from); if (a < 0) return ''; const b = src.indexOf(to, a); return b < 0 ? '' : src.slice(a, b); };
 const fitSrc = cut(ui, 'const FitNumber =', '// 「いくつから いくつへ」の1項目。');
+const compactSrc = cut(ui, 'let compactCountFmt = null;', '// 設定「ダメージの表示」');
+check('ScoreFit と短い書き方の本体を取り出せた', /const ScoreFit =/.test(fitSrc) && /const compactCount =/.test(compactSrc));
 const countSrc = cut(ui, 'const TrainingCountUp =', '// 「いくつから いくつへ」の1項目。').split('const FitNumber =')[0];
 check('FitNumber の本体を取り出せた', fitSrc.length > 200);
 check('TrainingCountUp の本体を取り出せた', countSrc.length > 200);
 
 // 最終リザルト3画面(優勝・敗北・リタイア)のスコア枠のJSX
-const boxes = [...run.matchAll(/\{!isQuickMode\(runMode\)&&(<div className="mh-end-score.*?<\/FitNumber><\/div><\/div>)\}/g)].map(m => m[1]);
-check('最終リザルトのスコア枠(優勝・敗北・リタイア)の3つとも FitNumber で包んである', boxes.length === 3, `${boxes.length}か所`);
+const boxes = [...run.matchAll(/\{!isQuickMode\(runMode\)&&(<div className="mh-end-score.*?<\/ScoreFit><\/div><\/div>)\}/g)].map(m => m[1]);
+check('最終リザルトのスコア枠(優勝・敗北・リタイア)の3つとも ScoreFit で包んである', boxes.length === 3, `${boxes.length}か所`);
 // WAVE結果の獲得スコア・累計スコアの行
-const rows = [...run.matchAll(/(<span className="[^"]*min-w-0 flex-1[^"]*"><FitNumber finalText=\{Number\(waveResult\.\w+\)\.toLocaleString\(\)\}.*?<\/FitNumber><\/span>)/g)].map(m => m[1]);
-check('WAVE結果の獲得スコア・累計スコアの2行も FitNumber で包んである', rows.length === 2, `${rows.length}か所`);
+const rows = [...run.matchAll(/(<span className="[^"]*min-w-0 flex-1[^"]*"><ScoreFit value=\{Number\(waveResult\.\w+\)\}.*?<\/ScoreFit><\/span>)/g)].map(m => m[1]);
+check('WAVE結果の獲得スコア・累計スコアの2行も ScoreFit で包んである', rows.length === 2, `${rows.length}か所`);
 if (failed) { console.log(`\n${failed}件のNGがあります`); process.exit(1); }
 
 const names = ['優勝(CHAMPION)', '敗北', 'リタイア'];
@@ -51,8 +54,9 @@ const shell = [
 const jsx = `
 const isQuickMode = () => false;
 const runMode = 'normal';
+${compactSrc}
 ${countSrc}
-${process.env.FIT_OFF ? 'const FitNumber = ({children, style}) => <div data-fit-number style={style||undefined}><div data-fit-number-inner>{children}</div></div>;' : fitSrc}
+${process.env.FIT_OFF ? 'const FitNumber = ({children, style}) => <div data-fit-number style={style||undefined}><div data-fit-number-inner>{children}</div></div>; const ScoreFit = FitNumber;' : fitSrc}
 const Page = ({ score, which }) => {
   const V = [
 ${boxes.map((b, i) => `    <div className="flex flex-col items-center ${shell[i]}" style={{background:'#111'}}>${heads[i]}${b}</div>`).join(',\n')}
@@ -97,6 +101,7 @@ const Crown=_icon('Crown'), Skull=_icon('Skull'), Flag=_icon('Flag'), RotateCcw=
 const AssistantBubble = () => <div className="w-full max-w-xs mx-auto rounded-xl bg-black/40 text-white text-xs p-2">みゅあの吹き出し(仮の枠)</div>;
 const RewardSummaryCard = () => <div className="w-full max-w-xs rounded-2xl bg-black/30 text-white text-xs p-3 mt-2">もらった物の一覧(仮の枠)</div>;
 const RankingFailedNote = () => null;
+${compactSrc}
 ${countSrc}
 ${fitSrc}
 ${confettiSrc}
@@ -132,7 +137,7 @@ const VIEWS = [['幅320', 320, 640], ['幅360', 360, 780], ['幅390', 390, 844],
 
 (async () => {
   const browser = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium' });
-  for (const [vname, w, h] of VIEWS) {
+  await Promise.all(VIEWS.map(async ([vname, w, h]) => { // 大きさごとに別のページなので並べて測る
     const page = await browser.newPage({ viewport: { width: w, height: h }, deviceScaleFactor: shotsDir ? 2 : 1 });
     await page.goto('file://' + htmlPath);
     for (const score of SCORES) {
@@ -158,10 +163,12 @@ const VIEWS = [['幅320', 320, 640], ['幅360', 360, 780], ['幅390', 390, 844],
             }
             const docOver = document.documentElement.scrollWidth - vw;
             if (docOver > 1) bad.push(`ページが横に ${docOver}px はみ出し`);
+            // 字が小さすぎない(読める)・指数の書き方(e+)が出ない・縮めきれない時は単位つきの短い書き方
+            for (const e of document.querySelectorAll('[data-fit-number-inner]')) { if (parseFloat(getComputedStyle(e).fontSize) < 10.5) bad.push(`字が小さい ${getComputedStyle(e).fontSize}`); if (/e\+|NaN|Infinity/.test(e.textContent)) bad.push(e.textContent); }
             const fs = [...document.querySelectorAll('[data-fit-number-inner]')].map(e => Math.round(parseFloat(getComputedStyle(e).fontSize)));
-            return { bad, fs };
+            return { bad, fs, last: document.querySelector('[data-fit-number-inner]').textContent };
           });
-          check(`${vname} ${names[which]} スコア${String(score).length}桁 ${phase[0]}`, r.bad.length === 0, r.bad.join(' / ') || `字 ${r.fs.join('・')}px`);
+          check(`${vname} ${names[which]} スコア${String(score).length}桁 ${phase[0]}`, r.bad.length === 0, r.bad.join(' / ') || `字 ${r.fs.join('・')}px ${r.last}`);
         }
         if (shotsDir && score === 23365084358631234) {
           await page.screenshot({ path: path.join(shotsDir, `${vname}-${['champion', 'defeat', 'retire'][which]}.png`) });
@@ -169,10 +176,10 @@ const VIEWS = [['幅320', 320, 640], ['幅360', 360, 780], ['幅390', 390, 844],
       }
     }
     await page.close();
-  }
+  }));
   // ---- まるごと ----
   const FULL_NAMES = ['優勝(まるごと)', '敗北(まるごと)', 'リタイア(まるごと)'];
-  for (const [vname, w, h] of VIEWS) {
+  await Promise.all(VIEWS.map(async ([vname, w, h]) => {
     const page = await browser.newPage({ viewport: { width: w, height: h }, deviceScaleFactor: shotsDir ? 2 : 1 });
     await page.goto('file://' + fullPath);
     for (const score of [1234, 23365084358631234]) {
@@ -201,7 +208,7 @@ const VIEWS = [['幅320', 320, 640], ['幅360', 360, 780], ['幅390', 390, 844],
       }
     }
     await page.close();
-  }
+  }));
   await browser.close();
   console.log(failed ? `\n${failed}件のNGがあります` : '\nすべてOK');
   process.exit(failed ? 1 : 0);
