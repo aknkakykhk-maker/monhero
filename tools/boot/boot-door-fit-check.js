@@ -16,7 +16,7 @@ const { quietBootSeed } = require('./quiet-boot-seed');
 const ROOT = path.resolve(__dirname, '..', '..');
 const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json', '.css': 'text/css', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.svg': 'image/svg+xml' };
 // 絵の中の場所(縦の割合)。top = 切れてはいけない一番上(月・飾り)、logo = 題字の下の先
-const ART = { xmas: { top: 0.012, logo: 0.846 }, halloween: { top: 0.028, logo: 0.93 }, classic: { top: 0.055, logo: 0.655 } };
+const ART = { newyear: { top: 0.02, logo: 0.738 }, xmas: { top: 0.012, logo: 0.846 }, halloween: { top: 0.028, logo: 0.93 }, classic: { top: 0.055, logo: 0.655 } };
 let bad = 0;
 const check = (name, ok, detail) => { if (!ok) bad++; console.log(`  ${ok ? 'OK' : 'NG'}  ${name}${!ok && detail !== undefined ? ' — ' + JSON.stringify(detail) : ''}`); };
 // 名前・幅・本当の高さ・測られる高さ・上の余白・下の余白・ホーム画面からか
@@ -59,6 +59,8 @@ const CASES = [
         Object.defineProperty(navigator, 'standalone', { value: app, configurable: true });
         // 端末の画面の大きさは、測られる高さが変わっても変わらない(setViewportSize は screen まで変えてしまうので、ここで決めておく)
         Object.defineProperty(screen, 'width', { get: () => sw, configurable: true }); Object.defineProperty(screen, 'height', { get: () => sh, configurable: true });
+        // お正月の絵は 1/1 から。始まる前の時計では選べないので、時計を進めておく
+        if (a === 'newyear') { const RD = Date, off = Date.parse('2027-01-02T12:00:00+09:00') - RD.now(); window.Date = class extends RD { constructor(...n) { if (n.length) super(...n); else super(RD.now() + off); } static now() { return RD.now() + off; } }; }
         const put = (k, v) => localStorage.setItem(k, JSON.stringify(v));
         put('mh_title_art', a); put('mh_breeder_name', 'テスト'); put('mh_breeder_icon', 'Mocchi'); put('mh_onboarded', true); put('mh_intro_done', true); put('mh_tutorial_seen_v1', true); put('mh_masu_migrated', true); put('mh_first_battle_done_v1', true); put('mh_assistant_selected_v1', 'mua');
       }, [art, !!c.app, w, H]);
@@ -88,8 +90,8 @@ const CASES = [
     } finally { await ctx.close(); }
   };
   try {
-    // クリスマスは本体まで通す(1つ数秒)。ハロウィンとクラシックは静的な画面で同じ決まりを見る。4つずつ同時に進める
-    const jobs = [...CASES.map((c) => () => one(c, 'xmas', true)), ...['halloween', 'classic'].flatMap((a) => CASES.map((c) => () => one(c, a, false)))];
+    // クリスマスは本体まで通す(1つ数秒)。お正月・ハロウィン・クラシックは静的な画面で同じ決まりを見る。4つずつ同時に進める
+    const jobs = [...CASES.map((c) => () => one(c, 'xmas', true)), ...['newyear', 'halloween', 'classic'].flatMap((a) => CASES.map((c) => () => one(c, a, false)))];
     const run = async () => { for (let j = jobs.shift(); j; j = jobs.shift()) await j().catch((e) => check('最後まで進める', false, String(e.message).slice(0, 200))); };
     await Promise.all([run(), run(), run(), run()]);
   } finally { await browser.close(); server.closeAllConnections(); server.close(); }

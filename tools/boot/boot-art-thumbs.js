@@ -11,7 +11,7 @@ const sharp = require('sharp');
 const ROOT = path.resolve(__dirname, '..', '..');
 const INDEX = path.join(ROOT, 'monster-hero', 'index.html');
 // index.html の TITLE_ARTS と同じ id(縦の絵。横・正方形の画面でも、ぼかしなのでこれを広げて使う)
-const ARTS = { xmas: 'data/images/title-screen-xmas.jpg', halloween: 'data/images/title-screen-halloween.jpg', classic: 'data/images/title-screen-clean.jpg' };
+const ARTS = { newyear: 'data/images/title-screen-newyear.jpg', xmas: 'data/images/title-screen-xmas.jpg', halloween: 'data/images/title-screen-halloween.jpg', classic: 'data/images/title-screen-clean.jpg' };
 const LINE = /^var TITLE_THUMBS = \{.*\};$/m;
 
 const make = async () => {

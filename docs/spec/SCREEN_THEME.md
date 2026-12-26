@@ -54,3 +54,14 @@
 - `TITLE_ART_OPTIONS` の先頭に `xmas`(縦 941×1672 / 横 1672×941 / ほぼ正方形 1354×1162 の JPEG・ハロウィンと同じ形)。正方形は原本の上40px・下138pxを切ってから広げた
 - 期間・おまかせ・開始前に出さない決まりはホームと同じ(`TITLE_ART_XMAS_FROM`〜`UNTIL`・`titleArtOptionsAt`)。保存キー `mh_title_art` に値 `'xmas'` が入るだけ
 - `index.html` の先読み(`TITLE_ARTS`・`TITLE_ARTS_WIDE`・`TITLE_ARTS_SQUARE` とおまかせの時刻)も同じ時刻を持っている。変えるときは両方そろえる
+
+## タイトルとホームのお正月(2026-12-26・r1226-127・132・136)
+
+- `TITLE_ART_OPTIONS`・`HOME_ART_OPTIONS` の先頭に `newyear`「お正月」。いまは縦の絵だけ(タイトル 941×1672 / ホーム 853×1516)。素材は `tools/art-sources/promo/newyear-2027/received/`
+- おまかせで出すのは **2027-01-01 0:00 〜 01-08 4:00**(`NEWYEAR_ART_FROM`〜`UNTIL`・タイトルとホームで同じ)。始まる前は選択肢に出さない・自分で選んだ人は終わったあとも選んだまま、はクリスマスと同じ。クリスマスが終わる 12/31 4:00 から 1/1 0:00 まではふだんの絵
+- 始まる前の id が保存に入っていた時(時計を戻した等)は、おまかせと同じ絵にする(`titleArtAuto`・`homeArtAuto`)
+- `index.html` の先読み(`tools/site-source.html` の `newyearFrom`・`newyearUntil`)も同じ時刻を持っている。食い違いは `node tools/boot/season-art-check.js` が止める
+- **横長(wide)と四角(square)の絵を足す時**: ①`monster-hero/data/images/` に `title-screen-newyear-wide.jpg` などを置く ②選択肢の `wideSrc`・`squareSrc` に書く ③先読みの `TITLE_ARTS_WIDE`・`TITLE_ARTS_SQUARE` に書く(タイトルだけ)。
+  置き方は絵の名前の `-wide`・`-square` で決まる(扉の `data-door-shape`)。題字の下の端がほかの季節の絵と違う時は `--logo` を足す。縦だけの間の置き方(`[data-door-shape="portrait"]`)は残しておいてよい
+- 縦のぼかし版(`TITLE_THUMBS`)は `node tools/boot/boot-art-thumbs.js` が `index.html` に書くので、その行を `tools/site-source.html` へ写す
+- 写真は `SHOT_DIR=<置き場> AT=2027-01-01T10:00:00+09:00 node tools/boot/season-art-shoot.js`
