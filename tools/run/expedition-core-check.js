@@ -91,6 +91,17 @@ check('おまかせ: 上限の余りをほかへ回し、合計は変わらな�
 const all = X.expeditionAutoBond([{ masuId: 'a', gain: 100 }], masus); check('おまかせ: 全員が上限なら余りを知らせる', all.gains.a === 50 && all.rest === 50);
 const free = X.expeditionFreeBond(100, { b: 33.4, c: 33.3, a: 33.3 }, masus); check('自由: 端数が出ても合計は同じ', free.rest === 0 && sum(free.gains) === 100);
 check('自由: 分け終わっていない・上限を超えた分は余りに出る', X.expeditionFreeBond(100, { b: 40 }, masus).rest === 60 && X.expeditionFreeBond(100, { a: 100 }, masus).rest === 50 && X.expeditionFreeBond(100, { zzz: 100 }, masus).rest === 100);
+// 上限で入らない分は、割合の比で回す。割合を入れた全員が上限なら、おまかせの配り先へ。覚える割合は書き換えない(社長 r1226-059)
+{
+  const M = [['p', 1000], ['q', 30], ['r', 1000], ['s', 0], ['t', 500]].map(([id, cap]) => ({ id, bondXp: 0, cap })), A = [{ masuId: 'r', gain: 60 }, { masuId: 't', gain: 30 }, { masuId: 's', gain: 10 }], al = { p: 60, q: 20, r: 20 }, was = JSON.stringify(al), F = (n, a, list = M, aw = A) => X.expeditionFreeBond(n, a, list, 0, aw), g = (r) => JSON.stringify(r.gains);
+  const mix = F(1000, al); check('自由: 上限で入らない分は、割合の比で回る', mix.rest === 0 && mix.moved === 170 && mix.gains.q === 30 && mix.gains.p === 728 && mix.gains.r === 242 && mix.full.join() === 'q', g(mix));
+  check('自由: 決めた割合は書き換わらない', JSON.stringify(al) === was);
+  const back = F(130, { q: 100 }); check('自由: 割合を入れた全員が上限なら、おまかせの配り先へ配る量の比で回る', back.rest === 0 && back.gains.q === 30 && back.gains.r === 67 && back.gains.t === 33 && !back.gains.s, g(back));
+  const one = F(1500, { s: 50, q: 50 }, [M[1], M[2], M[3]]); check('自由: 空きが1体だけでも、入る所まで入れて、残りを余りに出す', one.gains.q === 30 && one.gains.r === 1000 && one.left === 470 && one.rest === 470 && one.todo === 0, g(one));
+  const none = F(100, { s: 50, q: 50 }, [M[3], { ...M[1], cap: 0 }]); check('自由: みんな上限なら、全部が余り', none.rest === 100 && none.left === 100 && sum(none.gains) === 0);
+  const half = F(1000, { q: 35 }); check('自由: 決めていない分と、上限で入らない分は別に数える', half.todo === 650 && half.moved === 320 && half.left === 0 && half.rest === 650);
+  let bad = 0; for (let i = 0; i < 3000; i++) { const list = M.map((m, k) => ({ ...m, cap: (i * 7919 + k * 104729) % 97 * (i % 3 ? 1 : 40) })), n = (i * 31337) % 5000, w = (i * 13) % 101, r = F(n, { p: w, q: 100 - w }, list); if (sum(r.gains) + r.rest !== n || Object.entries(r.gains).some(([id, v]) => !Number.isInteger(v) || v < 0 || v > list.find((m) => m.id === id).cap)) bad++; } check('自由: 端数が出ても合計が合い、上限を超えない(3000通り)', bad === 0, `${bad}`);
+}
 check('自由: 割合の合計が100を超えたら、1つも配らない', X.expeditionFreeBond(1000, { b: 100, c: 100 }, masus).rest === 1000 && sum(X.expeditionFreeBond(1000, { b: 100, c: 100 }, masus).gains) === 0);
 
 env.BREAKTHROUGH_ITEM_ID = 'psyche'; env.ownedItemCount = (items, id) => items[id] || 0;
