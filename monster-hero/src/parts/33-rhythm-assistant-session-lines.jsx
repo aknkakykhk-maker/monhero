@@ -212,7 +212,7 @@ const RHYTHM_ASSIST_SESSION_SOLO_LINES = Object.freeze({
     'listen:reason': [['normal', '0:00から0:24までの静かな入り、そこから一気に強くなる流れがきれいでつ♪']],
     'listen:rpg': [['normal', '0:24の静かなところ、すーっと入ってきてすてきでつ']],
     'listen:saudade': [['normal', '0:46の静かなところ、すーっと入ってきてすてきでつ']],
-    'listen:sayonara_no_mae_ni': [['happy', '0:22から0:41までの静かな所が好きでつ。ゆったり数えると、きれいにそろいますよ']],
+    'listen:sayonara_no_mae_ni': [['happy', '0:22から0:41までの静かな所が好きでつ。ゆったり数えると、きれいにそろいまつよ']],
     'listen:seasons_of_a_little_plaza': [['normal', '0:24の静かなところ、音がすっと引いて、とてもきれいでつ♪']],
     'listen:sparkling_pink_overture': [['normal', '1:12の静かなところ、ひと息ついてまた走り出す感じでつ']],
     'listen:sweet_trap': [['normal', '1:24から静かになる所があって、そこから1:49へ少しずつ戻っていく流れがきれいでつ']],

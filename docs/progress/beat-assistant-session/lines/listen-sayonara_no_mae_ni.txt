@@ -1,5 +1,5 @@
 listen:sayonara_no_mae_ni | mua excited 1:21からがいちばん強いとこ！ そこまでどんどん上がってくの、まぢアガるんだけど♪
-listen:sayonara_no_mae_ni | kiki happy 0:22から0:41までの静かな所が好きでつ。ゆったり数えると、きれいにそろいますよ
+listen:sayonara_no_mae_ni | kiki happy 0:22から0:41までの静かな所が好きでつ。ゆったり数えると、きれいにそろいまつよ
 listen:sayonara_no_mae_ni | momosuke excited 1:21から2:05まで、いちばん強いのがずーっと続くの！！ ももの見せ場すぎるw♡
 listen:sayonara_no_mae_ni | dra happy 静かな道から、だんだん強くなって1:21で一気に開けるんだな。おで、こういう道のり好きだぞ
 listen:sayonara_no_mae_ni | atsu happy とりあえず2:22からの静かな所な。最後まで気抜かずに締めよ笑

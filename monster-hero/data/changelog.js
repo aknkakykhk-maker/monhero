@@ -44,7 +44,7 @@ const CHANGELOG = [
     title: 'モンヒロビートに新曲「さよならの前に」を追加しました',
     image: 'images/song-art/sayonara-no-mae-ni.jpg?v=cf76d4d66bd7',
     items: [
-      'AAA の「さよならの前に」（2分28秒）を追加しました。静かに始まって、サビまで少しずつ盛り上がっていく歌の曲です。',
+      'AAA の「さよならの前に」（2分29秒）を追加しました。静かに始まって、サビまで少しずつ盛り上がっていく歌の曲です。',
       'EXPERT 以上では、サビに CHAIN SLIDE が流れてきます。',
       'レベルは EASY Lv.6 ／ NORMAL Lv.8 ／ HARD Lv.11 ／ EXPERT Lv.21 ／ MASTER Lv.26 ／ HELL Lv.37 ／ SINGULARITY Lv.47 です。',
       'ノーツ数は 137 ／ 177 ／ 231 ／ 348 ／ 387 ／ 389 ／ 389 です。',
