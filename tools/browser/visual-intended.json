@@ -2,25 +2,67 @@
  "note": "撮り比べの「意図した違い」の控え。社長が写真で OK した見た目の変更だけを、その PR の間だけ1画面・1サイズずつ書く。main に入ったら消す。書き方は docs/rules/BUILD_CHECKS.md",
  "entries": [
   {
-   "scene": "mission",
-   "size": "tate",
-   "maxRate": 9,
-   "reason": "まだ達成していないミッションの札に「行く ▶」を付けた",
-   "ok": "r1223-954"
-  },
-  {
-   "scene": "mission",
+   "scene": "beat-songs-versions",
    "size": "yoko",
-   "maxRate": 14,
-   "reason": "まだ達成していないミッションの札に「行く ▶」を付けた",
-   "ok": "r1223-970"
+   "maxRate": 2.7,
+   "reason": "曲選びのせまい一覧で、ランクの字がジャケットに隠れないよう、ジャケットと円盤石の大きさと位置を変えた",
+   "ok": "r1226-108"
   },
   {
-   "scene": "mission",
+   "scene": "beat-songs",
+   "size": "yoko",
+   "maxRate": 2.6,
+   "reason": "曲選びのせまい一覧で、ランクの字がジャケットに隠れないよう、ジャケットと円盤石の大きさと位置を変えた",
+   "ok": "r1226-108"
+  },
+  {
+   "scene": "beat-songs-versions-rot",
+   "size": "tate",
+   "maxRate": 2.6,
+   "reason": "曲選びのせまい一覧で、ランクの字がジャケットに隠れないよう、ジャケットと円盤石の大きさと位置を変えた",
+   "ok": "r1226-108"
+  },
+  {
+   "scene": "beat-songs-versions",
    "size": "pc",
-   "maxRate": 5,
-   "reason": "まだ達成していないミッションの札に「行く ▶」を付けた",
-   "ok": "r1223-954"
+   "maxRate": 2.6,
+   "reason": "曲選びのせまい一覧で、ランクの字がジャケットに隠れないよう、ジャケットと円盤石の大きさと位置を変えた",
+   "ok": "r1226-108"
+  },
+  {
+   "scene": "beat-songs",
+   "size": "pc",
+   "maxRate": 2.6,
+   "reason": "曲選びのせまい一覧で、ランクの字がジャケットに隠れないよう、ジャケットと円盤石の大きさと位置を変えた",
+   "ok": "r1226-108"
+  },
+  {
+   "scene": "beat-play",
+   "size": "yoko",
+   "maxRate": 1.1,
+   "reason": "演奏中の曲の進みの線を、画面の上の端から残り時間の下へ移した",
+   "ok": "r1226-108"
+  },
+  {
+   "scene": "beat-play",
+   "size": "rot",
+   "maxRate": 1.1,
+   "reason": "演奏中の曲の進みの線を、画面の上の端から残り時間の下へ移した",
+   "ok": "r1226-108"
+  },
+  {
+   "scene": "beat-play",
+   "size": "tate",
+   "maxRate": 0.9,
+   "reason": "演奏中の曲の進みの線を、画面の上の端から残り時間の下へ移した",
+   "ok": "r1226-108"
+  },
+  {
+   "scene": "beat-play",
+   "size": "pc",
+   "maxRate": 0.6,
+   "reason": "演奏中の曲の進みの線を、画面の上の端から残り時間の下へ移した",
+   "ok": "r1226-108"
   }
  ]
 }
