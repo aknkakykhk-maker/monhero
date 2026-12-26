@@ -97,7 +97,7 @@ const BEAT_QUEST_STARTER_CSS = `
 .mhbqs-layout{position:relative;height:100%;box-sizing:border-box;padding:calc(var(--mh-sa-top,0px) + 8px) max(8px,var(--mh-sa-right,0px)) calc(var(--mh-sa-bottom,0px) + 8px) max(8px,var(--mh-sa-left,0px));display:grid;grid-template:"title" auto "guide" auto "roster" minmax(0,1fr) "choice" auto/ minmax(0,1fr);gap:6px}
 .mhbqs h2{grid-area:title;justify-self:start;margin:0;padding:0 8px;color:#fff9e7;font:900 22px/1.45 serif;letter-spacing:.09em;text-shadow:0 1px 3px #21170d,0 0 5px #21170d}
 .mhbqs-hd{grid-area:guide;display:flex;align-items:center;gap:3px;max-width:34em;min-width:0}
-.mhbqs-hd small{display:block;margin-top:1px;color:#9a3412;font-size:12px;font-weight:900;line-height:1.35;word-break:auto-phrase}
+.mhbqs.few .mhbqs-hd:has(small) p{padding-top:5px;padding-bottom:3px}.mhbqs-hd small{display:block;margin-top:1px;color:#9a3412;font-size:12px;font-weight:900;line-height:1.35;word-break:auto-phrase}
 @container starter (max-width:340px){.mhbqs.few .mhbqs-hd:has(small) img{width:26px;height:30px}.mhbqs.few .mhbqs-hd:has(small) p{padding-inline:3px;font-size:11.5px;letter-spacing:-.02em}.mhbqs.few .mhbqs-hd small{font-size:11px}}
 .mhbqs-hd img{width:43px;height:45px;object-fit:contain;flex:none}
 .mhbqs-hd p{margin:0;min-width:0;flex:1;padding:0 7px 1px;color:#302719;border:6px solid transparent;border-image:url('images/ui/beat-quest-battle/battle-log.png') 12 fill/6px;font-size:13px;line-height:1.35}
