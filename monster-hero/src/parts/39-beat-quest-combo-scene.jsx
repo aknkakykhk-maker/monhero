@@ -74,6 +74,7 @@ const BEAT_QUEST_COMBO_SCENES = Object.freeze({
   t09: BEAT_QUEST_SCENE_T09,
   // モッチー + ライガー + スエゾー: 39-beat-quest-combo-s-t01.jsx
   d55: BEAT_QUEST_SCENE_D55,
+  d33: BEAT_QUEST_SCENE_D33,
   t01: BEAT_QUEST_SCENE_T01,
 });
 // とどめの時は、敵は起き上がらない
