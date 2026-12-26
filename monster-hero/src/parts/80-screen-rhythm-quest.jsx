@@ -2064,7 +2064,7 @@ const BeatQuestForceNote = ({ lv, no = 0, party, starter, equip }) => {
     if (no === 1 && !starter) return null; // 相棒を選ぶ前
     try {
       const st = starter && no ? { ...starter, joined: [...starter.joined, ...beatQuestStarterJoinFor(starter, no)] } : starter;
-      const team = beatQuestForceTeam(beatQuestFieldParty(party, st), equip), now = beatQuestForceSum(team), need = beatQuestForceNeed(lv, team.length);
+      const team = beatQuestForceTeam(beatQuestFieldParty(party, st), equip), now = beatQuestForceSum(team), need = beatQuestForceNeed(lv, team.length, beatQuestForceGot(equip && equip.arms, lv));
       return now > 0 && need > 0 ? { now, need, shift: beatQuestDanShift(now / need) } : null;
     } catch (e) { return null; }
   }, [lv, no, party, starter, equip && equip.arms, equip && equip.armWield, equip && equip.loadout, equip && equip.gear]);

@@ -23,25 +23,35 @@ const beatQuestForceSum = (members) => (Array.isArray(members) ? members : []).r
 const beatQuestForceTeam = (party, equip) => beatQuestTurnStart({ party, boss: beatQuestStoryBossOf(1), tier: 2, equip, progression: true }).members;
 // 推奨の総合力: 推奨 Lv の、体験版の3体が、その話までにもらう武器だけを持った隊(防具なし)。ボスの強さを決めた時と同じ隊(tools/mode/beat-quest-arm-balance.js)なので、手で1つずつ書かずに済む
 //   lv … 推奨 Lv(物語は話の番号・修行は選んだ Lv)/ size … 戦いに出る数(第1話は1体・第2話は2体)
+//   got … その話の山場の前にもらう武器を、もう持っているか。まだなら、その武器を除いた隊と比べる(第1・2話は武器1本の差が大きく、もらう前の手下の戦いだけむずかしくなるため・窓口 12/26)
 const beatQuestForceNeed = (() => {
   const cache = new Map(), PLUS = [0, 0, 1, 2, 2, 3, 3, 4, 4, 5];
-  return (lv, size = 3) => {
-    const no = Math.max(1, Math.round(Number(lv)) || 1), n = Math.max(1, Math.min(3, size)), key = `${no}|${n}`;
+  return (lv, size = 3, got = true) => {
+    const no = Math.max(1, Math.round(Number(lv)) || 1), n = Math.max(1, Math.min(3, size)), key = `${no}|${n}|${got ? 1 : 0}`;
     if (!cache.has(key)) {
       let exp = 0; for (let l = 1; l < no; l++) exp += beatQuestExpToNext(l);
-      const members = BEAT_QUEST_TRIAL_TEAM.slice(0, n).map((sp) => ({ sp, exp })), slots = beatQuestArmSlotsAt(no), forms = [];
-      for (let k = Math.min(10, no); k >= 1; k--) forms.push(...beatQuestArmGiftsOf(k, 'before').map(([f]) => f), ...(k < no ? beatQuestArmGiftsOf(k, 'after').map(([f]) => f) : []));
+      const slots = beatQuestArmSlotsAt(no), forms = [];
+      for (let k = Math.min(10, no); k >= 1; k--) forms.push(...(got || k < no ? beatQuestArmGiftsOf(k, 'before').map(([f]) => f) : []), ...(k < no ? beatQuestArmGiftsOf(k, 'after').map(([f]) => f) : []));
       const use = forms.slice(0, n * slots), plus = no <= 10 ? PLUS[no - 1] : Math.min(10, 5 + Math.floor((no - 10) / 2));
-      const arms = beatQuestNormalizeArms({ items: use.map((form, i) => ({ uid: `n${i}`, form, rarity: 'N', tier: 1, plus, dup: 0 })) }), armWield = {};
-      members.forEach((m, i) => { armWield[beatQuestMemberKey(m)] = Array.from({ length: BEAT_QUEST_ARM_SLOTS }, (_, s) => (use[i + s * n] ? `n${i + s * n}` : null)); });
-      cache.set(key, beatQuestForceSum(beatQuestForceTeam({ members, bank: {}, techs: {} }, { gear: { items: [] }, loadout: {}, arms, armWield, armSlots: slots })));
+      const arms = beatQuestNormalizeArms({ items: use.map((form, i) => ({ uid: `n${i}`, form, rarity: 'N', tier: 1, plus, dup: 0 })) });
+      const sumOf = (sps) => {
+        const members = sps.map((sp) => ({ sp, exp })), armWield = {};
+        members.forEach((m, i) => { armWield[beatQuestMemberKey(m)] = Array.from({ length: BEAT_QUEST_ARM_SLOTS }, (_, s) => (use[i + s * n] ? `n${i + s * n}` : null)); });
+        return beatQuestForceSum(beatQuestForceTeam({ members, bank: {}, techs: {} }, { gear: { items: [] }, loadout: {}, arms, armWield, armSlots: slots }));
+      };
+      // 3体そろうまでは、相棒にどれを選んだかで隊が違う。1体を基準にすると、ほかを選んだ人だけむずかしくなるので、3通りの平均にする
+      const T = BEAT_QUEST_TRIAL_TEAM, teams = n >= T.length ? [T.slice(0, n)] : T.map((_, r) => Array.from({ length: n }, (_x, i) => T[(r + i) % T.length]));
+      cache.set(key, Math.round(teams.reduce((x, sps) => x + sumOf(sps), 0) / teams.length));
     }
     return cache.get(key);
   };
 })();
+// その話(修行は Lv と同じ番号の話)の山場の前にもらう武器を、もう持っているか。地図と戦いで同じ物を使う。やり直しや2回目からは持っているので、入れた推奨と比べる
+//   arms … 武器の箱(BEAT_QUEST_STORE の arms)。付けていなくても、持っていれば「持っている」(外して弱くなった分は、そのまま数字に出す)
+const beatQuestForceGot = (arms, no) => { const items = arms && Array.isArray(arms.items) ? arms.items : []; return beatQuestArmGiftsOf(Math.max(1, Math.round(Number(no)) || 1), 'before').every(([form]) => items.some((w) => w && w.form === form)); };
 // 戦いから、物語・修行の段の決め手 { ratio: 隊の総合力 ÷ 推奨, ch: 章, no: 話 } を出す。物語・修行でなければ null
-const beatQuestDanStory = (b) => {
+const beatQuestDanStory = (b, arms) => {
   const run = b && b.run; if (!run || !(run.story || run.train)) return null;
-  const members = Array.isArray(b.members) ? b.members : [], need = beatQuestForceNeed(Number(run.trainLv) || Number(run.story) || 1, members.length);
+  const members = Array.isArray(b.members) ? b.members : [], lv = Number(run.trainLv) || Number(run.story) || 1, need = beatQuestForceNeed(lv, members.length, beatQuestForceGot(arms, lv));
   return { ratio: need > 0 && members.length ? beatQuestForceSum(members) / need : 1, ch: Number(run.ch) || 1, no: Number(run.story) || Number(run.trainLv) || 0 };
 };
