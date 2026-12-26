@@ -23,7 +23,7 @@ function BootDoorScreen({ ready, label, art, artId, shape, artOn, artInstant, on
     <main className={`mh-boot-screen mhb is-door ${ready ? 'is-ready' : 'is-loading-door'} ${calm ? 'is-calm' : ''}`} data-door-art={artId} data-door-shape={shape} aria-label="モンスターヒーロー" onPointerDownCapture={ready ? onTap : undefined}>
       <div className="bd-art"><img className={`mhb-art ${artOn ? 'is-on' : ''} ${artInstant ? 'is-now' : ''}`} data-boot-bg src={art} alt="" aria-hidden="true" onLoad={onArt} onError={onArtFail}/><i className="bd-veil" aria-hidden="true"></i></div>
       <div className="bd-slab">
-        <i className="bd-seat" aria-hidden="true"></i><i className="bd-ring" data-boot-gauge aria-hidden="true"><span className="r"><i></i></span><span className="l"><i></i></span></i><span className="bd-disc" data-boot-art aria-hidden="true"><i></i></span>
+        <i className="bd-seat" aria-hidden="true"></i><i className="bd-ring" data-boot-gauge aria-hidden="true"><span className="r"><i><b></b></i></span><span className="l"><i><b></b></i></span></i><span className="bd-disc" data-boot-art aria-hidden="true"><i></i></span>
         {ready ? <>
           <button type="button" className="bd-btn is-news" disabled={pressed} onPointerDown={stop} onClick={onNews}><HomeNewsMark/><span>お知らせ</span>{unread > 0 && <em data-changelog-entry-count={unread} aria-label={`未読${unread}件`}>{changelogBadgeText(unread)}</em>}</button>
           <button type="button" className="bd-btn is-set" disabled={pressed} onPointerDown={stop} onClick={onSettings}><Settings size={20} aria-hidden="true"/><span>設定</span></button>

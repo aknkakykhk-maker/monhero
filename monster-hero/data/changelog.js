@@ -75,6 +75,13 @@ const CHANGELOG = [
     assistantNotice: { id:'update_notice_burning_flower_v1', type:'content' },
   },
   {
+    date: "2026-12-26 18:51", type:'update', group:'other', status:'new', releaseFlag:'fxBundle', title:'タイトルの円盤石の枠を新しい絵に',
+    items:[
+      'タイトルの円盤石が、石の輪と金の爪の枠にはまるようになりました。',
+      '読み込みが進むほど、枠の溝に金色の光がのびていきます。',
+    ],
+  },
+  {
     date: "2026-12-26 18:51", type:'content', group:'rhythm', status:'new',
     title: 'モンヒロビートに新曲「さよならの前に」を追加しました',
     image: 'images/song-art/sayonara-no-mae-ni.jpg?v=cf76d4d66bd7',
