@@ -1,0 +1,560 @@
+{
+  "horizontal": {
+    "durationMatchedMs": 11800,
+    "unchangedMetadata": true,
+    "hits": {
+      "3500": {
+        "stopSamples": [
+          {
+            "t": 3500,
+            "relativeMs": 0,
+            "file": "frame-00223.png"
+          },
+          {
+            "t": 3533.3333333333285,
+            "relativeMs": 33.33333333332848,
+            "file": "frame-00224.png",
+            "MAE": 0.0,
+            "changesGt12": 0,
+            "sampledPixels": 292012
+          },
+          {
+            "t": 3566.6666666666642,
+            "relativeMs": 66.66666666666424,
+            "file": "frame-00225.png",
+            "MAE": 0.0,
+            "changesGt12": 0,
+            "sampledPixels": 303231
+          }
+        ],
+        "releaseSamples": [
+          {
+            "t": 3600,
+            "relativeMs": 100,
+            "file": "frame-00226.png",
+            "MAE": 7.126652326945639,
+            "changesGt12": 47936,
+            "sampledPixels": 306840
+          },
+          {
+            "t": 3633.3333333333285,
+            "relativeMs": 133.33333333332848,
+            "file": "frame-00227.png",
+            "MAE": 16.104693007947407,
+            "changesGt12": 84028,
+            "sampledPixels": 307983
+          }
+        ]
+      },
+      "5130": {
+        "stopSamples": [
+          {
+            "t": 5133.3333333333285,
+            "relativeMs": 3.3333333333284827,
+            "file": "frame-00272.png"
+          },
+          {
+            "t": 5166.666666666664,
+            "relativeMs": 36.66666666666424,
+            "file": "frame-00273.png",
+            "MAE": 0.0,
+            "changesGt12": 0,
+            "sampledPixels": 280961
+          },
+          {
+            "t": 5200,
+            "relativeMs": 70,
+            "file": "frame-00274.png",
+            "MAE": 0.0,
+            "changesGt12": 0,
+            "sampledPixels": 289400
+          }
+        ],
+        "releaseSamples": [
+          {
+            "t": 5233.3333333333285,
+            "relativeMs": 103.33333333332848,
+            "file": "frame-00275.png",
+            "MAE": 14.73334467930608,
+            "changesGt12": 68017,
+            "sampledPixels": 293790
+          },
+          {
+            "t": 5266.666666666664,
+            "relativeMs": 136.66666666666424,
+            "file": "frame-00276.png",
+            "MAE": 12.032229002606915,
+            "changesGt12": 83813,
+            "sampledPixels": 295624
+          }
+        ]
+      }
+    },
+    "coda": {
+      "sourceStartMs": 6890,
+      "brightFrames": 24,
+      "brightDurationFramesMs": 800.0,
+      "brightUntilMs": 7666.666666666664,
+      "from": 6900,
+      "to": 7833.3333333333285,
+      "count": 29,
+      "maxMAE": 64.86112225057722,
+      "maxChangedGt12": 329089,
+      "all": [
+        {
+          "t": 6900,
+          "file": "frame-00325.png",
+          "MAE": 0.0,
+          "changedGt12": 0
+        },
+        {
+          "t": 6933.3333333333285,
+          "file": "frame-00326.png",
+          "MAE": 0.0,
+          "changedGt12": 0
+        },
+        {
+          "t": 6966.666666666664,
+          "file": "frame-00327.png",
+          "MAE": 0.0,
+          "changedGt12": 0
+        },
+        {
+          "t": 7000,
+          "file": "frame-00328.png",
+          "MAE": 0.0,
+          "changedGt12": 0
+        },
+        {
+          "t": 7033.3333333333285,
+          "file": "frame-00329.png",
+          "MAE": 0.0,
+          "changedGt12": 0
+        },
+        {
+          "t": 7066.666666666664,
+          "file": "frame-00330.png",
+          "MAE": 0.0,
+          "changedGt12": 0
+        },
+        {
+          "t": 7100,
+          "file": "frame-00331.png",
+          "MAE": 0.0,
+          "changedGt12": 0
+        },
+        {
+          "t": 7133.3333333333285,
+          "file": "frame-00332.png",
+          "MAE": 0.0,
+          "changedGt12": 0
+        },
+        {
+          "t": 7166.666666666664,
+          "file": "frame-00333.png",
+          "MAE": 0.0,
+          "changedGt12": 0
+        },
+        {
+          "t": 7200,
+          "file": "frame-00334.png",
+          "MAE": 0.0,
+          "changedGt12": 0
+        },
+        {
+          "t": 7233.3333333333285,
+          "file": "frame-00335.png",
+          "MAE": 0.0,
+          "changedGt12": 0
+        },
+        {
+          "t": 7266.666666666664,
+          "file": "frame-00336.png",
+          "MAE": 0.0,
+          "changedGt12": 0
+        },
+        {
+          "t": 7300,
+          "file": "frame-00337.png",
+          "MAE": 0.0,
+          "changedGt12": 0
+        },
+        {
+          "t": 7333.3333333333285,
+          "file": "frame-00338.png",
+          "MAE": 0.0,
+          "changedGt12": 0
+        },
+        {
+          "t": 7366.666666666664,
+          "file": "frame-00339.png",
+          "MAE": 0.0,
+          "changedGt12": 0
+        },
+        {
+          "t": 7400,
+          "file": "frame-00340.png",
+          "MAE": 0.0,
+          "changedGt12": 0
+        },
+        {
+          "t": 7433.3333333333285,
+          "file": "frame-00341.png",
+          "MAE": 0.0,
+          "changedGt12": 0
+        },
+        {
+          "t": 7466.666666666664,
+          "file": "frame-00342.png",
+          "MAE": 0.0,
+          "changedGt12": 0
+        },
+        {
+          "t": 7500,
+          "file": "frame-00343.png",
+          "MAE": 0.0,
+          "changedGt12": 0
+        },
+        {
+          "t": 7533.3333333333285,
+          "file": "frame-00344.png",
+          "MAE": 0.0,
+          "changedGt12": 0
+        },
+        {
+          "t": 7566.666666666664,
+          "file": "frame-00345.png",
+          "MAE": 0.0,
+          "changedGt12": 0
+        },
+        {
+          "t": 7600,
+          "file": "frame-00346.png",
+          "MAE": 0.0,
+          "changedGt12": 0
+        },
+        {
+          "t": 7633.3333333333285,
+          "file": "frame-00347.png",
+          "MAE": 0.0,
+          "changedGt12": 0
+        },
+        {
+          "t": 7666.666666666664,
+          "file": "frame-00348.png",
+          "MAE": 0.0,
+          "changedGt12": 0
+        },
+        {
+          "t": 7700,
+          "file": "frame-00349.png",
+          "MAE": 5.1413659010815405,
+          "changedGt12": 58503
+        },
+        {
+          "t": 7733.3333333333285,
+          "file": "frame-00350.png",
+          "MAE": 19.88878154494268,
+          "changedGt12": 283618
+        },
+        {
+          "t": 7766.666666666664,
+          "file": "frame-00351.png",
+          "MAE": 34.93098898205533,
+          "changedGt12": 318168
+        },
+        {
+          "t": 7800,
+          "file": "frame-00352.png",
+          "MAE": 49.935333373840486,
+          "changedGt12": 328138
+        },
+        {
+          "t": 7833.3333333333285,
+          "file": "frame-00353.png",
+          "MAE": 64.86112225057722,
+          "changedGt12": 329089
+        }
+      ]
+    }
+  },
+  "vertical": {
+    "durationMatchedMs": 11800,
+    "unchangedMetadata": true,
+    "hits": {
+      "3500": {
+        "stopSamples": [
+          {
+            "t": 3500,
+            "relativeMs": 0,
+            "file": "frame-00223.png"
+          },
+          {
+            "t": 3533.3333333333285,
+            "relativeMs": 33.33333333332848,
+            "file": "frame-00224.png",
+            "MAE": 0.0,
+            "changesGt12": 0,
+            "sampledPixels": 291864
+          },
+          {
+            "t": 3566.6666666666642,
+            "relativeMs": 66.66666666666424,
+            "file": "frame-00225.png",
+            "MAE": 0.0,
+            "changesGt12": 0,
+            "sampledPixels": 303360
+          }
+        ],
+        "releaseSamples": [
+          {
+            "t": 3600,
+            "relativeMs": 100,
+            "file": "frame-00226.png",
+            "MAE": 5.443112067466528,
+            "changesGt12": 38149,
+            "sampledPixels": 306720
+          },
+          {
+            "t": 3633.3333333333285,
+            "relativeMs": 133.33333333332848,
+            "file": "frame-00227.png",
+            "MAE": 9.363418933345459,
+            "changesGt12": 54324,
+            "sampledPixels": 307866
+          }
+        ]
+      },
+      "5130": {
+        "stopSamples": [
+          {
+            "t": 5133.3333333333285,
+            "relativeMs": 3.3333333333284827,
+            "file": "frame-00272.png"
+          },
+          {
+            "t": 5166.666666666664,
+            "relativeMs": 36.66666666666424,
+            "file": "frame-00273.png",
+            "MAE": 0.0,
+            "changesGt12": 0,
+            "sampledPixels": 252527
+          },
+          {
+            "t": 5200,
+            "relativeMs": 70,
+            "file": "frame-00274.png",
+            "MAE": 0.0,
+            "changesGt12": 0,
+            "sampledPixels": 277640
+          }
+        ],
+        "releaseSamples": [
+          {
+            "t": 5233.3333333333285,
+            "relativeMs": 103.33333333332848,
+            "file": "frame-00275.png",
+            "MAE": 13.43903438538492,
+            "changesGt12": 60828,
+            "sampledPixels": 290385
+          },
+          {
+            "t": 5266.666666666664,
+            "relativeMs": 136.66666666666424,
+            "file": "frame-00276.png",
+            "MAE": 10.565681745724888,
+            "changesGt12": 67691,
+            "sampledPixels": 294846
+          }
+        ]
+      }
+    },
+    "coda": {
+      "sourceStartMs": 6890,
+      "brightFrames": 24,
+      "brightDurationFramesMs": 800.0,
+      "brightUntilMs": 7666.666666666664,
+      "from": 6900,
+      "to": 7833.3333333333285,
+      "count": 29,
+      "maxMAE": 78.97542228703367,
+      "maxChangedGt12": 329138,
+      "all": [
+        {
+          "t": 6900,
+          "file": "frame-00325.png",
+          "MAE": 0.0,
+          "changedGt12": 0
+        },
+        {
+          "t": 6933.3333333333285,
+          "file": "frame-00326.png",
+          "MAE": 0.0,
+          "changedGt12": 0
+        },
+        {
+          "t": 6966.666666666664,
+          "file": "frame-00327.png",
+          "MAE": 0.0,
+          "changedGt12": 0
+        },
+        {
+          "t": 7000,
+          "file": "frame-00328.png",
+          "MAE": 0.0,
+          "changedGt12": 0
+        },
+        {
+          "t": 7033.3333333333285,
+          "file": "frame-00329.png",
+          "MAE": 0.0,
+          "changedGt12": 0
+        },
+        {
+          "t": 7066.666666666664,
+          "file": "frame-00330.png",
+          "MAE": 0.0,
+          "changedGt12": 0
+        },
+        {
+          "t": 7100,
+          "file": "frame-00331.png",
+          "MAE": 0.0,
+          "changedGt12": 0
+        },
+        {
+          "t": 7133.3333333333285,
+          "file": "frame-00332.png",
+          "MAE": 0.0,
+          "changedGt12": 0
+        },
+        {
+          "t": 7166.666666666664,
+          "file": "frame-00333.png",
+          "MAE": 0.0,
+          "changedGt12": 0
+        },
+        {
+          "t": 7200,
+          "file": "frame-00334.png",
+          "MAE": 0.0,
+          "changedGt12": 0
+        },
+        {
+          "t": 7233.3333333333285,
+          "file": "frame-00335.png",
+          "MAE": 0.0,
+          "changedGt12": 0
+        },
+        {
+          "t": 7266.666666666664,
+          "file": "frame-00336.png",
+          "MAE": 0.0,
+          "changedGt12": 0
+        },
+        {
+          "t": 7300,
+          "file": "frame-00337.png",
+          "MAE": 0.0,
+          "changedGt12": 0
+        },
+        {
+          "t": 7333.3333333333285,
+          "file": "frame-00338.png",
+          "MAE": 0.0,
+          "changedGt12": 0
+        },
+        {
+          "t": 7366.666666666664,
+          "file": "frame-00339.png",
+          "MAE": 0.0,
+          "changedGt12": 0
+        },
+        {
+          "t": 7400,
+          "file": "frame-00340.png",
+          "MAE": 0.0,
+          "changedGt12": 0
+        },
+        {
+          "t": 7433.3333333333285,
+          "file": "frame-00341.png",
+          "MAE": 0.0,
+          "changedGt12": 0
+        },
+        {
+          "t": 7466.666666666664,
+          "file": "frame-00342.png",
+          "MAE": 0.0,
+          "changedGt12": 0
+        },
+        {
+          "t": 7500,
+          "file": "frame-00343.png",
+          "MAE": 0.0,
+          "changedGt12": 0
+        },
+        {
+          "t": 7533.3333333333285,
+          "file": "frame-00344.png",
+          "MAE": 0.0,
+          "changedGt12": 0
+        },
+        {
+          "t": 7566.666666666664,
+          "file": "frame-00345.png",
+          "MAE": 0.0,
+          "changedGt12": 0
+        },
+        {
+          "t": 7600,
+          "file": "frame-00346.png",
+          "MAE": 0.0,
+          "changedGt12": 0
+        },
+        {
+          "t": 7633.3333333333285,
+          "file": "frame-00347.png",
+          "MAE": 0.0,
+          "changedGt12": 0
+        },
+        {
+          "t": 7666.666666666664,
+          "file": "frame-00348.png",
+          "MAE": 0.0,
+          "changedGt12": 0
+        },
+        {
+          "t": 7700,
+          "file": "frame-00349.png",
+          "MAE": 6.1180459351075465,
+          "changedGt12": 82258
+        },
+        {
+          "t": 7733.3333333333285,
+          "file": "frame-00350.png",
+          "MAE": 24.157954591485396,
+          "changedGt12": 315407
+        },
+        {
+          "t": 7766.666666666664,
+          "file": "frame-00351.png",
+          "MAE": 42.47945477376757,
+          "changedGt12": 328403
+        },
+        {
+          "t": 7800,
+          "file": "frame-00352.png",
+          "MAE": 60.768925952930694,
+          "changedGt12": 329057
+        },
+        {
+          "t": 7833.3333333333285,
+          "file": "frame-00353.png",
+          "MAE": 78.97542228703367,
+          "changedGt12": 329138
+        }
+      ]
+    }
+  }
+}

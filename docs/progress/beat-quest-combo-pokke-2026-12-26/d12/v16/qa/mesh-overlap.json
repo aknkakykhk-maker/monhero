@@ -1,0 +1,2304 @@
+{
+  "horizontal": {
+    "meshByActor": {
+      "Kuromy": {
+        "minRelativeArea": 0.07515927614128777,
+        "negative": 0,
+        "zero": 0,
+        "samples": 190,
+        "totalTriangles": 353780,
+        "worst": {
+          "t": 4300,
+          "file": "frame-00247.png"
+        }
+      },
+      "Foe": {
+        "minRelativeArea": 0.10192219482695355,
+        "negative": 0,
+        "zero": 0,
+        "samples": 42,
+        "totalTriangles": 50148,
+        "worst": {
+          "t": 3700,
+          "file": "frame-00229.png"
+        }
+      }
+    },
+    "pixieMeshKeys": 115,
+    "pixieLayers": {
+      "3": {
+        "minRelativeArea": 0.6192409757662702,
+        "negative": 0,
+        "tiny": 0,
+        "totalTriangles": 23920,
+        "samples": 115,
+        "worst": {
+          "t": 2866.6666666666642,
+          "file": "frame-00204.png"
+        }
+      },
+      "4": {
+        "minRelativeArea": 0.7110321098639641,
+        "negative": 0,
+        "tiny": 0,
+        "totalTriangles": 23920,
+        "samples": 115,
+        "worst": {
+          "t": 3000,
+          "file": "frame-00208.png"
+        }
+      },
+      "0": {
+        "minRelativeArea": 0.3760717502352494,
+        "negative": 0,
+        "tiny": 0,
+        "totalTriangles": 139840,
+        "samples": 115,
+        "worst": {
+          "t": 2866.6666666666642,
+          "file": "frame-00204.png"
+        }
+      },
+      "1": {
+        "minRelativeArea": 0.2865493202375041,
+        "negative": 0,
+        "tiny": 0,
+        "totalTriangles": 17020,
+        "samples": 115,
+        "worst": {
+          "t": 2866.6666666666642,
+          "file": "frame-00204.png"
+        }
+      },
+      "2": {
+        "minRelativeArea": 0.2568132756162941,
+        "negative": 0,
+        "tiny": 0,
+        "totalTriangles": 16790,
+        "samples": 115,
+        "worst": {
+          "t": 1266.6666666666642,
+          "file": "frame-00156.png"
+        }
+      }
+    },
+    "overlap": [
+      {
+        "t": 2400,
+        "videoMs": 6333.333333333333,
+        "file": "frame-00190.png",
+        "pixieAlphaArea": 32632,
+        "foeAlphaArea": 79809,
+        "intersectionPixels": 0,
+        "pixieNumberBoxIntersection": 0,
+        "intersectionBounds": null,
+        "scale": [
+          1.5,
+          1.5
+        ],
+        "note": "drawImage alpha-only masks; ignores non-image fill and clip; conservative, verify actual frames"
+      },
+      {
+        "t": 2433.3333333333285,
+        "videoMs": 6366.666666666667,
+        "file": "frame-00191.png",
+        "pixieAlphaArea": 32632,
+        "foeAlphaArea": 79809,
+        "intersectionPixels": 0,
+        "pixieNumberBoxIntersection": 0,
+        "intersectionBounds": null,
+        "scale": [
+          1.5,
+          1.5
+        ],
+        "note": "drawImage alpha-only masks; ignores non-image fill and clip; conservative, verify actual frames"
+      },
+      {
+        "t": 2466.6666666666642,
+        "videoMs": 6400,
+        "file": "frame-00192.png",
+        "pixieAlphaArea": 101824,
+        "foeAlphaArea": 0,
+        "intersectionPixels": 0,
+        "pixieNumberBoxIntersection": 0,
+        "intersectionBounds": null,
+        "scale": [
+          1.5,
+          1.5
+        ],
+        "note": "drawImage alpha-only masks; ignores non-image fill and clip; conservative, verify actual frames"
+      },
+      {
+        "t": 2500,
+        "videoMs": 6433.333333333333,
+        "file": "frame-00193.png",
+        "pixieAlphaArea": 101927,
+        "foeAlphaArea": 0,
+        "intersectionPixels": 0,
+        "pixieNumberBoxIntersection": 0,
+        "intersectionBounds": null,
+        "scale": [
+          1.5,
+          1.5
+        ],
+        "note": "drawImage alpha-only masks; ignores non-image fill and clip; conservative, verify actual frames"
+      },
+      {
+        "t": 2533.3333333333285,
+        "videoMs": 6466.666666666667,
+        "file": "frame-00194.png",
+        "pixieAlphaArea": 102155,
+        "foeAlphaArea": 0,
+        "intersectionPixels": 0,
+        "pixieNumberBoxIntersection": 0,
+        "intersectionBounds": null,
+        "scale": [
+          1.5,
+          1.5
+        ],
+        "note": "drawImage alpha-only masks; ignores non-image fill and clip; conservative, verify actual frames"
+      },
+      {
+        "t": 2566.6666666666642,
+        "videoMs": 6500,
+        "file": "frame-00195.png",
+        "pixieAlphaArea": 102317,
+        "foeAlphaArea": 0,
+        "intersectionPixels": 0,
+        "pixieNumberBoxIntersection": 0,
+        "intersectionBounds": null,
+        "scale": [
+          1.5,
+          1.5
+        ],
+        "note": "drawImage alpha-only masks; ignores non-image fill and clip; conservative, verify actual frames"
+      },
+      {
+        "t": 2600,
+        "videoMs": 6533.333333333333,
+        "file": "frame-00196.png",
+        "pixieAlphaArea": 102429,
+        "foeAlphaArea": 0,
+        "intersectionPixels": 0,
+        "pixieNumberBoxIntersection": 0,
+        "intersectionBounds": null,
+        "scale": [
+          1.5,
+          1.5
+        ],
+        "note": "drawImage alpha-only masks; ignores non-image fill and clip; conservative, verify actual frames"
+      },
+      {
+        "t": 2633.3333333333285,
+        "videoMs": 6566.666666666667,
+        "file": "frame-00197.png",
+        "pixieAlphaArea": 102414,
+        "foeAlphaArea": 0,
+        "intersectionPixels": 0,
+        "pixieNumberBoxIntersection": 0,
+        "intersectionBounds": null,
+        "scale": [
+          1.5,
+          1.5
+        ],
+        "note": "drawImage alpha-only masks; ignores non-image fill and clip; conservative, verify actual frames"
+      },
+      {
+        "t": 2666.6666666666642,
+        "videoMs": 6600,
+        "file": "frame-00198.png",
+        "pixieAlphaArea": 102323,
+        "foeAlphaArea": 0,
+        "intersectionPixels": 0,
+        "pixieNumberBoxIntersection": 0,
+        "intersectionBounds": null,
+        "scale": [
+          1.5,
+          1.5
+        ],
+        "note": "drawImage alpha-only masks; ignores non-image fill and clip; conservative, verify actual frames"
+      },
+      {
+        "t": 2700,
+        "videoMs": 6633.333333333333,
+        "file": "frame-00199.png",
+        "pixieAlphaArea": 102185,
+        "foeAlphaArea": 0,
+        "intersectionPixels": 0,
+        "pixieNumberBoxIntersection": 0,
+        "intersectionBounds": null,
+        "scale": [
+          1.5,
+          1.5
+        ],
+        "note": "drawImage alpha-only masks; ignores non-image fill and clip; conservative, verify actual frames"
+      },
+      {
+        "t": 2733.3333333333285,
+        "videoMs": 6666.666666666667,
+        "file": "frame-00200.png",
+        "pixieAlphaArea": 102175,
+        "foeAlphaArea": 0,
+        "intersectionPixels": 0,
+        "pixieNumberBoxIntersection": 0,
+        "intersectionBounds": null,
+        "scale": [
+          1.5,
+          1.5
+        ],
+        "note": "drawImage alpha-only masks; ignores non-image fill and clip; conservative, verify actual frames"
+      },
+      {
+        "t": 2766.6666666666642,
+        "videoMs": 6700,
+        "file": "frame-00201.png",
+        "pixieAlphaArea": 101952,
+        "foeAlphaArea": 0,
+        "intersectionPixels": 0,
+        "pixieNumberBoxIntersection": 0,
+        "intersectionBounds": null,
+        "scale": [
+          1.5,
+          1.5
+        ],
+        "note": "drawImage alpha-only masks; ignores non-image fill and clip; conservative, verify actual frames"
+      },
+      {
+        "t": 2800,
+        "videoMs": 6733.333333333333,
+        "file": "frame-00202.png",
+        "pixieAlphaArea": 101431,
+        "foeAlphaArea": 0,
+        "intersectionPixels": 0,
+        "pixieNumberBoxIntersection": 0,
+        "intersectionBounds": null,
+        "scale": [
+          1.5,
+          1.5
+        ],
+        "note": "drawImage alpha-only masks; ignores non-image fill and clip; conservative, verify actual frames"
+      },
+      {
+        "t": 2833.3333333333285,
+        "videoMs": 6766.666666666667,
+        "file": "frame-00203.png",
+        "pixieAlphaArea": 101160,
+        "foeAlphaArea": 0,
+        "intersectionPixels": 0,
+        "pixieNumberBoxIntersection": 0,
+        "intersectionBounds": null,
+        "scale": [
+          1.5,
+          1.5
+        ],
+        "note": "drawImage alpha-only masks; ignores non-image fill and clip; conservative, verify actual frames"
+      },
+      {
+        "t": 2866.6666666666642,
+        "videoMs": 6800,
+        "file": "frame-00204.png",
+        "pixieAlphaArea": 101114,
+        "foeAlphaArea": 0,
+        "intersectionPixels": 0,
+        "pixieNumberBoxIntersection": 0,
+        "intersectionBounds": null,
+        "scale": [
+          1.5,
+          1.5
+        ],
+        "note": "drawImage alpha-only masks; ignores non-image fill and clip; conservative, verify actual frames"
+      },
+      {
+        "t": 2900,
+        "videoMs": 6833.333333333333,
+        "file": "frame-00205.png",
+        "pixieAlphaArea": 101176,
+        "foeAlphaArea": 0,
+        "intersectionPixels": 0,
+        "pixieNumberBoxIntersection": 0,
+        "intersectionBounds": null,
+        "scale": [
+          1.5,
+          1.5
+        ],
+        "note": "drawImage alpha-only masks; ignores non-image fill and clip; conservative, verify actual frames"
+      },
+      {
+        "t": 2933.3333333333285,
+        "videoMs": 6866.666666666667,
+        "file": "frame-00206.png",
+        "pixieAlphaArea": 101249,
+        "foeAlphaArea": 0,
+        "intersectionPixels": 0,
+        "pixieNumberBoxIntersection": 0,
+        "intersectionBounds": null,
+        "scale": [
+          1.5,
+          1.5
+        ],
+        "note": "drawImage alpha-only masks; ignores non-image fill and clip; conservative, verify actual frames"
+      },
+      {
+        "t": 2966.6666666666642,
+        "videoMs": 6900,
+        "file": "frame-00207.png",
+        "pixieAlphaArea": 101266,
+        "foeAlphaArea": 0,
+        "intersectionPixels": 0,
+        "pixieNumberBoxIntersection": 0,
+        "intersectionBounds": null,
+        "scale": [
+          1.5,
+          1.5
+        ],
+        "note": "drawImage alpha-only masks; ignores non-image fill and clip; conservative, verify actual frames"
+      },
+      {
+        "t": 3000,
+        "videoMs": 6933.333333333333,
+        "file": "frame-00208.png",
+        "pixieAlphaArea": 31401,
+        "foeAlphaArea": 145419,
+        "intersectionPixels": 0,
+        "pixieNumberBoxIntersection": 0,
+        "intersectionBounds": null,
+        "scale": [
+          1.5,
+          1.5
+        ],
+        "note": "drawImage alpha-only masks; ignores non-image fill and clip; conservative, verify actual frames"
+      },
+      {
+        "t": 3033.3333333333285,
+        "videoMs": 6966.666666666667,
+        "file": "frame-00209.png",
+        "pixieAlphaArea": 31473,
+        "foeAlphaArea": 144944,
+        "intersectionPixels": 0,
+        "pixieNumberBoxIntersection": 0,
+        "intersectionBounds": null,
+        "scale": [
+          1.5,
+          1.5
+        ],
+        "note": "drawImage alpha-only masks; ignores non-image fill and clip; conservative, verify actual frames"
+      },
+      {
+        "t": 3066.6666666666642,
+        "videoMs": 7000,
+        "file": "frame-00210.png",
+        "pixieAlphaArea": 31583,
+        "foeAlphaArea": 144717,
+        "intersectionPixels": 0,
+        "pixieNumberBoxIntersection": 0,
+        "intersectionBounds": null,
+        "scale": [
+          1.5,
+          1.5
+        ],
+        "note": "drawImage alpha-only masks; ignores non-image fill and clip; conservative, verify actual frames"
+      },
+      {
+        "t": 3100,
+        "videoMs": 7033.333333333333,
+        "file": "frame-00211.png",
+        "pixieAlphaArea": 31822,
+        "foeAlphaArea": 144518,
+        "intersectionPixels": 0,
+        "pixieNumberBoxIntersection": 0,
+        "intersectionBounds": null,
+        "scale": [
+          1.5,
+          1.5
+        ],
+        "note": "drawImage alpha-only masks; ignores non-image fill and clip; conservative, verify actual frames"
+      },
+      {
+        "t": 3133.3333333333285,
+        "videoMs": 7066.666666666667,
+        "file": "frame-00212.png",
+        "pixieAlphaArea": 32048,
+        "foeAlphaArea": 144056,
+        "intersectionPixels": 0,
+        "pixieNumberBoxIntersection": 0,
+        "intersectionBounds": null,
+        "scale": [
+          1.5,
+          1.5
+        ],
+        "note": "drawImage alpha-only masks; ignores non-image fill and clip; conservative, verify actual frames"
+      },
+      {
+        "t": 3166.6666666666642,
+        "videoMs": 7100,
+        "file": "frame-00213.png",
+        "pixieAlphaArea": 32347,
+        "foeAlphaArea": 143641,
+        "intersectionPixels": 0,
+        "pixieNumberBoxIntersection": 0,
+        "intersectionBounds": null,
+        "scale": [
+          1.5,
+          1.5
+        ],
+        "note": "drawImage alpha-only masks; ignores non-image fill and clip; conservative, verify actual frames"
+      },
+      {
+        "t": 3200,
+        "videoMs": 7133.333333333333,
+        "file": "frame-00214.png",
+        "pixieAlphaArea": 32718,
+        "foeAlphaArea": 143855,
+        "intersectionPixels": 0,
+        "pixieNumberBoxIntersection": 0,
+        "intersectionBounds": null,
+        "scale": [
+          1.5,
+          1.5
+        ],
+        "note": "drawImage alpha-only masks; ignores non-image fill and clip; conservative, verify actual frames"
+      },
+      {
+        "t": 3233.3333333333285,
+        "videoMs": 7166.666666666667,
+        "file": "frame-00215.png",
+        "pixieAlphaArea": 33045,
+        "foeAlphaArea": 143866,
+        "intersectionPixels": 0,
+        "pixieNumberBoxIntersection": 0,
+        "intersectionBounds": null,
+        "scale": [
+          1.5,
+          1.5
+        ],
+        "note": "drawImage alpha-only masks; ignores non-image fill and clip; conservative, verify actual frames"
+      },
+      {
+        "t": 3266.6666666666642,
+        "videoMs": 7200,
+        "file": "frame-00216.png",
+        "pixieAlphaArea": 33457,
+        "foeAlphaArea": 143657,
+        "intersectionPixels": 0,
+        "pixieNumberBoxIntersection": 0,
+        "intersectionBounds": null,
+        "scale": [
+          1.5,
+          1.5
+        ],
+        "note": "drawImage alpha-only masks; ignores non-image fill and clip; conservative, verify actual frames"
+      },
+      {
+        "t": 3300,
+        "videoMs": 7233.333333333333,
+        "file": "frame-00217.png",
+        "pixieAlphaArea": 33769,
+        "foeAlphaArea": 143789,
+        "intersectionPixels": 0,
+        "pixieNumberBoxIntersection": 0,
+        "intersectionBounds": null,
+        "scale": [
+          1.5,
+          1.5
+        ],
+        "note": "drawImage alpha-only masks; ignores non-image fill and clip; conservative, verify actual frames"
+      },
+      {
+        "t": 3333.3333333333285,
+        "videoMs": 7266.666666666667,
+        "file": "frame-00218.png",
+        "pixieAlphaArea": 34120,
+        "foeAlphaArea": 143649,
+        "intersectionPixels": 0,
+        "pixieNumberBoxIntersection": 0,
+        "intersectionBounds": null,
+        "scale": [
+          1.5,
+          1.5
+        ],
+        "note": "drawImage alpha-only masks; ignores non-image fill and clip; conservative, verify actual frames"
+      },
+      {
+        "t": 3366.6666666666642,
+        "videoMs": 7300,
+        "file": "frame-00219.png",
+        "pixieAlphaArea": 34480,
+        "foeAlphaArea": 143849,
+        "intersectionPixels": 0,
+        "pixieNumberBoxIntersection": 0,
+        "intersectionBounds": null,
+        "scale": [
+          1.5,
+          1.5
+        ],
+        "note": "drawImage alpha-only masks; ignores non-image fill and clip; conservative, verify actual frames"
+      },
+      {
+        "t": 3400,
+        "videoMs": 7333.333333333333,
+        "file": "frame-00220.png",
+        "pixieAlphaArea": 34717,
+        "foeAlphaArea": 143804,
+        "intersectionPixels": 0,
+        "pixieNumberBoxIntersection": 0,
+        "intersectionBounds": null,
+        "scale": [
+          1.5,
+          1.5
+        ],
+        "note": "drawImage alpha-only masks; ignores non-image fill and clip; conservative, verify actual frames"
+      },
+      {
+        "t": 3433.3333333333285,
+        "videoMs": 7366.666666666667,
+        "file": "frame-00221.png",
+        "pixieAlphaArea": 34904,
+        "foeAlphaArea": 143108,
+        "intersectionPixels": 0,
+        "pixieNumberBoxIntersection": 0,
+        "intersectionBounds": null,
+        "scale": [
+          1.5,
+          1.5
+        ],
+        "note": "drawImage alpha-only masks; ignores non-image fill and clip; conservative, verify actual frames"
+      },
+      {
+        "t": 3466.6666666666642,
+        "videoMs": 7400,
+        "file": "frame-00222.png",
+        "pixieAlphaArea": 35057,
+        "foeAlphaArea": 137596,
+        "intersectionPixels": 0,
+        "pixieNumberBoxIntersection": 0,
+        "intersectionBounds": null,
+        "scale": [
+          1.5,
+          1.5
+        ],
+        "note": "drawImage alpha-only masks; ignores non-image fill and clip; conservative, verify actual frames"
+      },
+      {
+        "t": 3500,
+        "videoMs": 7433.333333333333,
+        "file": "frame-00223.png",
+        "pixieAlphaArea": 35134,
+        "foeAlphaArea": 133294,
+        "intersectionPixels": 1189,
+        "pixieNumberBoxIntersection": 0,
+        "intersectionBounds": [
+          482.67,
+          130.67,
+          532.67,
+          300.67
+        ],
+        "scale": [
+          1.5,
+          1.5
+        ],
+        "note": "drawImage alpha-only masks; ignores non-image fill and clip; conservative, verify actual frames"
+      },
+      {
+        "t": 3533.3333333333285,
+        "videoMs": 7466.666666666667,
+        "file": "frame-00224.png",
+        "pixieAlphaArea": 35134,
+        "foeAlphaArea": 133294,
+        "intersectionPixels": 1189,
+        "pixieNumberBoxIntersection": 0,
+        "intersectionBounds": [
+          482.67,
+          130.67,
+          532.67,
+          300.67
+        ],
+        "scale": [
+          1.5,
+          1.5
+        ],
+        "note": "drawImage alpha-only masks; ignores non-image fill and clip; conservative, verify actual frames"
+      },
+      {
+        "t": 3566.6666666666642,
+        "videoMs": 7500,
+        "file": "frame-00225.png",
+        "pixieAlphaArea": 35134,
+        "foeAlphaArea": 133294,
+        "intersectionPixels": 1189,
+        "pixieNumberBoxIntersection": 0,
+        "intersectionBounds": [
+          482.67,
+          130.67,
+          532.67,
+          300.67
+        ],
+        "scale": [
+          1.5,
+          1.5
+        ],
+        "note": "drawImage alpha-only masks; ignores non-image fill and clip; conservative, verify actual frames"
+      },
+      {
+        "t": 3600,
+        "videoMs": 7533.333333333333,
+        "file": "frame-00226.png",
+        "pixieAlphaArea": 35133,
+        "foeAlphaArea": 134027,
+        "intersectionPixels": 971,
+        "pixieNumberBoxIntersection": 0,
+        "intersectionBounds": [
+          484,
+          134,
+          530.67,
+          226.67
+        ],
+        "scale": [
+          1.5,
+          1.5
+        ],
+        "note": "drawImage alpha-only masks; ignores non-image fill and clip; conservative, verify actual frames"
+      },
+      {
+        "t": 3633.3333333333285,
+        "videoMs": 7566.666666666667,
+        "file": "frame-00227.png",
+        "pixieAlphaArea": 35124,
+        "foeAlphaArea": 138393,
+        "intersectionPixels": 518,
+        "pixieNumberBoxIntersection": 0,
+        "intersectionBounds": [
+          489.33,
+          185.33,
+          518,
+          224
+        ],
+        "scale": [
+          1.5,
+          1.5
+        ],
+        "note": "drawImage alpha-only masks; ignores non-image fill and clip; conservative, verify actual frames"
+      },
+      {
+        "t": 3666.6666666666642,
+        "videoMs": 7600,
+        "file": "frame-00228.png",
+        "pixieAlphaArea": 35103,
+        "foeAlphaArea": 141203,
+        "intersectionPixels": 1271,
+        "pixieNumberBoxIntersection": 0,
+        "intersectionBounds": [
+          470.67,
+          180,
+          501.33,
+          218
+        ],
+        "scale": [
+          1.5,
+          1.5
+        ],
+        "note": "drawImage alpha-only masks; ignores non-image fill and clip; conservative, verify actual frames"
+      },
+      {
+        "t": 3700,
+        "videoMs": 7633.333333333333,
+        "file": "frame-00229.png",
+        "pixieAlphaArea": 35100,
+        "foeAlphaArea": 134424,
+        "intersectionPixels": 24,
+        "pixieNumberBoxIntersection": 0,
+        "intersectionBounds": [
+          481.33,
+          176,
+          486.67,
+          180
+        ],
+        "scale": [
+          1.5,
+          1.5
+        ],
+        "note": "drawImage alpha-only masks; ignores non-image fill and clip; conservative, verify actual frames"
+      },
+      {
+        "t": 3733.3333333333285,
+        "videoMs": 7666.666666666667,
+        "file": "frame-00230.png",
+        "pixieAlphaArea": 35125,
+        "foeAlphaArea": 115455,
+        "intersectionPixels": 0,
+        "pixieNumberBoxIntersection": 0,
+        "intersectionBounds": null,
+        "scale": [
+          1.5,
+          1.5
+        ],
+        "note": "drawImage alpha-only masks; ignores non-image fill and clip; conservative, verify actual frames"
+      },
+      {
+        "t": 3766.6666666666642,
+        "videoMs": 7700,
+        "file": "frame-00231.png",
+        "pixieAlphaArea": 35125,
+        "foeAlphaArea": 100358,
+        "intersectionPixels": 0,
+        "pixieNumberBoxIntersection": 0,
+        "intersectionBounds": null,
+        "scale": [
+          1.5,
+          1.5
+        ],
+        "note": "drawImage alpha-only masks; ignores non-image fill and clip; conservative, verify actual frames"
+      },
+      {
+        "t": 3800,
+        "videoMs": 7733.333333333333,
+        "file": "frame-00232.png",
+        "pixieAlphaArea": 35125,
+        "foeAlphaArea": 89492,
+        "intersectionPixels": 0,
+        "pixieNumberBoxIntersection": 0,
+        "intersectionBounds": null,
+        "scale": [
+          1.5,
+          1.5
+        ],
+        "note": "drawImage alpha-only masks; ignores non-image fill and clip; conservative, verify actual frames"
+      },
+      {
+        "t": 3833.3333333333285,
+        "videoMs": 7766.666666666667,
+        "file": "frame-00233.png",
+        "pixieAlphaArea": 35125,
+        "foeAlphaArea": 87051,
+        "intersectionPixels": 0,
+        "pixieNumberBoxIntersection": 0,
+        "intersectionBounds": null,
+        "scale": [
+          1.5,
+          1.5
+        ],
+        "note": "drawImage alpha-only masks; ignores non-image fill and clip; conservative, verify actual frames"
+      },
+      {
+        "t": 3866.6666666666642,
+        "videoMs": 7800,
+        "file": "frame-00234.png",
+        "pixieAlphaArea": 35125,
+        "foeAlphaArea": 93127,
+        "intersectionPixels": 0,
+        "pixieNumberBoxIntersection": 0,
+        "intersectionBounds": null,
+        "scale": [
+          1.5,
+          1.5
+        ],
+        "note": "drawImage alpha-only masks; ignores non-image fill and clip; conservative, verify actual frames"
+      },
+      {
+        "t": 3900,
+        "videoMs": 7833.333333333333,
+        "file": "frame-00235.png",
+        "pixieAlphaArea": 35125,
+        "foeAlphaArea": 103287,
+        "intersectionPixels": 0,
+        "pixieNumberBoxIntersection": 0,
+        "intersectionBounds": null,
+        "scale": [
+          1.5,
+          1.5
+        ],
+        "note": "drawImage alpha-only masks; ignores non-image fill and clip; conservative, verify actual frames"
+      },
+      {
+        "t": 3933.3333333333285,
+        "videoMs": 7866.666666666667,
+        "file": "frame-00236.png",
+        "pixieAlphaArea": 35125,
+        "foeAlphaArea": 112599,
+        "intersectionPixels": 0,
+        "pixieNumberBoxIntersection": 0,
+        "intersectionBounds": null,
+        "scale": [
+          1.5,
+          1.5
+        ],
+        "note": "drawImage alpha-only masks; ignores non-image fill and clip; conservative, verify actual frames"
+      },
+      {
+        "t": 3966.6666666666642,
+        "videoMs": 7900,
+        "file": "frame-00237.png",
+        "pixieAlphaArea": 35125,
+        "foeAlphaArea": 117670,
+        "intersectionPixels": 0,
+        "pixieNumberBoxIntersection": 0,
+        "intersectionBounds": null,
+        "scale": [
+          1.5,
+          1.5
+        ],
+        "note": "drawImage alpha-only masks; ignores non-image fill and clip; conservative, verify actual frames"
+      },
+      {
+        "t": 6100,
+        "videoMs": 10033.333333333334,
+        "file": "frame-00301.png",
+        "pixieAlphaArea": 51859,
+        "foeAlphaArea": 0,
+        "intersectionPixels": 0,
+        "pixieNumberBoxIntersection": 0,
+        "intersectionBounds": null,
+        "scale": [
+          1.5,
+          1.5
+        ],
+        "note": "drawImage alpha-only masks; ignores non-image fill and clip; conservative, verify actual frames"
+      },
+      {
+        "t": 6133.3333333333285,
+        "videoMs": 10066.666666666666,
+        "file": "frame-00302.png",
+        "pixieAlphaArea": 51840,
+        "foeAlphaArea": 0,
+        "intersectionPixels": 0,
+        "pixieNumberBoxIntersection": 0,
+        "intersectionBounds": null,
+        "scale": [
+          1.5,
+          1.5
+        ],
+        "note": "drawImage alpha-only masks; ignores non-image fill and clip; conservative, verify actual frames"
+      },
+      {
+        "t": 6166.666666666664,
+        "videoMs": 10100,
+        "file": "frame-00303.png",
+        "pixieAlphaArea": 51947,
+        "foeAlphaArea": 0,
+        "intersectionPixels": 0,
+        "pixieNumberBoxIntersection": 0,
+        "intersectionBounds": null,
+        "scale": [
+          1.5,
+          1.5
+        ],
+        "note": "drawImage alpha-only masks; ignores non-image fill and clip; conservative, verify actual frames"
+      },
+      {
+        "t": 6200,
+        "videoMs": 10133.333333333334,
+        "file": "frame-00304.png",
+        "pixieAlphaArea": 51848,
+        "foeAlphaArea": 0,
+        "intersectionPixels": 0,
+        "pixieNumberBoxIntersection": 0,
+        "intersectionBounds": null,
+        "scale": [
+          1.5,
+          1.5
+        ],
+        "note": "drawImage alpha-only masks; ignores non-image fill and clip; conservative, verify actual frames"
+      },
+      {
+        "t": 6233.3333333333285,
+        "videoMs": 10166.666666666666,
+        "file": "frame-00305.png",
+        "pixieAlphaArea": 51854,
+        "foeAlphaArea": 0,
+        "intersectionPixels": 0,
+        "pixieNumberBoxIntersection": 0,
+        "intersectionBounds": null,
+        "scale": [
+          1.5,
+          1.5
+        ],
+        "note": "drawImage alpha-only masks; ignores non-image fill and clip; conservative, verify actual frames"
+      },
+      {
+        "t": 6266.666666666664,
+        "videoMs": 10200,
+        "file": "frame-00306.png",
+        "pixieAlphaArea": 51855,
+        "foeAlphaArea": 0,
+        "intersectionPixels": 0,
+        "pixieNumberBoxIntersection": 0,
+        "intersectionBounds": null,
+        "scale": [
+          1.5,
+          1.5
+        ],
+        "note": "drawImage alpha-only masks; ignores non-image fill and clip; conservative, verify actual frames"
+      },
+      {
+        "t": 6300,
+        "videoMs": 10233.333333333334,
+        "file": "frame-00307.png",
+        "pixieAlphaArea": 51855,
+        "foeAlphaArea": 0,
+        "intersectionPixels": 0,
+        "pixieNumberBoxIntersection": 0,
+        "intersectionBounds": null,
+        "scale": [
+          1.5,
+          1.5
+        ],
+        "note": "drawImage alpha-only masks; ignores non-image fill and clip; conservative, verify actual frames"
+      },
+      {
+        "t": 6333.3333333333285,
+        "videoMs": 10266.666666666666,
+        "file": "frame-00308.png",
+        "pixieAlphaArea": 51836,
+        "foeAlphaArea": 0,
+        "intersectionPixels": 0,
+        "pixieNumberBoxIntersection": 0,
+        "intersectionBounds": null,
+        "scale": [
+          1.5,
+          1.5
+        ],
+        "note": "drawImage alpha-only masks; ignores non-image fill and clip; conservative, verify actual frames"
+      },
+      {
+        "t": 6366.666666666664,
+        "videoMs": 10300,
+        "file": "frame-00309.png",
+        "pixieAlphaArea": 51845,
+        "foeAlphaArea": 0,
+        "intersectionPixels": 0,
+        "pixieNumberBoxIntersection": 0,
+        "intersectionBounds": null,
+        "scale": [
+          1.5,
+          1.5
+        ],
+        "note": "drawImage alpha-only masks; ignores non-image fill and clip; conservative, verify actual frames"
+      },
+      {
+        "t": 6400,
+        "videoMs": 10333.333333333334,
+        "file": "frame-00310.png",
+        "pixieAlphaArea": 51881,
+        "foeAlphaArea": 0,
+        "intersectionPixels": 0,
+        "pixieNumberBoxIntersection": 0,
+        "intersectionBounds": null,
+        "scale": [
+          1.5,
+          1.5
+        ],
+        "note": "drawImage alpha-only masks; ignores non-image fill and clip; conservative, verify actual frames"
+      },
+      {
+        "t": 6433.3333333333285,
+        "videoMs": 10366.666666666666,
+        "file": "frame-00311.png",
+        "pixieAlphaArea": 51849,
+        "foeAlphaArea": 0,
+        "intersectionPixels": 0,
+        "pixieNumberBoxIntersection": 0,
+        "intersectionBounds": null,
+        "scale": [
+          1.5,
+          1.5
+        ],
+        "note": "drawImage alpha-only masks; ignores non-image fill and clip; conservative, verify actual frames"
+      },
+      {
+        "t": 6466.666666666664,
+        "videoMs": 10400,
+        "file": "frame-00312.png",
+        "pixieAlphaArea": 51875,
+        "foeAlphaArea": 0,
+        "intersectionPixels": 0,
+        "pixieNumberBoxIntersection": 0,
+        "intersectionBounds": null,
+        "scale": [
+          1.5,
+          1.5
+        ],
+        "note": "drawImage alpha-only masks; ignores non-image fill and clip; conservative, verify actual frames"
+      },
+      {
+        "t": 6500,
+        "videoMs": 10433.333333333334,
+        "file": "frame-00313.png",
+        "pixieAlphaArea": 51852,
+        "foeAlphaArea": 0,
+        "intersectionPixels": 0,
+        "pixieNumberBoxIntersection": 0,
+        "intersectionBounds": null,
+        "scale": [
+          1.5,
+          1.5
+        ],
+        "note": "drawImage alpha-only masks; ignores non-image fill and clip; conservative, verify actual frames"
+      },
+      {
+        "t": 6533.3333333333285,
+        "videoMs": 10466.666666666666,
+        "file": "frame-00314.png",
+        "pixieAlphaArea": 51859,
+        "foeAlphaArea": 0,
+        "intersectionPixels": 0,
+        "pixieNumberBoxIntersection": 0,
+        "intersectionBounds": null,
+        "scale": [
+          1.5,
+          1.5
+        ],
+        "note": "drawImage alpha-only masks; ignores non-image fill and clip; conservative, verify actual frames"
+      },
+      {
+        "t": 6566.666666666664,
+        "videoMs": 10500,
+        "file": "frame-00315.png",
+        "pixieAlphaArea": 51852,
+        "foeAlphaArea": 0,
+        "intersectionPixels": 0,
+        "pixieNumberBoxIntersection": 0,
+        "intersectionBounds": null,
+        "scale": [
+          1.5,
+          1.5
+        ],
+        "note": "drawImage alpha-only masks; ignores non-image fill and clip; conservative, verify actual frames"
+      },
+      {
+        "t": 6600,
+        "videoMs": 10533.333333333334,
+        "file": "frame-00316.png",
+        "pixieAlphaArea": 51847,
+        "foeAlphaArea": 0,
+        "intersectionPixels": 0,
+        "pixieNumberBoxIntersection": 0,
+        "intersectionBounds": null,
+        "scale": [
+          1.5,
+          1.5
+        ],
+        "note": "drawImage alpha-only masks; ignores non-image fill and clip; conservative, verify actual frames"
+      },
+      {
+        "t": 6633.3333333333285,
+        "videoMs": 10566.666666666666,
+        "file": "frame-00317.png",
+        "pixieAlphaArea": 51840,
+        "foeAlphaArea": 0,
+        "intersectionPixels": 0,
+        "pixieNumberBoxIntersection": 0,
+        "intersectionBounds": null,
+        "scale": [
+          1.5,
+          1.5
+        ],
+        "note": "drawImage alpha-only masks; ignores non-image fill and clip; conservative, verify actual frames"
+      },
+      {
+        "t": 6666.666666666664,
+        "videoMs": 10600,
+        "file": "frame-00318.png",
+        "pixieAlphaArea": 51828,
+        "foeAlphaArea": 0,
+        "intersectionPixels": 0,
+        "pixieNumberBoxIntersection": 0,
+        "intersectionBounds": null,
+        "scale": [
+          1.5,
+          1.5
+        ],
+        "note": "drawImage alpha-only masks; ignores non-image fill and clip; conservative, verify actual frames"
+      }
+    ]
+  },
+  "vertical": {
+    "meshByActor": {
+      "Kuromy": {
+        "minRelativeArea": 0.07515927614128777,
+        "negative": 0,
+        "zero": 0,
+        "samples": 190,
+        "totalTriangles": 353780,
+        "worst": {
+          "t": 4300,
+          "file": "frame-00247.png"
+        }
+      },
+      "Foe": {
+        "minRelativeArea": 0.10192219482695355,
+        "negative": 0,
+        "zero": 0,
+        "samples": 42,
+        "totalTriangles": 50148,
+        "worst": {
+          "t": 3700,
+          "file": "frame-00229.png"
+        }
+      }
+    },
+    "pixieMeshKeys": 115,
+    "pixieLayers": {
+      "3": {
+        "minRelativeArea": 0.6192409757662702,
+        "negative": 0,
+        "tiny": 0,
+        "totalTriangles": 23920,
+        "samples": 115,
+        "worst": {
+          "t": 2866.6666666666642,
+          "file": "frame-00204.png"
+        }
+      },
+      "4": {
+        "minRelativeArea": 0.7110321098639641,
+        "negative": 0,
+        "tiny": 0,
+        "totalTriangles": 23920,
+        "samples": 115,
+        "worst": {
+          "t": 3000,
+          "file": "frame-00208.png"
+        }
+      },
+      "0": {
+        "minRelativeArea": 0.3760717502352494,
+        "negative": 0,
+        "tiny": 0,
+        "totalTriangles": 139840,
+        "samples": 115,
+        "worst": {
+          "t": 2866.6666666666642,
+          "file": "frame-00204.png"
+        }
+      },
+      "1": {
+        "minRelativeArea": 0.2865493202375041,
+        "negative": 0,
+        "tiny": 0,
+        "totalTriangles": 17020,
+        "samples": 115,
+        "worst": {
+          "t": 2866.6666666666642,
+          "file": "frame-00204.png"
+        }
+      },
+      "2": {
+        "minRelativeArea": 0.2568132756162941,
+        "negative": 0,
+        "tiny": 0,
+        "totalTriangles": 16790,
+        "samples": 115,
+        "worst": {
+          "t": 1266.6666666666642,
+          "file": "frame-00156.png"
+        }
+      }
+    },
+    "overlap": [
+      {
+        "t": 2400,
+        "videoMs": 6333.333333333333,
+        "file": "frame-00190.png",
+        "pixieAlphaArea": 16900,
+        "foeAlphaArea": 40025,
+        "intersectionPixels": 435,
+        "pixieNumberBoxIntersection": 0,
+        "intersectionBounds": [
+          107.33,
+          538.67,
+          138.67,
+          566
+        ],
+        "scale": [
+          1.5,
+          1.5
+        ],
+        "note": "drawImage alpha-only masks; ignores non-image fill and clip; conservative, verify actual frames"
+      },
+      {
+        "t": 2433.3333333333285,
+        "videoMs": 6366.666666666667,
+        "file": "frame-00191.png",
+        "pixieAlphaArea": 16900,
+        "foeAlphaArea": 40025,
+        "intersectionPixels": 435,
+        "pixieNumberBoxIntersection": 0,
+        "intersectionBounds": [
+          107.33,
+          538.67,
+          138.67,
+          566
+        ],
+        "scale": [
+          1.5,
+          1.5
+        ],
+        "note": "drawImage alpha-only masks; ignores non-image fill and clip; conservative, verify actual frames"
+      },
+      {
+        "t": 2466.6666666666642,
+        "videoMs": 6400,
+        "file": "frame-00192.png",
+        "pixieAlphaArea": 212714,
+        "foeAlphaArea": 0,
+        "intersectionPixels": 0,
+        "pixieNumberBoxIntersection": 0,
+        "intersectionBounds": null,
+        "scale": [
+          1.5,
+          1.5
+        ],
+        "note": "drawImage alpha-only masks; ignores non-image fill and clip; conservative, verify actual frames"
+      },
+      {
+        "t": 2500,
+        "videoMs": 6433.333333333333,
+        "file": "frame-00193.png",
+        "pixieAlphaArea": 212889,
+        "foeAlphaArea": 0,
+        "intersectionPixels": 0,
+        "pixieNumberBoxIntersection": 0,
+        "intersectionBounds": null,
+        "scale": [
+          1.5,
+          1.5
+        ],
+        "note": "drawImage alpha-only masks; ignores non-image fill and clip; conservative, verify actual frames"
+      },
+      {
+        "t": 2533.3333333333285,
+        "videoMs": 6466.666666666667,
+        "file": "frame-00194.png",
+        "pixieAlphaArea": 213256,
+        "foeAlphaArea": 0,
+        "intersectionPixels": 0,
+        "pixieNumberBoxIntersection": 0,
+        "intersectionBounds": null,
+        "scale": [
+          1.5,
+          1.5
+        ],
+        "note": "drawImage alpha-only masks; ignores non-image fill and clip; conservative, verify actual frames"
+      },
+      {
+        "t": 2566.6666666666642,
+        "videoMs": 6500,
+        "file": "frame-00195.png",
+        "pixieAlphaArea": 213881,
+        "foeAlphaArea": 0,
+        "intersectionPixels": 0,
+        "pixieNumberBoxIntersection": 0,
+        "intersectionBounds": null,
+        "scale": [
+          1.5,
+          1.5
+        ],
+        "note": "drawImage alpha-only masks; ignores non-image fill and clip; conservative, verify actual frames"
+      },
+      {
+        "t": 2600,
+        "videoMs": 6533.333333333333,
+        "file": "frame-00196.png",
+        "pixieAlphaArea": 214560,
+        "foeAlphaArea": 0,
+        "intersectionPixels": 0,
+        "pixieNumberBoxIntersection": 0,
+        "intersectionBounds": null,
+        "scale": [
+          1.5,
+          1.5
+        ],
+        "note": "drawImage alpha-only masks; ignores non-image fill and clip; conservative, verify actual frames"
+      },
+      {
+        "t": 2633.3333333333285,
+        "videoMs": 6566.666666666667,
+        "file": "frame-00197.png",
+        "pixieAlphaArea": 214549,
+        "foeAlphaArea": 0,
+        "intersectionPixels": 0,
+        "pixieNumberBoxIntersection": 0,
+        "intersectionBounds": null,
+        "scale": [
+          1.5,
+          1.5
+        ],
+        "note": "drawImage alpha-only masks; ignores non-image fill and clip; conservative, verify actual frames"
+      },
+      {
+        "t": 2666.6666666666642,
+        "videoMs": 6600,
+        "file": "frame-00198.png",
+        "pixieAlphaArea": 214313,
+        "foeAlphaArea": 0,
+        "intersectionPixels": 0,
+        "pixieNumberBoxIntersection": 0,
+        "intersectionBounds": null,
+        "scale": [
+          1.5,
+          1.5
+        ],
+        "note": "drawImage alpha-only masks; ignores non-image fill and clip; conservative, verify actual frames"
+      },
+      {
+        "t": 2700,
+        "videoMs": 6633.333333333333,
+        "file": "frame-00199.png",
+        "pixieAlphaArea": 214001,
+        "foeAlphaArea": 0,
+        "intersectionPixels": 0,
+        "pixieNumberBoxIntersection": 0,
+        "intersectionBounds": null,
+        "scale": [
+          1.5,
+          1.5
+        ],
+        "note": "drawImage alpha-only masks; ignores non-image fill and clip; conservative, verify actual frames"
+      },
+      {
+        "t": 2733.3333333333285,
+        "videoMs": 6666.666666666667,
+        "file": "frame-00200.png",
+        "pixieAlphaArea": 213881,
+        "foeAlphaArea": 0,
+        "intersectionPixels": 0,
+        "pixieNumberBoxIntersection": 0,
+        "intersectionBounds": null,
+        "scale": [
+          1.5,
+          1.5
+        ],
+        "note": "drawImage alpha-only masks; ignores non-image fill and clip; conservative, verify actual frames"
+      },
+      {
+        "t": 2766.6666666666642,
+        "videoMs": 6700,
+        "file": "frame-00201.png",
+        "pixieAlphaArea": 213429,
+        "foeAlphaArea": 0,
+        "intersectionPixels": 0,
+        "pixieNumberBoxIntersection": 0,
+        "intersectionBounds": null,
+        "scale": [
+          1.5,
+          1.5
+        ],
+        "note": "drawImage alpha-only masks; ignores non-image fill and clip; conservative, verify actual frames"
+      },
+      {
+        "t": 2800,
+        "videoMs": 6733.333333333333,
+        "file": "frame-00202.png",
+        "pixieAlphaArea": 212567,
+        "foeAlphaArea": 0,
+        "intersectionPixels": 0,
+        "pixieNumberBoxIntersection": 0,
+        "intersectionBounds": null,
+        "scale": [
+          1.5,
+          1.5
+        ],
+        "note": "drawImage alpha-only masks; ignores non-image fill and clip; conservative, verify actual frames"
+      },
+      {
+        "t": 2833.3333333333285,
+        "videoMs": 6766.666666666667,
+        "file": "frame-00203.png",
+        "pixieAlphaArea": 212224,
+        "foeAlphaArea": 0,
+        "intersectionPixels": 0,
+        "pixieNumberBoxIntersection": 0,
+        "intersectionBounds": null,
+        "scale": [
+          1.5,
+          1.5
+        ],
+        "note": "drawImage alpha-only masks; ignores non-image fill and clip; conservative, verify actual frames"
+      },
+      {
+        "t": 2866.6666666666642,
+        "videoMs": 6800,
+        "file": "frame-00204.png",
+        "pixieAlphaArea": 212360,
+        "foeAlphaArea": 0,
+        "intersectionPixels": 0,
+        "pixieNumberBoxIntersection": 0,
+        "intersectionBounds": null,
+        "scale": [
+          1.5,
+          1.5
+        ],
+        "note": "drawImage alpha-only masks; ignores non-image fill and clip; conservative, verify actual frames"
+      },
+      {
+        "t": 2900,
+        "videoMs": 6833.333333333333,
+        "file": "frame-00205.png",
+        "pixieAlphaArea": 212690,
+        "foeAlphaArea": 0,
+        "intersectionPixels": 0,
+        "pixieNumberBoxIntersection": 0,
+        "intersectionBounds": null,
+        "scale": [
+          1.5,
+          1.5
+        ],
+        "note": "drawImage alpha-only masks; ignores non-image fill and clip; conservative, verify actual frames"
+      },
+      {
+        "t": 2933.3333333333285,
+        "videoMs": 6866.666666666667,
+        "file": "frame-00206.png",
+        "pixieAlphaArea": 213068,
+        "foeAlphaArea": 0,
+        "intersectionPixels": 0,
+        "pixieNumberBoxIntersection": 0,
+        "intersectionBounds": null,
+        "scale": [
+          1.5,
+          1.5
+        ],
+        "note": "drawImage alpha-only masks; ignores non-image fill and clip; conservative, verify actual frames"
+      },
+      {
+        "t": 2966.6666666666642,
+        "videoMs": 6900,
+        "file": "frame-00207.png",
+        "pixieAlphaArea": 213257,
+        "foeAlphaArea": 0,
+        "intersectionPixels": 0,
+        "pixieNumberBoxIntersection": 0,
+        "intersectionBounds": null,
+        "scale": [
+          1.5,
+          1.5
+        ],
+        "note": "drawImage alpha-only masks; ignores non-image fill and clip; conservative, verify actual frames"
+      },
+      {
+        "t": 3000,
+        "videoMs": 6933.333333333333,
+        "file": "frame-00208.png",
+        "pixieAlphaArea": 17729,
+        "foeAlphaArea": 89608,
+        "intersectionPixels": 1619,
+        "pixieNumberBoxIntersection": 0,
+        "intersectionBounds": [
+          124.67,
+          394.67,
+          169.33,
+          522.67
+        ],
+        "scale": [
+          1.5,
+          1.5
+        ],
+        "note": "drawImage alpha-only masks; ignores non-image fill and clip; conservative, verify actual frames"
+      },
+      {
+        "t": 3033.3333333333285,
+        "videoMs": 6966.666666666667,
+        "file": "frame-00209.png",
+        "pixieAlphaArea": 17841,
+        "foeAlphaArea": 89229,
+        "intersectionPixels": 1514,
+        "pixieNumberBoxIntersection": 0,
+        "intersectionBounds": [
+          126,
+          394.67,
+          169.33,
+          523.33
+        ],
+        "scale": [
+          1.5,
+          1.5
+        ],
+        "note": "drawImage alpha-only masks; ignores non-image fill and clip; conservative, verify actual frames"
+      },
+      {
+        "t": 3066.6666666666642,
+        "videoMs": 7000,
+        "file": "frame-00210.png",
+        "pixieAlphaArea": 18238,
+        "foeAlphaArea": 89120,
+        "intersectionPixels": 1318,
+        "pixieNumberBoxIntersection": 0,
+        "intersectionBounds": [
+          127.33,
+          394.67,
+          169.33,
+          525.33
+        ],
+        "scale": [
+          1.5,
+          1.5
+        ],
+        "note": "drawImage alpha-only masks; ignores non-image fill and clip; conservative, verify actual frames"
+      },
+      {
+        "t": 3100,
+        "videoMs": 7033.333333333333,
+        "file": "frame-00211.png",
+        "pixieAlphaArea": 18852,
+        "foeAlphaArea": 88955,
+        "intersectionPixels": 1050,
+        "pixieNumberBoxIntersection": 0,
+        "intersectionBounds": [
+          128,
+          395.33,
+          170,
+          527.33
+        ],
+        "scale": [
+          1.5,
+          1.5
+        ],
+        "note": "drawImage alpha-only masks; ignores non-image fill and clip; conservative, verify actual frames"
+      },
+      {
+        "t": 3133.3333333333285,
+        "videoMs": 7066.666666666667,
+        "file": "frame-00212.png",
+        "pixieAlphaArea": 19616,
+        "foeAlphaArea": 88710,
+        "intersectionPixels": 709,
+        "pixieNumberBoxIntersection": 0,
+        "intersectionBounds": [
+          131.33,
+          396.67,
+          170,
+          530.67
+        ],
+        "scale": [
+          1.5,
+          1.5
+        ],
+        "note": "drawImage alpha-only masks; ignores non-image fill and clip; conservative, verify actual frames"
+      },
+      {
+        "t": 3166.6666666666642,
+        "videoMs": 7100,
+        "file": "frame-00213.png",
+        "pixieAlphaArea": 20564,
+        "foeAlphaArea": 88407,
+        "intersectionPixels": 484,
+        "pixieNumberBoxIntersection": 0,
+        "intersectionBounds": [
+          147.33,
+          442,
+          170.67,
+          534.67
+        ],
+        "scale": [
+          1.5,
+          1.5
+        ],
+        "note": "drawImage alpha-only masks; ignores non-image fill and clip; conservative, verify actual frames"
+      },
+      {
+        "t": 3200,
+        "videoMs": 7133.333333333333,
+        "file": "frame-00214.png",
+        "pixieAlphaArea": 21604,
+        "foeAlphaArea": 88556,
+        "intersectionPixels": 482,
+        "pixieNumberBoxIntersection": 0,
+        "intersectionBounds": [
+          132.67,
+          398.67,
+          171.33,
+          539.33
+        ],
+        "scale": [
+          1.5,
+          1.5
+        ],
+        "note": "drawImage alpha-only masks; ignores non-image fill and clip; conservative, verify actual frames"
+      },
+      {
+        "t": 3233.3333333333285,
+        "videoMs": 7166.666666666667,
+        "file": "frame-00215.png",
+        "pixieAlphaArea": 22758,
+        "foeAlphaArea": 88562,
+        "intersectionPixels": 307,
+        "pixieNumberBoxIntersection": 0,
+        "intersectionBounds": [
+          150.67,
+          444.67,
+          171.33,
+          535.33
+        ],
+        "scale": [
+          1.5,
+          1.5
+        ],
+        "note": "drawImage alpha-only masks; ignores non-image fill and clip; conservative, verify actual frames"
+      },
+      {
+        "t": 3266.6666666666642,
+        "videoMs": 7200,
+        "file": "frame-00216.png",
+        "pixieAlphaArea": 23958,
+        "foeAlphaArea": 88426,
+        "intersectionPixels": 165,
+        "pixieNumberBoxIntersection": 0,
+        "intersectionBounds": [
+          157.33,
+          446,
+          168.67,
+          460
+        ],
+        "scale": [
+          1.5,
+          1.5
+        ],
+        "note": "drawImage alpha-only masks; ignores non-image fill and clip; conservative, verify actual frames"
+      },
+      {
+        "t": 3300,
+        "videoMs": 7233.333333333333,
+        "file": "frame-00217.png",
+        "pixieAlphaArea": 25192,
+        "foeAlphaArea": 88515,
+        "intersectionPixels": 87,
+        "pixieNumberBoxIntersection": 0,
+        "intersectionBounds": [
+          158,
+          448,
+          166,
+          458.67
+        ],
+        "scale": [
+          1.5,
+          1.5
+        ],
+        "note": "drawImage alpha-only masks; ignores non-image fill and clip; conservative, verify actual frames"
+      },
+      {
+        "t": 3333.3333333333285,
+        "videoMs": 7266.666666666667,
+        "file": "frame-00218.png",
+        "pixieAlphaArea": 26378,
+        "foeAlphaArea": 88416,
+        "intersectionPixels": 23,
+        "pixieNumberBoxIntersection": 0,
+        "intersectionBounds": [
+          161.33,
+          452.67,
+          163.33,
+          459.33
+        ],
+        "scale": [
+          1.5,
+          1.5
+        ],
+        "note": "drawImage alpha-only masks; ignores non-image fill and clip; conservative, verify actual frames"
+      },
+      {
+        "t": 3366.6666666666642,
+        "videoMs": 7300,
+        "file": "frame-00219.png",
+        "pixieAlphaArea": 27443,
+        "foeAlphaArea": 88547,
+        "intersectionPixels": 33,
+        "pixieNumberBoxIntersection": 0,
+        "intersectionBounds": [
+          160.67,
+          453.33,
+          163.33,
+          460.67
+        ],
+        "scale": [
+          1.5,
+          1.5
+        ],
+        "note": "drawImage alpha-only masks; ignores non-image fill and clip; conservative, verify actual frames"
+      },
+      {
+        "t": 3400,
+        "videoMs": 7333.333333333333,
+        "file": "frame-00220.png",
+        "pixieAlphaArea": 28391,
+        "foeAlphaArea": 88529,
+        "intersectionPixels": 101,
+        "pixieNumberBoxIntersection": 0,
+        "intersectionBounds": [
+          160.67,
+          452,
+          166.67,
+          462
+        ],
+        "scale": [
+          1.5,
+          1.5
+        ],
+        "note": "drawImage alpha-only masks; ignores non-image fill and clip; conservative, verify actual frames"
+      },
+      {
+        "t": 3433.3333333333285,
+        "videoMs": 7366.666666666667,
+        "file": "frame-00221.png",
+        "pixieAlphaArea": 29147,
+        "foeAlphaArea": 88344,
+        "intersectionPixels": 176,
+        "pixieNumberBoxIntersection": 0,
+        "intersectionBounds": [
+          161.33,
+          452,
+          170,
+          466
+        ],
+        "scale": [
+          1.5,
+          1.5
+        ],
+        "note": "drawImage alpha-only masks; ignores non-image fill and clip; conservative, verify actual frames"
+      },
+      {
+        "t": 3466.6666666666642,
+        "videoMs": 7400,
+        "file": "frame-00222.png",
+        "pixieAlphaArea": 29613,
+        "foeAlphaArea": 85802,
+        "intersectionPixels": 244,
+        "pixieNumberBoxIntersection": 0,
+        "intersectionBounds": [
+          168,
+          452,
+          178,
+          466.67
+        ],
+        "scale": [
+          1.5,
+          1.5
+        ],
+        "note": "drawImage alpha-only masks; ignores non-image fill and clip; conservative, verify actual frames"
+      },
+      {
+        "t": 3500,
+        "videoMs": 7433.333333333333,
+        "file": "frame-00223.png",
+        "pixieAlphaArea": 29771,
+        "foeAlphaArea": 83177,
+        "intersectionPixels": 761,
+        "pixieNumberBoxIntersection": 0,
+        "intersectionBounds": [
+          172.67,
+          451.33,
+          196,
+          486.67
+        ],
+        "scale": [
+          1.5,
+          1.5
+        ],
+        "note": "drawImage alpha-only masks; ignores non-image fill and clip; conservative, verify actual frames"
+      },
+      {
+        "t": 3533.3333333333285,
+        "videoMs": 7466.666666666667,
+        "file": "frame-00224.png",
+        "pixieAlphaArea": 29771,
+        "foeAlphaArea": 83177,
+        "intersectionPixels": 761,
+        "pixieNumberBoxIntersection": 0,
+        "intersectionBounds": [
+          172.67,
+          451.33,
+          196,
+          486.67
+        ],
+        "scale": [
+          1.5,
+          1.5
+        ],
+        "note": "drawImage alpha-only masks; ignores non-image fill and clip; conservative, verify actual frames"
+      },
+      {
+        "t": 3566.6666666666642,
+        "videoMs": 7500,
+        "file": "frame-00225.png",
+        "pixieAlphaArea": 29771,
+        "foeAlphaArea": 83177,
+        "intersectionPixels": 761,
+        "pixieNumberBoxIntersection": 0,
+        "intersectionBounds": [
+          172.67,
+          451.33,
+          196,
+          486.67
+        ],
+        "scale": [
+          1.5,
+          1.5
+        ],
+        "note": "drawImage alpha-only masks; ignores non-image fill and clip; conservative, verify actual frames"
+      },
+      {
+        "t": 3600,
+        "videoMs": 7533.333333333333,
+        "file": "frame-00226.png",
+        "pixieAlphaArea": 29792,
+        "foeAlphaArea": 83573,
+        "intersectionPixels": 718,
+        "pixieNumberBoxIntersection": 0,
+        "intersectionBounds": [
+          172.67,
+          452,
+          194.67,
+          487.33
+        ],
+        "scale": [
+          1.5,
+          1.5
+        ],
+        "note": "drawImage alpha-only masks; ignores non-image fill and clip; conservative, verify actual frames"
+      },
+      {
+        "t": 3633.3333333333285,
+        "videoMs": 7566.666666666667,
+        "file": "frame-00227.png",
+        "pixieAlphaArea": 29800,
+        "foeAlphaArea": 85661,
+        "intersectionPixels": 918,
+        "pixieNumberBoxIntersection": 0,
+        "intersectionBounds": [
+          150.67,
+          454.67,
+          188.67,
+          489.33
+        ],
+        "scale": [
+          1.5,
+          1.5
+        ],
+        "note": "drawImage alpha-only masks; ignores non-image fill and clip; conservative, verify actual frames"
+      },
+      {
+        "t": 3666.6666666666642,
+        "videoMs": 7600,
+        "file": "frame-00228.png",
+        "pixieAlphaArea": 29776,
+        "foeAlphaArea": 85019,
+        "intersectionPixels": 857,
+        "pixieNumberBoxIntersection": 0,
+        "intersectionBounds": [
+          150,
+          458,
+          181.33,
+          473.33
+        ],
+        "scale": [
+          1.5,
+          1.5
+        ],
+        "note": "drawImage alpha-only masks; ignores non-image fill and clip; conservative, verify actual frames"
+      },
+      {
+        "t": 3700,
+        "videoMs": 7633.333333333333,
+        "file": "frame-00229.png",
+        "pixieAlphaArea": 29784,
+        "foeAlphaArea": 84393,
+        "intersectionPixels": 0,
+        "pixieNumberBoxIntersection": 0,
+        "intersectionBounds": null,
+        "scale": [
+          1.5,
+          1.5
+        ],
+        "note": "drawImage alpha-only masks; ignores non-image fill and clip; conservative, verify actual frames"
+      },
+      {
+        "t": 3733.3333333333285,
+        "videoMs": 7666.666666666667,
+        "file": "frame-00230.png",
+        "pixieAlphaArea": 29862,
+        "foeAlphaArea": 84393,
+        "intersectionPixels": 0,
+        "pixieNumberBoxIntersection": 0,
+        "intersectionBounds": null,
+        "scale": [
+          1.5,
+          1.5
+        ],
+        "note": "drawImage alpha-only masks; ignores non-image fill and clip; conservative, verify actual frames"
+      },
+      {
+        "t": 3766.6666666666642,
+        "videoMs": 7700,
+        "file": "frame-00231.png",
+        "pixieAlphaArea": 29862,
+        "foeAlphaArea": 83974,
+        "intersectionPixels": 0,
+        "pixieNumberBoxIntersection": 0,
+        "intersectionBounds": null,
+        "scale": [
+          1.5,
+          1.5
+        ],
+        "note": "drawImage alpha-only masks; ignores non-image fill and clip; conservative, verify actual frames"
+      },
+      {
+        "t": 3800,
+        "videoMs": 7733.333333333333,
+        "file": "frame-00232.png",
+        "pixieAlphaArea": 29862,
+        "foeAlphaArea": 83230,
+        "intersectionPixels": 0,
+        "pixieNumberBoxIntersection": 0,
+        "intersectionBounds": null,
+        "scale": [
+          1.5,
+          1.5
+        ],
+        "note": "drawImage alpha-only masks; ignores non-image fill and clip; conservative, verify actual frames"
+      },
+      {
+        "t": 3833.3333333333285,
+        "videoMs": 7766.666666666667,
+        "file": "frame-00233.png",
+        "pixieAlphaArea": 29862,
+        "foeAlphaArea": 81676,
+        "intersectionPixels": 0,
+        "pixieNumberBoxIntersection": 0,
+        "intersectionBounds": null,
+        "scale": [
+          1.5,
+          1.5
+        ],
+        "note": "drawImage alpha-only masks; ignores non-image fill and clip; conservative, verify actual frames"
+      },
+      {
+        "t": 3866.6666666666642,
+        "videoMs": 7800,
+        "file": "frame-00234.png",
+        "pixieAlphaArea": 29862,
+        "foeAlphaArea": 80460,
+        "intersectionPixels": 0,
+        "pixieNumberBoxIntersection": 0,
+        "intersectionBounds": null,
+        "scale": [
+          1.5,
+          1.5
+        ],
+        "note": "drawImage alpha-only masks; ignores non-image fill and clip; conservative, verify actual frames"
+      },
+      {
+        "t": 3900,
+        "videoMs": 7833.333333333333,
+        "file": "frame-00235.png",
+        "pixieAlphaArea": 29862,
+        "foeAlphaArea": 78775,
+        "intersectionPixels": 0,
+        "pixieNumberBoxIntersection": 0,
+        "intersectionBounds": null,
+        "scale": [
+          1.5,
+          1.5
+        ],
+        "note": "drawImage alpha-only masks; ignores non-image fill and clip; conservative, verify actual frames"
+      },
+      {
+        "t": 3933.3333333333285,
+        "videoMs": 7866.666666666667,
+        "file": "frame-00236.png",
+        "pixieAlphaArea": 29862,
+        "foeAlphaArea": 77263,
+        "intersectionPixels": 0,
+        "pixieNumberBoxIntersection": 0,
+        "intersectionBounds": null,
+        "scale": [
+          1.5,
+          1.5
+        ],
+        "note": "drawImage alpha-only masks; ignores non-image fill and clip; conservative, verify actual frames"
+      },
+      {
+        "t": 3966.6666666666642,
+        "videoMs": 7900,
+        "file": "frame-00237.png",
+        "pixieAlphaArea": 29862,
+        "foeAlphaArea": 76443,
+        "intersectionPixels": 0,
+        "pixieNumberBoxIntersection": 0,
+        "intersectionBounds": null,
+        "scale": [
+          1.5,
+          1.5
+        ],
+        "note": "drawImage alpha-only masks; ignores non-image fill and clip; conservative, verify actual frames"
+      },
+      {
+        "t": 6100,
+        "videoMs": 10033.333333333334,
+        "file": "frame-00301.png",
+        "pixieAlphaArea": 41282,
+        "foeAlphaArea": 0,
+        "intersectionPixels": 0,
+        "pixieNumberBoxIntersection": 0,
+        "intersectionBounds": null,
+        "scale": [
+          1.5,
+          1.5
+        ],
+        "note": "drawImage alpha-only masks; ignores non-image fill and clip; conservative, verify actual frames"
+      },
+      {
+        "t": 6133.3333333333285,
+        "videoMs": 10066.666666666666,
+        "file": "frame-00302.png",
+        "pixieAlphaArea": 41271,
+        "foeAlphaArea": 0,
+        "intersectionPixels": 0,
+        "pixieNumberBoxIntersection": 0,
+        "intersectionBounds": null,
+        "scale": [
+          1.5,
+          1.5
+        ],
+        "note": "drawImage alpha-only masks; ignores non-image fill and clip; conservative, verify actual frames"
+      },
+      {
+        "t": 6166.666666666664,
+        "videoMs": 10100,
+        "file": "frame-00303.png",
+        "pixieAlphaArea": 41307,
+        "foeAlphaArea": 0,
+        "intersectionPixels": 0,
+        "pixieNumberBoxIntersection": 0,
+        "intersectionBounds": null,
+        "scale": [
+          1.5,
+          1.5
+        ],
+        "note": "drawImage alpha-only masks; ignores non-image fill and clip; conservative, verify actual frames"
+      },
+      {
+        "t": 6200,
+        "videoMs": 10133.333333333334,
+        "file": "frame-00304.png",
+        "pixieAlphaArea": 41346,
+        "foeAlphaArea": 0,
+        "intersectionPixels": 0,
+        "pixieNumberBoxIntersection": 0,
+        "intersectionBounds": null,
+        "scale": [
+          1.5,
+          1.5
+        ],
+        "note": "drawImage alpha-only masks; ignores non-image fill and clip; conservative, verify actual frames"
+      },
+      {
+        "t": 6233.3333333333285,
+        "videoMs": 10166.666666666666,
+        "file": "frame-00305.png",
+        "pixieAlphaArea": 41313,
+        "foeAlphaArea": 0,
+        "intersectionPixels": 0,
+        "pixieNumberBoxIntersection": 0,
+        "intersectionBounds": null,
+        "scale": [
+          1.5,
+          1.5
+        ],
+        "note": "drawImage alpha-only masks; ignores non-image fill and clip; conservative, verify actual frames"
+      },
+      {
+        "t": 6266.666666666664,
+        "videoMs": 10200,
+        "file": "frame-00306.png",
+        "pixieAlphaArea": 41255,
+        "foeAlphaArea": 0,
+        "intersectionPixels": 0,
+        "pixieNumberBoxIntersection": 0,
+        "intersectionBounds": null,
+        "scale": [
+          1.5,
+          1.5
+        ],
+        "note": "drawImage alpha-only masks; ignores non-image fill and clip; conservative, verify actual frames"
+      },
+      {
+        "t": 6300,
+        "videoMs": 10233.333333333334,
+        "file": "frame-00307.png",
+        "pixieAlphaArea": 41273,
+        "foeAlphaArea": 0,
+        "intersectionPixels": 0,
+        "pixieNumberBoxIntersection": 0,
+        "intersectionBounds": null,
+        "scale": [
+          1.5,
+          1.5
+        ],
+        "note": "drawImage alpha-only masks; ignores non-image fill and clip; conservative, verify actual frames"
+      },
+      {
+        "t": 6333.3333333333285,
+        "videoMs": 10266.666666666666,
+        "file": "frame-00308.png",
+        "pixieAlphaArea": 41309,
+        "foeAlphaArea": 0,
+        "intersectionPixels": 0,
+        "pixieNumberBoxIntersection": 0,
+        "intersectionBounds": null,
+        "scale": [
+          1.5,
+          1.5
+        ],
+        "note": "drawImage alpha-only masks; ignores non-image fill and clip; conservative, verify actual frames"
+      },
+      {
+        "t": 6366.666666666664,
+        "videoMs": 10300,
+        "file": "frame-00309.png",
+        "pixieAlphaArea": 41292,
+        "foeAlphaArea": 0,
+        "intersectionPixels": 0,
+        "pixieNumberBoxIntersection": 0,
+        "intersectionBounds": null,
+        "scale": [
+          1.5,
+          1.5
+        ],
+        "note": "drawImage alpha-only masks; ignores non-image fill and clip; conservative, verify actual frames"
+      },
+      {
+        "t": 6400,
+        "videoMs": 10333.333333333334,
+        "file": "frame-00310.png",
+        "pixieAlphaArea": 41305,
+        "foeAlphaArea": 0,
+        "intersectionPixels": 0,
+        "pixieNumberBoxIntersection": 0,
+        "intersectionBounds": null,
+        "scale": [
+          1.5,
+          1.5
+        ],
+        "note": "drawImage alpha-only masks; ignores non-image fill and clip; conservative, verify actual frames"
+      },
+      {
+        "t": 6433.3333333333285,
+        "videoMs": 10366.666666666666,
+        "file": "frame-00311.png",
+        "pixieAlphaArea": 41265,
+        "foeAlphaArea": 0,
+        "intersectionPixels": 0,
+        "pixieNumberBoxIntersection": 0,
+        "intersectionBounds": null,
+        "scale": [
+          1.5,
+          1.5
+        ],
+        "note": "drawImage alpha-only masks; ignores non-image fill and clip; conservative, verify actual frames"
+      },
+      {
+        "t": 6466.666666666664,
+        "videoMs": 10400,
+        "file": "frame-00312.png",
+        "pixieAlphaArea": 41283,
+        "foeAlphaArea": 0,
+        "intersectionPixels": 0,
+        "pixieNumberBoxIntersection": 0,
+        "intersectionBounds": null,
+        "scale": [
+          1.5,
+          1.5
+        ],
+        "note": "drawImage alpha-only masks; ignores non-image fill and clip; conservative, verify actual frames"
+      },
+      {
+        "t": 6500,
+        "videoMs": 10433.333333333334,
+        "file": "frame-00313.png",
+        "pixieAlphaArea": 41297,
+        "foeAlphaArea": 0,
+        "intersectionPixels": 0,
+        "pixieNumberBoxIntersection": 0,
+        "intersectionBounds": null,
+        "scale": [
+          1.5,
+          1.5
+        ],
+        "note": "drawImage alpha-only masks; ignores non-image fill and clip; conservative, verify actual frames"
+      },
+      {
+        "t": 6533.3333333333285,
+        "videoMs": 10466.666666666666,
+        "file": "frame-00314.png",
+        "pixieAlphaArea": 41305,
+        "foeAlphaArea": 0,
+        "intersectionPixels": 0,
+        "pixieNumberBoxIntersection": 0,
+        "intersectionBounds": null,
+        "scale": [
+          1.5,
+          1.5
+        ],
+        "note": "drawImage alpha-only masks; ignores non-image fill and clip; conservative, verify actual frames"
+      },
+      {
+        "t": 6566.666666666664,
+        "videoMs": 10500,
+        "file": "frame-00315.png",
+        "pixieAlphaArea": 41308,
+        "foeAlphaArea": 0,
+        "intersectionPixels": 0,
+        "pixieNumberBoxIntersection": 0,
+        "intersectionBounds": null,
+        "scale": [
+          1.5,
+          1.5
+        ],
+        "note": "drawImage alpha-only masks; ignores non-image fill and clip; conservative, verify actual frames"
+      },
+      {
+        "t": 6600,
+        "videoMs": 10533.333333333334,
+        "file": "frame-00316.png",
+        "pixieAlphaArea": 41333,
+        "foeAlphaArea": 0,
+        "intersectionPixels": 0,
+        "pixieNumberBoxIntersection": 0,
+        "intersectionBounds": null,
+        "scale": [
+          1.5,
+          1.5
+        ],
+        "note": "drawImage alpha-only masks; ignores non-image fill and clip; conservative, verify actual frames"
+      },
+      {
+        "t": 6633.3333333333285,
+        "videoMs": 10566.666666666666,
+        "file": "frame-00317.png",
+        "pixieAlphaArea": 41316,
+        "foeAlphaArea": 0,
+        "intersectionPixels": 0,
+        "pixieNumberBoxIntersection": 0,
+        "intersectionBounds": null,
+        "scale": [
+          1.5,
+          1.5
+        ],
+        "note": "drawImage alpha-only masks; ignores non-image fill and clip; conservative, verify actual frames"
+      },
+      {
+        "t": 6666.666666666664,
+        "videoMs": 10600,
+        "file": "frame-00318.png",
+        "pixieAlphaArea": 41265,
+        "foeAlphaArea": 0,
+        "intersectionPixels": 0,
+        "pixieNumberBoxIntersection": 0,
+        "intersectionBounds": null,
+        "scale": [
+          1.5,
+          1.5
+        ],
+        "note": "drawImage alpha-only masks; ignores non-image fill and clip; conservative, verify actual frames"
+      }
+    ]
+  }
+}

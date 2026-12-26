@@ -2,7 +2,7 @@
 const beatQuestD12Kuromy = K => (o,x,foot,h,p={})=>{
   const {g,X}=K,r=beatQuestKuromyWarm(X,o);if(!r||!(h>0))return null;
   const clamp=beatQuestKuromyClamp,C=k=>clamp(p[k],-1,1),q=v=>Math.round(v*34)/34,
-    P={lean:q(C('lean')),parasol:q(C('parasol')),reach:q(C('reach')),tail:q(C('tail')),ears:q(C('ears')),step:q(C('step')),bounce:q(Math.max(0,C('bounce'))),paw:q(C('paw'))},
+    P={lean:q(C('lean')),parasol:q(C('parasol')),reach:q(C('reach')),tail:q(C('tail')),ears:q(C('ears')),step:q(C('step')),bounce:q(Math.max(0,C('bounce'))),paw:q(C('paw')),foldUmb:q(Math.max(0,C('foldUmb')))},
     keyPose=Object.values(P).join(':');
   // 共有頂点の面が逆を向くと、顔・傘・前足の輪郭が一瞬折り返す。
   // 使う姿勢を先に実際の全三角面で検査し、0.075以上の面積比がある角度だけ採用する。
@@ -15,6 +15,10 @@ const beatQuestD12Kuromy = K => (o,x,foot,h,p={})=>{
       const [seat,umb,free,tuft,tips,ear,feet,knee]=w,ax=u-218,ay=v-398;
       out[0]+=((cc*ax-ss*ay)*umb)+extra*(32*O.reach*free+17*O.tail*tuft+7*O.ears*ear+11*O.step*feet);
       out[1]+=((ss*ax+cc*ay)*umb)+extra*(-21*Math.max(0,O.reach)*free-8*O.tail*tuft-13*O.ears*Math.abs(ear)-27*Math.max(0,O.step*feet)-5*Math.abs(O.step*knee));
+      // 傘の布を握りの軸へ一瞬寄せる。着地後は原画の幅へ戻す。
+      // 傘の飾り/棒/顔は描き換えず、全メッシュの面積検査に含める。
+      out[0]-=extra*.22*O.foldUmb*umb*ax;
+      out[1]+=extra*.035*O.foldUmb*umb*ay;
       // 相棒の左前足だけ。太い前足が実画素のまま曲がり、前に出る。
       const S=beatQuestKuromySmooth,paw=S(540,865,v)*(1-S(140,275,u)),a=.15*O.paw,
         dx=u-108,dy=v-635;
@@ -332,24 +336,28 @@ const BEAT_QUEST_SCENE_D12=Object.freeze({
     drapes(1-p(150,690));return;
   }
   if(t<1760){ // 傘を入れる側と押し返す手の近景。顔と手をそれぞれ大きく、同じ一点へ。
-    const u=p(950,1250),v=p(1380,1720),b=s((t-980)/128),hP=M*(wide?.83+.10*p(1480,1620):.99),hQ=M*(wide?.70+.23*p(1480,1620):.99),
-      xQ=W*(wide?.718:.695)-M*(wide?.062:.027)*u+M*(wide?.057:.029)*v,yQ=H*(wide?.985:.84);
+    const u=p(950,1250),v=p(1380,1720),b=s((t-980)/128),hP=M*(wide?.83+.10*p(1480,1620):.80),hQ=M*(wide?.70+.23*p(1480,1620):.80),
+      xQ=W*(wide?.718:.705)-M*(wide?.062:.018)*u+M*(wide?.057:.020)*v,yQ=H*(wide?.985:.80);
     hall(wide?1.12:1.015,.008,.08);
     const q=Q(xQ,yQ,hQ,{lean:-.37+.65*v,parasol:-.60+.91*u-.71*v,reach:.42*v,ears:.44-.21*v,step:-.45*u,tail:.30,rot:-.10+.16*v,mid:.48});
     const pose={...PP,L:[.32*u,-.15*u],R:[.77+.23*u,.38+.10*u],ll:[.18,-.20],lr:[-.10,.11],wing:.13+.18*u,tail:.14*b,rot:.08-.13*v,mid:.54,tilt:.10-.22*v};
     const off=palm(hP,pose),push=q?q.L:[xQ-M*.08,yQ-hQ*.59],approach=u*(1-.55*v),
       // 手の進入を傘の握りの外側へ。押し返された傘と手が一瞬だけ同じ位置になる。
-      xP=push[0]-off[0]-M*.016-M*.18*(1-approach),yP=push[1]-off[1]+M*.016+M*.055*v;
+      xP=push[0]-off[0]-M*.016-M*(wide?.18:.075)*(1-approach),yP=push[1]-off[1]+M*.016+M*.055*v;
     const m=P(xP,yP,hP,pose,.88-.35*v);
     return;
   }
   if(t<2440){ // 言い合いのすきに、太鼓が光の中へ入る。二人は相手でなく敵を向く。
-    const u=p(1760,2240),v=p(2170,2380),px=W*(wide?.19:.183),qx=W*(wide?.80:.802),ph=M*(wide?.68:.51),qh=M*(wide?.77:.56),
-      ey=floorY-M*.02,ex=W*.50+M*.12*(1-u),eh=M*(wide?.60:.55),hop=M*.05*Math.abs(s(u*pi*3))*(1-u);
+    const u=p(1760,2240),v=p(2170,2380),px=W*(wide?.19:.207),qx=W*(wide?.80:.785),ph=M*(wide?.68:.49),qh=M*(wide?.77:.53),
+      ey=floorY-M*.02,ex=wide?W*.50+M*.12*(1-u):W*.512+M*.052*(1-u),eh=M*(wide?.60:.425),hop=M*.05*Math.abs(s(u*pi*3))*(1-u);
     hall(1.03,0,.08);pool(W*.5,floorY,M*(wide?.37:.43),.95);spot(0,.67);
+    // 狭い縦では太鼓を奥で跳ねて登場させ、手前二人を隠さない三角構図。
+    // 高い進入→奥の床へ落ちるため、三者の奥行きが一目でわかる。
+    if(!wide){const backY=H*.753,drop=Math.pow(u,1.8),enterY=L(H*.544,backY,drop),hop2=M*.025*Math.abs(s((t-1760)/160))*(1-u);
+      shadow(ex,backY,eh,.22+.28*drop);F(ex,enterY-hop2,eh,{rot:.55*(1-u)*s(u*4.3),sx:1-.04*(1-u),sy:1+.05*(1-u)});}
     Q(qx,ey,qh,{...QQ,lean:.24*(1-v)-.62*v,parasol:-.30+.91*v,reach:.47*v,ears:-.18+.55*v,step:.2,rot:-.10*v,mid:.50});
     shadow(qx,floorY,qh,.44);P(px,ey,ph,{...PP,singArm:true,L:[.60,-1.80],R:[.48+.25*v,.52],wing:.30*v,tail:-.23*v,tilt:.14*v,rot:-.08*v,mid:.40},.74+.26*v);
-    shadow(px,floorY,ph,.44);shadow(ex,floorY,eh,.60);F(ex,ey-hop,eh,{rot:.74*(1-u)*s(u*5),sx:1-.055*hop/M,sy:1+.05*hop/M});return;
+    shadow(px,floorY,ph,.44);if(wide){shadow(ex,floorY,eh,.60);F(ex,ey-hop,eh,{rot:.74*(1-u)*s(u*5),sx:1-.055*hop/M,sy:1+.05*hop/M});}return;
   }
   if(t<3000){ // 一瞬だけ薄暗くなる。ピクシーの翼を返し、体をためる。
     const u=p(2440,2860),v=p(2810,2990),h=M*(wide?1.40:1.72),x=W*(wide?.37:.48),y=H*(wide?.43:.37)+h*.815;
@@ -387,8 +395,10 @@ const BEAT_QUEST_SCENE_D12=Object.freeze({
       fold=at(hit,5240)*(1-.34*roll),hE=M*(wide?.71:.66),ey=H*(wide?.95:.686),fx0=W*(wide?.505:.343),
       fx=fx0-M*.09*(1-u)-W*.82*roll,fy=ey-M*.25*(1-u)+(wide?H*.38*(1-(1-roll)**3):-M*.17*roll),
       hQ=M*(wide?.50+.12*u:(.54+.14*u))*(1-.035*b),ix=fx0+hE*.34*.86,iy=ey-hE*.46;
-    g.save();hall(1.19+.05*b,.012*roll,.33*(1-u)+.12);
-    pool(W*.50,floorY,M*.38,.46);
+    // 最後のカットと同じ床面へ、落ちて着地する間だけ舞台カメラを引く。
+    const landCam=p(5500,5770);
+    g.save();hall(L(1.19+.05*b,1.045,landCam),.012*roll*(1-landCam),L(.33*(1-u)+.12,.02,landCam));
+    pool(W*.50,wide?floorY:L(floorY,H*.727,landCam),M*.38,.46);
     // 一撃目の赤い跡だけを舞台に残す。本人は太鼓が通る左側カメラの外へ退避させる。
     const faded=(1-p(5250,5640))*.47;
     if(faded>.005)sweep([W*(wide?.12:.07),H*(wide?.91:.83)],[W*(wide?.48:.35),H*(wide?.67:.62)],[W*.29,H*(wide?.87:.77)],'r',faded,M*.075);
@@ -405,8 +415,30 @@ const BEAT_QUEST_SCENE_D12=Object.freeze({
       qx=L(contactX-d[0],Math.min(contactX-d[0],W-(wide?.40:.39)*hQ-M*.02),at(5130,5390)),
       qy=contactY-d[1];
     if(u>.13){const end=[contactX,contactY],root=[qx-M*.075,qy-hQ*.38];
-      sweep(root,end,[qx-M*.14,qy-hQ*.49],'v',.75*u*(1-b*.82)*(1-roll*.42),M*(.026+.023*u));}
-    impact(ix,iy,t-hit,'v',1.34);const q=Q(qx,qy,hQ,pose);
+      sweep(root,end,[qx-M*.14,qy-hQ*.49],'v',.75*u*(1-b*.82)*(1-roll*.42)*(1-p(5480,5560)),M*(.026+.023*u));}
+    impact(ix,iy,t-hit,'v',1.34);
+    if(t<5540){Q(qx,qy,hQ,pose);}
+    else{
+      // 二発目の慣性から実際に落ちる。足底座標を床と合わせ、
+      // 地上では足を浮かせず全身を一度だけ弾ませる（ダメージなし）。
+      const fall=C((t-5540)/230),touch=5770,crush=p(touch,touch+46)*(1-p(touch+46,touch+145)),
+        settle=p(touch+70,6090),fold=.88*p(5540,touch+25)*(1-p(touch+40,touch+270)),
+        aPose={...pose,lean:L(pose.lean,-.28,settle),parasol:L(pose.parasol,.06,settle)+.12*crush,
+          reach:L(pose.reach,.20,settle),ears:L(pose.ears,.41,settle),step:L(pose.step,0,settle),tail:L(pose.tail,.17,settle),
+          rot:L(pose.rot,-.03,settle),paw:L(pose.paw,0,settle),mid:.55,foldUmb:fold,sx:1+.075*crush,sy:1-.078*crush};
+      const tx=L(qx,W*(wide?.735:.75),settle),h=L(hQ,M*(wide?.685:.65),settle),
+        footMarker=Q(0,0,h,{...aPose,markOnly:true}),ground=wide?floorY:H*.727,
+        fy=L(qy,ground-(footMarker?.feet[1]||0)-h*.012,fall*fall);
+      shadow(tx,ground,h,.20+.40*fall);
+      if(t>=touch){const phase=C((t-touch)/305),rad=M*(.11+.30*phase),alpha=(1-phase)**1.45;
+        g.save();g.translate(tx,ground);g.scale(1,.18);
+        const ring=g.createRadialGradient(0,0,rad*.40,0,0,rad*1.15);
+        ring.addColorStop(0,'rgba(232,167,255,0)');ring.addColorStop(.76,'rgba(255,215,168,'+(.32*alpha)+')');ring.addColorStop(.90,'rgba(245,205,255,'+(.86*alpha)+')');ring.addColorStop(1,'rgba(227,168,255,0)');
+        g.fillStyle=ring;g.fillRect(-rad*1.15,-rad*1.15,rad*2.30,rad*2.30);
+        g.strokeStyle='rgba(255,236,196,'+(.85*alpha)+')';g.lineWidth=M*.007;g.beginPath();g.ellipse(0,0,rad*.92,rad*.92,0,0,7);g.stroke();g.strokeStyle='rgba(235,181,255,'+(.52*alpha)+')';g.lineWidth=M*.004;g.beginPath();g.ellipse(0,0,rad*.68,rad*.68,0,0,7);g.stroke();g.restore();
+      }
+      Q(tx,fy,h,aPose);
+    }
     if(t>=hit&&t<hit+115)pic('d12PurpleBloom',ix,iy,M*.15,M*.135,{a:.87,rot:-.18,op:'screen'});g.restore();return;
   }
   // 結び：同じ明かりに同時に入る。最初は数字と髪を離し、両者が譲らず
