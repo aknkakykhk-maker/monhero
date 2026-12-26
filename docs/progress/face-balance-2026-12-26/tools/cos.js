@@ -1,0 +1,4 @@
+const {E,apply}=require('./fit');const {face,BG,F}=require('./row');const sharp=require('sharp'),fs=require('fs');
+const L=[['card-master','myua'],['halloween','myua'],['santa','myua'],['halloween','kiki'],['twintail','kiki'],['santa','kiki'],['halloween','momosuke'],['santa','momosuke'],['santa','dra'],['santa','atsu'],['winter','kyuko'],['santa','kyuko'],['hosei','sorashido'],['santa','sorashido'],['sekiyuou','erubin'],['santa','erubin']];
+(async()=>{const n=110,g=6,c=[];for(let i=0;i<16;i++)for(let j=0;j<8;j++){const b=fs.readFileSync(`${F}assistant/${L[i][0]}/face/${L[i][1]}_${E[j]}.PNG`);const im=await sharp(b).resize(n,n).png().toBuffer();c.push({input:await face(im,n,BG[L[i][1]],j%2),left:(i%2)*(8*(n+g)+20)+j*(n+g),top:(i>>1)*(n+g)})}
+await sharp({create:{width:16*(n+g)+20,height:8*(n+g),channels:3,background:'#16241f'}}).composite(c).png().toFile(__dirname+'/r2.png')})()
