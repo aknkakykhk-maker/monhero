@@ -68,6 +68,9 @@ const boot = (init = {}) => {
     check('書けなかった時は null を返し、前の記録はそのまま', w === null && b.raw(KEY) === before && sync.base === mine);
     b.full(false); b.put(KEY, ahead); await b.E.xmasNovelStore(next, S, sync);
     check('次に書けた時、読み進めた続きも、増えていた結末も残る', b.get(KEY).cur.idx === 5 && b.get(KEY).endings.length === 2);
+    const c = boot({ [KEY]: old }); const m = await c.E.xmasNovelLoad(); const sc = { base: m }; const last = { ...m, cur: cur(s1, 5) };
+    c.full(true); await Promise.all([c.E.xmasNovelStore({ ...last, auto: 1 }, S, sc), c.E.xmasNovelStore(last, S, sc)]); c.full(false); await c.E.xmasNovelStore(last, S, sc);
+    check('続けて2回書けなかった後も、次に書けた時に続きの場所が残る', sc.base !== m && c.get(KEY).cur.idx === 5, J(c.get(KEY).cur));
     b.E.setStorageWriteBlocked(true); const held = b.raw(KEY); const r = await b.E.xmasNovelStore({ ...next, cur: cur(s1, 6) }, S, sync);
     check('保存を止めてある間は書かない', r === null && b.raw(KEY) === held);
   }

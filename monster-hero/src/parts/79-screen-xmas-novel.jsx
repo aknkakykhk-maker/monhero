@@ -3093,7 +3093,8 @@ const xmasNovelLoad = async (script = XMAS_NOVEL_SCRIPT, caseId = xmasNovelCaseI
 //    端末の文が前に書いた時のままなら、合わせる物が無いので、そのまま書く(送るたびに読み直して重くしない)
 //  ふつうの端末では、読んでから書くまでに待ちをはさまない(閉じた直後に読む画面が、書く前の記録を読まないように)
 const xmasNovelWrite = async (key, sync, value, normalize, merge, pack = (v) => v) => {
-  const at = sync || { base: null }; const before = at.base; const mine = normalize(value);
+  const at = sync || { base: null }; const mine = normalize(value);
+  if (at.saved === undefined) at.saved = at.base; // 最後に本当に読めた・書けた記録。書けなかった時はここへ戻す
   try {
     let disk = null; let same = false;
     if (hasWinStorage()) disk = await storeGet(key, null, false);
@@ -3108,11 +3109,12 @@ const xmasNovelWrite = async (key, sync, value, normalize, merge, pack = (v) => 
     const out = pack(next);
     at.base = mine; at.text = null;
     if (await storeSet(key, out, false) !== false && !isStorageWriteBlocked()) {
+      at.saved = mine;
       if (at.base === mine && (!both || xmasNovelSame(next, mine))) at.text = JSON.stringify(out); // 読み返さない(その間に端末の文が変わっていても取り違えない)
       return next;
     }
   } catch (e) { /* 下で「書けなかった」にする */ }
-  if (at.base === mine) at.base = before;
+  if (at.base === mine) at.base = at.saved;
   return null;
 };
 const xmasNovelStore = (save, script = XMAS_NOVEL_SCRIPT, sync = null) => xmasNovelWrite(xmasNovelKeyOf(XMAS_NOVEL_STORAGE_KEY), sync, save, (v) => xmasNovelNormalize(v, script), xmasNovelMergeSave);
