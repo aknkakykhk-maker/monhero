@@ -1,18 +1,18 @@
 // 森のかくれ鬼　ユグドラシルの葉を、向こうに回ったキュービが提灯で打ち返す。
 const BEAT_QUEST_SCENE_D33 = Object.freeze({
-  flow: [0, 1, 2, 3, 4, 5, 'N', [0, 6400]], again: [0, 6400], key: [4030, 5980],
-  hits: [3500, 3880, 4260, 4640, 5350],
-  num: (t, wide) => [wide && t >= 5350 ? 0.72 : 0.5, wide ? 0.152 : 0.128, wide ? 0.7 : 0.64],
-  se: [[50, 'k-foot-1', -6], [350, 'k-gust-1', -4], [830, 'mb-p-glint', -6], [1350, 'mb-p-leap', -4],
-    [1560, 'k-whip-1', -3], [1670, 'k-gust-2', -2], [1810, 'mb-p-stomp', -3], [2170, 'k-gust-1', -4],
-    [2600, 'mb-p-glint', -3], [2810, 'mb-p-throw', -5], [3250, 'k-whip-1', -7], [3500, 'k-palm-1', -2],
-    [3640, 'k-whip-1', -7], [3880, 'k-fist-2', -3], [4020, 'k-whip-1', -7], [4260, 'k-palm-1', -2],
-    [4400, 'k-whip-1', -6], [4640, 'k-fist-2', -2], [4770, 'mb-p-gather-l', -3],
-    [5040, 'mb-p-swing-xl', -3], [5350, 'bt2-b-strike', 0], [5354, 'low-3', 0], [5950, 'mb-p-glint', -5]],
+  flow: [0, 1, 2, 3, 4, 5, 'N', [0, 7350]], again: [0, 7350], key: [4680, 7050],
+  hits: [3770, 4320, 4810, 5260, 6320],
+  num: (t, wide) => [wide && t >= 6320 ? 0.72 : 0.5, wide ? 0.152 : 0.128, wide ? 0.7 : 0.64],
+  se: [[50, 'k-foot-1', -6], [390, 'k-gust-1', -4], [860, 'mb-p-leaf', -2], [1350, 'mb-p-leap', -4],
+    [1560, 'k-whip-1', -3], [1670, 'k-gust-2', -2], [1810, 'mb-p-stomp', -3], [1990, 'mb-p-gust', -4],
+    [2380, 'mb-p-glint', -3], [2680, 'mb-p-leaf', -1], [3340, 'mb-p-bell', -4], [3450, 'mb-p-swing-m', -3],
+    [3770, 'k-cut-1', -1], [4050, 'mb-p-whip', -4], [4320, 'k-cut-2', -1], [4550, 'mb-p-whip', -4],
+    [4810, 'k-cut-1', -1], [5020, 'mb-p-whip', -4], [5260, 'k-cut-2', -1], [5360, 'mb-p-gather-l', -3],
+    [5760, 'mb-p-bell', -1], [5950, 'mb-p-swing-xl', -1], [6320, 'bt2-b-slash', 0], [6330, 'low-3', 0], [7060, 'mb-p-glint', -5]],
   stage: {
     rigs: { Yggdrasil: BEAT_QUEST_RIG_YGGDRASIL },
     team: [['im'], ['im']], foe: ['im'],
-    tex: ['grove', 'decoy', 'leaf33', 'gold33', 'gW', 'gY', 'streak'],
+    tex: ['grove', 'decoy', 'leaf33', 'gold33', 'gW', 'gY', 'gC', 'gO', 'streak'],
     make: (Q) => {
       const state = {}, { make, team } = Q;
       const blade = (gold) => make(150, 86, (x) => {
@@ -53,107 +53,215 @@ const BEAT_QUEST_SCENE_D33 = Object.freeze({
     const [ky, ygg] = cap.map((q) => q.art), fox = beatQuestKyubiKit(K), rock = beatQuestGolemKit(K);
     const grove = X.tex('grove'), golem = grove.foe && X.tex('golem-im'), hits = BEAT_QUEST_SCENE_D33.hits;
     const { sin, cos, PI } = Math, ease = (a, b) => 0.5 - 0.5 * cos(PI * seg(t, a, b)), hop = (a, b) => sin(PI * seg(t, a, b));
-    const vanish = ease(300, 660), dodge = ease(1250, 1740), dash = ease(1320, 1680), peek = ease(2010, 2520);
-    const charge = ease(4700, 4980) - ease(5100, 5350), final = hop(5350, 5970), bow = ease(5660, 6160);
+    const vanish = ease(380, 765), dodge = ease(1250, 1740), dash = ease(1320, 1680), peek = ease(2000, 2520);
+    const charge = ease(5330, 5800) - ease(5990, 6310), final = hop(6400, 6960), bow = ease(6730, 7190);
+    const send = [3450, 4050, 4550, 5020, 5950], leave = [2650, 3510, 4080, 4570, 5200], catchAt = [3320, 3970, 4480, 4950, 5740];
     let recoil = 0, strike = 0, lift = 0;
     hits.forEach((at, i) => {
-      const last = i === 4, send = at - (last ? 280 : 235);
-      recoil += (last ? 1.55 : 1) * hop(at, at + (last ? 430 : 230));
-      strike += hop(send - 65, send + 204) - 0.6 * hop(send - 208, send - 65);
-      lift += hop(send - 560, send - 265);
+      const k = send[i];
+      recoil += i === 4 ? 1.35 * hop(at + 55, at + 500) : hop(at + 22, at + 314);
+      strike += hop(k - 72, k + 229) - 0.63 * hop(k - 232, k - 72);
+      lift += hop(leave[i] - 120, leave[i] + 220);
     });
+    // 小道を正面に。飛んでいる葉と見分けるため、背景の明るさを落とす。
     if (grove.bg) {
-      const side = Math.max(W, H) * (1.1 + 0.05 * dash + 0.07 * charge - 0.08 * bow);
-      g.drawImage(grove.bg, (W - side) * (0.45 + 0.1 * peek), (H - side) * (wide ? 0.36 : 0.7), side, side);
+      const size = Math.max(W * 2.45, H * 1.16) * (1 + 0.05 * dash + 0.09 * charge - 0.065 * bow);
+      g.drawImage(grove.bg, W * (0.53 - 0.04 * peek) - size * 0.778, H * 0.78 - size * (wide ? 0.48 : 0.705), size, size);
     } else K.bg();
-    K.fill('#061b28', 0.16 + 0.23 * peek + 0.17 * charge - 0.22 * bow);
-    // 風の向きは空振りで反転。前景を横切るのも木の葉だけ。
+    K.fill('#021c22', 0.22 + 0.25 * peek + 0.23 * charge - 0.26 * bow);
     const flutter = (x, y, n, p, r, gold) => {
       if (p <= 0 || p >= 1) return;
       for (let i = 0; i < n; i++) {
         const a = i * 2.4, reach = r * (0.36 + 0.64 * rnd(i + 7)) * out(p);
         pic(gold ? 'gold33' : 'leaf33', x + cos(a) * reach, y + sin(a) * reach * 0.76 + r * p * (p - 0.65),
-          U * (0.043 + rnd(i + 9) * 0.083), 0, { rot: a + 5 * p, a: cl(3 - 3 * p) });
+          U * (0.043 + rnd(i + 9) * 0.065), 0, { rot: a + 5 * p, a: cl(2.3 - 2.3 * p) });
       }
     };
-    for (let i = 0; i < 21; i++) {
+    // 先端の刃に向かって太くなる三層の軌跡。外側に色を残し、芯だけ白く光らせる。
+    const trail = (at, from, to, width, colors, alpha) => {
+      if (to <= from || alpha < 0.01) return;
+      const samples = [];
+      for (let j = 0; j <= 14; j++) {
+        const u = j / 14, p = mix(from, to, u), [x, y] = at(p), [x2, y2] = at(p + 0.001);
+        const scale = width * u * (1.4 - u * 0.63) / (Math.hypot(x2 - x, y2 - y) || 1);
+        samples.push([x, y, (y - y2) * scale, (x2 - x) * scale]);
+      }
+      g.save(); g.globalAlpha *= alpha;
+      const edge = ([x, y, dx, dy], d) => g.lineTo(x + dx * d, y + dy * d);
+      for (let j = 0; j < 3; j++) {
+        const d = [1.15, 0.54, 0.15][j];
+        g.beginPath();
+        for (const pt of samples) edge(pt, d);
+        for (let k = samples.length - 1; k >= 0; k--) edge(samples[k], -d);
+        g.fillStyle = colors[j]; g.fill();
+      }
+      g.restore();
+    };
+    const green = ['#17f29d49', '#80e425ca', '#faffb6'], gold = ['#ff69064f', '#ffb107eb', '#fffbd9'];
+    const windLine = ['#c6fff525', '#fbfff975', '#fffde4'];
+    const flare = (x, y, r, a) => {
+      if (a <= 0) return;
+      light('gY', x, y, r * 1.3, a * 0.57);
+      for (let i = 0; i < 4; i++) needle(x, y, i * PI / 2 + 0.18, 0, r * (i % 2 ? 0.7 : 1.25), r * 0.16, a);
+    };
+    for (let i = 0; i < 12; i++) {
       const p = (rnd(i + 12) + t / (4200 + rnd(i) * 3700)) % 1;
       const x = (rnd(i * 2) + p * 0.4 + 1 - 0.32 * dodge + 0.07 * sin(p * 10 + i)) % 1;
-      pic('leaf33', x * W, p * H, U * (0.023 + 0.055 * rnd(i + 5)), 0, { rot: i + p * 9, a: 0.75 * sin(p * PI) });
+      pic('leaf33', x * W, p * H, U * (0.023 + 0.033 * rnd(i + 5)), 0, { rot: i + p * 9, a: 0.42 * sin(p * PI) });
     }
     g.save();
-    K.shake(U * 0.018 * recoil);
+    K.shake(U * (0.019 * recoil + 0.042 * hop(6390, 6570)));
     const miss = hop(1530, 2200), wind = hop(860, 1480), lean = ease(1350, 1660) - ease(1930, 2570);
     const eh = wide ? Math.min(H * 0.57, W * 0.277) : Math.min(W * 0.59, H * 0.34);
-    const fy = H * (wide ? 0.89 : 0.845), ey = fy - eh * (0.29 * hop(1320, 1800) + 0.042 * recoil + 0.094 * final);
+    const fy = H * (wide ? 0.89 : 0.845), ey = fy - eh * (0.29 * hop(1320, 1800) + 0.04 * recoil + 0.103 * final);
     const landing = W * (wide ? 0.53 : 0.65);
-    const ex = mix(W * (wide ? 0.742 : 0.57), landing, dash) - W * (wide ? 0.038 : 0.15) * ease(1920, 2560) - eh * (0.065 * recoil + 0.115 * bow);
+    const ex = mix(W * (wide ? 0.742 : 0.57), landing, dash) - W * (wide ? 0.038 : 0.15) * ease(1920, 2560) - eh * (0.075 * recoil + 0.115 * bow);
     const yh = wide ? Math.min(H * 0.61, W * 0.28) : Math.min(W * 0.46, H * 0.25);
-    const yx = W * (wide ? 0.21 - 0.058 * dodge : 0.33 - 0.085 * dodge) + yh * (0.058 * lift + 0.036 * bow);
-    const ground = wide ? H * 0.893 : H * (0.49 - 0.035 * dodge);
-    const yy = ground - yh * (0.2 * hop(1240, 1810) + 0.055 * lift + 0.035 * sin(t / 137) + 0.12 * hop(5790, 6250));
+    const yx = W * (wide ? 0.21 - 0.058 * dodge : 0.29 - 0.045 * dodge) + yh * (0.058 * lift + 0.036 * bow);
+    const ground = H * (wide ? 0.893 : 0.49 - 0.035 * dodge);
+    const yy = ground - yh * (0.2 * hop(1240, 1810) + 0.072 * lift + 0.035 * sin(t / 137) + 0.12 * hop(6750, 7200));
     const kh = wide ? Math.min(H * 0.608, W * 0.273) : Math.min(W * 0.465, H * 0.25);
-    const kx = W * (t < 1600 ? mix(wide ? 0.47 : 0.73, wide ? 0.26 : 0.38, vanish) : mix(0.57, wide ? 0.834 : 0.753, peek)) - kh * (0.094 * strike + 0.058 * bow);
-    const kfloor = H * (wide ? 0.885 : 0.478), kyFoot = kfloor - kh * (0.15 * hop(0, 665) + 0.22 * hop(2010, 2640) + 0.05 * sin(t / 130) + 0.065 * strike + 0.088 * charge + 0.025 * hop(5690, 6180));
-    const visible = 1 - ease(430, 670) + ease(2040, 2260);
+    const kx = W * (t < 1600 ? mix(wide ? 0.47 : 0.73, wide ? 0.285 : 0.42, vanish) : mix(0.57, wide ? 0.834 : 0.753, peek)) - kh * (0.11 * strike + 0.058 * bow);
+    const kfloor = H * (wide ? 0.885 : 0.478), kyFoot = kfloor - kh * (0.15 * hop(0, 745) + 0.22 * hop(2010, 2640) + 0.05 * sin(t / 130) + 0.065 * strike + 0.076 * charge + 0.025 * hop(6710, 7220));
+    const visible = 1 - ease(510, 756) + ease(2060, 2260);
     const drawFox = () => {
       shadow(kx, kh * 0.31, visible * 0.37, kfloor);
-      return fox(ky, kx, kyFoot, kh, { a: visible, mid: 0.48, rot: 0.08 * sin(t / 145) - 0.28 * strike + 0.17 * charge - 0.26 * hop(1900, 2550),
+      return fox(ky, kx, kyFoot, kh, { a: visible, mid: 0.48, rot: 0.08 * sin(t / 145) - 0.31 * strike + 0.17 * charge - 0.26 * hop(1900, 2550),
         fan: sin(t / 113) + strike, sway: sin(t / 115) - 1.2 * strike + charge });
     };
-    if (t < 1600) drawFox();
-    shadow(yx, yh * 0.34, 0.36, ground);
-    K.body(ygg, 'Yggdrasil', yx, yy, yh, { mid: 0.5, rot: 0.05 * sin(t / 153) - 0.21 * hop(1260, 1920) + 0.13 * lift,
-      pose: { leaf: [0.07 * cos(t / 127) - 0.14 * lift], girl: [0.067 * sin(t / 150) + 0.054 * lift], top: [0, 0, 5 * sin(t / 89)] } });
-    flutter(yx + yh * 0.29, yy - yh * 0.38, 22, seg(t, 390, 1090), U * 0.46, false);
-    // こぶしが通る位置でしっぽの葉変わり。相手が別の姿なら全身で飛び込む。
     const arm = [0.2 - 0.54 * wind + 1.34 * lean, -0.88 * wind + 0.24 * miss, 1, 1, true];
     const [tx, ty] = golem ? rock.fistAt(landing, fy, eh, 1, [1.54, 0.19], 0.5) : [landing - eh * 0.35, fy - eh * 0.52];
     const tailX = tx, tailY = ty + eh * 0.075;
-    pic('decoy', tailX, tailY, eh * 0.37, 0, { rot: 2.32 + sin(t / 89) * 0.17, a: ease(460, 800) - ease(1610, 1690) });
-    const fade = A.kill ? 1 - ease(5710, 6110) : 1;
+    if (t < 1600) drawFox();
+    // 本物は茂みに隠れ、尾だけが元の場所に飛び出す。拳は尾をすり抜ける。
+    if (t >= 426 && t < 1710) {
+      const u = ease(426, 974), a = ease(426, 670) - ease(1610, 1710);
+      const startX = W * (wide ? 0.425 : 0.644), startY = kfloor - kh * 0.56;
+      const x = mix(startX, tailX, u), y = mix(startY, tailY, u) - kh * 0.21 * sin(u * PI);
+      light('gY', x, y, eh * 0.36, (0.22 + 0.48 * hop(680, 1420)) * a);
+      pic('decoy', x, y, eh * (0.36 + 0.15 * u), 0, { rot: 2.32 * u + sin(t / 89) * 0.21, a });
+      flare(x - eh * 0.11, y - eh * 0.19, U * 0.1, hop(780, 1220));
+    }
+    if (t > 1690 && t < 2480) {
+      // こぼれた葉の中を、提灯と同じ色の光が敵の背後に回る。
+      const q = seg(t, 1690, 2280);
+      const arc = v => [mix(tailX, W * (wide ? 0.764 : 0.63), v), mix(tailY, kfloor - kh * 0.61, v) - U * (wide ? 0.35 : 0.19) * sin(v * PI)];
+      trail(arc, cl(q - 0.54), q, U * 0.027, gold, 1 - ease(2250, 2480));
+      const [x, y] = arc(q);
+      flare(x, y, U * 0.141, hop(1690, 2480));
+      for (let i = 0; i < 5; i++) {
+        const v = cl(q - i * 0.064);
+        pic('leaf33', ...arc(v), U * 0.068, 0, {rot: v * PI * 3 + i, a: hop(1690, 2480)});
+      }
+    }
+    shadow(yx, yh * 0.34, 0.36, ground);
+    K.body(ygg, 'Yggdrasil', yx, yy, yh, { mid: 0.5, rot: 0.05 * sin(t / 153) - 0.21 * hop(1260, 1920) + 0.15 * lift,
+      pose: { leaf: [0.07 * cos(t / 127) - 0.215 * lift], girl: [0.067 * sin(t / 150) + 0.054 * lift], top: [0, 0, 5 * sin(t / 89)] } });
+    flutter(yx + yh * 0.29, yy - yh * 0.38, 18, seg(t, 460, 1130), U * 0.43, false);
+    const fade = A.kill ? 1 - ease(6700, 7100) : 1;
     shadow(ex, eh * 0.4, 0.43 * fade, fy);
-    const enemy = { a: fade, rot: -0.14 * lean - 0.11 * recoil - 0.24 * final - 0.055 * bow };
+    const enemy = { a: fade, rot: -0.14 * lean - 0.12 * recoil - 0.26 * final - 0.055 * bow };
     if (golem) rock.golem(ex, ey, eh, { ...enemy, skin: 'im', L: arm, R: [0.08 + 0.58 * wind - 0.42 * lean + recoil * 0.56, -0.58 * wind],
-      look: -0.85 + peek * 1.45 - 1.6 * ease(4700, 5140), nod: 0.12 * miss + 0.16 * recoil, twist: -0.078 * lean - 0.13 * ease(4700, 5200), crouch: 0.76 * wind + 0.59 * miss + 0.32 * bow });
+      look: -0.85 + peek * 1.45 - 1.6 * ease(5300, 5900), nod: 0.12 * miss + 0.16 * recoil, twist: -0.078 * lean - 0.13 * ease(5300, 5900), crouch: 0.76 * wind + 0.59 * miss + 0.32 * bow });
     else K.limp(A.foe, ex, ey, eh, { ...enemy, bend: wind * 0.17 + lean * 0.13 + recoil * 0.1, white: 0.34 * recoil });
-    flutter(tailX, tailY, 28, seg(t, 1600, 2380), U * 0.53, false);
-    if (t > 1810 && t < 2580) K.mark('!?', ex, ey - eh * 1.12, U * 0.12 * hop(1810, 2580), { c: '#ffef96' });
+    if (t > 1370 && t < 1870) {
+      const q = seg(t, 1370, 1730);
+      const missArc = v => [tailX + (0.75 - 0.88 * v) * eh, tailY - eh * (0.49 * (1 - v) + 0.092 * sin(v * PI))];
+      trail(missArc, cl(q - 0.76), q, U * 0.046, windLine, hop(1370, 1870));
+    }
+    flutter(tailX, tailY, 26, seg(t, 1600, 2330), U * 0.51, false);
+    if (t > 1760 && t < 2580) K.mark('!?', ex, ey - eh * 1.12, U * 0.129 * hop(1760, 2580), { c: '#ffef96' });
     const lamp = t >= 1600 && drawFox();
-    flutter(kx, kyFoot - kh * 0.48, 15, seg(t, 2050, 2690), U * 0.44, false);
+    flutter(kx, kyFoot - kh * 0.46, 12, seg(t, 2130, 2670), U * 0.38, false);
     if (lamp) {
       const [lx, ly] = lamp;
-      light('gY', lx, ly, U * (0.14 + 0.12 * charge), peek * (0.48 + 0.35 * strike + 0.38 * charge));
+      light('gY', lx, ly, U * (0.128 + 0.13 * charge), peek * (0.44 + 0.33 * strike + 0.38 * charge));
       hits.forEach((at, i) => {
-        const last = i === 4, send = at - (last ? 280 : 235);
-        if (t < send - 515 || t > at + (last ? 950 : 395)) return;
-        const p = seg(t, send - 515, send), q = seg(t, send, at), hit = seg(t, at, at + (last ? 460 : 220));
-        const sx = yx + yh * 0.19, sy = yy - yh * 0.91;
-        // 狙いは背中の上。のけぞった時にも同じ高さを追う。
-        const bx = ex + eh * ((last ? 0.238 : 0.18) - 0.08 * recoil - 0.12 * final), by = ey - eh * [0.55, 0.69, 0.58, 0.72, 0.69][i];
-        const path = (v) => [
-          mix(lx, bx, v) + (wide ? 0 : 0.13 * U) * sin(PI * v),
-          mix(ly, by, v) + (wide ? (i % 2 ? 0.095 : -0.095) * U : 0) * sin(PI * v)
+        const last = i === 4, k = send[i], start = leave[i], arrive = catchAt[i];
+        if (t < start - 160 || t > at + (last ? 990 : 440)) return;
+        const p = seg(t, start, arrive), hit = seg(t, at, at + (last ? 485 : 254));
+        const sx = yx + yh * 0.186, sy = yy - yh * 0.904;
+        const sign = i % 2 ? -1 : 1;
+        const incoming = v => [
+          mix(sx, lx, v),
+          mix(sy, ly, v) + U * sin(v * PI) * (wide ? 0.55 : 0.125) * (1 + sign * 0.095)
         ];
-        if (t < send) {
-          const x = mix(sx, lx, p), y = mix(sy, ly, p) + U * (wide ? 0.21 : 0.253) * sin(p * PI);
-          pic('leaf33', x, y, U * 0.128, 0, { rot: 1.2 - p * 2.5, a: cl(p * 5) });
-          light('gY', x, y, U * 0.085, p * p * 0.7);
-        } else {
-          const [x, y] = path(q), [u, v] = path(q - 0.06);
-          const r = U * (last ? 0.223 : 0.135);
-          for (let j = 1; j <= 8 && q > j * 0.055; j++) {
-            const [a, b] = path(q - j * 0.055);
-            light('gY', a, b, r * 0.4, (1 - j / 9) * 0.37 * (1 - hit));
-          }
-          light('gY', x, y, r, (1 - hit) * 0.75);
-          pic('gold33', x, y, r, 0, { rot: Math.atan2(y - v, x - u) + 0.24, a: 1 - hit });
-          if (t >= at) {
-            light('gW', bx, by, r * 1.38, 1 - hit);
-            for (let j = 0; j < 11; j++) needle(bx, by, j * 2.4, hit * r * 0.43, r * (0.8 + 1.1 * out(hit)) * (0.65 + rnd(j) * 0.35), r * 0.19, 1 - hit);
-            flutter(bx, by, last ? 40 : 10, seg(t, at, at + (last ? 950 : 395)), r * (last ? 3.36 : 1.7), true);
+        const power = last ? 1.51 : 1;
+        // 枝先からは緑色の葉。地面近くを通って提灯に届いた時だけ金色に変わる。
+        light('gC', sx, sy, U * 0.176 * power, hop(start - 160, start + 180) * 0.65);
+        if (t < arrive + 125) {
+          const linger = ease(arrive, arrive + 125);
+          trail(incoming, cl(p - 0.55 + linger * 0.55), p, U * 0.045 * power, green, 1 - linger);
+          const [x, y] = incoming(p), [u, v] = incoming(p - 0.017);
+          if (t < arrive) {
+            light('gY', x, y, U * 0.107 * power, 0.42);
+            pic('leaf33', x, y, U * 0.182 * power, 0, { rot: Math.atan2(y - v, x - u) + 0.24, a: ease(start - 145, start + 70) });
           }
         }
+        const catchGlow = hop(arrive - 56, k + 115);
+        if (catchGlow > 0) {
+          const phase = seg(t, arrive - 56, k + 115);
+          g.save(); g.translate(lx, ly); g.globalAlpha *= catchGlow;
+          for (let j = 0; j < 2; j++) {
+            g.beginPath(); g.arc(0, 0, U * power * (0.14 - phase * 0.096), phase * 4 + j * PI, phase * 4 + (j + 0.74) * PI);
+            g.strokeStyle = j ? '#f8ff9e' : '#ffec7b'; g.lineWidth = U * 0.009; g.stroke();
+          }
+          g.restore();
+          flare(lx, ly, U * 0.154 * power, catchGlow);
+        }
+        if (t < arrive) return;
+        // 提灯を振り抜く。五発目は敵の向きが変わり、葉が肩の後ろに食い込む。
+        const q = seg(t, k, at), fast = 0.42 * q + 0.58 * q * q;
+        const bx = ex + eh * ((last ? 0.232 : 0.16) - 0.12 * recoil - 0.18 * final);
+        const by = ey - eh * [0.54, 0.684, 0.57, 0.728, 0.678][i];
+        const path = v => [
+          mix(lx, bx, v) + (wide ? 0 : (last ? 0.184 : 0.086 * sign) * U) * sin(PI * v),
+          mix(ly, by, v) + (wide ? (last ? -0.201 : 0.103 * sign) * U : 0) * sin(PI * v)
+        ];
+        const [x, y] = path(fast), [u, v] = path(fast - 0.018);
+        const r = U * (last ? 0.273 : 0.167), angle = Math.atan2(y - v, x - u);
+        if (hit < 1) {
+          trail(path, cl(fast - 0.77 + out(hit) * 0.77), fast, r * 0.425, gold, 1 - hit);
+          for (let j = 1; j <= 3; j++) {
+            const h = fast - j * 0.095;
+            if (h > 0) pic('gold33', ...path(h), r * (1 - 0.16 * j), 0, { rot: angle + 0.24, a: (1 - hit) * (0.6 - j * 0.14) });
+          }
+          light('gY', x, y, r * 0.95, (1 - hit) * 0.61);
+          pic('gold33', x, y, r * (1 - hit * 0.84), 0, { rot: angle + 0.24 + (t < k ? 2 * PI * (seg(t, arrive, k) - 1) : 0), a: 1 - hit });
+        }
+        if (t < at) return;
+        // 打つたび斬り返しの向きが逆になる。最後の一枚だけ、交差する二筋と波紋を残す。
+        if (hit < 1) {
+          const impact = out(hit), alpha = 1 - hit;
+          light('gO', bx, by, r * 1.57, 0.54 * alpha);
+          light('gW', bx, by, r * 0.68, 0.82 * alpha);
+          const slash = (direction, fadeIn, strength) => {
+            if (fadeIn <= 0) return;
+            const travel = r * (0.47 + 0.82 * out(fadeIn));
+            const cut = v => [bx + (v * 2 - 1) * travel,
+              by + (direction * (0.5 - v) + sin(PI * 2 * v) * 0.071) * travel * 1.41];
+            const d = r * 0.208 * (1 - 0.74 * hit) * strength;
+            trail(cut, 0, 0.5, d, gold, alpha);
+            trail(v => cut(1 - v), 0, 0.5, d, gold, alpha);
+          };
+          slash(sign, hit + 0.043, 1);
+          if (last) slash(-sign, (hit - 0.163) * 1.6, 0.9);
+          for (let j = 0; j < (last ? 14 : 7); j++) {
+            const a = j * 2.4 + 0.51 * i, dist = r * (0.58 + 1.1 * impact) * (0.54 + 0.46 * rnd(j + 3));
+            needle(bx, by, a, dist * (0.16 + 0.67 * impact), dist, r * 0.097, alpha);
+          }
+          if (last) {
+            g.save(); g.translate(bx, by); g.rotate(-0.38);
+            for (let j = 0; j < 2; j++) {
+              const b = r * (0.24 + impact * (1.15 - j * 0.16));
+              g.beginPath(); g.ellipse(0, 0, b, b * 0.79, 0, 0, 2 * PI);
+              g.strokeStyle = j ? '#ff9422' : '#fff5b8'; g.lineWidth = U * (j ? 0.007 : 0.018) * alpha;
+              g.globalAlpha = alpha * alpha; g.stroke();
+            }
+            g.restore();
+          }
+        }
+        flutter(bx, by, last ? 26 : 7, seg(t, at, at + (last ? 920 : 396)), r * (last ? 2.26 : 1.39), true);
       });
     }
     g.restore();
