@@ -9,8 +9,10 @@ const expeditionOn = () => (typeof window !== 'undefined' && typeof window.__mhE
 // 対戦や曲で入る「周」の呼び名。遠征が入の間は裏で周回しないので「クイック周回」と書かない(2026-12-25)
 const loopRewardWord = () => (expeditionOn() ? '遠征にたまる周' : 'クイック周回');
 const EXPEDITION_PACE_DEFAULT_MS = 120000; // 記録が無い難易度(1時間30周)
-const EXPEDITION_PACE_MIN_MS = 30000;      // いちばん速い(1時間120周・r1223-397)
+const EXPEDITION_PACE_MIN_MS = 10000;      // 壊れた記録・ありえない速さを拾わないための下の守り。速さの上限ではない(上限の30秒は無くした・r1223-950)
+const EXPEDITION_PACE_OLD_MS = 30000;      // 前の上限。保存の pace はここまで、これより速い値は fast へ入れる(前の版の画面が読んでも壊れない)
 const EXPEDITION_PACE_MAX_MS = 140000;     // いちばん遅い
+const EXPEDITION_OPEN_AT = Date.UTC(2026, 11, 24, 15, 11); // 遠征の公開(12/25 0:11)。これより前の周は、裏で回した(戦いの画面を出さない)周が混ざるので、記録から直す時に使わない
 const EXPEDITION_TRIAL_LAPS = 3;
 const EXPEDITION_LOSE_MS = 4000;           // 負けて始め直すまで
 const EXPEDITION_TRIAL_GAP_MS = 10000;     // 周と周の間がこれより空いたら「続けて」と見ない
@@ -23,20 +25,22 @@ const expeditionNum = (value, max = Number.MAX_SAFE_INTEGER) => { const n = Numb
 const expeditionInt = (value) => Math.floor(expeditionNum(value));
 const expeditionIdOk = (id) => typeof id === 'string' && /^[A-Za-z]{1,20}$/.test(id);
 const expeditionPlain = (value) => !!value && typeof value === 'object' && !Array.isArray(value);
-const expeditionClampPace = (ms) => Math.round(Math.max(EXPEDITION_PACE_MIN_MS, Math.min(EXPEDITION_PACE_MAX_MS, ms)));
+const expeditionClampPace = (ms, min = EXPEDITION_PACE_MIN_MS) => Math.round(Math.max(min, Math.min(EXPEDITION_PACE_MAX_MS, ms)));
 const expeditionSinceEmpty = () => ({ ms: 0, songs: 0, songLaps: 0, kinds: { beat: 0, success: 0, battle: 0, other: 0 }, counts: { success: 0, battle: 0 }, best: null });
 
 // 無い・壊れている値は既定へ。知らない項目(後の版が足した物)は、そのまま残して書き戻す
 //   pool  … 難易度ごとの { laps: たまった周, units: そのもとになった量(時間1分=1・曲の1周=1) }
-//   pace  … 難易度ごとの、測った1周の時間(いちばん速い値)
+//   pace  … 難易度ごとの、測った1周の時間(いちばん速い値。30秒まで)
+//   fast  … そのうち、30秒より速い時の本当の値(2026-12-26 から)。uncapped … 前の上限で止まっていた速さを、記録から直し終えた印
 //   since … 前に受け取ってからの旅の記録 / total … これまで / prefs … 前の選び方
 const normalizeExpedition = (value) => {
-  const v = expeditionPlain(value) ? value : {}, pool = {}, pace = {}, alloc = {};
+  const v = expeditionPlain(value) ? value : {}, pool = {}, pace = {}, fast = {}, alloc = {};
   if (expeditionPlain(v.pool)) Object.keys(v.pool).forEach((id) => {
     const row = v.pool[id], laps = expeditionNum(row?.laps, 1e9), units = expeditionNum(row?.units, 1e9);
     if (expeditionIdOk(id) && laps > 0 && units > 0) pool[id] = { laps, units };
   });
-  if (expeditionPlain(v.pace)) Object.keys(v.pace).forEach((id) => { const ms = expeditionNum(v.pace[id]); if (expeditionIdOk(id) && ms > 0) pace[id] = expeditionClampPace(ms); });
+  if (expeditionPlain(v.pace)) Object.keys(v.pace).forEach((id) => { const ms = expeditionNum(v.pace[id]); if (expeditionIdOk(id) && ms > 0) pace[id] = expeditionClampPace(ms, EXPEDITION_PACE_OLD_MS); });
+  if (expeditionPlain(v.fast)) Object.keys(v.fast).forEach((id) => { const ms = expeditionNum(v.fast[id]); if (pace[id] === EXPEDITION_PACE_OLD_MS && ms > 0 && ms < EXPEDITION_PACE_OLD_MS) fast[id] = expeditionClampPace(ms); });
   const s = expeditionPlain(v.since) ? v.since : {}, t = expeditionPlain(v.total) ? v.total : {}, p = expeditionPlain(v.prefs) ? v.prefs : {};
   const since = expeditionSinceEmpty();
   since.ms = expeditionNum(s.ms); since.songs = expeditionInt(s.songs); since.songLaps = expeditionInt(s.songLaps);
@@ -46,13 +50,13 @@ const normalizeExpedition = (value) => {
   if (expeditionPlain(p.alloc)) Object.keys(p.alloc).slice(0, 200).forEach((id) => { const n = expeditionNum(p.alloc[id], 100); if (n > 0) alloc[id] = n; });
   const extra = { ...v }; delete extra.blocked;
   return {
-    ...extra, v: 1, started: v.started === true, pool, pace, since,
+    ...extra, v: 1, started: v.started === true, pool, pace, fast, uncapped: v.uncapped === true, since,
     total: { trips: expeditionInt(t.trips), laps: expeditionInt(t.laps), ms: expeditionNum(t.ms) },
     prefs: { policy: normalizeQuickRewardPolicy(p.policy), difficulty: expeditionIdOk(p.difficulty) ? p.difficulty : null, free: p.free === true, alloc },
     folded: v.folded === true,
   };
 };
-const expeditionPace = (state, id) => state.pace[id] || EXPEDITION_PACE_DEFAULT_MS;
+const expeditionPace = (state, id) => state.fast[id] || state.pace[id] || EXPEDITION_PACE_DEFAULT_MS;
 // ids(いま換えられる難易度)の全部に、同じ量 units をためる。lapsOf は難易度ごとの周の数
 const expeditionPour = (state, ids, units, lapsOf) => {
   const pool = { ...state.pool };
@@ -108,8 +112,33 @@ const expeditionTrialPush = (roll, id, row, startedAt, endedAt) => {
 };
 const expeditionSetPace = (state, id, ms) => {
   if (!expeditionIdOk(id) || !(ms > 0)) return state;
-  const next = expeditionClampPace(ms), cur = state.pace[id];
-  return cur && cur <= next ? state : { ...state, pace: { ...state.pace, [id]: next } };
+  const next = expeditionClampPace(ms), cur = state.pace[id] ? expeditionPace(state, id) : 0;
+  if (cur && cur <= next) return state;
+  const out = { ...state, pace: { ...state.pace, [id]: Math.max(next, EXPEDITION_PACE_OLD_MS) } };
+  return next < EXPEDITION_PACE_OLD_MS ? { ...out, fast: { ...state.fast, [id]: next } } : out;
+};
+// 周の時間の記録(mh_quick_loop_time_v1・難易度ごとに新しい20周)から、力だめしと同じ数え方で、続けて3周のいちばん速い値を出す。無ければ 0
+//   記録の時刻(at)は端末の時計。前へ戻っている所は、続きと見ない
+const expeditionPaceFromTimes = (times, id) => {
+  const by = normalizeQuickLoopTime(times).by[id];
+  if (!by) return 0;
+  const rows = ['clear', 'lose'].flatMap((result) => by[result].map((row) => ({ ...row, result }))).filter((row) => row.at - row.seen >= EXPEDITION_OPEN_AT).sort((a, b) => a.at - b.at);
+  let roll = null, best = 0;
+  rows.forEach((row) => {
+    const startedAt = row.at - row.seen;
+    if (roll && startedAt < roll.endAt - 1000) roll = null;
+    roll = expeditionTrialPush(roll, id, row, startedAt, row.at);
+    const ms = expeditionPaceOf(roll?.rows);
+    if (ms && (!best || ms < best)) best = ms;
+  });
+  return best;
+};
+// 前の上限(30秒)で止まっていた難易度を、残っている記録から本当の速さにする。1度だけ(uncapped)。たまっている周・旅の記録には触れない
+//   記録から出せない難易度は30秒のまま。次に続けて3周した時に、いつもの記録で速くなる
+const expeditionUncap = (state, times) => {
+  const ids = Object.keys(state.pace).filter((id) => state.pace[id] === EXPEDITION_PACE_OLD_MS);
+  if (state.uncapped || !ids.length) return state;
+  return ids.reduce((cur, id) => expeditionSetPace(cur, id, expeditionPaceFromTimes(times, id)), { ...state, uncapped: true });
 };
 
 // ---- ごほうび(1周の量は、クイックの1周クリア・報酬方針と同じ関数) ----
