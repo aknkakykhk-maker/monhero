@@ -1,0 +1,15 @@
+// node h.js <組の番号 0-3> <くり返し> [話 成績 ...] : 隊の強さ k(敵のライフと攻撃を k 倍にして、勝てるぎりぎり)を測る
+const fs=require('fs'),R='/home/user/monhero/tools/mode/';
+const code=fs.readFileSync(R+'beat-quest-arm-balance.js','utf8').replace(/^#!.*\n/,'').replace("require('./beat-quest-measure')",`require('${R}beat-quest-measure.js')`)
+ .replace('const DROP = [0, 0, 0.02, 0.06, 0.1, 0.12];','const DROP = [0, 0, 0.02, 0.06, 0.1, 0.12],dropAt=(d)=>{d=Math.max(0,Math.min(5,d));const i=Math.floor(d);return DROP[i]+((DROP[i+1]??DROP[i])-DROP[i])*(d-i);},SAME={ratio:1,ch:1};')
+ .replace('DROP[Q.beatQuestTechRank(t)]','dropAt(Q.beatQuestTechDan(t,2,{...SAME,no:st.run.story},false))')
+ .replace("st = Q.beatQuestTurnApply(st, perfOf(rate), null); st.log","{const g=Q.beatQuestFoeTechNow(st);st = Q.beatQuestTurnApply(st, perfOf(Math.max(0,rate-dropAt(g?Q.beatQuestTechDan(g,2,{...SAME,no:st.run.story},true):1)*(1-rate)/0.2)), null);} st.log")
+ .replace('let seed = 7;','let seed = 7; const setSeed = (x) => { seed = x >>> 0; };').replace('module.exports = { Q,','module.exports = { setSeed, best, Q,');
+const A=process.argv.slice(2),part=Number(A[0]),REPS=Number(A[1]),TR=process.env.TRIES||'40';const m={exports:{}};process.argv=[process.argv[0],process.argv[1],'--tries',TR];new Function('module','exports','require','process','console',code)(m,m.exports,Object.assign((n)=>require(n),{main:null}),process,console);
+const {Q,best,start,setSeed}=m.exports,PLUS=[0,0,1,2,2,3,3,4,4,5],T=['Mocchi','Tiger','Suezo'];
+// 1体ごとの武器の並びを渡して隊を作る
+const setup=(no,rows)=>{let exp=0;for(let l=1;l<no;l++)exp+=Q.beatQuestExpToNext(l);const members=T.map(sp=>({sp,exp})),items=[],W={};rows.forEach((r,i)=>{W[Q.beatQuestMemberKey(members[i])]=[0,1,2,3].map(s=>{if(!r[s])return null;const uid=`a${i}_${s}`;items.push({uid,form:r[s],rarity:'N',tier:1,plus:PLUS[no-1],dup:0});return uid;});});
+ return {party:{members,bank:{},techs:{}},equip:{gear:{items:[]},loadout:{},arms:Q.beatQuestNormalizeArms({items}),armWield:W,armSlots:4}};};
+const force=(set)=>Q.beatQuestForceSum(Q.beatQuestForceTeam(set.party,set.equip));
+const kOf=(no,set,rate,s)=>{let lo=Math.log(0.25),hi=Math.log(5);for(let i=0;i<8;i++){const x=(lo+hi)/2,k=Math.exp(x),b0=start(no,set).foe;const st=start(no,set,{hp:b0.hpMax*k,atk:k});setSeed(s*7919+i*104729+13);if(best(st,rate).win)lo=x;else hi=x;}return (lo+hi)/2;};
+module.exports={Q,setup,force,kOf,T,part,REPS,A};
