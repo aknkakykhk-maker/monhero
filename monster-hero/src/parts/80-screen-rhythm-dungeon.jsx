@@ -243,6 +243,8 @@ const beatGearMakeBag = (keys, own) => {
       armorView = { blind: !saved, seal: (g && typeof g === 'object' && typeof g.armorSeal === 'string' && g.armorSeal) || '' };
     }
     const gear = beatGearNormalize(raw);
+    // 読めない品があると、次に書いた時に消える。書く前に、元の中身を控えに写す(ビートクエストの袋だけ・足すだけ)
+    if (own && g && typeof g === 'object' && g.items !== undefined && !(Array.isArray(g.items) && g.items.length <= gear.items.length)) stashCorruptStoreValue(keys.gear, JSON.stringify(g));
     const state = { gear: { items: gear.items }, mats: gear.mats, loadout: beatGearNormalizeLoadout(loadout, gear), codex: beatGearNormalizeCodex(codex, gear) };
     return { state, record: saved && !armorBroken ? saved.record : null, raw: { gear: g, loadout, codex, meta } };
   };

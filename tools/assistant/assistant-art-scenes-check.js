@@ -64,7 +64,7 @@ const probe = () => (async () => {
   });
   const out = [];
   for (const img of document.querySelectorAll('img')) {
-    const raw = img.getAttribute('src') || ''; const m = raw.match(/images\/assistant\/(?:([a-z-]+)\/)?(?:(face)\/)?([a-z]+)_([a-z]+)\.(?:PNG|png)/);
+    const raw = img.getAttribute('src') || ''; const m = raw.match(/images\/assistant\/(?:([a-z-]+)\/)?(?:(face)\/)?([a-z]+)_([a-z]+)\.(?:PNG|png|webp)/);
     if (!m || !img.naturalWidth || !img.getClientRects().length) continue;
     if (img.hasAttribute('data-assistant-life-roomview-sleep-eyes')) continue; // 寝顔の重ね絵(sleep/)は立ち絵ではない。⑥で別に測る
     const costume = m[1] && m[1] !== 'face' ? m[1] : null, face = m[1] === 'face' || !!m[2];
@@ -102,7 +102,7 @@ const probe = () => (async () => {
     const known = !face && who && typeof assistantLifeStandFace === 'function' && (costume ? (typeof ASSISTANT_LIFE_STAND_FACE_OUTFIT !== 'undefined' && ASSISTANT_LIFE_STAND_FACE_OUTFIT[costume] && ASSISTANT_LIFE_STAND_FACE_OUTFIT[costume][who.id]) : ASSISTANT_LIFE_STAND_FACE[who.id]);
     if (known) {
       const f = assistantLifeStandFace(who.id, raw); facePx = ah * ASSISTANT_LIFE_STAND_EC * (f.m || 1) / (f.fit || 1);
-      const U = facePx * ASSISTANT_LIFE_STAND_FACE_LEN, cx = (a.l + a.r) / 2;
+      const U = facePx * ASSISTANT_LIFE_STAND_FACE_LEN, cx = a.l + (Number.isFinite(f.cx) ? f.cx : 0.5) * (a.r - a.l); // 顔の横の真ん中は、画面と同じ表の cx(描かれている所の左から)。腕を横へ出した絵は、絵の真ん中と顔がずれる
       const fr = { l: cx - U * 0.36, r: cx + U * 0.36, t: a.t + (f.top || 0) * ah, b: f.head ? a.b : a.t + (f.chin || 0.47) * ah };
       const fa = (fr.r - fr.l) * (fr.b - fr.t); const fv = Math.max(0, Math.min(fr.r, vis.r) - Math.max(fr.l, vis.l)) * Math.max(0, Math.min(fr.b, vis.b) - Math.max(fr.t, vis.t));
       faceCut = fa > 0 ? 1 - fv / fa : 0;
