@@ -639,7 +639,12 @@
      224062,
      -600.7
     ]
-   ]
+   ],
+   "challengeFactor": 0.93,
+   "chartIntensityByDifficulty": {
+    "HARD": "mild",
+    "NORMAL": "mild"
+   }
   },
   "senjou_no_shippuu": {
    "audio": "monster-hero/audio/bgm-senjou-no-shippuu.mp3",
@@ -2333,7 +2338,12 @@
      "atMs": 117500,
      "shiftMs": -26
     }
-   ]
+   ],
+   "challengeFactor": 1.18,
+   "chartIntensity": "strong",
+   "chartIntensityByDifficulty": {
+    "EXPERT": "extreme"
+   }
   },
   "erfolg_piano": {
    "flowPlacement": true,
