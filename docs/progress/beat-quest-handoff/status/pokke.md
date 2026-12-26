@@ -21,3 +21,5 @@
 
 19:41 JST [D束の6組準備完了](../requests/pokke-bq-combo-rest-D-20261226.md) [作業コミット](https://github.com/aknkakykhk-maker/monhero/commit/f0c688a453a42d60116068399ddb6ae927b2f3bd)。A+C+Dで18組、E→Fの準備へ。初期の合体技を再比較してd48の演出水準を検討中。B/Gはコーデックス担当、他動画停止。
 19:51 JST [E束6組の準備完了](../requests/pokke-bq-combo-rest-E-20261226.md) [作業コミット](https://github.com/aknkakykhk-maker/monhero/commit/48af49be08b3a10250f0d762c457c2ac45a70ba0)。A/C/D/Eで24組、F6組の準備へ。B/Gは別担当報告受領、二重制作なし。d48の新改稿と独立動画検査を並行、他動画は最新d48承認まで停止。
+
+20:03 JST [F束6組・担当30組準備完了](../requests/pokke-bq-combo-rest-F-20261226.md) [作業コミット](https://github.com/aknkakykhk-maker/monhero/commit/3733c191340c131442c5947cff3914af08fe5b23)。B/Gは別担当9組の準備報告受領済。d48初期手本に合わせたv5仕上げを再撮影・独立検査中。他動画は窓口の最新d48承認まで停止。
