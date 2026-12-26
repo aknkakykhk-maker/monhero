@@ -36,27 +36,28 @@ const beatQuestD62Gem = ({make,hs}) => make(420,420,(q)=>{
   q.fillStyle='#fffbf8';q.beginPath();q.ellipse(-12,-23,11,5,-.4,0,Math.PI*2);q.fill();
 });
 const BEAT_QUEST_SCENE_D62 = Object.freeze({
-  flow:[0,1,2,3,4,5,'N',[0,6840]], again:[0,6840], key:[3570,5540], hits:[4650],
+  flow:[0,1,2,3,4,5,'N',[0,7440]], again:[0,7440], key:[3570,5880], hits:[4940],
   stage:{
     sheets:['sc:railNight'], tex:['d62Night','d62Gem','gV','gY','gC','gW','gP'],
     team:[['im'],['im']],foe:['im','zap'],
     warm:(X,A)=>[()=>A.team[0].art&&beatQuestOrihimeParts(X,A.team[0].art)],
     make:Q=>({d62Night:()=>Q.sheet('sc:railNight'),d62Gem:()=>beatQuestD62Gem(Q)})
   },
-  num:(t,wide)=>wide?[.247+.27*Math.min(1,Math.max(0,(t-5280)/420)),.164]:[.5,.145],
-  se:[[0,'mb-p-cloth',-6],[410,'mb-p-bell',-2],[820,'mb-p-bell',-3],[1230,'mb-p-bell',0],
-    [1640,'mb-p-bell',-2],[2090,'mb-p-glint',-1],[2440,'mb-p-gust',-3],[2770,'mb-p-charge-e',-4],
-    [3220,'bt2-c-magic',-4],[3690,'mb-p-bell',-1],[4030,'mb-p-ray-thin',-1],[4170,'k-gust-2',-4],
-    [4650,'bt2-h-holy',0],[4660,'k-blast-1',-2],[4810,'mb-p-soar',-4],[5430,'mb-p-glint',-2],
-    [5900,'mb-p-bell',-4],[6190,'mb-p-bell',-5]],
+  num:(t,wide)=>wide?[.251+.26*Math.min(1,Math.max(0,(t-5600)/420)),.161]:[.5,.126],
+  se:[[0,'mb-p-cloth',-6],[350,'mb-p-bell',-2],[810,'mb-p-bell',-3],[1270,'mb-p-bell',-2],
+    [1730,'mb-p-bell',-2],[2190,'mb-p-bell',0],[2550,'mb-p-glint',-2],[2750,'mb-p-gust',-5],
+    [3050,'mb-p-charge-e',-4],[3590,'bt2-c-magic',-4],[3980,'mb-p-bell',-1],[4240,'mb-p-windup',-6],
+    [4460,'mb-p-ray-thin',-1],[4560,'k-gust-2',-3],[4940,'bt2-h-holy',0],[4950,'k-blast-1',-2],
+    [5110,'mb-p-soar',-3],[5720,'mb-p-glint',-3],[6360,'mb-p-bell',-3],[6670,'mb-p-bell',-5]],
   draw:(K0,t)=>{
-    const K=beatQuestStageKit(K0),{W,H,g,X,A,cap,wide,pic,light,seg,mix,cl,rnd,limp}=K;
+    const K=beatQuestStageKit(K0),{W,H,g,A,cap,wide,pic,light,seg,mix,rnd,limp}=K;
     const [ori,stone]=cap.map(q=>q.art), maiden=beatQuestOrihimeKit(K), slab=beatQuestMonolKit(K);
     const tau=Math.PI*2,{sin,cos}=Math, u=Math.min(W,H);
     const smooth=p=>p*p*(3-2*p), go=(a,b)=>smooth(seg(t,a,b)), blink=(a,d)=>sin(Math.PI*seg(t,a,a+d));
-    const open=go(2070,2980), release=go(3960,4230), charge=go(2610,3780)*(1-release);
-    const hit=seg(t,4650,5380), back=go(5310,6160), fight=open*(1-back);
-    const chimes=[410,820,1230,1640,2090,3690,5900,6190];
+    const notes=[350,810,1270,1730,2190], chimes=[...notes,3980,6360,6670];
+    const open=go(2440,3210), back=go(5680,6500), fight=open*(1-back);
+    const release=go(4360,4570), drawBack=go(3850,4370)*(1-release), charge=go(2920,3960)*(1-release);
+    const hit=seg(t,4940,5650), kick=blink(4460,512), shakeHit=blink(4940,450);
     const pulse=chimes.reduce((v,b)=>v+blink(b-120,305),0);
     const shake=chimes.reduce((v,b,i)=>v+(i%2?-1:1)*blink(b-136,286),0);
     const opt=(a,fn,op)=>{if(a<=.001)return;g.save();g.globalAlpha*=Math.min(1,a);if(op)g.globalCompositeOperation=op;fn();g.restore();};
@@ -74,145 +75,262 @@ const BEAT_QUEST_SCENE_D62 = Object.freeze({
     const thread=(x,y,b,d,r,col,a=1)=>{
       opt(a,()=>{g.lineCap='round';g.beginPath();g.moveTo(x,y);g.lineTo(b,d);g.strokeStyle=col;g.lineWidth=r;g.stroke();},'lighter');
     };
-    // 高い空から見下ろす海面。カメラが引くと水平線が上がる。
-    const horizon=H*mix(.58,wide?.55:.47,fight), sw=Math.max(W*1.03,horizon/.404,(H-horizon)/.596);
+    // 尾の先に向けて細くなる流星。胴とにじみ、先端の星を別々に重ねる。
+    const comet=(from,to,r,shade,a=1)=>{
+      if(a<=0||r<=0)return;
+      const [x,y]=to, dx=from[0]-x,dy=from[1]-y,len=Math.hypot(dx,dy);
+      opt(a,()=>{
+        g.translate(x,y);g.rotate(Math.atan2(dy,dx));g.lineJoin='round';
+        for(const [w,c] of [[1.7,shade+'68'],[.63,shade+'c7'],[.21,'#fffeec']]){
+          const gr=g.createLinearGradient(0,0,len||1,0);
+          gr.addColorStop(0,c);gr.addColorStop(1,shade+'00');
+          g.beginPath();g.moveTo(0,-r*w);g.quadraticCurveTo(len*.31,-r*w*.51,len,0);
+          g.quadraticCurveTo(len*.31,r*w*.51,0,r*w);g.fillStyle=gr;g.fill();
+        }
+      },'lighter');
+      star(x,y,1.28*r,shade==='#ffae35'?'gY':'gV',a,t/333);
+    };
+    const sound=notes.reduce((v,b)=>v+blink(b+295,320),0);
+    // 鈴で目を覚まし、五音目で身を引く。発射直後だけ石の方が大きく反動を受ける。
+    const jolt=A.calm?0:shakeHit, zoom=1+.052*drawBack+.062*jolt;
+    const aimX=wide?W*.718:W*.589, aimY=wide?H*.54:H*.344;
+    g.save();
+    g.translate(aimX+u*.012*jolt*sin(t/13),aimY+u*.013*jolt*sin(t/21));
+    g.scale(zoom,zoom);g.translate(-aimX,-aimY);
+    const horizon=H*mix(wide?.56:.53,wide?.534:.472,fight), sw=Math.max(W*1.04,horizon/.404,(H-horizon)/.596);
     K.fill('#101639');
     pic('d62Night',W*.5,horizon+sw*.096,sw);
-    for(let i=0;i<96;i++){
+    K.fill('#060421',.08+.37*charge+.18*drawBack);
+    for(let i=0;i<70;i++){
       const x=W*rnd(140+i),y=horizon*rnd(501+i),z=rnd(i*13+8),f=.55+.4*sin(t*.003+i);
-      if(i%9===0)star(x,y,u*(.005+.009*z),'gV',f);
+      if(i%11===0)star(x,y,u*(.005+.009*z),'gV',f);
       else{g.fillStyle='rgba(226,237,255,'+f+')';g.fillRect(x,y,1+z,1+z);}
     }
-    const floor=H*(wide?.88:.785);
-    const hs=u*(wide?mix(.685,.52,fight):.505);
-    const mx=W*(wide?mix(.644,.377,fight):.734), my=floor-u*(.014+.013*sin(t/210))+(wide?0:u*.057*fight);
-    const yaw=.061*sin(t/275)+.39*blink(2590,1810)-.3*blink(4010,755);
-    const tilt=-.04*blink(360,1970)-(wide?1:-1)*.20*blink(2900,1890)+.105*blink(4020,640);
+    const floor=H*(wide?.897:.753), rise=go(0,500)*(1-fight), bow=blink(6010,1210);
+    const hs=u*(wide?mix(.67,.52,fight):.49+.048*fight);
+    const mx=W*(wide?mix(.7-.069*rise,.412,fight):.742-.031*drawBack)-u*(wide?.029*drawBack+.025*kick:.047*charge);
+    const my=floor-u*(.024+.017*sin(t/248)+.028*sound+.049*charge)+(wide?0:u*(.096*fight+.046*kick));
+    const yaw=-.16*rise+.09*sin(t/273)+.18*sound+.395*blink(2720,1700)-.386*blink(4400,606);
+    const tilt=(wide?-1:1)*(.055*sound+.197*drawBack-.124*kick)+.066*bow;
     const z=hs/932, sx=-170*sin(yaw)*z, sy=-(932-486)*z;
-    const focus=[mx+sx*cos(tilt)-sy*sin(tilt),my+sx*sin(tilt)+sy*cos(tilt)];
-    const [fx,fy]=focus, ox=W*(wide?mix(.317-.092*(1-go(1500,2040)),.155,fight):.285), oy=floor-u*(.031+.024*sin(t/300)-.016*pulse+.016*charge);
-    const oh=u*(wide?mix(.727,.505,fight):.531);
-    for(let i=0;i<82;i++){
-      let phase=(rnd(i+239)+t/13900)%1;
+    const fx=mx+sx*cos(tilt)-sy*sin(tilt), fy=my+sx*sin(tilt)+sy*cos(tilt);
+    const ox=W*(wide?mix(.202+.053*rise+.039*go(1530,2160),.17,fight):.299)+u*(.021*shake-.029*kick);
+    const oy=floor-u*(.008+.015*sin(t/320)+.046*pulse+.067*charge+.047*kick-.035*bow);
+    const oh=u*(wide?mix(.673+.059*go(1520,2200),.481,fight):.529);
+    for(let i=0;i<52;i++){
+      const q=(rnd(i+239)+t/13900)%1;
       g.fillStyle=i%3?'#8b9ff646':'#fff5e657';
-      g.fillRect(W*rnd(i+14)+sin(i+t/235)*5,horizon+(H-horizon)*phase**1.4,u*(.017+.07*rnd(i)),.4+phase*.5);
+      g.fillRect(W*rnd(i+14)+sin(i+t/235)*5,horizon+(H-horizon)*q**1.4,u*(.017+.07*rnd(i)),.4+q*.5);
     }
     for(const [x,h] of [[ox,oh],[mx,hs]]){
-      light('gV',x,floor,h*.68,.55,.151);
-      for(let j=0;j<2;j++){const p=(t/1260+j*.5)%1;ring(x,floor,h*(.13+.55*p),h*(.035+.066*p),'#9fa7fa',1,.47*(1-p));}
+      light('gV',x,floor,h*.68,.49,.151);
+      for(let j=0;j<2;j++){const p=(t/1260+j*.5)%1;ring(x,floor,h*(.13+.48*p),h*(.035+.066*p),'#9fa7fa',1,.42*(1-p));}
     }
-    // 石の内側に、星座が一音ずつ刻まれる。打ち出したあとは金と桃の二つだけ戻す。
-    const points=[[-.325,-.517],[-.138,-.204],[.095,-.36],[.307,-.12],[.12,.23],[-.13,.341],[-.295,.194]];
-    const clocks=[460,868,1278,1689,2138,2318,2498];
-    const fold=1-go(3120,3750);
+    // 音が石に届いた順に五つの星を結ぶ。石の傾きに合わせ、光の着地点も面と一緒に動かす。
+    const fold=1-go(3390,4050),seal=go(2490,2760);
+    const points=notes.map((b,i)=>{
+      const a=-Math.PI/2+i*tau*2/5;
+      return [.397*cos(a)*fold,.397*sin(a)*fold];
+    });
+    const surface=([x,y])=>{
+      const dx=x*582*z*cos(yaw),dy=(y-.05*x*sin(yaw))*582*z;
+      return [fx+dx*cos(tilt)-dy*sin(tilt),fy+dy*cos(tilt)+dx*sin(tilt)];
+    };
     const constellation=()=>{
-      for(let i=0;i<points.length;i++){
-        const p=go(clocks[i]-86,clocks[i]+114),[x,y]=points[i].map(v=>v*fold);
-        if(!p||fold<=0)continue;
-        if(i){
-          const a=points[i-1][0]*fold,b=points[i-1][1]*fold;
-          thread(a,b,mix(a,x,p),mix(b,y,p),.009,'#c6bfff',.85);
-        }
-        star(x,y,p*(.058+.054*blink(clocks[i],430)),'gY',.96,t*.0004);
+      for(let i=0;i<5&&fold>0;i++){
+        const at=notes[i]+341,q=go(at-36,at+81),[x,y]=points[i];
+        if(q<=0)continue;
+        const stitch=(to)=>{
+          const [a,b]=points[to],k=to===0&&i===4?seal:go(at-41,at+161);
+          if(i===4&&to===0){
+            thread(x,y,mix(x,a,k),mix(y,b,k),.017,'#ffcb68',k);
+          }else{
+            thread(a,b,mix(a,x,k),mix(b,y,k),.046,'#d76712',.34);
+            thread(a,b,mix(a,x,k),mix(b,y,k),.013,'#ffde82',.96);
+          }
+        };
+        if(i)stitch(i-1);
+        if(i===4)stitch(0);
+        star(x,y,q*(.077+.069*blink(at-24,324)),'gY',.98,t*.00049);
       }
       for(const i of [-1,1]){
-        const q=go(i<0?5820:6120,i<0?6060:6360);
-        star(.18*i,-.084*i,q*(.115+.03*sin(t/206+i)),i<0?'gP':'gY',1,-.33*i);
+        const q=go(i<0?6330:6640,i<0?6550:6860);
+        star(.183*i,-.102*i,q*(.136+.028*sin(t/230+i)),i<0?'gP':'gY',1,-.31*i);
       }
     };
-    light('gP',ox,oy-oh*.49,oh*.85,.31);light('gV',fx,fy,hs,.24+.38*charge);
-    slab(stone,mx,my,hs,{rot:tilt,yaw,shine:Math.min(1,.47*pulse+.92*charge+.45*back),reflect:constellation});
-    const bell=maiden(ori,ox,oy,oh,{open:.08+.47*pulse+.42*charge+.90*blink(3920,1150),
-      lift:.056+.244*pulse+.49*charge+.45*blink(3990,1140),rot:.038*sin(t/224)-.084*shake+.084*blink(3900,774),
-      tail:.45*sin(t/255)+.32*pulse+.28*charge,chime:shake*.95});
+    light('gP',ox,oy-oh*.49,oh*.8,.28+.26*pulse);light('gV',fx,fy,hs,.18+.28*charge);
+    slab(stone,mx,my,hs,{rot:tilt,yaw,shine:.31*sound+.41*charge+.57*bow,reflect:constellation});
+    const bell=maiden(ori,ox,oy,oh,{open:.11+.68*pulse+.35*charge+.94*blink(4270,1070),
+      lift:.094+.476*pulse+.47*charge+.2*kick,rot:.043*sin(t/235)-.121*shake+.137*drawBack-.104*kick+.087*bow,
+      tail:.55*sin(t/191)+.42*pulse+.28*charge,chime:shake*1.12});
     if(bell){
+      const [bx,by]=bell;
       for(const b of chimes){
-        const p=seg(t,b,590+b);
-        if(p>0&&p<1)ring(...bell,oh*(.088+.19*p),oh*(.09+.185*p),'#ffce80',2,1-p);
+        const p=seg(t,b,b+432);
+        if(p>0&&p<1)ring(bx,by,oh*(.084+.157*p),oh*(.092+.146*p),'#ffbd4e',3.4-2.7*p,.91*(1-p));
       }
-      star(bell[0],bell[1]-oh*.083,oh*.089*pulse);
+      light('gY',bx,by,oh*.229,pulse*.46);
+      star(bx,by-oh*.105,oh*.076*pulse);
+      // 鈴から出た光は袖の下をくぐり、石に触れた瞬間だけ明るくなる。
+      notes.forEach((b,i)=>{
+        if(t<b||t>b+564)return;
+        const p=seg(t,b,b+348),q=seg(t,b+348,b+564),[ex,ey]=surface(points[i]);
+        const path=k=>{
+          const n=k*k*(3-2*k),s=sin(Math.PI*k),bend=(by+ey)*.5;
+          return [mix(bx,ex,n)+s*u*.048,mix(by,ey,k)+s*(floor-bend-u*.01)];
+        };
+        const head=path(p);
+        opt(1-q,()=>{
+          g.beginPath();
+          for(let l=0;l<=21;l++)g.lineTo(...path(p*l/21));
+          g.lineCap='round';
+          for(const [w,col] of [[9,'#ce6c1936'],[3.2,'#ffb046b8'],[1.35,'#ffffed']]){
+            g.strokeStyle=col;g.lineWidth=w;g.stroke();
+          }
+        },'lighter');
+        comet(path(Math.max(0,p-.176)),head,u*(.027+.024*blink(b+307,142)),'#ffae35',1-q);
+        if(q>0)ring(ex,ey,u*.104*q,u*.104*q,'#ffc45d',1.8,1-q);
+      });
     }
-
-
-    // 敵は鈴に気付いて振り向く。受けた一撃で海の向こうへ。
-    const enemy=K.A.foe, eh=u*(wide?.627:.61);
-    const ex=W*(wide?.812:.661),ey=wide?floor:H*.438;
-    const tx=ex-(wide?.146:.061)*eh,ty=ey-eh*(wide?.463:.332);
-    const fly=go(4780,5500),brace=go(3150,4290)*(1-hit), jump=sin(Math.PI*fly);
-    const ax=mix(ex+u*.09*(1-open),W*(wide?.901:.853),fly),ay=mix(ey,horizon,fly)-u*.25*jump;
+    // 星の光に気付いて振り向いた敵を、待っていた一撃で海の向こうへ飛ばす。
+    const enemy=A.foe, eh=u*(wide?.614:.589);
+    const ex=W*(wide?.812:.607),ey=wide?floor:H*.476;
+    const tx=ex-(wide?.156:.037)*eh,ty=ey-eh*(wide?.46:.374);
+    const fly=go(5070,5790),brace=go(3200,4520)*(1-hit);
+    const endX=W*(wide?.896:.811),endY=H*(wide?.32:.308);
+    const ax=mix(ex+u*.091*(1-open),endX,fly);
+    const ay=mix(ey,endY,fly)-u*(wide?.124:.054)*sin(Math.PI*fly);
     if(enemy&&open>0&&fly<1){
-      const hh=eh*(.76+.24*open)*(1-fly*.94), size=hh*enemy.r[2]/enemy.r[3];
-      const vis=open*(1-go(5310,5500)), cx=Math.min(ax,W-size*.52);
+      const hh=eh*(.76+.24*open)*(1-fly*.94),size=hh*enemy.r[2]/enemy.r[3];
+      const vis=open*(1-go(5660,5790)),cx=Math.min(ax,W-size*.52);
       opt(vis*(1-fly),()=>{g.beginPath();g.ellipse(cx,ey,hh*.32,hh*.041,0,0,tau);g.fillStyle='#11072eb3';g.fill();});
-      g.save();g.translate(cx,ay-hh*.5);g.rotate(-.11*brace+.28*go(4650,4850)+fly*5.4);
-      limp(enemy,0,hh*.5,hh,{skin:t>=4650&&t<4770&&!A.calm?'zap':'im',a:vis});
+      if(fly>0){
+        const a=sin(fly*Math.PI);
+        comet([ex,ey-eh*.43],[cx,ay-hh*.5],u*.082,'#9b73ff',a*.77);
+        for(let i=0;i<9;i++){
+          const f=fly*rnd(i+211),x=mix(ex,cx,f)+u*(rnd(i+79)-.5)*.352,y=mix(ey-eh*.43,ay-hh*.5,f);
+          star(x,y,u*(.011+.015*rnd(i+219)),'gY',a*.8,t/144+i);
+        }
+      }
+      g.save();g.translate(cx,ay-hh*.5);g.rotate(-.146*brace+.332*go(4940,5130)+fly*6.13);
+      limp(enemy,0,hh*.5,hh,{skin:t>=4940&&t<5040&&!A.calm?'zap':'im',a:vis});
       g.restore();
     }
-    star(W*(wide?.901:.853),horizon-u*.053,u*.093*blink(5300,560),'gC');
-    // 星を一筋ずつ集める。最後に大きな流星が面に触れる。
-    for(let i=0;i<9;i++){
-      const at=2400+83*i+(i===8?180:0), p=seg(t,at,at+486);
-      if(!p||p===1)continue;
-      const x=W*(wide?.37+.48*rnd(900+i):.056+.311*rnd(900+i));
-      const f=p**1.56, xx=mix(x,fx,f),yy=mix(-12,fy,f), a=1-f*.18;
-      const l=Math.max(0,f-.31);
-      thread(mix(x,fx,l),mix(-12,fy,l),xx,yy,u*(i===8?.035:.012),'#7951d4',.58*a);
-      thread(mix(x,fx,l),mix(-12,fy,l),xx,yy,u*(i===8?.01:.004),'#fff9d6',.92*a);
-      star(xx,yy,u*(i===8?.097:.038),i%2?'gY':'gV');
-    }
-    const orbit=go(2790,3670)*(1-go(4100,4400));
-    if(orbit>0)for(let i=0;i<3;i++){
-      const r=hs*(.26+.067*i)*orbit,ang=t/620+i*tau/3,q=t/121+i*3;
-      ring(fx,fy,r,r*.39,i%2?'#ffae42':'#6db6ff',1.6,orbit*.85,ang);
-      star(fx+r*(cos(ang)*cos(q)-.39*sin(ang)*sin(q)),fy+r*(sin(ang)*cos(q)+.39*cos(ang)*sin(q)),u*.028,'gY',orbit);
-    }
-    const surge=go(2880,3790)*(1-go(4280,4760));
-    light('gV',fx,fy,hs*.65,surge);
-    star(fx,fy,u*.18*surge,'gC',.92);
-    const p=go(4000,4650),r=u*(wide?.204:.173)*go(3420,4170)*(1-.21*blink(3790,313))*(1-go(4690,4910));
-    const diff=Math.atan2(ty-fy,tx-fx);
-    const travel=Math.max(0,Math.hypot(tx-fx,ty-fy)-r*.794);
-    const x=fx+Math.cos(diff)*travel*p,y=fy+Math.sin(diff)*travel*p;
-    // 光の尾は一端を必ず石の面に結ぶ。芯・より糸・散る金砂の順。
-    if(p>0&&t<5000){
-      const alive=1-go(4660,5000);
-      thread(fx,fy,x,y,u*.089,'#793bff',.31*alive);
-      thread(fx,fy,x,y,u*.034,'#ffab42',.65*alive);
-      thread(fx,fy,x,y,u*.013,'#fffce9',alive);
-      for(let j=0;j<2;j++)opt(alive,()=>{
-        g.translate(fx,fy);g.rotate(diff);g.beginPath();
-        for(let i=0;i<=30;i++){
-          const k=i/30;
-          g.lineTo(travel*p*k,u*.055*sin(k*Math.PI)*sin(t/70+k*10+j*Math.PI));
-        }
-        g.strokeStyle=j?'#ffcd55':'#82daff';g.lineWidth=2;g.stroke();
-      },'lighter');
-      for(let i=0;i<27;i++){
-        const a=(rnd(i*2+11)+t/520)%1,b=u*.26*(rnd(i+414)-.5)*a*alive;
-        star(mix(fx,x,a)-sin(diff)*b,mix(fy,y,a)+cos(diff)*b,u*.022*rnd(58+i)*p,'gY',alive,i);
+    star(endX,endY-u*.034,u*.129*blink(5620,649),'gC');
+    // 流星が光る五つの頂点に降り、最後の一つで金の星が生まれる。
+    for(let i=0;i<8;i++){
+      const at=2590+102*i+(i===7?137:0),q=seg(t,at,at+537);
+      if(q<=0||q>=1)continue;
+      const origin=W*(wide?.276+.368*rnd(195+i):.014+.291*rnd(195+i));
+      const [a,b]=i===7?[fx,fy]:surface(points[(i*3)%5]);
+      const path=v=>{
+        const p=v*v;
+        return [mix(origin,a,p)+(wide?1:-1)*u*.119*sin(Math.PI*v),mix(-u*.106,b,p)];
+      };
+      const mid=path(q),r=u*(i===7?.063:.027);
+      comet(path(Math.max(0,q-.206)),mid,r,i%3?'#ac88ff':'#ffae35',1-.22*q);
+      for(const d of [1,-1]){
+        const [x,y]=path(Math.max(0,q-.07));
+        star(x+d*r*.98,y,r*.34,'gY',q*.96);
       }
+    }
+    const orbit=go(2980,3700)*(1-go(4130,4520));
+    if(orbit>0){
+      // 石の上に集まった星だけを見せるため、光輪は発射の寸前に中心へ吸い込む。
+      const d=hs*(.411+.061*sin(t/128))*(1-.56*drawBack);
+      for(let i=0;i<2;i++){
+        const r=d*(1+.129*i),ang=t/940+i*tau*.25,q=t/96+i*3;
+        ring(fx,fy,r,r*.49,i?'#ffb23b':'#9391ff',1.9,orbit*.89,ang);
+        star(fx+r*(cos(ang)*cos(q)-.49*sin(ang)*sin(q)),fy+r*(sin(ang)*cos(q)+.49*cos(ang)*sin(q)),u*.032,'gY',orbit);
+      }
+      for(let i=0;i<21;i++){
+        const p=(t/640+rnd(141+i))%1,a=i*2.4+t/505;
+        const depth=u*(.48+.129*rnd(i+52))*(1-p)**1.44;
+        const x=fx+cos(a)*depth,y=fy+sin(a)*depth;
+        const alpha=orbit*sin(Math.PI*p);
+        thread(x,y,x+cos(a)*u*.064,y+sin(a)*u*.064,1.4,i%2?'#eda435':'#c2cbff',alpha);
+      }
+    }
+    // ためて小さくなった星が飛び出す。直前の静止、解放、命中の三つを区切る。
+    const surge=go(3350,3930)*(1-go(4590,4950));
+    light('gV',fx,fy,hs*.702,.63*surge);
+    star(fx,fy,u*(.092+.068*release)*surge,'gC',.87);
+    const q=seg(t,4420,4940),p=q*(.472+.528*q),rev=blink(4450,547);
+    const radius=u*(wide?.222:.182),r=radius*go(3610,4140)*(1-.32*drawBack+.138*rev)*(1-go(4990,5210));
+    const diff=Math.atan2(ty-fy,tx-fx), dx=cos(diff),dy=sin(diff);
+    const travel=Math.max(0,Math.hypot(tx-fx,ty-fy)-radius*.739);
+    const x=fx+dx*travel*p,y=fy+dy*travel*p;
+    if(rev>0){
+      const ringSize=u*(.121+.295*q);
+      ring(fx,fy,ringSize*.34,ringSize,'#ffd057',3.6,rev,diff);
+      ring(fx,fy,ringSize*.29,ringSize*.849,'#ffd7fe',1.3,rev,diff);
+    }
+    // 光の尾の根元を石に固定。細い金線とすれ違う紫の糸を束ねて、外側だけ火花を散らす。
+    if(p>0&&t<5260){
+      const alive=1-go(4940,5260);
+      opt(alive,()=>{
+        g.translate(fx,fy);g.rotate(diff);
+        const len=travel*p, core=r*(.24+.64*p);
+        for(const [w,c] of [[1.07,'#7836e263'],[.67,'#db598387'],[.31,'#ffbd62da'],[.114,'#fffbe5']]){
+          g.beginPath();g.moveTo(0,0);
+          g.quadraticCurveTo(len*.56,-core*w*.23,len,-core*w);
+          g.lineTo(len,core*w);g.quadraticCurveTo(len*.56,core*w*.23,0,0);
+          g.fillStyle=c;g.fill();
+        }
+        for(let j=0;j<3;j++){
+          g.beginPath();
+          for(let i=0;i<=26;i++){
+            const k=i/26;
+            g.lineTo(len*k,u*.079*sin(k*Math.PI)*sin(t/69+k*8+j*tau/3));
+          }
+          g.strokeStyle=['#ffbc35','#ffdcf7','#886eff'][j];g.lineWidth=2.3;g.stroke();
+        }
+        for(let i=0;i<15;i++){
+          const a=(rnd(i*2+11)+t/523)%1,b=u*.39*(rnd(i+414)-.5)*a;
+          star(len*a,b,u*(.01+.016*rnd(58+i))*p,'gY',.89,i);
+        }
+      },'lighter');
     }
     if(r>0){
-      const angle=(1-p)*-2.44+.3+hit*1.2;
-      light('gY',x,y,r*1.62,.59);pic('d62Gem',x,y,r*2.2,0,{rot:angle});
+      const angle=(1-go(3580,4130))*-1.48+.065+p*1.27+hit*.73;
+      light('gY',x,y,r*1.82,.49);pic('d62Gem',x,y,r*2.2,0,{rot:angle});
       for(let i=0;i<5;i++){
         const ang=i*tau/5-.5*Math.PI+angle;
-        star(x+cos(ang)*r*.94,y+sin(ang)*r*.94,r*(.054+.24*(.5+.5*sin(t/84+i*2.9))),'gY',1,ang);
+        star(x+cos(ang)*r*.94,y+sin(ang)*r*.94,r*(.057+.19*(.5+.5*sin(t/84+i*2.9))),'gY',1,ang);
       }
+      const gleam=blink(3920,477);
+      light('gP',x,y,r*.53,.85*gleam);
+      if(gleam)star(x,y,r*.33*gleam,'gP',.84,t/231);
     }
-    if(t>=4650&&hit<1){
+    if(t>=4940&&hit<1){
       const f=1-(1-hit)**3;
-      if(!A.calm)K.flash(.64*(1-seg(t,4650,4760)));
-      ring(tx,ty,u*.6*f,u*.6*f,'#ffeeac',u*.035*(1-f)+1,1-hit);
-      light('gP',tx,ty,u*.52,1-hit);light('gY',tx,ty,u*.289,(1-hit)**2);
-      for(let i=0;i<32;i++){
-        const angle=tau*(i+rnd(i)) /32, rad=u*(.18+.53*rnd(i*7+5));
-        const reach=.06+f, a=cos(angle)*rad,b=sin(angle)*rad;
-        const xx=tx+a*reach,yy=ty+b*reach;
-        thread(tx+a*f*f,ty+b*f*f,xx,yy,(i%4+1)*1.5,i%2?'#ffd153':'#f6dcff',1-hit);
-        if(i%2)star(xx,yy,u*(.022+.027*rnd(i)),'gY',1-hit,t/148);
+      if(!A.calm)K.flash(.214*(1-seg(t,4940,5030)));
+      light('gP',tx,ty,u*.53,.58*(1-hit));light('gY',tx,ty,u*.326,(1-hit)**2);
+      ring(tx,ty,u*.583*f,u*.583*f,'#ffdf85',u*.029*(1-f)+1,1-hit);
+      ring(tx,ty,u*.305*f,u*.576*f,'#ffa8fe',u*.016*(1-f)+1,1-hit,diff);
+      // 大きな五条の閃光を残し、短い金の破片が外へ飛ぶ。
+      for(let i=0;i<5;i++){
+        const a=tau*i/5-1.42+.174*f,span=u*(.224+.368*f);
+        const xx=tx+cos(a)*span,yy=ty+sin(a)*span;
+        comet([xx,yy],[tx+cos(a)*f*span,ty+sin(a)*f*span],u*.045*(1-f),'#ffae35',1-hit);
       }
-      star(tx,ty,u*.31*(1-f),'gY',1-hit,.22);
+      for(let i=0;i<22;i++){
+        const angle=tau*(i+rnd(i))/22,rad=u*(.179+.437*rnd(i*7+5));
+        const reach=.06+f,a=cos(angle)*rad,b=sin(angle)*rad;
+        const xx=tx+a*reach,yy=ty+b*reach;
+        thread(tx+a*f*f,ty+b*f*f,xx,yy,(i%4+1)*1.27,i%2?'#ffd153':'#f6dcff',1-hit);
+        if(i%2)star(xx,yy,u*(.018+.026*rnd(i)),'gY',1-hit,t/148);
+      }
+      star(tx,ty,u*.257*(1-f),'gY',1-hit,.22);
     }
+    // 鈴と同じ桃色の星、石の金色の星。海面に向かって落ちる二筋が石に映って残る。
+    for(const i of [-1,1]){
+      const at=i<0?6360:6670,q=seg(t,at-470,at+33);
+      if(q<=0||q>=1)continue;
+      const [a,b]=surface([.183*i,-.102*i]);
+      const path=k=>[a+u*i*(.112*sin(Math.PI*k)+.119*(1-k)),mix(H*.105,b,k*k)];
+      comet(path(Math.max(0,q-.153)),path(q),u*.029,i<0?'#fa80dd':'#ffae35',.93);
+    }
+    g.restore();
   }
 });
