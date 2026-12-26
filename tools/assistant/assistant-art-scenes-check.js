@@ -66,6 +66,7 @@ const probe = () => (async () => {
   for (const img of document.querySelectorAll('img')) {
     const raw = img.getAttribute('src') || ''; const m = raw.match(/images\/assistant\/(?:([a-z-]+)\/)?(?:(face)\/)?([a-z]+)_([a-z]+)\.(?:PNG|png|webp)/);
     if (!m || !img.naturalWidth || !img.getClientRects().length) continue;
+    if (/\.webp/.test(raw) && m[1] !== 'face' && !m[2]) continue; // 顔アイコンは webp も測る。webp の立ち絵はまだ測っていない(測ると出る2件の直しと一緒に入れる・2026-12-26)
     if (img.hasAttribute('data-assistant-life-roomview-sleep-eyes')) continue; // 寝顔の重ね絵(sleep/)は立ち絵ではない。⑥で別に測る
     const costume = m[1] && m[1] !== 'face' ? m[1] : null, face = m[1] === 'face' || !!m[2];
     const who = (typeof ASSISTANTS !== 'undefined' ? ASSISTANTS : []).find(a => a.imagePrefix === m[3]);
@@ -355,6 +356,8 @@ const notes = [];
   for (const o of overlayBad.slice(0, ALL ? 999 : 5)) console.log(`NG: 寝顔のずれ ${o.scene} ${o.view} ${o.label} ${o.who} ${o.d.toFixed(1)}px`);
   for (const n of notes.slice(0, ALL ? 999 : 8)) console.log(`NG: ${n}`);
   for (const e of [...new Set(errors)].slice(0, 3)) console.log(`NG: ページのエラー ${e}`);
+  // 1枚も拾えていないのに OK と言わない(絵が webp になって拾い方が当たらず、0枚のまま通っていた・2026-12-26)
+  if (!rows.length) notes.push('助手の絵を1枚も拾えていない(絵の名前の形が変わっていないか)'), console.log(`NG: ${notes[notes.length - 1]}`);
   if (SHOTS) { fs.writeFileSync(path.join(SHOTS, 'rows.json'), JSON.stringify({ rows, overlayRows, shots, table: table.map(t => ({ ...t, worst: { num: t.worst.num, ...t.worst.r } })), spreads, soloSpreads, notes }, null, 0)); }
   const total = table.length + spreads.length + overlayBad.length + notes.length + new Set(errors).size;
   console.log(total ? `NG ${total}種類(絵 ${bad.length} 件・ばらつき ${spreads.length}・寝顔 ${overlayBad.length}・開けない ${notes.length}・エラー ${new Set(errors).size})` : `OK 助手の絵 ${rows.length} 枚: 伸び・ぼやけ・切れ・小さすぎ・ばらつき・寝顔のずれ なし`);

@@ -5,7 +5,7 @@
 どの絵を WebP にするかは、ゲーム側の assistantArtFile(data/assistants.js の ASSISTANT_WEBP_ART_RE)と同じ決まり:
   ・顔アイコン(face/・<服>/face/)を除く全部の絵(全身 fullbody/・胸像の置き場・立ち絵 stand-*/)。
     はじめはサンタ服ときゅうこの冬服だけで、2026-11-29 r1126-119 追記1(社長の選択「A 画質90の WebP」)で全部にした
-  ・顔アイコンは軽いので PNG のまま
+  ・顔アイコンは PNG で書き、そのあと node tools/image/png-to-webp.js images/assistant --write で劣化なしの webp にする(2026-12-22)
   served(path) … その絵の配信の道筋(WebP にする絵なら .webp)
   existing(path) … 読むとき: 配信の道筋にあればそれ、無ければ元の道筋
   save(im, path) … 書くとき: WebP にする絵なら .webp で書き、同じ名前の古い PNG を消す。書いた道筋を返す
@@ -24,7 +24,10 @@ def served(path):
 
 def existing(path):
     s = served(path)
-    return s if os.path.exists(s) else path
+    if os.path.exists(s) or os.path.exists(path):
+        return s if os.path.exists(s) else path
+    w = re.sub(r'\.(?:PNG|png)$', '.webp', path)  # 劣化なしの webp にした顔アイコン
+    return w if os.path.exists(w) else path
 
 
 def save(im, path):
