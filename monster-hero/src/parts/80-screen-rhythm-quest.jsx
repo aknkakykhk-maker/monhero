@@ -3571,6 +3571,15 @@ const BEAT_QUEST_TRIAL_END_CSS = `
 .mhbq-trial-end{padding:8px 12px;background:#e9d7b0 url(images/ui/beat-quest-battle/battle-party-cloth.png) center/cover;border-block:1px solid #9b7e54;color:#302215;line-break:strict;word-break:auto-phrase}
 .mhbq-trial-end.mhbq-trial-end b{display:block;font-size:16px;font-weight:900;line-height:1.3}.mhbq-trial-end.mhbq-trial-end p{margin:0;font-size:13px;font-weight:700;line-height:1.5}.mhbq-trial-end.mhbq-trial-end small{display:block;margin-top:4px;font-size:11px;font-weight:700;line-height:1.5}
 .mhbq-trial-end.map{margin:0 0 6px;padding:0 0 6px;background:none;border-top:0}.mhbq-map-card .mhbq-trial-end.map p{font-size:13px;line-height:1.5}
+/* 横の地図の札: 終わりの文と「アビリティを選ぶ」が両方出ても、下のボタンが切れない高さにする。低い横では文を出さない(同じ文が入口にある) */
+.mhbq-wide.mhbq-map .mhbq-map-card .mhbq-trial-end.map{margin:0;padding:0 0 3px;font-size:11px;line-height:1.35}
+.mhbq-wide.mhbq-map .mhbq-map-card .mhbq-trial-end.map :is(b,p){display:inline;font-size:inherit;line-height:inherit}
+.mhbq-wide.mhbq-map .mhbq-map-card .mhbq-trial-end.map b{margin-right:4px}
+.mhbq-wide.mhbq-map .mhbq-map-card:has(.mhbq-trial-end){gap:6px;padding-block:8px}
+.mhbq-wide.mhbq-map .mhbq-map-card:has(.mhbq-trial-end) .row{row-gap:2px}
+.mhbq-wide.mhbq-map .mhbq-map-card:has(.mhbq-trial-end) .row>.face{width:44px;height:44px}
+@media (orientation:landscape) and (max-height:380px){.mhbq-wide.mhbq-map .mhbq-map-card:has(.mhbq-trial-end){gap:2px;padding-block:3px}.mhbq-wide.mhbq-map .mhbq-map-card .mhbq-trial-end.map{line-height:1.25;padding-bottom:2px}.mhbq-wide.mhbq-map .mhbq-map-card:has(.mhbq-trial-end) .row>.face{width:36px;height:36px}}
+@media (orientation:landscape) and (max-height:345px){.mhbq-wide.mhbq-map .mhbq-map-card .mhbq-trial-end.map{display:none}}
 .mhbh-wide .mhbh:has(.mhbq-trial-end){grid-template-rows:auto auto auto minmax(0,1fr)}.mhbh-wide .mhbh:has(.mhbq-trial-end) .mhbh-stage{grid-row:1 / span 4}
 /* 横: 知らせの札で右の列が長くなっても、3体の絵と名札は画面の高さに収めて、送っても上に残す */
 .mhbh-wide .mhbh:has(.mhbq-trial-end) .mhbh-stage{position:sticky;top:0;align-self:start;height:calc(var(--mh-vh) - 96px);max-height:calc(var(--mh-vh) - 96px)}
@@ -4133,7 +4142,7 @@ const BeatQuestRunResult = ({ st, story, firstMode, onMap, onGear }) => {
         {got.length || pending.length ? (
           <div className="drops" data-beat-quest-result-drops data-bq-drop-capacity-coach={capacityGuide?.[1]}>
             {armorBroken ? <p className="h" data-beat-quest-armor-broken>{BEAT_QUEST_ARMOR_BROKEN_NOTE}</p> : null}
-            <p className="h">{pending.length ? (capacityGuide?.[0] || (!adventureLootGuide && full ? `持ち物が上限(${BEAT_QUEST_GEAR_MAX})` : run.replayDrops ? `戦利品を1つ選ぶ（${run.replayDropIndex + 1}/${run.replayDrops.length}）` : '戦利品を1つ選ぶ')) : '手に入れた物'}</p>
+            <p className="h">{pending.length ? (capacityGuide?.[0] || (!adventureLootGuide && full ? `持ち物が上限(${BEAT_QUEST_GEAR_MAX})` : run.replayDrops ? `戦利品を1つ選ぶ（${run.replayDropIndex + 1}/${run.replayDrops.length}）` : '戦利品を1つ選ぶ')) : '入手した物'}</p>
             <div className="cards">
               {got.map((id, i) => <BeatQuestDropFlip key={`g${i}`} baseId={id} i={i} armor={(run.gotArmor || []).find((x) => x.at === i && x.base === id)} taken shown={i >= gotAtOpen.current} fresh={tryIn.some((x) => x.id === id)} />)}
               {pending.map((id, i) => <BeatQuestDropFlip key={`p${run.replayDropIndex ?? 0}-${id}`} baseId={id} i={got.length + i} armor={beatQuestRunArmorOffer(run, id)} onPick={(e) => openDrop(id, e.currentTarget)} />)}
@@ -4318,15 +4327,20 @@ const BEAT_QUEST_RESULT_CSS = `
 @media (orientation:landscape) and (max-height:345px){.mhbq-wide.mhbq-result .col:has(.flip:not(.taken))>:is(.drops,.next){order:-1}
  .mhbq-wide.mhbq-result .col:has(>.next){gap:3px}.mhbq-wide.mhbq-result .col:has(>.next) .flip{min-height:80px}.mhbq-wide.mhbq-result .col:has(>.next)>.next{padding-block:3px}
  .mhbq-wide.mhbq-result .col:has(>.next)>.show{padding:1px 8px}.mhbq-wide.mhbq-result .col:has(>.next)>.show b{font-size:15px;line-height:1.1}}
-/* 横の結果で、もう全部受け取った時: 札を小さな1行の札にして、下のボタンに隠さない。同じ見出し「手に入れた物」は1つにする */
+/* もう全部受け取った時(縦も横も): 札を小さな1行の札にして、下のボタンに隠さない。同じ見出し「入手した物」は1つにする */
 .mhbq-wide.mhbq-result .col:has(>.drops):not(:has(.flip:not(.taken))) .show{order:-1}
-.mhbq-wide.mhbq-result .drops:not(:has(.flip:not(.taken))) .flip{min-height:0;opacity:1}
-.mhbq-wide.mhbq-result .drops:not(:has(.flip:not(.taken))) .flip .face{grid-template-columns:34px minmax(0,1fr);grid-template-rows:auto auto;align-content:center;align-items:center;gap:0 4px;padding:5px 6px}
-.mhbq-wide.mhbq-result .drops:not(:has(.flip:not(.taken))) .flip .pic{grid-column:1;grid-row:1 / 3;height:34px}.mhbq-wide.mhbq-result .drops:not(:has(.flip:not(.taken))) .flip .face>:is(i,b){grid-column:2}
-.mhbq-wide.mhbq-result .drops:not(:has(.flip:not(.taken))) .flip .face>:is(small,em){display:none}
+.mhbq-result .drops:not(:has(.flip:not(.taken))) .flip{min-height:0;opacity:1}
+.mhbq-result .drops:not(:has(.flip:not(.taken))) .flip .face{grid-template-columns:34px minmax(0,1fr);grid-template-rows:auto auto;align-content:center;align-items:center;gap:0 4px;padding:5px 6px}
+.mhbq-result .drops:not(:has(.flip:not(.taken))) .flip .pic{grid-column:1;grid-row:1 / 3;height:34px}.mhbq-result .drops:not(:has(.flip:not(.taken))) .flip .face>:is(i,b){grid-column:2}
+.mhbq-result .drops:not(:has(.flip:not(.taken))) .flip .face>:is(small,em){display:none}
 .mhbq-wide.mhbq-result .drops:not(:has(.flip:not(.taken))){order:1}.mhbq-wide.mhbq-result .drops:not(:has(.flip:not(.taken)))~.bqf-got{order:2;margin:0}
-.mhbq-wide.mhbq-result .drops:not(:has(.flip:not(.taken)))~.bqf-got ul{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:3px}.mhbq-wide.mhbq-result .drops:not(:has(.flip:not(.taken)))~.bqf-got .bqf-it{grid-template-columns:26px minmax(0,1fr);padding:2px 3px;line-height:14px;text-align:left}.mhbq-wide.mhbq-result .drops:not(:has(.flip:not(.taken)))~.bqf-got .bqf-it :is(img,svg){width:26px;height:26px}
-.mhbq-wide.mhbq-result .drops:not(:has(.flip:not(.taken)))~.bqf-got>.h{display:none}
+.mhbq-result .drops:not(:has(.flip:not(.taken)))~.bqf-got ul{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:3px}.mhbq-result .drops:not(:has(.flip:not(.taken)))~.bqf-got .bqf-it{grid-template-columns:26px minmax(0,1fr);align-content:center;word-break:keep-all;overflow-wrap:anywhere;padding:2px 3px;line-height:14px;text-align:left}.mhbq-result .drops:not(:has(.flip:not(.taken)))~.bqf-got .bqf-it :is(img,svg){width:26px;height:26px}
+.mhbq-result .drops:not(:has(.flip:not(.taken)))~.bqf-got>.h{display:none}
+/* 縦は、画面の上に1つの見出しで、装備の札・武器・かけら・素材をまとめる(下に置くと、下のボタンに隠れて気づけない) */
+.mhbq-result:not(.mhbq-wide) .drops:not(:has(.flip:not(.taken))){order:0;margin-top:6px}.mhbq-result:not(.mhbq-wide) .drops:not(:has(.flip:not(.taken)))~.bqf-got{margin:0}
+.mhbq-result:not(.mhbq-wide) .mhbq-body:has(.drops):not(:has(.flip:not(.taken))) .stage{flex:1 1 0;height:auto;min-height:94px} /* 残りの高さに合わせて縮め、下の「アビリティを選ぶ」をボタンに隠さない */
+@media(max-height:620px){.mhbq-result:not(.mhbq-wide) .mhbq-body:has(.drops):not(:has(.flip:not(.taken))){gap:3px;padding-bottom:3px}.mhbq-result:not(.mhbq-wide) .mhbq-body:has(.drops):not(:has(.flip:not(.taken))) .stage{min-height:84px;padding-top:4px}.mhbq-result:not(.mhbq-wide) .mhbq-body:has(.drops):not(:has(.flip:not(.taken))) .show{padding-block:2px}.mhbq-result:not(.mhbq-wide) .mhbq-body:has(.drops):not(:has(.flip:not(.taken))) .show b{font-size:17px}.mhbq-result:not(.mhbq-wide) .mhbq-body:has(.drops):not(:has(.flip:not(.taken))) .drops{margin-top:2px}}
+@media (orientation:landscape) and (max-height:345px){.mhbq-wide.mhbq-result .mhbq-body:has(.drops):not(:has(.flip:not(.taken))){padding-top:3px}.mhbq-wide.mhbq-result .mhbq-body:has(.drops):not(:has(.flip:not(.taken))) .col{gap:3px}.mhbq-wide.mhbq-result .mhbq-body:has(.drops):not(:has(.flip:not(.taken))) .show{padding:1px 8px}.mhbq-wide.mhbq-result .mhbq-body:has(.drops):not(:has(.flip:not(.taken))) .show b{font-size:15px;line-height:1.1}.mhbq-wide.mhbq-result .drops:not(:has(.flip:not(.taken))) .h{margin-bottom:2px;padding:0 1px 1px;font-size:13px}.mhbq-wide.mhbq-result .drops:not(:has(.flip:not(.taken))) .flip .face{padding:2px 4px}.mhbq-wide.mhbq-result .drops:not(:has(.flip:not(.taken))) .flip .pic{height:28px}}
 /* 結果からだけ開く窓。横の器（縦横ボタンを含む）の実寸で本文を収め、決める板は常に見える。 */
 [data-beat-quest-drop-detail]{container:bqr-drop / size;padding:8px;background:rgba(35,27,20,.82);--bqr-rarity-ink:#403c35}
 [data-beat-quest-drop-detail][data-rarity="U"]{--bqr-rarity-ink:#183f70}
