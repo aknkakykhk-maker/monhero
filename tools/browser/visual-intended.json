@@ -3,6 +3,10 @@
  "entries": [
   {"scene": "beat-songs", "size": "yoko", "maxRate": 0.15, "reason": "横の曲選びの♡を6px下げ、版の札から離した", "ok": "r1226-093"},
   {"scene": "beat-songs-versions", "size": "yoko", "maxRate": 0.15, "reason": "横の曲選びの♡を6px下げ、版の札から離した", "ok": "r1226-093"},
-  {"scene": "beat-songs-versions-rot", "size": "tate", "maxRate": 0.15, "reason": "横の曲選びの♡を6px下げ、版の札から離した", "ok": "r1226-093"}
+  {"scene": "beat-songs-versions-rot", "size": "tate", "maxRate": 0.15, "reason": "横の曲選びの♡を6px下げ、版の札から離した", "ok": "r1226-093"},
+  {"scene": "beat-result-record", "size": "tate", "maxRate": 0.2, "reason": "結果の「NEW RECORD」と「SCORE」のすき間を広げた(弾む時に重ならない)", "ok": "r1226-093"},
+  {"scene": "beat-result-record", "size": "yoko", "maxRate": 0.2, "reason": "結果の「NEW RECORD」と「SCORE」のすき間を広げた(弾む時に重ならない)", "ok": "r1226-093"},
+  {"scene": "beat-result-record", "size": "rot", "maxRate": 0.2, "reason": "結果の「NEW RECORD」と「SCORE」のすき間を広げた(弾む時に重ならない)", "ok": "r1226-093"},
+  {"scene": "beat-result-record", "size": "pc", "maxRate": 0.1, "reason": "結果の「NEW RECORD」と「SCORE」のすき間を広げた(弾む時に重ならない)", "ok": "r1226-093"}
  ]
 }
