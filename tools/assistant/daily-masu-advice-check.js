@@ -64,9 +64,11 @@ check('クイックが開いていないときは、文も行き先もチャレ�
     && source.includes('setBattleMode(dailyMasuAdviceMode)') && source.includes("difficultyStartOnceRef.current = 'Beginner'"));
 check('DEBUGの8体確認は対象外モーダルを表示する',
   source.includes('いまは出ない案内です。') && source.includes('eligible=dailyMasuAdvice.eligible!==false'));
-check('本文領域に可視色と最小高さがある',
-  source.includes("minHeight:'44px',color:'#ffffff',visibility:'visible'")
-    && source.includes("minHeight:'36px',color:'#ffffff',backgroundColor:'#0f172a',display:'block'"));
+// 2026-12-26 r1226-088: 窓は共通の部品(AssistantGuideSheet)になった。吹き出しの字の色・地の色・余白(高さ)は、部品の決まり .mh-gd-say が持つ
+const sayRule = (source.match(/^\.mh-gd-say\{([^}]*)\}/m) || [])[1] || '';
+check('本文は助手の案内の窓の吹き出しに入り、吹き出しに可視色と高さがある',
+  /label="みゅあのワンポイントアドバイス"[\s\S]{0,400}says=\{eligible\?lines\.slice\(0,3\)/.test(source)
+    && /(?:^|;)color:#fff(?:;|$)/.test(sayRule) && /background:#10201b/.test(sayRule) && /padding:11px 13px/.test(sayRule) && /line-height:1\.6/.test(sayRule));
 
 if (failed) {
   console.error(`\n${failed}件の確認に失敗しました。`);

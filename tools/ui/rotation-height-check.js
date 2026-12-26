@@ -47,11 +47,9 @@ const REVIEWED = {
   '56-monhero-success-manual.jsx|portal|1': 'outside モンヒロサクセスの手動の試合で技の一覧を出す窓(MsaTechSheet。高さは 78vh までで中は送れる・モンサクの試合の中でしか開かない・モンヒロビートの中では開かない・2026-12-04 r1204-047 で一覧に足した)',
   '56-monsuc-boutperf.jsx|portal|1': 'outside デバッグ設定の「モンサクの試合の重さ比べ」(画面いっぱいの枠で中は送れる。中身は試合の画面そのもの。横844×390 の写真で確かめた・モンヒロビートの中では開かない・2026-12-23)',
   '56-monsuc-buff.jsx|portal|1': 'outside モンヒロサクセスの毎ターンの画面で、ひとときの状態のラベルを押したときの小さな説明の窓(育成の画面でしか開かない・高さ約220pxで横持ち390pxに収まる・モンヒロビートの中では開かない・2026-11-20 r1119-029)',
-  '44-time-of-day.jsx|portal|1': 'outside HOME の時刻の札を押したときの小さな窓(HOME でしか開かない・高さ約150pxで横持ち390pxに収まる)',
   '24-battle-fx.jsx|portal|1': 'outside バトルの演出',
   '24-battle-fx-boost-excutin.jsx|portal|1': 'outside バトルの演出(EXスキルのカットイン。24-battle-fx.jsx の TacticsExCutin の中からだけ出る)',
   '24-battle-fx-renew.jsx|portal|1': 'outside モンヒロバトルの技の絵を重ねる層(押せない・窓ではない・画面いっぱいの透明な層に絵を置くだけ)',
-  '44-time-of-day.jsx|portal|1': 'outside HOME の時計の表示形式のシート(TimeOfDayClock の home 付きは 69-screen-home.jsx だけ。HOME で開く物で、モンヒロビートの中では開かない・2026-11-11 開発部が確かめた)',
   // 保存できない知らせ・新しい版の知らせ(どの画面でも出す)は、rotationAwarePortalTarget() で回した器へ出すので、ここには出てこない(2026-11-07)
   '60-app.jsx|portal|1': 'outside 「ゲームをやめる」の確認(バトルのメニューからだけ開く。71-screen-battle.jsx の data-battle-quit)',
   '57-screen-monster-dex.jsx|75dvh|1': 'outside モンスター図鑑(M/B管理から)',

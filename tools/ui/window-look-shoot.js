@@ -38,7 +38,9 @@ const pageKit = () => {
   const rowsOf = (all) => {
     const btns = all.filter(texty);
     const items = btns.map((e) => { const r = e.getBoundingClientRect(); let cy = null;
-      try { const w = document.createTreeWalker(e, NodeFilter.SHOW_TEXT); let t = null, a = 1e9, z = -1e9; while (w.nextNode()) { t = w.currentNode; if (!t.nodeValue.trim()) continue; const g = document.createRange(); g.selectNodeContents(t); const q = g.getBoundingClientRect(); if (q.height) { a = Math.min(a, q.top); z = Math.max(z, q.bottom); } } if (z > a) cy = (a + z) / 2; } catch (_) {}
+      // 字の中心は、ボタンのいちばん大きい字だけで見る(数の印・下の小さい説明の有り無しは、ずれではない)
+      try { const w = document.createTreeWalker(e, NodeFilter.SHOW_TEXT), got = []; while (w.nextNode()) { const t = w.currentNode; if (!t.nodeValue.trim()) continue; const g = document.createRange(); g.selectNodeContents(t); const q = g.getBoundingClientRect(); if (q.height > 0) got.push([parseFloat(getComputedStyle(t.parentElement).fontSize) || 0, q.top, q.bottom]); }
+        const big = Math.max(...got.map((x) => x[0])), top = got.filter((x) => x[0] >= big - 0.5); if (top.length) cy = (Math.min(...top.map((x) => x[1])) + Math.max(...top.map((x) => x[2]))) / 2; } catch (_) {}
       return { e, r, cy, t: label(e), p: e.parentElement }; });
     const out = [];
     for (let i = 0; i < items.length; i++) for (let j = i + 1; j < items.length; j++) {

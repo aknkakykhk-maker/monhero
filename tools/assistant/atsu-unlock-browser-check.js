@@ -115,8 +115,8 @@ const openAssistantList = async (page) => {
 };
 const pickerText = (page) => page.evaluate(() => {
   // 選ぶ窓(「いつでも変えられます」が中にある)だけを見る。ページにも同じ題の並びがある
-  const h = [...document.querySelectorAll('h3')].find(x => x.textContent.includes('いっしょに遊ぶ助手') && /いつでも変えられます/.test(x.parentElement.innerText || ''));
-  return h ? (h.parentElement.innerText || '').replace(/\s+/g, ' ') : '';
+  const w = [...document.querySelectorAll('[role="dialog"][aria-label="いっしょに遊ぶ助手"]')].find(x => /いつでも変えられます/.test(x.innerText || ''));
+  return w ? (w.innerText || '').replace(/\s+/g, ' ') : '';
 });
 
 (async () => {
@@ -189,8 +189,8 @@ const pickerText = (page) => page.evaluate(() => {
       await openAssistantList(page);
       await shot(page, '08-select-unlocked');
       const picked = await page.evaluate(() => {
-        const h = [...document.querySelectorAll('h3')].find(x => x.textContent.includes('いっしょに遊ぶ助手') && /いつでも変えられます/.test(x.parentElement.innerText || ''));
-        const b = h && [...h.parentElement.querySelectorAll('button')].find(x => /あつ/.test(x.innerText || ''));
+        const w = document.querySelector('[role="dialog"][aria-label="いっしょに遊ぶ助手"]');
+        const b = w && [...w.querySelectorAll('button')].find(x => /あつ/.test(x.innerText || ''));
         if (b) b.click();
         return !!b;
       });
