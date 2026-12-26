@@ -40,7 +40,7 @@ const AUTO = [
 ];
 const FROM = { xmas: '2026-11-28T10:00', newyear: '2027-01-01T00:00' };
 const at = (t) => Date.parse(`${t}:00+09:00`);
-const SCREENS = [[390, 844], [320, 568], [768, 1024], [1024, 1024], [844, 390], [1366, 768]];
+const SCREENS = [[390, 844], [320, 568], [768, 1024], [1024, 1024], [1104, 884], [1024, 768], [1180, 820], [844, 390], [1366, 768]];
 let pairs = 0;
 for (const [t, want] of AUTO) {
   const now = at(t), a = appAt(now);
@@ -66,5 +66,9 @@ for (const [kind, options, src] of [['タイトル', all.TITLE_ART_OPTIONS, all.
   for (const [shape, key] of [['wide', 'wideSrc'], ['square', 'squareSrc']]) check(`${kind}の${o.id}: ${shape} の画面の絵`, src(o.id, shape) === (o[key] || usual[key] || usual.src), src(o.id, shape));
 }
 for (const o of [...all.TITLE_ART_OPTIONS, ...all.HOME_ART_OPTIONS]) for (const f of [o.src, o.squareSrc, o.wideSrc].filter(Boolean)) check(`絵がある: ${f}`, fs.existsSync(path.join(ROOT, 'monster-hero', f)), f);
+// 4:3 の横(broad)は、broadWide の絵だけ横長の絵。ホームとほかの季節の絵は四角のまま
+check('4:3 の横のお正月のタイトル', all.titleArtSrc('newyear', all.titleArtShapeOf(1024, 768)) === 'data/images/title-screen-newyear-wide.jpg', all.titleArtSrc('newyear', 'broad'));
+check('4:3 の横のクリスマスのタイトル', all.titleArtSrc('xmas', all.titleArtShapeOf(1024, 768)) === 'data/images/title-screen-xmas-square.jpg', all.titleArtSrc('xmas', 'broad'));
+check('4:3 の横のホーム', all.homeArtSrc('newyear', 'broad') === 'data/images/home-background-newyear-square.jpg', all.homeArtSrc('newyear', 'broad'));
 console.log(bad ? `\nNG: ${bad}件` : `OK: 季節の絵の切り替わり(${AUTO.length}つの時刻)。先読みと本体は ${pairs} 通りとも同じ絵`);
 process.exit(bad ? 1 : 0);

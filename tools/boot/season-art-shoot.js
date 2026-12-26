@@ -10,7 +10,7 @@ const ROOT = path.resolve(__dirname, '..', '..');
 const DIR = process.env.SHOT_DIR; if (!DIR) { console.error('SHOT_DIR=<置き場> を付けてください'); process.exit(1); }
 const AT = process.env.AT || '2027-01-01T00:00:00+09:00', ART = process.env.ART || 'auto', PREFIX = process.env.PREFIX || '';
 const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.json': 'application/json', '.svg': 'image/svg+xml' };
-const SIZES = { tate: [390, 844, 47, 34], s320: [320, 568, 0, 0], yoko: [844, 390, 0, 21], tab: [768, 1024, 0, 0], tabyoko: [1024, 768, 0, 0], fold: [884, 1104, 0, 0] };
+const SIZES = { tate: [390, 844, 47, 34], s320: [320, 568, 0, 0], yoko: [844, 390, 0, 21], tab: [768, 1024, 0, 0], tabyoko: [1024, 768, 0, 0], fold: [884, 1104, 0, 0], pc: [1366, 768, 0, 0], yoko568: [568, 320, 0, 0], ipad: [1180, 820, 0, 0], foldyoko: [1104, 884, 0, 0], sq: [1000, 1000, 0, 0] };
 const screens = (process.env.SCREENS || 'title,home').split(',');
 (async () => {
   const { chromium } = require('playwright');
@@ -35,6 +35,9 @@ const screens = (process.env.SCREENS || 'title,home').split(',');
         put('mh_title_art', art); put('mh_home_art', art); put('mh_breeder_name', '検査ブリーダー'); put('mh_breeder_icon', 'Mocchi'); put('mh_assistant_selected_v1', 'mua'); put('mh_gold', 1234567);
         ['mh_onboarded', 'mh_intro_done', 'mh_tutorial_seen_v1', 'mh_battle_tutorial_seen_v1', 'mh_battle_tutorial_guide_shown_v1', 'mh_masu_migrated', 'mh_inherited_unique_level_compensation_v1', 'mh_first_battle_done_v1', 'mh_rhythm_tutorial_seen_v1'].forEach((k) => put(k, true));
         put('mh_inherited_unique_level_compensation_pending_v1', false); put('mh_monster_roster', ['Suezo', 'Golem', 'Tiger', 'Ham', 'Pixie', 'Mocchi']);
+        // 歩くマスモンの位置と絵の道が合うかも見る
+        const bases = ['Mocchi', 'Suezo', 'Golem', 'Tiger', 'Pixie'];
+        put('mh_masu_mons', bases.map((b, i) => ({ id: `m${i + 1}`, baseId: b, name: `検査${i + 1}`, bondXp: 300, createdAt: i + 1 }))); put('mh_home_pasture_ids', bases.map((_, i) => `m${i + 1}`));
       }, [AT, ART]);
       for (const s of ['quietBootSeed', 'loginBonusDoneSeed', 'oneTimeNoticeSeed']) if (seeds[s]) await page.addInitScript(seeds[s]());
       await page.goto(`http://localhost:${server.address().port}/monster-hero/index.html`, { waitUntil: 'commit' });

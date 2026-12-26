@@ -1740,12 +1740,14 @@ const NEWYEAR_ART_UNTIL = () => Date.parse('2027-01-08T04:00:00+09:00');
 const newyearArtOpenAt = (now = Date.now()) => now >= NEWYEAR_ART_FROM() && now < NEWYEAR_ART_UNTIL();
 // shapeOnly:true の絵は、画面の形(横長・四角)に合う絵が無い間、その形の画面ではふだんの絵を出す(窓口 2026-12-26。縦の絵を真ん中に置くと、両脇がぼかしになって見劣りするため)。
 //   wideSrc・squareSrc を足せば、その形でもこの絵が出る。★index.html の先読みは TITLE_ARTS_SHAPE_ONLY
+// 'broad'(横長と四角のあいだ・4:3 のタブレットの横)は、broadWide:true の絵だけ横長の絵を使う。四角の絵だと、この形では上が切れて顔が隠れるため。ほかの絵は四角のまま
+const artKindFor = (option, shape) => shape === true ? 'wide' : shape === 'broad' ? (option && option.broadWide && option.wideSrc ? 'wide' : 'square') : shape;
 const artShownIdFor = (options, id, shape, now) => {
-  const kind = shape === true ? 'wide' : shape, option = options.find(item => item.id === id);
+  const option = options.find(item => item.id === id), kind = artKindFor(option, shape);
   return option && option.shapeOnly && ((kind === 'wide' && !option.wideSrc) || (kind === 'square' && !option.squareSrc)) ? resolveScreenTheme('auto', now) : id;
 };
 const TITLE_ART_OPTIONS = [
-  { id: 'newyear', label: 'お正月', desc: '初日の出の石段。モッチーたちが晴れ着でお出迎え', src: 'data/images/title-screen-newyear.jpg', shapeOnly: true, from: NEWYEAR_ART_FROM },
+  { id: 'newyear', label: 'お正月', desc: '初日の出の石段。モッチーたちが晴れ着でお出迎え', src: 'data/images/title-screen-newyear.jpg', squareSrc: 'data/images/title-screen-newyear-square.jpg', wideSrc: 'data/images/title-screen-newyear-wide.jpg', shapeOnly: true, broadWide: true, from: NEWYEAR_ART_FROM },
   { id: 'xmas', label: 'クリスマス', desc: '雪の夜の広場。モッチーたちがクリスマスの装いでお出迎え', src: 'data/images/title-screen-xmas.jpg', squareSrc: 'data/images/title-screen-xmas-square.jpg', wideSrc: 'data/images/title-screen-xmas-wide.jpg', from: TITLE_ART_XMAS_FROM },
   { id: 'halloween', label: 'ハロウィン', desc: '月夜のお城とかぼちゃ。モッチーたちが仮装してお出迎え', src: 'data/images/title-screen-halloween.jpg', squareSrc: 'data/images/title-screen-halloween-square.jpg', wideSrc: 'data/images/title-screen-halloween-wide.jpg' },
   { id: 'classic', label: 'クラシック', desc: 'これまでのタイトル画面', src: 'data/images/title-screen-clean.jpg' },
@@ -1765,17 +1767,17 @@ const resolveTitleArt = (value, now = Date.now()) => {
   return titleArtAvailable(TITLE_ART_OPTIONS.find(option => option.id === v), now) ? v : titleArtAuto(now);
 };
 // 画面の縦横比から、出す絵の形を決める。縦長(941x1672 = 0.56)・ほぼ正方形(1354x1162 = 1.17)・横長(1672x941 = 1.78)の3枚のうち、
-// 比が近いほうを選ぶ(境目は、隣り合う2枚の比の相乗平均。0.81 と 1.44)。折りたたみの横開きの内側(約0.9)は「ほぼ正方形」になる
+// 比が近いほうを選ぶ(境目は、隣り合う2枚の比の相乗平均。0.81 と 1.44。1.25〜1.44 は 'broad' = 四角の絵か、broadWide の絵なら横長)。折りたたみの横開きの内側(約0.9)は「ほぼ正方形」になる
 // ★index.html の先読みも同じ境目を持っている。変えるときは両方そろえる
 const titleArtShapeOf = (width, height) => {
   const ratio = Number(width) > 0 && Number(height) > 0 ? width / height : 0.5;
-  return ratio < 0.81 ? 'portrait' : ratio < 1.44 ? 'square' : 'wide';
+  return ratio < 0.81 ? 'portrait' : ratio < 1.25 ? 'square' : ratio < 1.44 ? 'broad' : 'wide';
 };
 // 画面の形まで見て、実際に出る絵の id
 const titleArtShownId = (value, shape = 'portrait', now = Date.now()) => artShownIdFor(TITLE_ART_OPTIONS, resolveTitleArt(value, now), shape, now);
 const titleArtSrc = (value, shape = 'portrait') => {
   const option = TITLE_ART_OPTIONS.find(item => item.id === titleArtShownId(value, shape));
-  const kind = shape === true ? 'wide' : shape;
+  const kind = artKindFor(option, shape);
   if (kind === 'wide' && option.wideSrc) return option.wideSrc;
   if (kind === 'square' && option.squareSrc) return option.squareSrc;
   return option.src;
@@ -1792,7 +1794,7 @@ const HOME_ART_STORAGE_KEY = 'mh_home_art';
 const HOME_ART_XMAS_FROM = () => Date.parse(typeof RAID_XMAS_START_AT === 'string' ? RAID_XMAS_START_AT : '2026-11-28T10:00:00+09:00');
 const HOME_ART_XMAS_UNTIL = () => Date.parse(typeof RAID_XMAS_EVENT === 'object' && RAID_XMAS_EVENT && typeof RAID_XMAS_EVENT.endAt === 'string' ? RAID_XMAS_EVENT.endAt : '2026-12-31T04:00:00+09:00');
 const HOME_ART_OPTIONS = [
-  { id: 'newyear', label: 'お正月', desc: '初日の出と雪景色。門松としめ縄で飾った村の広場', src: 'data/images/home-background-newyear.jpg', shapeOnly: true, from: NEWYEAR_ART_FROM },
+  { id: 'newyear', label: 'お正月', desc: '初日の出と雪景色。門松としめ縄で飾った村の広場', src: 'data/images/home-background-newyear.jpg', squareSrc: 'data/images/home-background-newyear-square.jpg', wideSrc: 'data/images/home-background-newyear-wide.jpg', shapeOnly: true, from: NEWYEAR_ART_FROM },
   { id: 'xmas', label: 'クリスマス', desc: '雪の夜、イルミネーションがきらめく村の広場', src: 'data/images/home-background-xmas.jpg', squareSrc: 'data/images/home-background-xmas-square.jpg', wideSrc: 'data/images/home-background-xmas-wide.jpg', from: HOME_ART_XMAS_FROM },
   { id: 'halloween', label: 'ハロウィン', desc: 'かぼちゃの灯りがともる、月夜の村の広場', src: 'data/images/home-background-halloween.jpg', wideSrc: 'data/images/home-background-halloween-wide.jpg' },
   { id: 'classic', label: 'クラシック', desc: 'これまでの村の広場', src: 'data/images/home-background.jpg', squareSrc: 'data/images/home-background-square.jpg', wideSrc: 'data/images/home-background-wide.jpg' },
@@ -1815,7 +1817,7 @@ const homeArtShownId = (value, shape = 'portrait', now = Date.now()) => artShown
 // 昔の呼び方(真偽値)も受ける: 真なら横長(60-app.jsx の先読みがこの形)
 const homeArtSrc = (value, shape = 'portrait') => {
   const option = HOME_ART_OPTIONS.find(item => item.id === homeArtShownId(value, shape));
-  const kind = shape === true ? 'wide' : shape;
+  const kind = artKindFor(option, shape);
   if (kind === 'wide' && option.wideSrc) return option.wideSrc;
   if (kind === 'square' && option.squareSrc) return option.squareSrc;
   return option.src;

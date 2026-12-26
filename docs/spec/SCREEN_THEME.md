@@ -57,13 +57,12 @@
 
 ## タイトルとホームのお正月(2026-12-26・r1226-127・132・136)
 
-- `TITLE_ART_OPTIONS`・`HOME_ART_OPTIONS` の先頭に `newyear`「お正月」。いまは縦の絵だけ(タイトル 941×1672 / ホーム 853×1516)。素材は `tools/art-sources/promo/newyear-2027/received/`
+- `TITLE_ART_OPTIONS`・`HOME_ART_OPTIONS` の先頭に `newyear`「お正月」。縦・横長・四角の3枚ずつ(大きさと書き出し方はクリスマスと同じ)。素材は `tools/art-sources/promo/newyear-2027/received/`
 - おまかせで出すのは **2027-01-01 0:00 〜 01-08 4:00**(`NEWYEAR_ART_FROM`〜`UNTIL`・タイトルとホームで同じ)。始まる前は選択肢に出さない・自分で選んだ人は終わったあとも選んだまま、はクリスマスと同じ。クリスマスが終わる 12/31 4:00 から 1/1 0:00 まではふだんの絵
 - 始まる前の id が保存に入っていた時(時計を戻した等)は、おまかせと同じ絵にする(`titleArtAuto`・`homeArtAuto`)
 - `index.html` の先読み(`tools/site-source.html` の `newyearFrom`・`newyearUntil`)も同じ時刻を持っている。食い違いは `node tools/boot/season-art-check.js` が止める
-- **横長・四角の画面では、その形の絵が届くまで、タイトルもホームもふだんの絵(クラシック)を出す**(`shapeOnly:true`・先読みは `TITLE_ARTS_SHAPE_ONLY`)。縦の絵を真ん中に置くと両脇がぼかしになって見劣りするため(窓口 2026-12-26)。
-  形は画面ごとに決まる: タブレット縦(768×1024)は、タイトルが縦の絵、ホームが四角の絵
-- **横長(wide)と四角(square)の絵を足す時**: ①`monster-hero/data/images/` に `title-screen-newyear-wide.jpg`・`-square.jpg`、`home-background-newyear-wide.jpg`・`-square.jpg` を置く ②選択肢の `wideSrc`・`squareSrc` に書く ③タイトルは先読みの `TITLE_ARTS_WIDE`・`TITLE_ARTS_SQUARE` にも書く。
-  これだけで、その形の画面でも出る(`shapeOnly` は残しておいてよい)。1枚ずつ足してもよい。題字の下の端がほかの季節の絵と違う時は、扉の CSS に `--logo` を足す
+- **`shapeOnly:true`**: 画面の形に合う絵(`wideSrc`・`squareSrc`)が無い間は、その形の画面ではふだんの絵を出す。縦だけ先に出して、後から1枚ずつ足せる。先読みは `TITLE_ARTS_SHAPE_ONLY`・`TITLE_ARTS_WIDE`・`TITLE_ARTS_SQUARE`
+- **`broadWide:true`**: 縦横比 1.25〜1.44(4:3 のタブレットの横)で、四角でなく横長のタイトルを使う。四角の絵だと、この形では上が切れて顔が隠れるため。先読みは `wideFrom`。ほかの季節の絵は四角のまま
+- 扉の置き方は、絵の名前の `-wide`・`-square` で決まる(`data-door-shape`)。お正月は題字が左上(横長)・しめ縄つき(縦・四角)で、ほかの季節の絵と場所が違うので、`[data-door-art="newyear"]` の行を持っている。見張りは `node tools/boot/boot-door-fit-check.js`
 - 縦のぼかし版(`TITLE_THUMBS`)は `node tools/boot/boot-art-thumbs.js` が `index.html` に書くので、その行を `tools/site-source.html` へ写す
 - 写真は `SHOT_DIR=<置き場> AT=2027-01-01T10:00:00+09:00 node tools/boot/season-art-shoot.js`
