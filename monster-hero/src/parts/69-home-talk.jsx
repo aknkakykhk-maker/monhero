@@ -75,11 +75,14 @@ const useHomeTalkSpot = (fitLv = -1) => {
       const beside = size.at === 'beside' && bb;
       const left = beside ? bb.right + 12 : m.left + 8;
       // 横は、レイドの絵(吹き出しを出すと右へ寄る)と右上の時計・周回の札の手前まで
-      const wall = Math.min(m.right - 8, jr && jr.width ? jr.left - 14 : 1e5, jn && jn.width && W > H ? jn.left - 12 : 1e5, beside && rib ? rib.getBoundingClientRect().left - 14 : 1e5);
+      const wall = Math.min(m.right - 8, jr && jr.width ? jr.left - 14 : 1e5, jn && jn.width && W > H ? jn.left - 12 : 1e5, (beside || kind === 'land') && rib ? rib.getBoundingClientRect().left - 14 : 1e5);
       const width = beside ? Math.max(180, wall - left) : size.wide ? Math.min(560, Math.max(300, wall - left)) : Math.min(IW - 16, size.max);
       // 周回の札(右上)に ✕ がかからないように、その下へ下げる
       const lap = document.querySelector('button[data-quick-anywhere][data-screen="HOME"]'), l = lap ? lap.getBoundingClientRect() : null;
-      const top = beside ? bb.top + 7 : Math.max(base + size.gap, l && l.width && l.left < left + width + 10 ? l.bottom + 16 : 0);
+      // 縦は遠征の定位置を先に空ける。移動後のボタンを測ると吹き出しと互いに押し合う。
+      const trip = kind !== 'land' && document.querySelector('[data-expedition-chip]') && rib?.querySelector('[data-quick-anywhere-slot]')?.getBoundingClientRect();
+      const tripBottom = trip?.width && trip.left < left + width + 10 ? trip.bottom + (main.querySelector('.mh-home-assistant .mh-talk-mark') ? 36 : 18) : 0; // 会話の印が出ている時は、上へ出る分も空ける
+      const top = beside ? bb.top + 7 : Math.max(base + size.gap, l && l.width && l.left < left + width + 10 ? l.bottom + 16 : 0, tripBottom);
       const next = { kind, left: Math.round(left), top: Math.round(top), width: Math.round(width), dx: Math.round(left - n.left), dy: Math.round(top - base), maxH: Math.round(m.bottom - top - 12), signX: Math.round((bb ? bb.right + 12 : m.left + 8) - left), signY: Math.round((bb ? bb.top + 12 : base) - top), bandB: Math.round(base - top), fitLv };
       setSpot(p => (p && Object.keys(next).every(k => p[k] === next[k]) ? p : next));
     };
@@ -123,8 +126,11 @@ function HomeTalkPanel({ fixed = false, who, expression, others = [], head = nul
     };
     look();
     const t = setInterval(look, 700);
+    // 板の大きさが変わったら(字の読み込みなど)、0.7秒待たずにその場で縮める。下のドックに一瞬かかっていた(2026-12-26)
+    const ro = typeof ResizeObserver === 'function' && ref.current ? new ResizeObserver(look) : null;
+    if (ro) ro.observe(ref.current);
     window.addEventListener('resize', look);
-    return () => { clearInterval(t); window.removeEventListener('resize', look); };
+    return () => { clearInterval(t); if (ro) ro.disconnect(); window.removeEventListener('resize', look); };
   }, [fitKey, lv, spot]);
   React.useEffect(() => { if (fitKey == null) return undefined; let was = `${window.innerWidth}x${window.innerHeight}`; const f = () => { const now = `${window.innerWidth}x${window.innerHeight}`; if (now !== was) { was = now; setFit({ key: fitKey, lv: 0 }); } }; window.addEventListener('resize', f); return () => window.removeEventListener('resize', f); }, [fitKey]);
   if (!spot) return null;
