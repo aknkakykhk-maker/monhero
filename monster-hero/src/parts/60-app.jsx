@@ -10649,46 +10649,62 @@ function MonsterHeroGame() {
     }
     const purchase = buildMarketItemPurchase({ item, gold:goldRef.current, breederPoints:breederPointsRef.current, ownedItems:ownedItemsRef.current, quantity });
     if (!purchase.ok) return false;
+    if (marketPurchaseProcessingRef.current) return false; // 上の読み込みを待つ間に、ほかの買い物が始まっていたら通さない
     marketPurchaseProcessingRef.current = true;
     setMarketExchangeError('');
     try {
-      if (item.type === 'item') {
+      // 支払いと受け取りは、どの品も1つの取引で保存する(どちらかが書けなければ全部戻して、買わなかったことにする)。
+      // 持ち物の一覧は、保存を読み直して画面の値と合わせてから足す(ほかで増えたぶんを消さない)
+      const both = (stored, now) => [...new Set([...(Array.isArray(stored) ? stored : []), ...(Array.isArray(now) ? now : [])])];
+      const group = item.type === 'icon' ? breederIconGroupOf(item.id) : null; // 同じキャラのまとめは、1つ買うと中身が全部入る(商品の並びでは1つにまとまっている)
+      const goods = item.type === 'item' ? null
+        : item.type === 'disc' ? { key:'mh_unlocked_monsters', empty:STARTER_MONSTER_IDS, now:unlockedMonsterIds }
+        : item.type === 'assist' ? { key:'mh_unlocked_teachings', empty:STARTER_TEACHING_IDS, now:unlockedTeachingIds }
+        : item.type === 'frame' ? { key:PROFILE_FRAME_OWNED_KEY, empty:[], now:ownedProfileFramesRef.current, fit:normalizeOwnedProfileFrames }
+        : item.type === 'costume' ? { key:ASSISTANT_COSTUME_OWNED_KEY, empty:[], now:ownedAssistantCostumesRef.current, fit:normalizeOwnedAssistantCostumes, pack:assistantCostumesToStore }
+        : { key:'mh_market_icons', empty:[], now:ownedMarketIcons };
+      const entries = [];
+      if (purchase.currency === 'breederPoint') entries.push({ key:'mh_breeder_points', before:breederPointsRef.current, next:purchase.breederPoints });
+      else entries.push({ key:'mh_gold', before:goldRef.current, next:purchase.gold });
+      let nextGoods = null;
+      const failed = () => { setMarketExchangeError(`保存できませんでした。${MARKET_CURRENCY_META[purchase.currency].label}は変わっていません。`); return false; };
+      if (goods) {
+        const stored = await storeGet(goods.key, goods.empty, false);
+        const have = goods.fit ? goods.fit(both(stored, goods.now)) : both(stored, goods.now);
+        if (have.includes(item.id)) return false; // もう持っている(続けて押した2回目など)。支払わない
+        nextGoods = [...new Set([...have, item.id, ...(group ? group.memberIds : [])])];
+        if (goods.fit) nextGoods = goods.fit(nextGoods);
+        entries.push({ key:goods.key, before:stored, next:goods.pack ? goods.pack(nextGoods) : nextGoods });
+        if (!await saveStoredValuesOrRollback(entries, storeGet, storeSet)) return failed();
+      } else {
         const saved = await saveMarketBalances(goldRef.current, ownedItemsRef.current, purchase.gold, purchase.ownedItems, storeGet, storeSet);
-        if (!saved) return false;
-        ownedItemsRef.current = purchase.ownedItems;
-        setOwnedItems(purchase.ownedItems);
+        if (!saved) return failed();
       }
-      if (purchase.currency === 'diamond') { setGold(purchase.gold); if (item.type !== 'item') storeSet('mh_gold', purchase.gold, false); }
-      else if (purchase.currency === 'breederPoint') { setBreederPoints(purchase.breederPoints); storeSet('mh_breeder_points', purchase.breederPoints, false); }
-    if (item.type === 'disc') {
-      setUnlockedMonsterIds(prev => { const next = [...prev, item.id]; storeSet('mh_unlocked_monsters', next, false); return next; });
+      if (purchase.currency === 'diamond') setGold(purchase.gold);
+      else if (purchase.currency === 'breederPoint') setBreederPoints(purchase.breederPoints);
+    if (item.type === 'item') {
+      ownedItemsRef.current = purchase.ownedItems;
+      setOwnedItems(purchase.ownedItems);
+    } else if (item.type === 'disc') {
+      setUnlockedMonsterIds(nextGoods);
       // 編成はモンスター8体固定。既に8体埋まっている場合は自動追加せず、編成画面で手動入れ替えしてもらう
       if (monsterRosterIds.length < STARTER_MONSTER_IDS.length) {
         const rosters = monsterPartySets.rosters.map((roster,index)=>index===monsterPartySets.activeIndex?[...roster,item.id]:roster);
         saveMonsterPartySets({ ...monsterPartySets, rosters });
       }
     } else if (item.type === 'assist') {
-      setUnlockedTeachingIds(prev => { const next = [...prev, item.id]; storeSet('mh_unlocked_teachings', next, false); return next; });
+      setUnlockedTeachingIds(nextGoods);
       // 編成はアシストカード6枚固定。既に6枚埋まっている場合は自動追加せず、編成画面で手動入れ替えしてもらう
       setTeachingRosterIds(prev => { if (prev.length >= TEACHING_ROSTER_SIZE) return prev; const next = [...prev, item.id]; storeSet('mh_teaching_roster', next, false); return next; });
     } else if (item.type === 'frame') {
       // 売っているプロフィールフレーム(2026-10-03)。助手の仲良し度でもらったときと同じ入れ物(mh_profile_frame_owned_v1)へ足す
-      const nextFrames = normalizeOwnedProfileFrames([...ownedProfileFramesRef.current, item.id]);
-      ownedProfileFramesRef.current = nextFrames;
-      setOwnedProfileFrames(nextFrames);
-      storeSet(PROFILE_FRAME_OWNED_KEY, nextFrames, false);
+      ownedProfileFramesRef.current = nextGoods;
+      setOwnedProfileFrames(nextGoods);
       markProfileFrameNoticed(item.id);
     } else if (item.type === 'costume') {
-      // 売っている助手の着替え。保存を読み直して足す(画面の値だけを見て書くと、ほかで増えたぶんを消しうる)
-      const storedCostumes = normalizeOwnedAssistantCostumes(await storeGet(ASSISTANT_COSTUME_OWNED_KEY, [], false));
-      const nextCostumes = normalizeOwnedAssistantCostumes([...storedCostumes, ...ownedAssistantCostumesRef.current, item.id]);
-      ownedAssistantCostumesRef.current = nextCostumes;
-      setOwnedAssistantCostumes(nextCostumes);
-      storeSet(ASSISTANT_COSTUME_OWNED_KEY, assistantCostumesToStore(nextCostumes), false);
-    } else if (item.type !== 'item') {
-      // 同じキャラのまとめは、1つ買うと中身が全部入る(商品の並びでは1つにまとまっている)
-      setOwnedMarketIcons(prev => { const group = breederIconGroupOf(item.id); const next = [...new Set([...prev, item.id, ...(group ? group.memberIds : [])])]; storeSet('mh_market_icons', next, false); return next; });
-    }
+      ownedAssistantCostumesRef.current = nextGoods;
+      setOwnedAssistantCostumes(nextGoods);
+    } else setOwnedMarketIcons(nextGoods);
     saveMissionProgress('market');
     return true;
     } finally { marketPurchaseProcessingRef.current = false; }
@@ -12263,12 +12279,16 @@ function MonsterHeroGame() {
         lockedIds: lockedMasuIds,
       });
       if (!result.ok) { setDonationError(result.reason); setDonationSelectedIds([]); setDonationConfirmOpen(false); return; }
-      masuMonsRef.current = result.nextMasuMons;
-      await storeSet('mh_masu_mons', result.nextMasuMons, false);
-      await storeSet('mh_gold', result.nextGold, false);
       const nextItems = { ...ownedItemsRef.current, [BREAKTHROUGH_ITEM_ID]:ownedItemCount(ownedItemsRef.current, BREAKTHROUGH_ITEM_ID) + result.psyche };
-      await storeSet('mh_monster_roster', result.nextRoster, false);
-      await storeSet('mh_owned_items', nextItems, false);
+      // 送り出すマスモンと、もらうダイヤ・プシュケー・編成は1つの取引で保存する(どれかが書けなければ全部戻す。合体・転生と同じ)
+      const saved = await saveStoredValuesOrRollback([
+        { key:'mh_masu_mons', before:masuMonsRef.current, next:result.nextMasuMons },
+        { key:'mh_gold', before:goldRef.current, next:result.nextGold },
+        { key:'mh_owned_items', before:ownedItemsRef.current, next:nextItems },
+        { key:'mh_monster_roster', before:monsterRosterIds, next:result.nextRoster },
+      ], storeGet, storeSet);
+      if (!saved) throw new Error('donation save failed');
+      masuMonsRef.current = result.nextMasuMons;
       ownedItemsRef.current=nextItems; setOwnedItems(nextItems);
       await saveMissionProgress('donation', result.donated.length);
       setMasuMons(result.nextMasuMons);
@@ -12295,7 +12315,7 @@ function MonsterHeroGame() {
       setDonationAnimation(null);
       setDonationResult({ count:result.donated.length, name:result.donated[0]?.name, diamonds: result.diamonds, psyche:result.psyche, gold: result.nextGold });
     } catch (error) {
-      setDonationError('寄付データを保存できませんでした。もう1度お試しください。');
+      setDonationError('寄付を保存できませんでした。マスモンもダイヤも変わっていません。もう1度お試しください。');
     } finally {
       donationProcessingRef.current = false;
       setDonationProcessing(false);
