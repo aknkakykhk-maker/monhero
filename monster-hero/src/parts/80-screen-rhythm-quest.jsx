@@ -2274,7 +2274,7 @@ const BeatQuestMapScreen = ({ tier, party, trainDaily, adventureEquip, starter, 
             {epOpen && foe ? <img className="face" src={beatQuestFaceSrc(foe.look || foe.sp)} alt="" draggable={false} /> : <span className="face none" aria-hidden="true">?</span>}
             <div className="txt">
               <small>第{ep.no}話{p && p.cleared.includes(epNo) ? '・クリア' : ''}</small>
-              <b>{epOpen ? ep.title : '？？？'}</b>
+              <b style={JA_WRAP_STYLE}>{epOpen ? beatQuestFoeNameWrap(ep.title) : '？？？'}</b>
               <span>{epOpen && foe ? <i className="boss"><span>山場 {foe.name}</span></i> : epOpen ? '山場は準備中' : ep.no > 1 ? `第${ep.no - 1}話をクリアすると開く` : `第${ch.chapter - 1}章をクリアすると開く`}</span>
               {epOpen && ch.chapter >= 4 && ep.map?.[0]?.t ? <span>{ep.map[0].t}</span> : null}
             </div>
@@ -3782,7 +3782,7 @@ const BeatQuestDropFlip = ({ baseId, i, armor = null, taken = false, fresh = fal
         <span className="face">
           <i>{rarity.name}</i>
           <span className="pic" aria-hidden="true"><BeatQuestResultDropArt info={info} /></span>
-          <b>{base.name}</b><small>{String(base.gain || '').replace(/体力/g, 'ライフ')}</small>{taken ? <em>入手</em> : null}
+          <b style={JA_WRAP_STYLE}>{beatQuestFoeNameWrap(base.name)}</b><small>{String(base.gain || '').replace(/体力/g, 'ライフ')}</small>{taken ? <em>入手</em> : null}
         </span>
       </span>
     </button>

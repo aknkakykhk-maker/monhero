@@ -54,6 +54,7 @@ const useBeatQuestLabWork = (st, on) => {
 //   --tb … 作業台の天板の高さ(装備の下のはし)/ --by … 一言の高さ / --lk … 右の空き
 const BQL_CSS = `
 .mhqg .lab[data-beat-quest-lab]{--lt:74px;--wt:46cqw;--say:46px;--st:50px;--tb:78cqh;--by:max(calc(var(--lt) + 8px),min(calc(100cqh - var(--wt)*1.5 - 30px),calc(var(--tb) - 240px)));--lk:8px;container:bql/size;display:block;padding:0!important;isolation:isolate;background:#3a2a24}
+/* 一言は、育てる・作るの画面の「欄の中の p」の決まり(字13)に負けないよう、頭に .mhqg を付ける */
 /* 背景: 作業台の天板の真ん中を、装備を置く所(--tb の高さ・右の欄の真ん中)に合わせる。--bs … 絵の高さ。欄を必ず埋める大きさにする */
 .lab .bql-bg{position:absolute;z-index:-1;inset:0;--bs:max(calc(var(--tb)*1.53),76cqw);--bx:calc((var(--wt) + 100cqw - var(--lk))/2);background:linear-gradient(#17120c14,#17120c33),url(${BEAT_QUEST_LAB_BG}) no-repeat;background-size:auto,auto var(--bs);background-position:0 0,calc(var(--bx) - var(--bs)*.9525) calc(var(--tb) - var(--bs)*.655)}
 .lab .bql-bg::after{content:'';position:absolute;left:var(--bx);top:var(--tb);width:30cqw;height:26px;transform:translate(-50%,-62%);background:radial-gradient(50% 50%,#1a0d06cc,#1a0d0666 55%,transparent)}
@@ -62,9 +63,9 @@ const BQL_CSS = `
 .lab .bql-who{position:absolute;left:0;bottom:0;top:calc(var(--lt) + 2px);width:var(--wt);overflow:hidden;pointer-events:none;display:flex;flex-direction:column}.lab .bql-fig{position:relative;flex:none;width:100%;aspect-ratio:2/3;margin-top:auto;overflow:hidden}.lab .bql-fig img{position:absolute;left:0;top:0;width:100%;max-width:none;height:auto}
 /* 全身の2枚: 表情の絵と頭の大きさ・場所をそろえる倍率 */
 .lab .bql-fig img.ok{width:130%;left:-14.3%;top:-6.2%}.lab .bql-fig img.work{width:133%;left:-25.1%;top:-7.3%}
-.lab .bql-say{position:absolute;z-index:1;left:calc(var(--wt) + 2px);max-width:calc(100cqw - var(--wt) - var(--lk) - 2px);box-sizing:border-box;top:var(--by);margin:0;padding:5px 9px;border:1px solid #e2e8f0;border-radius:12px;background:#17120cf2;color:#fff3d6;font-size:13px;font-weight:700;line-height:1.4;word-break:auto-phrase}
-.lab .bql-say span{display:inline-block}
-.lab .bql-say::before{content:'';position:absolute;left:6px;bottom:-8px;border-top:8px solid #e2e8f0;border-right:10px solid transparent;transform:skewX(24deg)}
+.mhqg .lab .bql-say{position:absolute;z-index:1;left:calc(var(--wt) + 2px);max-width:calc(100cqw - var(--wt) - var(--lk) - 2px);box-sizing:border-box;top:var(--by);margin:0;padding:5px 9px;border:1px solid #e2e8f0;border-radius:12px;background:#17120cf2;color:#fff3d6;font-size:13px;font-weight:700;line-height:1.4;word-break:auto-phrase}
+.mhqg .lab .bql-say span{display:inline-block}
+.mhqg .lab .bql-say::before{content:'';position:absolute;left:6px;bottom:-8px;border-top:8px solid #e2e8f0;border-right:10px solid transparent;transform:skewX(24deg)}
 .mhqg .lab[data-beat-quest-lab]>:is(img:not(.wart),img.wart,svg){position:absolute;left:var(--wt);right:var(--lk);margin:0;top:calc(var(--by) + var(--say));width:calc(100cqw - var(--wt) - var(--lk));height:calc(var(--tb) + 3.5cqh - var(--by) - var(--say));max-width:none;max-height:none;object-fit:contain;object-position:50% 100%;filter:drop-shadow(0 2px 2px #0008)}
 .mhqg .lab[data-beat-quest-lab]>.bql-tx{position:absolute;left:0;right:0;top:0;height:var(--lt);box-sizing:border-box;display:grid;grid-template-columns:minmax(0,1fr) auto;grid-auto-rows:min-content;align-content:center;column-gap:10px;padding:4px 12px;background:#17120ce0;font-weight:700}
 .lab>.bql-tx h3{white-space:nowrap;line-height:1.3}.lab>.bql-tx p{line-height:20px;white-space:nowrap}.mhqg .lab[data-beat-quest-lab]>.bql-tx .st{min-height:0;line-height:20px}.lab>.bql-tx .st:empty{display:none}
@@ -78,12 +79,12 @@ const BQL_CSS = `
 /* 移す刻印を選ぶ所は、2つの品を並べて見せるので、背景だけ */
 .mhqg.bqc.pick .shop{background:linear-gradient(#17120c8c,#17120cb8),url(${BEAT_QUEST_LAB_BG}) 26% 60%/cover}
 @media(orientation:landscape) and (max-width:600px){.mhqg:is([data-beat-quest-gear=forge],[data-beat-quest-gear=wforge])>.mhqg-hd .mh-screen-head :is(h1,h2){font-size:13px;letter-spacing:-.5px}}
-@container bql (max-width:275px){.lab .bql-say{font-size:11px;padding:3px 7px}.bqc .shop.lab>.bql-tx p,.bqc .shop.lab>.bql-tx .n{font-size:11px;line-height:16px}.bqc .shop.lab>.bql-tx h3{font-size:14px;line-height:18px}.bqc .shop.lab>.bql-tx .ws{gap:0 .4em}.mhqg .bqc .lab[data-beat-quest-lab]>.bql-tx,.mhqg.bqc .lab[data-beat-quest-lab]>.bql-tx{padding-left:8px}}
+@container bql (max-width:275px){.mhqg .lab .bql-say{font-size:11px;padding:3px 7px}.bqc .shop.lab>.bql-tx p,.bqc .shop.lab>.bql-tx .n{font-size:11px;line-height:16px}.bqc .shop.lab>.bql-tx h3{font-size:14px;line-height:18px}.bqc .shop.lab>.bql-tx .ws{gap:0 .4em}.mhqg .bqc .lab[data-beat-quest-lab]>.bql-tx,.mhqg.bqc .lab[data-beat-quest-lab]>.bql-tx{padding-left:8px}}
 /* 防具とアクセ・刻印の画面: 帯が高いので、台を下げて装備を大きく */
 @container bql (max-height:290px){.mhqg.bqc .lab[data-beat-quest-lab]>*{--tb:88cqh}}
 /* 絵の欄が低い時(縦320など): 帯を2行にし、博士は胸から上。一言は1行で、その下を装備に全部使う */
-@container bql (max-height:215px){.mhqg .lab[data-beat-quest-lab]>*{--lt:44px;--wt:37cqw;--say:29px;--st:25px;--tb:93cqh;--by:calc(var(--lt) + 4px)}.mhqg .mhqg-stage.lab[data-beat-quest-lab]>*{--lt:26px;--say:42px}.mhqg.bqc.made .lab[data-beat-quest-lab]>*{--lt:0px}
- .lab .bql-say{font-size:11px;padding:3px 7px}.lab .bql-say::before{left:-6px;bottom:auto;top:6px;border:0;border-right:7px solid #e2e8f0;border-block:5px solid transparent;transform:none}
+@container bql (max-height:215px){.mhqg .lab[data-beat-quest-lab]>*{--lt:44px;--wt:37cqw;--say:29px;--st:41px;--tb:93cqh;--by:calc(var(--lt) + 4px)}.mhqg .mhqg-stage.lab[data-beat-quest-lab]>*{--lt:26px;--say:42px}.mhqg.bqc.made .lab[data-beat-quest-lab]>*{--lt:0px}
+ .mhqg .lab .bql-say{font-size:11px;padding:3px 7px}.mhqg .lab .bql-say::before{left:-6px;bottom:auto;top:6px;border:0;border-right:7px solid #e2e8f0;border-block:5px solid transparent;transform:none}
  .mhqg .lab[data-beat-quest-lab]>.bql-tx{padding-block:0;padding-left:8px}.mhqg .lab[data-beat-quest-lab]>.bql-tx h3{font-size:16px;line-height:20px}.lab>.bql-tx p{line-height:18px}.mhqg .bqf-stage.lab>.bql-tx h3{grid-area:1/1}.mhqg .bqf-stage.lab>.bql-tx .kd{grid-area:2/1}.mhqg .lab[data-beat-quest-lab]>.bql-tx .st{grid-area:1/1;justify-self:end;font-size:13px;line-height:20px}.mhqg .bqf-stage.lab>.bql-tx .al{align-self:center}.mhqg .bqf-stage.lab[data-beat-quest-lab]>.bql-tx .at{grid-area:2/2;font-size:16px;line-height:18px}
  .bqc .shop.lab>.bql-tx>.y,.bqc .shop.ai.lab>.bql-tx>p:last-child{grid-area:1/2}.bqc .shop.lab>.bql-tx h3{grid-column:1}.bqc .shop.lab>.bql-tx .n~.n{display:none}}
 @container bql (max-height:215px){.mhqg.crf .shop.uq.lab[data-beat-quest-lab]>*{--lt:70px}.mhqg.crf:not(.bqc) .shop.uq.lab>.bql-tx .y{font-size:11px;line-height:14px}}
@@ -94,7 +95,7 @@ const BQL_CSS = `
 @container bql (max-height:215px) and (max-width:275px){.mhqg .mhqg-stage.wpn.lab[data-beat-quest-lab]>*{--lt:52px}.mhqg .mhqg-stage.wpn.lab .lean{white-space:normal;line-height:15px;word-break:auto-phrase}}
 @media(max-width:340px) and (orientation:portrait){.mhqg .mhqg-stage.wpn.lab{min-height:134px}}
 /* もっと低い時(縦320の防具): 右の端を品に全部使い、一言は博士と品の間に2行で */
-@container bql (max-height:135px){.lab .bql-say{max-width:36cqw;font-size:10px;line-height:1.3}.mhqg .mhqg-stage.lab[data-beat-quest-lab]>:is(svg,img.wart),.mhqg :is(.bqf-stage,.shop).lab[data-beat-quest-lab]>img{left:72cqw;right:auto;width:27cqw;top:calc(var(--lt) + 3px);height:calc(94cqh - var(--lt) - 3px)}.mhqg .mhqg-stage.lab>.res,.mhqg .lab[data-beat-quest-lab] .bqf-res{top:auto;bottom:4px;font-size:14px;padding:1px 8px}.mhqg .mhqg-stage.lab>.go{right:auto;left:38cqw;bottom:4px}.mhqg .lab[data-beat-quest-lab] .bqf-res{left:auto;right:3cqw;bottom:6px}}
+@container bql (max-height:135px){.mhqg .lab .bql-say{max-width:36cqw;font-size:11px;line-height:1.3;padding:3px 4px;letter-spacing:-.3px}.mhqg .mhqg-stage.lab[data-beat-quest-lab]>:is(svg,img.wart),.mhqg :is(.bqf-stage,.shop).lab[data-beat-quest-lab]>img{left:72cqw;right:auto;width:27cqw;top:calc(var(--lt) + 3px);height:calc(94cqh - var(--lt) - 3px)}.mhqg .mhqg-stage.lab>.res,.mhqg .lab[data-beat-quest-lab] .bqf-res{top:auto;bottom:4px;font-size:14px;padding:1px 8px}.mhqg .mhqg-stage.lab>.go{right:auto;left:38cqw;bottom:4px}.mhqg .lab[data-beat-quest-lab] .bqf-res{left:auto;right:3cqw;bottom:6px}}
 /* 総合力の帯: 装備と「成功」を隠さないよう、2行に詰める。低い縦の画面は札の列の上・横は絵の欄の下 */
 @media(orientation:landscape),(max-height:699px){.mhqg[data-beat-quest-gear="arms"]:has(.lab)~.bqforce{display:grid;grid-template-columns:minmax(0,auto) auto;justify-content:center;align-items:baseline;column-gap:8px;padding:2px 8px 3px}.mhqg[data-beat-quest-gear="arms"]:has(.lab)~.bqforce:not(.wide){top:auto;bottom:318px}.mhqg[data-beat-quest-gear="arms"]:has(.lab)~.bqforce.wide{left:21%;width:min(300px,41%)}.mhqg[data-beat-quest-gear="arms"]:has(.lab)~.bqforce .one{font-size:13px;gap:4px}.mhqg[data-beat-quest-gear="arms"]:has(.lab)~.bqforce .one b{font-size:20px}.mhqg[data-beat-quest-gear="arms"]:has(.lab)~.bqforce .team{grid-column:1/-1;margin:0;padding:0;border:0;font-size:11px}}
 /* 印は、鍛えている絵を見せた後に出る(useBeatQuestLabWork) */
