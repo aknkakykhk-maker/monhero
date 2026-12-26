@@ -40,7 +40,11 @@ check('複数寄付の合計報酬を1回だけ加算する', bulk.ok && bulk.di
 const atomicFailure = buildMasuDonations({ masuMons, targetIds:['keep','missing'], gold:50, monsterRosterIds:roster, draftMonsterRoster:roster, unlockedMonsterIds:unlocked, validBaseIds:valid, requiredCount:8 });
 check('一括処理の途中で失敗したときは完成データを返さない', !atomicFailure.ok && atomicFailure.nextGold===undefined);
 check('不正bondXpを0以上の整数へ正規化', [-1, NaN, Infinity, 'abc'].every(v=>donationDiamondValue(v)===0) && donationDiamondValue('12.9')===12);
-check('保存キーと同期ロックが実装されている', /donationProcessingRef\.current/.test(source) && /storeSet\('mh_gold', result\.nextGold, false\)/.test(source) && /storeSet\('mh_monster_roster', result\.nextRoster, false\)/.test(source) && /storeSet\('mh_masu_mons', result\.nextMasuMons, false\)/.test(source));
+check('保存キーと同期ロックが実装されている', /donationProcessingRef\.current/.test(source) && (() => { // 2026-12-26 から、4つのキーを1つの取引(saveStoredValuesOrRollback)で保存する
+  const body = (source.split('const executeMasuDonation = async')[1] || '').split('saveStoredValuesOrRollback([')[1] || '', list = body.split('], storeGet, storeSet);')[0];
+  return ["{ key:'mh_masu_mons', before:masuMonsRef.current, next:result.nextMasuMons }", "{ key:'mh_gold', before:goldRef.current, next:result.nextGold }", "{ key:'mh_owned_items', before:ownedItemsRef.current, next:nextItems }", "{ key:'mh_monster_roster', before:monsterRosterIds, next:result.nextRoster }"].every(line => list.includes(line))
+    && /^\s*if \(!saved\) throw new Error\(/.test(body.slice(list.length + '], storeGet, storeSet);'.length));
+})());
 check('複数選択・選択解除・最終確認を備える', /setDonationSelectedIds\(ids=>selected\?ids\.filter/.test(source) && /選択数：/.test(source) && /donationConfirmOpen/.test(source));
 // 2026-09-10に寄付一覧も共通カード(renderMonsterCardBody)へ寄せたので、総合力は画面ではなく
 // 共通カードが masuPowerOf → formatMonsterPower で組み立てる。

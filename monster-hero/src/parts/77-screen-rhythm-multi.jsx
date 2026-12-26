@@ -3010,6 +3010,25 @@ function RhythmMultiLiveBoard({ resolveIconUrl = null }) {
 // size="tall" はマッチング・準備・待機の画面で、空いている高さいっぱいに大きく出す(横画面では画面の上半分以上)。
 // size="strip" は曲えらびの上の細い帯。曲の一覧を狭めないよう、横画面ではアイコンと名前を横並びにして低くする
 // onOpen があれば、相棒(CPU)の札を押すとステータスの窓を開く(2026-10-09・ユーザー指示「セッション中にもマスモンのステータスを見れるように」)
+// 選曲の並び(2026-12-26 社長「縦をこの横仕様にしてもっとみやすくしたい」)。広い画面(折りたたみを開いた端末・タブレット・PC)は縦でも横でも、
+//   左に曲の一覧・右に選んだ曲を並べる 'wide'。ふつうの縦は 'slim'(選んだ曲の欄を低くして一覧を広げる)。低い横と🔄横は 'low'(今の3列のまま)
+const rhythmMultiSelectLayoutNow = () => {
+  if (typeof window === 'undefined') return 'slim';
+  if (RHYTHM_VIEW_ROTATION.active()) return 'low';
+  const w = window.innerWidth, h = window.innerHeight;
+  return w >= 640 && h >= 600 ? 'wide' : h > w ? 'slim' : 'low';
+};
+const useRhythmMultiSelectLayout = () => {
+  const [layout, setLayout] = useState(rhythmMultiSelectLayoutNow);
+  useEffect(() => {
+    const update = () => setLayout(rhythmMultiSelectLayoutNow());
+    update();
+    window.addEventListener('resize', update);
+    const off = RHYTHM_VIEW_ROTATION.subscribe(update);
+    return () => { window.removeEventListener('resize', update); off(); };
+  }, []);
+  return layout;
+};
 function RhythmMultiMemberCards({ members, hostId, selfId, resolveIconUrl, badgeOf, size = 'tall', bubbleOf = null, onOpen = null }) {
   const tall = size === 'tall';
   return (
@@ -3051,6 +3070,7 @@ function RhythmMultiMemberCards({ members, hostId, selfId, resolveIconUrl, badge
                   (字の数だけで決めていたら、長い曲名が切られず、隣の席に重なっていた・2026-12-24) */}
               {badge.sub && <small data-rhythm-multi-member-sub className={`block font-bold leading-tight text-slate-400 ${badge.subFit ? 'whitespace-nowrap' : 'truncate'} ${tall ? 'text-[9px] landscape:text-[11px]' : 'text-[8px]'}`}>{badge.subFit ? <span className="flex justify-center"><span className="origin-center scale-x-[.8] max-[359px]:scale-x-[.62] landscape:scale-x-100">{badge.sub}</span></span> : badge.sub}</small>}
             </span>
+            {badge.art && <span data-rhythm-multi-member-art aria-hidden="true"><RhythmSongArt song={badge.art} marked={false} /></span>}
           </li>
         );
       })}
@@ -4865,6 +4885,7 @@ function RhythmMultiScreen(props) {
   return (<><RhythmMultiScreenBody {...props} /><RhythmWatchScreen songs={props.songs} resolveIconUrl={props.resolveIconUrl} /></>);
 }
 function RhythmMultiScreenBody({ profile, songs, difficultiesOf, difficultyList, bestRecords, resolveIconUrl, quickRunInfo = null, onRestartQuickRun = null, onResumeQuickRun = null, onPreviewSong = null, onUserGesture = null, multiLook = 'LIGHT', onChangeMultiLook = null, multiLiveBoard = true, onChangeMultiLiveBoard = null, multiMemberBubble = true, onBack, onStartPlay, modeSelect = null, onRoomEntered = null, rankingSupport = null, masuMons = [], masuPicker = null, buddyTickets = 0, onUseBuddyTicket = null, onRefundBuddyTicket = null, onOpenMasuBeat = null, onStepAway = null, sessionAssistants = [], guideAssistantId = '', onOpenOptions = null, onCloseOptions = null }) {
+  const selectLayout = useRhythmMultiSelectLayout();
   const view = useRhythmMultiView();
   // 助手が選ぶ曲を「無料+持っている曲」にするため、持っている曲を先に読んでおく(2026-11-13。マルチで何かを止めるわけではない)
   useRhythmOwnedSongs();
@@ -6478,13 +6499,13 @@ function RhythmMultiScreenBody({ profile, songs, difficultiesOf, difficultyList,
   const pickLabel = (m) => {
     if (m.pickRound !== room.round || !m.pick) return { text: '選曲中', cls: 'bg-slate-600 text-white' };
     const song = m.pick === RHYTHM_MULTI_OMAKASE ? null : songById(m.pick);
-    return { text: '選曲済', cls: 'bg-fuchsia-400 text-slate-950', sub: song ? rhythmSongFullName(song) : 'おまかせ' };
+    return { text: '選曲済', cls: 'bg-fuchsia-400 text-slate-950', sub: song ? rhythmSongFullName(song) : 'おまかせ', art: selectLayout === 'wide' ? song : null };
   };
   return (
-    <main data-rhythm-multi data-rhythm-multi-step="select" data-rbt-songs={homeRefreshOn() ? '1' : undefined} className={shell}>
+    <main data-rhythm-multi data-rhythm-multi-step="select" data-mls={selectLayout} data-rbt-songs={homeRefreshOn() ? '1' : undefined} className={shell}>
       {header('楽曲シャッフル ・ 選曲', leaveRoom, { timer: room.deadline ? room.left : null, advance: '締め切る', buddy: true, selectTime: true, exitLabel: 'ルームを出る' })}
       <RhythmMultiMemberCards onOpen={openBuddyInfo} bubbleOf={cardBubbleOf} members={members} hostId={view.hostId} selfId={view.selfId} resolveIconUrl={resolveIconUrl} badgeOf={pickLabel} size="strip" />
-      <RhythmSongSelect roomPanel
+      <RhythmSongSelect roomPanel roomLayout={selectLayout === 'low' || !homeRefreshOn() ? '' : selectLayout}
         songs={songs}
         difficulties={difficultyList}
         bestRecords={bestRecords}
@@ -6510,7 +6531,7 @@ function RhythmMultiScreenBody({ profile, songs, difficultiesOf, difficultyList,
           <div className="mh-multi-select-footer-box"><div data-rhythm-multi-select-footer className="mh-multi-select-footer">
             {rankingWideButton('whitespace-nowrap')}
             <button data-rhythm-multi-omakase type="button" aria-pressed={myPick === RHYTHM_MULTI_OMAKASE} onClick={() => RHYTHM_MULTI.pick(RHYTHM_MULTI_OMAKASE)}
-              className={`mh-multi-select-omakase flex min-h-[44px] flex-col items-center justify-center rounded-xl border px-1 text-[11px] font-black leading-tight landscape:min-h-[34px] ${myPick === RHYTHM_MULTI_OMAKASE ? 'border-amber-300 bg-amber-600/80 text-white' : 'border-white/15 bg-slate-900/80 text-slate-300'}`}>🔀 おまかせ{myPick === RHYTHM_MULTI_OMAKASE ? '(選曲済)' : ''}<small data-rhythm-multi-omakase-note className="block text-[8px] font-bold opacity-80">{members.some((m) => m.cpu) ? (members.some((m) => m.cpu && m.as) ? '助手・マスモンの希望の曲に' : 'マスモンの希望の曲に') : 'ほかの人の曲が優先'}</small></button>
+              className={`mh-multi-select-omakase flex min-h-[44px] flex-col items-center justify-center rounded-xl border px-1 text-[11px] font-black leading-tight landscape:min-h-[34px] ${myPick === RHYTHM_MULTI_OMAKASE ? 'border-amber-300 bg-amber-600/80 text-white' : 'border-white/15 bg-slate-900/80 text-slate-300'}`}>おまかせ{myPick === RHYTHM_MULTI_OMAKASE ? '(選曲済)' : ''}<small data-rhythm-multi-omakase-note className="block text-[8px] font-bold opacity-80">{members.some((m) => m.cpu) ? (members.some((m) => m.cpu && m.as) ? '助手・マスモンの希望の曲に' : 'マスモンの希望の曲に') : 'ほかの人の曲が優先'}</small></button>
           </div>
           </div>
         )} />
