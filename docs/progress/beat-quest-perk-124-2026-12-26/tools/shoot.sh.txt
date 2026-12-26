@@ -1,0 +1,3 @@
+#!/bin/bash
+# 外の網を切った囲いの中で撮る: run.sh 出力 [大きさ] [場面]
+S=$(cd $(dirname $0);pwd); cd $S/t; env -u HTTPS_PROXY -u HTTP_PROXY -u https_proxy -u http_proxy unshare -rn sh -c 'python3 -I '$S'/lo.py && exec node shoot.js "$@"' sh "$@"
