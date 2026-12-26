@@ -180,10 +180,11 @@ const useBeatQuestLap = ({ b, st, ready, onMap }) => {
 // 話の場所の絵
 const beatQuestLapPlace = (no) => { const at = beatQuestStoryAt(no), ep = beatQuestStoryEpisode(no), road = at && BEAT_QUEST_ROADS[at.ch.chapter], x = road && ep ? road.find((r) => r.ep === ep.no) : null; return x ? { backgroundImage: `url(${x.pic})` } : undefined; };
 // ── 1回の結果の画面(ビートラッシュの結果と同じ調子)。手に入れた物は、もう全部入っている ──
-const BeatQuestLapResult = ({ st, wide = false, onStory }) => {
-  const b = st.battle, run = b.run, no = run.story, sum = run.sum, won = b.over === 'win', foe = won ? BEAT_QUEST_STORY_FOES[no] : b.foe, mon = foe ? beatQuestMonOf(foe.look || foe.sp) : null, ep = beatQuestStoryEpisode(no), [bad, setBad] = React.useState(false), busy = React.useRef(false);
+const BeatQuestLapResult = ({ st, story = null, wide = false, onStory }) => {
+  const b = st.battle, run = b.run, no = run.story, sum = run.sum, won = b.over === 'win', foe = won ? BEAT_QUEST_STORY_FOES[no] : b.foe, mon = foe ? beatQuestMonOf(foe.look || foe.sp) : null, ep = beatQuestStoryEpisode(no), [bad, setBad] = React.useState(false), [perkOpen, setPerkOpen] = React.useState(false), busy = React.useRef(false);
   const field = beatQuestFieldParty(st.party, st.starter).members, streak = beatQuestLapStreak(st.farm, no), list = sum.farmGot;
   const again = async () => { if (busy.current) return; busy.current = true; setBad(false); if (!await beatQuestLapBegin(no, b.tier).catch(() => false)) { setBad(true); busy.current = false; } };
+  if (perkOpen) return <BeatQuestPerkScreen st={st} story={story} wide={wide} backLabel="結果へ" onBack={() => setPerkOpen(false)} />;
   return (<div data-mh-screen data-beat-quest data-beat-quest-lap-result={won ? 'win' : 'lose'} className="mhqg bqq bqq-res"><BeatQuestGearStyle /><style>{BQF_CSS + BQQ_CSS + BQQ_RESULT_CSS + (wide ? BQQ_WIDE_CSS : '')}</style>
     <div className="sc" style={beatQuestLapPlace(no)}><div className="nm"><span>第{ep ? ep.no : no}話</span><b><i className="num">{sum.down}</i>体 撃破</b></div><i className={`stamp${won ? '' : ' lost'}`}>{won ? 'ボス撃破' : b.foe.kind === 'boss' ? 'ボスに敗れた' : '手下に敗れた'}</i><div className="turn">{beatQuestHeadRight(null)}</div>
       {mon ? <img className={won ? 'fell' : 'fell stay'} src={mon.imgUrl || mon.iconUrl || ''} alt="" draggable={false} /> : null}
@@ -191,6 +192,7 @@ const BeatQuestLapResult = ({ st, wide = false, onStory }) => {
     <div className="rt"><div className="mem" data-beat-quest-lap-exp>{field.map((m) => { const l = beatQuestLevelOf(m.exp), up = l.lv > beatQuestLevelOf(m.exp - sum.exp).lv; return <div key={beatQuestMemberKey(m)}><BeatQuestFace m={m} size={36} /><span><b>Lv.{l.lv}{up ? <em>UP</em> : null}</b><u><i style={{ width: `${Math.round(l.into / l.need * 100)}%` }} /></u><small>経験値 <b>+{sum.exp}</b></small></span></div>; })}{sum.exp && sum.fade < 1 ? <p>隊の Lv が、この話より高いので 経験値 −{Math.round((1 - sum.fade) * 100)}%</p> : null}</div>
       <div className="bd">{list.length || sum.down ? <BeatQuestLapGot run={sum} shared={sum.shared} trip={Number(run.trip) || 0} /> : <p className="bqq-h">手下に勝つと、武器や素材が手に入ります</p>}
         <p className="bqq-h">{won ? `${streak}連勝・次は もらえる物 ${bqqPct(beatQuestLapMul(streak + 1) - 1)}` : sum.down ? 'ここまでにもらった物は、そのまま残ります・連勝は0から' : '連勝は0から'}</p>
+        <BeatQuestPerkCall st={st} onOpen={() => setPerkOpen(true)} />
         {run.farmBad ? <p className="bqq-h" role="alert">周回の記録を読み込めず、経験値だけ入りました</p> : null}{bad ? <p className="bqq-h" role="alert">始められませんでした。もう一度お試しください。</p> : null}
         <div className="bqq-two"><PlateButton thin data-beat-quest-lap-back onClick={() => { void beatQuestTurnClose(); onStory(no); }}>← 話へ戻る</PlateButton><PlateButton data-beat-quest-lap-again onClick={() => void again()}>もう一回 ▶</PlateButton></div></div></div></div>);
 };
