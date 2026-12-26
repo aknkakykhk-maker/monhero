@@ -933,6 +933,10 @@
       "role": "遠征の画面(力だめしの案内・出発・受け取り・絆を分ける・演出・旅の記録・力だめしの帯)。印 EXPEDITION_RELEASE が切の間は開かない"
     },
     {
+      "file": "45-expedition-team.jsx",
+      "role": "遠征だけの編成(勇者モン・距離・難易度・供モン)の計算と、組み直す画面。保存 mh_expedition_team_v1。まだ変えていない間は AUTO設定の編成で動く"
+    },
+    {
       "file": "50-error-boundary.jsx",
       "role": "画面のエラー境界 MhErrorBoundary と、デバッグ用にわざと例外を投げる部品"
     },
@@ -955,6 +959,10 @@
     {
       "file": "52-mission-daily-line.jsx",
       "role": "ミッション: 助手の1日1行の案内(中継役 mission-daily-line・決まった台詞・mh_mission_daily_line_v1)"
+    },
+    {
+      "file": "52-mission-go.jsx",
+      "role": "ミッション: その遊びの画面へ飛ぶ行き先の表(MISSION_GO_WAYS)と「行く ▶」のボタン。開き方は 60-app.jsx の goFromMission"
     },
     {
       "file": "52-screen-missions.jsx",

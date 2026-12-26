@@ -158,10 +158,11 @@ const beatQuestExAfterTech = (st, i, dmg) => {
 const beatQuestExFoe = (st) => { if (!beatQuestArmOn(st.foe.xd, 'confuse')) return 1; st.foe.xm = st.foe.xm ? 0 : 1; if (st.foe.xm) beatQuestExNote(st, { k: 'miss' }); return st.foe.xm ? 0 : 1; };
 const beatQuestExTake = (st, j) => (1 - beatQuestArmOn(st.foe.xd, 'atkDown')) * (1 - beatQuestArmOn(st.members[j].xb, 'take'));
 const beatQuestExDodge = (st, j, e) => { const m = st.members[j]; if (!(e > 0) || !(m.dodge > 0)) return false; m.dodge -= 1; beatQuestExNote(st, { k: 'dodge', i: j }); return true; };
-// ダメージを受ける: 守りが先に減り、受けた分の何割かがライフに戻る
+// ダメージを受ける: 守りが先に減り、受けた分の何割かがライフに戻る。返すのは、守りで止めた分を引いたダメージ
 const beatQuestExSuffer = (st, k, v, floor = 0) => {
   const x = st.members[k], s = Math.min(Math.max(0, v), Number(x.sh) || 0); if (s) x.sh -= s;
   const was = x.hp; x.hp = Math.max(floor, x.hp - (v - s)); const back = beatQuestArmOn(x.xb, 'back'); if (back && x.hp > 0) x.hp = Math.min(x.hpMax, x.hp + Math.round((was - x.hp) * Math.min(1, back)));
+  return Math.max(0, v - s);
 };
 // 敵の番の後: カウンター・次の1回だけの物を使い切る
 const beatQuestExFoeDone = (st) => {

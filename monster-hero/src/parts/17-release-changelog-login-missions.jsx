@@ -1808,36 +1808,38 @@ const MISSION_DAILY_ASSIST_ITEMS = Object.freeze(['peer_tea','peer_onigiri','pee
 const MISSION_WEEKLY_ASSIST_ITEMS = Object.freeze(['peer_cake','peer_puzzle','peer_earphone','peer_cheki','peer_sleeve']);
 // 月替わりの家具(マンスリーコンプリート)。2026-11 がふかふかソファ。並びは助手ライフの家具(ASSISTANT_LIFE_FURNITURE)と同じ
 const MISSION_MONTHLY_FURNITURE = Object.freeze(['furn_sofa','furn_bear','furn_plant','furn_record','furn_nyacushion','furn_starpic','furn_trophy','furn_bookshelf','furn_heartmirror','furn_lantern','furn_mirrorball','furn_windbell']);
+// go … 「行く ▶」で開く遊び(52-mission-go.jsx の MISSION_GO_WAYS の名前)。いくつかの遊びで進む項目は並びで書く。
+//   項目を足すときは go も書く(書かないのは、ログインとコンプリートだけ。見張り: tools/boot/mission-go-check.js)
 const DAILY_ROTATION_MISSIONS = Object.freeze({
-  1:{id:'daily_rotation',name:'本日のミッション',tag:MISSION_TAG_BEAT,condition:'モンヒロビートを1曲クリアする(またはバトルを1回クリア)',key:'beatClears',alt:{key:'battleClears',target:1},target:1,rewards:[{type:'beatPoint',amount:150}]},
-  2:{id:'daily_rotation',name:'本日のミッション',tag:MISSION_TAG_CARD,condition:'MFバトルカードで1回勝つ(またはバトルを1回クリア)',key:'cardWins',alt:{key:'battleClears',target:1},target:1,rewards:[{type:'cardPackTicket',amount:1}]},
-  3:{id:'daily_rotation',name:'本日のミッション',tag:MISSION_TAG_BATTLE,condition:'クイックモードを1回クリアする',key:'quickClears',target:1,rewards:[{type:'diamond',amount:3000}]},
-  4:{id:'daily_rotation',name:'本日のミッション',tag:MISSION_TAG_BATTLE,condition:`プロモードを1回クリアする${MISSION_BATTLE_BOTH}`,key:'proClears',target:1,rewards:[missionItemReward('hero_proof_shard',2)]},
-  5:{id:'daily_rotation',name:'本日のミッション',tag:MISSION_TAG_BATTLE,condition:`種族チャレンジを1回クリアする${MISSION_BATTLE_BOTH}`,key:'speciesClears',target:1,rewards:[{type:'rainbowPsyche',amount:15}]},
-  6:{id:'daily_rotation',name:'本日のミッション',condition:'アイテムを1個使う',key:'itemUses',target:1,rewards:[{type:'dyeMock',amount:2}]},
-  0:{id:'daily_rotation',name:'本日のミッション',tag:MISSION_TAG_FRIEND,condition:'フレンドの家へ行く(または助手と1回ふれあう)',key:'friendVisits',alt:{key:'assistantTouches',target:1},target:1,rewards:[missionItemReward('session_ticket',1)]},
+  1:{id:'daily_rotation',name:'本日のミッション',tag:MISSION_TAG_BEAT,condition:'モンヒロビートを1曲クリアする(またはバトルを1回クリア)',go:['beat','battle'],key:'beatClears',alt:{key:'battleClears',target:1},target:1,rewards:[{type:'beatPoint',amount:150}]},
+  2:{id:'daily_rotation',name:'本日のミッション',tag:MISSION_TAG_CARD,condition:'MFバトルカードで1回勝つ(またはバトルを1回クリア)',go:['card','battle'],key:'cardWins',alt:{key:'battleClears',target:1},target:1,rewards:[{type:'cardPackTicket',amount:1}]},
+  3:{id:'daily_rotation',name:'本日のミッション',tag:MISSION_TAG_BATTLE,condition:'クイックモードを1回クリアする',go:'quick',key:'quickClears',target:1,rewards:[{type:'diamond',amount:3000}]},
+  4:{id:'daily_rotation',name:'本日のミッション',tag:MISSION_TAG_BATTLE,condition:`プロモードを1回クリアする${MISSION_BATTLE_BOTH}`,go:['pro','tacticsPro'],key:'proClears',target:1,rewards:[missionItemReward('hero_proof_shard',2)]},
+  5:{id:'daily_rotation',name:'本日のミッション',tag:MISSION_TAG_BATTLE,condition:`種族チャレンジを1回クリアする${MISSION_BATTLE_BOTH}`,go:['species','tacticsSpecies'],key:'speciesClears',target:1,rewards:[{type:'rainbowPsyche',amount:15}]},
+  6:{id:'daily_rotation',name:'本日のミッション',condition:'アイテムを1個使う',go:'items',key:'itemUses',target:1,rewards:[{type:'dyeMock',amount:2}]},
+  0:{id:'daily_rotation',name:'本日のミッション',tag:MISSION_TAG_FRIEND,condition:'フレンドの家へ行く(または助手と1回ふれあう)',go:['friendHouse','life'],key:'friendVisits',alt:{key:'assistantTouches',target:1},target:1,rewards:[missionItemReward('session_ticket',1)]},
 });
 // 週替わり(7つ)。マーケット3回・アイテム5個は、切り替えの次の週から週替わりの中へ移した(idはそのまま)。
 // ★並びは切り替えの週(2026-11-02 の週)が今までと同じ「種族チャレンジ3回」になるようにしてある
 const WEEKLY_ROTATION_MISSIONS = Object.freeze([
-  {id:'weekly_rotation',name:'今週のミッション',tag:MISSION_TAG_BATTLE,condition:`プロモードを3回クリアする${MISSION_BATTLE_BOTH}`,key:'proClears',target:3,rewards:[missionItemReward('hero_proof_shard',3)]},
-  {id:'weekly_rotation',name:'今週のミッション',tag:MISSION_TAG_BATTLE,condition:'極限チャレンジを1回クリアする（未解放ならクイックモードを10回クリア）',key:'extremeOrQuick',target:1,rewards:[{type:'rainbowPsyche',amount:30}]},
-  {id:'weekly_market',name:'今週のミッション',condition:'マーケットで3回買う',key:'marketTrades',target:3,rewards:[{type:'dyeMock',amount:2}]},
-  {id:'weekly_rotation',name:'今週のミッション',tag:MISSION_TAG_BATTLE,condition:`種族チャレンジを3回クリアする${MISSION_BATTLE_BOTH}`,key:'speciesClears',target:3,rewards:[{type:'trainingTicketLarge',amount:2}]},
-  {id:'weekly_rotation',name:'今週のミッション',tag:MISSION_TAG_FRIEND,condition:'フレンドの家へ3回行く',key:'friendVisits',target:3,rewards:[missionItemReward('peer_token',1)]},
-  {id:'weekly_rotation',name:'今週のミッション',condition:'アイテムを10個使う',key:'itemUses',target:10,rewards:[{type:'bondPointReset',amount:1}]},
-  {id:'weekly_daily_claims',name:'今週のミッション',condition:'アイテムを5個使う',key:'itemUses',target:5,rewards:[{type:'uniqueSkillResetTicket',amount:1}]},
+  {id:'weekly_rotation',name:'今週のミッション',tag:MISSION_TAG_BATTLE,condition:`プロモードを3回クリアする${MISSION_BATTLE_BOTH}`,go:['pro','tacticsPro'],key:'proClears',target:3,rewards:[missionItemReward('hero_proof_shard',3)]},
+  {id:'weekly_rotation',name:'今週のミッション',tag:MISSION_TAG_BATTLE,condition:'極限チャレンジを1回クリアする（未解放ならクイックモードを10回クリア）',go:'extreme',key:'extremeOrQuick',target:1,rewards:[{type:'rainbowPsyche',amount:30}]},
+  {id:'weekly_market',name:'今週のミッション',condition:'マーケットで3回買う',go:'market',key:'marketTrades',target:3,rewards:[{type:'dyeMock',amount:2}]},
+  {id:'weekly_rotation',name:'今週のミッション',tag:MISSION_TAG_BATTLE,condition:`種族チャレンジを3回クリアする${MISSION_BATTLE_BOTH}`,go:['species','tacticsSpecies'],key:'speciesClears',target:3,rewards:[{type:'trainingTicketLarge',amount:2}]},
+  {id:'weekly_rotation',name:'今週のミッション',tag:MISSION_TAG_FRIEND,condition:'フレンドの家へ3回行く',go:'friendHouse',key:'friendVisits',target:3,rewards:[missionItemReward('peer_token',1)]},
+  {id:'weekly_rotation',name:'今週のミッション',condition:'アイテムを10個使う',go:'items',key:'itemUses',target:10,rewards:[{type:'bondPointReset',amount:1}]},
+  {id:'weekly_daily_claims',name:'今週のミッション',condition:'アイテムを5個使う',go:'items',key:'itemUses',target:5,rewards:[{type:'uniqueSkillResetTicket',amount:1}]},
 ]);
 const MISSION_WEEKLY_ROTATION_COUNT = WEEKLY_ROTATION_MISSIONS.length;
 // 切り替えの週・月だけ残す、前の項目(PLAN.md ④)
 const MISSION_SWITCH_KEPT = Object.freeze({
   weekly: Object.freeze([
-    {id:'weekly_market',name:'マーケット常連',condition:'マーケットで3回買う',key:'marketTrades',target:3,rewards:[{type:'dyeMock',amount:2}]},
-    {id:'weekly_daily_claims',name:'アイテム活用',condition:'アイテムを5個使う',key:'itemUses',target:5,rewards:[{type:'uniqueSkillResetTicket',amount:1}]},
+    {id:'weekly_market',name:'マーケット常連',condition:'マーケットで3回買う',go:'market',key:'marketTrades',target:3,rewards:[{type:'dyeMock',amount:2}]},
+    {id:'weekly_daily_claims',name:'アイテム活用',condition:'アイテムを5個使う',go:'items',key:'itemUses',target:5,rewards:[{type:'uniqueSkillResetTicket',amount:1}]},
   ]),
   monthly: Object.freeze([
-    {id:'monthly_market',name:'マーケット月間',condition:'マーケットで10回買い物する',key:'marketTrades',target:10,rewards:[{type:'dyeMock',amount:5}]},
-    {id:'monthly_mode_runs',name:'モードプレイヤー',condition:'どのモードでも合わせて30回遊ぶ',key:'modeRuns',target:30,rewards:[{type:'bondPointReset',amount:2}]},
+    {id:'monthly_market',name:'マーケット月間',condition:'マーケットで10回買い物する',go:'market',key:'marketTrades',target:10,rewards:[{type:'dyeMock',amount:5}]},
+    {id:'monthly_mode_runs',name:'モードプレイヤー',condition:'どのモードでも合わせて30回遊ぶ',go:'battle',key:'modeRuns',target:30,rewards:[{type:'bondPointReset',amount:2}]},
   ]),
 });
 // 切り替える前のコンプリートの目安(切り替えた日・週・月は、今までと新しいののうち少ないほうで達成)
@@ -1866,39 +1868,39 @@ const missionWithComplete = (type, normal, complete, now) => {
 };
 const missionDailyDefinitions = (now=Date.now()) => missionWithComplete('daily', [
   {id:'daily_login',name:'今日もMonster Hero！',condition:'今日ログインする',key:'login',target:1,rewards:[{type:'diamond',amount:2000}]},
-  {id:'daily_battles',name:'好きな遊びを3回',tag:MISSION_TAG_ANY,condition:'バトル・モンヒロビート1曲・カード1戦のどれでも',key:'anyPlays',target:3,rewards:[{type:'beatPoint',amount:50}]},
+  {id:'daily_battles',name:'好きな遊びを3回',tag:MISSION_TAG_ANY,condition:'バトル・モンヒロビート1曲・カード1戦のどれでも',go:['battle','beat','card'],key:'anyPlays',target:3,rewards:[{type:'beatPoint',amount:50}]},
   // 旧 daily_wins のIDは受取履歴互換のため維持。条件はチャレンジモードのクリア(タクティクスも含む)
-  {id:'daily_wins',name:'デイリーチャレンジ',tag:MISSION_TAG_BATTLE,condition:`チャレンジモードを1回クリアする${MISSION_BATTLE_BOTH}`,key:'challengeClears',target:1,rewards:[{type:'rainbowPsyche',amount:10}]},
-  {id:'daily_enhance',name:'モンスター育成',condition:'モンスターを1回強化する',key:'enhances',target:1,rewards:[{type:'diamond',amount:3000}]},
-  {id:'daily_assistant',name:'助手とふれあう',tag:MISSION_TAG_ASSIST,condition:'助手と1回ふれあう(助手ライフで誘う・会う・渡す/おしゃべり/フレンドの家 のどれか)',key:'assistantTouches',target:1,rewards:[missionItemReward(MISSION_DAILY_ASSIST_ITEMS[missionPeriodWeekday(now)],1)]},
+  {id:'daily_wins',name:'デイリーチャレンジ',tag:MISSION_TAG_BATTLE,condition:`チャレンジモードを1回クリアする${MISSION_BATTLE_BOTH}`,go:['challenge','tactics'],key:'challengeClears',target:1,rewards:[{type:'rainbowPsyche',amount:10}]},
+  {id:'daily_enhance',name:'モンスター育成',condition:'モンスターを1回強化する',go:'masu',key:'enhances',target:1,rewards:[{type:'diamond',amount:3000}]},
+  {id:'daily_assistant',name:'助手とふれあう',tag:MISSION_TAG_ASSIST,condition:'助手と1回ふれあう(助手ライフで誘う・会う・渡す/おしゃべり/フレンドの家 のどれか)',go:'life',key:'assistantTouches',target:1,rewards:[missionItemReward(MISSION_DAILY_ASSIST_ITEMS[missionPeriodWeekday(now)],1)]},
   {...DAILY_ROTATION_MISSIONS[missionPeriodWeekday(now)]},
 ], {id:'daily_complete',name:'デイリーコンプリート',key:'complete',target:5,rewards:[{type:'diamond',amount:5000},{type:'beatPoint',amount:100},{type:'skipTicketHa',amount:1},missionItemReward('session_ticket',1)],complete:true}, now);
 const missionWeeklyDefinitions = (now=Date.now()) => missionWithComplete('weekly', [
   {id:'weekly_logins',name:'継続は力なり',condition:'5日ログインする(同じ日は1回)',key:'loginDays',target:5,rewards:[{type:'diamond',amount:10000}]},
-  {id:'weekly_battles',name:'好きな遊び週間',tag:MISSION_TAG_ANY,condition:'好きな遊びを20回(バトル・モンヒロビート1曲・カード1戦のどれでも)',key:'anyPlays',target:20,rewards:[{type:'diamond',amount:10000},{type:'beatPoint',amount:500}]},
-  {id:'weekly_enhance',name:'育成週間',condition:'モンスターを10回強化する',key:'enhances',target:10,rewards:[{type:'trainingTicketLarge',amount:3}]},
+  {id:'weekly_battles',name:'好きな遊び週間',tag:MISSION_TAG_ANY,condition:'好きな遊びを20回(バトル・モンヒロビート1曲・カード1戦のどれでも)',go:['battle','beat','card'],key:'anyPlays',target:20,rewards:[{type:'diamond',amount:10000},{type:'beatPoint',amount:500}]},
+  {id:'weekly_enhance',name:'育成週間',condition:'モンスターを10回強化する',go:'masu',key:'enhances',target:10,rewards:[{type:'trainingTicketLarge',amount:3}]},
   // 旧 weekly_wins のIDをクイック枠へ再利用し、同期間の二重受取を防ぐ。
-  {id:'weekly_wins',name:'クイック育成',tag:MISSION_TAG_BATTLE,condition:'クイックモードを5回クリアする',key:'quickClears',target:5,rewards:[{type:'rainbowPsyche',amount:50}]},
+  {id:'weekly_wins',name:'クイック育成',tag:MISSION_TAG_BATTLE,condition:'クイックモードを5回クリアする',go:'quick',key:'quickClears',target:5,rewards:[{type:'rainbowPsyche',amount:50}]},
   // 旧IDは受取履歴互換のため維持。条件はチャレンジモードのクリア(タクティクスも含む)
-  {id:'weekly_donations',name:'チャレンジャー',tag:MISSION_TAG_BATTLE,condition:`チャレンジモードを3回クリアする${MISSION_BATTLE_BOTH}`,key:'challengeClears',target:3,rewards:[missionItemReward('hero_proof_shard',3)]},
-  {id:'weekly_beat',name:'モンヒロビート週間',tag:MISSION_TAG_BEAT,condition:'モンヒロビートを10曲遊ぶ(またはバトルを10回)',key:'beatPlays',alt:{key:'battles',target:10},target:10,rewards:[{type:'beatPoint',amount:500}]},
-  {id:'weekly_card',name:'カード週間',tag:MISSION_TAG_CARD,condition:'MFバトルカードで5回勝つ(またはバトルで10回勝つ)',key:'cardWins',alt:{key:'wins',target:10},target:5,rewards:[{type:'cardPackTicket',amount:2}]},
-  {id:'weekly_assistant',name:'ふれあい週間',tag:MISSION_TAG_ASSIST,condition:'助手と5日ふれあう(同じ日は1回)',key:'assistantDays',target:5,rewards:[missionItemReward(MISSION_WEEKLY_ASSIST_ITEMS[missionWeekRotationIndex(now, MISSION_WEEKLY_ASSIST_ITEMS.length)],1)]},
+  {id:'weekly_donations',name:'チャレンジャー',tag:MISSION_TAG_BATTLE,condition:`チャレンジモードを3回クリアする${MISSION_BATTLE_BOTH}`,go:['challenge','tactics'],key:'challengeClears',target:3,rewards:[missionItemReward('hero_proof_shard',3)]},
+  {id:'weekly_beat',name:'モンヒロビート週間',tag:MISSION_TAG_BEAT,condition:'モンヒロビートを10曲遊ぶ(またはバトルを10回)',go:['beat','battle'],key:'beatPlays',alt:{key:'battles',target:10},target:10,rewards:[{type:'beatPoint',amount:500}]},
+  {id:'weekly_card',name:'カード週間',tag:MISSION_TAG_CARD,condition:'MFバトルカードで5回勝つ(またはバトルで10回勝つ)',go:['card','battle'],key:'cardWins',alt:{key:'wins',target:10},target:5,rewards:[{type:'cardPackTicket',amount:2}]},
+  {id:'weekly_assistant',name:'ふれあい週間',tag:MISSION_TAG_ASSIST,condition:'助手と5日ふれあう(同じ日は1回)',go:'life',key:'assistantDays',target:5,rewards:[missionItemReward(MISSION_WEEKLY_ASSIST_ITEMS[missionWeekRotationIndex(now, MISSION_WEEKLY_ASSIST_ITEMS.length)],1)]},
   {...WEEKLY_ROTATION_MISSIONS[missionWeekRotationIndex(now)]},
 ], {id:'weekly_complete',name:'ウィークリーコンプリート',key:'complete',target:7,rewards:[{type:'diamond',amount:30000},{type:'beatPoint',amount:1000},{type:'rainbowPsyche',amount:50},missionItemReward('hero_proof_shard',5),{type:'skipTicketKyu',amount:1},missionItemReward('session_ticket',3)],complete:true}, now);
 const missionMonthlyDefinitions = (now=Date.now()) => missionWithComplete('monthly', [
   {id:'monthly_logins',name:'月間ログイン',condition:'20日ログインする(同じ日は1回)',key:'loginDays',target:20,rewards:[{type:'diamond',amount:50000}]},
-  {id:'monthly_battles',name:'月間プレイ',tag:MISSION_TAG_ANY,condition:'好きな遊びを100回(バトル・モンヒロビート1曲・カード1戦のどれでも)',key:'anyPlays',target:100,rewards:[{type:'rainbowPsyche',amount:100}]},
-  {id:'monthly_wins',name:'月間勝利',tag:MISSION_TAG_ANY,condition:'好きな遊びで200回勝つ(バトル・カードの勝ち・モンヒロビートのクリア)',key:'anyWins',target:200,rewards:[{type:'trainingTicketLarge',amount:10}]},
-  {id:'monthly_daily_completes',name:'デイリーマスター',condition:'デイリーコンプリートを20回達成する',key:'dailyCompletes',target:20,rewards:[{type:'diamond',amount:50000}]},
-  {id:'monthly_weekly_completes',name:'ウィークリーマスター',condition:'ウィークリーコンプリートを3回達成する',key:'weeklyCompletes',target:3,rewards:[{type:'rainbowPsyche',amount:200}]},
-  {id:'monthly_quick_runs',name:'クイック月間',tag:MISSION_TAG_BATTLE,condition:'クイックモードを20回遊ぶ',key:'quickRuns',target:20,rewards:[{type:'skipTicketKyu',amount:2}]},
-  {id:'monthly_challenge_runs',name:'チャレンジ月間',tag:MISSION_TAG_BATTLE,condition:`チャレンジモードを10回プレイする${MISSION_BATTLE_BOTH}`,key:'challengeRuns',target:10,rewards:[{type:'rainbowPsyche',amount:100}]},
-  {id:'monthly_pro_clears',name:'プロ月間',tag:MISSION_TAG_BATTLE,condition:`プロモードを10回クリアする${MISSION_BATTLE_BOTH}`,key:'proClears',target:10,rewards:[missionItemReward('hero_proof_shard',10)]},
-  {id:'monthly_enhances',name:'育成月間',condition:'モンスターを30回強化する',key:'enhances',target:30,rewards:[{type:'uniqueSkillResetTicket',amount:2}]},
-  {id:'monthly_beat',name:'モンヒロビート月間',tag:MISSION_TAG_BEAT,condition:'モンヒロビートを50曲遊ぶ(またはバトルを50回)',key:'beatPlays',alt:{key:'battles',target:50},target:50,rewards:[{type:'beatPoint',amount:2000}]},
-  {id:'monthly_card',name:'カード月間',tag:MISSION_TAG_CARD,condition:'MFバトルカードで20回勝つ(またはバトルで50回勝つ)',key:'cardWins',alt:{key:'wins',target:50},target:20,rewards:[{type:'cardPackTicket',amount:5}]},
-  {id:'monthly_assistant',name:'ふれあい月間',tag:MISSION_TAG_ASSIST,condition:'助手と20日ふれあう(同じ日は1回)',key:'assistantDays',target:20,rewards:[missionItemReward('buddy_trait_seed',1)]},
+  {id:'monthly_battles',name:'月間プレイ',tag:MISSION_TAG_ANY,condition:'好きな遊びを100回(バトル・モンヒロビート1曲・カード1戦のどれでも)',go:['battle','beat','card'],key:'anyPlays',target:100,rewards:[{type:'rainbowPsyche',amount:100}]},
+  {id:'monthly_wins',name:'月間勝利',tag:MISSION_TAG_ANY,condition:'好きな遊びで200回勝つ(バトル・カードの勝ち・モンヒロビートのクリア)',go:['battle','beat','card'],key:'anyWins',target:200,rewards:[{type:'trainingTicketLarge',amount:10}]},
+  {id:'monthly_daily_completes',name:'デイリーマスター',condition:'デイリーコンプリートを20回達成する',go:'dailyTab',key:'dailyCompletes',target:20,rewards:[{type:'diamond',amount:50000}]},
+  {id:'monthly_weekly_completes',name:'ウィークリーマスター',condition:'ウィークリーコンプリートを3回達成する',go:'weeklyTab',key:'weeklyCompletes',target:3,rewards:[{type:'rainbowPsyche',amount:200}]},
+  {id:'monthly_quick_runs',name:'クイック月間',tag:MISSION_TAG_BATTLE,condition:'クイックモードを20回遊ぶ',go:'quick',key:'quickRuns',target:20,rewards:[{type:'skipTicketKyu',amount:2}]},
+  {id:'monthly_challenge_runs',name:'チャレンジ月間',tag:MISSION_TAG_BATTLE,condition:`チャレンジモードを10回プレイする${MISSION_BATTLE_BOTH}`,go:['challenge','tactics'],key:'challengeRuns',target:10,rewards:[{type:'rainbowPsyche',amount:100}]},
+  {id:'monthly_pro_clears',name:'プロ月間',tag:MISSION_TAG_BATTLE,condition:`プロモードを10回クリアする${MISSION_BATTLE_BOTH}`,go:['pro','tacticsPro'],key:'proClears',target:10,rewards:[missionItemReward('hero_proof_shard',10)]},
+  {id:'monthly_enhances',name:'育成月間',condition:'モンスターを30回強化する',go:'masu',key:'enhances',target:30,rewards:[{type:'uniqueSkillResetTicket',amount:2}]},
+  {id:'monthly_beat',name:'モンヒロビート月間',tag:MISSION_TAG_BEAT,condition:'モンヒロビートを50曲遊ぶ(またはバトルを50回)',go:['beat','battle'],key:'beatPlays',alt:{key:'battles',target:50},target:50,rewards:[{type:'beatPoint',amount:2000}]},
+  {id:'monthly_card',name:'カード月間',tag:MISSION_TAG_CARD,condition:'MFバトルカードで20回勝つ(またはバトルで50回勝つ)',go:['card','battle'],key:'cardWins',alt:{key:'wins',target:50},target:20,rewards:[{type:'cardPackTicket',amount:5}]},
+  {id:'monthly_assistant',name:'ふれあい月間',tag:MISSION_TAG_ASSIST,condition:'助手と20日ふれあう(同じ日は1回)',go:'life',key:'assistantDays',target:20,rewards:[missionItemReward('buddy_trait_seed',1)]},
 ], {id:'monthly_complete',name:'マンスリーコンプリート',key:'complete',target:9,rewards:[{type:'diamond',amount:100000},{type:'beatPoint',amount:3000},{type:'rainbowPsyche',amount:300},{type:'rainbowTranscendFruit',amount:1},missionItemReward('skip_ticket_kiwami',1),missionItemReward('session_ticket',10),missionItemReward(MISSION_MONTHLY_FURNITURE[missionMonthRotationIndex(now, MISSION_MONTHLY_FURNITURE.length)],1)],complete:true}, now);
 // 日次・週次はJST期間に応じてローテーションするため、参照時に現在の定義を返す。
 const MISSION_DEFS = {
