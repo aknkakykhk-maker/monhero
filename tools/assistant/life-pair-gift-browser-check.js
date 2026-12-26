@@ -128,6 +128,7 @@ const cut = (page, sel) => page.evaluate((s) => {
     await page.reload({ waitUntil: 'domcontentloaded' }); await toHome(page); await finishTalk(page);
     check('⑨ 開き直しても、品物も友情も前のまま', await page.evaluate(() => JSON.parse(localStorage.getItem('mh_owned_items')).peer_gift) === 2);
     await toMap(page); await openGive();
+    for (let was = '', i = 0; i < 20; i += 1) { const now = await disk(); if (now === was) break; was = now; await page.waitForTimeout(700); } // 画面を開いた時の保存が済むのを待つ(混んだ台では、比べ始めた後に書かれる)
     const s2 = await state(page), ex = await expected(page, 'gift');
     // ⑩ 同じ端末の別の窓が、持ち物を先に書いた
     const other = await page.context().newPage(); await other.goto(`http://localhost:${PORT}/monster-hero/manifest.json`);
@@ -135,7 +136,8 @@ const cut = (page, sel) => page.evaluate((s) => {
     const d2 = await disk();
     await twice(page, go); await page.waitForTimeout(900);
     const s3 = await state(page);
-    check('⑩ もう1つの窓が先に書いていたら、端末の中身は変わらず、友情も上がらない', await disk() === d2 && s3.peer === s2.peer && ex.peer > 0 && !await page.locator('[data-growth-fx-sheet]').count());
+    const d3 = await disk(), was = new Map(JSON.parse(d2));
+    check('⑩ もう1つの窓が先に書いていたら、端末の中身は変わらず、友情も上がらない', d3 === d2 && s3.peer === s2.peer && ex.peer > 0 && !await page.locator('[data-growth-fx-sheet]').count(), `${s2.peer} → ${s3.peer} ${JSON.parse(d3).filter(([k, v]) => was.get(k) !== v).map(([k]) => k).join(' ')}`);
     await other.close();
     await page.reload({ waitUntil: 'domcontentloaded' }); await toHome(page); await finishTalk(page); await toMap(page); await openGive();
     await twice(page, go); await page.locator('[data-growth-fx-sheet]').waitFor({ timeout: 8000 }).catch(() => {});
