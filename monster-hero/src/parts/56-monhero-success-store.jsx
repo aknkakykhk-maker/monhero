@@ -396,6 +396,11 @@ const msxRunIsStale = async (run, stored) => {
   if (Number.isFinite(rv) && Number.isFinite(sv) && sv > 0 && rv <= sv) return true;
   return false;
 };
+// 端末に書けなかったとき、全体の知らせ(「古い記録を整理して空きを作る」・60-app.jsx)をすぐ出してもらう合図。見回りは30秒ごとなので、待たせない。書けたあとに送ると、残りが無ければ知らせを消す
+const msxStorageAsk = () => { try { window.dispatchEvent(new CustomEvent('mh-storage-check')); } catch (_) {} };
+// まとめて書く取引(saveStoredValuesOrRollback)へ渡す書く口。書けなかったら例外にして、必ず元へ戻させる。
+//   端末がいっぱいのとき storeGet はメモリの控えを返すので、読み戻して比べるだけだと、書けていないのに「書けた」になる(2026-12-26)
+const msxSetOrThrow = async (key, val) => { if ((await storeSet(key, val)) === false) throw new Error(`保存できない: ${key}`); return true; };
 const msxSaveRunNow = async (run, noPay) => {
   const stored = await storeGet(MSX_KEYS.run, null);
   if (await msxRunIsStale(run, stored)) return 'stale'; // 書かない(r1115-200 3b: 画面は読み直す。文字なので true とは別に扱う)
@@ -411,27 +416,41 @@ const msxSaveRunNow = async (run, noPay) => {
   return saveStoredValuesOrRollback([
     { key: RHYTHM_EVENT_POINTS_KEY, before, next: Math.min(Number.MAX_SAFE_INTEGER, before + add) },
     { key: MSX_KEYS.run, before: stored, next: run },
-  ], storeGet, storeSet);
+  ], storeGet, msxSetOrThrow);
 };
 // 保存は順に1つずつ(前の保存が終わってから次を書く。差の計算が重ならないように)
 // noPay … デバッグの入口からの育成(2026-11-14 窓口: 社長の本当の財布がテストで増えないように)。渡した量の印だけ進め、財布には足さない
 const msxSaveRun = (run, noPay) => { msxSaveChain = msxSaveChain.then(() => msxSaveRunNow(run, noPay)).catch(() => false); return msxSaveChain; };
+// 書けなかった結果を、同じ中身のまま保存し直す(2026-12-26)。読み直した保存が同じ中身なら(メモリの控え・「空きを作る」で先に書けた分)、
+//   版番号の「古い画面」と読み違えずに、端末へもう一度書いて成否を返す。違えばふだんの保存と同じ(ビートPも差だけ足す)
+const msxSaveRunAgain = (run, noPay) => {
+  msxSaveChain = msxSaveChain.then(async () => {
+    const stored = await storeGet(MSX_KEYS.run, null);
+    if (stored && JSON.stringify(stored) === JSON.stringify(run)) return storeSet(MSX_KEYS.run, run);
+    return msxSaveRunNow(run, noPay);
+  }).catch(() => false);
+  return msxSaveChain;
+};
 // 途中の育成を消す(やめる・引退)も同じ順に並べる(先に頼んだ保存が、消したあとに書き戻さないように)
 //   消す前に、その育成の id を「終わった育成」へ足す(r1115-171 b)。
 //   r1115-200: ①id を渡したら、保存されている育成がその id のときだけ消す(古い画面から新しい育成を消さない。違えば 'other')
 //   ②「終わった育成」の記録が書けなければ消さずに false(消したのに記録が無いと、古い画面の保存で育成が戻る)。画面は再試行する
 //   true … 消した/もう無い・'other' … 別の育成なので消さない・false … 書けなかった
+let msxClearPend = null; // 消しそこねた育成の id。端末がいっぱいのときの読み込みはメモリの控え(消えた後の姿)を返すので、これがある間は「もう無い」「記録ずみ」を信じずに書き直す(2026-12-26)
 const msxClearRun = (id) => {
   msxSaveChain = msxSaveChain.then(async () => {
     const cur = await storeGet(MSX_KEYS.run, null);
-    if (!cur) return true;
+    if (!cur) { if (!msxClearPend || (typeof id === 'string' && id !== msxClearPend)) return true; const done = (await storeSet(MSX_KEYS.run, null)) !== false; if (done) msxClearPend = null; return done; }
     if (typeof id === 'string' && cur.id !== id) return 'other';
     if (typeof cur.id === 'string') {
       const raw = await storeGet(MSX_RUN_GONE_KEY, null); // 読めない(例外)ときは記録を作り直さない(ほかの id を落とさない)→ 下の catch で false
       const g = Array.isArray(raw) ? raw.filter((x) => typeof x === 'string').slice(-50) : [];
-      if (!g.includes(cur.id) && (await storeSet(MSX_RUN_GONE_KEY, [...g, cur.id].slice(-50))) === false) return false;
+      const has = g.includes(cur.id);
+      if ((!has || msxClearPend === cur.id) && (await storeSet(MSX_RUN_GONE_KEY, has ? g : [...g, cur.id].slice(-50))) === false) { msxClearPend = cur.id; return false; }
     }
-    return storeSet(MSX_KEYS.run, null);
+    const done = (await storeSet(MSX_KEYS.run, null)) !== false;
+    msxClearPend = done ? null : (typeof cur.id === 'string' ? cur.id : null);
+    return done;
   }).catch(() => false);
   return msxSaveChain;
 };
@@ -448,7 +467,7 @@ const msxStartRunSave = (run, meta) => {
     return saveStoredValuesOrRollback([
       { key: MSX_KEYS.meta, before: metaBefore, next: meta },
       { key: MSX_KEYS.run, before: runBefore, next: run },
-    ], storeGet, storeSet);
+    ], storeGet, msxSetOrThrow);
   }).catch(() => false);
   return msxSaveChain;
 };
