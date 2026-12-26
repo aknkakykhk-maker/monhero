@@ -11,6 +11,7 @@
 
 - 2本目の前後(助手の案内・プロフィール・確認の窓など): [`pr2-guide-tate390.webp`](pr2-guide-tate390.webp) / [`pr2-guide-tate320.webp`](pr2-guide-tate320.webp) / [`pr2-guide-yoko844.webp`](pr2-guide-yoko844.webp)
 - 2本目の小さい横(568×320)の直し(前回のプレイが途中で終わりました・カードの結果のボタン): [`pr2-low-yoko568.webp`](pr2-low-yoko568.webp)
+- 3本目の前後(寄付・補償のお知らせ・魂格特性・超越の11の窓): [`pr3-temple-tate390.webp`](pr3-temple-tate390.webp) / [`pr3-temple-tate320.webp`](pr3-temple-tate320.webp) / [`pr3-temple-yoko844.webp`](pr3-temple-yoko844.webp)
 
 社長 r1226-048「全部そろえる」。並んだボタンのずれは、1本目で「私」の行(ギフトを除く)とクラウドの「どちらのデータで遊びますか」を直した。残りは遠征・ギフト・事件簿(それぞれの担当)。
 

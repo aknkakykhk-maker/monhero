@@ -235,7 +235,7 @@ R main[data-rbt-songs] [data-rhythm-song-detail]:has([data-rhythm-difficulty=SIN
 R main[data-rbt-songs] [data-rhythm-song-detail]:has([data-rhythm-song-notice-landscape]){--j:clamp(96px,calc(100cqh - 182px),40cqw)}R main[data-rbt-songs] [data-rhythm-song-detail]:has([data-rhythm-song-notice-landscape]):has([data-rhythm-difficulty=SINGULARITY]){--j:clamp(96px,calc(100cqh - 223px),40cqw)}
 R main[data-rbt-songs] [data-rhythm-song-detail-grid]{min-height:100%!important;grid-template-areas:'art . title' 'art . stats' '. . .' 'diff diff diff' 'hint hint hint' 'note note note' 'act act act'!important;grid-template-rows:auto auto minmax(0,1fr) auto auto auto auto!important}
 R main[data-rbt-songs] [data-rhythm-song-title]{order:1;flex-basis:0!important}
-R main[data-rbt-songs] [data-rhythm-song-detail-grid]>[data-rhythm-song-detail-title]>.flex{position:relative}R main[data-rbt-songs] [data-rhythm-song-favorite]{position:absolute;right:-5px;top:calc(100% - 5px);margin:0}
+R main[data-rbt-songs] [data-rhythm-song-detail-grid]>[data-rhythm-song-detail-title]>.flex{position:relative}R main[data-rbt-songs] [data-rhythm-song-favorite]{position:absolute;right:-5px;top:calc(100% + 1px);margin:0}
 R main[data-rbt-songs] [data-rhythm-song-versions]{order:3;flex:1 0 100%!important;margin:3px 0 0!important}R main[data-rbt-songs] [data-rhythm-song-version]{flex:1 1 0;max-width:none!important}
 R main[data-rbt-songs] [data-rhythm-song-meta]{margin-top:5px!important}R main[data-rbt-songs] [data-rhythm-song-meta]>[data-rhythm-demo-level],R main[data-rbt-songs] [data-rhythm-song-meta]>[data-rhythm-demo-ticks]{display:none!important}
 R main[data-rbt-songs] [data-rhythm-song-stats]{align-self:start;margin:6px 0 0 9px}
@@ -302,7 +302,7 @@ ${R} [data-rhythm-result-gauge]>div:last-child{margin:3px 5px 0!important;height
 ${R} [data-rhythm-result-score-card]{position:relative!important;margin-top:9px!important;padding:9px 14px 13px!important;${rfbPlate('#4d4188', 40, 20, 'sel')};color:#f6f0ff!important}
 ${R} [data-rhythm-result-score-card] small{color:#cfc4f2!important;font-style:normal!important;letter-spacing:.06em!important;font-size:12px!important}
 ${R} [data-rhythm-result-score-card] [data-rhythm-result-score]{--mh-result-score-max:54px!important;font-size:min(54px,calc((100cqw - 96px)/4.35))!important;letter-spacing:-.04em;line-height:1.02!important;color:#ffe09a!important;background:none!important;-webkit-text-fill-color:currentColor!important;filter:none!important;text-shadow:0 -2px 0 #5b3503,0 2px 1px #fff3,0 4px 6px #000b!important}
-${R} [data-rhythm-new-record]{order:-1;padding:4px 10px!important;border-radius:0!important;font-size:0!important;color:#fff!important;background:${rfbStone('#b23a2a', 0, 0)}!important;box-shadow:none!important;text-shadow:0 -1px 1px #0009;clip-path:${rfbCut(5)}}${R} [data-rhythm-new-record]::after{content:"NEW RECORD";font-size:12px;line-height:12px}
+${R} [data-rhythm-new-record]{order:-1;margin-right:16px;transform-origin:25% 50%;padding:4px 10px!important;border-radius:0!important;font-size:0!important;color:#fff!important;background:${rfbStone('#b23a2a', 0, 0)}!important;box-shadow:none!important;text-shadow:0 -1px 1px #0009;clip-path:${rfbCut(5)}}${R} [data-rhythm-new-record]::after{content:"NEW RECORD";font-size:12px;line-height:12px}
 ${R} [data-rhythm-record-gain]{display:none!important}
 ${R} [data-rhythm-record-prev]{letter-spacing:0!important}
 ${R} [data-rhythm-result-clear][data-cleared=true]{display:none!important}
