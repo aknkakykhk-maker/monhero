@@ -18,3 +18,5 @@
 19:30 JST [C束6組と3体の準備提出](../requests/pokke-bq-combo-rest-C-20261226.md) [作業コミット](https://github.com/aknkakykhk-maker/monhero/commit/73bcfc2b03de3c9ecb65968da7b03bfd2f846015)。A+Cの12組準備済み。B/Gはコーデックス分担予定、D→E→Fの準備へ。社長19:27のピクシー発射色指摘により、d48は白／銀紫の魔法光へ調整中、他の動画は停止。
 
 19:36 JST d48白魔法光版を再提出 [報告](../requests/pokke-bq-combo-d48-white-magic-20261226.md) [コミット](https://github.com/aknkakykhk-maker/monhero/commit/65090d5882356bd2bf6919353f317a36aa2ae5f2)。現在の第2確認対象はこの版。Dの6組の話・決め絵、既存スネグーラチカとウンディーネ体の再利用を並行確認中。
+
+19:41 JST [D束の6組準備完了](../requests/pokke-bq-combo-rest-D-20261226.md) [作業コミット](https://github.com/aknkakykhk-maker/monhero/commit/f0c688a453a42d60116068399ddb6ae927b2f3bd)。A+C+Dで18組、E→Fの準備へ。初期の合体技を再比較してd48の演出水準を検討中。B/Gはコーデックス担当、他動画停止。
