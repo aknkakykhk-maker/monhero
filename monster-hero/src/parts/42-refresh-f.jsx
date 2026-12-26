@@ -1052,9 +1052,72 @@ const refreshBeatSafeCss = () => { const V = `${RFB_H} [data-mh-view-rotation="f
 // マルチの選曲の並び(2026-12-26 社長「縦をこの横仕様にしてもっとみやすくしたい」)。main の data-mls(77-screen-rhythm-multi.jsx の rhythmMultiSelectLayoutNow)で形を分ける。
 //   wide = 広い画面(縦でも横でも): 左に絞り込みと曲の一覧・右に選んだ曲 / slim = ふつうの縦: 選んだ曲の欄を低くして、一覧を5曲以上見せる / low = 低い横・🔄横: 今の3列のまま
 // 目立たせるのは「選んでいる曲」と「この曲で決定」だけ。道具・絞り込み・参加者は平らな濃い板に落とす。1人の曲選びには効かない
+// 広い画面の、1人の結果(2026-12-26 r1226-051)。左に曲と経験値・右に点と判定。下の知らせは横いっぱい
+const refreshBeatWideResultCss = () => {
+  const U = `${RFB_H} [data-rhythm-result][data-rbt][data-rbt]:not([data-mh-view-rotation="true"] *)`, u = `${U} `, s = `${u}[data-rhythm-result-scroll]`;
+  return `@media(min-width:640px) and (min-height:600px){
+${RFB_H} #root>div:has([data-rhythm-result][data-rbt]){max-width:1280px!important}
+${U}{--w:clamp(180px,min(26vw,34vh),330px);--j:calc(var(--w)*.86)}
+${s}{container-type:normal!important;display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr)!important;grid-auto-rows:auto;align-content:start!important;column-gap:22px!important;row-gap:0!important;padding:16px 20px 14px!important}
+${s}>[data-rhythm-result-summary],${s} [data-rhythm-result-summary-main]{display:contents!important}
+${s} [data-rhythm-result-song]{grid-column:1!important;grid-row:1/span 2!important;align-self:start}
+${u}[data-rhythm-result-song]::before{left:-20px;right:-22px}
+${u}[data-rhythm-result-song-name]{font-size:24px!important}${u}[data-rhythm-result-level-row]{font-size:14px!important}
+${u}.rbt-mon{right:-14px;max-width:230px}
+${s} [data-rhythm-result-score-card]{grid-column:2!important;grid-row:1!important;margin:0!important;padding:16px 20px 20px!important}
+${u}[data-rhythm-result-score-card] [data-rhythm-result-score]{font-size:58px!important;line-height:1.1!important}
+${s} [data-rhythm-result-summary-judgments]{grid-column:2!important;grid-row:2/span 24!important;margin:16px 0 0!important;align-self:start}
+${u}[data-rhythm-result-judgment-table]{padding:8px 16px!important;font-size:16px!important}${u}[data-rhythm-result-judgment-table]>dt,${u}[data-rhythm-result-judgment-table]>dd{line-height:clamp(24px,4.4vh,46px)!important}
+${u}[data-rhythm-max-combo]{font-size:46px!important}
+${s}>[data-player-rank-gain]{grid-column:1!important;grid-row:3/span 23!important;align-self:start!important;margin:16px 0 0!important}
+${rfbOf(`${s}>`, RFB_NEWS)}{grid-column:1/-1!important;grid-row:auto!important;margin-top:16px!important}
+${u}[data-rhythm-result-actions]{padding-inline:20px!important}
+@media(max-width:759px){${u}[data-player-rank-gain]{padding-inline:10px!important}${u}[data-player-rank-gain] .mh-prxb>div:first-child{flex-wrap:nowrap!important;column-gap:5px!important;white-space:nowrap}${u}[data-player-rank-gain-add]{font-size:16px!important}${u}[data-player-rank-gain] .mh-prxb>div:first-child>span:last-child{font-size:11px!important;letter-spacing:-.04em}${s}{column-gap:12px!important;padding:12px 12px 10px!important}${u}[data-rhythm-result-score-card] [data-rhythm-result-score]{font-size:44px!important}${u}[data-rhythm-result-judgment-table]{padding:4px 10px!important;font-size:13px!important}${u}[data-rhythm-max-combo]{font-size:32px!important}${u}.rbt-mon{display:none}}
+}`;
+};
+// 広い画面(幅640以上・高さ600以上。タブレット・折りたたみ・パソコン)の、待ち合わせ・難易度選び・結果(2026-12-26 r1226-051)。スマホの大きさでは何も変えない
+const refreshBeatWideCss = () => {
+  const at = (n) => `${RFB_H} :not([data-mh-view-rotation="true"])>main[data-rhythm-multi]${`[data-rhythm-multi-step=${n}]`.repeat(4)}`;
+  const Q = at('matching'), R = at('ready'), X = at('result'), q = `${Q} `, r = `${R} `, x = `${X} `;
+  const seat=(p)=>`${p}[data-rhythm-multi-member]{--fm:min(170px,calc(20vw - 26px))!important;--n:26px!important;--s:20px!important;--f:clamp(44px,calc(100cqh - 118px),var(--fm))!important}${p}[data-rhythm-multi-member-name]{font-size:16px!important}${p}[data-rhythm-multi-member-sub]{font-size:13px!important}${p}[data-rhythm-multi-member]>span.shrink-0>[class*="-top-1.5"]{left:calc(var(--f)*.146 - 9px)!important;bottom:calc(var(--f)*.146 - 9px)!important;font-size:18px!important;line-height:1!important}${p}[data-rhythm-multi-member]>span.shrink-0>[class*="-bottom-1"]{right:calc(var(--f)*.146 - 10px)!important;bottom:calc(var(--f)*.146 - 10px)!important;width:20px!important;height:20px!important;font-size:12px!important}${p}[data-rhythm-multi-member-badge]{font-size:12px!important;line-height:16px!important;top:-9px!important;padding:0 9px!important}${p}[data-rhythm-multi-cpu-mark]{font-size:11px!important;line-height:14px!important;padding:0 5px!important}${p}[data-rhythm-multi-member]>[data-rhythm-multi-chat-bubble]>span{font-size:12px!important;letter-spacing:-.02em!important;padding:1px 5px 3px!important}${p}[data-rhythm-multi-member]::before{flex:1 1 30px!important}${p}[data-rhythm-multi-member]::after{flex:1 1 4px!important}@media(orientation:landscape){${p}[data-rhythm-multi-member]>[data-rhythm-multi-chat-bubble]{order:0!important;flex-direction:column!important;justify-content:flex-end!important;top:0!important}${p}[data-rhythm-multi-member]>[data-rhythm-multi-chat-bubble]::after{margin:-4px 0 -2px!important;box-shadow:1.5px 1.5px 0 #140c2e!important}}`;
+  return `@media(min-width:640px) and (min-height:600px){
+${seat(q)}${seat(r)}
+${q}[data-rhythm-multi-cards]{flex:1 1 0!important;min-height:180px!important;max-height:min(60vh,600px)!important;gap:10px!important;padding:18px 14px 10px!important}
+${q}[data-rhythm-multi-wait-panel]{flex:0 1 auto!important;background:none!important;border:0!important;box-shadow:none!important;display:grid!important;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)!important;align-content:start;gap:14px!important;max-height:none!important;margin-top:0!important;padding:14px!important}
+${q}[data-rhythm-multi-wait-panel]>*{margin-top:0!important}
+${q}[data-rhythm-multi-matching]{padding:16px!important}${q}[data-rhythm-multi-matching]>*+*{margin-top:12px!important}
+${q}[data-rhythm-multi-matching-title]{font-size:16px!important}${q}[data-rhythm-multi-matching]>p:not([data-rhythm-multi-matching-title]){font-size:12px!important}
+${q}[data-rhythm-multi-room-code]{font-size:34px!important}
+${q}[data-rhythm-multi-friend-invite],${q}[data-rhythm-multi-wait-panel] div:has(>[data-rhythm-buddy-open]){display:block!important}
+${q}[data-rhythm-multi-confirm]{min-height:64px!important;font-size:18px!important}
+${r}[data-rhythm-multi-cards]{flex:0 0 clamp(206px,26vh,260px)!important;max-height:none!important;gap:10px!important;padding:18px 14px 10px!important}
+${R}>div:has(>[data-rhythm-multi-drawn-box]){--j:min(40vw,calc(var(--mh-vh) - 400px - clamp(206px,26vh,260px)),360px);flex:1 1 0!important;min-height:0;margin-top:0!important;display:grid!important;grid-template-columns:auto minmax(0,1fr) auto!important;grid-template-rows:minmax(0,1fr) auto auto!important;gap:12px 14px!important;padding:14px!important;align-items:stretch!important;max-height:none!important}
+${r}[data-rhythm-multi-drawn-box]{display:contents!important}
+${r}[data-rhythm-multi-drawn-box]>span:first-child{--j:inherit;grid-column:1;grid-row:1;align-self:center;width:var(--j)!important;height:var(--j)!important;margin:0 calc(var(--j)*.28 + 12px) 0 0!important}
+${r}[data-rhythm-multi-drawn-box]>.shrink-0:last-child{position:static!important;grid-column:3;grid-row:3;display:flex}${r}[data-rhythm-multi-drawn-box]>.shrink-0:last-child>button{height:auto!important;min-height:64px!important;width:64px!important;margin:0!important}
+${r}[data-rhythm-multi-drawn-box]>div:nth-child(2){display:block!important;grid-column:2/4;grid-row:1;align-self:center;width:auto!important;padding:0!important;text-align:left}${r}[data-rhythm-multi-drawn-box]>div:nth-child(2)>*{position:static!important;margin-left:0!important}${r}[data-rhythm-multi-light-look]{justify-content:flex-start!important}
+${r}[data-rhythm-multi-drawn]{font-size:24px!important;word-break:keep-all;overflow-wrap:anywhere;line-height:1.25!important;white-space:normal!important;overflow:visible!important}
+${r}[data-rhythm-multi-drawn-box] small{font-size:12px!important}
+${r}[data-rhythm-multi-light-look]{margin-top:14px!important;gap:6px!important}${r}[data-rhythm-multi-look]{min-height:36px!important;padding:0 12px!important;font-size:12px!important}
+${r}[data-rhythm-multi-live-toggle]{margin-left:0!important;margin-right:auto!important;justify-self:start!important;margin-top:10px!important;min-height:36px!important;padding:0 12px!important;font-size:12px!important}
+${r}[data-rhythm-multi-difficulties]{grid-column:1/4;grid-row:2;gap:10px!important}${r}[data-rhythm-multi-difficulty]:not([data-rhythm-multi-difficulty=SINGULARITY]){min-height:66px!important;font-size:12px!important}${r}[data-rhythm-multi-difficulty]:not([data-rhythm-multi-difficulty=SINGULARITY])>span:first-child{font-size:24px!important}
+${r}[data-rhythm-multi-ready],${r}[data-rhythm-multi-advance].mhg-plate,${r}[data-rhythm-multi-ready-done]{grid-column:1/3;grid-row:3;width:auto!important;min-height:64px!important;font-size:18px!important}
+${X}>[data-rhythm-multi-results]{padding:10px 16px!important}${x}[data-rhythm-multi-result-title]{font-size:18px!important}
+${x}[data-rhythm-multi-result-cards]{flex:1 1 0!important;max-height:min(58vh,560px)!important;gap:10px!important;padding-inline:14px!important}
+${x}[data-rhythm-multi-result-row]>span.shrink-0:first-of-type>:first-child{width:clamp(56px,calc(100cqh - 190px),140px)!important;height:clamp(56px,calc(100cqh - 190px),140px)!important}
+${x}[data-rhythm-multi-result-row]>span.truncate{margin-top:14px!important;font-size:16px!important;line-height:22px!important}${x}[data-rhythm-multi-score]{margin-top:4px!important;font-size:22px!important;line-height:28px!important}${x}[data-rhythm-multi-result-row]>small:not([data-rhythm-multi-fc-label]){font-size:12px!important}${x}[data-rhythm-multi-fc-label]{height:auto!important;margin-top:4px!important;font-size:13px!important;line-height:18px!important}
+${x}[data-rhythm-multi-result-bubble]>span{font-size:12px!important;letter-spacing:-.02em!important}
+/* 吹き出し: 札の上のふちに食い込まない所へ上げ、3行まで全部出す */
+${x}[data-rhythm-multi-result-bubble]{bottom:5px!important}${x}[data-rhythm-multi-result-bubble]:not([data-rhythm-multi-stamp-bubble])>span{padding:2px 7px 4px!important}${x}[data-rhythm-multi-result-bubble]>span>.line-clamp-2{-webkit-line-clamp:3!important}${x}[data-rhythm-multi-result-cards]{padding-top:66px!important}${x}[data-rhythm-multi-result-bubbles]{height:66px!important}
+${x}[data-rhythm-buddy-growth-list]>*{font-size:12px!important;padding-block:4px!important}
+@media(max-width:759px){${x}[data-rhythm-multi-result-bubble]:not([data-rhythm-multi-stamp-bubble])>span{padding-inline:3px!important}${r}[data-rhythm-multi-member]{--f:clamp(44px,calc(100cqh - 134px),var(--fm))!important}${r}[data-rhythm-multi-member]>span.shrink-0>[class*="-bottom-1"]{right:-9px!important;bottom:4px!important;width:16px!important;height:16px!important;font-size:10px!important}${q}[data-rhythm-multi-member]>[data-rhythm-multi-chat-bubble]>span,${r}[data-rhythm-multi-member]>[data-rhythm-multi-chat-bubble]>span{font-size:11px!important;letter-spacing:-.05em!important;padding-inline:3px!important}}
+@media(orientation:landscape){${R}>div:has(>[data-rhythm-multi-drawn-box]){--j:min(calc(var(--mh-vh) - 96px - clamp(206px,26vh,260px)),36vw,440px);gap:12px!important;padding:16px 22px!important}${r}[data-rhythm-multi-drawn-box]>span:first-child{grid-row:1/4}${r}[data-rhythm-multi-difficulties]{grid-column:2/4}${r}[data-rhythm-multi-ready],${r}[data-rhythm-multi-advance].mhg-plate,${r}[data-rhythm-multi-ready-done]{grid-column:2/3}}
+}`;
+};
 const refreshBeatRoomSelectCss = () => {
   const at = (name) => `${RFB_H}[data-mh-refresh] main[data-rhythm-multi]${`[data-mls=${name}]`.repeat(4)}`;
-  const A = at('wide'), B = at('slim'), C = at('low'), W = `${A} `, N = `${B} `, L = `${C} `;
+  // wide は1人の曲選び(RhythmSongSelectScreen)と共用。main に付く data-mls=wide だけで選ぶ
+  const A = `${RFB_H}[data-mh-refresh] main${'[data-mls=wide]'.repeat(5)}`, B = at('slim'), C = at('low'), W = `${A} `, N = `${B} `, L = `${C} `;
   const all = (sel, css) => `${rfbOf('', [W, N, L], sel)}{${css}}`, two = (sel, css) => `${rfbOf('', [W, N], sel)}{${css}}`;
   const FLAT = (c = 6) => `border:0!important;border-image:none!important;border-radius:0!important;background:#150e2c!important;box-shadow:inset 0 0 0 1px #5a4d92!important;clip-path:${rfbCut(c)};transform:none!important`;
   const TOOLS = ['[data-rhythm-buddy-header]', '[data-rhythm-orientation-toggle]', '[data-rhythm-multi-live-header]', '[data-rhythm-multi-options-open]', '[data-rhythm-multi-invite-open]', '[data-rhythm-multi-chat-open]', '[data-rhythm-multi-select-time]'];
@@ -1085,8 +1148,8 @@ ${all('[data-rhythm-multi-member][data-talking][data-talking]', 'box-shadow:inse
 ${all('[data-rhythm-multi-say][data-face=""]>[data-rhythm-multi-say-face]', 'display:none')}${all('[data-rhythm-multi-say][data-face=""]>[data-rhythm-multi-say-box]', 'padding:2px 6px')}${all('[data-rhythm-multi-say][data-face=""]>[data-rhythm-multi-say-box]::before', 'content:none')}
 
 /* ── wide ── */
-/* 画面の枠は縦だと600pxまでで、左右に黒い帯が出ていた。広い画面の選曲だけ1024pxまで使う */
-@media(min-width:640px) and (min-height:600px){${RFB_H} #root>div:has(main[data-mls=wide]){max-width:1024px!important}}
+/* 画面の枠は600pxまでで、左右に黒い帯が出ていた。広い画面では1280pxまで使う(選曲・待ち合わせ・難易度選び・結果) */
+@media(min-width:640px) and (min-height:600px){${RFB_H} #root>div:has(main:is([data-mls=wide],[data-rhythm-multi][data-rhythm-multi-step]:not([data-rhythm-multi-step=select]))){max-width:1280px!important}}
 ${A}>header{flex-wrap:nowrap!important;gap:6px!important;padding:6px 10px!important}${A}>header::after{content:none!important}
 ${rfbOf(`${A}>header>`, TOOLS)}{order:3;flex:0 1 54px!important;min-width:40px!important}
 ${A}>header>[data-rhythm-multi-select-time]{display:block!important;height:44px}
@@ -1133,10 +1196,12 @@ ${W}[data-rhythm-song-act]{position:static!important;margin-top:10px!important}
 ${W}[data-rhythm-song-act] .mhg-plate:not(.thin){height:auto!important;min-height:64px!important;font-size:18px!important}
 @container(min-height:780px){${W}[data-rhythm-difficulty]:not(${SG}){height:58px!important}${W}[data-rhythm-difficulty]:not(${SG})>b{font-size:23px!important}${W}[data-rhythm-difficulty]:not(${SG})>[data-rhythm-difficulty-name]{font-size:12px!important}${W}${GRID}{grid-template-rows:minmax(auto,1fr) auto auto auto 18px auto auto auto auto!important}${W}[data-rhythm-song-act] .mhg-plate:not(.thin){min-height:72px!important;font-size:20px!important}${W}[data-rhythm-demo-best]:not([data-unplayed]){font-size:32px!important}${W}[data-rhythm-song-footer]{margin-top:12px!important}${W}.mh-multi-select-footer>button{height:48px!important}}
 @container(max-height:640px){${W}${GRID}{--j:clamp(80px,min(calc(100cqh - 420px - var(--sg-row,0px) - var(--ver-row,0px) - var(--hint-row,0px)),64cqw),320px)!important}${W}${GRID}>[data-rhythm-song-detail-title]{margin-top:6px}${W}[data-rhythm-difficulty]:not(${SG}){height:44px!important}${W}[data-rhythm-song-act] .mhg-plate:not(.thin){min-height:54px!important}${W}[data-rhythm-song-versions]{margin-top:4px!important}}
-@container(max-width:300px){${W}[data-rhythm-difficulty]:not(${SG}){gap:4px!important}${W}[data-rhythm-difficulty]:not(${SG})>b{font-size:18px!important}${W}[data-rhythm-difficulty]:not(${SG})>[data-rhythm-difficulty-name]{font-size:10px!important}${W}[data-rhythm-demo-combo]>span:first-child{display:none!important}}
+@container(max-width:300px){${W}[data-rhythm-demo-combo]{display:none!important}${W}[data-rhythm-difficulty]:not(${SG}){gap:4px!important}${W}[data-rhythm-difficulty]:not(${SG})>b{font-size:18px!important}${W}[data-rhythm-difficulty]:not(${SG})>[data-rhythm-difficulty-name]{font-size:10px!important}${W}[data-rhythm-demo-combo]>span:first-child{display:none!important}}
 ${two('.rbt-fc','white-space:nowrap')}${W}[data-rhythm-song-footer]{margin-top:8px}${W}.mh-multi-select-footer{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important}
 ${two('.mh-multi-select-footer>button', `${FLAT(7)};color:#e6defc!important`)}${W}.mh-multi-select-footer>button{height:44px!important;min-height:44px!important;padding:0 4px!important;font-size:12px!important}
 ${W}.mh-multi-select-footer [data-rhythm-multi-omakase-note]{display:none!important}
+/* 1人の曲選び: キャンペーンの札は、横長でも見出しの下の1行にする(並べ替えの横に4行の札が立っていた) */
+@media(orientation:landscape){${A}>[data-rhythm-beat-band-portrait]{display:block!important}${W}[data-rhythm-beat-band-landscape]{display:none!important}}
 
 /* ── slim ── */
 ${B}>header{padding:4px 6px 6px!important;gap:5px 4px!important}${B}>header:has(>[data-rhythm-multi-timer])>div>small:not([data-rhythm-multi-streak-next])>span+span{display:none!important}${N}[data-rhythm-multi-chat-open]>[data-rhythm-multi-chat-unread]{top:-7px!important;right:-3px!important}${N}[data-rhythm-multi-chat-open]{padding-top:0!important}
@@ -1185,7 +1250,7 @@ ${N}[data-rhythm-song-act],${N}[data-rhythm-song-footer]{margin-top:4px!importan
 
 /* ── low ── */
 ${C}>header{padding-block:3px 4px!important}
-${L}[data-rhythm-orientation-toggle]{color:#e6defc!important;${FLAT()}}${W}[data-rhythm-orientation-toggle]{color:#e6defc!important;${FLAT()}}
+${L}[data-rhythm-orientation-toggle]{color:#e6defc!important;${FLAT()}}${A}[data-rhythm-multi] [data-rhythm-orientation-toggle]{color:#e6defc!important;${FLAT()}}
 ${L}.mh-multi-select-footer>button{${FLAT(7)};color:#e6defc!important}${L}${DET}{width:47%!important;padding-bottom:13px!important}
 ${L}${DET} ${GRID}{--j:clamp(54px,calc(100cqh - 160px),34cqw)!important}${L}${DET}:has(${SG}) ${GRID}{--j:clamp(40px,calc(100cqh - 204px),34cqw)!important}${L}${DET}:has(${SG}):not(:has(:is([data-rhythm-difficulty-lock-hint],[data-rhythm-song-versions]))) ${GRID}{--j:clamp(40px,calc(100cqh - 176px),34cqw)!important}
 /* 版がある曲で、ランキング・おまかせが欄の下へ切れていた。「この曲で決定」と同じ段に並べる */
@@ -1203,7 +1268,7 @@ const ensureRefreshBeatCss = () => {
     const V = { gold: { rim: ['#fff3c0', '#e0ad45', '#8a5a18', '#f4d27c'], under: '#2a1c08' }, iron: { rim: ['#cfc6f2', '#8d80c4', '#4b4180', '#a99ddb'], under: '#130c33', w: 2 }, main: { rim: ['#fff8dc', '#ffe08a', '#a86f1c', '#fff0b8'], under: '#6b430f', line: '#8a5510' }, sel: { rim: ['#fff3c0', '#e0ad45', '#8a5a18', '#f4d27c'], under: '#4a3110' }, key: { rim: ['#fff3c0', '#e0ad45', '#8a5a18', '#f4d27c'], under: '#4a3110' } };
     const vars = Object.entries(V).map(([k, o]) => `--rbt-${k}:${refreshBeatFrame({ ...o, T: RFB_PLATES[k][0], c: RFB_PLATES[k][1] })}`).concat(Object.entries(RFB_MARKS).map(([k, p]) => `--rfm-${k}:${refreshBeatSvg(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'>${p}</svg>`)}`)).join(';');
     const el = document.createElement('style'); el.id = 'mh-refresh-beat-css';
-    el.textContent = (`${rfbOf(`${RFB_H} `, [...RFB_ROOTS, '.rbu', '.mhdg'])}{${vars}}` + refreshBeatSafeCss() + refreshBeatDiscCss() + refreshBeatSongsCss() + refreshBeatResultCss() + refreshBeatTopCss() + refreshBeatRankUpCss() + refreshBeatRankCss() + refreshBeatRoomCss() + refreshBeatRoomSelectCss() + (typeof refreshBeatOptionsCss === 'function' ? refreshBeatOptionsCss() : '') + (typeof refreshDungeonCss === 'function' ? refreshDungeonCss() : '')).replace(/\/\*[\s\S]*?\*\//g, '');
+    el.textContent = (`${rfbOf(`${RFB_H} `, [...RFB_ROOTS, '.rbu', '.mhdg'])}{${vars}}` + refreshBeatSafeCss() + refreshBeatDiscCss() + refreshBeatSongsCss() + refreshBeatResultCss() + refreshBeatTopCss() + refreshBeatRankUpCss() + refreshBeatRankCss() + refreshBeatRoomCss() + refreshBeatRoomSelectCss() + refreshBeatWideCss() + refreshBeatWideResultCss() + (typeof refreshBeatOptionsCss === 'function' ? refreshBeatOptionsCss() : '') + (typeof refreshDungeonCss === 'function' ? refreshDungeonCss() : '')).replace(/\/\*[\s\S]*?\*\//g, '');
     document.head.appendChild(el);
   } catch (_) { /* 入れられなくても、今までの見た目で遊べる */ }
 };
