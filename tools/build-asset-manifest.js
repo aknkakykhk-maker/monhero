@@ -132,6 +132,7 @@ function buildManifest({ homeRefresh = homeRefreshPublic(), dyeV2 = dyeV2Public(
     ...walk(path.join(GAME_DIR, 'data', 'images')),
   ].filter(f => IMAGE_RE.test(f) && !isUnpublishedArt(rel(f))) // 公開しない絵(画面に出さない全身画の原本)は載せない
     .filter(f => shown(rel(f)))
+    .filter(f => !rel(f).startsWith('images/life-album/')) // アルバムの背景は写真が見えたときだけ取得
     .filter(f => battleBoost || monsucBout || !BOOST_ONLY_RE.test(rel(f)))
     .filter(f => dyeV2 || !rel(f).startsWith('images/monsters/dye2/'));
   const charts = walk(path.join(GAME_DIR, 'rhythm-charts')).filter(f => f.endsWith('.js'));
