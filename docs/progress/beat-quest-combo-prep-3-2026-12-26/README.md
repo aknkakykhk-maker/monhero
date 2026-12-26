@@ -1,5 +1,7 @@
 # ビートクエスト　合体技のもう5組
 
+[5組の絵コンテをMP4で見る](storyboard.mp4)（1分・無音）。各組の決めの絵を12秒ずつ映し、話を3枚の字幕にまとめた。実際の戦闘シーンは別途制作予定。
+
 窓口確認用の絵コンテ。各組の絵を押すと横画面の決めの瞬間を拡大できる。技名、ひとこと、効き目は[指定の名前表](https://github.com/aknkakykhk-maker/monhero/blob/claude/beat-quest-combo-names-20261225/monster-hero/src/parts/39-beat-quest-combo.jsx)、役回りは[掛け合い](../../../monster-hero/src/parts/39-beat-quest-combo-lines.jsx)に合わせた。以下は演出案で、ゲーム本体の動きや数字は変えていない。
 
 ## d55　もふもふ頂上決戦
