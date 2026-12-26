@@ -1,3 +1,2 @@
 # 消してよいと確かめた枝(コミットの印<TAB>枝の名前)。tidy-branches が、頭のコミットが印と同じ枝だけ消す。
 # 2026-12-03 追跡表 r1203-005。消し終えたら次の PR で空にする。
-ce15d187a397d70e48478fea9a0224eb3725fd17	assets/monbee-result-voices

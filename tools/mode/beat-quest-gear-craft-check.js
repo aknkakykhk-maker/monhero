@@ -12,7 +12,7 @@ const BAG = 'mh_beat_quest_bag_v2', META = 'mh_beat_quest_bag_armor_v2', FARM = 
 const quest = part('80-screen-rhythm-quest'), dungeon = part('80-screen-rhythm-dungeon');
 const build = (on) => new vm.Script([read('data/assistant-masmon-techs.js'), part('39-beat-quest'), cut(part('39-beat-quest-starter'), 'const BEAT_QUEST_STARTER_KEY', '// ── 相棒を選ぶ画面'), part('39-rhythm-dungeon'),
   ...['39-beat-quest-turn', '39-beat-quest-weapon', '39-beat-quest-arm', '39-beat-quest-farm', '39-beat-quest-arm-can', '39-beat-quest-auto'].map(part), part('39-beat-quest-gear-craft').replace('const BEAT_QUEST_GC_ON = false;', `const BEAT_QUEST_GC_ON = ${on};`), ...['39-beat-quest-ex', '39-beat-quest-combo', '39-beat-gear-common'].map(part),
-  cut(dungeon, 'const BEAT_GEAR_NONE', '// 保存の窓口。読み書きは1本'), quest.slice(0, quest.indexOf('const useBeatQuestStore')), 'let beatQuestArmReachNow = 10;', cut(quest, 'const beatQuestEquipOf =', '// 遠征(3戦)を始める'),
+  cut(dungeon, 'const BEAT_GEAR_NONE', '// 保存の窓口。読み書きは1本'), cut(fs.readFileSync(path.join(__dirname, '../../monster-hero/src/parts/33-rhythm-buddy.jsx'), 'utf8'), 'const rhythmBuddyDayKey', 'const rhythmBuddyPrevDayKey'), quest.slice(0, quest.indexOf('const useBeatQuestStore')), 'let beatQuestArmReachNow = 10;', cut(quest, 'const beatQuestEquipOf =', '// 遠征(3戦)を始める'),
   "let uidN = 0; const beatQuestUid = () => 'a' + (++uidN), beatQuestStoryLoad = async () => ({ cleared: STORY_CLEARED });", cut(part('39-beat-quest-gear-craft-ui'), 'const beatQuestGcBagOk', '\n// ── 画面').replace(/$/, ''),
   `this.Q = { ${NAMES.join(', ')} };`].join('\n;\n'));
 const ON = build(true), OFF = build(false);

@@ -64,8 +64,14 @@ const open = (text, broken) => {
     storeSet: async (k, v) => { assert.equal(k, KEY); box.text = JSON.stringify(v); box.writes += 1; return true; },
   };
   c.window = { localStorage: { getItem: () => { if (broken) throw new Error('読めない'); return box.text; } } };
+  // 印は保存の窓口(BEAT_QUEST_STORE.update)を通る。にせの窓口も、毎回読んでから、書ける時だけ書く
+  c.BEAT_QUEST_STORE = { s: {}, get() { return this.s; }, async update(fn) {
+    const story = await c.read(); this.s = { storyOk: story !== null, story: story || c.norm(null) };
+    const patch = fn(this.s); if (!patch || !this.s.storyOk) return false;
+    if (!(await c.storeSet(KEY, patch.story))) return false; this.s = { ...this.s, ...patch }; return true;
+  } };
   vm.createContext(c);
-  vm.runInContext(`const BEAT_QUEST_STORY_KEY = '${KEY}';\nconst BEAT_QUEST_STORY_NONE = Object.freeze({ none: true });\n${ui.slice(from, to)}\n${bodyOf('beatQuestStoryRead')}\nconst beatQuestStoryLoad = async () => beatQuestStoryRead();\n${bodyOf('beatQuestStoryMark')}\nthis.mark = beatQuestStoryMark; this.read = beatQuestStoryRead;`, c);
+  vm.runInContext(`const BEAT_QUEST_STORY_KEY = '${KEY}';\nconst BEAT_QUEST_STORY_NONE = Object.freeze({ none: true });\n${ui.slice(from, to)}\n${ui.match(/^const beatQuestStoryWith = .*$/m)[0]}\n${bodyOf('beatQuestStoryRead')}\nconst beatQuestStoryLoad = async () => beatQuestStoryRead();\n${bodyOf('beatQuestStoryMark')}\nthis.norm = beatQuestStoryNormalize; this.mark = beatQuestStoryMark; this.read = beatQuestStoryRead;`, c);
   return { box, mark: c.mark, read: async () => JSON.parse(JSON.stringify(await c.read())) };
 };
 (async () => {

@@ -16,7 +16,7 @@ const env = { out: {}, Math, JSON, Number, Object, Array, String, Promise, Date,
   normalizeQuickRewardPolicy: (v) => (v === 'psyche' || v === 'diamond' ? v : 'growth'), goldForWavesClearedInMode: (w, m) => w * 100 * m, xpForWavesClearedInMode: (w, m) => w * 10 * m, bondXpForWavesClearedInMode: (w, m) => w * 10 * m, quickDifficultySetting: (id) => ({ xp: id === 'Hell' ? 3 : 1, gold: 1 }),
   applyQuickXpPolicy: (v, m, p) => (p === 'growth' ? v : 0), applyQuickDiamondPolicy: (v, m, p) => (p === 'diamond' ? v * 2 : v), applyQuickPsychePolicy: (v, m, p) => (p === 'psyche' ? v * 2 : v), clearPsycheReward: () => 3, heroProofShardClearReward: () => 0,
   cappedBondXp: (m, g) => Math.min(m.cap, m.bondXp + g), quickLoopNow: () => env.clock, storeGet: async () => null, storeSet: async () => true, mhTurnLocked: (n, f) => f() };
-const names = ['normalizeExpedition', 'expeditionAddTime', 'expeditionAddLoops', 'expeditionLaps', 'expeditionSpend', 'expeditionPaceOf', 'expeditionTrialPush', 'expeditionSetPace', 'expeditionPace', 'expeditionUncap', 'expeditionRewards', 'expeditionBestDifficulty', 'expeditionDefaultDifficulty', 'expeditionAutoBond', 'expeditionFreeBond', 'expeditionWatchTime', 'expeditionKindOf', 'expeditionOn', 'expeditionReadMs', 'expeditionReadStart'];
+const names = ['normalizeExpedition', 'expeditionAddTime', 'expeditionAddLoops', 'expeditionLaps', 'expeditionSpend', 'expeditionPaceOf', 'expeditionTrialPush', 'expeditionSetPace', 'expeditionBreakSpent', 'expeditionPace', 'expeditionUncap', 'expeditionRewards', 'expeditionBestDifficulty', 'expeditionDefaultDifficulty', 'expeditionAutoBond', 'expeditionFreeBond', 'expeditionWatchTime', 'expeditionKindOf', 'expeditionOn', 'expeditionReadMs', 'expeditionReadStart'];
 vm.createContext(env); vm.runInContext(`${P('45-quick-loop-time.jsx').split('// 1周ぶんの時計')[0]}\n${P('45-expedition-core.jsx')}\n${names.map((n) => `out.${n}=${n};`).join('')}`, env);
 const X = env.out, empty = () => X.normalizeExpedition(null), IDS = ['Normal', 'Hell'], HOUR = 3600000;
 
@@ -92,6 +92,9 @@ const all = X.expeditionAutoBond([{ masuId: 'a', gain: 100 }], masus); check('�
 const free = X.expeditionFreeBond(100, { b: 33.4, c: 33.3, a: 33.3 }, masus); check('自由: 端数が出ても合計は同じ', free.rest === 0 && sum(free.gains) === 100);
 check('自由: 分け終わっていない・上限を超えた分は余りに出る', X.expeditionFreeBond(100, { b: 40 }, masus).rest === 60 && X.expeditionFreeBond(100, { a: 100 }, masus).rest === 50 && X.expeditionFreeBond(100, { zzz: 100 }, masus).rest === 100);
 check('自由: 割合の合計が100を超えたら、1つも配らない', X.expeditionFreeBond(1000, { b: 100, c: 100 }, masus).rest === 1000 && sum(X.expeditionFreeBond(1000, { b: 100, c: 100 }, masus).gains) === 0);
+
+env.BREAKTHROUGH_ITEM_ID = 'psyche'; env.ownedItemCount = (items, id) => items[id] || 0;
+check('自動限界突破で使った数', JSON.stringify(X.expeditionBreakSpent({ succeededMasuIds: ['a', 'b'], nextGold: 700, nextOwnedItems: { psyche: 3 } }, 1000, 13)) === JSON.stringify({ count: 2, gold: 300, psyche: 10 }) && [null, undefined, { succeededMasuIds: [] }, { succeededMasuIds: ['a'], saveFailed: true, nextGold: 0, nextOwnedItems: {} }].every((r) => X.expeditionBreakSpent(r, 1000, 13) === null));
 
 const app = P('60-app.jsx'), cutFn = (a, b) => app.slice(app.indexOf(a), app.indexOf(b, app.indexOf(a)));
 const claim = cutFn('const claimExpedition = async', '// クイック周回ぶんの報酬を配る共通の入口');
