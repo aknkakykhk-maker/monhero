@@ -20,3 +20,4 @@
 19:36 JST d48白魔法光版を再提出 [報告](../requests/pokke-bq-combo-d48-white-magic-20261226.md) [コミット](https://github.com/aknkakykhk-maker/monhero/commit/65090d5882356bd2bf6919353f317a36aa2ae5f2)。現在の第2確認対象はこの版。Dの6組の話・決め絵、既存スネグーラチカとウンディーネ体の再利用を並行確認中。
 
 19:41 JST [D束の6組準備完了](../requests/pokke-bq-combo-rest-D-20261226.md) [作業コミット](https://github.com/aknkakykhk-maker/monhero/commit/f0c688a453a42d60116068399ddb6ae927b2f3bd)。A+C+Dで18組、E→Fの準備へ。初期の合体技を再比較してd48の演出水準を検討中。B/Gはコーデックス担当、他動画停止。
+19:51 JST [E束6組の準備完了](../requests/pokke-bq-combo-rest-E-20261226.md) [作業コミット](https://github.com/aknkakykhk-maker/monhero/commit/48af49be08b3a10250f0d762c457c2ac45a70ba0)。A/C/D/Eで24組、F6組の準備へ。B/Gは別担当報告受領、二重制作なし。d48の新改稿と独立動画検査を並行、他動画は最新d48承認まで停止。
