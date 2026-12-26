@@ -9,7 +9,7 @@
 //   「この端末ではフレンドを使えません」と出す
 // ・表がまだ無い環境(SQL未適用)は「準備中」。エラー扱いにしない
 // ・タイマーは持たない(結果の文は次の操作まで出したままにする)
-// ・フレンドを増やす入口は2つ。①フレンドコードの入力(この画面) ②ランキングの名前から(60-app 側のシート)
+// ・フレンドを増やす入口は2つ。①フレンドコードの入力(この画面) ②ランキングの顔のアイコンから(60-app 側のシート)
 //   どちらも sbSendFriendRequest を通る。申請の状態の判断はそこだけが持つ
 // 招待の行に置く小さな印(カード部 91・ビート部 77 の共通。中身は 34 の friendsPresenceFor。34 は検査がふつうの JS として読むので、画面の部品はここに置く): 緑の点+いまの場所(ログイン中)/灰色の点+最後に来た時刻。info が無いときは何も出さない
 const FriendPresenceTag = ({ info, className = '' }) => (info ? (
@@ -253,6 +253,9 @@ function FriendsScreen({ resolveIconUrl, target = null, requestCount = 0, onBack
   const [summaries, setSummaries] = React.useState({});     // フレンドに見せる情報(いまの場所・プレイ時間・最高絆Lvなど)
   const [codeInput, setCodeInput] = React.useState('');
   const [busy, setBusy] = React.useState(false);
+  const [inviteTry, setInviteTry] = React.useState(0);   // 招待リンクの相手をもう1度確かめた回数
+  const [codeNotice, setCodeNotice] = React.useState(null); // コードで申請した結果。押したボタンのすぐ下に出す { text, tone, sent }
+  const codeNoticeRef = React.useRef(null);
   const [notice, setNotice] = React.useState(null);      // { text, tone }
   const [selected, setSelected] = React.useState(null);  // フレンドのプロフィールを開いているとき { otherId, ... }
   const [summary, setSummary] = React.useState({ status: 'idle', entry: null });
@@ -293,32 +296,43 @@ function FriendsScreen({ resolveIconUrl, target = null, requestCount = 0, onBack
   }, []);
   const saveNote = (id, text) => {
     const clean = friendsCleanNote(text);
-    const next = { ...notes };
-    if (clean) next[id] = clean; else delete next[id];
-    setNotes(next);
+    const put = (map) => { const next = { ...map }; if (clean) next[id] = clean; else delete next[id]; return next; };
+    setNotes(put);
     setNoteEdit(null);
-    Promise.resolve(storeSet(FRIEND_NOTES_KEY, friendsNormalizeNotes(next), false)).catch(() => {});
+    // 端末の中身を読み直してから、この人の分だけ替えて書く(ほかの人のメモは減らさない)
+    Promise.resolve(storeGet(FRIEND_NOTES_KEY, {}, false)).then((saved) => storeSet(FRIEND_NOTES_KEY, friendsNormalizeNotes(put(friendsNormalizeNotes(saved))), false)).catch(() => {});
   };
   // 招待リンクから来たとき(?friend=コード): コードの持ち主を引き当てて、申請の確認を出す
   React.useEffect(() => {
     if (!target || !target.code || target.breederId || phase !== 'ready' || !selfId) return undefined;
     let cancelled = false;
     (async () => {
-      let id = null;
-      try { id = await sbFindBreederIdByCode(target.code); } catch (error) { if (!cancelled) say(error && error.notReady ? 'notready' : 'error'); }
+      let id = null, look = {};
+      setNotice(null);
+      try {
+        id = await sbFindBreederIdByCode(target.code);
+        if (id && id !== selfId) look = await sbFetchFriendProfiles([id]);
+      } catch (error) {
+        // 通信の失敗は「コードが違う」と分ける。招待は片づけずに残し、その場でもう1度確かめられるようにする
+        if (cancelled || !aliveRef.current) return;
+        if (error && error.notReady) { if (typeof onTargetHandled === 'function') onTargetHandled(); say('notready'); return; }
+        setNotice({ text: '通信が切れて、招待の相手を確かめられませんでした', tone: 'warn', retryInvite: true });
+        return;
+      }
       if (cancelled || !aliveRef.current) return;
       if (typeof onTargetHandled === 'function') onTargetHandled();
       if (!id) { say('notfound'); setTab('add'); return; }
       if (id === selfId) { say('self'); setTab('add'); return; }
-      const look = await sbFetchFriendProfiles([id]);
-      if (!cancelled && aliveRef.current) setTargetAsk({ breederId: id, userName: (look[id] || {}).userName || '名無しのブリーダー' });
+      setTargetAsk({ breederId: id, userName: (look[id] || {}).userName || '名無しのブリーダー' });
     })();
     return () => { cancelled = true; };
-  }, [phase, selfId]);
+  }, [phase, selfId, inviteTry]);
   const toggleFavorite = (id) => {
-    const next = favorites.includes(id) ? favorites.filter((x) => x !== id) : friendsNormalizeFavorites([id, ...favorites]);
-    setFavorites(next);
-    Promise.resolve(storeSet(FRIEND_FAVORITES_KEY, next, false)).catch(() => {});
+    const on = !favorites.includes(id);
+    const put = (list) => { const rest = list.filter((x) => x !== id); return on ? friendsNormalizeFavorites([id, ...rest]) : rest; };
+    setFavorites(put);
+    // 端末の中身を読み直してから、この人の分だけ替えて書く
+    Promise.resolve(storeGet(FRIEND_FAVORITES_KEY, [], false)).then((saved) => storeSet(FRIEND_FAVORITES_KEY, put(friendsNormalizeFavorites(saved)), false)).catch(() => {});
   };
 
   const say = (key) => {
@@ -330,6 +344,16 @@ function FriendsScreen({ resolveIconUrl, target = null, requestCount = 0, onBack
     const id = idOverride || selfId;
     if (!id) return;
     if (voice) voice.refresh(); // 待たない(読めなくても一覧は出す)
+    // 自分のコード。初回に取れなかった時も、読み直しのたびに取り直す(取れていれば控えから返るので、通信は増えない)
+    try {
+      const code = await sbEnsureFriendCode(id);
+      if (!aliveRef.current) return;
+      if (code) setMyCode(code);
+    } catch (error) {
+      if (!aliveRef.current) return;
+      if (error && error.notReady) { setPhase('notready'); return; }
+      console.error('[friends]', error && error.message ? error.message : error);
+    }
     try {
       const rows = await sbFetchFriendLinks(id);
       const next = friendsGroup(id, rows);
@@ -357,14 +381,7 @@ function FriendsScreen({ resolveIconUrl, target = null, requestCount = 0, onBack
       if (cancelled || !aliveRef.current) return;
       if (!id) { setPhase('noid'); return; }
       setSelfId(id);
-      try {
-        const code = await sbEnsureFriendCode(id);
-        if (!cancelled && aliveRef.current && code) setMyCode(code);
-      } catch (error) {
-        if (error && error.notReady) { if (!cancelled && aliveRef.current) setPhase('notready'); return; }
-        console.error('[friends]', error && error.message ? error.message : error);
-      }
-      if (!cancelled) await reload(id);
+      await reload(id);
     })();
     return () => { cancelled = true; };
   }, []);
@@ -379,19 +396,31 @@ function FriendsScreen({ resolveIconUrl, target = null, requestCount = 0, onBack
       : <ProfileAvatar frameId={look.profileFrame} fit small className={`${sizeClass} shrink-0`}
           fallback={<span className={`flex h-full w-full items-center justify-center rounded-full bg-slate-800 ${emojiClass}`}>👤</span>}/>;
   };
-  const run = async (task, { thenReload = true } = {}) => {
+  const run = async (task, { thenReload = true, tell = say } = {}) => {
     if (busy) return;
     setBusy(true);
     try {
       const result = await task();
       if (!aliveRef.current) return;
-      say(result);
+      tell(result);
       if (result === 'accepted' && typeof rewardFxCard === 'function') rewardFxCard({ title: 'フレンドになりました', se: 'regist', rows: [{ name: 'フレンドの一覧に加わりました', amount: '', mark: 'friend' }] });
       if (thenReload) await reload();
     } finally {
       if (aliveRef.current) setBusy(false);
     }
   };
+  const tellCode = (key) => {
+    const pair = FRIENDS_RESULT_TEXT[key] || FRIENDS_RESULT_TEXT.error;
+    setNotice(null);
+    setCodeNotice({ text: pair[0], tone: pair[1], sent: key === 'sent' || key === 'pending' });
+  };
+  // 結果は押したボタンのすぐ下に出し、見えていなければ一覧の箱だけを送る
+  React.useLayoutEffect(() => {
+    const box = listScrollRef.current, el = codeNoticeRef.current;
+    if (!codeNotice || !box || !el) return;
+    const over = el.getBoundingClientRect().bottom - box.getBoundingClientRect().bottom + 12;
+    if (over > 0) box.scrollTop += over;
+  }, [codeNotice]);
   const sendByCode = () => run(async () => {
     const code = friendsNormalizeCode(codeInput);
     if (!code) return 'notfound';
@@ -404,7 +433,7 @@ function FriendsScreen({ resolveIconUrl, target = null, requestCount = 0, onBack
     const result = await sbSendFriendRequest(selfId, found);
     if (result === 'sent' || result === 'accepted') setCodeInput('');
     return result;
-  });
+  }, { tell: tellCode });
   const sendToTarget = () => run(async () => {
     const id = targetAsk && targetAsk.breederId;
     setTargetAsk(null);
@@ -499,7 +528,8 @@ function FriendsScreen({ resolveIconUrl, target = null, requestCount = 0, onBack
   ];
   const btn = 'min-h-[44px] rounded-xl border text-[11px] font-black active:scale-95 disabled:opacity-40';
   const noticeBox = notice && (
-    <div role="status" className={`mb-2 shrink-0 rounded-xl border px-3 py-2 text-[11px] font-bold leading-relaxed ${FRIENDS_TONE_CLASS[notice.tone] || FRIENDS_TONE_CLASS.info}`}>{notice.text}</div>
+    <div role="status" className={`mb-2 shrink-0 rounded-xl border px-3 py-2 text-[11px] font-bold leading-relaxed ${FRIENDS_TONE_CLASS[notice.tone] || FRIENDS_TONE_CLASS.info}`}>{notice.text}
+      {notice.retryInvite && <button type="button" data-friend-invite-retry onClick={() => setInviteTry((n) => n + 1)} className={`${btn} mt-2 w-full border-amber-300/60 bg-amber-500/20 text-amber-50`}>もう1度確かめる</button>}</div>
   );
 
   // ---- 状態が整っていないとき ----
@@ -792,14 +822,14 @@ function FriendsScreen({ resolveIconUrl, target = null, requestCount = 0, onBack
       })()}
       <ScreenHead title="フレンド" accent="text-pink-300" onBack={onBack} backLabel="プロフィールへ戻る"/>
       <div className="mb-2 shrink-0"><AssistantBubble scene="friends" compact/></div>
-      <ScreenTabs items={tabs} value={tab} onChange={(id) => { setTab(id); setNotice(null); }}/>
+      <ScreenTabs items={tabs} value={tab} onChange={(id) => { setTab(id); setCodeNotice(null); if (!(notice && notice.retryInvite)) setNotice(null); }}/>
       <div ref={listScrollRef} className={`${SCREEN_LIST_CLASS} pb-4`}>
         {noticeBox}
         {tab === 'friends' && (groups.friends.length === 0
           ? <ScreenEmpty emoji={homeRefreshOn() ? <GameMark id="friend" size={44}/> : '🤝'} lines={['まだフレンドがいません', '「追加」から、フレンドコードで申請してみましょう']}
               action={<button type="button" onClick={() => setTab('add')} className={`${btn} w-full border-pink-400/60 bg-pink-500/20 text-pink-100`}>フレンドを追加する</button>}/>
           : <div className="flex flex-col gap-2">
-              {groups.friends.length >= 6 && (
+              {(groups.friends.length >= 6 || query) && (
                 <input type="search" value={query} onChange={(event) => setQuery(event.target.value.slice(0, 20))} data-friend-search
                   placeholder="名前で探す" aria-label="フレンドを名前で探す" autoComplete="off" spellCheck={false}
                   className="min-h-[44px] w-full rounded-xl border border-white/15 bg-black/40 px-3 text-[13px] font-bold text-white placeholder:text-slate-500"/>
@@ -809,6 +839,7 @@ function FriendsScreen({ resolveIconUrl, target = null, requestCount = 0, onBack
                 <span className="ml-2 text-slate-500">／ ★でお気に入り(上に並びます)</span>
               </p>
               {arranged.length === 0 && <p className="px-1 py-6 text-center text-[11px] font-bold text-slate-500">「{query}」に当てはまるフレンドはいません</p>}
+              {arranged.length === 0 && query && <button type="button" data-friend-search-clear onClick={() => setQuery('')} className={`${btn} w-full border-white/20 bg-slate-800 text-slate-200`}>検索をやめて全員を見る</button>}
               {arranged.map((row) => person(row.view, (
                 <div className="flex shrink-0 items-center gap-1">
                   <button type="button" data-friend-star={row.favorite ? 'on' : 'off'} aria-pressed={row.favorite} aria-label={row.favorite ? 'お気に入りをやめる' : 'お気に入りにする'}
@@ -866,7 +897,12 @@ function FriendsScreen({ resolveIconUrl, target = null, requestCount = 0, onBack
                 placeholder="相手のフレンドコード" aria-label="相手のフレンドコード"
                 className="mt-2 w-full min-h-[44px] rounded-xl border border-white/15 bg-black/40 px-3 text-center text-base font-black tracking-widest text-white placeholder:text-slate-600"/>
               <button type="button" disabled={busy || !friendsNormalizeCode(codeInput)} onClick={sendByCode} className={`${btn} mt-2 w-full border-emerald-400/60 bg-emerald-500/20 text-emerald-100`}>フレンド申請を送る</button>
-              <p className="mt-2 text-[10px] font-bold leading-relaxed text-slate-400">ランキングの名前をタップしても、その人に申請できます。</p>
+              {codeNotice && (
+                <div ref={codeNoticeRef} role="status" data-friend-code-result className={`mt-2 rounded-xl border px-3 py-2 text-[11px] font-bold leading-relaxed ${FRIENDS_TONE_CLASS[codeNotice.tone] || FRIENDS_TONE_CLASS.info}`} style={JA_WRAP_STYLE}>{jaWrap(codeNotice.text)}
+                  {codeNotice.sent && <button type="button" data-friend-code-sent onClick={() => { setTab('requests'); setCodeNotice(null); }} className={`${btn} mt-2 w-full border-white/20 bg-slate-800 text-slate-200`}>送った申請を見る</button>}
+                </div>
+              )}
+              <p className="mt-2 text-[10px] font-bold leading-relaxed text-slate-400" style={JA_WRAP_STYLE}>{jaWrap('ランキングで顔のアイコンをタップしても、その人に申請できます。')}</p>
             </div>
             {(() => {
               const related = new Set([...groups.friends, ...groups.incoming, ...groups.outgoing, ...groups.blocked].map((view) => view.otherId));
