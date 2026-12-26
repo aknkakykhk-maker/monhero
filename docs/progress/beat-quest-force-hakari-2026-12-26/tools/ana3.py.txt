@@ -1,0 +1,14 @@
+import json,glob,math
+R=[json.loads(l) for f in sorted(glob.glob('r3-*.txt')) for l in open(f) if l[0]=='{']
+def ev(b,fl,sel=lambda r:True):
+    d=[]
+    for r in R:
+        F=sum(x['base']*(x['A']+b*x['bell']+fl*x['flute']) for x in r['row']); d.append((math.log(F)-sum(r['k'])/2,r))
+    c=sorted(x[0] for x in d)[len(d)//2]; e=[x[0]-c for x in d if sel(x[1])]
+    return c,e
+nb=lambda r:sum(x['bell'] for x in r['row']); nf=lambda r:sum(x['flute'] for x in r['row'])
+print(len(R),'組')
+for b,f in [(.5,.3),(.1,.7),(.1,.6),(.15,.7),(.1,.8),(0,.7),(.1,.5)]:
+    c,e=ev(b,f); a=[abs(math.exp(-x)-1) for x in e]
+    s=lambda q:(lambda v:f"{sum(v)/max(1,len(v)):+.2f}({len(v)})")(ev(b,f,q)[1])
+    print(f'鈴{b} 笛{f}: 15%以内 {sum(x<=.15 for x in a)} 25%以内 {sum(x<=.25 for x in a)} ばらつき {(sum(x*x for x in e)/len(e))**.5:.3f} | 式−実測: どちらも無し {s(lambda r:nb(r)==0 and nf(r)==0)} 鈴だけ {s(lambda r:nb(r)>0 and nf(r)==0)} 笛だけ {s(lambda r:nb(r)==0 and nf(r)>0)} 両方 {s(lambda r:nb(r)>0 and nf(r)>0)}')

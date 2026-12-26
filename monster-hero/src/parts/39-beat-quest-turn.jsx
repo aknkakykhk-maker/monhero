@@ -1154,12 +1154,12 @@ const BEAT_QUEST_TECH_FX = Object.freeze({
   pierce: Object.freeze({ name: '防御無視', s: '貫通', side: 'self', v: [20, 40], u: '%', turns: 0, w: 5, text: '敵の防御の一部を無視する' }),
   multi: Object.freeze({ name: '連撃', s: '連撃', side: 'self', v: [10, 20], u: '%', turns: 0, w: 6, text: '2回に分けて当たり、合計が増える' }),
   crit: Object.freeze({ name: 'クリ率アップ', s: 'クリ率', side: 'self', v: [10, 20], u: 'ポイント', turns: 0, w: 4, text: 'クリティカルが出やすい' }),
-  drain: Object.freeze({ name: '吸収', s: '吸収', side: 'self', v: [8, 15], u: '%', turns: 0, w: 5, text: '与えたダメージの一部で体力が戻る' }),
+  drain: Object.freeze({ name: '吸収', s: '吸収', side: 'self', v: [8, 15], u: '%', turns: 0, w: 5, text: '与えたダメージの一部だけライフを回復' }),
   first: Object.freeze({ name: '先制', s: '先制', side: 'self', v: [10, 30], u: '', turns: 2, w: 3, text: '素早さが上がり、先に動ける' }),
   atkUp: Object.freeze({ name: '攻撃アップ', s: '攻↑', side: 'ally', v: [10, 20], u: '%', turns: 2, w: 8, text: '味方全員の与えるダメージが増える' }),
   defUp: Object.freeze({ name: '防御アップ', s: '防↑', side: 'ally', v: [10, 20], u: '%', turns: 2, w: 7, text: '味方全員の受けるダメージが減る' }),
-  guts: Object.freeze({ name: 'ガッツ回復', s: 'ガッツ', side: 'self', v: [8, 16], u: '', turns: 0, w: 4, text: '自分のガッツが戻る' }),
-  regen: Object.freeze({ name: '自然回復', s: '回復', side: 'ally', v: [3, 6], u: '%', turns: 3, w: 8, text: 'ラウンドの終わりに、味方全員の体力が戻る' }),
+  guts: Object.freeze({ name: 'ガッツ回復', s: 'ガッツ', side: 'self', v: [8, 16], u: '', turns: 0, w: 4, text: '自分のガッツを回復' }),
+  regen: Object.freeze({ name: '自然回復', s: '回復', side: 'ally', v: [3, 6], u: '%', turns: 3, w: 8, text: 'ラウンドの終わりに、味方全員のライフを回復' }),
   // かばう(台帳 r1216-001 タンク型・PLAN.md §14-5): ほかの味方が受けるダメージの v% を代わりに受ける(1体を狙う技も全体の技も・自分が倒れていれば効かない)
   cover: Object.freeze({ name: 'かばう', s: 'かばう', side: 'self', v: [30, 50], u: '%', turns: 2, w: 5, text: 'ほかの味方が受けるダメージの一部を代わりに受ける' }),
   taunt: Object.freeze({ name: '挑発', s: '挑発', side: 'self', v: [20, 35], u: '', turns: 0, w: 2, text: '敵に狙われやすくなる(仲間をかばう)' }),
@@ -1975,10 +1975,10 @@ const beatQuestFoeAim = (st) => {
 };
 // 番を終える。perf … 成績 0〜1(数)か { rate, crit }。techId … 味方の技(敵の番は null・「ためる」は BEAT_QUEST_REST_ID)
 // 遊び方を教える戦い(r1213-001 追記13): 物語の第1話は負けない(味方の体力は1より下がらない)・第2話の最初の手下戦は敵の攻撃が半分。
-//   印は戦いの状態に持たず、遠征の run.story と run.step から決める(保存しない・画面ではなく計算に置く。ダメージ予測にもそのまま効く)
+//   印は戦いの状態に持たず、遠征の run(story・step・firstClear・lap)から決める(保存しない・画面ではなく計算に置く。ダメージ予測にもそのまま効く)
 const beatQuestLessonOf = (st) => {
-  const no = st && st.run ? Number(st.run.story) || 0 : 0;
-  return { hpFloor: no === 1 ? 1 : 0, foeAtk: no === 2 && st.run.step === 0 ? 0.5 : 1 };
+  const run = (st && st.run) || {}, no = Number(run.story) || 0, first = run.firstClear === true;
+  return { hpFloor: no === 1 && (first || run.lap === true) ? 1 : 0, foeAtk: no === 2 && first && run.step === 0 && st.foe.kind !== 'boss' ? 0.5 : 1 };
 };
 // ── 支援・回復のわざと、防ぐ番の別の行動(社長 12/14・台帳「防ぐ番の行動」「何もしない」) ──
 // 支援・回復のわざは当てない(ダメージを出さない)。効き目は攻める番と同じ★の曲線(beatQuestTechMul ÷ 1.5 = 0〜1)で決まる
@@ -2019,6 +2019,8 @@ const beatQuestGuardActs = (st) => {
 // act … 防ぐ番の別の行動(敵の番だけ): { idle: true }(何もしない)/ { i, techId }(支援・回復のわざ)。無ければ今までどおり防御
 // 敵の番の記録から、当たる前のライフ(m … その味方・i … 番号・hurt … 1体ぶんのダメージ)。h0 の無い前の記録は、今のライフにダメージを足して出す
 const beatQuestHpBefore = (log, m, i, hurt) => (Array.isArray(log.h0) && Number.isFinite(log.h0[i]) ? Math.max(0, Math.min(m.hpMax, log.h0[i])) : Math.min(m.hpMax, m.hp + hurt));
+// 敵の番の記録から、その味方が受けたダメージ(vs … 1体ごとの並び)。vs の無い前の記録は、全体の技なら合計の1/3
+const beatQuestHurtOf = (log, i) => (!log || log.k !== 'foe' ? 0 : Array.isArray(log.vs) ? Math.max(0, Number(log.vs[i]) || 0) : log.target === 'all' ? Math.round(log.v / 3) : log.aim === i ? log.v : 0);
 const beatQuestTurnApply = (st0, perf, techId, act = null) => {
   const st = JSON.parse(JSON.stringify(st0));
   const now = beatQuestTurnNow(st); if (!now) return st;
@@ -2155,25 +2157,27 @@ const beatQuestTurnApply = (st0, perf, techId, act = null) => {
     const guard = beatQuestGuardMul(guarded) * wall;
     const lesson = beatQuestLessonOf(st);
     const hurtOn = (m) => Math.round(beatQuestAtkValue(fa) * beatQuestDefFrac(m, kind, guard) * ((t ? t.power : 15) / 20) * BEAT_QUEST_FORMULA.foeK * weakMul * (1 - Math.min(90, beatQuestFxNum(m, 'defUp')) / 100) * (1 + foeHurt) * lesson.foeAtk * beatQuestElTakeMul(st.foe.el || beatQuestElOf(st.foe.sp), m.el || beatQuestElOf(m.sp)));
-    let aim = -1, hurt = 0;
+    let aim = -1; const vs = st.members.map(() => 0); // vs … 1体ごとの受けたダメージ(かわした子は0・かばった子は代わりに受けた分も)
     const quirk = st.armed ? beatQuestQuirkFoe(st, target !== 'all') : null, exFoe = st.armed ? beatQuestExFoe(st) : 1;
     const hurtAt = (j) => (st.armed ? Math.round(hurtOn(st.members[j]) * beatQuestArmTake(st, j) * quirk.mul * exFoe) : hurtOn(st.members[j]));
-    // 全体の技: 1体ぶんの 1/3 ずつ(記録の v は3体ぶんの合計の形のまま・今までと同じ読み方)
-    // かばう(r1216-001 タンク型): ほかの子への分の v% を、かばう子(生きている・いちばん数字の大きい子)が代わりに受ける。記録の v は今までどおり狙われた分
+    // 全体の技: 1体に当たる分は、1体を狙う技の 1/3
+    // かばう(r1216-001 タンク型): ほかの子への分の v% を、かばう子(生きている・いちばん数字の大きい子)が代わりに受ける。記録の v は、受けたダメージ(vs)の合計
     let covered = 0;
     const hit = (j, e) => {
-      if (st.armed) { covered += beatQuestArmHurt(st, j, e, lesson.hpFloor); return; }
+      if (st.armed) { covered += beatQuestArmHurt(st, j, e, lesson.hpFloor, vs); return; }
       let c = -1, cv = 0; st.members.forEach((x, k) => { const v = k !== j && x.hp > 0 ? beatQuestFxNum(x, 'cover') : 0; if (v > cv) { cv = v; c = k; } });
       const moved = c >= 0 ? Math.round(e * Math.min(100, cv) / 100) : 0;
-      st.members[j].hp = Math.max(lesson.hpFloor, st.members[j].hp - (e - moved));
-      if (moved > 0) { st.members[c].hp = Math.max(lesson.hpFloor, st.members[c].hp - moved); covered += moved; }
+      st.members[j].hp = Math.max(lesson.hpFloor, st.members[j].hp - (e - moved)); vs[j] += e - moved;
+      if (moved > 0) { st.members[c].hp = Math.max(lesson.hpFloor, st.members[c].hp - moved); vs[c] += moved; covered += moved; }
     };
     const h0 = st.members.map((m) => m.hp); // 当たる前のライフ。この技で倒れる子も場面に出し、前から倒れている子の帯は動かさない
-    if (target === 'all') { const each = []; st.members.forEach((m, j) => { if (m.hp > 0) { const e = Math.round(hurtAt(j) / 3); each.push(e); hit(j, e); } }); hurt = each.length ? Math.round((each.reduce((n, v) => n + v, 0) / each.length) * 3) : 0; }
-    if (target !== 'all') { aim = beatQuestFoeAim(st); hurt = hurtAt(aim); hit(aim, hurt); }
-    st.log.push({ k: 'foe', tech: t ? t.name : '', ...(t && t.bqRuleName ? { mv: t.bqRuleName } : {}), target, aim, rate: pre ? 0 : Math.round((story ? guarded : r) * 100), /* 防御の効き目(壁の強さ・見た目の段に使う。画面の字には出さない) */ ...(pre ? {} : { q: Math.round(raw * 100) }), /* 叩いた成績(画面に出す・r1223-878) */ v: hurt, h0, ...(p.jc && !pre ? { jc: p.jc } : {}), ...(drained ? { drained: true } : {}), ...(pre ? { pre } : {}), ...(wall > 1 ? { wall: true } : {}), ...(covered > 0 ? { cover: covered } : {}) });
+    if (target === 'all') st.members.forEach((m, j) => { if (m.hp > 0) hit(j, Math.round(hurtAt(j) / 3)); });
+    else { aim = beatQuestFoeAim(st); hit(aim, hurtAt(aim)); }
+    st.log.push({ k: 'foe', tech: t ? t.name : '', ...(t && t.bqRuleName ? { mv: t.bqRuleName } : {}), target, aim, rate: pre ? 0 : Math.round((story ? guarded : r) * 100), /* 防御の効き目(壁の強さ・見た目の段に使う。画面の字には出さない) */ ...(pre ? {} : { q: Math.round(raw * 100) }), /* 叩いた成績(画面に出す・r1223-878) */ v: 0, h0, ...(p.jc && !pre ? { jc: p.jc } : {}), ...(drained ? { drained: true } : {}), ...(pre ? { pre } : {}), ...(wall > 1 ? { wall: true } : {}), ...(covered > 0 ? { cover: covered } : {}) });
     beatQuestFoeFxAfterTurn(st);
-    if (st.armed) { const ev = beatQuestQuirkAfter(st, lesson.hpFloor); if (st.tl) beatQuestTalentFoeDone(st0, st, raw, !pre); beatQuestArmFoeDone(st); st.members.forEach((x) => beatQuestExGain(x, 'guard', raw)); if (quirk.say || ev.length) st.log[st.log.length - 1].quirk = [...(quirk.say ? [quirk.say] : []), ...ev]; }
+    const foeLog = st.log[st.log.length - 1], ev = st.armed ? beatQuestQuirkAfter(st, lesson.hpFloor, vs) : [];
+    Object.assign(foeLog, { v: vs.reduce((n, v) => n + v, 0), vs, h1: st.members.map((m) => m.hp) }); // h1 … 当たった直後のライフ(ラウンドの終わりの回復が入る前)
+    if (st.armed) { if (st.tl) beatQuestTalentFoeDone(st0, st, raw, !pre); beatQuestArmFoeDone(st); st.members.forEach((x) => beatQuestExGain(x, 'guard', raw)); if (quirk.say || ev.length) foeLog.quirk = [...(quirk.say ? [quirk.say] : []), ...ev]; }
   }
   if (st.armed) beatQuestExFlush(st);
   st.queue.shift();
@@ -2450,7 +2454,7 @@ const BEAT_QUEST_GEAR_BASES = Object.freeze([
   Object.freeze({ id: 'flick_wing', slot: 'inst', rarity: 'U', name: 'フリックの羽', flat: Object.freeze({ atkFlat: 15 }), fx: { flick: 1 }, gain: `フリックの成績の重み +${beatQuestGearPct(BEAT_QUEST_GEAR_NOTE_FACE.flick - 1)}%`, cost: `ほかの重み −${beatQuestGearPct(1 - BEAT_QUEST_GEAR_NOTE_FACE.flickOther)}%` }),
   Object.freeze({ id: 'heavy_shield', slot: 'charm', rarity: 'R', name: '重い盾', flat: Object.freeze({ hpFlat: 72, defFlat: 26, spdFlat: -2 }), fx: { guardUp: 0.08, atk: -0.04, hateBias: 0.08 }, gain: '防御 +8%', cost: '攻撃 −4%' }),
   Object.freeze({ id: 'gamble_ring', slot: 'deco', rarity: 'R', name: '賭けの指輪', flat: Object.freeze({ atkFlat: 24 }), fx: { gamble: 1 }, gain: `成績${beatQuestGearPct(BEAT_QUEST_GEAR_CAP.gambleAt)}%以上でダメージ +${beatQuestGearPct(BEAT_QUEST_GEAR_CAP.gambleUp)}%`, cost: `未満はダメージ −${beatQuestGearPct(1 - BEAT_QUEST_GEAR_CAP.gambleDown)}%` }),
-  Object.freeze({ id: 'heal_flower', slot: 'charm', rarity: 'R', name: '癒しの花', flat: Object.freeze({ hpFlat: 52, defFlat: 12 }), fx: { healer: 1 }, gain: '技で全員の体力が戻る', cost: '攻撃できない' }),
+  Object.freeze({ id: 'heal_flower', slot: 'charm', rarity: 'R', name: '癒しの花', flat: Object.freeze({ hpFlat: 52, defFlat: 12 }), fx: { healer: 1 }, gain: '技で全員のライフを回復', cost: '攻撃できない' }),
   Object.freeze({ id: 'mu_horn', slot: 'deco', rarity: 'L', name: 'ムーの角笛', flat: Object.freeze({ atkFlat: 15, defFlat: 12 }), fx: { gutsUp: 1.2, foeHurt: 0.06 }, gain: '毎ラウンドのガッツ回復 1.2倍', cost: '敵の技のダメージ +6%' }),
   Object.freeze({ id: 'cursed_mask', slot: 'deco', rarity: 'L', name: '呪いの仮面', flat: Object.freeze({ hpFlat: 48, defFlat: 20 }), fx: { drop: 1, foeHurt: 0.08 }, gain: '戦利品の候補が1つ増える', cost: '敵の技のダメージ +8%(呪い)' }),
   // 打楽器の組(セット・設計書 §A-5・2026-12-13 窓口の判断 r1211-038 追記13)。1品はレア(U)・攻撃 +3%。組の効き目は BEAT_QUEST_SETS

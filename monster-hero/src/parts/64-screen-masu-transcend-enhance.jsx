@@ -17,6 +17,7 @@ function MasuTranscendEnhanceScreen({
   transcendResetError, transcendResetOpen, useTranscendResetScroll,
 })  {
 
+      const countGuard = useCountGuard(); // 変換するポイントの欄が空・0 のあいだは決めさせない(41-screen-ui.jsx)
       const masu = getMasuMon(masuMonDetail.id) || masuMonDetail;
       const base = ALL_PLAYER_MONSTERS[masu.baseId];
       const normalized = normalizeMasuProgression(masu);
@@ -73,6 +74,7 @@ function MasuTranscendEnhanceScreen({
       const exchangeMax = transcendPsycheExchange(psycheHave, Number.MAX_SAFE_INTEGER).maxPoints;
       const exchangeWant = Math.max(1, Math.min(Math.max(1, exchangeMax), transcendExchangeWant));
       const exchangeQuote = transcendPsycheExchange(psycheHave, exchangeWant);
+      const exchangeShown = countGuard.short ? transcendPsycheExchange(psycheHave, 0) : exchangeQuote; // 見積もりに出す数。欄が空・0 のあいだは0ポイント
       const setWant = (n) => setTranscendExchangeWant(Math.max(1, Math.min(Math.max(1, exchangeMax), n)));
       const openExchange = () => { setTranscendExchangeError(''); setTranscendExchangeWant(exchangeMax>0?1:1); setTranscendExchangeOpen(true); };
       const speciesFruitId = masuSpeciesTranscendFruitItemId(masu.baseId);
@@ -254,7 +256,7 @@ function MasuTranscendEnhanceScreen({
                   : <>
                     <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-2 rounded-xl bg-black/30 p-2.5">
                       <PressRepeatButton aria-label="変換するポイントを減らす" disabled={exchangeWant<=1} onPress={()=>setWant(exchangeWant-1)} className="min-h-[44px] rounded-xl bg-slate-700 text-xl font-black disabled:opacity-30">−</PressRepeatButton>
-                      <div className="flex items-center justify-center gap-1 leading-none">{/* 変換するポイントは直接打ち込める(2026-11-07 社長)。変換できる数を超えたらそこへ合わせる */}<CountInput value={exchangeWant} min={1} max={exchangeMax} onChange={setWant} unit="P" label="変換するポイント" className="w-20" dataAttrs={{'data-transcend-exchange-want':exchangeWant}}/><span className="text-[10px] font-bold text-slate-400">P</span></div>
+                      <div className="flex items-center justify-center gap-1 leading-none">{/* 変換するポイントは直接打ち込める(2026-11-07 社長)。変換できる数を超えたらそこへ合わせる */}<CountInput value={exchangeWant} min={1} max={exchangeMax} onChange={setWant} onShort={countGuard.onShort} unit="P" label="変換するポイント" className="w-20" dataAttrs={{'data-transcend-exchange-want':exchangeWant}}/><span className="text-[10px] font-bold text-slate-400">P</span></div>
                       <PressRepeatButton aria-label="変換するポイントを増やす" disabled={exchangeWant>=exchangeMax} onPress={()=>setWant(exchangeWant+1)} className="min-h-[44px] rounded-xl bg-fuchsia-700 text-xl font-black disabled:bg-slate-700 disabled:opacity-30">＋</PressRepeatButton>
                     </div>
                     <div className="grid grid-cols-3 gap-1.5">
@@ -263,16 +265,16 @@ function MasuTranscendEnhanceScreen({
                       ))}
                     </div>
                     <div className="rounded-xl border border-fuchsia-400/30 bg-fuchsia-950/25 p-3 space-y-1 text-[10px] font-black">
-                      <div className="flex justify-between"><span className="text-slate-300">使う🌈</span><span className="font-mono text-white">{exchangeQuote.psycheCost.toLocaleString()}</span></div>
-                      <div className="flex justify-between"><span className="text-slate-300">交換後の🌈</span><span className="font-mono text-white">{exchangeQuote.nextPsyche.toLocaleString()}</span></div>
-                      <div className="flex justify-between"><span className="text-slate-300">超越ポイント</span><span className="font-mono text-fuchsia-200">{points} → {points+exchangeQuote.points}</span></div>
+                      <div className="flex justify-between"><span className="text-slate-300">使う🌈</span><span className="font-mono text-white">{exchangeShown.psycheCost.toLocaleString()}</span></div>
+                      <div className="flex justify-between"><span className="text-slate-300">交換後の🌈</span><span className="font-mono text-white">{exchangeShown.nextPsyche.toLocaleString()}</span></div>
+                      <div className="flex justify-between"><span className="text-slate-300">超越ポイント</span><span className="font-mono text-fuchsia-200">{points} → {points+exchangeShown.points}</span></div>
                     </div>
-                    <div className="text-[11px] font-bold text-slate-400">{TRANSCEND_PSYCHE_PER_POINT.toLocaleString()}個に満たない端数は消費しません。変換したポイントは、いま開いている「{masu.name}」に入ります。</div>
+                    <div className="text-[11px] font-bold text-slate-400">{countGuard.note?<span data-transcend-exchange-note role="alert" className="text-red-300">1ポイント以上を入れてください。</span>:<>{TRANSCEND_PSYCHE_PER_POINT.toLocaleString()}個に満たない端数は消費しません。</>}変換したポイントは、いま開いている「{masu.name}」に入ります。</div>
                   </>}
                 {transcendExchangeError&&<div className="text-[10px] font-black text-red-400">{transcendExchangeError}</div>}
                 <div className="grid grid-cols-2 gap-2">
                   <button type="button" onClick={()=>setTranscendExchangeOpen(false)} className="mh-button mh-button-secondary min-h-[52px] rounded-xl bg-slate-800 text-slate-200 font-black text-[12px] active:scale-95">閉じる</button>
-                  <button type="button" data-transcend-exchange-commit disabled={!exchangeQuote.ok} onClick={runExchange} className="mh-button mh-button-primary min-h-[52px] rounded-xl bg-fuchsia-600 text-white font-black text-[13px] disabled:opacity-30 active:scale-95">この内容で変換</button>
+                  <button type="button" data-transcend-exchange-commit disabled={!exchangeQuote.ok} {...countGuard.press} onClick={countGuard.guard(runExchange)} className="mh-button mh-button-primary min-h-[52px] rounded-xl bg-fuchsia-600 text-white font-black text-[13px] disabled:opacity-30 active:scale-95">この内容で変換</button>
                 </div>
               </div>
             </div>

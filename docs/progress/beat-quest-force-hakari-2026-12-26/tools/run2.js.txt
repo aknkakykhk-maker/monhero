@@ -1,0 +1,5 @@
+const {Q,setup,force,kOf,part,REPS,A}=require('./h.js');
+// 組 = [話, 名前, 土台の武器(1体ごと), 替える武器]。持つモンスターも回す
+const C=[[3,'1本',[[],[],[]]],[6,'3本',[['spear','sword'],['axe','katana'],['whip','stick']]],[8,'4本',[['spear','sword','stick'],['axe','katana','dagger'],['whip','fan','spear']]],[10,'4本',[['spear','sword','stick'],['axe','katana','scythe'],['whip','fan','hammer']]]],N=['gauntlet','dagger','sword'];
+const jobs=[];for(const [no,,base] of C)for(const rate of [0.5,0.65,0.8])for(const f of N){jobs.push([no,rate,'なし:'+f,base,[f,f,f]]);for(const h of ['bell','flute'])for(const n of [1,2,3])for(const rot of n===3?[0]:[0,1,2])jobs.push([no,rate,`${h}${n}:${f}`,base,[0,1,2].map(i=>((i+rot)%3)<n?h:f)]);}
+jobs.forEach(([no,rate,name,base,fill],j)=>{if(j%4!==part)return;const set=setup(no,base.map((r,i)=>[...r,fill[i]]));let a=[];for(let s=0;s<REPS;s++)a.push(kOf(no,set,rate,s+1));console.log(JSON.stringify({no,rate,name,F:force(set),k:a}));});

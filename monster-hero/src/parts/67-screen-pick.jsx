@@ -25,6 +25,7 @@ function SkipPickScreen({
     const chosenKeys=new Set(chosen.map(skipMonKey));
     const slotLabels=['勇者モン','供モン1','供モン2','供モン3'];
     const slotMons=[skipFlow.hero,...(skipFlow.allies||[])];
+    const countGuard=useCountGuard(); // 枚数の欄が空・0 のあいだは決めさせない(41-screen-ui.jsx)
     return(
     <div style={{position:'absolute',inset:0,backgroundColor:'#020617',zIndex:30000}} className="absolute inset-0 p-4 pt-6 flex flex-col overflow-hidden">
       <div className="mb-2 flex items-center justify-between px-2 shrink-0"><button type="button" aria-label="戻る" onClick={closeBattleSkip} className="mh-button mh-button-secondary -ml-1 flex shrink-0 items-center gap-0.5 p-3 text-slate-400 active:scale-90"><ArrowLeft size={20}/><span className="whitespace-nowrap text-[11px] font-black">戻る</span></button><h2 className="text-lg font-black italic text-teal-400 uppercase tracking-widest">スキップ・{label}</h2><div className="w-[76px]"/></div>
@@ -56,19 +57,19 @@ function SkipPickScreen({
         </div>
       </div>
       <div className="w-full max-w-md mx-auto shrink-0 pt-2">
-        <div className="text-[10px] text-slate-400 font-bold text-center mb-1">{item?.name} 所持数 {ownedItems[skipFlow.itemId]||0} 枚</div>
+        <div data-skip-count-label className={`text-[10px] font-bold text-center mb-1 ${countGuard.note?'text-red-300':'text-slate-400'}`} role={countGuard.note?'alert':undefined}>{countGuard.note?'1枚以上を入れてください':`${item?.name} 所持数 ${ownedItems[skipFlow.itemId]||0} 枚`}</div>
         {/* まとめて使う枚数。1周ぶんの報酬×枚数をまとめて受け取れる */}
         {(()=>{const max=skipMaxCount(skipFlow.itemId);const n=skipFlowCount();return(
           <div className="flex items-center gap-2 mb-2">
             <span className="text-[10px] font-black text-slate-400 shrink-0">使う枚数</span>
             <button disabled={n<=1} onClick={()=>changeSkipCount(n-1)} aria-label="使う枚数を1枚減らす" className="shrink-0 w-11 h-11 rounded-xl bg-slate-800 text-white font-black text-lg active:scale-95 disabled:opacity-30">−</button>
             {/* 枚数は直接打ち込める(2026-10-20 社長「クイックでのスキップチケットも直接入力できるようにして」) */}
-            <div className="flex flex-1 min-w-0 items-center justify-center gap-1"><CountInput value={n} max={max} onChange={changeSkipCount} unit="枚" label="使う枚数" className="w-16" dataAttrs={{'data-skip-count-input':true}}/><span className="shrink-0 text-[10px] font-black text-slate-400">/ {max}枚</span></div>
+            <div className="flex flex-1 min-w-0 items-center justify-center gap-1"><CountInput value={n} max={max} onChange={changeSkipCount} unit="枚" label="使う枚数" onShort={countGuard.onShort} className="w-16" dataAttrs={{'data-skip-count-input':true}}/><span className="shrink-0 text-[10px] font-black text-slate-400">/ {max}枚</span></div>
             <button disabled={n>=max} onClick={()=>changeSkipCount(n+1)} aria-label="使う枚数を1枚増やす" className="shrink-0 w-11 h-11 rounded-xl bg-slate-800 text-white font-black text-lg active:scale-95 disabled:opacity-30">＋</button>
             <button disabled={n>=max} onClick={()=>changeSkipCount(max)} className="shrink-0 h-11 px-3 rounded-xl bg-slate-700 text-white font-black text-[11px] active:scale-95 disabled:opacity-30">全部</button>
           </div>
         );})()}
-        <button disabled={!skipFlow.hero} onClick={()=>setSkipConfirmOpen(true)} className="w-full min-h-[52px] rounded-2xl bg-teal-600 text-white font-black text-sm uppercase shadow-lg active:scale-[.98] disabled:bg-slate-800 disabled:text-slate-500">決定</button>
+        <button disabled={!skipFlow.hero} {...countGuard.press} onClick={countGuard.guard(()=>setSkipConfirmOpen(true))} className="w-full min-h-[52px] rounded-2xl bg-teal-600 text-white font-black text-sm uppercase shadow-lg active:scale-[.98] disabled:bg-slate-800 disabled:text-slate-500">決定</button>
       </div>
     </div>);
 }

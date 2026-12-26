@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// ビートクエスト体験版の公開の印2つがそろっているかを、ソースの文字だけで確かめる(ブラウザは使わない・すぐ終わる)。
+// ビートクエスト体験版の公開の印4つがそろっているかを、ソースの文字だけで確かめる(ブラウザは使わない・すぐ終わる)。
 //   BEAT_QUEST_RELEASE(39-beat-quest.jsx)と BEAT_QUEST_TRIAL_NOTICE_RELEASE(10-core.jsx)は必ず一緒に切り替える。
 //   片方だけ真で配ると、お知らせ・ヘルプの一覧(読み込みの途中で作る)と入口の出方が食い違う(10-core.jsx の注・2026-12-16 に起きた)。
 //   真にした時の画面の出方は beat-quest-release-flip-check.js(ブラウザ)が見る。
@@ -15,6 +15,11 @@ const notice = flagOf('monster-hero/src/parts/10-core.jsx', 'BEAT_QUEST_TRIAL_NO
 ok('公開の印 BEAT_QUEST_RELEASE が true / false の形で1つある', rel !== null, String(rel));
 ok('お知らせの印 BEAT_QUEST_TRIAL_NOTICE_RELEASE が true / false の形で1つある', notice !== null, String(notice));
 ok('印2つの値がそろっている(片方だけ真で配らない)', rel !== null && rel === notice, `BEAT_QUEST_RELEASE=${rel} / BEAT_QUEST_TRIAL_NOTICE_RELEASE=${notice}`);
+// 一緒に真にする残りの2つ。切のまま公開すると、お知らせ・ヘルプに書いた物(持って戦う武器・アビリティ)が画面に無い
+for (const [file, name] of [['39-beat-quest-wield.jsx', 'BEAT_QUEST_WIELD_RELEASE'], ['39-beat-quest-perk-ui.jsx', 'BEAT_QUEST_PERK_ON']]) {
+  const v = flagOf(`monster-hero/src/parts/${file}`, name);
+  ok(`${name} が BEAT_QUEST_RELEASE とそろっている`, v !== null && v === rel, `${name}=${v} / BEAT_QUEST_RELEASE=${rel}`);
+}
 // お知らせの印の見方は「両方真のときだけ」(片方だけ真なら出さない)
 const r17 = read('monster-hero/src/parts/17-release-changelog-login-missions.jsx');
 ok('RELEASE_FLAGS.beatQuestTrial は両方の印が真のときだけ真', /get beatQuestTrial\(\)\s*\{\s*if \(BEAT_QUEST_TRIAL_NOTICE_RELEASE !== true\) return false;\s*try \{ return BEAT_QUEST_RELEASE === true;/.test(r17));

@@ -299,6 +299,7 @@ const XmasNovelDeathFace = ({ g, open }) => (
 );
 const XmasNovelDeaths = ({ script, save, route, inRead, onBack, onJump }) => {
   const [pick, setPick] = useState(null); // { g, i }
+  useMhBackLayer(() => setPick(null), !!pick, '[data-xmas-novel-host]');
   const [seenIds, setSeenIds] = useState(null); // 前に図鑑で見た物(「新」の印と並びの順)
   useEffect(() => {
     let alive = true;

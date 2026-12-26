@@ -17,7 +17,12 @@ const { serve, boot } = m.exports;
   const server = await serve(), browser = await require('playwright').chromium.launch({ executablePath: '/opt/pw-browsers/chromium' });
   const now = (page) => page.evaluate(() => { const s = window.__mhExpeditionProbe.now(), read = (k) => JSON.parse(localStorage.getItem(k) || '0'); return { ...s, saved: read('mh_gold'), clears: read('mh_quick_clears_Beginner'), xp: read('mh_breeder_xp'), auto: JSON.parse(localStorage.getItem('mh_auto_settings_v1')).quickRun.autoStart }; });
   // 場面が来た、その瞬間に離れる(画面の中で待つ)
-  const leaveWhen = (page, cond, screen) => page.evaluate(([c, to]) => new Promise((resolve) => { const ok = new Function('s', `return ${c}`), t0 = Date.now(); const id = setInterval(() => { const s = window.__mhExpeditionProbe.now(); if (ok(s) || Date.now() - t0 > 120000) { clearInterval(id); const hit = ok(s); window.__mhExpeditionProbe.go(to); resolve(hit ? s : null); } }, 15); }), [cond, screen]);
+  //   時計(15ミリ秒ごと)だけだと、出たその場で先へ進む画面(∞の間の結果・成長)を捕まえられない。画面が書き変わった瞬間にも見る(2026-12-26)
+  const leaveWhen = (page, cond, screen) => page.evaluate(([c, to]) => new Promise((resolve) => {
+    const ok = new Function('s', `return ${c}`), t0 = Date.now(); let done = false, id = 0, seen = null;
+    const look = () => { if (done) return; const s = window.__mhExpeditionProbe.now(), hit = ok(s); if (!hit && Date.now() - t0 <= 120000) return; done = true; clearInterval(id); seen.disconnect(); window.__mhExpeditionProbe.go(to); resolve(hit ? s : null); };
+    seen = new MutationObserver(look); seen.observe(document.documentElement, { subtree: true, childList: true, attributes: true, characterData: true }); id = setInterval(look, 15);
+  }), [cond, screen]);
   const gone = async (page, screen, ms = 5000) => { await page.waitForFunction(() => !window.__mhExpeditionProbe.now().stage, null, { timeout: 25000 }).catch(() => {}); await page.waitForTimeout(ms); const s = await now(page); return { ok: !s.stage && !s.infinite && s.screen === screen && !(await page.$('[data-quick-anywhere],[data-quick-run-band],[data-card-quick-run]')), s }; };
   const start = async (page) => { const ok = await page.evaluate(() => window.__mhExpeditionProbe.run()); if (!ok) throw new Error('∞を始められない'); };
   const shot = async (page, name) => { if (SHOT) { fs.mkdirSync(SHOT, { recursive: true }); await page.screenshot({ path: path.join(SHOT, `${name}.jpg`), type: 'jpeg', quality: 85 }); } };
@@ -48,7 +53,7 @@ const { serve, boot } = m.exports;
       // 倒したWAVEのぶんまで入る(社長 r1223-536): WAVE5 を倒した後と、WAVE6 の始めは、同じごほうび
       const { page, fatal } = await boot(browser, false); await page.waitForTimeout(2500); const got = [];
       for (const cond of ["s.wave===5&&s.stage==='BATTLE'&&s.hp!==null&&s.hp<=0", "s.wave===5&&(s.stage==='WAVE_RESULT'||s.stage==='QUICK_GROWTH')", "s.wave===6&&s.stage==='BATTLE'&&s.hp>0"]) {
-        // 結果〜成長の画面はとても短く、見張り(15ミリ秒ごと)が1周めで捕まえ損ねる事がある。2周めで捕まえると、終わった周のごほうびまで足されて違って見えた(2026-12-26)。
+        // 結果〜成長の画面はとても短く、見張りが1周めで捕まえ損ねる事がある。2周めで捕まえると、終わった周のごほうびまで足されて違って見えた(2026-12-26)。
         // 2周めに入ったら離れてやり直し、1周めで捕まえた回だけを比べる(8回とも捕まえられなければ赤)
         let row = ['1周めで捕まえられない', 0, 0, false];
         for (let k = 0; k < 8; k++) { const b = await now(page); await start(page); const at = await leaveWhen(page, `(${cond})||s.loops>=2`, 'HOME'), g = await gone(page, 'HOME', 1200); if (!at || at.loops >= 2) continue; row = [`${at.stage} ${at.wave}`, g.s.saved - b.saved, g.s.xp - b.xp, g.ok && g.s.clears === b.clears]; break; }

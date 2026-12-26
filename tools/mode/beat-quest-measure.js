@@ -36,7 +36,7 @@ const Q = vm.runInNewContext([
     'beatQuestWeaponPlusMax, beatQuestSubSlots, beatQuestWeaponState, beatQuestEquipOf, beatQuestMemberWeaponTechs, beatQuestWeaponFx, ' +
     'beatGearNormalize, beatGearNormalizeLoadout, beatGearSlotOf, beatQuestOwnTechs, beatQuestLoadout, beatQuestStoryBossOf, beatQuestRng, ' +
     'beatQuestTypeOf, beatQuestAimWeights, beatQuestGearAtkMul, beatQuestSupportOf, beatQuestTechById, beatQuestTechCost, beatQuestPickTechFor, ' +
-    'beatQuestGearPerf, beatQuestPerfOf, beatQuestRunStart, beatQuestTurnNow, beatQuestTurnApply, beatQuestRunSettle, beatQuestRunNext, ' +
+    'beatQuestGearPerf, beatQuestPerfOf, beatQuestRunStart, beatQuestTurnNow, beatQuestTurnApply, beatQuestHurtOf, beatQuestRunSettle, beatQuestRunNext, ' +
     'beatQuestRunPlan, BEAT_QUEST_STORY_MINIONS, beatQuestStoryMinionPool, beatQuestTechChart, beatQuestTechSong, beatQuestTechRank, beatQuestTechDan, beatQuestDanStory, beatQuestDanCap, beatQuestDanShift, BEAT_QUEST_DAN_CAP, BEAT_QUEST_RANK_DAN, BEAT_QUEST_ARM_GIFTS, beatQuestArmGiftsOf, beatQuestArmGiftLeft, beatQuestArmGiftGive, beatQuestArmSlotsAt, beatQuestForceGot, beatQuestForceOf, beatQuestForceSum, beatQuestForceTeam, beatQuestForceNeed, BEAT_QUEST_SONG_POOL, beatQuestFoeTechNow, BEAT_QUEST_ARM_ROLES, beatQuestFoeStats, beatQuestTurnStart, beatQuestBossTimed, beatQuestAdventurePower, beatQuestFightExp, beatQuestGuardActs, beatQuestWeaponDropRoll, ' +
     'BEAT_QUEST_TRAIN_SPOTS, beatQuestTrainPlan, beatQuestTrainLevels, beatQuestTrainLord, beatQuestAdventureRewardLv, beatQuestLevelOf, beatQuestTrainBiasDrop, beatQuestTrainDropGroups, beatQuestRunReward, beatQuestRunDropDone, beatQuestRunDropGuard, beatQuestWeaponDropOf, beatQuestCorridorChapter, beatQuestCorridorTierCap, beatQuestRankDropLo, beatQuestRankDropHi, beatQuestWeaponsAddFromLog, beatQuestRankScore })',
 ].join('\n;\n'), { console, ALL_PLAYER_MONSTERS: require('../masmon-battle/load.js').load().data.ALL_PLAYER_MONSTERS });
@@ -150,7 +150,7 @@ const fight = ({ party, equip: initial }, { boss, difficulty = 2, seed, mean, st
     st.run = { step: 0, foes, exp: 0, bossDealt: 0, ended: false, gained: 0, seed, train: train.id, ch, ...(trainLv === null ? {} : { trainLv, trainFocus: '' }) };
   } else {
     st = Q.beatQuestRunStart({ party, boss, tier: difficulty, seed, equip, progression: !!story });
-    if (story) st.run.story = story;
+    if (story) Object.assign(st.run, { story, firstClear: true }); // 初めて挑む時の形で測る
   }
   const per = [], support = {}, last = new Set();
   let n = 0, turns = 0, after = 0, afterSupport = 0, reached = false;

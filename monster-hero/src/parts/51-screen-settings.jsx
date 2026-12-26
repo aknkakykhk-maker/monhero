@@ -156,6 +156,7 @@ function SettingsScreen({ onBack, onOpenAudioSettings, onOpenBgmArrangement, onO
   const homeComment = homeComment0.explicit || homeV2At() ? homeComment0 : { ...homeComment0, on: true };
   // 行動カードの見た目(71-screen-battle.jsx の BATTLE_CARD_LOOK。端末に保存する。バトル画面は開くたびに読む)
   const [battleCardLook, setBattleCardLook] = useState(() => BATTLE_CARD_LOOK.value);
+  const [battleNumStyle, setBattleNumStyle] = useState(() => BATTLE_NUM_STYLE.value);
   // 新しい見た目では、助手・時間帯・更新のお知らせも設定画面の中の1ページにする(いちばん上は 51-settings-stone.jsx の SettingsStoneTop)
   const [stonePage, setStonePage] = useState(null);
   if (assetDownloadOpen) return <AssetDownloadPage onBack={() => setAssetDownloadOpen(false)}/>;
@@ -177,6 +178,10 @@ function SettingsScreen({ onBack, onOpenAudioSettings, onOpenBgmArrangement, onO
               desc={jaWrap('タクティクスバトル(新)の手札のカードの見た目を選びます。カードの効果や大きさ・操作は同じです。')}
               items={BATTLE_CARD_LOOKS.map(o => ({ ...o, attrs: { 'data-battle-card-look': o.id } }))}
               value={battleCardLook} onChange={id => setBattleCardLook(BATTLE_CARD_LOOK.set(id))}/>
+            <SettingsChoice data-battle-num-setting className="border-t border-white/10 pt-3" title="ダメージの表示"
+              desc={jaWrap(BATTLE_NUM_STYLE_DESC)}
+              items={BATTLE_NUM_STYLES.map(o => ({ ...o, attrs: { 'data-battle-num-style': o.id } }))}
+              value={battleNumStyle} onChange={id => setBattleNumStyle(BATTLE_NUM_STYLE.set(id))}/>
             {BATTLE_FX_SETTING_ITEMS.map(item => {
               const current = normalizeBattleFxSettings(battleFxSettings)[item.key];
               // 「入れる/入れない」の2つだけの項目はランプ。灯っている = ON(保存する値は前のまま 'ON' / 'OFF')

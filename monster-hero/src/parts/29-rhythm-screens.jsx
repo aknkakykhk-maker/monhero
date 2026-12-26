@@ -1857,7 +1857,7 @@ const rhythmSelectNoticeOpen=(state,playedSongCount,isShortScreen)=>isShortScree
   :(!state.noticeTouched&&playedSongCount>=RHYTHM_NOTICE_FOLD_PLAYED_SONGS?false:state.noticeOpen);
 const RhythmSongSelect=({songs,difficulties,bestRecords,onPlay,notice=null,noticeHidden=0,footer=null,actionExtra=null,emptyText='遊べる譜面がまだありません。',spotClass=null,
   songId='',difficultyId='',onSongId=null,onDifficultyId=null,view=null,onView=null,
-  listScrollTop=null,onListScrollTop=null,toolbarExtra=null,playLabel='決定',playDisabled=false,hideRandom=false,roomPanel=false,unlockAll=false,songLock=null,scrollToSelected=false,detailInfoPanel=false,onListen=null,onListenOptions=null,squeezeWide=false,soloPanel=false})=>{
+  listScrollTop=null,onListScrollTop=null,toolbarExtra=null,playLabel='決定',playDisabled=false,hideRandom=false,roomPanel=false,unlockAll=false,songLock=null,scrollToSelected=false,detailInfoPanel=false,onListen=null,onListenOptions=null,squeezeWide=false,soloPanel=false,roomLayout=''})=>{
   const spot=name=>(typeof spotClass==='function'?spotClass(name):'');
   const rfb=(soloPanel||roomPanel)&&homeRefreshOn(); // 全画面の一新(42-refresh-f.jsx)。公開の印が切の端末では何も変わらない
   // 演奏へ入る前に、タップ音を作り置きしておく
@@ -1917,7 +1917,10 @@ const RhythmSongSelect=({songs,difficulties,bestRecords,onPlay,notice=null,notic
   // 曲鑑賞で流す難易度(詳細の窓の中だけで選ぶ。保存しない。開くたびに今の難易度から始める)
   const [listenDiffId,setListenDiffId]=React.useState('');
   // 見えている向き(🔄横で絵を回しているときも横)。版の切り替えの置き場所を決める(2026-11-22 社長「曲が選べるやつのサイズを考えてない」)
-  const [viewWide,setViewWide]=React.useState(()=>orientationIsLandscape());
+  // roomLayout … マルチの選曲だけが渡す並びの名前('wide' 広い画面 / 'slim' ふつうの縦)。中の作りを縦の形にそろえ、並べ方は 42-refresh-f.jsx の refreshBeatRoomSelectCss が決める。
+  //   1人の曲選びは渡さないので、何も変わらない
+  const [viewLandscape,setViewWide]=React.useState(()=>orientationIsLandscape());
+  const viewWide=viewLandscape&&!roomLayout;
   useEffect(()=>{
     if(typeof window==='undefined'||typeof window.matchMedia!=='function')return undefined;
     const mql=window.matchMedia('(orientation: landscape)');
@@ -2572,7 +2575,7 @@ const RhythmSongSelect=({songs,difficulties,bestRecords,onPlay,notice=null,notic
                   字を小さくし、入らなければ2行に折り、それでも入らないときだけ「…」。縦の低い画面(高さ700以下)は一覧の場所を残すため1行のまま */}
               {(()=>{const wideVer=viewWide&&versionsOf(song).length>1,shortTate=!viewWide;/* 縦は細い欄なので曲名は1行(入らない時だけ折る) */
                 // 縦は2行ぶん(43px)の高さの中で3行まで(題と副題が別のかたまりなので)。縦の低い画面は1行、入らない曲名だけ2〜3行
-                if(rfb)return <RhythmFitTitle key={song.songId} song={song} maxPx={viewWide?18:17} oneMinPx={15} minPx={10} lines={4} maxH={viewWide?46:isShortScreen?36:42} lastH={47} className="block min-w-0 flex-1 overflow-hidden font-black leading-[1.15] text-white"/>;
+                if(rfb)return <RhythmFitTitle key={song.songId} song={song} maxPx={roomLayout==='wide'?22:roomLayout==='slim'?16:viewWide?18:17} oneMinPx={roomLayout==='slim'?13:15} minPx={10} lines={roomLayout==='slim'?2:4} maxH={roomLayout==='wide'?56:roomLayout==='slim'?26:viewWide?46:isShortScreen?36:42} lastH={47} className="block min-w-0 flex-1 overflow-hidden font-black leading-[1.15] text-white"/>;
                 const squeeze=viewWide&&noteFit>=5;/* 横で欄があふれる5段目: 9pxまで縮めて1行、入らなければ13px以下で2行まで(「…」にしない) */
                 return <RhythmFitTitle key={`${song.songId}:${squeeze?5:0}`} song={song} maxPx={squeeze?13:shortTate?15:wideVer?14:viewWide?16:17} minPx={squeeze?9:10} lines={squeeze?2:3}
                   maxH={shortTate?38:viewWide?0:43}

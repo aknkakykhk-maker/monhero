@@ -3404,6 +3404,14 @@ const createAnimationStyle = () => {
       /* 話している助手の顔も、上部ゾーンのゲストの顔と同じく 0.6倍 */
       [data-event-story][data-story-zones] [data-story-speaker] { zoom: .6; }
     }
+    /* 場面の説明の帯だけの行(話し手がいない・data-story-band-only・60-app.jsx): 低い画面では、空の台詞の欄を畳んで窓を縮め、帯に高さを回す。
+       横 844×390 で招待状などの長い帯の上が画面の外へ切れ、窓の題にも重なっていた(2026-12-26 点検)。ボタンの列は窓の下なので、位置は変わらない */
+    @media (orientation: landscape) and (max-height: 500px), (orientation: portrait) and (max-height: 620px) {
+      [data-event-story][data-story-band-only][data-story-zones] [data-story-sheet][data-story-sheet] { height: auto !important; }
+      [data-event-story][data-story-band-only][data-story-zones] [data-story-speaker-row] { display: none; }
+    }
+    [data-mh-view-rotation="true"] [data-event-story][data-story-band-only][data-story-zones] [data-story-sheet][data-story-sheet][data-story-sheet] { height: auto !important; }
+    [data-mh-view-rotation="true"] [data-event-story][data-story-band-only][data-story-zones] [data-story-speaker-row] { display: none; }
     /* モンヒロビートの「🔄 横」(端末は縦のまま、絵を回す)。端末は縦なので上の「縦」の決まりが効いてしまい、
        回した画面(高さ 390 など)に縦の窓(266〜300px)とステージ(上から 130px ほど)が入りきらず、前の話し手の吹き出しが窓の題に重なっていた
        (2026-11-08 ミハリ・レフェリーくん。tools/ui/story-zone-rotation-check.js)。回しているときは、横の低い画面と同じ決まりにする。
@@ -4173,7 +4181,7 @@ const createAnimationStyle = () => {
        技名の帯・当たる瞬間の閃光。色は敵の色(--em-c)。フィニッシュは固有技と同じ .spm__finish / .fin-*(.spm--enemy の中) */
     [data-enemy-banner] { left: 0; right: 0; top: 42%; height: 0; }
     /* 敵の技名の札(画面の上・高さの14%)は、横の低い画面だと HP バーと強化の列に重なるので、その下へ下げる(r1126-083 の点検 11番) */
-    @media (orientation: landscape) and (max-height: 520px) { [data-enemy-skill-pill] { top: 30% !important; } }
+    @media (orientation: landscape) and (max-height: 520px) { [data-enemy-skill-pill]:not([data-pill-low]) { top: 30% !important; } }
     [data-enemy-banner-band] { position: absolute; left: -10%; right: -10%; top: -30px; height: 60px; transform: skewY(-5deg);
       background: linear-gradient(90deg, rgba(8,8,16,.2), rgba(10,10,24,.94) 16%, rgba(10,10,24,.94) 84%, rgba(8,8,16,.2));
       border-top: 2px solid rgb(var(--em-c)); border-bottom: 2px solid rgb(var(--em-c));

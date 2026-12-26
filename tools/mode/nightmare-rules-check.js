@@ -31,6 +31,6 @@ assert(!source.includes("specialRules:Object.freeze({ assistCardEffect:0.5, wave
 assert(source.includes('data-extreme-battle-status={rule}') && source.includes("['強化',specialRulePercent(extremeSpecialRule(difficultyId,'waveEnhancement'))]"), 'battle status must show shared NIGHTMARE values');
 assert(source.includes('data-nightmare-training-status') && source.includes('通常 +{normalGain} → 実際 +{effectiveGain}'), 'training must compare resolver results');
 assert(source.includes('baseRecoveryDelta,recoveryDelta') && source.includes('通常 {waveResult.baseRecoveryDelta'), 'recovery must compare base and effective values');
-assert(source.includes('normalGainedDistBonus') && source.includes('通常 +${normalGained.toFixed(1)} → 実際 +${gained.toFixed(1)}'), 'WAVE growth must compare normal and effective values');
+assert(source.includes('normalGainedDistBonus') && source.includes('通常 +${battlePctNum(normalGained/100)} → 実際 +${battlePctNum(gained/100)}'), 'WAVE growth must compare normal and effective values');
 
 console.log('OK: NIGHTMARE特殊ルール（WAVE後50%、自動回復・距離適性のプラス50%／マイナス200%、既存モード分離）');

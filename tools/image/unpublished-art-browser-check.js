@@ -3,7 +3,8 @@
 // 配るのは「公開物の一覧」(tools/site-proof.js の listSite)にある物だけ。無い物は本番と同じ 404 を返す。
 //   ① 全身画のある全部の服 × 全部の表情を、本物の部品(助手の紹介の立ち姿・顔・服のプレビュー)で描く
 //      → 外した原本への通信 0件・404 の絵 0件・欠けた絵 0件
-//   ② 前の版のゲームを開いたままの人: 外した原本や、webp に替えた png を前の道筋で取りに来ても、
+//   ② 事件簿と物語の話し手の絵(顔・立ち姿・倒れた姿・代わりの絵)を、ゲームの関数で全部出して読む → 欠けた絵 0件
+//   ③ 前の版のゲームを開いたままの人: 外した原本や、webp に替えた png を前の道筋で取りに来ても、
 //      サービスワーカーが今の絵へ回し、絵が出る
 'use strict';
 const fs = require('fs'), path = require('path'), http = require('http');
@@ -91,9 +92,27 @@ const SEED = () => {
   check('外した原本への通信が 0件', !raw.length, raw.slice(0, 5).map(x => x[0]).join(' / '));
   check('404 になった絵が 0件', !lost.length, lost.slice(0, 5).map(x => x[0]).join(' / '));
   check('欠けた絵が 0件', !broken.length, broken.slice(0, 5).join(' / '));
+  // ② 関数が返す道筋を全部読む。見た目を決める所が1つずつ違うので、画面を通さず関数を直に呼ぶ
+  const cast = await page.evaluate(async () => {
+    const out = new Map(), add = (from, src) => { if (typeof src === 'string' && /^images\//.test(src)) out.set(src, from); };
+    const need = ['xmasNovelFaceOf', 'xmasNovelBodySrc', 'xmasNovelFigureSrc', 'XMAS_NOVEL_CAST', 'XMAS_NOVEL_FACES'];
+    const miss = need.filter(n => { try { return typeof eval(n) === 'undefined'; } catch (_) { return true; } });
+    if (miss.length) return { miss };
+    const people = Array.isArray(XMAS_NOVEL_CAST) ? XMAS_NOVEL_CAST : Object.values(XMAS_NOVEL_CAST);
+    for (const c of people) {
+      add('顔', xmasNovelFaceOf(c.id)); add('倒れた姿', xmasNovelBodySrc(c.id));
+      for (const e of [...XMAS_NOVEL_FACES, 'sleep']) { const f = xmasNovelFigureSrc(c.id, e) || {}; add('立ち姿', f.src); add('代わり', f.fallback); }
+    }
+    for (const w of STORY_GUEST_LIST) { add('物語の話し手', w.image); add('物語の全身', w.storyFigure); }
+    const bad = [];
+    const list = [...out];
+    for (let i = 0; i < list.length; i += 8) await Promise.all(list.slice(i, i + 8).map(([src, from]) => new Promise(r => { const im = new Image(); im.onload = () => { if (!im.naturalWidth) bad.push(`${from} ${src}`); r(); }; im.onerror = () => { bad.push(`${from} ${src}`); r(); }; im.src = src; })));
+    return { people: people.length, n: list.length, bad };
+  });
+  check('事件簿と物語の話し手の絵が、すべて読める', !cast.miss && cast.n > 60 && !cast.bad.length, cast.miss ? `見つからない ${cast.miss.join('・')}` : `${cast.people}人・${cast.n}枚${cast.bad.length ? ' 出ない: ' + cast.bad.slice(0, 5).join(' / ') : ''}`);
   await page.context().close();
 
-  // ② 前の道筋で取りに来た時
+  // ③ 前の道筋で取りに来た時
   const old = [...fs.readdirSync(path.join(GAME, 'images', 'assistant', 'fullbody')).map(f => 'images/assistant/fullbody/' + f).filter(isUnpublishedArt)];
   old.push(...Object.keys(require('./png-to-webp').readLedger()));
   const p2 = await open('allow');

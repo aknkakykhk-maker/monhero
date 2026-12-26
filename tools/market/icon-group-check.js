@@ -84,7 +84,7 @@ check('ショップは、同じキャラを1枚の商品カードにまとめて
 check('「詳細」でまとめの中身を見られる', market.includes('item.groupMembers?<MarketDetailChip') && widgets.includes('data-market-icon-group={item.groupId}'));
 check('円盤石アイコンのタブは、中身が無ければ出さない', market.includes('hasDiscIconCards?[{key:\'disc\',label:\'円盤石アイコン\'}]:[]'));
 check('持っている判定は、まとめの中身を全部持っている形へ広げてから見る', app.includes('return expandOwnedMarketIcons(ownedMarketIcons).includes(item.id);'));
-check('買うと、まとめの中身が全部 mh_market_icons に入る', /breederIconGroupOf\(item\.id\)[\s\S]{0,200}group\.memberIds[\s\S]{0,100}storeSet\('mh_market_icons', next, false\)/.test(app));
+check('買うと、まとめの中身が全部 mh_market_icons に入る', app.includes("const group = item.type === 'icon' ? breederIconGroupOf(item.id) : null;") && app.includes("{ key:'mh_market_icons', empty:[], now:ownedMarketIcons }") && app.includes('nextGoods = [...new Set([...have, item.id, ...(group ? group.memberIds : [])])];') && app.includes("entries.push({ key:goods.key, before:stored, next:goods.pack ? goods.pack(nextGoods) : nextGoods });") && app.includes('if (!await saveStoredValuesOrRollback(entries, storeGet, storeSet)) return failed();'));
 check('プロフィールのアイコン選択は、広げた持ち物から中身を1つずつ並べる', app.includes('breederIconOptions({ownedMarketIconIds:expandOwnedMarketIcons(ownedMarketIcons)})'));
 check('新しい保存キーを増やしていない(mh_market_icons のまま)', !/mh_market_icon_group|mh_icon_group/.test(app + read('monster-hero/data/breeder.js')));
 

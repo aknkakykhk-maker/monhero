@@ -93,7 +93,7 @@ const BeatQuestExPanel = ({ b, list, spark, book, why, onFire, onCancel }) => {
   const hit = beatQuestComboFind(list.map((i) => b.members[i].sp)), known = hit && book && beatQuestComboFound(book, hit.c.id) ? hit.c : null, n = list.length, aid = !!hit && hit.c.kind === 'aid'; // サポートは、まだ編み出していなくても先に知らせる
   return (
     <div className="bqx-p" data-beat-quest-ex-panel={spark ? 'spark' : known ? 'combo' : 'ex'}>
-      <div className="head bqv-noted-head"><div><h3>EXを撃つ</h3></div><small style={{ display: 'block' }}>撃っても、このターンの技は使えます</small></div>
+      <div className="head bqv-noted-head"><div><h3>EXを撃つ</h3></div><small style={{ display: 'block' }}>EX を使っても、このターンの技は使えます</small></div>
       <div className="wrap">
         <div className={`row n${n}`}>{list.map((i) => { const m = b.members[i], X = beatQuestExOf(m.sp); return <div key={i} className="one"><span className="pic"><BeatQuestSceneArt m={m} /></span><div><small>{m.name || beatQuestMonName(m.sp)}{m.xt ? <i> 真EX</i> : null}</small><b style={JA_LABEL_STYLE}>{beatQuestNmCut(X.name)}</b></div></div>; })}</div>
         {spark ? <i className="spark" aria-hidden="true" /> : null}
@@ -101,7 +101,7 @@ const BeatQuestExPanel = ({ b, list, spark, book, why, onFire, onCancel }) => {
       {why ? <p className="say why" role="alert">{why}</p> : <p className={`say${spark ? ' hot' : ''}`}>{spark ? `${hit.c.sps.length}体の力が、ひびき合っている…` : known ? `合体技「${known.name}」` : n === 1 ? beatQuestExOf(b.members[list[0]].sp).say : ''}</p>}
       {aid && !why ? <p className="aid" data-beat-quest-ex-aid><b>サポート</b>ダメージなし・味方を助ける</p> : null}
       {!aid && !why && (known || spark) && beatQuestExMood(b) > 1 ? <p className="aid" data-beat-quest-ex-mood><b>勢い</b>合体の一撃 +{Math.round((beatQuestExMood(b) - 1) * 100)}%</p> : null}
-      <div className="go"><ChipButton data-beat-quest-ex-cancel onClick={onCancel}>やめる</ChipButton><button type="button" className={`fire${spark ? ' hot' : ''}`} data-beat-quest-ex-fire onClick={onFire}>{n > 1 ? `${n}体で撃つ` : '撃つ'}</button></div>
+      <div className="go"><ChipButton data-beat-quest-ex-cancel onClick={onCancel}>キャンセル</ChipButton><button type="button" className={`fire${spark ? ' hot' : ''}`} data-beat-quest-ex-fire onClick={onFire}>{n > 1 ? `${n}体で撃つ` : '撃つ'}</button></div>
     </div>
   );
 };
@@ -138,7 +138,7 @@ const BeatQuestComboList = ({ st, onBack }) => {
         <div className="mhqg-hd"><ScreenHead title="合体技" onBack={onBack} backLabel="装備へ" compact right={beatQuestGearHeadRight(null)} /></div>
         <div className="tabs">{[2, 3].map((n) => <button key={n} type="button" aria-pressed={size === n} onClick={() => setSize(n)}>{n}体<small>{got(n)}</small></button>)}</div>
         {book.locked ? <p className="none" role="alert">合体技の記録が読めません。記録を守るため、一覧は出していません。</p> : <div className="list" key={size}>
-          <p className="how" data-beat-quest-combo-how>2体か3体の EX をいっしょに撃つと、合体技が見つかります</p>
+          <p className="how" data-beat-quest-combo-how>2体か3体の EX を同時に使うと、合体技が見つかります</p>
           {rows.map(({ c, s, fresh }) => { const on = s === 6, names = c.sps.map((sp) => beatQuestMonName(sp)).join('×'), show = s >= 3 ? c.sps : s === 2 ? c.sps.slice(0, 1) : [];
             return (
               <article key={c.id} className={`s${s}${on ? ' on' : ''}${fresh ? ' new' : ''}`} data-beat-quest-combo={c.id} data-step={s}>

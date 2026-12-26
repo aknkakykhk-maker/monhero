@@ -109,7 +109,8 @@ const cardRaidBossDeck = (db, tierIndex = 0, seed = null) => {
 const cardRaidBossPolicy = (tierIndex = 0) => {
   const tier = cardRaidTierOf(tierIndex);
   const base = cardAiPolicy('kyuko', tier.level, { noTactics: true });
-  return { ...base, level: { ...base.level, ...(tier.ai || {}) }, habit: { ...CARD_RAID_BOSS.habit } };
+  // 守りの重ね合わせ(MASTER の助手・2026-12-26)はボスには入れない(期間の途中でボスの強さを変えない)
+  return { ...base, level: { ...base.level, stackGuard: false, ...(tier.ai || {}) }, habit: { ...CARD_RAID_BOSS.habit } };
 };
 
 // 始まりの場に、ボスのライフの倍率をかける(p はボスの側)。cardCreateGame の直後に1回だけ呼ぶ

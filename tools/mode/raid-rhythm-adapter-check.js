@@ -26,6 +26,7 @@ const ctx = {
   RELEASE_FLAGS: { battleLog: true },
   ensureBreederId: async () => 'breeder-aaaa1111',
   raidJackMakeHitId: () => `hit${sent.length}${Math.random().toString(36).slice(2, 6)}`,
+  raidJackDayKey: () => '2026-12-01',
   raidJackRhythmDamageOf: (result) => Math.max(0, Math.floor(Number(result && result.damage) || 0)),
   sbFetchRaidJackTierTotals: async (eventId) => { ctx.__fetched = eventId; return { a: { 1: { total: 200 } } }; },
   sbSendRaidJackHit: async (hit, breederId, eventId) => { sent.push({ via: 'debug', hit, eventId }); return 'sent'; },

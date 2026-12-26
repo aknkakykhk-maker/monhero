@@ -313,7 +313,7 @@ const checkFull = async () => {
     t.st.full = false;
     ok(!!(await t.S.msxR3GameOver({})) && (await t.S.msxR3ClearRun('r1')) === true && t.get(RUN) === null && (t.get('mh_monsuc_run_gone_v1') || []).join() === 'r1', '満杯: 空きが戻れば終わり、終わった育成の記録も1件だけ入る'); }
   // 画面: 失敗を受けて止める・押し直す
-  ok(/res === false && !own\) \{ setSaveNg\(/.test(MAIN) && /data-msx-save-again/.test(MAIN) && /msxSaveRunAgain\(r, !!debug\)/.test(MAIN), '満杯: 育成の画面が、失敗を受けて保存し直しの窓を出す');
+  ok(/res === false\) \{ ngRef\.current = true; if \(!own\) \{ setSaveNg\(/.test(MAIN) && /data-msx-save-again/.test(MAIN) && /msxSaveRunAgain\(r, !!debug\)/.test(MAIN), '満杯: 育成の画面が、失敗を受けて保存し直しの窓を出す');
   ok(/if \(!done\) \{ setBusy\(false\); setNg\(true\);[^\n]*return; \}/.test(RETIRE), '満杯: ゲームオーバーの画面が、失敗のとき戻らずに知らせる');
 };
 

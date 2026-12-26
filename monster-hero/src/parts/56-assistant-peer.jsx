@@ -1056,10 +1056,30 @@ function AssistantPeerPhoto({ pair, photo, open }) {
 }
 function AssistantPeerAlbum({ pair, onClose, onReplay, peerItems = null, onUseItem = null, onGivePair = null }) {
   const st = useAssistantPeerState();
-  // 助手ライフの道具10種類と「買って贈る」(2026-11-08)。部品はいつもあるので、フックは毎回同じ順で呼ばれる
-  const giftSt = typeof useAssistantLifeGiftState === 'function' ? useAssistantLifeGiftState() : null;
-  const [buyKind, setBuyKind] = React.useState(null);
+  const giftSt = useAssistantLifeGiftState();
+  const meeting = useAssistantLifeMeeting();
+  const [give, setGive] = React.useState(null);
   const [useMsg, setUseMsg] = React.useState('');
+  const lifeOn = assistantPeerLifeOn() && pair.every(id => typeof assistantLifePartnerOk !== 'function' || assistantLifePartnerOk(id));
+  const haveOf = kind => Number(peerItems?.[kind]) || 0;
+  const left = assistantLifeGiftLeft(st, giftSt);
+  const step = assistantLifeFriendStep(st, ...pair);
+  const openGift = () => {
+    if (onGivePair) { onGivePair(pair); return; }
+    const items = assistantLifeGiftKinds();
+    const free = items.filter(g => !assistantLifeGiftReason(g.kind, st, 1, giftSt));
+    const first = free.find(g => haveOf(g.kind)) || free[0] || items[0];
+    if (first) setGive({ ids: pair, pair, kind: first.kind, pairOnly: true });
+  };
+  const send = async opts => {
+    const talk = await onUseItem(give.kind, pair);
+    if (!talk) {
+      setGive(null);
+      // 買ってすぐは haveOf がまだ買う前の数なので、理由は「1つある」として見る
+      const why = assistantLifeGiftReason(give.kind, ASSISTANT_PEER_STORE.state, opts?.bought ? 1 : haveOf(give.kind));
+      setUseMsg([why, opts?.bought && '購入した道具は持ち物に残っています'].filter(Boolean).join('　') || '持ち物・贈れる回数を確認');
+    }
+  };
   const [a, b] = pair.map(id => assistantById(id));
   const key = assistantPeerPairKey(pair[0], pair[1]);
   const lv = assistantPeerLevel(st, pair[0], pair[1]);
@@ -1075,13 +1095,32 @@ function AssistantPeerAlbum({ pair, onClose, onReplay, peerItems = null, onUseIt
   // 窓は body(回転中は回した器)へ出す(2026-11-19 r1119-013 ⑥ A-0)。助手ライフの本文の箱(.mhl-body・z-index:2)の中に描くと、
   //   9100 がその箱の中でしか効かず、上の帯と下のタブがアルバムの上に出て押せた(押すと町や家へ移った)。
   //   閉じるは送り箱の下に貼り付け、送っても見える所に置く。送り箱は端で裏へ送らない(overscroll-contain)
-  const albumNode = (
+  const albumNode = give ? (
+    <div className="fixed inset-0 text-white" style={{ zIndex: MODAL_Z.dialog }} role="dialog" aria-label="2人に贈る">
+      <AssistantLifeGiftSheet give={give} setGive={setGive} life={ASSISTANT_LIFE_STORE.state.life}
+        peerSt={st} haveOf={haveOf} nameOf={assistantLifeName} onGive={send}/>
+    </div>
+  ) : (
     <div data-assistant-peer-album={key} role="dialog" aria-modal="true" aria-label={`${a.name}と${b.name}の思い出アルバム`} className="fixed inset-0 flex items-end sm:items-center justify-center bg-black/80 p-2" style={{ zIndex: MODAL_Z.dialog, paddingTop: 'max(8px, env(safe-area-inset-top))', paddingBottom: 'max(8px, env(safe-area-inset-bottom))' }} onClick={onClose}>
       <div className="w-full max-w-md max-h-full overflow-y-auto overscroll-contain mh-scroll rounded-2xl border-2 border-amber-300/60 bg-slate-950 p-3" onClick={ev => ev.stopPropagation()}>
         <div className="mb-2 flex items-center gap-2">
           <p className="min-w-0 flex-1 text-[13px] font-black text-amber-200">{a.name}と{b.name}の思い出アルバム</p>
         </div>
         <p className="mb-2 text-[10px] text-slate-400">{assistantPeerLvLabel(lv)}・見た掛け合い {talks.length}/{all}</p>
+        {lifeOn && <div data-assistant-peer-actions className="mb-3 text-[13px] font-bold text-white">
+          <div className="mb-2 flex items-center gap-2">
+            <AssistantLifeFaces ids={pair} size={36}/>
+            <div className="flex-1">
+              {step.nextLv ? `あと${step.need}で友情Lv${step.nextLv}` : '友情Lv 最高'}
+              <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-slate-700"><div className="h-full bg-pink-400" style={{width: `${100 * step.rate}%`}}/></div>
+            </div>
+          </div>
+          {onUseItem && <PlateButton wide tone="pink" data-assistant-peer-give-sheet onClick={openGift}
+            gain={left ? `今日あと${left}回` : '上限・朝4時に回復'}>この2人に贈る</PlateButton>}
+          {useMsg && <p role="status" data-assistant-peer-use-msg>{useMsg}</p>}
+          <p role="status" className="mb-1 mt-3 text-center text-[11px] text-sky-100">{meeting.label}</p>
+          <PlateButton thin wide disabled={!!meeting.next} data-peer-introduce={key} onClick={() => meeting.reserve(pair)}>引き合わせる</PlateButton>
+        </div>}
         <div className="grid grid-cols-2 gap-2">
           {photos.map(ph => <AssistantPeerPhoto key={ph.lv} pair={pair} photo={ph} open={lv >= ph.lv}/>)}
         </div>
@@ -1089,38 +1128,13 @@ function AssistantPeerAlbum({ pair, onClose, onReplay, peerItems = null, onUseIt
         {typeof AssistantLifeChekiRow === 'function' && <AssistantLifeChekiRow pair={pair}/>}
         {typeof onUseItem === 'function' && (() => {
           const playing = st.play && st.play.pair === key;
-          // 助手ライフが開いていれば道具10種類(56-assistant-life-gifts.jsx)。持っていない道具は「🛒 ◯P で買って贈る」(確かめの窓は毎回)
-          const lifeOn = typeof assistantLifeEnabled === 'function' && assistantLifeEnabled() && typeof assistantLifeGiftKinds === 'function' && !!giftSt;
-          const kinds = lifeOn ? assistantLifeGiftKinds().map(g => assistantLifeGiftOf(g.kind)).filter(Boolean)
-            : [{ kind: 'gift', emoji: '🧺', name: 'おやつバスケット' }, { kind: 'token', emoji: '🤝', name: 'おそろいのミサンガ' }];
-          const itemBtn = (x) => {
-            const kind = x.kind;
-            const have = (peerItems && Number(peerItems[kind])) || 0;
-            const why = lifeOn ? assistantLifeGiftReason(kind, st, 1, giftSt) : '';
-            const used = lifeOn ? !!why : assistantPeerItemUsedToday(st, kind);
-            const buy = lifeOn && !used && have <= 0 && typeof assistantLifeCanBuy === 'function' && assistantLifeCanBuy(x);
-            const words = typeof assistantLifeGiftWrapName === 'function' && x.key ? assistantLifeGiftWrapName(x) : [x.name];
-            return (
-              <button key={kind} type="button" data-assistant-peer-use={kind} data-assistant-peer-buy={buy ? kind : undefined} disabled={used || (have <= 0 && !buy)}
-                onClick={() => { setUseMsg(''); if (buy) setBuyKind(kind); else void onUseItem(kind, pair); }}
-                className={`min-h-[44px] rounded-xl border px-2 py-1 text-left active:scale-[.98] disabled:opacity-40 ${buy ? 'border-violet-300/60 bg-violet-500/10' : 'border-amber-300/50 bg-amber-400/10'}`}>
-                <span className="block text-[11px] font-black leading-snug text-amber-100" style={{ wordBreak: 'keep-all', overflowWrap: 'anywhere' }}>{x.emoji} {words.map((w, i) => <React.Fragment key={i}>{i > 0 && <wbr/>}{w}</React.Fragment>)}<wbr/>を贈る</span>
-                <span className={`block text-[9px] font-bold ${buy ? 'text-violet-200' : 'text-slate-400'}`}>{used ? (lifeOn ? '今日は贈れません' : '今日はもう使いました') : have > 0 ? `持っている ${have}個` : buy ? `🛒 ${x.cost}P で買って贈る` : 'ビートP交換所で手に入ります'}</span>
-              </button>);
-          };
           return (
-            <div data-assistant-peer-actions className="mt-3">
-              <p className="mb-1 text-[11px] font-black text-amber-200">2人にしてあげる</p>
-              {useMsg && <p data-assistant-peer-use-msg className="mb-1 rounded-lg bg-slate-800 px-2 py-1 text-[10.5px] font-bold text-slate-200">{useMsg}</p>}
-              {/* 2026-11-11 社長 案6 A: 助手ライフの中では、押すとすぐ贈るのをやめて、贈る窓をこの2人で開く(上がる量・好み・回数を見てから贈る。入口を1つの形に) */}
-              {lifeOn && typeof onGivePair === 'function'
-                ? <button type="button" data-assistant-peer-give-sheet onClick={() => onGivePair(pair)} className="min-h-[48px] w-full rounded-xl border border-amber-300/70 bg-amber-400/20 px-3 py-1 text-left active:scale-[.98]">
-                    <span className="block text-[13px] font-black text-amber-100">🎁 この2人に贈る</span>
-                    <span className="block text-[11px] font-bold text-slate-300">道具を選ぶ窓が開きます(今日あと {typeof assistantLifeGiftLeft === 'function' ? assistantLifeGiftLeft(st, giftSt) : 0}回)</span>
-                  </button>
-                : <div className="grid grid-cols-2 gap-1.5">
-                {kinds.map(itemBtn)}
-              </div>}
+            <div className="mt-3">
+              {!assistantPeerLifeOn() && ['gift', 'token'].map(kind => (
+                <button type="button" key={kind} data-assistant-peer-use={kind} className="min-h-[44px] w-full text-[13px] text-white disabled:opacity-50"
+                  disabled={!haveOf(kind) || assistantPeerItemUsedToday(st, kind)} onClick={() => onUseItem(kind, pair)}>
+                  {kind === 'gift' ? 'おやつバスケット' : 'おそろいのミサンガ'}　{assistantPeerItemUsedToday(st, kind) ? '使用済み・朝4時に回復' : `持ち ${haveOf(kind)}個`}
+                </button>))}
               <button type="button" data-assistant-peer-play={playing ? 'on' : 'off'} onClick={() => assistantPeerSetPlayPair(playing ? null : pair)}
                 className="mt-1.5 min-h-[44px] w-full rounded-xl border border-sky-300/50 bg-sky-400/10 px-2 py-1 text-left active:scale-[.98]">
                 <span className="block text-[11px] font-black text-sky-100">{playing ? '🎮 遊びに連れていく(いま連れています。押すとやめます)' : '🎮 遊びに連れていく'}</span>
@@ -1144,11 +1158,6 @@ function AssistantPeerAlbum({ pair, onClose, onReplay, peerItems = null, onUseIt
           <button type="button" data-assistant-peer-album-close data-mh-back onClick={onClose} className="min-h-[48px] w-full rounded-xl bg-slate-800 text-[13px] font-black text-slate-200 active:scale-[.98]">閉じる</button>
         </div>
       </div>
-      {buyKind && typeof AssistantLifeBuyConfirm === 'function' && (() => { const x = assistantLifeGiftOf(buyKind); return x ? (
-        <AssistantLifeBuyConfirm item={x} to={`${a.name}と${b.name}`} onClose={() => setBuyKind(null)}
-          gains={assistantLifeGiftGainsFor(buyKind, pair, (id) => (assistantById(id) || {}).name || id)}
-          check={() => assistantLifeGiftReason(buyKind, ASSISTANT_PEER_STORE.state, 1)}
-          give={async () => { const t = await onUseItem(buyKind, pair); if (!t) setUseMsg(`${x.name}は、いまは贈れません。買った${x.name}は持ち物に残っています`); }}/>) : null; })()}
     </div>);
   const albumHost = typeof rotationAwarePortalTarget === 'function' ? rotationAwarePortalTarget() : (typeof document !== 'undefined' ? document.body : null);
   return albumHost && typeof ReactDOM !== 'undefined' && ReactDOM.createPortal ? ReactDOM.createPortal(albumNode, albumHost) : albumNode;
@@ -1157,6 +1166,7 @@ function AssistantPeerAlbum({ pair, onClose, onReplay, peerItems = null, onUseIt
 // ---------- プロフィールの関係図(Lv3 から線が出る) ----------
 // 会った助手を円に並べ、Lv3 以上のペアを線で結ぶ(太さ・色が Lv で変わる)。下に今日のペアと全部のペアの Lv。行を押すと思い出アルバム
 function AssistantPeerMap({ metIds, onReplay, peerItems = null, onUseItem = null, v2 = false, onGivePair = null }) {
+  const meeting = useAssistantLifeMeeting();
   const st = useAssistantPeerState();
   // 一覧は仲良し度の高い6組だけ出し、残りは「全部のペアを見る」で広げる
   const [showAll, setShowAll] = React.useState(false);
@@ -1177,12 +1187,27 @@ function AssistantPeerMap({ metIds, onReplay, peerItems = null, onUseItem = null
   const lineColor = (lv) => (lv >= 11 ? '#f0abfc' : lv >= 9 ? '#fde68a' : lv >= 7 ? '#fcd34d' : lv >= 5 ? '#f9a8d4' : lv >= 4 ? '#c4b5fd' : '#93c5fd');
   const rows = pairs.map(([a, b]) => ({ a, b, pts: assistantPeerPoints(st, a, b), lv: assistantPeerLevel(st, a, b) }))
     .sort((x, y) => y.pts - x.pts);
+  const canMeet = x => assistantPeerLifeOn() && [x.a, x.b].every(id => typeof assistantLifePartnerOk !== 'function' || assistantLifePartnerOk(id));
+  const soon = rows.filter(canMeet).map(x => assistantLifeFriendStep(st, x.a, x.b))
+    .filter(x => x.nextLv).sort((a, b) => a.need - b.need)[0];
   const daily = st.daily && st.daily.day === assistantPeerDayKey() && st.daily.pair ? st.daily : null;
   const dailyPair = daily ? daily.pair.split('-') : null;
   return (
     <div data-assistant-peer-map className="rounded-2xl border border-white/10 bg-slate-950/85 p-3">
       <p className={v2 ? 'text-[14px] font-black text-pink-200' : 'text-[12px] font-black text-pink-200'}>{v2 ? '🤝 助手どうしの友情Lv' : '助手どうしの関係図'}</p>
       <p className={v2 ? 'mb-2 text-[11.5px] font-bold leading-snug text-slate-200' : 'mb-2 text-[10px] leading-tight text-slate-400'} style={v2 ? { wordBreak: 'auto-phrase' } : undefined}>助手どうしも仲良くなります。{assistantPeerLvLabel(3)} になった2人は線で結ばれます。ペアを押すと思い出アルバムが開きます。</p>
+      {soon && <div className="mb-2 border-y border-white/15 py-2 text-[13px] font-bold text-amber-100">
+        <p>次のLvにいちばん近い2人</p>
+        <button type="button" data-peer-recommend onClick={() => setAlbumPair([soon.a, soon.b])}
+          className="flex min-h-[48px] w-full items-center gap-2 text-left text-white">
+          <AssistantLifeFaces ids={[soon.a, soon.b]} size={32}/>
+          <span>{assistantLifeName(soon.a)}と{assistantLifeName(soon.b)}<br/>
+            <span className="text-[11px] text-pink-200">あと{soon.need}でLv{soon.nextLv} ・ {assistantLifeGiftLeft(st) && onUseItem ? '贈る' : '遊びに連れていく'} ▶</span>
+          </span>
+        </button>
+        <p role="status" className="mb-1 text-[11px] text-sky-100">{meeting.label}</p>
+        <PlateButton thin wide data-peer-introduce={soon.pk} disabled={!!meeting.next} onClick={() => meeting.reserve([soon.a, soon.b])}>引き合わせる</PlateButton>
+      </div>}
       {v2 && (<div data-assistant-peer-legend className="mb-2 rounded-xl border border-white/10 bg-slate-900/70 px-2.5 py-2">
         <p className="text-[11.5px] font-black text-slate-100">線の見方(太さ・色=友情Lv。数字は Lv)</p>
         <div className="mt-1 flex flex-wrap gap-1">
@@ -1231,7 +1256,16 @@ function AssistantPeerMap({ metIds, onReplay, peerItems = null, onUseItem = null
       <div className="mt-3 space-y-1">
         {(showAll ? rows : rows.slice(0, 6)).map(x => { const A = assistantById(x.a), B = assistantById(x.b); const stage = levels.find(s => s.level === x.lv); const nextStage = levels.find(s => s.level === x.lv + 1);
           // 新UI(助手ライフの「きずな」): 押せる高さの行に、次の段まであといくつ・そこで何が開くか(2026-11-11 改善案6)
-          if (v2) { const opens = nextStage && typeof assistantLifePeerNextOpens === 'function' ? assistantLifePeerNextOpens(x.a, x.b, nextStage.level) : ''; return (
+          const row = button => (
+            <div key={assistantPeerPairKey(x.a, x.b)} className="pb-2">
+              {button}
+              {canMeet(x) && <div className="flex items-center gap-2 px-1 pt-1">
+                <span className="min-w-0 flex-1 text-[11px] font-bold text-sky-100">{meeting.label}</span>
+                <PlateButton thin data-peer-introduce={assistantPeerPairKey(x.a, x.b)} disabled={!!meeting.next}
+                  onClick={() => meeting.reserve([x.a, x.b])}>引き合わせる</PlateButton>
+              </div>}
+            </div>);
+          if (v2 || assistantPeerLifeOn()) { const opens = nextStage && typeof assistantLifePeerNextOpens === 'function' ? assistantLifePeerNextOpens(x.a, x.b, nextStage.level) : ''; return row(
             <button key={`${x.a}-${x.b}`} type="button" data-assistant-peer-row={assistantPeerPairKey(x.a, x.b)} data-assistant-peer-row-v2 onClick={() => setAlbumPair([x.a, x.b])}
               className="block w-full min-h-[48px] rounded-xl border border-white/15 bg-slate-900/80 px-2.5 py-1.5 text-left active:scale-[.98]">
               <span className="flex items-baseline gap-2">

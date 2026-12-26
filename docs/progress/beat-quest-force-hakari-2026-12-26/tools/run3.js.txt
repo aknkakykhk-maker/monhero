@@ -1,0 +1,9 @@
+// ばらばらの隊: Lv・武器の数と種類・+ をくじで決め、第8話のボスに対する強さ k と、式の中身(鈴と笛の上乗せ抜き)を出す
+const BELL=0.5,FLUTE=0.3;
+const {Q,kOf,part,REPS,T}=require('./h.js');const NT=Number(process.env.NT||96);let z=20261226;const R=()=>{z=(Math.imul(z,1103515245)+12345)>>>0;return (z>>>8)/16777216;},pick=a=>a[Math.floor(R()*a.length)];
+const forms=Object.keys(Q.BEAT_QUEST_ARM_ROLES);
+for(let j=0;j<NT;j++){const lv=3+Math.floor(R()*10);let exp=0;for(let l=1;l<lv;l++)exp+=Q.beatQuestExpToNext(l);const members=T.map(sp=>({sp,exp})),items=[],W={},n=1+Math.floor(R()*4),has=[];
+ members.forEach((m,i)=>{const ok=forms.filter(f=>Q.beatQuestArmCanUse(m.sp,{uid:'x',form:f}));const fs=[];while(fs.length<n){const f=pick(ok);if(!fs.includes(f))fs.push(f);}has.push(fs);W[Q.beatQuestMemberKey(m)]=[0,1,2,3].map(s=>{if(!fs[s])return null;const uid=`a${i}_${s}`;items.push({uid,form:fs[s],rarity:'N',tier:1,plus:Math.floor(R()*7),dup:0});return uid;});});
+ const set={party:{members,bank:{},techs:{}},equip:{gear:{items:[]},loadout:{},arms:Q.beatQuestNormalizeArms({items}),armWield:W,armSlots:4}};if(j%4!==part)continue;
+ const mem=Q.beatQuestForceTeam(set.party,set.equip),row=mem.map((m,i)=>{const F=Q.beatQuestForceOf(m),bare={...m};const w=has[i];const plus=(w.includes('bell')?BELL:0)+(w.includes('flute')?FLUTE:0);const arms=Object.values(m.wt).map(t=>({...t}));const A=.83+arms.reduce((x,t)=>x+.17+.335*Math.max(0,t.power/Q.BEAT_QUEST_ARM_ROLES[t.form].power-1),0);return {base:F/(A+plus),A,bell:w.includes('bell'),flute:w.includes('flute')};});
+ const k=[0.55,0.75].map(rate=>{let a=0;for(let s=0;s<REPS;s++)a+=kOf(8,set,rate,s+1);return a/REPS;});console.log(JSON.stringify({lv,n,row,k,has}));}

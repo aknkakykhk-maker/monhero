@@ -69,6 +69,17 @@ const quickAnywhereFloatPick = (el, screen) => {
   const sides = first === 'left' ? ['left', 'right'] : ['right', 'left'];
   const slot = quickAnywhereFloatSlot(el);
   if (slot && quickAnywhereFloatHits(el, slot) === 0) return slot;
+  // 横のホーム。時計の下までレイドが来たら、遠征だけイベントの帯とレイドの間を試す。
+  if (slot && el.hasAttribute('data-expedition-chip') && window.innerWidth > window.innerHeight) {
+    const raid = document.querySelector('[data-home-raid-jack]')?.getBoundingClientRect();
+    const band = document.querySelector('.mh-hr-news .mh-home-band')?.getBoundingClientRect();
+    if (raid?.width && band?.height) {
+      const left = Math.floor(raid.left - el.offsetWidth - 8);
+      const top = Math.round(band.top + (band.height - el.offsetHeight) / 2);
+      const beside = { ...slot, left, top };
+      if (left >= band.right + 8 && quickAnywhereFloatHits(el, beside) === 0) return beside;
+    }
+  }
   // まず隅そのもの(持ち上げない)を、最初の候補→反対の順に見る
   for (const side of sides) { const spot = { side, lift: 0 }; if (quickAnywhereFloatHits(el, spot) === 0) return spot; }
   const maxLift = Math.max(0, Math.floor(((typeof window !== 'undefined' ? window.innerHeight : 0) * QUICK_ANYWHERE_FLOAT_MAX_LIFT) / QUICK_ANYWHERE_FLOAT_STEP)) * QUICK_ANYWHERE_FLOAT_STEP;
@@ -105,8 +116,10 @@ const QuickAnywhereFloat = ({ screen, children, style, ...rest }) => {
     if (typeof window !== 'undefined') window.addEventListener('scroll', onScroll, { capture: true, passive: true });
     const t1 = setTimeout(redecide, 300), t2 = setTimeout(redecide, 1200), iv = setInterval(watch, 800);
     let rt = null; const onResize = () => { clearTimeout(rt); rt = setTimeout(decide, 250); };
+    // 助手の台詞を出し入れするとレイドの位置も変わる。配置が決まってから遠征を置き直す。
+    const offComment = ref.current?.hasAttribute('data-expedition-chip') ? HOME_ASSISTANT_COMMENT_STORE.subscribe(onResize) : null;
     if (typeof window !== 'undefined') window.addEventListener('resize', onResize);
-    return () => { clearTimeout(t1); clearTimeout(t2); clearTimeout(rt); clearInterval(iv); if (typeof window !== 'undefined') { window.removeEventListener('resize', onResize); window.removeEventListener('scroll', onScroll, { capture: true }); } };
+    return () => { offComment?.(); clearTimeout(t1); clearTimeout(t2); clearTimeout(rt); clearInterval(iv); if (typeof window !== 'undefined') { window.removeEventListener('resize', onResize); window.removeEventListener('scroll', onScroll, { capture: true }); } };
   }, [screen]);
   return <button ref={ref} type="button" data-quick-anywhere-spot={spot.hidden ? 'hidden' : spot.slot ? 'slot' : `${spot.side}-${spot.lift}`} {...rest} style={{ ...(style || {}), ...quickAnywhereFloatStyle(spot) }}>{children}</button>;
 };

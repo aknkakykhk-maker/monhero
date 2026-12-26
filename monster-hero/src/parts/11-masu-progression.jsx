@@ -3256,7 +3256,10 @@ const OFFERING_MAX_REINCARNATIONS = 100000;
 const OFFERING_MODES = Object.freeze(['diamonds', 'levels', 'reincarnate']);
 const offeringXpForDiamonds = (diamonds) => Math.floor(donationDiamondValue(diamonds) * OFFERING_TICKET_XP / OFFERING_TICKET_DIAMONDS);
 const offeringDiamondsForXp = (xp) => Math.ceil(donationDiamondValue(xp) * OFFERING_TICKET_DIAMONDS / OFFERING_TICKET_XP);
+// spent … 指定したダイヤを使い切った(頼んだとおりなので、足りないとは書かない) / amount … 指定した額の残りでは次の限界突破ができない(所持は足りている)
 const offeringStopMessage = (reason) => ({
+  spent:'',
+  amount:'指定したダイヤの残りでは次の限界突破ができないため、ここまでで止まります。',
   funds:'ダイヤが足りないため、ここまでで止まります。',
   psyche:'虹のプシュケーが足りないため、ここで止まります。',
   cap:'レベル上限に届いたため、ここまでで止まります（限界突破も行うにすると先へ進めます）。',
@@ -3292,7 +3295,7 @@ const offeringCycleApply = (value, delta, times) => {
 // amount: diamonds=使うダイヤの上限 / levels=上げたいレベル数 / reincarnate=転生の回数
 const buildMasuOffering = ({ masu, gold, ownedItems, lockedIds = [], mode = 'diamonds', amount = 0, autoBreakthrough = false }) => {
   const empty = { ok:false, changed:false, reason:'', stopReason:'none', stopMessage:'', spent:0, xpDiamonds:0, breakDiamonds:0, reincDiamonds:0,
-    xpGained:0, breakthroughs:0, psycheUsed:0, reincarnations:0, fromLevel:1, toLevel:1, fromCap:0, toCap:0 };
+    xpGained:0, breakthroughs:0, psycheUsed:0, reincarnations:0, fromLevel:1, toLevel:1, fromCap:0, toCap:0, nextGold:donationDiamondValue(gold) };
   if (!masu) return { ...empty, reason:'対象のマスモンが見つかりません。' };
   if (!OFFERING_MODES.includes(mode)) return { ...empty, reason:'お布施の種類が正しくありません。' };
   const normalized = normalizeMasuProgression(masu);
@@ -3301,9 +3304,11 @@ const buildMasuOffering = ({ masu, gold, ownedItems, lockedIds = [], mode = 'dia
   const requested = donationDiamondValue(amount);
   const fromLevel = masuBondLevelInfo(normalized).level;
   const base = { ...empty, fromLevel, toLevel:fromLevel, fromCap:normalized.levelCap, toCap:normalized.levelCap };
-  if (requested <= 0) return { ...base, reason:mode === 'diamonds' ? 'お布施のダイヤを入力してください。' : mode === 'levels' ? '上げるレベルを選んでください。' : '転生の回数を選んでください。' };
+  if (requested <= 0) return { ...base, reason:mode === 'diamonds' && goldHave <= 0 ? 'ダイヤを持っていないため、お布施できません。' : mode === 'diamonds' ? 'お布施のダイヤを入力してください。' : mode === 'levels' ? '上げるレベルを選んでください。' : '転生の回数を選んでください。' };
   // 「ダイヤ指定」は、経験値・限界突破・転生を全部ふくめて使うダイヤの上限。それ以外は持っているダイヤが上限
   const limit = mode === 'diamonds' ? Math.min(goldHave, requested) : goldHave;
+  // 指定した額を所持でまかなえるなら、経験値へ使い切って止まるのは頼まれたとおり。所持が足りないときだけ funds
+  const xpFundsStop = mode === 'diamonds' && requested <= goldHave ? 'spent' : 'funds';
   const st = { masu:normalized, xp:0, breakCost:0, reincCost:0, psyche:psycheHave, breakthroughs:0, reincarnations:0, stop:'none', stopDetail:'' };
   const spent = () => offeringDiamondsForXp(st.xp) + st.breakCost + st.reincCost;
   const stop = (reason, detail = '') => { if (st.stop === 'none') { st.stop = reason; st.stopDetail = detail; } };
@@ -3316,18 +3321,20 @@ const buildMasuOffering = ({ masu, gold, ownedItems, lockedIds = [], mode = 'dia
       if (room > 0) {
         const fundsXp = Math.max(0, offeringXpForDiamonds(limit - st.breakCost - st.reincCost) - st.xp);
         const take = Math.min(left, room, fundsXp);
-        if (take <= 0) { stop('funds'); break; }
+        if (take <= 0) { stop(xpFundsStop); break; }
         const res = applyBondXpGain(cur, take);
         if (res.xpGain <= 0) { stop('cap'); break; }
         st.masu = res.masu; st.xp += res.xpGain; left -= res.xpGain;
-        if (fundsXp < Math.min(left + res.xpGain, room)) stop('funds');
+        if (fundsXp < Math.min(left + res.xpGain, room)) stop(xpFundsStop);
         continue;
       }
       if (!autoBreakthrough) { stop('cap'); break; }
       const r = buildMasuBreakthrough({ masu:cur, skillKey:'', gold:limit - spent(), psycheOwned:st.psyche });
       if (!r.ok) {
         const levelMax = cur.levelCap >= MAX_MASU_LEVEL_CAP;
-        stop(levelMax ? 'max' : (r.psycheHave < r.psycheCost ? 'psyche' : 'funds'), r.reason);
+        const breakCost = masuRebirthCost(masuBondLevelInfo(cur).level);
+        if (!levelMax && r.psycheHave >= r.psycheCost && goldHave - spent() >= breakCost) stop('amount', `限界突破に${breakCost.toLocaleString()}ダイヤ`);
+        else stop(levelMax ? 'max' : (r.psycheHave < r.psycheCost ? 'psyche' : 'funds'), r.reason);
         break;
       }
       st.masu = r.nextMasu; st.breakCost += r.cost; st.psyche = r.nextPsyche; st.breakthroughs++;
@@ -3370,7 +3377,7 @@ const buildMasuOffering = ({ masu, gold, ownedItems, lockedIds = [], mode = 'dia
   const changed = st.xp > 0 || st.breakthroughs > 0 || st.reincarnations > 0;
   return {
     ...base,
-    ok:changed && total <= goldHave, changed, reason:changed ? '' : (offeringStopMessage(st.stop) || 'お布施できる内容がありません。'),
+    ok:changed && total <= goldHave, changed, reason:changed ? '' : st.stop === 'spent' ? `指定したダイヤでは絆経験値が入りません（${offeringDiamondsForXp(1)}ダイヤ以上を入れてください）。` : (offeringStopMessage(st.stop) || 'お布施できる内容がありません。'),
     stopReason:st.stop, stopMessage:offeringStopMessage(st.stop), stopDetail:st.stopDetail,
     spent:total, xpDiamonds:offeringDiamondsForXp(st.xp), breakDiamonds:st.breakCost, reincDiamonds:st.reincCost,
     xpGained:st.xp, breakthroughs:st.breakthroughs, psycheUsed:psycheHave - st.psyche, reincarnations:st.reincarnations,
@@ -3388,6 +3395,12 @@ const buildMasuOffering = ({ masu, gold, ownedItems, lockedIds = [], mode = 'dia
 // ★画面の上限ではない(2026-11-07 社長「上限はなしで」)。転生は毎回 Lv.100 が要るので、ふつうはレベルとダイヤで先に止まる。
 //   計算が止まらなくなるのを防ぐ見張りとして、ありえない大きさの数だけを置く(以前は 50 回で止めていた)
 const REINCARNATE_BATCH_MAX = 100000;
+// 固有技を1つ選んで times 回続けて転生したあとの、その技のLv(level)と、最大に届いて固有技ポイントで残る数(kept)。画面の内訳に使う
+const reincarnateSkillGain = (level, times) => {
+  const from = Math.max(0, Math.floor(Number(level) || 0)), n = Math.max(0, Math.floor(Number(times) || 0));
+  const next = Math.max(from, Math.min(MAX_UNIQUE_SKILL_LEVEL, from + n));
+  return { level:next, kept:n - (next - from) };
+};
 const buildMasuReincarnationBatch = ({ masu, skillKey, gold, lockedIds = [], count = 1 }) => {
   const wanted = Math.min(REINCARNATE_BATCH_MAX, Math.max(1, Math.floor(Number(count) || 1)));
   let cur = masu, goldLeft = donationDiamondValue(gold), spent = 0, done = 0, first = null, last = null, reason = '';

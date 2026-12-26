@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// 助手の顔アイコン(monster-hero/images/assistant/**/face/*.PNG)が、社長が選んだ切り方(r1223-432・465)の表
+// 助手の顔アイコン(monster-hero/images/assistant/**/face/*.webp)が、社長が選んだ切り方(r1223-432・465)の表
 //   tools/assistant/face-icons-crops.json のとおりかを1枚ずつ見る。前の切り方や、別の絵に戻ったら落ちる。
 //   node tools/assistant/face-icons-cut-check.js           確かめる
 //   node tools/assistant/face-icons-cut-check.js --values  1枚ずつの差も出す
@@ -13,7 +13,7 @@ const SIZE = 256;
 const MEAN_MAX = 1.5; // 実測(2026-12-24): 今の212枚は最大 0.40。横へ2%ずらすと最小 11.6・3%寄ると最小 8.4・前の切り方に戻すと70枚とも 20 以上(大きさ違いは無限大)
 const raw = async (img) => { const { data, info } = await img.ensureAlpha().raw().toBuffer({ resolveWithObject: true }); return { data, w: info.width, h: info.height }; };
 const cutOf = async (name, c) => {
-  const [outfit, base] = name.split('face/'), src = path.join(ROOT, outfit, base.replace(/\.PNG$/, '.webp'));
+  const [outfit, base] = name.split('face/'), src = path.join(ROOT, outfit, base);
   const m = await sharp(src).metadata();
   if (m.width !== c.source[0] || m.height !== c.source[1]) throw new Error(`元の絵の大きさが変わった ${m.width}×${m.height} ← ${c.source.join('×')}`);
   const l = Math.max(0, c.x), t = Math.max(0, c.y), r = Math.min(m.width, c.x + c.side), b = Math.min(m.height, c.y + c.side);
@@ -33,7 +33,7 @@ const meanDiff = (a, b) => {
 (async () => {
   const names = Object.keys(TABLE), bad = [], all = [];
   const onDisk = [ROOT, ...fs.readdirSync(ROOT, { withFileTypes: true }).filter((d) => d.isDirectory()).map((d) => path.join(ROOT, d.name))]
-    .map((d) => path.join(d, 'face')).filter((d) => fs.existsSync(d)).flatMap((d) => fs.readdirSync(d).filter((f) => /\.png$/i.test(f)).map((f) => path.relative(ROOT, path.join(d, f)).split(path.sep).join('/')));
+    .map((d) => path.join(d, 'face')).filter((d) => fs.existsSync(d)).flatMap((d) => fs.readdirSync(d).filter((f) => /\.(?:png|webp)$/i.test(f)).map((f) => path.relative(ROOT, path.join(d, f)).split(path.sep).join('/')));
   for (const f of onDisk) if (!TABLE[f]) bad.push(`${f}: 切り方の表に無い`);
   let next = 0;
   const work = async () => { while (next < names.length) { const name = names[next++]; try {

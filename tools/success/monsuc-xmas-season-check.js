@@ -217,7 +217,7 @@ E.load(E.ASSTS).then(() => {
   ok(JSON.stringify(wearOf('halloween')) === JSON.stringify(hallHas.slice().sort()), `ハロウィンに着替える助手 ${wearOf('halloween')} が、着替えの表 ${hallHas} と違う`);
   const prefix = { mua: 'myua' };
   for (const [dir, list] of [['santa', xmasHas], ['halloween', hallHas]]) for (const aid of list) for (const ex of ['normal', 'happy', 'wink', 'surprise', 'troubled', 'angry', 'crying', 'excited', 'sleep']) for (const sub of ['face/']) { // 立ち絵は monsuc-wear-browser-check.js が実際の画面で確かめる
-    const f = path.join(ROOT, 'monster-hero', 'images', 'assistant', dir, `${sub}${prefix[aid] || aid}_${ex}.PNG`); ok(fs.existsSync(f), `${aid}: 季節の服の絵 ${path.relative(ROOT, f)} が無い`);
+    const f = path.join(ROOT, 'monster-hero', 'images', 'assistant', dir, `${sub}${prefix[aid] || aid}_${ex}.webp`); ok(fs.existsSync(f), `${aid}: 季節の服の絵 ${path.relative(ROOT, f)} が無い`);
   }
   { const c2 = vm.createContext({}); vm.runInContext(`${lineBlock(bt, 'msxSeasonOfEvent')}\nglobalThis.__f = msxSeasonOfEvent;`, c2); const f = c2.__f;
     for (const id of ['oct1', 'oct3', 'poct1', 'poct3']) ok(f(`ev.season.${id}`) === 'halloween', `${id} がハロウィンにならない`);

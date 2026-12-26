@@ -4,6 +4,8 @@
 //   node tools/mode/rhythm-chart-sample-video.js --notes <見本.json> --song emerald_rush --marker emerald-rush-v3-master-notes \
 //        --clips 23.5-28.5,38-58.5 --out <フォルダ> [--name ref-shapes] [--fps 20] [--w 390 --h 844] [--lyrics]
 //
+//   node tools/mode/rhythm-chart-sample-video.js --song <曲> --diff HELL --clips 84-116 --out <フォルダ>   … いまの譜面をそのまま撮る(HELL はこちらだけ)
+//
 // 見本.json は {notes:[ゲームの形のノーツ(ms)]}(rhythm-chart-ref-shapes.js の sampleRuntimeNotes の返り値)。
 // 【やること】
 //   ・ゲームの譜面データ(rhythm-mode.js)は**書き換えない**。撮るブラウザへ渡すときだけ、指定のマーカーの中身を見本に差し替える
@@ -20,18 +22,23 @@ const args=process.argv.slice(2),argOf=(k,d)=>{const i=args.indexOf(k);return i>
 const NOTES=argOf('--notes'),SONG=argOf('--song','emerald_rush'),MARKER=argOf('--marker'),OUT=path.resolve(argOf('--out','.')),NAME=argOf('--name','sample');
 const FPS=Number(argOf('--fps',20)),W=Number(argOf('--w',390)),H=Number(argOf('--h',844)),DIFF=argOf('--diff','MASTER');
 const CLIPS=String(argOf('--clips','0-10')).split(',').map(x=>x.split('-').map(Number));
-if(!NOTES||!MARKER){console.error('--notes と --marker を付ける');process.exit(1);}
+if(!NOTES&&!argOf('--song')||NOTES&&!MARKER){console.error('--song(いまの譜面をそのまま撮る)か、--notes と --marker を付ける');process.exit(1);}
 const {markerBlock,runtimeRow}=require('./rhythm-runtime-notes.js');
-const sample=JSON.parse(fs.readFileSync(NOTES,'utf8'));
+const source0=fs.readFileSync(path.join(ROOT,'monster-hero/data/rhythm-mode.js'),'utf8');
+// --notes を書かなければ、ビルド済みの譜面を1文字も変えずに撮る。HELL は必ずこちら
+//   (差し替えの書き方 runtimeRow は空中の高さを持てず、空中のノーツが地上に落ちた画面が撮れて、自動演奏も途切れた・2026-12-26 さよならの前に)
+const sample=NOTES?JSON.parse(fs.readFileSync(NOTES,'utf8')):{notes:require('vm').runInNewContext(source0+`\n;((${JSON.stringify(DIFF)}==='HELL'?RHYTHM_HELL_CHARTS[${JSON.stringify(SONG)}]:(RHYTHM_SONGS.find(s=>s.songId===${JSON.stringify(SONG)})||{difficulties:{}}).difficulties[${JSON.stringify(DIFF)}])||{notes:[]}).notes`,{})};
+if(!sample.notes.length)throw new Error(`譜面が見つかりません: ${SONG} ${DIFF}`);
+if(NOTES&&sample.notes.some(n=>Number(n.skyHeight)>0||(n.slidePoints||[]).some(p=>Number(p.sky)>0)))throw new Error('空中のノーツは差し替えでは撮れない。--notes を外して、いまの譜面をそのまま撮る');
 // 行の形は runtimeRow と同じ。CHAIN SLIDE(nodeMs を持つ帯)だけ、5つ目に節の時刻を足す(mhSlideV2 の nodeMs)
 const rowOf=n=>{if(n.type==='SLIDE'&&Array.isArray(n.nodeMs)){const pts=n.slidePoints.map(p=>`[${p.timeMs},${p.lane},${p.subLaneWidth}]`).join(',');
   return `s(${n.timeMs},${n.endTimeMs},[${pts}],${n.endFlick?1:0},${JSON.stringify(n.nodeMs)})`;}return runtimeRow(n);};
-const source0=fs.readFileSync(path.join(ROOT,'monster-hero/data/rhythm-mode.js'),'utf8'),block=markerBlock(source0,MARKER);
-if(!block)throw new Error(`マーカーが見つかりません: ${MARKER}`);
+const block=NOTES?markerBlock(source0,MARKER):null;
+if(NOTES&&!block)throw new Error(`マーカーが見つかりません: ${MARKER}`);
 const patchText=(text,b)=>text.slice(0,b.from)+'\n  '+sample.notes.map(rowOf).join(',\n  ')+',\n'+text.slice(b.to);
-const patched=patchText(source0,block);
+const patched=NOTES?patchText(source0,block):source0;
 // 譜面は曲ごとのファイルからも読まれる(#10434)。そちらも撮るブラウザへ渡すときだけ差し替える
-const songPath=`/monster-hero/rhythm-charts/${SONG}.js`,songFile=path.join(ROOT,songPath),songText=fs.existsSync(songFile)?fs.readFileSync(songFile,'utf8'):null,songBlock=songText&&markerBlock(songText,MARKER);
+const songPath=`/monster-hero/rhythm-charts/${SONG}.js`,songFile=path.join(ROOT,songPath),songText=fs.existsSync(songFile)?fs.readFileSync(songFile,'utf8'):null,songBlock=NOTES&&songText&&markerBlock(songText,MARKER);
 const patchedSong=songBlock?patchText(songText,songBlock):null;
 // ゲームは曲のファイルの照合値(integrity)を確かめる。差し替えた譜面を撮るブラウザに読ませるため、この手元の配り口が渡す一覧の値だけを計算し直す(ファイルは書き換えない)
 const sha=t=>require('crypto').createHash('sha256').update(t).digest('base64'),listText=fs.readFileSync(path.join(ROOT,'monster-hero/data/rhythm-list.js'),'utf8');

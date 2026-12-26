@@ -1,0 +1,7 @@
+const {Q,setup,force,kOf,part,REPS,A}=require('./h.js');
+// 土台: 1体に武器2本(攻める武器 + くらべる枠)。くらべる枠を、ふつうの武器(剣・手甲・太鼓)か、鈴・笛にする
+const BASE=[['spear'],['axe'],['whip']],N=['sword','gauntlet','dagger'];
+const jobs=[];for(const no of (A[2]||'5,8,10').split(',').map(Number))for(const rate of (A[3]||'0.5,0.65,0.8').split(',').map(Number)){
+ for(const f of N)jobs.push([no,rate,'なし:'+f,[0,0,0].map(()=>f)]);
+ for(const h of ['bell','flute'])for(const n of [1,2,3])for(const f of N)jobs.push([no,rate,`${h}${n}:${f}`,[0,1,2].map(i=>i<n?h:f)]);}
+jobs.forEach(([no,rate,name,fill],j)=>{if(j%4!==part)return;const set=setup(no,BASE.map((r,i)=>[...r,fill[i]]));let a=[];for(let s=0;s<REPS;s++)a.push(kOf(no,set,rate,s+1));console.log(JSON.stringify({no,rate,name,F:force(set),k:a}));});

@@ -197,14 +197,15 @@ const XmasNovelRank = ({ script = null, off = false, onBack }) => {
   const [again, setAgain] = useState(0);             // 「もう1度読みこむ」を押した回数
   const [kinds, setKinds] = useState({});
   const [total, setTotal] = useState(0);
+  const [totalFailed, setTotalFailed] = useState(false); // 結末の総数だけ取れなかった(もう1度読みこめるようにする)
   const [name, setName] = useState('');
   useEffect(() => {
     let alive = true;
-    setMine(undefined);
+    setMine(undefined); setTotalFailed(false);
     (async () => {
       xmasNovelRankName().then((n) => { if (alive) setName(n); });
       const k = await xmasNovelRankEndKinds();
-      if (alive && k) { setKinds(k); setTotal(Object.keys(k).length); }
+      if (alive && k) { setKinds(k); setTotal(Object.keys(k).length); } else if (alive) setTotalFailed(true);
       if (!off) await xmasNovelRankFlush(script);     // ためていた分(と前の記録)を送ってから自分の順位を読む
       const m = await xmasNovelRankMine();
       if (alive) setMine(m);
@@ -245,6 +246,7 @@ const XmasNovelRank = ({ script = null, off = false, onBack }) => {
           <div className="mh-nvr-val mh-nv-serif">{valOf(r)}<small>{unitOf()}</small>{tab === 'perfect' && Number.isInteger(r.perfect_run) ? <small className="block text-[10px]" data-xmas-novel-rank-run>{r.perfect_run}周目</small> : null}</div>
         </div>
       ))}
+      {tab === 'ends' && totalFailed && !total && Array.isArray(rows) && <div className="mh-nvr-empty" data-xmas-novel-rank-total-error>結末の総数を読みこめませんでした。</div>}
       <div className="mh-nvr-row mh-nvr-me" data-xmas-novel-rank-me>
         <div className="mh-nvr-place mh-nv-serif">{minePlace || '—'}</div>
         <div className="min-w-0 flex-1">
@@ -255,7 +257,7 @@ const XmasNovelRank = ({ script = null, off = false, onBack }) => {
       </div>
       <div className="mt-4 flex gap-2">
         <button type="button" className="mh-nv-btn wide" data-xmas-novel-rank-back onClick={onBack}>戻る</button>
-        {(rows === null || mine === null) && <button type="button" className="mh-nv-btn wide" data-xmas-novel-rank-again onClick={() => setAgain((n) => n + 1)}>もう1度読みこむ</button>}
+        {(rows === null || mine === null || (totalFailed && !total)) && <button type="button" className="mh-nv-btn wide" data-xmas-novel-rank-again onClick={() => setAgain((n) => n + 1)}>もう1度読みこむ</button>}
       </div>
     </div>
   );

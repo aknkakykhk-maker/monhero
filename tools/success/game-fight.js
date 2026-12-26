@@ -18,7 +18,7 @@ const makeGameFight = (catalog) => {
   const store = read('56-monhero-success-r3-store.jsx');
   const cup = read('56-monhero-success-cup.jsx');
   const code = [
-    sliceConst(cup, 'MONSUC_MATCH_RULE'), sliceConst(cup, 'MSC_FORECAST'), oneLine(cup, 'MSC_ODDS_N'), oneLine(cup, 'mscOddsCache'), sliceConst(cup, 'monsucOdds'),
+    sliceConst(cup, 'MONSUC_MATCH_RULE'), sliceConst(cup, 'MSC_FORECAST'), oneLine(cup, 'MSC_ODDS_N'), oneLine(cup, 'mscOddsCache'), sliceConst(cup, 'monsucOdds'), sliceConst(cup, 'monsucFoeTechs'),
     sliceConst(store, 'MSX_R3_GEAR'), sliceConst(store, 'msxR3BoostOn'), sliceConst(store, 'msxR3TechGear'), sliceConst(store, 'msxR3Fight'),
     'globalThis.__out = { MONSUC_MATCH_RULE, MSC_FORECAST, monsucOdds, msxR3Fight, MSX_R3_GEAR };',
   ].join('\n');

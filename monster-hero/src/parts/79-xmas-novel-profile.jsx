@@ -112,6 +112,7 @@ const XmasNovelProfilePhoto = ({ c, met, big }) => (
 );
 const XmasNovelProfile = ({ save, onBack }) => {
   const [pick, setPick] = useState('');
+  useMhBackLayer(() => { setPick(''); setSeal({}); }, !!pick, '[data-xmas-novel-host]');
   const [seal, setSeal] = useState({}); // 窓(閉じた欄)を開いたか。見るたびに閉じた形から(保存しない)
   useEffect(() => {
     if (typeof document === 'undefined' || document.getElementById('mh-xmas-novel-profile-css')) return;

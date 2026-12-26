@@ -587,492 +587,492 @@
   "h": 720,
   "where": "ビートクエスト第3章の物語の地図の地・クエストの画面の物語の札"
  },
- "images/assistant/face/atsu_angry.PNG": {
-  "src": "1b61eea17e6a55ae",
-  "out": "images/small-art/assistant/face/atsu_angry.PNG",
+ "images/assistant/face/atsu_angry.webp": {
+  "src": "7be4f849c2e6ea09",
+  "out": "images/small-art/assistant/face/atsu_angry.webp",
   "w": 120,
   "h": 120,
   "where": "モンサクの編成の列・吹き出しの助手の顔(28〜34px)"
  },
- "images/assistant/face/atsu_crying.PNG": {
-  "src": "da2e604cdd9aa620",
-  "out": "images/small-art/assistant/face/atsu_crying.PNG",
+ "images/assistant/face/atsu_crying.webp": {
+  "src": "918117c7b0974ac9",
+  "out": "images/small-art/assistant/face/atsu_crying.webp",
   "w": 120,
   "h": 120,
   "where": "モンサクの編成の列・吹き出しの助手の顔(28〜34px)"
  },
- "images/assistant/face/atsu_excited.PNG": {
-  "src": "3d2e099cf6fea1ca",
-  "out": "images/small-art/assistant/face/atsu_excited.PNG",
+ "images/assistant/face/atsu_excited.webp": {
+  "src": "b0ba34968d5fc951",
+  "out": "images/small-art/assistant/face/atsu_excited.webp",
   "w": 120,
   "h": 120,
   "where": "モンサクの編成の列・吹き出しの助手の顔(28〜34px)"
  },
- "images/assistant/face/atsu_happy.PNG": {
-  "src": "0c30a7883fa08162",
-  "out": "images/small-art/assistant/face/atsu_happy.PNG",
+ "images/assistant/face/atsu_happy.webp": {
+  "src": "35748da45ff93900",
+  "out": "images/small-art/assistant/face/atsu_happy.webp",
   "w": 120,
   "h": 120,
   "where": "モンサクの編成の列・吹き出しの助手の顔(28〜34px)"
  },
- "images/assistant/face/atsu_normal.PNG": {
-  "src": "2433a56d25cedd22",
-  "out": "images/small-art/assistant/face/atsu_normal.PNG",
+ "images/assistant/face/atsu_normal.webp": {
+  "src": "2508e6e207afe777",
+  "out": "images/small-art/assistant/face/atsu_normal.webp",
   "w": 120,
   "h": 120,
   "where": "モンサクの編成の列・吹き出しの助手の顔(28〜34px)"
  },
- "images/assistant/face/atsu_sleep.PNG": {
-  "src": "277a16973c8a26d6",
-  "out": "images/small-art/assistant/face/atsu_sleep.PNG",
+ "images/assistant/face/atsu_sleep.webp": {
+  "src": "0021c8762659703a",
+  "out": "images/small-art/assistant/face/atsu_sleep.webp",
   "w": 120,
   "h": 120,
   "where": "モンサクの編成の列・吹き出しの助手の顔(28〜34px)"
  },
- "images/assistant/face/atsu_surprise.PNG": {
-  "src": "b6e89dfadde6eb7a",
-  "out": "images/small-art/assistant/face/atsu_surprise.PNG",
+ "images/assistant/face/atsu_surprise.webp": {
+  "src": "8cffcce552f7efbf",
+  "out": "images/small-art/assistant/face/atsu_surprise.webp",
   "w": 120,
   "h": 120,
   "where": "モンサクの編成の列・吹き出しの助手の顔(28〜34px)"
  },
- "images/assistant/face/atsu_troubled.PNG": {
-  "src": "18ab04377d2b5cc8",
-  "out": "images/small-art/assistant/face/atsu_troubled.PNG",
+ "images/assistant/face/atsu_troubled.webp": {
+  "src": "ca749c17d3e56b9b",
+  "out": "images/small-art/assistant/face/atsu_troubled.webp",
   "w": 120,
   "h": 120,
   "where": "モンサクの編成の列・吹き出しの助手の顔(28〜34px)"
  },
- "images/assistant/face/atsu_wink.PNG": {
-  "src": "f45e5b2ac159c36e",
-  "out": "images/small-art/assistant/face/atsu_wink.PNG",
+ "images/assistant/face/atsu_wink.webp": {
+  "src": "1b44fa645c312d0e",
+  "out": "images/small-art/assistant/face/atsu_wink.webp",
   "w": 120,
   "h": 120,
   "where": "モンサクの編成の列・吹き出しの助手の顔(28〜34px)"
  },
- "images/assistant/face/dra_angry.PNG": {
-  "src": "ce5cb1d33eb8202a",
-  "out": "images/small-art/assistant/face/dra_angry.PNG",
+ "images/assistant/face/dra_angry.webp": {
+  "src": "4309a14ba199ccf6",
+  "out": "images/small-art/assistant/face/dra_angry.webp",
   "w": 120,
   "h": 120,
   "where": "モンサクの編成の列・吹き出しの助手の顔(28〜34px)"
  },
- "images/assistant/face/dra_crying.PNG": {
-  "src": "20b6a6dff2f76846",
-  "out": "images/small-art/assistant/face/dra_crying.PNG",
+ "images/assistant/face/dra_crying.webp": {
+  "src": "5819cb7993d32a1b",
+  "out": "images/small-art/assistant/face/dra_crying.webp",
   "w": 120,
   "h": 120,
   "where": "モンサクの編成の列・吹き出しの助手の顔(28〜34px)"
  },
- "images/assistant/face/dra_excited.PNG": {
-  "src": "2e810d76dabacfaa",
-  "out": "images/small-art/assistant/face/dra_excited.PNG",
+ "images/assistant/face/dra_excited.webp": {
+  "src": "1ec11d5f43bde02e",
+  "out": "images/small-art/assistant/face/dra_excited.webp",
   "w": 120,
   "h": 120,
   "where": "モンサクの編成の列・吹き出しの助手の顔(28〜34px)"
  },
- "images/assistant/face/dra_happy.PNG": {
-  "src": "cbf5ed6e3eae5fa3",
-  "out": "images/small-art/assistant/face/dra_happy.PNG",
+ "images/assistant/face/dra_happy.webp": {
+  "src": "ef75dbc5201bef8e",
+  "out": "images/small-art/assistant/face/dra_happy.webp",
   "w": 120,
   "h": 120,
   "where": "モンサクの編成の列・吹き出しの助手の顔(28〜34px)"
  },
- "images/assistant/face/dra_normal.PNG": {
-  "src": "e4f74dc92df1e056",
-  "out": "images/small-art/assistant/face/dra_normal.PNG",
+ "images/assistant/face/dra_normal.webp": {
+  "src": "9113a07882af1740",
+  "out": "images/small-art/assistant/face/dra_normal.webp",
   "w": 120,
   "h": 120,
   "where": "モンサクの編成の列・吹き出しの助手の顔(28〜34px)"
  },
- "images/assistant/face/dra_surprise.PNG": {
-  "src": "0f5b3adad1096140",
-  "out": "images/small-art/assistant/face/dra_surprise.PNG",
+ "images/assistant/face/dra_surprise.webp": {
+  "src": "2d6fcb6ca5311269",
+  "out": "images/small-art/assistant/face/dra_surprise.webp",
   "w": 120,
   "h": 120,
   "where": "モンサクの編成の列・吹き出しの助手の顔(28〜34px)"
  },
- "images/assistant/face/dra_troubled.PNG": {
-  "src": "3fa4d29dd765300c",
-  "out": "images/small-art/assistant/face/dra_troubled.PNG",
+ "images/assistant/face/dra_troubled.webp": {
+  "src": "61ea698a99c8ce1d",
+  "out": "images/small-art/assistant/face/dra_troubled.webp",
   "w": 120,
   "h": 120,
   "where": "モンサクの編成の列・吹き出しの助手の顔(28〜34px)"
  },
- "images/assistant/face/dra_wink.PNG": {
-  "src": "5e901801e9116a69",
-  "out": "images/small-art/assistant/face/dra_wink.PNG",
+ "images/assistant/face/dra_wink.webp": {
+  "src": "45ba63c2a0f7d84c",
+  "out": "images/small-art/assistant/face/dra_wink.webp",
   "w": 120,
   "h": 120,
   "where": "モンサクの編成の列・吹き出しの助手の顔(28〜34px)"
  },
- "images/assistant/face/erubin_angry.PNG": {
-  "src": "00e083802cc7dcb4",
-  "out": "images/small-art/assistant/face/erubin_angry.PNG",
+ "images/assistant/face/erubin_angry.webp": {
+  "src": "8ad0928e8e8a925f",
+  "out": "images/small-art/assistant/face/erubin_angry.webp",
   "w": 120,
   "h": 120,
   "where": "モンサクの編成の列・吹き出しの助手の顔(28〜34px)"
  },
- "images/assistant/face/erubin_crying.PNG": {
-  "src": "2ae84d008f0581fb",
-  "out": "images/small-art/assistant/face/erubin_crying.PNG",
+ "images/assistant/face/erubin_crying.webp": {
+  "src": "57f8cfe10368a262",
+  "out": "images/small-art/assistant/face/erubin_crying.webp",
   "w": 120,
   "h": 120,
   "where": "モンサクの編成の列・吹き出しの助手の顔(28〜34px)"
  },
- "images/assistant/face/erubin_excited.PNG": {
-  "src": "3ec7d14484bdeada",
-  "out": "images/small-art/assistant/face/erubin_excited.PNG",
+ "images/assistant/face/erubin_excited.webp": {
+  "src": "d91208f6cf1585aa",
+  "out": "images/small-art/assistant/face/erubin_excited.webp",
   "w": 120,
   "h": 120,
   "where": "モンサクの編成の列・吹き出しの助手の顔(28〜34px)"
  },
- "images/assistant/face/erubin_happy.PNG": {
-  "src": "5aba8da2c41dfb8f",
-  "out": "images/small-art/assistant/face/erubin_happy.PNG",
+ "images/assistant/face/erubin_happy.webp": {
+  "src": "87dab3e6beed1960",
+  "out": "images/small-art/assistant/face/erubin_happy.webp",
   "w": 120,
   "h": 120,
   "where": "モンサクの編成の列・吹き出しの助手の顔(28〜34px)"
  },
- "images/assistant/face/erubin_normal.PNG": {
-  "src": "696a9b1634acea15",
-  "out": "images/small-art/assistant/face/erubin_normal.PNG",
+ "images/assistant/face/erubin_normal.webp": {
+  "src": "6daba19a12159ab6",
+  "out": "images/small-art/assistant/face/erubin_normal.webp",
   "w": 120,
   "h": 120,
   "where": "モンサクの編成の列・吹き出しの助手の顔(28〜34px)"
  },
- "images/assistant/face/erubin_surprise.PNG": {
-  "src": "150d8b51e84c4ba3",
-  "out": "images/small-art/assistant/face/erubin_surprise.PNG",
+ "images/assistant/face/erubin_surprise.webp": {
+  "src": "bffdf3b37234d769",
+  "out": "images/small-art/assistant/face/erubin_surprise.webp",
   "w": 120,
   "h": 120,
   "where": "モンサクの編成の列・吹き出しの助手の顔(28〜34px)"
  },
- "images/assistant/face/erubin_troubled.PNG": {
-  "src": "d93138a24677a72a",
-  "out": "images/small-art/assistant/face/erubin_troubled.PNG",
+ "images/assistant/face/erubin_troubled.webp": {
+  "src": "503fa171a5021cb3",
+  "out": "images/small-art/assistant/face/erubin_troubled.webp",
   "w": 120,
   "h": 120,
   "where": "モンサクの編成の列・吹き出しの助手の顔(28〜34px)"
  },
- "images/assistant/face/erubin_wink.PNG": {
-  "src": "865bcbf6ae377a9a",
-  "out": "images/small-art/assistant/face/erubin_wink.PNG",
+ "images/assistant/face/erubin_wink.webp": {
+  "src": "7706dbc00bf03fd9",
+  "out": "images/small-art/assistant/face/erubin_wink.webp",
   "w": 120,
   "h": 120,
   "where": "モンサクの編成の列・吹き出しの助手の顔(28〜34px)"
  },
- "images/assistant/face/kiki_angry.PNG": {
-  "src": "a02677227a3abeb9",
-  "out": "images/small-art/assistant/face/kiki_angry.PNG",
+ "images/assistant/face/kiki_angry.webp": {
+  "src": "463f19b0ba7ff8ee",
+  "out": "images/small-art/assistant/face/kiki_angry.webp",
   "w": 120,
   "h": 120,
   "where": "モンサクの編成の列・吹き出しの助手の顔(28〜34px)"
  },
- "images/assistant/face/kiki_crying.PNG": {
-  "src": "fe8087380845836c",
-  "out": "images/small-art/assistant/face/kiki_crying.PNG",
+ "images/assistant/face/kiki_crying.webp": {
+  "src": "388388406f27e2cb",
+  "out": "images/small-art/assistant/face/kiki_crying.webp",
   "w": 120,
   "h": 120,
   "where": "モンサクの編成の列・吹き出しの助手の顔(28〜34px)"
  },
- "images/assistant/face/kiki_excited.PNG": {
-  "src": "f22ae0b89c6c306f",
-  "out": "images/small-art/assistant/face/kiki_excited.PNG",
+ "images/assistant/face/kiki_excited.webp": {
+  "src": "f2c82f73215a6b08",
+  "out": "images/small-art/assistant/face/kiki_excited.webp",
   "w": 120,
   "h": 120,
   "where": "モンサクの編成の列・吹き出しの助手の顔(28〜34px)"
  },
- "images/assistant/face/kiki_happy.PNG": {
-  "src": "6a7cb9e28c0a3e28",
-  "out": "images/small-art/assistant/face/kiki_happy.PNG",
+ "images/assistant/face/kiki_happy.webp": {
+  "src": "5121024e6663e950",
+  "out": "images/small-art/assistant/face/kiki_happy.webp",
   "w": 120,
   "h": 120,
   "where": "モンサクの編成の列・吹き出しの助手の顔(28〜34px)"
  },
- "images/assistant/face/kiki_normal.PNG": {
-  "src": "64bd55e20557a54f",
-  "out": "images/small-art/assistant/face/kiki_normal.PNG",
+ "images/assistant/face/kiki_normal.webp": {
+  "src": "d589f1930b69fb02",
+  "out": "images/small-art/assistant/face/kiki_normal.webp",
   "w": 120,
   "h": 120,
   "where": "モンサクの編成の列・吹き出しの助手の顔(28〜34px)"
  },
- "images/assistant/face/kiki_sleep.PNG": {
-  "src": "bb3293a9a1629e4f",
-  "out": "images/small-art/assistant/face/kiki_sleep.PNG",
+ "images/assistant/face/kiki_sleep.webp": {
+  "src": "757c4a21f3929d40",
+  "out": "images/small-art/assistant/face/kiki_sleep.webp",
   "w": 120,
   "h": 120,
   "where": "モンサクの編成の列・吹き出しの助手の顔(28〜34px)"
  },
- "images/assistant/face/kiki_surprise.PNG": {
-  "src": "9b65514c84b36bf1",
-  "out": "images/small-art/assistant/face/kiki_surprise.PNG",
+ "images/assistant/face/kiki_surprise.webp": {
+  "src": "55c7efe5d7948ab1",
+  "out": "images/small-art/assistant/face/kiki_surprise.webp",
   "w": 120,
   "h": 120,
   "where": "モンサクの編成の列・吹き出しの助手の顔(28〜34px)"
  },
- "images/assistant/face/kiki_troubled.PNG": {
-  "src": "2ae0c681fc0904f7",
-  "out": "images/small-art/assistant/face/kiki_troubled.PNG",
+ "images/assistant/face/kiki_troubled.webp": {
+  "src": "d3b9c0ef6cee7e59",
+  "out": "images/small-art/assistant/face/kiki_troubled.webp",
   "w": 120,
   "h": 120,
   "where": "モンサクの編成の列・吹き出しの助手の顔(28〜34px)"
  },
- "images/assistant/face/kiki_wink.PNG": {
-  "src": "3c4b96b20bd88501",
-  "out": "images/small-art/assistant/face/kiki_wink.PNG",
+ "images/assistant/face/kiki_wink.webp": {
+  "src": "06c238afa1600b97",
+  "out": "images/small-art/assistant/face/kiki_wink.webp",
   "w": 120,
   "h": 120,
   "where": "モンサクの編成の列・吹き出しの助手の顔(28〜34px)"
  },
- "images/assistant/face/kyuko_angry.PNG": {
-  "src": "93eb2ecf1b919b8f",
-  "out": "images/small-art/assistant/face/kyuko_angry.PNG",
+ "images/assistant/face/kyuko_angry.webp": {
+  "src": "b5e8345ab19b85d1",
+  "out": "images/small-art/assistant/face/kyuko_angry.webp",
   "w": 120,
   "h": 120,
   "where": "モンサクの編成の列・吹き出しの助手の顔(28〜34px)"
  },
- "images/assistant/face/kyuko_crying.PNG": {
-  "src": "2675a4080ea21bbc",
-  "out": "images/small-art/assistant/face/kyuko_crying.PNG",
+ "images/assistant/face/kyuko_crying.webp": {
+  "src": "36af8cf656f8e692",
+  "out": "images/small-art/assistant/face/kyuko_crying.webp",
   "w": 120,
   "h": 120,
   "where": "モンサクの編成の列・吹き出しの助手の顔(28〜34px)"
  },
- "images/assistant/face/kyuko_excited.PNG": {
-  "src": "1a0c98de182234db",
-  "out": "images/small-art/assistant/face/kyuko_excited.PNG",
+ "images/assistant/face/kyuko_excited.webp": {
+  "src": "8020acb251205490",
+  "out": "images/small-art/assistant/face/kyuko_excited.webp",
   "w": 120,
   "h": 120,
   "where": "モンサクの編成の列・吹き出しの助手の顔(28〜34px)"
  },
- "images/assistant/face/kyuko_happy.PNG": {
-  "src": "92745bb3378962e4",
-  "out": "images/small-art/assistant/face/kyuko_happy.PNG",
+ "images/assistant/face/kyuko_happy.webp": {
+  "src": "363709192b9a2837",
+  "out": "images/small-art/assistant/face/kyuko_happy.webp",
   "w": 120,
   "h": 120,
   "where": "モンサクの編成の列・吹き出しの助手の顔(28〜34px)"
  },
- "images/assistant/face/kyuko_normal.PNG": {
-  "src": "cc4da2d3e66654d5",
-  "out": "images/small-art/assistant/face/kyuko_normal.PNG",
+ "images/assistant/face/kyuko_normal.webp": {
+  "src": "bcde42ff4064a4b3",
+  "out": "images/small-art/assistant/face/kyuko_normal.webp",
   "w": 120,
   "h": 120,
   "where": "モンサクの編成の列・吹き出しの助手の顔(28〜34px)"
  },
- "images/assistant/face/kyuko_sleep.PNG": {
-  "src": "d2403b81ef519baf",
-  "out": "images/small-art/assistant/face/kyuko_sleep.PNG",
+ "images/assistant/face/kyuko_sleep.webp": {
+  "src": "93738eb161b6f529",
+  "out": "images/small-art/assistant/face/kyuko_sleep.webp",
   "w": 120,
   "h": 120,
   "where": "モンサクの編成の列・吹き出しの助手の顔(28〜34px)"
  },
- "images/assistant/face/kyuko_surprise.PNG": {
-  "src": "9f47639beb0416fa",
-  "out": "images/small-art/assistant/face/kyuko_surprise.PNG",
+ "images/assistant/face/kyuko_surprise.webp": {
+  "src": "48c6924c4df98024",
+  "out": "images/small-art/assistant/face/kyuko_surprise.webp",
   "w": 120,
   "h": 120,
   "where": "モンサクの編成の列・吹き出しの助手の顔(28〜34px)"
  },
- "images/assistant/face/kyuko_troubled.PNG": {
-  "src": "9c66bec8f88c3ed2",
-  "out": "images/small-art/assistant/face/kyuko_troubled.PNG",
+ "images/assistant/face/kyuko_troubled.webp": {
+  "src": "7de07a93da71e662",
+  "out": "images/small-art/assistant/face/kyuko_troubled.webp",
   "w": 120,
   "h": 120,
   "where": "モンサクの編成の列・吹き出しの助手の顔(28〜34px)"
  },
- "images/assistant/face/kyuko_wink.PNG": {
-  "src": "3bc823dfb0b887c6",
-  "out": "images/small-art/assistant/face/kyuko_wink.PNG",
+ "images/assistant/face/kyuko_wink.webp": {
+  "src": "26adf5e5b6e0ee7f",
+  "out": "images/small-art/assistant/face/kyuko_wink.webp",
   "w": 120,
   "h": 120,
   "where": "モンサクの編成の列・吹き出しの助手の顔(28〜34px)"
  },
- "images/assistant/face/momosuke_angry.PNG": {
-  "src": "15e6c1b3a9f1c2af",
-  "out": "images/small-art/assistant/face/momosuke_angry.PNG",
+ "images/assistant/face/momosuke_angry.webp": {
+  "src": "842d367dda106d7d",
+  "out": "images/small-art/assistant/face/momosuke_angry.webp",
   "w": 120,
   "h": 120,
   "where": "モンサクの編成の列・吹き出しの助手の顔(28〜34px)"
  },
- "images/assistant/face/momosuke_crying.PNG": {
-  "src": "7a4c8bfbca887245",
-  "out": "images/small-art/assistant/face/momosuke_crying.PNG",
+ "images/assistant/face/momosuke_crying.webp": {
+  "src": "49b523cda5dccd37",
+  "out": "images/small-art/assistant/face/momosuke_crying.webp",
   "w": 120,
   "h": 120,
   "where": "モンサクの編成の列・吹き出しの助手の顔(28〜34px)"
  },
- "images/assistant/face/momosuke_excited.PNG": {
-  "src": "17869db7a8460c22",
-  "out": "images/small-art/assistant/face/momosuke_excited.PNG",
+ "images/assistant/face/momosuke_excited.webp": {
+  "src": "f2525f1c4770d36b",
+  "out": "images/small-art/assistant/face/momosuke_excited.webp",
   "w": 120,
   "h": 120,
   "where": "モンサクの編成の列・吹き出しの助手の顔(28〜34px)"
  },
- "images/assistant/face/momosuke_happy.PNG": {
-  "src": "308cb2af76c9a32d",
-  "out": "images/small-art/assistant/face/momosuke_happy.PNG",
+ "images/assistant/face/momosuke_happy.webp": {
+  "src": "abc56ee8ff2bd24d",
+  "out": "images/small-art/assistant/face/momosuke_happy.webp",
   "w": 120,
   "h": 120,
   "where": "モンサクの編成の列・吹き出しの助手の顔(28〜34px)"
  },
- "images/assistant/face/momosuke_normal.PNG": {
-  "src": "53aa45baa6fcc842",
-  "out": "images/small-art/assistant/face/momosuke_normal.PNG",
+ "images/assistant/face/momosuke_normal.webp": {
+  "src": "15a0746cdba3298f",
+  "out": "images/small-art/assistant/face/momosuke_normal.webp",
   "w": 120,
   "h": 120,
   "where": "モンサクの編成の列・吹き出しの助手の顔(28〜34px)"
  },
- "images/assistant/face/momosuke_sleep.PNG": {
-  "src": "60d418b1f1ccb664",
-  "out": "images/small-art/assistant/face/momosuke_sleep.PNG",
+ "images/assistant/face/momosuke_sleep.webp": {
+  "src": "3e6c497bbb228606",
+  "out": "images/small-art/assistant/face/momosuke_sleep.webp",
   "w": 120,
   "h": 120,
   "where": "モンサクの編成の列・吹き出しの助手の顔(28〜34px)"
  },
- "images/assistant/face/momosuke_surprise.PNG": {
-  "src": "11f794a501e58eb5",
-  "out": "images/small-art/assistant/face/momosuke_surprise.PNG",
+ "images/assistant/face/momosuke_surprise.webp": {
+  "src": "14f6f1eaa283af33",
+  "out": "images/small-art/assistant/face/momosuke_surprise.webp",
   "w": 120,
   "h": 120,
   "where": "モンサクの編成の列・吹き出しの助手の顔(28〜34px)"
  },
- "images/assistant/face/momosuke_troubled.PNG": {
-  "src": "4b0054a091b54024",
-  "out": "images/small-art/assistant/face/momosuke_troubled.PNG",
+ "images/assistant/face/momosuke_troubled.webp": {
+  "src": "9ef8284ebf258cf2",
+  "out": "images/small-art/assistant/face/momosuke_troubled.webp",
   "w": 120,
   "h": 120,
   "where": "モンサクの編成の列・吹き出しの助手の顔(28〜34px)"
  },
- "images/assistant/face/momosuke_wink.PNG": {
-  "src": "bb3f25aba55ecd4a",
-  "out": "images/small-art/assistant/face/momosuke_wink.PNG",
+ "images/assistant/face/momosuke_wink.webp": {
+  "src": "ff83ae6e5215a98d",
+  "out": "images/small-art/assistant/face/momosuke_wink.webp",
   "w": 120,
   "h": 120,
   "where": "モンサクの編成の列・吹き出しの助手の顔(28〜34px)"
  },
- "images/assistant/face/myua_angry.PNG": {
-  "src": "b82620c3ed808b57",
-  "out": "images/small-art/assistant/face/myua_angry.PNG",
+ "images/assistant/face/myua_angry.webp": {
+  "src": "89d4483d9dfc842e",
+  "out": "images/small-art/assistant/face/myua_angry.webp",
   "w": 120,
   "h": 120,
   "where": "モンサクの編成の列・吹き出しの助手の顔(28〜34px)"
  },
- "images/assistant/face/myua_crying.PNG": {
-  "src": "a09ff9fe36532e98",
-  "out": "images/small-art/assistant/face/myua_crying.PNG",
+ "images/assistant/face/myua_crying.webp": {
+  "src": "eadbfae4d8adc45d",
+  "out": "images/small-art/assistant/face/myua_crying.webp",
   "w": 120,
   "h": 120,
   "where": "モンサクの編成の列・吹き出しの助手の顔(28〜34px)"
  },
- "images/assistant/face/myua_excited.PNG": {
-  "src": "3c4afabb0f549b48",
-  "out": "images/small-art/assistant/face/myua_excited.PNG",
+ "images/assistant/face/myua_excited.webp": {
+  "src": "3402cdf6c3e9eef5",
+  "out": "images/small-art/assistant/face/myua_excited.webp",
   "w": 120,
   "h": 120,
   "where": "モンサクの編成の列・吹き出しの助手の顔(28〜34px)"
  },
- "images/assistant/face/myua_happy.PNG": {
-  "src": "16272ceb466d5de2",
-  "out": "images/small-art/assistant/face/myua_happy.PNG",
+ "images/assistant/face/myua_happy.webp": {
+  "src": "2615c6379ff1d993",
+  "out": "images/small-art/assistant/face/myua_happy.webp",
   "w": 120,
   "h": 120,
   "where": "モンサクの編成の列・吹き出しの助手の顔(28〜34px)"
  },
- "images/assistant/face/myua_normal.PNG": {
-  "src": "c246d3ad058d97af",
-  "out": "images/small-art/assistant/face/myua_normal.PNG",
+ "images/assistant/face/myua_normal.webp": {
+  "src": "4b013f867b976c0d",
+  "out": "images/small-art/assistant/face/myua_normal.webp",
   "w": 120,
   "h": 120,
   "where": "モンサクの編成の列・吹き出しの助手の顔(28〜34px)"
  },
- "images/assistant/face/myua_sleep.PNG": {
-  "src": "decf5f8c14b8fcf9",
-  "out": "images/small-art/assistant/face/myua_sleep.PNG",
+ "images/assistant/face/myua_sleep.webp": {
+  "src": "48ce217349d6bd66",
+  "out": "images/small-art/assistant/face/myua_sleep.webp",
   "w": 120,
   "h": 120,
   "where": "モンサクの編成の列・吹き出しの助手の顔(28〜34px)"
  },
- "images/assistant/face/myua_surprise.PNG": {
-  "src": "8c01f64f5898173d",
-  "out": "images/small-art/assistant/face/myua_surprise.PNG",
+ "images/assistant/face/myua_surprise.webp": {
+  "src": "5e35e2984354e546",
+  "out": "images/small-art/assistant/face/myua_surprise.webp",
   "w": 120,
   "h": 120,
   "where": "モンサクの編成の列・吹き出しの助手の顔(28〜34px)"
  },
- "images/assistant/face/myua_troubled.PNG": {
-  "src": "c60ced68bc57d25f",
-  "out": "images/small-art/assistant/face/myua_troubled.PNG",
+ "images/assistant/face/myua_troubled.webp": {
+  "src": "fbc44871d9f85440",
+  "out": "images/small-art/assistant/face/myua_troubled.webp",
   "w": 120,
   "h": 120,
   "where": "モンサクの編成の列・吹き出しの助手の顔(28〜34px)"
  },
- "images/assistant/face/myua_wink.PNG": {
-  "src": "dddce1d4ac97547d",
-  "out": "images/small-art/assistant/face/myua_wink.PNG",
+ "images/assistant/face/myua_wink.webp": {
+  "src": "3cf31d3c28f55960",
+  "out": "images/small-art/assistant/face/myua_wink.webp",
   "w": 120,
   "h": 120,
   "where": "モンサクの編成の列・吹き出しの助手の顔(28〜34px)"
  },
- "images/assistant/face/sorashido_angry.PNG": {
-  "src": "f35a9718387d53be",
-  "out": "images/small-art/assistant/face/sorashido_angry.PNG",
+ "images/assistant/face/sorashido_angry.webp": {
+  "src": "e0627c462ee14a5b",
+  "out": "images/small-art/assistant/face/sorashido_angry.webp",
   "w": 120,
   "h": 120,
   "where": "モンサクの編成の列・吹き出しの助手の顔(28〜34px)"
  },
- "images/assistant/face/sorashido_crying.PNG": {
-  "src": "49438265c34e14e5",
-  "out": "images/small-art/assistant/face/sorashido_crying.PNG",
+ "images/assistant/face/sorashido_crying.webp": {
+  "src": "e39e054c1384685f",
+  "out": "images/small-art/assistant/face/sorashido_crying.webp",
   "w": 120,
   "h": 120,
   "where": "モンサクの編成の列・吹き出しの助手の顔(28〜34px)"
  },
- "images/assistant/face/sorashido_excited.PNG": {
-  "src": "4ad74a22a0d46842",
-  "out": "images/small-art/assistant/face/sorashido_excited.PNG",
+ "images/assistant/face/sorashido_excited.webp": {
+  "src": "41ebefbc1d0604a5",
+  "out": "images/small-art/assistant/face/sorashido_excited.webp",
   "w": 120,
   "h": 120,
   "where": "モンサクの編成の列・吹き出しの助手の顔(28〜34px)"
  },
- "images/assistant/face/sorashido_happy.PNG": {
-  "src": "e5cc843eb8ecde27",
-  "out": "images/small-art/assistant/face/sorashido_happy.PNG",
+ "images/assistant/face/sorashido_happy.webp": {
+  "src": "9b7f392500e14c4b",
+  "out": "images/small-art/assistant/face/sorashido_happy.webp",
   "w": 120,
   "h": 120,
   "where": "モンサクの編成の列・吹き出しの助手の顔(28〜34px)"
  },
- "images/assistant/face/sorashido_normal.PNG": {
-  "src": "3f07183384ded8d3",
-  "out": "images/small-art/assistant/face/sorashido_normal.PNG",
+ "images/assistant/face/sorashido_normal.webp": {
+  "src": "cba610431bcb7a38",
+  "out": "images/small-art/assistant/face/sorashido_normal.webp",
   "w": 120,
   "h": 120,
   "where": "モンサクの編成の列・吹き出しの助手の顔(28〜34px)"
  },
- "images/assistant/face/sorashido_sleep.PNG": {
-  "src": "9536b376139a6d31",
-  "out": "images/small-art/assistant/face/sorashido_sleep.PNG",
+ "images/assistant/face/sorashido_sleep.webp": {
+  "src": "961c9b02711b52ea",
+  "out": "images/small-art/assistant/face/sorashido_sleep.webp",
   "w": 120,
   "h": 120,
   "where": "モンサクの編成の列・吹き出しの助手の顔(28〜34px)"
  },
- "images/assistant/face/sorashido_surprise.PNG": {
-  "src": "616d1018fe286069",
-  "out": "images/small-art/assistant/face/sorashido_surprise.PNG",
+ "images/assistant/face/sorashido_surprise.webp": {
+  "src": "08d7bef3571f8ac5",
+  "out": "images/small-art/assistant/face/sorashido_surprise.webp",
   "w": 120,
   "h": 120,
   "where": "モンサクの編成の列・吹き出しの助手の顔(28〜34px)"
  },
- "images/assistant/face/sorashido_troubled.PNG": {
-  "src": "3178c9d51fadebea",
-  "out": "images/small-art/assistant/face/sorashido_troubled.PNG",
+ "images/assistant/face/sorashido_troubled.webp": {
+  "src": "e497a5bb7de108ea",
+  "out": "images/small-art/assistant/face/sorashido_troubled.webp",
   "w": 120,
   "h": 120,
   "where": "モンサクの編成の列・吹き出しの助手の顔(28〜34px)"
  },
- "images/assistant/face/sorashido_wink.PNG": {
-  "src": "c19ea606bec95d98",
-  "out": "images/small-art/assistant/face/sorashido_wink.PNG",
+ "images/assistant/face/sorashido_wink.webp": {
+  "src": "d1bfd7cc8dafbda1",
+  "out": "images/small-art/assistant/face/sorashido_wink.webp",
   "w": 120,
   "h": 120,
   "where": "モンサクの編成の列・吹き出しの助手の顔(28〜34px)"

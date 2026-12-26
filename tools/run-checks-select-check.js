@@ -281,6 +281,8 @@ ck('run-checks-deps.js を変えたら、この検査が選ばれる', own);
   ck('⑫ どこでも使っていない絵なら、何も撮らない', by('images/a/inu.webp') === '', by('images/a/inu.webp'));
   const lack = SP.scenesFor(['monster-hero/src/parts/a.jsx'], null, { decls, map: { HomeCard: ['home'] } }).scenes;
   ck('⑫ 対応表にまだ無い画面は、いつも撮る', lack.length === SP.IDS.length, lack.join(','));
+  const [h0, h1] = SP.IDS, joined = JSON.stringify(SP.merge({ Mark: [h0], Kieta: [h0] }, { Mark: [h1], Atarashii: [h1] }, new Set(['Mark', 'Atarashii'])));
+  ck('⑫ 対応表の作り直しは、前に出ていた画面を消さず、もう無い部品だけ外す', joined === JSON.stringify({ Atarashii: [h1], Mark: [h0, h1] }), joined);
   const real = Object.entries({ '69-home-refresh.jsx': 'home', '58-screen-rhythm.jsx': 'beat-songs', '56-assistant-life-house.jsx': 'life-room' });
   const bad = real.filter(([p, id]) => !SP.scenesFor([`monster-hero/src/parts/${p}`], null).scenes.includes(id));
   ck('⑫ 本物の部品でも、その画面が選ばれる', !bad.length, JSON.stringify(bad));

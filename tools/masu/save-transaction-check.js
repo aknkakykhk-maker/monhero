@@ -110,6 +110,7 @@ const allBefore = (storage, list) => list.every(e => same(storage[e.key], e.befo
       ['魂格進化', between('const executeMasuSoulRankEvolution', 'const commitTranscendPlan'), ['mh_masu_mons', 'mh_gold', 'mh_owned_items']],
       ['転生', between('const executeMasuReincarnation', 'const executeMasuRegeneration'), ['mh_masu_mons', 'mh_gold']],
       ['再生', between('const executeMasuRegeneration', 'const executeMasuDonation'), ['mh_masu_mons', 'mh_gold', 'mh_temple_regeneration_used_v1']],
+      ['寄付', between('const executeMasuDonation', '  // ラン終了画面: 今回のランで勇者モンに選んでいた'), ['mh_masu_mons', 'mh_gold', 'mh_owned_items', 'mh_monster_roster']],
     ];
     for (const [label, body, keys] of sites) {
       check(`${label}: saveStoredValuesOrRollback で ${keys.join(' / ')} をまとめて保存し、失敗時は先へ進まない`,

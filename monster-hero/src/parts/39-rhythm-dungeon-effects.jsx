@@ -83,7 +83,8 @@ const rhythmDungeonResultInfo = (run, result, endless = false) => {
   return {
     raw, total, parts, floor: Number(run.floor) || 1, endless: !!endless, boss: rhythmDungeonRunBoss(run),
     cleared, maxLife, lifeAtEnd, lifeNext, heal: cleared ? Math.max(0, lifeNext - lifeAtEnd) : 0, full, noHeal,
-    slain: !!(run.v2 && rhythmDungeonRunBoss(run) && Number(result.score) >= rhythmDungeonGuardHp(run.next && run.next.diffId)),
+    // 撃破はクリアした階だけ(ごほうびの計算 rhythmDungeonAfterFloor と同じ)
+    slain: !!(cleared && run.v2 && rhythmDungeonRunBoss(run) && Number(result.score) >= rhythmDungeonGuardHp(run.next && run.next.diffId)),
   };
 };
 const rhythmDungeonRateText = (rate) => `×${(Math.round(Number(rate) * 100) / 100).toFixed(2).replace(/0$/, '').replace(/\.0$/, '')}`;

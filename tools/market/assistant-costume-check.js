@@ -229,7 +229,7 @@ check('SAVE_DATA.md に新しい2つのキーが書いてある', saveSpec.inclu
 check('読み込みで保存値を書き戻さない(あるのは読み込みだけ)', !/storeSet\(ASSISTANT_COSTUME_OWNED_KEY, loadedCostumes/.test(app) && !/storeSet\(ASSISTANT_COSTUME_WORN_KEY, normalizeWornAssistantCostumes\(await/.test(app));
 
 // ⑦ 画面・処理のつなぎ
-check('買う処理が costume を扱う(保存を読み直して足す)', /item\.type === 'costume'\) \{[\s\S]{0,400}storeGet\(ASSISTANT_COSTUME_OWNED_KEY[\s\S]{0,400}storeSet\(ASSISTANT_COSTUME_OWNED_KEY/.test(app));
+check('買う処理が costume を扱う(保存を読み直して足す)', app.includes("item.type === 'costume' ? { key:ASSISTANT_COSTUME_OWNED_KEY, empty:[], now:ownedAssistantCostumesRef.current, fit:normalizeOwnedAssistantCostumes, pack:assistantCostumesToStore }") && app.includes('const stored = await storeGet(goods.key, goods.empty, false);') && app.includes("entries.push({ key:goods.key, before:stored, next:goods.pack ? goods.pack(nextGoods) : nextGoods });") && app.includes('if (!await saveStoredValuesOrRollback(entries, storeGet, storeSet)) return failed();'));
 check('所持の判定が costume を扱う', app.includes("if (item.type === 'costume') return normalizeOwnedAssistantCostumes(ownedAssistantCostumes)"));
 check('通貨はダイヤ(購入計算・売り場の表示とも)', /item\?\.type === 'costume'\) \? 'diamond'/.test(purchase) && read('monster-hero/src/parts/20-market-notices-help.jsx').includes("item?.type==='costume') ? 'diamond'"));
 check('ビートP交換が costume の保存を同じ取引に入れる(はじめから持っている服は保存へ書かない)', /isCostume \? \[\{ key:ASSISTANT_COSTUME_OWNED_KEY, before:storedCostumes, next:assistantCostumesToStore\(exchange\.ownedAssistantCostumes\) \}\]/.test(app));

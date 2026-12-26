@@ -133,13 +133,13 @@ const beatQuestArmCover = (st, j, e) => {
   let to = -1, v = 0; st.members.forEach((x, k) => { if (k !== j && x.hp > 0 && x.ac && x.ac.t > 0 && x.ac.v > v) { v = x.ac.v; to = k; } });
   const moved = to < 0 ? 0 : Math.round(Math.max(0, e) * v); return { to, moved, back: Math.round(moved * BEAT_QUEST_ARM_RULE.coverBack) };
 };
-// 1回分のダメージを、かばいこみで当てる(返すのは、かばった分)
-const beatQuestArmHurt = (st, j, e, floor = 0) => {
+// 1回分のダメージを、かばいこみで当てる(返すのは、かばった分)。vs … 1体ごとの受けたダメージの並び(ここへ足す)
+const beatQuestArmHurt = (st, j, e, floor = 0, vs = []) => {
   if (beatQuestExDodge(st, j, e)) return 0;
-  const c = beatQuestArmCover(st, j, e), f = st.foe; beatQuestExSuffer(st, j, e - c.moved, floor);
+  const c = beatQuestArmCover(st, j, e), f = st.foe, took = (k, v) => { vs[k] = (vs[k] || 0) + beatQuestExSuffer(st, k, v, floor); }; took(j, e - c.moved);
   if (c.to >= 0) {
     if (st.tl && c.moved > 0) st.members[c.to].tl.cov = 1;
-    beatQuestExSuffer(st, c.to, c.moved, floor);
+    took(c.to, c.moved);
     // 返した分で敵は倒れない(1は残す)。数えるのは本当に減った分だけ・もう倒れている敵には返さない
     if (f.hp > 0) { const was = f.hp; f.hp = Math.max(1, was - c.back); st.dealt += was - f.hp; }
   }
@@ -205,14 +205,14 @@ const beatQuestQuirkHit = (st, i, dmg, done) => {
   if (beatQuestQuirkHas(st, 'echo') && dmg > 0 && (!st.foe.top || st.foe.top.d < dmg)) st.foe.top = { i, d: dmg };
   if (beatQuestQuirkHas(st, 'cheer') && done.some((x) => BEAT_QUEST_ARM_WEAKS.includes(x))) st.foe.cheer = -1;
 };
-// 敵の番の後: 盗む・こだま。返すのは起きた事
-const beatQuestQuirkAfter = (st, floor = 0) => {
+// 敵の番の後: 盗む・こだま。返すのは起きた事。こだまのダメージも vs(1体ごとの並び)へ足す
+const beatQuestQuirkAfter = (st, floor = 0, vs = []) => {
   const Q = BEAT_QUEST_QUIRKS, out = [], f = st.foe;
   if (beatQuestQuirkEvery(st, 'steal')) {
     const id = BEAT_QUEST_ARM_BUFFS.find((x) => st.members.some((m) => beatQuestArmOn(m.ab, x) > 0));
     if (id) { st.members.forEach((m) => { if (m.ab) delete m.ab[id]; }); f.hp = Math.min(f.hpMax, f.hp + Math.round(f.hpMax * Q.steal.heal)); out.push('steal'); }
   }
-  if (beatQuestQuirkHas(st, 'echo') && f.top) { const m = st.members[f.top.i]; if (m && m.hp > 0) { m.hp = Math.max(floor, m.hp - Math.round(m.hpMax * Math.min(Q.echo.max, Q.echo.back * f.top.d / f.hpMax))); out.push('echo'); } f.top = null; }
+  if (beatQuestQuirkHas(st, 'echo') && f.top) { const m = st.members[f.top.i]; if (m && m.hp > 0) { const v = Math.round(m.hpMax * Math.min(Q.echo.max, Q.echo.back * f.top.d / f.hpMax)); m.hp = Math.max(floor, m.hp - v); vs[f.top.i] = (vs[f.top.i] || 0) + v; out.push('echo'); } f.top = null; }
   f.acts = (Number(f.acts) || 0) + 1;
   return out;
 };

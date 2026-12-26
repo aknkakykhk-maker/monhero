@@ -13,7 +13,7 @@ const ok = (name, cond, note = '') => { if (!cond) ng++; console.log(`${cond ? '
 const src = read('monster-hero/src/parts/39-rhythm-dungeon.jsx');
 const ctx = { Math, Date, Number, JSON, Object, Array, Set, String };
 vm.createContext(ctx);
-vm.runInContext(`${src}\nthis.D={rhythmDungeonCalmNotes,rhythmDungeonV2Released,RHYTHM_DUNGEON_V2_START_AT,rhythmDungeonCrossedV2Start,rhythmDungeonWeekKey,rhythmDungeonShopCan,rhythmDungeonShopBuy,rhythmDungeonShopLeave,RHYTHM_DUNGEON_SHOP_PRICES,RHYTHM_DUNGEON_SHOP_HEAL,rhythmDungeonBuddyLane,rhythmDungeonBuddyNotes,rhythmDungeonTransformChart,rhythmDungeonNoteSpan,RHYTHM_DUNGEON_QUIET_ROOMS,rhythmDungeonNewTitles,rhythmDungeonPlayGain,rhythmDungeonBossRoom,rhythmDungeonScrollTable,RHYTHM_DUNGEON_BOSS_FX,RHYTHM_DUNGEON_GUARD_HP,rhythmDungeonNormalizeGear,rhythmDungeonNormalizeLoadout,rhythmDungeonCarryIn,rhythmDungeonBringHome,rhythmDungeonSalvage,rhythmDungeonForge,rhythmDungeonForgeCost,rhythmDungeonSetLoadout,rhythmDungeonSeeItem,rhythmDungeonToggleLock,rhythmDungeonMergeBest,rhythmDungeonNormalizeBest,RHYTHM_DUNGEON_BAG_MAX,RHYTHM_DUNGEON_GEAR_BASES,RHYTHM_DUNGEON_RARITIES,rhythmDungeonRollItem,rhythmDungeonFloorDrop,rhythmDungeonAddLoot,rhythmDungeonEquip,rhythmDungeonGearStats,rhythmDungeonItemLines,rhythmDungeonNormalizeItem,RHYTHM_DUNGEON_V2_RELEASE,RHYTHM_DUNGEON_BOONS,RHYTHM_DUNGEON_CURSES,RHYTHM_DUNGEON_ROOMS,rhythmDungeonNewRun,rhythmDungeonBoonChoices,rhythmDungeonNeedsDoors,rhythmDungeonDoorChoices,rhythmDungeonChooseDoor,rhythmDungeonSwapBoon,rhythmDungeonSkipSwap,rhythmDungeonCurseSettings,rhythmDungeonPlayConfig,rhythmDungeonScaleLife,rhythmDungeonAfterFloor,rhythmDungeonFloorScore,rhythmDungeonNormalizeRun,rhythmDungeonTakeBoon,rhythmDungeonActiveCurses,rhythmDungeonGuardHp,rhythmDungeonSapOf,rhythmDungeonMixScroll,rhythmDungeonChartScroll,RHYTHM_DUNGEON_LOOT_RUN_MAX,RHYTHM_DUNGEON_BOONS_AFTER_ONLY};`, ctx);
+vm.runInContext(`${src}\nthis.D={rhythmDungeonForgeNextText,RHYTHM_DUNGEON_GEAR_BASES,rhythmDungeonCalmNotes,rhythmDungeonV2Released,RHYTHM_DUNGEON_V2_START_AT,rhythmDungeonCrossedV2Start,rhythmDungeonWeekKey,rhythmDungeonShopCan,rhythmDungeonShopBuy,rhythmDungeonShopLeave,RHYTHM_DUNGEON_SHOP_PRICES,RHYTHM_DUNGEON_SHOP_HEAL,rhythmDungeonBuddyLane,rhythmDungeonBuddyNotes,rhythmDungeonTransformChart,rhythmDungeonNoteSpan,RHYTHM_DUNGEON_QUIET_ROOMS,rhythmDungeonNewTitles,rhythmDungeonPlayGain,rhythmDungeonBossRoom,rhythmDungeonScrollTable,RHYTHM_DUNGEON_BOSS_FX,RHYTHM_DUNGEON_GUARD_HP,rhythmDungeonNormalizeGear,rhythmDungeonNormalizeLoadout,rhythmDungeonCarryIn,rhythmDungeonBringHome,rhythmDungeonSalvage,rhythmDungeonForge,rhythmDungeonForgeCost,rhythmDungeonSetLoadout,rhythmDungeonSeeItem,rhythmDungeonToggleLock,rhythmDungeonMergeBest,rhythmDungeonNormalizeBest,RHYTHM_DUNGEON_BAG_MAX,RHYTHM_DUNGEON_GEAR_BASES,RHYTHM_DUNGEON_RARITIES,rhythmDungeonRollItem,rhythmDungeonFloorDrop,rhythmDungeonAddLoot,rhythmDungeonEquip,rhythmDungeonGearStats,rhythmDungeonItemLines,rhythmDungeonNormalizeItem,RHYTHM_DUNGEON_V2_RELEASE,RHYTHM_DUNGEON_BOONS,RHYTHM_DUNGEON_CURSES,RHYTHM_DUNGEON_ROOMS,rhythmDungeonNewRun,rhythmDungeonBoonChoices,rhythmDungeonNeedsDoors,rhythmDungeonDoorChoices,rhythmDungeonChooseDoor,rhythmDungeonSwapBoon,rhythmDungeonSkipSwap,rhythmDungeonCurseSettings,rhythmDungeonPlayConfig,rhythmDungeonScaleLife,rhythmDungeonAfterFloor,rhythmDungeonFloorScore,rhythmDungeonNormalizeRun,rhythmDungeonTakeBoon,rhythmDungeonActiveCurses,rhythmDungeonGuardHp,rhythmDungeonSapOf,rhythmDungeonMixScroll,rhythmDungeonChartScroll,RHYTHM_DUNGEON_LOOT_RUN_MAX,RHYTHM_DUNGEON_BOONS_AFTER_ONLY};`, ctx);
 const D = ctx.D;
 let seed = 11; const rand = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
 
@@ -270,6 +270,18 @@ ok('分解: 付けている物・鍵をかけた物は分解しない', D.rhythm
 const fg = D.rhythmDungeonForge(gearA, 'gggg1');
 ok('鍛える: ふつう +1 はかけら 4・+2 は 8', fg.items[0].plus === 1 && fg.shards === 26 && D.rhythmDungeonForgeCost(fg.items[0]) === 8);
 ok('鍛える: かけらが足りなければ何もしない・+5 まで', D.rhythmDungeonForge({ ...gearA, shards: 3 }, 'gggg1').items[0].plus === 0 && D.rhythmDungeonForgeCost(mk('a1aa', 'mochi_band', 'N', { plus: 5 })) === 0);
+// 鍛える前の「今 → 次」は、本当に鍛えたあとの計算の値と同じ・変わらない段は「変化なし」・鍛えられない物と +5 は出さない(2026-12-26)
+{
+  const bad = [];
+  for (const b of D.RHYTHM_DUNGEON_GEAR_BASES) for (let plus = 0; plus <= 5; plus += 1) {
+    const it = mk('next1', b.id, b.rarity, { plus }); const text = D.rhythmDungeonForgeNextText(it); const cost = D.rhythmDungeonForgeCost(it);
+    if (!cost) { if (text) bad.push(`${b.id}+${plus} 鍛えられないのに出た`); continue; }
+    const st = (x) => D.rhythmDungeonGearStats({ loot: [x], gear: { [b.slot]: 'next1' } });
+    const done = D.rhythmDungeonForge({ items: [it], shards: 999 }, 'next1').items[0]; const k = Object.keys(b.fx)[0]; const now = st(it)[k], next = st(done)[k];
+    if (done.plus !== plus + 1 || !new RegExp(`\\+${now}%? → ${next === now ? '変化なし' : `\\+${next}%?`}$`).test(text)) bad.push(`${b.id}+${plus} ${text}(${now}→${next})`);
+  }
+  ok('鍛える前の「今 → 次」が、鍛えたあとの計算と同じ', bad.length === 0, bad.join(' / '));
+}
 const plusRun = { ...oldFormNew('middle', 0, 'd', true), loot: [mk('pppp1', 'mochi_band', 'N', { plus: 3 })], gear: { arm: 'pppp1' } };
 ok('鍛えた数: 決まった効果の数字が +10%/段(もち肌 +3 → 130)', D.rhythmDungeonGearStats(plusRun).life === 130);
 const lo2 = D.rhythmDungeonSetLoadout(gearA, { arm: 'gggg1' }, 'gggg1');

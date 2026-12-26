@@ -334,7 +334,7 @@ const XmasStoryRecord = ({ save }) => {
             ) : (
               <div data-xmas-story-record-ended className="mh-xmas-mincho mt-0.5 text-[12px] font-bold text-[#a59c87]" style={JA_LABEL_STYLE}>{jaWrap(r.trueEnd ? '続きの頁はありません(結末まで読みました)' : '結末の一つに辿り着きました。事件簿から、別の頁を開き直せます')}</div>
             )}
-            {r.lastEndAt && typeof xmasNovelDateText === 'function' ? <div className="mt-0.5 text-[11px] font-bold text-[#b9af9b]">最後に結末を見た日 {xmasNovelDateText(r.lastEndAt)}</div> : null}
+            {r.lastEndAt && typeof xmasNovelDateText === 'function' ? <div className="mt-0.5 text-[11px] font-bold text-[#b9af9b]">最後に新しい結末を見つけた日 {xmasNovelDateText(r.lastEndAt)}</div> : null}
           </div>
           <div data-xmas-story-record-chapters>
             <div className="mb-1 text-[11px] font-bold tracking-[0.15em] text-[#b9af9b]">読んだ章</div>

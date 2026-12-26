@@ -8,6 +8,7 @@ CI と手元で同じ読み方・同じ縮め方(Lanczos)になるようにす�
   書き出し(save)やほかの描画は作る道具の仕事なので持たない(呼ぶと止まる)。
 画素の読み出しと縮めは tools/assistant/sharp-raw.js(node + sharp)。
 """
+import json
 import os
 import subprocess
 import sys
@@ -20,11 +21,33 @@ RAW = os.path.join(HERE, 'sharp-raw.js')
 NEAREST, BOX, BILINEAR, HAMMING, BICUBIC, LANCZOS = 0, 4, 2, 5, 3, 1
 
 
+_SERVER = {}  # プロセスの番号 → node。絵ごとに node を起動すると、待ち時間が検査の半分を占めた(2026-12-26)。分かれた先(fork)では自分の分を起こす
+
+
+def _server():
+    p = _SERVER.get(os.getpid())
+    if p is None or p.poll() is not None:
+        p = subprocess.Popen(['node', RAW, 'serve'], stdin=subprocess.PIPE, stdout=subprocess.PIPE)
+        _SERVER.clear()
+        _SERVER[os.getpid()] = p
+    return p
+
+
 def _node(args, data=None):
-    r = subprocess.run(['node', RAW] + [str(a) for a in args], input=data, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
-    if r.returncode != 0:
-        raise OSError('sharp-raw.js %s: %s' % (args[0], r.stderr.decode('utf-8', 'replace').strip()))
-    return r.stdout
+    cmd = args[0]
+    head = '%s %s\n' % (cmd, json.dumps(args[1]) if cmd == 'read' else ' '.join(str(a) for a in args[1:]))
+    p = _server()
+    p.stdin.write(head.encode('utf-8'))
+    if data is not None:
+        p.stdin.write(data)
+    p.stdin.flush()
+    kind, _, rest = p.stdout.readline().decode('utf-8', 'replace').strip().partition(' ')
+    if kind != 'ok':
+        raise OSError('sharp-raw.js %s: %s' % (cmd, rest or '返事が無い'))
+    buf = p.stdout.read(int(rest))
+    if len(buf) != int(rest):
+        raise OSError('sharp-raw.js %s: 返事が途中で切れた' % cmd)
+    return buf
 
 
 class Image:

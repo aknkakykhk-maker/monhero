@@ -30,12 +30,26 @@ def load(path_or_arr):
 
 
 def _dil(m, r):
-    out = m.copy()
-    for _ in range(r):
-        p = np.pad(out, 1)
-        out = (p[1:-1, 1:-1] | p[:-2, 1:-1] | p[2:, 1:-1] | p[1:-1, :-2] | p[1:-1, 2:]
-               | p[:-2, :-2] | p[:-2, 2:] | p[2:, :-2] | p[2:, 2:])
-    return out
+    """まわり r 画素の四角へ太らせる(3×3 を r 回と同じ答え)。縦・横に分け、広げた物をさらにずらして重ねるので、回数が少なくて済む"""
+    if r < 1:
+        return m.copy()
+    h, w = m.shape
+    out = np.zeros((h + 2 * r, w + 2 * r), bool)
+    out[r:r + h, r:r + w] = m
+    c = 0
+    while c < r:
+        k = min(2 * c + 1, r - c)  # いまの幅 ±c とすき間なくつながる、いちばん大きいずらし
+        for ax in (0, 1):
+            n = out.copy()
+            if ax == 0:
+                n[k:] |= out[:-k]
+                n[:-k] |= out[k:]
+            else:
+                n[:, k:] |= out[:, :-k]
+                n[:, :-k] |= out[:, k:]
+            out = n
+        c += k
+    return out[r:r + h, r:r + w]
 
 
 def body_height(a):
@@ -44,22 +58,35 @@ def body_height(a):
 
 
 def _comps(sm):
-    lab = np.zeros(sm.shape, np.int32)
-    out = []
-    for y0, x0 in zip(*np.nonzero(sm)):
-        if lab[y0, x0]:
-            continue
-        lab[y0, x0] = len(out) + 1
-        st, pts = [(y0, x0)], []
-        while st:
-            y, x = st.pop()
-            pts.append((y, x))
-            for yy, xx in ((y + 1, x), (y - 1, x), (y, x + 1), (y, x - 1)):
-                if 0 <= yy < sm.shape[0] and 0 <= xx < sm.shape[1] and sm[yy, xx] and not lab[yy, xx]:
-                    lab[yy, xx] = len(out) + 1
-                    st.append((yy, xx))
-        out.append(np.array(pts))
-    return out
+    """上下左右につながった塊ごとの (行, 列) の一覧。横に続く画素をひとまとまりにして、上の段と重なる物をつなぐ"""
+    d = np.diff(np.pad(sm.astype(np.int8), ((0, 0), (1, 1))), axis=1)
+    ys, x0 = np.nonzero(d == 1)
+    x1 = np.nonzero(d == -1)[1]
+    n = len(ys)
+    root = list(range(n))
+
+    def find(i):
+        while root[i] != i:
+            root[i] = root[root[i]]
+            i = root[i]
+        return i
+
+    first = np.searchsorted(ys, np.arange(sm.shape[0] + 1)).tolist()
+    a, b = x0.tolist(), x1.tolist()
+    for y in range(1, sm.shape[0]):
+        i, iend, j, jend = first[y - 1], first[y], first[y], first[y + 1]
+        while i < iend and j < jend:
+            if a[i] < b[j] and a[j] < b[i]:
+                p, q = find(i), find(j)
+                root[max(p, q)] = min(p, q)
+            if b[i] < b[j]:
+                i += 1
+            else:
+                j += 1
+    groups = {}
+    for i in range(n):
+        groups.setdefault(find(i), []).append(i)
+    return [np.concatenate([np.column_stack((np.full(b[i] - a[i], ys[i]), np.arange(a[i], b[i]))) for i in g]) for g in groups.values()]
 
 
 def _quarter(a):
@@ -106,13 +133,14 @@ def parts_lost(A, B, s):
 
 def measure(a, s=1.0):
     """1枚の縁の数(s = 原本の1画素がこの絵の何画素か)"""
-    al = a[..., 3].astype(np.int32)
-    rgb = a[..., :3].astype(np.float32)
-    lum = rgb @ np.array([0.299, 0.587, 0.114], np.float32)
+    al = a[..., 3]
     solid = al >= 128
     r = max(1, int(round(2 * s)))
     band = solid & _dil(~solid, r)
     n = int(band.sum())
+    # 明るさは 64 行ずつ求めて、帯の画素だけ残す(絵の全部を一度に小数にすると、1枚で数百MB使う)
+    w3 = np.array([0.299, 0.587, 0.114], np.float32)
+    lum = np.concatenate([(a[y:y + 64, :, :3].astype(np.float32) @ w3)[band[y:y + 64]] for y in range(0, a.shape[0], 64)])
     # 輪郭の長さ: 縦横のとなりで solid が変わる所の数
     per = int((solid[1:, :] != solid[:-1, :]).sum() + (solid[:, 1:] != solid[:, :-1]).sum())
     # 縁の半透明: 輪郭から原本の3画素以内だけ数える(体から離れた光・もやは縁の幅に入れない)
@@ -120,8 +148,8 @@ def measure(a, s=1.0):
     zone = _dil(solid, rz) & _dil(~solid, rz)
     semi = int(((al > 16) & (al < 240) & zone).sum())
     return {
-        'lum': float(lum[band].mean()) if n else 0.0,
-        'dark': float((lum[band] < 80).mean()) if n else 0.0,
+        'lum': float(lum.mean()) if n else 0.0,
+        'dark': float((lum < 80).mean()) if n else 0.0,
         'per': per / s,
         'width': (semi / max(per, 1)) / s,
     }

@@ -16,7 +16,7 @@
 | 全身絵 | `monster-hero/images/assistant/fullbody/sorashido.webp[__<表情>].png` | 9 | 2026-11-24 5f1c4f99(8枚) / 2026-11-23 #7292(1枚・うち表情なし1) | 現行のファイルそのもの(完成品を直接入れた・別の原本はリポジトリに無い) | 社長が完成品を直接入れた。道具で作り直さない。8表情は 2026-11-23 に #7292 の前の版(2026-11-20〜21 に入れた物)へ戻した。表情なしの絵だけ #7292 の版 |
 | 立ち絵 | `monster-hero/images/assistant/stand-normal/sorashido_angry.webp<表情>.webp` | 8 | 2026-11-24 #7501(8枚) | 現行のファイルそのもの(完成品を直接入れた・別の原本はリポジトリに無い) | 社長が完成品を直接入れた(2026-11-20〜21 の高画質版)。作り直すなら全身絵から `tools/assistant/life-stand-from-fullbody.py`(r1119-122) |
 | バスト絵 | `monster-hero/images/assistant/sorashido_angry.webp<表情>.webp` | 9 | 2026-11-21 4c8aa98d0(4枚・うち寝顔1) / 2026-11-20 ffdba7903(5枚) | 現行のファイルそのもの(完成品を直接入れた・別の原本はリポジトリに無い) | 社長が完成品を直接入れた。道具で作り直さない |
-| 顔アイコン | `monster-hero/images/assistant/face/sorashido_<表情>.PNG` | 9 | 2026-12-24 4dda89926(8枚) / 2026-12-24 cf3b2bd07(1枚・うち寝顔1) | 現行のファイルそのもの(完成品を直接入れた・別の原本はリポジトリに無い) | 社長が完成品を直接入れた。道具で作り直さない |
+| 顔アイコン | `monster-hero/images/assistant/face/sorashido_angry.webp<表情>.webp` | 9 | 2026-12-24 4dda89926(8枚) / 2026-12-24 cf3b2bd07(1枚・うち寝顔1) | 現行のファイルそのもの(完成品を直接入れた・別の原本はリポジトリに無い) | 社長が完成品を直接入れた。道具で作り直さない |
 
 ## 服「補正」(hosei)
 
@@ -25,7 +25,7 @@
 | 全身絵 | `monster-hero/images/assistant/fullbody/sorashido_hosei.webp[__<表情>].png` | 9 | 2026-11-21 79035943b(7枚) / 2026-11-20 15464edad(1枚) / 2026-11-18 f24fe446e(1枚・うち表情なし1) | 現行のファイルそのもの(完成品を直接入れた・別の原本はリポジトリに無い) | 社長が完成品を直接入れた。道具で作り直さない |
 | 立ち絵 | `monster-hero/images/assistant/stand-hosei/sorashido_angry.webp<表情>.webp` | 8 | 2026-11-23 69cee4cd(8枚) | 現行のファイルそのもの(完成品を直接入れた・別の原本はリポジトリに無い) | 社長が完成品を直接入れた。道具で作り直さない |
 | バスト絵 | `monster-hero/images/assistant/hosei/sorashido_angry.webp<表情>.webp` | 8 | 2026-11-20 3e9923f8c(8枚) | 現行のファイルそのもの(完成品を直接入れた・別の原本はリポジトリに無い) | 社長が完成品を直接入れた。道具で作り直さない |
-| 顔アイコン | `monster-hero/images/assistant/hosei/face/sorashido_<表情>.PNG` | 8 | 2026-12-24 cf3b2bd07(8枚) | 現行のファイルそのもの(完成品を直接入れた・別の原本はリポジトリに無い) | 社長が完成品を直接入れた。道具で作り直さない |
+| 顔アイコン | `monster-hero/images/assistant/hosei/face/sorashido_angry.webp<表情>.webp` | 8 | 2026-12-24 cf3b2bd07(8枚) | 現行のファイルそのもの(完成品を直接入れた・別の原本はリポジトリに無い) | 社長が完成品を直接入れた。道具で作り直さない |
 
 ## 服「クリスマス(探偵)」(santa)
 
@@ -34,7 +34,7 @@
 | 全身絵 | `monster-hero/images/assistant/fullbody/sorashido_santa.webp[__<表情>].png` | 10 | 2026-11-29 #8223(1枚) / 2026-11-29 #8148(9枚・うち表情なし1) | `tools/art-sources/assistants/sorashido/santa/received/sorashido_santa_*.png` | 2026-11-28 r1126-095 から: 原本を拡大の道具(tools/image/upscale-anime/upscale.py)で2倍にした物(<キャラ>/santa/upscaled-2026-11-28/received/*_x2.webp)から `tools/assistant/life-xmas-art-remake.py` で作る(全身・半身・立ち絵は WebP 画質90)。 前: `tools/assistant/life-fullbody-art.py`(受け取った全身の10枚。received は加工せずに保管) |
 | 立ち絵 | `monster-hero/images/assistant/stand-santa/sorashido_angry.webp<表情>.webp` | 8 | 2026-11-29 #8223(1枚) / 2026-11-29 #8148(7枚) | `tools/art-sources/assistants/sorashido/santa/received/sorashido_santa_*.png` | 2026-11-28 r1126-095 から: 原本を拡大の道具(tools/image/upscale-anime/upscale.py)で2倍にした物(<キャラ>/santa/upscaled-2026-11-28/received/*_x2.webp)から `tools/assistant/life-xmas-art-remake.py` で作る(全身・半身・立ち絵は WebP 画質90)。 前: `tools/assistant/life-fullbody-art.py` → `tools/assistant/life-stand-from-fullbody.py`(全身絵から切り出す) |
 | バスト絵 | `monster-hero/images/assistant/santa/sorashido_angry.webp<表情>.webp` | 9 | 2026-11-29 #8223(1枚) / 2026-11-29 #8148(8枚・うち寝顔1) | `tools/art-sources/assistants/sorashido/santa/received/sorashido_santa_*.png` | 2026-11-28 r1126-095 から: 原本を拡大の道具(tools/image/upscale-anime/upscale.py)で2倍にした物(<キャラ>/santa/upscaled-2026-11-28/received/*_x2.webp)から `tools/assistant/life-xmas-art-remake.py` で作る(全身・半身・立ち絵は WebP 画質90)。 前: `tools/assistant/life-fullbody-art.py` の全身絵をそのまま写す(みゅあ・きき・ももすけのサンタと同じく、全身の絵をバスト絵の置き場に置く) |
-| 顔アイコン | `monster-hero/images/assistant/santa/face/sorashido_<表情>.PNG` | 9 | 2026-12-24 cf3b2bd07(9枚・うち寝顔1) | `tools/art-sources/assistants/sorashido/santa/received/sorashido_santa_*.png` | 2026-11-28 r1126-095 から: 原本を拡大の道具(tools/image/upscale-anime/upscale.py)で2倍にした物(<キャラ>/santa/upscaled-2026-11-28/received/*_x2.webp)から `tools/assistant/life-xmas-art-remake.py` で作る(全身・半身・立ち絵は WebP 画質90)。 前: `tools/assistant/life-fullbody-art.py` → `tools/assistant/life-stand-from-fullbody.py`(寝顔はふつうの顔と同じ大きさで切る) |
+| 顔アイコン | `monster-hero/images/assistant/santa/face/sorashido_angry.webp<表情>.webp` | 9 | 2026-12-24 cf3b2bd07(9枚・うち寝顔1) | `tools/art-sources/assistants/sorashido/santa/received/sorashido_santa_*.png` | 2026-11-28 r1126-095 から: 原本を拡大の道具(tools/image/upscale-anime/upscale.py)で2倍にした物(<キャラ>/santa/upscaled-2026-11-28/received/*_x2.webp)から `tools/assistant/life-xmas-art-remake.py` で作る(全身・半身・立ち絵は WebP 画質90)。 前: `tools/assistant/life-fullbody-art.py` → `tools/assistant/life-stand-from-fullbody.py`(寝顔はふつうの顔と同じ大きさで切る) |
 
 ## 旧版(正本ではない・保管庫)
 

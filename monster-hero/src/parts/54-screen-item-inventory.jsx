@@ -12,7 +12,7 @@
 // ・この画面にタイマーは無い(docs/refactor/SCREEN_EFFECTS_MAP.md に ITEM_INVENTORY の行が無い)
 // 説明文が同じ行は、文節の分割と折り返し用の要素を再利用する。
 const InventoryItemDescription = ({ text }) => React.useMemo(() => helpWrap(text), [text]);
-function ItemInventoryScreen({ ownedItems, onBack, onUseItem }) {
+function ItemInventoryScreen({ ownedItems, onBack, backLabel = '戻る', onUseItem }) {
   // 超越の実(虹・種族別)はマーケットで売る商品ではなく種族チャレンジの初回クリア報酬でしか
   // 増えないため、種族別ぶんはBREEDER_MARKET_ITEMSに登録していない(虹だけは購入もできるので
   // 登録済み)。ここでだけ両方を合わせて、持っているものを一覧に出す
@@ -26,7 +26,7 @@ function ItemInventoryScreen({ ownedItems, onBack, onUseItem }) {
     ...((ownedItems[SOUL_CRYSTAL_ITEM_ID]||0)>0?[SOUL_CRYSTAL_ITEM]:[]),
     ...Object.values(speciesTranscendFruitItems()).filter(item=>(ownedItems[item.id]||0)>0),
   ];
-  if (homeRefreshOn()) return <RefreshItemInventoryScreen items={inventoryItems} {...{ ownedItems, onBack, onUseItem }}/>; // 全画面の一新(印が入の時だけ)
+  if (homeRefreshOn()) return <RefreshItemInventoryScreen items={inventoryItems} {...{ ownedItems, onBack, backLabel, onUseItem }}/>; // 全画面の一新(印が入の時だけ)
   // 「使う場所」の案内は8分岐あり、右列の幅が文字数ぶんバラバラだった。
   // 幅をそろえると、真ん中(名前・説明)の折り返しも行ごとに動かなくなる。
   // 「使う」ボタン(w-[84px])と同じ幅にして、右端を1本の線にそろえる。
@@ -109,11 +109,11 @@ const rfbItemPlace = (item) => {
     default: return ['use', null];
   }
 };
-function RefreshItemInventoryScreen({ items, ownedItems, onBack, onUseItem }) {
+function RefreshItemInventoryScreen({ items, ownedItems, onBack, backLabel, onUseItem }) {
   const shelves = Object.keys(RFB_ITEM_PLACES).map((id) => ({ id, rows: items.filter((item) => rfbItemPlace(item)[0] === id) })).filter((s) => s.rows.length);
   return (
     <div data-mh-screen data-rfb="items" className={SCREEN_SHELL_CLASS}>
-      <ScreenHead title="アイテム" onBack={onBack}/>
+      <ScreenHead title="アイテム" onBack={onBack} backLabel={backLabel}/>
       <div className="shrink-0 w-full max-w-md mx-auto mb-2"><AssistantBubble scene="inventory" compact/></div>
       <div className={`${SCREEN_LIST_CLASS} pb-4`}>
         {!shelves.length ? <ScreenEmpty emoji={<GameMark id="gift" size={44}/>} lines={['まだアイテムを持っていません。', 'マーケットの「アイテム」タブから購入できます。']}/>

@@ -103,7 +103,7 @@ const field = (st, no) => { st.field = { no, p: 0, effects: C[no].effects }; ret
   check(`版12で戦った${games.length}試合は、版12と伝えれば前の動きのままなぞれる`, games.filter((g) => JSON.stringify(run(g, 12)) === JSON.stringify(g.end)).length, games.length);
   check('版を伝えないと、どれも違う場になる(見本がルールの違いを見ている)', games.filter((g) => JSON.stringify(run(g)) === JSON.stringify(g.end)).length, 0);
   const rp = read('src/parts/93-card-replay.jsx');
-  check('見返しは、記録の版を場に入れてからなぞる・版は13', [/const CARD_REPLAY_RULES = 13;/.test(rp), /rec\.rules < CARD_REPLAY_RULES\) st\.rules = rec\.rules;/.test(rp)], [true, true]);
+  check('見返しは、記録の版を場に入れてからなぞる・版は14', [/const CARD_REPLAY_RULES = 14;/.test(rp), /rec\.rules < CARD_REPLAY_RULES\) st\.rules = rec\.rules;/.test(rp)], [true, true]);
 }
 console.log(fail ? `\n${fail}件のNGがあります` : '\nすべてOK');
 process.exit(fail ? 1 : 0);

@@ -397,7 +397,8 @@ const msxRunIsStale = async (run, stored) => {
   return false;
 };
 // 端末に書けなかったとき、全体の知らせ(「古い記録を整理して空きを作る」・60-app.jsx)をすぐ出してもらう合図。見回りは30秒ごとなので、待たせない。書けたあとに送ると、残りが無ければ知らせを消す
-const msxStorageAsk = () => { try { window.dispatchEvent(new CustomEvent('mh-storage-check')); } catch (_) {} };
+//   ng … 書けなかった直後。取引を前の値へ戻せたときは「書けていないキー」の印が残らないので、印が無くても知らせを出してもらう
+const msxStorageAsk = (ng) => { try { window.dispatchEvent(new CustomEvent('mh-storage-check', { detail: { ng: ng === true } })); } catch (_) {} };
 // まとめて書く取引(saveStoredValuesOrRollback)へ渡す書く口。書けなかったら例外にして、必ず元へ戻させる。
 //   端末がいっぱいのとき storeGet はメモリの控えを返すので、読み戻して比べるだけだと、書けていないのに「書けた」になる(2026-12-26)
 const msxSetOrThrow = async (key, val) => { if ((await storeSet(key, val)) === false) throw new Error(`保存できない: ${key}`); return true; };
@@ -477,6 +478,8 @@ const msxSaveMeta = (meta) => storeSet(MSX_KEYS.meta, meta);
 
 // ---- 表示に使う小物 ----
 const msxMon = (id) => (typeof ALL_PLAYER_MONSTERS === 'object' && ALL_PLAYER_MONSTERS && ALL_PLAYER_MONSTERS[id]) || null;
+// 友情タッグの強さ(%)。⚡応援効果アップの分も入れた、計算と同じ数(芯の tagPowerOf・2026-12-26)
+const msxTagOf = (m) => { const S = typeof msxSuc !== 'undefined' && msxSuc ? msxSuc.SUC : null; return Math.round(S && typeof S.tagPowerOf === 'function' ? S.tagPowerOf(m) : Number(m && m.tag) || 0); };
 const msxMonName = (id) => { const m = msxMon(id); return m ? m.name : id; };
 // 名前と種族名を並べる所(r1223-152): 名前が空か種族名と同じ子は、種族名を1回だけにする。sp はいっしょに出す種族名(出さなくてよいときは '')
 const msxNamePair = (nick, species) => { const sp = msxMonName(species); const nm = String(nick || '').trim() || sp; return { nm, sp: nm === String(sp || '').trim() ? '' : sp }; };

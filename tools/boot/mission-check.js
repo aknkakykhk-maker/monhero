@@ -8,7 +8,7 @@ const start = source.indexOf('const LOGIN_BONUS_REWARDS');
 const end = source.indexOf('const STAT_POINT_GAIN');
 const context = {};
 vm.createContext(context);
-vm.runInContext(`${source.slice(start,end)}\nglobalThis.__m={LOGIN_BONUS_REWARDS,MISSION_DEFS,missionDailyPeriod,missionWeeklyPeriod,missionMonthlyPeriod,missionPeriodWeekday,missionWeekRotationIndex,normalizeMissions,missionValue,missionClaimableCount,missionNextReset,reconcileMonthlyMissionCompletions,buildGiftClaim,emptyMissionCounts,WEEKLY_ROTATION_MISSIONS,DAILY_ROTATION_MISSIONS,missionDailyDefinitions,missionWeeklyDefinitions};`,context);
+vm.runInContext(`${source.slice(start,end)}\nglobalThis.__m={missionMonthlyDefinitions,LOGIN_BONUS_REWARDS,MISSION_DEFS,missionDailyPeriod,missionWeeklyPeriod,missionMonthlyPeriod,missionPeriodWeekday,missionWeekRotationIndex,normalizeMissions,missionValue,missionClaimableCount,missionNextReset,reconcileMonthlyMissionCompletions,buildGiftClaim,emptyMissionCounts,WEEKLY_ROTATION_MISSIONS,DAILY_ROTATION_MISSIONS,missionDailyDefinitions,missionWeeklyDefinitions};`,context);
 const m=context.__m;
 let failed=0;
 const check=(name,ok)=>{console.log(`${ok?'OK':'NG'}: ${name}`);if(!ok)failed++;};
@@ -19,7 +19,9 @@ check('マンスリーは毎月1日JST 04:00で切り替わる',m.missionMonthly
 const login=m.LOGIN_BONUS_REWARDS;
 check('ログイン7日すべて序1枚を維持',login.length===7&&login.every(r=>r.some(x=>x.type==='skipTicketJo'&&x.amount===1)));
 check('ログイン報酬を新アイテム構成へ更新',login[2].some(x=>x.type==='trainingTicket'&&x.amount===5)&&login[3].some(x=>x.type==='breederXp'&&x.amount===200)&&login[4].some(x=>x.type==='uniqueSkillResetTicket'&&x.amount===1)&&login[5].some(x=>x.type==='rainbowPsyche'&&x.amount===10)&&login[6].some(x=>x.type==='trainingTicketLarge'&&x.amount===1));
-const daily=m.MISSION_DEFS.daily,weekly=m.MISSION_DEFS.weekly,monthly=m.MISSION_DEFS.monthly;
+// ★見る日を固定する。2026-12-28 からは日替わり・週替わりが2枠になる(ランダム枠)ので、「今日」で読むとその日から落ちる。新しい枠は mission-random-check.js が見る
+const BEFORE_RANDOM=at('2026-12-26T05:00:00Z');
+const daily=m.missionDailyDefinitions(BEFORE_RANDOM),weekly=m.missionWeeklyDefinitions(BEFORE_RANDOM),monthly=m.missionMonthlyDefinitions(BEFORE_RANDOM);
 check('デイリーは通常6個(日替わりを含む)+コンプリート6個のうち5個(2026-11-08)',daily.filter(x=>!x.complete).length===6&&daily.find(x=>x.complete)?.target===5);
 const dailyChallenge=daily.find(x=>x.id==='daily_wins');
 check('旧daily_wins IDを通常チャレンジ1クリアへ再利用',dailyChallenge?.key==='challengeClears'&&dailyChallenge?.target===1&&dailyChallenge?.rewards?.some(r=>r.type==='rainbowPsyche'&&r.amount===10));

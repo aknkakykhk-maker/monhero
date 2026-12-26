@@ -130,7 +130,7 @@ check('カードの記録(mh_card_record_detail_v1)をこの呼び出しで書�
 
 // ⑧ 公開(10/27 社長「公開まで進めてかまわない」)
 check('本物は公開の印が真で、名前は「デュエルマスター」・絵は card-master', /const ASSISTANT_COSTUME_MUA_MASTER_RELEASE = true;/.test(breeder)
-  && (() => { const c = load(true).ASSISTANT_COSTUMES.find(x => x.id === ID); return c.name === 'デュエルマスター' && c.imageDir === 'images/assistant/card-master' && /card-master\/face\/myua_happy\.PNG/.test(c.icon); })());
+  && (() => { const c = load(true).ASSISTANT_COSTUMES.find(x => x.id === ID); return c.name === 'デュエルマスター' && c.imageDir === 'images/assistant/card-master' && /card-master\/face\/myua_happy\.webp/.test(c.icon); })());
 check('解放の前にプロフィールで押すと、買える場所ではなく条件を出す',
   /assistantCostumeUnlockedNow\(lockedCostume\)\?/.test(app) && app.includes('lockedCostume.unlockHow') && typeof load(true).ASSISTANT_COSTUMES.find(x => x.id === ID).unlockHow === 'string');
 

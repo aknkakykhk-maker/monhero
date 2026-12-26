@@ -34,7 +34,7 @@ const marketPartnerRibbon = (cardId) => (cardId && typeof assistantPartnerLocked
 const CARD_SHOP_ROW_ATTRS = ['data-card-shop-pack','data-card-shop-starter','data-card-shop-disc','data-card-shop-assist'];
 const cardShopScrollMemo = { pending:false, tab:null, top:0, row:null };
 function BreederMarketScreen({
-  gold, breederPoints, ownedItems, marketTab, marketExchangeError, purchaseProcessing,
+  gold, breederPoints, ownedItems, marketTab, marketExchangeError, onClearError=null, purchaseProcessing,
   isItemOwned, previewIcon=null, onBack, onSelectTab, onZoomIcon, onBuy, onOpenDetail, onOpenItemDetail, onExchangeSoulRankRespec,
   onExchangeHeroProof, eventPoints=0, onExchangeEventPoints, legendPassActive=false, legendPassLetterAvailable=false, onReadLegendPassLetter=null, onOpenUpcomingDetail, frameConditionOf=null,
   // MFバトルカードの「MFバトルカード」の売り場(区切り2)。いまはMFバトルカードのトップの「マーケットへ」から入ったときだけ渡す(デバッグ専用のあいだ)。
@@ -178,7 +178,10 @@ function BreederMarketScreen({
     const tabs=SECTION_TABS[section]?.tabs||[];
     return tabs.some(tab=>tab.key===sectionTabs[section])?sectionTabs[section]:(tabs[0]?.key||null);
   };
-  const selectSectionTab = (section,key) => setSectionTabs(prev=>({...prev,[section]:key}));
+  // 「足りません」などの知らせは、起きた売り場と品だけの物。売り場・タブ・品を替えたら消す(2026-12-26。カードの「ビートPが足りません」が、ブリーダーPの品の窓にも出ていた)
+  const clearError = () => { if(marketExchangeError&&onClearError) onClearError(); };
+  const goSection = (next) => { clearError(); setMarketSection(next); };
+  const selectSectionTab = (section,key) => { clearError(); setSectionTabs(prev=>({...prev,[section]:key})); };
   const breederTab = activeSectionTab('breeder');
   const breederTabItems = breederTab==='frame' ? breederFrameItems : breederPointItems.filter(item=>(breederTab==='disc')===/_disc_icon$/.test(item.id));
   const exchangeTab = activeSectionTab('exchange');
@@ -235,14 +238,14 @@ function BreederMarketScreen({
   const busy = purchaseProcessing || sheetPending;
 
   const openSheet = (next) => {
-    setSheetQuantity(1); setSheet(next);
+    clearError(); setSheetQuantity(1); setSheet(next);
     // 買えた瞬間の音を、確かめている間に先に読む。円盤石は祭壇の演出の音(43-rite-fx.jsx・ギシキくん)
     if(typeof rewardFxOn!=='function'||!rewardFxOn()) return;
     if(!next.rebirth) rewardFxWarm('buy');
     else if(typeof riteWarmSounds === 'function') riteWarmSounds('MASU_REGENERATION');
     else rewardFxWarm('special');
   };
-  const closeSheet = () => { if(!sheetPending) setSheet(null); };
+  const closeSheet = () => { if(!sheetPending){ clearError(); setSheet(null); } };
   // 「買う」を素早く2回押しても1回だけ通す。state(sheetPending)は次の描画まで変わらないので、
   // 同じ描画のうちに来た2回目は ref で止める(二重に引かれる・二重にもらえるのを防ぐ。まとめ買いで1回の額が大きくなったため)
   const sheetBusyRef = React.useRef(false);
@@ -325,7 +328,7 @@ function BreederMarketScreen({
   const headerTitle = marketSection ? sectionMeta[marketSection].label : 'マーケット';
   const handleBack = ()=>{
     // MFバトルカードから入ったときは、その売り場から戻るとMFバトルカードのトップへ(マーケットの入口を通らない)
-    if(marketSection&&!(initialSection&&marketSection===initialSection)){ setMarketSection(null); return; }
+    if(marketSection&&!(initialSection&&marketSection===initialSection)){ goSection(null); return; }
     onBack();
   };
 
@@ -395,7 +398,7 @@ function BreederMarketScreen({
           event:()=>wares(['images/song-art-thumbs/almagest.jpg','images/song-art-thumbs/altar-world-tree.jpg'],'jacket'),
           card:()=>wares(['images/home-refresh/home/card-back.webp','images/card-battle/packs/p1-thumb.webp'],'card'),
         };
-        const tile=(x,shape,pic=homeRefreshOn()&&waresOf[x.key]?waresOf[x.key]():null)=><PlaceTile key={x.key} tone="wood" shape={shape} pic={pic} label={x.short} sub={x.sub} aria-label={x.label} data-market-section={x.key} onClick={()=>setMarketSection(x.key)}/>;
+        const tile=(x,shape,pic=homeRefreshOn()&&waresOf[x.key]?waresOf[x.key]():null)=><PlaceTile key={x.key} tone="wood" shape={shape} pic={pic} label={x.short} sub={x.sub} aria-label={x.label} data-market-section={x.key} onClick={()=>goSection(x.key)}/>;
         return <div data-market-top data-shops={shops.length} className={`w-full max-w-md mx-auto ${SCREEN_LIST_CLASS} flex-initial`}>
           <div data-market-top-list>
             <PlaceRow cols={1}>

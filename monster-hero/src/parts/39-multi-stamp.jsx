@@ -76,7 +76,8 @@ const multiStampFaceSrc = (fid) => {
   if (m) {
     const who = multiStampAssistant(m[1]);
     if (!who || !who.imagePrefix || !who.imageDir || !MULTI_STAMP_EXPRESSIONS.includes(m[2]) || !MULTI_STAMP_ASSISTANT_IDS.includes(m[1])) return null;
-    return `${who.imageDir}/face/${who.imagePrefix}_${m[2]}.PNG`;
+    const file = `${who.imageDir}/face/${who.imagePrefix}_${m[2]}.PNG`;
+    return typeof assistantArtFile === 'function' ? assistantArtFile(file) : file; // 顔アイコンも webp(2026-12-22)
   }
   m = /^m\.([A-Za-z]+)$/.exec(s);
   if (m && MULTI_STAMP_MONSTER_SETS.some((set) => set.includes(m[1]))) { const mon = multiStampMonster(m[1]); return mon ? (mon.faceIconUrl || mon.iconUrl) : null; }

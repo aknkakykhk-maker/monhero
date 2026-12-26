@@ -79,7 +79,7 @@ const CardDeckEditor = ({ db, collection, deck: deck0, onSave, onCancel, advisor
   const [view, setView] = useState(deck0.monsters.length < 3 ? 'mon' : 'all');
   // 縦の画面は、上のデッキの箱を1行の帯にたたむ(押すと開いて名前・3体を直せる)。カードの並ぶ所を広く(2026-10-29 社長・案B)。
   //   3体そろっていない新しいデッキは、はじめから開いておく
-  const [boxOpen, setBoxOpen] = useState(deck0.monsters.length < 3);
+  const [boxSet, setBoxOpen] = useState(null); // 名前と3体の欄を自分で開け閉めした形(まだなら null。下の boxOpen が決める)
   // 絞り込みの列: 「モンスター」「デッキ」「技など全部」(先頭の3つ)を選んだときは列を左はしへ戻し、種類の札を選んだときはその札が見える所まで動かす
   //   (右はしで切れた札を押すと列が右へ流れ、左はしの「モンスター 3/3」が「ター 3/3」と切れて見えた。2026-10-26 2回目の見回り)
   //   ★scrollIntoView は使わない(縦にも動く。viewport-height-check)。列の横の位置だけを動かす
@@ -113,6 +113,8 @@ const CardDeckEditor = ({ db, collection, deck: deck0, onSave, onCancel, advisor
   // 縦横ボタンで回した横も、新しい見た目では横の並べ方にする(保存のボタンが下に広がっていた)
   const land = landDevice || (homeRefreshOn() && typeof RHYTHM_VIEW_ROTATION === 'object' && RHYTHM_VIEW_ROTATION.active());
   useEffect(() => { const on = () => setLand(window.innerWidth > window.innerHeight); window.addEventListener('resize', on); return () => window.removeEventListener('resize', on); }, []);
+  // まだ触っていなければ、縦の画面は3体がそろうまで開いておく。横の画面は畳んでおく(開くと絞り込みが「保存する」の下に隠れて、技の入れ方が見えなかった。2026-12-26 点検)
+  const boxOpen = boxSet === null ? deck0.monsters.length < 3 && !(land && homeRefreshOn()) : boxSet;
   const col = collection || {};
   const changed = JSON.stringify(deck) !== JSON.stringify(deck0);
   const rules = cardDeckProblems(db, deck);
@@ -196,7 +198,7 @@ const CardDeckEditor = ({ db, collection, deck: deck0, onSave, onCancel, advisor
           <div className="contents landscape:flex landscape:min-h-0 landscape:flex-1 landscape:flex-col landscape:overflow-y-auto">
           <div className={`${SCREEN_PANEL_FLAT_CLASS} shrink-0 space-y-1.5`}>
             {barFold && (
-              <button type="button" data-card-deck-bar={boxOpen ? 'open' : 'closed'} onClick={() => { Audio_.fgSe.tap(); setBoxOpen((v) => !v); }} aria-expanded={boxOpen}
+              <button type="button" data-card-deck-bar={boxOpen ? 'open' : 'closed'} onClick={() => { Audio_.fgSe.tap(); setBoxOpen(!boxOpen); }} aria-expanded={boxOpen}
                 className="flex w-full items-center gap-1.5 text-left active:scale-[.99]">
                 <span className="min-w-0 flex-1 truncate text-[14px] font-black text-white">{boxOpen ? <span className="text-[12px] text-slate-300">名前と3体をなおす</span> : <>{(deck.name || '').trim() || 'デッキ'} <span className="text-[11px] text-slate-400">✎</span></>}</span>
                 {!boxOpen && deck.monsters.map((no) => { const m = cardMonsterOf(db, no); return m ? <img key={no} src={CARD_IMG(m.img)} alt={m.name} draggable={false} className="h-[30px] rounded-[3px] shadow"/> : null; })}

@@ -339,6 +339,15 @@ const raidJackRemaining = (side, nowMs) => {
   return Math.max(0, RAID_JACK_FREE_PER_DAY + extra - used);
 };
 
+// 使った1回を戻した端末の記録を返す(曲を読めず、一度も始まらなかった挑戦だけ。39-raid-rhythm.jsx の raidRhythmGiveBack が1回だけ呼ぶ)。
+// 戻すのは「使った日」の数だけ。日が替わっていたら、その日の数には触らない(もう新しい回数になっている)。戻せないときは null
+const raidJackGiveBackState = (state, usedDay) => {
+  const next = raidJackNormalizeState(state);
+  if (!usedDay || next.a.day !== usedDay || next.a.used < 1) return null;
+  next.a.used -= 1;
+  return next;
+};
+
 // B: 前の段階を倒すと次が開く(初級は最初から)。A は共有HPが0になった段階までが開く。
 const raidJackUnlockedCount = (kind, defeatedIds) => {
   const list = raidJackTiers(kind);

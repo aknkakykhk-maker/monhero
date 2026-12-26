@@ -8,6 +8,7 @@
 //   ① 席の上の吹き出し(data-rhythm-multi-chat-bubble)の文字が、白い吹き出しの中に収まる(2行目が吹き出しの下へはみ出して切れない)
 //   ② 「この曲で決定」の帯が、難易度の札(EASY〜HELL)に重ならない(縦・横・🔄横・小さい横)
 //   ③ 「この曲で決定」が画面(部屋の枠)の中に見えている
+//   ④ 一覧に欠けずに見える曲の数・ランキングとおまかせの大きさ・広い画面で枠が幅いっぱいか・参加者の名前の余白・ジャケットと円盤のすき間(2026-12-26)
 
 const { passTitle } = require('../boot/pass-boot');
 const { eachPage } = require('../browser/each-page'); // 大きさ・場面ごとの回を同時に進める(待ちが重なるだけ。確かめる項目は同じ・2026-12-06 ブラウザ検査の見直し)
@@ -32,6 +33,11 @@ const POSTURES = [
   ['rot-390', 390, 844, true, { top: 59, bottom: 34, left: 0, right: 0 }],
   ['rot-430', 430, 932, true, { top: 59, bottom: 34, left: 0, right: 0 }],
   ['rot-safari', 390, 664, true, { top: 0, bottom: 0, left: 0, right: 0 }],
+  // 2026-12-26 社長「縦をこの横仕様にしてもっとみやすくしたい」: 折りたたみを開いた端末のような広い画面(縦・横)と、幅360のふつうの縦
+  ['tate-360', 360, 740, false, { top: 0, bottom: 0, left: 0, right: 0 }],
+  ['wide-860', 860, 1000, false, { top: 0, bottom: 0, left: 0, right: 0 }],
+  ['wide-653', 653, 760, false, { top: 0, bottom: 0, left: 0, right: 0 }],
+  ['wide-1000', 1000, 860, false, { top: 0, bottom: 0, left: 0, right: 0 }],
 ];
 const MEASURE = () => {
   const R = (e) => e && e.getBoundingClientRect();
@@ -49,6 +55,17 @@ const MEASURE = () => {
     const need = shown * lh + pad;
     if (s.clientHeight < need - 1) bad.bubble.push(`「${text.slice(0, 14)}」は${shown}行出すのに、箱の高さが${s.clientHeight}px(要る高さ${Math.round(need)}px)`);
   });
+  // ①の続き(2026-12-26): 発言は札の外の1か所(題字の場所)に出す。札の上に出すと、名前と曲名が隠れる
+  if (document.querySelector('[data-rhythm-multi-member] [data-rhythm-multi-chat-bubble]')) bad.bubble.push('吹き出しが参加者の札の上に出ている');
+  const say = document.querySelector('[data-rhythm-multi-say-box]');
+  if (say) {
+    const t = say.querySelector('[data-rhythm-multi-say-text]');
+    // 細い画面で入りきらない長い言葉だけは、少し待って続きへ送る(data-more)。助手のふだんの言葉(24字まで)は、送らずに全部見えること
+    if (t.scrollHeight > t.clientHeight + 1 && !(t.dataset.more === '1' && [...t.textContent].length > 24)) bad.bubble.push(`「${t.innerText.slice(0, 14)}」が最後まで見えない(${t.scrollHeight}/${t.clientHeight})`);
+    const s = R(say); const m0 = R(document.querySelector('[data-rhythm-multi]'));
+    if (s.left < m0.left - 1 || s.right > m0.right + 1 || s.top < m0.top - 1 || s.bottom > m0.bottom + 1) bad.bubble.push('発言の吹き出しが画面の外');
+    document.querySelectorAll('[data-rhythm-multi] > header button, [data-rhythm-multi-member], [data-rhythm-song-list]').forEach((e) => { if (hit(s, R(e))) bad.bubble.push(`発言の吹き出しが「${(e.innerText || '').trim().slice(0, 8)}」に重なる`); });
+  }
   // ② 決定の帯と難易度の札
   const act = document.querySelector('[data-rhythm-song-act]');
   const diffs = [...document.querySelectorAll('[data-rhythm-difficulty-best]')].map((e) => e.closest('button')).filter(Boolean);
@@ -170,6 +187,17 @@ const MEASURE = () => {
         await page.waitForTimeout(700);
       }
       await shoot('マルチ・曲えらび');
+      // いちばん長い発言(40字)が、札の外の1か所に最後まで出て、話した人の札にしるしが付く(2026-12-26)
+      const LONG_SAY = '今日も一緒に演奏できてうれしいな〜！このあとの曲もみんなでフルコンボを目指そうね♪';
+      const sent = await page.evaluate((t) => RHYTHM_MULTI.sendChat(t), LONG_SAY);
+      const sayShown = await page.waitForFunction((t) => (document.querySelector('[data-rhythm-multi-say-text]')?.textContent || '') === t.slice(0, 40), LONG_SAY, { timeout: 16000 }).then(() => true, () => false);
+      const sayBad = sayShown ? (await page.evaluate(MEASURE)).bubble : `出ない(送れた: ${sent})`;
+      // 続きへ送る時も、おわりの字まで見える
+      const sayEnd = sayShown && await page.waitForFunction(() => { const t = document.querySelector('[data-rhythm-multi-say-text]'); return t && t.scrollTop + t.clientHeight >= t.scrollHeight - 1; }, undefined, { timeout: 4000 }).then(() => true, () => false);
+      const sayWho = await page.evaluate(() => { const e = document.querySelector('[data-rhythm-multi-member][data-talking]'); return !!(e && /けんさ/.test(e.innerText)); });
+      await shoot('マルチ・長い発言');
+      check(`${name}: 40字の発言が、札の外で最後まで読める`, sayShown && !sayBad && sayEnd, sayBad || (sayEnd ? '' : 'おわりまで送られない'));
+      check(`${name}: 話している人の札にしるしが付く`, sayWho);
       // 選曲の下のボタン(🏆ランキング・おまかせ・ルームを出る)の字が、言葉の途中で折れない(2026-11-15 r1115-020「🏆ラン/キン/グ・おまか/せ」)
       const wrapBroken = await page.evaluate(() => {
         const out = [];
@@ -198,6 +226,39 @@ const MEASURE = () => {
         return w > 1 && h > 1 ? `帯がジャケットに ${Math.round(w)}×${Math.round(h)}px かかっている` : '';
       });
       check(`${name}: FULL COMBO の帯が、ジャケットにかからない`, !ribbonOver, ribbonOver);
+      // 並びの決まり(2026-12-26)。版が3つある曲は右の欄がいちばん高くなるので、その曲でもボタンが欄の外へ出ないかを見る
+      const NEED_ROWS = { 'tate-390': 5, 'tate-360': 5, 'tate-320': 4, 'wide-860': 12, 'wide-653': 8, 'wide-1000': 10 };
+      const layout = () => page.evaluate(() => {
+        const R = (e) => (typeof RHYTHM_VIEW_ROTATION === 'object' && RHYTHM_VIEW_ROTATION.rectOf ? RHYTHM_VIEW_ROTATION.rectOf(e) : null) || e.getBoundingClientRect();
+        const q = (x) => document.querySelector(`[data-rhythm-multi] ${x}`); const bad = [];
+        const main = R(document.querySelector('[data-rhythm-multi]')); const list = q('[data-rhythm-song-list]');
+        const sel = list.querySelector('[data-rhythm-song-row][aria-pressed="true"]');
+        if (sel) list.scrollTop += R(sel).top - R(list).top - 2;
+        const lr = R(list); const rows = [...list.querySelectorAll('[data-rhythm-song-row],[data-rhythm-song-row-loop]')].filter((e) => { const r = R(e); return r.height > 0 && r.top >= lr.top - 1 && r.bottom <= lr.bottom + 1; }).length;
+        for (const [n, x] of [['ランキング', '[data-rhythm-multi-ranking]'], ['おまかせ', '[data-rhythm-multi-omakase]']]) { const r = R(q(x)); if (r.width < 44 || r.height < 34) bad.push(`${n}がつぶれている(${Math.round(r.width)}×${Math.round(r.height)})`); if (r.bottom > main.bottom + 1 || r.right > main.right + 1) bad.push(`${n}が画面の外`); }
+        document.querySelectorAll('[data-rhythm-multi] [data-rhythm-multi-member-name]').forEach((e) => { if (e.scrollWidth > e.clientWidth + 1) return; const g = document.createRange(); g.selectNodeContents(e); const c = e.closest('[data-rhythm-multi-member]'); if (!c || document.querySelector('[data-mh-view-rotation="true"]')) return; const gap = c.getBoundingClientRect().right - g.getBoundingClientRect().right; if (gap < 3) bad.push(`名前「${e.innerText.trim()}」が札の右の枠に付く(${Math.round(gap)}px)`); });
+        // 顔・「i」・王冠は、自分の札からはみ出してとなりの札や画面のはしへ届かない(どの人の物か分からなくなる。2026-12-26 窓口)
+        // 曲名が1行の札は、折り返しをやめている(2行目を隠すだけだと、字の頭が下に点のように覗く)
+        //   部屋の人が選ぶ曲は毎回変わるので、長い曲名を入れて測り、元へ戻す
+        document.querySelectorAll('[data-rhythm-multi] [data-rhythm-multi-member-sub]').forEach((e) => { const n = e.firstChild; if (!n || n.nodeType !== 3) return; const old = n.data; n.data = '綺季一閃 ～花雪に舞う詠姫～ battle remix'; const lh = parseFloat(getComputedStyle(e).lineHeight) || 12, one = e.clientHeight < lh * 1.5; const c = e.closest('[data-rhythm-multi-member]'); const over = !document.querySelector('[data-mh-view-rotation="true"]') && e.getBoundingClientRect().bottom > c.getBoundingClientRect().bottom + 0.5; const peek = one && e.scrollHeight > e.clientHeight + 4; n.data = old; if (over) bad.push('長い曲名が札の下へはみ出す'); if (peek) bad.push('長い曲名の2行目が隠しきれない'); });
+        const cards = [...document.querySelectorAll('[data-rhythm-multi] [data-rhythm-multi-member]')]; const inRot = !!document.querySelector('[data-mh-view-rotation="true"]');
+        if (!inRot) cards.forEach((c, i) => { const cr = c.getBoundingClientRect(); c.querySelectorAll(':scope > span.shrink-0 > *').forEach((e) => { const r = e.getBoundingClientRect(); if (r.left < main.left - 0.5) bad.push('顔か王冠が画面のはしで切れる'); const next = cards[i + 1] && cards[i + 1].getBoundingClientRect(); if (next && r.right > next.left - 1) bad.push('顔か「i」がとなりの札にくっつく'); if (e.matches('[class*="-bottom-1"]')) { const nm = c.querySelector('[data-rhythm-multi-member-name]').getBoundingClientRect(); if (Math.min(r.right, nm.right) - Math.max(r.left, nm.left) > 1 && Math.min(r.bottom, nm.bottom) - Math.max(r.top, nm.top) > 2) bad.push('「i」が名前に重なる'); } }); });
+        const j = sel && sel.querySelector('.rbt-j'), d = sel && sel.querySelector('.rbt-mini');
+        if (j && d) { const gap = R(d).left + R(d).width * 0.36 - R(j).right; if (gap > 0.5) bad.push(`選んでいる曲のジャケットと円盤が${Math.round(gap * 10) / 10}px離れる`); }
+        return { bad: bad.join(' / '), rows, frame: Math.round(main.width) };
+      });
+      const lay = await layout();
+      check(`${name}: ボタンの大きさ・名前の余白・ジャケットと円盤`, !lay.bad, lay.bad);
+      if (NEED_ROWS[name]) check(`${name}: 一覧に${NEED_ROWS[name]}曲以上が欠けずに見える`, lay.rows >= NEED_ROWS[name], `${lay.rows}曲`);
+      if (name.startsWith('wide')) check(`${name}: 左右に黒い帯が出ない(枠が画面の幅いっぱい)`, lay.frame >= w - 1, `枠${lay.frame} / 画面${w}`);
+      const firstSong = await page.evaluate(() => document.querySelector('[data-rhythm-song-row][aria-pressed="true"]')?.getAttribute('data-rhythm-song-row') || '');
+      const picked = await page.evaluate(() => { const e = [...document.querySelectorAll('[data-rhythm-song-row]')].find((x) => Number(x.getAttribute('data-rhythm-song-row-versions')) >= 3); if (e) e.click(); return !!e; });
+      await page.waitForTimeout(700);
+      const layVer = picked ? await layout() : { bad: '版が3つある曲が無い' };
+      check(`${name}: 版が3つある曲でも、ボタンが欄の外へ出ない`, !layVer.bad, layVer.bad);
+      // 続きの測りは、初めに選んでいた曲で行う
+      await page.evaluate((id) => document.querySelector(`[data-rhythm-song-row="${id}"]`)?.click(), firstSong);
+      await page.waitForTimeout(700);
       const btnRects = await page.evaluate(() => ['[data-rhythm-multi-ranking]', '[data-rhythm-multi-omakase]', '[data-rhythm-multi-leave]'].map((q) => { const e = document.querySelector(q); if (!e) return q + ':なし'; const r = e.getBoundingClientRect(); return `${q.replace(/[\[\]]/g, '')}:${Math.round(r.width)}x${Math.round(r.height)}`; }).join(' '));
       console.log(`INFO: ${name}: ${btnRects}`);
       // チャットを開いてキーボードが出たとき、見出し(閉じる)・やりとり・入力欄が、見えている範囲に収まる(2026-11-15 r1115-024)

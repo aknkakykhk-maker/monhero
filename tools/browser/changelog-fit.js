@@ -82,41 +82,57 @@ const inPage = async (title) => {
   return [...new Set(issues)].slice(0, 8);
 };
 
-// 新しいお知らせの画面で、題の項目を開く。畳んだ行を開きながら、下まで送って続きを出して探す
-const openNews = async (title) => {
+// 新しいお知らせの画面で、いま一覧に出ている物から、題の項目を開く(畳んだ行は先に開いておく)。まだ出ていなければ false
+const openNews = (title) => {
   const plain = (x) => String(x).replace(/[\u200B-\u200D\u2060]/g, '');
-  const wait = (ms) => new Promise((done) => setTimeout(done, ms));
-  const list = document.querySelector('[data-changelog-list]');
-  for (let turn = 0; turn < 200; turn++) {
-    list.querySelectorAll('[data-news-fold][aria-expanded="false"]').forEach((b) => b.click());
-    await wait(60);
-    const item = [...list.querySelectorAll('[data-news-id]')].find((el) => [...el.querySelectorAll('[data-changelog-toggle] b')].some((b) => plain(b.textContent) === plain(title)));
-    if (item) { if (item.dataset.changelogOpen !== '1') item.querySelector('[data-changelog-toggle]').click(); return true; }
-    const more = list.querySelector('[data-news-more]');
-    if (!more) return false;
-    more.scrollIntoView(); await wait(120);
-  }
-  return false;
+  const item = [...document.querySelectorAll('[data-changelog-list] [data-news-id]')].find((el) => [...el.querySelectorAll('[data-changelog-toggle] b')].some((b) => plain(b.textContent) === plain(title)));
+  if (!item) return false;
+  if (item.dataset.changelogOpen !== '1') item.querySelector('[data-changelog-toggle]').click();
+  return true;
 };
-// 更新履歴の窓で、題の入っている行を開く。どのタブにも無ければ false
-const openRow = async (s, title) => {
+// 畳んだ行を開き、題の一覧のうち、いま出ている物を返す
+const shownNews = async (titles) => {
+  const plain = (x) => String(x).replace(/[\u200B-\u200D\u2060]/g, '');
+  const list = document.querySelector('[data-changelog-list]');
+  list.querySelectorAll('[data-news-fold][aria-expanded="false"]').forEach((b) => b.click());
+  await new Promise((done) => setTimeout(done, 60));
+  const shown = new Set([...list.querySelectorAll('[data-news-id] [data-changelog-toggle] b')].map((b) => plain(b.textContent)));
+  return titles.filter((t) => shown.has(plain(t)));
+};
+// 続きを出す。もう無ければ false
+const moreNews = async () => {
+  const more = document.querySelector('[data-changelog-list] [data-news-more]');
+  if (!more) return false;
+  more.scrollIntoView(); await new Promise((done) => setTimeout(done, 120));
+  return true;
+};
+const openOld = (t) => {
+  const row = [...document.querySelectorAll('[data-changelog-list] article[data-changelog-group]')].find((a) => {
+    const peek = a.querySelector('[data-changelog-peek]');
+    const plain = (x) => String(x).replace(/[\u200B-\u200D\u2060]/g, '');
+    return peek ? plain(peek.textContent).includes(plain(t)) : [...a.querySelectorAll('.mh-changelog-item b')].some((b) => plain(b.textContent) === plain(t));
+  });
+  if (!row) return false;
+  if (row.getAttribute('data-changelog-open') !== '1') row.querySelector('[data-changelog-toggle]').click();
+  return true;
+};
+// 更新履歴の窓で、題の項目を全部開いて測る。返り値は 題 → 崩れの一覧(どのタブにも無い題は入らない)
+//   タブは1回ずつだけ開き、一覧を下へ送りながら、出てきた物をその場で測る。前は項目ごとに3つのタブを開き直して
+//   2500件を超える一覧を毎回最後まで出していたので、束(20件)の計測だけで15分を超えた(2026-12-26)
+const measureRows = async (s, titles) => {
+  const got = new Map(), left = () => titles.filter((t) => !got.has(t));
+  const take = async (title, opener) => { if (!await s.page.evaluate(opener, title)) return; await s.wait(600); got.set(title, await s.page.evaluate(inPage, title)); };
   for (const tab of ['更新情報', 'イベント', '不具合情報']) {
+    if (!left().length) break;
     await s.page.locator('.mh-changelog-tabs button', { hasText: tab }).first().click({ timeout: 8000 });
     await s.wait(400);
-    const board = await s.page.evaluate(() => !!document.querySelector('[data-changelog-list] [data-news-board]'));
-    const found = board ? await s.page.evaluate(openNews, title) : await s.page.evaluate((t) => {
-      const row = [...document.querySelectorAll('[data-changelog-list] article[data-changelog-group]')].find((a) => {
-        const peek = a.querySelector('[data-changelog-peek]');
-        const plain = (x) => String(x).replace(/[\u200B-\u200D\u2060]/g, '');
-        return peek ? plain(peek.textContent).includes(plain(t)) : [...a.querySelectorAll('.mh-changelog-item b')].some((b) => plain(b.textContent) === plain(t));
-      });
-      if (!row) return false;
-      if (row.getAttribute('data-changelog-open') !== '1') row.querySelector('[data-changelog-toggle]').click();
-      return true;
-    }, title);
-    if (found) { await s.wait(600); return true; }
+    if (!await s.page.evaluate(() => !!document.querySelector('[data-changelog-list] [data-news-board]'))) { for (const t of left()) await take(t, openOld); continue; }
+    for (let turn = 0; turn < 200 && left().length; turn++) {
+      for (const t of await s.page.evaluate(shownNews, left())) await take(t, openNews);
+      if (!left().length || !await s.page.evaluate(moreNews)) break;
+    }
   }
-  return false;
+  return got;
 };
 
 // session(size) で開いた画面を使って測る。返り値は { measured, skipped, issues:[{ size, title, what }] }
@@ -133,8 +149,9 @@ const measure = async ({ entries, sizes, session, open }) => {
     const s = await session(size);
     try {
       if (!await open(s)) { issues.push({ size: size.name, title: '(全部)', what: '更新履歴の窓が開けない' }); continue; }
+      const got = await measureRows(s, [...new Set(targets.map((e) => e.title))]);
       for (const e of targets) {
-        const what = await openRow(s, e.title) ? await s.page.evaluate(inPage, e.title) : null;
+        const what = got.get(e.title) || null;
         if (what === null && gated(e)) { if (!skipped.includes(e.title)) skipped.push(e.title); }
         else if (what === null) issues.push({ size: size.name, title: e.title, what: '更新履歴の窓に見つからない' });
         else for (const w of what) issues.push({ size: size.name, title: e.title, what: w });

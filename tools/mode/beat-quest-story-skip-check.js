@@ -101,9 +101,14 @@ const body = (v) => JSON.parse(JSON.stringify(v));
       p.cleared.push(3); battle = ended;
       assert.equal(await q.beatQuestStoryBegin(3, 2, false, ended), false);
       assert.strictEqual(battle, ended);
+    } else {
+      // 負けた後の「もう一度戦う」: まだ終えていない話なので、最初の手下戦から・初めての印も付く
+      p = { started: [3], cleared: [1, 2] }; battle = ended;
+      assert(await q.beatQuestStoryBegin(3, 2, false, ended));
+      assert.equal(battle.run.firstClear, true); assert.equal(battle.run.step, 0); assert.equal(battle.run.foes.length, 3);
     }
   }
-  battle = null;
+  battle = null; p = { started: [3], cleared: [1, 2, 3] };
   assert(await q.beatQuestStoryBegin(3, 2, true));
   assert.equal(battle.run.firstClear, false);
   for (const step of [0,1,2]) for (const won of [false,true]) {

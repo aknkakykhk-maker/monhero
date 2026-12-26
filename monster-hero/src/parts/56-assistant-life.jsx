@@ -560,11 +560,42 @@ const assistantLifeRhythmPlay = (id, now = Date.now()) => {
   try { storeSet(ASSISTANT_LIFE_RHYTHM_KEY, next, false); } catch {}
 };
 // ブリーダーの声かけ。次の時間に効く(誘う … その助手がどこかの組に入る/引き合わせる … 2人が一緒に過ごしやすい)
-const assistantLifeNudge = async (kind, value, now = Date.now()) => {
+// 時間をまたいだままの窓では、表示した予約枠以外に申し込まない。
+const assistantLifeMeeting = (life, slot = assistantLifeSlotAt()) => {
+  const abs = slot.abs + 1;
+  const time = slot.to === 24 ? '明日 0:00' : `${slot.to}:00`;
+  const next = life?.nudges?.introduce?.find(n => n.abs === abs);
+  const label = next ? `予約済み　${next.pair.split('-').map(assistantLifeName).join('と')}　${time}`
+    : `${time}から一緒に過ごしやすくなる・無料`;
+  return { abs, time, next, label };
+};
+const useAssistantLifeMeeting = () => {
+  const { life } = useAssistantLifeState();
+  const [slot, setSlot] = React.useState(() => assistantLifeSlotAt());
+  const [error, setError] = React.useState('');
+  React.useEffect(() => {
+    const tick = () => { const now = assistantLifeSlotAt(); if (slot.abs !== now.abs) { setSlot(now); setError(''); } };
+    const timer = setInterval(tick, 15000);
+    document.addEventListener('visibilitychange', tick);
+    return () => { clearInterval(timer); document.removeEventListener('visibilitychange', tick); };
+  }, [slot.abs]);
+  const view = assistantLifeMeeting(life, slot);
+  const reserve = async pair => {
+    if (view.next) return;
+    try {
+      if (await assistantLifeNudge('introduce', pair, Date.now(), view.abs)) { setError(''); return; }
+      setSlot(assistantLifeSlotAt());
+      setError('予約枠を更新しました');
+    } catch { setError('予約できませんでした'); }
+  };
+  return { ...view, reserve, error: view.next ? '' : error, label: error && !view.next ? `${error}・${view.label}` : view.label };
+};
+const assistantLifeNudge = async (kind, value, now = Date.now(), expected = null) => {
   if (!assistantLifeEnabled()) return false;
   await ASSISTANT_LIFE_STORE.load();
   const life = ASSISTANT_LIFE_STORE.state.life;
   const abs = assistantLifeSlotAt(now).abs + 1;
+  if (kind === 'introduce' && ((expected != null && abs !== expected) || life.nudges.introduce.some(n => n.abs === abs))) return false;
   const nudges = { ...life.nudges };
   if (kind === 'invite' && ASSISTANT_LIFE_PREFS[value]) nudges.invite = [...nudges.invite.filter(n => !(n.id === value && n.abs === abs)), { id: value, abs }];
   if (kind === 'invite' && ASSISTANT_LIFE_PREFS[value]) assistantLifeRhythmPlay(value, now);
@@ -977,6 +1008,8 @@ const assistantLifeWatch = async (group, now = Date.now()) => {
 
 // ---------- 画面「助手たちの今」・HOME の帯(段階2) ----------
 const assistantLifeOpenScreen = () => { if (assistantLifeEnabled()) ASSISTANT_LIFE_STORE.set({ open: true }); };
+// タブを決めて開く('house' 家・'visit' フレンドの家 など)。openTab は画面の中だけの値で保存しない
+const assistantLifeOpenTab = (tab) => { if (assistantLifeEnabled()) ASSISTANT_LIFE_STORE.set({ open: true, openTab: tab }); };
 const assistantLifeCloseScreen = () => ASSISTANT_LIFE_STORE.set({ open: false });
 // 助手ライフを開いて、町の地図のその場所の窓(助手を選んだ状態)を出す。mapFocus は画面の中だけの値で保存しない
 //   (2026-11-12 社長「モンバトに助手いるけどなにもないよ?」「タップ押しても何も起きない」。「いま行くと得」のモンヒロバトルの行が

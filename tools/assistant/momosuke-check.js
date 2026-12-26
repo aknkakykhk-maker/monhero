@@ -202,7 +202,7 @@ check('会話に出てくる助手だけを並べる（無関係な助手を映�
 // ---- マーケット ----
 const breederSrc = fs.readFileSync(path.join(web, 'data/breeder.js'), 'utf8');
 check('マーケットのアイコンは顔画像を使い回している（複製していない）',
-  breederSrc.includes('images/assistant/face/momosuke_${key}.PNG'));
+  breederSrc.includes('images/assistant/face/momosuke_${key}.webp'));
 check('マーケット用に別の画像を作っていない',
   !fs.existsSync(path.join(web, 'images/breeder-icons/momosuke.PNG')));
 

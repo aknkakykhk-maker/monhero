@@ -198,12 +198,51 @@ function movedArt(path) {
   return /^images\/.+\.png$/i.test(path) ? path.replace(/\.png$/i, '.webp') : null;
 }
 
+// 同じ場所(GitHub Pages)に無い曲を、Supabase の置き場から読む(2026-12-26・docs/spec/ASSET_STORAGE.md)。
+//   いまの版のページは自分で置き場から読む(13-asset-source.jsx)。ここは、公開の前からゲームを開いたままの、前の版のページのため。
+//   ・使うのは、同じ場所が 404 を返した曲だけ。曲がある間は、何も変わらない
+//   ・host・base・re は 13-asset-source.jsx の MH_ASSET_SOURCE・MH_ASSET_KINDS と同じ(tools/boot/sw-audio-fallback-check.js が見る)
+//   ・名前は中身の印。読んだ中身も同じ印かを確かめ、違えば使わない。だめなら 404 のまま返す(待ち続けない)
+const AUDIO_STORE = {
+  host: 'aknkakykhk-maker.github.io',
+  base: 'https://zrzevudkbgtxlbvmuziy.supabase.co/storage/v1/object/public/game-assets/v1/',
+  re: /^audio\/(?!(?:se|voice|jingle)-)[^/]+\.mp3$/,
+  headMs: 8000, stallMs: 10000,
+};
+const fromStore = new WeakSet(); // 置き場から読んだ返事(印を確かめてあるので、端末にためてよい)
+async function fetchStoredSong(path, v) {
+  if (self.location.hostname !== AUDIO_STORE.host || !AUDIO_STORE.re.test(path) || !/^[0-9a-f]{12}$/.test(v || '')) return null;
+  const abort = new AbortController();
+  let timer = null;
+  const arm = (ms) => { clearTimeout(timer); timer = setTimeout(() => abort.abort(), ms); };
+  try {
+    arm(AUDIO_STORE.headMs);
+    const res = await fetch(`${AUDIO_STORE.base}${v}.mp3`, { credentials: 'omit', signal: abort.signal });
+    if (!res.ok || !res.body) return null;
+    arm(AUDIO_STORE.stallMs);
+    const reader = res.body.getReader(), parts = [];
+    for (;;) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      arm(AUDIO_STORE.stallMs);
+      parts.push(value);
+    }
+    clearTimeout(timer);
+    const made = new Response(new Blob(parts, { type: 'audio/mpeg' }), { status: 200, headers: { 'Content-Type': 'audio/mpeg' } });
+    if (!await chartMatches(made, v)) return null;
+    fromStore.add(made);
+    return made;
+  } catch (e) { return null; } finally { clearTimeout(timer); }
+}
+
 // 版違いを取得済みにせず、次も配信元に取りに行く。
 async function fetchAsset(req, chart, version) {
   if (!chart) {
     const res = await fetch(req);
     if (res.status !== 404) return res;
-    const path = relPath(new URL(req.url)), to = path && movedArt(path);
+    const path = relPath(new URL(req.url)), song = path && await fetchStoredSong(path, version);
+    if (song) return song;
+    const to = path && movedArt(path);
     if (!to) return res;
     try { const moved = await fetch(`${SCOPE}${encodeURI(to)}`, { credentials: 'same-origin' }); return moved.ok ? moved : res; } catch (e) { return res; }
   }
@@ -245,8 +284,8 @@ async function loadAsset(event, req, url, path, chart) {
     }
   } catch (e) { cache = null; }
   // 版つきの URL で取りに行く(GitHub Pages は ?v= を無視して同じファイルを返し、ブラウザの古いキャッシュには当たらない)
-  const res = await fetchAsset(v ? req : new Request(key, { credentials: 'same-origin' }), chart, v);
-  if (cache && res.ok && res.status === 200 && res.type === 'basic' && (chart || !req.headers.has('x-mh-prefetch'))) {
+  const res = await fetchAsset(v ? req : new Request(key, { credentials: 'same-origin' }), chart, entry.v);
+  if (cache && res.ok && res.status === 200 && (res.type === 'basic' || fromStore.has(res)) && (chart || !req.headers.has('x-mh-prefetch'))) {
     const stored = (disabled ? Promise.resolve() : cache.put(key, res.clone())).catch(() => { /* 容量いっぱいなどは、ためずに返すだけ */ });
     // 譜面だけはページ側の保管を待つ隙間に再取得が起こる。書き終わるまで同じ処理を共有する。
     if (chart) await stored;

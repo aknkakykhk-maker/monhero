@@ -96,7 +96,7 @@ check('顔アイコンを作り直す手順がある', fs.existsSync(path.join(r
   && assistantsSrc.includes('tools/make-assistant-faces.js'));
 check('知らない表情は既定(normal)へ落ちる',
   a.assistantExpressionName(mua, 'nope') === 'normal' && a.assistantExpressionName(mua, null) === 'normal'
-    && a.assistantFaceImage(mua, 'nope').endsWith('myua_normal.PNG'));
+    && a.assistantFaceImage(mua, 'nope').endsWith('myua_normal.webp'));
 check('画像が読めなかったときも既定の表情へ落とす',
   has('onError={()=>setSrc(src === fallback ? null : fallback)}'));
 check('それでも駄目なら絵文字で出る', has('{who.emoji}</span>}'));
