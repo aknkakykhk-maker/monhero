@@ -40,7 +40,7 @@
 //                            (公開の印の一覧 RELEASE_FLAGS には登録しない。登録の無い印は、いつも切として扱われる)
 const CHANGELOG = [
   {
-    date: "2026-12-27 00:01", type:'fix', group:'rhythm', title:'音とずれていた3つの曲の譜面を直しました', status:'new',
+    date: "2026-12-27 03:52", type:'fix', group:'rhythm', title:'音とずれていた3つの曲の譜面を直しました', status:'new',
     items:[
       '「Stay With Me」(通常版と short ver.)・「天翔る翼」・「ワルキューレ」の short ver. は、ノーツが曲の音とずれていました。曲の速さに合わせて、全部の難易度の譜面を作り直しました。難しさは今までとほぼ同じです。',
       '【通常版】Stay With Me のレベルは EASY Lv.6 ／ NORMAL Lv.7 ／ HARD Lv.11 ／ EXPERT Lv.17 ／ MASTER Lv.21 ／ HELL Lv.58 です。',
@@ -14412,7 +14412,7 @@ const CHANGELOG = [
   },
   {
     // 2026-10-03 ユーザー指示「2曲追加」。歯ごたえ(激しさの中間 strong)はユーザーが決めた
-    date: "2026-10-03 16:03", type:'update', title:'新曲「Stay With Me ～Locked Fate～ short ver.」を追加しました', group:'rhythm', idTitle:'モンヒロビート：新曲「Stay With Me ～Locked Fate～ short ver.」を追加しました', status:'new',
+    date: "2026-10-03 16:03", seenAliases:['update-1l8dbek'], type:'update', title:'新曲「Stay With Me ～Locked Fate～ short ver.」を追加しました', group:'rhythm', idTitle:'モンヒロビート：新曲「Stay With Me ～Locked Fate～ short ver.」を追加しました', status:'new',
     image: 'images/song-art/stay-with-me.jpg?v=0a8784f80cf1',
     items:[
       'モンヒロビートに「Stay With Me ～Locked Fate～ short ver.」（2分57秒）を追加しました。曲えらびからすぐ遊べます。',
