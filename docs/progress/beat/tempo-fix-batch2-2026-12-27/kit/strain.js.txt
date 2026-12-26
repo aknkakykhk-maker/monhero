@@ -1,0 +1,2 @@
+const L=require(process.cwd()+'/tools/mode/rhythm-chart-level.js'),fs=require('fs'),vm=require('vm');const c=vm.runInNewContext(fs.readFileSync('monster-hero/data/rhythm-mode.js','utf8')+'\n;({h:RHYTHM_HELL_CHARTS,m:RHYTHM_SONGS})',{});
+const id=process.argv[2];for(const [n,ch] of [['HELL',c.h[id]],['MASTER',c.m.find(s=>s.songId===id).difficulties.MASTER]]){const r=L.chartLevel(ch,{songId:id,difficulty:n});console.log(n,JSON.stringify(r,(k,v)=>Array.isArray(v)&&v.length>12?v.slice(0,12):v).slice(0,1500));}

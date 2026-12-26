@@ -1,0 +1,18 @@
+import numpy as np
+from curve import go
+from concurrent.futures import ProcessPoolExecutor
+J=[(k,b,ti) for k,bs in(('kimimachi_loop',(126,128.2,130)),('sparkling_pink_overture',(214,216,219,222)),('mou_hitotsu_no_sekai_e',(183,185.5,188))) for b in bs for ti in(100,300,800)]
+def f(j):
+    k,b,ti=j;_,z,s,p,zero,bt=go(k,b,ti);return j,s
+if __name__=='__main__':
+    R={}
+    with ProcessPoolExecutor(2) as ex:
+        for j,s in ex.map(f,J):R.setdefault(j[0],[]).append((j[1:],s))
+    for k,L in R.items():
+        T=np.arange(5000,L[0][1][-1]-3000,3000);ref=None
+        # 多数決の拍: 各時刻の近くの拍の位相を比べる
+        A=[]
+        for j,s in L:A.append([s[np.argmin(abs(s-t))] for t in T])
+        A=np.array(A);per=np.median(np.diff(L[0][1]))
+        base=A[1]
+        for (j,_),r in zip(L,A):d=np.abs((r-base+per/2)%per-per/2);bad=T[d>40];print(k,j,'基準と違う時刻(秒)',[int(x/1000) for x in bad][:20],len(bad),'/',len(T))

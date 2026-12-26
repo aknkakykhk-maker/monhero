@@ -1,0 +1,19 @@
+# 拍の前後の音の大きさを1ms刻みで平均し、立ち上がりの時刻を見る(低い音・中・高い音)
+import json,subprocess,numpy as np,mt
+from scipy.signal import butter,sosfilt
+B=json.load(open('beats4.json'));S=json.load(open('songs.json'))
+s2=json.load(open('curves.json'))
+def beatsof(k):
+    if k in B:return np.array(B[k]['s'])
+    return {'stay_with_me':934+np.arange(100,560)*468.75,'amakakeru_tsubasa':18+np.arange(20,310)*337.0787}[k]
+for k in('sparkling_pink_overture','mou_hitotsu_no_sekai_e','kimimachi_loop','erfolg','stay_with_me','amakakeru_tsubasa'):
+    y=np.frombuffer(subprocess.run(['ffmpeg','-v','error','-i',mt.ROOT+'/'+S[k]['audio'],'-ac','1','-ar','44100','-f','f32le','-'],capture_output=True,check=True).stdout,np.float32)
+    b=beatsof(k)
+    if k=='erfolg':b=b[:300]
+    for nm,f in(('低',('low',150)),('中',('band',(400,3000))),('高',('high',5000))):
+        e=np.abs(sosfilt(butter(2,f[1],f[0],fs=44100,output='sos'),y));e=np.convolve(e,np.ones(88)/88,'same')
+        r=[];
+        for t in b:
+            i=int((t-90)*44.1);w=e[i:i+int(200*44.1)] if i>0 else e[:0]
+            if len(w)==int(200*44.1):r.append(w/(w.mean()+1e-9))
+        m=np.mean(r,0)[::44][:200];d=np.diff(np.convolve(m,np.ones(5)/5,'same'));j=int(d[5:-8].argmax())+5;print(k,nm,'いちばん急に大きくなる',j-90,'ms','20msごと',[round(float(m[x]),2) for x in range(10,200,20)])

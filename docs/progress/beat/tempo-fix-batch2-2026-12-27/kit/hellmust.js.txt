@@ -1,0 +1,19 @@
+// 4曲の HELL: 親指で押せない(横持ち・縦持ち)と、指が同じ位置に来る形を0へ。時刻・幅・数は変えず、近くの単発を2レーンまで横へずらす
+const fs=require('fs'),R=process.cwd()+'/tools/mode/',HR=require(R+'rhythm-chart-hand-rules.js'),T=require(R+'rhythm-ref-tiers.js'),SP=require(R+'rhythm-hell-sameplace-fix.js'),X=require(R+'rhythm-held-cross.js'),{tokensOf}=require(R+'rhythm-hell-confuse-fix.js'),{HELL_LANDSCAPE}=require(R+'rhythm-hell-mix.js');
+const W=process.argv.includes('--write'),F='monster-hero/data/rhythm-mode.js';let src=fs.readFileSync(F,'utf8');const {chartOf}=X.loadCharts();
+const MK={stay_with_me:'pandora-boss-v3-hell',stay_with_me_short:'stay-with-me-short-v3-hell',amakakeru_tsubasa:'amakakeru-tsubasa-v3-hell',walkure_short:'walkure-short-v3-hell'};
+const imp=N=>{const d=T.fromRuntime(N);return ['landscape','portrait'].map(p=>T.thumbCheck(d,T.THUMB_PROFILES[p]).issues.filter(i=>i.kind==='impossible'))};
+const hist=N=>{const c=HR.countsOf(N);return {...Object.fromEntries(Object.entries(c).filter(([,v])=>typeof v==='number')),confuse:HR.skyConfusable(N).length,flat:HR.flatCross(N).length,band:HR.heldBandBlocked(N).length,held:X.heldCrosses(N).list.length}};
+const at=i=>i.at??i.t??i.timeMs;
+for(const [id,mk] of Object.entries(MK)){const N=Array.from(chartOf(id,'HELL').notes,n=>({...n})),g0=hist(N);const score=()=>{const [l,p]=imp(N);return [l,p,SP.skyHits(N)]},cost=s=>s[0].length*3+s[1].length*2+s[2].length;let cur=score();const log=[];
+  console.log(id,'前',cur.map(x=>x.map(i=>at(i)).join('/')).join(' | '),JSON.stringify(g0));
+  for(let r=0;r<12&&cost(cur)>0;r++){const times=[...new Set(cur.flat().map(at))];let best=null;
+    for(const n of N){if(!['TAP','FLICK'].includes(n.type)||n.monsterSlot||!times.some(t=>Math.abs(t-n.timeMs)<=450))continue;const s0=n.subLane,w=n.subLaneWidth||2;
+      for(const d of [1,-1,2,-2,3,-3,4,-4]){const s=s0+d;if(s<0||s+w>12)continue;
+        if(N.some(m=>m!==n&&(Math.abs(m.timeMs-n.timeMs)<=2||((m.type==='HOLD'||m.type==='SLIDE')&&m.timeMs<n.timeMs&&n.timeMs<m.endTimeMs&&HR.levelAt(m,n.timeMs)===HR.levelAt(n,n.timeMs)))&&(()=>{const [a,b]=HR.spanAt(m,n.timeMs);return Math.min(b,(s+w)/2)-Math.max(a,s/2)>1e-6})()))continue;
+        n.subLane=s;n.lane=Math.floor(s/2);const c=score(),v=cost(c)+Math.abs(d)*.01;if(cost(c)<cost(cur)&&(!best||v<best.v)){const h=hist(N);if(Object.keys(g0).every(k=>h[k]<=g0[k]))best={v,n,s0,s,c};}
+        n.subLane=s0;n.lane=Math.floor(s0/2);}}
+    if(!best)break;const {n,s0,s}=best;n.subLane=s;n.lane=Math.floor(s/2);cur=score();log.push({t:n.timeMs,from:s0,to:s,w:n.subLaneWidth||2,sky:n.skyHeight>0,type:n.type});}
+  console.log('  後',cur.map(x=>x.map(at).join('/')).join(' | '),JSON.stringify(log));
+  if(W&&log.length){const o=`// <${mk}-notes>`,a=src.indexOf(o)+o.length,b=src.indexOf(`// </${mk}-notes>`);let body=src.slice(a,b);for(const e of log){const call=e.type==='FLICK'?(e.sky?'F':'f'):(e.sky?'T':'t'),k=tokensOf(body).filter(t=>t.call===call&&t.a[0]===e.t&&t.a[1]===e.from);if(k.length!==1)throw Error(id+JSON.stringify(e)+k.length);body=body.slice(0,k[0].from)+body.slice(k[0].from,k[0].to).replace(`${call}(${e.t},${e.from},`,`${call}(${e.t},${e.to},`)+body.slice(k[0].to);}src=src.slice(0,a)+body+src.slice(b);}}
+if(W)fs.writeFileSync(F,src);

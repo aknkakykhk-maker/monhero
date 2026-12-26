@@ -1,0 +1,32 @@
+# 拍を追って、一定の格子からのずれの曲線を作る。小節の頭は決めず、拍だけ。奇数拍で作り偶数拍・打点で確かめる
+import json,os,sys,numpy as np
+from run2 import env,DT
+from dp import beats
+S=json.load(open('songs.json'))
+def go(k,b0,ti=300,step=5000):
+    z=np.load('cache/'+os.path.basename(S[k]['audio'])+'.npz');E=env(np.nan_to_num(z['y'].astype(np.float32)));D=E[:len(E)//2*2].reshape(-1,2).mean(1).astype(float);hop=2*DT/1000
+    bt=beats(np.maximum(D-1,0)**.5,hop,b0,ti)*hop*1000;n=np.arange(len(bt))
+    # 拍の時刻をなめらかに(前後8拍の直線で当て直す。外れた拍は弱める)
+    def smooth(t,w=10):
+        o=np.empty(len(t))
+        for i in range(len(t)):
+            a,b=max(0,i-w),min(len(t),i+w+1);x=n[a:b]-i;y=t[a:b];W=np.exp(-(x/(w*.6))**2)
+            for _ in range(4):c=np.polyfit(x,y,2 if b-a>12 else 1,w=np.sqrt(W));r=abs(y-np.polyval(c,x));W=np.exp(-(x/(w*.6))**2)/(1+(r/12)**2)
+            o[i]=np.polyval(c,0)
+        return o
+    s=smooth(bt);p=(s[-1]-s[0])/(len(s)-1);c=np.polyfit(n,s,1);p=c[0]
+    return k,z,s,p,c[1],bt
+def curve(s,p,zero,step=5000):
+    n=np.arange(len(s));g=zero+n*p;off=s-g;X=np.arange(g[0]+500,g[-1],step);return [[int(round(x)),round(float(np.interp(x,g,off)),1)] for x in X]
+def hits(z,p,zero,C,a,e,div=2):
+    o,w=z['t'],z['w'];m=(w>=np.median(w))&(o>=a*1000)&(o<e*1000);t=o[m]
+    C=np.array(C);gt=C[:,0];rt=C[:,0]+C[:,1];real2grid=np.interp(t,rt,gt,left=np.nan,right=np.nan);real2grid=np.where(np.isnan(real2grid),np.where(t<rt[0],t-C[0,1],t-C[-1,1]),real2grid)
+    q=p/div;best=max((float((abs((real2grid-ph+q/2)%q-q/2)<=15).mean())*q/30,ph) for ph in np.arange(0,q,2));return round(best[0],2),round(float(best[1]-zero%q),1),len(t)
+if __name__=='__main__':
+    out={}
+    for k,b0 in(('kimimachi_loop',128.2),('sparkling_pink_overture',219.),('mou_hitotsu_no_sekai_e',185.5)):
+        k,z,s,p,zero,bt=go(k,b0);C=curve(s,p,zero);print(k,'基準',round(60000/p,3),'拍の頭(仮)',round(zero,1),'追った拍のばらつき',round(float(np.median(abs(bt-s))),1),'ずれの幅',min(c[1] for c in C),max(c[1] for c in C))
+        T=s[-1]/1000
+        for a in np.arange(0,T,T/6):print('   ',int(a),'〜',int(a+T/6),'曲線あり',hits(z,p,zero,C,a,a+T/6),'今の登録なし→曲線なし',hits(z,p,zero,[[0,0],[1e7,0]],a,a+T/6)[0])
+        print('   ',C[:40]);out[k]=dict(p=p,zero=zero,C=C)
+    json.dump(out,open('curves.json','w'))

@@ -184,6 +184,9 @@
 //        曲の一覧に chainSlideScale(1〜3)を書いた曲だけ、CHAIN SLIDE の1分あたりの量を掛ける(1曲の上限は変えない・社長「もっと増やしたい」)。
 //        手の仕上げで動かして交差しなくなったノーツの「クロス」の印を外す(印だけ・位置は変えない)。
 //        書いていない曲は Rev.51 と1音も同じ。配信中の譜面は変えていない
+//   53 … 速さが動く曲・つなぎ目のある曲(warpPoints・splices・なめらかな揺れ)でも、低音の打点の遅れ(Rev.17)を測る(2026-12-27)。
+//        それまでは曲線の分を引かずに測るので「まとまりが無い=遅れなし」となり、16分の間隔が短い曲でキックが隣の16分へ移っていた。
+//        曲線の分を引くときの格子の番号も、引いたあとの時刻で数え直す。曲線もつなぎ目も揺れも無い曲は Rev.52 と1音も同じ。配信中の譜面は変えていない
 //   30〜 … 作法の重みを遊んだ感想(譜面メモ)から学び直したリビジョン。rhythm-chart-learn.js --write が
 //        tools/mode/authoring/chart-knowledge-weights.json へ書き足すと、自動でここが最新リビジョンになる。
 //        遊んだ記録から学ぶ調整値(tools/mode/authoring/chart-play-tuning.json)も同じ番号の並びへ書き足す。
@@ -195,7 +198,7 @@ const CHART_ENGINE_NAME='MHB CHART ENGINE';
 const chartRevisionLabel=revision=>`${CHART_ENGINE_NAME} Rev.${revision}`;
 const CHART_REVISION_LEGACY=1;
 // 作り方(コード)を改良した最新のリビジョン。改良を足したらここを上げる
-const CHART_REVISION_CODE_LATEST=52;
+const CHART_REVISION_CODE_LATEST=53;
 // 最新リビジョンは、作法の重みを書き足したリビジョンまで自動で上がる(学び直すたびに新しいリビジョンになる)
 const {latestKnowledgeRevision}=require('./rhythm-chart-knowledge.js');
 const {latestPlayTuningRevision}=require('./rhythm-chart-play-tuning.js');

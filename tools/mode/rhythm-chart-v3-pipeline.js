@@ -24,7 +24,7 @@
 // <monster-hero-v3-*-notes> マーカーの内側だけで、書き込む前後で他が変わっていないことを確かめる。
 'use strict';
 const {tempoWarpForChart}=require('./rhythm-chart-tempo-warp.js');
-const {lowLagOf,isLowHit}=require('./rhythm-chart-low-lag.js');
+const {lowLagOf,isLowHit,warpShiftAt}=require('./rhythm-chart-low-lag.js');
 const {playTuningForRevision}=require('./rhythm-chart-play-tuning.js');
 const fs=require('fs');
 const path=require('path');
@@ -127,11 +127,12 @@ if(warp.active)console.log(`テンポの揺れに合わせて時刻を書く(${w
 // (揺れの分だけ隣の格子へ移る打点がある。2026-09-29、これを数えずに SIX ÉTERNEL Remix(ビート版)を止めていた)
 // Rev.17 の低音の遅れも同じ(2026-11-11 LAMIA)。生成器は低音の強い一発を遅れの分だけ早めて格子へ置き直すので、その格子も数える
 // (遅れが16分の半分を超える曲では隣の格子へ移る。数えないと、音に合わせて置いたノーツを「鳴っていない」と止めていた)
-const chartLowLagMs=(()=>{const tuning=playTuningForRevision(charts[DIFFICULTIES[0]].chartRevision);return tuning.lowLagFactor>0?lowLagOf(audio,{beatZeroMs:timing.beatZeroMs,gridMs}).lagMs*tuning.lowLagFactor:0;})();
+const chartLowLagMs=(()=>{const tuning=playTuningForRevision(charts[DIFFICULTIES[0]].chartRevision);return tuning.lowLagFactor>0?lowLagOf(audio,{beatZeroMs:timing.beatZeroMs,gridMs},warp).lagMs*tuning.lowLagFactor:0;})();
 const onsetGrids=new Set(audio.onsets.flatMap(onset=>{
   const grids=[onset.grid];
-  if(warp.active)grids.push(Math.round((onset.timeMs-warp.at(onset.grid)-timing.beatZeroMs)/gridMs));
-  if(chartLowLagMs&&isLowHit(onset))grids.push(Math.round((onset.timeMs-chartLowLagMs-timing.beatZeroMs)/gridMs));
+  const T={beatZeroMs:timing.beatZeroMs,gridMs};
+  if(warp.active)grids.push(Math.round((onset.timeMs-warpShiftAt(onset.timeMs,T,warp)-timing.beatZeroMs)/gridMs));
+  if(chartLowLagMs&&isLowHit(onset))grids.push(Math.round((onset.timeMs-chartLowLagMs-warpShiftAt(onset.timeMs-chartLowLagMs,T,warp)-timing.beatZeroMs)/gridMs));
   return grids;
 }));
 

@@ -1,0 +1,4 @@
+const {tempoWarpForChart}=require(process.cwd()+"/tools/mode/rhythm-chart-tempo-warp.js"),LL=require(process.cwd()+"/tools/mode/rhythm-chart-low-lag.js"),fs=require("fs");
+for(const f of process.argv.slice(2)){const a=JSON.parse(fs.readFileSync("tools/mode/authoring/"+f+"-v3-audio.json")),w=tempoWarpForChart({chartRevision:52},a),g=a.timing.gridMs,z=a.timing.beatZeroMs;const real=o=>{let k=(o.timeMs-z)/g;for(let i=0;i<4;i++)k=(o.timeMs-z-w.at(k))/g;return k};
+const cls={低:o=>o.share.low>=.5,ほか:o=>o.share.low<.5,PUNCH:o=>o.character==='PUNCH'&&o.share.low<.5};console.log(f,Object.entries(cls).map(([n,c])=>{let x=0,y=0,m=0;const L=a.onsets.filter(c);for(const o of L){const p=2*Math.PI*real(o);x+=o.strength*Math.cos(p);y+=o.strength*Math.sin(p);m+=o.strength}return n+L.length+'件 ずれ'+(Math.atan2(y,x)/2/Math.PI*g).toFixed(0)+'ms まとまり'+(Math.hypot(x,y)/m).toFixed(2)}).join(' / '));}
+console.log(Object.keys(LL))
