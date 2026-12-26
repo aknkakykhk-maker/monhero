@@ -1673,7 +1673,7 @@ function DamagePreviewChip({ dmg, pending = false, halved = false, tight = false
   const Tag = as;
   return (
     <Tag {...marks} className={`rounded ${tight ? 'px-0.5' : 'px-1'} py-0.5 text-[8px] font-black leading-none shadow ring-1 ${pending ? 'bg-yellow-500 text-black ring-yellow-200' : 'bg-red-600 text-white ring-white/50'}`}>
-      {pending && halved ? '½' : ''}<BattleNum of={f => `攻${f(dmg)}`} room={battleSlotPx() - 12} base={8} min={8}/>{pending && soulPct > 0 && <span data-soul-damage-preview className="ml-0.5 rounded bg-sky-950/80 px-0.5 text-[7px] text-sky-100">魂格+{soulPct}%</span>}
+      {pending && halved ? '½' : ''}攻<BattleNum of={dmg} room={battleSlotPx() - 20} base={8} min={8}/>{pending && soulPct > 0 && <span data-soul-damage-preview className="ml-0.5 rounded bg-sky-950/80 px-0.5 text-[7px] text-sky-100">魂格+{soulPct}%</span>}
     </Tag>
   );
 }
@@ -4281,9 +4281,9 @@ function BattleScreen({
                         {hitSpans
                           ? (tacticsNewLayout?<span className="flex max-w-full flex-wrap items-center justify-center gap-x-1.5 gap-y-0.5">{hitSpans}</span>:hitSpans)
                           : (f.dmg>0&&<span style={BATTLE_NUM_EDGE} className="text-[20px] font-black leading-none text-pink-300 tabular-nums"><BattleNum of={q=>`-${q(f.dmg)}`} room={battleSlotPx()-14} base={20}/></span>)}
-                        {f.heal>0&&<span style={BATTLE_NUM_EDGE} className="text-[13px] font-black leading-none text-emerald-300 tabular-nums">💚 <BattleNum of={q=>`+${q(f.heal)}`} room={battleSlotPx()-34} base={13}/></span>}
-                        {f.guts>0&&<span style={BATTLE_NUM_EDGE} className="text-[13px] font-black leading-none text-amber-300 tabular-nums">⚡ <BattleNum of={q=>`+${q(f.guts)}`} room={battleSlotPx()-34} base={13}/></span>}
-                        {f.revive>0&&<span style={BATTLE_NUM_EDGE} className="text-[13px] font-black leading-none text-teal-300 tabular-nums">💤 <BattleNum of={q=>`+${q(f.revive)}`} room={battleSlotPx()-34} base={13}/></span>}
+                        {f.heal>0&&<span style={BATTLE_NUM_EDGE} className="text-[13px] font-black leading-none text-emerald-300 tabular-nums">💚 +<BattleNum of={f.heal} room={battleSlotPx()-42} base={13}/></span>}
+                        {f.guts>0&&<span style={BATTLE_NUM_EDGE} className="text-[13px] font-black leading-none text-amber-300 tabular-nums">⚡ +<BattleNum of={f.guts} room={battleSlotPx()-42} base={13}/></span>}
+                        {f.revive>0&&<span style={BATTLE_NUM_EDGE} className="text-[13px] font-black leading-none text-teal-300 tabular-nums">💤 +<BattleNum of={f.revive} room={battleSlotPx()-42} base={13}/></span>}
                       </>}
                   </div>);
                 })();
@@ -4409,7 +4409,7 @@ function BattleScreen({
                               出すぶんと受けるぶんが**横1行に収まる**ようにしてある。
                               入り切らなければ折り返すので、重なることはない */}
                           {previewGuard>0&&(<div data-tactics-guard-preview={previewGuard}
-                            className="rounded bg-emerald-500 px-0.5 py-0.5 text-[8px] font-black leading-none text-black shadow ring-1 ring-emerald-100">{isPendingGuardHalved?'½':''}<BattleNum of={f=>`守${f(previewGuard)}`} room={battleSlotPx()-12} base={8} min={8}/></div>)}
+                            className="rounded bg-emerald-500 px-0.5 py-0.5 text-[8px] font-black leading-none text-black shadow ring-1 ring-emerald-100">{isPendingGuardHalved?'½':''}守<BattleNum of={previewGuard} room={battleSlotPx()-20} base={8} min={8}/></div>)}
                           {previewDmg>0&&<DamagePreviewChip as="div" tight dmg={previewDmg} pending={isPendingPreview} halved={isPendingHalved} soulPct={previewSoulPct} data-tactics-damage-preview={previewDmg}/>}
                           {slotAimHit&&(<div data-tactics-aimed-damage={slotAimHit.taken} data-tactics-aimed-parts={slotAimHit.parts.length>1?slotAimHit.parts.join('・'):undefined}
                             className="ml-auto flex flex-col items-center gap-0.5 rounded border border-red-300 bg-red-950 px-0.5 py-0.5 text-[8px] font-black leading-none text-red-100 shadow-[0_0_8px_rgba(239,68,68,.85)] animate-pulse"><span>{slotAimHit.shared?<AimShareMark/>:'🎯'}{slotAimHit.taken>0?battleFit(f=>`-${f(slotAimHit.taken)}`,battleSlotPx()-34,8,8).t:slotAimHit.voidedBy?'無効':''}</span>{slotAimHit.parts.length>1&&<span className="text-[7px] font-bold text-red-200/90">{battleFit(f=>slotAimHit.parts.map(f).join('・'),battleSlotPx()-30,7,7).t}</span>}</div>)}
