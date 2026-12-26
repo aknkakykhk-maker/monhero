@@ -58,6 +58,15 @@ const all = [...m.DAILY_RANDOM_MAIN, ...m.DAILY_RANDOM_LIGHT, ...m.WEEKLY_RANDOM
 const known = new Set([...Object.keys(m.emptyMissionCounts()), 'anyWins', 'battleClears', 'extremeOrQuick', 'expeditionDays', 'ownQuickClears']);
 check('候補の数える物は、どれも数える口がある', all.every((x) => known.has(x.key) && (!x.alt || known.has(x.alt.key))), all.filter((x) => !known.has(x.key)).map((x) => x.key).join());
 
+// 名前があるだけでは足りない。その期間(日・週)の数に、本体(60-app.jsx の saveMissionProgress の表)が本当に足しているか
+const appSrc = read('60-app.jsx'), ruleSrc = appSrc.slice(appSrc.indexOf('const saveMissionProgress = async'), appSrc.indexOf('}[event];'));
+const adds = { daily: new Set(), weekly: new Set() };
+for (const r of ruleSrc.matchAll(/\{key:'(\w+)',([^}]*)\}/g)) ['daily', 'weekly'].forEach((t) => { if (r[2].includes(`${t}:true`)) adds[t].add(r[1]); });
+const parts = { anyWins: ['wins', 'cardWins', 'beatClears'], battleClears: ['challengeClears', 'quickClears', 'proClears', 'speciesClears', 'extremeClears'], extremeOrQuick: ['extremeClears', 'quickClears'], ownQuickClears: ['quickClears'] };
+const notCounted = (type, list) => list.flatMap((x) => [x.key, ...(x.alt ? [x.alt.key] : [])].filter((k) => !(k === 'expeditionDays' && type === 'weekly') && !(parts[k] || [k]).every((b) => adds[type].has(b))).map((k) => `${type}: ${x.condition}(${k})`));
+const missing = [...notCounted('daily', [...m.DAILY_RANDOM_MAIN, ...m.DAILY_RANDOM_LIGHT]), ...notCounted('weekly', [...m.WEEKLY_RANDOM_MAIN, ...m.WEEKLY_RANDOM_LIGHT])];
+check('どの候補も、その期間(日・週)の数が本当に進む', adds.daily.size > 10 && missing.length === 0, missing.join(' / '));
+
 // ③ 遠征
 const T = START + 5 * DAY + 3600000, fresh = () => m.normalizeMissions(null, T);
 const one = m.missionAddExpedition(fresh(), 1, T), more = m.missionAddExpedition(one.state, 7, T);

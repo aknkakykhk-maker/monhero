@@ -14486,7 +14486,8 @@ function MonsterHeroGame() {
       // バトルの勝ち。2026-11-08 から日・週も数える(「バトルで10回勝つ」の別の道)
       win:{key:'wins',daily:true,weekly:true,monthly:true},
       enhance:{key:'enhances',daily:true,weekly:true,monthly:true},
-      market:{key:'marketTrades',daily:false,weekly:true,monthly:true},
+      // 日は 2026-12-26 から数える(ランダム枠の「マーケットで1回買う」)
+      market:{key:'marketTrades',daily:true,weekly:true,monthly:true},
       challengeRun:{key:'challengeRuns',daily:false,weekly:false,monthly:true},
       quickRun:{key:'quickRuns',daily:false,weekly:false,monthly:true},
       modeRun:{key:'modeRuns',daily:false,weekly:false,monthly:true},
