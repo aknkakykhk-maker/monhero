@@ -51,6 +51,7 @@ const INPUT = 'input[aria-label="相手のフレンドコード"]';
     for (const f of ['eventStorySeed', 'updateNoticeSeed', 'loginBonusDoneSeed', 'oneTimeNoticeSeed']) await page.addInitScript(seeds[f]());
     await page.route((u) => u.hostname !== 'localhost', (route) => {
       const req = route.request(), url = req.url(), json = (status, body) => route.fulfill({ status, contentType: 'application/json', body: body === undefined ? '' : JSON.stringify(body) });
+      if (/\/functions\/v1\//.test(url)) return json(503, {}); // 助手の中継。本物の AI は呼ばない
       if (/\/rpc\/friend/.test(url)) return net.down(url) ? route.abort() : json(404, { code: 'PGRST202' });
       if (/\/rest\/v1\/friend_/.test(url) || /\/rest\/v1\/breeder_profiles\?.*breeder_id=in\./.test(url)) {
         if (net.down(url)) return route.abort();
