@@ -1,0 +1,22 @@
+# vid.py 出力.mp4 上の字 下の字 前フォルダ=後フォルダ … : 前(上)と後(下)を、当たりをそろえて並べ、後の音を入れる
+import sys,json,os,subprocess,shutil
+from PIL import Image,ImageDraw,ImageFont
+S='$SCRATCH/';MH='/home/user/monhero/monster-hero/'
+F=ImageFont.truetype('/usr/share/fonts/truetype/wqy/wqy-zenhei.ttc',24)
+out,ta,tb=sys.argv[1:4];T=S+'vtmp/';shutil.rmtree(T,ignore_errors=True);os.makedirs(T);n=0;au=[]
+for pr in sys.argv[4:]:
+    a,b=pr.split('=');A,B=[json.load(open(S+d+'/info.json')) for d in(a,b)];ha,hb=[round(i['hit']/1000*30) for i in(A,B)]
+    pre=min(ha,hb);post=max(A['frames']-ha,B['frames']-hb);t0=n/30
+    for k in range(-pre,post+8):
+        M=Image.new('RGB',(844,852),'#111');D=ImageDraw.Draw(M)
+        for y,d,i,h,t in((0,a,A,ha,ta),(426,b,B,hb,tb)):
+            D.text((10,y+4),t,font=F,fill='#ffd76a');M.paste(Image.open(S+d+'/%05d.jpg'%max(0,min(i['frames']-1,h+k))).resize((844,390)),(0,y+36))
+        M.save(T+'%05d.jpg'%n,quality=92);n+=1
+    for ms,f,db,rate in B['se']:
+        t=t0+(ms-B['hit'])/1000+pre/30
+        if t>=0 and os.path.exists(MH+f): au.append((t,MH+f,db,rate))
+inp=[];fl=[]
+for i,(t,f,db,rate) in enumerate(au):
+    inp+=['-i',f];fl.append(f"[{i+1}:a]aresample=44100,asetrate={int(44100*rate)},aresample=44100,volume={db}dB,adelay={int(t*1000)}:all=1[a{i}]")
+fl.append(''.join(f'[a{i}]' for i in range(len(au)))+f'amix=inputs={len(au)}:normalize=0,alimiter=limit=0.9,apad[a]')
+subprocess.run(['ffmpeg','-y','-loglevel','error','-framerate','30','-i',T+'%05d.jpg',*inp,'-filter_complex',';'.join(fl),'-map','0:v','-map','[a]','-t',str(n/30),'-c:v','libx264','-crf','20','-pix_fmt','yuv420p','-c:a','aac','-b:a','160k','-movflags','+faststart',S+out],check=True);print(out,n/30,'秒 音',len(au))

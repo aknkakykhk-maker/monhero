@@ -1,7 +1,7 @@
 // ==================== ビートクエストのターン制の戦い(T1・2026-12-11)の計算 ====================
 // 台帳 r1211-023・r1211-026。案: docs/progress/beat-quest-turn-2026-12-11/PLAN.md
 // ・技ごと・敵の技ごとに、約6秒の短い譜面を「新しく作る」(r1211-026 Q1)。曲から切り出さない。
-//   作り手(beatQuestTechChart・39-beat-quest-song-chart.jsx)は、流れる曲の音の出だしに合わせて作る。むずかしさは選んだ難易度と技のランクだけで決まる
+//   作り手(beatQuestTechChart・39-beat-quest-song-chart.jsx)は、流れる曲の音の出だしに合わせて作る。むずかしさは、物語・修行は技のランクと総合力の差、今週のボスは選んだ難易度と技のランクで決まる
 //   曲・流れる所・並びは演奏のたびに引き直す(r1223-853・39-beat-quest-song-pick.jsx)
 // ・ターン順は素早さ順・敵も含めて(Q3)。番が来た子の技(4つまで・Q6)を選ぶ
 // ・成績 = 判定の重みの平均。効き目 = beatQuestEffOf(成績)(r1211-037・90% 以上で満点と同じ)。ダメージの式は 12/14 案A のモンサクバトルの式(BEAT_QUEST_FORMULA)。全体の技と1体の技がある(Q5)
@@ -1133,7 +1133,10 @@ const beatQuestTechSort = (t) => {
   return (k && k[0]) || 'atk';
 };
 // わざのランク(社長 12/14・案R1)。技表のわざは技表のランク(モンヒロサクセスと同じ 1〜5)・武器のわざは段から(家族で上がる所は上げた値が t.rank に入る)
-const beatQuestTechRank = (t) => Math.max(1, Math.min(5, Math.round(Number(t && t.rank)) || 1));
+// わざのランク → 段 D。ランク6から先は、ここに行を足せば増える(39-beat-quest-song-chart.jsx の BEAT_QUEST_DAN の形も、段6より先を使うなら足す)。表より大きいランクは、いちばん上の段
+const BEAT_QUEST_RANK_DAN = Object.freeze([1, 2, 3, 4, 5]);
+// ランクの上は、譜面の段の表(BEAT_QUEST_RANK_DAN)の行の数まで
+const beatQuestTechRank = (t) => Math.max(1, Math.min(BEAT_QUEST_RANK_DAN.length, Math.round(Number(t && t.rank)) || 1));
 // 型の呼び名
 const BEAT_QUEST_HABIT_NAME = Object.freeze({ sure: '精密', crit: 'クリティカル', heavy: '重撃', drain: '弱体', eco: '省エネ' }); // 表示名だけ(id 'drain' は今のまま)。「削り」→「弱体」は r1212-001 追記14
 // 敵の技の当たり方(Q5): 遠い間合い・かしこさ技は全体に少しずつ / 近い・ちから技は1体に大きく
@@ -1416,10 +1419,10 @@ const beatQuestChartKindOf = (tech) => { const k = tech ? beatQuestTechSort(tech
 // 範囲は公開中のボス曲と同じ物差し(rhythm-scroll-fx-check.js ⑧): 一気に来るのは止まり始めから2.5拍以上・山15倍まで・続ける速さ0.5〜1.6倍。
 //   なので「一気に来る」は長めに止まって(1.75拍)短く来る(0.9拍)。beat-quest-turn-check.js が全技で同じ物差しを当てる
 // n … 演出の濃さ 0〜5(0 なし・1 型の演出を1回・2 二回・3 二回目を強く・4 二回とも強く・5 締めは「逆へ戻って止まり、奥から一気に来る」)
-//   物語・修行は、HELL 並みの段より1つ上(段 D が4以上)から: NORMAL・HARD は0、EXPERT はランク5だけ、MASTER はランク3から、HELL は全部(社長 r1223-874・879)
+//   物語・修行は、HELL 並みの段より1つ上(段 D が4以上)から(社長 r1223-879)。段はわざのランク・章の頭打ち・総合力の差で決まる(r1223-894・895)。第1章は頭打ちが D3 までなので出ない
 //   今週のボスは前のまま、難易度とランクで全部の技に付く(社長 12/19)
-const beatQuestTechFxLevel = (tech, tier, plain) => {
-  if (plain) { const D = beatQuestTechDan(tech, tier); return D < 4 ? 0 : D < 4.5 ? 2 : D < 5 ? 3 : D < 5.5 ? 4 : 5; }
+const beatQuestTechFxLevel = (tech, tier, plain, foe = false) => {
+  if (plain) { const D = beatQuestTechDan(tech, tier, plain, foe); return D < 4 ? 0 : D < 4.5 ? 2 : D < 5 ? 3 : D < 5.5 ? 4 : 5; }
   const score = (beatQuestTierOf(tier) - 1) + (beatQuestTechRank(tech) - 1) * 0.75; return score <= 1 ? 1 : score < 3 ? 2 : score < 4 ? 3 : score < 4.25 ? 4 : 5;
 };
 const beatQuestTechFx = (tech, sec, n) => {
@@ -1897,7 +1900,8 @@ const beatQuestTechSaveIds = (sp, lv, saved, extra, ids) => {
   return out.size <= BEAT_QUEST_TECH_MAX ? [...out] : null;
 };
 // equip … { gear, loadout }(装備・③)。無ければ装備なし
-const beatQuestTurnStart = ({ party, boss, tier = 2, carry = null, equip = null, progression = false }) => {
+// ch … 物語・修行・クエストバトルの章(39-beat-quest-foe-set.jsx の技の組を使う)。今週のボス・ラッシュは渡さない
+const beatQuestTurnStart = ({ party, boss, tier = 2, carry = null, equip = null, progression = false, ch = 0 }) => {
   const members = party.members.map((m, i) => {
     const st0 = typeof beatQuestMemberStats === 'function' ? beatQuestMemberStats(m) : { sp: m.sp, lv: 1 };
     // 新しい並び(ライフ・ちから・かしこさ・丈夫さ)が無い時(古い形を渡す検査など)は、種族とレベルから作る
@@ -1917,7 +1921,8 @@ const beatQuestTurnStart = ({ party, boss, tier = 2, carry = null, equip = null,
   const maxRank = kind === 'minion' ? tier + 1 : kind === 'boss' ? tier + 2 : tier + 2;
   // 戦闘途中の読み戻し・旧版への戻しのため、記録の抽選枠IDはこれまでと同じ。実際に振る技は専用IDから成る。
   const pool = beatQuestStoryFoeOriginals(boss.id, boss.sp, kind) || (boss.look && BEAT_QUEST_FOE_LOOK_TECHS[BEAT_QUEST_LOOK_TECH_OF[boss.look] || boss.look]) || beatQuestTechsOf(boss.sp);
-  const foeTechs = [...pool].filter((t) => t.rank <= maxRank).sort((a, b) => a.rank - b.rank || a.power - b.power).slice(kind === 'minion' ? -3 : -5).map((t) => t.chartId || t.id);
+  const foeTop = [...pool].filter((t) => t.rank <= maxRank).sort((a, b) => a.rank - b.rank || a.power - b.power).slice(kind === 'minion' ? -3 : -5), foeSet = ch ? beatQuestFoeSet(boss, ch, pool, foeTop) : null;
+  const foeTechs = foeSet ? Object.keys(foeSet.rows) : foeTop.map((t) => t.chartId || t.id);
   const phase = boss.phases?.[boss.phase];
   const fs0 = beatQuestFoeStats(phase ? { ...boss, hp: phase.hp } : boss, tier);
   // 3体そろうまで(最初の相棒・12/14)は、敵の体力と攻撃を人数で下げる(1体 ×0.45・2体 ×0.7)。3体の時は今のまま
@@ -1930,6 +1935,7 @@ const beatQuestTurnStart = ({ party, boss, tier = 2, carry = null, equip = null,
     if (phase.look) foe.look = phase.look;
   }
   foe.hp = foe.hpMax;
+  if (foeSet) { foe.set = { n: foeSet.n, best: foeSet.best, rows: foeSet.rows }; for (const k of ['atk', 'pow', 'wise']) foe[k] = Math.max(1, Math.round(foe[k] * foeSet.atk)); }
   // ヘイト(戦いの間だけ・保存しない)。rd … そのラウンドに与えたダメージ(ラウンドの終わりの割合に使う)
   const hate = members.map((m) => (m.hp > 0 ? beatQuestHateStart(m.sp) : 0));
   const st = { v: 1, bossId: boss.id, songId: boss.songId, tier, members, foe, round: 1, queue: [], log: [], dealt: 0, over: null, hate, rd: members.map(() => 0) };
@@ -1952,9 +1958,11 @@ const beatQuestTurnNow = (st) => (st && !st.over && st.queue.length ? st.queue[0
 // 敵が使う技(決まった順で回す。予告に出す)
 const beatQuestFoeTechNow = (st) => {
   const ids = st.foe.techs; if (!ids.length) return null;
-  const id = ids[beatQuestHash(`${st.bossId}|${st.round}${st.armed && st.foe.acts % 2 ? '|2' : ''}`) % ids.length];
+  const hash = beatQuestHash(`${st.bossId}|${st.round}${st.armed && st.foe.acts % 2 ? '|2' : ''}`), pick = st.foe.set ? beatQuestFoeSetPick(st, st.foe.set, hash) : null, id = pick ? pick.id : ids[hash % ids.length];
   const originals = beatQuestStoryFoeOriginals(st.bossId, st.foe.sp, st.foe.kind);
-  return (originals && originals.find((t) => t.chartId === id)) || beatQuestTechById(st.foe.sp, id);
+  const t = (originals && originals.find((x) => x.chartId === id)) || beatQuestTechById(st.foe.sp, id);
+  const call = pick && t && st.foe.kind === 'boss' ? beatQuestFoeCall(st.bossId, id) : '';
+  return pick && t ? { ...t, ...(call ? { name: call, bqRuleName: t.name } : {}), rank: st.foe.set.rows[id][0], power: st.foe.set.rows[id][1], best: pick.best } : t;
 };
 // 敵の技の狙い(1体の技のとき・体力の多い子を狙う)
 const beatQuestFoeAim = (st) => {
@@ -2163,7 +2171,7 @@ const beatQuestTurnApply = (st0, perf, techId, act = null) => {
     const h0 = st.members.map((m) => m.hp); // 当たる前のライフ。この技で倒れる子も場面に出し、前から倒れている子の帯は動かさない
     if (target === 'all') { const each = []; st.members.forEach((m, j) => { if (m.hp > 0) { const e = Math.round(hurtAt(j) / 3); each.push(e); hit(j, e); } }); hurt = each.length ? Math.round((each.reduce((n, v) => n + v, 0) / each.length) * 3) : 0; }
     if (target !== 'all') { aim = beatQuestFoeAim(st); hurt = hurtAt(aim); hit(aim, hurt); }
-    st.log.push({ k: 'foe', tech: t ? t.name : '', target, aim, rate: pre ? 0 : Math.round((story ? guarded : r) * 100), /* 防御の効き目(壁の強さ・見た目の段に使う。画面の字には出さない) */ ...(pre ? {} : { q: Math.round(raw * 100) }), /* 叩いた成績(画面に出す・r1223-878) */ v: hurt, h0, ...(p.jc && !pre ? { jc: p.jc } : {}), ...(drained ? { drained: true } : {}), ...(pre ? { pre } : {}), ...(wall > 1 ? { wall: true } : {}), ...(covered > 0 ? { cover: covered } : {}) });
+    st.log.push({ k: 'foe', tech: t ? t.name : '', ...(t && t.bqRuleName ? { mv: t.bqRuleName } : {}), target, aim, rate: pre ? 0 : Math.round((story ? guarded : r) * 100), /* 防御の効き目(壁の強さ・見た目の段に使う。画面の字には出さない) */ ...(pre ? {} : { q: Math.round(raw * 100) }), /* 叩いた成績(画面に出す・r1223-878) */ v: hurt, h0, ...(p.jc && !pre ? { jc: p.jc } : {}), ...(drained ? { drained: true } : {}), ...(pre ? { pre } : {}), ...(wall > 1 ? { wall: true } : {}), ...(covered > 0 ? { cover: covered } : {}) });
     beatQuestFoeFxAfterTurn(st);
     if (st.armed) { const ev = beatQuestQuirkAfter(st, lesson.hpFloor); if (st.tl) beatQuestTalentFoeDone(st0, st, raw, !pre); beatQuestArmFoeDone(st); st.members.forEach((x) => beatQuestExGain(x, 'guard', raw)); if (quirk.say || ev.length) st.log[st.log.length - 1].quirk = [...(quirk.say ? [quirk.say] : []), ...ev]; }
   }
@@ -2249,9 +2257,9 @@ const beatQuestRunPlan = ({ party, boss, seed = 1 }) => {
   }
   return foes;
 };
-const beatQuestRunStart = ({ party, boss, tier = 2, seed = 1, equip = null, progression = false }) => {
+const beatQuestRunStart = ({ party, boss, tier = 2, seed = 1, equip = null, progression = false, ch = 0 }) => {
   const foes = beatQuestRunPlan({ party, boss, seed });
-  const battle = beatQuestTurnStart({ party, boss: foes[0], tier, equip, progression });
+  const battle = beatQuestTurnStart({ party, boss: foes[0], tier, equip, progression, ch });
   battle.run = { step: 0, foes, exp: 0, bossDealt: 0, ended: false, gained: 0, seed: seed >>> 0 };
   return battle;
 };
@@ -2381,7 +2389,7 @@ const beatQuestRunNext = (st, party, equip = null) => {
   // 復活時も通常の戦いの合間と同じだけ回復し、道中の数と報酬の順番は変えない。
   const step = run.nextPhase ? run.step : run.step + 1;
   const boss = run.nextPhase ? { ...run.foes[step], phase: run.nextPhase } : run.foes[step];
-  const next = beatQuestTurnStart({ party, boss, tier: st.tier, carry, equip, progression: !!(run.story || run.train) });
+  const next = beatQuestTurnStart({ party, boss, tier: st.tier, carry, equip, progression: !!(run.story || run.train), ch: run.story || run.train ? Number(run.ch) || 1 : 0 });
   const { armorOffer: _armorOffer, armorOffers: _armorOffers, ...before } = run;
   next.run = { ...before, step, gained: 0, drop: [], dropTaken: '' };
   if (run.nextPhase) {

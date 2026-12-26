@@ -1,0 +1,10 @@
+// gs.js 話 形 : 大剣の数だけ替えて、番数を比べる
+const KEY9=process.argv[3];const fs0=require('fs'),R0=fs0.readFileSync,G={now:null,old:['power: 30, rank: 3, guts: 42','power: 54, rank: 4, guts: 60'],a40:['power: 30, rank: 3, guts: 42','power: 30, rank: 3, guts: 40']}[process.argv[3]];
+fs0.readFileSync=function(f,...a){const r=R0.call(this,f,...a);if(G&&/39-beat-quest-arm\.jsx$/.test(String(f))){if(!r.includes(G[0]))throw new Error('大剣の行');return r.replace(G[0],G[1]);}return r;};
+// 今の本体のまま。譜面の段で成績が下がる見込みを、味方・敵の両方に入れる
+const fs=require('fs'),R='/home/user/monhero/tools/mode/';const A=process.argv.slice(2),eps=A[0].split(',').map(Number);
+const code=fs.readFileSync(R+'beat-quest-arm-balance.js','utf8').replace(/^#!.*\n/,'').replace("require('./beat-quest-measure')",`require('${R}beat-quest-measure.js')`).replace('const DROP = [0, 0, 0.02, 0.06, 0.1, 0.12];','const DROP = [0, 0, 0.02, 0.06, 0.1, 0.12],dropAt=(d)=>{d=Math.max(0,Math.min(5,d));const i=Math.floor(d);return DROP[i]+((DROP[i+1]??DROP[i])-DROP[i])*(d-i);};')
+.replace('DROP[Q.beatQuestTechRank(t)]','dropAt(Q.beatQuestTechDan(t,2,st.__d||(st.__d=Q.beatQuestDanStory(st)),false))')
+.replace("st = Q.beatQuestTurnApply(st, perfOf(rate), null); st.log","{const g=Q.beatQuestFoeTechNow(st),d=st.__d||(st.__d=Q.beatQuestDanStory(st)),q=perfOf(Math.max(0,rate-dropAt(g?Q.beatQuestTechDan(g,2,d,true):1)*(1-rate)/0.2));st = Q.beatQuestTurnApply(st, q, null);st.__d=d;} st.log").replace("st.run = { story: no,","st.run = { ch: Math.ceil(no/10), story: no,");
+const m={exports:{}};process.argv=[process.argv[0],process.argv[1],'--reps','20','--tries','70'];new Function('module','exports','require','process','console',code)(m,m.exports,Object.assign((n)=>require(n),{main:null}),process,console);
+const {cell}=m.exports;let t=0;for(const no of eps)for(const q of [.6,.8]){const c=cell(no,q);t+=c.n;console.log(KEY9,no,q,c.win,c.n.toFixed(2),Math.round(c.left*100));}
