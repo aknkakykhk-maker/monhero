@@ -40,6 +40,18 @@
 //                            (公開の印の一覧 RELEASE_FLAGS には登録しない。登録の無い印は、いつも切として扱われる)
 const CHANGELOG = [
   {
+    date: "2026-12-26 21:11", type:'fix', group:'rhythm', title:'音とずれていた曲の譜面を直しました', status:'new',
+    items:[
+      '「departure!」の通常版と short ver. は、ノーツが曲の音とずれていました。曲の速さに合わせて、全部の難易度の譜面を作り直しました。難しさは今までとほぼ同じです。',
+      '【通常版】departure! のレベルは EASY Lv.6 ／ NORMAL Lv.7 ／ HARD Lv.10 ／ EXPERT Lv.17 ／ MASTER Lv.22 ／ HELL Lv.36 です。',
+      '【通常版】departure! のノーツ数は 352 ／ 413 ／ 568 ／ 679 ／ 788 ／ 932 です。',
+      '【short ver.】departure! のレベルは EASY Lv.6 ／ NORMAL Lv.7 ／ HARD Lv.11 ／ EXPERT Lv.18 ／ MASTER Lv.23 ／ HELL Lv.36 です。',
+      '【short ver.】departure! のノーツ数は 130 ／ 148 ／ 201 ／ 246 ／ 283 ／ 331 です。',
+      '「Grievous Lady」の EASY と NORMAL は、ノーツが曲の音より少し早く来ていました。音に合うように直しました。ノーツの数と並びは変わりません。',
+      '今までの自己ベストとランキングの記録は、そのまま残ります。',
+    ],
+  },
+  {
     date: "2026-12-26 17:55", type:'update', group:'other', status:'new', helpId:'missions',
     title:'日替わり・週替わりのミッションが2つずつに',
     items:[
@@ -8027,14 +8039,14 @@ const CHANGELOG = [
   },
   {
     // 新曲「departure!」(2026-11-14 社長「新曲」。通常版と short ver.・Lv.・ノーツ数は作ったあとの値)
-    date: "2026-11-14 17:03", type:'update', group:'rhythm', title:'新曲「departure!」を追加しました', status:'new',
+    date: "2026-11-14 17:03", seenAliases:['update-c9gs52'], type:'update', group:'rhythm', title:'新曲「departure!」を追加しました', status:'new',
     image:'images/song-art/departure.jpg?v=fa45a696f06d',
     items:[
       'モンヒロビートに「departure!」（4分56秒）と「departure! short ver.」（1分44秒）を追加しました。曲えらびからすぐ遊べます。',
-      '【通常版】レベルは EASY Lv.5 ／ NORMAL Lv.6 ／ HARD Lv.9 ／ EXPERT Lv.17 ／ MASTER Lv.22 ／ HELL Lv.32 です。',
-      '【通常版】ノーツ数は 333 ／ 380 ／ 502 ／ 621 ／ 708 ／ 840 です。',
-      '【short ver.】レベルは EASY Lv.6 ／ NORMAL Lv.7 ／ HARD Lv.11 ／ EXPERT Lv.16 ／ MASTER Lv.23 ／ HELL Lv.29 です。',
-      '【short ver.】ノーツ数は 117 ／ 133 ／ 182 ／ 222 ／ 250 ／ 289 です。',
+      '【通常版】レベルは EASY Lv.6 ／ NORMAL Lv.7 ／ HARD Lv.10 ／ EXPERT Lv.17 ／ MASTER Lv.22 ／ HELL Lv.36 です。',
+      '【通常版】ノーツ数は 352 ／ 413 ／ 568 ／ 679 ／ 788 ／ 932 です。',
+      '【short ver.】レベルは EASY Lv.6 ／ NORMAL Lv.7 ／ HARD Lv.11 ／ EXPERT Lv.18 ／ MASTER Lv.23 ／ HELL Lv.36 です。',
+      '【short ver.】ノーツ数は 130 ／ 148 ／ 201 ／ 246 ／ 283 ／ 331 です。',
       'この曲は1曲ビートP500で買って遊びます。買うと通常版と short ver. の両方を、全部の難易度で遊べます。曲えらびの「🔒 500P」か、ビートP交換所の「曲」から買えます。',
     ],
     assistantNotice:{ id:'update_notice_departure_v1', type:'content' },
