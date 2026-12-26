@@ -225,7 +225,9 @@ const DexMonsterArt = ({ mon, alt, hidden=false, colors=null, src=null }) => mon
 const DexMonsterIdleArt = ({ mon, alt, motion = true, colors = null, src = null }) => (motion && mon.imgUrl && monsterIdleRigOf(mon.id))
   ? <span data-dex-idle-art className="relative block h-full aspect-square max-w-full">{withMonsterIdleArt(mon.id, dexMonsterArtImage(mon, alt, false, colors, src), {fill:true, own:true})}</span>
   : <DexMonsterArt mon={mon} alt={alt} colors={colors} src={src}/>;
-const MarketProductIcon = ({ item, onZoom, disabled=false, previewIcon=null }) => {
+const MarketProductIcon = ({ item:product, onZoom, disabled=false, previewIcon=null }) => {
+  // 交換所の品番と絵のカードIDは別。表示だけを揃え、取引には元の品番を使う。
+  const item=product.type==='assist'&&product.cardId ? {...product,id:product.cardId} : product;
   // プロフィールフレームの商品(2026-10-03)。枠は円の外へはみ出すので、overflow-hidden の円には入れず、
   // 中が空の円(薄い下地)に枠を重ねて見せる。枠の描き方は ProfileFrameLayer(全画面で同じ)
   if(item.type==='frame'){

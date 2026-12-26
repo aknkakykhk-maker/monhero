@@ -2616,11 +2616,32 @@ const isImageIconValue = (v) => typeof v === 'string' && (v.startsWith('images/'
 // 同じ画像を使うプロフィール用アイコンは別IDなので、従来のプロフィール構図を維持する。
 const KIKI_FACE_ICON_ADJUSTMENT = Object.freeze({ scale:2.37, x:0, y:19 });
 const iconAdjustmentTransformStyle = ({ scale=1, x=0, y=0 }={}) => ({ transform:`translate(${x}%, ${y}%) scale(${scale})`, transformOrigin:'center center' });
+// アシスト用の原画で測った左右の目の中心(幅・高さを1とする)。丸の直径に対する
+// 目の間隔と高さを共通にする。描画ごとの計測・画像の加工はしない。
+const ASSIST_FACE_EYES = Object.freeze({
+  meloso: [0.38,0.49, 0.68,0.54],
+  momosuke: [0.39,0.61, 0.60,0.54],
+  poltz: [0.31,0.54, 0.56,0.51],
+  kyuko: [0.33,0.60, 0.60,0.49],
+  sorashido: [0.39,0.55, 0.55,0.51],
+  erubin: [0.36,0.44, 0.55,0.37],
+});
+const assistFaceFit = ([lx,ly,rx,ry]) => {
+  const cx=(lx+rx)/2, cy=(ly+ry)/2;
+  // 端に余白が出ない範囲で目を中央に置く。元絵の外周の白線も枠の外へ。
+  const scale=Math.max(0.27/Math.hypot(rx-lx,ry-ly), 0.52/Math.min(cx,1-cx,cy,1-cy));
+  return {scale, x:(0.5-cx)*100*scale, y:(0.5-cy)*100*scale};
+};
 const ASSIST_CARD_ICON_STYLES = Object.freeze({
+  ...Object.fromEntries(Object.entries(ASSIST_FACE_EYES).map(([id,eyes])=>[id,assistFaceFit(eyes)])),
   kiki: KIKI_FACE_ICON_ADJUSTMENT,
 });
 const AssistCardIcon = ({ icon, cardId, className='', style }) => (
-  <span aria-hidden="true" style={style} className={`relative overflow-hidden rounded-full inline-block shrink-0 align-middle ${className}`}><img src={icon} alt="" draggable={false} style={monsterArtStyle(icon, {WebkitTouchCallout:'none',WebkitUserSelect:'none',userSelect:'none',pointerEvents:'none',...iconAdjustmentTransformStyle(ASSIST_CARD_ICON_STYLES[cardId])}, "absolute inset-0 w-full h-full object-contain", 1)} className="absolute inset-0 w-full h-full object-contain"/></span>
+  <span aria-hidden="true" style={style} className={`relative overflow-hidden rounded-full inline-block shrink-0 align-middle ${className}`}>
+    <img src={icon} data-face-bg={cardId} alt="" draggable={false}
+      style={monsterArtStyle(icon, {WebkitTouchCallout:'none',WebkitUserSelect:'none',userSelect:'none',pointerEvents:'none',...iconAdjustmentTransformStyle(ASSIST_CARD_ICON_STYLES[cardId])}, "absolute inset-0 w-full h-full object-contain", 1)}
+      className="absolute inset-0 w-full h-full object-contain"/>
+  </span>
 );
 // 全画面演出(effect)の見た目。種類ごとの大きさ・光り方・色をここ1か所にまとめる。
 // 以前は表示側のJSXへ `effect.type==='unique'?…:(effect.type==='enhance'?…:…)` を

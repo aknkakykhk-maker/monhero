@@ -496,7 +496,7 @@ function BreederMarketScreen({
               {tab==='assist'&&RHYTHM_EVENT_POINT_SHOP_ASSIST_OFFERS.map(offer=>{
                 const card=BREEDER_MARKET_ITEMS.find(item=>item.id===offer.cardId&&item.type==='assist');
                 const teaching=TEACHING_CARDS.find(t=>t.id===offer.cardId)||null;
-                const item={ id:offer.id, name:offer.name, emoji:'🃏', icon:card?.icon, type:'assist', currency:'cardPoint', cost:offer.cost };
+                const item={ id:offer.id, name:offer.name, emoji:'🃏', icon:card?.icon, type:'assist', cardId:offer.cardId, currency:'cardPoint', cost:offer.cost };
                 const owned=isItemOwned({ id:offer.cardId, type:'assist' });
                 return <MarketProductCard key={offer.id} dataAttrs={{'data-card-shop-assist':offer.id}} ribbon={marketPartnerRibbon(offer.cardId)}
                   item={item} owned={owned} comingSoon={false}
@@ -593,7 +593,7 @@ function BreederMarketScreen({
           {eventTab==='assist'&&RHYTHM_EVENT_POINT_SHOP_ASSIST_OFFERS.map(offer=>{
             const card=BREEDER_MARKET_ITEMS.find(item=>item.id===offer.cardId&&item.type==='assist');
             const teaching=TEACHING_CARDS.find(t=>t.id===offer.cardId)||null;
-            const item={ id:offer.id, name:offer.name, emoji:'🃏', icon:card?.icon, type:'assist', currency:'beatPoint', cost:offer.cost };
+            const item={ id:offer.id, name:offer.name, emoji:'🃏', icon:card?.icon, type:'assist', cardId:offer.cardId, currency:'beatPoint', cost:offer.cost };
             const owned=isItemOwned({ id:offer.cardId, type:'assist' });
             return <MarketProductCard key={offer.id} dataAttrs={{'data-event-point-assist':offer.id}} ribbon={marketPartnerRibbon(offer.cardId)}
               item={item} owned={owned} comingSoon={false}
