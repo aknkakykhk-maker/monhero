@@ -336,3 +336,5 @@ main `117f2ed9399e81e0559c63db58dc17c203250ba6` の時点で開いているPRは
   `claude/assistant-stage2-tsumugi`　`4d8989c8d154065ec97ac8c114feb1687293703a`
 - #4910　クロード（ナカヨシ7の依頼・受け手は窓口に確認）、表の外  
   `claude/kotoba-stage2`　`47886b223dac20c0a75f19518f1eced49cf3c18f`
+
+- 準備済み（窓口の確認用のみ・送信順の対象外、PR・main取り込み禁止） 2026-12-26 16:17　仕事の山11番　コーデックス18　claude/codex-bq-ch2-prep-20261226　8d5041e96dac105852822e5adece60306f71c0c9　[第2章の下ごしらえ2回目](../requests/bq-ch2-prep-2-20261226-1616-codex18.md)
