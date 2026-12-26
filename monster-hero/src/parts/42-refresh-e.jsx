@@ -66,7 +66,9 @@ ${RF_H} .mhbs-screen [data-ranking-kind] .bg-black\\/30,${RF_H} .mhbs-screen [da
 ${RF_H} .mhbs-screen [data-ranking-kind] .rounded-full>.bg-slate-800{font-size:0;background:url("images/home-refresh/ui/disc.webp") 50% 50%/102% no-repeat}
 ${RF_H} .mhbs-screen [data-ranking-kind] button{min-height:32px;padding:0 11px;border:2px solid transparent;border-radius:9px;color:#fff6dc;font-size:11px;background:${rfStone('#587568', 150, 40)};box-shadow:0 0 0 1px #0a0d0c,0 2px 0 1px #3b2a12}
 ${RF_H} .mhbs-screen .overflow-x-auto>button.rounded-full{min-height:36px;padding:0 12px;border:0;border-radius:9px;font-size:11px;background:linear-gradient(#0006,#0000 45%),#271b18;box-shadow:inset 0 2px 3px #000a,0 0 0 1px #574640;margin:1px}
-${RF_H} .mhbs-screen .overflow-x-auto>button.rounded-full.bg-pink-600{border:2px solid transparent;color:#ffe9a0;background:${rfStone('#5e8274', 60, 90)};box-shadow:0 0 0 1px #0a0d0c,0 2px 0 1px #5a3d12;text-shadow:0 0 6px #ffb52e,0 1px 2px #000}
+/* 絆Lv と総合力の種族ボタン。選択時もふちの分だけ幅が変わらないようにする */
+${RF_H} [data-battle-system-rank] .overflow-x-auto>button.rounded-full{min-height:44px}
+${RF_H} .mhbs-screen .overflow-x-auto>button.rounded-full:is(.bg-pink-600,.bg-amber-600){border:2px solid transparent;padding-inline:10px;color:#ffe9a0;background:${rfStone('#5e8274', 60, 90)};box-shadow:0 0 0 1px #0a0d0c,0 2px 0 1px #5a3d12;text-shadow:0 0 6px #ffb52e,0 1px 2px #000}
 ${RF_H} [data-battle-system-select].mhbs-screen .mhms-title{background:none;-webkit-text-fill-color:currentColor;color:#ffe9a0;${RF_CARVE}}
 ${RF_H} .mhbs-screen [data-battle-system-rank]~p,${RF_H} .mhbs-screen [data-battle-system-rank]>p{color:#cbb8a6}
 /* ---- 極限・冥界: 同じ石碑を、その難易度の色(--acc)で染める ---- */
