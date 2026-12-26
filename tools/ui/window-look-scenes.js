@@ -80,6 +80,15 @@ const SCENES = [
   S('life-profile', '助手の紹介', { run: () => __mount(() => React.createElement(AssistantLifeProfileSheet, { id: 'mua', onClose() {} })) }),
   S('chat', '助手とおしゃべり', { run: () => __mount(() => React.createElement(AssistantChatWindow, { assistant: ASSISTANTS[0] || ASSISTANTS.mua, playerName: 'モンヒロくん', callName: 'モンヒロくん', bondLevel: 3, bondTitle: '', bondTone: '', onExchange() {}, onClose() {} })) }),
   S('monsuc-shop', 'モンサク → 持ちこみの品', { run: () => __mount(() => React.createElement(MonsucCarryShop, { onClose() {} })) }),
+  S('monsuc-fuse', 'モンサク → 合体する(決める前)', { run: () => {
+    const st = { life: 100, pow: 100, int: 100, hit: 100, spd: 100, def: 100 }, mon = (id, species) => ({ id, species, name: species, raised: true, st, techs: [], cols: [], score: 100 });
+    const suc = Object.assign({}, monsucFuseCore(), { fusePlan: () => ({ ok: true, add: st, child: { species: 'Mocchi', st, techs: [], aptBase: [], gen: 1 } }) });
+    __mount(() => React.createElement(MonsucFuseSheet, { box: { mons: [mon('a', 'Mocchi'), mon('b', 'Suezo')] }, suc, onClose() {} }));
+    setTimeout(() => { __S.mainId[1]('a'); __S.matId[1]('b'); }, 300);
+  } }),
+  S('card-result', '対戦の結果 → 下のボタン', { before: at('card-top'), run: () => {
+    __S.result[1]({ demo: true, outcome: 'win', reward: 10, opened: null, saved: true, who: 'mua', level: 'normal', loops: 1, quick: null, facts: {}, talk: null, replay: 'look' }); __S.view[1]('result');
+  }, after: async (s) => { await s.page.evaluate(() => __S.view[1]('top')); s.lookAt = ''; } }),
   S('raid-reward', 'レイド → 報酬一覧', { run: () => __mount(() => React.createElement(RaidJackRewardList, { onClose() {}, claimed: {} })) }),
   S('atsu', 'あつ～る', { run: () => __mount(() => React.createElement(AtsutoolOverlay, { onClose() {} })) }),
   S('stamp', 'マイスタンプ', { run: () => __mount(() => React.createElement(MultiStampEditor, { onClose() {} })) }),

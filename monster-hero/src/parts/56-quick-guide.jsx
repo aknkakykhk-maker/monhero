@@ -283,7 +283,7 @@ const QuickGuideOverlay = ({ guideId, pages, assistant, callName, onDone, onGoAu
             <p data-quick-guide-text className={`mt-1 ${plate ? 'text-[13px]' : 'text-[12px]'} font-bold leading-relaxed text-slate-100`} style={plate ? { ...JA_WRAP_STYLE, overflowWrap: 'break-word', lineBreak: 'strict', textWrap: 'pretty' } : typeof JA_WRAP_STYLE !== 'undefined' ? JA_WRAP_STYLE : undefined}>{plate ? jaWrap(text) : text}</p>
           </div>
         </div>
-        {plate ? <PlateRow className="mt-2" cols={side || (last && !finish) ? 'minmax(0,1fr)' : last ? 'minmax(0,1fr) minmax(0,1.6fr)' : ''} style={side ? { gridAutoFlow: 'row' } : null}>
+        {plate ? <PlateRow className="mt-2" cols={side || (last && !finish) ? 'minmax(0,1fr)' : ''} style={side ? { gridAutoFlow: 'row' } : null}>
           {(!last || finish) && <PlateButton thin wide data-quick-guide-later style={side ? { order: 2 } : undefined} onClick={() => onDone(false)}>{last ? 'あとで' : 'スキップ'}</PlateButton>}
           <PlateButton wide data-quick-guide-next onClick={() => (!last ? setStep(step + 1) : finish ? finish.onClick() : onDone(true))}>{!last ? '次へ ▶' : finish ? finish.label : '分かった！'}</PlateButton>
         </PlateRow> : <div className="mt-2 flex flex-wrap items-center justify-end gap-2 landscape:max-[500px]:mt-1">
