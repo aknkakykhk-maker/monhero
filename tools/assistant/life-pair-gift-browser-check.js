@@ -11,6 +11,7 @@
 //   ⑨ 保存できない時は、品物も友情も前のまま・演出なし・「保存できませんでした」が出る。空いたら、そのまま贈れる
 //   ⑩ もう1つの窓が先に持ち物を書いていたら、この窓からは贈れず、端末の中身は変わらない
 //   ⑦ 字が切れない・はみ出さない・「贈る」が送らずに押せる / ページのエラーが出ない
+const { eachPage } = require('../browser/each-page'); // 同時に開く画面は3つまで・混んでいれば減らす(ほかの検査を遅くしない)
 const http = require('http'), path = require('path'), fs = require('fs');
 const root = path.resolve(__dirname, '..', '..'), PORT = 9263;
 const { quietBootSeed, updateNoticeSeed, oneTimeNoticeSeed } = require('../boot/quiet-boot-seed');
@@ -215,7 +216,8 @@ const cut = (page, sel) => page.evaluate((s) => {
     check(`⑧ ${tag}: 押すと「予約済み」になり、予約は1組`, (await meet.innerText()).trim() === '予約済み' && (await state(page)).intro.length === 1);
     await page.close();
   };
-  try { await Promise.all([play(), look(390, 844), look(320, 568), look(844, 390), friends(390, 844), friends(390, 844, true), friends(320, 568), friends(844, 390)]); await full(); }
+  const jobs = [play, () => look(390, 844), () => look(320, 568), () => look(844, 390), () => friends(390, 844), () => friends(390, 844, true), () => friends(320, 568), () => friends(844, 390)];
+  try { await eachPage(jobs, job => job()); await full(); }
   catch (e) { check('途中で止まった', false, e.message.split('\n').slice(0, 4).join(' ')); }
   check('⑦ ページのエラーが出ない', errors.length === 0, errors.slice(0, 3).join(' / '));
   await browser.close(); server.close();

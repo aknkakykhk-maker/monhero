@@ -260,7 +260,9 @@ const lastResort=(chart,audio,difficulty,{keepTapShare=false}={})=>{
     actions:actions.sort((a,b)=>a.at-b.at).map(x=>({...x,at:Math.round(x.at)})),tapShare:+tapShare(chart.notes).toFixed(4)};};
 const uncrossMoved=chart=>{let removed=0;const HM=require('./rhythm-hand-model.js'),notes=chart.notes||[],holds=notes.filter(n=>n.type==='HOLD'),middle=((Number(chart.laneCount)===6?6:5)-1)/2;
   for(const note of notes){if(note.cross!==true)continue;
-    const covering=holds.filter(h=>h.grid<note.grid&&note.grid<=h.grid+(Number(h.durationGrids)||0));if(covering.length!==1)continue;
+    const covering=holds.filter(h=>h.grid<note.grid&&note.grid<=h.grid+(Number(h.durationGrids)||0));// 押さえている帯がもう無い(あとの段で帯が抜けた・スライドに替わった)なら、印だけが残っている(2026-12-26 さよならの前に)
+    if(!covering.length){delete note.cross;removed++;continue;}
+    if(covering.length!==1)continue;
     const holdLane=HM.noteTouchLane(covering[0]),noteLane=HM.noteTouchLane(note);
     if(!(holdLane<=middle?noteLane<holdLane:noteLane>holdLane)){delete note.cross;removed++;}}
   return removed;};

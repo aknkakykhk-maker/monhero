@@ -1,0 +1,6709 @@
+{
+"walkure": {
+"kind": "全体",
+"registered": 216.027,
+"measured": 161.96,
+"tempoRange": [
+156.03,
+161.96,
+164.32
+],
+"charts": {
+"EASY": {
+"notes": 1698,
+"mid": 18.7,
+"over25": 36,
+"over40": 15
+},
+"NORMAL": {
+"notes": 1912,
+"mid": 18.1,
+"over25": 34,
+"over40": 15
+},
+"HARD": {
+"notes": 2619,
+"mid": 18.7,
+"over25": 34,
+"over40": 12
+},
+"EXPERT": {
+"notes": 2850,
+"mid": 19.2,
+"over25": 35,
+"over40": 14
+},
+"MASTER": {
+"notes": 3460,
+"mid": 19.2,
+"over25": 35,
+"over40": 13
+},
+"HELL": {
+"notes": 2855,
+"mid": 19.3,
+"over25": 35,
+"over40": 14
+}
+},
+"badSec": [
+50,
+60,
+70,
+80,
+90,
+100,
+110,
+120,
+130,
+140,
+150,
+160,
+170,
+180,
+190,
+200,
+210,
+230,
+240,
+250,
+260,
+270,
+300,
+310,
+320,
+330,
+340,
+350,
+370,
+380,
+390,
+410,
+420,
+430,
+440,
+450,
+460,
+480,
+490,
+500,
+510,
+520,
+530,
+540,
+550,
+560,
+570,
+580,
+590,
+600,
+610,
+620,
+630,
+640,
+650,
+660,
+670,
+680
+],
+"overlapNow": 1.21,
+"overlapFit": 1.27
+},
+"saudade": {
+"kind": "問題なし",
+"registered": 120.091,
+"measured": 120.08,
+"tempoRange": [
+120.06,
+120.09,
+120.12
+],
+"charts": {
+"EASY": {
+"notes": 329,
+"mid": 1.8,
+"over25": 1,
+"over40": 0
+},
+"NORMAL": {
+"notes": 376,
+"mid": 1.9,
+"over25": 1,
+"over40": 1
+},
+"HARD": {
+"notes": 515,
+"mid": 2.0,
+"over25": 1,
+"over40": 0
+},
+"EXPERT": {
+"notes": 618,
+"mid": 2.1,
+"over25": 1,
+"over40": 0
+},
+"MASTER": {
+"notes": 866,
+"mid": 2.0,
+"over25": 1,
+"over40": 0
+},
+"HELL": {
+"notes": 853,
+"mid": 2.0,
+"over25": 1,
+"over40": 0
+}
+},
+"badSec": [],
+"overlapNow": 2.88,
+"overlapFit": 2.89
+},
+"altar_world_tree": {
+"kind": "問題なし",
+"registered": 163.97,
+"measured": 163.95,
+"tempoRange": [
+161.56,
+163.95,
+166.22
+],
+"charts": {
+"EASY": {
+"notes": 592,
+"mid": 2.5,
+"over25": 3,
+"over40": 1
+},
+"NORMAL": {
+"notes": 689,
+"mid": 2.4,
+"over25": 3,
+"over40": 1
+},
+"HARD": {
+"notes": 930,
+"mid": 2.4,
+"over25": 4,
+"over40": 1
+},
+"EXPERT": {
+"notes": 1135,
+"mid": 2.4,
+"over25": 4,
+"over40": 1
+},
+"MASTER": {
+"notes": 1303,
+"mid": 2.3,
+"over25": 4,
+"over40": 1
+},
+"HELL": {
+"notes": 1551,
+"mid": 2.5,
+"over25": 5,
+"over40": 2
+}
+},
+"badSec": [
+0,
+10,
+30,
+370
+],
+"overlapNow": 2.62,
+"overlapFit": 2.66
+},
+"beyond_the_falling_sky_full": {
+"kind": "問題なし",
+"registered": 193.63,
+"measured": 194.54,
+"tempoRange": [
+95.65,
+97.27,
+97.8
+],
+"charts": {
+"EASY": {
+"notes": 647,
+"mid": 3.8,
+"over25": 9,
+"over40": 7
+},
+"NORMAL": {
+"notes": 745,
+"mid": 3.8,
+"over25": 8,
+"over40": 7
+},
+"HARD": {
+"notes": 1018,
+"mid": 5.0,
+"over25": 6,
+"over40": 4
+},
+"EXPERT": {
+"notes": 1236,
+"mid": 4.7,
+"over25": 7,
+"over40": 5
+},
+"MASTER": {
+"notes": 1406,
+"mid": 4.8,
+"over25": 7,
+"over40": 5
+},
+"HELL": {
+"notes": 1377,
+"mid": 4.8,
+"over25": 7,
+"over40": 5
+}
+},
+"badSec": [
+20,
+30,
+260,
+270,
+290,
+310,
+330
+],
+"overlapNow": 2.04,
+"overlapFit": 2.41
+},
+"the_city_beneath_the_comets_full": {
+"kind": "問題なし",
+"registered": 167.406,
+"measured": 167.4,
+"tempoRange": [
+164.33,
+167.4,
+170.69
+],
+"charts": {
+"EASY": {
+"notes": 691,
+"mid": 3.4,
+"over25": 2,
+"over40": 1
+},
+"NORMAL": {
+"notes": 794,
+"mid": 3.5,
+"over25": 2,
+"over40": 1
+},
+"HARD": {
+"notes": 1076,
+"mid": 3.6,
+"over25": 8,
+"over40": 7
+},
+"EXPERT": {
+"notes": 1291,
+"mid": 3.7,
+"over25": 8,
+"over40": 8
+},
+"MASTER": {
+"notes": 1418,
+"mid": 4.2,
+"over25": 19,
+"over40": 18
+},
+"HELL": {
+"notes": 1146,
+"mid": 3.8,
+"over25": 10,
+"over40": 9
+}
+},
+"badSec": [],
+"overlapNow": 2.23,
+"overlapFit": 2.36
+},
+"dullahan_clockwork": {
+"kind": "問題なし",
+"registered": 152.002,
+"measured": 152.0,
+"tempoRange": [
+151.9,
+152.0,
+152.12
+],
+"charts": {
+"EASY": {
+"notes": 160,
+"mid": 1.6,
+"over25": 0,
+"over40": 0
+},
+"NORMAL": {
+"notes": 184,
+"mid": 1.6,
+"over25": 0,
+"over40": 0
+},
+"HARD": {
+"notes": 253,
+"mid": 1.7,
+"over25": 0,
+"over40": 0
+},
+"EXPERT": {
+"notes": 309,
+"mid": 1.7,
+"over25": 0,
+"over40": 0
+},
+"MASTER": {
+"notes": 352,
+"mid": 1.7,
+"over25": 0,
+"over40": 0
+},
+"HELL": {
+"notes": 421,
+"mid": 1.8,
+"over25": 0,
+"over40": 0
+}
+},
+"badSec": [],
+"overlapNow": 3.42,
+"overlapFit": 3.38
+},
+"megalovania_sans": {
+"kind": "問題なし",
+"registered": 240.0,
+"measured": 239.96,
+"tempoRange": [
+118.81,
+119.99,
+120.03
+],
+"charts": {
+"EASY": {
+"notes": 425,
+"mid": 1.2,
+"over25": 0,
+"over40": 0
+},
+"NORMAL": {
+"notes": 487,
+"mid": 1.2,
+"over25": 0,
+"over40": 0
+},
+"HARD": {
+"notes": 610,
+"mid": 1.3,
+"over25": 2,
+"over40": 2
+},
+"EXPERT": {
+"notes": 732,
+"mid": 1.4,
+"over25": 3,
+"over40": 3
+},
+"MASTER": {
+"notes": 846,
+"mid": 1.5,
+"over25": 7,
+"over40": 7
+},
+"HELL": {
+"notes": 971,
+"mid": 1.6,
+"over25": 10,
+"over40": 10
+}
+},
+"badSec": [],
+"overlapNow": 3.17,
+"overlapFit": 3.17
+},
+"beyond_the_same_sky": {
+"kind": "一部",
+"registered": 178.0,
+"measured": 177.94,
+"tempoRange": [
+87.4,
+88.97,
+89.97
+],
+"charts": {
+"EASY": {
+"notes": 409,
+"mid": 4.9,
+"over25": 17,
+"over40": 10
+},
+"NORMAL": {
+"notes": 479,
+"mid": 5.1,
+"over25": 20,
+"over40": 10
+},
+"HARD": {
+"notes": 642,
+"mid": 5.5,
+"over25": 19,
+"over40": 7
+},
+"EXPERT": {
+"notes": 906,
+"mid": 5.8,
+"over25": 20,
+"over40": 9
+},
+"MASTER": {
+"notes": 1155,
+"mid": 12.4,
+"over25": 37,
+"over40": 30
+},
+"HELL": {
+"notes": 1251,
+"mid": 13.5,
+"over25": 38,
+"over40": 29
+}
+},
+"badSec": [
+0,
+10,
+20,
+50,
+60,
+70,
+80,
+100,
+140,
+150,
+160,
+180,
+190,
+230,
+240,
+250
+],
+"overlapNow": 1.69,
+"overlapFit": 2.49
+},
+"stay_with_me": {
+"kind": "全体",
+"registered": 169.99,
+"measured": 128.0,
+"tempoRange": [
+127.36,
+127.96,
+128.18
+],
+"charts": {
+"EASY": {
+"notes": 324,
+"mid": 19.1,
+"over25": 39,
+"over40": 16
+},
+"NORMAL": {
+"notes": 371,
+"mid": 18.8,
+"over25": 39,
+"over40": 17
+},
+"HARD": {
+"notes": 503,
+"mid": 23.8,
+"over25": 48,
+"over40": 18
+},
+"EXPERT": {
+"notes": 613,
+"mid": 23.7,
+"over25": 46,
+"over40": 19
+},
+"MASTER": {
+"notes": 676,
+"mid": 24.1,
+"over25": 47,
+"over40": 19
+},
+"HELL": {
+"notes": 829,
+"mid": 26.2,
+"over25": 52,
+"over40": 22
+}
+},
+"badSec": [
+0,
+10,
+20,
+30,
+40,
+50,
+60,
+70,
+80,
+90,
+100,
+110,
+120,
+130,
+140,
+160,
+170,
+180,
+190,
+200,
+210,
+220,
+230,
+240,
+250,
+260,
+270
+],
+"overlapNow": 1.53,
+"overlapFit": 1.91
+},
+"rebellion": {
+"kind": "一部",
+"registered": 193.5,
+"measured": 193.76,
+"tempoRange": [
+94.76,
+96.88,
+97.44
+],
+"charts": {
+"EASY": {
+"notes": 427,
+"mid": 13.9,
+"over25": 29,
+"over40": 10
+},
+"NORMAL": {
+"notes": 493,
+"mid": 14.3,
+"over25": 27,
+"over40": 10
+},
+"HARD": {
+"notes": 672,
+"mid": 14.7,
+"over25": 31,
+"over40": 15
+},
+"EXPERT": {
+"notes": 812,
+"mid": 15.2,
+"over25": 31,
+"over40": 14
+},
+"MASTER": {
+"notes": 1297,
+"mid": 19.1,
+"over25": 39,
+"over40": 22
+},
+"HELL": {
+"notes": 1168,
+"mid": 18.8,
+"over25": 39,
+"over40": 22
+}
+},
+"badSec": [
+0,
+10,
+20,
+30,
+40,
+50,
+60,
+70,
+80,
+130,
+160,
+170,
+180,
+190,
+220,
+240,
+250
+],
+"overlapNow": 1.41,
+"overlapFit": 1.61
+},
+"kiki_issen": {
+"kind": "一部",
+"registered": 155.011,
+"measured": 154.34,
+"tempoRange": [
+153.1,
+154.34,
+155.5
+],
+"charts": {
+"EASY": {
+"notes": 397,
+"mid": 18.4,
+"over25": 38,
+"over40": 21
+},
+"NORMAL": {
+"notes": 451,
+"mid": 18.0,
+"over25": 37,
+"over40": 19
+},
+"HARD": {
+"notes": 623,
+"mid": 16.3,
+"over25": 34,
+"over40": 15
+},
+"EXPERT": {
+"notes": 757,
+"mid": 16.2,
+"over25": 34,
+"over40": 15
+},
+"MASTER": {
+"notes": 873,
+"mid": 17.1,
+"over25": 34,
+"over40": 16
+},
+"HELL": {
+"notes": 979,
+"mid": 17.0,
+"over25": 34,
+"over40": 17
+}
+},
+"badSec": [
+0,
+10,
+20,
+30,
+40,
+50,
+60,
+70,
+80,
+90,
+100,
+110,
+130,
+140,
+230,
+250
+],
+"overlapNow": 1.58,
+"overlapFit": 2.1
+},
+"battle_5": {
+"kind": "問題なし",
+"registered": 170.001,
+"measured": 170.0,
+"tempoRange": [
+84.09,
+85.05,
+87.48
+],
+"charts": {
+"EASY": {
+"notes": 416,
+"mid": 1.7,
+"over25": 10,
+"over40": 4
+},
+"NORMAL": {
+"notes": 479,
+"mid": 1.7,
+"over25": 10,
+"over40": 4
+},
+"HARD": {
+"notes": 646,
+"mid": 1.7,
+"over25": 10,
+"over40": 5
+},
+"EXPERT": {
+"notes": 791,
+"mid": 1.5,
+"over25": 8,
+"over40": 4
+},
+"MASTER": {
+"notes": 912,
+"mid": 1.6,
+"over25": 10,
+"over40": 5
+},
+"HELL": {
+"notes": 1032,
+"mid": 1.7,
+"over25": 14,
+"over40": 10
+}
+},
+"badSec": [],
+"overlapNow": 2.36,
+"overlapFit": 2.15
+},
+"battle_5_short": {
+"kind": "問題なし",
+"registered": 169.999,
+"measured": 170.0,
+"tempoRange": [
+84.24,
+85.32,
+87.5
+],
+"charts": {
+"EASY": {
+"notes": 246,
+"mid": 2.3,
+"over25": 12,
+"over40": 6
+},
+"NORMAL": {
+"notes": 288,
+"mid": 2.1,
+"over25": 11,
+"over40": 5
+},
+"HARD": {
+"notes": 382,
+"mid": 2.1,
+"over25": 13,
+"over40": 7
+},
+"EXPERT": {
+"notes": 474,
+"mid": 1.8,
+"over25": 10,
+"over40": 6
+},
+"MASTER": {
+"notes": 545,
+"mid": 1.7,
+"over25": 12,
+"over40": 7
+},
+"HELL": {
+"notes": 615,
+"mid": 2.0,
+"over25": 19,
+"over40": 13
+}
+},
+"badSec": [],
+"overlapNow": 2.26,
+"overlapFit": 2.07
+},
+"megalovania_smash": {
+"kind": "問題なし",
+"registered": 160.0,
+"measured": 120.0,
+"tempoRange": [
+118.91,
+119.99,
+121.01
+],
+"charts": {
+"EASY": {
+"notes": 224,
+"mid": 2.8,
+"over25": 1,
+"over40": 0
+},
+"NORMAL": {
+"notes": 261,
+"mid": 2.5,
+"over25": 1,
+"over40": 0
+},
+"HARD": {
+"notes": 361,
+"mid": 3.1,
+"over25": 1,
+"over40": 0
+},
+"EXPERT": {
+"notes": 427,
+"mid": 3.1,
+"over25": 1,
+"over40": 0
+},
+"MASTER": {
+"notes": 497,
+"mid": 2.9,
+"over25": 1,
+"over40": 0
+},
+"HELL": {
+"notes": 587,
+"mid": 3.0,
+"over25": 1,
+"over40": 0
+}
+},
+"badSec": [
+0,
+140
+],
+"overlapNow": 2.0,
+"overlapFit": 2.35
+},
+"dr_wily_stage_1_okkussenman": {
+"kind": "測り方",
+"registered": 179.893,
+"measured": 179.9,
+"tempoRange": [
+89.02,
+89.95,
+90.84
+],
+"charts": {
+"EASY": {
+"notes": 370,
+"mid": 6.1,
+"over25": 21,
+"over40": 8
+},
+"NORMAL": {
+"notes": 453,
+"mid": 6.3,
+"over25": 22,
+"over40": 12
+},
+"HARD": {
+"notes": 621,
+"mid": 8.6,
+"over25": 32,
+"over40": 23
+},
+"EXPERT": {
+"notes": 769,
+"mid": 12.3,
+"over25": 40,
+"over40": 29
+},
+"MASTER": {
+"notes": 935,
+"mid": 12.6,
+"over25": 38,
+"over40": 29
+},
+"HELL": {
+"notes": 864,
+"mid": 13.1,
+"over25": 38,
+"over40": 29
+}
+},
+"badSec": [
+0
+],
+"overlapNow": 1.44,
+"overlapFit": 1.45
+},
+"dr_wily_stage_1": {
+"kind": "問題なし",
+"registered": 179.989,
+"measured": 180.0,
+"tempoRange": [
+89.96,
+89.99,
+90.03
+],
+"charts": {
+"EASY": {
+"notes": 423,
+"mid": 1.4,
+"over25": 3,
+"over40": 0
+},
+"NORMAL": {
+"notes": 486,
+"mid": 1.5,
+"over25": 2,
+"over40": 0
+},
+"HARD": {
+"notes": 620,
+"mid": 1.8,
+"over25": 11,
+"over40": 10
+},
+"EXPERT": {
+"notes": 755,
+"mid": 1.7,
+"over25": 10,
+"over40": 8
+},
+"MASTER": {
+"notes": 863,
+"mid": 2.0,
+"over25": 15,
+"over40": 14
+},
+"HELL": {
+"notes": 915,
+"mid": 2.5,
+"over25": 21,
+"over40": 20
+}
+},
+"badSec": [],
+"overlapNow": 3.41,
+"overlapFit": 3.76
+},
+"reason": {
+"kind": "問題なし",
+"registered": 184.0,
+"measured": 184.0,
+"tempoRange": [
+91.2,
+92.22,
+94.02
+],
+"charts": {
+"EASY": {
+"notes": 817,
+"mid": 1.0,
+"over25": 1,
+"over40": 0
+},
+"NORMAL": {
+"notes": 961,
+"mid": 1.0,
+"over25": 1,
+"over40": 0
+},
+"HARD": {
+"notes": 1252,
+"mid": 1.0,
+"over25": 2,
+"over40": 1
+},
+"EXPERT": {
+"notes": 1795,
+"mid": 1.0,
+"over25": 1,
+"over40": 1
+},
+"MASTER": {
+"notes": 1939,
+"mid": 1.1,
+"over25": 1,
+"over40": 1
+},
+"HELL": {
+"notes": 1733,
+"mid": 1.0,
+"over25": 1,
+"over40": 1
+}
+},
+"badSec": [],
+"overlapNow": 2.03,
+"overlapFit": 2.11
+},
+"midnight_studio": {
+"kind": "問題なし",
+"registered": 147.969,
+"measured": 147.96,
+"tempoRange": [
+147.36,
+147.96,
+148.06
+],
+"charts": {
+"EASY": {
+"notes": 300,
+"mid": 3.1,
+"over25": 1,
+"over40": 0
+},
+"NORMAL": {
+"notes": 340,
+"mid": 3.2,
+"over25": 1,
+"over40": 0
+},
+"HARD": {
+"notes": 463,
+"mid": 3.2,
+"over25": 2,
+"over40": 0
+},
+"EXPERT": {
+"notes": 557,
+"mid": 3.5,
+"over25": 2,
+"over40": 1
+},
+"MASTER": {
+"notes": 636,
+"mid": 3.4,
+"over25": 3,
+"over40": 1
+},
+"HELL": {
+"notes": 760,
+"mid": 3.6,
+"over25": 4,
+"over40": 1
+}
+},
+"badSec": [],
+"overlapNow": 4.05,
+"overlapFit": 4.35
+},
+"nnrt": {
+"kind": "問題なし",
+"registered": 202.018,
+"measured": 201.98,
+"tempoRange": [
+100.98,
+101.0,
+101.08
+],
+"charts": {
+"EASY": {
+"notes": 337,
+"mid": 3.1,
+"over25": 1,
+"over40": 0
+},
+"NORMAL": {
+"notes": 397,
+"mid": 3.1,
+"over25": 1,
+"over40": 0
+},
+"HARD": {
+"notes": 488,
+"mid": 3.2,
+"over25": 4,
+"over40": 3
+},
+"EXPERT": {
+"notes": 586,
+"mid": 3.4,
+"over25": 6,
+"over40": 5
+},
+"MASTER": {
+"notes": 683,
+"mid": 3.5,
+"over25": 11,
+"over40": 11
+},
+"HELL": {
+"notes": 664,
+"mid": 3.7,
+"over25": 14,
+"over40": 13
+}
+},
+"badSec": [],
+"overlapNow": 3.06,
+"overlapFit": 3.86
+},
+"dullahan": {
+"kind": "問題なし",
+"registered": 149.999,
+"measured": 150.0,
+"tempoRange": [
+149.95,
+150.0,
+150.06
+],
+"charts": {
+"EASY": {
+"notes": 210,
+"mid": 1.5,
+"over25": 0,
+"over40": 0
+},
+"NORMAL": {
+"notes": 245,
+"mid": 1.6,
+"over25": 0,
+"over40": 0
+},
+"HARD": {
+"notes": 334,
+"mid": 1.6,
+"over25": 0,
+"over40": 0
+},
+"EXPERT": {
+"notes": 407,
+"mid": 1.6,
+"over25": 0,
+"over40": 0
+},
+"MASTER": {
+"notes": 480,
+"mid": 1.8,
+"over25": 0,
+"over40": 0
+},
+"HELL": {
+"notes": 543,
+"mid": 1.8,
+"over25": 0,
+"over40": 0
+}
+},
+"badSec": [],
+"overlapNow": 4.38,
+"overlapFit": 4.41
+},
+"glass_crown": {
+"kind": "問題なし",
+"registered": 138.0,
+"measured": 138.0,
+"tempoRange": [
+137.92,
+138.0,
+138.04
+],
+"charts": {
+"EASY": {
+"notes": 339,
+"mid": 2.0,
+"over25": 0,
+"over40": 0
+},
+"NORMAL": {
+"notes": 408,
+"mid": 2.1,
+"over25": 1,
+"over40": 0
+},
+"HARD": {
+"notes": 564,
+"mid": 2.2,
+"over25": 1,
+"over40": 0
+},
+"EXPERT": {
+"notes": 896,
+"mid": 2.3,
+"over25": 1,
+"over40": 0
+},
+"MASTER": {
+"notes": 1105,
+"mid": 2.4,
+"over25": 1,
+"over40": 0
+},
+"HELL": {
+"notes": 1136,
+"mid": 2.5,
+"over25": 2,
+"over40": 1
+}
+},
+"badSec": [],
+"overlapNow": 3.59,
+"overlapFit": 3.67
+},
+"thunderbolt": {
+"kind": "問題なし",
+"registered": 188.004,
+"measured": 187.98,
+"tempoRange": [
+93.99,
+94.0,
+94.01
+],
+"charts": {
+"EASY": {
+"notes": 281,
+"mid": 1.6,
+"over25": 0,
+"over40": 0
+},
+"NORMAL": {
+"notes": 322,
+"mid": 1.6,
+"over25": 0,
+"over40": 0
+},
+"HARD": {
+"notes": 444,
+"mid": 1.8,
+"over25": 0,
+"over40": 0
+},
+"EXPERT": {
+"notes": 522,
+"mid": 1.8,
+"over25": 0,
+"over40": 0
+},
+"MASTER": {
+"notes": 641,
+"mid": 1.8,
+"over25": 0,
+"over40": 0
+},
+"HELL": {
+"notes": 656,
+"mid": 1.8,
+"over25": 0,
+"over40": 0
+}
+},
+"badSec": [],
+"overlapNow": 3.62,
+"overlapFit": 3.62
+},
+"kiss_mystery": {
+"kind": "問題なし",
+"registered": 112.01,
+"measured": 112.0,
+"tempoRange": [
+111.87,
+112.01,
+112.04
+],
+"charts": {
+"EASY": {
+"notes": 328,
+"mid": 1.7,
+"over25": 2,
+"over40": 1
+},
+"NORMAL": {
+"notes": 407,
+"mid": 1.8,
+"over25": 1,
+"over40": 0
+},
+"HARD": {
+"notes": 549,
+"mid": 2.1,
+"over25": 4,
+"over40": 1
+},
+"EXPERT": {
+"notes": 871,
+"mid": 2.7,
+"over25": 5,
+"over40": 1
+},
+"MASTER": {
+"notes": 1044,
+"mid": 2.8,
+"over25": 5,
+"over40": 1
+},
+"HELL": {
+"notes": 1333,
+"mid": 3.6,
+"over25": 6,
+"over40": 1
+}
+},
+"badSec": [
+0,
+300
+],
+"overlapNow": 3.63,
+"overlapFit": 3.12
+},
+"departure": {
+"kind": "全体",
+"registered": 156.25,
+"measured": 176.0,
+"tempoRange": [
+87.95,
+88.02,
+89.17
+],
+"charts": {
+"EASY": {
+"notes": 333,
+"mid": 22.6,
+"over25": 45,
+"over40": 17
+},
+"NORMAL": {
+"notes": 380,
+"mid": 21.2,
+"over25": 41,
+"over40": 18
+},
+"HARD": {
+"notes": 502,
+"mid": 22.1,
+"over25": 43,
+"over40": 16
+},
+"EXPERT": {
+"notes": 621,
+"mid": 21.8,
+"over25": 42,
+"over40": 17
+},
+"MASTER": {
+"notes": 708,
+"mid": 22.0,
+"over25": 44,
+"over40": 16
+},
+"HELL": {
+"notes": 840,
+"mid": 22.0,
+"over25": 43,
+"over40": 17
+}
+},
+"badSec": [
+20,
+30,
+40,
+50,
+60,
+70,
+80,
+90,
+100,
+110,
+120,
+130,
+140,
+150,
+160,
+170,
+180,
+190,
+200,
+210,
+240,
+250,
+270,
+280
+],
+"overlapNow": 1.2,
+"overlapFit": 1.64
+},
+"eiyuu_no_akashi_milktea": {
+"kind": "一部",
+"registered": 192.11,
+"measured": 192.0,
+"tempoRange": [
+190.05,
+192.16,
+195.69
+],
+"charts": {
+"EASY": {
+"notes": 290,
+"mid": 13.2,
+"over25": 17,
+"over40": 1
+},
+"NORMAL": {
+"notes": 328,
+"mid": 13.4,
+"over25": 15,
+"over40": 1
+},
+"HARD": {
+"notes": 451,
+"mid": 14.6,
+"over25": 21,
+"over40": 7
+},
+"EXPERT": {
+"notes": 548,
+"mid": 15.3,
+"over25": 25,
+"over40": 12
+},
+"MASTER": {
+"notes": 612,
+"mid": 15.7,
+"over25": 27,
+"over40": 15
+},
+"HELL": {
+"notes": 645,
+"mid": 16.3,
+"over25": 29,
+"over40": 16
+}
+},
+"badSec": [
+10,
+20,
+30,
+60,
+80,
+90,
+120
+],
+"overlapNow": 1.57,
+"overlapFit": 1.75
+},
+"winter_fall": {
+"kind": "測り方",
+"registered": 166.09,
+"measured": 166.08,
+"tempoRange": [
+165.73,
+166.1,
+166.97
+],
+"charts": {
+"EASY": {
+"notes": 448,
+"mid": 6.8,
+"over25": 5,
+"over40": 1
+},
+"NORMAL": {
+"notes": 530,
+"mid": 6.9,
+"over25": 6,
+"over40": 2
+},
+"HARD": {
+"notes": 736,
+"mid": 7.9,
+"over25": 9,
+"over40": 3
+},
+"EXPERT": {
+"notes": 1155,
+"mid": 8.7,
+"over25": 12,
+"over40": 5
+},
+"MASTER": {
+"notes": 1257,
+"mid": 8.5,
+"over25": 12,
+"over40": 4
+},
+"HELL": {
+"notes": 1186,
+"mid": 8.6,
+"over25": 12,
+"over40": 4
+}
+},
+"badSec": [
+0,
+190,
+220,
+260,
+270
+],
+"overlapNow": 1.64,
+"overlapFit": 1.65
+},
+"gourmet_race_64": {
+"kind": "問題なし",
+"registered": 186.768,
+"measured": 186.74,
+"tempoRange": [
+93.37,
+93.38,
+93.39
+],
+"charts": {
+"EASY": {
+"notes": 385,
+"mid": 2.2,
+"over25": 0,
+"over40": 0
+},
+"NORMAL": {
+"notes": 449,
+"mid": 2.3,
+"over25": 0,
+"over40": 0
+},
+"HARD": {
+"notes": 559,
+"mid": 2.6,
+"over25": 0,
+"over40": 0
+},
+"EXPERT": {
+"notes": 658,
+"mid": 2.9,
+"over25": 0,
+"over40": 0
+},
+"MASTER": {
+"notes": 761,
+"mid": 3.0,
+"over25": 1,
+"over40": 1
+},
+"HELL": {
+"notes": 875,
+"mid": 3.0,
+"over25": 1,
+"over40": 1
+}
+},
+"badSec": [],
+"overlapNow": 4.11,
+"overlapFit": 4.32
+},
+"the_kiosk_beat": {
+"kind": "問題なし",
+"registered": 196.98,
+"measured": 196.64,
+"tempoRange": [
+97.13,
+98.32,
+98.56
+],
+"charts": {
+"EASY": {
+"notes": 352,
+"mid": 3.8,
+"over25": 1,
+"over40": 1
+},
+"NORMAL": {
+"notes": 415,
+"mid": 3.7,
+"over25": 1,
+"over40": 1
+},
+"HARD": {
+"notes": 568,
+"mid": 4.0,
+"over25": 1,
+"over40": 1
+},
+"EXPERT": {
+"notes": 660,
+"mid": 4.3,
+"over25": 2,
+"over40": 0
+},
+"MASTER": {
+"notes": 768,
+"mid": 4.3,
+"over25": 2,
+"over40": 1
+},
+"HELL": {
+"notes": 752,
+"mid": 4.1,
+"over25": 1,
+"over40": 1
+}
+},
+"badSec": [
+10,
+30,
+40,
+50
+],
+"overlapNow": 3.07,
+"overlapFit": 4.17
+},
+"tsuki_ga_michiru_mae_ni": {
+"kind": "測り方",
+"registered": 188.0,
+"measured": 188.0,
+"tempoRange": [
+93.86,
+94.0,
+94.2
+],
+"charts": {
+"EASY": {
+"notes": 549,
+"mid": 9.8,
+"over25": 9,
+"over40": 4
+},
+"NORMAL": {
+"notes": 648,
+"mid": 9.9,
+"over25": 9,
+"over40": 3
+},
+"HARD": {
+"notes": 861,
+"mid": 9.4,
+"over25": 7,
+"over40": 3
+},
+"EXPERT": {
+"notes": 1037,
+"mid": 9.3,
+"over25": 7,
+"over40": 2
+},
+"MASTER": {
+"notes": 1206,
+"mid": 9.7,
+"over25": 9,
+"over40": 5
+},
+"HELL": {
+"notes": 1419,
+"mid": 9.8,
+"over25": 13,
+"over40": 10
+}
+},
+"badSec": [
+0,
+10,
+20,
+210,
+240
+],
+"overlapNow": 1.49,
+"overlapFit": 1.62
+},
+"hopes_and_dreams": {
+"kind": "問題なし",
+"registered": 170.68,
+"measured": 170.7,
+"tempoRange": [
+85.33,
+85.34,
+85.52
+],
+"charts": {
+"EASY": {
+"notes": 323,
+"mid": 1.7,
+"over25": 1,
+"over40": 0
+},
+"NORMAL": {
+"notes": 374,
+"mid": 1.7,
+"over25": 1,
+"over40": 0
+},
+"HARD": {
+"notes": 515,
+"mid": 1.6,
+"over25": 2,
+"over40": 2
+},
+"EXPERT": {
+"notes": 608,
+"mid": 1.6,
+"over25": 2,
+"over40": 2
+},
+"MASTER": {
+"notes": 700,
+"mid": 1.6,
+"over25": 2,
+"over40": 2
+},
+"HELL": {
+"notes": 840,
+"mid": 1.6,
+"over25": 2,
+"over40": 2
+}
+},
+"badSec": [
+0,
+10
+],
+"overlapNow": 3.23,
+"overlapFit": 3.06
+},
+"walkure_short": {
+"kind": "全体",
+"registered": 216.027,
+"measured": 162.0,
+"tempoRange": [
+161.65,
+162.11,
+165.03
+],
+"charts": {
+"EASY": {
+"notes": 446,
+"mid": 19.6,
+"over25": 38,
+"over40": 18
+},
+"NORMAL": {
+"notes": 500,
+"mid": 19.5,
+"over25": 38,
+"over40": 19
+},
+"HARD": {
+"notes": 654,
+"mid": 18.6,
+"over25": 35,
+"over40": 16
+},
+"EXPERT": {
+"notes": 720,
+"mid": 19.4,
+"over25": 35,
+"over40": 16
+},
+"MASTER": {
+"notes": 878,
+"mid": 18.8,
+"over25": 36,
+"over40": 14
+},
+"HELL": {
+"notes": 713,
+"mid": 18.9,
+"over25": 36,
+"over40": 14
+}
+},
+"badSec": [
+0,
+30,
+40,
+50,
+60,
+70,
+80,
+90,
+100,
+110,
+120,
+130,
+140,
+150,
+160,
+170
+],
+"overlapNow": 1.3,
+"overlapFit": 1.37
+},
+"light_player": {
+"kind": "問題なし",
+"registered": 187.995,
+"measured": 188.0,
+"tempoRange": [
+93.92,
+94.0,
+95.38
+],
+"charts": {
+"EASY": {
+"notes": 476,
+"mid": 6.7,
+"over25": 7,
+"over40": 2
+},
+"NORMAL": {
+"notes": 557,
+"mid": 6.6,
+"over25": 7,
+"over40": 3
+},
+"HARD": {
+"notes": 762,
+"mid": 6.4,
+"over25": 7,
+"over40": 3
+},
+"EXPERT": {
+"notes": 904,
+"mid": 6.4,
+"over25": 8,
+"over40": 4
+},
+"MASTER": {
+"notes": 1072,
+"mid": 6.9,
+"over25": 11,
+"over40": 7
+},
+"HELL": {
+"notes": 1249,
+"mid": 7.7,
+"over25": 14,
+"over40": 10
+}
+},
+"badSec": [
+80,
+100,
+160
+],
+"overlapNow": 1.86,
+"overlapFit": 2.04
+},
+"beyond_the_same_sky_short": {
+"kind": "一部",
+"registered": 178.0,
+"measured": 178.06,
+"tempoRange": [
+88.99,
+89.05,
+89.47
+],
+"charts": {
+"EASY": {
+"notes": 240,
+"mid": 5.8,
+"over25": 30,
+"over40": 14
+},
+"NORMAL": {
+"notes": 276,
+"mid": 6.7,
+"over25": 29,
+"over40": 14
+},
+"HARD": {
+"notes": 384,
+"mid": 8.2,
+"over25": 27,
+"over40": 11
+},
+"EXPERT": {
+"notes": 464,
+"mid": 7.4,
+"over25": 25,
+"over40": 12
+},
+"MASTER": {
+"notes": 618,
+"mid": 17.3,
+"over25": 41,
+"over40": 29
+},
+"HELL": {
+"notes": 712,
+"mid": 16.6,
+"over25": 38,
+"over40": 25
+}
+},
+"badSec": [
+0,
+10,
+20,
+60,
+110,
+120,
+130,
+140
+],
+"overlapNow": 1.54,
+"overlapFit": 2.35
+},
+"sweet_trap": {
+"kind": "問題なし",
+"registered": 170.0,
+"measured": 170.0,
+"tempoRange": [
+84.99,
+85.0,
+85.02
+],
+"charts": {
+"EASY": {
+"notes": 492,
+"mid": 1.2,
+"over25": 0,
+"over40": 0
+},
+"NORMAL": {
+"notes": 573,
+"mid": 1.2,
+"over25": 0,
+"over40": 0
+},
+"HARD": {
+"notes": 802,
+"mid": 1.2,
+"over25": 1,
+"over40": 1
+},
+"EXPERT": {
+"notes": 904,
+"mid": 1.2,
+"over25": 1,
+"over40": 1
+},
+"MASTER": {
+"notes": 1030,
+"mid": 1.3,
+"over25": 1,
+"over40": 1
+},
+"HELL": {
+"notes": 1030,
+"mid": 1.3,
+"over25": 2,
+"over40": 1
+}
+},
+"badSec": [],
+"overlapNow": 3.57,
+"overlapFit": 3.53
+},
+"deinos_phainein": {
+"kind": "問題なし",
+"registered": 189.98,
+"measured": 189.98,
+"tempoRange": [
+94.97,
+95.0,
+95.02
+],
+"charts": {
+"EASY": {
+"notes": 358,
+"mid": 5.1,
+"over25": 6,
+"over40": 4
+},
+"NORMAL": {
+"notes": 433,
+"mid": 5.1,
+"over25": 7,
+"over40": 5
+},
+"HARD": {
+"notes": 569,
+"mid": 5.0,
+"over25": 9,
+"over40": 7
+},
+"EXPERT": {
+"notes": 713,
+"mid": 5.5,
+"over25": 15,
+"over40": 12
+},
+"MASTER": {
+"notes": 782,
+"mid": 5.7,
+"over25": 15,
+"over40": 12
+},
+"HELL": {
+"notes": 1213,
+"mid": 7.1,
+"over25": 24,
+"over40": 21
+}
+},
+"badSec": [
+160
+],
+"overlapNow": 2.13,
+"overlapFit": 2.51
+},
+"almagest": {
+"kind": "問題なし",
+"registered": 178.028,
+"measured": 177.96,
+"tempoRange": [
+87.84,
+88.58,
+89.8
+],
+"charts": {
+"EASY": {
+"notes": 255,
+"mid": 2.9,
+"over25": 0,
+"over40": 0
+},
+"NORMAL": {
+"notes": 315,
+"mid": 2.8,
+"over25": 1,
+"over40": 1
+},
+"HARD": {
+"notes": 381,
+"mid": 3.0,
+"over25": 1,
+"over40": 1
+},
+"EXPERT": {
+"notes": 526,
+"mid": 3.5,
+"over25": 1,
+"over40": 1
+},
+"MASTER": {
+"notes": 588,
+"mid": 3.5,
+"over25": 1,
+"over40": 1
+},
+"HELL": {
+"notes": 613,
+"mid": 3.3,
+"over25": 1,
+"over40": 1
+}
+},
+"badSec": [],
+"overlapNow": 2.85,
+"overlapFit": 3.28
+},
+"heroes_horizon": {
+"kind": "問題なし",
+"registered": 193.075,
+"measured": 192.34,
+"tempoRange": [
+96.02,
+96.42,
+96.9
+],
+"charts": {
+"EASY": {
+"notes": 275,
+"mid": 3.4,
+"over25": 3,
+"over40": 1
+},
+"NORMAL": {
+"notes": 320,
+"mid": 3.7,
+"over25": 2,
+"over40": 1
+},
+"HARD": {
+"notes": 462,
+"mid": 3.7,
+"over25": 6,
+"over40": 2
+},
+"EXPERT": {
+"notes": 555,
+"mid": 3.3,
+"over25": 3,
+"over40": 1
+},
+"MASTER": {
+"notes": 594,
+"mid": 3.4,
+"over25": 5,
+"over40": 2
+},
+"HELL": {
+"notes": 618,
+"mid": 3.3,
+"over25": 6,
+"over40": 4
+}
+},
+"badSec": [
+0
+],
+"overlapNow": 2.47,
+"overlapFit": 2.38
+},
+"eiyuu_no_akashi": {
+"kind": "判定しきれない",
+"registered": 161.541,
+"measured": 161.14,
+"tempoRange": [
+156.09,
+161.14,
+162.97
+],
+"charts": {
+"EASY": {
+"notes": 133,
+"mid": 23.7,
+"over25": 47,
+"over40": 22
+},
+"NORMAL": {
+"notes": 151,
+"mid": 23.7,
+"over25": 50,
+"over40": 24
+},
+"HARD": {
+"notes": 205,
+"mid": 19.2,
+"over25": 44,
+"over40": 27
+},
+"EXPERT": {
+"notes": 250,
+"mid": 21.7,
+"over25": 47,
+"over40": 29
+},
+"MASTER": {
+"notes": 283,
+"mid": 22.6,
+"over25": 48,
+"over40": 28
+},
+"HELL": {
+"notes": 309,
+"mid": 21.2,
+"over25": 46,
+"over40": 20
+}
+},
+"badSec": [
+10,
+20,
+30,
+40,
+80,
+90,
+100
+],
+"overlapNow": 1.2,
+"overlapFit": 1.16
+},
+"rpg": {
+"kind": "問題なし",
+"registered": 174.998,
+"measured": 175.0,
+"tempoRange": [
+86.45,
+87.49,
+88.77
+],
+"charts": {
+"EASY": {
+"notes": 415,
+"mid": 1.9,
+"over25": 4,
+"over40": 0
+},
+"NORMAL": {
+"notes": 475,
+"mid": 1.9,
+"over25": 3,
+"over40": 0
+},
+"HARD": {
+"notes": 649,
+"mid": 1.9,
+"over25": 3,
+"over40": 0
+},
+"EXPERT": {
+"notes": 797,
+"mid": 1.8,
+"over25": 4,
+"over40": 1
+},
+"MASTER": {
+"notes": 911,
+"mid": 1.9,
+"over25": 5,
+"over40": 2
+},
+"HELL": {
+"notes": 1044,
+"mid": 2.0,
+"over25": 8,
+"over40": 4
+}
+},
+"badSec": [
+240
+],
+"overlapNow": 2.44,
+"overlapFit": 2.31
+},
+"kimimachi_loop": {
+"kind": "全体",
+"registered": 166.649,
+"measured": 128.16,
+"tempoRange": [
+125.68,
+128.16,
+129.95
+],
+"charts": {
+"EASY": {
+"notes": 207,
+"mid": 23.0,
+"over25": 46,
+"over40": 17
+},
+"NORMAL": {
+"notes": 237,
+"mid": 23.0,
+"over25": 47,
+"over40": 18
+},
+"HARD": {
+"notes": 361,
+"mid": 23.9,
+"over25": 48,
+"over40": 19
+},
+"EXPERT": {
+"notes": 483,
+"mid": 25.8,
+"over25": 52,
+"over40": 21
+},
+"MASTER": {
+"notes": 541,
+"mid": 25.2,
+"over25": 51,
+"over40": 21
+},
+"HELL": {
+"notes": 501,
+"mid": 25.3,
+"over25": 51,
+"over40": 23
+}
+},
+"badSec": [
+0,
+10,
+20,
+30,
+40,
+50,
+60,
+70,
+80,
+90,
+100,
+110,
+120,
+130,
+140,
+150
+],
+"overlapNow": 1.53,
+"overlapFit": 3.16
+},
+"saudade_short": {
+"kind": "問題なし",
+"registered": 120.091,
+"measured": 120.08,
+"tempoRange": [
+119.99,
+120.08,
+120.14
+],
+"charts": {
+"EASY": {
+"notes": 121,
+"mid": 1.6,
+"over25": 2,
+"over40": 2
+},
+"NORMAL": {
+"notes": 139,
+"mid": 1.6,
+"over25": 1,
+"over40": 1
+},
+"HARD": {
+"notes": 190,
+"mid": 2.0,
+"over25": 1,
+"over40": 1
+},
+"EXPERT": {
+"notes": 228,
+"mid": 1.9,
+"over25": 1,
+"over40": 1
+},
+"MASTER": {
+"notes": 319,
+"mid": 2.0,
+"over25": 1,
+"over40": 1
+},
+"HELL": {
+"notes": 310,
+"mid": 1.9,
+"over25": 1,
+"over40": 0
+}
+},
+"badSec": [],
+"overlapNow": 3.12,
+"overlapFit": 3.08
+},
+"gourmet_race_dx": {
+"kind": "判定しきれない",
+"registered": 160.304,
+"measured": 160.25,
+"tempoRange": [
+159.43,
+160.25,
+164.01
+],
+"charts": {
+"EASY": {
+"notes": 166,
+"mid": 28.3,
+"over25": 61,
+"over40": 24
+},
+"NORMAL": {
+"notes": 194,
+"mid": 27.0,
+"over25": 53,
+"over40": 23
+},
+"HARD": {
+"notes": 266,
+"mid": 22.3,
+"over25": 39,
+"over40": 13
+},
+"EXPERT": {
+"notes": 318,
+"mid": 21.1,
+"over25": 39,
+"over40": 19
+},
+"MASTER": {
+"notes": 355,
+"mid": 21.3,
+"over25": 40,
+"over40": 16
+},
+"HELL": {
+"notes": 369,
+"mid": 21.1,
+"over25": 39,
+"over40": 17
+}
+},
+"badSec": [
+10,
+50,
+80,
+90
+],
+"overlapNow": 1.26,
+"overlapFit": 1.23
+},
+"desert_crown": {
+"kind": "問題なし",
+"registered": 99.98,
+"measured": 99.98,
+"tempoRange": [
+99.92,
+99.98,
+100.03
+],
+"charts": {
+"EASY": {
+"notes": 134,
+"mid": 3.1,
+"over25": 4,
+"over40": 2
+},
+"NORMAL": {
+"notes": 165,
+"mid": 3.0,
+"over25": 5,
+"over40": 3
+},
+"HARD": {
+"notes": 223,
+"mid": 3.3,
+"over25": 6,
+"over40": 2
+},
+"EXPERT": {
+"notes": 357,
+"mid": 3.2,
+"over25": 5,
+"over40": 2
+},
+"MASTER": {
+"notes": 449,
+"mid": 3.3,
+"over25": 5,
+"over40": 2
+},
+"HELL": {
+"notes": 581,
+"mid": 3.9,
+"over25": 7,
+"over40": 3
+}
+},
+"badSec": [],
+"overlapNow": 3.48,
+"overlapFit": 3.7
+},
+"glass_crown_short": {
+"kind": "問題なし",
+"registered": 138.0,
+"measured": 138.12,
+"tempoRange": [
+136.55,
+137.98,
+138.03
+],
+"charts": {
+"EASY": {
+"notes": 134,
+"mid": 2.1,
+"over25": 2,
+"over40": 1
+},
+"NORMAL": {
+"notes": 163,
+"mid": 2.2,
+"over25": 2,
+"over40": 1
+},
+"HARD": {
+"notes": 220,
+"mid": 2.2,
+"over25": 2,
+"over40": 1
+},
+"EXPERT": {
+"notes": 350,
+"mid": 2.5,
+"over25": 3,
+"over40": 2
+},
+"MASTER": {
+"notes": 428,
+"mid": 2.7,
+"over25": 3,
+"over40": 2
+},
+"HELL": {
+"notes": 443,
+"mid": 2.9,
+"over25": 3,
+"over40": 2
+}
+},
+"badSec": [],
+"overlapNow": 3.51,
+"overlapFit": 3.43
+},
+"brand_new_sky": {
+"kind": "一部",
+"registered": 146.143,
+"measured": 145.57,
+"tempoRange": [
+144.34,
+145.57,
+146.21
+],
+"charts": {
+"EASY": {
+"notes": 218,
+"mid": 9.9,
+"over25": 31,
+"over40": 15
+},
+"NORMAL": {
+"notes": 268,
+"mid": 10.4,
+"over25": 33,
+"over40": 17
+},
+"HARD": {
+"notes": 366,
+"mid": 14.9,
+"over25": 36,
+"over40": 17
+},
+"EXPERT": {
+"notes": 458,
+"mid": 13.7,
+"over25": 34,
+"over40": 17
+},
+"MASTER": {
+"notes": 610,
+"mid": 18.8,
+"over25": 41,
+"over40": 20
+},
+"HELL": {
+"notes": 567,
+"mid": 19.7,
+"over25": 42,
+"over40": 21
+}
+},
+"badSec": [
+0,
+10,
+20,
+30,
+40,
+50,
+60,
+70,
+80
+],
+"overlapNow": 1.75,
+"overlapFit": 3.08
+},
+"seasons_of_a_little_plaza": {
+"kind": "一部",
+"registered": 169.505,
+"measured": 170.24,
+"tempoRange": [
+84.63,
+84.93,
+85.2
+],
+"charts": {
+"EASY": {
+"notes": 256,
+"mid": 11.5,
+"over25": 24,
+"over40": 12
+},
+"NORMAL": {
+"notes": 298,
+"mid": 11.5,
+"over25": 23,
+"over40": 11
+},
+"HARD": {
+"notes": 416,
+"mid": 14.9,
+"over25": 29,
+"over40": 9
+},
+"EXPERT": {
+"notes": 496,
+"mid": 16.4,
+"over25": 34,
+"over40": 11
+},
+"MASTER": {
+"notes": 559,
+"mid": 16.2,
+"over25": 33,
+"over40": 11
+},
+"HELL": {
+"notes": 707,
+"mid": 18.1,
+"over25": 37,
+"over40": 15
+}
+},
+"badSec": [
+0,
+60,
+70,
+80,
+100,
+110,
+120,
+140
+],
+"overlapNow": 1.89,
+"overlapFit": 4.31
+},
+"matane_no_atode": {
+"kind": "問題なし",
+"registered": 116.07,
+"measured": 115.51,
+"tempoRange": [
+115.44,
+116.13,
+116.73
+],
+"charts": {
+"EASY": {
+"notes": 178,
+"mid": 4.2,
+"over25": 8,
+"over40": 3
+},
+"NORMAL": {
+"notes": 207,
+"mid": 4.1,
+"over25": 9,
+"over40": 2
+},
+"HARD": {
+"notes": 310,
+"mid": 4.8,
+"over25": 9,
+"over40": 2
+},
+"EXPERT": {
+"notes": 338,
+"mid": 4.6,
+"over25": 9,
+"over40": 2
+},
+"MASTER": {
+"notes": 390,
+"mid": 4.2,
+"over25": 9,
+"over40": 2
+},
+"HELL": {
+"notes": 462,
+"mid": 4.7,
+"over25": 9,
+"over40": 2
+}
+},
+"badSec": [
+0,
+10
+],
+"overlapNow": 3.43,
+"overlapFit": 3.97
+},
+"dear_santa": {
+"kind": "問題なし",
+"registered": 200.01,
+"measured": 200.0,
+"tempoRange": [
+99.96,
+100.0,
+100.05
+],
+"charts": {
+"EASY": {
+"notes": 473,
+"mid": 3.3,
+"over25": 3,
+"over40": 1
+},
+"NORMAL": {
+"notes": 537,
+"mid": 3.3,
+"over25": 4,
+"over40": 2
+},
+"HARD": {
+"notes": 729,
+"mid": 3.8,
+"over25": 13,
+"over40": 6
+},
+"EXPERT": {
+"notes": 909,
+"mid": 3.9,
+"over25": 14,
+"over40": 8
+},
+"MASTER": {
+"notes": 995,
+"mid": 4.4,
+"over25": 18,
+"over40": 11
+},
+"HELL": {
+"notes": 963,
+"mid": 4.1,
+"over25": 16,
+"over40": 10
+}
+},
+"badSec": [
+210
+],
+"overlapNow": 2.03,
+"overlapFit": 2.35
+},
+"mf_ichika_mix": {
+"kind": "一部",
+"registered": 169.0,
+"measured": 169.0,
+"tempoRange": [
+166.33,
+169.0,
+170.38
+],
+"charts": {
+"EASY": {
+"notes": 202,
+"mid": 21.7,
+"over25": 44,
+"over40": 27
+},
+"NORMAL": {
+"notes": 230,
+"mid": 19.7,
+"over25": 40,
+"over40": 24
+},
+"HARD": {
+"notes": 316,
+"mid": 15.8,
+"over25": 37,
+"over40": 20
+},
+"EXPERT": {
+"notes": 385,
+"mid": 17.3,
+"over25": 38,
+"over40": 21
+},
+"MASTER": {
+"notes": 400,
+"mid": 17.0,
+"over25": 35,
+"over40": 20
+},
+"HELL": {
+"notes": 373,
+"mid": 18.7,
+"over25": 35,
+"over40": 19
+}
+},
+"badSec": [
+0,
+30,
+40,
+50,
+80,
+90
+],
+"overlapNow": 1.34,
+"overlapFit": 1.63
+},
+"neji_wa_ippon": {
+"kind": "問題なし",
+"registered": 148.701,
+"measured": 148.72,
+"tempoRange": [
+148.39,
+148.68,
+149.17
+],
+"charts": {
+"EASY": {
+"notes": 222,
+"mid": 4.6,
+"over25": 4,
+"over40": 2
+},
+"NORMAL": {
+"notes": 258,
+"mid": 4.3,
+"over25": 4,
+"over40": 2
+},
+"HARD": {
+"notes": 355,
+"mid": 4.7,
+"over25": 4,
+"over40": 2
+},
+"EXPERT": {
+"notes": 432,
+"mid": 4.7,
+"over25": 5,
+"over40": 1
+},
+"MASTER": {
+"notes": 496,
+"mid": 4.9,
+"over25": 6,
+"over40": 2
+},
+"HELL": {
+"notes": 535,
+"mid": 5.2,
+"over25": 7,
+"over40": 3
+}
+},
+"badSec": [],
+"overlapNow": 3.48,
+"overlapFit": 3.75
+},
+"hopes_and_dreams_short": {
+"kind": "一部",
+"registered": 171.8,
+"measured": 170.74,
+"tempoRange": [
+85.34,
+85.58,
+86.57
+],
+"charts": {
+"EASY": {
+"notes": 197,
+"mid": 13.1,
+"over25": 24,
+"over40": 13
+},
+"NORMAL": {
+"notes": 222,
+"mid": 14.1,
+"over25": 26,
+"over40": 14
+},
+"HARD": {
+"notes": 316,
+"mid": 12.6,
+"over25": 24,
+"over40": 9
+},
+"EXPERT": {
+"notes": 393,
+"mid": 13.9,
+"over25": 27,
+"over40": 11
+},
+"MASTER": {
+"notes": 435,
+"mid": 13.3,
+"over25": 25,
+"over40": 11
+},
+"HELL": {
+"notes": 523,
+"mid": 13.5,
+"over25": 25,
+"over40": 10
+}
+},
+"badSec": [
+10,
+30,
+40,
+50,
+60,
+100,
+110,
+130
+],
+"overlapNow": 1.54,
+"overlapFit": 2.46
+},
+"toward_the_stars_short": {
+"kind": "一部",
+"registered": 143.268,
+"measured": 143.27,
+"tempoRange": [
+140.39,
+143.27,
+144.65
+],
+"charts": {
+"EASY": {
+"notes": 179,
+"mid": 8.4,
+"over25": 29,
+"over40": 11
+},
+"NORMAL": {
+"notes": 200,
+"mid": 8.3,
+"over25": 28,
+"over40": 11
+},
+"HARD": {
+"notes": 281,
+"mid": 9.3,
+"over25": 27,
+"over40": 12
+},
+"EXPERT": {
+"notes": 334,
+"mid": 9.8,
+"over25": 28,
+"over40": 12
+},
+"MASTER": {
+"notes": 484,
+"mid": 10.2,
+"over25": 27,
+"over40": 11
+},
+"HELL": {
+"notes": 548,
+"mid": 14.2,
+"over25": 33,
+"over40": 16
+}
+},
+"badSec": [
+0,
+10,
+20,
+30,
+60,
+100,
+110,
+120,
+130
+],
+"overlapNow": 1.79,
+"overlapFit": 2.68
+},
+"erfolg": {
+"kind": "全体",
+"registered": 213.37,
+"measured": 160.02,
+"tempoRange": [
+159.94,
+160.0,
+160.14
+],
+"charts": {
+"EASY": {
+"notes": 407,
+"mid": 6.8,
+"over25": 22,
+"over40": 17
+},
+"NORMAL": {
+"notes": 446,
+"mid": 6.8,
+"over25": 23,
+"over40": 17
+},
+"HARD": {
+"notes": 669,
+"mid": 13.6,
+"over25": 25,
+"over40": 8
+},
+"EXPERT": {
+"notes": 812,
+"mid": 16.9,
+"over25": 32,
+"over40": 12
+},
+"MASTER": {
+"notes": 924,
+"mid": 17.7,
+"over25": 33,
+"over40": 14
+},
+"HELL": {
+"notes": 906,
+"mid": 18.2,
+"over25": 33,
+"over40": 15
+}
+},
+"badSec": [
+0,
+10,
+20,
+30,
+40,
+50,
+60,
+70,
+80,
+90,
+100,
+110,
+120,
+130,
+140,
+150,
+160,
+170,
+180
+],
+"overlapNow": 1.41,
+"overlapFit": 2.53
+},
+"monster": {
+"kind": "問題なし",
+"registered": 135.01,
+"measured": 135.0,
+"tempoRange": [
+134.75,
+135.0,
+135.29
+],
+"charts": {
+"EASY": {
+"notes": 313,
+"mid": 2.4,
+"over25": 5,
+"over40": 1
+},
+"NORMAL": {
+"notes": 366,
+"mid": 2.4,
+"over25": 6,
+"over40": 1
+},
+"HARD": {
+"notes": 487,
+"mid": 2.4,
+"over25": 5,
+"over40": 1
+},
+"EXPERT": {
+"notes": 594,
+"mid": 2.4,
+"over25": 4,
+"over40": 1
+},
+"MASTER": {
+"notes": 694,
+"mid": 2.4,
+"over25": 4,
+"over40": 1
+},
+"HELL": {
+"notes": 806,
+"mid": 2.4,
+"over25": 4,
+"over40": 1
+}
+},
+"badSec": [
+170
+],
+"overlapNow": 3.15,
+"overlapFit": 3.38
+},
+"kiki_issen_short": {
+"kind": "一部",
+"registered": 155.011,
+"measured": 153.77,
+"tempoRange": [
+153.05,
+153.77,
+155.54
+],
+"charts": {
+"EASY": {
+"notes": 318,
+"mid": 15.0,
+"over25": 32,
+"over40": 20
+},
+"NORMAL": {
+"notes": 368,
+"mid": 14.5,
+"over25": 31,
+"over40": 18
+},
+"HARD": {
+"notes": 497,
+"mid": 12.9,
+"over25": 31,
+"over40": 16
+},
+"EXPERT": {
+"notes": 592,
+"mid": 11.4,
+"over25": 29,
+"over40": 15
+},
+"MASTER": {
+"notes": 628,
+"mid": 11.1,
+"over25": 29,
+"over40": 13
+},
+"HELL": {
+"notes": 589,
+"mid": 12.4,
+"over25": 29,
+"over40": 15
+}
+},
+"badSec": [
+0,
+10,
+20,
+30,
+40,
+50,
+60,
+70,
+80,
+90,
+170
+],
+"overlapNow": 1.57,
+"overlapFit": 1.99
+},
+"three_y_three_s": {
+"kind": "問題なし",
+"registered": 190.981,
+"measured": 191.0,
+"tempoRange": [
+94.91,
+95.5,
+97.3
+],
+"charts": {
+"EASY": {
+"notes": 330,
+"mid": 2.9,
+"over25": 0,
+"over40": 0
+},
+"NORMAL": {
+"notes": 381,
+"mid": 2.9,
+"over25": 0,
+"over40": 0
+},
+"HARD": {
+"notes": 478,
+"mid": 2.9,
+"over25": 2,
+"over40": 2
+},
+"EXPERT": {
+"notes": 575,
+"mid": 3.0,
+"over25": 3,
+"over40": 3
+},
+"MASTER": {
+"notes": 654,
+"mid": 3.1,
+"over25": 4,
+"over40": 4
+},
+"HELL": {
+"notes": 637,
+"mid": 3.0,
+"over25": 3,
+"over40": 3
+}
+},
+"badSec": [
+120
+],
+"overlapNow": 3.11,
+"overlapFit": 3.67
+},
+"sparkling_pink_overture": {
+"kind": "全体",
+"registered": 212.0,
+"measured": 219.5,
+"tempoRange": [
+107.69,
+109.75,
+111.04
+],
+"charts": {
+"EASY": {
+"notes": 281,
+"mid": 20.7,
+"over25": 37,
+"over40": 11
+},
+"NORMAL": {
+"notes": 330,
+"mid": 21.5,
+"over25": 36,
+"over40": 11
+},
+"HARD": {
+"notes": 459,
+"mid": 20.4,
+"over25": 38,
+"over40": 10
+},
+"EXPERT": {
+"notes": 577,
+"mid": 20.5,
+"over25": 40,
+"over40": 10
+},
+"MASTER": {
+"notes": 621,
+"mid": 19.9,
+"over25": 40,
+"over40": 10
+},
+"HELL": {
+"notes": 593,
+"mid": 19.4,
+"over25": 40,
+"over40": 10
+}
+},
+"badSec": [
+0,
+10,
+20,
+30,
+40,
+50,
+60,
+70,
+80,
+90,
+100,
+110,
+120
+],
+"overlapNow": 1.33,
+"overlapFit": 2.91
+},
+"crazy_party_night_full": {
+"kind": "問題なし",
+"registered": 127.992,
+"measured": 128.0,
+"tempoRange": [
+127.95,
+128.0,
+128.09
+],
+"charts": {
+"EASY": {
+"notes": 359,
+"mid": 4.2,
+"over25": 2,
+"over40": 0
+},
+"NORMAL": {
+"notes": 412,
+"mid": 4.2,
+"over25": 1,
+"over40": 0
+},
+"HARD": {
+"notes": 585,
+"mid": 4.2,
+"over25": 2,
+"over40": 0
+},
+"EXPERT": {
+"notes": 705,
+"mid": 4.1,
+"over25": 1,
+"over40": 0
+},
+"MASTER": {
+"notes": 796,
+"mid": 4.1,
+"over25": 1,
+"over40": 0
+},
+"HELL": {
+"notes": 936,
+"mid": 4.1,
+"over25": 1,
+"over40": 0
+}
+},
+"badSec": [],
+"overlapNow": 2.82,
+"overlapFit": 3.19
+},
+"make_room": {
+"kind": "一部",
+"registered": 154.914,
+"measured": 103.4,
+"tempoRange": [
+103.16,
+103.4,
+103.57
+],
+"charts": {
+"EASY": {
+"notes": 210,
+"mid": 12.6,
+"over25": 20,
+"over40": 7
+},
+"NORMAL": {
+"notes": 253,
+"mid": 13.5,
+"over25": 23,
+"over40": 10
+},
+"HARD": {
+"notes": 346,
+"mid": 15.5,
+"over25": 24,
+"over40": 12
+},
+"EXPERT": {
+"notes": 451,
+"mid": 14.8,
+"over25": 24,
+"over40": 11
+},
+"MASTER": {
+"notes": 496,
+"mid": 16.3,
+"over25": 28,
+"over40": 13
+},
+"HELL": {
+"notes": 477,
+"mid": 16.2,
+"over25": 29,
+"over40": 14
+}
+},
+"badSec": [
+0,
+10,
+70,
+80,
+90,
+100,
+110
+],
+"overlapNow": 1.68,
+"overlapFit": 2.34
+},
+"datte_sukidamon": {
+"kind": "全体",
+"registered": 208.05,
+"measured": 206.6,
+"tempoRange": [
+102.8,
+103.3,
+104.17
+],
+"charts": {
+"EASY": {
+"notes": 207,
+"mid": 13.0,
+"over25": 23,
+"over40": 12
+},
+"NORMAL": {
+"notes": 239,
+"mid": 12.9,
+"over25": 23,
+"over40": 12
+},
+"HARD": {
+"notes": 329,
+"mid": 13.2,
+"over25": 24,
+"over40": 11
+},
+"EXPERT": {
+"notes": 392,
+"mid": 13.9,
+"over25": 25,
+"over40": 11
+},
+"MASTER": {
+"notes": 456,
+"mid": 14.8,
+"over25": 27,
+"over40": 12
+},
+"HELL": {
+"notes": 455,
+"mid": 14.7,
+"over25": 27,
+"over40": 14
+}
+},
+"badSec": [
+0,
+10,
+20,
+30,
+40,
+50,
+60,
+70,
+110
+],
+"overlapNow": 2.52,
+"overlapFit": 4.55
+},
+"mu_itsuwari_no_gaika": {
+"kind": "問題なし",
+"registered": 189.275,
+"measured": 189.18,
+"tempoRange": [
+93.27,
+94.59,
+94.83
+],
+"charts": {
+"EASY": {
+"notes": 291,
+"mid": 3.0,
+"over25": 10,
+"over40": 5
+},
+"NORMAL": {
+"notes": 348,
+"mid": 2.9,
+"over25": 11,
+"over40": 6
+},
+"HARD": {
+"notes": 434,
+"mid": 3.1,
+"over25": 14,
+"over40": 10
+},
+"EXPERT": {
+"notes": 573,
+"mid": 3.5,
+"over25": 19,
+"over40": 13
+},
+"MASTER": {
+"notes": 642,
+"mid": 3.3,
+"over25": 17,
+"over40": 11
+},
+"HELL": {
+"notes": 684,
+"mid": 3.5,
+"over25": 19,
+"over40": 13
+}
+},
+"badSec": [
+0,
+10,
+100,
+110
+],
+"overlapNow": 2.15,
+"overlapFit": 2.34
+},
+"against_my_own_shadow": {
+"kind": "一部",
+"registered": 143.137,
+"measured": 142.86,
+"tempoRange": [
+142.76,
+142.94,
+143.88
+],
+"charts": {
+"EASY": {
+"notes": 130,
+"mid": 8.9,
+"over25": 20,
+"over40": 6
+},
+"NORMAL": {
+"notes": 158,
+"mid": 9.2,
+"over25": 20,
+"over40": 7
+},
+"HARD": {
+"notes": 210,
+"mid": 11.9,
+"over25": 29,
+"over40": 12
+},
+"EXPERT": {
+"notes": 337,
+"mid": 10.9,
+"over25": 27,
+"over40": 13
+},
+"MASTER": {
+"notes": 397,
+"mid": 12.3,
+"over25": 29,
+"over40": 15
+},
+"HELL": {
+"notes": 437,
+"mid": 11.9,
+"over25": 27,
+"over40": 15
+}
+},
+"badSec": [
+20,
+30,
+40,
+50,
+90,
+100,
+110
+],
+"overlapNow": 1.81,
+"overlapFit": 2.84
+},
+"zenbu_hissatsuwaza": {
+"kind": "問題なし",
+"registered": 193.367,
+"measured": 193.32,
+"tempoRange": [
+96.38,
+96.68,
+96.74
+],
+"charts": {
+"EASY": {
+"notes": 251,
+"mid": 6.7,
+"over25": 13,
+"over40": 4
+},
+"NORMAL": {
+"notes": 298,
+"mid": 6.0,
+"over25": 14,
+"over40": 4
+},
+"HARD": {
+"notes": 411,
+"mid": 6.3,
+"over25": 17,
+"over40": 5
+},
+"EXPERT": {
+"notes": 574,
+"mid": 6.1,
+"over25": 21,
+"over40": 9
+},
+"MASTER": {
+"notes": 606,
+"mid": 7.3,
+"over25": 24,
+"over40": 13
+},
+"HELL": {
+"notes": 776,
+"mid": 8.7,
+"over25": 25,
+"over40": 14
+}
+},
+"badSec": [
+0,
+10,
+20,
+110
+],
+"overlapNow": 1.83,
+"overlapFit": 2.13
+},
+"stay_with_me_short": {
+"kind": "全体",
+"registered": 169.99,
+"measured": 127.96,
+"tempoRange": [
+127.36,
+127.96,
+128.95
+],
+"charts": {
+"EASY": {
+"notes": 243,
+"mid": 22.5,
+"over25": 45,
+"over40": 19
+},
+"NORMAL": {
+"notes": 292,
+"mid": 23.8,
+"over25": 46,
+"over40": 22
+},
+"HARD": {
+"notes": 395,
+"mid": 26.6,
+"over25": 53,
+"over40": 23
+},
+"EXPERT": {
+"notes": 491,
+"mid": 24.9,
+"over25": 49,
+"over40": 26
+},
+"MASTER": {
+"notes": 564,
+"mid": 24.7,
+"over25": 49,
+"over40": 28
+},
+"HELL": {
+"notes": 470,
+"mid": 24.0,
+"over25": 48,
+"over40": 26
+}
+},
+"badSec": [
+0,
+10,
+20,
+30,
+40,
+50,
+60,
+70,
+80,
+90,
+100,
+110,
+120,
+130,
+140,
+150,
+160,
+170
+],
+"overlapNow": 1.43,
+"overlapFit": 1.54
+},
+"mou_hitotsu_no_sekai_e": {
+"kind": "全体",
+"registered": 187.5,
+"measured": 184.96,
+"tempoRange": [
+91.54,
+92.48,
+94.13
+],
+"charts": {
+"EASY": {
+"notes": 338,
+"mid": 20.0,
+"over25": 40,
+"over40": 22
+},
+"NORMAL": {
+"notes": 383,
+"mid": 19.8,
+"over25": 40,
+"over40": 21
+},
+"HARD": {
+"notes": 548,
+"mid": 18.8,
+"over25": 38,
+"over40": 19
+},
+"EXPERT": {
+"notes": 654,
+"mid": 18.3,
+"over25": 39,
+"over40": 19
+},
+"MASTER": {
+"notes": 751,
+"mid": 18.7,
+"over25": 39,
+"over40": 18
+},
+"HELL": {
+"notes": 887,
+"mid": 18.8,
+"over25": 38,
+"over40": 18
+}
+},
+"badSec": [
+0,
+20,
+30,
+40,
+50,
+60,
+70,
+80,
+90,
+100,
+110,
+120,
+150,
+170,
+180,
+190,
+200,
+210
+],
+"overlapNow": 1.41,
+"overlapFit": 2.01
+},
+"rose": {
+"kind": "問題なし",
+"registered": 125.0,
+"measured": 125.0,
+"tempoRange": [
+124.53,
+125.01,
+126.65
+],
+"charts": {
+"EASY": {
+"notes": 159,
+"mid": 1.5,
+"over25": 6,
+"over40": 2
+},
+"NORMAL": {
+"notes": 196,
+"mid": 1.5,
+"over25": 7,
+"over40": 3
+},
+"HARD": {
+"notes": 268,
+"mid": 1.6,
+"over25": 7,
+"over40": 3
+},
+"EXPERT": {
+"notes": 424,
+"mid": 1.9,
+"over25": 8,
+"over40": 3
+},
+"MASTER": {
+"notes": 521,
+"mid": 2.2,
+"over25": 8,
+"over40": 3
+},
+"HELL": {
+"notes": 638,
+"mid": 2.4,
+"over25": 10,
+"over40": 4
+}
+},
+"badSec": [
+160
+],
+"overlapNow": 3.9,
+"overlapFit": 3.82
+},
+"journey": {
+"kind": "問題なし",
+"registered": 128.0,
+"measured": 128.0,
+"tempoRange": [
+127.95,
+128.0,
+128.06
+],
+"charts": {
+"EASY": {
+"notes": 233,
+"mid": 2.2,
+"over25": 3,
+"over40": 1
+},
+"NORMAL": {
+"notes": 287,
+"mid": 2.5,
+"over25": 3,
+"over40": 1
+},
+"HARD": {
+"notes": 398,
+"mid": 2.3,
+"over25": 4,
+"over40": 1
+},
+"EXPERT": {
+"notes": 627,
+"mid": 2.4,
+"over25": 4,
+"over40": 1
+},
+"MASTER": {
+"notes": 731,
+"mid": 2.6,
+"over25": 4,
+"over40": 1
+},
+"HELL": {
+"notes": 706,
+"mid": 2.5,
+"over25": 4,
+"over40": 2
+}
+},
+"badSec": [],
+"overlapNow": 3.17,
+"overlapFit": 3.14
+},
+"amakakeru_tsubasa": {
+"kind": "全体",
+"registered": 207.755,
+"measured": 178.0,
+"tempoRange": [
+88.6,
+88.99,
+89.13
+],
+"charts": {
+"EASY": {
+"notes": 242,
+"mid": 24.8,
+"over25": 49,
+"over40": 15
+},
+"NORMAL": {
+"notes": 273,
+"mid": 24.7,
+"over25": 48,
+"over40": 20
+},
+"HARD": {
+"notes": 372,
+"mid": 19.4,
+"over25": 40,
+"over40": 20
+},
+"EXPERT": {
+"notes": 427,
+"mid": 21.7,
+"over25": 44,
+"over40": 20
+},
+"MASTER": {
+"notes": 556,
+"mid": 21.1,
+"over25": 43,
+"over40": 20
+},
+"HELL": {
+"notes": 522,
+"mid": 25.5,
+"over25": 52,
+"over40": 19
+}
+},
+"badSec": [
+0,
+10,
+20,
+30,
+40,
+50,
+60,
+80,
+90,
+100
+],
+"overlapNow": 1.38,
+"overlapFit": 2.52
+},
+"sad_song": {
+"kind": "問題なし",
+"registered": 172.009,
+"measured": 172.0,
+"tempoRange": [
+85.97,
+86.0,
+86.03
+],
+"charts": {
+"EASY": {
+"notes": 351,
+"mid": 3.5,
+"over25": 8,
+"over40": 3
+},
+"NORMAL": {
+"notes": 402,
+"mid": 3.6,
+"over25": 8,
+"over40": 3
+},
+"HARD": {
+"notes": 551,
+"mid": 3.5,
+"over25": 8,
+"over40": 3
+},
+"EXPERT": {
+"notes": 652,
+"mid": 3.5,
+"over25": 9,
+"over40": 4
+},
+"MASTER": {
+"notes": 746,
+"mid": 3.6,
+"over25": 10,
+"over40": 4
+},
+"HELL": {
+"notes": 774,
+"mid": 3.6,
+"over25": 12,
+"over40": 5
+}
+},
+"badSec": [],
+"overlapNow": 3.02,
+"overlapFit": 3.01
+},
+"eiki_boss_remix": {
+"kind": "問題なし",
+"registered": 154.164,
+"measured": 154.16,
+"tempoRange": [
+154.04,
+154.15,
+154.28
+],
+"charts": {
+"EASY": {
+"notes": 323,
+"mid": 5.6,
+"over25": 2,
+"over40": 1
+},
+"NORMAL": {
+"notes": 368,
+"mid": 5.6,
+"over25": 1,
+"over40": 1
+},
+"HARD": {
+"notes": 510,
+"mid": 5.8,
+"over25": 2,
+"over40": 1
+},
+"EXPERT": {
+"notes": 609,
+"mid": 5.8,
+"over25": 1,
+"over40": 1
+},
+"MASTER": {
+"notes": 705,
+"mid": 5.8,
+"over25": 2,
+"over40": 2
+},
+"HELL": {
+"notes": 812,
+"mid": 5.7,
+"over25": 4,
+"over40": 3
+}
+},
+"badSec": [
+100,
+110,
+120,
+130,
+140
+],
+"overlapNow": 2.14,
+"overlapFit": 2.56
+},
+"beyond_the_falling_sky": {
+"kind": "問題なし",
+"registered": 193.63,
+"measured": 191.98,
+"tempoRange": [
+189.0,
+191.98,
+193.69
+],
+"charts": {
+"EASY": {
+"notes": 206,
+"mid": 5.2,
+"over25": 3,
+"over40": 1
+},
+"NORMAL": {
+"notes": 240,
+"mid": 5.2,
+"over25": 4,
+"over40": 2
+},
+"HARD": {
+"notes": 325,
+"mid": 5.3,
+"over25": 4,
+"over40": 3
+},
+"EXPERT": {
+"notes": 392,
+"mid": 5.0,
+"over25": 4,
+"over40": 3
+},
+"MASTER": {
+"notes": 440,
+"mid": 5.3,
+"over25": 6,
+"over40": 5
+},
+"HELL": {
+"notes": 432,
+"mid": 5.4,
+"over25": 8,
+"over40": 7
+}
+},
+"badSec": [
+0,
+30
+],
+"overlapNow": 1.98,
+"overlapFit": 2.35
+},
+"kiss_mystery_short": {
+"kind": "問題なし",
+"registered": 112.01,
+"measured": 112.0,
+"tempoRange": [
+111.89,
+112.01,
+112.04
+],
+"charts": {
+"EASY": {
+"notes": 174,
+"mid": 1.8,
+"over25": 2,
+"over40": 1
+},
+"NORMAL": {
+"notes": 212,
+"mid": 1.8,
+"over25": 2,
+"over40": 1
+},
+"HARD": {
+"notes": 290,
+"mid": 1.7,
+"over25": 4,
+"over40": 1
+},
+"EXPERT": {
+"notes": 463,
+"mid": 2.5,
+"over25": 6,
+"over40": 1
+},
+"MASTER": {
+"notes": 555,
+"mid": 2.4,
+"over25": 5,
+"over40": 1
+},
+"HELL": {
+"notes": 709,
+"mid": 3.2,
+"over25": 7,
+"over40": 1
+}
+},
+"badSec": [
+0,
+10
+],
+"overlapNow": 3.82,
+"overlapFit": 3.02
+},
+"erfolg_piano": {
+"kind": "判定しきれない",
+"registered": 164.018,
+"measured": 164.0,
+"tempoRange": [
+157.98,
+164.0,
+178.53
+],
+"charts": {
+"EASY": {
+"notes": 196,
+"mid": 22.0,
+"over25": 42,
+"over40": 23
+},
+"NORMAL": {
+"notes": 227,
+"mid": 22.7,
+"over25": 43,
+"over40": 24
+},
+"HARD": {
+"notes": 309,
+"mid": 18.2,
+"over25": 35,
+"over40": 12
+},
+"EXPERT": {
+"notes": 377,
+"mid": 18.6,
+"over25": 35,
+"over40": 11
+},
+"MASTER": {
+"notes": 441,
+"mid": 20.3,
+"over25": 40,
+"over40": 15
+},
+"HELL": {
+"notes": 444,
+"mid": 20.0,
+"over25": 41,
+"over40": 16
+}
+},
+"badSec": [
+0,
+10,
+20,
+30,
+50,
+60,
+70,
+80,
+90,
+100,
+110,
+120,
+130,
+140
+],
+"overlapNow": 1.73,
+"overlapFit": 1.63
+},
+"rebellion_short": {
+"kind": "一部",
+"registered": 193.5,
+"measured": 191.2,
+"tempoRange": [
+94.49,
+95.6,
+97.65
+],
+"charts": {
+"EASY": {
+"notes": 281,
+"mid": 14.9,
+"over25": 31,
+"over40": 13
+},
+"NORMAL": {
+"notes": 323,
+"mid": 14.4,
+"over25": 32,
+"over40": 13
+},
+"HARD": {
+"notes": 440,
+"mid": 15.4,
+"over25": 30,
+"over40": 14
+},
+"EXPERT": {
+"notes": 534,
+"mid": 14.7,
+"over25": 31,
+"over40": 14
+},
+"MASTER": {
+"notes": 780,
+"mid": 20.6,
+"over25": 43,
+"over40": 21
+},
+"HELL": {
+"notes": 720,
+"mid": 21.2,
+"over25": 44,
+"over40": 22
+}
+},
+"badSec": [
+0,
+10,
+20,
+30,
+40,
+60,
+70,
+80,
+130
+],
+"overlapNow": 1.44,
+"overlapFit": 1.69
+},
+"light_player_short": {
+"kind": "問題なし",
+"registered": 187.995,
+"measured": 188.0,
+"tempoRange": [
+93.39,
+94.0,
+94.07
+],
+"charts": {
+"EASY": {
+"notes": 267,
+"mid": 5.4,
+"over25": 9,
+"over40": 2
+},
+"NORMAL": {
+"notes": 308,
+"mid": 5.4,
+"over25": 8,
+"over40": 2
+},
+"HARD": {
+"notes": 417,
+"mid": 5.4,
+"over25": 8,
+"over40": 2
+},
+"EXPERT": {
+"notes": 499,
+"mid": 5.6,
+"over25": 8,
+"over40": 3
+},
+"MASTER": {
+"notes": 570,
+"mid": 5.7,
+"over25": 11,
+"over40": 6
+},
+"HELL": {
+"notes": 678,
+"mid": 6.2,
+"over25": 15,
+"over40": 10
+}
+},
+"badSec": [
+80
+],
+"overlapNow": 2.1,
+"overlapFit": 2.17
+},
+"pandora_boss_remix": {
+"kind": "一部",
+"registered": 161.718,
+"measured": 161.04,
+"tempoRange": [
+160.62,
+161.36,
+162.0
+],
+"charts": {
+"EASY": {
+"notes": 245,
+"mid": 16.9,
+"over25": 41,
+"over40": 18
+},
+"NORMAL": {
+"notes": 278,
+"mid": 16.2,
+"over25": 40,
+"over40": 18
+},
+"HARD": {
+"notes": 383,
+"mid": 15.8,
+"over25": 34,
+"over40": 16
+},
+"EXPERT": {
+"notes": 465,
+"mid": 15.5,
+"over25": 34,
+"over40": 15
+},
+"MASTER": {
+"notes": 541,
+"mid": 15.0,
+"over25": 32,
+"over40": 14
+},
+"HELL": {
+"notes": 633,
+"mid": 15.4,
+"over25": 34,
+"over40": 16
+}
+},
+"badSec": [
+0,
+10,
+20,
+30,
+40,
+60,
+70,
+80,
+90,
+100,
+170,
+180
+],
+"overlapNow": 1.32,
+"overlapFit": 1.86
+},
+"senjou_no_shippuu": {
+"kind": "一部",
+"registered": 139.966,
+"measured": 140.17,
+"tempoRange": [
+139.7,
+140.17,
+141.82
+],
+"charts": {
+"EASY": {
+"notes": 309,
+"mid": 13.2,
+"over25": 25,
+"over40": 11
+},
+"NORMAL": {
+"notes": 357,
+"mid": 13.8,
+"over25": 27,
+"over40": 12
+},
+"HARD": {
+"notes": 490,
+"mid": 15.2,
+"over25": 30,
+"over40": 13
+},
+"EXPERT": {
+"notes": 584,
+"mid": 13.7,
+"over25": 30,
+"over40": 13
+},
+"MASTER": {
+"notes": 633,
+"mid": 13.8,
+"over25": 30,
+"over40": 14
+},
+"HELL": {
+"notes": 644,
+"mid": 13.7,
+"over25": 29,
+"over40": 13
+}
+},
+"badSec": [
+0,
+80,
+90,
+100,
+110,
+130,
+140,
+150,
+160,
+170,
+180,
+190
+],
+"overlapNow": 1.59,
+"overlapFit": 3.16
+},
+"lamia": {
+"kind": "問題なし",
+"registered": 199.03,
+"measured": 198.88,
+"tempoRange": [
+98.46,
+99.44,
+101.42
+],
+"charts": {
+"EASY": {
+"notes": 362,
+"mid": 7.1,
+"over25": 4,
+"over40": 4
+},
+"NORMAL": {
+"notes": 442,
+"mid": 7.9,
+"over25": 5,
+"over40": 5
+},
+"HARD": {
+"notes": 495,
+"mid": 7.6,
+"over25": 6,
+"over40": 6
+},
+"EXPERT": {
+"notes": 617,
+"mid": 7.6,
+"over25": 8,
+"over40": 8
+},
+"MASTER": {
+"notes": 797,
+"mid": 7.6,
+"over25": 9,
+"over40": 9
+},
+"HELL": {
+"notes": 728,
+"mid": 7.4,
+"over25": 12,
+"over40": 12
+}
+},
+"badSec": [
+10,
+20
+],
+"overlapNow": 1.8,
+"overlapFit": 2.44
+},
+"nothing_without_you": {
+"kind": "問題なし",
+"registered": 194.005,
+"measured": 194.02,
+"tempoRange": [
+96.97,
+97.01,
+97.04
+],
+"charts": {
+"EASY": {
+"notes": 291,
+"mid": 2.2,
+"over25": 3,
+"over40": 1
+},
+"NORMAL": {
+"notes": 338,
+"mid": 2.2,
+"over25": 4,
+"over40": 1
+},
+"HARD": {
+"notes": 471,
+"mid": 2.6,
+"over25": 7,
+"over40": 1
+},
+"EXPERT": {
+"notes": 568,
+"mid": 3.0,
+"over25": 9,
+"over40": 1
+},
+"MASTER": {
+"notes": 641,
+"mid": 3.0,
+"over25": 10,
+"over40": 1
+},
+"HELL": {
+"notes": 729,
+"mid": 3.7,
+"over25": 17,
+"over40": 4
+}
+},
+"badSec": [],
+"overlapNow": 4.26,
+"overlapFit": 4.21
+},
+"grievous_lady": {
+"kind": "全体",
+"registered": 210.0,
+"measured": 209.98,
+"tempoRange": [
+104.97,
+105.0,
+106.89
+],
+"charts": {
+"EASY": {
+"notes": 294,
+"mid": 5.2,
+"over25": 38,
+"over40": 38
+},
+"NORMAL": {
+"notes": 355,
+"mid": 3.9,
+"over25": 33,
+"over40": 33
+},
+"HARD": {
+"notes": 422,
+"mid": 3.6,
+"over25": 35,
+"over40": 34
+},
+"EXPERT": {
+"notes": 536,
+"mid": 2.8,
+"over25": 28,
+"over40": 28
+},
+"MASTER": {
+"notes": 636,
+"mid": 2.7,
+"over25": 26,
+"over40": 26
+},
+"HELL": {
+"notes": 634,
+"mid": 2.7,
+"over25": 25,
+"over40": 25
+}
+},
+"badSec": [
+130
+],
+"overlapNow": 1.84,
+"overlapFit": 2.05
+},
+"reason_short": {
+"kind": "問題なし",
+"registered": 184.0,
+"measured": 185.26,
+"tempoRange": [
+91.28,
+92.63,
+94.13
+],
+"charts": {
+"EASY": {
+"notes": 341,
+"mid": 1.1,
+"over25": 2,
+"over40": 2
+},
+"NORMAL": {
+"notes": 410,
+"mid": 1.1,
+"over25": 2,
+"over40": 1
+},
+"HARD": {
+"notes": 540,
+"mid": 1.1,
+"over25": 2,
+"over40": 1
+},
+"EXPERT": {
+"notes": 764,
+"mid": 1.0,
+"over25": 2,
+"over40": 1
+},
+"MASTER": {
+"notes": 866,
+"mid": 1.0,
+"over25": 2,
+"over40": 1
+},
+"HELL": {
+"notes": 738,
+"mid": 1.1,
+"over25": 2,
+"over40": 1
+}
+},
+"badSec": [],
+"overlapNow": 2.09,
+"overlapFit": 2.07
+},
+"altar_world_tree_short": {
+"kind": "問題なし",
+"registered": 163.97,
+"measured": 163.98,
+"tempoRange": [
+161.47,
+163.98,
+166.16
+],
+"charts": {
+"EASY": {
+"notes": 230,
+"mid": 5.2,
+"over25": 6,
+"over40": 2
+},
+"NORMAL": {
+"notes": 263,
+"mid": 5.0,
+"over25": 6,
+"over40": 2
+},
+"HARD": {
+"notes": 363,
+"mid": 5.1,
+"over25": 8,
+"over40": 4
+},
+"EXPERT": {
+"notes": 431,
+"mid": 4.9,
+"over25": 9,
+"over40": 4
+},
+"MASTER": {
+"notes": 499,
+"mid": 5.1,
+"over25": 9,
+"over40": 4
+},
+"HELL": {
+"notes": 570,
+"mid": 5.3,
+"over25": 11,
+"over40": 5
+}
+},
+"badSec": [
+10,
+20,
+30
+],
+"overlapNow": 1.9,
+"overlapFit": 2.1
+},
+"sheriruth": {
+"kind": "問題なし",
+"registered": 184.99,
+"measured": 185.0,
+"tempoRange": [
+91.46,
+92.49,
+93.45
+],
+"charts": {
+"EASY": {
+"notes": 259,
+"mid": 3.4,
+"over25": 0,
+"over40": 0
+},
+"NORMAL": {
+"notes": 312,
+"mid": 3.4,
+"over25": 1,
+"over40": 1
+},
+"HARD": {
+"notes": 384,
+"mid": 2.5,
+"over25": 1,
+"over40": 1
+},
+"EXPERT": {
+"notes": 535,
+"mid": 2.5,
+"over25": 2,
+"over40": 2
+},
+"MASTER": {
+"notes": 642,
+"mid": 2.7,
+"over25": 6,
+"over40": 6
+},
+"HELL": {
+"notes": 624,
+"mid": 2.7,
+"over25": 6,
+"over40": 6
+}
+},
+"badSec": [],
+"overlapNow": 2.51,
+"overlapFit": 2.69
+},
+"monster_hero": {
+"kind": "問題なし",
+"registered": 173.153,
+"measured": 173.15,
+"tempoRange": [
+172.91,
+173.16,
+174.11
+],
+"charts": {
+"EASY": {
+"notes": 250,
+"mid": 4.4,
+"over25": 4,
+"over40": 0
+},
+"NORMAL": {
+"notes": 286,
+"mid": 4.1,
+"over25": 3,
+"over40": 0
+},
+"HARD": {
+"notes": 391,
+"mid": 4.0,
+"over25": 5,
+"over40": 1
+},
+"EXPERT": {
+"notes": 477,
+"mid": 4.4,
+"over25": 7,
+"over40": 3
+},
+"MASTER": {
+"notes": 561,
+"mid": 4.8,
+"over25": 11,
+"over40": 6
+},
+"HELL": {
+"notes": 652,
+"mid": 5.1,
+"over25": 15,
+"over40": 10
+}
+},
+"badSec": [
+0,
+10
+],
+"overlapNow": 1.78,
+"overlapFit": 1.93
+},
+"monster_hero_another": {
+"kind": "一部",
+"registered": 171.097,
+"measured": 171.58,
+"tempoRange": [
+85.24,
+85.7,
+85.88
+],
+"charts": {
+"EASY": {
+"notes": 242,
+"mid": 21.0,
+"over25": 44,
+"over40": 14
+},
+"NORMAL": {
+"notes": 274,
+"mid": 19.5,
+"over25": 39,
+"over40": 17
+},
+"HARD": {
+"notes": 375,
+"mid": 17.9,
+"over25": 36,
+"over40": 14
+},
+"EXPERT": {
+"notes": 460,
+"mid": 19.6,
+"over25": 39,
+"over40": 16
+},
+"MASTER": {
+"notes": 514,
+"mid": 18.6,
+"over25": 39,
+"over40": 14
+},
+"HELL": {
+"notes": 586,
+"mid": 18.7,
+"over25": 38,
+"over40": 17
+}
+},
+"badSec": [
+10,
+20,
+80,
+90,
+110,
+130,
+140
+],
+"overlapNow": 1.43,
+"overlapFit": 1.73
+},
+"kindan_no_resistance": {
+"kind": "問題なし",
+"registered": 179.997,
+"measured": 180.0,
+"tempoRange": [
+88.89,
+89.98,
+90.82
+],
+"charts": {
+"EASY": {
+"notes": 290,
+"mid": 6.0,
+"over25": 4,
+"over40": 2
+},
+"NORMAL": {
+"notes": 336,
+"mid": 5.7,
+"over25": 4,
+"over40": 2
+},
+"HARD": {
+"notes": 466,
+"mid": 5.9,
+"over25": 5,
+"over40": 2
+},
+"EXPERT": {
+"notes": 568,
+"mid": 6.2,
+"over25": 6,
+"over40": 3
+},
+"MASTER": {
+"notes": 650,
+"mid": 6.5,
+"over25": 7,
+"over40": 4
+},
+"HELL": {
+"notes": 762,
+"mid": 7.5,
+"over25": 12,
+"over40": 9
+}
+},
+"badSec": [
+0,
+150
+],
+"overlapNow": 2.02,
+"overlapFit": 1.94
+},
+"the_city_beneath_the_comets": {
+"kind": "小さい",
+"registered": 170.466,
+"measured": 171.32,
+"tempoRange": [
+83.68,
+85.66,
+87.57
+],
+"charts": {
+"EASY": {
+"notes": 325,
+"mid": 3.6,
+"over25": 13,
+"over40": 7
+},
+"NORMAL": {
+"notes": 376,
+"mid": 3.1,
+"over25": 14,
+"over40": 9
+},
+"HARD": {
+"notes": 522,
+"mid": 4.2,
+"over25": 17,
+"over40": 11
+},
+"EXPERT": {
+"notes": 628,
+"mid": 3.5,
+"over25": 16,
+"over40": 10
+},
+"MASTER": {
+"notes": 726,
+"mid": 4.3,
+"over25": 20,
+"over40": 15
+},
+"HELL": {
+"notes": 655,
+"mid": 4.1,
+"over25": 19,
+"over40": 13
+}
+},
+"badSec": [
+0,
+10,
+20,
+30,
+40,
+150
+],
+"overlapNow": 2.07,
+"overlapFit": 2.7
+},
+"six_eternel_beat": {
+"kind": "問題なし",
+"registered": 275.99,
+"measured": 276.0,
+"tempoRange": [
+137.95,
+138.0,
+138.67
+],
+"charts": {
+"EASY": {
+"notes": 359,
+"mid": 3.4,
+"over25": 9,
+"over40": 3
+},
+"NORMAL": {
+"notes": 435,
+"mid": 3.5,
+"over25": 10,
+"over40": 3
+},
+"HARD": {
+"notes": 569,
+"mid": 4.0,
+"over25": 13,
+"over40": 6
+},
+"EXPERT": {
+"notes": 704,
+"mid": 3.8,
+"over25": 15,
+"over40": 8
+},
+"MASTER": {
+"notes": 789,
+"mid": 4.1,
+"over25": 18,
+"over40": 11
+},
+"HELL": {
+"notes": 804,
+"mid": 4.5,
+"over25": 19,
+"over40": 12
+}
+},
+"badSec": [
+0,
+10
+],
+"overlapNow": 1.93,
+"overlapFit": 1.85
+},
+"rose_short": {
+"kind": "問題なし",
+"registered": 125.0,
+"measured": 125.02,
+"tempoRange": [
+123.49,
+125.01,
+127.3
+],
+"charts": {
+"EASY": {
+"notes": 113,
+"mid": 1.5,
+"over25": 3,
+"over40": 0
+},
+"NORMAL": {
+"notes": 131,
+"mid": 1.4,
+"over25": 3,
+"over40": 0
+},
+"HARD": {
+"notes": 183,
+"mid": 1.5,
+"over25": 5,
+"over40": 1
+},
+"EXPERT": {
+"notes": 286,
+"mid": 1.6,
+"over25": 5,
+"over40": 1
+},
+"MASTER": {
+"notes": 356,
+"mid": 1.8,
+"over25": 5,
+"over40": 2
+},
+"HELL": {
+"notes": 434,
+"mid": 2.4,
+"over25": 10,
+"over40": 5
+}
+},
+"badSec": [],
+"overlapNow": 4.08,
+"overlapFit": 3.76
+},
+"six_eternel_remix": {
+"kind": "問題なし",
+"registered": 162.641,
+"measured": 162.68,
+"tempoRange": [
+162.47,
+162.65,
+162.87
+],
+"charts": {
+"EASY": {
+"notes": 213,
+"mid": 3.0,
+"over25": 2,
+"over40": 0
+},
+"NORMAL": {
+"notes": 244,
+"mid": 3.0,
+"over25": 3,
+"over40": 2
+},
+"HARD": {
+"notes": 333,
+"mid": 3.2,
+"over25": 3,
+"over40": 1
+},
+"EXPERT": {
+"notes": 401,
+"mid": 3.3,
+"over25": 3,
+"over40": 1
+},
+"MASTER": {
+"notes": 456,
+"mid": 3.3,
+"over25": 4,
+"over40": 2
+},
+"HELL": {
+"notes": 524,
+"mid": 3.6,
+"over25": 7,
+"over40": 5
+}
+},
+"badSec": [
+0
+],
+"overlapNow": 3.09,
+"overlapFit": 3.23
+},
+"paranoia_revolution": {
+"kind": "問題なし",
+"registered": 180.0,
+"measured": 179.98,
+"tempoRange": [
+89.94,
+90.0,
+90.01
+],
+"charts": {
+"EASY": {
+"notes": 263,
+"mid": 1.7,
+"over25": 0,
+"over40": 0
+},
+"NORMAL": {
+"notes": 342,
+"mid": 1.8,
+"over25": 0,
+"over40": 0
+},
+"HARD": {
+"notes": 408,
+"mid": 1.8,
+"over25": 1,
+"over40": 0
+},
+"EXPERT": {
+"notes": 542,
+"mid": 1.9,
+"over25": 1,
+"over40": 0
+},
+"MASTER": {
+"notes": 613,
+"mid": 1.9,
+"over25": 1,
+"over40": 0
+},
+"HELL": {
+"notes": 623,
+"mid": 1.9,
+"over25": 1,
+"over40": 0
+}
+},
+"badSec": [],
+"overlapNow": 3.63,
+"overlapFit": 3.66
+},
+"tsuki_ga_michiru_mae_ni_short": {
+"kind": "測り方",
+"registered": 188.0,
+"measured": 188.02,
+"tempoRange": [
+93.89,
+94.01,
+94.18
+],
+"charts": {
+"EASY": {
+"notes": 233,
+"mid": 6.9,
+"over25": 4,
+"over40": 1
+},
+"NORMAL": {
+"notes": 268,
+"mid": 7.0,
+"over25": 4,
+"over40": 1
+},
+"HARD": {
+"notes": 354,
+"mid": 7.4,
+"over25": 5,
+"over40": 2
+},
+"EXPERT": {
+"notes": 431,
+"mid": 8.1,
+"over25": 5,
+"over40": 2
+},
+"MASTER": {
+"notes": 504,
+"mid": 8.0,
+"over25": 9,
+"over40": 6
+},
+"HELL": {
+"notes": 562,
+"mid": 8.0,
+"over25": 12,
+"over40": 9
+}
+},
+"badSec": [
+50
+],
+"overlapNow": 1.69,
+"overlapFit": 1.73
+},
+"makutsu_no_senritsu": {
+"kind": "全体",
+"registered": 143.903,
+"measured": 145.87,
+"tempoRange": [
+143.87,
+145.87,
+148.17
+],
+"charts": {
+"EASY": {
+"notes": 273,
+"mid": 16.2,
+"over25": 34,
+"over40": 15
+},
+"NORMAL": {
+"notes": 316,
+"mid": 15.1,
+"over25": 34,
+"over40": 13
+},
+"HARD": {
+"notes": 432,
+"mid": 15.9,
+"over25": 33,
+"over40": 13
+},
+"EXPERT": {
+"notes": 473,
+"mid": 13.9,
+"over25": 31,
+"over40": 12
+},
+"MASTER": {
+"notes": 536,
+"mid": 13.6,
+"over25": 30,
+"over40": 11
+},
+"HELL": {
+"notes": 477,
+"mid": 15.2,
+"over25": 31,
+"over40": 12
+}
+},
+"badSec": [
+40,
+50,
+60,
+70,
+80,
+90,
+100,
+110,
+120,
+130,
+140
+],
+"overlapNow": 1.42,
+"overlapFit": 2.68
+},
+"sweet_trap_short": {
+"kind": "問題なし",
+"registered": 170.0,
+"measured": 169.98,
+"tempoRange": [
+169.97,
+170.0,
+170.05
+],
+"charts": {
+"EASY": {
+"notes": 190,
+"mid": 1.1,
+"over25": 0,
+"over40": 0
+},
+"NORMAL": {
+"notes": 228,
+"mid": 1.2,
+"over25": 0,
+"over40": 0
+},
+"HARD": {
+"notes": 317,
+"mid": 1.2,
+"over25": 0,
+"over40": 0
+},
+"EXPERT": {
+"notes": 346,
+"mid": 1.2,
+"over25": 1,
+"over40": 0
+},
+"MASTER": {
+"notes": 404,
+"mid": 1.3,
+"over25": 1,
+"over40": 0
+},
+"HELL": {
+"notes": 418,
+"mid": 1.2,
+"over25": 1,
+"over40": 0
+}
+},
+"badSec": [],
+"overlapNow": 4.05,
+"overlapFit": 4.09
+},
+"emerald_rush": {
+"kind": "小さい",
+"registered": 151.507,
+"measured": 151.5,
+"tempoRange": [
+112.29,
+113.64,
+114.35
+],
+"charts": {
+"EASY": {
+"notes": 193,
+"mid": 5.8,
+"over25": 2,
+"over40": 1
+},
+"NORMAL": {
+"notes": 217,
+"mid": 5.8,
+"over25": 2,
+"over40": 1
+},
+"HARD": {
+"notes": 301,
+"mid": 6.2,
+"over25": 16,
+"over40": 6
+},
+"EXPERT": {
+"notes": 368,
+"mid": 6.9,
+"over25": 18,
+"over40": 6
+},
+"MASTER": {
+"notes": 424,
+"mid": 8.1,
+"over25": 29,
+"over40": 11
+},
+"HELL": {
+"notes": 482,
+"mid": 12.2,
+"over25": 39,
+"over40": 13
+}
+},
+"badSec": [
+0,
+40,
+110,
+140
+],
+"overlapNow": 2.65,
+"overlapFit": 3.7
+},
+"freedom_dive": {
+"kind": "全体",
+"registered": 222.22,
+"measured": 222.24,
+"tempoRange": [
+110.24,
+111.13,
+112.04
+],
+"charts": {
+"EASY": {
+"notes": 375,
+"mid": 42.2,
+"over25": 81,
+"over40": 58
+},
+"NORMAL": {
+"notes": 474,
+"mid": 55.4,
+"over25": 60,
+"over40": 59
+},
+"HARD": {
+"notes": 556,
+"mid": 22.9,
+"over25": 49,
+"over40": 49
+},
+"EXPERT": {
+"notes": 732,
+"mid": 19.2,
+"over25": 45,
+"over40": 44
+},
+"MASTER": {
+"notes": 804,
+"mid": 19.2,
+"over25": 46,
+"over40": 45
+},
+"HELL": {
+"notes": 782,
+"mid": 19.2,
+"over25": 45,
+"over40": 44
+}
+},
+"badSec": [
+40,
+50,
+60,
+70,
+90,
+100,
+110,
+120,
+130,
+140
+],
+"overlapNow": 1.45,
+"overlapFit": 1.78
+},
+"big_bridge_no_shitou": {
+"kind": "問題なし",
+"registered": 177.72,
+"measured": 177.72,
+"tempoRange": [
+88.71,
+88.9,
+89.17
+],
+"charts": {
+"EASY": {
+"notes": 345,
+"mid": 4.0,
+"over25": 2,
+"over40": 1
+},
+"NORMAL": {
+"notes": 400,
+"mid": 3.8,
+"over25": 2,
+"over40": 1
+},
+"HARD": {
+"notes": 538,
+"mid": 3.9,
+"over25": 2,
+"over40": 1
+},
+"EXPERT": {
+"notes": 651,
+"mid": 4.0,
+"over25": 2,
+"over40": 2
+},
+"MASTER": {
+"notes": 768,
+"mid": 4.2,
+"over25": 3,
+"over40": 2
+},
+"HELL": {
+"notes": 714,
+"mid": 4.5,
+"over25": 5,
+"over40": 4
+}
+},
+"badSec": [
+0
+],
+"overlapNow": 3.6,
+"overlapFit": 4.06
+},
+"evans": {
+"kind": "問題なし",
+"registered": 184.975,
+"measured": 184.98,
+"tempoRange": [
+92.48,
+92.49,
+92.53
+],
+"charts": {
+"EASY": {
+"notes": 218,
+"mid": 3.0,
+"over25": 1,
+"over40": 0
+},
+"NORMAL": {
+"notes": 247,
+"mid": 2.7,
+"over25": 1,
+"over40": 0
+},
+"HARD": {
+"notes": 343,
+"mid": 2.8,
+"over25": 3,
+"over40": 1
+},
+"EXPERT": {
+"notes": 408,
+"mid": 2.9,
+"over25": 2,
+"over40": 0
+},
+"MASTER": {
+"notes": 561,
+"mid": 3.0,
+"over25": 4,
+"over40": 2
+},
+"HELL": {
+"notes": 462,
+"mid": 3.0,
+"over25": 5,
+"over40": 4
+}
+},
+"badSec": [],
+"overlapNow": 2.33,
+"overlapFit": 2.46
+},
+"winter_fall_short": {
+"kind": "測り方",
+"registered": 166.09,
+"measured": 166.08,
+"tempoRange": [
+165.82,
+166.16,
+170.15
+],
+"charts": {
+"EASY": {
+"notes": 143,
+"mid": 6.5,
+"over25": 3,
+"over40": 1
+},
+"NORMAL": {
+"notes": 173,
+"mid": 6.9,
+"over25": 3,
+"over40": 1
+},
+"HARD": {
+"notes": 240,
+"mid": 8.2,
+"over25": 5,
+"over40": 1
+},
+"EXPERT": {
+"notes": 378,
+"mid": 8.4,
+"over25": 8,
+"over40": 2
+},
+"MASTER": {
+"notes": 413,
+"mid": 8.2,
+"over25": 8,
+"over40": 2
+},
+"HELL": {
+"notes": 398,
+"mid": 8.4,
+"over25": 8,
+"over40": 2
+}
+},
+"badSec": [
+0,
+20
+],
+"overlapNow": 1.64,
+"overlapFit": 1.55
+},
+"departure_short": {
+"kind": "全体",
+"registered": 156.25,
+"measured": 176.0,
+"tempoRange": [
+87.96,
+88.03,
+89.68
+],
+"charts": {
+"EASY": {
+"notes": 117,
+"mid": 20.8,
+"over25": 42,
+"over40": 19
+},
+"NORMAL": {
+"notes": 133,
+"mid": 22.1,
+"over25": 42,
+"over40": 19
+},
+"HARD": {
+"notes": 182,
+"mid": 22.2,
+"over25": 43,
+"over40": 18
+},
+"EXPERT": {
+"notes": 222,
+"mid": 22.8,
+"over25": 46,
+"over40": 21
+},
+"MASTER": {
+"notes": 250,
+"mid": 22.8,
+"over25": 43,
+"over40": 19
+},
+"HELL": {
+"notes": 289,
+"mid": 23.3,
+"over25": 46,
+"over40": 20
+}
+},
+"badSec": [
+0,
+10,
+30,
+40,
+50,
+60,
+70,
+90,
+100
+],
+"overlapNow": 1.34,
+"overlapFit": 1.74
+},
+"coconatsu": {
+"kind": "問題なし",
+"registered": 174.94,
+"measured": 175.0,
+"tempoRange": [
+87.49,
+87.5,
+87.51
+],
+"charts": {
+"EASY": {
+"notes": 159,
+"mid": 2.5,
+"over25": 0,
+"over40": 0
+},
+"NORMAL": {
+"notes": 180,
+"mid": 2.6,
+"over25": 0,
+"over40": 0
+},
+"HARD": {
+"notes": 253,
+"mid": 2.6,
+"over25": 0,
+"over40": 0
+},
+"EXPERT": {
+"notes": 314,
+"mid": 2.5,
+"over25": 0,
+"over40": 0
+},
+"MASTER": {
+"notes": 350,
+"mid": 2.3,
+"over25": 0,
+"over40": 0
+},
+"HELL": {
+"notes": 414,
+"mid": 2.3,
+"over25": 0,
+"over40": 0
+}
+},
+"badSec": [],
+"overlapNow": 4.16,
+"overlapFit": 3.95
+},
+"kaze_ga_soyogu": {
+"kind": "問題なし",
+"registered": 118.88,
+"measured": 118.88,
+"tempoRange": [
+118.84,
+118.87,
+118.92
+],
+"charts": {
+"EASY": {
+"notes": 81,
+"mid": 2.5,
+"over25": 1,
+"over40": 1
+},
+"NORMAL": {
+"notes": 94,
+"mid": 2.5,
+"over25": 1,
+"over40": 0
+},
+"HARD": {
+"notes": 126,
+"mid": 2.7,
+"over25": 2,
+"over40": 1
+},
+"EXPERT": {
+"notes": 167,
+"mid": 2.7,
+"over25": 1,
+"over40": 1
+},
+"MASTER": {
+"notes": 193,
+"mid": 2.8,
+"over25": 1,
+"over40": 1
+},
+"HELL": {
+"notes": 193,
+"mid": 2.8,
+"over25": 1,
+"over40": 1
+}
+},
+"badSec": [],
+"overlapNow": 3.0,
+"overlapFit": 2.79
+},
+"humanoid": {
+"kind": "問題なし",
+"registered": 159.005,
+"measured": 159.0,
+"tempoRange": [
+158.92,
+159.01,
+159.09
+],
+"charts": {
+"EASY": {
+"notes": 247,
+"mid": 4.7,
+"over25": 3,
+"over40": 1
+},
+"NORMAL": {
+"notes": 317,
+"mid": 5.1,
+"over25": 3,
+"over40": 1
+},
+"HARD": {
+"notes": 358,
+"mid": 5.0,
+"over25": 4,
+"over40": 2
+},
+"EXPERT": {
+"notes": 444,
+"mid": 5.6,
+"over25": 6,
+"over40": 2
+},
+"MASTER": {
+"notes": 606,
+"mid": 5.9,
+"over25": 4,
+"over40": 2
+},
+"HELL": {
+"notes": 615,
+"mid": 5.7,
+"over25": 5,
+"over40": 3
+}
+},
+"badSec": [],
+"overlapNow": 2.11,
+"overlapFit": 2.05
+},
+"4u_hitasura": {
+"kind": "測り方",
+"registered": 144.993,
+"measured": 145.0,
+"tempoRange": [
+144.18,
+145.0,
+145.24
+],
+"charts": {
+"EASY": {
+"notes": 136,
+"mid": 8.8,
+"over25": 4,
+"over40": 0
+},
+"NORMAL": {
+"notes": 160,
+"mid": 9.5,
+"over25": 3,
+"over40": 0
+},
+"HARD": {
+"notes": 216,
+"mid": 8.7,
+"over25": 4,
+"over40": 0
+},
+"EXPERT": {
+"notes": 259,
+"mid": 8.6,
+"over25": 4,
+"over40": 0
+},
+"MASTER": {
+"notes": 297,
+"mid": 8.8,
+"over25": 5,
+"over40": 0
+},
+"HELL": {
+"notes": 356,
+"mid": 8.7,
+"over25": 3,
+"over40": 0
+}
+},
+"badSec": [
+0,
+10,
+80,
+110
+],
+"overlapNow": 2.1,
+"overlapFit": 2.16
+},
+"close_to_your_heart": {
+"kind": "問題なし",
+"registered": 129.967,
+"measured": 129.96,
+"tempoRange": [
+129.91,
+129.97,
+130.33
+],
+"charts": {
+"EASY": {
+"notes": 161,
+"mid": 1.4,
+"over25": 3,
+"over40": 0
+},
+"NORMAL": {
+"notes": 187,
+"mid": 1.4,
+"over25": 3,
+"over40": 1
+},
+"HARD": {
+"notes": 260,
+"mid": 1.7,
+"over25": 2,
+"over40": 0
+},
+"EXPERT": {
+"notes": 311,
+"mid": 1.9,
+"over25": 3,
+"over40": 0
+},
+"MASTER": {
+"notes": 356,
+"mid": 1.9,
+"over25": 2,
+"over40": 0
+},
+"HELL": {
+"notes": 425,
+"mid": 2.0,
+"over25": 2,
+"over40": 0
+}
+},
+"badSec": [
+0
+],
+"overlapNow": 3.83,
+"overlapFit": 3.95
+},
+"dear_santa_short": {
+"kind": "問題なし",
+"registered": 200.01,
+"measured": 200.02,
+"tempoRange": [
+99.96,
+100.0,
+100.05
+],
+"charts": {
+"EASY": {
+"notes": 186,
+"mid": 1.8,
+"over25": 4,
+"over40": 1
+},
+"NORMAL": {
+"notes": 213,
+"mid": 1.9,
+"over25": 5,
+"over40": 2
+},
+"HARD": {
+"notes": 287,
+"mid": 2.7,
+"over25": 14,
+"over40": 6
+},
+"EXPERT": {
+"notes": 339,
+"mid": 2.8,
+"over25": 14,
+"over40": 6
+},
+"MASTER": {
+"notes": 403,
+"mid": 3.2,
+"over25": 19,
+"over40": 11
+},
+"HELL": {
+"notes": 340,
+"mid": 2.9,
+"over25": 15,
+"over40": 7
+}
+},
+"badSec": [],
+"overlapNow": 2.27,
+"overlapFit": 2.62
+},
+"rpg_short": {
+"kind": "問題なし",
+"registered": 174.998,
+"measured": 174.98,
+"tempoRange": [
+87.48,
+87.49,
+87.53
+],
+"charts": {
+"EASY": {
+"notes": 152,
+"mid": 1.5,
+"over25": 4,
+"over40": 0
+},
+"NORMAL": {
+"notes": 178,
+"mid": 1.7,
+"over25": 3,
+"over40": 0
+},
+"HARD": {
+"notes": 244,
+"mid": 1.8,
+"over25": 4,
+"over40": 1
+},
+"EXPERT": {
+"notes": 292,
+"mid": 1.6,
+"over25": 4,
+"over40": 1
+},
+"MASTER": {
+"notes": 338,
+"mid": 1.6,
+"over25": 5,
+"over40": 1
+},
+"HELL": {
+"notes": 399,
+"mid": 1.7,
+"over25": 4,
+"over40": 1
+}
+},
+"badSec": [],
+"overlapNow": 3.07,
+"overlapFit": 2.86
+},
+"anima": {
+"kind": "問題なし",
+"registered": 183.5,
+"measured": 183.48,
+"tempoRange": [
+91.73,
+91.75,
+91.77
+],
+"charts": {
+"EASY": {
+"notes": 211,
+"mid": 1.1,
+"over25": 0,
+"over40": 0
+},
+"NORMAL": {
+"notes": 254,
+"mid": 1.2,
+"over25": 0,
+"over40": 0
+},
+"HARD": {
+"notes": 353,
+"mid": 1.4,
+"over25": 0,
+"over40": 0
+},
+"EXPERT": {
+"notes": 441,
+"mid": 1.3,
+"over25": 1,
+"over40": 1
+},
+"MASTER": {
+"notes": 569,
+"mid": 1.5,
+"over25": 1,
+"over40": 1
+},
+"HELL": {
+"notes": 522,
+"mid": 1.4,
+"over25": 1,
+"over40": 1
+}
+},
+"badSec": [],
+"overlapNow": 2.27,
+"overlapFit": 2.51
+},
+"monster_short": {
+"kind": "問題なし",
+"registered": 135.01,
+"measured": 134.98,
+"tempoRange": [
+134.94,
+134.99,
+135.08
+],
+"charts": {
+"EASY": {
+"notes": 126,
+"mid": 2.2,
+"over25": 2,
+"over40": 2
+},
+"NORMAL": {
+"notes": 144,
+"mid": 2.2,
+"over25": 1,
+"over40": 1
+},
+"HARD": {
+"notes": 194,
+"mid": 2.3,
+"over25": 3,
+"over40": 2
+},
+"EXPERT": {
+"notes": 235,
+"mid": 2.3,
+"over25": 2,
+"over40": 1
+},
+"MASTER": {
+"notes": 276,
+"mid": 2.5,
+"over25": 2,
+"over40": 1
+},
+"HELL": {
+"notes": 317,
+"mid": 2.5,
+"over25": 2,
+"over40": 2
+}
+},
+"badSec": [],
+"overlapNow": 3.25,
+"overlapFit": 3.36
+},
+"black_shout": {
+"kind": "問題なし",
+"registered": 185.07,
+"measured": 185.02,
+"tempoRange": [
+91.49,
+92.4,
+92.63
+],
+"charts": {
+"EASY": {
+"notes": 207,
+"mid": 5.6,
+"over25": 3,
+"over40": 0
+},
+"NORMAL": {
+"notes": 245,
+"mid": 5.9,
+"over25": 4,
+"over40": 1
+},
+"HARD": {
+"notes": 328,
+"mid": 6.2,
+"over25": 5,
+"over40": 2
+},
+"EXPERT": {
+"notes": 401,
+"mid": 6.3,
+"over25": 7,
+"over40": 4
+},
+"MASTER": {
+"notes": 455,
+"mid": 6.0,
+"over25": 10,
+"over40": 7
+},
+"HELL": {
+"notes": 508,
+"mid": 6.6,
+"over25": 12,
+"over40": 10
+}
+},
+"badSec": [
+70
+],
+"overlapNow": 1.87,
+"overlapFit": 2.0
+},
+"midnight_studio_short": {
+"kind": "問題なし",
+"registered": 147.969,
+"measured": 148.0,
+"tempoRange": [
+146.84,
+147.95,
+148.09
+],
+"charts": {
+"EASY": {
+"notes": 97,
+"mid": 3.3,
+"over25": 3,
+"over40": 0
+},
+"NORMAL": {
+"notes": 110,
+"mid": 3.5,
+"over25": 3,
+"over40": 0
+},
+"HARD": {
+"notes": 146,
+"mid": 3.6,
+"over25": 3,
+"over40": 0
+},
+"EXPERT": {
+"notes": 177,
+"mid": 3.6,
+"over25": 4,
+"over40": 0
+},
+"MASTER": {
+"notes": 207,
+"mid": 3.9,
+"over25": 4,
+"over40": 0
+},
+"HELL": {
+"notes": 234,
+"mid": 4.6,
+"over25": 5,
+"over40": 1
+}
+},
+"badSec": [
+0,
+20
+],
+"overlapNow": 3.42,
+"overlapFit": 3.4
+},
+"haruka": {
+"kind": "問題なし",
+"registered": 199.96,
+"measured": 200.0,
+"tempoRange": [
+99.98,
+100.0,
+100.02
+],
+"charts": {
+"EASY": {
+"notes": 206,
+"mid": 5.7,
+"over25": 4,
+"over40": 1
+},
+"NORMAL": {
+"notes": 231,
+"mid": 5.5,
+"over25": 5,
+"over40": 1
+},
+"HARD": {
+"notes": 322,
+"mid": 6.0,
+"over25": 8,
+"over40": 4
+},
+"EXPERT": {
+"notes": 389,
+"mid": 6.5,
+"over25": 10,
+"over40": 6
+},
+"MASTER": {
+"notes": 454,
+"mid": 7.1,
+"over25": 15,
+"over40": 10
+},
+"HELL": {
+"notes": 492,
+"mid": 7.8,
+"over25": 18,
+"over40": 14
+}
+},
+"badSec": [],
+"overlapNow": 2.26,
+"overlapFit": 2.94
+},
+"wrath_of_the_thorn_king": {
+"kind": "全体",
+"registered": 141.507,
+"measured": 106.4,
+"tempoRange": [
+104.75,
+106.42,
+107.44
+],
+"charts": {
+"EASY": {
+"notes": 106,
+"mid": 9.5,
+"over25": 9,
+"over40": 4
+},
+"NORMAL": {
+"notes": 124,
+"mid": 9.0,
+"over25": 8,
+"over40": 3
+},
+"HARD": {
+"notes": 166,
+"mid": 10.6,
+"over25": 16,
+"over40": 7
+},
+"EXPERT": {
+"notes": 201,
+"mid": 10.8,
+"over25": 21,
+"over40": 10
+},
+"MASTER": {
+"notes": 229,
+"mid": 12.8,
+"over25": 26,
+"over40": 14
+},
+"HELL": {
+"notes": 253,
+"mid": 14.1,
+"over25": 27,
+"over40": 13
+}
+},
+"badSec": [
+0,
+10,
+30,
+50,
+60,
+70,
+80
+],
+"overlapNow": 1.69,
+"overlapFit": 2.31
+},
+"crazy_party_night": {
+"kind": "問題なし",
+"registered": 127.993,
+"measured": 127.98,
+"tempoRange": [
+127.94,
+127.99,
+128.06
+],
+"charts": {
+"EASY": {
+"notes": 138,
+"mid": 2.4,
+"over25": 1,
+"over40": 0
+},
+"NORMAL": {
+"notes": 163,
+"mid": 2.6,
+"over25": 1,
+"over40": 0
+},
+"HARD": {
+"notes": 220,
+"mid": 2.3,
+"over25": 0,
+"over40": 0
+},
+"EXPERT": {
+"notes": 273,
+"mid": 2.2,
+"over25": 1,
+"over40": 0
+},
+"MASTER": {
+"notes": 307,
+"mid": 2.3,
+"over25": 1,
+"over40": 0
+},
+"HELL": {
+"notes": 363,
+"mid": 2.1,
+"over25": 1,
+"over40": 0
+}
+},
+"badSec": [],
+"overlapNow": 3.28,
+"overlapFit": 3.36
+},
+"rising_hope": {
+"kind": "問題なし",
+"registered": 190.0,
+"measured": 189.98,
+"tempoRange": [
+94.83,
+95.05,
+97.09
+],
+"charts": {
+"EASY": {
+"notes": 176,
+"mid": 5.6,
+"over25": 3,
+"over40": 2
+},
+"NORMAL": {
+"notes": 208,
+"mid": 4.9,
+"over25": 3,
+"over40": 2
+},
+"HARD": {
+"notes": 281,
+"mid": 5.2,
+"over25": 5,
+"over40": 4
+},
+"EXPERT": {
+"notes": 343,
+"mid": 5.0,
+"over25": 8,
+"over40": 6
+},
+"MASTER": {
+"notes": 393,
+"mid": 5.3,
+"over25": 12,
+"over40": 9
+},
+"HELL": {
+"notes": 439,
+"mid": 6.7,
+"over25": 17,
+"over40": 14
+}
+},
+"badSec": [
+0
+],
+"overlapNow": 1.9,
+"overlapFit": 1.84
+},
+"only_my_railgun": {
+"kind": "問題なし",
+"registered": 143.0,
+"measured": 143.0,
+"tempoRange": [
+142.95,
+143.0,
+143.09
+],
+"charts": {
+"EASY": {
+"notes": 146,
+"mid": 1.9,
+"over25": 1,
+"over40": 0
+},
+"NORMAL": {
+"notes": 169,
+"mid": 2.3,
+"over25": 2,
+"over40": 0
+},
+"HARD": {
+"notes": 227,
+"mid": 2.4,
+"over25": 4,
+"over40": 1
+},
+"EXPERT": {
+"notes": 282,
+"mid": 2.5,
+"over25": 4,
+"over40": 1
+},
+"MASTER": {
+"notes": 325,
+"mid": 2.5,
+"over25": 7,
+"over40": 2
+},
+"HELL": {
+"notes": 282,
+"mid": 3.1,
+"over25": 11,
+"over40": 4
+}
+},
+"badSec": [],
+"overlapNow": 2.19,
+"overlapFit": 2.16
+},
+"crossing_field": {
+"kind": "問題なし",
+"registered": 178.97,
+"measured": 178.96,
+"tempoRange": [
+89.44,
+89.55,
+91.4
+],
+"charts": {
+"EASY": {
+"notes": 161,
+"mid": 5.4,
+"over25": 5,
+"over40": 1
+},
+"NORMAL": {
+"notes": 183,
+"mid": 5.2,
+"over25": 7,
+"over40": 3
+},
+"HARD": {
+"notes": 249,
+"mid": 5.6,
+"over25": 6,
+"over40": 3
+},
+"EXPERT": {
+"notes": 308,
+"mid": 6.3,
+"over25": 6,
+"over40": 3
+},
+"MASTER": {
+"notes": 349,
+"mid": 6.9,
+"over25": 10,
+"over40": 6
+},
+"HELL": {
+"notes": 385,
+"mid": 7.4,
+"over25": 14,
+"over40": 9
+}
+},
+"badSec": [
+40
+],
+"overlapNow": 1.82,
+"overlapFit": 1.97
+},
+"sad_song_short": {
+"kind": "問題なし",
+"registered": 172.009,
+"measured": 172.0,
+"tempoRange": [
+85.98,
+86.0,
+86.03
+],
+"charts": {
+"EASY": {
+"notes": 143,
+"mid": 2.9,
+"over25": 9,
+"over40": 3
+},
+"NORMAL": {
+"notes": 162,
+"mid": 3.0,
+"over25": 9,
+"over40": 4
+},
+"HARD": {
+"notes": 219,
+"mid": 3.4,
+"over25": 11,
+"over40": 4
+},
+"EXPERT": {
+"notes": 269,
+"mid": 3.4,
+"over25": 12,
+"over40": 6
+},
+"MASTER": {
+"notes": 299,
+"mid": 4.1,
+"over25": 17,
+"over40": 8
+},
+"HELL": {
+"notes": 296,
+"mid": 4.2,
+"over25": 18,
+"over40": 8
+}
+},
+"badSec": [],
+"overlapNow": 2.67,
+"overlapFit": 2.76
+},
+"toriko": {
+"kind": "問題なし",
+"registered": 134.992,
+"measured": 135.0,
+"tempoRange": [
+89.97,
+89.98,
+90.06
+],
+"charts": {
+"EASY": {
+"notes": 74,
+"mid": 5.3,
+"over25": 6,
+"over40": 3
+},
+"NORMAL": {
+"notes": 83,
+"mid": 6.0,
+"over25": 8,
+"over40": 3
+},
+"HARD": {
+"notes": 116,
+"mid": 5.8,
+"over25": 6,
+"over40": 2
+},
+"EXPERT": {
+"notes": 136,
+"mid": 6.0,
+"over25": 6,
+"over40": 2
+},
+"MASTER": {
+"notes": 156,
+"mid": 6.4,
+"over25": 4,
+"over40": 1
+},
+"HELL": {
+"notes": 187,
+"mid": 6.3,
+"over25": 4,
+"over40": 1
+}
+},
+"badSec": [
+10,
+60
+],
+"overlapNow": 2.82,
+"overlapFit": 2.01
+}
+}
