@@ -1,11 +1,12 @@
 // t14　ユグドラシルの葉にキュービが明かりを当てる。敵の一撃でほどけた葉の向こうから、本物のハムが踏み込む。
 const BEAT_QUEST_SCENE_T14 = Object.freeze({
-  flow: [0, 1, 2, 3, 'N', [0, 6400], [6400, 7280, 4]], again: [0, 6400], key: [4310, 6220], hits: [4860],
-  num: (t, wide) => wide ? [0.21, 0.18] : [0.5, 0.16],
-  se: [[80,'k-gust-1',-6],[510,'mb-p-glint',-4],[1050,'k-gust-2',-6],[1430,'crit-ring',-6],
-    [1910,'k-foot-1',-4],[2460,'rise',-6],[2820,'k-whip-1',-2],[2990,'k-gust-1',0],[3290,'k-foot-2',-4],
-    [3700,'k-foot-1',-4],[3900,'k-foot-2',-3],[4100,'k-foot-1',-2],[4410,'k-foot-2',-2],[4740,'k-thrust-1',-1],
-    [4860,'k-palm-1',2],[4862,'low-3',2],[4870,'k-quake-1',0],[5170,'k-blast-1',-4],[5590,'k-body-2',-2],[6070,'mb-p-glint',-6]],
+  flow: [0, 1, 2, 3, 'N', [0, 7100], [7100, 7980, 4]], again: [0, 7100], key: [4110, 6740], hits: [5320],
+  num: (t, wide) => wide ? [0.193, 0.155] : [0.5, 0.139],
+  se: [[80,'k-gust-1',-6],[410,'mb-p-glint',-4],[990,'k-gust-2',-6],[1310,'crit-ring',-4],
+    [1800,'mb-p-leap',-3],[2160,'k-gust-1',-6],[2460,'k-foot-1',-3],[2660,'rise',-5],[3080,'k-whip-1',-2],
+    [3340,'k-gust-2',0],[3580,'k-foot-2',-4],[4070,'k-foot-1',-5],[4270,'k-foot-2',-4],
+    [4480,'k-foot-1',-2],[4680,'mb-p-gather-l',-4],[5070,'k-thrust-1',-1],[5320,'k-palm-1',2],[5324,'low-3',2],
+    [5340,'k-quake-1',0],[5510,'k-blast-1',-4],[5970,'k-body-2',-2],[6540,'mb-p-glint',-5]],
   stage: {
     rigs: { Ham: BEAT_QUEST_HAM_RIG, Yggdrasil: BEAT_QUEST_RIG_YGGDRASIL },
     team: [['im'], ['im'], ['im']], foe: ['im'],
@@ -51,7 +52,7 @@ const BEAT_QUEST_SCENE_T14 = Object.freeze({
   },
   draw: (K0,t) => {
     const K=beatQuestStageKit(K0), {g,W,H,U,wide,A,X,seg,mix,out,inn,cl,cap,pic,light,shadow,limp,body,rnd}=K;
-    const [ha,ky,yg]=cap.map(q=>q.art), {ham}=beatQuestHamKit(K), fox=beatQuestKyubiKit(K);
+    const [ha,ky,yg]=cap.map(q=>q.art), {ham,paw,reach}=beatQuestHamKit(K), fox=beatQuestKyubiKit(K);
     const stone=A.t14stone ? beatQuestGolemKit({...K,X:{...X,tex:k=>k==='golem-im'?A.t14stone:X.tex(k)}}).golem : null;
     const p=(s,e)=>seg(t,s,e), ease=u=>u*u*(3-2*u), hop=u=>Math.sin(Math.PI*u), {sin,cos}=Math;
     const floor=H*(wide?0.88:0.8), size=Math.min(U,wide?W/1.95:W);
@@ -74,135 +75,241 @@ const BEAT_QUEST_SCENE_T14 = Object.freeze({
       }
       return pos;
     };
-    const rush=ease(p(3620,4370)), step=inn(p(4630,4860)), shock=p(4860,5440), ending=out(p(5450,6070));
-    const zoom=t<1680?1.09+p(0,1680)*0.09:t<3620?1.08+0.14*p(1680,3020):t<4370?1.55:1.26+step*0.12-0.31*ending;
-    const im=X.tex('grove');
+    const go=(s,e)=>ease(p(s,e)), arc=(s,e)=>hop(p(s,e));
+    const cast=arc(100,1250), split=go(1160,1770), jump=p(1790,3210), lift=hop(jump);
+    const enter=go(2010,2740), wind=go(2600,3120), swing=inn(p(3100,3370));
+    const miss=out(p(3370,3660)), lost=go(3650,3910)-go(4120,4370), run=go(3940,4590);
+    const brace=go(4470,4990), step=inn(p(5010,5320)), impact=p(5320,5890), throwBack=out(p(5470,6010));
+    const recover=go(5650,6180), ending=go(6050,6650), power=brace-step, punch=step-recover;
+    const fade=(a,fn)=>{if(a<=0)return;g.save();g.globalAlpha*=Math.min(1,a);fn();g.restore();};
+    // 発光の中心を細く残した光条。発射点も着点も、動いている個体に合わせて動かす。
+    const ray=(x,y,u,v,w,c,core)=>{
+      const d=Math.hypot(u-x,v-y); if(d<1||w<=0)return;
+      g.save();g.translate(x,y);g.rotate(Math.atan2(v-y,u-x));
+      const grad=g.createLinearGradient(0,0,d,0);grad.addColorStop(0,c+'00');grad.addColorStop(.745,c);grad.addColorStop(1,core);
+      g.fillStyle=grad;g.beginPath();g.moveTo(0,0);g.lineTo(d*.82,-w);g.lineTo(d,0);g.lineTo(d*.82,w);g.closePath();g.fill();
+      g.fillStyle=core;g.beginPath();g.moveTo(.35*d,0);g.lineTo(.84*d,-.34*w);g.lineTo(d,0);g.lineTo(.84*d,.34*w);g.fill();g.restore();
+    };
+    const burst=(x,y,r,c,a)=>fade(a,()=>{
+      for(let j=0;j<4;j++){
+        const dx=cos(j*Math.PI/2+.19)*r,dy=sin(j*Math.PI/2+.19)*r;
+        ray(x+dx,y+dy,x,y,r*.096,c,'#fffde6');
+      }
+    });
+    const oval=(x,y,rx,ry,col,width,a,rot=0)=>fade(a,()=>{
+      if(rx<=0||ry<=0)return;
+      g.beginPath();g.ellipse(x,y,rx,ry,rot,0,Math.PI*2);g.strokeStyle=col;g.lineWidth=width;g.stroke();
+    });
+    // 位置が飛ばないよう、跳び越し・空振り・反撃を同じカメラで追う。
+    const im=X.tex('grove'),zoom=1.36+.11*run+.17*brace-.19*throwBack;
     g.save();
-    if(t>=4860 && t<5440) K.shake(U*0.035*(1-shock)**2);
+    if(!A.calm && t>=5320 && impact<1) K.shake(size*.026*(1-impact)**2);
     if(im && im.complete && im.naturalWidth) {
-      const w=im.naturalWidth,h=im.naturalHeight,z=Math.max(W/w,H/h)*zoom;
-      const pan=t<3620?0.45+0.08*sin(t/560):t<4370?0.89-rush*0.78:0.46+0.18*step-0.1*ending;
-      g.drawImage(im,(W-w*z)*pan,(H-h*z)*0.62,w*z,h*z);
+      const z=Math.max(W/im.naturalWidth,H/im.naturalHeight)*zoom,w=im.naturalWidth*z,h=im.naturalHeight*z;
+      g.drawImage(im,(W-w)*(.86+.118*split-.16*step),(H-h)*(.66-.13*lift),w,h);
     } else K.bg();
-    const dark=t<1680?0.2:0.23+0.23*hop(p(1850,3070))+0.36*hop(p(4740,5390));
-    K.fill('#0a2031',dark);
-    for(let i=0;i<23;i++){
+    K.fill('#09142c',.32+.17*cast+.12*arc(2580,3520)+.43*brace-.51*go(5520,6350));
+    for(let i=0;i<11;i++){
       const u=(rnd(61+i)+t/(4900+200*i))%1;
-      leaf(i,W*((rnd(i*3+72)+u*0.4)%1),H*u,size*(0.016+0.028*rnd(i+94)),0.71);
+      leaf(i,W*((rnd(i*3+72)+u*.4)%1),H*u,size*(.018+.022*rnd(i+94)),.5);
     }
-
-    if(t<1680){
-      // 提灯が点くと木の葉がハムに貼りつき、最後に本物が抜け出る。
-      const cast=hop(p(80,1130)),flash=hop(p(350,1490)),x=W*0.5,y=floor,h=size*(wide?0.64:0.7);
-      const f=size*(wide?0.56:0.45), l=wide?0.19:0.24,fy=wide?floor-f*0.1:H*0.46;
-      const lamp=friends(W*l,fy,W*(1-l),fy,f,cast,false);
-      if(lamp) for(let i=0;i<19;i++) {
-        const a=seg(t,470+i*22,920+i*22);
-        if(a<=0||a>=1)continue;
-        light('gY',mix(lamp[0],x,a),mix(lamp[1],y-h*(0.3+0.51*rnd(i+2)),a),h*0.08,hop(a));
+    const center=W*.5, base=size*(wide?.609:.605), decoyX=W*mix(.5,wide?.292:.202,split);
+    const dh=base*(1-(wide?.017:.175)*split), gone=go(1390,1980);
+    const left=W*(wide?.181:.24)-W*.18*gone, right=W-left;
+    const fy=(wide?floor-size*.021:H*.443)-size*.275*gone;
+    if(gone<1)fade(1-gone,()=>{
+      const f=size*(wide?.548:.449)*(1-.51*gone);
+      const lamp=friends(left,fy,right,fy,f,cast,false);
+      if(lamp && t<1600){
+        const u=out(p(305,995)), x=mix(lamp[0],center,u),y=mix(lamp[1],floor-base*.33,u);
+        fade(arc(295,1490),()=>{
+          for(const d of [-1,0,1])ray(lamp[0],lamp[1],x,y+base*d*.14,size*(d?.011:.027),'#ff9912','#fff9bb');
+          light('gY',x,y,size*.28,.66);burst(...lamp,size*.156,'#ffe987',1);
+        });
       }
-      const swap=ease(p(1000,1430)), skip=p(1290,1670);
-      shadow(x,h*0.25,0.36,y); light('gY',x,y-h*0.5,h*0.84,flash*0.68);
-      pic('decoy',x,y-h*0.5,h*0.577,h,{a:swap});
-      ham(ha,x+size*0.38*inn(skip),y-size*0.13*hop(skip),h,{a:1-swap*0.96,mid:0.48,
-        rot:0.075*sin(t/240)+0.17*skip,armL:{a:0.6*cast},armR:{a:0.66*cast},pose:{el:[-0.21*cast],er:[0.21*cast],hl:[-0.29*skip],hr:[0.34*skip]}});
-      for(let i=0;i<83;i++){
-        const a=seg(t,150+i*7,1040+i*7),v=ease(a);
-        if(a<=0||a>=1)continue;
-        leaf(i,mix(W*l,x+h*(rnd(2*i+1)-0.5)*0.41,v),mix(fy-f*0.8,y-h*(0.04+rnd(5*i+1)*0.92),v)-size*0.14*hop(a),
-          h*(0.057+0.068*rnd(i*5+7)),cl(hop(a)*3),t/136+i);
-      }
-    } else if(t<3620){
-      // 引き絞る → 空振り。拳が抜けた位置から上下へ葉をはがす。
-      const wind=ease(p(2180,2800)),swing=inn(p(2780,3020)),miss=out(p(3020,3460)),lost=ease(p(3290,3620));
-      const h=size*(wide?0.69:0.55),x=W*(wide?0.35:0.215),y=floor,dh=h*0.91;
-      const ex=x+size*(wide ? 0.86+0.05*wind-0.5*swing-0.04*miss : 0.433+0.007*wind-0.035*swing-0.012*miss);
-      const a=1-p(2960,3280);
-      shadow(x,dh*0.29,0.33*a,y);
-      light('gY',x,y-dh*0.48,dh*0.79,0.51*a);
-      if(a>0)for(const side of [-1,1]){
-        const sy=y-dh*(0.48+0.25*side),gap=dh*(1-a)*0.47;
-        g.save(); g.beginPath();g.rect(x-dh,sy-dh*0.25+gap*side,2*dh,dh*0.5);g.clip();
-        pic('decoy',x+0.01*dh*sin(t/93)-gap*0.38,y-dh*0.5+gap*side,dh*0.577,dh,{a,rot:side*(1-a)*0.51});g.restore();
-      }
-      foe(ex,y-size*0.035*hop(p(1790,2220)),h,{rot:0.12*wind-0.34*swing+0.06*lost,
-        L:[0.2+2.02*wind-1.13*swing-0.42*miss,-0.49*wind+0.6*swing],R:[0.2+(wide?0.28:0.055)*wind-0.47*swing,-0.36],
-        crouch:0.55*(wind-swing)+0.23*miss,nod:0.11*wind-0.24*swing+0.27*lost});
-      for(let i=0;i<88;i++){
-        const u=seg(t,2940+i*2,3640+i*4),d=out(u);
-        if(u<=0)continue;
-        const ang=rnd(i+39)*6.283,rr=(0.12+0.74*rnd(2*i+127))*d;
-        leaf(i,x+dh*(cos(ang)*rr-0.21*d),y-dh*0.47+dh*(sin(ang)*rr+u*u*0.58-0.3*d),
-          dh*(0.048+0.096*rnd(i+24)),1-inn(u),u*8);
-      }
-      if(lost>0)for(let i=-1;i<=1;i++){
-        const xx=ex-h*0.1,yy=y-h*1.02;
-        g.save();g.translate(xx,yy);g.rotate(i*0.59);g.scale(lost,lost);
-        g.fillStyle='#ffdc4a';g.strokeStyle='#803313';g.lineWidth=h*0.009;
-        g.beginPath();g.moveTo(0,0);g.lineTo(-h*0.025,-h*0.14);g.lineTo(h*0.025,-h*0.14);g.closePath();g.fill();g.stroke();g.restore();
-      }
-    } else if(t<4370){
-      // 右から本物が駆ける。交互の足運びに腕を振り、少し遅れて耳がついてくる。
-      const phase=(t-3700)*Math.PI/200,b=sin(phase),s=cos(phase),z=Math.abs(b);
-      const h=size*(wide?0.79:1.02),x=W*mix(wide?0.76:0.63,wide?0.38:0.4,rush);
-      shadow(x,h*(0.27-0.08*z),0.37-0.12*z,floor);
-      ham(ha,x,floor-h*0.065*z,h,{rot:-0.34+0.04*s,mid:0.53,armL:{a:0.68+0.54*s,curl:0.19*b},armR:{a:0.63-0.56*s,curl:-0.24*b},
-        pose:{hl:[0.54*s],hr:[-0.54*s],fl:[0.36*b],fr:[-0.36*b],el:[0.51+0.15*b],er:[0.46+0.12*b]}});
-      for(let i=0;i<19;i++){
-        const a=(rnd(i+68)+rush*1.17)%1;
-        leaf(i,W*a,floor-size*(0.04+0.26*rnd(i+115))*hop(a),size*(0.034+0.09*rnd(i+481)));
-      }
-    } else {
-      const brace=ease(p(4370,4640)), recoil=out(p(5030,5420)),settle=p(5340,5730),relax=ease(p(5340,5950));
-      const h=size*(wide?0.71:0.53), hh=h*1.23;
-      const ex=W*(wide?0.465:0.354)-size*(wide?0.083:0.004)*recoil;
-      const x0=W*(wide?0.465:0.354)+0.59*h, hx=mix(W*(wide?0.795:0.724)+size*0.024*brace,x0,step)+size*0.073*relax;
-      const hy=floor+0.04*h-size*0.065*(hop(p(4630,4860))+hop(settle));
-      const hitX=ex+h*0.22,hitY=floor-h*0.49-size*0.094*hop(recoil);
-      if(ending>0){
-        const f=size*(wide?0.33:0.377),y=wide?floor:H*0.44;
-        friends(wide?W*0.115:W*0.26,y,wide?W*0.22:W*0.74,wide?y-f*0.63:y,f*ending,0.58*hop(ending),true);
-      }
-      const fade=A.kill?1-p(5230,5680):1;
-      foe(ex,floor-size*0.094*hop(recoil),h,{rot:-0.08-0.107*step-0.09*recoil+0.19*relax,
-        L:[wide?0.61+0.58*step-0.94*relax:0.26+0.18*step-0.24*relax,wide?-0.39:-0.57,1,1.1],R:[-0.28-0.24*step+0.75*recoil,-0.34],
-        nod:0.08*brace+0.025*step-0.29*recoil,crouch:0.55*relax,a:fade});
-      if(t>=4860){
-        const split=out(p(4860,5070)),burn=1-p(5230,5560);
-        if(burn>0) {
-          light('gO',hitX,hitY,h*0.57,burn);
-          for(let i=0;i<6;i++){
-            const ang=2.04+0.416*i;
-            g.save();g.translate(hitX,hitY);g.rotate(ang);g.scale(h*split,h*split);
-            g.beginPath();g.moveTo(0,0);g.lineTo(0.096,0.016);g.lineTo(0.14,-0.017);g.lineTo(0.21,0.028);g.lineTo(0.26,-0.016);g.lineTo(i%2?0.31:0.35,0.019);
-            g.moveTo(0.14,-0.017);g.lineTo(0.19,-0.072);g.lineTo(0.224,-0.062);
-            g.globalAlpha=burn; g.lineJoin='round';
-            for(const [c,w] of [['#531c15',0.024],['#ff6a14',0.015],['#fffd96',0.007]]){g.strokeStyle=c;g.lineWidth=w;g.stroke();}
-            g.restore();
-          }
-        }
-      }
-      shadow(hx,h*0.34,0.34,floor+0.04*h);
-      const punch=step-relax,shift=brace-step;
-      ham(ha,hx,hy,hh,{rot:-0.1+0.23*shift-0.26*punch,mid:0.56,armR:{a:0.13+0.93*punch+0.29*shift,curl:-0.43*punch},
-        armL:{a:0.13+0.7*punch-0.3*shift,curl:0.07*punch+0.5*shift},
-        pose:{hl:[0.32*punch-0.27*shift],hr:[-0.32*punch+0.19*shift],el:[0.31*punch+0.09*sin(t/144)],er:[0.31*punch+0.09*sin(t/153)]}});
-      if(t>=4860 && shock<1){
-        const x=x0-0.275*hh,y=floor-h*0.49;
-        light('gY',x,y,h*(0.38-0.29*shock),1-shock);
-        light('gW',x,y,h*0.16,1-shock);
-        for(let i=0;i<39;i++){
-          const a=i*2.399,v=out(shock),d=h*(0.066+v*(0.14+0.77*rnd(9+i)));
-          g.save();g.translate(x+d*cos(a),y+d*sin(a)+h*shock*shock*0.34);g.rotate(a);
-          g.fillStyle=i%3?'#ffcc3b':'#fffec9';g.globalAlpha=1-shock;
-          g.beginPath();g.moveTo(h*0.014,0);g.lineTo(0,-h*0.011);g.lineTo(-h*(0.022+0.13*(1-v)),0);g.lineTo(0,h*0.011);g.fill();g.restore();
-        }
-        K.fill('#ffe88a',0.49*(1-p(4860,4940)));
+    });
+    // おとりは同じ場所に重ねて消し替えず、本物の足元から左に分離する。
+    if(t>800 && t<3720){
+      const decay=go(3330,3720), a=go(840,1270)*(1-decay);
+      shadow(decoyX,.26*dh,.42*a,floor);
+      light('gY',decoyX,floor-dh*.51,dh*.74,a*.45);
+      oval(decoyX,floor,dh*(.31+.09*arc(900,1800)),dh*.06,'#f8ffc8',2,a*.74);
+      // 拳が通った中央から葉がほどけ、耳の形が最後まで残る。
+      for(let j=0;j<9;j++){
+        const dist=Math.abs(j-4), f=go(3320+dist*40,3530+dist*52);
+        if(f>=1)continue;
+        const dy=dh*(j-4)/9;
+        g.save();g.translate(decoyX-dh*f*(.26+.126*rnd(j+8)),floor-dh*.5+dy*(1+.53*f));
+        g.rotate(f*(rnd(j+66)-.5)*1.21);g.beginPath();g.rect(-dh*.5,-dh/18-.6,dh,dh/9+1.2);g.clip();
+        pic('decoy',0,-dy,dh*.577,dh,{a:go(840,1270)*(1-f)});g.restore();
       }
     }
-    for(let i=0;i<14;i++){
-      const u=(rnd(53+i)+t/9300)%1;
-      leaf(i,u*W,H*(0.945+0.039*sin(i*7+t/418)),size*(0.035+0.084*rnd(i+662)),0.83,t/625);
+    if(t<1770){
+      for(let j=0;j<46;j++){
+        const v=seg(t,85+j*13,960+j*17);if(v<=0||v>=1)continue;
+        const q=ease(v),b=hop(q);
+        const x=mix(left,decoyX,q)+size*.126*sin(j*.21+q*7)*q;
+        const y=mix(fy-size*(wide?.45:.33),floor-dh*(.05+rnd(j+40)*.89),q)-size*.089*b;
+        leaf(j,x,y,size*(.039+.053*rnd(j+94)),cl(hop(v)*3),j+t/173);
+      }
+    }
+    const eh=size*mix(wide?.642:.502,wide?.654:.499,run)-size*(wide?.158:.069)*arc(2000,3000);
+    const enemyStart=W*(wide?.643:.609),strikeX=decoyX+eh*(stone?.878:.39);
+    const enemyEnd=W*(wide?.464:.352), ex=mix(mix(mix(W+size*.35,enemyStart,enter),strikeX,swing),enemyEnd,run)
+      -size*(wide?.131:.032)*throwBack+size*.055*ending;
+    const eye=arc(5480,5970),ey=floor-size*(.012*arc(2080,2770)+.058*eye);
+    const faceAngle=-.64+.52*lost+1.48*run-1.74*step;
+    if(t>2010)foe(ex,ey,eh,{
+      a:A.kill?1-go(5860,6320):1,rot:.038*wind-.15*swing+.065*run-.184*throwBack+.22*ending,
+      L:[.13+2.04*wind-.76*swing-.67*miss-.48*run+.65*punch,-.33*wind+.13*swing+.28*miss-.61*run,1,1,true],
+      R:[.05+.22*wind-.42*swing-.23*run+.65*throwBack,-.29],
+      look:faceAngle,nod:.17*wind-.28*swing+.27*miss-.24*step,crouch:.42*(wind-swing)+.31*(miss-run)+.46*ending,
+      face:t>=3610&&t<5140?'oops':t>=5140&&t<5860?'scared':''
+    });
+    if(t>=3130 && t<4220){
+      const sweep=arc(3160,3530),px=decoyX,py=floor-dh*.48;
+      if(sweep>0)fade(sweep*.68,()=>{
+        ray(ex,py-eh*.23,px-dh*.06,py,eh*.036,'#bcf9e2','#ffffde');
+        ray(ex,py-eh*.28,px,py-eh*.081,eh*.016,'#bcf9e2','#ffffde');
+      });
+      if(lost)for(let j=-1;j<=1;j++){
+        g.save();g.translate(ex-eh*.12,ey-eh*.97);g.rotate(j*.61);g.scale(lost,lost);
+        g.fillStyle='#ffdc4a';g.strokeStyle='#803313';g.lineWidth=eh*.011;
+        g.beginPath();g.moveTo(0,0);g.lineTo(-eh*.03,-eh*.141);g.lineTo(eh*.03,-eh*.141);g.closePath();g.fill();g.stroke();g.restore();
+      }
+      for(let j=0;j<71;j++){
+        const u=seg(t,3320+j*2,4000+j*3);if(u<=0||u>=1)continue;
+        const v=out(u),a=j*2.4,d=dh*v*(.283+.51*rnd(j+63));
+        leaf(j,px+d*cos(a)-dh*.148*v,py+d*sin(a)+dh*(u*u*.62-.28*v),dh*(.064+.086*rnd(j+5)),1-u*u,j+u*8);
+      }
+    }
+    if(ending>0){
+      const f=size*(wide?.317:.367),y=(wide?floor:H*.435)-size*.104*(1-ending);
+      fade(ending,()=>friends(wide?W*.107:W*.251,y,wide?W*.242:W*.744,wide?y-f*.618:y,f*(.7+.3*ending),arc(6060,6850),true));
+    }
+    // 本物は仲間が作った影から抜け、敵を弧を描いて跳び越す。着地後も位置関係を保つ。
+    const rhythm=(t-3980)*Math.PI/187,walk=arc(3890,4620),stride=cos(rhythm)*walk;
+    const rest=go(2860,3210), crouch=arc(1520,1900), bound=arc(5000,5320);
+    const sizeRun=size*(wide?.787:.622), backH=size*(wide?.515:.435);
+    const hh=mix(mix(base,backH,rest),sizeRun,run)-size*(wide?.368:.173)*lift+size*(wide?.065:.03)*ending;
+    const backX=W*(wide?.857:.815), beforeX=W*(wide?.764:.742), contactX=enemyEnd+eh*.635;
+    const hx=mix(mix(mix(center+size*.065*split,backX,ease(jump)),beforeX,run)+size*.039*power,contactX,step)
+      +size*(wide?.134:.105)*recover;
+    const floorHam=floor+size*.032*run;
+    const hy=floorHam-size*((wide?.602:.93)*lift+.066*Math.abs(sin(rhythm))*walk+.069*bound+.072*arc(5750,6120)
+      -.024*crouch-.026*power);
+    const tilt=.04*sin(t/171)+.123*crouch+.282*lift-.29*walk+.185*power-.334*punch;
+    const at=(u,v)=>[hx+hh*(u*cos(tilt)-(v+.53)*sin(tilt)),hy+hh*(u*sin(tilt)+(v+.53)*cos(tilt)-.53)];
+    const shoulder=at(-56/915,-416/915);
+    const warm=go(4100,4510)-go(6070,6430), hold=arc(4310,5330);
+    const glove=at(-.245-.053*cast+.096*power,-.335-.165*cast+.143*stride-.09*power);
+    // 肩から先の長さが切り替えの瞬間に縮まないよう、元の手首の位置から握り込む。
+    const leftArm=.13+.63*cast+.47*lift+.42*stride,flap=.15*sin(t/120)*lift;
+    const wrist=at((-56-207*sin(.981+leftArm))/915,(-416+207*cos(.981+leftArm))/915);
+    const palm=[mix(mix(wrist[0],glove[0],warm),enemyEnd+eh*.222,punch),
+      mix(mix(wrist[1],glove[1],warm),floor-eh*.506,punch)];
+    const fist=hh*(.072+.017*warm+.039*punch);
+    shadow(hx,hh*(.309-.108*lift),.39-.19*lift,floorHam);
+    if(t>940&&t<1920){
+      const flare=arc(940,1920);
+      light('gY',center,floor-base*.51,base*.84,flare*.57);
+      for(let i=0;i<18;i++){
+        const a=i*2.399,v=seg(t,980+i*7,1660+i*13);
+        burst(decoyX+base*(.2+.237*v)*cos(a),floor-base*.47+base*(.312+.244*v)*sin(a),
+          size*(.029+.042*rnd(i+28)),'#dcff8d',hop(v));
+      }
+    }
+    if(t>=1780&&t<2690){
+      for(let j=0;j<13;j++){
+        const q=seg(t,1750+18*j,2260+j*30),l=q*(.17+.164*rnd(j+39));
+        leaf(j,center+size*(.02+cos(j*2.4)*l),floor-size*hop(q)*(.046+.161*rnd(j+2)),
+          size*(.031+.019*rnd(j+3)),hop(q));
+      }
+    }
+    // 提灯と同じ金と葉の黄緑が拳に集まる。光を絞ってから、一歩の踏み込みで押し込む。
+    if(power>0){
+      for(let j=0;j<16;j++){
+        const q=seg(t,4360+j*22,4820+j*23),a=j*2.399+q*.85;
+        const x=palm[0],y=palm[1],d=hh*(.39-.31*q);
+        if(q<=0||q>=1)continue;
+        fade(hop(q),()=>ray(x+(d+hh*.106)*cos(a),y+(d+hh*.106)*sin(a),
+          x+d*cos(a),y+d*sin(a),hh*.008,j%2?'#f38e14':'#9cef3a','#fff7d3'));
+        if(j%2)leaf(j,x+d*cos(a),y+d*sin(a),hh*.066,hop(q),j+q*6);
+      }
+      light('gO',...palm,hh*.399,power*.91);
+      light('gY',...palm,hh*.218,hold*.86);
+    }
+    if(t>=5030&&t<5560){
+      const trail=arc(5030,5560);
+      for(let j=-2;j<=2;j++){
+        const dy=j*.039*hh;
+        fade(trail*.81,()=>ray(beforeX+hh*.03,palm[1]+dy*1.55+hh*.043,
+          palm[0],palm[1]+dy,size*(j===0?.06:.016),j%2?'#ff821d':'#ffdf58','#fff9cd'));
+      }
+    }
+    // 攻撃側の肩と拳を同じ座標で結び、見えている拳の先を発光点にする。
+    ham(ha,hx,hy,hh,{
+      rot:tilt,mid:.53,armL:{a:leftArm,curl:.05*stride,z:warm>0?0:1},
+      armR:{a:.105+.59*cast+.78*lift+.53*walk-.45*stride+.33*power+1.13*punch,curl:-.364*punch},
+      pose:{hl:[-.064*crouch-.46*lift+.548*stride+.345*punch-.31*power],
+        hr:[.078*crouch+.51*lift-.548*stride-.356*punch+.29*power],fl:[.267*lift+.383*stride],fr:[-.32*lift-.336*stride],
+        el:[-.191*cast-.69*lift+flap+.42*walk+.43*punch+.08*sin(t/142)],
+        er:[.192*cast-.51*lift+flap+.52*walk+.43*punch+.08*sin(t/143)]}
+    });
+    if(warm>0){
+      const [vx,vy]=palm;
+      reach(ha,...shoulder,hh*.046,vx,vy,fist*.744);
+      paw(ha,vx,vy,fist,{rot:-.44*power-.19*step});
+      if(power>0){
+        const r=fist*(1.11+.62*(1-hold));
+        oval(vx,vy,r,r,'#ffe38c',size*.009,power);
+        for(let j=0;j<3;j++)burst(vx+r*cos(j*2.094+t/114),vy+r*sin(j*2.094+t/114),size*.044,'#ff921a',power);
+      }
+    }
+    if(t>=5320&&t<6120){
+      // 命中の瞬間は拳を見せたまま約0.15秒止め、衝撃が抜ける方へ木の葉を散らす。
+      const x=enemyEnd+eh*.222-sizeRun*.081,y=floor-eh*.506;
+      const radiate=out(impact), release=go(5360,5710);
+      if(impact<1){
+        const flash=1-impact;
+        light('gO',x,y,eh*.894,flash*.87);
+        light('gY',x,y,eh*(.452-.266*impact),flash);
+        if(!A.calm)K.fill('#fff8ce',.18*(1-p(5320,5390)));
+        for(let j=0;j<17;j++){
+          const a=j*2.399,d=eh*(.197+.521*rnd(j+48))*(.62+.65*radiate);
+          const from=eh*(.035+.357*radiate),end=d+from;
+          // 顔へ伸びる二方向だけ、短い火花にする。
+          const len=sin(a)<-.29?.43:1;
+          fade(flash*flash,()=>ray(x+len*end*cos(a),y+len*end*sin(a),x+len*from*cos(a),y+len*from*sin(a),
+            eh*(.018+.018*rnd(j+54)),j%2?'#ff7a19':'#fade37','#fffde7'));
+        }
+        for(let j=0;j<2;j++){
+          const b=seg(t,5320+91*j,5710+j*126),r=eh*(.136+.652*out(b));
+          oval(x,y,r*.51,r,j?'#ffee62':'#fffce4',eh*(.024-.021*b),.91*(1-b),.136);
+        }
+        burst(x,y,eh*(.413-.265*impact),'#fff7ad',flash);
+        light('gW',x,y,eh*.21,flash);
+      }
+      // 裂け目は相手の体と一緒に動く。バラバラな放射線ではなく一本から枝分かれする傷。
+      const crack=go(5360,5540),glow=1-go(5720,6110);
+      if(crack>0)fade(glow,()=>{
+        g.translate(ex+eh*(.103-.151*throwBack),ey-eh*.524);g.rotate(-.091-.21*throwBack);g.scale(eh*crack,eh*crack);
+        const shape=new Path2D('M.154 .132L.079 .071L.061 .016L-.03 -.012L-.014 -.061L-.126 -.123L-.122 -.165 M-.03 -.012L-.129 .058L-.202 .036 M.061 .016L.13 -.032L.109 -.119L.148 -.181 M-.129 .058L-.139 .119');
+        g.lineJoin='round';
+        for(const [c,w] of [['#51201a',.029],['#ff7113',.018],['#fffaac',.007]]){
+          g.strokeStyle=c;g.lineWidth=w;g.stroke(shape);
+        }
+      });
+      const blow=p(5370,6120);
+      for(let j=0;j<29;j++){
+        const a=j*2.4,d=(.21+.84*rnd(j+19))*out(blow);
+        leaf(j,x+size*(cos(a)*d-.22*release),y+size*(sin(a)*d+.43*blow*blow),
+          size*(.036+.049*rnd(j+40)),arc(5360,6120),j+blow*9);
+      }
+    }
+    for(let j=0;j<10;j++){
+      const u=(rnd(53+j)+t/9300)%1;
+      leaf(j,u*W,H*(.953+.029*sin(j*7+t/418)),size*(.032+.071*rnd(j+662)),.72,t/625);
     }
     g.restore();
   }
