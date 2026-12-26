@@ -56,4 +56,4 @@ CHROMIUM_PATH=/opt/pw-browsers/chromium node $C/perf.cjs d45
 
 ## 確かめていない事
 
-実機(iPhone)での速さと見え方・染めた色・ゴーレム以外の敵の見え方。
+実機(iPhone)での速さと見え方・染めた色・ゴーレムとスエゾー以外の敵の見え方。
