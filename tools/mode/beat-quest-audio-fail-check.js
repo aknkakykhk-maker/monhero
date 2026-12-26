@@ -4,7 +4,7 @@
 //   曲の読み込みだけを断って(slow は、返事をしないまま)窓を出し、①何度やり直しても固まらない ②「クエストへ戻る」で同じ番のまま戦いへ戻り、体力・ガッツ・記録が変わらない
 //   ③つながった後は、続きから演奏できる を見る
 'use strict';
-require('./lib/beat-quest-battle-page')(async ({ page, must, ev, wait, click, has, coach, begin, fresh, until, notes, shot, HANDS, ATK, DEF, argOf }) => {
+require('./lib/beat-quest-battle-page')(async ({ page, must, ev, wait, click, has, coach, begin, fresh, tough, until, notes, shot, HANDS, ATK, DEF, argOf }) => {
   const ONLY = argOf('--only', 'attack,guard,first,lap,train,slow').split(',');
   let net = 'ok', cut = 0; const held = [];
   await page.route((u) => /\.(mp3|m4a|aac|ogg|wav)$/i.test(u.pathname), (r) => { if (net === 'ok') return r.fallback(); cut += 1; if (net === 'hang') { held.push(r); return undefined; } return r.abort('internetdisconnected'); });
@@ -13,7 +13,7 @@ require('./lib/beat-quest-battle-page')(async ({ page, must, ev, wait, click, ha
   const snap = () => ev(() => { const s = BEAT_QUEST_STORE.get(), b = s.battle; return JSON.stringify({ hp: b.members.map((m) => [m.hp, m.guts, m.x]), foe: b.foe.hp, log: b.log.length, round: b.round, over: b.over, key: beatQuestSceneKey(b), exp: s.party.members.map((m) => m.exp), saved: Object.keys(localStorage).filter((k) => /^mh_beat_quest/.test(k)).sort().map((k) => k + localStorage.getItem(k)).join('|').length }); });
   const WIN = { fail: ['[data-bq-audio-error]', '[data-bq-audio-retry]', '[data-bq-audio-exit]'], slow: ['[data-rhythm-audio-wait]', '[data-rhythm-audio-retry]', '[data-rhythm-audio-exit]'] };
   const lost = async (start, who, what, n = 3) => {
-    const sel = who === 'ally' ? ATK : DEF, slow = what === '遅い時'; await online(); await ev(() => BEAT_QUEST_STORE.update(() => ({ battle: null }))); net = slow ? 'hang' : 'fail'; cut = 0; await forget(); await start(); await until(who); // 戦いの前から電波が無い形。戦いの途中で切れた時は、控えの曲で続けられる
+    const sel = who === 'ally' ? ATK : DEF, slow = what === '遅い時'; await online(); await ev(() => BEAT_QUEST_STORE.update(() => ({ battle: null }))); net = slow ? 'hang' : 'fail'; cut = 0; await forget(); await start(); await tough(); await until(who); // 戦いの前から電波が無い形。戦いの途中で切れた時は、控えの曲で続けられる
     for (let i = 0; i < 80 && !(await has(sel)); i++) { await coach(); await page.waitForTimeout(150); }
     const before = await snap(); await begin(sel, what); void (async () => { for (let i = 0; i < 40; i++) { await ev(() => document.querySelector('[data-beat-quest-play-gate-next]')?.click()).catch(() => {}); await page.waitForTimeout(250).catch(() => {}); } })();
     const [ERR, RETRY, EXIT] = WIN[slow ? 'slow' : 'fail'], open = await wait(ERR, 30000).then(() => true, () => false); if (!open) { await shot(`${what}-窓なし`); await online(); return must(false, `${what}: 曲を断ったのに、知らせの窓が出ない(断った ${cut}回)`); }
