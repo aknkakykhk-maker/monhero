@@ -8,7 +8,7 @@ const S = (id, name, o) => ({ id, name, ...o });
 const at = (id) => async (s) => { if (s.lookAt === id) return; s.lookAt = ''; const v = require('../browser/visual-scenes').SCENES.find((x) => x.id === id); await s.backHome(); await s.dismissOverlays(6); if (!(await v.go(s))) throw new Error(`${id} へ進めない`); await s.page.waitForTimeout(700); s.lookAt = id; };
 // 魂格・超越まで育てた子で、その画面を開く(状態だけ。保存はしない)。使う道具は window-look-shoot.js の種に入っている
 const grown = (state) => async (s) => { await s.page.evaluate((g) => {
-  __S.masuMons[1]((l) => l.map((m) => (m.id === 'shot-0' ? { ...m, soulRankStage: 2, soulPointMaxReachedLevel: 560, soulPointBonus: 3, levelCap: 700, transcended: true, transcendPoints: 24, transcendStatPoints: { hp: 6, atk: 4, def: 0, guts: 0 } } : m)));
+  __S.masuMons[1]((l) => l.map((m) => (m.id === 'shot-0' ? { ...m, soulRankStage: 2, soulPointMaxReachedLevel: 560, soulPointBonus: 3, soulTraitLevels: { critRate: 3 }, levelCap: 700, transcended: true, transcendPoints: 24, transcendStatPoints: { hp: 6, atk: 4, def: 0, guts: 0 } } : m)));
   __S.masuMonDetail[1]({ ...__S.masuMons[0].find((m) => m.id === 'shot-0') }); __S.gameState[1](g);
 }, state); await s.page.waitForTimeout(1300); };
 const SCENES = [
@@ -66,7 +66,8 @@ const SCENES = [
   S('soul-respec', '魂格特性 → 全リセット', { before: grown('MASU_SOUL_TRAITS'), sel: '[data-soul-trait-respec-sheet]', set: { soulTraitRespecOpen: true } }),
   S('tr-reset', '超越強化 → 振り直す', { before: grown('MASU_TRANSCEND_ENHANCE'), sel: '[data-transcend-reset-sheet]', set: { transcendResetOpen: true } }),
   S('tr-exchange', '超越強化 → プシュケーを変換', { before: grown('MASU_TRANSCEND_ENHANCE'), sel: '[data-transcend-exchange-sheet]', set: { transcendExchangeOpen: true } }),
-  S('tr-fruit', '超越強化 → 実を使う', { before: grown('MASU_TRANSCEND_ENHANCE'), sel: '[data-transcend-fruit-sheet]', set: { transcendFruitOpen: true, transcendFruitItemId: 'transcend_fruit_rainbow', transcendFruitConfirmAmount: 10 }, after: async (s) => s.page.evaluate(() => { __S.transcendFruitItemId[1](''); __S.transcendFruitConfirmAmount[1](0); }) }),
+  S('tr-fruit', '超越強化 → 実を使う(数を選ぶ)', { before: grown('MASU_TRANSCEND_ENHANCE'), sel: '[data-transcend-fruit-sheet]', set: { transcendFruitOpen: true, transcendFruitItemId: 'transcend_fruit_rainbow', transcendFruitConfirmAmount: 0 }, after: async (s) => s.page.evaluate(() => { __S.transcendFruitItemId[1](''); __S.transcendFruitConfirmAmount[1](0); }) }),
+  S('tr-fruit-ask', '超越強化 → 実を使う(使いますか?)', { before: grown('MASU_TRANSCEND_ENHANCE'), sel: '[data-transcend-fruit-sheet]', set: { transcendFruitOpen: true, transcendFruitItemId: 'transcend_fruit_rainbow', transcendFruitConfirmAmount: 10 }, after: async (s) => s.page.evaluate(() => { __S.transcendFruitItemId[1](''); __S.transcendFruitConfirmAmount[1](0); }) }),
   S('unique-fix', 'お詫びの配布(継承固有技)', { run: () => __mount(() => React.createElement(MasuInheritedUniqueCompensation, { setInheritedUniqueCompensation() {} })) }),
   // ---- バトル ----
   S('quit', 'バトル → 降参しますか？', { set: { showQuitConfirm: true } }),

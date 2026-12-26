@@ -119,12 +119,9 @@ function MasuSoulTraitsScreen({
           footer={<><ModalSheetButton back onClick={()=>{setSoulTraitSelectedId(null);setSoulTraitDraftLevels(0);setSoulTraitError('');}}>閉じる</ModalSheetButton>
             {!unlocked?null:selected.id==='coordination'?<ModalSheetButton kind="go" data-soul-trait-learn data-soul-trait-learn-coordination disabled={maxUpgrade<=0||soulTraitProcessingRef.current} onClick={()=>commitSoulTraitUpgrade(masu.id,selected.id,1)}>{currentLevel>=1?'習得済み':'習得する 200P'}</ModalSheetButton>
             :<ModalSheetButton kind="go" data-soul-trait-confirm disabled={draft<=0||soulTraitProcessingRef.current} onClick={()=>commitSoulTraitUpgrade(masu.id,selected.id,draft)}>強化を決定</ModalSheetButton>}</>}>
-          <div className="space-y-2">
+          <div className="mh-win-cols">
+            <div>
             <WinRows rows={[['現在',`Lv.${currentLevel}　${formatSoulTraitEffect(selected,currentEffect)}`],['強化後',`Lv.${afterLevel}　${formatSoulTraitEffect(selected,afterEffect)}`,true]]}/>
-            {partyPreviewRows.length>0&&<div data-soul-trait-before-after className="mh-win-rows py-2">
-              <div className="text-[11px] font-black text-emerald-200 mb-1">現在編成の実戦値プレビュー</div>
-              <div className="space-y-1">{partyPreviewRows.map(row=><div key={row.label} className="flex items-center justify-between gap-2 text-[11px] font-black"><span className="text-slate-400">{row.label}</span><span><b className="text-slate-300">{row.format(row.before)}</b><span className="mx-1 text-slate-400">→</span><b className="text-emerald-300">{row.format(row.after)}</b></span></div>)}</div>
-            </div>}
             {!unlocked?<p className="mh-win-note warn" style={JA_WRAP_STYLE}>{jaWrap('Lv500到達＋魂格進化Ⅰで強化操作が解放されます')}</p>:selected.id==='coordination'?null:<>
               <PlateRow>
                 <PlateButton thin data-soul-trait-minus-one disabled={draft<=0} onClick={()=>addDraft(-1)}>-1</PlateButton>
@@ -135,14 +132,21 @@ function MasuSoulTraitsScreen({
               {/* 段階は直接打ち込める(2026-11-07 社長「数値が絡む項目は基本直接入力できるように」)。強化できる段階を超えたらそこへ合わせる */}
               <div data-soul-trait-draft-input className="my-2 flex items-center justify-center gap-1.5 text-[11px] font-black text-sky-200">今回 +<CountInput value={draft} min={0} max={maxUpgrade} onChange={n=>setSoulTraitDraftLevels(n)} unit="段階" label="上げる段階" className="w-20"/>段階</div>
             </>}
+            </div>
+            <div>
             <WinRows rows={[['1段階の効果',formatSoulTraitEffect(selected,selected.effectPerLevel)],['1段階の必要P',`${selected.costPerLevel}P`],['消費魂格P',`${draftCost}P`],['強化後の未使用P',`${Math.max(0,available-draftCost)}P`]]}/>
+            {partyPreviewRows.length>0&&<div data-soul-trait-before-after className="mh-win-rows py-2">
+              <div className="text-[11px] font-black text-emerald-200 mb-1">現在編成の実戦値プレビュー</div>
+              <div className="space-y-1">{partyPreviewRows.map(row=><div key={row.label} className="flex items-center justify-between gap-2 text-[11px] font-black"><span className="text-slate-400">{row.label}</span><span><b className="text-slate-300">{row.format(row.before)}</b><span className="mx-1 text-slate-400">→</span><b className="text-emerald-300">{row.format(row.after)}</b></span></div>)}</div>
+            </div>}
+            </div>
           </div>
         </ModalSheet>}
 
-        {soulCrystalOpen&&<ModalSheet title="魂格の結晶を使う" label="魂格の結晶を使う確認" zIndex={32100} dataProps={{'data-soul-crystal-sheet':''}}
+        {soulCrystalOpen&&<ModalSheet title={<>魂格の結晶を使う<small className="mh-gd-count">{masu.name}</small></>} label="魂格の結晶を使う確認" zIndex={32100} dataProps={{'data-soul-crystal-sheet':''}}
           footer={<ModalSheetButton back disabled={soulTraitProcessingRef.current} onClick={()=>setSoulCrystalOpen(false)}>キャンセル</ModalSheetButton>}>
           <div className="space-y-3">
-            <div className="flex items-center gap-3"><span className="shrink-0 text-3xl">{homeRefreshOn()?<RefreshMbSeal id="gem"/>:SOUL_CRYSTAL_ITEM.emoji}</span><p className="mh-win-note" style={JA_WRAP_STYLE}>{jaWrap(`「${masu.name}」の魂格Pが、使った結晶1個につき +1 されます。使った結晶はもとに戻せません。`)}</p></div>
+            <div className="flex items-center gap-3"><span className="shrink-0 text-3xl">{homeRefreshOn()?<RefreshMbSeal id="gem"/>:SOUL_CRYSTAL_ITEM.emoji}</span><p className="mh-win-note" style={JA_WRAP_STYLE}>{winWords('結晶1個につき、','魂格Pが +1 されます。')}<br/>{winWords('使った結晶は、','もとに戻せません。')}</p></div>
             <WinRows rows={[['いまの総獲得 魂格P',`${earned}P`],['結晶の所持',`${crystalHave}個`,true]]}/>
             <PlateRow cols="repeat(auto-fit,minmax(170px,1fr))" style={{gridAutoFlow:'row'}}>
               <PlateButton thin data-soul-crystal-use-1 disabled={soulTraitProcessingRef.current||crystalHave<1} onClick={()=>commitSoulCrystalUse(masu.id,1)}>1個使う(+1P)</PlateButton>
@@ -152,10 +156,10 @@ function MasuSoulTraitsScreen({
           </div>
         </ModalSheet>}
 
-        {soulTraitRespecOpen&&<ModalSheet title="魂格特性を全リセット" label="魂格特性の全リセット確認" zIndex={32100} dataProps={{'data-soul-trait-respec-sheet':''}}
+        {soulTraitRespecOpen&&<ModalSheet title={<>魂格特性を全リセット<small className="mh-gd-count">{masu.name}</small></>} label="魂格特性の全リセット確認" zIndex={32100} dataProps={{'data-soul-trait-respec-sheet':''}}
           footer={<><ModalSheetButton back disabled={soulTraitProcessingRef.current} onClick={()=>setSoulTraitRespecOpen(false)}>キャンセル</ModalSheetButton><ModalSheetButton kind="danger" data-soul-trait-respec-confirm disabled={soulTraitProcessingRef.current} onClick={()=>commitSoulTraitRespec(masu.id)}>再編する</ModalSheetButton></>}>
           <div className="space-y-3">
-            <p className="mh-win-note" style={JA_WRAP_STYLE}>{spent>0?<>「{masu.name}」が使用した魂格P <b className="text-amber-300">{spent}P</b> を全て未使用へ戻します。</>:<>「{masu.name}」は、魂格特性にはまだ振っていません。</>}魂格段階・Lv・最高初到達Lvは変わりません。</p>
+            <p className="mh-win-note" style={JA_WRAP_STYLE}>{spent>0?winWords(<>使った魂格P <b className="text-amber-300">{spent}P</b> が、</>,'すべて未使用に戻ります。'):winWords('魂格特性には、','まだ振っていません。')}<br/>{winWords('魂格段階・Lv・最高初到達Lvは、','変わりません。')}</p>
             {/* 結晶で増やしたぶんは結晶として持ち物へ戻る(2026-10-21 社長「結晶で使った分は結晶にもどる仕様にしたい」)。0個のときは出さない */}
             {bonusPoints>0&&<p data-soul-trait-respec-crystal={bonusPoints} className="mh-win-note warn" style={JA_WRAP_STYLE}>魂格の結晶 <b>{bonusPoints}個</b> が持ち物に戻ります。結晶で増やした魂格P {bonusPoints}P はこのモンスターから無くなり、戻った結晶はほかのマスモンにも使えます。</p>}
             <WinRows rows={[['魂格再編の書',`${scrollHave} → ${Math.max(0,scrollHave-1)}冊`],bonusPoints>0&&['魂格の結晶',`${crystalHave} → ${crystalHave+bonusPoints}個`],bonusPoints>0&&['獲得済みの魂格P',`${earned} → ${Math.max(0,earned-bonusPoints)}P`]]}/>

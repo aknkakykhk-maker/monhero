@@ -311,7 +311,7 @@ function MasuInheritedUniqueCompensation({
   setInheritedUniqueCompensation,
 }) {
   return <ModalSheet title="お詫びの配布" zIndex={49999} footer={<ModalSheetButton back onClick={()=>setInheritedUniqueCompensation(false)}>確認</ModalSheetButton>}>
-    <p className="mh-win-note mb-3" style={JA_WRAP_STYLE}>{jaWrap('継承固有技のLvの不具合を直したお詫びとして、虹のプシュケーを配布しました。')}</p>
+    <p className="mh-win-note mb-3" style={JA_WRAP_STYLE}>{winWords('継承固有技のLvの','不具合を直しました。')}<br/>{winWords('お詫びとして、','虹のプシュケーを','配布しました。')}</p>
     <WinRows rows={[['虹のプシュケー','×20',true]]}/>
   </ModalSheet>;
 }
