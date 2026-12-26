@@ -22050,7 +22050,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
   // 進み具合は --p の1つの値で、ゲージ・歩くモッチー・夜の幕が一緒に動く(transform と opacity だけ)。
   // 静的な画面は、こちらの背景の絵が出てから消す(bootArtShown)。同じ形が下にできてから上を外すので、切り替わりで跳ねない
   if ((bootPhase === 'LOADING' || bootPhase === 'ENTRY_READY') && bootDoorOn()) return (
-    <><BootDoorScreen ready={bootPhase==='ENTRY_READY'} label={bootProgress.label} art={titleArtSrc(titleArt, titleShape)} artId={resolveTitleArt(titleArt)} shape={/-wide\./.test(titleArtSrc(titleArt, titleShape))?'wide':/-square\./.test(titleArtSrc(titleArt, titleShape))?'square':'portrait'}
+    <><BootDoorScreen ready={bootPhase==='ENTRY_READY'} label={bootProgress.label} art={titleArtSrc(titleArt, titleShape)} artId={titleArtShownId(titleArt, titleShape)} shape={/-wide\./.test(titleArtSrc(titleArt, titleShape))?'wide':/-square\./.test(titleArtSrc(titleArt, titleShape))?'square':'portrait'}
       artOn={bootArtOn} artInstant={bootArtInstant} onArt={bootArtShown} onArtFail={bootArtFailed} calm={bootCalm} pressed={entryAnimating} step={doorStep} onTap={tapDoor} onStart={startFromDoor}
       unread={hasUnreadChangelog?changelogUnreadCount:0} onNews={openChangelog} onSettings={()=>setShowTitleSettings(true)} playerId={titlePlayerId} modal={bootPhase==='ENTRY_READY'?titleModal:null}/>
       {updateNotice}{storageTroubleNotice}{typeof CloudConflictNotice==='function'&&<CloudConflictNotice/>}{typeof OtherTabNotice==='function'&&<OtherTabNotice/>}</>

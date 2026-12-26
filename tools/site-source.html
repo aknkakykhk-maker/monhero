@@ -268,6 +268,9 @@ var TITLE_THUMBS = {"newyear":"data:image/jpeg;base64,/9j/2wBDAAwMDAwNDA4PDw4TFR
   var newyearFrom = Date.parse('2027-01-01T00:00:00+09:00'), newyearUntil = Date.parse('2027-01-08T04:00:00+09:00');
   var id = now < Date.parse('2026-11-01T04:00:00+09:00') ? 'halloween' : (now >= xmasFrom && now < xmasUntil ? 'xmas' : now >= newyearFrom && now < newyearUntil ? 'newyear' : 'classic');
   try { var raw = window.localStorage.getItem('mh_title_art'); var saved = raw !== null ? JSON.parse(raw) : null; if (TITLE_ARTS[saved] && !(saved === 'xmas' && now < xmasFrom) && !(saved === 'newyear' && now < newyearFrom)) id = saved; } catch (e) {}
+  // 形に合う絵が無い間は、横長・四角の画面ではふだんの絵を出す物(ゲーム側の shapeOnly:true)
+  var TITLE_ARTS_SHAPE_ONLY = { newyear: 1 };
+  try { var shape = window.innerWidth / window.innerHeight; if (TITLE_ARTS_SHAPE_ONLY[id] && ((shape >= 1.44 && !TITLE_ARTS_WIDE[id]) || (shape >= 0.81 && shape < 1.44 && !TITLE_ARTS_SQUARE[id]))) id = 'classic'; } catch (e) {}
   var url = TITLE_ARTS[id];
   // 画面の縦横比で縦長・ほぼ正方形・横長を選ぶ。境目 0.81 と 1.44 は、ゲーム側の titleArtShapeOf と同じ
   try { var ratio = window.innerWidth / window.innerHeight; if (ratio >= 1.44 && TITLE_ARTS_WIDE[id]) url = TITLE_ARTS_WIDE[id]; else if (ratio >= 0.81 && ratio < 1.44 && TITLE_ARTS_SQUARE[id]) url = TITLE_ARTS_SQUARE[id]; } catch (e) {}
@@ -1546,7 +1549,7 @@ var TITLE_THUMBS = {"newyear":"data:image/jpeg;base64,/9j/2wBDAAwMDAwNDA4PDw4TFR
   .mhb.is-door[data-door-art="halloween"] { --logo:.93; --more:26px; }
   /* クラシックは縦長の絵だけ。横や四角い画面では、題字が入る幅までにして、左右は絵のぼかし(--bd-thumb)で受ける */
   .mhb.is-door[data-door-art="classic"] { --logo:.66; --end:.87; --iw:min(max(100vw,calc(var(--box) / var(--ar))),calc((var(--box) - var(--room)) / .47)); }
-  /* お正月は題字の下にしめ縄の結びと房まである。横長・四角の絵が無い間は、縦の絵を小さくして題字とモッチーを出す(左右はぼかしで受ける) */
+  /* お正月は題字の下に、しめ縄の結びと房まである */
   .mhb.is-door[data-door-art="newyear"] { --logo:.74; }
   @media(max-height:619px){ .mhb.is-door { --sh:164px; --d:122px; --gy:12px; --room:66px; } }
   .bd-art { position:absolute; inset:0; z-index:0; overflow:hidden; background:#0a1512 var(--bd-thumb,none) 50% var(--up)/var(--iw) var(--ih) no-repeat; }
@@ -1607,7 +1610,6 @@ var TITLE_THUMBS = {"newyear":"data:image/jpeg;base64,/9j/2wBDAAwMDAwNDA4PDw4TFR
   @media(min-aspect-ratio:144/100){ .mhb.is-door[data-door-shape="wide"] { --ar:.5628; --logo:.55; } }
   @media(min-aspect-ratio:81/100){ .is-door[data-door-art="classic"] .bd-art { background:#0a1512 var(--bd-thumb,none) 50% 45%/cover no-repeat; } .is-door[data-door-art="classic"] .bd-art .mhb-art, .is-door[data-door-art="classic"] .bd-art .mhb-thumb { -webkit-mask-image:linear-gradient(90deg,#0000,#000 14%,#000 86%,#0000); mask-image:linear-gradient(90deg,#0000,#000 14%,#000 86%,#0000); } }
   @media(min-aspect-ratio:144/100){ .mhb.is-door[data-door-art="classic"] { --logo:.625; --iw:calc((var(--box) - var(--room)) / .42); } }
-  @media(min-aspect-ratio:81/100){ .mhb.is-door[data-door-art="newyear"][data-door-shape="portrait"] { --iw:calc((var(--box) - var(--room)) / .85); } .is-door[data-door-art="newyear"][data-door-shape="portrait"] .bd-art { background:#0a1512 var(--bd-thumb,none) 50% 45%/cover no-repeat; } .is-door[data-door-art="newyear"][data-door-shape="portrait"] :is(.mhb-art,.mhb-thumb) { -webkit-mask-image:linear-gradient(90deg,#0000,#000 14%,#000 86%,#0000); mask-image:linear-gradient(90deg,#0000,#000 14%,#000 86%,#0000); } }
   @media(orientation:landscape) and (max-height:619px) and (max-width:760px){ .mhb.is-door { --d:84px; --gy:28px; --room:47px; } .bd-btn { top:-6px; } .bd-ver > span { white-space:nowrap; } }
   /* ── 縦の画面の絵の置き方(2026-12-26 社長「タイトル上にずれてる」)。絵の上を切らない。
      ・前は、題字を円盤石に隠さないために絵を上へずらしていて、月・お城・左上のモンスターの頭が画面の外へ出ていた(390×844 で35px・高さが797と測られる iPhone で82px・320×568 で137px)

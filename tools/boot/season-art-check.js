@@ -8,6 +8,7 @@
 //  ② おまかせの切り替わりの前後1分で、出る絵が決めた通り。タイトルとホームは同じ
 //  ③ 始まる前の絵は選択肢に出ない。始まった後は、期間が終わっても選べて、選んだ人は選んだまま
 //  ④ 選択肢に書いた絵のファイルが全部ある
+//  ⑤ 縦の絵しか無い季節の絵(shapeOnly)は、横長・四角の画面ではふだんの絵になる
 // どちらも、本物のコードの該当部分を切り出して時計だけ替えて動かす(写しは持たない)
 const fs = require('fs'), path = require('path'), vm = require('vm');
 const ROOT = path.resolve(__dirname, '..', '..');
@@ -26,7 +27,7 @@ const halloweenEnd = timeOf(/HALLOWEEN_NIGHT_END_AT = '([^']+)'/, 'HALLOWEEN_NIG
 const app = cut(read('monster-hero/src/parts/13-bgm-and-rhythm-settings.jsx'), 'const SCREEN_THEME_HALLOWEEN_UNTIL =', 'const homeArtIsWide =', '本体の絵の決まり');
 const boot = cut(read('tools/site-source.html'), "  // 画面の形に合わせた絵(あるものだけ)", '  // ホーム画面から開いた iPhone では', '起動の先読み');
 const clock = (now) => class extends Date { constructor(...a) { if (a.length) super(...a); else super(now); } static now() { return now; } };
-const appAt = (now) => vm.runInNewContext(`${app}\n;({ titleArtSrc, homeArtSrc, titleArtShapeOf, resolveTitleArt, resolveHomeArt, titleArtOptionsAt, homeArtOptionsAt, TITLE_ART_OPTIONS, HOME_ART_OPTIONS })`,
+const appAt = (now) => vm.runInNewContext(`${app}\n;({ titleArtSrc, homeArtSrc, titleArtShapeOf, resolveTitleArt, resolveHomeArt, titleArtShownId, homeArtShownId, titleArtOptionsAt, homeArtOptionsAt, TITLE_ART_OPTIONS, HOME_ART_OPTIONS })`,
   { Date: clock(now), RAID_XMAS_START_AT: xmasStart, RAID_XMAS_EVENT: { endAt: xmasEnd }, HALLOWEEN_NIGHT_END_AT: halloweenEnd });
 const bootAt = (now, saved, [w, h]) => vm.runInNewContext(`(function () {${boot}\nreturn { url, id }; })()`,
   { Date: clock(now), window: { innerWidth: w, innerHeight: h, localStorage: { getItem: () => (saved === undefined ? null : JSON.stringify(saved)) } } });
@@ -54,10 +55,16 @@ for (const [t, want] of AUTO) {
   }
   for (const saved of [undefined, null, 'auto', 'こわれた値', ...a.TITLE_ART_OPTIONS.map((o) => o.id)]) for (const s of SCREENS) {
     const b = bootAt(now, saved, s), src = a.titleArtSrc(saved, a.titleArtShapeOf(...s)); pairs++;
-    check(`${t} 保存「${saved}」${s.join('×')}: 先読みと本体が同じ絵`, b.url === src && b.id === a.resolveTitleArt(saved), [b.url, src]);
+    check(`${t} 保存「${saved}」${s.join('×')}: 先読みと本体が同じ絵`, b.url === src && b.id === a.titleArtShownId(saved, a.titleArtShapeOf(...s)), [b.url, src]);
   }
 }
 const all = appAt(at('2027-01-02T00:00'));
+// ⑤ shapeOnly の絵は、形に合う絵がある画面でだけ出る。無い形では、ふだんの絵(その形の絵があればそれ)
+for (const [kind, options, src] of [['タイトル', all.TITLE_ART_OPTIONS, all.titleArtSrc], ['ホーム', all.HOME_ART_OPTIONS, all.homeArtSrc]]) for (const o of options.filter((x) => x.shapeOnly)) {
+  const usual = options.find((x) => x.id === 'classic');
+  check(`${kind}の${o.id}: 縦の画面ではこの絵`, src(o.id, 'portrait') === o.src, src(o.id, 'portrait'));
+  for (const [shape, key] of [['wide', 'wideSrc'], ['square', 'squareSrc']]) check(`${kind}の${o.id}: ${shape} の画面の絵`, src(o.id, shape) === (o[key] || usual[key] || usual.src), src(o.id, shape));
+}
 for (const o of [...all.TITLE_ART_OPTIONS, ...all.HOME_ART_OPTIONS]) for (const f of [o.src, o.squareSrc, o.wideSrc].filter(Boolean)) check(`絵がある: ${f}`, fs.existsSync(path.join(ROOT, 'monster-hero', f)), f);
 console.log(bad ? `\nNG: ${bad}件` : `OK: 季節の絵の切り替わり(${AUTO.length}つの時刻)。先読みと本体は ${pairs} 通りとも同じ絵`);
 process.exit(bad ? 1 : 0);
