@@ -12,3 +12,5 @@
 19:12 JST d48横縦の修正動画を提出済み ([報告](../requests/pokke-bq-combo-d48-video-20261226.md)、[動画・ソースのコミット](https://github.com/aknkakykhk-maker/monhero/commit/0e375262b581924e6a16ef91a1e1be48486a18ed))。追加39組Aの準備に着手。他44組の動画は窓口のd48承認が届くまで停止。
 
 19:17 JST A束6組の決め絵と3体の準備を提出 [報告](../requests/pokke-bq-combo-rest-A-20261226.md) [作業コミット](https://github.com/aknkakykhk-maker/monhero/commit/c0d265e6566c9ec687966f3adc1574a56c7323b2)。社長19:08指摘でd48演出改良版を横縦再撮影中。B/G計9組は社長がコーデックスへ渡すためぽっけは重複着手しない。Cから準備を続行、他44組の動画は停止。
+
+19:27 JST d48最終改良版を窓口へ再提出 [報告](../requests/pokke-bq-combo-d48-revised-video-20261226.md) [コミット](https://github.com/aknkakykhk-maker/monhero/commit/09bf03e1de7684c7cf3744a61f2557b1c3e04871)。第2確認待ち、他動画停止。C束の6組の準備も継続。
