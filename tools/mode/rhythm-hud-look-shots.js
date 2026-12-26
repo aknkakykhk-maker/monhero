@@ -18,6 +18,7 @@ const { passTitle, waitTitle } = require('../boot/pass-boot');
 const arg = (n, d = '') => { const i = process.argv.indexOf(`--${n}`); return i >= 0 ? process.argv[i + 1] : d; };
 let chromium;
 try { ({ chromium } = require(path.join(ROOT, 'tools/node_modules/playwright'))); } catch { try { ({ chromium } = require('playwright')); } catch { console.log('SKIP: playwright が無い'); process.exit(0); } }
+const { inPage: animCaughtUp } = require('../browser/anim-caught-up');
 const { createFakeSupabase } = require(path.join(ROOT, 'tools/playbot/lib/fake-supabase.js'));
 const { eventStorySeed } = require(path.join(ROOT, 'tools/boot/quiet-boot-seed.js'));
 const OUT = arg('out') ? path.resolve(arg('out')) : '', STAGE = arg('stage', 'off'), SONG = arg('song', 'almagest'), DIFF = arg('diff', 'HELL');
@@ -60,6 +61,10 @@ async function run(browser, view) {
   if (view.includes('回')) { await page.evaluate(() => document.querySelector('[data-rhythm-orientation-toggle]')?.click()); await page.waitForTimeout(1000); }
   await page.evaluate((s) => document.querySelector(`[data-rhythm-song-row="${s}"]`)?.click(), SONG); await page.waitForTimeout(900);
   await page.evaluate((d) => document.querySelector(`[data-rhythm-difficulty="${d}"]`)?.click(), DIFF); await page.waitForTimeout(500);
+  // 飛び始めた瞬間に、飛ぶ絵が幕のジャケットにぴったり重なっているか(ずれ = いちばん離れたふちの差)を控える
+  // (曲を始める前から見張る。混んだ台では、幕が開いた後に見張りを付けて「飛ぶ動きが始まらない」と数えた・2026-12-26 の CI)
+  await page.evaluate(animCaughtUp);
+  await page.evaluate(() => { window.__fly = { count: 0 }; new MutationObserver((list) => { const root = list[0].target; if (!root.hasAttribute('data-hl-flying')) { window.__fly.done = true; return; } const R = (e) => RHYTHM_VIEW_ROTATION.rectOf(e), art = root.querySelector('[data-rhythm-song-intro-art]'), rim = root.querySelector('[data-hl-fly-rim="from"]'), f = window.__fly; f.count++; f.at = performance.now(); f.anims = __animFinite(root); f.moving = root.querySelector('[data-hl-fly]').getAnimations().length; if (art && rim) { const a = R(art), b = R(rim); f.gap = Math.max(...['left', 'top', 'width', 'height'].map((k) => Math.abs(a[k] - b[k]))); f.hidden = getComputedStyle(art).visibility === 'hidden'; } }).observe(document, { subtree: true, attributes: true, attributeFilter: ['data-hl-flying'] }); });
   if (!(await click('^(▶\\s*)?決定$'))) throw new Error('曲を始められない');
   const calm = SET.lightweightMode === true || SET.effectAmount === 'MINIMAL';   // この設定では、始まりの幕を出さない(いまの表示と同じ決まり)
   // 新しいホームの印が入の時は「刃」でも円盤石の輪(21-ring-load.jsx・2026-12-23 社長の選択 r1223-119)、切の時は「刃」専用の幕。どちらが出ても、同じ項目を測る
@@ -68,13 +73,16 @@ async function run(browser, view) {
   const intro = calm ? [] : await page.evaluate(() => { const ring = document.querySelector('[data-intro-ring]'), box = ring || document.querySelector('[data-hl-intro]:not([data-hl-cover])'); box.getAnimations({ subtree: true }).forEach((a) => { try { a.finish(); } catch {} }); const R = (e) => RHYTHM_VIEW_ROTATION.rectOf(e), b = R(box), out = []; for (const [n, s] of [['ジャケット', ring ? '[data-rhythm-song-intro-art]' : '[data-hl-intro-art]'], ['曲名', '[data-rhythm-song-intro-title]'], ['難易度', ring ? '[data-rhythm-song-intro-difficulty]' : '[data-hl-plate]']]) { const e = box.querySelector(s); if (!e) { out.push(`${n}が無い`); continue; } const r = R(e); if (r.left < b.left - 1 || r.top < b.top - 1 || r.left + r.width > b.left + b.width + 12 || r.top + r.height > b.top + b.height + 1) out.push(`${n}が幕の外`); } return out; });
   if (OUT && !calm) await page.screenshot({ path: file('始まり') });
   if (intro.length) { failed++; console.log(`✗ ${label} 始まり: ${intro.join(' / ')}`); } else console.log(`✓ ${label} 始まり`);
-  // 飛び始めた瞬間に、飛ぶ絵が幕のジャケットにぴったり重なっているか(ずれ = いちばん離れたふちの差)を控える
-  await page.evaluate(() => { const root = document.querySelector('main[data-rhythm-hud-look]'); window.__fly = { count: 0 }; if (!root) return; new MutationObserver(() => { if (!root.hasAttribute('data-hl-flying')) { window.__fly.done = true; return; } const R = (e) => RHYTHM_VIEW_ROTATION.rectOf(e), art = root.querySelector('[data-rhythm-song-intro-art]'), rim = root.querySelector('[data-hl-fly-rim="from"]'), f = window.__fly; f.count++; f.moving = root.querySelector('[data-hl-fly]').getAnimations().length; if (art && rim) { const a = R(art), b = R(rim); f.gap = Math.max(...['left', 'top', 'width', 'height'].map((k) => Math.abs(a[k] - b[k]))); f.hidden = getComputedStyle(art).visibility === 'hidden'; } }).observe(root, { attributes: true, attributeFilter: ['data-hl-flying'] }); });
   await page.evaluate(() => { const i = document.querySelector('[data-intro-ring],[data-hl-intro]'); i && i.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true })); });
   await page.waitForFunction(() => window.__mhTestHooks?.rhythmSongMs?.() > 900, null, { timeout: 60000, polling: 100 });
+  // 混んだ台では、曲の時計とタイマーは進むのに、描画のコマだけが何秒も止まる(2026-12-26 の CI。飛ぶ動きと滑り込みが途中のまま測って赤になった)。
+  // 幕が開いてからここまでの実際の時間と同じだけ、動きの時計(コマで進む)も進むのを待ってから判定する。コマが出ていれば待たない。長すぎる・終わらない動きは、待った後も残るので今までどおり落ちる
+  await page.evaluate(() => { const f = window.__fly; return f.at === undefined ? null : __animCaughtUp(f.anims, f.at); });
   const fly = await page.evaluate(() => { const j = document.querySelector('[data-hl-jacket]'), f = window.__fly; return { ...f, hangs: !!j && getComputedStyle(j).display !== 'none', baked: !!document.querySelector('[data-hl-baked]'), left: !!document.querySelector('[data-hl-flying]') }; });
   const flyBad = calm || !fly.hangs ? (fly.count ? ['飛ばないはずの設定で飛んだ'] : []) : [!fly.count && '飛ぶ動きが始まらない(出発点 RHYTHM_HUD_LOOK_FLY_FROM が、いまの幕のジャケットに当たっているか)', fly.count > 1 && `${fly.count}回飛んだ`, fly.count && !fly.moving && '飛ぶ絵が動いていない', fly.count && !(fly.gap <= 2) && `出だしが幕のジャケットとずれる(${fly.gap}px)`, fly.count && !fly.hidden && 'ジャケットが2枚見える', fly.left && '曲が始まっても飛んだまま', !fly.baked && '棒に吊られていない'].filter(Boolean);
   if (flyBad.length) { failed++; console.log(`✗ ${label} ジャケットが飛んで吊られる: ${flyBad.join(' / ')}`); } else console.log(`✓ ${label} ${calm || !fly.hangs ? 'ジャケットは飛ばない(この設定・この段の決まり)' : 'ジャケットが飛んで吊られる'}`);
+  // 値を変えた後のコマが出るまで待つ(コマが止まっている間に測らない)
+  const painted = () => page.evaluate(() => new Promise((done) => { const end = setTimeout(done, 20000); requestAnimationFrame(() => requestAnimationFrame(() => { clearTimeout(end); done(); })); }));
   const AM = { MARVELOUS: 9, EXCELLENT: 0, GREAT: 0, GOOD: 0, BAD: 0, MISS: 0 };
   const states = [['ふつう', { score: 388808, combo: 64, last: 'MARVELOUS', lastPrecise: false, fastSlow: 'FAST', skyLast: 'GREAT', skyFastSlow: 'SLOW', counts: AM, life: 1000 }],
     ['コンボ1523', { score: 1004268, combo: 1523, last: 'MARVELOUS', lastPrecise: true, fastSlow: '', skyLast: '', counts: AM, life: 760 }],
@@ -89,7 +97,9 @@ async function run(browser, view) {
   // 見ている間は、演奏の側からの書き換え(叩かないので MISS が続く)を止めて、決めた値だけを出す
   await page.evaluate(() => { const h = RHYTHM_PLAY_WATCH.hud; h._mhSet = h.set; h.set = () => {}; });
   for (const [name, patch] of states) {
-    await page.evaluate((p) => { RHYTHM_PLAY_WATCH.hud._mhSet(p); const e = document.querySelector('[data-rhythm-pace]'); if (e) { e.hidden = false; e.textContent = 'ベスト比 +119,070'; } }, patch); await page.waitForTimeout(name === 'コンボ1523' ? 60 : 500);
+    const setAt = await page.evaluate((p) => { RHYTHM_PLAY_WATCH.hud._mhSet(p); const e = document.querySelector('[data-rhythm-pace]'); if (e) { e.hidden = false; e.textContent = 'ベスト比 +119,070'; } return performance.now(); }, patch); await page.waitForTimeout(name === 'コンボ1523' ? 60 : 500); await painted();
+    // 値を変えて始まった動き(10万点ごとに点の字が0.3秒弾む・など)も、待った時間と同じだけコマの上で進んでから測る。コマが止まっていた台で、弾んだ途中を「点が道へ7px入る」と数えた(2026-12-26)
+    await page.evaluate((t) => __animCaughtUp(__animFinite(document.querySelector('main[data-rhythm-tap-test]')), t), setAt);
     // 出てくる途中の札は、決まった所まで進めてから測る(滑り込む途中を測ると、画面の外と数えてしまう)
     if (name === 'コンボ1523') { await page.waitForFunction(() => document.querySelector('[data-hl-rankup]')?.getAnimations().length > 0, null, { timeout: 1500, polling: 30 }).catch(() => {}); await page.evaluate(() => { for (const a of document.querySelector('[data-hl-rankup]')?.getAnimations() || []) { a.pause(); a.currentTime = 600; } for (const a of document.querySelector('[data-hl-record]')?.getAnimations() || []) a.finish(); }); await page.waitForTimeout(120); }
     if (/^弾んだ所|^100コンボ$/.test(name)) await page.evaluate((n) => { const box = document.querySelector('[data-rhythm-combo-box]'), cv = document.querySelector('[data-hl-ink="combo"]'); if (!box || !cv) return; let list; if (n !== '100コンボ') { RHYTHM_HUD_INK.comboPop(); list = cv.getAnimations(); list.forEach((a) => { a.pause(); a.currentTime = 0; }); } else { const m = box.animate(rhythmHudLookMilestone(box.closest('main')), { duration: RHYTHM_HUD_LOOK_MILESTONE_MS }); m.pause(); m.currentTime = RHYTHM_HUD_LOOK_MILESTONE_MS * .14; list = [m]; } window.__pops = [...list]; }, name);

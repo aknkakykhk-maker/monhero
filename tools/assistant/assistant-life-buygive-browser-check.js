@@ -16,7 +16,7 @@
 //   ⑫ ページのエラーが出ない
 const { eachPage } = require('../browser/each-page'); // 大きさ・場面ごとの回を同時に進める(待ちが重なるだけ。確かめる項目は同じ・2026-12-06 ブラウザ検査の見直し)
 const http = require('http'), path = require('path'), fs = require('fs');
-const root = path.resolve(__dirname, '..', '..'), PORT = 9247;
+const root = path.resolve(__dirname, '..', '..'); let PORT = 0; // 番号は空いている物を使う(固定だと、並べて回した時に後の方が EADDRINUSE で落ちる)
 const { quietBootSeed, updateNoticeSeed, oneTimeNoticeSeed } = require(path.resolve(__dirname, '..', 'boot/quiet-boot-seed'));
 const { MIME, STORY_IDS, seed, toHome, waitFaces, finishTalk, pressLife } = require(path.resolve(__dirname, 'life-browser-shared'));
 const SHOTS = process.argv.includes('--shots');
@@ -45,7 +45,7 @@ const pressable = (page, sel) => page.evaluate((s) => { const b = document.query
     if (!file.startsWith(root) || !fs.existsSync(file) || fs.statSync(file).isDirectory()) { res.writeHead(404); res.end(); return; }
     res.writeHead(200, { 'Content-Type': MIME[path.extname(file).toLowerCase()] || 'application/octet-stream' }); fs.createReadStream(file).pipe(res);
   });
-  await new Promise(r => server.listen(PORT, r));
+  await new Promise(r => server.listen(0, r)); PORT = server.address().port;
   if (SHOTS) fs.mkdirSync(shotDir, { recursive: true });
   const browser = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium' });
   const errors = [];

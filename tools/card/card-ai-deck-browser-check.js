@@ -1,7 +1,8 @@
 // MFバトルカード: 助手の推し・好き・素顔のデッキを AI で組む(83-card-ai-deck.jsx・2026-11-08 社長の決定)を、本物の画面で縦・横に触る。
 //   公開の印 RELEASE_FLAGS.cardGrowStyle は、この検査の中だけ真にする。中継役(card-assistant-talk)は偽物の返事
 //
-//   node tools/card/card-ai-deck-browser-check.js        (SHOT_DIR=<フォルダ> で止め絵を残す)
+//   node tools/card/card-ai-deck-browser-check.js                 … 全部(SHOT_DIR=<フォルダ> で止め絵を残す)
+//   node tools/card/card-ai-deck-browser-check.js --part mukashi  … その場面だけ(CI の台はこの小分けで回す。1本では混んだ台で上限の600秒を超えた・2026-12-26)
 //
 // 見ているもの(縦 390×844・横 844×390)
 //   ① 印が偽: VS・結果に型の札が出ない(今と同じ)・中継役を呼ばない・保存を書かない
@@ -15,6 +16,7 @@
 //   ④ 実行時エラーが無い
 const { passTitle } = require('../boot/pass-boot');
 const { eachPage } = require('../browser/each-page'); // 大きさ・場面ごとの回を同時に進める(待ちが重なるだけ。確かめる項目は同じ・2026-12-06 ブラウザ検査の見直し)
+const PARTS = require('../ci/parts').pick(['shirushi', 'mukashi', 'teian']); // 印が偽・AI あり / 昔のデッキ / AI なし・提案
 const http = require('http');
 const path = require('path');
 const fs = require('fs');
@@ -22,7 +24,7 @@ const { eventStorySeed } = require(path.resolve(__dirname, '..', 'boot/quiet-boo
 const starterOpenPass = require(path.resolve(__dirname, 'lib/starter-open-pass.js'));
 
 const root = path.resolve(__dirname, '..', '..');
-const PORT = 9246;
+let PORT = 0; // 空いている番号を使う(小分けを並べて回してもぶつからないように)
 const SHOT = process.env.SHOT_DIR || '';
 const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json', '.css': 'text/css', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.svg': 'image/svg+xml', '.mp3': 'audio/mpeg', '.woff2': 'font/woff2' };
 const serve = () => new Promise((resolve) => {
@@ -33,7 +35,7 @@ const serve = () => new Promise((resolve) => {
     res.writeHead(200, { 'Content-Type': MIME[path.extname(file).toLowerCase()] || 'application/octet-stream' });
     fs.createReadStream(file).pipe(res);
   });
-  server.listen(PORT, () => resolve(server));
+  server.listen(0, () => { PORT = server.address().port; resolve(server); });
 });
 let failed = 0;
 const check = (name, ok, detail = '') => { console.log(`${ok ? 'OK' : 'NG'}: ${name}${detail ? ` — ${detail}` : ''}`); if (!ok) failed++; };
@@ -283,7 +285,8 @@ const run = async (browser, mode, scene, errors) => {
   const server = await serve();
   const browser = await playwright.chromium.launch({ executablePath: '/opt/pw-browsers/chromium' });
   const errors = [];
-  const SCENES = [{ id: 'off', label: '印が偽', flag: false, ai: false }, { id: 'ai', label: 'AI あり', flag: true, ai: true }, { id: 'noai', label: 'AI なし', flag: true, ai: false }, { id: 'past', label: '昔のデッキ', flag: true, ai: false, past: true }, { id: 'wish', label: '提案', flag: true, ai: false, wish: true }];
+  const ALL_SCENES = [{ part: 'shirushi', id: 'off', label: '印が偽', flag: false, ai: false }, { part: 'shirushi', id: 'ai', label: 'AI あり', flag: true, ai: true }, { part: 'teian', id: 'noai', label: 'AI なし', flag: true, ai: false }, { part: 'mukashi', id: 'past', label: '昔のデッキ', flag: true, ai: false, past: true }, { part: 'teian', id: 'wish', label: '提案', flag: true, ai: false, wish: true }];
+  const SCENES = ALL_SCENES.filter((s) => PARTS.includes(s.part));
   try {
     await eachPage((MODES).flatMap((outerItem) => (SCENES).map((innerItem) => [outerItem, innerItem])), async ([mode, scene]) => {
       try { await run(browser, mode, scene, errors); } catch (e) { check(`${mode.label}・${scene.label} 最後まで触れる`, false, String(e).slice(0, 300)); }

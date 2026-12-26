@@ -67,6 +67,7 @@ const parts = async (port) => {
       window.__lag = () => { let last = performance.now(), max = 0, on = true; const beat = () => { if (!on) return; const t = performance.now(); max = Math.max(max, t - last - 10); last = t; setTimeout(beat, 10); }; beat(); return () => { on = false; return Math.round(Math.max(max, performance.now() - last - 10)); }; };
       window.__nap = (ms) => new Promise((r) => setTimeout(r, ms));
     });
+    await s.page.evaluate(require('../browser/anim-caught-up').inPage);
     // 光が、画面が終わる前に見えたか(濃さのいちばん大きい所)。3体は最後の子まで
     const seen = (kind, n, speed) => s.page.evaluate(async ([k, m, sp]) => { const f = __fx(k, m, { speed: sp }), top = []; const fl = [...f.el.querySelectorAll('.flash')];
       while (performance.now() - f.t0 < f.ms) { fl.forEach((x, i) => { top[i] = Math.max(top[i] || 0, Number(getComputedStyle(x).opacity)); }); await new Promise((r) => requestAnimationFrame(r)); }
@@ -90,7 +91,7 @@ const parts = async (port) => {
       await s.page.setViewportSize({ width: w, height: h }); await s.wait(300);
       const bad = [];
       for (const [kind, n] of [['train', 1], ['train', 3], ['train', 4], ['skill', 1], ['skill', 3], ['skill', 4], ['skill', 6]]) bad.push(...await s.page.evaluate(async ([k, m]) => {
-        const f = __fx(k, m), out = [], tag = `${k === 'train' ? '成長' : '固有技'}${m}体`; await __nap(2600);
+        const f = __fx(k, m), out = [], tag = `${k === 'train' ? '成長' : '固有技'}${m}体`, moving = __animFinite(f.el); await __nap(2600); await __animCaughtUp([...moving, ...__animFinite(f.el)], f.t0); /* コマが止まっていた台では、札が弾んでいる途中を測ってしまう */
         const box = (x) => x.getBoundingClientRect(), hit = (p, r) => p.left < r.right - 1 && p.right > r.left + 1 && p.top < r.bottom - 1 && p.bottom > r.top + 1;
         const words = [...f.el.querySelectorAll('.mh-ph-plate,.mh-ph-title,.mh-train-sub,.mh-ph-cell')], panels = [...f.el.querySelectorAll('.mh-ph-panel')], face = f.el.querySelector('.rwf-peak .face');
         for (const x of [...words, ...panels, ...(face ? [face] : [])]) { const r = box(x); if (r.left < 0 || r.right > innerWidth || r.top < 0 || r.bottom > innerHeight) out.push(`${tag}: 「${x.textContent.slice(0, 10) || '円盤石'}」が画面から出る`); }
