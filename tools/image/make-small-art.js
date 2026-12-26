@@ -23,8 +23,8 @@ const CHECK = process.argv.includes('--check');
 // src … 元の絵(monster-hero/ から) / max … 長い辺の上限(px) / where … 使う所
 const LIST = [
   // モンサクの編成の列・吹き出しの助手の顔(28〜34px で出す)
-  ...fs.readdirSync(path.join(__dirname, '..', '..', 'monster-hero', 'images', 'assistant', 'face')).filter((f) => /\.png$/i.test(f)).sort()
-    .map((f) => ({ src: `images/assistant/face/${f}`, max: 120, where: 'モンサクの編成の列・吹き出しの助手の顔(28〜34px)' })),
+  ...fs.readdirSync(path.join(__dirname, '..', '..', 'monster-hero', 'images', 'assistant', 'face')).filter((f) => /\.(?:png|webp)$/i.test(f)).sort()
+    .map((f) => ({ src: `images/assistant/face/${f}`, max: 120, lossless: true, where: 'モンサクの編成の列・吹き出しの助手の顔(28〜34px)' })),
   // モンサクの入口の部屋に立つみゅあ(高さ 170px ほどで出す)
   { src: 'images/assistant/fullbody-view/mua__happy.webp', max: 640, where: 'モンサクの入口の部屋に立つみゅあ(高さ 170px ほど)' },
   { src: 'images/enemies/santa-black.png', max: 480, where: 'HOME のレイドボスの札(約 90×120 で出す)' },
@@ -73,7 +73,7 @@ const hash = (file) => crypto.createHash('sha1').update(fs.readFileSync(file)).d
     fs.mkdirSync(path.dirname(out), { recursive: true });
     const ext = path.extname(it.src).toLowerCase();
     let img = sharp(src).resize({ width: it.max, height: it.max, fit: 'inside', withoutEnlargement: true });
-    img = ext === '.png' ? img.png({ compressionLevel: 9 }) : ext === '.webp' ? img.webp({ quality: 88 }) : img.jpeg({ quality: 86, mozjpeg: true });
+    img = ext === '.png' ? img.png({ compressionLevel: 9 }) : ext === '.webp' ? img.webp(it.lossless ? { lossless: true, exact: true, effort: 6, quality: 90 } : { quality: 88 }) : img.jpeg({ quality: 86, mozjpeg: true });
     await img.toFile(out);
     const meta = await sharp(out).metadata();
     state[it.src] = { src: h, out: outOf(it.src), w: meta.width, h: meta.height, where: it.where };

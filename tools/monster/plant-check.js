@@ -49,7 +49,7 @@ const checks = [
   ['プラントの通常アイコンは1pt(顔アイコンの絵)', /id:'plant_icon', name:"プラントのアイコン", type:'icon', icon:PLANT_FACE_ICON, cost:1/.test(breeder)],
   ['プラントの円盤石アイコンは1pt', /id:'plant_disc_icon', name:"プラントの円盤石アイコン", type:'icon', icon:PLANT_DISC_ICON, cost:1/.test(breeder)],
   ['プラントの円盤石は購入可能・150000ダイヤ', /id:'Plant', name:"プラントの円盤石", type:'disc', icon:PLANT_DISC_ICON, cost:150000/.test(breeder) && !/id:'Plant'[^\n]*available:false/.test(breeder)],
-  ['円盤石購入は既存キーへ解放IDを保存', game.includes("if (item.type === 'disc')") && game.includes("storeSet('mh_unlocked_monsters', next, false)")],
+  ['円盤石購入は既存キーへ解放IDを保存', game.includes("item.type === 'disc' ? { key:'mh_unlocked_monsters'") && game.includes('entries.push({ key:goods.key, before:stored,') && game.includes('if (!await saveStoredValuesOrRollback(entries, storeGet, storeSet)) return failed();')],
   ['購入済み円盤石の二重購入を防止', game.includes("if (item.type === 'disc') return unlockedMonsterIds.includes(item.id);") && game.includes('if (isMarketItemOwned(item)) return false;')],
   ['既存円盤石商品の価格を維持', [
     // 2026-09-28 円盤石はどれも150,000ダイヤへそろえた(ユーザー指示で100倍)

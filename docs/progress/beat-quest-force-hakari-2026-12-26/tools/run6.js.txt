@@ -1,0 +1,4 @@
+// 笛の本数で段がやさしくなった後も、敵のぎりぎりの強さと合うか: 第3・5・8話(もらった武器の隊)で、笛0〜3本の実際の k
+const {Q,setup,force,kOf,part,REPS}=require('./h.js');const T=3,jobs=[];
+for(const no of [3,5,8,10])for(const rate of [.5,.65,.8])for(let z=0;z<=3;z++)jobs.push([no,rate,z]);
+jobs.forEach(([no,rate,z],j)=>{if(j%4!==part)return;const sl=Q.beatQuestArmSlotsAt(no),forms=[];for(let k=no;k>=1;k--)for(const [f,,w] of Q.BEAT_QUEST_ARM_GIFTS[k])if((w==='before'||k<no)&&f!=='flute')forms.push(f);const use=forms.slice(0,T*sl);while(use.length<T*sl)use.push('sword');for(let i=0;i<z;i++)use[i+(sl-1)*T]='flute';const set=setup(no,[0,1,2].map(i=>Array.from({length:sl},(_,s)=>use[i+s*T])));let a=0;for(let s=0;s<REPS;s++)a+=kOf(no,set,rate,s+1);console.log(JSON.stringify({no,rate,z,F:force(set),k:a/REPS}));});
