@@ -17900,16 +17900,18 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
           currentTurnGuardMult+=GUARD_EVOLUTION[guardLevel].mult*effMul;
           addGuardForSlot(slotIdx,GUARD_EVOLUTION[guardLevel].flat*effMul,GUARD_EVOLUTION[guardLevel].mult*effMul,guardCardWeight(card));
           guardTypeInTurn='guard';
+          // 予約の吹き出しの数字は、実際に効く量から作る(EXTREMEではアシストカードの効果が半分・B1 2026-12-26)
+          const melosoPct=(rate)=>`${Math.round(rate*effMul*1000)/10}%`;
           if(level>=1 && usedCards.length>=2) {
             multiplyNextTakenMult(1-0.5*effMul);
-            addPopup('次ターン被ダメ50%減 予約!','hero','text-cyan-300 text-lg font-bold');
+            addPopup(`次ターン被ダメ${melosoPct(0.5)}減 予約!`,'hero','text-cyan-300 text-lg font-bold');
           } else if(level>=1 && usedCards.length===1) {
             multiplyNextTakenMult(1-0.25*effMul);
-            addPopup('次ターン被ダメ25%減 予約!','hero','text-cyan-300 text-lg font-bold');
+            addPopup(`次ターン被ダメ${melosoPct(0.25)}減 予約!`,'hero','text-cyan-300 text-lg font-bold');
           }
           if(level>=2 && usedCards.length>=3) {
             setNextTurnBuff('melosoFullRecoveryMult',effMul);
-            addPopup('次ターンライフ・ガッツ全回復 予約!','hero','text-rose-300 text-lg font-bold');
+            addPopup(effMul>=1?'次ターンライフ・ガッツ全回復 予約!':`次ターンライフ・ガッツ${melosoPct(1)}回復 予約!`,'hero',effMul>=1?'text-rose-300 text-lg font-bold':'text-rose-300 text-base font-bold');
           }
         } else if (card.id==='mua') {
           let hpRecRate=level===1?0.7:(level>=2?0.9:0.5), gutsRecRate=level>=1?(level>=2?0.9:0.7):0;

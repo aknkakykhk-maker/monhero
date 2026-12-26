@@ -73,9 +73,9 @@ const RHYTHM_DUNGEON_OFFER_COUNT = 3;
 // 強化(6種類)。max … 持てる数(0 は上限なし)。once … 次の階だけ効く
 const RHYTHM_DUNGEON_BOONS = Object.freeze([
   Object.freeze({ id: 'life200', mark: '+200', name: '最大ライフ +200', desc: '上限 +200。いまも200戻る', heal: true, max: 0 }),
-  Object.freeze({ id: 'heal80', mark: '回復80', name: '階ごとに回復 80', desc: '階を越えるたびにライフ +80', heal: true, max: 0 }),
+  Object.freeze({ id: 'heal80', mark: '回復80', name: '階ごとに回復 80', desc: '曲をクリアするたびにライフ +80', heal: true, max: 0 }),
   Object.freeze({ id: 'wide', mark: '幅＋', name: '判定の幅 ＋', desc: 'BAD を GOOD に(2つめは GOOD を GREAT に)', max: 2 }),
-  Object.freeze({ id: 'x2', mark: '×2', name: '点数 ×2', desc: '次の階だけ。MISS の減りも2倍', max: 1, once: true }),
+  Object.freeze({ id: 'x2', mark: '×2', name: '点数 ×2', desc: '次の演奏だけ。BAD・MISS の減りも2倍', max: 1, once: true }),
   Object.freeze({ id: 'combo', mark: 'コンボ', name: 'コンボ倍率', desc: '100コンボごとに点数 +5%', max: 0 }),
   Object.freeze({ id: 'redraw', mark: '引直', name: '曲の引き直し', desc: '次の階の曲を1回だけ別の曲に', max: 1 }),
   // ここから下は「違う遊び」(r1210-101・r1210-102 段1)。v2 … 違う遊びの潜り(run.v2)でだけ出す
