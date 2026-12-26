@@ -2,9 +2,10 @@
 
 次の会話は、CLAUDE.md → `docs/depts/assistant-life.md` → このメモ、の順に読んで始める。前の会話の中身は読みに行かない。
 
-## いまの状態(機械)
+## いまの状態
 
-- ブランチ `claude/life-now-house-1227` / コミット `4e2acf5cd` / 未コミットの変更 0 件
+- 2026-12-27 8:15 ごろ、ナカヨシくん6が書き直した(前の版はナカヨシくん5)。
+- ブランチ `claude/life-now-house-1227`(この枝・送ってある)
 
 ## 最近の公開(この部のファイルに触れたコミット・新しい順)
 
@@ -46,14 +47,12 @@
 仕事の板(細かい残りはここ。全文は開かず見出しから):
 - `docs/progress/assistant-peer/STATUS.md`
 
-## マージしていない自分の枝(機械・4 件)
+## マージしていない自分の枝(4つ)
 
-- `claude/life-now-house-1227` PR なし(★作るか捨てるか) / 本体の追加行 165 のうち main に 0%
-- `claude/life-cure-save-1227` PR なし(★作るか捨てるか) / 本体の追加行 224 のうち main に 10%
-- `claude/life-gift-save-1226` PR #11123(開いている) / 本体の追加行 165 のうち main に 12%
-- `claude/save-together-part-1227` PR なし(★作るか捨てるか) / 本体の追加行 204 のうち main に 11%
-
-★ PR なしの枝は、いまの main に合わせて入れ直して公開するか、捨てる理由を「手で書く所」に書く(枝のまま引き継がない)。
+- `claude/life-gift-save-1226` PR #11123・先端 ea7614cea。**マージ係へ渡してある**(CI 全部緑・ミハリくん45 OK・社長 OK)
+- `claude/save-together-part-1227` PR なし・先端 4a1b24097。#11123 が main に入ったら PR にする
+- `claude/life-cure-save-1227` PR なし・先端 aba30e119。上の部品が main に入ったら PR にする
+- `claude/life-now-house-1227` PR なし。窓口の返事が来たら、印を入れて PR にする
 
 ## 手で書く所(ここだけ人が書く。無ければ「なし」)
 
@@ -61,60 +60,72 @@
 
 ### 目的
 
-助手ライフを「わかりやすく・使いやすく」し、贈り物などの保存を確かにする。順番は窓口の決め: ①贈り物の PR → ②共通の「まとめて保存」の部品 → ③特別な治療 → ④家の作り直し(段1〜3)。別々の PR で。
-- ① PR #11123(枝 claude/life-gift-save-1226・先端 cb991208e)。社長 OK 済み。CI を回している所。ミハリくん44 に、OK 済みの 5f807020a からの差を頼んである
-- ② 枝 claude/save-together-part-1227(998fc9d51)。ミハリ OK。①が main に入った後に PR
-- ③ 枝 claude/life-cure-save-1227(aba30e119・②の上に積んである)。ミハリくん43 が OK。②が main に入った後に PR
-- ④ 段1ができた。枝 claude/life-now-house-1227。印 assistantLifeNowHouse は切。写真を窓口へ送った。返事が来るまで段2へ進まない
+助手ライフを「わかりやすく・使いやすく」し、贈り物などの保存を確かにする。
+- ① 贈り物 PR #11123 … main に入るのを待つだけ
+- ② 共通の「まとめて保存」の部品 → ③ 特別な治療。1つずつ PR で(部品の束は単独に近い形で、とマージ係へ頼んである)
+- ④ 家の作り直し「今のふたり」。**段1の公開は社長 OK(r1226-160)**。足した物の写真を窓口が見て、印を入れてよいと言ってから入れる。その後に段2(2人を見る会話と、終わった後の写真)。段2は見本の写真を先に窓口へ
 
 ### 社長の言葉
 
+- 2026-12-27(r1226-160)家の段1の写真を見て「この形で公開する」
+- 2026-12-27(r1226-146)贈り物の写真とお知らせ「この形で公開する」
 - 2026-12-26(r1226-036・選択)「この形で作る」… 家の作り直し
-- 2026-12-26(r1226-004・選択)方向は「今のふたり」
 - 2026-12-26(r1223-957)「助手ライフ自体も全体的な改良が必要だからコーデックスに1から考えさせて」
 - 2026-12-26(r1223-939)「とにかくわかりやすくつかいやすくして」
-- 2026-12-27(r1226-146)贈り物の写真とお知らせ「この形で公開する」
 
 ### 決まった事
 
+- 窓口(12-27 7:41): 7日のごほうび・今日の目標・予定・みんなの今・見かた・今日あったことを最初の画面の下に足してから、印を入れる。最初に見える形は社長が OK した写真のまま。ごほうびを受け取れる時は、最初の画面で気づける小さい印。足した所の写真(縦390・320・横844)を送り、**返事まで印は入れない**。→ 全部作って送ってある。返事待ち
+- お知らせとヘルプの文の下書きも窓口へ送った(返事待ち)。題は「助手ライフの家に、いま一緒にいる助手が大きく出るように」。下書きの全文は下の「そのほか」
+- 検査部はミハリくん46(session_0113GBaBuiLvdLkqrhKhvCHV)。部品の PR はここへ
 - 贈り物・部品・治療の「保存できなくなる起こし方と数」は PR・コミット・更新履歴・検査のコメントに書かない(便だけ)
-- 部品(②)は公開の束を単独に近い形で、とマージ係へ頼む(窓口がする)
-- ヘルプくん2(session_0113GBaCwqruvCunbZwyEmst・PR #11120)と、20-market-notices-help.jsx の case 'items' の同じ1行を触っている。後から入るほうが両方を残す(あちらは値段の側の beatShopCost・こちらは説明の側の assistantLifeItemDesc)。合わせた後は「ビートP交換所 200P ／ 新しい説明」になれば正しい
-- ミハリは43 → 44(session_0113GBaD3ALZMbdQHo2Tp4cC)に替わった
-- 家は3段で、公開の印を切ったまま段1から main に入れてよい。段1の写真(縦390・横844・縦320 × ふだん・だれもいない・夜)ができたら、段2の前に窓口へ。印が切の時に、今の家の見た目と動きが変わらない事を確かめる
-  - 段1: 家の最初の画面(今のふたりの絵 → 2人を見る → 贈る・話す・誘う → 次の写真・手紙 → みんなの部屋)。だれもいない・3人・夜・初めての案内・留守の形も。家の断面図は「みんなの部屋」から
-  - 段2: 会話と、終わった後の写真。横画面は会話を絵の中の吹き出しに入れ、右側の空きを詰める
-  - 段3: 今日の目標・7日のごほうび・今日あったこと・予定・みんなの今・見かたを下に全部残す。押せる物の一覧と突き合わせる検査。前後の写真 → 社長の OK → 印を入れる PR
-  - 「次の写真」は、いまある友情 Lv の写真。風景24枚は保留(r1223-961)で使わない。背景はゲームに今ある場所の絵
+- #11120(ヘルプくん2)と 20-market-notices-help.jsx の case 'items' の同じ1行がぶつかる。両方残す(マージ係は控え済み)
+- 「次の写真」は、いまある友情 Lv の写真。風景24枚は保留(r1223-961)で使わない。背景はゲームに今ある場所の絵。画像は足さない(公開物の大きさが線に近い)
 
 ### 試して駄目だった事
 
-- ci-turn push の列で待つ間に枝を替えると「手元の版が変わりました」で止まる。待つ間は枝を動かさない。main とぶつかっていると、順番が来ても送られずに列から外れる。並べる直前に merge-main.js を打つ
-- run-checks の最中に部品を直すと初めから回し直しになる。4組で同時に回すと、first-battle-offer と purchase-save-together の2本は混んだ時だけ落ちる(単独なら OK)
-- 枝を `--depth=1` で取り寄せ直すと、手元の履歴が1つに縮む(分かれ目が見つからなくなる)。`git fetch --shallow-since=<日付>` で戻せる
-- 家の撮り比べは、部屋のマスモンが開くたびにランダムで変わる。`.mhm-pet` を隠して比べる
-- 1人の時に名札を真ん中に置くと顔にかかる。起きている時は左・寝ている時は右へ寄せた
+- **枝を `--depth=1` で取り寄せると、手元の履歴が浅くなり、`node tools/build.js` が「配信の基点まで履歴を取得してください」で止まる。** `git fetch --shallow-since=2026-12-20 origin <枝>` で戻る。枝を取る時は初めからこれを使う
+- `run-checks --changed --list` は一覧を出すだけ(それでも2分かかる)。回っていると思い違いしない
+- 広い検査の最中に部品を直すと初めから回し直し。直しが全部終わってから回す
+- 贈り物の検査⑩が CI で1回落ちたのは、もう1つの窓の書き込みが見える前に控えたため(保存は無事)。直してある
+- 部品の広い検査で出た2本: 買い物の⑤は、時刻を書き直す記録 mh_crash_watch_v1 を比べていたため(直してある)。助手の絵の検査(assistant-art-scenes)は同時の時だけ落ち、1本なら OK(わけは不明。PR の CI で見る)
+- 段1のまま印を入れると、7日のごほうびを受け取る場所が無くなる所だった。画面を差し替える時は、今までの押せる物と、読むだけの札の両方を突き合わせる
+- 夜に寝ている顔は、撮るのが早いと写らない(検査は撮る時だけ1.5秒待つ)
 
 ### 触るファイルと関数
 
-- ① 56-assistant-peer.jsx(assistantGiftSaveTogether)・56-assistant-life-gifts.jsx・60-app.jsx(assistantGiftPay)・20-market-notices-help.jsx(helpDataRows の items)
-- ② 11-masu-progression.jsx(saveStoredValuesOrRollback)・25-storage.jsx(snapshotStoredRaw・restoreStoredRaw)。検査 tools/masu/save-together-full-check.js
+- ② 11-masu-progression.jsx(saveStoredValuesOrRollback)・25-storage.jsx(snapshotStoredRaw・restoreStoredRaw)。検査 tools/masu/save-together-full-check.js・tools/market/purchase-save-together-browser-check.js
 - ③ 60-app.jsx の cureAssistantLifeBody・56-assistant-life-body.jsx の assistantLifeBodyCure。検査 gift-save-together-check.js・life-body-check.js の⑩
-- ④ 56-assistant-life-now.jsx(AssistantLifeNowHouse・AssistantLifeNowStage・assistantLifeNowCast)。呼ぶ所は 56-assistant-life-house-typed.jsx の `if (now) return` と 56-assistant-life-house.jsx の `now={...}`。検査と写真 `node tools/assistant/life-now-house-check.js --shots <置き場> [--sizes tate,yoko,small,semi,pc] [--2x]`。見本は枝 claude/codex-life-house-20261226。写真は docs/progress/life-now-house-2026-12-27/
+- ④ 56-assistant-life-now.jsx(AssistantLifeNowHouse・AssistantLifeNowStage・LfnDayWindow・LfnHouseFill・LfnRewardMark)。下に並ぶ物は 56-assistant-life-house-typed.jsx の `more={...}`(今の家と同じ部品 daily・tail)。印は 17-release-changelog-login-missions.jsx の assistantLifeNowHouse。検査と写真 `node tools/assistant/life-now-house-check.js --shots <置き場> [--sizes tate,yoko,small,semi,pc] [--2x]`。写真は docs/progress/life-now-house-2026-12-27/
 
 ### 次の1手
 
-PR #11123 の CI を見る(`gh api repos/aknkakykhk-maker/monhero/commits/cb991208e/check-runs --jq '.check_runs[]|[.name,.status,.conclusion]|@json'`)。全部成功で、ミハリくん44 の OK がそろったら、マージ係 session_0113GBaEzqzjkcWnz7gTdYCx へ番号を渡す。落ちていたら中身を直す。
-main に入ったら claude/save-together-part-1227 で `node tools/merge-main.js` → 差をミハリくん44 へ → `ci-turn push`。その後 ③ も同じ。④ は写真の返事の後に、印を切ったままの PR(段1)と段2。
+1. `gh api repos/aknkakykhk-maker/monhero/pulls/11123 --jq '[.state,.merged]'`。main に入っていたら、`claude/save-together-part-1227` で `node tools/merge-main.js` → 手元の検査 → 題をつけて `node tools/ctx.js ci-turn push "<題>" --body-file <ファイル>` → 番号をミハリくん46へ
+2. 窓口の返事が来たら、家の枝に main を取り込み、印を true にし、お知らせとヘルプを入れる。**印を入れると、今までの家の並びを見ている検査が新しい画面に当たる**(life-house-typed-shoot・life-walkthrough・assistant-life-clarity-check・assistant-life-browser-check など)。撮り比べの控えも要る。中身を新しい画面に合わせて直す(検査を弱めない)
+3. 段2の見本を作り、写真を窓口へ
 
 ### そのほか
 
-- 返事待ち: 家の段1の写真(窓口)・PR #11123 の差(ミハリくん44)
-- 段1の PR はまだ作っていない(run-checks --changed もまだ。選んだ7本と自分の検査は OK。life-ui-shoot は「上の帯が51px」で落ちるが、触っていない所で、main では確かめていない)
-- 段1で決めた事で、窓口に知らせてある物: 見終わった後の主ボタンは「次の時間に見られます」(段2で見返しに替える)・「誘う」は「だれを誘う？」から部屋へ・紹介は「みんなの部屋」の中
+- 返事待ち: 窓口(家に足した物の写真と、印を入れてよいか・お知らせとヘルプの文)・マージ係(#11123)
+- 家の枝の広い検査: 足す前の形(add222605)では469本が全部 OK。**足した後ではまだ回していない**(自分の検査は5つの大きさで OK)
+- 印が切の時の今の家は、部品をまとめ直しただけで並びは同じ。撮り比べはまだ(前の形では確かめてある)
+- 見ていない事: iPhone 実機・Safari、治療のボタンの実ブラウザ
 - 43 の細かい指摘(公開の後でよい): 25-storage.jsx の restoreStoredRaw で、別の画面が書いた時の枝は _memStore に before を入れず、消すほうがよい
-- 見ていない事: iPhone 実機・Safari、置き手紙を2つの画面から続けて送る実ブラウザ、治療のボタンの実ブラウザ、friend-browser-check の最後まで(CI で見る)
 - 配り直し・SQL で窓口に頼んだまま済んでいないもの: なし
+
+お知らせの下書き(種類は update・group は assistant・助手の告知なし。窓口の返事待ち):
+題「助手ライフの家に、いま一緒にいる助手が大きく出るように」
+- 助手ライフを開くと、いま一緒にいる助手たちの絵が大きく出ます。いる場所と時間に合わせて、景色も変わります。
+- 絵のすぐ下のボタンで、会話を見る・贈る・話す・誘うができます。2人の次の写真まであとどれくらいかと、フレンドからの手紙も、同じ画面で分かります。
+- 8人の部屋が並ぶ家の絵は「みんなの部屋」から見られます。助手の紹介も、その中にあります。
+- 今日の目標・7日のごほうび・今日あったこと・予定表・みんなの今は、下へ送ると出ます。
+
+ヘルプの下書き(help.js の「助手ライフ」・「次のごほうびと今日の目標」・「紹介」の、家の説明の所だけ。`releaseFlag`・`unreleasedFlag` に assistantLifeNowHouse を付けて出し分ける):
+- 助手ライフを開くと、いま一緒にいる助手たちの絵が出ます。だれも一緒にいない時は1人の助手が、みんな出かけている時は家の中が出ます。
+- ピンクのボタンは、助手が2人以上いれば会話を見る、1人なら話す、になります。同じ会話は1つの時間帯に1回で、見終わったら次の時間に見られます。
+- 「次の写真」は、友情があといくつで2人の写真が増えるかです。押すと、2人の思い出アルバムが開きます。
+- 8人の部屋と、いま何をしているかは「みんなの部屋」から見られます。助手の紹介もここです。
+- 今日の目標・次のごほうび・7日のごほうび・予定表・助手ライフの見かたは、下へ送ると出ます。
 
 ## 社長の決めごと(2026-12-22 から・この部に関わる分)
 
