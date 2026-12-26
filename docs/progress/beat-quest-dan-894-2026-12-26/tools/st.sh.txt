@@ -1,0 +1,4 @@
+#!/bin/bash
+# st.sh 話 技 出力先 [ほかの引数] : 1コマずつ撮る
+cd ${SITE:-/home/user/monhero}; o=$3; e=$1; t=$2; shift 3
+timeout 170 node tools/mode/beat-quest-fx-foe-sheet.js --steps --size 844x390 --out $SCRATCH/$o --eps $e --tech $t "$@" 2>&1 | tail -1

@@ -1,0 +1,44 @@
+diff --git a/monster-hero/data/bout-moves/beat-quest-foes.js b/monster-hero/data/bout-moves/beat-quest-foes.js
+index ce2689c87..b1df7f799 100644
+--- a/monster-hero/data/bout-moves/beat-quest-foes.js
++++ b/monster-hero/data/bout-moves/beat-quest-foes.js
+@@ -23,6 +23,9 @@
+     for (let i = 0; i < n + 5; i++) { const life = 520 + 380 * H(sd + i * 3), p = v / life; if (p >= 1) continue; const an = -Math.PI * (0.06 + 0.88 * H(sd + i * 7)), V = z * (0.6 + H(sd + i * 5)), e = 1 - (1 - p) ** 1.7, px = x + Math.cos(an) * V * e, py = y + Math.sin(an) * V * e * 1.1 + z * 1.5 * p * p; if (i < n) { if (py < gy + 4 && v > 70) msxPic(c, `bqpRock${i % 3}`, px, py, z * (0.09 + 0.09 * H(sd + i * 9)), Math.min(1, (1 - p) * 3), v / 130 * (H(i) - 0.5) * 3); } else msxNeedle(c, px, py, Math.atan2(Math.sin(an) * (1 - p) + 1.6 * p, Math.cos(an) * (1 - p)), 0, z * 0.13 * (1 - p), z * 0.022, 1 - p * p, i % 2 ? c1 : c2); } };
+   // ---- 共通の光線(39-beat-quest-combo-power-beam.jsx の絵と時間の式)。(x1,y1) → (x2,y2)。ms = 撃ってからの時間(55ms で届く)・w = 絵の幅(白い芯は、その 0.16・明るい帯は 0.27) ----
+   for (const k of 'VYBR') { for (let i = 0; i < 4; i++) T[`bqpBeam${k}${i}`] = PWR(`pwBeam${k}${i}`, 168, 532); for (let i = 0; i < 3; i++) T[`bqpSplash${k}${i}`] = PWR(`pwSplash${k}${i}`, 308, 238); }
++  // 桜色の光線(ink 'M'): 焼いた青い光線の絵の色を、1点ずつ桜色へ替える(白い芯は白のまま。形とつやは同じ絵)
++  const sakura = ([w, h, f]) => [w, h, (x) => { const cv = document.createElement('canvas'); cv.width = w; cv.height = h; const g = cv.getContext('2d', { willReadFrequently: true }); f(g); const d = g.getImageData(0, 0, w, h), p = d.data; for (let i = 0; i < p.length; i += 4) { if (!p[i + 3]) continue; const G = p[i + 1], B = p[i + 2], k = (G / 255) ** 3; p[i] = B; p[i + 1] = msxLp(0.27 * B + 0.5 * G, G, k); p[i + 2] = msxLp(0.68 * B, B, k); } g.putImageData(d, 0, 0); x.drawImage(cv, 0, 0); cv.width = cv.height = 1; }];
++  for (let i = 0; i < 4; i++) T[`bqpBeamM${i}`] = sakura(T[`bqpBeamB${i}`]); for (let i = 0; i < 3; i++) T[`bqpSplashM${i}`] = sakura(T[`bqpSplashB${i}`]);
+   const BEAM_T = (ink) => [...[0, 1, 2, 3].map((i) => `bqpBeam${ink}${i}`), ...[0, 1, 2].map((i) => `bqpSplash${ink}${i}`)];
+   const beam = (c, x1, y1, x2, y2, ms, w, { ink = 'V', dur = 325, s = 0, muzzle = 1.1, root = 1 /* 根もとの太さ(1より小さいと、口からだんだん太くなる) */, fine = 72 /* 根もとが細い時に、いくつに分けて描くか。急に太くなる光線ほど多く */, splash = 1 /* 当たった所のしぶきの大きさ */ } = {}) => { const q = beatQuestPowerBeamAt(ms, { dur, s }), L = Math.hypot(x2 - x1, y2 - y1), an = Math.atan2(y2 - y1, x2 - x1); if (!q || L < 4) return; const wd = w * q.w, k = `bqpBeam${ink}${q.f}`, a = L * q.from, b = L * q.to, [c1] = INK_C[ink];
+     // 根もと(0〜90)と先(690〜760)は形を変えず、まん中だけをのばす。短い時は、まん中を途中までにする
+@@ -625,21 +628,21 @@
+   lend('大でこぴん', 'golem', '大でこぴん', { map: PZ_MAP, over: { art: pzHand, glow: (q) => 1.4 * msxEnv(q, -860, 500, 300, 300) }, add: [{ t: HIT_T('Y'), b: (c, S, q) => hitBack(c, S, q, S.tx - S.d * S.tw * 0.2, S.G - S.th * 0.55, 0.40, 'Y', 2), f: (c, S, q) => hitFront(c, S, q, S.tx - S.d * S.tw * 0.2, S.G - S.th * 0.55, 0.40, 'Y', 6, 4, !live(S)) }] });
+ 
+   // ---- 大きなモッチー「親分大モッチ砲」: 息を吸いこんで、くちばしの前に青い玉をふくらませ、太い光線を撃つ。サクセスの大モッチ砲は合成の光線の行なので、振り付けはここで新しく書く ----
+-  const beakAt = (S, q) => S.pt(S.hit + q, -0.13, 0.70), SHOT = -55, B1 = '#1e8cff', B2 = '#a0e4ff';
++  const beakAt = (S, q) => S.pt(S.hit + q, -0.13, 0.70), SHOT = -55, B1 = '#ff6fa8', B2 = '#ffd0e4';
+   // 吸いこむ光と、くちばしの前でふくらむ玉。v = 撃つまでの時間(負)
+   const beamCharge = (c, S, q, x, y, z, t0, t1, ink, [c1, c2]) => { const u = msxPr(q, t0, t1 - t0), a = msxEnv(q, t0, t1 + 40, 120, 40); if (a <= 0) return; const e = msxEz(u), w = z * (0.35 + 0.65 * e) * (1 + 0.05 * Math.sin(q / 17)); msxPic(c, 'orb', x, y, w * 2.6, a * 0.75, 0, 1, 1, c1);
+     for (let i = 0; i < 20; i++) { const v = msxFr((q - t0) / 380 + H(i)), an = i * 2.4 + v * 0.9, D = z * (2.6 + 1.1 * H(i * 3)) * (1 - v) ** 1.3; msxNeedle(c, x, y, an, D, D + z * 0.75 * (1 - v), z * 0.028, a * msxEnv(v, 0, 1, 0.25, 0.12), i % 3 ? c1 : c2); }
+     msxPic(c, `bqpStar${ink}`, x, y, w * 1.9, a * e, q / 420); msxPic(c, 'orb', x, y, w * 1.05, a); msxPic(c, 'ring', x, y, w * (2.4 - 1.5 * msxFr(q / 260 + 9)), a * msxFr(q / 260 + 9) * 0.8, 0, 1, 1, c2); };
+   M['bq:親分大モッチ砲'] = {
+-    far: 1, ink: 'B', len: 1400, stop: 80, hy: 0.55, pw: 4, num: [0, 0], m: [0], mate: [110, 210], tally: [[0, 1]], power: ['beamB', 'starB'], marks: { breathe: -760, shot: -60 },
++    far: 1, ink: 'M', len: 1400, stop: 80, hy: 0.55, pw: 4, num: [0, 0], m: [0], mate: [110, 210], tally: [[0, 1]], power: ['beamB', 'starM'], marks: { breathe: -760, shot: -60 },
+     k: '-900 | -640 d-.05 r-.05 w1.10 h1.03 | -200 d-.08 r-.08 w1.14 h.98 | -70 d-.02 r-.03 w1.05 h1.0 i | 0 d-.07 r-.05 w1.07 h.97 | 480 d-.09 r-.05 w1.05 h.98 | 760 d-.03 r0 | 1000 w1.04 h.97 | 1200 x0 d0',
+     rx: '-10 | 0 | 60 d.10 y.06 r.16 l | 240 d.16 y0 r.10 | 520 d.20 r.08 | 700 d.14 y0 w1.08 h.92 | 1100 d0 | 1400', zmax: 1.9, cam: '-900 x.06 d.3 | -200 x.16 d.12 y.10 | -80 x.14 d.16 y.10 | 0 x.02 d.5 y.06 i | 700 x.02 d.5 y.06 | 1400 x0 d.5',
+-    p: [{ t: [...HIT_T('B'), ...BEAM_T('B')],
+-      b: (c, S, q) => { guardInk = 'M'; S.c = [B1, B2, '#061238']; dusk(c, S, 0.62 * msxEnv(q, -820, 1050, 320, 380), '#061238'); const o = beakAt(S, q), Y = S.G - S.th * 0.52, on9 = msxEnv(q, SHOT, 640, 40, 180); if (on9 > 0) { msxPic(c, 'orb', (o[0] + S.tx) / 2, S.G + 6, S.ah * 0.9, on9 * 0.8, 0, 3.2, 0.26, B1); msxPic(c, 'orb', o[0], o[1], S.ah * 1.5, on9 * 0.5, 0, 1, 1, B1); }
+-        hitBack(c, S, q, S.tx, Y, 0.72, 'B', 2); hitGround(c, S, q, S.tx, 0.6); BEAT_QUEST_BOUT_MATES.list.forEach(([x, y, h], i) => hitBack(c, S, q - [110, 210][i], x, y - h * 0.5, 0.40, 'B', 5 + i)); },
+-      f: (c, S, q) => { guardInk = 'B'; const o = beakAt(S, q), Y = S.G - S.th * 0.52, z = S.ah * 0.20; beamCharge(c, S, q, o[0] + S.d * z * 0.4, o[1], z, -720, SHOT, 'B', [B1, B2]);
+-        const v = q - SHOT, x2 = S.tx - S.d * S.tw * 0.12 + (S.rx(Math.max(0, Math.min(q, 520))).x || 0) * 0.6; beam(c, o[0] + S.d * z * 0.1, o[1] + z * 0.06, x2, Y, v, Math.min(hitZ(S, 0.62), S.th * 1.25), { ink: 'B', dur: 690, s: 1, muzzle: 0.42, root: 0.22 });
+-        if (q < 0) return; hitFront(c, S, q, x2, Y, 0.56, 'B', 8, 3, !live(S)); for (const t of [170, 340]) { const e = q - t, k = e / 260; if (e > 0 && k < 1) msxPic(c, 'bqpRingB', x2, Y, S.th * (0.5 + 1.1 * msxO3(k)), (1 - k) * 0.9, t); } BEAT_QUEST_BOUT_MATES.list.forEach(([x, y, h], i) => hitFront(c, S, q - [110, 210][i], x, y - h * 0.5, 0.34, 'B', 3, 7 + i, false, S.G + y)); } }],
++    p: [{ t: [...HIT_T('M'), ...BEAM_T('M')],
++      b: (c, S, q) => { guardInk = 'M'; S.c = [B1, B2, '#2c0a22']; dusk(c, S, 0.62 * msxEnv(q, -820, 1050, 320, 380), '#2c0a22'); const o = beakAt(S, q), Y = S.G - S.th * 0.52, on9 = msxEnv(q, SHOT, 640, 40, 180); if (on9 > 0) { msxPic(c, 'orb', (o[0] + S.tx) / 2, S.G + 6, S.ah * 0.9, on9 * 0.8, 0, 3.2, 0.26, B1); msxPic(c, 'orb', o[0], o[1], S.ah * 1.5, on9 * 0.5, 0, 1, 1, B1); }
++        hitBack(c, S, q, S.tx, Y, 0.72, 'M', 2); hitGround(c, S, q, S.tx, 0.6); BEAT_QUEST_BOUT_MATES.list.forEach(([x, y, h], i) => hitBack(c, S, q - [110, 210][i], x, y - h * 0.5, 0.40, 'M', 5 + i)); },
++      f: (c, S, q) => { guardInk = 'B'; const o = beakAt(S, q), Y = S.G - S.th * 0.52, z = S.ah * 0.20; beamCharge(c, S, q, o[0] + S.d * z * 0.4, o[1], z, -720, SHOT, 'M', [B1, B2]);
++        const v = q - SHOT, x2 = S.tx - S.d * S.tw * 0.12 + (S.rx(Math.max(0, Math.min(q, 520))).x || 0) * 0.6; beam(c, o[0] + S.d * z * 0.1, o[1] + z * 0.06, x2, Y, v, Math.min(hitZ(S, 0.62), S.th * 1.25), { ink: 'M', dur: 690, s: 1, muzzle: 0.42, root: 0.22 });
++        if (q < 0) return; hitFront(c, S, q, x2, Y, 0.56, 'M', 8, 3, !live(S)); for (const t of [170, 340]) { const e = q - t, k = e / 260; if (e > 0 && k < 1) msxPic(c, 'bqpRingM', x2, Y, S.th * (0.5 + 1.1 * msxO3(k)), (1 - k) * 0.9, t); } BEAT_QUEST_BOUT_MATES.list.forEach(([x, y, h], i) => hitFront(c, S, q - [110, 210][i], x, y - h * 0.5, 0.34, 'M', 3, 7 + i, false, S.G + y)); } }],
+     se: [['breathe', 'mb-p-gather-l', -7, 1], ['shot', 'mb-p-bolt-l', -5, 0.8], ['shot', 'mb-p-hit-l', -7, 0.8]],
+   };
+ 
