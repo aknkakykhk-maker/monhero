@@ -8,25 +8,13 @@
 - Grievous Lady の EASY・NORMAL は「ずらして直す」 / ほかの曲は「ひどい曲から順に直す」。難しさは今と同じに。何曲かずつ、今と直した後の動画を見せてから公開
 - 判定しきれない3曲(eiyuu_no_akashi・gourmet_race_dx・erfolg_piano)は触らない。ビートクエストの曲の表は変えない
 
-## 1本目の PR(この枝 `claude/departure-remake-1226`)… 中身はできた・PR はまだ
+## いまの様子(2026-12-26 23:30 オトアワセくん2)
 
-残り(上から順に):
+- 1本目(この枝 `claude/departure-remake-1226`): 控え・HELL の値(ミハリ41の案で `before` を外した)・作り方の番号(52)まで済み。検査の枝 `claude/song-tempo-check-1226` を重ねてあり、速さの控えから3曲を外した。残りは PR → ミハリくん42 → マージ係
+- 2曲目からの束(枝 `claude/tempo-batch1-1226`): Stay With Me 全編・short、天翔る翼、ワルキューレ short。社長が見本を見て「4曲とも公開する」(r1226-131)。departure の PR の後に出す
+- その次の束(窓口の指示): きみ待ち♡ループ・Sparkling Pink Overture・Erfolg・もう一つの世界へ
 
-1. 台帳の r1226-115〜118 が main に入るのを待つ(行は枝の先端 41d44d83c に書けている・ジムくん5の枝 `claude/ledger-1225b`・マージ係の束91)。その枝のコミットは混ぜない。入ったら `node tools/merge-main.js`
-2. 控えの更新。変わるのは departure 6譜面・departure_short 6譜面・grievous_lady の easy と normal だけのはず(ほかが出たら止まる)
-   - `rhythm-released-chart-lock-check.js --update --reason "… 台帳「<r1226-115 の行の8文字以上>」"`・`rhythm-released-play-notes-lock-check.js` も同じ
-3. `rhythm-hell-level-check.js` の赤: `rhythm-level-approved.json` の `before`(departure 32・short 29)は、前の譜面のときの値。譜面が変わって v3 が 33 / 33 になり、合わせ先として数えられて赤になる。
-   社長の表示の値(`levels` の 36)は変えない。案: `before` を新しい譜面の v3(33 / 33)へ直し、理由を `review` に書き、`--update` で控えを書き直す。**ミハリくん41 に見てもらってから**
-4. 検査の PR(下)が先に main へ入っていたら、`rhythm-song-tempo-baseline.json` から departure・departure_short・grievous_lady を外す(外すまで赤)
-5. `node tools/build.js` → `node tools/run-checks.js --changed` → `rhythm-singularity-check.js`(約4分・まだ回していない) → `ctx.js gate` → PR → ミハリくん41(session_0113GBaCiSCxRwJq1Hn5QUdD)
-6. お知らせの文は窓口の OK 済み。時刻だけ、出す直前に取り直す。11/14 の「departure!」の新曲のお知らせは、検査が新しい値を求めないので当時の数字のまま(窓口の決め)
-
-作業用の写しで確かめた事: 手の決まり・押せない所・モンスター4個・流れの速さの演出(Grievous)・表示の Lv.・判定の Lv. の控え・お知らせの数字・助手のセリフは緑。赤は 2 と 3 と、この後に直した「歯ごたえの理由」(RHYTHM_MODE.md に書いた。もう一度回して確かめる)。
-全部の検査を最終の版で通してはいない。
-
-## 2本目の PR(検査と新曲の手順・枝 `claude/song-tempo-check-1226`)
-
-手元の検査は427本OK・gate は「ミハリは要らない」。`ctx.js ci-turn push` で検査の順番を待っている(2026-12-26 21:20 ごろに9番目)。PR ができたら番号を窓口へ。新曲2曲(さよならの前に・burning_flower)は、この検査で緑とシンキョクくんが確かめた。
+踏んだ穴: 写し(clone)で検査を回すと `NODE_OPTIONS` の仕掛けが二重に読まれて落ちる(写しの `tools/ci/no-production.js` を指す仲立ちに替える)。作り直した曲は一覧の `chartRevision` を実際の番号にする。`xargs -L1` は行末の空白で次の行とつながる
 
 ## 次の束(4〜6曲)の下調べ(波形と数字)
 

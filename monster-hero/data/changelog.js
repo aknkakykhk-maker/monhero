@@ -40,7 +40,7 @@
 //                            (公開の印の一覧 RELEASE_FLAGS には登録しない。登録の無い印は、いつも切として扱われる)
 const CHANGELOG = [
   {
-    date: "2026-12-26 21:11", type:'fix', group:'rhythm', title:'音とずれていた曲の譜面を直しました', status:'new',
+    date: "2026-12-26 23:14", type:'fix', group:'rhythm', title:'音とずれていた曲の譜面を直しました', status:'new',
     items:[
       '「departure!」の通常版と short ver. は、ノーツが曲の音とずれていました。曲の速さに合わせて、全部の難易度の譜面を作り直しました。難しさは今までとほぼ同じです。',
       '【通常版】departure! のレベルは EASY Lv.6 ／ NORMAL Lv.7 ／ HARD Lv.10 ／ EXPERT Lv.17 ／ MASTER Lv.22 ／ HELL Lv.36 です。',
