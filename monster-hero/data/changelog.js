@@ -40,6 +40,19 @@
 //                            (公開の印の一覧 RELEASE_FLAGS には登録しない。登録の無い印は、いつも切として扱われる)
 const CHANGELOG = [
   {
+    date: "2026-12-26 17:30", type:'content', group:'rhythm', status:'new',
+    title: 'モンヒロビートに新曲「Burning Flower」を追加しました',
+    image: 'images/song-art/burning-flower.jpg?v=8c9d1f9fdce7',
+    items: [
+      '静かな歌い出しからラップを経て、サビのあとの掛け声まで楽しめる1番の譜面です。演奏時間は1分39秒です。',
+      'EXPERT以上では、サビに合わせて折り返すチェインスライドが登場します。',
+      'レベルは EASY Lv.7 ／ NORMAL Lv.8 ／ HARD Lv.16 ／ EXPERT Lv.24 ／ MASTER Lv.32 ／ HELL Lv.46 ／ SINGULARITY Lv.58 です。',
+      'ノーツ数は 141 ／ 158 ／ 218 ／ 252 ／ 324 ／ 296 ／ 296 です。',
+      '曲選びの「🔒 500P」か、ビートP交換所の「曲」から、ビートP500で買えます。',
+    ],
+    assistantNotice: { id:'update_notice_burning_flower_v1', type:'content' },
+  },
+  {
     date: "2026-12-26 15:40", type:'fix', group:'battle', status:'new', releaseFlag:'expedition', helpId:'expedition', title:'遠征で、直した割合が使われないことがあったのを直しました',
     items:[
       '絆経験値の割合を変えてから「全部受け取る」を押すと、前の割合で配られていたのを直しました。',

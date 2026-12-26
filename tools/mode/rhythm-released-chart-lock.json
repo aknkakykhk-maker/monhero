@@ -596,6 +596,11 @@
   "heroes_horizon/hard": "bcb29fc4c6248acc",
   "heroes_horizon/expert": "86b94f8c23a78c72",
   "heroes_horizon/master": "bd76c57f6231cdc7",
+  "burning_flower/easy": "7830bcb20daffa25",
+  "burning_flower/normal": "214127c6d830243c",
+  "burning_flower/hard": "117d4bf1f32c4706",
+  "burning_flower/expert": "82da443e9128c7ec",
+  "burning_flower/master": "e3eecfaa41599752",
   "mf_ichika_mix/hell": "fb44abd7b8b62f15",
   "monster_hero/hell": "5e9db00bf41b8e59",
   "monster_hero_another/hell": "5dc329f75601a73e",
@@ -714,7 +719,8 @@
   "deinos_phainein/hell": "a3626a63054b1de5",
   "beyond_the_falling_sky_full/hell": "9380f47632771b03",
   "beyond_the_falling_sky/hell": "ba171c2d08f45adb",
-  "heroes_horizon/hell": "7ca8d1f3582c715c"
+  "heroes_horizon/hell": "7ca8d1f3582c715c",
+  "burning_flower/hell": "a4aa43390a435536"
  },
  "history": [
   {
@@ -1893,6 +1899,18 @@
     "heroes_horizon/expert",
     "heroes_horizon/master",
     "heroes_horizon/hell"
+   ]
+  },
+  {
+   "at": "2026-12-26 17:38",
+   "reason": "新曲 Burning Flower （1番・掛け声まで）の初回登録",
+   "changed": [
+    "burning_flower/easy",
+    "burning_flower/normal",
+    "burning_flower/hard",
+    "burning_flower/expert",
+    "burning_flower/master",
+    "burning_flower/hell"
    ]
   }
  ]

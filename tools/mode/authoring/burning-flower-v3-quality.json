@@ -1,0 +1,1352 @@
+{
+ "trackId": "burning_flower",
+ "source": "v3fixed",
+ "generatedAt": "deterministic",
+ "difficulties": {
+  "EASY": {
+   "difficulty": "EASY",
+   "noteCount": 141,
+   "seconds": 94.3,
+   "density": 1.49,
+   "pass": true,
+   "gate": {
+    "impossible": 0
+   },
+   "scores": {
+    "playability": 100,
+    "musicality": 97,
+    "readability": 100,
+    "flow": 100,
+    "variety": 100,
+    "difficultyFit": 100
+   },
+   "musicality": {
+    "onsetHitRate": 1,
+    "ghostNotes": 0,
+    "importantOnsets": 284,
+    "importantHit": 136,
+    "importantCoverage": 0.479,
+    "importantReach": 0.482,
+    "importantNeed": 0.35,
+    "beatShare": {
+     "beat": 0.715,
+     "eighth": 0.285,
+     "sixteenth": 0
+    },
+    "notesInSilence": 0,
+    "phraseTotal": 1,
+    "phraseSame": 1,
+    "motifGroups": 0,
+    "motifTotal": 0,
+    "motifSame": 0,
+    "phraseConsistency": 1,
+    "phraseEcho": 0.233,
+    "phraseEchoTotal": 60,
+    "phraseVariations": 1,
+    "mirrorRate": 0.286,
+    "intensityDensityAgreement": 1,
+    "sectionDensitySpread": 2.43,
+    "sectionVocabSpread": 5,
+    "sections": [
+     {
+      "label": "A",
+      "bars": 8,
+      "intensity": 0.099,
+      "notes": 11,
+      "perSecond": 0.76,
+      "vocab": 3,
+      "chords": 0,
+      "widths": 6
+     },
+     {
+      "label": "B",
+      "bars": 9,
+      "intensity": 0.447,
+      "notes": 22,
+      "perSecond": 1.34,
+      "vocab": 6,
+      "chords": 0,
+      "widths": 6.27
+     },
+     {
+      "label": "C",
+      "bars": 13,
+      "intensity": 0.57,
+      "notes": 43,
+      "perSecond": 1.82,
+      "vocab": 5,
+      "chords": 2,
+      "widths": 5.58
+     },
+     {
+      "label": "B",
+      "bars": 10,
+      "intensity": 0.581,
+      "notes": 25,
+      "perSecond": 1.37,
+      "vocab": 5,
+      "chords": 0,
+      "widths": 6.16
+     },
+     {
+      "label": "C",
+      "bars": 11,
+      "intensity": 0.754,
+      "notes": 37,
+      "perSecond": 1.85,
+      "vocab": 6,
+      "chords": 2,
+      "widths": 5.49
+     },
+     {
+      "label": "D",
+      "bars": 2,
+      "intensity": 0.096,
+      "notes": 3,
+      "perSecond": 0.82,
+      "vocab": 1,
+      "chords": 0,
+      "widths": 4.67
+     }
+    ]
+   },
+   "vocabulary": {
+    "patternCounts": {
+     "jack": 4,
+     "trill": 5,
+     "plateau_up": 1,
+     "echo_up": 2,
+     "stair_up": 7,
+     "fold_up": 7,
+     "stair_down": 6,
+     "short_wave": 1,
+     "scoop": 1,
+     "bounce": 1
+    },
+    "distinctPatterns": 10,
+    "topPattern": "stair_up",
+    "topShare": 0.2,
+    "fallbackShare": 0,
+    "maxSameRun": 2,
+    "localBias": 0.375,
+    "transitionKinds": 25,
+    "transitionTotal": 34,
+    "transitionEntropy": 4.45
+   },
+   "lanes": {
+    "laneShare": [
+     0.028,
+     0.241,
+     0.199,
+     0.213,
+     0.277,
+     0.043
+    ],
+    "leftRightBias": 0.064,
+    "centerShare": 0.411,
+    "edgeShare": 0.071,
+    "meanMove": 0,
+    "maxMove": 0,
+    "moveSpeedPerSecond": 0,
+    "hardJumps": 0,
+    "fastPairs": 28,
+    "fingerTravel": [
+     27.5,
+     39.5
+    ]
+   },
+   "types": {
+    "TAP": 132,
+    "HOLD": 9,
+    "SLIDE": 0,
+    "FLICK": 0,
+    "chords": 4,
+    "chordRuns": 0,
+    "sweeps": 0,
+    "crosses": 0,
+    "accents": 6,
+    "endFlicks": 0,
+    "tapers": 3,
+    "tapDuringHold": 0,
+    "tapDuringSlide": 0,
+    "expandCount": 0,
+    "contractCount": 0,
+    "chordShapes": {
+     "3w/4": 4
+    },
+    "slideShapes": {},
+    "slideWidthSequences": 0,
+    "slideVarying": 0,
+    "slideVariety": 1,
+    "rests": 108,
+    "longRests": 8,
+    "longestRestMs": 3182,
+    "hardWindows": 2,
+    "hardSectionMaxMs": 3000,
+    "restAfterHard": 2,
+    "peakWindowNotes": 6
+   },
+   "hand": {
+    "impossible": 0,
+    "strained": 0,
+    "strainedRate": 0,
+    "maxStrainStreakMs": 0,
+    "strainStreaks": 0,
+    "alternationRate": 1,
+    "alternationTotal": 0,
+    "sameFingerMinMs": 227,
+    "chordClearMinMs": 455,
+    "heldFreeOk": 0,
+    "heldFreeTotal": 0,
+    "issues": []
+   }
+  },
+  "NORMAL": {
+   "difficulty": "NORMAL",
+   "noteCount": 158,
+   "seconds": 94.3,
+   "density": 1.68,
+   "pass": true,
+   "gate": {
+    "impossible": 0
+   },
+   "scores": {
+    "playability": 100,
+    "musicality": 98,
+    "readability": 100,
+    "flow": 97,
+    "variety": 100,
+    "difficultyFit": 100
+   },
+   "musicality": {
+    "onsetHitRate": 1,
+    "ghostNotes": 0,
+    "importantOnsets": 284,
+    "importantHit": 146,
+    "importantCoverage": 0.514,
+    "importantReach": 0.539,
+    "importantNeed": 0.45,
+    "beatShare": {
+     "beat": 0.725,
+     "eighth": 0.275,
+     "sixteenth": 0
+    },
+    "notesInSilence": 0,
+    "phraseTotal": 2,
+    "phraseSame": 2,
+    "motifGroups": 2,
+    "motifTotal": 2,
+    "motifSame": 1,
+    "phraseConsistency": 0.75,
+    "phraseEcho": 0.368,
+    "phraseEchoTotal": 68,
+    "phraseVariations": 2,
+    "mirrorRate": 0.317,
+    "intensityDensityAgreement": 1,
+    "sectionDensitySpread": 2.74,
+    "sectionVocabSpread": 8,
+    "sections": [
+     {
+      "label": "A",
+      "bars": 8,
+      "intensity": 0.099,
+      "notes": 12,
+      "perSecond": 0.82,
+      "vocab": 3,
+      "chords": 0,
+      "widths": 6
+     },
+     {
+      "label": "B",
+      "bars": 9,
+      "intensity": 0.447,
+      "notes": 23,
+      "perSecond": 1.41,
+      "vocab": 6,
+      "chords": 0,
+      "widths": 6.13
+     },
+     {
+      "label": "C",
+      "bars": 13,
+      "intensity": 0.57,
+      "notes": 47,
+      "perSecond": 1.99,
+      "vocab": 8,
+      "chords": 1,
+      "widths": 5.51
+     },
+     {
+      "label": "B",
+      "bars": 10,
+      "intensity": 0.581,
+      "notes": 27,
+      "perSecond": 1.48,
+      "vocab": 6,
+      "chords": 0,
+      "widths": 5.81
+     },
+     {
+      "label": "C",
+      "bars": 11,
+      "intensity": 0.754,
+      "notes": 45,
+      "perSecond": 2.25,
+      "vocab": 6,
+      "chords": 4,
+      "widths": 5.18
+     },
+     {
+      "label": "D",
+      "bars": 2,
+      "intensity": 0.096,
+      "notes": 4,
+      "perSecond": 1.1,
+      "vocab": 0,
+      "chords": 0,
+      "widths": 5
+     }
+    ]
+   },
+   "vocabulary": {
+    "patternCounts": {
+     "hook": 2,
+     "alternate2": 4,
+     "pivot_open": 3,
+     "trill": 9,
+     "stair_down": 4,
+     "expand": 1,
+     "land_soft": 3,
+     "stair2_up": 2,
+     "lift_off": 4,
+     "pivot_close": 4,
+     "rebound": 3,
+     "late_turn": 1,
+     "fold_up": 1
+    },
+    "distinctPatterns": 13,
+    "topPattern": "trill",
+    "topShare": 0.22,
+    "fallbackShare": 0,
+    "maxSameRun": 2,
+    "localBias": 0.375,
+    "transitionKinds": 31,
+    "transitionTotal": 40,
+    "transitionEntropy": 4.83
+   },
+   "lanes": {
+    "laneShare": [
+     0.032,
+     0.203,
+     0.177,
+     0.323,
+     0.222,
+     0.044
+    ],
+    "leftRightBias": 0.177,
+    "centerShare": 0.5,
+    "edgeShare": 0.076,
+    "meanMove": 0.06,
+    "maxMove": 1,
+    "moveSpeedPerSecond": 0.03,
+    "hardJumps": 0,
+    "fastPairs": 41,
+    "fingerTravel": [
+     55.5,
+     43.3
+    ]
+   },
+   "types": {
+    "TAP": 141,
+    "HOLD": 10,
+    "SLIDE": 0,
+    "FLICK": 7,
+    "chords": 5,
+    "chordRuns": 0,
+    "sweeps": 0,
+    "crosses": 0,
+    "accents": 6,
+    "endFlicks": 0,
+    "tapers": 3,
+    "tapDuringHold": 0,
+    "tapDuringSlide": 0,
+    "expandCount": 1,
+    "contractCount": 0,
+    "chordShapes": {
+     "3w/4": 5
+    },
+    "slideShapes": {},
+    "slideWidthSequences": 0,
+    "slideVarying": 0,
+    "slideVariety": 1,
+    "rests": 111,
+    "longRests": 7,
+    "longestRestMs": 3182,
+    "hardWindows": 7,
+    "hardSectionMaxMs": 3000,
+    "restAfterHard": 6,
+    "peakWindowNotes": 7
+   },
+   "hand": {
+    "impossible": 0,
+    "strained": 0,
+    "strainedRate": 0,
+    "maxStrainStreakMs": 0,
+    "strainStreaks": 0,
+    "alternationRate": 1,
+    "alternationTotal": 0,
+    "sameFingerMinMs": 227,
+    "chordClearMinMs": 455,
+    "heldFreeOk": 0,
+    "heldFreeTotal": 0,
+    "issues": []
+   }
+  },
+  "HARD": {
+   "difficulty": "HARD",
+   "noteCount": 218,
+   "seconds": 94.3,
+   "density": 2.31,
+   "pass": true,
+   "gate": {
+    "impossible": 0
+   },
+   "scores": {
+    "playability": 100,
+    "musicality": 93,
+    "readability": 99,
+    "flow": 93,
+    "variety": 98,
+    "difficultyFit": 100
+   },
+   "musicality": {
+    "onsetHitRate": 1,
+    "ghostNotes": 0,
+    "importantOnsets": 284,
+    "importantHit": 170,
+    "importantCoverage": 0.599,
+    "importantReach": 0.746,
+    "importantNeed": 0.6,
+    "beatShare": {
+     "beat": 0.618,
+     "eighth": 0.335,
+     "sixteenth": 0.047
+    },
+    "notesInSilence": 0,
+    "phraseTotal": 3,
+    "phraseSame": 1,
+    "motifGroups": 5,
+    "motifTotal": 8,
+    "motifSame": 2,
+    "phraseConsistency": 0.273,
+    "phraseEcho": 0.446,
+    "phraseEchoTotal": 92,
+    "phraseVariations": 1,
+    "mirrorRate": 0.434,
+    "intensityDensityAgreement": 0.923,
+    "sectionDensitySpread": 4.33,
+    "sectionVocabSpread": 7,
+    "sections": [
+     {
+      "label": "A",
+      "bars": 8,
+      "intensity": 0.099,
+      "notes": 12,
+      "perSecond": 0.82,
+      "vocab": 2,
+      "chords": 0,
+      "widths": 4.75
+     },
+     {
+      "label": "B",
+      "bars": 9,
+      "intensity": 0.447,
+      "notes": 29,
+      "perSecond": 1.77,
+      "vocab": 7,
+      "chords": 0,
+      "widths": 4.69
+     },
+     {
+      "label": "C",
+      "bars": 13,
+      "intensity": 0.57,
+      "notes": 74,
+      "perSecond": 3.13,
+      "vocab": 7,
+      "chords": 0,
+      "widths": 4.66
+     },
+     {
+      "label": "B",
+      "bars": 10,
+      "intensity": 0.581,
+      "notes": 27,
+      "perSecond": 1.48,
+      "vocab": 7,
+      "chords": 0,
+      "widths": 4.63
+     },
+     {
+      "label": "C",
+      "bars": 11,
+      "intensity": 0.754,
+      "notes": 71,
+      "perSecond": 3.55,
+      "vocab": 8,
+      "chords": 6,
+      "widths": 3.99
+     },
+     {
+      "label": "D",
+      "bars": 2,
+      "intensity": 0.096,
+      "notes": 5,
+      "perSecond": 1.37,
+      "vocab": 1,
+      "chords": 0,
+      "widths": 4.4
+     }
+    ]
+   },
+   "vocabulary": {
+    "patternCounts": {
+     "hook": 6,
+     "pivot_open": 13,
+     "trill": 3,
+     "lift_off": 9,
+     "jack": 5,
+     "alternate2": 3,
+     "land_soft": 3,
+     "rebound": 1,
+     "fold_up": 2,
+     "short_wave": 2,
+     "pivot_close": 1,
+     "stair_up": 3,
+     "echo_up": 1,
+     "fold_down": 1
+    },
+    "distinctPatterns": 14,
+    "topPattern": "pivot_open",
+    "topShare": 0.245,
+    "fallbackShare": 0,
+    "maxSameRun": 3,
+    "localBias": 0.625,
+    "transitionKinds": 33,
+    "transitionTotal": 52,
+    "transitionEntropy": 4.82
+   },
+   "lanes": {
+    "laneShare": [
+     0.014,
+     0.234,
+     0.234,
+     0.216,
+     0.28,
+     0.023
+    ],
+    "leftRightBias": 0.037,
+    "centerShare": 0.45,
+    "edgeShare": 0.037,
+    "meanMove": 0.14,
+    "maxMove": 2,
+    "moveSpeedPerSecond": 0.19,
+    "hardJumps": 0,
+    "fastPairs": 129,
+    "fingerTravel": [
+     74.5,
+     67
+    ]
+   },
+   "types": {
+    "TAP": 182,
+    "HOLD": 14,
+    "SLIDE": 8,
+    "FLICK": 14,
+    "chords": 6,
+    "chordRuns": 0,
+    "sweeps": 1,
+    "crosses": 0,
+    "accents": 7,
+    "endFlicks": 0,
+    "tapers": 5,
+    "tapDuringHold": 0,
+    "tapDuringSlide": 0,
+    "expandCount": 0,
+    "contractCount": 0,
+    "chordShapes": {
+     "3w/2.5": 6
+    },
+    "slideShapes": {
+     "line": 4,
+     "wave": 3,
+     "fold": 1
+    },
+    "slideWidthSequences": 8,
+    "slideVarying": 5,
+    "slideVariety": 0.888,
+    "rests": 82,
+    "longRests": 9,
+    "longestRestMs": 2273,
+    "hardWindows": 6,
+    "hardSectionMaxMs": 7000,
+    "restAfterHard": 4,
+    "peakWindowNotes": 10
+   },
+   "hand": {
+    "impossible": 0,
+    "strained": 0,
+    "strainedRate": 0,
+    "maxStrainStreakMs": 0,
+    "strainStreaks": 0,
+    "alternationRate": 1,
+    "alternationTotal": 7,
+    "sameFingerMinMs": 227,
+    "chordClearMinMs": 227,
+    "heldFreeOk": 0,
+    "heldFreeTotal": 0,
+    "issues": []
+   }
+  },
+  "EXPERT": {
+   "difficulty": "EXPERT",
+   "noteCount": 252,
+   "seconds": 94.3,
+   "density": 2.67,
+   "pass": true,
+   "gate": {
+    "impossible": 0
+   },
+   "scores": {
+    "playability": 100,
+    "musicality": 88,
+    "readability": 100,
+    "flow": 95,
+    "variety": 97,
+    "difficultyFit": 100
+   },
+   "musicality": {
+    "onsetHitRate": 1,
+    "ghostNotes": 0,
+    "importantOnsets": 284,
+    "importantHit": 178,
+    "importantCoverage": 0.627,
+    "importantReach": 0.824,
+    "importantNeed": 0.75,
+    "beatShare": {
+     "beat": 0.611,
+     "eighth": 0.325,
+     "sixteenth": 0.064
+    },
+    "notesInSilence": 0,
+    "phraseTotal": 5,
+    "phraseSame": 5,
+    "motifGroups": 2,
+    "motifTotal": 5,
+    "motifSame": 0,
+    "phraseConsistency": 0.5,
+    "phraseEcho": 0.248,
+    "phraseEchoTotal": 109,
+    "phraseVariations": 5,
+    "mirrorRate": 0.386,
+    "intensityDensityAgreement": 1,
+    "sectionDensitySpread": 6.82,
+    "sectionVocabSpread": 7,
+    "sections": [
+     {
+      "label": "A",
+      "bars": 8,
+      "intensity": 0.099,
+      "notes": 26,
+      "perSecond": 1.79,
+      "vocab": 5,
+      "chords": 3,
+      "widths": 3.19
+     },
+     {
+      "label": "B",
+      "bars": 9,
+      "intensity": 0.447,
+      "notes": 34,
+      "perSecond": 2.08,
+      "vocab": 8,
+      "chords": 0,
+      "widths": 4.56
+     },
+     {
+      "label": "C",
+      "bars": 13,
+      "intensity": 0.57,
+      "notes": 67,
+      "perSecond": 2.83,
+      "vocab": 8,
+      "chords": 1,
+      "widths": 4.39
+     },
+     {
+      "label": "B",
+      "bars": 10,
+      "intensity": 0.581,
+      "notes": 48,
+      "perSecond": 2.64,
+      "vocab": 8,
+      "chords": 0,
+      "widths": 4.56
+     },
+     {
+      "label": "C",
+      "bars": 11,
+      "intensity": 0.754,
+      "notes": 75,
+      "perSecond": 3.75,
+      "vocab": 8,
+      "chords": 14,
+      "widths": 3.4
+     },
+     {
+      "label": "D",
+      "bars": 2,
+      "intensity": 0.096,
+      "notes": 2,
+      "perSecond": 0.55,
+      "vocab": 1,
+      "chords": 0,
+      "widths": 4.5
+     }
+    ]
+   },
+   "vocabulary": {
+    "patternCounts": {
+     "scoop": 2,
+     "short_wave": 1,
+     "trill": 3,
+     "alternate2": 5,
+     "echo_up": 6,
+     "pivot_close": 2,
+     "zigzag2_up": 4,
+     "fold_up": 6,
+     "lift_off": 6,
+     "jack": 2,
+     "hook": 9,
+     "stair_up": 1,
+     "land_soft": 4,
+     "pivot_open": 5,
+     "alternate3": 1
+    },
+    "distinctPatterns": 15,
+    "topPattern": "hook",
+    "topShare": 0.158,
+    "fallbackShare": 0,
+    "maxSameRun": 2,
+    "localBias": 0.375,
+    "transitionKinds": 38,
+    "transitionTotal": 56,
+    "transitionEntropy": 5.11
+   },
+   "lanes": {
+    "laneShare": [
+     0.044,
+     0.286,
+     0.183,
+     0.194,
+     0.214,
+     0.079
+    ],
+    "leftRightBias": 0.024,
+    "centerShare": 0.377,
+    "edgeShare": 0.123,
+    "meanMove": 0.25,
+    "maxMove": 2.75,
+    "moveSpeedPerSecond": 0.33,
+    "hardJumps": 0,
+    "fastPairs": 127,
+    "fingerTravel": [
+     147.3,
+     108
+    ]
+   },
+   "types": {
+    "TAP": 199,
+    "HOLD": 18,
+    "SLIDE": 16,
+    "FLICK": 19,
+    "chords": 18,
+    "chordRuns": 4,
+    "sweeps": 4,
+    "crosses": 0,
+    "accents": 8,
+    "endFlicks": 0,
+    "tapers": 6,
+    "tapDuringHold": 17,
+    "tapDuringSlide": 32,
+    "expandCount": 0,
+    "contractCount": 0,
+    "chordShapes": {
+     "2w/2": 9,
+     "3w/2": 1,
+     "3w/2.5": 8
+    },
+    "slideShapes": {
+     "sweep": 5,
+     "wave": 2,
+     "line": 3,
+     "fold": 6
+    },
+    "slideWidthSequences": 12,
+    "slideVarying": 7,
+    "slideVariety": 0.831,
+    "rests": 105,
+    "longRests": 1,
+    "longestRestMs": 2045,
+    "hardWindows": 5,
+    "hardSectionMaxMs": 5500,
+    "restAfterHard": 5,
+    "peakWindowNotes": 14
+   },
+   "hand": {
+    "impossible": 0,
+    "strained": 7,
+    "strainedRate": 0.028,
+    "maxStrainStreakMs": 114,
+    "strainStreaks": 5,
+    "alternationRate": 0.833,
+    "alternationTotal": 22,
+    "sameFingerMinMs": 114,
+    "chordClearMinMs": 114,
+    "heldFreeOk": 48,
+    "heldFreeTotal": 49,
+    "issues": [
+     {
+      "severity": "strained",
+      "timeMs": 15242,
+      "bar": 7,
+      "type": "TAP",
+      "detail": "同じレーンの叩き直しが114ms(快適には150ms欲しい)"
+     },
+     {
+      "severity": "strained",
+      "timeMs": 58765,
+      "bar": 30,
+      "type": "TAP",
+      "detail": "同じレーンの叩き直しが114ms(快適には150ms欲しい)"
+     },
+     {
+      "severity": "strained",
+      "timeMs": 58879,
+      "bar": 31,
+      "type": "TAP",
+      "detail": "同じレーンの叩き直しが114ms(快適には150ms欲しい)"
+     },
+     {
+      "severity": "strained",
+      "timeMs": 65129,
+      "bar": 34,
+      "type": "TAP",
+      "detail": "0.25レーンずれた場所の叩き直しが114ms(快適には150ms欲しい)"
+     },
+     {
+      "severity": "strained",
+      "timeMs": 65242,
+      "bar": 34,
+      "type": "FLICK",
+      "detail": "同じレーンの叩き直しが114ms(快適には150ms欲しい)"
+     },
+     {
+      "severity": "strained",
+      "timeMs": 89333,
+      "bar": 47,
+      "type": "TAP",
+      "detail": "1.50レーンずれた場所の叩き直しが114ms(快適には150ms欲しい)"
+     },
+     {
+      "severity": "strained",
+      "timeMs": 93651,
+      "bar": 50,
+      "type": "TAP",
+      "detail": "0.25レーンずれた場所の叩き直しが114ms(快適には150ms欲しい)"
+     }
+    ]
+   }
+  },
+  "MASTER": {
+   "difficulty": "MASTER",
+   "noteCount": 324,
+   "seconds": 95.2,
+   "density": 3.4,
+   "pass": true,
+   "gate": {
+    "impossible": 0
+   },
+   "scores": {
+    "playability": 100,
+    "musicality": 86,
+    "readability": 99,
+    "flow": 72,
+    "variety": 98,
+    "difficultyFit": 100
+   },
+   "musicality": {
+    "onsetHitRate": 0.99,
+    "ghostNotes": 3,
+    "importantOnsets": 285,
+    "importantHit": 180,
+    "importantCoverage": 0.632,
+    "importantReach": 1,
+    "importantNeed": 0.85,
+    "beatShare": {
+     "beat": 0.457,
+     "eighth": 0.287,
+     "sixteenth": 0.257
+    },
+    "notesInSilence": 0,
+    "phraseTotal": 5,
+    "phraseSame": 4,
+    "motifGroups": 4,
+    "motifTotal": 4,
+    "motifSame": 1,
+    "phraseConsistency": 0.556,
+    "phraseEcho": 0.237,
+    "phraseEchoTotal": 118,
+    "phraseVariations": 4,
+    "mirrorRate": 0.446,
+    "intensityDensityAgreement": 0.692,
+    "sectionDensitySpread": 2.65,
+    "sectionVocabSpread": 8,
+    "sections": [
+     {
+      "label": "A",
+      "bars": 8,
+      "intensity": 0.099,
+      "notes": 23,
+      "perSecond": 1.58,
+      "vocab": 6,
+      "chords": 0,
+      "widths": 2.78
+     },
+     {
+      "label": "B",
+      "bars": 9,
+      "intensity": 0.447,
+      "notes": 60,
+      "perSecond": 3.67,
+      "vocab": 10,
+      "chords": 3,
+      "widths": 3.38
+     },
+     {
+      "label": "C",
+      "bars": 13,
+      "intensity": 0.57,
+      "notes": 99,
+      "perSecond": 4.19,
+      "vocab": 9,
+      "chords": 6,
+      "widths": 3.08
+     },
+     {
+      "label": "B",
+      "bars": 10,
+      "intensity": 0.581,
+      "notes": 65,
+      "perSecond": 3.57,
+      "vocab": 10,
+      "chords": 4,
+      "widths": 2.89
+     },
+     {
+      "label": "C",
+      "bars": 11,
+      "intensity": 0.754,
+      "notes": 68,
+      "perSecond": 3.4,
+      "vocab": 10,
+      "chords": 11,
+      "widths": 2.79
+     },
+     {
+      "label": "D",
+      "bars": 2,
+      "intensity": 0.096,
+      "notes": 9,
+      "perSecond": 2.47,
+      "vocab": 2,
+      "chords": 0,
+      "widths": 2.78
+     }
+    ]
+   },
+   "vocabulary": {
+    "patternCounts": {
+     "early_turn": 3,
+     "jack": 6,
+     "hook": 1,
+     "land_soft": 9,
+     "stair_up": 2,
+     "lift_off": 8,
+     "pivot_close": 11,
+     "trill": 7,
+     "alternate2": 3,
+     "stair_down": 9,
+     "rebound": 7,
+     "pivot_open": 5,
+     "stair2_up": 3,
+     "echo_up": 4,
+     "relay": 4,
+     "late_turn": 1
+    },
+    "distinctPatterns": 16,
+    "topPattern": "pivot_close",
+    "topShare": 0.133,
+    "fallbackShare": 0,
+    "maxSameRun": 2,
+    "localBias": 0.375,
+    "transitionKinds": 58,
+    "transitionTotal": 82,
+    "transitionEntropy": 5.67
+   },
+   "lanes": {
+    "laneShare": [
+     0.08,
+     0.21,
+     0.194,
+     0.21,
+     0.176,
+     0.13
+    ],
+    "leftRightBias": 0.031,
+    "centerShare": 0.404,
+    "edgeShare": 0.21,
+    "meanMove": 0.51,
+    "maxMove": 3.5,
+    "moveSpeedPerSecond": 1.14,
+    "hardJumps": 1,
+    "fastPairs": 213,
+    "fingerTravel": [
+     178,
+     171.8
+    ]
+   },
+   "types": {
+    "TAP": 259,
+    "HOLD": 23,
+    "SLIDE": 22,
+    "FLICK": 20,
+    "chords": 24,
+    "chordRuns": 4,
+    "sweeps": 1,
+    "crosses": 4,
+    "accents": 7,
+    "endFlicks": 1,
+    "tapers": 8,
+    "tapDuringHold": 20,
+    "tapDuringSlide": 56,
+    "expandCount": 0,
+    "contractCount": 0,
+    "chordShapes": {
+     "3w/2": 10,
+     "3w/1.5": 1,
+     "2w/2": 11,
+     "2w/3": 1,
+     "2w/4": 1
+    },
+    "slideShapes": {
+     "sweep": 6,
+     "fold": 5,
+     "line": 7,
+     "wave": 4
+    },
+    "slideWidthSequences": 18,
+    "slideVarying": 14,
+    "slideVariety": 0.891,
+    "rests": 84,
+    "longRests": 2,
+    "longestRestMs": 2273,
+    "hardWindows": 8,
+    "hardSectionMaxMs": 4000,
+    "restAfterHard": 2,
+    "peakWindowNotes": 16
+   },
+   "hand": {
+    "impossible": 0,
+    "strained": 38,
+    "strainedRate": 0.117,
+    "maxStrainStreakMs": 227,
+    "strainStreaks": 27,
+    "alternationRate": 0.73,
+    "alternationTotal": 107,
+    "sameFingerMinMs": 114,
+    "chordClearMinMs": 114,
+    "heldFreeOk": 76,
+    "heldFreeTotal": 76,
+    "issues": [
+     {
+      "severity": "strained",
+      "timeMs": 17856,
+      "bar": 8,
+      "type": "TAP",
+      "detail": "0.50レーンずれた場所の叩き直しが114ms(快適には150ms欲しい)"
+     },
+     {
+      "severity": "strained",
+      "timeMs": 17970,
+      "bar": 8,
+      "type": "TAP",
+      "detail": "0.75レーンずれた場所の叩き直しが114ms(快適には150ms欲しい)"
+     },
+     {
+      "severity": "strained",
+      "timeMs": 21606,
+      "bar": 10,
+      "type": "TAP",
+      "detail": "1.75レーンの移動が114ms(快適には175ms欲しい)"
+     },
+     {
+      "severity": "strained",
+      "timeMs": 22970,
+      "bar": 11,
+      "type": "TAP",
+      "detail": "2.00レーンの移動が114ms(快適には200ms欲しい)"
+     },
+     {
+      "severity": "strained",
+      "timeMs": 25583,
+      "bar": 12,
+      "type": "FLICK",
+      "detail": "同じレーンの叩き直しが114ms(快適には150ms欲しい)"
+     },
+     {
+      "severity": "strained",
+      "timeMs": 28083,
+      "bar": 14,
+      "type": "TAP",
+      "detail": "0.25レーンずれた場所の叩き直しが114ms(快適には150ms欲しい)"
+     },
+     {
+      "severity": "strained",
+      "timeMs": 28197,
+      "bar": 14,
+      "type": "FLICK",
+      "detail": "0.25レーンずれた場所の叩き直しが114ms(快適には150ms欲しい)"
+     },
+     {
+      "severity": "strained",
+      "timeMs": 31720,
+      "bar": 16,
+      "type": "TAP",
+      "detail": "1.25レーンずれた場所の叩き直しが114ms(快適には150ms欲しい)"
+     },
+     {
+      "severity": "strained",
+      "timeMs": 31833,
+      "bar": 16,
+      "type": "TAP",
+      "detail": "1.50レーンずれた場所の叩き直しが114ms(快適には150ms欲しい)"
+     },
+     {
+      "severity": "strained",
+      "timeMs": 32515,
+      "bar": 16,
+      "type": "TAP",
+      "detail": "1.00レーンずれた場所の叩き直しが114ms(快適には150ms欲しい)"
+     },
+     {
+      "severity": "strained",
+      "timeMs": 34447,
+      "bar": 17,
+      "type": "TAP",
+      "detail": "0.25レーンずれた場所の叩き直しが114ms(快適には150ms欲しい)"
+     },
+     {
+      "severity": "strained",
+      "timeMs": 38083,
+      "bar": 19,
+      "type": "TAP",
+      "detail": "0.25レーンずれた場所の叩き直しが114ms(快適には150ms欲しい)"
+     },
+     {
+      "severity": "strained",
+      "timeMs": 38651,
+      "bar": 19,
+      "type": "TAP",
+      "detail": "同じレーンの叩き直しが114ms(快適には150ms欲しい)"
+     },
+     {
+      "severity": "strained",
+      "timeMs": 41947,
+      "bar": 21,
+      "type": "TAP",
+      "detail": "2.00レーンの移動が114ms(快適には200ms欲しい)"
+     },
+     {
+      "severity": "strained",
+      "timeMs": 42288,
+      "bar": 21,
+      "type": "TAP",
+      "detail": "1.25レーンずれた場所の叩き直しが114ms(快適には150ms欲しい)"
+     },
+     {
+      "severity": "strained",
+      "timeMs": 42629,
+      "bar": 22,
+      "type": "TAP",
+      "detail": "1.25レーンずれた場所の叩き直しが114ms(快適には150ms欲しい)"
+     },
+     {
+      "severity": "strained",
+      "timeMs": 42742,
+      "bar": 22,
+      "type": "TAP",
+      "detail": "0.75レーンずれた場所の叩き直しが114ms(快適には150ms欲しい)"
+     },
+     {
+      "severity": "strained",
+      "timeMs": 46947,
+      "bar": 24,
+      "type": "TAP",
+      "detail": "0.25レーンずれた場所の叩き直しが114ms(快適には150ms欲しい)"
+     },
+     {
+      "severity": "strained",
+      "timeMs": 47060,
+      "bar": 24,
+      "type": "FLICK",
+      "detail": "0.25レーンずれた場所の叩き直しが114ms(快適には150ms欲しい)"
+     },
+     {
+      "severity": "strained",
+      "timeMs": 50583,
+      "bar": 26,
+      "type": "TAP",
+      "detail": "0.25レーンずれた場所の叩き直しが114ms(快適には150ms欲しい)"
+     },
+     {
+      "severity": "strained",
+      "timeMs": 50697,
+      "bar": 26,
+      "type": "FLICK",
+      "detail": "0.25レーンずれた場所の叩き直しが114ms(快適には150ms欲しい)"
+     },
+     {
+      "severity": "strained",
+      "timeMs": 53992,
+      "bar": 28,
+      "type": "TAP",
+      "detail": "0.50レーンずれた場所の叩き直しが114ms(快適には150ms欲しい)"
+     },
+     {
+      "severity": "strained",
+      "timeMs": 54106,
+      "bar": 28,
+      "type": "TAP",
+      "detail": "同じレーンの叩き直しが114ms(快適には150ms欲しい)"
+     },
+     {
+      "severity": "strained",
+      "timeMs": 55356,
+      "bar": 29,
+      "type": "TAP",
+      "detail": "2.00レーンの移動が114ms(快適には200ms欲しい)"
+     },
+     {
+      "severity": "strained",
+      "timeMs": 55924,
+      "bar": 29,
+      "type": "TAP",
+      "detail": "0.25レーンずれた場所の叩き直しが114ms(快適には150ms欲しい)"
+     },
+     {
+      "severity": "strained",
+      "timeMs": 56492,
+      "bar": 29,
+      "type": "TAP",
+      "detail": "1.75レーンの移動が114ms(快適には175ms欲しい)"
+     },
+     {
+      "severity": "strained",
+      "timeMs": 58765,
+      "bar": 30,
+      "type": "TAP",
+      "detail": "同じレーンの叩き直しが114ms(快適には150ms欲しい)"
+     },
+     {
+      "severity": "strained",
+      "timeMs": 58879,
+      "bar": 31,
+      "type": "TAP",
+      "detail": "0.25レーンずれた場所の叩き直しが114ms(快適には150ms欲しい)"
+     },
+     {
+      "severity": "strained",
+      "timeMs": 58992,
+      "bar": 31,
+      "type": "TAP",
+      "detail": "0.75レーンずれた場所の叩き直しが114ms(快適には150ms欲しい)"
+     },
+     {
+      "severity": "strained",
+      "timeMs": 59788,
+      "bar": 31,
+      "type": "TAP",
+      "detail": "2.00レーンの移動が114ms(快適には200ms欲しい)"
+     },
+     {
+      "severity": "strained",
+      "timeMs": 65129,
+      "bar": 34,
+      "type": "TAP",
+      "detail": "同じレーンの叩き直しが114ms(快適には150ms欲しい)"
+     },
+     {
+      "severity": "strained",
+      "timeMs": 65242,
+      "bar": 34,
+      "type": "TAP",
+      "detail": "同じレーンの叩き直しが114ms(快適には150ms欲しい)"
+     },
+     {
+      "severity": "strained",
+      "timeMs": 74106,
+      "bar": 39,
+      "type": "TAP",
+      "detail": "同じレーンの叩き直しが114ms(快適には150ms欲しい)"
+     },
+     {
+      "severity": "strained",
+      "timeMs": 79220,
+      "bar": 42,
+      "type": "TAP",
+      "detail": "1.00レーンずれた場所の叩き直しが114ms(快適には150ms欲しい)"
+     },
+     {
+      "severity": "strained",
+      "timeMs": 79333,
+      "bar": 42,
+      "type": "TAP",
+      "detail": "0.25レーンずれた場所の叩き直しが114ms(快適には150ms欲しい)"
+     },
+     {
+      "severity": "strained",
+      "timeMs": 88538,
+      "bar": 47,
+      "type": "FLICK",
+      "detail": "0.25レーンずれた場所の叩き直しが114ms(快適には150ms欲しい)"
+     },
+     {
+      "severity": "strained",
+      "timeMs": 89333,
+      "bar": 47,
+      "type": "TAP",
+      "detail": "1.75レーンの移動が114ms(快適には175ms欲しい)"
+     },
+     {
+      "severity": "strained",
+      "timeMs": 92174,
+      "bar": 49,
+      "type": "TAP",
+      "detail": "1.75レーンの移動が114ms(快適には175ms欲しい)"
+     }
+    ]
+   }
+  }
+ }
+}

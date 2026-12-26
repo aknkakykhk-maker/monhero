@@ -3817,6 +3817,24 @@
     "subdivisionsPerBeat": 4,
     "source": "command"
    }
+  },
+  "burning_flower": {
+   "chartRevision": 52,
+   "audio": "monster-hero/audio/bgm-burning-flower.mp3",
+   "audioSha256": "e1f8a919b6e2231681cfe3b6817d9b919fbb8b2d4852ce2136f6527628b78c3d",
+   "durationMs": 99165,
+   "analyzedTiming": {
+    "bpm": 132,
+    "beatZeroMs": 2515,
+    "beatsPerBar": 4,
+    "subdivisionsPerBeat": 4,
+    "source": "command"
+   },
+   "chainSlide": true,
+   "chainShapes": true,
+   "flowPlacement": true,
+   "challengeFactor": 1.2,
+   "masterDensity": 1.16
   }
  }
 }
