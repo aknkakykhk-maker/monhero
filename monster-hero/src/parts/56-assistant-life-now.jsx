@@ -131,7 +131,7 @@ function AssistantLifeNowHouse({ land, life, ids, metSet, look, peerSt, nameOf, 
         {top}
         {note ? <p className="lfn-note" data-assistant-life-note>{note}</p> : null}
         {first ? (<>
-          {cast.kind === 'empty' ? null : <div className="lfn-photo"><span className="hd"><b>{one ? 'はじめての会話' : 'はじめての掛け合い'}</b><em>{main.gain}</em></span>
+          {cast.kind === 'empty' ? null : <div className="lfn-photo"><span className="hd"><b>{one ? '初めての会話' : '初めての掛け合い'}</b><em>{main.gain}</em></span>
             <small>{one ? `${nameOf(one)}との仲良し度が上がります` : `${count}人の友情が上がります`}</small></div>}
           {goBtn}
           <div className="lfn-row">{main.act === 'rooms' ? null : toRooms}<PlateButton thin wide onClick={onGuide} data-assistant-life-guide-open>遊び方</PlateButton></div>

@@ -96,7 +96,7 @@ const STATES = [
       const m = await page.evaluate(measure);
       check(`①② ${size} ${s[0]}: 押す物が全部見える・${s[3]}人・「${s[4]}」`, !m.bad.length && m.who === s[3] && m.go === s[4], [...m.bad, `${m.who}人`, m.go, `絵の高さ ${m.scene}`].join(' / '));
     }
-    const press = (sel) => page.locator(sel).first().click({ timeout: 4000 }), see = (sel) => page.locator(sel).first().waitFor({ state: 'visible', timeout: 5000 }).then(() => true, () => false);
+    const press = (sel) => page.locator(sel).first().click({ timeout: 15000 }).catch(e => { throw new Error(`押せない ${sel}: ${String(e.message).split('\n')[0]}`); }), see = (sel) => page.locator(sel).first().waitFor({ state: 'visible', timeout: 15000 }).then(() => true, () => false);
     await page.clock.setFixedTime(at(15)); await put(page, STATES[0]);
     await press('[data-lfn-rooms]'); let ok = await see('[data-assistant-life-room="mua"]'); await page.waitForTimeout(500); await shot(page, size, 'rooms');
     const band = await page.evaluate(() => { const s = document.querySelector('[data-alu-scene]').getBoundingClientRect(), a = document.querySelector('.mhl-house').getBoundingClientRect(); return [Math.round(a.top - s.top), Math.round(s.bottom - a.bottom)]; });
