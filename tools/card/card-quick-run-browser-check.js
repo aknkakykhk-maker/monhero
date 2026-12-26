@@ -15,7 +15,7 @@
 //      敵を倒したときの段階の切り替えで画面がバトルへ飛び戻らない
 //   ④ 対戦中は帯を出さず、盤のヘッダーに「⚔ ◯周目」だけ出る
 //   ⑤ 帯の「⚔ バトルへ」でバトルへ戻れ、そのあいだに周回が進んでいる。戻ったあとも進み続ける
-//   ⑥ 「HOMEへ戻る」で周回を締めて HOME へ抜ける(バトルの段階が残らない)
+//   ⑥ 「ホームへ戻る」で周回を締めて HOME へ抜ける(バトルの段階が残らない)
 //   ⑦ どこでも実行時エラーが出ない
 const { passTitle } = require('../boot/pass-boot');
 const http = require('http');
@@ -269,7 +269,7 @@ const seed = () => {
     const afterBack = await readProgress();
     check('⑤ バトルへ戻ったあとも周回が進む(戻ると止まる不具合の再発を見張る)', moved({ ...afterCard, loops: 0 }, { ...afterBack, loops: 0 }), `W${afterCard.wave}/T${afterCard.turn} → W${afterBack.wave}/T${afterBack.turn}`);
 
-    // ⑥ もう一度入って「HOMEへ戻る」→ 周回を締めて HOME
+    // ⑥ もう一度入って「ホームへ戻る」→ 周回を締めて HOME
     await page.waitForSelector('[data-quick-to-card]', { timeout: 20000 }).catch(() => {});
     await click('[data-quick-to-card]');
     await page.waitForSelector('[data-card-top="top"]', { timeout: 15000 }).catch(() => {});
@@ -279,7 +279,7 @@ const seed = () => {
     // HOME へ戻ると、助手たちの会話(ハロウィン・ナイトなど)が自動で始まることがある。飛ばしてから見る
     for (let i = 0; i < 15 && !(await has('[data-home-card-battle]')); i++) { await page.waitForTimeout(800); await dismissOverlays(); }
     if (process.env.CARD_DEBUG_DIR && !(await has('[data-home-card-battle]'))) await page.screenshot({ path: path.join(process.env.CARD_DEBUG_DIR, 'home-miss.png') }).catch(() => {});
-    check('⑥ 「HOMEへ戻る」で周回を締めて HOME へ抜ける(バトルの段階が残らない)',
+    check('⑥ 「ホームへ戻る」で周回を締めて HOME へ抜ける(バトルの段階が残らない)',
       await page.evaluate(() => !document.querySelector('[data-card-top]') && !document.querySelector('button[aria-label^="AUTO"]') && !!document.querySelector('[data-home-card-battle]')),
       await page.evaluate(() => `card:${!!document.querySelector('[data-card-top]')} auto:${!!document.querySelector('button[aria-label^="AUTO"]')} home:${!!document.querySelector('[data-home-card-battle]')} ${(document.body.innerText || '').replace(/\s+/g, ' ').slice(0, 80)}`));
 

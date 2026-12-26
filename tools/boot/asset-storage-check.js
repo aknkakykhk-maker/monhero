@@ -231,20 +231,22 @@ async function gameSide() {
       const org = BaseAudioContext.prototype.decodeAudioData; window.__got = [];
       BaseAudioContext.prototype.decodeAudioData = function (b, ok, ng) { window.__got.push(crypto.subtle.digest('SHA-256', b.slice(0)).then((d) => Array.from(new Uint8Array(d), (x) => x.toString(16).padStart(2, '0')).join(''))); return org.call(this, b, ok, ng); };
     });
+    // 裏で効果音なども解かれるので、目当ての音が「1番目」とは限らない(混んだ台で赤になった・2026-12-26)。解いた物の中に、使う所と同じ中身があるかで見る。赤の時は、何を取りに行き、何を解いたかを残す
+    const clipSeen = (c, x) => (x.ok && x.got.includes(sliceOf(c)) && far.length === 1 ? '' : ` / 鳴らせた ${x.ok}・解いた ${x.got.length}本(目当ては${x.got.indexOf(sliceOf(c)) + 1}番目)・置き場 ${JSON.stringify(far.map((f) => [byKey.get(f.key), f.method, f.part]))}・同じ場所 ${JSON.stringify(nearParts)}・ほか ${JSON.stringify(near)}`);
     const clipRun = async (c) => { near.length = 0; nearParts.length = 0; far.length = 0; return page.evaluate(async (spec) => { window.__got.length = 0; const t = performance.now(), ok = !!(await Audio_.prepareQuestClip(spec)); return { ok, got: await Promise.all(window.__got), ms: Math.round(performance.now() - t) }; }, c); };
     r = await clipRun(clips[0]);
-    check('曲の一部: 置き場から、使う所だけを1回で読み、中身が同じ', r.ok && r.got[0] === sliceOf(clips[0]) && far.length === 1 && far[0].part.a === clips[0].from && far[0].part.e === clips[0].to - 1 && nearParts.length === 0, `${clips[0].to - clips[0].from}バイト・${r.ms}ms`);
+    check('曲の一部: 置き場から、使う所だけを1回で読み、中身が同じ', r.ok && r.got.includes(sliceOf(clips[0])) && far.length === 1 && far[0].part.a === clips[0].from && far[0].part.e === clips[0].to - 1 && nearParts.length === 0, `${clips[0].to - clips[0].from}バイト・${r.ms}ms${clipSeen(clips[0], r)}`);
     await page.evaluate(() => Audio_.keepQuestClips([]));
     r = await clipRun(clips[0]);
-    check('曲の一部: 2回目は通信0', r.ok && r.got[0] === sliceOf(clips[0]) && far.length + near.length === 0);
+    check('曲の一部: 2回目は通信0', r.ok && r.got.includes(sliceOf(clips[0])) && far.length + near.length === 0);
     let n2 = 1;
     for (const [mode, label] of [['404', '置き場に無い'], ['hang', '返事が来ない'], ['stall', '途中で止まる'], ['cut', '途中で切れる'], ['short', '頼んだ長さに足りない']]) {
       farMode = mode; const c = clips[n2++]; r = await clipRun(c);
-      check(`曲の一部: ${label}とき、同じ場所から同じ所を読む`, r.ok && r.got[0] === sliceOf(c) && far.length === 1 && nearParts.length === 1, `${r.ms}ms`);
+      check(`曲の一部: ${label}とき、同じ場所から同じ所を読む`, r.ok && r.got.includes(sliceOf(c)) && far.length === 1 && nearParts.length === 1, `${r.ms}ms${clipSeen(c, r)}`);
     }
     farMode = 'norange';
     const w = clips[n2++]; r = await clipRun(w);
-    check('曲の一部: 丸ごと返ってきても、使う所を切り出す', r.ok && r.got[0] === sliceOf(w) && far.length === 1 && nearParts.length === 0);
+    check('曲の一部: 丸ごと返ってきても、使う所を切り出す', r.ok && r.got.includes(sliceOf(w)) && far.length === 1 && nearParts.length === 0);
     farMode = 'ok'; await page.waitForTimeout(600); reports.length = 0;
     const partNet = await page.evaluate(async (list) => { let sum = 0; for (const [url, v, from, to] of list) { const g = await MH_ASSET_NET.fetchPart(url, v, from, to); sum += g ? g.bytes.byteLength : 0; } await new Promise((ok) => setTimeout(ok, 600)); return sum; }, [...clips, ...clips].map((c) => [c.url, manifest.files[c.url].v, c.from, c.to]));
     const counted = reports.flatMap((x) => x.p_ok).length;

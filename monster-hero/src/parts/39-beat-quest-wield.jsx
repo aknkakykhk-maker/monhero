@@ -3,7 +3,7 @@
 //   (体・手・武器がずれない・肩やひじに継ぎ目が出ない・染めた色もそのまま・毎コマ増えるのは四角1枚)
 // 見た目だけで、計算・点・保存には触れない。公開の印が切の間は、何も描かない
 const BEAT_QUEST_WIELD_RELEASE = false;
-const beatQuestWieldOn = () => BEAT_QUEST_WIELD_RELEASE || (typeof window !== 'undefined' && window.__mhBeatQuestWield === true);
+const beatQuestWieldOn = () => BEAT_QUEST_WIELD_RELEASE || (typeof window !== 'undefined' && window.__mhBeatQuestWield === true) || (typeof beatQuestTryOn === 'function' && beatQuestTryOn() && !(typeof window !== 'undefined' && window.__mhBeatQuestWield === false)); // 試す入口を入れた端末でも出す
 // 持ち方。向きは、舞台で右を向いた時(手から見て 0 = 相手の方・-90 = 真上・90 = 真下)
 //   a … 絵の中の軸(水平から左回りの度)/ len … 長さ÷背の高さ / g … 握る所(お尻から先への割合)/ wd … 立っている時の向き / neck … ここまでを柄として細くする / fat … 柄の太さ÷手の幅
 //   turn … 軸の上下を返す(弓の弦を体の方へ)

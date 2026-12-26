@@ -168,6 +168,8 @@ const SONGS={sheriruth:{marker:'sheriruth-v3',zero:711.6-2594.75,beat:324.342,le
   beyond_the_falling_sky_full:{marker:'beyond-the-falling-sky-full-v3',track:'beyond_the_falling_sky_full',zero:174,beat:309.87,levelRe:/const mhNew_beyond_the_falling_sky_fullHellChart=mhChart\((\d+),/,source:'audio',variant:0,hellDensity:0.85,crosses:'auto',crossUpper:'mover',crossDepth:-1,precision:true},
   // 2026-12-26 新曲 HEROES' HORIZON(2期のテーマソング・テンポが少しずつ速くなる曲・拍のずれの曲線は曲の一覧の warpPoints)
   heroes_horizon:{marker:'heroes-horizon-v3',track:'heroes_horizon',zero:2122.5,beat:310.76,levelRe:/const mhNew_heroes_horizonHellChart=mhChart\((\d+),/,source:'audio',variant:1,hellDensity:0.92,crosses:'auto',crossUpper:'mover',crossDepth:-1,precision:true},
+  sayonara_no_mae_ni:{marker:'sayonara-no-mae-ni-v3',track:'sayonara_no_mae_ni',zero:2196,beat:612.2449,levelRe:/const mhNew_sayonara_no_mae_niHellChart=mhChart\((\d+),/,source:'audio',variant:2,crosses:'auto',crossUpper:'mover',crossDepth:-1,precision:true},
+  burning_flower:require('./song-files/registry').readRegistry().hell.burning_flower,
   freedom_dive:{marker:'freedom-dive-v3',track:'freedom_dive',zero:117,beat:270.0027,levelRe:/const freedomDiveHellChart=mhChart\((\d+),/,source:'audio',variant:0,crosses:'auto',crossUpper:'mover',crossDepth:-1},
   only_my_railgun:{marker:'only-my-railgun-v3',track:'only_my_railgun',zero:152.9,beat:419.5804,levelRe:/const onlyMyRailgunHellChart=mhChart\((\d+),/,source:'audio',variant:0,crosses:'auto',crossUpper:'mover',crossDepth:-1},
   big_bridge_no_shitou:{marker:'big-bridge-no-shitou-v3',track:'big_bridge_no_shitou',zero:349.6,beat:337.6097,levelRe:/const bigBridgeNoShitouHellChart=mhChart\((\d+),/,source:'audio',variant:1,crosses:'auto',crossUpper:'mover',crossDepth:-1},
@@ -378,6 +380,8 @@ const mix=(master,{zero,beat,crosses=[],gentle=false,crossUpper='hold',crossDept
     const laneOf=t=>t<a?laneAt(mover.pts,t):t<=c0?x0:t>=c1?xEnd:x0+(xEnd-x0)*(t-c0)/(c1-c0);
     const times=[...new Set([...mover.pts.map(p=>p[0]),a,c0,c1].filter(t=>t>=startOf(mover)&&t<=endOf(mover)))].sort((x,y)=>x-y);
     mover.pts=times.map(t=>[t,Math.round(laneOf(t)*1000)/1000,mover.pts[0][2],0,0]);mover.profile='ground';mover.fixed=true;
+    // 短い帯では渡り始め(c0)が帯の始まりより前になり、始まりが 1.833 のような途中のレーンになっていた。ゲームは押し始めを半レーン単位で受けるので、押しても取れない(2026-12-26 さよならの前に)
+    if(startOf(mover)===a&&c0<a)mover.pts[0][1]=x0;
     // crossUpper:'mover'(2026-10-13〜・HELL の交差は上の帯が越える): 上下を入れ替え、横へ動いて越える帯を空中、止まっている帯を地上にする。
     //   止まっている空中の帯の下を地上の帯がくぐると、くぐった親指が上の親指の腹に当たる(Grievous Lady HELL の調べ・docs/playbot/shots/2026-10-13-gl-hell-cross/)。
     //   動く帯は、重なりの1拍前から重なりの始まりまでに地上から空へ上げる。書かない曲(Sheriruth・風がそよぐ場所)は今までどおり

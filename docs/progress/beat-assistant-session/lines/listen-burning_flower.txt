@@ -1,0 +1,8 @@
+listen:burning_flower | mua excited 0:17で急ににぎやかになるとこ、まぢ好き！ あたしと一緒にノってこ♪
+listen:burning_flower | kiki happy 強い音にまじって、ふっと軽い音が聞こえるんでつ。耳をすませてみてくださいね♪
+listen:burning_flower | momosuke excited 1:15からの20秒、ももがいちばん楽しみにしてるとこ！！ 一緒に盛り上がろ♡
+listen:burning_flower | dra happy 静かな道を歩いてたら、急に坂道だな。おで、てっぺんまで走れそうだぞ
+listen:burning_flower | atsu happy 1:35で静かになるけど、あとちょっとあるからな。最後までいこうぜ笑
+listen:burning_flower | kyuko normal 最初の静けさが、サビのあとに戻ってくるんだよね〜。俺、この終わり方が好きだな
+listen:burning_flower | sorashido excited テンポは132、MASTERは324ノーツ・・・！ 強い音と軽い音、両方拾っていくぜ！
+listen:burning_flower | erubin normal 最初の静かなところで、ゆっくり拍を取ってみようか。音が強くなってもその調子でね
