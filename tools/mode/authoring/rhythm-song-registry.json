@@ -103,7 +103,7 @@
    }
   },
   "pandora_boss": {
-   "chartRevision": 38,
+   "chartRevision": 52,
    "audio": "monster-hero/audio/bgm-pandora-boss.mp3",
    "audioSha256": "b6683818f250cb8777113961ddc522b02a60687f9a3f6830184a3924ec956fd2",
    "durationMs": 274400,
@@ -564,7 +564,7 @@
   },
   "stay_with_me_short": {
    "audio": "monster-hero/audio/bgm-stay-with-me-short.mp3",
-   "chartRevision": 38,
+   "chartRevision": 52,
    "audioSha256": "d836a069998dfe7ec606a722aecf70f09182fca49fc07adb9660f3b76000dce2",
    "durationMs": 176614,
    "analyzedTiming": {
@@ -2058,7 +2058,7 @@
   "amakakeru_tsubasa": {
    "flowPlacement": true,
    "audio": "monster-hero/audio/bgm-amakakeru-tsubasa.mp3",
-   "chartRevision": 40,
+   "chartRevision": 52,
    "audioSha256": "2b283f9e6aea890ceacdbc12c7fc11b138bd6a37d7895f5cee08f3f5f05d1fc2",
    "durationMs": 109296,
    "analyzedTiming": {
@@ -2160,7 +2160,7 @@
   "walkure_short": {
    "flowPlacement": true,
    "audio": "monster-hero/audio/bgm-walkure-short.mp3",
-   "chartRevision": 40,
+   "chartRevision": 52,
    "audioSha256": "4ac3e2f2af3e4ccf29c9f83eb9295a21357befd38663b182838c13c4a46313f8",
    "durationMs": 180428,
    "analyzedTiming": {
