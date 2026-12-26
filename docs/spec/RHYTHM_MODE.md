@@ -8766,3 +8766,7 @@ songId `the_kiosk_beat`。元の音源(mp3)とジャケットは `tools/art-sour
 - MHB CHART ENGINE Rev.50。強弱に合わせた左右の流れと折り返すチェインスライドを使う。ボス曲なので `chartIntensity:'extreme'`。生成時の `challengeFactor` を1.0／1.15／1.3で比べ、MASTERの密度を保ち、NORMALとHARDにも段差が残る1.15を採用。
 - 45.156秒から減速し、選択の声で2度戻す。67.489秒からはキックの切れ目で4度止める。HELLは34.489秒から右手、87.822秒から左手が空中に回る見せ場を作った。
 - 終わりは音源に合わせて手で仕上げた。16分の格子番号1152と1158で2打、アナウンスの間は叩かず、1248〜1263で再開、1264（107.822秒）で終了。EASYは4分、NORMALとHARDは8分、EXPERTは4つごとに1音休み、MASTERは左右交互に16打、HELLは左手を空中に置いたまま右手と交互に16打。再生成時は声と残響を拾うため、最後の2打から先は仕上げ済みの譜面を参照する。
+
+### さよならの前に（sayonara_no_mae_ni・2026-12-26）
+
+5分25秒の曲を2分27秒に切ってつなぎ、頭に無音を1.3秒足した版。98.00 BPM、最初の拍は2196ms。自動のままではMASTERが236ノーツと薄いので、曲調を `pop` にし、`chartIntensity:'extreme'` と `masterDensity:1.3` を使う。`sustainScale` のEXPERT 0.93は、MASTERの帯の割合がEXPERTを下回らないため。3案から社長がMASTER Lv.26・387ノーツを選んだ。HELLはvariant 2、SINGULARITYは「切ない」と「夜の街」。作業の記録は `docs/progress/beat/sayonara-no-mae-ni-2026-12-26/`。

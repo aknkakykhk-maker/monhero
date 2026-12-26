@@ -482,7 +482,11 @@
   "heroes_horizon/MASTER/landscape": 0,
   "heroes_horizon/MASTER/portrait": 0,
   "heroes_horizon/HELL/landscape": 0,
-  "heroes_horizon/HELL/portrait": 0
+  "heroes_horizon/HELL/portrait": 0,
+  "sayonara_no_mae_ni/MASTER/landscape": 0,
+  "sayonara_no_mae_ni/MASTER/portrait": 0,
+  "sayonara_no_mae_ni/HELL/landscape": 0,
+  "sayonara_no_mae_ni/HELL/portrait": 0
  },
  "history": [
   {
@@ -608,6 +612,11 @@
   {
    "at": "2026-12-25T19:07",
    "reason": "新曲 HEROES' HORIZON を公開",
+   "changed": 4
+  },
+  {
+   "at": "2026-12-26T09:54",
+   "reason": "新曲 さよならの前に を公開",
    "changed": 4
   }
  ]

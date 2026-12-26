@@ -241,7 +241,9 @@
   "beyond_the_falling_sky/MASTER": 0,
   "beyond_the_falling_sky/HELL": 0,
   "heroes_horizon/MASTER": 0,
-  "heroes_horizon/HELL": 0
+  "heroes_horizon/HELL": 0,
+  "sayonara_no_mae_ni/MASTER": 0,
+  "sayonara_no_mae_ni/HELL": 0
  },
  "history": [
   {
@@ -362,6 +364,11 @@
   {
    "at": "2026-12-25T19:07",
    "reason": "新曲 HEROES' HORIZON を公開",
+   "changed": 2
+  },
+  {
+   "at": "2026-12-26T09:54",
+   "reason": "新曲 さよならの前に を公開",
    "changed": 2
   }
  ]
