@@ -147,7 +147,10 @@ const battle = async (port) => {
     const text = JSON.stringify(log.hits.map((h) => `${h.wave}${h.kind} 押${h.at || '-'} 消${h.gone} 止${h.stall || 0}`));
     check('対戦: 結果を全部飛ばしても、WAVE は1つずつ進む', log.waves.length >= 4 && log.waves.every((w, i) => w === i + 1), `${log.waves.join()} ${text} ${log.stuck}`);
     check('対戦: 4種類の結果がどれも出て、飛ばせた', ['成長', '合流', 'アシスト', '固有技'].every((k) => log.hits.some((h) => h.kind === k && h.at)), text);
-    check('対戦: 出てすぐ押しても、すぐには消えない', log.hits.length > 0 && log.hits.every((h) => h.kept), text);
+    // 押した瞬間から閉じるまでずっと台が止まっていた回は、消えずに残ったかを見られていないので数えない(2026-12-26 の CI「押- 消353 止338」)。
+    // 代わりに、4種類とも、残っている所を1回は見られたことを求める(どれかを1回も見られなければ赤)
+    const blind = (h) => !h.kept && !h.at && h.stall >= 100 && h.gone - h.stall < 40;
+    check('対戦: 出てすぐ押しても、すぐには消えない', log.hits.length > 0 && log.hits.every((h) => h.kept || blind(h)) && ['成長', '合流', 'アシスト', '固有技'].every((k) => log.hits.some((h) => h.kind === k && h.kept)), text);
     check('対戦: 押したらすぐ閉じる・同じ結果は1つの WAVE で1回だけ', log.hits.filter((h) => h.at).every((h) => h.gone - h.at < 150 + (h.stall || 0)) && new Set(log.hits.map((h) => h.wave + h.kind)).size === log.hits.length, text);
     check('対戦: JavaScript のエラーが出ない', s.errs.length === 0, s.errs.join(' / '));
   } finally { await s.close(); }
