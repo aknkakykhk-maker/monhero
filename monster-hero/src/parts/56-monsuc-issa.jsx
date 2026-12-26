@@ -132,7 +132,7 @@ function MsxIssaMeet({ run, v, ev, ctx, onChoose }) {
       {usedVid.current && typeof MsxFxSkip === 'function' ? <MsxFxSkip show={Boolean(vid) && !vOut} onSkip={vidEnd} attrs={{ 'data-msx-issa-skip': 1 }}/> : null}
     </div>
     <div className="v-six msx-is-six">
-      {MSX_ISSA_KEYS.map((x, i) => { const p = SUC.issaRate(s, x.key); const dots = Math.max(1, Math.min(4, Math.round(p * 4))); return (
+      {MSX_ISSA_KEYS.map((x, i) => { const p = s.issaSure ? 1 : SUC.issaRate({ ...s, issaMet: (Number(s.issaMet) || 0) + 1 }, x.key); /* 抽選と同じ条件(今回を数えた訪問回数・博士のルーペ)で出す */ const dots = Math.max(1, Math.min(4, Math.round(p * 4))); return (
         <button type="button" key={x.key} className={`v-ix${pick === x.key ? ' sel' : ''}`} data-ki={msxKiOf(x.icon)} style={{ '--i': i }} onClick={() => setPick(x.key)}>{msxKiOf(x.icon) ? null : cardIconNode(x.icon, 16)}{msxKiOf(x.icon) ? '' : ' '}{x.name}
           <span className="pr">成功{[0, 1, 2, 3].map((j) => <i key={j} className={j < dots ? 'on' : ''}/>)}</span><span className="ok" data-ki={msxKiOf('⭕')}>{msxKit() ? null : '⭕ '}{x.key === 'loyal' ? msxIssaLoyalAhead(s, SUC) : x.ok}</span><span className="ng" data-ki={msxKiOf('❌')}>{msxKit() ? null : '❌ '}{x.ng}</span></button>); })}
       <button type="button" className={`v-ix no${pick === 'none' ? ' sel' : ''}`} style={{ '--i': MSX_ISSA_KEYS.length }} data-ki={msxKiOf('🙅')} onClick={() => setPick('none')}>{msxKiSplit('🙅 何もしない').t}<span className="ok" style={{ color: '#cbd5e1' }}>ことわる。損はない</span><span className="ng" style={{ color: '#94a3b8' }}>「えー、ノリ悪いなぁ」</span></button>
