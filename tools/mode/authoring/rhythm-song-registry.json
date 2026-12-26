@@ -1702,7 +1702,7 @@
   "departure": {
    "flowPlacement": true,
    "audio": "monster-hero/audio/bgm-departure.mp3",
-   "chartRevision": 39,
+   "chartRevision": 52,
    "audioSha256": "ad4d5a6838c8d5513da5b74924e8b382b55288b068473fbb935853c0659b4150",
    "durationMs": 297352,
    "analyzedTiming": {
@@ -1717,7 +1717,7 @@
   "departure_short": {
    "flowPlacement": true,
    "audio": "monster-hero/audio/bgm-departure-short.mp3",
-   "chartRevision": 39,
+   "chartRevision": 52,
    "audioSha256": "d2dcbe5c72a879fb1e476627377793d1aec6579a1a25efe6263347514017fdf1",
    "durationMs": 105378,
    "analyzedTiming": {
