@@ -74,6 +74,7 @@ const open = async (page) => {
       const ctx = await browser.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, serviceWorkers: 'block', ...(VIDEO ? { recordVideo: { dir: path.join(OUT, 'raw'), size: { width: w, height: h } } } : {}) });
       const page = await ctx.newPage(), t0 = Date.now(), errors = []; page.on('pageerror', (e) => errors.push(String(e)));
       await page.route((u) => u.hostname !== 'localhost', (r) => r.abort());
+      await page.route('**/functions/v1/**', (r) => r.fulfill({ status: 503, contentType: 'application/json', body: '{}' })); // 助手の中継(本物の AI)は呼ばない
       await page.addInitScript(() => { const p = (k, v) => localStorage.setItem(k, JSON.stringify(v));
         p('mh_breeder_name', '検査'); p('mh_breeder_icon', '🐣'); p('mh_onboarded', true); p('mh_tutorial_seen_v1', true); p('mh_battle_tutorial_seen_v1', true); p('mh_battle_tutorial_guide_shown_v1', true);
         p('mh_masu_migrated', true); p('mh_inherited_unique_level_compensation_v1', true); p('mh_inherited_unique_level_compensation_pending_v1', false); p('mh_clears_Beginner', 3); p('mh_quick_clears_Beginner', 3); window.__mhSupabaseStubbed = true; });
