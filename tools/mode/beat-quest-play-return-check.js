@@ -42,4 +42,6 @@ require('./lib/beat-quest-battle-page')(async ({ page, must, ev, wait, click, ha
     must(await ev(() => BEAT_QUEST_STORE.get().battle.over === 'win'), '倒し切ると勝ちになる'); }
   // 番の演奏ではラッキーラッシュを出さない(目盛り・字・黄色いふち。おまけのビートPもこの印の中で数える)
   const luck = await ev(() => window.__mhLuck); must(luck.all > 0 && !luck.luck, `演奏の ${luck.all}コマのうち、ラッキーラッシュの表示が ${luck.luck}コマ(0 のはず)`);
+  // 番の演奏は、タッチの診断の控え(直近20曲ぶん)に入れない。ふつうの曲の分が押し出されるため
+  const diag = await ev(() => JSON.parse(localStorage.getItem('mh_rhythm_touch_diag_v1') || '[]').length); must(diag === 0, `タッチの診断の控えに入った番の演奏 ${diag}回(0 のはず)`);
 });
