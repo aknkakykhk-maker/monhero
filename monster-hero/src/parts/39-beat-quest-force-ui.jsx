@@ -49,7 +49,7 @@ const BeatQuestForceCells = ({ st, id }) => {
 const BEAT_QUEST_FORCE_CSS = `
 .mhqg .mhqg-stats .force{grid-column:span 2;padding-bottom:3px;border-bottom:1px solid #8a6c42}.mhqg .mhqg-stats .force b{font-size:24px;line-height:26px}.mhqg .mhqg-stats .force.team{border-inline-end:0}.mhqg .mhqg-stats .force.team b{font-size:20px}
 .mhqg .mhqg-stats.six{grid-template-columns:1.2fr 1.4fr repeat(4,minmax(0,1fr));align-items:end}.mhqg .mhqg-stats.six .force{grid-column:auto;padding-bottom:0;border-bottom:0;border-inline-end:1px solid #8a6c42}
-.mhqg-compare-table:has(.force) col:first-child{width:26%}.mhqg-compare-table .force th{font-size:11px;white-space:nowrap;padding-inline:4px 0}.mhqg-compare-table .force:first-child :is(th,td){font-weight:900}
+.mhqg-compare-table:has(.force) col:first-child{width:29%}.mhqg-compare-table .force th{font-size:11px;white-space:nowrap;padding-inline:4px 0}.mhqg-compare-table .force:first-child :is(th,td){font-weight:900}
 .bqforce{position:fixed;left:50%;top:20%;z-index:60;width:min(300px,calc(100% - 32px));box-sizing:border-box;padding:8px 12px 9px;transform:translateX(-50%);pointer-events:none;overflow:hidden;text-align:center;color:#fff3d6;background:#1d2a22;border:2px solid #e2c06a;border-radius:12px;box-shadow:0 4px 0 #0c120e}
 .bqforce p{margin:0;font-size:13px;font-weight:700;line-height:1.4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .bqforce .one{display:flex;align-items:baseline;justify-content:center;gap:6px;font-weight:900;font-size:16px;line-height:1.2;white-space:nowrap;font-variant-numeric:tabular-nums}
