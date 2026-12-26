@@ -4809,11 +4809,13 @@ const CardBattleScreen = ({ screen, onNavigate, onExit, onHomeRefreshNavigate = 
           </div>
         </div>
         {/* 2026-12-06 束5: 主は「もう1度」の金の板1つ。「この対戦を見る」「相手を選ぶ」は薄い板を上の段に並べる(前は主ボタンが2つに見えた) */}
-        <div className={`${SCREEN_FOOTER_CLASS} grid grid-cols-2 gap-2`}>
+        <div className={`${SCREEN_FOOTER_CLASS} grid grid-cols-1 gap-2`}>
+          <PlateRow>
           {!result.replay && result.replayRec && <PlateButton thin data-card-result-replay="auto" onClick={() => { Audio_.fgSe.tap(); openReplayRec(result.replayRec, 'result'); }}>この対戦を見る</PlateButton>}
           {result.replay && <PlateButton thin data-card-result-replay onClick={() => { Audio_.fgSe.tap(); void openReplay(result.replay, 'result'); }}>この対戦を見る</PlateButton>}
-          <PlateButton thin className={(result.replay || result.replayRec) ? '' : 'col-span-2'} onClick={() => setView(result.share ? 'share' : 'foe')}>相手を選ぶ</PlateButton>
-          <PlateButton wide className="col-span-2" data-card-result-again onClick={() => { if (result.share) { startBattle({ who: result.share.tactics.habit, level: result.level, share: result.share }, activeDeck, result.auto ? { auto: { tactics: result.auto.tactics, quick: !!result.auto.quick } } : {}); return; } const again = { who: result.who, level: result.level }; setFoe(again); setDeckPick({ next: 'cpu', pick: again }); setView('deckPick'); }}>もう1度</PlateButton>
+          <PlateButton thin onClick={() => setView(result.share ? 'share' : 'foe')}>相手を選ぶ</PlateButton>
+          </PlateRow>
+          <PlateButton wide data-card-result-again onClick={() => { if (result.share) { startBattle({ who: result.share.tactics.habit, level: result.level, share: result.share }, activeDeck, result.auto ? { auto: { tactics: result.auto.tactics, quick: !!result.auto.quick } } : {}); return; } const again = { who: result.who, level: result.level }; setFoe(again); setDeckPick({ next: 'cpu', pick: again }); setView('deckPick'); }}>もう1度</PlateButton>
         </div>
         {autoTicketSheet}
       </div>

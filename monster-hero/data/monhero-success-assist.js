@@ -76,7 +76,7 @@
     joshu: ['rate', ST + 'イッサ博士の実験が成功する確率 {v}'],
     aidcome: ['rate', ST + '助手がトレーニングに来る確率 {v}(はじめは60%)'], aidtrain: ['grow', ST + '助手が来たトレーニングの能力の上がる量 {v}'],
     aidluck: ['rate', ST + '助手が来たトレーニングの大成功の確率 {v}'], aidtrust: ['mul', ST + '助手が来たトレーニングで忠誠度の効き目 {v}'],
-    aidkeisho: ['on', '助手が来たトレーニングでは、このモンスターが来ていなくても「いっしょにトレーニングしたとき」の効果が効く(編成で1体まで)'],
+    aidkeisho: ['on', '助手が来たトレーニングでは、このモンスターが来ていなくても「いっしょにトレーニングしたとき」に能力の伸びを上げる効果が効く(何体いても足し合わせ)'],
     gatsu: ['val', ST + '大会の試合の初めのガッツ {v}'], miseba: ['rate', ST + '大会の試合で会心が出る確率 {v}'],
     mitate: ['rateDown', ST + '大会の試合で相手の攻撃が当たる確率 {v}'], kensho: ['hard', ST + '大会の試合で技の外れにくさ {v}'],
     mimamori: ['rate', ST + '大会の試合の最初の攻撃が当たる確率 {v}', null, ST + '大会の試合の最初の攻撃が当たる確率 {v}・言うことを聞かない番も出ない'],
@@ -191,7 +191,7 @@
   add({ id: 'aidtrain', icon: '🏋', name: '助手・鍛錬', type: 'stay', scene: 'aid', unit: 1, max: 25, u: '%', text: '編成にいるだけで、助手が来たトレーニングの伸びが{v}%上がる' });
   add({ id: 'aidluck', icon: '🌈', name: '助手・幸運', type: 'stay', scene: 'aid', unit: 1, max: 10, u: '点', text: '編成にいるだけで、助手が来たトレーニングが大成功しやすくなる(+{v}点)' });
   add({ id: 'aidtrust', icon: '🤲', name: '助手・信頼', type: 'stay', scene: 'aid', unit: 2, max: 25, u: '%', text: '編成にいるだけで、助手が来たトレーニングで忠誠度の効き目が{v}%増える' });
-  add({ id: 'aidkeisho', icon: '🔗', name: '助手・継承', type: 'stay', scene: 'aid', unit: 1, max: 1, u: '', text: '助手が来たトレーニングに、この子が来ていなくても、この子のいっしょ型の効果が効く(編成で1体まで)' });
+  add({ id: 'aidkeisho', icon: '🔗', name: '助手・継承', type: 'stay', scene: 'aid', unit: 1, max: 1, u: '', text: '助手が来たトレーニングに、このモンスターが来ていなくても、いっしょのときに能力の伸びを上げる効果が効く(何体いても足し合わせ)' });
 
   // ---- お話のひらめき(試合型・社長 2026-11-12「試合の中で効く形」)。いい結末で見終えると引退のときの候補に並ぶ ----
   //   目盛り5つ(第2版の段と同じ数字)。buff は対戦の芯 ASSISTANT_MASMON_BATTLE.simulate の buffs.A に入る形(#5722)
