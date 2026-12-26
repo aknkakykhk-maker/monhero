@@ -2081,6 +2081,10 @@ const Audio_ = (() => {
         if (kept && kept.byteLength === to - from) return kept;
       }
     } catch (e) {} // 端末の置き場が使えなければ、取りに行く
+    // 先に Supabase の置き場(13-asset-source.jsx)。だめなら null が返り、今までどおり GitHub Pages の同じファイルから取る
+    const far = typeof MH_ASSET_NET !== 'undefined' ? await MH_ASSET_NET.fetchPart(url, AUDIO_CACHE_KEYS[url], from, to) : null;
+    if (far && far.whole) { questWhole = { url, bytes: far.bytes }; return far.bytes.slice(from, to); }
+    if (far) { keepQuestPart(url, from, far.bytes); return far.bytes; }
     // 何も届かないまま8秒で打ち切る(少しずつでも届いている間は切らない)。戦いの BGM(数MB)と重なるので、短いこちらを先に送ってもらう
     const ac = typeof AbortController === 'function' ? new AbortController() : null; let timer = 0;
     const alive = () => { clearTimeout(timer); if (ac) timer = setTimeout(() => ac.abort(), 8000); };
