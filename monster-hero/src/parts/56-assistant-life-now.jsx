@@ -88,7 +88,7 @@ function AssistantLifeNowHouse({ land, life, ids, metSet, look, peerSt, nameOf, 
     <AluFrame {...frame} title="みんなの部屋" onBack={() => setView('now')} backProps={{ 'data-assistant-life-close': undefined, 'data-lfn-rooms-back': '' }} scene={(box) => <LfnHouseFill key={`${w}x${h}`} box={box} scene={houseScene}/>} overlay={overlay}>
       <div className="lfn-panel" data-lfn-panel><style>{LFN_CSS}</style>
         {note ? <p className="lfn-note" data-assistant-life-note>{note}</p> : null}
-        <PlateButton tone="pink" wide onClick={() => setView('now')} data-lfn-back-now>{count === 2 ? '今のふたりへ' : '今のようすへ'}</PlateButton>
+        <PlateButton tone="pink" wide onClick={() => setView('now')} data-lfn-back-now>家へ戻る</PlateButton>
         {onProfile ? <PlateButton thin wide onClick={onProfile} data-assistant-life-house-profile>助手の紹介</PlateButton> : null}
       </div>
     </AluFrame>);
