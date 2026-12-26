@@ -10,7 +10,8 @@
 //   ・すでに自分でタイトル曲を選んでいる人の保存はそのまま尊重される
 //   ・前の既定(-Another-)のまま保存されている人だけを、専用の印で一度だけ新しい曲へ移す。ほかの曲の人は変えない。
 //     移したあとで -Another- を選び直した人・バックアップから戻した人で、二度目は動かない
-//   ・タイトル再生の呼び出し箇所が、決め打ちの'title'ではなくbgmArrangement.titleを使う
+//   ・タイトル再生の呼び出し箇所が、決め打ちの'title'ではなくbgmArrangement.titleから決めた曲(titleBgmKey)を使う
+//   ・タイトルで流す時だけ軽い版を使い、選ぶ一覧・保存・ほかの場面は元の曲のまま(2026-12-26 社長 r1223-918)
 const crypto = require('crypto');
 const fs = require('fs');
 const path = require('path');
@@ -64,11 +65,12 @@ for (const file of files) {
     defaults.clear === 'ichika_clear');
   check(`${file}: BGMアレンジの基本カテゴリにタイトルの設定欄がある`,
     /id:'basic',label:'基本',items:\[\['home','HOMEBGM'\],\['title','タイトルBGM'\]/.test(compact));
-  check(`${file}: 起動時のタイトル再生が決め打ちの'title'ではなくbgmArrangement.titleを使う`,
-    compact.includes("bootPhase==='TITLE'||bootPhase==='ENTERING_GAME'?bgmArrangement.title:null") &&
-    compact.includes('Audio_.prepareBGM(bgmArrangement.title,5000)') &&
-    compact.includes('Audio_.playBGM(bgmArrangement.title)') &&
-    compact.includes('Audio_.ensurePlaying(bgmArrangement.title)') &&
+  check(`${file}: 起動時のタイトル再生が決め打ちの'title'ではなくbgmArrangement.titleから決めた曲を使う`,
+    compact.includes('consttitleBgmKey=titleBgmKeyOf(bgmArrangement);') &&
+    compact.includes("bootPhase==='TITLE'||bootPhase==='ENTERING_GAME'?titleBgmKey:null") &&
+    compact.includes('Audio_.prepareBGM(titleBgmKey,5000)') &&
+    compact.includes('Audio_.playBGM(titleBgmKey)') &&
+    compact.includes('Audio_.ensurePlaying(titleBgmKey)') &&
     !/Audio_\.(?:prepareBGM|playBGM|ensurePlaying)\('title'/.test(source));
   check(`${file}: 決め打ちのtitle再生を残していない(bgmKeyForState等)`,
     !compact.includes("bootPhase==='TITLE'||bootPhase==='ENTERING_GAME'?'title':null"));
@@ -118,6 +120,26 @@ for (const file of files) {
   }
 }
 
+// タイトルで流す時だけの軽い版(2026-12-26 r1223-918)
+{
+  const source = fs.readFileSync(path.join(ROOT, 'monster-hero/src/game-system.jsx'), 'utf8');
+  const pick = re => { const m = source.match(re); if (!m) throw new Error('取り出せない: ' + re); return m[0]; };
+  const { tracks, byId, light, keyOf, skip } = Function([
+    pick(/const BGM_TRACKS = \[[\s\S]*?\n\];/), pick(/const BGM_HEAD_SKIP_SEC = [^\n]+;/), pick(/const BGM_TRACK_BY_ID = [^\n]+;/),
+    pick(/const BGM_TITLE_LIGHT = [^\n]+;/), pick(/Object\.entries\(BGM_TITLE_LIGHT\)[^\n]+;/), pick(/const titleBgmKeyOf = [^\n]+;/),
+    'return { tracks: BGM_TRACKS, byId: BGM_TRACK_BY_ID, light: BGM_TITLE_LIGHT, keyOf: titleBgmKeyOf, skip: BGM_HEAD_SKIP_SEC };',
+  ].join('\n'))();
+  const NEW = 'melo_heroes_horizon', L = light[NEW].id;
+  check('軽い版: 新しい曲を選んでいる人のタイトルだけ、軽い版になる', keyOf({ title: NEW, home: 'original_home' }) === L && byId[L].src === 'audio/bgm-heroes-horizon-title.mp3');
+  check('軽い版: 元の曲の音源は変わらない(演奏・曲選び・試聴・ほかの場面)', byId[NEW].src === 'audio/bgm-heroes-horizon.mp3');
+  check('軽い版: ほかの曲を選んでいる人のタイトルは、その曲のまま', tracks.filter(t => t.id !== NEW).every(t => keyOf({ title: t.id, home: 'original_home' }) === t.id));
+  check('軽い版: HOME にも同じ曲を選んでいる人は元の曲のまま(タイトルから HOME へ切れずに続く)', keyOf({ title: NEW, home: NEW }) === NEW);
+  check('軽い版: 曲を選ぶ一覧に出ない', !tracks.some(t => t.id === L));
+  check('軽い版: 飛ばす頭の無音・音の大きさ・くり返しは元の曲と同じ', skip[L] === skip[NEW] && byId[L].gain === byId[NEW].gain && byId[L].loop === byId[NEW].loop);
+  const size = f => fs.statSync(path.join(ROOT, 'monster-hero', f)).size;
+  check('軽い版: 元の6割より小さい', size(byId[L].src) < size(byId[NEW].src) * 0.6);
+}
+
 // 一度きりの入れ替えを、本物の関数と、本物のバックアップの戻し方(data/mhsave-backup.js)で動かす
 {
   const vm = require('vm');
@@ -163,7 +185,7 @@ for (const file of files) {
   })().catch(e => { console.error('NG:', e.message); process.exit(1); });
 }
 
-for (const rel of ['monster-hero/audio/bgm-heroes-horizon.mp3', 'monster-hero/audio/bgm-monster-hero-theme.mp3', 'monster-hero/audio/bgm-monster-hero-theme-alt.mp3']) {
+for (const rel of ['monster-hero/audio/bgm-heroes-horizon.mp3', 'monster-hero/audio/bgm-heroes-horizon-title.mp3', 'monster-hero/audio/bgm-monster-hero-theme.mp3', 'monster-hero/audio/bgm-monster-hero-theme-alt.mp3']) {
   const audioPath = path.join(ROOT, rel);
   const audio = fs.existsSync(audioPath) ? fs.readFileSync(audioPath) : null;
   check(`${rel}: MP3が存在し内容を持つ`,

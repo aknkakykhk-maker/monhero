@@ -149,6 +149,7 @@ const EDGE_KEEP = /^([a-z]+_(santa|winter)(__[a-z]+)?|atsu|kiki|kiki_halloween|m
 //   絵を変えるときは社長の OK を取ってから、ここの値も新しい sha256 に書き直す(値だけ直して通すのは禁止)
 const COMPLETE = /^(kyuko|kiki_twintail|sorashido_hosei)(__[a-z]+)?\.(png|webp)$/;
 //   2026-12-26 台帳 r1223-886 社長「この形で公開する」: kiki_twintail の10枚の髪のちぎれを直して替えた(前後 docs/progress/assistant-art/kiki-twintail-hair-2026-12-26/)
+//   2026-12-26 台帳 r1223-915 社長「この形で公開する」: kyuko の9枚の縁の白い残り・穴・欠けを直して替えた(前後 docs/progress/assistant-art/kyuko-all-expressions-2026-12-26/)
 const COMPLETE_SHA256 = {
   'kiki_twintail.webp': 'a5f3b8fff1de94fabc249c7a1be16233a24ce13006e74358b51b36d346fe0fa9',
   'kiki_twintail__angry.webp': '1167d583f63e575ce6ffffc747d1a80122e0d95940c8baae2b4155cf8081c7c7',
@@ -160,15 +161,15 @@ const COMPLETE_SHA256 = {
   'kiki_twintail__surprise.webp': 'cfa31210fa68d74297db4f054a96760b5c49a33d0f13460db9a5531be89eced0',
   'kiki_twintail__troubled.webp': '79b356cf8c8830b9cd1bb77e3f54543c4e4b4e463532fe964ecd4fda50351cb1',
   'kiki_twintail__wink.webp': '8f98ad1bf06c1a3d4e6b5649b47dc39c8ca64f5d9943aa4dc0d22910ce4937d3',
-  'kyuko.webp': 'e9c7fed89ae4d89c43f7ffe47ba9cc3497e550a7d1d67f5e390b8ce6be33e61b',
-  'kyuko__angry.webp': '360eaebaba61e595de554f0903585e5cbabe8318273a588d6cc8bc531a5232f3',
-  'kyuko__crying.webp': 'bd4633835b2a9f558bf69e203782a65399349fec2aa0cdc0dd1ba02b2320e5df',
-  'kyuko__excited.webp': '8cbf9e54ec3606646441dbce0870b1071a32b30857b18a0d502d7dc8e680a223',
-  'kyuko__happy.webp': '5f88fcb92b8d5a4d4853d28e16a251af695300654673f1a7b676d47822856f83',
-  'kyuko__normal.webp': 'e9c7fed89ae4d89c43f7ffe47ba9cc3497e550a7d1d67f5e390b8ce6be33e61b',
-  'kyuko__surprise.webp': '0815fb6bb7cea3b42be2d5a01b108dd87bb86514e09666e5c06309c640b6fd3d',
-  'kyuko__troubled.webp': '04e28c8da5a2064fe74b9c34029321d98563824aa497db477c7e190b28488d95',
-  'kyuko__wink.webp': '32684031a18efbd2f978a18d4c41342eb1c9bbf5f834e44e6b555d7c794db4df',
+  'kyuko.webp': '8be5a83d6729b1f735c673cd118cfdc2b260101a796c409e4303459d483fe8e9',
+  'kyuko__angry.webp': '83375d4f59390cc8c880feedc37262f77bff30045747798d116d9d46c5904692',
+  'kyuko__crying.webp': '973fec7c4ed673402ca06bcc729c96324ecdee3a2c2da3c79e6971dfc3193d64',
+  'kyuko__excited.webp': 'b25936c6a0118803126df33d17aecb4f27fb9e6d37435604a6b32ced055e1838',
+  'kyuko__happy.webp': '8fe6613ce40570b5b505e6819aa42b47f8ee101acfc1f7c03a831e740ecb5ca2',
+  'kyuko__normal.webp': '8be5a83d6729b1f735c673cd118cfdc2b260101a796c409e4303459d483fe8e9',
+  'kyuko__surprise.webp': '418c81ffdb660bc70d7f0be3e1f3d12a72239945b44c2345864d3ac22f3dcbb3',
+  'kyuko__troubled.webp': '10a1d979a8b50ccacff4f9336f7b9135ac2ec9dc3203545ef9f5949b7bb6fe0b',
+  'kyuko__wink.webp': '9329973a0ac79a3d6caa0f243e164f9cde3fb792f71009aeabb3afc1b144903d',
   'sorashido_hosei.webp': 'eacfa6247e2cec5f05a28428f97d646c31ce480d895c9ffe40ec6b28696439f3',
   'sorashido_hosei__angry.webp': 'd856d1aa7f361564be2e9cec6b0c8e393b4f2abdbb0b2d88b870904bfcdb4a90',
   'sorashido_hosei__crying.webp': '06c4d0d30563cafda9c03dbf6b1e5558c2bd5b787770eef07e13e3236b3ea756',
