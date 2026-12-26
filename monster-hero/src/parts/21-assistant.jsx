@@ -234,7 +234,7 @@ const sharedAssistantFace = (who, src) => {
   const base = ASSISTANTS.find(a => a.id === 'atsu');
   if (!base) return src;
   for (const [key, icon] of preloadedAtsuFaces) {
-    if (src === `${base.imageDir}/face/${base.imagePrefix}_${key}.PNG`) return icon;
+    if (src === (typeof assistantArtFile==='function'?assistantArtFile(`${base.imageDir}/face/${base.imagePrefix}_${key}.PNG`):`${base.imageDir}/face/${base.imagePrefix}_${key}.PNG`)) return icon;
   }
   return src;
 };

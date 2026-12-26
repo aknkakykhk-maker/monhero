@@ -947,8 +947,8 @@ const assistantExpressionName = (who, expression) => {
 //   はじめはサンタ服ときゅうこの冬服だけだった。顔アイコン(face/・santa/face/ など)は軽いので PNG のまま
 //   絵の道筋を作る所(assistantCostumeImage・assistantStandArt・assistantFullBodyImageOf・寝顔・事件簿)は、最後にこれを通す
 // 2026-11-29 r1126-119 追記1 社長「全助手画像を見た目変えずに軽くする」→ 選択「A 画質90の WebP」: 顔アイコン(…/face/)を除く全部の絵(全身・胸像・立ち絵)を WebP 画質90 に。
-// 2026-12-22: ビートクエストのイチーカ(story-guests/ichika-bq/)は、顔も全身も劣化なしの webp(tools/image/png-to-webp.js・画素は元の png と同じ)
-const ASSISTANT_WEBP_ART_RE = /(images\/(?:assistant\/(?!face\/)(?:[a-z0-9-]+\/)?|story-guests\/ichika-bq\/(?:face\/)?)[a-z0-9_-]+)\.(?:PNG|png)(?=$|[?#])/;
+// 2026-12-26: 助手の顔アイコン(…/face/)も、ビートクエストのイチーカ(story-guests/ichika-bq/)と同じ劣化なしの webp(tools/image/png-to-webp.js・画素は元の png と同じ)
+const ASSISTANT_WEBP_ART_RE = /(images\/(?:assistant\/(?:[a-z0-9-]+\/)*|story-guests\/ichika-bq\/(?:face\/)?)[a-z0-9_-]+)\.(?:PNG|png)(?=$|[?#])/;
 const assistantArtFile = (path) => (typeof path === 'string' ? path.replace(ASSISTANT_WEBP_ART_RE, '$1.webp') : path);
 // 吹き出しの丸い顔に使う軽い画像
 // ★着替え(data/breeder.js の assistantCostumeImage)を着ているときは、その服の絵を返す。服の絵が決まらないときは元の服
@@ -1021,7 +1021,7 @@ const assistantFullBodyImageOf = (name, expression = 'happy') => {
 // HOME の入口・お知らせ・助手ライフの家で決まって使う絵(2026-12-22 ホーム刷新)。着替えても替えない、ふだんの服の絵
 const ASSISTANT_ENTRY_ART = Object.freeze({
   sorashido: assistantFullBodyImageOf('sorashido', ''), // 画面用の縮小版(fullbody-view)。原本 fullbody/ をじかに書かない(公開物から外れる)
-  momosukeFace: 'images/assistant/face/momosuke_normal.PNG', draFace: 'images/assistant/face/dra_normal.PNG',
+  momosukeFace: 'images/assistant/face/momosuke_normal.webp', draFace: 'images/assistant/face/dra_normal.webp',
 });
 // その助手が(いま着ている服で)全身画を持っていれば絵の置き場所を返す。服の全身画が無いときは null(今の立ち絵へ)
 const assistantFullBodyImage = (who, expression = 'happy') => {
@@ -1469,14 +1469,13 @@ const ASSISTANT_UNLOCK_NOTICES = [
     expression: 'excited',
     when: (ctx) => Number(ctx && ctx.newProfileFrameCount) > 0,
     title: '新しい飾り枠をもらったよ',
-    // 遷移先は書かない。この案内はプロフィール画面に出るので、
-    // 「フレーム：〜」のボタンはもう目の前にある
+    // 遷移先は書かない。この案内はプロフィール画面に出る(フレームは「見た目」の扉の先)
     pages: (ctx) => {
       const names = (ctx && Array.isArray(ctx.newProfileFrameNames)) ? ctx.newProfileFrameNames.filter(Boolean) : [];
       const who = (ctx && ctx.newProfileFrameAssistantName) || 'あたし';
       return [
         `{name}、ありがとう！ ${who}との仲良し度が上がったから、新しい飾り枠が届いたよ♪`,
-        names.length ? `もらったのは「${names.join('」「')}」。プロフィールの「フレーム：〜」から選べるよ。` : 'プロフィールの「フレーム：〜」から選べるよ。',
+        names.length ? `もらったのは「${names.join('」「')}」。プロフィールの「見た目」の「フレーム」から選べるよ。` : 'プロフィールの「見た目」の「フレーム」から選べるよ。',
         'ブリーダーアイコンの外側に重なる飾りだから、アイコンはそのままなんだ。全国ランキングにも出るよ！',
         'まだ鍵が付いているものは、その助手との仲良し度を上げるともらえるよ。押すと、あとどれくらいか見られるんだ。',
       ];

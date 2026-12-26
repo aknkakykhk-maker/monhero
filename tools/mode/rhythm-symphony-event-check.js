@@ -125,8 +125,8 @@ check('ドラの表情画像8枚が配信フォルダにある',
   A.ASSISTANT_EXPRESSIONS.every(e => exists(`monster-hero/images/assistant/dra_${e}.PNG`) || exists(`monster-hero/images/assistant/dra_${e}.webp`)),
   A.ASSISTANT_EXPRESSIONS.filter(e => !exists(`monster-hero/images/assistant/dra_${e}.PNG`) && !exists(`monster-hero/images/assistant/dra_${e}.webp`)).join(', '));
 check('ドラの吹き出し用の顔アイコン8枚が作られている',
-  A.ASSISTANT_EXPRESSIONS.every(e => exists(`monster-hero/images/assistant/face/dra_${e}.PNG`)),
-  A.ASSISTANT_EXPRESSIONS.filter(e => !exists(`monster-hero/images/assistant/face/dra_${e}.PNG`)).join(', '));
+  A.ASSISTANT_EXPRESSIONS.every(e => exists(`monster-hero/images/assistant/face/dra_${e}.webp`)),
+  A.ASSISTANT_EXPRESSIONS.filter(e => !exists(`monster-hero/images/assistant/face/dra_${e}.webp`)).join(', '));
 check('イベント会話が回想一覧に登録されている', !!replay, replay ? replay.title : '');
 check('会話にドラ・みゅあ・きき・ももすけの4人が出ている',
   !!replay && ['dra', 'mua', 'kiki', 'momosuke'].every(id => replay.script.some(l => l.who === id)));
