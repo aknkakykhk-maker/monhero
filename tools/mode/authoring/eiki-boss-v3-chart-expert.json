@@ -693,7 +693,7 @@
   }
  },
  "level": 7,
- "noteCount": 819,
+ "noteCount": 812,
  "typeCounts": {
   "TAP": 678,
   "HOLD": 49,
@@ -7639,16 +7639,6 @@
   },
   {
    "type": "TAP",
-   "grid": 734,
-   "lane": 1,
-   "subLane": 3,
-   "subLaneWidth": 4,
-   "sourceStrength": 0.36,
-   "sourcePeakOffsetMs": 26.54,
-   "sourceCharacter": "PUNCH"
-  },
-  {
-   "type": "TAP",
    "grid": 735,
    "lane": 3,
    "subLane": 6,
@@ -7996,16 +7986,6 @@
    "subLaneWidth": 4,
    "sourceStrength": 0.42,
    "sourcePeakOffsetMs": 16.1,
-   "sourceCharacter": "PUNCH"
-  },
-  {
-   "type": "TAP",
-   "grid": 814,
-   "lane": 2,
-   "subLane": 5,
-   "subLaneWidth": 4,
-   "sourceStrength": 0.28,
-   "sourcePeakOffsetMs": 26.73,
    "sourceCharacter": "PUNCH"
   },
   {
@@ -8685,17 +8665,6 @@
   },
   {
    "type": "TAP",
-   "grid": 955,
-   "lane": 0,
-   "subLane": 1,
-   "subLaneWidth": 8,
-   "sourceStrength": 1,
-   "sourcePeakOffsetMs": 35.57,
-   "sourceCharacter": "FULL",
-   "sectionAccent": true
-  },
-  {
-   "type": "TAP",
    "grid": 956,
    "lane": 0,
    "subLane": 0,
@@ -8955,16 +8924,6 @@
    "sourceStrength": 0.71,
    "sourcePeakOffsetMs": 19.3,
    "sourceCharacter": "PUNCH"
-  },
-  {
-   "type": "TAP",
-   "grid": 1050,
-   "lane": 0,
-   "subLane": 0,
-   "subLaneWidth": 5,
-   "sourceStrength": 0.27,
-   "sourcePeakOffsetMs": 35.76,
-   "sourceCharacter": "FULL"
   },
   {
    "type": "TAP",
@@ -9383,16 +9342,6 @@
   },
   {
    "type": "TAP",
-   "grid": 1194,
-   "lane": 3,
-   "subLane": 7,
-   "subLaneWidth": 5,
-   "sourceStrength": 0.62,
-   "sourcePeakOffsetMs": 20.79,
-   "sourceCharacter": "FULL"
-  },
-  {
-   "type": "TAP",
    "grid": 1196,
    "lane": 2,
    "subLane": 5,
@@ -9687,16 +9636,6 @@
    "sourceCharacter": "PUNCH",
    "chord": true,
    "chordRun": "parallel"
-  },
-  {
-   "type": "TAP",
-   "grid": 1270,
-   "lane": 4,
-   "subLane": 8,
-   "subLaneWidth": 4,
-   "sourceStrength": 0.52,
-   "sourcePeakOffsetMs": 27.37,
-   "sourceCharacter": "PUNCH"
   },
   {
    "type": "FLICK",
@@ -10652,16 +10591,6 @@
    "sourceStrength": 0.63,
    "sourcePeakOffsetMs": 18.91,
    "sourceCharacter": "FULL"
-  },
-  {
-   "type": "TAP",
-   "grid": 1467,
-   "lane": 0,
-   "subLane": 1,
-   "subLaneWidth": 4,
-   "sourceStrength": 0.47,
-   "sourcePeakOffsetMs": 22.62,
-   "sourceCharacter": "PUNCH"
   },
   {
    "type": "TAP",

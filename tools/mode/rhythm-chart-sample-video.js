@@ -58,7 +58,9 @@ const PORT=Number(argOf('--port',9411));
   res.writeHead(200,{'Content-Type':t});fs.createReadStream(f).pipe(res);}).listen(PORT);
  const {chromium}=require(path.join(__dirname,'..','node_modules','playwright'));
  const b=await chromium.launch({executablePath:'/opt/pw-browsers/chromium',args:['--autoplay-policy=no-user-gesture-required','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
- const audioFile=path.join(ROOT,'monster-hero/audio',`bgm-${SONG==='stay_with_me'?'pandora-boss':SONG.replace(/_/g,'-')}.mp3`);
+ // 音源は曲の一覧(authoring/rhythm-song-registry.json)から引く。曲の id と音源の名前が違う曲がある(MF × ICHIKA MIX・綺季一閃・Stay With Me)
+const audioFile=(()=>{const t=require('./rhythm-runtime-notes.js').RELEASED_TRACKS[SONG]||SONG,e=JSON.parse(fs.readFileSync(path.join(__dirname,'authoring/rhythm-song-registry.json'),'utf8')).songs[t];
+  return path.join(ROOT,e&&e.audio||`monster-hero/audio/bgm-${SONG.replace(/_/g,'-')}.mp3`);})();
  const clipFiles=[];let gifFrames=[];
  for(const [from,to] of CLIPS){
   const page=await b.newPage({viewport:{width:W,height:H},deviceScaleFactor:1,hasTouch:true,isMobile:true,serviceWorkers:'block'});page.on('requestfailed',r=>{if(!/supabase/.test(r.url()))console.error('読めなかった',r.url().slice(0,160),r.failure()?.errorText);});page.on('pageerror',e=>console.error('画面のエラー',e.message));page.on('console',m=>{if(m.type()==='error')console.error('画面の記録',m.text().slice(0,300));});

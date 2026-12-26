@@ -968,9 +968,9 @@
   },
   "EXPERT": {
    "difficulty": "EXPERT",
-   "noteCount": 817,
+   "noteCount": 810,
    "seconds": 257.7,
-   "density": 3.17,
+   "density": 3.14,
    "pass": true,
    "gate": {
     "impossible": 0
@@ -979,35 +979,35 @@
     "playability": 100,
     "musicality": 64,
     "readability": 93,
-    "flow": 92,
+    "flow": 91,
     "variety": 98,
     "difficultyFit": 100
    },
    "musicality": {
-    "onsetHitRate": 0.685,
-    "ghostNotes": 249,
+    "onsetHitRate": 0.686,
+    "ghostNotes": 246,
     "importantOnsets": 802,
-    "importantHit": 248,
-    "importantCoverage": 0.309,
-    "importantReach": 0.985,
+    "importantHit": 247,
+    "importantCoverage": 0.308,
+    "importantReach": 0.976,
     "importantNeed": 0.75,
     "beatShare": {
-     "beat": 0.542,
-     "eighth": 0.389,
-     "sixteenth": 0.07
+     "beat": 0.547,
+     "eighth": 0.386,
+     "sixteenth": 0.068
     },
     "notesInSilence": 0,
     "phraseTotal": 13,
     "phraseSame": 12,
-    "motifGroups": 13,
-    "motifTotal": 27,
+    "motifGroups": 11,
+    "motifTotal": 23,
     "motifSame": 6,
-    "phraseConsistency": 0.45,
+    "phraseConsistency": 0.5,
     "phraseEcho": 0.224,
     "phraseEchoTotal": 246,
     "phraseVariations": 8,
     "mirrorRate": 0.325,
-    "intensityDensityAgreement": 0.945,
+    "intensityDensityAgreement": 0.953,
     "sectionDensitySpread": 3.08,
     "sectionVocabSpread": 13,
     "sections": [
@@ -1065,8 +1065,8 @@
       "label": "E",
       "bars": 18,
       "intensity": 0.614,
-      "notes": 102,
-      "perSecond": 3.64,
+      "notes": 100,
+      "perSecond": 3.57,
       "vocab": 14,
       "chords": 0,
       "widths": 4.01
@@ -1075,41 +1075,41 @@
       "label": "F",
       "bars": 4,
       "intensity": 0.429,
-      "notes": 18,
-      "perSecond": 2.89,
+      "notes": 17,
+      "perSecond": 2.73,
       "vocab": 4,
       "chords": 0,
-      "widths": 4.11
+      "widths": 3.88
      },
      {
       "label": "G",
       "bars": 12,
       "intensity": 0.25,
-      "notes": 48,
-      "perSecond": 2.57,
+      "notes": 47,
+      "perSecond": 2.52,
       "vocab": 11,
       "chords": 0,
-      "widths": 4.5
+      "widths": 4.49
      },
      {
       "label": "H",
       "bars": 5,
       "intensity": 0.449,
-      "notes": 24,
-      "perSecond": 3.09,
+      "notes": 23,
+      "perSecond": 2.96,
       "vocab": 6,
       "chords": 0,
-      "widths": 4.46
+      "widths": 4.43
      },
      {
       "label": "I",
       "bars": 19,
       "intensity": 0.779,
-      "notes": 130,
-      "perSecond": 4.4,
+      "notes": 128,
+      "perSecond": 4.33,
       "vocab": 13,
       "chords": 19,
-      "widths": 3.51
+      "widths": 3.5
      },
      {
       "label": "C",
@@ -1227,28 +1227,28 @@
    },
    "lanes": {
     "laneShare": [
-     0.039,
-     0.295,
+     0.04,
+     0.294,
      0.18,
      0.179,
-     0.248,
-     0.059
+     0.249,
+     0.058
     ],
-    "leftRightBias": 0.028,
+    "leftRightBias": 0.027,
     "centerShare": 0.359,
     "edgeShare": 0.098,
-    "meanMove": 0.24,
+    "meanMove": 0.23,
     "maxMove": 3,
-    "moveSpeedPerSecond": 0.43,
+    "moveSpeedPerSecond": 0.41,
     "hardJumps": 0,
-    "fastPairs": 474,
+    "fastPairs": 463,
     "fingerTravel": [
-     273.3,
-     340.3
+     268.8,
+     337.8
     ]
    },
    "types": {
-    "TAP": 675,
+    "TAP": 668,
     "HOLD": 49,
     "SLIDE": 34,
     "FLICK": 59,
@@ -1256,7 +1256,7 @@
     "chordRuns": 11,
     "sweeps": 8,
     "crosses": 0,
-    "accents": 15,
+    "accents": 14,
     "endFlicks": 2,
     "tapers": 16,
     "tapDuringHold": 87,
@@ -1276,12 +1276,12 @@
     "slideWidthSequences": 21,
     "slideVarying": 21,
     "slideVariety": 0.885,
-    "rests": 312,
+    "rests": 316,
     "longRests": 2,
     "longestRestMs": 1847,
-    "hardWindows": 15,
+    "hardWindows": 14,
     "hardSectionMaxMs": 4000,
-    "restAfterHard": 9,
+    "restAfterHard": 8,
     "peakWindowNotes": 16
    },
    "hand": {
@@ -1291,7 +1291,7 @@
     "maxStrainStreakMs": 0,
     "strainStreaks": 1,
     "alternationRate": 1,
-    "alternationTotal": 70,
+    "alternationTotal": 64,
     "sameFingerMinMs": 194,
     "chordClearMinMs": 194,
     "heldFreeOk": 138,

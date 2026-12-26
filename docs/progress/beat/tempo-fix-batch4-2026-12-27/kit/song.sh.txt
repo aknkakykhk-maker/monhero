@@ -1,5 +1,5 @@
 # song.sh <曲> … 生成〜書き込み〜正本へ戻すまで
-. /tmp/claude-0/s/420217542812/scratchpad/env.sh; t=$1; node $S/k/asm.js $S/old3/monster-hero/data/rhythm-mode.js; cp $S/old3/monster-hero/data/rhythm-mode.js monster-hero/data/rhythm-mode.js
+. /tmp/claude-0/s/668583590707/scratchpad/env.sh; t=$1; node $S/k/asm.js $S/old3/monster-hero/data/rhythm-mode.js; cp $S/old3/monster-hero/data/rhythm-mode.js monster-hero/data/rhythm-mode.js
 [ "$2" = back ] || { node tools/mode/rhythm-chart-v3-pipeline.js --track $t --write > $S/pl-$t.log 2>&1; echo 生成 $?; grep "✗" $S/pl-$t.log; }
 node $S/k/early2.js $t | grep -v '直した 0'; node tools/mode/rhythm-chart-v3-pipeline.js --release --from-authoring --track $t --write > $S/rel-$t.log 2>&1; echo 書き込み $?
-node tools/mode/rhythm-chart-level.js --write > /dev/null; node tools/mode/rhythm-song-climax.js --write >/dev/null; node $S/k/back3.js $S/b3 $S/old3 | cut -c1-200; node $S/k/asm.js $S/new3.js; cmp $S/new3.js monster-hero/data/rhythm-mode.js && echo 正本と同じ
+node tools/mode/rhythm-chart-level.js --write > /dev/null; node tools/mode/rhythm-song-climax.js --write >/dev/null; node $S/k/back4.js $S/b4 $S/old3 | cut -c1-200; node $S/k/asm.js $S/new3.js; cmp $S/new3.js monster-hero/data/rhythm-mode.js && echo 正本と同じ

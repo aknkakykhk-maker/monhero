@@ -3759,14 +3759,14 @@
  "notes": [
   {
    "type": "SLIDE",
-   "grid": 15,
-   "durationGrids": 9,
+   "grid": 17,
+   "durationGrids": 7,
    "lane": 5,
    "endLane": 4,
    "subLaneWidth": 2,
    "slidePoints": [
     {
-     "grid": 15,
+     "grid": 17,
      "lane": 5,
      "subLaneWidth": 2,
      "ease": "inout"
@@ -3782,14 +3782,14 @@
   },
   {
    "type": "HOLD",
-   "grid": 16,
+   "grid": 17,
    "lane": 1,
    "subLane": 3,
    "subLaneWidth": 3,
    "sourceStrength": 0.38,
    "sourcePeakOffsetMs": 10.4,
    "sourceCharacter": "PUNCH",
-   "durationGrids": 8
+   "durationGrids": 7
   },
   {
    "type": "TAP",
