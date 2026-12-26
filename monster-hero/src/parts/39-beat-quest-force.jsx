@@ -6,7 +6,7 @@
 // 表の数は、同じ隊で1つずつ変えて「どれだけ強い敵に勝てるか」を測って決めた(docs/progress/beat-quest-dan-894-2026-12-26/README.md)
 const BEAT_QUEST_FORCE = Object.freeze({
   bare: 0.83, each: 0.17, grow: 0.335, // 武器の倍率 = bare + 武器1本ごとに(each + grow × 威力の伸び)。1本・伸びなしで 1
-  form: Object.freeze({ bell: 0.5, flute: 0.3 }), // 最大ライフの割合で回復する武器の上乗せ。1体が2本持っても1回だけ
+  form: Object.freeze({ bell: 0.1, flute: 0.7 }), // 最大ライフの割合で回復する武器の上乗せ。1体が2本持っても1回だけ。鈴の回復は本数を増やしても重ならず、笛は撃った数だけ回復するので、分けて測って決めた(12/26 測り直し)
   spd: 0.1, spdRef: 50,
 });
 // m … 戦いの隊員(beatQuestTurnStart の members の1つ)

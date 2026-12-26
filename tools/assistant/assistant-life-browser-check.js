@@ -381,6 +381,8 @@ const overflowX = (page, sel) => page.evaluate((s) => { const el = document.quer
       check('⑧ 贈るシートの道具の名前が、枠からはみ出さない', await page.evaluate(() => [...document.querySelectorAll('[data-assistant-life-give-kind]')].every(b => b.scrollWidth <= b.clientWidth + 1)));
       check('⑧ 確かめの1枚もはみ出さない(縦 390)', await page.evaluate(() => { const el = document.querySelector('[data-assistant-life-give-sheet] > div'); const r = el && el.getBoundingClientRect(); return !!r && r.left >= -1 && r.right <= window.innerWidth + 1 && r.top >= -1; }));
       if (SHOTS) await page.screenshot({ path: path.join(shotDir, 'life-8-give.png') });
+      // 品物の演出は数秒で自分から閉じる(44-growth-fx.jsx の GROWTH_FX_ITEM_MS)。遅い台では読む前に閉じるので、出ている間の字をページの中で控え続ける(2026-12-26)
+      await page.evaluate(() => { window.__mhItemFx = ''; clearInterval(window.__mhItemFxT); window.__mhItemFxT = setInterval(() => { const el = document.querySelector('[data-growth-fx-sheet="item"]'); if (el && el.innerText.trim()) window.__mhItemFx = el.innerText; }, 50); });
       await page.locator('[data-assistant-life-give-go]').click(); await page.waitForTimeout(800);
       const owned = await ls(page, 'mh_owned_items');
       const info = await talkInfo(page);
@@ -389,11 +391,11 @@ const overflowX = (page, sel) => page.evaluate((s) => { const el = document.quer
       const likesSaved = await ls(page, 'mh_assistant_life_likes_v1');
       check('⑧ 贈った2人の好みが分かり、新しいキーに残る(mh_assistant_life_likes_v1)', !!(likesSaved && likesSaved.known && likesSaved.known.kiki && likesSaved.known.kiki.basket && likesSaved.known.mua && likesSaved.known.mua.basket));
       // 品物を渡した演出(44-growth-fx.jsx)。演出は1つずつ出るので、前の札が出ていればその後に出る(数秒で閉じる)
-      await page.locator('[data-growth-fx-sheet="item"]').waitFor({ timeout: 10000 }).catch(() => {});
-      check('⑨ 渡すと、品物の演出(2人の友情Lv・仲良し度)が出る', (await page.locator('[data-growth-fx-sheet="item"]').count()) > 0);
-      // 数字は数え上がるので、止まってから見る
+      const fxSeen = await page.waitForFunction(() => window.__mhItemFx, null, { timeout: 10000 }).then(() => true, () => false);
+      check('⑨ 渡すと、品物の演出(2人の友情Lv・仲良し度)が出る', fxSeen);
+      // 数字は数え上がるので、止まってから見る(閉じた後なら、閉じる直前の字)
       await page.waitForTimeout(1800);
-      const fxText = await page.locator('[data-growth-fx-sheet="item"]').innerText().catch(() => '');
+      const fxText = await page.evaluate(() => { clearInterval(window.__mhItemFxT); return window.__mhItemFx || ''; });
       check('⑨ 品物の演出の数字が、渡した量と合う(友情Lv +15・仲良し度 +30)', /\+15/.test(fxText) && /\+30/.test(fxText), fxText.replace(/\s+/g, ' ').slice(0, 90));
       if (SHOTS) await page.screenshot({ path: path.join(shotDir, 'life-10-item-fx.png') });
       await endScene(page);
