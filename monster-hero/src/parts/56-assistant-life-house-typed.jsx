@@ -262,10 +262,7 @@ function AssistantLifeRoomTypedLikes({ id }) {
     </div>);
 }
 function AssistantLifeRoomTypedCheki({ id }) {
-  const st = typeof useAssistantLifeGiftState === 'function' ? useAssistantLifeGiftState() : null;
-  const days = (st && st.cheki && st.cheki[String(id)]) || [];
-  if (!days.length) return null;
-  return <div data-assistant-life-cheki={id}><AluRow text={`チェキ ${days.length}枚`} note={`1番新しい日 ${String(days[days.length - 1]).slice(5).replace('-', '/')}`} /></div>;
+  return <AssistantLifeChekiRow pair={[id]}/>;
 }
 
 // ===== 助手ライフの作り直し 段10: 友情を型に載せる(docs/progress/assistant-life/step10-friendship/・2026-11-22 社長 r1119-099 は案A 型どおり) =====

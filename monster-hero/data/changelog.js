@@ -48,6 +48,11 @@ const CHANGELOG = [
     items:['プロフィールでも、贈り物の好みや今日の残り回数を確認できます。','関係図と2人の思い出アルバムから、時刻を見て引き合わせを予約できます。'],
   },
   {
+    date: "2026-12-26 10:39", type:'content', group:'assistant', status:'new',
+    title:'思い出アルバムとチェキに24の風景が登場',
+    items:['見た掛け合いの種類に応じて、2人の写真が増えます。','部屋のチェキも、2人の写真も、押して拡大できます。'],
+  },
+  {
     date: "2026-12-26 06:40", type:'content', group:'rhythm', status:'new',
     title: "2期のテーマソング「HEROES' HORIZON」を追加しました",
     image: 'images/song-art/heroes-horizon.jpg?v=11c358f51675',

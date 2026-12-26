@@ -1017,40 +1017,142 @@ function AssistantPeerTalk({ screen = '', scene, metIds, selectedId, replay = nu
 }
 
 // ---------- 思い出アルバム(ペアごと) ----------
-// ツーショット写真(ASSISTANT_PEER_PHOTOS の段ごとに1枚。2人の立ち絵を並べて作る)と、見た掛け合いの一覧。押すと見返せる
-//   2026-11-11 社長「助手の立ち絵も見直して、使う場面全部でうまく表示させるようにして」: それまでは絵を枠の 56%×170% に object-cover で入れていて、
-//   絵ごとの余白のちがいで 2人の顔が重なり・横が切れ(最大33%)、顔だけの絵のドラは枠より大きくなって下が切れていた。
-//   場面の立ち絵と同じ表と決まり(assistantLifeStandFace・assistantLifeStandBox・assistantLifeStandRule)で、2人の顔を同じ大きさ・同じ高さで左右に並べる:
-//   頭(てっぺんから顎)が写真の高さの 45%・頭のてっぺんは上から 24%(うさ耳・王冠が入る)・2人の体の真ん中は左右 27% と 73%。置き場所は写真の大きさに対する割合で持つ(写真の大きさが変わっても同じ見え方)
-const ASSISTANT_PEER_PHOTO_W = 400, ASSISTANT_PEER_PHOTO_H = 300;
-function AssistantPeerPhoto({ pair, photo, open }) {
-  const [a, b] = pair.map(id => assistantById(id));
-  const srcs = open ? [assistantFullImage(a, photo.e[0]), assistantFullImage(b, photo.e[1])] : [];
-  const canFit = typeof assistantLifeStandBox === 'function' && typeof assistantLifeStandRule === 'function' && typeof assistantLifeStandFace === 'function';
-  const [boxes, setBoxes] = React.useState(() => srcs.map(s => (canFit && typeof ASSISTANT_LIFE_STAND_BOX !== 'undefined' ? ASSISTANT_LIFE_STAND_BOX.get(s) || null : null)));
-  const key = srcs.join('|');
-  React.useEffect(() => { let alive = true; if (canFit && srcs.length) Promise.all(srcs.map(s => assistantLifeStandBox(s))).then(l => { if (alive) setBoxes(l); }); return () => { alive = false; }; }, [key]);
-  const W = ASSISTANT_PEER_PHOTO_W, H = ASSISTANT_PEER_PHOTO_H;
-  const fit = (i) => {
-    if (!canFit || !boxes[i]) return null;
-    const r = assistantLifeStandRule({ face: assistantLifeStandFace(pair[i], srcs[i]), box: boxes[i], F: (H * 0.45) / ASSISTANT_LIFE_STAND_FACE_LEN, topY: H * 0.24, cx: W * (i ? 0.73 : 0.27) });
-    return r ? { left: `${(r.left / W) * 100}%`, top: `${(r.top / H) * 100}%`, width: `${(r.width / W) * 100}%`, height: `${(r.height / H) * 100}%`, maxWidth: 'none' } : null;
-  };
-  const stand = (i) => { const f = fit(i);
-    return f ? <img key={i} src={srcs[i]} alt="" loading="lazy" decoding="async" draggable={false} className="absolute" style={f}/>
-      : <img key={i} src={srcs[i]} alt="" loading="lazy" decoding="async" className={`absolute ${i ? 'right-[-2%]' : 'left-[-2%]'} top-[6%] h-[170%] w-[56%]`} style={{ objectFit: 'cover', objectPosition: '50% 0%' }}/>; };
-  return (
-    <div data-assistant-peer-photo={photo.lv} data-assistant-peer-photo-open={open ? '1' : '0'}
-      className="relative overflow-hidden rounded-xl border-2" style={{ aspectRatio: '4 / 3', borderColor: open ? '#fcd34d' : 'rgba(255,255,255,.12)', background: open ? `linear-gradient(135deg, ${a.accent}55, ${b.accent}55)` : 'rgba(15,23,42,.8)' }}>
-      {open ? (<>
-        {/* 立ち絵の上のほう(顔から胸まで)を寄りで並べる */}
-        {stand(0)}
-        {stand(1)}
-        <span className="absolute inset-x-0 bottom-0 bg-black/55 px-1 py-0.5 text-center text-[9px] font-black text-amber-100">{assistantPeerPhotoTitle(photo)}</span>
-      </>) : (
-        <span className="absolute inset-0 flex flex-col items-center justify-center text-[10px] font-bold text-slate-500"><span className="text-lg" aria-hidden="true">🔒</span>Lv{photo.lv}で貼られます</span>)}
-    </div>);
+// 写真は既存の記録から開く。絵の番号は tools/art-sources/life-album/received/ と共通。
+// 1〜7は元の友情Lv、8〜19は見た掛け合いの種類数、20〜24はチェキの日付。
+const LIFE_ALBUM_PLACES = [
+  { title: '町の広場', src: 'images/life-album/01.webp' },
+  { title: '朝の市場', src: 'images/life-album/02.webp' },
+  { title: '光の神殿', src: 'images/life-album/03.webp' },
+  { title: '舞台の幕開け', src: 'images/life-album/04.webp' },
+  { title: '風の牧場', src: 'images/life-album/05.webp' },
+  { title: '夏の海', src: 'images/life-album/06.webp' },
+  { title: '雪の村', src: 'images/life-album/07.webp' },
+  { title: '湯けむり', src: 'images/life-album/08.webp' },
+  { title: 'おやつの台所', src: 'images/life-album/09.webp' },
+  { title: '夜の屋上', src: 'images/life-album/10.webp' },
+  { title: '桜の小道', src: 'images/life-album/11.webp' },
+  { title: '夏の花火', src: 'images/life-album/12.webp' },
+  { title: '紅葉の庭', src: 'images/life-album/13.webp' },
+  { title: '星空の丘', src: 'images/life-album/14.webp' },
+  { title: '花の温室', src: 'images/life-album/15.webp' },
+  { title: '大図書館', src: 'images/life-album/16.webp' },
+  { title: 'ひまわり畑', src: 'images/life-album/17.webp' },
+  { title: '夕暮れの湖', src: 'images/life-album/18.webp' },
+  { title: '水晶の洞窟', src: 'images/life-album/19.webp' },
+  { title: '雨のカフェ', src: 'images/life-album/20.webp' },
+  { title: '空の船旅', src: 'images/life-album/21.webp' },
+  { title: '収穫祭', src: 'images/life-album/22.webp' },
+  { title: '冬の贈り物', src: 'images/life-album/23.webp' },
+  { title: '天文台', src: 'images/life-album/24.webp' },
+];
+const lifeAlbumLayout = (scene, count) => {
+  const layouts = [
+    { x: [0.30, 0.70], h: 0.82 },
+    { x: [0.24, 0.63], h: 0.72 },
+    { x: [0.27, 0.73], close: true },
+    { x: [0.36, 0.74], h: 0.75 },
+    { x: [0.31, 0.69], h: 0.66, swap: true },
+    { x: [0.26, 0.74], close: true, swap: true },
+  ];
+  const layout = layouts[(scene - 1) % layouts.length];
+  return count === 1 ? { ...layout, x: [0.5] } : layout;
+};
+
+// 全身がそろえば、透明余白を除いた下端を同じ床に合わせる。片方が上半身のみなら
+// 2人とも胸から上を撮る。顔だけの助手には下端に接する影を敷く。
+function LifeAlbumCast({ pair, scene, expressions }) {
+  const plan = lifeAlbumLayout(scene, pair.length);
+  const ids = plan.swap ? [...pair].reverse() : pair;
+  const faces = plan.swap ? [...expressions].reverse() : expressions;
+  const people = ids.map(id => assistantById(id));
+  const full = people.map((a, i) => !plan.close && assistantFullBodyImage(a, faces[i]));
+  const wide = full.every(Boolean);
+  const sources = wide ? full : people.map((a, i) => assistantFullImage(a, faces[i]));
+  const key = sources.join('|');
+  const [fit, setFit] = React.useState(null);
+  React.useEffect(() => {
+    let active = true;
+    Promise.all(sources.map(assistantLifeStandBox)).then(boxes => { if (active) setFit({ key, boxes }); });
+    return () => { active = false; };
+  }, [key]);
+  if (fit?.key !== key) return null;
+  const boxes = fit.boxes;
+  const height = wide ? Math.min(plan.h, ...boxes.map(b => b ? 0.49 * 4 / 3 * (b.b - b.t) / ((b.r - b.l) * b.ar) : 1)) : 0;
+  const pct = n => `${100 * n}%`;
+  return sources.map((src, i) => {
+    const box = boxes[i], cx = wide ? plan.x[i] : (i + 0.5) / ids.length;
+    if (!box) return <img key={src} alt="" className="absolute" src={src} style={{ left: pct(cx - 0.23), width: '46%', height: '80%', bottom: '6%', objectFit: 'contain', objectPosition: 'bottom' }}/>;
+    const face = assistantLifeStandFace(ids[i], src);
+    const foot = wide ? 0.93 : 0.98;
+    const grounded = wide || face.head;
+    const pose = grounded ? null : assistantLifeStandRule({ face, box, F: 0.36 / ASSISTANT_LIFE_STAND_FACE_LEN, topY: 0.28, cx: cx * 4 / 3 });
+    const h = pose ? pose.height : (wide ? height : 0.54) / (box.b - box.t);
+    const w = h * box.ar * 0.75;
+    const y = pose ? Math.max(0.01 - box.t * h, pose.top, 1 - box.b * h) : foot - box.b * h;
+    const left = cx - w * (box.l + box.r) / 2;
+    return <React.Fragment key={src}>
+      {grounded && <span className="absolute rounded-full" style={{ left: pct(cx - 0.12), width: '24%', top: pct(foot - 0.025), height: '5%', background: 'radial-gradient(ellipse,#29172fad,transparent 72%)' }}/>}
+      <img src={src} alt="" draggable={false} decoding="async" className="absolute"
+        style={{ left: pct(left), top: pct(y), width: pct(w), height: pct(h), maxWidth: 'none', zIndex: face.head ? 2 : 1 }}/>
+    </React.Fragment>;
+  });
 }
+
+function LifeAlbumPicture({ pair, scene, expressions, caption, large = false }) {
+  const [visible, setVisible] = React.useState(large);
+  const ref = React.useRef(null);
+  React.useEffect(() => {
+    if (visible) return;
+    if (typeof IntersectionObserver === 'undefined') { setVisible(true); return; }
+    const observer = new IntersectionObserver(entries => {
+      if (entries.some(e => e.isIntersecting)) { setVisible(true); observer.disconnect(); }
+    });
+    observer.observe(ref.current);
+    return () => observer.disconnect();
+  }, [visible]);
+  return <span ref={ref} data-life-album-large={large ? scene : undefined} className="relative block w-full overflow-hidden bg-slate-800" style={{ aspectRatio: '4 / 3' }}>
+    {visible && <>
+      <img className="absolute inset-0 h-full w-full object-cover" src={LIFE_ALBUM_PLACES[scene - 1].src} alt={caption} decoding="async" draggable={false}/>
+      <LifeAlbumCast pair={pair} scene={scene} expressions={expressions}/>
+    </>}
+  </span>;
+}
+
+function LifeAlbumPrint({ pair, scene, expressions = ['happy', 'happy'], label, cheki = false, ...attrs }) {
+  const [large, setLarge] = React.useState(false);
+  const caption = LIFE_ALBUM_PLACES[scene - 1].title;
+  const picture = { pair, scene, expressions, caption };
+  const title = `${pair.map(assistantLifeName).join('と')} ・ ${caption}`;
+  const modal = large && <div role="dialog" aria-modal="true" aria-label={title}
+    className="fixed inset-0 flex items-center justify-center bg-black/90 p-2" style={{ zIndex: MODAL_Z.dialog + 5 }}
+    onClick={e => { e.stopPropagation(); setLarge(false); }}>
+    <div className="w-full rounded-xl bg-white p-2 text-slate-900" style={{maxWidth:'min(816px, 100vh)'}}>
+      <LifeAlbumPicture {...picture} large/>
+      <div className="flex items-center gap-2 text-[13px] font-black">
+        <span className="min-w-0 flex-1">{title}<br/>{label}</span>
+        <button type="button" data-mh-back aria-label="写真を閉じる" className="h-11 w-11 text-[20px]">×</button>
+      </div>
+    </div>
+  </div>;
+  return <>
+    <button type="button" data-life-album-open={scene} {...attrs} onClick={() => setLarge(true)} aria-label={`${label} ・ ${caption}を拡大`}
+      className={`block w-full min-w-0 overflow-hidden text-[11px] font-black leading-snug ${cheki ? 'rounded-lg bg-white p-1 text-slate-900' : 'rounded-xl border border-amber-300/60 bg-slate-900 text-amber-100'}`}>
+      <LifeAlbumPicture {...picture}/>
+      <span className="block py-1">{label}</span>
+    </button>
+    {large && ReactDOM.createPortal(modal, (typeof rotationAwarePortalTarget === 'function' && rotationAwarePortalTarget()) || document.body)}
+  </>;
+}
+
+function AssistantPeerPhoto({ pair, photo, open }) {
+  const scene = photo.scene || ASSISTANT_PEER_PHOTOS.findIndex(p => p.lv === photo.lv) + 1;
+  const attrs = { 'data-assistant-peer-photo': photo.lv || `talk-${photo.count}`, 'data-assistant-peer-photo-open': open ? '1' : '0' };
+  if (!open) return <div {...attrs} className="flex items-center justify-center rounded-xl border border-white/15 bg-slate-800/60 text-[11px] font-bold text-slate-300" style={{ minHeight: 48 }}>
+    {photo.lv ? `友情Lv${photo.lv}` : `掛け合い ${photo.count}種類`}
+  </div>;
+  return <LifeAlbumPrint pair={pair} scene={scene} expressions={photo.e} label={assistantPeerPhotoTitle(photo)} {...attrs}/>;
+}
+
 function AssistantPeerAlbum({ pair, onClose, onReplay, peerItems = null, onUseItem = null, onGivePair = null }) {
   const st = useAssistantPeerState();
   const giftSt = useAssistantLifeGiftState();
@@ -1118,10 +1220,17 @@ function AssistantPeerAlbum({ pair, onClose, onReplay, peerItems = null, onUseIt
           <PlateButton thin wide disabled={!!meeting.next} data-peer-introduce={key} onClick={() => meeting.reserve(pair)}>引き合わせる</PlateButton>
         </div>}
         <div className="grid grid-cols-2 gap-2">
+          <div className="col-span-2">
+            {typeof AssistantLifeChekiRow === 'function' && <AssistantLifeChekiRow pair={pair}/>}
+            <p className="mt-2 text-[12px] font-black text-amber-200">友情の写真　{photos.filter(p => lv >= p.lv).length}/{photos.length}</p>
+          </div>
           {photos.map(ph => <AssistantPeerPhoto key={ph.lv} pair={pair} photo={ph} open={lv >= ph.lv}/>)}
+          <p className="col-span-2 mt-2 text-[12px] font-black text-amber-200">掛け合いの写真　{Math.min(12, talks.length)}/12</p>
+          {LIFE_ALBUM_PLACES.slice(7, 19).slice(0, talks.length + 1).map(({ title }, i) => (
+            <AssistantPeerPhoto key={title} pair={pair} open={talks.length > i}
+              photo={{ title, count: i + 1, scene: i + 8, e: i % 2 ? ['happy', 'wink'] : ['excited', 'happy'] }}/>
+          ))}
         </div>
-        {/* 思い出チェキ(助手ライフの道具・2026-11-08)。撮った日ごとに1枚 */}
-        {typeof AssistantLifeChekiRow === 'function' && <AssistantLifeChekiRow pair={pair}/>}
         {typeof onUseItem === 'function' && (() => {
           const playing = st.play && st.play.pair === key;
           return (
