@@ -36,3 +36,12 @@ for f in results usage chances; do cmp "$W/$f.md" "$D/$f.md"; done
 - 各種につきデッキを一度生成し、両者の位置は固定、先攻だけを反転。対戦乱数は [sample.js](sample.js) の条件番号×100万＋組番号×1万＋反復番号。助手の構築用にも条件・種・位置を渡す。数値案では構築し直さず、カード表の複製だけを1項目変更。EASYでも助手側に同番号があれば同様に変更する。組み直しによる採用率変化、対人、ほかの難易度、全カードの最適な組み合わせは推定しない。
 - 変更案と入替は初期同士の該当2組、EASYは対ミラクルの8組の乱数を再利用した。基本16,760戦に加え、数値案3つ×（2,000＋1,600）戦と既存札の比較4つ×2,000戦。比較の母数を水増ししないため同じ条件での再生や既存検査は合算しない。
 - 既存の tools/card/card-audit-{attach,guard,hit,hit2,rules,special}-check.js も個別に実行。card-ai-odd-moves.js --levels master --games 8 --clean は56試合で見送り等の警告0件。助手の対象や戦術読み込みが異なるため独自集計とは別枠。
+
+上級の対初期戦3,840戦は基本集計とは別に次の手順で再現する。各条件の40種それぞれで先後を交換。対戦の種はEXPERTで6000001、MASTERで5000001からの連番。
+
+```bash
+node "$D/vs.js" expert > "$W/expert.md"
+node "$D/vs.js" master > "$W/master.md"
+cat "$W/expert.md" "$W/master.md" | sed '${/^[[:space:]]*$/d;}' > "$W/vs.md"
+cmp "$D/vs.md" "$W/vs.md"
+```
