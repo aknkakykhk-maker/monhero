@@ -13,12 +13,12 @@ const refreshGrowStage = (masu) => { const p = normalizeMasuProgression(masu); r
 function MasuMonsScreen({
   masuMons, monsterDisplayFlags, unifiedMonsterEntriesSingleType,
   MONSTER_CARD_CLASS, MONSTER_CARD_STYLE, renderMonsterCardBody, renderMonsterSortFilterBar,
-  onBack, onOpenDetail,
+  onBack, backLabel = 'M/B管理', onOpenDetail,
 }) {
   return (
       <div data-mh-screen className={SCREEN_SHELL_CLASS}>
         {/* 320 幅で「マスモン一覧(バトル)」が2行に折れていたので、名前は1行・どちらの一覧かは補足の1語に(r1205-045) */}
-        <ScreenHead title="マスモン一覧" accent="text-pink-400" note="バトル" onBack={onBack} backLabel="M/B管理"/>
+        <ScreenHead title="マスモン一覧" accent="text-pink-400" note="バトル" onBack={onBack} backLabel={backLabel}/>
         <div className="shrink-0 w-full max-w-md mx-auto mb-2"><AssistantBubble scene="masuList" compact/></div>
         {/* 見た目(2026-12-06 r1206-006 束3): 2行の説明を、牧場の絵の帯と木の札1行(数と編成の決まり)に。札は木のふち・絵を 64px・押せる印は右下の角 */}
         <MbBand plate={<><span>マスモン <b>{masuMons.length}</b>体</span><span>編成は同じ種1体まで</span></>}/>
