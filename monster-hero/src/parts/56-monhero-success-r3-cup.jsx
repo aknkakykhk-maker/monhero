@@ -26,7 +26,7 @@ const msxR3WhyText = (e, s) => {
   if (e.why === 'dist') return 'その間合いの適性が C 以上 要る';
   if (e.why === 'type') return 'タイプが合わない';
   if (e.why === 'techs') return `技を ${e.need}つ以上 覚えていると出られる`;
-  if (e.why === 'cond') return '体調が悪いと出られない';
+  if (e.why === 'cond') return '今回の育成で体調不良になったことがあると出られない';
   if (e.why === 'loyal') return `忠誠が ${e.need} 以上 要る`;
   if (e.why === 'fame') return `これまでの賞金の合計が ${msxFmt(e.need)}G 以上で出られる(いま ${msxFmt(s.fameTotal)}G)`;
   if (e.why === 'rank') return `賞金の段が ${e.needName} 以上で出られる(${msxFmt(e.needG)}G・いま ${msxFmt(s.fameTotal)}G)`;
