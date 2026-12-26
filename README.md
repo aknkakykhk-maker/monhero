@@ -1,3 +1,25 @@
+# 助手ライフ　社長へ、1分で読めるまとめ
+
+**おすすめは「今のふたり」。** 家を開いたら、まず一緒にいる2人の姿と「見る」。初回は1回で話が始まる良さを残し、毎日は贈り物・手紙・写真に2回以内で届く形です。
+
+家の作り直しは[画面案](docs/progress/codex-life-2026-12-26/screens.md)まで。次の3つはこの枝で動きます。
+
+- [贈り物](docs/progress/codex-life-2026-12-26/B.md)は、使う前に上がる量と残り回数を確認。2人の窓から引き合わせを1回で予約。
+- [置き手紙](docs/progress/codex-life-2026-12-26/C.md)は、10人へ同じ言葉なら一覧から約39回→2回。1人だけ書き替え、お礼もまとめて。
+- [アルバム](docs/progress/codex-life-2026-12-26/D.md)は風景24枚、配信分3.20MB。昔のチェキも押して拡大。
+
+### 決めてほしい3点
+
+1. **家の主役**　おすすめは[今のふたり](docs/progress/codex-life-2026-12-26/design/home-390.jpg)。写真帳は思い出へ、時間割は町へ。
+2. **手紙の進め方**　おすすめは未送信の相手を選択済みにし、見本と合計を確認して送信。個別訪問も残す。
+3. **公開順**　おすすめは贈り物 → 手紙 → 写真。家は初回の1画面から試す。
+
+[3案の比較](docs/progress/codex-life-2026-12-26/A.md) ・ [前後の写真](docs/progress/codex-life-2026-12-26/photos.md) ・ [押した回数](docs/progress/codex-life-2026-12-26/audit.md)
+
+[試遊の手順と結果](docs/progress/codex-life-2026-12-26/README.md)
+
+---
+
 # モンスターヒーロー
 
 ブラウザで動くカードバトルゲーム「モンスターヒーロー」のリポジトリです。ビルドツールなしの静的サイトで、
@@ -85,3 +107,19 @@ node tools/ctx.js ship "<PR の題>"     # ⑥ main の取り込み → 送る �
 - 済んだ単発の SQL や調査の資料は、もう一度流さないための説明を付けて `docs/archive/` へ移す。
 - 作業記録の古い絵・動画は `node tools/repo/progress-prune.js` で参照を洗ってから片づける(戻し方は [`docs/progress/README.md`](docs/progress/README.md))。
 - 参照の有無だけで用途を言い切れないファイルは消さない。
+
+---
+
+```text
+■窓口への引き継ぎ
+作業枝　claude/codex-life-20261226
+基準　main 95475dbfc。mainへの反映、PR作成、本番書き込みなし。
+取り込み用　B 567ec8301　C ee9d5ea95　D 5564702ac
+各1件で選択可。履歴の途中版は取り込み不要。Aは企画と画面案。
+資料　docs/progress/codex-life-2026-12-26/README.md
+おすすめ　今の2人を家の主役に。贈り物、手紙、写真の順で公開し、家は初回から試す。
+試遊　node tools/build.js の後、node docs/progress/codex-life-2026-12-26/offline/play.js C 10
+変更検査は手元467本合格。音声配信の1本は単独再実行で合格。
+実機と本番での通信、GitHubのCIは未検証。
+通信断時は結果の窓を閉じずに再確認。再起動をまたぐポイント付与は保証外。
+```
