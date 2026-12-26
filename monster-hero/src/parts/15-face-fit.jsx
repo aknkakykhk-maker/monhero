@@ -71,7 +71,9 @@ const faceFitOverStyle = (src, w, h) => { const f = faceFitOf(src, faceFitSmall(
 const faceFitCss = () => {
   const urls = new Set();
   const add = (src) => { if (faceFitOf(src)) { urls.add(src); urls.add(mhSmallArt(src)); } };
-  for (const who of typeof ASSISTANTS !== 'undefined' ? ASSISTANTS : []) for (const e of Object.keys(FACE_FIT_FACES[who.imagePrefix] || {})) if (e !== 'o') add(`${who.imageDir}/face/${who.imagePrefix}_${e}.PNG`);
+  // 顔の道は、画面と同じ assistantArtFile を通す(絵の形式を替えても、CSS の道がずれない)
+  const file = (p) => (typeof assistantArtFile === 'function' ? assistantArtFile(p) : p);
+  for (const who of typeof ASSISTANTS !== 'undefined' ? ASSISTANTS : []) for (const e of Object.keys(FACE_FIT_FACES[who.imagePrefix] || {})) if (e !== 'o') add(file(`${who.imageDir}/face/${who.imagePrefix}_${e}.PNG`));
   for (const list of [typeof BREEDER_MARKET_ITEMS !== 'undefined' ? BREEDER_MARKET_ITEMS : [], typeof TEACHING_CARDS !== 'undefined' ? TEACHING_CARDS : []]) for (const it of list) if (it) add(it.icon);
   const pct = (v) => `${Math.round(v * 1e4) / 100}%`;
   const at = (gap, room) => pct(Math.abs(room) < .003 ? 0 : gap / room); // 背景の位置の%は「余り」に対する割合
