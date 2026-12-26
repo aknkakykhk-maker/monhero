@@ -684,6 +684,8 @@ const BEAT_QUEST_WORKSHOP_CSS = `
 .mhqg[data-quest-equip-mode=adventure]:has(>.mhqg-compare)>.mhqg-hero.short{flex-basis:64px}
 @media (max-width:340px){.mhqg-equip-hint{display:none}}
 
+/* 強化の画面: 変わる数字を大きく(社長 12/26) */
+.mhqg .mhqg-forge .mhqg-rows b em.up{font-size:20px;line-height:1;font-weight:900}.mhqg .mhqg-forge .mhqg-rows>div{align-items:center}.mhqg .mhqg-forge .mhqg-rows>div:not(:has(em.up)){opacity:.72}.mhqg .mhqg-forge .mhqg-step .to{font-size:28px;line-height:1.1}
 .mhqg .mhqg-hero .bg{filter:brightness(.84)}.mhqg .mhqg-hero.a2::after{content:none}.mhqg .mhqg-hero.a2 .mon>*,.mhqg .mhqg-hero.a1 .mon>*{filter:drop-shadow(0 1px 2px #241c14)}
 .mhqg .mhqg-hero.in-lab .bg{object-position:64% 30%;filter:brightness(.74)}
 .mhqg .mhqg-hero :is(.awk,.type){margin:0;border-color:#c6a16f;border-radius:2px;background:#292419e6}
@@ -1161,7 +1163,7 @@ const BeatQuestGearForge = ({ st: stNow, it: itNow, story, onBack }) => {
           <div className="mhqg-rows">
             <BeatQuestFlatForgeRows now={now} next={max ? null : next} />
             {armorTier ? <div><span>強化の上限</span><b className="num">+{top}</b></div> : null}
-            {rows.length ? rows.map(([k, label]) => <div key={k}><span>{label}</span><b className="num">+{bqgPct(now[k])}%{max ? null : <em className="up"> ▶ +{bqgPct(next[k])}%</em>}</b></div>)
+            {rows.length ? rows.map(([k, label]) => <div key={k}><span>{label}</span><b className="num">+{bqgPct(now[k])}%{max || bqgPct(now[k]) === bqgPct(next[k]) ? null : <em className="up"> ▶ +{bqgPct(next[k])}%</em>}</b></div>)
               : bqgFlatRows(now, next).length ? null : <div><span>伸びる数字</span><b>なし</b></div>}
           </div>
           {/* 周回の記録が読めない間は強化できないので、成功率と費用は出さない(上の知らせだけ) */}

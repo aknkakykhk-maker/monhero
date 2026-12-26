@@ -26,7 +26,7 @@ const beatQuestLabBack = (story) => beatQuestLabTitle(story, '研究所へ', '�
 // 部屋の背景だけを敷く画面(持ち物・図鑑・合成・経験値を分ける・合体技・覚醒・アビリティ)。博士は出さない。字と札が読めるよう、並ぶ所は暗い幕を重ね、札の地は濃くする
 //   モンスターが主役の画面(分ける・アビリティ・覚醒)は、絵の欄を明るいまま見せ、足もとに影を置く
 const BQL_ROOM_CSS = `
-.mhqg{--lab:url(${BEAT_QUEST_LAB_BG_TALL});background:linear-gradient(#17120c9e,#17120cb8),#241c16 var(--lab) 50% 30%/cover}
+.mhqg{--lab:url(${BEAT_QUEST_LAB_BG_TALL});background:linear-gradient(#17120cc2,#17120cd6),#241c16 var(--lab) 50% 30%/cover}
 @media(orientation:landscape){.mhqg{--lab:url(${BEAT_QUEST_LAB_BG});background-position:0 0,50% 42%}}
 .mhqg :is(.mhqg-tile,.mhqg-tile.wpn){background:#1c1611d9}.mhqg .mhqg-tile.empty,.mhqg .mhqg-tile.unk{background:#241e18cc}
 .mhqg .mhqg-cx p,.mhqg .mhqg-none,.mhqg .mhqg-line small{color:#fff3d6;text-shadow:0 1px 2px #0d0905,0 0 3px #0d0905}
@@ -89,13 +89,11 @@ const BQL_CSS = `
 @container bql (max-height:215px) and (max-width:275px){.mhqg .mhqg-stage.wpn.lab[data-beat-quest-lab]>*{--lt:52px}.mhqg .mhqg-stage.wpn.lab .lean{white-space:normal;line-height:15px;word-break:auto-phrase}}
 @media(max-width:340px) and (orientation:portrait){.mhqg .mhqg-stage.wpn.lab{min-height:134px}}
 /* もっと低い時(縦320の防具): 右の端を品に全部使い、一言は博士と品の間に2行で */
-@container bql (max-height:135px){.lab .bql-say{max-width:36cqw;font-size:10px;line-height:1.3}.mhqg .mhqg-stage.lab[data-beat-quest-lab]>:is(svg,img.wart){left:72cqw;right:auto;width:27cqw;top:calc(var(--lt) + 3px);height:calc(94cqh - var(--lt) - 3px)}.mhqg .mhqg-stage.lab>.res{top:auto;bottom:4px;font-size:14px;padding:1px 8px}.mhqg .mhqg-stage.lab>.go{right:auto;left:38cqw;bottom:4px}}
-/* 縦320: 下の2段を少し詰めて、絵の欄を広げる */
-@media(max-width:340px){.mhqg.bqf:has(>.lab) .bqf-row{min-height:78px;padding-block:4px}}
+@container bql (max-height:135px){.lab .bql-say{max-width:36cqw;font-size:10px;line-height:1.3}.mhqg .mhqg-stage.lab[data-beat-quest-lab]>:is(svg,img.wart),.mhqg :is(.bqf-stage,.shop).lab[data-beat-quest-lab]>img{left:72cqw;right:auto;width:27cqw;top:calc(var(--lt) + 3px);height:calc(94cqh - var(--lt) - 3px)}.mhqg .mhqg-stage.lab>.res,.mhqg .lab[data-beat-quest-lab] .bqf-res{top:auto;left:37cqw;bottom:4px;font-size:14px;padding:1px 8px}.mhqg .mhqg-stage.lab>.go{right:auto;left:38cqw;bottom:4px}}
 /* 総合力の帯: 装備と「成功」を隠さないよう、2行に詰める。低い縦の画面は札の列の上・横は絵の欄の下 */
-@media(orientation:landscape),(max-height:699px){.mhqg[data-beat-quest-gear="arms"]:has(>.lab)~.bqforce{display:grid;grid-template-columns:minmax(0,auto) auto;justify-content:center;align-items:baseline;column-gap:8px;padding:2px 8px 3px}.mhqg[data-beat-quest-gear="arms"]:has(>.lab)~.bqforce:not(.wide){top:auto;bottom:318px}.mhqg[data-beat-quest-gear="arms"]:has(>.lab)~.bqforce.wide{left:21%;width:min(300px,41%)}.mhqg[data-beat-quest-gear="arms"]:has(>.lab)~.bqforce .one{font-size:13px;gap:4px}.mhqg[data-beat-quest-gear="arms"]:has(>.lab)~.bqforce .one b{font-size:20px}.mhqg[data-beat-quest-gear="arms"]:has(>.lab)~.bqforce .team{grid-column:1/-1;margin:0;padding:0;border:0;font-size:11px}}
+@media(orientation:landscape),(max-height:699px){.mhqg[data-beat-quest-gear="arms"]:has(.lab)~.bqforce{display:grid;grid-template-columns:minmax(0,auto) auto;justify-content:center;align-items:baseline;column-gap:8px;padding:2px 8px 3px}.mhqg[data-beat-quest-gear="arms"]:has(.lab)~.bqforce:not(.wide){top:auto;bottom:318px}.mhqg[data-beat-quest-gear="arms"]:has(.lab)~.bqforce.wide{left:21%;width:min(300px,41%)}.mhqg[data-beat-quest-gear="arms"]:has(.lab)~.bqforce .one{font-size:13px;gap:4px}.mhqg[data-beat-quest-gear="arms"]:has(.lab)~.bqforce .one b{font-size:20px}.mhqg[data-beat-quest-gear="arms"]:has(.lab)~.bqforce .team{grid-column:1/-1;margin:0;padding:0;border:0;font-size:11px}}
 /* 印は、鍛えている絵を見せた後に出る(useBeatQuestLabWork) */
-.lab .bqf-res,.mhqg-stage.lab>.res{animation:bqlStamp .16s ease-out both}.mhqg:has(>.lab)~.bqforce.live{animation-delay:.4s}@keyframes bqlStamp{0%{opacity:0;scale:1.5}100%{opacity:1;scale:1}}
+.lab .bqf-res,.mhqg-stage.lab>.res{animation:bqlStamp .16s ease-out both}.mhqg:has(.lab)~.bqforce.live{animation-delay:.4s}@keyframes bqlStamp{0%{opacity:0;scale:1.5}100%{opacity:1;scale:1}}
 @media(prefers-reduced-motion:reduce){.lab .bqf-res,.mhqg-stage.lab>.res{animation:none}}
 /* 入口のボタンの絵 */
 .bql-crest{position:relative;display:block;width:62px;height:62px;border-radius:50%;overflow:hidden;border:3px solid #d9a441;box-shadow:0 0 0 2px #3a2412;background:url(${BEAT_QUEST_LAB_BG}) 74% 22%/auto 300%}[data-rhythm-hub] .mhbh-utility .mhp-tile-pic .bql-crest img{position:absolute;left:50%;top:6%;width:120%;max-width:none;height:auto;max-height:none;transform:translateX(-50%)}`;
