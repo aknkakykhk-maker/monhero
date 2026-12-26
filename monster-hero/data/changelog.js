@@ -41,6 +41,7 @@
 const CHANGELOG = [
   {
     date: "2026-12-26 17:03", type:'fix', group:'ui', minor:true, status:'new', title:'画面の案内の間、うしろの画面が見えなくなるのを直しました',
+    items:['画面を初めて開いた時の案内で、うしろが緑一色になり、画面が見えないことがありました。いまは、うしろの画面が少し暗く見えます。'],
   },
   { // 窓の見た目をそろえる 2本目(社長 r1226-088)。見た目だけなので書きため(§0)
     date: "2026-12-26 17:03", type:'update', group:'ui', status:'new', releaseFlag:'fxBundle', title:'助手の案内やプロフィールの窓を、新しい見た目にそろえました',
