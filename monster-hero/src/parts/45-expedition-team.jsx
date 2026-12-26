@@ -44,6 +44,9 @@ const EXPEDITION_TEAM_CSS = `
 @media (min-width:700px) and (min-height:601px){.xpt .sp{height:min(300px,28vh)}.xpt .gr{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}.xpt .tl{height:172px}.xpt .tl .face{width:112px;height:112px}}
 @media (max-width:360px){.xpt .sp{height:104px}.xpt .tl .face{width:46px;height:46px}.xpt .tl{height:104px}}
 @media (orientation:landscape) and (max-height:600px){.xpt{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;gap:6px 12px}.xpt .l{gap:6px;overflow-y:auto}.xpt .sp{height:114px}.xpt .gr{grid-row:1/3;grid-column:2;grid-template-columns:repeat(4,minmax(0,1fr))}.xpt .ft{grid-column:1}}
+/* 横で背が低い画面は、上の段の名前と距離が切れないように背を縮める。350px以下は、絵を右の札だけにして名前と距離を残す */
+@media (orientation:landscape) and (max-height:389px){.xpt .st{flex:none}.xpt .sp{height:calc(100vh - 276px)}}
+@media (orientation:landscape) and (max-height:350px){.xpt .sp{height:46px;justify-content:center;padding:1px 2px}.xpt .sp .p{display:none}}
 `;
 const ExpeditionTeamView = ({ draft, roster, spot, onSpot, onDraft, diffCard, error, onSave, onTrial, busy, canTrial = true }) => {
   const byEntry = new Map(roster.map((row) => [row.entry, row])), spots = [{ word: '勇者', entry: draft.hero, slot: draft.distance }, ...draft.allies.map((ally, i) => ({ word: EXPEDITION_ALLY_WORDS[i], entry: ally.rosterEntry, slot: ally.slot }))];
