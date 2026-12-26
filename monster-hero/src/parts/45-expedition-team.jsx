@@ -66,6 +66,6 @@ const ExpeditionTeamView = ({ draft, roster, spot, onSpot, onDraft, diffCard, er
       {spot > 0 && <button type="button" className="tl" aria-pressed={!now.entry} onClick={() => onDraft(expeditionTeamPut(draft, spot, null))}><span className="flex flex-1 items-center text-[13px] font-black">おまかせ</span></button>}
       {roster.map((row) => { const word = wordOf(row.entry); return <button key={row.entry} type="button" className="tl" aria-pressed={now.entry === row.entry} disabled={spot > 0 && draft.hero === row.entry && !now.entry} data-expedition-team-mon={row.entry} onClick={() => onDraft(expeditionTeamPut(draft, spot, row.entry))}>
         <span className="tg text-[11px] font-black">{word}</span><ExpeditionFace mon={row.mon}/><span className="block w-full truncate text-center text-[11px] font-black leading-4">{row.name}</span><span className="block whitespace-nowrap text-[10px] font-bold leading-4 tabular-nums text-slate-300">{row.power}</span></button>; })}</div>
-    <div className="ft xpb"><PlateButton thin wide data-expedition-team-save disabled={!ready || busy} onClick={onSave}>決定</PlateButton><PlateButton wide data-expedition-team-trial disabled={!ready || busy || !canTrial} onClick={onTrial}>力だめし ▶</PlateButton></div>
+    <PlateRow className="ft"><PlateButton thin wide data-expedition-team-save disabled={!ready || busy} onClick={onSave}>決定</PlateButton><PlateButton wide data-expedition-team-trial disabled={!ready || busy || !canTrial} onClick={onTrial}>力だめし ▶</PlateButton></PlateRow>
   </div>;
 };

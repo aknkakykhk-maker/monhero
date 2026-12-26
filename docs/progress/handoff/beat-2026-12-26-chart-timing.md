@@ -1,70 +1,63 @@
-# 引き継ぎメモ: 音とずれた譜面の直し(2026-12-26 オトアワセ → 次の担当)
+# 引き継ぎメモ: 音とずれた譜面の直し(2026-12-27 3:50 オトアワセくん3 → 次の担当)
 
 次の会話は CLAUDE.md → `tools/mode/CLAUDE.md` → このメモの順に読む。前の会話の中身は読みに行かない。
+**このメモは枝 `claude/tempo-batch1-1226` の物がいちばん新しい**(ほかの枝の同じメモは古い)。
 
-## 社長の決め(台帳 r1226-105・106・115〜118)
+## 社長の決め(台帳)
 
-- departure(全編・short)は案A「今と同じ難しさで公開」 / 直した曲のランキングと自己ベストは「そのまま残す」(ほかの曲も同じ)
-- Grievous Lady の EASY・NORMAL は「ずらして直す」 / ほかの曲は「ひどい曲から順に直す」。難しさは今と同じに。何曲かずつ、今と直した後の動画を見せてから公開
-- 判定しきれない3曲(eiyuu_no_akashi・gourmet_race_dx・erfolg_piano)は触らない。ビートクエストの曲の表は変えない
+- r1226-115〜118: departure は案A で公開 / 記録と自己ベストはそのまま残す / Grievous Lady の EASY・NORMAL はずらす / ほかはひどい曲から順に、難しさは今と同じ・見本の動画を見せてから公開
+- r1226-131: 1回目の4曲を公開する(main に入っている) / r1226-149: 2回目の4曲を公開する(窓口から聞いた。**main の台帳に行があるかはまだ見ていない**)
+- 判定しきれない3曲(eiyuu_no_akashi・gourmet_race_dx・erfolg_piano)は触らない
 
-## いちばん新しい様子(2026-12-27 0:10 オトアワセくん3・社長の指示で一時停止)
+## いまの様子(枝は下から順に重なっている。強制 push しない)
 
-**下の「いまの様子」と「3 の残り」「4 の残り」より、ここが新しい。**
+| 枝 | 先端 | 様子 |
+| --- | --- | --- |
+| `claude/song-tempo-check-1226` | — | #11100。束96 で main に入った。済み |
+| `claude/departure-remake-1226` | 2e8401eaf | #11109。CI 全部緑・ミハリの OK 済み。マージ係が束97(#11116)に載せた。**先端は動かさない** |
+| `claude/tempo-batch1-1226` | このメモの枝 | 1回目の4曲。残りは譜面の控えと PR だけ |
+| `claude/tempo-batch2-1227` | e85873bbf | 2回目の4曲(HELL・SINGULARITY・お知らせ・セリフまで)。1回目の束を重ねてある |
+| `claude/tempo-batch3-1227` | 513ee9a21 | 3回目の4曲の下ごしらえ。2回目の束の上。譜面はまだ |
 
-1. **PR #11100**(速さの検査): CI 全部緑。マージ係が束95 に載せた(0:45ごろ main に入る見込み)
-2. **departure**(`claude/departure-remake-1226`・先端 2e8401eaf): まだ push も PR もしていない。検査の列に並んで待っている(`ci-turn push`)。
-   - 残り2本の赤(`xmas-notice-wrap` の tablet・yoko)は、今の main(00aa3c5e)でも同じ場所で赤と確かめた。窓口へ知らせ済み。この PR では直さない
-   - ミハリくん42: 中身は問題なし。正式な OK は PR の先端で控えの差を見てから。PR ができたら先端を直に知らせる
-3. **4曲の束**(`claude/tempo-batch1-1226`): 残りの3つは直した
-   - HELL の値: Stay With Me は variant 1・1.15、ワルキューレ short は variant 0・0.78 で、どちらも v4=49(合わせ先 50・49)。SINGULARITY も作り直した
-   - ワルキューレ short の MASTER: 弱い単発を3個抜いて Lv.48
-   - `rhythm-chart-rev26-check.js`: 許す幅はそのままで曲線の分を足した。ミハリに見てもらう
-   - **まだ**: 全部の検査(`run-checks.js --changed` は CPU の取り合いで計画の途中で時間切れ。合否は出ていない)・台帳131 の行が main に入ったあとの譜面の控え(4曲×6譜面)・お知らせの時刻の取り直し・PR
-4. **次の束**(`claude/tempo-batch2-1227`)
-   - Sparkling 13/15/22/30/38・きみ待ち 6/7/13/20/28 の地上5難易度はできた(ずれ 20→2ms・23→4ms・押せない所0・最初のノーツ2秒より後)。一覧の Lv. はまだ書いていない
-   - HELL はまだ。v4 の合わせ先は きみ待ち 39・Sparkling 51・Erfolg 58・もう一つ 43(±2)。`kit/hscan.sh` で比べる
-   - Erfolg のつまみの候補: `challengeFactor` 1.18・`chartIntensity` strong で 9/11/18/30/41(今は 9/10/19/34/40)。EXPERT だけ少し軽い。もう一つの世界へ は探している途中
-   - この枝には速さの検査(#11100)がまだ重なっていない。作り方の番号 53 の突き合わせ(曲線の無い曲が1音も変わらない事)もまだ
+役: 窓口 session_0113GBaCCe57vnmvsZ6f3TFr / マージ係 session_0113GBaEzqzjkcWnz7gTdYCx / 検査部 ミハリくん43 session_0113GBaDG4jFQwjipFgjXtEo(#11109 だけはミハリくん42 session_0113GBaDZSVXbe7dgSNfFyTi が見た)
 
-- 写しの作り方: 浅い取得なので `git clone --shared` は全部写してしまう(8GB)。`git init` → `objects/info/alternates` に元の `.git/objects` → `.git/shallow` を写す、が軽い
-- 自動修正が「押せない」を残して止まった曲は、`rhythm-chart-flow-fix.js --write` → 残りを `kit/nudge.js` で半レーンずつ
+## 次にする事(上から順に)
 
-## いまの様子(2026-12-27 0時ごろ オトアワセくん2 → 次の担当)
+1. **束97 が main に入るのを待つ**(#11116。3:50 の時点で未マージ・検査は unstable)。入る前に main を取り込むと、マージ係と同じぶつかりを二度解く事になる
+2. **1回目の束の PR**: main を取り込む → 譜面の控え2本(`rhythm-released-chart-lock-check.js`・`rhythm-released-play-notes-lock-check.js`)を
+   `--update --reason "… 台帳「<r1226-131 の行の一部>」"` で更新 → **変わるのは4曲×6譜面だけ**のはず。控えに無い譜面が足されたら、その分は戻す → お知らせの時刻を取り直す → ビルド → 検査 → `ci-turn push` で PR → ミハリくん43 → マージ係
+   - 全部の検査で出た赤は、控え2本のほかは全部直して、その検査を回し直して緑。**直した後に全部を通しで回し直してはいない**
+   - ミハリに見てもらう所: `rhythm-chart-rev26-check.js` の直し(許す幅はそのまま・曲線の分を足した・「16分の半分ずらすと乗らない」確かめを足した)
+3. **2回目の束の PR**: 1回目が main に入ってから同じ手順(台帳 r1226-149 の行が要る)。全部の検査を1回通し、出た赤は控え2本のほかは直した。直した後の通しはまだ
+4. **3回目の束**: 難しさの設定を入れて譜面 → HELL → SINGULARITY → 見本の動画 → 窓口。下の「3回目の束」
+5. ワルキューレ全編は外してある(162 BPM だが、4〜8分ごろの拍が弱く決めきれない)。その後は速さの検査の `--report` のひどい順(控えの残りは2回目の枝で26曲)
+- 「ココ☆ナツ」のお知らせの行頭の字(`xmas-notice-wrap` の tablet・yoko)は main でも赤。窓口へ直しを頼んだ。この仕事では直さない
 
-枝は4つ。下から順に重なっている。**どれも強制 push しない。PR の枝は `ctx.js ci-turn push`。**
+## 3回目の束(枝 `claude/tempo-batch3-1227`)
 
-| 順 | 枝 | 様子 | 次にする事 |
-| --- | --- | --- | --- |
-| 1 | `claude/song-tempo-check-1226` | PR #11100(検査だけ)。gate は「ミハリは要らない」 | CI が緑か見て、マージ係(session_0113GBaEzqzjkcWnz7gTdYCx)へ |
-| 2 | `claude/departure-remake-1226` | 控え・HELL の値・作り方の番号(52)まで済み。1 を重ねてある | `ci-turn push` で PR にする(PR の文はこのメモの下)。→ ミハリくん42(session_0113GBaDZSVXbe7dgSNfFyTi)→ マージ係 |
-| 3 | `claude/tempo-batch1-1226` | Stay With Me 全編・short、天翔る翼、ワルキューレ short。社長が見本を見て「4曲とも公開する」(r1226-131)。2 を重ねてある | 下の「3 の残り」 |
-| 4 | `claude/tempo-batch2-1227` | きみ待ち♡ループ・Sparkling Pink Overture・Erfolg・もう一つの世界へ の下ごしらえ。譜面はまだ無い | 下の「4 の残り」 |
+| 曲 | 音の速さ | 今の Lv.(E/N/H/X/M/HELL) | 登録した設定で出る Lv. | HELL の合わせ先(v4) |
+| --- | --- | --- | --- | --- |
+| だって、すきだもん…(datte_sukidamon) | 205→208 へ上がる・4拍子 | 8/9/16/25/32/46 | 8/10/16/25/32 | 42 |
+| 魔窟の旋律(makutsu_no_senritsu) | 144→148.5 へ上がる・4拍子 | 8/10/19/23/27/36 | **未定** | 38 |
+| Wrath of the Thorn King | 104→107.5 へ上がる・**3拍子** | 5/7/9/17/23/43 | 6/7/10/15/23 | 34 |
+| FREEDOM DiVE↓ | 222.22 のまま・拍の頭 117→188ms・118.75秒から -22ms | 16/24/27/36/39/74 | 16/23/24/34/38 | 71 |
 
-### 2 の PR で伝える事
+- 魔窟の旋律: 今の設定(`sustainScale` MASTER 0.2)だと、MASTER のタップが9割を超えて決まりに触れる。これを外して `challengeFactor` 1.26 前後から探す
+- FREEDOM DiVE↓: 速さの検査の「集まり」が 1.77 倍で線(1.8)に少し足りない。キックが打点の上で36〜54ms遅れて見えるため(低い音を除くと0〜9msに集まる)。
+  譜面を作ってからもう一度見て、それでも赤なら検査の側を直すか窓口へ相談。**控えに足して通さない**
+- 使った道具と探した結果は `docs/progress/beat/tempo-fix-batch3-2026-12-27/kit/`
 
-- 手元の `run-checks.js --changed` は 483本中480本合格。赤3本のうち `rhythm-slide-ease-check.js` は番号を 52 にして緑
-- 残り2本は `xmas-notice-wrap-browser-check.js`(tablet・yoko)。「ココ☆ナツ」のお知らせの行頭の字で、この枝では触っていない文。**古い main(55dff909)では tablet が緑だった。今の main(00aa3c5e)で赤になるかは確かめ終わっていない**。CI の「広い検査」で見る
-- 演奏ノーツ列の控えは14譜面だけ書いた。`--update` をそのまま打つと、控えに無い346譜面も足されるので、足された分は戻す(hell-level-v4-snapshot.json も同じ・8譜面)
+## この会話で分かった事
 
-### 3 の残り(上から順に)
-
-1. **HELL の値**(`rhythm-hell-level-check.js`): v4 が合わせ先の ±2 に入っていない。stay_with_me 47(合わせ先 50)・walkure_short 55(合わせ先 49)。表示の Lv. は変えない決め(窓口)なので、譜面のほうを直す。
-   `rhythm-hell-mix.js` の variant / hellDensity を変える(walkure_short は variant 3・0.8 で軽くなった。今は variant 2・0.85)。作り直したら `kit/hellmust.js`・`hellhand.js`(2回目の束の kit)で押しにくい所を直し、その曲の SINGULARITY を作り直す
-   - `rhythm-level-approved.json` の `before` は、この4曲では**外さない**。departure は外すのが正しかったが、この曲たちは表示の値と v4 が離れていて、外すと全部赤になる
-2. **ワルキューレ short の MASTER と HELL**(`rhythm-chart-level-check.js`): MASTER の Lv. が 49 になり、HELL の表示 49 と並んだ。「HELL は MASTER より上」に触れる。MASTER を 48 に下げる(音から外れた単発を山場で数個抜くのが素直)。直したらお知らせの数字も直す
-3. **stay_with_me_short の検査**(`rhythm-chart-rev26-check.js`・6件): つなぎ目と曲線の両方を持つ初めての曲で、検査が曲線の分を引いていない。譜面は合っている(曲線とつなぎ目を両方引くと、つなぎ目の後の打点が8分に乗る割合は 8%→44%)。
-   検査に曲線の分を足すか、つなぎ目を曲線の点([88999,0],[89000,335])で書くか。検査を直すなら、緩めていない事をミハリに見てもらう
-4. 台帳 r1226-131 の行が main に入ったら、譜面の控えを更新(変わるのは4曲×6譜面だけのはず)
-5. お知らせの時刻を直前に取り直す(文は departure と同じ書き方。窓口にまだ見せていない)→ 全部の検査 → SINGULARITY の検査 → PR → 42 → マージ係
-- 済み: HELL の手の決まり(全部緑)・速さの検査(4曲とも緑・控えから外した)・SINGULARITY・助手のセリフ(BPM とノーツ数)・見本の動画
-- ワルキューレ short の MASTER は、曲線で 13→12.1ms(線は13ms)。隣へ寄せられるノーツは1つしか無く、これ以上は音そのものが拍から散っている。42 に数字を伝える
-
-### 4 の残り
-
-- 速さ: きみ待ち 128.06(125→130 へ上がる)・Sparkling 219.00(213→222)・もう一つの世界へ 186.09(182→190)・Erfolg 160 で一定(117.5秒に -26ms の段・3拍子)。曲線と拍の表は書いてある。拍の頭は波形の立ち上がりと0〜3ms で合う
-- 作る道具を直した(Rev.53): 低い音の遅れを、曲線のある曲でも測る。Sparkling は直さないとキックが隣の16分へ移る。**検査と、曲線の無い曲の出力が1音も変わらない事の突き合わせはまだ**
-- 次: `kit/tune5.sh`(狙いの Lv. 入り)で難しさを合わせる → pipeline → HELL → 見本の動画 → 窓口。今の Lv. は きみ待ち 6/7/14/21/26/H41・Sparkling 13/16/24/30/39/H51・Erfolg 9/10/19/34/40/H63・もう一つ 8/10/14/21/26/H46
+- **写しの作り方**: 浅い取得なので `git clone --shared` は8GBを全部写す。`git init` → `.git/objects/info/alternates` に元の `.git/objects` → `.git/shallow` を写す → `update-ref` → `reset --hard` が軽い。`tools/node_modules` はリンク。
+  `docs/` は3.8GB あるので、譜面を作るだけなら sparse checkout で外す。`NODE_OPTIONS` の `--require` を写しの `tools/ci/no-production.js` に替える(二重に読むと落ちる)
+- **配信物は git に無い**。写しでは先に `node tools/build.js`。`run-checks.js` は計画を立てる所だけで2分以上かかるので、裏で本番の形で回す
+- `rhythm-mode.js` を手で直した後に SINGULARITY も変わるとビルドが断る。正本(`rhythm-charts/`・`common.txt`)へ戻してから `rhythm-mode.js` を消してビルドし、`kit/blk.js` で中身を突き合わせる
+- 自動修正が「押せない」を残して止まった曲は `rhythm-chart-flow-fix.js --write` → `kit/nudge.js`。HELL は `kit/hscan.sh`(値と候補)→ `hellmust.js` → `fixat.js`(1か所ずつ)
+- HELL で忘れやすい決まり: 最初のノーツは2秒より後(`early2.js`・`headcut.js`)・長押しとスライドの割合が EXPERT 以上(`band.js`・`addhold.js`)・スライドの始まりは0.5刻み・EXPERT の叩く回数は MASTER の1.03倍まで
+- `hscan.sh` を並べるときは、曲・variant・密度の組が同じだとフォルダがぶつかる。`xargs -L1` は行末の空白で次の行とつながる(見本が11本撮れていなかった)
+- 作り方の番号53(低い音の遅れを曲線のある曲でも測る)は、曲線の無い90曲×5難易度で1音も変わらない事を確かめた。HELL は突き合わせていない
+- 前のお知らせのノーツ数は今の譜面に合わせる(`song-numbers-check.js`)。直したら `changelog-id-stable-check.js --fix` で既読の印を引き継ぐ
 
 ### 踏んだ穴
 
@@ -74,23 +67,6 @@
 - 難しさの設定 `chartIntensity` は HELL にも効く。地上だけに効かせるなら `chartIntensityByDifficulty`
 - `xargs -L1` は行末の空白で次の行とつながる
 - 見本を撮る道具に `--ver "short ver."`・`--ver 原曲` を足した(題名に副題が付く曲・版のある曲)
-
-## 前の下調べ(1回目の束は済み)
-
-| 曲 | 今の登録 | 音の速さ | 分かった事 |
-| --- | --- | --- | --- |
-| stay_with_me(一覧の id は pandora_boss) | 169.99 | 128.0 で一定 | 拍の頭は `rhythm-audio-analyze-v3.js --bpm 128` で取る |
-| stay_with_me_short | 169.99・つなぎ目 89秒 | 128.0 で一定 | 全編との差は、86秒より前が 34ms 後ろ・92秒から先は全編の 82.131秒先。つなぎ目のずれは128 BPM の小節(1875ms)で計算し直す |
-| amakakeru_tsubasa | 207.76 | 178.0 で一定 | 素直に作り直せる |
-| walkure_short | 216.03 | 162.0 で一定 | 全編の頭からの切り出し(48ms 後ろ) |
-| kimimachi_loop | 166.65 | 125.2 → 130 へ少しずつ上がる | 曲線(`warpPoints`)が要る。スキルの「テンポが少しずつ変わる曲」 |
-| walkure(11分32秒) | 216.03 | 162.0。5分すぎ〜8分ごろは156前後に見えるが、拍が弱く確かでない | 先にその区間を確かめる。**次の束から外す(窓口の OK)** |
-
-- **1つ目の見本は stay_with_me・stay_with_me_short・amakakeru_tsubasa・walkure_short の4曲**(窓口の決め)。きみ待ち♡ループはその後でよい
-- 今の Lv.(ここに合わせる): kimimachi 6/7/14/21/26/H41・stay 6/7/12/19/21/H58・stay short 8/10/16/21/32/H55・天翔る翼 10/13/22/32/46/H63・ワルキューレ 11/14/25/34/48/H51・short 11/14/24/30/48/H49
-- 見本は1曲30秒ほど(拍がよく分かる所1か所+サビ)。departure と同じ「枠が光る側の拍」の形
-- 助手の聞きどころ(`listen-<曲>.txt`)に、間違った BPM が書いてあることがある。曲ごとに直す
-- 全曲の表: `docs/progress/beat/chart-timing-survey-2026-12-26/README.md`(2本目の PR に入っている) / 道具: `docs/progress/beat/departure-remake-2026-12-26/kit/README.md`
 
 ## 作り方の手順(1曲ぶん)
 
