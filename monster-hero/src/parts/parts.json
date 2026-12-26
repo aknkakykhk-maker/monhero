@@ -464,6 +464,14 @@
       "role": "ビートクエストのターン制の戦いの部品 BeatQuestBattle(クエストの画面 BeatQuestScreen の中で使う・敵・番の順・パーティ・技を選ぶ・敵の予告・結果・攻撃の動き)。戦いの状態は BEAT_QUEST_STORE.battle(保存しない)"
     },
     {
+      "file": "39-beat-quest-lab.jsx",
+      "role": "ビートクエストのイッサ博士の研究所(r1226-058・061): 「育てる」「作る」と装備の強化の画面の絵の欄に出す背景・博士・一言 BeatQuestLabCrew と、会う前と後の切り替え beatQuestLabMode。見た目だけ(材料・割合・数字・保存には触れない)"
+    },
+    {
+      "file": "39-beat-quest-grow-ui.jsx",
+      "role": "ビートクエストの「育てる」の、装備を選ぶ列 BeatQuestGrowPick と「強化」「重ねる」の札 BeatQuestGrowCard、絵の欄の下の「武器・防具・アクセ」BeatQuestGrowLeft。武器・防具・アクセの画面で同じ物を使う。見せ方だけ(数字・材料は使う画面が渡す)"
+    },
+    {
       "file": "39-beat-quest-gear-ui.jsx",
       "role": "ビートクエストの装備まわりの画面(r1211-038): 装備の絵 BeatQuestGearIcon(絵のファイルを持たず、形×素材の色を組み合わせて SVG で描く・土台の見た目の表 BEAT_QUEST_GEAR_LOOKS)・付け替えと持ち物と詳細の画面 BeatQuestGearScreen。計算は 39-beat-quest-turn.jsx・保存は 80-screen-rhythm-quest.jsx の BEAT_QUEST_STORE"
     },
@@ -937,6 +945,10 @@
       "role": "遠征の画面(力だめしの案内・出発・受け取り・絆を分ける・演出・旅の記録・力だめしの帯)。印 EXPEDITION_RELEASE が切の間は開かない"
     },
     {
+      "file": "45-expedition-team.jsx",
+      "role": "遠征だけの編成(勇者モン・距離・難易度・供モン)の計算と、組み直す画面。保存 mh_expedition_team_v1。まだ変えていない間は AUTO設定の編成で動く"
+    },
+    {
       "file": "50-error-boundary.jsx",
       "role": "画面のエラー境界 MhErrorBoundary と、デバッグ用にわざと例外を投げる部品"
     },
@@ -959,6 +971,10 @@
     {
       "file": "52-mission-daily-line.jsx",
       "role": "ミッション: 助手の1日1行の案内(中継役 mission-daily-line・決まった台詞・mh_mission_daily_line_v1)"
+    },
+    {
+      "file": "52-mission-go.jsx",
+      "role": "ミッション: その遊びの画面へ飛ぶ行き先の表(MISSION_GO_WAYS)と「行く ▶」のボタン。開き方は 60-app.jsx の goFromMission"
     },
     {
       "file": "52-screen-missions.jsx",

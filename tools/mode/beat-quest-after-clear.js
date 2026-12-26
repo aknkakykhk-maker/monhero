@@ -104,7 +104,7 @@ const SCENES = {
     if (h.must(await h.click('[data-beat-quest-farm-open]'), '武器を育てる画面を開ける')) {
       await h.wait(900); await h.shot('grow'); const s0 = (await get(h, 'mh_beat_quest_farm_v1') || {}).shard;
       if (await h.click('[data-beat-quest-farm-plus]')) { await h.wait(1500); await h.shot('grow-plus'); h.say(`強化: かけら ${s0} → ${(await get(h, 'mh_beat_quest_farm_v1')).shard}・${(await h.text('[data-beat-quest-farm-result]')).slice(0, 80)}`); } else h.say(`強化は押せない: ${(await h.text('[data-beat-quest-farm-stage]')).slice(0, 160)}`);
-      if (await h.click('[data-beat-quest-farm-dup]')) { await h.wait(500); await h.shot('grow-dup'); }
+      await h.click('[data-beat-quest-grow-tab=dup]'); await h.wait(200); if (await h.click('[data-beat-quest-farm-dup]')) { await h.wait(500); await h.shot('grow-dup'); }
     }
   },
   armor: async (h) => {

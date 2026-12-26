@@ -1,6 +1,6 @@
 {
  "note": "元から有る古い作りの窓・並びのずれる段(ファイル・部品・種類・理由・字の頭 → 数)。直したら node tools/ui/old-window-check.js --write。手で足さない",
- "total": 212,
+ "total": 211,
  "windows": {
   "15-dye-and-art.jsx\tDyeTabbedSheet\thand\tbtn\t染める姿 / 染める部位 /": 1,
   "21-assistant.jsx\tAssistantBubble\thand\tbox・btn\tの説明 / 知りたい項目を押": 1,
@@ -28,7 +28,6 @@
   "43-player-rank-ui.jsx\tPlayerRankDetail\thand\tbox\tランクごとのごほうび / ラ": 1,
   "44-time-of-day.jsx\tTimeOfDayClock\thand\tbtn\t時刻表示 / 🕐 時刻表示": 1,
   "45-expedition-ui.jsx\tExpeditionScreen\tModalSheet\tbtn\t難易度 / 1周 / ・ /": 1,
-  "45-expedition-ui.jsx\tExpeditionScreen\t段\trow\t全部受け取る / 力だめし ": 1,
   "51-home-install-guide.jsx\tHomeScreenGuideSheet\thand\tbox・btn\tホーム画面に追加 / 📲 ": 1,
   "51-screen-settings.jsx\tArtPickerModal\tModalSheet\tbtn\tおまかせ(季節に合わせて切り": 1,
   "51-screen-settings.jsx\tAssetDownloadPage\tnative\tnative\tをこの端末から消しますか？(": 1,

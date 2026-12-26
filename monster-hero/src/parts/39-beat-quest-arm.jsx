@@ -82,6 +82,11 @@ const beatQuestArmFx = (t, id, rate) => {
   const R = beatQuestArmRoleOf(t && t.form), v = R && R[id]; if (!(v > 0)) return 0;
   return Math.min(BEAT_QUEST_ARM_CAPS[id] ?? Infinity, v * beatQuestArmGrade(rate) * (Number(t.fxUp) || 1));
 };
+// その成績での、効果1つの大きさ。戦いの計算(beatQuestArmApply)と、画面の説明(beatQuestArmRows)が、同じここを読む
+const beatQuestArmFxNow = (st, m, t, id, p) => {
+  const v = beatQuestArmFx(t, id, st.tl ? beatQuestTalentRate(m, beatQuestArmRate(p)) : beatQuestArmRate(p)), up = st.tl ? beatQuestTalentHealUp(m) : 1;
+  return up > 1 && ['heal', 'regen', 'revive'].includes(id) ? Math.min(BEAT_QUEST_ARM_CAPS[id], v * up) : v;
+};
 const beatQuestArmOn = (box, id) => (box && box[id] && box[id].t > 0 ? box[id].v : 0);
 const beatQuestArmCount = (box, ids) => ids.filter((id) => beatQuestArmOn(box, id) > 0).length;
 // この技の倍率(状態は変えない)。good … 有利な属性の攻撃か。返す n は札に出す「今の数」
@@ -100,7 +105,7 @@ const beatQuestArmPut = (box, id, v, t) => { const x = box[id]; if (v > 0 && t >
 const beatQuestArmApply = (st, i, t, p, dmg = 0) => {
   const R = beatQuestArmRoleOf(t && t.form), out = []; st.armActed = true; if (!R) return out;
   const m = st.members[i], foe = st.foe, rate = st.tl ? beatQuestTalentRate(m, beatQuestArmRate(p)) : beatQuestArmRate(p), healUp = st.tl ? beatQuestTalentHealUp(m) : 1;
-  const fx = (id) => { const v = beatQuestArmFx(t, id, rate); return healUp > 1 && ['heal', 'regen', 'revive'].includes(id) ? Math.min(BEAT_QUEST_ARM_CAPS[id], v * healUp) : v; };
+  const fx = (id) => beatQuestArmFxNow(st, m, t, id, p);
   const turns = (R.turns || 0) + (rate + 1e-9 >= BEAT_QUEST_ARM_RULE.long ? 1 : 0), up = st.members.filter((x) => x.hp > 0);
   if (R.spendBuff && beatQuestArmCount(m.ab, BEAT_QUEST_ARM_BUFFS)) { m.ab = {}; out.push('spendBuff'); }
   if (R.spendWeak && beatQuestArmCount(foe.ad, BEAT_QUEST_ARM_WEAKS)) { foe.ad = {}; out.push('spendWeak'); }
@@ -133,17 +138,45 @@ const beatQuestArmCover = (st, j, e) => {
   let to = -1, v = 0; st.members.forEach((x, k) => { if (k !== j && x.hp > 0 && x.ac && x.ac.t > 0 && x.ac.v > v) { v = x.ac.v; to = k; } });
   const moved = to < 0 ? 0 : Math.round(Math.max(0, e) * v); return { to, moved, back: Math.round(moved * BEAT_QUEST_ARM_RULE.coverBack) };
 };
-// 1回分のダメージを、かばいこみで当てる(返すのは、かばった分)
-const beatQuestArmHurt = (st, j, e, floor = 0) => {
+// 1回分のダメージを、かばいこみで当てる(返すのは、かばった分)。vs … 1体ごとの受けたダメージの並び(ここへ足す)
+const beatQuestArmHurt = (st, j, e, floor = 0, vs = []) => {
   if (beatQuestExDodge(st, j, e)) return 0;
-  const c = beatQuestArmCover(st, j, e), f = st.foe; beatQuestExSuffer(st, j, e - c.moved, floor);
+  const c = beatQuestArmCover(st, j, e), f = st.foe, took = (k, v) => { vs[k] = (vs[k] || 0) + beatQuestExSuffer(st, k, v, floor); }; took(j, e - c.moved);
   if (c.to >= 0) {
     if (st.tl && c.moved > 0) st.members[c.to].tl.cov = 1;
-    beatQuestExSuffer(st, c.to, c.moved, floor);
+    took(c.to, c.moved);
     // 返した分で敵は倒れない(1は残す)。数えるのは本当に減った分だけ・もう倒れている敵には返さない
     if (f.hp > 0) { const was = f.hp; f.hp = Math.max(1, was - c.back); st.dealt += was - f.hp; }
   }
   return c.moved;
+};
+// 使った時に戻ったライフと、復活した味方も数える(記録に出す)。heal … 戻ったライフの合計(復活した味方の分は入れない)/ rise … 復活した味方の番号(いなければ -1)
+const beatQuestArmApplyLog = (st, i, t, p, dmg = 0) => {
+  const h0 = st.members.map((m) => m.hp), fx = beatQuestArmApply(st, i, t, p, dmg), up = st.members.map((m, k) => (h0[k] > 0 ? Math.max(0, m.hp - h0[k]) : 0));
+  return { fx, heal: up.reduce((n, v) => n + v, 0), rise: st.members.findIndex((m, k) => !(h0[k] > 0) && m.hp > 0) };
+};
+// ── 画面の説明 ── 名前は1か所(記録・効果の窓が読む)。数字は下の beatQuestArmRows が、戦いと同じ計算から出す
+const BEAT_QUEST_ARM_FX_NAMES = Object.freeze({ teamGuts: 'ガッツ回復', heal: 'ライフ回復', regen: '毎ラウンド回復', revive: '復活', atkUp: '与えるダメージ増加', defUp: '受けるダメージ減少', defDown: '防御ダウン', atkDown: '攻撃ダウン', elWeak: '属性の弱み', stagger: 'ひるみ', wall: '守り', cover: 'かばう', longBuff: '強化を延長', longWeak: '弱体を延長', spendBuff: '強化を消費', spendWeak: '弱体を消費', drain: '吸収' });
+const BEAT_QUEST_ARM_FX_SAY = Object.freeze({ // [何が, だれに(空なら書かない), 数の前の印, 点で書くか]
+  teamGuts: ['ガッツ', '味方全員', '+', true], heal: ['ライフ回復', '味方全員', ''], regen: ['毎ラウンドのライフ回復', '味方全員', ''], revive: ['復活（復活時のライフ）', '戦闘不能の味方1体', ''],
+  atkUp: ['与えるダメージ', '味方全員', '+'], defUp: ['受けるダメージ', '味方全員', '−'], defDown: ['敵の受けるダメージ', '', '+'], atkDown: ['敵の攻撃', '', '−'], elWeak: ['有利な属性のダメージ', '味方全員', '+'],
+  stagger: ['敵の次の攻撃', '', '−'], wall: ['次に受ける攻撃', '味方全員', '−'], cover: ['かばう（ほかの味方のダメージを代わりに受ける）', '', ''],
+});
+// 技の効果の説明の並び。graded … 成績で変わる物 { id, name, who, at: [{ rate, s 数, turns }] }(at は成績の高い順)/ それ以外は { id, text }
+const beatQuestArmRows = (st, m, t) => {
+  const R = beatQuestArmRoleOf(t && t.form), out = []; if (!R) return out; const pc = (v) => `${Math.round(v * 100)}%`, healUp = st.tl ? beatQuestTalentHealUp(m) : 1, long = st.tl ? beatQuestTalentLong(m) : 0, linger = st.tl && m.tl.linger > 0 ? 1 : 0;
+  for (const [id, [name, who, sign, point]] of Object.entries(BEAT_QUEST_ARM_FX_SAY)) if (R[id]) {
+    const more = BEAT_QUEST_ARM_BUFFS.includes(id) ? long : BEAT_QUEST_ARM_WEAKS.includes(id) ? linger : 0;
+    out.push({ id, name, who, at: BEAT_QUEST_ARM_RULE.grades.map(([rate]) => { const v = beatQuestArmFxNow(st, m, t, id, rate); return { rate, s: `${sign}${point ? Math.round(v) : pc(v)}`, turns: R.turns ? R.turns + (rate >= BEAT_QUEST_ARM_RULE.long ? 1 : 0) + more : 0 }; }) });
+  }
+  const add = (id, text) => { if (R[id]) out.push({ id, text }); };
+  add('longBuff', `味方全員の強化を${R.longBuff}ラウンド延長`); add('longWeak', `敵の弱体を${R.longWeak}ラウンド延長`);
+  add('perWeak', `この技のダメージ：敵の弱体1つごとに +${pc(R.perWeak)}`); add('spendBuff', `この技のダメージ：自分の強化1つごとに +${pc(R.spendBuff)}（強化は消費）`); add('spendWeak', `この技のダメージ：敵の弱体1つごとに +${pc(R.spendWeak)}（弱体は消費）`);
+  add('first', `この技のダメージ：ラウンドの1手目は +${pc(R.first)}`); add('vsDefDown', `この技のダメージ：敵が防御ダウン中は +${pc(R.vsDefDown)}`);
+  add('crit', `クリティカル率：+${R.crit}`); add('pierce', `敵の防御を無視：${pc(R.pierce)}`); add('drain', `ライフ吸収：与えたダメージの${pc(R.drain * healUp)}（最大ライフの${pc(BEAT_QUEST_ARM_RULE.drainMax)}まで）`);
+  if (R.cover) out.push({ id: 'coverBack', text: `かばったダメージの${pc(BEAT_QUEST_ARM_RULE.coverBack)}を敵へ返す` });
+  add('taunt', `ヘイト：+${R.taunt}`); add('calm', `ヘイト：−${R.calm}`);
+  return out;
 };
 const beatQuestArmGuardTech = (t) => !!t && t.from === 'arm' && BEAT_QUEST_ARM_GUARDS.includes(t.form);
 // 敵の番が終わったら、次の1回だけの物(ひるみ・守り)を使い切る
@@ -205,14 +238,14 @@ const beatQuestQuirkHit = (st, i, dmg, done) => {
   if (beatQuestQuirkHas(st, 'echo') && dmg > 0 && (!st.foe.top || st.foe.top.d < dmg)) st.foe.top = { i, d: dmg };
   if (beatQuestQuirkHas(st, 'cheer') && done.some((x) => BEAT_QUEST_ARM_WEAKS.includes(x))) st.foe.cheer = -1;
 };
-// 敵の番の後: 盗む・こだま。返すのは起きた事
-const beatQuestQuirkAfter = (st, floor = 0) => {
+// 敵の番の後: 盗む・こだま。返すのは起きた事。こだまのダメージも vs(1体ごとの並び)へ足す
+const beatQuestQuirkAfter = (st, floor = 0, vs = []) => {
   const Q = BEAT_QUEST_QUIRKS, out = [], f = st.foe;
   if (beatQuestQuirkEvery(st, 'steal')) {
     const id = BEAT_QUEST_ARM_BUFFS.find((x) => st.members.some((m) => beatQuestArmOn(m.ab, x) > 0));
     if (id) { st.members.forEach((m) => { if (m.ab) delete m.ab[id]; }); f.hp = Math.min(f.hpMax, f.hp + Math.round(f.hpMax * Q.steal.heal)); out.push('steal'); }
   }
-  if (beatQuestQuirkHas(st, 'echo') && f.top) { const m = st.members[f.top.i]; if (m && m.hp > 0) { m.hp = Math.max(floor, m.hp - Math.round(m.hpMax * Math.min(Q.echo.max, Q.echo.back * f.top.d / f.hpMax))); out.push('echo'); } f.top = null; }
+  if (beatQuestQuirkHas(st, 'echo') && f.top) { const m = st.members[f.top.i]; if (m && m.hp > 0) { const v = Math.round(m.hpMax * Math.min(Q.echo.max, Q.echo.back * f.top.d / f.hpMax)); m.hp = Math.max(floor, m.hp - v); vs[f.top.i] = (vs[f.top.i] || 0) + v; out.push('echo'); } f.top = null; }
   f.acts = (Number(f.acts) || 0) + 1;
   return out;
 };

@@ -117,6 +117,7 @@ const msxOmaRunAll = async (SUC, s0, oma, nick) => {
     cupName: (b) => (typeof msxR3BattleName === 'function' ? msxR3BattleName(SUC, b) : '大会'),
     techName: (id) => { const t = own.find((x) => x && x.id === id); return t && t.name ? t.name : String(id); },
   });
+  if (r.err) return { err: r.err };
   return { s: r.s, scenes: msxOmaDigest(r.scenes) };
 };
 
@@ -205,7 +206,7 @@ function MsxOmaStartBtn({ onGo, species, SUC }) {
         </div>
         <div className="oma-sec">② 出る大会<small>期末の大会とヒーローズファイナルには、いつも出ます</small></div>
         <div className="oma-chips">{MSX_OMA_CUP_KINDS.map((c) => <button key={c.id} type="button" aria-pressed={plan.cups[c.id]} className={plan.cups[c.id] ? 'sel' : ''} onClick={() => edit((q) => { q.cups[c.id] = !q.cups[c.id]; return q; })} data-msx-oma-cup={c.id}>{`${plan.cups[c.id] ? '出る' : '出ない'}・${c.name}`}<small>{c.desc}</small></button>)}</div>
-        <div className="oma-sec">③ 休む目安<small>体力がこれより減ったら休みます</small></div>
+        <div className="oma-sec">③ 休む目安<small>体力がこれより減ると、休みを優先します</small></div>
         <div className="oma-chips" role="radiogroup">{MSX_OMA_RESTS.map((r) => <button key={r} type="button" role="radio" aria-checked={plan.rest === r} className={plan.rest === r ? 'sel' : ''} onClick={() => edit((q) => { q.rest = r; return q; })} data-msx-oma-rest={r}>{`体力 ${r / 10}割`}</button>)}</div>
         <div className="oma-sec">④ 覚えたい技<small>{`${MSX_OMA_TECH_MAX}つまで。修行で優先して覚えさせます(覚えられないこともあります)`}</small></div>
         <div className="oma-chips">{techs.length ? techs.map((x) => { const on = planTechs.includes(x.id); return <button key={x.id} type="button" aria-pressed={on} className={on ? 'sel' : ''} disabled={!on && planTechs.length >= MSX_OMA_TECH_MAX} onClick={() => edit((q) => { q.techs = on ? planTechs.filter((y) => y !== x.id) : [...planTechs, x.id]; return q; })} data-msx-oma-tech={x.id}>{on ? `${planTechs.indexOf(x.id) + 1}. ${x.name}` : x.name}</button>; }) : <span className="oma-desc">選べる技はありません</span>}</div>

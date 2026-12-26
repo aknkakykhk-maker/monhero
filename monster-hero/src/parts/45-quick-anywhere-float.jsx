@@ -51,13 +51,6 @@ const quickAnywhereFloatHits = (el, spot, known = null) => {
   if (typeof document === 'undefined' || !el) return 0;
   const R = quickAnywhereFloatRect(el, spot);
   let hits = 0;
-  // 窓(aria-modal)がかぶっている間は、ボタンに重ならなくても隠す。画面の箱の中に描いた窓は、重なり順の数字が大きくても帯の下になり、
-  //   窓の中の字に帯が乗る(2026-12-26 ログインボーナスの「ダイヤ ×3,000」に遠征の札。社長 r1226-070)
-  for (const o of document.querySelectorAll('[role="dialog"][aria-modal="true"]')) {
-    if (o.contains(el) || o.closest('[data-quick-anywhere-detail]') || getComputedStyle(o).visibility === 'hidden') continue;
-    const r = o.getBoundingClientRect();
-    if (Math.min(R.right, r.right) - Math.max(R.left, r.left) > 1 && Math.min(R.bottom, r.bottom) - Math.max(R.top, r.top) > 1) hits++;
-  }
   for (const o of document.querySelectorAll('button,a,[role=button],[data-quick-avoid]')) {
     if (o === el || el.contains(o) || o.contains(el) || o.closest('[data-quick-anywhere-detail]') || !o.getClientRects().length) continue;
     // 見えないことにしてある物(HOME の送る札の、外へ送ってある札など。aria-hidden)は数えない(2026-11-28 r1126-088 追記3)
@@ -76,6 +69,17 @@ const quickAnywhereFloatPick = (el, screen) => {
   const sides = first === 'left' ? ['left', 'right'] : ['right', 'left'];
   const slot = quickAnywhereFloatSlot(el);
   if (slot && quickAnywhereFloatHits(el, slot) === 0) return slot;
+  // 横のホーム。時計の下までレイドが来たら、遠征だけイベントの帯とレイドの間を試す。
+  if (slot && el.hasAttribute('data-expedition-chip') && window.innerWidth > window.innerHeight) {
+    const raid = document.querySelector('[data-home-raid-jack]')?.getBoundingClientRect();
+    const band = document.querySelector('.mh-hr-news .mh-home-band')?.getBoundingClientRect();
+    if (raid?.width && band?.height) {
+      const left = Math.floor(raid.left - el.offsetWidth - 8);
+      const top = Math.round(band.top + (band.height - el.offsetHeight) / 2);
+      const beside = { ...slot, left, top };
+      if (left >= band.right + 8 && quickAnywhereFloatHits(el, beside) === 0) return beside;
+    }
+  }
   // まず隅そのもの(持ち上げない)を、最初の候補→反対の順に見る
   for (const side of sides) { const spot = { side, lift: 0 }; if (quickAnywhereFloatHits(el, spot) === 0) return spot; }
   const maxLift = Math.max(0, Math.floor(((typeof window !== 'undefined' ? window.innerHeight : 0) * QUICK_ANYWHERE_FLOAT_MAX_LIFT) / QUICK_ANYWHERE_FLOAT_STEP)) * QUICK_ANYWHERE_FLOAT_STEP;
@@ -112,8 +116,10 @@ const QuickAnywhereFloat = ({ screen, children, style, ...rest }) => {
     if (typeof window !== 'undefined') window.addEventListener('scroll', onScroll, { capture: true, passive: true });
     const t1 = setTimeout(redecide, 300), t2 = setTimeout(redecide, 1200), iv = setInterval(watch, 800);
     let rt = null; const onResize = () => { clearTimeout(rt); rt = setTimeout(decide, 250); };
+    // 助手の台詞を出し入れするとレイドの位置も変わる。配置が決まってから遠征を置き直す。
+    const offComment = ref.current?.hasAttribute('data-expedition-chip') ? HOME_ASSISTANT_COMMENT_STORE.subscribe(onResize) : null;
     if (typeof window !== 'undefined') window.addEventListener('resize', onResize);
-    return () => { clearTimeout(t1); clearTimeout(t2); clearTimeout(rt); clearInterval(iv); if (typeof window !== 'undefined') { window.removeEventListener('resize', onResize); window.removeEventListener('scroll', onScroll, { capture: true }); } };
+    return () => { offComment?.(); clearTimeout(t1); clearTimeout(t2); clearTimeout(rt); clearInterval(iv); if (typeof window !== 'undefined') { window.removeEventListener('resize', onResize); window.removeEventListener('scroll', onScroll, { capture: true }); } };
   }, [screen]);
   return <button ref={ref} type="button" data-quick-anywhere-spot={spot.hidden ? 'hidden' : spot.slot ? 'slot' : `${spot.side}-${spot.lift}`} {...rest} style={{ ...(style || {}), ...quickAnywhereFloatStyle(spot) }}>{children}</button>;
 };
