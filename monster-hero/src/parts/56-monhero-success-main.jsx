@@ -5,10 +5,10 @@
 const MSX_POL_SEEN = {}; // 育成の id → 最後に見た育成方針と、変わったときの知らせ(画面の中だけ・保存しない)
 const MSX_POLICY_SCALE = Object.freeze(['超溺愛', '溺愛', '甘い', '普通', '厳しい', 'スパルタ', '超スパルタ']);
 const MSX_RES = Object.freeze({
-  great: { word: '大成功', cls: '', bg: 'forest_morning', icon: '🌟' },
-  ok: { word: '成功', cls: 'ok', bg: 'forest_morning', icon: '⭕' },
-  fail: { word: '失敗…', cls: 'ng', bg: 'forest_evening', icon: '❌' },
-  sab: { word: 'サボった', cls: 'zz', bg: 'monhero_plaza', icon: '💤' },
+  great: { word: '大成功', cls: '', icon: '🌟' },
+  ok: { word: '成功', cls: 'ok', icon: '⭕' },
+  fail: { word: '失敗…', cls: 'ng', icon: '❌' },
+  sab: { word: 'サボった', cls: 'zz', icon: '💤' },
 });
 // 叱る・褒めるの場面ごとの選択肢(2026-11-14 社長)。how は芯の数字の向き(praise=甘え寄り・scold=恐れ寄り)。order は札の並び
 const MSX_REACT = Object.freeze({
@@ -1084,7 +1084,7 @@ function MsxPlay({ run, setRun, onPause, onFarm = null, onQuit, callNameOf, bond
     body = (<>
       {bandS ? <MsxBand s={bandS} v={SUC.peek(bandS)} ev={SUC.evaluate(bandS)} {...(isTrain ? {} : { hpFrom: o.hpFrom, stFrom: o.stFrom, gainTag: typeof MsxGaugeFx !== 'function' })}/> : <MsxBand s={s} v={v} ev={ev} {...(isTrain ? {} : { hpFrom: o.hpFrom, stFrom: o.stFrom, gainTag: typeof MsxGaugeFx !== 'function' })}/>}
       <div className={`v-scene${isTrain && !acting ? ' msx-trres' : ''}`} style={{ flex: '1 1 0' }}>
-        <img className="bg" src={`images/story-bg/${isTrain ? R.bg : 'monhero_plaza'}.jpg`} alt=""/><div className="sh"/>
+        <img className="bg" src={isTrain ? msxResBg(o.result, s.turn) : msxHomeBg('day', s.turn)} alt=""/><div className="sh"/>
         {axCutOn ? <MsxAxCutin key={`ax-${s.turn}`} run={run} o={o} ctx={ctx} onDone={() => { setAxCut(null); if (actAt !== s.turn) setActFrom(null); }}/> : null}
         {a2CutOn ? <MsxA2Cutin key={`a2-${s.turn}`} s={s} o={o} ctx={ctx} onDone={() => { setAxCut(null); if (actAt !== s.turn) setActFrom(null); }}/> : null}
         {!acting && isTrain && typeof MsxA2ResTag === 'function' ? <MsxA2ResTag s={s} o={o}/> : null}
@@ -1177,7 +1177,7 @@ function MsxPlay({ run, setRun, onPause, onFarm = null, onQuit, callNameOf, bond
     body = (<>
       <MsxBand s={s} v={v} ev={ev}/>
       <div className="v-scene dk" style={{ flex: '1 1 0' }}>
-        <img className="bg" src={`images/story-bg/${sc === 'shugyo' ? 'forest_evening' : (MSX_RES[sc] || MSX_RES.ok).bg}.jpg`} alt=""/><div className="sh"/>
+        <img className="bg" src={sc === 'shugyo' ? msxHomeBg('evening', s.turn) : msxResBg(sc, s.turn)} alt=""/><div className="sh"/>
         <div className="v-strip"/><img className={`v-body2${done ? (done.how === 'praise' ? ' rx-hop' : ' rx-sag') : ''}`} src={msxBody(s.aid, done ? (done.how === 'praise' ? 'happy' : 'normal') : sc === 'great' || sc === 'shugyo' ? 'happy' : 'troubled')} alt=""/>{done && MSX_REACT_BUB[done.how] ? <div className="rx-bub" data-msx-react-bub>{MSX_REACT_BUB[done.how][s.turn % 3]}</div> : null}
         <div className="v-chips"><span className="v-chip ylw" data-ki={msxKiOf(resIcon)}>{msxKiOf(resIcon) ? null : `${resIcon} `}{resWord}のあと</span></div>
         <div className="v-q" data-msx-react={sc || 'none'}>
