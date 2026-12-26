@@ -115,11 +115,11 @@ const cut = (page, sel) => page.evaluate((s) => {
     const d0 = await disk(), s0 = await state(page);
     await page.evaluate(() => { for (let n = 1 << 22; n >= 1; n >>= 1) { try { for (;;) localStorage.setItem('zz_fill', (localStorage.getItem('zz_fill') || '') + 'x'.repeat(n)); } catch (_) {} } });
     await twice(page, go);
-    await page.getByText('保存できませんでした。おやつバスケットは減っていません').first().waitFor({ timeout: 8000 }).catch(() => {});
-    const text = await page.locator(album).innerText().catch(() => '');
+    await page.locator('[data-storage-trouble]').waitFor({ timeout: 8000 }).catch(() => {});
+    const text = await page.locator('[data-storage-trouble]').innerText().catch(() => '');
     check('⑨ 保存できない時は「保存できませんでした」が出る', /保存できませんでした。おやつバスケットは減っていません/.test(text), text.replace(/\s+/g, ' ').slice(-90));
     check('⑨ 演出も2人のひとことも出ない', !await page.locator('[data-growth-fx-sheet], [data-assistant-peer-talk]').count());
-    check('⑨ 知らせの字が切れない・はみ出さない(縦320)', !(await cut(page, album)).length, (await cut(page, album)).join(' / '));
+    check('⑨ 知らせの字が切れない・はみ出さない(縦320)。下の窓に同じ文を二重に出さない', !(await cut(page, '[data-storage-trouble]')).length && !await page.locator('[data-assistant-peer-use-msg]').count(), (await cut(page, '[data-storage-trouble]')).join(' / '));
     await shot(page, '縦320-保存できない');
     const s1 = await state(page);
     check('⑨ 端末の保存も画面の数も前のまま', await disk() === d0 && JSON.stringify([s1.peer, s1.bond, s1.left, s1.itemUse]) === JSON.stringify([s0.peer, s0.bond, s0.left, s0.itemUse]), JSON.stringify({ s0, s1 }).slice(0, 200));

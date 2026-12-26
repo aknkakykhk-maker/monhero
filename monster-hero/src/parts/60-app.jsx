@@ -5824,6 +5824,7 @@ function MonsterHeroGame() {
     const timer = setInterval(() => { if (checkStorageTroubleRef.current) checkStorageTroubleRef.current(); }, 30000);
     // 書けなかった(書けた)画面からの合図(モンサクの育成)。見回りを待たずに知らせ、もう全部書けていれば知らせを消す
     const asked = (e) => {
+      if (e && e.detail && e.detail.ng === true && e.detail.text) { setStorageTrouble({ text: String(e.detail.text), detail: '', at: Date.now() }); return; }
       if (!checkStorageTroubleRef.current || checkStorageTroubleRef.current()) return;
       setStorageTrouble(e && e.detail && e.detail.ng === true ? { text: storageTroubleTextFor(getStorageHealth()), detail: '', at: Date.now() } : null);
     };

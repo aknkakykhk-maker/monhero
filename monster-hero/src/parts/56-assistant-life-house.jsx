@@ -1566,14 +1566,14 @@ function AssistantLifeHouse({ metIds, onReplay, peerItems = null, onUseItem = nu
   };
   const openBuy = (kind, solo) => { const g = buyTarget(solo); if (!g) return; if (solo) openGiveSolo(g[0], g, kind); else openGive(g, kind); };
   const doGive = async (opts = null) => {
-    const keptText = opts && opts.bought ? `。買った${opts.bought.name}は持ち物に残っています` : '';
+    const bought = !!(opts && opts.bought);
     if (give && give.solo && soloOn) {
       const who = give.solo, kind = give.kind;
       const before = assistantLifeSceneSnap([who]);
       const talk = await onGiveSolo(who, kind);
       const info = assistantLifeItemInfo(kind);
       setGive(null);
-      if (!talk) { setNote(`${assistantGiftFailText(info ? info.name : '道具', `${info ? info.name : '道具'}は、いまは贈れません(1人には1日3回・同じ道具は1日1回・持っている数を見てください)`)}${keptText}`); return; }
+      if (!talk) { setNote(assistantGiftFailText(info ? info.name : '道具', `${info ? info.name : '道具'}は、いまは贈れません(1人には1日3回・同じ道具は1日1回・持っている数を見てください)`, bought)); return; }
       rfLifeSeGift([talk.like]);
       const w = assistantLifeWhereOf(life, who);
       const likeText = talk.like === 'like' ? ' ・ 💗 好きなもの！' : talk.like === 'bad' ? ' ・ 💧 ちょっと苦手…' : '';
@@ -1586,7 +1586,7 @@ function AssistantLifeHouse({ metIds, onReplay, peerItems = null, onUseItem = nu
     const before = assistantLifeSceneSnap(give.pair);
     const talk = await onUseItem(give.kind, give.pair);
     const info = assistantLifeItemInfo(give.kind);
-    if (!talk) { setNote(`${assistantGiftFailText(info.name, `${info.name}は、いまは贈れません(同じ道具は1日1回・合わせて1日3回・持っている数を見てください)`)}${keptText}`); setGive(null); return; }
+    if (!talk) { setNote(assistantGiftFailText(info.name, `${info.name}は、いまは贈れません(同じ道具は1日1回・合わせて1日3回・持っている数を見てください)`, bought)); setGive(null); return; }
     rfLifeSeGift(give.pair.map(id => assistantLifeGiftLike(id, give.kind)));
     const g = (life.groups || []).find(x => give.pair.every(id => x.ids.includes(id)));
     setGive(null);

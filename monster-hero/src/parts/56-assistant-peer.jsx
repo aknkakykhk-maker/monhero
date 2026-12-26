@@ -374,17 +374,19 @@ const assistantPlayerBondEntry = (id, action, amount = null) => (assistantPeerPl
 //   ・持ち物は並びの最後に置く(増える物を先に、減る物を後に)
 //   ・同じ端末の別の画面が先に進んでいたら、古い中身で上書きしないように何も書かない
 let assistantGiftSaveNg = false; // 直前の贈り物が、保存できずに止まった
-const assistantGiftSaveTogether = async (entries, paid = null) => {
+const assistantGiftSaveTogether = async (entries, paid = null, name = '品物') => {
   assistantGiftSaveNg = true;
   checkOtherTab();
   if (isOtherTabAhead()) return false;
   const ok = probeStorageWritable() && await saveStoredValuesOrRollback([...entries, paid && paid.entry].filter(Boolean), storeGet, msxSetOrThrow);
   assistantGiftSaveNg = !ok;
-  if (!ok) { if (paid) paid.cancel(); msxStorageAsk(true); } // 「古い記録を整理して空きを作る」の知らせをすぐ出してもらう
+  if (!ok) { if (paid) paid.cancel(); msxStorageAsk(true, assistantGiftNgText(name)); } // 画面の上の赤い知らせ(「古い記録を整理して空きを作る」のボタンつき)に、この文を1行目として出す
   return ok;
 };
-// 贈れなかった時の文。保存できなかった時だけ言い方を変える(name … 品物の名前)
-const assistantGiftFailText = (name, usual) => (assistantGiftSaveNg ? `保存できませんでした。${name}は減っていません` : usual);
+const assistantGiftNgText = (name) => `保存できませんでした。${name}は減っていません`;
+// 贈れなかった時に、贈った場所へ出す文。name … 品物の名前 / usual … ふだんの理由 / bought … 買ってすぐ贈ろうとした
+//   保存できなかった時の文は、赤い知らせのほうに出る(下に重ねて二重に出さない)。別の窓が先に進んでいる時は赤い知らせが出ないので、ここに出す
+const assistantGiftFailText = (name, usual, bought = false) => [assistantGiftSaveNg ? (isOtherTabAhead() ? assistantGiftNgText(name) : '') : usual, bought ? `買った${name}は持ち物に残っています` : ''].filter(Boolean).join('。');
 // 台本の {name} を、話している助手がプレイヤーを呼ぶ呼び方にする(60-app.jsx が assistantCallName を渡す)。渡される前は「あなた」
 let assistantPeerPlayerCaller = null;
 const assistantPeerSetPlayerCaller = (fn) => { assistantPeerPlayerCaller = typeof fn === 'function' ? fn : null; };
@@ -540,7 +542,7 @@ const assistantPeerUseItem = async (kind, pair, pay = null) => {
   pair.forEach((id, i) => entries.push(assistantPlayerBondEntry(id, bondAction, amt ? amt.player[i] : null)));
   const record = lifeGifts ? assistantLifeGiftRecordPlan(kind, pair) : null;
   if (record) entries.push(...record.entries);
-  if (!await assistantGiftSaveTogether(entries, paid)) return null;
+  if (!await assistantGiftSaveTogether(entries, paid, ((lifeGifts && assistantLifeGiftOf(kind)) || {}).name)) return null;
   // 保存できた。画面の数を進める
   if (paid) paid.commit();
   ASSISTANT_PEER_STORE.set(peerPatch);
@@ -1114,8 +1116,7 @@ function AssistantPeerAlbum({ pair, onClose, onReplay, peerItems = null, onUseIt
     if (!talk) {
       setGive(null);
       // 買ってすぐは haveOf がまだ買う前の数なので、理由は「1つある」として見る
-      const why = assistantGiftFailText((assistantLifeGiftOf(give.kind) || {}).name || '道具', assistantLifeGiftReason(give.kind, ASSISTANT_PEER_STORE.state, opts?.bought ? 1 : haveOf(give.kind)));
-      setUseMsg([why, opts?.bought && '購入した道具は持ち物に残っています'].filter(Boolean).join('　') || '持ち物・贈れる回数を確認');
+      setUseMsg(assistantGiftFailText((assistantLifeGiftOf(give.kind) || {}).name || '道具', assistantLifeGiftReason(give.kind, ASSISTANT_PEER_STORE.state, opts?.bought ? 1 : haveOf(give.kind)) || '持ち物・贈れる回数を確認', opts?.bought));
     }
   };
   const [a, b] = pair.map(id => assistantById(id));

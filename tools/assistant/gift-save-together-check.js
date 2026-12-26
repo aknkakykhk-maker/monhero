@@ -119,7 +119,7 @@ const inMem = () => pick(G('ownedItemsRef.current'), G('ASSISTANT_PEER_STORE.sta
     for (let room = 0; room <= 70000; room += room < 1100 ? 1 : 17) { // 空きを試す部品は4096文字から(大きい保存のある端末では多め)
       await reset(seed); box.limit = used + room;
       const talk = await run(g.run); const d = onDisk(), m = inMem(), shown = fx.length; await settle();
-      if (d === b) { olds += 1; if (m !== b || talk) memNg += 1; if (shown || G('__missions')) fxNg += 1; if (!/^保存できませんでした。.+は減っていません$/.test(G(`assistantGiftFailText('品', 'x')`))) fxNg += 1; }
+      if (d === b) { olds += 1; if (m !== b || talk) memNg += 1; if (shown || G('__missions')) fxNg += 1; if (!/^保存できませんでした。.+は減っていません$/.test(G('__askText')) || G(`assistantGiftFailText('品', 'x')`) !== '') fxNg += 1; G(`__askText = ''`); }
       else if (d === a) { news += 1; if (m !== a) memNg += 1; if (news > 60) break; }
       else halves.push(room);
     }
@@ -145,7 +145,7 @@ const inMem = () => pick(G('ownedItemsRef.current'), G('ASSISTANT_PEER_STORE.sta
     await reset(seed); G(`checkOtherTab()`);
     const other = { ...raw('mh_owned_items'), [g.item]: 4 }; disk.set('mh_owned_items', JSON.stringify(other)); const w0 = JSON.stringify([...disk]);
     const t5 = await run(g.run); await settle();
-    check(`⑤ ${tag}: もう1つの窓が先に進んでいたら、何も書かない`, !t5 && JSON.stringify([...disk]) === w0 && !fx.length && G('isOtherTabAhead()') === true);
+    check(`⑤ ${tag}: もう1つの窓が先に進んでいたら、何も書かない`, !t5 && G(`assistantGiftFailText('品', 'x')`) === '保存できませんでした。品は減っていません' && JSON.stringify([...disk]) === w0 && !fx.length && G('isOtherTabAhead()') === true);
     // ⑦ 途中で別の所の持ち物が変わる
     const lost = [];
     for (let n = 0; n < 60; n += 1) {

@@ -16,6 +16,6 @@ const installGiftSave = (ctx, { storage = false } = {}) => {
   else vm.runInContext('var checkOtherTab = () => {}; var isOtherTabAhead = () => false; var probeStorageWritable = () => true;', ctx);
   vm.runInContext(cut('11-masu-progression.jsx', 'const saveStoredValuesOrRollback', 'const saveTranscendFruitPair'), ctx);
   vm.runInContext(cut('56-monhero-success-store.jsx', 'const msxSetOrThrow', 'const msxSaveRunNow'), ctx);
-  vm.runInContext('var __asked = 0; var msxStorageAsk = (ng) => { if (ng === true) __asked += 1; };', ctx);
+  vm.runInContext('var __asked = 0; var __askText = "", msxStorageAsk = (ng, text) => { if (ng === true) { __asked += 1; __askText = text; } };', ctx);
 };
 module.exports = { installGiftSave };

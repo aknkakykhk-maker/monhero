@@ -309,7 +309,7 @@ const assistantLifeSoloGive = async (who, kind, rand = Math.random, pay = null) 
   const amount = assistantLifeSoloAmount(who, g.key);
   const paid = pay ? pay() : null;
   if (pay && !paid) return null;
-  if (!await assistantGiftSaveTogether([assistantPlayerBondEntry(who, 'lifeGift', amount), ...assistantLifeGiftEntries(st, patch)], paid)) return null;
+  if (!await assistantGiftSaveTogether([assistantPlayerBondEntry(who, 'lifeGift', amount), ...assistantLifeGiftEntries(st, patch)], paid, g.name)) return null;
   if (paid) paid.commit();
   ASSISTANT_LIFE_GIFT_STORE.set(patch);
   assistantLifeAddBondWithFx(who, 'lifeGift', amount);
@@ -893,7 +893,7 @@ const assistantLifeFurnGive = async (who, key, pay = null) => {
   const amount = assistantLifeFurnAmount(who, key);
   const paid = pay ? pay() : null;
   if (pay && !paid) return null;
-  if (!await assistantGiftSaveTogether([assistantPlayerBondEntry(who, 'lifeFurn', amount), ...assistantLifeGiftEntries(st, patch)], paid)) return null;
+  if (!await assistantGiftSaveTogether([assistantPlayerBondEntry(who, 'lifeFurn', amount), ...assistantLifeGiftEntries(st, patch)], paid, (assistantLifeFurnOf(key) || {}).name)) return null;
   if (paid) paid.commit();
   ASSISTANT_LIFE_GIFT_STORE.set(patch);
   // ミッションの「助手とふれあう」(2026-11-08)
@@ -1122,7 +1122,7 @@ function AssistantLifeFurnSheet({ id, furnItems, onGiveFurn, onClose, onTalk, la
     const talk = typeof onGiveFurn === 'function' ? await onGiveFurn(id, k) : null;
     setBusy(false);
     const f = assistantLifeFurnOf(k);
-    if (!talk) { setMsg(`${assistantGiftFailText(f ? f.name : '家具', 'いまは贈れません(持っている数を見てください)')}${bought && f ? `。買った${f.name}は持ち物に残っています` : ''}`); return; }
+    if (!talk) { setMsg(assistantGiftFailText(f ? f.name : '家具', 'いまは贈れません(持っている数を見てください)', bought)); return; }
     rfLifeSeGift([talk.like]);
     const likeText = talk.like === 'like' ? '💗 好きな家具！' : talk.like === 'bad' ? '💧 ちょっと苦手…' : '';
     const text = `${who.name}に${f.emoji} ${f.name}を贈った。💗 仲良し度 +${talk.amount}${likeText ? ` ・ ${likeText}` : ''}${talk.placed ? '' : `(${ASSISTANT_LIFE_FURN_SLOTS[f.slot].label}はふさがっているので押し入れへ)`}`;

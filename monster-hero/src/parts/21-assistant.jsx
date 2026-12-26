@@ -268,7 +268,7 @@ const AssistantFace = ({ who, size = 88, accent, expression = null }) => {
 // 長い段落なので行の長さはそろえず(balance は使わない)、言葉の途中で折らないことだけを守る。文字列でないもの(絵・表の部品)はそのまま
 // 矢印でつないだ切り替わりの順(「OFF → AUTO → ∞ → OFF」)と「∞周回」は1つの塊で出し、途中で折らない
 // (2026-11-22 点検 #7059 HOME の助手の説明「OFF → / AUTO」「その∞ / 周回」と折れて順が読めなかった・r1119-080)
-const HELP_NOWRAP_RE = /((?:[A-Za-z0-9∞]+ → )+[A-Za-z0-9∞]+|∞周回)/;
+const HELP_NOWRAP_RE = /((?:[A-Za-z0-9∞]+ → )+[A-Za-z0-9∞]+|∞周回|(?:友情|仲良し度) \+[0-9]+(?:ずつ)?)/;
 // max: 1つにまとめる字数の上限(狭い欄では小さく。省くと XmasNovelWrap の既定)
 const helpWrap = (x, max) => {
   if (typeof x !== 'string' || typeof jaWrap !== 'function') return x;
@@ -276,7 +276,7 @@ const helpWrap = (x, max) => {
   // 文節の切れ目だけで折る部品(事件簿と同じ XmasNovelWrap。名前・日時・かっこの中の名前・ひらがなの言葉の途中では折らない)があれば使う(2026-11-27 r1126-078)
   const wrapOne = (t) => (typeof XmasNovelWrap === 'function' ? <XmasNovelWrap text={t} max={max} /> : jaWrap(t));
   return <span style={typeof JA_WRAP_STYLE !== 'undefined' ? JA_WRAP_STYLE : undefined}>{parts.length === 1 ? wrapOne(x)
-    : parts.map((t, i) => (i % 2 === 1 ? <span key={i} data-help-nowrap style={{ whiteSpace:'nowrap' }}>{t}</span> : <React.Fragment key={i}>{t ? wrapOne(t) : null}</React.Fragment>))}</span>;
+    : parts.map((t, i) => (i % 2 === 1 ? <React.Fragment key={i}>{/ \+[0-9]/.test(t) ? <wbr/> : null}<span data-help-nowrap style={{ whiteSpace:'nowrap' }}>{t}</span></React.Fragment> : <React.Fragment key={i}>{t ? wrapOne(t) : null}</React.Fragment>))}</span>;
 };
 // 字の段(束2・r1206-004・ui-rules §5): 本文 13px・札の見出し 13px・表の見出し 11px(12px・10px の字間つきはやめた)
 // 本文をまだ読んでいない頁(blocks が無い)では、読み込みの印を出す(16-late-text.jsx の LateTextNote)
