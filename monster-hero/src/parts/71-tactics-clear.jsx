@@ -58,7 +58,7 @@ const TacticsClearTop = ({ label, extreme, onWave, turnCount, turnLimit, speed, 
       {debug && <small className="tc-debug">DEBUG</small>}
       <span className="tc-sp"/>
       <span data-battle-controls className="tc-ctl"><button type="button" className="tc-stone tc-tap tc-sq" disabled={speedDisabled} onClick={onSpeed} aria-label={speedFixed || `バトル速度、現在${speed}倍。タップで切り替え`}>×{speed}</button>
-      <button type="button" data-battle-menu-button className="tc-stone tc-tap tc-sq tc-menu" onClick={onMenu} aria-label="設定（BGM・ヘルプ・あきらめる）"><Settings size={14}/><small>メニュー</small></button></span>
+      <button type="button" data-battle-menu-button className="tc-stone tc-tap tc-sq tc-menu" onClick={onMenu} aria-label="メニュー（BGM・ヘルプ・あきらめる）"><Settings size={14}/><small>メニュー</small></button></span>
     </header>);
 };
 
@@ -288,7 +288,7 @@ ${TC}>[data-battle-stage-bg]{display:none}
 .tc-tap::after{content:"";position:absolute;inset:-7px -2px}
 ${TC} .tc-top.tc-top{background:${rfStone('#4a2b25', 40, 10, '#0000')}!important;border-bottom:2px solid #e0ad45!important}${TC} .tc-act .tc-stone{border-color:transparent!important;background:${rfStone('#587568', 90, 20)}!important;box-shadow:0 0 0 1px #0a0d0c,0 2px 0 1px #3b2a12!important}${TC} [data-slot-head]{background:none!important;border:0!important}
 .tc-top{position:relative;z-index:6500;flex:none;display:flex;align-items:center;gap:6px;height:44px;padding:0 6px;}
-.tc-top .tc-stone{flex:none;height:34px;min-width:44px;padding:0 9px}.tc-top .tc-stone>i{font-style:normal;font-size:10px}.tc-top .tc-stone em{font-style:normal;color:#ff9c86}.tc-top .tc-sq{padding:0}.tc-top .tc-menu{flex-direction:column;justify-content:center;gap:1px}.tc-top .tc-menu small{font-size:10px;line-height:1;white-space:nowrap}
+.tc-top .tc-stone{flex:none;height:34px;min-width:44px;padding:0 9px}.tc-top .tc-stone>i{font-style:normal;font-size:10px}.tc-top .tc-stone em{font-style:normal;color:#ff9c86}.tc-top .tc-sq{padding:0}.tc-top .tc-menu{flex-direction:column;justify-content:center;gap:1px}.tc-top .tc-menu small{font-size:10px;line-height:1;white-space:nowrap;transform:scaleX(.85)}
 .tc-turn{font-size:11px;font-weight:900;color:#d9c9b4;white-space:nowrap}.tc-turn b{font-size:16px;color:#fff6e2}.tc-turn strong{margin-left:5px;padding:2px 5px;border-radius:5px;background:#d92f1d;color:#fff}.tc-turn.is-late b{color:#ff9c86}.tc-sp{flex:1}.tc-ctl{flex:none;display:flex;gap:6px}.tc-debug{font-size:10px;color:#c9a5ff}
 /* 敵の名前とライフ */
 ${TC} [data-enemy-bar]{padding:2px 10px 4px!important;border:0!important;background:#160e0df2!important;box-shadow:none;z-index:6400;position:relative}
