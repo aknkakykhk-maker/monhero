@@ -5,6 +5,7 @@
 //   ③ 窓はイベントの帯の下・画面の中にあり、縦は下の入口(ドック)にかぶらない。台詞は切れない
 //   ④ 遊びのあとのひとことも勝手に開かず印になる。押さずに読み込み直しても、待っている会話は残り、1日の回数は増えない
 // 会話はふだんは4割の確率でしか始まらないので、Math.random を小さい値に固定して必ず始まるようにする(撮り方で💬が出ない回を除くため)
+//   ⑦ ミッションの「助手とふれあう」は、印が付いただけ・開いただけでは進まず、見終えた時に1回だけ進む。遊びのあとのひとことも同じ(r1223-986)
 //   node tools/browser/home-peer-mark-check.js
 const { passTitle } = require('../boot/pass-boot');
 const http = require('http'), path = require('path'), fs = require('fs');
@@ -40,6 +41,7 @@ const check = (name, ok, detail = '') => { console.log(`${ok ? 'OK' : 'NG'}: ${n
       await page.route(/supabase\.co/, (route) => route.fulfill({ status: 200, contentType: 'application/json', body: '[]' }));
       await page.addInitScript(shiftClock('2026-11-28T10:05:00+09:00'));
       await page.addInitScript(() => { Math.random = () => 0.05; });
+      await page.addInitScript(() => { window.__touch = 0; window.addEventListener('mh:mission-progress', (e) => { if (e.detail && e.detail.event === 'assistantTouch') window.__touch += 1; }); });
       await page.addInitScript(() => {
         const put = (k, v) => localStorage.setItem(k, JSON.stringify(v));
         put('mh_breeder_name', '検査ブリーダー'); put('mh_breeder_icon', '🐣'); put('mh_onboarded', true); put('mh_tutorial_seen_v1', true);
@@ -112,6 +114,23 @@ const check = (name, ok, detail = '') => { console.log(`${ok ? 'OK' : 'NG'}: ${n
         return { opened: opened === t.id, kept, gone, again, changed: b0 !== b1, before, after };
       });
       check(`⑤ ${vp.tag}: 途中で離れても会話は残り、見終えると外れて2回は見られない。返事を選んだ会話は、選んだ時に外れる`, g.opened && g.kept && g.gone && !g.again && g.before && !g.after, JSON.stringify(g));
+      const m = await page.evaluate(async () => {
+        const S = ASSISTANT_PEER_STORE, wait = (ms) => new Promise(r => setTimeout(r, ms)), close = () => document.querySelector('[data-assistant-peer-close]');
+        if (close()) { close().click(); await wait(300); }
+        const t = assistantPeerTalkList().filter(x => x.pair && !x.choice && !x.special)[2], note = assistantPeerReactionTalk('play', ['kiki', 'mua']);
+        const one = async (entry) => {
+          const n = window.__touch, d = () => window.__touch - n;
+          assistantPeerHomeWaitSave([entry]); await wait(300); const mark = d();
+          S.set({ homeOpenAt: Date.now() + Math.random() }); await wait(300); const open = d(), seen = !!close();
+          if (close()) close().click(); await wait(400); const done = d();
+          await wait(600); return { mark, open, seen, done, after: d() };
+        };
+        const before = window.__touch; assistantPeerMarkShown(t, { scene: 'market', special: false }); await wait(200); const auto = window.__touch - before;
+        const life0 = window.__touch; assistantPeerMarkShown(t, { scene: 'life', special: false }); await wait(200); const life = window.__touch - life0;
+        return { auto, life, talk: await one({ talk: t, special: false, reaction: false }), note: await one({ talk: note, special: false, reaction: true }) };
+      });
+      const once = (x) => x.mark === 0 && x.open === 0 && x.seen && x.done === 1 && x.after === 1;
+      check(`⑦ ${vp.tag}: 「助手とふれあう」は、自動で流れた会話と印だけでは進まず、印から見終えると1回だけ進む(遊びのあとのひとことも)`, m.auto === 0 && m.life === 1 && once(m.talk) && once(m.note), JSON.stringify(m));
       // ⑥ 「会話を自動で進める」が入の人は、前と同じく見なくても点が付き、会話は残る。あとで読んでも2重に付かない。切の人には付かない
       if (vp === VPS[0]) {
         const p = await page.evaluate(async () => {
