@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""組み立ての表(だれが仕上げても、この表だけで組める)を、plan.json と ji.py から書き出す。手で写さない: python3 hyou.py <出す場所> [plan.json]
+"""組み立ての表(だれが仕上げても、この表だけで組める)を、plan.json と ji.py から書き出す。手で写さない: BASE=<撮った場所> python3 hyou.py <出す場所>(BASE は曲の位置を読むため。無ければ「—」)
 出る物: kumitate.json(道具で読む用)・HYOU.md(人が読む用)。秒はコマ数 / 30。切る所・曲・字を直したら、必ず走らせ直す。"""
 import json, os, re, sys
-HERE = os.path.dirname(os.path.abspath(__file__)); OUT = sys.argv[1]; P = json.load(open(sys.argv[2] if len(sys.argv) > 2 else HERE + '/plan.json')); FPS = 30
+HERE = os.path.dirname(os.path.abspath(__file__)); OUT = sys.argv[1]; P = json.load(open(HERE + '/plan.json')); FPS = 30
 g = {}; t = open(HERE + '/ji.py').read(); exec(t[t.index('OBI = lambda'):t.index('def png(')], g); WORDS, SEC = g['WORDS'], g['SEC']   # 字の言葉・場所・大きさ・消す秒は ji.py が正
 CLIP = {'s/story-bell': '03a-story-bell', 's/story-king': '03b-story-king', 's/story-field': '03c-story-field', 'u/starter': '04-aibou', 'u/map': '05-chizu', 'g/gattai-d01': '10a-gattai-mochinori', 'g/gattai-d02': '10b-gattai-pachinko', 'g/gattai-t01': '10c-gattai-trio', 'g/gattai-d05': '10d-gattai-bibiri',
  'p/arm1': '11a-buki-ono', 'p/arm2': '11b-buki-ken', 'p/arm3': '11c-buki-ougi', 'u/gear': '11d-soubi', 'u/forge': '11e-kyouka', 'p/boss-in': '09a-boss-toujou', 'p/boss-tech': '09b-boss-waza1', 'p/boss-tech2': '09c-boss-waza2', 'p/tate': '12a-tate', 'p/yoko': '12b-yoko',
@@ -22,7 +22,7 @@ M = []
 for m in P['music']:
     f, nm = SONG[m['src']] if 'src' in m else (m['file'], 'BRAND NEW SKY'); so = m.get('song')
     if so is None:   # 演奏の曲の位置は、撮った時の時計(take.json の clock)で決まる。撮った場所(BASE)があれば、そこから読む
-        q = f"{P['base']}/{m['src']}.take.json"; so = json.load(open(q))['clock'] + m.get('from', 0) if os.path.exists(q) else None
+        q = f"{os.environ.get('BASE', '')}/{m['src']}.take.json"; so = json.load(open(q))['clock'] + m.get('from', 0) if os.path.exists(q) else None
     M.append({'song': nm, 'file': 'monster-hero/audio/' + f, 'start': r(m['at']), 'end': r(m['to']), 'song_from': None if so is None else r(so), 'fade_in': m.get('in', 0.02), 'fade_out': m.get('out', 0.25), 'rms_db': m.get('level', -17)})
 J = {'size': [1080, 1920], 'fps': FPS, 'frames': at, 'sec': r(at / FPS), 'cut': 'すぱっと切る(効果なし)', 'audio': {'file': 'soundtrack.m4a', 'start': 0, 'lufs': -14, 'peak_dbfs': -1.9}, 'text_style': {'fill': '#FFFFFF', 'shadow': '#0A0C28', 'shadow_blur_px': 7, 'shadow_width': '字の大きさの 1/6', 'bold_width': '字の大きさの 1/22(2px 以上)', 'align': '横は真ん中', 'max_width': 1000}, 'scenes': S,
  'music': M, 'oneshot': [{'file': 'monster-hero/audio/' + o['file'], 'at': r(o['at']), 'gain': o['gain']} for o in P.get('oneshot', [])]}
