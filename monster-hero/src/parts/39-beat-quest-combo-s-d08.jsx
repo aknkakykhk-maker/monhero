@@ -46,7 +46,7 @@ const BEAT_QUEST_SCENE_D08 = Object.freeze({
     // A 開き: 氷の青のライガーと、溶岩の赤のゴーレム
     if (t < 850) { C.open({
       // 技名の下へ顔を出す。横は左上と右下、縦は中央で上下に向き合う。
-      up: { at: [wide ? 0.135 : 0.42, 0.32], h: wide ? 1.24 : Math.min(1, H * 0.48 / M), draw: ({ x, y, h, on, beat }) => cat(x - M * 0.1, y + h * 0.655, h, { look: on ? 'growl' : 'side', rot: 0.05 + 0.02 * Math.sin(t / 60), side: 0.6, pose: { head: [-0.03 * beat, 0, 6 * beat], el: [0.08 * Math.sin(t / 70)], er: [-0.08 * Math.sin(t / 70)] } }) },
+      up: { at: [wide ? 0.38 : 0.42, 0.32], h: wide ? 1.24 : Math.min(1, H * 0.48 / M), draw: ({ x, y, h, on, beat }) => cat(x - (wide ? W * 0.245 : 0) - M * 0.1, y + h * 0.655, h, { look: on ? 'growl' : 'side', rot: 0.05 + 0.02 * Math.sin(t / 60), side: 0.6, pose: { head: [-0.03 * beat, 0, 6 * beat], el: [0.08 * Math.sin(t / 70)], er: [-0.08 * Math.sin(t / 70)] } }) },
       dn: { at: [wide ? 0.68 : 0.55, 0.77], h: 1.95, draw: ({ x, y, h, beat }) => { const hot = seg(t, 250, 420), fx = x + M * 0.2, fy = y + M * mix(0.75, 0.24, back(seg(t, 200, 380))) - M * 0.03 * beat; rock(x - M * 0.06, y + h * 0.8 + M * 0.02 * beat, h, { look: -0.6, nod: 0.25 + 0.2 * beat, rot: -0.03 - 0.012 * Math.sin(t / 60) });
         // 胸の前へ突き上げた、焼けたこぶし
         pic('fxRingL', fx, fy, M * 0.95 * hot, 0, { rot: t / 160, a: hot, op: 'lighter' }); jab(x + M * 0.6, y + M * 1.05, fx, fy, M * (0.62 + 0.05 * beat), { flip: true });  } } }); return; }
