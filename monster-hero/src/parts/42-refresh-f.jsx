@@ -1052,6 +1052,29 @@ const refreshBeatSafeCss = () => { const V = `${RFB_H} [data-mh-view-rotation="f
 // マルチの選曲の並び(2026-12-26 社長「縦をこの横仕様にしてもっとみやすくしたい」)。main の data-mls(77-screen-rhythm-multi.jsx の rhythmMultiSelectLayoutNow)で形を分ける。
 //   wide = 広い画面(縦でも横でも): 左に絞り込みと曲の一覧・右に選んだ曲 / slim = ふつうの縦: 選んだ曲の欄を低くして、一覧を5曲以上見せる / low = 低い横・🔄横: 今の3列のまま
 // 目立たせるのは「選んでいる曲」と「この曲で決定」だけ。道具・絞り込み・参加者は平らな濃い板に落とす。1人の曲選びには効かない
+// 広い画面の、1人の結果(2026-12-26 r1226-051)。左に曲と経験値・右に点と判定。下の知らせは横いっぱい
+const refreshBeatWideResultCss = () => {
+  const U = `${RFB_H} [data-rhythm-result][data-rbt][data-rbt]:not([data-mh-view-rotation="true"] *)`, u = `${U} `, s = `${u}[data-rhythm-result-scroll]`;
+  return `@media(min-width:640px) and (min-height:600px){
+${RFB_H} #root>div:has([data-rhythm-result][data-rbt]){max-width:1280px!important}
+${U}{--w:clamp(180px,min(26vw,34vh),330px);--j:calc(var(--w)*.86)}
+${s}{container-type:normal!important;display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr)!important;grid-auto-rows:auto;align-content:start!important;column-gap:22px!important;row-gap:0!important;padding:16px 20px 14px!important}
+${s}>[data-rhythm-result-summary],${s} [data-rhythm-result-summary-main]{display:contents!important}
+${s} [data-rhythm-result-song]{grid-column:1!important;grid-row:1/span 2!important;align-self:start}
+${u}[data-rhythm-result-song]::before{left:-20px;right:-22px}
+${u}[data-rhythm-result-song-name]{font-size:24px!important}${u}[data-rhythm-result-level-row]{font-size:14px!important}
+${u}.rbt-mon{right:-14px;max-width:230px}
+${s} [data-rhythm-result-score-card]{grid-column:2!important;grid-row:1!important;margin:0!important;padding:16px 20px 20px!important}
+${u}[data-rhythm-result-score-card] [data-rhythm-result-score]{font-size:58px!important;line-height:1.1!important}
+${s} [data-rhythm-result-summary-judgments]{grid-column:2!important;grid-row:2/span 24!important;margin:16px 0 0!important;align-self:start}
+${u}[data-rhythm-result-judgment-table]{padding:8px 16px!important;font-size:16px!important}${u}[data-rhythm-result-judgment-table]>dt,${u}[data-rhythm-result-judgment-table]>dd{line-height:clamp(24px,4.4vh,46px)!important}
+${u}[data-rhythm-max-combo]{font-size:46px!important}
+${s}>[data-player-rank-gain]{grid-column:1!important;grid-row:3/span 23!important;align-self:start!important;margin:16px 0 0!important}
+${rfbOf(`${s}>`, RFB_NEWS)}{grid-column:1/-1!important;grid-row:auto!important;margin-top:16px!important}
+${u}[data-rhythm-result-actions]{padding-inline:20px!important}
+@media(max-width:759px){${s}{column-gap:12px!important;padding:12px 12px 10px!important}${u}[data-rhythm-result-score-card] [data-rhythm-result-score]{font-size:44px!important}${u}[data-rhythm-result-judgment-table]{padding:4px 10px!important;font-size:13px!important}${u}[data-rhythm-max-combo]{font-size:32px!important}${u}.rbt-mon{display:none}}
+}`;
+};
 // 広い画面(幅640以上・高さ600以上。タブレット・折りたたみ・パソコン)の、待ち合わせ・難易度選び・結果(2026-12-26 r1226-051)。スマホの大きさでは何も変えない
 const refreshBeatWideCss = () => {
   const at = (n) => `${RFB_H} :not([data-mh-view-rotation="true"])>main[data-rhythm-multi]${`[data-rhythm-multi-step=${n}]`.repeat(4)}`;
@@ -1172,7 +1195,7 @@ ${W}[data-rhythm-song-act]{position:static!important;margin-top:10px!important}
 ${W}[data-rhythm-song-act] .mhg-plate:not(.thin){height:auto!important;min-height:64px!important;font-size:18px!important}
 @container(min-height:780px){${W}[data-rhythm-difficulty]:not(${SG}){height:58px!important}${W}[data-rhythm-difficulty]:not(${SG})>b{font-size:23px!important}${W}[data-rhythm-difficulty]:not(${SG})>[data-rhythm-difficulty-name]{font-size:12px!important}${W}${GRID}{grid-template-rows:minmax(auto,1fr) auto auto auto 18px auto auto auto auto!important}${W}[data-rhythm-song-act] .mhg-plate:not(.thin){min-height:72px!important;font-size:20px!important}${W}[data-rhythm-demo-best]:not([data-unplayed]){font-size:32px!important}${W}[data-rhythm-song-footer]{margin-top:12px!important}${W}.mh-multi-select-footer>button{height:48px!important}}
 @container(max-height:640px){${W}${GRID}{--j:clamp(80px,min(calc(100cqh - 420px - var(--sg-row,0px) - var(--ver-row,0px) - var(--hint-row,0px)),64cqw),320px)!important}${W}${GRID}>[data-rhythm-song-detail-title]{margin-top:6px}${W}[data-rhythm-difficulty]:not(${SG}){height:44px!important}${W}[data-rhythm-song-act] .mhg-plate:not(.thin){min-height:54px!important}${W}[data-rhythm-song-versions]{margin-top:4px!important}}
-@container(max-width:300px){${W}[data-rhythm-difficulty]:not(${SG}){gap:4px!important}${W}[data-rhythm-difficulty]:not(${SG})>b{font-size:18px!important}${W}[data-rhythm-difficulty]:not(${SG})>[data-rhythm-difficulty-name]{font-size:10px!important}${W}[data-rhythm-demo-combo]>span:first-child{display:none!important}}
+@container(max-width:300px){${W}[data-rhythm-demo-combo]{display:none!important}${W}[data-rhythm-difficulty]:not(${SG}){gap:4px!important}${W}[data-rhythm-difficulty]:not(${SG})>b{font-size:18px!important}${W}[data-rhythm-difficulty]:not(${SG})>[data-rhythm-difficulty-name]{font-size:10px!important}${W}[data-rhythm-demo-combo]>span:first-child{display:none!important}}
 ${two('.rbt-fc','white-space:nowrap')}${W}[data-rhythm-song-footer]{margin-top:8px}${W}.mh-multi-select-footer{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important}
 ${two('.mh-multi-select-footer>button', `${FLAT(7)};color:#e6defc!important`)}${W}.mh-multi-select-footer>button{height:44px!important;min-height:44px!important;padding:0 4px!important;font-size:12px!important}
 ${W}.mh-multi-select-footer [data-rhythm-multi-omakase-note]{display:none!important}
@@ -1244,7 +1267,7 @@ const ensureRefreshBeatCss = () => {
     const V = { gold: { rim: ['#fff3c0', '#e0ad45', '#8a5a18', '#f4d27c'], under: '#2a1c08' }, iron: { rim: ['#cfc6f2', '#8d80c4', '#4b4180', '#a99ddb'], under: '#130c33', w: 2 }, main: { rim: ['#fff8dc', '#ffe08a', '#a86f1c', '#fff0b8'], under: '#6b430f', line: '#8a5510' }, sel: { rim: ['#fff3c0', '#e0ad45', '#8a5a18', '#f4d27c'], under: '#4a3110' }, key: { rim: ['#fff3c0', '#e0ad45', '#8a5a18', '#f4d27c'], under: '#4a3110' } };
     const vars = Object.entries(V).map(([k, o]) => `--rbt-${k}:${refreshBeatFrame({ ...o, T: RFB_PLATES[k][0], c: RFB_PLATES[k][1] })}`).concat(Object.entries(RFB_MARKS).map(([k, p]) => `--rfm-${k}:${refreshBeatSvg(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'>${p}</svg>`)}`)).join(';');
     const el = document.createElement('style'); el.id = 'mh-refresh-beat-css';
-    el.textContent = (`${rfbOf(`${RFB_H} `, [...RFB_ROOTS, '.rbu', '.mhdg'])}{${vars}}` + refreshBeatSafeCss() + refreshBeatDiscCss() + refreshBeatSongsCss() + refreshBeatResultCss() + refreshBeatTopCss() + refreshBeatRankUpCss() + refreshBeatRankCss() + refreshBeatRoomCss() + refreshBeatRoomSelectCss() + refreshBeatWideCss() + (typeof refreshBeatOptionsCss === 'function' ? refreshBeatOptionsCss() : '') + (typeof refreshDungeonCss === 'function' ? refreshDungeonCss() : '')).replace(/\/\*[\s\S]*?\*\//g, '');
+    el.textContent = (`${rfbOf(`${RFB_H} `, [...RFB_ROOTS, '.rbu', '.mhdg'])}{${vars}}` + refreshBeatSafeCss() + refreshBeatDiscCss() + refreshBeatSongsCss() + refreshBeatResultCss() + refreshBeatTopCss() + refreshBeatRankUpCss() + refreshBeatRankCss() + refreshBeatRoomCss() + refreshBeatRoomSelectCss() + refreshBeatWideCss() + refreshBeatWideResultCss() + (typeof refreshBeatOptionsCss === 'function' ? refreshBeatOptionsCss() : '') + (typeof refreshDungeonCss === 'function' ? refreshDungeonCss() : '')).replace(/\/\*[\s\S]*?\*\//g, '');
     document.head.appendChild(el);
   } catch (_) { /* 入れられなくても、今までの見た目で遊べる */ }
 };
