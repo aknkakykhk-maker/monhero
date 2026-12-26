@@ -1250,7 +1250,7 @@ ${N}[data-rhythm-song-act],${N}[data-rhythm-song-footer]{margin-top:4px!importan
 
 /* ── low ── */
 ${C}>header{padding-block:3px 4px!important}
-${L}[data-rhythm-orientation-toggle]{color:#e6defc!important;${FLAT()}}${W}[data-rhythm-orientation-toggle]{color:#e6defc!important;${FLAT()}}
+${L}[data-rhythm-orientation-toggle]{color:#e6defc!important;${FLAT()}}${A}[data-rhythm-multi] [data-rhythm-orientation-toggle]{color:#e6defc!important;${FLAT()}}
 ${L}.mh-multi-select-footer>button{${FLAT(7)};color:#e6defc!important}${L}${DET}{width:47%!important;padding-bottom:13px!important}
 ${L}${DET} ${GRID}{--j:clamp(54px,calc(100cqh - 160px),34cqw)!important}${L}${DET}:has(${SG}) ${GRID}{--j:clamp(40px,calc(100cqh - 204px),34cqw)!important}${L}${DET}:has(${SG}):not(:has(:is([data-rhythm-difficulty-lock-hint],[data-rhythm-song-versions]))) ${GRID}{--j:clamp(40px,calc(100cqh - 176px),34cqw)!important}
 /* 版がある曲で、ランキング・おまかせが欄の下へ切れていた。「この曲で決定」と同じ段に並べる */
