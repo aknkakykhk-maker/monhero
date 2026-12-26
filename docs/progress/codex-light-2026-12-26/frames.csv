@@ -1,0 +1,41 @@
+﻿条件,順位,区間,イベントと位置,処理ms中央値,コマ間隔ms中央値,処理ms1,処理ms2,処理ms3
+縦通常,1,HOME起動,EvaluateScript game-system.compiled.js ?:1:1,628.4,636.2,995.1,628.4,537.3
+縦通常,2,HOME起動,FunctionCall react.production.min.js U:21:183,143.0,220.3,143.0,421.2,101.0
+縦通常,3,ビート,FunctionCall react-dom.production.min.js ?:184:275,128.6,222.6,123.8,128.6,139.8
+縦通常,4,助手ライフ,FunctionCall react-dom.production.min.js ?:184:275,125.6,224.1,116.3,125.6,129.1
+縦通常,5,ビート,Layout,59.4,222.6,60.1,59.4,43.5
+縦通常,6,HOME起動,Layout,52.2,214.7,52.2,54.6,26.1
+縦通常,7,HOME起動,EvaluateScript rhythm-list.js ?:1:1,48.8,70.7,52.4,48.8,45.1
+縦通常,8,助手ライフ,FunctionCall react.production.min.js U:21:183,40.4,94.1,84.2,36.7,40.4
+縦通常,9,ビート,FunctionCall game-system.compiled.js image.onload:182349:20,33.3,46.6,31.3,39.3,33.3
+縦通常,10,MFバトルカード→HOME,FunctionCall react-dom.production.min.js ?:184:275,33.1,67.4,45.3,27.7,33.1
+縦¼,1,HOME起動,EvaluateScript game-system.compiled.js ?:1:1,5306.8,5322.9,5306.8,5265.4,6191.7
+縦¼,2,HOME起動,FunctionCall react.production.min.js U:21:183,1070.9,1210.2,1525.8,696.1,1070.9
+縦¼,3,助手ライフ,FunctionCall react-dom.production.min.js ?:184:275,671.1,1551.4,671.1,888.3,575.6
+縦¼,4,ビート,FunctionCall react-dom.production.min.js ?:184:275,474.0,827.1,474.0,398.8,1316.2
+縦¼,5,HOME起動,EvaluateScript rhythm-list.js ?:1:1,233.2,291.0,233.2,193.3,238.5
+縦¼,6,助手ライフ,FunctionCall game-system.compiled.js img.onload:18264:20,209.9,242.0,205.8,209.9,247.0
+縦¼,7,ビート,Layout,199.8,827.1,199.8,189.5,936.1
+縦¼,8,MFバトルカード→HOME,FunctionCall react-dom.production.min.js ?:184:275,191.7,294.0,191.7,146.8,238.8
+縦¼,9,HOME起動,Layout,188.0,925.0,188.0,182.3,290.9
+縦¼,10,助手ライフ→HOME,FunctionCall react-dom.production.min.js ?:184:275,183.4,268.0,159.2,183.4,245.8
+横通常,1,HOME起動,EvaluateScript game-system.compiled.js ?:1:1,928.2,931.5,941.5,928.2,574.5
+横通常,2,HOME起動,FunctionCall react.production.min.js U:21:183,178.5,375.0,138.5,178.5,294.1
+横通常,3,助手ライフ,FunctionCall react-dom.production.min.js ?:184:275,136.9,270.7,140.6,136.9,127.2
+横通常,4,ビート,FunctionCall react-dom.production.min.js ?:184:275,111.0,189.7,144.6,95.8,111.0
+横通常,5,ビート,Layout,52.2,189.7,84.4,43.7,52.2
+横通常,6,助手ライフ,FunctionCall react.production.min.js U:21:183,51.9,66.4,59.1,51.9,25.0
+横通常,7,ビート,FunctionCall game-system.compiled.js image.onload:182349:20,47.1,71.2,47.1,38.2,77.0
+横通常,8,HOME起動,EvaluateScript rhythm-list.js ?:1:1,40.8,74.0,59.9,39.6,40.8
+横通常,9,サクセス,Layout,39.4,113.9,39.4,46.4,14.0
+横通常,10,HOME起動,Layout,37.0,274.1,114.2,37.0,21.9
+横¼,1,HOME起動,EvaluateScript game-system.compiled.js ?:1:1,6062.8,6078.2,8792.9,6062.8,5684.8
+横¼,2,HOME起動,FunctionCall react.production.min.js U:21:183,1433.2,1584.3,693.2,1433.2,1546.8
+横¼,3,ビート,FunctionCall react-dom.production.min.js ?:184:275,1133.5,1622.9,622.1,1133.5,1446.9
+横¼,4,助手ライフ,FunctionCall react-dom.production.min.js ?:184:275,822.5,2201.0,829.9,696.4,822.5
+横¼,5,ビート,Layout,365.9,1622.9,215.4,794.2,365.9
+横¼,6,助手ライフ,FunctionCall game-system.compiled.js image.onload:183583:20,351.5,424.5,621.6,217.6,351.5
+横¼,7,助手ライフ,Decode Image,284.8,424.5,449.2,194.8,284.8
+横¼,8,助手ライフ,FunctionCall react.production.min.js U:21:183,246.6,360.6,211.4,246.6,395.2
+横¼,9,MFバトルカード→HOME,FunctionCall react-dom.production.min.js ?:184:275,237.0,398.7,237.0,482.6,226.8
+横¼,10,助手ライフ,FunctionCall game-system.compiled.js img.onload:18264:20,217.2,258.6,204.4,234.3,217.2
