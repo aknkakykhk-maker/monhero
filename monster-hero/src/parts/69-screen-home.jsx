@@ -1271,19 +1271,8 @@ function HomeFriendRequestNotice({ activeAssistant, count, names, onOpen, onLate
     : count > list.length ? `${list.join('さん・')}さんたち` : `${list.join('さん・')}さん`;
   const line = (FRIEND_NOTICE_LINES[who && who.id] || FRIEND_NOTICE_LINES.mua)(label);
   return (
-    <div data-friend-request-notice className="fixed inset-0 flex items-end justify-center" style={{position:'fixed',inset:0,zIndex:75000,backgroundColor:'rgba(2,6,23,.80)'}} role="dialog" aria-modal="true" aria-label="フレンド申請のお知らせ">
-      <div className="w-full max-w-md rounded-t-3xl border-t-2 border-x-2 border-rose-400 bg-slate-950 p-4" style={{paddingBottom:'calc(1rem + env(safe-area-inset-bottom))'}}>
-        <h2 className="mb-2 text-center text-base font-black text-rose-200">フレンド申請が届いています</h2>
-        <div className="flex items-end gap-2">
-          {who&&<AssistantFace who={who} size={76} accent={who.accent} expression="happy"/>}
-          <div className="flex-1 rounded-2xl border-2 border-rose-400 bg-slate-900 p-3 text-[13px] font-bold leading-relaxed text-white" style={bubbleWrapStyle()}>{bubbleWrap(line)}</div>
-        </div>
-        <div className="mt-4 grid grid-cols-2 gap-2">
-          <button type="button" data-friend-notice-later onClick={onLater} className="min-h-[50px] rounded-2xl border border-white/20 bg-slate-800 text-sm font-black text-slate-200 active:scale-95">あとで</button>
-          <button type="button" data-friend-notice-open onClick={onOpen} className="min-h-[50px] rounded-2xl bg-rose-500 text-sm font-black text-white active:scale-95">見にいく</button>
-        </div>
-      </div>
-    </div>);
+    <AssistantGuideSheet who={who} label="フレンド申請のお知らせ" title="フレンド申請が届いています" say={assistantGuideText(line,list.map(n=>`${n}さん`))} dataProps={{'data-friend-request-notice':''}}
+      actions={[{label:'あとで',onClick:onLater,props:{'data-friend-notice-later':''}},{label:'見に行く',kind:'go',onClick:onOpen,props:{'data-friend-notice-open':''}}]}/>);
 }
 
 // 起動時のお知らせが2件以上たまっているとき、見出しの一覧を1枚だけ出す(2026-10-10・ユーザー指示「起動時のお知らせを1枚にまとめる」)。
@@ -1324,20 +1313,12 @@ const pageExpression=(typeof assistantNoticePageExpression==='function')
   ?assistantNoticePageExpression(pages[page],notice.expression||'happy')
   :(notice.expression||'happy');
 return(
-    <div className="fixed inset-0 flex items-end justify-center" style={{position:'fixed',inset:0,zIndex:76000,backgroundColor:'rgba(2,6,23,.94)'}} role="dialog" aria-modal="true" aria-label={notice.title} data-home-update-guide>
-      {/* 横の低い画面(高さ 520px 以下)では、絵を左・文と「次へ」を右に並べて1画面に収める(2026-11-28 ミハリの総点検7「本文がはみ出し『次へ』が見えない」) */}
-      <style>{`@media (orientation:landscape) and (max-height:520px){[data-home-update-guide]>[data-update-guide-has-image]{max-width:min(calc(100% - 24px),880px);display:grid;grid-template-columns:minmax(0,38%) minmax(0,1fr);column-gap:14px;align-content:start;border-radius:1.5rem 1.5rem 0 0}[data-home-update-guide]>[data-update-guide-has-image]>*{grid-column:2}[data-home-update-guide]>[data-update-guide-has-image]>[data-update-notice-image]{grid-column:1;grid-row:1 / span 12;align-self:center;margin:0;max-height:calc(var(--mh-vh) - 40px - env(safe-area-inset-top) - env(safe-area-inset-bottom))}[data-home-update-guide]>[data-update-guide-has-image] button{min-height:44px}}`}</style>
-      <div data-update-guide-has-image={notice.image?'':undefined} className="w-full max-w-md max-h-[calc(var(--mh-vh)-env(safe-area-inset-top))] overflow-y-auto rounded-t-3xl border-t-2 border-x-2 border-pink-400 bg-slate-950 p-4" style={{paddingBottom:'calc(1rem + env(safe-area-inset-bottom))'}}>
-        {notice.debugOnly&&<div className="mb-2 rounded-lg bg-fuchsia-700 px-2 py-1 text-center text-[9px] font-black text-white">DEBUG・通常ログインでは表示されません</div>}
-        {/* 告知画像(イベントなど)。あるときだけ、いちばん上に大きく出す。
-            画面の高さを食いすぎないよう上限を付ける(正方形の絵でも説明が読める位置に残る)。
-            読めなかったら黙って消す(壊れた画像のアイコンを残さない) */}
-        {notice.image&&<img data-update-notice-image src={notice.image} alt={`${notice.title}のお知らせ`}
-          onError={e=>{e.currentTarget.style.display='none';}} decoding="async"
-          className="mb-3 w-full max-h-[42vh] rounded-2xl border border-pink-400/50 object-contain"/>}
-        <h2 className="mb-1 text-center text-base font-black text-pink-200" style={typeof JA_LABEL_STYLE!=='undefined'?JA_LABEL_STYLE:undefined}>{typeof XmasNovelWrap==='function'?<XmasNovelWrap text={notice.title}/>:typeof jaWrap==='function'?jaWrap(notice.title):notice.title}</h2><p className="mb-3 text-center text-[10px] font-bold text-slate-400">{page+1} / {pages.length}</p>
-        <div className="flex items-end gap-2"><AssistantFace who={who} size={76} accent={who.accent} expression={pageExpression}/><div className="flex-1 rounded-2xl border-2 border-pink-400 bg-slate-900 px-3 py-3 text-[13px] font-bold leading-relaxed text-white" style={bubbleWrapStyle()}>{/* お知らせは名前・日時・曲名・数と単位で割らない部品で折る(2026-11-28 ミハリの総点検「Battle #／5」「11/30(月)／0:00」) */}{(()=>{const t=assistantSpeakText(pageText,breederName,assistantBondLevelNow,assistantCallStyle,selectedAssistantId);return typeof t==='string'&&typeof XmasNovelWrap==='function'?<XmasNovelWrap text={t}/>:bubbleWrap(t);})()}</div></div>
-        {!last?<button onClick={()=>setUpdateGuidePage(page+1)} className="mt-4 min-h-[50px] w-full rounded-2xl bg-pink-500 text-sm font-black text-slate-950">次へ</button>:<div className={`mt-4 grid ${notice.destination?'grid-cols-2':'grid-cols-1'} gap-2`}>{notice.destination&&<button onClick={()=>finishUpdateGuide(notice.destination)} className="min-h-[50px] rounded-2xl bg-pink-500 text-sm font-black text-slate-950">{notice.buttonLabel||'見に行く'}</button>}<button onClick={()=>finishUpdateGuide()} className="min-h-[50px] rounded-2xl bg-slate-700 text-sm font-black text-white">{notice.destination?'あとで':'閉じる'}</button></div>}
-      </div>
-    </div>);
+    <AssistantGuideSheet who={who} expression={pageExpression} zIndex={76000} label={notice.title} dataProps={{'data-home-update-guide':''}}
+      title={typeof XmasNovelWrap==='function'?<XmasNovelWrap text={notice.title}/>:jaWrap(notice.title)} count={pages.length>1?`${page+1} / ${pages.length}`:''}
+      image={notice.image||null} imageAlt={`${notice.title}のお知らせ`}
+      note={notice.debugOnly?'DEBUG・通常ログインでは表示されません':''}
+      say={assistantGuideText(assistantSpeakText(pageText,breederName,assistantBondLevelNow,assistantCallStyle,selectedAssistantId))}
+      actions={!last?[{label:'次へ',kind:'go',onClick:()=>setUpdateGuidePage(page+1)}]
+        :notice.destination?[{label:'あとで',onClick:()=>finishUpdateGuide()},{label:notice.buttonLabel||'見に行く',kind:'go',onClick:()=>finishUpdateGuide(notice.destination)}]
+        :[{label:'閉じる',onClick:()=>finishUpdateGuide()}]}/>);
 }

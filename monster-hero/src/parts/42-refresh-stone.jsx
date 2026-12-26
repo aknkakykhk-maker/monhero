@@ -210,7 +210,7 @@ const rfFlatten = (rules) => {
   try {
     const root = document.documentElement; root.setAttribute('data-mh-refresh', '');
     const tag = document.createElement('style'); tag.id = 'mh-refresh-skin-css';
-    tag.textContent = (refreshSkinCss() + refreshBattlePickCss() + refreshStoneCss() + refreshStoneBattleCss() + refreshACss() + refreshCCss() + refreshCWinCss() + refreshECss() + refreshBCss() + refreshSCss() + refreshDCss() + refreshGCss() + refreshHCss() + refreshRunCss() + refreshTacticsClearCss()).replace(/\/\*[\s\S]*?\*\//g, '');
+    tag.textContent = (refreshSkinCss() + refreshBattlePickCss() + refreshStoneCss() + refreshStoneBattleCss() + refreshACss() + refreshCCss() + refreshCWinCss() + refreshECss() + refreshBCss() + refreshSCss() + refreshDCss() + refreshGCss() + refreshHCss() + refreshRunCss() + refreshTacticsClearCss() + refreshWindowsCss()).replace(/\/\*[\s\S]*?\*\//g, '');
     document.head.appendChild(tag);
     try { rfFlatten(tag.sheet.cssRules); } catch (_) { /* ばらせなくても、見た目は同じ */ }
   } catch (_) { /* 入れられなくても、今までの見た目で遊べる */ }

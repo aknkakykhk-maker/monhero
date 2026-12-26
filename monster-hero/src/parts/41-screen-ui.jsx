@@ -245,6 +245,7 @@ const ModalCloseButton = ({ onClick, label='閉じる', disabled=false }) => (
 //   onClose  … 閉じる。footer を渡さないと、足に「閉じる」(closeLabel)を1つ出す
 //   footer   … 足に並べるボタン(ModalSheetButton)。取り消しのボタンには back を付ける(ブラウザの戻るがそれを押す)
 //   size     … '' / 'wide'(横に広い中身)/ 'narrow'(確かめるだけの小さい窓)/ 'fit'(短い確かめ。低い画面でも中身の高さのまま)
+//   place    … 'bottom' = 画面の下に寄せる(助手の案内の窓)
 //   rim      … 枠の色(CSS の色)。その画面の識別色を使うとき
 //   dataProps… 窓の根に付ける data-* (検査の目印)
 // ★閉じる手段は1つにする(M-7「✕ と ← 戻る の2つ」)。見出しの右上の ✕ は出さない
@@ -293,10 +294,10 @@ const windowOnTop = (node) => {
 };
 // すでに手書きしてある窓を、中身を変えずに箱の外へ出す(包みは場所を取らない)。画面の箱の中にいた時と同じ色が当たる
 const shellWindow = (node) => windowOnTop(<div className={`mh-ontop${refreshWindowClass()}`} style={{ display: 'contents' }}>{node}</div>);
-const ModalSheet = ({ title = null, label = '', onClose = null, footer = null, closeLabel = '閉じる', size = '', rim = null, zIndex = MODAL_Z.dialog, dataProps = null, bodyClassName = '', bodyStyle = null, children }) => {
+const ModalSheet = ({ title = null, label = '', onClose = null, footer = null, closeLabel = '閉じる', size = '', place = '', rim = null, zIndex = MODAL_Z.dialog, dataProps = null, bodyClassName = '', bodyStyle = null, children }) => {
   ensureModalSheetCss();
   const node = (
-    <div className={`mh-msheet${refreshWindowClass()}`} role="dialog" aria-modal="true" aria-label={label || (typeof title === 'string' ? title : '')}
+    <div className={`mh-msheet${refreshWindowClass()}${place === 'bottom' ? ' at-bottom' : ''}`} role="dialog" aria-modal="true" aria-label={label || (typeof title === 'string' ? title : '')}
       style={{ zIndex }} onClick={onClose || undefined} {...(dataProps || {})}>
       <div className={`mh-msheet-box ${size}`} onClick={(event) => event.stopPropagation()} style={rim ? { '--mh-msheet-rim': rim } : undefined}>
         {title != null && <div className="mh-msheet-hd"><h3>{title}</h3></div>}
@@ -944,28 +945,30 @@ const QuantityStepper = ({ value, max, onChange, onShort=null, unit='個', maxCl
 //   zIndex … 呼ぶ側の重なり順をそのまま渡す(値は変えない。窓どうしの前後が変わるため)
 const NameEditModal = ({ title, value, onChange, maxLength, onCancel, onSave, border = 'border-indigo-400/70', zIndex = MODAL_Z.dialog }) => (
   <ModalFrame label={title} border={border} onClose={onCancel} narrow zIndex={zIndex}>
-    <h3 className="text-center text-base font-black text-white">{title}</h3>
+    <h3 className="mh-win-hd text-center text-base font-black text-white">{title}</h3>
     <input type="text" value={value} onChange={e => onChange(e.target.value)} maxLength={maxLength} aria-label={title}
       onKeyDown={e => { if (e.key === 'Enter') onSave(); }}
       className="mt-3 w-full min-h-[48px] rounded-xl border border-slate-600 bg-black/50 p-3 text-center font-bold text-white outline-none focus:border-amber-300"/>
     <p className="mt-1 text-right text-[10px] font-bold text-slate-500">{String(value || '').length} / {maxLength}文字</p>
-    <div className="mt-3 grid grid-cols-2 gap-2">
+    <PlateRow className="mt-3">
       <ModalCloseButton onClick={onCancel} label="キャンセル"/>
-      <button type="button" onClick={onSave} className="mh-button mh-button-primary min-h-[48px] rounded-2xl font-black active:scale-[.98]">保存</button>
-    </div>
+      <PlateButton wide onClick={onSave}>保存</PlateButton>
+    </PlateRow>
   </ModalFrame>
 );
 // 確認の窓。title は問いかけ、message は何が起きるか(取り消せるかどうかも書く)。
 // danger のときは決定ボタンを危険な操作の型(mh-button-danger)にする(削除など、元に戻せない操作)
-const ConfirmSheet = ({ title, message='', confirmLabel='OK', danger=false, onConfirm, onCancel }) => (
-  <ModalFrame label={title} border={danger?'border-red-400/70':'border-amber-400/70'} onClose={onCancel} zIndex={MODAL_Z.confirm}>
-    <h3 data-confirm-sheet className={`text-center text-base font-black leading-snug ${danger?'text-red-200':'text-amber-200'}`} style={JA_LABEL_STYLE}>{typeof title==='string'?jaWrap(title):title}</h3>
-    {message&&<p className="mt-3 whitespace-pre-line text-[13px] font-bold leading-relaxed text-slate-200" style={JA_WRAP_STYLE}>{typeof message==='string'?jaWrap(message):message}</p>}
+// outside=false … 窓の外を押しても閉じない / busy … 処理中(両方のボタンを押せなくする)。busyLabel はその間の字
+const ConfirmSheet = ({ title, message='', confirmLabel='OK', danger=false, onConfirm, onCancel, zIndex=MODAL_Z.confirm, outside=true, busy=false, busyLabel='' }) => (
+  <ModalFrame label={title} border={danger?'border-red-400/70':'border-amber-400/70'} onClose={outside?onCancel:null} zIndex={zIndex}>
+    <h3 data-confirm-sheet className={`mh-win-hd${danger?' danger':''} text-center text-base font-black leading-snug ${danger?'text-red-200':'text-amber-200'}`} style={JA_LABEL_STYLE}>{typeof title==='string'?jaWrap(title):title}</h3>
+    {/* 1行の文は真ん中・折れる文は左そろえ(w-fit で箱ごと真ん中へ) */}
+    {message&&<p className="mx-auto mt-3 w-fit whitespace-pre-line text-[13px] font-bold leading-relaxed text-slate-200" style={JA_WRAP_STYLE}>{typeof message==='string'?jaWrap(message):message}</p>}
     {/* 足は「キャンセル(左・副)/ 決める(右・主)」の順(ui-rules §14)。消す操作は赤の板(2026-12-06 束1) */}
     {/* 決める字が長い(7字以上)ときは 320 幅で収まらないので、縦に2段(上が決める) */}
     {String(confirmLabel).length > 6
-      ? <div className="mt-4 grid grid-cols-1 gap-2"><PlateButton wide tone={danger ? 'danger' : 'gold'} onClick={onConfirm}>{confirmLabel}</PlateButton><ModalCloseButton onClick={onCancel} label="キャンセル"/></div>
-      : <div className="mt-4 grid gap-2" style={{ gridTemplateColumns: 'minmax(0,1fr) minmax(0,1.3fr)' }}><ModalCloseButton onClick={onCancel} label="キャンセル"/><PlateButton wide tone={danger ? 'danger' : 'gold'} onClick={onConfirm}>{confirmLabel}</PlateButton></div>}
+      ? <div className="mt-4 grid grid-cols-1 gap-2"><PlateButton wide tone={danger ? 'danger' : 'gold'} disabled={busy} onClick={onConfirm}>{busy && busyLabel ? busyLabel : confirmLabel}</PlateButton><ModalCloseButton onClick={onCancel} disabled={busy} label="キャンセル"/></div>
+      : <PlateRow className="mt-4"><ModalCloseButton onClick={onCancel} disabled={busy} label="キャンセル"/><PlateButton wide tone={danger ? 'danger' : 'gold'} disabled={busy} onClick={onConfirm}>{busy && busyLabel ? busyLabel : confirmLabel}</PlateButton></PlateRow>}
   </ModalFrame>
 );
 
