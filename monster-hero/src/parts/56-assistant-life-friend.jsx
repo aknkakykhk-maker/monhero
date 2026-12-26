@@ -46,7 +46,7 @@ const alfDay = (now = Date.now()) => (typeof assistantLifeDayKey === 'function' 
 const alfDayShift = (day, n) => { const t = Date.parse(`${day}T00:00:00Z`); return Number.isFinite(t) ? new Date(t + n * 86400000).toISOString().slice(0, 10) : day; };
 
 // ---------- 保存の正規化(無い・壊れているときは既定値) ----------
-const alfDefaultState = () => ({ day: null, go: 0, come: 0, look: 0, went: {}, looked: {}, beatP: 0, seen: [], sentAt: 0, sentSig: '', out: null, back: null, wait: [], came: [], photos: [], lastHosts: [], api: null });
+const alfDefaultState = () => ({ day: null, go: 0, come: 0, look: 0, went: {}, looked: {}, beatP: 0, seen: [], sentAt: 0, sentSig: '', out: null, back: null, wait: [], came: [], photos: [], lastHosts: [], api: null, mail: {} });
 const alfNormalizeOut = (o) => {
   if (!o || typeof o !== 'object') return null;
   const ids = Array.isArray(o.ids) ? [...new Set(o.ids.filter(alfValidId))].slice(0, 2) : [];
@@ -63,6 +63,15 @@ const alfNormalizeApi = (o) => {
   const list = Array.isArray(o.list) ? o.list.map(x => (x && (x.kind === 'go' || x.kind === 'come') && alfValidId(x.a) && alfValidId(x.b) && Array.isArray(x.lines) && x.lines.length >= 2 && x.lines.every(okLine)
     ? { kind: x.kind, a: x.a, b: x.b, lines: x.lines.slice(0, 4).map(l => ({ side: l.side, e: typeof l.e === 'string' ? l.e.slice(0, 12) : 'normal', t: l.t })) } : null)).filter(Boolean).slice(0, 6) : [];
   return { day: o.day.slice(0, 10), asked: alfInt(o.asked, 0, 9), list, used: Array.isArray(o.used) ? o.used.filter(k => typeof k === 'string').slice(-12) : [] };
+};
+// 送ったが、届いたかの返事をまだ受け取っていない置き手紙 { 相手: { day, at, word, note, name, to, ids } }(2026-12-26)。照合が済んだら消す・2日で消える
+const alfNormalizeMail = (v, now = Date.now()) => {
+  const o = {};
+  if (v && typeof v === 'object' && !Array.isArray(v)) for (const [k, m] of Object.entries(v).slice(0, 100)) {
+    if (!alfSafeOther(k) || !m || typeof m !== 'object' || !/^\d{4}-\d{2}-\d{2}$/.test(String(m.day)) || !Number.isFinite(m.at) || m.at < now - 2 * 86400000 || m.at > now + 86400000) continue;
+    o[k] = { day: m.day, at: m.at, word: m.word === ALF_WORD_FREE ? ALF_WORD_FREE : alfInt(m.word, 0, ALF_WORDS - 1), note: alfStr(m.note, ALF_NOTE_MAX), name: alfStr(m.name, 20), to: alfValidId(m.to) ? m.to : null, ids: Array.isArray(m.ids) ? m.ids.filter(alfValidId).slice(0, 2) : [] };
+  }
+  return o;
 };
 const normalizeAssistantLifeFriend = (v) => {
   const d = alfDefaultState();
@@ -81,7 +90,7 @@ const normalizeAssistantLifeFriend = (v) => {
     // 帰ってきたあと、まだ「おかえり」を見ていない前の外出(back の次から古い順)。無い保存は空
     wait: (Array.isArray(v.wait) ? v.wait : []).map(alfNormalizeOut).filter(o => o && !o.seen).slice(0, ALF_WAIT_MAX), came, photos,
     lastHosts: Array.isArray(v.lastHosts) ? v.lastHosts.filter(alfSafeOther).slice(0, 10) : [],
-    api: alfNormalizeApi(v.api),
+    api: alfNormalizeApi(v.api), mail: alfNormalizeMail(v.mail),
   };
 };
 const normalizeAssistantLifeFriendSettings = (v) => {
@@ -460,10 +469,17 @@ const alfFetchVisits = async (force = false) => {
   if (mode === 'off') return [];
   const self = await alfSelf();
   if (!self) return [];
+  void alfMailSettle(); // 返事を受け取れなかった置き手紙があれば照合する(無ければ通信しない)
   if (!force && Date.now() - _alfVisitsAt < alfLimits().readMs) return ALF_STORE.state.visits;
   try {
     const from = alfDayShift(alfDay(), -7);
-    const rows = await alfRequest(`${ALF_TABLE_VISITS}?select=id,kind,visitor_id,host_id,day,assistants,word,thanks,note,note_to,created_at&or=(host_id.eq.${self},visitor_id.eq.${self})&day=gte.${from}&order=created_at.desc&limit=60`);
+    const query = `${ALF_TABLE_VISITS}?select=id,kind,visitor_id,host_id,day,assistants,word,thanks,note,note_to,created_at&day=gte.${from}&order=created_at.desc&limit=60`;
+    let rows = await alfRequest(`${query}&or=(host_id.eq.${self},visitor_id.eq.${self})`);
+    // 自分がまとめて書いた分で、届いた手紙の枠が埋まらないようにする。
+    if (Array.isArray(rows) && rows.length === 60) {
+      const incoming = await alfRequest(`${query}&host_id=eq.${self}&kind=in.(player,go)`);
+      rows = [...new Map([...rows, ...incoming].map(r => [r.id, r])).values()];
+    }
     const visits = (Array.isArray(rows) ? rows : []).map(r => (r && Number.isFinite(r.id) && ['go', 'come', 'player'].includes(r.kind) && alfSafeOther(r.visitor_id) && alfSafeOther(r.host_id) ? {
       id: r.id, kind: r.kind, visitor: r.visitor_id, host: r.host_id, day: String(r.day || '').slice(0, 10),
       ids: Array.isArray(r.assistants) ? r.assistants.filter(alfValidId).slice(0, 2) : [], word: r.word === 12 ? 12 : alfInt(r.word, 0, ALF_WORDS - 1),
@@ -493,7 +509,7 @@ const alfPostVisitR = async ({ kind, visitor, host, ids = [], word = 0, note = '
     const extra = { ...(note ? { note } : {}), ...(noteTo && alfValidId(noteTo) ? { note_to: noteTo } : {}) };
     await alfRequest(ALF_TABLE_VISITS, { method: 'POST', prefer: 'return=minimal', body: { kind, visitor_id: visitor, host_id: host, day: alfDay(), assistants: ids, word, ...extra } });
     return { ok: true, reason: '' };
-  } catch (e) { return { ok: false, reason: alfRefusalText(e) }; }
+  } catch (e) { return { ok: false, reason: alfRefusalText(e), duplicate: e.status === 409, unknown: !e.notReady && (!e.status || e.status >= 500) }; }
 };
 const alfPostVisit = async (args) => (await alfPostVisitR(args)).ok;
 // 自分の控えを送る(10分に1回まで・thin は1時間・中身が前と同じなら送らない。日が変わったら1回は送り直して「新しい控え」にする)
@@ -727,34 +743,95 @@ const assistantLifeFriendCanLook = (hostId) => {
   if ((st.look || 0) >= lim.look) return 'max';
   return 'ok';
 };
-// 置き手紙を残して帰る(1日3軒・同じ家は1日1回。ビートP 50・初めての家なら写真1枚。助手の行き来のおみやげと合わせて1日300Pまで)
+// 置き手紙を残して帰る(同じ家は1日1通。ビートP 50・初めての家なら写真1枚)
 //   talked … 声をかけた相手の家の助手(置き手紙に「ドラと話した」と出る)。相手の端末・保存には何も書かない
-const assistantLifeFriendLeaveNote = async (hostId, { word = 0, talked = [], name = '', note = '', noteTo = null } = {}) => {
+const assistantLifeFriendLeaveNote = async (hostId, { word = 0, talked = [], name = '', note = '', noteTo = null, checkBeforeSend = null } = {}) => {
   await ALF_STORE.load();
   alfToday();
   const can = assistantLifeFriendCanLook(hostId);
   if (can !== 'ok') return { ok: false, reason: can === 'done' ? '今日はこの家にもう置き手紙を残しました' : can === 'max' ? '今日はもう訪ねられません(朝4時に戻ります)' : 'フレンドの家との行き来が「切」になっています' };
   const self = await alfSelf();
   if (!self) return { ok: false, reason: 'この端末では、まだフレンドの機能が使えません' };
-  if (!(await alfEnsureHouse())) return { ok: false, reason: 'あなたの家の様子をまだ届けられていません。電波のよい所でもう1度' };
+  if (!(await alfEnsureHouse())) return { ok: false, retry: true, reason: 'あなたの家の様子をまだ届けられていません。電波のよい所でもう1度' };
   const ids = [...new Set((talked || []).filter(alfValidId))].slice(0, 2);
   const nc = alfNoteCheck(note);
   if (!nc.ok) return { ok: false, reason: nc.reason };
   if (word === ALF_WORD_FREE && !nc.text) return { ok: false, reason: '言葉を書くか、下の一言を選んでください' };
-  const r = await alfPostVisitR({ kind: 'player', visitor: self, host: hostId, ids, word: word === ALF_WORD_FREE ? ALF_WORD_FREE : alfInt(word, 0, ALF_WORDS - 1), note: nc.text, noteTo: alfValidId(noteTo) ? noteTo : null });
-  if (!r.ok) return { ok: false, reason: r.reason };
+  if (_alfMailFlying.has(hostId)) return { ok: false, reason: 'この家への置き手紙を送っている途中です' };
+  _alfMailFlying.add(hostId);
+  try { return await alfSendNote(hostId, { self, ids, name, word: word === ALF_WORD_FREE ? ALF_WORD_FREE : alfInt(word, 0, ALF_WORDS - 1), note: nc.text, noteTo: alfValidId(noteTo) ? noteTo : null, checkBeforeSend }); }
+  finally { _alfMailFlying.delete(hostId); }
+};
+// 送る前に「返事待ち」を残し、返事が分かったら外す。返事だけ届かなかった1通は、次の照合で受け取り(写真・ビートP・ミッション)を1回だけ済ませる
+const _alfMailFlying = new Set();
+const alfNoteGiftId = (hostId, day) => `alf_player_${day}_${hostId.slice(0, 12)}`; // 同じ id のギフトは2回届かない(grantGiftOnce)
+const alfMailRows = (self, day) => alfRequest(`${ALF_TABLE_VISITS}?select=host_id,word,note&kind=eq.player&visitor_id=eq.${self}&day=eq.${day}`);
+const alfMailWait = (hostId, m) => { const st = alfToday(); const mail = { ...st.mail }; if (m) mail[hostId] = m; else if (mail[hostId]) delete mail[hostId]; else return; alfSaveSt({ ...st, mail }); };
+// 返事待ちの1通が届いていたら、受け取りを済ませる。もう済んでいる・別の手紙なら null
+const alfMailLate = async (hostId, row) => {
+  const m = (alfToday().mail || {})[hostId];
+  if (!m || !row) return null;
+  if (row.word !== m.word || (row.note || '') !== m.note || (m.day === alfDay() && alfToday().looked[hostId])) { alfMailWait(hostId, null); return null; }
+  // 別の画面(タブ)で受け取りが済んでいたら、印だけ合わせる(ミッションを2回数えない)
+  let gifts = null;
+  try { gifts = await storeGet('mh_gifts', [], false); } catch {}
+  if ((alfToday().mail || {})[hostId] !== m) return null; // 読んでいる間に、もう片方の照合が済ませた
+  if (Array.isArray(gifts) && gifts.some(g => g && g.id === alfNoteGiftId(hostId, m.day))) {
+    alfMailWait(hostId, null);
+    const st = alfToday();
+    if (m.day === st.day) alfSaveSt({ ...st, look: st.look + 1, looked: { ...st.looked, [hostId]: 1 } });
+    return null;
+  }
+  return { ...await alfFinishNote(hostId, { name: m.name, word: m.word, note: m.note, noteTo: m.to, ids: m.ids, day: m.day }), word: m.word };
+};
+let _alfSettling = null;
+const alfMailSettle = () => {
+  if (_alfSettling || !Object.keys(ALF_STORE.state.st.mail || {}).length) return _alfSettling || Promise.resolve();
+  _alfSettling = (async () => {
+    const self = await alfSelf(); if (!self) return;
+    for (const day of new Set(Object.values(alfToday().mail || {}).map(m => m.day))) {
+      const rows = await alfMailRows(self, day);
+      for (const [id, m] of Object.entries(alfToday().mail || {})) {
+        if (m.day !== day || _alfMailFlying.has(id)) continue;
+        const row = rows.find(v => v.host_id === id);
+        if (row) await alfMailLate(id, row);
+        else if (Date.now() - m.at > 120000) alfMailWait(id, null); // 届いていない(遅れて届くことがあるので、2分は待つ)
+      }
+    }
+  })().catch(() => {}).finally(() => { _alfSettling = null; });
+  return _alfSettling;
+};
+const alfSendNote = async (hostId, { self, ids, name, word, note, noteTo, checkBeforeSend }) => {
+  const day = alfDay();
+  const rowOf = async () => (await alfMailRows(self, day)).find(v => v.host_id === hostId);
+  const waiting = ((alfToday().mail || {})[hostId] || {}).day === day;
+  try {
+    // 前の1通の返事待ちなら、送り直す前に照合する
+    if (waiting) { const late = await alfMailLate(hostId, await rowOf()); if (late) return late; }
+  } catch { return { ok: false, unknown: true, reason: alfRefusalText(null) }; }
+  if (checkBeforeSend && !checkBeforeSend()) return { ok: false, reason: '対象外' };
+  alfMailWait(hostId, { day, at: Date.now(), word, note, name: alfStr(name, 20), to: noteTo, ids });
+  const r = await alfPostVisitR({ kind: 'player', visitor: self, host: hostId, ids, word, note, noteTo });
+  // 返事待ちが無かったのに「もう届いている」なら、別の端末や画面から送った分。ここでは受け取らない
+  if (r.duplicate && waiting) { try { const late = await alfMailLate(hostId, await rowOf()); if (late) return late; } catch { return { ok: false, unknown: true, reason: alfRefusalText(null) }; } }
+  if (!r.ok) { if (!r.unknown) alfMailWait(hostId, null); return r; }
+  return alfFinishNote(hostId, { name, word, note, noteTo, ids, day });
+};
+const alfFinishNote = async (hostId, { name, word, note, noteTo, ids, day }) => {
   // 自分が残した置き手紙の控え(30日・50通まで・56-assistant-life-friend-sent)
-  if (typeof alfSentRecord === 'function') void alfSentRecord({ host: hostId, name, to: alfValidId(noteTo) ? noteTo : null, word: word === ALF_WORD_FREE ? ALF_WORD_FREE : alfInt(word, 0, ALF_WORDS - 1), note: nc.text });
+  if (day === alfDay() && typeof alfSentRecord === 'function') void alfSentRecord({ host: hostId, name, to: alfValidId(noteTo) ? noteTo : null, word: word === ALF_WORD_FREE ? ALF_WORD_FREE : alfInt(word, 0, ALF_WORDS - 1), note });
   // ミッションの「フレンドの家へ行く」と「助手とふれあう」(2026-11-08)
   if (typeof missionNotify === 'function') { missionNotify('friendVisit'); missionNotify('assistantTouch'); }
-  const cur = alfToday();
+  const { [hostId]: _done, ...mail } = alfToday().mail || {};
+  const cur = { ...alfToday(), mail };
   const firstHere = !cur.photos.some(p => p.host === hostId);
-  const photos = firstHere ? [...cur.photos, { host: hostId, name: alfStr(name, 20) || 'フレンド', day: cur.day, ids: [], theirs: ids }].slice(-60) : cur.photos;
-  const marked = { ...cur, look: cur.look + 1, looked: { ...cur.looked, [hostId]: 1 }, photos };
+  const photos = firstHere ? [...cur.photos, { host: hostId, name: alfStr(name, 20) || 'フレンド', day, ids: [], theirs: ids }].slice(-60) : cur.photos;
+  const marked = day !== cur.day ? { ...cur, photos } : { ...cur, look: cur.look + 1, looked: { ...cur.looked, [hostId]: 1 }, photos };
   alfSaveSt(marked);
-  const got = await alfGiveBeatP('look', `alf_player_${cur.day}_${hostId.slice(0, 12)}`, marked);
+  const got = await alfGiveBeatP('look', alfNoteGiftId(hostId, day), marked);
   // 置き手紙のビートPは、助手のおみやげの1日300Pの数(st.beatP)には入れない
-    return { ok: true, beatP: got, photo: firstHere };
+  if (day === alfDay() && typeof albMark === 'function') await albMark(hostId, 'note'); // おなじみ度の「置き手紙」(付いていれば何もしない)
+  return { ok: true, beatP: got, photo: firstHere };
 };
 
 // ---------- 置き手紙の自由文(2026-11-08 社長「置き手紙は自由文もうてるようにしたい」) ----------
@@ -1155,7 +1232,7 @@ function AlfFriendHouseView({ friend, onClose }) {
     setConfirm(null);
     setLeaving(null); setRoomId(null); setTalk(null); setNoteText('');
     if (r && r.ok) bondMark('note');
-    setDone(r && r.ok ? `✉️ 置き手紙${alfWordQuote(word)}を残しました${r.photo ? '・📷 写真1枚' : ''}${r.beatP ? `・🎁 ビートP ${r.beatP}(ギフトに届きます)` : ''}` : `⚠️ ${(r && r.reason) || '置き手紙を残せませんでした(時間をおいてもう1度)'}`);
+    setDone(r && r.ok ? `✉️ 置き手紙${alfWordQuote(r.word ?? word)}を残しました${r.photo ? '・📷 写真1枚' : ''}${r.beatP ? `・🎁 ビートP ${r.beatP}(ギフトに届きます)` : ''}` : `⚠️ ${(r && r.reason) || '置き手紙を残せませんでした(時間をおいてもう1度)'}`);
   };
   // 自由文があるときは確認を出してから送る
   const ask = (word) => { const c = alfNoteCheck(noteText); if (c.ok && c.text) { setNoteWarn(''); setConfirm({ word, warn: '', busy: false }); } else void leave(word); };
@@ -1412,14 +1489,236 @@ function AssistantLifeFriendProfileVisit({ friendId, friendName, autoOpen = fals
     </div>);
 }
 // 置き手紙の一覧と行き来の設定の中身(前のページと段11の型の窓で同じ物を使う)
+// まとめて書く・まとめてお礼。入力と進み具合は窓の中だけ。書いた控えは従来どおり。
+// 一覧の直近60件だけでは本日分が欠け得るため、送った分は日付と本人を絞って照合する。
+const alfMailAllowed = (s, id, free) => s.mode !== 'off' && s.settings.open && s.selfId !== id
+  && s.roster.some(f => f.id === id) && !s.settings.muted.includes(id)
+  && !s.settings.noteOff.includes(id) && (!free || s.settings.noteShow);
+const alfMailChecked = ({ word, note }) => {
+  const c = alfNoteCheck(note);
+  if (!c.ok || (word === ALF_WORD_FREE && !c.text)) return { error: c.reason || '言葉の入力が必要です' };
+  return { word, note: c.text, text: [ALF_WORD_TEXTS[word], c.text].filter(Boolean).join(' ') };
+};
+// 一度に1件。古い名簿に頼らず、相手ごとに承認関係と今の設定を再確認する。
+const alfMailOne = async (job, self, day, sent, stopped) => {
+  const { id, name, visit, word, note } = job;
+  const skip = { status: '対象外' };
+  const allowed = () => !stopped() && day === alfDay() && ALF_STORE.state.selfId === self
+    && alfMailAllowed(ALF_STORE.state, id, !!note);
+  if (!allowed()) return skip;
+  const pair = friendLinkView(self, await friendsFetchPair(self, id));
+  if (!pair || pair.otherId !== id || pair.status !== FRIEND_STATUS.ACCEPTED || !allowed()) return skip;
+  if (visit) {
+    const current = assistantLifeFriendNotes().find(n => n.id === visit && n.who === id && n.dir === 'in');
+    if (!current || (current.note && !ALF_STORE.state.settings.noteShow)) return skip;
+    if (current.thanks != null) return { status: 'お礼済み' };
+    // 通信が切れても、先に届いたお礼を上書きしない。
+    const path = `${ALF_TABLE_VISITS}?id=eq.${visit}&visitor_id=eq.${id}&host_id=eq.${self}&select=id,thanks`;
+    const updated = await alfRequest(path + '&thanks=is.null', { method: 'PATCH', prefer: 'return=representation', body: { thanks: word } });
+    const row = updated[0] || (await alfRequest(path))[0];
+    if (!row || row.id !== visit || !Number.isInteger(row.thanks)) return skip;
+    ALF_STORE.set({ visits: ALF_STORE.state.visits.map(v => v.id === visit ? { ...v, thanks: row.thanks } : v) });
+    return { status: 'お礼済み' };
+  }
+  const c = alfMailChecked(job);
+  if (c.error || c.note !== note || !alfOpenHouses('look').some(f => f.id === id)) return skip;
+  const same = row => row.word === word && (row.note || '') === note;
+  const prior = sent.find(row => row.host_id === id);
+  if (prior) {
+    // 前に送った1通の返事だけが届かなかった場合は、ここで受け取りを済ませる
+    const late = await alfMailLate(id, prior);
+    return { status: same(prior) ? '送信済み' : '別の手紙を送信済み', beatP: late ? late.beatP : 0 };
+  }
+  const r = await assistantLifeFriendLeaveNote(id, { name, note, word, checkBeforeSend: allowed });
+  if (r.ok) return { status: '送信済み', beatP: r.beatP };
+  if (r.duplicate) {
+    const row = (await alfMailRows(self, day)).find(v => v.host_id === id);
+    if (row) return { status: same(row) ? '送信済み' : '別の手紙を送信済み' };
+  }
+  if (r.unknown) return { status: '要確認', retry: true, unknown: true };
+  return { status: r.reason, retry: !!r.retry };
+};
+
+function AlfMailEditor({ value, onChange, recent, free }) {
+  return <>
+    <select aria-label="一言" data-alf-mail-word value={value.word} onChange={e => onChange({ word: Number(e.target.value), note: '' })}>
+      {ALF_WORD_TEXTS.map((w, i) => <option key={i} value={i}>{w}</option>)}
+      {free && <option value={ALF_WORD_FREE}>自由文</option>}
+    </select>
+    {free && <input type="text" aria-label="自由文" data-alf-mail-input maxLength={ALF_NOTE_MAX} placeholder={`自由文（${ALF_NOTE_MAX}字まで）`}
+      value={value.note} onChange={e => onChange({ word: ALF_WORD_FREE, note: e.target.value })}/>}
+    {recent.length > 0 && <select aria-label="前に使った言葉" data-alf-mail-recent value="" onChange={e => { if (e.target.value) onChange(recent[Number(e.target.value) - 1]); }}>
+      <option value="">前の言葉</option>
+      {recent.map((v, i) => <option key={i} value={i + 1}>{v.text}</option>)}
+    </select>}
+  </>;
+}
+
+function AlfMailSheet({ s, inbox, notes, fresh, onClose }) {
+  const [day] = React.useState(() => alfDay());
+  const [expired, setExpired] = React.useState(false);
+  const [snapshot, setSnapshot] = React.useState(null);
+  const [base, setBase] = React.useState({ word: 7, note: '' });
+  const [except, setExcept] = React.useState(new Set());
+  const [custom, setCustom] = React.useState(new Map());
+  const [edit, setEdit] = React.useState(null);
+  const [thanks, setThanks] = React.useState(0);
+  const [jobs, setJobs] = React.useState(null);
+  const [busy, setBusy] = React.useState(false);
+  const lock = React.useRef(false), stop = React.useRef(false);
+  const self = s.selfId;
+  const load = async () => {
+    setSnapshot(null);
+    try {
+      alfToday();
+      if (!alfSafeOther(self)) throw new Error('宛先の確認待ち');
+      const roster = friendsGroup(self, await sbFetchFriendLinks(self)).friends;
+      const valid = new Set(roster.map(f => f.otherId));
+      const sent = new Set();
+      if (!inbox) {
+        await alfSentLoad();
+        await alfMailSettle(); // 前に返事を受け取れなかった1通があれば、先に受け取りを済ませる
+        for (const row of await alfMailRows(self, day)) sent.add(row.host_id);
+      }
+      setSnapshot({ valid, sent });
+    } catch { setSnapshot({ failed: true }); }
+  };
+  React.useEffect(() => { void load(); return () => { stop.current = true; }; }, []);
+  const valid = id => snapshot && snapshot.valid && snapshot.valid.has(id);
+  const free = s.settings.noteShow;
+  const visible = notes.filter(n => valid(n.who) && !s.settings.muted.includes(n.who));
+  const pending = visible.filter(n => n.dir === 'in' && n.thanks == null && alfMailAllowed(s, n.who, !!n.note));
+  const recent = [];
+  if (!inbox && snapshot && !snapshot.failed) for (const v of alfSentList(s)) {
+    if (!valid(v.host) || !alfMailAllowed(s, v.host, !!v.note)) continue;
+    const c = alfMailChecked(v);
+    if (c.text && !recent.some(t => t.text === c.text)) recent.push(c);
+    if (recent.length === 8) break;
+  }
+  const delivered = inbox ? [] : s.roster.filter(f => valid(f.id) && !s.settings.muted.includes(f.id) && !s.settings.noteOff.includes(f.id)
+    && (snapshot.sent.has(f.id) || (s.st.day === day && s.st.looked[f.id])));
+  const sentNames = delivered.length > 0 ? <details data-alf-mail-sent>
+    <summary style={{ cursor: 'pointer', lineHeight: '44px' }}>今日送信済み　{delivered.length}人</summary>
+    {delivered.map(f => <p key={f.id}>{f.name}さん</p>)}
+  </details> : null;
+  const people = inbox ? [] : alfOpenHouses('look').filter(f => valid(f.id) && alfMailAllowed(s, f.id, false)
+    && !snapshot.sent.has(f.id) && assistantLifeFriendCanLook(f.id) === 'ok');
+  const chosen = people.filter(f => !except.has(f.id)).map(f => ({ id: f.id, name: f.name, ...alfMailChecked(custom.get(f.id) || base) }));
+  const error = chosen.find(v => v.error || (!free && v.note));
+  const field = custom.get(edit) || base;
+  const preview = alfMailChecked(field);
+  const update = v => edit ? setCustom(new Map(custom).set(edit, v)) : setBase(v);
+  const remaining = jobs && jobs.filter(j => j.retry);
+  const run = async () => {
+    if (day !== alfDay()) { setExpired(true); return; }
+    if (lock.current || (!jobs && error)) return;
+    lock.current = true; stop.current = false; setBusy(true);
+    const initial = inbox ? pending.map(n => ({ id: n.who, name: n.name, visit: n.id, word: thanks })) : chosen;
+    const queue = jobs ? jobs.slice() : initial.map(j => ({ ...j, status: '未送信', retry: true }));
+    setJobs(queue.slice());
+    try {
+      const sent = inbox ? [] : await alfMailRows(self, day);
+      for (const [i, job] of queue.entries()) {
+        if (stop.current || day !== alfDay()) break;
+        if (!job.retry) continue;
+        queue[i] = { ...job, status: '確認中' }; setJobs(queue.slice());
+        let result;
+        try { result = await alfMailOne(job, self, day, sent, () => stop.current); }
+        catch { result = { status: '要確認', retry: true }; }
+        // 承認関係を確認中に停止した1人は、再開時に改めて確認する。
+        if (result.status === '対象外' && (stop.current || day !== alfDay())) result = { status: '未送信', retry: true };
+        queue[i] = { ...job, retry: false, ...result }; setJobs(queue.slice());
+        if (result.retry) break;
+      }
+    } catch { /* 照合できないときは送らず、未送信のまま残す */ }
+    finally { lock.current = false; setBusy(false); }
+  };
+  const done = jobs ? jobs.filter(j => j.status === '送信済み' || j.status === 'お礼済み').length : 0;
+  const title = jobs ? (busy ? '送信中' : '送信結果') : inbox ? '届いた置き手紙' : edit ? `${people.find(f => f.id === edit)?.name || ''}さんの言葉` : '置き手紙をまとめて書く';
+  return <AluSheet title={title} onClose={() => { if (!lock.current) onClose(); else stop.current = true; }}>
+    <style>{`
+.alf-mail{display:flex;flex-direction:column;min-height:0;gap:8px;overflow-wrap:anywhere}
+.alf-mail .scroll{min-height:0;overflow-y:auto;overscroll-behavior:contain;display:grid;gap:8px;grid-auto-rows:max-content;padding:2px 2px 4px}
+.alf-mail select,.alf-mail input[type=text]{width:100%;min-width:0;height:44px;padding:0 8px;border-radius:12px;background:#151130;border:1px solid #8c8196;color:white;font-size:16px}
+.alf-mail select{font-size:13px}
+.alf-mail .draft,.alf-mail .recipients{min-width:0}
+.alf-mail .draft{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.alf-mail .draft>:not(select),.alf-mail .draft select:only-of-type{grid-column:1/-1}
+.alf-mail .draft input{grid-row:3}
+@media (min-width:540px) and (orientation:landscape){
+.alf-mail .scroll.compose{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;column-gap:16px}
+.alf-mail [data-alf-notes]+.foot{grid-template-columns:repeat(2,minmax(0,1fr));align-items:center}
+}
+.alf-mail .paper{padding:12px;border-radius:4px 12px 12px 4px;border-left:4px solid #db7596;background:#fff3da;color:#422432;font-weight:900}
+.alf-mail .paper small{font-size:11px;color:#834763;display:block;margin-bottom:4px}
+.alf-mail .line{display:flex;align-items:center;gap:8px;min-height:44px;padding:4px 0;border-bottom:1px solid #ffffff30}
+.alf-mail .line label{min-width:0;flex:1;display:flex;align-items:center;gap:8px;min-height:44px}
+.alf-mail .line input{flex:none;width:20px;height:20px;accent-color:#eb76aa}
+.alf-mail .line .mhg-plate{padding:0 8px;flex:none;min-width:64px}
+.alf-mail .foot{flex:none;display:grid;gap:8px;grid-template-columns:1fr;min-width:0}
+.alf-mail [data-alf-note]{padding:8px 0}
+.alf-mail [data-alf-note] p{font-size:13px}
+.alf-mail [data-alf-note] button{min-height:44px;font-size:11px}
+.alf-mail [role=alert]{color:#ffb3bd}
+.alf-mail .foot .mhg-plate{min-width:0;padding:0 8px}
+`}</style>
+    <div className="alf-mail" data-alf-mail={inbox ? 'read' : 'write'}>
+      {!snapshot ? '宛先を確認中…' : snapshot.failed ? <><p>通信できませんでした</p><PlateButton thin onClick={load}>再確認</PlateButton></>
+      : jobs ? <>
+        <div role="status" data-alf-mail-result><strong className="alu-num">{done} / {jobs.length}</strong> 通{!inbox && `　ビートP +${jobs.reduce((n, j) => n + (j.beatP || 0), 0)}`}</div>
+        <div className="scroll">{jobs.map(j => <div key={j.visit || j.id} className="line" data-alf-mail-status={j.status}><span style={{ flex: 1 }}>{j.name}さん</span><span>{j.status}</span></div>)}</div>
+        <div className="foot">{busy ? <PlateButton thin onClick={() => { stop.current = true; }}>ここで止める</PlateButton>
+          : remaining.length > 0 && (day !== alfDay() ? <p>朝4時を過ぎました。宛先の再確認が必要です。</p> : <>
+            <p className="alu-n">送信済みを確認後、未送信分のみ送信</p>
+            <PlateButton wide tone="pink" data-alf-mail-retry onClick={run}>再確認して続ける</PlateButton></>)}</div>
+      </> : expired || day !== alfDay() ? <p>朝4時を過ぎました。置き手紙を開き直してください。</p> : inbox ? <>
+        <div className="scroll" data-alf-notes><div className="alu-n">この7日の受信　新しい順に60通まで</div><AlfNotesBody s={s} notes={visible} fresh={fresh} /></div>
+        {pending.length > 0 && <div className="foot">
+          <select aria-label="お礼の言葉" value={thanks} onChange={e => setThanks(Number(e.target.value))}>{ALF_THANKS_TEXTS.map((t, i) => <option key={i} value={i}>{t}</option>)}</select>
+          <PlateButton wide tone="pink" data-alf-mail-thanks onClick={run}>{pending.length}通にお礼を返す</PlateButton>
+        </div>}
+      </> : !people.length ? <div className="scroll">{sentNames}<p>{!s.settings.open ? '行き来の設定が「切」です' : !s.roster.length ? 'フレンドの登録後に利用できます' : '今日送れる相手はいません。朝4時に更新されます。'}</p></div>
+      : <>
+        <div className="scroll compose" key={edit || 'all'}>
+          <div className="draft">
+          <div className="paper" data-alf-mail-preview><small>届く見本　{edit ? 'この人だけ' : '共通の言葉'}</small>{preview.text || '―'}</div>
+          <AlfMailEditor value={field} onChange={update} free={free} recent={recent}/>
+          <p className="alu-n">{free ? '自由文の表示は相手の設定次第。連絡先・本名は入力不可' : '自由文が非表示のため、一言のみ'}</p>
+          </div>
+          {edit ? <PlateButton thin onClick={() => { const m = new Map(custom); m.delete(edit); setCustom(m); setEdit(null); }}>共通の言葉に戻す</PlateButton> : <div className="recipients">
+            {sentNames}
+            <div className="line"><span className="alu-h" style={{ flex: 1 }}>宛先　{chosen.length}人</span>
+              <PlateButton thin onClick={() => setExcept(new Set(chosen.length ? people.map(f => f.id) : []))}>{chosen.length ? '全て外す' : '全て選ぶ'}</PlateButton></div>
+            {people.map(f => {
+              const c = alfMailChecked(custom.get(f.id) || base);
+              return <div key={f.id} className="line">
+                <label><input type="checkbox" data-alf-mail-to={f.id} checked={!except.has(f.id)} onChange={e => {
+                  const next = new Set(except); if (e.target.checked) next.delete(f.id); else next.add(f.id); setExcept(next);
+                }}/><span>{f.name}さん<span className="alu-n" style={{ display: 'block' }}>{custom.has(f.id) ? c.text || '入力を確認' : '共通'}</span></span></label>
+                <PlateButton thin data-alf-mail-edit={f.id} disabled={except.has(f.id)} onClick={() => setEdit(f.id)}>変更</PlateButton>
+              </div>;
+            })}
+          </div>}
+        </div>
+        <div className="foot">
+          {(edit ? preview.error : error) && <p role="alert">{edit ? preview.error : `${error.name}さん　${error.error || '自由文は非表示'}`}</p>}
+          {edit ? <PlateButton wide tone="pink" disabled={!!preview.error} data-alf-mail-done onClick={() => setEdit(null)}>決定</PlateButton>
+            : <PlateButton wide tone="pink" data-alf-mail-send disabled={!chosen.length || !!error || day !== alfDay()} onClick={run}
+              gain={`ビートP +${chosen.length * ALF_BEAT_P.look}`}>{chosen.length}人に送る</PlateButton>}
+        </div>
+      </>}
+    </div>
+  </AluSheet>;
+}
+
 function AlfNotesBody({ s, notes, fresh = [] }) {
   return (<>
-    {notes.length ? notes.slice(0, 12).map(n => (
+    {notes.length ? notes.map(n => (
       <div key={n.id} className="border-b border-slate-700/60 py-1 last:border-0" data-alf-note={n.kind}>
         <p className="text-[11px] leading-snug text-slate-100">
           {fresh.includes(n.id) && <><AlfNew/>{' '}</>}<span className="whitespace-nowrap text-slate-400">{alfAgoText(n.at)}</span>{' '}
           {n.dir === 'away' ? <><span className="break-words">［助手］{n.ids.map(assistantLifeName).join('・')}</span>が<span className="break-words">［プレイヤー］{n.name}さんの家へ</span>遊びに行っていた</>
-            : n.kind === 'player' ? <><span className="break-words">［プレイヤー］{n.name}さん</span>が{n.noteTo ? <span className="break-words">［助手］{assistantLifeName(n.noteTo)}あてに</span> : '訪ねてくれた'}{alfWordQuote(n.word)}{n.ids.length ? <span className="break-words">・［助手］{n.ids.map(assistantLifeName).join('・')}と話した</span> : null}</>
+            : n.kind === 'player' ? <><span className="break-words">［プレイヤー］<span className="inline-block">{n.name}さん</span></span>が{n.noteTo ? <span className="break-words">［助手］{assistantLifeName(n.noteTo)}あてに</span> : '訪ねてくれた'}{alfWordQuote(n.word)}{n.ids.length ? <span className="break-words">・［助手］{n.ids.map(assistantLifeName).join('・')}と話した</span> : null}</>
             : <><span className="break-words">［プレイヤー］{n.name}さんの［助手］{n.ids.map(assistantLifeName).join('・')}</span>が来た{alfWordQuote(n.word)}</>}
         </p>
         {n.dir === 'in' && n.note ? (s.settings.noteShow && !s.settings.noteOff.includes(n.who)
@@ -1602,7 +1901,6 @@ function AssistantLifeVisitTyped({ life, tabs, tab = 'visit', onTab, onBack }) {
   const goSub = !best ? '' : nb && nb.next ? `あと${nb.next.need}個でLv${nb.lv + 1}` : cameToday(best.id) ? 'お返しに' : `家に${homeN(best)}人`;
   const lookAll = houses.map(h => assistantLifeFriendCanLook(h.id));
   const goWhy = best ? '' : !houses.length ? 'フレンドが助手ライフを開くと、その人の家を訪ねられます' : lookAll.includes('max') ? '今日はもう3軒訪ねました' : '今日訪ねられる家は、もう全部訪ねました';
-  const lastIn = notes.find(n => n.dir === 'in');
   const houseRow = (f) => {
     const can = assistantLifeFriendCanLook(f.id); const b = bondOf(f.id);
     // 行(束7・r1206-010): 「🚪 訪ねる」「⋯」の白い丸と「🏠 Lv」の札をやめ、顔 + 名前 + 薄い板の行を区切り線で。おなじみ度の Lv は2行目へ(名前が切れにくい)
@@ -1623,10 +1921,8 @@ function AssistantLifeVisitTyped({ life, tabs, tab = 'visit', onTab, onBack }) {
   };
   const card = 'mt-1.5 rounded-2xl border border-amber-300/25 bg-slate-900/85 p-2';
   const sec = 'mt-3 inline-block rounded-full bg-slate-950/85 px-2.5 py-0.5 text-[12px] font-black text-amber-200 shadow';
-  const sheetNode = sheet === 'notes' ? (
-    <AluSheet title="置き手紙" gain="お礼を返すと、相手のお客さん帳に残る" onClose={() => setSheet(null)}>
-      <div data-alf-notes><AlfNotesBody s={s} notes={notes} fresh={fresh} /></div>
-    </AluSheet>)
+  const sheetNode = sheet === 'notes' || sheet === 'write' ? (
+    <AlfMailSheet s={s} notes={notes} inbox={sheet === 'notes'} fresh={fresh} onClose={() => setSheet(null)}/>)
     : sheet === 'guests' ? (
       <AluSheet title="お客さん帳(この7日)" gain="おなじみ度(来てくれた日にスタンプ1個)" onClose={() => setSheet(null)}>
         {typeof AlfGuestBook === 'function' ? <AlfGuestBook s={s} card={card} sec={sec} onVisit={(h) => { setSheet(null); setVisit(h); }} /> : null}
@@ -1681,6 +1977,12 @@ function AssistantLifeVisitTyped({ life, tabs, tab = 'visit', onTab, onBack }) {
       {best ? <span className="alu-fv-name" style={{ display: 'block' }}>{`${best.name}さんの家を訪ねる`}</span> : '訪ねる'}
     </PlateButton>
     {goWhy ? <div className="alu-n" style={{ marginTop: -4 }} data-assistant-life-visit-why>{goWhy}</div> : null}
+    <div className="alu-fv-more" data-alf-mail-actions>
+      <PlateButton thin data-assistant-life-visit-open="write" onClick={() => setSheet('write')}>まとめて書く</PlateButton>
+      <PlateButton thin data-assistant-life-visit-open="notes" style={{ position: 'relative', overflow: 'visible' }} onClick={() => setSheet('notes')}>
+        置き手紙 {notes.length}通を読む{fresh.length > 0 && <AlfNew style={{ position: 'absolute', right: -7, top: -9 }}/>}
+      </PlateButton>
+    </div>
     <div className="alu-card" data-alf-houses>
       <div className="alu-h">フレンドの家</div>
       {houses.map(houseRow)}
@@ -1690,12 +1992,6 @@ function AssistantLifeVisitTyped({ life, tabs, tab = 'visit', onTab, onBack }) {
         <span className="alu-nw" style={{ overflow: 'hidden', textOverflow: 'ellipsis' }}>{bondOn ? 'おなじみ度は、その人との行き来の記録' : '訪ねると、その家の助手と話せます'}</span>
         <PlateButton thin aria-label="説明" data-assistant-life-visit-open="help" onClick={() => setSheet('help')} style={{ minWidth: 44, padding: '0 8px', flex: 'none' }}>?</PlateButton>
       </div>
-    </div>
-    {/* 置き手紙(束7): ✉️ の丸枠をやめ、字と薄い板だけ */}
-    <div className="alu-card">
-      <AluRow text={nw(`置き手紙 ${notes.length}通`)}
-        note={nw(lastIn ? `${lastIn.name}さん${lastIn.note && s.settings.noteShow && !s.settings.noteOff.includes(lastIn.who) ? `「${lastIn.note}」` : alfWordQuote(lastIn.word) || ''}` : 'まだ置き手紙はありません')}
-        action={<PlateButton thin data-assistant-life-visit-open="notes" style={{ minWidth: 64, padding: '0 10px', flex: 'none', position: 'relative', overflow: 'visible' }} onClick={() => setSheet('notes')}>読む{fresh.length > 0 && <AlfNew style={{ position: 'absolute', right: -7, top: -9 }}/>}</PlateButton>} />
     </div>
     {/* もっと(束7): 📖📮🏆⚙️ の丸枠 + 題 + 説明 + 白い丸の4行を、薄い板の2列に(マスモン・友情のタブと同じ形) */}
     <div className="alu-fv-more">
