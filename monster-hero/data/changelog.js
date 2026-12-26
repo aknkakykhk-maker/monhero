@@ -69,6 +69,21 @@ const CHANGELOG = [
     ],
   },
   {
+    date: "2026-12-27 03:52", type:'fix', group:'rhythm', title:'音とずれていた3つの曲の譜面を直しました', status:'new',
+    items:[
+      '「Stay With Me」(通常版と short ver.)・「天翔る翼」・「ワルキューレ」の short ver. は、ノーツが曲の音とずれていました。曲の速さに合わせて、全部の難易度の譜面を作り直しました。難しさは今までとほぼ同じです。',
+      '【通常版】Stay With Me のレベルは EASY Lv.6 ／ NORMAL Lv.7 ／ HARD Lv.11 ／ EXPERT Lv.17 ／ MASTER Lv.21 ／ HELL Lv.58 です。',
+      '【通常版】Stay With Me のノーツ数は 285 ／ 336 ／ 469 ／ 498 ／ 548 ／ 755 です。',
+      '【short ver.】Stay With Me のレベルは EASY Lv.7 ／ NORMAL Lv.10 ／ HARD Lv.14 ／ EXPERT Lv.20 ／ MASTER Lv.30 ／ HELL Lv.55 です。',
+      '【short ver.】Stay With Me のノーツ数は 217 ／ 269 ／ 357 ／ 457 ／ 535 ／ 485 です。',
+      '「天翔る翼」のレベルは EASY Lv.9 ／ NORMAL Lv.11 ／ HARD Lv.24 ／ EXPERT Lv.32 ／ MASTER Lv.47 ／ HELL Lv.63 です。',
+      '「天翔る翼」のノーツ数は 219 ／ 267 ／ 355 ／ 451 ／ 532 ／ 502 です。',
+      '【short ver.】ワルキューレのレベルは EASY Lv.9 ／ NORMAL Lv.12 ／ HARD Lv.25 ／ EXPERT Lv.33 ／ MASTER Lv.48 ／ HELL Lv.49 です。',
+      '【short ver.】ワルキューレのノーツ数は 353 ／ 430 ／ 678 ／ 739 ／ 861 ／ 621 です。',
+      '今までの自己ベストとランキングの記録は、そのまま残ります。',
+    ],
+  },
+  {
     date: "2026-12-27 02:54", type:'fix', title:'セッション券の枚数が合わなくなる不具合を直しました', status:'new', group:'rhythm',
     items:[
       'セッション券の枚数が合わなくなることがあったのを直しました。',
@@ -14424,6 +14439,17 @@ const CHANGELOG = [
     ],
   },
   {
+    // 2026-10-03 ユーザー指示「2曲追加」。歯ごたえ(激しさの中間 strong)はユーザーが決めた
+    date: "2026-10-03 16:03", seenAliases:['update-1l8dbek'], type:'update', title:'新曲「Stay With Me ～Locked Fate～ short ver.」を追加しました', group:'rhythm', idTitle:'モンヒロビート：新曲「Stay With Me ～Locked Fate～ short ver.」を追加しました', status:'new',
+    image: 'images/song-art/stay-with-me.jpg?v=0a8784f80cf1',
+    items:[
+      'モンヒロビートに「Stay With Me ～Locked Fate～ short ver.」（2分57秒）を追加しました。曲えらびからすぐ遊べます。',
+      'レベルは EASY Lv.7 ／ NORMAL Lv.10 ／ HARD Lv.16 ／ EXPERT Lv.20 ／ MASTER Lv.31 です。',
+      'ノーツ数は 217 ／ 269 ／ 357 ／ 457 ／ 535 です。',
+    ],
+    assistantNotice: { id:'update_notice_stay_with_me_short_v1', type:'content' },
+  },
+  {
     // 2026-10-03 ユーザー指示「2曲追加」。歯ごたえ1.2はユーザーが決めた
     date: "2026-10-03 16:03", type:'update', title:'新曲「綺季一閃 ～花雪に舞う詠姫～ short ver.」を追加しました', group:'rhythm', idTitle:'モンヒロビート：新曲「綺季一閃 ～花雪に舞う詠姫～ short ver.」を追加しました', status:'new',
     image: 'images/song-art/kiki-issen.jpg?v=49bfb0c27729',
@@ -14433,17 +14459,6 @@ const CHANGELOG = [
       'ノーツ数は 318 ／ 368 ／ 497 ／ 592 ／ 628 です。',
     ],
     assistantNotice: { id:'update_notice_kiki_issen_short_v1', type:'content' },
-  },
-  {
-    // 2026-10-03 ユーザー指示「2曲追加」。歯ごたえ(激しさの中間 strong)はユーザーが決めた
-    date: "2026-10-03 16:03", type:'update', title:'新曲「Stay With Me ～Locked Fate～ short ver.」を追加しました', group:'rhythm', idTitle:'モンヒロビート：新曲「Stay With Me ～Locked Fate～ short ver.」を追加しました', status:'new',
-    image: 'images/song-art/stay-with-me.jpg?v=0a8784f80cf1',
-    items:[
-      'モンヒロビートに「Stay With Me ～Locked Fate～ short ver.」（2分57秒）を追加しました。曲えらびからすぐ遊べます。',
-      'レベルは EASY Lv.7 ／ NORMAL Lv.10 ／ HARD Lv.16 ／ EXPERT Lv.20 ／ MASTER Lv.31 です。',
-      'ノーツ数は 243 ／ 292 ／ 395 ／ 491 ／ 564 です。',
-    ],
-    assistantNotice: { id:'update_notice_stay_with_me_short_v1', type:'content' },
   },
   {
     // 2026-10-03 ユーザー指示「マルチ曲選択でのおまかせはみんなでの曲抽選のときは他の人のが優先されるようにして」「マルチでの演出量を完全に軽くじゃないやつも切り替えられるようにして」

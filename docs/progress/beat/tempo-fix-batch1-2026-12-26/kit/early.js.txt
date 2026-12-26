@@ -1,0 +1,5 @@
+// 1.8秒より前のノーツ: 単発は外す・長押しは 12番の格子(ほかの難易度の最初の音)から始める。fixed と chart の両方
+const fs=require('fs');const W={'pandora-boss':C=>C,'stay-with-me-short':C=>C};
+for(const f of Object.keys(W))for(const d of ['easy','normal','hard','expert','master'])for(const k of ['chart','fixed']){const p=`tools/mode/authoring/${f}-v3-${k}-${d}.json`,raw=fs.readFileSync(p,'utf8'),c=JSON.parse(raw);const g=60000/c.bpm/c.subdivisionsPerBeat;let n=0;
+ c.notes=c.notes.filter(x=>{if(c.beatZeroMs+x.grid*g-185>=1800)return true;n++;if(x.type==='HOLD'&&x.durationGrids-(12-x.grid)>=4){x.durationGrids-=12-x.grid;x.grid=12;return true;}if(x.type==='SLIDE')throw Error('slide '+p);if(x.monsterSlot)throw Error('monster');return false;});
+ if(n){for(const key of ['noteCount','totalNotes'])if(c[key]!=null)c[key]=c.notes.length;const ind=/^\{\n( +)/.exec(raw);fs.writeFileSync(p,JSON.stringify(c,null,ind?ind[1].length:0)+(raw.endsWith('\n')?'\n':''));console.log(f,k,d,n,c.notes[0].type,c.notes[0].grid,c.notes[0].durationGrids||'')}}

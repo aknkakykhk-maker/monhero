@@ -47,7 +47,7 @@ listen:stay_with_me | momosuke excited 2:12からと3:11からで、サビが2�
 listen:stay_with_me | dra normal 長い曲だからな。しんみりする所もあるけど、最後まで歩ききろう
 listen:stay_with_me | atsu happy 長い曲は締めが大事だよね！ 3:41までのサビ、きれいに決めよ笑
 listen:stay_with_me | kyuko normal 1:15でいちばん強くなって、1:29で静か。前半にも山があるんだよねぇ
-listen:stay_with_me | sorashido happy 704ノーツで4:34。長さのわりに落ち着いた数です笑
+listen:stay_with_me | sorashido happy 548ノーツで4:34。長さのわりに落ち着いた数です笑
 listen:stay_with_me | erubin happy 1:29の静かなところ、落ち着いて聞けるね。好きだな☺️
 listen:kiki_issen | mua excited ひめちんの曲！ サビの2:52から、まぢテンション上がる♪
 listen:kiki_issen | kiki happy 私の曲でつ♪ 静かなところと強いところが、何度も入れ替わるんでつ
