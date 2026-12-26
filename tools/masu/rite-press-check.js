@@ -67,7 +67,8 @@ const run = async (port, name, times, up = false) => {
   } finally { await s.close().catch(() => {}); fs.rmSync(out, { recursive: true, force: true }); }
 };
 (async () => {
-  const only = process.argv.slice(2), names = Object.keys(KINDS).filter((n) => !only.length || only.includes(n)), server = await serve(), port = server.address().port, jobs = names.flatMap((n) => [[n, 1], [n, 3], ...(UPS.includes(n) ? [[n, 'up']] : [])]), got = {};
+  const parts = require('../ci/parts').pick(['mae', 'ato']); // CI の台は種類を半分ずつの小分けで回す(1本では混んだ台で500秒近い・2026-12-26)
+  const only = process.argv.slice(2).filter((x, i, a) => x !== '--part' && a[i - 1] !== '--part'), names = Object.keys(KINDS).filter((n, i) => parts.includes(i % 2 ? 'ato' : 'mae') && (!only.length || only.includes(n))), server = await serve(), port = server.address().port, jobs = names.flatMap((n) => [[n, 1], [n, 3], ...(UPS.includes(n) ? [[n, 'up']] : [])]), got = {};
   const worker = async () => { while (jobs.length) { const [n, t] = jobs.shift(); got[`${n}${t}`] = await run(port, n, t === 'up' ? 1 : t, t === 'up').catch((e) => ({ fail: e.message.split('\n')[0] })); } };
   await Promise.all([1, 2, 3, 4].map(worker)); server.close();
   for (const n of names) { const a = got[`${n}1`], b = got[`${n}3`], u = got[`${n}up`];
