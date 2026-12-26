@@ -19,6 +19,9 @@ const RBTO_SHELVES = Object.freeze([
   { id: 'sky', name: '空のノーツ', items: [['空のノーツの上がり方', '上がり方'], ['空中スライドの色', 'スライドの色'], ['空中の判定の文字の位置', '判定の字の場所'], ['空中の道の見え方', '道の見え方'], ['空中のノーツの見た目', 'ノーツの見た目'], ['空中を叩いた柱の光', '叩いた柱の光']] },
   { id: 'masmon', name: 'マスモン', items: [['両サイドのマスモン｜濃さ', '濃さ'], ['両サイドのマスモン｜動き', '動き'], ['マスモン｜能力中に光らせる', '能力の間に光らせる'], ['マスモン｜能力のカットイン', '能力のカットイン'], ['モンスターノーツの演出', 'モンスターノーツの光']] },
 ]);
+// ビートクエストの入口が開いている時だけ、「判定とコンボ」の「押した時の光」の次に差し込む行(r1226-151)。説明はヘルプのビートクエストの頁に書く(体験版と一緒に出る)
+const RBTO_QUEST_ITEM = Object.freeze(['ダメージの玉', 'ダメージの玉']);
+const rbtoShelfItems = (shelf) => { if (shelf.id !== 'judge' || typeof beatQuestOpen !== 'function' || !beatQuestOpen()) return shelf.items; const at = shelf.items.findIndex(([id]) => id === '押したときの光') + 1; return [...shelf.items.slice(0, at), RBTO_QUEST_ITEM, ...shelf.items.slice(at)]; };
 // 最初の画面の8つ。rows は、数字を押した時に出す いまの行
 const RBTO_TOP = Object.freeze([
   { id: 'speed', name: '速さ', title: 'ノーツの速さ', hint: '流れてくる速さ。判定は変わらない', key: 'noteSpeed', rows: ['ノーツの速さ'] },
@@ -196,7 +199,7 @@ const RefreshBeatOptions = ({ draft, setDraft, setMessage, collectRows, rowSink,
   const needRows = !top || sheet, raw = needRows ? collectRows() : [];
   const idOf = (row) => (row.title === '描画方式' ? (rbtoKeysOf(row.control).some((k) => k.key === 'laneStyle') ? 'laneStyle' : 'noteDrawMode') : row.title);
   const byId = {}; raw.forEach((row) => { byId[idOf(row)] = row; });
-  const taken = new Set([...RBTO_TOP.flatMap((x) => x.rows), ...RBTO_SHELVES.flatMap((x) => x.items.map(([id]) => id))]);
+  const taken = new Set([...RBTO_TOP.flatMap((x) => x.rows), ...RBTO_SHELVES.flatMap((x) => rbtoShelfItems(x).map(([id]) => id))]);
   const defaults = useMemo(() => normalizeRhythmSettings(rhythmStartSettings()), []);
   const rowInfo = (id, name) => {
     const row = byId[id]; if (!row) return null;
@@ -213,7 +216,7 @@ const RefreshBeatOptions = ({ draft, setDraft, setMessage, collectRows, rowSink,
     const changed = fx ? fxNow !== 'AUTO' : keys.some((k) => k.kind !== 'hell' && JSON.stringify(draft[k.key]) !== JSON.stringify(defaults[k.key]));
     return { id, name, old: fx ? fx.label : id, row, lamp, value, changed, hint: rbtoWords(RHYTHM_OPTION_HINTS[id] || '') };
   };
-  const shelves = needRows ? [...RBTO_SHELVES.map((x) => ({ ...x, rows: x.items.map(([id, name]) => rowInfo(id, name)).filter(Boolean) })),
+  const shelves = needRows ? [...RBTO_SHELVES.map((x) => ({ ...x, rows: rbtoShelfItems(x).map(([id, name]) => rowInfo(id, name)).filter(Boolean) })),
     { id: 'other', name: 'そのほか', rows: raw.filter((row) => !taken.has(idOf(row))).map((row) => rowInfo(idOf(row), idOf(row))) }].filter((x) => x.rows.length) : [];
   const all = shelves.flatMap((x) => x.rows.map((r) => ({ ...r, shelf: x.name })));
   const tops = needRows ? RBTO_TOP.flatMap((t) => t.rows.map((id) => ({ ...rowInfo(id, t.rows.length > 1 && id === 'タップ音のセット' ? '叩く音の種類' : t.title), shelf: '最初の画面' }))).filter((r) => r.row) : [];

@@ -1,0 +1,25 @@
+#!/usr/bin/env node
+// ビートクエスト: 叩くたびに敵(防ぐ番は味方)へ飛ぶ光の玉を、オプション「ダメージの玉」で消せるか(社長 r1226-151)。
+//   node tools/mode/beat-quest-orb-check.js [--size 390x844] [--cpu 4] [--only attack,guard] [--shots <フォルダ>] [--perf 3]
+//   玉だけが消えて、ダメージの数・敵のひるみ・攻める子の動き・合計・成績が、出す時と同じ回数・同じ間合いで出るか。演奏の途中の一時停止から替えられて、設定が残るか。
+//   --perf … 出す・出さないを交互に演奏して、コマの間の長さを比べる(検査はしない)
+'use strict';
+require('./lib/beat-quest-battle-page')(async ({ page, must, ev, wait, click, begin, fresh, until, notes, shot, HANDS, ATK, DEF, argOf, SHOTS }) => {
+  const ONLY = argOf('--only', 'attack,guard').split(','), PERF = Number(argOf('--perf', 0));
+  // 手前の部品が動かす物を数える(玉 i・数 b・舞台の絵)。at … 最後のノーツを叩いてからの遅れ
+  await ev(() => { window.__mhMoves = []; const was = Element.prototype.animate; Element.prototype.animate = function (k, o) { const kind = this.closest('.bqv-fx') ? (this.tagName === 'I' ? '玉' : '数') : this.closest('[data-beat-quest-stage]') ? '絵' : ''; if (kind) window.__mhMoves.push(`${kind}${(o && o.delay) || 0}/${o && o.duration}`); return was.call(this, k, o); }; });
+  const pause = async () => { for (let i = 0; i < 20 && !(await ev(() => !!document.querySelector('[data-rhythm-pause-orb]'))); i++) { await click('[data-rhythm-pause]'); await page.waitForTimeout(150); } await page.waitForTimeout(200); };
+  const lamp = () => ev(() => document.querySelector('[data-rhythm-pause-orb]').getAttribute('aria-checked') === 'true');
+  // 1番を全部叩く。on … 玉を出すか(違っていれば、始まってすぐ一時停止で替える)
+  const play = async (who, on, what) => { await until(who); await ev(() => { window.__mhMoves.length = 0; }); await begin(who === 'ally' ? ATK : DEF, what); const list = await notes(); await pause(); if (await lamp() !== on) await click('[data-rhythm-pause-orb]'); await page.waitForTimeout(250); const now = await lamp(); if (what === '撮る') await shot(`pause-${on ? 'on' : 'off'}`); await click('[data-rhythm-pause-resume]'); await notes(); await ev(HANDS, [0, list]);
+    if (SHOTS) for (let i = 0; i < 60; i++) { if (await ev(() => window.__mhMoves.filter((x) => /^数|^絵/.test(x)).length) > 8) { await page.waitForTimeout(120); await shot(`${who}-${on ? 'on' : 'off'}`); break; } await page.waitForTimeout(100); }
+    const frames = PERF ? await ev(() => new Promise((ok) => { const d = []; let z = performance.now(); const f = (t) => { if (!document.querySelector('[data-rhythm-play-area]')) return ok(d); d.push(t - z); z = t; requestAnimationFrame(f); }; requestAnimationFrame(f); })) : [];
+    await wait('[data-beat-quest-battle]', 60000); await page.waitForTimeout(700);
+    return ev(([want, fr]) => { const n = {}; for (const x of window.__mhMoves) n[x] = (n[x] || 0) + 1; const l = BEAT_QUEST_STORE.get().battle.log.filter((x) => x.k === want).pop() || {}; const s = JSON.parse(localStorage.getItem(RHYTHM_SETTINGS_KEY) || '{}'); return { moves: n, rate: l.rate, notes: l.nn, saved: s.questOrb, frames: fr }; }, [who === 'ally' ? 'ally' : 'foe', frames]).then((r) => ({ ...r, now })); };
+  const orbs = (r) => Object.entries(r.moves).filter(([k]) => /^玉/.test(k)).reduce((n, [, v]) => n + v, 0), rest = (r) => JSON.stringify(Object.entries(r.moves).filter(([k]) => !/^玉|^絵0\/320$/.test(k)).sort()); // 絵0/320 … 演奏の出だしに武器の形が変わる光。叩いた時の動きではない
+  if (PERF) { const all = { true: [], false: [] }; await fresh(); for (let i = 0; i < PERF; i++) for (const on of [true, false]) { const r = await play('ally', on, '測る'); all[on].push(...r.frames); await fresh(); }
+    for (const on of [true, false]) { const s = all[on].sort((a, b) => a - b), q = (k) => s[Math.floor(s.length * k)].toFixed(1); console.log(`玉を${on ? '出す' : '出さない'}: ${s.length}コマ 中央 ${q(0.5)}ms・遅い1割 ${q(0.9)}ms・遅い1分 ${q(0.99)}ms・33ms超 ${(s.filter((x) => x > 33.5).length / s.length * 100).toFixed(1)}%`); } }
+  else for (const [key, who, what] of [['attack', 'ally', '攻撃'], ['guard', 'foe', '防ぐ番']]) if (ONLY.includes(key)) { await fresh(); const a = await play(who, true, what); await fresh(); const b = await play(who, false, what);
+    must(orbs(a) > 5 && a.now && a.saved !== false, `${what}・出す: 玉 ${orbs(a)}回(ノーツ ${a.notes})`); must(orbs(b) === 0 && !b.now && b.saved === false, `${what}・出さない: 玉 ${orbs(b)}回・設定が残る(${b.saved})`);
+    must(a.rate === b.rate && rest(a) === rest(b), `${what}: 玉のほかの動きと成績は同じ(成績 ${a.rate} / ${b.rate}) ${rest(a)}${rest(a) === rest(b) ? '' : ` ≠ ${rest(b)}`}`); }
+});
