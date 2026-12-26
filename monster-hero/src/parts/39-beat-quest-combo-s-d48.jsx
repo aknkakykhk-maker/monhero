@@ -2,10 +2,39 @@
 // 0 顔を出す → 1050 のけぞる → 2130 両手を出す → 3250 光が手から走る →
 // 3580 胴を通る → 3820 敵に当たる → 4650 敵が見当違いへ拳を振るう → 5540 二人でよける → 6880 結び。
 // 技の数値・実際の状態異常・名前・掛け合いは共通表から受け取る。
+// ピクシーのレイ系は白い魔法光（24-battle-fx.jsx の white）。既存の焼き絵を
+// この場面の面だけ一度読み、白芯を保った銀白・淡紫へ寄せる。キャラ・他の技に手を入れない。
+// 光線外側の濃い紫だけ薄くし、炎の舌や色のついた稲妻でなく澄んだ光として見せる。
+const beatQuestD48Light = Q => {
+  const base=beatQuestPowerCut(Q,['V']), own={...base};
+  const silver=(src,beam)=>{if(!src)return null;const w=src.width,h=src.height;
+    return Q.make(w,h,g=>{
+      if(src.r)g.drawImage(src.im,...src.r,0,0,w,h);else g.drawImage(src,0,0,w,h);
+      const p=g.getImageData(0,0,w,h),d=p.data;
+      const ease=v=>{v=Math.min(1,Math.max(0,v));return v*v*(3-2*v);};
+      const edges=beam?Array.from({length:w},(_,x)=>ease((Math.abs(x+.5-w*.5)/(w*.5)-.19)/.53)):null;
+      for(let i=0;i<d.length;i+=4){
+        if(!d[i+3])continue;
+        const hi=Math.max(d[i],d[i+1],d[i+2]),lo=Math.min(d[i],d[i+1],d[i+2]);
+        const sat=Math.min(1,(hi-lo)/222),lum=hi/255;
+        // 中央の光は白に近く、周囲の細い流れは透明な銀。元絵の炎形の外側と
+        // ぎざぎざの雷だけが目立たないよう、中心からの距離でゆるく消す。
+        const edge=beam?edges[i/4%w]:1,tone=sat*(beam?.36+.64*edge:1);
+        d[i]=Math.round((255-106*tone)*lum);d[i+1]=Math.round((255-96*tone)*lum);d[i+2]=Math.round((255-65*tone)*lum);
+        if(beam)d[i+3]=Math.round(d[i+3]*(1-.86*edge)*(1-.16*Math.max(0,(sat-.25)/.75)));
+      }
+      g.putImageData(p,0,0);
+    });
+  };
+  for(const k of [...Array.from({length:4},(_,i)=>'pwBeamV'+i),'pwStarV','pwShockV','pwSparkV']){
+    own[k]=()=>silver(base[k](),k.startsWith('pwBeam'));
+  }
+  return own;
+};
 const beatQuestD48Art = Q => ({
   ...beatQuestPixieArt(Q, 0),
   ...beatQuestFloatArt(Q, 1, 'Ghost', ['im']),
-  ...beatQuestPowerCut(Q, ['R']),
+  ...beatQuestD48Light(Q),
   // 床の4つの音符は元の地下室の絵に焼き込まれている。ここの表示に限り、同じ床の
   // 横にある石畳を画素で重ね、うすくつなぐ。原画・他の場面は変更しない。
   d48Cellar: () => {
@@ -35,8 +64,8 @@ const BEAT_QUEST_SCENE_D48 = Object.freeze({
   flow: [[0,1050,0],[1050,2280,1],'N',[2280,4240,2],[4240,5350,3],[5350,6880,4]],
   again:[0,6880],key:[3000,4690],hits:[3820],
   stage:{
-    sheets:['sc:cellar48', ...beatQuestPowerSheets(['R'],['beam','star','hit'])],
-    tex:['d48Cellar','pixie-im','Ghost-im',...beatQuestPowerTex(['R'],['beam','star','hit']), 'gP','gW','streak'],
+    sheets:['sc:cellar48', ...beatQuestPowerSheets(['V'],['beam','star','hit'])],
+    tex:['d48Cellar','pixie-im','Ghost-im',...beatQuestPowerTex(['V'],['beam','star','hit']), 'gW','streak'],
     team:[[],[]],foe:[],make:beatQuestD48Art,
     warm:(X,A)=>[()=>{X.d48EnemyArm=beatQuestD48EnemyArm(A.foe);} ]
   },
@@ -69,12 +98,12 @@ const BEAT_QUEST_SCENE_D48 = Object.freeze({
       const q=g.createLinearGradient(0,0,W,H);q.addColorStop(0,tone[0]);q.addColorStop(.43,tone[1]);q.addColorStop(1,tone[2]);g.fillStyle=q;g.fillRect(0,0,W,H);
       const v=g.createRadialGradient(W*.5,H*.53,U*.13,W*.5,H*.53,Math.max(W,H)*.64);v.addColorStop(0,'#08031800');v.addColorStop(1,'#070313df');g.fillStyle=v;g.fillRect(0,0,W,H);
     };
-    const streaks=(x,y,intensity,red=true)=>{
+    const streaks=(x,y,intensity,spell=true)=>{
       if(intensity<=.01)return;
-      const q=g.createRadialGradient(x,y,U*.06,x,y,Math.max(W,H)*.8);q.addColorStop(0,red?'#ffb2a700':'#d3c4ff00');q.addColorStop(.4,red?'#ff71531a':'#b0a1f310');q.addColorStop(1,red?'#ff2e3f5e':'#7866d543');
+      const q=g.createRadialGradient(x,y,U*.06,x,y,Math.max(W,H)*.8);q.addColorStop(0,spell?'#e0e7ff00':'#d3c4ff00');q.addColorStop(.4,spell?'#a7b4df1a':'#b0a1f310');q.addColorStop(1,spell?'#7f83bd5e':'#7866d543');
       g.save();g.globalAlpha*=intensity;g.fillStyle=q;g.fillRect(0,0,W,H);
       for(let i=0;i<(A.lite?14:26);i++){const a=i*2.399963+(i%5)*.024,rr=U*(.40+((i*71)%100)/120),l=U*(.32+((i*31)%100)/90),f=(t/95+i*.127)%1;
-        const a0=rr+l*f*.47,a1=a0+l*(.6+.35*(1-f));g.strokeStyle=red?(i%3?'#ffc2a3a0':'#fff3dfd9'):(i%3?'#b6a3ffc0':'#e8e5ffce');g.lineWidth=(i%4===0?2.4:.85)*(wide?1:1.05);g.beginPath();g.moveTo(x+Math.cos(a)*a0,y+Math.sin(a)*a0);g.lineTo(x+Math.cos(a)*a1,y+Math.sin(a)*a1);g.stroke();}
+        const a0=rr+l*f*.47,a1=a0+l*(.6+.35*(1-f));g.strokeStyle=spell?(i%3?'#d7dfffa0':'#fafbffd9'):(i%3?'#b6a3ffc0':'#e8e5ffce');g.lineWidth=(i%4===0?2.4:.85)*(wide?1:1.05);g.beginPath();g.moveTo(x+Math.cos(a)*a0,y+Math.sin(a)*a0);g.lineTo(x+Math.cos(a)*a1,y+Math.sin(a)*a1);g.stroke();}
       g.restore();
     };
     // 怖がる二人を寄りで見せる。顔は正本、ゴーストは1体だけ。前の暗い地下室を保つ。
@@ -95,42 +124,42 @@ const BEAT_QUEST_SCENE_D48 = Object.freeze({
     // 両手へためるカット。技の光を手の前だけに置き、背景の圧力線も中心へ集める。
     if(t>=2180&&t<3250){
       const p=ease(seg(t,2180,3160)),h=wide?H*.89:W*mix(.94,1.00,p),x=wide?W*.41:W*mix(.43,.24,p),y=wide?H*.94:H*mix(.80,.78,p);
-      backDrop(['#4e0719b8','#ac1e2ba5','#290723bf'],1.56,wide?W*.17:0,0);
+      backDrop(['#24233cb8','#68729aa5','#191a2abf'],1.56,wide?W*.17:0,0);
       streaks(W*.56,H*.55,.44+.53*p,true);
       const chargeLight=g.createRadialGradient(W*(wide?.59:.66),H*.48,0,W*(wide?.59:.66),H*.48,U*.76);
-      chargeLight.addColorStop(0,'#ff765880');chargeLight.addColorStop(.32,'#e9324166');chargeLight.addColorStop(1,'#c51b2d00');g.save();g.globalCompositeOperation='screen';g.globalAlpha=p;g.fillStyle=chargeLight;g.fillRect(0,0,W,H);g.restore();
+      chargeLight.addColorStop(0,'#e2e7ff80');chargeLight.addColorStop(.32,'#aab8e566');chargeLight.addColorStop(1,'#8997cd00');g.save();g.globalCompositeOperation='screen';g.globalAlpha=p;g.fillStyle=chargeLight;g.fillRect(0,0,W,H);g.restore();
       K.shadow(x,h*.17,.47,y);
       let m;
       pixie(x+h*.03*p,y,h,{L:[mix(.04,-.98,p),mix(-.05,-.82,p)],R:[mix(.04,.58,p),mix(-.05,.53,p)],ll:[.07,-.05],lr:[.13,-.1*p],wing:-.12+.19*p,wingR:.11+.17*p,tail:.14*p,tilt:-.02,rot:.12*p,mid:.10,mark:v=>{m=v;}});
       if(m&&p>.14){const l=m.handL,r=m.handR,v=[(l[0]+r[0])*.5,(l[1]+r[1])*.5],u=[Math.max(l[0],r[0])+h*.065,v[1]];
         for(const [i,hand] of[l,r].entries()){
           const dx=u[0]-hand[0],dy=u[1]-hand[1],len=Math.hypot(dx,dy);
-          if(len>2)pic('pwBeamR'+((Math.floor(t/50)+i)%4),(hand[0]+u[0])*.5,(hand[1]+u[1])*.5,h*.13*p,len,{rot:Math.atan2(dy,dx)-Math.PI*.5,a:.60*p});
-          light('gP',...hand,h*.07*p,.88);
-          pic('pwStarR',...hand,h*.14*p,0,{a:p*.93,rot:t/290+i});
+          if(len>2)pic('pwBeamV'+((Math.floor(t/50)+i)%4),(hand[0]+u[0])*.5,(hand[1]+u[1])*.5,h*.13*p,len,{rot:Math.atan2(dy,dx)-Math.PI*.5,a:.60*p});
+          light('gW',...hand,h*.07*p,.88);
+          pic('pwStarV',...hand,h*.14*p,0,{a:p*.93,rot:t/290+i});
         }
-        pic('pwShockR',...u,h*(.18+.22*p),0,{rot:t/210,a:.65*p,op:'lighter'});
-        pic('pwStarR',...u,h*(.1+.31*p),0,{rot:t/180,a:.93*p});
-        for(let j=0;j<12;j++){const a=j*2.399963+t/337,r=h*(.16+.19*((j*3+t/20)%11)/11)*(1-.35*p);pic('pwStarR',u[0]+Math.cos(a)*r,u[1]+Math.sin(a)*r,h*.038,0,{a:.55*p,rot:j});}
+        pic('pwShockV',...u,h*(.18+.22*p),0,{rot:t/210,a:.65*p,op:'lighter'});
+        pic('pwStarV',...u,h*(.1+.31*p),0,{rot:t/180,a:.93*p});
+        for(let j=0;j<12;j++){const a=j*2.399963+t/337,r=h*(.16+.19*((j*3+t/20)%11)/11)*(1-.35*p);pic('pwStarV',u[0]+Math.cos(a)*r,u[1]+Math.sin(a)*r,h*.038,0,{a:.55*p,rot:j});}
       }
-      if(t>3160){const v=seg(t,3160,3250);g.save();g.globalAlpha*=v*.37;const flare=g.createRadialGradient(W*.52,H*.52,0,W*.52,H*.52,U*.68);flare.addColorStop(0,'#fff0e0');flare.addColorStop(.25,'#ff5a5944');flare.addColorStop(1,'#ff1e3000');g.fillStyle=flare;g.fillRect(0,0,W,H);g.restore();}
+      if(t>3160){const v=seg(t,3160,3250);g.save();g.globalAlpha*=v*.37;const flare=g.createRadialGradient(W*.52,H*.52,0,W*.52,H*.52,U*.68);flare.addColorStop(0,'#ffffff');flare.addColorStop(.25,'#d8e2ff44');flare.addColorStop(1,'#949fce00');g.fillStyle=flare;g.fillRect(0,0,W,H);g.restore();}
       return;
     }
     // 命中の瞬間だけ、敵の胸へカット。手から飛んだ一本の光が入り、強い一撃で止まり、反動が返る。
     if(t>=3820&&t<4560){
       const ms=t-3820,p=cl(ms/740),kick=1-seg(ms,0,220),h=wide?H*.91:W*.82,
         x=wide?W*.66:W*.465,y=wide?H*.94:H*.68,ix=x-h*.02,iy=y-h*.52;
-      backDrop(['#790d20cf','#aa1b39ab','#290b2bd9'],1.49,wide?-W*.13:0,0);
+      backDrop(['#34365acf','#7680a7ab','#1c1e32d9'],1.49,wide?-W*.13:0,0);
       streaks(ix,iy,.84*(1-p),true);
       const bh=h*.65,head=ms<155?Math.sin(ms/155*Math.PI):0;
       K.shadow(x,h*.34,.46,y);
       if(A.foe&&gone>0){K.mon(A.foe,x+kick*h*.06,y-kick*h*.08,h,{rot:.23*kick+.12*head,sy:1-.075*kick,a:gone,flip:false});}
-      if(ms<330){const xx=wide?-W*.12:W*.03,yy=wide?iy+h*.20:H*.94,L=Math.hypot(ix-xx,iy-yy),ang=Math.atan2(iy-yy,ix-xx)-Math.PI*.5;pic('pwBeamR'+(Math.floor(t/50)%4),(xx+ix)/2,(yy+iy)/2,h*(.27+.16*kick),L,{rot:ang,a:1-seg(ms,70,330)});}
+      if(ms<330){const xx=wide?-W*.12:W*.03,yy=wide?iy+h*.20:H*.94,L=Math.hypot(ix-xx,iy-yy),ang=Math.atan2(iy-yy,ix-xx)-Math.PI*.5;pic('pwBeamV'+(Math.floor(t/50)%4),(xx+ix)/2,(yy+iy)/2,h*(.27+.16*kick),L,{rot:ang,a:1-seg(ms,70,330)});}
       // 大きな光を胸だけに集め、頭頂より上を暗いまま保つ。
-      P.flare(ix,iy,ms,{r:wide?.83:.58,s:2,c:'R',glow:'gP'});
-      pic('pwShockR',ix,iy,h*(.5+.85*out(p)),0,{a:(1-p)*.82,op:'lighter',rot:.3});
-      if(ms<95)pic('pwStarR',ix,iy,h*.46,0,{a:1-seg(ms,45,95),rot:.6});
-      P.sparks(ix,iy,ms,bh,{c:'R',s:21,n:A.lite?10:20});
+      P.flare(ix,iy,ms,{r:wide?.83:.58,s:2,c:'V',glow:'gW'});
+      pic('pwShockV',ix,iy,h*(.5+.85*out(p)),0,{a:(1-p)*.82,op:'lighter',rot:.3});
+      if(ms<95)pic('pwStarV',ix,iy,h*.46,0,{a:1-seg(ms,45,95),rot:.6});
+      P.sparks(ix,iy,ms,bh,{c:'V',s:21,n:A.lite?10:20});
       if(ms<200)K.shake((1-ms/200)*U*.041);
       return;
     }
@@ -148,7 +177,7 @@ const BEAT_QUEST_SCENE_D48 = Object.freeze({
     // 暗い地下室に橙の灯りだけ残す。輪郭の発光を作る skin は使わない。
     const shade=g.createLinearGradient(0,0,0,H);shade.addColorStop(0,'#160d2994');shade.addColorStop(.38,'#21142b43');shade.addColorStop(.82,'#26101c50');shade.addColorStop(1,'#150b20ba');g.fillStyle=shade;g.fillRect(0,0,W,H);
     const vignette=g.createRadialGradient(W*.5,H*.57,Math.min(W,H)*.22,W*.5,H*.52,Math.max(W,H)*.61);vignette.addColorStop(0,'#08061500');vignette.addColorStop(1,'#08061584');g.fillStyle=vignette;g.fillRect(0,0,W,H);
-    if(fire>0){streaks(impact[0],impact[1],.46*fire,true);const c=g.createRadialGradient((px+ex)*.5,(py+impact[1])*.5,0,(px+ex)*.5,(py+impact[1])*.5,U*.78);c.addColorStop(0,'#ff55252b');c.addColorStop(1,'#ff552500');g.fillStyle=c;g.fillRect(0,0,W,H);}
+    if(fire>0){streaks(impact[0],impact[1],.46*fire,true);const c=g.createRadialGradient((px+ex)*.5,(py+impact[1])*.5,0,(px+ex)*.5,(py+impact[1])*.5,U*.78);c.addColorStop(0,'#d6e0ff2b');c.addColorStop(1,'#d6e0ff00');g.fillStyle=c;g.fillRect(0,0,W,H);}
     K.shadow(px,ph*.17,.48, yf); K.shadow(foeX,eh*.37,.42*gone,ef);
     // 飛んでいく先は手先から敵の胸。ゴーストは直線の途中に来る。
     const arms={
@@ -181,11 +210,11 @@ const BEAT_QUEST_SCENE_D48 = Object.freeze({
     if(startle>.02){const [xf,y]=marks.face,x=Math.max(ph*.38,xf);for(let i=0;i<3;i++){const an=-2.1+i*.5,l=U*.042*startle;g.save();g.strokeStyle='#ffe9b6';g.lineCap='round';g.lineWidth=2.5;g.globalAlpha*=startle;g.beginPath();g.moveTo(x-ph*.29+Math.cos(an)*l,y-ph*.26+Math.sin(an)*l);g.lineTo(x-ph*.29+Math.cos(an)*2*l,y-ph*.26+Math.sin(an)*2*l);g.stroke();g.restore();}}
     const laser=(a,b,p,q,width,al)=>{
       if(p<=q || al<=0)return;const dx=b[0]-a[0],dy=b[1]-a[1],x=a[0]+dx*(p+q)*.5,y=a[1]+dy*(p+q)*.5,n=Math.hypot(dx,dy)*(p-q);
-      pic('pwBeamR'+(Math.floor(t/50)%4),x,y,width,n,{rot:Math.atan2(dy,dx)-Math.PI*.5,a:al,op:'source-over'});
+      pic('pwBeamV'+(Math.floor(t/50)%4),x,y,width,n,{rot:Math.atan2(dy,dx)-Math.PI*.5,a:al,op:'source-over'});
     };
     // 2つの手に先に光が集まり、2本の細い光が合わさって大きい一撃になる。
     const charge=swing(2640,3160,3350,3500),flight=seg(t,3250,3820),trail=seg(t,3980,4420);
-    if(charge>0){for(const hand of [l,r]){light('gP',...hand,U*.052*charge,.88);pic('pwStarR',...hand,U*.085*charge,0,{a:.95,rot:t/380});}}
+    if(charge>0){for(const hand of [l,r]){light('gW',...hand,U*.052*charge,.88);pic('pwStarV',...hand,U*.085*charge,0,{a:.95,rot:t/380});}}
     if(t>=3250&&t<4440){const v=out(seg(t,3250,3440)),a=1-ease(trail);for(const hand of[l,r])laser(hand,origin,v,trail,U*.105,a);
       const end=flight,start=trail*.98;
       const width=U*(wide?.28:.17)*(1+.08*Math.sin(t/50));
@@ -196,14 +225,14 @@ const BEAT_QUEST_SCENE_D48 = Object.freeze({
 
       // 光が通った腹だけに短い小さな分散輪。入り口・出口が見え、顔を覆わない。
       const midArc=swing(3470,3590,3710,3900),hx=mix(origin[0],impact[0],.43),hy=mix(origin[1],impact[1],.43);
-      if(midArc>0)pic('pwShockR',hx,hy,gh*.29,0,{a:midArc*.74,op:'lighter',rot:.7});
-      if(end<.99){const bx=mix(origin[0],impact[0],end),by=mix(origin[1],impact[1],end);pic('pwStarR',bx,by,U*.15,0,{a:a*.9,rot:.3});}
+      if(midArc>0)pic('pwShockV',hx,hy,gh*.29,0,{a:midArc*.74,op:'lighter',rot:.7});
+      if(end<.99){const bx=mix(origin[0],impact[0],end),by=mix(origin[1],impact[1],end);pic('pwStarV',bx,by,U*.15,0,{a:a*.9,rot:.3});}
     }
-    // 一撃の数字は共通の表示。胸の当たりから短い光と細かな火花が散る。
+    // 一撃の数字は共通の表示。胸の当たりから短い光と細かな光の粒が散る。
     if(t>=3820&&t<4560){const ms=t-3820,p=cl(ms/740),sz=U*(wide?.59:.37),al=1-p;
-      pic('pwStarR',...impact,sz*(.55+.55*out(p)),0,{a:(1-seg(t,3820,4100))*.94,rot:.65});
-      pic('pwShockR',...impact,sz*(.36+1.5*out(p)),0,{a:al*.9,op:'lighter',rot:.2});
-      P.sparks(...impact,ms,sz*.65,{c:'R',s:21,n:A.lite?7:13});
+      pic('pwStarV',...impact,sz*(.55+.55*out(p)),0,{a:(1-seg(t,3820,4100))*.94,rot:.65});
+      pic('pwShockV',...impact,sz*(.36+1.5*out(p)),0,{a:al*.9,op:'lighter',rot:.2});
+      P.sparks(...impact,ms,sz*.65,{c:'V',s:21,n:A.lite?7:13});
       if(ms<165)K.shake((1-ms/165)*U*.016);
     }
     // 敵の見当違いの拳は味方より下に。二人が距離を取り、何にも当たらず石床をたたく。
@@ -211,6 +240,6 @@ const BEAT_QUEST_SCENE_D48 = Object.freeze({
       if(qp<.95){g.save();g.globalAlpha*=k*.7;g.strokeStyle='#e7c69b';g.lineWidth=3.2;g.lineCap='round';g.beginPath();g.ellipse(sx+eh*.20,sy-eh*.22,eh*.35,eh*.30,-.68,Math.PI*.68,Math.PI*(.68+.75*out(qp)));g.stroke();g.restore();}
       if(t>=5600){P.ground(sx,sy+eh*.25,t-5600,{r:.52,crack:null});if(t<5780)K.shake(U*.018*(1-seg(t,5600,5780)));}
     }
-    if(t>=5960&&!A.kill){const p=seg(t,5960,6180);for(let i=0;i<3;i++){const a=i*Math.PI*2/3+t/190;pic('pwStarR', foeX+Math.cos(a)*eh*.16,foeY-eh*1.07+Math.sin(a)*eh*.065,U*.033,0,{a:.58*(1-.3*p)});}}
+    if(t>=5960&&!A.kill){const p=seg(t,5960,6180);for(let i=0;i<3;i++){const a=i*Math.PI*2/3+t/190;pic('pwStarV', foeX+Math.cos(a)*eh*.16,foeY-eh*1.07+Math.sin(a)*eh*.065,U*.033,0,{a:.58*(1-.3*p)});}}
   }
 });

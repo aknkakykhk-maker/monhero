@@ -1,0 +1,608 @@
+[
+  {
+    "name": "h-pixie-startle-shoulder-x5.png",
+    "orientation": "horizontal",
+    "frames": [
+      {
+        "offset": -2,
+        "boxCSS": [
+          145,
+          92,
+          130,
+          98
+        ],
+        "source": "frame-00122.png",
+        "sceneMs": 1200,
+        "videoMs": 4066.6666666666665,
+        "sourcePixelBox": [
+          145,
+          92,
+          275,
+          190
+        ],
+        "magnification": 5
+      },
+      {
+        "offset": -1,
+        "boxCSS": [
+          145,
+          92,
+          130,
+          98
+        ],
+        "source": "frame-00123.png",
+        "sceneMs": 1233.3333333333358,
+        "videoMs": 4100,
+        "sourcePixelBox": [
+          145,
+          92,
+          275,
+          190
+        ],
+        "magnification": 5
+      },
+      {
+        "offset": 0,
+        "boxCSS": [
+          145,
+          92,
+          130,
+          98
+        ],
+        "source": "frame-00124.png",
+        "sceneMs": 1266.6666666666715,
+        "videoMs": 4133.333333333333,
+        "sourcePixelBox": [
+          145,
+          92,
+          275,
+          190
+        ],
+        "magnification": 5
+      },
+      {
+        "offset": 1,
+        "boxCSS": [
+          145,
+          92,
+          130,
+          98
+        ],
+        "source": "frame-00125.png",
+        "sceneMs": 1300,
+        "videoMs": 4166.666666666667,
+        "sourcePixelBox": [
+          145,
+          92,
+          275,
+          190
+        ],
+        "magnification": 5
+      },
+      {
+        "offset": 2,
+        "boxCSS": [
+          145,
+          92,
+          130,
+          98
+        ],
+        "source": "frame-00126.png",
+        "sceneMs": 1333.3333333333358,
+        "videoMs": 4200,
+        "sourcePixelBox": [
+          145,
+          92,
+          275,
+          190
+        ],
+        "magnification": 5
+      }
+    ]
+  },
+  {
+    "name": "h-pixie-charge-shoulders-x5.png",
+    "orientation": "horizontal",
+    "frames": [
+      {
+        "offset": -2,
+        "boxCSS": [
+          332,
+          78,
+          108,
+          92
+        ],
+        "source": "frame-00179.png",
+        "sceneMs": 3100,
+        "videoMs": 5966.666666666667,
+        "sourcePixelBox": [
+          332,
+          78,
+          440,
+          170
+        ],
+        "magnification": 5
+      },
+      {
+        "offset": -1,
+        "boxCSS": [
+          332,
+          78,
+          108,
+          92
+        ],
+        "source": "frame-00180.png",
+        "sceneMs": 3133.3333333333358,
+        "videoMs": 6000,
+        "sourcePixelBox": [
+          332,
+          78,
+          440,
+          170
+        ],
+        "magnification": 5
+      },
+      {
+        "offset": 0,
+        "boxCSS": [
+          332,
+          78,
+          108,
+          92
+        ],
+        "source": "frame-00181.png",
+        "sceneMs": 3166.6666666666715,
+        "videoMs": 6033.333333333333,
+        "sourcePixelBox": [
+          332,
+          78,
+          440,
+          170
+        ],
+        "magnification": 5
+      },
+      {
+        "offset": 1,
+        "boxCSS": [
+          332,
+          78,
+          108,
+          92
+        ],
+        "source": "frame-00182.png",
+        "sceneMs": 3200,
+        "videoMs": 6066.666666666667,
+        "sourcePixelBox": [
+          332,
+          78,
+          440,
+          170
+        ],
+        "magnification": 5
+      },
+      {
+        "offset": 2,
+        "boxCSS": [
+          332,
+          78,
+          108,
+          92
+        ],
+        "source": "frame-00183.png",
+        "sceneMs": 3233.3333333333358,
+        "videoMs": 6100,
+        "sourcePixelBox": [
+          332,
+          78,
+          440,
+          170
+        ],
+        "magnification": 5
+      }
+    ]
+  },
+  {
+    "name": "h-pixie-charge-hands-x5.png",
+    "orientation": "horizontal",
+    "frames": [
+      {
+        "offset": -2,
+        "boxCSS": [
+          415,
+          115,
+          75,
+          78
+        ],
+        "source": "frame-00179.png",
+        "sceneMs": 3100,
+        "videoMs": 5966.666666666667,
+        "sourcePixelBox": [
+          415,
+          115,
+          490,
+          193
+        ],
+        "magnification": 5
+      },
+      {
+        "offset": -1,
+        "boxCSS": [
+          415,
+          115,
+          75,
+          78
+        ],
+        "source": "frame-00180.png",
+        "sceneMs": 3133.3333333333358,
+        "videoMs": 6000,
+        "sourcePixelBox": [
+          415,
+          115,
+          490,
+          193
+        ],
+        "magnification": 5
+      },
+      {
+        "offset": 0,
+        "boxCSS": [
+          415,
+          115,
+          75,
+          78
+        ],
+        "source": "frame-00181.png",
+        "sceneMs": 3166.6666666666715,
+        "videoMs": 6033.333333333333,
+        "sourcePixelBox": [
+          415,
+          115,
+          490,
+          193
+        ],
+        "magnification": 5
+      },
+      {
+        "offset": 1,
+        "boxCSS": [
+          415,
+          115,
+          75,
+          78
+        ],
+        "source": "frame-00182.png",
+        "sceneMs": 3200,
+        "videoMs": 6066.666666666667,
+        "sourcePixelBox": [
+          415,
+          115,
+          490,
+          193
+        ],
+        "magnification": 5
+      },
+      {
+        "offset": 2,
+        "boxCSS": [
+          415,
+          115,
+          75,
+          78
+        ],
+        "source": "frame-00183.png",
+        "sceneMs": 3233.3333333333358,
+        "videoMs": 6100,
+        "sourcePixelBox": [
+          415,
+          115,
+          490,
+          193
+        ],
+        "magnification": 5
+      }
+    ]
+  },
+  {
+    "name": "h-ghost-pass-torso-x5.png",
+    "orientation": "horizontal",
+    "frames": [
+      {
+        "offset": -2,
+        "boxCSS": [
+          434,
+          124,
+          128,
+          108
+        ],
+        "source": "frame-00194.png",
+        "sceneMs": 3600,
+        "videoMs": 6466.666666666667,
+        "sourcePixelBox": [
+          434,
+          124,
+          562,
+          232
+        ],
+        "magnification": 5
+      },
+      {
+        "offset": -1,
+        "boxCSS": [
+          434,
+          124,
+          128,
+          108
+        ],
+        "source": "frame-00195.png",
+        "sceneMs": 3633.3333333333358,
+        "videoMs": 6500,
+        "sourcePixelBox": [
+          434,
+          124,
+          562,
+          232
+        ],
+        "magnification": 5
+      },
+      {
+        "offset": 0,
+        "boxCSS": [
+          434,
+          124,
+          128,
+          108
+        ],
+        "source": "frame-00196.png",
+        "sceneMs": 3666.6666666666715,
+        "videoMs": 6533.333333333333,
+        "sourcePixelBox": [
+          434,
+          124,
+          562,
+          232
+        ],
+        "magnification": 5
+      },
+      {
+        "offset": 1,
+        "boxCSS": [
+          434,
+          124,
+          128,
+          108
+        ],
+        "source": "frame-00197.png",
+        "sceneMs": 3700,
+        "videoMs": 6566.666666666667,
+        "sourcePixelBox": [
+          434,
+          124,
+          562,
+          232
+        ],
+        "magnification": 5
+      },
+      {
+        "offset": 2,
+        "boxCSS": [
+          434,
+          124,
+          128,
+          108
+        ],
+        "source": "frame-00198.png",
+        "sceneMs": 3733.3333333333358,
+        "videoMs": 6600,
+        "sourcePixelBox": [
+          434,
+          124,
+          562,
+          232
+        ],
+        "magnification": 5
+      }
+    ]
+  },
+  {
+    "name": "h-golem-punch-elbow-x5.png",
+    "orientation": "horizontal",
+    "frames": [
+      {
+        "offset": -2,
+        "boxCSS": [
+          500,
+          180,
+          74,
+          78
+        ],
+        "source": "frame-00247.png",
+        "sceneMs": 5366.6666666666715,
+        "videoMs": 8233.333333333334,
+        "sourcePixelBox": [
+          500,
+          180,
+          574,
+          258
+        ],
+        "magnification": 5
+      },
+      {
+        "offset": -1,
+        "boxCSS": [
+          500,
+          180,
+          74,
+          78
+        ],
+        "source": "frame-00248.png",
+        "sceneMs": 5400,
+        "videoMs": 8266.666666666666,
+        "sourcePixelBox": [
+          500,
+          180,
+          574,
+          258
+        ],
+        "magnification": 5
+      },
+      {
+        "offset": 0,
+        "boxCSS": [
+          500,
+          180,
+          74,
+          78
+        ],
+        "source": "frame-00249.png",
+        "sceneMs": 5433.333333333336,
+        "videoMs": 8300,
+        "sourcePixelBox": [
+          500,
+          180,
+          574,
+          258
+        ],
+        "magnification": 5
+      },
+      {
+        "offset": 1,
+        "boxCSS": [
+          500,
+          180,
+          74,
+          78
+        ],
+        "source": "frame-00250.png",
+        "sceneMs": 5466.6666666666715,
+        "videoMs": 8333.333333333334,
+        "sourcePixelBox": [
+          500,
+          180,
+          574,
+          258
+        ],
+        "magnification": 5
+      },
+      {
+        "offset": 2,
+        "boxCSS": [
+          500,
+          180,
+          74,
+          78
+        ],
+        "source": "frame-00251.png",
+        "sceneMs": 5500,
+        "videoMs": 8366.666666666666,
+        "sourcePixelBox": [
+          500,
+          180,
+          574,
+          258
+        ],
+        "magnification": 5
+      }
+    ]
+  },
+  {
+    "name": "h-ghost-evade-arm-x5.png",
+    "orientation": "horizontal",
+    "frames": [
+      {
+        "offset": -2,
+        "boxCSS": [
+          275,
+          83,
+          80,
+          86
+        ],
+        "source": "frame-00247.png",
+        "sceneMs": 5366.6666666666715,
+        "videoMs": 8233.333333333334,
+        "sourcePixelBox": [
+          275,
+          83,
+          355,
+          169
+        ],
+        "magnification": 5
+      },
+      {
+        "offset": -1,
+        "boxCSS": [
+          275,
+          83,
+          80,
+          86
+        ],
+        "source": "frame-00248.png",
+        "sceneMs": 5400,
+        "videoMs": 8266.666666666666,
+        "sourcePixelBox": [
+          275,
+          83,
+          355,
+          169
+        ],
+        "magnification": 5
+      },
+      {
+        "offset": 0,
+        "boxCSS": [
+          275,
+          83,
+          80,
+          86
+        ],
+        "source": "frame-00249.png",
+        "sceneMs": 5433.333333333336,
+        "videoMs": 8300,
+        "sourcePixelBox": [
+          275,
+          83,
+          355,
+          169
+        ],
+        "magnification": 5
+      },
+      {
+        "offset": 1,
+        "boxCSS": [
+          275,
+          83,
+          80,
+          86
+        ],
+        "source": "frame-00250.png",
+        "sceneMs": 5466.6666666666715,
+        "videoMs": 8333.333333333334,
+        "sourcePixelBox": [
+          275,
+          83,
+          355,
+          169
+        ],
+        "magnification": 5
+      },
+      {
+        "offset": 2,
+        "boxCSS": [
+          275,
+          83,
+          80,
+          86
+        ],
+        "source": "frame-00251.png",
+        "sceneMs": 5500,
+        "videoMs": 8366.666666666666,
+        "sourcePixelBox": [
+          275,
+          83,
+          355,
+          169
+        ],
+        "magnification": 5
+      }
+    ]
+  }
+]

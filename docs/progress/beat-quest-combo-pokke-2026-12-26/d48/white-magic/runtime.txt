@@ -1,0 +1,26 @@
+{
+  name: 'こわくないもん砲',
+  assets: [ 'acts', 'dark', 'sc:cellar48', 'pw:hit', 'pw:starV', 'pw:beamV' ],
+  duration: 6880
+}
+{
+  slow: [
+    [ 'd48Cellar', 47 ], [ 'pixie-im', 184 ],
+    [ 'Ghost-im', 22 ],  [ 'pwStarV', 30 ],
+    [ 'pwShockV', 8 ],   [ 'pwSparkV', 1 ],
+    [ 'pwBeamV0', 75 ],  [ 'pwBeamV1', 10 ],
+    [ 'pwBeamV2', 8 ],   [ 'pwBeamV3', 10 ],
+    [ 'pwSplashV0', 0 ], [ 'pwSplashV1', 0 ],
+    [ 'pwSplashV2', 0 ], [ 'pwDust0', 0 ],
+    [ 'pwDust1', 0 ],    [ 'pwDust2', 0 ],
+    [ 'pwDust3', 0 ],    [ 'pwDust4', 0 ],
+    [ 'pwDust5', 0 ],    [ 'pwDust6', 0 ],
+    [ 'pwDust7', 0 ],    [ 'pwStar', 0 ],
+    [ 'pwShock', 0 ],    [ 'pwRock0', 1 ],
+    [ 'pwRock1', 1 ],    [ 'pwRock2', 0 ],
+    [ 'pwRock3', 0 ],    [ 'pwSpark', 0 ],
+    [ 'gW', 0 ],         [ 'gW', 0 ],
+    [ 'streak', 0 ],     [ '横向き', 2 ]
+  ],
+  filter: 0
+}
