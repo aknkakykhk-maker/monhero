@@ -26,21 +26,20 @@ def first():
         shots[0]['n']-=12
         return score(alt()+shots,1184)
     return score([cut('g/gattai-d01',842,168,'もちのり雷特急',4,calm=35)]+shots,1184)
-FALL=54                        # 曲を下げる長さ 0.9秒
 def lead():
-    # 出だし。題が出る拍から曲が入る → 1発目の最後のノーツで曲を下げる → 当たった瞬間に曲が立ち上がり、そのまま「もちのり雷特急」へ続く
+    # 出だし。題が出る拍から曲が入り、そのまま「もちのり雷特急」へ続く
     import intro
-    first,blow=intro.plan()[0][4],intro.plan()[1][4]
-    title,n,gap=intro.DON3,intro.N,round(intro.GAP*60)
-    return [cut('o/intro',0,title,mute=1),
-            cut('o/intro',title,first+FALL-title,bg=1184-(n-gap-title),fall=FALL,fall_at=first-title),
-            cut('o/intro',first+FALL,blow-first-FALL,mute=1),
-            cut('o/intro',blow,n-blow,bg=1184-(n-blow),sharp=1)]
+    quiet, n = intro.DON3, intro.N
+    return [cut('o/intro',0,quiet,mute=1), cut('o/intro',quiet,n-quiet,bg=1184-(n-quiet))]
+# 最初の紹介から攻撃の紹介へ移る所。ここだけ、最初の曲を下げて一呼吸おく
+FALL=78                        # 曲を下げる長さ 1.3秒
+REST=24                        # 下げ切った後の一呼吸 0.4秒
+PICK=200                       # 技選び。1曲目の、最初のノーツのちょうど12拍前から始まる長さ
 def sample():
-    # 直した所だけの短い見本: 出だし〜もちのり雷特急、1曲目の終わり〜比べ〜2曲目の頭
-    a,comp,b=songs()[:3]
-    b=dict(b,n=110);[b.pop(k) for k in ('hold','fall','fall_at')]
-    return lead()+first()[:1]+[play(1,300,522),comp,b]
+    # 直した所だけの短い見本: もちのり雷特急の当たり〜1曲目の技が当たった後
+    head=first()
+    head[0]=dict(head[0],n=108,bg=head[0]['bg']+60,**{'in':head[0]['in']+60})
+    return head+opening()[-1:]+choose()+songs()[:1]
 def alt():
     return score([cut('g/gattai-d01',417,50,'背中に、ぽふっ。',1),
                   cut('g/gattai-d01',1035,97,'そのまま、ぽよーんっ！',1),
@@ -50,19 +49,9 @@ def write(name,cuts,count=None):
     (out/(name+'.json')).write_text(json.dumps(cuts,ensure_ascii=False,indent=2))
 
 def play(i,start,end):
-    from design import tech_start,HOLD
     song=['Monster Hero','Emerald Rush','Glass Crown','Rebellion ～Beyond the Lock～','全部必殺技でつ( `･ω･)'][i-1]
     title=['叩いて、攻めろ！','雷を落とせ！','叩いて、守れ！','熱視線！','超ガッチョ！'][i-1]
-    src='t/play'+str(i)
-    # 最後のノーツから曲を下げ、ALL MARVELOUS で少し待ってから技へ
-    return cut(src,start,end-start+HOLD,title,[1,3,4,2,0][i-1],who=[0,1,2,2,0][i-1],song=song,
-               hold=[tech_start(src)-7-start,HOLD],fall=FALL,fall_at=last_note(i)-start)
-def last_note(i):
-    """最後のノーツ(押し続けるノーツは離す所)のコマ"""
-    p=out/'t'/f'play{i}'
-    take=json.loads(p.with_suffix('.take.json').read_text());song=json.loads(p.with_suffix('.song.json').read_text())
-    gap=sorted(ms/1000-(k+1)/60 for k,(_,ms,_) in enumerate(song) if ms is not None)
-    return round((max(max(q[0],q[2] or 0) for q in take['all'])/1000-gap[len(gap)//2])*60)
+    return cut('t/play'+str(i),start,end-start,title,[1,3,4,2,0][i-1],who=[0,1,2,2,0][i-1],song=song)
 def drum():
     return [cut('p/boss-in',0,80,'ボス、登場！',2),
             cut('p/boss-tech',10,148,'百雷・乱れ打ち',2,calm=35)]
@@ -73,13 +62,12 @@ def bridge():
     return [play(5,552-313,552)]+score(drum()+three(),6430)
 
 def opening():
-    return first()+score([cut('u/map',24,298,'音を、取り戻せ。',0)],1184+992)
+    return first()+score([cut('u/map',24,330+REST,'音を、取り戻せ。',0,last=353,fall=FALL,fall_at=330-FALL,dusk=[330-66,66])],1184+992)
 def songs():
-    # 1曲目(攻撃)と3曲目(防御)の後ろに、叩きそこねた時との比べを入れる。比べの間に、次の曲が立ち上がる
+    # 1曲目(攻撃)と3曲目(防御)の後ろに、叩きそこねた時との比べを入れる。曲はそのまま続く
     import extra
-    N=extra.LEN
-    comp=lambda name,i,at:cut('o/'+name,0,N,ahead=f't/play{i}',song_at=at-N)
-    return [play(1,16,522),comp('cmp1',2,27),play(2,27,526),play(3,25,443),comp('cmp3',4,20),
+    comp=lambda name,i,at:cut('o/'+name,0,extra.SIZES[name],after=f't/play{i}',song_at=at)
+    return [play(1,16,522),comp('cmp1',1,522),play(2,27,526),play(3,25,443),comp('cmp3',3,443),
             play(4,20,495),play(5,20,552)]
 
 def battle():
@@ -88,7 +76,7 @@ def battle():
                          cut('g/gattai-t01',32,1219,'中庭トリオ全速力',1,calm=40)],6079)
 
 def choose():
-    return score([cut('u/select',0,195,'技を選んで、',1,who=0,zoom=[1,1.012],fall=42,fall_at=153)],2474)
+    return [cut('u/select',0,PICK,'技を選んで、',1,who=0,last=194,zoom=[1,1.012],ahead='t/play1',song_at=16-PICK,sharp=1,dawn=16)]
 def finish():
     # BNS: from the last hit to the natural decay at 149.25 s.
     return score([

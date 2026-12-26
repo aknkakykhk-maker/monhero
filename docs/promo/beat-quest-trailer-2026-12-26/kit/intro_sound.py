@@ -95,19 +95,6 @@ def room(a, seed=3, wet=.20):
     return a + wet * w
 
 
-def hum(sec):
-    """静かな所に敷く低い響き。両端はなめらかに消える"""
-    t = ts(sec)
-    r = np.random.default_rng(55)
-    a = sum(g * np.sin(2 * np.pi * f * t + p) for f, g, p in ((55, 1, 0), (82.5, .5, 1), (110, .35, 2), (165, .16, 3)))
-    a = np.repeat(a[:, None], 2, 1) + 1.1 * band(r.normal(size=(len(t), 2)), 90, 420)
-    n = min(len(t) // 2, int(.22 * SR))
-    e = np.ones(len(t))
-    e[:n] = np.sin(np.linspace(0, np.pi / 2, n))**2
-    e[-n:] = e[:n][::-1]
-    return norm(a * e[:, None])
-
-
 def build(effects):
     """effects(素材, 始めのコマ, 終わりのコマ) → (叩く音, 技の音)"""
     n = intro.N * SR // 60
@@ -143,12 +130,6 @@ def build(effects):
     for i, (k, h, *_) in enumerate(intro.HITS):
         # 光がたまる音は、当たる所で切れる
         gap = b(h) - b(k)
-        if i == 0:
-            # 曲が下がった後の静かな所。低い響きを薄く敷き、構えに合わせて短く持ち上げる
-            put(hum(gap - .55), b(k) + .55, .075)
-            put(swell(.5, 200, 3200, 20, 2.4), b(h) - .5, .16)
-            don(h, 1.0, 1.1)
-            continue
         put(swell(gap + .03, 260, 4200, 20 + i, 1.8), b(k) - .03, .24)
         don(h, .66 if i < 3 else .58)
     put(swell(.62, 200, 3000, 6), b(-8) - .62, .15)
@@ -158,15 +139,11 @@ def build(effects):
     put(thunder(9), b(-1), .46)
     out = room(dry)
     for a, e, src, start, _ in intro.plan():
-        cut_off = 42
-        if a == intro.CUT:
-            e = _ + 17                              # 1発目は最後のノーツで演奏の音を終える
-            cut_off = 160
-        elif src[0] == 't':
+        if src[0] == 't':
             e += intro.WIPE                         # 技の場面が開き切るまで
         tap, hits = effects(src, start, e - a)
         z = tap * .62 + hits * 1.35
-        k = min(len(z), SR * cut_off // 1000)
+        k = min(len(z), SR * 42 // 1000)
         z[-k:] *= np.linspace(1, 0, k)[:, None]
         out[a * 800:a * 800 + len(z)] += z
     return out.astype(np.float32), marks

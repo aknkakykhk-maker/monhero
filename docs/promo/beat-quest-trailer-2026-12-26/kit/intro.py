@@ -22,19 +22,15 @@ FPS = 60
 # 曲の拍。立ち上がりを測った値(BRAND NEW SKY の 8〜20秒は 1拍 0.4158秒で、つなぎ目の拍が 19.737秒)
 BEAT = .4158
 JOIN = 1184 / 60
-N = 1102
+N = 1031
 WORDS = json.loads(os.getenv('INTRO_WORDS', '{}'))
 CAP1 = WORDS.get('cap1', 'リズムが、攻撃になる。')
 CAP2 = WORDS.get('cap2', '防ぐのも、リズム。')
 SLOGAN = WORDS.get('slogan', ['音で、', '戦え。'])
 
 
-# 1発目は、曲を下げて一区切りしてから戦う場面へ入る。その分、手前の拍を前へずらす
-STOP, GAP = -23.5, 71 / FPS
-
-
 def beat(k):
-    return N / FPS + (19.737 - JOIN) + BEAT * k - (GAP if k <= STOP else 0)
+    return N / FPS + (19.737 - JOIN) + BEAT * k
 
 
 def fr(k):
@@ -46,12 +42,11 @@ DON1, DON2, DON3, SAY1, SAY2, CUT = (fr(k) for k in (K1, K2, K3, KS1, KS2, KCUT)
 TRIAL, SOON, HUSH, BOLT = (fr(k) for k in (-8, -6, -3, -1))
 # 叩く→ためる→構える→当たる。(最後に叩く拍, 当たる拍, 切り上げる拍, 演奏, 最後に叩くノーツの番号, 技, 光をためるコマ数)
 # 叩く間を1発ごとに短く、ためも短くして、だんだん速くする
-HITS = [(-23.5, -22, -20, 'near1', 7, 'hit1', 50),
+HITS = [(-23.5, -22, -20, 'near1', 7, 'hit1', 15),
         (-18, -17, -16, 'near2', 2, 'hit2', 8),
         (-14.5, -14, -13, 'near3', 4, 'hit3', 4),
         (-11, -10, -8, 'near4', 2, 'guard1', 8)]
 SPOT = [.50, .50, .50, .50]          # 光がたまる横の位置(最後に叩いたノーツ)
-MELT = 32                            # 1発目で、暗く溶けた演奏から戦う場面が見え切るまで
 WIPE = 9                             # 光から技の場面が開き切るまで
 
 
@@ -626,48 +621,10 @@ def gather(dst, u, cx, cy, seed):
     add(dst, radial(cx, cy, 60 + 210 * u)[..., None] * np.array([205, 238, 255], np.float32), .25 + .75 * u)
 
 
-def ease(x):
-    x = np.clip(x, 0, 1)
-    return x * x * (3 - 2 * x)
-
-
-def struck(src, i, q):
-    """技の場面。上の技名の帯・敵の名前・数字が切れないよう、寄らずに全部を入れる。当たった時は下へ短く沈むだけ"""
-    hit = game(src, i)
-    if 0 <= q < 24:
-        sink = 26 * np.exp(-q / 5) * abs(np.cos(q * .62))
-        hit = cv2.warpAffine(hit, np.array([[1, 0, 0], [0, 1, sink]], np.float32), (W, H), borderMode=cv2.BORDER_REPLICATE)
-    return hit.astype(np.float32)
-
-
-def first_blow(f, rows):
-    """最後のノーツ → 曲が下がるのに合わせて演奏が暗く溶ける → 静かに戦う場面が開く → 構え → 当たる"""
-    near, r = rows[0], rows[1]
-    t = f - near[4]
-    m = ease((f - r[0]) / MELT)
-    dst = np.zeros((H, W, 3), np.float32)
-    if m < 1:
-        dst = highway(near[2], near[3] + min(f, near[4] + 16) - near[0])
-        d = ease(t / 58)
-        if d > .02:
-            small = cv2.resize(dst, (W // 4, H // 4), interpolation=cv2.INTER_AREA)
-            soft = cv2.resize(cv2.GaussianBlur(small, (0, 0), .3 + 5 * d), (W, H), interpolation=cv2.INTER_LINEAR)
-            k = min(1, d * 2.2)
-            dst = dst * (1 - k) + soft * k
-        dst *= 1 - .92 * d
-        add(dst, radial(SPOT[0] * W, PY + 795, 150 + 5 * t)[..., None] * np.array([205, 238, 255], np.float32), .55 * np.exp(-t / 13) * min(1, t / 4))
-    if m > 0:
-        dst = dst * (1 - m) + struck(r[2], r[3] + f - r[0], f - r[4]) * m
-    words(dst, CAP1, f - CUT - 12, f - r[4], 1560, 960)
-    return dst
-
-
 def scene_game(f):
     rows = plan()
     j = next(n for n, x in enumerate(rows) if x[0] <= f < x[1])
     r, near = rows[j], rows[j - j % 2]
-    if j < 2 and f > near[4]:
-        return first_blow(f, rows)
     guard = j >= 6
     top = 610 if guard else PY
     blow = rows[j - j % 2 + 1][4]
@@ -684,7 +641,12 @@ def scene_game(f):
             gather(dst, u, sx, sy, 70 + j)
     if j % 2:
         i, q = r[3] + f - r[0], f - blow
-        hit = struck(r[2], i, q)
+        # 上の技名の帯・敵の名前・数字が切れないよう、寄らずに全部を入れる。当たった時は下へ短く沈むだけ
+        hit = game(r[2], i)
+        if 0 <= q < 24:
+            sink = 26 * np.exp(-q / 5) * abs(np.cos(q * .62))
+            hit = cv2.warpAffine(hit, np.array([[1, 0, 0], [0, 1, sink]], np.float32), (W, H), borderMode=cv2.BORDER_REPLICATE)
+        hit = hit.astype(np.float32)
         if r[2] == 'p/hit2' and q > 9:              # 続けて落ちる稲妻は、画面全体の明滅が1秒3回を超えないよう明るさを抑える
             calm = game(r[2], int(r[3] + blow - r[0] + 9)).mean()
             hit *= min(1, calm * .8 / hit.mean())

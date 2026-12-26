@@ -113,10 +113,6 @@ def add_link(z, song, first, hold=0):
     place(z, at * FRAME - len(whoosh), whoosh.astype(np.float32), 1)
     hit = S.taiko(42)[:SR // 2]
     place(z, at * FRAME, np.repeat(hit[:, None], 2, 1).astype(np.float32), .16)
-    # 曲が下がった後は、技の音の下に低い響きを薄く敷く
-    quiet = len(z) / SR - at / 60 + .25
-    if quiet > .6:
-        place(z, at * FRAME - width(.25), S.hum(quiet).astype(np.float32), .05)
 
 
 def held(log, first, hold):
@@ -216,7 +212,7 @@ def rms(x):
 def lay_music(music, cues):
     """次の曲を少し先に入れて等パワーでつなぐ。演奏ではクロックを動かさない。"""
     for index, (dest, n, file, src, fall, sharp) in enumerate(cues):
-        pre = min(width(.004 if sharp or not index else .105), src, dest)
+        pre = min(width(.03 if sharp else .105 if index else .004), src, dest)      # sharp … 拍の頭で始める曲。拍の直前の短い間で立ち上げる
         if index:
             pre = min(pre, cues[index-1][1] // 2)
         song = load(file)
@@ -325,9 +321,9 @@ def render(args, movie=None):
         take = None
         if c.get('mute'):
             file = None
-        elif c.get('ahead'):
-            # 次の演奏の曲を先に立ち上げ、そのまま続ける
-            t, at = play(args.out / c['ahead'])
+        elif c.get('after') or c.get('ahead'):
+            # 前の演奏の曲をそのまま続ける(after)か、次の演奏の曲を先に立ち上げる(ahead)
+            t, at = play(args.out / (c.get('after') or c['ahead']))
             file, offset = game / t['url'].split('?')[0].lstrip('/'), at + c['song_at'] * FRAME
         elif c.get('bg') is not None:
             file, offset = game / BGM, c['bg'] * FRAME
