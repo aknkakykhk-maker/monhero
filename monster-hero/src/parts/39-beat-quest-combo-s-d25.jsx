@@ -373,9 +373,8 @@ const BEAT_QUEST_SCENE_D25 = Object.freeze({
           const q = (T / 760 + i / 6) % 1;
           drop(hand[0] + 6 * Math.sin(i), hand[1] + q * q * 114, (1 - join) * (1 - q) * 11);
         }
-        const lift = e(1710, 2350);
         glow(...hand, 48 * join, '#fffec8d9');
-        drop(hand[0], hand[1] - lift * 75, join * (13 + lift * 28));
+        drop(...hand, 13 * join);
         rip(hand[0], y + 10, 80 + 8 * b);
         if (join > 0) {
           K.light('gW', ...hand, 42, join);
