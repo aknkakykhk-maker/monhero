@@ -85,11 +85,12 @@
 ### 決まった事
 
 <!-- 社長・窓口が選んだ案と、その番号(r〜)。まだ返事待ちの事も -->
-- 「さよならの前に」: 難しさは案B(r1226-104)、写真の形・ビートP500 で公開の OK(r1226-109)。ミハリ40 は先端 13dde2e79 に OK(条件: その先端の CI が全部成功)。先端を変えたらミハリへ差を送り直す
-- 「Burning Flower」: 切り方(B版)と MASTER Lv.32・324ノーツは社長が選び済み。**譜面・難易度・音源は変えない**。動画と写真は、窓口が見てから社長に見せる(返事待ち)。値段に触れるのでミハリの OK も要る
-- マージの順は #11076 が先(Burning Flower はその上に積んである)
-- 難しさ・公開は社長が決める。私たちは耳で聴けないと書く
-- departure の作り直しと、公開中の全曲のずれ調べは「オトアワセくん」の仕事。この担当はしない(測る道具は枝 `claude/chart-timing-measure`・PR なし。オトアワセくんが使う)
+- 「さよならの前に」: 難しさは案B(r1226-104)・写真の形・ビートP500 で公開(r1226-109)
+- 「Burning Flower」: 動画と写真のとおり「この形で公開する」(r1226-119)。切り方(B版)と MASTER Lv.32・324ノーツも社長が選び済み。**譜面・難易度・音源は変えない**
+- 「バーニングとさよならは同時に出していいよ」(r1226-120)。2曲を **PR #11076 の1本**(枝 `claude/song-sayonara-no-mae-ni`)にまとめた。お知らせは曲ごとに1件ずつ、2件
+- お話の検査(`rhythm-dungeon-story-browser-check.js`)の赤は新曲のせいではない。直しはモグリくん2の be668229a が正で、束91 で main に入る。2曲の PR ではこのファイルを触らない
+- 2曲の公開(CI の見届けとマージ係への受け渡し)までは前の会話(シンキョクくん)がする。**次の会話の仕事は r1226-114**
+- departure の作り直しと、公開中の全曲のずれ調べは「オトアワセくん」の仕事。測る道具もオトアワセくんの PR に入る
 
 ### 試して駄目だった事
 
@@ -103,17 +104,15 @@
 ### 触るファイルと関数
 
 <!-- 道と、入口の関数の名前。枝と PR の番号も -->
-- 「さよならの前に」: 枝 `claude/song-sayonara-no-mae-ni`・PR #11076・`docs/progress/beat/sayonara-no-mae-ni-2026-12-26/README.md`
-- 「Burning Flower」: 枝 `claude/song-burning-flower`(PR の番号は窓口への便)・`docs/progress/beat/burning-flower-2026-12-26/README.md`。このメモも同じ枝にある
 - くじ(r1226-114): `monster-hero/src/parts/39-beat-quest-turn.jsx` の `BEAT_QUEST_SONG_GRID`・`BEAT_QUEST_SONG_OFF`、`39-beat-quest-song-beats.jsx`(作られる物)、`tools/mode/beat-quest-song-beats-build.js`(手順の正本は頭の説明)、`beat-quest-song-beats-check.js`、`beat-quest-song-chart-check.js`
-- スキル: `.claude/skills/rhythm-song-add/SKILL.md`・`.claude/skills/song-short-cut/SKILL.md`
+- スキル: `.claude/skills/rhythm-song-add/SKILL.md`(§5 はオトアワセくんが直している)・`.claude/skills/song-short-cut/SKILL.md`
+- 新曲2曲: 枝 `claude/song-sayonara-no-mae-ni`・PR #11076・記録は `docs/progress/beat/sayonara-no-mae-ni-2026-12-26/README.md` と `docs/progress/beat/burning-flower-2026-12-26/README.md`
 
 ### 次の1手
 
 <!-- 次の会話が最初に打つ物・直す所を1つ -->
-1. #11076 の CI を見る。必須6件が全部 success なら、マージ係 `session_0113GBaEzqzjkcWnz7gTdYCx` へ番号と先端 13dde2e79 を渡す(渡し済みかは窓口への便で分かる)
-2. #11076 が main に入ったら、Burning Flower の枝で `node tools/merge-main.js` → 検査 → `ctx.js ci-turn push` → 新しい先端を窓口とミハリへ。社長の OK・ミハリの OK・CI がそろったらマージ係へ
-3. **r1226-114 を別の PR 1本で**(ビートクエストは公開の印が切なので、お知らせは要らない):
+1. #11076(新曲2曲)が main に入っているかを見る。まだなら前の会話の仕事なので、待つか窓口へ聞く
+2. **r1226-114 を別の PR 1本で**(ビートクエストは公開の印が切なので、お知らせは要らない):
    - 2曲の拍を `BEAT_QUEST_SONG_GRID` に登録し、build 道具で作り直し、検査2本。拍に合う割合が 0.75 未満なら `BEAT_QUEST_SONG_OFF` へ入れて、窓口へ数を知らせる(無理に入れない)。元からある曲のデータが1文字も変わらない事を確かめる
    - `rhythm-song-add` スキルに、この手順を1節足す(毎回やる)
    - 足し忘れの検査を `beat-quest-song-beats-check.js` に足す(この決めより後の新曲が、くじの表にも「外す曲」にも無ければ NG。前からある曲は対象にしない)
@@ -122,7 +121,7 @@
 
 ### そのほか
 
-- 返事待ち: Burning Flower の動画と写真(社長)・値段の確認(ミハリ40 `session_0113GBaD4oZfqqfLTR8WcAzY`)。元の音源は、窓口がコーデックスに頼み済み。届いたら `tools/art-sources/song-audio/burning_flower/` へ加工せずに置く(公開は待たせない)
+- 返事待ち: なし(2曲とも社長の OK 済み)。元の音源は、窓口がコーデックスに頼み済み。届いたら `tools/art-sources/song-audio/burning_flower/` へ加工せずに置く(公開は待たせない)
 - 配り直し・SQL: なし。曲の置き場(サーバー)へ入れる手順は聞いていない。要る時は、オキバくん3 `session_0113GBaErPFfehcBDqqqdCZg` へ
 
 ## 社長の決めごと(2026-12-21 から・この部に関わる分)
