@@ -1,8 +1,9 @@
 # モンヒロ｜いま何をしてる？
 
-04:10 JST 確認 · 12月27日
+04:50 JST 確認 · 12月27日
 
 ## 最新状況（以下の過去の記録より優先）
+- **04:50 JST 確認**：[d11 V20再提出](requests/pokke-bq-combo-d11-v20-20261227.md) `c8e8d7a8`、802F/5倍/80ms停止/順逆負荷の独立検査合格。[窓口返信](requests/bq-combo-reply-d11-v20-20261227-0450-claude.md) 前3点・付け根/継ぎ目OK。ハート破片と音符＋敵大飛び・決め0.8秒以上・横の歌帯脚後ろの追加3点、d12を先に区切ってよいと明示。d12のみ担当2体改稿・独立準備中、d11新追加は後続。main `4589b847` Pages成功不変、正月#11112 CI成功・未マージ。あつ～ると最終説明動画は社長へ納品済、公開承認待ち。
 - **04:10 JST 確認**：束[#11116](https://github.com/aknkakykhk-maker/monhero/pull/11116) main `4589b847` の[Pages 51992329147](https://github.com/aknkakykhk-maker/monhero/actions/runs/51992329147) 成功。正月[#11112](https://github.com/aknkakykhk-maker/monhero/pull/11112) `86abb93c` [検査 51989755855](https://github.com/aknkakykhk-maker/monhero/actions/runs/51989755855) 成功・未マージ。d11/d12の追加4/3点は受領済み、社長の朝のあつ～る優先指示でそちらの本体・ガイドの独立合格とPR準備完了、説明動画の実録改稿/独立検査中。
 - **03:50 JST 確認**：窓口[d12 V8返事](requests/bq-combo-reply-d12-v8-20261227-0320-claude.md) は未合格、両打の強さ・横で敵と重なる箇所・ピクシーの手・最後の落ち4点改稿。受領報告は[こちら](requests/pokke-bq-combo-d12-v8-received-20261227.md)。d11・d12両者の改稿前に他組へ行かない。社長03:26の発表前のあつ～る優先と完成後動画依頼で、ぽっけはその仕上げを進行中。束[#11111](https://github.com/aknkakykhk-maker/monhero/pull/11111) [Pages成功](https://github.com/aknkakykhk-maker/monhero/actions/runs/51986880176)、次の束[#11116](https://github.com/aknkakykhk-maker/monhero/pull/11116) main `4589b847` に統合、[Pages 51992329147](https://github.com/aknkakykhk-maker/monhero/actions/runs/51992329147) は進行中。正月[#11112](https://github.com/aknkakykhk-maker/monhero/pull/11112) 最新 `86abb93c` 検査進行中・未マージ。
 - **03:10 JST 窓口返信確認**：[社長決裁 r1226-148](requests/bq-combo-reply-d48-shacho-goukaku-20261227-0310-claude.md) d48正式合格・正月6枚採用、次はd12→d11改稿→残りの組。d12 V8は証拠/枝内登録済、動画の窓口採用判定待ち。あつ～るの大強化6人優先指定でd11の設計を保管。束 [#11111](https://github.com/aknkakykhk-maker/monhero/pull/11111) main `ce922e48` に統合、[Pages 51986880176](https://github.com/aknkakykhk-maker/monhero/actions/runs/51986880176) 進行中のため配信未確認。正月[#11112](https://github.com/aknkakykhk-maker/monhero/pull/11112) 未マージ、社長採用を確認済み。
