@@ -1,0 +1,15 @@
+# taba.py 出力 高さ 1行の幅 "見出し=ファイル" … 高さをそろえ、日本語の見出しを付けて並べる
+import sys
+from PIL import Image,ImageDraw,ImageFont
+out,h,w=sys.argv[1],int(sys.argv[2]),int(sys.argv[3]); f=ImageFont.truetype('/usr/share/fonts/truetype/wqy/wqy-zenhei.ttc',22)
+rows=[[]];x=0
+for a in sys.argv[4:]:
+    t,p=a.split('=',1); i=Image.open(p).convert('RGB'); i=i.resize((round(h*i.width/i.height),h),Image.LANCZOS)
+    if x and x+i.width>w: rows.append([]); x=0
+    rows[-1].append((t,i)); x+=i.width+10
+W=max(sum(i.width+10 for _,i in r) for r in rows)-10
+M=Image.new('RGB',(W,len(rows)*(h+40)),'white'); d=ImageDraw.Draw(M)
+for n,r in enumerate(rows):
+    x=0
+    for t,i in r: d.text((x+2,n*(h+40)+6),t,font=f,fill='black'); M.paste(i,(x,n*(h+40)+34)); x+=i.width+10
+M.save(out,quality=84,optimize=True); print(out,M.size)

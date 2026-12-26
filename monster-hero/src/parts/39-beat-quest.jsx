@@ -22,6 +22,9 @@ const BEAT_QUEST_TRIAL_LAST_CHAPTER = 1;
 //   ランキングの通信と、公開中の無限回廊が渡す番人の石は、抜け道を通さずこの印だけで止める(beatQuestRankOn・beatQuestRankFetch・beatQuestAwakeMatsOn)
 //   端末の記録は、今のキーのまま(名前・意味・中身を変えない)。本番へ何を引き継ぐかは docs/spec/BEAT_QUEST_TRIAL.md
 const BEAT_QUEST_TRIAL = true;
+// デバッグの「ビートクエストを試す」を入れた端末か。武器を持った姿とアビリティも、公開した時と同じに出すために見る(1秒ごとに読み直す。戦いの間に何度も呼ばれるため)
+const BEAT_QUEST_TRY = { at: 0, on: false };
+const beatQuestTryOn = () => { const now = Date.now(); if (Math.abs(now - BEAT_QUEST_TRY.at) > 1000) { BEAT_QUEST_TRY.at = now; BEAT_QUEST_TRY.on = typeof beatQuestPreviewOn === 'function' && beatQuestPreviewOn(); } return BEAT_QUEST_TRY.on; };
 const BEAT_QUEST_TRIAL_TEAM = Object.freeze(['Mocchi', 'Tiger', 'Suezo']);
 const beatQuestTrialForm = () => BEAT_QUEST_TRIAL === true && globalThis.__mhBeatQuestFull !== true;
 // 体験版で出す武器の種類か(3体のだれかが使える種類だけ。全部入りでは全部)

@@ -1,0 +1,72 @@
+// 研究所の3つ: 押した所・結果・材料の減り / 動きを減らす / 演出の途中の戻る・再読み込み。 SITE=<写し> node lab.js 大きさ [reduce] [--jobs 刻み]
+const http=require('http'),fs=require('fs'),path=require('path');const ROOT=process.env.SITE,OUT=process.env.OUT;
+const size=process.argv[2],reduce=process.argv.includes('reduce'),[W,H]=size.split('x').map(Number),tag=`${size}${reduce?'-reduce':''}`;
+const only=(process.argv.find(a=>a.startsWith('ops='))||'').slice(4).split(',').filter(Boolean);
+fs.mkdirSync(OUT,{recursive:true});
+const {passTitle}=require(ROOT+'/tools/boot/pass-boot');
+const farm=fs.readFileSync(ROOT+'/tools/mode/beat-quest-farm-shots.js','utf8'),at=farm.indexOf('const SEED ='),SEED=eval(`(${farm.slice(at+12,farm.indexOf('\n};',at)+2)})`);
+const seedAll=`(()=>{if(localStorage.getItem('lab133'))return;(${SEED.toString()})({sps:['Mocchi','Tiger','Suezo'],book:null});localStorage.setItem('lab133','1');
+ const put=(k,v)=>localStorage.setItem(k,JSON.stringify(v)),all=[1,2,3,4,5,6,7,8,9,10];
+ localStorage.removeItem('mh_beat_quest_preview_proto');
+ put('mh_beat_quest_story_v2',{v:1,started:all,cleared:all});put('mh_beat_quest_farm_v1',{v:1,shard:9000,owed:[],exp:2400,mats:{stone:60,skin:90,grass:90,note:90,straw:90,vane:90}});
+ const w=JSON.parse(localStorage.getItem('mh_beat_quest_weapons_v3'));for(let i=0;i<16;i++)w.items.push({uid:'m'+i,form:['spear','axe'][i%2],rarity:'N',tier:1,plus:0,dup:0});put('mh_beat_quest_weapons_v3',w);
+ const it=(uid,base,rarity,o={})=>({uid,base,from:'quest',rarity,...o});
+ put('mh_beat_quest_bag_v2',{v:1,items:[it('g1','heavy_shield','R',{plus:0,insc:[{id:'hp',v:25}]}),it('g2','leather_vest','N',{plus:3}),it('g3','wood_shield','N',{insc:[{id:'guard',v:6}]}),it('g4','wood_shield','N'),it('g5','wood_shield','N'),it('g6','wood_shield','N'),it('g7','leather_vest','N'),it('g8','leather_vest','N'),it('g9','leather_vest','N')]});
+})()`;
+const T={'.js':'text/javascript','.html':'text/html','.css':'text/css','.png':'image/png','.jpg':'image/jpeg','.webp':'image/webp','.json':'application/json','.svg':'image/svg+xml'};
+let bad=0;const say=(ok,t)=>{if(!ok)bad++;console.log(`${ok?'OK':'★NG'} ${tag} ${t}`)};
+(async()=>{
+ const server=http.createServer((q,r)=>{const f=path.join(ROOT,decodeURIComponent(q.url.split('?')[0]));if(!fs.existsSync(f)||fs.statSync(f).isDirectory()){r.writeHead(404);r.end();return}r.writeHead(200,{'Content-Type':T[path.extname(f).toLowerCase()]||'application/octet-stream'});fs.createReadStream(f).pipe(r)}).listen(0);await new Promise(o=>server.once('listening',o));
+ const {chromium}=require('playwright'),br=await chromium.launch(),ctx=await br.newContext({viewport:{width:W,height:H},deviceScaleFactor:2,hasTouch:true,isMobile:true,serviceWorkers:'block',reducedMotion:reduce?'reduce':'no-preference'});
+ const page=await ctx.newPage();page.on('pageerror',e=>say(false,'画面のエラー '+String(e.message).slice(0,200)));await page.route(/^https?:\/\/(?!localhost)/,r=>r.abort());await page.addInitScript(seedAll);
+ const js=(f,a)=>page.evaluate(f,a),wait=ms=>page.waitForTimeout(ms);
+ const closeAll=async()=>{for(let i=0;i<24;i++){const c=await js(()=>{const mine=x=>!!x.closest('[data-rhythm-hub],[data-beat-quest],[data-beat-quest-gear],[data-rhythm-mode-select]'),b=[...document.querySelectorAll('button')].find(x=>!mine(x)&&x.offsetParent!==null&&/^(確認|受け取る|閉じる|とじる|OK|あとで読む|スキップ)$/.test((x.innerText||x.getAttribute('aria-label')||'').trim()));if(b)b.click();return !!b});if(!c)break;await wait(250)}};
+ const click=sel=>js(s=>{const x=document.querySelector(s);if(!x)throw new Error('無い: '+s);if(x.disabled)throw new Error('押せない: '+s);x.click()},sel);
+ // 本当に指で押す(隠れていたら、その場所に別の物があると分かる)
+ const tap=async sel=>{const p=await js(s=>{const x=document.querySelector(s);if(!x)return{e:'無い'};x.scrollIntoView({block:'nearest'});const r=x.getBoundingClientRect(),cx=r.x+r.width/2,cy=r.y+r.height/2,t=document.elementFromPoint(cx,cy);return{cx,cy,w:r.width,h:r.height,hit:!!t&&(x===t||x.contains(t)||t.contains(x)),dis:x.disabled}},sel);if(p.e||!p.hit||p.dis)throw new Error(`押せない ${sel} ${JSON.stringify(p)}`);await page.touchscreen.tap(p.cx,p.cy);return p};
+ const boot=async first=>{if(first)await page.goto(`http://localhost:${server.address().port}/monster-hero/index.html`,{waitUntil:'load',timeout:90000});else await page.reload({waitUntil:'load',timeout:90000});
+  await page.getByRole('button',{name:'TAP TO START'}).click({force:true,timeout:90000});await passTitle(page,{timeout:30000});await page.waitForFunction(()=>!!document.querySelector('main.mh-home-scene'),null,{timeout:60000});await closeAll();
+  await js(()=>document.querySelector('[data-home-fac="rhythm"]')?.click());await page.waitForSelector('[data-rhythm-mode-hub]',{timeout:30000});await closeAll();await click('[data-rhythm-mode-hub]');await page.waitForSelector('[data-rhythm-hub]');await closeAll();
+  await js(()=>[...document.querySelectorAll('[data-rhythm-hub] button')].find(x=>/研究所/.test(x.textContent)).click());await page.waitForSelector('[data-beat-quest-gear=loadout]')};
+ const back=()=>js(()=>document.querySelector('[data-beat-quest-gear] .mhqg-hd button').click());
+ const toTop=async()=>{for(let i=0;i<6;i++){if(await page.$('[data-beat-quest-gear=loadout]'))return;await js(()=>{const c=document.querySelector('[data-beat-quest-gear-detail] .mh-msheet-foot button');if(c)c.click();const b=document.querySelector('[data-beat-quest-gear] .mhqg-hd button');if(b)b.click()});await wait(250)}};
+ // 保存の中身(画面が持つ物)と、端末に書かれた物
+ const st=()=>js(()=>{const s=beatQuestShardView(BEAT_QUEST_STORE.get());return{n:(s.forge&&s.forge.n)||0,shard:s.mats.shard,mats:JSON.stringify(s.farm.mats),arms:s.arms.items.map(x=>[x.uid,x.form,x.rarity,x.plus,x.dup].join(':')).join(' '),gear:s.gear.items.map(x=>[x.uid,x.rarity,x.plus||0,JSON.stringify(x.insc||[])].join(':')).join(' ')}});
+ const diff=(a,b)=>{const d=[];if(a.shard!==b.shard)d.push(`かけら${b.shard-a.shard}`);if(a.mats!==b.mats){const x=JSON.parse(a.mats),y=JSON.parse(b.mats);d.push(Object.keys(y).filter(k=>x[k]!==y[k]).map(k=>k+(y[k]-x[k])).join(','))}for(const k of['arms','gear']){const x=new Set(a[k].split(' ')),y=new Set(b[k].split(' '));const o=[...x].filter(z=>!y.has(z)),n=[...y].filter(z=>!x.has(z));if(o.length||n.length)d.push(`${k} [${o}]→[${n}]`)}return d.join(' / ')||'変わらない'};
+ const luck=v=>js(x=>{window.__r=window.__r||Math.random;Math.random=x===null?window.__r:()=>x},v);
+ const R='[data-beat-quest-farm-result],[data-beat-quest-craft-made],[data-beat-quest-gear-result],.mhqg-stage>.res';
+ const arms=async tab=>{await toTop();await click('[data-beat-quest-farm-open]');await page.waitForSelector('[data-beat-quest-gear=arms]');if(tab!=='plus'){await click(`[data-beat-quest-grow-tab=${tab}]`);await wait(200)}};
+ const gear=async(uid,tab)=>{await toTop();await click('[data-beat-quest-gear-inv-open]');await page.waitForSelector('[data-beat-quest-gear=inv]');await wait(200);await click(`[data-beat-quest-gear=inv] [data-beat-quest-gear-uid=${uid}]`);await wait(300);await js(()=>[...document.querySelectorAll('button')].find(x=>/^強化$/.test(x.textContent.trim())).click());await page.waitForSelector('[data-beat-quest-gear=forge]');await wait(150);const tabs=await js(()=>[...document.querySelectorAll('[data-beat-quest-gear-forge-tab]')].map(x=>x.textContent).join('・'));if(!gear.said){gear.said=1;console.log('   強化の札: '+tabs)}if(tab)await click(`[data-beat-quest-gear-forge-tab=${tab}]`);await wait(150)};
+ const pickArm=async()=>{const u=await js(()=>{const s=beatQuestShardView(BEAT_QUEST_STORE.get());const w=s.arms.items.filter(x=>/^m/.test(x.uid)&&x.plus<3).sort((a,b)=>b.plus-a.plus)[0];return w.uid});await js(u=>document.querySelector(`[data-beat-quest-farm-arm=${u}]`).click(),u);await wait(150)};
+ const OPS={
+  plus:{name:'武器の強化(成功)',luck:0,open:async()=>{await arms('plus');await pickArm()},go:()=>tap('[data-beat-quest-farm-plus]')},
+  fail:{name:'武器の強化(失敗)',luck:.9999,open:async()=>{await arms('plus');const u='a1';await js(u=>document.querySelector(`[data-beat-quest-farm-arm=${u}]`).click(),u);await wait(150)},go:()=>tap('[data-beat-quest-farm-plus]')},
+  dup:{name:'武器を重ねる',luck:0,open:async()=>{await arms('plus');const u=await js(()=>{const s=beatQuestShardView(BEAT_QUEST_STORE.get()),L=s.arms.items.filter(x=>/^m/.test(x.uid)&&!x.plus);return(L.find(x=>x.dup>0&&x.dup<4)||L[0]).uid});await js(u=>document.querySelector(`[data-beat-quest-farm-arm=${u}]`).click(),u);await click('[data-beat-quest-grow-tab=dup]');await wait(200);await tap('[data-beat-quest-farm-dup]');await wait(350)},go:()=>tap('[data-beat-quest-farm-sure-go]')},
+  craft:{name:'武器を作る',luck:.5,open:()=>arms('craft'),go:()=>tap('[data-beat-quest-craft-make]')},
+  gear:{name:'盾の強化',luck:0,open:()=>gear('g1'),go:()=>tap('[data-beat-quest-gear-enhance]')},
+  reroll:{name:'刻印の作り直し',luck:.5,open:async()=>{await gear('g1','reroll');await tap('[data-beat-quest-gear-reroll-insc]');await wait(100);await tap('[data-beat-quest-gear-reroll]');await wait(100)},go:()=>tap('[data-beat-quest-gear-reroll]')},
+ };
+ try{
+  await boot(true);say(await js(()=>!window.__mhBeatQuestFull),'体験版の形');
+  for(const [id,op] of Object.entries(OPS)){ if(only.length&&!only.includes(id))continue;
+   try{
+    await luck(op.luck);await op.open();
+    // ① 1回押す
+    let a=await st();await js(sel=>{window.__seen=[];let was='';const look=()=>{const x=[...document.querySelectorAll(sel)].map(e=>e.textContent.trim()).filter(Boolean).join('+'),im=document.querySelector('.bql-fig img')?.className||'',k=x+'|'+im;if(k!==was){was=k;window.__seen.push([Math.round(performance.now()-window.__t0),k])}if(!window.__stop)requestAnimationFrame(look)};window.__stop=false;window.__t0=performance.now();look()},R);
+    await op.go();await wait(1500);let b=await st();const seen=await js(()=>{window.__stop=true;return window.__seen});const shown=seen.filter(x=>x[1].split('|')[0]);
+    const v=await js(sel=>{const x=[...document.querySelectorAll(sel)].find(e=>e.textContent.trim());if(!x)return{no:1};const r=x.getBoundingClientRect(),n=document.querySelector('[data-beat-quest-gear-shard],.mhqg-mat')?.textContent.replace(/\D/g,'');return{t:x.textContent.trim(),r:[r.x,r.y,r.right,r.bottom].map(Math.round),in:r.x>=0&&r.y>=0&&r.right<=innerWidth&&r.bottom<=innerHeight,shard:Number(n)}},R);
+    say(b.n-a.n===1||id==='craft',`${op.name} ①1回押す: ${diff(a,b)} 回数+${b.n-a.n}`);say(shown.length===1&&v.in,`${op.name} ①結果の印「${v.t||'無い'}」${shown.length}回・画面の中${v.in}・場所${v.r} | ${JSON.stringify(seen)}`);say(v.shard===b.shard,`${op.name} ①右上のかけら ${v.shard} = 保存 ${b.shard}`);
+    await page.screenshot({path:`${OUT}/${id}-${tag}.jpg`,type:'jpeg',quality:85});
+    // ② 押してすぐ「戻る」
+    await op.open();a=await st();await op.go();await wait(reduce?0:60);await back();await wait(900);b=await st();const d1=diff(a,b);say(b.n-a.n===1||(id==='craft'&&d1!=='変わらない'),`${op.name} ②すぐ戻る: ${d1} 回数+${b.n-a.n}`);
+    await toTop();await op.open().catch(()=>0);const again=await js(sel=>[...document.querySelectorAll(sel)].map(e=>e.textContent.trim()).filter(Boolean).join(),R),c=await st();say(!again&&diff(b,c)==='変わらない',`${op.name} ②開き直す: 印「${again}」・${diff(b,c)}`);
+    // ③ 押してすぐ再読み込み
+    for(const ms of [0,40,250]){await luck(op.luck);await op.open();a=await st();await op.go();if(ms)await wait(ms);await boot(false);b=await st();const d=diff(a,b);await luck(op.luck);await op.open();const e=await st();
+     const r2=await js(sel=>[...document.querySelectorAll(sel)].map(e=>e.textContent.trim()).filter(Boolean).join(),R);say(diff(b,e)==='変わらない'&&!r2,`${op.name} ③${ms}ミリ秒で再読み込み: ${d} → その後 ${diff(b,e)} 印「${r2}」`)}
+    // ④ 2回続けて押す(120ミリ秒)
+    await op.open();a=await st();await op.go();await wait(120);await op.go().catch(()=>0);await wait(1300);b=await st();console.log(`   ${tag} ${op.name} ④2回続けて押す: ${diff(a,b)} 回数+${b.n-a.n}`);
+   }catch(e){say(false,`${op.name} 止まった: ${String(e.message).slice(0,300)}`);await page.screenshot({path:`${OUT}/ng-${id}-${tag}.jpg`,type:'jpeg',quality:80}).catch(()=>0);await luck(null).catch(()=>0);await boot(false).catch(()=>0)}
+  }
+ }catch(e){say(false,'止まった '+String(e.message).slice(0,400));await page.screenshot({path:`${OUT}/ng-${tag}.jpg`,type:'jpeg',quality:80}).catch(()=>0)}
+ await br.close();server.close();console.log(`終わり ${tag} NG ${bad}`);
+})();
