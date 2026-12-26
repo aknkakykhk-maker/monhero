@@ -40,7 +40,7 @@ for (const sp of C.speciesList) {
       const main = now.find((c) => c.sys === TYPES[sp].main); ok(main && main.entry.ok, '① 主タイプの杯が出ない', sp);
       if (!add) continue;
       const c = now[now.length - 1];
-      ok(c.sys === sub && c.star === 2 && c.entry.ok && c.prize === main.prize && /杯$/.test(c.name) && c.name !== main.name && !c.rival, '① 副タイプの杯が正しくない', `${sp} ${J(c)}`);
+      ok(c.sys === sub && c.star === 2 && c.entry.ok && c.prize === main.prize && /杯$/.test(c.name) && c.name !== main.name && !c.rival && c.subType === true && !old.some((x) => x.subType), '① 副タイプの杯が正しくない', `${sp} ${J(c)}`);
     }
   }
   if (!sub) continue;
@@ -56,6 +56,8 @@ for (const sp of C.speciesList) {
   ok(w && gem(w.st) === true && gem(a) === false, '③ 副タイプの記念大会に出られない(または勝つ前から出られる)', sp);
 }
 ok(subs >= 20 && typed >= C.speciesList.length - 1 && rivals > 20 && same > 5000, '①② くらべた数が足りない', `${subs}種 ライバル${rivals} 大会${same}`);
+
+ok(/cups\.filter\(\(c\) => !c\.subType\)\.length <= 3 [^?]*\? <MsxCupAhead/.test(part('56-monhero-success-r3-cup.jsx')), '① 副タイプの杯が増えた月に「この先 出られる大会」の欄が消える');
 
 // ④
 let ptTurns = 0;
