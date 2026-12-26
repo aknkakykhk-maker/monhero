@@ -4334,7 +4334,7 @@ const BEAT_QUEST_RESULT_CSS = `
 .mhbq-wide.mhbq-result .drops:not(:has(.flip:not(.taken))){order:1}.mhbq-wide.mhbq-result .drops:not(:has(.flip:not(.taken)))~.bqf-got{order:2;margin:0}
 .mhbq-result .drops:not(:has(.flip:not(.taken)))~.bqf-got ul{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:3px}.mhbq-result .drops:not(:has(.flip:not(.taken)))~.bqf-got .bqf-it{grid-template-columns:26px minmax(0,1fr);align-content:center;word-break:keep-all;overflow-wrap:anywhere;padding:2px 3px;line-height:14px;text-align:left}.mhbq-result .drops:not(:has(.flip:not(.taken)))~.bqf-got .bqf-it :is(img,svg){width:26px;height:26px}
 .mhbq-result .drops:not(:has(.flip:not(.taken)))~.bqf-got>.h{display:none}
-/* 縦は、いちばん上に1つの見出しで、装備の札・武器・かけら・素材をまとめる(下に置くと、下のボタンに隠れて気づけない) */
+/* 縦は、画面の上に1つの見出しで、装備の札・武器・かけら・素材をまとめる(下に置くと、下のボタンに隠れて気づけない) */
 .mhbq-result:not(.mhbq-wide) .drops:not(:has(.flip:not(.taken))){order:0;margin-top:6px}.mhbq-result:not(.mhbq-wide) .drops:not(:has(.flip:not(.taken)))~.bqf-got{margin:0}
 .mhbq-result:not(.mhbq-wide) .mhbq-body:has(.drops):not(:has(.flip:not(.taken))) .stage{flex:1 1 0;height:auto;min-height:94px} /* 残りの高さに合わせて縮め、下の「アビリティを選ぶ」をボタンに隠さない */
 @media(max-height:620px){.mhbq-result:not(.mhbq-wide) .mhbq-body:has(.drops):not(:has(.flip:not(.taken))){gap:3px;padding-bottom:3px}.mhbq-result:not(.mhbq-wide) .mhbq-body:has(.drops):not(:has(.flip:not(.taken))) .stage{min-height:84px;padding-top:4px}.mhbq-result:not(.mhbq-wide) .mhbq-body:has(.drops):not(:has(.flip:not(.taken))) .show{padding-block:2px}.mhbq-result:not(.mhbq-wide) .mhbq-body:has(.drops):not(:has(.flip:not(.taken))) .show b{font-size:17px}.mhbq-result:not(.mhbq-wide) .mhbq-body:has(.drops):not(:has(.flip:not(.taken))) .drops{margin-top:2px}}
