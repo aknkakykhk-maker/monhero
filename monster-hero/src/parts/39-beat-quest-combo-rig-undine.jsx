@@ -99,6 +99,6 @@ const beatQuestMerRig = (() => {
       return { hands, head: out(Q.at(...rig.head)), chest: out(Q.at(rig.spine[0][1], rig.neck[1] + 40)), tail: out(Q.at(mid(960), 960)), lift: () => { g.save(); g.translate(x, y); g.rotate(rot); g.scale(z * f, z); g.translate(-wx, -wy); put.forEach((fn) => fn()); g.restore(); }, arm: (i) => { g.save(); g.translate(x, y); g.rotate(rot); g.scale(z * f, z); g.translate(-wx, -wy); put[i](); g.restore(); } }; };
     return { draw, rig, P };
   };
-  // 曲げる道具は、ほかの形の体(39-beat-quest-combo-rig-oboro.jsx)でも使う
-  return Object.assign(kit, { make, curve, bend, ease, st });
+  // 曲げる道具は、ほかの形の体(39-beat-quest-combo-rig-oboro.jsx・-rig-eiki.jsx)でも使う。wash … 絵のある所の色を、面いっぱいに広げる
+  return Object.assign(kit, { make, curve, bend, ease, st, wash: (L) => { const g = L.cv.getContext('2d'), D = g.getImageData(0, 0, L.cv.width, L.cv.height), ok = new Uint8Array(D.width * D.height); for (let i = 0; i < ok.length; i++) ok[i] = D.data[i * 4 + 3] > 250 ? 1 : 0; g.putImageData(heal(D, ok), 0, 0); return L; } });
 })();
