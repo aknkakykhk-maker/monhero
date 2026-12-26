@@ -111,7 +111,7 @@ const beatQuestWaterParts = (() => {
 
 // 腕の長さは固定。尾は腰から段階的に角度を増やし、ひれを別に振る。
 const beatQuestWaterPose = (g, art, rig, x, foot, h, { arms = [0, 0], rot = 0, tail = 0, fin = 0, flip = false } = {}) => {
-  if (!art || !art.im) return [];
+  if (!art || !art.im) return [[x - h * 0.15, foot - h * 0.55], [x + h * 0.15, foot - h * 0.55]];
   const { body, arms: cut, tail: [cv, , , w] } = beatQuestWaterParts(art.im, rig);
   const z = h / (rig.bottom - rig.top), mid = (rig.top + rig.bottom) / 2;
   const turn = (u, v, a) => { g.translate(u, v); g.rotate(a); g.translate(-u, -v); };

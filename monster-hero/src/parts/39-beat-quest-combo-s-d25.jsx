@@ -205,7 +205,7 @@ const beatQuestLakeIce = (B, x, y, w, h, angle) => {
 };
 const BEAT_QUEST_SCENE_D25 = Object.freeze({
   flow: [[0, 550, 0], [550, 1100, 1], [1100, 1700, 2], 'N', [1700, 7050], [7050, 7530, 3]],
-  again: [1700, 7530],
+  again: [1700, 7180],
   key: [3610, 5550],
   hits: [4470],
   num: (t, wide) => [wide ? 0.49 : 0.5, t < 5250 ? (wide ? 0.19 : 0.123) : -2],
