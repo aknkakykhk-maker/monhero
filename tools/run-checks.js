@@ -145,6 +145,8 @@ const FORCE_CHECKS = [
   { re: /^monster-hero\/src\/parts\/80-screen-rhythm-quest\.jsx$|^tools\/mode\/beat-quest-orient-check\.js$/, checks: ['mode/beat-quest-orient-check.js'], why: 'ビートクエストの地図・装備・戦いのボタンが、縦・横・回した横の全部で押せるか' },
   // 助手の顔アイコンは、社長が選んだ切り方の表(face-icons-crops.json)のとおりに切った物だけ(2026-12-24 r1223-432・465)。顔・切り元の絵・表のどれを変えても回す
   { re: /^monster-hero\/images\/assistant\/(?:[a-z0-9-]+\/)?(?:face\/[a-z]+_[a-z]+\.PNG|[a-z]+_[a-z]+\.webp)$|^tools\/assistant\/face-icons-(crops\.json|cut\.py|cut-check\.js)$/, checks: ['assistant/face-icons-cut-check.js', 'assistant-face-check.js'], why: '助手の顔アイコンが、選んだ切り方の表のとおりか・顔が真ん中か' },
+  // 助手のふだんの服の絵を替えたら、カードの画面の範囲の表も作り直す(2026-12-26。#10989 で作り直し忘れが束の CI まで見つからなかった)
+  { re: /^monster-hero\/images\/assistant\/(?:stand-normal\/)?[a-z]+_[a-z]+\.(?:webp|png|PNG)$|^tools\/card\/card-art-box-(?:build|check)\.js$/, checks: ['card/card-art-box-check.js'], why: '助手の立ち絵の範囲の表(MFバトルカード)が、今の絵と合っているか' },
   { re: /^tools\/ci\/no-production\.js$|^tools\/hooks\/no-production-env|^\.claude\/settings\.json$/, checks: ['hooks/no-production-env-check.js'], why: '直接打った検査も本番へ出ず、道具が無くても node が動くか' },
   { re: /^tools\/ci\/(no-production|block-production)|^monster-hero\/src\/parts\/26-supabase\.jsx$|^\.github\/workflows\/compiled-check\.yml$/, checks: ['repo/no-production-check.js'], why: '検査が本番の Supabase へ通信を出さないか' },
   { re: /^\.github\/workflows\/compiled-check\.yml$|^tools\/repo\/live-age\.js$/, checks: ['repo/deploy-gate-check.js', 'repo/night-news-check.js'], why: '公開を飛ばす条件と、本番が古いままの知らせ' },
@@ -260,7 +262,7 @@ const FORCE_CHECKS = [
     checks: ['assistant/art-edge-check.js'], why: '助手の絵の縁が原本より悪くなっていないか(白い縁取り・外の線の消え・ギザギザ・ぼやけ。r1126-095 追記2)' },
   { re: /^monster-hero\/(images\/assistant\/(?!face\/).+\.(png|PNG)|src\/parts\/(56-assistant-life-map|56-assistant-peer)\.jsx)$/,
     checks: ['assistant/assistant-art-scenes-check.js'], why: '助手の絵が使う場面の全部でうまく出ているか' },
-  { re: /^(monster-hero\/images\/assistant\/stand-[a-z0-9-]+\/.+\.png|monster-hero\/images\/assistant\/fullbody\/.+\.png|monster-hero\/data\/assistants\.js|tools\/assistant\/life-stand-[a-z-]+\.(py|js|json))$/,
+  { re: /^(monster-hero\/images\/assistant\/stand-[a-z0-9-]+\/.+\.(?:png|webp)|monster-hero\/images\/assistant\/fullbody\/.+\.(?:png|webp)|monster-hero\/data\/assistants\.js|tools\/assistant\/life-stand-[a-z-]+\.(py|js|json))$/,
     checks: ['assistant/life-stand-edge-check.js', 'assistant/life-stand-stale-check.js'], why: '全身画から切り出した立ち絵の上・左・右の端で、頭・腕が切れていないか(r1119-122)・全身画を替えたのに立ち絵が古いまま(r1119-153)' },
   { re: /^(monster-hero\/(images\/home-refresh\/.+|src\/parts\/(17-release-changelog-login-missions|21-home-refresh-nav|79-casebook)\.jsx)|tools\/build-asset-manifest\.js)$/,
     checks: ['image/home-refresh-manifest-check.js'], why: '新しいホームの絵が、公開の印の入・切に合わせて事前ダウンロードの一覧に載るか' },
