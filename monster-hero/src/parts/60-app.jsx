@@ -22584,6 +22584,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
         {gameState==='MONSTER_DEX_DETAIL'&&(
           <MonsterDexDetailScreen
             dexMonsterId={dexMonsterId}
+            dexLineageFilter={dexLineageFilter}
             dexTab={dexTab}
             unlockedMonsterIds={unlockedMonsterIds}
             masuMons={masuMons}
