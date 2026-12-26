@@ -270,6 +270,17 @@ var TITLE_THUMBS = {"xmas":"data:image/jpeg;base64,/9j/2wBDAAwMDAwNDA4PDw4TFRIVE
   var url = TITLE_ARTS[id];
   // 画面の縦横比で縦長・ほぼ正方形・横長を選ぶ。境目 0.81 と 1.44 は、ゲーム側の titleArtShapeOf と同じ
   try { var ratio = window.innerWidth / window.innerHeight; if (ratio >= 1.44 && TITLE_ARTS_WIDE[id]) url = TITLE_ARTS_WIDE[id]; else if (ratio >= 0.81 && ratio < 1.44 && TITLE_ARTS_SQUARE[id]) url = TITLE_ARTS_SQUARE[id]; } catch (e) {}
+  // ホーム画面から開いた iPhone では、画面の高さ(innerHeight・svh)が時計の帯のぶん短く測られ、下に黒い帯が残ることがある(実機の写真で844の画面が797・2026-12-26)。
+  // 扉の画面だけ、端末の画面の高さとの差を --mh-gap で渡して、背景を下まで伸ばす。差が無い時・ブラウザの中・横向き・大きく違う時は渡さない(今までどおり)
+  window.__mhDoorGap = function () {
+    try {
+      var d = window.navigator.standalone === true && window.innerWidth === window.screen.width && window.innerHeight > window.innerWidth ? window.screen.height - Math.min(window.innerHeight, document.documentElement.clientHeight || Infinity) : 0;
+      var st = document.documentElement.style;
+      if (d > 0 && d <= 70) st.setProperty('--mh-gap', d + 'px'); else st.removeProperty('--mh-gap');
+    } catch (e) {}
+  };
+  // 測られる高さは、同じ端末でも開き方や戻り方で変わる(帯が出る時と出ない時がある)ので、変わりそうな時に測り直す
+  window.__mhDoorGap(); ['resize', 'orientationchange', 'pageshow'].forEach(function (k) { window.addEventListener(k, window.__mhDoorGap); }); document.addEventListener('visibilitychange', window.__mhDoorGap);
   // 取り終えた絵は、起動の画面の背景にも出す(夜の幕ごしに見え、読み込みが進むほど明るくなる)。
   // 取り終えてから <img> に渡すので、同じ絵を2回取りに行かない。取れなかったときは星空のまま
   window.__mhBootArt = { url: url, ready: false, thumb: TITLE_THUMBS[id] || '', id: id, shape: /-wide\./.test(url) ? 'wide' : /-square\./.test(url) ? 'square' : 'portrait' };
@@ -1589,6 +1600,21 @@ var TITLE_THUMBS = {"xmas":"data:image/jpeg;base64,/9j/2wBDAAwMDAwNDA4PDw4TFRIVE
   @media(min-aspect-ratio:81/100){ .is-door[data-door-art="classic"] .bd-art { background:#0a1512 var(--bd-thumb,none) 50% 45%/cover no-repeat; } .is-door[data-door-art="classic"] .bd-art .mhb-art, .is-door[data-door-art="classic"] .bd-art .mhb-thumb { -webkit-mask-image:linear-gradient(90deg,#0000,#000 14%,#000 86%,#0000); mask-image:linear-gradient(90deg,#0000,#000 14%,#000 86%,#0000); } }
   @media(min-aspect-ratio:144/100){ .mhb.is-door[data-door-art="classic"] { --logo:.625; --iw:calc((var(--box) - var(--room)) / .42); } }
   @media(orientation:landscape) and (max-height:619px) and (max-width:760px){ .mhb.is-door { --d:84px; --gy:28px; --room:47px; } .bd-btn { top:-6px; } .bd-ver > span { white-space:nowrap; } }
+  /* ── 縦の画面の絵の置き方(2026-12-26 社長「タイトル上にずれてる」)。絵の上を切らない。
+     ・前は、題字を円盤石に隠さないために絵を上へずらしていて、月・お城・左上のモンスターの頭が画面の外へ出ていた(390×844 で35px・高さが797と測られる iPhone で82px・320×568 で137px)
+     ・いまは絵の上の端を画面の上の端に付けたまま(切るのは、月の上の空の --cut 1.1% だけ)、題字の下の端が円盤石の上に来る幅まで絵を縮める。左右の空いた所は、横へのばした同じ絵のぼかしへ溶かす。円盤石は少し小さくして下げ、絵の場所を広く取る
+     ・--mh-gap は、ホーム画面から開いた iPhone で画面の高さが時計の帯のぶん短く測られた時の、足りない長さ(上の __mhDoorGap が決める。ふだんは無い = 0)。
+       扉の背景だけを下へその分のばす。字とボタンは測られた高さの中に置いたままなので、のばした所が端末に描かれなくても押せる */
+  @media(max-aspect-ratio:81/100){
+    .mhb.is-door, .mhb.is-door[data-door-art] { --gap:var(--mh-gap,0px); --cut:.011; --sh:161px; --d:116px; --gy:12px; --room:68px; --sb:max(0px,calc(env(safe-area-inset-bottom,0px) - var(--gap) - 12px)); --iw:min(max(100vw,calc(var(--box) / var(--ar))),calc((var(--box) - var(--room)) / (var(--ar) * (var(--logo) - var(--cut))))); --up:calc(var(--ih) * var(--cut) * -1); --side:min(calc(100vw - var(--iw)),calc(var(--iw) * .09)); bottom:calc(-1 * var(--gap)); }
+    .mhb.is-door .bd-slab { bottom:var(--gap); }
+    .bd-art::after { height:calc(var(--sh) + var(--sb) + var(--gap) + 40px); }
+    .bd-btn { top:-4px; }
+    .bd-art { background:linear-gradient(90deg,#0a1512b3,#0a151200 24%,#0a151200 76%,#0a1512b3),#0a1512 var(--bd-thumb,none) 50% var(--up)/100vw var(--ih) no-repeat; }
+    .bd-art::before { left:0; width:100vw; margin-left:0; background:linear-gradient(90deg,#0a1512b3,#0a151200 24%,#0a151200 76%,#0a1512b3),var(--bd-thumb,none) 0 calc(var(--ih) * (.13 - var(--end)))/100vw var(--ih) no-repeat; }
+    .bd-art .mhb-art, .bd-art .mhb-thumb { --m1:linear-gradient(#000 calc(100% * (var(--end) - .1)),#0000 calc(100% * var(--end))); --m2:linear-gradient(90deg,#0000,#000 var(--side),#000 calc(100% - var(--side)),#0000); -webkit-mask-image:var(--m1),var(--m2); -webkit-mask-composite:source-in; mask-image:var(--m1),var(--m2); mask-composite:intersect; }
+  }
+  @media(max-aspect-ratio:81/100) and (max-height:700px){ .mhb.is-door, .mhb.is-door[data-door-art] { --sh:147px; --d:100px; --gy:6px; --room:66px; } .bd-btn { top:-18px; } }
   /* 押したあと: この画面の写し(.bd-opening)が上に残り、下で HOME を組み立てる。動かすのは transform と opacity だけ、最後に真ん中を開く */
   .bd-opening { z-index:99998!important; }
   .bd-opening .bd-seat, .bd-opening .bd-ring, .bd-opening .bd-btn, .bd-opening .bd-start, .bd-opening .bd-ver, .bd-opening .bd-tip, .bd-opening .bd-label, .bd-opening .bd-pct, .bd-opening [data-atsutool-entry] { opacity:0; transition:opacity .3s ease .1s; pointer-events:none; }

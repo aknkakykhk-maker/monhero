@@ -28,6 +28,7 @@ const shiftClock = (iso) => ({ content: `(() => { const off = Date.parse(${JSON.
 const SIZES = [
   { id: 'iphone-390x844', w: 390, h: 844, minCards: 3 },
   { id: 'iphone-safari-390x664', w: 390, h: 664, minCards: 3 },   // 本番の iPhone の Safari(上下の帯を除いた見える高さ)
+  { id: 'small-320x568', w: 320, h: 568, minCards: 0 },   // 「残り ◯ 回」が切れないか(2026-12-26)
   { id: 'iphone-375x667', w: 375, h: 667, minCards: 3 },
   { id: 'tablet-820x1180', w: 820, h: 1180, minCards: 3 },
   { id: 'landscape-844x390', w: 844, h: 390, minCards: 0 },
@@ -97,6 +98,7 @@ const SIZES = [
         const buy = document.querySelector('[data-raid-jack-buy]');
         return { seen: Math.round(seen * 10) / 10, cardH: cards[0] ? Math.round(cards[0].getBoundingClientRect().height) : 0,
           footIn: !!fr && fr.bottom <= vh + 1 && fr.top >= 0, wide: document.documentElement.scrollWidth <= vw + 1,
+          cut: [...document.querySelectorAll('[data-raid-compact-bar] .truncate')].filter((e) => e.scrollWidth > e.clientWidth + 1).map((e) => e.innerText).join(','), left: (document.querySelector('[data-raid-jack-remaining]') || {}).innerText || '',
           buyText: buy ? buy.innerText.replace(/\s+/g, ' ') : '' };
       });
       // まだ開いていない段階の名前は伏せる(r1126-097 追記2)。番号は残す。画面・報酬一覧・ランキングのどこにも出ない
@@ -124,6 +126,7 @@ const SIZES = [
       if (c.minCards) check(`${c.id}: ボスの札が${c.minCards}枚ぶん以上見える`, st.seen >= c.minCards, `${st.seen}枚ぶん(1枚 ${st.cardH}px)`);
       if (c.minCards) check(`${c.id}: 挑戦のボタンが画面の中にある`, st.footIn);
       check(`${c.id}: 横にはみ出さない`, st.wide);
+      check(`${c.id}: 残りの回数が切れずに読める`, !st.cut && /残り\s*\d+\s*回/.test(st.left), st.cut || st.left);
       check(`${c.id}: 所持のビートPは3桁区切り`, /817,688/.test(st.buyText), st.buyText);
       check(`${c.id}: 実行時エラーが無い`, errors.length === 0, errors.slice(0, 2).join(' / '));
       await ctx.close();

@@ -104,6 +104,8 @@ ${RF_H} .rfb-stage .mhg-plate.mhg-plate{width:calc(100% - 6px);min-height:46px;m
 .rfb-quest[data-mission-state="sent"].multi>.rfb-gets{display:none}
 .rfb-done.ready{color:#ffe9a0;font-size:13px;font-variant-numeric:tabular-nums;white-space:nowrap}
 ${RF_H} .rfb-quest .mhg-plate.mhg-plate{width:auto;min-width:112px;min-height:44px;margin:0 2px 5px auto;padding-inline:14px;font-size:15px}
+/* 「行く ▶」(52-mission-go.jsx)。金の「受け取る」より静かな薄い板。横の低い画面でもゲージの右に置く(切り欠きで狭くなって入らない時だけ、下の段へ折れる) */
+${RF_H} .rfb-quest .rfb-goal .mhg-plate.mhg-plate.thin{width:auto;min-width:72px;min-height:44px;margin:0 0 2px auto;padding-inline:8px;font-size:13px}.rfb-quest .rfb-goal>.rfb-gauge{min-width:58px;white-space:nowrap}.rfb-golock{flex:none;max-width:60%;color:#cdd8cb;font-size:11px;font-weight:700;line-height:1.3;word-break:auto-phrase}
 .rfb-done{display:inline-flex;align-items:center;gap:5px;min-height:24px;padding:0;color:#a9d8b4;font-size:11px;font-weight:900}
 /* 進み: 溝の中に数を彫る */
 .rfb-gauge{position:relative;isolation:isolate;display:flex;flex:1;min-width:0;height:18px;align-items:center;justify-content:center;border-radius:6px;background:#070d0b;box-shadow:inset 0 1px 3px #000,0 0 0 1px #5d7168;overflow:hidden;color:#fff;font-size:12px;font-weight:900;font-variant-numeric:tabular-nums;text-shadow:0 1px 2px #000,0 0 2px #000}
