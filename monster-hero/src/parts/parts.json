@@ -929,6 +929,10 @@
       "role": "遠征の画面(力だめしの案内・出発・受け取り・絆を分ける・演出・旅の記録・力だめしの帯)。印 EXPEDITION_RELEASE が切の間は開かない"
     },
     {
+      "file": "45-expedition-team.jsx",
+      "role": "遠征だけの編成(勇者モン・距離・難易度・供モン)の計算と、組み直す画面。保存 mh_expedition_team_v1。まだ変えていない間は AUTO設定の編成で動く"
+    },
+    {
       "file": "50-error-boundary.jsx",
       "role": "画面のエラー境界 MhErrorBoundary と、デバッグ用にわざと例外を投げる部品"
     },
