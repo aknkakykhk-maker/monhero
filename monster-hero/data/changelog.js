@@ -40,6 +40,12 @@
 //                            (公開の印の一覧 RELEASE_FLAGS には登録しない。登録の無い印は、いつも切として扱われる)
 const CHANGELOG = [
   {
+    date: "2026-12-26 15:20", type:'fix', group:'other', status:'new', title:'モンヒロ事件簿の記録を、より確実に残すようにしました',
+    items:[
+      '見た結末や読んだ所の記録が、前の内容に戻ることがあったのを直しました。',
+    ],
+  },
+  {
     date: "2026-12-26 12:44", type:'fix', group:'other', status:'new', helpId:'casebook', title:'「モンヒロ事件簿」の字切れを直しました',
     items:[
       '小さい画面で、台詞の右端が切れていた所を直しました。',
