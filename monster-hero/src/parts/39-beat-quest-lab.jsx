@@ -8,7 +8,7 @@ const BEAT_QUEST_LAB_ART = Object.freeze({
   open: 'images/ui/beat-quest-lab/issa-smile.webp', ready: 'images/ui/beat-quest-lab/issa-idea.webp', work: 'images/ui/beat-quest-lab/issa-work.webp', ok: 'images/ui/beat-quest-lab/issa-success.webp',
   other: 'images/ui/beat-quest-lab/issa-proud.webp', rare: 'images/ui/beat-quest-lab/issa-surprise.webp', fail: 'images/ui/beat-quest-lab/issa-sad.webp', lack: 'images/ui/beat-quest-lab/issa-think.webp'
 });
-const BEAT_QUEST_LAB_WORK_MS = 420; // 結果の前に「鍛えている」絵を見せる長さ。計算と保存は待たせない(見せ方だけ)
+const BEAT_QUEST_LAB_WORK_MS = 420, BEAT_QUEST_LAB_WORK_FAST = 180; // 結果の前に「鍛えている」絵を見せる長さ(後ろは、押しっぱなしで続ける時)。計算と保存は待たせない(見せ方だけ)
 const BEAT_QUEST_LAB_SAY = Object.freeze({
   open: ['いらっしゃい！ どれにする？', 'ネジが1本、余っちゃった。', 'ぼくの発明に、まかせて！'],
   ready: ['いつでもいけるよ！', '機械、あったまってきた！', 'これ、いい音がしそう！'],
@@ -23,6 +23,31 @@ const beatQuestLabMode = (story) => (story && Array.isArray(story.cleared) && st
 const beatQuestLabTitle = (story, after, before) => (beatQuestLabMode(story) ? after : before);
 const beatQuestLabHome = (story) => beatQuestLabTitle(story, '研究所', '装備工房');
 const beatQuestLabBack = (story) => beatQuestLabTitle(story, '研究所へ', '装備へ');
+// 部屋の背景だけを敷く画面(持ち物・図鑑・合成・経験値を分ける・合体技・覚醒・アビリティ)。博士は出さない。字と札が読めるよう、並ぶ所は暗い幕を重ね、札の地は濃くする
+//   モンスターが主役の画面(分ける・アビリティ・覚醒)は、絵の欄を明るいまま見せ、足もとに影を置く
+const BQL_ROOM_CSS = `
+.mhqg{--lab:url(${BEAT_QUEST_LAB_BG_TALL});background:linear-gradient(#17120c9e,#17120cb8),#241c16 var(--lab) 50% 30%/cover}
+@media(orientation:landscape){.mhqg{--lab:url(${BEAT_QUEST_LAB_BG});background-position:0 0,50% 42%}}
+.mhqg :is(.mhqg-tile,.mhqg-tile.wpn){background:#1c1611d9}.mhqg .mhqg-tile.empty,.mhqg .mhqg-tile.unk{background:#241e18cc}
+.mhqg .mhqg-cx p,.mhqg .mhqg-none,.mhqg .mhqg-line small{color:#fff3d6;text-shadow:0 1px 2px #0d0905,0 0 3px #0d0905}
+.mhqg.bqq .sc{background-image:linear-gradient(#17120c26,#17120c4d),url(${BEAT_QUEST_LAB_BG});background-size:auto,auto 165%;background-position:0 0,34% 82%}
+.mhqg.bqq .sc .m{filter:drop-shadow(0 3px 3px #0009)}
+.mhqg .bqc{background:none}.mhqg .bqc article.s0{opacity:1;background:#a8936d}.mhqg .bqc article.s0 .pic{background:#7d6b49}.mhqg .bqc .how,.mhqg .bqc .none{color:#fff3d6;text-shadow:0 1px 2px #0d0905}
+@media(orientation:landscape) and (max-width:600px){.mhqg[data-beat-quest-gear=inv]>.mhqg-hd .mh-screen-head :is(h1,h2){font-size:13px;letter-spacing:-.5px}}`;
+// 鍛えている間は、押す前の記録(st)のまま見せて、成功・失敗の印と一緒に、名前・数字・かけらの残りを変える(社長 12/26)。保存は押した時に済んでいて、変えるのは見せ方だけ
+//   run(保存する関数) … 保存を始めると同時に「鍛えている」にする。保存できなかった時は、すぐ戻す / skip … 待たずに結果を見せる / on … 研究所の時だけ
+const useBeatQuestLabWork = (st, on) => {
+  const [keep, setKeep] = React.useState(null), box = React.useRef({ t: 0, n: 0 }), now = React.useRef(st); now.current = st;
+  React.useEffect(() => () => clearTimeout(box.current.t), []);
+  const skip = () => { clearTimeout(box.current.t); box.current.n += 1; setKeep(null); };
+  const run = async (save, ms = BEAT_QUEST_LAB_WORK_MS) => {
+    if (!on || matchMedia('(prefers-reduced-motion:reduce)').matches) return save();
+    const b = box.current, n = (b.n += 1), at = Date.now(); clearTimeout(b.t); setKeep(now.current);
+    let out = null; try { out = await save(); } finally { if (b.n === n) { if (out) b.t = setTimeout(skip, Math.max(0, ms - (Date.now() - at))); else skip(); } }
+    return out;
+  };
+  return { st: keep || st, work: !!keep, skip, run };
+};
 // 置き方: 上の帯(--lt)に名前と数字 / 左に博士(幅 --wt・絵は 2:3)/ 博士の幅の右だけに、一言・印・装備。だから一言は顔にも手にもかからない
 //   --tb … 作業台の天板の高さ(装備の下のはし)/ --by … 一言の高さ / --lk … 右の空き(育てる物の切り替えが出る時は広げる)
 const BQL_CSS = `
@@ -35,7 +60,7 @@ const BQL_CSS = `
 .mhqg:has(.bqc-kd) .lab[data-beat-quest-lab]{--lk:60px;--say:54px}.mhqg .lab[data-beat-quest-lab] .bqc-kd{left:auto;right:6px}
 .lab .bql-who{position:absolute;left:0;bottom:0;top:calc(var(--lt) + 2px);width:var(--wt);overflow:hidden;pointer-events:none;display:flex;flex-direction:column}.lab .bql-fig{position:relative;flex:none;width:100%;aspect-ratio:2/3;margin-top:auto;overflow:hidden}.lab .bql-fig img{position:absolute;left:0;top:0;width:100%;max-width:none;height:auto}
 /* 全身の2枚: 表情の絵と頭の大きさ・場所をそろえる倍率 */
-.lab .bql-fig img.ok{width:142%;left:-21.9%;top:-6.9%}.lab .bql-fig img.work{width:133%;left:-25.1%;top:-7.3%}
+.lab .bql-fig img.ok{width:130%;left:-14.3%;top:-6.2%}.lab .bql-fig img.work{width:133%;left:-25.1%;top:-7.3%}
 .lab .bql-say{position:absolute;z-index:1;left:calc(var(--wt) + 2px);max-width:calc(100cqw - var(--wt) - var(--lk) - 2px);box-sizing:border-box;top:var(--by);margin:0;padding:5px 9px;border:1px solid #e2e8f0;border-radius:12px;background:#17120cf2;color:#fff3d6;font-size:13px;font-weight:700;line-height:1.4;word-break:auto-phrase}
 .lab .bql-say span{display:inline-block}
 .lab .bql-say::before{content:'';position:absolute;left:6px;bottom:-8px;border-top:8px solid #e2e8f0;border-right:10px solid transparent;transform:skewX(24deg)}
@@ -51,11 +76,11 @@ const BQL_CSS = `
 /* 移す刻印を選ぶ所は、2つの品を並べて見せるので、背景だけ */
 .mhqg.bqc.pick .shop{background:linear-gradient(#17120c8c,#17120cb8),url(${BEAT_QUEST_LAB_BG}) 26% 60%/cover}
 @media(orientation:landscape) and (max-width:600px){.mhqg:is([data-beat-quest-gear=forge],[data-beat-quest-gear=wforge])>.mhqg-hd .mh-screen-head :is(h1,h2){font-size:13px;letter-spacing:-.5px}}
-@container bql (max-width:275px){.mhqg:has(.bqc-kd) .lab[data-beat-quest-lab]>*{--wt:38cqw;--say:58px;--st:56px}.lab .bql-say{font-size:11px;padding:3px 7px}.bqc .shop.lab>.bql-tx p,.bqc .shop.lab>.bql-tx .n{font-size:11px;line-height:16px}.bqc .shop.lab>.bql-tx h3{font-size:14px;line-height:18px}.bqc .shop.lab>.bql-tx .ws{gap:0 .4em}.mhqg .bqc .lab[data-beat-quest-lab]>.bql-tx,.mhqg.bqc .lab[data-beat-quest-lab]>.bql-tx{padding-left:8px}}
+@container bql (max-width:275px){.mhqg:has(.bqc-kd) .lab[data-beat-quest-lab]>*{--wt:38cqw;--say:58px;--st:44px;--lk:54px}.lab .bql-say{font-size:11px;padding:3px 7px}.bqc .shop.lab>.bql-tx p,.bqc .shop.lab>.bql-tx .n{font-size:11px;line-height:16px}.bqc .shop.lab>.bql-tx h3{font-size:14px;line-height:18px}.bqc .shop.lab>.bql-tx .ws{gap:0 .4em}.mhqg .bqc .lab[data-beat-quest-lab]>.bql-tx,.mhqg.bqc .lab[data-beat-quest-lab]>.bql-tx{padding-left:8px}}
 /* 防具とアクセ・刻印の画面: 帯が高いので、台を下げて装備を大きく。右に切り替えがある時は、一言の字を1段小さく */
 @container bql (max-height:290px){.mhqg.bqc .lab[data-beat-quest-lab]>*{--tb:88cqh}}.mhqg:has(.bqc-kd) .lab .bql-say{font-size:11px;padding:4px 8px}.mhqg:has(.bqc-kd) .lab[data-beat-quest-lab]{--st:42px;--say:46px}
 /* 絵の欄が低い時(縦320など): 帯を2行にし、博士は胸から上。一言は1行で、その下を装備に全部使う */
-@container bql (max-height:215px){.mhqg .lab[data-beat-quest-lab]>*{--lt:44px;--wt:37cqw;--say:29px;--st:25px;--tb:93cqh;--by:calc(var(--lt) + 4px)}.mhqg .mhqg-stage.lab[data-beat-quest-lab]>*{--lt:26px;--say:42px}.mhqg.bqc.made .lab[data-beat-quest-lab]>*{--lt:0px}.mhqg:has(.bqc-kd) .lab[data-beat-quest-lab]>*{--say:41px}
+@container bql (max-height:215px){.mhqg .lab[data-beat-quest-lab]>*{--lt:44px;--wt:37cqw;--say:29px;--st:25px;--tb:93cqh;--by:calc(var(--lt) + 4px)}.mhqg .mhqg-stage.lab[data-beat-quest-lab]>*{--lt:26px;--say:42px}.mhqg.bqc.made .lab[data-beat-quest-lab]>*{--lt:0px}.mhqg:has(.bqc-kd) .lab[data-beat-quest-lab]>*{--say:41px;--st:38px}
  .lab .bql-say{font-size:11px;padding:3px 7px}.lab .bql-say::before{left:-6px;bottom:auto;top:6px;border:0;border-right:7px solid #e2e8f0;border-block:5px solid transparent;transform:none}
  .mhqg .lab[data-beat-quest-lab]>.bql-tx{padding-block:0;padding-left:8px}.mhqg .lab[data-beat-quest-lab]>.bql-tx h3{font-size:16px;line-height:20px}.lab>.bql-tx p{line-height:18px}.mhqg .bqf-stage.lab>.bql-tx h3{grid-area:1/1}.mhqg .bqf-stage.lab>.bql-tx .kd{grid-area:2/1}.mhqg .lab[data-beat-quest-lab]>.bql-tx .st{grid-area:1/1;justify-self:end;font-size:13px;line-height:20px}.mhqg .bqf-stage.lab>.bql-tx .al{align-self:center}.mhqg .bqf-stage.lab[data-beat-quest-lab]>.bql-tx .at{grid-area:2/2;font-size:16px;line-height:18px}
  .bqc .shop.lab>.bql-tx>.y{grid-area:1/2}.bqc .shop.lab>.bql-tx h3{grid-column:1}.bqc .shop.lab>.bql-tx .n~.n{display:none}}
@@ -69,20 +94,16 @@ const BQL_CSS = `
 @media(max-width:340px){.mhqg.bqf:has(>.lab) .bqf-row{min-height:78px;padding-block:4px}}
 /* 総合力の帯: 装備と「成功」を隠さないよう、2行に詰める。低い縦の画面は札の列の上・横は絵の欄の下 */
 @media(orientation:landscape),(max-height:699px){.mhqg[data-beat-quest-gear="arms"]:has(>.lab)~.bqforce{display:grid;grid-template-columns:minmax(0,auto) auto;justify-content:center;align-items:baseline;column-gap:8px;padding:2px 8px 3px}.mhqg[data-beat-quest-gear="arms"]:has(>.lab)~.bqforce:not(.wide){top:auto;bottom:318px}.mhqg[data-beat-quest-gear="arms"]:has(>.lab)~.bqforce.wide{left:21%;width:min(300px,41%)}.mhqg[data-beat-quest-gear="arms"]:has(>.lab)~.bqforce .one{font-size:13px;gap:4px}.mhqg[data-beat-quest-gear="arms"]:has(>.lab)~.bqforce .one b{font-size:20px}.mhqg[data-beat-quest-gear="arms"]:has(>.lab)~.bqforce .team{grid-column:1/-1;margin:0;padding:0;border:0;font-size:11px}}
-/* 印は、鍛えている絵を見せた後に押す */
-.lab .bqf-res,.mhqg-stage.lab>.res{animation:bqlStamp .16s .42s ease-out both}.mhqg:has(>.lab)~.bqforce.live{animation-delay:.4s}@keyframes bqlStamp{0%{opacity:0;scale:1.5}100%{opacity:1;scale:1}}
+/* 印は、鍛えている絵を見せた後に出る(useBeatQuestLabWork) */
+.lab .bqf-res,.mhqg-stage.lab>.res{animation:bqlStamp .16s ease-out both}.mhqg:has(>.lab)~.bqforce.live{animation-delay:.4s}@keyframes bqlStamp{0%{opacity:0;scale:1.5}100%{opacity:1;scale:1}}
 @media(prefers-reduced-motion:reduce){.lab .bqf-res,.mhqg-stage.lab>.res{animation:none}}
 /* 入口のボタンの絵 */
 .bql-crest{position:relative;display:block;width:62px;height:62px;border-radius:50%;overflow:hidden;border:3px solid #d9a441;box-shadow:0 0 0 2px #3a2412;background:url(${BEAT_QUEST_LAB_BG}) 74% 22%/auto 300%}[data-rhythm-hub] .mhbh-utility .mhp-tile-pic .bql-crest img{position:absolute;left:50%;top:6%;width:120%;max-width:none;height:auto;max-height:none;transform:translateX(-50%)}`;
-// 背景・博士・一言。「、」と空きの所だけで折る。target … 見ている物 / result … うまくいった・いかなかった / rare … 珍しい物ができた / can … 今できるか / lack … 材料が足りないか
-const BeatQuestLabCrew = ({ target = '', result = '', n = 0, rare = false, can = false, lack = false }) => {
-  const [first] = React.useState(target), [at] = React.useState(() => Math.floor(Math.random() * 3)), [work, setWork] = React.useState(false);
+// 背景・博士・一言。「、」と空きの所だけで折る。target … 見ている物 / work … 鍛えている間 / result … うまくいった・いかなかった / rare … 珍しい物ができた / can … 今できるか / lack … 材料が足りないか
+const BeatQuestLabCrew = ({ target = '', work = false, result = '', n = 0, rare = false, can = false, lack = false }) => {
+  const [first] = React.useState(target), [at] = React.useState(() => Math.floor(Math.random() * 3));
   React.useEffect(() => { Object.values(BEAT_QUEST_LAB_ART).forEach((src) => { new Image().src = src; }); }, []); // 切り替えた時に、絵が遅れて出ないように
-  React.useLayoutEffect(() => {
-    if (!result || matchMedia('(prefers-reduced-motion:reduce)').matches) { setWork(false); return undefined; }
-    setWork(true); const t = setTimeout(() => setWork(false), BEAT_QUEST_LAB_WORK_MS); return () => clearTimeout(t);
-  }, [result, n]);
-  const mood = result ? (work ? 'work' : result === 'fail' ? 'fail' : rare ? 'rare' : result === 'ok' || result === 'evolve' ? 'ok' : 'other') : lack ? 'lack' : can && target !== first ? 'ready' : 'open';
+  const mood = work ? 'work' : result ? (result === 'fail' ? 'fail' : rare ? 'rare' : result === 'ok' || result === 'evolve' ? 'ok' : 'other') : lack ? 'lack' : can && target !== first ? 'ready' : 'open';
   const list = BEAT_QUEST_LAB_SAY[mood === 'other' ? 'ok' : mood], turn = mood === 'open' ? at : result ? n : [...target].reduce((s, c) => s + c.charCodeAt(0), 0);
   return (<><style>{BQL_CSS}</style><i className="bql-bg" aria-hidden="true" />
     <div className="bql-who"><div className="bql-fig"><img className={mood} src={BEAT_QUEST_LAB_ART[mood]} alt="イッサ博士" draggable={false} /></div></div>
