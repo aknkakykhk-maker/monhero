@@ -59,7 +59,7 @@ const onDisk = () => { const b = JSON.parse(disk.get(KEY) || 'null') || {}; retu
 const seed = (tickets) => { box.limit = Infinity; disk.clear(); disk.set('mh_owned_items', JSON.stringify({ session_ticket: tickets, memo: 5 })); disk.set('mh_other', '"そのまま"'); };
 const now = () => JSON.stringify([...disk].filter(([k, v]) => !(v === 'null')).sort());
 
-// 空きの大きさを1文字ずつ変えて、同じ操作を試す
+// 保存の通る・通らないを変えながら、同じ操作を試す
 //   prep … 操作の前の用意(起動ごと) / act … 操作(式) / done … 通ったときの戻り値の見分け
 const sweep = async (name, { tickets = 10, prep, act, done, ng, rooms = 330 }) => {
   seed(tickets); let run = boot(); if (prep) await prep(run);
@@ -67,7 +67,7 @@ const sweep = async (name, { tickets = 10, prep, act, done, ng, rooms = 330 }) =
   const setup = async () => { reset(); if (act.sameBoot) { seed(tickets); run = boot(); await prep(run); } else run = boot(); };
   await setup(); const before = onDisk(), beforeCard = disk.get(CARD); const okResult = await run(act.code);
   const after = onDisk(), afterCard = disk.get(CARD);
-  check(`${name}: 空きがあれば通る`, done(okResult) && JSON.stringify([before, beforeCard]) !== JSON.stringify([after, afterCard]), JSON.stringify({ okResult, before, after }));
+  check(`${name}: ふだんは通る`, done(okResult) && JSON.stringify([before, beforeCard]) !== JSON.stringify([after, afterCard]), JSON.stringify({ okResult, before, after }));
   let half = 0, lie = 0, shown = 0, again = 0, ngs = 0, oks = 0;
   for (let room = 0; room < rooms; room += 1) {
     await setup(); const b0 = now(); box.limit = total() + room;
@@ -78,10 +78,10 @@ const sweep = async (name, { tickets = 10, prep, act, done, ng, rooms = 330 }) =
     if (run(TICKETS) !== d.t || run('RHYTHM_BUDDY_STORE.get().calls.length') !== d.calls || run('RHYTHM_BUDDY_STORE.get().used') !== (run('RHYTHM_BUDDY_STORE.get().day') ? d.used : 0)) shown += 1;
     if (done(r)) { oks += 1; continue; }
     ngs += 1; box.limit = Infinity; await run('retryFailedStorageWrites()');
-    if (now() !== b0) again += 1; // 空いたあとの書き直しで、やめた分が入ってしまわない
+    if (now() !== b0) again += 1; // やめた分が、あとの書き直しで入ってしまわない
     if (!done(await run(act.retry || act.code)) || JSON.stringify([onDisk(), disk.get(CARD)]) !== JSON.stringify([after, afterCard])) again += 1;
   }
-  check(`${name}: 書けるときも書けないときもある大きさで試した`, ngs > 0 && oks > 0, `${ngs}/${oks}`);
+  check(`${name}: 通る時と通らない時の両方を試した`, ngs > 0 && oks > 0, `${ngs}/${oks}`);
   check(`${name}: 端末に残るのは全部前のままか全部新しいか`, half === 0, String(half));
   check(`${name}: 戻り値がそのとおり(書けなければ 'save')`, lie === 0, String(lie));
   check(`${name}: 画面の枚数・回数も端末と同じ`, shown === 0, String(shown));
@@ -92,7 +92,6 @@ const sweep = async (name, { tickets = 10, prep, act, done, ng, rooms = 330 }) =
   const save = (r) => r === 'save';
   await sweep('① 無料で呼ぶ', { act: { code: `RHYTHM_BUDDY_STORE.load().then(() => ${PAY('a')})` }, done: (r) => r === 'free', ng: save });
   await sweep('① 券で呼ぶ', { prep: (run) => run(USED_UP), act: { code: `RHYTHM_BUDDY_STORE.load().then(() => ${PAY('a')})` }, done: (r) => r === 'ticket', ng: save });
-  // 9枚 → 10枚で、書く文字が1つ増える
   const paid = async (run) => { await run(USED_UP); await run(PAY('a')); };
   for (const how of ['end', 'bump']) await sweep(`② 券を返す(${how === 'end' ? '部屋を出た' : '席をゆずった'})`, { prep: paid, act: { code: `RHYTHM_BUDDY_STORE.load().then(() => rhythmBuddySettle('a', '${how}', refundBuddyTicket))` }, done: (r) => r === 'ticket', ng: save, rooms: 60 });
   await sweep('② 無料を返す', { prep: (run) => run(PAY('a')), act: { code: "RHYTHM_BUDDY_STORE.load().then(() => rhythmBuddySettle('a', 'end', refundBuddyTicket))" }, done: (r) => r === 'free', ng: save, rooms: 60 });

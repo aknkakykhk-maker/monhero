@@ -2454,7 +2454,7 @@ function MonsterHeroGame() {
       const before = ownedItemsRef.current, have = ownedItemCount(before, RHYTHM_BUDDY_TICKET_ITEM_ID);
       if (have + delta < 0) return false;
       const next = { ...before, [RHYTHM_BUDDY_TICKET_ITEM_ID]: have + delta };
-      // 短くなる物から先に書く(使うときは券、返すときは控えが先)。空きがぎりぎりでも、途中で止まって前へ戻せなくなることがない
+      // 短くなる物から先に書く(使うときは券、返すときは控えが先)
       const items = { key: 'mh_owned_items', before, next };
       const saved = await saveStoredValuesOrRollback(delta < 0 ? [items, ...entries] : [...entries, items], storeGet, msxSetOrThrow);
       const now = ownedItemsRef.current;
@@ -2630,7 +2630,7 @@ function MonsterHeroGame() {
     } catch (_) { /* 経験値が書けなくても、曲の記録の保存は止めない */ }
   };
   const refundBuddyTicket = (count = 1, entries = []) => moveBuddyTickets(count, entries);
-  // 助手のセッションLv の節目でもらうセッション券。渡した印は先に保存してあるので、書けなくても画面の枚数は足しておき、保存の見回りの書き直しに任せる
+  // 助手のセッションLv の節目でもらうセッション券
   const grantBuddyTickets = (count) => {
     const run = buddyTicketQueueRef.current.then(async () => {
       const nextItems = { ...ownedItemsRef.current, [RHYTHM_BUDDY_TICKET_ITEM_ID]: ownedItemCount(ownedItemsRef.current, RHYTHM_BUDDY_TICKET_ITEM_ID) + count };

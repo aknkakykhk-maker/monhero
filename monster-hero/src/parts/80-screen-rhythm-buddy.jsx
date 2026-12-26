@@ -103,7 +103,7 @@ const rhythmBuddyPay = async (call, day, useTicket) => {
   return paid === true ? 'ticket' : paid ? 'save' : '';
 };
 const RHYTHM_BUDDY_PAY_NG_TEXT = '保存できなかったので、呼べませんでした。無料の回数もセッション券も減っていません';
-const RHYTHM_BUDDY_REFUND_NG_TEXT = '保存できなかったので、使った回数・セッション券をまだ返せていません。空きを作ってモンヒロビートを開き直すと返ります';
+const RHYTHM_BUDDY_REFUND_NG_TEXT = '保存できなかったので、まだ返せていません。空きを作って開き直すと、回数とセッション券が返ります';
 // 控えを1つ片づけて、払ったものを返す。控えを消すのと、無料1回・券1枚(refundTicket)を返すのは同じひとまとまり(二重に返らない・消えない)。
 // 戻り値: 返したもの 'free' / 'ticket' / ''(返さなかった・片づけ済み)/ 'save'(書けなかった。控えは残っていて、次に画面を開いたときに返す)
 const RHYTHM_BUDDY_SETTLE_LEFT = new Map(); // 書けずに残っている控え(callId → how)
@@ -911,7 +911,7 @@ function RhythmBuddySheet({ masuMons = [], masuPicker = null, songName, tickets 
     // 前に断られた一言は、呼び直したら消す(来てくれたのに古い一言が残っていた・ミハリの指摘 B5)
     if (typeof onCallStart === 'function') { try { onCallStart(); } catch (_) { /* 消せなくても続ける */ } }
     const list = picks.slice();
-    let left = []; // 端末に書けずに止まったら、呼べていない相手の印を残す(空きを作って、そのまま押し直せる)
+    let left = []; // 端末に書けずに止まったら、呼べていない相手の印を残す(そのまま押し直せる)
     try {
       for (const p of list) {
         let r = '';
