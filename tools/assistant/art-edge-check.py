@@ -142,7 +142,8 @@ def main():
         keep = pj.get('keep', {})
     rows, bad, waiting, cleared = [], [], [], []
     rel_of = lambda served: os.path.relpath(served, IMG) if served.startswith(IMG) else os.path.relpath(served, ROOT)
-    ROWS[:] = [row for row in pairs() if not only or only in rel_of(row[0])]
+    part = sys.argv[sys.argv.index('--part') + 1] if '--part' in sys.argv else None  # a か b(絵を1枚おきに半分)
+    ROWS[:] = [row for i, row in enumerate(pairs()) if (not part or i % 2 == 'ab'.index(part)) and (not only or only in rel_of(row[0]))]
     for row, (d, s) in zip(ROWS, compare_all()):
         served, orig, label = row[:3]
         only_keys = row[3] if len(row) > 3 else None
