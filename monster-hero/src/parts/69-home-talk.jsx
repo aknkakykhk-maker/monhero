@@ -183,13 +183,14 @@ function HomePeerTalkSign({ beside = false, at: box = null }) {
   const spoke = [...new Set(next.talk.lines.map(l => l.who))].slice(0, 3);
   const land = box && box.kind === 'land', under = land && box.S.at !== 'beside', roomy = box && box.kind === 'tall' && box.lv <= 0;
   const h = beside ? 44 : roomy ? 36 : 32, fw = Math.round(h * (spoke.length > 2 ? 0.86 : 1.05)), w = fw * spoke.length;
+  const F = h * (spoke.length > 2 ? 0.22 : 0.26); // 顔の大きさの元。絵の場所はそのままで、枠を上へ 2px だけ広げてある(みゅあのうさ耳の先が 10% より多く切れていた・2026-12-26)
   const names = spoke.map(id => assistantById(id).name).join('と');
   const at = beside ? { left: 'calc(100% + 12px)', top: 4 } : roomy ? { left: box.S.aw + 8, top: -19 - h }
     : under ? { left: box.spot.signX, top: box.spot.signY } : land ? { left: 0 - box.spot.dx, top: box.spot.bandB + 8 } : { right: 59, top: 7 - h };
   return (
     <button type="button" className="mh-talk-mark" data-home-peer-talk-mark data-low={!beside && !land && !roomy ? '' : undefined} data-home-talk-sign={next.reaction ? 'reaction' : 'talk'} aria-label={`${names}の会話を見る`}
       onClick={(ev) => { ev.stopPropagation(); ASSISTANT_PEER_STORE.set({ homeOpenAt: Date.now() }); }} style={{ ...at, width: w, height: h }}>
-      {spoke.map((id, i) => <span key={id} className="mh-talk-art" style={{ left: i * fw - 3, width: fw, height: h + 8, bottom: 0 }}><HomeTalkArt id={id} w={fw} h={h + 8} F={h * (spoke.length > 2 ? 0.22 : 0.26)} top={0.55}/></span>)}
+      {spoke.map((id, i) => <span key={id} className="mh-talk-art" style={{ left: i * fw - 3, width: fw, height: h + 10, bottom: 0 }}><HomeTalkArt id={id} w={fw} h={h + 10} F={F} top={0.55 + 2 / F}/></span>)}
       <svg viewBox="0 0 30 24" aria-hidden="true"><path d="M4 1h22a3 3 0 0 1 3 3v10a3 3 0 0 1-3 3H17l-5 6v-6H4a3 3 0 0 1-3-3V4a3 3 0 0 1 3-3z" fill="#fff" stroke="#3a2414" strokeWidth="1.6"/><g fill="#c0376b"><circle cx="9" cy="9" r="2"/><circle cx="15" cy="9" r="2"/><circle cx="21" cy="9" r="2"/></g></svg>
     </button>);
 }

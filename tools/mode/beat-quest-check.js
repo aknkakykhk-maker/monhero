@@ -37,7 +37,9 @@ ok('キー名に dex・zukan を入れない(図鑑の検査と取り違えな�
 const p0 = Q.beatQuestNormalizeParty(null);
 ok('隊員が無ければ既定の3体(モッチー・ライガー・ピクシー)・経験値0', p0.members.length === 3 && p0.members.map((m) => m.sp).join() === Q.BEAT_QUEST_DEFAULT_PARTY.join() && p0.members.every((m) => m.exp === 0));
 const p1 = Q.beatQuestNormalizeParty({ members: [{ sp: 'Nope', exp: 'x' }, { sp: 'Golem', exp: -5 }, 3, { sp: 'Ham', exp: 9 }], bank: { Golem: 12, Nope: 4, Ham: 'a' } });
-ok('壊れた隊員は既定へ・知らない種族は戻す・経験値は0以上の整数・3体まで', p1.members.length === 3 && p1.members[0].sp === 'Mocchi' && p1.members[1].sp === 'Golem' && p1.members[1].exp === 0 && p1.members[2].sp === 'Pixie' && p1.bank.Golem === 12 && !('Nope' in p1.bank) && !('Ham' in p1.bank));
+ok('壊れた隊員は既定へ・知らない種族は戻す・経験値は0以上の整数・3体まで', p1.members.length === 3 && p1.members[0].sp === 'Mocchi' && p1.members[1].sp === 'Golem' && p1.members[1].exp === 12 && p1.members[2].sp === 'Pixie' && p1.bank.Golem === 12 && !('Nope' in p1.bank) && !('Ham' in p1.bank));
+{ const at = (exp, bank) => Q.beatQuestNormalizeParty({ members: [{ sp: 'Golem', exp }], ...(bank === undefined ? {} : { bank: { Golem: bank } }) }).members[0].exp;
+  ok('経験値は、隊員の側としまい場所の大きい方から続ける(しまい場所が無い・使えない時、0未満は0)', at(-5) === 0 && at('x') === 0 && at(-5, 'a') === 0 && at(-5, -9) === 0 && at(-5, 12) === 12 && at(30, 12) === 30 && at(12, 30) === 30); }
 ok('付けた技(techs)が無い古い保存値は、項目を足さずにそのまま読める', !('techs' in p0) && !('techs' in p1));
 const p2 = Q.beatQuestNormalizeParty({ members: [{ sp: 'Mocchi', exp: 5 }], techs: { Mocchi: ['sk-1', 'sk-1', 3, '', 'sk-2', 'sk-3', 'sk-4', 'sk-5'], Nope: ['sk-9'], Tiger: 'x' } });
 ok('付けた技: 種族ごとに文字の id を4つまで・かぶりと壊れた値と知らない種族は外す', JSON.stringify(p2.techs) === JSON.stringify({ Mocchi: ['sk-1', 'sk-2', 'sk-3', 'sk-4'] }) && p2.members[0].exp === 5);

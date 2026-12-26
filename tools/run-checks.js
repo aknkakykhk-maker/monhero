@@ -212,6 +212,7 @@ const FORCE_CHECKS = [
   { re: /^monster-hero\/src\/parts\/14-audio\.jsx$|^tools\/audio\/se-late-start-check\.js$/, checks: ['audio/se-late-start-check.js'], why: '画面の処理が止まって時刻の過ぎた合成音が、エラーを出さず、後片付けも済む' },
   { re: /^monster-hero\/src\/parts\/14-(se-kit|audio)\.jsx$|^tools\/audio\/se-kit-check\.js$/, checks: ['audio/se-kit-check.js'], why: '効果音のファイルを鳴らす共通の口 SeKit が、重ねすぎず・止められ・止めたあとに鳴り出さないか(2026-12-22 効果音の見直し)' },
   { re: /^monster-hero\/src\/parts\/(14-audio|14-success-sound)\.jsx$|^monster-hero\/data\/success-sounds\.js$|^tools\/audio\/scene-bgm-memory-check\.js$/, checks: ['audio/scene-bgm-memory-check.js'], why: '画面ごとの BGM が、スマホのメモリが苦しいとき(大きい曲が解けない)も鳴り、持つ音が120MBまでか(2026-11-29 モンサクの BGM が鳴らない)' },
+  { re: /^monster-hero\/src\/parts\/(13-bgm-and-rhythm-settings|14-audio|21-boot-door|60-app)\.jsx$|^tools\/audio\/title-first-tap-sound-check\.js$/, checks: ['audio/title-first-tap-sound-check.js'], why: '扉の1回目のタップで、タイトルの曲が本当に音として出るか(「再生中」の印だけで無音・iPhone の音の鍵のまね。2026-12-26)' },
   { re: /^monster-hero\/src\/parts\/(14-audio|60-app)\.jsx$|^tools\/audio\/audio-return-heal-check\.js$/, checks: ['audio/audio-return-heal-check.js'], why: 'ほかのアプリへ切り替えて戻ったとき、止まった音の出口を作り直して鳴らし直すか(r1115-205)' },
   { re: /^monster-hero\/src\/parts\/(42-refresh-f|77-screen-rhythm-multi|43-player-rank-ui)\.jsx$|^tools\/mode\/(rhythm-mode-top-check|lib\/safari-button)\.js$/, checks: ['mode/rhythm-mode-top-check.js'], why: 'モード選びの上の帯(周回の札)とソロライブの札。iPhone の Safari だけで中身が縮むボタンも見つける' },
   { re: /^monster-hero\/src\/parts\/(29-rhythm-screens|42-refresh-f|58-screen-rhythm)\.jsx$|^tools\/mode\/rhythm-select-quiet-check\.js$/, checks: ['mode/rhythm-select-quiet-check.js'], why: '裏の周回を回しながら曲えらびに居る時、戦いの1手ごとに曲えらびを作り直していないか。押しても古い値で動かないか。試聴の円盤が画面を塗り直し続けないか(r1223-166・r1223-286)' },
@@ -258,14 +259,13 @@ const FORCE_CHECKS = [
   // 白い縁取り・外の線の消え・ギザギザ・ぼやけが原本より悪ければ落ちる。絵(全身・半身・立ち絵)・原本・絵を作る道具のどれを触っても回す
   { re: /^(monster-hero\/images\/assistant\/(fullbody|santa|stand-[a-z0-9-]+|winter)\/.+\.(png|PNG|webp)|tools\/art-sources\/assistants\/.+|tools\/image\/upscale-anime\/.+|tools\/assistant\/(art_edge|art_edge_metrics|art_webp|art_source|art-edge-check|life-fullbody-art|life-xmas-art-remake|life-dra-santa-art|life-expression-sheets|life-stand-from-fullbody)\.(py|js)|tools\/assistant\/art-edge-pending\.json)$/,
     checks: ['assistant/art-edge-check.js'], why: '助手の絵の縁が原本より悪くなっていないか(白い縁取り・外の線の消え・ギザギザ・ぼやけ。r1126-095 追記2)' },
-  { re: /^monster-hero\/(images\/assistant\/(?!face\/).+\.(png|PNG)|src\/parts\/(56-assistant-life-map|56-assistant-peer)\.jsx)$/,
+  { re: /^monster-hero\/(images\/assistant\/(?!face\/).+\.(png|PNG|webp)|src\/parts\/(56-assistant-life-map|56-assistant-peer)\.jsx)$/,
     checks: ['assistant/assistant-art-scenes-check.js'], why: '助手の絵が使う場面の全部でうまく出ているか' },
   { re: /^(monster-hero\/images\/assistant\/stand-[a-z0-9-]+\/.+\.(png|webp)|monster-hero\/images\/assistant\/fullbody\/.+\.(png|webp)|monster-hero\/data\/assistants\.js|tools\/assistant\/life-stand-[a-z-]+\.(py|js|json))$/,
     checks: ['assistant/life-stand-edge-check.js', 'assistant/life-stand-stale-check.js'], why: '全身画から切り出した立ち絵の上・左・右の端で、頭・腕が切れていないか(r1119-122)・全身画を替えたのに立ち絵が古いまま(r1119-153)' },
   { re: /^(monster-hero\/(images\/home-refresh\/.+|src\/parts\/(17-release-changelog-login-missions|21-home-refresh-nav|79-casebook)\.jsx)|tools\/build-asset-manifest\.js)$/,
     checks: ['image/home-refresh-manifest-check.js'], why: '新しいホームの絵が、公開の印の入・切に合わせて事前ダウンロードの一覧に載るか' },
   // 助手の絵は WebP になった(2026-11-28 r1126-095・119)。上の決まりが png だけを見ていて、今の絵には1枚も当たっていなかったので webp を足した(2026-12-26)
-  //   assistant-art-scenes-check.js だけは、中の照合も png だけなので、まだ足していない(webp を見せると本物の崩れが出る。画面の直しといっしょに足す)
   // カードの対戦で使う立ち絵の範囲の表(84 の CARD_ART_KNOWN_BOX)。絵を替えたのに表を書き直していない(#10989)
   { re: /^monster-hero\/images\/assistant\/(stand-normal\/)?[a-z]+_[a-z]+\.(png|PNG|webp)$|^monster-hero\/src\/parts\/84-screen-card-battle\.jsx$|^tools\/card\/card-art-box-(build|check)\.js$/,
     checks: ['card/card-art-box-check.js'], why: '助手の立ち絵の範囲の表が、今の絵と合っているか(絵を替えたら card-art-box-build.js で書き直す)' },

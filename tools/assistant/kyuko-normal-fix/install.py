@@ -3,6 +3,9 @@
   python3 tools/assistant/kyuko-normal-fix/install.py <make.py の出力フォルダ> [--write]
 全身・画面に出す版・立ち絵・胸から上・顔アイコン。立ち絵などは original/ の劣化前の絵へ、変わった所だけを写す(位置・大きさ・ほかの画素は前のまま)。
 --write が無ければ、合わせの誤差と変わった画素の数だけ出す(絵は書かない)。
+入れたあとに打つもの(1つでも抜けると、どこかの表が前の絵のままになる):
+  node tools/image/make-small-art.js / node tools/image/make-art-content-boxes.js / node tools/card/card-art-box-build.js
+  tools/assistant/life-stand-made.json の "kyuko" / node tools/image/assistant-art-catalog.js(コミットの後)/ node tools/build.js
 """
 import os,sys
 import numpy as np,cv2
