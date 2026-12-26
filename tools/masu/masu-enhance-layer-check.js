@@ -214,7 +214,7 @@ const fullScreenLayers = () => [...document.querySelectorAll('body *')].filter((
     const commit = await reachable('[data-transcend-exchange-commit]');
     check('変換の確定ボタンが実際に押せる', commit.found && commit.reachable, JSON.stringify(commit));
     check('交換レートを画面に出している',
-      await page.evaluate(() => /🌈1,000 → 1P/.test(document.body.innerText)));
+      await page.evaluate(() => /交換レート\s*1,000個 → 1P/.test(document.querySelector('[data-transcend-exchange-sheet]').innerText)));
     // 実際に変換して、超越ポイントが増え、虹のプシュケーがレートぶんだけ減るか
     const beforeExchange = await page.evaluate(() => ({
       points: Number(((document.querySelector('[data-transcend-points]') || {}).textContent.match(/\d+/) || [])[0]) || 0,
