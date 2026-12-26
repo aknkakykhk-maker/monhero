@@ -6,7 +6,7 @@
 // 並べるもの(赤い十字が丸のまんなか。顔のまんなかが十字に重なっていれば良い)
 //   ・モンスター・混血の顔アイコン(ART_ANCHORS の子は、基準の点を黄色い点で打つ。点が十字に重なる)
 //   ・マーケット・プロフィールのアイコン(MARKET_PROFILE_ICON_STYLES の寄せをかけた、実際の見え方)
-//   ・アシストカードのアイコン(ASSIST_CARD_ICON_STYLES の寄せをかけた、実際の見え方)
+//   ・アシストカードのアイコン(助手の顔の置き方の表 15-face-fit.jsx をかけた、実際の見え方)
 // 検査は tools/image/art-anchor-check.js(数で見る)。こちらは目で見る用
 const fs = require('fs');
 const path = require('path');
@@ -18,13 +18,12 @@ const out = process.argv[2] || path.join(__dirname, '..', 'out', 'art-anchor-she
 const read = (rel) => fs.readFileSync(path.join(REPO_ROOT, rel), 'utf8');
 const market = read('monster-hero/src/parts/20-market-notices-help.jsx');
 const breeder = read('monster-hero/data/breeder.js');
-const dyeArt = read('monster-hero/src/parts/15-dye-and-art.jsx');
+const { load: loadFaceFit, asTransform } = require('../assistant/face-fit-lib');
+const { faceFitOf } = loadFaceFit();
 
-// 寄せの表({ scale, x, y })。KIKI_FACE_ICON_ADJUSTMENT のような名前の値もたどる
-const named = Object.fromEntries([...dyeArt.matchAll(/const ([A-Z_]+_ADJUSTMENT) = Object\.freeze\((\{[^}]*\})\)/g)].map((m) => [m[1], Function(`return ${m[2]}`)()]));
-const tableOf = (block) => Object.fromEntries([...block.matchAll(/^\s+([A-Za-z_]+):\s*(\{[^}]*\}|[A-Z_]+_ADJUSTMENT)/gm)].map((m) => [m[1], m[2].startsWith('{') ? Function(`return ${m[2]}`)() : named[m[2]]]));
+// 寄せの表({ scale, x, y })
+const tableOf = (block) => Object.fromEntries([...block.matchAll(/^\s+([A-Za-z_]+):\s*(\{[^}]*\})/gm)].map((m) => [m[1], Function(`return ${m[2]}`)()]));
 const marketStyles = tableOf((market.match(/const MARKET_PROFILE_ICON_STYLES = \{([\s\S]*?)\n\};/) || [])[1] || '');
-const assistStyles = tableOf((dyeArt.match(/const ASSIST_CARD_ICON_STYLES = Object\.freeze\(\{([\s\S]*?)\}\);/) || [])[1] || '');
 
 (async () => {
   const images = loadEmbeddedImages();
@@ -34,10 +33,10 @@ const assistStyles = tableOf((dyeArt.match(/const ASSIST_CARD_ICON_STYLES = Obje
   const faces = Object.keys(images).filter((k) => k.endsWith('_FACE_ICON') && /monster-icons\/face\//.test(images[k])).map((k) => ({ label: k.replace(/_FACE_ICON$/, ''), src: images[k], style: null, dot: anchors[k.replace(/_FACE_ICON$/, '')] ? [0.5, 0.5] : null }));
   sections.push(['モンスター・混血の顔アイコン(黄色い点 = 基準の顔のまんなか)', faces]);
   // 2) マーケット・プロフィールのアイコン(type:'icon' の商品)
-  const iconItems = [...breeder.matchAll(/\{ id:'([a-z_0-9]+)',\s*name:"([^"]+)",\s*type:'icon',\s*icon:([A-Z0-9_]+)/g)].map((m) => ({ label: m[2].replace(/のアイコン$/, ''), src: images[m[3]], style: marketStyles[m[1]] || null }));
+  const iconItems = [...breeder.matchAll(/\{ id:'([a-z_0-9]+)',\s*name:"([^"]+)",\s*type:'icon',\s*icon:([A-Z0-9_]+)/g)].map((m) => ({ label: m[2].replace(/のアイコン$/, ''), src: images[m[3]], style: marketStyles[m[1]] || asTransform(faceFitOf(images[m[3]])) }));
   sections.push(['マーケット・プロフィールのアイコン(寄せをかけた見え方)', iconItems.filter((x) => x.src)]);
   // 3) アシストカード(type:'assist' の商品)
-  const assists = [...breeder.matchAll(/\{ id:'([a-z_0-9]+)',\s*name:"アシストカード「([^」]+)」",\s*type:'assist',\s*icon:([A-Z0-9_]+)/g)].map((m) => ({ label: m[2], src: images[m[3]], style: assistStyles[m[1]] || null }));
+  const assists = [...breeder.matchAll(/\{ id:'([a-z_0-9]+)',\s*name:"アシストカード「([^」]+)」",\s*type:'assist',\s*icon:([A-Z0-9_]+)/g)].map((m) => ({ label: m[2], src: images[m[3]], style: asTransform(faceFitOf(images[m[3]])) }));
   sections.push(['アシストカードのアイコン(寄せをかけた見え方)', assists.filter((x) => x.src)]);
 
   const R = 40, cell = 2 * R + 16, cols = 12, W = cols * cell + 20;

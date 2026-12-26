@@ -151,14 +151,9 @@ function gameFaces() {
     if (r) styles[r[1]] = { scale: +r[2], x: +r[3], y: +r[4] };
   }
   const out = {};
-  // アシカ(アシストカード)。ゲームの TEACHING_CARDS の icon と、15-dye-and-art.jsx の ASSIST_CARD_ICON_STYLES(ききだけ顔へ寄せる)をそのまま使う
-  const dye = fs.readFileSync(path.join(MH, 'src', 'parts', '15-dye-and-art.jsx'), 'utf8');
-  const consts = {};
-  for (const r of dye.matchAll(/const (\w+) = Object\.freeze\(\{ scale:\s*([\d.-]+),\s*x:\s*([\d.-]+),\s*y:\s*([\d.-]+)\s*\}\);/g)) consts[r[1]] = { scale: +r[2], x: +r[3], y: +r[4] };
-  const am = /const ASSIST_CARD_ICON_STYLES = Object\.freeze\(\{([\s\S]*?)\}\);/.exec(dye);
-  const assistStyles = {};
-  for (const r of (am ? am[1] : '').matchAll(/(\w+):\s*(\w+)/g)) if (consts[r[2]]) assistStyles[r[1]] = consts[r[2]];
-  const assists = (ctx.__t || []).map((c) => ({ id: c.id, name: c.baseName, file: path.join(MH, String(c.icon || '').split('?')[0]), style: assistStyles[c.id] || { scale: 1, x: 0, y: 0 } }));
+  // アシカ(アシストカード)。ゲームの TEACHING_CARDS の icon と、顔の置き方の表(15-face-fit.jsx)をそのまま使う
+  const { load, asTransform } = require('../assistant/face-fit-lib'), { faceFitOf } = load();
+  const assists = (ctx.__t || []).map((c) => ({ id: c.id, name: c.baseName, file: path.join(MH, String(c.icon || '').split('?')[0]), style: asTransform(faceFitOf(c.icon)) || { scale: 1, x: 0, y: 0 } }));
   out.__assists = assists;
   for (const [id, m] of Object.entries(ctx.__r || {})) {
     const u = String(m.faceIconUrl || m.iconUrl || '').split('?')[0];
