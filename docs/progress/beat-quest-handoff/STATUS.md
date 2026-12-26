@@ -1,8 +1,9 @@
 # モンヒロ｜いま何をしてる？
 
-02:55 JST 窓口返信確認 · 12月27日
+03:10 JST 確認 · 12月27日
 
 ## 最新状況（以下の過去の記録より優先）
+- **03:10 JST 窓口返信確認**：[社長決裁 r1226-148](requests/bq-combo-reply-d48-shacho-goukaku-20261227-0310-claude.md) d48正式合格・正月6枚採用、次はd12→d11改稿→残りの組。d12 V8は証拠/枝内登録済、動画の窓口採用判定待ち。あつ～るの大強化6人優先指定でd11の設計を保管。束 [#11111](https://github.com/aknkakykhk-maker/monhero/pull/11111) main `ce922e48` に統合、[Pages 51986880176](https://github.com/aknkakykhk-maker/monhero/actions/runs/51986880176) 進行中のため配信未確認。正月[#11112](https://github.com/aknkakykhk-maker/monhero/pull/11112) 未マージ、社長採用を確認済み。
 - **02:55前後 JST 確認**：[d12 V8証拠提出・枝内登録](requests/pokke-bq-combo-d12-v8-preview-20261227.md) 証拠 `d10171d0` / 登録 `7e0909b3`。舞台背景は窓口正式採用、登録48画面・450部品構文検査成功。全体ビルド/実機未確認、動画採用判定待ち。d11の3点改稿は設計済みだが社長02:51のあつ～るの6人体制強化依頼で一旦切替、d43未開始。ゲームのmain・公開は変更なし。
 - **02:55 JST 窓口返信確認**：[d11 V16](requests/pokke-bq-combo-d11-v16-20261227.md) `531c59d2` 提出後、[正式返信](requests/bq-combo-reply-d11-v16-20261227-0255-claude.md) で流れ・海広間合格、足元のみの寄り・ピクシーの手・着弾強化の3点改稿。d12の舞台原画は正式採用、V8は横縦708コマ・関節5倍・数値・実効果・CPUの独立監査完了、証拠提出と作業枝内登録準備中。ビークエ担当2体が稼働、次はd11改稿、d43未開始。main `00aa3c5e` 不変・公開なし。束[#11111](https://github.com/aknkakykhk-maker/monhero/pull/11111) [CI成功](https://github.com/aknkakykhk-maker/monhero/actions/runs/51976063925)・未マージ、正月[#11112](https://github.com/aknkakykhk-maker/monhero/pull/11112) はCI成功のまま横/タブ実画面社長確認待ち。
 - **02:10 JST 確認**：正月[#11112](https://github.com/aknkakykhk-maker/monhero/pull/11112) の[CI 51976891563](https://github.com/aknkakykhk-maker/monhero/actions/runs/51976891563) 成功、横・タブレット実画面の社長確認待ち、まだ未マージ。#11102は未マージ閉鎖、束[#11111](https://github.com/aknkakykhk-maker/monhero/pull/11111) `0aa0b2f3` がその先端を含む（69コミット先）、[CI進行中](https://github.com/aknkakykhk-maker/monhero/actions/runs/51976063925)。main `00aa3c5e` 不変、配信未確認。d11はV8の光・足元構図、負荷を親と独立監査で差し戻し、着地・音符・当たりを修正中。制作1/監査1、他組動画未開始。
