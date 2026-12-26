@@ -5,7 +5,8 @@ const load = () => {
   const ctx = vm.createContext({ mhSmallArt: (src) => { const small = src.split('?')[0].replace(/^images\//, 'images/small-art/'); return fs.existsSync(path.join(WEB, small)) ? small : src; } });
   const read = (rel) => fs.readFileSync(path.join(WEB, rel), 'utf8');
   vm.runInContext(`${read('data/images/images-ally.js')}\n${read('data/breeder.js')}\n${read('src/parts/15-face-fit.jsx')}
-    ;this.out = { FACE_FIT_FACES, FACE_FIT_CARDS, FACE_FIT_WINDOW, faceFitOf, faceFitCss, faceWindowStyle, items: BREEDER_MARKET_ITEMS, cards: TEACHING_CARDS };`, ctx);
+    ;var ASSISTANTS = Object.keys(FACE_FIT_FACES).map((imagePrefix) => ({ imagePrefix, imageDir: 'images/assistant' }));
+    this.out = { FACE_FIT_FACES, FACE_FIT_CARDS, FACE_FIT_WINDOW, faceFitOf, faceFitCss, faceWindowStyle, items: BREEDER_MARKET_ITEMS, cards: TEACHING_CARDS };`, ctx);
   return ctx.out;
 };
 // { scale, x, y }(% の translate + 真ん中からの拡大)に直した形。並べて見る道具用

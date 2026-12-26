@@ -17,6 +17,7 @@ node tools/ctx.js brief               いまの状態
 - `monster-hero/src/parts/11-masu-progression.jsx`
 - `monster-hero/src/parts/12-training.jsx`
 - `monster-hero/src/parts/13-asset-*`
+- `monster-hero/src/parts/15-face-fit.jsx`
 - `monster-hero/src/parts/16-*`
 - `monster-hero/src/parts/17-*`
 - `monster-hero/src/parts/18-*`
