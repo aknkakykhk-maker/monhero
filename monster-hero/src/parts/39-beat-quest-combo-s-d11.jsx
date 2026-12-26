@@ -26,6 +26,29 @@ const beatQuestD11Heart=(Q)=>Q.make(424,424,(g,w,h)=>{
     ['M276 92 C303 63 335 65 354 84 C325 73 304 78 281 99Z','#fff3bde8','#fff2cc80']]){
     let z=g.createLinearGradient(60,98,356,273);z.addColorStop(0,from);z.addColorStop(1,to);g.fillStyle=z;g.fill(new Path2D(path));}g.restore();
 });
+// ハート原画の面そのものを一枚ずつ割る。色・面取り・交差する光は前の絵そのまま。
+// 小さな矩形のcanvasに各不規則セルを一度だけ切り出し、再演で描き直さない。
+const beatQuestD11HeartPieces=Q=>{
+ const im=Q.tex('d11Heart');if(!im)return [];
+ const points=[[100,105],[178,132],[299,93],[346,177],[87,206],[205,216],[286,241],[135,281],[223,335],[340,260]],
+  clip=(poly,cx,cy,k)=>{const out=[];for(let i=0;i<poly.length;i++){
+    const a=poly[i],b=poly[(i+1)%poly.length],u=cx*a[0]+cy*a[1]-k,w=cx*b[0]+cy*b[1]-k;
+    if(u<=0)out.push(a);if((u<=0)!=(w<=0)){const f=u/(u-w);out.push([a[0]+(b[0]-a[0])*f,a[1]+(b[1]-a[1])*f]);}
+  }return out;};
+ return points.map(([x,y],i)=>{
+  let poly=[[0,0],[424,0],[424,424],[0,424]];
+  for(let j=0;j<points.length;j++)if(j!==i){const [u,w]=points[j];poly=clip(poly,u-x,w-y,(u*u+w*w-x*x-y*y)/2);}
+  const x0=Math.max(0,Math.floor(Math.min(...poly.map(v=>v[0])))-1),y0=Math.max(0,Math.floor(Math.min(...poly.map(v=>v[1])))-1),
+   x1=Math.min(424,Math.ceil(Math.max(...poly.map(v=>v[0])))+1),y1=Math.min(424,Math.ceil(Math.max(...poly.map(v=>v[1])))+1),w=x1-x0,h=y1-y0;
+  if(!(w>1&&h>1))return null;
+  const cv=Q.make(w,h,(g,W,H)=>{const path=new Path2D();for(let j=0;j<poly.length;j++){const a=poly[j];j?path.lineTo(a[0]-x0,a[1]-y0):path.moveTo(a[0]-x0,a[1]-y0);}path.closePath();
+   g.save();g.clip(path);g.drawImage(im,-x0,-y0);g.restore();
+   g.globalCompositeOperation='source-atop';g.lineJoin='round';g.strokeStyle=i%2?'rgba(255,228,174,.62)':'rgba(255,207,236,.58)';g.lineWidth=3;g.stroke(path);
+   g.strokeStyle=i%2?'rgba(130,62,29,.32)':'rgba(104,35,76,.34)';g.lineWidth=1;g.stroke(path);
+  });
+  return {cv,x,y,x0,y0,w,h};
+ }).filter(Boolean);
+};
 const beatQuestD11SoundPin=(Q,sharp)=>Q.make(98,112,(g,w,h)=>{
  const p=new Path2D(sharp?'M48 68 L52 12 L92 25 L81 50 L66 42 L61 79 L34 102 L12 84 L27 65Z':'M54 67L59 12Q73 24 88 26Q94 41 80 52Q82 40 67 39L63 81Q62 95 48 99Q28 105 18 94Q9 77 28 68Q40 62 54 67Z');
  const c=g.createLinearGradient(25,24,75,94);for(const [at,i] of [[0,0],[.18,1],[.48,2],[.65,3],[1,4]])c.addColorStop(at,(sharp?['#ffe3fb','#fff3ff','#cb68c5','#97499c','#5d225e']:['#ffefae','#fff3c7','#f8c36a','#cc873a','#a55228'])[i]);
@@ -151,9 +174,9 @@ const BEAT_QUEST_SCENE_D11=Object.freeze({
   se:[[550,'mb-p-glint',-8],[1585,'mb-p-tense',-10],[2580,'mb-p-tick',-8],[3290,'mb-p-light-on',-5],[3865,'mb-p-whirl',-3],[4250,'mb-p-swing-xl',-5],[4430,'mb-crit-boom',-4],[4660,'mb-p-thud-l',-7],[5560,'mb-p-pop',-6],[6350,'mb-p-tick',-10],[7050,'mb-p-tick',-10]],
   stage:{sheets:['sc:d11Hall','sc:d11Guard','light'],rigs:{Mia:BEAT_QUEST_RIG_MIA},team:[[],['im']],foe:[],
    warm:(X,A)=>[()=>{X.d11HitParts=beatQuestD48HitParts(A.foe);}],
-   tex:['d11Hall','d11Guard','d11Heart','d11Round','d11Shard','pixie-im','d11Eyes','d11Spark','d11GoldBloom','d11PinkBloom','d11GoldRing','d11PinkRing','d11GoldDust','d11PinkDust'],
+   tex:['d11Hall','d11Guard','d11Heart','d11HeartPieces','d11Round','d11Shard','pixie-im','d11Eyes','d11Spark','d11GoldBloom','d11PinkBloom','d11GoldRing','d11PinkRing','d11GoldDust','d11PinkDust'],
    make:Q=>({d11Hall:()=>Q.sheet('sc:d11Hall'),d11Guard:()=>Q.sheet('sc:d11Guard'),
-    d11Heart:()=>beatQuestD11Heart(Q),d11Round:()=>beatQuestD11SoundPin(Q,false),d11Shard:()=>beatQuestD11SoundPin(Q,true),
+    d11Heart:()=>beatQuestD11Heart(Q),d11HeartPieces:()=>beatQuestD11HeartPieces(Q),d11Round:()=>beatQuestD11SoundPin(Q,false),d11Shard:()=>beatQuestD11SoundPin(Q,true),
     // V9の二の腕選択済みの部品を使用。D48の場面の色や時間設定は使わない。
     'pixie-im':()=>{const r=beatQuestD48Pixie(Q);if(r){r.layers=r.d48CloseLayers||r.layers;r.last=null;}return r;},d11Eyes:()=>beatQuestD48Eyes(Q),
     ...Object.fromEntries(Object.entries({d11Spark:['yh0',false],d11GoldBloom:['yh0',false],d11PinkBloom:['yh0',true],d11GoldRing:['yh1',false],d11PinkRing:['yh1',true],d11GoldDust:['yh3',false],d11PinkDust:['yh3',true]}).map(([key,[id,pink]])=>[key,()=>{
@@ -255,9 +278,15 @@ const BEAT_QUEST_SCENE_D11=Object.freeze({
       const mx=W*(wide?.15:.20),px=W*(wide?.43:.57),x=W*(wide?.608:.53)+M*(wide?.12:.02)*v,y=H*(wide?.44:.345)-M*.09*v;hall(1.19+.07*u,-.025*u,.50,.62*u,-.014*u);
       shadow(mx,my,mh);shadow(px,py,ph);
       const m=F(mx,my-M*.018*u,mh,{L:.35+.35*u,R:1.14+.38*u,head:[.08,4,-7],legL:.14,legR:-.16,wing:-.09-.18*u,rot:.08*u,mid:.41});
-      const q=P(px+M*.035*u,py-M*.052*u,ph,{singArm:true,L:[1.05+.13*u,.55+.23*u],R:[.07,-2.8],ll:[.19,-.18],lr:[-.16,.22],tilt:.10,nod:-4,rot:.10*u,mid:.34,wing:.20+.10*u,wingR:.17+.15*u,tail:-.21},.87);
-      const goldRoute=wide?[[m.mouth[0]+M*.21,m.mouth[1]+M*.205],[x-M*.18,Math.max(y+.19*M,q.mouth[1]+.25*M)]]:[[m.mouth[0]+M*.205,m.mouth[1]+M*.125],[Math.min(q.mouth[0]-M*.34,x-M*.24),y+M*.12]];
-      line([m.mouth,...goldRoute,[x,y]],1,false,1-.73*v,1.04);
+      const pose={singArm:true,L:[1.05+.13*u,.55+.23*u],R:[.07,-2.8],ll:[.19,-.18],lr:[-.16,.22],
+        tilt:.10,nod:-4,rot:.10*u,mid:.34,wing:.20+.10*u,wingR:.17+.15*u,tail:-.21};
+      // 横の歌帯だけは相棒より奥で描く。二人の間を上へ抜けるため、ピクシーの脚の前を横断しない。
+      // ピクシー本人の上へ帯を再描画しない。縦の採用済み構図は同じ順番・同じ座標。
+      if(wide)line([m.mouth,[m.mouth[0]+M*.21,m.mouth[1]-.08*M],
+        [px-M*.08,y-M*.34],[x,y]],1,false,1-.73*v,1.04);
+      const q=P(px+M*.035*u,py-M*.052*u,ph,pose,.87);
+      if(!wide){const goldRoute=[[m.mouth[0]+M*.205,m.mouth[1]+M*.125],[Math.min(q.mouth[0]-M*.34,x-M*.24),y+M*.12]];
+        line([m.mouth,...goldRoute,[x,y]],1,false,1-.73*v,1.04);}
       const pinkRoute=wide?[[q.mouth[0]+M*.13,q.mouth[1]+M*.13],[x-.14*M,y+.24*M]]:[[Math.min(W*.88,q.mouth[0]+M*.26),q.mouth[1]+M*.065],[Math.min(W*.91,x+M*.26),y+M*.105]];
       line([q.mouth,...pinkRoute,[x,y]],1,true,1-.73*v,1.04);
       const e=p(3320,3810),z=M*(.10+.42*e+.18*v);
@@ -278,27 +307,27 @@ const BEAT_QUEST_SCENE_D11=Object.freeze({
       // 4430で接触。4430〜4510はカメラ・ハート・盾・敵の姿勢を完全停止。
       // 4510で桃/金の光が一つの着弾から放射し、体の折れ→盾と敵の別軌道へ。
       const tick=Math.min(t,4430)+Math.max(0,t-4510),T=(a,b)=>E((tick-a)/(b-a)),a=T(4180,4430),
-        comp=T(4320,4430)*(1-T(4430,4600)),b=T(4430,4680),fly=T(4580,5070),
-        track=W*(wide?.77:.72)*fly,
+        comp=T(4320,4430)*(1-T(4430,4600)),b=T(4430,4680),fly=T(4540,5030),
+        track=W*(wide?.43:.47)*E(fly/.72)*(1-.27*E((fly-.73)/.27)),
         sh=(wide?H*.94:Math.min(H*.75,W*1.36))*(1-(wide?.20:.30)*fly),
-        ex=W*(wide?.793:.65)+fly*W*(wide?.68:.60)-track,
-        foot=wide?H*.992:H*.735,sy=foot-M*(wide?.20:.22)*fly,
+        ex=W*(wide?.793:.65)+fly*W*(wide?.98:1.25)-track,
+        foot=wide?H*.992:H*.735,sy=foot-M*(wide?.42:.64)*fly,
         impact=[W*(wide?.692:.54),wide?H*.573:H*.435];
       g.save();hall(1.45+.04*b-.12*fly,wide?-.15*fly:-.04*fly,.44,.88,-.02);
       const G=A.foe,parts=X.d11HitParts,r=G&&G.r,fold=T(4430,4610)*(1-.36*fly),
-        rot=.38*fly,yy=1-.07*comp;
+        rot=.94*fly,yy=1-.07*comp;
       if(parts&&r&&fold>0){const z=Math.min(sh/r[3],W*(wide?.92:.92)/r[2],sh*1.5/r[2]),lo=-.44*fold,up=.47*fold,hx=533+383*s(lo),hy=935-383*Math.cos(lo);
         shadow(ex,sy,sh,.24);g.save();g.translate(ex,sy);g.rotate(rot);g.scale(z,z*yy);g.translate(-(r[0]+r[2]/2),-(r[1]+r[3]));
         for(let j=0;j<2;j++){const u=j?626:440,v=519,b=621,h=parts.hips[j],ax=hx+(u-533)*Math.cos(up)-(v-552)*s(up),ay=hy+(u-533)*s(up)+(v-552)*Math.cos(up),bx=533+(u-533)*Math.cos(lo)-(b-935)*s(lo),by=935+(u-533)*s(lo)+(b-935)*Math.cos(lo),ang=.5*(lo+up),co=Math.cos(ang),si=s(ang),rx=(bx-ax)/(b-v),ry=(by-ay)/(b-v);
           g.save();g.transform(co,si,rx,ry,ax-co*u-rx*v,ay-si*u-ry*v);g.drawImage(h.cv,h.x,505);g.restore();}
         g.save();g.translate(533,935);g.rotate(lo);g.translate(-533,-935);g.drawImage(parts.low,0,0,1066,1066);g.restore();g.translate(hx,hy);g.rotate(up);g.translate(-533,-552);g.drawImage(parts.high,0,0,1066,1066);g.restore();
       }else target(ex,sy,sh,{bend:-.26*fold+.10*fly,wob:.10*fly,rot,sx:1+.03*comp,sy:yy-.12*b});
-      const gx=impact[0]+M*.20+W*(wide?.88:.79)*fly-track,gy=impact[1]-M*(wide?.22:.10)*fly,shieldSize=M*(wide?.68:.65)*(1-.18*fly),flat=1-.17*comp;
-      guard(gx,gy,shieldSize,-.22+.87*fly,flat);
+      const gx=impact[0]+M*.20+W*(wide?1.19:1.43)*fly-track,gy=impact[1]-M*(wide?.50:.52)*fly,shieldSize=M*(wide?.68:.65)*(1-.18*fly),flat=1-.17*comp;
+      guard(gx,gy,shieldSize,-.22+1.71*fly,flat);
       const size=M*(wide?.86:.84)*(1-.63*b),stretch=1+.15*(1-a)-.23*comp,ix=gx-shieldSize*.39*flat,iy=gy+M*.010;
       const x=ix-size*.40*stretch-M*.67*(1-a)+M*.024*comp-M*.34*b,y=iy+M*(.19*(1-a)-.12*b);
       // 丸い歌の塊を盾の縁へ。右側には盾の木目/金具と、敵の顔を残して圧力の向きを見せる。
-      if(b<.99)heart(x,y,size,-.17-.09*a+.26*b,stretch);
+      if(t<4510)heart(x,y,size,-.17-.09*a+.26*b,stretch);
       if(t>=4430){
         const d=Math.max(0,t-4510),burst=C(d/520),aa=(1-burst)**1.62,
           ix0=impact[0]+M*.20-M*(wide?.68:.65)*.39*(1-.17),iy0=impact[1]+M*.010;
@@ -324,6 +353,29 @@ const BEAT_QUEST_SCENE_D11=Object.freeze({
             if(aa>.005)pic(i%2?'d11Shard':'d11Round',fx+Math.cos(an)*dd,fy+s(an)*dd+M*.14*burst*burst,M*(.036+.043*(1-burst)),0,{a:.95*aa,rot:an+.4*burst});}
         }
         g.restore();
+      }
+      if(t>=4510&&t<5100){
+        const dt=t-4510,u=C(dt/590),scatter=1-(1-u)**2,
+          size0=M*(wide?.86:.84),stretch0=.77,angle0=-.26,
+          baseX=impact[0]+M*.20-M*(wide?.68:.65)*.39*.83-size0*.40*stretch0+M*.024,
+          baseY=impact[1]+M*.010,unit=size0/424,ca=Math.cos(angle0),sa=Math.sin(angle0),
+          bits=X.tex('d11HeartPieces')||[],fade=1-p(4820,5100);
+        for(let i=0;i<bits.length;i++){
+          const f=bits[i],xx=(f.x-212)*unit*stretch0,yy=(f.y-212)*unit/stretch0,
+            dx=xx*ca-yy*sa,dy=xx*sa+yy*ca,ang=Math.atan2(dy,dx)+.18*Math.sin(i*3.81),
+            d=M*(.26+.30*(i%4)/3)*scatter,
+            w=unit*f.w*.5*stretch0,h=unit*f.h*.5/stretch0;
+          let bx=baseX+dx+Math.cos(ang)*d-M*.08*scatter,by=baseY+dy+Math.sin(ang)*d+M*.16*u*u;
+          // 紙や数字の領域へ飛ばさない。破片の形を矩形で切らず、軌道で余白を保つ。
+          if(wide&&by-h<H*.44&&bx-w<W*.37)bx=W*.37+w;
+          if(!wide&&by+h>H*.745)by=H*.745-h;
+          g.save();g.globalAlpha*=fade;g.translate(bx,by);g.rotate(angle0+(i%2?1:-1)*(.7+.09*i)*scatter);
+          g.scale(unit*stretch0,unit/stretch0);g.drawImage(f.cv,f.x0-f.x,f.y0-f.y);g.restore();
+          // この破片から音符がはずれ、金と桃それぞれの音が違う方向へ飛ぶ。
+          if(i%2===0&&u>.05){const nx=bx+Math.cos(ang+.52)*M*.13*scatter,ny=by+Math.sin(ang+.52)*M*.13*scatter;
+            if((!wide||nx>W*.37||ny>H*.45)&&(wide||ny<H*.745))
+              pic(i%4===0?'d11Round':'d11Shard',nx,ny,M*(.045+.023*(1-u)),0,{a:.92*fade,rot:ang+u});}
+        }
       }
       // 敵の姿を最後まで追い、舞台だけの水平カットを作らない。
       if(wide&&fly>.12){g.save();g.globalAlpha=.40*(1-p(5030,5150));g.lineCap='round';
@@ -352,8 +404,8 @@ g.restore();return;
     }
     // 結びは全身だけ。照れた顔と足の同期を一緒に見せ、二人が同じ拍から
     // 同じ舞台へ最後のデュエットの形を取る。腰以下の専用カットは使わない。
-    const T=Math.max(0,t-6210),k=T%350/350,step=Math.sin(Math.PI*k)**2,
-      turn=p(6970,7500),ret=p(6210,6490),h0=M*(wide?.82:.79),h1=M*(wide?.86:.83),
+    const clock=Math.min(t,6680),T=Math.max(0,clock-6210),k=T%350/350,step=Math.sin(Math.PI*k)**2,
+      turn=E((clock-6420)/260),ret=E((clock-6210)/280),h0=M*(wide?.82:.79),h1=M*(wide?.86:.83),
       x0=W*(wide?.35:.28),x1=W*(wide?.65:.705),y0=H*(wide?.956:.79),y1=H*(wide?.956:.79);
     hall(1.06-.025*turn,-.01*turn,.50,.18);
     const g0=y0+M*.004,g1=y1+M*.004,st=step*(1-turn);
@@ -363,7 +415,7 @@ g.restore();return;
       head:[.07-.18*turn,3,-4],wing:.08+.10*st,legL:.02+.19*st,legR:0});
     const q=P(x1,g1+h1*.003,h1,{singArm:true,L:[.88+.37*turn,.27+.48*turn],
       R:[.07+1.05*turn,-2.75+3.43*turn],ll:[.02+.16*st,-.18*st],lr:[0,0],rot:0,
-      tilt:-.12+.21*turn,nod:1.3*breath,wing:-.14+.09*turn,tail:.21*s(t/230)},.68+.20*turn);
+      tilt:-.12+.21*turn,nod:1.3*s(clock/330),wing:-.14+.09*turn,tail:.21*s(clock/230)},.68+.20*turn);
     const ring=1-k,foot0=x0-h0*.075,foot1=x1-h1*.080;
     floor(foot0,g0,k,.92*ring*(1-turn));floor(foot1,g1,k,.92*ring*(1-turn));
     // 真下の踏む足にだけ拍の色と短い噴き上がり。光は足裏より上へ広くかぶせない。
@@ -374,7 +426,7 @@ g.restore();return;
     }
     if(turn>.17){
       // 最後の同じ拍から、二人とも片腕を高く掲げる。手首の光は一度だけ、顔を覆わない。
-      const a=win(7060,7280,7540,7690),u=[(m.R[0]+q.handL[0])*.5,(m.R[1]+q.handL[1])*.5];
+      const a=E((clock-6490)/190),u=[(m.R[0]+q.handL[0])*.5,(m.R[1]+q.handL[1])*.5];
       if(a>0){g.save();g.lineWidth=M*.007;g.globalAlpha=.76*a;g.strokeStyle='#ffebbc';g.beginPath();g.moveTo(...m.R);g.quadraticCurveTo(u[0],u[1]-M*.038,...q.handL);g.stroke();g.restore();
         pic('d11Round',u[0]-M*.027,u[1]-.022*M,M*.069,0,{rot:-.22,a:.85*a});
         pic('d11Shard',u[0]+M*.035,u[1]-.031*M,M*.065,0,{rot:.14,a:.85*a});}

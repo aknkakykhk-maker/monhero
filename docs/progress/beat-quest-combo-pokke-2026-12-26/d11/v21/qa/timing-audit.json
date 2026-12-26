@@ -1,0 +1,674 @@
+{
+  "horizontal": {
+    "codaPoseHold": {
+      "sourceFreezeMs": 6680,
+      "visibleSteadyFrames": 25,
+      "visibleDurationMs": 833.3333333333334,
+      "firstSceneMs": 6700,
+      "lastSceneMs": 7500,
+      "roi": [
+        [
+          544,
+          87,
+          559,
+          102
+        ],
+        [
+          287,
+          126,
+          302,
+          141
+        ],
+        [
+          454,
+          95,
+          459,
+          100
+        ],
+        [
+          646,
+          107,
+          651,
+          112
+        ],
+        [
+          217,
+          112,
+          222,
+          117
+        ],
+        [
+          375,
+          118,
+          380,
+          123
+        ]
+      ],
+      "all": [
+        {
+          "t": 6700,
+          "file": "frame-00326.png",
+          "maxJointDeltaPx": 0.0,
+          "maxFaceHandROImeanAbs": 0.0,
+          "faceOnlyMaxMAE": 0.0,
+          "wholeBrightnessRatio": 1.0
+        },
+        {
+          "t": 6733.333333333336,
+          "file": "frame-00327.png",
+          "maxJointDeltaPx": 0.0,
+          "maxFaceHandROImeanAbs": 0.0,
+          "faceOnlyMaxMAE": 0.0,
+          "wholeBrightnessRatio": 1.0000048804571144
+        },
+        {
+          "t": 6766.6666666666715,
+          "file": "frame-00328.png",
+          "maxJointDeltaPx": 0.0,
+          "maxFaceHandROImeanAbs": 0.0,
+          "faceOnlyMaxMAE": 0.0,
+          "wholeBrightnessRatio": 1.0000105647542243
+        },
+        {
+          "t": 6800,
+          "file": "frame-00329.png",
+          "maxJointDeltaPx": 0.0,
+          "maxFaceHandROImeanAbs": 0.0,
+          "faceOnlyMaxMAE": 0.0,
+          "wholeBrightnessRatio": 1.0000174835198983
+        },
+        {
+          "t": 6833.333333333336,
+          "file": "frame-00330.png",
+          "maxJointDeltaPx": 0.0,
+          "maxFaceHandROImeanAbs": 0.0,
+          "faceOnlyMaxMAE": 0.0,
+          "wholeBrightnessRatio": 1.0000219477027297
+        },
+        {
+          "t": 6866.6666666666715,
+          "file": "frame-00331.png",
+          "maxJointDeltaPx": 0.0,
+          "maxFaceHandROImeanAbs": 0.0,
+          "faceOnlyMaxMAE": 0.0,
+          "wholeBrightnessRatio": 1.0000268066284157
+        },
+        {
+          "t": 6900,
+          "file": "frame-00332.png",
+          "maxJointDeltaPx": 0.0,
+          "maxFaceHandROImeanAbs": 0.0,
+          "faceOnlyMaxMAE": 0.0,
+          "wholeBrightnessRatio": 1.000031349759818
+        },
+        {
+          "t": 6933.333333333336,
+          "file": "frame-00333.png",
+          "maxJointDeltaPx": 0.0,
+          "maxFaceHandROImeanAbs": 0.0,
+          "faceOnlyMaxMAE": 0.0,
+          "wholeBrightnessRatio": 1.0000368330969291
+        },
+        {
+          "t": 6966.6666666666715,
+          "file": "frame-00334.png",
+          "maxJointDeltaPx": 0.0,
+          "maxFaceHandROImeanAbs": 0.0,
+          "faceOnlyMaxMAE": 0.0,
+          "wholeBrightnessRatio": 1.0000426824683235
+        },
+        {
+          "t": 7000,
+          "file": "frame-00335.png",
+          "maxJointDeltaPx": 0.0,
+          "maxFaceHandROImeanAbs": 0.0,
+          "faceOnlyMaxMAE": 0.0,
+          "wholeBrightnessRatio": 1.0000486753825746
+        },
+        {
+          "t": 7033.333333333336,
+          "file": "frame-00336.png",
+          "maxJointDeltaPx": 0.0,
+          "maxFaceHandROImeanAbs": 0.0,
+          "faceOnlyMaxMAE": 0.0,
+          "wholeBrightnessRatio": 1.0000561539653883
+        },
+        {
+          "t": 7066.6666666666715,
+          "file": "frame-00337.png",
+          "maxJointDeltaPx": 0.0,
+          "maxFaceHandROImeanAbs": 0.0,
+          "faceOnlyMaxMAE": 0.0,
+          "wholeBrightnessRatio": 1.0000606683882192
+        },
+        {
+          "t": 7100,
+          "file": "frame-00338.png",
+          "maxJointDeltaPx": 0.0,
+          "maxFaceHandROImeanAbs": 0.0,
+          "faceOnlyMaxMAE": 0.0,
+          "wholeBrightnessRatio": 1.0000684125253172
+        },
+        {
+          "t": 7133.333333333336,
+          "file": "frame-00339.png",
+          "maxJointDeltaPx": 0.0,
+          "maxFaceHandROImeanAbs": 0.0,
+          "faceOnlyMaxMAE": 0.0,
+          "wholeBrightnessRatio": 1.000073242742432
+        },
+        {
+          "t": 7166.6666666666715,
+          "file": "frame-00340.png",
+          "maxJointDeltaPx": 0.0,
+          "maxFaceHandROImeanAbs": 0.0,
+          "faceOnlyMaxMAE": 0.0,
+          "wholeBrightnessRatio": 1.0000800107881067
+        },
+        {
+          "t": 7200,
+          "file": "frame-00341.png",
+          "maxJointDeltaPx": 0.0,
+          "maxFaceHandROImeanAbs": 0.0,
+          "faceOnlyMaxMAE": 0.0,
+          "wholeBrightnessRatio": 1.000085293165219
+        },
+        {
+          "t": 7233.333333333336,
+          "file": "frame-00342.png",
+          "maxJointDeltaPx": 0.0,
+          "maxFaceHandROImeanAbs": 0.0,
+          "faceOnlyMaxMAE": 0.0,
+          "wholeBrightnessRatio": 1.0000909846394717
+        },
+        {
+          "t": 7266.6666666666715,
+          "file": "frame-00343.png",
+          "maxJointDeltaPx": 0.0,
+          "maxFaceHandROImeanAbs": 0.0,
+          "faceOnlyMaxMAE": 0.0,
+          "wholeBrightnessRatio": 1.0000951760908758
+        },
+        {
+          "t": 7300,
+          "file": "frame-00344.png",
+          "maxJointDeltaPx": 0.0,
+          "maxFaceHandROImeanAbs": 0.0,
+          "faceOnlyMaxMAE": 0.0,
+          "wholeBrightnessRatio": 1.0001000565479905
+        },
+        {
+          "t": 7333.333333333336,
+          "file": "frame-00345.png",
+          "maxJointDeltaPx": 0.0,
+          "maxFaceHandROImeanAbs": 0.0,
+          "faceOnlyMaxMAE": 0.0,
+          "wholeBrightnessRatio": 1.0001041546965381
+        },
+        {
+          "t": 7366.6666666666715,
+          "file": "frame-00346.png",
+          "maxJointDeltaPx": 0.0,
+          "maxFaceHandROImeanAbs": 0.0,
+          "faceOnlyMaxMAE": 0.0,
+          "wholeBrightnessRatio": 1.0001082384908
+        },
+        {
+          "t": 7400,
+          "file": "frame-00347.png",
+          "maxJointDeltaPx": 0.0,
+          "maxFaceHandROImeanAbs": 0.0,
+          "faceOnlyMaxMAE": 0.0,
+          "wholeBrightnessRatio": 1.0001132696679138
+        },
+        {
+          "t": 7433.333333333336,
+          "file": "frame-00348.png",
+          "maxJointDeltaPx": 0.0,
+          "maxFaceHandROImeanAbs": 0.0,
+          "faceOnlyMaxMAE": 0.0,
+          "wholeBrightnessRatio": 1.0001200090050175
+        },
+        {
+          "t": 7466.6666666666715,
+          "file": "frame-00349.png",
+          "maxJointDeltaPx": 0.0,
+          "maxFaceHandROImeanAbs": 0.0,
+          "faceOnlyMaxMAE": 0.0,
+          "wholeBrightnessRatio": 1.0001277459649727
+        },
+        {
+          "t": 7500,
+          "file": "frame-00350.png",
+          "maxJointDeltaPx": 0.0,
+          "maxFaceHandROImeanAbs": 0.0,
+          "faceOnlyMaxMAE": 0.0,
+          "wholeBrightnessRatio": 1.0001338824220798
+        },
+        {
+          "t": 7533.333333333336,
+          "file": "frame-00351.png",
+          "maxJointDeltaPx": 0.0,
+          "maxFaceHandROImeanAbs": 4.891851851851852,
+          "faceOnlyMaxMAE": 4.891851851851852,
+          "wholeBrightnessRatio": 0.976943522008145
+        },
+        {
+          "t": 7566.6666666666715,
+          "file": "frame-00352.png",
+          "maxJointDeltaPx": 0.0,
+          "maxFaceHandROImeanAbs": 50.897777777777776,
+          "faceOnlyMaxMAE": 50.897777777777776,
+          "wholeBrightnessRatio": 0.7908637498313281
+        },
+        {
+          "t": 7600,
+          "file": "frame-00353.png",
+          "maxJointDeltaPx": 0.0,
+          "maxFaceHandROImeanAbs": 98.00296296296297,
+          "faceOnlyMaxMAE": 98.00296296296297,
+          "wholeBrightnessRatio": 0.598591380936178
+        },
+        {
+          "t": 7633.333333333336,
+          "file": "frame-00354.png",
+          "maxJointDeltaPx": 0.0,
+          "maxFaceHandROImeanAbs": 144.19555555555556,
+          "faceOnlyMaxMAE": 144.19555555555556,
+          "wholeBrightnessRatio": 0.41002480054522744
+        },
+        {
+          "t": 7666.6666666666715,
+          "file": "frame-00355.png",
+          "maxJointDeltaPx": 0.0,
+          "maxFaceHandROImeanAbs": 189.84740740740742,
+          "faceOnlyMaxMAE": 189.84740740740742,
+          "wholeBrightnessRatio": 0.22444055266267657
+        }
+      ]
+    },
+    "codaLongestBright": {
+      "firstSceneMs": 6200,
+      "lastSceneMs": 6200,
+      "frameCount": 1,
+      "sampledDurationMs": 33.333333333333336,
+      "file1": "frame-00311.png",
+      "file2": "frame-00311.png"
+    },
+    "dataPlanDialogBoardExactVsV20": true,
+    "roi": [
+      329,
+      78,
+      844,
+      390
+    ],
+    "stopFrames": 3,
+    "stopAndRelease": [
+      {
+        "t": 4433.333333333336,
+        "file": "frame-00258.png"
+      },
+      {
+        "t": 4466.6666666666715,
+        "file": "frame-00259.png",
+        "mae": 0.005771305285868392,
+        "nz": 492
+      },
+      {
+        "t": 4500,
+        "file": "frame-00260.png",
+        "mae": 0.005767156252593146,
+        "nz": 495
+      },
+      {
+        "t": 4533.333333333336,
+        "file": "frame-00261.png",
+        "mae": 26.540610737698117,
+        "nz": 129373
+      },
+      {
+        "t": 4566.6666666666715,
+        "file": "frame-00262.png",
+        "mae": 25.357922579039084,
+        "nz": 146601
+      }
+    ],
+    "note": "Fixed source 4430-4510ms, comparison excludes number region. 30fps sampling establishes the visible pause, source establishes 80ms. Following 2 release frames should differ."
+  },
+  "vertical": {
+    "codaPoseHold": {
+      "sourceFreezeMs": 6680,
+      "visibleSteadyFrames": 25,
+      "visibleDurationMs": 833.3333333333334,
+      "firstSceneMs": 6700,
+      "lastSceneMs": 7500,
+      "roi": [
+        [
+          270,
+          391,
+          285,
+          406
+        ],
+        [
+          101,
+          429,
+          116,
+          444
+        ],
+        [
+          183,
+          398,
+          188,
+          403
+        ],
+        [
+          369,
+          410,
+          374,
+          415
+        ],
+        [
+          33,
+          415,
+          38,
+          420
+        ],
+        [
+          185,
+          422,
+          190,
+          427
+        ]
+      ],
+      "all": [
+        {
+          "t": 6700,
+          "file": "frame-00326.png",
+          "maxJointDeltaPx": 0.0,
+          "maxFaceHandROImeanAbs": 0.0,
+          "faceOnlyMaxMAE": 0.0,
+          "wholeBrightnessRatio": 1.0
+        },
+        {
+          "t": 6733.333333333336,
+          "file": "frame-00327.png",
+          "maxJointDeltaPx": 0.0,
+          "maxFaceHandROImeanAbs": 0.0,
+          "faceOnlyMaxMAE": 0.0,
+          "wholeBrightnessRatio": 0.9999958040871177
+        },
+        {
+          "t": 6766.6666666666715,
+          "file": "frame-00328.png",
+          "maxJointDeltaPx": 0.0,
+          "maxFaceHandROImeanAbs": 0.0,
+          "faceOnlyMaxMAE": 0.0,
+          "wholeBrightnessRatio": 0.9999910067830975
+        },
+        {
+          "t": 6800,
+          "file": "frame-00329.png",
+          "maxJointDeltaPx": 0.0,
+          "maxFaceHandROImeanAbs": 0.0,
+          "faceOnlyMaxMAE": 0.0,
+          "wholeBrightnessRatio": 0.9999849168337579
+        },
+        {
+          "t": 6833.333333333336,
+          "file": "frame-00330.png",
+          "maxJointDeltaPx": 0.0,
+          "maxFaceHandROImeanAbs": 0.0,
+          "faceOnlyMaxMAE": 0.0,
+          "wholeBrightnessRatio": 0.9999782462309056
+        },
+        {
+          "t": 6866.6666666666715,
+          "file": "frame-00331.png",
+          "maxJointDeltaPx": 0.0,
+          "maxFaceHandROImeanAbs": 0.0,
+          "faceOnlyMaxMAE": 0.0,
+          "wholeBrightnessRatio": 0.9999766286961206
+        },
+        {
+          "t": 6900,
+          "file": "frame-00332.png",
+          "maxJointDeltaPx": 0.0,
+          "maxFaceHandROImeanAbs": 0.013333333333333334,
+          "faceOnlyMaxMAE": 0.0,
+          "wholeBrightnessRatio": 0.9999716793161804
+        },
+        {
+          "t": 6933.333333333336,
+          "file": "frame-00333.png",
+          "maxJointDeltaPx": 0.0,
+          "maxFaceHandROImeanAbs": 0.013333333333333334,
+          "faceOnlyMaxMAE": 0.0,
+          "wholeBrightnessRatio": 0.9999672829395854
+        },
+        {
+          "t": 6966.6666666666715,
+          "file": "frame-00334.png",
+          "maxJointDeltaPx": 0.0,
+          "maxFaceHandROImeanAbs": 0.013333333333333334,
+          "faceOnlyMaxMAE": 0.0,
+          "wholeBrightnessRatio": 0.9999610270892421
+        },
+        {
+          "t": 7000,
+          "file": "frame-00335.png",
+          "maxJointDeltaPx": 0.0,
+          "maxFaceHandROImeanAbs": 0.013333333333333334,
+          "faceOnlyMaxMAE": 0.0,
+          "wholeBrightnessRatio": 0.9999564025987674
+        },
+        {
+          "t": 7033.333333333336,
+          "file": "frame-00336.png",
+          "maxJointDeltaPx": 0.0,
+          "maxFaceHandROImeanAbs": 0.013333333333333334,
+          "faceOnlyMaxMAE": 0.0,
+          "wholeBrightnessRatio": 0.9999501605735077
+        },
+        {
+          "t": 7066.6666666666715,
+          "file": "frame-00337.png",
+          "maxJointDeltaPx": 0.0,
+          "maxFaceHandROImeanAbs": 0.013333333333333334,
+          "faceOnlyMaxMAE": 0.0,
+          "wholeBrightnessRatio": 0.9999454531325309
+        },
+        {
+          "t": 7100,
+          "file": "frame-00338.png",
+          "maxJointDeltaPx": 0.0,
+          "maxFaceHandROImeanAbs": 0.013333333333333334,
+          "faceOnlyMaxMAE": 0.0,
+          "wholeBrightnessRatio": 0.9999393493581076
+        },
+        {
+          "t": 7133.333333333336,
+          "file": "frame-00339.png",
+          "maxJointDeltaPx": 0.0,
+          "maxFaceHandROImeanAbs": 0.013333333333333334,
+          "faceOnlyMaxMAE": 0.0,
+          "wholeBrightnessRatio": 0.9999340197883675
+        },
+        {
+          "t": 7166.6666666666715,
+          "file": "frame-00340.png",
+          "maxJointDeltaPx": 0.0,
+          "maxFaceHandROImeanAbs": 0.013333333333333334,
+          "faceOnlyMaxMAE": 0.0,
+          "wholeBrightnessRatio": 0.9999281925156167
+        },
+        {
+          "t": 7200,
+          "file": "frame-00341.png",
+          "maxJointDeltaPx": 0.0,
+          "maxFaceHandROImeanAbs": 0.013333333333333334,
+          "faceOnlyMaxMAE": 0.0,
+          "wholeBrightnessRatio": 0.9999224551059096
+        },
+        {
+          "t": 7233.333333333336,
+          "file": "frame-00342.png",
+          "maxJointDeltaPx": 0.0,
+          "maxFaceHandROImeanAbs": 0.013333333333333334,
+          "faceOnlyMaxMAE": 0.0,
+          "wholeBrightnessRatio": 0.999916766083995
+        },
+        {
+          "t": 7266.6666666666715,
+          "file": "frame-00343.png",
+          "maxJointDeltaPx": 0.0,
+          "maxFaceHandROImeanAbs": 0.013333333333333334,
+          "faceOnlyMaxMAE": 0.0,
+          "wholeBrightnessRatio": 0.9999110563244552
+        },
+        {
+          "t": 7300,
+          "file": "frame-00344.png",
+          "maxJointDeltaPx": 0.0,
+          "maxFaceHandROImeanAbs": 0.013333333333333334,
+          "faceOnlyMaxMAE": 0.0,
+          "wholeBrightnessRatio": 0.999907911117929
+        },
+        {
+          "t": 7333.333333333336,
+          "file": "frame-00345.png",
+          "maxJointDeltaPx": 0.0,
+          "maxFaceHandROImeanAbs": 0.013333333333333334,
+          "faceOnlyMaxMAE": 0.0,
+          "wholeBrightnessRatio": 0.9999004801354769
+        },
+        {
+          "t": 7366.6666666666715,
+          "file": "frame-00346.png",
+          "maxJointDeltaPx": 0.0,
+          "maxFaceHandROImeanAbs": 0.013333333333333334,
+          "faceOnlyMaxMAE": 0.0,
+          "wholeBrightnessRatio": 0.9998961252341328
+        },
+        {
+          "t": 7400,
+          "file": "frame-00347.png",
+          "maxJointDeltaPx": 0.0,
+          "maxFaceHandROImeanAbs": 0.013333333333333334,
+          "faceOnlyMaxMAE": 0.0,
+          "wholeBrightnessRatio": 0.9998900698475022
+        },
+        {
+          "t": 7433.333333333336,
+          "file": "frame-00348.png",
+          "maxJointDeltaPx": 0.0,
+          "maxFaceHandROImeanAbs": 0.013333333333333334,
+          "faceOnlyMaxMAE": 0.0,
+          "wholeBrightnessRatio": 0.9998805512774217
+        },
+        {
+          "t": 7466.6666666666715,
+          "file": "frame-00349.png",
+          "maxJointDeltaPx": 0.0,
+          "maxFaceHandROImeanAbs": 0.013333333333333334,
+          "faceOnlyMaxMAE": 0.0,
+          "wholeBrightnessRatio": 0.9998678252879387
+        },
+        {
+          "t": 7500,
+          "file": "frame-00350.png",
+          "maxJointDeltaPx": 0.0,
+          "maxFaceHandROImeanAbs": 0.013333333333333334,
+          "faceOnlyMaxMAE": 0.0,
+          "wholeBrightnessRatio": 0.9998603390051521
+        },
+        {
+          "t": 7533.333333333336,
+          "file": "frame-00351.png",
+          "maxJointDeltaPx": 0.0,
+          "maxFaceHandROImeanAbs": 4.888888888888889,
+          "faceOnlyMaxMAE": 4.888888888888889,
+          "wholeBrightnessRatio": 0.9770684098180049
+        },
+        {
+          "t": 7566.6666666666715,
+          "file": "frame-00352.png",
+          "maxJointDeltaPx": 0.0,
+          "maxFaceHandROImeanAbs": 51.03111111111111,
+          "faceOnlyMaxMAE": 51.03111111111111,
+          "wholeBrightnessRatio": 0.7899357690761994
+        },
+        {
+          "t": 7600,
+          "file": "frame-00353.png",
+          "maxJointDeltaPx": 0.0,
+          "maxFaceHandROImeanAbs": 98.22666666666667,
+          "faceOnlyMaxMAE": 98.22666666666667,
+          "wholeBrightnessRatio": 0.5970431699158216
+        },
+        {
+          "t": 7633.333333333336,
+          "file": "frame-00354.png",
+          "maxJointDeltaPx": 0.0,
+          "maxFaceHandROImeanAbs": 144.49333333333334,
+          "faceOnlyMaxMAE": 144.49333333333334,
+          "wholeBrightnessRatio": 0.40788681343200334
+        },
+        {
+          "t": 7666.6666666666715,
+          "file": "frame-00355.png",
+          "maxJointDeltaPx": 0.0,
+          "maxFaceHandROImeanAbs": 190.18814814814814,
+          "faceOnlyMaxMAE": 190.18814814814814,
+          "wholeBrightnessRatio": 0.22165017636037063
+        }
+      ]
+    },
+    "codaLongestBright": {
+      "firstSceneMs": 6200,
+      "lastSceneMs": 6200,
+      "frameCount": 1,
+      "sampledDurationMs": 33.333333333333336,
+      "file1": "frame-00311.png",
+      "file2": "frame-00311.png"
+    },
+    "dataPlanDialogBoardExactVsV20": true,
+    "roi": [
+      0,
+      101,
+      390,
+      573
+    ],
+    "stopFrames": 3,
+    "stopAndRelease": [
+      {
+        "t": 4433.333333333336,
+        "file": "frame-00258.png"
+      },
+      {
+        "t": 4466.6666666666715,
+        "file": "frame-00259.png",
+        "mae": 0.03705091988990294,
+        "nz": 1973
+      },
+      {
+        "t": 4500,
+        "file": "frame-00260.png",
+        "mae": 0.03637367811096625,
+        "nz": 1978
+      },
+      {
+        "t": 4533.333333333336,
+        "file": "frame-00261.png",
+        "mae": 22.883067144719686,
+        "nz": 132041
+      },
+      {
+        "t": 4566.6666666666715,
+        "file": "frame-00262.png",
+        "mae": 21.103940315804724,
+        "nz": 159155
+      }
+    ],
+    "note": "Fixed source 4430-4510ms, comparison excludes number region. 30fps sampling establishes the visible pause, source establishes 80ms. Following 2 release frames should differ."
+  }
+}
