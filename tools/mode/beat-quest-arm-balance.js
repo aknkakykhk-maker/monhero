@@ -28,7 +28,7 @@ const setup = (no, noKey, lead = '') => {
 };
 const start = (no, set, foe) => {
   const st = Q.beatQuestTurnStart({ party: set.party, boss: Q.beatQuestStoryBossOf(no), tier: 2, equip: set.equip, progression: true, ch: Math.ceil(no / 10) });
-  st.run = { story: no, step: 2, foes: [], seed: 1 };
+  st.run = { story: no, step: 2, foes: [], seed: 1, firstClear: true };
   if (foe) { if (foe.hp) st.foe.hpMax = st.foe.hp = Math.round(foe.hp); if (foe.atk) for (const k of ['atk', 'pow', 'wise']) st.foe[k] = Math.max(1, st.foe[k] * foe.atk); }
   return st;
 };

@@ -30,7 +30,7 @@ const raidXmasFetchTotals = async (eventId, waitMs = 4000) => {
   } catch (e) { return null; }
 };
 
-// 1回挑む前に呼ぶ。レイドバトル(A)の回数を1つ使う(3つの入口で共通)。返り値 { ok, hitId, eventId, remaining }
+// 1回挑む前に呼ぶ。レイドバトル(A)の回数を1つ使う(3つの入口で共通)。返り値 { ok, hitId, eventId, remaining, day(使った日) }
 //   ok が false: 期間外・残りが無い・保存に失敗(始めない)。kind 'b' はグランドスラム(バトルだけ)
 const raidXmasUseTry = async (kind = 'a', nowMs = Date.now()) => {
   const k = kind === 'b' ? 'b' : 'a';
@@ -46,7 +46,15 @@ const raidXmasUseTry = async (kind = 'a', nowMs = Date.now()) => {
   if (left <= 0) return { ok: false, hitId: '', eventId, remaining: 0 };
   side.used += 1;
   if (!(await raidXmasSaveState(state))) return { ok: false, hitId: '', eventId, remaining: left };   // 回数だけ減る事故を作らない
-  return { ok: true, hitId, eventId, remaining: left - 1 };
+  return { ok: true, hitId, eventId, remaining: left - 1, day: today };
+};
+
+// raidXmasUseTry('a') で使った1回を戻す(モンヒロビートで、曲を読めず一度も始まらなかったとき)。usedDay = 使った日の鍵。
+//   戻せたら true。デバッグの強制表示中は使うときに数えていないので、何も書かずに true
+const raidXmasGiveBackTry = async (usedDay) => {
+  if (_raidXmasDebug.force && !_raidXmasDebug.realRules) return true;
+  const next = raidJackGiveBackState(await raidXmasLoadState(), usedDay);
+  return !!next && raidXmasSaveState(next);
 };
 
 // 1回の挑戦が終わったら1度だけ呼ぶ。input = { source, kind, tierIndex, damage, hitId, eventId, defeated?, detail?, log? }
