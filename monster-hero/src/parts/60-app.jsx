@@ -14621,6 +14621,62 @@ function MonsterHeroGame() {
   // 3つのタブの達成済み・未受取を、まとめて1回で受け取る
   const claimAllMissions = () => claimMissionRewards({ daily:'all', weekly:'all', monthly:'all' }, { includeBacklog:true });
   const openMissions = () => { setMissionTab('daily'); setGameState('MISSIONS'); };
+  // ===== ミッションの「行く ▶」(2026-12-26 r1223-938)。行き先の表は 52-mission-go.jsx =====
+  // missionTrip … ミッションから飛んで来ている間だけ { screen: 着いた画面, tab, id, offset: 押した札の場所 }。保存しない
+  const [missionTrip, setMissionTrip] = useState(null);
+  const missionGoBusyRef = useRef(false);
+  const missionGoOpen = () => {
+    const pro = getUnlockedBaseMonsterList().length >= PRO_ALLY_POOL_SIZE + 1;
+    const species = SPECIES_CHALLENGE_PUBLIC_RELEASE && speciesChallengeUnlocked;
+    const life = typeof assistantLifeEnabled === 'function' && assistantLifeEnabled();
+    return {
+      beat: RHYTHM_MODE_PUBLIC_RELEASE === true, card: !!cardMarketVisible,
+      quick: isQuickDifficultyUnlocked('Beginner', clearCounts, proClearCounts, extremeDifficultyClearCounts),
+      tactics: battleModePlayable(BATTLE_MODE_TACTICS), pro, tacticsPro: pro && battleModePlayable(BATTLE_MODE_TACTICS_PRO),
+      species, tacticsSpecies: species && battleModePlayable(BATTLE_MODE_TACTICS_SPECIES), extreme: extremeUnlocked,
+      life, friendHouse: life && typeof alfEnabled === 'function' && alfEnabled(),
+    };
+  };
+  const backToMissions = (trip) => { setMissionTab(trip.tab); setMissionTrip(trip); setGameState('MISSIONS'); };
+  // 着いた画面の「戻る」。その画面のいつもの戻り方をそのまま通し(裏の周回の締めなどを飛ばさない)、画面を出たらミッションへ
+  const missionBack = (screen, back) => {
+    const trip = missionTrip;
+    if (!trip || !missionGoSameScreen(trip.screen, screen)) return back;
+    return () => {
+      const land = () => { if (missionGoSameScreen(gameStateNowRef.current, screen)) return false; backToMissions(trip); return true; };
+      const done = back();
+      if (!land() && done && typeof done.then === 'function') void done.then(land);
+    };
+  };
+  const missionBackLabel = (screen, label) => (missionTrip && missionGoSameScreen(missionTrip.screen, screen) ? 'ミッションへ戻る' : label);
+  const goFromMission = async (wayId, mission, offset) => {
+    const way = MISSION_GO_WAYS[wayId];
+    if (!way || missionGoBusyRef.current) return;
+    if (way.tab) { setMissionTab(way.tab); return; }
+    missionGoBusyRef.current = true;
+    const trip = { screen: way.screen, tab: missionTab, id: mission.id, offset };
+    setMissionTrip(trip);
+    try {
+      if (way.screen === 'LIFE') { MISSION_LIFE_BACK.on = () => backToMissions(trip); setGameState('HOME'); if (way.lifeTab) assistantLifeOpenTab(way.lifeTab); else assistantLifeOpenScreen(); }
+      else if (wayId === 'battle') openBattleSystemSelect();
+      else if (wayId === 'beat') await openRhythmDemo();
+      else if (wayId === 'card') { setCardOrigin('home'); setGameState('CARD_TOP'); }
+      else if (wayId === 'market') await openHomeMarket();
+      else if (way.screen === 'SPECIES_CHALLENGE_SELECT') { setBattleSystem(battleSystemOf(way.mode).id); await openSpeciesChallengeSelection({ saveProgress: !debugBattle, fromDebug: debugBattle, mode: way.mode }); }
+      else {
+        if (way.mode || wayId === 'extreme') {
+          const mode = way.mode || BATTLE_MODE_CHALLENGE;
+          setBattleSystem(battleSystemOf(mode).id); setBattleMode(mode); setModeSelectTab('mode'); setDifficultySelectTab(DIFFICULTY_TAB_NORMAL);
+          battleEntryStateRef.current = way.screen;
+        }
+        setGameState(way.screen);
+      }
+    } catch (_) { setMissionTrip(null); /* 読めなかったら、ミッションの画面に留まる */ }
+    finally { missionGoBusyRef.current = false; }
+  };
+  // ミッションへ戻った・ホームへ出た・助手ライフをほかの出口で閉じたら、覚えた場所を捨てる(あとで別の入口から来た人の「戻る」を変えない)
+  useEffect(() => { if (gameState === 'MISSIONS' || (gameState === 'HOME' && missionTrip?.screen !== 'LIFE')) setMissionTrip(null); }, [gameState]);
+  useEffect(() => { if (!assistantLifeOpenNow) { MISSION_LIFE_BACK.on = null; setMissionTrip(trip => (trip?.screen === 'LIFE' ? null : trip)); } }, [assistantLifeOpenNow]);
 
   const returnToOfficialTitle = () => {
     returnToHome();
@@ -14738,6 +14794,7 @@ function MonsterHeroGame() {
         || (from === 'RAID_JACK' && (raidEvRef.current !== 'xmas' || raidJackDebugForce || eventReplay))) return;
     if (id === 'life' && (typeof assistantLifeEnabled !== 'function' || !assistantLifeEnabled())) return;
     homeRefreshRoutingRef.current = true;
+    setMissionTrip(null);
     try {
       if (id !== 'life' && assistantLifeOpenRef.current && typeof assistantLifeCloseScreen === 'function') assistantLifeCloseScreen();
       if (from === 'CARD_TOP') await exitCardBattle();
@@ -22412,6 +22469,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
             onClaim={claimMission}
             onClaimAll={claimAllMissions}
             ownedItems={ownedItems}
+            goOpen={missionGoOpen()} onGo={goFromMission} resume={missionTrip}
           />
         )}
         {gameState==='GIFT_BOX'&&!showLoginBonusList&&<HomeRefreshNav onNavigate={onHomeRefreshNavigate}/>}
@@ -23059,7 +23117,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
             {!refreshBattleEntrance&&<RhythmModeSelectStage notes={false}/>}
             {/* 見出し: 戻るは「← + 行き先」・名前だけ(英字の飾りと言い直しの1行はやめた。2026-12-05 r1205-045) */}
             <header className="relative z-10 flex shrink-0 items-center gap-1.5 border-b border-fuchsia-300/20 bg-slate-950/55 px-2 py-1 backdrop-blur-sm">
-              <button aria-label="戻る" disabled={!!battleTutorial} onClick={()=>{if(systemRankTab){setSystemRankTab(null);return;}returnToHome();}} className="flex min-h-[44px] shrink-0 items-center gap-0.5 rounded-xl px-1.5 text-slate-300 active:scale-90 disabled:opacity-30"><ArrowLeft size={20}/><span className="whitespace-nowrap text-[11px] font-black">{systemRankTab?'戻る':'HOMEへ戻る'}</span></button>
+              <button aria-label={systemRankTab?'戻る':missionBackLabel('BATTLE_SYSTEM_SELECT','戻る')} disabled={!!battleTutorial} onClick={()=>{if(systemRankTab){setSystemRankTab(null);return;}missionBack('BATTLE_SYSTEM_SELECT',returnToHome)();}} className="flex min-h-[44px] shrink-0 items-center gap-0.5 rounded-xl px-1.5 text-slate-300 active:scale-90 disabled:opacity-30"><ArrowLeft size={20}/><span className="whitespace-nowrap text-[11px] font-black">{systemRankTab?'戻る':missionBackLabel('BATTLE_SYSTEM_SELECT','HOMEへ戻る')}</span></button>
               <div className="min-w-0 flex-1 leading-none">
                 <b className="mhms-title block truncate text-xl font-black leading-tight tracking-wider">{systemRankTab?'ランキング':'モンヒロバトル'}</b>
               </div>
@@ -23241,7 +23299,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
             {/* ★極限チャレンジがモードのカードだった頃は、カードの「このモードの説明」から読めた。
                  チャレンジの極限タブへ入れ込んだとき(2026-09-19)に入口ごと無くなっていたので、ここへ置き直す。
                  説明の中身は EXTREME_MODE の points。モードの説明モーダルをそのまま使う */}
-            <BattleScreenHead eyebrow={underworldTab?'UNDERWORLD CHALLENGE ・ SELECT LEVEL':'EXTREME CHALLENGE ・ SELECT LEVEL'} title={underworldTab?'冥界チャレンジ':'極限チャレンジ'} accent={underworldTab?'text-cyan-200':'text-fuchsia-300'} onBack={()=>setGameState('BATTLE_MODE_SELECT')}
+            <BattleScreenHead eyebrow={underworldTab?'UNDERWORLD CHALLENGE ・ SELECT LEVEL':'EXTREME CHALLENGE ・ SELECT LEVEL'} title={underworldTab?'冥界チャレンジ':'極限チャレンジ'} accent={underworldTab?'text-cyan-200':'text-fuchsia-300'} onBack={missionBack('EXTREME_DIFFICULTY_SELECT',()=>setGameState('BATTLE_MODE_SELECT'))}
               right={<ChipButton data-extreme-mode-info aria-label="極限チャレンジの説明を開く" onClick={()=>setModeInfoId(EXTREME_MODE.id)} icon={<GameIcon mark="?" size={16}/>}>説明</ChipButton>}/>
             {/* 横向きの背の低い画面(844×390 など)では、札を左右2列(左=記録・倍率/右=説明・特殊ルール・ボタン)にして、
                 「この難易度で挑戦」まで最初から見えるようにする(画面の下へ出て押せなかった。難易度えらび #3790 と同じ形。2026-10-27 ジン部長の見回り) */}
@@ -23373,7 +23431,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
                 横の背の低い画面は札が2列で収まっているので、難易度名と倍率の字だけ大きく。ほかのモード(クラシック・クイックなど)の札は今のまま */}
             {tacticsDiff&&<style>{TACTICS_DIFFICULTY_BIG_CSS}</style>}
             <RhythmModeSelectStage notes={false}/>
-            <BattleScreenHead eyebrow="MONHERO BATTLE ・ SELECT LEVEL" title={mode.label} accentStyle={{color:mode.color}} disabled={!!battleTutorial} onBack={()=>setGameState(species?'SPECIES_CHALLENGE_SELECT':(battleSystemOf(battleMode).direct?'BATTLE_SYSTEM_SELECT':'BATTLE_MODE_SELECT'))}
+            <BattleScreenHead eyebrow="MONHERO BATTLE ・ SELECT LEVEL" title={mode.label} accentStyle={{color:mode.color}} disabled={!!battleTutorial} onBack={missionBack('BATTLE_DIFFICULTY_SELECT',()=>setGameState(species?'SPECIES_CHALLENGE_SELECT':(battleSystemOf(battleMode).direct?'BATTLE_SYSTEM_SELECT':'BATTLE_MODE_SELECT')))}
               right={<ChipButton data-difficulty-mode-info disabled={!!battleTutorial} onClick={()=>setModeInfoId(battleMode)} aria-label={`${mode.label}の説明を開く`} icon={<GameIcon mark="?" size={16}/>}>説明</ChipButton>}/>
             {/* 横向きの背の低い画面(844×390 など)では、札を左右2列(左=記録・倍率/右=報酬・ボタン)にして、
                 「この難易度で挑戦」まで最初から見えるようにする(下半分が画面の外に出ていた。ダメダシ見回り 10/26 #3) */}
@@ -24252,7 +24310,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
             canResume:!!quickRunProgress.finished&&quickRunResumable}:null}
           onRestartQuickRun={()=>startQuickRunFromRhythm()}
           onResumeQuickRun={()=>resumeQuickRunFromRhythm()}
-          onBack={gameState==='RHYTHM_MODE_SELECT'?exitRhythmSongSelect:()=>setGameState('RHYTHM_MODE_SELECT')}
+          onBack={gameState==='RHYTHM_MODE_SELECT'?missionBack('RHYTHM_MODE_SELECT',exitRhythmSongSelect):()=>setGameState('RHYTHM_MODE_SELECT')}
           onRoomEntered={()=>setGameState('RHYTHM_MULTI')}
           onStepAway={exitRhythmSongSelect}
           onOpenOptions={()=>setRhythmMultiOptionsOpen(true)} onCloseOptions={()=>setRhythmMultiOptionsOpen(false)}
@@ -24290,7 +24348,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
             multi:RELEASE_FLAGS.rhythmMulti===true,
             onHomeRefreshNavigate:RHYTHM_MODE_PUBLIC_RELEASE?onHomeRefreshNavigate:null,
             // 裏クイックをどこでも回すときは、左上をふつうの「←」にする(出ても周回は続く。止めるのは左下の帯。2026-11-11)
-            onExit:exitRhythmSongSelect, backgroundRun:rhythmBackgroundRun&&!QUICK_RUN_ANYWHERE_RELEASE, exiting:rhythmExitingRun,
+            onExit:missionBack('RHYTHM_MODE_SELECT',exitRhythmSongSelect), backgroundRun:rhythmBackgroundRun&&!QUICK_RUN_ANYWHERE_RELEASE, exiting:rhythmExitingRun,
             onSolo:()=>{RHYTHM_RANK_ALL.back=false;setGameState('RHYTHM_DEMO_HOME');},
             // ビートダンジョン(2026-12-10・80-screen-rhythm-dungeon.jsx)。公開の印かデバッグの見る印のときだけ札を出す
             onDungeon:(typeof rhythmDungeonOpen==='function'&&rhythmDungeonOpen())?()=>setGameState('RHYTHM_DUNGEON'):null,
@@ -24850,7 +24908,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
         {roomLinkNotice&&(<div className="pointer-events-none fixed inset-x-0 top-0 z-[99000] flex justify-center px-2 pt-[max(env(safe-area-inset-top),6px)]"><div data-room-link-notice role="alert" className="pointer-events-auto w-full max-w-md rounded-2xl border-2 border-sky-400 bg-slate-900/95 p-3 shadow-2xl"><p className="text-[13px] font-black leading-snug text-white" style={JA_WRAP_STYLE}>{jaWrap(roomLinkNotice)}</p><button type="button" className="mt-2 min-h-[44px] w-full rounded-xl bg-slate-700 text-[14px] font-black text-white" onClick={()=>setRoomLinkNotice('')}>閉じる</button></div></div>)}
         <CardMultiAwayBar busy={CARD_PVP_NOTICE_BUSY.includes(gameState)} onReturn={()=>{CARD_PVP_BACK.request();if(!String(gameState).startsWith('CARD_'))setCardOrigin('home');setGameState('CARD_TOP');}}/>
         <CardPvpInviteNotice enabled={!!cardBattleEntryVisible&&(cardPvpOpen()||!!cardBattleDebugHome)} busy={CARD_PVP_NOTICE_BUSY.includes(gameState)} onAccept={()=>{if(!String(gameState).startsWith('CARD_'))setCardOrigin('home');setGameState('CARD_TOP');}}/>
-        {(gameState==='CARD_TOP'||gameState==='CARD_BATTLE'||(gameState==='CARD_PACK_OPEN'&&!cardPackOpen))&&(<CardBattleScreen raidChallenge={cardRaidChallenge} screen={gameState} onNavigate={setGameState} sessionTickets={ownedItemCount(ownedItems,RHYTHM_BUDDY_TICKET_ITEM_ID)} onUseSessionTicket={consumeBuddyTicket} onRefundSessionTicket={refundBuddyTicket} onExit={()=>{void exitCardBattle();}} exitLabel={cardOrigin==='debug'?'デバッグ設定へ戻る':'HOMEへ戻る'} seenStoryIds={rhythmEventStorySeen||[]} debug={cardOrigin==='debug'} onBgm={playCardBgm} onQuickLoops={awardCardQuickLoops}
+        {(gameState==='CARD_TOP'||gameState==='CARD_BATTLE'||(gameState==='CARD_PACK_OPEN'&&!cardPackOpen))&&(<CardBattleScreen raidChallenge={cardRaidChallenge} screen={gameState} onNavigate={setGameState} sessionTickets={ownedItemCount(ownedItems,RHYTHM_BUDDY_TICKET_ITEM_ID)} onUseSessionTicket={consumeBuddyTicket} onRefundSessionTicket={refundBuddyTicket} onExit={missionBack('CARD_TOP',exitCardBattle)} exitLabel={cardOrigin==='debug'?'デバッグ設定へ戻る':missionBackLabel('CARD_TOP','HOMEへ戻る')} seenStoryIds={rhythmEventStorySeen||[]} debug={cardOrigin==='debug'} onBgm={playCardBgm} onQuickLoops={awardCardQuickLoops}
           quickRun={quickBackgroundOff?null:cardQuickRunView()}
           quickAutoReady={autoQuickRunConfigured(autoSettings)} onSettings={(settings)=>setCardQuickAutoStart(!!(settings&&settings.quickAutoStart))} onOpenMarket={()=>{setCardMarketEntry(true);setMarketExchangeError('');void loadCardShop();setGameState('BREEDER_MARKET');}}
           topAssistant={cardTopAssistant}
@@ -24952,7 +25010,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
           const usedAllyBaseIds=new Set(selectedAllies.map(id=>allyCandidates.find(entry=>entry.entryId===id)?.baseId).filter(Boolean));
           const validation=validateSpeciesChallengeAllySelection({speciesId:selection.speciesId,heroId:selection.heroId,allyIds:selectedAllies,unlockedBaseIds:unlockedMonsterIds,masuMons});
           const patchSelection=patch=>setSpeciesChallengeSelection(current=>({...current,...patch}));
-          const goBack=()=>{if(stepIndex<=0){setGameState('BATTLE_MODE_SELECT');return;}if(selection.step==='hero'){setGameState('BATTLE_DIFFICULTY_SELECT');return;}patchSelection({step:stepOrder[stepIndex-1],run:null});};
+          const goBack=()=>{if(stepIndex<=0){missionBack('SPECIES_CHALLENGE_SELECT',()=>setGameState('BATTLE_MODE_SELECT'))();return;}if(selection.step==='hero'){setGameState('BATTLE_DIFFICULTY_SELECT');return;}patchSelection({step:stepOrder[stepIndex-1],run:null});};
           // 選択の手ごたえは既存の選択音(Audio_.se.tap)をそのまま使う。新しい音源は増やさない。
           // 音量・ミュートはAudio_側の設定に従う。押した時だけ鳴らし、再描画やスクロールでは鳴らさない
           const selectSe=()=>{try{Audio_.se.tap();}catch(e){}};
@@ -25208,7 +25266,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
             frameConditionOf={(frameId,shop)=>profileFrameConditionStatus(profileFrameById(frameId),rhythmClearTotal,shop)}
             previewIcon={{ src:resolveIconUrl(breederIcon), id:breederIcon }}
             onBack={cardMarketEntry?()=>{setCardMarketEntry(false);setMarketExchangeError('');setGameState('CARD_TOP');}
-              :lifeShopEntry?()=>{setLifeShopEntry(null);setMarketExchangeError('');returnToHome();if(typeof assistantLifeBackFromShop==='function')assistantLifeBackFromShop();}:returnToHome}
+              :lifeShopEntry?()=>{setLifeShopEntry(null);setMarketExchangeError('');returnToHome();if(typeof assistantLifeBackFromShop==='function')assistantLifeBackFromShop();}:missionBack('BREEDER_MARKET',returnToHome)}
             onSelectTab={(key)=>{setMarketTab(key);setMarketExchangeError('');}}
             onZoomIcon={setMarketIconZoom}
             onBuy={buyMarketItem}
@@ -25515,7 +25573,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
             MONSTER_CARD_STYLE={MONSTER_CARD_STYLE}
             renderMonsterCardBody={renderMonsterCardBody}
             renderMonsterSortFilterBar={renderMonsterSortFilterBar}
-            onBack={()=>setGameState('MB_MANAGEMENT')}
+            onBack={missionBack('MASU_MONS',()=>setGameState('MB_MANAGEMENT'))} backLabel={missionBackLabel('MASU_MONS','M/B管理')}
             onOpenDetail={setMasuMonDetail}
           />
         )}
@@ -25563,7 +25621,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
         {gameState==='ITEM_INVENTORY'&&(
           <ItemInventoryScreen
             ownedItems={ownedItems}
-            onBack={()=>setGameState('PROFILE')}
+            onBack={missionBack('ITEM_INVENTORY',()=>setGameState('PROFILE'))} backLabel={missionBackLabel('ITEM_INVENTORY','戻る')}
             onUseItem={setPendingItemUse}
           />
         )}
