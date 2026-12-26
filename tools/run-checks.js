@@ -152,6 +152,9 @@ const FORCE_CHECKS = [
   { re: /^monster-hero\/data\/rhythm-mode\.js$/, checks: ['mode/rhythm-song-files-check.js','mode/rhythm-song-addition-check.js','mode/rhythm-play-smoke-check.js'], why: '一覧と曲別の譜面を全曲版と照合し、1曲追加も検証' },
   // ボタン・タブ・札の字に絵文字を入れない(2026-12-05 社長「下のタブの表示が絵文字も文字数に含めてるから見た目が悪い」)。元から有る物は一覧で見送り、新しく足した物だけ止める
   { re: /^monster-hero\/src\/parts\/.*\.jsx$|^tools\/ui\/ui-emoji-label-(check|scan)\.js$|^tools\/ui\/ui-emoji-label-known\.json$/, checks: ['ui/ui-emoji-label-check.js'], why: 'ボタン・タブ・札の字に新しく絵文字を足していないか(ui-rules §0b)' },
+  // 古い見た目(平らなべた塗り)の窓を増やさない・並んだボタンの高さをそろえる(2026-12-26 社長「ここもしょぼいまま」「ボタンふたつの位置とかサイズ違うのはわざと？」)
+  { re: /^monster-hero\/src\/parts\/.*\.jsx$|^tools\/ui\/old-window-(check|scan)\.js$|^tools\/ui\/old-window-known\.json$/, checks: ['ui/old-window-check.js'], why: '古い見た目の窓・ずれる並びを新しく足していないか(ui-rules §14)' },
+  { re: /^monster-hero\/src\/parts\/(41-screen-ui|41-game-buttons|42-refresh-(skin|stone|windows))\.jsx$|^tools\/ui\/window-look-(check|scenes|shoot)\.js$/, checks: ['ui/window-look-check.js'], why: '共通の窓が石の見た目のままか・並んだボタンがずれないか(縦390・縦320)' },
   // 縦に送る画面が横へ動かない(2026-12-24 r1223-154。桁の多い人のプロフィールが左右にずれた)。プロフィールの4枚を4つの幅で測る。全部の場面は --all を手で
   { re: /^monster-hero\/src\/parts\/(56-screen-profile|42-refresh-(b|skin))\.jsx$|^tools\/ui\/refresh-sideways-check\.js$/, checks: ['ui/refresh-sideways-check.js'], why: 'プロフィールが横へ動かないか・大きい数が札に収まるか(幅320〜430)' },
   // チャッピー(外部AI)に絵を作らせるプロンプト(2026-11-29 社長「忘れないようなちゃんとルール化しといて」)。手本の GitHub リンク・main へコミット・クロードへの引き継ぎの3つ
@@ -205,6 +208,7 @@ const FORCE_CHECKS = [
   { re: /^monster-hero\/src\/parts\/(25-storage|60-app)\.jsx$|^tools\/market\/purchase-save-.*\.js$/, checks: ['market/purchase-save-together-browser-check.js'], why: '買い物と寄付で、払う物と受け取る物がいつもそろって保存されること' },
   { re: /^monster-hero\/src\/parts\/(20-market-notices-help|41-screen-ui|55-screen-breeder-market)\.jsx$|^tools\/market\/market-quote-.*\.js$/, checks: ['market/market-quote-browser-check.js', 'market/market-bulk-purchase-browser-check.js'], why: '数の桁・0のまま買えない・売り場どうしの残高・値札のお金・知らせの持ち越し(押した中身と見積もりが同じこと)' },
   { re: /^monster-hero\/src\/parts\/(11-masu-progression|41-screen-ui|62-screen-masu-(offering|temple)|66-screen-masu-fusion)\.jsx$|^tools\/masu\/temple-quote-.*\.js$/, checks: ['masu/temple-quote-browser-check.js', 'masu/offering-check.js'], why: '神殿の見積もり(合体の2通り・まとめて転生の内訳・お布施の残りと止まった理由)が、実際の結果と同じこと' },
+  { re: /^monster-hero\/src\/parts\/(41-screen-ui|60-app|64-screen-masu-transcend-enhance|67-screen-pick|84-screen-card-battle)\.jsx$|^tools\/ui\/count-guard-.*\.js$/, checks: ['ui/count-guard-browser-check.js', 'boot/count-input-check.js'], why: '数の欄が空・0のまま決めるボタンを押しても、1個ぶんで決まらないこと(チケット・スキップ・AUTOの券・変換)' },
   { re: /^monster-hero\/src\/parts\/53-screen-gift-box\.jsx$|^tools\/ui\/gift-deadline-.*\.js$/, checks: ['ui/gift-deadline-browser-check.js'], why: 'ギフトの期限を開いたまままたいだとき・受け取れなかったときに、画面の数とボタンと知らせが合っていること' },
   { re: /^monster-hero\/src\/parts\/(14-audio|60-app)\.jsx$|^monster-hero\/audio\/se-ui-|^tools\/audio\/ui-se-kind-check\.js$/, checks: ['audio/ui-se-kind-check.js'], why: 'ボタンと画面の音11種類(種類の見分け・重ならない・遅れない・消音)' },
   { re: /^monster-hero\/data\/mhsave-backup\.js$|^monster-hero\/src\/parts\/(25-storage|26-cloud-save|60-app)\.jsx$|^tools\/boot\/restore-migration-marks-check\.js$/, checks: ['boot/restore-migration-marks-check.js'], why: '引き継ぎの復元: 古いバックアップの移し替え・端末の空きが足りないとき・戻した後の上書き' },

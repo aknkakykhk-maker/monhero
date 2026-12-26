@@ -428,6 +428,11 @@ var TITLE_THUMBS = {"xmas":"data:image/jpeg;base64,/9j/2wBDAAwMDAwNDA4PDw4TFRIVE
   .mhg-plate:disabled { --pl-face: #333b50; --pl-face2: #2b3245; --pl-edge: #4c5670; --pl-under: #141927; --pl-ink: #9aa6bc; cursor: not-allowed; }
   .mhg-plate:disabled::before { opacity: .1; }
   .mhg-plate.wide { display: flex; width: 100%; }
+  /* 横に並べる板の段(PlateRow)。主と控えの高さ・余白・厚みをそろえる */
+  .mhg-row { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0,1fr); gap: 8px; align-items: stretch; }
+  .mhg-row > .mhg-plate { width: auto; min-height: 48px; margin: 0 0 4px; padding: 0 6px; font-size: 16px; }
+  .mhg-row > .mhg-plate.thin { box-shadow: 0 4px 0 var(--pl-under); }
+  .mhg-row > .mhg-plate.thin:enabled:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--pl-under); }
   /* 低い画面(高さ440px以下・🔄横)で下の段が詰まる所だけ、板を 40px まで低くする(モンヒロビートのマルチの結果など。2026-12-06 束6) */
   @media (max-height: 440px) { .mhg-plate.short { min-height: 40px; } }
   [data-mh-view-rotation="true"] .mhg-plate.short { min-height: 40px; }

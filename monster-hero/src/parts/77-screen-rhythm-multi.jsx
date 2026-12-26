@@ -1947,6 +1947,67 @@ function RhythmMultiStampBar({ phase, onSend, className = '', limit = 0, wrap = 
 }
 
 
+// 選曲の画面の発言は、参加者の札の外の1か所(左上の題字の場所)へ出す(2026-12-26)。
+//   札の上に出すと、札が低いので名前と曲名が隠れ、言葉も途中で「…」と切れていた。
+//   続けて何人も話した時は1つずつ順に出す(読み終わる前に次の人へ替わらない)。待ちが長くなった古い発言は飛ばす(チャットの欄には残る)
+const RHYTHM_MULTI_SAY_WAIT_MAX_MS = 15000;
+const rhythmMultiSayReadMs = (c) => 1500 + 75 * [...String(c.text || '')].length;
+const useRhythmMultiSay = (chat, on) => {
+  const [cur, setCur] = React.useState(null);
+  const seen = React.useRef(null);
+  if (!seen.current) seen.current = new Set();
+  const last = chat.length ? chat[chat.length - 1].cid : '';
+  React.useEffect(() => {
+    // 出していないあいだの発言は、見せた物として数える(選曲に入った時に、前の画面の古い言葉がまとめて出ない)
+    if (!on) { chat.forEach((c) => seen.current.add(c.cid)); if (cur) setCur(null); return undefined; }
+    const now = Date.now();
+    const next = chat.find((c) => !seen.current.has(c.cid) && now - (c.at || 0) <= RHYTHM_MULTI_SAY_WAIT_MAX_MS);
+    const swap = () => { if (next) seen.current.add(next.cid); setCur(next ? { c: next, from: Date.now() } : null); };
+    if (!cur) { if (next) swap(); return undefined; }
+    const until = cur.from + (next ? rhythmMultiSayReadMs(cur.c) : RHYTHM_MULTI_CHAT_BUBBLE_MS);
+    const timer = setTimeout(swap, Math.max(0, until - now));
+    return () => clearTimeout(timer);
+  }, [on, last, cur]);
+  return on && cur ? cur.c : null;
+};
+// 題字の場所の吹き出し。全部が入る大きさを、顔つきの 12・11px → 顔なしの 12・11・10px の順にさがす(顔が無くても、だれかは札のふちで分かる)。
+//   それでも入らない長い言葉(細い画面だけ)は、読む間をおいて続きへ送る
+function RhythmMultiSayBox({ say, member, resolveIconUrl, layout }) {
+  const box = React.useRef(null);
+  const stamp = say ? rhythmMultiBubbleStamp(say) : null;
+  React.useLayoutEffect(() => {
+    const el = box.current;
+    if (!el) return undefined;
+    let timer = 0;
+    const fit = () => {
+      clearTimeout(timer);
+      el.scrollTop = 0; delete el.dataset.more; el.style.overflowWrap = 'normal'; // 言葉の途中では折らない大きさを先にさがす
+      const fits = () => el.scrollHeight <= el.clientHeight + 1 && el.scrollWidth <= el.clientWidth + 1;
+      for (const [face, px, line] of [['1', 12, 15], ['1', 11, 14], ['', 12, 15], ['', 11, 14], ['', 10, 12]]) {
+        el.closest('[data-rhythm-multi-say]').dataset.face = face; el.style.fontSize = `${px}px`; el.style.lineHeight = `${line}px`;
+        if (fits()) return;
+      }
+      el.style.overflowWrap = 'anywhere';
+      if (fits()) return;
+      el.dataset.more = '1';
+      timer = setTimeout(() => { el.scrollTop = el.scrollHeight; }, 1600);
+    };
+    fit();
+    window.addEventListener('resize', fit);
+    return () => { clearTimeout(timer); window.removeEventListener('resize', fit); };
+  }, [say && say.cid, layout]);
+  if (!say) return null;
+  return (
+    <span data-rhythm-multi-say className="pointer-events-none">
+      {member && <span data-rhythm-multi-say-face><RhythmMultiAvatar m={member} resolveIconUrl={resolveIconUrl} sizeClass="h-8 w-8" /></span>}
+      <span data-rhythm-multi-say-box>
+        {stamp && <img src={multiStampFaceSrc(stamp.sf) || undefined} alt="" draggable={false} decoding="async" />}
+        <span ref={box} data-rhythm-multi-say-text>{rfbSay(say.text)}</span>
+      </span>
+    </span>
+  );
+}
+
 // カードの上の吹き出し(発言してから少しのあいだだけ)。
 // 席のカードの中に収める(2026-11-07 社長のスクショ: 横・🔄横で吹き出しが席の下の曲の一覧に重なっていた)。2行まで・字は縦横で同じ大きさ
 // スタンプ(2026-11-11)は text が { text, sf, sw }。絵で出さない設定のときは言葉だけ
@@ -3029,7 +3090,7 @@ const useRhythmMultiSelectLayout = () => {
   }, []);
   return layout;
 };
-function RhythmMultiMemberCards({ members, hostId, selfId, resolveIconUrl, badgeOf, size = 'tall', bubbleOf = null, onOpen = null }) {
+function RhythmMultiMemberCards({ members, hostId, selfId, resolveIconUrl, badgeOf, size = 'tall', bubbleOf = null, onOpen = null, talkingId = '' }) {
   const tall = size === 'tall';
   return (
     <ul data-rhythm-multi-cards className={tall
@@ -3047,7 +3108,7 @@ function RhythmMultiMemberCards({ members, hostId, selfId, resolveIconUrl, badge
           onClick: () => onOpen(m), onKeyDown: (ev) => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); onOpen(m); } },
         } : {};
         return (
-          <li key={m.id} data-rhythm-multi-member {...openProps} className={`relative flex min-h-0 min-w-0 rounded-xl ${openable ? 'cursor-pointer active:brightness-125 ' : ''}${self ? 'border border-cyan-300/70 bg-cyan-950/50' : 'border border-white/10 bg-slate-950/70'} ${tall
+          <li key={m.id} data-rhythm-multi-member data-talking={talkingId && m.id === talkingId ? '1' : undefined} {...openProps} className={`relative flex min-h-0 min-w-0 rounded-xl ${openable ? 'cursor-pointer active:brightness-125 ' : ''}${self ? 'border border-cyan-300/70 bg-cyan-950/50' : 'border border-white/10 bg-slate-950/70'} ${tall
             ? 'flex-col items-center justify-center px-1 pb-1.5 pt-3'
             : 'h-[60px] flex-col items-center px-0.5 pt-1.5 landscape:h-[38px] landscape:flex-row landscape:gap-1 landscape:px-1 landscape:pt-0'}`}>
             <RhythmMultiChatBubble text={bubbleOf ? bubbleOf(m.id) : ''} strip={!tall} />
@@ -4949,6 +5010,7 @@ function RhythmMultiScreenBody({ profile, songs, difficultiesOf, difficultyList,
   };
   // メンバー札の上の吹き出しは、設定「部屋のメンバーの吹き出しを出す」が切なら出さない(2026-11-23 r1119-135)。チャットの欄(chatList)はそのまま
   const cardBubbleOf = (id) => (multiMemberBubble ? chatBubbleOf(id) : '');
+  const say = useRhythmMultiSay(chatList, !!(multiMemberBubble && homeRefreshOn() && view && view.room && view.room.phase === 'select'));
   const [statsOpen, setStatsOpen] = React.useState(false);
   const [memberSheetId, setMemberSheetId] = React.useState('');
   const [rankingOpen, setRankingOpen] = React.useState(false);
@@ -5528,6 +5590,7 @@ function RhythmMultiScreenBody({ profile, songs, difficultiesOf, difficultyList,
         {/* 回数ボーナス(連続ボーナス)を部屋の中でも(2026-11-07 社長「回数ボーナスの表示がクリアにしか見れないから不便」)。
             同じメンバーで続けると、次の曲のごほうびが上がる。結果画面の「🔥 連続◯曲目」と同じ数え方 */}
         {view && room && room.round && <small data-rhythm-multi-streak-next className="mt-0.5 inline-block whitespace-nowrap rounded-full bg-orange-600 px-1.5 text-[10px] font-black leading-4 text-white">{rhythmMultiStreakNextText(view.streak)}</small>}
+        {opts.say}
       </div>
       {/* クイック∞周回を裏で回しているときの進み具合(曲えらびの帯と同じ中身)。対戦の待ち時間も周回は進む */}
       {quickRunInfo && <RhythmQuickRunPill info={quickRunInfo} onRestart={onRestartQuickRun} onResume={onResumeQuickRun} widthClass="max-w-[38%] max-[480px]:max-w-[24%]" />}
@@ -6503,8 +6566,8 @@ function RhythmMultiScreenBody({ profile, songs, difficultiesOf, difficultyList,
   };
   return (
     <main data-rhythm-multi data-rhythm-multi-step="select" data-mls={selectLayout} data-rbt-songs={homeRefreshOn() ? '1' : undefined} className={shell}>
-      {header('楽曲シャッフル ・ 選曲', leaveRoom, { timer: room.deadline ? room.left : null, advance: '締め切る', buddy: true, selectTime: true, exitLabel: 'ルームを出る' })}
-      <RhythmMultiMemberCards onOpen={openBuddyInfo} bubbleOf={cardBubbleOf} members={members} hostId={view.hostId} selfId={view.selfId} resolveIconUrl={resolveIconUrl} badgeOf={pickLabel} size="strip" />
+      {header('楽曲シャッフル ・ 選曲', leaveRoom, { timer: room.deadline ? room.left : null, advance: '締め切る', buddy: true, selectTime: true, exitLabel: 'ルームを出る', say: <RhythmMultiSayBox say={say} member={say ? members.find((m) => m.id === say.id) : null} resolveIconUrl={resolveIconUrl} layout={selectLayout} /> })}
+      <RhythmMultiMemberCards onOpen={openBuddyInfo} bubbleOf={homeRefreshOn() ? null : cardBubbleOf} talkingId={say ? say.id : ''} members={members} hostId={view.hostId} selfId={view.selfId} resolveIconUrl={resolveIconUrl} badgeOf={pickLabel} size="strip" />
       <RhythmSongSelect roomPanel roomLayout={selectLayout === 'low' || !homeRefreshOn() ? '' : selectLayout}
         songs={songs}
         difficulties={difficultyList}
