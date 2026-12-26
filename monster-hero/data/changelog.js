@@ -40,6 +40,12 @@
 //                            (公開の印の一覧 RELEASE_FLAGS には登録しない。登録の無い印は、いつも切として扱われる)
 const CHANGELOG = [
   {
+    date: "2026-12-26 12:06", type:'update', group:'ui', status:'new', releaseFlag:'expedition', helpId:'expedition', title:'ホームの「遠征」が、方位磁針の形になりました',
+    items:[
+      'たまった周の数が見やすくなり、1,000周からは数の背景が金色になります。小さい画面や横向きで、助手の台詞を開くと「遠征」が消える事があったのも直しました。',
+    ],
+  },
+  {
     date: "2026-12-26 09:55", type:'update', group:'battle', status:'new', releaseFlag:'expedition', helpId:'expedition', title:'遠征の速さの上限をなくしました',
     items:[
       '1周30秒より速くても30秒として数えていたのを、本当の速さで数えるようにしました。1周25秒なら、1時間にたまる周は 120周 → 144周です。',
