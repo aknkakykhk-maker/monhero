@@ -2148,6 +2148,8 @@ const BeatQuestForceNote = ({ lv, no = 0, party, starter, equip }) => {
   const [say, tone] = BEAT_QUEST_DAN_SAY[v.shift] || BEAT_QUEST_DAN_SAY[0];
   return <dl className="mhbq-force" data-beat-quest-force={v.shift}><div className={tone === 'hard' ? 'low' : ''}><dt>チーム総合力</dt><dd>{v.now.toLocaleString()}</dd></div><div><dt>推奨</dt><dd>{v.need.toLocaleString()}</dd></div><div className={tone}><dt>譜面</dt><dd className="say">{say}</dd></div></dl>;
 };
+// 修行の場を開いた時の Lv: 推奨の総合力が、いまのチーム総合力を超えない、いちばん高い Lv。無ければ、その場所のいちばん低い Lv(窓口 12/26)。数え方は出発の前の札(BeatQuestForceNote)と同じ
+const beatQuestTrainStartLv = (levels, power) => { if (!power) return levels[0]; let at = levels[0]; for (const lv of levels) if (beatQuestForceNeed(lv, power.size, beatQuestForceGot(power.arms, lv)) <= power.now) at = lv; return at; };
 const BeatQuestMapScreen = ({ tier, party, trainDaily, adventureEquip, starter, last, onBack, onLap = null, onGear = null }) => {
   const farm = BEAT_QUEST_STORE.get().farm, lapOn = !!onLap && beatQuestLapOn();
   const trainLeft = useBeatQuestTrainDailyLeft(trainDaily);
@@ -2171,6 +2173,9 @@ const BeatQuestMapScreen = ({ tier, party, trainDaily, adventureEquip, starter, 
   // 見ている章(初めは、いま進めている章)。章を替えたら選んでいる場所も戻す
   const [chPick, setChPick] = React.useState(null);
   const [trainPick, setTrainPick] = React.useState({ spot: '', lv: null, target: '' });
+  const eq = adventureEquip, trainPower = React.useMemo(() => {
+    try { const team = beatQuestForceTeam(beatQuestFieldParty(party, starter), eq), now = beatQuestForceSum(team); return now > 0 ? { now, size: team.length, arms: eq && eq.arms } : null; } catch (e) { return null; }
+  }, [party, starter, eq && eq.arms, eq && eq.armWield, eq && eq.loadout, eq && eq.gear]);
   const chNo = chPick || beatQuestStoryCurrentChapter(p);
   const at = beatQuestStoryChapterAt(chNo) || beatQuestStoryChapterAt(1);
   const ch = at ? at.ch : null, base = at ? at.base : 0;
@@ -2197,7 +2202,7 @@ const BeatQuestMapScreen = ({ tier, party, trainDaily, adventureEquip, starter, 
   const ep = epNo ? ch.episodes.find((e) => base + e.no === epNo) : null;
   const spot = cur && cur.train ? beatQuestTrainSpot(cur.train) : null;
   const trainLevels = spot ? beatQuestTrainLevels(p, spot) : [];
-  const trainLv = trainPick.spot === (spot && spot.id) && trainLevels.includes(trainPick.lv) ? trainPick.lv : trainLevels[0];
+  const trainLv = trainPick.spot === (spot && spot.id) && trainLevels.includes(trainPick.lv) ? trainPick.lv : trainLevels.length ? beatQuestTrainStartLv(trainLevels, trainPower) : undefined;
   const trainTarget = !beatQuestNoGear() && trainPick.spot === (spot && spot.id) ? trainPick.target : '';
   const pickTrain = (patch) => setTrainPick({ spot: spot.id, lv: trainLv, target: trainTarget, ...patch });
   const trainTicket = lapOn && farm.ticket > 0 && !(trainDaily && trainDaily.unreadable);
@@ -2274,7 +2279,7 @@ const BeatQuestMapScreen = ({ tier, party, trainDaily, adventureEquip, starter, 
             {epOpen && foe ? <img className="face" src={beatQuestFaceSrc(foe.look || foe.sp)} alt="" draggable={false} /> : <span className="face none" aria-hidden="true">?</span>}
             <div className="txt">
               <small>第{ep.no}話{p && p.cleared.includes(epNo) ? '・クリア' : ''}</small>
-              <b>{epOpen ? ep.title : '？？？'}</b>
+              <b style={JA_WRAP_STYLE}>{epOpen ? beatQuestFoeNameWrap(ep.title) : '？？？'}</b>
               <span>{epOpen && foe ? <i className="boss"><span>山場 {foe.name}</span></i> : epOpen ? '山場は準備中' : ep.no > 1 ? `第${ep.no - 1}話をクリアすると開く` : `第${ch.chapter - 1}章をクリアすると開く`}</span>
               {epOpen && ch.chapter >= 4 && ep.map?.[0]?.t ? <span>{ep.map[0].t}</span> : null}
             </div>
@@ -3278,11 +3283,13 @@ const BeatQuestTravelLanes = ({ colors }) => (
 // 太い帯に、演奏のレーンと、判定線の上に立つ連れていく3体(「演奏して戦いに行く」入口)
 const RhythmBeatHubTile = ({ onHub }) => {
   const q = useBeatQuestStore(); // 足元のレーンの色は連れていく3体の色
+  // 体験版で遊べない種族が隊に入っている時(まだ始めていない人の仮の隊)は、体験版の3体を出す。見せるだけで、保存の隊は変えない
+  const show = beatQuestTrialForm() && q.party.members.some((m) => !BEAT_QUEST_TRIAL_TEAM.includes(m.sp)) ? { ...q.party, members: BEAT_QUEST_TRIAL_TEAM.map((sp) => q.party.members.find((m) => m.sp === sp) || { sp, exp: 0 }) } : q.party;
   return (
     <button data-rhythm-mode-hub type="button" onClick={onHub} className="mhms-card mhms-in mhbh-band">
       <style>{BEAT_HUB_CSS}</style>
-      <BeatStageBackdrop colors={beatQuestPartyColors(q.party)} />
-      <span className="mons" aria-hidden="true">{q.party.members.map((m, i) => <BeatQuestBodyImage key={i} sp={m.sp} src={beatQuestStandSrc(m.sp)} />)}</span>
+      <BeatStageBackdrop colors={beatQuestPartyColors(show)} />
+      <span className="mons" aria-hidden="true">{show.members.map((m, i) => <BeatQuestBodyImage key={i} sp={m.sp} src={beatQuestStandSrc(m.sp)} />)}</span>
       <span className="frame" aria-hidden="true" />
       <span className="txt"><img className="logo" src={BEAT_QUEST_LOGO_ART} alt="ビートクエスト" draggable={false} /><small>{beatQuestTrialOn() ? <span className="new trial" data-beat-quest-trial-badge>体験版</span> : <span className="new">NEW</span>}ノーツで戦う</small></span>
     </button>
@@ -3791,7 +3798,7 @@ const BeatQuestDropFlip = ({ baseId, i, armor = null, taken = false, fresh = fal
         <span className="face">
           <i>{rarity.name}</i>
           <span className="pic" aria-hidden="true"><BeatQuestResultDropArt info={info} /></span>
-          <b>{base.name}</b><small>{String(base.gain || '').replace(/体力/g, 'ライフ')}</small>{taken ? <em>入手</em> : null}
+          <b style={JA_WRAP_STYLE}>{beatQuestFoeNameWrap(base.name)}</b><small>{String(base.gain || '').replace(/体力/g, 'ライフ')}</small>{taken ? <em>入手</em> : null}
         </span>
       </span>
     </button>
@@ -3958,14 +3965,14 @@ const BEAT_QUEST_CH1_COACH_ART = Object.freeze({
   lab: 'images/ui/beat-quest-lab/lab-wide.webp',
   engraving: 'images/ui/beat-quest-unlock/unlock-engraving.webp'
 });
-// 新しい武器を持っている時の「育てる」。開く話は BEAT_QUEST_FARM_OPEN / BEAT_QUEST_CRAFT_OPEN と同じ(検査が突き合わせる)。grow.insc … 刻印の公開の印が入っている時だけ
+// 新しい武器を持っている時の「育てる」。開く話は BEAT_QUEST_FARM_OPEN / BEAT_QUEST_CRAFT_OPEN と同じ(検査が突き合わせる)。grow.insc … 刻印の公開の印が入っている時だけ。絵は、第6話で研究所になった後は研究所の部屋
 const BEAT_QUEST_CH1_GROW_COACH = Object.freeze({
   3: ['強化', 'forge', 'かけらで|武器を強化できます。'],
   5: ['作る', 'forge', '集めた素材で|好きな武器を|作れます。'],
   6: ['研究所', 'lab', 'イッサ博士が|工房を研究所に|変えました。'],
-  7: ['重ねる', 'forge', '同じ種類の武器を|重ねて|強化できます。'],
+  7: ['重ねる', 'lab', '同じ種類の武器を|重ねて|強化できます。'],
   9: ['刻印', 'engraving', '刻印を|ほかの装備から|移せます。'],
-  10: ['伝説を作る', 'forge', '伝説の武器を|作れます。']
+  10: ['伝説を作る', 'lab', '伝説の武器を|作れます。']
 });
 const beatQuestGrowNow = (st) => (beatQuestArmsOn(st) ? { insc: beatQuestAiOn() || beatQuestGcOn() } : null);
 const beatQuestChapterResultCoach = (battle, noGear, grow = null) => {
@@ -4188,6 +4195,8 @@ const BeatQuestRunResult = ({ st, story, firstMode, onMap, onGear }) => {
 const BEAT_QUEST_RESULT_CSS = `
 .mhbq-result .bqr-perk{order:4}.mhbq-result .bqr-perk:empty{display:none}.mhbq-result .bqr-perk>*{width:100%;margin-top:4px}
 .bqr-shared{margin:8px 0 0;font-size:13px;font-weight:700}.bqr-shared b{font-size:16px;font-weight:900;color:#fde047}
+/* せまい画面: もう全部受け取った札は、絵を少し小さくして、4字の名前(スカーフ)が折れない幅を残す */
+@media(max-width:340px),(max-height:340px){.mhbq-result.mhbq-result .drops:not(:has(.flip:not(.taken))) .flip .face{grid-template-columns:28px minmax(0,1fr);gap:0 3px;padding-inline:4px}}
 /* 戦いの草原・布・紙・木を再利用。主役はこのクエストを戦った3体の元絵。 */
 .mhbq.mhbq-result{background:#3e2c1d;color:#fff2d3;--bqr-ink:#33271d;--bqr-muted:#584833;--bqr-serif:"Yu Mincho","Hiragino Mincho ProN","Noto Serif CJK JP",serif;isolation:isolate}
 .mhbq-result .bqr-head{flex:none;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:6px;min-height:50px;padding:calc(3px + var(--mh-sa-top,0px)) max(9px,var(--mh-sa-right,0px)) 3px max(12px,var(--mh-sa-left,0px));background:#354339 url('images/ui/beat-quest-battle/battle-header.png') center/100% 100% no-repeat}
