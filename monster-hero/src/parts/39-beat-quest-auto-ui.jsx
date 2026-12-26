@@ -80,7 +80,9 @@ const BQQ_CSS = `
 .bqv-camp .bqq-kn .lamp[aria-pressed=true]{border-image-source:url('images/ui/beat-quest-battle/battle-btn-selected.png')}
 .bqv-camp .bqv-options.bqq-3{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:6px}.bqv-camp .bqq-3 .bqq-auto{min-width:68px;font-size:13px}
 .bqq-pr{display:grid;grid-template-columns:auto minmax(32px,1fr) auto;gap:10px;align-items:center;padding:8px 12px;background:#e9d7b0 url(images/ui/beat-quest-battle/battle-party-cloth.png) center/cover;color:#302215;font-size:13px;font-weight:700;white-space:nowrap}
-.bqq-pr>b{font-size:16px;font-weight:900}.bqq-pr .seg{display:flex;gap:4px}.bqq-pr .seg i{flex:1;height:12px;border:1px solid #826441}.bqq-pr .seg i.on{background:#b5482f;border-color:#5b2413}.bqq-pr em{font-style:normal;font-size:16px;font-weight:900;color:#a3281c;margin-left:4px}
+.bqq-pr>b{font-size:16px;font-weight:900}.bqq-pr .seg{display:flex;gap:4px}.bqq-pr .seg i{flex:1;height:12px;border:1px solid #826441}.bqq-pr .seg i.on{background:#b5482f;border-color:#5b2413}.bqv-panel .bqq-pr{gap:8px;padding-inline:8px;grid-template-columns:auto minmax(20px,1fr) auto}.bqv-panel .bqq-pr>b{font-size:14px}.bqv-panel .bqq-pr .day{font-size:11px}.bqv-panel .bqq-pr em{font-size:15px}.bqq .hh .note{display:block;margin-top:2px;font-size:11px;line-height:1.2;font-weight:700}
+@media(max-height:340px){.bqv-panel .bqq-pr>b{max-width:4.2em;white-space:normal;line-height:1.2}}
+.bqq-pr .day{display:grid;justify-items:end;gap:1px;font-size:12px;line-height:1.2}.bqq-pr .day b{font-size:15px;font-weight:900}.bqq-pr em{font-style:normal;font-size:16px;font-weight:900;color:#a3281c;margin-left:4px}
 .bqq-got{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:4px;overflow-y:auto;min-height:0}
 .bqq-got li{display:grid;grid-template-columns:32px minmax(0,1fr);gap:0 4px;align-items:center;padding:4px;background:#201a13;border-bottom:2px solid var(--fr,#cfc7b6);font-size:11px;font-weight:700;line-height:15px;color:#ffefd7}.bqq-got li>:is(img,svg),.mhqg .bqq-got li>svg.shard{width:32px;height:32px;object-fit:contain;grid-row:1/3}.bqq-got .star{grid-row:1/3;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:#1f6b45;border:2px solid #d8f3df;color:#fde047;font-size:16px;font-style:normal}.bqq-got.mix{grid-template-columns:repeat(6,minmax(0,1fr))}.bqq-got.mix li{grid-column:span 2}.bqq-got.mix li.it{grid-column:span 3}.bqq-got.mix li>:is(b,span){word-break:auto-phrase}.bqq-got b{font-size:11px;font-weight:900;color:var(--fr);overflow-wrap:anywhere}
 .bqq-exp{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;font-size:11px;font-weight:700;color:#ebd6b8;text-align:center}.bqq-exp span{background:#201a13;padding:3px 2px;white-space:nowrap;overflow:hidden}.bqq-exp b{display:block;font-size:13px;font-weight:900;color:#a7f3d0}.bqq-exp .all b{color:#fde047}
@@ -112,6 +114,7 @@ const beatQuestListToPick = (el) => { const x = el && el.querySelector('[aria-pr
 const BQQ_WIDE_CSS = `
 .bqq{display:grid;grid-template-columns:42% minmax(0,1fr);grid-template-rows:auto minmax(0,1fr)}.bqq>.mhqg-hd{grid-area:1/1/2/-1}.bqq>.sc{grid-area:2/1;min-height:0}.bqq>.rt{grid-area:2/2;overflow:hidden}.bqq .rt .bd{margin-top:auto}
 .bqq .wp{display:flex;overflow-x:auto;margin-right:-12px;scrollbar-width:none}.bqq .wp button{flex:0 0 42px}.bqq .shop.uq .users{white-space:nowrap}.bqq .shop.uq .users :is(img,canvas,span,div){max-width:36px;max-height:36px}.bqq .wp.uq button{height:56px;grid-template-rows:35px 16px}.bqq .wp.uq img{width:35px;height:35px}.bqq.crf .bd{padding:4px 12px 8px;gap:5px}.bqq .need{min-height:40px;padding-block:1px}.bqq .need>:is(img,svg){width:34px;height:34px}.mhqg.crf .bqq-tb{padding:2px 10px}.mhqg.crf .bqq-tb button{min-height:40px}.bqq.crf .mhg-plate{min-height:44px}.bqq .d :is(img,svg){width:36px;height:36px}
+@media(max-height:340px){.bqq .rt .bd .hh{height:36px}}
 @media(max-width:340px),(max-height:340px){.bqq>.mhqg-hd{padding-top:0}.bqq .rt .bd{padding:3px 10px 6px;gap:3px}.bqq .hh{height:28px}.bqq .d{padding:1px 0;font-size:10px;line-height:13px}.bqq .d :is(img,svg){width:26px;height:26px}.bqq .dr{gap:3px}.bqq-pr{padding:4px 10px}.bqq-pr>b{font-size:13px}.bqq .bd>.mhg-plate,.bqq .bd>div>.mhg-plate{min-height:44px;padding-block:2px}
  .bqq .cl{padding:4px 10px;gap:3px}.bqq .fc button{line-height:13px;padding:1px 0}.bqq .fc button[aria-pressed=true]{padding:0}.bqq .fc button :is(img,span,canvas){max-height:36px}.bqq.crf .bd{padding:2px 10px 4px;gap:2px}.bqq .need{min-height:36px}.bqq.crf .bd .wp button{flex-basis:36px}
  .mhqg.crf .bqq-tb{padding:0 10px}.bqq.crf .need{flex:none;padding-block:0;line-height:1.25}.mhqg.bqq.crf .bd>.mhg-plate{height:46px;min-height:44px}.bqq.crf .bd .wp.uq button{flex-basis:108px;height:46px;grid-template-rows:26px 15px}.bqq.crf .bd .wp.uq img{width:26px;height:26px}.bqq.crf .bd .wp.uq small{font-size:11px;line-height:15px}
@@ -120,10 +123,11 @@ const BQQ_WIDE_CSS = `
 const bqqMatImg = (id) => (id === 'shard' ? BQG_SHARD : <img src={BEAT_QUEST_MAT_ART[id]} alt="" draggable={false} />);
 const bqqPct = (v) => `+${Math.round(v * 100)}%`;
 
-// 「ボスまで あと◯勝」と連勝の帯。b … 戦いの間だけ(無ければ、始める前の話の画面)
-const BeatQuestLapBar = ({ farm, no, b = null }) => {
-  const n = beatQuestLapStreak(farm, no), all = BEAT_QUEST_LAP.minions, down = b ? Math.min(all, b.run.step + (b.over === 'win' ? 1 : 0)) : 0, left = all - down, boss = !!b && b.foe.kind === 'boss';
-  return (<div className="bqq-pr" data-beat-quest-lap-bar={left}><b>{boss ? 'ボス戦' : !left ? '次はボス' : b ? `ボスまで あと${left}勝` : `手下${all}体とボス`}</b><span className="seg">{Array.from({ length: all }, (_, i) => <i key={i} className={i < down ? 'on' : ''} />)}</span><span>{n}連勝<em>{bqqPct(beatQuestLapMul(n) - 1)}</em></span></div>);
+// 「ボスまで あと◯勝」と今日の勝利の帯。b … 戦いの間だけ(無ければ、始める前の話の画面)/ auto … オート中(1回も演奏していなければ、この勝ちは数えない)
+//   % … 勝った後はその勝ちに付いた分、勝つ前は次の勝ちに付く分
+const BeatQuestLapBar = ({ farm, b = null, auto = false }) => {
+  const n = beatQuestLapDay(farm), got = !!b && (b.over === 'win' || (auto && b.run.hand !== true)), all = BEAT_QUEST_LAP.minions, down = b ? Math.min(all, b.run.step + (b.over === 'win' ? 1 : 0)) : 0, left = all - down, boss = !!b && b.foe.kind === 'boss';
+  return (<div className="bqq-pr" data-beat-quest-lap-bar={left}><b>{boss ? 'ボス戦' : !left ? '次はボス' : b ? `ボスまで あと${left}勝` : `手下${all}体とボス`}</b><span className="seg">{Array.from({ length: all }, (_, i) => <i key={i} className={i < down ? 'on' : ''} />)}</span><span className="day" data-beat-quest-day-wins={n}><span>今日の勝利 <b>{n}</b></span><span>もらえる物<em>{bqqPct(beatQuestLapMul(got ? n : n + 1) - 1)}</em></span></span></div>);
 };
 // 演出「短く」「なし」の時の、1手の結果の札。戦場の上に、技の名前と数字だけを出す
 const BeatQuestQuickNote = ({ b, log, ms, onDone }) => {
@@ -152,10 +156,10 @@ const BeatQuestLapKnobs = ({ log, loop = null, onLoop }) => {
 };
 // 周回の戦いの板(オート中・ボスが出た時・勝った後・負けた後)。どれでもなければ null(いつもの、技を選ぶ板)
 const BeatQuestLapPanel = ({ b, st, view, knobs, busy, bad, onStop, onPlayBoss, onAutoBoss, onNext, onMap }) => {
-  const run = b.run, no = run.story, field = b.members.map((m) => m.name || beatQuestMonName(m.sp)), sum = run.sum, won = b.over === 'win', head = (t) => <div className="head bqv-noted-head"><div><h3>{t}</h3></div>{knobs}</div>, warn = bad ? <p className="warn" role="alert">保存できませんでした。もう一度お試しください。</p> : null;
-  if (view === 'auto') return (<div className="bqv-panel" data-beat-quest-lap-panel="auto">{head('オート中')}<BeatQuestLapBar farm={st.farm} no={no} b={b} />{warn}{sum && sum.down ? <><p className="bqq-h">ここまでに手に入れた物</p><BeatQuestLapExpRow names={field} exp={sum.exp} shared={sum.shared} /><BeatQuestLapGot run={sum} /></> : null}<PlateButton style={{ marginTop: 'auto' }} data-beat-quest-loop-stop onClick={onStop}>止めて技を選ぶ</PlateButton></div>);
-  if (view === 'boss') return (<div className="bqv-panel" data-beat-quest-lap-panel="boss">{head('ボスが出た')}<BeatQuestLapBar farm={st.farm} no={no} b={b} /><p className="bqq-h">ボスの武器はレア以上・負けると連勝は0から</p><div className="bqq-two"><PlateButton data-beat-quest-boss-play onClick={onPlayBoss}>演奏する</PlateButton><PlateButton thin data-beat-quest-boss-auto onClick={onAutoBoss}>オートで挑む</PlateButton></div></div>);
-  return (<div className="bqv-panel" data-beat-quest-lap-panel="win">{head('手下に勝った')}<BeatQuestLapBar farm={st.farm} no={no} b={b} />
+  const run = b.run, field = b.members.map((m) => m.name || beatQuestMonName(m.sp)), sum = run.sum, won = b.over === 'win', head = (t) => <div className="head bqv-noted-head"><div><h3>{t}</h3></div>{knobs}</div>, warn = bad ? <p className="warn" role="alert">保存できませんでした。もう一度お試しください。</p> : null;
+  if (view === 'auto') return (<div className="bqv-panel" data-beat-quest-lap-panel="auto">{head('オート中')}<BeatQuestLapBar farm={st.farm} b={b} auto />{warn}{sum && sum.down ? <><p className="bqq-h">ここまでに手に入れた物</p><BeatQuestLapExpRow names={field} exp={sum.exp} shared={sum.shared} /><BeatQuestLapGot run={sum} /></> : null}<PlateButton style={{ marginTop: 'auto' }} data-beat-quest-loop-stop onClick={onStop}>止めて技を選ぶ</PlateButton></div>);
+  if (view === 'boss') return (<div className="bqv-panel" data-beat-quest-lap-panel="boss">{head('ボスが出た')}<BeatQuestLapBar farm={st.farm} b={b} /><p className="bqq-h">ボスの武器はレア以上</p><div className="bqq-two"><PlateButton data-beat-quest-boss-play onClick={onPlayBoss}>演奏する</PlateButton><PlateButton thin data-beat-quest-boss-auto onClick={onAutoBoss}>オートで挑む</PlateButton></div></div>);
+  return (<div className="bqv-panel" data-beat-quest-lap-panel="win">{head('手下に勝った')}<BeatQuestLapBar farm={st.farm} b={b} />
     <BeatQuestLapExpRow names={field} exp={run.gained} shared={run.farmExp || 0} />{run.farmBad ? <p className="warn" role="alert">周回の記録を読み込めず、経験値だけ入りました</p> : null}<BeatQuestLapGot run={run} />{warn}
     <div className="bqq-two"><PlateButton thin data-beat-quest-lap-map onClick={onMap}>やめる</PlateButton><PlateButton data-beat-quest-lap-next disabled={busy} onClick={onNext}>{run.step + 1 >= run.foes.length - 1 ? 'ボスへ ▶' : '次の戦いへ ▶'}</PlateButton></div></div>);
 };
@@ -182,7 +186,7 @@ const beatQuestLapPlace = (no) => { const at = beatQuestStoryAt(no), ep = beatQu
 // ── 1回の結果の画面(ビートラッシュの結果と同じ調子)。手に入れた物は、もう全部入っている ──
 const BeatQuestLapResult = ({ st, story = null, wide = false, onStory }) => {
   const b = st.battle, run = b.run, no = run.story, sum = run.sum, won = b.over === 'win', foe = won ? BEAT_QUEST_STORY_FOES[no] : b.foe, mon = foe ? beatQuestMonOf(foe.look || foe.sp) : null, ep = beatQuestStoryEpisode(no), [bad, setBad] = React.useState(false), [perkOpen, setPerkOpen] = React.useState(false), busy = React.useRef(false);
-  const field = beatQuestFieldParty(st.party, st.starter).members, streak = beatQuestLapStreak(st.farm, no), list = sum.farmGot;
+  const field = beatQuestFieldParty(st.party, st.starter).members, wins = beatQuestLapDay(st.farm), list = sum.farmGot;
   const again = async () => { if (busy.current) return; busy.current = true; setBad(false); if (!await beatQuestLapBegin(no, b.tier).catch(() => false)) { setBad(true); busy.current = false; } };
   if (perkOpen) return <BeatQuestPerkScreen st={st} story={story} wide={wide} backLabel="結果へ" onBack={() => setPerkOpen(false)} />;
   return (<div data-mh-screen data-beat-quest data-beat-quest-lap-result={won ? 'win' : 'lose'} className="mhqg bqq bqq-res"><BeatQuestGearStyle /><style>{BQF_CSS + BQQ_CSS + BQQ_RESULT_CSS + (wide ? BQQ_WIDE_CSS : '')}</style>
@@ -191,7 +195,7 @@ const BeatQuestLapResult = ({ st, story = null, wide = false, onStory }) => {
       <div className="team">{field.map((m, i) => <span key={beatQuestMemberKey(m)} className={`p${i}`}><BeatQuestBody m={m} size={240} /></span>)}</div></div>
     <div className="rt"><div className="mem" data-beat-quest-lap-exp>{field.map((m) => { const l = beatQuestLevelOf(m.exp), up = l.lv > beatQuestLevelOf(m.exp - sum.exp).lv; return <div key={beatQuestMemberKey(m)}><BeatQuestFace m={m} size={36} /><span><b>Lv.{l.lv}{up ? <em>UP</em> : null}</b><u><i style={{ width: `${Math.round(l.into / l.need * 100)}%` }} /></u><small>経験値 <b>+{sum.exp}</b></small></span></div>; })}{sum.exp && sum.fade < 1 ? <p>隊の Lv が、この話より高いので 経験値 −{Math.round((1 - sum.fade) * 100)}%</p> : null}</div>
       <div className="bd">{list.length || sum.down ? <BeatQuestLapGot run={sum} shared={sum.shared} trip={Number(run.trip) || 0} /> : <p className="bqq-h">手下に勝つと、武器や素材が手に入ります</p>}
-        <p className="bqq-h">{won ? `${streak}連勝・次は もらえる物 ${bqqPct(beatQuestLapMul(streak + 1) - 1)}` : sum.down ? 'ここまでにもらった物は、そのまま残ります・連勝は0から' : '連勝は0から'}</p>
+        <p className="bqq-h">{!won && sum.down ? <span style={{ display: 'inline-block' }}>入手した物は残ります・</span> : null}<span style={{ display: 'inline-block' }}>今日の勝利 {wins}・次は もらえる物 {bqqPct(beatQuestLapMul(wins + 1) - 1)}</span></p>
         <BeatQuestPerkCall st={st} onOpen={() => setPerkOpen(true)} />
         {run.farmBad ? <p className="bqq-h" role="alert">周回の記録を読み込めず、経験値だけ入りました</p> : null}{bad ? <p className="bqq-h" role="alert">始められませんでした。もう一度お試しください。</p> : null}
         <div className="bqq-two"><PlateButton thin data-beat-quest-lap-back onClick={() => { void beatQuestTurnClose(); onStory(no); }}>← 話へ戻る</PlateButton><PlateButton data-beat-quest-lap-again onClick={() => void again()}>もう一回 ▶</PlateButton></div></div></div></div>);
@@ -213,8 +217,8 @@ const BeatQuestLapScreen = ({ no, tier = 2, wide = false, onBack }) => {
   return (<div data-mh-screen data-beat-quest data-beat-quest-lap={no} className="mhqg bqq"><BeatQuestGearStyle /><style>{BQF_CSS + BQQ_CSS + (wide ? BQQ_WIDE_CSS : '')}</style>
     <div className="mhqg-hd"><ScreenHead title={`第${ep ? ep.no : no}話`} onBack={onBack} backLabel="地図へ" compact right={beatQuestGearHeadRight(<ChipButton data-beat-quest-lap-story onClick={read}>お話を読む</ChipButton>)} /></div>
     <div className="sc" style={bg}><div className="nm"><b>{foe ? foe.name : 'ボス'}</b>{ep ? ep.title : ''}</div><div className="lv">Lv.{no}</div>{foe ? <div className="m"><img src={(mon && (mon.imgUrl || mon.iconUrl)) || ''} alt="" draggable={false} /></div> : null}</div>
-    <div className="rt"><BeatQuestLapBar farm={st.farm} no={no} /><div className="bd">
-      <div className="hh"><span>落ちる物</span><BeatQuestFarmOdds no={no} lap /></div>
+    <div className="rt"><BeatQuestLapBar farm={st.farm} /><div className="bd">
+      <div className="hh"><span>落ちる物<small className="note" data-beat-quest-day-note>1勝ごとに+{Math.round(BEAT_QUEST_LAP.dayUp * 100)}%・最大+{Math.round(BEAT_QUEST_LAP.dayMax * 100)}%・毎朝4時に0へ戻る</small></span><BeatQuestFarmOdds no={no} lap /></div>
       <div className="dr">{(forms.length > 5 ? [] : forms).map((form) => <div key={form} className={`d bqf-${rare}`}><img src={bqgWeaponArt({ form, rarity: rare, tier: 1 })} alt="" draggable={false} />{beatQuestArmKindName({ form })}</div>)}
         {forms.length > 5 ? <div className={`d bqf-${rare}`}><img src={bqgWeaponArt({ form: 'hammer', rarity: rare, tier: 1 })} alt="" draggable={false} />{beatQuestTrialForm() ? '武器' : '武器全種'}</div> : null}{mats.map((id) => <div key={id} className="d">{bqqMatImg(id)}{BEAT_QUEST_MATS[id].replace(/^(割れた|食べかけの)/, '')}</div>)}<div className="d">{BQG_SHARD}かけら</div><div className="d">{bqqMatImg('ticket')}チケット</div>{forms.length > 5 ? null : <div className="d xp"><b>EXP</b>共通も入る</div>}</div>
       {!st.farmOk ? <BeatQuestFarmBad st={st} next={st.farmWhy === 'broken' ? '経験値だけが入ります' : '開き直すまで経験値だけ入ります'} /> : !st.armOk ? <p className="bqq-h" role="alert">{BEAT_QUEST_ARM_BAD_NOTE}</p> : null}{bad ? <p className="bqq-h" role="alert">始められませんでした。もう一度お試しください。</p> : null}
