@@ -4,4 +4,5 @@
 順番: フレンドの画面 / まとめて書く / 1人だけ別の言葉 / 通信が切れた時 / 送り終えた時 / 届いた置き手紙とまとめてお礼。
 
 - [縦 390×844](c-390x844.jpg) ・ [縦 320×568](c-320x568.jpg) ・ [横 844×390](c-844x390.jpg)
+- 「フレンド」の画面の前後: [縦 左が前・右が後](friend-tate.jpg) ・ [横 上が前・下が後](friend-yoko.jpg)
 - 撮り直し: `node tools/friends/alf-mail-bulk-browser-check.js --shots <出力先>`
