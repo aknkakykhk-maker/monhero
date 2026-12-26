@@ -5,7 +5,8 @@ const BEAT_QUEST_UQ_ON = false; // 公開の印(社長の合図まで切)。切�
 const beatQuestUqOn = () => BEAT_QUEST_UQ_ON === true;
 const BEAT_QUEST_UQ_COST = Object.freeze({ loot: 30, shard: 100 }); // そのボスの素材とかけら
 // 絵のある物だけ。ここに無い専用武器は、作る画面にも出さない(絵ができたら1行足す)
-const BEAT_QUEST_UQ_ART = Object.freeze({ u_bell: 'uniqBell', u_stick: 'uniqStick', u_hammer: 'uniqHammer' });
+const BEAT_QUEST_UQ_ART = Object.freeze({ u_bell: 'uniqBell', u_stick: 'uniqStick', u_hammer: 'uniqHammer',
+  u_spear: 'uniqSpear', u_axe: 'uniqAxe', u_fan: 'uniqFan', u_gauntlet: 'uniqGauntlet', u_tome: 'uniqTome', u_greatsword: 'uniqGreatsword', u_baton: 'uniqBaton' });
 const beatQuestUqList = () => Object.keys(BEAT_QUEST_UNIQUES).filter((id) => Object.hasOwn(BEAT_QUEST_UQ_ART, id));
 // 専用武器なら表の1行。絵のまだ無い物・知らない物は null(ふつうの武器として見せる)
 const beatQuestUqOf = (w) => (w && Object.hasOwn(BEAT_QUEST_UQ_ART, String(w.uniq)) ? beatQuestUniqueOf(w) : null);

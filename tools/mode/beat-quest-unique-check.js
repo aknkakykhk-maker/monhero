@@ -27,10 +27,10 @@ const w = (uid, form, o = {}) => ({ uid, form, rarity: 'R', tier: 3, plus: 0, du
 const rows = (items = [OLD], mats = { note: 31, skin: 30, rock: 30, vane: 99 }, shard = 100) => ({ [ARMS]: { v: 3, items, later: { keep: 1 } }, [FARM]: { v: 1, shard, owed: [], mats, future: 7 }, [BAG]: { v: 1, items: [], mats: { shard: 0, stone: 5, soul: 1, keeper: 0 } } });
 const same = async (z, go, name) => { const was = json(z.disk); assert(!(await go(z)), name); eq(z.disk, was, name); };
 const tests = {
-  async '出すのは、絵のある3本だけ'() {
-    const z = await start(); eq(z.beatQuestUqList(), ['u_bell', 'u_stick', 'u_hammer']);
+  async '10本とも絵があり、作る画面に並ぶ'() {
+    const z = await start(); eq(z.beatQuestUqList(), Object.keys(z.BEAT_QUEST_UNIQUES)); eq(z.beatQuestUqList().length, 10); eq(new Set(z.beatQuestUqList().map((id) => z.beatQuestUqArt(z.beatQuestUqMake(id)))).size, 10, '絵の取り違えが無い');
     for (const id of z.beatQuestUqList()) { const x = z.beatQuestUqMake(id); assert(fs.existsSync(path.join(root, 'monster-hero', z.beatQuestUqArt(x))), id); eq([z.bqgWeaponArt(x), z.beatQuestArmItemName(x)], [z.beatQuestUqArt(x), z.BEAT_QUEST_UNIQUES[id].name]); }
-    for (const x of [w('b', 'spear', { uniq: 'u_spear' }), w('b', 'spear', { uniq: 'u_bell' }), w('b', 'bell', { uniq: 'later' }), w('b', 'bell'), null]) eq(z.beatQuestUqArt(x), '', '絵の無い物・種類が合わない物は、ふつうの武器として見せる');
+    for (const x of [w('b', 'spear', { uniq: 'u_bell' }), w('b', 'bell', { uniq: 'later' }), w('b', 'bell'), null]) eq(z.beatQuestUqArt(x), '', '知らない物・種類が合わない物は、ふつうの武器として見せる');
   },
   async '作る: そのボスの素材30とかけら100で、エピックの1本ができる'() {
     for (const [id, form, mat, left] of [['u_bell', 'bell', 'note', 1], ['u_stick', 'stick', 'skin', 0], ['u_hammer', 'hammer', 'rock', 0]]) {
@@ -40,8 +40,14 @@ const tests = {
       const y = await start(z.disk); eq(y.S().arms.items[1].uniq, id, '開き直しても専用武器のまま');
     }
   },
+  async '10本とも、要る素材がそろえば作れる'() {
+    for (const id of (await start()).beatQuestUqList()) {
+      const [loot] = (await start(rows())).beatQuestUqNeeds((await start(rows())).S(), id), z = await start(rows([OLD], { [loot.id]: 30 })), uid = await z.beatQuestUqGo(id); assert(uid, id);
+      const made = z.val(ARMS).items.find((x) => x.uid === uid); eq([made.uniq, made.form, z.val(FARM).mats[loot.id] || 0, z.val(FARM).shard], [id, z.BEAT_QUEST_UNIQUES[id].form, 0, 0], id);
+    }
+  },
   async 'できない時は、何も変わらない'() {
-    for (const id of ['u_spear', 'none', 'toString', '', undefined]) await same(await start(rows()), (z) => z.beatQuestUqGo(id), String(id));
+    for (const id of ['none', 'toString', '', undefined]) await same(await start(rows()), (z) => z.beatQuestUqGo(id), String(id));
     await same(await start(rows([OLD], { rock: 29 })), (z) => z.beatQuestUqGo('u_hammer'), '素材が足りない'); await same(await start(rows([OLD], { rock: 30 }, 99)), (z) => z.beatQuestUqGo('u_hammer'), 'かけらが足りない');
     await same(await start(rows(), { cleared: ALL.slice(0, 9) }), (z) => z.beatQuestUqGo('u_bell'), '第10話の前'); await same(await start(rows(), { on: false }), (z) => z.beatQuestUqGo('u_bell'), '印が切');
     const max = (await start()).BEAT_QUEST_WEAPON_BAG_MAX; await same(await start(rows(Array.from({ length: max }, (_, i) => w(`x${i}`, 'spear')))), (z) => z.beatQuestUqGo('u_bell'), '持ち物がいっぱい');
