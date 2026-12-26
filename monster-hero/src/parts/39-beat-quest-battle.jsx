@@ -1529,7 +1529,7 @@ const BeatQuestFoeCard = ({ b, pred, fp, hit, live, active }) => {
       <div className="bqv-low">
         {show ? (
           <div data-beat-quest-pred className="bqv-pbox"><small>ダメージ予測<i>(成績85%以上)</i></small>
-            <b>{pred.lo === pred.hi ? pred.lo.toLocaleString() : `${pred.lo.toLocaleString()}〜${pred.hi.toLocaleString()}`}{pred.kill ? <em>倒せる</em> : pred.maybe ? <em className="may">倒せる?</em> : null}</b>{pred.crit ? <small>クリティカル 最大{pred.crit.toLocaleString()}</small> : null}</div>
+            <b>{pred.lo === pred.hi ? pred.lo.toLocaleString() : `${pred.lo.toLocaleString()}〜${pred.hi.toLocaleString()}`}{pred.kill ? <em>倒せる</em> : pred.maybe ? <em className="may">倒せる?</em> : null}</b>{pred.crit ? <small>クリティカル時：最大{pred.crit.toLocaleString()}</small> : null}</div>
         ) : pred && pred.heal ? (
           <div data-beat-quest-pred className="bqv-pbox"><small>{beatQuestPredictionLabel(pred.sup)}</small><b>+{pred.lo}〜{pred.hi}{pred.sup === 'cheer' || pred.sup === 'guard' ? '%' : ''}</b></div>
         ) : (
@@ -1675,8 +1675,7 @@ const BeatQuestPolishField = ({ b, pred, fp, active, icons, wide }) => {
       {pred ? <div data-beat-quest-pred className={`bqp-pred${pred.heal ? ' heal' : ''}${pred.kill ? ' kill' : ''}`} style={{ '--n': `${pred.lo.toLocaleString()}${pred.lo === pred.hi ? '' : `〜${pred.hi.toLocaleString()}`}`.length }} key={`${pred.lo}-${pred.hi}-${pred.crit}`}>
         <small>{pred.heal ? beatQuestPredictionLabel(pred.sup) : <><i>この技の</i>ダメージ</>}</small>
         <b>{pred.heal ? '+' : ''}{pred.lo === pred.hi ? pred.lo.toLocaleString() : `${pred.lo.toLocaleString()}〜${pred.hi.toLocaleString()}`}{pred.heal && (pred.sup === 'cheer' || pred.sup === 'guard') ? '%' : ''}</b>
-        {show && pred.crit ? <small className="cr" data-beat-quest-pred-crit>クリティカル 最大<strong>{pred.crit.toLocaleString()}</strong></small> : null}
-        {show && (pred.kill || pred.maybe) ? <em>{pred.kill ? '倒せる' : '倒せる?'}</em> : null}
+        {show && (pred.crit || pred.kill || pred.maybe) ? <span className="x">{pred.kill || pred.maybe ? <em>{pred.kill ? '倒せる' : '倒せる?'}</em> : null}{pred.crit ? <small className="cr" data-beat-quest-pred-crit>クリティカル時：最大<strong>{pred.crit.toLocaleString()}</strong></small> : null}</span> : null}
       </div> : null}
     </div>
   );
@@ -1956,7 +1955,7 @@ const BeatQuestTotal = ({ b, log, onDone }) => {
         {support && support.extra ? <small>{support.extra}</small> : null}
         <div className="rows">
           {log.k === 'ally' ? <><div><small>ノーツ{sp.n ? ` ${sp.n}回` : ''}</small><b>{sp.notes.toLocaleString()}</b></div><div><small>フィニッシュ</small><b>{sp.fin.toLocaleString()}</b></div><div><small>成績</small><b>{log.rate}%</b></div></>
-            : log.k === 'foe' ? <><div><small>成績</small><b>{log.pre ? '—' : `${Number.isFinite(log.q) ? log.q : log.rate}%`}</b></div><div><small>相手</small><b>{log.target === 'all' ? '全員' : (b.members[log.aim] ? b.members[log.aim].name || beatQuestMonName(b.members[log.aim].sp) : '—')}</b></div><div><small>1体ぶん</small><b>{beatQuestHurtSpan(b, log)}</b></div></>
+            : log.k === 'foe' ? <><div><small>成績</small><b>{log.pre ? '—' : `${Number.isFinite(log.q) ? log.q : log.rate}%`}</b></div><div><small>相手</small><b>{log.target === 'all' ? '全員' : (b.members[log.aim] ? b.members[log.aim].name || beatQuestMonName(b.members[log.aim].sp) : '—')}</b></div><div><small>1体あたり</small><b>{beatQuestHurtSpan(b, log)}</b></div></>
               : <><div><small>成績</small><b>{log.rate}%</b></div></>}
         </div>
         {log.crit ? <span className="rk">{log.superCrit ? 'SUPER CRITICAL!' : 'CRITICAL!'}</span> : log.k === 'ally' && log.rate >= 95 ? <span className="rk">パーフェクト!</span> : null}
@@ -2591,7 +2590,7 @@ const BeatQuestBattleEffect = ({ info, b }) => {
   };
   if (!m) return mode === 'guard' ? <>
     <p className="nm">防御</p><p>この攻撃を、叩いた成績に応じて防ぎます。</p>
-    {fp ? <p>{fp.target === 'all' ? '生きている味方全員' : b.members[fp.aim] ? allyName(b.members[fp.aim]) : '味方'}が対象です。ダメージの目安：{fp.target === 'all' ? <>成績85%〜防御なしで、{fp.hit.map((i) => `${allyName(b.members[i])} ${fp.inc[i].lo}〜${fp.inc[i].v}`).join('・')}</> : <>{fp.lo}（成績85%）／{fp.v}（防御なし）</>}。</p> : null}
+    {fp ? <p>{fp.target === 'all' ? '生きている味方全員' : b.members[fp.aim] ? allyName(b.members[fp.aim]) : '味方'}が対象です。{fp.target === 'all' ? <><br />被ダメージ予測（成績85%〜防御なし）：{fp.hit.map((i) => <span key={i} style={{ display: 'block' }}>{allyName(b.members[i])} {fp.inc[i].lo}〜{fp.inc[i].v}</span>)}</> : <><br />被ダメージ予測：{fp.lo}（成績85%）〜{fp.v}（防御なし）</>}</p> : null}
   </> : <><p className="nm">何もしない</p><p>このターンに、生きている味方のライフとガッツを最大値の{pct(BEAT_QUEST_IDLE.hp)}と{pct(BEAT_QUEST_IDLE.guts)}ずつ回復します。敵の攻撃は防御せずに受けます。</p></>;
   if (!t) return <><p className="nm">ガッツをためる</p><p>このターンは攻撃せず、{allyName(m)}のガッツを最大{BEAT_QUEST_GUTS_REST}回復します。</p></>;
 
@@ -2603,7 +2602,7 @@ const BeatQuestBattleEffect = ({ info, b }) => {
     {side ? <p>{side}。</p> : null}
     {sup && supportRows[sup] ? <p><b>{supportRows[sup][0]}：</b>{supportRows[sup][1]}。回復量や強さは成績で変わります。{mode === 'ally' ? ' 攻める番では敵にもダメージを与えます。' : ''}</p>
       : replaced ? <p>「癒しの花」により、攻撃の代わりに生きている味方のライフが回復します。技の追加効果は発生しません。</p>
-      : <p>対象：{b.foe.name}。{pred && !pred.heal ? `ダメージ予測 ${pred.lo.toLocaleString()}〜${pred.hi.toLocaleString()}（成績85%以上）${pred.crit ? `・クリティカルの時は最大${pred.crit.toLocaleString()}` : ''}。` : ''}</p>}
+      : <p>対象：{b.foe.name}。{pred && !pred.heal ? `ダメージ予測 ${pred.lo.toLocaleString()}〜${pred.hi.toLocaleString()}（成績85%以上）${pred.crit ? `・クリティカル時：最大${pred.crit.toLocaleString()}` : ''}。` : ''}</p>}
     {!sup && !replaced && beatQuestHabitText(t.habit) ? <p><b>技の型：{BEAT_QUEST_HABIT_NAME[t.habit] || 'なし'}。</b> {beatQuestHabitText(t.habit)}。</p> : null}
     {!replaced && fx.length ? <>
       <p><b>追加効果</b>：成績{pct(R.at)}以上で発生します。続く長さは下の説明のとおりです。</p>
@@ -2681,8 +2680,8 @@ const BEAT_QUEST_POLISH_CSS = `
 .bqp-pred small{display:block;font-size:11px;font-weight:800;color:#ffe7b4;text-shadow:0 1px 2px #000,0 0 3px #000}
 .bqp-pred b{display:block;font:900 32px/1 'Arial Black','Noto Sans JP',sans-serif;letter-spacing:-.02em;color:#ffe25c;-webkit-text-stroke:5px #3a1a0c;paint-order:stroke;font-variant-numeric:tabular-nums;white-space:nowrap}
 .bqp-pred.heal b{color:#b9ffb0}
-.bqp-pred small.cr{margin-top:3px;white-space:nowrap}.bqp-pred small.cr strong{margin-left:4px;font-size:15px;color:#ffe25c;font-variant-numeric:tabular-nums}
-.bqp-pred em{display:inline-block;margin-top:4px;padding:1px 8px;font:900 13px/1.4 var(--bq-serif);font-style:normal;color:#fff;background:#b3261a;border:2px solid #ffe9c0;transform:rotate(-4deg)}
+.bqp-pred .x{display:flex;justify-content:flex-end;align-items:center;gap:8px;margin-top:4px}.bqp-pred small.cr{white-space:nowrap}.bqp-pred small.cr strong{margin-left:4px;font-size:15px;color:#ffe25c;font-variant-numeric:tabular-nums}
+.bqp-pred em{display:inline-block;white-space:nowrap;padding:1px 8px;font:900 13px/1.4 var(--bq-serif);font-style:normal;color:#fff;background:#b3261a;border:2px solid #ffe9c0;transform:rotate(-4deg)}
 @keyframes bqpPop{from{transform:scale(.86);opacity:.3}}
 .bqp-party{flex:none;display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));background:#d9c49d url('images/ui/beat-quest-battle/battle-party-cloth.png') center/100% 100%;color:var(--bq-ink);position:relative;z-index:2}
 .bqp-mem{position:relative;min-width:0;padding:5px 9px 4px;border-left:1px solid #ae976d}
@@ -2808,7 +2807,7 @@ const BEAT_QUEST_POLISH_CSS = `
  .bqv-camp .bqp-wide .bqv-tech.rest small:not(.ds){font-size:9px;letter-spacing:-.05em;text-align:left;overflow:visible;text-overflow:clip}.bqv-camp .bqp-wide .bqv-tech.rest:nth-child(odd) small:not(.ds){text-align:right}
 }
 /* 低い横: 技のダメージの予想を低くまとめ、順番の顔に重ねない */
-@container bqcamp (max-width:700px) and (max-height:380px) and (min-aspect-ratio:1/1){.bqv-camp .bqp-field .bqp-pred small{font-size:9px;line-height:1.1}.bqv-camp .bqp-field .bqp-pred b{font-size:20px}.bqv-camp .bqp-field .bqp-pred em{margin-top:2px;padding:0 6px;font-size:11px;line-height:1.3}}
+@container bqcamp (max-width:700px) and (max-height:380px) and (min-aspect-ratio:1/1){.bqv-camp .bqp-field .bqp-pred small{font-size:9px;line-height:1.1}.bqv-camp .bqp-field .bqp-pred b{font-size:20px}.bqv-camp .bqp-field .bqp-pred em{padding:0 6px;font-size:11px;line-height:1.3}}
 /* 低い横: Lv が2けたになっても、名前を切らない */
 @container bqcamp (max-width:700px) and (min-aspect-ratio:1/1){.bqv-camp .bqp-wide .bqv-mem .r1 b{font-size:12px;letter-spacing:-.05em}.bqv-camp .bqp-wide .bqv-mem .r1 small{font-size:9px;letter-spacing:-.05em;gap:2px}}
 /* 横の戦いの後: 右の欄は空いているので、字を大きくする */

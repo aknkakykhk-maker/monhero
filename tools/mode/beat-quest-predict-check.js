@@ -2,7 +2,7 @@
 // ビートクエストの予告と記録の数字を、本体の計算そのもので突き合わせる。保存・通信なし。
 //   node tools/mode/beat-quest-predict-check.js
 // 見張る事(第1〜10話の山場 × 相棒3通り + 守り・かわす・かばうのある隊):
-//   味方の技 … 成績85%以上の結果が予測の幅に入る。クリティカル・スーパークリティカルは「クリティカル 最大」まで。「倒せる」「倒せる?」が結果と合う
+//   味方の技 … 成績85%以上の結果が予測の幅に入る。クリティカル・スーパークリティカルは「クリティカル時：最大」まで。「倒せる」「倒せる?」が結果と合う
 //   敵の技 … 1体ごとのダメージが予告の幅に入る。記録の合計 = 1体ごとの合計 = 減ったライフ。「危ない」「倒される」と、倒れる事が合う
 'use strict';
 const fs = require('fs'), path = require('path');
@@ -42,10 +42,10 @@ const checkAlly = (st, i, t, tag) => {
   const p = V.ally(st, i, t); if (!p || p.heal) return;
   for (const perf of [0.85, 0.9, 0.95, 1].map(perfOf).concat({ ...perfOf(0.85), critForce: 1 }, perfect)) {
     const l = last(Q.beatQuestTurnApply(st, perf, t.id)), top = Math.max(p.hi, p.crit); see('味方の技'); if (l.crit) see(l.superCrit ? 'スーパークリティカル' : 'クリティカル');
-    if (l.v < p.lo || l.v > (l.crit ? top : p.hi)) ng('味方の技の結果が、予測に入る', `${tag}「${t.name}」成績${Math.round(perf.rate * 100)}%${l.crit ? 'クリティカル' : ''} ${l.v} は ${p.lo}〜${p.hi}(クリティカル 最大${p.crit})の外`);
+    if (l.v < p.lo || l.v > (l.crit ? top : p.hi)) ng('味方の技の結果が、予測に入る', `${tag}「${t.name}」成績${Math.round(perf.rate * 100)}%${l.crit ? 'クリティカル' : ''} ${l.v} は ${p.lo}〜${p.hi}(クリティカル時：最大${p.crit})の外`);
     if (p.kill && l.v < st.foe.hp) ng('「倒せる」なら倒せる', tag);
     if (l.v >= st.foe.hp && !p.kill && !p.maybe) ng('倒せる結果があるなら「倒せる」か「倒せる?」が出る', tag);
-    if (perf === perfect && l.v !== top) ng('「クリティカル 最大」は、いちばん良い演奏の結果と同じ', `${tag}「${t.name}」${l.v}/${top}`);
+    if (perf === perfect && l.v !== top) ng('「クリティカル時：最大」は、いちばん良い演奏の結果と同じ', `${tag}「${t.name}」${l.v}/${top}`);
   }
 };
 const play = (st0, tag) => {
@@ -70,5 +70,5 @@ for (const field of [['Monol', 'Dreamy', 'Zan'], ['Ham', 'Oboro', 'Golem'], ['Mo
 }
 let fail = 0; const ok = (name, cond, note = '') => { if (!cond) fail++; console.log(`${cond ? 'OK' : 'NG'} ${name}${!cond && note ? ` (${note})` : ''}`); };
 for (const k of ['敵の番', '全体の技', '危ない', '味方の技', 'クリティカル', 'スーパークリティカル', 'EX']) ok(`調べた数が足りる: ${k} ${count[k] || 0}`, count[k] >= 30);
-for (const k of ['敵の番に予告がある', '記録の合計は、1体ごとの合計', 'ダメージを受ける味方は、みな予告に入る', '1体ごとのダメージが、予告の幅に入る', '1体ごとのダメージは、減ったライフと同じ', '「危ない」と、防がない時に倒れる事が合う', '「倒される」と、成績85%で倒れる事が合う', '「倒される」なら、防がない時も倒れる', '札に出す幅は、いちばん小さい子からいちばん大きい子まで', '味方の技の結果が、予測に入る', '「倒せる」なら倒せる', '倒せる結果があるなら「倒せる」か「倒せる?」が出る', '「クリティカル 最大」は、いちばん良い演奏の結果と同じ']) ok(k, !bad[k], bad[k] && `${bad[k].length}件・${bad[k].slice(0, 3).join(' / ')}`);
+for (const k of ['敵の番に予告がある', '記録の合計は、1体ごとの合計', 'ダメージを受ける味方は、みな予告に入る', '1体ごとのダメージが、予告の幅に入る', '1体ごとのダメージは、減ったライフと同じ', '「危ない」と、防がない時に倒れる事が合う', '「倒される」と、成績85%で倒れる事が合う', '「倒される」なら、防がない時も倒れる', '札に出す幅は、いちばん小さい子からいちばん大きい子まで', '味方の技の結果が、予測に入る', '「倒せる」なら倒せる', '倒せる結果があるなら「倒せる」か「倒せる?」が出る', '「クリティカル時：最大」は、いちばん良い演奏の結果と同じ']) ok(k, !bad[k], bad[k] && `${bad[k].length}件・${bad[k].slice(0, 3).join(' / ')}`);
 console.log(fail ? `NG ${fail}件` : 'すべて OK'); process.exit(fail ? 1 : 0);
