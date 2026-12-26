@@ -40,6 +40,13 @@
 //                            (公開の印の一覧 RELEASE_FLAGS には登録しない。登録の無い印は、いつも切として扱われる)
 const CHANGELOG = [
   {
+    date: "2026-12-26 18:51", type:'update', group:'other', status:'new', releaseFlag:'fxBundle', title:'タイトルの円盤石の枠を新しい絵に',
+    items:[
+      'タイトルの円盤石が、石の輪と金の爪の枠にはまるようになりました。',
+      '読み込みが進むほど、枠の溝に金色の光がのびていきます。',
+    ],
+  },
+  {
     date: "2026-12-26 18:46", type:'update', group:'success', helpId:'success-omakase', title:'モンヒロサクセスのおまかせ育成が少し強くなります', status:'new',
     items:[
       'おまかせ育成で、能力ポイントを4ターンごとに振るようになりました。前は育成の終わりにまとめて振っていたので、もらったポイントが大会で役に立っていませんでした。',

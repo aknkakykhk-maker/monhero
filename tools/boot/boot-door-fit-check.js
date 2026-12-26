@@ -8,6 +8,9 @@
 //  ③ 高さが途中で変わっても(797→844→797)、すき間も余りも残らない
 //  ④ ブラウザの中(ホーム画面からでない)・横向きでは、背景を伸ばさない
 //  ⑤ 静的な読み込み画面から本体の画面へ替わっても、絵と円盤石が動かない
+//  ⑥ 円盤石のはまる枠: 光が伸びる間、光っている枠の絵は動かない(半円が回った分だけ、中の絵が逆に回っている)。枠と円盤石の中心がそろい、枠の絵が2枚とも出ている
+//  ⑦ 枠の絵が遅い・届かない時(光る枠だけ遅い/光る枠だけ届かない/2枚とも届かない)も、数字と同じだけ輪が伸び、起動が絵を待たない。
+//     片方だけの絵は出さない。遅れて届いたら絵の枠に替わる(2026-12-26 ぽっけの点検)
 // 安全域(env)と 100svh は、配る index.html の中で実機の値に書き換えて再現する。実機の WebKit が、はみ出した所を本当に描くかはここでは分からない
 require('./first-tap').byHand(); // 「画面をタップ」が出ている形を見る
 const path = require('path'), fs = require('fs'), http = require('http');
@@ -66,7 +69,14 @@ const CASES = [
       await page.goto(`http://localhost:${server.address().port}/monster-hero/index.html`, { waitUntil: 'commit' });
       await page.waitForFunction(() => { const e = document.querySelector('#loading.is-door .mhb-art'); return e && e.getBoundingClientRect().height > 0; }, null, { timeout: 30000 });
       const first = await measure(page, '#loading.is-door'); let m = first;
-      if (whole) { await page.locator('#root .bd-tap').waitFor({ timeout: 90000 }); m = await measure(page, '#root .is-door'); }
+      if (whole) {
+        const turn = await page.evaluate(() => new Promise((done) => { const deg = (e) => { const m = new DOMMatrix(getComputedStyle(e).transform); return Math.atan2(m.b, m.a); }; let worst = 0, n = 0, mid = 0; const t0 = Date.now(); const tick = () => {
+          for (const i of document.querySelectorAll('.bd-ring > span > i')) { const a = deg(i), d = a + deg(i.firstElementChild); worst = Math.max(worst, Math.abs(Math.atan2(Math.sin(d), Math.cos(d)))); n++; if (Math.abs(a) > .2 && Math.abs(a) < 2.9) mid++; }
+          if (document.querySelector('#root .bd-tap') || Date.now() - t0 > 90000) done({ worst: +(worst * 180 / Math.PI).toFixed(2), n, mid }); else requestAnimationFrame(tick); }; tick(); }));
+        check(`${label}: 光が伸びる間、枠の絵は動かない`, turn.worst < 0.5 && turn.mid > 3, turn);
+        const f = await page.evaluate(async () => { const c = (s) => { const r = document.querySelector('#root ' + s).getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; }; const load = (s) => new Promise((ok) => { const u = /url\("?([^")]+)/.exec(getComputedStyle(document.querySelector('#root ' + s)).backgroundImage), i = new Image(); i.onload = () => ok(i.naturalWidth); i.onerror = () => ok(0); i.src = u ? u[1] : ''; if (!u) ok(0); }); return { off: ['.bd-seat', '.bd-ring'].map((s) => Math.hypot(c(s)[0] - c('.bd-disc')[0], c(s)[1] - c('.bd-disc')[1])), size: [await load('.bd-seat'), await load('.bd-ring b')] }; });
+        check(`${label}: 枠の絵が2枚とも出て、円盤石と中心がそろう`, f.off.every((v) => v < 0.6) && f.size[0] > 0 && f.size[0] === f.size[1], f);
+        await page.locator('#root .bd-tap').waitFor({ timeout: 90000 }); m = await measure(page, '#root .is-door'); }
       const ih = m.art.b - m.art.t, at = (p) => m.art.t + ih * p;
       if (tall) {
         check(`${label}: 絵の上が切れない・左右も切りすぎない`, at(ART[art].top) >= -0.5 && m.art.l >= -w * 0.02 && m.art.r <= w * 1.02, m.art);
@@ -87,9 +97,45 @@ const CASES = [
       }
     } finally { await ctx.close(); }
   };
+  // 枠の絵が遅い・届かない時。輪の見た目は、画面を写して、数字と同じ角度まで黄色いかを画素で数える
+  const cold = async ([name, late, w, h]) => {
+    const label = `${name}・${w}×${h}`, ctx = await browser.newContext({ viewport: { width: w, height: h }, serviceWorkers: 'block' }); let open; const gate = new Promise((r) => { open = r; });
+    try {
+      await ctx.route((u) => u.hostname !== 'localhost', (r) => r.abort());
+      for (const [n, how] of Object.entries(late)) await ctx.route(new RegExp(`door-frame-${n}\\.webp`), async (r) => { if (how === 'none') { await r.abort(); return; } await gate; await r.continue().catch(() => {}); });
+      await ctx.addInitScript(quietBootSeed());
+      await ctx.addInitScript(() => { const put = (k, v) => localStorage.setItem(k, JSON.stringify(v)); put('mh_title_art', 'xmas'); put('mh_breeder_name', 'テスト'); put('mh_breeder_icon', 'Mocchi'); put('mh_onboarded', true); put('mh_intro_done', true); put('mh_tutorial_seen_v1', true); put('mh_masu_migrated', true); put('mh_first_battle_done_v1', true); put('mh_assistant_selected_v1', 'mua'); });
+      const page = await ctx.newPage(); await page.goto(`http://localhost:${server.address().port}/monster-hero/index.html`, { waitUntil: 'commit' });
+      // 円盤石の外の輪(絵の枠と前の輪のどちらでも光る所)を、5度ごとに見る。黄色く光っている割合
+      const lit = async (root) => {
+        const at = await page.evaluate((s) => { const d = document.querySelector(s + ' .bd-disc').getBoundingClientRect(); const t = document.querySelector(s + ' .bd-tap'), q = t && t.getBoundingClientRect(); return { x: d.left + d.width / 2, y: d.top + d.height / 2, d: d.width, hide: q ? [q.left, q.top, q.right, q.bottom] : [0, 0, 0, 0] }; }, root);
+        const R = at.d / 2 + 16, clip = { x: Math.floor(at.x - R), y: Math.floor(at.y - R), width: Math.ceil(R * 2), height: Math.min(Math.ceil(R * 2), h - Math.floor(at.y - R)) };
+        const shot = (await page.screenshot({ clip })).toString('base64');
+        return page.evaluate(async ([b, cx, cy, d, limit, hide]) => { const i = new Image(); i.src = 'data:image/png;base64,' + b; await i.decode(); const c = document.createElement('canvas'); c.width = i.width; c.height = i.height; const g = c.getContext('2d'); g.drawImage(i, 0, 0); const px = g.getImageData(0, 0, i.width, i.height).data; let on = 0, n = 0;
+          for (let a = 2.5; a < 360; a += 5) { const t = a * Math.PI / 180; let y = 0, seen = 0; for (let r = d / 2 + 2; r <= d / 2 + 14; r += 1) { const X = Math.round(cx + r * Math.sin(t)), Y = Math.round(cy - r * Math.cos(t)); if (X < 0 || Y < 0 || X >= i.width || Y >= Math.min(i.height, limit) || (X >= hide[0] && X <= hide[2] && Y >= hide[1] && Y <= hide[3])) continue; seen++; const k = (Y * i.width + X) * 4; if (px[k] > 150 && px[k] - px[k + 2] > 90) y++; } if (seen > 8) { n++; if (y >= 4) on++; } }
+          return on / n; }, [shot, at.x - clip.x, at.y - clip.y, at.d, clip.height, at.hide.map((v, k) => v - (k % 2 ? clip.y : clip.x))]); // 横の画面では「画面をタップ」の帯が輪の下を隠すので、そこは数えない
+      };
+      await page.waitForFunction(() => { const e = document.querySelector('.is-door .bd-pct'); return e && parseInt(e.textContent, 10) >= 25; }, null, { timeout: 60000 });
+      await page.waitForTimeout(500);
+      const half = await page.evaluate(() => { const h = document.documentElement; return { plain: h.classList.contains('bd-plain'), framed: h.classList.contains('bd-framed'), seat: getComputedStyle(document.querySelector('.is-door .bd-seat')).backgroundImage.includes('door-frame') }; });
+      check(`${label}: 絵がそろうまでは前の軽い輪を出し、片方だけの絵は出さない`, half.plain && !half.framed && !half.seat, half);
+      // 写す前と後の数字のあいだ(±6%)に、光っている割合が入る。静的な画面から本体の画面へ替わる所に当たったら、もう1度写す
+      let mid = null; for (let k = 0; k < 4 && !(mid && mid.ok); k++) { const pct = () => page.evaluate(() => { const e = document.querySelector('.is-door .bd-pct'); return e ? parseInt(e.textContent, 10) / 100 : 1; }); const from = await pct(), v = await lit('.is-door').catch(() => -1), to = await pct(); mid = { from, v, to, ok: v >= from - .06 && v <= to + .06 }; }
+      check(`${label}: 読み込みの途中で、数字と同じだけ輪が伸びている`, mid.ok, mid);
+      await page.locator('#root .bd-tap').waitFor({ timeout: 90000 }); await page.waitForTimeout(500);
+      const full = await lit('#root .is-door');
+      check(`${label}: 絵が無いまま押せるようになり(起動が絵を待たない)、100% の輪が光っている`, full > 0.9, full);
+      if (Object.values(late).includes('late')) {
+        open(); await page.waitForFunction(() => document.documentElement.classList.contains('bd-framed'), null, { timeout: 15000 }); await page.waitForTimeout(400);
+        const f = await page.evaluate(() => [getComputedStyle(document.querySelector('#root .bd-seat')).backgroundImage.includes('door-frame-unlit'), getComputedStyle(document.querySelector('#root .bd-ring b')).backgroundImage.includes('door-frame-lit')]);
+        check(`${label}: 遅れて届いたら、絵の枠に替わる`, f.every(Boolean) && await lit('#root .is-door') > 0.9, f);
+      }
+    } finally { open(); await ctx.close(); }
+  };
+  const COLD = [['光る枠だけ遅い', { lit: 'late' }], ['光る枠だけ届かない', { lit: 'none' }], ['2枚とも届かない', { lit: 'none', unlit: 'none' }]].flatMap(([n, l]) => [[320, 568], [844, 390]].map(([w, h]) => [n, l, w, h]));
   try {
     // クリスマスは本体まで通す(1つ数秒)。ハロウィンとクラシックは静的な画面で同じ決まりを見る。4つずつ同時に進める
-    const jobs = [...CASES.map((c) => () => one(c, 'xmas', true)), ...['halloween', 'classic'].flatMap((a) => CASES.map((c) => () => one(c, a, false)))];
+    const jobs = [...COLD.map((c) => () => cold(c)), ...CASES.map((c) => () => one(c, 'xmas', true)), ...['halloween', 'classic'].flatMap((a) => CASES.map((c) => () => one(c, a, false)))];
     const run = async () => { for (let j = jobs.shift(); j; j = jobs.shift()) await j().catch((e) => check('最後まで進める', false, String(e.message).slice(0, 200))); };
     await Promise.all([run(), run(), run(), run()]);
   } finally { await browser.close(); server.closeAllConnections(); server.close(); }
