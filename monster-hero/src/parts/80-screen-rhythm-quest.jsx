@@ -829,10 +829,13 @@ const beatQuestTurnAfter = () => {
 //   話の番号は章をまたいだ通し番号(第1章 1〜10・第2章 11〜20 = 第2章の第1〜10話。2026-12-13 第2章を足したとき。キーも形も変えず番号を足すだけ)
 const BEAT_QUEST_STORY_KEY = 'mh_beat_quest_story_v2'; // 体験版の再開で全員1から(12/17・_v1 は消さず読まないだけ。BEAT_QUEST_FRESH_NOTE)
 const beatQuestStoryNormalize = (raw) => {
-  const nums = (a) => [...new Set((Array.isArray(a) ? a : []).map(Number).filter((n) => Number.isInteger(n) && n >= 1 && n <= 99))].sort((x, y) => x - y);
+  const nums = (a) => [...new Set((Array.isArray(a) ? a : []).map(Number).filter((n) => Number.isInteger(n) && n >= 1 && n <= BEAT_QUEST_STORY_NO_MAX))].sort((x, y) => x - y);
   const o = raw && typeof raw === 'object' ? raw : {};
   return { v: 1, started: nums(o.started), cleared: nums(o.cleared) };
 };
+// 話の番号の上限(通し番号)。最終話は第120話(第12章)。前は 99 で切っていて、第100話から先の「見た」「勝った」が残らなかった(コーデックス3が発見・12/19)。
+//   キーも形も変えない(1〜99 の記録はそのまま読める)。先の章を足しても足りるよう、最終話より広く取る
+const BEAT_QUEST_STORY_NO_MAX = 999;
 // 話ごとの山場の敵(実装済みのマスモンか、ビートクエストだけの敵)。強さは話の番号で上がる(第1話 0.45倍 → 第10話 約0.95倍 / 今週のボスの体力 1250・攻撃 1.0 を1とする)
 //   第1章の第3話〜第10話は hp・atk を行に持つ(体験版 GAPS #4・窓口の判断 12/15): 推奨Lv・成績50% で勝つ割合が約半分・成績60% でほぼ勝てる体力にし、
 //   攻撃は式の約1.6倍(推奨Lvより大きく低い Lv では倒れやすい)。山場は4ラウンドの勝負なので、体力は推奨Lvで4ラウンドに与えるダメージから話ごとに決めた
