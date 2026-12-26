@@ -1,0 +1,4 @@
+for(let i=0;i<30&&!(await ev(()=>!!document.querySelector('[data-rhythm-hub-party]')));i++){await click('[data-rhythm-mode-hub]');await page.waitForTimeout(400);}
+await click('[data-rhythm-hub-intro-ok]');await page.waitForTimeout(600);
+return await ev(()=>{const s=BEAT_QUEST_STORE.get(),eq=beatQuestEquipOf(s,true);const p=beatQuestFieldParty(s.party,s.starter);
+ return{hub:[...document.querySelectorAll('[data-rhythm-hub-slot]')].map(x=>x.innerText.replace(/\s+/g,' ')),members:p.members.map(m=>{const key=beatQuestMemberKey(m),fx=beatQuestMemberEquipFx(eq,key,m.sp,beatQuestMemberStats(m).lv).fx;const b=beatQuestTurnStart({party:p,boss:beatQuestStoryBossOf(2),tier:2,equip:eq,progression:true});const x=b.members.find(y=>y.sp===m.sp);return{sp:m.sp,base:beatQuestMemberStats(m),gear:bqgStatsOf(m,fx,true),battle:[x.atk,x.def,x.hpMax,x.speed]};}),end:typeof BEAT_QUEST_TRIAL_END==='object'&&BEAT_QUEST_TRIAL_END};});
