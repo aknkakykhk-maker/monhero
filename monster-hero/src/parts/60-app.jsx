@@ -5617,6 +5617,7 @@ function MonsterHeroGame() {
   const [expeditionNew, setExpeditionNew] = useState({ badge: false, hint: false }); // まだ遠征を開いていない人の「NEW」と吹き出し
   const expeditionHintHoldRef = useRef(false); // この起動でほかの知らせが出た。吹き出しは次の起動に回す
   useEffect(() => { if (updateGuideQueue.length > 0) expeditionHintHoldRef.current = true; }, [updateGuideQueue.length]);
+  const [expeditionTeamSaved, setExpeditionTeamSaved] = useState(null); // 遠征だけの編成(45-expedition-team.jsx)。null は「まだ変えていない」= AUTO設定の編成
   const [expeditionChip, setExpeditionChip] = useState(null);   // ホームの札の数。null は「はじめる」
   const expeditionEndingRef = useRef(false);                    // 締めるのを待っている(二度押し止め)
   const expeditionAfterRunRef = useRef(false);                  // 締めた後、ホームでなく遠征の画面へ移る
@@ -5919,7 +5920,7 @@ function MonsterHeroGame() {
     const ids = expeditionIdsRef.current, song = expeditionSongRef.current, scale = Number(loopScale) || RHYTHM_PLAY_RUN_LOOP_SCALE;
     expeditionSongRef.current = null;
     const state = await updateExpedition(cur => expeditionAddLoops(cur, count, ids, song));
-    return { expedition: true, loops: count, total: expeditionLaps(state, expeditionDefaultDifficulty(state, ids, state.prefs.policy, autoSettings?.quickRun?.difficulty)), xp: 0, gold: 0, bond: 0, psyche: 0, shard: 0, fromLoop: 0, toLoop: 0,
+    return { expedition: true, loops: count, total: expeditionLaps(state, expeditionDefaultDifficulty(state, ids, state.prefs.policy, expeditionPlan().difficulty)), xp: 0, gold: 0, bond: 0, psyche: 0, shard: 0, fromLoop: 0, toLoop: 0,
       scale, eventBoosted: scale > RHYTHM_PLAY_RUN_LOOP_SCALE, cleared, baseLoops: expeditionInt(baseLoops) || count };
   };
   const awardRhythmPlayRunLoops = async (loops, loopScale = RHYTHM_PLAY_RUN_LOOP_SCALE, {
@@ -8676,6 +8677,7 @@ function MonsterHeroGame() {
       setEditingPartySetIndex(normalizedPartySets.activeIndex);
       const activeMonsterRoster = normalizedPartySets.rosters[normalizedPartySets.activeIndex];
       setMonsterRosterIds(activeMonsterRoster);
+      setExpeditionTeamSaved(normalizeExpeditionTeam(await storeGet(EXPEDITION_TEAM_KEY, null, false)));
       const savedAutoSettings = normalizeAutoSettings(await storeGet(AUTO_SETTINGS_KEY, DEFAULT_AUTO_SETTINGS, false), activeMonsterRoster, Object.keys(QUICK_DIFFICULTY_SETTINGS));
       setAutoSettings(savedAutoSettings);
       setDraftAutoSettings(savedAutoSettings);
@@ -12434,10 +12436,21 @@ function MonsterHeroGame() {
   // 引く(遠征)のと配る(いつものごほうび)のを、1つの取引で書く。1つでも書けなければ全部を元へ戻す。二度押しは錠で止める
   //   bondOf(合計の配り先の表, マスモン, 上限) が { マスモンのid: 絆経験値 } を返す。無ければおまかせ
   const expeditionClaimingRef = useRef(false);
+  // いま遠征に出る編成。遠征だけの編成があればそれ、無ければ AUTO設定。編成(M/B管理)に居ないモンスターは、もう居ない物と見る(AUTO設定の読み込みと同じ)
+  const expeditionPlan = () => expeditionPlanOf(expeditionTeamSaved, autoSettings, entry => (monsterRosterIds || []).includes(entry) && !!resolveRosterEntryToMon(entry));
   const expeditionBondAwards = (gain) => {
-    const heroMon = resolveRosterEntryToMon(autoSettings?.quickRun?.heroRosterEntry);
-    const allyIds = (Array.isArray(autoSettings?.allies) ? autoSettings.allies : []).map(ally => resolveRosterEntryToMon(ally?.rosterEntry)).filter(mon => mon && mon.masuId != null).map(mon => mon.masuId);
+    const plan = expeditionPlan(), heroMon = resolveRosterEntryToMon(plan.hero);
+    const allyIds = plan.allies.map(ally => resolveRosterEntryToMon(ally?.rosterEntry)).filter(mon => mon && mon.masuId != null).map(mon => mon.masuId);
     return buildRunBondAwards({ gain, heroMasuId: heroMon?.masuId ?? null, participantMasuIds: allyIds, monsterRosterIds, masuMons: masuMonsRef.current || masuMons });
+  };
+  // 編成を保存する。難易度は、遠征の画面で選ぶ難易度(前の選び方)と同じ物なので、そちらにも入れる
+  const saveExpeditionTeam = async (draft) => {
+    const next = normalizeExpeditionTeam(draft);
+    if (!next || isStorageWriteBlocked()) return false;
+    if (!await saveStoredValuesOrRollback([{ key: EXPEDITION_TEAM_KEY, before: expeditionTeamSaved, next }], expeditionStored, storeSet)) return false;
+    setExpeditionTeamSaved(next);
+    if (next.difficulty) await updateExpedition(state => (state.prefs.difficulty === next.difficulty ? state : { ...state, prefs: { ...state.prefs, difficulty: next.difficulty } }));
+    return true;
   };
   // 受け取った後の自動限界突破で使う数の見込み。受け取った後の残高と絆で、本物と同じ関数を通す(何も書かない)。使わない時は null
   const expeditionBreakForecast = ({ difficulty: id, loops, policy, gains }) => {
@@ -12463,7 +12476,7 @@ function MonsterHeroGame() {
         const count = Math.floor(Number(loops)), mode = normalizeQuickRewardPolicy(policy), got = expeditionRewards(id, count, mode), masus = masuMonsRef.current || masuMons;
         const lvBefore = levelInfo(breederXpRef.current), nextXp = breederXpRef.current + got.xp, lvAfter = levelInfo(nextXp), levels = Math.max(0, lvAfter.level - lvBefore.level);
         const awards = got.bond > 0 ? expeditionBondAwards(got.bond) : [], total = awards.reduce((sum, a) => sum + a.gain, 0);
-        const plan = free ? expeditionFreeBond(total, alloc, masus, lvBefore.level) : expeditionAutoBond(awards, masus, lvBefore.level);
+        const plan = free ? expeditionFreeBond(total, alloc, masus, lvBefore.level, awards) : expeditionAutoBond(awards, masus, lvBefore.level);
         if (free && got.bond > 0 && plan.rest !== 0) return { ok: false, reason: 'rest' };
         const bonds = [];
         const nextMasus = masus.map(m => {
@@ -12477,7 +12490,9 @@ function MonsterHeroGame() {
         if (got.psyche > 0) nextItems[BREAKTHROUGH_ITEM_ID] = ownedItemCount(items, BREAKTHROUGH_ITEM_ID) + got.psyche;
         if (got.shard > 0) nextItems[HERO_PROOF_SHARD_ITEM_ID] = ownedItemCount(items, HERO_PROOF_SHARD_ITEM_ID) + got.shard;
         const clears = clearsBefore + count;
-        const nextState = { ...spent, prefs: { policy: mode, difficulty: id, free: got.bond > 0 ? free : before.prefs.free, alloc: got.bond > 0 && free ? alloc : before.prefs.alloc } };
+        // 空きがあるのに0%のまま受け取った編成のモンスターは、決めた事として覚える(次から知らせない)。上限で入らなかった物は入れない
+        const zero = got.bond > 0 && free ? awards.map(a => String(a.masuId)).filter(id => !(alloc[id] > 0) && masus.some(m => String(m.id) === id && expeditionBondRoom(m, lvBefore.level) > 0)) : before.prefs.zero;
+        const nextState = { ...spent, prefs: { policy: mode, difficulty: id, free: got.bond > 0 ? free : before.prefs.free, alloc: got.bond > 0 && free ? alloc : before.prefs.alloc, zero } };
         const entries = [{ key: EXPEDITION_KEY, before, next: normalizeExpedition(nextState) }, { key: 'mh_gold', before: goldRef.current, next: nextGold }, { key: 'mh_owned_items', before: items, next: nextItems },
           { key: clearKey, before: clearsBefore, next: clears }];
         if (got.xp > 0) entries.push({ key: 'mh_breeder_xp', before: breederXpRef.current, next: nextXp });
@@ -12499,13 +12514,13 @@ function MonsterHeroGame() {
     } finally { expeditionClaimingRef.current = false; }
   };
   // 検査の口(tools/run/expedition-*-check.js)。検査が window.__mhExpeditionPreview を立てた時だけある
-  if (typeof window !== 'undefined' && window.__mhExpeditionPreview === true) window.__mhExpeditionProbe = { claim: claimExpedition, flush: flushExpeditionTime, loops: (n) => awardRhythmPlayRunLoops(n), trial: () => ({ on: !!expeditionTrial, laps: expeditionTrial?.laps, stage: runStageRef.current, template: repeatRunTemplateRef.current?.difficulty || null }),
+  if (typeof window !== 'undefined' && window.__mhExpeditionPreview === true) window.__mhExpeditionProbe = { claim: claimExpedition, flush: flushExpeditionTime, loops: (n) => awardRhythmPlayRunLoops(n), trial: () => ({ on: !!expeditionTrial, laps: expeditionTrial?.laps, stage: runStageRef.current, template: repeatRunTemplateRef.current?.difficulty || null, slots: slots.map(mon => (mon ? String(mon.masuId ?? mon.id) : null)) }),
     run: () => { const ok = startQuickRunFromRhythm(); if (ok) returnToBackgroundRun(); return ok; }, go: (screen) => setGameState(screen), home: () => returnToHome(),
     now: () => ({ screen: gameStateNowRef.current, stage: runStageRef.current, wave, hp: enemy ? enemy.hp : null, loops: quickRunProgressRef.current?.loops || 0, infinite: autoRepeatRef.current, gold: goldRef.current }) };
   // ===== 遠征の画面(45-expedition-ui.jsx)とのつなぎ =====
   const refreshExpeditionChip = async () => {
     if (!expeditionOn()) return;
-    const state = await flushExpeditionTime(), id = expeditionDefaultDifficulty(state, expeditionIdsRef.current, state.prefs.policy, autoSettings?.quickRun?.difficulty);
+    const state = await flushExpeditionTime(), id = expeditionDefaultDifficulty(state, expeditionIdsRef.current, state.prefs.policy, expeditionPlan().difficulty);
     setExpeditionChip(state.started || Object.keys(state.pace).length ? (id ? expeditionLaps(state, id) : 0) : null);
     const tutorial = await loadExpeditionTutorial(), fresh = expeditionHomeNew(state, tutorial, expeditionIdsRef.current);
     setExpeditionNew({ badge: fresh, hint: fresh && !tutorial.home && !expeditionHintHoldRef.current });
@@ -12519,11 +12534,11 @@ function MonsterHeroGame() {
   // 遠征は1つの画面(EXPEDITION)。ホームの上に重ねると、開いている間にホームのお話や知らせが始まってしまう
   const openExpedition = (view) => { setExpeditionView(view); setGameState('EXPEDITION'); };
   const closeExpedition = () => { setExpeditionView(null); if (gameStateNowRef.current === 'EXPEDITION') setGameState('HOME'); };
-  const expeditionTrialTemplate = (id) => repeatTemplateFromAutoSettings({ ...autoSettings, quickRun: { ...(autoSettings?.quickRun || {}), difficulty: id } });
+  const expeditionTrialTemplate = (id) => { const plan = expeditionPlan(); return repeatTemplateFromAutoSettings({ quickRun: { heroRosterEntry: plan.hero, distance: plan.distance, difficulty: id } }); };
   const startExpeditionTrial = (id) => {
     if (runStageRef.current && !runResultFinishedRef.current) return 'いまの周回を止めてから押してください';
     const template = expeditionTrialTemplate(id);
-    if (!template) return 'AUTO設定で勇者モンを決めてください';
+    if (!template) return '「編成を変える」で勇者モンを決めてください';
     const back = repeatRunTemplateRef.current;
     repeatRunTemplateRef.current = template;
     expeditionRollRef.current = null;
@@ -12573,18 +12588,24 @@ function MonsterHeroGame() {
   }, [expeditionTrial, runStage, gameState]);
   // 遠征の顔ぶれ(勇者モン・供モン)。遠征の画面と、フレンドに見せる「遠征中」で同じ物を使う
   const expeditionTeamNow = () => {
-    const hero = resolveRosterEntryToMon(autoSettings?.quickRun?.heroRosterEntry);
-    const allies = (Array.isArray(autoSettings?.allies) ? autoSettings.allies : []).map(ally => resolveRosterEntryToMon(ally?.rosterEntry)).filter(Boolean);
+    const plan = expeditionPlan(), hero = resolveRosterEntryToMon(plan.hero);
+    const allies = plan.allies.map(ally => resolveRosterEntryToMon(ally?.rosterEntry)).filter(Boolean);
     const same = (a, b) => (a.masuId != null || b.masuId != null ? String(a.masuId) === String(b.masuId) : a.id === b.id), first = hero || (monsterRosterIds || []).map(resolveRosterEntryToMon).find(Boolean);
-    return { hero, allies, team: [first, ...allies].filter(Boolean).filter((mon, i, list) => list.findIndex(other => same(mon, other)) === i).slice(0, 4) };
+    return { plan, hero, allies, team: [first, ...allies].filter(Boolean).filter((mon, i, list) => list.findIndex(other => same(mon, other)) === i).slice(0, 4) };
   };
   friendLatestRef.current.nowOf = () => ({ play: rhythmPlay, battle: runStage ? { mode: runMode, wave, hero: mainHero?.id } : null, team: expeditionOn() ? expeditionTeamNow().team.map(mon => mon.id) : [] });
+  // 組み直す画面に並べるモンスター。AUTO設定で選べる顔ぶれと同じ
+  const expeditionRosterRows = () => autoSettingsCandidates().map(entry => {
+    const mon = resolveRosterEntryToMon(entry), masu = entry.startsWith('masu:') ? getMasuMon(entry.slice(5)) : null, base = masu ? ALL_PLAYER_MONSTERS[masu.baseId] : mon;
+    return { entry, mon, name: mon.masuName || mon.name, power: formatMonsterPower(masu ? masuPowerOf(masu) : monsterPowerOf(mon)), aptitude: masu ? resolveMasuDistAptitude(masu, base) : RANGE_LABELS.map((_, i) => getDistAptitude(mon, i)) };
+  });
   const expeditionApi = {
+    saveTeam: saveExpeditionTeam,
     load: async () => {
-      const state = await flushExpeditionTime(), tutorial = await loadExpeditionTutorial(), all = masuMonsRef.current || masuMons, { hero, allies, team } = expeditionTeamNow();
+      const state = await flushExpeditionTime(), tutorial = await loadExpeditionTutorial(), all = masuMonsRef.current || masuMons, { plan, hero, allies, team } = expeditionTeamNow();
       const inRoster = new Set((monsterRosterIds || []).map(String));
       const slotOf = (id) => (hero && String(hero.masuId) === id ? '勇者' : allies.some(mon => String(mon.masuId) === id) ? '供' : inRoster.has(`masu:${id}`) ? '控え' : '編成外');
-      return { state, tutorial, ids: expeditionIdsRef.current, first: expeditionDefaultDifficulty(state, expeditionIdsRef.current, state.prefs.policy, autoSettings?.quickRun?.difficulty), team, ready: !!hero && autoQuickRunConfigured(autoSettings), cap: levelInfo(breederXpRef.current).level,
+      return { state, tutorial, ids: expeditionIdsRef.current, first: expeditionDefaultDifficulty(state, expeditionIdsRef.current, state.prefs.policy, expeditionPlan().difficulty), team, ready: !!hero && Number.isInteger(plan.distance) && (plan.own || !!plan.difficulty), plan, roster: expeditionRosterRows(), cap: levelInfo(breederXpRef.current).level,
         masus: all.filter(m => m && m.id != null && Object.prototype.hasOwnProperty.call(m, 'bondXp')).map(m => { const mon = mergeMasuIntoMon(m), slot = slotOf(String(m.id)); return { masu: m, mon, name: m.name || mon?.name || '', slot, inRoster: slot !== '編成外' }; }).filter(row => row.mon) };
     },
     claim: claimExpedition,
@@ -12596,7 +12617,7 @@ function MonsterHeroGame() {
     markTutorial: markExpeditionTutorial,
     assistant: () => ({ assistant: activeAssistant, callName: assistantCallName(breederName, assistantBondLevelNow, assistantCallStyles[activeAssistant?.id] || null, activeAssistant?.id) }),
     fold: (folded) => updateExpedition(state => ({ ...state, folded })),
-    setup: (quick) => { setExpeditionView(null); if (quick) setGameState('BATTLE_SYSTEM_SELECT'); else openAutoSettings(); },
+    setup: () => { setExpeditionView(null); setGameState('BATTLE_SYSTEM_SELECT'); },
   };
   const renderExpedition = () => {
     if (!expeditionOn() || bootPhase !== 'GAME') return null;
@@ -20791,7 +20812,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
         const settingIndex=[2,4,6].indexOf(wave);
         const choice=settingIndex>=0?chooseAutoAllyJoin({
           pool:joinCandidatePool(), activeMons:slots.filter(Boolean), heroId:mainHero?.id,
-          setting:autoSettings.allies[settingIndex], slots,
+          setting:(expeditionTrial?expeditionPlan():autoSettings).allies[settingIndex], slots, // 力だめしの間は、遠征だけの編成の供モン
         }):null;
         if(!choice){
           stopAllAuto();
@@ -22569,7 +22590,8 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
               {/* モンヒロビートから∞周回を始めるための事前設定(docs/spec/QUICK_RHYTHM_LINK.md PR5)。
                   3つとも決めたときだけ使う。決めていないあいだは、これまでどおり
                   「1周目に自分で組んだ編成」をそのまま繰り返す */}
-              <section data-auto-settings-section="quickRun" className="space-y-3"><div><h3 className="text-[13px] font-black text-indigo-200">{quickBackgroundOff?'3. 遠征に出る編成':'3. モンヒロビート中に回すクイック周回'}</h3><p className="text-[11px] leading-relaxed text-slate-400 mt-1" style={JA_LABEL_STYLE}>{jaWrap(quickBackgroundOff?'3つ決めると、遠征の「力だめし」に出られます':'3つ決めると使えます(難易度はクイックでクリア済みのもの)')}</p></div><div data-mb-auto-ally className={`${SCREEN_PANEL_CLASS} space-y-2`}>{homeRefreshOn()&&<RefreshMbStand mon={refreshRosterMons([draftAutoSettings.quickRun?.heroRosterEntry],masuMons,1)[0]}/>}<label className="block text-[12px] font-black text-white" htmlFor="auto-quick-hero">勇者モン</label><select id="auto-quick-hero" value={draftAutoSettings.quickRun?.heroRosterEntry||''} onChange={event=>updateDraftAutoQuickRun({heroRosterEntry:event.target.value||null})} className="w-full min-h-[48px] min-w-0 rounded-xl border border-white/10 bg-slate-950 px-3 text-sm font-bold text-white"><option value="">使わない（まだ決めていない）</option>{monsterRosterIds.filter(entry=>!!resolveRosterEntryToMon(entry)).map(entry=><option key={entry} value={entry}>{autoRosterLabel(entry)}</option>)}</select>{renderAutoAllySummary(draftAutoSettings.quickRun?.heroRosterEntry)}<div><div className="text-[11px] font-black text-slate-300 mb-1.5">配置距離</div><div className="grid grid-cols-4 gap-1">{ranges.filter(([slot])=>slot!==null).map(([slot,label])=><button key={label} onClick={()=>updateDraftAutoQuickRun({distance:slot})} aria-pressed={draftAutoSettings.quickRun?.distance===slot} className={`min-h-[44px] min-w-0 rounded-xl border text-[10px] font-black active:scale-95 ${RANGE_STYLES[slot].labelBg} ${RANGE_STYLES[slot].border} ${draftAutoSettings.quickRun?.distance===slot?'!border-2 !border-[#fde047]':'opacity-50'}`}>{draftAutoSettings.quickRun?.distance===slot&&'✓'}{label}</button>)}</div></div><div><label className="block text-[11px] font-black text-slate-300 mb-1.5" htmlFor="auto-quick-difficulty">難易度</label><select id="auto-quick-difficulty" value={draftAutoSettings.quickRun?.difficulty||''} onChange={event=>updateDraftAutoQuickRun({difficulty:event.target.value||null})} className="w-full min-h-[48px] min-w-0 rounded-xl border border-white/10 bg-slate-950 px-3 text-sm font-bold text-white"><option value="">未設定</option>{Object.entries(QUICK_DIFFICULTY_SETTINGS).map(([key,setting])=>{const unlocked=isAutoQuickRunDifficultyAllowed(key,quickClearCounts);return <option key={key} value={key} disabled={!unlocked}>{setting.label}{unlocked?'':'（クイック未クリア）'}</option>;})}</select></div>{!quickBackgroundOff&&<div><div className="text-[11px] font-black text-slate-300 mb-1.5">{QUICK_RUN_ANYWHERE_RELEASE?'ゲーム・モンヒロビート・助手ライフを開いたら自動で始める':'モンヒロビート・助手ライフを開いたら自動で始める'}</div><button type="button" data-auto-quick-run-autostart aria-pressed={draftAutoSettings.quickRun?.autoStart===true} disabled={!autoQuickRunConfigured(draftAutoSettings)} onClick={()=>updateDraftAutoQuickRun({autoStart:!(draftAutoSettings.quickRun?.autoStart===true)})} className={`flex min-h-[48px] w-full items-center justify-between gap-2 rounded-xl border px-3 text-left active:scale-[.99] disabled:opacity-40 ${draftAutoSettings.quickRun?.autoStart===true?'border-fuchsia-300 bg-fuchsia-900/50':'border-white/10 bg-slate-950'}`}><span className="min-w-0 flex-1 text-[11px] font-black text-white">{draftAutoSettings.quickRun?.autoStart===true?'ON（開いたらすぐ回しはじめる）':'OFF（自分で「始める」を押す）'}</span><span className={`shrink-0 rounded-full px-2 py-0.5 text-[10px] font-black ${draftAutoSettings.quickRun?.autoStart===true?'bg-fuchsia-500 text-white':'bg-slate-700 text-slate-300'}`}>{draftAutoSettings.quickRun?.autoStart===true?'ON':'OFF'}</span></button><p className="mt-1 text-[11px] leading-relaxed text-slate-400" style={JA_LABEL_STYLE}>{jaWrap('曲選びの上の帯から、いつでも止められます')}</p></div>}{!quickBackgroundOff&&<div className="pt-1"><AssistantBubble scene="autoQuickRunSettings" compact/></div>}<p className="text-[11px] leading-relaxed text-slate-400">{quickBackgroundOff?(autoQuickRunConfigured(draftAutoSettings)?'3つとも決まっています。ホームの「遠征」から出発できます。':'まだ出発できません（3つとも決めてください）。'):autoQuickRunConfigured(draftAutoSettings)?'✅ 3つとも決まっています。モンヒロビートから周回を始められます。':'まだ使えません（3つとも決めると使えます）。'}</p></div></section>
+              {quickBackgroundOff?<section data-auto-settings-section="quickRun" className="space-y-3"><div><h3 className="text-[13px] font-black text-indigo-200">3. 遠征の編成</h3><p className="text-[11px] leading-relaxed text-slate-400 mt-1" style={JA_LABEL_STYLE}>{jaWrap('AUTO設定とは別に、遠征の画面で決めます')}</p></div><button type="button" data-auto-to-expedition onClick={()=>openExpedition('team')} className="mhg-plate thin wide w-full"><span>遠征の編成へ ▶</span></button></section>:
+              <section data-auto-settings-section="quickRun" className="space-y-3"><div><h3 className="text-[13px] font-black text-indigo-200">{quickBackgroundOff?'3. 遠征に出る編成':'3. モンヒロビート中に回すクイック周回'}</h3><p className="text-[11px] leading-relaxed text-slate-400 mt-1" style={JA_LABEL_STYLE}>{jaWrap(quickBackgroundOff?'3つ決めると、遠征の「力だめし」に出られます':'3つ決めると使えます(難易度はクイックでクリア済みのもの)')}</p></div><div data-mb-auto-ally className={`${SCREEN_PANEL_CLASS} space-y-2`}>{homeRefreshOn()&&<RefreshMbStand mon={refreshRosterMons([draftAutoSettings.quickRun?.heroRosterEntry],masuMons,1)[0]}/>}<label className="block text-[12px] font-black text-white" htmlFor="auto-quick-hero">勇者モン</label><select id="auto-quick-hero" value={draftAutoSettings.quickRun?.heroRosterEntry||''} onChange={event=>updateDraftAutoQuickRun({heroRosterEntry:event.target.value||null})} className="w-full min-h-[48px] min-w-0 rounded-xl border border-white/10 bg-slate-950 px-3 text-sm font-bold text-white"><option value="">使わない（まだ決めていない）</option>{monsterRosterIds.filter(entry=>!!resolveRosterEntryToMon(entry)).map(entry=><option key={entry} value={entry}>{autoRosterLabel(entry)}</option>)}</select>{renderAutoAllySummary(draftAutoSettings.quickRun?.heroRosterEntry)}<div><div className="text-[11px] font-black text-slate-300 mb-1.5">配置距離</div><div className="grid grid-cols-4 gap-1">{ranges.filter(([slot])=>slot!==null).map(([slot,label])=><button key={label} onClick={()=>updateDraftAutoQuickRun({distance:slot})} aria-pressed={draftAutoSettings.quickRun?.distance===slot} className={`min-h-[44px] min-w-0 rounded-xl border text-[10px] font-black active:scale-95 ${RANGE_STYLES[slot].labelBg} ${RANGE_STYLES[slot].border} ${draftAutoSettings.quickRun?.distance===slot?'!border-2 !border-[#fde047]':'opacity-50'}`}>{draftAutoSettings.quickRun?.distance===slot&&'✓'}{label}</button>)}</div></div><div><label className="block text-[11px] font-black text-slate-300 mb-1.5" htmlFor="auto-quick-difficulty">難易度</label><select id="auto-quick-difficulty" value={draftAutoSettings.quickRun?.difficulty||''} onChange={event=>updateDraftAutoQuickRun({difficulty:event.target.value||null})} className="w-full min-h-[48px] min-w-0 rounded-xl border border-white/10 bg-slate-950 px-3 text-sm font-bold text-white"><option value="">未設定</option>{Object.entries(QUICK_DIFFICULTY_SETTINGS).map(([key,setting])=>{const unlocked=isAutoQuickRunDifficultyAllowed(key,quickClearCounts);return <option key={key} value={key} disabled={!unlocked}>{setting.label}{unlocked?'':'（クイック未クリア）'}</option>;})}</select></div>{!quickBackgroundOff&&<div><div className="text-[11px] font-black text-slate-300 mb-1.5">{QUICK_RUN_ANYWHERE_RELEASE?'ゲーム・モンヒロビート・助手ライフを開いたら自動で始める':'モンヒロビート・助手ライフを開いたら自動で始める'}</div><button type="button" data-auto-quick-run-autostart aria-pressed={draftAutoSettings.quickRun?.autoStart===true} disabled={!autoQuickRunConfigured(draftAutoSettings)} onClick={()=>updateDraftAutoQuickRun({autoStart:!(draftAutoSettings.quickRun?.autoStart===true)})} className={`flex min-h-[48px] w-full items-center justify-between gap-2 rounded-xl border px-3 text-left active:scale-[.99] disabled:opacity-40 ${draftAutoSettings.quickRun?.autoStart===true?'border-fuchsia-300 bg-fuchsia-900/50':'border-white/10 bg-slate-950'}`}><span className="min-w-0 flex-1 text-[11px] font-black text-white">{draftAutoSettings.quickRun?.autoStart===true?'ON（開いたらすぐ回しはじめる）':'OFF（自分で「始める」を押す）'}</span><span className={`shrink-0 rounded-full px-2 py-0.5 text-[10px] font-black ${draftAutoSettings.quickRun?.autoStart===true?'bg-fuchsia-500 text-white':'bg-slate-700 text-slate-300'}`}>{draftAutoSettings.quickRun?.autoStart===true?'ON':'OFF'}</span></button><p className="mt-1 text-[11px] leading-relaxed text-slate-400" style={JA_LABEL_STYLE}>{jaWrap('曲選びの上の帯から、いつでも止められます')}</p></div>}{!quickBackgroundOff&&<div className="pt-1"><AssistantBubble scene="autoQuickRunSettings" compact/></div>}<p className="text-[11px] leading-relaxed text-slate-400">{quickBackgroundOff?(autoQuickRunConfigured(draftAutoSettings)?'3つとも決まっています。ホームの「遠征」から出発できます。':'まだ出発できません（3つとも決めてください）。'):autoQuickRunConfigured(draftAutoSettings)?'✅ 3つとも決まっています。モンヒロビートから周回を始められます。':'まだ使えません（3つとも決めると使えます）。'}</p></div></section>}
               <section data-auto-breakthrough-bulk-settings data-auto-settings-section="breakthrough" className={`${SCREEN_PANEL_CLASS} space-y-3`}>
                 <div><h3 className="text-[13px] font-black text-cyan-200">4. AUTO∞ 自動限界突破</h3><p className="mt-1 text-[11px] font-bold leading-relaxed text-slate-400" style={JA_LABEL_STYLE}>{jaWrap('まとめて設定し、使い切らない数を残せます')}</p></div>
                 <div className="rounded-xl border border-white/10 bg-slate-950/60 p-3 space-y-2">
