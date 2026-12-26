@@ -103,9 +103,10 @@ if (fs.existsSync(imagesRoot)) walk(imagesRoot);
 // images/ を参照しているファイルはここに全部並べる。1つでも抜けると、そこからしか
 // 参照していない画像が「使われていない」と誤って出る(2026-09-05、曲のジャケットを
 // data/rhythm-mode.js から参照したときに実際に起きた)。
+// index.html は、起動の画面だけで使う絵(円盤石のはまる枠)があるので入れる(2026-12-26)。
 // キャッシュキーを付ける側の一覧(tools/stamp-version.js の IMAGE_HOST_FILES)とは
 // 役割が違うので別々に持つが、画像を参照するファイルを増やしたら**両方**へ足す。
-const sources = [...DATA_FILES, 'data/assistants.js', 'data/ally-monsters.js', 'data/enemy-monsters.js',
+const sources = ['index.html', ...DATA_FILES, 'data/assistants.js', 'data/ally-monsters.js', 'data/enemy-monsters.js',
   'data/rhythm-mode.js', 'data/rhythm-event.js', 'data/changelog.js', 'data/help.js', 'data/success-items.js', 'data/success-scenes.js', 'src/game-system.jsx']
   .map((rel) => path.join(WEB_ROOT, rel))
   .filter((p) => fs.existsSync(p))

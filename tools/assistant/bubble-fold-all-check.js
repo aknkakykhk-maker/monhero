@@ -56,7 +56,7 @@ const seed = () => {
     for (let i = 0; i < 12; i++) { if (!(await click(/^(確認|受け取る|閉じる|OK|スキップ|あとで)$/))) break; await page.waitForTimeout(500); }
   };
   const goSettings = async () => { await click(/^設定$/); await page.waitForTimeout(1500); for (let i = 0; i < 4; i++) { if (!(await click(/^(確認|閉じる|OK)$/))) break; await page.waitForTimeout(400); } };
-  const goHome = async () => { await click(/HOMEへ戻る/); await page.waitForTimeout(1200); };
+  const goHome = async () => { await click(/ホームへ戻る/); await page.waitForTimeout(1200); };
   const stateOf = () => page.evaluate(() => ({
     collapsed: !!document.querySelector('[data-bubble-collapsed]'),
     hasFold: !!document.querySelector('[data-bubble-collapse]'),
