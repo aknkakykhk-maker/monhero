@@ -1,0 +1,1 @@
+cd /tmp/claude-0/s/239763179475/scratchpad/lab; node tools/mode/rhythm-hell-mix.js --song $1 --variant $2 --hell-density $3 > /tmp/claude-0/s/239763179475/scratchpad/hell/d-$1-$2-$3.log 2>&1; echo "$1 v$2 d$3 $? $(grep '^Lv' /tmp/claude-0/s/239763179475/scratchpad/hell/d-$1-$2-$3.log)"

@@ -1,0 +1,10 @@
+import json,os,numpy as np,librosa
+from run2 import env,DT
+S=json.load(open('songs.json'))
+for k,b,z in(('walkure_short',162,96),('amakakeru_tsubasa',178,18),('stay_with_me',128,934)):
+    y=np.nan_to_num(np.load('cache/'+os.path.basename(S[k]['audio'])+'.npz')['y'].astype(np.float32));E=env(y);T=np.arange(len(E))*DT;h=30000/b
+    n=int((T[-1]-z)/h)-1;v=np.array([E[(T>z+i*h-20)&(T<z+i*h+40)].max() for i in range(n)]);v=v-np.convolve(v,np.ones(49)/49,'same');B=[0,n//4,n//2,3*n//4,n]
+    for a,e in zip(B,B[1:]):u=v[a:e];print(k,'8分の自己相関',int((z+a*h)/1000),'秒〜',{q:round(float(np.corrcoef(u[:-q],u[q:])[0,1]),2) for q in (1,2,3,4,5,6,8,9,12,16,18,24,32)})
+    C=librosa.feature.chroma_cqt(y=y,sr=11025,hop_length=256);tc=np.arange(C.shape[1])*256/11025*1000;p=2*h;m=int((T[-1]-z)/p)-2
+    ch=np.array([C[:,(tc>z+i*p)&(tc<z+(i+1)*p)].mean(1) for i in range(m)]);ch/=np.linalg.norm(ch,axis=1,keepdims=True)+1e-9;d=np.r_[0,1-(ch[1:]*ch[:-1]).sum(1)]
+    print('  和音の変わり目の自己相関(4分)',{q:round(float(np.corrcoef(d[1:-q],d[1+q:])[0,1]),2) for q in (1,2,3,4,5,6,8,9,12,16)},{q:[round(float(d[i::q].mean()/d.mean()),2) for i in range(q)] for q in (3,4,6)})

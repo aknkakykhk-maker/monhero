@@ -1,0 +1,7 @@
+# 曲 variant density precision  … 書いて手の決まりを見る(写しごと別の場所で)
+d=/tmp/claude-0/s/239763179475/scratchpad/hs/$1-$2-$3-$4; rm -rf $d; mkdir -p $d/monster-hero; cp -as /tmp/claude-0/s/239763179475/scratchpad/lab/tools $d/tools 2>/dev/null; cd $d; for x in /tmp/claude-0/s/239763179475/scratchpad/lab/monster-hero/*; do ln -s $x monster-hero/; done; rm monster-hero/data; mkdir monster-hero/data; cp /tmp/claude-0/s/239763179475/scratchpad/lab/monster-hero/data/*.js monster-hero/data/
+for f in rhythm-hell-mix.js; do rm tools/mode/$f; cp /tmp/claude-0/s/239763179475/scratchpad/lab/tools/mode/$f tools/mode/; done
+P=""; [ "$4" = p ] && P=",precision:true"
+sed -i "/^  $1:/{s/variant:[0-9]/variant:$2/;s/,hellDensity:[0-9.]*//;s/,precision:true//;s/},\$/,hellDensity:$3$P},/}" tools/mode/rhythm-hell-mix.js; grep "^  $1:" tools/mode/rhythm-hell-mix.js | grep -oE "variant.*" > conf.txt
+node --preserve-symlinks --preserve-symlinks-main tools/mode/rhythm-hell-mix.js --song $1 --write > log.txt 2>&1; e=$?
+echo "$1 v$2 d$3 $4 exit$e $(grep '^Lv' log.txt | grep -oE 'Lv.[0-9]+\(|交差[0-9]+' | tr '\n' ' ') $(node --preserve-symlinks --preserve-symlinks-main tools/mode/rhythm-chart-hand-rules-check.js 2>&1 | grep NG: | grep -oE "$1(/HELL/[a-z]+ [0-9]+→[0-9]+| Lv.[0-9]+ [0-9]+件)" | tr '\n' ' ')" >> /tmp/claude-0/s/239763179475/scratchpad/hs.txt; rm -rf $d

@@ -1,0 +1,9 @@
+const fs=require('fs'),[lab,wbar]=process.argv.slice(2);const p=f=>`${lab}/${f}`;
+// 曲, 前[拍,頭], 後[拍,頭,拍子], つなぎ目[前,後], hell-mix の前後
+const L=[['stay_with_me',440,934,468.75,4],['stay_with_me_short',474,968,468.75,4,-278.7,335],['amakakeru_tsubasa',2021,18,337.0787,3],['walkure_short',23,1207,370.3704,+wbar]];
+let h=fs.readFileSync(p('tools/mode/rhythm-hell-mix.js'),'utf8');
+for(const [id,a,b,beat,bar,s0,s1] of L){
+  const re=new RegExp(`(\\n\\s*${id}:\\{marker:'[^']+',(?:track:'[^']+',)?)zero:${a},beat:[\\d.]+`);h=h.replace(re,`$1zero:${b},beat:${beat}`);
+  for(const g of ['monster-hero/data/rhythm-mode.js','tools/mode/song-files/common.txt']){const f=p(g);let s=fs.readFileSync(f,'utf8');
+    const r=new RegExp(`\\[\\s*(352\\.962|288\\.802|277\\.743)\\d*,\\s*${a}(\\.0)?,\\s*4(,\\s*\\[\\[89000,\\s*-278\\.7\\]\\])?\\s*\\]`,'g');let n=0;s=s.replace(r,()=>{n++;return s1?`[${beat},${b},${bar},[[89000,${s1}]]]`:`[${beat},${b},${bar}]`;});fs.writeFileSync(f,s);console.log(lab.slice(-4),g,n);}}
+fs.writeFileSync(p('tools/mode/rhythm-hell-mix.js'),h);

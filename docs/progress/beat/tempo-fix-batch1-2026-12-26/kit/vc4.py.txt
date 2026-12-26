@@ -1,0 +1,7 @@
+# 出来上がりの動画の拍の音が、狙いの時刻にあるか
+import sys,mix4
+from vc import load,look
+for n in sys.argv[1:]:
+    y=load(f'{mix4.SC}vid/{n}.mp4');_,parts,now,new,_,_=mix4.J[n];s=0
+    for i,p in enumerate(parts):
+        for j,g in enumerate((now[i],new[i])):L=p[1]-p[0];look(y,s,L,p[0],g[0],g[1],f'{n} 区間{i+1} {"直" if j else "今"}');s+=L
