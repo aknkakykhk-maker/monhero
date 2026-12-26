@@ -17,7 +17,7 @@ const OUT = path.resolve(args[0] || '.'), MODE = opt('--mode', 'classic'), TAG =
 const SIZES = opt('--sizes', '390x844,320x568,844x390,1000x1240').split(',').map((s) => s.split('x').map(Number));
 const PORT = Number(opt('--port', '8941')), VIDEO = args.includes('--video'), SECS = Number(opt('--secs', '14')), ONLY = opt('--only', '');
 const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json', '.css': 'text/css', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.svg': 'image/svg+xml', '.mp3': 'audio/mpeg', '.ico': 'image/x-icon' };
-const HOOK = 'window.__dd={addPopup:(...a)=>addPopup(...a),setDistDmgBonus,setEnemy,setHp,setMaxHp,setWaveResult,setGameState,setShowBattleLog};\n';
+const HOOK = 'window.__dd={addPopup:(...a)=>addPopup(...a),setDistDmgBonus,setEnemy,setHp,setMaxHp,setWaveResult,setGameState,setShowBattleLog,setEnemyIntent,setEnemyNextIntent};\n';
 const serve = () => new Promise((resolve) => { const s = http.createServer((q, r) => {
   const rel = decodeURIComponent(q.url.split('?')[0]).replace(/^\/+/, '');
   const file = [OVER && path.join(path.resolve(OVER), rel), path.join(ROOT, rel)].find((f) => f && fs.existsSync(f) && !fs.statSync(f).isDirectory());
@@ -92,7 +92,10 @@ const open = async (page) => {
         if (!(await page.locator('[data-battle-speed="4"]').count())) throw new Error('×4 にできない');
         await page.locator('button[aria-label^="AUTO"]').first().dispatchEvent('click');
         const from = (Date.now() - t0) / 1000;
+        await page.evaluate(() => { window.__hit = { both: 0, over: 0 }; setInterval(() => { const n = [...document.querySelectorAll('[data-enemy-popup]')], p = document.querySelector('[data-enemy-skill-pill]>div'); if (!n.length || !p) return; window.__hit.both++; const q = p.getBoundingClientRect();
+          if (n.some((e) => { const r = e.getBoundingClientRect(), k = r.height * .15; return Math.min(r.right, q.right) - Math.max(r.left, q.left) > 2 && Math.min(r.bottom - k, q.bottom) - Math.max(r.top + k, q.top) > 2; })) window.__hit.over++; }, 100); });
         for (let k = 0; k < SECS * 2; k++) { await boost(); await page.waitForTimeout(500); }
+        const hit = await page.evaluate(() => window.__hit); console.log(`敵の技名の札と数字が同時に出た ${hit.both} 回・重なった ${hit.over} 回`); if (hit.over) ng++;
         await ctx.close(); const f = path.join(OUT, `video-${MODE}-${w}x${h}-${TAG}.webm`); fs.renameSync(await page.video().path(), f);
         console.log(`${f} 戦いは ${from.toFixed(1)} 秒から`); continue;
       }
@@ -101,6 +104,8 @@ const open = async (page) => {
         for (const [name, n] of [...SCENES, ['rush', 107711058026782]]) {
           await page.evaluate(({ name, n }) => { const d = window.__dd, crit = 'text-yellow-300 text-5xl font-black animate-bounce', hit = 'text-red-400 text-5xl font-black animate-bounce', sum = 'text-white text-3xl font-black';
             d.setDistDmgBonus([n / 1e8, n / 1e8, n / 1e8, 0.5]); d.setEnemy((e) => ({ ...e, hp: n * 3, maxHp: n * 4 }));
+            // 重なりやすい知らせ(「ためる！」「このあと◯距離へ」)をいつも出した状態で撮る
+            d.setEnemyIntent((i) => { window.__io = window.__io || i; return i && { ...i, type: 'CHARGE', label: 'ためる', notice: 'ためる' }; }); d.setEnemyNextIntent({ type: 'MOVE', targetDist: 2 });
             const hits = name === 'rush' ? [1, .9, .5, .9, 1] : [.55, .45]; let s = 0;
             hits.forEach((r, i) => { const v = Math.floor(n * r); s += v; d.addPopup(i % 2 ? `${v}!!` : `${v}`, 'enemy', i % 2 ? crit : hit); });
             d.addPopup(`合計 ${s}`, 'enemy', sum, `敵に 合計 ${s.toLocaleString()} ダメージ`);
@@ -113,6 +118,16 @@ const open = async (page) => {
             if (/\d/.test(t) && e.closest('[data-enemy-popups],[data-dist-chip],[data-tactics-board-popups],[data-enemy-hp-text]') && (r.left < -1 || r.right > innerWidth + 1)) out.push(`画面の外 ${t.slice(0, 30)} ${Math.round(r.left)}〜${Math.round(r.right)}`); }); return [...new Set(out)]; });
           const px = await page.evaluate(() => { const b = document.querySelector('[data-enemy-popups]'), r = b && b.getBoundingClientRect(); return r ? `敵の段 ${Math.round(r.width)}×${Math.round(r.height)} 字 ${[...b.querySelectorAll('[data-enemy-popup]')].map((e) => Math.round(parseFloat(getComputedStyle(e).fontSize))).join('/')}px` : '札なし'; });
           console.log(`${sw}x${sh} ${name}: ${px}`);
+          const over = await page.evaluate(() => { const op = (e) => { let o = 1; for (let x = e; x; x = x.parentElement) o *= Number(getComputedStyle(x).opacity); return o; };
+            const box = (e) => { const g = document.createRange(); g.selectNodeContents(e); const r = g.getBoundingClientRect(), k = r.height * .15; return { l: r.left, r: r.right, t: r.top + k, b: r.bottom - k }; };
+            const nums = [...document.querySelectorAll('[data-enemy-popup]')].map((e) => ({ t: e.textContent, ...box(e) }));
+            const hit = (a, b) => Math.min(a.r, b.r) - Math.max(a.l, b.l) > 2 && Math.min(a.b, b.b) - Math.max(a.t, b.t) > 2, out = [];
+            // 名指しだと見落とす(「ためる」の星つきの札・画面の直下へ出す吹き出しを見落とした)ので、見えている字とボタンを全部くらべる
+            document.querySelectorAll('body *').forEach((e) => { if (e.closest('[data-enemy-popup],[data-boost-critical],[data-battle-log-list],script,style')) return; const text = [...e.childNodes].some((x) => x.nodeType === 3 && x.textContent.trim()); if (!text && e.tagName !== 'BUTTON') return;
+              if (!e.getClientRects().length) return; const q = text && e.tagName !== 'BUTTON' ? box(e) : (({ left: l, right: r, top: t, bottom: b }) => ({ l, r, t, b }))(e.getBoundingClientRect()); if (!nums.some((n) => hit(n, q)) || op(e) < .5 || getComputedStyle(e).visibility === 'hidden') return;
+              nums.forEach((n) => { if (hit(n, q)) out.push(`${n.t} × ${(e.textContent || e.getAttribute('aria-label') || '').trim().slice(0, 14)}`); }); });
+            nums.forEach((a, i) => nums.slice(i + 1).forEach((b) => { if (hit(a, b)) out.push(`${a.t} × ${b.t}`); })); return out; });
+          if (over.length) { ng++; console.log(`${sw}x${sh} ${name} 重なり: ${over.join(' / ')}`); }
           if (bad.length) { ng++; console.log(`${sw}x${sh} ${name}: ${bad.join(' / ')}`); }
           await page.waitForTimeout(1900);
         }
@@ -123,6 +138,7 @@ const open = async (page) => {
         const r = await page.evaluate(() => [...document.querySelectorAll('[data-battle-log-list] li')].map((li) => ({ t: li.textContent, lines: Math.round((li.getBoundingClientRect().height - 14) / (parseFloat(getComputedStyle(li).fontSize) * 1.375)), over: li.scrollWidth > li.clientWidth + 1 })).filter((x) => x.lines > 1 || x.over));
         if (r.length) { ng++; console.log(`${sw}x${sh} ログ: ${JSON.stringify(r.slice(-4))}`); }
         await page.evaluate(() => window.__dd.setShowBattleLog(false)); }
+      await page.evaluate(() => { if (window.__io) window.__dd.setEnemyIntent(window.__io); window.__dd.setEnemyNextIntent(null); });
       // WAVE の結果(本物の結果画面を出してから、大きい数へ差し替える)
       await page.setViewportSize({ width: SIZES[0][0], height: SIZES[0][1] });
       await page.evaluate(() => { window.__dd.setDistDmgBonus([5e4, 5e4, 5e4, 5e4]); window.__dd.setEnemy((e) => ({ ...e, hp: 10, maxHp: 10 })); });

@@ -11,7 +11,8 @@
 // 助手の案内(EXの案内・モンビーの案内)は右の手札の列の下に重ねる。左の下に重ねると自分の4枠の下半分が隠れていた
 // (API 総点検③ r1123-006。手札にかぶるのは社長の決めごと「コメントはカードなどにかぶらせてよい」の範囲。×で閉じる)。
 const BATTLE_LANDSCAPE_HAND_W = 'min(42vw, 420px)';
-const BATTLE_LANDSCAPE_CSS = `@media (orientation: landscape) and (max-height: 520px) {
+const BATTLE_LANDSCAPE_CSS = `[data-enemy-intent],[data-enemy-intent-move],[data-enemy-intent-move-tip]{transition:opacity 120ms}[data-dmg-num] :is([data-enemy-intent-move],[data-enemy-intent-move-tip]),[data-dmg-num] [data-battle-stage] [data-enemy-notice]{opacity:0;animation:none!important}[data-dmg-num="full"] [data-battle-stage] [data-enemy-intent]{opacity:.2}
+@media (orientation: landscape) and (max-height: 520px) {
 #root > div[data-mh-portrait-layout="true"]:has([data-battle-speed]) { max-width: none !important; }
 [data-battle-speed] { display: grid !important; grid-template-columns: minmax(0,1fr) ${BATTLE_LANDSCAPE_HAND_W};
   grid-template-rows: auto auto minmax(0,1fr) auto auto auto; }
@@ -2232,6 +2233,7 @@ function BattleScreen({
   const [attackAim, setAttackAim] = useState(null);
   // ★1回の攻撃(タメ→本技の2段目)で1度だけ測る。位置は自分の transform を含めず測るので、2段目でも同じ値。攻撃が終われば(null)測り直せる
   const aimMeasuredSlotRef = React.useRef(null);
+  const enemyPillAtRef = React.useRef({ skill: null, top: null }); // 敵の技名の札の場所(enemyPillTop)
   React.useLayoutEffect(()=>{
     if(!attackAnim){ aimMeasuredSlotRef.current=null; return; }
     if(ecoBattleView) return;
@@ -2751,6 +2753,17 @@ function BattleScreen({
   //   タクティクスはこの札にまとめ、まんなかの警告は札の無い既存5モードのためにそちらへ残した
   const enemyNoticeShown = !ecoBattleView&&!!enemy&&!!enemyIntent&&!isBusy&&!enemyAttackFx
     &&Array.isArray(tacticsUnits)&&!!enemyIntent.notice;
+  // 敵の上にダメージの数字が出ているあいだ、重なる知らせ(「ためる！」「このあと◯距離へ」)を消し、狭い所では「次の行動」も薄くする(BATTLE_LANDSCAPE_CSS の [data-dmg-num]・r1223-951)
+  const battleLowScreen = () => typeof window!=='undefined'&&window.innerHeight<=(window.innerWidth>window.innerHeight?520:640);
+  const dmgNumOf = () => { const n=liteBattleView?0:popups.filter(p=>p.side==='enemy'&&!p.fx).length; return !n?undefined:battleLowScreen()||n>=5?'full':'tip'; };
+  // 敵の技名の赤い札は、出た時に自分のダメージの数字がまだ残っていたら、数字の下(舞台の下の端)へ出す。出ているあいだは場所を変えない
+  const enemyPillTop = () => {
+    const at=enemyPillAtRef.current;
+    if(at.skill!==enemySkillName){ at.skill=enemySkillName; at.top=null;
+      const stage=dmgNumOf()&&document.querySelector('[data-battle-stage]');
+      if(stage) at.top=Math.round(stage.getBoundingClientRect().bottom-(!battleLowScreen()?36:window.innerWidth>window.innerHeight?6:-2)); }
+    return at.top;
+  };
   const enemyNoticeCard = () => {
     // ★色・動き・光り方を効果で変える(2026-09-22 ユーザー指示「吹き出しを
     //   効果によって変えると見た目がいい」)。文字を読む前に、攻めてくるのか
@@ -2971,7 +2984,7 @@ function BattleScreen({
   };
   return (
 
-      <div className="flex-1 flex flex-col h-full relative" data-tactics-clear={tacticsClear?'true':undefined} data-tc-pick={tacticsClear&&clearPickKind()||undefined} data-tc-copy={tacticsClear&&copyFloat?'true':undefined} data-tc-raid={tacticsClear&&(raidGrowth||raidXmasChain)?'true':undefined} data-battle-speed={battleSpeed} data-fx-load={fxLoad} data-enemy-down={enemyDefeating?'true':undefined} data-eco-view={ultraBattleView?'ultra':liteBattleView?'lite':'off'} data-tactics-look={tacticsNewLayout?((liteBattleView||ecoBattleView||idleMotionOff)?'calm':'rich'):undefined} data-fx-rest={tacticsNewLayout&&fxRestEnabled&&fxRest?'true':undefined} data-fx-level={tacticsNewLayout?fxLoad:undefined} data-moo-front={tacticsNewLayout&&enemyIsMoo&&!enemyAttackAnim?'true':undefined} data-fx-auto={autoLoadOn?'watch':undefined}>
+      <div className="flex-1 flex flex-col h-full relative" data-dmg-num={dmgNumOf()} data-tactics-clear={tacticsClear?'true':undefined} data-tc-pick={tacticsClear&&clearPickKind()||undefined} data-tc-copy={tacticsClear&&copyFloat?'true':undefined} data-tc-raid={tacticsClear&&(raidGrowth||raidXmasChain)?'true':undefined} data-battle-speed={battleSpeed} data-fx-load={fxLoad} data-enemy-down={enemyDefeating?'true':undefined} data-eco-view={ultraBattleView?'ultra':liteBattleView?'lite':'off'} data-tactics-look={tacticsNewLayout?((liteBattleView||ecoBattleView||idleMotionOff)?'calm':'rich'):undefined} data-fx-rest={tacticsNewLayout&&fxRestEnabled&&fxRest?'true':undefined} data-fx-level={tacticsNewLayout?fxLoad:undefined} data-moo-front={tacticsNewLayout&&enemyIsMoo&&!enemyAttackAnim?'true':undefined} data-fx-auto={autoLoadOn?'watch':undefined}>
         <style>{BATTLE_LANDSCAPE_CSS}</style>
         {/* 性能計測(デバッグ限定)。デバッグ設定で ON にしたときだけ出る。触っても戦闘の邪魔をしないよう、指は素通りさせる */}
         {perfOn&&tacticsNewLayout&&perfSnap&&(
@@ -3247,7 +3260,7 @@ function BattleScreen({
             {enemyMotion&&<TacticsEnemyStageFx fx={enemyAttackFx} motion={enemyMotion} isMoo={enemyIsMoo} enemyId={tacticsEnemyMotionKey(enemy)} skillLabel={enemySkillName?.label||null} lite={fxLoad==='LIGHT'} raidFxOff={fxLoad==='LIGHT'||fxLoad==='MINIMAL'}/>}
             {/* ★覚醒ムーのカットインが出ている技は、上の小さな技名の札を出さない(同じ名前が2か所に出る) */}
             {enemySkillShown&&!tacticsClear&&ReactDOM.createPortal(
-              <div data-battle-float data-enemy-skill-pill className="fixed left-1/2 -translate-x-1/2 pointer-events-none whitespace-nowrap" style={{top:'14%',zIndex:65000,animation:liteBattleView?undefined:'skillNamePop 350ms ease-out forwards'}}>
+              <div data-battle-float data-enemy-skill-pill data-pill-low={enemyPillTop()!=null?'true':undefined} className="fixed left-1/2 -translate-x-1/2 pointer-events-none whitespace-nowrap" style={{top:enemyPillTop()!=null?`${enemyPillTop()}px`:'14%',zIndex:65000,animation:liteBattleView?undefined:'skillNamePop 350ms ease-out forwards'}}>
                 <div className="px-4 py-1.5 rounded-xl font-black text-[13px] bg-red-700 border-2 border-red-200 text-white shadow-[0_2px_16px_rgba(0,0,0,0.9)] flex items-center gap-2"><span>{cardIconNode(enemySkillName.icon,16)}</span>{enemySkillName.label}</div>
               </div>,document.body
             )}
@@ -3264,13 +3277,13 @@ function BattleScreen({
                 </div>))}
               </div>,document.body
             )}
-            {enemy&&enemyIntent&&!isBusy&&!enemyAttackFx&&!Array.isArray(tacticsUnits)&&enemyIntent.type==='SPECIAL'&&(
+            {!dmgNumOf()&&enemy&&enemyIntent&&!isBusy&&!enemyAttackFx&&!Array.isArray(tacticsUnits)&&enemyIntent.type==='SPECIAL'&&(
               <div data-battle-float className={`fixed left-1/2 -translate-x-1/2 pointer-events-none flex flex-col items-center gap-1${infernoFloatShift?' [@media(max-height:640px)]:!top-[calc(11%+16px)] [@media(orientation:landscape)_and_(max-height:520px)]:!top-[calc(11%+56px)]':''}`} style={{top:infernoFloatTop,zIndex:65000,animation:'specialWarnFlash 500ms ease-in-out infinite'}}>
                 <div className="text-5xl drop-shadow-[0_0_20px_rgba(217,70,239,1)]">☠️</div>
                 <div className="px-3 py-1 rounded-lg bg-gradient-to-r from-purple-900 via-fuchsia-700 to-purple-900 border-2 border-fuchsia-300 text-sm font-black text-white tracking-[0.2em] shadow-[0_0_20px_rgba(217,70,239,0.9)]">必 殺 技</div>
               </div>
             )}
-            {enemy&&enemyIntent&&!isBusy&&!enemyAttackFx&&!Array.isArray(tacticsUnits)&&enemyIntent.type==='CHARGE'&&(
+            {!dmgNumOf()&&enemy&&enemyIntent&&!isBusy&&!enemyAttackFx&&!Array.isArray(tacticsUnits)&&enemyIntent.type==='CHARGE'&&(
               <div data-battle-float className={`fixed left-1/2 -translate-x-1/2 pointer-events-none flex flex-col items-center gap-1${infernoFloatShift?' [@media(max-height:640px)]:!top-[calc(11%+16px)] [@media(orientation:landscape)_and_(max-height:520px)]:!top-[calc(11%+56px)]':''}`} style={{top:infernoFloatTop,zIndex:65000,animation:'specialWarnFlash 700ms ease-in-out infinite'}}>
                 <div className="text-5xl drop-shadow-[0_0_20px_rgba(251,191,36,1)]">✨</div>
                 <div className="px-3 py-1 rounded-lg bg-gradient-to-r from-amber-900 via-amber-600 to-amber-900 border-2 border-amber-200 text-sm font-black text-white tracking-[0.2em] shadow-[0_0_20px_rgba(251,191,36,0.9)]">た め る</div>
@@ -3282,7 +3295,7 @@ function BattleScreen({
                 ★呼び名は「貫通の構え」から変えた(2026-09-22 ユーザー指示「吹き出しは
                 貫通技準備とかがいいかな？」)。予告の帯には敵ごとの技名(「◯◯の構え」)が
                 出るので、そこへ種別の「構え」を重ねると同じ言葉が2つ並んで読みにくかった */}
-            {enemy&&enemyIntent&&!isBusy&&!enemyAttackFx&&!Array.isArray(tacticsUnits)&&enemyIntent.type==='PIERCE_CHARGE'&&(
+            {!dmgNumOf()&&enemy&&enemyIntent&&!isBusy&&!enemyAttackFx&&!Array.isArray(tacticsUnits)&&enemyIntent.type==='PIERCE_CHARGE'&&(
               <div data-battle-float className={`fixed left-1/2 -translate-x-1/2 pointer-events-none flex flex-col items-center gap-1${infernoFloatShift?' [@media(max-height:640px)]:!top-[calc(11%+16px)] [@media(orientation:landscape)_and_(max-height:520px)]:!top-[calc(11%+56px)]':''}`} style={{top:infernoFloatTop,zIndex:65000,animation:'specialWarnFlash 700ms ease-in-out infinite'}}>
                 <div className="text-5xl drop-shadow-[0_0_20px_rgba(244,63,94,1)]">⚔️</div>
                 <div className="px-3 py-1 rounded-lg bg-gradient-to-r from-rose-900 via-rose-600 to-rose-900 border-2 border-rose-200 text-sm font-black text-white tracking-[0.2em] shadow-[0_0_20px_rgba(244,63,94,0.9)]">貫 通 技 準 備</div>
@@ -3298,7 +3311,7 @@ function BattleScreen({
             {/* ★敵の解析・ステータス・ログなどを上に開いているあいだは出さない(body の直下へ出すので、
                 開いた画面の上に重なって残っていた。2026-10-26 ダメダシの見回り クラシック#2) */}
             {/* ★敵を倒したあと(結果の画面へ移るまで)も出さない。WAVE の合間に残って列の外へ出ていた(2026-10-27 セコンドくんの見回り) */}
-            {!tacticsNewLayout&&enemy&&enemyNextIntent&&!isBusy&&!enemyAttackFx&&!battleOverlayOpen&&!enemyDefeating&&enemyNextIntent.type==='MOVE'&&ReactDOM.createPortal(
+            {!dmgNumOf()&&!tacticsNewLayout&&enemy&&enemyNextIntent&&!isBusy&&!enemyAttackFx&&!battleOverlayOpen&&!enemyDefeating&&enemyNextIntent.type==='MOVE'&&ReactDOM.createPortal(
               // 画面ではなく遊ぶ列(最大600px)の右端に寄せる。left:50%から
               // 「列の半分ぶん右へ、自分の幅だけ左へ」動かすと、広い画面でも列の中に収まる
               // ★技名の札と同じ理由で body の直下へ出す(揺れの間に位置が飛ばないように)
@@ -3510,6 +3523,7 @@ function BattleScreen({
               背の低い画面はボスの丸が舞台より大きく、丸の中に置くと数字が下の強化の列・味方の盤の裏へ潜っていた */}
             {(() => {
     const enemyPopups=popups.filter(p=>p.side==='enemy'&&!p.fx);
+    const noticeNow=enemyNoticeShown&&enemyPopups.length===0; // 数字が出ているあいだは「ためる！」などの札を消している
     // 新しい画面の低い形では「◯距離へ移動！」「◯◯の準備をしている」を出さない(列の見出しの敵の印と、下の帯の技名で分かる。出すと数字が「全員の強化」に重なる)
     const enemyFxPopups=popups.filter(p=>p.side==='enemy'&&p.fx&&!(tacticsClear&&window.innerHeight<=700&&/距離へ移動|準備をしている/.test(p.text))).slice(-3);
     // ★連撃の数字が重なる(2026-11-01 社長「1発ずつは残して、互いに重ならない・合計と重ならない・桁が欠けないように」)。
@@ -3518,8 +3532,8 @@ function BattleScreen({
     //   直し方: 1発ずつの数字は4発以上なら2列、「合計」はその下の段に1つで横いっぱい。2段目からは上に .28em あけ(弾んでも届かない)、
     //   大きさは「敵の段の高さ ÷ 段の数」まで縮める(cqh)。1段目は敵の円の上の札(通常攻撃!など)の下から始める
     // 会心の「CRITICAL!」(技の演出の強化・公開の印が入のときだけ)。数字が1列のとき、いちばん新しい会心の数字のすぐ上へ出す
-    const boostCritPops=typeof battleFxBoostOn==='function'&&battleFxBoostOn()&&!liteBattleView&&!enemyNoticeShown?enemyPopups.filter(p=>battleFeelTierOf(p.text)==='crit'):[];
-    const boostLow=typeof window!=='undefined'&&window.innerHeight<=(window.innerWidth>window.innerHeight?520:640); // 低い画面の連撃では、数字の大きさを優先して CRITICAL! を出さない
+    const boostCritPops=typeof battleFxBoostOn==='function'&&battleFxBoostOn()&&!liteBattleView&&!noticeNow?enemyPopups.filter(p=>battleFeelTierOf(p.text)==='crit'):[];
+    const boostLow=battleLowScreen(); // 低い画面の連撃では、数字の大きさを優先して CRITICAL! を出さない
     const boostCritical=boostCritPops.length>0&&!(boostLow&&enemyPopups.length>1)?boostCritPops[boostCritPops.length-1].id:null;
     const isSumPopup=(p)=>/^合計/.test(String(p.text||''));
     const hitPopups=enemyPopups.filter(p=>!isSumPopup(p));
@@ -3527,22 +3541,33 @@ function BattleScreen({
     const popupRows=Math.ceil(hitPopups.length/popupCols)+(enemyPopups.length-hitPopups.length)+(boostCritical&&enemyPopups.length>1?1:0);
     const popupBaseRem=(c)=>/text-6xl/.test(c)?3.75:/text-5xl/.test(c)?3:/text-4xl/.test(c)?2.25:/text-3xl/.test(c)?1.875:/text-2xl/.test(c)?1.5:/text-xl/.test(c)?1.25:/text-lg/.test(c)?1.125:1;
     // 敵の技名の札(丸の上の真ん中)が出ているあいだは、効果の札も数字もその下から始める(重なって読めなかった)
-    const popupPad=enemyNoticeShown?30:4;
-    const popupTop=enemyFxPopups.length>0?16:popupRows>=2&&!enemyNoticeShown?22:4;
-    // ★低い画面(320×568・横向き)は、縦に積むと1つ2〜5pxまで縮んで読めなかった。桁が短くなったので、合計も含めて横に3つまで並べる(r1223-951)
-    const popupLowCols=boostLow&&!liteBattleView&&enemyPopups.length>1?Math.min(3,enemyPopups.length):0;
-    const popupLowTall=typeof window!=='undefined'&&window.innerHeight>window.innerWidth; // 縦の低い画面は効果の札が数字の横に並ぶ
-    const popupLowSize=popupLowCols?(()=>{
-      const rows=Math.ceil(enemyPopups.length/popupLowCols);
-      let em=(popupLowCols-1)*.35;
-      for(let c=0;c<popupLowCols;c+=1) em+=Math.max(...enemyPopups.filter((_,k)=>k%popupLowCols===c).map(q=>battleNumEm(q.shown??q.text)));
-      const chips=enemyFxPopups.length; // 100cqh は上の余白(popupPad)を除いた高さ。ここで popupPad をもう一度引かない
-      return `calc((100cqw - ${chips&&popupLowTall?122:12}px) / ${em.toFixed(2)}), calc((100cqh - ${8+(popupLowTall?0:chips*26)}px) / ${(rows*1.36).toFixed(2)})`;
-    })():'';
+    const popupPad=noticeNow?30:4;
+    const popupTop=enemyFxPopups.length>0?16:popupRows>=2&&!noticeNow?22:4;
+    // ★低い画面(320×568・横向き)は、縦に積むと1つ2〜5pxまで縮んで読めなかった(r1223-951)。上の段に1発ずつ(4発以上は最後の3発)、
+    //   下の段の真ん中に合計を置き、左右のボタン(ログ・調べる・全員の強化)の内側に収める。横向きで2発のときは、間をあけて敵の顔を見せる
+    const popupLow=boostLow&&!liteBattleView&&!(tacticsClear&&copyFloat)&&enemyPopups.length>1;
+    const popupLowNode=()=>{
+      const wide=window.innerWidth>window.innerHeight, sums=enemyPopups.filter(isSumPopup), hits=hitPopups.slice(-3), em=(list)=>list.map(q=>battleNumEm(q.shown??q.text));
+      const split=wide&&hits.length===2, chip=wide?null:enemyFxPopups[enemyFxPopups.length-1];
+      // [左, 右] の余白(px)。1発ずつの段 / 合計の段
+      const [hitSide,sumSide]=tacticsClear?(wide?[[10,10],[76,76]]:[[8,8],[84,84]]):(wide?[[108,108],[145,145]]:[[104,8],[104,8]]);
+      const h=`(100cqh - ${6+(wide?enemyFxPopups.length*26:0)}px)`, room=([l,r],off=0)=>`(100cqw - ${l+r+off}px)`;
+      const hitSize=split?`calc((${room(hitSide,44)}) / ${(2*Math.max(...em(hits))).toFixed(2)})`:`calc((${room(hitSide)}) / ${(em(hits).reduce((x,y)=>x+y,0)+hits.length*.45).toFixed(2)})`;
+      const cell=(p,size)=>(<div key={p.id} data-enemy-popup={enemyPopups.indexOf(p)} className={`text-center ${p.color} font-black whitespace-nowrap`} style={{...BATTLE_NUM_EDGE,fontSize:size,lineHeight:1.05}}>{p.shown??p.text}</div>);
+      const hitFont=(p)=>`min(${popupBaseRem(p.color)}rem, ${hitSize}, calc(${h} / 2.4)${tacticsClear&&!wide?', 17px':''})`;
+      return (<div data-enemy-popup-grid="low" className="flex w-full flex-col">
+        <div style={{display:'grid',gridTemplateColumns:split?'1fr 1fr':`repeat(${hits.length||1}, max-content)`,justifyContent:'center',alignItems:'center',columnGap:split?'44px':'8px',padding:`0 ${hitSide[1]}px 0 ${hitSide[0]}px`}}>
+          {hits.map((p,k)=>split?<div key={p.id} className={`flex ${k?'justify-start':'justify-end'}`}>{cell(p,hitFont(p))}</div>:cell(p,hitFont(p)))}
+        </div>
+        <div className="flex items-center justify-center gap-1" style={{padding:`0 ${sumSide[1]}px 0 ${sumSide[0]}px`}}>
+          {chip&&<div data-enemy-fx-chip data-feel-kind={battleFeelKindOf(chip.text)} className={`min-w-0 max-w-[76px] truncate rounded-full border border-white/25 bg-slate-950/85 px-1.5 text-[10px] font-black ${enemyFxChipTone(chip.color)}`}>{chip.shown??chip.text}</div>}
+          {sums.map(p=>cell(p,`min(${popupBaseRem(p.color)}rem, calc((${room(sumSide,chip?80:0)}) / ${battleNumEm(p.shown??p.text).toFixed(2)}), calc(${h} / 2.3))`))}
+        </div>
+      </div>);
+    };
     const popupFit=(p)=>{
       if(liteBattleView) return {gridColumn:'1 / -1',justifySelf:'center'};
       const byWidth=`calc((100cqw - ${popupCols===2&&!isSumPopup(p)?12:40}px) / ${(battleNumEm(p.shown??p.text)*(popupCols===2&&!isSumPopup(p)?2:1)).toFixed(2)})`; // 横幅に収まる大きさまで(桁が増えても画面の外へ出さない・r1223-951)
-      if(popupLowCols) return {...BATTLE_NUM_EDGE,fontSize:`min(${popupBaseRem(p.color)}rem, ${popupLowSize})`,lineHeight:1.05,marginTop:enemyPopups.indexOf(p)<popupLowCols?0:'.28em',alignSelf:'center'};
       if(popupRows<2) return {gridColumn:'1 / -1',justifySelf:'center',lineHeight:1.05,...BATTLE_NUM_EDGE,
         fontSize:`min(${byWidth}, ${popupBaseRem(p.color)}rem, max(18px, calc((100cqh - ${enemyFxPopups.length*26+popupTop+popupPad+2}px) / 1.36)))`};
       const hi=hitPopups.indexOf(p);
@@ -3552,21 +3577,21 @@ function BattleScreen({
         ...(hi<0?{gridColumn:'1 / -1',justifySelf:'center'}:{justifySelf:popupCols===2?(hi%2===0?'end':'start'):'center'}),
         paddingLeft:popupCols===2?'.12em':undefined,paddingRight:popupCols===2?'.12em':undefined};
     };
-    const popupGridStyle={display:'grid',gridTemplateColumns:`repeat(${popupLowCols||popupCols}, max-content)`,justifyContent:'center',alignContent:'start',columnGap:'.35em',rowGap:0,paddingTop:`${popupLowCols?4:popupTop}px`};
+    const popupGridStyle={display:'grid',gridTemplateColumns:`repeat(${popupCols}, max-content)`,justifyContent:'center',alignContent:'start',columnGap:'.35em',rowGap:0,paddingTop:`${popupTop}px`};
     // ★効果の小さな札は上の端へ1列に並べ、大きなダメージの数字はその下へ置く。縦の流れにするので重ならない
     //   (下の端へ置くと、盤面の上の縁に出る「合計DMG」の予測や味方の枠の裏に隠れた)
     const popupNode=(<>
       {/* 手ごたえ(当たりの間・会心と撃破の見せ方)。数字の札とライフを読むだけ(24-battle-hit-feel.jsx)。★数字の札の div より前に置く(CSS が隣を見て数字の出方を変える) */}
       <BattleHitFeel popups={enemyPopups} enemyHp={enemy?.hp} speed={battleSpeed} stopOn={battleFx.hitStop!=='OFF'} shakeOn={!shakeOff} defeatOn={battleFx.defeatFx!=='OFF'} richOn={fxLoad==='RICH'||fxLoad==='STANDARD'} off={!!(liteBattleView||ecoBattleView)} />
       <div data-enemy-popups className="absolute inset-0 z-[6460] pointer-events-none flex flex-col items-center justify-start gap-0.5 [@media(max-height:640px)_and_(orientation:portrait)]:flex-row [@media(max-height:640px)_and_(orientation:portrait)]:items-start [@media(max-height:640px)_and_(orientation:portrait)]:justify-center [@media(max-height:640px)_and_(orientation:portrait)]:gap-1.5 [container-type:size]" style={{paddingTop:`${popupPad}px`}}>
-        {enemyFxPopups.length>0&&<div data-enemy-fx-chips className="flex flex-col items-center gap-0.5 px-2">
+        {enemyFxPopups.length>0&&!(popupLow&&window.innerHeight>window.innerWidth)&&<div data-enemy-fx-chips className="flex flex-col items-center gap-0.5 px-2">
           {enemyFxPopups.map(p=>(<div key={p.id} data-enemy-fx-chip data-feel-kind={battleFeelKindOf(p.text)} className={`max-w-full truncate rounded-full border border-white/25 bg-slate-950/85 px-2.5 py-0.5 text-[12px] font-black leading-tight shadow-[0_2px_8px_rgba(0,0,0,.7)] ${enemyFxChipTone(p.color)}`}>{p.shown??p.text}</div>))}
         </div>}
         {/* 背の低い縦の画面は舞台が数十pxしか無い。効果の札の下に数字を積むと札の裏へ潜るので、横に並べる */}
-        <div data-enemy-popup-grid={popupCols} className="[@media(max-height:640px)_and_(orientation:portrait)]:!pt-0" style={popupGridStyle}>
+        {popupLow?popupLowNode():<div data-enemy-popup-grid={popupCols} className="[@media(max-height:640px)_and_(orientation:portrait)]:!pt-0" style={popupGridStyle}>
           {boostCritical&&<div key={`crit-${boostCritical}`} style={{gridColumn:'1 / -1',justifySelf:'center'}}><BattleFxBoostCritical/></div>}
-          {enemyPopups.map((p,idx)=>(<React.Fragment key={p.id}><div data-lite-damage={liteBattleView?'true':undefined} data-enemy-popup={idx} style={popupFit(p)} className={`text-center ${p.color} font-black whitespace-nowrap ${popupCols===2||popupLowCols?'':'px-4'} ${liteBattleView?'rounded-lg border border-white/20 bg-slate-950/95 py-1 text-base':''}`}>{p.shown??p.text}</div></React.Fragment>))}
-        </div>
+          {enemyPopups.map((p,idx)=>(<React.Fragment key={p.id}><div data-lite-damage={liteBattleView?'true':undefined} data-enemy-popup={idx} style={popupFit(p)} className={`text-center ${p.color} font-black whitespace-nowrap ${popupCols===2?'':'px-4'} ${liteBattleView?'rounded-lg border border-white/20 bg-slate-950/95 py-1 text-base':''}`}>{p.shown??p.text}</div></React.Fragment>))}
+        </div>}
       </div>
     </>);
     return typeof battleFxBoostOn==='function'&&battleFxBoostOn()&&!liteBattleView&&!ecoBattleView?<BattleFxBoostOver>{popupNode}</BattleFxBoostOver>:popupNode;
