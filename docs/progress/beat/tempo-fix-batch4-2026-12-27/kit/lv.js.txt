@@ -1,0 +1,1 @@
+const r=require(process.cwd()+"/tools/mode/rhythm-chart-review.js");for(const t of process.argv.slice(2)){const a=r.loadAuthoring(t);console.log(t,Object.entries(a.charts).map(([k,c])=>{const m=r.measureChart(c,a.audio,{difficulty:k});return k+" Lv"+m.level+" n"+m.notes+" 押"+m.impossible+" モ"+m.monsters}).join(" | "))}
