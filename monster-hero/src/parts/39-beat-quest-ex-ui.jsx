@@ -125,7 +125,7 @@ const BQC_CSS = `
 const BeatQuestComboKind = ({ c }) => <em className={`bqk ${c.kind}`} data-beat-quest-combo-kind={c.kind}>{BEAT_QUEST_COMBO_KINDS[c.kind]}</em>;
 // 一覧に出す組(体験版は3体だけで出せる組。数の「/」も同じ)
 const beatQuestComboShown = () => (beatQuestTrialForm() ? BEAT_QUEST_COMBOS.filter((c) => c.sps.every((sp) => BEAT_QUEST_TRIAL_TEAM.includes(sp))) : BEAT_QUEST_COMBOS);
-const BeatQuestComboList = ({ st, onBack }) => {
+const BeatQuestComboList = ({ st, onBack, backLabel = '装備へ', lab = '' }) => {
   const [size, setSize] = React.useState(2), [play, setPlay] = React.useState(null), book = st.combo, first = React.useRef(book.seen).current; // 開いた時の「見た段」を覚えておき、見ている間は印を残す
   React.useEffect(() => { void beatQuestComboSeen(); }, []);
   const rows = beatQuestComboShown().filter((c) => c.sps.length === size).map((c, i) => { const s = beatQuestComboStep(book, c); return { c, i, s, fresh: s > 0 && s < 6 && s > beatQuestComboNum(first, c.id) }; }).sort((x, y) => y.fresh - x.fresh || y.s - x.s || x.i - y.i);
@@ -133,9 +133,9 @@ const BeatQuestComboList = ({ st, onBack }) => {
   const see = (c) => { const members = c.sps.map((sp) => st.party.members.find((m) => m.sp === sp) || { sp }), team = c.sps.map((_, i) => i); setPlay({ b: { members, foe: { sp: 'Mocchi', look: 'Golem', hp: 1 } }, log: { k: 'ex', list: team.map((i) => ({ i, name: beatQuestExOf(c.sps[i]).name })), combo: c.id, team, v: c.parts.some((p) => p[0] === 'hit') ? 1 : 0 } }); };
   const dia = (n) => '◆'.repeat(Math.min(5, n)) + '◇'.repeat(Math.max(0, 5 - n));
   return (
-    <div data-mh-screen data-beat-quest-gear="combo" data-beat-quest-combo-list className="mhqg"><BeatQuestGearStyle /><style>{BQC_CSS}</style>
+    <div data-mh-screen data-beat-quest-gear="combo" data-beat-quest-combo-list className="mhqg"><BeatQuestGearStyle /><style>{BQC_CSS + (lab ? BQL_ROOM_CSS : '')}</style>
       <div className="bqc">
-        <div className="mhqg-hd"><ScreenHead title="合体技" onBack={onBack} backLabel="装備へ" compact right={beatQuestGearHeadRight(null)} /></div>
+        <div className="mhqg-hd"><ScreenHead title="合体技" onBack={onBack} backLabel={backLabel} compact right={beatQuestGearHeadRight(null)} /></div>
         <div className="tabs">{[2, 3].map((n) => <button key={n} type="button" aria-pressed={size === n} onClick={() => setSize(n)}>{n}体<small>{got(n)}</small></button>)}</div>
         {book.locked ? <p className="none" role="alert">合体技の記録が読めません。記録を守るため、一覧は出していません。</p> : <div className="list" key={size}>
           <p className="how" data-beat-quest-combo-how>2体か3体の EX を同時に使うと、合体技が見つかります</p>
