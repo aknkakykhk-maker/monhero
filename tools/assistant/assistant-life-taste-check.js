@@ -16,7 +16,7 @@ const check = (name, ok, detail = '') => { console.log(`${ok ? 'OK' : 'NG'}: ${n
   let chromium;
   try { ({ chromium } = require('playwright')); } catch { console.log('SKIP: playwright が入っていないので確かめられません'); process.exit(0); }
   const { quietBootSeed, updateNoticeSeed, oneTimeNoticeSeed } = require(path.resolve(__dirname, '..', 'boot/quiet-boot-seed'));
-  const { MIME, STORY_IDS, INTRO_KEYS, seed, toHome, waitFaces, finishTalk } = require(path.resolve(__dirname, 'life-browser-shared'));
+  const { MIME, STORY_IDS, INTRO_KEYS, seed, toHome, waitFaces, finishTalk, openRooms } = require(path.resolve(__dirname, 'life-browser-shared'));
   const server = http.createServer((req, res) => {
     const rel = decodeURIComponent(req.url.split('?')[0]).replace(/^\/+/, ''), file = path.join(root, rel);
     if (!file.startsWith(root) || !fs.existsSync(file) || fs.statSync(file).isDirectory()) { res.writeHead(404); res.end(); return; }
@@ -118,7 +118,7 @@ const check = (name, ok, detail = '') => { console.log(`${ok ? 'OK' : 'NG'}: ${n
       check(`${T}④ 保存は新しいキー1つだけ・壊れた保存は既定値で読める・消せばはじめに戻る`, r.keys.length === 1 && r.keys[0] === 'mh_assistant_life_taste_v1' && !/Oboro|BAD ID/.test(r.junk) && /"by":\{\}/.test(r.junk2) && r.reset, JSON.stringify({ k: r.keys, j: r.junk, j2: r.junk2, rs: r.reset }));
       // ⑤ 部屋の好き・苦手
       // 型の家(r1205-028)では、助手紹介はタブではなく家の上の「📖 紹介」から開く
-      if (await page.locator('[data-assistant-life-icon="profile"]').count()) await page.locator('[data-assistant-life-icon="profile"]').click(); else await page.locator('[data-assistant-life-house-profile]').first().click();
+      if (await page.locator('[data-assistant-life-icon="profile"]').count()) await page.locator('[data-assistant-life-icon="profile"]').click(); else { await openRooms(page); await page.locator('[data-assistant-life-house-profile]').first().click(); }
       await page.waitForTimeout(700);
       await page.locator('[data-assistant-life-profile-card="kiki"]').click(); await page.waitForTimeout(900);
       await page.locator('[data-assistant-life-profile-sec="likes"]').scrollIntoViewIfNeeded(); await page.waitForTimeout(300);

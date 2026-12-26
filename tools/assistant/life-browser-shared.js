@@ -158,4 +158,14 @@ const pressLife = async (page) => {
   }
 };
 
-module.exports = { MIME, STORY_IDS, INTRO_KEYS, seed, toHome, finishTalk, homeFacesProblems, homeDockProblems, waitFaces, homeBadgeCounts, pressLife };
+// 8人の部屋が並ぶ家の断面図を出す。新しい家「今のふたり」(56-assistant-life-now.jsx・r1226-160)では「みんなの部屋」の中にあるので、遊ぶ人と同じく押して入る。
+//   前の家(前の画面・印が切)では最初から出ているので、何もしない。もう「みんなの部屋」にいる時も押さない。押しても部屋が出なければ、その場で落ちる
+const openRooms = async (page) => {
+  const rooms = page.locator('[data-lfn="now"] [data-lfn-rooms]:visible, [data-lfn="now"] [data-assistant-life-today-act="rooms"]:visible').first();
+  if (!(await rooms.count())) return;
+  await rooms.click({ timeout: 8000 }); await page.locator('[data-lfn="rooms"] [data-assistant-life-room]').first().waitFor({ timeout: 8000 });
+};
+// 「みんなの部屋」から、最初の画面(今のふたり)へ戻る。前の家では何もしない
+const backToNow = async (page) => { const b = page.locator('[data-lfn-rooms-back]:visible').first(); if (await b.count()) { await b.click({ timeout: 8000 }); await page.locator('[data-lfn="now"]').waitFor({ timeout: 8000 }); } };
+
+module.exports = { openRooms, backToNow, MIME, STORY_IDS, INTRO_KEYS, seed, toHome, finishTalk, homeFacesProblems, homeDockProblems, waitFaces, homeBadgeCounts, pressLife };

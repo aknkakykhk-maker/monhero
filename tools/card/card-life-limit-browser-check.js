@@ -25,6 +25,7 @@ const path = require('path');
 const fs = require('fs');
 const { eventStorySeed } = require(path.resolve(__dirname, '..', 'boot/quiet-boot-seed'));
 const starterOpenPass = require(path.resolve(__dirname, 'lib/starter-open-pass.js'));
+const { openRooms, backToNow } = require('../assistant/life-browser-shared');
 
 const root = path.resolve(__dirname, '..', '..');
 const PORT = 9243;
@@ -260,6 +261,7 @@ const run = async (browser, mode, errors) => {
     await page.locator('[data-assistant-life-intro]').waitFor({ state: 'detached', timeout: 6000 }).catch(() => {});
     await page.waitForTimeout(600);
     await force(); await page.waitForTimeout(800);
+    await openRooms(page); // 8人の部屋が並ぶ家の絵は「みんなの部屋」の中(2026-12-27 r1226-160)
     await page.locator('[data-assistant-life-room="sorashido"]').dispatchEvent('click'); // 家の絵の上の札(手前の飾りが重なって click が待ち続ける)
     await page.locator('[data-assistant-life-room-sheet="sorashido"]').waitFor({ timeout: 10000 }).catch(() => {});
     await page.waitForTimeout(600);
@@ -275,6 +277,7 @@ const run = async (browser, mode, errors) => {
     await page.evaluate(() => document.querySelector('[data-alu-sheet] [data-alu-sheet-close]')?.click()); await page.waitForTimeout(300); // 「誘う」の窓を閉じてから
     await page.locator('[data-assistant-life-room-close]').click().catch(() => {});
     await page.waitForTimeout(500);
+    await openRooms(page);
     await page.locator('[data-assistant-life-room="erubin"]').dispatchEvent('click'); // 家の絵の上の札(手前の飾りが重なって click が待ち続ける)
     await page.waitForTimeout(800);
     await openLifePlay(page);
@@ -283,6 +286,7 @@ const run = async (browser, mode, errors) => {
     await page.evaluate(() => document.querySelector('[data-alu-sheet] [data-alu-sheet-close]')?.click()); await page.waitForTimeout(300); // 「誘う」の窓を閉じてから
     await page.locator('[data-assistant-life-room-close]').click().catch(() => {});
     await page.waitForTimeout(400);
+    await backToNow(page);
     await page.locator('[data-assistant-life-close]').first().click().catch(() => {}); // 助手ライフの家を閉じて HOME へ
     await page.locator('[data-assistant-life-close]').waitFor({ state: 'detached', timeout: 8000 }).catch(() => {});
     await page.waitForTimeout(600);
