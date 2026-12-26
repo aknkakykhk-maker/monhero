@@ -344,8 +344,8 @@ async function gameSide() {
     // 長い曲は、丸ごと受け取ってから区切って鳴らす。受け取りの途中で切れたら HOME の曲に替わり、鳴り始めた後につながらなくなっても続く(2026-12-27)
     farMode = 'cut'; const longs = ['audio/bgm-megalovania-sans.mp3', 'audio/bgm-saudade.mp3'].filter((p) => manifest.files[p] && !stay.includes(p));
     await page.evaluate(() => { const raw = AudioBufferSourceNode.prototype.start; window.__marks = [];
-      AudioBufferSourceNode.prototype.start = function (...a) { const d = this.buffer && this.buffer.getChannelData(0); let n = 0; if (d) for (let i = 0; i < d.length; i += 97) n += Math.abs(d[i]); window.__marks.push(n.toFixed(2)); return raw.apply(this, a); };
-      window.__first = async (src) => { window.__marks.length = 0; await Audio_.playBGM(BGM_TRACKS.find((t) => t.src === src).id); await new Promise((r) => setTimeout(r, 300)); return window.__marks[0] || null; }; });
+      AudioBufferSourceNode.prototype.start = function (...a) { const d = this.buffer && this.buffer.getChannelData(0); let n = 0; if (d) for (let i = 0; i < d.length; i += 97) n += Math.abs(d[i]); window.__marks.push({ key: Audio_.currentBgmKey(), n: n.toFixed(2) }); return raw.apply(this, a); };
+      window.__first = async (src) => { const id = BGM_TRACKS.find((t) => t.src === src).id; for (let i = 0; i < 5; i++) { window.__marks.length = 0; await Audio_.playBGM(id); await new Promise((r) => setTimeout(r, 300)); if (Audio_.currentBgmKey() === id) return (window.__marks.find((m) => m.key === id) || {}).n || null; } return null; }; }); // 測り方のわけは、下の「止まっていて曲が無い時」と同じ
     const first = (src) => page.evaluate((x) => window.__first(x), src), HOME = 'audio/bgm-title.mp3', BATTLE = 'audio/bgm-battle.mp3';
     const home = await first(HOME); await first(BATTLE); const broken = await first(longs[0]); await first(BATTLE); farMode = 'ok'; const mended = await first(longs[0]);
     check('外した後: 長い曲の受け取りが途中で切れたら HOME の曲に替わり、つながった後の次の画面では頼んだ曲が鳴る', longs.length === 2 && !!home && broken === home && !!mended && mended !== home, JSON.stringify({ home, broken, mended }));
@@ -360,8 +360,9 @@ async function gameSide() {
     // 画面の曲は、残してある HOME の曲に替わる。鳴らし始めた音の中身で見分ける(先に、ふつうに鳴らした時の中身を取っておく)
     x = await page.evaluate(async (src) => {
       const raw = AudioBufferSourceNode.prototype.start; let marks = [];
-      AudioBufferSourceNode.prototype.start = function (...a) { const d = this.buffer && this.buffer.getChannelData(0); let n = 0; if (d) for (let i = 0; i < d.length; i += 97) n += Math.abs(d[i]); marks.push(n.toFixed(2)); return raw.apply(this, a); };
-      const first = async (id) => { marks = []; await Audio_.playBGM(id); await new Promise((r) => setTimeout(r, 300)); return marks[0] || null; };
+      AudioBufferSourceNode.prototype.start = function (...a) { const d = this.buffer && this.buffer.getChannelData(0); let n = 0; if (d) for (let i = 0; i < d.length; i += 97) n += Math.abs(d[i]); marks.push({ key: Audio_.currentBgmKey(), n: n.toFixed(2) }); return raw.apply(this, a); };
+      // 頼んだ曲として鳴り始めた音だけを数える。起動のタイトル曲が後から割り込んで曲が替わった時だけ、測り直す(頼んだ曲のまま鳴らない時は null で落とす)
+      const first = async (id) => { for (let i = 0; i < 5; i++) { marks = []; await Audio_.playBGM(id); await new Promise((r) => setTimeout(r, 300)); if (Audio_.currentBgmKey() === id) return (marks.find((m) => m.key === id) || {}).n || null; } return null; };
       const battle = await first('original_battle'), home = await first('original_home'); await first('original_battle');
       const instead = await first(BGM_TRACKS.find((t) => t.src === src).id), next = await first('original_battle'); AudioBufferSourceNode.prototype.start = raw;
       return { home, battle, instead, next };
