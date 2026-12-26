@@ -4487,6 +4487,41 @@
    "besideHeldBand": 0,
    "fastSameSide": 0,
    "heldHandSwitch": 0
+  },
+  "heroes_horizon/EASY": {
+   "sideHeightSwitch": 0,
+   "skyAfterGround": 0,
+   "besideHeldBand": 0,
+   "fastSameSide": 0,
+   "heldHandSwitch": 0
+  },
+  "heroes_horizon/NORMAL": {
+   "sideHeightSwitch": 0,
+   "skyAfterGround": 0,
+   "besideHeldBand": 0,
+   "fastSameSide": 0,
+   "heldHandSwitch": 0
+  },
+  "heroes_horizon/HARD": {
+   "sideHeightSwitch": 0,
+   "skyAfterGround": 0,
+   "besideHeldBand": 0,
+   "fastSameSide": 0,
+   "heldHandSwitch": 0
+  },
+  "heroes_horizon/EXPERT": {
+   "sideHeightSwitch": 0,
+   "skyAfterGround": 0,
+   "besideHeldBand": 0,
+   "fastSameSide": 0,
+   "heldHandSwitch": 0
+  },
+  "heroes_horizon/MASTER": {
+   "sideHeightSwitch": 0,
+   "skyAfterGround": 0,
+   "besideHeldBand": 0,
+   "fastSameSide": 1,
+   "heldHandSwitch": 0
   }
  },
  "history": [
@@ -4754,6 +4789,11 @@
    "at": "2026-12-22T01:43",
    "reason": "新曲 Beyond the Falling Sky(フルと short ver.)を公開(新曲の行だけ足した)",
    "changed": 10
+  },
+  {
+   "at": "2026-12-25T19:07",
+   "reason": "新曲 HEROES' HORIZON を公開",
+   "changed": 5
   }
  ]
 }

@@ -40,6 +40,40 @@
 //                            (公開の印の一覧 RELEASE_FLAGS には登録しない。登録の無い印は、いつも切として扱われる)
 const CHANGELOG = [
   {
+    date: "2026-12-26 06:40", type:'content', group:'rhythm', status:'new',
+    title: "2期のテーマソング「HEROES' HORIZON」を追加しました",
+    image: 'images/song-art/heroes-horizon.jpg?v=11c358f51675',
+    items: [
+      "モンスターヒーロー 2期のテーマソング「HEROES' HORIZON」（2分45秒）ができました。モンヒロビートの新曲として遊べて、タイトル画面でも流れます。",
+      '静かなオルゴールから始まり、全員の演奏、ラップ、最後の大きなサビへと進む歌の曲です。演奏中は歌詞も出せます。HARD 以上では CHAIN SLIDE も流れてきます。',
+      'レベルは EASY Lv.7 ／ NORMAL Lv.10 ／ HARD Lv.17 ／ EXPERT Lv.26 ／ MASTER Lv.30 ／ HELL Lv.43 です。',
+      'ノーツ数は 275 ／ 320 ／ 462 ／ 555 ／ 594 ／ 618 です。',
+      'この曲はビートP500で買えます。曲選びの「🔒 500P」か、ビートP交換所の「曲」から買えます。',
+      'タイトル画面の最初の曲も、この曲に変わりました。自分でほかの曲を選んでいる方は、そのままです。',
+      '前の曲に戻したいときは、BGMアレンジの「基本」にある「タイトル」から「Monster Hero -Another-」を選べます。',
+    ],
+    assistantNotice: { id:'update_notice_heroes_horizon_v1', type:'content' },
+  },
+  {
+    date: "2026-12-26 06:38", type:'fix', group:'battle', minor:true, title:'タクティクスのカードの長い技名を、読みやすくしました', status:'new',
+    items: [
+      '小さい画面で、長い技名が隣のカードの名前とくっついたり、絵に重なったりしていたのを直しました。',
+      '言葉の途中で次の行へ分かれていた技名も直しました。',
+    ],
+  },
+  {
+    date: "2026-12-26 06:25", type:'fix', group:'rhythm', minor:true, title:'無限回廊の「今週の最深」が隠れるのを直しました', status:'new',
+    items:[
+      '小さい画面のスマホで、縦横ボタンを押して横にすると、「今週の順位」の札が「今週の最深」に重なっていました。左と右に分かれて、両方読めます。',
+    ],
+  },
+  {
+    date: "2026-12-26 05:35", type:'fix', group:'ui', minor:true, title:'ミッションのごほうびの名前を、読みやすくしました', status:'new',
+    items: [
+      '「ほかほかおにぎり」などの長い名前が、言葉の途中で次の行へ分かれるのを直しました。',
+    ],
+  },
+  {
     date: "2026-12-26 04:51", type:'update', group:'ui', minor:true, title:'ダンジョンなどの背景を描き直しました', status:'new',
     items:[
       'ダンジョンの初級・中級、助手ライフのMFバトルカードの部屋、モンヒロサクセスのマスモンボックスの背景が、細かく描きこんだ絵になりました。',

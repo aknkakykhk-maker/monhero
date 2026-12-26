@@ -1855,7 +1855,7 @@ const BeatQuestTrainIntro = () => {
     }).catch(() => {});
     return () => { alive = false; };
   }, []);
-  const lines = [<><span className="mhbq-unlock-nowrap">ボスと1戦。</span><span className="mhbq-unlock-nowrap">経験値を獲得。</span><span className="mhbq-unlock-nowrap">1日5回まで。</span></>, beatQuestUnlockText('総合力が推奨より高いほど|譜面がやさしくなります。'),
+  const lines = [<><span className="mhbq-unlock-nowrap">ボスと1戦。</span><span className="mhbq-unlock-nowrap">経験値を獲得。</span><span className="mhbq-unlock-nowrap">1日5回まで。</span></>, beatQuestUnlockText('チーム総合力は|3体の総合力の合計です。\n推奨より高いほど|譜面がやさしくなります。'),
     beatQuestUnlockText(beatQuestNoGear() ? '準備ができたら|「修行に出る」を|押してください。' : '狙う戦利品を選んで|「修行に出る」を|押しましょう。')];
   const next = () => {
     if (step < lines.length - 1) { setStep(step + 1); return; }
@@ -2029,7 +2029,7 @@ const BeatQuestRoadMap = ({ road, base, ch, p, cur, setSel, starter, party, onNe
         {size.step ? road.map((r, i) => { const e = base + r.ep, open = p ? beatQuestStoryOpenNo(p, e) : false, clear = cleared.includes(e), on = !!(cur && cur.ep === e), info = ch.episodes.find((x) => x.no === r.ep), sp = r.train ? beatQuestTrainSpot(r.train) : null, spOpen = sp ? beatQuestTrainOpen(p, sp) : false;
           return <React.Fragment key={r.ep}>
             <button type="button" data-beat-quest-story-ep={e} data-open={open ? '1' : undefined} data-done={clear ? '1' : undefined} aria-pressed={on} className={`road-sign${clear ? ' done' : open ? ' open' : ' lock'}`} style={{ left: spotX(i) + size.step * 0.02 }} onClick={() => setSel({ ep: e })}><small>第{r.ep}話{clear ? ' クリア' : open ? '' : ' まだ'}</small><b>{open || clear ? info.title : '？？？'}</b></button>
-            {sp ? <button type="button" data-beat-quest-train={r.train} data-open={spOpen ? '1' : undefined} aria-pressed={!!(cur && cur.train === r.train)} className={`road-train${spOpen ? ' open' : ' lock'}`} style={{ left: i * size.step + Math.min(size.step * 0.76, size.step / 2 + size.vw / 2 - 86) }} onClick={() => setSel({ train: r.train })}><small>{spOpen ? '修行の場' : '修行(まだ)'}</small><b>{sp.name}</b></button> : null}
+            {sp ? <button type="button" data-beat-quest-train={r.train} data-open={spOpen ? '1' : undefined} aria-pressed={!!(cur && cur.train === r.train)} className={`road-train${spOpen ? ' open' : ' lock'}`} style={{ left: i * size.step + Math.min(size.step * 0.76, size.step / 2 + size.vw / 2 - 86) }} onClick={() => setSel({ train: r.train })}><small>{spOpen ? '修行の場' : '修行(未解放)'}</small><b>{sp.name}</b></button> : null}
           </React.Fragment>; }) : null}
         {size.step ? <button type="button" className={`road-end${allDone ? ' open' : ''}`} style={{ left: road.length * size.step + size.step * 0.4 }} disabled={!allDone || !onNextChapter} onClick={onNextChapter || undefined}><small>{allDone ? '道はつづく' : 'この先'}</small><b>第{ch.chapter + 1}章へ{allDone && onNextChapter ? ' ▶' : ''}</b></button> : null}
         {m ? <div className="road-pal" ref={pal} aria-hidden="true"><BeatQuestBody m={m} size={150} className="art" /></div> : null}
@@ -2056,7 +2056,7 @@ const beatQuestGearRoom = (s) => {
     const kind = beatQuestStoryEquipKind(it); return kind === 'armor' ? !row.armor : kind === 'acc' && row.acc.some((u) => !u) && !row.acc.some((u) => u && beatQuestStoryEquipFamily(by.get(u)) === beatQuestStoryEquipFamily(it));
   }));
 };
-// 出発の前と修行の Lv を選ぶ所: こちらの総合力・推奨の総合力・譜面がやさしくなるか(社長 r1223-895)。戦いに出た時と同じ隊・同じ計算(39-beat-quest-force.jsx)
+// 出発の前と修行の Lv を選ぶ所: チーム総合力(3体の総合力の合計・社長 r1223-922)・推奨の総合力・譜面がやさしくなるか(社長 r1223-895)。戦いに出た時と同じ隊・同じ計算(39-beat-quest-force.jsx)
 //   lv … 物語は話の番号・修行は選んだ Lv / join … その話を始める時に入る仲間(第2・3話)も数える
 const BEAT_QUEST_DAN_SAY = Object.freeze({ '-1': ['やさしい', 'easy'], '-0.5': ['少しやさしい', 'easy'], 0: ['ふつう', ''], 0.5: ['少しむずかしい', 'hard'] });
 const BeatQuestForceNote = ({ lv, no = 0, party, starter, equip }) => {
@@ -2070,7 +2070,7 @@ const BeatQuestForceNote = ({ lv, no = 0, party, starter, equip }) => {
   }, [lv, no, party, starter, equip && equip.arms, equip && equip.armWield, equip && equip.loadout, equip && equip.gear]);
   if (!v) return null;
   const [say, tone] = BEAT_QUEST_DAN_SAY[v.shift] || BEAT_QUEST_DAN_SAY[0];
-  return <dl className="mhbq-force" data-beat-quest-force={v.shift}><div className={tone === 'hard' ? 'low' : ''}><dt>総合力</dt><dd>{v.now.toLocaleString()}</dd></div><div><dt>推奨</dt><dd>{v.need.toLocaleString()}</dd></div><div className={tone}><dt>譜面</dt><dd className="say">{say}</dd></div></dl>;
+  return <dl className="mhbq-force" data-beat-quest-force={v.shift}><div className={tone === 'hard' ? 'low' : ''}><dt>チーム総合力</dt><dd>{v.now.toLocaleString()}</dd></div><div><dt>推奨</dt><dd>{v.need.toLocaleString()}</dd></div><div className={tone}><dt>譜面</dt><dd className="say">{say}</dd></div></dl>;
 };
 const BeatQuestMapScreen = ({ tier, party, trainDaily, adventureEquip, starter, last, onBack, onLap = null, onGear = null }) => {
   const farm = BEAT_QUEST_STORE.get().farm, lapOn = !!onLap && beatQuestLapOn();
@@ -2316,14 +2316,16 @@ const BEAT_QUEST_MAP_CSS = `
 .mhbq-map-card .txt .boss{display:flex;flex-wrap:wrap;gap:0 8px;font-style:normal}
 .mhbq-map-card .txt span{font-size:11px;font-weight:700;color:#cbd5e1;line-height:1.4;word-break:keep-all;overflow-wrap:anywhere}
 .mhbq-map-card .lv{font-style:normal;white-space:nowrap}.mhbq-map-card .lv.low{color:#f87171}
-.mhbq-force{display:grid;grid-template-columns:1fr 1fr 1.7fr;gap:4px;margin:0;width:100%;flex:none}
-.mhbq-force>div{min-width:0;padding:3px 4px;border-radius:8px;text-align:center;background:rgba(70,44,20,.10)}
-.mhbq-force dt{font-size:11px;font-weight:700;line-height:1.3}.mhbq-force dd{margin:0;font-size:16px;font-weight:900;line-height:1.3;white-space:nowrap;font-variant-numeric:tabular-nums}
+.mhbq-force{display:grid;grid-template-columns:1.5fr 1fr 2fr;gap:4px;margin:0;width:100%;flex:none}
+.mhbq-force>div{min-width:0;padding:3px 2px;border-radius:8px;text-align:center;background:rgba(70,44,20,.10)}
+.mhbq-force dt{font-size:11px;font-weight:700;line-height:1.3;white-space:nowrap}.mhbq-force dd{margin:0;font-size:16px;font-weight:900;line-height:1.3;white-space:nowrap;font-variant-numeric:tabular-nums}
 .mhbq-force dd.say{font-size:13px;line-height:21px}
 .mhbq-map .mhbq-train-level .lv{font-size:16px;font-weight:900}
 .mhbq-map .mhbq-train-compact .mhbq-force{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 6px}.mhbq-map .mhbq-train-compact .mhbq-force>div{display:flex;align-items:baseline;gap:3px;padding:0;background:none}.mhbq-map .mhbq-train-compact .mhbq-force dt{white-space:nowrap}.mhbq-map .mhbq-train-compact .mhbq-force dd{font-size:13px}.mhbq-map .mhbq-train-compact .mhbq-force dd.say{font-size:11px;line-height:17px}.mhbq-wide.mhbq-map .mhbq-train-compact .mhbq-force{justify-content:flex-start;gap:0 12px} /* 修行の札は物が多いので1行にする */
 @media (orientation:landscape) and (max-height:345px),(max-width:345px){.mhbq-map .mhbq-force{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 6px}.mhbq-map .mhbq-force>div{display:flex;align-items:baseline;gap:3px;padding:0;background:none}.mhbq-map .mhbq-force dt{white-space:nowrap}.mhbq-map .mhbq-force dd{font-size:13px}.mhbq-map .mhbq-force dd.say{font-size:11px;line-height:17px}.mhbq-map .mhbq-map-card:has(.mhbq-force){gap:5px}.mhbq-map:not(.mhbq-wide):has(.mhbq-force) .mhbq-map-area{min-height:168px!important}} /* 小さい画面も1行 */
 @media (orientation:landscape) and (max-height:345px){.mhbq-map .mhbq-train-options [data-beat-quest-train-song]{display:none}.mhbq-wide.mhbq-map .mhbq-map-card:has(.mhbq-force){gap:2px;padding-block:3px}.mhbq-wide.mhbq-map .mhbq-map-card:has(.mhbq-force) .row{gap:2px 8px}}
+@media (orientation:portrait) and (max-width:345px){.mhbq-map .mhbq-force{display:grid!important;grid-template-columns:auto auto auto}.mhbq-map .mhbq-force>div{display:block!important}} /* 縦320: 字の下に数字(「少しむずかしい」でも2行に割れない) */
+@media (orientation:landscape) and (max-height:345px){.mhbq-map .mhbq-force{display:grid!important;grid-template-columns:auto auto;justify-content:space-between!important;gap:0 4px!important}.mhbq-map .mhbq-force>div{gap:2px!important}.mhbq-map .mhbq-force>div:first-child{grid-column:1/-1}.mhbq-map .mhbq-force>div:nth-child(2) dd{font-size:11px!important}.mhbq-map .mhbq-force dd.say{letter-spacing:-.4px}} /* 低い横: チーム総合力 / 推奨と譜面 の2行 */
 .mhbq-map .mhbq-force .low dd,.mhbq-map .mhbq-force .hard dd{color:#932921}.mhbq-map .mhbq-force .easy dd{color:#22603c}
 .mhbq-map-card .foes{display:flex;align-items:center;gap:8px}
 .mhbq-map-card .foes span{display:flex;flex-direction:column;align-items:center}

@@ -572,6 +572,7 @@
 | `mh_monster_roster_sets_migrated_v1` | 編成セット形式への一度きり移行 |
 | `mh_login_pt_to_xp_v1` | 誤って配ったログインポイントを XP へ一度だけ振り替えた記録 |
 | `mh_bgm_dullahan_default_migrated_v1` / `mh_bgm_quick_extreme_default_migrated_v1` | BGM の既定曲を変えたときの一度きりの入れ替え(自分で選んだ曲には触らない) |
+| `mh_bgm_title_default_migrated_v1` | タイトルの既定曲を2期のテーマソング「HEROES' HORIZON」に替えたときの一度きりの入れ替え(2026-12-26 r1223-892)。前の既定(`monster_hero_theme_alt`)のまま保存されている人だけを移し、ほかの曲の人には触らない。バックアップに無ければ復元で消え、もう一度だけ動く |
 
 ## 3. マイグレーション・補正フラグ
 

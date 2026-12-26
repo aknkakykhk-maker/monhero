@@ -294,6 +294,7 @@ const RELEASED_MARKERS=Object.freeze({
   deinos_phainein:'deinos-phainein-v3',
   beyond_the_falling_sky_full:'beyond-the-falling-sky-full-v3',
   beyond_the_falling_sky:'beyond-the-falling-sky-v3',
+  heroes_horizon:'heroes-horizon-v3',
 });
 
 // 曲id → 音源の一覧(tools/mode/authoring/rhythm-song-registry.json)のid。
@@ -418,6 +419,7 @@ const RELEASED_TRACKS=Object.freeze({
   deinos_phainein:'deinos_phainein',
   beyond_the_falling_sky_full:'beyond_the_falling_sky_full',
   beyond_the_falling_sky:'beyond_the_falling_sky',
+  heroes_horizon:'heroes_horizon',
 });
 
 module.exports={SLIDE_EASE_CODES,FLICK_DIR_CODES,heldSpan,HOLD_SHIFT_SUB,ROOT,RUNTIME,FINGER_GAP_SUB,loadRuntime,makeSpanAt,usableSpan,maxSeparation,

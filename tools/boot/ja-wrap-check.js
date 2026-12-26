@@ -130,6 +130,14 @@ if(name==='ミッション'){const all=(kind)=>page.evaluate(async([scanSrc,W,ki
   root.unmount();box.remove();return {n:items.length,bad};},[SCAN.toString(),W,kind]);
   for(const [kind,label] of [['title','お話の題'],['ask','M/B管理の帯の助手のひとこと'],['guests','M/B管理の帯の「○○が来ています」']]){const res=await all(kind);
     ok(`幅${W} ${label} ${res.n}通りが、言葉の途中や最後の1〜2字だけで折れていない`,res.n>=20&&res.bad.length===0,res.bad.slice(0,6).map(x=>`「${x.at}」`).join(' / '));}}
+// ミッションの報酬は曜日・週で替わり、その日の物しか画面に出ない(「ほかほかおにぎ／り」が土曜にだけ落ちた。2026-12-26)。報酬になる物の名前を全部、本物の札の形で描いて見る
+if(name==='ミッション'){const res=await page.evaluate(async(scanSrc)=>{const scan=(new Function('return ('+scanSrc+')'))(),E=React.createElement;
+  const rs=[...Object.keys(GIFT_REWARD_LABELS).map(type=>({type,amount:1})),...[...BREEDER_MARKET_ITEMS.filter(i=>i.type==='item'),HERO_PROOF_ITEM,HERO_PROOF_SHARD_ITEM].map(i=>({type:'gameItem',itemId:i.id,amount:1}))];
+  const box=document.createElement('div');box.className='rfb-list';document.querySelector('.rfb-list').prepend(box);const root=ReactDOM.createRoot(box),bad=[];let drawn=0;
+  for(const n of [1,4])for(let i=0;i<rs.length;i+=n){ReactDOM.flushSync(()=>root.render(E('article',{key:n+'-'+i,className:'rfb-quest'+(n>1?' multi':''),'data-mission-state':'open'},E('div',{className:'rfb-gets'},rs.slice(i,i+n).map((r,k)=>E(RfReward,{key:k,reward:r,size:n>1?36:44}))))));
+    box.scrollIntoView({block:'center'});drawn+=box.querySelectorAll('.rfb-rname').length;const inBox=box.innerText.replace(/\s/g,'');for(const x of scan())if(inBox.includes(String(x.at).replace(/[\/\s]/g,'')))bad.push(x);}
+  root.unmount();box.remove();return {drawn,n:rs.length,bad};},SCAN.toString());
+  ok(`幅${W} ミッションの報酬の名前 ${res.n}通りが、言葉の途中や最後の1〜2字だけで折れていない`,res.n>=50&&res.drawn===res.n*2&&res.bad.length===0,res.bad.slice(0,6).map(x=>`「${x.at}」`).join(' / '));}
 ok(`幅${W} ${name}: 札が言葉の途中で折れず、文の最後の1〜2字だけが次の行へ落ちていない`,r.length===0,r.slice(0,4).map(x=>`[${x.kind||'言葉の途中'}]「${x.at}」(${x.fs})`).join(' / '));}
 await page.close();});
 await browser.close();server.close();
