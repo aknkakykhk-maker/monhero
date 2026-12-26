@@ -23,6 +23,7 @@ ${RF_H} .mhg-row>.mhg-plate.thin${RF_NM}:enabled:active{transform:translateY(4px
 .mh-msheet .mh-msheet-ft>.mh-msheet-btn:only-child,.mh-msheet-box.guide .mh-msheet-ft>.mh-msheet-btn:only-child{flex:0 0 auto;width:60%;min-width:140px;max-width:220px;min-height:50px;font-size:16px!important}
 ${RF_H} :is(.mh-mframe.rf :is([data-mh-back],[data-crash-notice-close]):not(.mhg-row *,.grid *),.mh-gd-panel>*,.mh-gd-panel .mhg-row>:only-child).mhg-plate.wide{display:flex;width:60%;min-width:140px;max-width:220px;min-height:50px;margin:2px auto 8px!important;font-size:16px!important;justify-self:center}
 /* 石の色ちがい(ModalSheet の stone="violet"): モンヒロビートの窓は紫の石 */
+${RF_H} .mh-msheet.rf[data-stone=violet]{background:#07040fd9!important}
 ${RF_H} .mh-msheet.rf[data-stone=violet] .mh-msheet-box{background:linear-gradient(#1c1330e6,#120c22e6) padding-box,var(--rf-st,none) 0 0/240px padding-box,linear-gradient(#46346b,#46346b) padding-box,${RF_GOLD}}
 ${RF_H} .mh-msheet.rf[data-stone=violet] .mh-msheet-hd{background:${rfStone('#4a3378', 60, 0, '#0000')}}
 ${RF_H} .mh-msheet.rf[data-stone=violet] .mh-msheet-ft{background:#150e26;border-top-color:#58457f}
@@ -64,6 +65,8 @@ ${RF_H} .mh-win-pick{background:${RF_POLISH}}
 .mh-gd-cast>span{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:11px;font-weight:900;color:#8fa39a;opacity:.4;transform:scale(.86);transition:opacity .18s,transform .18s}
 .mh-gd-cast>span.on{opacity:1;transform:none;color:var(--who)}
 .mh-gd-say.solo::before{display:none}
+${RF_H} .mh-msheet.rf[data-stone=violet] .mh-win-pick{border-color:#5a4d92;background:linear-gradient(#0008,#0000 50%),#1b1338}
+${RF_H} .mh-msheet.rf[data-stone=violet] .mh-win-pick[aria-pressed=true]{border-color:#fde047;background:${rfStone('#7a6cb8', 60, 0, '#0000')}}
 @media(max-height:460px){.mh-msheet.at-bottom .mh-msheet-box.guide{max-width:min(680px,100%)}.mh-gd-say{padding:8px 11px;font-size:13px;line-height:1.5}.mh-msheet-box.guide .mh-msheet-btn{min-height:44px}.mh-msheet-box.guide.pic .mh-msheet-bd{display:grid;grid-template-columns:minmax(0,38%) minmax(0,1fr);column-gap:14px;align-items:center}.mh-gd-pic{margin:0;max-height:54vh}}
 @media(max-width:359px){.mh-gd-talk{gap:9px}.mh-gd-say{padding:9px 10px;font-size:13px}.mh-msheet-box.guide .mh-msheet-btn{padding:0 6px}}
 `;

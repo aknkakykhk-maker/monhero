@@ -7,6 +7,7 @@
 - 直す前の窓の写真: [`now-1.webp`](now-1.webp) / [`now-2.webp`](now-2.webp) / [`now-3.webp`](now-3.webp) / [`now-4.webp`](now-4.webp)
 
 - 1本目の前後(並んだボタンのずれ): [`pr1-rows-tate390.webp`](pr1-rows-tate390.webp) / [`pr1-rows-tate320.webp`](pr1-rows-tate320.webp) / [`pr1-rows-yoko844.webp`](pr1-rows-yoko844.webp)
+- 1本目の足し(BGMアレンジの曲選び。ジャンル・並べ替えの窓を紫の石へ、下の3つのボタンの高さと上下をそろえる): [`pr1-bgm-tate390.webp`](pr1-bgm-tate390.webp) / [`pr1-bgm-tate320.webp`](pr1-bgm-tate320.webp) / [`pr1-bgm-yoko844.webp`](pr1-bgm-yoko844.webp)
 
 - 2本目の前後(助手の案内・プロフィール・確認の窓など): [`pr2-guide-tate390.webp`](pr2-guide-tate390.webp) / [`pr2-guide-tate320.webp`](pr2-guide-tate320.webp) / [`pr2-guide-yoko844.webp`](pr2-guide-yoko844.webp)
 
