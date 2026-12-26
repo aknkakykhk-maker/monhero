@@ -343,8 +343,31 @@ const mhBackHittable = (el) => {
   const hit = document.elementFromPoint(x, y);
   return !!hit && (hit === el || el.contains(hit));
 };
+// 上に重ねて開く画面(モンヒロ事件簿)が、自分の戻り先を登録する所。あとから登録した物(中の窓)を先に使う。
+//   画面の中に「戻る」のボタンが見えていない時(読んでいる途中・下へ送らないと閉じるが出ない窓)でも、後ろに隠れた画面の見出しを押さない
+const mhBackLayers = [];
+const useMhBackLayer = (fn, on = true, within = '') => {
+  const ref = useRef(fn);
+  ref.current = fn;
+  useEffect(() => {
+    if (!on) return undefined;
+    const layer = { within, click: () => { if (typeof ref.current === 'function') ref.current(); } };
+    mhBackLayers.push(layer);
+    return () => { const i = mhBackLayers.indexOf(layer); if (i >= 0) mhBackLayers.splice(i, 1); };
+  }, [on, within]);
+};
+// いちばん上の登録。登録した画面の上に別の窓が重なっている時は、その窓の閉じるを先にする
+const mhBackTopLayer = () => {
+  const layer = mhBackLayers[mhBackLayers.length - 1];
+  if (!layer) return null;
+  if (!layer.within) return layer;
+  const hit = document.elementFromPoint((window.innerWidth || 0) / 2, (window.innerHeight || 0) / 2);
+  return !hit || hit.closest(layer.within) ? layer : null;
+};
 const mhBrowserBackTarget = () => {
   if (typeof document === 'undefined' || typeof window === 'undefined') return null;
+  const layer = mhBackTopLayer();
+  if (layer) return layer;
   let best = null, bestRank = 0, bestModal = false;
   for (const el of document.querySelectorAll('button,[role="button"]')) {
     const rank = mhBackRankOf(el);
@@ -354,7 +377,7 @@ const mhBrowserBackTarget = () => {
     if (!mhBackHittable(el)) continue;
     best = el; bestRank = rank; bestModal = inModal;
   }
-  if (best) return best;
+  if (best || mhBackLayers.length) return best;
   // 押せる物が無いとき(演出の札などが一時的に重なっている)は、前と同じく画面の頭の戻るを押す
   return Array.from(document.querySelectorAll('header.mh-screen-head > button[aria-label]')).find(el => !el.disabled && mhBackRankOf(el)) || null;
 };
