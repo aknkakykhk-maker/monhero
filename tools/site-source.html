@@ -246,14 +246,16 @@ if (window.__mhBootDoor) {
     st.setProperty('--bd-disc', abs(BOOT_DOOR_DISC)); st.setProperty('--bd-carve', abs(BOOT_DOOR_CARVE)); st.setProperty('--bd-stone', abs(BOOT_DOOR_STONE));
     // 枠の絵は2枚そろってから出す(html の bd-framed)。片方だけだと、数字が進んでも光が伸びない(2026-12-26 ぽっけの点検)。
     // それまで・届かない時は、絵の要らない軽い輪で進み具合を見せる(bd-plain)。絵が手元にある時に軽い輪が一瞬見えないよう、0.4秒は待つ。起動は絵を待たない
-    var root = document.documentElement, left = 2, plain = function () { if (left > 0) root.classList.add('bd-plain'); }, wait = setTimeout(plain, 400);
+    var root = document.documentElement, left = 2, ims = window.__mhDoorFrames = [], plain = function () { if (left > 0) root.classList.add('bd-plain'); };
+    // 0.4秒たった時に、2枚とも届き終わっていれば(遅い端末で、描く準備だけが残っている)、もう少し待つ
+    var wait = setTimeout(function () { if (ims.every(function (im) { return im.complete && im.naturalWidth > 0; })) wait = setTimeout(plain, 1000); else plain(); }, 400);
     [['--bd-frame', BOOT_DOOR_FRAME], ['--bd-frame-lit', BOOT_DOOR_FRAME_LIT]].forEach(function (f) {
       var im = new Image(), ok = function () {
         st.setProperty(f[0], abs(f[1])); if (--left > 0) return;
         clearTimeout(wait); root.classList.add('bd-framed'); root.classList.remove('bd-plain');
       };
       im.onload = function () { if (im.decode) im.decode().then(ok, ok); else ok(); }; im.onerror = plain; im.src = f[1];
-      (window.__mhDoorFrames = window.__mhDoorFrames || []).push(im); // 替える時まで手放さない
+      ims.push(im); // 替える時まで手放さない
     });
   })();
   // 豆知識は、静的な画面と React の画面のどちらにも同じ時計で出す(切り替わりで文が変わらない)。画面が消えたら止める
@@ -1569,8 +1571,8 @@ var TITLE_THUMBS = {"xmas":"data:image/jpeg;base64,/9j/2wBDAAwMDAwNDA4PDw4TFRIVE
   .bd-seat, .bd-ring, .bd-disc { position:absolute; left:50%; border-radius:50%; }
   /* 円盤石のはまる枠(2026-12-26 社長が決めた「石の輪と金の爪」)。絵は1254角で、穴の直径944・穴の中心は(618,622)。円盤石を穴の1.03倍にして、縁を枠の下へ少し入れる(すき間を出さない)。
      --fs 絵の箱の大きさ(円盤石の 1254/(944×1.03) 倍)。箱の中心を円盤石の中心に合わせ、絵のほうを穴のずれの分(0.71%・0.39%)動かす */
-  .bd-seat, .bd-ring { visibility:hidden; }
-  .bd-framed .bd-seat, .bd-framed .bd-ring { --fs:calc(var(--d) * 1.29); visibility:visible; z-index:1; width:var(--fs); height:var(--fs); margin-left:calc(var(--fs) / -2); top:calc(var(--gy) - var(--fs) / 2); border-radius:0; pointer-events:none; }
+  .bd-framed .bd-seat, .bd-framed .bd-ring { visibility:visible; z-index:1; }
+  .bd-seat, .bd-ring { --fs:calc(var(--d) * 1.29); visibility:hidden; width:var(--fs); height:var(--fs); margin-left:calc(var(--fs) / -2); top:calc(var(--gy) - var(--fs) / 2); border-radius:0; pointer-events:none; }
   .bd-framed .bd-seat, .bd-framed .bd-ring b { background:var(--bd-frame,none) calc(var(--fs) * .0071) calc(var(--fs) * .0039)/var(--fs) var(--fs) no-repeat; }
   /* 進み具合の光。半円2枚を回すだけで描く(塗り直しが要らないので、本体の組み立てで画面の処理が詰まっている間も動く)。角度は window.__mhDoorGauge が決める。中の絵(b)は逆に回して止めておく */
   .bd-ring > span { position:absolute; top:0; width:50%; height:100%; overflow:hidden; } .bd-ring > .r { left:50%; } .bd-ring > .l { left:0; }
@@ -1580,11 +1582,12 @@ var TITLE_THUMBS = {"xmas":"data:image/jpeg;base64,/9j/2wBDAAwMDAwNDA4PDw4TFRIVE
   .bd-ring > .r > i { transform-origin:0 50%; transform:rotate(-183deg); } .bd-ring > .l > i { transform-origin:100% 50%; transform:rotate(-183deg); }
   .bd-ring > .r b { left:-100%; } .bd-ring > .l b { left:0; }
   /* 絵がそろうまでの軽い輪(絵を使わない。前の形)。角度は同じ半円2枚なので、絵に替わっても進み具合は続きから */
-  .bd-plain .bd-seat, .bd-plain .bd-ring { visibility:visible; border-radius:50%; }
+  .bd-plain .bd-seat, .bd-plain .bd-ring { visibility:visible; } .bd-plain .bd-seat { border-radius:50%; }
   .bd-plain .bd-seat { width:calc(var(--d) + 34px); height:calc(var(--d) + 34px); margin-left:calc(var(--d) / -2 - 17px); top:calc(var(--gy) - var(--d) / 2 - 17px); background:radial-gradient(#050b09 60%,#0b1512); box-shadow:0 0 0 2px #0a0d0c,0 0 0 4px #8a5a18,inset 0 3px 8px #000; }
-  .bd-plain .bd-ring { width:calc(var(--d) + 28px); height:calc(var(--d) + 28px); margin-left:calc(var(--d) / -2 - 14px); top:calc(var(--gy) - var(--d) / 2 - 14px); background:#2b3a34; overflow:hidden; }
-  .bd-plain .bd-ring > .r > i { border-radius:0 999px 999px 0; background:#ffd65c; } .bd-plain .bd-ring > .l > i { border-radius:999px 0 0 999px; background:#ffd65c; }
-  .bd-plain .bd-ring::after { content:""; position:absolute; inset:9px; border-radius:50%; background:#0b1512; }
+  /* 輪の箱は絵の枠と同じ大きさのまま、丸く切り抜いて前の輪(円盤石の外14px)にする。替わっても箱が動かない */
+  .bd-plain .bd-ring { background:#2b3a34; clip-path:circle(calc(var(--d) / 2 + 14px)); }
+  .bd-plain .bd-ring > span > i { background:#ffd65c; }
+  .bd-plain .bd-ring::after { content:""; position:absolute; inset:calc((var(--fs) - var(--d)) / 2 - 5px); border-radius:50%; background:#0b1512; }
   .bd-disc { width:var(--d); height:var(--d); margin-left:calc(var(--d) / -2); top:calc(var(--gy) - var(--d) / 2); background:#6f6248 var(--bd-disc,none) 50% 50%/102% no-repeat; box-shadow:0 0 0 1px #3b2f1c; }
   .bd-disc::before { content:""; position:absolute; inset:0; border-radius:50%; background:#0a0d0c; opacity:calc(.3 - var(--p) * .15); transition:opacity .4s; }
   /* 枠が石の縁に落とす影(石がはまって見える) */
