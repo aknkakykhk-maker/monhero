@@ -203,19 +203,112 @@ const beatQuestLakeIce = (B, x, y, w, h, angle) => {
     star(-w * 0.21, -h * 0.63, Math.min(w * 0.12, h * 0.09), '#eaffff');
   });
 };
+// この5組のカットで実際に使う絵だけを先読みする。
+const beatQuestLakeCutStage = (stage, inks, sheets, color = 'B', glass = false) => {
+  const what = glass ? ['star', 'glass'] : ['star'];
+  const names = inks.flatMap((c) => ['fxPan' + c, 'fxBurst' + c, 'fxFlame' + c, 'bg' + c]);
+  return {
+    ...stage,
+    sheets: [...new Set([...(stage.sheets || []), 'fire', ...sheets, ...beatQuestPowerSheets([color], what)])],
+    tex: [...new Set([...stage.tex, ...names, 'gW', 'gC', 'gL', 'streak', ...beatQuestPowerTex([color], what)])],
+    foe: ['im', 'frozen'],
+    lit: { frozen: ['#5bafff', '#c0fbff', -7, -6, 1] },
+    make: (Q) => ({ ...beatQuestCutArt(Q, inks), ...beatQuestPowerCut(Q, [color]), ...stage.make(Q) }),
+  };
+};
+// 画面の大きさに関係なく、手の座標・水の着点・身体に当たる光は同じ座標で描く。
+const beatQuestLakeFilm = (raw, t, inks) => {
+  const { wide, g, A, rnd, T, seg, out, mix, cl } = raw,
+    W = wide ? 844 : 390,
+    H = wide ? 390 : 844,
+    K = beatQuestStageKit({ ...raw, W, H, cx: W / 2, U: wide ? 242 : 390 }),
+    C = beatQuestCutKit(K, t, inks),
+    P = beatQuestPowerKit(K),
+    B = beatQuestLakeBrush(g);
+  const u = (a, b) => seg(t, a, b),
+    e = (a, b) => out(u(a, b));
+  const fx = (set, k, x, y, r, an = 0, a = 1, op = 'source-over') => {
+    if (r > 0 && a > 0.001) K.sp(set, k, x, y, r, an, a, op);
+  };
+  const mist = (x, y, r, ms, ice = false, n = 17) => {
+    if (ms < 0) return;
+    for (let i = 0; i < n; i++) {
+      const v = cl((ms - (i % 4) * 19) / (490 + 420 * rnd(43 + i)));
+      if (!v || v === 1) continue;
+      const a = -0.23 - rnd(23 + i) * 2.68,
+        k = r * (0.58 + 0.77 * rnd(i * 2 + 8)),
+        near = i % 5 === 0;
+      const px = x + Math.cos(a) * k * out(v),
+        py = y + Math.sin(a) * k * v * 2 + r * v * v * 1.45;
+      const size = r * (near ? (ice ? 0.23 : 0.086) : 0.032 + rnd(i) * 0.053) * Math.sin(v * Math.PI) ** 0.45;
+      fx(ice ? 'ice' : 'acts', ice ? 'is' + (i % 4) : 'x-bubble', px, py, size, i * 4 + v * 6, cl(4 - v * 4));
+    }
+  };
+  const wave = (x, foot, r, ms, a = 1) => {
+    if (ms < 0 || a <= 0) return;
+    for (let i = 0; i < 3; i++) {
+      const k = cl((ms - 95 * i) / 570);
+      if (k > 0 && k < 1) B.at(x, foot, -0.035, 1, () => fx('water', 'wb1', 0, 0, r * (0.42 + out(k)), k * 2 + i, a * (1 - k * k)), 0.24);
+    }
+  };
+  // 暖色の縁が足から上がる。受け取った時を起点に十字が外へ出る。
+  const blessing = (x, y, r, ms) => {
+    if (ms < 0 || ms >= 1140) return;
+    const q = cl(ms / 1140),
+      k = Math.sin(q * Math.PI) ** 0.65;
+    fx('foe', 'x-riseG', x, y - r * (0.26 + 0.34 * q), r * 1.35, 0, k);
+    B.at(x, y - r * (0.12 + q * 0.63), -0.24, 1, () => fx('light', 'yb1', 0, 0, r * 1.26, -q * 3, k, 'lighter'), 0.41);
+    fx('light', 'yh3', x, y - r * 0.44, r * (0.66 + q * 0.8), q, k, 'lighter');
+    for (let i = 0; i < 7; i++) {
+      const v = cl((ms - 42 * i) / 850),
+        a = i * 2.4 + v * 1.55;
+      fx(
+        'foe',
+        'x-plus',
+        x + Math.sin(a) * r * (0.3 + 0.22 * v),
+        y - r * (0.09 + 0.84 * v + 0.07 * Math.cos(a)),
+        28 * Math.sin(Math.PI * v) ** 0.6,
+        0,
+        0.98 * cl(3.5 - 3.5 * v),
+      );
+    }
+  };
+  const cold = (x, y, h, amount, rot, white = 0) => {
+    const opt = { rot, bend: 0.08 * Math.sin(rot * 3), white };
+    K.limp(A.foe, x, y, h, opt);
+    if (amount <= 0) return;
+    g.save();
+    g.beginPath();
+    g.moveTo(x - h, y + h);
+    for (let i = 0; i <= 20; i++) g.lineTo(x + h * (i / 10 - 1), y - h * (amount + (rnd(i) - 0.5) * 0.13));
+    g.lineTo(x + h, y + h);
+    g.clip();
+    K.limp(A.foe, x, y, h, { ...opt, skin: 'frozen', white: Math.max(0.14, white) });
+    g.restore();
+    if (amount < 0.86) K.light('gC', x, y - h * amount, h * 0.58, 0.75, 0.18);
+  };
+  const camera = (x, y, z, tilt = 0, ax = W / 2, ay = H / 2) => {
+    g.translate(ax, ay);
+    g.rotate(tilt);
+    g.scale(z, z);
+    g.translate(-x, -y);
+  };
+  return { K, C, P, B, W, H, u, e, fx, mist, wave, blessing, cold, camera };
+};
+
 const BEAT_QUEST_SCENE_D25 = Object.freeze({
   flow: [[0, 550, 0], [550, 1100, 1], [1100, 1700, 2], 'N', [1700, 7050], [7050, 7530, 3]],
   again: [1700, 7180],
   key: [3610, 5550],
   hits: [4470],
-  num: (t, wide) => [wide ? 0.49 : 0.5, t < 5250 ? (wide ? 0.19 : 0.123) : -2],
+  num: (t, wide) => [wide ? 0.81 : 0.5, t < 5190 ? (wide ? 0.19 : 0.123) : -2],
   se: [
     [25, 'mb-p-water-in', -6],
     [610, 'mb-p-drip', -3],
     [1360, 'mb-p-glint', -6],
     [1760, 'mb-p-stream', -4],
-    [2310, 'mb-p-wave', -2],
-    [2700, 'mb-x-und-wall', -3],
+    [2420, 'mb-p-wave', -2],
+    [3000, 'mb-x-und-wall', -3],
     [3330, 'mb-p-frost-wind', -6],
     [3650, 'mb-p-ice-in', -3],
     [4130, 'mb-p-tick', -3],
@@ -227,7 +320,7 @@ const BEAT_QUEST_SCENE_D25 = Object.freeze({
     [6210, 'mb-p-bell', -6],
     [6620, 'mb-p-sparkle', -5],
   ],
-  stage: beatQuestLakeStage(),
+  stage: beatQuestLakeCutStage(beatQuestLakeStage(), ['I', 'B'], ['water', 'ice', 'foe', 'light'], 'B', true),
   pose: ({ g, cap, T, wide, H, W }, x, y, h) => {
     const z = Math.min(h, wide ? H * 0.54 : W * 0.78),
       f = y - (wide ? z * 0.23 : 0);
@@ -237,150 +330,200 @@ const BEAT_QUEST_SCENE_D25 = Object.freeze({
       fin: 0.16 * Math.cos(T / 260),
     });
   },
-  draw: (K, t) => {
-    const { g, A, cap, wide, T, seg, out, cl, mix, rnd, mon } = K;
-    const B = beatQuestLakeFrame(K),
-      { at, alpha, rip, drop, star, glow, gleam, burst, lin, path, heal } = B;
-    const u = (a, b) => seg(t, a, b),
-      e = (a, b) => out(u(a, b));
+  draw: (raw, t) => {
+    const { wide, g, T, A, rnd, mix, cap, cl, out } = raw;
+    const { K, C, P, B, W, H, u, e, fx, mist, wave, blessing, cold, camera } = beatQuestLakeFilm(raw, t, ['I', 'B']);
+    const { at, alpha, drop, rip, glow, star, gleam } = B;
     const b = Math.sin(T / 310),
-      f = Math.sin(T / 210),
-      rise = e(1880, 2920),
-      stop = u(3240, 3900),
-      hit = e(4440, 4680),
-      fade = u(5040, 5450);
-    const icy = Math.min(t, 3680);
-    for (let i = 0; i < 30; i++)
-      star(rnd(i + 9) * (wide ? 844 : 390), (rnd(i * 7) * 850 + icy * 0.037) % 850, 1 + rnd(i + 3) * 3, '#edffff', i);
-    // 水が指をすり抜ける。手の位置から弟子の手を先生の手に合わせる。
-    if (t < 2350) {
-      const h = wide ? 271 : 300,
-        y = (wide ? 319 : 622) + b * 4,
-        x = wide ? 275 : 100,
-        join = e(1030, 1570);
-      const s = beatQuestWaterPose(g, cap[0].art, BEAT_QUEST_RIG_SNEGUROCHKA, x, y, h, {
-        rot: 0.09 * join,
-        arms: [0.15, -0.2 - join * 0.96],
-        tail: 0.15 * b,
-        fin: 0.21 * f,
+      f = Math.sin(T / 210);
+    const pose = (i, x, y, h, o) =>
+      beatQuestWaterPose(g, cap[i].art, i ? BEAT_QUEST_RIG_UNDINE : BEAT_QUEST_RIG_SNEGUROCHKA, x, y, h, {
+        tail: 0.21 * b,
+        fin: 0.24 * f,
+        ...o,
       });
-      const z = h * 0.93,
-        a = 0.3 + join * 0.79;
-      const dx = ((258 - 325 + (165 - 258) * Math.cos(a) - (543 - 327) * Math.sin(a)) * z) / 995;
-      const dy = ((327 - 1004 + (165 - 258) * Math.sin(a) + (543 - 327) * Math.cos(a)) * z) / 995;
-      const tx = mix(wide ? 559 : 270, s[1][0] - dx, join),
-        ty = mix(y + 5, s[1][1] - dy, join);
-      const hand = beatQuestWaterPose(g, cap[1].art, BEAT_QUEST_RIG_UNDINE, tx, ty, z, {
-        arms: [a, -0.29],
-        tail: -0.12 * f,
-        fin: 0.12 * b,
-      })[0];
-      for (let i = 0; i < 6; i++) {
-        const q = (T / 760 + i / 6) % 1;
-        drop(hand[0] + 6 * Math.sin(i), hand[1] + q * q * 114, (1 - join) * (1 - q) * 11);
-      }
-      const lift = e(1710, 2350);
-      glow(...hand, 48 * join, '#fffec8d9');
-      drop(hand[0], hand[1] - lift * 75, join * (13 + lift * 28));
-      rip(hand[0], y + 10, 80 + 8 * b);
-      g.restore();
-      return;
-    }
-    const ex = wide ? 622 : 197,
-      ey = wide ? 320 : 435,
-      eh = wide ? 197 : 162;
-    const lift = rise * 41 + hit * 51,
-      shock = u(4470, 5170);
-    // 師弟は縦では敵の手前に。水の橋は敵の足もとから弟子の手へ戻す。
-    const fy = wide ? 344 : 748,
-      fx = wide ? 118 : 99,
-      ux = wide ? 267 : 257,
-      size = wide ? 266 : 236;
-    const take = e(5300, 6240),
-      recover = u(6140, 6970);
-    rip(fx, fy, 77);
-    rip(ux, fy, 92);
-    beatQuestWaterPose(g, cap[0].art, BEAT_QUEST_RIG_SNEGUROCHKA, fx, fy + 4 * b, size, {
-      rot: 0.09,
-      arms: [0.3 + 0.12 * b, -1.11 + 0.74 * take],
-      fin: 0.14 * b,
-      tail: 0.12 * f,
-    });
-    const palm = beatQuestWaterPose(g, cap[1].art, BEAT_QUEST_RIG_UNDINE, ux, fy - 3 * f, size * 0.91, {
-      rot: 0.13 - 0.12 * take,
-      arms: [0.36 + 0.32 * take, -0.6 - 0.62 * rise - 0.35 * hit + 1.05 * take],
-      fin: 0.19 * f,
-      tail: -0.11 * b,
-    })[1];
-    const base = ey - 15,
-      wh = (wide ? 206 : 162) * rise;
-    rip(ex, ey, wide ? 187 : 145);
-    // 波を持ち上げて背後に回す。凍った後も顔と両腕を氷の上に出す。
-    at(ex, base, 0, wh / 200, () => {
-      path(
-        'M-185 23 Q-125 -8 -118 -110 C-106 -260 103 -276 144 -102 Q63 -170 20 -112 Q15 -55 173 21 Q10 54 -185 23',
-        lin(-75, -205, 0, 35, '#ecffff', '#34d9ffbb', '#1266ce', '#1a409e66'),
-        '#bff9ff',
-        3,
-      );
-      for (let i = 0; i < 5; i++) path('M-174 10 C-74 -26 -170 -282 100 -167', null, '#d5ffff7f', 2 + i * 0.6), g.translate(7, 4);
-    });
-    for (let i = 0; i < 25; i++) {
-      const v = (rnd(i + 3) + icy / 970) % 1;
-      drop(ex + Math.cos(i * 7) * wh * 0.8, base - wh * (0.7 + v * 0.61), rise * 6 * (1 - v), i);
-    }
-    const power = hit * (1 - fade * 0.57);
-    for (let i = -3; i <= 3; i++) beatQuestLakeIce(B, ex + i * 31, base, 54, (76 + rnd(i + 4) * 96) * (stop * 0.61 + power), i * 0.2);
-    const cy = ey - eh / 2 - lift + fade * 62;
-    at(ex, cy, 0.46 * rise + 0.23 * power, 1, () => mon(A.foe, 0, eh / 2, eh));
-    for (let i = -3; i <= 3; i++) beatQuestLakeIce(B, ex + i * 30, ey + 9, 53, (40 + Math.abs(i) * 18) * (stop * 0.63 + power), i * 0.23);
-    if (t < 5150) {
-      const [x, y] = palm;
-      const z = u(2350, 2670);
-      at(x, y, 0, z, () => {
-        const dx = ex - x,
-          dy = base - y;
-        path(
-          'M0 0 Q' + dx * 0.51 + ' ' + (dy * 0.6 - 95) + ' ' + dx + ' ' + dy + ' Q' + dx * 0.56 + ' ' + (dy * 0.5 - 44) + ' 0 0',
-          lin(0, 0, dx, dy, '#fffff8', '#53eeffbb', '#1665e5b5'),
-          '#befcff',
-          1.7,
-        );
-      });
-      glow(x, y, 39, '#bcfcff');
-      star(x, y, 14);
-    }
-    if (t >= 4470 && t < 5170)
-      alpha(1 - shock, () => {
-        burst(ex - 28, cy + eh * 0.34, 136 * (0.48 + shock), '#2395ff', '#e9ffff');
-        gleam(ex - 28, cy + eh * 0.34, -0.32, 155);
-        for (let i = 0; i < 23; i++) {
-          const a = i * 2.4,
-            d = 55 + shock * 139;
-          beatQuestLakeIce(B, ex + Math.cos(a) * d, cy + Math.sin(a) * d + shock * 63, 7, 12 + rnd(i) * 24, a);
+    beatQuestLakeFrame(raw);
+    const shoot = () => {
+      if (t < 1700) {
+        const meet = e(1030, 1570);
+        camera(wide ? mix(435, 373, meet) : 195, wide ? mix(182, 155, meet) : 463, wide ? 1.25 + 0.28 * meet : 1 + 0.35 * meet, -0.025);
+        C.cover('bgI', 1.24, 0, 0, 0.59);
+        const h = wide ? 271 : 300,
+          y = (wide ? 319 : 622) + b * 4,
+          x = wide ? 275 : 100,
+          join = e(1030, 1570);
+        const s = beatQuestWaterPose(g, cap[0].art, BEAT_QUEST_RIG_SNEGUROCHKA, x, y, h, {
+          rot: 0.09 * join,
+          arms: [0.15, -0.2 - join * 0.96],
+          tail: 0.15 * b,
+          fin: 0.21 * f,
+        });
+        const z = h * 0.93,
+          a = 0.3 + join * 0.79;
+        const dx = ((258 - 325 + (165 - 258) * Math.cos(a) - (543 - 327) * Math.sin(a)) * z) / 995;
+        const dy = ((327 - 1004 + (165 - 258) * Math.sin(a) + (543 - 327) * Math.cos(a)) * z) / 995;
+        const tx = mix(wide ? 559 : 270, s[1][0] - dx, join),
+          ty = mix(y + 5, s[1][1] - dy, join);
+        const hand = beatQuestWaterPose(g, cap[1].art, BEAT_QUEST_RIG_UNDINE, tx, ty, z, {
+          arms: [a, -0.29],
+          tail: -0.12 * f,
+          fin: 0.12 * b,
+        })[0];
+        for (let i = 0; i < 6; i++) {
+          const q = (T / 760 + i / 6) % 1;
+          drop(hand[0] + 6 * Math.sin(i), hand[1] + q * q * 114, (1 - join) * (1 - q) * 11);
         }
-      });
-    if (t > 5220) {
-      const [dx, dy] = palm;
-      const bx = ex - 56,
-        by = ey + 6;
-      at(bx, by, 0, e(5220, 5850), () => {
-        const x = dx - bx,
-          y = dy - by;
-        path(
-          'M0 0 Q' + x * 0.57 + ' ' + (y / 2 - 117) + ' ' + x + ' ' + y + ' Q' + x * 0.5 + ' ' + (y / 2 - 60) + ' 0 16Z',
-          lin(0, 0, x, y, '#2d91f8bb', '#c7ffffd2', '#ffffff58'),
-          '#aaffff',
-          2,
-        );
-      });
-      const x = mix(bx, dx, take),
-        y = mix(by, dy, take) - take * (1 - take) * 208;
-      glow(x, y, 65, '#86ffc3');
-      drop(x, y, 18 * (1 - recover), 0, true);
-      if (recover)
-        for (let i = 0; i < 6; i++) heal(ux + Math.sin(i * 4) * 60, fy - 42 - recover * 130 + i * 5, Math.sin(recover * Math.PI) * 10);
-    }
+        const lift = e(1710, 2350);
+        glow(...hand, 48 * join, '#fffec8d9');
+        drop(hand[0], hand[1] - lift * 75, join * (13 + lift * 28));
+        rip(hand[0], y + 10, 80 + 8 * b);
+        if (join > 0) {
+          K.light('gW', ...hand, 42, join);
+          fx('water', 'wh3', ...hand, 100, 0.27 * f, join, 'lighter');
+          gleam(...hand, -0.34, 37 * join);
+        }
+        return;
+      }
+      // 先生が手を添え、弟子が水を引く。技名の後、二人が同時に踏み出す。
+      if (t < 2420) {
+        const cut = beatQuestCutKit(K, t - 1700, ['I', 'B']);
+        const half = (i) => ({
+          at: [wide ? (i ? 0.68 : 0.3) : 0.5, i ? 0.77 : 0.27],
+          h: wide ? 2.36 : 1.76,
+          draw: ({ x, y, h, beat, on }) => {
+            pose(i, x, y + h * (0.797 + 0.035 * beat), h, {
+              rot: (i ? 1 : -1) * (0.14 + 0.15 * beat),
+              arms: [0.6 + beat * 0.32, -0.76 - (on ? 0.62 : 0)],
+              flip: !i,
+            });
+            fx(i ? 'water' : 'ice', i ? 'wh3' : 'ih3', x + (i ? -1 : 1) * h * 0.39, y, h * 0.66, 0.001 * t, 0.87, 'lighter');
+          },
+        });
+        cut.open({ up: half(0), dn: half(1), hit: 338, end: 720 });
+        return;
+      }
+      // 手の先から一段ずつせり上がる水。追いつく前に泡が画面を横切る。
+      if (t < 3060) {
+        const q = u(2420, 3060),
+          start = e(2420, 2670),
+          v = e(2630, 2990);
+        C.cover('bgB', 1.38, W * (0.16 - q * 0.32), 0);
+        C.lines(-0.23, 23, 0.63, 1.8);
+        const x = W * mix(-0.08, wide ? 0.43 : 0.32, start) + W * 0.16 * q ** 4,
+          y = H * (wide ? 1.04 : 0.79) + 40 - 84 * q,
+          h = wide ? 389 : 440;
+        fx('water', 'wb1', x - 0.27 * h, y - h * 0.29, h * 1.38, -q * 1.7, 0.96);
+        wave(x, y - 9, h * 1.65, t - 2420);
+        const hand = pose(1, x, y, h, { rot: 0.12 + 0.58 * v, arms: [0.09, -0.25 - 1.22 * start], tail: 0.32 * f, fin: -0.36 })[1];
+        const [a, c] = hand;
+        fx('water', 'wb0', a + 36, c + 36, 312 * start, 0.38 - 0.64 * q);
+        K.light('gC', a, c, 121, 0.85);
+        fx('water', 'wh0', a + (wide ? 118 : 46) * v, c - 42 * v, 505 * v, -0.96 + q * 0.5);
+        mist(a, c, 345, t - 2520);
+        C.lines(-0.24, 8, 0.7, 3, 30);
+        return;
+      }
+      if (t < 3670) {
+        const q = e(3060, 3470),
+          x = W * (0.43 + 0.11 * q),
+          foot = H * (wide ? 0.98 : 0.71),
+          h = wide ? 258 : 245;
+        C.cover('bgB', 1.18 + 0.12 * q, -q * 40, q * 28);
+        C.lines(-1.49, 17, 0.75, 1.42, 4);
+        wave(x, foot, 550, t - 2990);
+        const a = e(3060, 3300);
+        fx('water', 'wb2', x - 96 + 86 * q, foot - 190 * q, 674 * a, -0.52 + 0.54 * q);
+        fx('water', 'wb1', x - 65, foot - 195 * q, 540 * q, -1.36 * q, 0.96);
+        cold(x, foot - 92 * q - 14 * f, h, 0, 0.54 * q);
+        fx('water', 'wh1', x, foot - 8 - 28 * q, 455 * a, -0.16, 0.94);
+        fx('water', 'wh2', x, foot - 38, 543 * e(3230, 3600), 0.33, 0.63, 'lighter');
+        mist(x, foot - 98, 464, t - 3090);
+        P.quake(t - 3150, 0.044);
+        return;
+      }
+      if (t < 4180) {
+        const q = u(3670, 4180),
+          k = e(3800, 4110);
+        C.cover('fxPanI', 1.11, 0, 0);
+        C.lines(-0.13, 15, 0.64, 2);
+        const x = W * (wide ? 0.34 : 0.39),
+          h = wide ? 615 : 535,
+          foot = H * (wide ? 1.47 : 0.87) - 71 * q;
+        fx('ice', 'ih3', x, foot - h * 0.62, h * 1.06, q * 1.3, 0.93, 'lighter');
+        const hand = pose(0, x, foot, h, { rot: 0.28 * k - 0.08, arms: [0.76, -0.23 - 1.16 * k], tail: -0.12 })[1];
+        K.light('gC', ...hand, 120, 0.78);
+        fx('acts', 'x-flake', ...hand, 32 + 63 * k, q * 2);
+        gleam(...hand, q * 2, 146 * k);
+        mist(...hand, 360, t - 3880, true);
+        return;
+      }
+      // 先に足元の水だけが凍る。割れ目を走らせてから冠で一度だけ突き上げる。
+      if (t < 5350) {
+        const ms = t - 4470,
+          z = P.after(ms),
+          hold = e(4180, 4400),
+          kick = out(cl(z / 246)),
+          fall = u(4850, 5320),
+          v = kick - fall * 0.65;
+        const x = W * (wide ? 0.427 : 0.43),
+          foot = H * (wide ? 0.9 : 0.7),
+          h = wide ? 233 : 215,
+          y = foot - 24 - (wide ? 78 : 94) * v;
+        C.cover('bgI', 1.32, 0, -50 * v);
+        P.hush(ms + 135, 0.69, '#050731', 220, 441);
+        P.quake(ms, 0.069);
+        camera(x, foot - h * 0.57, 1.04 + 0.13 * hold - 0.19 * kick, 0.06 - 0.12 * kick, W * (wide ? 0.423 : 0.437), H * (wide ? 0.595 : 0.545));
+        fx('water', 'wb2', x - 12, foot - 150, 551, 0.11, 0.95 - 0.83 * kick);
+        const amt = hold * 0.77 + kick * 0.66;
+        for (let i = -2; i <= 2; i++) {
+          const R = (186 + 78 * rnd(i + 13)) * amt;
+          fx('ice', i % 2 ? 'ib0' : 'ib2', x + 90 * i, foot - 0.41 * R, R * 1.33, i * 0.28);
+        }
+        P.flare(x, foot - 88, ms, { c: 'B', r: 0.95, rot: -0.34 });
+        cold(x, y, h, 0.52 * hold + 0.22 * v, 0.34 + 0.24 * v, ms >= 0 && ms < 86 ? 0.79 : 0);
+        fx('ice', 'ih1', x, foot + 8, 269 * hold + 95 * v, -0.08, 0.98);
+        if (ms < 0 && ms > -196) P.crack(x, foot - 94, 132, Math.floor((ms + 196) / 70));
+        if (ms >= 0) {
+          P.ball(x, foot - 94, 135, ms, { an: -1.62, gy: foot + 15 });
+          mist(x, foot - 79, 396, ms - 80, true, 15);
+        }
+        return;
+      }
+      // 氷が足元に残り、一本の橋へつながる。しずくを追って水の手元へ寄る。
+      const q = u(5360, 6220),
+        recv = e(6120, 6810);
+      const x = wide ? 287 : 235,
+        y = wide ? 355 : 705,
+        h = wide ? 269 : 301;
+      const a = wide ? 635 : 215,
+        c = wide ? 311 : 302;
+      C.cover('bgI', 1.17, 0, 0, 0.62);
+      camera(mix(W * 0.5, x - 36, recv), mix(H * 0.5, y - h * 0.58, recv), 1 + recv * (wide ? 0.31 : 0.11), 0);
+      if (t < 6810) {
+        alpha(1 - recv, () => {
+          cold(a, c - 26, 171, 0.49, 0.32);
+          fx('ice', 'ih1', a, c, 199, 0.09);
+        });
+      }
+      wave(x, y - 10, 294, t - 6100);
+      pose(0, x - 139, y - 10 + f * 6, h * 1.03, { rot: 0.16 - 0.16 * recv, arms: [0.37, -1.11 + 0.68 * recv] });
+      const [hx, hy] = pose(1, x, y - 3 * b, h, { rot: 0.15 - 0.19 * q, arms: [0.21 + 0.53 * recv, -1.26 + 0.66 * recv] })[1];
+      const bridge = (v) => [mix(a, hx, v), mix(c - 35, hy, v) - Math.sin(v * Math.PI) * 68];
+      if (t < 6490) {
+        for (let i = 0; i < 19; i++) {
+          const v = i / 18;
+          if (v > q + 0.01) break;
+          const [dx, dy] = bridge(v);
+          fx('ice', 'is' + (i % 4), dx, dy + 21, 51 + i * 0.58, wide ? 1.2 : 0.08, (1 - u(6110, 6450)) * 0.88);
+        }
+        const [dx, dy] = bridge(q);
+        glow(dx, dy, 84, '#65ffad');
+        drop(dx, dy - 9, 27 * (1 - recv), 0, true);
+        gleam(dx, dy, -q, 46 * (1 - recv));
+      }
+      blessing(x, y, h * 0.94, t - 6130);
+    };
+    shoot();
     g.restore();
   },
 });
