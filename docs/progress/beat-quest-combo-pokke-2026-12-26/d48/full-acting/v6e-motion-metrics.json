@@ -1,0 +1,953 @@
+{
+  "horizontal": {
+    "nonintentionalPixieRedEdgeContact": [],
+    "reaction": [
+      {
+        "frame": "frame-00118.png",
+        "sceneMs": 1066.6666666666715,
+        "red_bbox": [
+          241,
+          92,
+          559,
+          368
+        ]
+      },
+      {
+        "frame": "frame-00119.png",
+        "sceneMs": 1100,
+        "red_bbox": [
+          247,
+          95,
+          561,
+          371
+        ]
+      },
+      {
+        "frame": "frame-00120.png",
+        "sceneMs": 1133.3333333333358,
+        "red_bbox": [
+          251,
+          99,
+          564,
+          374
+        ]
+      },
+      {
+        "frame": "frame-00121.png",
+        "sceneMs": 1166.6666666666715,
+        "red_bbox": [
+          252,
+          101,
+          565,
+          376
+        ]
+      },
+      {
+        "frame": "frame-00122.png",
+        "sceneMs": 1200,
+        "red_bbox": [
+          254,
+          101,
+          569,
+          376
+        ]
+      },
+      {
+        "frame": "frame-00123.png",
+        "sceneMs": 1233.3333333333358,
+        "red_bbox": [
+          255,
+          101,
+          570,
+          377
+        ]
+      },
+      {
+        "frame": "frame-00124.png",
+        "sceneMs": 1266.6666666666715,
+        "red_bbox": [
+          257,
+          101,
+          574,
+          378
+        ]
+      },
+      {
+        "frame": "frame-00125.png",
+        "sceneMs": 1300,
+        "red_bbox": [
+          257,
+          101,
+          577,
+          378
+        ]
+      },
+      {
+        "frame": "frame-00126.png",
+        "sceneMs": 1333.3333333333358,
+        "red_bbox": [
+          258,
+          101,
+          531,
+          379
+        ]
+      },
+      {
+        "frame": "frame-00127.png",
+        "sceneMs": 1366.6666666666715,
+        "red_bbox": [
+          259,
+          101,
+          535,
+          380
+        ]
+      }
+    ],
+    "finalStance": [
+      {
+        "frame": "frame-00268.png",
+        "sceneMs": 6066.6666666666715,
+        "red_bbox": [
+          245,
+          27,
+          555,
+          373
+        ]
+      },
+      {
+        "frame": "frame-00269.png",
+        "sceneMs": 6100,
+        "red_bbox": [
+          245,
+          24,
+          600,
+          386
+        ]
+      },
+      {
+        "frame": "frame-00270.png",
+        "sceneMs": 6133.333333333336,
+        "red_bbox": [
+          243,
+          21,
+          545,
+          386
+        ]
+      },
+      {
+        "frame": "frame-00271.png",
+        "sceneMs": 6166.6666666666715,
+        "red_bbox": [
+          233,
+          18,
+          610,
+          373
+        ]
+      },
+      {
+        "frame": "frame-00272.png",
+        "sceneMs": 6200,
+        "red_bbox": [
+          232,
+          17,
+          609,
+          374
+        ]
+      },
+      {
+        "frame": "frame-00273.png",
+        "sceneMs": 6233.333333333336,
+        "red_bbox": [
+          232,
+          17,
+          608,
+          352
+        ]
+      },
+      {
+        "frame": "frame-00274.png",
+        "sceneMs": 6266.6666666666715,
+        "red_bbox": [
+          233,
+          18,
+          598,
+          352
+        ]
+      },
+      {
+        "frame": "frame-00275.png",
+        "sceneMs": 6300,
+        "red_bbox": [
+          232,
+          20,
+          606,
+          355
+        ]
+      },
+      {
+        "frame": "frame-00276.png",
+        "sceneMs": 6333.333333333336,
+        "red_bbox": [
+          232,
+          23,
+          595,
+          357
+        ]
+      },
+      {
+        "frame": "frame-00284.png",
+        "sceneMs": 6600,
+        "red_bbox": [
+          237,
+          27,
+          579,
+          374
+        ]
+      },
+      {
+        "frame": "frame-00285.png",
+        "sceneMs": 6633.333333333336,
+        "red_bbox": [
+          236,
+          27,
+          571,
+          374
+        ]
+      },
+      {
+        "frame": "frame-00286.png",
+        "sceneMs": 6666.6666666666715,
+        "red_bbox": [
+          236,
+          27,
+          576,
+          370
+        ]
+      },
+      {
+        "frame": "frame-00287.png",
+        "sceneMs": 6700,
+        "red_bbox": [
+          237,
+          27,
+          574,
+          370
+        ]
+      },
+      {
+        "frame": "frame-00288.png",
+        "sceneMs": 6733.333333333336,
+        "red_bbox": [
+          237,
+          27,
+          569,
+          374
+        ]
+      },
+      {
+        "frame": "frame-00289.png",
+        "sceneMs": 6766.6666666666715,
+        "red_bbox": [
+          255,
+          27,
+          528,
+          359
+        ]
+      },
+      {
+        "frame": "frame-00290.png",
+        "sceneMs": 6800,
+        "red_bbox": [
+          260,
+          27,
+          528,
+          335
+        ]
+      },
+      {
+        "frame": "frame-00291.png",
+        "sceneMs": 6833.333333333336,
+        "red_bbox": null
+      },
+      {
+        "frame": "frame-00292.png",
+        "sceneMs": 6866.6666666666715,
+        "red_bbox": null
+      }
+    ],
+    "footShiver": [
+      {
+        "frame": "frame-00277.png",
+        "sceneMs": 6366.6666666666715,
+        "toeCentersX": [
+          373.2043199065966,
+          474.05351170568565
+        ],
+        "toeBounds": [
+          [
+            348,
+            292,
+            395,
+            345
+          ],
+          [
+            452,
+            293,
+            499,
+            345
+          ]
+        ]
+      },
+      {
+        "frame": "frame-00278.png",
+        "sceneMs": 6400,
+        "toeCentersX": [
+          375.74260869565217,
+          471.68641699273337
+        ],
+        "toeBounds": [
+          [
+            351,
+            293,
+            397,
+            345
+          ],
+          [
+            450,
+            293,
+            497,
+            346
+          ]
+        ]
+      },
+      {
+        "frame": "frame-00279.png",
+        "sceneMs": 6433.333333333336,
+        "toeCentersX": [
+          394.0923344947735,
+          453.309111235327
+        ],
+        "toeBounds": [
+          [
+            370,
+            295,
+            415,
+            348
+          ],
+          [
+            432,
+            295,
+            478,
+            348
+          ]
+        ]
+      },
+      {
+        "frame": "frame-00280.png",
+        "sceneMs": 6466.6666666666715,
+        "toeCentersX": [
+          386.68841001747234,
+          460.69766146993317
+        ],
+        "toeBounds": [
+          [
+            362,
+            295,
+            408,
+            347
+          ],
+          [
+            439,
+            295,
+            486,
+            348
+          ]
+        ]
+      },
+      {
+        "frame": "frame-00281.png",
+        "sceneMs": 6500,
+        "toeCentersX": [
+          370.4878331402086,
+          477.00333704115684
+        ],
+        "toeBounds": [
+          [
+            346,
+            292,
+            392,
+            344
+          ],
+          [
+            455,
+            292,
+            502,
+            344
+          ]
+        ]
+      },
+      {
+        "frame": "frame-00282.png",
+        "sceneMs": 6533.333333333336,
+        "toeCentersX": [
+          381.89250435793144,
+          465.53751399776036
+        ],
+        "toeBounds": [
+          [
+            357,
+            294,
+            403,
+            347
+          ],
+          [
+            444,
+            295,
+            490,
+            347
+          ]
+        ]
+      },
+      {
+        "frame": "frame-00283.png",
+        "sceneMs": 6566.6666666666715,
+        "toeCentersX": [
+          395.39884057971017,
+          452.12199216564073
+        ],
+        "toeBounds": [
+          [
+            371,
+            295,
+            416,
+            348
+          ],
+          [
+            430,
+            296,
+            477,
+            348
+          ]
+        ]
+      }
+    ],
+    "verticalGhostPass": [],
+    "hitStopFrames": [
+      {
+        "frame": "frame-00201.png",
+        "sceneMs": 3833.3333333333358
+      },
+      {
+        "frame": "frame-00202.png",
+        "sceneMs": 3866.6666666666715
+      }
+    ],
+    "hitStopAlignment": {
+      "MAE_0_to_255": 1.305694373618902,
+      "dx": 11,
+      "dy": 2,
+      "note": "Exact source 80ms freeze. Excludes damage number and edges. Camera jitter remains, so align translation; interpolation causes residual."
+    }
+  },
+  "vertical": {
+    "nonintentionalPixieRedEdgeContact": [],
+    "reaction": [
+      {
+        "frame": "frame-00118.png",
+        "sceneMs": 1066.6666666666715,
+        "red_bbox": [
+          27,
+          257,
+          372,
+          704
+        ]
+      },
+      {
+        "frame": "frame-00119.png",
+        "sceneMs": 1100,
+        "red_bbox": [
+          68,
+          261,
+          364,
+          703
+        ]
+      },
+      {
+        "frame": "frame-00120.png",
+        "sceneMs": 1133.3333333333358,
+        "red_bbox": [
+          27,
+          268,
+          354,
+          700
+        ]
+      },
+      {
+        "frame": "frame-00121.png",
+        "sceneMs": 1166.6666666666715,
+        "red_bbox": [
+          25,
+          272,
+          348,
+          698
+        ]
+      },
+      {
+        "frame": "frame-00122.png",
+        "sceneMs": 1200,
+        "red_bbox": [
+          42,
+          272,
+          350,
+          698
+        ]
+      },
+      {
+        "frame": "frame-00123.png",
+        "sceneMs": 1233.3333333333358,
+        "red_bbox": [
+          42,
+          272,
+          348,
+          698
+        ]
+      },
+      {
+        "frame": "frame-00124.png",
+        "sceneMs": 1266.6666666666715,
+        "red_bbox": [
+          42,
+          272,
+          348,
+          698
+        ]
+      },
+      {
+        "frame": "frame-00125.png",
+        "sceneMs": 1300,
+        "red_bbox": [
+          28,
+          272,
+          348,
+          698
+        ]
+      },
+      {
+        "frame": "frame-00126.png",
+        "sceneMs": 1333.3333333333358,
+        "red_bbox": [
+          28,
+          272,
+          348,
+          698
+        ]
+      },
+      {
+        "frame": "frame-00127.png",
+        "sceneMs": 1366.6666666666715,
+        "red_bbox": [
+          26,
+          272,
+          348,
+          698
+        ]
+      }
+    ],
+    "finalStance": [
+      {
+        "frame": "frame-00268.png",
+        "sceneMs": 6066.6666666666715,
+        "red_bbox": [
+          27,
+          264,
+          360,
+          731
+        ]
+      },
+      {
+        "frame": "frame-00269.png",
+        "sceneMs": 6100,
+        "red_bbox": [
+          27,
+          260,
+          358,
+          727
+        ]
+      },
+      {
+        "frame": "frame-00270.png",
+        "sceneMs": 6133.333333333336,
+        "red_bbox": [
+          23,
+          257,
+          359,
+          724
+        ]
+      },
+      {
+        "frame": "frame-00271.png",
+        "sceneMs": 6166.6666666666715,
+        "red_bbox": [
+          12,
+          257,
+          360,
+          722
+        ]
+      },
+      {
+        "frame": "frame-00272.png",
+        "sceneMs": 6200,
+        "red_bbox": [
+          9,
+          259,
+          359,
+          720
+        ]
+      },
+      {
+        "frame": "frame-00273.png",
+        "sceneMs": 6233.333333333336,
+        "red_bbox": [
+          10,
+          263,
+          358,
+          721
+        ]
+      },
+      {
+        "frame": "frame-00274.png",
+        "sceneMs": 6266.6666666666715,
+        "red_bbox": [
+          10,
+          267,
+          358,
+          722
+        ]
+      },
+      {
+        "frame": "frame-00275.png",
+        "sceneMs": 6300,
+        "red_bbox": [
+          10,
+          272,
+          356,
+          724
+        ]
+      },
+      {
+        "frame": "frame-00276.png",
+        "sceneMs": 6333.333333333336,
+        "red_bbox": [
+          11,
+          277,
+          357,
+          727
+        ]
+      },
+      {
+        "frame": "frame-00284.png",
+        "sceneMs": 6600,
+        "red_bbox": [
+          15,
+          261,
+          356,
+          731
+        ]
+      },
+      {
+        "frame": "frame-00285.png",
+        "sceneMs": 6633.333333333336,
+        "red_bbox": [
+          16,
+          258,
+          357,
+          730
+        ]
+      },
+      {
+        "frame": "frame-00286.png",
+        "sceneMs": 6666.6666666666715,
+        "red_bbox": [
+          16,
+          258,
+          355,
+          732
+        ]
+      },
+      {
+        "frame": "frame-00287.png",
+        "sceneMs": 6700,
+        "red_bbox": [
+          16,
+          259,
+          354,
+          732
+        ]
+      },
+      {
+        "frame": "frame-00288.png",
+        "sceneMs": 6733.333333333336,
+        "red_bbox": [
+          17,
+          263,
+          290,
+          730
+        ]
+      },
+      {
+        "frame": "frame-00289.png",
+        "sceneMs": 6766.6666666666715,
+        "red_bbox": [
+          39,
+          268,
+          289,
+          729
+        ]
+      },
+      {
+        "frame": "frame-00290.png",
+        "sceneMs": 6800,
+        "red_bbox": [
+          45,
+          280,
+          274,
+          700
+        ]
+      },
+      {
+        "frame": "frame-00291.png",
+        "sceneMs": 6833.333333333336,
+        "red_bbox": null
+      },
+      {
+        "frame": "frame-00292.png",
+        "sceneMs": 6866.6666666666715,
+        "red_bbox": null
+      }
+    ],
+    "footShiver": [
+      {
+        "frame": "frame-00277.png",
+        "sceneMs": 6366.6666666666715,
+        "toeCentersX": [
+          90.06867112100966,
+          308.30158918406073
+        ],
+        "toeBounds": [
+          [
+            35,
+            615,
+            137,
+            731
+          ],
+          [
+            260,
+            616,
+            364,
+            731
+          ]
+        ]
+      },
+      {
+        "frame": "frame-00278.png",
+        "sceneMs": 6400,
+        "toeCentersX": [
+          95.4810408921933,
+          303.02680265654647
+        ],
+        "toeBounds": [
+          [
+            41,
+            617,
+            142,
+            732
+          ],
+          [
+            255,
+            617,
+            358,
+            733
+          ]
+        ]
+      },
+      {
+        "frame": "frame-00279.png",
+        "sceneMs": 6433.333333333336,
+        "toeCentersX": [
+          135.12627139667578,
+          263.2624525616698
+        ],
+        "toeBounds": [
+          [
+            82,
+            621,
+            181,
+            738
+          ],
+          [
+            216,
+            622,
+            317,
+            738
+          ]
+        ]
+      },
+      {
+        "frame": "frame-00280.png",
+        "sceneMs": 6466.6666666666715,
+        "toeCentersX": [
+          119.07460651877557,
+          279.3242858836079
+        ],
+        "toeBounds": [
+          [
+            65,
+            621,
+            165,
+            736
+          ],
+          [
+            231,
+            621,
+            334,
+            737
+          ]
+        ]
+      },
+      {
+        "frame": "frame-00281.png",
+        "sceneMs": 6500,
+        "toeCentersX": [
+          83.97747803489668,
+          314.49603409494495
+        ],
+        "toeBounds": [
+          [
+            29,
+            613,
+            131,
+            729
+          ],
+          [
+            266,
+            614,
+            370,
+            730
+          ]
+        ]
+      },
+      {
+        "frame": "frame-00282.png",
+        "sceneMs": 6533.333333333336,
+        "toeCentersX": [
+          108.8485036632311,
+          289.647037872492
+        ],
+        "toeBounds": [
+          [
+            55,
+            620,
+            155,
+            735
+          ],
+          [
+            242,
+            620,
+            344,
+            736
+          ]
+        ]
+      },
+      {
+        "frame": "frame-00283.png",
+        "sceneMs": 6566.6666666666715,
+        "toeCentersX": [
+          137.85570594809388,
+          260.73552834898373
+        ],
+        "toeBounds": [
+          [
+            85,
+            622,
+            184,
+            738
+          ],
+          [
+            213,
+            622,
+            314,
+            738
+          ]
+        ]
+      }
+    ],
+    "verticalGhostPass": [
+      {
+        "frame": "frame-00193.png",
+        "sceneMs": 3566.6666666666715,
+        "ghostYellowBBox": [
+          135,
+          341,
+          381,
+          464
+        ]
+      },
+      {
+        "frame": "frame-00194.png",
+        "sceneMs": 3600,
+        "ghostYellowBBox": [
+          131,
+          342,
+          381,
+          464
+        ]
+      },
+      {
+        "frame": "frame-00195.png",
+        "sceneMs": 3633.3333333333358,
+        "ghostYellowBBox": [
+          134,
+          338,
+          381,
+          464
+        ]
+      },
+      {
+        "frame": "frame-00196.png",
+        "sceneMs": 3666.6666666666715,
+        "ghostYellowBBox": [
+          135,
+          338,
+          382,
+          464
+        ]
+      },
+      {
+        "frame": "frame-00197.png",
+        "sceneMs": 3700,
+        "ghostYellowBBox": [
+          134,
+          335,
+          383,
+          464
+        ]
+      }
+    ],
+    "hitStopFrames": [
+      {
+        "frame": "frame-00201.png",
+        "sceneMs": 3833.3333333333358
+      },
+      {
+        "frame": "frame-00202.png",
+        "sceneMs": 3866.6666666666715
+      }
+    ],
+    "hitStopAlignment": {
+      "MAE_0_to_255": 1.0220510626158894,
+      "dx": 12,
+      "dy": 2,
+      "note": "Exact source 80ms freeze. Excludes damage number and edges. Camera jitter remains, so align translation; interpolation causes residual."
+    }
+  }
+}

@@ -1,0 +1,2764 @@
+{
+  "horizontal": {
+    "all": 362,
+    "scene": 207,
+    "scenePixelExact": 120,
+    "sceneChanged": 87,
+    "nonSceneChanged": 7,
+    "records": [
+      {
+        "frame": "frame-00119.png",
+        "videoMs": 3966.6666666666665,
+        "sceneMs": 1100,
+        "phase": "scene",
+        "changedPixels": 344,
+        "bbox": [
+          360,
+          128,
+          397,
+          148
+        ],
+        "maxChannel": 79
+      },
+      {
+        "frame": "frame-00120.png",
+        "videoMs": 4000,
+        "sceneMs": 1133.3333333333358,
+        "phase": "scene",
+        "changedPixels": 332,
+        "bbox": [
+          339,
+          130,
+          375,
+          152
+        ],
+        "maxChannel": 121
+      },
+      {
+        "frame": "frame-00121.png",
+        "videoMs": 4033.3333333333335,
+        "sceneMs": 1166.6666666666715,
+        "phase": "scene",
+        "changedPixels": 331,
+        "bbox": [
+          328,
+          132,
+          363,
+          155
+        ],
+        "maxChannel": 139
+      },
+      {
+        "frame": "frame-00122.png",
+        "videoMs": 4066.6666666666665,
+        "sceneMs": 1200,
+        "phase": "scene",
+        "changedPixels": 333,
+        "bbox": [
+          328,
+          132,
+          363,
+          155
+        ],
+        "maxChannel": 139
+      },
+      {
+        "frame": "frame-00123.png",
+        "videoMs": 4100,
+        "sceneMs": 1233.3333333333358,
+        "phase": "scene",
+        "changedPixels": 333,
+        "bbox": [
+          328,
+          132,
+          363,
+          155
+        ],
+        "maxChannel": 139
+      },
+      {
+        "frame": "frame-00124.png",
+        "videoMs": 4133.333333333333,
+        "sceneMs": 1266.6666666666715,
+        "phase": "scene",
+        "changedPixels": 333,
+        "bbox": [
+          328,
+          132,
+          363,
+          155
+        ],
+        "maxChannel": 139
+      },
+      {
+        "frame": "frame-00125.png",
+        "videoMs": 4166.666666666667,
+        "sceneMs": 1300,
+        "phase": "scene",
+        "changedPixels": 333,
+        "bbox": [
+          328,
+          132,
+          363,
+          155
+        ],
+        "maxChannel": 139
+      },
+      {
+        "frame": "frame-00126.png",
+        "videoMs": 4200,
+        "sceneMs": 1333.3333333333358,
+        "phase": "scene",
+        "changedPixels": 334,
+        "bbox": [
+          328,
+          132,
+          363,
+          155
+        ],
+        "maxChannel": 139
+      },
+      {
+        "frame": "frame-00127.png",
+        "videoMs": 4233.333333333333,
+        "sceneMs": 1366.6666666666715,
+        "phase": "scene",
+        "changedPixels": 333,
+        "bbox": [
+          328,
+          132,
+          363,
+          155
+        ],
+        "maxChannel": 139
+      },
+      {
+        "frame": "frame-00128.png",
+        "videoMs": 4266.666666666667,
+        "sceneMs": 1400,
+        "phase": "scene",
+        "changedPixels": 2546,
+        "bbox": [
+          376,
+          192,
+          478,
+          254
+        ],
+        "maxChannel": 189
+      },
+      {
+        "frame": "frame-00129.png",
+        "videoMs": 4300,
+        "sceneMs": 1433.3333333333358,
+        "phase": "scene",
+        "changedPixels": 2362,
+        "bbox": [
+          378,
+          194,
+          477,
+          253
+        ],
+        "maxChannel": 181
+      },
+      {
+        "frame": "frame-00130.png",
+        "videoMs": 4333.333333333333,
+        "sceneMs": 1466.6666666666715,
+        "phase": "scene",
+        "changedPixels": 2291,
+        "bbox": [
+          379,
+          195,
+          476,
+          253
+        ],
+        "maxChannel": 178
+      },
+      {
+        "frame": "frame-00131.png",
+        "videoMs": 4366.666666666667,
+        "sceneMs": 1500,
+        "phase": "scene",
+        "changedPixels": 2279,
+        "bbox": [
+          379,
+          195,
+          476,
+          252
+        ],
+        "maxChannel": 179
+      },
+      {
+        "frame": "frame-00132.png",
+        "videoMs": 4400,
+        "sceneMs": 1533.3333333333358,
+        "phase": "scene",
+        "changedPixels": 2269,
+        "bbox": [
+          379,
+          196,
+          476,
+          252
+        ],
+        "maxChannel": 182
+      },
+      {
+        "frame": "frame-00133.png",
+        "videoMs": 4433.333333333333,
+        "sceneMs": 1566.6666666666715,
+        "phase": "scene",
+        "changedPixels": 2260,
+        "bbox": [
+          380,
+          197,
+          477,
+          253
+        ],
+        "maxChannel": 168
+      },
+      {
+        "frame": "frame-00134.png",
+        "videoMs": 4466.666666666667,
+        "sceneMs": 1600,
+        "phase": "scene",
+        "changedPixels": 2233,
+        "bbox": [
+          380,
+          198,
+          477,
+          252
+        ],
+        "maxChannel": 76
+      },
+      {
+        "frame": "frame-00141.png",
+        "videoMs": 4700,
+        "sceneMs": 1833.3333333333358,
+        "phase": "scene",
+        "changedPixels": 2146,
+        "bbox": [
+          382,
+          204,
+          477,
+          249
+        ],
+        "maxChannel": 69
+      },
+      {
+        "frame": "frame-00142.png",
+        "videoMs": 4733.333333333333,
+        "sceneMs": 1866.6666666666715,
+        "phase": "scene",
+        "changedPixels": 2129,
+        "bbox": [
+          382,
+          205,
+          477,
+          248
+        ],
+        "maxChannel": 77
+      },
+      {
+        "frame": "frame-00143.png",
+        "videoMs": 4766.666666666667,
+        "sceneMs": 1900,
+        "phase": "scene",
+        "changedPixels": 2105,
+        "bbox": [
+          382,
+          206,
+          477,
+          247
+        ],
+        "maxChannel": 76
+      },
+      {
+        "frame": "frame-00144.png",
+        "videoMs": 4800,
+        "sceneMs": 1933.3333333333358,
+        "phase": "scene",
+        "changedPixels": 2130,
+        "bbox": [
+          382,
+          206,
+          477,
+          247
+        ],
+        "maxChannel": 133
+      },
+      {
+        "frame": "frame-00145.png",
+        "videoMs": 4833.333333333333,
+        "sceneMs": 1966.6666666666715,
+        "phase": "scene",
+        "changedPixels": 2098,
+        "bbox": [
+          382,
+          207,
+          477,
+          246
+        ],
+        "maxChannel": 119
+      },
+      {
+        "frame": "frame-00146.png",
+        "videoMs": 4866.666666666667,
+        "sceneMs": 2000,
+        "phase": "scene",
+        "changedPixels": 2108,
+        "bbox": [
+          383,
+          207,
+          477,
+          245
+        ],
+        "maxChannel": 177
+      },
+      {
+        "frame": "frame-00147.png",
+        "videoMs": 4900,
+        "sceneMs": 2033.3333333333358,
+        "phase": "scene",
+        "changedPixels": 2088,
+        "bbox": [
+          383,
+          208,
+          477,
+          245
+        ],
+        "maxChannel": 180
+      },
+      {
+        "frame": "frame-00148.png",
+        "videoMs": 4933.333333333333,
+        "sceneMs": 2066.6666666666715,
+        "phase": "scene",
+        "changedPixels": 2096,
+        "bbox": [
+          383,
+          208,
+          477,
+          245
+        ],
+        "maxChannel": 174
+      },
+      {
+        "frame": "frame-00149.png",
+        "videoMs": 4966.666666666667,
+        "sceneMs": 2100,
+        "phase": "scene",
+        "changedPixels": 2082,
+        "bbox": [
+          383,
+          208,
+          477,
+          244
+        ],
+        "maxChannel": 170
+      },
+      {
+        "frame": "frame-00150.png",
+        "videoMs": 5000,
+        "sceneMs": 2133.3333333333358,
+        "phase": "scene",
+        "changedPixels": 2070,
+        "bbox": [
+          384,
+          208,
+          477,
+          244
+        ],
+        "maxChannel": 171
+      },
+      {
+        "frame": "frame-00151.png",
+        "videoMs": 5033.333333333333,
+        "sceneMs": 2166.6666666666715,
+        "phase": "scene",
+        "changedPixels": 2078,
+        "bbox": [
+          384,
+          209,
+          477,
+          244
+        ],
+        "maxChannel": 179
+      },
+      {
+        "frame": "frame-00154.png",
+        "videoMs": 5133.333333333333,
+        "sceneMs": 2266.6666666666715,
+        "phase": "scene",
+        "changedPixels": 542,
+        "bbox": [
+          348,
+          61,
+          394,
+          79
+        ],
+        "maxChannel": 57
+      },
+      {
+        "frame": "frame-00155.png",
+        "videoMs": 5166.666666666667,
+        "sceneMs": 2300,
+        "phase": "scene",
+        "changedPixels": 551,
+        "bbox": [
+          348,
+          60,
+          395,
+          79
+        ],
+        "maxChannel": 89
+      },
+      {
+        "frame": "frame-00156.png",
+        "videoMs": 5200,
+        "sceneMs": 2333.3333333333358,
+        "phase": "scene",
+        "changedPixels": 541,
+        "bbox": [
+          349,
+          60,
+          395,
+          79
+        ],
+        "maxChannel": 101
+      },
+      {
+        "frame": "frame-00157.png",
+        "videoMs": 5233.333333333333,
+        "sceneMs": 2366.6666666666715,
+        "phase": "scene",
+        "changedPixels": 547,
+        "bbox": [
+          350,
+          61,
+          397,
+          79
+        ],
+        "maxChannel": 136
+      },
+      {
+        "frame": "frame-00158.png",
+        "videoMs": 5266.666666666667,
+        "sceneMs": 2400,
+        "phase": "scene",
+        "changedPixels": 553,
+        "bbox": [
+          351,
+          61,
+          397,
+          79
+        ],
+        "maxChannel": 148
+      },
+      {
+        "frame": "frame-00159.png",
+        "videoMs": 5300,
+        "sceneMs": 2433.3333333333358,
+        "phase": "scene",
+        "changedPixels": 556,
+        "bbox": [
+          352,
+          61,
+          399,
+          79
+        ],
+        "maxChannel": 175
+      },
+      {
+        "frame": "frame-00160.png",
+        "videoMs": 5333.333333333333,
+        "sceneMs": 2466.6666666666715,
+        "phase": "scene",
+        "changedPixels": 540,
+        "bbox": [
+          353,
+          62,
+          400,
+          79
+        ],
+        "maxChannel": 193
+      },
+      {
+        "frame": "frame-00161.png",
+        "videoMs": 5366.666666666667,
+        "sceneMs": 2500,
+        "phase": "scene",
+        "changedPixels": 545,
+        "bbox": [
+          355,
+          62,
+          401,
+          79
+        ],
+        "maxChannel": 191
+      },
+      {
+        "frame": "frame-00162.png",
+        "videoMs": 5400,
+        "sceneMs": 2533.3333333333358,
+        "phase": "scene",
+        "changedPixels": 539,
+        "bbox": [
+          356,
+          62,
+          403,
+          80
+        ],
+        "maxChannel": 189
+      },
+      {
+        "frame": "frame-00163.png",
+        "videoMs": 5433.333333333333,
+        "sceneMs": 2566.6666666666715,
+        "phase": "scene",
+        "changedPixels": 536,
+        "bbox": [
+          358,
+          62,
+          405,
+          80
+        ],
+        "maxChannel": 196
+      },
+      {
+        "frame": "frame-00164.png",
+        "videoMs": 5466.666666666667,
+        "sceneMs": 2600,
+        "phase": "scene",
+        "changedPixels": 537,
+        "bbox": [
+          359,
+          62,
+          406,
+          80
+        ],
+        "maxChannel": 195
+      },
+      {
+        "frame": "frame-00165.png",
+        "videoMs": 5500,
+        "sceneMs": 2633.3333333333358,
+        "phase": "scene",
+        "changedPixels": 1649,
+        "bbox": [
+          295,
+          104,
+          378,
+          137
+        ],
+        "maxChannel": 200
+      },
+      {
+        "frame": "frame-00166.png",
+        "videoMs": 5533.333333333333,
+        "sceneMs": 2666.6666666666715,
+        "phase": "scene",
+        "changedPixels": 1664,
+        "bbox": [
+          296,
+          103,
+          379,
+          136
+        ],
+        "maxChannel": 207
+      },
+      {
+        "frame": "frame-00167.png",
+        "videoMs": 5566.666666666667,
+        "sceneMs": 2700,
+        "phase": "scene",
+        "changedPixels": 1653,
+        "bbox": [
+          296,
+          102,
+          380,
+          135
+        ],
+        "maxChannel": 199
+      },
+      {
+        "frame": "frame-00168.png",
+        "videoMs": 5600,
+        "sceneMs": 2733.3333333333358,
+        "phase": "scene",
+        "changedPixels": 1667,
+        "bbox": [
+          297,
+          101,
+          381,
+          134
+        ],
+        "maxChannel": 201
+      },
+      {
+        "frame": "frame-00169.png",
+        "videoMs": 5633.333333333333,
+        "sceneMs": 2766.6666666666715,
+        "phase": "scene",
+        "changedPixels": 1653,
+        "bbox": [
+          298,
+          101,
+          381,
+          134
+        ],
+        "maxChannel": 200
+      },
+      {
+        "frame": "frame-00170.png",
+        "videoMs": 5666.666666666667,
+        "sceneMs": 2800,
+        "phase": "scene",
+        "changedPixels": 1652,
+        "bbox": [
+          298,
+          101,
+          382,
+          135
+        ],
+        "maxChannel": 199
+      },
+      {
+        "frame": "frame-00171.png",
+        "videoMs": 5700,
+        "sceneMs": 2833.3333333333358,
+        "phase": "scene",
+        "changedPixels": 1653,
+        "bbox": [
+          299,
+          102,
+          383,
+          136
+        ],
+        "maxChannel": 202
+      },
+      {
+        "frame": "frame-00172.png",
+        "videoMs": 5733.333333333333,
+        "sceneMs": 2866.6666666666715,
+        "phase": "scene",
+        "changedPixels": 1652,
+        "bbox": [
+          300,
+          104,
+          383,
+          137
+        ],
+        "maxChannel": 202
+      },
+      {
+        "frame": "frame-00173.png",
+        "videoMs": 5766.666666666667,
+        "sceneMs": 2900,
+        "phase": "scene",
+        "changedPixels": 1659,
+        "bbox": [
+          300,
+          105,
+          384,
+          139
+        ],
+        "maxChannel": 199
+      },
+      {
+        "frame": "frame-00174.png",
+        "videoMs": 5800,
+        "sceneMs": 2933.3333333333358,
+        "phase": "scene",
+        "changedPixels": 1647,
+        "bbox": [
+          301,
+          106,
+          384,
+          141
+        ],
+        "maxChannel": 198
+      },
+      {
+        "frame": "frame-00175.png",
+        "videoMs": 5833.333333333333,
+        "sceneMs": 2966.6666666666715,
+        "phase": "scene",
+        "changedPixels": 1662,
+        "bbox": [
+          302,
+          107,
+          385,
+          141
+        ],
+        "maxChannel": 199
+      },
+      {
+        "frame": "frame-00176.png",
+        "videoMs": 5866.666666666667,
+        "sceneMs": 3000,
+        "phase": "scene",
+        "changedPixels": 1655,
+        "bbox": [
+          302,
+          107,
+          385,
+          141
+        ],
+        "maxChannel": 201
+      },
+      {
+        "frame": "frame-00177.png",
+        "videoMs": 5900,
+        "sceneMs": 3033.3333333333358,
+        "phase": "scene",
+        "changedPixels": 1654,
+        "bbox": [
+          302,
+          106,
+          385,
+          139
+        ],
+        "maxChannel": 201
+      },
+      {
+        "frame": "frame-00178.png",
+        "videoMs": 5933.333333333333,
+        "sceneMs": 3066.6666666666715,
+        "phase": "scene",
+        "changedPixels": 1654,
+        "bbox": [
+          303,
+          104,
+          386,
+          138
+        ],
+        "maxChannel": 202
+      },
+      {
+        "frame": "frame-00179.png",
+        "videoMs": 5966.666666666667,
+        "sceneMs": 3100,
+        "phase": "scene",
+        "changedPixels": 1642,
+        "bbox": [
+          303,
+          102,
+          386,
+          136
+        ],
+        "maxChannel": 203
+      },
+      {
+        "frame": "frame-00180.png",
+        "videoMs": 6000,
+        "sceneMs": 3133.3333333333358,
+        "phase": "scene",
+        "changedPixels": 1655,
+        "bbox": [
+          303,
+          100,
+          386,
+          134
+        ],
+        "maxChannel": 200
+      },
+      {
+        "frame": "frame-00181.png",
+        "videoMs": 6033.333333333333,
+        "sceneMs": 3166.6666666666715,
+        "phase": "scene",
+        "changedPixels": 1639,
+        "bbox": [
+          303,
+          99,
+          386,
+          133
+        ],
+        "maxChannel": 198
+      },
+      {
+        "frame": "frame-00182.png",
+        "videoMs": 6066.666666666667,
+        "sceneMs": 3200,
+        "phase": "scene",
+        "changedPixels": 1646,
+        "bbox": [
+          303,
+          99,
+          386,
+          133
+        ],
+        "maxChannel": 202
+      },
+      {
+        "frame": "frame-00183.png",
+        "videoMs": 6100,
+        "sceneMs": 3233.3333333333358,
+        "phase": "scene",
+        "changedPixels": 1645,
+        "bbox": [
+          303,
+          100,
+          386,
+          134
+        ],
+        "maxChannel": 200
+      },
+      {
+        "frame": "frame-00184.png",
+        "videoMs": 6133.333333333333,
+        "sceneMs": 3266.6666666666715,
+        "phase": "scene",
+        "changedPixels": 218,
+        "bbox": [
+          152,
+          176,
+          181,
+          190
+        ],
+        "maxChannel": 182
+      },
+      {
+        "frame": "frame-00185.png",
+        "videoMs": 6166.666666666667,
+        "sceneMs": 3300,
+        "phase": "scene",
+        "changedPixels": 222,
+        "bbox": [
+          152,
+          176,
+          181,
+          190
+        ],
+        "maxChannel": 182
+      },
+      {
+        "frame": "frame-00186.png",
+        "videoMs": 6200,
+        "sceneMs": 3333.3333333333358,
+        "phase": "scene",
+        "changedPixels": 220,
+        "bbox": [
+          152,
+          176,
+          181,
+          190
+        ],
+        "maxChannel": 182
+      },
+      {
+        "frame": "frame-00187.png",
+        "videoMs": 6233.333333333333,
+        "sceneMs": 3366.6666666666715,
+        "phase": "scene",
+        "changedPixels": 221,
+        "bbox": [
+          152,
+          176,
+          181,
+          190
+        ],
+        "maxChannel": 182
+      },
+      {
+        "frame": "frame-00191.png",
+        "videoMs": 6366.666666666667,
+        "sceneMs": 3500,
+        "phase": "scene",
+        "changedPixels": 221,
+        "bbox": [
+          152,
+          176,
+          181,
+          190
+        ],
+        "maxChannel": 182
+      },
+      {
+        "frame": "frame-00192.png",
+        "videoMs": 6400,
+        "sceneMs": 3533.3333333333358,
+        "phase": "scene",
+        "changedPixels": 221,
+        "bbox": [
+          152,
+          176,
+          181,
+          190
+        ],
+        "maxChannel": 182
+      },
+      {
+        "frame": "frame-00193.png",
+        "videoMs": 6433.333333333333,
+        "sceneMs": 3566.6666666666715,
+        "phase": "scene",
+        "changedPixels": 470,
+        "bbox": [
+          188,
+          84,
+          232,
+          103
+        ],
+        "maxChannel": 196
+      },
+      {
+        "frame": "frame-00194.png",
+        "videoMs": 6466.666666666667,
+        "sceneMs": 3600,
+        "phase": "scene",
+        "changedPixels": 469,
+        "bbox": [
+          188,
+          84,
+          232,
+          103
+        ],
+        "maxChannel": 196
+      },
+      {
+        "frame": "frame-00195.png",
+        "videoMs": 6500,
+        "sceneMs": 3633.3333333333358,
+        "phase": "scene",
+        "changedPixels": 468,
+        "bbox": [
+          188,
+          84,
+          232,
+          103
+        ],
+        "maxChannel": 196
+      },
+      {
+        "frame": "frame-00196.png",
+        "videoMs": 6533.333333333333,
+        "sceneMs": 3666.6666666666715,
+        "phase": "scene",
+        "changedPixels": 468,
+        "bbox": [
+          188,
+          84,
+          232,
+          103
+        ],
+        "maxChannel": 196
+      },
+      {
+        "frame": "frame-00197.png",
+        "videoMs": 6566.666666666667,
+        "sceneMs": 3700,
+        "phase": "scene",
+        "changedPixels": 471,
+        "bbox": [
+          188,
+          84,
+          232,
+          103
+        ],
+        "maxChannel": 196
+      },
+      {
+        "frame": "frame-00198.png",
+        "videoMs": 6600,
+        "sceneMs": 3733.3333333333358,
+        "phase": "scene",
+        "changedPixels": 221,
+        "bbox": [
+          152,
+          176,
+          181,
+          190
+        ],
+        "maxChannel": 182
+      },
+      {
+        "frame": "frame-00199.png",
+        "videoMs": 6633.333333333333,
+        "sceneMs": 3766.6666666666715,
+        "phase": "scene",
+        "changedPixels": 221,
+        "bbox": [
+          152,
+          176,
+          181,
+          190
+        ],
+        "maxChannel": 182
+      },
+      {
+        "frame": "frame-00200.png",
+        "videoMs": 6666.666666666667,
+        "sceneMs": 3800,
+        "phase": "scene",
+        "changedPixels": 221,
+        "bbox": [
+          152,
+          176,
+          181,
+          190
+        ],
+        "maxChannel": 182
+      },
+      {
+        "frame": "frame-00201.png",
+        "videoMs": 6700,
+        "sceneMs": 3833.3333333333358,
+        "phase": "scene",
+        "changedPixels": 216,
+        "bbox": [
+          146,
+          180,
+          175,
+          194
+        ],
+        "maxChannel": 166
+      },
+      {
+        "frame": "frame-00202.png",
+        "videoMs": 6733.333333333333,
+        "sceneMs": 3866.6666666666715,
+        "phase": "scene",
+        "changedPixels": 219,
+        "bbox": [
+          156,
+          182,
+          185,
+          196
+        ],
+        "maxChannel": 174
+      },
+      {
+        "frame": "frame-00270.png",
+        "videoMs": 9000,
+        "sceneMs": 6133.333333333336,
+        "phase": "scene",
+        "changedPixels": 233,
+        "bbox": [
+          322,
+          66,
+          337,
+          83
+        ],
+        "maxChannel": 114
+      },
+      {
+        "frame": "frame-00271.png",
+        "videoMs": 9033.333333333334,
+        "sceneMs": 6166.6666666666715,
+        "phase": "scene",
+        "changedPixels": 236,
+        "bbox": [
+          324,
+          63,
+          339,
+          80
+        ],
+        "maxChannel": 197
+      },
+      {
+        "frame": "frame-00272.png",
+        "videoMs": 9066.666666666666,
+        "sceneMs": 6200,
+        "phase": "scene",
+        "changedPixels": 233,
+        "bbox": [
+          324,
+          61,
+          339,
+          79
+        ],
+        "maxChannel": 196
+      },
+      {
+        "frame": "frame-00273.png",
+        "videoMs": 9100,
+        "sceneMs": 6233.333333333336,
+        "phase": "scene",
+        "changedPixels": 237,
+        "bbox": [
+          325,
+          60,
+          340,
+          78
+        ],
+        "maxChannel": 196
+      },
+      {
+        "frame": "frame-00274.png",
+        "videoMs": 9133.333333333334,
+        "sceneMs": 6266.6666666666715,
+        "phase": "scene",
+        "changedPixels": 239,
+        "bbox": [
+          325,
+          62,
+          340,
+          79
+        ],
+        "maxChannel": 198
+      },
+      {
+        "frame": "frame-00275.png",
+        "videoMs": 9166.666666666666,
+        "sceneMs": 6300,
+        "phase": "scene",
+        "changedPixels": 237,
+        "bbox": [
+          325,
+          64,
+          341,
+          81
+        ],
+        "maxChannel": 198
+      },
+      {
+        "frame": "frame-00276.png",
+        "videoMs": 9200,
+        "sceneMs": 6333.333333333336,
+        "phase": "scene",
+        "changedPixels": 235,
+        "bbox": [
+          326,
+          67,
+          341,
+          85
+        ],
+        "maxChannel": 63
+      },
+      {
+        "frame": "frame-00285.png",
+        "videoMs": 9500,
+        "sceneMs": 6633.333333333336,
+        "phase": "scene",
+        "changedPixels": 238,
+        "bbox": [
+          329,
+          70,
+          344,
+          88
+        ],
+        "maxChannel": 143
+      },
+      {
+        "frame": "frame-00286.png",
+        "videoMs": 9533.333333333334,
+        "sceneMs": 6666.6666666666715,
+        "phase": "scene",
+        "changedPixels": 241,
+        "bbox": [
+          329,
+          70,
+          344,
+          88
+        ],
+        "maxChannel": 202
+      },
+      {
+        "frame": "frame-00287.png",
+        "videoMs": 9566.666666666666,
+        "sceneMs": 6700,
+        "phase": "scene",
+        "changedPixels": 236,
+        "bbox": [
+          329,
+          70,
+          344,
+          88
+        ],
+        "maxChannel": 200
+      },
+      {
+        "frame": "frame-00288.png",
+        "videoMs": 9600,
+        "sceneMs": 6733.333333333336,
+        "phase": "scene",
+        "changedPixels": 235,
+        "bbox": [
+          329,
+          70,
+          345,
+          88
+        ],
+        "maxChannel": 184
+      },
+      {
+        "frame": "frame-00289.png",
+        "videoMs": 9633.333333333334,
+        "sceneMs": 6766.6666666666715,
+        "phase": "scene",
+        "changedPixels": 234,
+        "bbox": [
+          330,
+          70,
+          345,
+          88
+        ],
+        "maxChannel": 143
+      },
+      {
+        "frame": "frame-00290.png",
+        "videoMs": 9666.666666666666,
+        "sceneMs": 6800,
+        "phase": "scene",
+        "changedPixels": 224,
+        "bbox": [
+          330,
+          70,
+          345,
+          88
+        ],
+        "maxChannel": 84
+      },
+      {
+        "frame": "frame-00291.png",
+        "videoMs": 9700,
+        "sceneMs": 6833.333333333336,
+        "phase": "scene",
+        "changedPixels": 207,
+        "bbox": [
+          330,
+          70,
+          345,
+          88
+        ],
+        "maxChannel": 24
+      },
+      {
+        "frame": "frame-00293.png",
+        "videoMs": 9766.666666666666,
+        "sceneMs": null,
+        "phase": "fx-board",
+        "changedPixels": 49056,
+        "bbox": [
+          272,
+          63,
+          843,
+          198
+        ],
+        "maxChannel": 80
+      },
+      {
+        "frame": "frame-00294.png",
+        "videoMs": 9800,
+        "sceneMs": null,
+        "phase": "fx-board",
+        "changedPixels": 9127,
+        "bbox": [
+          277,
+          63,
+          843,
+          188
+        ],
+        "maxChannel": 58
+      },
+      {
+        "frame": "frame-00295.png",
+        "videoMs": 9833.333333333334,
+        "sceneMs": null,
+        "phase": "fx-board",
+        "changedPixels": 8883,
+        "bbox": [
+          124,
+          64,
+          799,
+          190
+        ],
+        "maxChannel": 68
+      },
+      {
+        "frame": "frame-00296.png",
+        "videoMs": 9866.666666666666,
+        "sceneMs": null,
+        "phase": "fx-board",
+        "changedPixels": 8401,
+        "bbox": [
+          149,
+          66,
+          757,
+          188
+        ],
+        "maxChannel": 121
+      },
+      {
+        "frame": "frame-00297.png",
+        "videoMs": 9900,
+        "sceneMs": null,
+        "phase": "fx-board",
+        "changedPixels": 7732,
+        "bbox": [
+          139,
+          67,
+          747,
+          188
+        ],
+        "maxChannel": 78
+      },
+      {
+        "frame": "frame-00298.png",
+        "videoMs": 9933.333333333334,
+        "sceneMs": null,
+        "phase": "fx-board",
+        "changedPixels": 7739,
+        "bbox": [
+          141,
+          68,
+          749,
+          188
+        ],
+        "maxChannel": 149
+      },
+      {
+        "frame": "frame-00299.png",
+        "videoMs": 9966.666666666666,
+        "sceneMs": null,
+        "phase": "fx-board",
+        "changedPixels": 78,
+        "bbox": [
+          754,
+          111,
+          754,
+          188
+        ],
+        "maxChannel": 4
+      }
+    ]
+  },
+  "vertical": {
+    "all": 362,
+    "scene": 207,
+    "scenePixelExact": 120,
+    "sceneChanged": 87,
+    "nonSceneChanged": 15,
+    "records": [
+      {
+        "frame": "frame-00058.png",
+        "videoMs": 1933.3333333333333,
+        "sceneMs": null,
+        "phase": "talk",
+        "changedPixels": 45018,
+        "bbox": [
+          12,
+          706,
+          377,
+          828
+        ],
+        "maxChannel": 38
+      },
+      {
+        "frame": "frame-00119.png",
+        "videoMs": 3966.6666666666665,
+        "sceneMs": 1100,
+        "phase": "scene",
+        "changedPixels": 846,
+        "bbox": [
+          136,
+          317,
+          195,
+          348
+        ],
+        "maxChannel": 111
+      },
+      {
+        "frame": "frame-00120.png",
+        "videoMs": 4000,
+        "sceneMs": 1133.3333333333358,
+        "phase": "scene",
+        "changedPixels": 851,
+        "bbox": [
+          109,
+          320,
+          168,
+          355
+        ],
+        "maxChannel": 165
+      },
+      {
+        "frame": "frame-00121.png",
+        "videoMs": 4033.3333333333335,
+        "sceneMs": 1166.6666666666715,
+        "phase": "scene",
+        "changedPixels": 845,
+        "bbox": [
+          95,
+          322,
+          153,
+          360
+        ],
+        "maxChannel": 167
+      },
+      {
+        "frame": "frame-00122.png",
+        "videoMs": 4066.6666666666665,
+        "sceneMs": 1200,
+        "phase": "scene",
+        "changedPixels": 844,
+        "bbox": [
+          95,
+          322,
+          153,
+          360
+        ],
+        "maxChannel": 166
+      },
+      {
+        "frame": "frame-00123.png",
+        "videoMs": 4100,
+        "sceneMs": 1233.3333333333358,
+        "phase": "scene",
+        "changedPixels": 844,
+        "bbox": [
+          95,
+          322,
+          153,
+          360
+        ],
+        "maxChannel": 166
+      },
+      {
+        "frame": "frame-00124.png",
+        "videoMs": 4133.333333333333,
+        "sceneMs": 1266.6666666666715,
+        "phase": "scene",
+        "changedPixels": 844,
+        "bbox": [
+          95,
+          322,
+          153,
+          360
+        ],
+        "maxChannel": 166
+      },
+      {
+        "frame": "frame-00125.png",
+        "videoMs": 4166.666666666667,
+        "sceneMs": 1300,
+        "phase": "scene",
+        "changedPixels": 846,
+        "bbox": [
+          95,
+          322,
+          153,
+          360
+        ],
+        "maxChannel": 166
+      },
+      {
+        "frame": "frame-00126.png",
+        "videoMs": 4200,
+        "sceneMs": 1333.3333333333358,
+        "phase": "scene",
+        "changedPixels": 851,
+        "bbox": [
+          95,
+          322,
+          153,
+          360
+        ],
+        "maxChannel": 166
+      },
+      {
+        "frame": "frame-00127.png",
+        "videoMs": 4233.333333333333,
+        "sceneMs": 1366.6666666666715,
+        "phase": "scene",
+        "changedPixels": 849,
+        "bbox": [
+          95,
+          322,
+          153,
+          360
+        ],
+        "maxChannel": 166
+      },
+      {
+        "frame": "frame-00128.png",
+        "videoMs": 4266.666666666667,
+        "sceneMs": 1400,
+        "phase": "scene",
+        "changedPixels": 6910,
+        "bbox": [
+          113,
+          294,
+          283,
+          396
+        ],
+        "maxChannel": 200
+      },
+      {
+        "frame": "frame-00129.png",
+        "videoMs": 4300,
+        "sceneMs": 1433.3333333333358,
+        "phase": "scene",
+        "changedPixels": 6360,
+        "bbox": [
+          117,
+          297,
+          280,
+          395
+        ],
+        "maxChannel": 196
+      },
+      {
+        "frame": "frame-00130.png",
+        "videoMs": 4333.333333333333,
+        "sceneMs": 1466.6666666666715,
+        "phase": "scene",
+        "changedPixels": 6148,
+        "bbox": [
+          118,
+          298,
+          279,
+          394
+        ],
+        "maxChannel": 190
+      },
+      {
+        "frame": "frame-00131.png",
+        "videoMs": 4366.666666666667,
+        "sceneMs": 1500,
+        "phase": "scene",
+        "changedPixels": 6136,
+        "bbox": [
+          119,
+          299,
+          279,
+          395
+        ],
+        "maxChannel": 187
+      },
+      {
+        "frame": "frame-00132.png",
+        "videoMs": 4400,
+        "sceneMs": 1533.3333333333358,
+        "phase": "scene",
+        "changedPixels": 6092,
+        "bbox": [
+          120,
+          300,
+          280,
+          393
+        ],
+        "maxChannel": 191
+      },
+      {
+        "frame": "frame-00133.png",
+        "videoMs": 4433.333333333333,
+        "sceneMs": 1566.6666666666715,
+        "phase": "scene",
+        "changedPixels": 6091,
+        "bbox": [
+          120,
+          302,
+          280,
+          394
+        ],
+        "maxChannel": 174
+      },
+      {
+        "frame": "frame-00134.png",
+        "videoMs": 4466.666666666667,
+        "sceneMs": 1600,
+        "phase": "scene",
+        "changedPixels": 5985,
+        "bbox": [
+          120,
+          302,
+          280,
+          393
+        ],
+        "maxChannel": 97
+      },
+      {
+        "frame": "frame-00141.png",
+        "videoMs": 4700,
+        "sceneMs": 1833.3333333333358,
+        "phase": "scene",
+        "changedPixels": 5743,
+        "bbox": [
+          126,
+          314,
+          283,
+          387
+        ],
+        "maxChannel": 83
+      },
+      {
+        "frame": "frame-00142.png",
+        "videoMs": 4733.333333333333,
+        "sceneMs": 1866.6666666666715,
+        "phase": "scene",
+        "changedPixels": 5737,
+        "bbox": [
+          126,
+          315,
+          283,
+          387
+        ],
+        "maxChannel": 107
+      },
+      {
+        "frame": "frame-00143.png",
+        "videoMs": 4766.666666666667,
+        "sceneMs": 1900,
+        "phase": "scene",
+        "changedPixels": 5684,
+        "bbox": [
+          127,
+          316,
+          283,
+          385
+        ],
+        "maxChannel": 84
+      },
+      {
+        "frame": "frame-00144.png",
+        "videoMs": 4800,
+        "sceneMs": 1933.3333333333358,
+        "phase": "scene",
+        "changedPixels": 5698,
+        "bbox": [
+          127,
+          317,
+          283,
+          384
+        ],
+        "maxChannel": 154
+      },
+      {
+        "frame": "frame-00145.png",
+        "videoMs": 4833.333333333333,
+        "sceneMs": 1966.6666666666715,
+        "phase": "scene",
+        "changedPixels": 5682,
+        "bbox": [
+          128,
+          318,
+          284,
+          383
+        ],
+        "maxChannel": 146
+      },
+      {
+        "frame": "frame-00146.png",
+        "videoMs": 4866.666666666667,
+        "sceneMs": 2000,
+        "phase": "scene",
+        "changedPixels": 5669,
+        "bbox": [
+          128,
+          319,
+          284,
+          382
+        ],
+        "maxChannel": 189
+      },
+      {
+        "frame": "frame-00147.png",
+        "videoMs": 4900,
+        "sceneMs": 2033.3333333333358,
+        "phase": "scene",
+        "changedPixels": 5642,
+        "bbox": [
+          129,
+          320,
+          284,
+          381
+        ],
+        "maxChannel": 188
+      },
+      {
+        "frame": "frame-00148.png",
+        "videoMs": 4933.333333333333,
+        "sceneMs": 2066.6666666666715,
+        "phase": "scene",
+        "changedPixels": 5646,
+        "bbox": [
+          129,
+          320,
+          284,
+          381
+        ],
+        "maxChannel": 182
+      },
+      {
+        "frame": "frame-00149.png",
+        "videoMs": 4966.666666666667,
+        "sceneMs": 2100,
+        "phase": "scene",
+        "changedPixels": 5625,
+        "bbox": [
+          129,
+          321,
+          284,
+          380
+        ],
+        "maxChannel": 181
+      },
+      {
+        "frame": "frame-00150.png",
+        "videoMs": 5000,
+        "sceneMs": 2133.3333333333358,
+        "phase": "scene",
+        "changedPixels": 5607,
+        "bbox": [
+          130,
+          321,
+          284,
+          380
+        ],
+        "maxChannel": 188
+      },
+      {
+        "frame": "frame-00151.png",
+        "videoMs": 5033.333333333333,
+        "sceneMs": 2166.6666666666715,
+        "phase": "scene",
+        "changedPixels": 5569,
+        "bbox": [
+          130,
+          322,
+          284,
+          379
+        ],
+        "maxChannel": 183
+      },
+      {
+        "frame": "frame-00154.png",
+        "videoMs": 5133.333333333333,
+        "sceneMs": 2266.6666666666715,
+        "phase": "scene",
+        "changedPixels": 944,
+        "bbox": [
+          124,
+          285,
+          187,
+          310
+        ],
+        "maxChannel": 68
+      },
+      {
+        "frame": "frame-00155.png",
+        "videoMs": 5166.666666666667,
+        "sceneMs": 2300,
+        "phase": "scene",
+        "changedPixels": 951,
+        "bbox": [
+          125,
+          285,
+          187,
+          309
+        ],
+        "maxChannel": 121
+      },
+      {
+        "frame": "frame-00156.png",
+        "videoMs": 5200,
+        "sceneMs": 2333.3333333333358,
+        "phase": "scene",
+        "changedPixels": 951,
+        "bbox": [
+          126,
+          285,
+          189,
+          309
+        ],
+        "maxChannel": 117
+      },
+      {
+        "frame": "frame-00157.png",
+        "videoMs": 5233.333333333333,
+        "sceneMs": 2366.6666666666715,
+        "phase": "scene",
+        "changedPixels": 952,
+        "bbox": [
+          128,
+          285,
+          190,
+          309
+        ],
+        "maxChannel": 148
+      },
+      {
+        "frame": "frame-00158.png",
+        "videoMs": 5266.666666666667,
+        "sceneMs": 2400,
+        "phase": "scene",
+        "changedPixels": 953,
+        "bbox": [
+          129,
+          285,
+          191,
+          309
+        ],
+        "maxChannel": 172
+      },
+      {
+        "frame": "frame-00159.png",
+        "videoMs": 5300,
+        "sceneMs": 2433.3333333333358,
+        "phase": "scene",
+        "changedPixels": 939,
+        "bbox": [
+          130,
+          286,
+          193,
+          309
+        ],
+        "maxChannel": 196
+      },
+      {
+        "frame": "frame-00160.png",
+        "videoMs": 5333.333333333333,
+        "sceneMs": 2466.6666666666715,
+        "phase": "scene",
+        "changedPixels": 943,
+        "bbox": [
+          132,
+          286,
+          195,
+          310
+        ],
+        "maxChannel": 192
+      },
+      {
+        "frame": "frame-00161.png",
+        "videoMs": 5366.666666666667,
+        "sceneMs": 2500,
+        "phase": "scene",
+        "changedPixels": 953,
+        "bbox": [
+          134,
+          286,
+          196,
+          310
+        ],
+        "maxChannel": 198
+      },
+      {
+        "frame": "frame-00162.png",
+        "videoMs": 5400,
+        "sceneMs": 2533.3333333333358,
+        "phase": "scene",
+        "changedPixels": 954,
+        "bbox": [
+          136,
+          286,
+          198,
+          310
+        ],
+        "maxChannel": 197
+      },
+      {
+        "frame": "frame-00163.png",
+        "videoMs": 5433.333333333333,
+        "sceneMs": 2566.6666666666715,
+        "phase": "scene",
+        "changedPixels": 959,
+        "bbox": [
+          138,
+          286,
+          200,
+          311
+        ],
+        "maxChannel": 197
+      },
+      {
+        "frame": "frame-00164.png",
+        "videoMs": 5466.666666666667,
+        "sceneMs": 2600,
+        "phase": "scene",
+        "changedPixels": 948,
+        "bbox": [
+          140,
+          286,
+          203,
+          310
+        ],
+        "maxChannel": 197
+      },
+      {
+        "frame": "frame-00165.png",
+        "videoMs": 5500,
+        "sceneMs": 2633.3333333333358,
+        "phase": "scene",
+        "changedPixels": 2381,
+        "bbox": [
+          44,
+          310,
+          144,
+          350
+        ],
+        "maxChannel": 201
+      },
+      {
+        "frame": "frame-00166.png",
+        "videoMs": 5533.333333333333,
+        "sceneMs": 2666.6666666666715,
+        "phase": "scene",
+        "changedPixels": 2406,
+        "bbox": [
+          44,
+          309,
+          145,
+          349
+        ],
+        "maxChannel": 199
+      },
+      {
+        "frame": "frame-00167.png",
+        "videoMs": 5566.666666666667,
+        "sceneMs": 2700,
+        "phase": "scene",
+        "changedPixels": 2391,
+        "bbox": [
+          46,
+          308,
+          146,
+          347
+        ],
+        "maxChannel": 200
+      },
+      {
+        "frame": "frame-00168.png",
+        "videoMs": 5600,
+        "sceneMs": 2733.3333333333358,
+        "phase": "scene",
+        "changedPixels": 2396,
+        "bbox": [
+          46,
+          306,
+          147,
+          347
+        ],
+        "maxChannel": 199
+      },
+      {
+        "frame": "frame-00169.png",
+        "videoMs": 5633.333333333333,
+        "sceneMs": 2766.6666666666715,
+        "phase": "scene",
+        "changedPixels": 2420,
+        "bbox": [
+          47,
+          306,
+          147,
+          347
+        ],
+        "maxChannel": 201
+      },
+      {
+        "frame": "frame-00170.png",
+        "videoMs": 5666.666666666667,
+        "sceneMs": 2800,
+        "phase": "scene",
+        "changedPixels": 2383,
+        "bbox": [
+          48,
+          307,
+          149,
+          347
+        ],
+        "maxChannel": 204
+      },
+      {
+        "frame": "frame-00171.png",
+        "videoMs": 5700,
+        "sceneMs": 2833.3333333333358,
+        "phase": "scene",
+        "changedPixels": 2401,
+        "bbox": [
+          49,
+          308,
+          149,
+          349
+        ],
+        "maxChannel": 201
+      },
+      {
+        "frame": "frame-00172.png",
+        "videoMs": 5733.333333333333,
+        "sceneMs": 2866.6666666666715,
+        "phase": "scene",
+        "changedPixels": 2380,
+        "bbox": [
+          50,
+          310,
+          150,
+          350
+        ],
+        "maxChannel": 200
+      },
+      {
+        "frame": "frame-00173.png",
+        "videoMs": 5766.666666666667,
+        "sceneMs": 2900,
+        "phase": "scene",
+        "changedPixels": 2388,
+        "bbox": [
+          50,
+          312,
+          151,
+          353
+        ],
+        "maxChannel": 201
+      },
+      {
+        "frame": "frame-00174.png",
+        "videoMs": 5800,
+        "sceneMs": 2933.3333333333358,
+        "phase": "scene",
+        "changedPixels": 2390,
+        "bbox": [
+          51,
+          313,
+          151,
+          354
+        ],
+        "maxChannel": 202
+      },
+      {
+        "frame": "frame-00175.png",
+        "videoMs": 5833.333333333333,
+        "sceneMs": 2966.6666666666715,
+        "phase": "scene",
+        "changedPixels": 2382,
+        "bbox": [
+          52,
+          314,
+          152,
+          355
+        ],
+        "maxChannel": 205
+      },
+      {
+        "frame": "frame-00176.png",
+        "videoMs": 5866.666666666667,
+        "sceneMs": 3000,
+        "phase": "scene",
+        "changedPixels": 2388,
+        "bbox": [
+          52,
+          314,
+          153,
+          355
+        ],
+        "maxChannel": 201
+      },
+      {
+        "frame": "frame-00177.png",
+        "videoMs": 5900,
+        "sceneMs": 3033.3333333333358,
+        "phase": "scene",
+        "changedPixels": 2397,
+        "bbox": [
+          52,
+          312,
+          153,
+          353
+        ],
+        "maxChannel": 203
+      },
+      {
+        "frame": "frame-00178.png",
+        "videoMs": 5933.333333333333,
+        "sceneMs": 3066.6666666666715,
+        "phase": "scene",
+        "changedPixels": 2389,
+        "bbox": [
+          53,
+          310,
+          153,
+          351
+        ],
+        "maxChannel": 201
+      },
+      {
+        "frame": "frame-00179.png",
+        "videoMs": 5966.666666666667,
+        "sceneMs": 3100,
+        "phase": "scene",
+        "changedPixels": 2380,
+        "bbox": [
+          53,
+          308,
+          153,
+          349
+        ],
+        "maxChannel": 203
+      },
+      {
+        "frame": "frame-00180.png",
+        "videoMs": 6000,
+        "sceneMs": 3133.3333333333358,
+        "phase": "scene",
+        "changedPixels": 2397,
+        "bbox": [
+          53,
+          306,
+          153,
+          347
+        ],
+        "maxChannel": 203
+      },
+      {
+        "frame": "frame-00181.png",
+        "videoMs": 6033.333333333333,
+        "sceneMs": 3166.6666666666715,
+        "phase": "scene",
+        "changedPixels": 2392,
+        "bbox": [
+          53,
+          304,
+          153,
+          345
+        ],
+        "maxChannel": 199
+      },
+      {
+        "frame": "frame-00182.png",
+        "videoMs": 6066.666666666667,
+        "sceneMs": 3200,
+        "phase": "scene",
+        "changedPixels": 2392,
+        "bbox": [
+          53,
+          304,
+          153,
+          345
+        ],
+        "maxChannel": 202
+      },
+      {
+        "frame": "frame-00183.png",
+        "videoMs": 6100,
+        "sceneMs": 3233.3333333333358,
+        "phase": "scene",
+        "changedPixels": 2376,
+        "bbox": [
+          53,
+          305,
+          153,
+          346
+        ],
+        "maxChannel": 202
+      },
+      {
+        "frame": "frame-00184.png",
+        "videoMs": 6133.333333333333,
+        "sceneMs": 3266.6666666666715,
+        "phase": "scene",
+        "changedPixels": 246,
+        "bbox": [
+          105,
+          522,
+          135,
+          537
+        ],
+        "maxChannel": 165
+      },
+      {
+        "frame": "frame-00185.png",
+        "videoMs": 6166.666666666667,
+        "sceneMs": 3300,
+        "phase": "scene",
+        "changedPixels": 245,
+        "bbox": [
+          105,
+          522,
+          135,
+          537
+        ],
+        "maxChannel": 165
+      },
+      {
+        "frame": "frame-00186.png",
+        "videoMs": 6200,
+        "sceneMs": 3333.3333333333358,
+        "phase": "scene",
+        "changedPixels": 246,
+        "bbox": [
+          105,
+          522,
+          135,
+          537
+        ],
+        "maxChannel": 164
+      },
+      {
+        "frame": "frame-00187.png",
+        "videoMs": 6233.333333333333,
+        "sceneMs": 3366.6666666666715,
+        "phase": "scene",
+        "changedPixels": 248,
+        "bbox": [
+          105,
+          522,
+          135,
+          537
+        ],
+        "maxChannel": 164
+      },
+      {
+        "frame": "frame-00191.png",
+        "videoMs": 6366.666666666667,
+        "sceneMs": 3500,
+        "phase": "scene",
+        "changedPixels": 248,
+        "bbox": [
+          105,
+          522,
+          135,
+          537
+        ],
+        "maxChannel": 164
+      },
+      {
+        "frame": "frame-00192.png",
+        "videoMs": 6400,
+        "sceneMs": 3533.3333333333358,
+        "phase": "scene",
+        "changedPixels": 248,
+        "bbox": [
+          105,
+          522,
+          135,
+          537
+        ],
+        "maxChannel": 164
+      },
+      {
+        "frame": "frame-00193.png",
+        "videoMs": 6433.333333333333,
+        "sceneMs": 3566.6666666666715,
+        "phase": "scene",
+        "changedPixels": 478,
+        "bbox": [
+          128,
+          488,
+          172,
+          507
+        ],
+        "maxChannel": 192
+      },
+      {
+        "frame": "frame-00194.png",
+        "videoMs": 6466.666666666667,
+        "sceneMs": 3600,
+        "phase": "scene",
+        "changedPixels": 478,
+        "bbox": [
+          128,
+          488,
+          172,
+          507
+        ],
+        "maxChannel": 192
+      },
+      {
+        "frame": "frame-00195.png",
+        "videoMs": 6500,
+        "sceneMs": 3633.3333333333358,
+        "phase": "scene",
+        "changedPixels": 478,
+        "bbox": [
+          128,
+          488,
+          172,
+          507
+        ],
+        "maxChannel": 192
+      },
+      {
+        "frame": "frame-00196.png",
+        "videoMs": 6533.333333333333,
+        "sceneMs": 3666.6666666666715,
+        "phase": "scene",
+        "changedPixels": 478,
+        "bbox": [
+          128,
+          488,
+          172,
+          507
+        ],
+        "maxChannel": 192
+      },
+      {
+        "frame": "frame-00197.png",
+        "videoMs": 6566.666666666667,
+        "sceneMs": 3700,
+        "phase": "scene",
+        "changedPixels": 478,
+        "bbox": [
+          128,
+          488,
+          172,
+          507
+        ],
+        "maxChannel": 192
+      },
+      {
+        "frame": "frame-00198.png",
+        "videoMs": 6600,
+        "sceneMs": 3733.3333333333358,
+        "phase": "scene",
+        "changedPixels": 248,
+        "bbox": [
+          105,
+          522,
+          135,
+          537
+        ],
+        "maxChannel": 164
+      },
+      {
+        "frame": "frame-00199.png",
+        "videoMs": 6633.333333333333,
+        "sceneMs": 3766.6666666666715,
+        "phase": "scene",
+        "changedPixels": 248,
+        "bbox": [
+          105,
+          522,
+          135,
+          537
+        ],
+        "maxChannel": 164
+      },
+      {
+        "frame": "frame-00200.png",
+        "videoMs": 6666.666666666667,
+        "sceneMs": 3800,
+        "phase": "scene",
+        "changedPixels": 248,
+        "bbox": [
+          105,
+          522,
+          135,
+          537
+        ],
+        "maxChannel": 164
+      },
+      {
+        "frame": "frame-00201.png",
+        "videoMs": 6700,
+        "sceneMs": 3833.3333333333358,
+        "phase": "scene",
+        "changedPixels": 239,
+        "bbox": [
+          98,
+          527,
+          128,
+          542
+        ],
+        "maxChannel": 188
+      },
+      {
+        "frame": "frame-00202.png",
+        "videoMs": 6733.333333333333,
+        "sceneMs": 3866.6666666666715,
+        "phase": "scene",
+        "changedPixels": 238,
+        "bbox": [
+          110,
+          529,
+          140,
+          544
+        ],
+        "maxChannel": 188
+      },
+      {
+        "frame": "frame-00270.png",
+        "videoMs": 9000,
+        "sceneMs": 6133.333333333336,
+        "phase": "scene",
+        "changedPixels": 350,
+        "bbox": [
+          122,
+          368,
+          141,
+          389
+        ],
+        "maxChannel": 133
+      },
+      {
+        "frame": "frame-00271.png",
+        "videoMs": 9033.333333333334,
+        "sceneMs": 6166.6666666666715,
+        "phase": "scene",
+        "changedPixels": 351,
+        "bbox": [
+          123,
+          364,
+          142,
+          386
+        ],
+        "maxChannel": 193
+      },
+      {
+        "frame": "frame-00272.png",
+        "videoMs": 9066.666666666666,
+        "sceneMs": 6200,
+        "phase": "scene",
+        "changedPixels": 357,
+        "bbox": [
+          124,
+          362,
+          143,
+          384
+        ],
+        "maxChannel": 208
+      },
+      {
+        "frame": "frame-00273.png",
+        "videoMs": 9100,
+        "sceneMs": 6233.333333333336,
+        "phase": "scene",
+        "changedPixels": 352,
+        "bbox": [
+          124,
+          362,
+          143,
+          384
+        ],
+        "maxChannel": 196
+      },
+      {
+        "frame": "frame-00274.png",
+        "videoMs": 9133.333333333334,
+        "sceneMs": 6266.6666666666715,
+        "phase": "scene",
+        "changedPixels": 358,
+        "bbox": [
+          125,
+          363,
+          144,
+          385
+        ],
+        "maxChannel": 201
+      },
+      {
+        "frame": "frame-00275.png",
+        "videoMs": 9166.666666666666,
+        "sceneMs": 6300,
+        "phase": "scene",
+        "changedPixels": 354,
+        "bbox": [
+          125,
+          366,
+          144,
+          388
+        ],
+        "maxChannel": 193
+      },
+      {
+        "frame": "frame-00276.png",
+        "videoMs": 9200,
+        "sceneMs": 6333.333333333336,
+        "phase": "scene",
+        "changedPixels": 349,
+        "bbox": [
+          126,
+          369,
+          145,
+          391
+        ],
+        "maxChannel": 54
+      },
+      {
+        "frame": "frame-00285.png",
+        "videoMs": 9500,
+        "sceneMs": 6633.333333333336,
+        "phase": "scene",
+        "changedPixels": 355,
+        "bbox": [
+          129,
+          374,
+          148,
+          396
+        ],
+        "maxChannel": 151
+      },
+      {
+        "frame": "frame-00286.png",
+        "videoMs": 9533.333333333334,
+        "sceneMs": 6666.6666666666715,
+        "phase": "scene",
+        "changedPixels": 354,
+        "bbox": [
+          130,
+          374,
+          148,
+          396
+        ],
+        "maxChannel": 196
+      },
+      {
+        "frame": "frame-00287.png",
+        "videoMs": 9566.666666666666,
+        "sceneMs": 6700,
+        "phase": "scene",
+        "changedPixels": 353,
+        "bbox": [
+          130,
+          374,
+          149,
+          396
+        ],
+        "maxChannel": 196
+      },
+      {
+        "frame": "frame-00288.png",
+        "videoMs": 9600,
+        "sceneMs": 6733.333333333336,
+        "phase": "scene",
+        "changedPixels": 355,
+        "bbox": [
+          130,
+          374,
+          149,
+          396
+        ],
+        "maxChannel": 180
+      },
+      {
+        "frame": "frame-00289.png",
+        "videoMs": 9633.333333333334,
+        "sceneMs": 6766.6666666666715,
+        "phase": "scene",
+        "changedPixels": 342,
+        "bbox": [
+          130,
+          374,
+          149,
+          395
+        ],
+        "maxChannel": 140
+      },
+      {
+        "frame": "frame-00290.png",
+        "videoMs": 9666.666666666666,
+        "sceneMs": 6800,
+        "phase": "scene",
+        "changedPixels": 332,
+        "bbox": [
+          130,
+          374,
+          149,
+          395
+        ],
+        "maxChannel": 93
+      },
+      {
+        "frame": "frame-00291.png",
+        "videoMs": 9700,
+        "sceneMs": 6833.333333333336,
+        "phase": "scene",
+        "changedPixels": 305,
+        "bbox": [
+          131,
+          374,
+          149,
+          395
+        ],
+        "maxChannel": 27
+      },
+      {
+        "frame": "frame-00294.png",
+        "videoMs": 9800,
+        "sceneMs": null,
+        "phase": "fx-board",
+        "changedPixels": 7233,
+        "bbox": [
+          51,
+          255,
+          348,
+          410
+        ],
+        "maxChannel": 42
+      },
+      {
+        "frame": "frame-00295.png",
+        "videoMs": 9833.333333333334,
+        "sceneMs": null,
+        "phase": "fx-board",
+        "changedPixels": 4801,
+        "bbox": [
+          54,
+          257,
+          374,
+          391
+        ],
+        "maxChannel": 56
+      },
+      {
+        "frame": "frame-00296.png",
+        "videoMs": 9866.666666666666,
+        "sceneMs": null,
+        "phase": "fx-board",
+        "changedPixels": 7386,
+        "bbox": [
+          30,
+          258,
+          388,
+          417
+        ],
+        "maxChannel": 68
+      },
+      {
+        "frame": "frame-00297.png",
+        "videoMs": 9900,
+        "sceneMs": null,
+        "phase": "fx-board",
+        "changedPixels": 7341,
+        "bbox": [
+          25,
+          260,
+          362,
+          410
+        ],
+        "maxChannel": 133
+      },
+      {
+        "frame": "frame-00298.png",
+        "videoMs": 9933.333333333334,
+        "sceneMs": null,
+        "phase": "fx-board",
+        "changedPixels": 6972,
+        "bbox": [
+          26,
+          260,
+          363,
+          410
+        ],
+        "maxChannel": 74
+      },
+      {
+        "frame": "frame-00300.png",
+        "videoMs": 10000,
+        "sceneMs": null,
+        "phase": "fx-board",
+        "changedPixels": 110,
+        "bbox": [
+          389,
+          308,
+          389,
+          417
+        ],
+        "maxChannel": 7
+      },
+      {
+        "frame": "frame-00317.png",
+        "videoMs": 10566.666666666666,
+        "sceneMs": null,
+        "phase": "fx-board",
+        "changedPixels": 26750,
+        "bbox": [
+          0,
+          439,
+          240,
+          555
+        ],
+        "maxChannel": 78
+      },
+      {
+        "frame": "frame-00318.png",
+        "videoMs": 10600,
+        "sceneMs": null,
+        "phase": "fx-board",
+        "changedPixels": 2575,
+        "bbox": [
+          0,
+          445,
+          300,
+          555
+        ],
+        "maxChannel": 51
+      },
+      {
+        "frame": "frame-00319.png",
+        "videoMs": 10633.333333333334,
+        "sceneMs": null,
+        "phase": "fx-board",
+        "changedPixels": 5223,
+        "bbox": [
+          0,
+          445,
+          366,
+          555
+        ],
+        "maxChannel": 77
+      },
+      {
+        "frame": "frame-00320.png",
+        "videoMs": 10666.666666666666,
+        "sceneMs": null,
+        "phase": "fx-board",
+        "changedPixels": 5294,
+        "bbox": [
+          1,
+          436,
+          260,
+          545
+        ],
+        "maxChannel": 89
+      },
+      {
+        "frame": "frame-00321.png",
+        "videoMs": 10700,
+        "sceneMs": null,
+        "phase": "fx-board",
+        "changedPixels": 5051,
+        "bbox": [
+          20,
+          456,
+          266,
+          534
+        ],
+        "maxChannel": 68
+      },
+      {
+        "frame": "frame-00322.png",
+        "videoMs": 10733.333333333334,
+        "sceneMs": null,
+        "phase": "fx-board",
+        "changedPixels": 4866,
+        "bbox": [
+          19,
+          456,
+          265,
+          534
+        ],
+        "maxChannel": 50
+      },
+      {
+        "frame": "frame-00323.png",
+        "videoMs": 10766.666666666666,
+        "sceneMs": null,
+        "phase": "fx-board",
+        "changedPixels": 5128,
+        "bbox": [
+          16,
+          456,
+          262,
+          534
+        ],
+        "maxChannel": 71
+      },
+      {
+        "frame": "frame-00324.png",
+        "videoMs": 10800,
+        "sceneMs": null,
+        "phase": "fx-board",
+        "changedPixels": 3653,
+        "bbox": [
+          13,
+          445,
+          389,
+          555
+        ],
+        "maxChannel": 11
+      }
+    ]
+  }
+}
