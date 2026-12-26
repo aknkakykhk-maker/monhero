@@ -7,8 +7,10 @@
 
   // 秘伝のツール(モンヒロの外の公開ページ)の保存キー。mh_ ではないが、同じ保存場所にあるので引き継ぎに一緒に入れる。mh_* と保存形式は変えない
   //   書き出し: 端末にあれば入れる
-  //   戻す: 端末に秘伝が無い(キーが無い・0セット)ときだけ、セーブにある分をまとめて書く。1セットでもあれば3つとも触らない(2026-12-26 r1226-123)
-  //     ツールの側で足した秘伝を、古いセーブの内容で上書きしないため。中身が読めないときは「ある」とみなして触らない
+  //   戻す: 端末に無い物だけ、セーブにあれば書く(2026-12-26 r1226-123・r1226-130)。ツールの側で足した内容を、古いセーブで上書きしないため
+  //     秘伝 lmf_hiden_v1 と、その初回投入の印 lmf_hiden_seeded … 端末の秘伝が、無いか0セットのときだけ
+  //     育成プラン lmf_aisho_v1 … 端末のプランが、無いか空({} か空の文字列)のときだけ
+  //     中身が読めないときは「ある」とみなして触らない
   //   どちらの道でも、消すことはしない
   const EXTRA_BACKUP_KEYS = Object.freeze(['lmf_aisho_v1', 'lmf_hiden_v1', 'lmf_hiden_seeded']);
   function addExtraBackupKeys(data){
@@ -17,12 +19,12 @@
     } catch (_) {}
     return data;
   }
-  const HIDEN_KEY = 'lmf_hiden_v1';
-  function deviceHasHiden(storage){
-    const raw = storage.getItem(HIDEN_KEY);
-    if (raw === null) return false;
-    const list = parseStored(raw);
-    return !(Array.isArray(list) && list.length === 0);
+  function extraKeysToRestore(storage){
+    const hidenRaw = storage.getItem('lmf_hiden_v1'), planRaw = storage.getItem('lmf_aisho_v1');
+    const hiden = parseStored(hidenRaw), plan = parseStored(planRaw);
+    const noHiden = hidenRaw === null || (Array.isArray(hiden) && hiden.length === 0);
+    const noPlan = planRaw === null || planRaw === '' || (!!plan && typeof plan === 'object' && !Array.isArray(plan) && Object.keys(plan).length === 0);
+    return EXTRA_BACKUP_KEYS.filter(key => (key === 'lmf_aisho_v1' ? noPlan : noHiden));
   }
   window.MH_EXTRA_BACKUP_KEYS = EXTRA_BACKUP_KEYS;
   window.mhAddExtraBackupKeys = addExtraBackupKeys;
@@ -184,8 +186,8 @@
     try { freshDevice = parseStored(storage.getItem('mh_story_one_at_a_time_v1')) === true; } catch (_) { freshDevice = false; }
     const veteran = isVeteranBackup(data);
     const next = new Map(keys.map(key => [key, String(data[key])]));
-    // 秘伝のツールの保存(端末に秘伝が無く、セーブにあるときだけ)。mh_ のキーの一覧(keys)には入れない(はじめての人の判定などに混ぜない)
-    if (!deviceHasHiden(storage)) EXTRA_BACKUP_KEYS.forEach(key => { if (typeof data[key] === 'string') next.set(key, data[key]); });
+    // 秘伝のツールの保存(端末に無く、セーブにあるときだけ)。mh_ のキーの一覧(keys)には入れない(はじめての人の判定などに混ぜない)
+    extraKeysToRestore(storage).forEach(key => { if (typeof data[key] === 'string') next.set(key, data[key]); });
     const cleared = [];
     const clearIfMissing = key => { if (!next.has(key) && storage.getItem(key) !== null) { next.set(key, null); cleared.push(key); } };
     planMigrationMarks(storage, next, clearIfMissing);
