@@ -110,7 +110,14 @@ const KEEP = /^mh_(gold|breeder_xp|breeder_points|masu_mons|owned_items|missions
     }
     await t.page.locator(button).tap(); await t.page.waitForTimeout(400); if (name) await t.shot(`${name}-メニュー`);
     if (name) { // ⑤ メニューの4つのボタンは同じ大きさで、字が枠からはみ出さない
-      const plates = await t.page.evaluate(() => [...document.querySelectorAll('[data-battle-menu] button')].map((b) => { const r = b.getBoundingClientRect(), g = document.createRange(); g.selectNodeContents(b); const w = g.getBoundingClientRect(); return { t: b.innerText.trim(), w: Math.round(r.width), h: Math.round(r.height), out: w.left < r.left + 3 || w.right > r.right - 3 || w.height > r.height }; }));
+      const all = await t.page.evaluate(() => [...document.querySelectorAll('[data-battle-menu] button')].map((b) => { const r = b.getBoundingClientRect(), g = document.createRange(); g.selectNodeContents(b); const w = g.getBoundingClientRect(); return { seg: !!b.closest('[data-battle-num-setting]'), t: b.innerText.trim(), w: Math.round(r.width), h: Math.round(r.height), out: w.left < r.left + 3 || w.right > r.right - 3 || w.height > r.height }; }));
+      const plates = all.filter((b) => !b.seg), seg = all.filter((b) => b.seg); // 「ダメージの表示」の2つは切り替えなので、板の4つとは分けて見る
+      check(`⑤ ${name}: 「ダメージの表示」は戦いの画面だけに出て、2つが同じ大きさで字が枠に収まる`, seg.length === (button === '[data-run-menu-button]' ? 0 : 2) && seg.every((b) => !b.out && b.h >= 44 && Math.abs(b.w - seg[0].w) <= 1 && Math.abs(b.h - seg[0].h) <= 1), seg.map((b) => `${b.t} ${b.w}×${b.h}`).join(' / '));
+      if (seg.length) { // 押すと、窓を開いたまま切り替わって保存され、戻せる
+        const got = [];
+        for (const id of ['full', 'short']) { await t.page.locator(`[data-battle-menu] [data-battle-num-style="${id}"]`).tap(); await t.page.waitForTimeout(150); got.push(await t.page.evaluate((k) => `${document.querySelector(`[data-battle-menu] [data-battle-num-style="${k}"]`)?.getAttribute('aria-pressed')}:${localStorage.getItem('mh_battle_num_style_v1')}`, id)); }
+        check(`⑤ ${name}: 「細かく」「短く」を押すと切り替わって保存される`, /^true:.*full/.test(got[0]) && /^true:.*short/.test(got[1]), got.join(' / '));
+      }
       check(`⑤ ${name}: メニューの4つのボタンが同じ大きさで、字が枠に収まる`, plates.length === 4 && plates.every((b) => !b.out && Math.abs(b.w - plates[0].w) <= 1 && Math.abs(b.h - plates[0].h) <= 1), plates.map((b) => `${b.t} ${b.w}×${b.h}${b.out ? ' はみ出し' : ''}`).join(' / '));
     }
     await t.page.locator('[data-battle-quit]').tap(); await t.page.waitForTimeout(500);

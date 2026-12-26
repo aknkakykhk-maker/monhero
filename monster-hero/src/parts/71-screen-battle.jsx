@@ -4837,9 +4837,9 @@ const RunMenuSheet = ({ onClose, onBgm, onHelp, onQuit, quitDisabled = false, nu
       <PlateButton thin wide onClick={go(onHelp)}>ヘルプ</PlateButton>
     </PlateRow>
     {/* ダメージの表示は、戦いの画面だけ(替えると、その場で数字の書き方が変わる) */}
-    {onNumStyle&&<div data-battle-num-setting className="mt-3 [&_[role=group]]:flex [&_[role=group]]:w-full [&_button]:min-h-[44px] [&_button]:flex-1">
+    {onNumStyle&&<div data-battle-num-setting className="mt-3">
       <div className="mb-1 text-[13px] font-black">ダメージの表示</div>
-      <SegSwitch items={BATTLE_NUM_STYLES.map(o=>({id:o.id,label:o.label,attrs:{'data-battle-num-style':o.id}}))} value={numStyle} onChange={onNumStyle}/>
+      <SegSwitch items={BATTLE_NUM_STYLES.map(o=>({id:o.id,label:o.label,attrs:{'data-battle-num-style':o.id}}))} value={numStyle} onChange={onNumStyle} style={{display:'grid',gridTemplateColumns:'repeat(2,minmax(0,1fr))',width:'100%'}}/>
       <div className="mt-1 text-[11px] font-bold leading-tight">{(BATTLE_NUM_STYLES.find(o=>o.id===numStyle)||{}).note}</div>
     </div>}
   </ModalSheet>;
