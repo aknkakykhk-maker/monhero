@@ -773,6 +773,10 @@
       "role": "ビートクエストの合体技の場面 d52(ウンディーネ + オボロゲソウ)。庭の絵は images/fx/battle/bq-scene-garden-*.webp。流すのは 39-beat-quest-ex-show.jsx、表への登録は 39-beat-quest-combo-scene.jsx"
     },
     {
+      "file": "39-beat-quest-combo-s-d45.jsx",
+      "role": "ビートクエストの合体技の場面 d45(オボロゲソウ + ユグドラシル)。雨の野原と大樹の絵は images/fx/battle/bq-scene-rain-*.webp・bq-scene-tree.webp。流すのは 39-beat-quest-ex-show.jsx、表への登録は 39-beat-quest-combo-scene.jsx"
+    },
+    {
       "file": "39-beat-quest-combo-s-t01.jsx",
       "role": "ビートクエストの合体技の場面 t01(モッチー + ライガー + スエゾー)。桜の草原・高い空・花びらの絵もここ"
     },
