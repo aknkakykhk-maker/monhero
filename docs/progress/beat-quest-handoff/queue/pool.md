@@ -13,8 +13,10 @@
 - 済み 2026-12-26 17:00 取った: コーデックス17 2026-12-26 16:19（日本時間） 9. 【窓口の返事 16:43: 残り2つ → requests/bq-combo-fix-2-20261226-claude.md】 【コーデックス17・いちばん先】合体技5組の体のつながりの直し → requests/bq-combo-fix-20261226-claude.md の表どおり。同じ枝 claude/codex-bq-combo-prep-20261226 に続けて push(39-beat-quest*.jsx は、この枝の中の指定の場面だけ直してよい)
 - 取り下げ(クロードの担当が先に済ませた・15:52) 10. モンヒロサクセスの、図形だけの背景を描きこみのある絵へ替える下ごしらえ → requests/monsuc-bg-prep-20261226-claude.md。枝 claude/codex-monsuc-bg-20261226
 - 済み 2026-12-26 16:17 取った: コーデックス18 2026-12-26 15:59（日本時間） 11. 【9が終わったら。新しい会話が取ってもよい】ビートクエスト第2章の下ごしらえの2回目(社長が4つ決めた) → requests/bq-ch2-prep-2-20261226-claude.md。枝 claude/codex-bq-ch2-prep-20261226 に続ける
-- 取った: コーデックス17 2026-12-26 17:29（日本時間） 12. 【いちばん先・どの会話が取ってもよい】ビートクエストの合体技の次の5組(社長が選んだ) → requests/bq-combo-prep-2-20261226-claude.md。枝 claude/codex-bq-combo-prep-2-20261226。まず5組の「話3行+決めの絵1枚」だけ出して、窓口の返事を待つ
+- 取った: コーデックス17 2026-12-26 17:29（日本時間） 12. 【窓口の返事: 5組とも動画へ → requests/bq-combo-prep-2-reply-20261226-claude.md】 ビートクエストの合体技の次の5組(社長が選んだ) → requests/bq-combo-prep-2-20261226-claude.md。枝 claude/codex-bq-combo-prep-2-20261226。まず5組の「話3行+決めの絵1枚」だけ出して、窓口の返事を待つ
 - 取った: コーデックス17 2026-12-26 17:49（日本時間） 13. 【12の返事を待つ間、または別の会話が取る】ビートクエスト第3章の下ごしらえ(社長が選んだ) → requests/bq-ch3-prep-20261226-claude.md。枝 claude/codex-bq-ch3-prep-20261226
+- 14. 【新しい会話が取る】合体技のもう5組(12とは別の組) → requests/bq-combo-prep-3-20261226-claude.md。枝 claude/codex-bq-combo-prep-3-20261226
+- 15. 【もう1つの新しい会話が取る】第1章の敵の攻撃の見せ方の続き → requests/bq-foe-turn-3-20261226-claude.md。枝 claude/codex-bq-foe-turn-20261226
 
 ## 2026-12-26 12:20 の山(済み)
 
