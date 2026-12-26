@@ -196,6 +196,17 @@ function MsxIssaResult({ run, res, v, ev, ctx, onNext }) {
 
 const MSX_IS_CSS = `
 .msx .msx-is .v-issa{transition:filter .4s,transform .4s}
+/* 結果の場面: 大きな字(大成功!・失敗…)を上の空きに置き、博士はその下に立たせて顔を隠さない(r1226-121)。場面が低いときは、字と吹き出しを博士の右へ寄せる */
+.msx .msx-is.res{container-type:size}
+.msx .msx-is.res:not(.none) .v-issa{top:calc(3% + 74px);bottom:auto}.msx .msx-is.res.lose .v-issa{top:calc(3% + 82px)}
+@container (max-height:270px){.msx .msx-is.res .msx-is-bub2{font-size:11px;line-height:1.35;padding:4px 8px}}
+@container (max-height:230px){.msx .msx-is.res.st2:not(.none) .v-issa{top:6%}
+.msx .msx-is.res .v-stamp{left:27%;right:auto;margin:0;top:5%!important;font-size:28px!important;padding:2px 10px 4px}.msx .msx-is.res .v-stamp small{display:none}
+.msx .msx-is.res .msx-is-bub2{left:27%!important;right:27%!important;bottom:6px!important;padding:3px 8px}
+.msx .msx-is.res .msx-is-mon{left:86%!important;bottom:6%!important;height:62%!important}}
+@container (max-height:140px){.msx .msx-is.res .v-stamp{top:0!important;font-size:20px!important;padding:1px 10px 3px}.msx .msx-is.res .msx-is-bub2{right:3%!important;bottom:0!important}.msx .msx-is.res .msx-is-mon{bottom:56%!important;height:40%!important}}
+/* 横: 右の札が長くても、場面は画面の高さまで(下の札が切れない) */
+.msx.land .v-body>.v-scene.msx-is{align-self:start;height:calc(100vh - 48px);height:calc(100dvh - 48px);position:sticky;top:5px}
 .msx .msx-is .v-issa.back{transform:translateX(-14%) scale(.92);filter:brightness(.8) drop-shadow(0 6px 6px #000a)}
 .msx .msx-is .v-issa.sad{filter:grayscale(.45) brightness(.82) drop-shadow(0 6px 6px #000a)}
 .msx .msx-is-vw{position:absolute;left:2%;bottom:-58%;height:150%;aspect-ratio:305/900;pointer-events:none}
