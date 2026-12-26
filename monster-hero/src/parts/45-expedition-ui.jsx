@@ -43,6 +43,7 @@ html[data-mh-refresh] .xpd .xpb>.mhg-plate.thin.mhg-plate.mhg-plate:enabled:acti
 @media (orientation:portrait),(min-height:601px){.xpd .left.home{flex:1 0 auto}.xpd .left.home .sc{min-height:120px}.xpd .left.home+.side{flex:0 1 auto}.xpd .left.home+.side>.mhg-plate{flex:none}}
 @media (orientation:portrait) and (max-height:780px){.xpd .left.home .sc{min-height:92px}.xpd .kinds i{width:40px;height:40px}.xpd .share,.xpd .kinds,.xpd .say{margin-top:5px}}
 @media (orientation:portrait) and (max-height:620px){.xpd .sc{min-height:96px}.xpd .rw{min-height:28px}.xpd .sc:has(.num) .tm{left:46%}.xpd .num{padding:6px 10px}.xpd .num:has([data-expedition-song-laps]) .lead{display:none}.xpd .left{flex:none!important}.xpd .left .sc{flex:none;height:96px}}
+@media (orientation:portrait) and (max-height:700px){.xpd .side:has([data-expedition-count-note]) .rw{min-height:22px}.xpd .side:has([data-expedition-count-note]) .rw .mhg-ico{--ico:22px!important}}
 @media (orientation:portrait) and (max-height:620px){.xpd .rws:has(+[data-expedition-break]) .rw{min-height:22px}.xpd .rws:has(+[data-expedition-break]) .mhg-ico{--ico:22px!important}.xpd .sc:has(.num) .tm{transform:scale(.84);transform-origin:50% 100%}.xpd .sc:has(.num) .xpd-edit{top:2px;right:4px}}
 @media (max-width:360px){.xpd .g4 b.long{font-size:13px}.xpd .dfr .df{display:none}}
 @media (orientation:landscape) and (max-height:600px) and (max-width:720px){.xpd .g4 b{font-size:13px}}
