@@ -1200,6 +1200,9 @@ const Audio_ = (() => {
       audioCtx = new AC();
       buildAudioGraph(audioCtx);
       ctxTimeMark = null;
+      // 取り上げられていた音が返って、出口がひとりでに動き出した時は、鳴らし損ねた曲を頼み直す
+      const made = audioCtx;
+      try { made.addEventListener('statechange', () => { if (made === audioCtx && made.state === 'running') retryMissedBgm(); }); } catch (e) {}
       bindResumeOnGesture();
     } catch (e) { audioCtx = null; bgmGain = null; masterOut = null; analyser = null; analyserData = null; }
     return audioCtx;
@@ -1224,6 +1227,9 @@ const Audio_ = (() => {
     return advanced < (elapsed / 1000) * 0.2;
   };
   let resumeOnGestureBound = false;
+  // 触った時の作り直しは、1回のタップで1回まで(1回のタップで pointerup・touchend・click の3つが来る。2026-12-26 ミハリ36)
+  let tapRebuildAt = 0;
+  const rebuildOnTap = () => { if (Date.now() - tapRebuildAt < 1500) return false; tapRebuildAt = Date.now(); rebuildAudioCtx(); return true; };
   let tapClockAt = 0; // 触った時に、出口の時計を最後に確かめた時刻
   let questAudioEpoch = 0, questAudioNeedsClock = false, questAudioWait = null;
   let healOnGesture = false;   // 表へ戻ったあとの確かめで、出口が直らなかった印。次のタップで作り直す(r1115-205)
@@ -1236,16 +1242,17 @@ const Audio_ = (() => {
       // 表へ戻ったあと、時計が止まっていた/起こせなかった出口は、このタップで作り直す(2026-11-15 r1115-205 社長「ゲームからタスク変えて戻ったら音が消えた」)。
       //   iOS は裏から戻ると出口が interrupted のまま、または running なのに時計が止まって無音になり、resume() では戻らないことがある
       if (questAudioWait?.current()) { resumeAudioCtxNoWait(); return; }
-      if (healOnGesture && !activeRhythmGains.size && enabled && !pageHidden) { healOnGesture = false; rebuildAudioCtx(); return; }
+      if (healOnGesture && !activeRhythmGains.size && enabled && !pageHidden) { healOnGesture = false; tapRebuildAt = 0; rebuildOnTap(); return; }
       const pressing = !!e && (e.type === 'pointerdown' || e.type === 'touchstart');
       if (ctx.state === 'running') {
+        if (missedKey && !activeRhythmGains.size) retryMissedBgm(true); // 取れなかった曲は、触った時に頼み直す
         // 画面を出したままでも、ほかのアプリがマイクを使い始めた時などに、running のまま時計だけ止まることがある。
         // 触った時に(3秒に1回まで)時計が進んでいるかを確かめ、止まっていたら作り直す。演奏中は確かめない(2026-12-26)
         if (pressing && !activeRhythmGains.size && enabled && !pageHidden && !returnHealTimer && Date.now() - tapClockAt > 3000) { tapClockAt = Date.now(); healAfterReturn(); }
         return;
       }
       // iOS が音を取り上げたまま(interrupted)で、指を置いた時の resume でも戻らなければ、指を離した合図の中で作り直す。次のタップまで待たせない(2026-12-26)
-      if (!pressing && ctx.state === 'interrupted' && !activeRhythmGains.size && enabled && !pageHidden) { rebuildAudioCtx(); return; }
+      if (!pressing && ctx.state === 'interrupted' && !activeRhythmGains.size && enabled && !pageHidden && rebuildOnTap()) return;
       let done = null;
       try { done = ctx.resume(); } catch (e) {}
       let once = false;
@@ -1254,7 +1261,7 @@ const Audio_ = (() => {
         ctxTimeMark = null;
         // タップで起こしても動かない(iOS の interrupted のまま・resume が返ってこない)ときは、作り直す。演奏中の曲があるときは作り直さない(譜面とずれる)。
         // 指を置いただけの合図では作り直さない(iPhone は指を離すまで音を許さないことがある。押している間に作り直すと、出口がまた閉じた所からになる)
-        if (!pressing && !questAudioWait?.current() && audioCtx === ctx && ctx.state !== 'running' && ctx.state !== 'closed' && !activeRhythmGains.size && enabled && !pageHidden) { rebuildAudioCtx(); return; }
+        if (!pressing && !questAudioWait?.current() && audioCtx === ctx && ctx.state !== 'running' && ctx.state !== 'closed' && !activeRhythmGains.size && enabled && !pageHidden) { rebuildOnTap(); return; }
         if (audioCtx && audioCtx.state === 'running' && enabled && !pageHidden && currentKey && !bgmSource && !jingleSource && !previewSource) playBGM(currentKey);
       };
       if (done && done.then) { done.then(after, after); setTimeout(after, 800); } else setTimeout(after, 0);
@@ -1525,7 +1532,7 @@ const Audio_ = (() => {
       long = primed.long || await primed.wait;
       if (primedLong === primed) { if (stale() || (bgmSource && bgmSourceKey === key)) return; primedLong = null; } else long = null;
     }
-    if (!long) { dropPrimedLong(); try { long = await openLongSong(ctx, entry); } catch (e) { return; } }
+    if (!long) { dropPrimedLong(); try { long = await openLongSong(ctx, entry); } catch (e) { if (!stale() && !(bgmOnce && bgmOnce.key === key)) noteBgmMiss(key); return; } }
     if (stale() || (bgmSource && bgmSourceKey === key) || !bgmGain) { long.release(); return; }
     stopOthers();
     applyTrackGain(track);
@@ -1560,6 +1567,25 @@ const Audio_ = (() => {
     if (t0 === false) { stopOthers(); return; }
     if (ctx.state !== 'running') resumeAudioCtxNoWait();
   };
+  // 曲が取れなかった・解けなかった時の取り直し(2026-12-26)。前はそこであきらめ、通信が戻っても、次の場面へ移るまで無音のままだった。
+  // 間をあけて BGM_MISS_WAITS_MS の回数まで。使い切ったあとも、画面を触った時と通信が戻った時に頼み直す
+  const BGM_MISS_WAITS_MS = [2000, 2000, 3000, 3000, 5000, 5000, 8000, 10000, 15000, 30000];
+  let missedKey = null, missTimer = null, missFor = null, missCount = 0;
+  const retryMissedBgm = (fresh = false) => {
+    const key = missedKey;
+    if (!key) return;
+    if (key !== currentKey) { missedKey = null; clearTimeout(missTimer); return; }
+    if (bgmSource || jingleSource || previewSource || !enabled || pageHidden || bgmVolumePct <= 0) return;
+    missedKey = null; clearTimeout(missTimer);
+    if (fresh) missCount = 0;
+    playBGM(key);
+  };
+  const noteBgmMiss = (key) => {
+    if (missFor !== key) { missFor = key; missCount = 0; }
+    missedKey = key; clearTimeout(missTimer);
+    if (missCount < BGM_MISS_WAITS_MS.length) missTimer = setTimeout(() => { missCount++; retryMissedBgm(); }, BGM_MISS_WAITS_MS[missCount]);
+  };
+  if (typeof window !== 'undefined' && window.addEventListener) window.addEventListener('online', () => retryMissedBgm(true));
   let fadingKey = null; // fadeToBGM が、前の曲を下げている間だけ、次の曲
   const playBGM = (key) => {
     // 場面の曲へ移ったら、区切って鳴らしたビートクエストの曲の中身(mp3・数MB)を手放す(戦いの間は演奏画面から曲を預かるので、ここへは来ない・2026-12-13)
@@ -1572,6 +1598,7 @@ const Audio_ = (() => {
     if (bgmOnce && bgmOnce.key !== track.id) bgmOnce = null;
     if (onceRun && onceRun.id !== track.id) onceRun = null;
     currentKey = track.id;
+    missedKey = null; clearTimeout(missTimer); // いまから頼むので、前の取り直しの予約は消す
     const request = ++bgmRequest;
     if (bgmSourceKey && bgmSourceKey !== track.id) stopOthers();
     else if (bgmSource && bgmLowering) easeTrackGain(track); // 下げている途中の曲へ戻った。止めずに元の大きさへ(戻さないと、無音のまま流れ続ける)
@@ -1598,6 +1625,7 @@ const Audio_ = (() => {
       // 1回だけ流す曲が読み込めなかったら、並びの次へ進めてもらう(この呼び出しが今も最新のときだけ。止めた後には呼ばない)
       const o = bgmOnce;
       if (o && o.key === track.id && request === bgmRequest && currentKey === track.id) { bgmOnce = null; try { o.onFail && o.onFail(); } catch (e) {} }
+      else if (stillWanted()) noteBgmMiss(track.id);
     });
   };
   // key を1回だけ流す曲にする(鳴らすのは playBGM)。null で外す。handlers … { onEnd(), onFail() }
@@ -1722,6 +1750,8 @@ const Audio_ = (() => {
     // 止まっていることがあるので、起こすところだけやる
     // 返事は待たない(音を止められた iPhone では返事が来ないことがあり、待つと曲が戻らない)
     if (Tone) { try { Promise.resolve(Tone.start()).then(() => { started = true; }, () => {}); } catch (e) {} }
+    // 起きるのを待つ間、鳴らし損ねた曲として覚えておく。resume の返事が来ないまま出口が動き出しても、頼み直せる
+    if (enabled && resumeKey && currentKey === resumeKey && !pageHidden) missedKey = resumeKey;
     try { await ctx.resume(); } catch (e) {}
     // 復旧中に画面が変わった場合、古い場面の曲を戻さない。
     if (audioCtx === ctx && bgmRequest === restoreRequest && previewRequest === restorePreview && enabled && resumeKey && !pageHidden) playBGM(resumeKey);
