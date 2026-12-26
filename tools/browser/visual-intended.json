@@ -1,4 +1,47 @@
 {
- "note": "撮り比べの「意図した違い」の控え。社長が写真で OK した見た目の変更だけを、その PR の間だけ1画面・1サイズずつ書く。main に入ったら消す。書き方は docs/rules/BUILD_CHECKS.md",
- "entries": []
+  "note": "撮り比べの「意図した違い」の控え。社長が写真で OK した見た目の変更だけを、その PR の間だけ1画面・1サイズずつ書く。main に入ったら消す。書き方は docs/rules/BUILD_CHECKS.md",
+  "entries": [
+    {
+      "scene": "home",
+      "size": "tate",
+      "maxRate": 2.4,
+      "reason": "ホームの「遠征」を方位磁針の形に替えた",
+      "ok": "r1226-008"
+    },
+    {
+      "scene": "home",
+      "size": "yoko",
+      "maxRate": 2.4,
+      "reason": "ホームの「遠征」を方位磁針の形に替えた",
+      "ok": "r1226-008"
+    },
+    {
+      "scene": "home",
+      "size": "pc",
+      "maxRate": 1.4,
+      "reason": "ホームの「遠征」を方位磁針の形に替えた",
+      "ok": "r1226-008"
+    },
+    {
+      "scene": "home-assistant-menu",
+      "size": "tate",
+      "maxRate": 2.4,
+      "reason": "ホームの「遠征」を方位磁針の形に替えた",
+      "ok": "r1226-008"
+    },
+    {
+      "scene": "home-assistant-menu",
+      "size": "yoko",
+      "maxRate": 2.5,
+      "reason": "ホームの「遠征」を方位磁針の形に替えた",
+      "ok": "r1226-008"
+    },
+    {
+      "scene": "home-assistant-menu",
+      "size": "pc",
+      "maxRate": 1.4,
+      "reason": "ホームの「遠征」を方位磁針の形に替えた",
+      "ok": "r1226-008"
+    }
+  ]
 }
