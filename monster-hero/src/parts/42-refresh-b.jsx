@@ -242,6 +242,11 @@ ${RF_H} .rfb-album :is([data-event-replay-back],[data-event-replay-genre-back]){
 ${RF_H} .rfb-album>div>.shrink-0+span>b,${RF_H} .rfb-album>h3{color:#fff6dc;${RF_CARVE}}
 /* 助手どうしの関係図 */
 ${RF_H} .rfb-pal [data-assistant-peer-map]{border:3px solid transparent;border-radius:13px;background:${RF_POLISH} padding-box,${RF_IRON};box-shadow:0 0 0 1.5px #0a0d0c,0 4px 0 1.5px #1a2621}.rfb-pal [data-assistant-peer-map] button{min-height:44px}.rfb-pal [data-assistant-peer-node]>span:last-child,.rfb-pal [data-assistant-peer-next]{font-size:11px}
+/* プロフィールの関係図。名前と段、次の段までの値とゲージを2行にそろえる */
+.rfb-pal [data-assistant-peer-row]{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 8px}
+.rfb-pal [data-assistant-peer-row]>span{font-size:11px}
+.rfb-pal [data-assistant-peer-row]>span:nth-child(2){text-align:right}
+.rfb-pal [data-assistant-peer-row]>span[aria-hidden]{grid-area:2/2;width:100%}
 /* ---- フレンド: その人の顔と、好きなモンスター ---- */
 ${RF_H} [data-rfb="friends"] [data-friend-row],${RF_H} [data-rfb="friends"] .rfb-person{position:relative;min-height:78px;padding:6px 7px;gap:8px;border:3px solid transparent;border-radius:14px;background:${rfStone('#30493f', 10, 0, RF_IRON)};box-shadow:0 0 0 1.5px #0a0d0c,0 4px 0 1.5px #1a2621,0 7px 7px #0007;margin-bottom:3px}
 ${RF_H} [data-rfb="friends"] [data-friend-row]:nth-of-type(3n+2){background-position:0 0,130px 80px,0 0,0 0}
