@@ -15,13 +15,6 @@ const EXPEDITION_CSS = `
 .xpd .num{position:absolute;left:8px;top:8px;background:rgba(8,12,28,.82);border-radius:12px;padding:8px 12px;z-index:5}
 .xpd .xpd-edit{position:absolute;right:8px;top:8px;z-index:6}
 .xpd .dfr{display:flex;gap:8px;align-items:stretch}.xpd .dfr>.mhg-tap{flex:1;min-width:0}.xpd .dfr>.mhg-plate{flex:none;min-height:44px;margin:0 1.5px 3px 0!important}
-/* 横に並ぶ2つのボタンは、上の端・高さ・幅・字の中心・下の影までそろえ、色だけで見分ける(r1226-031・041。寸法は PlateRow と同じ)。皮(42)より強くするため .mhg-plate を重ねる */
-.xpd .xpb{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:8px;align-items:start}
-.xpd .xpb>.mhg-plate.mhg-plate.mhg-plate.mhg-plate.mhg-plate{width:auto;height:52px;min-height:52px;margin:2px 2px 8px;padding:0 4px;border-radius:12px;font-size:16px}
-html[data-mh-refresh] .xpd .xpb>.mhg-plate.thin.mhg-plate.mhg-plate{--pl-line:rgba(8,26,21,.42);box-shadow:inset 0 0 0 1.5px var(--pl-line),0 0 0 1.5px #0a0d0c,0 5px 0 1.5px #1d3f37}
-html[data-mh-refresh] .xpd .xpb>.mhg-plate.thin:enabled{border-width:3px!important}
-html[data-mh-refresh] .xpd .xpb>.mhg-plate.thin.mhg-plate.mhg-plate:disabled{--pl-line:#55685d}
-html[data-mh-refresh] .xpd .xpb>.mhg-plate.thin.mhg-plate.mhg-plate:enabled:active{transform:translateY(4px);box-shadow:inset 0 0 0 1.5px var(--pl-line),0 0 0 1.5px #0a0d0c,0 1px 0 1.5px #1d3f37}
 .xpd .evn{display:grid;grid-template-columns:1fr 1fr 2fr;gap:0 10px;margin-bottom:8px}.xpd .evn>.mhg-plate{width:auto;min-height:44px;margin:0 0 3px!important;padding:0 2px}.xpd .evn>.mhg-seg{display:grid;grid-template-columns:1fr 1fr;margin-left:4px}.xpd .evn>.mhg-seg>button{padding:0;font-size:14px}
 .xpd .rw{display:grid;grid-template-columns:28px 1fr auto;align-items:center;gap:6px;min-height:34px}
 .xpd .pm{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;padding:0!important;min-width:44px;font-size:20px!important}
@@ -348,8 +341,8 @@ const ExpeditionScreen = ({ api, start = null, onClose, back = 'ホームへ戻�
       <section className={SCREEN_PANEL_CLASS}><div className={`rws${long ? ' one' : ''}${got.shard > 0 ? ' five' : ''}`}>{row(EXPEDITION_ITEM.xp, 'ブリーダー|経験値', see(got.xp))}{row(EXPEDITION_ITEM.gold, 'ダイヤ', see(got.gold))}{row(EXPEDITION_ITEM.bond, '絆経験値|(合計)', see(bondTotal))}{row(EXPEDITION_ITEM.psyche, '虹のプシュケー', see(got.psyche))}{got.shard > 0 && row(EXPEDITION_ITEM.shard, '勇者の証片', see(got.shard))}</div>{!countGuard.short && (broke || brokeAll) && <div className="brks mt-1"><ExpeditionSpent broke={broke}/><ExpeditionSpent all broke={brokeAll}/></div>}</section>
       <div className="dfr">{diffCard}{diff && <PlateButton thin data-expedition-retrial disabled={!data.ready || !ids.length} onClick={() => { const r = api.trial(diff); if (r) setError(r); }}>力だめし</PlateButton>}</div>
       {(error || countGuard.note) && <p data-expedition-count-note={countGuard.note ? '' : undefined} role="alert" className="text-center text-[11px] font-bold text-red-400">{countGuard.note ? '1周以上を入れてください' : error}</p>}
-      <div className="go2 xpb">{state.total.trips > 0 && <PlateButton thin wide data-expedition-same disabled={busy || !max} onClick={receiveAll}>全部受け取る</PlateButton>}
-        <PlateButton wide data-expedition-next disabled={busy || !count} {...countGuard.press} onClick={countGuard.guard(() => { setError(''); if (bondTotal > 0) setView('alloc'); else void receive({ difficulty: diff, loops: count, policy }); })}>{bondTotal > 0 ? '絆を分ける ▶' : '受け取る'}</PlateButton></div>
+      <PlateRow className="go2">{state.total.trips > 0 && <PlateButton thin wide data-expedition-same disabled={busy || !max} onClick={receiveAll}>全部受け取る</PlateButton>}
+        <PlateButton wide data-expedition-next disabled={busy || !count} {...countGuard.press} onClick={countGuard.guard(() => { setError(''); if (bondTotal > 0) setView('alloc'); else void receive({ difficulty: diff, loops: count, policy }); })}>{bondTotal > 0 ? '絆を分ける ▶' : '受け取る'}</PlateButton></PlateRow>
     </div></div>
     {picker}
   </ExpeditionShell>);
