@@ -75,12 +75,12 @@ const beatQuestStarterApply = (lines) => {
 };
 
 // ── 相棒を選ぶ画面(物語の途中に重ねる1画面・止め絵 DRAFT.md ①) ──
-// 開くのは beatQuestStarterAsk(onPick)。決めるのは下の「この相棒と行く」だけ(札を押しただけでは決まらない)
+// 開くのは beatQuestStarterAsk(onPick)。決めるのは下の「この相棒に決定」だけ(札を押しただけでは決まらない)
 const BEAT_QUEST_STARTER_ASK = (() => {
   let cb = null; let err = ''; const ls = new Set();
   return { get: () => cb, err: () => err, set: (f, e = '') => { cb = f; err = f ? String(e || '') : ''; ls.forEach((fn) => fn(cb)); }, subscribe: (fn) => { ls.add(fn); return () => ls.delete(fn); } };
 })();
-// err … 相棒を記録できなかった時の一言(12/17・全員1から)。出すと「やめる」も出る(別の隊で戦わせず、選び直すかやめるか)
+// err … 相棒を記録できなかった時の一言(12/17・全員1から)。出すと「戻る」も出る(別の隊で戦わせず、選び直すか戻るか)
 const beatQuestStarterAsk = (onPick, err = '') => BEAT_QUEST_STARTER_ASK.set(onPick, err);
 const BEAT_QUEST_STARTER_CSS = `
 .mhbqs{position:fixed;inset:0;z-index:90;container:starter/size;overflow:hidden;background:#31291b;color:#302519}
@@ -195,10 +195,10 @@ const BeatQuestStarterPick = ({ onPick, err = '', onQuit }) => {
               <div className="n"><BeatQuestElementIcon el={sp.el} size={18} />{beatQuestMonName(sel)}<small>必殺 {sp.skillName}</small></div>
               <BeatQuestStatRow s={stats} />
             </div>
-          ) : <p className="none">まだ選んでいません</p>}
+          ) : <p className="none">未選択</p>}
         </div>}
-        <PlateButton data-beat-quest-starter-go disabled={!sel} onClick={() => { if (sel) onPick(sel); }}>この相棒と行く</PlateButton>
-        {err && onQuit ? <button type="button" data-beat-quest-starter-quit onClick={onQuit} className="mhbqs-quit">やめる</button> : null}
+        <PlateButton data-beat-quest-starter-go disabled={!sel} onClick={() => { if (sel) onPick(sel); }}>この相棒に決定</PlateButton>
+        {err && onQuit ? <button type="button" data-beat-quest-starter-quit onClick={onQuit} className="mhbqs-quit">戻る</button> : null}
       </div>
       </div>
     </div>
@@ -476,8 +476,8 @@ const BeatQuestLookFlow = ({ opts, onEnd }) => {
           <span className="cnt">{String(name || '').length} / {BEAT_QUEST_NAME_MAX}文字</span>
           {opts.lead ? <p className="note">{beatQuestLookChunks('あとから|装備の画面でも|変えられます')}</p> : null}
           <div className="row">
-            <button type="button" data-beat-quest-look-skip className="mhbql-skip" onClick={next}>{opts.lead ? '今は付けない' : 'やめる'}</button>
-            <PlateButton data-beat-quest-look-ok disabled={!beatQuestLookName(name)} onClick={saveName}>この名前にする</PlateButton>
+            <button type="button" data-beat-quest-look-skip className="mhbql-skip" onClick={next}>{opts.lead ? '今は付けない' : 'キャンセル'}</button>
+            <PlateButton data-beat-quest-look-ok disabled={!beatQuestLookName(name)} onClick={saveName}>この名前に決定</PlateButton>
           </div>
         </div>
       </div>
@@ -493,8 +493,8 @@ const BeatQuestLookFlow = ({ opts, onEnd }) => {
       onCustom={(idx) => { const p = typeof _parseCustomColorId === 'function' ? _parseCustomColorId(colors[idx]) : null; setCustom({ idx, h: p && p.h != null ? p.h : 210, s: p && p.s != null ? p.s : 0.7, v: p && p.v != null ? p.v : 0.7 }); }}
       note={opts.lead ? <div className="mhbql-dye-lead"><img src="images/story-guests/takt_face.webp" alt="" draggable={false} /><span>色も好きに染められます(あとからでも変えられます)</span></div> : null}
       footer={<div data-beat-quest-look="dye" className="mhbql-dye-ft">
-        <button type="button" data-beat-quest-look-skip className="mhbql-skip" onClick={next}>{opts.lead ? '今は染めない' : 'やめる'}</button>
-        <PlateButton data-beat-quest-look-ok onClick={saveDye}>この色にする</PlateButton>
+        <button type="button" data-beat-quest-look-skip className="mhbql-skip" onClick={next}>{opts.lead ? '今は染めない' : 'キャンセル'}</button>
+        <PlateButton data-beat-quest-look-ok onClick={saveDye}>この色に決定</PlateButton>
       </div>} />
     </div>
     {custom && typeof CustomColorPicker === 'function' ? (

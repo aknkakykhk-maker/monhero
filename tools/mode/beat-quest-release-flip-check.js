@@ -119,10 +119,10 @@ const SEEDS = {
         const has = (sel) => page.locator(sel).count().then((n) => n > 0), tap = async (sel, ms = 900) => { const ok = await page.evaluate((q) => { const b = document.querySelector(q); if (b) b.click(); return !!b; }, sel); await page.waitForTimeout(ms); return ok; };
         check(`${tag}: 入口のロゴの下に「体験版」の札`, (await page.locator('.mhbh-title [data-beat-quest-trial-badge]').count()) === 1);
         check(`${tag}: 入口に、今週のボスの札と「今週の最大」が無い`, !(await has('[data-rhythm-hub-boss]')) && !(await has('[data-rhythm-hub-boss-tile]')) && !/今週/.test(await text('[data-rhythm-hub]')));
-        const END = /第1章クリア！ ?体験版はここまでです。続きは本番の版で。/;
+        const END = /第1章クリア！ ?体験版はここまでです。続きは正式版で遊べます。/;
         if (scene === 'cleared') {
           const end = await text('[data-rhythm-hub] [data-beat-quest-trial-end]');
-          check(`${tag}: 入口に体験版の終わりの文と、引き継ぐ物の文`, END.test(end) && /共通経験値、見つけた合体技はそのまま使えます/.test(end), end);
+          check(`${tag}: 入口に体験版の終わりの文と、引き継ぐ物の文`, END.test(end) && /正式版へ引き継ぐ物：装備・素材などの持ち物、共通経験値、見つけた合体技。最初からになる物：/.test(end), end);
         }
         await shot('hub');
         if (scene === 'cleared') {
