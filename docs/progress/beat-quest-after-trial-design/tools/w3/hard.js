@@ -1,0 +1,4 @@
+// 章ごとの勝率。人=成績×1話の修行の回数(案1の実際の比とLv)。K=敵の倍率、P=力の差の補正の強さ(0.85倍を下回った分)
+const W=require('./world.js');const fs=require('fs');const {build,run,sc,lvFor,reseed}=W;const [,,n0,k0,p0,kit='1']=process.argv;const n=Number(n0),K=Number(k0),P=Number(p0),b=sc(n);const out=[];
+for(const r of [.6,.8,.95]){const o=[];for(const t of [0,1,2,3,5]){const fn=`F_d_${t}_${String(r).replace('0.','.')}_0.json`;if(!fs.existsSync(fn))continue;const d=JSON.parse(fs.readFileSync(fn))[n],ra=d.f/d.nw,g=Math.min(1,ra/.85)**P,x=K/g;const set=build({n,lv:lvFor(n,ra),plv:Math.round(d.lv),perks:kit==='1'});reseed(n*7+t);const w=run(set,{hp:b.hp*x,atk:b.atk*x},r,16,12,kit==='1'?[0,1,2]:null);o.push(`${t}回${ra.toFixed(2)}:${Math.round(w.win*100)}%`);}out.push(`${r*100}%[${o.join(' ')}]`);}
+console.log(`第${n}話 敵x${K} 補正${P}`.padEnd(20),out.join(' '));

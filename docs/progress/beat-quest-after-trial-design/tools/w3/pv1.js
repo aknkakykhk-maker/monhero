@@ -1,0 +1,5 @@
+const P=require('./pvp.js');const {match,build,avg,reseed}=P;const fs=require('fs');
+const T={'標準':null,'攻め':[['katana','greatsword','claw','spear'],['katana','axe','scythe','claw'],['greatsword','bow','claw','hammer']],'支え':[['bell','fan','tome','claw'],['flute','whip','baton','hammer'],['gauntlet','bell','fan','spear']]};
+const mk=(k,o={})=>build({n:60,lv:60,...o,forms:T[k]});
+module.exports={...P,T,mk};
+if(require.main===module){const a=JSON.parse(process.argv[2]);const [x,y]=(a.t||'標準,標準').split(',');const N=a.N||60;const out=[];for(const [qa,qb] of (a.q||[[.6,.6],[.8,.8],[.95,.95]])){reseed(a.seed||9);const l=[];for(let i=0;i<N;i++)l.push(match(mk(x,a.b||{}),mk(y,a.b||{}),qa,qb,a.o||{}));const k=l.filter(z=>z.ko);out.push(`${qa*100}/${qb*100}: 倒切${Math.round(k.length/N*100)}% R${avg(l,z=>z.r).toFixed(1)} 残${Math.round(avg(l,z=>(z.f[0]+z.f[1])/2)*100)}% 倒${avg(l,z=>(z.down[0]+z.down[1])/2).toFixed(1)} A勝${Math.round(avg(l,z=>z.w===0)*100)}% 引${Math.round(avg(l,z=>z.w===-1)*100)}% EX${(avg(l,z=>z.exN)/2).toFixed(1)}`);}console.log((a.nm||JSON.stringify(a.o||{})).padEnd(24),out.join(' | '));}

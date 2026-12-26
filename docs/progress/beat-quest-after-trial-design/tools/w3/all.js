@@ -1,0 +1,4 @@
+// 全部入り: 隊の組×助っ人。n話・比・成績・決まり(K,P)
+const H=require('./help3.js');const {story,helperOf,lvFor,reseed,avg}=H;const [,,n0,ratio,rate,K,P,nm,leg,hf,hg,R='16',TR='30',plv0='0']=process.argv;const n=Number(n0);reseed(n*3+Number(ratio)*100);
+const HM=hf==='-'?null:helperOf(n,lvFor(n,1),hf,Number(hg));const l=Array.from({length:Number(R)},()=>story({n,ratio:Number(ratio),rate:Number(rate),plv:Number(plv0)||Math.round(n*.62+3),legend:JSON.parse(leg),H:HM,uses:HM?[0,0,3]:[0,0,0],K:Number(K),P:Number(P),tries:Number(TR)})),w=l.filter(x=>x.win);
+console.log(`${n}話 比${ratio} ${Number(rate)*100}% ${nm} 助っ人${hf}`.padEnd(40),`勝${Math.round(w.length/l.length*100)}% 番${avg(w,x=>x.out.reduce((a,y)=>a+y.n,0)).toFixed(0)} ボス残り${Math.round(avg(w,x=>x.out[2].left)*100)} ボスまで行けた${Math.round(l.filter(x=>x.out.length===3).length/l.length*100)}%`);

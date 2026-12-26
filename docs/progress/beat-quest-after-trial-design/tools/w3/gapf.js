@@ -1,0 +1,4 @@
+const {Q}=require('./load.js');const C=Q.BEAT_QUEST_ARM_CAN,SP=Object.keys(C);const F=[['spear'],['axe'],['spear'],['fan','dagger'],['staff'],['gauntlet'],['bow'],['staff'],['axe'],['tome'],['scythe'],['sword'],['staff'],['katana'],['katana'],['sword'],['greatsword']],CH=[2,2,3,4,4,5,5,7,6,6,9,8,10,7,10,11,12];
+let mx=0;const c=SP.map(s=>{const l=[...new Set(CH.filter((x,k)=>F[k].some(f=>C[s].includes(f))))].sort((a,b)=>a-b);let g=0,p=1;for(const x of [...l,13]){g=Math.max(g,x-p-1);p=x;}mx=Math.max(mx,g);return [s,F.filter(f=>f.some(x=>C[s].includes(x))).length,g];});
+console.log('最大の空き',mx,'使える本数 最少',Math.min(...c.map(x=>x[1])),'平均',(c.reduce((a,x)=>a+x[1],0)/31).toFixed(1),'空き2の数',c.filter(x=>x[2]===2).length);
+for(const f of ['spear','axe','staff','gauntlet','bow','tome','scythe','sword','katana','greatsword'])console.log(f,SP.filter(s=>C[s].includes(f)).length);console.log('fan|dagger',SP.filter(s=>C[s].includes('fan')||C[s].includes('dagger')).length);

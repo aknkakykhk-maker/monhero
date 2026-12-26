@@ -1,0 +1,5 @@
+// 物語の1話を通して勝つ割合。node win.js 話 K(敵の倍率) 成績 条件,条件 回数 [低い方だけ 0.1]
+const B=require('./bat.js');const {load,eq,story,reseed,avg}=B;const SC=require('./scale2.js');const [,,n0,K,r0,names,R='20',low='']=process.argv;const n=Number(n0),r=Number(r0),k=Number(K),P=Number(process.env.P||0),rec=SC.rec(n);
+for(const nm of names.split(',')){let l=load(nm).map(p=>p.snap[n]).filter(Boolean).sort((a,b)=>a.f-b.f);if(low)l=l.slice(0,Math.max(2,Math.round(l.length*Number(low))));reseed(n*31+Math.round(r*100));const o=[];
+ for(let i=0;i<Number(R);i++){const sn=l[Math.floor((i+.5)*l.length/Number(R))%l.length]||l[i%l.length],ra=sn.f/rec,g=Math.min(1,ra/.85)**P,x=k/g,b=SC.sc(n);o.push(story(eq(sn,{perks:true}),{hp:b.hp*x,atk:b.atk*x},r,12));}
+ const w=o.filter(z=>z.win),bo=o.filter(z=>z.out.length===3);console.log(`${n} K${k}${P?' P'+P:''} ${r*100}% ${nm}${low?'下'+low:''} 比${(avg(l,z=>z.f)/rec).toFixed(2)} 勝${Math.round(w.length/o.length*100)}% ボス${avg(w,z=>z.out[2].n).toFixed(1)}番 計${avg(w,z=>z.n).toFixed(1)}番 残${Math.round(avg(w,z=>z.left)*100)}% 手下で負け${o.filter(z=>!z.win&&z.at<2).length}`);}

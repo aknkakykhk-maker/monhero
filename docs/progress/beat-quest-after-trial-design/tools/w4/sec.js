@@ -1,0 +1,7 @@
+// 1番の演奏の長さ(秒)。本体の譜面の長さ(playDurationMs − 区切りの始まり)
+const B=require('./bat.js');const {Q,load,eq,start}=B;const R=require('./rule.js');const len=c=>(Math.max(...c.notes.map(x=>Number(x.endTimeMs)||x.timeMs))+260-Math.max(0,c.section.startMs-400))/1000;
+for(const n of [10,60,120]){const sn=load('s60')[3].snap[n],set=eq(sn),st=start(10,set);const out={a:[],f:[]};
+ for(const m of st.members)for(const id of m.techs){const t=id&&Q.beatQuestTechById(m.sp,id,m);if(!t)continue;for(let sd=0;sd<2;sd++){const c=Q.beatQuestTechChart(t,Q.beatQuestStoryBossOf(10).songId,2,false,{ratio:1,ch:n<=10?1:12,no:n},null);if(c){out.a.push([Q.beatQuestTechRank(t),len(c)]);break;}}}
+ const ft=(st.foe.techs||[]).map(x=>typeof x==='string'?Q.beatQuestTechById(st.foe.sp,x,st.foe):x).filter(Boolean);
+ let s2=JSON.parse(JSON.stringify(st));for(let k=0;k<14&&!s2.over;k++){const now=Q.beatQuestTurnNow(s2);if(now.who==='foe'){const t=Q.beatQuestFoeTechNow(s2),c=t&&Q.beatQuestTechChart(t,Q.beatQuestStoryBossOf(10).songId,2,true,{ratio:1,ch:n<=10?1:12,no:n},null);if(c)out.f.push([Q.beatQuestTechRank(t),len(c)]);}s2=Q.beatQuestTurnApply(s2,now.who==='foe'?{rate:1,just:1,done:true}:0,now.who==='foe'?null:Q.BEAT_QUEST_REST_ID);s2.members.forEach(m=>m.hp=m.hpMax);}
+ const av=l=>(l.reduce((a,x)=>a+x[1],0)/l.length).toFixed(2);console.log(n,'味方',av(out.a),out.a.map(x=>x[0]+':'+x[1].toFixed(1)).join(' '),'敵',out.f.length?av(out.f):'-',out.f.map(x=>x[0]+':'+x[1].toFixed(1)).join(' '));}
