@@ -119,6 +119,10 @@ const SCAN = () => {
       // 言葉の前の開きかっこ・あとの閉じかっこと句読点は離せないので、合わせて数える
       const fits = (x, y) => { while (x > 0 && /[「『（(【]/.test(txt[x - 1])) x--; while (y < txt.length && /[」』）)】、。！？!?]/.test(txt[y])) y++; return [...txt.slice(x, y)].length <= cap; };
       const segOf = (i) => { let a = 0; for (const x of seg.segment(txt)) { if (x.index < i && x.index + x.segment.length > i) return [x.index, x.index + x.segment.length]; if (x.index >= i) break; a = x.index; } return [i, i]; };
+      // 助詞「が」のあとに言葉が始まる所(「ごほうびが／たまります」)は折れてよい。部品の決まり(xmasNovelGramBreak)は、漢字・カタカナのあとの「が」しか見ない(2026-12-27)。
+      //   「が」が1語と読めて、うしろが2字以上のひらがなの言葉で始まるときだけ。「あなたが／たの」「かんが／える」「みんなが／んばる」は落ちるまま(下の自己検査)。
+      //   「たまる」は道具が「た・まり」と読むので名指しする
+      const afterGa = (i) => segAt.get(i - 1) === 'が' && (/^たま[らりるれろっ]/.test(txt.slice(i)) || /^[ぁ-ゖ]{2,}$/.test(([...seg.segment(txt.slice(i))][0] || {}).segment || ''));
       let prev = null, lineStart = 0;
       const lines = [];
       for (let i = 0; i < rects.length; i++) {
@@ -130,7 +134,7 @@ const SCAN = () => {
           if ((/\s$/.test(b) || /^\s/.test(a)) && spans.some(([x, y]) => i > x && i < y && fits(x, y))) why.push('名前・日時の中の空白');
           if (!/\s$/.test(b) && !/^\s/.test(a) && !/\n$/.test(b)) {
             if (!edges.has(i)) { const [x, y] = segOf(i); if (fits(x, y)) why.push('言葉の途中'); }
-            else if (isKana(txt, i - 1) && isKana(txt, i) && !gram(txt, i)) why.push('ひらがなの言葉の途中');
+            else if (isKana(txt, i - 1) && isKana(txt, i) && !gram(txt, i) && !afterGa(i)) why.push('ひらがなの言葉の途中');
             if (spans.some(([x, y]) => i > x && i < y && fits(x, y))) why.push('名前・日時・かっこの中');
             // 文の終わり(。！？」)のあとの「……」は、新しい文の頭なのでよい
             if (/^[、。，．,.」』）)】〕〉》…‥ー〜～・：；ぁぃぅぇぉっゃゅょゎァィゥェォッャュョヮヵヶ！？!?]/.test(a) && !(/^[…‥]/.test(a) && /[。！？!?」』]$/.test(b))) why.push('行頭に来てはいけない字');
@@ -165,6 +169,17 @@ const SCAN = () => {
   const byScreen = {};
   const shotTaken = new Set();
   try {
+    // 自己検査: 「が」のあとの折れを、よい所だけ通し、言葉の途中は落とせるか(／ の所で行を替えた文を、本番と同じ見方で測る)
+    {
+      const p0 = await browser.newPage(); await p0.setContent('<body style="font-size:16px"></body>'); await p0.evaluate(`(${SCAN})()`);
+      const wrong = await p0.evaluate(([good, bad]) => {
+        const hit = (t) => { const d = document.createElement('div'); d.id = 'nv-self'; d.style.width = '360px'; const [a, b] = t.split('／'); d.append(a, document.createElement('br'), b); document.body.append(d); const n = window.__nvScan('#nv-self', '例').issues.length; d.remove(); return n > 0; };
+        return [...good.filter(hit).map((t) => `よい折れを落とした「${t}」`), ...bad.filter((t) => !hit(t)).map((t) => `崩れを通した「${t}」`)];
+      }, [['「◯周ぶん」のごほうびが／たまります。', 'おやつが／たりない', 'ともだちが／ふえます', 'ようすが／わかる'],
+        ['あなたが／たの町へ', 'みなさまが／たへ', 'みんなが／んばる', 'かんが／える', 'ありが／とう', 'みちがなが／い', 'まちが／えた', 'ひがしが／わのまち']]);
+      await p0.close();
+      check('自己検査: 「が」のあとの折れは、言葉が始まる所だけ通す', wrong.length === 0, wrong.join(' / '));
+    }
     // 縦・横・タブレットは同時に回す(見る文と決まりは同じ。お知らせが増えるたびに1回ずつ起動し直すので、順に回すと時間切れになる・2026-12-08)
     await Promise.all(VPS.map(async (vp) => {
       // NV_NOTICE_ONLY=1 で、助手のお知らせだけを見る(手早く確かめる用)
