@@ -1076,6 +1076,16 @@ ${all('[data-rhythm-multi-member]:has([data-rhythm-multi-member-sub])', 'box-sha
 ${all('[data-rhythm-multi-member] [data-rhythm-multi-member-sub]', 'color:#fff!important')}
 ${two('[data-rhythm-multi-member] [data-rhythm-multi-member-sub]', 'display:-webkit-box!important;-webkit-box-orient:vertical;-webkit-line-clamp:2;white-space:normal!important;overflow:hidden;word-break:auto-phrase;overflow-wrap:anywhere;letter-spacing:-.04em')}
 ${two('[data-rhythm-song-notice-landscape]', 'display:none!important')}
+/* 発言: 札の外の1か所(題字の場所)。題字は、出ているあいだだけ透かす。話している人の札は、吹き出しと同じ色のふち */
+${[A, B, C].map((M) => `${M}>header>div:has(>b){position:relative}${M}>header>div:has(>[data-rhythm-multi-say])>:not([data-rhythm-multi-say]){opacity:0}`).join('')}
+${all('[data-rhythm-multi-say]', '--h:52px;position:absolute;left:0;right:0;top:50%;height:var(--h);margin-top:calc(var(--h)*-.5)!important;display:flex;align-items:center;gap:9px;z-index:2')}
+${all('[data-rhythm-multi-say-face]', 'flex:none')}
+${all('[data-rhythm-multi-say-box]', 'position:relative;display:flex;align-items:center;gap:6px;min-width:0;max-width:100%;max-height:100%;padding:2px 8px;border-radius:12px;color:#241638;background:#fffaf0')}
+${all('[data-rhythm-multi-say-box]::before', 'content:"";position:absolute;left:-5px;top:50%;margin-top:-6px;border:solid transparent;border-width:6px 6px 6px 0;border-right-color:#fffaf0')}
+${all('[data-rhythm-multi-say-box]>img', 'flex:none;width:40px;height:40px;object-fit:cover;border-radius:8px')}
+${all('[data-rhythm-multi-say-text]', 'display:block;min-width:0;max-height:48px;overflow:hidden;scroll-behavior:smooth;font-weight:900;text-align:left;word-break:auto-phrase;overflow-wrap:anywhere')}
+${all('[data-rhythm-multi-member][data-talking][data-talking]', 'box-shadow:inset 0 0 0 2.5px #fffaf0!important')}
+${all('[data-rhythm-multi-say][data-face=""]>[data-rhythm-multi-say-face]', 'display:none')}${all('[data-rhythm-multi-say][data-face=""]>[data-rhythm-multi-say-box]', 'padding:2px 6px')}${all('[data-rhythm-multi-say][data-face=""]>[data-rhythm-multi-say-box]::before', 'content:none')}
 
 /* ── wide ── */
 /* 画面の枠は縦だと600pxまでで、左右に黒い帯が出ていた。広い画面の選曲だけ1024pxまで使う */

@@ -57,6 +57,23 @@ const num = (s) => Number(String(s).replace(/[^0-9]/g, ''));
       check('ミッション: 旅の記録の数が、保存した数と同じで、はみ出さない', m.text.replace(/,/g, '') === `ミッションクイック +${laps}・勝った数 +10` && m.inside, m.text);
       await page.evaluate(() => [...document.querySelectorAll('.xpd button')].pop().click()); check('自動限界突破: エラーが出ない', fatal.length === 0, fatal.join(' / '));
     })(), (async () => {
+      // 受け取る周の数が空・0 のまま「絆を分ける」を押しても、1周ぶんで進まない(ほかの数の欄と同じ・r1226-063)
+      const { page, fatal } = await open({}), a = await read(page), at = () => page.evaluate(() => document.querySelector('.xpd')?.dataset.expedition), note = () => page.evaluate(() => (document.querySelector('.xpd').innerText.match(/1周以上を入れてください/) || [''])[0]);
+      const input = page.locator('[data-expedition-count]'), next = page.locator('[data-expedition-next]');
+      for (const typed of ['0', '']) {
+        await input.focus(); await input.fill(typed); await page.waitForTimeout(150);
+        check(`周の数が「${typed}」のあいだ: ごほうびも0・知らせが出る`, (await shown(page)).every((v) => v === 0) && await note() !== '', JSON.stringify(await shown(page))); if (typed === '0') await shot(page, '周の数が0');
+        if (typed === '0') for (const [w, h] of [[320, 568], [360, 640], [390, 844], [844, 390], [568, 320]]) { // 知らせの行が増えても、下の2つのボタンが切れず、押せる
+          await page.setViewportSize({ width: w, height: h }); await page.waitForTimeout(350);
+          const r = await page.evaluate(() => ['same', 'next'].map((k) => { const e = document.querySelector(`[data-expedition-${k}]`), q = e.getBoundingClientRect(), hit = (y) => e.contains(document.elementFromPoint(q.x + q.width / 2, y)); let box = innerHeight; for (let n = e.parentElement; n; n = n.parentElement) if (getComputedStyle(n).overflowY !== 'visible') box = Math.min(box, n.getBoundingClientRect().bottom); return { k, room: Math.round(box - q.bottom), ok: hit(q.top + 4) && hit(q.bottom - 4) }; }));
+          check(`周の数が0・${w}×${h}: 下の2つのボタンが影まで見えて、上から下まで押せる`, await note() !== '' && r.every((b) => b.ok && b.room >= 6), JSON.stringify(r));
+        }
+        if (typed === '0') { await page.setViewportSize({ width: 390, height: 844 }); await page.waitForTimeout(250); } await input.focus(); await input.fill(typed);
+        await next.click({ force: true }); await next.click({ force: true }).catch(() => {}); await page.waitForTimeout(300);
+        check(`周の数が「${typed}」のまま続けて2回押しても進まない`, await at() === 'get' && (await read(page)).laps === a.laps); check('欄が1に戻ったら、知らせはすぐ消える', Number(await input.inputValue()) >= 1 && await note() === '', await input.inputValue()); await page.waitForTimeout(600);
+      }
+      await next.click(); await page.waitForTimeout(500); check('1に戻った後にもう1度押すと、進む', await at() === 'alloc', await at()); check('周の数が0: エラーが出ない', fatal.length === 0, fatal.join(' / '));
+    })(), (async () => {
       const { page } = await open({ masu: { autoRepeatBreakthroughMode: 'off' } }); check('自動限界突破が切の時は、行を出さない', await spent(page) === '');
     })()]);
   } finally { await browser.close(); server.close(); }
