@@ -133,15 +133,16 @@ const RHYTHM_DUNGEON_ONE_CSS = `
 @media (max-width:359px){.mhdg-one .marks{gap:3px}.mhdg-one .mhdg-mk{width:22px;height:22px;font-size:11px}.mhdg-one .mhdg-mk.inf{font-size:15px}}
 `;
 // one … 無限回廊を段「無限」にまとめた形(追記53・見る印の端末)。「ダンジョン」1枚で、今日の回数は無限も入れて数える
-const RhythmDungeonModeTiles = ({ onDungeon, onEndless, one = false }) => {
+//   bestRecords … 曲ごとの記録。いま入れる段だけの回数を数えるのに使う(2026-12-26)
+const RhythmDungeonModeTiles = ({ onDungeon, onEndless, one = false, bestRecords = null }) => {
   const st = useRhythmDungeonStore();
+  const ready = React.useMemo(() => rhythmDungeonReadyMap(rhythmDungeonPickableIds(), rhythmDungeonUnlockedFn(bestRecords)), [bestRecords]);
   const week = rhythmDungeonWeekKey(Date.now());
-  const left = RHYTHM_DUNGEON_TIER_IDS.reduce((n, id) => n + rhythmDungeonLeft(rhythmDungeonDailyToday(st.daily), id), 0);
   const e = st.best.endless; const depth = e && e.week === week ? e.weekDepth : 0;
   // 縦画面は細い帯(約40px・台帳 r1211-008)。横画面は今のまま
   const tile = 'mhms-card mhms-in flex min-h-[64px] min-w-0 flex-col items-start justify-center gap-0.5 px-3 text-left text-white active:scale-[.97] portrait:min-h-[36px] portrait:flex-row portrait:items-center portrait:gap-1.5 portrait:py-0.5';
   if (one) {
-    const leftAll = left + rhythmDungeonLeft(rhythmDungeonDailyToday(st.daily), 'endless');
+    const leftAll = rhythmDungeonLeftAll(rhythmDungeonDailyToday(st.daily), ready);
     // ソロライブなどと同じ格の色付きの札(社長 12/15「ダンジョンは背景と同じ色が見にくい」): 紫の地・英字の透かし・題の左に印(扉)。
     //   5段の印(初・中・上・H・∞)は外して札の高さをほかと同じに(社長 12/15「なくして縦幅さげて」)
     return (
@@ -163,7 +164,7 @@ const RhythmDungeonModeTiles = ({ onDungeon, onEndless, one = false }) => {
       style={{ background: 'linear-gradient(135deg,#4c1d95,#312e81 55%,#1e1b4b)', boxShadow: 'inset 0 0 0 2px #a78bfa,inset 0 1px 0 rgba(255,255,255,.35)' }}>
       <span aria-hidden="true" className="mhms-mark" style={{ color: 'rgba(196,181,253,.2)' }}>DUNGEON</span>
       <b className="relative block whitespace-nowrap text-[18px] font-black italic leading-tight text-amber-200 portrait:text-[15px]">ダンジョン</b>
-      <small className="relative block whitespace-nowrap text-[10px] font-black leading-tight text-violet-200 portrait:text-[9px]">今日あと {left}回</small>
+      <small className="relative block whitespace-nowrap text-[10px] font-black leading-tight text-violet-200 portrait:text-[9px]">今日あと {rhythmDungeonLeftAll(rhythmDungeonDailyToday(st.daily), { ...ready, endless: false })}回</small>
     </button>
     <button data-rhythm-mode-endless type="button" onClick={onEndless} className={tile}
       style={{ background: 'linear-gradient(135deg,#134e4a,#0f3d3e 55%,#042f2e)', boxShadow: 'inset 0 0 0 2px #2dd4bf,inset 0 1px 0 rgba(255,255,255,.3)' }}>
@@ -502,6 +503,8 @@ const rhythmDungeonPickableIds = () => {
   return ids.filter((id) => !rhythmSongLocked(id, owned));
 };
 const rhythmDungeonUnlockedFn = (bestRecords) => (songId, diffId) => (typeof rhythmDifficultyUnlocked === 'function' ? rhythmDifficultyUnlocked(songId, diffId, bestRecords) : true);
+// 段ごとに、いま入れるか(開いた曲が10曲あるか)。モード選びの札と段選びで同じ物を使う
+const rhythmDungeonReadyMap = (pickable, unlocked) => Object.fromEntries(RHYTHM_DUNGEON_COURSE_IDS.map((id) => [id, rhythmDungeonCourseReady(RHYTHM_SONGS, pickable, id, unlocked)]));
 const rhythmDungeonSongOf = (songId) => (RHYTHM_SONGS || []).find((s) => s && s.songId === songId) || null;
 const rhythmDungeonDiffOf = (diffId) => (typeof RHYTHM_PLAY_DIFFICULTIES !== 'undefined' ? RHYTHM_PLAY_DIFFICULTIES : RHYTHM_DIFFICULTIES).find((d) => d.id === diffId) || null;
 
@@ -555,6 +558,9 @@ const rhythmDungeonFinishFloor = async (result) => {
 const rhythmDungeonAbandonFloor = () => RHYTHM_DUNGEON_STORE.update((st) => (st.run && st.run.next ? rhythmDungeonCloseRun(st, rhythmDungeonRetreat({ ...st.run, next: null })) : null));
 
 const RHYTHM_DUNGEON_CSS = `
+.mhdg-need{flex-shrink:0;margin-bottom:8px;padding:8px 12px;border-radius:14px;border:1px solid #fcd34d;background:#1e1b4b;color:#f1f5f9;text-align:left}
+.mhdg-need b{display:block;font-size:13px;line-height:1.4;color:#fde68a}
+.mhdg-need p{margin:4px 0 0;font-size:11px;line-height:1.5;font-weight:700}
 .mhdg-sty{flex-shrink:0;display:flex;flex-direction:column;gap:6px;width:100%;text-align:left;margin-bottom:8px;padding:8px 12px;border-radius:14px;border:1px solid #f0abfc88;background:rgba(40,12,70,.92);color:#f1f5f9;font-family:inherit}
 .mhdg-sty.milestone{border-color:#38bdf8;background:linear-gradient(90deg,rgba(8,47,73,.95),rgba(30,27,75,.95))}
 .mhdg-sty .k{font-size:11px;font-weight:900;letter-spacing:.12em;color:#7dd3fc}
@@ -1064,6 +1070,9 @@ const rhythmDungeonMapRow = (run, f, r) => { const song = r && rhythmDungeonSong
   return { f, boss, state: r ? 'done' : f === run.floor ? 'now' : 'next', jacket: song && typeof rhythmSongArtThumbSrc === 'function' ? rhythmSongArtThumbSrc(song) : '',
     text: r ? (quiet ? quiet.name : 'クリア') : boss ? 'ボスの階' : f === run.floor ? '次の階' : 'まだ見えない',
     sub: r ? (quiet ? '' : `${r.diffId} Lv.${r.level}${r.curses && r.curses.length ? ' · 呪い' : ''}`) : boss ? '番人が待っている' : '' }; };
+// 出せる曲が無くて進めないことの知らせ(無限の入口・階の地図)。いま足りない事と、開き方
+const RhythmDungeonNeed = ({ need, title, tail = '' }) => (
+  <div role="status" className="mhdg-need" data-rhythm-dungeon-need={need}><b style={JA_WRAP_STYLE}>{jaWrap(title)}</b><p style={JA_WRAP_STYLE}>{jaWrap(`1曲以上要ります。いまは0曲です。${rhythmDungeonNeedHow(need)}${tail}`)}</p></div>);
 const RhythmDungeonScreen = ({ kind: kindIn = 'dungeon', onBack, onPlayFloor, bestRecords, assistantId = 'mua', rank = null }) => {
   // 追記53(社長 12/15): 見る印の端末は、無限回廊をダンジョンの段の1つ「無限」にまとめる(段選びの5つ目・遊び方・記録・保存は今のまま)
   // 社長 12/15 選択「今の本番もまとめる」: 印の有無にかかわらず、無限回廊はダンジョンの段の5つ目「無限」から入る
@@ -1093,7 +1102,10 @@ const RhythmDungeonScreen = ({ kind: kindIn = 'dungeon', onBack, onPlayFloor, be
   const run = st.run;
   const unlocked = React.useMemo(() => rhythmDungeonUnlockedFn(bestRecords), [bestRecords]);
   const pickable = React.useMemo(() => rhythmDungeonPickableIds(), []);
-  const ready = React.useMemo(() => Object.fromEntries(RHYTHM_DUNGEON_COURSE_IDS.map((id) => [id, rhythmDungeonCourseReady(RHYTHM_SONGS, pickable, id, unlocked)])), [pickable, unlocked]);
+  const ready = React.useMemo(() => rhythmDungeonReadyMap(pickable, unlocked), [pickable, unlocked]);
+  // この階で出せる曲が1曲も無いときに、要る難易度('' なら進める)。無限の入口では、先に B11 の分を知らせる(2026-12-26 社長 r1226-038)
+  const need = React.useMemo(() => (run ? rhythmDungeonFloorNeed({ songs: RHYTHM_SONGS, pickableIds: pickable, courseId: run.course, floor: run.floor, total: rhythmDungeonRunTotal(run), unlocked })
+    : kind === 'endless' ? rhythmDungeonFloorNeed({ songs: RHYTHM_SONGS, pickableIds: pickable, courseId: 'endless', floor: RHYTHM_DUNGEON_ENDLESS_NEED_AT, unlocked }) : ''), [run, kind, pickable, unlocked]);
   const act = (fn) => async () => { if (busy) return; setBusy(true); try { await fn(); } finally { setBusy(false); } };
 
   // 強化の3枚が無ければ出しておく(保存するので、開き直しても同じ3枚)
@@ -1219,6 +1231,8 @@ const RhythmDungeonScreen = ({ kind: kindIn = 'dungeon', onBack, onPlayFloor, be
     // 段5: 助手が一緒に叩くときは、レーンの下に助手の顔を出す
     onPlayFloor(song, diff, cfg && Number.isInteger(cfg.buddyLane) ? { ...cfg, buddyFace: rhythmDungeonFaceSrc(assistantId, 'happy') } : cfg);
   };
+  // 決めた曲がもう無い・開けないとき(配信が変わった回の続きなど)は、曲を決める前に戻す
+  const repick = act(async () => { await RHYTHM_DUNGEON_STORE.update((s) => (s.run && s.run.next ? { run: { ...s.run, next: null, choices: null } } : null)); });
   const take = act(async () => { if (!chosen) return; await RHYTHM_DUNGEON_STORE.update((s) => (s.run ? { run: rhythmDungeonTakeBoon(s.run, chosen) } : null)); rhythmDungeonSe('su-use'); });
   const retreat = act(async () => { await RHYTHM_DUNGEON_STORE.update((s) => (s.run ? rhythmDungeonCloseRun(s, rhythmDungeonRetreat({ ...s.run, next: null })) : null)); });
   // 「← 帰還する」と端末の戻るは、1回確かめてから(押しただけで今日の1回が終わっていた・2026-12-22 総点検156番)
@@ -1346,6 +1360,7 @@ const RhythmDungeonScreen = ({ kind: kindIn = 'dungeon', onBack, onPlayFloor, be
             {v2 ? <div className="mhdg-seg" data-rhythm-dungeon-dive-kind>{[[false, '装備で潜る', `${Object.keys(st.loadout || {}).length}つ持ち込む`], [true, '素潜り', '何も持ち込まない']].map(([bare, lb, sm]) => (
               <button key={lb} type="button" data-rhythm-dungeon-bare={bare ? '1' : '0'} className={bareDive === bare ? 'on' : ''} onClick={() => setBareDive(bare)}><b>{lb}</b><small>{sm}</small></button>))}</div>
               : <p className="mhdg-note">これまでの最深 {b.depth > 0 ? `B${b.depth}` : '—'}・週間順位は月曜4時に交代</p>}
+            {ready.endless && need ? <RhythmDungeonNeed need={need} title={`B${RHYTHM_DUNGEON_ENDLESS_NEED_AT} から先は ${need} の曲が必要`} /> : null}
             <div className={`mhdg-foot${v2 ? ' mhdg-foot3' : ''}`} style={{ paddingLeft: 0, paddingRight: 0 }}>
               {v2 && <PlateButton thin data-rhythm-dungeon-gear-open onClick={() => setGearOpen(true)}>装備</PlateButton>}
               {rank && <PlateButton thin data-rhythm-dungeon-ranking onClick={() => openRank(v2 && !bareDive && Object.keys(st.loadout || {}).length > 0)}>ランキング</PlateButton>}
@@ -1399,7 +1414,7 @@ const RhythmDungeonScreen = ({ kind: kindIn = 'dungeon', onBack, onPlayFloor, be
                   <span className="left" aria-label={`今日あと${el}回`}><i className={el > 0 ? '' : 'off'} /></span>
                 </button>); })() : null}
             </div>
-            <p className="mhdg-note">1日に各{cc.perDay}回(4時に戻る)・{shortShown ? 'ボスは最後の階・各階3曲から選ぶ' : 'ボスは5階ごと'}</p>
+            <p className="mhdg-note">1日に各{cc.perDay}回・無限は{rhythmDungeonCourse('endless').perDay}回(4時に戻る)・{shortShown ? 'ボスは最後の階' : 'ボスは5階ごと'}</p>
             <div className="mhdg-foot" style={{ paddingLeft: 0, paddingRight: 0 }}>
               {v2 && <PlateButton thin data-rhythm-dungeon-gear-open onClick={() => setGearOpen(true)}>装備</PlateButton>}
               <PlateButton data-rhythm-dungeon-start disabled={!ready[course] || leftNow <= 0 || busy} onClick={start}>{leftNow > 0 ? `${cc.label}に潜る ▶` : '今日の回数は終わり'}</PlateButton>
@@ -1519,7 +1534,7 @@ const RhythmDungeonScreen = ({ kind: kindIn = 'dungeon', onBack, onPlayFloor, be
   }
 
   // ── 分かれ道(扉を選ぶ) ──
-  if (doorsOpen && rhythmDungeonNeedsDoors(run) && run.doors && run.doors.length) {
+  if (!need && doorsOpen && rhythmDungeonNeedsDoors(run) && run.doors && run.doors.length) {
     const seeing = rhythmDungeonBoonCount(run.boons, 'foresight') > 0;
     const sel = run.doors[doorPick] || null;
     const selCurses = sel && sel.curses && (sel.kind === 'curse' || (seeing && sel.kind === 'mystery')) ? sel.curses : [];
@@ -1601,7 +1616,8 @@ const RhythmDungeonScreen = ({ kind: kindIn = 'dungeon', onBack, onPlayFloor, be
         </div>}
         <div className="mhdg-foot">
           {canRedraw && <PlateButton thin data-rhythm-dungeon-redraw disabled={busy} onClick={redraw}>引き直す</PlateButton>}
-          <PlateButton data-rhythm-dungeon-play onClick={play}>演奏する ▶</PlateButton>
+          {song && rhythmDungeonDiffOf(run.next.diffId) ? <PlateButton data-rhythm-dungeon-play onClick={play}>演奏する ▶</PlateButton>
+            : <PlateButton data-rhythm-dungeon-repick disabled={busy} onClick={repick}>この曲は遊べません。別の曲へ ▶</PlateButton>}
         </div>
       </div>
     );
@@ -1610,7 +1626,7 @@ const RhythmDungeonScreen = ({ kind: kindIn = 'dungeon', onBack, onPlayFloor, be
   // ── 階の地図 ──
   // お話の帯(ボスの階の前の1行・無限回廊の10階ごと)。公開の印(デバッグの印)が立っているときだけ。曲は足さない。帯の分だけ階の数を減らす(小さい縦画面で下のボタンを押し出さない)
   const storyBand = rhythmDungeonStoryOpen() ? rhythmDungeonStoryBand(run.course, run.floor, rhythmDungeonRunTotal(run)) : null;
-  const shownRows = storyBand && storyBandOff !== `${run.course}:${run.floor}` ? Math.max(3, 8 - storyBand.rows.length * 2) : 8;
+  const shownRows = need ? 4 : storyBand && storyBandOff !== `${run.course}:${run.floor}` ? Math.max(3, 8 - storyBand.rows.length * 2) : 8;
   const from = Math.max(1, run.floor - 3);
   const last = rhythmDungeonRunFloors(run) > 0 ? rhythmDungeonRunFloors(run) : Infinity; // 新しい階の数の回は、その回の階の数まで
   const from2 = Math.max(1, Math.min(from, last - (shownRows - 1)));
@@ -1636,7 +1652,8 @@ const RhythmDungeonScreen = ({ kind: kindIn = 'dungeon', onBack, onPlayFloor, be
           {rf && wide && <RefreshDungeonGate course={run.course} door boss={boss} mark={{ t: `B${run.floor}`, c: '#fff' }} recTitle="次は" rec={boss ? 'ボスの階' : `B${run.floor}`}/>}
         </div>
         <div className="mhdg-col">
-          {storyBand && storyBandOff !== storyKey ? (
+          {need ? <RhythmDungeonNeed need={need} title={`B${run.floor} から先は ${need} の曲が必要`} tail="開いてから戻ると、続きから潜れます(4時まで)。帰還しても、ごほうびと記録は残ります。" />
+            : storyBand && storyBandOff !== storyKey ? (
             <button type="button" data-rhythm-dungeon-story-band={storyBand.kind} className={`mhdg-sty ${storyBand.kind}`} onClick={() => setStoryBandOff(storyKey)}>
               {storyBand.head ? <span className="k">{storyBand.head}</span> : null}
               {storyBand.rows.map((r, i) => (
@@ -1654,7 +1671,8 @@ const RhythmDungeonScreen = ({ kind: kindIn = 'dungeon', onBack, onPlayFloor, be
                 </div>); })}
           </div>}
           <div className="mhdg-foot" style={{ paddingLeft: 0, paddingRight: 0, marginTop: 'auto' }}>
-            {rhythmDungeonNeedsDoors(run)
+            {need ? <><PlateButton thin data-rhythm-dungeon-need-leave disabled={busy} onClick={onBack}>モード選びへ</PlateButton><PlateButton data-rhythm-dungeon-need-retreat disabled={busy} onClick={askRetreat}>帰還する</PlateButton></>
+              : rhythmDungeonNeedsDoors(run)
               ? <PlateButton data-rhythm-dungeon-dive disabled={busy} onClick={run.doors && run.doors.length ? () => { setDoorPick(-1); setDoorsOpen(true); } : openDoors}>B{run.floor} の分かれ道へ ▶</PlateButton>
               : <PlateButton data-rhythm-dungeon-dive disabled={busy} onClick={reveal}>B{run.floor} へ潜る ▶</PlateButton>}
           </div>

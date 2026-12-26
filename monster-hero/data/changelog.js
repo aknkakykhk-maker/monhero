@@ -40,6 +40,21 @@
 //                            (公開の印の一覧 RELEASE_FLAGS には登録しない。登録の無い印は、いつも切として扱われる)
 const CHANGELOG = [
   {
+    date: "2026-12-26 14:01", type:'fix', group:'rhythm', status:'new', helpId:'rhythm-dungeon', title:'無限回廊の B11 で、進めない理由が出るようになりました',
+    items:[
+      '無限回廊の B11 から先は、EXPERT を開いた曲が1曲以上要ります。1曲も無いと、「潜る」を押しても何も起きませんでした。',
+      '足りないときは、無限の入口と B11 の手前で、理由と開き方が出ます。',
+      '途中で EXPERT を開くと、その日の4時までなら続きから潜れます。帰還しても、それまでのごほうびと記録は残ります。',
+    ],
+  },
+  {
+    date: "2026-12-26 14:01", type:'fix', group:'rhythm', status:'new', helpId:'rhythm-dungeon', title:'ダンジョンの「今日あと◯回」を直しました',
+    items:[
+      'モード選びの「今日あと◯回」に、まだ開いていない難易度の回数も入っていました。いま遊べる難易度の分だけを数えます。',
+      '1日に遊べる回数は変わりません。初級〜HELL は各3回、無限は1回です。',
+    ],
+  },
+  {
     date: "2026-12-26 11:18", type:'fix', group:'assistant', status:'new', helpId:'missions',
     title:'「助手とふれあう」が勝手に達成になるのを直しました',
     items:[
