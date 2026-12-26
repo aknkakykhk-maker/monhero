@@ -78,9 +78,12 @@ const monsucLossWhy = (log, meName) => {
 // 技が届く間合い(0〜3 のどれに届く技があるか)
 const monsucReachOf = (techs) => [0, 1, 2, 3].map((d) => (Array.isArray(techs) ? techs : []).some((t) => t && Array.isArray(t.dist) && t.dist.includes(d)));
 const MSC_VENUE_IMG = Object.freeze({
-  debut: 'images/success/scenes/venue-debut.png', cup: 'images/success/scenes/venue-cup.png',
-  hero: 'images/success/scenes/venue-hero.png', summit: 'images/success/scenes/venue-summit.png',
+  // 試合の闘技場(images/success/bout)を1枚に重ねた絵。tools/success/art/venue-flat.py が作る(r1226-076)
+  debut: 'images/success/venues/debut.webp', cup: 'images/success/venues/cup.webp',
+  hero: 'images/success/venues/hero.webp', summit: 'images/success/venues/summit.webp',
 });
+// 大会の札・組み合わせ・結果の背景。b = s.battle と同じ形({ kind, star, sys })。会場の選び方は試合と同じ
+const msxArenaBg = (b) => { const k = b && b.kind; return MSC_VENUE_IMG[k === 'summit' || k === 'debut' ? k : k === 'cup' && (String(b.sys || '').startsWith('hero') || b.star >= 4) ? 'hero' : 'cup']; };
 // 特別な1話の効き目(芯 ASST_STORY[aid].special)→ 対戦の芯の上乗せ(buffs)と、カットインの見え方
 const MSC_SPECIAL = Object.freeze({
   mua: { word: '声援!', sub: 'みんなの声が 届いた' },
@@ -387,7 +390,7 @@ const MSC_CSS = `
 .msc-hero.lose::before{content:'';position:absolute;inset:0;z-index:1;background:linear-gradient(180deg,rgba(15,23,42,.78),rgba(15,23,42,.9));-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)} /* バ-03: 観客席の点に字が埋もれる → 暗く・ぼかす */
 @keyframes msc-spin{to{transform:rotate(360deg)}}
 .msc-hero .big{position:absolute;z-index:3;left:0;right:0;top:14px;text-align:center;font-size:54px;font-weight:900;letter-spacing:.06em;animation:msc-fade .5s ease-out both}
-.msc-hero.win .big{color:#fde047;-webkit-text-stroke:2px #9a3412;text-shadow:0 5px 0 #7c2d12,0 0 22px rgba(251,191,36,.85)}
+.msc-hero.win .big{color:#fde047;-webkit-text-stroke:2px #9a3412;text-shadow:0 5px 0 #7c2d12,0 0 22px rgba(251,191,36,.85);paint-order:stroke fill}
 .msc-hero.lose .big{left:50%;right:auto;width:max-content;max-width:92%;color:#fff;-webkit-text-stroke:2px #0f172a;paint-order:stroke fill;text-shadow:0 4px 0 #0f172a,0 0 14px rgba(0,0,0,.9);font-size:46px;background:rgba(2,6,23,.72);border-radius:14px;padding:0 16px 4px;animation:msc-lose-drop .7s cubic-bezier(.3,1.5,.6,1) both}
 @keyframes msc-lose-drop{from{opacity:0;transform:translate(-50%,-60px) rotate(0)}to{opacity:1;transform:translate(-50%,0) rotate(-4deg)}}
 .msc-hero.lose .sub{top:92px}

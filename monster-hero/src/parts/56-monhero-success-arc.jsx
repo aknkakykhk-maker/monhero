@@ -30,17 +30,17 @@ const MSX_ARC_CSS = `
 @keyframes arcPhoto{0%{opacity:0;transform:translateX(-50%) scale(1.4) rotate(6deg)}60%{opacity:1}100%{opacity:1;transform:translateX(-50%) scale(1) rotate(-3deg)}}
 .msx .r3 .arc-flash{position:absolute;inset:0;background:#fff;animation:arcFlash .9s ease-out both;pointer-events:none}
 @keyframes arcFlash{0%{opacity:.95}100%{opacity:0}}
-.msx .r3 .arc-end{position:absolute;left:0;right:0;top:5%;text-align:center;font-size:30px;font-weight:900;letter-spacing:.08em;color:#fde047;-webkit-text-stroke:1.5px #9a3412;text-shadow:0 3px 0 #9a3412,0 0 22px #fb923c}
-.msx .r3 .arc-end.bad{color:#bfdbfe;-webkit-text-stroke:1.5px #1e3a8a;text-shadow:0 3px 0 #1e3a8a,0 0 18px #60a5fa}
+.msx .r3 .arc-end{position:absolute;left:0;right:0;top:5%;text-align:center;font-size:30px;font-weight:900;letter-spacing:.08em;color:#fde047;-webkit-text-stroke:1.5px #9a3412;text-shadow:0 3px 0 #9a3412,0 0 22px #fb923c;paint-order:stroke fill}
+.msx .r3 .arc-end.bad{color:#bfdbfe;-webkit-text-stroke:1.5px #1e3a8a;text-shadow:0 3px 0 #1e3a8a,0 0 18px #60a5fa;paint-order:stroke fill}
 .msx .r3 .arc-end small{display:block;font-size:12px;letter-spacing:0;-webkit-text-stroke:0;color:#fff;text-shadow:0 1px 0 #000;margin-top:4px}
 .msx .arc-out{display:none}
 .msx.land .v-body>.v-talk.arc-out{display:block;position:relative;left:auto;right:auto;bottom:auto;margin-top:16px;grid-column:2}
 .msx.land .v-scene .v-talk.arc-in{display:none}
 `;
 const MSX_ARC_END = Object.freeze({
-  bad: { name: 'くやしさも、いっしょに', sub: 'ヒーローズファイナル出場', /* 見出しを「バッドエンディング」にしない(r1115-202 L7) */ bg: 'images/story-bg/monhero_plaza_evening.jpg' },
-  good: { name: 'グッドエンディング', sub: 'ヒーローズファイナル優勝', bg: 'images/success/scenes/venue-summit.png' },
-  super: { name: '超グッドエンディング', sub: '最高のチーム', bg: 'images/success/scenes/venue-summit.png' },
+  bad: { name: 'くやしさも、いっしょに', sub: 'ヒーローズファイナル出場', /* 見出しを「バッドエンディング」にしない(r1115-202 L7) */ bg: '' },
+  good: { name: 'グッドエンディング', sub: 'ヒーローズファイナル優勝', bg: 'images/success/venues/summit.webp' },
+  super: { name: '超グッドエンディング', sub: '最高のチーム', bg: 'images/success/venues/summit.webp' },
 });
 const MSX_ARC_PARTY = Object.freeze({ bad: ['おつかれさま会'], good: ['祝勝会', '町のパレード', '助手からの手紙'], super: ['町じゅうのお祝い', 'ヒーローの取材', '3人の打ち上げ'] });
 const MSX_ARC_PICK_WHY = Object.freeze({ pop: '人気が1番の相手', rival: 'この育成のライバル', strong: '1番強い常連', champ: '王者', reg: '常連' });
@@ -107,7 +107,7 @@ function MsxArcPick({ run, v, ev, onPause, ctx, bondLv, opp, round, onDone }) {
       <div className="why"><small>対戦するのは</small>{MSX_ARC_PICK_WHY[opp.pick] || '相手'}</div>
     </div>) : null;
   return <MsxArcTalk run={run} v={v} ev={ev} onPause={onPause} aid={s.aid} lines={lines} head={`${(SUM[round] || {}).name || 'ヒーローズファイナル'}の組み合わせ`}
-    bg="images/success/scenes/venue-summit.png" top={top} fallback={`${foe}と戦うよ。いってらっしゃい！`} doneText="⚔ 試合へ" onDone={onDone}/>;
+    bg="images/success/venues/summit.webp" top={top} fallback={`${foe}と戦うよ。いってらっしゃい！`} doneText="⚔ 試合へ" onDone={onDone}/>;
 }
 
 // ヒーローズファイナル: 試合のあとの掛け合い
@@ -116,7 +116,7 @@ function MsxArcAfter({ run, v, ev, onPause, ctx, bondLv, after, onDone }) {
   const lines = msxArcScene(msxSuc.SUC, s, after.round, after.pick, after.won ? 'win' : 'lose', ctx, bondLv, { rival: after.foe });
   useSuccessSceneAfterOnce(msxArcEndingScene(s), { season: msxCalendar(s.turn).season }); // 最後の試合のあとならエンディングの曲へ(r1115-091)
   return <MsxArcTalk run={run} v={v} ev={ev} onPause={onPause} aid={s.aid} lines={lines} head={after.won ? '試合のあとで' : 'くやしい夜'} dark={!after.won}
-    bg={after.won ? 'images/success/scenes/venue-summit.png' : 'images/story-bg/monhero_plaza_evening.jpg'} fallback={after.won ? '勝ったね！' : 'おつかれさま…'} onDone={onDone}/>;
+    bg={after.won ? 'images/success/venues/summit.webp' : msxHomeBg('evening', s.turn)} fallback={after.won ? '勝ったね！' : 'おつかれさま…'} onDone={onDone}/>;
 }
 
 // 特別演出(超グッド): 全身画+花吹雪+ふたりの記念写真。5〜6秒たってから「つぎへ」が出る
@@ -136,7 +136,7 @@ function MsxArcSpecial({ run, v, ev, onPause, ctx, bondLv, onDone }) {
     <MsxR3Frame run={run} back="" onBack={onPause} right="" body={(<>
       <style>{MSX_ARC_CSS}</style>
       <div className="v-scene" style={{ flex: '1 1 0', minHeight: 420 }} data-msx-arc-special>
-        <img className="bg" src="images/story-bg/monhero_plaza_evening.jpg" alt=""/><div className="sh"/><div className="v-burst"/>
+        <img className="bg" src={msxHomeBg('evening', s.turn)} alt=""/><div className="sh"/><div className="v-burst"/>
         {petals.map((p, i) => <span key={i} className="arc-petal" style={{ left: p.left, animationDuration: p.dur, animationDelay: p.delay }}>{p.ch}</span>)}
         <div className="arc-photo">
           <div className="pic">
@@ -167,13 +167,13 @@ function MsxArcEnding({ run, setRun, v, ev, onPause, ctx, bondLv }) {
   if (step === 0) {
     const lines = msxArcLines(`scn.${s.aid}.end.${kind}`, ctx, bondLv);
     const top = <div className={`arc-end ${kind === 'bad' ? 'bad' : ''}`} data-msx-arc-end={kind}>{E.name}<small>{msxAidName(s.aid)}編・{E.sub}</small></div>;
-    return <MsxArcTalk run={run} v={v} ev={ev} onPause={onPause} aid={s.aid} lines={lines} bg={E.bg} dark={kind === 'bad'} top={top} fallback="ここまで、ほんとにおつかれさま！" doneText={parties.length ? '🎉 お祝いへ ▶' : '引退へ ▶'} onDone={goNext}/>;
+    return <MsxArcTalk run={run} v={v} ev={ev} onPause={onPause} aid={s.aid} lines={lines} bg={E.bg || msxHomeBg('evening', s.turn)} dark={kind === 'bad'} top={top} fallback="ここまで、ほんとにおつかれさま！" doneText={parties.length ? '🎉 お祝いへ ▶' : '引退へ ▶'} onDone={goNext}/>;
   }
   if (step <= parties.length) {
     const i = step - 1; const n = parties[i];
     const lines = msxArcLines(`scn.${s.aid}.party.${kind}${i + 1}`, ctx, bondLv);
     const top = <div className="arc-party" data-msx-arc-party={`${kind}${i + 1}`}><b>🎉 {(MSX_ARC_PARTY[kind] || [])[i] || 'お祝い'}</b><small>全能力 +{n}</small></div>;
-    return <MsxArcTalk key={`p${step}`} run={run} v={v} ev={ev} onPause={onPause} aid={s.aid} lines={lines} bg="images/story-bg/monhero_plaza_evening.jpg" top={top}
+    return <MsxArcTalk key={`p${step}`} run={run} v={v} ev={ev} onPause={onPause} aid={s.aid} lines={lines} bg={msxHomeBg('evening', s.turn)} top={top}
       fallback="おめでとう！" doneText={step < parties.length ? '🎉 次のお祝い ▶' : kind === 'super' ? '📸 さいごに ▶' : '引退へ ▶'} onDone={goNext}/>;
   }
   return <MsxArcSpecial run={run} v={v} ev={ev} onPause={onPause} ctx={ctx} bondLv={bondLv} onDone={finish}/>;
