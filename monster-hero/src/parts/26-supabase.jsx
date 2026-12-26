@@ -981,6 +981,21 @@ const markLocalRankingEntriesSent = (list, sentClearIds) => {
     : entry);
 };
 
+// サーバーが中身を断った記録(400)の控え(2026-12-26 r1226-089)。
+//   断られる記録が10件あると、1回に送る数を毎回それで使い切り、ほかの送れなかった記録がずっと後回しになっていた。
+//   ここに載った記録は、ほかを送り終えてから回す。記録そのものには触れない(消さない・印も付けない)。
+//   サーバーの側が直れば(点の上限を広げた時など)送れるように、飛ばしっぱなしにはしない: 前に試したのが古い順に送り、断られたらその回はそこで止める
+//   形は { <clearId>: 最後に断られた時刻(ms) }。★キーの頭を mh_rank_ にしない(難易度ごとの記録の一覧に混ざる)
+const RANKING_REFUSED_KEY = 'mh_ranking_refused_v1';
+const normalizeRankingRefused = (raw) => Object.fromEntries(Object.entries(raw && typeof raw === 'object' && !Array.isArray(raw) ? raw : {})
+  .filter(([id, at]) => id && Number.isFinite(at)));
+// 送る順に並べる。jobs の1件は { id, status, … }(status … 退避した時に控えた、断られたわけの番号)。refused … 断られた事のある記録か
+const orderRankingResendJobs = (jobs, refused) => {
+  const marks = normalizeRankingRefused(refused), has = (job) => Object.prototype.hasOwnProperty.call(marks, job.id) || Number(job.status) === 400;
+  return [...jobs.filter(job => !has(job)).map(job => ({ ...job, refused: false })),
+    ...jobs.filter(has).sort((a, b) => (marks[a.id] || 0) - (marks[b.id] || 0)).map(job => ({ ...job, refused: true }))];
+};
+
 // 送り直しの1件を実際に送る。
 //
 // created_at を明示して送るのが本筋だが、その列を書けない環境も考えられる。
@@ -993,6 +1008,8 @@ const insertResentRankingRow = async (insert, row) => {
     return await insert(row);
   } catch (error) {
     if (!row || row.created_at === undefined) throw error;
+    // 値そのものが断られた(桁あふれ・読めない数・決めた範囲の外)なら、created_at を外しても通らない
+    if (['22003', '22P02', '23514'].includes(error && error.code)) throw error;
     const playedMs = Date.parse(row.created_at);
     const week = (typeof rhythmWeekWindow === 'function') ? rhythmWeekWindow(Date.now()) : null;
     const inThisWeek = Number.isFinite(playedMs) && week

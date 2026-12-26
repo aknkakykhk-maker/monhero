@@ -413,12 +413,12 @@ check('モードカードの最高スコアは全難易度の自己ベスト最�
 check('バトル中もクイックはスコアを出さない', has('{!isQuickMode(runMode)&&<div data-battle-score'));
 // スコアの数字は TrainingCountUp でカウントアップする形になった。枠は mh-end-score(クリア・敗北・リタイアの3画面)
 check('最終リザルト3画面のスコア枠をクイックでは出さない',
-  (source.match(/\{!isQuickMode\(runMode\)&&<div className="mh-end-score [^"]*"><div className="text-(?:5xl|3xl) font-mono font-black text-white(?: [^"]*)?">(?:<FitNumber finalText=\{Number\(score\)\.toLocaleString\(\)\}>)?<TrainingCountUp from=\{0\} to=\{score\}/g) || []).length === 3,
-  `${(source.match(/\{!isQuickMode\(runMode\)&&<div className="mh-end-score [^"]*"><div className="text-(?:5xl|3xl) font-mono font-black text-white(?: [^"]*)?">(?:<FitNumber finalText=\{Number\(score\)\.toLocaleString\(\)\}>)?<TrainingCountUp from=\{0\} to=\{score\}/g) || []).length}か所`);
+  (source.match(/\{!isQuickMode\(runMode\)&&<div className="mh-end-score [^"]*"><div className="text-(?:5xl|3xl) font-mono font-black text-white(?: [^"]*)?">(?:<ScoreFit value=\{Number\(score\)\} min=\{11\}>)?<TrainingCountUp from=\{0\} to=\{score\}/g) || []).length === 3,
+  `${(source.match(/\{!isQuickMode\(runMode\)&&<div className="mh-end-score [^"]*"><div className="text-(?:5xl|3xl) font-mono font-black text-white(?: [^"]*)?">(?:<ScoreFit value=\{Number\(score\)\} min=\{11\}>)?<TrainingCountUp from=\{0\} to=\{score\}/g) || []).length}か所`);
 check('WAVEリザルトのスコア内訳をクイックでは出さない',
   has('{/* スコアの内訳。クイックモードはスコアを競わないので出さない */}') && has('{!isQuickMode(runMode)&&(<>'));
 check('WAVE別ログのスコア列もクイックでは出さない',
-  has('{!summary.quickMode&&<span className="text-white font-mono font-bold truncate">スコア +{w.roundScore.toLocaleString()}</span>}')
+  has('{!summary.quickMode&&<span className="text-white font-mono font-bold truncate">スコア +{scoreText(w.roundScore, scoreRowRoom() * .9, 9)}</span>}')
     && has('setFinalRewardSummary({ quickMode: isQuickMode(runMode), breederXpGain, breederLevelBefore'));
 check('スコア以外(経験値・ダイヤ・絆)はクイックでも出す',
   has('WAVE別ログ') && has('XP+{w.xpGain.toLocaleString()}') && has('💎+{w.goldGain.toLocaleString()}'));
@@ -559,7 +559,7 @@ check('モードカードは選択難易度固定でなくモード内最高ス�
     // 2026-11-01 冥界チャレンジ(#4437・社長の決め): 極限のモードカードの記録は、極限タブの ETERNAL までの9つから取る(冥界は別のタブ)
     && has('highestModeScore(extremeBestScores,PUBLIC_EXTREME_TAB_DIFFICULTIES.map(setting=>setting.id))')
     && has("ranked?'最高スコア'")
-    && has("ranked?`${modeBestScore.toLocaleString()} pt`"));
+    && has('ranked?<ScoreFit hug value={modeBestScore} unit=" pt" min={15}/>'));
 check('上のタブはモード選択・ブリーダーLv・絆Lv・総合力の4つ',
   has("{[['mode','モード選択'],['breeder','ブリーダーLv'],['bond','絆Lv'],['power','総合力']].map(([key,label])=>(")
     // タブの見た目は共通の mhbs-tabs(2026-10-10 の作り直し)。4つ並べるのは同じ
