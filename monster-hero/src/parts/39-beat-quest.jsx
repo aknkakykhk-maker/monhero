@@ -241,6 +241,7 @@ const beatQuestNormalizeParty = (raw) => {
   // 経験値のしまい場所(並びを替えても育てた分は残る)。種族の名前か「m:元の id」
   const bank = {};
   if (raw && raw.bank && typeof raw.bank === 'object') for (const [k, x] of Object.entries(raw.bank)) { const v = Number(x); if (beatQuestKeyOk(k) && Number.isFinite(v) && v > 0) bank[k] = Math.floor(v); }
+  members.forEach((m) => { m.exp = Math.max(m.exp, bank[beatQuestMemberKey(m)] || 0); }); // 経験値は減らない。隊員の側が欠けていても、しまい場所の分から続ける
   // 付けた技(ターン制・②。2026-12-11 に足した項目。無い・壊れている子は自動で選ぶ)。しまい場所ごとに技の id の文字だけを4つまで覚える
   //   武器のわざの id(wq:武器の uid:枠・段3)は武器の uid が長いと24字を超えるので、その形だけは長くても残す
   const techs = {};

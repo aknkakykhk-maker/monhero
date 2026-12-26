@@ -1,12 +1,14 @@
 // ==== 音源などの読み先(MH_ASSET_NET) ====
 //
-// ファイル(いまは音源 audio/*.mp3 だけ)を Supabase の置き場(公開バケット game-assets)から先に読み、だめなら GitHub Pages の同じファイルへ戻る。
+// ファイル(いまは曲と環境音の mp3 だけ)を Supabase の置き場(公開バケット game-assets)から先に読み、だめなら GitHub Pages の同じファイルへ戻る。
 // 説明の正本: docs/spec/ASSET_STORAGE.md(2026-12-22 社長「すーぱーべーすのほうがいいかも」。GitHub Pages の公開物は1GBまで)
 //
 // あとで絵・動画も同じ道で読めるように、種類は MH_ASSET_KINDS に足す(足すときの残りの仕事は資料の「絵へ広げるとき」)
 //
 // 【決めごと】
-// ・どこから読むかは MH_ASSET_SOURCE.mode の1か所: 'pages'(今までどおり) / 'trial'(trial の曲だけ Supabase) / 'supabase'(全部)
+// ・どこから読むかは MH_ASSET_SOURCE.mode の1か所: 'pages'(今までどおり) / 'trial'(trial の曲だけ Supabase) / 'supabase'(全曲)
+// ・効果音・声・ジングル(se-・voice-・jingle-)は対象にしない。小さくて数が多く、鳴らす直前に読む物もあるので、いつも GitHub Pages から読む。
+//   モンサクの試合の音(se-mb-)などは一覧に載せておらず、置き場にも無い。聞きに行くと1音ごとに断られて遅れる(2026-12-26)
 // ・置き場の名前は中身の印(sha256 の先頭12桁)。読んだ中身も同じ印かを確かめ、違えば使わない(=曲と判定の時刻はずれない)
 // ・端末にためる場所と鍵(mh-assets-v1・「パス?v=印」)は事前ダウンロード(sw.js・25-asset-cache.jsx)と同じ。
 //   もう持っている人は取り直さず、ここで読んだ物も2回目から通信しない
@@ -15,10 +17,10 @@
 // ・保存データ(mh_*)・ランキングには触れない
 // 置き場から読んでよい種類。path が一致した物だけが対象
 const MH_ASSET_KINDS = Object.freeze([
-  Object.freeze({ re: /^audio\/[^/]+\.mp3$/, ext: 'mp3', type: 'audio/mpeg' }),
+  Object.freeze({ re: /^audio\/(?!(?:se|voice|jingle)-)[^/]+\.mp3$/, ext: 'mp3', type: 'audio/mpeg' }),
 ]);
 const MH_ASSET_SOURCE = Object.freeze({
-  mode: 'trial',
+  mode: 'supabase',
   trial: Object.freeze(['audio/bgm-monster-hero-theme.mp3']),
   host: 'aknkakykhk-maker.github.io',
   base: 'https://zrzevudkbgtxlbvmuziy.supabase.co/storage/v1/object/public/game-assets/v1/',
@@ -27,6 +29,7 @@ const MH_ASSET_SOURCE = Object.freeze({
   headMs: 4000,     // 返事が来るまで待つ長さ
   stallMs: 6000,    // 途中で中身が届かなくなってから待つ長さ
   restMs: 600000,   // つながらなかったあと、Supabase を試さずに休む長さ
+  partCount: 3000000, // 曲の一部だけを読んだ分は、合わせてこの量(曲1本のおよその大きさ)になるごとに1本と数える
   reportMs: 5000,   // 読んだ数をまとめて知らせるまでの長さ
 });
 
@@ -80,38 +83,53 @@ const MH_ASSET_NET = (() => {
     return Array.from(d, (b) => b.toString(16).padStart(2, '0')).join('');
   };
   const failure = (reason, onlyThis = false) => { const e = new Error(`asset source: ${reason}`); e.reason = reason; e.onlyThis = onlyThis; return e; };
-  const download = async (cfg, name, key) => {
+  // range({ from, to }・to は含まない)を渡すと、その所だけを頼む。返り値は { bytes, whole }(whole … 曲の全部が届いた)
+  const download = async (cfg, name, key, range = null) => {
     const abort = new AbortController();
     let timer = null, timedOut = false;
     const arm = (ms) => { clearTimeout(timer); timer = setTimeout(() => { timedOut = true; abort.abort(); }, ms); };
     try {
       arm(cfg.headMs);
-      // 余計な見出しは付けない(付けると、別の場所からの読み込みの下調べ(OPTIONS)が1往復増える)
-      const res = await fetch(`${cfg.base}${name}`, { cache: 'force-cache', credentials: 'omit', signal: abort.signal });
+      // 余計な見出しは付けない(付けると、別の場所からの読み込みの下調べ(OPTIONS)が1往復増える。Range は、決まりでは下調べの要らない見出し)
+      const res = await fetch(`${cfg.base}${name}`, { cache: 'force-cache', credentials: 'omit', signal: abort.signal, ...(range ? { headers: { Range: `bytes=${range.from}-${range.to - 1}` } } : {}) });
       if (!res.ok) throw failure('http', res.status === 400 || res.status === 404); // 置き場に無い物は 400 で返る
       arm(cfg.stallMs);
       let bytes;
       if (res.body && res.body.getReader) {
-        const reader = res.body.getReader(), parts = [];
-        let size = 0;
+        // 受け皿は1つだけ作って書き足す(細切れをためてからつなぐと、終わりに曲2本ぶんのメモリが要る。14-audio.jsx の readAudioBody と同じ)
+        const reader = res.body.getReader(), size = Number(res.headers.get('content-length'));
+        let buf = new Uint8Array(size > 0 && size <= 67108864 ? size : 1048576), n = 0;
         for (;;) {
           const { done, value } = await reader.read();
           if (done) break;
           arm(cfg.stallMs);
-          parts.push(value); size += value.byteLength;
+          if (n + value.length > buf.length) { const more = new Uint8Array(Math.max(buf.length * 2, n + value.length)); more.set(buf.subarray(0, n)); buf = more; }
+          buf.set(value, n); n += value.length;
         }
-        const all = new Uint8Array(size);
-        let at = 0;
-        for (const part of parts) { all.set(part, at); at += part.byteLength; }
-        bytes = all.buffer;
+        bytes = n === buf.length ? buf.buffer : buf.slice(0, n).buffer;
       } else bytes = await res.arrayBuffer();
       clearTimeout(timer);
+      // 一部だけの返事は、印の照合ができないので長さを見る(置き場の名前が中身の印なので、別の版の中身は返らない)
+      if (range && res.status === 206) {
+        if (bytes.byteLength !== range.to - range.from) throw failure('net');
+        return { bytes, whole: false };
+      }
       if ((await digestKey(bytes)) !== key) throw failure('hash', true);
-      return bytes;
+      return { bytes, whole: true };
     } catch (e) {
       throw (e && e.reason) ? e : failure(timedOut ? 'timeout' : 'net');
     } finally { clearTimeout(timer); }
   };
+
+  const failed = (cfg, key, e) => {
+    stats.fail++; stats.last = e.reason;
+    const offline = typeof navigator !== 'undefined' && navigator.onLine === false;
+    if (e.onlyThis) badKeys.add(key); // その曲だけ。ほかの曲は休ませない
+    else if (!offline) restUntil = Date.now() + cfg.restMs;
+    if (!offline) { ngReasons.push(e.reason); queueReport(); }
+    return null;
+  };
+  const resting = (key) => serverOff || badKeys.has(key) || Date.now() < restUntil;
 
   const load = async (cfg, path, key) => {
     const kind = kindOf(path), name = `${key}.${kind.ext}`;
@@ -125,29 +143,23 @@ const MH_ASSET_NET = (() => {
     clearTimeout(waiting);
     if (kept === 'late') { stats.last = 'cache-late'; return null; }
     if (kept) { stats.cached++; stats.last = 'cache'; return kept; }
-    if (serverOff || badKeys.has(key) || Date.now() < restUntil) return null;
+    if (resting(key)) return null;
     try {
-      const bytes = await download(cfg, name, key);
+      const { bytes } = await download(cfg, name, key);
       stats.far++; stats.last = 'supabase';
       okNames.push(name); queueReport();
       // ためるのは待たない(容量いっぱいなどで失敗しても、音は鳴らす)
       if (cache) cache.put(localKey(path, key), asResponse(bytes, kind)).catch(() => {});
       return bytes;
-    } catch (e) {
-      stats.fail++; stats.last = e.reason;
-      const offline = typeof navigator !== 'undefined' && navigator.onLine === false;
-      if (e.onlyThis) badKeys.add(key); // その曲だけ。ほかの曲は休ませない
-      else if (!offline) restUntil = Date.now() + cfg.restMs;
-      if (!offline) { ngReasons.push(e.reason); queueReport(); }
-      return null;
-    }
+    } catch (e) { return failed(cfg, key, e); }
   };
 
+  const ask = () => { if (!asked) { asked = true; sendReport(true); } };
   // 中身(ArrayBuffer)を返す。null なら、呼んだ側が今までどおり GitHub Pages から読む
   const fetchBytes = async (path, key) => {
     const cfg = setting();
     if (!wants(cfg, path, key)) return null;
-    if (!asked) { asked = true; sendReport(true); }
+    ask();
     let entry = running.get(key);
     if (!entry) {
       entry = { users: 0, job: load(cfg, path, key).finally(() => running.delete(key)) };
@@ -163,5 +175,23 @@ const MH_ASSET_NET = (() => {
     const bytes = await fetchBytes(path, key);
     return bytes ? asResponse(bytes, kindOf(path)) : null;
   };
-  return { fetchBytes, fetchResponse, stats: () => ({ ...stats, serverOff, resting: Date.now() < restUntil }) };
+  // 曲の一部(from から to の手前まで)だけを読む。返り値は { bytes, whole } か null(null なら、呼んだ側が GitHub Pages から読む)。
+  // 端末にためた曲から切り出すのは呼んだ側(14-audio.jsx の fetchAudioPart)がする。ここで読んだ一部は、端末にはためない
+  // 数の知らせは曲1本の大きさで数えられるので、一部を読むたびに送ると何倍にもなる。partCount ごとに1本とする
+  let partBytes = 0;
+  const fetchPart = async (path, key, from, to) => {
+    const cfg = setting();
+    if (!wants(cfg, path, key) || !(from >= 0 && to > from)) return null;
+    ask();
+    if (resting(key)) return null;
+    const name = `${key}.${kindOf(path).ext}`;
+    try {
+      const got = await download(cfg, name, key, { from, to });
+      stats.far++; stats.last = 'supabase';
+      partBytes += got.bytes.byteLength;
+      if (partBytes >= cfg.partCount) { partBytes %= cfg.partCount; okNames.push(name); queueReport(); }
+      return got;
+    } catch (e) { return failed(cfg, key, e); }
+  };
+  return { fetchBytes, fetchPart, fetchResponse, stats: () => ({ ...stats, serverOff, resting: Date.now() < restUntil }) };
 })();

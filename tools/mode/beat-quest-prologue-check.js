@@ -21,7 +21,7 @@ vm.runInContext([
  range(data,'const BEAT_QUEST_STORY_CH1 =','// </beat-quest-story-ch1>'),
  range(data,'const BEAT_QUEST_STORY_CH2 =','// </beat-quest-story-ch2>'),
  range(data,'const BEAT_QUEST_STORY_BGM =','const EVENT_REPLAYS'),
- range(ui,'const beatQuestStoryNormalize =','// 話ごとの山場の敵'),
+ range(ui,'const beatQuestStoryNormalize =','// ゲームを2つ開いていても'),
  range(ui,'const beatQuestLiveStoryOf =','// お話を流して、閉じたら'),
  'const beatQuestStoryChapterAt = n => n===1?{base:0,ch:BEAT_QUEST_STORY_CH1}:n===2?{base:10,ch:BEAT_QUEST_STORY_CH2}:null;',
  'const beatQuestStoryEpisode = n => n>0&&n<=10?BEAT_QUEST_STORY_CH1.episodes[n-1]:BEAT_QUEST_STORY_CH2.episodes[n-11];',
