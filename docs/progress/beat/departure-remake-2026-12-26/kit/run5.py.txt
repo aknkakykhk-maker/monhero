@@ -1,0 +1,47 @@
+import json,os,numpy as np
+from concurrent.futures import ProcessPoolExecutor
+from run2 import env,DT,shift
+A={r['id']:r for r in json.load(open('r1.json'))};C={r['id']:r for r in json.load(open('r3.json'))}
+L=np.arange(-240,241,2.)
+def P(E,t):
+    i=np.round((t[:,None]+L)/DT).astype(int);ok=(i>=0)&(i<len(E));return np.where(ok,E[np.clip(i,0,len(E)-1)],0).mean(0)/E.mean()
+def loc(o,b0,win=12000,rng=None):
+    # 12秒ごとに、速さ±4%・位相を全部試した最良の集まり(8分の格子±15ms・偶然の何倍か)
+    f=[]
+    for a in np.arange(0,o[-1]-win/2,win):
+        u=o[(o>=a)&(o<a+win)]
+        if len(u)<14:continue
+        best=0
+        for b in b0*np.arange(.96,1.0401,.004):
+            g=30000/b;ph=np.arange(0,g,5)[:,None];d=(abs((u-a-ph+g/2)%g-g/2)<=15).mean(1).max()/(30/g);best=max(best,d)
+        f.append(best)
+    return f
+def job(x):
+    k,s=x;z=np.load('cache/'+os.path.basename(s['audio'])+'.npz');E=env(z['y'].astype(np.float32));q=s['beats'][0]/4
+    b=np.arange(s['beats'][1],len(E)*DT-300,s['beats'][0]);W=abs(L)<=32
+    out=dict(id=k,q=round(q,1),pos=[],ch={})
+    for j in range(4):
+        g=b+j*q;g=g+shift(g,s['beats']);out['pos'].append(round(float(P(E,g)[W].max()),2))
+    for d,n in s['notes'].items():
+        t=np.unique(np.array(n,float));p=P(E,t);h=float(p[W].max());nb={}
+        for m in(-2,-1,1,2):
+            w=abs(L-m*q)<=min(24,q*.35);nb[m]=round(float(p[w].max()),2) if w.any() else 0
+        out['ch'][d]=dict(here=round(h,2),lag=float(L[W][p[W].argmax()]),nb=nb,ratio=round(max(nb.values())/h,2))
+    o=z['t'][z['w']>=np.median(z['w'])];dur=o[-1]
+    from run3 import fold
+    b0=60000/np.median(np.diff(C[k]['beats']))
+    lf=loc(o,b0);rg=np.random.default_rng(1);nu=np.mean([np.median(loc(np.sort(rg.uniform(0,dur,len(o))),b0)) for _ in range(3)])
+    reg=60000/s['beats'][0];g=30000/reg
+    out['local']=round(float(np.median(lf)),2);out['null']=round(float(nu),2)
+    return out
+if __name__=='__main__':
+    data=json.load(open('songs.json'))
+    with ProcessPoolExecutor(4) as ex:o=list(ex.map(job,data.items()))
+    json.dump(o,open('r5.json','w'),ensure_ascii=False)
+    print('== 隣の16分のほうが音と合う譜面(比>1.05)')
+    for r in o:
+        f={d:(c['here'],c['nb'],c['ratio']) for d,c in r['ch'].items() if c['ratio']>1.05}
+        if f:print(r['id'],r['q'],'位置の強さ',r['pos'],f)
+    print('== 局所の合い(弱い順)')
+    print([(r['id'],r['local'],r['null']) for r in sorted(o,key=lambda r:r['local']/r['null'])][:45])
+    print('== 一定の癖(MASTER lag)',sorted([(r['ch']['MASTER']['lag'],r['id']) for r in o])[:14],sorted([(r['ch']['MASTER']['lag'],r['id']) for r in o])[-14:])
