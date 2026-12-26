@@ -146,7 +146,7 @@ const MIX = { groups: [{ ids: ['mua', 'kiki'], doing: 'snack', place: 'cafe' }, 
     await page.locator('[data-assistant-life-ui-setting-pick="old"]').click(); await page.waitForTimeout(300);
     const saved = await page.evaluate(() => localStorage.getItem('mh_assistant_life_ui_v2'));
     await page.locator('[data-settings-page] button[aria-label="設定へ戻る"]').click({ timeout: 8000 }); await page.waitForTimeout(500);
-    await page.evaluate(() => { const b = [...document.querySelectorAll('button')].find(x => /HOMEへ戻る/.test(x.getAttribute('aria-label') || x.innerText || '')); if (b) b.click(); }); await page.waitForTimeout(700);
+    await page.evaluate(() => { const b = [...document.querySelectorAll('button')].find(x => /ホームへ戻る/.test(x.getAttribute('aria-label') || x.innerText || '')); if (b) b.click(); }); await page.waitForTimeout(700);
     await page.locator('[data-home-assistant-life]').click({ timeout: 20000 }); await page.waitForTimeout(1500);
     const oldUi = await page.locator('[data-assistant-life-icon="items"]').count() > 0;
     check(`${T}⑫ 「前の画面」を選ぶと false が保存され、次に開くと前の画面`, saved === 'false' && oldUi, JSON.stringify({ saved, oldUi }));

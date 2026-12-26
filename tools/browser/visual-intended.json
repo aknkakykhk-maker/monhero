@@ -1,4 +1,17 @@
 {
  "note": "撮り比べの「意図した違い」の控え。社長が写真で OK した見た目の変更だけを、その PR の間だけ1画面・1サイズずつ書く。main に入ったら消す。書き方は docs/rules/BUILD_CHECKS.md",
- "entries": []
+ "entries": [
+  { "scene": "battle-menu", "size": "tate", "maxRate": 0.8, "reason": "戻るボタンの字を「ホームへ戻る」にそろえた", "ok": "r1226-032" },
+  { "scene": "monsuc-home", "size": "tate", "maxRate": 0.8, "reason": "戻るボタンの字を「ホームへ戻る」にそろえた", "ok": "r1226-032" },
+  { "scene": "temple", "size": "tate", "maxRate": 0.8, "reason": "戻るボタンの字を「ホームへ戻る」にそろえた", "ok": "r1226-032" },
+  { "scene": "settings", "size": "tate", "maxRate": 0.8, "reason": "戻るボタンの字を「ホームへ戻る」にそろえた", "ok": "r1226-032" },
+  { "scene": "temple", "size": "yoko", "maxRate": 9.5, "reason": "戻るボタンの字を「ホームへ戻る」にそろえた", "ok": "r1226-032" },
+  { "scene": "battle-menu", "size": "yoko", "maxRate": 0.8, "reason": "戻るボタンの字を「ホームへ戻る」にそろえた", "ok": "r1226-032" },
+  { "scene": "monsuc-home", "size": "yoko", "maxRate": 0.8, "reason": "戻るボタンの字を「ホームへ戻る」にそろえた", "ok": "r1226-032" },
+  { "scene": "settings", "size": "yoko", "maxRate": 0.8, "reason": "戻るボタンの字を「ホームへ戻る」にそろえた", "ok": "r1226-032" },
+  { "scene": "battle-menu", "size": "pc", "maxRate": 0.35, "reason": "戻るボタンの字を「ホームへ戻る」にそろえた", "ok": "r1226-032" },
+  { "scene": "monsuc-home", "size": "pc", "maxRate": 0.35, "reason": "戻るボタンの字を「ホームへ戻る」にそろえた", "ok": "r1226-032" },
+  { "scene": "temple", "size": "pc", "maxRate": 0.35, "reason": "戻るボタンの字を「ホームへ戻る」にそろえた", "ok": "r1226-032" },
+  { "scene": "settings", "size": "pc", "maxRate": 0.35, "reason": "戻るボタンの字を「ホームへ戻る」にそろえた", "ok": "r1226-032" }
+ ]
 }

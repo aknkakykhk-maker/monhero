@@ -212,7 +212,7 @@ async function watchAuto(s, ms, stats) {
   stats.endTurn = end.inBattle ? end.turn : (stats.samples.filter((x) => x.wave === stats.endWave).map((x) => x.turn).filter(Number.isFinite).pop() ?? end.turn);
   if (end.over) {
     await s.shot('battle-result');
-    // 結果画面から先へ進めるか(人なら「HOMEへ」などを押す)
+    // 結果画面から先へ進めるか(人なら「ホームへ戻る」などを押す)
     await s.dismissOverlays(10);
     await s.inspect();
   }

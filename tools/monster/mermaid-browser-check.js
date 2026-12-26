@@ -87,7 +87,7 @@ const MARKET_ITEMS = [
     }
     // 窓のボタンでほかの画面(ギフトボックスなど)へ移っていたら HOME へ戻る
     if (!(await page.evaluate(() => !!document.querySelector('button[aria-label="マーケット"]')))) {
-      await page.evaluate(() => { const b = [...document.querySelectorAll('button')].find(x => /ホームへ戻る|HOMEへ/.test(x.innerText || '')); if (b) b.click(); });
+      await page.evaluate(() => { const b = [...document.querySelectorAll('button')].find(x => /ホームへ戻る/.test(x.innerText || '')); if (b) b.click(); });
       await page.waitForTimeout(1500);
     }
     await page.waitForFunction(() => !!document.querySelector('button[aria-label="マーケット"]'), { timeout: 30000 });

@@ -256,7 +256,7 @@ function SettingsScreen({ onBack, onOpenAudioSettings, onOpenBgmArrangement, onO
   );
   if (homeRefreshOn()) return (
     <div data-mh-screen data-settings-top className={SCREEN_SHELL_CLASS}>
-      <ScreenHead title="設定" onBack={onBack} backLabel="HOMEへ戻る"/>
+      <ScreenHead title="設定" onBack={onBack} backLabel="ホームへ戻る"/>
       <div className="shrink-0 w-full max-w-md mx-auto mb-3"><AssistantBubble scene="settings" compact/></div>
       <div className={`${SCREEN_LIST_CLASS} w-full max-w-md mx-auto pb-4`}>
         {onOpenDebug && <SettingsMenuLink icon="🧪" label="デバッグ設定" desc="確認待ちの試作・検証用(この端末だけ)" onClick={onOpenDebug}/>}
@@ -272,7 +272,7 @@ function SettingsScreen({ onBack, onOpenAudioSettings, onOpenBgmArrangement, onO
   );
   return (
     <div data-mh-screen className={SCREEN_SHELL_CLASS}>
-      <ScreenHead title="設定" accent="text-slate-200" onBack={onBack} backLabel="HOMEへ戻る"/>
+      <ScreenHead title="設定" accent="text-slate-200" onBack={onBack} backLabel="ホームへ戻る"/>
       <div className="shrink-0 w-full max-w-md mx-auto mb-3"><AssistantBubble scene="settings" compact/></div>
       <div className={`${SCREEN_LIST_CLASS} w-full max-w-md mx-auto space-y-3 pb-4`}>
         {/* 1行ずつ「絵＋名前＋何の設定か」を出す(2026-10-05)。名前だけのボタンが9つ同じ見た目で並び、
