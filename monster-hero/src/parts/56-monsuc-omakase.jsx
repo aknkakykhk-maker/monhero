@@ -117,6 +117,7 @@ const msxOmaRunAll = async (SUC, s0, oma, nick) => {
     cupName: (b) => (typeof msxR3BattleName === 'function' ? msxR3BattleName(SUC, b) : '大会'),
     techName: (id) => { const t = own.find((x) => x && x.id === id); return t && t.name ? t.name : String(id); },
   });
+  if (r.err) return { err: r.err };
   return { s: r.s, scenes: msxOmaDigest(r.scenes) };
 };
 
