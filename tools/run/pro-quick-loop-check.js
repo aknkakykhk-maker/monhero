@@ -57,7 +57,7 @@ check('①-8 壊れた値は0(NaN・負の数・0のpower)',
 const app = readAppSource();
 const body = (() => {
   const s = app.indexOf('const awardProRunQuickLoops = async (wavesCleared) => {');
-  const e = app.indexOf('const awardRunRewards = async (wavesCleared) => {', s);
+  const e = app.indexOf('const awardRunRewards = async (wavesCleared, { countTry = true } = {}) => {', s);
   return s >= 0 && e > s ? app.slice(s, e) : '';
 })();
 check('②-1 プロのランぶんを配る処理がある', body.length > 0);

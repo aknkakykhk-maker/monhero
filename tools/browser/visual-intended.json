@@ -1,4 +1,26 @@
 {
  "note": "撮り比べの「意図した違い」の控え。社長が写真で OK した見た目の変更だけを、その PR の間だけ1画面・1サイズずつ書く。main に入ったら消す。書き方は docs/rules/BUILD_CHECKS.md",
- "entries": []
+ "entries": [
+  {
+   "scene": "battle-play",
+   "size": "tate",
+   "maxRate": 1,
+   "reason": "戦いの右上の歯車に「メニュー」の字を付けた(隣の数字が左へ寄る)",
+   "ok": "r1226-085"
+  },
+  {
+   "scene": "battle-play",
+   "size": "yoko",
+   "maxRate": 1,
+   "reason": "戦いの右上の歯車に「メニュー」の字を付けた(隣の数字が左へ寄る)",
+   "ok": "r1226-085"
+  },
+  {
+   "scene": "battle-play",
+   "size": "pc",
+   "maxRate": 1,
+   "reason": "戦いの右上の歯車に「メニュー」の字を付けた(隣の数字が左へ寄る)",
+   "ok": "r1226-085"
+  }
+ ]
 }
