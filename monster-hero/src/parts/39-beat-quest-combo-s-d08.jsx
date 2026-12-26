@@ -1,5 +1,65 @@
 // ── 合体技の場面 d08(ゴーレム + ライガー・社長 r1223-550 で、d10 の型から作り直し) ──
 // 色は 氷の青(ライガー)と 溶岩の赤(ゴーレム)。5場面は 39-beat-quest-combo-cuts.jsx の型。ここにあるのは、氷の塊・凍っていく敵・割れる世界と、2体の動き
+// 走る場面専用。共通の走りと同じ骨格を使い、毛の一枚ずつには白いふちを付けない。
+// 氷の光が当たった立ち絵から胸の房を取り、脚の切り口が入らないように一度だけ抜く。
+const beatQuestD08Coat = (X, o) => {
+  const side = beatQuestTigerSide, base = side.kitOf(X, o, 'Tiger', 'ice');
+  const key = 'd08:coat';
+  if (X.turned.has(key)) return X.turned.get(key);
+  const kit = { ...base, rim: 'transparent', pics: new Map() };
+  const body = X.rig(X.bare(o, 'Tiger'), 'Tiger', 'ice').find((q) => q.n === 'body');
+  const c = document.createElement('canvas'), x = c.getContext('2d');
+  c.width = body.cv.width; c.height = body.cv.height;
+  x.scale(c.width / 416, c.height / 330);
+  x.clip(new Path2D('M127 3H306L360 89L343 112L370 170L323 150L339 220L289 201L252 326H155L109 186L53 221L78 164L65 99L37 104Q44 85 84 69L52 70Q73 44 127 3Z'));
+  x.drawImage(body.cv, 0, 0, 416, 330);
+  // 共通のたてがみの左上は頭から (-360, -270)。描画倍率が変わっても胸の位置をそろえる。
+  for (const z of [0.38, 0.55, 0.75, 1]) {
+    const mane = document.createElement('canvas');
+    mane.width = Math.ceil(528 * z); mane.height = Math.ceil(628 * z);
+    const m = mane.getContext('2d'); m.scale(z, z); m.translate(360, 270);
+    m.drawImage(c, -354, -22, 517, 371);
+    m.globalCompositeOperation = 'destination-in';
+    const fade = m.createLinearGradient(0, -22, 0, 45);
+    fade.addColorStop(0, '#0000'); fade.addColorStop(1, '#000');
+    m.fillStyle = fade; m.fillRect(-360, -24, 540, 380);
+    kit.pics.set(`mane@${z}`, mane);
+  }
+  // 腰の毛の照りも一度だけ焼く。背の反りと腰の向きは毎コマ骨格から取る。
+  const g = document.createElement('canvas').getContext('2d'), { C } = kit;
+  g.canvas.width = 460; g.canvas.height = 270; g.translate(90, 160);
+  const light = g.createRadialGradient(134, -154, 8, 130, -125, 260);
+  [C.p0, C.e2, C.p2, C.p3].forEach((s, i) => light.addColorStop(i / 3, s));
+  g.fillStyle = light;
+  g.fill(new Path2D('M-82 -49Q0 -124 76 -146Q180 -151 312 -145Q362 -95 360 -30L340 39Q263 14 202 62L218 35Q166 48 139 72L151 49Q99 56 59 104L74 68Q46 92 10 101L22 56Q-8 50 -73 26Q-13 25 17 -3L-61 5L-17 -22Z'));
+  const shade = g.createLinearGradient(66, -90, 92, 104);
+  shade.addColorStop(0, C.p1 + '00'); shade.addColorStop(1, C.p4 + '90');
+  g.fillStyle = shade; g.fill(new Path2D('M-40 -37Q39 -99 123 -91Q69 -54 39 -2L65 -20Q19 41 -56 32L-8 17L-38 10L-5 -6Z'));
+  for (const [dx, dy, r] of [[4, -74, 0.25], [77, -111, 0.13], [126, -61, 0.16], [197, -104, 0.04]]) {
+    g.save(); g.translate(dx, dy); g.rotate(-r);
+    const sheen = g.createLinearGradient(4, -28, 100, 18);
+    sheen.addColorStop(0, C.p0 + 'd8'); sheen.addColorStop(1, C.p1 + '00');
+    g.fillStyle = sheen; g.fill(new Path2D('M-23 12Q25 -30 110 -14Q46 -10 22 26L30 8Z')); g.restore();
+  }
+  kit.back = g.canvas;
+  side.warm(kit, ['side', 'roar']);
+  X.turned.set(key, kit);
+  return kit;
+};
+const beatQuestD08Run = (K, o, x, y, h, n, leap) => {
+  const { X, g } = K, kit = beatQuestD08Coat(X, o), look = leap > 0 ? 'roar' : 'side';
+  const p = beatQuestRunPose(n - Math.floor(n), { look }), z = h / X.boxOf('Tiger')[3];
+  g.save(); g.translate(x, y); g.rotate(-0.17 * leap); g.scale(z, z); g.translate(28, 0);
+  // 背と腰には続いた照りを置き、付け根の外へも毛先を流す。色は染めた子に合わせる。
+  const coat = (T) => {
+    const [a, b] = T.at(0.07, 0.2), [u, v] = T.at(0.63, -0.05);
+    g.save(); g.translate(a, b); g.rotate(Math.atan2(v - b, u - a)); g.scale(Math.hypot(u - a, v - b) / 300, 1);
+    g.drawImage(kit.back, -90, -160, 460, 270);
+    g.restore();
+  };
+  beatQuestTigerSide.draw(g, kit, p, { look, rider: (T) => ({ leg: () => coat(T) }) });
+  g.restore();
+};
 const BEAT_QUEST_D08_FACES = Object.freeze([['ice', 'side'], ['ice', 'roar'], ['ice', 'growl'], ['icy', 'sulk']]);
 const BEAT_QUEST_SCENE_D08 = Object.freeze({
   flow: [0, 1, 2, 'N', [0, 5950], [5950, 6700, 3], [6700, 7500, 4]], again: [0, 5950], key: [4250, 5900], hits: [2350, 3950, 4680],
@@ -8,7 +68,7 @@ const BEAT_QUEST_SCENE_D08 = Object.freeze({
     tex: beatQuestCutTex(['I', 'L']).concat('fxStormI', 'bgWorld', 'glacier', 'ice0', 'ice1', 'ice2', 'shard0', 'shard1', 'shard2', 'golem-lava', 'golem-glow', 'golemFist', ...beatQuestPowerTex(['Y'], ['hit']), ...beatQuestPowerTex(['B'], ['star'])),
     team: [['im', 'lava', 'glow'], ['im', 'ice', 'icy']], foe: ['im', 'mid', 'cold', 'frozen', 'hitI', 'hitL'],
     lit: { ice: ['#d8e0ff', '#d8faff', -13, -6], icy: ['#eef2ff', '#c8f6ff', -11, -5], glow: ['#ffdccc', '#ff9040', 13, -5], lava: ['#ffc4a4', '#ffa040', -11, -5], mid: ['#b49ad8', '#ffd0a8', -7, -6], cold: ['#a4c0f4', '#dcf8ff', -9, -4], frozen: ['#4c9cf4', '#ffffff', 0, -7, 1], hitI: ['#7cb8ff', '#e8fcff', -13, -2], hitL: ['#ff9470', '#ffe0a0', -13, -2] },
-    warm: (X, A) => [...BEAT_QUEST_D08_FACES.map(([skin, k]) => () => beatQuestTigerFace(X, A.team[1].art, skin, k)), () => beatQuestRunBake(X, A.team[1].art, 'Tiger', 'ice')],
+    warm: (X, A) => [...BEAT_QUEST_D08_FACES.map(([skin, k]) => () => beatQuestTigerFace(X, A.team[1].art, skin, k)), () => beatQuestD08Coat(X, A.team[1].art)],
     make: (Q) => { const { make, lin, hs, bg } = Q;
       const facet = (x, p, f) => { x.beginPath(); for (let i = 0; i < p.length; i += 2) x.lineTo(p[i], p[i + 1]); x.closePath(); x.fillStyle = f; x.fill(); };
       // 氷の柱1本: 根もと (a,b)・長さ l・幅 w・かたむき r。左が明るく右が暗い面、まん中に光る稜線
@@ -30,7 +90,9 @@ const BEAT_QUEST_SCENE_D08 = Object.freeze({
   se: [[0, 'k-gust-1', -2], [180, 'k-whip-1', -4], [420, 'mb-p-glint', -5], [850, 'k-gust-2', -2], [900, 'k-foot-1', -4], [1080, 'k-foot-2', -5], [1281, 'k-foot-1', -5], [1420, 'mb-p-leap', -2], [1660, 'mb-p-breath-in-l', 0], [1860, 'mb-p-roar', -1], [1900, 'bt2-b-ice', -5], [2350, 'mb-p-ice-hit', -1], [2354, 'mb-p-ice-in', 0], [2360, 'k-body-2', -2], [2820, 'low-2', -4], [3000, 'mb-p-stomp', -2], [3480, 'k-gust-1', -1], [3620, 'k-whip-1', 0], [3950, 'k-fist-2', 2], [3954, 'low-2', 0], [4040, 'mb-p-crack', -4], [4530, 'k-gust-1', 1], [4600, 'mb-p-crack', -3], [4680, 'k-palm-1', 1], [4682, 'k-fist-2', 2], [4684, 'low-3', 1], [4740, 'k-blast-1', -1], [4800, 'mb-p-ice-hit', -2], [5500, 'mb-p-stomp', -1], [5530, 'mb-p-glint', -4], [5990, 'k-gust-1', -6], [6960, 'mb-p-stomp', -2]],
   draw: (K0, at) => {
     const t = at < 4250 ? at : at - 200; // 3950〜4250 は、こぶしが当たるカット。その後(D・E)の時刻は、200 引いた数で書いてある
-    const K = beatQuestStageKit(K0), { g, W, H, wide, seg, mix, out, inn, back, cl, cap, T, rnd, X, cx, pic, light, limp, needle } = K, C = beatQuestCutKit(K, t, ['I', 'L']), { storm, breakWorld, M, D2, ez, jolt, noFoe, cover, lines, shine, dirt, comet, puffs, lite } = C, { cat: tigerAt } = beatQuestTigerKit(K), { run, steps } = beatQuestRunKit(K), { golem, fistAt, jab } = beatQuestGolemKit(K), P = beatQuestPowerKit(K), [, ti] = cap.map((q) => q.art), foe = K.A.foe;
+    const K = beatQuestStageKit(K0), { g, W, H, wide, seg, mix, out, inn, back, cl, cap, T, rnd, X, cx, pic, light, limp, needle } = K, C = beatQuestCutKit(K, t, ['I', 'L']), { storm, breakWorld, M, D2, ez, jolt, noFoe, cover, lines, shine, dirt, comet, puffs, lite } = C, { cat: tigerAt } = beatQuestTigerKit(K), { steps } = beatQuestRunKit(K), { golem, fistAt, jab: fist } = beatQuestGolemKit(K), P = beatQuestPowerKit(K), [, ti] = cap.map((q) => q.art), foe = K.A.foe;
+    // 傾いた拳を縮める時に、石の面の間の線を飛び飛びに拾わない。
+    const jab = (...args) => { g.save(); g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high'; fist(...args); g.restore(); };
     const cat = (x, y, h, o = {}) => tigerAt(ti, x, y, h, { skin: 'ice', ...o }), rock = (x, y, h, o = {}) => golem(x, y, h, { skin: 'lava', ...o }), mouthOf = (x, y, h) => [x + h * 0.27, y - h * 0.63];
     // 地面から生える氷
     const grow = (i, x, y, w, p, o = {}) => { if (p > 0) { const h = w * 1.18 * back(cl(p)); pic(`ice${i % 3}`, x, y - h / 2 + w * 0.05, w, h, { flip: i % 2 > 0, ...o }); } };
@@ -60,7 +122,7 @@ const BEAT_QUEST_SCENE_D08 = Object.freeze({
         const iceAt = (u, age, F, k, back2) => { for (let i = 0; i < 5; i++) if ((i < 3) === back2) grow(i + k, u - M * (0.04 + 0.13 * (i % 3) + (i > 2 ? 0.05 : 0)), gy + H * (back2 ? 0.02 : 0.05), M * (back2 ? 0.4 + 0.24 * rnd(i + k * 3) : 0.2 + 0.12 * rnd(i + k * 3)) * (F === 'hind' ? 1.1 : 0.9), cl((age - 0.05 * i) * 7), { rot: 0.34 - 0.1 * i, a: 1 - cl((age - 1.1) / 0.4) }); };
         for (const [u, age, F, k] of S) iceAt(u, age, F, k, true);
         for (let i = 0; i < 8; i++) { const e = t - 1384 - 14 * i; if (e > 0) grow(i, x + M * (0.42 - 0.2 * i) - e * M * 0.0016, gy + H * (0.03 + 0.03 * rnd(i * 3)), M * (0.44 + 0.34 * rnd(i * 5 + 1)), cl(e / 70), { rot: 0.36 - 0.05 * i }); } // 跳ぶ瞬間: けった力で、地面から氷が突き上がる
-        run(ti, 'Tiger', x, y, h, n, { skin: 'ice', look: leap > 0 ? 'roar' : 'side', rot: -0.17 * leap, ghost: 0 });
+        beatQuestD08Run(K, ti, x, y, h, n, leap);
         for (const [u, age, F, k] of S) { iceAt(u, age, F, k, false); const p = cl(age / 0.8), q = out(p); if (p < 1) { for (let i = 0; i < 3; i++) pic(`${BEAT_QUEST_COMBO_INKS.I.puff}${(i + k) & 1}`, u - M * (0.04 + 0.12 * i) * q, y - M * (0.03 + 0.14 * p * rnd(i + k * 3)), M * (0.12 + 0.22 * q), 0, { a: 0.85 * (1 - p), rot: i + p * 2 }); for (let i = 0; i < 5; i++) { const b = -0.5 - 2.2 * rnd(i * 3 + k); pic(`shard${i % 3}`, u + Math.cos(b) * M * 0.45 * q, y + Math.sin(b) * M * 0.42 * q + M * 0.4 * p * p, M * (0.04 + 0.06 * rnd(i * 7 + k)), 0, { rot: i + p * 7, a: 1 - p ** 3 }); } } }
         for (let i = 0; i < (lite ? 7 : 14); i++) { const v = (rnd(i) + t / 420) % 1; pic(`shard${i % 3}`, W * (1.15 - 1.35 * v), H * (0.12 + 0.8 * rnd(i * 7)), M * (0.03 + 0.12 * rnd(i * 3) ** 2), 0, { rot: t / 90 + i }); } } }); return; }
 
