@@ -1,0 +1,71 @@
+/* 序章: 本編と同じ、暗い窓と赤い名札 */
+[data-event-story^="xmas_story_"] [data-story-sheet]{background:linear-gradient(180deg,#14100e,#070505)!important;border-color:#6d0b12!important;box-shadow:0 -10px 30px #000a!important;font-family:'Hiragino Mincho ProN','Yu Mincho','Noto Serif JP',serif}
+[data-event-story^="xmas_story_"] [data-story-title-line],[data-event-story^="xmas_story_"] [data-story-sheet] p{color:#a59c87!important}
+[data-event-story^="xmas_story_"] [data-story-sheet] [data-story-line-box]{background:linear-gradient(180deg,#19120f,#0b0807)!important;border:0!important;border-radius:4px!important;box-shadow:0 0 0 1px #6d0b1299!important;padding:10px 14px!important}
+[data-event-story^="xmas_story_"] [data-story-sheet] [data-story-line-box]>span:first-child{margin:-2px 0 2px -14px;padding:2px 14px 2px 12px!important;border-radius:0 2px 2px 0!important;border-left:5px solid #a3161f;background:#241512!important;color:#e2d9c4!important;font-size:12px!important}
+[data-event-story^="xmas_story_"] [data-story-sheet] [data-story-line-box]>span:nth-child(2){color:#e2d9c4!important}
+[data-event-story^="xmas_story_"] [data-story-speaker]>span:nth-child(2){display:none}
+[data-event-story^="xmas_story_"] [data-story-sheet]{border-radius:6px 6px 0 0!important}
+[data-event-story^="xmas_story_"] [data-story-speaker]>span:first-child{filter:none!important}
+[data-event-story^="xmas_story_"] [data-story-speaker] *{box-shadow:none!important;border-color:#8d7650!important}
+.mh-nv-sheet .mh-nv-panel{border-radius:4px!important}
+.mh-cb.mh-cb.mh-cb>.mh-screen-head{position:relative;margin-right:-16px!important;border-radius:0!important}
+[data-story-buttons]>button{white-space:nowrap}
+:root{--thr2:url(images/ui/casebook/thread.webp) 9px 6px/32px 7px no-repeat;--tag:url(images/ui/casebook/tag.webp);--tagr:url(images/ui/casebook/tag-red.webp);--tagd:url(images/ui/casebook/tag-dim.webp);--knot:url(images/ui/casebook/knot.webp);--eye:url(images/ui/casebook/eye.webp);--thread:url(images/ui/casebook/thread.webp)}
+@keyframes cb-stamp{0%{transform:translateY(-50%) rotate(-12deg) scale(1.9);opacity:0}55%{transform:translateY(-50%) rotate(-12deg) scale(.94);opacity:1}100%{transform:translateY(-50%) rotate(-12deg) scale(1)}}
+/* 荷札: 角を落とした厚紙。穴に赤い糸 */
+.mh-nv-btn:not(.tool),.mh-nve-btn,[data-event-story^="xmas_story_"] [data-story-buttons]>button,.mh-cb .mhg-plate.mhg-plate.mhg-plate{
+  position:relative!important;border-style:solid!important;border-color:transparent!important;border-width:14px 14px 16px 38px!important;border-image:var(--tag) 28 28 32 76 fill / 14px 14px 16px 38px / 0 round stretch!important;border-radius:0!important;background:none!important;box-shadow:none!important;
+  padding:0 24px 0 0!important;color:#2b1a10!important;text-shadow:0 1px 0 #fff3!important;font-family:'Hiragino Mincho ProN','Yu Mincho','Noto Serif JP',serif!important;font-weight:900!important;line-height:1.1;transition:transform .07s}
+:is(.mh-nv-btn:not(.tool),.mh-nve-btn,[data-event-story^="xmas_story_"] [data-story-buttons]>button,.mh-cb .mhg-plate):not(:disabled):is(:active,.is-pressed){transform:translateY(3px)!important;filter:brightness(.9);box-shadow:none!important}
+:is(.mh-nv-btn:not(.tool),.mh-nve-btn,[data-event-story^="xmas_story_"] [data-story-buttons]>button,.mh-cb .mhg-plate.mhg-plate.mhg-plate)::before{content:''!important;position:absolute!important;inset:auto!important;left:-60px!important;top:50%!important;width:51px!important;height:18px!important;margin-top:-10px;border:0!important;background:linear-gradient(#0000,#0000),var(--thr2),var(--eye) 100% 50%/18px 18px no-repeat!important;opacity:1!important;pointer-events:none}
+/* 主: 赤い札、糸は結んである */
+.mh-nv-btn:not(.tool)[data-on],.mh-nv-boot-btn.primary,.mh-nv-decide .mh-nv-btn:not(:disabled),[data-event-story^="xmas_story_"] [data-story-buttons]>button:last-child,.mh-cb .mhg-plate.mhg-plate.mhg-plate:not(.thin){border-image-source:var(--tagr)!important;color:#fbeed2!important;text-shadow:0 1px 2px #0009!important}
+:is(.mh-nv-btn:not(.tool)[data-on],.mh-nv-decide .mh-nv-btn:not(:disabled),[data-event-story^="xmas_story_"] [data-story-buttons]>button:last-child,.mh-cb .mhg-plate.mhg-plate.mhg-plate:not(.thin))::before{left:-42px!important;width:50px!important;height:56px!important;margin-top:-27px;background:var(--knot) 0 0/50px 56px no-repeat,var(--eye) 9px 17px/18px 18px no-repeat!important}
+/* 押せない: 色あせた札。糸が無い */
+:is(.mh-nv-btn:not(.tool),.mh-nve-btn,.mh-cb .mhg-plate.mhg-plate.mhg-plate):disabled{opacity:1!important;border-image-source:var(--tagd)!important;color:#8f8371!important;text-shadow:none!important}
+:is(.mh-nv-btn:not(.tool),.mh-nve-btn):disabled::before{content:none!important}
+/* 上の道具: 1本の糸に下げた小さな札。入れると表(明るい面)に返る */
+.mh-nv-top[data-xmas-novel-readbar]{gap:4px!important}
+.mh-nv-btn.tool{border-style:solid!important;border-color:transparent!important;border-width:12px 10px 10px!important;border-image:url(images/ui/casebook/mini.webp) 24 20 20 fill / 12px 10px 10px / 0 stretch!important;border-radius:0!important;background:none!important;box-shadow:none!important;padding:0!important;color:#d8cbb0!important;text-shadow:0 1px 1px #000}
+.mh-nv-btn.tool>*{margin-inline:-9px}.mh-nv-btn.tool>svg{margin-top:-4px}
+.mh-nv-top::before{content:'';position:absolute;left:-8px;right:-8px;top:2px;height:7px;background:var(--thread) 0 0/32px 7px repeat-x;pointer-events:none}
+.mh-nv-btn.tool:is(:active,.is-pressed){transform:translateY(3px)!important}
+.mh-nv-btn.tool[data-on]{border-image-source:url(images/ui/casebook/mini-on.webp)!important;color:#7a0f16!important;text-shadow:none;transform:translateY(6px)}
+/* 選択肢: 証拠の札を並べる。選ぶと赤い判子 */
+.mh-nv-choice{position:relative;border-style:solid!important;border-color:transparent!important;border-width:14px 14px 16px 38px!important;border-image:var(--tag) 28 28 32 76 fill / 14px 14px 16px 38px / 0 round stretch!important;border-radius:0!important;background:none!important;box-shadow:none!important;padding:0 44px 0 4px!important;color:#23150d!important;min-height:56px!important}
+.mh-nv-choice::before{content:'';position:absolute;left:-60px;top:50%;width:51px;height:18px;margin-top:-10px;background:var(--thr2),var(--eye) 100% 50%/18px 18px no-repeat;pointer-events:none}
+.mh-nv-choice::after{content:'決';position:absolute;right:-2px;top:50%;box-sizing:border-box;width:38px;height:38px;display:grid;place-items:center;border-radius:50%;font-size:20px;font-weight:900;transform:translateY(-50%) rotate(-12deg);pointer-events:none;color:transparent;border:1px dashed #6b4a2a66}
+.mh-nv-choice:is(:active,.is-pressed){transform:translateY(3px)!important;filter:brightness(.9)}
+.mh-nv-choice[data-pick]::after{color:#a5121b;border:3px solid #a5121b;box-shadow:inset 0 0 0 1px #a5121b55;animation:cb-stamp .26s ease-out both;opacity:.9}
+.mh-nv-choice[data-pick]::before{left:-43px;width:50px;height:56px;margin-top:-27px;background:var(--knot) 0 0/50px 56px no-repeat,var(--eye) 9px 17px/18px 18px no-repeat}
+.mh-nv-panel{overflow-x:hidden}
+/* 一覧と事件のページ: 机の上に広げた資料 */
+.mh-cb.mh-cb.mh-cb{background:radial-gradient(90% 70% at 50% 20%,#3a2c22,#15100d)!important;color:#e6d9bd!important}
+.mh-cb.mh-cb.mh-cb>.mh-screen-head{background:#1b1310!important;border:0!important;border-bottom:0!important;box-shadow:0 3px 8px #0009!important}
+.mh-cb.mh-cb.mh-cb>.mh-screen-head::after{content:''!important;position:absolute;left:0;right:0;bottom:-4px;height:7px;background:var(--thread) 0 0/32px 7px repeat-x;border:0;display:block}
+.mh-cb .mh-screen-head h2,.mh-cb-foot b{font-family:'Hiragino Mincho ProN','Yu Mincho','Noto Serif JP',serif;color:#efe3c6!important}
+.mh-cb-wood.mh-cb-wood{border:0;border-radius:1px;background:#d9ccad;box-shadow:inset 0 0 24px #7b5c3455,0 6px 14px #000a}.mh-cb-hero{transform:rotate(-.8deg)}
+.mh-cb-wood .mh-cb-pic{border-radius:0;box-shadow:inset 0 0 0 1px #0005}
+.mh-cb-wood .mh-cb-foot{background:none;border:0}.mh-cb-wood .mh-cb-foot b{color:#23150d!important}.mh-cb-wood .mh-cb-foot small{color:#5b4028}.mh-cb-wood .mh-cb-state{color:#a5121b}
+.mh-cb-no{background:#a5121b;color:#fbeed2;border-radius:0;font-family:'Hiragino Mincho ProN','Noto Serif JP',serif}
+.mh-cb-page.mh-cb-page{position:relative;border:0!important;border-radius:1px!important;margin:0!important;padding:14px 12px 8px!important;color:#23150d!important;text-shadow:none!important;font-family:'Hiragino Mincho ProN','Yu Mincho','Noto Serif JP',serif!important;background:linear-gradient(#0000 9px,#a5121b99 9px 10px,#0000 10px),linear-gradient(115deg,#0000 60%,#7b5c3430),#c9b78f!important;box-shadow:inset 0 0 14px #7b5c3466,0 1px 0 #8d7650,0 2px 0 #c9b78f,0 3px 0 #6d5836,0 6px 9px #0009!important}
+.mh-cb-page small{color:#5b4028!important;text-shadow:none!important}.mh-cb-page i{color:#a5121b!important;text-shadow:none!important}.mh-cb-page b{text-shadow:none!important}
+.mh-cb-page:is(:active,.is-pressed):not(:disabled){transform:translateY(3px)!important;box-shadow:inset 0 0 14px #7b5c3466,0 1px 2px #000c!important}
+.mh-cb-page:disabled{background:#40352a!important;color:#978a76!important;box-shadow:inset 0 0 14px #0006!important}.mh-cb-page:disabled small{color:#978a76!important}
+.mh-cb-next,.mh-cb .mh-xmas-paper{background:#1b1310!important;border-color:#5a3b2a!important}
+/* スキップの札 */
+[data-event-story^="xmas_story_"] [data-story-buttons]>button{padding-right:8px!important;min-height:52px}
+.mh-nv-choice[data-pick]{padding-left:8px!important}
+.mh-nv-btn.tool[data-on] .cnt,.mh-nv-btn.tool .cnt{margin:0;top:-8px;right:-8px}
+[data-event-story^="xmas_story_"] [data-story-cast] *{box-shadow:none!important;border-color:#8d7650!important}
+.mh-nv-btn.tool.tool{min-width:52px}
+.mh-nv-btn.tool.tool .cnt{top:-15px!important;right:-13px!important}.mh-nv-btn.tool.tool .mh-nv-lamps{margin:0;top:0;right:-5px;gap:1px}
+.mh-nv-btn.tool.tool[data-on] .mh-nv-lamps i{background:#0000;box-shadow:inset 0 0 0 1px #7a0f16}.mh-nv-btn.tool.tool[data-on] .mh-nv-lamps i.on{background:#a5121b}
+html .mh-nv-sheet .mh-nv-btn:not(.tool):disabled:disabled::before,html .mh-cb.mh-cb .mhg-plate:disabled:disabled::before{background:var(--eye) 100% 50%/18px 18px no-repeat!important;opacity:.35!important}
+.mh-nv-choice [data-xmas-novel-option-new]{background:#a5121b!important;box-shadow:none!important}
+@media(max-width:389px){.mh-nv-btn.tool.tool{min-width:0}}
+@media(max-width:389px){.mh-nv-top[data-xmas-novel-readbar]{gap:0!important;left:0!important;right:0!important}.mh-nv-btn.tool.tool{border-width:12px 6px 10px!important}.mh-nv-btn.tool>*{margin-inline:-6px}}
+.mh-nv-btn.tool:has(.cnt){z-index:2}
+[data-event-story^="xmas_story_"] [data-story-banner]{background:#0d0908e8!important;border:1px solid #6d0b12!important;border-radius:4px!important;box-shadow:0 8px 20px #0009!important}
+@media(max-width:355px){[data-event-story^="xmas_story_"] [data-story-buttons].grid-cols-\[1fr_2fr\]{grid-template-columns:minmax(0,2fr) minmax(0,3fr)!important}}
