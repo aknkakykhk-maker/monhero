@@ -1403,7 +1403,8 @@ const BeatQuestAwakeScreen = ({ st, m, who, onBack }) => {
 };
 
 // 装備の画面(付け替え ⇄ 持ち物)
-const BeatQuestGearScreen = ({ st: stRaw, story, onBack, onLap = null }) => {
+const BeatQuestGearScreen = (props) => <><BeatQuestGearScreenMain {...props} />{beatQuestArmsOn(props.st) ? <BeatQuestForceBand st={props.st} /> : null}</>; // 総合力が変わった時の知らせは、育てる・作るの画面にも出す
+const BeatQuestGearScreenMain = ({ st: stRaw, story, onBack, onLap = null }) => {
   const st = beatQuestShardView(stRaw); // かけらは、周回で拾った分も合わせて見せる
   const [equipMode, setEquipMode] = React.useState('adventure');
   const [candidate, setCandidate] = React.useState(undefined); // undefinedは未選択、nullは外す
@@ -1723,7 +1724,7 @@ const BeatQuestGearScreen = ({ st: stRaw, story, onBack, onLap = null }) => {
             <colgroup><col /><col /><col /><col /></colgroup>
             <thead><tr><th scope="col">能力</th><th scope="col"><small>今</small><strong>{advFullName(storyCurrent)}</strong></th>
               <th scope="col"><small>候補</small><strong>{candidate === null ? '外す' : advFullName(selectedIt)}</strong></th><th scope="col">差</th></tr></thead>
-            <tbody>{[['atk', '攻撃'], ['def', '防御'], ['hp', 'ライフ'], ['speed', '素早さ']].map(([k, title]) => {
+            <tbody>{armsOn ? <BeatQuestForceDiff rows={beatQuestForceDiffRows(st, key, newStats ? { ...baseGear, storyEquip: confirmedChange.record } : null)} /> : null}{[['atk', '攻撃'], ['def', '防御'], ['hp', 'ライフ'], ['speed', '素早さ']].map(([k, title]) => {
               const delta = newStats ? newStats[k] - stats[k] : null;
               return <tr key={k}><th scope="row">{title}</th><td>{stats[k].toLocaleString()}</td><td>{newStats ? newStats[k].toLocaleString() : '—'}</td>
                 <td className={delta > 0 ? 'gain' : delta < 0 ? 'loss' : 'same'}>{delta ? `${delta > 0 ? '+' : '−'}${Math.abs(delta).toLocaleString()}` : '—'}</td></tr>;
@@ -1774,7 +1775,8 @@ const BeatQuestGearScreen = ({ st: stRaw, story, onBack, onLap = null }) => {
         {!pick && armsOn && beatQuestFarmOpen(story, 'plus') ? <ChipButton className="grow" data-beat-quest-farm-open onClick={() => { setDiff(null); setGrowArm(((st.armWield[key] || [])[0]) || ''); setGrowTab('grow'); setGrowKind('weapon'); setView('arms'); }} aria-label="武器を育てる"><em>武器を</em>育てる</ChipButton> : null}
       </div>
       {/* 「防ぎ +%」は出さない(台帳 r1214-001・段③で防御の数値に替える) */}
-      <div className="mhqg-stats" data-beat-quest-gear-stats>
+      <div className={`mhqg-stats${wide && !pick && armsOn ? ' six' : ''}`} data-beat-quest-gear-stats>
+        {armsOn ? <BeatQuestForceCells st={st} id={key} /> : null}
         <div><span>攻撃</span><b className="num">{stats.atk.toLocaleString()}</b>{dnum(diff && diff.atk)}</div>
         <div><span>防御</span><b className="num">{stats.def.toLocaleString()}</b>{dnum(diff && diff.def)}</div>
         <div><span>ライフ</span><b className="num">{stats.hp.toLocaleString()}</b>{dnum(diff && diff.hp)}</div>

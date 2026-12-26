@@ -108,8 +108,8 @@ const BeatQuestArmWindow = ({ st, m, at, boxRef, wide, onClose, onDone, onGrow =
         </div>}
         {diff ? <table className="mhqg-compare-table" aria-label="武器による技の変化">
           <colgroup><col /><col /><col /><col /></colgroup>
-          <thead><tr><th scope="col">技</th><th scope="col"><small>今</small><strong>{full(cur)}</strong></th><th scope="col"><small>候補</small><strong>{next ? full(next) : '外す'}</strong></th><th scope="col">差</th></tr></thead>
-          <tbody>{rows.map(([label, k, good]) => { const d = a && b ? Math.round((b[k] - a[k]) * 10) / 10 : 0; return <tr key={k}><th scope="row">{label}</th><td>{a ? a[k] : '—'}</td><td>{b ? b[k] : '—'}</td><td className={!d || !good ? 'same' : d * good > 0 ? 'gain' : 'loss'}>{d ? `${d > 0 ? '+' : '−'}${Math.abs(d)}` : '—'}</td></tr>; })}</tbody>
+          <thead><tr><th scope="col">項目</th><th scope="col"><small>今</small><strong>{full(cur)}</strong></th><th scope="col"><small>候補</small><strong>{next ? full(next) : '外す'}</strong></th><th scope="col">差</th></tr></thead>
+          <tbody><BeatQuestForceDiff rows={beatQuestForceDiffRows(st, key, no ? null : { ...beatQuestEquipOf(st, true), armWield: beatQuestArmEquip(st.armWield, st.arms, key, at, cand) })} />{rows.map(([label, k, good]) => { const d = a && b ? Math.round((b[k] - a[k]) * 10) / 10 : 0; return <tr key={k}><th scope="row">{label}</th><td>{a ? a[k] : '—'}</td><td>{b ? b[k] : '—'}</td><td className={!d || !good ? 'same' : d * good > 0 ? 'gain' : 'loss'}>{d ? `${d > 0 ? '+' : '−'}${Math.abs(d)}` : '—'}</td></tr>; })}</tbody>
         </table> : null}
         {(diff ? [['今', a, cur], ['候補', b, next]] : [['', a, cur]]).map(([label, t, x]) => { const u = typeof beatQuestUqOf === 'function' && beatQuestUqOf(x); return <p key={label || 'one'} className="bqa-role">{label ? `${label}: ` : ''}<b>{t ? t.say : '自分の技で戦う'}</b>{u ? <><br />{u.say}</> : null}</p>; })}
         {diff && move ? <p className="mhqg-compare-guide" data-beat-quest-arm-move>今は「{from}」が持っています。ここへ移します。</p> : null}

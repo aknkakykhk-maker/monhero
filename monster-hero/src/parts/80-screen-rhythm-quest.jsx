@@ -3895,6 +3895,9 @@ const BeatQuestRunResult = ({ st, story, firstMode, onMap, onGear }) => {
   // 舞台と経験値の欄は、このクエストを戦った3体のまま出す(「パーティに入れてみる」で入れ替えても変えない)
   //   3体そろうまでは、相棒と仲間になった子だけ(戦いに出た隊・beatQuestFieldParty)。戦利品の見比べも同じ隊で出す
   const [fought] = React.useState(() => beatQuestFieldParty(st.party, st.starter).members);
+  const [rise] = React.useState(() => (kind !== 'boss' && beatQuestArmsOn(st) ? beatQuestForceRise(st, fought, Math.max(0, Math.round(last.exp || 0))) : []));
+  const riseUp = rise.some(Boolean);
+  React.useEffect(() => { if (!riseUp) return undefined; const t = setTimeout(beatQuestForceSe, BEAT_QUEST_FORCE_SHOW.rise); return () => clearTimeout(t); }, [riseUp]); // 音は3体で1回
   // パーティに入れてみる(窓口の判断 12/14 案A): 初めて拾った武器の子が隊にいなければボタン → 3体の顔の窓で入れ替える子を選ぶ
   const tryIn = Array.isArray(run.tryIn) ? run.tryIn : [];
   const tavern=useBeatQuestTavern(!!tryIn.length), pool=beatQuestTavernPool(st,tavern.owned);
@@ -4002,10 +4005,12 @@ const BeatQuestRunResult = ({ st, story, firstMode, onMap, onGear }) => {
       <BeatQuestStorySaveWarning last={last} />
       <div className="mhbq-body overflow-y-auto">
         <div className="col l">
+        {riseUp ? <style>{BEAT_QUEST_FORCE_CSS}</style> : null}
         <div className="stage" aria-hidden="true" style={beatQuestStoryBattleBgStyle(b)}>
           {fought.map((m, i) => (
             <span key={i} className="mon" style={{ '--d': `${i * 120}ms` }}>
               {typeof BeatQuestSceneArt === 'function' ? <BeatQuestSceneArt m={m} className="art" /> : <img className="art" src={beatQuestStandSrc(m.sp)} alt="" draggable={false} />}
+              {rise[i] ? <BeatQuestForceRise row={rise[i]} /> : null}
             </span>
           ))}
         </div>
