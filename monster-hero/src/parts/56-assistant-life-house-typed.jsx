@@ -20,7 +20,7 @@ const assistantLifeTypedGroupName = (g, nameOf) => {
 
 function AssistantLifeHouseTyped({ land = false, life, ids, metSet, look, rooms, diary, peerSt, nameOf, tabs, tab = 'house', onTab, onBack,
   unwatched = [], onWatch, tier = null, note = '', top = null, guideOn = false, onGuide = null, onGuideClose = null, dailyCard = null, planBand = null,
-  onTalk, onGive, onPlay, onRoom, onBoard, onRelView, result = null, onResultClose, profileList = null }) {
+  onTalk, onGive, onPlay, onRoom, onBoard, onRelView, result = null, onResultClose, profileList = null, now = null }) {
   const [goal, setGoal] = React.useState(() => (typeof assistantLifeGoalView === 'function' ? assistantLifeGoalView() : null));
   const [openDaily, setOpenDaily] = React.useState(false);
   const [openNow, setOpenNow] = React.useState(false);
@@ -100,6 +100,9 @@ function AssistantLifeHouseTyped({ land = false, life, ids, metSet, look, rooms,
         <AluBtn onClick={() => setOpenProfile(false)} data-assistant-life-house-profile-back style={{ width: '100%' }}>🏡 家に戻る</AluBtn>
       </AluSheet>
     </div>) : null;
+  // 「今のふたり」の最初の画面(印 assistantLifeNowHouse・56-assistant-life-now.jsx)。印が切なら now は null で、下の今の並びのまま
+  if (now) return <AssistantLifeNowHouse {...now} {...{ land, life, ids, metSet, look, peerSt, nameOf, tabs, tab, onTab, onBack, unwatched, onWatch, note, top, onGuide, onGive, onRoom, near }}
+    houseScene={scene} onProfile={profileList ? () => setOpenProfile(true) : null} overlay={resultNode || profileNode || guideNode}/>;
   // 主ボタン: 厚い桃の板(手本の部屋の「話す」と同じ形・r1205-045)。上がる物は言葉で
   const goBtn = (
     <PlateButton tone="pink" wide className="alu-go-plate" style={{ flex: 'none' }} onClick={() => { if (g0 && onWatch) onWatch(); }} disabled={!g0} gain={g0 ? '友情+' : ''} data-alu-go data-assistant-life-today-act="watch">

@@ -1784,7 +1784,10 @@ function AssistantLifeHouse({ metIds, onReplay, peerItems = null, onUseItem = nu
             onTab={(k) => { setMapFocusPlace(null); setMapFocusAssistantId(null); setGiftOpen(false); setTab(k); setRoomId(null); }} onBack={backFromUiV2}
             unwatched={unwatched} onWatch={() => { if (guideSeen === false) markGuideSeen(); if (unwatched[0]) watch(unwatched[0]); }} tier={tier} note={note}
             top={quickRunStrip ? <div data-assistant-life-quick-strip>{quickRunStrip}</div> : <AssistantLifeQuickChip quickRun={quickRun} onStop={onQuickRunStop} onStart={onQuickRunStart} land={land}/>}
-            guideOn={guideSeen === false || guideOpen} onGuide={() => setGuideOpen(true)} onGuideClose={markGuideSeen}
+            guideOn={(guideSeen === false && !assistantLifeNowOn()) || guideOpen} onGuide={() => setGuideOpen(true)} onGuideClose={markGuideSeen}
+            now={assistantLifeNowOn() ? { first: guideSeen === false, partnerOk, awayFriend, peerItems, onUseItem, onReplay: (t) => playTalk(t, null), onGivePair: canGive ? (pair) => openGive(pair) : null,
+              onInvite: (id) => { if (guideSeen === false) markGuideSeen(); void invite(id); },
+              onGiveIds: (who) => { if (who.length > 1 ? !canGive : !soloOn) return false; openGive(who); return true; } } : null}
             dailyCard={typeof AssistantLifeDailyCard === 'function' ? <AssistantLifeDailyCard key={dailyKey} ids={ids} nameOf={nameOf} land={land} life={life} onScene={setDailyScene} typed/> : null}
             planBand={typeof AssistantLifePlanBand === 'function' ? <AssistantLifePlanBand ids={ids} land={land} typed/> : null}
             onTalk={() => setCallPicker(true)} onGive={() => { setGiftItemsOpen(false); setGiftOpen(true); }}

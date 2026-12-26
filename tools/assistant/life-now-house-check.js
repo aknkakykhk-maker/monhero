@@ -1,0 +1,115 @@
+// 助手ライフの家の最初の画面「今のふたり」(56-assistant-life-now.jsx・印 assistantLifeNowHouse)を、本物の画面で確かめる。
+//   node tools/assistant/life-now-house-check.js [--shots <置き場>] [--sizes tate,yoko,small,semi,pc] [--2x]
+//   ① 主ボタンと押す物が、送らずに全部見える(縦390・横844・縦320)。字が枠からはみ出さない・押す所は 44px 以上
+//   ② 2人・3人・1人(部屋/外)・寝ている夜・だれもいない・初めての人で、絵の人数と主ボタンの言葉が合う
+//   ③ 押した先: 贈る = その2人への贈る窓 / 話す・誘う = だれの部屋へ行くか / 次の写真 = 2人のアルバム / 手紙 = フレンド / みんなの部屋 = 家の断面図 → 戻る / 2人を見る = 場面
+//   ④ 印が切なら、今までの家のまま(この画面の目印がどこにも無い)
+const http = require('http'), path = require('path'), fs = require('fs');
+const root = path.resolve(__dirname, '..', '..');
+const argv = process.argv.slice(2), opt = (n, d) => { const i = argv.indexOf(n); return i >= 0 ? argv[i + 1] : d; };
+const SHOTS = opt('--shots', ''), SIZES = { tate: [390, 844], yoko: [844, 390], small: [320, 568], semi: [667, 375], pc: [1280, 800] };
+let failed = 0;
+const check = (n, ok, d = '') => { console.log(`${ok ? 'OK' : 'NG'}: ${n}${d ? ` — ${d}` : ''}`); if (!ok) failed += 1; };
+const REST = { momosuke: { doing: 'battle', place: 'battle' }, atsu: { doing: 'idle', place: 'home', reason: 'lonely' }, kyuko: { doing: 'read', place: 'library' } };
+const PAIR = { ids: ['mua', 'kiki'], doing: 'snack', place: 'cafe' }, TRIO = { ids: ['dra', 'sorashido', 'erubin'], doing: 'cards', place: 'cardroom' };
+const zz = (ids) => Object.fromEntries(ids.map(id => [id, { doing: 'sleep', place: 'home' }]));
+// [名前, 時, 様子, 絵の人数, 主ボタン]
+const STATES = [
+  ['pair', 15, { groups: [PAIR, TRIO], solo: REST }, 2, '2人を見る'],
+  ['trio', 15, { groups: [TRIO], solo: { ...REST, mua: { doing: 'idle', place: 'home' }, kiki: { doing: 'idle', place: 'home' } } }, 3, '3人を見る'],
+  ['seen', 17, { groups: [PAIR], solo: REST, watched: ['mua+kiki'] }, 2, '次の時間に見られます'],
+  ['home-pair', 18, { groups: [{ ids: ['momosuke', 'atsu'], doing: 'idle', place: 'home' }], solo: {} }, 2, '2人を見る'],
+  ['solo-home', 15, { groups: [], solo: { ...REST } }, 1, 'あつと話す'],
+  ['solo-out', 15, { groups: [], solo: { kyuko: { doing: 'read', place: 'library' } } }, 1, 'きゅうこと話す'],
+  ['empty', 15, { groups: [], solo: {} }, 0, 'みんなの部屋'],
+  ['night-pair', 23, { groups: [{ ids: ['mua', 'sorashido'], doing: 'walk', place: 'plaza' }], solo: zz(['dra', 'atsu', 'kyuko', 'erubin', 'momosuke', 'kiki']) }, 2, '2人を見る'],
+  ['night-sleep', 23, { groups: [], solo: zz(['kiki', 'mua', 'momosuke', 'dra', 'atsu', 'kyuko', 'sorashido', 'erubin']) }, 1, 'そっと話しかける'],
+];
+(async () => {
+  let chromium; try { ({ chromium } = require('playwright')); } catch { console.log('SKIP: playwright が無い'); return; }
+  const { quietBootSeed, updateNoticeSeed, oneTimeNoticeSeed } = require('../boot/quiet-boot-seed');
+  const { MIME, STORY_IDS, INTRO_KEYS, seed, toHome, waitFaces, finishTalk } = require('./life-browser-shared');
+  const server = http.createServer((req, res) => {
+    const file = path.join(root, decodeURIComponent(req.url.split('?')[0]).replace(/^\/+/, ''));
+    if (!file.startsWith(root) || !fs.existsSync(file) || fs.statSync(file).isDirectory()) { res.writeHead(404); res.end(); return; }
+    res.writeHead(200, { 'Content-Type': MIME[path.extname(file).toLowerCase()] || 'application/octet-stream' }); fs.createReadStream(file).pipe(res);
+  });
+  await new Promise(r => server.listen(0, r));
+  const url = `http://localhost:${server.address().port}/monster-hero/index.html`;
+  const browser = await chromium.launch({ executablePath: fs.existsSync('/opt/pw-browsers/chromium') ? '/opt/pw-browsers/chromium' : undefined });
+  if (SHOTS) fs.mkdirSync(SHOTS, { recursive: true });
+  const at = (h) => { const d = new Date(Date.now() + 9 * 3600000); d.setUTCHours(h, 0, 0, 0); return new Date(d.getTime() - 9 * 3600000); };
+  const open = async (size, on, first = false) => {
+    const [width, height] = SIZES[size];
+    const ctx = await browser.newContext({ viewport: { width, height }, deviceScaleFactor: argv.includes('--2x') ? 2 : 1, reducedMotion: 'reduce' });
+    const page = await ctx.newPage(); page.errs = [];
+    page.on('pageerror', e => page.errs.push(String(e.message || e).slice(0, 160)));
+    await page.clock.setFixedTime(at(15));
+    await page.addInitScript(() => { window.__mhSupabaseStubbed = ['assistant_life_friend']; localStorage.setItem('mh_assistant_life_ui_v2', 'true'); window.__mhKeepRoomFold = true; });
+    for (const s of [quietBootSeed(), updateNoticeSeed(), oneTimeNoticeSeed()]) await page.addInitScript(s);
+    await page.addInitScript(seed, { storyIds: STORY_IDS, introKeys: INTRO_KEYS, life: true, intro: first, bondAll: 40 });
+    await page.addInitScript((v) => { const t = setInterval(() => { try { if (typeof RELEASE_FLAGS !== 'undefined') { RELEASE_FLAGS.assistantLifeNowHouse = v; clearInterval(t); } } catch {} }, 2); }, on);
+    await page.route(/supabase|functions\/v1/, r => r.fulfill({ status: 200, contentType: 'application/json', body: '[]' }));
+    await page.goto(url, { waitUntil: 'domcontentloaded' });
+    await toHome(page); await waitFaces(page); await finishTalk(page);
+    await page.locator('[data-home-assistant-life]').first().click({ timeout: 20000 });
+    await page.locator('[data-assistant-life-intro]').waitFor({ state: 'detached', timeout: 8000 }).catch(() => {});
+    return page;
+  };
+  const put = async (page, [, hour, life]) => {
+    await page.clock.setFixedTime(at(hour));
+    await page.evaluate((h) => { document.documentElement.setAttribute('data-mh-tod', h < 10 ? 'morning' : h < 16 ? 'day' : h < 18 ? 'evening' : 'night'); ASSISTANT_LIFE_STORE.emit(); }, hour); await page.waitForTimeout(150);
+    await page.evaluate((m) => { const l = ASSISTANT_LIFE_STORE.state.life; ASSISTANT_LIFE_STORE.set({ life: { ...l, groups: m.groups, solo: m.solo, watched: m.watched || [] } }); }, life);
+    await page.waitForFunction(() => [...document.querySelectorAll('[data-alu-scene] img, .lfn-panel img')].every(i => i.complete && i.src), null, { timeout: 6000 }).catch(() => {});
+    await page.waitForTimeout(300);
+  };
+  const shot = (page, size, name) => (SHOTS ? page.screenshot({ path: path.join(SHOTS, `${size}-${name}.png`) }) : null);
+  const measure = () => {
+    const bad = [], tabs = document.querySelector('[data-alu-tabs]').getBoundingClientRect(), top = document.querySelector('[data-alu-top]').getBoundingClientRect();
+    const panel = document.querySelector('[data-lfn-panel]');
+    for (const b of panel.querySelectorAll('button')) {
+      const r = b.getBoundingClientRect(), t = (b.innerText || '').replace(/\s+/g, ' ');
+      if (r.top < top.bottom - 1 || r.bottom > tabs.top + 1 || r.left < 0 || r.right > innerWidth + 1) bad.push(`見えない: ${t}`);
+      if (r.height < 43.5 || r.width < 43.5) bad.push(`小さい: ${t} ${Math.round(r.width)}×${Math.round(r.height)}`);
+      const hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); if (hit !== b && !b.contains(hit) && !b.disabled) bad.push(`隠れている: ${t}`);
+      for (const e of [b, ...b.querySelectorAll('*')]) if (e.scrollWidth > e.clientWidth + 1 && e.clientWidth && getComputedStyle(e).display !== 'inline') bad.push(`はみ出す: ${t}`);
+    }
+    for (const e of [...panel.querySelectorAll('*')]) if (e.childElementCount === 0 && e.textContent.trim() && e.tagName !== 'STYLE' && parseFloat(getComputedStyle(e).fontSize) < 11) bad.push(`字が小さい: ${e.textContent}`);
+    const t = document.querySelector('[data-lfn-title]').getBoundingClientRect(), s = document.querySelector('[data-alu-scene]').getBoundingClientRect();
+    if (t.left < s.left || t.right > s.right) bad.push('名前の札が絵の外');
+    const who = [...document.querySelectorAll('[data-lfn-who]')].map(e => e.getBoundingClientRect());
+    if (who.some(r => r.bottom > s.bottom + 1 || r.top < s.top)) bad.push('人が絵の外');
+    const go = document.querySelector('.lfn-go');
+    return { bad: [...new Set(bad)], who: who.length + document.querySelectorAll('[data-alu-scene] [data-assistant-life-roomview]').length, go: go.innerText.split('\n')[0], scene: Math.round(s.height) };
+  };
+  const run = async (size) => {
+    const page = await open(size, true);
+    for (const s of STATES) {
+      await put(page, s); await shot(page, size, s[0]);
+      const m = await page.evaluate(measure);
+      check(`①② ${size} ${s[0]}: 押す物が全部見える・${s[3]}人・「${s[4]}」`, !m.bad.length && m.who === s[3] && m.go === s[4], [...m.bad, `${m.who}人`, m.go, `絵の高さ ${m.scene}`].join(' / '));
+    }
+    const press = (sel) => page.locator(sel).first().click({ timeout: 4000 }), see = (sel) => page.locator(sel).first().waitFor({ state: 'visible', timeout: 5000 }).then(() => true, () => false);
+    await page.clock.setFixedTime(at(15)); await put(page, STATES[0]);
+    await press('[data-lfn-rooms]'); let ok = await see('[data-assistant-life-room="mua"]'); await page.waitForTimeout(500); await shot(page, size, 'rooms');
+    await press('[data-lfn-rooms-back]'); check(`③ ${size} みんなの部屋 → 家の断面図 → 戻る`, ok && await see('[data-lfn="now"]'));
+    await press('[data-assistant-life-today-act="talk"]'); ok = await see('[data-lfn-pick="kiki"]'); await shot(page, size, 'pick'); await press('[data-lfn-pick="kiki"]');
+    check(`③ ${size} 話す → だれと → ききの部屋`, ok && await see('[data-assistant-life-room-sheet="kiki"]')); await press('[data-assistant-life-roomview-close]');
+    await press('[data-assistant-life-today-act="give"]'); check(`③ ${size} 贈る → 贈る窓`, await see('[data-assistant-life-give-actions]')); await shot(page, size, 'give');
+    await press('[data-assistant-life-give-cancel]');
+    await press('[data-lfn-photo]'); check(`③ ${size} 次の写真 → 2人のアルバム`, await see('[data-assistant-peer-album="kiki-mua"]')); await press('[data-assistant-peer-album-close]');
+    await press('[data-lfn-letters]'); check(`③ ${size} 手紙 → フレンド`, await see('[data-assistant-life-icon="visit"][aria-selected="true"]')); await press('[data-assistant-life-icon="house"]');
+    await press('[data-assistant-life-today-act="watch"]'); check(`③ ${size} 2人を見る → 場面`, await see('[data-assistant-life-scene="cafe"]'));
+    check(`${size} ページのエラーなし`, !page.errs.length, page.errs.join(' / '));
+    await page.context().close();
+    const p1 = await open(size, true, true); await put(p1, STATES[0]); await shot(p1, size, 'first'); const m1 = await p1.evaluate(measure);
+    check(`② ${size} 初めての人: 主は「2人を見る」・部屋と遊び方`, !m1.bad.length && m1.go === '2人を見る' && await p1.locator('[data-lfn-first] [data-assistant-life-guide-open]').count() === 1 && await p1.locator('[data-lfn-photo]').count() === 0, m1.bad.join(' / '));
+    await p1.locator('[data-assistant-life-guide-open]').click(); await p1.locator('[data-assistant-life-typed-guide]').waitFor({ timeout: 4000 }).catch(() => {});
+    check(`③ ${size} 初めての人: 遊び方 → 見かたの窓`, await p1.locator('[data-assistant-life-typed-guide]').count() === 1); await p1.context().close();
+    const p0 = await open(size, false); await put(p0, STATES[0]); await shot(p0, size, 'off');
+    check(`④ ${size} 印が切なら今までの家`, await p0.locator('[data-lfn], .lfn-panel').count() === 0 && await p0.locator('[data-assistant-life-room]:visible').count() === 8 && await p0.locator('[data-alu-goal-kind]').count() === 4); await p0.context().close();
+  };
+  try { await Promise.all(opt('--sizes', 'tate,yoko,small,semi,pc').split(',').map(s => run(s).catch(e => check(`${s} 最後まで動く`, false, String(e.message).split('\n')[0])))); }
+  finally { await browser.close(); server.close(); }
+  console.log(failed ? `\nNG ${failed}件` : '\nすべてOK'); process.exit(failed ? 1 : 0);
+})().catch(e => { console.error(e); process.exit(1); });
