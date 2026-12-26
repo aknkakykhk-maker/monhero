@@ -817,7 +817,7 @@ const beatQuestTurnDone = async (result, quest) => {
     if (lg && L && L.q === quest) { lg.nn = L.n; if (lg.k === 'ally') lg.nd = Math.max(0, Math.min(lg.v, Math.round(L.dealt))); }
     // 武器のわざを打った手は、その場で熟練を足す(段3・メインでもサブでも・閉じても残る)。武器のキーが読めていない時は足さない
     const wm = s.wok ? beatQuestWeaponsAddFromLog(s.weapons, nb.log.slice(s.battle.log.length)) : null;
-    if (nb.run && nb.run.lap) nb.run.hand = true; // 1回でも演奏した戦いは、連勝とボスまでの進みが大きく増える
+    if (nb.run && nb.run.lap) nb.run.hand = true; // 1回でも演奏した戦いは、今日の勝利に数える
     const res = beatQuestTurnResolve(s, beatQuestRunSettle(nb));
     return wm && wm.weapons !== s.weapons ? { ...res, weapons: wm.weapons, ...(wm.ups.length ? { wup: { n: ((s.wup && s.wup.n) || 0) + 1, ups: wm.ups } } : {}) } : res;
   });
