@@ -51,6 +51,13 @@ const quickAnywhereFloatHits = (el, spot, known = null) => {
   if (typeof document === 'undefined' || !el) return 0;
   const R = quickAnywhereFloatRect(el, spot);
   let hits = 0;
+  // 窓(aria-modal)がかぶっている間は、ボタンに重ならなくても隠す。画面の箱の中に描いた窓は、重なり順の数字が大きくても帯の下になり、
+  //   窓の中の字に帯が乗る(2026-12-26 ログインボーナスの「ダイヤ ×3,000」に遠征の札。社長 r1226-070)
+  for (const o of document.querySelectorAll('[role="dialog"][aria-modal="true"]')) {
+    if (o.contains(el) || o.closest('[data-quick-anywhere-detail]') || getComputedStyle(o).visibility === 'hidden') continue;
+    const r = o.getBoundingClientRect();
+    if (Math.min(R.right, r.right) - Math.max(R.left, r.left) > 1 && Math.min(R.bottom, r.bottom) - Math.max(R.top, r.top) > 1) hits++;
+  }
   for (const o of document.querySelectorAll('button,a,[role=button],[data-quick-avoid]')) {
     if (o === el || el.contains(o) || o.contains(el) || o.closest('[data-quick-anywhere-detail]') || !o.getClientRects().length) continue;
     // 見えないことにしてある物(HOME の送る札の、外へ送ってある札など。aria-hidden)は数えない(2026-11-28 r1126-088 追記3)

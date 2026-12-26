@@ -23,8 +23,9 @@ const NG = (t) => { failed += 1; console.log(`NG: ${t}`); };
       if (flat.length) NG(`${at}: 平らなべた塗りのボタン ${flat.map((b) => `「${b.t}」`).slice(0, 4).join('・')}`);
       if (sc.says && r.says !== sc.says) NG(`${at}: 吹き出しが ${r.says} 個(${sc.says} 個のはず。文の切れ端ごとに分かれていないか)`);
       if (r.rows.length) NG(`${at}: 並んだボタンがずれている ${r.rows.slice(0, 3).map((d) => `「${d.a}」${d.ha}px と「${d.b}」${d.hb}px(上 ${d.top}・下 ${d.bottom}・字 ${d.text})`).join(' / ')}`);
+      if (r.chip) NG(`${at}: 遠征の札が窓の上に乗っている`);
       if (s.errs.length) NG(`${at}: 実行時のエラー ${s.errs[0].slice(0, 120)}`);
-      if (r.box === 'skin' && !flat.length && !r.rows.length && !s.errs.length && !(sc.says && r.says !== sc.says)) console.log(`OK: ${at}`);
+      if (r.box === 'skin' && !flat.length && !r.rows.length && !r.chip && !s.errs.length && !(sc.says && r.says !== sc.says)) console.log(`OK: ${at}`);
     }
     await s.close();
   }));

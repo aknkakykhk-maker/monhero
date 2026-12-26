@@ -638,6 +638,7 @@ SIX ÉTERNEL(BPM207)のEXPERTが毎秒4.56＝MASTERの上限4.6に迫ってい�
 | `node audio/eiki-boss-bgm-check.js` | エイキを勇者モンにしたムー戦だけで専用曲「綺季一閃 ～花雪に舞う詠姫～」をモード別曲より優先し、通常戦・デュラハン戦・供モンだけがエイキ・他の勇者では既存BGMを維持すること、BGMアレンジから選択・試聴できることを確認する。 |
 | `node audio/title-bgm-default-check.js` | タイトル画面のデフォルトBGMを「Monster Hero -Another-」へ変更したことを確認する。Monster HeroとMonster Hero -Another-は生成元が別の曲(同じ曲の高音質版ではない)であることを踏まえ、2曲ともBGMアレンジの選択・試聴・保存対象に含まれること、既定値がMonster Hero -Another-になっていること、起動時のタイトル再生が決め打ちの`'title'`ではなく`bgmArrangement.title`を参照していること、`normalizeBgmArrangement`を実際に切り出して「titleキーが無い旧保存・空の保存は新しい既定へ自動で解決される」「自分でタイトル曲(Monster Hero含む)を選んでいる人の保存は上書きされない」ことを検査する。 |
 | `node audio/bgm-arrangement-layout-check.js` | BGMアレンジのタブが、いちばん狭い端末でも1行に収まるかを実際に測る。配信している `monster-hero/tailwind.css` を読み込み、320／375／390pxのブラウザでカテゴリのタブとバトルモードのタブを描いて、行数・文字のはみ出し・44px以上の高さ・横スクロールの有無を見る。バトルモードのタブは公開前(4つ)と公開後(種族チャレンジを含む5つ)の両方を測るので、モードを足したのに列数を増やし忘れると2行になって検出できる。 |
+| `node audio/title-first-tap-sound-check.js` | 扉の1回目のタップで、タイトルの曲が本当に音として出るか(出口の波の大きさを測る)。曲が先に届く・あとから届く・長く押す・開き直し・iPhone の音の鍵のまね・消音。 |
 | `node audio/title-bgm-check.js` | iOS相当の自動再生制限を再現し、最初のタップだけでタイトルBGMが鳴るか、起動タップがトップ画面へ届いていないかを確認する。 |
 | `node audio/audio-route-check.js` | BGMのaudio要素が再生前にWeb Audioへ接続され、iOSのメディア再生経路へ漏れないことを確認する。 |
 | `node audio/tap-sound-trace.js` | 起動画面のタップからの出来事(イベント・再生・Web Audioの接続)を時系列で並べる。音まわりの調査用。 |
