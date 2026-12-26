@@ -29,6 +29,7 @@ const MH_ASSET_SOURCE = Object.freeze({
   headMs: 4000,     // 返事が来るまで待つ長さ
   stallMs: 6000,    // 途中で中身が届かなくなってから待つ長さ
   restMs: 600000,   // つながらなかったあと、Supabase を試さずに休む長さ
+  partCount: 3000000, // 曲の一部だけを読んだ分は、合わせてこの量(曲1本のおよその大きさ)になるごとに1本と数える
   reportMs: 5000,   // 読んだ数をまとめて知らせるまでの長さ
 });
 
@@ -82,14 +83,15 @@ const MH_ASSET_NET = (() => {
     return Array.from(d, (b) => b.toString(16).padStart(2, '0')).join('');
   };
   const failure = (reason, onlyThis = false) => { const e = new Error(`asset source: ${reason}`); e.reason = reason; e.onlyThis = onlyThis; return e; };
-  const download = async (cfg, name, key) => {
+  // range({ from, to }・to は含まない)を渡すと、その所だけを頼む。返り値は { bytes, whole }(whole … 曲の全部が届いた)
+  const download = async (cfg, name, key, range = null) => {
     const abort = new AbortController();
     let timer = null, timedOut = false;
     const arm = (ms) => { clearTimeout(timer); timer = setTimeout(() => { timedOut = true; abort.abort(); }, ms); };
     try {
       arm(cfg.headMs);
-      // 余計な見出しは付けない(付けると、別の場所からの読み込みの下調べ(OPTIONS)が1往復増える)
-      const res = await fetch(`${cfg.base}${name}`, { cache: 'force-cache', credentials: 'omit', signal: abort.signal });
+      // 余計な見出しは付けない(付けると、別の場所からの読み込みの下調べ(OPTIONS)が1往復増える。Range は、決まりでは下調べの要らない見出し)
+      const res = await fetch(`${cfg.base}${name}`, { cache: 'force-cache', credentials: 'omit', signal: abort.signal, ...(range ? { headers: { Range: `bytes=${range.from}-${range.to - 1}` } } : {}) });
       if (!res.ok) throw failure('http', res.status === 400 || res.status === 404); // 置き場に無い物は 400 で返る
       arm(cfg.stallMs);
       let bytes;
@@ -107,12 +109,27 @@ const MH_ASSET_NET = (() => {
         bytes = n === buf.length ? buf.buffer : buf.slice(0, n).buffer;
       } else bytes = await res.arrayBuffer();
       clearTimeout(timer);
+      // 一部だけの返事は、印の照合ができないので長さを見る(置き場の名前が中身の印なので、別の版の中身は返らない)
+      if (range && res.status === 206) {
+        if (bytes.byteLength !== range.to - range.from) throw failure('net');
+        return { bytes, whole: false };
+      }
       if ((await digestKey(bytes)) !== key) throw failure('hash', true);
-      return bytes;
+      return { bytes, whole: true };
     } catch (e) {
       throw (e && e.reason) ? e : failure(timedOut ? 'timeout' : 'net');
     } finally { clearTimeout(timer); }
   };
+
+  const failed = (cfg, key, e) => {
+    stats.fail++; stats.last = e.reason;
+    const offline = typeof navigator !== 'undefined' && navigator.onLine === false;
+    if (e.onlyThis) badKeys.add(key); // その曲だけ。ほかの曲は休ませない
+    else if (!offline) restUntil = Date.now() + cfg.restMs;
+    if (!offline) { ngReasons.push(e.reason); queueReport(); }
+    return null;
+  };
+  const resting = (key) => serverOff || badKeys.has(key) || Date.now() < restUntil;
 
   const load = async (cfg, path, key) => {
     const kind = kindOf(path), name = `${key}.${kind.ext}`;
@@ -126,29 +143,23 @@ const MH_ASSET_NET = (() => {
     clearTimeout(waiting);
     if (kept === 'late') { stats.last = 'cache-late'; return null; }
     if (kept) { stats.cached++; stats.last = 'cache'; return kept; }
-    if (serverOff || badKeys.has(key) || Date.now() < restUntil) return null;
+    if (resting(key)) return null;
     try {
-      const bytes = await download(cfg, name, key);
+      const { bytes } = await download(cfg, name, key);
       stats.far++; stats.last = 'supabase';
       okNames.push(name); queueReport();
       // ためるのは待たない(容量いっぱいなどで失敗しても、音は鳴らす)
       if (cache) cache.put(localKey(path, key), asResponse(bytes, kind)).catch(() => {});
       return bytes;
-    } catch (e) {
-      stats.fail++; stats.last = e.reason;
-      const offline = typeof navigator !== 'undefined' && navigator.onLine === false;
-      if (e.onlyThis) badKeys.add(key); // その曲だけ。ほかの曲は休ませない
-      else if (!offline) restUntil = Date.now() + cfg.restMs;
-      if (!offline) { ngReasons.push(e.reason); queueReport(); }
-      return null;
-    }
+    } catch (e) { return failed(cfg, key, e); }
   };
 
+  const ask = () => { if (!asked) { asked = true; sendReport(true); } };
   // 中身(ArrayBuffer)を返す。null なら、呼んだ側が今までどおり GitHub Pages から読む
   const fetchBytes = async (path, key) => {
     const cfg = setting();
     if (!wants(cfg, path, key)) return null;
-    if (!asked) { asked = true; sendReport(true); }
+    ask();
     let entry = running.get(key);
     if (!entry) {
       entry = { users: 0, job: load(cfg, path, key).finally(() => running.delete(key)) };
@@ -164,5 +175,23 @@ const MH_ASSET_NET = (() => {
     const bytes = await fetchBytes(path, key);
     return bytes ? asResponse(bytes, kindOf(path)) : null;
   };
-  return { fetchBytes, fetchResponse, stats: () => ({ ...stats, serverOff, resting: Date.now() < restUntil }) };
+  // 曲の一部(from から to の手前まで)だけを読む。返り値は { bytes, whole } か null(null なら、呼んだ側が GitHub Pages から読む)。
+  // 端末にためた曲から切り出すのは呼んだ側(14-audio.jsx の fetchAudioPart)がする。ここで読んだ一部は、端末にはためない
+  // 数の知らせは曲1本の大きさで数えられるので、一部を読むたびに送ると何倍にもなる。partCount ごとに1本とする
+  let partBytes = 0;
+  const fetchPart = async (path, key, from, to) => {
+    const cfg = setting();
+    if (!wants(cfg, path, key) || !(from >= 0 && to > from)) return null;
+    ask();
+    if (resting(key)) return null;
+    const name = `${key}.${kindOf(path).ext}`;
+    try {
+      const got = await download(cfg, name, key, { from, to });
+      stats.far++; stats.last = 'supabase';
+      partBytes += got.bytes.byteLength;
+      if (partBytes >= cfg.partCount) { partBytes %= cfg.partCount; okNames.push(name); queueReport(); }
+      return got;
+    } catch (e) { return failed(cfg, key, e); }
+  };
+  return { fetchBytes, fetchPart, fetchResponse, stats: () => ({ ...stats, serverOff, resting: Date.now() < restUntil }) };
 })();
