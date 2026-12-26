@@ -79,7 +79,10 @@ const useHomeTalkSpot = (fitLv = -1) => {
       const width = beside ? Math.max(180, wall - left) : size.wide ? Math.min(560, Math.max(300, wall - left)) : Math.min(IW - 16, size.max);
       // 周回の札(右上)に ✕ がかからないように、その下へ下げる
       const lap = document.querySelector('button[data-quick-anywhere][data-screen="HOME"]'), l = lap ? lap.getBoundingClientRect() : null;
-      const top = beside ? bb.top + 7 : Math.max(base + size.gap, l && l.width && l.left < left + width + 10 ? l.bottom + 16 : 0);
+      // 縦は遠征の定位置を先に空ける。移動後のボタンを測ると吹き出しと互いに押し合う。
+      const trip = kind !== 'land' && document.querySelector('[data-expedition-chip]') && rib?.querySelector('[data-quick-anywhere-slot]')?.getBoundingClientRect();
+      const tripBottom = trip?.width && trip.left < left + width + 10 ? trip.bottom + 36 : 0; // 上へ出る会話の印も含む
+      const top = beside ? bb.top + 7 : Math.max(base + size.gap, l && l.width && l.left < left + width + 10 ? l.bottom + 16 : 0, tripBottom);
       const next = { kind, left: Math.round(left), top: Math.round(top), width: Math.round(width), dx: Math.round(left - n.left), dy: Math.round(top - base), maxH: Math.round(m.bottom - top - 12), signX: Math.round((bb ? bb.right + 12 : m.left + 8) - left), signY: Math.round((bb ? bb.top + 12 : base) - top), bandB: Math.round(base - top), fitLv };
       setSpot(p => (p && Object.keys(next).every(k => p[k] === next[k]) ? p : next));
     };

@@ -12579,9 +12579,11 @@ function MonsterHeroGame() {
     return (<>
       {gameState === 'HOME' && !assistantLifeOpenNow && !successScreenOpen && onboarded && (
         <QuickAnywhereFloat screen="HOME" data-home-refresh={homeRefreshEnabled ? '' : undefined} data-expedition-chip={expeditionChip === null ? 'new' : expeditionChip} aria-label={expeditionChip === null ? '遠征を開く' : `遠征 ${expeditionChip}周ぶん。押すと受け取り`} onClick={() => openExpedition('open')}
-          className="z-[70] flex flex-col items-center justify-center rounded-2xl border border-amber-300/70 bg-slate-950/90 px-2 text-[11px] font-black leading-[16px] text-white active:translate-y-px" style={{ minHeight: 44, minWidth: 84, maxWidth: 98 }}>
-          <span>遠征</span><span className="max-w-full truncate text-[13px] tabular-nums" style={{ color: '#fde047' }}>{expeditionChip === null ? '始める' : `${expeditionChip.toLocaleString()}周ぶん`}</span>
-          {expeditionNew.badge && <span data-expedition-new className="absolute rounded-full bg-red-600 px-1.5 text-[10px] font-black leading-[16px] text-white" style={{ top: -8, right: -4 }}>NEW</span>}
+          className="mh-expedition-chip z-[70]" data-full={expeditionChip >= 1000 ? '' : undefined}>
+          <img src="images/home-expedition/compass.webp" alt="" draggable={false}/>
+          <strong>遠征</strong>
+          <span className="laps">{expeditionChip === null ? '始める' : <><b>{expeditionChip.toLocaleString('ja-JP', expeditionChip >= 100000 ? { notation: 'compact', maximumSignificantDigits: 3 } : undefined)}</b><small>周</small></>}</span>
+          {expeditionNew.badge && <span data-expedition-new>NEW</span>}
         </QuickAnywhereFloat>)}
       {gameState === 'HOME' && !assistantLifeOpenNow && !successScreenOpen && expeditionNew.hint && !expeditionHintHoldRef.current && activeAssistant && !quickGuideBusy && !quickGuideActive && !xmasNovelOpen
         && !rhythmEventStoryPending && !rhythmHellGuide && !onboardingPreview && !(RELEASE_FLAGS.friends===true && friendRequestInfo.count>0 && friendNoticeDismissed!==(friendRequestInfo.ids||[]).join(',')) && (
