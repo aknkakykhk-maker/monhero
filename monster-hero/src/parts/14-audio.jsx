@@ -1679,6 +1679,8 @@ const Audio_ = (() => {
     // 実際に「止めても鳴り続ける・アレンジを閉じても鳴り続ける」不具合になっていた
     const request = previewRequest;
     previewKey = track.id;
+    // 鳴らさずに抜ける時は、自分がまだ最新なら「試聴中」の印を下ろし、場面の曲へ戻す。印が残ると、場面の曲を頼み直す所(音量を戻した時・取り直し)が止まり続ける(2026-12-26 ミハリ37)
+    const giveUp = () => { if (request === previewRequest && previewKey === track.id) stopPreview(true); return false; };
     // 通常BGM(playBGM)と同じく、タップが効いているうちに同期でresumeを始める。
     // 読み込みを待ってから初めてresumeすると、user activationが切れていて復帰できない端末がある
     resumeAudioCtxNoWait();
@@ -1691,12 +1693,12 @@ const Audio_ = (() => {
         longEntry = reuseSceneLong(track.src, rhythmLongSec());
       }
       if (!longEntry) { try { buffer = await loadBuffer(track.src, null, false, true); rememberSongBuffer(track.src); } catch (e) { if (!e || !e.longEntry) throw e; longEntry = e.longEntry; } }
-      if (request !== previewRequest || previewKey !== track.id || !enabled || pageHidden || bgmVolumePct <= 0) return false;
-      const ctx = await ensureAudioCtxRunning(); if (!ctx) return false;
+      if (request !== previewRequest || previewKey !== track.id || !enabled || pageHidden || bgmVolumePct <= 0) return giveUp();
+      const ctx = await ensureAudioCtxRunning(); if (!ctx) return giveUp();
       // ensureAudioCtxRunning も待つので、そのあいだに止められていないかもう一度見る
       if (request !== previewRequest) return false;
       let long = null;
-      if (longEntry) { long = await openLongSong(ctx, longEntry); if (request !== previewRequest || ctx !== getAudioCtx() || !bgmGain) { long.release(); return false; } }
+      if (longEntry) { long = await openLongSong(ctx, longEntry); if (request !== previewRequest || ctx !== getAudioCtx() || !bgmGain) { long.release(); return giveUp(); } }
       stopOthers(); // 試聴を読み込んでいる間に、場面の曲が鳴り始めている事がある。2つ重ねない(2026-12-26 ミハリ37)
       applyTrackGain(track);
       let source;
@@ -1704,7 +1706,7 @@ const Audio_ = (() => {
         source = { buffer: null, longSong: long, onended: null, stop: () => long.release(), disconnect: () => {} };
         previewSource = source;
         source.onended = () => { if (previewSource === source) stopPreview(true); };
-        if (long.playFrom(0, bgmGain, () => { const f = source.onended; if (f) f(); }, { loop: track.loop !== false }) === false) { if (previewSource === source) { previewSource = null; previewKey = null; } return false; }
+        if (long.playFrom(0, bgmGain, () => { const f = source.onended; if (f) f(); }, { loop: track.loop !== false }) === false) { if (previewSource === source) previewSource = null; return giveUp(); }
       } else {
         source = ctx.createBufferSource(); source.buffer = buffer; source.loop = track.loop !== false; source.connect(bgmGain); previewSource = source;
         source.onended = () => { if (previewSource === source) stopPreview(true); }; source.start(0);
@@ -2446,6 +2448,7 @@ const Audio_ = (() => {
       if (request !== bgmRequest || !enabled || pageHidden) return;
       stopJingles(); stopOthers();
       const ctx = await ensureAudioCtxRunning(); if (!ctx) return;
+      if (request !== bgmRequest || !enabled || pageHidden) return; // 出口を待つ間に別の曲が頼まれたら、重ねない
       const source = ctx.createBufferSource(); source.buffer = buffer; source.connect(bgmGain); jingleSource = source;
       const backToBGM = () => { if (jingleSource !== source) return; stopJingles(); if (currentKey) playBGM(currentKey); };
       source.onended = backToBGM;

@@ -12,6 +12,7 @@
 //   ・通信が切れていて曲が取れなくても、つながり直せば、触らなくても鳴り始める
 //   ・別のアプリへ切り替えて戻る・ほかの曲に替えてから戻す、のあとも鳴る(社長の端末では、どちらも無音から直った操作)
 //   ・曲を取り損ねた後に試聴を押しても、場面の曲と試聴が重ならない
+//   ・音量0のまま試聴を押しても、音量を戻せば場面の曲が鳴る / 取り損ねた後のジングルも、取り直しに消されない
 //   ・音をずっと取り上げられたままの時、1回のタップで出口を作り直すのは1回まで
 //   ・画面を出したまま iOS に音を取り上げられた(interrupted)・時計だけ止まった後も、次の1回のタップで鳴る(マイクを使うアプリがある時など)
 // 外へはつながない(ローカルのサーバーだけ)
@@ -172,6 +173,26 @@ const RIG = (lock) => {
       check(`${name}: ${byTap ? '取り直しと同じ指で試聴を押しても' : '取り直しの時間が来ても'}、重ならず試聴が鳴る。止めると場面の曲へ戻る`, missed && got.most === 1 && got.last === 'preview' && got.back !== null && got.backTo === scene && got.now === scene, { missed, ...got });
     }
   };
+  const quiet = async (name, page) => {
+    const got = await page.evaluate(async () => {
+      const key = Audio_.currentBgmKey(); Audio_.setBgmVolume(0); const ok = await Audio_.previewBGM('melo_battle_5');
+      await new Promise((r) => setTimeout(r, 300)); Audio_.setBgmVolume(100); const ms = await window.__heard(6000), now = window.__mhAudioDebug().playing[0] || {};
+      return { ok, ms, kind: now.kind, same: now.key === key };
+    });
+    check(`${name}: 音量0で試聴を押しても、音量を戻すと場面の曲が鳴る`, got.ok === false && got.ms !== null && got.kind === 'bgm' && got.same, got);
+    // 場面の曲を取り損ねる → ジングルを読み込んでいる間に、取り直しの時間が来る
+    let open = false;
+    const src = await page.evaluate(() => BGM_TRACK_BY_ID.melo_winter_fall.src.split('/').pop());
+    await page.route((u) => decodeURIComponent(u.pathname).endsWith('/' + src), (r) => (open ? r.continue() : r.abort()).catch(() => {}));
+    await page.route((u) => /jingle-victory/.test(u.pathname), async (r) => { await new Promise((x) => setTimeout(x, 3500)); r.continue().catch(() => {}); });
+    await page.evaluate(() => { Audio_.stopBGM(); Audio_.playBGM('melo_winter_fall'); }); await page.waitForTimeout(500); open = true;
+    const j = await page.evaluate(async () => {
+      Audio_.playJingle('victory'); const order = []; const t0 = performance.now(); let most = 0;
+      while (performance.now() - t0 < 16000 && order[order.length - 1] !== 'bgm') { const p = window.__mhAudioDebug().playing; if (p[0] && order[order.length - 1] !== p[0].kind) order.push(p[0].kind); most = Math.max(most, window.__songSources()); await new Promise((r) => setTimeout(r, 40)); }
+      return { order, most };
+    });
+    check(`${name}: 取り損ねた後のジングルが鳴り、終わると場面の曲へ戻る`, j.order.join() === 'jingle,bgm' && j.most <= 1, j);
+  };
   const allTaken = async (name, page, tap) => {
     const before = await page.evaluate(() => { window.__allTaken = true; return window.__mhAudioDiagnose().rebuilds; });
     await tap(); await page.waitForTimeout(1300);
@@ -181,6 +202,7 @@ const RIG = (lock) => {
     check(`${name}: 音が返れば、次の1回のタップで鳴る`, await page.evaluate(() => window.__heard(6000)) !== null, 0);
   };
   const jobs = [
+    ['音量0の試聴・ジングル', { lock: false, then: quiet }],
     ['取り損ねた後の試聴', { lock: false, then: overlap }],
     ['切り替えて戻る・曲を替えて戻す', { then: leave }],
     ['音をずっと取り上げられたまま', { then: allTaken }],
