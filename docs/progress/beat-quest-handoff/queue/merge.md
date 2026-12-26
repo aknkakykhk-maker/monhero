@@ -252,6 +252,7 @@
 | help-text-raid-1226 | ヘルプくん | claude/help-text-raid-1226 | 32ab288ce9794b2cf094a9de42bf0191576db4ad | 2026-12-26 11:06 | 2026-12-26 11:11 | 処理中 | [#11008](https://github.com/aknkakykhk-maker/monhero/pull/11008) | PRを作った。CI待ち |
 | bq127-save | ビークエくん127 | claude/beat-quest-save-127 | bb04e186e19ace60bd4721331411ba84ddb0fe1e | 2026-12-26 11:11 | 2026-12-26 11:22 | 準備済み | 未作成 | 記録の直し(窓口の依頼・ミハリ34確認)。手元の検査OK。main 95475dbf まで取り込み済み |
 | r1223-938 | ミッションくん | claude/mission-go-1226 | 3907bdb49f0593bd9ff9f099ff2bfad37777a7b2 | 2026-12-26 11:06 | 2026-12-26 12:04 | 準備済み | [#11007](https://github.com/aknkakykhk-maker/monhero/pull/11007) | 直して送り直し。CI 待ち(r1223-954・970) |
+| raid-remaining-320-1226 | ヘルプくん | claude/raid-remaining-320-1226 | f5558eb17a6b1badd4752f2f6a54715f73f51273 | 2026-12-26 12:28 | 2026-12-26 12:28 | 準備済み | 未作成 | 幅320のレイドの残り回数の切れ(検査473本合格・写真OK r1223-995・束80へ載せる予定) |
 
 ## 12月22日朝の切り替えに備えた控え（コーデックス12）
 
