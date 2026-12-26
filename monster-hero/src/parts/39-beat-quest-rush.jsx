@@ -56,9 +56,12 @@ const beatQuestRushHitOf = (power, rate) => {
 // 始める。notes … 叩く数の合計 / sec … 曲の長さ / allies … 攻撃する子の数。looks … 出てくる手下の並び(画面が使う)
 const beatQuestRushStart = ({ no, diff = 'HARD', seed, power, notes, sec, allies = 3, looks = [] }) => {
   const n = Math.max(1, Math.floor(Number(notes) || 0)), s = Math.max(1, Number(sec) || 0), hits = Math.max(1, Math.min(n, Math.round(s / BEAT_QUEST_RUSH.hitSec)));
-  const hp = beatQuestRushHp(power.hp, 0);
-  return { no, diff, seed: seed >>> 0, power, notes: n, hits, allies: Math.max(1, allies), looks, per: (s / BEAT_QUEST_RUSH.turnSec) * BEAT_QUEST_RUSH.keep / hits,
-    n: 0, w: 0, turn: 0, cn: 0, cw: 0, end: Math.round(n / hits), kills: [], hp, hpMax: hp, dealt: 0 };
+  return beatQuestRushReset({ no, diff, seed: seed >>> 0, power, notes: n, hits, allies: Math.max(1, allies), looks, per: (s / BEAT_QUEST_RUSH.turnSec) * BEAT_QUEST_RUSH.keep / hits });
+};
+// 数えを始まりへ戻す(始める時・リスタート)。終わって受け取った後は戻さない
+const beatQuestRushReset = (R) => {
+  if (!R || R.ended) return R; const hp = beatQuestRushHp(R.power.hp, 0);
+  return Object.assign(R, { n: 0, w: 0, turn: 0, cn: 0, cw: 0, end: Math.round(R.notes / R.hits), kills: [], hp, hpMax: hp, dealt: 0 });
 };
 // 1つ叩くたび。w … 判定の重み(BEAT_QUEST_RATE_W)。攻撃の時だけ { who, dmg, ko:[倒した敵], boss } を返し、ほかは null。R をその場で書き換える(毎回の作り直しをしない)
 const beatQuestRushTap = (R, w) => {

@@ -179,24 +179,19 @@ function BgmSquareArt({ trackId, large = false }) {
     {jacket ? <img key={jacket} src={large ? bgmJacketLarge[jacket] || jacket : jacket} alt="" loading={large ? undefined : 'lazy'} decoding="async" draggable={false}/> : <><BgmPlacePic src={BGM_DISC_ART[art] || BGM_DISC_ART.stage}/>{tint ? <s style={{ background: tint }}/> : null}</>}
   </Box>;
 }
-// 下から出る選ぶ所(ジャンル・並べ替え)。形はモンヒロビートの曲選びと同じ
+// 下から出る選ぶ所(ジャンル・並べ替え)。窓は共通の部品(紫の石)。
 function BgmPickSheet({ kind, title, items, value, countOf = null, onPick, onClose }) {
   const box = useRef(null);
   useEffect(() => { const on = box.current && box.current.querySelector('[aria-pressed="true"]'); if (on) on.focus({ preventScroll: true }); }, []);
-  return <div {...{ [`data-rhythm-${kind}-sheet`]: '' }} className="fixed inset-0 z-[9000] flex items-end justify-center" style={{ backgroundColor: 'rgba(0,0,0,0.72)' }} onClick={onClose}>
-    <section ref={box} role="dialog" aria-modal="true" aria-label={title} onClick={e => e.stopPropagation()} onKeyDown={e => { if (e.key === 'Escape') { e.stopPropagation(); onClose(); } }}
-      className="max-h-[80%] w-full max-w-md overflow-y-auto rounded-t-3xl border-t border-cyan-300/60 bg-slate-900 p-4" style={{ paddingBottom: 'calc(1rem + var(--mh-sa-bottom))' }}>
-      <h3 className="text-sm font-black text-white">{title}</h3>
-      <div className="mt-3 space-y-1.5">{items.map(item => (
-        <button key={item.id} type="button" {...{ [`data-rhythm-${kind}-option`]: item.id }} aria-pressed={item.id === value} onClick={() => onPick(item.id)}
-          className="flex min-h-[52px] w-full items-center justify-between gap-2 rounded-xl border-2 px-3 text-left">
-          <span className="min-w-0"><b className="block text-[13px] font-black text-white">{item.label}</b><small className="block text-[11px] font-bold text-slate-400">{item.note}</small></span>
-          {countOf ? <small className="shrink-0 text-[11px] font-black tabular-nums text-slate-300">{countOf(item)}曲</small> : null}
-        </button>
-      ))}</div>
-      <button type="button" {...{ [`data-rhythm-${kind}-close`]: '' }} onClick={onClose} className="mt-3 min-h-[52px] w-full rounded-xl bg-slate-700 text-sm font-black text-white">閉じる</button>
-    </section>
-  </div>;
+  return <ModalSheet title={title} place="bottom" stone="violet" onClose={onClose} dataProps={{ [`data-rhythm-${kind}-sheet`]: '', onKeyDown: e => { if (e.key === 'Escape') { e.stopPropagation(); onClose(); } } }}
+    footer={<ModalSheetButton back {...{ [`data-rhythm-${kind}-close`]: '' }} onClick={onClose}>閉じる</ModalSheetButton>}>
+    <div ref={box} className="space-y-2">{items.map(item => (
+      <button key={item.id} type="button" {...{ [`data-rhythm-${kind}-option`]: item.id }} aria-pressed={item.id === value} onClick={() => onPick(item.id)} className="mh-win-pick" style={{ minHeight: 54 }}>
+        <span className="min-w-0 flex-1"><b className="block text-[13px] font-black">{item.label}</b><small className="block text-[11px] font-bold opacity-80">{item.note}</small></span>
+        {countOf ? <small className="shrink-0 text-[11px] font-black tabular-nums">{countOf(item)}曲</small> : null}
+      </button>
+    ))}</div>
+  </ModalSheet>;
 }
 function BgmScenePicker({ scene, sceneLabel, current, muted, volume, sort, onSort, onDecide, onBack }) {
   ensureRefreshBeatCss();
@@ -266,11 +261,11 @@ function BgmScenePicker({ scene, sceneLabel, current, muted, volume, sort, onSor
               <div className="flex"><RhythmFitTitle key={pick} song={{ displayName: bgmTrackName(pick) }} maxPx={18} oneMinPx={15} minPx={11} lines={3} maxH={58} lastH={58} className="block min-w-0 flex-1 overflow-hidden font-black leading-[1.15] text-white"/></div>
             </div>
             <div data-rhythm-song-stats className="min-w-0" style={{ gridArea: 'stats' }}><p className="mhs-b-sub">{badge(pick)}<small data-bgm-trial-state={mine} aria-live="polite" className={playing ? 'is-on' : ''}>{note}</small></p></div>
-            <div data-rhythm-song-act className="flex" style={{ gridArea: 'act' }}>
+            <PlateRow data-rhythm-song-act cols="var(--side,74px) minmax(0,1fr) var(--side,74px)" style={{ gridArea: 'act' }}>
               <PlateButton thin data-bgm-trial data-on={playing ? '1' : undefined} onClick={() => (playing ? stop() : void start(pick))}>{playing ? '止める' : '試し聴き'}</PlateButton>
               <PlateButton className="min-w-0 flex-1" data-bgm-decide disabled={pick === current} onClick={() => onDecide(pick)}>{pick === current ? 'いまの曲' : 'この曲にする'}</PlateButton>
               <PlateButton thin data-bgm-default disabled={pick === fallback} aria-label="デフォルトの曲に合わせる" onClick={toDefault}>デフォルト</PlateButton>
-            </div>
+            </PlateRow>
           </div>
         </aside>
       </div>
