@@ -187,6 +187,20 @@ const VIEWS = [
       await fine('③ 総合力の内わけ', '[data-power-breakdown]');
       const bodyH = await page.evaluate(() => { const b = document.querySelector('[data-monster-detail-body]'); return b ? b.clientHeight : -1; });
       check(`${T}③ 内わけを開いても、詳細の中身を見る場所が残る(縦の真ん中の欄が潰れない)`, vp.name !== '縦' || bodyH >= 200, String(bodyH));
+      // 背の低い縦画面(320×568)で内わけを開くと、中身の欄が 0px になり「魂格特性」が枠の外へ切れていた(2026-12-26)。下のボタンが全部押せて、中身を最後まで送れること
+      if (vp.name === '縦') {
+        await page.setViewportSize({ width: 320, height: 568 }); await page.waitForTimeout(400);
+        const low = await page.evaluate(() => {
+          const box = document.querySelector('[data-monster-detail-box]'), body = box.querySelector('[data-monster-detail-body]'), foot = box.querySelector('[data-rfc-grow]'), b = box.getBoundingClientRect();
+          const cut = [...foot.querySelectorAll('button')].filter((e) => { const r = e.getBoundingClientRect(), h = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return !(h && e.contains(h)) || r.bottom > b.bottom + 1; }).map((e) => e.innerText.replace(/\s+/g, ''));
+          box.scrollTop = box.scrollHeight; body.scrollTop = body.scrollHeight;
+          const end = body.lastElementChild.getBoundingClientRect().bottom <= foot.getBoundingClientRect().top + 1; box.scrollTop = 0; body.scrollTop = 0;
+          return { cut, end, buttons: foot.querySelectorAll('button').length };
+        });
+        check(`${T}③ 320×568 で内わけを開いても、下のボタンが全部押せて、中身を最後まで送れる`, low.buttons >= 4 && low.cut.length === 0 && low.end, JSON.stringify(low));
+        await shot('05b-内わけ-320');
+        await page.setViewportSize({ width: vp.w, height: vp.h }); await page.waitForTimeout(400);
+      }
       await page.locator('[data-power-breakdown-toggle]').first().dispatchEvent('click');
       await page.waitForTimeout(300);
       check(`${T}③ もう一度押すと閉じる`, await page.locator('[data-power-breakdown]').count() === 0);
