@@ -40,7 +40,7 @@
 //                            (公開の印の一覧 RELEASE_FLAGS には登録しない。登録の無い印は、いつも切として扱われる)
 const CHANGELOG = [
   {
-    date: "2026-12-26 10:42", type:'fix', group:'battle', status:'new', minor:true, title:'黒いサンタの報酬などの説明を直しました',
+    date: "2026-12-26 10:50", type:'fix', group:'battle', status:'new', title:'黒いサンタの報酬などの説明を直しました',
     items:[
       '参加賞は「1回でも挑戦した全員」と出ていましたが、正しくは、ダメージを与えた全員です。',
       '最後の段階の順位報酬は、期間中に倒したときだけ届きます。',
