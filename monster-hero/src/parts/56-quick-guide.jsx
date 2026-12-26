@@ -269,16 +269,17 @@ const QuickGuideOverlay = ({ guideId, pages, assistant, callName, onDone, onGoAu
             style={{ top: ring.top - pad, left: ring.left - pad, width: ring.width + pad * 2, height: ring.height + pad * 2, boxShadow: '0 0 0 9999px rgba(2,6,23,0.62), 0 0 18px rgba(252,211,77,0.75)' }}/>
         : <div aria-hidden="true" className="pointer-events-none fixed inset-0 bg-slate-950/60"/>}
       <div ref={panelRef} data-quick-guide-panel data-quick-guide-side={side || undefined}
-        className={`mh-gd-panel fixed ${side ? '' : 'left-1/2 w-[min(560px,calc(100vw-24px))] -translate-x-1/2'}`}
+        className={`mh-gd-panel tight fixed ${side ? '' : 'left-1/2 w-[min(560px,calc(100vw-24px))] -translate-x-1/2'}`}
         style={{ ...(side ? { top: sideTop, width: sideWidth, ...(side === 'right' ? { right: 8 } : { left: 8 }) }
           : atTop ? { top: 'calc(10px + var(--mh-sa-top, 0px))' } : { bottom: 'calc(10px + var(--mh-sa-bottom, 0px))' }) }}>
-        <div className="mb-1.5 flex items-center gap-2">
+        <div className="mb-1 flex items-center gap-2">
+          {side && assistant && <AssistantFace who={assistant} size={32} accent={assistant.accent} expression={line.e}/>}{/* 細い板では顔を題の横へ。吹き出しに幅を回す(字がはみ出さない) */}
           <b className={`min-w-0 flex-1 text-[13px] font-black ${side ? 'leading-snug' : 'truncate'}`} style={{ color: '#ffe3a0' }}>{line.title || ''}</b>
           {pages.length > 1 && <span className="shrink-0 text-[11px] font-black tabular-nums">{step + 1} / {pages.length}</span>}
         </div>
         <div className="mh-gd-talk" style={{ '--who': assistant ? assistant.accent : undefined }}>
-          {assistant && <AssistantFace who={assistant} size={vh < 500 ? 44 : 64} accent={assistant.accent} expression={line.e}/>}
-          <div className="mh-gd-says"><p data-quick-guide-text className="mh-gd-say" style={bubbleWrapStyle()}>{assistantGuideText(text)}</p></div>
+          {!side && assistant && <AssistantFace who={assistant} size={vh < 500 ? 44 : 52} accent={assistant.accent} expression={line.e}/>}
+          <div className="mh-gd-says"><p data-quick-guide-text className={`mh-gd-say${side ? ' solo' : ''}`} style={bubbleWrapStyle()}>{assistantGuideText(text)}</p></div>
         </div>
         {last && !finish && page.goAutoSettings && onGoAutoSettings && <PlateButton thin wide className="mt-2" data-quick-guide-go-auto onClick={() => { onDone(true); onGoAutoSettings(); }}>AUTO設定を見に行く</PlateButton>}
         <PlateRow className="mt-2" cols={side || (last && !finish) ? 'minmax(0,1fr)' : ''} style={side ? { gridAutoFlow: 'row' } : null}>

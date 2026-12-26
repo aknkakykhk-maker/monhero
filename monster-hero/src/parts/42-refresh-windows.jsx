@@ -40,6 +40,10 @@ ${RF_H}[data-mh-card] .mh-win-item{border-color:#3a516b;background:linear-gradie
 .mh-gd-panel{padding:12px;border:2px solid #c9963f;border-radius:16px;background:#10201b;color:#fff;box-shadow:0 6px 24px #000c}
 ${RF_H} .mh-gd-panel{border:3px solid transparent;background:${rfwBox()};box-shadow:0 0 0 2px #0a0d0c,0 10px 28px #000c}
 .mh-gd-panel>.mh-gd-talk{margin-bottom:10px}
+/* 画面の案内は、光らせた所をなるべく残すため、低い板にする(縦の画面の難易度の札が隠れない高さ) */
+.mh-gd-panel.tight{padding:7px 9px 6px}.mh-gd-panel.tight>.mh-gd-talk{gap:10px;margin-bottom:6px;align-items:center}
+.mh-gd-panel.tight .mh-gd-say{padding:6px 10px;font-size:13px;line-height:1.45}.mh-gd-panel.tight .mh-gd-say::before{bottom:calc(50% - 8px)}
+${RF_H} .mh-gd-panel.tight .mhg-plate${RF_NM}{min-height:44px!important;margin:1px 2px 6px!important}
 /* 選ぶ行(助手・時刻の形など): 磨いた面。選択中は黄のふち */
 .mh-win-pick{display:flex;width:100%;min-height:72px;align-items:center;gap:10px;padding:8px 12px;border:2px solid #47574f;border-radius:12px;background:#10201b;box-shadow:inset 0 1px 3px #000,0 3px 0 #0a0d0c;color:#fff6dc;text-align:left}
 .mh-win-pick.center{min-height:62px;justify-content:center;text-align:center}

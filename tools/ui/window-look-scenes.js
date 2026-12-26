@@ -58,7 +58,7 @@ const SCENES = [
   S('soul-fix', 'マスモンのお知らせ(魂格)', { run: () => __mount(() => React.createElement(MasuSoulRankRescueNotice, { masus: [{ id: 'a', name: 'モッチー', level: 510, levelCap: 600 }], onClose() {} })) }),
   S('unique-fix', 'お詫びの配布(継承固有技)', { run: () => __mount(() => React.createElement(MasuInheritedUniqueCompensation, { setInheritedUniqueCompensation() {} })) }),
   // ---- バトル ----
-  S('quit', 'バトル → 降参しますか？', { ok: true, set: { showQuitConfirm: true } }),
+  S('quit', 'バトル → 降参しますか？', { set: { showQuitConfirm: true } }),
   S('skip', 'クイック → スキップチケットを使いますか？', { ok: true, run: () => __mount(() => React.createElement(SkipConfirmDialog, { difficulty: 'Normal', executeBattleSkip() {}, ownedItems: { skip_ticket: 5 }, setSkipConfirmOpen() {}, skipFlow: { difficulty: 'Normal', itemId: (BREEDER_MARKET_ITEMS.find((i) => /スキップ/.test(i.name)) || {}).id, hero: 'Mocchi' }, skipFlowCount: () => 1 })) }),
   S('skip-info', 'クイック → スキップの説明', { ok: true, run: () => __S.skipInfoItemId[1]((BREEDER_MARKET_ITEMS.find((i) => /スキップ/.test(i.name)) || {}).id), after: async (s) => s.page.evaluate(() => __S.skipInfoItemId[1](null)) }),
   S('wave', '難易度 → 全WAVE詳細', { before: nav('DIFFICULTY_SELECT'), set: { showWaveDetails: true } }),
