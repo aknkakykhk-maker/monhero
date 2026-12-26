@@ -303,6 +303,7 @@
   "mode/rhythm-slide-ease-check.js",
   "mode/rhythm-slide-start-lane-check.js",
   "mode/rhythm-song-beats-check.js",
+  "mode/rhythm-song-tempo-check.js",
   "mode/rhythm-song-challenge-check.js",
   "mode/rhythm-song-genre-check.js",
   "mode/rhythm-song-length-check.js",

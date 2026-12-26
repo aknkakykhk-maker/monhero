@@ -2,6 +2,7 @@
   "about": "モンヒロビートの新曲を足すときに回す検査の束(2026-12-03 社長「譜面生成ツールの強化」⑤)。新曲登録後は node tools/run-checks.js --changed が追加曲を手元、全曲と全領域 mode・audio・changelog を PR に分ける。束だけの明示実行は --area newsong。rhythm-newsong-checks-check.js が、ここに書いた検査が在ることと、rhythm-song-add スキルが名指しする検査が漏れていないことを見張る。別に回す3本(rhythm-stall-check.js 約10分・rhythm-singularity-check.js 約4分で SINGULARITY の動きを作る段で回す・rhythm-loudness-check.js は --ffmpeg が要る)はスキルの手順どおり別に回すので、ここには入れない",
   "checks": [
     "mode/rhythm-song-beats-check.js",
+    "mode/rhythm-song-tempo-check.js",
     "mode/rhythm-song-version-check.js",
     "mode/rhythm-song-length-check.js",
     "mode/rhythm-song-challenge-check.js",
