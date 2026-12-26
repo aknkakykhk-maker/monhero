@@ -127,6 +127,69 @@ const beatQuestD48Pixie = Q=>{
       }
     }
   }
+  // 大写しにだけ使う上腕。輪郭は正本の肩〜袖の境から採った座標を
+  // なだらかな曲線で結び、画素中央と両端の距離で部分被覆を残す。
+  // 旧部品を拡大したあとにぼかさない。肌の色も陰もピクシー本人の同じ腕から。
+  const armArt=Q.make(r.W,r.H,g=>g.drawImage(r.source,...r.register)),
+    ref=armArt.getContext('2d').getImageData(0,0,r.W,r.H).data,
+    get=(x,y)=>(Math.round(y-r.oy)*r.W+Math.round(x-r.ox))*4,
+    clamp=(x,a,b)=>Math.min(b,Math.max(a,x)),ss=x=>{x=clamp(x,0,1);return x*x*(3-2*x);};
+  const keys=[
+    [387,562,562,563,563],[390,554,561.6,553,564],[395,541.2,560.3,541.3,563],
+    [400,532.7,558.2,534.2,560.6],[409,525.8,549.5,527.6,552.5],[420,521.8,539.2,522.8,542.3],
+    [426,519.2,538.1,520.2,540.9],[445,511.5,536.7,512.4,539.2],[464,503.8,535.0,504.4,537.1],
+    [478,497.2,533.3,498.1,535.1],[492,490.5,530.1,491.1,531.7],[507,482.4,525.6,483.0,527.2],
+    [521,474.5,521.6,475.3,523.1],[534,466.4,516.5,467.3,518.1]
+  ];
+  const edge=(y,col)=>{
+    let i=0;while(i<keys.length-2&&y>keys[i+1][0])i++;
+    const a=keys[i],b=keys[i+1],aa=keys[Math.max(i-1,0)],bb=keys[Math.min(i+2,keys.length-1)],
+      dy=b[0]-a[0],t=clamp((y-a[0])/dy,0,1),t2=t*t,t3=t2*t;
+    return (2*t3-3*t2+1)*a[col]+(t3-2*t2+t)*dy*(b[col]-aa[col])/(b[0]-aa[0])
+      +(-2*t3+3*t2)*b[col]+(t3-t2)*dy*(bb[col]-a[col])/(bb[0]-a[0]);
+  };
+  r.d48BaseLayers=r.layers;
+  r.d48CloseLayers=r.layers.map(l=>{
+    if(l.index!==1&&l.index!==2)return l;
+    const side=l.index===2,real=x=>side?1165-x:x,k=side?3:1,part=l.part.slice(),
+      mip=l.mip.map((m,i)=>({...m,data:i?new Uint8ClampedArray(m.data.length):part})),
+      outline=get(real(side?515:516),435);
+    // 陰の色は透明境界の外側を採らず、同じ向きの肩にある実際の淡い影を使う。
+    let shade=outline;
+    if(ref[shade+3]<85||ref[shade+1]<110||ref[shade+1]>210)shade=get(516,435);
+    for(let yy=387;yy<510;yy++){
+      const lo=edge(yy,k),hi=edge(yy,k+1),
+        join=ss((yy-387)/5)*(1-ss((yy-498)/11));
+      for(let j=Math.floor(lo)-7;j<Math.ceil(hi)+8;j++){
+        const x=real(j)-r.ox-l.a,y=yy-r.oy-l.b,idx=(y*l.w+x)*4;
+        if(x<0||y<0||x>=l.w||y>=l.h)continue;
+        const q=get(real(j),yy),before=l.part[idx+3];
+        // 手袋の赤い部分は旧画素そのまま。翼の膜/裏地は腕の色の指標にしない。
+        if(yy>=509&&ref[q]>166&&ref[q]-ref[q+1]>68&&j>lo+1&&j<hi-1)continue;
+        const dist=Math.min(j-lo,hi-j);
+        if(dist>=3.2&&before>=245)continue;
+        const alpha=clamp(dist/1.68+.5,0,1)*255;
+        const donorJ=Math.round(clamp(j,lo+3.0,hi-3.0)),p0=get(real(donorJ),yy),
+          donorSkin=ref[p0+3]>120&&ref[p0]>186&&ref[p0+1]>142&&ref[p0]-ref[p0+1]<80,
+          core=donorSkin?p0:get(real((lo+hi)*.5),yy);
+        const tone=clamp((2.6-dist)/3.0,0,1)*.97,
+          a=alpha*join+before*(1-join);
+        for(let c=0;c<3;c++){
+          let col=ref[core+c]*(1-tone)+ref[shade+c]*tone;
+          // ふちの内側も正本の塗りをそのまま残す。
+          if(dist>=3.2&&ref[q+3]>120)col=ref[q+c];
+          part[idx+c]=Math.round(col*alpha*join/255+l.part[idx+c]*(1-join));
+        }
+        part[idx+3]=Math.round(a);
+      }
+    }
+    for(let i=1;i<mip.length;i++){const a=mip[i-1],b=mip[i];for(let y=0;y<b.h;y++)for(let x=0;x<b.w;x++){
+      const dst=4*(y*b.w+x);for(let k=0;k<4;k++){
+        for(let yy=2*y;yy<Math.min(a.h,2*y+2);yy++)for(let xx=2*x;xx<Math.min(a.w,2*x+2);xx++)b.data[dst+k]+=a.data[(yy*a.w+xx)*4+k]*.25;
+      }
+    }}
+    return {...l,part,mip};
+  });
   r.d48Seam={fixed,removed};return r;
 };
 const beatQuestD48Art = Q => ({
@@ -303,6 +366,11 @@ const BEAT_QUEST_SCENE_D48 = Object.freeze({
     // 公式の目の開閉のみ。頭の剛体変換(同じ原点・傾き・上下・全体カメラ)へ載せ、
     // 目以外のリグは一切変えない。neutral はオーバーレイを出さない。
     const pixie=(x,foot,h,o={})=>{
+      const rig=X.tex('pixie-im');
+      if(rig&&rig.d48CloseLayers){
+        const layers=t>=2090&&t<3250&&(wide||t<2180||!o.mark)?rig.d48CloseLayers:rig.d48BaseLayers;
+        if(rig.layers!==layers){rig.layers=layers;rig.last=null;}
+      }
       pixieBase(x,foot,h,o);
       let e=1,w=0;
       if(t>=1050&&t<1670)e=1+.22*swing(1050,1150,1490,1670);

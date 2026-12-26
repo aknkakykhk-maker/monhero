@@ -1,0 +1,42 @@
+{
+  "horizontal": {
+    "frames": [
+      201,
+      202
+    ],
+    "ROI": [
+      320,
+      148,
+      775,
+      363
+    ],
+    "unshiftedMAE": 19.670857824346196,
+    "alignedMAE": 1.6548360166964817,
+    "dx": 11,
+    "dy": 2,
+    "bothFramesExactVsV8c": true,
+    "newUnshifted": 19.670857824346196,
+    "newPlusXY": 1.6548360166964817,
+    "newMinusXY": 27.535047278303093
+  },
+  "vertical": {
+    "frames": [
+      201,
+      202
+    ],
+    "ROI": [
+      30,
+      100,
+      350,
+      658
+    ],
+    "unshiftedMAE": 16.151825716845877,
+    "alignedMAE": 1.0234076314217444,
+    "dx": 12,
+    "dy": 2,
+    "bothFramesExactVsV8c": true,
+    "newUnshifted": 16.151825716845877,
+    "newPlusXY": 1.0234076314217444,
+    "newMinusXY": 21.365391651732377
+  }
+}

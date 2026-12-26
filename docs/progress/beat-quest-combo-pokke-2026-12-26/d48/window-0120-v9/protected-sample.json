@@ -1,0 +1,856 @@
+{
+  "horizontal": [
+    {
+      "f": 149,
+      "scene": 2100,
+      "pixels": 2526,
+      "box": [
+        168,
+        238,
+        420,
+        330
+      ],
+      "diagnostic_masks": {}
+    },
+    {
+      "f": 150,
+      "scene": 2133,
+      "pixels": 2525,
+      "box": [
+        168,
+        238,
+        420,
+        330
+      ],
+      "diagnostic_masks": {}
+    },
+    {
+      "f": 151,
+      "scene": 2167,
+      "pixels": 2528,
+      "box": [
+        168,
+        238,
+        420,
+        330
+      ],
+      "diagnostic_masks": {}
+    },
+    {
+      "f": 152,
+      "scene": 2200,
+      "pixels": 2224,
+      "box": [
+        267,
+        220,
+        431,
+        324
+      ],
+      "diagnostic_masks": {}
+    },
+    {
+      "f": 153,
+      "scene": 2233,
+      "pixels": 2209,
+      "box": [
+        267,
+        220,
+        431,
+        323
+      ],
+      "diagnostic_masks": {}
+    },
+    {
+      "f": 154,
+      "scene": 2267,
+      "pixels": 2225,
+      "box": [
+        268,
+        220,
+        431,
+        323
+      ],
+      "diagnostic_masks": {}
+    },
+    {
+      "f": 155,
+      "scene": 2300,
+      "pixels": 2182,
+      "box": [
+        268,
+        220,
+        431,
+        323
+      ],
+      "diagnostic_masks": {}
+    },
+    {
+      "f": 156,
+      "scene": 2333,
+      "pixels": 2210,
+      "box": [
+        268,
+        220,
+        432,
+        324
+      ],
+      "diagnostic_masks": {}
+    },
+    {
+      "f": 157,
+      "scene": 2367,
+      "pixels": 2191,
+      "box": [
+        268,
+        220,
+        431,
+        322
+      ],
+      "diagnostic_masks": {}
+    },
+    {
+      "f": 158,
+      "scene": 2400,
+      "pixels": 2197,
+      "box": [
+        268,
+        220,
+        432,
+        323
+      ],
+      "diagnostic_masks": {}
+    },
+    {
+      "f": 159,
+      "scene": 2433,
+      "pixels": 2194,
+      "box": [
+        269,
+        221,
+        433,
+        323
+      ],
+      "diagnostic_masks": {}
+    },
+    {
+      "f": 160,
+      "scene": 2467,
+      "pixels": 2180,
+      "box": [
+        270,
+        222,
+        433,
+        324
+      ],
+      "diagnostic_masks": {}
+    },
+    {
+      "f": 161,
+      "scene": 2500,
+      "pixels": 2210,
+      "box": [
+        270,
+        222,
+        434,
+        324
+      ],
+      "diagnostic_masks": {}
+    },
+    {
+      "f": 162,
+      "scene": 2533,
+      "pixels": 2218,
+      "box": [
+        271,
+        222,
+        434,
+        324
+      ],
+      "diagnostic_masks": {}
+    },
+    {
+      "f": 163,
+      "scene": 2567,
+      "pixels": 2202,
+      "box": [
+        271,
+        222,
+        435,
+        325
+      ],
+      "diagnostic_masks": {}
+    },
+    {
+      "f": 164,
+      "scene": 2600,
+      "pixels": 2199,
+      "box": [
+        272,
+        222,
+        435,
+        324
+      ],
+      "diagnostic_masks": {}
+    },
+    {
+      "f": 165,
+      "scene": 2633,
+      "pixels": 2535,
+      "box": [
+        218,
+        225,
+        395,
+        335
+      ],
+      "diagnostic_masks": {}
+    },
+    {
+      "f": 166,
+      "scene": 2667,
+      "pixels": 2530,
+      "box": [
+        220,
+        224,
+        395,
+        334
+      ],
+      "diagnostic_masks": {}
+    },
+    {
+      "f": 167,
+      "scene": 2700,
+      "pixels": 2542,
+      "box": [
+        220,
+        222,
+        397,
+        333
+      ],
+      "diagnostic_masks": {}
+    },
+    {
+      "f": 168,
+      "scene": 2733,
+      "pixels": 2543,
+      "box": [
+        221,
+        221,
+        398,
+        331
+      ],
+      "diagnostic_masks": {}
+    },
+    {
+      "f": 169,
+      "scene": 2767,
+      "pixels": 2528,
+      "box": [
+        222,
+        221,
+        398,
+        330
+      ],
+      "diagnostic_masks": {}
+    },
+    {
+      "f": 170,
+      "scene": 2800,
+      "pixels": 2541,
+      "box": [
+        223,
+        222,
+        399,
+        332
+      ],
+      "diagnostic_masks": {}
+    },
+    {
+      "f": 171,
+      "scene": 2833,
+      "pixels": 2524,
+      "box": [
+        224,
+        223,
+        400,
+        333
+      ],
+      "diagnostic_masks": {}
+    },
+    {
+      "f": 172,
+      "scene": 2867,
+      "pixels": 2539,
+      "box": [
+        224,
+        225,
+        401,
+        335
+      ],
+      "diagnostic_masks": {}
+    },
+    {
+      "f": 173,
+      "scene": 2900,
+      "pixels": 2554,
+      "box": [
+        225,
+        227,
+        401,
+        337
+      ],
+      "diagnostic_masks": {}
+    },
+    {
+      "f": 174,
+      "scene": 2933,
+      "pixels": 2538,
+      "box": [
+        226,
+        229,
+        403,
+        339
+      ],
+      "diagnostic_masks": {}
+    },
+    {
+      "f": 175,
+      "scene": 2967,
+      "pixels": 2516,
+      "box": [
+        226,
+        230,
+        403,
+        339
+      ],
+      "diagnostic_masks": {}
+    },
+    {
+      "f": 176,
+      "scene": 3000,
+      "pixels": 2546,
+      "box": [
+        227,
+        229,
+        404,
+        339
+      ],
+      "diagnostic_masks": {}
+    },
+    {
+      "f": 177,
+      "scene": 3033,
+      "pixels": 2546,
+      "box": [
+        227,
+        228,
+        403,
+        338
+      ],
+      "diagnostic_masks": {
+        "face": 0,
+        "redNearArmIncludesWingEdge": 23,
+        "foreGloveInterior": 0,
+        "farGloveInterior": 0,
+        "luminousBeam": 0
+      }
+    },
+    {
+      "f": 178,
+      "scene": 3067,
+      "pixels": 2544,
+      "box": [
+        228,
+        225,
+        405,
+        335
+      ],
+      "diagnostic_masks": {}
+    },
+    {
+      "f": 179,
+      "scene": 3100,
+      "pixels": 2514,
+      "box": [
+        228,
+        223,
+        404,
+        332
+      ],
+      "diagnostic_masks": {}
+    },
+    {
+      "f": 180,
+      "scene": 3133,
+      "pixels": 2531,
+      "box": [
+        228,
+        220,
+        405,
+        330
+      ],
+      "diagnostic_masks": {}
+    },
+    {
+      "f": 181,
+      "scene": 3167,
+      "pixels": 2541,
+      "box": [
+        228,
+        218,
+        404,
+        329
+      ],
+      "diagnostic_masks": {}
+    },
+    {
+      "f": 182,
+      "scene": 3200,
+      "pixels": 2555,
+      "box": [
+        228,
+        218,
+        405,
+        328
+      ],
+      "diagnostic_masks": {}
+    },
+    {
+      "f": 183,
+      "scene": 3233,
+      "pixels": 2553,
+      "box": [
+        228,
+        220,
+        405,
+        329
+      ],
+      "diagnostic_masks": {}
+    }
+  ],
+  "vertical": [
+    {
+      "f": 149,
+      "scene": 2100,
+      "pixels": 2022,
+      "box": [
+        146,
+        297,
+        242,
+        405
+      ],
+      "diagnostic_masks": {}
+    },
+    {
+      "f": 150,
+      "scene": 2133,
+      "pixels": 2022,
+      "box": [
+        146,
+        297,
+        242,
+        405
+      ],
+      "diagnostic_masks": {}
+    },
+    {
+      "f": 151,
+      "scene": 2167,
+      "pixels": 2022,
+      "box": [
+        146,
+        297,
+        242,
+        405
+      ],
+      "diagnostic_masks": {}
+    },
+    {
+      "f": 152,
+      "scene": 2200,
+      "pixels": 4820,
+      "box": [
+        126,
+        315,
+        339,
+        471
+      ],
+      "diagnostic_masks": {}
+    },
+    {
+      "f": 153,
+      "scene": 2233,
+      "pixels": 4850,
+      "box": [
+        126,
+        315,
+        339,
+        471
+      ],
+      "diagnostic_masks": {}
+    },
+    {
+      "f": 154,
+      "scene": 2267,
+      "pixels": 4852,
+      "box": [
+        126,
+        315,
+        339,
+        471
+      ],
+      "diagnostic_masks": {}
+    },
+    {
+      "f": 155,
+      "scene": 2300,
+      "pixels": 4835,
+      "box": [
+        126,
+        315,
+        338,
+        471
+      ],
+      "diagnostic_masks": {}
+    },
+    {
+      "f": 156,
+      "scene": 2333,
+      "pixels": 4794,
+      "box": [
+        126,
+        314,
+        338,
+        471
+      ],
+      "diagnostic_masks": {}
+    },
+    {
+      "f": 157,
+      "scene": 2367,
+      "pixels": 4782,
+      "box": [
+        126,
+        315,
+        337,
+        471
+      ],
+      "diagnostic_masks": {}
+    },
+    {
+      "f": 158,
+      "scene": 2400,
+      "pixels": 4828,
+      "box": [
+        126,
+        314,
+        337,
+        471
+      ],
+      "diagnostic_masks": {}
+    },
+    {
+      "f": 159,
+      "scene": 2433,
+      "pixels": 4823,
+      "box": [
+        126,
+        316,
+        337,
+        471
+      ],
+      "diagnostic_masks": {}
+    },
+    {
+      "f": 160,
+      "scene": 2467,
+      "pixels": 4829,
+      "box": [
+        126,
+        316,
+        337,
+        471
+      ],
+      "diagnostic_masks": {}
+    },
+    {
+      "f": 161,
+      "scene": 2500,
+      "pixels": 4822,
+      "box": [
+        126,
+        316,
+        337,
+        471
+      ],
+      "diagnostic_masks": {}
+    },
+    {
+      "f": 162,
+      "scene": 2533,
+      "pixels": 4781,
+      "box": [
+        125,
+        316,
+        335,
+        471
+      ],
+      "diagnostic_masks": {}
+    },
+    {
+      "f": 163,
+      "scene": 2567,
+      "pixels": 4809,
+      "box": [
+        124,
+        316,
+        335,
+        471
+      ],
+      "diagnostic_masks": {}
+    },
+    {
+      "f": 164,
+      "scene": 2600,
+      "pixels": 4808,
+      "box": [
+        124,
+        315,
+        335,
+        471
+      ],
+      "diagnostic_masks": {}
+    },
+    {
+      "f": 165,
+      "scene": 2633,
+      "pixels": 4781,
+      "box": [
+        124,
+        315,
+        334,
+        471
+      ],
+      "diagnostic_masks": {}
+    },
+    {
+      "f": 166,
+      "scene": 2667,
+      "pixels": 4820,
+      "box": [
+        124,
+        315,
+        334,
+        471
+      ],
+      "diagnostic_masks": {}
+    },
+    {
+      "f": 167,
+      "scene": 2700,
+      "pixels": 4846,
+      "box": [
+        124,
+        315,
+        333,
+        471
+      ],
+      "diagnostic_masks": {}
+    },
+    {
+      "f": 168,
+      "scene": 2733,
+      "pixels": 4848,
+      "box": [
+        124,
+        315,
+        334,
+        471
+      ],
+      "diagnostic_masks": {}
+    },
+    {
+      "f": 169,
+      "scene": 2767,
+      "pixels": 4836,
+      "box": [
+        124,
+        315,
+        334,
+        471
+      ],
+      "diagnostic_masks": {}
+    },
+    {
+      "f": 170,
+      "scene": 2800,
+      "pixels": 4845,
+      "box": [
+        124,
+        315,
+        334,
+        471
+      ],
+      "diagnostic_masks": {}
+    },
+    {
+      "f": 171,
+      "scene": 2833,
+      "pixels": 4836,
+      "box": [
+        124,
+        315,
+        334,
+        471
+      ],
+      "diagnostic_masks": {}
+    },
+    {
+      "f": 172,
+      "scene": 2867,
+      "pixels": 4848,
+      "box": [
+        124,
+        315,
+        334,
+        471
+      ],
+      "diagnostic_masks": {}
+    },
+    {
+      "f": 173,
+      "scene": 2900,
+      "pixels": 4851,
+      "box": [
+        124,
+        315,
+        333,
+        471
+      ],
+      "diagnostic_masks": {}
+    },
+    {
+      "f": 174,
+      "scene": 2933,
+      "pixels": 4844,
+      "box": [
+        124,
+        315,
+        334,
+        471
+      ],
+      "diagnostic_masks": {}
+    },
+    {
+      "f": 175,
+      "scene": 2967,
+      "pixels": 4817,
+      "box": [
+        124,
+        315,
+        334,
+        471
+      ],
+      "diagnostic_masks": {}
+    },
+    {
+      "f": 176,
+      "scene": 3000,
+      "pixels": 4829,
+      "box": [
+        124,
+        315,
+        334,
+        471
+      ],
+      "diagnostic_masks": {}
+    },
+    {
+      "f": 177,
+      "scene": 3033,
+      "pixels": 4847,
+      "box": [
+        124,
+        315,
+        334,
+        471
+      ],
+      "diagnostic_masks": {
+        "face": 0,
+        "lowerSplitPanel": 0,
+        "upperWingFarSide": 0
+      }
+    },
+    {
+      "f": 178,
+      "scene": 3067,
+      "pixels": 4835,
+      "box": [
+        124,
+        315,
+        334,
+        471
+      ],
+      "diagnostic_masks": {}
+    },
+    {
+      "f": 179,
+      "scene": 3100,
+      "pixels": 4813,
+      "box": [
+        124,
+        315,
+        333,
+        471
+      ],
+      "diagnostic_masks": {}
+    },
+    {
+      "f": 180,
+      "scene": 3133,
+      "pixels": 4815,
+      "box": [
+        124,
+        315,
+        333,
+        471
+      ],
+      "diagnostic_masks": {}
+    },
+    {
+      "f": 181,
+      "scene": 3167,
+      "pixels": 4850,
+      "box": [
+        124,
+        315,
+        333,
+        471
+      ],
+      "diagnostic_masks": {}
+    },
+    {
+      "f": 182,
+      "scene": 3200,
+      "pixels": 4850,
+      "box": [
+        124,
+        315,
+        333,
+        471
+      ],
+      "diagnostic_masks": {}
+    },
+    {
+      "f": 183,
+      "scene": 3233,
+      "pixels": 4850,
+      "box": [
+        124,
+        315,
+        333,
+        471
+      ],
+      "diagnostic_masks": {}
+    }
+  ]
+}
