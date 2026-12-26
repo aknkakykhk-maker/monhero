@@ -169,6 +169,7 @@ const SONGS={sheriruth:{marker:'sheriruth-v3',zero:711.6-2594.75,beat:324.342,le
   // 2026-12-26 新曲 HEROES' HORIZON(2期のテーマソング・テンポが少しずつ速くなる曲・拍のずれの曲線は曲の一覧の warpPoints)
   heroes_horizon:{marker:'heroes-horizon-v3',track:'heroes_horizon',zero:2122.5,beat:310.76,levelRe:/const mhNew_heroes_horizonHellChart=mhChart\((\d+),/,source:'audio',variant:1,hellDensity:0.92,crosses:'auto',crossUpper:'mover',crossDepth:-1,precision:true},
   sayonara_no_mae_ni:{marker:'sayonara-no-mae-ni-v3',track:'sayonara_no_mae_ni',zero:2196,beat:612.2449,levelRe:/const mhNew_sayonara_no_mae_niHellChart=mhChart\((\d+),/,source:'audio',variant:2,crosses:'auto',crossUpper:'mover',crossDepth:-1,precision:true},
+  burning_flower:require('./song-files/registry').readRegistry().hell.burning_flower,
   freedom_dive:{marker:'freedom-dive-v3',track:'freedom_dive',zero:117,beat:270.0027,levelRe:/const freedomDiveHellChart=mhChart\((\d+),/,source:'audio',variant:0,crosses:'auto',crossUpper:'mover',crossDepth:-1},
   only_my_railgun:{marker:'only-my-railgun-v3',track:'only_my_railgun',zero:152.9,beat:419.5804,levelRe:/const onlyMyRailgunHellChart=mhChart\((\d+),/,source:'audio',variant:0,crosses:'auto',crossUpper:'mover',crossDepth:-1},
   big_bridge_no_shitou:{marker:'big-bridge-no-shitou-v3',track:'big_bridge_no_shitou',zero:349.6,beat:337.6097,levelRe:/const bigBridgeNoShitouHellChart=mhChart\((\d+),/,source:'audio',variant:1,crosses:'auto',crossUpper:'mover',crossDepth:-1},

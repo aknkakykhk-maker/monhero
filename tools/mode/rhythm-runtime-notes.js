@@ -296,6 +296,7 @@ const RELEASED_MARKERS=Object.freeze({
   beyond_the_falling_sky:'beyond-the-falling-sky-v3',
   heroes_horizon:'heroes-horizon-v3',
   sayonara_no_mae_ni:'sayonara-no-mae-ni-v3',
+  burning_flower:'burning-flower-v3',
 });
 
 // 曲id → 音源の一覧(tools/mode/authoring/rhythm-song-registry.json)のid。
@@ -422,6 +423,7 @@ const RELEASED_TRACKS=Object.freeze({
   beyond_the_falling_sky:'beyond_the_falling_sky',
   heroes_horizon:'heroes_horizon',
   sayonara_no_mae_ni:'sayonara_no_mae_ni',
+  burning_flower:'burning_flower',
 });
 
 module.exports={SLIDE_EASE_CODES,FLICK_DIR_CODES,heldSpan,HOLD_SHIFT_SUB,ROOT,RUNTIME,FINGER_GAP_SUB,loadRuntime,makeSpanAt,usableSpan,maxSeparation,

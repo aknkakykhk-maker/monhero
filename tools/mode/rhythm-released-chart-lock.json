@@ -720,7 +720,13 @@
   "beyond_the_falling_sky_full/hell": "9380f47632771b03",
   "beyond_the_falling_sky/hell": "ba171c2d08f45adb",
   "heroes_horizon/hell": "7ca8d1f3582c715c",
-  "sayonara_no_mae_ni/hell": "00ca16d3c68c1042"
+  "sayonara_no_mae_ni/hell": "00ca16d3c68c1042",
+  "burning_flower/easy": "7830bcb20daffa25",
+  "burning_flower/normal": "214127c6d830243c",
+  "burning_flower/hard": "117d4bf1f32c4706",
+  "burning_flower/expert": "82da443e9128c7ec",
+  "burning_flower/master": "e3eecfaa41599752",
+  "burning_flower/hell": "a4aa43390a435536"
  },
  "history": [
   {
@@ -1911,6 +1917,18 @@
     "sayonara_no_mae_ni/expert",
     "sayonara_no_mae_ni/master",
     "sayonara_no_mae_ni/hell"
+   ]
+  },
+  {
+   "at": "2026-12-26 17:38",
+   "reason": "新曲 Burning Flower （1番・掛け声まで）の初回登録",
+   "changed": [
+    "burning_flower/easy",
+    "burning_flower/normal",
+    "burning_flower/hard",
+    "burning_flower/expert",
+    "burning_flower/master",
+    "burning_flower/hell"
    ]
   }
  ]

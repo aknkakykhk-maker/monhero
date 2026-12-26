@@ -486,7 +486,11 @@
   "sayonara_no_mae_ni/MASTER/landscape": 0,
   "sayonara_no_mae_ni/MASTER/portrait": 0,
   "sayonara_no_mae_ni/HELL/landscape": 0,
-  "sayonara_no_mae_ni/HELL/portrait": 0
+  "sayonara_no_mae_ni/HELL/portrait": 0,
+  "burning_flower/MASTER/landscape": 0,
+  "burning_flower/MASTER/portrait": 0,
+  "burning_flower/HELL/landscape": 0,
+  "burning_flower/HELL/portrait": 0
  },
  "history": [
   {
@@ -617,6 +621,11 @@
   {
    "at": "2026-12-26T09:54",
    "reason": "新曲 さよならの前に を公開",
+   "changed": 4
+  },
+  {
+   "at": "2026-12-26T08:31",
+   "reason": "新曲 Burning Flower の1番・初回登録",
    "changed": 4
   }
  ]
