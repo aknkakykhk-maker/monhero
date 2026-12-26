@@ -12500,7 +12500,7 @@ function MonsterHeroGame() {
     } finally { expeditionClaimingRef.current = false; }
   };
   // 検査の口(tools/run/expedition-*-check.js)。検査が window.__mhExpeditionPreview を立てた時だけある
-  if (typeof window !== 'undefined' && window.__mhExpeditionPreview === true) window.__mhExpeditionProbe = { claim: claimExpedition, flush: flushExpeditionTime, loops: (n) => awardRhythmPlayRunLoops(n), trial: () => ({ on: !!expeditionTrial, laps: expeditionTrial?.laps, stage: runStageRef.current, template: repeatRunTemplateRef.current?.difficulty || null }),
+  if (typeof window !== 'undefined' && window.__mhExpeditionPreview === true) window.__mhExpeditionProbe = { claim: claimExpedition, flush: flushExpeditionTime, loops: (n) => awardRhythmPlayRunLoops(n), trial: () => ({ on: !!expeditionTrial, laps: expeditionTrial?.laps, stage: runStageRef.current, template: repeatRunTemplateRef.current?.difficulty || null, slots: slots.map(mon => (mon ? String(mon.masuId ?? mon.id) : null)) }),
     run: () => { const ok = startQuickRunFromRhythm(); if (ok) returnToBackgroundRun(); return ok; }, go: (screen) => setGameState(screen), home: () => returnToHome(),
     now: () => ({ screen: gameStateNowRef.current, stage: runStageRef.current, wave, hp: enemy ? enemy.hp : null, loops: quickRunProgressRef.current?.loops || 0, infinite: autoRepeatRef.current, gold: goldRef.current }) };
   // ===== 遠征の画面(45-expedition-ui.jsx)とのつなぎ =====
