@@ -36,7 +36,7 @@ const BQA_CSS = `
 .mhqg figure.bqa-shut p{color:#c9b68c}
 .mhqg:has(>.mhqg-compare) .mhqg-slots .bqa-ex{display:none}
 .mhqg .mhqg-hero .grow{position:absolute;right:8px;bottom:60px;z-index:3}
-@media(max-height:699px){.mhqg .mhqg-hero .grow{right:64px;bottom:8px}.mhqg .mhqg-hero .grow em{display:none}}
+@media(max-height:699px){.mhqg .mhqg-hero .grow{right:64px;bottom:8px}.mhqg .mhqg-hero .grow em{display:none}.mhqg .mhqg-hero:not(:has(.go)) .grow{right:8px}}
 .mhqg .mhqg-hero .grow em{font-style:normal}
 .mhqg .bqa-list button{position:relative}
 .mhqg .bqa-list .who{display:block;font-size:11px;color:#f0d9a8}

@@ -48,6 +48,23 @@ assert.equal(old.cap.life, 999 + 130);
 assert.equal(next.cap.life, 999 + 90);
 assert.deepEqual(SUC.memberOf(source, fit4), next.team[0]);
 assert.deepEqual(SUC.capOfTeam(next.team, fit4), next.cap);
+// 育成を始める前の確認画面の見込み(2026-12-26): 画面が芯へ渡す fit を本物の式から取り出し、開始したときの「はじめに足す分」・上限と比べる。
+//   前は版を渡しておらず、250 をこえる能力で実際より大きく出ていた(ちから800 で +32・上限 1,159 → 実際 +21・1,104)
+{
+  const START = require('node:fs').readFileSync(require('node:path').join(__dirname, '../../monster-hero/src/parts/56-monhero-success-start.jsx'), 'utf8');
+  const m = START.match(/const fitPrev = useMemo\(\(\) => (.+), \[SUC, species, debug\]\);/);
+  assert.ok(m, '確認画面の fitPrev が見つからない');
+  assert.match(START, /SUC\.memberOf\(src, fitPrev\)/); assert.match(START, /SUC\.capOfTeam\(members, fitPrev\)/);
+  const fitOfScreen = (b4) => new Function('SUC', 'species', 'debug', 'msxBeta3Rel', 'msxBeta4Rel', 'msxDbgFitRead', `return ${m[1]};`)(SUC, base.species, false, () => true, () => b4, () => false);
+  for (const [b4, ver] of [[true, beta4], [false, beta3]]) for (const k of SUC.KEYS) for (const v of [200, 249, 250, 251, 260, 500, 501, 650, 800, 999, 1000, 1500, 2500]) {
+    const mon = { kind: 'raised', species: 'Mocchi', stats: { ...Object.fromEntries(SUC.KEYS.map(x => [x, 100])), [k]: v }, assists: [{ id: 'genkai', n: 1 }] };
+    const fit = fitOfScreen(b4); const run = SUC.newRun({ ...base, ...ver, team: [mon] });
+    const shown = run.team.map((x, i) => (i ? SUC.memberOf({ kind: 'base', species: x.species }, fit) : SUC.memberOf(mon, fit)));
+    assert.deepEqual(shown.map(x => x.startAdd), run.team.map(x => x.startAdd), `${k} ${v}: 足す分の見込みが実際と違う`);
+    assert.deepEqual(shown.map(x => x.bonus), run.team.map(x => x.bonus), `${k} ${v}: 伸びの見込みが実際と違う`);
+    assert.deepEqual(SUC.capOfTeam(shown, fit), run.cap, `${k} ${v}: 上限の見込みが実際と違う`);
+  }
+}
 for (const course of Object.keys(SUC.SHUGYO.courses)) {
   assert.equal(SUC.shugyoPartsOf(old, course).life.team[0].v, 13);
   assert.equal(SUC.shugyoPartsOf(next, course).life.team[0].v, 9);

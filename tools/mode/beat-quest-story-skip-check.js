@@ -77,6 +77,13 @@ const body = (v) => JSON.parse(JSON.stringify(v));
   battle = fresh;
   assert(await q.beatQuestStoryBegin(3, 2, false, fresh));
   assert.equal(battle.run.foes.length, 3);
+  // もう一度戦う・仲間の加入
+  for (const saves of [false, true]) {
+    const short = { over: 'lose', run: { story: 3, ended: true } }; battle = short; joins = ['Tiger'];
+    box.beatQuestStarterJoinSave = async (l) => { assert.deepEqual(body(l), ['Tiger']); if (saves) joins = []; return saves; };
+    assert.equal(await q.beatQuestStoryBegin(3, 2, false, short), saves); assert.equal(battle === short, !saves);
+  }
+  joins = [];
   battle = null;
   assert(await q.beatQuestStoryBegin(4, 2, false, null, true));
   await new Promise(resolve => setImmediate(resolve));

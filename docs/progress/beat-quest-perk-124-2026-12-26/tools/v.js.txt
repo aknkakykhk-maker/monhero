@@ -1,0 +1,10 @@
+// 数字を替えた形を、同じ手順で測る。[名前, 替え, 能力(1体ずつ)]
+const fs=require('fs'),{spawn}=require('child_process'),sub=x=>["['up', 'sub', 0.14]",`['up', 'sub', ${x}]`],hb=x=>["['gain', 0.15]",`['gain', ${x}]`],cl=x=>["['tough', 0.08]",`['tough', ${x}]`];
+const T=x=>["['bolt', 'first', 0.2]",`['bolt', 'first', ${x}]`],Z=(c,x)=>["['up', 'weaks', 0.18]",`['up', '${c}', ${x}]`],M=(g,x)=>["['up', 'rich', 0.15]",`['up', 'rich', ${x}]`,g];
+const all=i=>[i,i,i],own=k=>[0,1,2].map(i=>i===k?{10:'own'}:{});
+const V=[['なし',[],null],['鼓動15',[],all({5:'heartbeat'})],['鼓動10',[hb(.1)],all({5:'heartbeat'})],['鼓動8',[hb(.08)],all({5:'heartbeat'})],['見せ場14',[],all({5:'sub_stage'})],['外套12',[cl(.12)],all({5:'cloak'})],
+['雷20',[],own(1)],['雷15',[T(.15)],own(1)],['雷12',[T(.12)],own(1)],['目 2つ18',[],own(2)],['目 1つ12',[Z('chase',.12)],own(2)],['目 1つ15',[Z('chase',.15)],own(2)],
+['太鼓70 15',[],own(0)],['太鼓60 15',[["m.guts >= 70","m.guts >= 60"]],own(0)],['太鼓50 15',[["m.guts >= 70","m.guts >= 50"]],own(0)]];
+const eps=(process.argv[2]||'7,8,9,10').split(',').map(Number),rates=[.6,.8],reps=+(process.argv[3]||24),q=V.map((v,k)=>({v,k})),out=[];
+const next=()=>{const x=q.shift();if(!x)return Promise.resolve();return new Promise(done=>{const c=spawn('node',['sim.js'],{env:{...process.env,PATCH:JSON.stringify(x.v[1])},stdio:['pipe','pipe','inherit']});let o='';c.stdout.on('data',d=>o+=d);c.on('close',()=>{out[x.k]=o.trim().split('\n').map(JSON.parse);done(next());});c.stdin.end(JSON.stringify(eps.flatMap(no=>rates.map(rate=>({no,pat:'A',lv:Math.max(10,no),foe:no<9?1.2:1,rate,perks:x.v[2],reps})))));});};
+Promise.all([0,1,2,3].map(next)).then(()=>{V.forEach((v,k)=>console.log(v[0].padEnd(9,'　'),out[k].map((r,i)=>`${r.no}/${r.rate*100}%:${(out[0][i].n-r.n).toFixed(1)}`).join(' '),'| 平均',(out[k].reduce((a,r,i)=>a+(out[0][i].n-r.n)/out[0][i].n,0)/out[k].length*100).toFixed(1)+'%','残り',(out[k].reduce((a,r,i)=>a+r.left-out[0][i].left,0)/out[k].length*100).toFixed(1)));console.log('もと',out[0].map(r=>`${r.no}/${r.rate*100}%:${r.n}`).join(' '));});
