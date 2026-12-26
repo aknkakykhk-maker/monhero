@@ -214,7 +214,7 @@ function MsxR3Cup({ run, setRun, v, ev, onBack, onActed }) {
             <i className="v-tapmk" aria-hidden="true"/>{/* 札そのものを押すと詳細(右下の角の印・ui-rules §3-4) */}
           </button>);
       }) : <div className="msx-note">{P.key === 'final' ? '最後の期は、ヒーローズファイナルだけです' : now ? '今月の大会はありません' : 'この月の大会はありません'}</div>}
-      {cups.length <= 3 ? <MsxCupAhead SUC={SUC} s={s} vt={vt} lastTurn={lastTurn} onGo={setVt}/> : null}
+      {cups.filter((c) => !c.subType).length <= 3 /* 副タイプの杯で4つになる月も、欄は今までどおり残す(社長 r1226-017) */ ? <MsxCupAhead SUC={SUC} s={s} vt={vt} lastTurn={lastTurn} onGo={setVt}/> : null}
     </div>
     {/* 説明の帯(札の枠)をやめ、注の1行に(ui-rules §0b-6・7・r1205-045)。文は前のまま */}
     <div className="v-cupnote msx-kp" data-msx-r3-cupnote>{msxPh('出ると 1戦だけ・｜1ターン使う・｜体力は減りません・｜勝つと賞金と賞品。')}{/* 期末までの残りは上の箱の「残り◯ターン」と同じなので出さない(2026-11-20 API) */}</div>
