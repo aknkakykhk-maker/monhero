@@ -3,6 +3,9 @@
 //   配る時だけ60-app の addPopup の手前へ窓を1つ足し、本物の addPopup・本物の状態に大きい数を入れる(ゲームのファイルは変えない・通信は全部止める)。
 //
 //   node tools/battle/battle-damage-digits-shoot.js <出力フォルダ> --mode classic|tactics [--tag after] [--overlay <直す前の配信物のフォルダ>] [--sizes 390x844,…] [--port 8941]
+//   --num full … 設定「ダメージの表示」を「細かく」にして撮る(--tag full などと一緒に)
+//   --only settings … 設定画面と、戦いの中の歯車の「ダメージの表示」だけ
+//   --only small … 4桁のダメージ(桁の少ない人の画面)だけ
 //   --only result … WAVE の結果だけ
 //   --video … 写真の代わりに、大きい数の戦いを×4のオートで録る(<出力>/video-<mode>-<幅>x<高さ>-<tag>.webm・--secs 秒)
 //   出力: <出力>/<mode>-<幅>x<高さ>-<場面>-<tag>.png と、横にはみ出した数字・縮めていない長い数字の一覧。最後の行に OK/NG
@@ -15,7 +18,7 @@ const args = process.argv.slice(2);
 const opt = (k, d) => { const i = args.indexOf(k); return i >= 0 && args[i + 1] ? args[i + 1] : d; };
 const OUT = path.resolve(args[0] || '.'), MODE = opt('--mode', 'classic'), TAG = opt('--tag', 'after'), OVER = opt('--overlay', '');
 const SIZES = opt('--sizes', '390x844,320x568,844x390,1000x1240').split(',').map((s) => s.split('x').map(Number));
-const PORT = Number(opt('--port', '8941')), VIDEO = args.includes('--video'), SECS = Number(opt('--secs', '14')), ONLY = opt('--only', '');
+const PORT = Number(opt('--port', '8941')), VIDEO = args.includes('--video'), SECS = Number(opt('--secs', '14')), ONLY = opt('--only', ''), NUM = opt('--num', 'short');
 const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json', '.css': 'text/css', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.svg': 'image/svg+xml', '.mp3': 'audio/mpeg', '.ico': 'image/x-icon' };
 const HOOK = 'window.__dd={addPopup:(...a)=>addPopup(...a),setDistDmgBonus,setEnemy,setHp,setMaxHp,setWaveResult,setGameState,setShowBattleLog,setEnemyIntent,setEnemyNextIntent};\n';
 const serve = () => new Promise((resolve) => { const s = http.createServer((q, r) => {
@@ -27,7 +30,7 @@ const serve = () => new Promise((resolve) => { const s = http.createServer((q, r
   fs.createReadStream(file).pipe(r); }); s.listen(PORT, () => resolve(s)); });
 
 // 場面: 1発・会心・合計が重なる(9・13・15・17桁)と、5連撃 + 合計
-const SCENES = [['9', 217812184], ['13', 1927886881597], ['15', 107711058026782], ['17', 21781218441234560]];
+const SCENES = ONLY === 'small' ? [['4', 3456]] : [['9', 217812184], ['13', 1927886881597], ['15', 107711058026782], ['17', 21781218441234560]];
 const open = async (page) => {
   await page.goto(`http://localhost:${PORT}/monster-hero/index.html`, { waitUntil: 'domcontentloaded' });
   await page.getByRole('button', { name: 'TAP TO START' }).click({ timeout: 60000 });
@@ -37,6 +40,15 @@ const open = async (page) => {
     const b = page.getByRole('button', { name: /受け取る|閉じる|あとで|スキップ|OK/ }).first();
     if (!(await b.isVisible().catch(() => false))) break;
     await b.dispatchEvent('click').catch(() => {}); await page.waitForTimeout(300);
+  }
+  if (ONLY === 'settings') {
+    await page.getByRole('button', { name: '設定' }).first().dispatchEvent('click'); await page.waitForTimeout(1200);
+    await page.evaluate(() => { const b = [...document.querySelectorAll('button')].find((x) => /バトル設定/.test(x.textContent)); if (b) b.click(); });
+    await page.locator('[data-battle-num-setting]').first().waitFor({ timeout: 8000 });
+    for (const [sw, sh] of SIZES) { await page.setViewportSize({ width: sw, height: sh }); await page.waitForTimeout(500); await page.locator('[data-battle-num-setting]').first().scrollIntoViewIfNeeded(); await page.screenshot({ path: path.join(OUT, `setting-${sw}x${sh}-${TAG}.png`) }); }
+    await page.locator('[data-battle-num-style="full"]').first().click(); const v = await page.evaluate(() => localStorage.getItem('mh_battle_num_style_v1')); console.log('設定画面で「細かく」を押した後の保存:', v); if (v !== 'full') throw new Error('保存されない');
+    await page.setViewportSize({ width: SIZES[0][0], height: SIZES[0][1] });
+    for (let i = 0; i < 4 && !(await page.getByRole('button', { name: 'モンヒロバトル' }).first().isVisible().catch(() => false)); i++) { await page.evaluate(() => { const b = [...document.querySelectorAll('button')].find((x) => x.getClientRects().length && /へ戻る|^←/.test(x.textContent.trim())); if (b) b.click(); }); await page.waitForTimeout(900); }
   }
   await page.getByRole('button', { name: 'モンヒロバトル' }).first().dispatchEvent('click');
   await page.locator(`[data-battle-system="${MODE === 'classic' ? 'systemQuick' : 'systemTactics'}"]`).dispatchEvent('click', {}, { timeout: 15000 });
@@ -78,6 +90,7 @@ const open = async (page) => {
       await page.addInitScript(() => { const p = (k, v) => localStorage.setItem(k, JSON.stringify(v));
         p('mh_breeder_name', '検査'); p('mh_breeder_icon', '🐣'); p('mh_onboarded', true); p('mh_tutorial_seen_v1', true); p('mh_battle_tutorial_seen_v1', true); p('mh_battle_tutorial_guide_shown_v1', true);
         p('mh_masu_migrated', true); p('mh_inherited_unique_level_compensation_v1', true); p('mh_inherited_unique_level_compensation_pending_v1', false); p('mh_clears_Beginner', 3); p('mh_quick_clears_Beginner', 3); window.__mhSupabaseStubbed = true; });
+      await page.addInitScript((v) => { if (!localStorage.getItem('mh_battle_num_style_v1')) localStorage.setItem('mh_battle_num_style_v1', v); }, NUM);
       await page.addInitScript(require('../boot/quiet-boot-seed').eventStorySeed());
       await open(page);
       await page.waitForFunction(() => !document.body.innerText.includes('BATTLE START'), { timeout: 20000 }).catch(() => {});
@@ -85,6 +98,13 @@ const open = async (page) => {
       // 助手の案内の窓は、数字にかぶるので閉じておく
       for (let i = 0, quiet = 0; i < 16 && quiet < 3; i++) { const hit = await page.evaluate(() => { const b = [...document.querySelectorAll('button')].find((x) => /^(OK|×|✖|✕)$/.test((x.innerText || '').trim()) && x.getClientRects().length); if (b) b.click(); return !!b; }); quiet = hit ? 0 : quiet + 1; await page.waitForTimeout(400); }
       if (!(await page.evaluate(() => !!window.__dd))) throw new Error('窓を足せていない');
+      if (ONLY === 'settings') {
+        await page.evaluate(() => { const b = [...document.querySelectorAll('button')].find((x) => x.getClientRects().length && /^(メニュー|設定)/.test(x.getAttribute('aria-label') || x.title || '')); if (b) b.click(); }); await page.locator('[data-battle-menu]').waitFor({ timeout: 5000 });
+        const seen = await page.evaluate(() => document.querySelector('[data-battle-num-style="full"]').getAttribute('aria-pressed') || document.querySelector('[data-battle-num-style="full"]').className); console.log('戦いの中の「細かく」の印:', seen);
+        for (const [sw, sh] of SIZES) { await page.setViewportSize({ width: sw, height: sh }); await page.waitForTimeout(500); await page.screenshot({ path: path.join(OUT, `gear-${MODE}-${sw}x${sh}-${TAG}.png`) }); }
+        await page.locator('[data-battle-menu] [data-battle-num-style="short"]').click(); const v = await page.evaluate(() => localStorage.getItem('mh_battle_num_style_v1')); console.log('戦いの中で「短く」を押した後の保存:', v); if (v !== 'short') ng++;
+        if (errors.length) { ng++; console.log('例外', errors.slice(0, 3)); } await ctx.close(); continue;
+      }
       if (VIDEO) {
         const boost = () => page.evaluate(() => { window.__dd.setDistDmgBonus([2.1e10, 2.1e10, 2.1e10, 2.1e10]); window.__dd.setEnemy((e) => (e && e.maxHp < 1e12 ? { ...e, hp: 5e14, maxHp: 5e14 } : e)); });
         await boost();
@@ -101,7 +121,7 @@ const open = async (page) => {
       }
       for (const [sw, sh] of ONLY === 'result' ? [] : SIZES) {
         await page.setViewportSize({ width: sw, height: sh }); await page.waitForTimeout(700);
-        for (const [name, n] of [...SCENES, ['rush', 107711058026782]]) {
+        for (const [name, n] of [...SCENES, ...(ONLY === 'small' ? [] : [['rush', 107711058026782]])]) {
           await page.evaluate(({ name, n }) => { const d = window.__dd, crit = 'text-yellow-300 text-5xl font-black animate-bounce', hit = 'text-red-400 text-5xl font-black animate-bounce', sum = 'text-white text-3xl font-black';
             d.setDistDmgBonus([n / 1e8, n / 1e8, n / 1e8, 0.5]); d.setEnemy((e) => ({ ...e, hp: n * 3, maxHp: n * 4 }));
             // 重なりやすい知らせ(「ためる！」「このあと◯距離へ」)をいつも出した状態で撮る
@@ -128,10 +148,12 @@ const open = async (page) => {
               nums.forEach((n) => { if (hit(n, q)) out.push(`${n.t} × ${(e.textContent || e.getAttribute('aria-label') || '').trim().slice(0, 14)}`); }); });
             nums.forEach((a, i) => nums.slice(i + 1).forEach((b) => { if (hit(a, b)) out.push(`${a.t} × ${b.t}`); })); return out; });
           if (over.length) { ng++; console.log(`${sw}x${sh} ${name} 重なり: ${over.join(' / ')}`); }
-          if (bad.length) { ng++; console.log(`${sw}x${sh} ${name}: ${bad.join(' / ')}`); }
+          const tiny = await page.evaluate(() => [...document.querySelectorAll('[data-enemy-popup],[data-battle-num-fit],[data-dist-chip]')].map((e) => ({ t: e.textContent, f: Math.round(parseFloat(getComputedStyle(e).fontSize)) })).filter((x) => x.f < 10).map((x) => `${x.t} ${x.f}px`)); if (tiny.length && NUM === 'full') console.log(`${sw}x${sh} ${name} 10px未満: ${[...new Set(tiny)].join(' / ')}`);
+          if (bad.length && NUM !== 'full' || bad.some((x) => /^画面の外/.test(x))) { ng++; console.log(`${sw}x${sh} ${name}: ${bad.join(' / ')}`); }
           await page.waitForTimeout(1900);
         }
       }
+      if (ONLY === 'small') { await ctx.close(); continue; }
       // ログ(いちばん狭い幅で折れずに収まるか)
       for (const [sw, sh] of ONLY === 'result' ? [] : SIZES) { await page.setViewportSize({ width: sw, height: sh }); await page.evaluate(() => window.__dd.setShowBattleLog(true)); await page.waitForTimeout(500);
         await page.screenshot({ path: path.join(OUT, `${MODE}-${sw}x${sh}-log-${TAG}.png`) });

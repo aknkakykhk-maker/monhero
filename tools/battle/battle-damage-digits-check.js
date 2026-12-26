@@ -6,7 +6,9 @@ const fs = require('fs'), path = require('path');
 const read = (f) => fs.readFileSync(path.resolve(__dirname, '../../monster-hero/src/parts', f), 'utf8');
 const ui = read('41-screen-ui.jsx'), app = read('60-app.jsx'), battle = read('71-screen-battle.jsx');
 const from = ui.indexOf('let compactCountFmt'), to = ui.indexOf('// 縮めた数。押すと');
-const { compactCount, battleNumText, battleFullNum, battlePctNum } = new Function(`${ui.slice(from, to)}\nreturn { compactCount, battleNumText, battleFullNum, battlePctNum };`)();
+const load = (saved, broken = false) => { const store = saved === undefined ? {} : { mh_battle_num_style_v1: saved }, box = { getItem: (k) => { if (broken) throw new Error('x'); return k in store ? store[k] : null; }, setItem: (k, v) => { store[k] = v; } };
+  return { store, ...new Function('localStorage', 'React', `${ui.slice(from, to).replace(/^const BattleNum = [\s\S]*?\n};\n/m, '')}\nreturn { compactCount, battleNumText, battleFullNum, battlePctNum, battleFit, BATTLE_NUM_STYLE };`)(box, {}) }; };
+const { compactCount, battleNumText, battleFullNum, battlePctNum } = load();
 let ng = 0;
 const eq = (name, got, want) => { const ok = got === want; if (!ok) ng++; console.log(`${ok ? 'OK' : 'NG'}: ${name} → ${got}${ok ? '' : `(正しくは ${want})`}`); };
 for (const [n, t] of [[0, '0'], [12704322, '12,704,322'], [99999999, '99,999,999'], [1e8, '1億'], [17212345678, '172億'], [999999999999, '9,999億'], [1.15e12, '1.15兆'], [1927886881597, '1.92兆'], [107711058026782, '107兆'], [9999999999999998, '9,999兆'], [1e16, '1京'], [21781218441234560, '2.17京'], [1.5e20, '1.5垓'], [2e21, '20垓'], [-1927886881597, '-1.92兆'], [NaN, '0']]) eq(`画面 ${n}`, compactCount(n), t);
@@ -20,6 +22,10 @@ eq('ログ(区切り済み)', battleNumText('敵に 107,711,058,026,782 ダメ�
 eq('細かい数', battleFullNum(107711058026782), '107,711,058,026,782');
 eq('名前の数字は変えない', battleNumText('かばう！ ハム2026 -123456789', false, ['ハム2026']), 'かばう！ ハム2026 -1.23億');
 for (const [r, t] of [[0.5, '50.0'], [-0.123, '12.3'], [50, '5,000'], [19278.86, '192万'], [2178121.844, '2.17億']]) eq(`補正 ${r}`, battlePctNum(r), t);
+// 設定「ダメージの表示」(r1223-998)
+for (const [name, v, b, want] of [['無い', undefined, false, 'short'], ['壊れた値', '{"a":', false, 'short'], ['ほかの値', 'FULL', false, 'short'], ['読めない', 'full', true, 'short'], ['細かく', 'full', false, 'full']]) eq(`保存が${name}とき`, load(v, b).BATTLE_NUM_STYLE.value, want);
+{ const t = load(); t.BATTLE_NUM_STYLE.set('full'); eq('選ぶと新しいキー1つだけに保存', JSON.stringify(t.store), '{"mh_battle_num_style_v1":"full"}'); }
+{ const t = load('full'), f = (n) => (fmt) => fmt(n); eq('細かく・入る', t.battleFit(f(217812183), 200, 11).t, '217,812,183'); eq('細かく・入らない所だけ短く', t.battleFit(f(21781218441234560), 80, 11).t, '2.17京'); eq('細かく・1億未満は大きさも変えない', String(t.battleFit(f(12704322), 20, 11).s), 'undefined'); }
 const has = (name, ok) => { if (!ok) ng++; console.log(`${ok ? 'OK' : 'NG'}: ${name}`); };
 has('吹き出しは元の字(text)を残し、描く字(shown)を別に持つ', app.includes('{id,text,shown,side,color,slot:popupSlot,fx}'));
 has('吹き出しを描く所は、どれも短い字を使う', !battle.includes('{p.text}</div>') && battle.split('{p.shown??p.text}</div>').length > 6);

@@ -7,7 +7,8 @@ const tacticsClearSeen = () => { try { const v = JSON.parse(localStorage.getItem
 const markTacticsClearSeen = (id) => { try { localStorage.setItem(TACTICS_CLEAR_SEEN_KEY, JSON.stringify({ ...tacticsClearSeen(), [id]: true })); } catch (_) { /* 残せなくても戦いは止めない */ } };
 // 味方の絵の箱(px)。CSS の --tc-art と同じ値(パンドラの2体だけは JS で大きさを決めるので、ここで渡す)
 const tacticsClearArtPx = () => (typeof window === 'undefined' ? 78 : window.innerWidth > window.innerHeight && window.innerHeight <= 520 ? 58 : window.innerHeight <= 700 ? 61 : 80);
-const tcNum = (n) => compactCount(n || 0); // 1億からは「172億」「1.92兆」(r1223-951)
+// 1億からは「172億」「1.92兆」。設定「ダメージの表示」が「細かく」のときは、入る所は全部の桁(r1223-951・998)
+const tcNum = (n, room = battleSlotPx() - 18, base = 11, min = 10) => <BattleNum of={n || 0} room={room} base={base} min={min}/>;
 
 // ==== 効果の印(2026-12-22 社長「これごちゃごちゃするから難しいよね なんとかいい感じに仕上げてみて」) ====
 // 5種(攻撃・守り・回復・ガッツ・特別)を色と絵で、強化は上がとがった札、弱体は下がとがった札で見分ける。数字は残りターン、溜まる物は×数。
@@ -68,7 +69,7 @@ const TacticsClearFoeHead = ({ enemy, fx, hpGradient, onOpen, last = false, boss
   <button type="button" data-tactics-clear-foe className="tc-foe" onClick={onOpen} aria-label={`${enemy.name}の能力と効果を見る`}>
     <span className="tc-foe-row"><b data-enemy-name data-last-wave={last ? 'true' : undefined}>{enemy.name}</b>{bossTag && <i data-inferno-boss-name className="tc-boss">BOSS</i>}
       <TacticsClearFx list={fx} max={bossTag && tacticsClearLow() ? 2 : 3} className="is-row"/>
-      <span data-enemy-hp-text className="tc-foe-hp">{tcNum(Math.max(0, enemy.hp))}<small className={enemy.maxHp >= 1000000 ? 'is-long' : ''}> / {tcNum(enemy.maxHp)}</small></span></span>
+      <span data-enemy-hp-text className="tc-foe-hp">{tcNum(Math.max(0, enemy.hp), battleColPx() * .56, 14)}<small className={enemy.maxHp >= 1000000 ? 'is-long' : ''} hidden={battleHpMaxHidden(enemy.maxHp)}> / {tcNum(enemy.maxHp, 400, 10)}</small></span></span>
     <span data-enemy-hpbar className="tc-bar"><i className="tc-hpfill" style={{ transform: `scaleX(${Math.min(1, Math.max(0, enemy.hp) / (enemy.maxHp || 1))})`, backgroundImage: hpGradient || undefined }}/></span>
   </button>);
 
@@ -89,8 +90,8 @@ const TacticsClearIntent = ({ intent, model, live, coverActive, aimedName, aimed
       <span className="tc-int-tx"><b>{title}</b><small data-enemy-notice={intent.notice || undefined}>{kind}{hits > 1 && !/連/.test(kind) ? ` ${hits}連撃` : ''}{target ? <span data-enemy-intent-target> ▶ {target}</span> : null}{intent.type === 'CONFUSED' ? <span data-enemy-confused> 動けない・会心確定</span> : null}</small></span>
       {prep ? <span className="tc-int-nx">次に来る</span>
         : showNum && plannedHit.voidedBy ? <span className="tc-int-dm" data-enemy-intent-voided={plannedHit.voidedBy}>0<small>{voidLabel}で無効</small></span>
-        : showNum ? <span className="tc-int-dm">{tcNum(plannedDmg)}{plannedHit.raw > plannedDmg && <small aria-label={plannedTotalText}>軽減前 {tcNum(plannedHit.raw)}</small>}</span>
-        : regenHeal > 0 ? <span className="tc-int-dm is-heal" data-enemy-regen-heal={regenHeal}>+{tcNum(regenHeal)}</span> : null}
+        : showNum ? <span className="tc-int-dm">{tcNum(plannedDmg, battleColPx() * .36, 22, 11)}{plannedHit.raw > plannedDmg && <small aria-label={plannedTotalText}>軽減前 {tcNum(plannedHit.raw, battleColPx() * .28, 10)}</small>}</span>
+        : regenHeal > 0 ? <span className="tc-int-dm is-heal" data-enemy-regen-heal={regenHeal}>+{tcNum(regenHeal, battleColPx() * .36, 22, 11)}</span> : null}
       {aimedSlots.map((i) => <i key={i} aria-hidden="true" className="tc-ptr" style={{ '--c': i }}/>)}
     </button>);
 };
@@ -110,7 +111,7 @@ const TacticsClearRail = ({ enemy, enemyDist, moveTo, chances, showAll, dists, b
             aria-label={`${RANGE_LABELS[i]}距離${here ? '・敵がいる' : ''}${next ? '・敵が次に来る' : ''}${lv ? `・BREAK Lv${lv} 与ダメージ${100 * (0.5 ** lv)}%` : ''}${eye ? `・狙われやすさ ${pct}%` : ''}`}>
             {here && (enemy.imgUrl ? <img src={enemy.imgUrl} alt=""/> : <Skull size={13}/>)}
             {here && !eye && !lv && dist == null && <u>敵</u>}<b>{next ? `→${RANGE_LABELS[i]}` : RANGE_LABELS[i]}</b>
-            {dist != null && <em data-dist-chip className={dist < 0 ? 'is-low' : dist > 0 ? 'is-up' : ''}>{dist > 0 ? '+' : dist < 0 ? '−' : ''}{Math.abs(dist) < 1000 ? Number(Math.abs(dist).toFixed(1)) : battlePctNum(dist / 100)}%</em>}
+            {dist != null && <em data-dist-chip className={dist < 0 ? 'is-low' : dist > 0 ? 'is-up' : ''}>{dist > 0 ? '+' : dist < 0 ? '−' : ''}{Math.abs(dist) < 1000 ? Number(Math.abs(dist).toFixed(1)) : battlePctNum(dist / 100, battleSlotPx() - 26)}%</em>}
             {lv > 0 && dist == null && <u className="brk">与{100 * (0.5 ** lv)}%</u>}
             {eye && !(lv > 0 && here) && <i data-tactics-hate={i} data-tactics-hate-pct={pct}><GameMark id="look" size={11}/>{pct}%</i>}
           </span>);
@@ -144,7 +145,7 @@ const TacticsClearSlotInfo = ({ slot, mon, unit, hero, ex, hot, fx, dmg, dmgPend
       </span>
       <span data-slot-head={slot} className={hit && !u.downed ? 'tc-name is-hit' : 'tc-name'}>
         {u.downed ? <span data-tactics-down-mark={slot} data-tactics-revive={String(Math.floor(pct(u.hp, u.maxHp) * 100))} className="tc-down"><i>ダウン </i>復活{Math.floor(pct(u.hp, u.maxHp) * 100)}%</span>
-          : hit ? <span data-tactics-aimed-damage={hit.taken} data-tactics-aimed-parts={hit.parts.length > 1 ? hit.parts.join('/') : undefined} className={`tc-hit${dead ? ' is-dead' : ''}`}>{hit.shared ? <i className="tc-half" data-aim-share-mark aria-label="分け合う分"/> : <GameMark id={dead ? 'warn' : 'hit'} size={12}/>}{hit.taken > 0 ? `−${tcNum(hit.taken)}` : hit.voidedBy ? '無効' : '0'}</span>
+          : hit ? <span data-tactics-aimed-damage={hit.taken} data-tactics-aimed-parts={hit.parts.length > 1 ? hit.parts.join('/') : undefined} className={`tc-hit${dead ? ' is-dead' : ''}`}>{hit.shared ? <i className="tc-half" data-aim-share-mark aria-label="分け合う分"/> : <GameMark id={dead ? 'warn' : 'hit'} size={12}/>}{hit.taken > 0 ? <>−{tcNum(hit.taken, battleSlotPx() - 26, 12)}</> : hit.voidedBy ? '無効' : '0'}</span>
           : <b style={{ '--n': [...String(mon.name || '')].length + 0.3 }} data-hero={hero ? 'true' : undefined}>{mon.name}</b>}
       </span>
       <span data-tactics-party-slot={slot} data-tactics-hp={`${u.hp}/${u.maxHp}`} data-tactics-guts={`${u.guts}/${u.maxGuts}`} data-tactics-downed={u.downed ? 'true' : 'false'} className={`tc-vital${spot}`}>
@@ -209,9 +210,9 @@ const TacticsClearActions = ({ used, limit, act, autoBattle, autoRepeat, onEmerg
 // 舞台の下の段: 調べる / 合計 / 全員の強化。押すと出る窓は TacticsClearSheet
 const TacticsClearTotals = ({ dmg, dmgPending, guard, guardPending, rows, open, onToggle, slots }) => (
   <div data-battle-total-preview data-tactics-preview-band="clear" className="tc-sum">
-    {open && rows.length > 0 && <div data-battle-total-detail className="tc-sum-rows">{rows.map((r) => { const mon = slots[r.slotIdx]; return <div key={r.idx} data-battle-total-row={r.slotIdx}>{mon && mon.imgUrl ? <img src={mon.imgUrl} style={monsterArtStyle(mon.imgUrl, undefined, 'object-contain')} alt=""/> : <i/>}<span>{r.name}</span><b>{tcNum(r.dmg)}</b></div>; })}</div>}
-    {dmg > 0 && <button type="button" data-battle-total-toggle={rows.length ? (open ? 'close' : 'open') : undefined} disabled={!rows.length} aria-label={`合計ダメージ ${dmg}${rows.length ? '。内訳を見る' : ''}`} onClick={onToggle} className={`tc-total${dmgPending ? ' is-pending' : ''}`}><span>合計</span><b>{tcNum(dmg)}</b>{rows.length > 0 && <i aria-hidden="true">{open ? '▲' : '▼'}</i>}</button>}
-    {guard > 0 && <span className={`tc-total is-guard${guardPending ? ' is-pending' : ''}`} aria-label={`合計の軽減 ${guard}`}><GameMark id="guard" size={14}/><b>{tcNum(guard)}</b></span>}
+    {open && rows.length > 0 && <div data-battle-total-detail className="tc-sum-rows">{rows.map((r) => { const mon = slots[r.slotIdx]; return <div key={r.idx} data-battle-total-row={r.slotIdx}>{mon && mon.imgUrl ? <img src={mon.imgUrl} style={monsterArtStyle(mon.imgUrl, undefined, 'object-contain')} alt=""/> : <i/>}<span>{r.name}</span><b>{tcNum(r.dmg, 150, 12)}</b></div>; })}</div>}
+    {dmg > 0 && <button type="button" data-battle-total-toggle={rows.length ? (open ? 'close' : 'open') : undefined} disabled={!rows.length} aria-label={`合計ダメージ ${dmg}${rows.length ? '。内訳を見る' : ''}`} onClick={onToggle} className={`tc-total${dmgPending ? ' is-pending' : ''}`}><span>合計</span><b>{tcNum(dmg, battleColPx() - 190, 16, 11)}</b>{rows.length > 0 && <i aria-hidden="true">{open ? '▲' : '▼'}</i>}</button>}
+    {guard > 0 && <span className={`tc-total is-guard${guardPending ? ' is-pending' : ''}`} aria-label={`合計の軽減 ${guard}`}><GameMark id="guard" size={14}/><b>{tcNum(guard, battleColPx() - 220, 16, 11)}</b></span>}
   </div>);
 
 // カードの名前の折り方。表にある名前は表のとおり、5字からは「の」の前か後で2行に(「ドラの/緑膝」「みゃる/の薬」)、ほかは battleCardNameLines

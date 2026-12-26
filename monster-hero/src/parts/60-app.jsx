@@ -15317,7 +15317,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
       //   画面は fx を小さな札にして敵の足元へ並べ、大きなダメージの数字とは別の場所に出す(重なって読めなかった・2026-10-06 ユーザー指示)
       const fx = side === 'enemy' && !isEnemyDamagePopupText(text);
       // text は元の字のまま(会心・合計の見分けに使う)。画面に描くのは shown(1億から「172億」・r1223-951)
-      const shown = battleNumText(text, false, battleNumKeepNames());
+      const shown = battleNumText(text, BATTLE_NUM_STYLE.value === 'full', battleNumKeepNames());
       setPopups(prev=>[...prev,{id,text,shown,side,color,slot:popupSlot,fx}]);
       setTimeout(()=>setPopups(p=>p.filter(x=>x.id!==id)),battleMs(2500));
     }
