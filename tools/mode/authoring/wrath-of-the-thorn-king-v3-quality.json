@@ -582,7 +582,7 @@
    },
    "scores": {
     "playability": 100,
-    "musicality": 75,
+    "musicality": 73,
     "readability": 100,
     "flow": 91,
     "variety": 96,
@@ -608,7 +608,7 @@
     "motifTotal": 10,
     "motifSame": 5,
     "phraseConsistency": 0.5,
-    "phraseEcho": 0.267,
+    "phraseEcho": 0.2,
     "phraseEchoTotal": 15,
     "phraseVariations": 0,
     "mirrorRate": 0.275,
@@ -624,7 +624,7 @@
       "perSecond": 1.27,
       "vocab": 7,
       "chords": 0,
-      "widths": 4.54
+      "widths": 4.5
      },
      {
       "label": "B",
@@ -664,7 +664,7 @@
       "perSecond": 2.53,
       "vocab": 11,
       "chords": 4,
-      "widths": 4.6
+      "widths": 4.57
      }
     ]
    },
@@ -698,23 +698,23 @@
    },
    "lanes": {
     "laneShare": [
-     0.025,
-     0.25,
-     0.201,
-     0.172,
+     0.029,
+     0.245,
+     0.186,
+     0.186,
      0.294,
      0.059
     ],
-    "leftRightBias": 0.049,
+    "leftRightBias": 0.078,
     "centerShare": 0.373,
-    "edgeShare": 0.083,
-    "meanMove": 0.11,
+    "edgeShare": 0.088,
+    "meanMove": 0.1,
     "maxMove": 1,
     "moveSpeedPerSecond": 0.06,
     "hardJumps": 0,
     "fastPairs": 55,
     "fingerTravel": [
-     89.5,
+     90.5,
      105
     ]
    },
@@ -794,14 +794,14 @@
       "timeMs": 62442,
       "bar": 36,
       "type": "FLICK",
-      "detail": "1.25レーンずれた場所の叩き直しが141ms(快適には150ms欲しい)"
+      "detail": "0.75レーンずれた場所の叩き直しが141ms(快適には150ms欲しい)"
      },
      {
       "severity": "strained",
       "timeMs": 78518,
       "bar": 45,
       "type": "TAP",
-      "detail": "2.00レーンの移動が141ms(快適には200ms欲しい)"
+      "detail": "1.00レーンずれた場所の叩き直しが141ms(快適には150ms欲しい)"
      },
      {
       "severity": "strained",
@@ -850,7 +850,7 @@
     "motifTotal": 8,
     "motifSame": 2,
     "phraseConsistency": 0.333,
-    "phraseEcho": 0.421,
+    "phraseEcho": 0.368,
     "phraseEchoTotal": 19,
     "phraseVariations": 1,
     "mirrorRate": 0.317,
@@ -876,7 +876,7 @@
       "perSecond": 2.95,
       "vocab": 9,
       "chords": 10,
-      "widths": 3.2
+      "widths": 3.18
      },
      {
       "label": "C",
@@ -940,22 +940,22 @@
     "laneShare": [
      0.049,
      0.199,
-     0.191,
-     0.22,
-     0.191,
-     0.15
+     0.199,
+     0.215,
+     0.183,
+     0.154
     ],
-    "leftRightBias": 0.122,
-    "centerShare": 0.411,
-    "edgeShare": 0.199,
+    "leftRightBias": 0.106,
+    "centerShare": 0.415,
+    "edgeShare": 0.203,
     "meanMove": 0.36,
     "maxMove": 3.5,
     "moveSpeedPerSecond": 0.41,
     "hardJumps": 1,
     "fastPairs": 106,
     "fingerTravel": [
-     131.8,
-     126.8
+     130.3,
+     128.3
     ]
    },
    "types": {

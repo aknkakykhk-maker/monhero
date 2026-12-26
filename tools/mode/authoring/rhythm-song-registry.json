@@ -3365,6 +3365,9 @@
    "challengeFactor": 0.93,
    "chartIntensityByDifficulty": {
     "MASTER": "mild"
+   },
+   "sustainScale": {
+    "HELL": 0.6
    }
   },
   "matane_no_atode": {
