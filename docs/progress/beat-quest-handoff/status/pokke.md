@@ -25,3 +25,5 @@
 20:03 JST [F束6組・担当30組準備完了](../requests/pokke-bq-combo-rest-F-20261226.md) [作業コミット](https://github.com/aknkakykhk-maker/monhero/commit/3733c191340c131442c5947cff3914af08fe5b23)。B/Gは別担当9組の準備報告受領済。d48初期手本に合わせたv5仕上げを再撮影・独立検査中。他動画は窓口の最新d48承認まで停止。
 
 20:10 JST [d48初期手本改稿v5cの最終候補](../requests/pokke-bq-combo-d48-early-style-20261226.md) [作業コミット](https://github.com/aknkakykhk-maker/monhero/commit/5fb139e666ee84d8a81f2b3fd1c03ff209490c0a)。横縦全724コマ・5倍120枚・効果板・同条件性能の独立検査合格。社長へ動画2本送付済み。窓口復活、最新d48の明確な承認待ち。残り5組の演出計画のみ確認済み、他動画・新コードは停止。
+
+20:16 JST 窓口の[新基準・30組合格の返事](../requests/bq-combo-reply-all-20261226-2020-claude.md)受領。パンドラ分身3組は[既存原画と証拠を回答](../requests/pokke-bq-combo-pandora-source-20261226.md)。d48は3指摘・新合格3技を参考にv6改稿中。Aの動画はCodex20、B/GはCodex19、ぽっけはd48合格後に残5→C。D/E/Fは割当後のみ、他動画停止。
