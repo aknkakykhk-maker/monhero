@@ -41,6 +41,7 @@
 const CHANGELOG = [
   {
     date: "2026-12-26 15:49", type:'fix', group:'ui', minor:true, status:'new', releaseFlag:'expedition', title:'ログインボーナスの数に「遠征」の札が重なるのを直しました',
+    items:['HOMEの「遠征」の札が窓の上に乗り、もらった数が隠れることがありました。窓が開いている間は、札が後ろに隠れます。'],
   },
   {
     date: "2026-12-26 15:40", type:'fix', group:'battle', status:'new', releaseFlag:'expedition', helpId:'expedition', title:'遠征で、直した割合が使われないことがあったのを直しました',
