@@ -144,6 +144,12 @@ ok('演奏の画面: 札の箱を置く(ビートクエストには置かない)
   ok('完璧の加護: フルコンボで満タン', full.full === true && full.lifeNext === st.maxLife);
   const down = D.rhythmDungeonResultInfo(st, { ...res, cleared: false, dungeonEndLife: 0 });
   ok('力尽きた階は戻りを出さない', down.cleared === false && down.heal === 0);
+  // 番人の体力を削り切る点でも、力尽きた階では「番人を撃破！」を出さない
+  const bossSt = { ...st, floor: 10, total: 10 };
+  const bossRes = { ...res, score: 1000000 };
+  const won = D.rhythmDungeonResultInfo(bossSt, bossRes);
+  const lost = D.rhythmDungeonResultInfo(bossSt, { ...bossRes, cleared: false, dungeonEndLife: 0 });
+  ok('番人を撃破: クリアした階だけに出す', won.boss && won.slain === true && lost.boss && lost.slain === false, `${!!won.boss} ${won.slain} ${lost.slain}`);
   ok('結果の札を出しても潜りは変わらない(読むだけ)', st.life === 500 && st.floor === 2 && st.boons.length === 1);
 }
 
