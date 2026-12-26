@@ -85,7 +85,12 @@ const routeDb = (db) => async (r) => {
   const errors = [];
   const toVisit = async (page, count) => {
     await toHome(page); await finishTalk(page);
-    await page.locator('[data-home-assistant-life]').first().click();
+    // 2つ目の画面では、HOME でも「前回、途中で終わった」の知らせが重なることがある。閉じてから押す
+    for (let i = 0; i < 12 && !await page.locator('[data-alu-tab="visit"],[data-assistant-life-icon="visit"]').count(); i++) {
+      await page.getByRole('button', { name: '閉じる', exact: true }).last().click({ timeout: 500 }).catch(() => {});
+      await page.locator('[data-home-assistant-life]').first().click({ timeout: 2500 }).catch(() => {});
+      await page.waitForTimeout(300);
+    }
     await page.locator('[data-assistant-life-intro]').waitFor({ state: 'detached', timeout: 8000 }).catch(() => {});
     // 2つ目の画面では「前回、途中で終わった」の知らせが重なることがあるので、閉じてから押す
     for (let i = 0; i < 8 && !await page.locator(WRITE).count(); i++) {
