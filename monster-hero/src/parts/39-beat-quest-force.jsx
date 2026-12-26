@@ -21,7 +21,7 @@ const beatQuestForceOf = (m) => {
 const beatQuestForceSum = (members) => (Array.isArray(members) ? members : []).reduce((x, m) => x + beatQuestForceOf(m), 0);
 // 今の隊が、戦いに出た時の隊員(総合力を出すためだけに作る。戦いは始めない)
 const beatQuestForceTeam = (party, equip) => beatQuestTurnStart({ party, boss: beatQuestStoryBossOf(1), tier: 2, equip, progression: true }).members;
-// 推奨の総合力: 推奨 Lv の、体験版の3体が、その話までにもらう武器だけを持った隊(防具なし)。ボスの強さを決めた時と同じ隊(tools/mode/beat-quest-arm-balance.js)なので、手で1つずつ書かずに済む
+// 推奨の総合力: 推奨 Lv の、体験版の3体が、その話までにもらう武器だけを持った隊(防具なし)。3体そろうまで(第1・2話)は、相棒3通りの隊の平均。ボスの強さを決めた時と同じ隊(tools/mode/beat-quest-arm-balance.js)なので、手で1つずつ書かずに済む
 //   lv … 推奨 Lv(物語は話の番号・修行は選んだ Lv)/ size … 戦いに出る数(第1話は1体・第2話は2体)
 //   got … その話の山場の前にもらう武器を、もう持っているか。まだなら、その武器を除いた隊と比べる(第1・2話は武器1本の差が大きく、もらう前の手下の戦いだけむずかしくなるため・窓口 12/26)
 const beatQuestForceNeed = (() => {
