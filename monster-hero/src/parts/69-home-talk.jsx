@@ -31,9 +31,8 @@ const HOME_TALK_CSS = `
 .mh-talk-choices{display:grid;gap:7px;margin:8px 0 0}
 .mh-talk-choices button{min-height:44px;padding:5px 10px;border:2px solid transparent;border-radius:10px;background:${rfStone('#8a4a68', 60, 20)};box-shadow:0 0 0 1px #0a0d0c,0 3px 0 1px #2c1c0c;font-size:13px;font-weight:900;line-height:1.3;text-align:left;word-break:auto-phrase}
 .mh-talk-mark{position:absolute;box-sizing:border-box;z-index:4;padding:0;border:3px solid transparent;border-radius:14px;background:${rfStone('#3f6458', 120, 40)};box-shadow:0 0 0 1.5px #0a0d0c,0 5px 0 -1px #2c1c0c,0 9px 12px #0008;pointer-events:auto}
-.mh-talk-mark::after{content:'';position:absolute;inset:-6px -14px -6px -4px}
-.mh-talk-mark svg{position:absolute;right:-24px;top:-9px;width:30px;height:24px;animation:mhTalkMark 1.6s ease-in-out infinite}
-.mh-talk-mark[data-low] svg{top:6px}
+.mh-talk-mark::after{content:'';position:absolute;inset:-8px -24px -8px -4px}
+.mh-talk-mark svg{position:absolute;right:-34px;top:-9px;width:30px;height:24px;animation:mhTalkMark 1.6s ease-in-out infinite}
 @keyframes mhTalkMark{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
 @media(prefers-reduced-motion:reduce){.mh-talk-mark svg{animation:none}}
 .mh-home-refresh .mh-hr-upper .mh-hr-news>.mh-home-assistant:has(>.mh-talk){grid-column:1!important;grid-row:auto!important;width:auto!important;max-width:none!important;justify-self:start;align-self:start;position:relative;margin-bottom:-600px;pointer-events:none}
@@ -55,8 +54,13 @@ const HOME_TALK_FIT = Object.freeze({
   land: [{ font: 14, lh: 1.4, h: 62, wide: true, chips: 'top' }, { font: 12, lh: 1.3, h: 56, aw: 88, F: 13, wide: true, chips: 'top' }, { font: 11, lh: 1.25, h: 50, aw: 76, F: 12, wide: true, chips: 'top' },
     { at: 'beside', font: 12, lh: 1.3, h: 60, aw: 60, F: 11, chips: 'row' }, { at: 'beside', font: 12, lh: 1.3, h: 60, aw: 6, chips: 'top' }, { at: 'beside', font: 11, lh: 1.25, h: 60, aw: 6, chips: 'top' }, { at: 'beside', font: 10, lh: 1.25, h: 56, aw: 6, chips: 'top' }],
 });
+// 会話の印。待っている会話が無ければ null。whos … 話している助手(3人まで)・h … 印の高さ・fw … 1人の幅・w … 顔の幅の合計・out … 右へ出る吹き出しの絵も入れた幅
+const homePeerTalkWait = (st) => (st && st.homeWaiting && (st.homeWait || [])[0]) || null;
+const homePeerTalkSize = (next, h) => { const whos = [...new Set(next.talk.lines.map(l => l.who))].slice(0, 3), fw = Math.round(h * (whos.length > 2 ? 0.86 : 1.05)); return { whos, h, fw, w: fw * whos.length, out: fw * whos.length + 34 }; };
+const HOME_PEER_SIGN_UP = 64; // 縦で、名札の上に印を置く時に、板の上に空ける高さ(名札19＋印36＋顔のはみ出し)
 // 板の置き場所。ホームの部品を測って決める(イベントの帯のすぐ下・周回の札の下)
-const useHomeTalkSpot = (fitLv = -1) => {
+// signOut … 会話の印が出ている時の、印の幅(無ければ0)。縦は板の上・イベントの帯の無い横は板の右に、印の場所を空けておく
+const useHomeTalkSpot = (fitLv = -1, signOut = 0) => {
   const [spot, setSpot] = React.useState(null);
   React.useLayoutEffect(() => {
     const measure = () => {
@@ -76,21 +80,22 @@ const useHomeTalkSpot = (fitLv = -1) => {
       const left = beside ? bb.right + 12 : m.left + 8;
       // 横は、レイドの絵(吹き出しを出すと右へ寄る)と右上の時計・周回の札の手前まで
       const wall = Math.min(m.right - 8, jr && jr.width ? jr.left - 14 : 1e5, jn && jn.width && W > H ? jn.left - 12 : 1e5, (beside || kind === 'land') && rib ? rib.getBoundingClientRect().left - 14 : 1e5);
-      const width = beside ? Math.max(180, wall - left) : size.wide ? Math.min(560, Math.max(300, wall - left)) : Math.min(IW - 16, size.max);
+      const signRight = signOut && kind === 'land' && !bb ? signOut + 20 : 0;
+      const width = beside ? Math.max(180, wall - left) : size.wide ? Math.min(560, Math.max(300, wall - left - signRight)) : Math.min(IW - 16, size.max, signRight ? wall - left - signRight : 1e5);
       // 周回の札(右上)に ✕ がかからないように、その下へ下げる
       const lap = document.querySelector('button[data-quick-anywhere][data-screen="HOME"]'), l = lap ? lap.getBoundingClientRect() : null;
       // 縦は遠征の定位置を先に空ける。移動後のボタンを測ると吹き出しと互いに押し合う。
       const trip = kind !== 'land' && document.querySelector('[data-expedition-chip]') && rib?.querySelector('[data-quick-anywhere-slot]')?.getBoundingClientRect();
-      const tripBottom = trip?.width && trip.left < left + width + 10 ? trip.bottom + (main.querySelector('.mh-home-assistant .mh-talk-mark') ? 36 : 18) : 0; // 会話の印が出ている時は、上へ出る分も空ける
-      const top = beside ? bb.top + 7 : Math.max(base + size.gap, l && l.width && l.left < left + width + 10 ? l.bottom + 16 : 0, tripBottom);
-      const next = { kind, left: Math.round(left), top: Math.round(top), width: Math.round(width), dx: Math.round(left - n.left), dy: Math.round(top - base), maxH: Math.round(m.bottom - top - 12), signX: Math.round((bb ? bb.right + 12 : m.left + 8) - left), signY: Math.round((bb ? bb.top + 12 : base) - top), bandB: Math.round(base - top), fitLv };
+      const tripBottom = trip?.width && trip.left < left + width + 10 ? trip.bottom + 18 : 0;
+      const top = beside ? bb.top + 7 : Math.max(base + (signOut && kind !== 'land' ? Math.max(size.gap, HOME_PEER_SIGN_UP) : size.gap), l && l.width && l.left < left + width + 10 ? l.bottom + 16 : 0, tripBottom);
+      const next = { kind, left: Math.round(left), top: Math.round(top), width: Math.round(width), dx: Math.round(left - n.left), dy: Math.round(top - base), maxH: Math.round(m.bottom - top - 12), signX: Math.round((bb ? bb.right + 12 : m.left + 8) - left), signY: Math.round((bb ? bb.top + 12 : base) - top), bandB: Math.round(base - top), noBand: !bb, fitLv };
       setSpot(p => (p && Object.keys(next).every(k => p[k] === next[k]) ? p : next));
     };
     measure();
     const t = setInterval(measure, 800);
     window.addEventListener('resize', measure);
     return () => { clearInterval(t); window.removeEventListener('resize', measure); };
-  }, [fitLv]);
+  }, [fitLv, signOut]);
   return spot;
 };
 
@@ -113,7 +118,8 @@ function HomeTalkPanel({ fixed = false, who, expression, others = [], head = nul
   // fitKey … 吹き出しだけ。台詞や画面の大きさが変わったら、いちばんゆったりした形から決め直す
   const [fit, setFit] = React.useState({ key: fitKey, lv: 0 });
   const lv = fitKey == null ? -1 : fit.key === fitKey ? fit.lv : 0;
-  const spot = useHomeTalkSpot(lv), ref = React.useRef(null);
+  const peer = typeof useAssistantPeerState === 'function' ? useAssistantPeerState() : null, wait = sign ? homePeerTalkWait(peer) : null; // eslint-disable-line react-hooks/rules-of-hooks
+  const spot = useHomeTalkSpot(lv, wait ? homePeerTalkSize(wait, 32).out : 0), ref = React.useRef(null);
   React.useLayoutEffect(() => {
     if (fitKey == null || !spot || spot.fitLv !== lv) return undefined;
     const last = HOME_TALK_FIT[spot.kind === 'land' ? 'land' : 'tall'].length - 1;
@@ -177,21 +183,35 @@ const homeTalkBubble = ({ who, face, text, onFaceTap, directItem, openHelp }) =>
   </HomeTalkPanel>);
 
 // 会話の印(案A)。話している助手の顔と吹き出し。押すと会話の窓が開く。待っている会話が無ければ出さない
-//   beside … 顔の丸の右どなり / at … 吹き出しを出している時の、板の中での置き場所(横は帯の右の空き・縦は板の上のふち)
+//   beside … 顔の丸の右どなり / at … 吹き出しを出している時の置き場所(縦は名札の上・横は帯の右の空き、帯が無ければ板の右どなり)。板・絵・名札・時計・遠征のどれにも重ねない(2026-12-26 r1226-009)
 function HomePeerTalkSign({ beside = false, at: box = null }) {
   const has = typeof ASSISTANT_PEER_STORE !== 'undefined' && typeof useAssistantPeerState === 'function';
   const st = has ? useAssistantPeerState() : null; // eslint-disable-line react-hooks/rules-of-hooks
-  const next = st && st.homeWaiting && (st.homeWait || [])[0];
+  const next = homePeerTalkWait(st), ref = React.useRef(null), [low, setLow] = React.useState(null); // low … 顔の丸の右でレイドの絵に当たる時の大きさと場所(横はイベントの帯の下へ移る・縦は少し小さくする)
+  const out = beside && next ? homePeerTalkSize(next, 34).out : 0;
+  React.useLayoutEffect(() => {
+    if (!out) return undefined;
+    const measure = () => {
+      const home = ref.current && ref.current.offsetParent, main = document.querySelector('main.mh-home-refresh'); if (!home || !main) return;
+      const f = home.getBoundingClientRect(), band = main.querySelector('.mh-hr-news>.mh-home-band'), jack = main.querySelector('.mh-home-raid-jack-img'), b = band && band.getBoundingClientRect(), j = jack && jack.getBoundingClientRect();
+      const near = j && j.width && j.left < f.right + 12 + out && j.right > f.right && j.top < f.top + 48 && j.bottom > f.top;
+      const go = !near ? null : b && b.right <= f.left ? { h: 32, left: Math.round(b.left - f.left), top: Math.round(b.bottom + 12 - f.top) } : { h: 28, left: 'calc(100% + 12px)', top: 10 };
+      setLow(p => (JSON.stringify(p) === JSON.stringify(go) ? p : go));
+    };
+    measure();
+    const t = setInterval(measure, 800);
+    window.addEventListener('resize', measure);
+    return () => { clearInterval(t); window.removeEventListener('resize', measure); };
+  }, [out]);
   if (!next || (!beside && !box)) return null;
-  const spoke = [...new Set(next.talk.lines.map(l => l.who))].slice(0, 3);
   const land = box && box.kind === 'land', under = land && box.S.at !== 'beside', roomy = box && box.kind === 'tall' && box.lv <= 0;
-  const h = beside ? 44 : roomy ? 36 : 32, fw = Math.round(h * (spoke.length > 2 ? 0.86 : 1.05)), w = fw * spoke.length;
+  const { whos: spoke, h, fw, w } = homePeerTalkSize(next, beside ? (low ? low.h : 34) : roomy ? 36 : 32);
   const F = h * (spoke.length > 2 ? 0.22 : 0.26); // 顔の大きさの元。絵の場所はそのままで、枠を上へ 2px だけ広げてある(みゅあのうさ耳の先が 10% より多く切れていた・2026-12-26)
   const names = spoke.map(id => assistantById(id).name).join('と');
-  const at = beside ? { left: 'calc(100% + 12px)', top: 4 } : roomy ? { left: box.S.aw + 8, top: -19 - h }
-    : under ? { left: box.spot.signX, top: box.spot.signY } : land ? { left: 0 - box.spot.dx, top: box.spot.bandB + 8 } : { right: 59, top: 7 - h };
+  const at = beside ? { left: low ? low.left : 'calc(100% + 12px)', top: low ? low.top : 10 } : !land ? { left: box.S.aw + 8, top: -19 - h }
+    : box.spot.noBand ? { left: box.spot.width + 14, top: 6 } : under ? { left: box.spot.signX, top: box.spot.signY } : { left: 0 - box.spot.dx, top: box.spot.bandB + 10 };
   return (
-    <button type="button" className="mh-talk-mark" data-home-peer-talk-mark data-low={!beside && !land && !roomy ? '' : undefined} data-home-talk-sign={next.reaction ? 'reaction' : 'talk'} aria-label={`${names}の会話を見る`}
+    <button ref={ref} type="button" className="mh-talk-mark" data-home-peer-talk-mark data-home-talk-sign={next.reaction ? 'reaction' : 'talk'} aria-label={`${names}の会話を見る`}
       onClick={(ev) => { ev.stopPropagation(); ASSISTANT_PEER_STORE.set({ homeOpenAt: Date.now() }); }} style={{ ...at, width: w, height: h }}>
       {spoke.map((id, i) => <span key={id} className="mh-talk-art" style={{ left: i * fw - 3, width: fw, height: h + 10, bottom: 0 }}><HomeTalkArt id={id} w={fw} h={h + 10} F={F} top={0.55 + 2 / F}/></span>)}
       <svg viewBox="0 0 30 24" aria-hidden="true"><path d="M4 1h22a3 3 0 0 1 3 3v10a3 3 0 0 1-3 3H17l-5 6v-6H4a3 3 0 0 1-3-3V4a3 3 0 0 1 3-3z" fill="#fff" stroke="#3a2414" strokeWidth="1.6"/><g fill="#c0376b"><circle cx="9" cy="9" r="2"/><circle cx="15" cy="9" r="2"/><circle cx="21" cy="9" r="2"/></g></svg>
