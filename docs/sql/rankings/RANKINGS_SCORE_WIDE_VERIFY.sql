@@ -17,5 +17,5 @@ select * from (values
   (7, 'ビューの点の列の型(bigint だけ)', (select string_agg(distinct format_type(a.atttypid, a.atttypmod), '・') from pg_attribute a join v on v.oid = a.attrelid where a.attname = 'score')),
   (8, '総合の点の列の型(numeric だけ)', (select string_agg(distinct format_type(a.atttypid, a.atttypmod), '・') from pg_attribute a join v on v.oid = a.attrelid where a.attname = 'total_score')),
   (9, 'モンヒロビートの記録・総合の人数(前と同じ)', (select count(*)::text from public.rhythm_scores) || '件・' || (select count(*)::text from public.rhythm_total_rankings) || '人'),
-  (10, 'ゲームからの読み書き(t・t)', has_table_privilege('anon', 'public.rankings', 'select') || '・' || has_table_privilege('anon', 'public.rankings', 'insert'))
+  (10, 'ゲームからの読み書き', has_table_privilege('anon', 'public.rankings', 'select') || '・' || has_table_privilege('anon', 'public.rankings', 'insert'))
 ) t(番号, 確かめる事, 結果) order by 番号;
