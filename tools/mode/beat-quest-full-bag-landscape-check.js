@@ -27,7 +27,7 @@ const BAG = () => {
   if (sessionStorage.getItem('mh_check_seeded')) return;
   const put = (k, v) => localStorage.setItem(k, JSON.stringify(v));
   put('mh_breeder_name', '検査ブリーダー'); put('mh_breeder_icon', 'Mocchi'); put('mh_onboarded', true); put('mh_tutorial_seen_v1', true);
-  put('mh_inherited_unique_level_compensation_v1', true); put('mh_inherited_unique_level_compensation_pending_v1', false); put('mh_first_battle_done_v1', true);
+  put('mh_inherited_unique_level_compensation_v1', true); put('mh_inherited_unique_level_compensation_pending_v1', false); put('mh_first_battle_done_v1', true); put('mh_battle_tutorial_guide_shown_v1', true); /* バトルの案内は見た後の人(出てすぐの押しを受けないので、下の押し続ける手順では閉じられない) */
   put('mh_rhythm_tutorial_seen_v1', true); put('mh_quick_rhythm_intro_seen_v1', true); put('mh_quick_rhythm_bg_seen_v1', true);
   put('mh_monster_roster', ['Suezo', 'Golem', 'Tiger', 'Ham', 'Pixie', 'Monol', 'Oboro', 'Mocchi']);
   localStorage.setItem('mh_beat_quest_preview_proto', '1');
