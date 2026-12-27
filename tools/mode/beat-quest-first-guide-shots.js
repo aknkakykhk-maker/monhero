@@ -141,12 +141,12 @@ fs.mkdirSync(OUT, { recursive: true });
       for (const sc of ONLY) {
         const map = sc.startsWith('map') ? Number(sc[3]) : 0;
         if (map) { // 話を終えた所から地図を開いた形(お話と結果の画面は通らない)
-          await page.evaluate(async ([no, rec, train]) => {
+          await page.evaluate(async ([no, rec]) => {
             localStorage.setItem('mh_beat_quest_story_v2', JSON.stringify({ v: 1, started: no > 2 ? [1, 2] : [1], cleared: no > 2 ? [1, 2] : [1] }));
-            beatQuestTutorialCache = window.__tut; window.__tut.seen.splice(0, 99, ...BEAT_QUEST_TUTORIAL_STEPS.map((x) => x.id).filter((x) => x !== 'train' && !x.startsWith('next') && !(rec && x === 'map-rec')), 'hub-open'); if (train) BEAT_QUEST_MAP_AT.v = 'train';
+            beatQuestTutorialCache = window.__tut; window.__tut.seen.splice(0, 99, ...BEAT_QUEST_TUTORIAL_STEPS.map((x) => x.id).filter((x) => x !== 'train' && !x.startsWith('next') && !(rec && x === 'map-rec')), 'hub-open');
             await BEAT_QUEST_STORE.update(() => ({ battle: null })); window.dispatchEvent(new Event('mh-beat-quest-story')); window.dispatchEvent(new Event('mh-beat-quest-guide'));
-          }, [map, sc.endsWith('rec'), sc.endsWith('train')]);
-          await page.waitForTimeout(2500); for (let i = 0; i < 20 && !(await page.locator('[data-beat-quest-map]').count()); i++) { await page.evaluate(() => { const b = [...document.querySelectorAll('button')].find((x) => x.offsetParent && /^分かった$/.test(x.innerText.trim())); (b || document.querySelector('[data-beat-quest-story-open]') || document.querySelector('[data-rhythm-hub-story]'))?.click(); }); await page.waitForSelector('[data-beat-quest-map]', { timeout: 2500 }).catch(() => {}); }
+          }, [map, sc.endsWith('rec')]);
+          await page.waitForTimeout(2500); if (sc.endsWith('train')) { await page.evaluate(() => document.querySelector('[data-beat-quest-map] .mh-screen-head button')?.click()); await page.waitForTimeout(1200); } for (let i = 0; i < 20 && !(await page.locator('[data-beat-quest-map]').count()); i++) { await page.evaluate((train) => { if (train) { BEAT_QUEST_MAP_AT.v = 'train'; BEAT_QUEST_ROAD_SEEN.cleared = [1, 2]; window.__tut.seen.push('next3-spot', 'next3-go'); } /* 第3話へ一度出発して負けた人 */ const b = [...document.querySelectorAll('button')].find((x) => x.offsetParent && /^分かった$/.test(x.innerText.trim())); (b || document.querySelector('[data-beat-quest-story-open]') || document.querySelector('[data-rhythm-hub-story]'))?.click(); }, sc.endsWith('train')); await page.waitForSelector('[data-beat-quest-map]', { timeout: 2500 }).catch(() => {}); }
           await page.waitForSelector('[data-beat-quest-map]', { timeout: 8000 }); await page.waitForTimeout(1200);
         } else await make(sc);
         if (!map) await page.waitForSelector('[data-beat-quest-battle] .bqv-tech', { timeout: 15000 }); await page.waitForTimeout(1100);

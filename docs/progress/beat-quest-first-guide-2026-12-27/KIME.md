@@ -38,5 +38,10 @@
 
 ## 後で替える所
 
-- 土1(枝 `claude/gohoubi-turned-view`)が main に入ったら、`beatQuestCoachRotated`・`beatQuestCoachRectOf` を `viewTurned`・`viewRectOf` に替える(形は同じ)
+- 土1(枝 `claude/gohoubi-turned-view`・先に main へ入る見込み)を取り込む時(ゴホウビくん2と決めた形): 案内はこのファイルを丸ごと残し、80 の側に来る案内の直しは捨てる。その上で
+  1. `beatQuestCoachRotated = viewTurned`・`beatQuestCoachRectOf = viewRectOf`
+  2. 置き場所の計算の `window.innerWidth / innerHeight` は `viewSize()` に(`elementFromPoint` と「画面の中に見えているか」は端末の座標のまま)
+  3. `<style>` は `<ViewCss>` に
+  4. 描き直しの比べ(`put` の `key`)に `viewSize().w` を入れる。欄の場所は `r.keep` に入っている
+  5. 検査 `beat-quest-turned-same-check.js --only coach`(約1分)の印の名前を `b1-pick` などへ直す
 - 土3の部品ができたら、「次へ ▶」「案内をやめる」と `BEAT_QUEST_COACH_CSS` の枠と地を替える

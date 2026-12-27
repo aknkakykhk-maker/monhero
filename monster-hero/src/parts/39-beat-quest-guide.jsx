@@ -79,7 +79,7 @@ const BEAT_QUEST_TUTORIAL_STEPS = Object.freeze([
   { id: 'ep2-order', t: 'すばやさの|高い順に|動きます', read: true, sel: '[data-beat-quest-order-wide],[data-beat-quest-order]', when: (c) => c.ep === 2 && beatQuestCoachTurn(c) && c.b.log.length >= 1 },
   // 次の話へ(第3話の入口まで): 地図を開く → 話の点 → 出発
   // 推奨の数字(通し点検 N36)。地図に初めて出た時に1回
-  { id: 'map-rec', t: '「推奨」は、|この話の目安です。||チーム総合力が|上回ると、|譜面がやさしく|なります', read: true, sel: '[data-beat-quest-map-card] [data-beat-quest-force]', when: (c) => c.guide && c.next >= 2 },
+  { id: 'map-rec', t: '総合力が|「推奨」より|高いと、|譜面が|やさしくなります', read: true, sel: '[data-beat-quest-map-card] [data-beat-quest-force]', when: (c) => c.guide && c.next >= 2 },
   { id: 'next2-spot', t: '次は|第2話を|押す', tap: true, lock: true, later: true, sel: '[data-beat-quest-story-ep="2"][data-open]:not([data-done]):not([aria-pressed="true"])', when: (c) => c.guide && c.next === 2 },
   { id: 'next2-go', t: '「出発」を|押す', tap: true, lock: true, also: 'next2-spot', sel: '.mhbq-map:has([data-beat-quest-story-ep="2"][data-open][aria-pressed="true"]) [data-beat-quest-map-go]:enabled', when: (c) => c.guide && c.next === 2 },
   { id: 'next3-spot', t: '次は|第3話を|押す', tap: true, lock: true, later: true, sel: '[data-beat-quest-story-ep="3"][data-open]:not([data-done]):not([aria-pressed="true"])', when: (c) => c.guide && c.next === 3 },
@@ -171,7 +171,9 @@ const beatQuestGuidePlace = ({ tap, at, pad = 4, box, vw, vh, head = 0, keep = [
   if (!best) best = { bubble: [clamp(a.l, M, Math.max(M, vw - M - box.w)), clamp(a.b + 10, 4, Math.max(4, vh - 4 - box.h))] };
   // 指す物から離れた時だけ、細い線でつなぐ
   const [x, y] = best.bubble, L = Math.max(a.l, x) + 14, R = Math.min(a.r, x + box.w) - 14, T = Math.max(a.t, y) + 10, B = Math.min(a.b, y + box.h) - 10;
-  if (R >= L && y >= a.b + 6) best.line = [(L + R) / 2, a.b, 0, y - a.b]; else if (R >= L && y + box.h <= a.t - 6) best.line = [(L + R) / 2, y + box.h, 0, a.t - y - box.h];
+  // 縦の線は、できるだけ字や絵の無い所を通す
+  const lineX = (y0, y1) => { let bx = (L + R) / 2, bc = Infinity; for (let d = 0; d <= (R - L) / 2; d += 6) for (const x0 of [(L + R) / 2 + d, (L + R) / 2 - d]) { const c = keep.reduce((n, k) => n + (x0 > k.l - 4 && x0 < k.r + 4 && k.t < y1 && k.b > y0 ? k.w : 0), 0); if (c < bc) { bc = c; bx = x0; } } return bx; };
+  if (R >= L && y >= a.b + 6) best.line = [lineX(a.b, y), a.b, 0, y - a.b]; else if (R >= L && y + box.h <= a.t - 6) best.line = [lineX(y + box.h, a.t), y + box.h, 0, a.t - y - box.h];
   else if (B >= T && x >= a.r + 6) best.line = [a.r, (T + B) / 2, x - a.r, 0]; else if (B >= T && x + box.w <= a.l - 6) best.line = [x + box.w, (T + B) / 2, a.l - x - box.w, 0];
   return best;
 };
