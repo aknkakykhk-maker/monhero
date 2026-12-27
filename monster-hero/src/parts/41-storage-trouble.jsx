@@ -1,6 +1,6 @@
 // ===== 「保存できていません」の知らせ(どの画面にも出る。60-app.jsx の storageTroubleNotice が並べる) =====
 // ★「戻る」と主のボタンを隠さない(2026-12-27)。前は説明を全部出していて、縦で199px・横で150pxの高さがあり、見出しごと隠していた
-//   ・知らせは低い帯だけ。くわしい説明は、文を押すと出る窓に置く
+//   ・知らせは低い帯だけ。詳しい説明は、文を押すと出る窓に置く
 //   ・置く高さは、画面の「戻る」の下から順に、押す物へ重ならない所を測って決める(画面ごとに見出しの高さが違うため)
 const STORAGE_TROUBLE_BACK = '[data-mh-back],[data-msx-back]';
 const STORAGE_TROUBLE_MAIN = '.mhg-plate:not(.thin),.mh-button-primary,.go,[data-alu-go]';
@@ -65,9 +65,9 @@ function StorageTroubleNotice({ trouble, screen, onCompact, onClose }) {
     <div ref={ref} aria-live="assertive" role="alert" data-storage-trouble className="fixed"
       style={{ left: at ? at.left : 0, top: at ? at.top : 0, visibility: at ? 'visible' : 'hidden', width: 'min(440px, calc(100% - 24px))', scrollMargin: 'var(--mh-sa-top) var(--mh-sa-right) var(--mh-sa-bottom) var(--mh-sa-left)', zIndex: 2147483647 }}>
       <div className="flex items-center gap-2 rounded-2xl border border-red-300 bg-red-950 py-1.5 pl-3 pr-1.5 shadow-[0_4px_0_rgba(0,0,0,0.5)]">
-        <button type="button" data-storage-trouble-more aria-label={`${trouble.text}。くわしく見る`} onClick={() => setMore(true)} className="min-h-[44px] min-w-0 flex-1 text-left active:translate-y-px">
+        <button type="button" data-storage-trouble-more aria-label={`${trouble.text}。詳しく見る`} onClick={() => setMore(true)} className="min-h-[44px] min-w-0 flex-1 text-left active:translate-y-px">
           <span style={JA_WRAP_STYLE} className="block text-[13px] font-black leading-snug text-red-50">{jaWrap(trouble.text)}</span>
-          <span className="block text-[11px] font-bold leading-snug text-red-200 underline">くわしく</span>
+          <span className="block text-[11px] font-bold leading-snug text-red-200 underline">詳しく</span>
         </button>
         <button type="button" data-storage-trouble-compact onClick={onCompact} className="min-h-[44px] shrink-0 whitespace-nowrap rounded-xl border border-red-200 bg-red-700 px-3 text-[13px] font-black text-red-50 shadow-[0_2px_0_rgba(0,0,0,0.5)] active:translate-y-px">空きを作る</button>
         <button type="button" aria-label="この知らせを閉じる" onClick={onClose} className="flex min-h-[44px] w-11 shrink-0 items-center justify-center rounded-xl text-[16px] font-black text-red-100 active:translate-y-px">✕</button>

@@ -62,7 +62,7 @@ const masu = (id, baseId, bondXp) => ({ id, baseId, name: id, bondXp, colors: []
       }
     }
     await page.locator('[data-storage-trouble-more]').click();
-    check('文を押すと、くわしい説明の窓が開く', await page.locator('[data-storage-trouble-sheet]').innerText().then((t) => t.includes('データ引き継ぎ')).catch(() => false));
+    check('文を押すと、詳しい説明の窓が開く', await page.locator('[data-storage-trouble-sheet]').innerText().then((t) => t.includes('データ引き継ぎ')).catch(() => false));
     check('ページのエラーが無い', errors.length === 0, errors.join(' / '));
   } catch (e) { check('最後まで動く', false, e.message.slice(0, 200)); } finally { await browser.close(); }
   process.exit(failed ? 1 : 0);
