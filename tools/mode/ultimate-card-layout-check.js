@@ -18,7 +18,7 @@ const check = (name, condition) => {
 
 const cardAt = source.indexOf('data-extreme-difficulty-card={setting.id}');
 const card = cardAt < 0 ? '' : source.slice(cardAt, cardAt + 7000);
-const detailAt = source.indexOf('data-extreme-rule-detail={setting.id}');
+const detailAt = source.indexOf("'data-extreme-rule-detail':setting.id");
 const detail = detailAt < 0 ? '' : source.slice(detailAt - 900, detailAt + 3400);
 
 check('全極限難易度カードは共通の400px外寸を使い、382px固定へ依存しない',
@@ -77,15 +77,16 @@ check('カード・ページドット・助手コメントを順番と余白で�
   && source.includes('data-extreme-assistant className="shrink-0 pt-2 pb-1"'));
 
 check('ルール詳細はSafe Areaへ食い込まず、縦スクロールで最後まで読める',
-  detail.includes('env(safe-area-inset-top)')
-  && detail.includes('env(safe-area-inset-bottom)')
+  // 2026-12-27 から共通の窓(ModalSheet)。切り欠きの余白と送れる箱は窓の側が持つ(実際の寸法は extreme-rule-detail-browser-check が測る)
+  detail.includes('return <ModalSheet ')
   && detail.includes('data-extreme-rule-detail-body')
-  && detail.includes('min-h-0 flex-1 overflow-y-auto'));
+  && /\.mh-msheet\{[^}]*env\(safe-area-inset-top\)[^}]*env\(safe-area-inset-bottom\)/.test(source)
+  && /\.mh-msheet-bd\{[^}]*min-height:0;overflow-y:auto/.test(source));
 check('ルール詳細の本文は11px以上で、閉じる操作は44px以上',
-  detail.includes('text-[11px] leading-snug')
-  && detail.includes('min-h-[44px] min-w-[44px]')
-  && detail.includes('min-h-[44px] w-full')
-  && detail.includes('aria-label="閉じる"'));
+  detail.includes('text-[12px] leading-snug')
+  && !/text-\[(?:[0-9]|10)px\]/.test(detail.slice(detail.indexOf('return <ModalSheet '), detail.indexOf('</ModalSheet>')))
+  && detail.includes('onClose={close}') && source.includes("closeLabel = '閉じる'")
+  && /\.mh-msheet-btn\{[^}]*min-height:44px/.test(source));
 check('ルール詳細は難易度ごとに違う内容を、実データから作って出す',
   detail.includes('extremeRuleDetailGroups(setting.id)')
   && detail.includes('{group.title}')

@@ -153,7 +153,7 @@ const URL = process.env.SMOKE_URL || 'http://localhost:8899/monster-hero/index.h
     await scan.getByText(`WAVE ${wave}・戦闘開始前`).waitFor();
     await scan.getByRole('heading', { name:expected.name }).waitFor();
     if (!await scan.getByText(expected.hp, { exact:true }).count()) throw new Error(`W${wave}のHPがSCANへ渡っていません`);
-    await scan.getByRole('button', { name:'戻る' }).click();
+    await scan.getByRole('button', { name:'閉じる' }).click();
     await scan.waitFor({ state:'hidden' });
     await dialog.waitFor();
   }

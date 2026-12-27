@@ -138,7 +138,7 @@ const check = (name, ok, detail = '') => { console.log(`${ok ? 'OK' : 'NG'}: ${n
     if (!(await page.locator('[data-raid-jack-result]').isVisible().catch(() => false))) {
       await page.locator('[data-battle-menu-button]').click();
       await page.locator('[data-battle-quit]').click();
-      await page.getByText('降参しますか？').waitFor({ timeout: 10000 });
+      await page.getByText('あきらめますか？').waitFor({ timeout: 10000 });
       await page.getByRole('button', { name: /降参|あきらめる|リタイア/ }).filter({ hasText: /降参|あきらめる|リタイア/ }).last().click();
     }
     await page.locator('[data-raid-jack-result]').waitFor({ timeout: 30000 });
