@@ -1,8 +1,9 @@
 # モンヒロ｜いま何をしてる？
 
-10:10 JST 確認 · 12月27日
+10:50 JST 確認 · 12月27日
 
 ## 最新状況（以下の過去の記録より優先）
+- **10:50 JST 確認**：束[#11145](https://github.com/aknkakykhk-maker/monhero/pull/11145) main `66b96ba3` [Pages 52036367997](https://github.com/aknkakykhk-maker/monhero/actions/runs/52036367997) 成功。BGM復帰[#11144](https://github.com/aknkakykhk-maker/monhero/pull/11144) の追加指摘は窓口が確認・修正、先端 `5a26d995` の250ms音量操作・消音回帰試験を確認、[CI 52036869556](https://github.com/aknkakykhk-maker/monhero/actions/runs/52036869556) 成功、未マージ/実機未確認。助手ライフ[#11146](https://github.com/aknkakykhk-maker/monhero/pull/11146) 小画面2点はナカヨシくん8が修正中、窓口へ追加の実タップ確認を共有。[10:45窓口返事](requests/reply-life-house-20261227-1045.md) で週間ランキング報酬の保留案は見送り。既存担当と重複しない。合体技停止を継続、あつ～る最終V6を最優先のまま公開承認待ち。ぽっけ側稼働0体。
 - **10:10 JST 確認**：束[#11145](https://github.com/aknkakykhk-maker/monhero/pull/11145) main `66b96ba3` に統合。ビークエの曲くじ2曲追加（印は切）、技/カード/ダンジョン/レイド等の説明修正、台帳。[Pages 52036367997](https://github.com/aknkakykhk-maker/monhero/actions/runs/52036367997) 進行中、配信未確認。#11143はタッチ橋の検査が赤で同束に含まれない。#11144は前回と同じ先端・未マージ。新規窓口返事なし。合体技の全制作停止とあつ～るV6公開承認待ちは継続、ぽっけ稼働0体。
 - **09:50 JST 確認**：束[#11142](https://github.com/aknkakykhk-maker/monhero/pull/11142) main `a26f7fbf` [Pages 52032955630](https://github.com/aknkakykhk-maker/monhero/actions/runs/52032955630) 成功。戦いの途中のメニュー、石の板にそろえた窓8つ、助手の顔/アシストカード、検査の道具等。実機未確認。別候補[#11144](https://github.com/aknkakykhk-maker/monhero/pull/11144) ではBGM復帰途中に音量を変えると0.8秒のフェードを早く終える経路を隔離試験で確認し、[追加検査を窓口へ提出](requests/pokke-bgm-recovery-fade-volume-20261227.md)。未マージ・実音/実機未確認。新しい窓口返事なし、合体技全制作停止を継続、あつ～るV6公開承認待ち。ぽっけ稼働0体。
 - **09:15 JST 確認**：束[#11139](https://github.com/aknkakykhk-maker/monhero/pull/11139) main `d99ea358` [Pages 52028151920](https://github.com/aknkakykhk-maker/monhero/actions/runs/52028151920) 成功。ビークエの演奏から戻る画面・曲が読めない時の窓（印は切）、助手ライフの贈り物の一括保存、タイトルの曲の検査・台帳。実機確認は別。合体技は窓口07:55指示で全組停止を継続し、新台本基準・再開指示待ち。あつ～るは最新V6の太い6色マーク、現在位置表示、ガイド、実操作の改訂動画（11分24秒）を独立検査し社長へ納品済み。別リポジトリの [draft PR #3](https://github.com/aknkakykhk-maker/atsutool/pull/3) `3807fbf9` は社長の公開承認待ち。ぽっけ側の稼働サブエージェント0体、待機中。新窓口・社長控えなし。
