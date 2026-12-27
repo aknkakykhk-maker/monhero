@@ -50,7 +50,7 @@ const BEAT_QUEST_COMBOS = Object.freeze([
   ['d42', 'Pandora Snegurochka', 'あけてびっくり箱', '閉じた箱に、リボンをかけて', '贈り物', [['hit', 32], ['heal', 'all', 0.2], ['guts', 'all', 30], ['foeAtk', 0.2, 3]], 'mix'],
   ['d43', 'Ghost Kuromy', 'いたずら大作戦', 'やっていない顔が、2つ', 'いたずらなかま', [['confuse', 4], ['atk', 'all', 0.3, 4], ['foeTaken', 0.25, 4]], 'aid'],
   ['d44', 'Spooky MelWhip', 'お菓子くれなきゃ大目玉', 'くれないなら、こっちから', 'お祭りなかま', [['hit', 45], ['foeTaken', 0.2, 3]], 'atk'],
-  ['d45', 'Oboro Yggdrasil', '雨やどりの大樹', '雨がやむまで、そばに', '雨やどり', [['take', 'all', 0.45, 3], ['counter', 55, 1]], 'mix'],
+  ['d45', 'Oboro Yggdrasil', '大樹の花返し', '受けた力は、花が返す', '守る木と、返す花', [['take', 'all', 0.45, 3], ['counter', 55, 1]], 'mix'],
   ['d46', 'Plant Melody', 'クッキー畑', 'まいた種は、あまい味', 'お手伝い', [['heal', 'all', 0.35], ['guts', 'all', 35], ['regen', 'all', 0.08, 3]], 'aid'],
   ['d47', 'Mia Orihime', '星の布、歌の糸', 'おった布に、歌を通して', 'おり手と歌い手', [['atk', 'all', 0.38, 4], ['regen', 'all', 0.15, 4]], 'aid'],
   ['d48', 'Pixie Ghost', 'こわくないもん砲', 'ふるえてなんか、いない', '強がり', [['hit', 34, 'crit'], ['confuse', 2], ['dodge', 'we', 1]], 'mix'],
