@@ -4,6 +4,7 @@
 //   --bgm・--se・--beat … 音量の目盛り(BGM・効果音・モンヒロビートの曲。無ければ最初の設定 38・34・100。音の動画は、最初の設定で撮る・2026-12-28 窓口)。--choose … 技を選ぶ画面で待つ長さ(ミリ秒)。--raw <置き場> … 録った音(wav)と、場面の時刻の表も残す
 //   --no-tap … この道具が押すボタンの音を出さない(約0.9秒ごとに押すので、動画ではずっと鳴って聞こえる・2026-12-28 社長の指摘)
 //   --play <お話の番号,…> … 話を通しで進めず、地図を開いた後に、そのお話だけを順に流して終わる(例: bq_ch1_ep2_end)
+//   --fight <手の数> … 物語の代わりに、倒れない敵と戦い続ける。最後の1手は EX
 //   --cellar … 地下の環境音の場面で、1行を映す長さ(ミリ秒)。--old-amb … 環境音を、前の曲線(3乗)の大きさにして撮る(前後を並べる時)
 //   --line … お話の1行を映す長さ(ミリ秒)。--max … 撮る長さの上限(秒)
 // 体験版の形のまま。敵のライフは1にして、戦いは1回の演奏で終わらせる。演奏は、ノーツの時刻に指を送る。曲と環境音が替わった時刻を最後に書き出す
@@ -12,7 +13,7 @@ const http = require('http'), path = require('path'), fs = require('fs'), os = r
 const { eventStorySeed } = require('../boot/quiet-boot-seed');
 const { audioTapInit, syncTaps } = require('../battle/lib/audio-tap.js');
 const A = process.argv.slice(2), opt = (k, d) => { const i = A.indexOf(k); return i >= 0 ? A[i + 1] : d; };
-const HERE = path.resolve(__dirname, '..', '..'), ROOT = HERE, OUT = path.resolve(opt('--out', 'bq-story-sound.mp4')), EP = Number(opt('--ep', 1)), LINE = Number(opt('--line', 1500)), MAX = Number(opt('--max', 260)), CHOOSE = Number(opt('--choose', 4500)), CELLAR = Number(opt('--cellar', 0)), OLDAMB = A.includes('--old-amb'), RAW = opt('--raw', ''), NOTAP = A.includes('--no-tap'), PLAY = opt('--play', '').split(',').filter(Boolean), VOL = [opt('--bgm', '38'), opt('--se', '34'), Number(opt('--beat', 100))], W = 390, H = 844;
+const HERE = path.resolve(__dirname, '..', '..'), ROOT = HERE, OUT = path.resolve(opt('--out', 'bq-story-sound.mp4')), EP = Number(opt('--ep', 1)), LINE = Number(opt('--line', 1500)), MAX = Number(opt('--max', 260)), CHOOSE = Number(opt('--choose', 4500)), CELLAR = Number(opt('--cellar', 0)), OLDAMB = A.includes('--old-amb'), RAW = opt('--raw', ''), NOTAP = A.includes('--no-tap'), PLAY = opt('--play', '').split(',').filter(Boolean), FIGHT = Number(opt('--fight', 0)), VOL = [opt('--bgm', '38'), opt('--se', '34'), Number(opt('--beat', 100))], W = 390, H = 844;
 const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css', '.json': 'application/json', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.mp3': 'audio/mpeg', '.svg': 'image/svg+xml' };
 const TMP = fs.mkdtempSync(path.join(os.tmpdir(), 'bq-sound-')), ff = (a) => execFileSync('ffmpeg', ['-y', '-hide_banner', '-loglevel', 'error', ...a]);
 const INIT = ([ep, vol]) => {
@@ -99,7 +100,21 @@ const FINGERS = () => {
     for (const id of PLAY) { await page.evaluate((x) => window.mhBeatQuestPlayStory(x), id); await page.waitForSelector('[data-event-story]', { timeout: 20000 }); for (let i = 0; i < 80 && await page.$('[data-event-story]'); i++) { await page.waitForTimeout(LINE); await step(EP); } }
     same = 'played'; await page.waitForTimeout(2000);
   }
-  while (!PLAY.length && (Date.now() - T0) / 1000 < MAX) { const r = await step(EP); if (process.env.TRACE && r !== same) console.log(((Date.now() - T0) / 1000).toFixed(1), r.replace(/\s+/g, ' ').slice(0, 160)); if (r !== same) { same = r; since = Date.now(); } else if (Date.now() - since > (/^(story|play)$/.test(r) ? 60000 : 25000)) { console.log('止まった: ' + r); await page.screenshot({ path: OUT.replace(/\.mp4$/, '-stop.png') }); break; } if (r === 'done') break; await page.waitForTimeout(r === 'story' && CELLAR && await page.evaluate(() => window.__amb === 'bqCellar') ? CELLAR : pace[r.split(':')[0]] || 900); }
+  if (FIGHT) {
+    await page.waitForSelector('[data-beat-quest-map]', { timeout: 30000 }); await page.waitForTimeout(1200); await page.evaluate(() => beatQuestStoryBegin(4, 2, true)); await page.waitForSelector('[data-beat-quest-battle]');
+    await page.evaluate(() => BEAT_QUEST_STORE.update((s) => ({ battle: { ...s.battle, foe: { ...s.battle.foe, hp: 999999, hpMax: 999999 }, members: s.battle.members.map((m) => ({ ...m, hp: 9999, hpMax: 9999, x: 100 })) } })));
+    let turns = 0, fired = 0; same = 'fought';
+    while (fired < 2 && (Date.now() - T0) / 1000 < MAX) {
+      await page.waitForTimeout(250); const r = await page.evaluate(([n, left]) => {
+        document.querySelector('[data-beat-quest-play-gate-next]')?.click(); document.querySelector('[data-beat-quest-coach] button')?.click(); if (document.querySelector('[data-rhythm-play-area],[data-beat-quest-scene],[data-bq-scene-wait],[data-beat-quest-ex-show]')) return 'wait';
+        const pick = document.querySelector('[data-beat-quest-ex-pick]'), fire = document.querySelector('[data-beat-quest-ex-fire]'); if (n >= left) { if (fire) { fire.click(); return 'fire'; } if (pick) { pick.click(); return 'wait'; } if (n > left) return 'end'; }
+        const go = document.querySelector('[data-beat-quest-attack]:not([disabled])') || document.querySelector('[data-beat-quest-guard]'); return go ? 'choose' : 'wait'; }, [turns, FIGHT]);
+      if (r === 'choose') { if (fired) { await page.waitForTimeout(2500); break; } await page.waitForTimeout(CHOOSE); await page.evaluate(() => { document.querySelector('[data-beat-quest-coach] button')?.click(); (document.querySelector('[data-beat-quest-attack]:not([disabled])') || document.querySelector('[data-beat-quest-guard]'))?.click(); }); turns++; await page.waitForTimeout(1200); }
+      if (r === 'fire') { fired = 1; await page.waitForTimeout(1500); }
+    }
+    if (!fired) { same = 'EX を撃てなかった'; await page.screenshot({ path: OUT.replace(/\.mp4$/, '-stop.png') }); }
+  }
+  while (!PLAY.length && !FIGHT && (Date.now() - T0) / 1000 < MAX) { const r = await step(EP); if (process.env.TRACE && r !== same) console.log(((Date.now() - T0) / 1000).toFixed(1), r.replace(/\s+/g, ' ').slice(0, 160)); if (r !== same) { same = r; since = Date.now(); } else if (Date.now() - since > (/^(story|play)$/.test(r) ? 60000 : 25000)) { console.log('止まった: ' + r); await page.screenshot({ path: OUT.replace(/\.mp4$/, '-stop.png') }); break; } if (r === 'done') break; await page.waitForTimeout(r === 'story' && CELLAR && await page.evaluate(() => window.__amb === 'bqCellar') ? CELLAR : pace[r.split(':')[0]] || 900); }
   // 勝った後の地図: 次の場所(環境音)→ クリアした場所を選ぶ(戻った曲)
   if (same === 'done') { await page.waitForTimeout(4500); await page.evaluate((no) => document.querySelector(`[data-beat-quest-story-ep="${no}"]`)?.click(), EP); await page.waitForTimeout(8000); }
   const log = await page.evaluate(() => window.__log);
@@ -110,5 +125,5 @@ const FINGERS = () => {
   if (RAW) { fs.mkdirSync(RAW, { recursive: true }); taps.forEach((t, i) => fs.copyFileSync(t.wav, path.join(RAW, `tap${i}.wav`))); fs.writeFileSync(path.join(RAW, 'log.json'), JSON.stringify({ lag, log: log.map(([t, k, w]) => [(t - t0) / 1000, k, w]) })); }
   fs.rmSync(TMP, { recursive: true, force: true });
   console.log(log.map(([t, k, w]) => `${((t - t0) / 1000).toFixed(1)}秒  ${k}  ${w}`).join('\n'));
-  console.log(`コマ ${frames.length}枚・${((T1 - t0) / 1000).toFixed(1)}秒・${Math.round(fs.statSync(OUT).size / 1000)}KB・${same}`); console.log(errs.length ? errs : 'エラー0'); if (!/^(done|played)$/.test(same)) process.exit(1);
+  console.log(`コマ ${frames.length}枚・${((T1 - t0) / 1000).toFixed(1)}秒・${Math.round(fs.statSync(OUT).size / 1000)}KB・${same}`); console.log(errs.length ? errs : 'エラー0'); if (!/^(done|played|fought)$/.test(same)) process.exit(1);
 })().catch((e) => { console.error(e); process.exit(1); });

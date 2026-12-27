@@ -10,7 +10,7 @@ const lvOf = (e) => Q.beatQuestLevelOf(e).lv, base = (lv) => Q.beatQuestAdventur
 const spots = Object.values(Q.BEAT_QUEST_TRAIN_SPOTS).flat(), TRAIN = [0, 1, 2, 5], NAME = { 0: 'HARD', 1: 'EXPERT', 2: 'MASTER', 3: 'HELL', 4: 'HELL+', 5: 'HELL++' };
 const gaps = {}; for (const per of TRAIN) {
   const x = [0, 0, 0]; for (let no = 1; no <= EPS; no++) {
-    const n = Math.min(3, no), at = x.slice(0, n).map(lvOf); (gaps[no] = gaps[no] || []).push([avg(at), avg(at) - no]); for (let i = 0; i < n; i++) x[i] += base(no);
+    const n = (no >= 5 ? 3 : no >= 3 ? 2 : 1), at = x.slice(0, n).map(lvOf); (gaps[no] = gaps[no] || []).push([avg(at), avg(at) - no]); for (let i = 0; i < n; i++) x[i] += base(no);
     const sp = spots.filter((s) => s.after <= no).pop(); for (let r = 0; sp && r < per; r++) { const t = Math.min(sp.hi, Math.max(sp.lo, lvOf(x[0]))); for (let i = 0; i < n; i++) x[i] += base(t); }
   }
 }

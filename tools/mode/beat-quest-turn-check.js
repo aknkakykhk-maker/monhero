@@ -626,7 +626,7 @@ ok('計算の部品は保存に触れない', !/storeSet|storeGet|localStorage/.
   let train = Q.beatQuestTurnStart({ party, boss: { ...boss, id: 'bq_train_hill' }, tier: 1 });
   train.run = { train: 'hill', step: 2 };
   for (let k = 0; k < 40 && !train.over; k++) train = advance(train, true);
-  ok('修行の主: 4ターンで倒せなければ時間切れ', train.over === 'time' && train.round === 4);
+  ok('修行の主: 5ターンで倒せなければ時間切れ', train.over === 'time' && train.round === 5);
   ok('今週のボス: 上限は4ターンのまま', Q.BEAT_QUEST_BOSS_ROUNDS === 4);
 }
 

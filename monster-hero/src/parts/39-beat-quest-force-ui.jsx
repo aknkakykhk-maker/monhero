@@ -1,7 +1,7 @@
 // ==================== ビートクエストの総合力の見せ方(社長 r1223-922・923) ====================
 // 1体の「総合力」と「チーム総合力」(3体の合計)。計算は 39-beat-quest-force.jsx。表示の時にするだけで、保存する物は無い
-//   装備の画面の能力の帯(BeatQuestForceCells)/ 見比べ表の行(beatQuestForceDiffRows)/ 変わった時の知らせ(BeatQuestForceBand)/ 戦いの後(BeatQuestForceRise)
-const BEAT_QUEST_FORCE_SHOW = { ms: 620, hold: 900, rise: 1500, key: '', se: Object.freeze(['audio/se-su-levelup-s.mp3', { db: -5 }]) }; // key … 装備の画面で見ているモンスター(2体が同時に変わった時は、その1体を主役にする)
+//   装備の画面の能力の帯(BeatQuestForceCells)/ 見比べ表の行(beatQuestForceDiffRows)/ 変わった時の知らせ(BeatQuestForceBand)/ 戦いの後の伸びは、レベルアップの場面(39-beat-quest-lvup.jsx)で見せる
+const BEAT_QUEST_FORCE_SHOW = { ms: 620, hold: 900, key: '', hush: 0, se: Object.freeze(['audio/se-su-levelup-s.mp3', { db: -5 }]) }; // key … 装備の画面で見ているモンスター(2体が同時に変わった時は、その1体を主役にする)/ hush … この時刻までは知らせを出さない(レベルアップの場面が同じ数字を見せる時)
 // 数字だけにする時: 「演出」が短く・なし / 端末の「動きを減らす」
 const beatQuestForceStill = () => { try { return beatQuestFxLen() !== 'full' || window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; } };
 const beatQuestForceSe = () => { try { if (!beatQuestForceStill()) Audio_.fgPlaySeFile(...BEAT_QUEST_FORCE_SHOW.se); } catch (e) { /* 音が出なくても進める */ } };
@@ -62,10 +62,7 @@ const BEAT_QUEST_FORCE_CSS = `
 @media (orientation:portrait) and (min-height:700px){.mhqg[data-beat-quest-gear="arms"]~.bqforce{top:42%}}
 .mhqg:has(.mhqg-stats)[class]~.bqforce.wide{left:71%;top:16%}.mhqg[data-beat-quest-gear="arms"]~.bqforce.wide{left:19.5%;top:auto;bottom:3px;width:min(300px,37%);padding:5px 6px 6px}
 @keyframes bqforceIn{from{opacity:0}to{opacity:1}}@keyframes bqforceUp{0%{transform:scale(1);text-shadow:none}35%{transform:scale(1.16);text-shadow:0 0 12px #ffd76a}100%{transform:scale(1);text-shadow:0 0 4px #ffd76a88}}@keyframes bqforceRay{to{transform:translateX(320%)}}
-.bqrise{position:absolute;left:50%;bottom:0;z-index:2;min-width:74px;padding:2px 6px 3px;transform:translateX(-50%);text-align:center;color:#fff3d6;background:#1d2a22;border:1px solid #e2c06a;border-radius:8px;white-space:nowrap;font-size:11px;font-weight:700;line-height:1.3;font-variant-numeric:tabular-nums}
-.bqrise em{font-style:normal;font-weight:900;color:#ffe08a}.bqrise b{display:block;font-size:20px;font-weight:900;line-height:1.1;color:#ffe08a}
-.bqrise.live{animation:bqforceIn .14s ease-out both}.bqrise.live b{animation:bqforceUp .5s ease-out .5s both}
-@media (prefers-reduced-motion:reduce){.bqforce,.bqforce *,.bqforce::after,.bqrise,.bqrise *{animation:none!important}.bqforce::after{display:none}}`;
+@media (prefers-reduced-motion:reduce){.bqforce,.bqforce *,.bqforce::after{animation:none!important}.bqforce::after{display:none}}`;
 const BeatQuestForceBandBody = ({ x, wide }) => {
   const live = !beatQuestForceStill(), a = useBeatQuestForceRoll(x.to, x.key, x.at), b = useBeatQuestForceRoll(x.sumTo, x.key, x.sumAt), d = x.to - x.from, e = x.sumTo - x.sumFrom;
   return (
@@ -81,7 +78,7 @@ const BeatQuestForceBand = ({ st }) => {
   const wide = useBqgWide(), rows = React.useMemo(() => beatQuestForceRows(st), beatQuestForceDeps(st)), old = React.useRef(null), [show, setShow] = React.useState(null);
   React.useEffect(() => {
     const p = old.current, sum = beatQuestForceTotal(rows); old.current = { v: new Map(rows.map((r) => [r.key, r.v])), sum };
-    if (!p || p.v.size !== rows.length) return;
+    if (!p || p.v.size !== rows.length || performance.now() < BEAT_QUEST_FORCE_SHOW.hush) return;
     const moved = rows.filter((r) => p.v.has(r.key) && p.v.get(r.key) !== r.v).sort((a, b) => Math.abs(b.v - p.v.get(b.key)) - Math.abs(a.v - p.v.get(a.key)));
     const x = moved.find((r) => r.key === BEAT_QUEST_FORCE_SHOW.key) || moved[0]; if (!x) return;
     setShow((s) => {
@@ -98,20 +95,4 @@ const BeatQuestForceBand = ({ st }) => {
     return () => { clearTimeout(t); window.removeEventListener('pointerdown', skip, { capture: true }); };
   }, [show]);
   return <><style>{BEAT_QUEST_FORCE_CSS}</style>{show ? <BeatQuestForceBandBody key={show.key} x={show} wide={wide} /> : null}</>;
-};
-// 戦いの後: Lv が上がったモンスターの足もとに、上がった総合力。3体とも同時に回し、出したまま残す
-//   rows … beatQuestForceRise の答え / i … 何体目か
-const beatQuestForceRise = (st, fought, gained) => {
-  const equip = beatQuestEquipOf(st, true), at = (members) => beatQuestForceRows({ ...st, starter: null }, equip, members);
-  const was = at(fought.map((m) => ({ ...m, exp: Math.max(0, m.exp - gained) }))), now = at(fought);
-  return now.map((r, i) => (was[i] && r.v > was[i].v ? [was[i].v, r.v] : null));
-};
-const BeatQuestForceRise = ({ row }) => {
-  const still = beatQuestForceStill(), [on, setOn] = React.useState(still), v = useBeatQuestForceRoll(on ? row[1] : row[0], 'rise', row[0]);
-  React.useEffect(() => { // 経験値のバーが伸びて「Lv UP」が出た後。押したらすぐ出す
-    if (on) return undefined;
-    const go = () => setOn(true), t = setTimeout(go, BEAT_QUEST_FORCE_SHOW.rise); window.addEventListener('pointerdown', go, { capture: true, once: true });
-    return () => { clearTimeout(t); window.removeEventListener('pointerdown', go, { capture: true }); };
-  }, [on]);
-  return on ? <span className={`bqrise${still ? '' : ' live'}`} data-beat-quest-force-rise={row[1] - row[0]}>総合力 <em>{beatQuestForceGap(row[1] - row[0])}</em><b>{v.toLocaleString()}</b></span> : null;
 };

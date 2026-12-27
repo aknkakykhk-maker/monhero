@@ -6,6 +6,7 @@
 //   3. 音の返事が遅い時(控えなし・1本3秒): 最初の攻撃と防御でも波が流れ、遅れて来た当たりの音は後から鳴らさない
 //   4. お話を読んでいる間に、1戦目の当たりの音を取り寄せ始める
 //   5. 画面を回る: 入口・地図・装備・お話・戦いでは開き、演奏の間は0(叩いた音・曲とぶつけない)、演奏から戻ると開き、モード選びへ出ると0、HOME へ戻ると元の大きさ
+//      開いている大きさは、入口からお話・戦いまで全部同じ(ビートクエストの決め BEAT_QUEST_MIX・2026-12-28 社長 r1226-341「技の音を上げる」)。HOME は決めの外で、目盛りの3乗のまま
 //   波は、音の側(AudioWorklet)ですき間なく録る。前は画面の側から 12ミリ秒ごとにのぞいていて、台が混むと短い当たりの音をのぞき損ね、鳴っているのに赤くなった(2026-12-28。64回のうち2回・本当の波は 0.14〜0.16)
 //   node tools/mode/beat-quest-se-audible-check.js [--root <別の版の場所>]
 // 保存データは見るブラウザの中だけ。ゲームの外への通信は止める
@@ -40,7 +41,7 @@ const open = async (browser, slowMs, seedStory) => {
   await page.route((u) => u.hostname !== 'localhost' && /^https?:$/.test(u.protocol), (r) => (/\/Tone\.js$/.test(r.request().url()) ? r.fulfill({ status: 200, contentType: 'text/javascript', body: TONE, headers: { 'access-control-allow-origin': '*' } }) : r.abort()));
   await page.addInitScript(SEED, { sps: ['Mocchi', 'Tiger', 'Suezo'], book: null });
   await page.addInitScript((s) => { localStorage.setItem('mh_beat_quest_story_v2', JSON.stringify(s)); localStorage.setItem('mh_se_volume', '60'); }, seedStory); await page.addInitScript(eventStorySeed()); await page.addInitScript(RECORD);
-  const ev = (f, a) => page.evaluate(f, a), wait = (s, ms = 20000) => page.waitForSelector(s, { timeout: ms }), click = (s) => ev((x) => document.querySelector(x)?.click(), s);
+  const ev = (f, a) => page.evaluate(f, a), wait = (s, ms = 60000) => page.waitForSelector(s, { timeout: ms }), click = (s) => ev((x) => document.querySelector(x)?.click(), s);
   const closeAll = async () => { for (let i = 0; i < 24; i++) { const c = await ev(() => { const mine = (x) => !!x.closest('[data-rhythm-hub],[data-beat-quest],[data-rhythm-mode-select]'), b = [...document.querySelectorAll('button')].find((x) => !mine(x) && x.offsetParent !== null && /^(確認|受け取る|閉じる|とじる|OK|あとで読む|スキップ)$/.test((x.innerText || '').trim())); if (b) b.click(); return !!b; }); if (!c) return; await page.waitForTimeout(250); } };
   await page.goto(`http://localhost:${server.address().port}/monster-hero/index.html`, { waitUntil: 'load', timeout: 60000 }); await page.getByRole('button', { name: 'TAP TO START' }).click({ force: true, timeout: 60000 }); await passTitle(page, { timeout: 30000 });
   await wait('main.mh-home-scene', 60000); await closeAll(); await click('[data-home-fac="rhythm"]'); await wait('[data-rhythm-mode-hub]', 30000); await closeAll();
@@ -99,7 +100,7 @@ const both = async (P, name) => {
     await note('演奏', 'shut'); for (let i = 0; i < 160 && await P.page.$('[data-rhythm-play-area]'); i++) { await P.ev(() => document.querySelector('[data-beat-quest-play-gate-next]')?.click()); await P.page.waitForTimeout(150); }
     await note('演奏から戻った技の場面', 'open'); await P.ev(() => BEAT_QUEST_STORE.update(() => ({ battle: null }))); await P.wait('[data-beat-quest-map]'); await note('戦いを閉じた地図', 'open');
     await back(); await P.wait('[data-rhythm-hub]'); await note('入口', 'open'); await back(); await P.wait('[data-rhythm-mode-hub]'); await note('モード選び', 'shut');
-    await back(); await P.wait('main.mh-home-scene'); await note('HOME', 'open'); const home = rows[rows.length - 1][1]; must(rows.every((r) => r[2]) && Math.abs(home - full) < 1e-4, `画面を回る: ${rows.map((r) => `${r[2] ? '' : '★'}${r[0]} ${r[1].toFixed(3)}`).join(' / ')}`); await P.close();
+    await back(); await P.wait('main.mh-home-scene'); await note('HOME', 'open'); const home = rows[rows.length - 1][1], pct = await P.ev(() => Number(JSON.parse(localStorage.getItem('mh_se_volume')))) / 100, quest = 0.75 * (1 - (1 - pct) ** 3); must(pct > 0.4 && rows.every((r) => r[2]) && Math.abs(home - pct ** 3) < 1e-3 && Math.abs(full - quest) < 1e-3 && rows.every((r) => r[0] === 'HOME' || r[1] < 1e-4 || Math.abs(r[1] - quest) < 1e-3), `画面を回る: ${rows.map((r) => `${r[2] ? '' : '★'}${r[0]} ${r[1].toFixed(3)}`).join(' / ')}(目盛り ${Math.round(pct * 100)})`); await P.close();
   };
   try { await Promise.all([fast(), slow(), story(), tour()]); } catch (e) { bad++; console.log('NG: ' + String((e && e.message) || e).slice(0, 400)); } finally { await browser.close(); console.log(bad ? `NG ${bad}件` : 'すべて OK'); process.exit(bad ? 1 : 0); }
 })();

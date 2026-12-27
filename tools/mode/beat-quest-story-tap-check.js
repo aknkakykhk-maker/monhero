@@ -55,6 +55,15 @@ const serve = () => new Promise((r) => { const s = http.createServer((q, res) =>
     let lines = 0, worst = 0; const bad = [];
     for (let no = 1; no <= 10; no++) { const r = await tapAll(`bq_ch1_ep${no}_read`); lines += r.total; worst = Math.max(worst, r.worst); if (!r.total || r.slow.length || r.jump.length || r.open) bad.push(`第${no}話 ${JSON.stringify(r)}`); }
     check(`第1〜10話の全部の行で、押したら${LIMIT}ミリ秒以内に反応し、1回の押しで1行より多く進まない`, lines > 250 && !bad.length, `${lines}ページ・いちばん遅い反応 ${worst}ms ${bad.join(' / ').slice(0, 600)}`);
+    // 画面いっぱいの見せ場(r1226-361): 会話の窓はしまわれ、押さなくても4秒ほどで次の行へ進み、窓が戻る
+    for (const [ep, want] of [['ep3', 'join,'], ['ep5', 'three,join,']]) { const big = await page.evaluate(async (ep) => {
+      const $ = (q) => document.querySelector(q), wait = (ms) => new Promise((r) => setTimeout(r, ms)), kind = () => ($('[data-bq-big]') || { dataset: {} }).dataset.bqBig || '';
+      beatQuestStoryAfter = null; window.mhBeatQuestPlayStory(`bq_ch1_${ep}_end`); for (let i = 0; i < 300 && !kind(); i++) { document.elementFromPoint(innerWidth / 2, 12)?.click(); await wait(20); }
+      const seen = [kind()], ms = []; await wait(500); const hid = $('[data-story-sheet]').getBoundingClientRect().top >= innerHeight && getComputedStyle($('[data-story-sheet]')).visibility === 'hidden';
+      for (let n = 0; n < (ep === 'ep3' ? 1 : 2); n++) { const was = kind(), t = performance.now(); while (kind() === was && performance.now() - t < 6000) await wait(20); ms.push(Math.round(performance.now() - t) + (n ? 0 : 500)); seen.push(kind()); }
+      await wait(500); const back = $('[data-story-sheet]').getBoundingClientRect().bottom <= innerHeight + 1; return { seen, ms, hid, back };
+    }, ep);
+    check(`大きい見せ場(${ep})は、会話の窓をしまい、押さなくても次へ進んで、窓がすぐ戻る`, big.seen.join() === want && big.ms.every((x) => x > 2500 && x < 4600) && big.hid && big.back, JSON.stringify(big)); }
     await page.evaluate(() => { beatQuestLookAskStory(['Mocchi'], 'join', () => {}); }); await until(() => !!document.querySelector('[data-beat-quest-look="name"]'));
     const okBox = await page.evaluate(() => { const r = document.querySelector('[data-beat-quest-look-ok]').getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; });
     for (let i = 0; i < 8; i++) { await page.mouse.click(...okBox); await page.waitForTimeout(110); }

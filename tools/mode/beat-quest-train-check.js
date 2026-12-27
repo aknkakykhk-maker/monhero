@@ -12,15 +12,29 @@ for (const [i, spot] of spots.entries()) {
   const [lo, hi] = ranges[i];
   assert.deepEqual([spot.lo, spot.hi], [lo, hi]);
   assert.equal(Q.beatQuestTrainLevels(progress(spot.after - 1), spot).length, 0);
-  const open = Q.beatQuestTrainLevels(progress(spot.after), spot);
+  // 全部の話を終えたら lo〜hi の全部。第1章の場所は、終えた話の2つ先まで(社長 r1226-339)。進むほど伸び、減る事は無い
+  const open = Q.beatQuestTrainLevels(progress(Math.max(...spots.map(x => x.after))), spot);
   assert.equal(open.length, hi - lo + 1);
   assert.equal(open[0], lo); assert.equal(open.at(-1), hi);
-  assert.deepEqual(open, Q.beatQuestTrainLevels(progress(Math.max(...spots.map(x => x.after))), spot));
+  const ch1 = Q.BEAT_QUEST_TRAIN_SPOTS[1].includes(spot);
+  assert.equal(spot.ahead, ch1 ? 2 : undefined);
+  for (let n = spot.after, was = 0; n <= 20; n++) {
+    const at = Q.beatQuestTrainLevels(progress(n), spot);
+    assert.deepEqual(at, open.slice(0, at.length)); assert(at.length >= 1 && at.length >= was); was = at.length;
+    if (ch1) assert.equal(at.at(-1), Math.max(lo, Math.min(hi, n + 2)), `${spot.id} 第${n}話の後の上限`);
+    else assert.deepEqual(at, open);
+  }
   for (const lv of open) {
     const now = Q.beatQuestTrainLord(spot, lv);
     assert.equal(now.lv, lv);
     assert.equal(now.sp, spot.foes.at(-1)); assert(now.songId);
-    if (lv <= Math.max(20, Math.ceil(spot.after / 10) * 10)) {
+    if (ch1) {
+      // 第1章は自分の表。実際に戦う時の数字で比べる: 攻撃は、その Lv までの物語のボスでいちばん強い攻撃を超えない(物語より先に強い敵を出さない)
+      const real = (n) => { const party = prepare({ field: ['Mocchi', 'Tiger', 'Suezo'], lv: n, noWeapon: true }).party, st = Q.beatQuestTurnStart({ party, boss: Q.beatQuestStoryBossOf(n), tier: 2, equip: { gear: { items: [] }, loadout: {}, arms: Q.beatQuestNormalizeArms({ items: [] }), armWield: {}, armSlots: 1 }, progression: true }); return st.foe.atk; };
+      const top = Math.max(...Array.from({ length: lv }, (_, k) => real(k + 1))), hit = Q.beatQuestFoeStats(now, 2).atk;
+      if (lv >= 3 && lv <= 10) assert(hit <= top, `${spot.id} Lv.${lv} の攻撃 ${hit} が物語 ${top} を超えた`);
+      if (lv !== lo) { const prev = Q.beatQuestFoeStats(Q.beatQuestTrainLord(spot, lv - 1), 2).atk; assert(hit > prev, `${spot.id} Lv.${lv} の攻撃が、1つ下の Lv から上がっていない`); if (lv > 10) assert(hit <= prev * 1.08, `${spot.id} Lv.${lv} の攻撃が、急に上がりすぎ`); }
+    } else if (lv <= Math.max(20, Math.ceil(spot.after / 10) * 10)) {
       const boss = Q.beatQuestStoryBossOf(lv);
       assert(now.hp < boss.hp / (boss.adventureTaken || 1) && now.atk <= boss.atk);
     }
