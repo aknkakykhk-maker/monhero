@@ -773,6 +773,14 @@
       "role": "ビートクエストの合体技の場面 d13(ミーア + ドリーミィ)。流すのは 39-beat-quest-ex-show.jsx、表への登録は 39-beat-quest-combo-scene.jsx"
     },
     {
+      "file": "39-beat-quest-combo-rig-kyubi.jsx",
+      "role": "合体技のキュービの体。立ち絵を切り分けずに、しっぽ・髪・ちょうちんだけがゆれるように曲げる(d54 ほか、キュービの組で共通)"
+    },
+    {
+      "file": "39-beat-quest-combo-s-d54.jsx",
+      "role": "ビートクエストの合体技の場面 d54「どれが本物、千本斬り」。竹林の絵と、10匹の剣士モッチーもここ(切り分けは d15 の物)。流すのは 39-beat-quest-ex-show.jsx、表への登録は 39-beat-quest-combo-scene.jsx"
+    },
+    {
       "file": "39-beat-quest-combo-s-t13.jsx",
       "role": "ビートクエストの合体技の場面 t13「湖の大巨人」。夕焼けの湖・水と氷の大巨人(ゴーレムの体の部品を焼き直した物)の絵もここ。流すのは 39-beat-quest-ex-show.jsx、表への登録は 39-beat-quest-combo-scene.jsx"
     },
