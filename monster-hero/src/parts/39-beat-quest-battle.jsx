@@ -619,7 +619,7 @@ const BeatQuestScene = ({ b, onDone }) => {
   const leave = () => { if (doneRef.current) return; stopFlorielSe(); doneRef.current = true; timers.current.forEach(clearTimeout); onDone(); };
   const finish = () => { if (!doneRef.current && !hold.stop(leave)) leave(); };
   // 説明の間は、舞台のコマと字の動きを止める(終わりの薄れる動きの手前。読み終えたら、そのまま次へ進む)
-  const freeze = () => { if (rootRef.current) rootRef.current.setAttribute('data-held', ''); if (fxRef.current && fxRef.current.freeze) fxRef.current.freeze(); if (rootRef.current && typeof rootRef.current.getAnimations === 'function') rootRef.current.getAnimations({ subtree: true }).forEach((a) => a.pause()); finish(); };
+  const freeze = () => { const el = rootRef.current; if (el) { el.setAttribute('data-held', ''); if (typeof el.getAnimations === 'function') { el.getAnimations().forEach((a) => a.cancel()); /* 場面ごと薄れる動き。重い端末で先に始まっていても、説明の間は消えない */ el.getAnimations({ subtree: true }).forEach((a) => a.pause()); } } if (fxRef.current && fxRef.current.freeze) fxRef.current.freeze(); finish(); };
   const amp = Math.max(0.4, Math.min(1.25, (last.rate || 0) / 100 + (last.crit ? 0.2 : 0)));
   const split = beatQuestSplitOf(b, last);
   // 磨きの版は、あとから出していた合計の札をやめて、この場面の数字を合計にする(内訳は数字の下)

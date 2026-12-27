@@ -112,7 +112,7 @@ const BEAT_QUEST_TUTORIAL_STEPS = Object.freeze([
   { id: 'b3-gauge', t: '叩くと、|EX ゲージが|たまります。||満タンです', read: true, also: 'ex-gauge', sel: '[data-beat-quest-ex-pick]', when: (c) => beatQuestCoachEp1Ex(c) },
   { id: 'b3-ex', t: 'EX を|押す', tap: true, lock: true, later: true, also: 'ex-full', sel: '[data-beat-quest-ex-pick][aria-pressed="false"]', when: (c) => beatQuestCoachEp1Ex(c) },
   { id: 'b3-fire', t: '「EXを撃つ」を|押す', tap: true, lock: true, also: 'b3-ex', sel: '[data-beat-quest-ex-fire]', when: (c) => beatQuestCoachEp1Ex(c) },
-  { id: 'b3-last', t: (x) => `次の技で|トドメ！||「${x.go || '攻撃する'}」を|押す`, tap: true, lock: true, sel: '[data-beat-quest-techs] ~ .bqv-options [data-beat-quest-go]:enabled', when: (c) => c.guide && c.ep === 1 && beatQuestCoachTurn(c) && beatQuestLessonLast(c.b) },
+  { id: 'b3-last', t: (x) => `「${x.go || '攻撃する'}」で|トドメ！`, tap: true, lock: true, sel: '[data-beat-quest-techs] ~ .bqv-options [data-beat-quest-go]:enabled', when: (c) => c.guide && c.ep === 1 && beatQuestCoachTurn(c) && beatQuestLessonLast(c.b) },
   // 使える技が減った時・倒せる時・EX
   { id: 'guts-low', t: 'ガッツが足りない技は、||「ガッツをためる」', tap: true, sel: '[data-beat-quest-techs]:has(.bqv-tech:disabled) [data-beat-quest-rest-pick]', when: (c) => c.ep >= 1 && c.ep <= 3 && beatQuestCoachTurn(c) },
   { id: 'kill-able', t: '撃破可能||その技で|倒せます', read: true, sel: '.bqp-pred.kill em', when: (c) => c.ep >= 2 && c.ep <= 3 && beatQuestCoachTurn(c) && c.b.log.length >= 1 }, // 第1話はクリティカルと EX を先に教える(表 SHIKUMI-HYOU.md)
@@ -153,10 +153,10 @@ const beatQuestCoachHead = () => { const el = document.querySelector('.mhbq .mh-
 const BEAT_QUEST_GUIDE_KEEP = Object.freeze([
   { sel: '.bqp-foe-art', w: 6 }, { sel: '.bqp-allies .f', w: 6, head: 0.6 }, { sel: '.bqp-allies .f', w: 1 },
   { sel: '.bqp-plate,.bqp-pred,.bqp-next', w: 3 }, { sel: '[data-beat-quest-mem]', w: 2.4 }, { sel: '.bqp-mem .nm b,.bqp-mem .lf', w: 4 } /* 味方の名前とライフ */, { sel: '.bqp-order,.bqp-sub', w: 1 },
-  { sel: '.bqv-panel .bqv-tech,[data-beat-quest-guard-acts] [aria-pressed]', w: 0.6 }, { sel: '.bqv-panel .bqv-tech b>em', w: 1.2 } /* ほかの技の名前 */, { sel: '.bqv-panel [data-beat-quest-go],.bqv-panel [data-beat-quest-guard]', w: 3 },
+  { sel: '.bqv-panel .bqv-tech.rest,[data-beat-quest-guard-acts] [aria-pressed]', w: 0.6 }, { sel: '.bqv-panel .bqv-tech:not(.rest)', w: 1.8 } /* 技の札(威力とガッツの数字)。空いている所か、「ガッツをためる」の所へ */, { sel: '.bqv-panel .bqv-tech[aria-pressed="true"]:not(.rest)', w: 2 }, { sel: '.bqv-panel .bqv-tech b>em', w: 1.2 } /* ほかの技の名前 */, { sel: '.bqv-panel [data-beat-quest-go],.bqv-panel [data-beat-quest-guard]', w: 3 },
   { sel: '.mh-screen-head button', w: 3 }, { sel: '.mhbq-map-card :is(b,p,dl,img,small,span),[data-beat-quest-map-go]', w: 2 }, { sel: '[data-beat-quest-story-ep]', w: 1.5 },
-  { sel: '[data-beat-quest-ex-now] :is(em,b)', w: 5 }, { sel: '[data-beat-quest-ex-now] small', w: 2 }, { sel: '.bqx-p .tt :is(strong,small,b)', w: 6 } /* EX の名前とダメージ */, { sel: '.bqv-panel .head h3 span,.bqv-panel .head h3:not(:has(span))', w: 2.5 } /* だれの番か・敵の技の名前 */, { sel: '.bqv-panel .head button', w: 0.8 }, { sel: '.bqx-p .who', w: 0.5, head: 0.6 },
-  { sel: '.mhqs .hit-readout .num,[data-bq-plain] p', w: 6 }, { sel: '.mhqs .shake .hero', w: 3, head: 0.6 }, { sel: '.mhqs .shake .foe .art', w: 3, head: 0.6 }, { sel: '.mhqs .band,.mhqs .bqp-foe-nm,.mhqs .ui .foe>.hp,.mhqs .bqp-brk', w: 3 },
+  { sel: '[data-beat-quest-ex-now] :is(em,b)', w: 5 }, { sel: '[data-beat-quest-ex-now] small', w: 2 }, { sel: '.bqx-p .tt :is(strong,small,b)', w: 6 } /* EX の名前とダメージ */, { sel: '.bqx-p .fxs :is(em,small)', w: 6 } /* EX の効果と成績 */, { sel: '.bqv-panel .head h3 span,.bqv-panel .head h3:not(:has(span))', w: 2.5 } /* だれの番か・敵の技の名前 */, { sel: '.bqv-panel .head button', w: 0.8 }, { sel: '.bqx-p .who', w: 0.5, head: 0.6 },
+  { sel: '.mhqs .hit-readout :is(.num,.critlbl,.bqp-brk),[data-bq-plain] p', w: 6 }, { sel: '[data-bq-body]', w: 5 } /* 止めた場面の、味方と敵の体 */, { sel: '.mhqs .shake .hero', w: 3, head: 0.6 }, { sel: '.mhqs .shake .foe .art', w: 3, head: 0.6 }, { sel: '.mhqs .band,.mhqs .bqp-foe-nm,.mhqs .ui .foe>.hp,.mhqs .bqp-brk', w: 3 },
   { sel: '.mhbq-result .cards>*,.mhbq-result .exps,.mhbq-result .mhbq-ft', w: 2 },
 ]);
 const BEAT_QUEST_GUIDE_KEEP_DIALOG = Object.freeze([{ sel: '.mh-msheet-hd,p,dl,h2,h3,button,img,small,li', w: 4 }]); // 窓の中を指す時は、窓の文と絵とボタン
@@ -198,19 +198,19 @@ const beatQuestGuidePlace = ({ tap, at, pad = 4, box, vw, vh, head = 0, keep = [
   const X0 = M + SL, X1 = vw - M - SR, fits = (x, y, w, h) => x >= X0 && y >= 4 && x + w <= X1 && y + h <= vh - 4, clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
   let best = null; const take = (cost, x) => { if (!best || cost < best.cost - 1e-6) best = { cost, ...x }; };
   if (tap) {
-    for (const up of [true, false]) for (const f of [a.r - a.l < 170 ? 0.5 : 1, 0.5, 0, 0.9, 0.8, 0.7, 0.6, 0.4, 0.3, 0.2, 0.1]) { // ふつうは初めの所。字に乗る時だけ、すき間へずらす
+    for (const up of [true, false]) for (const f of [a.r - a.l < 170 ? 0.5 : 1, 0.5, 0, 0.9, 0.8, 0.7, 0.6, 0.4, 0.3, 0.2, 0.1, ...Array.from({ length: 49 }, (_, n) => (n + 1) / 50 /* 字と字の狭いすき間へも入れる */)]) { // ふつうは初めの所。字に乗る時だけ、すき間へずらす
       const ax = clamp(a.l + 30 + (a.r - a.l - 60) * f, 26, vw - 26) - AW / 2, ay = up ? a.t - AH - 3 : a.b + 3, side = (up ? 0 : 0.2) + (f % 0.5 ? 0.05 : 0); // 上を先に見る
       if (ay < 2 || ay + AH > vh - 2) continue;
       const by = clamp(ay + (AH - box.h) / 2, 4, vh - 4 - box.h), near = up ? by + box.h <= a.t : by >= a.b, spots = [];
       if (near) spots.push([ax + AW + 4, by, 0], [ax - 4 - box.w, by, 0]);
       [0, 12, 24, 36, 56, 80, 104].forEach((d) => spots.push([clamp(ax + AW / 2 - box.w / 2, X0, X1 - box.w), up ? ay - box.h - 4 - d : ay + AH + 4 + d, 0.25 + d / 200])); // 横に入らない時は、矢印の先へ積む
-      spots.forEach(([x, y, c]) => { if (fits(x, y, box.w, box.h)) take(over(x, y, box.w, box.h) + over(ax, ay, AW, AH) * 0.5 + side + c, { bubble: [x, y], arrow: [ax, ay], up }); });
+      spots.forEach(([x, y, c]) => { if (fits(x, y, box.w, box.h)) take(over(x, y, box.w, box.h) + over(ax + 6, ay, AW - 12, AH) * 0.5 /* 矢印の絵の、左右の余白は数えない */ + side + c, { bubble: [x, y], arrow: [ax, ay], up }); });
     }
     if (!best) { const up = a.t > vh - a.b, ax = clamp((a.l + a.r) / 2, 26, vw - 26) - AW / 2; best = { bubble: [clamp(ax + AW + 4, X0, Math.max(X0, X1 - box.w)), clamp(up ? a.t - box.h - 4 : a.b + 4, 4, Math.max(4, vh - 4 - box.h))], arrow: [ax, clamp(up ? a.t - AH - 3 : a.b + 3, 2, vh - AH - 2)], up }; }
     return best;
   }
   const xs = [clamp((a.l + a.r) / 2 - box.w / 2, X0, X1 - box.w), a.l, a.r - box.w, a.r + 10, a.l - 10 - box.w], ys = [a.t - 10 - box.h, a.b + 10, (a.t + a.b) / 2 - box.h / 2];
-  for (let x = X0; x + box.w <= X1; x += 12) xs.push(x); for (let y = 4; y + box.h <= vh - 4; y += 8) ys.push(y);
+  for (let x = X0; x + box.w <= X1; x += 12) xs.push(x); for (let y = 4; y + box.h <= vh - 4; y += 4) ys.push(y);
   for (const x of xs) for (const y of ys) {
     if (!fits(x, y, box.w, box.h) || (y < head && y + box.h > 0)) continue;
     const dx = Math.max(0, a.l - x - box.w, x - a.r), dy = Math.max(0, a.t - y - box.h, y - a.b), mid = Math.abs(x + box.w / 2 - (a.l + a.r) / 2) / vw;
@@ -220,7 +220,7 @@ const beatQuestGuidePlace = ({ tap, at, pad = 4, box, vw, vh, head = 0, keep = [
   // 指す物から離れた時だけ、細い線でつなぐ
   const [x, y] = best.bubble, L = Math.max(a.l, x) + 14, R = Math.min(a.r, x + box.w) - 14, T = Math.max(a.t, y) + 10, B = Math.min(a.b, y + box.h) - 10;
   // 縦の線は、できるだけ字や絵の無い所を通す
-  const lineX = (y0, y1) => { let bx = (L + R) / 2, bc = Infinity; for (let d = 0; d <= (R - L) / 2; d += 6) for (const x0 of [(L + R) / 2 + d, (L + R) / 2 - d]) { const c = keep.reduce((n, k) => n + (x0 > k.l - 4 && x0 < k.r + 4 && k.t < y1 && k.b > y0 ? k.w : 0), 0); if (c < bc) { bc = c; bx = x0; } } return bx; };
+  const lineX = (y0, y1) => { let bx = (L + R) / 2, bc = Infinity; for (let d = 0; d <= (R - L) / 2; d += 2) for (const x0 of [(L + R) / 2 + d, (L + R) / 2 - d]) { const c = keep.reduce((n, k) => n + (x0 > k.l - 2 && x0 < k.r + 2 && k.t < y1 && k.b > y0 ? k.w : 0), 0); if (c < bc) { bc = c; bx = x0; } } return bx; };
   if (R >= L && y >= a.b + 6) best.line = [lineX(a.b, y), a.b, 0, y - a.b]; else if (R >= L && y + box.h <= a.t - 6) best.line = [lineX(y + box.h, a.t), y + box.h, 0, a.t - y - box.h];
   else if (B >= T && x >= a.r + 6) best.line = [a.r, (T + B) / 2, x - a.r, 0]; else if (B >= T && x + box.w <= a.l - 6) best.line = [x + box.w, (T + B) / 2, a.l - x - box.w, 0];
   return best;
@@ -336,7 +336,7 @@ const BeatQuestGuideSign = ({ low = false, demo = '', at = null, tap = false, in
   if (!at) return <div className="mhbq-gate"><div className={`mhbq-coach-bubble mhbq-gate-box${demo ? ` demo${wide ? ' wide' : ''}` : ''}`} role="dialog" aria-label="遊び方">{demo ? <BeatQuestNoteDemo kind={demo} /> : null}{body}</div><BeatQuestGuideQuit onAsk={onAsk} onStop={onStop} /></div>;
   const vh = at.turned ? window.innerWidth : window.innerHeight, vw = at.turned ? window.innerHeight : window.innerWidth, pad = tap ? 4 : 3, head = at.head ? at.head.top + at.head.height : 0;
   const rl = Math.max(1, at.left - pad), rt = Math.max(1, at.top - pad); // 枠は画面の中に収める
-  const p = box ? beatQuestGuidePlace({ tap, at: at.at || at, pad, box, vw, vh, head, keep: low ? [...(at.keep || []), { l: vw / 2 - 62, t: vh - 58, r: vw / 2 + 62, b: vh, w: 10 }] /* 下に出す「案内をやめる」 */ : at.keep || [], side }) : null;
+  const p = box ? beatQuestGuidePlace({ tap, at: at.at || at, pad, box, vw, vh, head, keep: low ? [...(at.keep || []), { l: vw / 2 - 62, t: vh - 58, r: vw / 2 + 62, b: vh, w: 40 }] /* 下に出す「案内をやめる」には、決して重ねない */ : at.keep || [], side }) : null;
   return (<>
     <div key={`r${flash}`} className={`mhbq-coach-ring${tap ? flash ? ' again' : '' : ' read'}`} style={{ left: rl, top: rt, width: Math.min(vw - 1, at.left + at.width + pad) - rl, height: Math.min(vh - 1, at.top + at.height + pad) - rt }} />
     {p && p.arrow ? <i className="mhbq-coach-arrow" style={{ left: p.arrow[0], top: p.arrow[1], '--r': p.up ? '0deg' : '180deg' }}>{beatQuestCoachArrow}</i> : null}
