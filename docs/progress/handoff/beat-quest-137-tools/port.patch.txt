@@ -1,0 +1,30 @@
+diff --git a/tools/mode/beat-quest-fresh-start-check.js b/tools/mode/beat-quest-fresh-start-check.js
+index fe9b12b66..b95fa2bd2 100644
+--- a/tools/mode/beat-quest-fresh-start-check.js
++++ b/tools/mode/beat-quest-fresh-start-check.js
+@@ -9,7 +9,6 @@
+ const http = require('http'), path = require('path'), fs = require('fs');
+ const seeds = require(path.resolve(__dirname, '..', 'boot/quiet-boot-seed'));
+ const ROOT = path.resolve(__dirname, '..', '..');
+-const PORT = 8971;
+ const W = Number(process.env.SHOT_W) || 390, H = Number(process.env.SHOT_H) || 844;
+ const SHOT_DIR = process.env.SHOT_DIR ? path.resolve(process.env.SHOT_DIR) : '';
+ let failed = 0;
+@@ -18,7 +17,7 @@ const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/cs
+ const serve = () => new Promise((r) => { const s = http.createServer((req, res) => {
+   const f = path.join(ROOT, decodeURIComponent(req.url.split('?')[0]));
+   if (!f.startsWith(ROOT) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { res.writeHead(404); res.end(); return; }
+-  res.writeHead(200, { 'Content-Type': TYPES[path.extname(f)] || 'application/octet-stream' }); fs.createReadStream(f).pipe(res); }); s.listen(PORT, () => r(s)); });
++  res.writeHead(200, { 'Content-Type': TYPES[path.extname(f)] || 'application/octet-stream' }); fs.createReadStream(f).pipe(res); }); s.listen(0, () => r(s)); });
+ 
+ // 試遊した端末の前の保存(_v1)。形は本物に近い架空の値(読まれないことを見るので中身の正しさは問わない)
+ const OLD = {
+@@ -60,7 +59,7 @@ const prep = (page, extra) => page.addInitScript(([old, ex]) => {
+     await page.addInitScript(seeds.eventStorySeed()); await page.addInitScript(seeds.updateNoticeSeed());
+     await page.addInitScript(seeds.loginBonusDoneSeed()); await page.addInitScript(seeds.oneTimeNoticeSeed());
+     await page.addInitScript(() => { sessionStorage.setItem('mh_check_seeded', '1'); });
+-    await page.goto(`http://localhost:${PORT}/monster-hero/index.html`, { waitUntil: 'domcontentloaded' });
++    await page.goto(`http://localhost:${server.address().port}/monster-hero/index.html`, { waitUntil: 'domcontentloaded' });
+     const clickText = (s) => page.evaluate((src) => { const rx = new RegExp(src); const x = [...document.querySelectorAll('button')].find((b) => b.offsetParent && rx.test((b.innerText || '').replace(/\s+/g, ' ').trim()) && !b.closest('[data-event-story]')); if (x) x.click(); return !!x; }, s);
+     for (let i = 0; i < 80; i++) {
+       if (await page.locator('.mh-home-player').count()) break;

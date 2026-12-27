@@ -1,0 +1,5 @@
+# 本番のアドレスで1本ずつ回す
+S=/tmp/claude-0/s/942693584680/scratchpad; cd $S/mae3; export NODE_PATH=$(npm root -g) NODE_OPTIONS="--use-openssl-ca --require=$S/premae.cjs"
+B=https://aknkakykhk-maker.github.io/monhero/monster-hero/index.html
+for z in 390x844 844x390; do for c in kuji beat-quest-orb-check beat-quest-play-return-check; do
+ mkdir -p $S/honban-shots/$c; echo "== $c $z $(date +%T)"; timeout 900 node tools/mode/$c.js --size $z --base $B --shots $S/honban-shots/$c 2>&1 | cut -c1-500; done; done; echo 終わり $(date +%T)

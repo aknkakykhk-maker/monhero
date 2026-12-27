@@ -1,0 +1,12 @@
+'use strict';
+require('./lib/beat-quest-battle-page')(async ({ page, must, ev, wait, click, begin, fresh, until, notes, HANDS, ATK, DEF }) => {
+  await ev(() => { window.__orb = 0; const was = Element.prototype.animate; Element.prototype.animate = function (k, o) { if (this.closest('.bqv-fx') && this.tagName === 'I') window.__orb++; return was.call(this, k, o); }; });
+  const lamp = async () => { for (let i = 0; i < 20 && !(await ev(() => !!document.querySelector('[data-rhythm-pause-orb]'))); i++) { await click('[data-rhythm-pause]'); await page.waitForTimeout(150); } return ev(() => document.querySelector('[data-rhythm-pause-orb]').getAttribute('aria-checked')); };
+  const go = async () => { await click('[data-rhythm-pause-resume]'); await page.waitForFunction(() => !document.querySelector('[data-rhythm-pause-orb]'), null, { timeout: 15000 }); await notes(); };
+  const out = async () => { const peak = () => ev(() => Math.max(0, ...window.__out.map((an) => { const b = new Float32Array(an.fftSize); an.getFloatTimeDomainData(b); return Math.max(...b.map(Math.abs)); }))); let p = 0; for (let i = 0; i < 40; i++) { p = Math.max(p, await peak()); await page.waitForTimeout(100); } return p; };
+  await fresh(); await until('ally'); const n1 = await (async () => { await begin(ATK, '攻撃'); return notes(); })();
+  const l1 = await lamp(); if (l1 === 'true') await click('[data-rhythm-pause-orb]'); await page.waitForTimeout(200); const before = await ev(() => window.__mhTestHooks.rhythmSongMs()); await go(); await ev(HANDS, [0, n1]); const vol = await out(), after = await ev(() => window.__mhTestHooks.rhythmSongMs());
+  must(l1 === 'true', `はじめは「出す」(${l1})`); must(vol > 0.02 && after > before, `再開の後、曲が続いて音が出る(出口 ${vol.toFixed(3)}・${Math.round(before)}→${Math.round(after)}ms)`);
+  await wait('[data-beat-quest-battle]', 60000); await page.waitForTimeout(700); const hit = await ev(() => BEAT_QUEST_STORE.get().battle.log.length); must(await ev(() => window.__orb) === 0, `消した番は、玉 0回(戦いの記録 ${hit}件)`);
+  await until('foe'); await begin(DEF, '防ぐ番'); const n2 = await notes(); const l2 = await lamp(); must(l2 === 'false', `次の番も「出さない」のまま(${l2})`); await go(); await ev(HANDS, [0, n2]); await wait('[data-beat-quest-battle]', 60000); must(await ev(() => window.__orb) === 0, '次の番も、玉 0回');
+});

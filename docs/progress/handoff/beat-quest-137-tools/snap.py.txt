@@ -1,0 +1,13 @@
+import os,shutil,sys
+A='/home/user/monhero';B=sys.argv[1];BIN=('.jpg','.jpeg','.png','.webp','.mp3','.m4a','.mp4','.wav','.gif','.woff2','.ogg','.bin','.npz','.webm')
+n=c=0
+for d,ds,fs in os.walk(A):
+    r=os.path.relpath(d,A)
+    if r=='.': ds[:]=[x for x in ds if x!='.git']
+    os.makedirs(os.path.join(B,r),exist_ok=True)
+    for f in fs:
+        s=os.path.join(d,f);t=os.path.join(B,r,f)
+        if os.path.islink(s): os.symlink(os.readlink(s),t);continue
+        if f.lower().endswith(BIN): os.link(s,t);n+=1
+        else: shutil.copyfile(s,t);c+=1
+print(n,c)

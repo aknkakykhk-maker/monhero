@@ -1,0 +1,8 @@
+// 公開の形を開いた時に、ビートクエストの前のキー24個のほかの保存が残るか。前の版(元の main)を同じセーブで開いた時とも比べる
+const L=require('./lib.js'),fs=require('fs');const st=JSON.parse(fs.readFileSync(process.argv[2],'utf8'));
+Object.assign(st,{lmf_test_a:'{"a":1}',lmf_beat_quest_party_v2:'x',mh_gear_common_v1:st.mh_gear_common_v1||'{"items":[1]}',mh_beat_quest_play_v1:'{"fx":"short"}',mh_beat_quest_rank_v1:'{"best":1}',mh_beat_quest_party_v1:'{"old":1}',mh_beat_quest_wield_see_v1:'{"all":true}',mh_mirai_no_key:'7'});fs.writeFileSync(__dirname+'/st2.json',JSON.stringify(st));
+const N=['party_v2','best_v2','story_v2','tutorial_v2','starter_v2','weapons_v2','wield_v2','wield_sub_v2','weapons_v3','wield_v3','combo_v1','farm_v1','story_equip_v1','bag_v2','bag_loadout_v2','bag_book_v2','bag_armor_v2','ui_v2','weekly_v2','tx_v2','tavern_v2','tavern_tx_v2','train_daily_v1','train_intro_v1'].map(n=>'mh_beat_quest_'+n);
+(async()=>{const h=await L.open({dir:'/tmp/hb-nokori-'+process.argv[3],W:390,H:844,out:__dirname+'/tame',fresh:true,state:__dirname+'/st2.json',sw:'block'});try{await h.boot();await h.wait(6000);
+ const now=await h.js(()=>({...localStorage}));const o=Object.keys(st).filter(k=>!N.includes(k));const gone=o.filter(k=>!(k in now)),diff=o.filter(k=>k in now&&now[k]!==st[k]);
+ h.say(`${process.argv[3]}: 入れた保存 ${Object.keys(st).length}・前のキー ${N.filter(k=>k in st).length}→${N.filter(k=>k in now).length}(${N.filter(k=>k in now)})・ほかの ${o.length}個のうち 無くなった ${gone.length}(${gone}) 値が変わった ${diff.length}(${diff})`);
+}catch(e){h.must(false,'止まった',e.message)}h.say(`NG ${h.bad} エラー ${h.errs.length}`);await h.ctx.close()})();

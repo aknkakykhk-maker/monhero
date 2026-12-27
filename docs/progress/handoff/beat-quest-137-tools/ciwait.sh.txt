@@ -1,0 +1,11 @@
+# CI の終わりを待つ。 bash ciwait.sh <sha>
+for i in $(seq 1 110); do
+  J=$(gh api "repos/aknkakykhk-maker/monhero/commits/$1/check-runs?per_page=100" --jq '[.check_runs[]|{n:.name,s:.status,c:.conclusion}]' 2>/dev/null)
+  R=$(echo "$J" | python3 -c "
+import json,sys
+try: d=json.load(sys.stdin)
+except Exception: print('?');sys.exit()
+bad=[x['n']+':'+str(x['c']) for x in d if x['s']=='completed' and x['c'] not in('success','skipped','neutral')];left=[x['n'] for x in d if x['s']!='completed']
+print('NG '+' / '.join(bad) if bad and not left else 'OK %d'%len(d) if d and not left else 'wait')")
+  case "$R" in OK*|NG*) sleep 45; [ "$S" = "$R" ] && { echo "$R"; exit; }; S="$R";; *) S=; sleep 60;; esac
+done; echo 時間切れ

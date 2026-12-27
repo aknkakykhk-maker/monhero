@@ -1,0 +1,19 @@
+'use strict';
+require('./lib/beat-quest-battle-page')(async ({ page, must, ev, wait, begin, fresh, until, notes, ATK, shot }) => {
+  await ev(() => { window.__src = []; const st = AudioBufferSourceNode.prototype.start; AudioBufferSourceNode.prototype.start = function (...a) { try { const an = this.context.createAnalyser(); an.fftSize = 2048; this.connect(an); window.__src.push({ an, dur: this.buffer && this.buffer.duration, st: this.context }); } catch (e) {} return st.apply(this, a); };
+});
+  const ids = (process.env.IDS || 'burning_flower,sayonara_no_mae_ni,burning_flower').split(',');
+  for (const id of ids) {
+    await fresh(); await until('ally');
+    const t = await ev(async (songId) => { const S = BEAT_QUEST_DRAW, b = BEAT_QUEST_STORE.get().battle, trace = []; const st = () => ({ next: S.next && `${S.next.songId}#${S.next.k}:${S.next.state}`, ready: S.next && S.next.clip ? Audio_.hasQuestClip(S.next.clip.id) : null });
+      trace.push(st()); for (let i = 0; i < 100 && !(S.next && S.next.state === 'ok'); i++) await new Promise((r) => setTimeout(r, 100)); trace.push(st());
+      const clip = beatQuestClipOf(songId, 0), ok = !!(await Audio_.prepareQuestClip(clip)); S.next = { key: beatQuestDrawKey(b), songId, k: 0, seed: 1, tries: 0, asked: true, state: 'ok', clip }; trace.push(st()); await new Promise((r) => setTimeout(r, 600)); trace.push(st()); return { ok, trace }; }, id);
+    await begin(ATK, id); const list = await notes(); const peak = () => ev(() => { const m = (an) => { const b = new Float32Array(an.fftSize); an.getFloatTimeDomainData(b); return Math.max(...b.map(Math.abs)); }; return { src: Math.max(0, ...window.__src.map((x) => m(x.an))), out: Math.max(0, ...window.__out.map(m)), n: window.__src.length, o: window.__out.length }; });
+    const a = await ev(() => window.__mhTestHooks.rhythmSongMs()); let p = { src: 0, out: 0 }; for (let i = 0; i < 20; i++) { const q = await peak(); p = { src: Math.max(p.src, q.src), out: Math.max(p.out, q.out), n: q.n, o: q.o }; await page.waitForTimeout(100); }
+    const z = await ev(() => window.__mhTestHooks.rhythmSongMs()), last = await ev(() => BEAT_QUEST_DRAW.last); await shot(id);
+    console.log(id, JSON.stringify(t), JSON.stringify(p));
+    must(last === id && list.length > 5 && z > a + 500, `${id} で番の演奏が始まり、曲が進む(流れた曲 ${last}・ノーツ ${list.length}・${Math.round(a)}→${Math.round(z)}ms)`);
+    must(p.src > 0.02 && p.out > 0.02, `${id}: 曲の音が鳴っている(音の大きさの山 ${p.src.toFixed(3)}・出口 ${p.out.toFixed(3)})`);
+    await wait('[data-beat-quest-battle]', 60000);
+  }
+});

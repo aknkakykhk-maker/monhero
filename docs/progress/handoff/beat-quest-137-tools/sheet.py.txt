@@ -1,0 +1,7 @@
+import sys,glob
+from PIL import Image,ImageDraw
+d,out,start,step,n,cols=sys.argv[1],sys.argv[2],*map(int,sys.argv[3:7]); fs=sorted(glob.glob(d+'/f*.jpg'))[start::step][:n]
+im=[Image.open(f) for f in fs]; w,h=im[0].size; k=(200 if w<h else 420)/w; W,H=int(w*k),int(h*k); o=Image.new('RGB',(cols*W,-(-len(im)//cols)*H))
+for i,x in enumerate(im):
+    x=x.resize((W,H)); ImageDraw.Draw(x).text((4,4),str(int((start+i*step-18)/30*1000))+'ms',fill='#ff0'); o.paste(x,(i%cols*W,i//cols*H))
+o.save(out,quality=85)
