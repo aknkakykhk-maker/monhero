@@ -307,13 +307,16 @@ const VIEW = PORTRAIT ? { width: 390, height: 844 } : { width: 844, height: 390 
     check('ノーツの色の組・形は、プレイ画面を開くときと同じく、設定どおりに当てている', await W.evaluate(() => { const st = rhythmWatchSettings(); return RHYTHM_NOTE_PALETTE_ID === (RHYTHM_NOTE_PALETTES[st.notePalette] ? st.notePalette : 'STANDARD') && RHYTHM_NOTE_SHAPE_ID === (RHYTHM_NOTE_SHAPE_IDS.includes(st.noteShape) ? st.noteShape : 'STANDARD'); }));
     check('道・判定の帯・コンボ・判定の文字・ライフは、プレイ画面と同じ部品(同じ CSS の属性)で出る', await W.evaluate(() => { const h = document.querySelector('[data-rhythm-watch-lane-road]'); return !!h && !!h.querySelector('[data-rhythm-lane]') && !!h.querySelector('[data-rhythm-judgment-band]') && !!h.querySelector('[data-rhythm-judgment-text]') && !!h.querySelector('[data-rhythm-life]') && !!h.querySelector('[data-rhythm-combo-box]'); }));
     await W.waitForTimeout(600);
-    const roadPix = await W.evaluate(() => {
+    const roadPixOnce = () => W.evaluate(() => {
       const host = document.querySelector('[data-rhythm-watch-lane-road]'); if (!host) return null;
       const cv = host.querySelector('[data-rhythm-note-canvas]'); const c2 = cv.getContext('2d'); if (!c2) return { webgl: true };
       const d = c2.getImageData(0, 0, cv.width, cv.height).data; let n = 0; for (let i = 3; i < d.length; i += 16) if (d[i] > 0) n++;
       return { n, w: cv.width, h: cv.height };
     });
-    check('ノーツの canvas に、ノーツが描かれている', !!roadPix && (roadPix.webgl || roadPix.n > 20), JSON.stringify(roadPix));
+    // 道の上にノーツが1つも無い瞬間もあるので、描かれるまで見直す(長くて30秒)
+    const drawn = (v) => !!v && (v.webgl || v.n > 20);
+    let roadPix = null; for (let k = 0; k < 75; k++) { roadPix = await roadPixOnce(); if (drawn(roadPix)) break; await W.waitForTimeout(400); }
+    check('ノーツの canvas に、ノーツが描かれている', drawn(roadPix), JSON.stringify(roadPix));
     // 同じ時刻・同じ譜面で、プレイ画面と同じ式で出したノーツの位置に、観戦の画面もノーツを描いている
     const sameAtOnce = () => W.evaluate(() => {
       const v = RHYTHM_WATCH.view(); const row = v.rows[v.focus]; const song = RHYTHM_SONGS.find((x) => x.songId === v.songId);
@@ -336,13 +339,17 @@ const VIEW = PORTRAIT ? { width: 390, height: 844 } : { width: 844, height: 390 
       return { tried, hits };
     });
     let sameAt = null;
-    for (let k = 0; k < 75; k++) { sameAt = await sameAtOnce(); if (sameAt && (sameAt.skip || sameAt.tried >= 1)) break; await W.waitForTimeout(400); } // まばらな所なら、ノーツが見えるまで待つ(長くて30秒)
-    check('同じ時刻・同じ譜面で、プレイ画面と同じ式のノーツの位置に、観戦もノーツを描いている', !!sameAt && (sameAt.skip || (sameAt.tried >= 1 && sameAt.hits.filter(Boolean).length >= Math.ceil(sameAt.tried / 2))), JSON.stringify(sameAt));
+    // 時刻を変えて何回か見て、12か所のうち3分の2以上で合えばよい。1回だけだと、混んだ台で描き直しが遅れた瞬間に当たると赤になる(2026-12-27)。
+    // 「合うまで見直す」にはしない(位置がずれていても、ほかのノーツに偶然当たって通ってしまう)。まばらな所では、12か所たまるまで待つ(長くて30秒)
+    const seen = { tried: 0, hit: 0 };
+    for (const t = Date.now(); seen.tried < 12 && Date.now() - t < 30000;) { sameAt = await sameAtOnce(); if (sameAt && sameAt.skip) break; if (sameAt) { seen.tried += sameAt.tried; seen.hit += sameAt.hits.filter(Boolean).length; } await W.waitForTimeout(150); }
+    check('同じ時刻・同じ譜面で、プレイ画面と同じ式のノーツの位置に、観戦もノーツを描いている', !!sameAt && (!!sameAt.skip || (seen.tried >= 12 && seen.hit >= seen.tried * 2 / 3)), JSON.stringify(sameAt && sameAt.skip ? sameAt : seen));
     // 位置の知らせ(pg)が途切れたとき: 3秒までは時計で進み、そのあとは止めて「通信を待っています」を出す
     const holdA = await W.evaluate(() => { const v = RHYTHM_WATCH.view(); const r = v.rows[v.focus]; const base = { p: r.p, pAt: r.pAt }; return { a: rhythmWatchPosition({ p: 1000, pAt: Date.now() - 2000 }), b: rhythmWatchPosition({ p: 1000, pAt: Date.now() - 5000 }), base }; });
     check('pg が2秒途切れても時計で進む(待ちの表示は出ない)', holdA.a.waiting === false && holdA.a.p >= 2900 && holdA.a.p <= 3300, JSON.stringify(holdA.a));
     check('pg が3秒を過ぎたら止めて、「通信を待っています」を出す側になる', holdA.b.waiting === true && holdA.b.p <= 4100, JSON.stringify(holdA.b));
-    await W.evaluate(() => { const v = RHYTHM_WATCH.view(); v.rows[v.focus].pAt -= 4000; });
+    // 知らせは1秒ごとに届く。届く直前に途切れさせると、出る前に次が届いて見逃すので、届いた直後に途切れさせる
+    await W.evaluate(() => new Promise((done) => { const row = () => { const v = RHYTHM_WATCH.view(); return v.rows[v.focus]; }, was = row().pAt, t = Date.now(); const look = () => { if (row().pAt !== was || Date.now() - t > 5000) { row().pAt -= 4000; done(); } else setTimeout(look, 10); }; look(); }));
     await W.waitForSelector('[data-rhythm-watch-waiting]', { timeout: 3000 })
       .then(() => check('途切れたままだと「通信を待っています」が出る', true), () => check('途切れたままだと「通信を待っています」が出る', false));
     await W.waitForFunction(() => !document.querySelector('[data-rhythm-watch-waiting]'), null, { timeout: 4000 })
@@ -351,7 +358,8 @@ const VIEW = PORTRAIT ? { width: 390, height: 844 } : { width: 844, height: 390 
     const flatPick = await W.evaluate(() => ({ off: rhythmWatchUseFlat(), src: String(rhythmWatchUseFlat) }));
     check('観戦の道は、設定(軽くする・最小・省電力)で2Dへ落ちない(描き手が作れないときだけ2D)', flatPick.off === false && !/lightweightMode|MINIMAL|frameRateMode/.test(flatPick.src), JSON.stringify(flatPick));
     // ここまでの手順で時間が過ぎている。先に選んだノーツが通り過ぎると、本物の見逃し(5)が先に届くので、送る直前に選び直す
-    if (chartInfo && chartInfo.idx.length) chartInfo = await notesAhead();
+    chartInfo = await notesAhead();
+    check('判定を送る前に選び直しても、これから来るノーツが2つ以上ある', !!chartInfo && chartInfo.idx.length >= 2, JSON.stringify(chartInfo && { pos: Math.round(chartInfo.pos), near: chartInfo.idx.length })); // ここで足りなければ、下の判定・印の検査は飛ばされる。飛ばしたまま緑にしない
     if (chartInfo && chartInfo.idx.length) {
       // 演奏のループが判定のたびにやること(配列へ2つ push)を、ここで同じようにやる
       await A.evaluate((idx) => { idx.forEach((i, k) => { if (RHYTHM_PLAY_WATCH.jd !== null) RHYTHM_PLAY_WATCH.jd.push(i, k % 3); }); }, chartInfo.idx);
