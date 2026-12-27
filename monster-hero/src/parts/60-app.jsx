@@ -18028,7 +18028,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
       if (card.type==='buff'||card.type==='debuff') {
         fireTeachingFx(card.id, card.name||card.baseName);
         if (card.subType==='atk_buff') { addPopup(`攻撃UP!`,'hero','text-red-400 font-black text-2xl drop-shadow-md'); const boost=localBoostFromCard(card).oryo*effMul; addPermaBuff('atkPct',boost); localOryoAdd+=boost; }
-        else if (card.subType==='dmg_cut_buff') { addPopup(`丈夫さUP!`,'hero','text-emerald-400 font-black text-2xl drop-shadow-md'); const owned=ownedTeachings.find(ot=>ot.id===card.id); const level=owned?owned.evoLevel:0; let cutValue=(level===0?0.03:(level===1?0.06:0.10))*effMul; writePermaBuffs(p=>({...p, dmgCutPct:Math.min(0.9,(p.dmgCutPct||0)+cutValue)})); }
+        else if (card.subType==='dmg_cut_buff') { addPopup(`被ダメージ軽減!`,'hero','text-emerald-400 font-black text-2xl drop-shadow-md'); const owned=ownedTeachings.find(ot=>ot.id===card.id); const level=owned?owned.evoLevel:0; let cutValue=(level===0?0.03:(level===1?0.06:0.10))*effMul; writePermaBuffs(p=>({...p, dmgCutPct:Math.min(0.9,(p.dmgCutPct||0)+cutValue)})); }
         // かどみうむ: 効果量はdata/breeder.jsのCADMIUM_TIERSに集約している(説明文の生成も同じ値を見る)
         else if (card.subType==='guts_buff') { const owned=ownedTeachings.find(ot=>ot.id===card.id); const tier=CADMIUM_TIERS[Math.min(owned?owned.evoLevel:0,CADMIUM_TIERS.length-1)]; addPopup(tier.gutsLimit>0?`⚡ ガッツ上限UP!`:`⚡ ガッツ回復UP!`,'guts','text-amber-400 font-black text-2xl drop-shadow-md'); if(tier.autoGuts>0) addPermaBuff('gutsRecoverPct',tier.autoGuts*effMul); if(tier.gutsLimit>0) addPermaBuff('muaGutsPct',tier.gutsLimit*effMul); if(tier.hpLimit>0) addPermaBuff('muaHpPct',tier.hpLimit*effMul); if(tier.autoHp>0){ addPermaBuff('autoHpRecovery',tier.autoHp*effMul); addPopup(`💚 再生強化`,'life','text-emerald-400 font-black text-xl drop-shadow-md'); } }
         else if (card.subType==='stun_atsu') {
@@ -18282,7 +18282,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
           // ★タクティクスは「使った子だけ」に効く(2026-09-22 ユーザー選択)。ステータスが
           //   1体ずつなので、味方全員がタダになる・全員が会心確定になるのは効きすぎる。
           //   既存5モードは今までどおりパーティ全体
-          else if(card.monId==='Pixie'||card.monId==='Mia'){if(isTacticsMode(runMode)) setTacticsNextSlotBuff(slotIdx,'zeroGuts',true); else setNextTurnBuff('zeroGuts',true); addPopup('次ターン消費0!','hero','text-blue-400 text-lg font-bold');}
+          else if(card.monId==='Pixie'||card.monId==='Mia'){if(isTacticsMode(runMode)) setTacticsNextSlotBuff(slotIdx,'zeroGuts',true); else setNextTurnBuff('zeroGuts',true); addPopup('次ターン 攻撃・固有技の消費0!','hero','text-blue-400 text-lg font-bold');}
           else if(card.monId==='Tiger'){if(isTacticsMode(runMode)) setTacticsNextSlotBuff(slotIdx,'guaranteedCrit',true); else setNextTurnBuff('guaranteedCrit',true); addPermaBuff('critRatePct',0.02*effMul); addPermaBuff('critDmgPct',0.02*effMul); addPopup('次ターン会心確定!','hero','text-red-400 text-lg font-bold'); addPopup(`会心率+${(2*effMul).toFixed(effMul===1?0:1)}% 会心ダメ+${(2*effMul).toFixed(effMul===1?0:1)}%`,'hero','text-yellow-400 text-sm font-bold');}
           else if(card.monId==='Monol'){addPermaBuff('defPct',0.03*effMul); addWaveBuff('enemyAtkDebuffPct',0.10*effMul); setNextTurnBuff('reflect',true); addPopup('丈夫さUP!','hero','text-emerald-400 text-lg font-bold'); addPopup('次ターン反射！','hero','text-purple-400 text-lg font-bold');}
           else if(card.monId==='Oboro'||card.monId==='Plant'){const healBoost=1+cardBoost.healPct/100; const hRec=Math.floor(finalD*0.5*healBoost); const gRec=Math.floor(finalD*0.05*healBoost);
@@ -20060,7 +20060,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
       pushBattleLog(`連携 ${step.stage}段！ 与えるダメージ ×${(1+RAID_XMAS_CHAIN.perStage*step.stage).toFixed(2)}`, 'up');
       addPopup(`🔗 連携 ${step.stage}段！`, 'ally', 'text-sky-200 font-black text-2xl drop-shadow-[0_0_14px_rgba(56,189,248,0.9)]');
     } else if(dir==='down'){
-      pushBattleLog(`連携が途切れた…(${step.broke?'同じ技を続けた':'味方が倒れた'}) ${was}段 → ${step.stage}段`, 'down');
+      pushBattleLog(`連携が途切れた…(${[step.broke&&'同じ技を続けた',step.halvedByDown&&'味方が倒れた'].filter(Boolean).join('・')}) ${was}段 → ${step.stage}段`, 'down');
       addPopup(`連携 ${step.stage}段に…`, 'ally', 'text-slate-300 font-black text-xl');
     }
   };
@@ -21239,7 +21239,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
   };
   const getFullEvolutionDetails = (t) => [0,1,2].map(lvl=>({lvl,name:BREEDER_EVO_NAMES[t.id][lvl],desc:getDynamicDesc(t,true,lvl)}));
   // 消費ガッツはgetCardGutsと同じ式(基礎ガッツ×現在倍率/基礎倍率)でレベルごとに再計算する(技威力が上がるほど消費ガッツも増える)
-  const getAtkSkillLevels = (mon) => { const names=HERO_ATK_NAMES[mon.id]||HERO_ATK_NAMES['Mocchi']; return [0,1,2,3,4,5,6,7,8].map(lvl=>{const e=BASE_ATK_EVOLUTION[lvl]; return {lvl,name:names[lvl],power:Math.floor(e.mult*100),crit:Math.round(e.crit*100),guts:Math.floor(e.baseGuts*(e.mult/e.baseMult))};}); };
+  const getAtkSkillLevels = (mon) => { const names=HERO_ATK_NAMES[mon.id]||HERO_ATK_NAMES['Mocchi']; return [0,1,2,3,4,5,6,7,8].map(lvl=>{const e=BASE_ATK_EVOLUTION[lvl]; return {lvl,name:names[lvl],power:Math.floor(e.mult*100),crit:Math.round(e.crit*1000)/10,guts:Math.floor(e.baseGuts*(e.mult/e.baseMult))};}); };
   const getUniqueSkillLevels = (mon) => [0,1,2,3,4,5,6,7,8].map(lvl=>{const curMult=mon.unique.baseMult+lvl*0.5; return {lvl,name:mon.unique.names[lvl],power:Math.floor(curMult*100),crit:Math.round((0.10+0.05*Math.min(lvl,8))*100),guts:Math.floor(mon.unique.baseGuts*(curMult/mon.unique.baseMult))};});
   // モンスター詳細系のポップアップ(編成画面/勇者選択画面など)で共通利用する、通常技・固有技セクション(タップでレベル別詳細)
   // モンスター詳細の情報部分。編成・ベースモン一覧・マスモン一覧・勇者モン選択のどこから開いても
@@ -28818,7 +28818,7 @@ const rankingSoulSpentPoints = Number.isFinite(Number(masu.soulSpentPointsSnapsh
             const power = Math.floor(e.mult*100);
             // 消費ガッツは「基礎ガッツ × 現在の倍率 ÷ 基礎倍率」(getCardGutsと同じ式)
             const guts = Math.floor(e.baseGuts * (e.mult / (e.baseMult||1)));
-            const crit = Math.round(e.crit*100);
+            const crit = Math.round(e.crit*1000)/10; // 12.5%のような端数もそのまま出す
             const effect = card.type==='atk' ? '敵1体を攻撃' : `${RANGE_LABELS[card.rangeIdx]}距離で威力アップ。攻撃後、${RANGE_LABELS[card.rangeIdx]}距離へ移動する`;
             return {key:String(lvl), label, power, guts, crit, effect, unlocked, isActive, onSelect:()=>applyAtkTierChoice(lvl)};
           });
@@ -28920,7 +28920,7 @@ const rankingSoulSpentPoints = Number.isFinite(Number(masu.soulSpentPointsSnapsh
               <div data-tactics-card-why className="rounded-lg border border-rose-400/70 bg-rose-950/70 px-1.5 py-1 text-[9px] font-black leading-snug text-rose-100"><span className="text-rose-300">いま使えない:</span> {b.why}</div>
             ):null;})()}
             {['atk','range_atk','unique'].includes(focusedCard.type)&&(<div className="flex justify-between items-center text-xs"><span>技威力:</span><span className="text-red-400 font-black">{focusedCard.type==='range_atk'?`${Math.floor(focusedCard.mult*100)} / ${Math.floor(focusedCard.mult*0.4*100)}`:Math.floor((focusedCard.type==='unique'?(focusedCard.baseMult+(focusedCard.evoLevel||0)*0.5+((focusedCard.monId==='Ark'||focusedCard.monId==='Iblis')?0.1*getPermaBuff('chuuniUniqueStack'):0)):(focusedCard.mult||focusedCard.baseMult||1.0))*100)}</span></div>)}
-            {['atk','range_atk','unique'].includes(focusedCard.type)&&(<div className="flex justify-between items-center text-xs"><span>会心率:</span><span className="text-yellow-400 font-black">{Math.round(Math.min(1,((focusedCard.crit||0.1)+getPermaBuff('critRatePct'))*florielSupportNow().critMult)*100)}%{getPermaBuff('critRatePct')>0&&<span className="text-yellow-200 text-[9px]"> (+{Math.round(getPermaBuff('critRatePct')*100)})</span>}{florielSupportNow().critMult>1&&<span className="text-sky-200 text-[9px]"> 花×{florielSupportNow().critMult.toFixed(1)}</span>} <span className="text-yellow-200/70 text-[9px]">×{(1.5+getPermaBuff('critDmgPct')).toFixed(2)}</span></span></div>)}
+            {['atk','range_atk','unique'].includes(focusedCard.type)&&(<div className="flex justify-between items-center text-xs"><span>会心率:</span><span className="text-yellow-400 font-black">{Math.round(Math.min(1,((focusedCard.crit||0.1)+getPermaBuff('critRatePct'))*florielSupportNow().critMult)*1000)/10}%{getPermaBuff('critRatePct')>0&&<span className="text-yellow-200 text-[9px]"> (+{Math.round(getPermaBuff('critRatePct')*100)})</span>}{florielSupportNow().critMult>1&&<span className="text-sky-200 text-[9px]"> 花×{florielSupportNow().critMult.toFixed(1)}</span>} <span className="text-yellow-200/70 text-[9px]">×{(1.5+getPermaBuff('critDmgPct')).toFixed(2)}</span></span></div>)}
             {focusedCard.type==='guard'&&(()=>{
               // 2枚目以降で使うガードは軽減量が半分になる。実際に効く値をそのまま出す。
               const raw=(focusedCard.flat||0)+def*(focusedCard.mult||0);

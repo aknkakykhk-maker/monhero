@@ -647,6 +647,43 @@ const RHYTHM_SONG_PRICES = Object.freeze({ <songId>: 500 });   // 値段もこ�
 
 ---
 
+## 9-4. ビートクエストの曲のくじに足す(2026-12-26 社長・台帳 r1226-114「新曲が入ったら足す」・毎回やる)
+
+ビートクエストの技の演奏(攻撃・防御)は、叩くたびに「どの曲の、どの約6秒が流れるか」をくじで引き、短い譜面をその場で作る。新曲はこのくじにも足す。
+**抜けると `tools/mode/beat-quest-song-beats-check.js` が止める**(公開中の曲は、くじに有るか、外す理由が書いてあるか)。
+モンヒロビートの譜面・解析は変えない。くじは保存しないので、保存データにも触らない。
+
+1. **打つ音の出だしを測り直す**(曲の盛り上がる所の範囲をミリ秒で渡す。範囲は §5 の解析の `structure.sections` の intensity が高い所と、曲ファイルの `climax` から)
+
+   ```bash
+   node tools/mode/beat-quest-attack-onsets.js --song <songId> --hot 始め-終わり[,始め-終わり] [--double]
+   ```
+
+   - できる物: `tools/mode/beat-quest-beats/<曲>-quest-v3-audio.json`(くじ専用。同じ曲の解析が2つあれば、こちらが使われる)
+   - いつもの解析は、低い響きの遅れ(40〜80ms)を別の出だしとして拾う事がある。そのまま使うと、何も鳴っていない所にノーツが乗る(さよならの前にで見つけた)
+   - `--double` は BPM 120 より遅い曲。16分の間が広すぎて速い段の譜面が作れないので、倍の速さで数える
+   - 曲をつないだ所(short ver. のつなぎ目)は範囲に入れない
+2. **拍を1行足す**: `39-beat-quest-turn.jsx` の `BEAT_QUEST_SONG_GRID` に `<songId>: { bpm, zeroMs, endMs }`(`--double` の曲は BPM も倍で書く。`endMs` は曲の終わりの約3秒前)
+3. **表を作り直す**: `node tools/mode/beat-quest-song-beats-build.js`(`39-beat-quest-song-beats.jsx` は手で直さない)
+   - 範囲の中から「拍の頭で始まり、最後のノーツが小節の頭に来て、どちらでも音が鳴っている」所だけが、7秒より離して選ばれる
+   - 出力の新曲の行を見る: 「合う」が **0.75 未満なら入れない**(所が1つも残らない)。範囲を広げても届かなければ、入れずに 5 へ
+   - `git diff -- monster-hero/src/parts/39-beat-quest-song-beats.jsx` が、**新曲の行を足しただけ**な事(元の曲の行が変わっていたら止める)
+4. **確かめる**(下の2本と、`node tools/build.js` の後に音の置き場所の検査)
+
+   ```bash
+   node tools/mode/beat-quest-song-beats-check.js                     # 足し忘れ
+   node tools/mode/beat-quest-song-chart-check.js                     # 忙しさ・手の決まり・音に合う割合・くじ・通信の量
+   node tools/mode/beat-quest-clip-align-check.js --songs <songId>    # 切り出した音が、曲の正しい時刻に置かれるか
+   node tools/mode/beat-quest-song-video.js --out <mp4> --turns 3 --first <songId> --at 0 --songs <songId>   # 見本の動画(音つき)
+   ```
+
+   - 「60回の長い戦い」が NG なら、くじの1周ぶんが取り寄せの上限(`14-audio.jsx` の `QUEST_NET_MAX`)を超えた。「ゲームの上限は、くじを1周できて」も NG になる。上限は通信の量に関わるので、**勝手に上げず、窓口とビートクエストの担当へ聞く**(1.1周ぶんが覚えておく量の 6MB を超える前に、作りの見直しも要る)
+   - 耳では確かめられない。「波形と時刻で確かめた」と正直に書く
+5. **入れない曲**は、`tools/mode/beat-quest-song-skip.json` の `skip` に理由を書き、窓口へ数を知らせる(`waiting` は、この決めより前からある曲だけ。新曲は足さない)。
+   short ver. と全編を両方出す時は、片方だけをくじに入れ、もう片方は「同じ曲の別の長さの版」と書く
+
+---
+
 ## 10. 検査
 
 ```bash
