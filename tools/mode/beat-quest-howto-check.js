@@ -11,7 +11,7 @@ const rows = [...table.matchAll(/\{ id: '([\w-]+)', name: '([^']+)', pic: '([\w-
 ok('項目を全部読めた', rows.length === (table.match(/\{ id: /g) || []).length && rows.length >= 20, String(rows.length));
 // 「1つ・2体・3体・2本・1ラウンド・1日」は数え方の言葉。倍率・割合・量・話の番号は、値から作る
 const raw = rows.filter((r) => /\d/.test(r.text.replace(/\$\{[^}]*\}/g, '').replace(/[1-3](つ|体|本|ラウンド|日)/g, ''))).map((r) => r.name); ok('文に、値から出していない数字が無い', !raw.length, raw.join());
-const NEED = ['tap', 'hold', 'slide', 'flick', 'sky', 'judge', 'order', 'guard', 'crit', 'guts', 'el', 'ex', 'help', 'weak', 'hate', 'exp', 'loot', 'force', 'arm', 'rank', 'techs', 'forge', 'train', 'lap']; ok('案内で教える仕組みが、全部ある', NEED.every((k) => rows.some((r) => r.id === k)), NEED.filter((k) => !rows.some((r) => r.id === k)).join());
+const NEED = ['tap', 'hold', 'slide', 'flick', 'sky', 'judge', 'order', 'pred', 'guard', 'crit', 'guts', 'el', 'ex', 'help', 'weak', 'brace', 'hate', 'exp', 'loot', 'force', 'arm', 'rank', 'techs', 'forge', 'train', 'lap']; ok('案内で教える仕組みが、全部ある', NEED.every((k) => rows.some((r) => r.id === k)), NEED.filter((k) => !rows.some((r) => r.id === k)).join());
 ok('用語: 共有経験値・ボス・モンスター(「共通経験値」「主」「子」を使わない)', !/共通経験値|山場|の子|この子/.test(table));
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.png': 'image/png', '.PNG': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.json': 'application/json', '.mp3': 'audio/mpeg' }, seeds = require('../boot/quiet-boot-seed');
 (async () => {

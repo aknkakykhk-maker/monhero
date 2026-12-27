@@ -104,7 +104,7 @@ ok('新しいキーは _v3・前の _v2 のキーに触れない', Z.BEAT_QUEST_
   const { Q, setup, start, perfOf } = require('./beat-quest-arm-balance'), turn = (st, id, r = 0.8, act) => Q.beatQuestTurnApply(st, perfOf(r), id, act), who = (st) => st.queue.map((q) => (q.who === 'foe' ? 'F' : q.i)).join('');
   const s10 = setup(10), { arms, armWield, armSlots, ...old } = s10.equip, plain = start(10, { ...s10, equip: old });
   ok('新しい武器を渡さない戦いは、前の決まりのまま', !plain.armed && !plain.foe.quirks && plain.members.every((m) => m.guts === 100 && m.ab === undefined) && !JSON.stringify(turn(plain, plain.members[plain.queue[0].i]?.techs[0])).includes('armActed'));
-  const st = start(10, s10); ok('始まり: ガッツ60・1体に武器の技4つ・敵に癖', st.armed && st.members.every((m) => m.guts === 60 && m.techs.length === 4 && m.techs.every((id) => id.startsWith('wa:'))) && same(st.foe.quirks, ['shell', 'charge']));
+  const st = start(10, s10); ok('始まり: ガッツ60・1体に武器の技4つ・敵に癖', st.armed && st.members.every((m) => m.guts === 60 && m.techs.length === 4 && m.techs.every((id) => id.startsWith('wa:'))) && same(st.foe.quirks, ['shell', 'charge', 'brace']));
   ok('フロリエルも相棒に選べる(全部で31体)', Q.beatQuestStarterChoices().length === 31 && Q.beatQuestStarterChoices().includes('Floriel'), Q.beatQuestStarterChoices().length);
   const s1 = start(1, setup(1)); ok('武器1本なら、残りは自分の技', s1.members[0].techs.length === 3 && s1.members[0].techs[0].startsWith('wa:') && !s1.members[0].techs[1].startsWith('w'));
   ok('もぐもぐ: 1ラウンド目は敵の番が無い・2ラウンド目はある', who(s1) === '0' && who(turn(s1, Q.BEAT_QUEST_REST_ID)).includes('F'));
@@ -112,6 +112,20 @@ ok('新しいキーは _v3・前の _v2 のキーに触れない', Z.BEAT_QUEST_
   const g = start(10, s10); let gi = g; while (Q.beatQuestTurnNow(gi).who !== 'foe') gi = turn(gi, Q.BEAT_QUEST_REST_ID);
   const acts = Q.beatQuestGuardActs(gi).filter((a) => a.t.from === 'arm'); ok('防ぐ番に使える武器の技は、鈴・笛・扇・魔導書と、味方だけを助ける技だけ', acts.length > 0 && acts.every((a) => ['bell', 'flute', 'fan', 'tome'].includes(a.t.form) || !!a.t.help));
   const a0 = acts[0], after = turn(gi, null, 0.9, { i: a0.i, techId: a0.t.id }); ok('防ぐ番の技はガッツを払い、効果がかかる', after.members[a0.i].guts === Math.min(100, gi.members[a0.i].guts - a0.t.guts + (after.round > gi.round ? 25 : 0)) && after.log.some((l) => l.k === 'heal' && l.id === a0.t.id && l.fx.length), JSON.stringify([gi.members[a0.i].guts, a0.t.guts, after.members[a0.i].guts, gi.round, after.round, after.log.slice(-2)]));
+  { // 大技の構え(社長 r1226-319): 第7〜10話のボスだけ。大技の番だけ構え、守りの効果があると受け止めて(ダメージ0.6倍)体勢が崩れる。守りが無い時は、今までの大技のまま
+    const at = (no, round) => { const x = start(no, setup(no)); x.round = round; x.queue = [{ who: 'foe', i: 0 }]; return x; }, foe = (x) => { const y = Q.beatQuestTurnApply(x, { rate: 0.5 }, null); return { y, l: y.log[y.log.length - 1] }; }, odd = [];
+    for (let no = 1; no <= 10; no++) { const has = Z.beatQuestQuirksOf(`bq_story_${no}`, 'boss').includes('brace'); if (has !== (no >= 7)) odd.push(`第${no}話 癖`); if (no < 7) { if ([1, 2, 3, 4].some((r) => Q.beatQuestBraceNow(at(no, r)))) odd.push(`第${no}話 構え`); continue; }
+      if (!Q.beatQuestBraceNow(at(no, 4)) || Q.beatQuestBraceNow(at(no, 1))) odd.push(`第${no}話 番`);
+      const raw = foe(at(no, 4)); if ((raw.l.quirk || []).includes('brace') || raw.y.foe.xd?.taken) odd.push(`第${no}話 守りなし`);
+      const g = at(no, 4), same0 = at(no, 4); g.members.forEach((m) => { m.xb = { take: { v: 1e-9, t: 2 } }; }); const got = foe(g), base = foe(same0); // 守りの大きさはほぼ0にして、受け止めた分だけを見る
+      if (!(got.l.quirk || []).includes('brace') || Math.abs(got.l.v / base.l.v - Z.BEAT_QUEST_QUIRKS.brace.mul) > 0.03 || !(got.y.foe.xd?.taken?.v === Z.BEAT_QUEST_QUIRKS.brace.open)) odd.push(`第${no}話 受け止め ${got.l.v}/${base.l.v} ${JSON.stringify(got.y.foe.xd)}`); }
+    for (const [what, put, want] of [['敵の次の技ダウン', (x) => { x.foe.stag = 1e-9; }, true], ['攻撃ダウン', (x) => { x.foe.ad = { atkDown: { v: 1e-9, t: 2 } }; }, true], ['防御ダウン', (x) => { x.foe.ad = { defDown: { v: 1e-9, t: 2 } }; }, false]]) {
+      const x = at(7, 4), base = foe(at(7, 4)); put(x); const got = foe(x), hit = (got.l.quirk || []).includes('brace'); if (hit !== want || Math.abs(got.l.v / base.l.v - (want ? Z.BEAT_QUEST_QUIRKS.brace.mul : 1)) > 0.03) odd.push(`${what} ${hit} ${got.l.v}/${base.l.v}`); }
+    { const x = at(7, 4), y = at(7, 4); for (const z of [x, y]) z.foe.stag = 1e-9; y.members.forEach((m) => { m.xb = { take: { v: 1e-9, t: 2 } }; }); if (foe(x).l.v !== foe(y).l.v) odd.push('守りと弱体が重なっても、受け止めは1回分'); }
+    { // 敵の番に守りの技を選んで受け止める(行動ごとの予告と印は、この記録で決まる)。何もしないでは受け止められない
+      const x = start(10, s10); x.round = 4; x.queue = [{ who: 'foe', i: 0 }]; const hit = (act) => { const l = Q.beatQuestTurnApply(x, act.idle ? 0 : { rate: 0.8 }, null, act).log.slice(-1)[0]; return l.k === 'foe' && (l.quirk || []).includes('brace'); };
+      const by = Q.beatQuestGuardActs(x).map(({ i, t }) => [t, hit({ i, techId: t.id })]); if (hit({ idle: true })) odd.push('何もしないで受け止めた'); if (!by.some(([, h]) => h)) odd.push(`敵の番の守りの技で受け止められない ${by.map(([t]) => t.name).join('・')}`); }
+    ok('大技の構え: 後半のボスだけ・大技の番だけ・守りか敵の攻撃の弱体があると受け止めて体勢が崩れる(防御ダウンは別)', !odd.length, odd.join(' / ')); }
   // 味方だけを助ける技(社長 r1226-272): 体験版の3体の 鈴・笛・扇 と、もちもちガード・大べろガード(手甲・r1226-329)は、敵のライフを減らさない・クリティカルも出ない・効果はかかる。ほかの武器と、ほかの子は、今までどおり敵に当たる
   { const HELP = ['bell', 'flute', 'fan'], odd = [], ally = (sp, form) => { let x = start(3, setup(3, false, [sp, ...['Mocchi', 'Tiger', 'Suezo', 'Golem'].filter((y) => y !== sp)].slice(0, 3))); while (!x.over && !(Q.beatQuestTurnNow(x).who === 'ally' && Q.beatQuestTurnNow(x).i === 0)) x = turn(x, Q.beatQuestTurnNow(x).who === 'ally' ? Q.BEAT_QUEST_REST_ID : null);
       const m = x.members[0], t = Z.beatQuestArmTech({ uid: 'h1', form, rarity: 'L', tier: 3, plus: 5, dup: 1 }, sp); m.wt = { ...m.wt, [t.id]: { ...t, kind: 'pow' } }; m.techs = [t.id, ...m.techs]; m.guts = 100; return { x, t, y: Q.beatQuestTurnApply(x, { ...perfOf(1), crit: true, critForce: 2 }, t.id) }; };

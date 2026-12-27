@@ -13,13 +13,17 @@ const BEAT_QUEST_HOWTO = Object.freeze([
   ]],
   ['戦い', [
     { id: 'order', name: '行動の順番', pic: 'order', t: () => 'すばやさの|高い順に|動きます。||画面の右上の顔が、|次に動く順番です' },
+    { id: 'pred', name: '予測ダメージ', pic: 'pred', t: () => '叩いた成績で|変わる、|ダメージの幅です。||「撃破」と出たら、|倒せるチャンスです。||数字を押すと、|くわしく見られます' },
     { id: 'guard', name: '敵の番', pic: 'def', t: () => `「防御」は、|叩いた分だけ|防ぎます。||「何もしない」は、|そのまま受けて、|ライフとガッツが|${beatQuestHowtoPct(BEAT_QUEST_IDLE.hp)}戻ります` },
     { id: 'crit', name: 'クリティカル', pic: 'crit', t: () => `MARVELOUS が|${BEAT_QUEST_CRIT.from}%以上で|出る事があり、|${BEAT_QUEST_CRIT.sure}%以上なら|必ず出ます。||全部 MARVELOUS なら、|スーパークリティカルです` },
     { id: 'guts', name: 'ガッツ', pic: 'guts', t: () => `技を出すと|減ります。|1ラウンドごとに|${BEAT_QUEST_GUTS_REGEN}戻ります。||「ガッツをためる」と、|さらに${BEAT_QUEST_GUTS_REST}|戻ります` },
     { id: 'el', name: '属性', pic: 'el', t: () => `得意な相手には|${BEAT_QUEST_EL_MUL.good}倍、||苦手な相手には|${BEAT_QUEST_EL_MUL.bad}倍の|ダメージに|なります` },
+  ]],
+  ['技', [
     { id: 'ex', name: 'EX と合体技', pic: 'ex', t: () => 'ゲージが満タンで、|大技を撃てます。|撃った番も、|技を使えます。||2体か3体で|一緒に撃つと、|合体技になる|組み合わせが|あります' },
     { id: 'help', name: '回復と応援', pic: 'heal', t: () => '回復や応援の技も、|上手に叩くほど、|よく効きます。||敵の番にも|使えます' },
     { id: 'weak', name: '弱体', pic: 'debuff', t: () => '敵を弱らせる|技です。||敵の名前の下に|印が出ている間、|効きます' },
+    { id: 'brace', name: '大技の構え', pic: 'def', t: () => '敵が構えたら、|次は大技です。||守りの技か、|弱らせる技で|受け止めると、|ダメージが減り、|敵が弱ります' },
     { id: 'hate', name: 'ヘイト', pic: 'hate', t: () => '炎が多い味方ほど、|敵に狙われます。||「かばう」技は、|ほかの味方の|ダメージを|代わりに受けます' },
   ]],
   ['育てる', [
@@ -48,6 +52,7 @@ const BeatQuestHowtoPic = ({ x }) => {
     : BEAT_QUEST_HOWTO_ART[x.pic] ? <img src={BEAT_QUEST_HOWTO_ART[x.pic]} alt="" draggable={false} />
     : x.pic === 'judge' ? <dl>{['MARVELOUS', 'EXCELLENT', 'GREAT', 'GOOD', 'MISS'].map((k) => <React.Fragment key={k}><dt>{k}</dt><dd><i style={{ width: `${BEAT_QUEST_RATE_W[k] * 100}%` }} /></dd></React.Fragment>)}</dl>
     : x.pic === 'crit' ? <div className="cr"><b>CRITICAL!</b><em>×{BEAT_QUEST_CRIT.mul}</em><b className="s">SUPER</b><em>×{BEAT_QUEST_CRIT.superMul}</em></div>
+    : x.pic === 'pred' ? <div className="cr"><b>120〜240</b><em>撃破</em></div>
     : x.pic === 'guts' ? <div className="bar"><small>ガッツ</small><span><i style={{ width: '45%' }} /><i className="add" style={{ left: '45%', width: `${BEAT_QUEST_GUTS_REST}%` }} /></span><b>+{BEAT_QUEST_GUTS_REST}</b></div>
     : x.pic === 'ex' ? <div className="exs"><div className="exg"><b>EX</b><b>撃つ</b></div><div className="row">{face('Mocchi', 48)}<i>＋</i>{face('Tiger', 48)}</div></div>
     : x.pic === 'el' ? <div className="el"><p>{[...BEAT_QUEST_HOWTO_EL, BEAT_QUEST_HOWTO_EL[0]].map((e, i) => <React.Fragment key={i}>{i ? <i>▶</i> : null}{el(e)}</React.Fragment>)}</p><p>{el('light')}<i>◀▶</i>{el('dark')}</p><small>▶ の先が、得意な相手</small></div>
@@ -96,7 +101,7 @@ const BEAT_QUEST_HOWTO_OPEN_CSS = `
 const BEAT_QUEST_HOWTO_CSS = `
 .bqhow{display:grid;grid-template-rows:auto auto 1fr;gap:8px;height:min(500px,calc(100cqh - 148px));min-height:0;color:var(--bqs-ink)}
 .bqhow button{min-width:0;min-height:44px;padding:0 2px;border:1px solid transparent;border-radius:0;border-image:var(--bqs-wood) 24 fill/9px stretch;color:#fff1d0;font-size:13px;font-weight:900;line-height:1.2;white-space:nowrap}
-.bqhow .tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}.bqhow .tabs button{font-size:16px}
+.bqhow .tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}.bqhow .tabs button{font-size:16px}
 .bqhow .names{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;align-content:start}.bqhow .names button{min-height:44px}
 .bqhow .tabs button[aria-selected="true"],.bqhow .names button[aria-pressed="true"]{border-image:var(--bqs-green) 32 fill/12px stretch;color:#ffe25c}
 .bqhow .page{display:flex;flex-direction:column;justify-content:center;gap:10px;min-height:0;overflow-y:auto}

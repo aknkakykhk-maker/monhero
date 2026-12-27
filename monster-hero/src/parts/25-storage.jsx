@@ -25,7 +25,19 @@ const stashCorruptStoreValue = (key, raw) => {
 const parseStoredOrStash = (key, raw) => {
   try { return JSON.parse(raw); } catch (error) { stashCorruptStoreValue(key, raw); throw error; }
 };
+const SAVE_NOT_READ = {}; // 「値が取れなかった」の目印。無いのか、読めないのかは saveReadState で分ける
 const storeGet = async (key, def, shared=false, inspectOnly=false) => {
+  if (inspectOnly || shared || !(key in SAVE_MUST_READ) || _unreadableKeys.has(key) || typeof window === 'undefined' || !(hasWinStorage() || 'localStorage' in window)) return readStored(key, def, shared, inspectOnly);
+  for (let again = false; ; again = true) {
+    const value = await readStored(key, SAVE_NOT_READ);
+    if (value !== SAVE_NOT_READ && saveValueState(key, value) === 'ok') return value;
+    const state = await saveReadState(key);
+    if (state === 'none') return def;
+    if (again) { holdUnreadableSave(key, state); return def; }
+    await new Promise((done) => setTimeout(done, SAVE_READ_AGAIN_MS));
+  }
+};
+const readStored = async (key, def, shared=false, inspectOnly=false) => {
   // 古い記録の有無だけ調べる場合は、試し書き・壊れた値の退避・メモリへの保存を行わない。
   // 無いときだけ既定値。読めないときは呼び元が安全な入口を選べるよう例外を返す。
   if (inspectOnly) {
@@ -46,7 +58,7 @@ const storeGet = async (key, def, shared=false, inspectOnly=false) => {
     if (hasLocalStorage()) {
       const raw = window.localStorage.getItem(key);
       noteSeenRaw(key, raw, false);
-      return raw !== null ? parseStoredOrStash(key, raw) : def;
+      return raw !== null ? noteGoodSave(key, raw, parseStoredOrStash(key, raw)) : def;
     }
   } catch { /* fall through to memory */ }
   if (key in _memStore) return _memStore[key];
@@ -57,7 +69,7 @@ const storeGet = async (key, def, shared=false, inspectOnly=false) => {
   try {
     if (typeof window !== 'undefined' && window.localStorage) {
       const raw = window.localStorage.getItem(key);
-      if (raw !== null) return parseStoredOrStash(key, raw);
+      if (raw !== null) return noteGoodSave(key, raw, parseStoredOrStash(key, raw));
     }
   } catch { /* 読めなければ既定値 */ }
   return def;
@@ -69,8 +81,11 @@ const storeGet = async (key, def, shared=false, inspectOnly=false) => {
 // 読み込み(storeGet)は止めない。プレビュー中も本物のデータを見て画面を組み立てる。
 let _storageWriteBlocked = false;
 let _otherTabAhead = false; // 同じ端末の別の画面が先に進んだ(下の「2つ開いたとき」)。この印は、開き直すまで外れない
+let _unreadableHeld = false; // 大事な保存が読めず、窓を出して保存を止めているあいだ(上の holdUnreadableSave)
+const _unreadableKeys = new Set(); // その読めなかったキー
+const _shutKeys = new Set(); // そのうち、保存の場所が開かなくて中身を見られていないキー。開き直すまで外さない
 const setStorageWriteBlocked = (blocked) => { _storageWriteBlocked = !!blocked || _otherTabAhead; };
-const isStorageWriteBlocked = () => _storageWriteBlocked;
+const isStorageWriteBlocked = () => _storageWriteBlocked || _unreadableHeld;
 // 復元(data/mhsave-backup.js)が終わったあと、開き直すまで保存を止める。画面が持っている前の値で、戻したばかりの保存を上書きしないため
 if (typeof window !== 'undefined') window.mhBlockStorageWrites = () => setStorageWriteBlocked(true);
 // ===== 同じ端末でゲームを2つ開いたとき(2026-12-22 総点検110番) =====
@@ -142,6 +157,104 @@ const getStorageHealth = () => ({
   lastFailedKey: _storageLastFailedKey, lastOkAt: _storageLastOkAt,
   largestWriteChars: _storageLargestWriteChars,
 });
+// ===== 大事な保存が読めないとき(2026-12-27) =====
+// 「無い」と「読めない」を分ける。下のキーが読めない時は、少し待ってもう1度読み、それでもだめなら保存を全部止めて窓を出す(41-cloud-backup-ui.jsx の SaveUnreadableNotice)。
+// 既定値のまま遊びを始めて、元の保存を上書きしないため。ほかのキーは今までどおり
+const SAVE_MUST_READ = Object.freeze({ mh_owned_items: 'アイテム', mh_gold: 'ダイヤ', mh_masu_mons: 'マスモン', mh_breeder_points: 'ブリーダーポイント', mh_breeder_xp: 'ブリーダー経験値', mh_gifts: 'ギフト' });
+const SAVE_LIST_KEYS = Object.freeze(['mh_masu_mons', 'mh_gifts']); // 中身が一覧の物。アイテムは「品→数」、残りは数
+const SAVE_UNREADABLE_EVENT = 'mh-save-unreadable';
+const SAVE_READ_AGAIN_MS = 300;
+// 読めた値が、そのキーの中身の形をしているか。'none'(空っぽ=無いのと同じ) / 'ok' / 'broken'
+const saveValueState = (key, value) => {
+  if (value === null || value === undefined) return 'none';
+  if (key === 'mh_owned_items' || SAVE_LIST_KEYS.includes(key)) {
+    if (typeof value !== 'object') return 'broken';
+    if (Array.isArray(value) === SAVE_LIST_KEYS.includes(key)) return 'ok';
+    return Object.keys(value).length ? 'broken' : 'none';
+  }
+  return (typeof value === 'number' || typeof value === 'string') && String(value).trim() !== '' && Number.isFinite(Number(value)) ? 'ok' : 'broken';
+};
+const saveRawState = (key, raw) => {
+  if (raw === null || raw === undefined) return 'none';
+  try { return saveValueState(key, JSON.parse(raw)); } catch { return 'broken'; }
+};
+const _goodSaveRaw = {}; // この画面が最後に正しく読み書きした、端末の文字列
+const noteGoodSave = (key, raw, value) => { if (key in SAVE_MUST_READ && saveValueState(key, value) === 'ok') _goodSaveRaw[key] = raw; return value; };
+const unreadableSaveNames = () => (_unreadableHeld ? [..._unreadableKeys].map((key) => SAVE_MUST_READ[key]) : []);
+const holdUnreadableSave = (key, where) => {
+  _unreadableKeys.add(key);
+  if (where === 'closed') _shutKeys.add(key);
+  if (!_unreadableHeld && typeof CRASH_WATCH !== 'undefined' && CRASH_WATCH.fault) CRASH_WATCH.fault('save.read', new Error(`${where}:${key}`));
+  _unreadableHeld = true;
+  try { window.dispatchEvent(new CustomEvent(SAVE_UNREADABLE_EVENT)); } catch { /* 窓は次の描き直しで出る */ }
+};
+// 端末の中身をそのまま見る。上の3つか、'closed'(保存の場所が開かない)
+const saveReadState = async (key) => {
+  try {
+    if (!hasWinStorage()) return saveRawState(key, window.localStorage.getItem(key));
+    const row = await window.storage.get(key, false);
+    return saveRawState(key, row ? row.value : null);
+  } catch { return 'closed'; }
+};
+// 読めない元の文字列を、控えに残す(前の控えと違う時は、別の控えへ)。読み戻して同じなら true
+const stashBrokenSave = (key, raw) => {
+  try {
+    const first = `${CORRUPT_STORE_PREFIX}${key}_v1`, last = `${CORRUPT_STORE_PREFIX}${key}_last_v1`, ls = window.localStorage;
+    stashCorruptStoreValue(key, raw);
+    if (ls.getItem(first) !== raw) ls.setItem(last, raw);
+    return ls.getItem(first) === raw || ls.getItem(last) === raw;
+  } catch { return false; }
+};
+// 読めなかった物を、全部控えに残せたら true
+const keepUnreadableSave = async () => {
+  let kept = _unreadableKeys.size > 0;
+  for (const key of _unreadableKeys) {
+    if (hasWinStorage() || (await saveReadState(key)) !== 'broken' || !stashBrokenSave(key, window.localStorage.getItem(key))) kept = false;
+  }
+  return kept;
+};
+// 「このまま始める」。もう読めるようになっていたら始めない(false。呼んだ側が開き直す)
+const startWithoutUnreadableSave = async () => {
+  const states = await Promise.all([..._unreadableKeys].map(async (key) => [key, await saveReadState(key)]));
+  if (states.some(([key, state]) => state === 'ok' || state === 'none' || (_shutKeys.has(key) && state !== 'closed'))) return false;
+  await keepUnreadableSave(); // 残せなくても始められる(窓の文は、残せた時だけ「残します」と出る)
+  if (typeof cloudHoldAuto === 'function') cloudHoldAuto(); // クラウドの元のデータを、自動の保存で上書きしない
+  _unreadableHeld = false;
+  return true;
+};
+// 大事な保存を書く直前に、端末の中身が読めない形に変わっていないかを見る。書いてよければ ''
+//   この画面が正しい中身を持っている … 読めない文字列を控えに残せたら、正しい中身で書き直す。残せなければ書かない
+//   正しい中身を1度も読めていない … 書かずに窓を出す
+const brokenSaveBeforeWrite = (key) => {
+  let raw = null;
+  try { if (hasWinStorage() || typeof window === 'undefined' || !window.localStorage) return ''; raw = window.localStorage.getItem(key); } catch { return ''; }
+  if (raw === null || raw === _goodSaveRaw[key] || saveRawState(key, raw) !== 'broken') return '';
+  if (key in _goodSaveRaw) return stashBrokenSave(key, raw) ? '' : 'full';
+  holdUnreadableSave(key, 'write');
+  return 'held';
+};
+// 保存を書く前に、読めていない元のデータを上書きしないかを見る。書いてよければ true
+// ふだん(読めない物が無い時)は待たずに答える。storeSet は、呼んだその場で書き終わる作りなので
+const savingNeedsLook = (key) => _shutKeys.size > 0 || _unreadableKeys.has(key);
+const maySaveNow = (key, val, state = key in SAVE_MUST_READ ? brokenSaveBeforeWrite(key) : '') => {
+  // まだ見えない: 端末には書かず、進んだ分はメモリに持つ(「保存できていない」の知らせに回す)
+  if (state === 'closed') _memStore[key] = val;
+  if (state === 'closed' || state === 'full') noteStorageWriteFailure(key, 'save-unreadable');
+  return !['closed', 'full', 'held'].includes(state);
+};
+const maySaveAfterLook = async (key, val) => {
+  // 中身を見られていない物が見えるようになったら、どのキーも書かずに窓を出す(ほかの保存も、既定値から始まっていることがある)
+  for (const shut of _shutKeys) {
+    if ((await saveReadState(shut)) !== 'closed') { holdUnreadableSave(shut, 'back'); return false; }
+  }
+  if (!_unreadableKeys.has(key)) return !_unreadableHeld && maySaveNow(key, val);
+  const state = await saveReadState(key);
+  // 読めないまま始めたあとで、元の保存が読めるようになっていたら、上書きしないでもう1度窓を出す
+  if (state === 'ok') holdUnreadableSave(key, 'back');
+  if (_unreadableHeld) return false;
+  if (state !== 'closed') _unreadableKeys.delete(key); // 「このまま始める」を選んだ物。ここから新しい中身を書く
+  return maySaveNow(key, val, state === 'closed' ? state : '');
+};
 // ===== 持ち物の見張り(2026-12-27) =====
 // 書く前に端末の中身と見比べ、持ち物として読めない中身では上書きしない(「保存できていない」の扱いにする)。使い切って0になるのは今までどおり。
 // 品が減ったら mh_item_log_v1 に残す。記録は、書けなければ捨てる(持ち物の保存は止めない)。
@@ -215,9 +328,11 @@ const storeSet = async (key, val, shared=false) => {
   // メモリの控えにも書かない。ここへ残すと、プレビューを終えたあとも古い値が読めてしまう
   // (プレビュー中は「保存しないのが正しい」ので、失敗としては数えない)
   if (_storageWriteBlocked) return true;
+  if (_unreadableHeld) return true;
   if (_otherTabCheckNeeded && document.visibilityState !== 'hidden') { checkOtherTab(); if (_storageWriteBlocked) return true; }
+  if (savingNeedsLook(key) ? !(await maySaveAfterLook(key, val)) : !maySaveNow(key, val)) return false;
   const itemsRaw = key === OWNED_ITEMS_KEY ? readItemMapRaw() : null;
-  const itemsBefore = parseItemMap(itemsRaw);
+  const itemsBefore = parseItemMap(itemsRaw) || (itemsRaw === null ? null : parseItemMap(_goodSaveRaw[key])); // 端末の中身が壊れていたら、最後に正しく読み書きした中身と比べる
   if (key === OWNED_ITEMS_KEY && !(itemMapOf(val) && _ownedItemsUndoRaw !== undefined && JSON.stringify(val) === (_ownedItemsUndoRaw || '{}'))) {
     const problem = itemWriteProblem(itemsBefore, val);
     if (problem) { // メモリの控えも進めない(あとの書き直しで、止めた中身が書かれないように)
@@ -240,7 +355,7 @@ const storeSet = async (key, val, shared=false) => {
     while (!usable && shrinkItemLog()) usable = hasLocalStorage();
     if (usable) {
       for (;;) { try { window.localStorage.setItem(key, raw); break; } catch (e) { if (!shrinkItemLog()) throw e; } }
-      noteSeenRaw(key, raw, true); noteStorageWriteOk(raw.length, key);
+      noteSeenRaw(key, raw, true); noteStorageWriteOk(raw.length, key); noteGoodSave(key, raw, val);
       if (key === OWNED_ITEMS_KEY) { _ownedItemsUndoRaw = itemsRaw; noteItemsWritten(itemsBefore); }
       return true;
     }
@@ -284,11 +399,13 @@ const restoreStoredRaw = (snap, entries) => {
 // ★storeSet のほうは変えない。いっぱいの端末で「短くなる値だけ書ける」と、減る物(ダイヤ・ポイント)だけ残って、増える物が消える
 const storeSetCompacted = async (key, val) => {
   if (_storageWriteBlocked) return true;
+  if (_unreadableHeld) return true;
   try {
     if (!hasWinStorage() && typeof window !== 'undefined' && window.localStorage) {
       const raw = JSON.stringify(val);
       const now = window.localStorage.getItem(key);
       if (typeof raw === 'string' && now !== null && raw.length < now.length) {
+        if (savingNeedsLook(key) ? !(await maySaveAfterLook(key, val)) : !maySaveNow(key, val)) return false;
         window.localStorage.setItem(key, raw);
         _memStore[key] = val;
         noteStorageWriteOk(raw.length, key);
