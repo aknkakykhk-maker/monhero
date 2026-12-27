@@ -50,7 +50,7 @@ const joints=opt('joints').split(',').filter(Boolean).map(s=>s.split(':'));
 const times=joints.length?joints.map(q=>+q[0]):opt('times').split(',').filter(Boolean).map(Number),crop=joints.length?[0,0,+opt('size','330'),5]:opt('crop').split(',').filter(Boolean).map(Number),sheetN=+opt('sheet','0'),movie=times.length===0&&!sheetN;if(sheetN)for(let k=0;k<sheetN;k++)times.push(Math.round(+opt('from','1700')+(+opt('to','7530')-+opt('from','1700'))*(k+.5)/sheetN));
 const read=f=>fs.readFileSync(f,'utf8');
 const c=Q.BEAT_QUEST_COMBOS.find(q=>q.id===id),st=start(10,setup(10)),dyes=opt('dye').split('/').filter(Boolean).map(v=>v.split(','));
-st.foe.quirks=[];st.foe.hp=st.foe.hpMax=args.includes('--kill')?1:90000;st.foe.look=opt('foe',id==='d25'?'Golem':'Golem');
+st.foe.quirks=[];st.foe.hp=st.foe.hpMax=args.includes('--kill')?1:90000;st.foe.look=opt('foe',c.sps.includes('Golem')?'Tiger':'Golem');
 c.sps.forEach((sp,i)=>{Object.assign(st.members[i],{sp,name:'',colors:dyes[i]||[]})});
 if(c.sps.length<3){Object.assign(st.members[2],{sp:opt('third','Ham'),name:'',colors:[]});st.members[2].hp=60;if(args.includes('--alone'))st.members.length=2;}
 st.members.forEach(m=>Object.assign(m,{x:100,xq:.8,xt:false}));
@@ -65,7 +65,7 @@ function source(){
  src=src.slice(0,end);
  const reg='const BEAT_QUEST_COMBO_SCENES = Object.freeze({',at=src.indexOf(reg);
  if(at<0)throw Error('No registry');
- const LIVE={d11:['rig-pixie','r-mia-dreamy','s-d11'],d43:['rig-float','rig-ghost','rig-kuromy','s-d43'],d25:['rig-undine','rig-snegurochka','rig-gift','s-d25'],d52:['rig-undine','rig-oboro','s-d52'],d45:['rig-undine','rig-oboro','s-d45'],d59:['rig-undine','rig-snegurochka','rig-spooky','rig-gift','s-d59'],d53:['rig-undine','rig-eiki','s-d53'],d12:['rig-pixie','rig-kuromy','s-d12']}[id];if(args.includes('--live')&&LIVE){const rd=f=>read(root+'src/parts/39-beat-quest-combo-'+f+'.jsx');const code='const __LIVE=(()=>{'+LIVE.map(rd).join('\n')+'\nreturn BEAT_QUEST_SCENE_'+id.toUpperCase()+';})();\n';const at2=src.indexOf(reg);src=src.slice(0,at2)+code+src.slice(at2).replace(reg,reg+id+': __LIVE,').replace(new RegExp('\\n\\s*'+id+': BEAT_QUEST_SCENE_'+id.toUpperCase()+','),'');}
+ const LIVE={t13:['rig-golem','rig-undine','rig-snegurochka','s-t13'],d11:['rig-pixie','r-mia-dreamy','s-d11'],d43:['rig-float','rig-ghost','rig-kuromy','s-d43'],d25:['rig-undine','rig-snegurochka','rig-gift','s-d25'],d52:['rig-undine','rig-oboro','s-d52'],d45:['rig-undine','rig-oboro','s-d45'],d59:['rig-undine','rig-snegurochka','rig-spooky','rig-gift','s-d59'],d53:['rig-undine','rig-eiki','s-d53'],d12:['rig-pixie','rig-kuromy','s-d12']}[id];if(args.includes('--live')&&LIVE){const rd=f=>read(root+'src/parts/39-beat-quest-combo-'+f+'.jsx');const code='const __LIVE=(()=>{'+LIVE.map(rd).join('\n')+'\nreturn BEAT_QUEST_SCENE_'+id.toUpperCase()+';})();\n';const at2=src.indexOf(reg);src=src.slice(0,at2)+code+src.slice(at2).replace(reg,reg+id+': __LIVE,').replace(new RegExp('\\n\\s*'+id+': BEAT_QUEST_SCENE_'+id.toUpperCase()+','),'');}
  // Use the freshly built registry, including its helper and rig definitions, exactly once.
  const key='BEAT_QUEST_SCENE_'+id.toUpperCase();
  if(!args.includes('--live')&&(!src.includes('const '+key+' =') || !src.slice(at).includes(id+': '+key)))
