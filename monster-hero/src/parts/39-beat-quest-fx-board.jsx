@@ -72,7 +72,7 @@ const BeatQuestFxBoard = ({ b, log, rows, quick = false, wide = false, onDone })
   const live = b.members.filter((m) => m.hp > 0).length;
   return (
     <div className={`bqfb${wide ? ' wide' : ''}${rows.length > 4 ? ' many' : ''}`} data-beat-quest-fx-board={all ? 'all' : n} role="dialog" aria-label={`${name}の効果`} onClick={(e) => { e.stopPropagation(); if (all) done(); else setN(rows.length); }}>
-      <style>{BQFB_CSS}</style><h3>{name}</h3>
+      <ViewCss>{BQFB_CSS}</ViewCss><h3>{name}</h3>
       <ol>{rows.map((r, i) => { const foe = r.who === 'foe', who = foe ? '敵' : r.who === 'weak' ? '弱った仲間' : r.to.length >= live && live > 1 ? '味方全員' : r.to.length === 1 ? (b.members[r.to[0]].name || beatQuestMonName(b.members[r.to[0]].sp)) : `${r.to.length}体`; return (
         <li key={i} className={`${foe ? 'foe' : 'ally'}${i < n ? ' on' : ''}`} aria-hidden={i >= n}>
           <div className="to"><div>{(foe ? [{ sp: b.foe.look || b.foe.sp }] : r.to.map((k) => b.members[k])).map((m, k) => <span key={k} className={`fc n${foe ? 1 : r.to.length}`}><BeatQuestFace m={m} size={64} /></span>)}</div><b>{who}</b></div>

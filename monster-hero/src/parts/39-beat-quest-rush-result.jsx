@@ -57,7 +57,7 @@ const BeatQuestRushResult = ({ last, onAgain, onPick, onBack }) => {
   React.useEffect(() => BEAT_QUEST_STORE.subscribe(() => tick((n) => n + 1)), []); const bst = BEAT_QUEST_STORE.get(), blind = !bst.farmOk; // 周回の記録が読めない間は、次を始められない(beatQuestRushBegin・beatQuestRushConfig と同じ条件)
   const g = last.got, pile = beatQuestRushPile(last), fade = g && Number.isFinite(g.fade) ? g.fade : 1, busy = last.state === 'saving', box = React.useRef(null), ready = useBeatQuestRushReady(box, busy, last.bg);
   const at = ([x, y, s = 1.02]) => ({ '--x': x, '--y': y, '--s': s }), mats = g ? Object.entries(g.mats || {}).filter(([k, n]) => n > 0 && BEAT_QUEST_MAT_ART[k]) : [];
-  return (<div ref={box} data-mh-screen data-beat-quest data-bqrr={ready ? 'ready' : 'wait'} className={`mhbq bqrr${wide ? ' wide' : ''}`}><BeatQuestGearStyle /><style>{BEAT_QUEST_CSS + BQF_CSS + BEAT_QUEST_RUSH_RESULT_CSS}</style>
+  return (<div ref={box} data-mh-screen data-beat-quest data-bqrr={ready ? 'ready' : 'wait'} className={`mhbq bqrr${wide ? ' wide' : ''}`}><BeatQuestGearStyle /><ViewCss>{BEAT_QUEST_CSS + BQF_CSS + BEAT_QUEST_RUSH_RESULT_CSS}</ViewCss>
     {ready ? null : <div className="bqrr-wait" role="status"><p>受け取っています…</p></div>}
     <div className="bqrr-sc" style={{ backgroundImage: `url("${last.bg}")` }}>
       {last.team.slice(0, 3).map((m, i) => <div key={`t${i}`} style={at(BEAT_QUEST_RUSH_STAND[i])}><BeatQuestSceneArt m={m} /></div>)}

@@ -1802,7 +1802,7 @@ const BeatQuestPlayBack = ({ quest }) => {
   const heroes = !quest.foe ? [now.i] : fp && fp.target === 'one' ? [fp.aim] : b.members.map((m, i) => (m.hp > 0 ? i : -1)).filter((i) => i >= 0);
   return (
     <div data-beat-quest-back aria-hidden="true" className="mhbq bqv-back">
-      <style>{BEAT_QUEST_CSS + BEAT_QUEST_BATTLE_CSS + BEAT_QUEST_VIEW_CSS}</style>
+      <ViewCss>{BEAT_QUEST_CSS + BEAT_QUEST_BATTLE_CSS + BEAT_QUEST_VIEW_CSS}</ViewCss>
       {/* 戦いの画面は奥に薄く敷くだけ(社長「演奏中と同じサイズ感じゃないとやりづらいよ」)。レーンとノーツはふつうの演奏と同じ大きさで全面に出る */}
       <div className={`bqv-faint${wide ? ' wide' : ''}`}>
         <div style={{ padding: '8px 16px 0' }}><ScreenHead title="ビートクエスト" onBack={() => {}} backLabel="ビートクエストへ" compact /></div>{/* 演奏の奥に薄く敷く飾り(押せない)。横向きボタンはポーズの窓に置く */}
@@ -2353,7 +2353,7 @@ const BeatQuestGearSheet = ({ st, onClose }) => {
   const items = st.gear.items.filter((it) => BEAT_QUEST_GEAR_BY_ID[it.base] && BEAT_QUEST_GEAR_BY_ID[it.base].slot === part);
   return (
     <ModalSheet title="装備" onClose={onClose} dataProps={{ 'data-bq-adventure-sheet': 'gear' }}>
-      <style>{BEAT_QUEST_BATTLE_CSS + BEAT_QUEST_ADVENTURE_SHEET_CSS}</style>
+      <ViewCss>{BEAT_QUEST_BATTLE_CSS + BEAT_QUEST_ADVENTURE_SHEET_CSS}</ViewCss>
       <div data-beat-quest-gear-sheet className="mhqb-tsheet">
         <div className="who">
           {party.members.map((x, i) => (
@@ -2399,7 +2399,7 @@ const BeatQuestRankSheet = ({ st, onClose }) => {
   const unit = tab === 'depth' ? '階' : '';
   return (
     <ModalSheet title="ランキング" onClose={onClose} dataProps={{ 'data-bq-adventure-sheet': 'rank' }}>
-      <style>{BEAT_QUEST_BATTLE_CSS + BEAT_QUEST_ADVENTURE_SHEET_CSS}</style>
+      <ViewCss>{BEAT_QUEST_BATTLE_CSS + BEAT_QUEST_ADVENTURE_SHEET_CSS}</ViewCss>
       <div data-beat-quest-rank className="mhqb-tsheet">
         {BEAT_QUEST_RANK_NO_DEPTH ? null : (
           <div className="who two" data-beat-quest-rank-tabs>
@@ -2500,7 +2500,7 @@ const BeatQuestTechSheet = ({ party, equip = null, onClose }) => {
   };
   return (
     <ModalSheet title="技セット" onClose={onClose} dataProps={{ 'data-bq-adventure-sheet': 'tech' }}>
-      <style>{BEAT_QUEST_BATTLE_CSS + BEAT_QUEST_ADVENTURE_SHEET_CSS}</style>
+      <ViewCss>{BEAT_QUEST_BATTLE_CSS + BEAT_QUEST_ADVENTURE_SHEET_CSS}</ViewCss>
       <div data-beat-quest-tech-sheet className="mhqb-tsheet tech">
         <div className="who">
           {party.members.map((x, i) => (
@@ -3288,7 +3288,7 @@ const BeatQuestBattle = ({ st, onBack, onPlay, onLapMap = null }) => {
     </div>
   );
   return (
-    <div data-mh-screen data-beat-quest data-beat-quest-battle data-bq-fx={fxOn ? '' : undefined} data-bq-scene-wait={fxOn && (sceneWant || scene) ? (b.over ? 'over' : '1') : undefined} className={`mhbq bqv-camp${entering ? ' bqv-entering' : ''}`}><style>{BEAT_QUEST_CSS + BEAT_QUEST_BATTLE_CSS + BEAT_QUEST_VIEW_CSS + BEAT_QUEST_TOTAL_CSS + BEAT_QUEST_CAMP_CSS + (beatQuestPolishOn() ? BEAT_QUEST_POLISH_CSS + BEAT_QUEST_FOE_STAGE_CSS : '') + (b.armed ? BEAT_QUEST_EX_CSS : '') + BQF_CSS + BQQ_CSS + BQQ_BATTLE_CSS + BQ_FIT_CSS}</style>
+    <div data-mh-screen data-beat-quest data-beat-quest-battle data-bq-fx={fxOn ? '' : undefined} data-bq-scene-wait={fxOn && (sceneWant || scene) ? (b.over ? 'over' : '1') : undefined} className={`mhbq bqv-camp${entering ? ' bqv-entering' : ''}`}><ViewCss>{BEAT_QUEST_CSS + BEAT_QUEST_BATTLE_CSS + BEAT_QUEST_VIEW_CSS + BEAT_QUEST_TOTAL_CSS + BEAT_QUEST_CAMP_CSS + (beatQuestPolishOn() ? BEAT_QUEST_POLISH_CSS + BEAT_QUEST_FOE_STAGE_CSS : '') + (b.armed ? BEAT_QUEST_EX_CSS : '') + BQF_CSS + BQQ_CSS + BQQ_BATTLE_CSS + BQ_FIT_CSS}</ViewCss>
       <div className="bqv-battle-lock" ref={boardRef}>
         <div className="bqv-mast"><ScreenHead title="ビートクエスト" onBack={back} backLabel="ビートクエストへ" compact right={typeof beatQuestHeadRight === 'function' ? beatQuestHeadRight() : null} /></div>
         <BeatQuestBattleView b={b} pred={exOn.length ? null : pred} exPick={exOn} onEx={notesReady && !lapUi.view ? exToggle : null} panel={panel} cuePaused={sceneWant || scene || !!(total && sceneLog && sceneLog.k !== 'rest')} />

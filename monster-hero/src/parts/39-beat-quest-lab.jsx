@@ -109,9 +109,9 @@ const BeatQuestLabCrew = ({ target = '', work = false, result = '', n = 0, rare 
   React.useEffect(() => { Object.values(BEAT_QUEST_LAB_ART).forEach((src) => { new Image().src = src; }); }, []); // 切り替えた時に、絵が遅れて出ないように
   const mood = work ? 'work' : result ? (result === 'fail' ? 'fail' : rare ? 'rare' : result === 'ok' || result === 'evolve' ? 'ok' : 'other') : lack ? 'lack' : can && target !== first ? 'ready' : 'open';
   const list = BEAT_QUEST_LAB_SAY[mood === 'other' ? 'ok' : mood], turn = mood === 'open' ? at : result ? n : [...target].reduce((s, c) => s + c.charCodeAt(0), 0);
-  return (<><style>{BQL_CSS}</style><i className="bql-bg" aria-hidden="true" />
+  return (<><ViewCss>{BQL_CSS}</ViewCss><i className="bql-bg" aria-hidden="true" />
     <div className="bql-who"><div className="bql-fig"><img className={mood} src={BEAT_QUEST_LAB_ART[mood]} alt="イッサ博士" draggable={false} /></div></div>
     {list ? <p className="bql-say" role="status" data-beat-quest-lab-say={mood}>{list[turn % list.length].replace(/、/g, '、|').replace(/ /g, ' |').split('|').map((t, i) => <React.Fragment key={i}><span>{t.trim()}</span>{t.endsWith(' ') ? ' ' : ''}</React.Fragment>)}</p> : null}</>);
 };
 // 入口のボタンの絵(第6話の後)
-const BeatQuestLabCrest = () => <span className="bql-crest"><style>{BQL_CSS}</style><img src={BEAT_QUEST_LAB_ART.open} alt="" draggable={false} /></span>;
+const BeatQuestLabCrest = () => <span className="bql-crest"><ViewCss>{BQL_CSS}</ViewCss><img src={BEAT_QUEST_LAB_ART.open} alt="" draggable={false} /></span>;

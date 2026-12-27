@@ -761,7 +761,7 @@ const useBqgWide = () => {
 const beatQuestGearHeadRight = (x = null) => (typeof beatQuestHeadRight === 'function' ? beatQuestHeadRight(x) : x);
 const BeatQuestGearStyle = ({ lab = '' }) => { // lab … 研究所の部屋の背景を敷く画面だけ 'issa'
   const wide = useBqgWide();
-  return <style>{BEAT_QUEST_GEAR_CSS}{BEAT_QUEST_WORKSHOP_CSS}{wide ? BEAT_QUEST_GEAR_WIDE_CSS : BEAT_QUEST_GEAR_TALL_CSS}{lab ? BQL_ROOM_CSS : ''}</style>;
+  return <ViewCss>{BEAT_QUEST_GEAR_CSS}{BEAT_QUEST_WORKSHOP_CSS}{wide ? BEAT_QUEST_GEAR_WIDE_CSS : BEAT_QUEST_GEAR_TALL_CSS}{lab ? BQL_ROOM_CSS : ''}</ViewCss>;
 };
 
 const BQG_LOCK = (
@@ -1778,7 +1778,7 @@ const BeatQuestGearScreenMain = ({ st: stRaw, story, onBack, onLap = null }) => 
           <BeatQuestBody m={typeof BEAT_QUEST_WIELD === 'object' ? BEAT_QUEST_WIELD.dress(m, baseGear) : m} size={300} style={{ maxWidth: '100%', maxHeight: '100%', objectFit: 'contain' }} />
         </div>
         <p className="type">{(BEAT_QUEST_ELEMENTS[beatQuestMemberStats(m).el] || {}).label || ''}<b className="num">Lv.{stats.lv}</b></p>
-        {!pick && armsOn && st.farmOk && st.farm.exp > 0 && !beatQuestStarterLocked(st.starter) ? <><style>{BQQ_SHARE_CSS}</style><PlateButton thin className="bqq-share" data-beat-quest-share-open onClick={() => { setDiff(null); setView('share'); }}>{(BEAT_QUEST_ELEMENTS[beatQuestMemberStats(m).el] || {}).label || ''} Lv.{stats.lv}<small>分ける {st.farm.exp.toLocaleString()}</small></PlateButton></> : null}
+        {!pick && armsOn && st.farmOk && st.farm.exp > 0 && !beatQuestStarterLocked(st.starter) ? <><ViewCss>{BQQ_SHARE_CSS}</ViewCss><PlateButton thin className="bqq-share" data-beat-quest-share-open onClick={() => { setDiff(null); setView('share'); }}>{(BEAT_QUEST_ELEMENTS[beatQuestMemberStats(m).el] || {}).label || ''} Lv.{stats.lv}<small>分ける {st.farm.exp.toLocaleString()}</small></PlateButton></> : null}
         {pick || beatQuestTrialForm() ? null : <BeatQuestAwakePips aw={m.aw || 0} />}
         {!pick && armsOn && BEAT_QUEST_WIELD.on() && BEAT_QUEST_GRIP.has(m.sp) ? <BeatQuestWieldSeeLamps m={m} name={m.name || beatQuestMonName(m.sp)} /> : null}
         {pick || beatQuestTrialForm() ? null : <ChipButton className="go" data-beat-quest-awake-open onClick={() => { setDiff(null); setView('awake'); }}>覚醒</ChipButton>}

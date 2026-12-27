@@ -70,7 +70,7 @@ const BeatQuestArmSlots = ({ st, m, reach, pick, wide, onPick, onCombo }) => {
   const key = beatQuestMemberKey(m), open = beatQuestArmSlotsAt(reach), row = (Object.hasOwn(st.armWield, key) && st.armWield[key]) || [], X = beatQuestExOf(m.sp);
   const best = beatQuestArmsOf(st.armWield, st.arms, key, open).some((w) => beatQuestArmBest(m.sp, w));
   return (<>
-    <style>{BQA_CSS + (wide ? BQA_WIDE_CSS : '') + BQG_FIT_CSS + (wide ? BQG_FIT_WIDE_CSS : '')}</style>
+    <ViewCss>{BQA_CSS + (wide ? BQA_WIDE_CSS : '') + BQG_FIT_CSS + (wide ? BQG_FIT_WIDE_CSS : '')}</ViewCss>
     {X ? <div className={`bqa-ex${best ? ' best' : ''}`} data-beat-quest-ex-band={best ? 'best' : 'base'}>
       <div className="lead"><span className="tag">{best ? '真EX' : 'EX'}</span>{onCombo ? <ChipButton data-beat-quest-combo-open onClick={onCombo}>合体技</ChipButton> : null}</div>
       <div><b>{X.name}</b><p style={JA_WRAP_STYLE}>{jaWrap(X.say)}</p>

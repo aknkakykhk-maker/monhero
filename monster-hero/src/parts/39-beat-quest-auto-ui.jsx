@@ -189,7 +189,7 @@ const BeatQuestLapResult = ({ st, story = null, wide = false, onStory }) => {
   const field = beatQuestFieldParty(st.party, st.starter).members, wins = beatQuestLapDay(st.farm), list = sum.farmGot;
   const again = async () => { if (busy.current) return; busy.current = true; setBad(false); if (!await beatQuestLapBegin(no, b.tier).catch(() => false)) { setBad(true); busy.current = false; } };
   if (perkOpen) return <BeatQuestPerkScreen st={st} story={story} wide={wide} backLabel="結果へ" onBack={() => setPerkOpen(false)} />;
-  return (<div data-mh-screen data-beat-quest data-beat-quest-lap-result={won ? 'win' : 'lose'} className="mhqg bqq bqq-res"><BeatQuestGearStyle /><style>{BQF_CSS + BQQ_CSS + BQQ_RESULT_CSS + (wide ? BQQ_WIDE_CSS : '')}</style>
+  return (<div data-mh-screen data-beat-quest data-beat-quest-lap-result={won ? 'win' : 'lose'} className="mhqg bqq bqq-res"><BeatQuestGearStyle /><ViewCss>{BQF_CSS + BQQ_CSS + BQQ_RESULT_CSS + (wide ? BQQ_WIDE_CSS : '')}</ViewCss>
     <div className="sc" style={beatQuestLapPlace(no)}><div className="nm"><span>第{ep ? ep.no : no}話</span><b><i className="num">{sum.down}</i>体 撃破</b></div><i className={`stamp${won ? '' : ' lost'}`}>{won ? 'ボス撃破' : b.foe.kind === 'boss' ? 'ボスに敗れた' : '手下に敗れた'}</i><div className="turn">{beatQuestHeadRight(null)}</div>
       {mon ? <img className={won ? 'fell' : 'fell stay'} src={mon.imgUrl || mon.iconUrl || ''} alt="" draggable={false} /> : null}
       <div className="team">{field.map((m, i) => <span key={beatQuestMemberKey(m)} className={`p${i}`}><BeatQuestBody m={m} size={240} /></span>)}</div></div>
@@ -216,7 +216,7 @@ const BeatQuestLapScreen = ({ no, tier = 2, wide = false, onBack }) => {
   const mon = foe ? beatQuestMonOf(foe.look || foe.sp) : null;
   const bg = beatQuestLapPlace(no), go = async () => { setBad(false); if (!await beatQuestLapBegin(no, tier)) setBad(true); };
   const read = () => beatQuestPlayStory(beatQuestStoryIdOf(no, 'start'), () => beatQuestPlayStory(beatQuestStoryIdOf(no, 'end'), null)), rush = st.farmOk && !beatQuestTrialForm() ? BEAT_QUEST_RUSH_ENTRY.begin : null; // 周回の記録が読めない間は、ラッシュで受け取れないので出さない
-  return (<div data-mh-screen data-beat-quest data-beat-quest-lap={no} className="mhqg bqq"><BeatQuestGearStyle /><style>{BQF_CSS + BQQ_CSS + (wide ? BQQ_WIDE_CSS : '')}</style>
+  return (<div data-mh-screen data-beat-quest data-beat-quest-lap={no} className="mhqg bqq"><BeatQuestGearStyle /><ViewCss>{BQF_CSS + BQQ_CSS + (wide ? BQQ_WIDE_CSS : '')}</ViewCss>
     <div className="mhqg-hd"><ScreenHead title={`第${ep ? ep.no : no}話`} onBack={onBack} backLabel="地図へ" compact right={beatQuestGearHeadRight(<ChipButton data-beat-quest-lap-story onClick={read}>お話を読む</ChipButton>)} /></div>
     <div className="sc" style={bg}><div className="nm"><b>{foe ? foe.name : 'ボス'}</b>{ep ? ep.title : ''}</div><div className="lv">Lv.{no}</div>{foe ? <div className="m"><img src={(mon && (mon.imgUrl || mon.iconUrl)) || ''} alt="" draggable={false} /></div> : null}</div>
     <div className="rt"><BeatQuestLapBar farm={st.farm} /><div className="bd">
@@ -248,7 +248,7 @@ const BeatQuestCraftScreen = ({ story, wide = false, onBack, onTab, onKind = nul
   React.useEffect(() => { beatQuestListToPick(list.current); }, [form, wide, uq, only]);
   React.useEffect(() => { if (!hold) return undefined; const t = setTimeout(() => setHold(''), 1200); return () => clearTimeout(t); }, [hold]);
   const go = async () => { if (busy || (hold && hold === made)) return; setBusy(true); setBad(false); const uid = await show.run(() => (only ? beatQuestUqGo(uq) : beatQuestCraftGo(form, rarity))).catch(() => ''); setBusy(false); setBad(!uid); setMade(uid); setHold(uid || ''); };
-  return (<div data-mh-screen data-beat-quest-gear="craft" className={`mhqg bqq crf bqf-${w.rarity}`}><BeatQuestGearStyle /><style>{BQF_CSS + BQQ_CSS + (wide ? BQQ_WIDE_CSS : '') + BQG_GROW_CSS + (wide ? BQG_GROW_WIDE_CSS : '')}</style>
+  return (<div data-mh-screen data-beat-quest-gear="craft" className={`mhqg bqq crf bqf-${w.rarity}`}><BeatQuestGearStyle /><ViewCss>{BQF_CSS + BQQ_CSS + (wide ? BQQ_WIDE_CSS : '') + BQG_GROW_CSS + (wide ? BQG_GROW_WIDE_CSS : '')}</ViewCss>
     <div className="mhqg-hd"><ScreenHead title={beatQuestLabTitle(story, '作る', '育てる')} onBack={onBack} backLabel={backLabel} compact right={beatQuestGearHeadRight(<span className="mhqg-mat">{BQG_SHARD}<b className="num">{beatQuestShardTotal(st).toLocaleString()}</b></span>)} /></div>
     <BeatQuestGrowLeft kind="weapon" onKind={onKind}><div className={`sc shop${only ? ' uq' : ''}${lab ? ' lab' : ''}`} data-beat-quest-lab={lab || undefined}><img key={(!show.work && made) || 'x'} className={made && !show.work ? 'pop' : ''} src={bqgWeaponArt(w)} alt="" draggable={false} />{lab ? <BeatQuestLabCrew target={`${only ? uq : form}${rarity}`} work={show.work} result={made ? 'ok' : ''} rare={rarity !== 'N' && rarity !== 'U'} n={st.arms.items.length} can={!lack && !full} lack={!!lack} /> : null}<div className="bql-tx"><h3 style={only ? JA_WRAP_STYLE : undefined}>{only ? beatQuestUqNameParts(uq).map((t, i) => <React.Fragment key={t}>{i ? <wbr /> : null}{t}</React.Fragment>) : beatQuestArmItemName(w)}</h3><p>{beatQuestArmKindName(w)}・{BEAT_QUEST_RARITY_BY_ID[w.rarity].name}</p>{only ? null : <p>{beatQuestArmName(w)}</p>}<p className="y">{only ? BEAT_QUEST_UNIQUES[uq].say : beatQuestArmShort(form)}</p><BeatQuestArmUsers st={st} form={w.form} /></div>{made && !show.work ? <div className="bqf"><i className="bqf-res" data-beat-quest-craft-made={made}>作成完了</i></div> : null}</div></BeatQuestGrowLeft>
     <div className="rt"><BeatQuestGrowTabs tab="craft" story={story} onTab={onTab} />
@@ -265,7 +265,7 @@ const BeatQuestShareScreen = ({ st, first = '', wide = false, onBack, backLabel 
   const field = beatQuestFieldParty(st.party, st.starter).members, [key, setKey] = React.useState(first || beatQuestMemberKey(field[0])), [to, setTo] = React.useState(0), [sure, setSure] = React.useState(false), [busy, setBusy] = React.useState(false), [bad, setBad] = React.useState(false);
   const m = field.find((x) => beatQuestMemberKey(x) === key) || field[0], id = beatQuestMemberKey(m), p = beatQuestSharedPlan(st.party, st.farm, id, field), can = p.max > p.lv, lv = can ? Math.max(p.lv + 1, Math.min(p.max, to || p.lv + 1)) : p.lv, cost = p.costTo(lv), name = m.name || beatQuestMonName(m.sp);
   const go = async () => { if (busy) return; setBusy(true); const ok = await beatQuestSharedGo(id, lv).catch(() => false); setBusy(false); setBad(!ok); setSure(false); setTo(0); };
-  return (<div data-mh-screen data-beat-quest-gear="share" className="mhqg bqq"><BeatQuestGearStyle /><style>{BQQ_CSS + (wide ? BQQ_WIDE_CSS : '') + (lab ? BQL_ROOM_CSS : '')}</style>
+  return (<div data-mh-screen data-beat-quest-gear="share" className="mhqg bqq"><BeatQuestGearStyle /><ViewCss>{BQQ_CSS + (wide ? BQQ_WIDE_CSS : '') + (lab ? BQL_ROOM_CSS : '')}</ViewCss>
     <div className="mhqg-hd"><ScreenHead title="経験値を分ける" onBack={onBack} backLabel={backLabel} compact right={beatQuestGearHeadRight(null)} /></div>
     <div className="sc xs"><div className="m"><BeatQuestBody m={m} size={320} /></div><div className="big">{name}<b>{can ? `Lv.${p.lv} → ${lv}` : `Lv.${p.lv}`}</b>{can ? <em>ライフと攻撃 +{Math.round((lv - p.lv) * BEAT_QUEST_ARM_LV_UP * 100)}%</em> : null}</div></div>
     <div className="rt"><div className="cl"><div className="r"><span>共通経験値</span><b data-beat-quest-share-have>{st.farm.exp.toLocaleString()}</b></div>
@@ -278,4 +278,4 @@ const BeatQuestShareScreen = ({ st, first = '', wide = false, onBack, backLabel 
   </div>);
 };
 // 修行の場の札: 今日の残りと修行チケット
-const BeatQuestTrainTicket = ({ left, ticket }) => (<div className="bqq-tk" data-beat-quest-train-ticket={ticket}><style>{BQQ_CSS}</style><span>{left ? `今日 あと${left}回` : '今日は 0回'} {[0, 1, 2, 3, 4].map((i) => <i key={i} className={i < left ? 'on' : ''} />)}</span><span>{bqqMatImg('ticket')}×{ticket}</span></div>);
+const BeatQuestTrainTicket = ({ left, ticket }) => (<div className="bqq-tk" data-beat-quest-train-ticket={ticket}><ViewCss>{BQQ_CSS}</ViewCss><span>{left ? `今日 あと${left}回` : '今日は 0回'} {[0, 1, 2, 3, 4].map((i) => <i key={i} className={i < left ? 'on' : ''} />)}</span><span>{bqqMatImg('ticket')}×{ticket}</span></div>);

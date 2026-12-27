@@ -97,7 +97,7 @@ const BeatQuestForceBand = ({ st }) => {
     window.addEventListener('pointerdown', skip, { capture: true, once: true });
     return () => { clearTimeout(t); window.removeEventListener('pointerdown', skip, { capture: true }); };
   }, [show]);
-  return <><style>{BEAT_QUEST_FORCE_CSS}</style>{show ? <BeatQuestForceBandBody key={show.key} x={show} wide={wide} /> : null}</>;
+  return <><ViewCss>{BEAT_QUEST_FORCE_CSS}</ViewCss>{show ? <BeatQuestForceBandBody key={show.key} x={show} wide={wide} /> : null}</>;
 };
 // 戦いの後: Lv が上がったモンスターの足もとに、上がった総合力。3体とも同時に回し、出したまま残す
 //   rows … beatQuestForceRise の答え / i … 何体目か

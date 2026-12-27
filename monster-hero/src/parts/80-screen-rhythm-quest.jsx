@@ -1930,7 +1930,7 @@ const BeatQuestUnlockScene = ({ title, picture, label, badge = '解放', lines, 
   <ModalSheet label={label || `${title}が解放されました`} dataProps={{ ...dataProps, 'data-bq-unlock-scene': '' }} footer={
     <PlateButton {...nextProps} onClick={onNext}>{step < lines.length - 1 ? '次へ' : '分かった'}</PlateButton>
   }>
-    <style>{BEAT_QUEST_UNLOCK_SCENE_CSS}</style>
+    <ViewCss>{BEAT_QUEST_UNLOCK_SCENE_CSS}</ViewCss>
     <div className="mhbq-unlock-layout">
       <p className="mhbq-unlock-notice" aria-hidden="true">{label || `${title}が解放されました`}</p>
       <figure className="mhbq-unlock-picture"><img src={picture} alt="" decoding="async" />
@@ -2239,7 +2239,7 @@ const BeatQuestMapScreen = ({ tier, party, trainDaily, adventureEquip, starter, 
   const lvNote = (lv) => <em className={lvTop >= lv ? 'lv' : 'lv low'}>推奨 Lv.{lv}</em>;
   if (perkOpen) return <BeatQuestPerkScreen st={BEAT_QUEST_STORE.get()} story={p} wide={wide} backLabel="地図へ" onBack={() => setPerkOpen(false)} />;
   return (
-    <div data-beat-quest-map data-beat-quest-map-chapter={ch.chapter} data-beat-quest-wide={wide ? '1' : '0'} className={`mhbq mhbq-map${wide ? ' mhbq-wide' : ''}`}><style>{BEAT_QUEST_CSS}{BEAT_QUEST_MAP_CSS}</style>
+    <div data-beat-quest-map data-beat-quest-map-chapter={ch.chapter} data-beat-quest-wide={wide ? '1' : '0'} className={`mhbq mhbq-map${wide ? ' mhbq-wide' : ''}`}><ViewCss>{BEAT_QUEST_CSS}{BEAT_QUEST_MAP_CSS}</ViewCss>
       {p && p.cleared.includes(2) ? <BeatQuestTrainIntro /> : null}
       <div style={{ padding: '8px 16px 0' }}><ScreenHead title={ch.title} wrapTitle={ch.chapter >= 4} onBack={onBack} backLabel="クエストへ" compact right={beatQuestTurnButton()} /></div>
       <BeatQuestStorySaveWarning last={last} />
@@ -3307,7 +3307,7 @@ const RhythmBeatHubTile = ({ onHub }) => {
   const show = beatQuestTrialForm() && q.party.members.some((m) => !BEAT_QUEST_TRIAL_TEAM.includes(m.sp)) ? { ...q.party, members: BEAT_QUEST_TRIAL_TEAM.map((sp) => q.party.members.find((m) => m.sp === sp) || { sp, exp: 0 }) } : q.party;
   return (
     <button data-rhythm-mode-hub type="button" onClick={onHub} className="mhms-card mhms-in mhbh-band">
-      <style>{BEAT_HUB_CSS}</style>
+      <ViewCss>{BEAT_HUB_CSS}</ViewCss>
       <BeatStageBackdrop colors={beatQuestPartyColors(show)} />
       <span className="mons" aria-hidden="true">{show.members.map((m, i) => <BeatQuestBodyImage key={i} sp={m.sp} src={beatQuestStandSrc(m.sp)} />)}</span>
       <span className="frame" aria-hidden="true" />
@@ -3504,14 +3504,14 @@ const BeatQuestTavernList = ({st,ctx,slot,onSlot,weapon=null,onDone}) => {
     {st.party.members.map((m,i)=><button key={beatQuestMemberKey(m)} type="button" aria-pressed={slot===i} onClick={()=>chooseSlot(i)}><BeatQuestFace m={m} size={36}/><span>{titleOf(m)}</span></button>)}
   </div>;
   return <div data-beat-quest-pick className="mhbq-tv" data-tavern-view={chosen?'detail':'list'}>
-    <style>{`
+    <ViewCss>{`
       .mhbq-tv{color:var(--bqs-ink,#38271d);display:grid;grid-template-columns:minmax(0,1fr);gap:8px;min-width:0}.mhbq-tv *{box-sizing:border-box}
       .mhbq-tv button,.mhbq-tv input,.mhbq-tv select{min-height:44px;font:inherit;color:#fff1d0;background:#3f372a;border:1px solid #8a7859;border-radius:4px;min-width:0}
       .mhbq-tv button[aria-pressed=true]{outline:2px solid #cfa35d;outline-offset:-2px}.mhbq-tv button:disabled{opacity:.56}
       .mhbq-tv-lanes,.mhbq-tv-tabs,.mhbq-tv-tools,.mhbq-tv-page{display:flex;gap:4px}.mhbq-tv-lanes button,.mhbq-tv-tabs button,.mhbq-tv-tools>*{flex:1 1 0;min-width:0}
       .mhbq-tv-lanes img{display:block;width:36px;height:36px;object-fit:contain;margin:0 auto}.mhbq-tv-results img{width:34px;height:34px;object-fit:contain}.mhbq-tv-detail img{width:54px;height:54px;object-fit:contain}.mhbq-tv-lanes span,.mhbq-tv-results b,.mhbq-tv-results small{display:block;overflow-wrap:anywhere;font-size:12px}.mhbq-tv-tabs button{font-size:12px}.mhbq-tv [data-beat-quest-tavern-confirm]{border:0;border-image:var(--bqs-green) 32 fill / 16px / 0 stretch}.mhbq-tv-tools :is(input,select){font-size:13px}.mhbq-tv-detail{font-size:15px}
       .mhbq-tv-results{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}.mhbq-tv-results button{border:0;border-radius:0;border-bottom:1px solid var(--bqs-line);background:transparent;color:var(--bqs-ink);display:grid;grid-template-columns:36px minmax(0,1fr);align-items:center;text-align:left;gap:5px}.mhbq-tv p{margin:0;overflow-wrap:anywhere}.mhbq-tv-page{align-items:center;justify-content:center}.mhbq-tv-page button{padding:0 12px}.mhbq-tv-detail{display:grid;grid-template-columns:56px 1fr;align-items:center;gap:8px}
-    `}</style>
+    `}</ViewCss>
     {header}
     {st.tavernBroken ? <p role="status">酒場の記録を読み込めませんでした。仲間は入れ替えていません。</p> : chosen ? <>
       <div className="mhbq-tv-detail"><BeatQuestFace m={chosen} size={54}/><b>{titleOf(chosen)}　Lv.{level(chosen)}</b></div>
@@ -3538,13 +3538,13 @@ const BeatQuestTavernOrder = ({st,slot,onSlot}) => {
   const [busy,setBusy]=React.useState(false),[error,setError]=React.useState('');
   const list=st.party.members,nameOf=m=>st.party.look?.[beatQuestMemberKey(m)]?.name||m.name||beatQuestMonName(m.sp),at=['左','中','右'];
   const swap=async(i)=>{if(busy)return;setBusy(true);setError('');const ok=await beatQuestTavernChoose(slot,beatQuestMemberKey(list[i]),beatQuestMemberKey(list[slot]));setBusy(false);if(ok)onSlot(i);else setError('入れ替えられませんでした。もう一度お試しください。');};
-  return <div data-beat-quest-pick data-beat-quest-tavern-order className="mhbq-to"><style>{`
+  return <div data-beat-quest-pick data-beat-quest-tavern-order className="mhbq-to"><ViewCss>{`
     .mhbq-to{color:var(--bqs-ink,#38271d);display:grid;gap:8px}.mhbq-to p{margin:0;font-size:13px;font-weight:700;line-height:1.5}
     .mhbq-to .row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
     .mhbq-to button{min-width:0;min-height:44px;padding:6px 4px;font:inherit;color:#fff1d0;background:#3f372a;border:1px solid #8a7859;border-radius:8px;box-shadow:0 2px 0 #241d13;text-align:center}
     .mhbq-to button:active{transform:translateY(2px);box-shadow:none}.mhbq-to button[aria-pressed=true]{outline:2px solid #fde047;outline-offset:-2px}
     .mhbq-to button img{display:block;width:56px;height:56px;object-fit:contain;margin:0 auto}
-    .mhbq-to small{display:block;font-size:11px;font-weight:700}.mhbq-to b{display:block;font-size:13px;line-height:1.35;overflow-wrap:anywhere}`}</style>
+    .mhbq-to small{display:block;font-size:11px;font-weight:700}.mhbq-to b{display:block;font-size:13px;line-height:1.35;overflow-wrap:anywhere}`}</ViewCss>
     <p>場所を替えるモンスターを選んでください</p>
     <div className="row">{list.map((m,i)=><button key={beatQuestMemberKey(m)} type="button" data-beat-quest-order-slot={i} aria-pressed={slot===i} disabled={busy} onClick={()=>{setError('');onSlot(i);}}><small>{at[i]}</small><BeatQuestFace m={m} size={56}/><b>{nameOf(m)}</b><small>Lv.{beatQuestLevelOf(m.exp||0,m.aw).lv}</small></button>)}</div>
     <div className="row" style={{gridTemplateColumns:'repeat(2,minmax(0,1fr))'}}>{list.map((m,i)=>i===slot?null:<PlateButton thin key={i} data-beat-quest-order-to={i} disabled={busy} onClick={()=>void swap(i)}>{at[i]}と入れ替える</PlateButton>)}</div>
@@ -3556,7 +3556,7 @@ const BeatQuestPickSheet = ({slot, party, st, onClose, lookOnly=false, weapon=nu
   const open=!lookOnly&&beatQuestTavernOpen(ctx.story,st.starter);
   const cur=party.members[lane],curKey=beatQuestMemberKey(cur);
   return <ModalSheet title={weapon?`${beatQuestMonName(weapon.sp)}を仲間に`:open?'酒場':(cur.name||beatQuestMonName(cur.sp))} onClose={onClose} dataProps={{'data-bq-adventure-sheet':'pick'}}>
-    <style>{BEAT_QUEST_ADVENTURE_SHEET_CSS+`
+    <ViewCss>{BEAT_QUEST_ADVENTURE_SHEET_CSS+`
       [data-bq-adventure-sheet="pick"] .mhbq-look-row{display:flex;align-items:center;min-width:0}
       [data-bq-adventure-sheet="pick"] .mhbq-look-row b{flex:1 1 auto;min-width:0;color:#38271d;overflow-wrap:anywhere}
       [data-bq-adventure-sheet="pick"] .mhbq-look-row img{flex:0 0 40px;width:40px;height:40px;object-fit:contain}
@@ -3564,7 +3564,7 @@ const BeatQuestPickSheet = ({slot, party, st, onClose, lookOnly=false, weapon=nu
         [data-bq-adventure-sheet="pick"] .mh-msheet-box:has(.mhbq-tv){max-width:700px}
         [data-bq-adventure-sheet="pick"] .mhbq-tv[data-tavern-view="list"]{grid-template-columns:minmax(190px,.78fr) minmax(0,1.22fr);grid-template-rows:auto auto auto 1fr;align-items:start}
         .mhbq-tv-lanes{grid-column:1;grid-row:1}.mhbq-tv-tabs{grid-column:1;grid-row:2}.mhbq-tv-tools{grid-column:1;grid-row:3;flex-wrap:wrap}.mhbq-tv-tools input{flex:1 0 100%}.mhbq-tv-results{grid-column:2;grid-row:1 / span 4}.mhbq-tv-page,.mhbq-tv[data-tavern-view="list"] p{grid-column:2}
-      }`}</style>
+      }`}</ViewCss>
     {!weapon&&cur?<div data-beat-quest-look-row className="mhbq-look-row">
       {!open ? <BeatQuestFace m={cur} size={44}/>:null}<b>{cur.name||beatQuestMonName(cur.sp)}</b>
       {['name','dye'].map(k=><button key={k} type="button" data-beat-quest-look-open={k} onClick={()=>{onClose();beatQuestLookAsk({key:curKey,steps:[k]});}}>{k==='name'?'名前':'染める'}</button>)}
@@ -3621,7 +3621,7 @@ const BEAT_QUEST_TRIAL_END_CSS = `
 // 体験版の終わりの知らせ。文は BEAT_QUEST_TRIAL_END の1か所。入口は全部・地図の札は場所が狭いので引き継ぎの文を除く
 const BeatQuestTrialEnd = ({ map = false }) => (
   <div className={`mhbq-trial-end${map ? ' map' : ''}`} {...(map ? { 'data-beat-quest-map-continue': '' } : {})} data-beat-quest-trial-end>
-    <style>{BEAT_QUEST_TRIAL_END_CSS}</style><b>{BEAT_QUEST_TRIAL_END.title}</b><p>{BEAT_QUEST_TRIAL_END.text}</p>{map ? null : <small>{BEAT_QUEST_TRIAL_END.carry}</small>}
+    <ViewCss>{BEAT_QUEST_TRIAL_END_CSS}</ViewCss><b>{BEAT_QUEST_TRIAL_END.title}</b><p>{BEAT_QUEST_TRIAL_END.text}</p>{map ? null : <small>{BEAT_QUEST_TRIAL_END.carry}</small>}
   </div>
 );
 // ── 入口まとめの画面(戦いの舞台に連れていく3体・主役のボタン・マスモンと装備・ダンジョンと無限回廊の絵の札) ──
@@ -3678,7 +3678,7 @@ const RhythmBeatHubScreen = ({ onBack, onQuest, onDungeon, onEndless, onOptions 
   return (
     <div data-mh-screen data-rhythm-hub data-beat-quest-wide={wide ? '1' : '0'} className={`${SCREEN_SHELL_CLASS}${wide ? ' mhbh-wide' : ''}`}>
       <ScreenHead title="ビートクエスト" onBack={onBack} backLabel="戻る" right={beatQuestHeadRight(onOptions ? <BeatQuestOptionsButton onOpen={onOptions} /> : null)} />
-      <style>{BEAT_QUEST_CSS}{BEAT_HUB_CSS}{BEAT_QUEST_TRAVEL_CSS}</style>
+      <ViewCss>{BEAT_QUEST_CSS}{BEAT_HUB_CSS}{BEAT_QUEST_TRAVEL_CSS}</ViewCss>
       <div className="mhbh overflow-y-auto">
         {/* いま旅している章の風景と連れていく3体。押すと入れ替え、右上の曲の札は今週のボスへ。 */}
         <div data-rhythm-hub-stage className="mhbh-stage">
@@ -4140,7 +4140,7 @@ const BeatQuestRunResult = ({ st, story, firstMode, onMap, onGear }) => {
   const [perkOpen, setPerkOpen] = React.useState(false); // 節目の能力を選ぶ画面。結果はしまうだけで作り直さない(戻った時に、めくりや数え上げをやり直さない)
   return (<>
     {perkOpen ? <BeatQuestPerkScreen st={st} story={story} wide={wide} backLabel="結果へ" onBack={() => setPerkOpen(false)} /> : null}
-    <div style={perkOpen ? { display: 'none' } : undefined} ref={resultRef} data-mh-screen data-beat-quest data-beat-quest-run-result={won ? 'win' : 'lose'} className={`mhbq mhbq-result${won ? ' win' : ' lose'}${wide ? ' mhbq-wide' : ''}${pending.length ? ' picking' : ''}`}><style>{BEAT_QUEST_CSS}{BEAT_QUEST_RESULT_CSS}</style>
+    <div style={perkOpen ? { display: 'none' } : undefined} ref={resultRef} data-mh-screen data-beat-quest data-beat-quest-run-result={won ? 'win' : 'lose'} className={`mhbq mhbq-result${won ? ' win' : ' lose'}${wide ? ' mhbq-wide' : ''}${pending.length ? ' picking' : ''}`}><ViewCss>{BEAT_QUEST_CSS}{BEAT_QUEST_RESULT_CSS}</ViewCss>
       <header className="bqr-head">
         <div className="band" data-beat-quest-result-title><b>{won && kind === 'story' ? <>第<span className="no">{ep ? ep.no : run.story}</span>話 クリア!</> : title}</b><small>{sub}</small></div>
         <div className="bqr-orient" data-beat-quest-result-turn>{beatQuestTurnButton()}</div>
@@ -4148,7 +4148,7 @@ const BeatQuestRunResult = ({ st, story, firstMode, onMap, onGear }) => {
       <BeatQuestStorySaveWarning last={last} />
       <div className="mhbq-body overflow-y-auto">
         <div className="col l">
-        {riseUp ? <style>{BEAT_QUEST_FORCE_CSS}</style> : null}
+        {riseUp ? <ViewCss>{BEAT_QUEST_FORCE_CSS}</ViewCss> : null}
         <div className="stage" aria-hidden="true" style={beatQuestStoryBattleBgStyle(b)}>
           {fought.map((m, i) => (
             <span key={i} className="mon" style={{ '--d': `${i * 120}ms` }}>
@@ -4562,7 +4562,7 @@ const beatQuestCoachMapSeat = (stepId, el) => {
   const card = map?.querySelector('[data-beat-quest-map-card]');
   if (!card) return null;
   const turned = beatQuestCoachRotated(), rect = beatQuestCoachRectOf(card);
-  const vw = turned ? window.innerHeight : window.innerWidth, vh = turned ? window.innerWidth : window.innerHeight;
+  const { w: vw, h: vh } = viewSize();
   const left = Math.max(8, rect.left), width = Math.min(300, rect.width, vw - left - 8), spare = vh - rect.bottom;
   if (width < 120 || spare < 56) return null;
   const compact = spare < 88;
@@ -4577,9 +4577,9 @@ const beatQuestTutorialTarget = (sel, stepId) => {
     const top = document.elementFromPoint(x, y); if (top && !el.contains(top) && !top.contains(el)) continue;
     // 窓(技セットなど)の中の物を指すときは、案内を窓より手前に出す(dlg)
     const mapSeat = beatQuestCoachMapSeat(stepId, el);
-    let shown = mapSeat?.turned ? beatQuestCoachRectOf(el) : r;
+    let shown = viewRectOf(el); // 囲みは見えている向きの場所で(回した時に、端末の縦の座標のまま置くと画面の外へ出る・r1226-245)
     // 結果の戦利品: 囲みは、送れる本文の見えている所まで。下の「受け取らない」を囲まない
-    const pane = stepId === 'drops' ? el.closest('.mhbq-body') : null, box = pane ? pane.getBoundingClientRect() : null;
+    const pane = stepId === 'drops' ? el.closest('.mhbq-body') : null, box = pane ? viewRectOf(pane) : null;
     if (box) { const top = Math.max(shown.top, box.top), bottom = Math.min(shown.bottom, box.bottom); if (bottom - top > 24) shown = { left: shown.left, right: shown.right, width: shown.width, top, bottom, height: bottom - top }; }
     return { left: shown.left, top: shown.top, width: shown.width, height: shown.height, bottom: shown.bottom, right: shown.right, mapSeat, dlg: !!el.closest('[role="dialog"]') };
   }
@@ -4589,8 +4589,8 @@ const beatQuestTutorialTarget = (sel, stepId) => {
 //   演奏の部品は曲を鳴らす直前に beatQuestPlayGate(quest) を呼び、Promise が返ったら済むまで曲もノーツも始めない(30-rhythm-play.jsx)。
 //   説明は演奏の部品の手前(BeatQuestPlayGateView)に出し、「次へ」で「叩いてみて！」に替えて動き出す。1つの説明は1回だけ(遊び方の案内と同じ印 mh_beat_quest_tutorial_v2 の seen)。
 //   物語の頭(第1〜3話)だけで出す(もう先へ進んでいる人には出さない)
-const beatQuestCoachRotated = () => typeof RHYTHM_VIEW_ROTATION === 'object' && !!RHYTHM_VIEW_ROTATION && typeof RHYTHM_VIEW_ROTATION.active === 'function' && RHYTHM_VIEW_ROTATION.active();
-const beatQuestCoachRectOf = (el) => (beatQuestCoachRotated() && typeof RHYTHM_VIEW_ROTATION.rectOf === 'function' ? RHYTHM_VIEW_ROTATION.rectOf(el) : el.getBoundingClientRect());
+const beatQuestCoachRotated = viewTurned;
+const beatQuestCoachRectOf = viewRectOf;
 const beatQuestCoachHost = () => (typeof rotationAwarePortalTarget === 'function' ? rotationAwarePortalTarget() : document.body) || document.body;
 const BEAT_QUEST_PLAY_GATE_STEPS = Object.freeze([
   { id: 'ep1-notes', who: 'mua', lines: ['流れてくる音符を、|叩くたびに攻撃だよ！', '上手に叩くほど、|ダメージが大きくなるんだって'], when: (q) => q.ep === 1 && !q.foe && !q.sup },
@@ -4629,7 +4629,7 @@ const BeatQuestPlayGateView = () => {
   return ReactDOM.createPortal(
     <div data-beat-quest-play-gate={cur ? cur.step.id : 'go'} aria-live="polite" style={{ position: 'fixed', inset: 0, zIndex: 80, pointerEvents: cur ? 'auto' : 'none' }}
       onPointerDown={(e) => e.stopPropagation()} onTouchStart={(e) => e.stopPropagation()}>
-      <style>{BEAT_QUEST_COACH_CSS}{BEAT_QUEST_TRAVEL_CSS}</style>
+      <ViewCss>{BEAT_QUEST_COACH_CSS}{BEAT_QUEST_TRAVEL_CSS}</ViewCss>
       {cur ? (
         <div className="mhbq-gate">
           <div className="mhbq-coach-bubble mhbq-gate-box" role="dialog" aria-label="遊び方">
@@ -4697,7 +4697,7 @@ const BeatQuestCoach = () => {
     return () => { clearInterval(id); document.removeEventListener('pointerdown', onDown, true); if (cur) void beatQuestTutorialMark(cur.id); };
   }, [tut, story]);
   if (!show) return null;
-  const { step, r } = show, vh = typeof window !== 'undefined' ? window.innerHeight : 800, vw = typeof window !== 'undefined' ? window.innerWidth : 390;
+  const { step, r } = show, { w: vw, h: vh } = viewSize();
   // 結果の経験値に限り、その欄の隣に案内を置く。指す先と既読の扱いはそのまま。
   const expSeat = step.id === 'ep1-exp' && document.querySelector('[data-beat-quest-result-exp-coach]');
   if (expSeat && typeof ReactDOM !== 'undefined' && ReactDOM.createPortal) return ReactDOM.createPortal(
@@ -4710,13 +4710,13 @@ const BeatQuestCoach = () => {
   const pad = 4;
   const seat = r.mapSeat;
   // 横の戦いの右の欄を指す時は、吹き出しも欄の中に収める(左の戦いの絵に出ている、敵の攻撃の数字を隠さない)
-  const box = !seat && vw > vh && r.left > vw * 0.5 ? document.querySelector(step.sel)?.closest('.bqv-panel')?.getBoundingClientRect() : null, inBox = box && box.width > 150 && box.left > vw * 0.4 ? { left: box.left + 8, width: Math.min(bw, box.width - 16) } : null;
+  const box = !seat && vw > vh && r.left > vw * 0.5 ? viewRectOf(document.querySelector(step.sel)?.closest('.bqv-panel') || document.body) : null, inBox = box && box.width > 150 && box.left > vw * 0.4 ? { left: box.left + 8, width: Math.min(bw, box.width - 16) } : null;
   // 低い横の結果の戦利品: 上にも下にも空きが無いので、囲みの左(絵の上)へ置く。札と「受け取らない」にかぶせない
   const side = step.id === 'drops' && !seat && r.left > 200 && vh - r.bottom < 140 ? { left: 12, width: Math.min(bw, r.left - 28), bottom: Math.max(8, vh - r.bottom) } : null;
   const bubble = side || (seat ? { left: seat.left, width: seat.width, top: seat.top, ...(seat.compact ? { padding: '3px 6px', gap: 0 } : {}) } : { left, width: bw, ...inBox, ...(below ? { top: Math.min(vh - 96, r.bottom + 12) } : { bottom: Math.max(8, vh - r.top + 12) }) });
   const node = (
     <div data-beat-quest-coach={step.id} aria-live="polite" style={{ position: 'fixed', inset: 0, zIndex: r.dlg && typeof MODAL_Z === 'object' ? MODAL_Z.dialog : 80, pointerEvents: 'none' }}>
-      {r.dlg ? <style>{BEAT_QUEST_COACH_CSS}</style> : null}
+      {r.dlg ? <ViewCss>{BEAT_QUEST_COACH_CSS}</ViewCss> : null}
       <div className="mhbq-coach-ring" style={{ left: r.left - pad, top: r.top - pad, width: r.width + pad * 2, height: r.height + pad * 2 }} />
       <div className={`mhbq-coach-bubble${!seat && !side && below ? ' below' : ''}`} style={bubble}>
         <small style={seat?.compact ? { fontSize: 10, lineHeight: '12px' } : undefined}>{BEAT_QUEST_TUTORIAL_WHO[step.who] || ''}</small><b style={seat?.compact ? { fontSize: 12, lineHeight: '15px' } : undefined}>{line}</b>
@@ -4746,7 +4746,7 @@ body:has([data-beat-quest-story-equip-compare],[data-beat-quest-weapon-window]) 
 const BeatQuestScreen = (props) => (
   <>
     <BeatQuestScreenMain {...props} onBack={() => { beatQuestSongQuit(); props.onBack(); }} />
-    <style>{BEAT_QUEST_COACH_CSS}{BEAT_QUEST_TRAVEL_CSS}</style>
+    <ViewCss>{BEAT_QUEST_COACH_CSS}{BEAT_QUEST_TRAVEL_CSS}</ViewCss>
     <BeatQuestCoach />
     {/* 最初の相棒を選ぶ画面(第1話の始まりの途中で出す・39-beat-quest-starter.jsx) */}
     <BeatQuestStarterHost />
@@ -4828,7 +4828,7 @@ const BeatQuestScreenMain = ({ onBack, onPlay }) => {
   if (firstMode && !(story && story.cleared.includes(1))) {
     const ep1 = beatQuestStoryEpisode(1);
     return (
-      <div data-mh-screen data-beat-quest data-beat-quest-first className="mhbq mhbq-first"><style>{BEAT_QUEST_CSS}</style>
+      <div data-mh-screen data-beat-quest data-beat-quest-first className="mhbq mhbq-first"><ViewCss>{BEAT_QUEST_CSS}</ViewCss>
         <div style={{ padding: '8px 16px 0' }}><ScreenHead title="ビートクエスト" onBack={back} backLabel="戻る" compact right={beatQuestTurnButton()} /></div>
         <BeatQuestStorySaveWarning last={st.last} />
         {firstAgain && !st.battle ? (
@@ -4857,7 +4857,7 @@ const BeatQuestScreenMain = ({ onBack, onPlay }) => {
   const info = BEAT_QUEST_DIFF_INFO[diff] || BEAT_QUEST_DIFF_INFO.HARD;
   const land = beatQuestMapOf(ch ? ch.chapter : 1).pic;
   return (
-    <div data-mh-screen data-beat-quest data-beat-quest-wide={wide ? '1' : '0'} className={`mhbq mhbq-home${wide ? ' mhbq-wide' : ''}`} style={{ '--旅野': `url("${typeof mhSmallArt === 'function' ? mhSmallArt(land) : land}")` }}><style>{BEAT_QUEST_CSS}</style>
+    <div data-mh-screen data-beat-quest data-beat-quest-wide={wide ? '1' : '0'} className={`mhbq mhbq-home${wide ? ' mhbq-wide' : ''}`} style={{ '--旅野': `url("${typeof mhSmallArt === 'function' ? mhSmallArt(land) : land}")` }}><ViewCss>{BEAT_QUEST_CSS}</ViewCss>
       <div style={{ padding: '8px 16px 0' }}><ScreenHead title="ビートクエスト" onBack={onBack} backLabel="入口へ" compact right={beatQuestTurnButton()} /></div>
       <div className="mhbq-body overflow-y-auto">
         {last && lastBoss ? (

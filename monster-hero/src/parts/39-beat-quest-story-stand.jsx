@@ -13,12 +13,23 @@ const beatQuestStandAt = (script, step) => {
   for (let i = 0; i <= step; i++) { const l = script[i]; if (!l) continue; if (typeof l.bg === 'string') ids = []; if (Array.isArray(l.stand)) ids = l.stand; }
   return ids.filter((id) => Object.prototype.hasOwnProperty.call(BEAT_QUEST_STAND_ART, id));
 };
+// お話の見た目は、起動の時に入れる1枚の CSS(70-bootstrap.jsx)にある。「横画面」ボタンで回している間のビートクエストのお話だけ、本当の横と同じ形に読み替える(r1226-245)。
+//   回した時のための手当て([data-mh-view-rotation] の決まり)は、読み替えると二重になるので外す。お話を閉じる・向きを戻すと元の字へ戻す
+const BeatQuestStoryTurn = () => {
+  const turned = useViewTurned();
+  React.useLayoutEffect(() => {
+    const el = turned && document.getElementById('mh-anim-style'); if (!el) return undefined;
+    const was = el.textContent; el.textContent = viewTurnedCss(was).replace(/\[data-mh-view-rotation="true"\]/g, '[data-mh-view-rotation="story"]');
+    return () => { el.textContent = was; };
+  }, [turned]);
+  return null;
+};
 const BeatQuestStoryStand = ({ script, step }) => {
   const wide = useBeatQuestWideView(); // 横画面(縦横ボタンで回した横も)
   const line = script[step] || {}, ids = beatQuestStandAt(script, step), mood = (id) => { for (let i = step; i >= 0; i--) if (script[i] && script[i].who === id) return script[i].e || 'normal'; return 'normal'; };
   const roll = Array.isArray(line.roll) ? line.roll : null; if (!ids.length && !line.cut && !roll) return null;
   return (<>
-    <style>{BEAT_QUEST_STAND_CSS}</style>
+    <ViewCss>{BEAT_QUEST_STAND_CSS}</ViewCss>
     {ids.length ? <div data-bq-stand={ids.length} data-wide={wide ? '' : undefined} aria-hidden="true">{ids.map((id) => { const a = BEAT_QUEST_STAND_ART[id], now = line.who === id; return <span key={id} className={`${a.side}${now ? ' now' : line.who ? ' off' : ''}`}><img src={a.src(mood(id))} alt="" draggable={false} /></span>; })}</div> : null}
     {roll ? <BeatQuestCastRoll roll={roll} wide={wide} /> : null}
     {line.cut === 'slide' ? <i key={`cut${step}`} data-bq-cut aria-hidden="true" /> : null}

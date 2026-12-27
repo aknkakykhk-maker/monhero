@@ -73,7 +73,7 @@ const BeatQuestGcScreen = ({ story, kind, tab: at, wide = false, onBack, onTab, 
   React.useEffect(() => { beatQuestListToPick(list.current); }, [item, wide, tab, made]);
   const act = async (fn, r) => { if (busy) return null; setBusy(true); setBad(false); const out = await fn().catch(() => null); setBusy(false); setSure(false); setBad(!out); if (out) setFlash((f) => ({ n: f.n + 1, r: out.result || r })); return out; };
   const pickIt = (u) => { setUid(u); setFlash({ n: 0, r: '' }); setBad(false); }, place = kind === 'armor' ? '防具' : 'アクセ';
-  const frame = (cls, r, title, back, body) => (<div data-mh-screen data-beat-quest-gear={`gc-${cls || tab}`} className={`mhqg bqq bqc ${cls || 'crf'} bqf-${r}`}><BeatQuestGearStyle /><style>{BQF_CSS + BQQ_CSS + BQGC_CSS + (wide ? BQQ_WIDE_CSS + BQGC_WIDE_CSS : '') + (lab ? BQL_CSS : '') + BQG_GROW_CSS + (wide ? BQG_GROW_WIDE_CSS : '')}</style>
+  const frame = (cls, r, title, back, body) => (<div data-mh-screen data-beat-quest-gear={`gc-${cls || tab}`} className={`mhqg bqq bqc ${cls || 'crf'} bqf-${r}`}><BeatQuestGearStyle /><ViewCss>{BQF_CSS + BQQ_CSS + BQGC_CSS + (wide ? BQQ_WIDE_CSS + BQGC_WIDE_CSS : '') + (lab ? BQL_CSS : '') + BQG_GROW_CSS + (wide ? BQG_GROW_WIDE_CSS : '')}</ViewCss>
     <div className="mhqg-hd"><ScreenHead title={title} onBack={back[1]} backLabel={back[0]} compact right={beatQuestGearHeadRight(<span className="mhqg-mat">{BQG_SHARD}<b className="num">{shards.toLocaleString()}</b></span>)} /></div>{body}</div>);
   const warn = !ready ? <p className="mhqg-warn" role="alert">装備の記録を読み込めません</p> : bad ? <p className="mhqg-warn" role="alert">できませんでした。もう一度お試しください。</p> : null, home = [backLabel, onBack], shop = `sc shop${lab ? ' lab' : ''}`;
   // できた所: 付いた刻印を大きく見せる
