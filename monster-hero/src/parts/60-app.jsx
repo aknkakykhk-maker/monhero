@@ -21648,7 +21648,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
             {total > 0 && !hasDetail && <p className="mh-win-note text-center" style={JA_WRAP_STYLE}>{jaWrap('詳細な合体履歴はこの記録には保存されていません')}</p>}
             {rows.map((h) => (
               <div key={h.no} className="mh-win-slab mh-fuse-row">
-                <span className="mh-win-disc">{h.subBaseId ? <img src={ALL_PLAYER_MONSTERS[h.subBaseId].iconUrl} alt="" className="h-full w-full object-contain"/> : null}</span>
+                <span className="mh-win-disc">{h.subBaseId ? <img src={ALL_PLAYER_MONSTERS[h.subBaseId].iconUrl} alt="" style={monsterArtStyle(ALL_PLAYER_MONSTERS[h.subBaseId].iconUrl, undefined, 'h-full w-full object-contain')} className="h-full w-full object-contain"/> : null}</span>
                 <div className="min-w-0 flex-1">
                   <div className="no"><span>{h.no}回目</span>{fusionDateText(h.timestamp) && <time>{fusionDateText(h.timestamp)}</time>}</div>
                   <div className="nm">{h.subName || h.subBaseName || '記録なし'}{h.subBaseName && <small>（{h.subBaseName}）</small>}</div>
