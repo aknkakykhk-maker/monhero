@@ -1,8 +1,9 @@
 # モンヒロ｜いま何をしてる？
 
-07:10 JST 確認 · 12月28日
+07:50 JST 確認 · 12月28日
 
 ## 最新状況（以下の過去の記録より優先）
+- **07:50 JST（12/28）照合**：main `a9c7be21` [#11251](https://github.com/aknkakykhk-maker/monhero/pull/11251)・[Pages 52182830946](https://github.com/aknkakykhk-maker/monhero/actions/runs/52182830946) 成功。攻め・守りの予測を同じ成績の目盛りで表示し、倒せる/耐えられる条件を表示（社長OK）。その前に [#11250](https://github.com/aknkakykhk-maker/monhero/pull/11250) main `7631fe86` [Pages 52180760871](https://github.com/aknkakykhk-maker/monhero/actions/runs/52180760871) 成功。重要保存6種が読めない場合の保護・復旧選択とビークエの音修正。既存消失データの回復・旧クラッシュ原因・実機確認とは別。第7〜10話のボス大技#11252は窓口候補。通常公開の印は切。新しい依頼・決裁なし、ぽっけ制作残0・稼働0。
 - **07:10 JST（12/28）照合**：main `838ac59c` 不変。データ読み取り失敗時の保護とビークエ音の修正をまとめた [#11250](https://github.com/aknkakykhk-maker/monhero/pull/11250) [CI52177638749](https://github.com/aknkakykhk-maker/monhero/actions/runs/52177638749) 成功、main未反映。第1話案内#11247 CI52176202846成功、予測ダメージ#11248 更新版CI52178440844実行中。窓口担当、追加決裁・依頼なし。ぽっけ制作残0・稼働0。通常公開・実機未確認。
 - **06:50 JST（12/28）照合**：main `838ac59c` [#11245](https://github.com/aknkakykhk-maker/monhero/pull/11245)・[Pages 52175318302](https://github.com/aknkakykhk-maker/monhero/actions/runs/52175318302) 成功。ビークエ音量4種の独立調整、事件簿音量、第1章のボスHP・攻撃/仲間加入・修行Lv範囲（終えた話の2つ先）、経験値ゲージとレベルアップの喜ぶ演出・共有経験値の表記を確認。通常公開の印は切、iPhone実機未確認。次の予測ダメージ#11248・レベルアップ音#11249・第1話案内#11247は窓口候補。新しい窓口依頼・決裁なし、ぽっけの制作残0・稼働0。
 - **06:10 JST（12/28）照合**：main `48ed1c22` 不変、合体技一覧と影の [Pages 52168861085](https://github.com/aknkakykhk-maker/monhero/actions/runs/52168861085) 成功。第1章バランス・音量・レベルアップUIを合わせた [#11245](https://github.com/aknkakykhk-maker/monhero/pull/11245) CI52169361639実行中。モンビー週次学習・タッチ診断 #11246、第1話の説明 #11247 は窓口候補。通常公開・実機は別。新しい依頼なし、ぽっけ制作残0・稼働0、追加判断なし。
