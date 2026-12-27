@@ -674,7 +674,7 @@ const BeatQuestScene = ({ b, onDone }) => {
     };
     timers.current.push(setTimeout(step, from - 20), setTimeout(finish, fx ? fx.end : sceneMs));
     const lifeStop = polish && (last.k === 'foe' || last.k === 'heal') ? beatQuestLifePlay(rootRef.current, b, last, { hit: fx ? fx.hit : 1350 / spd, end: fx ? fx.end : sceneMs, steps: fx ? fx.life : null }) : null;
-    const vanishStop = vanish && fx && fx.seatAt ? beatQuestVanishPlay({ host: rootRef.current.querySelector('.bqx-host'), b, plan: vanish, at: fx.vanishAt, hit: fx.hit, seatAt: fx.seatAt, hide: fx.hide, muted: () => !active || doneRef.current }) : null;
+    const vanishStop = vanish && fx && fx.seatAt ? beatQuestVanishPlay({ host: rootRef.current.querySelector('.bqx-host'), b, plan: vanish, at: fx.vanishAt, hit: fx.hit, seatAt: fx.seatAt, hide: fx.hide, burst: fx.burst, muted: () => !active || doneRef.current }) : null;
     return () => { active = false; if (lifeStop) lifeStop(); if (vanishStop) vanishStop(); stopFlorielSe(); clearTimeout(counter); timers.current.forEach(clearTimeout); };
   }, []);
   // 叩いた光は演奏の途中に敵へ飛ばした(BeatQuestPlayBack)。フィニッシュでは集めない(下に並ぶ粒は説明が無いと総点検 14)
@@ -3165,6 +3165,9 @@ const BeatQuestBattle = ({ st, onBack, onPlay, onLapMap = null }) => {
   // 選んでいる間は、面と絵を持たない。演奏へ入る時に手放すと、その仕事が演奏の始まりに重なって止まる(2026-12-24 に測った)
   //   戦いを開いた時は1回だけ用意して、絵を端末に読ませてから手放す。場面の前は BeatQuestFxGate が用意し直す
   React.useEffect(() => { if (!fxOn || scene || sceneWant || again) return undefined; let n = 0, t = setTimeout(function go() { if (n++ < 20 && !BEAT_QUEST_FX_STAGE.idle(b)) t = setTimeout(go, 300); else BEAT_QUEST_FX_STAGE.leave(); }, 350); return () => clearTimeout(t); }, [fxOn, scene, sceneWant, again]);
+  // 「ガッツをためる」「何もしない」の回復を、戦いの画面の上で見せる(39-beat-quest-charge.jsx)。出している間は1手前の並びのまま・技の場面は後に出す
+  const chargePrev = React.useRef(b), [chargeOn, setCharge] = React.useState(null), charge = !fxOn ? null : chargeOn && chargeOn.key === sceneKey ? chargeOn : chargePrev.current !== b ? beatQuestChargeOf(chargePrev.current, b, sceneKey) : null;
+  React.useLayoutEffect(() => { chargePrev.current = b; if (charge && charge !== chargeOn) setCharge(charge); });
   const sceneEx = !!(sceneLog && sceneLog.k === 'ex'); // EX と合体技は、専用の場面(39-beat-quest-ex-show.jsx)
   const sceneSkip = !sceneLog || sceneEx || sceneLog.k === 'heal' || sceneLog.k === 'rest' || (!!beatQuestFlorielScene(b, sceneLog) && !(fxOn && BEAT_QUEST_BOUT.of(b)));
   // 決着の場面の間は、画面の外側に出る案内の輪も隠す。body に印を付ける(:has で画面全体を調べる書き方は、演奏まで重さが残る)
@@ -3173,7 +3176,7 @@ const BeatQuestBattle = ({ st, onBack, onPlay, onLapMap = null }) => {
   const sceneDone = () => { BEAT_QUEST_SCENE_SEEN.key = sceneKey; exFresh.current = false; setScene(false);
     if (b.over && b.run && b.run.ended) { BEAT_QUEST_TURN_LIVE.back = false; if (typeof BEAT_QUEST_SCENE_SEEN.onEnd === 'function') BEAT_QUEST_SCENE_SEEN.onEnd(); return; } // 遠征の終わり: 合計の札は結果の画面が出す
     if (!beatQuestPolishOn() && !sceneEx) setTotal(true); if (BEAT_QUEST_TURN_LIVE.back) { BEAT_QUEST_TURN_LIVE.back = false; setEntering(true); } };
-  const notesReady = !!(now && !b.over && !sceneWant && !scene && !total);
+  const notesReady = !!(now && !b.over && !sceneWant && !scene && !total && !charge);
   // 次の演奏の曲を先に読む。技の場面の間は取り寄せだけ、選ぶ画面になったら広げる
   React.useEffect(() => { beatQuestSongWarm(b, !notesReady); }, [notesReady, sceneKey]);
   const noteToken = `${sceneKey}|${b.round}|${now ? now.who + ':' + now.i : ''}`;
@@ -3190,7 +3193,7 @@ const BeatQuestBattle = ({ st, onBack, onPlay, onLapMap = null }) => {
   };
   const logKnob = notesReady ? <button type="button" className="bqv-notes-btn" data-bq-battle-history aria-haspopup="dialog" onClick={(e) => showNote(e, { kind: 'log' })}>戦いの記録</button> : null;
   // 周回の戦い(39-beat-quest-auto-ui.jsx)。演出のボタンは、どの戦いにも出す
-  const lapUi = useBeatQuestLap({ b, st, ready: !sceneWant && !scene && !total, onMap: () => { beatQuestCarryStop(); void beatQuestTurnClose(); if (onLapMap) onLapMap(b.run.story); } });
+  const lapUi = useBeatQuestLap({ b, st, ready: !sceneWant && !scene && !total && !charge, onMap: () => { beatQuestCarryStop(); void beatQuestTurnClose(); if (onLapMap) onLapMap(b.run.story); } });
   const knobs = <BeatQuestLapKnobs log={logKnob ? React.cloneElement(logKnob, null, '記録') : null} loop={lapUi.loop} onLoop={lapUi.toggle} />;
   const autoKnob = (techId, no = false) => (lapUi.lap ? <button type="button" className="bqv-notes-btn bqq-auto" data-beat-quest-auto-one disabled={no || lapUi.busy} onClick={() => { void lapUi.one(techId); }}>オート</button> : null);
   const [lost, setLost] = React.useState(() => BEAT_QUEST_TURN_LOST.key), [saving, setSaving] = React.useState(false);
@@ -3291,16 +3294,17 @@ const BeatQuestBattle = ({ st, onBack, onPlay, onLapMap = null }) => {
     </div>
   );
   return (
-    <div data-mh-screen data-beat-quest data-beat-quest-battle data-bq-fx={fxOn ? '' : undefined} data-bq-foe-gone={fxOn && beatQuestFoeGone(b) ? '' : undefined} data-bq-scene-wait={fxOn && (sceneWant || scene) ? (b.over ? 'over' : '1') : undefined} className={`mhbq bqv-camp${entering ? ' bqv-entering' : ''}`}><style>{BEAT_QUEST_CSS + BEAT_QUEST_BATTLE_CSS + BEAT_QUEST_VIEW_CSS + BEAT_QUEST_TOTAL_CSS + BEAT_QUEST_CAMP_CSS + (beatQuestPolishOn() ? BEAT_QUEST_POLISH_CSS + BEAT_QUEST_FOE_STAGE_CSS + BEAT_QUEST_LIFE_CSS + BEAT_QUEST_VANISH_CSS : '') + (b.armed ? BEAT_QUEST_EX_CSS : '') + BQF_CSS + BQQ_CSS + BQQ_BATTLE_CSS + BQ_FIT_CSS}</style>
+    <div data-mh-screen data-beat-quest data-beat-quest-battle data-bq-fx={fxOn ? '' : undefined} data-bq-foe-gone={fxOn && beatQuestFoeGone(b) ? '' : undefined} data-bq-scene-wait={fxOn && (sceneWant || scene) ? (b.over ? 'over' : '1') : undefined} className={`mhbq bqv-camp${entering ? ' bqv-entering' : ''}${charge ? ' bqc-on' : ''}`}><style>{BEAT_QUEST_CSS + BEAT_QUEST_BATTLE_CSS + BEAT_QUEST_VIEW_CSS + BEAT_QUEST_TOTAL_CSS + BEAT_QUEST_CAMP_CSS + (beatQuestPolishOn() ? BEAT_QUEST_POLISH_CSS + BEAT_QUEST_FOE_STAGE_CSS + BEAT_QUEST_LIFE_CSS + BEAT_QUEST_VANISH_CSS + BEAT_QUEST_CHARGE_CSS : '') + (b.armed ? BEAT_QUEST_EX_CSS : '') + BQF_CSS + BQQ_CSS + BQQ_BATTLE_CSS + BQ_FIT_CSS}</style>
       <div className="bqv-battle-lock" ref={boardRef}>
         <div className="bqv-mast"><ScreenHead title="ビートクエスト" onBack={back} backLabel="ビートクエストへ" compact right={typeof beatQuestHeadRight === 'function' ? beatQuestHeadRight() : null} /></div>
-        <BeatQuestBattleView b={b} pred={exOn.length ? null : pred} exPick={exOn} onEx={notesReady && !lapUi.view ? exToggle : null} panel={panel} cuePaused={sceneWant || scene || !!(total && sceneLog && sceneLog.k !== 'rest')} />
+        <BeatQuestBattleView b={charge ? charge.view : b} pred={charge || exOn.length ? null : pred} exPick={exOn} onEx={notesReady && !lapUi.view ? exToggle : null} panel={panel} cuePaused={!!charge || sceneWant || scene || !!(total && sceneLog && sceneLog.k !== 'rest')} />
       </div>
       {opened ? <BeatQuestBattleNotes info={opened} b={b} onClose={() => setNote(null)} /> : null}
       {!scene && again > 0 && !sceneSkip ? <BeatQuestFxGate key={`again${again}`} b={b}><BeatQuestScene b={b} onDone={againDone} /></BeatQuestFxGate> : null}
       {!scene && !again ? <BeatQuestFxTrialPanel canLoop={!sceneSkip} onLoop={() => setAgain(1)} /> : null}
+      {charge ? <BeatQuestCharge key={`c${charge.key}`} charge={charge} onDone={() => setCharge(null)} /> : null}
       {scene && sceneEx ? <BeatQuestExShow key={sceneKey} b={b} log={sceneLog} fresh={exFresh.current} onDone={sceneDone} /> : null}
-      {scene && sceneLog && !sceneEx && beatQuestFxLen() === 'none' ? (b.run && b.run.lap ? <BeatQuestQuickNote key={`q${sceneKey}`} b={b} log={sceneLog} ms={600} onDone={sceneDone} /> : <BeatQuestPlainHit key={sceneKey} b={b} onDone={sceneDone} />) : scene && sceneLog && !sceneEx ? <BeatQuestFxGate key={sceneKey} b={b} skip={sceneSkip}><BeatQuestScene b={b} onDone={sceneDone} /></BeatQuestFxGate> : null}
+      {charge ? null : scene && sceneLog && !sceneEx && beatQuestFxLen() === 'none' ? (b.run && b.run.lap ? <BeatQuestQuickNote key={`q${sceneKey}`} b={b} log={sceneLog} ms={600} onDone={sceneDone} /> : <BeatQuestPlainHit key={sceneKey} b={b} onDone={sceneDone} />) : scene && sceneLog && !sceneEx ? <BeatQuestFxGate key={sceneKey} b={b} skip={sceneSkip}><BeatQuestScene b={b} onDone={sceneDone} /></BeatQuestFxGate> : null}
       {!scene && total && sceneLog && sceneLog.k !== 'rest' ? <BeatQuestTotal key={`t${sceneKey}`} b={b} log={sceneLog} onDone={() => setTotal(false)} /> : null}
       {gearOpen ? <BeatQuestGearSheet st={st} onClose={() => setGearOpen(false)} /> : null}
     </div>

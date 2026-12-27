@@ -472,6 +472,10 @@
       "role": "ビートクエストで倒した敵が、光と音符になって消える演出(r1226-241・242): 時刻の表 BEAT_QUEST_VANISH_T・消し方 beatQuestVanishPlan・動かす beatQuestVanishPlay。見た目と音だけ(勝ち負け・報酬・保存には触れない)"
     },
     {
+      "file": "39-beat-quest-charge.jsx",
+      "role": "ビートクエストの「ガッツをためる」「何もしない」の回復を、戦いの画面の上で見せる演出(r1226-253): 出すかを決める beatQuestChargeOf・画面 BeatQuestCharge。見た目と音だけ(戻る量・番の進みには触れない)"
+    },
+    {
       "file": "39-beat-quest-life-plate.jsx",
       "role": "ビートクエストの敵の攻撃・回復の場面に出す、味方のライフの札 BeatQuestLifePlates(名前・前→後の数字・帯)と、当たりに合わせて動かす beatQuestLifePlay(r1226-258)。見た目だけ(減る量・計算には触れない)"
     },

@@ -4,7 +4,7 @@
 // 札に出す中身: pre … 場面の始め(敵の番に先に回復した時だけ from と違う)/ from … 当たる前 / to … 当たった直後
 const beatQuestLifeRows = (b, last) => b.members.map((m, i) => {
   const at = (L, d) => (Array.isArray(L) && Number.isFinite(L[i]) ? Math.max(0, Math.min(m.hpMax, L[i])) : d), foe = last.k === 'foe', hurt = foe ? beatQuestHurtOf(last, i) : 0;
-  const to = at(last.h1, m.hp), from = foe ? beatQuestHpBefore(last, m, i, hurt) : at(last.h0, to), pre = foe ? at(last.p0, from) : from;
+  const to = at(last.h1, m.hp), from = foe ? beatQuestHpBefore(last, m, i, hurt) : at(last.h0, to), pre = foe && !(BEAT_QUEST_CHARGE_SEEN.key && BEAT_QUEST_CHARGE_SEEN.key === beatQuestSceneKey(b)) /* 回復は、戦いの画面で見せ終わっている */ ? at(last.p0, from) : from;
   return { i, m, max: Math.max(1, m.hpMax), pre, from, to, hurt, on: foe ? from > 0 && (last.target === 'all' || last.aim === i || hurt > 0) : to > from };
 });
 const BeatQuestLifePlates = ({ b, last }) => {

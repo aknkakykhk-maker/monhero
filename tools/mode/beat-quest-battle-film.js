@@ -32,7 +32,7 @@ require('./lib/beat-quest-battle-page')(async ({ page, must, ev, has, coach, fre
     const hp0 = await ev(() => BEAT_QUEST_STORE.get().battle.members.map((m) => m.hp)); await ev(() => window.__film.begin());
     const go = Math.round(lead * FPS), rows = []; let seen = 0, stop = Math.round(max * FPS), i = 0;
     for (; i < stop; i++) {
-      if (i === go) { await act(); await page.waitForTimeout(80); for (let k = 0; k < 150; k++) { const s = await ev(() => { const b = BEAT_QUEST_STORE.get().battle; return b && BEAT_QUEST_BOUT.of(b) && !document.querySelector('[data-bq-plain],[data-beat-quest-quick]') ? BEAT_QUEST_BOUT.state(b) : 'ready'; }); if (s === 'ready' || s === 'bad') break; await page.waitForTimeout(60); } } // 絵の用意は本当の時間で待つ
+      if (i === go) await act(); if (i >= go) for (let k = 0; k < 150; k++) { await page.waitForTimeout(i < go + 3 ? 40 : 0); const w = await ev(() => { window.__film.hold(); const b = BEAT_QUEST_STORE.get().battle, on = document.querySelector('[data-beat-quest-scene],.mhqs'); return !!(b && on && !document.querySelector('[data-bq-plain],[data-beat-quest-quick],[data-beat-quest-charge]') && BEAT_QUEST_BOUT.of(b) && ['wait'].includes(BEAT_QUEST_BOUT.state(b))); }); if (!w) break; await page.waitForTimeout(60); } // 絵の用意は本当の時間で待つ
       await ev((ms) => window.__film.step(ms), 1000 / FPS);
       const r = await ev((q) => { const e = document.querySelector(q); return e ? 1 : 0; }, SCN); rows.push(r); if (r) seen = i; if (seen && !r && stop > i + tail * FPS) stop = Math.min(stop, Math.round(i + tail * FPS));
       await page.screenshot({ path: path.join(d, `f${String(i).padStart(4, '0')}.jpg`), type: 'jpeg', quality: 88 });
