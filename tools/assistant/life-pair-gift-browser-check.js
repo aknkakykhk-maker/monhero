@@ -8,6 +8,8 @@
 //   ⑤ 持っていない道具を買って贈ると、ビートPは値段ぶんだけ1回引かれる
 //   ⑥ 1日3回で止まる。同じ道具は1日1回
 //   ⑧ 助手ライフの「友情」: 最初の表示で「会わせる」が下のタブに隠れず押せる(縦390・切り欠きのある縦390・縦320・横844)。押すと「予約済み」
+//   ⑨ 保存できない時は、品物も友情も前のまま・演出なし・「保存できませんでした」が出る。空いたら、そのまま贈れる
+//   ⑩ もう1つの窓が先に持ち物を書いていたら、この窓からは贈れず、端末の中身は変わらない
 //   ⑦ 字が切れない・はみ出さない・「贈る」が送らずに押せる / ページのエラーが出ない
 const { eachPage } = require('../browser/each-page'); // 同時に開く画面は3つまで・混んでいれば減らす(ほかの検査を遅くしない)
 const http = require('http'), path = require('path'), fs = require('fs');
@@ -54,8 +56,17 @@ const cut = (page, sel) => page.evaluate((s) => {
   if (shotDir) fs.mkdirSync(shotDir, { recursive: true });
   const browser = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium' });
   const errors = [];
+  const toMap = async (page) => {
+    await page.locator('[aria-label="プロフィールを開く"]').first().click();
+    // 飾り枠をもらった知らせ(プロフィールを開いた時に1回だけ)を送ってから、「助手」の扉を押す
+    for (let i = 0; i < 12 && !await page.locator('[data-assistant-peer-map]').count(); i++) {
+      await page.getByRole('button', { name: /^(次へ|閉じる|OK|わかった！?|分かった！?)$/ }).last().click({ timeout: 700 }).catch(() => {});
+      await page.locator('[data-profile-door="assistant"]').first().click({ timeout: 700 }).catch(() => {});
+    }
+    await page.locator('[data-assistant-peer-map]').waitFor();
+  };
   const open = async (w, h, { life = false, inset = false } = {}) => {
-    const page = await browser.newPage({ viewport: { width: w, height: h }, deviceScaleFactor: shotDir ? 2 : 1, timezoneId: 'Asia/Tokyo' });
+    const page = await (await browser.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: shotDir ? 2 : 1, timezoneId: 'Asia/Tokyo' })).newPage();
     page.on('pageerror', e => errors.push(`${w}x${h}: ${e}`));
     if (inset) await (await page.context().newCDPSession(page)).send('Emulation.setSafeAreaInsetsOverride', { insets: { top: 47, bottom: 34, left: 0, right: 0 } });
     if (life) await page.addInitScript(() => { localStorage.setItem('mh_assistant_life_ui_v2', 'true'); });
@@ -76,13 +87,7 @@ const cut = (page, sel) => page.evaluate((s) => {
     await page.goto(`http://localhost:${PORT}/monster-hero/index.html`, { waitUntil: 'domcontentloaded' });
     await toHome(page); await finishTalk(page);
     if (life) return page;
-    await page.locator('[aria-label="プロフィールを開く"]').first().click();
-    // 飾り枠をもらった知らせ(プロフィールを開いた時に1回だけ)を送ってから、「助手」の扉を押す
-    for (let i = 0; i < 12 && !await page.locator('[data-assistant-peer-map]').count(); i++) {
-      await page.getByRole('button', { name: /^(次へ|閉じる|OK|わかった！?|分かった！?)$/ }).last().click({ timeout: 700 }).catch(() => {});
-      await page.locator('[data-profile-door="assistant"]').first().click({ timeout: 700 }).catch(() => {});
-    }
-    await page.locator('[data-assistant-peer-map]').waitFor();
+    await toMap(page);
     return page;
   };
   const closeFx = async (page) => { for (let i = 0; i < 8; i++) { const fx = page.locator('[data-growth-fx-sheet]'); if (!await fx.count()) { await page.waitForTimeout(250); if (!await fx.count()) break; } await fx.first().click({ timeout: 1500 }).catch(() => {}); await page.waitForTimeout(350); } };
@@ -102,6 +107,51 @@ const cut = (page, sel) => page.evaluate((s) => {
       check(`④ ${fn} は、贈り終わるまで次を受けない`, from > 0 && /if \(assistantGiftBusyRef\.current\) return null;/.test(body) && body.includes(`return await ${call}(`) && /finally \{ assistantGiftBusyRef\.current = false; \}/.test(body));
     }
   }
+  // ⑨⑩ 縦320(文が長くなるので狭い画面で見る)
+  const full = async () => {
+    const page = await open(320, 568);
+    const old = await page.evaluate(() => { const rows = new Map(helpDataRows('items')); return ASSISTANT_LIFE_ITEM_KINDS.map(k => BREEDER_MARKET_ITEMS.find(i => i.id === k.itemId)).filter(i => !(rows.get(i.name) || '').endsWith(` ／ ${assistantLifeItemDesc(i)}`)).map(i => i.name); });
+    check('⑪ ヘルプの「アイテムの表」の贈り物の説明が、持ち物・交換所と同じ', !old.length, old.join(' '));
+    const openGive = async () => { if (!await page.locator(album).count()) { await page.locator(`[data-assistant-peer-row="${PAIR}"]`).click(); await page.locator(album).waitFor(); } await page.locator('[data-assistant-peer-give-sheet]').click(); await page.locator('[data-assistant-life-give-kind="gift"]').click(); };
+    const go = '[data-assistant-life-give-go]', disk = () => page.evaluate(() => JSON.stringify(Object.entries(localStorage).filter(([k]) => /^mh_(owned_items|assistant_(peer|bond|life))/.test(k)).sort()));
+    await openGive();
+    const d0 = await disk(), s0 = await state(page);
+    await page.evaluate(() => { for (let n = 1 << 22; n >= 1; n >>= 1) { try { for (;;) localStorage.setItem('zz_fill', (localStorage.getItem('zz_fill') || '') + 'x'.repeat(n)); } catch (_) {} } });
+    await twice(page, go);
+    await page.locator('[data-storage-trouble]').waitFor({ timeout: 8000 }).catch(() => {});
+    const text = await page.locator('[data-storage-trouble]').innerText().catch(() => '');
+    check('⑨ 保存できない時は「保存できませんでした」が出る', /保存できませんでした。おやつバスケットは減っていません/.test(text), text.replace(/\s+/g, ' ').slice(-90));
+    check('⑨ 演出も2人のひとことも出ない', !await page.locator('[data-growth-fx-sheet], [data-assistant-peer-talk]').count());
+    check('⑨ 知らせの字が切れない・はみ出さない(縦320)。下の窓に同じ文を二重に出さない', !(await cut(page, '[data-storage-trouble]')).length && !await page.locator('[data-assistant-peer-use-msg]').count(), (await cut(page, '[data-storage-trouble]')).join(' / '));
+    await shot(page, '縦320-保存できない');
+    const s1 = await state(page);
+    check('⑨ 端末の保存も画面の数も前のまま', await disk() === d0 && JSON.stringify([s1.peer, s1.bond, s1.left, s1.itemUse]) === JSON.stringify([s0.peer, s0.bond, s0.left, s0.itemUse]), JSON.stringify({ s0, s1 }).slice(0, 200));
+    await page.evaluate(() => localStorage.removeItem('zz_fill'));
+    await page.reload({ waitUntil: 'domcontentloaded' }); await toHome(page); await finishTalk(page);
+    check('⑨ 開き直しても、品物も友情も前のまま', await page.evaluate(() => JSON.parse(localStorage.getItem('mh_owned_items')).peer_gift) === 2);
+    await toMap(page); await openGive();
+    for (let was = '', i = 0; i < 20; i += 1) { const now = await disk(); if (now === was) break; was = now; await page.waitForTimeout(700); } // 画面を開いた時の保存が済むのを待つ(混んだ台では、比べ始めた後に書かれる)
+    const s2 = await state(page), ex = await expected(page, 'gift');
+    // ⑩ 同じ端末の別の窓が、持ち物を先に書いた
+    const other = await page.context().newPage(); await other.goto(`http://localhost:${PORT}/monster-hero/manifest.json`);
+    // もう1つの窓の書き込みが、この画面にも見えてから「前の中身」を控える。混んだ台で、見える前に控えて食い違った(2026-12-27 の CI。次の「別の窓で増えた物も残る」は通っていて、端末の中身は無事だった)。
+    // この画面が持ち物を書いていたら、書いた関数も出す
+    await page.evaluate(() => { window.__wrote = []; const set = Storage.prototype.setItem; Storage.prototype.setItem = function (k, v) { if (k === 'mh_owned_items') window.__wrote.push(`${v} ← ${String(new Error().stack).split('\n').slice(2, 7).map(x => x.trim().split(' ')[1]).join(' ← ')}`); return set.call(this, k, v); }; });
+    const theirs = await other.evaluate(() => { const o = JSON.parse(localStorage.getItem('mh_owned_items')); localStorage.setItem('mh_owned_items', JSON.stringify({ ...o, peer_gift: 1, peer_tea: 5 })); return localStorage.getItem('mh_owned_items'); });
+    const arrived = await page.waitForFunction((v) => localStorage.getItem('mh_owned_items') === v, theirs, { timeout: 8000, polling: 20 }).then(() => true, () => false);
+    const d2 = await disk();
+    await twice(page, go); await page.waitForTimeout(900);
+    const s3 = await state(page);
+    const d3 = await disk(), was = new Map(JSON.parse(d2));
+    check('⑩ もう1つの窓が先に書いていたら、端末の中身は変わらず、友情も上がらない', d3 === d2 && arrived && s3.peer === s2.peer && ex.peer > 0 && !await page.locator('[data-growth-fx-sheet]').count(),
+      `${s2.peer} → ${s3.peer} ${JSON.parse(d3).filter(([k, v]) => was.get(k) !== v).map(([k, v]) => `${k}: ${was.get(k)} → ${v}`).join(' ')}${arrived ? '' : ' 届いていない'} この画面が書いた: ${JSON.stringify(await page.evaluate(() => window.__wrote))}`);
+    await other.close();
+    await page.reload({ waitUntil: 'domcontentloaded' }); await toHome(page); await finishTalk(page); await toMap(page); await openGive();
+    await twice(page, go); await page.locator('[data-growth-fx-sheet]').waitFor({ timeout: 8000 }).catch(() => {});
+    const s4 = await state(page);
+    check('⑩ 開き直せば贈れる。別の窓で増えた物も残る', s4.owned.peer_gift === 0 && s4.owned.peer_tea === 5 && s4.peer - s2.peer === ex.peer, JSON.stringify([s4.owned, s4.peer - s2.peer]));
+    await page.context().close();
+  };
   const play = async () => {
     const page = await open(390, 844);
     check('① 関係図のいちばん上に、次の Lv にいちばん近い2人が出る', /あと\d+でLv\d+/.test(await page.locator('[data-peer-recommend]').innerText()));
@@ -176,7 +226,7 @@ const cut = (page, sel) => page.evaluate((s) => {
     await page.close();
   };
   const jobs = [play, () => look(390, 844), () => look(320, 568), () => look(844, 390), () => friends(390, 844), () => friends(390, 844, true), () => friends(320, 568), () => friends(844, 390)];
-  try { await eachPage(jobs, job => job()); }
+  try { await eachPage(jobs, job => job()); await full(); }
   catch (e) { check('途中で止まった', false, e.message.split('\n').slice(0, 4).join(' ')); }
   check('⑦ ページのエラーが出ない', errors.length === 0, errors.slice(0, 3).join(' / '));
   await browser.close(); server.close();

@@ -1066,7 +1066,7 @@ const helpDataRows = (id) => {
     case 'items':
       // マーケットで売らないアイテム(虹のプシュケー)は値段の代わりに入手方法を出す。値段の単位は売り場と同じく currency で決める
       return marketItems.filter(item => item.type === 'item' && !skipIds.has(item.id))
-        .map(item => [item.name, `${item.shop === false ? 'マーケットでは買えない' : item.currency === 'psyche' ? `虹のプシュケー${item.cost.toLocaleString()}個` : `${item.cost.toLocaleString()}ダイヤ`} ／ ${item.desc || ''}`]);
+        .map(item => [item.name, `${item.shop === false ? 'マーケットでは買えない' : item.currency === 'psyche' ? `虹のプシュケー${item.cost.toLocaleString()}個` : `${item.cost.toLocaleString()}ダイヤ`} ／ ${(typeof assistantLifeItemDesc === 'function' ? assistantLifeItemDesc(item) : item.desc) || ''}`]); // 助手に贈る物は、持ち物・交換所と同じ説明(56-assistant-life.jsx。ほかの品は desc のまま)
     // クリアでもらえる虹のプシュケー。難易度と個数は実データからそのまま作る
     case 'psycheRewards':
       return Object.entries(DIFFICULTY_SETTINGS)
