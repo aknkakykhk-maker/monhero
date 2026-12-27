@@ -502,12 +502,32 @@ const BEAT_QUEST_STORE = (() => {
     subscribe(fn) { listeners.add(fn); return () => listeners.delete(fn); },
   };
 })();
-const useBeatQuestStore = (verifyEntry = false) => {
+// 演奏から戻る時は、画面を替える前に記録を読み終える。替えてから読むと、演奏と戦いの間に「記録を読み込んでいます」の画面が一瞬はさまる(2026-12-27)。
+//   読むのは今までと同じ1回で、順番も同じ(演奏の成績を書いた後)。読めなかった時・長くかかる時は、今までどおり画面を替えて、読み込み中か読めなかった知らせを出す
+const BEAT_QUEST_RETURN = { ready: 0, busy: false }, BEAT_QUEST_RETURN_WAIT_MS = 2500;
+const beatQuestPlayReturn = (go) => {
+  if (BEAT_QUEST_RETURN.busy) return; // 戻るのを待つ間に、もう一度押された
+  BEAT_QUEST_RETURN.busy = true;
+  let done = false;
+  const once = (read) => {
+    if (done) return;
+    done = true; clearTimeout(timer); BEAT_QUEST_RETURN.busy = false;
+    BEAT_QUEST_RETURN.ready = read && BEAT_QUEST_STORE.get().entryRead === 'ready' ? Date.now() : 0;
+    go();
+  };
+  const timer = setTimeout(() => once(false), BEAT_QUEST_RETURN_WAIT_MS);
+  BEAT_QUEST_STORE.load().then(() => once(true), () => once(false));
+};
+// 戻った画面が開く時に1回だけ使える。時間がたった物は使わない
+const beatQuestReturnTake = () => { const at = BEAT_QUEST_RETURN.ready; BEAT_QUEST_RETURN.ready = 0; return at > 0 && Math.abs(Date.now() - at) < 5000; };
+const useBeatQuestStore = (verifyEntry = false, fromPlay = false) => {
   const [s, setS] = React.useState(BEAT_QUEST_STORE.get);
-  const [entryChecked, setEntryChecked] = React.useState(false);
+  const [entryChecked, setEntryChecked] = React.useState(() => fromPlay && beatQuestReturnTake());
+  const readNow = React.useRef(entryChecked); // 画面を替える直前に読み終えている
   React.useEffect(() => {
     let alive = true;
     const off = BEAT_QUEST_STORE.subscribe(setS);
+    if (readNow.current) { readNow.current = false; setS(BEAT_QUEST_STORE.get()); return () => { alive = false; off(); }; }
     const read = BEAT_QUEST_STORE.load();
     // 開き直した画面は、前の画面の「読めた」や、順番待ちの他の読込の通知では開けない。
     if (verifyEntry) void read.then(() => {
@@ -4700,7 +4720,7 @@ const BeatQuestScreen = (props) => (
 );
 const BeatQuestScreenMain = ({ onBack, onPlay }) => {
   const wide = useBeatQuestWide();
-  const st = useBeatQuestStore(true);
+  const st = useBeatQuestStore(true, true);
   // 遠征の最後の場面(倒した番の「撃破!」)を見終えたら、結果の画面へ進める(39-beat-quest-battle.jsx の beatQuestSceneDue)
   const [, sceneTick] = React.useState(0);
   React.useEffect(() => { BEAT_QUEST_SCENE_SEEN.onEnd = () => sceneTick((n) => n + 1); return () => { BEAT_QUEST_SCENE_SEEN.onEnd = null; }; }, []);
