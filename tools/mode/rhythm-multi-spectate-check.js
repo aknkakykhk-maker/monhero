@@ -293,9 +293,12 @@ const VIEW = PORTRAIT ? { width: 390, height: 844 } : { width: 844, height: 390 
     await W.evaluate((id) => RHYTHM_WATCH.focus(id), idA);
     await W.waitForTimeout(2500);
     check('見られている人(あかね)だけ判定をためる(いぶき は何もしない)', (await A.evaluate(() => Array.isArray(RHYTHM_PLAY_WATCH.jd))) && (await B.evaluate(() => RHYTHM_PLAY_WATCH.jd)) === null);
-    const playPos = await A.evaluate(() => RHYTHM_PLAY_WATCH.timeMs);
-    console.log(`  (演奏の位置 ${playPos}ms)`);
-    const chartInfo = await W.evaluate((pos) => { const v = RHYTHM_WATCH.view(); const song = RHYTHM_SONGS.find((x) => x.songId === v.songId); const who = v.people.find((x) => x.id === v.focus); const ch = song && song.difficulties[who.diff]; if (!ch) return null; const idx = []; ch.notes.forEach((n, i) => { if (n.timeMs > pos + 3000 && n.timeMs < pos + 6500) idx.push(i); }); return { n: ch.notes.length, idx, dur: ch.durationMs }; }, playPos);
+    // 曲はゲームがその場で選ぶので、ノーツのまばらな所に当たる事がある(2026-12-27 束120: 3.5秒の間に1つだけで、続きの3件も巻き添えで赤)。
+    // これから来るノーツが2つ以上ある所まで、演奏が進むのを待つ(30秒待っても無ければ、その時の数のまま赤)
+    const aheadOnce = async () => { const playPos = await A.evaluate(() => RHYTHM_PLAY_WATCH.timeMs); const info = await W.evaluate((pos) => { const v = RHYTHM_WATCH.view(); const song = RHYTHM_SONGS.find((x) => x.songId === v.songId); const who = v.people.find((x) => x.id === v.focus); const ch = song && song.difficulties[who.diff]; if (!ch) return null; const idx = []; ch.notes.forEach((n, i) => { if (n.timeMs > pos + 3000 && n.timeMs < pos + 6500) idx.push(i); }); return { n: ch.notes.length, idx, dur: ch.durationMs }; }, playPos); return info && { ...info, pos: playPos }; };
+    const notesAhead = async () => { const t = Date.now(); let v; do { v = await aheadOnce(); if (!v || v.idx.length >= 2) return v; await W.waitForTimeout(500); } while (Date.now() - t < 30000); return v; };
+    let chartInfo = await notesAhead();
+    console.log(`  (演奏の位置 ${chartInfo && chartInfo.pos}ms)`);
     console.log(`  (譜面 ${chartInfo && chartInfo.n}音・${chartInfo && chartInfo.dur}ms)`);
     check('観戦の画面が、その曲・その難易度の譜面を持っている', !!chartInfo && chartInfo.n > 0 && chartInfo.idx.length >= 2, JSON.stringify(chartInfo && { n: chartInfo.n, near: chartInfo.idx.length }));
     check('譜面の絵(canvas)が出る', (await W.locator('[data-rhythm-watch-lane]').count()) === 1);
@@ -333,7 +336,7 @@ const VIEW = PORTRAIT ? { width: 390, height: 844 } : { width: 844, height: 390 
       return { tried, hits };
     });
     let sameAt = null;
-    for (let k = 0; k < 10; k++) { sameAt = await sameAtOnce(); if (sameAt && (sameAt.skip || sameAt.tried >= 1)) break; await W.waitForTimeout(400); }
+    for (let k = 0; k < 75; k++) { sameAt = await sameAtOnce(); if (sameAt && (sameAt.skip || sameAt.tried >= 1)) break; await W.waitForTimeout(400); } // まばらな所なら、ノーツが見えるまで待つ(長くて30秒)
     check('同じ時刻・同じ譜面で、プレイ画面と同じ式のノーツの位置に、観戦もノーツを描いている', !!sameAt && (sameAt.skip || (sameAt.tried >= 1 && sameAt.hits.filter(Boolean).length >= Math.ceil(sameAt.tried / 2))), JSON.stringify(sameAt));
     // 位置の知らせ(pg)が途切れたとき: 3秒までは時計で進み、そのあとは止めて「通信を待っています」を出す
     const holdA = await W.evaluate(() => { const v = RHYTHM_WATCH.view(); const r = v.rows[v.focus]; const base = { p: r.p, pAt: r.pAt }; return { a: rhythmWatchPosition({ p: 1000, pAt: Date.now() - 2000 }), b: rhythmWatchPosition({ p: 1000, pAt: Date.now() - 5000 }), base }; });
@@ -347,6 +350,8 @@ const VIEW = PORTRAIT ? { width: 390, height: 844 } : { width: 844, height: 390 
     // 2026-11-15 r1115-161: 軽くする・演出量「最小」・省電力でも、プレイ画面と同じく奥行きの道で描く(本番の iPhone で観戦だけ2Dになった)。2Dへ戻るのは描き手が作れないときだけ
     const flatPick = await W.evaluate(() => ({ off: rhythmWatchUseFlat(), src: String(rhythmWatchUseFlat) }));
     check('観戦の道は、設定(軽くする・最小・省電力)で2Dへ落ちない(描き手が作れないときだけ2D)', flatPick.off === false && !/lightweightMode|MINIMAL|frameRateMode/.test(flatPick.src), JSON.stringify(flatPick));
+    // ここまでの手順で時間が過ぎている。先に選んだノーツが通り過ぎると、本物の見逃し(5)が先に届くので、送る直前に選び直す
+    if (chartInfo && chartInfo.idx.length) chartInfo = await notesAhead();
     if (chartInfo && chartInfo.idx.length) {
       // 演奏のループが判定のたびにやること(配列へ2つ push)を、ここで同じようにやる
       await A.evaluate((idx) => { idx.forEach((i, k) => { if (RHYTHM_PLAY_WATCH.jd !== null) RHYTHM_PLAY_WATCH.jd.push(i, k % 3); }); }, chartInfo.idx);
