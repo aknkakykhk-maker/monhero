@@ -82,5 +82,12 @@ const base = { mh_beat_quest_starter_v2: { v: 1, pick: 'Mocchi', joined: ['Tiger
   }
   { const z = boot({ ...base, mh_beat_quest_weapons_v2: { items: [{ uid: 'o1', zz: 1 }] } }); await z.store.load(); await z.late({ cleared: [1, 2, 3] }); eq(z.val('mh_beat_quest_weapons_v2'), { items: [{ uid: 'o1', zz: 1 }] }, '前の武器に触れない'); }
   { const app = part('60-app'), at = [...app.matchAll(/\/\^bq_ch\\d\+_ep\\d\+_\(([a-z0-9|]+)\)\$\//g)].map((m) => m[1].split('|')); assert(at.length >= 3 && at.every((l) => ["gift", "end1", "end2", "read"].every((k) => l.includes(k))), 'お話の画面が、受け取る場面を閉じた合図を返す'); }
+  { // 品名(r1226-295): お話の1本はお話の名前・種類の違う uid は使わない・Ⅰ〜Ⅲ の品名と重ならない
+    const g = vm.runInNewContext(`${slice(part('39-beat-quest-arm-gift'), 'const BEAT_QUEST_ARM_GIFTS', '// 渡した後の')};${slice(part('39-beat-quest-weapon'), 'const BEAT_QUEST_WEAPON_TIERS', 'const beatQuestWeaponTierMax')};({ BEAT_QUEST_ARM_GIFTS, BEAT_QUEST_ARM_GIFT_NAMES, BEAT_QUEST_WEAPON_TIERS, beatQuestArmGiftName })`);
+    const list = Object.entries(g.BEAT_QUEST_ARM_GIFTS).flatMap(([no, l]) => l.map(([form]) => g.beatQuestArmGiftName({ uid: `gift-${no}-${form}`, form }))), all = Object.values(g.BEAT_QUEST_WEAPON_TIERS).flat();
+    assert(list.every(Boolean) && new Set(list).size === list.length && Object.keys(g.BEAT_QUEST_ARM_GIFT_NAMES).length === list.length, 'お話の武器の全部に、違う品名がある');
+    assert.equal(new Set(all).size, all.length, '武器の品名に同じ名前が無い'); assert(!list.some((n) => all.includes(n)), 'お話の武器と、落ちる武器の名前が重ならない');
+    assert.equal(g.beatQuestArmGiftName({ uid: 'gift-1-spear', form: 'bell' }), ''); assert.equal(g.beatQuestArmGiftName({ uid: 'a1', form: 'spear' }), '');
+  }
   console.log('OK お話で受け取る武器: 印と武器がいっしょに入る・2回渡さない・読めない時は書かずにあとで渡す・山場の前だけ場面が出る');
 })().catch((e) => { console.error('NG', e); process.exit(1); });

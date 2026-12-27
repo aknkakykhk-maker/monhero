@@ -25,7 +25,8 @@ const BEAT_QUEST_RESUME = (() => {
   return {
     read: () => { chain = chain.then(read, read).catch(() => null); return chain; },
     edit: (fn) => { chain = chain.then(async () => { const next = fn(await read()); if (next === undefined || JSON.stringify(next) === JSON.stringify(cur)) return cur; if ((await storeSet(BEAT_QUEST_RESUME_KEY, next)) !== false) cur = next; return cur; }).catch(() => null); return chain; },
-    forget: () => { chain = chain.then(() => { cur = undefined; }); return chain; }, // 端末の値をよそで消した時(デバッグ)に読み直す
+    // 端末の値を読み直す。ゲームを2つ開いた時、よその窓が終えて消した続きを、覚えたままの値から始めない(始めると、途中までの経験値がもう一度入る)
+    fresh: () => { chain = chain.then(() => { cur = undefined; return read(); }).catch(() => null); return chain; },
   };
 })();
 // 勝った戦いから、覚える記録を作る。覚えない所では null
@@ -54,10 +55,11 @@ const beatQuestResumeBattle = (s, rec) => {
   const foes = beatQuestRunPlan({ party, boss, seed: rec.seed }); if (foes.length !== rec.foes.length || foes.some((f, i) => f.sp !== rec.foes[i])) return null;
   const b = beatQuestTurnStart({ party, boss: foes[rec.step], tier: rec.tier, equip: beatQuestEquipOf(s, true), progression: true, ch: at.ch.chapter, carry: team.map((m) => ({ hp: 1, ...(Number.isFinite(m.x) ? { x: m.x, xq: m.xq } : {}) })) });
   b.members = b.members.map((m, i) => ({ ...m, hp: Math.round(m.hpMax * team[i].hp) }));
-  return { ...b, foe: { ...b.foe, hp: 0 }, over: 'win', queue: [], run: { step: rec.step, foes, exp: rec.exp, bossDealt: 0, ended: false, gained: 0, seed: rec.seed, story: rec.no, ch: at.ch.chapter, firstClear: true, settled: rec.step, drop: [], dropTaken: '' } };
+  return { ...b, foe: { ...b.foe, hp: 0 }, over: 'win', queue: [], run: { step: rec.step, foes, exp: rec.exp, bossDealt: 0, ended: false, gained: 0, seed: rec.seed, story: rec.no, ch: at.ch.chapter, firstClear: true, settled: rec.step, farmStep: rec.step /* かけら・素材は受け取り済み */, drop: [], dropTaken: '' } };
 };
 // 続きから始める。間の場面をまだ見ていなければ、場面から。始められなければ false
 const beatQuestResumeGo = async (rec) => {
+  if (JSON.stringify(await BEAT_QUEST_RESUME.fresh()) !== JSON.stringify(rec)) return false; // 聞いている間に、よその窓で終わった・進んだ
   if (rec.seen) { beatQuestSceneSeen.add(`${rec.no}-${rec.step ? 'boss' : 'mid'}`); }
   const ok = await BEAT_QUEST_STORE.update((s) => { const battle = !s.battle && s.starter && !beatQuestStarterJoinFor(s.starter, rec.no).length ? beatQuestResumeBattle(s, rec) : null; return battle ? { battle, last: null } : null; });
   if (ok) beatQuestRunGo();
@@ -65,7 +67,7 @@ const beatQuestResumeGo = async (rec) => {
 };
 // この話に、使える続きがあるか
 const beatQuestResumeFor = async (no, p, starter) => {
-  const rec = await BEAT_QUEST_RESUME.read(); if (!rec || p.cleared.includes(no)) return null;
+  const rec = await BEAT_QUEST_RESUME.fresh(); if (!rec || p.cleared.includes(no)) return null;
   if (rec.at === 'pick') return no === 1 && !starter ? rec : null;
   return rec.no === no && starter && p.started.includes(no) && beatQuestResumeBattle(BEAT_QUEST_STORE.get(), rec) ? rec : null;
 };

@@ -60,8 +60,10 @@ const TONE = fs.readFileSync(path.join(__dirname, '..', 'node_modules', 'tone', 
     must(held.n > 0, `戦いの間は持っている(多い時 ${held.n}本 ${held.mb}MB)`);
     const drop = async () => { await ev(() => BEAT_QUEST_STORE.update(() => ({ battle: null }))); await page.waitForTimeout(300); return heldNow(); };
     if (BOSS) return;
+    // 閉じた後に残ってよい戦いの音は、名前で決める。登場の6本(戦いを開いた瞬間に鳴る)と、当たりの音が届いていない時の代わりの2本(2026-12-27 r1226-220 で足した)だけ。本数の上限も、その2本ぶんだけ 8 → 10。大きさの上限(2MB)は変えない
+    const MAY = new Set(['bq-boss-rise', 'bq-k-quake-1', 'bq-k-quake-2', 'bq-boss-slam', 'bq-foe-wave', 'bq-low-3', 'bq-k-strike-1', 'mb-guard-hit'].map((n) => `se-${n}.mp3`)), over = (d) => { const L = d.names.filter((n) => /^se-(?:mb|bt2|bq)-/.test(n) && !MAY.has(n)); return L.length ? ` 残ってはいけない ${L.join(' ')}` : ''; };
     const other = await ev(() => { Audio_.preloadSE('audio/se-ui-tap.mp3'); return new Promise((ok) => setTimeout(() => ok(Audio_.diagnose().seBufferCount), 600)); }); await drop();
-    const left = await ev(() => MEM_HELD.list ? { n: Audio_.diagnose().seBufferCount, mb: Audio_.diagnose().seBufferMB } : null); must(left.n >= 1 && left.n <= 8 && left.mb <= 2, `戦いを閉じたら戦いの音だけ手放す(${other}本 → ${left.n}本 ${left.mb}MB)`);
+    const left = await ev(() => MEM_HELD.list ? { n: Audio_.diagnose().seBufferCount, mb: Audio_.diagnose().seBufferMB, names: Audio_.diagnose().seBufferNames } : null); must(left.n >= 1 && left.n <= 10 && left.mb <= 2 && !over(left), `戦いを閉じたら戦いの音だけ手放す(${other}本 → ${left.n}本 ${left.mb}MB)${over(left)}`);
     // 手放した直後に、休まず次の戦いへ
     await ev(() => { window.__se.got.length = 0; beatQuestStoryBegin(8, 2, true); }); await wait('[data-beat-quest-battle]'); await play(1); await lag('手放した直後の戦いの最初の技'); await drop();
     // 遠征の結果の画面: 閉じる前から手放している
@@ -75,6 +77,6 @@ const TONE = fs.readFileSync(path.join(__dirname, '..', 'node_modules', 'tone', 
     await drop(); await ev(() => { beatQuestStoryBegin(8, 2, true); const B = BEAT_QUEST_BOUT, st = B.state, go = BEAT_QUEST_FX_STAGE.start, bs = B.start; window.__se.pre.clear(); window.__se.play.length = window.__se.got.length = 0; window.__se.all = true; /* 溜めの音(名前の頭がまちまち)も数える */ window.__late = { n: 0, back: () => { B.state = st; B.start = bs; BEAT_QUEST_FX_STAGE.start = go; } }; beatQuestFxSeLoad(BEAT_QUEST_STORE.get().battle); B.warm(BEAT_QUEST_STORE.get().battle);
       B.state = (b) => (st(b) === 'ready' ? 'wait' : st(b)); B.start = () => null; BEAT_QUEST_FX_STAGE.start = (o) => { const r = go(o); if (r) window.__late.n++; return r; }; });
     await wait('[data-beat-quest-battle]'); await play(3); const F = await ev(() => { const L = window.__se; window.__late.back(); return { n: window.__late.n, late: [...new Set(L.play)].filter((x) => !L.pre.has(x)) }; }); must(F.n >= 2 && !F.late.length, `舞台が間に合わず前の場面へ切り替わった${F.n}回も、鳴った音は全部先に読んである ${F.late.join(' ')}`); await lag('前の場面へ切り替わった技');
-    await drop(); const tame = await ev(() => ({ n: Audio_.diagnose().seBufferCount, mb: Audio_.diagnose().seBufferMB })); must(tame.n <= 8 && tame.mb <= 2, `切り替わった場面の溜めの音も、戦いを閉じたら手放す(${tame.n}本 ${tame.mb}MB)`);
+    await drop(); const tame = await ev(() => ({ n: Audio_.diagnose().seBufferCount, mb: Audio_.diagnose().seBufferMB, names: Audio_.diagnose().seBufferNames })); must(tame.n <= 10 && tame.mb <= 2 && !over(tame), `切り替わった場面の溜めの音も、戦いを閉じたら手放す(${tame.n}本 ${tame.mb}MB)${over(tame)}`);
   } catch (e) { bad++; console.log('NG: ' + String((e && e.message) || e).slice(0, 400)); } finally { await browser.close(); server.close(); console.log(bad ? `NG ${bad}件` : 'すべて OK'); process.exit(bad ? 1 : 0); }
 })();

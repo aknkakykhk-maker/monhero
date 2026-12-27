@@ -772,11 +772,13 @@ const CHANGELOG_STATUS = {
 // 2026-10-18 社長の判断「控えめの値に上げる」で 1 → 30。1 だとほとんど聞こえなかった(効果音 約-40dB・BGM 約-54dB)。
 // 30 は効果音 約-28dB・BGM 約-38dB(14-audio.jsx の _gainFromPct / _bgmGain)で、いきなり大きな音にはならない。
 // ミュートの解除(toggleQuickMute)は音量の値を変えず、保存している音量のまま鳴らし直す
-const DEFAULT_VOLUME = 30;
+// 2026-12-27 社長「前に決めた大きさへ戻す」(r1226-313): 11/30 に目盛りの曲線を替えた時、最初の値の30だけ置き換えていなかったので、曲が約-47dB・効果音が約-31dB に下がっていた。
+//   10/18 に決めた大きさ(曲 約-38dB・効果音 約-28dB)になる目盛りにする。音量を一度も動かしていない(保存が無い)端末だけに効く。保存した値には触らない
+const DEFAULT_SE_VOLUME = 34, DEFAULT_BGM_VOLUME = 38;
 // 本編の音量の保存値(mh_se_volume・mh_bgm_volume)を読むときの正規化(2026-11-30・台帳 r1130 音量の仕組みを本編へ)。
 //   キーの名前と 0〜100 の意味は変えない。数字(文字の数字も)は 0〜100 の1刻みに丸めて読む(前の段階の値・小数もそのまま近い目盛りへ)。
-//   読めない値(無い・壊れている)は既定 DEFAULT_VOLUME。書き戻さない(次に動かしたときに今の形で保存される)
-const normalizeVolumePct = (v, fallback = DEFAULT_VOLUME) => {
+//   読めない値(無い・壊れている)は、呼ぶ側が渡す既定(DEFAULT_SE_VOLUME・DEFAULT_BGM_VOLUME)。書き戻さない(次に動かしたときに今の形で保存される)
+const normalizeVolumePct = (v, fallback) => {
   const n = typeof v === 'number' ? v : (typeof v === 'string' && v.trim() !== '' ? Number(v) : NaN);
   return Number.isFinite(n) ? Math.max(0, Math.min(100, Math.round(n))) : fallback;
 };
