@@ -297,7 +297,9 @@ var TITLE_THUMBS = {"newyear":"data:image/jpeg;base64,/9j/2wBDAAwMDAwNDA4PDw4TFR
   // 扉の画面だけ、端末の画面の高さとの差を --mh-gap で渡して、背景を下まで伸ばす。差が無い時・ブラウザの中・横向き・大きく違う時は渡さない(今までどおり)
   window.__mhDoorGap = function () {
     try {
-      var d = !window.__mhFill.on && window.navigator.standalone === true && window.innerWidth === window.screen.width && window.innerHeight > window.innerWidth ? window.screen.height - Math.min(window.innerHeight, document.documentElement.clientHeight || Infinity) : 0;
+      // 「画面を下まで使う」が効いている時は、直した後の高さ(body の高さ)で測る。正しく伸びていれば差は0。本当の高さ(lvh)まで短く返る端末だけ、今までどおり扉を伸ばす
+      var tall = window.__mhFill.on ? (document.body ? document.body.offsetHeight : 0) : Math.min(window.innerHeight, document.documentElement.clientHeight || Infinity);
+      var d = window.navigator.standalone === true && window.innerWidth === window.screen.width && tall > window.innerWidth ? window.screen.height - tall : 0;
       var st = document.documentElement.style;
       if (d > 0 && d <= 70) st.setProperty('--mh-gap', d + 'px'); else st.removeProperty('--mh-gap');
     } catch (e) {}
@@ -306,16 +308,19 @@ var TITLE_THUMBS = {"newyear":"data:image/jpeg;base64,/9j/2wBDAAwMDAwNDA4PDw4TFR
   // innerHeight・svh・dvh・position:fixed の下の端が、時計の帯のぶん短く返る(844 の画面が 797)。lvh だけは本当の高さ。下に黒い帯が残っていた。
   // <html data-mh-fill> の間だけ、下の CSS(「画面の下まで使う」)が --mh-vh を本当の高さにし、body を重ね(fixed)の基準にする。
   // window.innerHeight を読む約140か所(🔄横の器・演出・置き場所)も同じ高さになるよう、短く返った時だけ body の高さを返す。
-  // Android・PC・ブラウザの中では何も変えない。既定は入。伸ばした所が押せない端末のために、設定の1番上の「画面を下まで使う」で切れる(mh_screen_fill_v1 が 'off' の時だけ切)
+  // Android・PC・ブラウザの中では何も変えない。既定は入。伸ばした所が押せない端末のために、設定の1番上の「画面を下まで使う」で切れる(mhdev_screen_fill_v1 が 'off' の時だけ切)
   window.__mhFill = { on: false, native: null, log: [], set: function () {
     var de = document.documentElement, on = false;
-    try { on = window.navigator.standalone === true && window.CSS.supports('height', '100lvh'); if (on && window.localStorage.getItem('mh_screen_fill_v1') === 'off') on = false; } catch (e) {}
+    try { on = window.navigator.standalone === true && window.CSS.supports('height', '100lvh'); if (on && window.localStorage.getItem('mhdev_screen_fill_v1') === 'off') on = false; } catch (e) {}
     this.on = on; if (on) de.setAttribute('data-mh-fill', ''); else de.removeAttribute('data-mh-fill');
     if (on && !this.native) try {
-      var d = Object.getOwnPropertyDescriptor(window, 'innerHeight'); this.native = d.get;
+      var d = Object.getOwnPropertyDescriptor(window, 'innerHeight');
+      if (!d || typeof d.get !== 'function') return on; // 読む関数でなく値だけを返す端末では読み替えない(読むたびにエラーになり、起動できなくなるため)。CSS の直しだけが効く
+      this.native = d.get;
       Object.defineProperty(window, 'innerHeight', { configurable: true, enumerable: true, set: d.set, get: function () {
-        var n = d.get.call(window), b = window.__mhFill.on && document.body, h = b ? b.offsetHeight : 0;
-        return h > n && h - n <= 70 ? h : n;
+        var n = d.get.call(window);
+        try { var b = window.__mhFill.on && document.body, h = b ? b.offsetHeight : 0; if (h > n && h - n <= 70) return h; } catch (e) {}
+        return n;
       } });
     } catch (e) {}
     return on;
@@ -3556,6 +3561,7 @@ if (window.__mhBootDoor) try {
   (function () {
     var l = document.getElementById('loading');
     l.innerHTML = '<div class="bd-art"><img id="mhb-thumb" class="mhb-thumb" alt=""><img id="mhb-art" class="mhb-art" data-boot-bg alt=""><i class="bd-veil"></i></div><div class="bd-slab"><i class="bd-seat"></i><i class="bd-ring" data-boot-gauge><span class="r"><i><b></b></i></span><span class="l"><i><b></b></i></span></i><span class="bd-disc" data-boot-art><i></i></span><p class="bd-label" data-boot-label>ゲームシステムを起動中</p><strong class="bd-pct" data-boot-pct>0%</strong><p class="bd-tip"><b>豆知識</b><span data-boot-tip></span></p><small class="bd-ver" id="mhb-ver"></small></div>';
+    window.__mhDoorGap(); // 見た目の決まり(CSS)がそろった所で測り直す。頭で呼んだ時は、まだ body が無い
     l.className = 'mhb is-door is-loading-door'; l.setAttribute('data-door-art', window.__mhBootArt.id); l.setAttribute('data-door-shape', window.__mhBootArt.shape);
     if (window.__mhBootArt.thumb) document.documentElement.style.setProperty('--bd-thumb', 'url("' + window.__mhBootArt.thumb + '")');
     window.__mhBootTip(); window.__mhBootTipTimer = setInterval(window.__mhBootTip, 500);

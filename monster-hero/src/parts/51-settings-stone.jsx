@@ -405,8 +405,8 @@ function SettingsTile({ mark, label, now = '', className = '', children = null, 
 }
 const SETTINGS_BGM_PEEK = Object.freeze([['home', 'HOME'], ['battle', 'バトル'], ['market', 'マーケット']]);
 // 「画面を下まで使う」(2026-12-27 社長「すぐ全員に出す」)。iPhone のホーム画面のアイコンから開いた時だけ効くので、その時だけ出す。
-// 伸ばした所が押せない端末でも自分で戻せるよう、設定の1番上(画面の上のほう)に置く。値は配る HTML の __mhFill が読む('off' のほかは入)
-const SCREEN_FILL_KEY = 'mh_screen_fill_v1';
+// 伸ばした所が押せない端末でも自分で戻せるよう、設定の1番上(画面の上のほう)に置く。値は配る HTML の __mhFill が読む('off' のほかは入)。端末ごとの事情なので mhdev_(バックアップに入らず、別の端末へ引き継がれない)
+const SCREEN_FILL_KEY = 'mhdev_screen_fill_v1';
 const screenFillSet = (on) => {
   try { localStorage.setItem(SCREEN_FILL_KEY, on ? 'on' : 'off'); } catch (e) {}
   // 開き直さずその場で切り替える。resize で、画面の大きさを覚えている所(🔄横の器など)に測り直させる
