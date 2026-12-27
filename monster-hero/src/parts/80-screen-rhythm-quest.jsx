@@ -2573,7 +2573,7 @@ const BEAT_QUEST_TRAVEL_CSS = `
 }
 :is(.mhbh-main,.mhbq-map-card,.mhbq-gate-box,.mhbq-home .mhbq-two,.mhbq-home .mhbq-ft) .mhg-plate::before,:is(.mhbh-main,.mhbq-map-card,.mhbq-gate-box,.mhbq-home .mhbq-two,.mhbq-home .mhbq-ft) .mhg-plate::after{display:none}
 [data-rhythm-hub] .mhbh-main .mhbh-bosstile{background:#482e29;border:0;border-left:3px solid #af6756;border-radius:0;box-shadow:none}
-[data-rhythm-hub] .mhbh-main{padding-inline:2px} /* 金のボタンの外の縁(1.5px)が、送れる枠の端で隠れないように(通し点検 N38) */
+[data-rhythm-hub] .mhbh-main{padding-inline:2px}[data-rhythm-hub] .mhbh-main .mhbh-go.mhg-plate{max-width:calc(100% - 3px)} /* 金のボタンの幅は、左右の余白(1.5pxずつ)を引く。右へはみ出して縁が切れていた(通し点検 N38) */
 [data-rhythm-hub] .mhbh-main .mhbh-go.mhg-plate .mhbh-go-t :is(small,.mhbh-go-no,.mhbh-go-name){color:#3d2408;text-shadow:none} /* 金の地に薄い字は読めない */
 [data-rhythm-hub].mhbh-wide .mhbh-main{grid-template-columns:minmax(0,1.24fr) minmax(min(115px,48%),1fr)}
 [data-rhythm-hub].mhbh-wide .mhbh-main .mhbh-go{min-width:0;padding:8px 10px;container:story-tile / inline-size}
