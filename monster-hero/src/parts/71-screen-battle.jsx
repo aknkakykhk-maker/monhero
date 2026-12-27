@@ -2254,6 +2254,7 @@ function BattleScreen({
   const [exPanelSlot, setExPanelSlotRaw] = useState(null);
   // スタイル式のEX(ソード・コンバージョン)は「EXスキルを使用」のあとに選択肢を出す。開き直したら選ぶ前に戻す
   const [exChoosing, setExChoosing] = useState(false);
+  const exBackHold = useFreshPressHold(`${exPanelSlot}:${exChoosing}`); // 「EXスキルを使用」を続けて押した指が、同じ所に出る「戻る」に当たらないように
   // EX の窓の中の切り替え。'ex' … EXスキル / 'status' … 能力・かかっている効果(2026-10-13)。開くたびに EXスキルから
   const [exTab, setExTab] = useState('ex');
   const setExPanelSlot = (slot) => { setExChoosing(false); setExTab('ex'); setExPanelSlotRaw(slot); };
@@ -4732,7 +4733,7 @@ function BattleScreen({
         {exPanel&&(
           <ModalSheet label={`${exPanel.monName}のEXスキル`} size="full" title={<span data-tactics-ex-mon className="block max-w-full truncate">{exPanel.monName}</span>} stone="brown" zIndex={70000} onClose={()=>setExPanelSlot(null)}
             dataProps={{'data-tactics-ex-panel':exPanel.slot}} boxProps={{'data-tactics-ex-card':''}}
-            footer={exTab!=='status'&&exChoosing&&(exPanel.targetOptions||exPanel.styleOptions)?<ModalSheetButton data-tactics-ex-choice-back onClick={()=>setExChoosing(false)}>戻る</ModalSheetButton>
+            footer={exTab!=='status'&&exChoosing&&(exPanel.targetOptions||exPanel.styleOptions)?<ModalSheetButton data-tactics-ex-choice-back onClick={exBackHold(()=>setExChoosing(false))}>戻る</ModalSheetButton>
               :<><ModalSheetButton data-tactics-ex-close back onClick={()=>setExPanelSlot(null)}>閉じる</ModalSheetButton>{exTab!=='status'&&<ModalSheetButton kind="go" data-tactics-ex-use disabled={!exPanel.check.ok} onClick={()=>{ if(exPanel.styleOptions||exPanel.targetOptions){ setExChoosing(true); return; } if(activateTacticsEx&&activateTacticsEx(exPanel.slot)) setExPanelSlot(null); }}>EXスキルを使用</ModalSheetButton>}</>}>
             {/* ★EXスキルと「能力・効果」の切り替え(2026-10-13 社長「モンスターをタップすると能力含め詳細バフも見れるように」)。
                 タップで開くのは今までどおりEXスキルの側。切り替えると、その子の能力・かかっている効果を出す */}

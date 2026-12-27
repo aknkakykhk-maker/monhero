@@ -28299,7 +28299,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
                     ふつうの折り返しでは切れる場所が無く、そのまま吹き出しの外へはみ出す。
                     どこでも折り返せるようにして、画面の外へ出ないようにする。 */}
                 {/* 案内の文は言葉の切れ目で折る(320幅で「モンヒロビー／ト」「配置距／離」と折れていた・2026-10-27) */}
-                {page.title&&<b className="mt-0.5 block text-[14px]" style={{color:'#ffe3a0',...JA_WRAP_STYLE}}>{jaWrap(String(page.title))}</b>}
+                {page.title&&<b className="mt-0.5 block text-[14px] text-[#ffe3a0]" style={JA_WRAP_STYLE}>{jaWrap(String(page.title))}</b>}
                 <span className="mt-0.5 block" style={JA_WRAP_STYLE}>{jaWrap(String(page.t).replace('{name}', breederName || 'あなた'))}</span>
               </div></div>
             </div>

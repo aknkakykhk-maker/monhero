@@ -133,6 +133,8 @@ ${RF_H} .mh-msheet.rf[data-stone=brown] .mhs-volume button{border-color:#c9963f;
 .mh-win-slab>.mh-ex-rows{margin-top:9px}
 /* EXスキル: 名前と効果が主役。決まりは下の表 */
 .mh-ex{display:flex;flex-direction:column;gap:12px}.mh-ex>div{min-width:0}
+/* だれに・どれに使うかを選ぶ間は、選ぶ所を上に出す(説明が長いと、下で切れていた) */
+@media(orientation:portrait){.mh-ex>div:has([data-tactics-ex-choices]){order:-1}}
 .mh-ex-name{display:flex;align-items:center;gap:9px}.mh-ex-name .ex{flex:none;padding:3px 8px;border-radius:6px;background:#a21caf;box-shadow:inset 0 1px 0 #ffffff59,0 0 0 1.5px #0a0605;color:#fff;font-size:13px;font-weight:900}.mh-ex-name b{min-width:0;font-size:20px;font-weight:900;line-height:1.25;color:#ffe2a0}
 .mh-ex-pill{padding:3px 10px;border-radius:6px;background:#120b0a;box-shadow:0 0 0 1px #8a7067;font-size:12px;font-weight:900;color:#d6cba9}.mh-ex-pill[data-tactics-ex-state-pill=ready]{box-shadow:0 0 0 1px #6ee7a8;color:#a7f3c8}.mh-ex-pill[data-tactics-ex-state-pill=on]{background:#a21caf;box-shadow:0 0 0 1px #f5b8ff;color:#fff}
 .mh-ex-rows{display:grid;grid-template-columns:auto minmax(0,1fr);margin:0;border:1px solid #5a443d;border-radius:10px;padding:3px 12px;background:#170f0d;box-shadow:inset 0 1px 3px #000}.mh-ex-rows>:is(dt,dd){margin:0;padding:6px 0;border-top:1px solid #ffffff17;font-size:13px;line-height:1.5}.mh-ex-rows>dt{padding-right:14px;font-size:12px;font-weight:700;color:#d6cba9}.mh-ex-rows>dd{font-weight:900;color:#fff6dc}.mh-ex-rows>dt:first-child,.mh-ex-rows>dt:first-child+dd,.mh-ex-rows>.h+dt,.mh-ex-rows>.h+dt+dd{border-top:0}.mh-ex-rows>dd.warn{color:#fdba8c}
