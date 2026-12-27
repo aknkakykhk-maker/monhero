@@ -46,6 +46,12 @@ const CHANGELOG = [
     ],
   },
   {
+    date: "2026-12-27 13:25", type:'update', group:'rhythm', status:'new', helpId:'rhythm-score-rank', title:'曲の読み込みが、どこまで進んだか分かるようになりました',
+    items:[
+      'モンヒロビートで曲が届くのに時間がかかるとき、「曲を読み込んでいます」の窓に、届いた大きさと進みの棒が出ます。',
+    ],
+  },
+  {
     date: "2026-12-27 12:51", type:'update', group:'ui', status:'new', helpId:'settings', title:'画面が替わるとき、曲が途切れにくくなりました',
     items:[
       '電波が弱いと、画面を替えたあと、次の曲が届くまで音が消えていました。',

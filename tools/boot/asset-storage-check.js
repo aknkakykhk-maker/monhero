@@ -330,7 +330,16 @@ async function gameSide() {
     const two = await page.evaluate(async ([p, k]) => { const [a, b] = await Promise.all([MH_ASSET_NET.fetchBytes(p, k), MH_ASSET_NET.fetchBytes(p, k)]); return a !== b && a.byteLength === b.byteLength; }, [small[3], manifest.files[small[3]].v]);
     check('同時に2か所から頼まれても取るのは1回で、別々の写しを渡す', two && far.length === 1);
     farMode = 'nolength';
+    const seen = (p) => page.evaluate((x) => MH_LOAD_PROGRESS.of(x), p), sized = JP ? await seen(JP) : null;
     const plain = await read(page, TOP);
+    const blank = await seen(TOP), full = manifest.files[TOP].size;
+    check('届いた量の控え: 大きさの付く返事は全部の大きさまで数え、付かない返事は大きさ 0(分からない)', (!JP || (sized && sized.got === sized.size && sized.size === manifest.files[JP].size)) && !!blank && blank.got === full && blank.size === 0, JSON.stringify({ sized, blank }));
+    // 端末にたまっていない曲を読み直す時、前に読み終えた数字(満タン)を、返事が来るまで見せない
+    farMode = 'hang'; far.length = 0;
+    const cdp = await page.context().newCDPSession(page); await cdp.send('Network.enable'); await cdp.send('Network.setCacheDisabled', { cacheDisabled: true }); // ブラウザの控えからも読ませない
+    const again = await page.evaluate(async ([p, v]) => { const box = await caches.open('mh-assets-v1'); await box.delete(new URL(`${encodeURI(p)}?v=${v}`, location.href).href); const was = MH_LOAD_PROGRESS.of(p), job = MH_ASSET_NET.fetchBytes(p, v); await new Promise((r) => setTimeout(r, 300)); const now = MH_LOAD_PROGRESS.of(p); await job; return { was, now }; }, [JP || TOP, manifest.files[JP || TOP].v]);
+    check('届いた量の控え: 読み直して返事が来ない間、前に読み終えた数字(満タン)は消える', far.length === 1 && !!again.was && again.was.got === manifest.files[JP || TOP].size && again.now === null, `${JSON.stringify(again)}・置き場 ${far.length}`);
+    await cdp.send('Network.setCacheDisabled', { cacheDisabled: false }); await cdp.detach();
     check('大きさの付かない返事でも、いちばん大きい曲が1バイトも違わない', plain.sha === sha(bytesOf(TOP)), `${TOP} ${(manifest.files[TOP].size / 1e6).toFixed(1)}MB`);
     farMode = 'ok'; far.length = 0; near.length = 0;
     // 効果音・声・ジングル。一覧に無い音(モンサクの試合など)も、鳴らす道で読む
