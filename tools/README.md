@@ -129,6 +129,7 @@ node tools/build.js --check
 | `node build-assistant-chat-digest.js` | 助手とおしゃべりの中継役が読む材料 `monster-hero/data/assistant-chat-digest.json`(ヘルプの中身・助手の人柄)を、`help.js`・`assistants.js` から作る。公開の印が付いたヘルプははぶく。`build.js` が毎回呼ぶ。`--check` で古くないかだけ見る。説明は `docs/spec/ASSISTANT_CHAT.md` |
 | `node build-card-tournament-bundle.js` | MFバトルカード大会のサーバの関数が試合を回すためのルールの写し `supabase/functions/card-tournament-run/game.js` を、カードの部品から作る。`build.js` が毎回呼ぶ。`--check` で古くないかだけ見る。説明は `docs/spec/CARD_TOURNAMENT.md` |
 | `node debug-passphrase-hash.js <合言葉>` | デバッグ設定の入口の合言葉を、塩と PBKDF2 のハッシュにして出す(2026-10-20)。出た値だけを `25-storage.jsx` の `DEBUG_PASSPHRASE_*` へ書く。合言葉そのものはソース・コミット・PR に書かない。 |
+| `node player-gift-mark.js <ギフトのid>` | その人だけに届くお詫びの宛先を、伏せた印にして出す(2026-12-27)。PLAYER ID は標準入力から打ち、出た印だけを `PLAYER_COMPENSATION_GIFTS` の `playerMarks` へ書く。ID そのものはソース・コミット・PR に書かない。 |
 | `node build-asset-manifest.js` | 事前ダウンロード(Service Worker `monster-hero/sw.js`)が使う音源・画像の一覧と版の印 `monster-hero/asset-manifest.json` を作る。`build.js` が毎回呼ぶので手で打つことはふつう無い。`--check` で古くなっていないかだけ見る(`build.js --check` も見る)。説明は `docs/spec/ASSET_PREFETCH.md` |
 | `node check-syntax.js` | `monster-hero/game-system.jsx` をBabelで変換して構文エラーが無いか確認する。**改修後は必ず実行する。** |
 | `node conflict-marker-check.js` | 配信されるファイル(`monster-hero/` の .html .js .json .css と `src/parts`)に、マージのぶつかりの印(行頭の `<<<<<<<` `=======` `>>>>>>>`)が残っていないか確認する。#5487 で `index.html` に印が残り本番の起動が止まった経緯から足した。生成物がぶつかったら `merge-main.js` で解消 → `build.js` → この検査、の順。 |
