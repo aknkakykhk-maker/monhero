@@ -16,8 +16,6 @@ const DIR = process.env.PARTS_DIR || PARTS_DIR;
 // 箱の中にあってよい窓。「部品名: 理由」。増やす前に、窓を出している間タブが消えるか・ボタンがタブの上にあるかを画面で確かめる
 const ALLOW = {
   AssistantBubble: 'メニューの外を押すための透明な幕(押すボタンは無い)',
-  RaidJackRewardList: '出している間は下のタブを消す(xmas-event-nav-browser-check.js が見ている)',
-  RaidJackRankingList: '出している間は下のタブを消す(同上)',
   CardShareDeckDetail: '下のタブがあるのは自分のプロフィールだけで、そこの札(mode="self")はこの窓を開かない',
   AssistantLifeFriendProfileVisit: 'フレンドの家は body へ出している(箱の中に描くのは ReactDOM が無い時の控えだけ)',
   XmasStoryTab: '話の窓を出している間は下のタブを消す(同上)',

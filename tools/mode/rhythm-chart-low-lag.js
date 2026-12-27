@@ -18,14 +18,19 @@ const isLowHit=onset=>!!onset&&!!onset.share&&Number(onset.share.low)>=.5&&(onse
 const isNotLow=onset=>!!onset&&!(onset.share&&Number(onset.share.low)>=.4);
 
 // timing: {beatZeroMs, gridMs}(gridMs が無ければ beatMs / subdivisionsPerBeat)
-const lowLagOf=(audio,timing=audio&&audio.timing)=>{
+// warp: 速さが動く曲の、格子の番号→ずれ(rhythm-chart-tempo-warp.js)。渡すと、その分を引いてから位相を見る(Rev.53)。
+//   引かないと位相が曲じゅうへ散って「まとまりが無い=遅れなし」と読み、16分の間隔が短い曲でキックが隣の16分へ移る(Sparkling Pink Overture は38ms/68ms)
+// 打点の時刻にかかっているずれ。格子の番号は、ずれを引いた時刻で数え直す(ずれが0.5秒もある曲では、引く前の番号だと十数ms 違う)
+const warpShiftAt=(timeMs,{beatZeroMs,gridMs},warp)=>{if(!warp||!warp.active)return 0;let shift=0;
+  for(let i=0;i<4;i++)shift=warp.at(Math.round((timeMs-shift-beatZeroMs)/gridMs));return shift;};
+const lowLagOf=(audio,timing=audio&&audio.timing,warp=null)=>{
   const gridMs=Number(timing&&timing.gridMs)||Number(timing&&timing.beatMs)/Number(timing&&timing.subdivisionsPerBeat);
   const beatZeroMs=Number(timing&&timing.beatZeroMs)||0;
   const empty={lagMs:0,detectedMs:0,gridMs,low:null,other:null};
   if(!(gridMs>0)||!Array.isArray(audio&&audio.onsets))return empty;
   const circ=list=>{
     let x=0,y=0;
-    for(const onset of list){const phase=((onset.timeMs-beatZeroMs)%gridMs+gridMs)%gridMs/gridMs*2*Math.PI;x+=Math.cos(phase);y+=Math.sin(phase);}
+    for(const onset of list){const phase=((onset.timeMs-warpShiftAt(onset.timeMs,{beatZeroMs,gridMs},warp)-beatZeroMs)%gridMs+gridMs)%gridMs/gridMs*2*Math.PI;x+=Math.cos(phase);y+=Math.sin(phase);}
     const n=list.length||1;
     return {ms:Math.atan2(y/n,x/n)/(2*Math.PI)*gridMs,r:Math.hypot(x/n,y/n),n:list.length};
   };
@@ -37,4 +42,4 @@ const lowLagOf=(audio,timing=audio&&audio.timing)=>{
   return {lagMs:usable?lag:0,detectedMs:lag,gridMs,low,other};
 };
 
-module.exports={LOW_LAG_MIN_MS,LOW_LAG_LOW_MIN_R,LOW_LAG_OTHER_MIN_R,LOW_LAG_OTHER_MAX_MS,isLowHit,isNotLow,lowLagOf};
+module.exports={LOW_LAG_MIN_MS,LOW_LAG_LOW_MIN_R,LOW_LAG_OTHER_MIN_R,LOW_LAG_OTHER_MAX_MS,isLowHit,isNotLow,lowLagOf,warpShiftAt};

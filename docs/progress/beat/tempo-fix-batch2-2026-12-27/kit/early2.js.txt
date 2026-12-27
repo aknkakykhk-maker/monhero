@@ -1,0 +1,7 @@
+// early2.js <track>… … 本当の時刻(曲線・つなぎ目こみ)で2秒より前のノーツ: 単発は外す・長押しは2秒より後の格子から始める(残り4格子以上のとき)。chart と fixed の両方
+const fs=require('fs'),R=process.cwd()+'/tools/mode/',{tempoWarpForRevision}=require(R+'rhythm-chart-tempo-warp.js'),MIN=2000;
+for(const t of process.argv.slice(2)){const f=t.replace(/_/g,'-'),au=JSON.parse(fs.readFileSync(`${R}authoring/${f}-v3-audio.json`));
+ for(const d of ['easy','normal','hard','expert','master'])for(const k of ['chart','fixed']){const p=`${R}authoring/${f}-v3-${k}-${d}.json`,raw=fs.readFileSync(p,'utf8'),c=JSON.parse(raw),g=60000/c.bpm/c.subdivisionsPerBeat,w=tempoWarpForRevision(c.chartRevision,au),at=x=>c.beatZeroMs+x*g+(w&&w.active?w.at(x):0);let n=0,m0=c.notes.filter(x=>x.monsterSlot).length;
+  c.notes=c.notes.filter(x=>{if(at(x.grid)>=MIN)return true;n++;if(x.type==='SLIDE')throw Error('slide '+p);if(x.monsterSlot)throw Error('monster '+p);if(x.type==='HOLD'){let q=x.grid;while(at(q)<MIN)q++;const left=x.durationGrids-(q-x.grid);if(left>=4){x.durationGrids=left;x.grid=q;return true;}}return false;});
+  if(n){if(c.noteCount!=null)c.noteCount=c.notes.length;const ind=/^\{\n( +)/.exec(raw);fs.writeFileSync(p,JSON.stringify(c,null,ind?ind[1].length:0)+(raw.endsWith('\n')?'\n':''));}
+  console.log(t,k,d,'直した',n,'最初',Math.round(at(Math.min(...c.notes.map(x=>x.grid)))));}}

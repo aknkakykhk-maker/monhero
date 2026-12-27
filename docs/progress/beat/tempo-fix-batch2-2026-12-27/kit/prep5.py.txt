@@ -1,0 +1,24 @@
+# 2回目の束: 曲の一覧(速さは解析が書く)・曲線・拍の表・hell-mix の拍
+import json,re,sys
+lab,kit=sys.argv[1:3];B=json.load(open(kit+'/beats4.json'))
+J={'kimimachi_loop':(0,4,'[360.038'),'sparkling_pink_overture':(0,4,'[283.019'),'mou_hitotsu_no_sekai_e':(0,4,'[320'),'erfolg':(1,3,'[281.202')}
+f=lab+'/tools/mode/authoring/rhythm-song-registry.json';r=json.load(open(f));H=open(lab+'/tools/mode/rhythm-hell-mix.js').read();T={g:open(lab+'/'+g).read() for g in('monster-hero/data/rhythm-mode.js','tools/mode/song-files/common.txt')}
+for k,(head,bar,old) in J.items():
+    s=B[k]['s'];p=B[k]['p'];C=[]
+    if k=='erfolg':p=375.0;zero=round(s[head]+sum((s[i]-s[head]-(i-head)*p) for i in range(head,len(s)-4))/(len(s)-4-head),1)
+    else:
+        n=len(s);zero=s[head]+0.;a=sum(s[i]-i*p for i in range(n))/n;zero=round(a+head*p,1)   # 格子はずれの平均が0になる所
+        import bisect
+        off=lambda x:(lambda i:s[i]+ (s[i+1]-s[i])*((x-(a+i*p))/p)-x)(max(0,min(n-2,int((x-a)//p))))
+        x=a+p*2
+        while x<a+(n-3)*p:C.append([round(x),round(off(x),1)]);x+=5000
+        r['songs'][k]['warpPoints']=C
+    r['songs'][k]['_t']=(p,zero,bar)
+    row=json.dumps([round(p,4),zero,bar]+([[],C] if C else []),separators=(',',':'),ensure_ascii=False)
+    for g in T:
+        T[g],c=re.subn(r'(?m)^(\s*)%s:%s[^\n]*\],$'%(k,re.escape(old)),lambda m:m[1]+k+':'+row+',',T[g]);print(k,g,c)
+    H,c=re.subn(r'(\n\s*%s:\{marker:\'[^\']+\',(?:track:\'[^\']+\',)?)zero:[\d.\-]+,beat:[\d.]+'%k,lambda m:m[1]+f'zero:{zero},beat:{round(p,4)}',H);print(k,'hell',c,'BPM',round(60000/p,4),'頭',zero,'曲線',len(C),C[:3],C[-1:])
+    print('CMD',k,round(60000/p,4),zero,bar)
+for k in J:r['songs'][k].pop('_t')
+json.dump(r,open(f,'w'),ensure_ascii=False,indent=1);open(f,'a').write('\n');open(lab+'/tools/mode/rhythm-hell-mix.js','w').write(H)
+for g in T:open(lab+'/'+g,'w').write(T[g])

@@ -123,6 +123,22 @@ const KEEP = /^mh_(gold|breeder_xp|breeder_points|masu_mons|owned_items|missions
       const over = await t.page.evaluate(() => { const e = document.querySelector('[data-confirm-sheet]').parentElement; return [e.scrollWidth - e.clientWidth, e.innerText.includes('垓') || /\d{1,3}(,\d{3}){7}/.test(e.innerText)]; });
       check(`⑦ ${name}: 桁の多い点でも、確認の窓からはみ出さない`, over[0] <= 0 && over[1], String(over));
       await t.app('(setShowQuitConfirm(false),setScore(1234))'); await t.page.waitForTimeout(400);
+      // ⑧ 横に細い画面でも、右の列の「カードを選ぶ」(選んだ後は「置き場所を選ぶ」)が画面の端で切れない(2026-12-27。幅736までの横画面で切れていた)
+      const cut = [], seen = [];
+      for (const [w, h] of [[568, 320], [667, 375], [736, 414], [800, 360], [812, 375], [844, 390]]) {
+        await t.page.setViewportSize({ width: w, height: h }); await t.page.waitForTimeout(400);
+        const got = await t.page.evaluate(() => {
+          const b = document.querySelector('[data-battle-action]'), hand = document.querySelector('[data-battle-hand]'), last = [...b.childNodes].pop(), keep = last.textContent;
+          return ['カードを選ぶ', '置き場所を選ぶ'].map((word) => {
+            last.textContent = word; const r = b.getBoundingClientRect(), g = document.createRange(); g.selectNodeContents(b); const w = g.getBoundingClientRect(); last.textContent = keep;
+            const hit = [...hand.querySelectorAll('button')].some((x) => { const q = x.getBoundingClientRect(); return x !== b && q.width && q.left < r.right - 1 && r.left < q.right - 1 && q.top < r.bottom - 1 && r.top < q.bottom - 1; });
+            return { right: Math.round(r.right), over: r.right > innerWidth || w.left < r.left || w.right > r.right, hit, h: r.height };
+          });
+        });
+        seen.push(`${w}:${got.map((g) => g.right).join('・')}`); if (got.some((g) => g.over || g.hit || g.h < 43.5)) cut.push(`${w}x${h} ${JSON.stringify(got)}`);
+      }
+      await t.page.setViewportSize({ width: W, height: H }); await t.page.waitForTimeout(500);
+      check(`⑧ ${name}: 横に細い画面でも「カードを選ぶ」が端で切れず、ほかのボタンに重ならない`, cut.length === 0, cut.join(' / ') || seen.join(' '));
     }
     await t.page.locator(button).tap(); await t.page.waitForTimeout(400); if (name) await t.shot(`${name}-メニュー`);
     if (name) { // ⑤ メニューの4つのボタンは同じ大きさで、字が枠からはみ出さない

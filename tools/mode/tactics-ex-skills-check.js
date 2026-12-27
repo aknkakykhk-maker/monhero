@@ -1098,7 +1098,7 @@ const use = (state, def, slot, monId, now, extra = {}) => {
   check('効き目は ref から「いま」を読む(useCallback の古い関数から呼ばれても同じ答え)',
     /const tacticsExEffectAt = \(slotIdx\) => \{\n\s*const live=tacticsExLiveRef\.current;/.test(app));
   // 発動の入口は詳細パネルの中だけ(「EXスキルを使用」と、スタイル式の選択肢)。距離枠のタップからは発動しない
-  const panelSrc = screen.slice(screen.indexOf('{exPanel&&ReactDOM.createPortal('), screen.indexOf('{showBattleMenu&&ReactDOM.createPortal('));
+  const panelSrc = screen.slice(screen.indexOf('{exPanel&&(\n          <ModalSheet'), screen.indexOf('{showBattleMenu&&ReactDOM.createPortal('));
   check('使った瞬間にその子のライフとガッツを満タンにする(ガッツ全開っちー)',
     /if\(def\.fullRecover\)\{[\s\S]{0,600}recoverTacticsGutsAt\(healTacticsAt\(units,slotIdx,hpGain\),slotIdx,gutsGain\)/.test(app)
     && /const tacticsExNow = \{ wave, turn:turnCount \};/.test(app)

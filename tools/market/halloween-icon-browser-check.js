@@ -75,9 +75,9 @@ const seed = ({ conditions }) => {
       await page.waitForTimeout(closed ? 500 : 900);
       quiet = closed ? 0 : quiet + 1;
     }
-    // 起動の窓の最後のボタンが、ギフトボックスなどへ進めてしまうことがある。HOME でなければ「ホームへ戻る」で戻る
+    // 起動の窓の最後のボタンが、ギフトボックスなどへ進めてしまうことがある。HOME でなければ「ホームへ戻る」か、画面の頭の「戻る」で戻る(難易度の画面の戻るは「戻る」だけ)
     for (let i = 0; i < 4 && !(await page.locator('button[aria-label="マーケット"]').count()); i++) {
-      await page.evaluate(() => [...document.querySelectorAll('button')].find(x => /^(ホーム|HOME)へ戻る$/i.test(x.getAttribute('aria-label') || '') || /^(ホーム|HOME)へ戻る$/i.test((x.innerText || '').trim()))?.click());
+      await page.evaluate(() => [...document.querySelectorAll('button')].find(x => /^(ホーム|HOME)へ戻る$/i.test(x.getAttribute('aria-label') || '') || /^(ホーム|HOME)へ戻る$/i.test((x.innerText || '').trim()) || (x.getAttribute('aria-label') || x.innerText || '').trim() === '戻る')?.click());
       await page.waitForTimeout(700);
     }
     await page.waitForFunction(() => !!document.querySelector('button[aria-label="マーケット"]'), { timeout: 30000 });
