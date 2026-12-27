@@ -178,6 +178,8 @@ const STATES = [
     await press('[data-assistant-life-give-cancel]');
     await press('[data-lfn-photo]'); check(`③ ${size} 次の写真 → 2人のアルバム`, await see('[data-assistant-peer-album="kiki-mua"]')); await press('[data-assistant-peer-album-close]');
     await press('[data-lfn-letters]'); check(`③ ${size} 手紙 → フレンド`, await see('[data-assistant-life-icon="visit"][aria-selected="true"]')); await press('[data-assistant-life-icon="house"]');
+    await sameDiary(page); await press('[data-assistant-life-house-diary-scene]'); check(`③ ${size} 今日あったことの「場面を見られる行」→ 場面が開き、会話が始まる`, await see('[data-assistant-life-scene]') && await see('[data-assistant-peer-talk]')); await shot(page, size, 'diary-scene');
+    await press('[data-assistant-life-scene-back]'); await page.locator('[data-assistant-life-scene]').waitFor({ state: 'detached', timeout: 15000 }); await page.evaluate(() => { document.querySelector('[data-alu-main]').scrollTop = 0; });
     await press('[data-assistant-life-today-act="watch"]'); check(`③ ${size} 2人を見る → 場面`, await see('[data-assistant-life-scene="cafe"]'));
     check(`${size} ページのエラーなし`, !page.errs.length, page.errs.join(' / '));
     await page.context().close();
