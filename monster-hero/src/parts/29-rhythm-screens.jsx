@@ -3069,7 +3069,7 @@ const RhythmHellGuide=({pageIndex,onPage,onClose})=>{
         <h2 data-rhythm-hell-guide-title>{page.title}</h2>
         <p data-rhythm-hell-guide-text>{helpWrap(page.text)}</p>
         {/* 最後のページに、はじめての HELL の目安(Lv. がいちばん低い HELL・実データから。2026-10-21 改善部 N6) */}
-        {last&&typeof rhythmHellEntryText==='function'&&rhythmHellEntryText()&&<p data-rhythm-hell-guide-entry className="mh-win-note warn" style={JA_WRAP_STYLE}>{rhythmHellEntryText()}{jaWrap('。曲によって HELL の Lv. は大きく違います。曲えらびの HELL のボタンの数字を見て選んでください。')}</p>}
+        {last&&typeof rhythmHellEntryText==='function'&&rhythmHellEntryText()&&<p data-rhythm-hell-guide-entry className="mh-win-note warn">{helpWrap(`${rhythmHellEntryText()}。HELL の Lv. は曲ごとに大きく違います。ボタンの数字を見て選んでください。`)}</p>}
       </div>
     </div>
     {nextVideo&&<video key={nextVideo.src} muted playsInline preload="auto" aria-hidden="true" tabIndex={-1} style={{position:'absolute',width:'1px',height:'1px',opacity:0,pointerEvents:'none'}}>

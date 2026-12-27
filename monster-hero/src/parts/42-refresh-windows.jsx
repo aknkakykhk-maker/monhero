@@ -31,7 +31,7 @@ ${RF_H} [data-story-stone] [data-story-buttons]>:only-child{grid-column:2}
 @media(max-height:500px) and (orientation:landscape){[data-story-stone]{--st-band:24px;--st-top:5px;--st-gap:7px}}[data-mh-view-rotation="true"] [data-story-stone]{--st-band:24px;--st-top:5px;--st-gap:7px}
 /* モンヒロビートの窓(紫の石): HELL の遊び方・マスモンの並べ替え・保存していない時・ジャケットを大きく見る窓 */
 .mh-win-stack{display:grid;gap:10px}.mh-win-stack>.mh-msheet-btn{width:100%;max-width:none}
-.mh-hell-gap{visibility:hidden}.mh-msheet-box.hell{max-width:760px}
+.mh-hell-gap{visibility:hidden}${rfLowWide('R .mh-msheet-box.prize .items{grid-template-columns:repeat(4,minmax(0,1fr))}R .mh-msheet-box.prize .mh-win-slab{padding:7px 12px}R .mh-msheet-box.prize .mh-rj-row{padding:6px 0}R .mh-msheet-box.prize .mh-rj-row:first-child{padding-top:0}R .mh-msheet-box.prize .mh-gd-note{margin-top:5px}')}.mh-msheet-box.hell{max-width:760px}
 .mh-hell h2{font-size:20px;font-weight:900;line-height:1.3;color:#fff6dc}.mh-hell p{margin-top:8px;font-size:13px;font-weight:700;line-height:1.7}.mh-hell.pic{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px 16px;align-items:start}
 .mh-msheet-box.buddy .mh-msheet-bd{height:calc(var(--mh-vh)*.62)}.mh-msheet-box.buddy .mh-win-pick{min-height:48px;gap:6px;padding:4px 8px;font-size:13px;font-weight:900;justify-content:center;text-align:center}
 ${RF_H} .mh-msheet.rf[data-stone=violet] .mh-win-tabs>button{border-color:#5a4d92;background:#1b1338}${RF_H} .mh-msheet.rf[data-stone=violet] .mh-win-tabs>button[aria-pressed=true]{border-color:#fde047;background:${rfStone('#66539a', 60, 0, '#0000')}}

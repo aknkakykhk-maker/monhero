@@ -1324,7 +1324,7 @@ function RhythmEventRewardModal({ prize, onClaim, claiming }) {
   // 週間ランキングは「イベント」ではないので、見出しと参加条件の言い方を分ける
   const weekly = event && event.kind === 'weekly';
   return (
-    <ModalSheet title={won ? '入賞おめでとうございます！' : 'ご参加ありがとうございました！'} stone="violet" zIndex={90000} dataProps={{ 'data-rhythm-event-reward': '' }}
+    <ModalSheet title={won ? '入賞おめでとうございます！' : 'ご参加ありがとうございました！'} stone="violet" size="prize" zIndex={90000} dataProps={{ 'data-rhythm-event-reward': '' }}
       footer={<ModalSheetButton kind="go" data-rhythm-event-reward-claim disabled={claiming} onClick={onClaim}>{claiming ? '受け取っています…' : '受け取る'}</ModalSheetButton>}>
       <p className="mb-2 text-center text-[13px] font-black" style={JA_WRAP_STYLE}>{jaWrap(event.name)}</p>
       <div className="mh-win-slab">
