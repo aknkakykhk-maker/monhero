@@ -1,0 +1,20 @@
+import json,os,numpy as np,librosa
+from curve import go,curve
+from run2 import env,DT
+S=json.load(open('songs.json'));out={}
+J={'kimimachi_loop':(128.2,300),'sparkling_pink_overture':(214,300),'mou_hitotsu_no_sekai_e':(185.5,300),'erfolg':(160,800)}
+for k,(b0,ti) in J.items():
+    _,z,s,p,zero,bt=go(k,b0,ti);y=np.nan_to_num(z['y'].astype(np.float32));E=env(y);T=np.arange(len(E))*DT;nb=len(s)
+    pos=lambda f:np.interp(f,np.arange(nb),s)
+    V=lambda f:np.array([E[max(0,int((t-18)/DT)):int((t+30)/DT)].max() if t<T[-1]-50 else 0 for t in pos(f)])
+    q=[round(float(V(np.arange(nb-1)+x/12).mean()),2) for x in range(12)]
+    print(k,'基準BPM',round(60000/p,2),'拍数',nb,'拍の中の12か所の強さ',q)
+    v=V(np.arange(nb-1));v=v-np.convolve(v,np.ones(25)/25,'same')
+    C=librosa.feature.chroma_cqt(y=y,sr=11025,hop_length=256);tc=np.arange(C.shape[1])*256/11025*1000
+    ch=np.array([C[:,(tc>s[i])&(tc<s[i+1])].mean(1) for i in range(nb-1)]);ch/=np.linalg.norm(ch,axis=1,keepdims=True)+1e-9;d=np.r_[0,1-(ch[1:]*ch[:-1]).sum(1)]
+    ac=lambda u:{g:round(float(np.corrcoef(u[1:-g],u[1+g:])[0,1]),2) for g in (2,3,4,5,6,8,9,12,16)}
+    print('   強さ',ac(v),'\n   和音',ac(d))
+    for g in (3,4,6,8):print('   ',g,'拍: 和音',[round(float(d[i::g].mean()/d.mean()),2) for i in range(g)],'強さ',[round(float(v[i::g].mean()),2) for i in range(g)])
+    h=nb//5;print('   区間ごとの和音の頭(4拍)',[int(np.argmax([d[a+i:a+h][::4].mean() for i in range(4)])+0)+((-a)%4 and 0) for a in range(0,nb-h,h//4*4)],'(3拍)',[int(np.argmax([d[a+i:a+h][::3].mean() for i in range(3)])) for a in range(0,nb-h,h//3*3)])
+    out[k]=dict(p=p,zero=zero,s=[round(float(x),1) for x in s]);print('   最初の拍',[round(float(x)) for x in s[:5]],'音の始まり',round(float(z['t'][0])))
+json.dump(out,open('beats4.json','w'))
