@@ -266,8 +266,9 @@ const shrinkItemLog = () => {
 const storeSet = async (key, val, shared=false) => {
   // メモリの控えにも書かない。ここへ残すと、プレビューを終えたあとも古い値が読めてしまう
   // (プレビュー中は「保存しないのが正しい」ので、失敗としては数えない)
-  if (isStorageWriteBlocked()) return true;
-  if (_otherTabCheckNeeded && document.visibilityState !== 'hidden') { checkOtherTab(); if (isStorageWriteBlocked()) return true; }
+  if (_storageWriteBlocked) return true;
+  if (_unreadableHeld) return true;
+  if (_otherTabCheckNeeded && document.visibilityState !== 'hidden') { checkOtherTab(); if (_storageWriteBlocked) return true; }
   if (_unreadableKeys.has(key)) {
     // 読めないまま始めたあとで、元の保存が読めるようになっていたら、上書きしないでもう1度窓を出す
     if ((await saveReadState(key)) === 'ok') { holdUnreadableSave(key, 'back'); return true; }
@@ -338,7 +339,8 @@ const restoreStoredRaw = (snap, entries) => {
 // 1文字も空いていない端末でも、短くする書き直しは入るので、整理で空きを作れる。
 // ★storeSet のほうは変えない。いっぱいの端末で「短くなる値だけ書ける」と、減る物(ダイヤ・ポイント)だけ残って、増える物が消える
 const storeSetCompacted = async (key, val) => {
-  if (isStorageWriteBlocked()) return true;
+  if (_storageWriteBlocked) return true;
+  if (_unreadableHeld) return true;
   try {
     if (!hasWinStorage() && typeof window !== 'undefined' && window.localStorage) {
       const raw = JSON.stringify(val);
