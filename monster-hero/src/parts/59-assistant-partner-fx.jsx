@@ -61,7 +61,7 @@ function AssistantPartnerUnlockFx({ who, cardName = '', need = 40, line = '', ef
           <div className="flex flex-col landscape:flex-row items-center justify-center gap-3 landscape:gap-6 w-full h-full" style={{ animation: 'mhPartnerRise .4s ease-out' }}>
             <img src={stand('wink')} alt="" className="object-contain max-h-[38%] landscape:max-h-[90%] max-w-[80%] landscape:max-w-[40%] min-h-0" style={{ filter: 'drop-shadow(0 0 18px rgba(255,255,255,.35))' }}/>
             <div className="w-full max-w-[380px] landscape:max-w-[420px]">
-              <div className="text-[20px] max-[359px]:text-[16px] font-black text-white text-center mb-2">{name}とできるようになったこと</div>
+              <div className="text-[20px] max-[359px]:text-[16px] [@media(max-height:360px)]:text-[16px] font-black text-white text-center mb-2">{name}とできるようになったこと</div>
               <div className="flex flex-col gap-1.5">
                 {effects.map(e => <div key={e} className="flex items-center gap-2 rounded-xl px-2.5 py-1.5 text-[12.5px] font-bold text-slate-100 border border-slate-700" style={{ background: 'rgba(15,23,42,.8)' }}><b className="text-green-400">✓</b>{e}</div>)}
               </div>
