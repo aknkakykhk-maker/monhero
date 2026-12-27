@@ -1,10 +1,10 @@
 #!/usr/bin/env node
 // ビートクエスト: 演奏が終わってから戦いの絵が出るまでの間に、別の画面が1コマも入らないか(2026-12-27。「記録を読み込んでいます」だけの深緑の画面が一瞬はさまっていた)。
-//   node tools/mode/beat-quest-play-return-check.js [--size 390x844] [--cpu 4] [--only attack,full,light,guard,ex,combo,first,quit,slow,finish] [--shots <フォルダ>] [--base <本番のアドレス>]
+//   node tools/mode/beat-quest-play-return-check.js [--size 390x844] [--cpu 4] [--only attack,full,light,guard,ex,combo,first,quit,resume,slow,finish] [--shots <フォルダ>] [--base <本番のアドレス>]
 //   画面が描き替わるたびに、いま出ている画面を控える。攻撃・防ぐ番・EX・合体技の後と、途中でやめた時、読み込みがとても遅い時(戦いの絵が出る前に止まったままにならないか)
 'use strict';
 require('./lib/beat-quest-battle-page')(async ({ page, must, ev, wait, click, has, coach, begin, fresh, until, gauge, notes, HANDS, ATK, DEF, argOf }) => {
-  const ONLY = argOf('--only', 'attack,full,light,guard,ex,combo,first,quit,slow,finish').split(',');
+  const ONLY = argOf('--only', 'attack,full,light,guard,ex,combo,first,quit,resume,slow,finish').split(',');
   // 画面が描き替わるたびに、出ている画面と時刻を控える
   await ev(() => { const L = window.__mhSeen = [], P = window.__mhLuck = { all: 0, luck: 0 }, q = (s) => { const e = document.querySelector(s); return !!(e && e.getClientRects().length); }; const at = () => {
     if (q('[data-rhythm-celebrating="1"],[data-rhythm-celebrate]')) return 'お祝いの表示'; // フルコンボの大きな表示も、この演奏では出さない
@@ -34,6 +34,11 @@ require('./lib/beat-quest-battle-page')(async ({ page, must, ev, wait, click, ha
   if (ONLY.includes('first')) { await ev(() => { localStorage.setItem('mh_beat_quest_tutorial_v2', JSON.stringify({ v: 1, seen: [] })); }); await fresh(1); await until('ally'); await begin(ATK, '第1話の攻撃'); await back('第1話の攻撃の後'); await until('foe'); await begin(DEF, '第1話の防ぐ番'); await back('第1話の防ぐ番の後'); }
   // 途中でやめた時(一時停止 → 戻る)
   if (ONLY.includes('quit')) { await fresh(); await until('ally'); await begin(ATK, '途中でやめる'); await page.waitForTimeout(3500); await ev(() => document.querySelector('[data-rhythm-pause]')?.click()); await wait('[data-rhythm-pause-exit]'); await click('[data-rhythm-pause-exit]'); await back('途中でやめた後'); }
+  // 一時停止から再開する時に台がつまって、音の時計を見に行くのが遅れた時(遅い端末)。音の時計は動いているので、「この番をやり直す」の窓を出さず、続きから始まる
+  if (ONLY.includes('resume')) { await fresh(); await until('ally'); await begin(ATK, '再開'); await notes(); await page.waitForTimeout(1500); await click('[data-rhythm-pause]'); await wait('[data-rhythm-pause-resume]');
+    await ev(() => { const was = window.setTimeout; window.__mhLate = 0; window.setTimeout = (f, d, ...a) => (d !== 40 ? was.call(window, f, d, ...a) : was.call(window, (...b) => { const end = performance.now() + 900; while (performance.now() < end); window.__mhLate += 1; f(...b); }, d, ...a)); window.__mhTimeoutBack = () => { window.setTimeout = was; }; });
+    await click('[data-rhythm-pause-resume]'); const got = await page.waitForFunction(() => (window.__mhTestHooks.rhythmSongMs() !== null ? '続き' : document.querySelector('[data-bq-audio-retry]') ? 'やり直しの窓' : ''), null, { timeout: 30000 }).then((h) => h.jsonValue(), () => '止まったまま'), late = await ev(() => { window.__mhTimeoutBack(); return window.__mhLate; });
+    must(got === '続き' && late >= 2, `再開の時に台が0.9秒ずつ${late}回つまっても: ${got}(続き のはず)`); if (got === '続き') { await click('[data-rhythm-pause]'); await wait('[data-rhythm-pause-exit]'); await click('[data-rhythm-pause-exit]'); } else await click('[data-bq-audio-exit]'); await back('再開の後でやめた後'); }
   // 記録の鍵をほかの窓が長く持っている時: 演奏の絵のまま止まり続けず、読み込み中の画面(戻るボタンつき)を出して、読めたら戦いへ
   if (ONLY.includes('slow')) { await fresh(); await until('ally'); await begin(ATK, '遅い読み込み'); await page.waitForTimeout(3500); await ev(() => document.querySelector('[data-rhythm-pause]')?.click()); await wait('[data-rhythm-pause-exit]'); await ev(() => new Promise((ok) => { void navigator.locks.request('beat-quest-save', () => { ok(); return new Promise((r) => setTimeout(r, 4000)); }); })); await click('[data-rhythm-pause-exit]');
     const read = await wait('[data-beat-quest-tavern-recovery]', 4000).then(() => true, () => false), end = await wait('[data-beat-quest-battle]', 12000).then(() => true, () => false); must(read && end, `読み込みが4秒かかる時: ${read ? '読み込み中の画面が出て' : '読み込み中の画面が出ない'}、${end ? '戦いへ戻る' : '戦いへ戻らない'}`); }

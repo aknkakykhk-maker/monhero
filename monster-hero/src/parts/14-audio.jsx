@@ -2217,7 +2217,7 @@ const Audio_ = (() => {
     let ctx = audioCtx, mark = ctx?.currentTime;
     while (quest.current() && performance.now() < end) {
       await new Promise(resolve => setTimeout(resolve, 40));
-      if (!quest.current() || performance.now() >= end) return false;
+      if (!quest.current()) return false; // 台がつまって見に行くのが limit より遅れても、時計が動いていれば音は生きている。時間だけで断ると、遅い端末で一時停止から戻れない
       if (ctx !== audioCtx) { ctx = audioCtx; mark = ctx?.currentTime; }
       if (ctx?.state === 'running' && ctx.currentTime - mark >= .012) return true;
     }
