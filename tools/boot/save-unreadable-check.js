@@ -36,6 +36,32 @@ const open = (data, closed = () => false) => {
   s = open({ mh_bgm_volume: '{こわれた' });
   check('ほかの設定は、今までどおり既定値で進む', await s.storeGet('mh_bgm_volume', 50) === 50 && !s.isStorageWriteBlocked());
 
+  // 形が違う物も「読めない」。空っぽは「無い」と同じ
+  for (const [key, raw] of [['mh_owned_items', '[1]'], ['mh_owned_items', '"x"'], ['mh_gold', '{"a":1}'], ['mh_masu_mons', '{"a":1}'], ['mh_gifts', '7']]) {
+    s = open({ [key]: raw }); await s.storeGet(key, null); await s.storeSet(key, null);
+    check(`形が違えば、上書きしないで窓を出す: ${key} ${raw}`, s.map.get(key) === raw && s.unreadableSaveNames().length === 1);
+  }
+  for (const [key, raw, next] of [['mh_owned_items', 'null', { a: 1 }], ['mh_owned_items', '[]', { a: 1 }], ['mh_gold', 'null', 5], ['mh_gold', '"12"', 5], ['mh_gifts', '[]', [1]]]) {
+    s = open({ [key]: raw }); await s.storeGet(key, 0);
+    check(`空っぽ・数の文字は、今までどおり書ける: ${key} ${raw}`, await s.storeSet(key, next) === true && s.map.get(key) === JSON.stringify(next) && s.unreadableSaveNames().length === 0);
+  }
+  // 遊んでいる途中に、端末の中身が読めなくなった時
+  for (const raw of ['{', '[1]', '"x"']) {
+    s = open({ mh_owned_items: '{"a":9,"b":2}' }); await s.storeGet('mh_owned_items', {});
+    s.map.set('mh_owned_items', raw);
+    const emptied = await s.storeSet('mh_owned_items', { a: 8 });
+    const untouched = s.map.get('mh_owned_items') === raw;
+    check(`途中で壊れた(${raw}): 控えを残してから、正しい中身で書き直す。品が欠けた中身では書かない`, emptied === false && untouched
+      && await s.storeSet('mh_owned_items', { a: 8, b: 2 }) === true && s.map.get('mh_owned_items') === '{"a":8,"b":2}' && s.map.get('mh_corrupt_mh_owned_items_v1') === raw && s.unreadableSaveNames().length === 0);
+  }
+  s = open({ mh_owned_items: '{"a":9}' }); s.map.set('mh_owned_items', '{');
+  check('1度も正しく読めていなければ、書かずに窓を出す', await s.storeSet('mh_owned_items', { a: 1 }) === false && s.map.get('mh_owned_items') === '{' && s.unreadableSaveNames().length === 1);
+  let noStash = false;
+  s = open({ mh_gold: '500' }, (k) => noStash && k.startsWith('mh_corrupt_')); await s.storeGet('mh_gold', 0); s.map.set('mh_gold', '{'); noStash = true;
+  check('途中で壊れて、控えも残せない時は書かない', await s.storeSet('mh_gold', 499) === false && s.map.get('mh_gold') === '{');
+  s = open({ mh_owned_items: '{"a":9}' }); await s.storeGet('mh_owned_items', {}); s.map.delete('mh_owned_items');
+  check('端末から消えていた時は、手元の中身で書ける', await s.storeSet('mh_owned_items', { a: 8 }) === true && s.map.get('mh_owned_items') === '{"a":8}');
+
   let left = 3;
   s = open({ mh_gold: '500' }, (k) => k === 'mh_gold' && left-- > 0);
   check('いっときだけ読めない時は、読み直して元の値になる', await s.storeGet('mh_gold', 0) === 500 && s.unreadableSaveNames().length === 0);
