@@ -398,7 +398,7 @@ const released = /const TACTICS_EX_SKILLS_RELEASE = true/.test(
       await page.waitForTimeout(400);
       const scanAtk = await page.evaluate((i) => Number((document.querySelector(`[data-tactics-status-slot="${i}"] [data-tactics-status-stat="atk"]`)?.childNodes[0]?.textContent || '').replace(/,/g, '')), mSlot);
       check('ちからのいまの値は「ステータス」の値と同じ', Number.isFinite(atkNow) && atkNow === scanAtk, `詳細 ${atkNow} / ステータス ${scanAtk}`);
-      await page.evaluate(() => [...document.querySelectorAll('button')].find((x) => x.offsetParent && x.textContent.trim() === '戻る')?.click());
+      await page.evaluate(() => document.querySelector('[role=dialog][aria-label="勇者モンのステータス"] .mh-msheet-ft button')?.click());
       await page.waitForTimeout(400);
       // ③ カードを選んでいるときは、押すとカードが置かれ、詳細は開かない
       // ③ カードを選んでいる途中の枠のタップ(カードの置き場所の操作)は、WAVE1は勇者モン1体でカードがすぐ置かれ、ブラウザでは作れない。

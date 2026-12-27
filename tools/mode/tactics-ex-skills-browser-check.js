@@ -255,7 +255,7 @@ const released = /const TACTICS_EX_SKILLS_RELEASE = true/.test(
       await page.locator('[data-battle-quit]').dispatchEvent('click');
       await page.waitForTimeout(600);
       await page.evaluate(() => {
-        const b = [...document.querySelectorAll('button')].find(x => !x.disabled && x.textContent.trim() === '降参する');
+        const b = [...document.querySelectorAll('button')].find(x => !x.disabled && x.textContent.trim() === 'あきらめる');
         if (b) b.click();
       });
       await page.waitForTimeout(1500);
@@ -366,8 +366,9 @@ const released = /const TACTICS_EX_SKILLS_RELEASE = true/.test(
     }, gSlot);
     check('ステータス画面にも 力295(元220)・丈夫さ0(元150)・EXの状態が出る', !!scan && /^295/.test(scan.atk) && /元220/.test(scan.atk)
       && /^0/.test(scan.def) && /元150/.test(scan.def) && /捨て身/.test(scan.ex) && /効果中/.test(scan.ex), JSON.stringify(scan));
-    await page.evaluate(() => { const b = [...document.querySelectorAll('button')].find(x => x.textContent.trim() === '戻る' && x.offsetParent); if (b) b.click(); });
+    await page.evaluate(() => document.querySelector('[role="dialog"][aria-label="勇者モンのステータス"] [data-mh-back]')?.click());
     await page.waitForTimeout(500);
+    check('ステータスの窓が「閉じる」で閉じる', await page.locator('[role="dialog"][aria-label="勇者モンのステータス"]').count() === 0);
     await tapSlot(gSlot);
     p = await panel();
     check('同じターンにもう一度は使えない', !!p && !p.canUse, p && p.why);
