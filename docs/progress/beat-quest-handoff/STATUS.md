@@ -1,8 +1,9 @@
 # モンヒロ｜いま何をしてる？
 
-05:50 JST 確認 · 12月28日
+06:10 JST 確認 · 12月28日
 
 ## 最新状況（以下の過去の記録より優先）
+- **06:10 JST（12/28）照合**：main `48ed1c22` 不変、合体技一覧と影の [Pages 52168861085](https://github.com/aknkakykhk-maker/monhero/actions/runs/52168861085) 成功。第1章バランス・音量・レベルアップUIを合わせた [#11245](https://github.com/aknkakykhk-maker/monhero/pull/11245) CI52169361639実行中。モンビー週次学習・タッチ診断 #11246、第1話の説明 #11247 は窓口候補。通常公開・実機は別。新しい依頼なし、ぽっけ制作残0・稼働0、追加判断なし。
 - **05:50 JST（12/28）照合**：main `48ed1c22` [#11241](https://github.com/aknkakykhk-maker/monhero/pull/11241) に合体技一覧・演出3つが取り込まれた。差分でぽっけの影PNG正本と属性別 `who-*.webp` 7点を確認、[README・写真6-kage.jpg](https://github.com/aknkakykhk-maker/monhero/tree/48ed1c22958a675f00e1591de3729d519ce58d61/docs/progress/beat-quest-gattai-mitame-2026-12-28) にも差し替え明記。[Pages 52168861085](https://github.com/aknkakykhk-maker/monhero/actions/runs/52168861085) 実行中。第1章バランス#11242・経験値UI#11243 は窓口の候補、6属性の印の実装は未確認。通常公開・iPhone実機は別。新依頼なし、ぽっけ制作残0・稼働0、追加判断なし。
 - **05:10 JST（12/28）照合**：main `a95b6cc3` 不変。影の差し替えを含む図鑑#11239更新版 [CI52158430058](https://github.com/aknkakykhk-maker/monhero/actions/runs/52158430058) 成功。演出を加えた束#11241更新版 `596ce440` CI52163428746実行中。第1章のバランス#11242 CI52160666062失敗、担当の再検査待ち。通常公開・実機は別、ぽっけ側制作残0、追加判断なし。
 - **04:50 JST（12/28）照合**：main `a95b6cc3` [#11238](https://github.com/aknkakykhk-maker/monhero/pull/11238)・[Pages 52159352424](https://github.com/aknkakykhk-maker/monhero/actions/runs/52159352424) 成功。新戦闘曲 FIRST CLASH／TITAN'S MARCH／FATEBREAKER の音源3点追加を差分で確認。手下・中ボス・ボスに分岐し、ムーの3形態は現行ボステーマ維持。専用曲の最終選択は第12章時に窓口確認予定。モンビー用ID/全曲音源は準備済み、モンビー曲としての公開はまだ別。武器ごとの技・第1話案内・体験版終わり・敵の影・雷桜三連撃もmain入り（公開印は切）。図鑑と戦闘演出の束 [#11241](https://github.com/aknkakykhk-maker/monhero/pull/11241) CI52159844925 shard7失敗、#11239更新先端 `364bf508` CI52158430058実行中。窓口側担当、実機未確認、ぽっけ制作残0、追加判断を求める新依頼なし。
