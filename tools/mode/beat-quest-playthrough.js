@@ -23,6 +23,8 @@ const STOP_EP = Number(opt('--until', '10'));
 // --read-eps 9,18 … その話のお話を飛ばさず読み進めて回想(data-story-memory)を見る
 const STATE = opt('--state', '') ? JSON.parse(fs.readFileSync(opt('--state', ''), 'utf8')) : null;
 const READ_EPS = opt('--read-eps', '9').split(',').map(Number).filter(Boolean);
+// --island … デバッグの「第2章を試す」「第3章を試す」を入れた形で始める(第20話クリアの --state と組む)。箱の遊びは1つずつ開け、おまかせも使う
+const ISLAND = args.includes('--island');
 const RELOAD_AT = Number(opt('--reload-at', '0')); // その話をクリアして地図に戻ったら1回だけ再読込する(途中で閉じても続きから遊べるか)
 const PORT = 8100 + Math.floor(Math.random() * 800);
 fs.mkdirSync(OUT, { recursive: true });
@@ -108,6 +110,7 @@ const OVERFLOW = () => {
   // 手元で書き換えた JS を再読込のあとも使うよう、キャッシュを切る(--release・--all-chapters の書き換えが消えないように)
   try { const cdp0 = await ctx.newCDPSession(page); await cdp0.send('Network.enable'); await cdp0.send('Network.setCacheDisabled', { cacheDisabled: true }); } catch (_) { /* 切れなくても続ける */ }
   if (args.includes('--full')) await page.addInitScript(() => { window.__mhBeatQuestFull = true; });
+  if (ISLAND) await page.addInitScript(() => { window.__mhBeatQuestPortTry = window.__mhBeatQuestIslandTry = true; });
   if (args.includes('--release')) await page.addInitScript(() => { window.__mhPtRelease = true; });
   await page.addInitScript(INIT);
   if (STATE) await page.addInitScript((st) => { if (sessionStorage.getItem('mh_pt_state')) return; for (const [k, v] of Object.entries(st)) localStorage.setItem(k, v); sessionStorage.setItem('mh_pt_state', '1'); }, STATE);
@@ -185,6 +188,13 @@ const OVERFLOW = () => {
       if (!seenSig.has(`coach:${key}`)) { seenSig.add(`coach:${key}`); report.coach.push(coach); say(`  案内: ${coach}`); await shot(`coach-${key}`); }
       const did = await ev(() => { const c = [...document.querySelectorAll('[data-beat-quest-coach]')].find((e) => e.offsetParent || e.getClientRects().length); const b = c && [...c.querySelectorAll('button')].find((x) => !x.disabled); if (b) { b.click(); return true; } return false; });
       if (did) { await page.waitForTimeout(500); continue; }
+    }
+    if (ISLAND && await page.locator('[data-bq-box]').count()) {
+      const box = await ev(() => { const e = document.querySelector('[data-bq-box]'); return `${e.dataset.bqBox}:${e.querySelectorAll('[data-bq-lid][data-open]').length}`; }), kind = box.split(':')[0];
+      if (!seenSig.has(`box:${box}`)) { seenSig.add(`box:${box}`); await page.waitForTimeout(600); await shot(`box-${box.replace(':', '-')}`); say(`  箱の遊び: ${box}`); }
+      if (kind === 'cape') { await clickSel('[data-bq-box-next]') || await clickSel('[data-bq-box-one]:not([disabled])'); }
+      else { await clickSel('[data-bq-box-assist]'); await page.waitForTimeout(500); await shot(`box-${kind}-ready`); await clickSel('[data-bq-box-next]'); }
+      await page.waitForTimeout(500); if (kind !== 'cape' && await page.locator(`[data-bq-box="${kind}"]`).count()) say(`  ★箱が閉じない: ${kind}`); continue;
     }
     if (scr === 'オープニング') { if (!seenSig.has('op')) { seenSig.add('op'); await page.waitForTimeout(1500); await shot('opening'); } if (!(await clickSel('[data-beat-quest-opening-skip]'))) await clickSel('[data-beat-quest-opening-go]'); await page.waitForTimeout(800); continue; }
     if (scr === 'お話' && !seenSig.has('starter') && !seenSig.has('prologue-done')) {
