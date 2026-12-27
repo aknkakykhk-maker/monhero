@@ -4975,37 +4975,33 @@ function SoulBattleEffects({
   soulCoordinationCardBonus, unifiedSpecialDefense,
 }) {
   return (
-<div data-soul-battle-effects className="fixed inset-0 flex flex-col bg-slate-950 text-white" style={{position:'fixed',inset:0,zIndex:41000,paddingTop:'calc(.75rem + env(safe-area-inset-top))',paddingBottom:'calc(.75rem + env(safe-area-inset-bottom))'}}>
-    <div className="shrink-0 flex items-center justify-between gap-3 border-b border-sky-400/20 px-4 pb-3">
-      <div><div className="text-[10px] font-black tracking-[.25em] text-sky-400">SOUL RANK</div><h3 className="text-lg font-black text-sky-100">魂格効果</h3></div>
-      <button type="button" onClick={()=>setShowSoulBattleEffects(false)} className="min-h-[44px] min-w-[64px] rounded-full bg-white/10 px-4 text-[11px] font-black active:scale-95">閉じる</button>
-    </div>
-    <div className="flex-1 min-h-0 overflow-y-auto mh-scroll px-4 py-3 space-y-3">
-      <section className="rounded-2xl border border-sky-400/30 bg-sky-950/25 p-3">
-        <div className="mb-2 text-[10px] font-black text-sky-200">パーティ効果</div>
-        <div className="grid grid-cols-2 gap-2 text-[10px]">
-          <div className="rounded-xl bg-black/30 p-2"><span className="block text-slate-400">被ダメージ</span><b className="text-emerald-300">-{(Math.round(soulBattleParty.damageReduction*10)/10)}%</b></div>
-          <div className="rounded-xl bg-black/30 p-2"><span className="block text-slate-400">特殊防御率</span><b className="text-cyan-300">{(Math.round(unifiedSpecialDefense.rate*10)/10)}%</b></div>
-          <div className="rounded-xl bg-black/30 p-2"><span className="block text-slate-400">回避 / 反射 / 吸収</span><b className="text-slate-100">{(Math.round(unifiedSpecialDefense.evasion*10)/10)} / {(Math.round(unifiedSpecialDefense.reflect*10)/10)} / {(Math.round(unifiedSpecialDefense.absorb*10)/10)}%</b></div>
-          <div className="rounded-xl bg-black/30 p-2"><span className="block text-slate-400">威圧</span><b className="text-violet-300">{(Math.round(battleIntimidate*10)/10)}%</b></div>
-          <div className="rounded-xl bg-black/30 p-2"><span className="block text-slate-400">自動ガッツ回復</span><b className="text-amber-300">×{soulBattleParty.autoGutsMultiplier.toFixed(2)}</b></div>
-          <div className="rounded-xl bg-black/30 p-2"><span className="block text-slate-400">使えるカード</span><b className="text-sky-300">{soulCoordinationCardBonus>0?'+1':'変化なし'}</b></div>
-        </div>
-        {unifiedSpecialDefense.rate>0&&<div className="mt-2 text-[10px] leading-relaxed text-slate-400">特殊防御が発動した場合、回避・反射・吸収の比率から1つだけ発動します。</div>}
+<ModalSheet title="魂格効果" size="full" stone="brown" zIndex={41000} onClose={()=>setShowSoulBattleEffects(false)} dataProps={{'data-soul-battle-effects':''}}>
+    <div className="mh-win-cols">
+      <section>
+        <h4 className="mh-win-h">パーティ効果</h4>
+        <WinRows rows={[
+          ['被ダメージ', `-${Math.round(soulBattleParty.damageReduction*10)/10}%`],
+          ['特殊防御率', `${Math.round(unifiedSpecialDefense.rate*10)/10}%`],
+          ['回避 / 反射 / 吸収', `${Math.round(unifiedSpecialDefense.evasion*10)/10} / ${Math.round(unifiedSpecialDefense.reflect*10)/10} / ${Math.round(unifiedSpecialDefense.absorb*10)/10}%`],
+          ['威圧', `${Math.round(battleIntimidate*10)/10}%`],
+          ['自動ガッツ回復', `×${soulBattleParty.autoGutsMultiplier.toFixed(2)}`],
+          ['使えるカード', soulCoordinationCardBonus>0?'+1':'変化なし'],
+        ]}/>
+        {unifiedSpecialDefense.rate>0&&<p className="mh-win-note small mt-2" style={JA_WRAP_STYLE}>{jaWrap('特殊防御が発動した場合、回避・反射・吸収の比率から1つだけ発動します。')}</p>}
       </section>
-      <section className="space-y-2">
-        <div className="text-[10px] font-black text-sky-200">参加中マスモン</div>
+      <section className="flex flex-col gap-2">
+        <h4 className="mh-win-h !mb-0">参加中マスモン</h4>
         {battleSoulMasus.filter(m=>normalizeSoulRankStage(m.soulRankStage)>0).map(masu=>{
           const stage=normalizeSoulRankStage(masu.soulRankStage);
           const active=SOUL_TRAIT_DEFINITIONS.filter(t=>soulTraitLevel(masu,t.id)>0);
           const base=ALL_PLAYER_MONSTERS[masu.baseId];
-          return <div key={masu.id} className="rounded-2xl border border-white/10 bg-slate-900/70 p-3">
-            <div className="flex items-center justify-between gap-2"><b className="truncate text-[11px]">{masu.name||base?.name||'マスモン'}</b><span className="shrink-0 rounded-full border border-sky-400/30 bg-sky-950/50 px-2 py-1 text-[10px] font-black text-sky-200">魂格{['','Ⅰ','Ⅱ','Ⅲ','Ⅳ','Ⅴ'][stage]}</span></div>
-            {active.length>0?<div className="mt-2 flex flex-wrap gap-1">{active.map(t=><span key={t.id} className="rounded-lg border border-white/10 bg-black/30 px-2 py-1 text-[10px]"><b className="text-slate-200">{t.name}</b> <span className="text-sky-300">{formatSoulTraitEffect(t,soulTraitEffectValue(masu,t.id))}</span></span>)}</div>:<div className="mt-2 text-[10px] text-slate-500">振り分け済みの魂格特性はありません。</div>}
+          return <div key={masu.id} className="mh-win-slab">
+            <div className="flex items-center justify-between gap-2"><b className="min-w-0 text-[14px]" style={{overflowWrap:'anywhere'}}>{masu.name||base?.name||'マスモン'}</b><span className="mh-ex-pill shrink-0">魂格{['','Ⅰ','Ⅱ','Ⅲ','Ⅳ','Ⅴ'][stage]}</span></div>
+            {active.length>0?<dl className="mh-ex-rows mt-2">{active.map(t=><React.Fragment key={t.id}><dt>{t.name}</dt><dd>{formatSoulTraitEffect(t,soulTraitEffectValue(masu,t.id))}</dd></React.Fragment>)}</dl>:<p className="mh-win-note small mt-1">振り分け済みの魂格特性はありません。</p>}
           </div>;
         })}
       </section>
     </div>
-  </div>
+  </ModalSheet>
   );
 }

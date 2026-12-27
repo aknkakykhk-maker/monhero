@@ -470,6 +470,8 @@ function MonsterHeroGame() {
   // (2026-10-01・本番の5か所がブラウザ標準のままで、ゲームの見た目と合っていなかった)
   const [confirmRequest, setConfirmRequest] = useState(null);
   const askConfirm = (opts) => new Promise(resolve => setConfirmRequest({ ...opts, resolve }));
+  // ボタンが「閉じる」だけの知らせ。ブラウザ標準の window.alert の代わり(待たせない)
+  const [noticeText, setNoticeText] = useState('');
   const answerConfirm = (ok) => setConfirmRequest(current => { if (current) current.resolve(!!ok); return null; });
   // 開発中にアイコンの顔位置を合わせるための一時値。保存領域には書き込まない。
   // 中身は固定の一覧だけから決まるので、最初の1回だけ作る
@@ -9711,7 +9713,7 @@ function MonsterHeroGame() {
       { key:'mh_masu_mons', before:currentMons, next },
     ], storeGet, storeSet);
     if (!saved) {
-      window.alert('一括設定を保存できませんでした。もう1度お試しください。');
+      setNoticeText('一括設定を保存できませんでした。もう1度お試しください。');
       return false;
     }
     masuMonsRef.current = next;
@@ -9729,7 +9731,7 @@ function MonsterHeroGame() {
       { key:AUTO_SETTINGS_KEY, before:autoSettings, next:normalized },
     ], storeGet, storeSet);
     if (!saved) {
-      window.alert('AUTO設定を保存できませんでした。もう1度お試しください。');
+      setNoticeText('AUTO設定を保存できませんでした。もう1度お試しください。');
       return false;
     }
     setAutoSettings(normalized);
@@ -11512,7 +11514,7 @@ function MonsterHeroGame() {
       { key:'mh_masu_mons', before, next },
     ], storeGet, storeSet);
     if (!saved) {
-      window.alert('自動限界突破の設定を保存できませんでした。もう1度お試しください。');
+      setNoticeText('自動限界突破の設定を保存できませんでした。もう1度お試しください。');
       return null;
     }
     masuMonsRef.current = next;
@@ -22418,7 +22420,19 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
       {gameState==='HOME'&&onboarded&&!loginBonusPopup&&!dailyMasuAdvice&&!eventReplay&&updateGuideQueue.length===0&&typeof CloudLostNotice==='function'&&<CloudLostNotice/>}
       {/* ランの途中ならどの画面でも出し続ける。gameState==='BATTLE' に限っていたため、
           敵を倒してWAVE_RESULTへ移った瞬間に消えて、曲を選べなくなっていた */}
-      {showAutoBgmPicker&&isRunStage(gameState)&&<div data-auto-bgm-picker className="fixed inset-0 flex items-end justify-center bg-black/55 p-3" style={{zIndex:2147483647}} onClick={()=>setShowAutoBgmPicker(false)}><div className="w-full max-w-sm rounded-2xl border border-indigo-300/40 bg-slate-950 p-4 text-left shadow-2xl" onClick={e=>e.stopPropagation()}><div className="flex items-center justify-between gap-2 mb-3"><div><div className="text-sm font-black text-white">BGM / 音量</div><div className="text-[10px] text-slate-400">{ultraEcoSession?'超省エネ中：SEはOFF固定':(autoBattle||autoRepeat)?'AUTO中のBGMを一時変更':'このバトル中のBGMを一時変更'}</div></div></div><div className="mb-2">{ultraEcoSession?<div className="rounded-xl border border-white/10 bg-slate-900 px-3 py-2 text-xs font-black text-slate-400">🔕 SE 0　超省エネ中はOFF固定</div>:<VolumeSlider label="SE" icon="🔔" value={seVolume} onChange={changeSeVolume} gradient="from-cyan-500 to-indigo-500" thumbRing="border-indigo-400"/>}</div><div className="mb-3"><VolumeSlider label="BGM" icon="🎵" value={bgmVolume} onChange={changeBgmVolume} gradient="from-fuchsia-500 to-pink-500" thumbRing="border-fuchsia-400"/></div><label className="block"><span className="text-xs font-black text-slate-300">再生するBGM</span><select aria-label="バトル中に再生するBGM" value={autoBgmOverride||(autoBattle||autoRepeat?bgmArrangement.autoBattle:bgmKeyForState(gameState,wave,enemy?.id,(waveHistory||[]).length>0,hp<=0||gaveUp))} onChange={e=>selectAutoRuntimeBgm(e.target.value)} className="mt-1 w-full min-h-[48px] rounded-xl border border-white/15 bg-slate-900 px-3 text-sm text-white"><option value="__none__">BGMなし</option>{bgmListedTracks().map(track=><option key={track.id} value={track.id}>{track.name}</option>)}</select></label><p className="mt-2 text-[10px] leading-relaxed text-slate-400">BGMの一時選択は保存済みBGMアレンジを変更しません。SE/BGM音量はHOMEの音量設定と共通です。</p><button type="button" onClick={()=>setShowAutoBgmPicker(false)} className="mt-3 min-h-[48px] w-full rounded-xl bg-slate-800 text-[13px] font-black text-slate-200 active:scale-[.98]">閉じる</button></div></div>}
+      {showAutoBgmPicker&&isRunStage(gameState)&&<ModalSheet label="BGM・音量" title={<>BGM・音量<small className="mh-gd-count">{ultraEcoSession?'超省エネ中：SEはOFF固定':(autoBattle||autoRepeat)?'AUTO中のBGMを一時変更':'このバトル中のBGMを一時変更'}</small></>} place="bottom" stone="brown" zIndex={2147483647} onClose={()=>setShowAutoBgmPicker(false)} dataProps={{'data-auto-bgm-picker':''}}>
+        <div className="mh-win-cols">
+          <div className="mh-win-slab mhs-volume">
+            <p><b>BGM</b><strong>{bgmVolume}</strong></p>
+            <VolumeSlider label="BGM" icon="🎵" value={bgmVolume} onChange={changeBgmVolume} gradient="from-fuchsia-500 to-pink-500" thumbRing="border-fuchsia-400"/>
+            {ultraEcoSession?<p className="mh-win-note small">SE 0　超省エネ中はOFF固定</p>:<><p><b>効果音</b><strong>{seVolume}</strong></p><VolumeSlider label="SE" icon="🔔" value={seVolume} onChange={changeSeVolume} gradient="from-cyan-500 to-indigo-500" thumbRing="border-indigo-400"/></>}
+          </div>
+          <div>
+            <label className="block"><span className="mh-win-h">再生するBGM</span><select aria-label="バトル中に再生するBGM" value={autoBgmOverride||(autoBattle||autoRepeat?bgmArrangement.autoBattle:bgmKeyForState(gameState,wave,enemy?.id,(waveHistory||[]).length>0,hp<=0||gaveUp))} onChange={e=>selectAutoRuntimeBgm(e.target.value)} className="mh-win-select"><option value="__none__">BGMなし</option>{bgmListedTracks().map(track=><option key={track.id} value={track.id}>{track.name}</option>)}</select></label>
+            <p className="mh-win-note small" style={JA_WRAP_STYLE}>{jaWrap('ここで選んだBGMは、このバトルの間だけです。BGMアレンジは変わりません。音量は設定と共通です。')}</p>
+          </div>
+        </div>
+      </ModalSheet>}
       {/* AUTO∞の超省エネ中は、BATTLEから中間画面・CHAMPION・次周まで同じ暗さを保つ。 */}
       {/* モンビーを開いている間は外す。曲えらびや譜面まで暗いままだと遊べない
           (超省エネはバトルを見ないための暗幕なので、見る画面へ移ったら役目が終わる) */}
@@ -27162,6 +27176,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
           <div className="mt-3"><ModalCloseButton onClick={()=>setRewardReceipt(null)}/></div>
         </ModalFrame>
       )}
+      {noticeText&&<ModalSheet title="お知らせ" size="narrow" zIndex={MODAL_Z.confirm} onClose={()=>setNoticeText('')} dataProps={{'data-notice-sheet':''}}><p className="mh-win-note text-center">{winWords(...(noticeText.match(/[^。]+。?/g)||[noticeText]))}</p></ModalSheet>}
       {confirmRequest&&<ConfirmSheet title={confirmRequest.title} message={confirmRequest.message||''} confirmLabel={confirmRequest.confirmLabel||'OK'} danger={!!confirmRequest.danger} onConfirm={()=>answerConfirm(true)} onCancel={()=>answerConfirm(false)}/>}
       {marketItemDetail&&<MarketItemDetail item={marketItemDetail} owned={ownedItemCount(ownedItems, marketItemDetail.id)} grantText={marketItemDetail.grantText||''} onClose={()=>setMarketItemDetail(null)}/>}
 
@@ -28628,12 +28643,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
         const mon = masu ? mergeMasuIntoMon(masu) : null;
         const close = () => setRankingMonsterDetail(null);
         if (!base || !masu || !mon) {
-          return (<div onClick={close} className="fixed inset-0 flex items-center justify-center p-4" style={{position:'fixed',inset:0,backgroundColor:'rgba(2,6,23,0.94)',zIndex:41900}} role="dialog" aria-modal="true">
-            <div onClick={e=>e.stopPropagation()} className="w-full max-w-sm rounded-3xl border-2 border-indigo-500 bg-slate-900 p-5 text-center">
-              <div className="text-[11px] text-slate-400">このモンスターの詳細は表示できません</div>
-              <div className="mt-4"><ModalCloseButton onClick={close}/></div>
-            </div>
-          </div>);
+          return (<ModalSheet title="モンスターの詳細" size="narrow" stone="brown" zIndex={41900} onClose={close}><p className="mh-win-note text-center" style={JA_WRAP_STYLE}>{jaWrap('このモンスターの詳細は表示できません')}</p></ModalSheet>);
         }
         const lvl = masuBondLevelInfo(masu);
         const pct = Math.max(0, Math.min(100, (lvl.xpIntoLevel/Math.max(1,lvl.xpForNext))*100));
@@ -28932,7 +28942,7 @@ const rankingSoulSpentPoints = Number.isFinite(Number(masu.soulSpentPointsSnapsh
           onPointerDown={e=>e.preventDefault()}
           onClick={e=>e.preventDefault()}
         >
-          <div className="rounded-2xl border border-white/20 bg-slate-950/90 px-6 py-4 text-sm font-black text-white shadow-2xl">処理中…</div>
+          <div className="mh-busy">処理中…</div>
         </div>
       )}
 
