@@ -2217,6 +2217,8 @@ const BeatQuestMapScreen = ({ tier, party, trainDaily, adventureEquip, starter, 
   React.useEffect(() => { const on = () => { const v = startFail(); if (v) setFail(v); }; window.addEventListener('mh-beat-quest-start-fail', on); return () => window.removeEventListener('mh-beat-quest-start-fail', on); }, []);
   const [tick, setTick] = React.useState(0);
   const [sel, setSel] = React.useState(null); // { ep } か { train }
+  // 体験版の終わりの1枚の「修行の場」: 開いている中で、いちばん先の場所を選ぶ
+  React.useEffect(() => { const on = (e) => { if (e.detail !== 'train') return; const open = (BEAT_QUEST_TRAIN_SPOTS[BEAT_QUEST_TRIAL_LAST_CHAPTER] || []).filter((x) => p && beatQuestTrainOpen(p, x)); if (open.length) setSel({ train: open[open.length - 1].id }); }; window.addEventListener('mh-beat-quest-bye-go', on); return () => window.removeEventListener('mh-beat-quest-bye-go', on); });
   const [perkOpen, setPerkOpen] = React.useState(false);
   React.useEffect(() => {
     let alive = true;
@@ -4177,8 +4179,9 @@ const BeatQuestRunResult = ({ st, story, firstMode, onMap, onGear }) => {
     const story = won && kind === 'story' && !run.replayPlan ? run.story : 0;
     // 初めて終えた時だけ、終わりのお話の後に続ける: 第0章の回想(第1・6・9話)・広場のひと休み(第2話)
     const extra = story && run.firstClear ? (typeof beatQuestPrologueNo === 'function' && beatQuestPrologueNo(`bq_ch1_ep${story}_prologue`) ? `bq_ch1_ep${story}_prologue` : story === 2 ? 'bq_ch1_ep2_plaza' : '') : '';
+    const bye = story && run.firstClear && typeof beatQuestTrialLast === 'function' && beatQuestTrialLast(story); // 体験版の最後の話(39-beat-quest-trial-bye.jsx)
     if (typeof beatQuestCarryStop === 'function') beatQuestCarryStop();
-    void beatQuestTurnClose().then(() => { if (story) beatQuestStoryEnding(story, extra ? () => beatQuestPlayStory(extra, null) : null); if (after) after(); });
+    void beatQuestTurnClose().then(() => { if (story) beatQuestStoryEnding(story, extra ? () => beatQuestPlayStory(extra, null) : bye ? beatQuestTrialByeOpen : null); if (after) after(); });
   };
   const retrying = React.useRef(false);
   const [retryFail, setRetryFail] = React.useState(false);
@@ -4611,6 +4614,7 @@ const BeatQuestScreen = (props) => (
     <BeatQuestLookHost />
     <BeatQuestGiftWearHost />
     {typeof BeatQuestResumeHost === 'function' ? <BeatQuestResumeHost /> : null}
+    {typeof BeatQuestTrialByeHost === 'function' ? <BeatQuestTrialByeHost /> : null}
   </>
 );
 const BeatQuestScreenMain = ({ onBack, onPlay }) => {
@@ -4642,6 +4646,10 @@ const BeatQuestScreenMain = ({ onBack, onPlay }) => {
     return () => { alive = false; window.removeEventListener('mh-beat-quest-story', load); };
   }, [mapOpen]);
   React.useEffect(() => { if (!st.battle) beatQuestSeLeave(); }, [!!st.battle]);
+  React.useEffect(() => { // 体験版の終わりの1枚から(39-beat-quest-trial-bye.jsx)
+    const on = (e) => { if (e.detail === 'lap') { const at = beatQuestStoryChapterAt(BEAT_QUEST_TRIAL_LAST_CHAPTER); setGearOpen(false); setLapNo(at.base + at.ch.episodes.length); setMapOpen(true); } if (e.detail === 'combo') { setMapOpen(false); setGearOpen(true); } };
+    window.addEventListener('mh-beat-quest-bye-go', on); return () => window.removeEventListener('mh-beat-quest-bye-go', on);
+  }, []);
   React.useEffect(() => { beatQuestSeSpareLoad(); }, []); // 当たりの音が届いていない時の代わり(39-beat-quest-fx-se.jsx)
   React.useEffect(() => () => beatQuestSeLeave(), []);
   // 曲の場面(手下戦・ボス戦・勝ち/負け・地図・クエストの画面)。画面を出たらクエストの画面の曲に戻しておく(r1213-005)
