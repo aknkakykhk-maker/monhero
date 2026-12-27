@@ -23,8 +23,14 @@ function load(id) {
       BEAT_QUEST_FORCE, BEAT_QUEST_FORMULA, BEAT_QUEST_MATS, BEAT_QUEST_FARM_DROP,
       BEAT_QUEST_LAP_DROP, BEAT_QUEST_ARM_CAPS, BEAT_QUEST_FUSE_LOOT, BEAT_QUEST_RUSH,`);
     insert('const t = beatQuestFoeTechNow(st); const target', 'const t = island.attack(st); const target');
-    insert('const dmg = crit2 && crit2.k > 0 ? Math.round(dmg0 * crit2.mul) : dmg0;',
-      'const dmg = island.strike(st, crit2 && crit2.k > 0 ? Math.round(dmg0 * crit2.mul) : dmg0);');
+    // 港の実装版では会心後の値が hit に分かれた。島で差し込むのは同じ一撃。
+    if (body.includes('const dmg = port ? beatQuestPortDamage(st, hit, critHit) : hit;')) {
+      insert('const dmg = port ? beatQuestPortDamage(st, hit, critHit) : hit;',
+        'const dmg = port ? beatQuestPortDamage(st, hit, critHit) : island.strike(st, hit);');
+    } else {
+      insert('const dmg = crit2 && crit2.k > 0 ? Math.round(dmg0 * crit2.mul) : dmg0;',
+        'const dmg = island.strike(st, crit2 && crit2.k > 0 ? Math.round(dmg0 * crit2.mul) : dmg0);');
+    }
     insert('hurtOn(st.members[j]) * beatQuestArmTake', 'island.harm(st) * hurtOn(st.members[j]) * beatQuestArmTake');
     insert('if (st.armed) beatQuestArmRoundEnd(st);', 'island.beforeRecovery(st); if (st.armed) beatQuestArmRoundEnd(st);');
     return vm.runInNewContext(body, { ...globals, island });

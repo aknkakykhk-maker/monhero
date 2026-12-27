@@ -4,6 +4,7 @@
 
 - 起点は main `b4aeb99`。[12月の本筋稿](../beat-quest-story-2026-12-11/ch3-script.md)・[組み込みメモ](../beat-quest-story-2026-12-11/ch3-implement.md)・[前の画面の流れ](../beat-quest-story-2026-12-11/ch3-review/)より後に名前と回想が変わっている。[本体収録文](../../../monster-hero/data/assistants.js#L15094-L15541)と[父の回想](../beat-quest-story-2026-12-11/father-memories/README.md)を優先。グジラはバルカ、パンドラは種族名で、劇中はチェレ。台詞のない二人は動きで見せる。
 - [第2章第2稿](https://github.com/aknkakykhk-maker/monhero/blob/8d5041e96dac105852822e5adece60306f71c0c9/docs/progress/beat-quest-ch2-prep-2026-12-26/part2/script.md)の第20話で左ひれの糸はほどけ、海の旋律が戻った。ミーアは旅の仲間、戦闘には参加しない。あつは父に2番の練習を約束して出航。第3章も戦いの間に話を置く。台本の「★」は物語の戦闘で、周回の4戦とは別。
+- [第2章の本作り](https://github.com/aknkakykhk-maker/monhero/blob/94353732ae6c72afeddd15508fe65a8335e6ef54/STATUS.md)の第20話は、左ひれの結び目を一度だけほどく。試走後のライフ7,500、攻撃615に接続表の説明を更新。[同じ戦闘処理での再計算](numbers/methods.md)も行った。
 - [先行点検](https://github.com/aknkakykhk-maker/monhero/blob/6e534a52954fd19f5c5e0dae629731feebb51c56/docs/progress/beat-quest-ch3-prep-2026-12-26/story.md)の「茎を手前に」「何度でも」を引き継いだ。地図・寄り道の手掛かりは初回本筋へ移し、地図を読み飛ばしても解けるようにした。地図専用の補足は重ねて読ませない。画面の前の助手本人は最初と最後だけ。主役は無言、編成を指定しない。
 
 |話|残す物|新しい稿と理由|
