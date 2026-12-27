@@ -1,20 +1,20 @@
 // ビートクエストの山場の敵の「見せ方」(社長 r1223-371・372「絵はそのまま、見せ方で強く」)。戦いの画面 39-beat-quest-battle.jsx の戦場から呼ぶ。見た目だけで、計算・保存には触れない。
 // 絵は1枚に焼いてある(逆光・ふちの光・ひび。作り直しは docs/progress/beat-quest-foe-look-2026-12-22/boss/)。画面で動かすのは transform と opacity だけ。filter は使わない(毎コマ描き直しになる)。
 // 演奏の画面では .bqp-field ごと外れるので、ここの絵と動きも一緒に無くなる。
-// hw: 絵の体の半分の幅(絵の一辺に対する割合。横に広い敵を幅で縮める)。up: 影を上げる分(%)。棒の先がいちばん低い敵は、影が足から離れて浮いて見えるので、足の高さへ上げる。置く場所と大きさは 39-beat-quest-field.jsx。kind: 気配の種類
+// hw: 絵の体の半分の幅(絵の一辺に対する割合。横に広い敵を幅で縮める)。foot: 足もとの影 [中心の横の位置・半分の幅・足の裏の高さ](絵に対する%。測った所 = 絵の下から順に、足の形が並ぶ高さ)。棒の先や尻尾でなく、体を支える足に合わせる。置く場所と大きさは 39-beat-quest-field.jsx。kind: 気配の種類
 const BEAT_QUEST_FOE_STAGE = (() => {
   const z = (no, kind, hot, hw, o) => Object.freeze({ no, kind, hot: Object.freeze(hot), hw, ...o });
   return Object.freeze({
-    BqStory1: z(1, 'crumb', [1, .62, .20], .38),
-    BqStory2: z(2, 'goo', [1, .52, .34], .38),
-    BqStory3: z(3, 'petal', [1, .66, .26], .48, { up: 9 }),
-    BqStory4: z(4, 'vane', [1, .42, .62], .3, { prop: Object.freeze({ x: 76.3, y: 17.8, w: 52 }) }),
-    BqStory5: z(5, 'gaze', [1, .70, .20], .38),
-    BqStory6: z(6, 'ghost', [1, .62, .20], .38),
-    BqDrum: z(7, 'drum', [1, .70, .28], .47),
-    BqBandMember: z(8, 'bow', [.70, .40, 1], .3),
-    BqStory9: z(9, 'fur', [1, .60, .16], .44),
-    BqStory10: z(10, 'rock', [1, .50, .12], .42),
+    BqStory1: z(1, 'crumb', [1, .62, .20], .38, { foot: [46, 26, 95] }),
+    BqStory2: z(2, 'goo', [1, .52, .34], .38, { foot: [50, 25, 95] }),
+    BqStory3: z(3, 'petal', [1, .66, .26], .48, { foot: [47, 21, 89.5] }),
+    BqStory4: z(4, 'vane', [1, .42, .62], .3, { foot: [49, 13, 95], prop: Object.freeze({ x: 76.3, y: 17.8, w: 52 }) }),
+    BqStory5: z(5, 'gaze', [1, .70, .20], .38, { foot: [50, 11, 95] }),
+    BqStory6: z(6, 'ghost', [1, .62, .20], .38, { foot: [51, 15, 95] }),
+    BqDrum: z(7, 'drum', [1, .70, .28], .47, { foot: [50, 19, 95.5] }),
+    BqBandMember: z(8, 'bow', [.70, .40, 1], .3, { foot: [43, 18, 94.5] }),
+    BqStory9: z(9, 'fur', [1, .60, .16], .44, { foot: [35, 27, 95] }),
+    BqStory10: z(10, 'rock', [1, .50, .12], .42, { foot: [50, 28, 95] }),
   });
 })();
 const beatQuestFoeStageOf = (foe) => {
@@ -153,12 +153,12 @@ const BeatQuestFoePuppet = ({ art, kind, hot, mode, onReady }) => {
 const BeatQuestFoeStage = ({ foe, stage, down, turn }) => {
   const [bad, setBad] = React.useState(false), [live, setLive] = React.useState(false), can = React.useRef(BEAT_QUEST_FOE_GL.usable()).current;
   const r = foe.hp / Math.max(1, foe.hpMax), mood = down ? 'down' : r <= .25 ? 'rage weak' : r <= .5 ? 'rage' : '';
-  const v = { '--hw': stage.hw, '--up': `${stage.up || 0}%`, '--shade': `url('${stage.art.shade}')` };
+  const v = { '--hw': stage.hw, '--fx': `${stage.foot[0]}%`, '--fr2': `${stage.foot[1]}%`, '--fy': `${stage.foot[2]}%`, '--up': `${95.5 - stage.foot[2]}%`, '--shade': `url('${stage.art.shade}')` };
   return (<>
     <i className="bqfl-sun" aria-hidden="true" />
     <div className={`bqp-foe-art bqfl ${stage.kind} ${mood}${live && !down ? ' live' : ''}`} data-beat-quest-foe-stage={stage.no} style={v}>
-      <i className="shade" />
       {!down ? <><i className="dust d1" /><i className="dust d2" /><i className="dust d3" /></> : null}
+      <i className="shade" /><i className="foot" />
       {stage.prop ? <img className="spin" src={stage.art.prop} alt="" draggable={false} style={{ '--px': `${stage.prop.x}%`, '--py': `${stage.prop.y}%`, '--pw': `${stage.prop.w}%` }} /> : null}
       <div className="body">
         <img className={`art${down ? ' down' : ''}`} src={bad ? beatQuestMonImg(foe.look || foe.sp) : stage.art.body} onError={() => setBad(true)} alt="" draggable={false} />
@@ -200,7 +200,8 @@ const BEAT_QUEST_FOE_STAGE_CSS = `
 .bqfl .body{position:absolute;inset:0;transform-origin:50% 96%;animation:bqflBreath 3.6s ease-in-out infinite;will-change:transform}
 .bqp-foe-art.bqfl img.spin{inset:auto;left:calc(var(--px) - var(--pw)/2);top:calc(var(--py) - var(--pw)/2);width:var(--pw)!important;height:var(--pw)!important;transform-origin:50% 50%;animation:bqflSpin 9s linear infinite!important}.bqfl.rage img.spin{animation-duration:3.4s!important}.bqfl.down img.spin{opacity:.4;animation:none!important}
 @keyframes bqflSpin{to{transform:rotate(360deg)}}
-.bqfl .shade{position:absolute;left:0;right:0;top:calc(93% - var(--up,0%));height:44%;background:var(--shade) center/100% 100% no-repeat;opacity:.5;transform:skewX(-9deg);transform-origin:50% 0}
+.bqfl .shade{position:absolute;left:0;right:0;top:calc(93% - var(--up,0%));height:36%;background:var(--shade) center/100% 100% no-repeat;opacity:.55;-webkit-mask-image:linear-gradient(#000 30%,#0004);mask-image:linear-gradient(#000 30%,#0004);transform:skewX(-9deg);transform-origin:50% 0}
+.bqfl .foot{position:absolute;left:calc(var(--fx) - var(--fr2)*1.2);width:calc(var(--fr2)*2.4);top:calc(var(--fy) - 3.6%);height:7.2%;border-radius:50%;background:radial-gradient(50% 50%,#0d0705f0 0 34%,#0d0705a8 62%,transparent)} /* 足のすぐ下の濃い影。伸びる影(.shade)と一緒に、土ぼこり(.dust)より上に置く。下だと、明るい粒が影を消して、敵が浮いて見える */
 .bqfl .puppet{position:absolute;left:-12%;top:-12%;width:124%;height:124%;opacity:0}
 .bqfl.live .puppet{opacity:1}.bqfl.live .body{visibility:hidden}.bqfl.live :is(.body,.body img){animation:none!important}
 .bqfl img.glow{animation:bqflGlow 3.6s ease-in-out infinite!important}

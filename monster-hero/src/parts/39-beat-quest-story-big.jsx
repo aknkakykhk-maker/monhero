@@ -2,7 +2,6 @@
 //   台本の行の big:"three:j2" … 立っている3体が順番に跳ね、最後の1体で麦が色づく / big:"join:j1" … 仲間になった1体が前へ跳んできて、板が下りる
 //   会話の窓は下へしまう。終わると自分で次の行へ進む(onEnd)。押すと最後の形まで進み、もう1回で次の行(beatQuestStoryHurry)
 const BEAT_QUEST_BIG_MS = Object.freeze({ three: 4000, join: 3400 }); // 出てから次の行へ進むまで(ミリ秒)
-const BEAT_QUEST_BIG_HOP = 300, BEAT_QUEST_BIG_STEP = 500, BEAT_QUEST_BIG_LAND = 390; // 1体目が跳ねるまで / 次が跳ねるまで / 跳ねてから足が着くまで
 const beatQuestBigOf = (line) => { const [kind, who] = String((line && line.big) || '').split(':'); return Object.hasOwn(BEAT_QUEST_BIG_MS, kind) ? { kind, who, sp: beatQuestStandMons(`mon:${who}`)[0] || '' } : null; };
 // 板に書く字。台本の文の最後の1文を2つに分ける(横は1行・縦は2行)
 const beatQuestBigText = (line) => { const t = String((line && line.fxText) || '').split('。').filter(Boolean).pop() || '', tail = '仲間に加わった', at = t.endsWith(tail) ? t.length - tail.length : t.indexOf('、') + 1; return [t.slice(0, at), t.slice(at)].filter(Boolean); };
