@@ -747,7 +747,8 @@ const growthFxChipOnKeep = (r, cache, pad = 0) => {
   const c = r.core;
   return keep.some(e => Math.min(c.right + pad, e.right) - Math.max(c.left - pad, e.left) > 1 && Math.min(c.bottom + pad, e.bottom) - Math.max(c.top - pad, e.top) > 1);
 };
-const growthFxChipSpotBusy = (box, cache = null, rect = null) => growthFxChipSpotScore(box, true, cache, rect) > 0;
+//   空きに見えても、乗せない所のすぐ隣は使わない(札は出てくる時に少し行き過ぎて止まるので、4px 離す)
+const growthFxChipSpotBusy = (box, cache = null, rect = null) => { const r = rect || growthFxChipRange(box); return growthFxChipOnKeep(r, cache, 4) || growthFxChipSpotScore(box, true, cache, r) > 0; };
 //   どの高さも下に文字・ボタンがあるとき(マーケットなど詰まった画面)は、名前とゲージを省いた小さな札(印と +数 だけ)にして、もう一度探す。
 //   画面は少しあとで組み替わる(吹き出しが出るなど)ので、出してから 0.5秒・1.5秒でも探し直す
 const GrowthFxChipsBox = ({ level, count, children }) => {

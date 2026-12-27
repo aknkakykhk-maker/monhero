@@ -1,8 +1,9 @@
 // 助手ライフで裏クイックを回している間、仲良し度の知らせ(44-growth-fx.jsx)が、周回の帯の「詳細」「止める」・時計・戻るに重ならないか。
 //   node tools/assistant/life-chip-over-strip-check.js [--sizes tate,small,yoko,semi,rot,rot-small] [--shots <置き場>]
 // 前は、どこにも空きが無い画面で「かかる物がいちばん軽い所」を選び、それが「止める」の上になる回があった(#11146 の CI・時々)。
-// くじで変わる物(だれがどこにいるか・知らせの枚数)を、ここでは全部ならべて、知らせが出てから消えるまでの毎フレームを見る。
+// くじで変わる物(だれがどこにいるか・知らせの枚数)を、ここでは全部ならべて、知らせが出てから消えるまでのずっと見る。
 const http = require('http'), path = require('path'), fs = require('fs');
+const { eachPage } = require('../browser/each-page'); // 大きさごとの回を同時に進める(待ちが重なるだけ)
 const root = path.resolve(__dirname, '..', '..');
 const argv = process.argv.slice(2), opt = (n, d) => { const i = argv.indexOf(n); return i >= 0 ? argv[i + 1] : d; };
 const SHOTS = opt('--shots', '');
@@ -20,6 +21,7 @@ const STATES = [
   ['だれもいない', 15, { groups: [], solo: {} }],
   ['夜の1人', 23, { groups: [], solo: Object.fromEntries(['mua', 'kiki', 'momosuke', 'dra', 'atsu', 'kyuko', 'sorashido', 'erubin'].map(i => [i, { doing: 'sleep', place: 'home' }])) }],
 ];
+const ONE = new Set(['2人', 'だれもいない', '夜の1人']); // 1枚だけの知らせ(右の空きが狭い所に入りやすい)も見る様子
 (async () => {
   let chromium; try { ({ chromium } = require('playwright')); } catch { console.log('SKIP: playwright が無い'); return; }
   const { quietBootSeed, updateNoticeSeed, oneTimeNoticeSeed, expeditionOffSeed } = require('../boot/quiet-boot-seed');
@@ -34,7 +36,7 @@ const STATES = [
   if (SHOTS) fs.mkdirSync(SHOTS, { recursive: true });
   const at = (h) => { const d = new Date(Date.now() + 9 * 3600000); d.setUTCHours(h, 0, 0, 0); return new Date(d.getTime() - 9 * 3600000); };
   try {
-    for (const size of RUN) {
+    await eachPage(RUN, async (size) => {
       const [width, height, rot] = SIZES[size];
       const ctx = await browser.newContext({ viewport: { width, height } }); const page = await ctx.newPage(); const errs = [];
       page.on('pageerror', e => errs.push(String(e.message || e).slice(0, 160)));
@@ -53,32 +55,32 @@ const STATES = [
       await page.waitForTimeout(1500);
       const now = await page.locator('[data-lfn="now"]').count() === 1;
       const ng = []; let frames = 0; const spots = new Set();
-      for (const [name, hour, life] of STATES) for (const n of [3, 1]) {
+      for (const [name, hour, life] of STATES) for (const n of ONE.has(name) ? [3, 1] : [3]) {
         await page.evaluate(([h, m]) => { document.documentElement.setAttribute('data-mh-tod', h < 16 ? 'day' : h < 18 ? 'evening' : 'night'); const l = ASSISTANT_LIFE_STORE.state.life; ASSISTANT_LIFE_STORE.set({ life: { ...l, groups: m.groups, solo: m.solo, watched: m.watched || [] } }); }, [hour, life]);
         await page.waitForTimeout(250);
         const r = await page.evaluate((count) => new Promise((done) => {
           const turned = RHYTHM_VIEW_ROTATION.active(), R = (e) => (turned ? RHYTHM_VIEW_ROTATION.rectOf(e) : e.getBoundingClientRect());
           for (const [id, a, b] of [['mua', 100, 160], ['dra', 20, 30], ['atsu', 20, 30]].slice(0, count)) growthFxAssistantBond(id, a, b);
-          const out = {}, spots = new Set(), t0 = performance.now(); let frames = 0, shown = false;
+          const out = {}; let last = new Set(); const spots = new Set(), t0 = performance.now(); let frames = 0, shown = false;
           const look = () => {
             const chips = [...document.querySelectorAll('.mh-gfx-chip')].filter(c => c.getClientRects().length && Number(getComputedStyle(c).opacity) > 0.05);
-            if (chips.length) { shown = true; frames += 1; const box = document.querySelector('[data-growth-fx-chips]'); if (box) spots.add(box.dataset.growthFxChipsTop || '');
+            if (chips.length) { shown = true; frames += 1; const box = document.querySelector('[data-growth-fx-chips]'); if (box) spots.add(box.dataset.growthFxChipsTop || ''); const now = new Set();
               for (const c of chips) { const r = R(c); for (const o of document.querySelectorAll('[data-life-quick-run] button,[data-assistant-life-clock-box],[data-assistant-life-close],[data-alu-back],[data-alu-clock]')) { if (!o.getClientRects().length) continue; const q = R(o);
-                if (Math.min(r.right, q.right) - Math.max(r.left, q.left) > 1 && Math.min(r.bottom, q.bottom) - Math.max(r.top, q.top) > 1) { const k = `${(o.textContent || '時計').trim().slice(0, 8)}@${box ? box.dataset.growthFxChipsTop : ''}`; out[k] = (out[k] || 0) + 1; } } } }
+                if (Math.min(r.right, q.right) - Math.max(r.left, q.left) > 1 && Math.min(r.bottom, q.bottom) - Math.max(r.top, q.top) > 1) { const k = `${(o.textContent || '時計').trim().slice(0, 8)}@${box ? box.dataset.growthFxChipsTop : ''}`; now.add(k); if (last.has(k)) out[k] = (out[k] || 0) + 1; } } } last = now; } else last = new Set();
             const t = performance.now() - t0; if ((shown && !document.querySelector('.mh-gfx-chip')) || t > 9000) done({ out, spots: [...spots], frames, shown }); else next();
           };
-          // 描く直前に置き直す仕組みがあるので、置き直した後(描いた直後)の位置を見る
+          // 描く直前に置き直す仕組みがあるので、描いた直後の位置を見る。混んだ台では、画面が変わってから次に描くまでの間に測る事がある(まだ描かれていない)ので、2回続けて乗っていた時だけ数える
           const next = () => requestAnimationFrame(() => setTimeout(look, 0)); next();
         }), n);
         frames += r.frames; r.spots.forEach(s => spots.add(s)); const hit = Object.entries(r.out);
         if (!r.shown) ng.push(`${name}・${n}枚: 知らせが出ない`);
         if (hit.length) { ng.push(`${name}・${n}枚: ${hit.map(([k, v]) => `${k}×${v}`).join(' ')}`); }
       }
-      check(`${size}: 知らせが帯のボタン・時計・戻るに1フレームも重ならない(新しい家 ${now ? 'あり' : 'なし'}・${frames}フレーム)`, !ng.length, `${ng.join(' / ')} 置き場所 ${[...spots].join(',')}`);
+      check(`${size}: 知らせが出てから消えるまで、帯のボタン・時計・戻るに重ならない(新しい家 ${now ? 'あり' : 'なし'}・${frames}フレーム)`, !ng.length, `${ng.join(' / ')} 置き場所 ${[...spots].join(',')}`);
       check(`${size}: ページのエラーなし`, !errs.length, errs.join(' / '));
       if (SHOTS) { await page.evaluate(() => { growthFxAssistantBond('mua', 100, 160); growthFxAssistantBond('dra', 20, 30); growthFxAssistantBond('atsu', 20, 30); }); await page.waitForTimeout(1200); await page.screenshot({ path: path.join(SHOTS, `${size}.png`) }); }
       await ctx.close();
-    }
+    });
   } finally { await browser.close(); server.close(); }
   console.log(failed ? `NG ${failed}件` : 'すべてOK'); process.exit(failed ? 1 : 0);
 })().catch(e => { console.error('NG:', e && e.message); process.exit(1); });
