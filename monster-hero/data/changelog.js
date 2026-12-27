@@ -40,7 +40,7 @@
 //                            (公開の印の一覧 RELEASE_FLAGS には登録しない。登録の無い印は、いつも切として扱われる)
 const CHANGELOG = [
   {
-    date: "2026-12-28 04:40", type:'update', title:'設定から、事件簿の音量を変えられます', status:'new', group:'ui', helpId:'casebook',
+    date: "2026-12-28 05:41", type:'update', title:'設定から、事件簿の音量を変えられます', status:'new', group:'ui', helpId:'casebook',
     items:[
       'HOMEの「設定」の「音量設定」に、「コンテンツごとの音量」ができました。',
       '「モンヒロ事件簿」を押すと、曲・効果音・環境音・時計の音を別々に決められます。',
