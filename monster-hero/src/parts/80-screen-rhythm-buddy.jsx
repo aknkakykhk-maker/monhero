@@ -4,64 +4,8 @@
 // 「相棒」という呼び名は使わない)。コードの名前(rhythmBuddy…)は作りはじめのまま。
 // 保存は新しいキー RHYTHM_BUDDY_KEY だけ。マスモン本体の保存には触れない。セッション券の枚数は本体(60-app)が持ち、props で受け取る
 
-// 保存の窓口。読み書きは1本の列に並べ、同時に書いて片方が消えることを防ぐ。読むときは必ず正規化する
-// 呼んだ1回を払う・返すときの保存。entries を全部書けたら true、1つでも書けなければ全部を前の値へ戻して 'save'
-const rhythmBuddySaveTogether = async (entries) => ((await saveStoredValuesOrRollback(entries, storeGet, msxSetOrThrow)) ? true : 'save');
-const RHYTHM_BUDDY_STORE = (() => {
-  let state = rhythmBuddyNormalize(null);
-  let kept = null; // 最後に読んだ・書いた中身。save が書けなかったとき、ここへ戻す
-  let loaded = false;
-  let chain = Promise.resolve();
-  const listeners = new Set();
-  const emit = () => listeners.forEach((fn) => { try { fn(state); } catch (_) { /* 画面側の失敗で保存を止めない */ } });
-  const read = async () => {
-    try { kept = await storeGet(RHYTHM_BUDDY_KEY, null); state = rhythmBuddyNormalize(kept); } catch (_) { /* 読めなければ既定値のまま */ }
-    loaded = true;
-  };
-  const api = {
-    get: () => state,
-    load() {
-      chain = chain.then(async () => {
-        await read();
-        emit();
-      });
-      return chain;
-    },
-    // fn(いまの状態) → 次の状態。null を返したら何もしない。戻り値の Promise は保存まで待つ(結果は fn の戻り値)
-    update(fn) {
-      let out = null;
-      chain = chain.then(async () => {
-        if (!loaded) await read();
-        const next = fn(state);
-        if (!next) return;
-        out = rhythmBuddyNormalize(next);
-        state = out; kept = out;
-        try { await storeSet(RHYTHM_BUDDY_KEY, state); } catch (_) { /* 保存できなくても遊びは続ける */ }
-        emit();
-      });
-      return chain.then(() => out);
-    },
-    // 払う・返すとき用の update。端末に書けたときだけ状態を進める(書けなければ前のまま)。
-    //   saver(entries) … 券も一緒に動くとき、60-app.jsx の consumeBuddyTicket・refundBuddyTicket へ渡して、控えと券をひとまとまりで書く
-    //   戻り値: true / false(fn が null を返した・券が無い)/ 'save'(書けなかった)
-    save(fn, saver = rhythmBuddySaveTogether) {
-      let out = false;
-      chain = chain.then(async () => {
-        if (!loaded) await read();
-        const next = fn(state);
-        if (!next) return;
-        const after = rhythmBuddyNormalize(next);
-        try { out = await saver([{ key: RHYTHM_BUDDY_KEY, before: kept, next: after }]); } catch (_) { out = 'save'; }
-        if (out !== true) return;
-        state = after; kept = after;
-        emit();
-      });
-      return chain.then(() => out);
-    },
-    subscribe(fn) { listeners.add(fn); return () => listeners.delete(fn); },
-  };
-  return api;
-})();
+// 保存の窓口(作りは 33-rhythm-buddy.jsx の rhythmBuddyMakeStore)
+const RHYTHM_BUDDY_STORE = rhythmBuddyMakeStore(RHYTHM_BUDDY_KEY, rhythmBuddyNormalize);
 
 // ---- 呼んだ1回ごとの控え(2026-10-09・ユーザー指示「1曲も始まらなければ返す」。計算は 33-rhythm-buddy.jsx) ----
 // いまの起動の印。アプリを閉じて残った控え(ほかの起動のもの)と、いま部屋にいる子の控えを見分ける
@@ -113,14 +57,23 @@ const rhythmBuddySettle = async (callId, how, refundTicket) => {
   const saved = await RHYTHM_BUDDY_STORE.save(
     (st) => { r = rhythmBuddySettleCall(st, callId, how, rhythmBuddyDayKey(Date.now())); return r ? r.next : null; },
     (entries) => (r.refund === 'ticket' && refundTicket ? refundTicket(1, entries) : rhythmBuddySaveTogether(entries)));
-  if (saved === 'save') { RHYTHM_BUDDY_SETTLE_LEFT.set(callId, how); return r.refund ? 'save' : ''; }
+  if (saved === 'save') {
+    RHYTHM_BUDDY_SETTLE_LEFT.set(callId, how);
+    // 席をゆずった分は、1曲始まっていても返す。起動し直したあとの片づけでも返るように、「始まった」の印を外しておく
+    if (how === 'bump') await RHYTHM_BUDDY_STORE.update((st) => rhythmBuddyUnmarkStarted(st, callId));
+    return r.refund ? 'save' : '';
+  }
   RHYTHM_BUDDY_SETTLE_LEFT.delete(callId);
   return saved !== true || (r.refund === 'ticket' && !refundTicket) ? '' : r.refund;
 };
 // アプリを閉じて残った控えを、起動ごとに一度だけ片づける(モンヒロビートの画面を開いたとき)。書けなければ、次に開いたときにもう一度
 let rhythmBuddyLeftoversDone = false;
-const rhythmBuddySettleLeftoversOnce = async (refundTicket) => {
+// 書けずに残っていた控えを、もう一度返す(画面を開いたとき・「空きを作る」を押したあと)
+const rhythmBuddySettleLeft = async (refundTicket) => {
   for (const [callId, how] of [...RHYTHM_BUDDY_SETTLE_LEFT]) RHYTHM_BUDDY_REFUND_NOTE.add(await rhythmBuddySettle(callId, how, refundTicket));
+};
+const rhythmBuddySettleLeftoversOnce = async (refundTicket) => {
+  await rhythmBuddySettleLeft(refundTicket);
   if (rhythmBuddyLeftoversDone) return;
   rhythmBuddyLeftoversDone = true;
   let r = null;

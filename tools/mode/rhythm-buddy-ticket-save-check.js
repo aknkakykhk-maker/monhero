@@ -8,6 +8,7 @@
 //     … 端末に残るのは「全部前のまま」か「全部新しい」のどちらか。戻り値・画面の枚数・読み直した値もそのとおり
 //   ④ 書けなかったあと、書けるようになれば同じ操作が1回分だけ通る。書けずに返せなかった分は、画面を開き直すと1回だけ返る
 //   ⑤ 続けて2回呼ばれても、減る券は控えの数と同じ。途中でほかの持ち物が変わっても消えない
+//   ⑧ 性格の種を使う(性格と種の数)・⑨ セッションLv の節目の券(育ち・渡した印・券)も同じ。節目の券は、書けなければ次に一緒に遊んだときに1回だけ届く
 //   ⑥ 券が無いこと(false)と、書けなかったこと('save')を分ける
 'use strict';
 const fs = require('fs'), path = require('path'), vm = require('vm');
@@ -23,15 +24,20 @@ const CODE = [
   'const msxStorageAsk = () => {};',
   cut('56-monhero-success-store.jsx', 'const msxSetOrThrow', 'const msxSaveRunNow'),
   read('33-rhythm-buddy.jsx'),
-  cut('80-screen-rhythm-buddy.jsx', '// 呼んだ1回を払う・返すときの保存', 'const useRhythmBuddyRefundNote'),
+  read('33-rhythm-assistant-session.jsx'),
+  cut('80-screen-rhythm-buddy.jsx', 'const RHYTHM_BUDDY_STORE', 'const useRhythmBuddyRefundNote'),
+  cut('80-screen-rhythm-assistant-session.jsx', 'const RHYTHM_ASSIST_SESSION_STORE', 'const useRhythmAssistSessionState'),
+  cut('80-screen-rhythm-assistant-session.jsx', 'const rhythmAssistSessionSaveGrowth', '// 結果画面で、呼んだ助手を育てる'),
   cut('80-screen-rhythm-buddy.jsx', '// 呼んだ1回を払う: ', 'const useRhythmBuddyState'),
   "const cardTodayJst = () => '2026-12-27';",
   cut('96-card-tactics.jsx', 'const CARD_AUTO_REWARD_KEY', '// 券でふやせないわけ'),
   // 60 の useWalletValue の代わり(変える口を通ると控えも進む)。shown は画面の値
   "const useRef = (v) => ({ current: v }); let shown = JSON.parse(window.localStorage.getItem('mh_owned_items')) || {}; const ownedItemsRef = { current: shown };",
   "const setOwnedItems = (v) => { shown = typeof v === 'function' ? v(ownedItemsRef.current) : v; ownedItemsRef.current = shown; };",
-  cut('60-app.jsx', 'const buddyTicketQueueRef', '// 助手どうしの差し入れ'),
+  cut('60-app.jsx', 'const buddyItemQueueRef', '// 助手どうしの差し入れ'),
   cut('60-app.jsx', 'const refundBuddyTicket =', 'const [trainingSelectedId'),
+  'let ngText = "", used = 0; const showStorageSaveFailed = (t) => { ngText = t; }; const saveMissionProgress = () => { used += 1; };',
+  cut('60-app.jsx', 'const useBuddyTraitSeed =', '// 使ったセッション券を1枚返す'),
 ].join('\n');
 const SCRIPT = new vm.Script(CODE);
 
@@ -51,12 +57,12 @@ const boot = () => {
   SCRIPT.runInContext(ctx);
   return (c) => vm.runInContext(c, ctx);
 };
-const KEY = 'mh_rhythm_buddy_v1', CARD = 'mh_card_auto_reward_v1';
+const KEY = 'mh_rhythm_buddy_v1', SESSION = 'mh_rhythm_assistant_session_v1', SEED = 'buddy_trait_seed', CARD = 'mh_card_auto_reward_v1';
 const TICKETS = "ownedItemCount(shown, RHYTHM_BUDDY_TICKET_ITEM_ID)";
 const PAY = (id, use = 'consumeBuddyTicket') => `rhythmBuddyPay({ id: '${id}', masuId: 'm_${id}', at: 1, load: RHYTHM_BUDDY_LOAD_ID }, rhythmBuddyDayKey(Date.now()), ${use})`;
 const USED_UP = "RHYTHM_BUDDY_STORE.update((st) => ({ ...st, day: rhythmBuddyDayKey(Date.now()), used: RHYTHM_BUDDY_FREE_PER_DAY }))";
-const onDisk = () => { const b = JSON.parse(disk.get(KEY) || 'null') || {}; return { t: JSON.parse(disk.get('mh_owned_items')).session_ticket, calls: (b.calls || []).length, used: b.used || 0 }; };
-const seed = (tickets) => { box.limit = Infinity; disk.clear(); disk.set('mh_owned_items', JSON.stringify({ session_ticket: tickets, memo: 5 })); disk.set('mh_other', '"そのまま"'); };
+const onDisk = () => { const b = JSON.parse(disk.get(KEY) || 'null') || {}; const it = JSON.parse(disk.get('mh_owned_items')), mu = (JSON.parse(disk.get(SESSION) || 'null') || { mons: {} }).mons.mua || {}; return { t: it.session_ticket, seed: it[SEED] || 0, trait: ((b.mons || {}).m1 || {}).trait || '', exp: mu.exp || 0, given: (mu.rewarded || []).join(), calls: (b.calls || []).length, used: b.used || 0 }; };
+const seed = (tickets) => { box.limit = Infinity; disk.clear(); disk.set('mh_owned_items', JSON.stringify({ session_ticket: tickets, [SEED]: 1, memo: 5 })); disk.set('mh_other', '"そのまま"'); };
 const now = () => JSON.stringify([...disk].filter(([k, v]) => !(v === 'null')).sort());
 
 // 保存の通る・通らないを変えながら、同じ操作を試す
@@ -120,8 +126,41 @@ const sweep = async (name, { tickets = 10, prep, act, done, ng, rooms = 330 }) =
     for (let i = 0; i < 40 && !mixed; i += 1) { await null; if (disk.get('mh_owned_items').includes('"session_ticket":4')) { mixed = true; run2('setOwnedItems({ ...ownedItemsRef.current, memo: 6 })'); } }
     await p; const it = JSON.parse(disk.get('mh_owned_items'));
     check('⑤ 書いているあいだに変わったほかの持ち物が消えない', mixed && it.memo === 6 && run2('shown.memo') === 6 && it.session_ticket === run2(TICKETS), JSON.stringify(it));
-    await run2('Promise.all([grantBuddyTickets(2), consumeBuddyTicket()])');
+    await run2('Promise.all([refundBuddyTicket(2), consumeBuddyTicket()])');
     check('⑤ 節目でもらう券と、使う券が重なっても数が合う', onDisk().t === it.session_ticket + 1 && run2(TICKETS) === onDisk().t, JSON.stringify(onDisk()));
+  }
+  await sweep('⑧ 性格の種を使う', { act: { code: "RHYTHM_BUDDY_STORE.load().then(() => useBuddyTraitSeed('m1', RHYTHM_BUDDY_TRAIT_IDS[3]))" }, done: (r) => r === true, ng: (r) => r === false, rooms: 700 });
+  { // ⑧ 続けて2回押しても1個だけ・無ければ使えない
+    seed(1); const run = boot(); const rs = await run("Promise.all([useBuddyTraitSeed('m1', RHYTHM_BUDDY_TRAIT_IDS[3]), useBuddyTraitSeed('m1', RHYTHM_BUDDY_TRAIT_IDS[4])])");
+    check('⑧ 種1個で続けて2回使うと1回だけ通り、使った数も1回', rs.join() === 'true,false' && onDisk().seed === 0 && onDisk().trait === run('RHYTHM_BUDDY_TRAIT_IDS[3]') && run('used') === 1, JSON.stringify([rs, onDisk()]));
+    seed(1); const run2 = boot(); box.limit = total(); await run2("useBuddyTraitSeed('m1', RHYTHM_BUDDY_TRAIT_IDS[3])");
+    check('⑧ 書けなければ、種は減らず・使った数も数えず・知らせを出す', onDisk().seed === 1 && onDisk().trait === '' && run2('used') === 0 && /性格の種は減っていません/.test(run2('ngText')) && run2("RHYTHM_BUDDY_STORE.get().mons.m1") === undefined);
+  }
+  { // ⑨ Lv.35 の手前から1曲
+    const need = boot()('Array.from({ length: 34 }, (_, i) => rhythmBuddyNeedExp(i + 1)).reduce((a, b) => a + b, 0)') - 1;
+    const live = (n) => `rhythmAssistSessionSaveGrowth((st) => { const r = rhythmAssistSessionApplyLive(st, 'mua', { round: 'r${n}', songId: 's', diffId: 'HARD', durationMs: 120000, teamRank: 'S', dayKey: 'd', nowMs: 1, score: 1, maxScore: 1000000 }); return r.next ? r : null; }, 'mua', refundBuddyTicket)`;
+    const start = (t) => { seed(t); disk.set(SESSION, JSON.stringify({ mons: { mua: { exp: need } } })); };
+    let half = 0, screen = 0, late = 0, twice = 0, oks = 0, ngs = 0;
+    for (let room = 0; room < 1000; room += 1) {
+      start(9); const run = boot(); await run('RHYTHM_ASSIST_SESSION_STORE.load()'); box.limit = total() + room;
+      const r = await run(live(1)), d = onDisk();
+      if ((d.t === 10) !== (d.given === '35')) half += 1;
+      if (run(TICKETS) !== d.t || r.outcome.tickets !== d.t - 9 || r.held !== (d.t === 9) || run("RHYTHM_ASSIST_SESSION_STORE.get().mons.mua.exp") <= need) screen += 1;
+      if (d.t === 10) oks += 1; else ngs += 1;
+      box.limit = Infinity; const again = room % 2 ? boot() : run; // 半分は、起動し直してから次の曲
+      await again(live(1)); await again(live(2)); if (onDisk().t !== 10 || onDisk().given !== '35') late += 1;
+      await again(live(3)); await again(live(2)); if (onDisk().t !== 10) twice += 1;
+    }
+    check('⑨ 節目の券と渡した印は、いつも両方そろうか両方前のまま', half === 0 && oks > 0 && ngs > 0, `${half} ${oks}/${ngs}`);
+    check('⑨ 画面の枚数・「セッション券+」の表示もそのとおり。育ちはその場で進む', screen === 0, String(screen));
+    check('⑨ 届かなかった分は、次に一緒に遊ぶと1回だけ届く(二重に届かない)', late === 0 && twice === 0, `${late}/${twice}`);
+  }
+  { // ② 1曲始まったあとに席をゆずった分が返せなかった → 控えが書けるようになれば、起動し直しても返る。「空きを作る」のあとはその場で返る
+    const begin = async () => { seed(9); const run = boot(); await run(USED_UP); await run(PAY('a')); await run("RHYTHM_BUDDY_STORE.update((st) => rhythmBuddyMarkStarted(st, 'a'))"); box.limit = total(); const r = await run("rhythmBuddySettle('a', 'bump', refundBuddyTicket)"); box.limit = Infinity; return { run, r }; };
+    const a = await begin(); await a.run('retryFailedStorageWrites()'); await a.run('rhythmBuddySettleLeft(refundBuddyTicket)');
+    check('② 席をゆずった分は、空きを作ったあとにその場で返る', a.r === 'save' && onDisk().t === 9 && onDisk().calls === 0, JSON.stringify(onDisk()));
+    const b = await begin(); await b.run('retryFailedStorageWrites()'); const next = boot(); await next('rhythmBuddySettleLeftoversOnce(refundBuddyTicket)');
+    check('② 席をゆずった分は、起動し直しても返る(1曲始まっていても)', onDisk().t === 9 && onDisk().calls === 0, JSON.stringify(onDisk()));
   }
   { // ⑥
     seed(0); const run = boot(); await run(USED_UP);
@@ -131,5 +170,6 @@ const sweep = async (name, { tickets = 10, prep, act, done, ng, rooms = 330 }) =
   const multi = read('77-screen-rhythm-multi.jsx'), app = read('60-app.jsx');
   check('⑦ 呼ぶ2か所(マスモン・助手)とも rhythmBuddyPay で払い、書けなければ赤い知らせを出して呼ばない',
     (multi.match(/await rhythmBuddyPay\(call, day, onUseBuddyTicket\);\s*if \(paid === 'save'\) \{ buddySaveNg\(RHYTHM_BUDDY_PAY_NG_TEXT\); return 'save'; \}/g) || []).length === 2 && /onBuddySaveFailed=\{showStorageSaveFailed\}/.test(app));
+  check('⑦ 節目の券は refundBuddyTicket で受け取り、「空きを作る」のあとに返せなかった分を返す', /onTickets=\{onRefundBuddyTicket\} onTicketsHeld=\{buddySaveNg\}/.test(multi) && /setStorageTrouble\(null\); void rhythmBuddySettleLeft\(refundBuddyTicket\);/.test(app));
   console.log(failed ? `\n${failed}件のNGがあります` : '\nすべてOK'); process.exit(failed ? 1 : 0);
 })().catch((e) => { console.error(e); process.exit(1); });

@@ -238,6 +238,12 @@ const rhythmBuddyMarkStarted = (state, callId) => {
   if (!st.calls.some((x) => x.id === callId && !x.started)) return null;
   return { ...st, calls: st.calls.map((x) => (x.id === callId ? { ...x, started: true } : x)) };
 };
+// 「始まった」の印を外す(席をゆずった分を、まだ返せていないとき)
+const rhythmBuddyUnmarkStarted = (state, callId) => {
+  const st = rhythmBuddyNormalize(state);
+  if (!st.calls.some((x) => x.id === callId && x.started)) return null;
+  return { ...st, calls: st.calls.map((x) => (x.id === callId ? { ...x, started: false } : x)) };
+};
 // 控えを1つ片づける。how: 'bump'(人が来て席をゆずった。始まっていても返す・いままでどおり)/ 'end'(部屋を出た。始まっていなければ返す)。
 // 戻り値 { next, refund:'free'|'ticket'|'' }。控えが無い(片づけ済み)なら null。無料1回は next の中で返す。券は呼ぶ側が1枚足す
 const rhythmBuddySettleCall = (state, callId, how, dayKey) => {
@@ -706,4 +712,64 @@ const rhythmBuddyApplyLive = (mon, { round, songId, diffId, durationMs, teamRank
   const sproutNew = levelUp > 0 && rhythmBuddyLevelInfo(before.exp).level < RHYTHM_BUDDY_SPROUT_LEVEL && rhythmBuddyLevelInfo(after.exp).level >= RHYTHM_BUDDY_SPROUT_LEVEL
     ? rhythmBuddyTraitSprout(after, after.born || lean) : '';
   return { mon: after, gain, levelUp, familiarUp, traitNew, sproutNew };
+};
+
+// ---- 保存の窓口の作り(マスモンの RHYTHM_BUDDY_STORE・助手の RHYTHM_ASSIST_SESSION_STORE が使う) ----
+// 読み書きは1本の列に並べ、同時に書いて片方が消えることを防ぐ。読むときは必ず正規化する
+// 呼んだ1回を払う・返すときの保存。entries を全部書けたら true、1つでも書けなければ全部を前の値へ戻して 'save'
+const rhythmBuddySaveTogether = async (entries) => ((await saveStoredValuesOrRollback(entries, storeGet, msxSetOrThrow)) ? true : 'save');
+const rhythmBuddyMakeStore = (storeKey, normalize) => {
+  let state = normalize(null);
+  let kept = null; // 最後に読んだ・書いた中身。save が書けなかったとき、ここへ戻す
+  let loaded = false;
+  let chain = Promise.resolve();
+  const listeners = new Set();
+  const emit = () => listeners.forEach((fn) => { try { fn(state); } catch (_) { /* 画面側の失敗で保存を止めない */ } });
+  const read = async () => {
+    try { kept = await storeGet(storeKey, null); state = normalize(kept); } catch (_) { /* 読めなければ既定値のまま */ }
+    loaded = true;
+  };
+  const api = {
+    get: () => state,
+    load() {
+      chain = chain.then(async () => {
+        await read();
+        emit();
+      });
+      return chain;
+    },
+    // fn(いまの状態) → 次の状態。null を返したら何もしない。戻り値の Promise は保存まで待つ(結果は fn の戻り値)
+    update(fn) {
+      let out = null;
+      chain = chain.then(async () => {
+        if (!loaded) await read();
+        const next = fn(state);
+        if (!next) return;
+        out = normalize(next);
+        state = out; kept = out;
+        try { await storeSet(storeKey, state); } catch (_) { /* 保存できなくても遊びは続ける */ }
+        emit();
+      });
+      return chain.then(() => out);
+    },
+    // 払う・返すとき用の update。端末に書けたときだけ状態を進める(書けなければ前のまま)。
+    //   saver(entries) … 券も一緒に動くとき、60-app.jsx の consumeBuddyTicket・refundBuddyTicket へ渡して、控えと券をひとまとまりで書く
+    //   戻り値: true / false(fn が null を返した・券が無い)/ 'save'(書けなかった)
+    save(fn, saver = rhythmBuddySaveTogether) {
+      let out = false;
+      chain = chain.then(async () => {
+        if (!loaded) await read();
+        const next = fn(state);
+        if (!next) return;
+        const after = normalize(next);
+        try { out = await saver([{ key: storeKey, before: kept, next: after }]); } catch (_) { out = 'save'; }
+        if (out !== true) return;
+        state = after; kept = after;
+        emit();
+      });
+      return chain.then(() => out);
+    },
+    subscribe(fn) { listeners.add(fn); return () => listeners.delete(fn); },
+  };
+  return api;
 };
