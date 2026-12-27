@@ -41,9 +41,10 @@ const beatQuestCueList = (list) => { const k = list.join(' '); if (!BEAT_QUEST_C
 const beatQuestStoryLineKey = (l) => `${l.who || ''}|${l.fxText || ''}|${l.t || ''}`;
 // 話 no の行(beatQuestStoryLines が並べ終えた物)へ、曲(bgm)・場所の音(bq0Amb)・1回の音(bq0Se)を付ける。
 //   どの行にも付けるので、途中で切り分けて流しても(pre / post など)前の行を見に行かなくてよい
-const beatQuestStorySoundOn = (no, which, lines, ep, ch) => {
+const beatQuestStorySoundOn = (no, which, lines, ep, ch, cast) => {
   const S = BEAT_QUEST_STORY_SOUND[no]; if (!S || !Array.isArray(lines)) return lines;
-  const keys = (list) => new Set((Array.isArray(list) ? list : []).filter(Boolean).map(beatQuestStoryLineKey));
+  // 渡される行は、相棒の名前や出し分けが入った後の物。元の台本の文と、名前を入れた後の文の両方で見比べる(元の文だけだと、通して読み返す時に、名前の入る行で曲の戻りが2行遅れた・2026-12-28 ミハリの気づき)
+  const keys = (list) => { const L = (Array.isArray(list) ? list : []).filter(Boolean), said = typeof beatQuestStarterApply === 'function' ? beatQuestStarterApply(L, cast) : []; return new Set([...L, ...said].filter(Boolean).map(beatQuestStoryLineKey)); };
   const endKeys = keys(ep && ep.end), bossKeys = keys(ep && ep.boss), outKeys = keys(ch && ch.out0);
   const joins = lines.some((l) => l && Array.isArray(l.bq0Se) && l.bq0Se.some((c) => /^join/.test(c))); // 仲間になる流れの音がある台本では、勝った行の音は鳴らさない(同じ音が2回になる)
   let won = which === 'end', first = won, heart = false, bg = S.at, back = true, memory = false;
@@ -94,6 +95,9 @@ const BEAT_QUEST_BGM_EVEN = Object.freeze({ melo_first_clash: 1.1, melo_titans_m
 //   技の当たり・敵の攻撃・守り・EX・合体技・演出・戦利品・お話の1回の音は、全部 効果音の口を通るので、同じだけ上がる。技ごとの大きさのそろえ(BEAT_QUEST_BOUT_TRIM)は、口が 1.0 の時に波の山が 1.0 になる数。
 //   se 0.75 + 技が当たる間の戦いの曲(-8dB ＋ 音源のそろえ)を足しても、目盛り100どうしで 1.0 を超えない(音割れなし)。見張り: tools/mode/beat-quest-battle-loud-check.js
 const BEAT_QUEST_MIX = Object.freeze({ se: 0.75, bgm: 0.65, songs: Object.freeze(Object.fromEntries(Object.entries(BEAT_QUEST_BGM_EVEN).map(([id, db]) => [id, db - 8]))) });
+// 入口(ビートクエストの最初の画面)・クエストの画面・装備の間は、曲だけ控えめに(2026-12-28 社長 r1226-351「中くらいの大きさ」)。外の画面の曲(最初の設定で -58dB)と、地図・お話の曲(-24dB)の真ん中あたり。
+//   入る時は 1.5秒かけて大きくする。地図・お話・戦いへ進むと、上の決めへ替わる(選ぶのは 60-app.jsx)
+const BEAT_QUEST_MIX_GATE = Object.freeze({ ...BEAT_QUEST_MIX, songs: Object.freeze({ ...BEAT_QUEST_MIX.songs, [BEAT_QUEST_BGM.home]: -12, [BEAT_QUEST_BGM.gear]: -12 }), rise: 1.5 });
 let beatQuestChoosing = false, beatQuestSongVolume = 100; // 後ろは「モンヒロビートの曲」の目盛り(60-app.jsx が入れる・r1226-335)
 const beatQuestBgmEvenApply = () => { if (typeof Audio_ !== 'undefined' && Audio_ && Audio_.setBgmEven) { const on = beatQuestChoosing && !beatQuestViewScene; Audio_.setBgmEven(on ? BEAT_QUEST_BGM_EVEN : null, on ? 0.8 : 0.4, beatQuestSongVolume); } };
 const beatQuestSetSongVolume = (pct) => { beatQuestSongVolume = Number.isFinite(pct) ? pct : 100; beatQuestBgmEvenApply(); };

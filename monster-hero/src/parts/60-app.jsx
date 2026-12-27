@@ -7626,7 +7626,8 @@ function MonsterHeroGame() {
   const lastSpecialAudioRef = useRef(null);
   // ビートクエストの画面と、そのお話を読む間だけ、技の音と曲を大きくする(2026-12-28 社長 r1226-341)。決めを入れる(ここ)→ 場面の曲を決める(すぐ下)→ 同じ曲が続く時だけ合わせる(その後)の順を崩さない
   const bqMixOn = typeof BEAT_QUEST_MIX !== 'undefined' && !xmasNovelOpen && (gameState === 'RHYTHM_QUEST' || gameState === 'RHYTHM_HUB' || bq0AudioRoute || bq0MemoryRoute);
-  useEffect(() => { Audio_.setQuestMix(bqMixOn ? BEAT_QUEST_MIX : null); }, [bqMixOn]);
+  const bqMixGate = bqMixOn && !bq0AudioRoute && !bq0MemoryRoute && (gameState === 'RHYTHM_HUB' || beatQuestAtGate()); // 入口・クエストの画面・装備は、曲だけ控えめ(r1226-351)
+  useEffect(() => { Audio_.setQuestMix(!bqMixOn ? null : bqMixGate ? BEAT_QUEST_MIX_GATE : BEAT_QUEST_MIX); }, [bqMixOn, bqMixGate]);
   // BGM: 画面遷移に応じて自動切替(曲はaudio/のmp3。画面に応じて必要な曲だけ読み込む)
   useEffect(() => {
     // 専用sourceの開始・停止はRhythmTapTestが管理する。通常BGM effectから触ると二重再生や途中停止になる。
@@ -7684,8 +7685,9 @@ function MonsterHeroGame() {
     eventBgmPlayedRef.current = eventId ? { id: eventId, key } : null;
     // ビートクエストの画面の中で曲が替わるとき(地図 → お話 → 手下戦 → ボス戦 → 勝ち など)は短くフェードしてつなぐ(r1213-005 一連の流れ)
     const bqPrev = beatQuestBgmPlayedRef.current;
-    beatQuestBgmPlayedRef.current = gameState === 'RHYTHM_QUEST' ? key : null;
-    if (key && gameState === 'RHYTHM_QUEST' && bqPrev && bqPrev !== key && typeof BEAT_QUEST_BGM_FADE_MS === 'number') Audio_.fadeToBGM(key, BEAT_QUEST_BGM_FADE_MS);
+    beatQuestBgmPlayedRef.current = gameState === 'RHYTHM_QUEST' || gameState === 'RHYTHM_HUB' ? key : null;
+    // 入口へ戻る時・ビートクエストの外へ出る時も、大きい曲をぷつっと切らない(r1226-351)
+    if (key && bqPrev && bqPrev !== key && typeof BEAT_QUEST_BGM_FADE_MS === 'number') Audio_.fadeToBGM(key, BEAT_QUEST_BGM_FADE_MS);
     else if (key && eventId && prev && prev.id === eventId && prev.key !== key) Audio_.fadeToBGM(key, EVENT_BGM_FADE_MS);
     // 扉から入った直後は、タイトルの曲を流したまま次の曲の用意を待ち、できたらなめらかに替える(読み込みの間を無音にしない)
     else if (key && bootPhase === 'GAME' && doorBgmFadeRef.current) {
@@ -7697,7 +7699,7 @@ function MonsterHeroGame() {
     else if (key) Audio_.playBGM(key, { hold: !(((hp <= 0 || gaveUp) && key === bgmArrangement.gameOver) || (RUN_PHASE_STATES.includes(gameState) && waveHistory.length > 0 && (key === bgmArrangement.clear || key === bgmArrangement.result))) });
     else { doorBgmFadeRef.current = null; Audio_.stopBGM(); }
   }, [bootPhase, doorStep, gameState, wave, enemy?.id, hp, gaveUp, audioOn, xmasSpecialBgmKey, xmasSpecialReader, successScreenOpen, bqRankTrialOpen, xmasNovelOpen, waveHistory.length, bgmArrangement, runMode, eventBgmScene, mainHero?.id, autoBattle, autoBgmOverride, rhythmScreenOpen, cardScreenOpen, eventLineBgm, cardBgm, assistantLifeOpenNow, battleBgmOverlay, rhythmWatchAudioOn, beatQuestBgmScene]);
-  useEffect(() => { Audio_.settleQuestMix(); }, [bqMixOn]);
+  useEffect(() => { Audio_.settleQuestMix(); }, [bqMixOn, bqMixGate]);
 
   // SE/BGMそれぞれの音量をAudioエンジンへ反映
   // 超省エネではBGMを選んで鳴らしてもSEだけは常に0。保存済みSE音量そのものは変更しない。
