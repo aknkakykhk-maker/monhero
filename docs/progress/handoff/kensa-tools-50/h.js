@@ -1,0 +1,15 @@
+// 宛先の印が合う端末で、窓を2つ同時に開く → 届く数・両方で受け取る → 券の数。3回くり返す
+const path=require('path'),fs=require('fs');const R=process.env.ROOT;const {markOf,saltOf}=require(path.join(R,'tools/player-gift-mark'));const G='gift_player_compensation_20261227_session_ticket',ID='MH-TEST-AAAA',MARK=markOf(ID,saltOf(G));
+const L=require('./lib');const N=Number(process.argv[2]),GAP=Number(process.argv[3]||0);
+(async()=>{const o=await L.start();
+ await o.ctx.route(/localhost.*\.js/,async r=>{const f=path.join(R,decodeURIComponent(new URL(r.request().url()).pathname));if(!fs.existsSync(f))return r.fulfill({status:404,body:''});const t=fs.readFileSync(f,'utf8');if(!/playerMarks: \[[^\]]*\]/.test(t))return r.continue();return r.fulfill({status:200,contentType:'text/javascript',body:t.replace(/playerMarks: \[[^\]]*\]/,`playerMarks: ["${MARK}"]`)});});
+ await L.seed(o.ctx,N,{});await o.ctx.addInitScript(id=>{localStorage.setItem('mh_player_id',id);window.__g=[];const s=Storage.prototype.setItem;Storage.prototype.setItem=function(k,v){if(k==='mh_gifts')window.__g.push(Math.round(performance.now()));return s.call(this,k,v);};},ID);
+ const a=await o.ctx.newPage(),b=await o.ctx.newPage();const errs=[];for(const p of [a,b])p.on('pageerror',e=>errs.push(e.message.slice(0,120)));
+ const st=p=>p.evaluate(g=>{const l=JSON.parse(localStorage.getItem('mh_gifts')||'[]');return {全部:l.length,届いた:l.filter(x=>x.id===g).length,受け取り済み:l.filter(x=>x.id===g&&x.claimedAt).length,重なった番号:l.length-new Set(l.map(x=>x.id)).size,券:JSON.parse(localStorage.getItem('mh_owned_items')).session_ticket};},G);
+ const go=async p=>{await L.home(p,o.url);};
+ await Promise.all([go(a),(async()=>{await new Promise(r=>setTimeout(r,GAP));await go(b);})()]);await a.waitForTimeout(6000);console.log(N,'2つ開いた',JSON.stringify(await st(a)),'書いた時刻',await a.evaluate(()=>window.__g.join()),'/',await b.evaluate(()=>window.__g.join()));
+ for(const p of [a,b])await p.evaluate(()=>clearInterval(window.__iv));
+ const open=p=>p.evaluate(()=>{const e=document.querySelector('[data-home-side-gift]');if(e)e.click();return !!e;});const claim=p=>p.evaluate(()=>{const c=[...document.querySelectorAll('.rfb-gift')].find(x=>/×1,000/.test(x.innerText)&&/セッション券/.test(x.innerText));const b=c&&[...c.querySelectorAll('button')].find(x=>/受け取る/.test(x.innerText));if(b)b.click();return !!b;});
+ console.log('ギフトを開く',await open(a),await open(b));await a.waitForTimeout(1500);const [x,y]=await Promise.all([claim(a),claim(b)]);await a.waitForTimeout(2500);console.log('同時に受け取る',x,y,JSON.stringify(await st(a)));
+ console.log('窓2の知らせ',await b.evaluate(()=>(/開き直して/.test(document.body.innerText)?'開き直しての窓が出た':'なし')),'/ 窓1',await a.evaluate(()=>(/開き直して/.test(document.body.innerText)?'出た':'なし')));
+ await b.close();await a.reload();await L.home(a);await a.waitForTimeout(5000);console.log('開き直した',JSON.stringify(await st(a)));console.log('エラー',JSON.stringify([...new Set(errs)].slice(0,3)));await o.close();})().catch(e=>{console.log('NG',N,String(e).slice(0,500));process.exit(1);});

@@ -1,0 +1,10 @@
+// NODE_OPTIONS=--require で読む。どの検査のページにも、券777枚を入れて、mh_owned_items の書き込みを見張る
+const fs=require('fs'),Module=require('module');const OUT=process.env.SPY_OUT;const load=Module._load;let done=false;
+const init=()=>{try{if(!window.localStorage)return;}catch(e){return;}const S=Storage.prototype,set=S.setItem,get=S.getItem,rm=S.removeItem;const K='mh_owned_items';
+ const say=o=>{try{console.log('[[SPY]]'+JSON.stringify(o));}catch(e){}};
+ S.getItem=function(k){let v=get.call(this,k);if(k===K&&this===localStorage&&!get.call(this,'zz_spy')){set.call(this,'zz_spy','1');let o={};try{o=JSON.parse(v||'{}')||{};}catch(e){return v;}if(!('session_ticket' in o)){o.session_ticket=777;v=JSON.stringify(o);set.call(this,K,v);say({in:777});}}return v;};
+ S.setItem=function(k,v){if(k===K&&this===localStorage){let a={},b={};try{a=JSON.parse(get.call(this,K)||'{}')||{};b=JSON.parse(v)||{};}catch(e){}const was=a.session_ticket,now=b.session_ticket;
+  const lost=Object.keys(a).filter(x=>!(x in b));const ch=Object.keys(b).filter(x=>a[x]!==b[x]);const seeded=!/game-system|game\//.test(new Error().stack||'');say({w:1,ch,lost,was,now,seeded,bad:(was>1&&!(Number.isInteger(now)&&now>=was-1))||lost.length>0||Object.values(b).some(x=>x===null||!Number.isFinite(x))});}return set.call(this,k,v);};
+ S.removeItem=function(k){if(k===K&&this===localStorage)say({bad:true,removed:1});return rm.call(this,k);};};
+const wrapCtx=c=>{if(c.__spy)return c;c.__spy=1;c.addInitScript(init).catch(()=>{});c.on('page',p=>p.on('console',m=>{const t=m.text();if(t.startsWith('[[SPY]]'))fs.appendFileSync(OUT,t.slice(7)+'\n');}));return c;};
+Module._load=function(id,...a){const m=load.call(this,id,...a);if(/(^|\/)playwright(-core)?$/.test(id)&&m&&m.chromium&&!done){done=true;const proto=m.chromium,l=proto.launch.bind(proto);proto.launch=async o=>{const b=await l(o);const nc=b.newContext.bind(b),np=b.newPage.bind(b);b.newContext=async x=>wrapCtx(await nc(x));b.newPage=async x=>{const p=await np(x);await p.addInitScript(init);p.on('console',m=>{const t=m.text();if(t.startsWith('[[SPY]]'))fs.appendFileSync(OUT,t.slice(7)+'\n');});return p;};return b;};}return m;};
