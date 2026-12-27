@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// ビートクエストの武器の技の名前の表(39-beat-quest-arm-moves.jsx)を確かめる: 31体 × 20種がそろう / どの名前も、その子が今持っている技 / 上の名前が別の技
+// ビートクエストの武器の技の名前の表(39-beat-quest-arm-moves.jsx)を確かめる: 31体 × 20種がそろう / どの名前も、その子の技(前から持っている技か、社長が決めた名前) / 1体の中で同じ名前が並ばない / 上の名前が別の技
 //   効果の見え方(39-beat-quest-aura*.jsx)も見る: 役割の表が出す効果の全部に見え方と短い字がある / 使う音のファイルがある / 1手が2秒までに収まる
 //   node tools/mode/beat-quest-arm-moves-check.js
 'use strict';
@@ -12,8 +12,18 @@ const Z = ctx.Z, sps = Object.keys(Z.HERO_ATK_NAMES), F = Z.BEAT_QUEST_ARM_MOVE_
 ok('技の名前を持つ子の全部に表がある', sps.length === 31 && sps.every((s) => Z.BEAT_QUEST_ARM_MOVES[s]), sps.filter((s) => !Z.BEAT_QUEST_ARM_MOVES[s]).join());
 // 固有技の名前は、その子の定義(ALL_PLAYER_MONSTERS の unique.names)から読む
 const own = (sp) => { const i = data.search(new RegExp(`(^|[\\s{,])(${sp}|'${sp}'|"${sp}")\\s*:\\s*\\{`, 'm')), j = data.indexOf('unique', i), k = data.indexOf('names', j), m = /names\s*:\s*\[([^\]]*)\]/.exec(data.slice(k, k + 900)); return [...Z.HERO_ATK_NAMES[sp], ...(m ? [...m[1].matchAll(/'([^']*)'|"([^"]*)"/g)].map((x) => x[1] || x[2]) : [])]; };
-for (const sp of sps) { const L = String(Z.BEAT_QUEST_ARM_MOVES[sp] || '').split('|'), N = new Set(own(sp)); if (L.length !== 20) bad.push(`${sp} ${L.length}個`); L.forEach((c, i) => { const [a, b] = c.split('>'); for (const x of [a, b]) if (x != null && !N.has(x)) bad.push(`${sp} ${F[i]} ${x}`); if (a === b) same.push(`${sp} ${F[i]}`); }); }
-ok('どの名前も、その子が今持っている技', !bad.length, bad.slice(0, 8).join(' / ')); ok('上の名前は、前と別の技', !same.length, same.join());
+// 社長が決めた、その子らしい名前(r1226-269・272)。足す時は、社長の OK をもらってからここに書く
+const NEW = { Mocchi: ['桜もちの宴', '桜の花守り', 'もちもちガード', 'もちつき応援', '宵闇ざくら', 'ローリンモッチ'], Tiger: ['癒しの遠吠え', '奮い立つ咆哮', 'たてがみの守り', '群れの盾', '吸命の牙', '雷撃コンボ'], Suezo: ['癒しのまなざし', '見切りの目', '目覚めの歌', '大べろガード', '大しっぽ割り', 'はげましキッス', 'テレパシー'] };
+for (const sp of sps) { const L = String(Z.BEAT_QUEST_ARM_MOVES[sp] || '').split('|'), N = new Set([...own(sp), ...(NEW[sp] || [])]); if (L.length !== 20) bad.push(`${sp} ${L.length}個`); L.forEach((c, i) => { const [a, b] = c.split('>'); for (const x of [a, b]) if (x != null && !N.has(x)) bad.push(`${sp} ${F[i]} ${x}`); if (a === b) same.push(`${sp} ${F[i]}`); }); }
+ok('どの名前も、その子が今持っている技', !bad.length, bad.slice(0, 8).join(' / ')); { // 1体が1つの戦いで持てる技(元の技2つ + 持てる武器)に、同じ名前が2つ並ばない(社長 r1226-273)。体験版の3体は0・ほかの28体は数を出すだけ(本公開までに直す)
+  const { Q } = require('./beat-quest-measure'), gift = new Set(Object.values(Q.BEAT_QUEST_ARM_GIFTS).flat().map(([f]) => f)), rest = []; let n = 0;
+  for (const sp of sps) for (const tier of [1, Z.BEAT_QUEST_ARM_MOVE_UP]) {
+    const list = [...Q.beatQuestOwnTechs(sp).map((t) => t.name), ...F.filter((f) => gift.has(f) || Q.beatQuestArmCan(sp, f)).map((f) => Z.beatQuestArmMoveName(sp, f, tier))], twin = list.filter((x, i) => list.indexOf(x) !== i);
+    if (NEW[sp]) rest.push(...twin.map((x) => `${sp} ${x}`)); else if (twin.length && tier === 1) n++;
+  }
+  ok('体験版の3体は、どの武器を組んでも同じ名前の技が並ばない', !rest.length, rest.join(' / ')); console.log(`   (ほかの28体のうち、同じ名前が並ぶ組のある子: ${n}体)`);
+}
+ok('上の名前は、前と別の技', !same.length, same.join());
 ok('表の並びが、武器20種とそろう', (() => { const s = read('39-beat-quest-arm.jsx'), R = s.slice(s.indexOf('BEAT_QUEST_ARM_ROLES'), s.indexOf('BEAT_QUEST_ARM_TECH_NAMES')); return F.length === 20 && new Set(F).size === 20 && F.every((f) => R.includes(`  ${f}: `)); })());
 ok('装備ランクⅤから上の名前になる・知らない子は武器の名前', Z.BEAT_QUEST_ARM_MOVE_UP === 5 && Z.beatQuestArmMoveName('Ham', 'staff', 4) === '暗けい' && Z.beatQuestArmMoveName('Ham', 'staff', 5) === '超暗けい' && Z.beatQuestArmMoveName('', 'sword', 1) === '切り返し');
 // 効果の見え方

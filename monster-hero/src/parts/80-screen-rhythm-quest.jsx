@@ -552,7 +552,8 @@ const beatQuestEquipOf = (s, adventure = false) => {
   const c = typeof BEAT_QUEST_GEAR_BAG !== 'undefined' ? BEAT_QUEST_GEAR_BAG.get() : null; // 共通のキーを読んでいるときだけ物がある(写していない端末は null)
   const layout = adventure ? beatQuestStoryEquipRead(s.storyEquipRaw, c) : null;
   // 物語・修行で新しい武器を持っている時は、古い武器を渡さない
-  const arms = adventure && beatQuestArmsOn(s);
+  // 武器をまだ1本も持っていない時(第1話の初め)も、新しい武器と同じ式で戦う(社長 r1226-268)。前の武器を持たせている端末だけは、今までの式のまま
+  const arms = adventure && (beatQuestArmsOn(s) || (!!s.armOk && !!s.arms && !Object.values(s.wield || {}).some(Boolean)));
   return { gear: s.gear, loadout: s.loadout, ...(arms ? { arms: s.arms, farm: s.farm, armWield: s.armWield, armSlots: beatQuestArmSlotsAt(beatQuestArmReachNow) } : { weapons: s.weapons, wield: s.wield, sub: s.wsub }), ...(c && c.gear && c.loadout ? { common: c } : {}),
     ...(arms && ((typeof beatQuestAiOn === 'function' && beatQuestAiOn()) || (typeof beatQuestUqOn === 'function' && beatQuestUqOn()) || (typeof beatQuestPerkOn === 'function' && beatQuestPerkOn())) ? { talent: { perks: typeof beatQuestPerkOn === 'function' && beatQuestPerkOn() ? beatQuestPerksOf(s.farm) : {} } } : {}), // 武器の刻印・専用武器・節目の能力は、これを渡した時だけ戦いに効く(39-beat-quest-talent.jsx)
     ...(layout?.active ? { storyEquip: layout.record } : {}) };
@@ -1238,7 +1239,7 @@ const beatQuestStoryBossOf = (no) => {
   if (!base || !tune) return base;
   const { speedUp = 0, crowdAtkScale = 1, ...stats } = tune;
   // 固定の敵HP。隊の経験値・武器に追従させないので、同じ敵で育成したぶん楽になる。
-  const crowdHpScale = [1, 1.72, 1.508, 1.50, 1.95, 2.376, 2.27, 2.30, 2.33, 2.36, 2.385][no] || 2.40;
+  const crowdHpScale = [1, 3.8, 2.8, 1.50, 1.95, 2.376, 2.27, 2.30, 2.33, 2.36, 2.385][no] || 2.40;
   const crowd = base.crowd || base;
   return { ...base, ...stats, speed: base.speed + speedUp,
     ...(Number.isFinite(base.lv) ? {} : { lv: beatQuestFoeLvOf(base) }),

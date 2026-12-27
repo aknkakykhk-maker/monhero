@@ -842,13 +842,13 @@ const beatQuestTry = (b, who, i, perf, techId) => {
   const r = beatQuestTurnApply({ ...b, over: null, queue: [{ who, i }] }, perf, techId);
   return r.log.length > b.log.length ? r.log[r.log.length - 1] : null;
 };
-// 味方の技のダメージ予測。成績 85%(クリティカルなし)〜 100%(クリティカルの型の技はクリティカル)。kill … 低い方でも倒せる
+// 味方の技のダメージ予測。成績 85%〜100%(どの技もクリティカルなし。技どうしを同じ物差しで比べられるように・社長 r1226-268)。kill … 低い方でも倒せる
 //   crit … クリティカル・スーパークリティカルの時の、いちばん大きいダメージ(幅とは分けて出す)。「倒せる?」は、この数まで見る
 //   予測では抽選しない(critForce)。物語・修行・今週のボスで同じクリティカル(r1218-002)
 const beatQuestPredictAlly = (b, i, tech) => {
   if (!tech) return null;
   const lo = beatQuestTry(b, 'ally', i, { rate: 0.85, base: 0.85, crit: false, critForce: 0, marv: 0.5, full: false }, tech.id);
-  const hi = beatQuestTry(b, 'ally', i, { rate: 1, base: 1, crit: tech.habit === 'crit', critForce: tech.habit === 'crit' ? 1 : 0, marv: 1, just: 1, full: true }, tech.id);
+  const hi = beatQuestTry(b, 'ally', i, { rate: 1, base: 1, crit: false, critForce: 0, marv: 1, just: 1, full: true }, tech.id);
   if (!lo || !hi) return null;
   const a = Math.min(lo.v, hi.v), z = Math.max(lo.v, hi.v);
   const crit = hi.k === 'ally' ? Math.max(z, ...[1, 2].map((k) => { const x = beatQuestTry(b, 'ally', i, { rate: 1, base: 1, crit: true, critForce: k, marv: 1, just: 1, full: true }, tech.id); return x ? x.v : 0; })) : 0;
@@ -2623,7 +2623,7 @@ const BeatQuestBattleEffect = ({ info, b }) => {
     {sup && supportRows[sup] ? <p><b>{supportRows[sup][0]}：</b>{supportRows[sup][1]}。回復量や強さは成績で変わります。{mode === 'ally' ? ' 攻める番では敵にもダメージを与えます。' : ''}</p>
       : replaced ? <p>「癒しの花」により、攻撃の代わりに生きている味方のライフが回復します。技の追加効果は発生しません。</p>
       : <p>対象：{b.foe.name}。{pred && !pred.heal ? `ダメージ予測 ${pred.lo.toLocaleString()}〜${pred.hi.toLocaleString()}（成績85%以上）${pred.crit ? `・クリティカル時：最大${pred.crit.toLocaleString()}` : ''}。` : ''}</p>}
-    {!sup && !replaced && beatQuestHabitText(t.habit) ? <p><b>技の型：{BEAT_QUEST_HABIT_NAME[t.habit] || 'なし'}。</b> {beatQuestHabitText(t.habit)}。</p> : null}
+    {!sup && !replaced && !t.own && beatQuestHabitText(t.habit) ? <p><b>技の型：{BEAT_QUEST_HABIT_NAME[t.habit] || 'なし'}。</b> {beatQuestHabitText(t.habit)}。</p> : null}
     {!replaced && fx.length ? <>
       <p><b>追加効果</b>：成績{pct(R.at)}以上で発生します。続く長さは下の説明のとおりです。</p>
       <ul>{fx.map((e) => {
@@ -3232,9 +3232,9 @@ const BeatQuestBattle = ({ st, onBack, onPlay, onLapMap = null }) => {
                 <b><svg viewBox="0 0 32 32" aria-hidden="true" focusable="false">{BEAT_QUEST_ACT_ICON[beatQuestActTone(t)]}</svg><em><BeatQuestTechNm name={t.name} /></em><i>{`ランク${beatQuestTechRank(t)}`}</i></b>
                 {twinArm(t, techs.filter((x) => x.name === t.name))}
                 {beatQuestPolishMode() === 'new' ? <span className="bqp-nums"><span>威力<strong>{t.power}</strong></span><span>ガッツ<strong>{beatQuestTechCost(t)}</strong></span><BeatQuestFlames n={beatQuestHateFlames(mem.sp, t)} size={9} /></span> : null}
-                <small className="old">威力 {t.power}<span className="hb">・{BEAT_QUEST_HABIT_NAME[t.habit] || ''}</span>・<em>ガッツ {beatQuestTechCost(t)}</em><span className="fl"><BeatQuestFlames n={beatQuestHateFlames(mem.sp, t)} size={9} /></span></small>
+                <small className="old">威力 {t.power}<span className="hb">・{(!t.own && BEAT_QUEST_HABIT_NAME[t.habit]) || ''}</span>・<em>ガッツ {beatQuestTechCost(t)}</em><span className="fl"><BeatQuestFlames n={beatQuestHateFlames(mem.sp, t)} size={9} /></span></small>
                 <BeatQuestFxChips fx={beatQuestTechEffects(t, { sp: mem.sp })} />
-                <small className="ds">{beatQuestHabitText(t.habit)}</small>
+                <small className="ds">{t.own ? '' : beatQuestHabitText(t.habit)}</small>
                 {cnt ? <strong className="bqp-cnt" data-beat-quest-uniq-count>{cnt.name} {cnt.n}/{cnt.max}</strong> : boost ? <strong className="bqp-cnt" data-beat-quest-perk-boost={boost}>{boost}</strong> : null}
               </button>
             ); })}

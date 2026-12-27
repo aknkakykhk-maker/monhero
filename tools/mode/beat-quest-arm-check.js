@@ -22,7 +22,14 @@ ok('武器20種の全部に役割が1つずつある', forms.length === 20 && sa
   ok('威力・難しさ・ガッツ・効果が、設計の計算と同じ(杖は「半分の攻撃で有利」と見た 0.15 の元の 0.3)', !bad.length, bad.join());
   const G = Z.BEAT_QUEST_ARM_GROW; ok('武器の育ちの数字が、バランスの表と同じ', same(G.rarity, N.rarity) && G.plus === T.plus && G.tier === T.rank && G.dup === T.dup);
   // 自分の技が強いままだと、武器を持たない隊の方が早くなる(60%で同じ速さだった・r1223-404)
-  ok('空いた枠を埋める自分の技は、武器の技より弱い', Object.entries(N.own).every(([k, v]) => Z.BEAT_QUEST_ARM_RULE[k] === v) && /st\.armed \? BEAT_QUEST_ARM_RULE\.ownLift : 0\.5/.test(read(P + '39-beat-quest-turn.jsx')) && /t\.from !== 'arm' \? BEAT_QUEST_ARM_RULE\.ownPower : 1/.test(read(P + '39-beat-quest-turn.jsx')));
+  ok('空いた枠を埋める自分の技は、武器の技より弱い', Object.entries(N.own).every(([k, v]) => Z.BEAT_QUEST_ARM_RULE[k] === v) && /st\.armed \? BEAT_QUEST_ARM_RULE\.ownLift : 0\.5/.test(read(P + '39-beat-quest-turn.jsx')) && /t\.from !== 'arm' && !t\.own \? BEAT_QUEST_ARM_RULE\.ownPower : 1/.test(read(P + '39-beat-quest-turn.jsx')));
+  // 武器とそろえた元の技(社長 r1226-268): どの子も、攻める武器のどれよりも威力が低く、ランク2以上の武器のどれよりもガッツが軽い(低いランクの方が重い、を作らない)
+  const atk = forms.filter((f) => !['stick', 'bell', 'flute', 'fan', 'tome', 'baton'].includes(f)), hi = Math.min(...forms.filter((f) => roles[f].rank >= 2).map((f) => roles[f].guts));
+  ok('武器とそろえた元の技は、攻める武器より威力が低く、ランク2以上の武器よりガッツが軽い', Object.entries(Z.BEAT_QUEST_ARM_OWN).every(([sp, L]) => Object.values(L).every(([pw, g]) => pw < Math.min(...atk.map((f) => Z.beatQuestArmRoleOf(f, sp).power)) && g < hi)));
+  // 1体ごとの違い(社長 r1226-272): 武器の役割はそのまま。ランクとガッツは変えない・書ける項目だけ・数字を変えたら一言も変える
+  const SAY = ['first', 'regen', 'defDown', 'vsDefDown', 'defUp', 'cover', 'spendBuff', 'heal', 'stagger', 'atkDown', 'spendWeak', 'teamGuts'], odd = [];
+  for (const [sp, L] of Object.entries(Z.BEAT_QUEST_ARM_SP)) for (const [f, x] of Object.entries(L)) { if (!roles[f] || 'rank' in x || 'guts' in x) odd.push(`${sp}.${f}`); for (const k of Object.keys(x)) if (!(k in (roles[f] || {})) && k !== 'teamGuts') odd.push(`${sp}.${f}.${k}`); const say = Z.beatQuestArmRoleOf(f, sp).say; for (const k of SAY) if (k in x && !say.includes(String(k === 'teamGuts' ? x[k] : Math.round(x[k] * 100)))) odd.push(`${sp}.${f} の一言に ${k} が無い`); if ([...say].length > 20) odd.push(`${sp}.${f} の一言が長い`); }
+  ok('1体ごとの違いは、役割・ランク・ガッツを変えず、一言の数字も合っている', !odd.length, odd.join());
   ok('固い守りの軽減は、測り直した数', Z.BEAT_QUEST_QUIRKS.shell.taken === N.shell);
 }
 ok('役割の一言は、札に入る長さ(20字まで)', Object.values(roles).every((r) => [...r.say].length <= 20), Object.values(roles).filter((r) => [...r.say].length > 20).map((r) => r.say).join());
