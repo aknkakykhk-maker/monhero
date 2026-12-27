@@ -1,0 +1,5 @@
+// clog.js <束の先端> <元の枝の先端…> : 更新履歴の項目の漏れ・並びを見る
+const {execFileSync}=require('child_process');const g=r=>{const s=execFileSync('git',['-C','/home/user/monhero','show',r+':monster-hero/data/changelog.js'],{encoding:'utf8',maxBuffer:1e9});const w={};return new Function('window','self','globalThis',s+';return CHANGELOG;')(w,w,w);};
+const [N,...olds]=process.argv.slice(2);const k=e=>e.date.slice(0,10)+'|'+e.title,n=g(N),pos=new Map(n.map((e,i)=>[k(e),i]));console.log('束',n.length,'重なり',n.length-new Set(n.map(e=>e.date+e.title)).size);
+for(const o of olds){const a=g(o),miss=a.filter(e=>!pos.has(k(e))&&!n.some(x=>x.title===e.title));let bad=0,prev=-1;for(const e of a){const i=pos.get(k(e));if(i==null)continue;if(i<prev)bad++;prev=i;}console.log(o.slice(0,8),a.length,'無い項目',miss.length,miss.slice(0,3).map(e=>e.title).join('/'),'並びの逆転',bad);}
+let inv=0;for(let i=1;i<n.length;i++)if(n[i].date>n[i-1].date)inv++;console.log('日付の逆転(束)',inv,'(元)',(()=>{const a=g(olds[0]);let v=0;for(let i=1;i<a.length;i++)if(a[i].date>a[i-1].date)v++;return v;})());console.log(n.slice(0,12).map(e=>e.date+' '+e.title+(e.releaseFlag?' ['+e.releaseFlag+']':'')).join('\n'));
