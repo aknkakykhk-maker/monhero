@@ -609,6 +609,10 @@
       "role": "ビートクエストの武器の刻印の画面 BeatQuestAiScreen と、保存の窓口へ渡す所 beatQuestAiMoveGo(r1223-359・401)。計算は 39-beat-quest-arm-insc.jsx・見た目の決めは 39-beat-quest-gear-craft-ui.jsx の BQGC_CSS"
     },
     {
+      "file": "39-beat-quest-predict-ui.jsx",
+      "role": "ビートクエストのダメージ予測の札 BeatQuestDamageTag と、押すと開く詳しい窓 BeatQuestDamageSheet。いつもの成績の覚え書き mh_beat_quest_tech_rate_v1 の読み書き(r1226-342)。計算は 39-beat-quest-battle.jsx の beatQuestPredictAlly"
+    },
+    {
       "file": "39-beat-quest-perk-ui.jsx",
       "role": "ビートクエストの節目の能力を選ぶ・見直す画面 BeatQuestPerkScreen と、保存の窓口へ渡す所 beatQuestPerkGo(r1223-376・399・402)。表と計算は 39-beat-quest-talent.jsx。公開の印 BEAT_QUEST_PERK_ON(切)"
     },
@@ -795,6 +799,10 @@
     {
       "file": "39-beat-quest-starter.jsx",
       "role": "ビートクエストの最初の相棒(社長 12/14): 第1話の途中で30種から選ぶ画面 BeatQuestStarterPick・第2話第3話で入る仲間の決まり・3体そろうまでの戦いに出る隊と敵を弱くする倍率・新しいキー mh_beat_quest_starter_v1 の正規化・台本の出し分け・デバッグの「ビートクエストのセーブを消す」"
+    },
+    {
+      "file": "39-beat-quest-resume.jsx",
+      "role": "ビートクエストの物語を途中で閉じた時の続き(点検 N11・2026-12-27): 新しいキー mh_beat_quest_resume_v1 の形と読み書き・戦いの区切りで覚える beatQuestResumeWatch・組み直して始める beatQuestResumeGo・「続きから / 最初から」の窓 BeatQuestResumeHost"
     },
     {
       "file": "39-multi-stamp.jsx",

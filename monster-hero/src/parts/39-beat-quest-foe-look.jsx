@@ -1,13 +1,13 @@
 // ビートクエストの山場の敵の「見せ方」(社長 r1223-371・372「絵はそのまま、見せ方で強く」)。戦いの画面 39-beat-quest-battle.jsx の戦場から呼ぶ。見た目だけで、計算・保存には触れない。
 // 絵は1枚に焼いてある(逆光・ふちの光・ひび。作り直しは docs/progress/beat-quest-foe-look-2026-12-22/boss/)。画面で動かすのは transform と opacity だけ。filter は使わない(毎コマ描き直しになる)。
 // 演奏の画面では .bqp-field ごと外れるので、ここの絵と動きも一緒に無くなる。
-// hw: 絵の体の半分の幅(絵の一辺に対する割合。横に広い敵を幅で縮める)。置く場所と大きさは 39-beat-quest-field.jsx。kind: 気配の種類
+// hw: 絵の体の半分の幅(絵の一辺に対する割合。横に広い敵を幅で縮める)。up: 影を上げる分(%)。棒の先がいちばん低い敵は、影が足から離れて浮いて見えるので、足の高さへ上げる。置く場所と大きさは 39-beat-quest-field.jsx。kind: 気配の種類
 const BEAT_QUEST_FOE_STAGE = (() => {
   const z = (no, kind, hot, hw, o) => Object.freeze({ no, kind, hot: Object.freeze(hot), hw, ...o });
   return Object.freeze({
     BqStory1: z(1, 'crumb', [1, .62, .20], .38),
     BqStory2: z(2, 'goo', [1, .52, .34], .38),
-    BqStory3: z(3, 'petal', [1, .66, .26], .48),
+    BqStory3: z(3, 'petal', [1, .66, .26], .48, { up: 9 }),
     BqStory4: z(4, 'vane', [1, .42, .62], .3, { prop: Object.freeze({ x: 76.3, y: 17.8, w: 52 }) }),
     BqStory5: z(5, 'gaze', [1, .70, .20], .38),
     BqStory6: z(6, 'ghost', [1, .62, .20], .38),
@@ -154,7 +154,7 @@ const BEAT_QUEST_BRACE_STAMP = [{ opacity: 0, transform: 'translate(-50%,-50%) s
 const BeatQuestFoeStage = ({ foe, stage, down, turn, brace = false }) => {
   const [bad, setBad] = React.useState(false), [live, setLive] = React.useState(false), can = React.useRef(BEAT_QUEST_FOE_GL.usable()).current;
   const r = foe.hp / Math.max(1, foe.hpMax), mood = down ? 'down' : r <= .25 ? 'rage weak' : r <= .5 ? 'rage' : '';
-  const v = { '--hw': stage.hw, '--shade': `url('${stage.art.shade}')`, '--body': `url('${stage.art.body}')` };
+  const v = { '--hw': stage.hw, '--up': `${stage.up || 0}%`, '--shade': `url('${stage.art.shade}')`, '--body': `url('${stage.art.body}')` };
   return (<>
     <i className="bqfl-sun" aria-hidden="true" />
     <div className={`bqp-foe-art bqfl ${stage.kind} ${mood}${live && !down ? ' live' : ''}${brace && !down ? ' brace' : ''}`} data-beat-quest-foe-stage={stage.no} style={v}>
@@ -197,7 +197,7 @@ const BeatQuestFoeLight = ({ src }) => <i className="bqfl-lit" aria-hidden="true
 const BEAT_QUEST_FOE_STAGE_CSS = `
 .bqfl-sun{position:absolute;inset:0;pointer-events:none;background:var(--bqfl-sun,radial-gradient(46% 40% at 57% 34%,#fff1b87a,#ffd98a30 55%,transparent 78%),linear-gradient(#2b1a3a70,#2b1a3a24 34%,transparent 52%),radial-gradient(90% 80% at 56% 46%,transparent 52%,#160c1c8c))}
 .bqp-foe-art.bqfl img{filter:none;animation:none}
-.bqp-foe-art.bqfl::before{left:8%;right:8%;bottom:-1.5%;height:12%;background:radial-gradient(50% 50%,#0f0806d9,#0f08067a 56%,transparent)}
+.bqp-foe-art.bqfl::before{left:8%;right:8%;bottom:calc(var(--up,0%) - 1.5%);height:12%;background:radial-gradient(50% 50%,#0f0806d9,#0f08067a 56%,transparent)}
 .bqfl-lit{position:absolute;inset:0;pointer-events:none;-webkit-mask:var(--art) center bottom/contain no-repeat;mask:var(--art) center bottom/contain no-repeat;background:linear-gradient(0deg,#1d1226b8 2%,#2b1a3a80 26%,#2b1a3a30 58%,transparent 78%),linear-gradient(158deg,#ffe2a066,transparent 34%);animation:bqBreath 3.1s ease-in-out infinite;transform-origin:50% 100%}
 .bqfl .body{position:absolute;inset:0;transform-origin:50% 96%;animation:bqflBreath 3.6s ease-in-out infinite;will-change:transform}
 .bqp-foe-art.bqfl img.spin{inset:auto;left:calc(var(--px) - var(--pw)/2);top:calc(var(--py) - var(--pw)/2);width:var(--pw)!important;height:var(--pw)!important;transform-origin:50% 50%;animation:bqflSpin 9s linear infinite!important}.bqfl.rage img.spin{animation-duration:3.4s!important}.bqfl.down img.spin{opacity:.4;animation:none!important}
@@ -211,7 +211,7 @@ const BEAT_QUEST_FOE_STAGE_CSS = `
 @keyframes bqflKamaeRing{50%{transform:scale(1.12,1.2);opacity:.72}}
 @keyframes bqflKamaeUp{0%{opacity:.7;transform:scale(1.02)}100%{opacity:0;transform:translateY(-4%) scale(1.24,1.2)}}
 @keyframes bqflSpin{to{transform:rotate(360deg)}}
-.bqfl .shade{position:absolute;left:0;right:0;top:93%;height:44%;background:var(--shade) center/100% 100% no-repeat;opacity:.5;transform:skewX(-9deg);transform-origin:50% 0}
+.bqfl .shade{position:absolute;left:0;right:0;top:calc(93% - var(--up,0%));height:44%;background:var(--shade) center/100% 100% no-repeat;opacity:.5;transform:skewX(-9deg);transform-origin:50% 0}
 .bqfl .puppet{position:absolute;left:-12%;top:-12%;width:124%;height:124%;opacity:0}
 .bqfl.live .puppet{opacity:1}.bqfl.live .body{visibility:hidden}.bqfl.live :is(.body,.body img){animation:none!important}
 .bqfl img.glow{animation:bqflGlow 3.6s ease-in-out infinite!important}
