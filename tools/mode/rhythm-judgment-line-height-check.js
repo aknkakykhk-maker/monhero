@@ -85,7 +85,10 @@ ok('演奏画面へ渡す設定は、マルチは自分の設定に見た目の�
   &&(game.includes("settings={rhythmPlay.from==='multi'?rhythmMultiPlaySettings:rhythmSettings}")
     ||game.includes("settings={rhythmPlay.from==='multi'?rhythmMultiPlaySettings:rhythmPlay.from==='preview'&&rhythmPreview?rhythmPreview.draft:rhythmSettings}")
     // 2026-12-11 r1211-032: 曲鑑賞は鑑賞専用のオプション(rhythmViewOptions・別のキー)を渡す。鑑賞は記録を何も残さない。演奏はこれまでどおり自分の設定
-    ||game.includes("settings={rhythmPlay.from==='listen'&&rhythmViewOptions?rhythmViewOptions:rhythmPlay.from==='multi'?rhythmMultiPlaySettings:rhythmPlay.from==='preview'&&rhythmPreview?rhythmPreview.draft:rhythmSettings}")));
+    ||game.includes("settings={rhythmPlay.from==='listen'&&rhythmViewOptions?rhythmViewOptions:rhythmPlay.from==='multi'?rhythmMultiPlaySettings:rhythmPlay.from==='preview'&&rhythmPreview?rhythmPreview.draft:rhythmSettings}")
+    // 2026-12-28 r1226-337: ビートクエストの演奏だけは、自分の設定の曲の音量だけを専用の音量に替えた物を渡す。ほかの項目(判定ラインの高さなど)を1つでも替えたら落とす
+    ||(game.includes("settings={rhythmPlay.from==='listen'&&rhythmViewOptions?rhythmViewOptions:rhythmPlay.from==='multi'?rhythmMultiPlaySettings:rhythmPlay.from==='preview'&&rhythmPreview?rhythmPreview.draft:rhythmPlay.from==='quest'?bqPlaySettings:rhythmSettings}")
+      &&game.includes('const bqPlaySettings = useMemo(() => (bqBeatVolume === rhythmSettings.bgmVolume ? rhythmSettings : { ...rhythmSettings, bgmVolume: bqBeatVolume }), [rhythmSettings, bqBeatVolume]);'))));
 // マルチで重ねる見た目の組(RHYTHM_LOOK_PRESETS)に判定ラインの高さが入っていない(部屋や組に引きずられない)
 {const presets=(game.match(/const RHYTHM_LOOK_PRESETS[\s\S]*?\]\);/)||[''])[0];
   ok('マルチの見た目の組は、判定ラインの高さを上書きしない',presets.length>0&&!presets.includes('judgmentLineHeight'));}

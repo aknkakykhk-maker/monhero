@@ -27,7 +27,7 @@
 | --- | --- |
 | 装備の袋 | `mh_beat_quest_bag_v2`・`mh_beat_quest_bag_armor_v2`・`mh_beat_quest_bag_book_v2`・`mh_beat_quest_bag_loadout_v2` |
 | 武器 | `mh_beat_quest_weapons_v3` |
-| かけら・素材・修行チケット・共通経験値 | `mh_beat_quest_farm_v1` |
+| かけら・素材・修行チケット・共有経験値 | `mh_beat_quest_farm_v1` |
 | 見つけた合体技 | `mh_beat_quest_combo_v1` |
 
 最初からになる物: モンスターのLv・話の進み・名前・色(隊・物語・相棒・案内・持たせ方・途中で閉じた話の続き `mh_beat_quest_resume_v1` のキー)。本番の版は新しいキーから始め、
