@@ -286,7 +286,9 @@ const finishAuthoring=(track,{dir=null,difficulties=['EASY','NORMAL','HARD','EXP
     const uncrossed=uncrossMoved(chart);
     // Rev.44: 位置の並べ直しで直らなかった所の最後の手段(ずらす → 抜く・MASTER のタップの割合)
     const last=lastResort(chart,audio,d,{keepTapShare});
-    if(moved||uncrossed||last.actions.length){
+    // 2026-12-27(Stay With Me short MASTER 966): 最後の手段が、押さえ中の交差を直すために反対側へずらした後にも、残った印を外す
+    const uncrossedLast=last.actions.length?uncrossMoved(chart):0;
+    if(moved||uncrossed||uncrossedLast||last.actions.length){
       // 位置を動かしたので、横フリックの向きを付け直す(自動修正と同じ決め方・MASTER だけ向きを持つ)
       if(d==='MASTER')assignSideFlickDirs(chart.notes,audio.timing);
       if(write){chart.handFinish={mode,moved,lastResort:{actions:last.actions,left:last.left}};fs.writeFileSync(file,JSON.stringify(chart,null,1)+'\n');}}
