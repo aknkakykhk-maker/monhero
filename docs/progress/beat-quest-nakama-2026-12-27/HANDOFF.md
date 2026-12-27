@@ -1,34 +1,35 @@
-# 引き継ぎ(エンくん2 → 次の担当・2026-12-27)
+# 引き継ぎ(エンくん3 → 次の担当・2026-12-28)
 
-文脈が50万トークンになったので替わる。最初に `DODAI-5-MONOGATARI.md`(決まり)→ この1枚。
+文脈が50万トークンを超えたので替わる。最初に `DODAI-5-MONOGATARI.md`(決まり)→ この1枚 → `../beat-quest-nakama-why-2026-12-28/README.md`(仲間の時期の作り直し)。
 
-## 第1話の PR #11226(枝 `claude/beat-quest-nakama-enkun`)
-- 社長 OK 済み: 第1話の流れ(r1226-320)・「最初から / 続きから」(r1226-321)。印は切のまま・お知らせ無し
-- 保存の点検は、ミハリくん57(`session_0113GBaCNqVhb4ke3rcbqbip`)。作りは OK(56)。直した先端の差だけ見てもらう(端末の値の読み直し・素材の受け取り済みの印・`beat-quest-commit-check.js` の表に足した行)
-- 手元の検査は474本 OK。次の1手: PR の CI が全部成功 + ミハリの OK → 窓口へ(マージ係が入れる)
+## いまの状態
+- **#11237**(枝 `claude/beat-quest-trial-end-1227`・先端 `5e491dcfc`): 体験版の終わりの1枚・第6話の夜・博士の顔・N17。CI 全部成功。写真は窓口の OK 済み。マージ係待ち。ミハリの確認は「要る・印が切なので先にマージしてよい」
+- **仲間の時期と理由**(枝 `claude/beat-quest-nakama-jiki`・#11237 の上に乗っている・PR はまだ): 台本と鈴の枠は社長 OK(r1226-353)。動画2本への社長の返事は「見せ場を大きくして入れる」(r1226-361)。ほかの所は今の形でよく、変えた3つの文も OK
 
-## 次の PR(枝 `claude/beat-quest-trial-end-1227`・途中。上の枝から分けた)
-- N35: 第10話を初めて終えた後の1枚 `39-beat-quest-trial-bye.jsx`。写真はその枝の `docs/progress/beat-quest-trial-end-2026-12-27/`(yoko-owari・tate-owari … 終わりの1枚 / yoko-6wa-yoru・tate-6wa-yadoya … 第6話の夜)。押した先3つ(クエストバトル・修行の場・合体技)は通った。まだ: 第10話の結果から本当に出るか・検査・320幅・回した横・社長の写真の OK
-- N29: 第6話の終わりを夜の広場と宿屋へ(写真で確認済み)。村長を白いひげで立たせる物は書いたが、**画面ではまだ見ていない**(配信物が古かった)
-- ドラと下っぱは全身の絵が無い。ぽっけに頼むかは、窓口が社長に聞いている
-- 上の PR が main に入ったら、main を取り込んでから PR にする
+## 次にやる事
+1. **見せ場を大きくする**(r1226-361)。2か所だけ: 「仲間に加わった」の瞬間(第3話・第5話の `band` の行「{j1}が仲間に加わった」「{j2}が仲間に加わった」)と、第5話の終わりで3体がそろって「とん、とん、とん」(`hop:"pick,j1,j2"` の `band` の行)
+   - 会話の窓をしまい、画面の真ん中で大きく見せる。順番に跳ねて、最後の1体で麦がさらっと色づく。長くて3〜4秒・押すと飛ばせる。横・縦・320幅。字は紙と木の札(べた塗りの四角にしない)
+   - 手がかり: 動きは `39-beat-quest-story-act.jsx`、立ち絵は `39-beat-quest-story-stand.jsx`(前へ大きく出る形は `data-joy` が見本)。窓の高さは `--story-sheet-h`。押して飛ばすのは `beatQuestStoryHurry`(終わりのある動きなら自動で効く)
+   - #11219 が束131 で main に入ったら音を付け、この2か所だけの短い動画(横・縦、音つき)を窓口へ → 窓口の確認で進める
+2. 1体・2体の時の画面を写真で見る(まだ1枚も見ていない): EX の円陣・三角の陣・結果・戦利品の見比べ・酒場・装備・技セット・総合力の「チーム」。第2話は1体、第3・4話は2体
+3. カゲンくん5 `session_0113GBaAxHbFCSvfzWMDYs51` の数字(枝 `claude/bq-ch1-boss-train-270`)と1本の PR に。あちらが270に重ねてまとめる。**枠と鈴はこちらで直してあると伝えた**(あちらは敵と修行の数字と `beat-quest-arm-balance.js`)。2体目が Lv1 で入る件は、あちらが窓口に聞いている。決まるまで今のまま
+4. PR → ミハリくん59 `session_0113GBaBpgERJvRUdoSKj4e4` → マージ係。main に入ったら終わり(新しい仕事は足さない)。印は切のまま・お知らせ無し。使用量を抑えるため、手元の検査は関わる物だけ
+5. 音の印: 台本の `bq0Se` に `joinBeat` `joinClap` `joinGrass` を書いてある。鳴らす側は #11219(ネイロくん4 `session_0113GBaCyhjJvjy5C3X8dnci`)。取り込んだら `tools/mode/beat-quest-story-sound-check.js`(音の印は文の頭で行を探す。第1〜5話の文は変わっている)。ぶつかる4か所の解き方は、この資料の1つ前の版にある
+6. 案内(アンナイくん3 `session_0113GBaB94jRJpX1BLVSjLa6`・#11232)には、時期が変わる事を伝えてある。`beatQuestGiftWearOn` が main に入ったら `tools/undefined-reference-check.js` のその行を消す
 
-## 相手のいる残り
-- アンナイくん2: 槍の「手に入れた」は、`beatQuestGiftWearOn` が main に入ると自動で外れる。入ったら合わせた画面で確かめ、`tools/undefined-reference-check.js` の `beatQuestGiftWearOn` の行を消す
-- ネイロくん3(`session_0113GBaC6YTuWrd4PDfLzLuJ`・PR #11219・枝 `claude/neiro-bq-story-bgm`): 重ねて確かめ済みで、場面と曲はずれない。後から main に入る方で4か所ぶつかる。解き方:
-  1. `data/assistants.js` の `beatQuestStoryLines` の終わり … `beatQuestStandFill` → `beatQuestStarterApply(rows, cast)` → `beatQuestStorySoundOn(no, which, その結果, ep, ch)` の順に全部通す
-  2. `60-app.jsx` の `bq0MemoryRoute` のまわり … 音の枝の方を残す
-  3. `80-screen-rhythm-quest.jsx` … 武器を受け取る場面は、こちらの `giftFirst` の形に、`bgm` と同じ書き方で `bq0Amb` も引き継ぐ / `beatQuestStoryBegin` の頭は両方残す / 相棒を選んだ直後は `early()` の後に後半のお話(選んだ直後の名前と色の窓は出さない)
-  4. `beat-quest-arm-gift-check.js` … 合図の1行はこちらの形・「品名(r1226-295)」の塊は main の形
-  `beat-quest-prologue-check.js` の最後の無音の行は、音の枝の方を残す
-- ソウビくん2: 属性の印は `BeatQuestElementIcon` の中身だけが替わる。印の後ろに丸や枠を敷かない
-- N17(3行の文の箱が画面の上の端に重なる)は、この担当の仕事になった(窓口 12/27・クロオビくんは閉じた)。原因と直す所: 枝 `claude/screen-fill-handoff-1227` の `docs/progress/handoff/dev-screen-fill-2026-12-27.md`。立ち絵の居る枚は `BEAT_QUEST_STAND_CSS` の `[data-story-banner]` の行が勝つ。黒い帯の直し(#11212・束128)が main に入った後で見る
+## 検査(12/28 3時ごろ)
+`run-checks.js --changed` の493本のうち 462 本まで終わり、NG は `beat-quest-arm-check.js` だけ(枠の話数の期待値。新しい決めに合わせて直し、単独で OK)。保存・続きから・相棒の流れ・お話の画面・向きは OK。残りは演奏まわりが中心で、結果は見ていない。`story-tap`・`story-sound` はこの回には出ていない(選ばれていないか、残りの分)
 
-## 公開の PR までに足す物(ミハリくん57)
-- 体験版の記録を捨てる枝 `claude/beat-quest-tameshita-kiroku-134` の名簿 `BEAT_QUEST_TRIED_NAMES` と `beatQuestLiveKeys` に、`mh_beat_quest_resume_v1` を足す。無いと、体験版で選ぶ所まで進んだ人に、公開の後も「続きから」が出て、オープニングが飛ぶ
-- 2つの窓でほぼ同時に同じ続きを始めると、途中までの経験値が両方に入る。止めない(ミハリくん57の判断)
+## 決まり(足した物)
+- お話でモンスターに台詞を付けない。第5話より後は、だれが隊にいても通る書き方(r1226-350)。合体技の名前と台詞はナラビくん4
+- 動きの場面は台本の行の `hop:"pick,j1"` と `act:"drum:j1"`(`39-beat-quest-story-act.jsx`)。背景と同じ絵を同じ位置に重ねて切り抜く。同じ要素の動きを2つ重ねると、後の方が前を消す
+- 枠が開く話は 第1・2・6・8話。お話で渡す武器は、枠が埋まっていれば開いている最後の枠と入れ替わる
 
-## 道具と気を付ける事
-- 始まりから1戦目までの時間と動画: `tools/first-battle-time.js`(`ROOT=<作業フォルダ> PORT=49301 MODE=fast|read W= H= [VIDEO=<フォルダ>]`)
-- 配信物の作り直しは1回2〜3分。検査と同時に回すと、音と時間を見る検査が落ちる
-- 縦の `beat-quest-orient-check.js --part tate` の前の NG は、ほかの撮影と同時に回していた時の物。単独で見直す
+## 公開の PR までに足す物(前からの続き)
+- 体験版の記録を捨てる枝 `claude/beat-quest-tameshita-kiroku-134` の名簿に `mh_beat_quest_resume_v1`
+- もう第3・4話まで進んだ端末で第5話を開くと、もういる2体目と「会う」お話が流れる(記録は減らない。直さない判断)
+
+## 道具
+- 止め絵とはみ出し・箱の重なり: `tools/story-shots.js`(`LIST=ep5_start PICKS=Mocchi|Tiger OUT= SHOT_W= SHOT_H= PORT=492xx`。`ACT=1` で動きのある行だけを時間を追って撮る)
+- 同時に何本も撮ると、動きが途中で止まって透けて写る。おかしく見えたら1本で撮り直す
+- 高さ320の横画面で、みゅあの立ち絵が顔の枠に少し重なる(前から・未対応)

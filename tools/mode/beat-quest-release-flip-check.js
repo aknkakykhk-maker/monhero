@@ -122,7 +122,7 @@ const SEEDS = {
         const END = /第1章クリア！ ?体験版はここまでです。続きは正式版で遊べます。/;
         if (scene === 'cleared') {
           const end = await text('[data-rhythm-hub] [data-beat-quest-trial-end]');
-          check(`${tag}: 入口に体験版の終わりの文と、引き継ぐ物の文`, END.test(end) && /正式版へ引き継ぐ物：装備・素材などの持ち物、共通経験値、見つけた合体技。最初からになる物：/.test(end), end);
+          check(`${tag}: 入口に体験版の終わりの文と、引き継ぐ物の文`, END.test(end) && /正式版へ引き継ぐ物：装備・素材などの持ち物、共有経験値、見つけた合体技。最初からになる物：/.test(end), end);
         }
         await shot('hub');
         if (scene === 'cleared') {

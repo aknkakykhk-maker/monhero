@@ -26,7 +26,9 @@ const load = (extra = '') => {
   return c.out;
 };
 // 相棒を選ぶ前と後(出し分けの行を全部出す)
-const forms = [['相棒を選ぶ前', load()], ['出し分けの行を全部', load('const beatQuestStarterApply = (x) => x, beatQuestStarterLineOk = () => true, beatQuestStarterCast = () => ({});')]];
+const forms = [['相棒を選ぶ前', load()], ['出し分けの行を全部', load('const beatQuestStarterApply = (x) => x, beatQuestStarterLineOk = () => true, beatQuestStarterCast = () => ({});')],
+  // 相棒を選んだ後の、名前を入れた形(ゲームと同じで、音の表には名前の入った文が届く。選ぶ前だけの行は出ない)
+  ['名前を入れた後', load('const beatQuestStarterLineOk = () => true, beatQuestStarterCast = () => ({}), beatQuestStarterApply = (x) => x.filter((l) => !l || !/^noPick/.test(l.need || "")).map((l) => (l ? { ...l, ...(l.t ? { t: l.t.replace(/\\{(pick|j1|j2|rest)\\}/g, "モッチー") } : {}), ...(l.fxText ? { fxText: l.fxText.replace(/\\{(pick|j1|j2|rest)\\}/g, "モッチー") } : {}) } : l));')]];
 const G = forms[0][1];
 // 出し分けの場所が替わって、相棒を選んだ後の行を見ないまま緑になるのを防ぐ
 for (const no of [1, 2, 3]) check(`0 第${no}話の「出し分けの行を全部」に、相棒を選んだ後だけの行が入っている`, forms[1][1].lines(no, 'all').some((l) => l && l.need === 'pick'));
@@ -54,6 +56,8 @@ for (const [form, X] of forms) for (let no = 1; no <= 10; no++) {
   const odd = end.find((l) => l.bgm !== HUSH && l.bgm !== S.back); if (odd) errs.push(`土地の曲でない: ${odd.bgm}`);
   for (const [head] of S.rows || []) if (![...pre, ...end].some((l) => `${l.fxText || ''}${l.t || ''}`.includes(head))) errs.push(`文が見つからない: ${head}`);
   const all = X.lines(no, 'all').filter((l) => l && l.bq0Amb), n = all.filter((l) => l.bgm === S.back).length; if (!n) errs.push('通しで読むと、曲が戻らない');
+  // 通して読み返す時も、勝った後の行の曲は、ふつうに勝った時と同じ(名前の入る行を見つけられず、2行遅れていた・2026-12-28)
+  const key = (l) => `${l.who || ''}|${l.fxText || ''}|${l.t || ''}`, miss = no === 10 ? [] : end.filter((l) => l && l.bq0Amb && !all.some((x) => key(x) === key(l) && x.bgm === l.bgm)); if (miss.length) errs.push(`通しで読むと、曲がふつうの時と違う行: ${miss.length}行 ${(miss[0].fxText || miss[0].t || '').slice(0, 20)}`);
   check(`③ 第${no}話(${form}): 始まりは環境音だけ、勝つと ${S.back}`, !errs.length, [...new Set(errs)].slice(0, 4).join(' / '));
 }
 const cueKeep = G.lines(3, 'boss')[0].bq0Se; check('③ 1回の音の並びは、毎回同じ物(作り直すと、描き直しのたびに鳴り直す)', cueKeep && cueKeep === G.lines(3, 'boss')[0].bq0Se);
@@ -61,10 +65,15 @@ check('③ 第10話の祭りは、マーケットの曲(r1226-276)', G.table[10]
 
 // ④ ファイルと、戦いの3曲
 const app = read('monster-hero/src/parts/60-app.jsx'), known = new Set([...Object.keys(G.cue), ...[...app.matchAll(/cue === '(\w+)'/g)].map((m) => m[1])]);
-const used = new Set(); for (const [, X] of forms) for (let no = 1; no <= last; no++) X.lines(no, 'all').forEach((l) => ((l && l.bq0Se) || []).forEach((c) => used.add(c)));
+const used = new Set(); for (const [, X] of forms) for (let no = 1; no <= last; no++) X.lines(no, 'all').forEach((l) => ((l && l.bq0Se) || []).forEach((c) => used.add(c.split('@')[0]))); // 「名前@遅らせるミリ秒」
 check('④ 台本が使う1回の音の名前に、全部音が付いている', [...used].every((c) => known.has(c)), [...used].filter((c) => !known.has(c)).join(' '));
 check('④ 1回の音のファイルがある', cueFiles.every((f) => fs.existsSync(path.join(root, `monster-hero/audio/${f}.mp3`))), cueFiles.filter((f) => !fs.existsSync(path.join(root, `monster-hero/audio/${f}.mp3`))).join(' '));
 check('④ 仲間になる流れの約束の音(joinBeat・joinGrass・joinClap・joinBell・joinSteps)がある', ['joinBeat', 'joinGrass', 'joinClap', 'joinBell', 'joinSteps'].every((c) => G.cue[c]));
+{ // 「とん、とん、とん」が同時に鳴らない(r1226-361)。跳ねる動きと同じ間があき、手拍子と麦の音は最後の「とん」より後
+  const rows = forms[1][1], bad = [], big = []; let many = 0;
+  for (let no = 1; no <= 10; no++) for (const l of rows.lines(no, 'all')) { const at = ((l && l.bq0Se) || []).filter((c) => /^join(Beat|Clap|Grass)/.test(c)).map((c) => [c.split('@')[0], Number(c.split('@')[1])]), beats = at.filter((x) => x[0] === 'joinBeat').map((x) => x[1]); if (beats.length > 1) many++; if (l && l.big) big.push([l.big, beats.length]);
+    if (beats.some((x, i) => !Number.isFinite(x) || (i && x - beats[i - 1] < 300)) || (!/^join/.test((l && l.big) || '') && beats.length && at.some((x) => x[0] !== 'joinBeat' && x[1] < beats[beats.length - 1]))) bad.push(l.fxText || l.t); }
+  check('④ 「とん、とん、とん」は、足が着くたびに1回ずつ鳴る(同時に鳴らない)', many >= 5 && !bad.length && big.length === 3 && big.every(([k, n]) => n === (/^three/.test(k) ? 3 : 2)), `${many} ${JSON.stringify(big)} ${bad.slice(0, 2).join(' / ')}`); }
 for (const [scene, id] of [['minion', 'melo_first_clash'], ['mid', 'melo_titans_march'], ['boss', 'melo_fatebreaker']]) {
   const row = settings.match(new RegExp(`\\{ id:'${id}'[^}]*\\}`)), t = row && Function(`return (${row[0]})`)();
   check(`④ 戦いの曲 ${scene} = ${id}。音源があり、終わりの手前で途中へ戻る`, G.scene[scene] === id && t && fs.existsSync(path.join(root, 'monster-hero', t.src)) && t.loopFrom > 0 && t.loopTo > t.loopFrom + 30, JSON.stringify(t));
