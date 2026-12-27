@@ -2,7 +2,8 @@
 // 経験値の場面とレベルアップの場面(39-beat-quest-lvup.jsx・社長 r1226-334・345)が、本物の画面で正しく出ること
 //   1. 物語・クエストバトル・ビートラッシュの勝ちの後に、結果より先に1回だけ出る。だれも上がらない時も出て、約1.5秒で終わる
 //   2. 上がった時は、ゲージが満ちてから、上がったモンスターだけが LEVEL UP へ進み、最後の Lv・能力・総合力が計算と同じ
-//   3. 押すと飛ばせる・同じ結果を開き直しても二度出ない・「演出」なしで、だれも上がらない時は出ない / 経験値の計算と保存は変えない
+//   3. 場面が作れない端末(描く面・動き)でも、必ず結果へ進む
+//   4. 押すと飛ばせる・同じ結果を開き直しても二度出ない・「演出」なしで、だれも上がらない時は出ない / 経験値の計算と保存は変えない
 //   node tools/mode/beat-quest-grow-check.js [--size 844x390]
 'use strict';
 require('./lib/beat-quest-battle-page')(async ({ page, must, ev, has, W, H }) => {
@@ -37,6 +38,15 @@ require('./lib/beat-quest-battle-page')(async ({ page, must, ev, has, W, H }) =>
 
   await seed([1]); await ev(async () => { const song = RHYTHM_SONGS.find((x) => x.songId === 'lamia') || RHYTHM_SONGS[0], d = RHYTHM_PLAY_DIFFICULTIES.find((x) => x.id === 'HARD'), c = beatQuestRushConfig(5, song, d); for (let i = 0; i < c.quest.rush.notes; i++) beatQuestRushOnJudge(c.quest, i % 5 ? 'MARVELOUS' : 'MISS', false); await beatQuestRushDone({}, c.quest); const h = document.createElement('div'); h.id = 'rush-check'; h.style.cssText = 'position:fixed;inset:0;z-index:30000'; document.body.append(h); window.__rr = ReactDOM.createRoot(h); window.__rr.render(React.createElement(BeatQuestRushResult, { last: BEAT_QUEST_RUSH_LAST.v, onAgain() {}, onPick() {}, onBack() {} })); });
   must(await wait(SC), 'ビートラッシュ: 場面が出る'); r = await see(); must(r.all === 3 && r.up.length === 1 && await ev(() => document.querySelector('[data-bqrr]').dataset.bqrr === 'wait'), '上がった1体だけが LEVEL UP・結果はまだ始まらない'); must(await gone(8000) && await wait('[data-bqrr=ready]', 3000), '場面の後に、結果が始まる'); await ev(() => { window.__rr.unmount(); document.getElementById('rush-check').remove(); });
+
+  // 場面が作れない端末でも、エラーの画面にならず、必ず結果へ進む(結果は全部この場面の後に出る)。描く面が無い … iPhone で面の合計が多すぎる時の形
+  for (const [what, brk] of [['描く面が作れない', 'ctx'], ['動きが作れない', 'anim'], ['描く面も動きも作れない', 'both']]) for (const [who, up, calm] of [['上がらない', [], false], ['上がる', [0], false], ['動きを減らす・上がる', [0], true]]) {
+    await page.emulateMedia({ reducedMotion: calm ? 'reduce' : 'no-preference' }); await seed(up);
+    await ev((k) => { const C = HTMLCanvasElement.prototype, E = Element.prototype, g = C.getContext, a = E.animate; window.__fix = () => { C.getContext = g; E.animate = a; }; window.__hit = 0; const mine = (x) => !!x.closest('.bqlu'); if (k !== 'anim') C.getContext = function (...z) { if (mine(this)) { window.__hit++; return null; } return g.apply(this, z); }; if (k !== 'ctx') E.animate = function (...z) { if (mine(this)) { window.__hit++; throw new Error('検査: 動きが作れない'); } return a.apply(this, z); }; }, brk);
+    const shown = await story(18, 0), out = await gone(8000), res = await has('[data-beat-quest-run-result]'), hit = await ev(() => { window.__fix(); return window.__hit; }), err = await ev(() => /エラーが起きました/.test(document.body.innerText));
+    must((shown || out) && out && res && !err && (hit > 0 || (calm && brk === 'anim')), `${what}時(${who}): 結果へ進む${hit ? '' : '(作る所を通らない形)'}`);
+  }
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
 
   await ev(() => { BEAT_QUEST_FX_LEN.pick = () => 'none'; }); await seed([]); must(!(await Promise.race([story(18, 0), page.waitForTimeout(1500).then(() => false)])) && await has('[data-beat-quest-run-result]'), '「演出」なしで、だれも上がらない時は、すぐ結果');
   await seed([0]); must(await story(18, 0) && await gone(6000), '「演出」なしでも、上がった時は動かない形で出る');

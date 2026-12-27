@@ -59,16 +59,23 @@ const BeatQuestGrow = ({ grow, bg, onDone, onOut = null }) => {
   const mode = (() => { try { if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return 'still'; } catch (_) { /* 読めない時は動かす */ } const f = beatQuestFxLen(); return f === 'none' ? 'still' : f === 'short' ? 'short' : 'full'; })(), T = BEAT_QUEST_LVUP_T[mode], n = rows.length, still = mode === 'still';
   const laps = Math.min(4, Math.max(1, ...all.map((x) => x.lv1 - x.lv0))), fill = T.fill + T.lap * (laps - 1), TB = still ? 900 : T.g0 + fill + (mode === 'short' ? 50 : 100); // TB … 後半の始まり
   // 閉じる時は、斜めの光で端から拭う(うすくして重ねると、下の画面と二重に見える)
-  const finish = () => { const L = live.current; if (L.out) return; L.out = true; if (onOut) onOut(); const el = ref.current, end = () => { if (!L.done) { L.done = true; onDone(); } }, X = [-2, 124], cut = X.map((x) => ({ clipPath: `polygon(${x}% 0,260% 0,260% 100%,${x - 22}% 100%)` })), bar = X.map((x) => ({ opacity: 1, transform: `translateX(${x - 11}cqw) skewX(${-Math.atan((el.offsetWidth * 0.22) / Math.max(1, el.offsetHeight))}rad)` })); if (el && el.animate && T.out) { const o = { duration: T.out, fill: 'forwards', easing: 'cubic-bezier(.45,0,.8,.7)' }, a = el.animate(cut, o); el.querySelector('.edge').animate(bar, o); a.onfinish = end; setTimeout(end, T.out + 120); } else end(); };
+  //   動きが作れない端末や、部品がもう無い時は、すぐ閉じる(場面のせいで結果へ進めない、を作らない)
+  const finish = () => { const L = live.current; if (L.out) return; L.out = true; if (onOut) onOut(); const el = ref.current, end = () => { if (!L.done) { L.done = true; onDone(); } }; if (!el || !el.animate || !T.out) { end(); return; } try { const X = [-2, 124], cut = X.map((x) => ({ clipPath: `polygon(${x}% 0,260% 0,260% 100%,${x - 22}% 100%)` })), bar = X.map((x) => ({ opacity: 1, transform: `translateX(${x - 11}cqw) skewX(${-Math.atan((el.offsetWidth * 0.22) / Math.max(1, el.offsetHeight))}rad)` })); const o = { duration: T.out, fill: 'forwards', easing: 'cubic-bezier(.45,0,.8,.7)' }, a = el.animate(cut, o); el.querySelector('.edge').animate(bar, o); a.onfinish = end; setTimeout(end, T.out + 120); } catch (_) { end(); } };
   // モンスターの絵(焼き上がった1枚。その前の元の絵は、まわりの空きの分だけ体が小さく、替わる時に跳んで見える。焼けない時は0.9秒で元の絵のまま)と光の絵がそろい、画面の切り替えの幕が開き始めたら始める。遅い時は1.7秒で始める
   const art = React.useRef({});
   React.useEffect(() => {
     let dead = false, t = 0; beatQuestLvupWarm(); Object.entries(BEAT_QUEST_LVUP_ART).forEach(([k, s]) => { const i = new Image(); i.onload = () => { art.current[k] = i; }; i.src = s; }); const from = performance.now();
-    const look = () => { if (dead) return; const I = ref.current ? [...ref.current.querySelectorAll('.art img,.art canvas')] : [], ok = I.length && I.every((x) => x.tagName === 'CANVAS' || (x.complete && x.naturalWidth > 1 && x.getAttribute('src') !== BEAT_QUEST_BLANK_IMG && (/^(blob|data):/.test(x.src) || performance.now() - from > 900))) && Object.keys(BEAT_QUEST_LVUP_ART).every((k) => art.current[k]); const dk = document.querySelector('[data-beat-quest-cut] .dk'), open = !dk || (dk.getAnimations && dk.getAnimations().length > 0); if ((ok && open) || performance.now() - from > 1700) setOn(true); else t = setTimeout(look, 40); }; look();
+    const look = () => { if (dead) return; try { const I = ref.current ? [...ref.current.querySelectorAll('.art img,.art canvas')] : [], ok = I.length && I.every((x) => x.tagName === 'CANVAS' || (x.complete && x.naturalWidth > 1 && x.getAttribute('src') !== BEAT_QUEST_BLANK_IMG && (/^(blob|data):/.test(x.src) || performance.now() - from > 900))) && Object.keys(BEAT_QUEST_LVUP_ART).every((k) => art.current[k]); const dk = document.querySelector('[data-beat-quest-cut] .dk'), open = !dk || (dk.getAnimations && dk.getAnimations().length > 0); if ((ok && open) || performance.now() - from > 1700) setOn(true); else t = setTimeout(look, 40); } catch (_) { setOn(true); } }; look();
     return () => { dead = true; clearTimeout(t); };
   }, []);
   React.useLayoutEffect(() => {
-    if (!on) return undefined; const el = ref.current, L = live.current, timers = [], raw = (ms, f) => timers.push(setTimeout(f, ms)), at = (ms, f) => raw(TB + ms, f), q = (s, r = el) => [...r.querySelectorAll(s)], anims = [], play = (x, f, o) => { if (x && x.animate) anims.push(x.animate(f, { fill: 'both', ...o })); }, go = (x, f, o) => play(x, f, { ...o, delay: TB + (o.delay || 0) }); L.t0 = performance.now(); let raf = 0;
+    if (!on) return undefined; const timers = [], anims = []; let raf = 0;
+    const clear = () => { timers.forEach(clearTimeout); if (raf) cancelAnimationFrame(raf); raf = 0; anims.forEach((a) => { try { a.cancel(); } catch (_) { /* もう終わった動き */ } }); for (const c of [backRef.current, frontRef.current]) if (c) c.width = c.height = 1; };
+    // 用意に失敗した時は、片づけて結果へ進む。経験値の保存は、この場面より先に済んでいる
+    try { setup(); } catch (_) { clear(); finish(); }
+    return clear;
+    function setup() {
+    const el = ref.current, L = live.current, raw = (ms, f) => timers.push(setTimeout(f, ms)), at = (ms, f) => raw(TB + ms, f), q = (s, r = el) => [...r.querySelectorAll(s)], play = (x, f, o) => { if (x && x.animate) anims.push(x.animate(f, { fill: 'both', ...o })); }, go = (x, f, o) => play(x, f, { ...o, delay: TB + (o.delay || 0) }); L.t0 = performance.now();
     // 場所は、動かす前に測る
     const R0 = beatQuestCoachRectOf(el), boxOf = (x) => { const r = beatQuestCoachRectOf(x); return { x: r.left - R0.left + r.width / 2, y: r.top - R0.top, w: r.width, h: r.height }; }, A = el.querySelector('.ga'), B = el.querySelector('.up'), seats = B ? q('.art', B).map((x) => { const r = boxOf(x); return { ...r, y: r.y + r.h * 0.97 }; }) : [], nums = B ? q('.new', B).map((x) => { const r = boxOf(x); return { ...r, y: r.y + r.h / 2 }; }) : [];
     const put9 = (x, v) => { x.textContent = v; if (x.dataset.v) x.dataset.v = v; }; // data-v は、数字に重ねる金の階調の分
@@ -128,7 +135,7 @@ const BeatQuestGrow = ({ grow, bg, onDone, onOut = null }) => {
       light(); at(T.end + (laps > 1 && mode === 'full' ? 120 : 0), finish);
     }
     // 足もとの影(前半だけで終わる時)
-    function shade(c, arts) { const P = 16, k9 = Math.min(1.5, window.devicePixelRatio || 1), W = el.offsetWidth, H = el.offsetHeight; c.width = Math.round((W + P * 2) * k9); c.height = Math.round((H + P * 2) * k9); const g = c.getContext('2d'); g.setTransform(k9, 0, 0, k9, P * k9, P * k9); arts.forEach((x) => { const r = boxOf(x); beatQuestLvupShade(g, r.x, r.y + r.h * 0.985, r.h, 1); }); }
+    function shade(c, arts) { const P = 16, k9 = Math.min(1.5, window.devicePixelRatio || 1), W = el.offsetWidth, H = el.offsetHeight; c.width = Math.round((W + P * 2) * k9); c.height = Math.round((H + P * 2) * k9); const g = c.getContext('2d'); if (!g) return; /* 描く面が作れない端末は、影なし */ g.setTransform(k9, 0, 0, k9, P * k9, P * k9); arts.forEach((x) => { const r = boxOf(x); beatQuestLvupShade(g, r.x, r.y + r.h * 0.985, r.h, 1); }); }
     // 光: 後ろ = 集中線・光の柱・足もとの光の炎 / 前 = 地面の炸裂・飛び散る結晶
     function light() {
       const B9 = backRef.current, F9 = frontRef.current; if (still || !B9 || !F9) { if (still && B9) shade(B9, q('.art', B)); return; }
@@ -138,7 +145,7 @@ const BeatQuestGrow = ({ grow, bg, onDone, onOut = null }) => {
       // 集中線: 外から中へ、短く強く。残さない(字の後ろがうるさくなる)
       const burst = (g, x, y, a0, beat, near) => { if (a0 < 0.03) return; for (let i = 0; i < 64; i++) { const s = rnd(i + beat * 61), an = ((i + s) / 64) * Math.PI * 2, r1 = far * (near + 0.2 * rnd(i * 3 + beat)), w = 0.008 + 0.022 * rnd(i * 7 + 1), X = (v, r) => [x + Math.cos(v) * r, y + Math.sin(v) * r], [ax, ay] = X(an, r1), [bx, by] = X(an - w, far * 1.2), [dx, dy] = X(an + w, far * 1.2); g.fillStyle = i % 3 ? `rgba(255,178,58,${a0})` : `rgba(255,246,206,${a0})`; g.beginPath(); g.moveTo(ax, ay); g.lineTo(bx, by); g.lineTo(dx, dy); g.fill(); } };
       const home = q('.art', A).map((x) => { const r = boxOf(x); return { ...r, y: r.y + r.h * 0.985 }; }), run = () => {
-        raf = 0; const t = performance.now() - L.t0 - TB, q0 = t - T.hit, q1 = t - T.num, b = B9.getContext('2d'), f = F9.getContext('2d'), I = art.current; for (const g of [b, f]) { g.setTransform(k9, 0, 0, k9, P * k9, P * k9); g.clearRect(-P, -P, W + P * 2, H + P * 2); }
+        raf = 0; const t = performance.now() - L.t0 - TB, q0 = t - T.hit, q1 = t - T.num, b = B9.getContext('2d'), f = F9.getContext('2d'), I = art.current; if (!b || !f) return; /* 光なしで、場面は続ける */ for (const g of [b, f]) { g.setTransform(k9, 0, 0, k9, P * k9, P * k9); g.clearRect(-P, -P, W + P * 2, H + P * 2); }
         // 光の柱: 体より太く立ち、上へ流れてから細くなって消える。絵を引き伸ばさず、中ほどを切り出して流す。縦に並ぶ時は1本。足もとの下は、ぼかして消す
         if (q0 >= 0 && q0 < 620) {
           const e = cl(q0 / 60), z9 = 1 - cl((q0 - 350) / 260), one = n > 1 && Math.abs(seats[0].x - seats[1].x) < 9; b.globalCompositeOperation = 'lighter';
@@ -164,7 +171,7 @@ const BeatQuestGrow = ({ grow, bg, onDone, onOut = null }) => {
         if (!L.done) raf = requestAnimationFrame(run);
       }; raf = requestAnimationFrame(run);
     }
-    return () => { timers.forEach(clearTimeout); if (raf) cancelAnimationFrame(raf); anims.forEach((a) => { try { a.cancel(); } catch (_) { /* もう終わった動き */ } }); for (const c of [backRef.current, frontRef.current]) if (c) c.width = c.height = 1; };
+    }
   }, [on]);
   const tap = (e) => { e.stopPropagation(); if (on && performance.now() - live.current.t0 > 250) finish(); }; // 演奏の続きで触れた指では飛ばさない
   const em = Math.max(1, ...rows.map((r) => 1.83 + 0.25 * String(r.lv0).length + 0.6 * String(r.lv1).length)); // Lv の行の幅(数字の大きさの何倍か)。けたが増えても枠に収める
