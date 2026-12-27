@@ -167,7 +167,7 @@ listen:mou_hitotsu_no_sekai_e | momosuke excited 2:58から3:32までサビ！�
 listen:mou_hitotsu_no_sekai_e | dra happy おでの曲だ。3分47秒、ゆっくり世界を広げていく感じが好きなんだよ
 listen:mou_hitotsu_no_sekai_e | atsu happy 長い曲だけど、3:32までのサビで全部締めよ笑
 listen:mou_hitotsu_no_sekai_e | kyuko normal ふつうが長く続いて、2:58で1番上。ためが長い構成だねぇ
-listen:mou_hitotsu_no_sekai_e | sorashido normal 強い音59%・軽い音1%。744ノーツで、BPMはおよそ188です笑
+listen:mou_hitotsu_no_sekai_e | sorashido normal 強い音59%・軽い音1%。753ノーツで、BPMはおよそ186です笑
 listen:mou_hitotsu_no_sekai_e | erubin happy ふつうの所が長いから、落ち着いて合わせられるね☺️
 listen:senjou_no_shippuu | mua excited 2:52からのサビ、最後にまぢ盛り上がる♪
 listen:senjou_no_shippuu | kiki normal 1:29と2:04に静かなところがありまつ。そこで息を整えましょう

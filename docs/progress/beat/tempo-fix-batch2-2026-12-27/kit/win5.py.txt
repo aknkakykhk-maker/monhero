@@ -1,0 +1,11 @@
+import json,os,numpy as np
+from run2 import env,DT
+S=json.load(open('songs.json'));B=json.load(open('beats5.json'))
+for k,g in B.items():
+    E=env(np.nan_to_num(np.load('cache/'+os.path.basename(S[k]['audio'])+'.npz')['y'].astype(np.float32)));T=np.arange(len(E))*DT;R=[]
+    for a in range(5,int(T[-1]/1000)-15,3):
+        r=[]
+        for v in g:
+            t=np.array([x[0] for x in v['t'] if a*1000<=x[0]<(a+15)*1000]);j=np.clip(((t[:,None]+np.arange(-12,13,4.))/DT).astype(int),0,len(E)-1);r.append(float(E[j].max(1).mean()/E[(T>=a*1000)&(T<a*1000+15000)].mean()))
+        R.append((round(r[1]-r[0],2),a,round(r[0],2),round(r[1],2)))
+    R.sort(reverse=True);print(k,round(T[-1]/1000),R[:9])

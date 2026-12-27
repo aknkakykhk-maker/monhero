@@ -40,6 +40,21 @@
 //                            (公開の印の一覧 RELEASE_FLAGS には登録しない。登録の無い印は、いつも切として扱われる)
 const CHANGELOG = [
   {
+    date: "2026-12-27 12:35", type:'fix', group:'rhythm', title:'音とずれていた曲を、もう4曲直しました', status:'new',
+    items:[
+      '「Sparkling Pink Overture」「きみ待ち♡ループ」「もう一つの世界へ」と「Erfolg」の原曲版は、ノーツが曲の音とずれていました。曲の速さに合わせて、全部の難易度の譜面を作り直しました。難しさは今までとほぼ同じです。',
+      '「Sparkling Pink Overture」のレベルは EASY Lv.13 ／ NORMAL Lv.15 ／ HARD Lv.22 ／ EXPERT Lv.30 ／ MASTER Lv.37 ／ HELL Lv.51 です。',
+      '「Sparkling Pink Overture」のノーツ数は 354 ／ 363 ／ 466 ／ 606 ／ 645 ／ 593 です。',
+      '「きみ待ち♡ループ」のレベルは EASY Lv.6 ／ NORMAL Lv.7 ／ HARD Lv.13 ／ EXPERT Lv.20 ／ MASTER Lv.28 ／ HELL Lv.41 です。',
+      '「きみ待ち♡ループ」のノーツ数は 204 ／ 231 ／ 349 ／ 477 ／ 500 ／ 534 です。',
+      '【原曲】Erfolg のレベルは EASY Lv.9 ／ NORMAL Lv.12 ／ HARD Lv.18 ／ EXPERT Lv.31 ／ MASTER Lv.41 ／ HELL Lv.63 です。',
+      '【原曲】Erfolg のノーツ数は 381 ／ 459 ／ 617 ／ 826 ／ 878 ／ 938 です。',
+      '「もう一つの世界へ」のレベルは EASY Lv.8 ／ NORMAL Lv.10 ／ HARD Lv.14 ／ EXPERT Lv.21 ／ MASTER Lv.24 ／ HELL Lv.46 です。',
+      '「もう一つの世界へ」のノーツ数は 349 ／ 440 ／ 609 ／ 652 ／ 753 ／ 972 です。',
+      '今までの自己ベストとランキングの記録は、そのまま残ります。',
+    ],
+  },
+  {
     date: "2026-12-27 09:35", type:'fix', group:'rhythm', status:'new', helpId:'rhythm-multi', title:'マルチで曲を読めないと、しばらく入れなくなる不具合を直しました',
     items:[
       'マルチの公開ルームで、電波が弱くて曲を読み込めず、始まらないままルームへ戻ったときも、途中でやめた扱いになり、3分間入れなくなっていました。',
@@ -18207,7 +18222,7 @@ const CHANGELOG = [
     // リンクは link:{url,label} で出す。https だけ通し、target="_blank" と
     //   rel="noopener noreferrer" が付く(17-release-changelog-login-missions.jsx の
     //   changelogSafeLink)。
-    date: "2026-09-14 20:28", type:'update', title:'新曲「もう一つの世界へ」を追加しました', group:'rhythm', idTitle:'モンヒロビート：新曲「もう一つの世界へ」を追加しました', status:'new',
+    date: "2026-09-14 20:28", seenAliases:['update-1r9ibg1'], type:'update', title:'新曲「もう一つの世界へ」を追加しました', group:'rhythm', idTitle:'モンヒロビート：新曲「もう一つの世界へ」を追加しました', status:'new',
     image: 'images/song-art/mou-hitotsu-no-sekai-e.jpg?v=82a25df70a16',
     link: { url:'https://crimon.pages.dev/', label:'CREATE MONSTERS を開く' },
     items:[
@@ -18215,7 +18230,7 @@ const CHANGELOG = [
       'この曲は、ドラさんが自作しているゲーム「CREATE MONSTERS（クリエイトモンスターズ）」のために作られた曲です。本人の許可をいただいて入れさせてもらいました。',
       'ブラウザでそのまま遊べるゲームだそうです。下のボタンから開けるので、この曲が気に入った方はのぞいてみてください。',
       'レベルは EASY Lv.8 ／ NORMAL Lv.10 ／ HARD Lv.14 ／ EXPERT Lv.21 ／ MASTER Lv.26 です。',
-      'ノーツ数は 338 ／ 383 ／ 548 ／ 654 ／ 751 です。',
+      'ノーツ数は 349 ／ 440 ／ 609 ／ 652 ／ 753 です。',
       '3分47秒で、モンヒロビートでいちばん長い曲になりました。ゆったり始まって終盤で盛り上がるので、最後まで走り切る手応えがあります。',
       '音の大きさはほかの曲と同じくらいにそろえてあります。',
     ],
