@@ -886,7 +886,7 @@ const beatQuestPredictFoe = (b) => {
   const aimed = l.target === 'all' ? bb.members.map((m, i) => (m.hp > 0 ? i : -1)).filter((i) => i >= 0) : [l.aim], falls = (x, i) => !!(x && x.h1) && x.h1[i] <= 0;
   const inc = bb.members.map((m, i) => { if (!(m.hp > 0 && (aimed.includes(i) || beatQuestHurtOf(l, i) > 0))) return null;
     const lo = Math.min(...[g, w, l].map((x) => beatQuestHurtOf(x, i))), out = falls(l, i);
-    return { lo, v: Math.max(lo, beatQuestHurtOf(w, i)), bare: beatQuestHurtOf(l, i), mid: mid ? beatQuestHurtOf(mid, i) : 0, out, outLo: out && falls(g, i), need: out ? beatQuestNeedRate((r) => !falls(at(r), i)) : 0 }; });
+    const v = Math.max(lo, beatQuestHurtOf(w, i)); return { lo, v, bare: beatQuestHurtOf(l, i), mid: mid ? Math.max(lo, Math.min(v, beatQuestHurtOf(mid, i))) : 0, /* かばう味方が途中で倒れると、成績と逆に動く事がある。幅の中へ寄せる */ out, outLo: out && falls(g, i), need: out ? beatQuestNeedRate((r) => !falls(at(r), i)) : 0 }; });
   const hit = inc.map((x, i) => (x ? i : -1)).filter((i) => i >= 0), of = aimed.map((i) => inc[i]).filter(Boolean), all = inc.filter(Boolean);
   // need … みんなが耐えられる成績。倒れる恐れが無ければ 0・満点でもだれか倒れるなら null
   const need = all.some((x) => x.need === null) ? null : Math.max(0, ...all.map((x) => x.need)), ex = { loRate: Math.round(loRate * 100), avg: mine ? { rate: Math.round(mine.rate * 100), v: Math.max(0, ...of.map((x) => x.mid)), all: false } : null, need, danger: all.some((x) => x.out), bare: Math.max(0, ...of.map((x) => x.bare)) };
