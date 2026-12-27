@@ -46,7 +46,7 @@ const measure = () => {
   let chromium;
   try { ({ chromium } = require('playwright')); } catch { console.log('SKIP: playwright が入っていないので点検できません'); process.exit(0); }
   const { quietBootSeed, updateNoticeSeed, oneTimeNoticeSeed } = require(path.resolve(__dirname, '..', 'boot/quiet-boot-seed'));
-  const { MIME, STORY_IDS, INTRO_KEYS, seed, toHome, waitFaces, finishTalk } = require(path.resolve(__dirname, 'life-browser-shared'));
+  const { MIME, STORY_IDS, INTRO_KEYS, seed, toHome, waitFaces, finishTalk, openRooms, backToNow } = require(path.resolve(__dirname, 'life-browser-shared'));
   const server = http.createServer((req, res) => {
     const rel = decodeURIComponent(req.url.split('?')[0]).replace(/^\/+/, ''), file = path.join(root, rel);
     if (!file.startsWith(root) || !fs.existsSync(file) || fs.statSync(file).isDirectory()) { res.writeHead(404); res.end(); return; }
@@ -92,9 +92,9 @@ const measure = () => {
     };
     const closeSheets = async () => { for (let i = 0; i < 5; i++) { const b = page.locator('[data-assistant-life-buy-cancel]:visible, [data-assistant-life-furn-close]:visible, [data-mhl-sheet-close]:visible').last(); if (!(await b.count())) break; await b.click({ timeout: 1500 }).catch(() => {}); await page.waitForTimeout(300); } };
     const closeRoom = async () => { for (let i = 0; i < 3 && await page.locator('[data-assistant-life-roomview-close]').count(); i++) { await click('[data-assistant-life-roomview-close]').catch(() => {}); await page.waitForTimeout(350); } };
-    const openRoom = async (id) => { if (!(await page.locator('[data-assistant-life-roomview-close]').count())) await click(`[data-assistant-life-room="${id}"]`); await page.waitForTimeout(400); };
+    const openRoom = async (id) => { if (!(await page.locator('[data-assistant-life-roomview-close]').count())) { await openRooms(page); await click(`[data-assistant-life-room="${id}"]`); } await page.waitForTimeout(400); };
     // 家の「🎁 贈る」→ 相手を選ぶシート(STEP3・2026-11-11)→ 押せる最初の組(なければ最初のひとり)。相手を選ぶシートが無い版では、そのまま贈る窓が開く
-    const openPick = () => click('[data-assistant-life-today-act="give"]');
+    const openPick = async () => { await backToNow(page); await click('[data-alu-goal-kind="give"]'); }; // 今日の目標の「贈る」= だれに贈るかを選ぶ窓
     const openGive = async () => { await openPick(); await page.waitForTimeout(350); if (!(await page.locator('[data-assistant-life-gift-sheet]').count())) return;
       const b = page.locator('[data-assistant-life-give-who-pair]:enabled, [data-assistant-life-give-who-solo]:enabled').first(); await b.click({ timeout: 3000 }); await page.waitForTimeout(300); };
     // 贈ったあとは場面の画面(おやつ屋さん など)に移る。下の「家へ戻る」で家へ

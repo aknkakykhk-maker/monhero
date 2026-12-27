@@ -364,11 +364,18 @@ const assistantLifeDailyHear = (st, slotId, day) => {
   return { st: { ...s, day, heard: [...heard, slotId], days }, added: true, full: days.length >= ASSISTANT_LIFE_DAILY_NEED };
 };
 const ASSISTANT_LIFE_DAILY_STORE = {
-  loaded: false, p: null, state: assistantLifeDailyNormalize(null), granter: null,
+  loaded: false, p: null, state: assistantLifeDailyNormalize(null), granter: null, subs: new Set(),
   async load() { if (this.loaded) return this.state; if (!this.p) this.p = Promise.resolve(storeGet(ASSISTANT_LIFE_DAILY_KEY, null, false)).then(v => { this.state = assistantLifeDailyNormalize(v); this.loaded = true; return this.state; }).catch(() => { this.loaded = true; return this.state; }); return this.p; },
 };
 // 道具を持ち物へ足す口(60-app.jsx が入れる)。足せたら true
 const assistantLifeDailySetGranter = (fn) => { ASSISTANT_LIFE_DAILY_STORE.granter = typeof fn === 'function' ? fn : null; };
+// いま聞くと(見ると)、7日のごほうびがもらえるか(家の最初の画面の小さな印・56-assistant-life-now.jsx。何も書かない)
+const assistantLifeDailyReady = (st = ASSISTANT_LIFE_DAILY_STORE.state) => {
+  let slot = null; try { slot = typeof assistantLifeSlotAt === 'function' ? assistantLifeSlotAt() : null; } catch (_) {}
+  if (!slot || !ASSISTANT_LIFE_DAILY_STORE.loaded) return false;
+  const r = assistantLifeDailyHear(st, slot.id, assistantLifePerkDay());
+  return r.added && r.full;
+};
 // 聞く。ミッションに1回数え、7日たまったら道具1個。返すのは { added, got }
 const assistantLifeDailyListen = async (slotId) => {
   const S = ASSISTANT_LIFE_DAILY_STORE;
@@ -380,7 +387,7 @@ const assistantLifeDailyListen = async (slotId) => {
     try { got = (await S.granter(ASSISTANT_LIFE_DAILY_ITEM)) === true; } catch (_) { got = false; }
     if (got) st = { ...st, days: [], claims: st.claims + 1 };
   }
-  S.state = st;
+  S.state = st; S.subs.forEach(f => f());
   try { await storeSet(ASSISTANT_LIFE_DAILY_KEY, st, false); } catch (_) {}
   if (typeof missionNotify === 'function') missionNotify('assistantTouch');
   return { added: true, got };
