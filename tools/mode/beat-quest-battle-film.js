@@ -3,7 +3,7 @@
 //   node tools/mode/beat-quest-battle-film.js --out <フォルダ> [--size 390x844] [--scenes foe1,foeall] [--rotate] [--ep 5] [--tag now] [--reduce] [--len short|none]
 //   場面: foe1 1体が受ける / foeall 全員が受ける / idle 何もしない(敵の番)/ rest ガッツをためる / heal 回復のわざ / hit 味方の攻撃 / win 手下をたおす / boss ボスをたおす / burn 敵の番の終わりに倒れる
 //         cutfirst 物語 → はじめての戦い(第1話)/ cutstory 物語 → 戦い(--ep の話)/ cutnext 次の戦い / cutboss ボス戦へ / cutquick 周回の始まり / cutslow 用意に3秒かかる時
-//         lvup1 ボスをたおす → 1体だけレベルアップ → 結果 / lvup3 同じく3体(1体目は一度に数 Lv)/ lvshare 共通経験値を分けてレベルアップ(--scenes の最後に置く)
+//         lvup1 ボスをたおす → 1体だけレベルアップ → 結果 / lvup3 同じく3体 / lvup0 だれも上がらない / lvshare0 共通経験値で上がらない時の形(いまの画面は、必ず1つ以上上がる量しか選べないので、場面だけを出す)/ lvshare 共通経験値を分けてレベルアップ(--scenes の最後に置く)
 //   出す物: <tag>-<場面>-<大きさ>.mp4 とコマの並び(<同じ名前>/f0000.jpg・音と体力の記録 log.json)。保存は撮るブラウザの中だけ
 'use strict';
 const fs = require('fs'), path = require('path'), { execFileSync } = require('child_process'), ROOT = path.resolve(__dirname, '../..'), G = path.join(ROOT, 'monster-hero');
@@ -28,7 +28,7 @@ require('./lib/beat-quest-battle-page')(async ({ page, must, ev, has, coach, fre
       const due = F.timers.filter((x) => x.at <= F.t); F.timers = F.timers.filter((x) => x.at > F.t); due.sort((x, y) => x.at - y.at).forEach((x) => { try { x.f(...x.a); } catch (e) { console.error(e); } }); const q = F.q; F.q = []; q.forEach((f) => f(F.t)); await F.real(0); await F.real(0); F.hold(); };
     F.end = () => { F.on = false; for (const a of F.seen.keys()) { try { a.play(); } catch (e) { /* 終わった動き */ } } const q = F.q; F.q = []; q.forEach((f) => raf(f)); F.timers.forEach((x) => st(x.f, Math.max(0, x.at - F.t), ...x.a)); F.timers = []; };
   });
-  const SCN = '[data-beat-quest-cut],[data-beat-quest-scene],[data-bq-plain],[data-beat-quest-quick],[data-beat-quest-charge],[data-beat-quest-lvup]';
+  const SCN = '[data-beat-quest-cut],[data-beat-quest-scene],[data-bq-plain],[data-beat-quest-quick],[data-beat-quest-charge],[data-beat-quest-grow]';
   const film = async (name, act, max = 6, lead = 0.4, tail = 0.8, each = null) => {
     const id = `${TAG}-${name}-${W}x${H}${ROT ? '-kaiten' : ''}`, d = path.join(OUT, id); fs.rmSync(d, { recursive: true, force: true }); fs.mkdirSync(d, { recursive: true });
     const hp0 = await ev(() => (BEAT_QUEST_STORE.get().battle || { members: [] }).members.map((m) => m.hp)); await ev(() => window.__film.begin());
@@ -51,6 +51,8 @@ require('./lib/beat-quest-battle-page')(async ({ page, must, ev, has, coach, fre
       add(A, `atrim=40:60,asetpts=PTS-STARTPTS,volume=${LV ? -10.7 : -15}dB${cut ? `,afade=t=out:st=${cut[0] / 1000}:d=${(out ? out[2] : 300) / 1000}` : ''}`); if (win) add(B, `atrim=0:20,volume=${LV ? -10.7 : -9}dB,adelay=${win[0]}:all=1`);
       if (extra.length) { const last = fl.findIndex((x) => /\[a\]$/.test(x)); fl[last] = fl[last].replace(/\[a\]$/, '[s]'); fl.push(`[s]${extra.join('')}amix=inputs=${extra.length + 1}:normalize=0:duration=longest,alimiter=limit=0.9,apad[a]`); }
     }
+    // --real … 音を持ち上げず、最初の設定(効果音34・曲38)で本当に出る大きさにする(効果音の口は 0.34 の3乗 = -28.1dB)。小さいのが正しい
+    if (flag('--real')) { const last = fl.findIndex((x) => /\[a\]$/.test(x)); fl[last] = fl[last].replace(/\[a\]$/, '[r]'); fl.push('[r]volume=-28.1dB[a]'); }
     const mp4 = path.join(OUT, `${id}.mp4`); execFileSync('ffmpeg', [...a, '-filter_complex', fl.join(';'), '-map', '0:v', '-map', '[a]', '-t', String(i / FPS), '-vf', `${ROT ? 'transpose=2,' : ''}scale='trunc(iw/2)*2':'trunc(ih/2)*2'`, '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-crf', '21', '-preset', 'fast', '-c:a', 'aac', '-movflags', '+faststart', mp4]);
     must(rows.some(Boolean), `${id}: 場面が ${(rows.filter(Boolean).length / FPS).toFixed(2)}秒 出た・音 ${ok.length}個・曲 ${JSON.stringify(bgm)}・体力 ${hp0} → ${b ? b.hp : '-'}`);
   };
@@ -81,8 +83,9 @@ require('./lib/beat-quest-battle-page')(async ({ page, must, ev, has, coach, fre
       await tap('[data-beat-quest-share-open]'); const lv = Number(argOf('--to', 10)); for (let k = 0; k < 9 && !(await ev((n) => new RegExp(`→ ${n}$`).test(document.querySelector('[data-beat-quest-gear="share"] .big b')?.textContent || ''), lv)); k++) { await ev(() => document.querySelector('[data-beat-quest-share-up]')?.click()); await page.waitForTimeout(150); }
       await tap('[data-beat-quest-share-go]'); await film(s, () => ev(() => document.querySelector('[data-beat-quest-share-yes]')?.click()), 7, 0.6, 1.2); return;
     }
-    if (s === 'lvup1' || s === 'lvup3') { // 最後の相手を倒す → レベルアップ → 結果
-      await ev((all) => BEAT_QUEST_STORE.update((x) => { const b = x.battle, F = b.run.foes; return { party: { ...x.party, members: x.party.members.map((m, i) => ({ ...m, exp: all || !i ? beatQuestExpAtLv([4, 9, 8][i]) - 6 : beatQuestExpAtLv(12 + i) + 9 })) }, battle: { ...b, foe: { ...b.foe, ...F[F.length - 1], hp: 5, hpMax: 900, techs: b.foe.techs }, run: { ...b.run, step: F.length - 1 } } }; }), s === 'lvup3');
+    if (s === 'lvshare0') { await ev(() => { const st = BEAT_QUEST_STORE.get(), m = st.party.members[0], a = { ...m, exp: beatQuestExpAtLv(7) + 40 }, z = { ...m, exp: a.exp + 90 }, h = document.createElement('div'); h.id = 'lvs0'; document.body.append(h); window.__lvs0 = () => { const r = ReactDOM.createRoot(h); r.render(React.createElement(BeatQuestGrow, { grow: beatQuestGrowOf(st, [[a, z]], { exp: 90, use: true }), onDone: () => r.unmount() })); }; }); await film(s, () => ev(() => window.__lvs0()), 5, 0.4, 0.6); continue; }
+    if (/^lvup[013]$/.test(s)) { // 最後の相手を倒す → レベルアップ → 結果
+      await ev((all) => BEAT_QUEST_STORE.update((x) => { const b = x.battle, F = b.run.foes; return { party: { ...x.party, members: x.party.members.map((m, i) => ({ ...m, exp: all === 3 || (all && !i) ? beatQuestExpAtLv([4, 9, 8][i]) - 6 : beatQuestExpAtLv(8 + i) + 40 })) }, battle: { ...b, foe: { ...b.foe, ...F[F.length - 1], hp: 5, hpMax: 900, techs: b.foe.techs }, run: { ...b.run, step: F.length - 1 } } }; }), Number(s[4]));
       await until('ally'); await ev(() => BEAT_QUEST_STORE.update((x) => ({ battle: { ...x.battle, foe: { ...x.battle.foe, hp: 5, hpMax: 900 } } }))); await full(0.8); await quiet();
       const id = await ev(() => { const b = BEAT_QUEST_STORE.get().battle; return b.members[beatQuestTurnNow(b).i].techs[0]; }); await film(s, () => done(0.8, { techId: id }), 16, 0.3, 3); must(await ev(() => !!document.querySelector('[data-beat-quest-run-result]')), `${s}: 場面の後に結果の画面が出る`); await start(); continue;
     }

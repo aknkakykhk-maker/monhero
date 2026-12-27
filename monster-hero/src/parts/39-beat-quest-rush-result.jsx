@@ -26,18 +26,10 @@ const beatQuestRushPile = (last) => {
   const list = last.run.kills.map((k, i) => (k === 'boss' ? null : last.looks[i % Math.max(1, last.looks.length)])).filter(Boolean), slots = BEAT_QUEST_RUSH_PILE;
   return { foes: list.slice(-slots.length).map((sp, i) => ({ sp, at: slots[i] })), boss: last.run.kills.includes('boss') };
 };
-// 1体の経験値。前の分(金)から、もらった分(赤)が伸びる。いっぱいになったら Lv が上がり、0 から伸び直す
-const BeatQuestRushExp = ({ m, exp, go = true }) => {
-  const from = beatQuestLevelOf(m.exp), to = beatQuestLevelOf(m.exp + exp), [s, setS] = React.useState({ lv: from.lv, gold: from.into / from.need, red: from.into / from.need, up: false });
-  React.useEffect(() => {
-    if (!go) return undefined; // 絵がそろって画面が見えてから伸びる
-    const end = { lv: to.lv, gold: to.lv > from.lv ? 0 : from.into / from.need, red: to.into / to.need, up: to.lv > from.lv };
-    if (typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion:reduce)').matches) { setS(end); return undefined; }
-    const ts = []; if (end.up) { ts.push(setTimeout(() => setS((x) => ({ ...x, red: 1 })), 300), setTimeout(() => setS({ ...end, red: 0 }), 900), setTimeout(() => setS(end), 960)); } else ts.push(setTimeout(() => setS(end), 300));
-    return () => ts.forEach(clearTimeout);
-  }, [m.exp, exp, go]);
-  const bar = (v) => ({ transform: `scaleX(${Math.max(0, Math.min(1, v))})` });
-  return (<div className={s.up ? 'up' : ''} data-bqrr-exp={exp}><span className="f" style={{ overflow: 'hidden' }}><BeatQuestFace m={m} size={38} /></span><b>Lv.{s.lv}<em>UP</em></b><i><u style={{ ...bar(s.red), transition: s.up && s.red === 0 ? 'none' : 'transform .55s ease-out' }} /><u style={bar(s.gold)} /></i><small>経験値 <b>+{exp.toLocaleString()}</b></small></div>);
+// 1体の経験値。動き終わった形で出す(伸びる所は、この前の経験値の場面 39-beat-quest-lvup.jsx が見せている)。前の分が金・もらった分が赤
+const BeatQuestRushExp = ({ m, exp }) => {
+  const from = beatQuestLevelOf(m.exp), to = beatQuestLevelOf(m.exp + exp), up = to.lv > from.lv, bar = (v) => ({ transform: `scaleX(${Math.max(0, Math.min(1, v))})` });
+  return (<div className={up ? 'up' : ''} data-bqrr-exp={exp}><span className="f" style={{ overflow: 'hidden' }}><BeatQuestFace m={m} size={38} /></span><b>Lv.{to.lv}<em>UP</em></b><i><u style={{ ...bar(to.into / to.need), transition: 'none' }} /><u style={bar(up ? 0 : from.into / from.need)} /></i><small>経験値 <b>+{exp.toLocaleString()}</b></small></div>);
 };
 // 結果の絵がそろうまで待つ(染めた相棒は焼けるまで空の枠になる)。受け取りが終わってから見る。読めない絵があっても3秒で開く
 const BEAT_QUEST_RUSH_WAIT = 3000;
@@ -56,11 +48,11 @@ const BeatQuestRushResult = ({ last, onAgain, onPick, onBack }) => {
   React.useEffect(() => { last.on = () => tick((n) => n + 1); return () => { last.on = null; }; }, [last]);
   React.useEffect(() => BEAT_QUEST_STORE.subscribe(() => tick((n) => n + 1)), []); const bst = BEAT_QUEST_STORE.get(), blind = !bst.farmOk; // 周回の記録が読めない間は、次を始められない(beatQuestRushBegin・beatQuestRushConfig と同じ条件)
   const g = last.got, pile = beatQuestRushPile(last), fade = g && Number.isFinite(g.fade) ? g.fade : 1, busy = last.state === 'saving', box = React.useRef(null), ready0 = useBeatQuestRushReady(box, busy, last.bg);
-  // Lv が上がった時は、結果より先に専用の場面(39-beat-quest-lvup.jsx)。last.team は、もらう前の経験値
-  const [lv, setLv] = React.useState({ step: 'wait', rows: [] }); React.useEffect(() => { if (busy || lv.step !== 'wait') return; const id = `rush|${last.run && last.run.seed}`, rows = g && g.exp > 0 && BEAT_QUEST_LVUP_SEEN.id !== id ? beatQuestLvupRows(BEAT_QUEST_STORE.get(), last.team.slice(0, 3).map((m) => [m, { ...m, exp: m.exp + g.exp }])) : []; BEAT_QUEST_LVUP_SEEN.id = id; setLv({ step: rows.length ? 'on' : 'off', rows }); }, [busy, g, lv.step]); const ready = ready0 && (lv.step === 'off' || lv.step === 'out');
+  // 結果より先に、経験値の場面(39-beat-quest-lvup.jsx)。last.team は、もらう前の経験値
+  const [lv, setLv] = React.useState({ step: 'wait', grow: null }); React.useEffect(() => { if (busy || lv.step !== 'wait') return; const id = `rush|${last.run && last.run.seed}`, grow = g && BEAT_QUEST_LVUP_SEEN.id !== id ? beatQuestGrowOf(BEAT_QUEST_STORE.get(), last.team.slice(0, 3).map((m) => [m, { ...m, exp: m.exp + g.exp }]), { exp: g.exp, shared: g.common }) : null; BEAT_QUEST_LVUP_SEEN.id = id; setLv({ step: grow ? 'on' : 'off', grow }); }, [busy, g, lv.step]); const ready = ready0 && (lv.step === 'off' || lv.step === 'out');
   const at = ([x, y, s = 1.02]) => ({ '--x': x, '--y': y, '--s': s }), mats = g ? Object.entries(g.mats || {}).filter(([k, n]) => n > 0 && BEAT_QUEST_MAT_ART[k]) : [];
   return (<div ref={box} data-mh-screen data-beat-quest data-bqrr={ready ? 'ready' : 'wait'} className={`mhbq bqrr${wide ? ' wide' : ''}`}><BeatQuestGearStyle /><style>{BEAT_QUEST_CSS + BQF_CSS + BEAT_QUEST_RUSH_RESULT_CSS}</style>
-    {lv.step === 'on' || lv.step === 'out' ? <BeatQuestLevelUp rows={lv.rows} bg={{ '--bq-ch2-battle-bg': `url("${last.bg}")` }} onOut={() => setLv((x) => ({ ...x, step: 'out' }))} onDone={() => setLv((x) => ({ ...x, step: 'off' }))} /> : null}
+    {lv.step === 'on' || lv.step === 'out' ? <BeatQuestGrow grow={lv.grow} bg={{ '--bq-ch2-battle-bg': `url("${last.bg}")` }} onOut={() => setLv((x) => ({ ...x, step: 'out' }))} onDone={() => setLv((x) => ({ ...x, step: 'off' }))} /> : null}
     {ready ? null : <div className="bqrr-wait" role="status"><p>受け取っています…</p></div>}
     <div className="bqrr-sc" style={{ backgroundImage: `url("${last.bg}")` }}>
       {last.team.slice(0, 3).map((m, i) => <div key={`t${i}`} style={at(BEAT_QUEST_RUSH_STAND[i])}><BeatQuestSceneArt m={m} /></div>)}
@@ -71,7 +63,7 @@ const BeatQuestRushResult = ({ last, onAgain, onPick, onBack }) => {
       {g && g.best ? <div className="bqrr-new" style={{ width: 'auto', height: 'auto', bottom: 'auto', left: 'auto' }}>最高記録</div> : null}
     </div>
     <div className="bqrr-low">
-      {g && g.exp > 0 ? <div className="bqrr-ex">{last.team.slice(0, 3).map((m, i) => <BeatQuestRushExp key={i} m={m} exp={g.exp} go={ready} />)}{fade < 1 ? <p>隊のLvが、この話より高いので 経験値 −{Math.round((1 - fade) * 100)}%</p> : null}</div> : null}
+      {g && g.exp > 0 ? <div className="bqrr-ex">{last.team.slice(0, 3).map((m, i) => <BeatQuestRushExp key={i} m={m} exp={g.exp} />)}{fade < 1 ? <p>隊のLvが、この話より高いので 経験値 −{Math.round((1 - fade) * 100)}%</p> : null}</div> : null}
       <div className="bqrr-dr">
         {busy ? <p className="bqrr-msg">受け取っています…</p> : blind ? <BeatQuestFarmBad st={bst} next={last.state !== 'failed' ? '' : bst.farmWhy === 'broken' ? '今回の分は受け取れません' : '「受け取り直す」を押してください'} /> : last.state === 'failed' ? <p className="bqrr-msg">保存できませんでした。<br />もう一度受け取ってください</p> : null}
         {last.trip > 0 ? <div className="bqrr-d tr" data-beat-quest-trip={last.trip}><img src={BEAT_QUEST_TRIP_ART} alt="" draggable={false} /><span>遠征<u>{last.trip}周ぶん</u></span></div> : null}

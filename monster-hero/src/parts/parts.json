@@ -553,7 +553,7 @@
     },
     {
       "file": "39-beat-quest-lvup.jsx",
-      "role": "ビートクエストのレベルアップの専用の場面(r1226-334): 上がったモンスターの行を作る beatQuestLvupRows・場面 BeatQuestLevelUp・結果の画面の前に1回だけ出す BeatQuestLevelGate。物語・修行・クエストバトル・ビートラッシュ・共通経験値で共通。見せるだけ(経験値の計算と保存には触れない)"
+      "role": "ビートクエストの経験値の場面とレベルアップの場面(r1226-334・345): 渡す物を作る beatQuestGrowOf・場面 BeatQuestGrow(毎回ゲージが伸び、満ちたモンスターだけ LEVEL UP へ)・結果の画面の前に1回だけ出す BeatQuestGrowGate。物語・修行・クエストバトル・ビートラッシュ・共通経験値で共通。見せるだけ(経験値の計算と保存には触れない)"
     },
     {
       "file": "39-beat-quest-foe-set.jsx",
