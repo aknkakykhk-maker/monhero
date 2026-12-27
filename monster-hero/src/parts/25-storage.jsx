@@ -227,7 +227,7 @@ const startWithoutUnreadableSave = async () => {
 //   正しい中身を1度も読めていない … 書かずに窓を出す
 const brokenSaveBeforeWrite = (key) => {
   let raw = null;
-  try { if (hasWinStorage() || typeof window === 'undefined' || !window.localStorage) return ''; raw = window.localStorage.getItem(key); } catch { return key in _goodSaveRaw ? '' : 'closed'; }
+  try { if (hasWinStorage() || typeof window === 'undefined' || !window.localStorage) return ''; raw = window.localStorage.getItem(key); } catch { return ''; }
   if (raw === null || raw === _goodSaveRaw[key] || saveRawState(key, raw) !== 'broken') return '';
   if (key in _goodSaveRaw) return stashBrokenSave(key, raw) ? '' : 'full';
   holdUnreadableSave(key, 'write');
