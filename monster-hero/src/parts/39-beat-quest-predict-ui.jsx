@@ -71,7 +71,7 @@ const BeatQuestRangeTag = ({ pred, def = false, label, stamp = '', bad = false, 
       <span className="t">{head}<span><small>{label}</small>{extra || (dan ? <BeatQuestDanPips d={dan} /> : null)}</span></span>
       <b>{range}</b>
       {plus}{flat ? null : <BeatQuestDamageBar pred={pred} def={def} />}
-      <span className="g">{pred.avg ? <small data-beat-quest-pred-avg>平均 <strong>{pred.avg.rate}%</strong></small> : null}{stamp ? <em className={bad ? 'bad' : ''}>{stamp}</em> : note ? <small className="cr">{note}</small> : null}</span>
+      <span className="g">{pred.avg ? <small data-beat-quest-pred-avg>平均 <strong>{pred.avg.rate}%</strong></small> : null}{stamp ? <em className={bad ? 'bad' : ''} data-beat-quest-kill={!def && pred.need !== null && pred.need < 100 ? '' : undefined /* はじめての案内(kill-able)が指す */}>{stamp}</em> : note ? <small className="cr">{note}</small> : null}</span>
     </button>
   );
 };

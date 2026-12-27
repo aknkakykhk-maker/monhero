@@ -2,13 +2,19 @@
 // ビートクエストの案内の置き場所(39-beat-quest-guide.jsx の beatQuestGuidePlace)。画面は開かない・数秒
 //   node tools/mode/beat-quest-guide-place-check.js
 // 【見る事】 ①実際の戦いの並び(縦390・横844・縦320)で、吹き出しが顔・名前・ライフ・予測の数字にかからない ②窓の中では、窓の文にかからない
-//   ③どんな場所を指しても、画面の外へ出ない・指す物を隠さない ④矢印は、指す物のすぐ上か下
+//   ③どんな場所を指しても、画面の外へ出ない・指す物を隠さない ④矢印は、指す物のすぐ上か下 ⑤案内の段が指す印が、画面の部品にある
 'use strict';
 const fs = require('fs'), path = require('path');
 const src = fs.readFileSync(path.resolve(__dirname, '../../monster-hero/src/parts/39-beat-quest-guide.jsx'), 'utf8');
 const a = src.indexOf('const beatQuestGuidePlace = '), b = src.indexOf('\n};', a); if (a < 0 || b < 0) { console.log('NG: beatQuestGuidePlace が見つからない'); process.exit(1); }
 const place = new Function(`${src.slice(a, b + 3)}\nreturn beatQuestGuidePlace;`)();
 let bad = 0; const must = (n, ok, more = '') => { if (!ok) bad++; if (!ok || !/^－/.test(n)) console.log(`${ok ? 'OK' : 'NG'}: ${n}${more && !ok ? ` — ${more}` : ''}`); };
+{ // ⑤ 案内の段が指す印(data-beat-quest-…)が、画面の部品に実際にある(札の形を替えた時に、案内だけ黙って消えないように・12/28 点検)
+  const dir = path.resolve(__dirname, '../../monster-hero/src/parts'), all = fs.readdirSync(dir).filter((f) => /beat-quest|rhythm-quest/.test(f) && f !== '39-beat-quest-guide.jsx' && f.endsWith('.jsx')).map((f) => fs.readFileSync(path.join(dir, f), 'utf8')).join('\n');
+  const steps = src.slice(src.indexOf('const BEAT_QUEST_TUTORIAL_STEPS'), src.indexOf('\n]);', src.indexOf('const BEAT_QUEST_TUTORIAL_STEPS'))), lost = []; let n = 0;
+  for (const m of steps.matchAll(/id: '([\w-]+)'[^\n]*?sel: '([^\n]*?)', /g)) for (const w of m[2].match(/data-[\w-]+/g) || []) { n++; if (!new RegExp(`[\\s"'{\\[]${w}(?![\\w-])`).test(all)) lost.push(`${m[1]} → ${w}`); }
+  const of = (id) => (steps.match(new RegExp(`id: '${id}'[^\\n]*?sel: '([^\\n]*?)', `)) || [])[1] || ''; must(`案内が指す印が、画面にある(${n}個)`, n >= 10 && !lost.length, lost.join(' / ')); must('予測の札を指す案内は、札の印で指す', /data-beat-quest-hurt/.test(of('b2-num')) && /data-beat-quest-kill/.test(of('kill-able')), `${of('b2-num')} / ${of('kill-able')}`);
+}
 const K = (rows) => rows.map(([l, t, r, btm, w]) => ({ l, t, r, b: btm, w })), hit = (x, y, w, h, k) => Math.min(x + w, k.r) - Math.max(x, k.l) > 1 && Math.min(y + h, k.b) - Math.max(y, k.t) > 1;
 // 画面から写した並び [左, 上, 右, 下, 重さ]。3以上が、かかってはいけない物
 const TATE = K([[114, 144, 390, 384, 6], [0, 264, 204, 396, 6], [0, 48, 390, 102, 3], [0, 126, 132, 168, 3], [0, 480, 390, 570, 1.6], [6, 612, 198, 690, 0.6], [198, 612, 384, 690, 0.6], [60, 750, 384, 804, 1.2]]);

@@ -97,7 +97,7 @@ fs.mkdirSync(OUT, { recursive: true });
       }
       if (argOf('--part') === '2') { // 敵の番 → 槍 → 山場の技 → 次の話
         await start('idle', ['b1-pick', 'b1-dmg', 'b1-go', 'ex-gauge', 'kill-able']); must('④ 何もしない', await coach('b2-idle'), await text()); await inside('④'); await tap('[data-beat-quest-idle-pick]');
-        must('④ そのまま受ける数字(読む)', await coach('b2-num'), await text()); must('予測が1つの数字', /^−\d+$/.test(await page.evaluate(() => document.querySelector('.bqp-next.now [data-beat-quest-aim]')?.textContent || '')));
+        must('④ そのまま受ける数字(読む)', await coach('b2-num'), await text()); must('予測が1つの数字', /^[\d,]+$/.test(await page.evaluate(() => document.querySelector('[data-beat-quest-hurt] b')?.textContent || '')));
         await tap('[data-beat-quest-coach-next]'); must('④ 防御', await coach('b2-guard'), await text()); await tap('[data-beat-quest-guard-pick]'); must('④ 防御する', await coach('b2-go'), await text());
         await page.evaluate(async () => { await BEAT_QUEST_STORE.update((s) => { const b = s.battle, fin = { ...b, over: 'win', foe: { ...b.foe, hp: 0 }, run: { ...b.run, step: 1, settled: 1, drop: [], dropTaken: '' } }; return { battle: fin }; }); beatQuestRunGo(); });
         for (let i = 0; i < 120 && !(await page.locator('[data-beat-quest-gift-wear]').count()); i++) { await shut(); await page.mouse.click(195, 600); await page.waitForTimeout(200); }
