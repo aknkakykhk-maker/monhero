@@ -1,8 +1,10 @@
 # モンヒロ｜いま何をしてる？
 
-00:10 JST 確認 · 12月28日
+00:50 JST 確認 · 12月28日
 
 ## 最新状況（以下の過去の記録より優先）
+- **00:50 JST（12/28）照合**：main `abc07f89` [#11227](https://github.com/aknkakykhk-maker/monhero/pull/11227)、[Pages 52132010502](https://github.com/aknkakykhk-maker/monhero/actions/runs/52132010502) 成功。先行[#11225](https://github.com/aknkakykhk-maker/monhero/pull/11225) `d618d638` と合わせ、iPhone下部黒帯・演奏とモンサクの細い帯・初期音量（未変更者BGM38/SE34）を修正。ビークエは装備ドロップ・三角の陣・話の曲先読みもmain入り。**新装備絵24枚**は #11225の腕章4 WebP、#11227の5品20 WebP の追加を差分で照合済み。通常公開・実機は未確認。属性印12枚は素材納品済み、実装未確認。
+- **窓口側の残り**：新戦闘曲 [#11219](https://github.com/aknkakykhk-maker/monhero/pull/11219) 最新head `093c925a` CI52132027434実行中。仲間の流れ#11226はエンくん2、CI・ミハリ57のOK待ちで保留。新EX円陣#11228は窓口側候補。ぽっけ側制作完了、稼働0体（照合時点）、追加決裁の依頼なし。
 - **00:10 JST（12/28）照合**：装備絵20枚 [#11223 CI 52124976393](https://github.com/aknkakykhk-maker/monhero/actions/runs/52124976393) 成功、先行#11215待ち。新曲#11219 は更新 head `365b715a` のCI 52128063899待ち。iPhone画面下の黒帯#11212、装備ドロップ#11215、三角の陣#11216、曲先読み#11218、検査#11217を束 [#11225](https://github.com/aknkakykhk-maker/monhero/pull/11225) にまとめCI 52126342347待ち。mainは `d091e0ee` のまま、公開・実機確認は別。制作担当ぽっけ側は完了（稼働0体）、窓口の検査・取り込み待ち。新たな本人判断なし。
 - **23:50 JST 照合（23:55以降に取得）**：main `d091e0ee` [#11220](https://github.com/aknkakykhk-maker/monhero/pull/11220) に #11204（戦闘SE）、#11207（戦利品）、#11210（装備名・ランク）、#11213（音準備の文）、#11214（持ち物）を統合。[Pages 52124313524](https://github.com/aknkakykhk-maker/monhero/actions/runs/52124313524) 成功。ビークエの通常公開は別、実機未確認。
 - **窓口の残り／担当**：新装備絵20枚は [#11223](https://github.com/aknkakykhk-maker/monhero/pull/11223)（#11215先行待ち、CI 52124976393 実行中）、腕章4枚は#11215側。新曲3曲・ムー専用曲維持・小節ループ・章音は [#11219](https://github.com/aknkakykhk-maker/monhero/pull/11219)（CI 52124600478 実行中、ネイロくん2・オキバくん8担当）。新属性印の実装はまだ確認できていない。ぽっけ担当の制作は全完了、稼働サブエージェント0体（この確認時点）、社長への追加決裁依頼なし。
