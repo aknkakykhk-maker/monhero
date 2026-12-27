@@ -113,7 +113,7 @@ ${RF_B} [data-rhythm-song-act] [data-bgm-decide]:disabled::before{content:none!i
 .mhs-tile>.mhr-seal{width:36px;height:36px}
 .mhs-tile:disabled{opacity:.5}
 .mhs-tile.is-bgm{flex-direction:row-reverse;justify-content:space-between;padding:9px 10px 9px 12px}
-.mhs-tile.is-bgm>.mhs-words>b{font-size:16px}
+.mhs-tile.is-bgm>.mhs-words>b{font-size:16px;white-space:nowrap}.mhs-tile.is-bgm>.mhs-words{flex:none}.mhs-tile.is-bgm>.mhs-peek{min-width:0}
 .mhs-tile.is-bgm>.mhs-words>small{color:#f3ead0}
 .mhs-peek{display:flex;gap:8px}.mhs-peek>i{display:block;width:62px;font-style:normal;text-align:center}.mhs-peek .mhs-art{width:54px;margin:0 auto}
 .mhs-peek small{display:block;margin-top:4px;font-size:10px;font-weight:800;white-space:nowrap;color:#fff6dc;text-shadow:0 1px 2px #000}
