@@ -1,13 +1,14 @@
 #!/usr/bin/env node
 // 描画方式「月蝕」の道の傾きと視点演出が、空中ノーツのある譜面だけで動くことを、本物の画面で確かめる(2026-12-22 社長「3Dじゃないから意味ないんじゃない？ 凄いやりづらかった」)。
 //
-//   node tools/mode/rhythm-eclipse-sky-only-browser-check.js [--ref 版] [--size 844x390]      (SHOT_DIR=<フォルダ> で止め絵。--song 曲 --at ミリ秒 で場面を替える)
+//   node tools/mode/rhythm-eclipse-sky-only-browser-check.js [--ref 版] [--size 844x390]   (MH_JAM=1500,300 で混んだ台を作る)     (SHOT_DIR=<フォルダ> で止め絵。--song 曲 --at ミリ秒 で場面を替える)
 //
 // ・MASTER(空中なし): 設定が両方とも入でも、長いスライドのあいだ道は動かない。自動で叩いて、ミスが出ない(押した場所の判定が合う)
 // ・HELL(空中あり): 今までどおり道が傾く。判定の数は参考に出すだけ(自動の手が空中の一部を取れず、前の版でも4〜5個ミスになる)
 // ・どちらも、保存されている設定の値は変わらない
 'use strict';
 const { passTitle } = require('../boot/pass-boot');
+const { holdSongClock, jam, jamArg } = require('./song-clock-hold');
 const fs = require('fs'), path = require('path'); const ROOT = path.resolve(__dirname, '../..');
 const arg = (n, d) => { const x = process.argv.indexOf(`--${n}`); return x > 0 ? process.argv[x + 1] : d; };
 const REF = arg('ref', ''), [W, H] = arg('size', '390x797').split('x').map(Number), SONG = arg('song', 'almagest'), AT = Number(arg('at', 9500)), TEAM = [], LOOK = { laneStyle: 'ECLIPSE', eclipseView: true }; let failed = 0; const ok = (n, c, d = '') => { console.log(`${c ? 'OK' : 'NG'}: ${n}${d ? ` — ${d}` : ''}`); if (!c) failed += 1; };
@@ -27,7 +28,7 @@ const run = async (DIFF) => {
   try {
     const ctx = await browser.newContext({ viewport: { width: W, height: H }, deviceScaleFactor: process.env.SHOT_DIR ? 2 : 1, hasTouch: true, isMobile: true }), sb = createFakeSupabase();
     await ctx.route('**/*', async (route) => { const u = route.request().url(), m = u.match(/^https:\/\/sky\.test\/(.*)$/); if (/supabase\.co/.test(u)) return sb.handle(route); if (!m) return route.abort(); const rel = decodeURIComponent(m[1].split('?')[0]), b = read(rel); return b ? route.fulfill({ status: 200, body: b, headers: { 'content-type': MIME[path.extname(rel)] || 'application/octet-stream', 'access-control-allow-origin': '*' } }) : route.fulfill({ status: 404, body: '' }); });
-    await ctx.addInitScript(seed); await ctx.addInitScript(require('../boot/quiet-boot-seed').eventStorySeed());
+    await ctx.addInitScript(seed); await ctx.addInitScript(holdSongClock); await ctx.addInitScript(jam, jamArg()); await ctx.addInitScript(require('../boot/quiet-boot-seed').eventStorySeed());
     const page = await ctx.newPage(); const errs = []; page.on('pageerror', (e) => errs.push(String(e).slice(0, 160)));
     const text = (re) => page.evaluate((p) => { const b = [...document.querySelectorAll('button')].find((x) => new RegExp(p).test(x.textContent)); if (b) b.click(); return !!b; }, re), click = (q) => page.evaluate((s) => document.querySelector(s)?.click(), q);
     const close = async () => { for (let i = 0; i < 8; i++) { if (!(await text('^(確認|受け取る|閉じる|OK|スキップ|あとで読む|あとで|この案内を閉じる)$'))) break; await page.waitForTimeout(300); } };
@@ -40,6 +41,8 @@ const run = async (DIFF) => {
     await page.waitForTimeout(600); await click(`[data-rhythm-song-version="${SONG}"]`); for (let k = 0; k < 8; k++) { await click(`[data-rhythm-difficulty="${DIFF}"]`); await page.waitForTimeout(400); if (await page.evaluate((d) => { const b = document.querySelector(`[data-rhythm-difficulty="${d}"]`); return !!b && (b.getAttribute('aria-pressed') === 'true' || b.getAttribute('aria-checked') === 'true' || b.getAttribute('aria-selected') === 'true'); }, DIFF)) break; } await text('^(▶\\s*)?決定$');
     await page.waitForFunction(() => !!document.querySelector('[data-rhythm-play-area]') && window.__mhTestHooks?.rhythmNotes?.(), null, { timeout: 40000, polling: 100 });
     await page.evaluate(`(${installPlayer})(${JSON.stringify({ sigma: 0, missRate: 0, seed: 7, human: false, persona: 'center', input: 'ios', dropRate: 0, lateRate: 0, touchSrc: touchInputSource })})`);
+    // 自動の手はコマごとに動く。混んだ台でコマが止まると手だけが遅れてミスになるので、止まっている間は曲の時計も止める(2026-12-27。束の CI で21回中6回)
+    await page.waitForFunction(() => (window.__mhTestHooks?.rhythmSongMs?.() ?? -1) > 0, null, { timeout: 40000, polling: 20 }); await page.evaluate(() => window.__songClock.start());
     let max = 0, moved = 0, attrs = '', shot = false; let frames = 0;
     for (;;) {
       const r = await page.evaluate(() => { const a = document.querySelector('[data-rhythm-play-area]'), t = window.__mhTestHooks?.rhythmSongMs?.() ?? -1; if (!a) return null; const m = [...a.querySelectorAll('[data-rhythm-lane-svg],[data-eclipse-air],[data-rhythm-note-canvas],[data-rhythm-hit-layer],[data-rhythm-judgment-band]')].map((e) => e.style.transform).filter(Boolean), k = m.map((x) => Math.abs(Number((x.match(/^matrix\(1, ?([^,]+)/) || [])[1]) || 0)); return { t, n: m.length, k: Math.max(0, ...k), a: `${a.dataset.eclipse || a.dataset.rhythmEclipse || '-'}/${a.dataset.eclipseMove || '-'}/${a.dataset.eclipseView || '-'}` }; });
