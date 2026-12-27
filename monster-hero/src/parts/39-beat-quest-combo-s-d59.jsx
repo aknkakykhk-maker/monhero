@@ -2,13 +2,13 @@
 // 仕掛けは1つ: サンタの贈り物の中身が、お化け(社長 r1226-175)
 // 話: スネグーラチカの箱に、スプーキーが入って、ふたがしまる → 敵が、うれしそうに近づく(ふたのすき間から、緑の目)→ しーん → 箱がはじけて、画面いっぱいの巨大な顔 → 敵は、のけぞったまま動けない → スネグーラチカが手を出して、敵を凍らせる → 巨大なカボチャの頭突きで、氷は粉々、敵ははるか遠くへ → 空から落ちて来て、つぎの箱に、すぽっ
 // 役: スプーキー = かくれる・おどかす・頭突き / スネグーラチカ = 箱を用意する・敵を凍らせる。はじけてから遠くへ飛ぶまで、カットを替えない
-// 「あけてびっくり箱」(d42)との違い: 向こうは宝箱のふたが開いて、中から小さなパンドラが出る。こちらは紙の箱が内がわからはじけ飛んで、中身が画面より大きくなる
+// d42 との違い: 向こうは宝箱のふたが開いて、中から小さなパンドラが出る。こちらは紙の箱が内がわからはじけ飛んで、中身が画面より大きくなる
 // 体は beatQuestMerRig と beatQuestFloatKit、箱と氷は 39-beat-quest-combo-rig-gift.jsx。顔は描き足さない
 const BEAT_QUEST_D59_GO = 7000, BEAT_QUEST_D59_POP = BEAT_QUEST_D59_GO + 900, BEAT_QUEST_D59_HIT = BEAT_QUEST_D59_POP + 2150, BEAT_QUEST_D59_END = BEAT_QUEST_D59_HIT + 1150; // 技の頭・箱がはじける・当たる・結び
 // 絵を k 倍に伸ばして、線をくっきりさせる(まわりとの差を強める)。読めない時は、伸ばしただけの絵
 const beatQuestD59Crisp = (make, cv, k) => make(cv.width * k, cv.height * k, (x, w, h) => { x.imageSmoothingEnabled = true; x.imageSmoothingQuality = 'high'; x.drawImage(cv, 0, 0, w, h); try { const D = x.getImageData(0, 0, w, h), d = D.data, s = new Uint8ClampedArray(d), R = 2, W4 = w * 4; for (let y = R; y < h - R; y++) for (let i = y * W4 + R * 4, e = (y + 1) * W4 - R * 4; i < e; i += 4) { if (s[i + 3] < 250) continue; for (let c = 0; c < 3; c++) { const j = i + c, m = (s[j - 8] + s[j + 8] + s[j - R * W4] + s[j + R * W4] + s[j - W4 - 4] + s[j - W4 + 4] + s[j + W4 - 4] + s[j + W4 + 4]) / 8; d[j] = s[j] + (s[j] - m) * 1.7; } } x.putImageData(D, 0, 0); } catch (_) { /* そのまま */ } });
 const BEAT_QUEST_SCENE_D59 = Object.freeze({
-  flow: [[0, 3400, 0], [3400, 7000, 1], 'N', [7000, 12450], [12450, 14250, 2]], again: [7000, 12450], key: [7800, 11150], hits: [BEAT_QUEST_D59_HIT],
+  flow: [[0, 3400, 0], [3400, 7000, 1], 'N', [7000, 12450], [12450, 14250, 2]], again: [7000, 12450], key: [9150, 11150], hits: [BEAT_QUEST_D59_HIT],
   num: (t, wide) => [wide ? 0.86 : 0.5, t < BEAT_QUEST_D59_END - 30 ? (wide ? 0.8 : 0.8) : -2, wide ? 0.84 : 0.9],
   se: [[40, 'mb-p-bell', -7], [900, 'mb-p-hover', -5], [1240, 'mb-p-pop', -4], [1760, 'mb-p-lid', 0], [1764, 'mb-p-cloth', -4], [2350, 'mb-p-giggle', -5], [3700, 'k-foot-1', -4], [3960, 'k-foot-2', -4], [4220, 'k-foot-1', -4], [4480, 'k-foot-2', -4], [4900, 'mb-p-eye', -4], [5080, 'mb-p-giggle', -6], [5560, 'mb-p-lid', -4], [6060, 'mb-p-rattle', -5],
     [7040, 'mb-p-rattle', -3], [7400, 'mb-p-frost-wind', -7], [7700, 'mb-p-stretch', -2], [7900, 'k-blast-1', 1], [7902, 'low-3', 2], [7910, 'mb-p-roar', 0], [7980, 'k-quake-1', -3], [8330, 'mb-p-stomp', -3], [8380, 'mb-p-swing-xl', -5], [8480, 'mb-p-ice-in', 0], [8700, 'mb-p-ice-spike', 0], [8880, 'mb-p-ice-hit', 2], [9270, 'mb-p-windup', 0], [9400, 'mb-p-tense', -1], [9920, 'mb-p-swing-xl', 2], [10050, 'k-body-2', 3], [10052, 'low-3', 3], [10060, 'mb-p-hit-rock', 1], [10200, 'mb-p-ice-break', 3], [10204, 'k-blast-1', 1], [10210, 'k-quake-1', 0], [10300, 'mb-p-soar', -2], [11000, 'mb-p-glint', 0], [11480, 'k-splat-1', 0], [11484, 'low-2', -2], [11740, 'mb-p-lid', 0], [11750, 'mb-p-pop', -3], [12600, 'mb-p-boing', -5], [13100, 'mb-p-bell', -7]],
