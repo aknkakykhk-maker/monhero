@@ -21,6 +21,27 @@
    "maxRate": 75,
    "reason": "助手ライフの家の最初の画面を「今のふたり」に替えた",
    "ok": "r1226-160"
+  },
+  {
+   "scene": "home-changelog",
+   "size": "tate",
+   "maxRate": 1.6,
+   "reason": "お知らせを遊びごとに1枚の札にまとめた(札の並び・NEW の数)",
+   "ok": "r1226-184"
+  },
+  {
+   "scene": "home-changelog",
+   "size": "yoko",
+   "maxRate": 1.6,
+   "reason": "お知らせを遊びごとに1枚の札にまとめた(札の並び・NEW の数)",
+   "ok": "r1226-184"
+  },
+  {
+   "scene": "home-changelog",
+   "size": "pc",
+   "maxRate": 1.1,
+   "reason": "お知らせを遊びごとに1枚の札にまとめた(札の並び・NEW の数)",
+   "ok": "r1226-184"
   }
  ]
 }
