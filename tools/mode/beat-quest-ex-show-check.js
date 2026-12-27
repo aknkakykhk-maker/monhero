@@ -6,7 +6,7 @@ const fs = require('fs'), path = require('path'), vm = require('vm');
 const G = path.join(__dirname, '..', '..', 'monster-hero'), read = (f) => fs.readFileSync(path.join(G, 'src', 'parts', f), 'utf8');
 const ctx = { console }; vm.createContext(ctx);
 const show = read('39-beat-quest-ex-show.jsx'), pure = show.slice(0, show.indexOf('const BQE_CSS')) + show.slice(show.indexOf('// 場面の節目の音'), show.indexOf('// 場面。log は'));
-const board = read('39-beat-quest-fx-board.jsx'), boardPure = board.slice(0, board.indexOf('const BEAT_QUEST_FXB_ICON'));
+const board = read('39-beat-quest-fx-board.jsx'), boardPure = board.slice(0, board.indexOf('const BQFB_CSS'));
 const se = read('39-beat-quest-fx-se.jsx'), ex = read('39-beat-quest-ex.jsx');
 // 場面と体の部品は parts.json の並びから拾う(組を足しても、ここは直さない)
 const comboParts = ((q) => (Array.isArray(q) ? q : q.parts))(JSON.parse(read('parts.json'))).map((x) => x.file).filter((f) => /^39-beat-quest-combo-(?!lines)/.test(f));
