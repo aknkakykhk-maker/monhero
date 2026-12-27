@@ -326,17 +326,18 @@ const beatQuestQuirkNotice = (st) => (st && st.armed && Array.isArray(st.foe.qui
 // ── 戦いの始まり(equip.arms = v3 の武器・equip.armWield = 持ち方・equip.armSlots = 開いている枠の数) ──
 const BEAT_QUEST_ARM_LV_UP = 0.02; // 1Lv の攻撃とライフの伸び(今の 1.2% と物語用の伸びをまとめた1つの式)。Lv だけで押し切れないよう小さめ(r1223-374)
 // 物語の山場の敵の数字(新しい武器で戦う時)。hp … 体力そのもの(人数で下げた後の数)・atk … 今の攻撃に掛ける数。tools/mode/beat-quest-arm-balance.js --tune で合わせた後、第1章は易しめ(強化なしで、成績60%の人がほぼ全勝・80%で第10話が約13番)に合わせ直した(r1223-385・docs/progress/beat-quest-farm-2026-12-24/NUMBERS.md)
+//   12/27: 選ばれている技を押すだけだと、途中で危なくなるよう、第2〜8話と第10話の攻撃を上げた(技・装備・EX を考える理由を作る・窓口 N28)。体力はそのまま
 const BEAT_QUEST_ARM_FOE = Object.freeze({
   1: Object.freeze({ hp: 1080, atk: 1.45 }),
-  2: Object.freeze({ hp: 1100, atk: 1.2 }),
-  3: Object.freeze({ hp: 1240, atk: 0.95 }),
-  4: Object.freeze({ hp: 1960, atk: 1.2 }),
-  5: Object.freeze({ hp: 2050, atk: 0.95 }),
-  6: Object.freeze({ hp: 2340, atk: 0.64 }),
-  7: Object.freeze({ hp: 3130, atk: 0.8 }),
-  8: Object.freeze({ hp: 3355, atk: 1.2 }),
+  2: Object.freeze({ hp: 1100, atk: 1.56 }),
+  3: Object.freeze({ hp: 1240, atk: 1.24 }),
+  4: Object.freeze({ hp: 1960, atk: 1.8 }),
+  5: Object.freeze({ hp: 2050, atk: 1.33 }),
+  6: Object.freeze({ hp: 2340, atk: 0.96 }),
+  7: Object.freeze({ hp: 3130, atk: 1.04 }),
+  8: Object.freeze({ hp: 3355, atk: 1.32 }),
   9: Object.freeze({ hp: 3800, atk: 0.78 }),
-  10: Object.freeze({ hp: 3200, atk: 0.75 }),
+  10: Object.freeze({ hp: 3200, atk: 1 }),
 });
 // 新しい武器の時の、Lv による攻撃とライフの伸び(今の伸びからの倍率)。装備の画面の数字もこれを通す
 const beatQuestArmLvUp = (lv) => (1 + BEAT_QUEST_ARM_LV_UP * (lv - 1)) / (1 + BEAT_QUEST_LV_GROW * (lv - 1));

@@ -3074,7 +3074,7 @@ const BeatQuestBattle = ({ st, onBack, onPlay, onLapMap = null }) => {
     const list = mem0 ? mem0.techs.map((id) => beatQuestTechById(mem0.sp, id, mem0)).filter(Boolean) : [];
     // 初めに選ぶのは、並びの中で最初の使える攻撃のわざ(窓口の判断 12/15・#10025: 先頭が守りの支援だと、大きいボタンを押し続けるだけで攻撃しない)。
     //   攻撃のわざが無い・使えない時は、今までどおり最初の使えるわざ。それも無ければ「ガッツをためる」
-    const isAtk = (t) => (typeof beatQuestTechSort === 'function' ? beatQuestTechSort(t) : 'atk') === 'atk';
+    const isAtk = (t) => !t.help && (typeof beatQuestTechSort === 'function' ? beatQuestTechSort(t) : 'atk') === 'atk';
     const ka = list.findIndex((t) => isAtk(t) && canUse(mem0, t));
     const k = ka >= 0 ? ka : list.findIndex((t) => canUse(mem0, t)); setPick(k >= 0 ? k : list.length);
     setGPick('guard'); setExPick([]); setExWhy('');
