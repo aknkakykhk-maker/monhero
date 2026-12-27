@@ -20330,12 +20330,12 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
         const checked = !defeats ? state : await runGiftWrite(async () => {
           const savedGiftsNow = await storeGet('mh_gifts', [], false);
           const giftsNow = Array.isArray(savedGiftsNow) ? savedGiftsNow : [];
-          const latest = await raidJackLoadState();
-          const revoked = await raidJackRevokeUnearned(latest, giftsNow, breederId, RAID_JACK_EVENT.id, defeats);
-          if (!revoked.ok) return latest;
+          const stateNow = await raidJackLoadState();
+          const revoked = await raidJackRevokeUnearned(stateNow, giftsNow, breederId, RAID_JACK_EVENT.id, defeats);
+          if (!revoked.ok) return stateNow;
           const savedRevoke = await saveStoredValuesOrRollback([
             ...(revoked.removed > 0 ? [{ key:'mh_gifts', before:giftsNow, next:revoked.gifts }] : []),
-            { key:RAID_JACK_STORAGE_KEY, before:latest, next:revoked.state },
+            { key:RAID_JACK_STORAGE_KEY, before:stateNow, next:revoked.state },
           ], storeGet, storeSet);
           if (!savedRevoke) return null;
           if (revoked.removed > 0) setGifts(revoked.gifts);
