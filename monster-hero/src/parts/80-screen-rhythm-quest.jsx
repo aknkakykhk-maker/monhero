@@ -4472,7 +4472,7 @@ const BEAT_QUEST_RESULT_CSS = `
 .mhbq-wide.mhbq-result.picking .drops :is(.h,.had){flex:none}
 .mhbq-wide.mhbq-result.picking .mhbq-body:has([data-bq-pick="4"],[data-bq-pick="5"],[data-bq-pick="6"]){grid-template-columns:minmax(0,1fr)}
 .mhbq-wide.mhbq-result.picking .mhbq-body:has([data-bq-pick="4"],[data-bq-pick="5"],[data-bq-pick="6"]) .col.l{display:none}
-/* 「受け取らない」は小さく端へ。いちばん目立つのは選ぶ札 */
+/* 「受け取らない」は小さく端へ。主役は選ぶ札 */
 .mhbq-result.picking .mhbq-ft.mhbq-ft{flex-wrap:nowrap;align-items:center;gap:8px}
 .mhbq-result.picking .mhbq-ft>[data-beat-quest-result-reload-note]{flex:1 1 0;min-width:0;text-align:left;font-size:11px;word-break:auto-phrase}
 .mhbq-result.picking .mhbq-ft>.mhg-plate[data-beat-quest-result-skip]{flex:none;width:auto;min-height:44px;padding:4px 14px;font-size:12px;margin-left:auto}
