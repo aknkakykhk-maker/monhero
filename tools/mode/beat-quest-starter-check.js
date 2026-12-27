@@ -77,7 +77,15 @@ ok('戦いに出る隊: 相棒だけ → 2体 → 3体(そろったら隊その�
   const lines = src.replace(gift, '').split('\n').filter((l) => /\{(pick|j1|j2|rest)\}/.test(l) && !/^\s*\/\//.test(l));
   ok('{pick} などは相棒を選んだ後だけの行(need:"pick" か "pickPixie")にしか無い', lines.length >= 8 && lines.every((l) => /need:"(pick|pickPixie)"/.test(l)), lines.length);
   ok('第1話に選ぶ行(pickHere)が1つ', (src.match(/pickHere:true/g) || []).length === 1);
-  ok('台本の組み立てが出し分けを通す', /beatQuestStarterApply\(out\)/.test(src)); }
+  ok('台本の組み立てが出し分けを通す', /beatQuestStarterApply\(out, cast\)/.test(src) && /\.filter\(shown\)/.test(src));
+  // モンスターごとの行(mon)と、2戦目が宝箱の時の行(second)。どの相棒でも、場面ごとにちょうど1行だけ出る
+  const c = (pick, second = 'foe') => { const m = Z.beatQuestStarterMatesOf(pick); return { has: true, second, pickSp: pick, j1Sp: m[0], j2Sp: m[1] }; };
+  const ch1 = src.slice(src.indexOf('const BEAT_QUEST_STORY_CH1 = '), src.indexOf('const BEAT_QUEST_STORY_CH2 = ')), rows = ch1.split('\n').filter((l) => /mon:"/.test(l)).map((l) => ({ need: 'pick', mon: /mon:"([^"]+)"/.exec(l)[1] }));
+  const bad = C.filter((sp) => { const n = {}; rows.filter((l) => Z.beatQuestStarterLineOk(l, c(sp))).forEach((l) => { const w = l.mon.split(':')[0]; n[w] = (n[w] || 0) + 1; }); return n.pick !== 1 || n.j1 !== 2 || n.j2 !== 2; });
+  ok('31体のどれを選んでも、性格の行がちょうど1つずつ出る(第1話1・第2話2・第3話2)', rows.length === 12 && !bad.length, `${rows.length}行 ${bad.join(' ')}`);
+  ok('2戦目が宝箱の時とそうでない時の行は、片方だけ出る', Z.beatQuestStarterLineOk({ second: 'mimic' }, c('Mocchi', 'mimic')) && !Z.beatQuestStarterLineOk({ second: 'foe' }, c('Mocchi', 'mimic')) && !Z.beatQuestStarterLineOk({ second: 'mimic' }, c('Mocchi')) && Z.beatQuestStarterLineOk({ second: "foe" }, { has: false, pickSp: "" }));
+  ok('名前と色を聞く行(lookHere)は、第1〜3話に1つずつ', (ch1.match(/lookHere:true/g) || []).length === 3 && (src.match(/lookHere:true/g) || []).length === 3);
+  ok('まだ聞いていない印(ask)は、読み直しても残る・知らない値は捨てる', same(Z.beatQuestNormalizeParty({ look: { Mocchi: { ask: 2 }, Tiger: { ask: 1, name: 'とら' }, Suezo: { ask: 9 } } }).look, { Mocchi: { ask: 2 }, Tiger: { name: 'とら', ask: 1 } })); }
 
 // 6. デバッグの「ビートクエストのセーブを消す」
 const allKeys = new Set();

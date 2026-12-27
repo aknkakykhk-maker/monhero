@@ -81,7 +81,7 @@ const serve = () => new Promise((r) => { const s = http.createServer((req, res) 
     const florielOpen = await page.evaluate(() => typeof FLORIEL_OPEN !== 'undefined' && !!FLORIEL_OPEN);
     const starterN = await page.locator('[data-beat-quest-starter-card]').count(), florielN = await page.locator('[data-beat-quest-starter-card="Floriel"]').count();
     check(`② 一覧は${florielOpen ? '31種(フロリエルあり)' : '30種(フロリエルなし)'}・ジャックはいない`, starterN === (florielOpen ? 31 : 30) && florielN === (florielOpen ? 1 : 0) && await page.locator('[data-beat-quest-starter-card="Jack"]').count() === 0, `${starterN}種・フロリエル ${florielN}`);
-    check('② 選ぶまで「この相棒に決定」は押せない', await page.evaluate(() => document.querySelector('[data-beat-quest-starter-go]').disabled));
+    check('② 選ぶまで「力を借りる」は押せない', await page.evaluate(() => document.querySelector('[data-beat-quest-starter-go]').disabled));
     await shot(page, '1-pick');
     await page.evaluate(() => document.querySelector('[data-beat-quest-starter-card="Mocchi"]')?.click());
     await page.waitForTimeout(300);
@@ -98,9 +98,8 @@ const serve = () => new Promise((r) => { const s = http.createServer((req, res) 
     { const w = await page.evaluate(() => { const g = document.querySelector('[data-beat-quest-starter]'); return { sw: g.scrollWidth, cw: g.clientWidth, doc: document.documentElement.scrollWidth, vw: innerWidth }; });
       check('② 横にはみ出さない', w.sw <= w.cw + 1 && w.doc <= w.vw + 1, JSON.stringify(w)); }
     await page.evaluate(() => document.querySelector('[data-beat-quest-starter-go]')?.click());
-    check('③ 選んだ直後に名前を付ける窓が出る(⑦)', await waitFor(() => !!document.querySelector('[data-beat-quest-look="name"]')));
-    await skipLook();
-    await waitFor(() => !!document.querySelector('[data-event-story="bq_ch1_ep1_post"]'));
+    await waitFor(() => !!document.querySelector('[data-event-story="bq_ch1_ep1_post"]') || !!document.querySelector('[data-beat-quest-look]'));
+    check('③ 選んだ直後には名前と色の窓を出さない(力を借りるだけ・r1226-237)', await page.locator('[data-beat-quest-look]').count() === 0);
     check('③ 決めると後半(bq_ch1_ep1_post)が流れる', await page.locator('[data-event-story="bq_ch1_ep1_post"]').count() === 1);
     const post = await page.evaluate(() => beatQuestLiveStoryOf('bq_ch1_ep1_post').script);
     check('③ 後半は相棒の名前で話す({pick} が残らない)', post.some((l) => /ウンディーネ/.test(`${l.t || ''}${l.fxText || ''}`)) && !post.some((l) => /\{(pick|j1|j2|rest)\}/.test(`${l.t || ''}${l.fxText || ''}`)));
@@ -119,7 +118,32 @@ const serve = () => new Promise((r) => { const s = http.createServer((req, res) 
     await page.waitForTimeout(1500);
     await shot(page, '5-battle-1');
     // 勝ったことにして閉じる(勝った時と同じく進み具合の知らせを出す)→ 入口が開く → 今週のボスの札からクエストの画面へ。隊は相棒1体・入れ替えは開かない
-    await page.evaluate(async () => { await beatQuestStoryMark('cleared', 1); window.dispatchEvent(new Event('mh-beat-quest-story')); beatQuestTurnClose(); });
+    await page.evaluate(async () => { await beatQuestStoryMark('cleared', 1); window.dispatchEvent(new Event('mh-beat-quest-story')); await beatQuestTurnClose(); });
+    // 終わりのお話(⑤'): 前半 → 名前 → 色 → 後半。聞く前に閉じても、次の話の前に続きが出る。聞いた後は二度と出ない
+    const asks = () => page.evaluate(() => Object.entries((BEAT_QUEST_STORE.get().party || {}).look || {}).filter(([, x]) => x.ask).map(([k, x]) => `${k}${x.ask}`).join());
+    const look = (kind) => waitFor(`!!document.querySelector('[data-beat-quest-look="${kind}"]')`), story = (id) => waitFor(`!!document.querySelector('[data-event-story="${id}"]')`);
+    const tapLook = (sel) => page.evaluate((q) => { const b = document.querySelector(q); if (b) b.click(); return !!b; }, sel);
+    check("⑤' 相棒にまだ名前と色を聞いていない印がある", await asks() === 'Undine2', await asks());
+    await page.evaluate(() => { beatQuestStoryEnding(1, () => { window.__endDone = 1; }); });
+    check("⑤' 終わりの前半が流れ、最後が「なんて呼ぶ？」", await story('bq_ch1_ep1_end1') && await page.evaluate(() => { const s = beatQuestLiveStoryOf('bq_ch1_ep1_end1').script; return !!s[s.length - 1].lookHere && s.some((l) => /相棒ぢゃん/.test(l.t || '')); }));
+    await skipStory();
+    check("⑤' 名前の窓が出る", await look('name'));
+    await page.fill('[data-beat-quest-look-name]', 'しずく'); await tapLook('[data-beat-quest-look-ok]');
+    check("⑤' 続けて色の窓が出る", await look('dye'));
+    await waitFor(() => (((BEAT_QUEST_STORE.get().party || {}).look || {}).Undine || {}).ask === 1);
+    check("⑤' 名前だけ済んだら、残りは色だけ", await asks() === 'Undine1', await asks());
+    // ここで閉じて開き直した時と同じ: 窓を消して、次の話を始める
+    await page.evaluate(() => { beatQuestLookAsk(null); }); await page.waitForTimeout(300);
+    await page.evaluate(() => { void beatQuestStoryBegin(2, 2); });
+    check("⑤' 窓の途中で閉じた人には、次の話の前に色の窓だけが出る(名前は二度聞かない)", await look('dye') && await page.evaluate(() => !BEAT_QUEST_STORE.get().battle));
+    await tapLook('[data-beat-quest-look-skip]');
+    check("⑤' 済んだら第2話の始まりへ進む・印が消える", await story('bq_ch1_ep2_start') && await asks() === '', await asks());
+    await page.evaluate(() => { beatQuestStoryAfter = null; }); await skipStory();
+    const again = await page.evaluate(() => { beatQuestStoryEnding(1, null); return beatQuestLiveStoryOf('bq_ch1_ep1_end').script.some((l) => l.lookHere); });
+    check("⑤' 聞き終えた後・前の流れで聞いた記録では、終わりは1本で流れ、聞く行も窓も出ない", await story('bq_ch1_ep1_end') && again === false);
+    await skipStory(); await page.waitForTimeout(500);
+    check("⑤' 二重に出ない", await page.locator('[data-beat-quest-look]').count() === 0);
+    check("⑤' 付けた名前で呼ぶ", await page.evaluate(() => /しずく/.test(beatQuestLiveStoryOf('bq_ch1_ep1_end2').script[0].t || '') && !!beatQuestLiveStoryOf('bq_ch1_ep1_end2').script[0].bg));
     await waitFor(() => !!document.querySelector('[data-rhythm-hub-stage]'));
     check('⑤ 第1話をクリアしたら入口が開く', await page.locator('[data-rhythm-hub-stage]').count() === 1);
     await page.evaluate(() => document.querySelector('[data-rhythm-hub-intro-ok]')?.click());
@@ -134,23 +158,25 @@ const serve = () => new Promise((r) => { const s = http.createServer((req, res) 
     await page.evaluate(() => { void beatQuestStoryBegin(2, 2); });
     await waitFor(() => !!document.querySelector('[data-event-story="bq_ch1_ep2_start"]'));
     const ep2 = await page.evaluate(() => beatQuestLiveStoryOf('bq_ch1_ep2_start').script.map((l) => `${l.t || ''}${l.fxText || ''}`).join('\n'));
-    check('⑥ 第2話の始まりに1体目の仲間(スエゾー)が入る行', /スエゾーが仲間に加わった/.test(ep2));
+    check('⑥ 第2話の始まりで、1体目(スエゾー)が力を貸してくれる(まだ仲間とは言わない)', /スエゾーが力を貸してくれる/.test(ep2) && !/仲間に加わった/.test(ep2));
     await skipStory();
-    check('⑥ 仲間が入った直後に名前を付ける窓が出る(⑦)', await waitFor(() => !!document.querySelector('[data-beat-quest-look="name"]')));
-    await skipLook();
     await waitFor(() => !!(BEAT_QUEST_STORE.get().battle && BEAT_QUEST_STORE.get().battle.run && BEAT_QUEST_STORE.get().battle.run.story === 2));
     const b2 = await page.evaluate(() => ({ st: BEAT_QUEST_STORE.get().starter, members: BEAT_QUEST_STORE.get().battle.members.map((m) => m.sp) }));
     check('⑥ 第2話の戦いは2体(相棒・スエゾー)・キーに入った仲間が残る', b2.members.join(',') === 'Undine,Suezo' && b2.st.joined.join(',') === 'Suezo', JSON.stringify(b2));
-    await page.evaluate(async () => { await beatQuestStoryMark('cleared', 2); beatQuestTurnClose(); });
+    // 間の場面は、2戦目が宝箱の時とそうでない時で1行ずつ
+    const mids = await page.evaluate(() => { const f = BEAT_QUEST_STORE.get().battle.run.foes[1], was = f.kind, at = (k) => { f.kind = k; return beatQuestLiveStoryOf('bq_ch1_ep2_mid').script.map((l) => l.fxText); }; const r = [at('minion'), at('mimic')]; f.kind = was; return r; });
+    check('⑥ 間の場面は、2戦目の相手に合う1行だけ', mids.every((x) => x.length === 1) && !/宝箱/.test(mids[0][0]) && /宝箱/.test(mids[1][0]), JSON.stringify(mids));
+    await page.evaluate(async () => { await beatQuestStoryMark('cleared', 2); await beatQuestTurnClose(); beatQuestStoryEnding(2, null); });
+    check("⑥' 第2話の終わりで仲間になり、名前と色を聞く", await story('bq_ch1_ep2_end1') && await page.evaluate(() => beatQuestLiveStoryOf('bq_ch1_ep2_end1').script.some((l) => /スエゾーが仲間に加わった/.test(l.fxText || ''))));
+    await skipStory(); const l2 = await look('name'); await skipLook();
+    check("⑥' 窓の後、終わりの後半へ続く", l2 && await story('bq_ch1_ep2_end2')); await skipStory();
     await page.waitForTimeout(600);
     // 第3話 → 2体目・3体そろう
     await page.evaluate(() => { void beatQuestStoryBegin(3, 2); });
     await waitFor(() => !!document.querySelector('[data-event-story="bq_ch1_ep3_start"]'));
     const ep3 = await page.evaluate(() => beatQuestLiveStoryOf('bq_ch1_ep3_start').script.map((l) => `${l.t || ''}${l.fxText || ''}`).join('\n'));
-    check('⑦ 第3話の始まりに2体目の仲間(モッチー)が入る行', /モッチーが仲間に加わった/.test(ep3));
+    check('⑦ 第3話の始まりで、2体目(モッチー)が力を貸してくれる', /モッチーが力を貸してくれる/.test(ep3) && !/仲間に加わった/.test(ep3));
     await skipStory();
-    await waitFor(() => !!document.querySelector('[data-beat-quest-look="name"]'));
-    await skipLook();
     await waitFor(() => !!(BEAT_QUEST_STORE.get().battle && BEAT_QUEST_STORE.get().battle.run && BEAT_QUEST_STORE.get().battle.run.story === 3));
     const b3 = await page.evaluate(() => ({ st: BEAT_QUEST_STORE.get().starter, members: BEAT_QUEST_STORE.get().battle.members.map((m) => m.sp), hp: BEAT_QUEST_STORE.get().battle.foe.hpMax, full: beatQuestFoeStats(BEAT_QUEST_STORE.get().battle.run.foes[0], BEAT_QUEST_STORE.get().battle.tier).hpMax }));
     check('⑦ 第3話の戦いは3体・敵は弱くしない', b3.members.join(',') === 'Undine,Suezo,Mocchi' && b3.hp === b3.full && b3.st.joined.length === 2, JSON.stringify(b3));

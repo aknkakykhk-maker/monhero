@@ -1250,7 +1250,7 @@ const beatQuestStoryOpenNo = (p, no) => no === 1 || p.cleared.includes(no - 1);
 //   始まり = 題の札(第1話は届いたソフトから)+始まり+宝箱・宿屋・寄り道・仲間の話+ボスの前 / 終わり = 終わり(第10話は章末まで)
 //   replayId … 最後まで見たら回想を開く id(終わりだけ)。noEnding … 終わりの札を出さない(遊びの途中で流すので)
 const beatQuestLiveStoryOf = (id) => {
-  const m = /^bq_ch(\d+)_ep(\d+)_(start|end|pre|post|prologue|gift|mid|plaza)$/.exec(String(id || ''));
+  const m = /^bq_ch(\d+)_ep(\d+)_(start|end|end1|end2|read|pre|post|prologue|gift|mid|plaza)$/.exec(String(id || ''));
   if (m?.[3] === 'prologue' && (typeof beatQuestPrologueNo !== 'function' || !beatQuestPrologueNo(id))) return null;
   if (m?.[3] === 'plaza' && id !== 'bq_ch1_ep2_plaza') return null;
   const at = m ? beatQuestStoryChapterAt(Number(m[1])) : null; if (!at) return null;
@@ -1259,20 +1259,23 @@ const beatQuestLiveStoryOf = (id) => {
   // 行の並びと場面の曲は data/assistants.js の beatQuestStoryLines(回想と同じ並び・r1213-005 で曲を付けた)
   if (m[2] === 'prologue' || m[2] === 'plaza') return { id, title: m[2] === 'plaza' ? 'ビートクエスト ～広場のひと休み～' : 'ビートクエスト 第0章 ～朝の鐘が鳴ったら～', script: m[2] === 'plaza' ? [...BEAT_QUEST_STORY_PLAZA] : beatQuestPrologueRows(Number(m[1])), noEnding: true };
   // pre / post … 始まりを、相棒を選ぶ行(pickHere)の前と後に分けた物(第1話・最初の相棒 12/14)。後ろ半分の頭には、そこまでの背景と曲を付ける
-  const full = typeof beatQuestStoryLines === 'function' ? beatQuestStoryLines(no, m[2] === 'end' || m[2] === 'mid' ? m[2] : 'start') : [];
-  const cut = full.findIndex((l) => l && l.pickHere);
+  // end1 / end2 … 終わりを、仲間になって名前と色を聞く行(lookHere)の前と後に分けた物(第1〜3話・12/27)。聞かない時の end には、その行を出さない / read … 終えた話を通して読む(間の場面と武器も)
+  const ending = /^end/.test(m[2]);
+  const full = typeof beatQuestStoryLines === 'function' ? beatQuestStoryLines(no, ending ? 'end' : m[2] === 'mid' ? 'mid' : m[2] === 'read' ? 'all' : 'start').filter((l) => !(l && l.lookHere && (m[2] === 'end' || m[2] === 'read'))) : [];
+  const half = /^end[12]$/.test(m[2]), cut = full.findIndex((l) => l && (half ? l.lookHere : l.pickHere));
   let script = full;
   // 武器を受け取る場面(山場の前)。始まりの終わりの背景と曲のまま流す。勝った後に受け取る話(第3話)は、受け取った時だけ終わりの頭に足す
   if (m[2] === 'gift') {
-    const boss = Array.isArray(ep.mid) && !beatQuestSceneSeen.has(`${no}-boss`) ? beatQuestStoryLines(no, 'boss') : [], before = boss.length ? boss : full;
+    const boss = Array.isArray(ep.mid) && !beatQuestSceneSeen.has(`${no}-boss`) ? beatQuestStoryLines(no, 'boss') : [], before = boss.length && !ep.giftFirst ? boss : [...full, ...beatQuestStoryLines(no, 'mid')];
     const last = (k) => before.reduce((x, l) => (l && l[k]) || x, ''), bg = last('bg'), bgm = last('bgm'), s = BEAT_QUEST_STORE.get(), rows = s.armOk && beatQuestArmGiftLeft(s.arms, no, 'before').length ? beatQuestArmGiftScript(no) : [];
-    script = boss.length ? [...boss, ...rows] : rows.length ? [{ ...rows[0], ...(bg ? { bg } : {}), ...(bgm ? { bgm } : {}) }, ...rows.slice(1)] : []; if (!script.length) return null;
+    const head = rows.length ? [{ ...rows[0], ...(bg ? { bg } : {}), ...(bgm ? { bgm } : {}) }, ...rows.slice(1)] : [];
+    script = boss.length ? (ep.giftFirst ? [...head, ...boss] : [...boss, ...rows]) : rows.length ? [{ ...rows[0], ...(bg ? { bg } : {}), ...(bgm ? { bgm } : {}) }, ...rows.slice(1)] : []; if (!script.length) return null;
   }
-  if (m[2] === 'end' && beatQuestArmGiftFresh.has(no)) { const rows = beatQuestArmGiftScript(no, 'after'); if (rows.length) script = [{ ...rows[0], ...(full[0] && full[0].bg ? { bg: full[0].bg } : {}), ...(full[0] && full[0].bgm ? { bgm: full[0].bgm } : {}) }, ...rows.slice(1), ...full]; }
-  if (m[2] === 'pre') {
-    script = cut < 0 ? full : full.slice(0, cut + 1);
+  if ((m[2] === 'end' || m[2] === 'end1') && beatQuestArmGiftFresh.has(no)) { const rows = beatQuestArmGiftScript(no, 'after'); if (rows.length) script = [{ ...rows[0], ...(full[0] && full[0].bg ? { bg: full[0].bg } : {}), ...(full[0] && full[0].bgm ? { bgm: full[0].bgm } : {}) }, ...rows.slice(1), ...full]; }
+  if (m[2] === 'pre' || m[2] === 'end1') {
+    script = cut < 0 ? script : script.slice(0, script.length - (full.length - cut - 1));
   }
-  else if (m[2] === 'post') {
+  else if (m[2] === 'post' || m[2] === 'end2') {
     script = cut < 0 ? [] : full.slice(cut + 1);
     if (script.length) {
       const before = full.slice(0, cut + 1); const last = (k) => { for (let i = before.length - 1; i >= 0; i--) if (before[i] && before[i][k]) return before[i][k]; return ''; };
@@ -1280,7 +1283,7 @@ const beatQuestLiveStoryOf = (id) => {
       script = [{ ...script[0], ...(bg ? { bg } : {}), ...(bgm ? { bgm } : {}) }, ...script.slice(1)];
     }
   }
-  return { id, title: `ビートクエスト 第${at.ch.chapter}章 第${ep.no}話 ～${ep.title}～`, script, noEnding: true, ...(m[2] === 'end' ? { replayId: beatQuestStoryIdOf(no) } : {}) };
+  return { id, title: `ビートクエスト 第${at.ch.chapter}章 第${ep.no}話 ～${ep.title}～`, script, noEnding: true, ...(m[2] === 'end' || m[2] === 'end2' ? { replayId: beatQuestStoryIdOf(no) } : {}) };
 };
 // お話を流して、閉じたら after を呼ぶ(60-app.jsx が window.mhBeatQuestPlayStory を置く。無いときはすぐ after)
 let beatQuestStoryAfter = null;
@@ -1332,6 +1335,9 @@ const beatQuestStoryBegin = async (no, tier, skip = false, previous = null, repl
   const p = await beatQuestStoryLoad();
   if (!p) return false;
   if (!previous && !BEAT_QUEST_STORE.get().battle) await beatQuestArmGiftLate(p).catch(() => false); // 読めなくて渡せなかった武器を、出発の前に
+  // 名前と色を聞く前に閉じた子がいれば、次の話を始める前に続きを聞く
+  const late = previous || skip || BEAT_QUEST_STORE.get().battle ? [] : beatQuestLookDue({ before: no });
+  if (late.length) { beatQuestLookAskStory(late, 'late', () => { void beatQuestStoryBegin(no, tier, false, null, replayStory).then((ok) => { if (!ok) beatQuestStartFail('話を始められませんでした。', () => { void beatQuestStoryBegin(no, tier, false, null, replayStory); }); }); }); return true; }
   const starter = BEAT_QUEST_STORE.get().starter;
   const go = (direct = false) => BEAT_QUEST_STORE.update((s) => {
     if (previous) {
@@ -1367,8 +1373,8 @@ const beatQuestStoryBegin = async (no, tier, skip = false, previous = null, repl
     const pick = (sp) => {
       void beatQuestStarterSave(sp).catch(() => false).then((ok) => {
         if (!ok && !BEAT_QUEST_STORE.get().starter) { beatQuestStarterAsk(pick, '相棒を記録できませんでした。もう一度選んでください。'); return; }
-        // 選んだ直後に名前と染め(⑦・飛ばしてよい)→ 後半のお話
-        beatQuestLookAskStory([sp], 'pick', () => beatQuestPlayStory(beatQuestStoryIdOf(1, 'post'), started));
+        // 後半のお話 → 戦い。名前と色は、話の終わりで相棒になってから(12/27)
+        beatQuestPlayStory(beatQuestStoryIdOf(1, 'post'), started);
       });
     };
     // 前半の前にオープニング(社長 12/17・相棒が決まるまで・飛ばせる・39-beat-quest-starter.jsx)
@@ -1379,12 +1385,12 @@ const beatQuestStoryBegin = async (no, tier, skip = false, previous = null, repl
   const join = beatQuestStarterJoinFor(starter, no);
   if (!replayStory && p.started.includes(no) && !join.length) { void go(); return true; }
   // 印を書けなくても(失敗・読めない)戦いには進む
-  //   仲間が入ったら、お話のすぐ後に名前と染め(⑦・飛ばしてよい)
+  //   名前と色は、話の終わりで仲間になってから(beatQuestStoryEnding・12/27)
   beatQuestPlayStory(beatQuestStoryIdOf(no, 'start'), () => {
     if (!join.length) { started(); return; }
     // 1回だけやり直す。だめなら戦いを始めず、地図で知らせる。「もう一度保存」を押すと、同じ所から続ける
     const save = () => beatQuestStarterJoinSave(join).catch(() => false);
-    const step = () => { void save().then((ok) => ok || save()).then((ok) => { if (ok || !beatQuestStarterJoinFor(BEAT_QUEST_STORE.get().starter, no).length) beatQuestLookAskStory(join, 'join', started); else beatQuestStartFail('仲間の加入を保存できませんでした。', step); }); };
+    const step = () => { void save().then((ok) => ok || save()).then((ok) => { if (ok || !beatQuestStarterJoinFor(BEAT_QUEST_STORE.get().starter, no).length) started(); else beatQuestStartFail('仲間の加入を保存できませんでした。', step); }); };
     step();
   });
   return true;
@@ -1396,14 +1402,20 @@ const beatQuestStartFail = (text, again) => { BEAT_QUEST_START_FAIL.v = { text, 
 // 相棒を書く(相棒のキーと隊を1つの印でまとめて確定)。左 = 相棒・中と右 = 第2話・第3話の仲間
 const beatQuestStarterSave = (sp) => BEAT_QUEST_STORE.update((s) => {
   if (s.starter || !beatQuestStarterOffer().includes(sp)) return null;
-  return { starter: { v: 1, pick: sp, joined: [] }, party: beatQuestStarterParty(s.party, sp) };
+  return { starter: { v: 1, pick: sp, joined: [] }, party: beatQuestLookAskMark(beatQuestStarterParty(s.party, sp), [sp]) };
 });
-// 物語の仲間が入る(相棒のキーだけ書く。隊の並びは相棒を選んだ時に入れてある)
+// 物語の仲間が入る(隊の並びは相棒を選んだ時に入れてある。隊のキーには、名前と色をまだ聞いていない印だけを足す)
 const beatQuestStarterJoinSave = (list) => BEAT_QUEST_STORE.update((s) => {
   if (!s.starter) return null;
   const next = beatQuestNormalizeStarter({ ...s.starter, joined: [...s.starter.joined, ...list] });
-  return next && next.joined.length > s.starter.joined.length ? { starter: next } : null;
+  return next && next.joined.length > s.starter.joined.length ? { starter: next, party: beatQuestLookAskMark(s.party, next.joined.slice(s.starter.joined.length)) } : null;
 });
+// 終わりのお話を流す。その話で仲間になる子にまだ名前と色を聞いていなければ、前半 → 名前 → 色 → 後半
+const beatQuestStoryEnding = (no, after) => {
+  const due = beatQuestLookDue({ no });
+  if (!due.length) { beatQuestPlayStory(beatQuestStoryIdOf(no, 'end'), after); return; }
+  beatQuestPlayStory(beatQuestStoryIdOf(no, 'end1'), () => beatQuestLookAskStory(due, 'join', () => beatQuestPlayStory(beatQuestStoryIdOf(no, 'end2'), after)));
+};
 // 物語の遠征が終わったとき(beatQuestTurnDone から)。勝てば印を付け、終わりのお話を流す
 //   play … 終わりのお話もすぐ流すか。遠征の決着では印だけ先に付け(結果の画面の途中で閉じても進み具合は残る)、お話は結果の画面を閉じたときに流す(r1213-005 一連の流れ)
 const beatQuestStoryFinish = (no, won, play = true, result = null) => {
@@ -1414,7 +1426,7 @@ const beatQuestStoryFinish = (no, won, play = true, result = null) => {
     // 結果と地図にだけ残す。次の戦いが始まっていれば古い通知を出さない。
     if (result) void BEAT_QUEST_STORE.update((s) => s.last === result
       ? { last: { ...result, storySaving: false, storySaveFailed: !saved } } : null);
-    if (play) beatQuestPlayStory(beatQuestStoryIdOf(no, 'end'), null);
+    if (play) beatQuestStoryEnding(no, null);
     if (typeof window !== 'undefined') window.dispatchEvent(new Event('mh-beat-quest-story'));
   });
 };
@@ -4120,7 +4132,7 @@ const BeatQuestRunResult = ({ st, story, firstMode, onMap, onGear }) => {
     // 初めて終えた時だけ、終わりのお話の後に続ける: 第0章の回想(第1・6・9話)・広場のひと休み(第2話)
     const extra = story && run.firstClear ? (typeof beatQuestPrologueNo === 'function' && beatQuestPrologueNo(`bq_ch1_ep${story}_prologue`) ? `bq_ch1_ep${story}_prologue` : story === 2 ? 'bq_ch1_ep2_plaza' : '') : '';
     if (typeof beatQuestCarryStop === 'function') beatQuestCarryStop();
-    void beatQuestTurnClose().then(() => { if (story) beatQuestPlayStory(beatQuestStoryIdOf(story, 'end'), extra ? () => beatQuestPlayStory(extra, null) : null); if (after) after(); });
+    void beatQuestTurnClose().then(() => { if (story) beatQuestStoryEnding(story, extra ? () => beatQuestPlayStory(extra, null) : null); if (after) after(); });
   };
   const retrying = React.useRef(false);
   const [retryFail, setRetryFail] = React.useState(false);

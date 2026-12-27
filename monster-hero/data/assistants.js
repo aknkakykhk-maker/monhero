@@ -14222,7 +14222,7 @@ const BEAT_QUEST_ARM_GIFT_LINES = Object.freeze({
   1: [
     ['mua', 'excited', 'ねえ、これ借りちゃお！ お城のだし、王様のお願いだし♪', '地下のすみに、古い槍が1本。ほこりをかぶって立てかけてある'],
     ['takt', 'normal', '……ずいぶん長いあいだ、だれも手に取らなかったようですね', 'みゅあが、ふっとほこりを吹いた'],
-    ['mua', 'happy', 'ぢゃあ今日から、{pick}の相棒ってことで✨', ''],
+    ['mua', 'happy', 'ぢゃあ、これは{pick}に持ってもらお✨', ''],
     ['takt', 'normal', 'あのハムさん、食べているあいだは隙だらけです。いちばんに飛びこんで、突いてください', ''],
     ['', '', '', '槍を手に入れた。{pick}の技が1つ増えた！'],
   ],
@@ -14304,6 +14304,8 @@ const BEAT_QUEST_ARM_GIFT_LINES = Object.freeze({
 // <beat-quest-story-ch1>
 // ビートクエスト第1章「はじまりの草原」の台本(2026-12-12 r1212-002 社長「読んだ。このまま入れてよい」)。
 // 正本は docs/progress/beat-quest-story-2026-12-11/ch1-script.md。第1話と届いたソフトだけは 2026-12-24 にここで書き直した(台本は OPENING-SCRIPT.md)ので、--write-data で書き戻さない。
+// 2026-12-27 社長 r1226-237・238: 仲間になる流れ(第1〜3話)と、戦いの前の「場所・見つける・訳」(全10話)を、ここで書き直した(案は docs/progress/beat-quest-nakama-2026-12-27/)。
+//   行の印: lookHere … この行の後に名前と色の窓 / mon:"pick:Tiger" … そのモンスターの時だけ(other=中庭の3体のほか) / second:"mimic"・"foe" … 2戦目が宝箱の時・そうでない時だけ / giftFirst … 武器の場面をボスの前の行より先に
 //   out0 … 届いたソフト(外側)・題字・第1話の札 / episodes … 10話(card 題の札・start 始まり・map 地図の1行(floor)・chest 宝箱・inn 宿屋・side 寄り道・companion 仲間の話・boss ボスの前・end 終わり) / outEnd … 章末(外側)
 const BEAT_QUEST_STORY_CH1 = Object.freeze({
   chapter: 1, title: "はじまりの草原",
@@ -14330,14 +14332,18 @@ const BEAT_QUEST_STORY_CH1 = Object.freeze({
         { who:"takt", e:"normal", t:"ごあいさつは後ほど！ 食べつくされたら、もう取りもどせません！" },
         { who:"npc_king", e:"normal", fxText:"王様は目を閉じたまま、気持ちよさそうに続けている", holdMs:2000, t:"……それでな、わしのひげが……" },
         { who:"mua", e:"surprise", t:"王様、まだしゃべってるしｗ {name}、行っちゃお！" },
-        { stand:[], who:"takt", e:"normal", fxText:"城の中庭。噴水のまわりで、モンスターたちが鳴らない鐘を見上げている", holdMs:2000, t:"地下へは、わたくしたちだけでは心もとないです。中庭のみなさんに、力を借りましょう！" },
-        { who:"mua", e:"excited", t:"いっぱいいるー！ ねぇ{name}、好きなの1体、連れてっちゃおうよ♪" },
-        { pickHere:true, who:"takt", e:"normal", t:"いっしょに行く1体を、選んでください！" },
-        { need:"pick", who:"mua", e:"happy", fxText:"{pick}は、迷わず{name}のとなりへ走ってきた", holdMs:2000, t:"よろしくね、{pick}！" },
-        { need:"pick", bg:"bq_castle_cellar", who:"takt", e:"normal", fxText:"地下の暗がりで、こぼれた音符に小さな影がむらがっている", holdMs:2000, t:"曲に合わせて叩いてください。うまく叩けた分だけ、{pick}さんの技が強くなります！" },
+        { stand:[], who:"takt", e:"normal", fxText:"城の中庭。噴水のまわりで、モンスターたちが鳴らない鐘を見上げている", holdMs:2000, t:"地下へは、わたくしたちだけでは心もとないです。どなたか、力を貸してください！" },
+        { who:"mua", e:"happy", fxText:"モッチーが手をあげた。もう片方の手は、おやつでふさがっている", holdMs:1500, t:"食べ終わってからでいいよｗ" },
+        { who:"takt", e:"normal", fxText:"スエゾーは噴水のかげに隠れた。大きな目が、はみ出している", holdMs:1500, t:"……見えていますよ" },
+        { who:"mua", e:"surprise", fxText:"ライガーは、そっぽを向いたまま下がって、噴水に落ちた。水の音もしない", holdMs:1500, t:"……見てないことにしとくねｗ" },
+        { pickHere:true, who:"takt", e:"normal", t:"地下へいっしょに来てくれるのは、どなたですか？" },
+        { need:"pick", who:"mua", e:"happy", fxText:"{pick}は、{name}をじっと見てから、先に階段へ向かった", holdMs:1500, t:"ありがと、{pick}！ 地下まで、よろしくね！" },
+        { need:"pick", bg:"bq_castle_cellar", who:"takt", e:"normal", fxText:"地下の暗がり。小さな影が、こぼれた音符にむらがって食べている", holdMs:2000, t:"あれが、歌の残りです。追いはらいましょう！" },
+        { need:"pick", who:"takt", e:"normal", fxText:"影が、いっせいにこちらを向いた", holdMs:1000, t:"曲に合わせて叩いてください。うまく叩けた分だけ、{pick}さんの技が強くなります！" },
       ],
       mid: [
-        { bg:"bq_castle_cellar", bgm:"melo_seasons_of_a_little_plaza", who:"npc_king", e:"normal", bq0Se:["steps"], fxText:"1匹追いはらって、階段を上がる。上から、王様の声が聞こえてきた", holdMs:2000, t:"そうそう、昔この城の鐘守りがな、それはそれは良い声で歌う男で……おほん、なんでもない。それでな、わしのひげが……" },
+        { need:"pick", bg:"bq_castle_cellar", bgm:"melo_seasons_of_a_little_plaza", who:"mua", e:"happy", bq0Se:["steps"], fxText:"1匹追いはらって、暗い階段を上がる。{name}がよろけると、{pick}が、さっと背中を支えた", holdMs:2000, t:"ナイス、{pick}！ 息、合ってきたぢゃん♪" },
+        { who:"npc_king", e:"normal", fxText:"上から、王様の声が聞こえてきた", holdMs:2000, t:"そうそう、昔この城の鐘守りがな、それはそれは良い声で歌う男で……おほん、なんでもない。それでな、わしのひげが……" },
         { bg:"castle_hall", stand:["npc_king"], cut:"slide", who:"npc_king", e:"normal", fxText:"玉座の間。王様は、誰もいない広間へ向かって話しつづけていた", holdMs:2000, t:"……というわけで、昨日のスープは少ししょっぱかった" },
         { stand:["mua","npc_king"], who:"mua", e:"surprise", t:"まだ話してた！？ あたしら、いま一戦してきたんだけど！？ｗ" },
         { who:"npc_king", e:"normal", t:"おほん。本題じゃ。いま、世界じゅうの歌が、ひとつずつ消えておる" },
@@ -14357,15 +14363,31 @@ const BEAT_QUEST_STORY_CH1 = Object.freeze({
         { who:"takt", e:"normal", t:"あらためまして。わたくし、このタクトに住んでおります。タクトとお呼びください" },
         { who:"takt", e:"normal", t:"王様のお話が終わるまで、黙っているつもりだったんです。……終わらなかったので" },
         { who:"mua", e:"happy", t:"わかるー！ タクト、話わかるやつぢゃん♪" },
-        { who:"takt", e:"normal", fxText:"タクトの光が、もう一度、地下への階段を指した", holdMs:2000, t:"では、つづきを。地下の奥に、もう少し大きいのが残っています" },
+        { who:"takt", e:"normal", fxText:"タクトの光が、もう一度、地下への階段を指した", holdMs:2000, t:"では、つづきを。さっきの影は、1匹だけではありません。奥で、まだ歌が食べられています" },
         { stand:["mua"], need:"pick", who:"mua", e:"troubled", fxText:"噴水のふちで、{rest}が、じっと一行を見送っていた", holdMs:2500, t:"……うっ、あの目、ちょっと胸にくるんだけどｗ" },
+        { second:"foe", bg:"bq_castle_cellar", bgm:"makutsu_no_senritsu", who:"mua", e:"surprise", fxText:"地下の、さっきより奥の廊下。床に散らばった音符が、ずるずると暗がりへ引きずられていく", holdMs:2000, t:"なんか持ってこうとしてる！ それ、返してー！" },
+        { second:"mimic", bg:"bq_castle_cellar", bgm:"makutsu_no_senritsu", who:"mua", e:"surprise", fxText:"地下の、さっきより奥の廊下。古い宝箱のすきまから、かじりかけの音符がはみ出している", holdMs:2000, t:"……この箱、歌食べてない！？ 返してー！" },
       ],
       boss: [
-        { bq0Se:["munch"], who:"takt", e:"normal", fxText:"暗がりで、まるまるとしたハムが、こぼれた音符をもぐもぐ食べている", holdMs:2500, t:"旅のはじまりの戦いが、城の地下のねずみ退治……いえ、ハム退治。お約束ですね" },
-        { who:"mua", e:"excited", t:"お約束でも全力でいこ！ {name}、練習のつもりでね♪" },
+        { bq0Se:["munch"], who:"takt", e:"normal", fxText:"廊下のつきあたり。まるまるとしたハムが、いちばん大きな音符をかかえて、もぐもぐ食べている", holdMs:2500, t:"旅のはじまりの戦いが、城の地下のねずみ退治……いえ、ハム退治。お約束ですね" },
+        { who:"mua", e:"excited", t:"お約束でも全力でいこ！ あの音符、食べられちゃう前に取り返すよ！" },
       ],
       end: [
-        { bg:"bq_castle_cellar", who:"mua", e:"happy", fxText:"ハムは、食べかけの音符を置いて、しょんぼりと逃げていった", holdMs:2000, t:"勝ったー！ {name}のマスモン、まぢ頼れる👍✨" },
+        { need:"noPick", bg:"bq_castle_cellar", who:"mua", e:"happy", fxText:"ハムは、食べかけの音符を置いて、しょんぼりと逃げていった", holdMs:2000, t:"勝ったー！ {name}のマスモン、まぢ頼れる👍✨" },
+        { need:"pick", bg:"bq_castle_cellar", who:"mua", e:"happy", fxText:"ハムは、食べかけの音符を置いて、しょんぼりと逃げていった", holdMs:2000, t:"勝ったー！ {pick}、まぢ頼れる👍✨" },
+        { need:"pick", bg:"castle_hall", who:"mua", e:"wink", fxText:"中庭へ戻ってきた。力を借りるのは、地下までの約束だ", holdMs:2000, t:"{pick}、ありがとね！ ……ぢゃあ、元気でね！" },
+        { need:"pick", band:true, bgm:"__silence_bgm__", bq0Se:["joinBeat"], fxText:"手をふって、門のほうへ歩きだす。……うしろで、とん、と小さな音がした", holdMs:2500 },
+        { need:"pick", who:"takt", e:"normal", t:"……いま、音がしませんでしたか" },
+        { need:"pick", mon:"pick:Mocchi", band:true, fxText:"ふり向くと、{pick}がいた。おやつを半分に割って、大きいほうを{name}に差し出している", holdMs:2000 },
+        { need:"pick", mon:"pick:Tiger", band:true, fxText:"ふり向くと、{pick}がいた。そっぽを向いている。でも、しっぽの先が、{name}の足に触れている", holdMs:2000 },
+        { need:"pick", mon:"pick:Suezo", band:true, fxText:"ふり向くと、{pick}がいた。今度は隠れない。大きな目が、まっすぐ{name}を見ている", holdMs:2000 },
+        { need:"pick", mon:"pick:other", band:true, fxText:"ふり向くと、{pick}がいた。{name}が一歩進むと、{pick}も一歩。止まると、止まる", holdMs:2000 },
+        { need:"pick", who:"mua", e:"surprise", t:"……{pick}？ 約束、もう終わったよ？" },
+        { need:"pick", band:true, bgm:"<静かな曲・仮>", bq0Se:["joinBeat","joinBeat"], fxText:"{name}がとなりを空けると、{pick}は、当たり前のようにそこへ並んだ。とん、とん。足音がふたつ、そろって鳴った", holdMs:3000 },
+        { need:"pick", who:"mua", e:"excited", t:"音、戻ってる！？ ……ねえ、これもう相棒ぢゃん！ あたしともちまるみたいな！" },
+        { need:"pick", who:"takt", e:"normal", fxText:"タクトの先に、小さな色の光がともった", holdMs:2000, t:"音が戻ると、色も戻るんです。この光があれば、{pick}さんを好きな色に染められますよ" },
+        { need:"pick", lookHere:true, who:"mua", e:"wink", t:"相棒のしるし、いいぢゃん♪ ねえ{name}、なんて呼ぶ？" },
+        { need:"pick", who:"mua", e:"happy", t:"あらためて、よろしくね、{pick}！" },
         { bg:"<harmonia_shop・仮>", who:"mochimaru", e:"normal", fxText:"城下町の小さな道具屋。みゅあと入ったもちまるが、ひょいとカウンターの向こうへ回った", holdMs:2000, t:"いらっしゃいませっちー！ 旅のお支度ですかっちー？" },
         { who:"mua", e:"excited", t:"うん！ 剣とか盾とか、薬とかほしー！" },
         { who:"mua", e:"normal", t:"ねえ、もちまる。ここの鈴、まだ鳴らない？" },
@@ -14396,10 +14418,9 @@ const BEAT_QUEST_STORY_CH1 = Object.freeze({
         { who:"dra", e:"normal", t:"歌を取りもどすのは、おでの役目だ。おまえたちは、家で待ってな！ さらば！" },
         { who:"takt", e:"normal", fxText:"ドラは、タンバリン村と反対の方角へ、全力で走っていった", holdMs:2500, t:"……あちらには、海しかありませんね" },
         { who:"mua", e:"troubled", t:"……あの人、まぢで大丈夫そ？" },
-        { need:"pick", who:"mua", e:"surprise", fxText:"背中の草むらが、がさりと揺れた。中から、城の中庭にいた{j1}が顔を出した", holdMs:2500, t:"えっ、ついてきちゃったの！？ 城からここまで！？ｗ" },
-        { need:"pick", who:"takt", e:"normal", t:"置いていかれたのが、くやしかったようですね" },
-        { need:"pick", who:"mua", e:"happy", fxText:"{j1}は、{pick}のとなりに、当たり前のような顔で並んだ", holdMs:2000, t:"もー、しょうがないなぁ♪ いっしょに行こ、{j1}！" },
-        { need:"pick", band:true, fxText:"{j1}が仲間に加わった", holdMs:2000 },
+        { need:"pick", mon:"j1:Tiger", who:"mua", e:"surprise", fxText:"丘の途中に、中庭にいた{j1}が座っていた。ずっと前からここにいた、という顔で、そっぽを向いている", holdMs:2500, t:"先回りしてるぢゃん！ 城からここまで、走ってきたの！？ｗ" },
+        { need:"pick", mon:"j1:Suezo", who:"mua", e:"surprise", fxText:"草の上に、大きな目がひとつ。中庭にいた{j1}だ。{name}と目が合うと、ぎゅっとつぶった", holdMs:2500, t:"いや、つぶっても隠れたことになんないからｗ" },
+        { need:"pick", who:"takt", e:"normal", t:"たまたま通りかかった、ということにしたいようですね" },
       ],
       map: [
         { who:"takt", e:"normal", floor:"1階", t:"草原は4つの区切りがあります。いちばん奥に、この辺りの主がいるはずです" },
@@ -14409,12 +14430,25 @@ const BEAT_QUEST_STORY_CH1 = Object.freeze({
         { who:"mua", e:"excited", fxText:"草むらの中に、古い宝箱がひとつ", holdMs:1500, t:"宝箱はっけーん！ 旅の最初の宝箱とか、ぜったい良い物✨" },
         { who:"mua", e:"surprise", fxText:"中には、紙切れが1枚だけ。「残念でちた。勇者より」", holdMs:2500, t:"……からっぽ！？ しかも字まちがってるし🤣ｗ" },
         { who:"takt", e:"normal", t:"先に開けた人がいるようですね。……勇者、と書いてありますね" },
+        { who:"takt", e:"normal", fxText:"からの宝箱のうしろから、手下のモンスターが飛びだした。低くうなって、道をふさいでいる", holdMs:2000, t:"歌が消えて、気が立っているんです。落ち着いてもらわないと、通れませんね" },
+        { need:"pick", who:"mua", e:"excited", fxText:"{j1}が、{pick}のとなりへ、すっと出た", holdMs:1500, t:"手伝ってくれるの！？ ありがと、{j1}！" },
+        { need:"pick", band:true, fxText:"{j1}が力を貸してくれる", holdMs:1500 },
+      ],
+      mid: [
+        { need:"pick", second:"foe", who:"mua", e:"surprise", fxText:"草原の奥へ進む。{j1}が、ぴたりと止まった。前の草が、風もないのに揺れている", holdMs:2000, t:"だれかいる！ ……あ、親分に言いつけに行く気だ！ 止めよ！" },
+        { need:"pick", second:"mimic", who:"mua", e:"surprise", fxText:"草原の奥へ進む。{j1}が、ぴたりと止まった。草のかげに、さっきとそっくりな宝箱がある", holdMs:2000, t:"また勇者のからっぽのやつ？ ……待って、歯がある！ こっち来た！" },
       ],
       boss: [
-        { who:"takt", e:"normal", fxText:"モッチーの群れの真ん中で、ひときわ大きなモッチーが、どすんと座りこんでいる", holdMs:2500, t:"群れの親分です。歌が消えて、いらいらしているようです" },
+        { who:"takt", e:"normal", fxText:"草原のいちばん奥。モッチーの群れの真ん中で、ひときわ大きなモッチーが、道をふさいで座りこんでいる", holdMs:2500, t:"群れの親分です。歌が消えて、いらいらしているようです。……あそこを通らないと、村へは行けません" },
       ],
       end: [
         { who:"mua", e:"happy", fxText:"大きなモッチーは、ぷしゅうと小さくなって、群れと一緒に丘の向こうへ帰っていった", holdMs:2500, t:"草原、抜けたー！" },
+        { need:"pick", mon:"j1:Tiger", who:"mua", e:"happy", fxText:"{j1}は、用は済んだという顔で歩きだした。三歩行って、ふり返る。また三歩行って、ふり返る", holdMs:2500, t:"……来てほしいなら、そう言いなよーｗ" },
+        { need:"pick", mon:"j1:Suezo", who:"mua", e:"happy", fxText:"{j1}は、草むらへもぐりかけて、やめた。{pick}の横に出てきて、今度は、しっかり目を開けている", holdMs:2500, t:"あ、もう隠れないんだ♪" },
+        { need:"pick", band:true, bq0Se:["joinGrass"], fxText:"{name}がとなりに並ぶと、{j1}の足もとで、草が、さらっ、と鳴った", holdMs:2500 },
+        { need:"pick", who:"mua", e:"excited", t:"草の音！ 久しぶりに聞いた……！ ねえ{j1}、このまま、ずっといっしょに行こうよ！" },
+        { need:"pick", band:true, fxText:"{j1}が仲間に加わった", holdMs:2000 },
+        { need:"pick", lookHere:true, who:"takt", e:"normal", fxText:"音のしたところだけ、草がひとすじ、緑に戻っている", holdMs:2000, t:"色も、ひとすじ戻りましたね。{j1}さんにも、名前と色を贈りましょう" },
         { who:"mua", e:"surprise", fxText:"遠くに、風車と、赤い屋根の村が見える", holdMs:2000, t:"あれがタンバリン村かな？ ……お祭りの前なのに、太鼓の音しないね" },
         { who:"takt", e:"normal", t:"村で休みましょう。宿屋もあるはずです" },
       ],
@@ -14425,9 +14459,9 @@ const BEAT_QUEST_STORY_CH1 = Object.freeze({
       ],
       start: [
         { bg:"<tambourine_village・仮>", who:"mua", e:"normal", fxText:"祭りの飾りが並ぶ村。広場の真ん中の大太鼓の前で、村の人たちが首をかしげている", holdMs:3000, t:"お祭りの準備はできてるのに……みんな元気ないね" },
-        { need:"pick", who:"mua", e:"surprise", fxText:"広場のすみの干し草の上で、{j2}が丸くなって寝ていた。足の裏に、草原の土がいっぱいついている", holdMs:2500, t:"{j2}まで来てるー！ 歩いてきたの！？ まぢ！？" },
-        { need:"pick", who:"takt", e:"normal", t:"これで3体そろいましたね。戦いに出る並びは、これから好きに入れ替えられます" },
-        { need:"pick", band:true, fxText:"{j2}が仲間に加わった", holdMs:2000 },
+        { need:"pick", mon:"j2:Mocchi", who:"mua", e:"surprise", fxText:"広場のすみで、中庭にいた{j2}が、おなかをぽんぽんたたいて踊っている。音はしないのに、村の子どもたちが笑っている", holdMs:2500, t:"ひと足先に、お祭り始めちゃってるしｗ" },
+        { need:"pick", mon:"j2:Suezo", who:"mua", e:"surprise", fxText:"大太鼓のうしろから、長い舌がのびて、太鼓をぺろり。中庭にいた{j2}が、味をたしかめている", holdMs:2500, t:"なめても鳴らないからね！？ｗ" },
+        { need:"pick", who:"takt", e:"normal", t:"鳴らない太鼓が気になって、先に来ていたようですね" },
         { who:"npc_chief", e:"normal", t:"旅のお方。この太鼓、叩いても音が出んのじゃ。収穫祭は三日後だというのに" },
         { who:"mua", e:"excited", fxText:"みゅあが、近くの家に入って、つぼをのぞきこもうとした", holdMs:2000, t:"手がかり探そ！ まずはこのつぼの中から……" },
         { who:"kiki", e:"troubled", fxText:"その手を、小さな手がぴたりと止めた", holdMs:1500, t:"それは、泥棒さんでつ" },
@@ -14452,12 +14486,30 @@ const BEAT_QUEST_STORY_CH1 = Object.freeze({
         { who:"kiki", e:"normal", t:"いっしょに探しまつね。赤い毛糸の手袋でつね" },
         { band:true, fxText:"手袋は、村はずれの草むらで、手下のモンスターの寝床に敷かれていた" },
         { who:"shirase", e:"happy", t:"(小さく)……ありがとう。これ、大事な人に編んでもらったものなんです" },
+        { bg:"<tambourine_village・仮>", bgm:"melo_departure", who:"kiki", e:"troubled", fxText:"次の朝。広場の大太鼓に、小さな歯のあとがついていた", holdMs:2000, t:"夜のあいだに、手下さんがかじりに来たようでつ。足あとは、村はずれへ続いていまつ" },
+        { need:"pick", who:"mua", e:"excited", fxText:"{j2}が、いちばんに村はずれへ駆けだした", holdMs:1500, t:"{j2}、手伝ってくれるの！？ 待って、いっしょに行こ！" },
+        { need:"pick", band:true, fxText:"{j2}が力を貸してくれる", holdMs:1500 },
+        { who:"takt", e:"normal", fxText:"村はずれの道に、手下のモンスターが立ちふさがった", holdMs:2000, t:"見張りですね。……こちらは3体そろいました。戦いに出る並びは、これから好きに入れ替えられます" },
+      ],
+      mid: [
+        { second:"foe", bg:"<tambourine_village・仮>", who:"kiki", e:"surprise", fxText:"道の先の、古い小屋の前。手下がもう1匹、口をぱくぱく動かしている", holdMs:2000, t:"太鼓をかじる練習でつね。……こっちに気づきました！" },
+        { second:"mimic", bg:"<tambourine_village・仮>", who:"kiki", e:"surprise", fxText:"道の先の、古い小屋の前。だれも置いた覚えのない宝箱がある", holdMs:2000, t:"記録にない箱でつ。……いま、ふたの中で歯が動きました！" },
       ],
       boss: [
-        { who:"kiki", e:"surprise", t:"村はずれに、太鼓の皮をかじろうとしている手下さんたちがいまつ。追い払ってもらえまつか？" },
+        { who:"kiki", e:"troubled", fxText:"小屋の裏。ひときわ大きな手下が、広場の大太鼓のほうを見て、よだれをたらしている", holdMs:2500, t:"今夜は、あの手下さんがかじりに来るつもりでつ。追い払ってもらえまつか？" },
+        { who:"mua", e:"excited", t:"任せて！ お祭りの太鼓、ぜったい守るよ！" },
       ],
       end: [
-        { who:"kiki", e:"happy", fxText:"手下たちは、草原へ逃げていった", holdMs:1500, t:"ありがとうございました。……{name}さん。私も、旅について行っていいでつか？" },
+        { need:"noPick", who:"kiki", e:"happy", fxText:"手下たちは、草原へ逃げていった", holdMs:1500, t:"ありがとうございました。……{name}さん。私も、旅について行っていいでつか？" },
+        { need:"pick", who:"npc_chief", e:"happy", fxText:"手下たちは、草原へ逃げていった", holdMs:1500, t:"太鼓を守ってくれて、ありがとうのう。{j2}や、よかったら、このまま村で暮らさんか" },
+        { need:"pick", mon:"j2:Mocchi", band:true, fxText:"{j2}は、お礼にもらった干しいもを、{name}と{pick}と{j1}に配りはじめた。自分の分は、残っていない", holdMs:2500 },
+        { need:"pick", mon:"j2:Suezo", band:true, fxText:"{j2}は、村長を見て、{name}を見て、また村長を見た。大きな目が、行ったり来たりしている", holdMs:2500 },
+        { need:"pick", who:"mua", e:"wink", t:"……ねえ{name}。今度は、こっちからお願いしよ！" },
+        { need:"pick", band:true, bq0Se:["joinClap"], fxText:"{name}が手をさしだすと、{j2}が飛びついてきた。見ていた村の人が、思わず手をたたく。ぱん、と音がした", holdMs:3000 },
+        { need:"pick", who:"npc_chief", e:"happy", t:"おお、手が鳴った……！ {j2}や、行っておいで。祭りの日には、帰ってくるんじゃぞ" },
+        { need:"pick", band:true, fxText:"{j2}が仲間に加わった", holdMs:2000 },
+        { need:"pick", lookHere:true, who:"takt", e:"normal", fxText:"祭りの飾りが1枚だけ、あざやかな色に戻っている", holdMs:2000, t:"村の音と、村の色です。{j2}さんにも、名前と色を贈りましょう" },
+        { need:"pick", who:"kiki", e:"happy", t:"……{name}さん。私も、旅について行っていいでつか？" },
         { who:"kiki", e:"normal", t:"ムーが奪った太鼓の音、どこへ行ったのか記録したいんでつ。それに……記録所は、旅の人がいないとひまなので♪" },
         { who:"mua", e:"excited", t:"大歓迎だよ〜！ 物知りの仲間、まぢでほしかったの♪" },
         { who:"takt", e:"normal", fxText:"ききが、仲間に加わった", holdMs:2000, t:"ようこそ。……記録をつけるのは、3回聞いてからにしてくださいね" },
@@ -14475,10 +14527,15 @@ const BEAT_QUEST_STORY_CH1 = Object.freeze({
         { who:"dra", e:"troubled", t:"……おで、海に着く前に、ここで引っかかっちまった" },
         { who:"takt", e:"normal", t:"海とは反対の方角なのですが……どうやって来たんでしょう" },
         { who:"dra", e:"excited", fxText:"ドラは羽根から飛び降りると、また走っていった", holdMs:2000, t:"助けはいらん！ 勇者だからな！" },
+        { who:"kiki", e:"troubled", fxText:"風車へ続く坂道。手下のモンスターが、羽根の綱を引っぱっている", holdMs:2000, t:"あれでは、風車が壊れてしまいまつ。止めてもらいましょう！" },
       ],
       map: [
         { who:"kiki", e:"normal", floor:"1階", t:"風車の丘は、上へ行くほど風が強いでつ。足もとに気をつけてくださいね♪" },
         { who:"mua", e:"surprise", floor:"4階", t:"風車のてっぺんで、ちっちゃい羽がぱたぱたしてる！" },
+      ],
+      mid: [
+        { second:"foe", who:"mua", e:"surprise", fxText:"風車の戸口。手下がもう1匹、戸に背中を押しつけている", holdMs:2000, t:"そこ通らないと、てっぺん行けないの！ どいてー！" },
+        { second:"mimic", who:"mua", e:"surprise", fxText:"風車の戸口。宝箱がひとつ、どんと道をふさいでいる", holdMs:2000, t:"だれの荷物？ ……いま、かみつこうとした！？" },
       ],
       boss: [
         { who:"takt", e:"normal", fxText:"風車のてっぺんで、ロンドが、止まった羽根を必死に押している", holdMs:2500, t:"風車番のロンドさんです。風の歌がなくなって、羽根が回らなくなったので……怒っているようです" },
@@ -14494,7 +14551,7 @@ const BEAT_QUEST_STORY_CH1 = Object.freeze({
         { need:"pickPixie", who:"takt", e:"normal", fxText:"ロンドは、{pick}と羽を合わせてくるりと回ると、風車のてっぺんへ戻っていった", holdMs:2500, t:"風車の番は、まかせてよさそうですね" },
       ],
     },
-    { no: 5, title: "麦畑の迷路",
+    { no: 5, title: "麦畑の迷路", giftFirst: true, // 武器をもらう場面を、ボスを見つける行より先に流す(場所が行き来しない)
       card: [
         { band:true, bandBig:true, bg:"<wheat_maze・仮>", frame:"game", frameLabel:"ビートクエスト", fxText:"第1章 はじまりの草原\n第5話 麦畑の迷路", holdMs:1500 },
       ],
@@ -14515,10 +14572,16 @@ const BEAT_QUEST_STORY_CH1 = Object.freeze({
       ],
       side: [
         { who:"kiki", e:"surprise", fxText:"図鑑に書いた手がかりの通りに、麦をかきわけると、小さな畑があらわれた", holdMs:2500, t:"記録が役に立ちました♪ ここに、3本目のばちがありまつ" },
+        { who:"takt", e:"normal", fxText:"畑のまわりの麦が割れて、手下のモンスターが飛びだした", holdMs:2000, t:"縄張りに入ってしまったようです。……道に迷っただけ、と言っても聞いてくれませんね" },
+      ],
+      mid: [
+        { second:"foe", who:"kiki", e:"surprise", fxText:"麦のあいだに、何かを引きずった跡。その上で、手下が足ぶみをしている", holdMs:2000, t:"ばちを運んだ跡でつ！ 消される前に、追い払いましょう" },
+        { second:"mimic", who:"takt", e:"normal", fxText:"麦のあいだに、宝箱がひとつ。さっき通った時には、無かったはずだ", holdMs:2000, t:"……迷路のせいではありませんよ。箱が、歩いてきたんです。歯をむいて" },
       ],
       boss: [
         { who:"mua", e:"surprise", fxText:"迷路の真ん中に、大きな目玉のスエゾーが、ばちを2本くわえて座っている", holdMs:2500, t:"ばち、くわえてるし！" },
         { who:"takt", e:"normal", t:"迷路の主です。この辺りの手下より、だいぶ強いですよ" },
+        { who:"mua", e:"excited", t:"それがないと、お祭りできないの！ 返してもらうよ！" },
       ],
       end: [
         { who:"kiki", e:"happy", fxText:"スエゾーは、ばちを2本ぽろりと落として、迷路の奥へ跳ねていった", holdMs:2000, t:"ばちが、そろいました♪" },
@@ -14526,7 +14589,7 @@ const BEAT_QUEST_STORY_CH1 = Object.freeze({
         { who:"takt", e:"normal", fxText:"一行は、麦に結んだききの目印をたどって、無事に迷路を出た", holdMs:2500, t:"……目印、良いですね。道案内のお仕事、ききさんにお譲りします" },
       ],
     },
-    { no: 6, title: "ききの記録帳",
+    { no: 6, title: "ききの記録帳", giftFirst: true, // 武器をもらう場面を、ボスを見つける行より先に流す(場所が行き来しない)
       card: [
         { band:true, bandBig:true, bg:"<tambourine_village・仮>", frame:"game", frameLabel:"ビートクエスト", fxText:"第1章 はじまりの草原\n第6話 ききの記録帳", holdMs:1500 },
       ],
@@ -14549,6 +14612,11 @@ const BEAT_QUEST_STORY_CH1 = Object.freeze({
         { who:"kiki", e:"normal", t:"ドン、ドドン、ドン。……字にすると、ただの字でつ。でも、読むと思い出せるんでつ" },
         { who:"kiki", e:"troubled", fxText:"ききは、少しうつむいた", holdMs:2000, t:"音は、鳴りやむと消えてしまいまつ。だから、忘れないように書いておきたいんでつ。……消えた歌も、だれかが覚えていれば、きっと戻ってきまつ" },
         { who:"mua", e:"happy", t:"……きき。それ、すっごい大事なお仕事だよ" },
+        { who:"kiki", e:"surprise", fxText:"村の裏道に、インクの足あと。その先で、手下が紙を1枚ふりまわしている", holdMs:2000, t:"記録帳の紙でつ！ 破かれる前に、返してもらいましょう" },
+      ],
+      mid: [
+        { second:"foe", who:"mua", e:"surprise", fxText:"足あとは、村はずれの井戸へ続く。手前の木のかげから、手下が飛びだした", holdMs:2000, t:"どろぼうの見張りだ！ 通してもらうよ！" },
+        { second:"mimic", who:"kiki", e:"surprise", fxText:"足あとは、村はずれの井戸へ続く。手前の宝箱のすきまから、記録帳の紙がはみ出している", holdMs:2000, t:"食べてまつ！ 返してもらいましょう！" },
       ],
       boss: [
         { who:"mua", e:"surprise", fxText:"村はずれの井戸のそばで、スプーキーが記録帳を抱えている", holdMs:2000, t:"いた！ 記録帳、返してもらうよ！" },
@@ -14565,7 +14633,7 @@ const BEAT_QUEST_STORY_CH1 = Object.freeze({
         { who:"mua", e:"troubled", t:"……途中で、ばらっばらになっちゃった💦" },
       ],
     },
-    { no: 7, title: "ささやきの洞くつ",
+    { no: 7, title: "ささやきの洞くつ", giftFirst: true, // 武器をもらう場面を、ボスを見つける行より先に流す(場所が行き来しない)
       card: [
         { band:true, bandBig:true, bg:"<whisper_cave・仮>", frame:"game", frameLabel:"ビートクエスト", fxText:"第1章 はじまりの草原\n第7話 ささやきの洞くつ", holdMs:1500 },
       ],
@@ -14576,6 +14644,7 @@ const BEAT_QUEST_STORY_CH1 = Object.freeze({
         { who:"takt", e:"troubled", fxText:"タクトの先が、ほんの一瞬だけ、ぽっと光って消えた", holdMs:2000, t:"……木のタクトでは、これが精いっぱいのようです" },
         { who:"mua", e:"troubled", t:"ろうそくのほうが明るくない？ｗ" },
         { who:"kiki", e:"happy", fxText:"ききが、かばんからランプを出した", holdMs:1500, t:"記録所の夜なべ用のランプでつ♪" },
+        { who:"kiki", e:"surprise", fxText:"洞くつの細い道。ランプの先で、壁の影がひとつ、勝手に動いた", holdMs:2000, t:"だれかいまつ。……太鼓の音のほうへ、行かせたくないようでつ" },
       ],
       map: [
         { who:"mua", e:"excited", floor:"1階", t:"やっほー！ 聞こえるぢゃん！ ……(洞くつ)ぢゃん……ぢゃん……ぢゃん……" },
@@ -14583,8 +14652,13 @@ const BEAT_QUEST_STORY_CH1 = Object.freeze({
         { who:"takt", e:"normal", floor:"3階", fxText:"洞くつの奥から、一度だけ、低い鼻歌のこだまが返ってきた。「……むー♪」", holdMs:2500, t:"……いまの声は、だれでしょう" },
         { who:"kiki", e:"normal", floor:"4階", t:"太鼓の音が、すぐそばでつ。奥に、だれかいまつね" },
       ],
+      mid: [
+        { second:"foe", who:"mua", e:"surprise", fxText:"もっと奥。ドン、と鳴るたび、水たまりが震える。その前に、手下が立ちふさがった", holdMs:2000, t:"音、この先だ！ どいてもらお！" },
+        { second:"mimic", who:"mua", e:"surprise", fxText:"もっと奥。ドン、と鳴るたび、暗がりの宝箱がかたかた跳ねる", holdMs:2000, t:"中、なにか入って……歯だ！ こっち来た！" },
+      ],
       boss: [
         { who:"takt", e:"normal", fxText:"洞くつのいちばん奥。壁に、太鼓のリズムが、ひび割れのように走って光っている", holdMs:2500, t:"飲み込まれたリズムのかけらが、ここに響いているんです。……番人が、それを守っています" },
+        { who:"mua", e:"excited", t:"そのリズム、村のお祭りのなの。返してもらうね！" },
       ],
       end: [
         { who:"kiki", e:"surprise", fxText:"壁のひび割れが、ドン、ドドン、と脈を打っている。その先は、草原の真ん中へ続いていた", holdMs:3000, t:"リズムは、草原の真ん中の大岩のほうへ、流れていっていまつ" },
@@ -14592,7 +14666,7 @@ const BEAT_QUEST_STORY_CH1 = Object.freeze({
         { who:"takt", e:"normal", t:"その途中に、見張り塔があります。だれかが、道をふさいでいるようです" },
       ],
     },
-    { no: 8, title: "黒い楽団の下っぱ",
+    { no: 8, title: "黒い楽団の下っぱ", giftFirst: true, // 武器をもらう場面を、ボスを見つける行より先に流す(場所が行き来しない)
       card: [
         { band:true, bandBig:true, bg:"<rock_field・仮>", frame:"game", frameLabel:"ビートクエスト", fxText:"第1章 はじまりの草原\n第8話 黒い楽団の下っぱ", holdMs:1500 },
       ],
@@ -14603,14 +14677,16 @@ const BEAT_QUEST_STORY_CH1 = Object.freeze({
         { who:"takt", e:"normal", t:"名乗りの練習、まだだったようですね" },
         { who:"kiki", e:"normal", t:"楽団なのに……楽器を、持っていませんね" },
         { who:"npc_minion", e:"troubled", t:"う、うるさい！ 楽器は、上で集めている歌が、そろってから配られるのだ！" },
+        { who:"takt", e:"normal", fxText:"下っぱの後ろで、黒い煙がむくりと起きあがった", holdMs:2000, t:"通す気はなさそうです。歌を取り返すなら、ここを抜けるしかありません" },
       ],
       map: [
         { who:"takt", e:"normal", floor:"1階", t:"あれが黒い楽団です。ムーの手下で、各地の歌を集めています" },
         { who:"mua", e:"surprise", floor:"4階", t:"てっぺんから、なんか偉そうな足音するんだけどｗ" },
       ],
-      chest: [
+      mid: [
         { who:"mua", e:"excited", fxText:"塔の部屋に、宝箱がふたつ並んでいる", holdMs:1500, t:"今度こそ中身入りでしょ♪" },
         { who:"takt", e:"normal", t:"……どちらかが、動いた気がします。お気をつけて" },
+        { who:"mua", e:"surprise", fxText:"片方のふたが開いて、ぎざぎざの歯がのぞいた", holdMs:2000, t:"こっちが動くほうだったー！？" },
       ],
       boss: [
         { who:"npc_minion_boss", e:"normal", fxText:"塔のてっぺんで、隊長の帽子をかぶった団員が、黒い煙の出る箱に、草原の歌を詰めこんでいる", holdMs:3000, t:"歌は、放っておけば消える。だから天へ集めて、閉じこめて守るのだ。それが、ムー様のお望みだ" },
@@ -14633,13 +14709,18 @@ const BEAT_QUEST_STORY_CH1 = Object.freeze({
         { who:"mua", e:"surprise", t:"また出たｗ ……てか、村に着いてたんだ" },
         { who:"dra", e:"normal", t:"当たり前だ。おでは、勇者だからな。……ところで、力自慢大会の受付はどこだ" },
         { who:"kiki", e:"normal", t:"あちらでつ。今年の優勝の景品は、村の名物のパンでつよ♪" },
-      ],
-      boss: [
         { who:"kuroba", e:"normal", fxText:"大会の舞台の上で、懐中時計を手にした紳士が、咳ばらいをした", holdMs:2000, t:"主催の黒羽だ。時は金なり。さっさと始めたまえ" },
         { who:"kuroba", e:"normal", t:"なお、景品の名物のパンは、予算の都合で半分にしておいた" },
         { who:"npc_chief", e:"angry", t:"黒羽さん！ パンは村のみんなで焼いたんじゃ。半分にせんでくだされ！" },
         { who:"kuroba", e:"normal", t:"……ふん。では、まるごとだ。勝ち抜けたら、の話だがな" },
-        { who:"npc_chief", e:"normal", fxText:"大会の舞台に、村いちばんの力自慢のマスモンたちが並ぶ", holdMs:2000, t:"今年は手強いぞ。勝ち抜けば、名物のパンじゃ！" },
+        { who:"npc_chief", e:"happy", fxText:"1回戦。舞台の向かいで、相手が腕をぐるぐる回している", holdMs:2000, t:"勝ち抜けば、名物のパンじゃ！" },
+      ],
+      mid: [
+        { second:"foe", who:"atsu", e:"happy", fxText:"2回戦。次の相手は、もう舞台で待っている", holdMs:2000, t:"次も強そう笑 でも、あと2回で優勝！" },
+        { second:"mimic", who:"atsu", e:"surprise", fxText:"2回戦。舞台の上には、なぜか宝箱がひとつ", holdMs:2000, t:"え、あれも選手？笑 ……口あいた！ 歯、すごい笑" },
+      ],
+      boss: [
+        { who:"npc_chief", e:"normal", fxText:"決勝。村いちばんの力自慢が、舞台へ上がってきた", holdMs:2500, t:"今年は手強いぞ。勝てば、名物のパンじゃ！" },
       ],
       end: [
         { who:"npc_chief", e:"happy", fxText:"{name}のマスモンたちが、最後の一戦に勝った。広場に、拍手が起きる", holdMs:2500, t:"優勝じゃ！ 名物のパンを持っていきなされ！" },
@@ -14663,7 +14744,7 @@ const BEAT_QUEST_STORY_CH1 = Object.freeze({
         { who:"dra", e:"troubled", fxText:"その夜。ドラは、だれよりも早く、大いびきで眠っていた", holdMs:2000, t:"……ぐぅ……おでが……たおす……" },
       ],
     },
-    { no: 10, title: "草原の大岩",
+    { no: 10, title: "草原の大岩", giftFirst: true, // 武器をもらう場面を、ボスを見つける行より先に流す(場所が行き来しない)
       card: [
         { band:true, bandBig:true, bg:"<great_rock・仮>", frame:"game", frameLabel:"ビートクエスト", fxText:"第1章 はじまりの草原\n第10話 草原の大岩", holdMs:1500 },
       ],
@@ -14672,6 +14753,11 @@ const BEAT_QUEST_STORY_CH1 = Object.freeze({
         { who:"atsu", e:"surprise", fxText:"ゴーレムが息をするたび、お腹の奥から、ドン……ドドン……と太鼓の音がもれる", holdMs:2500, t:"お腹から太鼓の音してる笑 ……飲みこんじゃったのか！" },
         { who:"mua", e:"normal", t:"……てか、ドラ来てなくない？" },
         { who:"takt", e:"normal", t:"宿屋で、まだ寝ていました" },
+        { who:"takt", e:"normal", fxText:"大岩へ続く道。手下のモンスターたちが、寝床を守るように並んでいる", holdMs:2000, t:"大岩さんを、起こされたくないようです。……でも、太鼓の音は、あのお腹の中です" },
+      ],
+      mid: [
+        { second:"foe", who:"kiki", e:"normal", fxText:"大岩の足もと。手下がもう1匹、お腹の音に合わせて跳ねている", holdMs:2000, t:"楽しそうでつけど……あの音を返してもらわないと、お祭りが始まりません" },
+        { second:"mimic", who:"kiki", e:"surprise", fxText:"大岩の足もとに、宝箱がひとつ。お腹の音に合わせて、ふたがぱかぱか動いている", holdMs:2000, t:"お供え物では、ありませんね。……歯がありまつ！" },
       ],
       boss: [
         { who:"takt", e:"normal", fxText:"ペザンテが、ゆっくりと目を開けた。地面が、低く揺れる", holdMs:2500, t:"起きました。……太鼓のリズムで、戦ってきます。この草原の主、ペザンテです" },
@@ -19242,7 +19328,10 @@ const beatQuestStoryLines = (no, which) => {
   const { ch, ep } = at, inNo = ep.no;
   const [mStart, mEnd] = BEAT_QUEST_STORY_MOOD[no] || ['bright', 'bright'];
   const out = [];
-  const seg = (lines, mood, part = '') => (Array.isArray(lines) ? lines : []).forEach((l, i) => {
+  // 出し分け(need・mon・second)を先に済ませてから、頭の行に背景と曲を付ける(出ない行に付いて、出る行が無しになるのを防ぐ)
+  const cast = typeof beatQuestStarterLineOk === 'function' ? beatQuestStarterCast(no) : null;
+  const shown = (l) => !l || (cast ? beatQuestStarterLineOk(l, cast) : (!l.need || l.need === 'noPick' || l.need === 'notPickPixie') && !l.mon && l.second !== 'mimic');
+  const seg = (lines, mood, part = '') => (Array.isArray(lines) ? lines : []).filter(shown).forEach((l, i) => {
     let bgm = l && l.bgm;
     if (typeof bgm === 'string' && BEAT_QUEST_STORY_BGM_HOLD[bgm]) bgm = BEAT_QUEST_STORY_BGM[BEAT_QUEST_STORY_BGM_HOLD[bgm]];
     else if (typeof bgm === 'string' && /^</.test(bgm)) bgm = BEAT_QUEST_STORY_BGM[mood] || BEAT_QUEST_STORY_BGM.calm; // まだ表に無い仮の曲
@@ -19256,7 +19345,16 @@ const beatQuestStoryLines = (no, which) => {
   const pick = (k) => ep[k];
   // mid … 1戦目と2戦目の間に流す分がある話(第1話・2026-12-24)は、間の分とボスの前を別に流すので、始まりには入れない
   const split = Array.isArray(ep.mid);
-  if (which === 'mid' || which === 'boss') seg(pick(which), BEAT_QUEST_STORY_PART_MOOD[which] || null, which);
+  // クリア後の読み返しには、武器を受け取る場面もつなぐ(読むだけ。武器は渡さない・39-beat-quest-arm-gift.jsx)。勝った後に受け取る話は、終わりの頭に
+  const gift = (when) => (which === 'all' && typeof beatQuestArmGiftScript === 'function' ? beatQuestArmGiftScript(no, when, true) : []);
+  if (which === 'mid' || which === 'boss') {
+    seg(pick(which), BEAT_QUEST_STORY_PART_MOOD[which] || mStart, which);
+    // 戦いの間の場面も別に流すので、背景が無い時は、そこまでの場所を引き継ぐ
+    if (out[0] && !out[0].bg) {
+      const place = [...beatQuestStoryLines(no, 'start'), ...(which === 'boss' ? beatQuestStoryLines(no, 'mid') : [])].reduce((x, l) => (l && l.bg && l.bg !== 'none' ? l.bg : x), '');
+      if (place) out[0] = { ...out[0], bg: place };
+    }
+  }
   else if (which !== 'end') {
     if (inNo === 1) {
       // 届いたソフト(第2章は届いた追加のディスク): 広場の曲 → 題字の行からビートクエストの曲
@@ -19269,11 +19367,12 @@ const beatQuestStoryLines = (no, which) => {
       seg(pick('card'), mStart);
       seg(pick('start'), card ? null : mStart);
     }
-    ['chest', 'inn', 'side', 'companion', 'mid', 'boss'].filter((k) => !(split && which === 'start' && (k === 'mid' || k === 'boss'))).forEach((k) => seg(pick(k), BEAT_QUEST_STORY_PART_MOOD[k] || null, k));
+    ['chest', 'inn', 'side', 'companion', 'mid', 'boss'].filter((k) => !(split && which === 'start' && (k === 'mid' || k === 'boss'))).forEach((k) => {
+      if (k === 'boss' && ep.giftFirst) seg(gift('before'), null);
+      seg(pick(k), BEAT_QUEST_STORY_PART_MOOD[k] || null, k);
+    });
   }
-  // クリア後の読み返しには、武器を受け取る場面もつなぐ(読むだけ。武器は渡さない・39-beat-quest-arm-gift.jsx)。勝った後に受け取る話は、終わりの頭に
-  const gift = (when) => (which === 'all' && typeof beatQuestArmGiftScript === 'function' ? beatQuestArmGiftScript(no, when, true) : []);
-  seg(gift('before'), null);
+  if (!ep.giftFirst) seg(gift('before'), null);
   if (which === 'end' || which === 'all') {
     // 第120話の回想は戦闘を挟まないため、ここでだけ2回の復活と台詞を補う。
     if (which === 'all' && ep.battle) seg(ep.battle, 'boss');
@@ -19286,8 +19385,7 @@ const beatQuestStoryLines = (no, which) => {
     if (inNo === ch.episodes.length) seg(ch.outEnd, null);
   }
   // 最初の相棒(12/14)の行の出し分けと {pick}・{j1}・{j2}・{rest}(39-beat-quest-starter.jsx)。読めない所では相棒を選ぶ前の形
-  if (typeof beatQuestStarterApply === 'function') return beatQuestStarterApply(out);
-  return out.filter((l) => !l || !l.need || l.need === 'noPick' || l.need === 'notPickPixie');
+  return typeof beatQuestStarterApply === 'function' ? beatQuestStarterApply(out, cast) : out;
 };
 // 話 no の台本を、回想で通して流せる1本にする(第1話は届いたソフトから・第10話は章末まで。地図の1行はふきだしなので入れない)
 const beatQuestStoryScript = (no) => beatQuestStoryLines(no, 'all');

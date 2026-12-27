@@ -64,27 +64,32 @@ const beatQuestStarterParty = (party, pick) => {
 };
 // 物語の台本の {pick}・{j1}・{j2}・{rest} と、行の出し分け(need)。data/assistants.js の beatQuestStoryLines が読む
 //   need: 'pick' … 相棒を選んだ後だけ / 'noPick' … 選ぶ前だけ / 'pickPixie' … 相棒がピクシー / 'notPickPixie' … それ以外
-const beatQuestStarterCast = () => {
+//   mon: 'pick:Tiger'・'j1:Suezo' … そのモンスターの時だけ('pick:other' = 中庭の3体のほか) / second: 'mimic'・'foe' … 今の戦いの2戦目が宝箱の時・そうでない時だけ(戦いの外の読み返しは foe)
+const beatQuestStarterCast = (no = 0) => {
   const st = typeof BEAT_QUEST_STORE !== 'undefined' ? BEAT_QUEST_STORE.get().starter : null;
   const nm = (sp) => (typeof beatQuestMonName === 'function' ? beatQuestMonName(sp) : sp);
-  if (!st) return { has: false, pickSp: '', pick: '相棒', j1: '仲間', j2: '仲間', rest: BEAT_QUEST_STARTER_MATES.map(nm).join('と') };
+  const run = typeof BEAT_QUEST_STORE !== 'undefined' && BEAT_QUEST_STORE.get().battle ? BEAT_QUEST_STORE.get().battle.run : null;
+  const second = run && run.story === no && Array.isArray(run.foes) && run.foes[1] && run.foes[1].kind === 'mimic' ? 'mimic' : 'foe';
+  if (!st) return { has: false, second, pickSp: '', pick: '相棒', j1: '仲間', j2: '仲間', rest: BEAT_QUEST_STARTER_MATES.map(nm).join('と') };
   const mates = beatQuestStarterMatesOf(st.pick);
   // 自分の隊の子は、付けた名前で呼ぶ(付けていない子は種族の名前)。中庭に残る子(rest)は隊にいないので種族の名前のまま
   const look = (BEAT_QUEST_STORE.get().party || {}).look || {}, own = (sp) => (look[sp] && look[sp].name) || nm(sp);
-  return { has: true, pickSp: st.pick, pick: own(st.pick), j1: own(mates[0]), j2: own(mates[1]), rest: BEAT_QUEST_STARTER_MATES.filter((sp) => sp !== st.pick).map(nm).join('と') };
+  return { has: true, second, pickSp: st.pick, j1Sp: mates[0], j2Sp: mates[1], pick: own(st.pick), j1: own(mates[0]), j2: own(mates[1]), rest: BEAT_QUEST_STARTER_MATES.filter((sp) => sp !== st.pick).map(nm).join('と') };
 };
 const beatQuestStarterLineOk = (l, c) => {
+  if (l && l.second && l.second !== (c.second || 'foe')) return false;
+  if (l && l.mon) { const [who, sp] = String(l.mon).split(':'), at = c.has ? c[`${who}Sp`] : ''; if (!at || (sp === 'other' ? BEAT_QUEST_STARTER_MATES.includes(at) : at !== sp)) return false; }
   const n = l && l.need; if (!n) return true;
   return n === 'pick' ? c.has : n === 'noPick' ? !c.has : n === 'pickPixie' ? c.pickSp === 'Pixie' : n === 'notPickPixie' ? c.pickSp !== 'Pixie' : true;
 };
 const beatQuestStarterFill = (s, c) => (typeof s === 'string' ? s.replace(/\{(pick|j1|j2|rest)\}/g, (_, k) => c[k]) : s);
-const beatQuestStarterApply = (lines) => {
-  const c = beatQuestStarterCast();
+const beatQuestStarterApply = (lines, cast) => {
+  const c = cast || beatQuestStarterCast();
   return (Array.isArray(lines) ? lines : []).filter((l) => beatQuestStarterLineOk(l, c)).map((l) => (l && (/\{(pick|j1|j2|rest)\}/.test(l.t || '') || /\{(pick|j1|j2|rest)\}/.test(l.fxText || '')) ? { ...l, t: beatQuestStarterFill(l.t, c), fxText: beatQuestStarterFill(l.fxText, c) } : l));
 };
 
 // ── 相棒を選ぶ画面(物語の途中に重ねる1画面・止め絵 DRAFT.md ①) ──
-// 開くのは beatQuestStarterAsk(onPick)。決めるのは下の「この相棒に決定」だけ(札を押しただけでは決まらない)
+// 開くのは beatQuestStarterAsk(onPick)。決めるのは下の「力を借りる」だけ(札を押しただけでは決まらない)
 const BEAT_QUEST_STARTER_ASK = (() => {
   let cb = null; let err = ''; const ls = new Set();
   return { get: () => cb, err: () => err, set: (f, e = '') => { cb = f; err = f ? String(e || '') : ''; ls.forEach((fn) => fn(cb)); }, subscribe: (fn) => { ls.add(fn); return () => ls.delete(fn); } };
@@ -175,12 +180,12 @@ const BeatQuestStarterPick = ({ onPick, err = '', onQuit }) => {
   const sp = sel ? beatQuestSpeciesOf(sel) : null;
   const stats = sel ? beatQuestStatsAtLv(sel, 1) : null;
   return (
-    <div data-beat-quest-starter className={`mhbqs${few ? ' few' : ''}`} role="dialog" aria-label="相棒を選ぶ">
+    <div data-beat-quest-starter className={`mhbqs${few ? ' few' : ''}`} role="dialog" aria-label="力を貸してくれるモンスターを選ぶ">
       <style>{BEAT_QUEST_STARTER_CSS}</style>
       <div className="mhbqs-bg" aria-hidden="true" />
       <div className="mhbqs-layout">
-      <h2>相棒を選ぶ</h2>
-      <div className="mhbqs-hd"><img src="images/story-guests/takt_face.webp" alt="" draggable={false} /><p data-beat-quest-starter-err={err ? '' : undefined}><i>タクト</i>{err || 'いっしょに行く1体を、好きに選んでください'}</p></div>
+      <h2>力を貸してくれるモンスター</h2>
+      <div className="mhbqs-hd"><img src="images/story-guests/takt_face.webp" alt="" draggable={false} /><p data-beat-quest-starter-err={err ? '' : undefined}><i>タクト</i>{err || '地下へいっしょに来てもらうのは、どなたにしますか？'}</p></div>
       <div className="mhbqs-roster">
       {few ? null : <SegSwitch data-beat-quest-starter-el items={beatQuestPickElItems()} value={el} onChange={chooseEl} style={{ display: 'flex', width: '100%' }} />}
       <div ref={listRef} className="mhbqs-list">
@@ -206,7 +211,7 @@ const BeatQuestStarterPick = ({ onPick, err = '', onQuit }) => {
             </div>
           ) : <p className="none">未選択</p>}
         </div>}
-        <PlateButton data-beat-quest-starter-go disabled={!sel} onClick={() => { if (sel) onPick(sel); }}>この相棒に決定</PlateButton>
+        <PlateButton data-beat-quest-starter-go disabled={!sel} onClick={() => { if (sel) onPick(sel); }}>力を借りる</PlateButton>
         {err && onQuit ? <button type="button" data-beat-quest-starter-quit onClick={onQuit} className="mhbqs-quit">戻る</button> : null}
       </div>
       </div>
@@ -354,7 +359,9 @@ const BeatQuestResetDebug = () => {
 };
 
 // ── 名前と染め(⑦・社長 12/15「最初に選んだモンスターや途中加入のモンスターの名前を変えさせて。染色も。ストーリー中加入はそういう流れを作って」) ──
-// 相棒を選んだ直後と、物語で仲間が加わった直後に「名前を付ける」→「色を染める」を1回ずつ(タクトが促す・どちらも飛ばしてよい)。
+// 物語で心が通って仲間になった所(第1〜3話の終わりのお話の lookHere の行の後・社長 12/27 r1226-218・237)で「名前を付ける」→「色を染める」を1回ずつ(どちらも飛ばしてよい)。
+//   まだ聞いていない印は隊の保存の look の ask(2 名前から・1 色だけ)。相棒を選んだ時・仲間が入った時に付け、窓が済んだら外す。
+//   印の無い記録(前の流れで、選んだ直後にもう聞いた人)には出さない。窓の前に閉じた人には、次の話を始める時に続きを出す
 //   あとからは入口・クエストの画面のマスモン(レーンの子を押した窓)からいつでも変えられる。
 //   保存は隊の保存の look(しまい場所ごと・39-beat-quest.jsx の beatQuestNormalizeLook)。名前は育てた子と同じ12字まで。染めはマスモンの染め(部位ごと)と同じ色の id
 const BEAT_QUEST_LOOK_ASK = (() => {
@@ -366,13 +373,27 @@ const beatQuestLookAsk = (opts) => BEAT_QUEST_LOOK_ASK.set(opts || null);
 // 物語の中で、入った子を1体ずつ(名前 → 染め)。全部済んだら done。隊に入っていない子(書けなかった)は飛ばす
 // 名前の窓の案内の文を語のまとまりで折る(| が折ってよい所)。320幅で「ま／しょう」のように語尾だけが次の行へ落ちないように(体験版の通し点検 2026-12-18)
 const beatQuestLookChunks = (t) => String(t || '').split('|').map((x, i) => <span key={i} style={{ display: 'inline-block' }}>{x}</span>);
+// まだ名前と色を聞いていない子。no … その話で仲間になる子だけ(第1話 相棒・第2話 1体目・第3話 2体目)/ before … その話より前に仲間になった子(聞く前に閉じた人)
+const beatQuestLookDue = ({ no = 0, before = 0 }) => {
+  const s = BEAT_QUEST_STORE.get(), st = s.starter; if (!st) return [];
+  const look = (s.party && s.party.look) || {};
+  return [st.pick, ...beatQuestStarterMatesOf(st.pick)].filter((sp, i) => look[sp] && look[sp].ask && (no ? i + 1 === no : i + 1 < before));
+};
+const beatQuestLookAskMark = (party, sps, v = 2) => { const look = { ...((party && party.look) || {}) }; sps.forEach((sp) => { look[sp] = { ...(look[sp] || {}), ask: v }; }); return { ...party, look }; };
+// 窓が1つ済むたびに、聞いた分の印を外す(名前だけ済んだら色だけ残す)
+const beatQuestLookAskDone = (sp, step) => BEAT_QUEST_STORE.update((s) => {
+  const cur = s.party && s.party.look && s.party.look[sp]; if (!cur || !cur.ask) return null;
+  if (step === 'name') return cur.ask === 2 ? { party: beatQuestLookAskMark(s.party, [sp], 1) } : null;
+  const { ask: _a, ...rest } = cur, look = { ...s.party.look }; if (Object.keys(rest).length) look[sp] = rest; else delete look[sp];
+  return { party: beatQuestNormalizeParty({ ...s.party, look }) };
+});
 const beatQuestLookAskStory = (sps, kind, done) => {
   const st = typeof BEAT_QUEST_STORE !== 'undefined' ? BEAT_QUEST_STORE.get() : null;
   const keys = (sps || []).filter((sp) => st && st.party.members.some((m) => beatQuestMemberKey(m) === sp));
   const next = (i) => {
     if (i >= keys.length) { done(); return; }
-    const nm = beatQuestMonName(keys[i]);
-    beatQuestLookAsk({ key: keys[i], steps: ['name', 'dye'], lead: kind === 'pick' ? `${nm}に、|名前を付けて|あげましょう` : `仲間になった${nm}にも、|名前を|付けますか？`, onDone: () => next(i + 1) });
+    const nm = beatQuestMonName(keys[i]), left = ((st.party.look || {})[keys[i]] || {}).ask === 1;
+    beatQuestLookAsk({ key: keys[i], steps: left ? ['dye'] : ['name', 'dye'], lead: st.starter && keys[i] === st.starter.pick ? '相棒に、|名前を付けて|あげましょう' : `仲間になった${nm}にも、|名前を|付けますか？`, onStep: (step) => { void beatQuestLookAskDone(keys[i], step); }, onDone: () => next(i + 1) });
   };
   next(0);
 };
@@ -464,7 +485,7 @@ const BeatQuestLookFlow = ({ opts, onEnd }) => {
   const [name, setName] = React.useState(now);
   const [colors, setColors] = React.useState(() => (Array.isArray(m.colors) ? [...m.colors] : []));
   const [custom, setCustom] = React.useState(null); // { idx, h, s, v }
-  const next = () => { if (i + 1 < opts.steps.length) setI(i + 1); else onEnd(); };
+  const next = () => { if (typeof opts.onStep === 'function') opts.onStep(step); if (i + 1 < opts.steps.length) setI(i + 1); else onEnd(); };
   const saveName = () => { const n = beatQuestLookName(name); if (n && n !== now) void beatQuestSetLook(opts.key, { name: n }); next(); };
   const saveDye = () => { void beatQuestSetLook(opts.key, { colors }); next(); };
   // 知らない段・染めの部品が無いときは飛ばす(描いている途中で state を変えない)
@@ -500,7 +521,7 @@ const BeatQuestLookFlow = ({ opts, onEnd }) => {
     <DyeTabbedSheet plainTitle baseId={m.sp} src={src} name={nm} colors={colors} title={`${nm}を染める`} aria-label={`${nm}を染める`}
       onChange={(idx, c) => setColors((prev) => { const n = [...prev]; n[idx] = c; return n; })}
       onCustom={(idx) => { const p = typeof _parseCustomColorId === 'function' ? _parseCustomColorId(colors[idx]) : null; setCustom({ idx, h: p && p.h != null ? p.h : 210, s: p && p.s != null ? p.s : 0.7, v: p && p.v != null ? p.v : 0.7 }); }}
-      note={opts.lead ? <div className="mhbql-dye-lead"><img src="images/story-guests/takt_face.webp" alt="" draggable={false} /><span>色も好きに染められます(あとからでも変えられます)</span></div> : null}
+      note={opts.lead ? <div className="mhbql-dye-lead"><img src="images/story-guests/takt_face.webp" alt="" draggable={false} /><span>戻ってきた色の光で、好きな色に染められます(あとからでも変えられます)</span></div> : null}
       footer={<div data-beat-quest-look="dye" className="mhbql-dye-ft">
         <button type="button" data-beat-quest-look-skip className="mhbql-skip" onClick={next}>{opts.lead ? '今は染めない' : 'キャンセル'}</button>
         <PlateButton data-beat-quest-look-ok onClick={saveDye}>この色に決定</PlateButton>
