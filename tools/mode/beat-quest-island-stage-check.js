@@ -11,7 +11,7 @@ const scene = [
   ['bq-story/25.webp', 'herb_hill'], ['bq3-hermit-crab.png', 'island_quay'], ['bq3-tag-serpent.png', 'storehouse'],
   ['bq-blackband-member.png', 'island_quay'], ['bq-story/29.webp', 'beach'], ['bq-story/30.webp', 'chest_cape'],
 ];
-const app = js.transformSync([part('island-box'), part('island-stage'), `
+const app = js.transformSync([part('island-box'), part('island-stage'), part('island-story'), `
 const beatQuestMonImg = n => 'images/monsters/' + scene[n-21][0];
 window.draw=(round,down,wide)=>ReactDOM.render(<>
   <style>{BEAT_QUEST_ISLAND_STAGE_CSS}</style>
@@ -24,6 +24,14 @@ window.draw=(round,down,wide)=>ReactDOM.render(<>
     </div>;
   })}
 </>,document.querySelector('main'));
+const BEAT_QUEST_STORY_FOES = Object.fromEntries(scene.map((_,i)=>[i+21,{sp:i+21}]));
+window.cast = Object.values(BEAT_QUEST_ISLAND_CAST).map(m=>m.src());
+window.rings = [];
+const Audio_ = { fgPlaySeFile:(name,o) => window.rings.push(o.rate) };
+window.drawCue = (fx,wide,live) => ReactDOM.render(<section style={{position:'fixed',inset:0,'--story-sheet-h':wide?'255px':'300px'}}>
+  <style>{BEAT_QUEST_ISLAND_STORY_CSS}</style>
+  <BeatQuestIslandCue cue={fx} key={fx} live={live} wide={wide}/>
+</section>,document.querySelector('main'));
 window.waveSrc=()=>BEAT_QUEST_ISLAND_STAGE.get(30)?.art.body;
 `].join('\n'), { presets: [require('@babel/preset-react')] }).code;
 async function run() {
@@ -67,6 +75,29 @@ async function run() {
         if (dir) await p.screenshot({ path:path.join(dir,(wide?'wide':'tall')+r+'.png'),animations:'disabled' });
       }
     }
+    assert.deepEqual(await p.evaluate(() => window.cast), scene.map(([n]) => 'images/monsters/'+n));
+    const draw = (fx,wide,live=false) => p.evaluate(a => window.drawCue(...a),[fx,wide,live]);
+    for (const wide of [false,true]) {
+      await p.setViewportSize(wide ? {width:844,height:390} : {width:390,height:844});
+      for (const cue of ['ribbon','closed','open','herb','chest','bell','wave','shine','notes']) {
+        await draw(cue,wide);
+        await p.evaluate(() => Promise.all(Array.from(document.images, im => im.decode())));
+        assert(await p.evaluate(() => {
+          const r = document.querySelector('.bqic-prop').getBoundingClientRect();
+          return r.width>32 && r.height>32 && r.left>0 && r.top>0 && r.right<innerWidth && r.bottom<innerHeight;
+        }),cue+'の位置');
+      }
+    }
+    assert.equal(await p.evaluate(()=>window.rings.length),0);
+    await draw('chest',true); await draw('notes',true,true);
+    await p.waitForFunction(()=>window.rings.length===8,null,{timeout:5000});
+    const notes = await p.evaluate(()=>window.rings);
+    assert.deepEqual(notes.map(x=>Math.round(Math.log2(x/notes[0])*12)),[0,2,4,2,0,2,4,7]);
+    await draw('bell',false); await draw('notes',false,true);
+    await p.waitForFunction(()=>window.rings.length===9,null,{timeout:3000});
+    await draw('open',false); await p.waitForTimeout(350);
+    assert.equal(await p.evaluate(()=>window.rings.length),9);
+    console.log('OK 既存の絵10体・9種の合図・八音の順・話を送る時の停止');
     assert.deepEqual(errors, []);
     console.log('OK 10体・縦横・4ラウンドと早期勝利・波の1コマと奥のチェレ・足跡と音符');
   } finally { await b.close(); }
