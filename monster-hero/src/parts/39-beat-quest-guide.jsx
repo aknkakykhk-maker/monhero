@@ -185,17 +185,45 @@ const BEAT_QUEST_PLAY_GATE_STEPS = Object.freeze([
   { id: 'play-guts', who: 'takt', lines: (q) => ['技を出すと、ガッツを使います。', `この技はガッツを${Math.round(Number(q.cost) || 0)}使います。`, '強い技ほど、|たくさん使います'], when: (q) => q.ep >= 2 && q.ep <= 3 && !q.foe && !q.sup },
   { id: 'play-support', who: 'takt', lines: ['回復や応援のわざも、音符を叩いて出します', '上手に叩くほど、よく効きます'], when: (q) => q.ep >= 1 && q.ep <= 3 && q.sup },
 ]);
-const BEAT_QUEST_PLAY_GATE = { cur: null, subs: new Set() }; // cur … { step, quest, resolve }
+// 初めて来る音符の押し方(通し点検 N23)。その音符が入る演奏の前に、動く見本1つと一言で見せる。1種類につき1回だけ。モンヒロビートを1曲でも遊んだ人には出さない
+const BEAT_QUEST_NOTE_STEPS = Object.freeze([
+  { id: 'note-hold', kind: 'hold', who: 'takt', lines: ['押し続ける音符です。', '帯が終わるまで、|指を離さないでください'] },
+  { id: 'note-slide', kind: 'slide', who: 'takt', lines: ['なぞる音符です。', '指を付けたまま、|帯のとおりに|動かしてください'] },
+  { id: 'note-flick', kind: 'flick', who: 'takt', lines: ['はじく音符です。', '叩いた指を、|そのまま矢印の向きへ|はらってください'] },
+  { id: 'note-sky', kind: 'sky', who: 'takt', lines: ['線が2本になりました。', '赤い音符は、|上の線で|叩いてください'] },
+]);
+const beatQuestNoteKinds = (notes) => [...new Set((Array.isArray(notes) ? notes : []).map((n) => (n.skyHeight ? 'sky' : { HOLD: 'hold', SLIDE: 'slide', FLICK: 'flick' }[n.type] || 'tap')))];
+let beatQuestRhythmPlayed = null; // モンヒロビートの自己ベストが1つでもあるか。読めない間は null(出さない・待たせない)
+const beatQuestRhythmPlayedLoad = async () => {
+  if (beatQuestRhythmPlayed !== null) return;
+  try { const all = await loadRhythmBestRecordsNow(); beatQuestRhythmPlayed = Object.values(all || {}).some((s) => s && typeof s === 'object' && Object.values(s).some((r) => !!(r && r.played))); } catch (_) { /* 読めなければ出さない */ }
+};
+// 動く見本。音符の絵は演奏の画面と同じ描き方(RhythmNoteSwatch)
+const BEAT_QUEST_NOTE_ART = Object.freeze({ tap: 'TAP', hold: 'HOLD', slide: 'SLIDE', flick: 'FLICK_RIGHT', sky: 'SKY_TAP' });
+const BeatQuestNoteDemo = ({ kind }) => (
+  <div className="bqnd" data-bq-note-demo={kind} role="img" aria-label="叩き方の見本">
+    {kind === 'sky' ? <i className="ln up" /> : null}<i className="ln" />
+    <div className="win"><span className="nt"><RhythmNoteSwatch kind={BEAT_QUEST_NOTE_ART[kind]} width={120} height={94} /></span></div>
+    <i className="hit" /><i className="fg"><svg viewBox="0 0 42 50" width="42" height="50" aria-hidden="true"><path d="M14 7a6 6 0 0 1 12 0v15l9 3a5 5 0 0 1 4 6l-3 16H15L4 32a4.5 4.5 0 0 1 6-6l4 3Z" fill="#fff3d5" stroke="#3a1a0c" strokeWidth="2.5" strokeLinejoin="round" /></svg></i>
+  </div>
+);
+const BEAT_QUEST_PLAY_GATE = { cur: null, subs: new Set() }; // cur … { step, rest(この後に続けて見せる物), quest, resolve }
 const beatQuestPlayGateEmit = () => { BEAT_QUEST_PLAY_GATE.subs.forEach((f) => { try { f(BEAT_QUEST_PLAY_GATE.cur); } catch (_) { /* 外れた部品 */ } }); };
-const beatQuestPlayGateEnd = () => { const cur = BEAT_QUEST_PLAY_GATE.cur; if (!cur) return; BEAT_QUEST_PLAY_GATE.cur = null; void beatQuestTutorialMark(cur.step.id); beatQuestPlayGateEmit(); cur.resolve(true); };
+// 「次へ」。続きがあれば次の説明に替え、無ければ演奏を始める。all … 続きも見せずに終わる(やめた時・演奏を離れた時)。返す値 … 演奏が始まるか
+const beatQuestPlayGateEnd = (all = false) => {
+  const cur = BEAT_QUEST_PLAY_GATE.cur; if (!cur) return false; void beatQuestTutorialMark(cur.step.id);
+  const [step, ...rest] = all ? [] : cur.rest || []; BEAT_QUEST_PLAY_GATE.cur = step ? { ...cur, step, rest } : null;
+  beatQuestPlayGateEmit(); if (!step) cur.resolve(true); return !step;
+};
 // 説明が要らない番は null(待たない)。読めない・印が読めていないときも出さない(遊びは止めない)
 const beatQuestPlayGate = (quest) => {
   const tut = beatQuestTutorialCache;
   if (!quest || !quest.turn || !tut || !beatQuestGuideCache || beatQuestGuideCache.stop || !(Number(quest.ep) > 0)) return null;
   const step = BEAT_QUEST_PLAY_GATE_STEPS.find((x) => !tut.seen.includes(x.id) && (() => { try { return x.when(quest); } catch (_) { return false; } })());
-  if (!step) return null;
-  if (BEAT_QUEST_PLAY_GATE.cur) beatQuestPlayGateEnd();
-  return new Promise((resolve) => { BEAT_QUEST_PLAY_GATE.cur = { step, quest, resolve }; beatQuestPlayGateEmit(); });
+  const kinds = beatQuestRhythmPlayed === false && Array.isArray(quest.kinds) ? quest.kinds : [], notes = BEAT_QUEST_NOTE_STEPS.filter((x) => kinds.includes(x.kind) && !tut.seen.includes(x.id));
+  const [first, ...rest] = [step, ...notes].filter(Boolean); if (!first) return null;
+  if (BEAT_QUEST_PLAY_GATE.cur) beatQuestPlayGateEnd(true);
+  return new Promise((resolve) => { BEAT_QUEST_PLAY_GATE.cur = { step: first, rest, quest, resolve }; beatQuestPlayGateEmit(); });
 };
 const BeatQuestPlayGateView = () => {
   const [cur, setCur] = React.useState(BEAT_QUEST_PLAY_GATE.cur);
@@ -203,18 +231,19 @@ const BeatQuestPlayGateView = () => {
   React.useEffect(() => {
     const f = (c) => setCur(c); BEAT_QUEST_PLAY_GATE.subs.add(f); setCur(BEAT_QUEST_PLAY_GATE.cur);
     // 演奏を離れたら待ちをほどく(曲は演奏の部品が止める)
-    return () => { BEAT_QUEST_PLAY_GATE.subs.delete(f); if (BEAT_QUEST_PLAY_GATE.cur) beatQuestPlayGateEnd(); };
+    return () => { BEAT_QUEST_PLAY_GATE.subs.delete(f); if (BEAT_QUEST_PLAY_GATE.cur) beatQuestPlayGateEnd(true); };
   }, []);
   React.useEffect(() => { if (!go) return undefined; const t = setTimeout(() => setGo(0), 1300); return () => clearTimeout(t); }, [go]);
   if (typeof ReactDOM === 'undefined' || !ReactDOM.createPortal || typeof document === 'undefined') return null;
   if (!cur && !go) return null;
-  const next = (e) => { if (e) { e.stopPropagation(); e.preventDefault(); } setGo(Date.now()); beatQuestPlayGateEnd(); };
+  const next = (e) => { if (e) { e.stopPropagation(); e.preventDefault(); } if (beatQuestPlayGateEnd()) setGo(Date.now()); };
+  const demo = !cur || beatQuestRhythmPlayed !== false ? '' : cur.step.kind || (cur.step.id === 'ep1-notes' ? 'tap' : ''); // 初めての人には、最初の説明にも叩く見本を付ける
   const lines = cur ? (typeof cur.step.lines === 'function' ? cur.step.lines(cur.quest) : cur.step.lines) : [];
   return ReactDOM.createPortal(
     <div data-beat-quest-play-gate={cur ? cur.step.id : 'go'} aria-live="polite" style={{ position: 'fixed', inset: 0, zIndex: 80, pointerEvents: cur ? 'auto' : 'none' }}
       onPointerDown={(e) => e.stopPropagation()} onTouchStart={(e) => e.stopPropagation()}>
       <style>{BEAT_QUEST_COACH_CSS}{BEAT_QUEST_TRAVEL_CSS}</style>
-      {cur ? <BeatQuestGuideSign who={BEAT_QUEST_TUTORIAL_WHO[cur.step.who] || ''} text={lines.join('||')} hint="曲は止まっています" onNext={next} nextProps={{ 'data-beat-quest-play-gate-next': '' }} onStop={next} />
+      {cur ? <BeatQuestGuideSign key={cur.step.id} demo={demo} who={BEAT_QUEST_TUTORIAL_WHO[cur.step.who] || ''} text={lines.join('||')} hint="曲は止まっています" onNext={next} nextProps={{ 'data-beat-quest-play-gate-next': '' }} onStop={() => { setGo(Date.now()); beatQuestPlayGateEnd(true); }} />
         : <b className="mhbq-gate-go" data-beat-quest-play-gate-go>叩いてみて！</b>}
     </div>, beatQuestCoachHost());
 };
@@ -233,7 +262,7 @@ const BeatQuestGuideQuit = ({ head = null, onAsk, onStop }) => {
     </>}><p style={{ margin: 0, fontSize: 13, lineHeight: 1.6 }}>物語と記録は、そのまま残ります。<br />案内は、ビートクエストの入口の「案内」で、また見られます。</p></ModalSheet> : null}
   </>);
 };
-const BeatQuestGuideSign = ({ at = null, tap = false, inline = false, who = '', text = '', hint = '', flash = 0, onNext = null, nextProps = null, onAsk = null, onStop = null }) => {
+const BeatQuestGuideSign = ({ demo = '', at = null, tap = false, inline = false, who = '', text = '', hint = '', flash = 0, onNext = null, nextProps = null, onAsk = null, onStop = null }) => {
   const ref = React.useRef(null), [box, setBox] = React.useState(null);
   // 吹き出しの本当の大きさを測ってから置く(字を大きくした端末・長い名前でも、はみ出さない)
   React.useLayoutEffect(() => {
@@ -243,9 +272,10 @@ const BeatQuestGuideSign = ({ at = null, tap = false, inline = false, who = '', 
     const ro = new ResizeObserver(read); ro.observe(el); return () => ro.disconnect();
   }, [text, !!at, inline]);
   const next = onNext ? <PlateButton data-beat-quest-coach-next="" {...nextProps} onClick={onNext}>次へ ▶</PlateButton> : null;
+  const wide = beatQuestCoachRotated() ? window.innerHeight > window.innerWidth : window.innerWidth > window.innerHeight;
   const body = <>{who ? <small>{who}</small> : null}{beatQuestGuideWords(text)}{hint ? <p className="hint">{hint}</p> : null}{next}</>;
   if (inline) return <div className="mhbq-coach-bubble read">{body}</div>;
-  if (!at) return <div className="mhbq-gate"><div className="mhbq-coach-bubble mhbq-gate-box" role="dialog" aria-label="遊び方">{body}</div><BeatQuestGuideQuit onAsk={onAsk} onStop={onStop} /></div>;
+  if (!at) return <div className="mhbq-gate"><div className={`mhbq-coach-bubble mhbq-gate-box${demo ? ` demo${wide ? ' wide' : ''}` : ''}`} role="dialog" aria-label="遊び方">{demo ? <BeatQuestNoteDemo kind={demo} /> : null}{body}</div><BeatQuestGuideQuit onAsk={onAsk} onStop={onStop} /></div>;
   const vh = at.turned ? window.innerWidth : window.innerHeight, vw = at.turned ? window.innerHeight : window.innerWidth, pad = tap ? 4 : 3, head = at.head ? at.head.top + at.head.height : 0;
   const rl = Math.max(1, at.left - pad), rt = Math.max(1, at.top - pad); // 枠は画面の中に収める
   const p = box ? beatQuestGuidePlace({ tap, at: at.at || at, pad, box, vw, vh, head, keep: at.keep || [] }) : null;
@@ -273,7 +303,7 @@ const BeatQuestCoach = () => {
   const stRef = React.useRef(st), askRef = React.useRef(false), nextRef = React.useRef(null); stRef.current = st;
   React.useEffect(() => {
     let alive = true;
-    const tutLoad = () => { void beatQuestTutorialLoad().then((v) => { if (alive) setTut(v); }); void beatQuestGuideLoad().then((v) => { if (alive) setGuide(v); }); };
+    const tutLoad = () => { void beatQuestTutorialLoad().then((v) => { if (alive) setTut(v); }); void beatQuestGuideLoad().then((v) => { if (alive) setGuide(v); }); void beatQuestRhythmPlayedLoad(); };
     const load = () => { void beatQuestStoryLoad().then((v) => { if (alive) setStory(v); }); };
     tutLoad(); load(); window.addEventListener('mh-beat-quest-story', load); window.addEventListener('mh-beat-quest-guide', tutLoad);
     return () => { alive = false; window.removeEventListener('mh-beat-quest-story', load); window.removeEventListener('mh-beat-quest-guide', tutLoad); };
@@ -374,5 +404,23 @@ body:has([data-beat-quest-story-equip-compare],[data-beat-quest-weapon-window]) 
 .mhbq-gate-box .hint{margin:2px 0 4px;font-size:11px;font-weight:700;color:#a5b4fc}
 .mhbq-gate-go{position:absolute;left:50%;top:42%;transform:translate(-50%,-50%);font-size:34px;font-weight:900;color:#fde047;text-shadow:0 3px 0 #0e0a20,0 0 18px rgba(253,224,71,.6);white-space:nowrap;animation:mhbqGateGo 1.3s ease-out both}
 @keyframes mhbqGateGo{0%{opacity:0;transform:translate(-50%,-50%) scale(.6)}15%{opacity:1;transform:translate(-50%,-50%) scale(1.08)}70%{opacity:1;transform:translate(-50%,-50%) scale(1)}100%{opacity:0;transform:translate(-50%,-62%) scale(1)}}
+.mhbq-gate-box.demo.wide{width:min(520px,100%);display:grid;grid-template-columns:200px minmax(0,1fr);column-gap:14px;align-items:center}.mhbq-gate-box.demo.wide .bqnd{grid-row:1/span 4}
+.bqnd{position:relative;height:158px;overflow:hidden;background:linear-gradient(#12142a,#1c2146);box-shadow:inset 0 0 0 2px #3a1a0c;--t:2.2s;--c:57px;--x:0px;--y:112px}
+.bqnd .ln{position:absolute;left:0;right:0;top:110px;height:4px;background:#d9b3ff;box-shadow:0 0 10px 2px #a86bff}.bqnd .ln.up{top:52px;background:#ffb3b3;box-shadow:0 0 10px 2px #ff5a5a}
+.bqnd .win{position:absolute;inset:0 0 auto;height:122px;overflow:hidden}.bqnd .nt{position:absolute;left:calc(50% - 60px);top:0;animation:bqndFall var(--t) linear infinite}
+.bqnd .fg{position:absolute;left:calc(50% - 20px);top:calc(var(--y) + 2px);width:42px;height:50px;animation:bqndTap var(--t) linear infinite}
+.bqnd .hit{position:absolute;left:calc(50% - 46px);top:calc(var(--y) - 14px);width:92px;height:28px;border-radius:50%;border:3px solid #fff3b0;opacity:0;animation:bqndHit var(--t) linear infinite}
+.bqnd[data-bq-note-demo=sky]{--c:53px;--y:54px}.bqnd[data-bq-note-demo=flick]{--c:70px}.bqnd[data-bq-note-demo=flick] .fg{animation-name:bqndFlick}
+.bqnd:is([data-bq-note-demo=hold],[data-bq-note-demo=slide]){--t:3.2s;--c:67px}.bqnd:is([data-bq-note-demo=hold],[data-bq-note-demo=slide]) .nt{animation-name:bqndLong}.bqnd[data-bq-note-demo=hold] .fg{animation-name:bqndHold}
+.bqnd[data-bq-note-demo=slide] .fg{animation-name:bqndSlide}.bqnd:is([data-bq-note-demo=hold],[data-bq-note-demo=slide]) .hit{animation-name:bqndHitLong}.bqnd[data-bq-note-demo=slide] .hit{animation-name:bqndHitSlide}
+@keyframes bqndFall{0%{transform:translateY(-94px)}45%,100%{transform:translateY(calc(var(--y) - var(--c)));opacity:1}50%,100%{opacity:0}}
+@keyframes bqndLong{0%{transform:translateY(-94px);opacity:1}40%{transform:translateY(calc(var(--y) - 67px))}74%{transform:translateY(calc(var(--y) - 17px));opacity:1}80%,100%{transform:translateY(calc(var(--y) - 17px));opacity:0}}
+@keyframes bqndTap{0%,38%{transform:translateY(16px)}45%,50%{transform:none}60%,100%{transform:translateY(16px)}}
+@keyframes bqndHold{0%,34%{transform:translateY(16px)}40%,74%{transform:none}84%,100%{transform:translateY(16px)}}
+@keyframes bqndSlide{0%,34%{transform:translate(-16px,16px)}40%{transform:translateX(-16px)}52%{transform:translateX(-6px)}64%{transform:translateX(12px)}74%{transform:translateX(20px)}84%{transform:translate(20px,16px)}85%,100%{transform:translate(-16px,16px)}}
+@keyframes bqndFlick{0%,38%{transform:translateY(16px)}45%{transform:none}58%,70%{transform:translate(62px,-8px)}80%,100%{transform:translateY(16px)}}
+@keyframes bqndHit{0%,44%{opacity:0;scale:.4}46%{opacity:1}62%,100%{opacity:0;scale:1.3}}
+@keyframes bqndHitLong{0%,39%{opacity:0}40%,74%{opacity:.9;scale:1}82%,100%{opacity:0;scale:1.3}}
+@keyframes bqndHitSlide{0%,39%{opacity:0;translate:-16px}40%{opacity:.9;translate:-16px}74%{opacity:.9;translate:20px;scale:1}82%,100%{opacity:0;translate:20px;scale:1.3}}
 @media (prefers-reduced-motion:reduce){.mhbq-coach-ring,.mhbq-coach-bubble,.mhbq-gate-go,.mhbq-coach-arrow,.mhbq-coach-ring.again{animation:none}.mhbq-coach-ring::after{animation:none;opacity:.8}}
 `;
