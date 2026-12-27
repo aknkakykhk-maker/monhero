@@ -737,7 +737,18 @@ const growthFxChipCovers = (box, r, cache) => {
   }
   return false;
 };
-const growthFxChipSpotBusy = (box, cache = null, rect = null) => growthFxChipSpotScore(box, true, cache, rect) > 0;
+// どんなに混んだ画面でも、知らせを乗せない所(2026-12-27)。助手ライフの周回の帯の「詳細」「止める」・時刻・戻る。
+//   重さは絵を1枚ずつ数えるので、絵が何枚も重なる画面(家「今のふたり」)では、ボタン1つの上の方が軽くなり、「止める」に乗っていた
+const GROWTH_FX_CHIP_KEEP_SEL = '[data-life-quick-run] button,[data-life-quick-run] small,[data-assistant-life-clock-box],[data-assistant-life-close],[data-alu-back],[data-alu-clock]';
+//   札は消える時に12px上へずれ、🔄横では上が端末の右になるので、どの向きにも pad だけ広げて見る
+const growthFxChipOnKeep = (r, cache, pad = 0) => {
+  const keep = (cache && cache.keep) || [...document.querySelectorAll(GROWTH_FX_CHIP_KEEP_SEL)].map(el => el.getBoundingClientRect()).filter(e => e.width && e.height);
+  if (cache) cache.keep = keep;
+  const c = r.core;
+  return keep.some(e => Math.min(c.right + pad, e.right) - Math.max(c.left - pad, e.left) > 1 && Math.min(c.bottom + pad, e.bottom) - Math.max(c.top - pad, e.top) > 1);
+};
+//   空きに見えても、乗せない所のすぐ隣は使わない(札は出てくる時に少し行き過ぎて止まるので、4px 離す)
+const growthFxChipSpotBusy = (box, cache = null, rect = null) => { const r = rect || growthFxChipRange(box); return growthFxChipOnKeep(r, cache, 4) || growthFxChipSpotScore(box, true, cache, r) > 0; };
 //   どの高さも下に文字・ボタンがあるとき(マーケットなど詰まった画面)は、名前とゲージを省いた小さな札(印と +数 だけ)にして、もう一度探す。
 //   画面は少しあとで組み替わる(吹き出しが出るなど)ので、出してから 0.5秒・1.5秒でも探し直す
 const GrowthFxChipsBox = ({ level, count, children }) => {
@@ -782,14 +793,16 @@ const GrowthFxChipsBox = ({ level, count, children }) => {
             if (!at) growthFxChipTopAt(box, t);
             const r = at ? at(t) : growthFxChipRange(box);
             if (clear && growthFxChipCovers(box, r, spotCache)) continue;
-            const sc = growthFxChipSpotScore(box, false, spotCache, r, best ? best.sc : Infinity);
+            const keep = growthFxChipOnKeep(r, spotCache) ? 2000 : growthFxChipOnKeep(r, spotCache, 12) ? 1000 : 0; // 乗せない所は、ほかがどれだけ重くても選ばない
+            if (best && keep >= best.sc) continue;
+            const sc = keep + growthFxChipSpotScore(box, false, spotCache, r, best ? best.sc - keep : Infinity);
             if (!best || sc < best.sc) best = { sc, left, t, row, one, r };
           }
         }
         return best;
       };
       let best = lightest(false);
-      if (best && growthFxChipCovers(box, best.r, spotCache)) best = lightest(true) || best;
+      if (best && growthFxChipCovers(box, best.r, spotCache)) { const clear = lightest(true); if (clear && (clear.sc < 1000 || clear.sc <= best.sc)) best = clear; }
       box.classList.toggle('row', !!(best && best.row)); box.classList.toggle('one', !!(best && best.one)); box.classList.toggle('left', !!(best && best.left));
       box.style.top = `calc(env(safe-area-inset-top, 0px) + ${best ? best.t : GROWTH_FX_CHIP_TOPS[1]}px)`; box.dataset.growthFxChipsTop = `mini-busy${best ? `-${best.left ? 'left-' : ''}${best.t}` : ''}`;
     };
@@ -797,13 +810,13 @@ const GrowthFxChipsBox = ({ level, count, children }) => {
     // 画面の中身は遅れて出ることがある(フレンドのタブの案内・交換所の品物)ので、出ているあいだに中身が増えたら、少しおいて置き直す
     let tm = null, raf = 0;
     // 50ミリ秒待つあいだ、増えた字やボタンの上に札が乗ったまま描かれていた(遅い端末で0.1〜0.2秒・2026-12-25)。次に描く直前に1度だけ、いまの場所にかぶったかを見て、
-    //   かぶった時だけその場で置き直す(測った控えを使い回す)。どこにも空きが無い画面(mini-busy)では、毎回かぶるので見ない
+    //   かぶった時だけその場で置き直す(測った控えを使い回す)。どこにも空きが無い画面(mini-busy)では、毎回かぶるので、乗せない所(GROWTH_FX_CHIP_KEEP_SEL)に乗ったかだけを見る
     const beforePaint = () => {
       raf = 0;
       const box = ref.current;
-      if (!box || /^mini-busy/.test(box.dataset.growthFxChipsTop || '') || document.querySelector('.mh-rite')) return;
+      if (!box || document.querySelector('.mh-rite')) return;
       const measured = {};
-      if (growthFxChipSpotBusy(box, measured)) place(measured);
+      if (/^mini-busy/.test(box.dataset.growthFxChipsTop || '') ? growthFxChipOnKeep(growthFxChipRange(box), measured) : growthFxChipSpotBusy(box, measured)) place(measured);
     };
     const mo = typeof MutationObserver === 'function' ? new MutationObserver((list) => {
       if (list.every(m => ref.current && ref.current.contains(m.target))) return;

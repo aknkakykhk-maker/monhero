@@ -1,0 +1,7 @@
+# もう違反していない「クロスの既知の例外」を rhythm-chart-v3-check.js から外す(写しの根で打つ)
+import re,subprocess
+p='tools/mode/rhythm-chart-v3-check.js';s=open(p).read()
+o=subprocess.run(['node','/tmp/claude-0/s/668583590707/scratchpad/k/v3bad.js','.'],capture_output=True,text=True).stdout;print(o.split('\n')[1]);st=[x for x in o.split('もう違反していない例外:')[1].strip().split(' / ') if x!='なし']
+a=s.index('KNOWN_RELEASED_CROSS_EXCEPTIONS=Object.freeze([');b=s.index(']);',a);t=s[a:b]
+for x in st:assert t.count("'"+x+"'")==1,x;t=re.sub(r" ?'"+re.escape(x)+r"',",'',t,count=1)
+t=re.sub(r'\n[ ]*(?=\n)','',t);t=re.sub(r"\n +(?=')",'\n  ',t);open(p,'w').write(s[:a]+t+s[b:]);print(len(st),'件外した:',' / '.join(st))

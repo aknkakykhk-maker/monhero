@@ -1,0 +1,4 @@
+export S=/tmp/claude-0/s/420217542812/scratchpad
+export NODE_OPTIONS="--use-openssl-ca --max-old-space-size=4000 --require=/tmp/claude-0/s/420217542812/scratchpad/np-b4.cjs"
+export MH_SITE_SOURCE_DATE_EPOCH=1798310471
+cd /tmp/claude-0/s/420217542812/scratchpad/b4

@@ -1,0 +1,2 @@
+# capjob.sh <名前|根|曲|区間|ポート|版>
+IFS='|' read -r n r s c p v <<< "$1"; bash $S/k/cap7.sh "$n" "$r" "$s" "$c" "$p" "$v"

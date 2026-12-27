@@ -1,0 +1,1 @@
+s=$(date +%s); timeout 280 node tools/$1 > $S/ck3-$(basename $1).log 2>&1; r=$?; echo "$r $1 $(( $(date +%s)-s ))秒 $(grep -E '^(NG|✗|×)' $S/ck3-$(basename $1).log | head -3 | cut -c1-220 | tr '\n' ' ')"
