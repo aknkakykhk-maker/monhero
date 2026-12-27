@@ -102,7 +102,7 @@ const BEAT_QUEST_SCENE_D43 = Object.freeze({
         for (let i = 0; i < 9; i++) { const u = (i / 9 + m / 520) % 1; if (u < pour * 1.8) { const [x, y] = at(u); note(x + M * 0.09 * Math.sin(i * 2.4 + m / 90), y - M * 0.07 * Math.cos(i * 1.7), M * (wide ? 0.13 : 0.09), 0.3 * Math.sin(i + m / 100), al * Math.min(1, 6 * u, 5 - 5 * u), i); } } light('gV', tx, ty, M * 0.45, 0.9 * al); light('gV', x1, y1, M * 0.6 * pour, 0.8 * al); }
 
       // ── 「ばあっ!!」 ──
-      if (ms >= 0 && e < 520) K.mark('ばあっ!!', wx(wide ? 0.775 : 0.5), wy(wide ? 0.29 : 0.88), M * (wide ? 0.31 : 0.23) / cz * (1 + 0.25 * (1 - seg(ms, 0, 90)) ** 2 + 0.05 * Math.sin(ms / 18)), { c: '#ff3352', edge: '#1c0230', k: 0.3, a: seg(ms, 0, 26) * (1 - seg(e, 400, 520)), rot: -0.07 });
+      if (ms >= 0 && e < 520) K.mark('ばあっ!!', wx(wide ? 0.735 : 0.5), wy(wide ? 0.295 : 0.88), M * (wide ? 0.29 : 0.23) / cz * (1 + 0.25 * (1 - seg(ms, 0, 90)) ** 2 + 0.05 * Math.sin(ms / 18)), { c: '#ff3352', edge: '#1c0230', k: 0.3, a: seg(ms, 0, 26) * (1 - seg(e, 400, 520)), rot: -0.07 });
       g.restore(); if (m < 60) K.fill('#ffffff', 0.4 * (1 - m / 60)); if (boom && e < 70) K.fill('#ffe0ec', 0.55 * (1 - e / 70)); return; }
 
     { // 4 もとの野原。小さなゴーストが、ぺこりと、おじぎ。敵は、まだ目が回っている。仲間の攻撃が上がる印
