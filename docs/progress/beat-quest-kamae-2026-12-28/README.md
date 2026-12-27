@@ -19,3 +19,7 @@
 動画: `kamae-yoko.mp4`(先に見る)・`kamae-tate.mp4`。音は最初の設定(曲38・効果音34)の釣り合い
 写真: `1-tate.jpg`・`2-yoko.jpg`・`3-haba320.jpg`(第7話・受け止められる時・第8話・第9話・第10話)
 撮る: `beat-quest-wield-shots.js --ep 7 --brace bare|guard|open --film stand,foe` → `beat-quest-wield-film.py` / `beat-quest-pick-shots.js --ep 7 --round 4 [--guard]`
+
+## 弱体でも受け止める(r1226-359 の直し)
+
+写真 `4-uke-tate.jpg`・`5-uke-yoko.jpg`・`6-uke-haba320.jpg`: 左(横は上)から 技を選ぶ番(技の札に「受け止められる」)・敵の番でまだ用意が無い時・敵の次の技を弱らせてある時。撮り直し: `beat-quest-pick-shots.js --ep 7 --round 4 --avg 72 --davg 66`(`--arm hammer` / `--foe` / `--foe --stag`)
