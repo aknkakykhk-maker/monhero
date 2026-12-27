@@ -7672,7 +7672,11 @@ function MonsterHeroGame() {
   // ★助手ライフは「回しているあいだ(∞が入っている)」ではなく「ランが残っているあいだ」で見る。∞は負けた瞬間に切れるので、
   //   負けた最後のターンの音(敵の必殺技など)が助手ライフの上でそのまま鳴っていた(2026-11-11 社長「裏クイック中に死ぬと、バトルの効果音が鳴り続ける」)
   const assistantLifeRunMuted = assistantLifeScreenOpen && runStage !== null;
-  useEffect(() => { Audio_.setSeVolume(((ultraEcoSession && !cardScreenOpen) || rhythmScreenOpen || assistantLifeRunMuted) ? 0 : seVolume); }, [seVolume, ultraEcoSession, rhythmScreenOpen, cardScreenOpen, assistantLifeRunMuted]);
+  // ★ビートクエストの画面(RHYTHM_QUEST)は開けておく(2026-12-27 社長 r1226-220「攻撃とか防御時ってSEないんだっけ？」)。モンヒロビートの画面と一緒に0にしていたので、
+  //   技の当たり・ボスの登場・お話の合図が1つも聞こえていなかった。裏の周回のバトルの音は、下の rhythmRunBackgroundQuiet が止める。演奏の画面(RHYTHM_PLAY)は今までどおり0
+  //   見張り: tools/mode/beat-quest-se-audible-check.js
+  const rhythmSeMuted = rhythmScreenOpen && gameState !== 'RHYTHM_QUEST' && gameState !== 'RHYTHM_HUB'; // RHYTHM_HUB … ビートクエストの入口
+  useEffect(() => { Audio_.setSeVolume(((ultraEcoSession && !cardScreenOpen) || rhythmSeMuted || assistantLifeRunMuted) ? 0 : seVolume); }, [seVolume, ultraEcoSession, rhythmSeMuted, cardScreenOpen, assistantLifeRunMuted]);
   // ボタンのタップ音は別の口(Audio_.uiTap・uiBus)。モンヒロビートの画面・助手ライフの裏クイック中でも、保存してある効果音の音量で鳴らす
   //   (2026-11-24 r1119-164 社長「モンビーだけ各場所選択してもタップ音ならない」「助手ライフもならない」→ 案B)。超省エネの0は上と同じ
   useEffect(() => { if (Audio_.setUiSeVolume) Audio_.setUiSeVolume((ultraEcoSession && !cardScreenOpen) ? 0 : seVolume); }, [seVolume, ultraEcoSession, cardScreenOpen]);
@@ -7683,7 +7687,7 @@ function MonsterHeroGame() {
     if (!(beatRankFx || beatRankBarPlaying) || (ultraEcoSession && !cardScreenOpen)) return undefined;
     Audio_.setSeVolume(seVolume);
     // 戻す条件は上の effect と同じ(助手ライフの裏クイック中も0へ戻す。2026-11-24 r1119-164 で揃えた)
-    return () => { Audio_.setSeVolume(((ultraEcoSession && !cardScreenOpen) || rhythmScreenOpen || assistantLifeRunMuted) ? 0 : seVolume); };
+    return () => { Audio_.setSeVolume(((ultraEcoSession && !cardScreenOpen) || rhythmSeMuted || assistantLifeRunMuted) ? 0 : seVolume); };
   }, [beatRankFx, beatRankBarPlaying, seVolume]);
   // MFバトルカードにいるあいだは、裏の周回のバトルの効果音だけを止める(docs/spec/CARD_BATTLE.md 5-3「音」)。
   // カードも同じ効果音を使うので、上の音量(0)では止めない。カードの画面は Audio_.fgSe から鳴らすので、この印を受けない。

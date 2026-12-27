@@ -649,13 +649,13 @@ const BeatQuestScene = ({ b, onDone }) => {
         let hushed = false; const held = [], alive = () => active && !doneRef.current;
         for (const [at, src, db] of fx.se.pre) timers.current.push(setTimeout(() => { if (alive()) Promise.resolve(Audio_.fgPlaySeFile(src, { db, now: true, wanted: () => alive() && !hushed })).then((h) => { if (!h) return; if (hushed) h.stop(0.03); else held.push(h); }).catch(() => {}); }, at));
         if (fx.se.hush > 0) timers.current.push(setTimeout(() => { hushed = true; held.splice(0).forEach((h) => { try { h.stop(0.03); } catch (e) {} }); }, fx.se.hush));
-        for (const [at, src, db, rate] of fx.se.list) timers.current.push(setTimeout(() => { if (!doneRef.current) Audio_.fgPlaySeFile(src, { db, now: true, ...(rate && rate !== 1 ? { rate } : {}) }); }, at));
+        const spare = {}; for (const [at, src, db, rate] of fx.se.list) timers.current.push(setTimeout(() => { if (!doneRef.current) beatQuestSeNow(src, { db, ...(rate && rate !== 1 ? { rate } : {}) }, spare); }, at));
       }
-      else for (const se of [...beatQuestSceneSe(last,floriel), ...(ko ? [{ at: 1950, src: 'audio/se-bt-ko.mp3' }, { at: 2600, src: 'audio/se-raid-boom-big.mp3' }] : [])]) timers.current.push(setTimeout(() => { if (!doneRef.current) {
-        beatQuestSeTame(se.src, last.k === 'heal'); if (!se.local) Audio_.fgPlaySeFile(se.src);
+      else { const oldSpare = {}; for (const se of [...beatQuestSceneSe(last,floriel), ...(ko ? [{ at: 1950, src: 'audio/se-bt-ko.mp3' }, { at: 2600, src: 'audio/se-raid-boom-big.mp3' }] : [])]) timers.current.push(setTimeout(() => { if (!doneRef.current) {
+        beatQuestSeTame(se.src, last.k === 'heal'); if (!se.local) { if (last.k === 'heal') Audio_.fgPlaySeFile(se.src); else beatQuestSeNow(se.src, {}, oldSpare, 250); }
         else { const wanted = () => active && !doneRef.current;
           Promise.resolve(Audio_.fgPlaySeFile(se.src,{wanted})).then(h => { if (!h) return; if (wanted()) florielSe.current = h; else h.stop(0); }).catch(() => {}); }
-      } }, se.at / spd));
+      } }, se.at / spd)); }
     }
     let counter = 0, lastNumber = null;
     const numText = (v) => `${last.k === 'heal' ? '+' : last.k === 'foe' ? '−' : ''}${v.toLocaleString()}`;
