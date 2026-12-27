@@ -39,6 +39,7 @@ for (let no = 11; no <= 20; no++) {
   for (const row of all) {
     if (row.bg && row.bg.startsWith('bq') && !art.has(row.bg)) missed.push(`${no}:${row.bg}`);
     for (const who of row.stand || []) if (!cast.has(who)) missingCue.push(`${no}:${who}`);
+    if (row.portArt && !cast.has(row.portArt)) missingCue.push(`${no}:${row.portArt}`);
     if (row.portFx && !cues.has(row.portFx)) missingCue.push(`${no}:${row.portFx}`);
     if (row.bgm === 'kaze_ga_soyogu') seaSong.push(no);
   }
@@ -50,7 +51,9 @@ const harbor = [...roads.matchAll(/ep: (\d+), pic: 'images\/story-bg\/bq2_bg_(\w
 const wrongRoad = harbor.filter(([, n, pic]) => lines(10 + Number(n), 'boss')[0]?.bg !== 'bq2_' + pic);
 check('第2章の地図は各話の山場と同じ場所を示す', harbor.length === 10 && !wrongRoad.length, wrongRoad.map(([, n]) => 10 + Number(n)).join(' '));
 const signal = (no, part) => lines(no, part).some((row) => row.portFx === 'glove');
-check('第11話で見た手袋の合図が第17話の預かり物と第20話の合図につながる', signal(11, 'mid') && signal(17, 'end') && signal(20, 'mid') && signal(20, 'boss'));
+check('第11話の合図が第12話の手招き、第17話の預かり物、第20話の合図につながる', signal(11, 'mid') && signal(12, 'mid') && signal(17, 'end') && signal(20, 'mid') && signal(20, 'boss'));
+const pillow = lines(13, 'mid').find((row) => /枕の端/.test(row.fxText)), light = lines(13, 'end').find((row) => /布団の中から/.test(row.fxText));
+check('第13話は枕をたたくみゅあを出し、灯りを見て眠る時には立ち絵を引く', pillow?.stand?.includes('mua') && light?.stand?.length === 0);
 const memory = lines(18, 'all').filter((row) => row.memory);
 check('第18話の回想は袖をつまむ場面の1ページ', memory.length === 1 && memory[0].figOut && memory[0].bg === 'bq0_mua_room' && /袖をつま/.test(memory[0].fxText));
 const quiet = (line) => line?.bgm === '__silence_bgm__';

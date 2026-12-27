@@ -620,7 +620,7 @@ const BEAT_QUEST_PORT_MOVES = Object.freeze({
   影踏み: ['shadow', '#a48ff8'], 爪弾き: ['string', '#d4b4ff'], 水晶のアルペジオ: ['chime', '#99ffff'], 三弦の和音: ['chord', '#ed9bfc', 1],
   魚群返し: ['shoal', '#52eee7'], 三つ又突き: ['fork', '#ffda70'], 逆風の門: ['wind', '#ceff89'], 沖つ波: ['wave', '#36e4ff', 1],
   針走り: ['pin', '#e6cafa'], 黒弓の一閃: ['blade', '#ab90fb'], 仮面のカノン: ['thread', '#cc9dff'], 影縫い: ['cross', '#bf79ff', 1],
-  泡の檻: ['net', '#9fefff'], ひれ返し: ['arc', '#7edbff'], 深海のうた: ['chime', '#72aeff'], 天まで潮吹き: ['spout', '#67e9ff', 1],
+  泡の檻: ['cage', '#9fefff'], ひれ返し: ['arc', '#7edbff'], 深海のうた: ['song', '#72aeff'], 天まで潮吹き: ['spout', '#67e9ff', 1],
   ピーチトルネード: ['tornado', '#ff74b5', 1], 'デュー・オルタンシア': ['bloom', '#968aff', 1],
 });
 const BEAT_QUEST_PORT_KNOT = Object.freeze(['knot', '#ff89c6', 1]);
@@ -659,6 +659,57 @@ const beatQuestPortDraw = (g, box, look, t, finish) => {
     }
   };
   g.lineCap = 'round';
+  // 波の縁・花・本・氷・糸はそれぞれの輪郭を描く。技中に別の原画や面を読み足さない。
+  const petal = (x,y,d,a,c) => {
+    g.save(); g.translate(x,y); g.rotate(a);
+    g.beginPath(); g.moveTo(0,d);
+    g.bezierCurveTo(-d*1.1,-d*.34,-d*.43,-d*1.32,0,-d*.78);
+    g.bezierCurveTo(d*.42,-d*1.3,d*1.13,-d*.34,0,d);
+    g.fillStyle=c; g.fill(); g.strokeStyle='#fff5e7'; g.lineWidth=1; g.stroke();
+    line(0,d*.9,0,-d*.38,d*.09,'#fff9e8');g.restore();
+  };
+  const bubble = (x,y,d) => {
+    circle(x,y,d,color+'3b','#e8fcff',Math.max(1,d*.08));
+    g.beginPath(); g.arc(x,y,d*.73,3.52,4.49); g.strokeStyle='#fff'; g.lineWidth=d*.16; g.stroke();
+    circle(x+d*.4,y+d*.5,d*.12,'#ffe1fc');
+  };
+  const contact = (x,y,a,d) => {
+    // 中心の短い閃光を静止。大技でも持ち手・機構が見える範囲で止める。
+    g.save();g.translate(x,y);g.rotate(a);
+    for (let i=0;i<8;i++) {
+      const h = d*(i%2 ? .57 : i%4 ? .9 : 1.42);
+      g.rotate(tau/8);
+      g.beginPath();g.moveTo(-d*.17,d*.07);g.lineTo(0,-h);g.lineTo(d*.17,d*.07);
+      g.fillStyle=i%2?'#fffbd6':color;g.fill();
+      gem(0,0,h*.75,0,'#fffde8');
+    }
+    circle(0,0,d*.32,'#fff');g.restore();
+  };
+  const crest = (x,y,d,p,a) => {
+    g.save();g.translate(x,y);g.rotate(a);
+    for (let j=0;j<3;j++) {
+      const z=d*(1.18-j*.29);
+      g.beginPath();g.moveTo(-2*z,z*.2);
+      g.bezierCurveTo(-.3*z,-1.48*z,.68*z,-1.5*z,1.06*z,-.26*z);
+      g.bezierCurveTo(.16*z,-1.43*z,.2*z,.93*z,-2*z,z*.2);
+      g.fillStyle=j===0?'#1465be':j===1?color:'#ffffff';g.fill();
+      circle(z*(.58+j*.32),z*(-.88+.56*p),z*.11,'white');
+    }
+    g.restore();
+  };
+  const net = (x,y,d,p) => {
+    // 閉じる格子。輪の外へ糸を伸ばさない。
+    g.save(); g.translate(x,y); g.rotate(p*1.7);
+    const r=d*(.5+sin(p*2.62)*.9);
+    for (let j=-2;j<=2;j++) {
+      const v=r*j*.37,l=Math.sqrt(Math.max(0,r*r-v*v));
+      line(-l,v,l,v,3,color);line(v,-l,v,l,3,color);
+      line(-l,v,l,v,1,'#fff');line(v,-l,v,l,1,'#fff');
+    }
+    circle(0,0,r,null,'#fffdde',2);
+    for(let j=0;j<8;j++)circle(cos(j*tau/8)*r,sin(j*tau/8)*r,d*.074,'#fff7ba',color,1);
+    g.restore();
+  };
   // 潮は頭頂から。決着が早い時にも、先に潮が吹き上がる。
   if ((kind === 'spout' || finish) && t < 1360) {
     const [x,y] = spout, s = clamp((t - 162)/1080), h = Math.max(0,Math.min(y-8, unit*.37));
@@ -683,46 +734,108 @@ const beatQuestPortDraw = (g, box, look, t, finish) => {
       const halo = g.createRadialGradient(x,y,0,x,y,d*1.6);
       halo.addColorStop(0,'#ffffff'); halo.addColorStop(.27,color); halo.addColorStop(1,color+'00');
       circle(x,y,d*1.6,halo);
-      if (['thread','cord','string','chord','cross','fork','net'].includes(kind)) {
-        const count = kind === 'string' ? 0 : kind === 'net' ? 3 : 1;
+      if (kind === 'net' || kind === 'cage') {
+        if (kind === 'cage') bubble(x,y,d*1.23);
+        net(x,y,d,p);
+      } else if (kind === 'wave' || kind === 'arc' || kind === 'wind' || kind === 'spout') {
+        crest(x,y,d,p,a);
+        for (let j=0;j<5;j++) {
+          const q=clamp(p-.043*j), z=q*q, dx=x0+(x1-x0)*z, dy=y0+(y1-y0)*z+unit*bend*sin(q*Math.PI);
+          if (kind === 'wind') gem(dx,dy,d*.18,a+1.57,'#edffe6');
+          else if (q>0) bubble(dx,dy,d*(.21-j*.022));
+        }
+      } else if (kind === 'bundle' || kind === 'page' || kind === 'snow') {
+        g.save(); g.translate(x,y);g.rotate(.3+p*4.9);
+        const book=kind==='page';
+        for (let i=0;i<(kind==='snow'?3:1);i++){
+          g.translate(-d*.06,-d*.16);g.rotate(-.18);
+          g.beginPath();g.moveTo(-d,-d*.65);
+          g.quadraticCurveTo(0,-d*.92,d,-d*.65);g.quadraticCurveTo(d*.66,0,d,d*.65);
+          g.quadraticCurveTo(0,d*.89,-d,d*.65);g.quadraticCurveTo(-d*.72,0,-d,-d*.65);
+          g.fillStyle=book?'#4a478a':'#fff6e7';g.fill();
+          g.strokeStyle=book?'#ffe2af':'#c3906c';g.lineWidth=d*.074;g.stroke();
+          if(book){line(-d*.6,-d*.63,-d*.6,d*.64,d*.08,'#ffe3c3');line(0,0,d*.42,0,d*.25,'#fff4ca');}
+        }
+        g.restore();
+      } else if (kind === 'mast') {
+        const turn = a-(1-p)*1.25, l = d*(.65+p*2.2);
+        for (let i=0;i<3;i++) line(x,y,x-l*cos(turn),y-l*sin(turn),d*[.52,.43,.18][i],['#6b351e','#ed9651','#ffecaf'][i]);
+        for (const f of [.14,.72])line(x-l*f*cos(turn),y-l*f*sin(turn),x-l*(f+.05)*cos(turn),y-l*(f+.05)*sin(turn),d*.55,'#69352a');
+      } else if (kind === 'ring' || kind === 'cradle' || kind === 'eddy' || kind === 'orb' || kind === 'bubble') {
+        bubble(x,y,d*.7);
+        for(let j=0;j<3;j++){
+          const z=kind==='eddy'? -p*5 : p*3;
+          g.beginPath(); g.ellipse(x,y,d*(1.28-j*.21),d*(.4+j*.18),z+j*1.1,0,tau);
+          g.strokeStyle=j===1 ? '#fff' : color; g.lineWidth=2.5; g.stroke();
+          bubble(x+d*cos(z+j*2.1),y+d*.84*sin(z+j*2.1),d*.17);
+        }
+      } else if (kind === 'chime' || kind === 'song') {
+        for(let j=0;j<5;j++){
+          const q=clamp(p-.059*j),z=q*q,h=d*(j===0?.34:.24);
+          const dx=x0+(x1-x0)*z, dy=y0+(y1-y0)*z+d*.59*sin(q*15+j*1.48);
+          if(kind==='song'){
+            bubble(dx,dy,h*1.55);
+            circle(dx-.23*h,dy+.62*h,h*.42,'#fff');line(dx+.13*h,dy+.5*h,dx+.13*h,dy-.86*h,h*.21,'#fff');
+            line(dx+.13*h,dy-.86*h,dx+.87*h,dy-.45*h,h*.3,'#fff');
+          } else {
+            gem(dx,dy,h*2.13,-.27,'#fff');gem(dx,dy,h*1.84,-.27,'#287dbb');gem(dx,dy,h*1.43,-.27,'#d1faff');
+          }
+        }
+      } else if (['thread','cord','string','chord','cross','fork'].includes(kind)) {
+        const count = kind === 'string' ? 0 : 1;
         for (let j=-count;j<=count;j++) {
           const shift = d*j*.59, f = kind === 'cross' ? -shift : shift;
           g.beginPath(); g.moveTo(x0-shift*sin(a),y0+shift*cos(a));
           g.quadraticCurveTo((x0+x)/2,(y0+y)/2+sin(p*13+j)*d*h,x-f*sin(a),y+f*cos(a));
           g.strokeStyle = color; g.lineWidth = heavy ? 6 : 4; g.stroke();
           g.strokeStyle = '#fff'; g.lineWidth = 1.6; g.stroke();
-          if (kind === 'net') circle(x,y,d*(1+j*.27),null,color,2);
+          if (kind === 'chord') gem(x-f*sin(a),y+f*cos(a),d*.51,a,'#fffbd9');
         }
-      } else if (['pin','blade','mast','shadow','pincer','wind','wave'].includes(kind)) {
-        const split = kind === 'pincer' ? .99 : kind === 'wave' ? .37 : .13;
+      } else if (['pin','blade','shadow','pincer'].includes(kind)) {
+        const split = kind === 'pincer' ? 1.14-.83*p : .13;
         for (let j=-1;j<=1;j++) {
-          const angle = (kind === 'mast' ? 1.57 : a) + j*split, len = d*(j ? 1.7 : 2.65)*p;
+          const angle = a + j*split, len = d*(j ? 1.7 : 2.65)*p;
           line(x,y,x-len*cos(angle),y-len*sin(angle),d*(j ? .18 : .34),color);
           line(x,y,x-len*cos(angle),y-len*sin(angle),d*.084,'#fff');
         }
-      } else if (['chime','petal','tornado','leaf','bloom','shoal','ice','snow','page','bundle'].includes(kind)) {
-        const n = heavy ? 16 : 7;
+      } else if (['petal','tornado','leaf','bloom','shoal','ice'].includes(kind)) {
+        const n = heavy ? 12 : 7;
         for (let i=0;i<n;i++) {
           const angle = tau*i/n + p*5, z = kind === 'tornado' ? (i/n-.5)*3 : sin(angle);
           const dx = d*cos(angle)*(kind === 'tornado' ? (i/n+.5) : 1);
-          gem(x+dx,y+d*z,d*(heavy ? .45 : .32),angle, i%2 ? '#fffade' : color);
+          if (kind==='ice') {
+            gem(x+dx,y+d*z,d*.48,angle,'#fff'); gem(x+dx,y+d*z,d*.34,angle,'#7fdaff');
+          } else if (kind==='shoal') {
+            gem(x+dx,y+d*z,d*.45,a+1.57,color);
+            gem(x+dx-cos(a)*d*.46,y+d*z-sin(a)*d*.46,d*.16,a,'#fff');
+          } else {
+            petal(x+dx,y+d*z,d*(kind === 'bloom' ? .76 : .4),angle,i%2?'#ffe6ed':color);
+          }
         }
       } else {
         for (let j=1;j<=3;j++) circle(x,y,d*j*.38,null,j%2 ? color : '#fff',j===2 ? 2 : 4);
-        if (kind === 'eddy' || kind === 'cradle') {
-          for (let i=0;i<8;i++) circle(x + d*1.35*cos(i*2.4-p*8),y + d*.81*sin(i*2.4-p*8),d*.14,'#fff');
+        if (kind === 'knot') {
+          for(let i=0;i<5;i++)gem(x+cos(i*tau/5)*d,y+sin(i*tau/5)*d,d*.26,p*2,'#ffe8ba');
         }
       }
-      if (t >= 1350) {
-        circle(x1,y1,r*.71,'#fffefa');
-        for (let i=0;i<6;i++) gem(x1,y1,r*(i%2 ? 1.25 : 1.9),i*tau/12,'#fffbd9');
-      }
+      if (t >= 1350) contact(x1,y1,a,r);
     } else if (v < 1) {
       const z = 1-(1-v)**3;
       g.globalAlpha = 1-v;
       circle(x1,y1,r*(.7+2*z),null,color,Math.max(1,r*.23*(1-z)));
       circle(x1,y1,r*(.6+1.8*z),null,'white',2);
-      spray(x1,y1,z*.8,r*(heavy ? 4 : 3),heavy ? 28 : 14);
+      // 光が弾けたあとは技の主題が外側へ散る。
+      if (v < .43) {
+        const n = heavy ? 11 : 6;
+        for (let i=0;i<n;i++) {
+          const a=i*tau/n+.32, q=r*(1.5+z*1.6)*(i%2 ? .8 : 1.15);
+          const dx=x1+cos(a)*q, dy=y1+sin(a)*q+r*.4*v;
+          if (kind === 'petal' || kind === 'bloom' || kind === 'tornado') petal(dx,dy,r*.19,a+v*6,color);
+          else if (kind==='song'||kind==='spout'||kind==='cage'||kind==='wave') bubble(dx,dy,r*.12);
+          else gem(dx,dy,r*(.49-v),a+1.57,color);
+        }
+      }
+      spray(x1,y1,z*.8,r*(heavy ? 3.8 : 3),heavy ? 19 : 12);
       if (knot) {
         for (let i=-1;i<=1;i+=2) {
           g.beginPath(); g.moveTo(x1+z*r*1.9,y1+r*2.6*v*v);
@@ -755,7 +868,11 @@ const BeatQuestPortEffect = ({ look, last, speed }) => {
       };
       const art = root.querySelector('.bqpt-body');
       const origin = foe ? point(art,.43,.48) : point(root.querySelector('.hero'),.64,.44);
-      const ends = foe ? [...root.querySelectorAll('.bqp-hurt .h')].map(el => point(el)) : [point(art,knot ? .743 : .5,knot ? .724 : .50)];
+      // 味方は下揃え。画像を囲む枠の上の余白を除く。
+      const ends = foe ? [...root.querySelectorAll('.bqp-hurt .h')].map(el => {
+        const b = el.getBoundingClientRect();
+        return [b.left - rect.left + b.width / 2, b.bottom - rect.top - Math.min(b.width, b.height) * .54];
+      }) : [point(art,knot ? .743 : .5,knot ? .724 : .50)];
       box = { w,h,origin,ends,spout:point(art,.445,.149),knot,unit:Math.min(w,h) };
     };
     const tick = at => {
@@ -776,9 +893,9 @@ const BeatQuestPortEffect = ({ look, last, speed }) => {
 const BeatQuestPortActor = ({ b, log }) => {
   const p = b.foe.port, untie = log.port === 'untie' || log.port === 'finish';
   return <div className="bqpt-body">
-    <img src={beatQuestFoeImg(b.foe)} alt="" draggable={false} />
+    <img src={beatQuestFoeStageOf(b.foe)?.art.body || beatQuestFoeImg(b.foe)} alt="" draggable={false} />
     {p.no === 20 && b.foe.kind === 'boss' && untie ? <svg className="bqpt-sign" viewBox="0 0 1000 1000" aria-hidden="true"><BeatQuestPortKnot aim pull /></svg>
-      : b.foe.kind === 'boss' ? <BeatQuestPortSign foe={b.foe} /> : null}
+      : b.foe.kind === 'boss' ? <BeatQuestPortSign foe={b.foe} lit={p.no === 17 && beatQuestPortMarks(b)} /> : null}
   </div>;
 };
 const BEAT_QUEST_PORT_HIT_CSS = `
@@ -793,10 +910,22 @@ const BEAT_QUEST_PORT_HIT_CSS = `
 .mhqs[data-port-move] .shake{animation:mhqsQuake .45s var(--release) ease-out}
 .mhqs-foe[data-port-move] .bqpt-body,.mhqs-ally[data-port-move] .hero{animation:bqptThrow 2.15s ease-in-out both}
 .mhqs-ally[data-port-move] .hero{--dir:-1}
+.mhqs.bqp[data-port-move] .bqp-hurt.all .h{width:29cqw;margin:0;--throw:-8%}
+.mhqs.bqp[data-port-move="spout"] .bqpt-body{transform-origin:44.5% 14.9%;animation:bqptSpout 1.6s ease-in-out both}
+@keyframes bqptSpout{0%,100%{transform:none}28%{transform:rotate(-5deg)}65%{transform:rotate(3deg)}}
+@container bqps (min-aspect-ratio:1/1){
+ .mhqs.bqp[data-port-move] .bqp-hurt.all{left:2cqw;right:45cqw}
+ .mhqs.bqp[data-port-move] .bqp-hurt.all .h{width:16.6cqw}
+ .mhqs.bqp[data-port-move] .hero{left:2.5cqw;width:40cqw;height:80cqh}
+}
+@container bqps (max-aspect-ratio:1/1){
+ .mhqs.bqp[data-port-move] .shake .foe{left:9cqw;right:7cqw;top:15cqh;height:39cqh}
+ .mhqs.bqp[data-port-move] .hero{left:6cqw;bottom:7cqh;width:81cqw;height:40cqh}
+}
 .mhqs-ally[data-port-move] .bqpt-body,.mhqs.bqp[data-port-move] .bqp-hurt .ouch{animation:bqptFly .74s var(--release) both;transform-origin:50% 86%}
 .mhqs-ally[data-port-move] .bqpt-body{--dir:-1}
 .mhqs-ally[data-port-move][data-port-rescue] .bqpt-body{animation:bqptFloat .9s 1.51s both}
-@keyframes bqptThrow{0%,100%{transform:none}30%{transform:translate(calc(4% * var(--dir,1)),-4%) rotate(calc(6deg * var(--dir,1)))}55%,66%{transform:translate(calc(-4% * var(--dir,1)),1%) rotate(calc(-5deg * var(--dir,1)))}}
+@keyframes bqptThrow{0%,100%{transform:none}30%{transform:translate(calc(4% * var(--dir,1)),-4%) rotate(calc(6deg * var(--dir,1)))}55%,71%{transform:translate(calc(-4% * var(--dir,1)),1%) rotate(calc(-5deg * var(--dir,1)))}}
 @keyframes bqptFly{0%,3%{transform:none}31%{transform:translate(calc(var(--dir,1) * var(--throw)),-8%) rotate(calc(-9deg * var(--dir,1)))}66%{transform:translate(0,1%) rotate(2deg)}100%{transform:none}}
 @keyframes bqptFloat{38%{transform:translateY(-5%) rotate(3deg)}}
 @media(prefers-reduced-motion:reduce){.mhqs[data-port-move] :is(.shake,.bqpt-body,.hero,.bqp-hurt .ouch){animation:none!important}}
@@ -1871,27 +2000,29 @@ const BeatQuestPortKnot = ({ aim, pull = false }) => (
     </g> : null}
     <g className={pull ? 'bqpt-pull' : ''} fill="none" strokeLinecap="round">
       {[-1, 1].map((side) => <g key={side} transform={`scale(${side} 1)`}>
-        <path d="M0 0C-3-44 82-48 66-8Q56 15 0 0Q6 30 51 80" stroke="#291339" strokeWidth="23" />
-        <path d="M0 0C-3-44 82-48 66-8Q56 15 0 0Q6 30 51 80" stroke="#d375b4" strokeWidth="7" />
+        <path d={BEAT_QUEST_PORT_LOOP} stroke="#291339" strokeWidth="23" />
+        <path d={BEAT_QUEST_PORT_LOOP} stroke="#d375b4" strokeWidth="7" />
       </g>)}
       <circle r="17" fill="#fc9ebf" stroke="#351638" strokeWidth="8" />
     </g>
   </g>
 );
-const BeatQuestPortSign = ({ foe }) => {
+const BeatQuestPortSign = ({ foe, lit }) => {
   const p = foe.port;
   if (p.no === 20 && p.untied && !p.rest) return null;
   const sign = {
     14: () => p.acts % 3 === 2 ? <path d="M510 55h66v210l-33-32-33 32Z" fill="#eb4253" stroke="#ffdc6e" strokeWidth="7" /> : null,
     16: () => p.awake ? <path d="M687 67l57-45-22 69 50 12-80 50 19-54Z" fill="#ffdc66" stroke="#853133" strokeWidth="9" /> : null,
-    17: () => <g stroke={p.open ? '#ffef94' : '#98e6fa'} strokeWidth={p.open ? 9 : 4} strokeLinecap="round">
-      {[424, 464, 504].map((x, i) => <path key={x} d={`M${x} ${379 + i * 5}L${x - 14} ${624 + i * 12}`} />)}
+    17: () => <g strokeLinecap="round">
+      {[424, 464, 504].map((x, i) => {
+        const on = p.open || !!lit?.[i];
+        return <path key={x} d={`M${x} ${379 + i * 5}L${x - 14} ${624 + i * 12}`} stroke={on ? '#ffdf49' : '#98e6fa'} strokeWidth={on ? 11 : 4} />;
+      })}
     </g>,
     18: () => <path d="M42 810Q172 758 309 810T580 810T959 810V980H42Z" fill={foe.el === 'water' ? '#33e5ff55' : '#9bffd833'} />,
-    19: () => <g stroke="#29142e" strokeWidth="12" fill="none" strokeLinecap="round">
-      <path d="M347 872Q399 916 433 872Q549 822 648 889L674 868M373 895L336 918M414 872L460 842" />
-      <path d="M482 287l-38 46 57 8-21-56 126 53 98-83" />
-    </g>,
+    19: () => foe.hp > 0 ? <g stroke="#29142e" strokeWidth="12" fill="none" strokeLinecap="round">
+      {BEAT_QUEST_PORT_STRANDS.map(d => <path key={d} d={d} />)}
+    </g> : null,
     20: () => p.untied ? <g stroke="#b4f6ff" strokeWidth="7" fill="#65d4ff55"><circle cx="773" cy="702" r="67" /><circle cx="868" cy="607" r="31" /></g> : <BeatQuestPortKnot aim={p.rest} />,
   }[p.no];
   return sign ? <svg className="bqpt-sign" viewBox="0 0 1000 1000" aria-hidden="true">{sign()}</svg> : null;
@@ -1925,7 +2056,48 @@ const BEAT_QUEST_PORT_BATTLE_CSS = `
 .bqp-mem[data-port-mark]::after{position:absolute;content:"";z-index:2;right:3px;bottom:2px;width:12px;height:12px;background:#241643;border:2px solid #c1b3da;transform:rotate(45deg)}
 .bqp-mem[data-port-mark="lit"]::after{background:#ffdd62;border-color:white;box-shadow:0 0 5px #ffce3c}
 .bqp-mem[data-port-mark="thread"]::after{border-radius:50%;background:#ac76ec;border-color:#f5dcff;box-shadow:0 0 5px #b66aff}
-.bqv-camp .bqv-tech[data-port-attack] b>i::before{content:"弦 ";color:#ffe481}
+.bqv-camp .bqv-tech .bqpt-tech-mark{display:inline-grid;place-items:center;flex:none;grid-area:icon;width:17px;height:17px;border-radius:4px;background:#ffde67;color:#3c2413;box-shadow:0 0 0 1px #4e3517,inset 0 0 0 1px #fff3a6;font:900 13px/1 sans-serif}
+.bqv-camp .bqv-tech[data-port-attack="的"] .bqpt-tech-mark{border-radius:50%;background:#ffa6d2;color:#50172f;box-shadow:0 0 0 1px #641f50,inset 0 0 0 1px #fff3f8}
+/* 港の山場。小さい縦でも山場の画像・関節の面・印を正方形のまま重ねる。
+   高い縦は手前の2体を左に寄せ、低い縦は左から予測・仲間・敵の順。 */
+.bqv-camp .bqp-main[data-port-boss] .bqp-field .bqp-foe-art.bqfl{width:var(--z);height:var(--z)}
+@container bqcamp (min-height:656px) and (max-aspect-ratio:1/1){
+ .bqp-main[data-port-boss] .bqp-field .bqp-foe-art.bqfl{left:min(calc(100cqw - var(--z)),calc(66cqw - var(--z)/2))}
+ .bqp-main[data-port-boss] .bqp-field .bqp-allies :is(.p1,.p2){height:21cqh;width:22cqw;bottom:10cqh}
+ .bqp-main[data-port-boss] .bqp-field .bqp-allies .p1{left:40cqw;bottom:21cqh}
+ .bqp-main[data-port-boss] .bqp-field .bqp-allies .p2{left:55cqw;bottom:12cqh}
+ .bqp-main[data-port-boss] .bqp-field .bqp-allies .p0{width:43cqw;height:45cqh;bottom:9cqh}
+ .bqp-main[data-port-boss="14"] .bqp-field .bqp-foe-art.bqfl{--z:min(69cqh,64cqw);top:16cqh;left:calc(99cqw - var(--z))}
+ .bqp-main[data-port-boss="14"] .bqp-field .bqp-allies .p2{left:44cqw;bottom:2cqh}
+ .bqp-main[data-port-boss] .bqp-field .bqp-order{left:33cqw;right:auto;gap:2px}
+ .bqv-camp .bqp-main[data-port-boss] .bqp-field .bqp-pred{display:flex;flex-wrap:wrap;bottom:1cqh;left:6px;right:auto;max-width:52cqw;gap:1px 4px;align-items:center;text-align:left}
+ .bqv-camp .bqp-main[data-port-boss] .bqp-field .bqp-pred small i{display:none}
+ .bqv-camp .bqp-main[data-port-boss] .bqp-field .bqp-pred b{font-size:min(25px,calc(184px/var(--n)))}
+ .bqv-camp .bqp-main[data-port-boss] .bqp-field .bqp-pred .x{flex-basis:100%;margin-top:0;justify-content:flex-start;flex-wrap:wrap;gap:1px 4px}
+ .bqv-camp .bqp-main[data-port-boss] .bqp-field .bqp-pred em{padding:1px 3px;font-size:11px}
+}
+@container bqcamp (max-height:655px) and (max-aspect-ratio:1/1){
+ .bqv-camp .bqp-main[data-port-boss] .bqv-panel{gap:3px;padding-block:3px max(4px,var(--mh-sa-bottom,0px))}
+ .bqv-camp .bqp-main[data-port-boss] .bqv-techs{row-gap:3px}
+ .bqv-camp .bqp-main[data-port-boss] .bqv-tech:has(>.arm):not(.rest){padding-block:3px}
+ .bqv-camp .bqp-main[data-port-boss] .bqp-field:not(.foeturn) .bqp-foe-art.bqfl{--z:min(36cqw,calc(100cqh - 64px));left:calc(98cqw - var(--z));top:calc(99cqh - var(--z))}
+ .bqv-camp .bqp-main[data-port-boss] .bqp-field:not(.foeturn) .p0{left:32cqw;width:32cqw;height:min(56cqh,calc(100cqh - 72px));bottom:1cqh}
+ .bqv-camp .bqp-main[data-port-boss] .bqp-field:not(.foeturn) .bqp-order{top:48px;left:38cqw}
+ .bqv-camp .bqp-main[data-port-boss] .bqp-field .bqp-order img{width:18px;height:18px}
+ .bqv-camp .bqp-main[data-port-boss] .bqp-field .bqp-order :is(.now img,img.now){width:23px;height:23px}
+ .bqv-camp .bqp-main[data-port-boss] .bqp-field:not(.foeturn) .bqp-sub{top:47px;gap:0}
+ .bqv-camp .bqp-main[data-port-boss] .bqp-field .bqp-sub .bqp-next{margin-top:1px;padding:1px 5px;line-height:1.05;row-gap:0}
+ .bqv-camp .bqp-main[data-port-boss] .bqp-field .bqp-sub .bqp-next img{width:15px;height:15px}
+ .bqv-camp .bqp-main[data-port-boss] .bqp-field .bqp-sub .bqp-next strong{font-size:13px}
+ .bqv-camp .bqp-main[data-port-boss] .bqp-field .bqp-pred{left:4px;bottom:2px;right:auto;text-align:left;align-items:flex-start;flex-flow:column nowrap;gap:0;max-width:33cqw}
+ .bqv-camp .bqp-main[data-port-boss] .bqp-field .bqp-pred em{position:absolute;top:0;left:43px;padding:0 3px;border-width:1px;font-size:10px;line-height:1.1}
+ .bqv-camp .bqp-main[data-port-boss] .bqp-field .bqp-pred b{font-size:min(19px,calc(149px/var(--n)));line-height:1.12}
+ .bqv-camp .bqp-main[data-port-boss] .bqp-field .bqp-pred small{font-size:10px;line-height:1.13}
+ .bqv-camp .bqp-main[data-port-boss] .bqp-field .bqp-pred .x{display:contents}
+ .bqv-camp .bqp-main[data-port-boss] .bqp-field .bqp-pred small.cr{white-space:normal;text-wrap:balance;max-width:32cqw;word-break:keep-all;letter-spacing:-.02em}
+ .bqv-camp .bqp-main[data-port-boss] .bqp-field .bqp-pred small.cr strong{margin-left:1px;font-size:12px}
+ .bqv-camp .bqp-main[data-port-boss] .bqp-field.foeturn .bqp-foe-art.bqfl{--z:min(40cqw,calc(100cqh - 73px));top:calc(100cqh - var(--z) - 22px);left:calc(66cqw - var(--z)/2)}
+}
 @media(max-width:359px){.bqv-mast .bqpt-cue small{font-size:10px;letter-spacing:-.04em}}
 @media(prefers-reduced-motion:reduce){.bqpt-aim{animation:none}}
 `;
@@ -1952,7 +2124,7 @@ const BeatQuestPolishField = ({ b, pred, fp, active, icons, wide }) => {
   return (
     <div className={`bqp-field${foeTurn ? ' foeturn' : ''}`} data-port-fin={beatQuestPortBoss(b)?.no === 20 && !b.foe.port.untied || undefined}>
       <i className="bqp-sky" aria-hidden="true" /><i className="bqp-near" aria-hidden="true" />
-      {foeStage ? <BeatQuestFoeStage foe={b.foe} stage={foeStage} turn={foeTurn} down={b.killed || hp <= 0} /> : <><i className="bqfl-sun" aria-hidden="true" /><div className="bqp-foe-art"><BeatQuestBodyImage sp={b.foe.look || b.foe.sp} className={`art${b.killed || hp <= 0 ? ' down' : ''}`} src={beatQuestMonImg(b.foe.look || b.foe.sp)} />{b.killed || hp <= 0 || Object.prototype.hasOwnProperty.call(BEAT_QUEST_BODY_ANCHORS, b.foe.look || b.foe.sp) ? null : <BeatQuestFoeLight src={beatQuestMonImg(b.foe.look || b.foe.sp)} />}</div></>}
+      {foeStage ? <BeatQuestFoeStage foe={b.foe} stage={foeStage} turn={foeTurn} lit={beatQuestPortBoss(b)?.no === 17 && beatQuestPortMarks(b)} down={b.killed || hp <= 0} /> : <><i className="bqfl-sun" aria-hidden="true" /><div className="bqp-foe-art"><BeatQuestBodyImage sp={b.foe.look || b.foe.sp} className={`art${b.killed || hp <= 0 ? ' down' : ''}`} src={beatQuestMonImg(b.foe.look || b.foe.sp)} />{b.killed || hp <= 0 || Object.prototype.hasOwnProperty.call(BEAT_QUEST_BODY_ANCHORS, b.foe.look || b.foe.sp) ? null : <BeatQuestFoeLight src={beatQuestMonImg(b.foe.look || b.foe.sp)} />}</div></>}
       <div className="bqp-allies" aria-hidden="true">
         {b.members.map((m, i) => <div key={i} className={`f p${i === front ? 0 : rest.indexOf(i) + 1}${n === 1 ? ' solo' : ''}${m.wield ? ` armed${m.sp === 'Tiger' ? '' : ' side'}${i !== front && b.members[front].sp === 'Tiger' ? ' hi' : ''}` : ''}`}><BeatQuestSceneArt m={m} size={BEAT_QUEST_POLISH_ART} className={m.hp <= 0 ? 'down' : ''} /></div>)}
       </div>
@@ -2037,7 +2209,7 @@ const BeatQuestBattleView = ({ b, pred, live, showLog = true, panel = null, cueP
   ) : null;
   const backdrop = beatQuestStoryBattleBgStyle(b);
   if (!live && beatQuestPolishMode() === 'new') return (
-    <div className={`bqv-main bqp-main${wide ? ' bqp-wide' : ''}`} data-bq-turn={active ? active.who : undefined} style={backdrop}>
+    <div className={`bqv-main bqp-main${wide ? ' bqp-wide' : ''}`} data-bq-turn={active ? active.who : undefined} data-port-boss={beatQuestPortBoss(b)?.no} style={backdrop}>
       <BeatQuestPolishField b={b} pred={pred} fp={fp} active={active} icons={icons} wide={wide} />
       <div className="bqp-party" style={{ '--n': b.members.length }}>
         {b.members.map((m, i) => <BeatQuestPolishMem key={i} m={m} portMark={beatQuestPortMemberMark(b, i)} now={!!(active && active.who === 'ally' && active.i === i)} foeEl={foeEl} inc={fp ? fp.inc[i] : null} hate={Array.isArray(b.hate) ? b.hate[i] : 0} aimed={!!fp && fp.target !== 'all' && fp.aim === i} ex={b.armed && Number.isFinite(m.x) ? { id: `${beatQuestExSeenKey(b)}|${i}`, trio: exTrio, wait: cuePaused, ready: exReady.includes(i), on: exPick.includes(i), onPick: onEx ? () => onEx(i) : null } : null} />)}
@@ -3490,7 +3662,6 @@ const BeatQuestBattle = ({ st, onBack, onPlay, onLapMap = null }) => {
   const lostNote = lost && lost === sceneKey ? <p role="alert" data-beat-quest-turn-lost style={{ flex: 'none', padding: '5px 8px', background: '#562314', color: '#fff3d7', fontSize: 13, fontWeight: 700, lineHeight: 1.35, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8 }}><span style={wideNow ? { minWidth: 0, wordBreak: 'keep-all' } : { whiteSpace: 'nowrap' }}>{BEAT_QUEST_TURN_LOST.again && wideNow ? <>保存<wbr />できませんでした</> : 'この番を保存できませんでした'}</span>{BEAT_QUEST_TURN_LOST.again ? <button type="button" className="bqv-notes-btn" style={{ flex: 'none', whiteSpace: 'nowrap' }} data-beat-quest-turn-again disabled={saving} onClick={() => { const again = BEAT_QUEST_TURN_LOST.again; if (!again || saving) return; setSaving(true); void again().catch(() => {}).then(() => setSaving(false)); }}>もう一度保存</button> : null}</p> : null;
   const effectKnob = (info) => notesReady ? <button type="button" className="bqv-notes-btn" data-bq-battle-effect aria-haspopup="dialog" onClick={(e) => showNote(e, { kind: 'effect', ...info })}>効果</button> : null;
   const portCue = b.foe.port && beatQuestPortNotice(b);
-  const strings = b.foe.port?.no === 17 && b.foe.kind === 'boss';
   const panel = lapUi.view ? <BeatQuestLapPanel b={b} st={st} view={lapUi.view} knobs={knobs} busy={lapUi.busy} bad={lapUi.bad} onStop={lapUi.stop} onPlayBoss={lapUi.playBoss} onAutoBoss={lapUi.autoBoss} onNext={lapUi.next} onMap={lapUi.map} /> : (
     <div className="bqv-panel">
         {b.over && run && Array.isArray(run.drop) && run.drop.length && !run.dropTaken ? (<>
@@ -3523,9 +3694,11 @@ const BeatQuestBattle = ({ st, onBack, onPlay, onLapMap = null }) => {
           {lostNote}
           <div className="head bqv-noted-head" style={lostHead ? { display: 'none' } : undefined}><div><h3><span {...beatQuestNmFit(`${nameOf(mem)}の`)}>{nameOf(mem)}<i>の</i></span><span>行動</span></h3><small>ガッツ {gutsOf(mem)}</small></div>{knobs}</div>
           <div data-beat-quest-techs className="bqv-techs">
-            {techs.map((t, k) => { const cnt = typeof beatQuestTalentCount === 'function' && beatQuestTalentCount(b, now.i, t), boost = !cnt && beatQuestPerkOn() ? beatQuestPerkBoost(b, now.i, t) : ''; return ( // cnt … 専用武器の今の数(大槌「ドン 1/3」)・boost … 今効いている能力
-              <button key={t.id} type="button" className="bqv-tech" data-port-attack={strings && beatQuestPortAttack(t) ? '' : undefined} aria-pressed={pick === k} disabled={!canUse(mem, t)} onClick={() => setPick(k)}>
-                <b><svg viewBox="0 0 32 32" aria-hidden="true" focusable="false">{BEAT_QUEST_ACT_ICON[beatQuestActTone(t)]}</svg><em><BeatQuestTechNm name={t.name} /></em><i>{`ランク${beatQuestTechRank(t)}`}</i></b>
+            {techs.map((t, k) => { const cnt = typeof beatQuestTalentCount === 'function' && beatQuestTalentCount(b, now.i, t), boost = !cnt && beatQuestPerkOn() ? beatQuestPerkBoost(b, now.i, t) : '';
+              const mark = beatQuestPortTechMark(b, mem, t);
+              return ( // cnt … 専用武器の今の数(大槌「ドン 1/3」)・boost … 今効いている能力
+              <button key={t.id} type="button" className="bqv-tech" data-port-attack={mark} aria-pressed={pick === k} disabled={!canUse(mem, t)} onClick={() => setPick(k)}>
+                <b>{mark ? <span className="bqpt-tech-mark">{mark}</span> : <svg viewBox="0 0 32 32" aria-hidden="true" focusable="false">{BEAT_QUEST_ACT_ICON[beatQuestActTone(t)]}</svg>}<em><BeatQuestTechNm name={t.name} /></em><i>{`ランク${beatQuestTechRank(t)}`}</i></b>
                 {twinArm(t, techs.filter((x) => x.name === t.name))}
                 {beatQuestPolishMode() === 'new' ? <span className="bqp-nums"><span>威力<strong>{t.power}</strong></span><span>ガッツ<strong>{beatQuestTechCost(t)}</strong></span><BeatQuestFlames n={beatQuestHateFlames(mem.sp, t)} size={9} /></span> : null}
                 <small className="old">威力 {t.power}<span className="hb">・{BEAT_QUEST_HABIT_NAME[t.habit] || ''}</span>・<em>ガッツ {beatQuestTechCost(t)}</em><span className="fl"><BeatQuestFlames n={beatQuestHateFlames(mem.sp, t)} size={9} /></span></small>

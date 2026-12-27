@@ -12,6 +12,14 @@ const BEAT_QUEST_STAND_ART = Object.freeze({
   npc_net: { src: () => assistantById('npc_net').image },
   npc_minion: { src: () => 'images/monsters/bq-blackband-member.png' },
   npc_mia: { src: () => 'images/monster-body-s/Mia.webp' },
+  port_keeper: { src: () => BEAT_QUEST_STORY_ART[12] },
+  port_hauler: { src: () => BEAT_QUEST_STORY_ART[13] },
+  port_sleeper: { src: () => BEAT_QUEST_STORY_ART[16] },
+  port_harp: { src: () => 'images/monsters/bq-tsukumo-harp.png' },
+  port_gate: { src: () => BEAT_QUEST_STORY_ART[18] },
+  port_whale: { src: () => BEAT_QUEST_STORY_ART[20] },
+  port_shadow: { src: () => BEAT_QUEST_STORY_ART[20] },
+  port_knot: { src: () => BEAT_QUEST_STORY_ART[20] },
 });
 //   台本の行の roll:[[助手の id, 役], …] … ゲーム画面の枠の中に、絵・名前・役が1人ずつ順に映る(押せば待たずに次の行へ)
 const BeatQuestCastRoll = ({ roll, wide }) => <div data-bq-roll data-wide={wide ? '' : undefined}>{roll.map(([id, role], i) => { const w = assistantById(id); return w ? <div key={id} style={{ '--i': i }}><AssistantFace who={w} size={56} accent={w.accent} expression="happy" /><p><b>{w.name}</b><small>{role}</small></p></div> : null; })}</div>;
@@ -21,11 +29,18 @@ const beatQuestStandAt = (script, step) => {
   return ids.filter((id) => Object.prototype.hasOwnProperty.call(BEAT_QUEST_STAND_ART, id));
 };
 // 港の合図。灯台で見た白い手袋が、最後のひれの合図と同じ間で大きく2度動いて休む。
-const BeatQuestPortCue = ({ cue, wide, distant }) => (
-  <div data-bq-port-cue={cue} data-wide={wide ? '' : undefined} data-distant={distant ? '' : undefined} aria-hidden="true">
+const BeatQuestPortCue = ({ cue, wide, distant, loan }) => (
+  <div data-bq-port-cue={cue} data-wide={wide ? '' : undefined} data-distant={distant ? '' : undefined} data-loan={loan ? '' : undefined} aria-hidden="true">
     {cue === 'glove' ? <svg viewBox="0 0 64 72" width="64" height="72" fill="#fffef4" stroke="#565686" strokeWidth="2.6" strokeLinejoin="round">
       <path d="M19 57C17 46 5 39 5 31C6 26 11 26 16 31L20 35L13 14C11 6 19 4 22 12L27 25L25 8C24 1 33 1 34 8L36 24L39 11C41 4 49 7 48 14L45 29L50 20C54 14 61 18 58 25C55 34 50 49 43 57Z"/>
       <rect x="16" y="55" width="31" height="12" rx="5"/>
+    </svg> : null}
+    {cue === 'bow' ? <svg viewBox="0 0 214 48" width="214" height="48" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M28 36L202 20" fill="none" stroke="#493624" strokeWidth="6"/>
+      <path d="M28 36L202 20" fill="none" stroke="#fff3ce" strokeWidth="3"/>
+      <path d="M11 25Q117 18 203 5L205 20L199 21L195 13Q106 25 11 31Z" fill="#b16838" stroke="#412430" strokeWidth="2"/>
+      <path d="M18 26L46 24L45 36L20 39Z" fill="#231e38" stroke="#d3a358" strokeWidth="2"/>
+      <circle cx="30" cy="32" r="2.5" fill="#ffe099"/>
     </svg> : null}
   </div>
 );
@@ -33,6 +48,8 @@ const BeatQuestStoryStand = ({ script, step, port = false }) => {
   const wide = useBeatQuestWideView(); // 横画面(縦横ボタンで回した横も)
   const line = script[step] || {}, cue = port && line.portFx;
   const ids = port && (line.weaponArt || line.memory || line.bandBig) ? [] : beatQuestStandAt(script, step);
+  // portArt はその行で指をさす相手。戦う時の原画を見せ、台詞と顔は話している人のままにする。
+  if (port && ids.length === 1 && Object.prototype.hasOwnProperty.call(BEAT_QUEST_STAND_ART, line.portArt)) ids.push(line.portArt);
   const mood = (id) => {
     for (let i = step; i >= 0; i--) {
       if (script[i]?.who === id) return script[i].e || 'normal';
@@ -47,9 +64,12 @@ const BeatQuestStoryStand = ({ script, step, port = false }) => {
     {ids.length ? <div data-bq-stand={ids.length} data-bq-port={port ? '' : undefined} data-wide={wide ? '' : undefined} aria-hidden="true">{ids.map((id, i) => {
       const a = BEAT_QUEST_STAND_ART[id], now = line.who === id;
       const side = port ? (i === 1 || (ids.length === 1 && id === 'npc_mia') ? 'r' : 'l') : a.side;
-      return <span key={id} data-cast={port ? id : undefined} className={`${side}${now ? ' now' : line.who ? ' off' : ''}`}><img src={a.src(mood(id))} alt="" draggable={false} /></span>;
+      return <span key={id} data-cast={port ? id : undefined} className={`${side}${now ? ' now' : line.who && id !== line.portArt ? ' off' : ''}`}>
+        <img src={a.src(mood(id))} alt="" draggable={false} />
+        {id === 'port_knot' && typeof BeatQuestPortKnot === 'function' ? <svg viewBox="0 0 1000 1000" preserveAspectRatio="xMidYMax meet"><BeatQuestPortKnot aim /></svg> : null}
+      </span>;
     })}</div> : null}
-    {cue ? <BeatQuestPortCue key={step} cue={cue} wide={wide} distant={cue === 'glove' && script.some((row) => row.bg === 'bq2_fog_bridge')} /> : null}
+    {cue ? <BeatQuestPortCue key={cue === 'night' ? 'night' : step} cue={cue} wide={wide} distant={cue === 'glove' && script.some((row) => row.bg === 'bq2_fog_bridge')} loan={cue === 'glove' && line.band} /> : null}
     {roll ? <BeatQuestCastRoll roll={roll} wide={wide} /> : null}
     {line.cut === 'slide' ? <i key={`cut${step}`} data-bq-cut aria-hidden="true" /> : null}
   </>);
@@ -79,25 +99,34 @@ const BEAT_QUEST_STAND_CSS = `
 `;
 // 桟橋の霧は枠の内側いっぱい。題字の下から地の文を置き、横ではその下に合図の場所を残す。
 const BEAT_QUEST_PORT_CSS = `
-[data-event-story]:has([data-bq-port],[data-bq-port-cue="pearl"]) [data-story-banner]:not([data-story-banner-big]){top:calc(var(--mh-sa-top,0px) + 31px)!important;translate:0 50%}
+[data-event-story^="bq_ch2_ep"] [data-story-speaker="issa"] [data-assistant-face] img{object-fit:cover!important;object-position:50% 0!important}
+[data-event-story]:has([data-bq-port],[data-bq-port-cue="pearl"],[data-bq-port-cue][data-loan]) [data-story-banner]:not([data-story-banner-big]){top:calc(var(--mh-sa-top,0px) + 31px)!important;translate:0 50%}
+/* ワトソンくんの言葉は上段。実測した吹き出しの下端から地の文と人物を並べる。 */
+[data-event-story^="bq_ch2_ep"][data-story-has-stage]:has([data-bq-port]) [data-story-banner]:not([data-story-banner-big]){top:calc(var(--story-stage-bottom,136px) + 14px)!important;translate:0 50%}
+[data-event-story^="bq_ch2_ep"][data-story-has-stage]:has([data-story-banner]) [data-bq-stand][data-bq-port]:not([data-wide]){top:calc(var(--story-stage-bottom,136px) + 148px)}
+[data-event-story]:has([data-bq-port-cue="bow"]) [data-story-speaker="npc_minion"] [data-assistant-face] img{transform:scale(2.05);transform-origin:59% 39%}
+[data-bq-port-cue="bow"]{display:grid;place-items:center;background:radial-gradient(ellipse at center,#ffeacc98,transparent 51%)}
 [data-bq-stand][data-bq-port] span{width:50%;height:96%;bottom:0}
 [data-bq-stand][data-bq-port] .l{left:0}
 [data-bq-stand][data-bq-port] .r{right:0;left:auto;margin:0}
 [data-bq-stand][data-bq-port] span img{width:100%;height:100%;object-fit:contain;object-position:50% 100%}
+[data-bq-port] [data-cast="port_shadow"] img{filter:brightness(.2);opacity:.7}
+[data-bq-port] [data-cast="port_knot"] svg{position:absolute;inset:0;width:100%;height:100%}
 [data-bq-stand][data-bq-port][data-wide] span{width:max(0px,calc((100% - 28rem) / 2));height:94%;bottom:2%}
 [data-bq-stand][data-bq-port][data-wide] .l img{max-height:100%}
 [data-bq-stand][data-bq-port]:not([data-wide]){top:calc(var(--mh-sa-top,0px) + 16px)}
-[data-event-story]:has([data-story-banner]) [data-bq-stand][data-bq-port]:not([data-wide]){top:calc(var(--mh-sa-top,0px) + 158px)}
+[data-event-story]:has([data-story-banner],[data-story-stage]) [data-bq-stand][data-bq-port]:not([data-wide]){top:calc(var(--mh-sa-top,0px) + 158px)}
 [data-bq-port-cue]{pointer-events:none;position:absolute;z-index:1;inset:var(--mh-sa-top,0px) 0 var(--story-sheet-h,50vh);overflow:hidden}
-[data-bq-port-cue]:is([data-bq-port-cue="fog"],[data-bq-port-cue="clear"],[data-bq-port-cue="night"],[data-bq-port-cue="lamp"]){inset:calc(var(--mh-sa-top,0px) + 10px) 10px 10px;border-radius:16px}
+[data-bq-port-cue]:is([data-bq-port-cue="fog"],[data-bq-port-cue="clear"],[data-bq-port-cue="night"],[data-bq-port-cue="lamp"],[data-bq-port-cue="beacon"],[data-bq-port-cue="breath"]){inset:calc(var(--mh-sa-top,0px) + 10px) 10px 10px;border-radius:16px}
 [data-bq-port-cue="fog"]::before,[data-bq-port-cue="clear"]::before,[data-bq-port-cue="clear"]::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#f1fbffef,#d5eeff70 52%,#f1fbffef);animation:bqFogIn 1.7s ease-out both}
-[data-bq-port-cue="clear"]::before{right:46%;animation:bqFogOut 1.8s ease-out both}
-[data-bq-port-cue="clear"]::after{left:46%;animation:bqFogOut 1.8s ease-out both;--exit:105%}
-[data-bq-port-cue="glove"] svg,[data-bq-port-cue="note"]::before,[data-bq-port-cue="pearl"]::before{position:absolute;bottom:27%;left:calc(50% - 28px);width:56px;height:60px;transform-origin:50% 92%;animation:bqGlove 2.4s ease-in-out both}
+[data-bq-port-cue="clear"]::before{right:27%;background:linear-gradient(90deg,#f1fbff,#dfecffd9 43%,transparent);animation:bqFogOut 1.8s ease-out both}
+[data-bq-port-cue="clear"]::after{left:27%;background:linear-gradient(-90deg,#f1fbff,#dfecffd9 43%,transparent);animation:bqFogOut 1.8s ease-out both;--exit:105%}
+[data-bq-port-cue="glove"] svg,[data-bq-port-cue="note"]::before,[data-bq-port-cue="pearl"]::before,[data-bq-port-cue="pearl"]::after{position:absolute;bottom:27%;left:calc(50% - 28px);width:56px;height:60px;transform-origin:50% 92%;animation:bqGlove 2.4s ease-in-out both}
 [data-bq-port-cue="note"]::before,[data-bq-port-cue="pearl"]::before{content:"";height:56px;border-radius:50%;box-shadow:inset 0 0 8px #acfbff,0 0 20px #55e3ff;background:#ccfbff70 url(images/beat-quest-materials/bq_mat_note.webp) center/78% no-repeat;animation:bqPearl 1.4s ease-out both}
-[data-bq-port-cue="pearl"]::before{animation-delay:.9s;background-image:radial-gradient(ellipse at 34% 20%,white,transparent 21%)}
+[data-bq-port-cue="pearl"]::before{background-image:radial-gradient(ellipse at 34% 20%,white,transparent 21%);animation:bqPortPop .8s .43s ease-out both}
+[data-bq-port-cue="pearl"]::after{content:"";background:url(images/beat-quest-materials/bq_item_shard.webp) center/82% no-repeat,radial-gradient(ellipse,#faffff 5%,#7efaff80 45%,transparent 70%);animation:bqPearl .6s .92s ease-out both}
 [data-bq-port-cue="glove"],[data-bq-port-cue="note"],[data-bq-port-cue="pearl"]{z-index:3}
-@media(max-height:640px) and (orientation:portrait){[data-bq-port-cue="glove"] svg,[data-bq-port-cue="note"]::before,[data-bq-port-cue="pearl"]::before{bottom:13%}}
+@media(max-height:640px) and (orientation:portrait){[data-bq-port-cue="glove"] svg,[data-bq-port-cue="note"]::before,[data-bq-port-cue="pearl"]::before,[data-bq-port-cue="pearl"]::after{bottom:13%}}
 /* 霧の橋から見える合図は灯台の窓辺。背景が縦に合わせて広がる分だけ中央から右へ。 */
 [data-bq-port-cue][data-distant]:not([data-wide]) svg{width:32px;height:34px;top:max(114px,calc(var(--mh-vh,100vh) * .14));bottom:auto;left:calc(50% + var(--mh-vh,100vh) * .08 - 16px)}
 @media(max-width:360px){
@@ -105,18 +134,24 @@ const BEAT_QUEST_PORT_CSS = `
   [data-event-story]:has([data-bq-port]):has([data-story-figures]) [data-story-banner]:not([data-story-banner-big]){font-size:15px!important;line-height:1.33!important}
 }
 [data-event-story]:has([data-bq-port-cue][data-wide]) [data-story-banner]:not([data-story-banner-big]){font-size:15px!important;line-height:1.33!important}
-[data-bq-port-cue="glove"][data-wide] svg,[data-bq-port-cue="note"][data-wide]::before,[data-bq-port-cue="pearl"][data-wide]::before{left:calc(50% - 22px);bottom:5px;width:44px;height:45px}
+[data-bq-port-cue="glove"][data-wide] svg,[data-bq-port-cue="note"][data-wide]::before,[data-bq-port-cue="pearl"][data-wide]::before,[data-bq-port-cue="pearl"][data-wide]::after{left:calc(50% - 22px);bottom:5px;width:44px;height:45px}
+[data-bq-port-cue="glove"][data-loan] svg{width:78px;height:84px;left:calc(50% - 39px);bottom:15%;animation:bqStandIn .45s ease-out both}
+@media(min-height:641px) and (orientation:portrait){[data-bq-port-cue="glove"][data-loan] svg{bottom:33%}}
+[data-bq-port-cue="glove"][data-loan][data-wide] svg{bottom:12px}
+[data-event-story]:has([data-bq-port-cue="window"],[data-bq-port-cue="note"]) [data-story-banner]{background:linear-gradient(145deg,#345974f5,#102738f0)!important;border-color:#b4edff!important}
 [data-bq-port-cue="splash"]{background:url(images/fx/battle/water-splash.webp) center/contain no-repeat;animation:bqSplash 1.35s ease-out both}
 [data-bq-port-cue="lamp"]{background:radial-gradient(ellipse at 50% 26%,#fff7bdce,transparent 48%);animation:bqFogIn 1.2s ease-in both}
+[data-bq-port-cue="keeper"]{background:radial-gradient(ellipse at 77% 78%,#9aedffb8,transparent 34%)}
 [data-bq-port-cue="beacon"]::before{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 42%,#fff0b798 51%,transparent 58%);animation:bqPortBeam 2.8s ease-in-out both}
 [data-bq-port-cue="breath"]{background:linear-gradient(transparent,#b3e1ffa6);animation:bqPortBreath 3.1s ease-in-out both}
-[data-bq-port-cue="night"]{background:#060b25a6;animation:bqFogIn 1.5s ease-in both}
+[data-bq-port-cue="night"]{background:linear-gradient(125deg,#060b25a6,#060b25e6);animation:bqFogIn 1.5s ease-in both}
 @keyframes bqPortBeam{0%,100%{transform:translateX(-80%)}50%{transform:translateX(70%)}}
 @keyframes bqPortBreath{0%,100%{opacity:0;transform:translateY(12%)}50%{opacity:.85;transform:translateY(0)}}
 @keyframes bqFogIn{from{opacity:0}}
 @keyframes bqFogOut{to{transform:translateX(var(--exit,-105%));opacity:0}}
 @keyframes bqGlove{0%,34%,68%,100%{transform:rotate(0)}17%{transform:rotate(-48deg)}51%{transform:rotate(48deg)}}
+@keyframes bqPortPop{0%{opacity:0;transform:scale(.25)}60%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(1.4)}}
 @keyframes bqPearl{from{opacity:0;transform:translateY(50px) scale(.2)}}
 @keyframes bqSplash{0%{opacity:0;transform:scale(.25)}36%{opacity:1}100%{opacity:0;transform:scale(1.55)}}
-@media(prefers-reduced-motion:reduce){[data-bq-port-cue],[data-bq-port-cue] svg,[data-bq-port-cue]::before,[data-bq-port-cue]::after{animation:none}[data-bq-port-cue="clear"],[data-bq-port-cue="splash"]{display:none}}
+@media(prefers-reduced-motion:reduce){[data-bq-port-cue],[data-bq-port-cue] svg,[data-bq-port-cue]::before,[data-bq-port-cue]::after{animation:none!important}[data-bq-port-cue="clear"],[data-bq-port-cue="splash"]{display:none}}
 `;

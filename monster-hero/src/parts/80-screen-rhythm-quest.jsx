@@ -1909,6 +1909,7 @@ const BEAT_QUEST_UNLOCK_SCENE_CSS = `
 .mhbq-unlock-picture::after{position:absolute;inset:0;pointer-events:none;content:"";background:#f0be68;animation:mhbq-unlock-light .58s ease-out both}
 @keyframes mhbq-unlock-light{from{opacity:.24}to{opacity:0}}
 .mhbq-unlock-picture img{display:block;width:100%;height:clamp(170px,calc(var(--mh-vh,100svh) * .32),266px);object-fit:cover}
+.mhbq-unlock-picture img.mhbq-unlock-arm{position:absolute;left:20%;bottom:17%;width:60%;height:64%;object-fit:contain;object-position:center bottom}
 .mhbq-unlock-sign{position:absolute;top:0;left:0;right:0;text-align:center}
 .mhbq-unlock-sign span{display:inline-block;padding:4px 13px 5px;background:#42301f;color:#ffebb7;border:1px solid #c3a361;border-top:0;border-radius:0 0 7px 7px;font-size:12px;font-weight:800;letter-spacing:.1em;animation:mhbq-unlock-reveal .44s ease-out both}
 @keyframes mhbq-unlock-reveal{from{transform:translateY(-100%);opacity:.15}to{transform:translateY(0);opacity:1}}
@@ -1932,7 +1933,7 @@ const BEAT_QUEST_UNLOCK_SCENE_CSS = `
 // 解放の条件、案内を見た印、閉じた後の遷移は呼び出し元で持つ。この部品は絵と短い説明だけを受け取る。
 // 解放の案内の文: \n は改行、| は折ってよい所。語の途中で折らないよう、まとまりごとに mhbq-unlock-nowrap で包む
 const beatQuestUnlockText = (text) => String(text).split('\n').map((line, index) => <React.Fragment key={index}>{index ? <br /> : null}{line.split('|').map((part, k) => <span key={k} className="mhbq-unlock-nowrap">{part}</span>)}</React.Fragment>);
-const BeatQuestUnlockScene = ({ title, picture, label, badge = '解放', lines, step = 0, onNext, dataProps, nextProps }) => (
+const BeatQuestUnlockScene = ({ title, picture, armArt, label, badge = '解放', lines, step = 0, onNext, dataProps, nextProps }) => (
   <ModalSheet label={label || `${title}が解放されました`} dataProps={{ ...dataProps, 'data-bq-unlock-scene': '' }} footer={
     <PlateButton {...nextProps} onClick={onNext}>{step < lines.length - 1 ? '次へ' : '分かった'}</PlateButton>
   }>
@@ -1940,6 +1941,7 @@ const BeatQuestUnlockScene = ({ title, picture, label, badge = '解放', lines, 
     <div className="mhbq-unlock-layout">
       <p className="mhbq-unlock-notice" aria-hidden="true">{label || `${title}が解放されました`}</p>
       <figure className="mhbq-unlock-picture"><img src={picture} alt="" decoding="async" />
+        {armArt ? <img className="mhbq-unlock-arm" src={armArt} alt="" draggable={false} /> : null}
         <figcaption className="mhbq-unlock-sign"><span>{badge}</span></figcaption>
       </figure>
       <div className="mhbq-unlock-copy"><h3>{title}</h3><p aria-live="polite">{lines[step]}</p></div>
@@ -4007,7 +4009,7 @@ const beatQuestChapterResultCoach = (battle, noGear, grow = null) => {
   if (run.story === 1 && !run.got?.length) return null;
   if (grow && !beatQuestTrialForm() && (run.story === 15 || run.story === 20)) {
     const weapon = BEAT_QUEST_PORT_LEGENDS[run.story];
-    return [weapon.name, 'lab', `技ランク${weapon.rank}　|${weapon.move}\n装備 → 武器を育てる\n作る → 伝説 → 第${run.story}話`];
+    return [weapon.name, 'lab', `技ランク${weapon.rank}　|${weapon.move}\n研究所 → 武器を育てる\n作る → 伝説 → 第${run.story}話`];
   }
   if (grow && run.story !== 1) return run.story === 9 && !grow.insc ? null : BEAT_QUEST_CH1_GROW_COACH[run.story] || null;
   if (beatQuestTrialForm() && (run.story === 5 || run.story === 6)) return null; // 進化・限界突破は体験版では開かない
@@ -4182,6 +4184,7 @@ const BeatQuestRunResult = ({ st, story, firstMode, onMap, onGear }) => {
             {armorBroken ? <p className="h" data-beat-quest-armor-broken>{BEAT_QUEST_ARMOR_BROKEN_NOTE}</p> : null}
             <p className="h">{pending.length ? (capacityGuide?.[0] || (!adventureLootGuide && full ? `持ち物が上限(${BEAT_QUEST_GEAR_MAX})` : run.replayDrops ? `戦利品を1つ選ぶ（${run.replayDropIndex + 1}/${run.replayDrops.length}）` : '戦利品を1つ選ぶ')) : port ? '選んだ装備' : '入手した物'}</p>
             <div className="cards">
+              {port && pending.length && got.length ? <p className="h bqr-port-taken">入手済み</p> : null}
               {got.map((id, i) => <BeatQuestDropFlip key={`g${i}`} baseId={id} i={i} armor={(run.gotArmor || []).find((x) => x.at === i && x.base === id)} taken shown={i >= gotAtOpen.current} fresh={tryIn.some((x) => x.id === id)} />)}
               {pending.map((id, i) => <BeatQuestDropFlip key={`p${run.replayDropIndex ?? 0}-${id}`} baseId={id} i={got.length + i} armor={beatQuestRunArmorOffer(run, id)} onPick={(e) => openDrop(id, e.currentTarget)} />)}
             </div>
@@ -4218,7 +4221,7 @@ const BeatQuestRunResult = ({ st, story, firstMode, onMap, onGear }) => {
           : <PlateButton data-beat-quest-close onClick={() => close(onMap)}>{noTrainingYet ? (firstMode ? '戻る ▶' : '地図へ ▶') : '修行の場へ ▶'}</PlateButton>) : null}
       </div>
       {coach ? <BeatQuestUnlockScene title={coach[0]} label={port ? '伝説の武器を作れるようになりました' : run.story === 1 ? '装備が解放されました' : `「${coach[0]}」が解放されました`} badge={run.story === 1 ? '装備 解放' : coach[1] === 'lab' ? 'イッサ博士' : coachPlace}
-    picture={BEAT_QUEST_CH1_COACH_ART[coach[1]]} lines={[beatQuestUnlockText(coach[2])]}
+    picture={BEAT_QUEST_CH1_COACH_ART[coach[1]]} armArt={port ? bqgWeaponArt(beatQuestPortArm(run.story)) : ''} lines={[beatQuestUnlockText(coach[2])]}
     dataProps={port ? { 'data-bq-port-unlock': run.story } : { 'data-bq-ch1-unlock': run.story }} onNext={() => setClosedCoach(coachKey)} /> : null}
       {dropInfo ? <BeatQuestResultDropDetail key={dropView} info={dropInfo} party={beatQuestFieldParty(st.party, st.starter).members} equip={beatQuestEquipOf(st, kind === 'story' || kind === 'train')} busy={dropBusy} blocked={dropBlocked} failed={dropFailure} adventureLootGuide={adventureLootGuide} onClose={closeDrop} onTake={takeDrop} /> : null}
     </div>
@@ -4358,6 +4361,9 @@ const BEAT_QUEST_RESULT_CSS = `
 
 /* 道中の取得済みの札より、いま選べる3枚を先に並べる。 */
 .mhbq-result .cards .flip.taken{order:1}
+.mhbq-result .cards .bqr-port-taken{grid-column:1/-1;order:1;margin:5px 0 0}
+/* 港の初勝利。案内の下に選択中の札の名前まで見せ、受領済みと分ける。 */
+.mhbq-result:not(.mhbq-wide) .mhbq-body:has([data-beat-quest-port-laps]) .drops:has(.flip:not(.taken)){order:3}
 /* 選ぶ物が残っている間は、受け取り済みの欄(BeatQuestFarmGot)を3枚の札の下へ。上に置くと、札が下のボタンに隠れる。 */
 .mhbq-result .mhbq-body:has(.flip:not(.taken)) .bqf-got{order:6}
 @media(max-height:620px){

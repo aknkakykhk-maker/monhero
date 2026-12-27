@@ -46,7 +46,7 @@ const BEAT_QUEST_FOE_RIG = (() => {
   // 港の原画は正方形。1枚のまま関節付近に広い移行域を取り、体に近い側から動きを減らす。
   // 息、構え、戻りは別の周期。地面にいる相手は足を固定し、水中では尾が遅れて返る。
   const portRig = (period, beats, move, spray) => ({
-    period, beats, move,
+    period, beats, move, port: true,
     pose(t, m) {
       const a = TAU * t / period, k = m.charge, wave = S(a), lag = S(a - 1.1);
       const beat = beats.reduce((n, at) => Math.max(n, 1 - E(0, .38, Math.abs(t % period - at))), 0);
@@ -210,7 +210,22 @@ vec3 b=k<1.5?vec3(.60,.54,.44):vec3(.80,.47,.74);b*=.72+.5*step(e.y,e.x*.6-.05)+
     const A = prog(VS, FS), B = prog(PV, PF); if (!A || !B) { battleFxBoostReleaseGL(gl); return null; }
     gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
     const tex = (i, u) => { gl.activeTexture(gl.TEXTURE0 + u); gl.bindTexture(gl.TEXTURE_2D, gl.createTexture()); if (i) gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, i); else gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4)); for (const k of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T]) gl.texParameteri(gl.TEXTURE_2D, k, gl.CLAMP_TO_EDGE); for (const k of [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER]) gl.texParameteri(gl.TEXTURE_2D, k, gl.LINEAR); };
-    img.forEach(tex);
+    // 低い縦では原画を1/10ほどに表示する。港の1枚絵だけ、透過を保ったまま
+    // 半分ずつ小さい面も用意し、細い弦・ひれ・毛先の輪郭が揺れるのを抑える。
+    if (rig.port) {
+      const tile = document.createElement('canvas');
+      tile.width = tile.height = 512;
+      const c = tile.getContext('2d');
+      if (c) {
+        c.imageSmoothingQuality = 'high';
+        c.drawImage(img[0], 0, 0, 512, 512);
+        tex(tile, 0);
+        gl.generateMipmap(gl.TEXTURE_2D);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+        tile.width = tile.height = 0;
+      } else tex(img[0], 0);
+      tex(null, 1); tex(null, 2);
+    } else img.forEach(tex);
     const n = (G + 1) * (G + 1), P = new Float32Array(n * 2), Q = new Float32Array(n * 2), I = new Uint16Array(G * G * 6); let j = 0;
     const see = (() => { const k = document.createElement('canvas'), N = G * 4; k.width = k.height = N; const c = k.getContext('2d', { willReadFrequently: true }); for (const i of img) if (i) c.drawImage(i, 0, 0, N, N); const d = c.getImageData(0, 0, N, N).data; k.width = k.height = 1; return (x, y) => { for (let b = 0; b < 4; b++) for (let a = 0; a < 4; a++) if (d[((y * 4 + b) * N + x * 4 + a) * 4 + 3]) return true; return false; }; })(); // 絵の無い升は描かない
     for (let y = 0; y <= G; y++) for (let x = 0; x <= G; x++) { const i = y * (G + 1) + x; Q[i * 2] = x / G; Q[i * 2 + 1] = y / G; if (x < G && y < G && see(x, y)) { I.set([i, i + 1, i + G + 1, i + 1, i + G + 2, i + G + 1], j); j += 6; } }
@@ -241,7 +256,17 @@ const BeatQuestFoePuppet = ({ art, kind, hot, mode, onReady }) => {
   React.useEffect(() => {
     const cv = ref.current; let dead = false, K = null, raf = 0, last = 0, t = 0, c = 0, rg = now.current.rage, wk = now.current.weak; if (!cv) return undefined;
     const load = (u) => new Promise((ok, ng) => { if (!u) { ok(null); return; } const i = new Image(); i.onload = () => ok(i); i.onerror = ng; i.src = u; });
-    const stop = () => { cancelAnimationFrame(raf); if (K) { K.free(); K = null; } };
+    // 縦横切り替え後も前の小さい解像度を引き伸ばさない。最初の章には追加しない。
+    const orient = () => {
+      const p = Math.min(660, Math.round(cv.clientWidth * Math.min(2, window.devicePixelRatio || 1)));
+      if (K && p > 0 && p !== cv.width) cv.width = cv.height = p;
+    };
+    if (BEAT_QUEST_FOE_RIG[kind]?.port) window.addEventListener('resize', orient);
+    const stop = () => {
+      window.removeEventListener('resize', orient);
+      cancelAnimationFrame(raf);
+      if (K) { K.free(); K = null; }
+    };
     const tick = (at) => { if (dead) return; raf = requestAnimationFrame(tick); const d = at - last; if (d < 40) return; last = at; // 1秒に24コマまで(息とゆれの動きなので足りる。重さを抑える)
       const root = cv.closest('[data-beat-quest-battle]'); if (document.hidden || root && root.hasAttribute('data-bq-scene-wait')) return; // 技の場面で隠れている間は描かない
       const s = Math.min(.05, d / 1000), m = now.current, go = (a, b, r) => a + Math.max(-s * r, Math.min(s * r, b - a)); t += s * (1 + .45 * rg); c = go(c, m.charge, 1.6); rg = go(rg, m.rage, 1.2); wk = go(wk, m.weak, 1);
@@ -251,7 +276,46 @@ const BeatQuestFoePuppet = ({ art, kind, hot, mode, onReady }) => {
   }, [art, kind]);
   return <canvas ref={ref} className="puppet" aria-hidden="true" />;
 };
-const BeatQuestFoeStage = ({ foe, stage, down, turn }) => {
+// 通常技の戦場は、動かす相手を1枚の画像で受け取る。第19・20話のみ同じ線を
+// 読み込み時にその上に焼く。保持するのはこの画面内に限り各1枚、解いた後は原画へ戻す。
+const BEAT_QUEST_PORT_STRANDS = [
+  'M347 872Q399 916 433 872Q549 822 648 889L674 868M373 895L336 918M414 872L460 842',
+  'M482 287l-38 46 57 8-21-56 126 53 98-83',
+];
+const BEAT_QUEST_PORT_LOOP = 'M0 0C-3-44 82-48 66-8Q56 15 0 0Q6 30 51 80';
+const beatQuestPortDressed = (stage, src) => {
+  if (stage.dressed || stage.pending || ![19,20].includes(stage.no) || typeof Path2D !== 'function') return;
+  const cv = document.createElement('canvas');
+  cv.width = cv.height = 640;
+  const g = cv.getContext('2d');
+  if (!g) return;
+  g.imageSmoothingQuality = 'high';
+  g.scale(.64,.64);
+  g.drawImage(src,0,0,1000,1000);
+  g.lineCap = 'round';
+  if (stage.no === 19) {
+    g.strokeStyle = '#29142e'; g.lineWidth = 12;
+    for (const d of BEAT_QUEST_PORT_STRANDS) g.stroke(new Path2D(d));
+  } else {
+    g.translate(743,724);
+    const loop = new Path2D(BEAT_QUEST_PORT_LOOP);
+    for (let i=0;i<2;i++) {
+      g.scale(-1,1);
+      g.lineWidth=23; g.strokeStyle='#291339'; g.stroke(loop);
+      g.lineWidth=7; g.strokeStyle='#d375b4'; g.stroke(loop);
+    }
+    g.beginPath();g.arc(0,0,17,0,Math.PI*2);g.fillStyle='#fc9ebf';g.fill();
+    g.lineWidth=8;g.strokeStyle='#351638';g.stroke();
+  }
+  stage.pending = true;
+  try {
+    cv.toBlob(blob => {
+      stage.pending = false;
+      if (blob) stage.dressed = URL.createObjectURL(blob);
+    });
+  } catch (e) { stage.pending = false; }
+};
+const BeatQuestFoeStage = ({ foe, stage, down, turn, lit }) => {
   if (stage.no === 20) down = false; // 結び目をほどいて助ける相手
   const [bad, setBad] = React.useState(false), [live, setLive] = React.useState(false), can = React.useRef(BEAT_QUEST_FOE_GL.usable()).current;
   const r = foe.hp / Math.max(1, foe.hpMax), mood = down ? 'down' : r <= .25 ? 'rage weak' : r <= .5 ? 'rage' : '';
@@ -263,10 +327,10 @@ const BeatQuestFoeStage = ({ foe, stage, down, turn }) => {
       {!down ? <><i className="dust d1" /><i className="dust d2" /><i className="dust d3" /></> : null}
       {stage.prop ? <img className="spin" src={stage.art.prop} alt="" draggable={false} style={{ '--px': `${stage.prop.x}%`, '--py': `${stage.prop.y}%`, '--pw': `${stage.prop.w}%` }} /> : null}
       <div className="body">
-        <img className={`art${down ? ' down' : ''}`} src={bad ? beatQuestMonImg(foe.look || foe.sp) : stage.art.body} onError={() => setBad(true)} alt="" draggable={false} />
+        <img className={`art${down ? ' down' : ''}`} src={bad ? beatQuestMonImg(foe.look || foe.sp) : stage.art.body} onLoad={foe.port ? e => beatQuestPortDressed(stage, e.currentTarget) : undefined} onError={() => setBad(true)} alt="" draggable={false} />
         {!down && !bad && stage.art.glow ? <><img className="glow" src={stage.art.glow} alt="" draggable={false} />{stage.art.rage ? <img className="ragecrack" src={stage.art.rage} alt="" draggable={false} /> : null}</> : null}
       </div>
-      {foe.port ? <BeatQuestPortSign foe={foe} /> : null}
+      {foe.port ? <BeatQuestPortSign foe={foe} lit={lit} /> : null}
       {can && !down && !bad ? <BeatQuestFoePuppet art={stage.art} kind={stage.kind} hot={stage.hot} mode={{ charge: turn ? 1 : 0, rage: r <= .5 ? 1 : 0, weak: r <= .25 ? 1 : 0 }} onReady={setLive} /> : null}
     </div>
   </>);
@@ -275,7 +339,11 @@ const BeatQuestFoeStage = ({ foe, stage, down, turn }) => {
 // 初めて会った時は約2.9秒、この画面を開いている間の2回目からは約1.3秒。技の演出の段が「短く」なら短い方、「なし」なら出さない。押すと飛ばせる
 const BEAT_QUEST_FOE_MET = new Set();
 // 戦いの画面と技の場面で使う敵の絵。山場の姿があればそれを、無ければ今までの絵を返す(場面が変わっても同じ姿に見えるように)
-const beatQuestFoeImg = (foe) => { const z = beatQuestFoeStageOf(foe); return z ? z.art.body : beatQuestMonImg(foe.look || foe.sp); };
+const beatQuestFoeImg = (foe) => {
+  const z = beatQuestFoeStageOf(foe);
+  if (z?.dressed && !foe.port?.untied && foe.hp > 0) return z.dressed;
+  return z ? z.art.body : beatQuestMonImg(foe.look || foe.sp);
+};
 const BEAT_QUEST_FOE_FX = { mode: () => beatQuestFxLen() }; // 技の演出の段('full' ふつう / 'short' 短く / 'none' なし)。味方の技と同じ段を読む(39-beat-quest-aura.jsx)
 const beatQuestFoeFxMode = () => BEAT_QUEST_FOE_FX.mode();
 const BeatQuestFoeEntrance = ({ b, stage, onDone }) => {

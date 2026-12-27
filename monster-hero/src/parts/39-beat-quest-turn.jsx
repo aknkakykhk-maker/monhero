@@ -1996,6 +1996,14 @@ const beatQuestPortDamage = (st, v, crit) => {
 };
 // ばち、指揮棒、かばう技、強化延長は支援。弱体を伴う攻撃、攻撃しながら回復する伝説は攻撃。
 const beatQuestPortAttack = (t) => !!t && !beatQuestSupportOf(t) && !(t.from === 'arm' && (beatQuestArmGuardTech(t) || ['stick', 'baton', 'gauntlet', 'sword'].includes(t.form)));
+// 札にも判定と同じ条件を使う。名前や威力が同じでも、回復に替わる技と支援の付随ダメージは対象外。
+const beatQuestPortTechMark = (b, m, tech) => {
+  const p = beatQuestPortBoss(b);
+  if (!p || b.over || !m || m.hp <= 0 || m.fx?.healer || !beatQuestPortAttack(tech)) return undefined;
+  if (p.no === 17) return '弦';
+  if (p.no === 20 && p.rest && !p.untied) return '的';
+  return undefined;
+};
 const beatQuestPortMarks = (st) => st.members.map((m, i) => m.hp > 0 && !!st.foe.port?.marks?.[i]);
 const beatQuestPortSealTarget = (st) => st.members.findIndex((m, i) => {
   if (m.hp <= 0 || m.techs.length < 2) return false;
@@ -2096,7 +2104,7 @@ const beatQuestPortNotice = (st) => {
   switch (p.no) {
     case 11: return cue('水の体', '強い一撃を軽減・短剣で連打');
     case 12: return cue('巻きもどし', next % 2 ? '偶数ラウンドに弱体を短縮' : '次の敵の番に弱体を短縮', !(next % 2));
-    case 13: return cue('ふんばり', '軽減 ' + Math.round(30 * f.hp / f.hpMax) + '%・会心で貫通');
+    case 13: return cue('ふんばり 軽減' + Math.round(30 * f.hp / f.hpMax) + '%', 'クリティカルで貫通');
     case 14: return p.acts % 3 === 2 ? cue('しおりの合図', '次は全体攻撃・魔導書で防御', true)
       : cue('しおり抜き', '味方の強化を1種類解除', p.acts % 3 === 1);
     case 15: return cue('網の締めつけ', 'ラウンド末に全員のガッツ −10');
@@ -2105,7 +2113,7 @@ const beatQuestPortNotice = (st) => {
     case 17: {
       const n = beatQuestPortMarks(st).filter(Boolean).length, up = st.members.filter((m) => m.hp > 0).length;
       const missing = st.members.some((m, i) => m.hp > 0 && !p.marks[i] && p.missing[i]);
-      return cue('攻撃済み ' + n + '/' + up, missing ? '攻撃技なし・解除せず撃破可' : p.open ? '守り低下・全員攻撃で継続' : '同じラウンドに全員で攻撃', p.open || n === up);
+      return cue('攻撃済み ' + n + '/' + up, missing ? '攻撃技なし・解除せず撃破可' : p.open ? '守り低下・全員の「弦」で継続' : '同じラウンドに全員が「弦」', p.open || n === up);
     }
     case 18: return f.el === 'water' ? cue('満ち潮・水', '土が有利・次は風') : cue('引き潮・風', '火が有利・次は水');
     case 19: {
@@ -2117,7 +2125,8 @@ const beatQuestPortNotice = (st) => {
       return i < 0 ? cue('封じ糸', '偶数ラウンドに技を1つ封印') : cue('封じ糸', '次は' + (i + 1) + '番目の先頭技を封印', true);
     }
     case 20:
-      if (p.rest) return cue('ひと休み', p.untied ? '泡に攻撃・威力1.8倍' : 'ひれの糸に攻撃・威力1.8倍', true);
+      if (p.rest) return p.untied ? cue('ひと休み', '泡に攻撃・威力1.8倍', true)
+        : cue('ひと休み ×1.8', '「的」の技でひれの糸に攻撃', true);
       if (p.acts % 3 === 2) return cue('潮吹きの合図', '全体攻撃の直後が好機', true);
       return cue('息こらえ ' + (p.acts % 3 + 1) + '/3', p.untied ? '潮吹きの直後に泡へ攻撃' : '潮吹きの直後にひれの糸を狙う');
     default: return null;

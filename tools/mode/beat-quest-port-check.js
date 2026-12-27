@@ -174,6 +174,31 @@ console.log('港の道中12技・山場30技、技順、予告、防ぐ譜面、
 }
 console.log('第11～16話の軽減、弱体短縮、強化解除、網、起床を確認');
 
+// 名前ではなく効果で示す。印がある技の番でだけ弦・ひれの判定に進む。
+for (const no of [13,17,20]) {
+  for (const healer of [false,true]) for (const k of [0,1,2,3]) {
+    let b = long(start(no));
+    const m = b.members[0], t = Q.beatQuestTechById(m.sp, m.techs[k], m);
+    m.fx = { healer };
+    const mark = () => Q.beatQuestPortTechMark(b,m,t);
+    b.queue = [{ who:'ally',i:0 }, { who:'ally',i:1 }];
+    if (no === 20) {
+      assert.equal(mark(), undefined);
+      b.foe.port.rest = true;
+    }
+    const before = mark(), attack = !healer && (k === 0 || k === 3);
+    assert.equal(before, attack && no === 17 ? '弦' : attack && no === 20 ? '的' : undefined);
+    if (before) assert(Q.beatQuestPortNotice(b).text.includes(before));
+    b = act(b,k);
+    if (no === 17) assert.equal(b.foe.port.marks[0], !!before);
+    if (no === 20) {
+      assert.equal(b.foe.port.untied, !!before);
+      if (before) assert.equal(mark(), undefined);
+    }
+    m.hp = 0;
+    assert.equal(mark(), undefined);
+  }
+}
 // 第17話。3枠 ×（戦闘不能、攻撃、回復、支援）の全通り。ラウンドをまたいで人数も印も足さない。
 for (let mask = 0; mask < 64; mask++) {
   let b = long(start(17));

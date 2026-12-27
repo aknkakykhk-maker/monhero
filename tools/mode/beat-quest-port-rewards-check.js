@@ -8,10 +8,12 @@ const vm = require('node:vm');
 const part = (n) => fs.readFileSync(path.join(__dirname, '../../monster-hero/src/parts/', n + '.jsx'), 'utf8');
 const lines = fs.readFileSync(path.join(__dirname, '../../monster-hero/data/assistants.js'), 'utf8');
 const screen = part('80-screen-rhythm-quest');
+const gear = part('39-beat-quest-gear-ui');
 const parts = [
   lines.slice(lines.indexOf('const BEAT_QUEST_ARM_GIFT_LINES'), lines.indexOf('// <beat-quest-story-ch1>')),
   screen.match(/^let beatQuestArmReachNow = .+;$/m)[0],
   screen.slice(screen.indexOf('const BEAT_QUEST_CH1_COACH ='), screen.indexOf('const BeatQuestRunResult =')),
+  gear.slice(gear.indexOf('const BQG_WEAPON_ART ='), gear.indexOf('const beatQuestArmItemName =')),
   "const beatQuestTrainDayKey = () => '2026-12-27';", // 同じ日の周回だけを測る
   ...['39-beat-quest', '39-beat-quest-turn', '39-beat-quest-weapon', '39-beat-quest-arm', '39-beat-quest-arm-can', '39-beat-quest-auto', '39-beat-quest-farm'].map(part),
   part('39-beat-quest-arm-gift').split('// 「槍を手に入れた」の札の上に')[0],
@@ -110,7 +112,7 @@ for (const [no, form, move, rank, mat, loot] of [
   const [title, place, how] = coach();
   assert.equal(place, 'lab');
   assert(how.includes(move) && how.includes('技ランク' + rank));
-  assert.match(how, new RegExp('装備.*武器を育てる\\s+作る.*伝説.*第' + no + '話'));
+  assert.match(how, new RegExp('研究所.*武器を育てる\\s+作る.*伝説.*第' + no + '話'));
   const craft = () => q('PortCraft')(s, no, 'p' + no);
   assert.equal(craft(), null);
   s.story.cleared.push(no);
@@ -118,13 +120,25 @@ for (const [no, form, move, rank, mat, loot] of [
   assert.equal(coach(), null);
   assert.equal(craft(), null);
   ctx.__mhBeatQuestFull = true;
-  s.farm.mats[loot]--;
-  assert.equal(craft(), null);
-  s.farm.mats[loot]++;
+  for (const flag of ['storyOk', 'armOk', 'farmOk']) {
+    s[flag] = false;
+    assert.equal(craft(), null);
+    s[flag] = true;
+  }
+  for (const [bag, key] of [[s.farm.mats, mat], [s.farm.mats, loot], [s.farm, 'shard']]) {
+    bag[key]--;
+    assert.equal(craft(), null);
+    bag[key]++;
+  }
+  eq([s.farm.mats, s.farm.shard, s.arms.items], [{ [mat]: 60, [loot]: 80 }, 300, []]);
   const out = craft(), w = out.arms.items[0], t = q('ArmTech')(w);
+  assert.equal(q('PortCraft')({ ...s, ...out }, no, 'second'), null);
   crafted[no] = w;
   assert.equal(q('PortLegend')(w).name, no === 15 ? 'ラブキュート・スピア' : 'ミステリアス・アクス');
   assert.equal(title, q('PortLegend')(w).name);
+  const art = vm.runInContext('bqgWeaponArt', ctx);
+  assert.equal(art(q('PortArm')(no)), art(w));
+  assert(art(w) && fs.existsSync(path.join(__dirname, '../../monster-hero', art(w))));
   eq([out.farm.mats, out.farm.shard], [{}, 0]);
   eq([w.form, w.rarity, w.tier, w.lock, t.name, t.rank, t.guts, t.legend], [form, 'L', 4, true, move, rank, 24, no]);
   eq(q('ArmTech')(q('NormalizeArm')(w)), JSON.parse(JSON.stringify(t)));
