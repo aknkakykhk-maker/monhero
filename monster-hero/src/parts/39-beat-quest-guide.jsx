@@ -13,7 +13,7 @@
 const BEAT_QUEST_TUTORIAL_KEY = 'mh_beat_quest_tutorial_v2'; // 体験版の再開で全員1から(12/17・_v1 は消さず読まないだけ。BEAT_QUEST_FRESH_NOTE)
 const beatQuestTutorialNormalize = (raw) => {
   const seen = raw && typeof raw === 'object' && Array.isArray(raw.seen) ? raw.seen.filter((x) => typeof x === 'string' && /^[a-z0-9-]{1,24}$/.test(x)) : [];
-  return { v: 1, seen: [...new Set(seen)].slice(0, 64) };
+  return { v: 1, seen: [...new Set(seen)].slice(0, 300) }; // 上限は、段の数よりずっと多く(超えた分は捨てられ、その案内が開くたびに出てしまう)
 };
 let beatQuestTutorialCache = null; // 読めたら { v, seen }。読む前・読めないときは null(読めない間は案内を出さない)
 let beatQuestTutorialSaved = new Set(); // 端末へ書いた(書こうとした)物。画面が先に見た印を付けても、ここに無ければ書く
@@ -464,7 +464,7 @@ const BEAT_QUEST_COACH_CSS = `
 .mhbq-coach-arrow{position:fixed;width:44px;height:40px;rotate:var(--r,0deg);animation:mhbqCoachArrow .8s ease-in-out infinite alternate}.mhbq-coach-arrow svg{display:block;width:44px;height:40px}
 .mhbq-coach-line{position:fixed;background:#fff3b0;box-shadow:0 0 0 1px #3a1a0c}
 .mhbq-coach-quit-seat{position:fixed;left:0;right:0;top:calc(var(--mh-safe-top,0px) + 4px);display:flex;justify-content:center;pointer-events:none}
-.mhbq-coach-quit{pointer-events:auto;position:relative;isolation:isolate;width:min(112px,100%);min-height:44px;padding:0 4px;border:0;border-radius:0;background:none;color:#fff2d3;font:800 12px/1.2 inherit;font-family:inherit;white-space:nowrap}
+.mhbq-coach-quit{pointer-events:auto;position:relative;isolation:isolate;width:auto;min-width:min(112px,100%);min-height:44px;padding:0 7px;border:0;border-radius:0;background:none;color:#fff2d3;font:800 12px/1.2 inherit;font-family:inherit;white-space:nowrap}
 .mhbq-coach-quit::before{content:"";position:absolute;z-index:-1;inset:5px 0;border:1px solid transparent;border-image:url(images/ui/beat-quest-battle/battle-btn.png) 24 fill/9px stretch} /* 縦横ボタンと同じ木の札。押せる広さは 44px のまま */
 .mhbq-coach-quit:active::before{filter:brightness(.8)}
 body:has(.mhbq-coach-quit-seat[data-on-head]) :is(.mhbq,.mhbq-map,.mhqg) .mh-screen-head h2{visibility:hidden} /* 札のうしろに画面の名前がのぞかない */
