@@ -14,7 +14,11 @@ const BEAT_QUEST_LVUP_T = Object.freeze({
   still: { g0: 0, fill: 0, lap: 0, rest: 1100, hit: 0, title: 0, letter: 0, num: 0, st: 0, gap: 0, force: 0, roll: 0, end: 1700, out: 0 },
 });
 const BEAT_QUEST_LVUP_SE = Object.freeze({ gain: ['audio/se-bq-bit-coin.mp3', -4], tick: ['audio/se-bq-bit-note.mp3', -7], full: ['audio/se-bq-crit-ring.mp3', -6], done: ['audio/se-bq-bit-note.mp3', -3], rise: ['audio/se-bq-rise.mp3', -6], hit: ['audio/se-bq-boss-slam.mp3', -3], song: ['audio/se-su-levelup.mp3', -3], num: ['audio/se-bq-crit-ring.mp3', -8], stat: ['audio/se-bq-bit-note.mp3', -5], force: ['audio/se-su-levelup-s-2.mp3', -5] });
-const beatQuestLvupWarm = () => { try { Object.values(BEAT_QUEST_LVUP_ART).forEach((s) => { const i = new Image(); i.src = s; }); if (typeof Audio_ === 'object' && Audio_ && typeof Audio_.preloadSE === 'function') new Set(Object.values(BEAT_QUEST_LVUP_SE).map(([f]) => f)).forEach((f) => { if (/\/se-su-/.test(f)) beatQuestSeTame(f); /* 戦いの音の名前(se-bq-)でない物も、結果を開いた時・戦いを閉じた時に一緒に手放す */ Audio_.preloadSE(f); }); } catch (_) { /* 先に読めないだけ */ } };
+// 出し方: full ふつう / short 「演出」短く / still 動かさない(端末の「動きを減らす」・「演出」なし)
+const beatQuestLvupMode = () => (() => { try { if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return 'still'; } catch (_) { /* 読めない時は動かす */ } const f = beatQuestFxLen(); return f === 'none' ? 'still' : f === 'short' ? 'short' : 'full'; })();
+// 光の絵。動かさない時は光を描かないので、読まない
+const beatQuestLvupArts = () => (beatQuestLvupMode() === 'still' ? [] : Object.entries(BEAT_QUEST_LVUP_ART));
+const beatQuestLvupWarm = () => { try { beatQuestLvupArts().forEach(([, s]) => { const i = new Image(); i.src = s; }); if (typeof Audio_ === 'object' && Audio_ && typeof Audio_.preloadSE === 'function') new Set(Object.values(BEAT_QUEST_LVUP_SE).map(([f]) => f)).forEach((f) => { if (/\/se-su-/.test(f)) beatQuestSeTame(f); /* 戦いの音の名前(se-bq-)でない物も、結果を開いた時・戦いを閉じた時に一緒に手放す */ Audio_.preloadSE(f); }); } catch (_) { /* 先に読めないだけ */ } };
 // 喜ぶ動き(Lv の数字が替わる時)。顔は描き足さず、体の向きと跳ね方だけで、そのモンスターらしくする。足もとを軸に動く。y は体の高さの何倍か
 const BEAT_QUEST_LVUP_JOY = Object.freeze({
   hop: [[0, 0, 1, 1, 0], [0.12, 0, 1.1, 0.86, 0], [0.32, -0.1, 0.94, 1.08, 0], [0.5, 0, 1.12, 0.86, 0], [0.68, -0.055, 0.97, 1.05, 0], [0.84, 0, 1.05, 0.95, 0], [1, 0, 1, 1, 0]], // ぴょんぴょん
@@ -56,7 +60,7 @@ const BeatQuestLvupLv = ({ gold = false }) => <svg className="lvg" viewBox="-14 
 const BeatQuestLvupPlus = () => <svg className="lvg" viewBox="-12 -12 96 124" aria-hidden="true"><path d="M32 18H54L49 42H73L69 63H45L40 88H18L23 63H-1L3 42H27Z" fill="url(#bqluGold)" stroke="#2a0c06" strokeWidth="18" strokeLinejoin="round" paintOrder="stroke" /></svg>;
 const BeatQuestGrow = ({ grow, bg, onDone, onOut = null }) => {
   const { all, ups: rows, exp, shared, use } = grow, ref = React.useRef(null), backRef = React.useRef(null), frontRef = React.useRef(null), live = React.useRef({ done: false, out: false, t0: 0 }), [on, setOn] = React.useState(false);
-  const mode = (() => { try { if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return 'still'; } catch (_) { /* 読めない時は動かす */ } const f = beatQuestFxLen(); return f === 'none' ? 'still' : f === 'short' ? 'short' : 'full'; })(), T = BEAT_QUEST_LVUP_T[mode], n = rows.length, still = mode === 'still';
+  const mode = beatQuestLvupMode(), T = BEAT_QUEST_LVUP_T[mode], n = rows.length, still = mode === 'still';
   const laps = Math.min(4, Math.max(1, ...all.map((x) => x.lv1 - x.lv0))), fill = T.fill + T.lap * (laps - 1), TB = still ? 900 : T.g0 + fill + (mode === 'short' ? 50 : 100); // TB … 後半の始まり
   // 閉じる時は、斜めの光で端から拭う(うすくして重ねると、下の画面と二重に見える)
   //   動きが作れない端末や、部品がもう無い時は、すぐ閉じる(場面のせいで結果へ進めない、を作らない)
@@ -64,8 +68,8 @@ const BeatQuestGrow = ({ grow, bg, onDone, onOut = null }) => {
   // モンスターの絵(焼き上がった1枚。その前の元の絵は、まわりの空きの分だけ体が小さく、替わる時に跳んで見える。焼けない時は0.9秒で元の絵のまま)と光の絵がそろい、画面の切り替えの幕が開き始めたら始める。遅い時は1.7秒で始める
   const art = React.useRef({});
   React.useEffect(() => {
-    let dead = false, t = 0; beatQuestLvupWarm(); Object.entries(BEAT_QUEST_LVUP_ART).forEach(([k, s]) => { const i = new Image(); i.onload = () => { art.current[k] = i; }; i.src = s; }); const from = performance.now();
-    const look = () => { if (dead) return; try { const I = ref.current ? [...ref.current.querySelectorAll('.art img,.art canvas')] : [], ok = I.length && I.every((x) => x.tagName === 'CANVAS' || (x.complete && x.naturalWidth > 1 && x.getAttribute('src') !== BEAT_QUEST_BLANK_IMG && (/^(blob|data):/.test(x.src) || performance.now() - from > 900))) && Object.keys(BEAT_QUEST_LVUP_ART).every((k) => art.current[k]); const dk = document.querySelector('[data-beat-quest-cut] .dk'), open = !dk || (dk.getAnimations && dk.getAnimations().length > 0); if ((ok && open) || performance.now() - from > 1700) setOn(true); else t = setTimeout(look, 40); } catch (_) { setOn(true); } }; look();
+    const arts = beatQuestLvupArts(); let dead = false, t = 0; beatQuestLvupWarm(); arts.forEach(([k, s]) => { const i = new Image(); i.onload = () => { art.current[k] = i; }; i.src = s; }); const from = performance.now();
+    const look = () => { if (dead) return; try { const I = ref.current ? [...ref.current.querySelectorAll('.art img,.art canvas')] : [], ok = I.length && I.every((x) => x.tagName === 'CANVAS' || (x.complete && x.naturalWidth > 1 && x.getAttribute('src') !== BEAT_QUEST_BLANK_IMG && (/^(blob|data):/.test(x.src) || performance.now() - from > 900))) && arts.every(([k]) => art.current[k]); const dk = document.querySelector('[data-beat-quest-cut] .dk'), open = !dk || (dk.getAnimations && dk.getAnimations().length > 0); if ((ok && open) || performance.now() - from > 1700) setOn(true); else t = setTimeout(look, 40); } catch (_) { setOn(true); } }; look();
     return () => { dead = true; clearTimeout(t); };
   }, []);
   React.useLayoutEffect(() => {
@@ -196,7 +200,7 @@ const BEAT_QUEST_LVUP_SEEN = { id: '' };
 const BeatQuestGrowGate = ({ id, growOf, bg, children }) => {
   const [grow] = React.useState(() => (BEAT_QUEST_LVUP_SEEN.id === id ? null : growOf())), [step, setStep] = React.useState(grow ? 'on' : 'off');
   React.useEffect(() => { BEAT_QUEST_LVUP_SEEN.id = id; }, [id]);
-  return <>{step === 'on' ? <div data-mh-screen data-beat-quest className="mhbq" style={{ background: '#0a0710' }} /> : children()}{step === 'off' ? null : <BeatQuestGrow grow={grow} bg={bg} onOut={() => setStep('out')} onDone={() => setStep('off')} />}</>;
+  return <>{step === 'on' ? /* 場面の下に敷く黒い板。数秒の場面の下敷きで、画面ではない(画面の根の印は付けない) */ <div data-beat-quest className="mhbq" style={{ background: '#0a0710' }} /> : children()}{step === 'off' ? null : <BeatQuestGrow grow={grow} bg={bg} onOut={() => setStep('out')} onDone={() => setStep('off')} />}</>;
 };
 const BEAT_QUEST_LVUP_CSS = `
 ${BEAT_QUEST_NUM_FACE}
