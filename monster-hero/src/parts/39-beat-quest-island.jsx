@@ -119,3 +119,12 @@ const beatQuestIslandNotice = (st) => {
     default: return null;
   }
 };
+
+// 島の材料も既存の素材袋に収める。第28・29話での鼓石は、指定した周回だけ太鼓の皮と入れ替える。
+const beatQuestIslandEpisode = (no) => Number.isInteger(no) && no >= 21 && no <= 30;
+const beatQuestIslandRock = (no, target) => (no === 28 || no === 29) && target === 'rock';
+const beatQuestIslandMats = (no, target = '') => !beatQuestIslandEpisode(no) ? null
+  : no === 30 || beatQuestIslandRock(no, target) ? ['stone', 'rock'] : BEAT_QUEST_MAT_SETS[no < 24 ? 'gate' : no < 27 ? 'windmill' : 'cave'];
+const BEAT_QUEST_ISLAND_COST = Object.freeze({ loot: 40, mat: 60, shard: 300, rate: 0.005 });
+const BEAT_QUEST_ISLAND_LEGEND = Object.freeze({ ep: 30, uniq: 'island_spear', form: 'spear', name: 'グラビティ・プレッシャー', move: '烈火舞槍',
+  power: 14, rank: 4, guts: 32, say: '追い打ち・敵技の軽減・全員の攻撃上昇の順' });
