@@ -59,7 +59,8 @@ CLAUDE.md → `ui-rules` スキル → このメモの順に読む。窓口は s
 
 - アンナイくん2 session_0113GBaAk4tHubEFYpBA6rZq … 土3 の部品の名前・渡す物・main に入る目安・吹き出しの枠と地の色が土3で決まるか(返事待ち)。装備の画面で案内が指す場所が変わる事も
 - ゴホウビくん session_0113GBaFPiQRCAAgrtMrZTrd … 戦利品の「おすすめ」は点数(`beatQuestItemScore`)、装備は総合力。そろえるかは未決
-- 138 session_0113GBaChUuo1TpFtDGVrYqE / ナラビくん session_0113GBaBMAWN2U7oqxB5Nwws … 戦いの画面を触る前に一声
+- ナラビくん session_0113GBaBMAWN2U7oqxB5Nwws … 合体技の一覧と「EXを撃つ」の効果の説明(286)に、共通の「説明の札」を使う。名前・渡す物・置き場所の返事待ち。欲しい形は「だれの効果か(顔)+短い文+続くラウンド数」を1行。見本: 枝 `claude/beat-quest-narabi` の `docs/progress/beat-quest-narabi-2026-12-27/3-ex-tate.jpg` の下の方
+- 138 session_0113GBaChUuo1TpFtDGVrYqE とナラビくん … 戦いの画面を触る前に一声
 
 ## 次の1手
 
