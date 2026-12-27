@@ -61,7 +61,9 @@ const TALKS = [
   // 組を置いて主ボタンで見る。会話は、中身の決まった物に差し替える(上がる点・記録は本物のまま)
   const start = async (page, group, talk, solo = null, quarrel = false) => {
     page.sec = (page.sec || 0) + 5; await page.clock.setFixedTime(new Date(at(15).getTime() + page.sec * 1000)); // 止める合図は時刻で見分けるので、少しずつ進める
-    await page.evaluate(({ g, solo }) => { document.documentElement.setAttribute('data-mh-tod', 'day'); const l = ASSISTANT_LIFE_STORE.state.life, p = ASSISTANT_LIFE_STORE.state.play; ASSISTANT_LIFE_STORE.set({ life: { ...l, groups: g ? [g] : [], solo: solo || {}, watched: [] }, play: { ...p, counts: {} } }); }, { g: group, solo });
+    await page.evaluate(({ g, solo }) => { document.documentElement.setAttribute('data-mh-tod', 'day'); const l = ASSISTANT_LIFE_STORE.state.life, p = ASSISTANT_LIFE_STORE.state.play; ASSISTANT_LIFE_STORE.set({ life: { ...l, groups: g ? [g] : [], solo: solo || {}, watched: [] }, play: { ...p, counts: {} } });
+      ASSISTANT_PEER_STORE.set({ quarrel: { pending: null, done: [] } }); // HOME を通る間のくじで、別の2人が言い合い中の事がある。1組でも言い合い中だと次の言い合いは起きないので、空からそろえる
+    }, { g: group, solo });
     await page.waitForTimeout(250);
     // 選ばれる会話はくじ。言い合いに当たると写真を出さずに戻るので、くじの目を決めて、言い合いにする・しないを分ける
     await page.evaluate((v) => { window.__rand = window.__rand || Math.random; Math.random = () => v; }, quarrel ? 0 : 0.99); await click(page, '[data-alu-go]'); await page.locator('[data-assistant-life-scene]').waitFor({ timeout: 15000 });
