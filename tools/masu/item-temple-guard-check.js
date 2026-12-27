@@ -116,8 +116,23 @@ console.log('① 計算');
     check('合体: 入らない経験値・消える超越P・消える結晶が出る', /100 XP/.test(lost[0]) && /超越P 3/.test(lost[1]) && /結晶 4個/.test(lost[2]) && /魂格再編の書/.test(lost[2]), lost.join(' / ').replace(/\n/g, ' '));
 
     await run("setGameState('ITEM_INVENTORY')");
-    const uses = await page.evaluate(() => [...document.querySelectorAll('[data-assistant-life-item-use]')].map((b) => b.dataset.assistantLifeItemUse));
-    check('アイテム: 家具と特別な治療の「使う」は、助手ライフを開くボタン', uses.includes('life_cure') && uses.includes('furn_sofa'), uses.join());
+    // 小さい表示(はじめの形)では「使う」が、品を押した窓の中にある。大きい表示では札の中にある。両方を見る(2026-12-27)
+    const tap = async (sel) => { await page.evaluate((s) => { const e = document.querySelector(s); if (!e) throw new Error(`無い: ${s}`); e.click(); }, sel); await page.waitForTimeout(300); };
+    const lifeUses = () => page.evaluate(() => [...document.querySelectorAll('[data-assistant-life-item-use]')].map((b) => b.dataset.assistantLifeItemUse));
+    const held = (await saved()).items, small = [];
+    for (const id of ['life_cure', 'furn_sofa']) { await tap(`[data-item="${id}"]`); small.push(...await lifeUses()); await tap('[data-item-window] [data-mh-back]'); }
+    check('アイテム(小さい): 家具と特別な治療を押すと、助手ライフを開く「使う」が出る', small.join() === 'life_cure,furn_sofa', small.join());
+    await tap('[data-item="training_ticket"]'); await tap('[data-item-window] [data-item-use]');
+    const target = await page.evaluate(() => !!document.querySelector('[data-item-target-sheet]') && !document.querySelector('[data-item-window]'));
+    check('アイテム(小さい): 「使う」で、使う相手を選ぶ窓が開く', target);
+    await run("setPendingItemUse(null)");
+    await tap('[data-item-size-switch] button:last-child');
+    const uses = await lifeUses();
+    check('アイテム(大きい): 家具と特別な治療の「使う」は、助手ライフを開くボタン', uses.includes('life_cure') && uses.includes('furn_sofa'), uses.join());
+    await tap('[role="tab"]:nth-child(5)'); await run("setGameState('PROFILE')"); await run("setGameState('ITEM_INVENTORY')");
+    const again = await page.evaluate(() => ({ size: document.querySelector('[data-rfb="items"]').dataset.itemSize, tab: document.querySelector('[role="tab"][aria-selected="true"]').textContent, ids: [...document.querySelectorAll('[data-item]')].map((e) => e.dataset.item).join() }));
+    check('アイテム: 選んだタブと大きさを、開き直しても覚えている', again.size === 'l' && again.tab === '家具' && again.ids === 'furn_sofa', JSON.stringify(again));
+    check('アイテム: 見ただけでは、持ち物の数が変わらない', JSON.stringify((await saved()).items) === JSON.stringify(held));
 
     const box = async (code) => { await page.evaluate((c) => { const old = document.getElementById('t-box'); if (old) old.remove(); const d = document.createElement('div'); d.id = 't-box'; d.style.cssText = 'position:fixed;inset:0;z-index:70000;background:#020617'; document.body.appendChild(d); window.__root = ReactDOM.createRoot(d); (0, eval)(c); }, code); await page.waitForTimeout(700); };
     await box('window.__root.render(React.createElement(MonsucCarryShop,{onClose(){}}))');
