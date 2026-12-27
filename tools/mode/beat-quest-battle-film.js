@@ -17,7 +17,9 @@ require('./lib/beat-quest-battle-page')(async ({ page, must, ev, has, coach, fre
     window.setTimeout = (f, ms = 0, ...a) => { if (!F.on || ms < 30 || typeof f !== 'function') return st(f, ms, ...a); const id = st(() => {}, 1e8); F.timers.push({ at: F.t + ms, f, a, id }); return id; };
     window.clearTimeout = (id) => { F.timers = F.timers.filter((x) => x.id !== id); ct(id); };
     const play = Audio_.fgPlaySeFile; Audio_.fgPlaySeFile = (src, o = {}) => { if (!F.on) return play(src, o); const row = [Math.round(F.t - F.t0), String(src).split('?')[0], o.db || 0, o.rate || 1, 0]; F.se.push(row); return Promise.resolve({ stop: () => { row[4] = Math.round(F.t - F.t0); } }); };
-    F.begin = () => { F.t = real(); F.t0 = F.t; F.se = []; F.seen.clear(); F.on = true; F.hold(); };
+    // 曲の切り替わり [時刻, 種類, 曲]。戦いの間の曲は、本当は叩いた曲の続き(動画では手下戦の曲で代わりにする)
+    for (const k of ['playBGM', 'fadeToBGM', 'fadeOutBGM', 'stopBGM']) { const f = Audio_[k]; Audio_[k] = (...a) => { if (F.on) F.bgm.push([Math.round(F.t - F.t0), k, k === 'fadeOutBGM' ? a[0] : a[0] || '']); return F.on && k === 'fadeOutBGM' ? Promise.resolve() : f(...a); }; }
+    F.begin = () => { F.t = real(); F.t0 = F.t; F.bgm = []; F.se = []; F.seen.clear(); F.on = true; F.hold(); };
     F.hold = () => { for (const a of document.getAnimations()) if (!F.seen.has(a)) { let c = 0; try { c = Number(a.currentTime) || 0; a.pause(); } catch (e) { continue; } F.seen.set(a, { t: F.t, c }); } };
     // 速さ(playbackRate)を途中で変える動きがあるので、1コマごとに足していく
     F.step = async (ms) => { F.t += ms; F.hold(); for (const [a, s] of F.seen) { try { s.c += (F.t - s.t) * (a.playbackRate || 1); s.t = F.t; const e = a.effect && a.effect.getComputedTiming().endTime; if (Number.isFinite(e) && s.c >= e) { F.seen.delete(a); a.finish(); } else a.currentTime = s.c; } catch (e) { F.seen.delete(a); } }
@@ -35,12 +37,19 @@ require('./lib/beat-quest-battle-page')(async ({ page, must, ev, has, coach, fre
       const r = await ev((q) => { const e = document.querySelector(q); return e ? 1 : 0; }, SCN); rows.push(r); if (r) seen = i; if (seen && !r && stop > i + tail * FPS) stop = Math.min(stop, Math.round(i + tail * FPS));
       await page.screenshot({ path: path.join(d, `f${String(i).padStart(4, '0')}.jpg`), type: 'jpeg', quality: 88 });
     }
-    const se = await ev(() => window.__film.se), b = await ev(() => { const b = BEAT_QUEST_STORE.get().battle; window.__film.end(); return b ? { log: b.log[b.log.length - 1], hp: b.members.map((m) => m.hp), over: b.over } : null; });
-    fs.writeFileSync(path.join(d, 'log.json'), JSON.stringify({ hp0, ...b, se, rows }, null, 1));
+    const se = await ev(() => window.__film.se), bgm = await ev(() => window.__film.bgm), b = await ev(() => { const b = BEAT_QUEST_STORE.get().battle; window.__film.end(); return b ? { log: b.log[b.log.length - 1], hp: b.members.map((m) => m.hp), over: b.over } : null; });
+    fs.writeFileSync(path.join(d, 'log.json'), JSON.stringify({ hp0, ...b, se, bgm, rows }, null, 1));
     const ok = se.filter((x) => fs.existsSync(path.join(G, x[1]))), a = ['-y', '-loglevel', 'error', '-framerate', String(FPS), '-i', path.join(d, 'f%04d.jpg')]; ok.forEach((x) => a.push('-i', path.join(G, x[1])));
     const fl = ok.map((x, k) => `[${k + 1}:a]aresample=44100,aformat=channel_layouts=stereo,${x[3] !== 1 ? `asetrate=${Math.round(44100 * x[3])},aresample=44100,` : ''}${x[4] ? `atrim=0:${Math.max(0.03, (x[4] - x[0]) / 1000)},` : ''}volume=${x[2]}dB,adelay=${x[0]}:all=1[a${k}]`); fl.push(ok.length ? ok.map((_, k) => `[a${k}]`).join('') + `amix=inputs=${ok.length}:normalize=0:dropout_transition=0,alimiter=limit=0.9,apad[a]` : 'anullsrc=r=44100:cl=stereo[a]');
+    if (flag('--bgm')) { // 曲も入れる: 戦いの曲 → 消える → 勝ちの曲。大きさは耳で確かめるための目安
+      const url = await ev(() => ['senjou_no_shippuu', 'original_boss', 'monsuc_win'].map((k) => String((Audio_.audioUrl && Audio_.audioUrl(k)) || ''))), file = (u) => { try { return path.join(G, decodeURIComponent(new URL(u, 'http://x/monster-hero/').pathname).replace(/^\/monster-hero\//, '')); } catch (e) { return ''; } };
+      const out = bgm.find((x) => x[1] === 'fadeOutBGM'), win = bgm.find((x) => x[2] === 'monsuc_win'), A = file(url[name.includes('boss') ? 1 : 0]), B = file(url[2]), cut = out || win; let k = ok.length;
+      const add = (f, chain) => { if (!f || !fs.existsSync(f) || fs.statSync(f).isDirectory()) return; a.push('-i', f); k += 1; fl.push(`[${k}:a]aresample=44100,aformat=channel_layouts=stereo,${chain}[b${k}]`); extra.push(`[b${k}]`); }, extra = [];
+      add(A, `atrim=40:60,asetpts=PTS-STARTPTS,volume=-15dB${cut ? `,afade=t=out:st=${cut[0] / 1000}:d=${(out ? out[2] : 300) / 1000}` : ''}`); if (win) add(B, `atrim=0:20,volume=-9dB,adelay=${win[0]}:all=1`);
+      if (extra.length) { const last = fl.findIndex((x) => /\[a\]$/.test(x)); fl[last] = fl[last].replace(/\[a\]$/, '[s]'); fl.push(`[s]${extra.join('')}amix=inputs=${extra.length + 1}:normalize=0:duration=longest,alimiter=limit=0.9,apad[a]`); }
+    }
     const mp4 = path.join(OUT, `${id}.mp4`); execFileSync('ffmpeg', [...a, '-filter_complex', fl.join(';'), '-map', '0:v', '-map', '[a]', '-t', String(i / FPS), '-vf', `${ROT ? 'transpose=2,' : ''}scale='trunc(iw/2)*2':'trunc(ih/2)*2'`, '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-crf', '21', '-preset', 'fast', '-c:a', 'aac', '-movflags', '+faststart', mp4]);
-    must(rows.some(Boolean), `${id}: 場面が ${(rows.filter(Boolean).length / FPS).toFixed(2)}秒 出た・音 ${ok.length}個・体力 ${hp0} → ${b ? b.hp : '-'}`);
+    must(rows.some(Boolean), `${id}: 場面が ${(rows.filter(Boolean).length / FPS).toFixed(2)}秒 出た・音 ${ok.length}個・曲 ${JSON.stringify(bgm)}・体力 ${hp0} → ${b ? b.hp : '-'}`);
   };
   const quiet = async () => { for (let i = 0; i < 100 && await has(SCN); i++) { await ev((q) => document.querySelector(q)?.click(), SCN); await page.waitForTimeout(100); } await coach(); await page.waitForTimeout(500); };
   const start = async () => { await fresh(EP); if (ROT) await ev(() => RHYTHM_VIEW_ROTATION.set(RHYTHM_VIEW_ROTATION.preferredAngle())); await quiet(); };
@@ -60,7 +69,11 @@ require('./lib/beat-quest-battle-page')(async ({ page, must, ev, has, coach, fre
     }
     else if (s === 'idle') { await foeTurn(false); await full(0.5); await quiet(); await film(s, () => ev(() => { void beatQuestTurnIdle(); }), 7); }
     else if (s === 'rest') { await until('ally'); await full(0.8); await quiet(); await film(s, () => ev(() => { void beatQuestTurnRest(); }), 3); }
-    else if (s === 'hit' || s === 'win' || s === 'boss') {
+    else if (s === 'hit' || s === 'win' || s === 'boss' || s === 'burn') {
+      if (argOf('--an', '')) await ev((v) => { window.__mhBqVanish = v; }, argOf('--an', ''));
+      if (s === 'burn') { // 敵の番の終わりに、やけどで倒れた形(記録の1行だけ作る)
+        await until('foe'); await full(0.9); await quiet(); await film(s, () => ev(() => BEAT_QUEST_STORE.update((x) => { const b = x.battle, h0 = b.members.map((m) => m.hp), t = beatQuestFoeTechNow(b); return { battle: { ...b, foe: { ...b.foe, hp: 0 }, killed: true, over: 'win', members: b.members.map((m, i) => (i ? m : { ...m, hp: m.hp - 40 })), log: [...b.log, { k: 'foe', tech: t.name, target: 'one', aim: 0, rate: 60, q: 60, v: 40, h0, h1: h0.map((v, i) => (i ? v : v - 40)), vs: [40, 0, 0], burn: 30 }] } }; })), 9, 0.4, 1.2); await start(); continue;
+      }
       if (s === 'boss') await ev(() => BEAT_QUEST_STORE.update((x) => { const b = x.battle, F = b.run.foes; return { battle: { ...b, foe: { ...b.foe, ...F[F.length - 1], hp: 40, hpMax: 900, techs: b.foe.techs }, run: { ...b.run, step: F.length - 1 } } }; }));
       await until('ally'); if (s !== 'hit') await ev(() => BEAT_QUEST_STORE.update((x) => ({ battle: { ...x.battle, foe: { ...x.battle.foe, hp: 5, hpMax: 900 } } }))); await full(0.8); await quiet();
       const id = await ev(() => { const b = BEAT_QUEST_STORE.get().battle, m = b.members[beatQuestTurnNow(b).i]; return m.techs[0]; }); await film(s, () => done(0.8, { techId: id }), 9, 0.4, 2.5); if (s !== 'hit') await start();
