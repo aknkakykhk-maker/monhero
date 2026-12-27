@@ -40,6 +40,8 @@ const BEAT_QUEST_FIELD_CSS = `
 .bqp-foe-art{position:absolute;right:var(--fr);bottom:var(--fb);width:var(--fw);height:var(--fh)}
 /* 山場の敵: 右の端にそろえ、横に広い敵は幅で縮める。--hw = 絵の体の半分の幅(BEAT_QUEST_FOE_STAGE の hw)・足は絵の上から95.7% */
 .bqp-foe-art.bqfl{--z:min(var(--bh),calc(var(--bw)/var(--hw)/2));width:var(--z);height:var(--z);right:auto;bottom:auto;left:calc(99.5cqw - var(--fr) - var(--z)*(var(--hw) + .5));top:calc(100cqh - var(--fb) - var(--z)*.957);transform-origin:50% 96%;pointer-events:none}
+/* 縦の、横に広い敵(3 村はずれの手下・7 太鼓): 花や、ばちを持つ手が両側へ広く出るので、少し小さくし、奥の右の1体を左へ寄せて重ねない */
+@container bqcamp (max-aspect-ratio:1/1){.bqp-field:has(:is([data-beat-quest-foe-stage="3"],[data-beat-quest-foe-stage="7"])){--bw:54cqw}.bqp-field:has(:is([data-beat-quest-foe-stage="3"],[data-beat-quest-foe-stage="7"])) .bqp-allies .p2{--l:23.5cqw}}
 /* ── 左上の札(何戦目・苦手・印)と、次の敵の攻撃 ── 上の段 = 札・下の段 = 次の攻撃 */
 .bqp-sub{position:absolute;z-index:4;left:10px;top:57px;max-width:62cqw;display:flex;flex-flow:row wrap;align-items:center;gap:3px}
 .bqp-sub .steps{display:flex;gap:5px;padding:2px 1px}

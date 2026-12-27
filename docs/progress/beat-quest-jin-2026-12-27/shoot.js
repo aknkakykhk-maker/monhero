@@ -26,6 +26,8 @@ const ST={
  'boss3':{a:['Tiger','Mocchi','Suezo'],boss:3,w:1},
  'boss3-foe':{a:['Tiger','Mocchi','Suezo'],boss:3,turn:'foe',w:1},
  'boss4':{a:['Mocchi','Tiger','Suezo'],boss:4},
+ 'boss5':{a:['Tiger','Mocchi','Suezo'],boss:5},'boss6':{a:['Tiger','Mocchi','Suezo'],boss:6},'boss7':{a:['Tiger','Mocchi','Suezo'],boss:7},'boss8':{a:['Tiger','Mocchi','Suezo'],boss:8},
+ 'boss3b':{a:['Suezo','Golem','Ham'],boss:3,w:1},'boss3c':{a:['Mocchi','Tiger','Golem'],boss:3,w:1},
  'boss9':{a:['Suezo','Tiger','Mocchi'],boss:9},
  'boss10':{a:['Tiger','Mocchi','Suezo'],boss:10,w:1},
  'golem':{a:['Golem','Pixie','Ham'],f:'Golem'},
