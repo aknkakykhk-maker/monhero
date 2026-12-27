@@ -13,14 +13,15 @@ let failed = 0;
 const check = (label, ok) => { console.log(`${ok ? 'OK' : 'NG'}: ${label}`); if (!ok) failed++; };
 const fakeStorage = () => {
   const map = new Map(); let used = 0, quota = Infinity;
+  const size = (k) => (map.has(k) ? k.length + map.get(k).length : 0); // 本物と同じく、キーの名前の長さも数える
   return {
     getItem: (k) => (map.has(k) ? map.get(k) : null),
     setItem(k, v) {
-      const text = String(v), next = used - (map.get(k) || '').length + text.length;
+      const text = String(v), next = used - size(k) + k.length + text.length;
       if (next > quota) { const e = new Error('full'); e.name = 'QuotaExceededError'; throw e; }
       used = next; map.set(k, text);
     },
-    removeItem(k) { used -= (map.get(k) || '').length; map.delete(k); },
+    removeItem(k) { used -= size(k); map.delete(k); },
     leave(free) { quota = used + free; },
   };
 };
@@ -59,6 +60,20 @@ const open = (ls) => {
   check('いっぱいの端末では、記録を減らして本物の保存を書く', await s.storeSet('mh_gold_test', 'x'.repeat(before - 2000)) && ls.getItem(LOG).length < before && s.log().length === 10);
   ls.leave(0);
   check('それでも入らなければ、今までどおり false', await s.storeSet('mh_big_test', 'x'.repeat(9000)) === false);
+
+  // 空きがわずかな端末: 記録が無い時に書ける保存は、記録があっても書ける。開き直しても同じ
+  const stopped = [];
+  for (let free = 20; free <= 1300; free += 4) {
+    ls = fakeStorage(); ls.setItem(ITEMS, '{"a":50,"b":7}'); ls.setItem('mh_gold', '1000'); ls.leave(free); s = open(ls);
+    for (let n = 49; n > 34; n--) {
+      if (n % 5 === 0) s = open(ls);
+      if (!(await s.storeSet(ITEMS, { a: n, b: 7 })) || !(await s.storeSet('mh_gold', 1000 + n)) || s.items().a !== n) { stopped.push(free); break; }
+    }
+  }
+  check(`空きがわずかでも、記録のせいで保存が止まらない${stopped.length ? `(止まった空き: ${stopped.slice(0, 6).join('・')} など${stopped.length}通り)` : ''}`, stopped.length === 0);
+  // 前の版が残した少ない記録で、もう空きが無い端末
+  ls = fakeStorage(); ls.setItem(ITEMS, '{"a":50}'); ls.setItem(LOG, JSON.stringify([{ at: 1, item: 'a', from: 51, to: 50, screen: 'HOME', ver: 'test' }])); ls.leave(6); s = open(ls);
+  check('少ない記録しか無くても、記録を消して保存を書く', await s.storeSet(ITEMS, { a: 49 }) && await s.storeSet('mh_gold', 5) && s.items().a === 49);
 
   ls = fakeStorage(); ls.setItem(ITEMS, '{"a":null,"b":2}'); s = open(ls);
   check('前から壊れていた値があっても、ほかの品は保存できる', await s.storeSet(ITEMS, { a: null, b: 1 }) && s.items().b === 1);
