@@ -2,7 +2,6 @@
 //   台本の行の big:"three:j2" … 立っている3体が順番に跳ね、最後の1体で麦が色づく / big:"join:j1" … 仲間になった1体が前へ跳んできて、板が下りる
 //   会話の窓は下へしまう。終わると自分で次の行へ進む(onEnd)。押すと最後の形まで進み、もう1回で次の行(beatQuestStoryHurry)
 const BEAT_QUEST_BIG_MS = Object.freeze({ three: 4000, join: 3400 }); // 出てから次の行へ進むまで(ミリ秒)
-const BEAT_QUEST_BIG_HOP = 300, BEAT_QUEST_BIG_STEP = 500, BEAT_QUEST_BIG_LAND = 390; // 1体目が跳ねるまで / 次が跳ねるまで / 跳ねてから足が着くまで
 const beatQuestBigOf = (line) => { const [kind, who] = String((line && line.big) || '').split(':'); return Object.hasOwn(BEAT_QUEST_BIG_MS, kind) ? { kind, who, sp: beatQuestStandMons(`mon:${who}`)[0] || '' } : null; };
 // 板に書く字。台本の文の最後の1文を2つに分ける(横は1行・縦は2行)
 const beatQuestBigText = (line) => { const t = String((line && line.fxText) || '').split('。').filter(Boolean).pop() || '', tail = '仲間に加わった', at = t.endsWith(tail) ? t.length - tail.length : t.indexOf('、') + 1; return [t.slice(0, at), t.slice(at)].filter(Boolean); };
@@ -33,8 +32,8 @@ const BEAT_QUEST_BIG_CSS = `
 [data-bq-big="three"] .gold{-webkit-mask:radial-gradient(closest-side,#000 62%,#0000) 50% 50%/340% 340% no-repeat;mask:radial-gradient(closest-side,#000 62%,#0000) 50% 50%/340% 340% no-repeat;animation:bqbGold 1s var(--land) cubic-bezier(.3,.1,.4,1) both}
 [data-bq-big] .sway{clip-path:polygon(0 21%,100% 21%,100% 56%,76% 38%,74% 50%,56% 60%,38% 60%,21% 50%,19% 38%,0 60%);transform-origin:50% 60%;opacity:0}[data-bq-big="three"] .sway{animation:bqbSway 1.5s calc(var(--land) + .12s) ease-in-out}
 [data-bq-big]>span{position:absolute;left:calc(var(--x) - var(--w)/2);top:calc(var(--f) - var(--w));width:var(--w);height:var(--w)}
-[data-bq-big]>.l{--x:20cqw;--f:86cqh;--w:min(27cqw,58cqh)}[data-bq-big]>.r{--x:80cqw;--f:86cqh;--w:min(27cqw,58cqh)}[data-bq-big]>.c{--x:50cqw;--f:94cqh;--w:min(32cqw,66cqh)}
-[data-bq-big][data-n="2"]>.l{--x:24cqw}[data-bq-big][data-n="2"]>.c{--x:60cqw}[data-bq-big="join"]>.c{--w:min(36cqw,72cqh);--f:96cqh}
+[data-bq-big]>.l{--x:20cqw;--f:87cqh;--w:min(27cqw,55cqh)}[data-bq-big]>.r{--x:80cqw;--f:87cqh;--w:min(27cqw,55cqh)}[data-bq-big]>.c{--x:50cqw;--f:94cqh;--w:min(32cqw,60cqh)}
+[data-bq-big][data-n="2"]>.l{--x:24cqw}[data-bq-big][data-n="2"]>.c{--x:60cqw}[data-bq-big="join"]>.c{--w:min(36cqw,64cqh);--f:97cqh} /* 横は、跳ねても頭が板に届かない大きさ */
 [data-bq-big] b{position:absolute;inset:0;display:block;transform-origin:50% 100%}[data-bq-big] b>*{display:block;width:100%!important;height:100%!important;object-fit:contain;object-position:50% 100%;translate:none!important}
 [data-bq-big] .sh{position:absolute;left:11%;right:11%;bottom:-4.5%;height:12%;border-radius:50%;background:radial-gradient(closest-side,#1a0f06b8,#1a0f0670 55%,#1a0f0600)}
 [data-bq-big] .dust{position:absolute;left:0;right:0;bottom:-5%;height:13%;opacity:0;background:radial-gradient(closest-side,#fff1d2,#fff1d200) 0 100%/34% 100% no-repeat,radial-gradient(closest-side,#fff1d2,#fff1d200) 100% 100%/34% 100% no-repeat}
@@ -46,11 +45,11 @@ const BEAT_QUEST_BIG_CSS = `
 [data-bq-big="join"]>span:not(.star) b{animation:bqbCheer .5s calc(1.05s + var(--i)*.14s),bqbCheer .5s 2.05s}
 [data-bq-big] .ray{position:absolute;--w:max(150cqw,150cqh);width:var(--w);height:var(--w);left:calc(50cqw - var(--w)/2);top:calc(66cqh - var(--w)/2);background:repeating-conic-gradient(#fff0b4 0 7deg,#fff0b400 7deg 20deg);-webkit-mask:radial-gradient(closest-side,#0009 12%,#0004 42%,#0000 78%);mask:radial-gradient(closest-side,#0009 12%,#0004 42%,#0000 78%);clip-path:inset(0 0 50%);animation:bqbRay .4s .85s both}[data-bq-big][data-n="2"] .ray{left:calc(60cqw - var(--w)/2)}
 [data-bq-big] .bits>i{position:absolute;left:var(--x);top:var(--y);width:11px;height:16px;background:var(--c);opacity:0;clip-path:polygon(0 0,100% 0,50% 100%);animation:bqbBit 1.7s calc(var(--land) + var(--d)) linear}[data-bq-big][data-wheat] .bits>i{height:15px;width:6px;clip-path:none;border-radius:60% 60% 50% 50%;background:#ffd75e;box-shadow:inset -2px 0 #c98a1e}
-[data-bq-big] .sign{position:absolute;left:50cqw;top:max(var(--mh-sa-top,0px),0px);translate:-50% 0;padding-top:16px;transform-origin:50% -60px;animation:bqbSign .6s calc(var(--land) + .55s) both}
+[data-bq-big] .sign{position:absolute;left:50cqw;top:max(var(--mh-sa-top,0px),0px);translate:-50% 0;padding-top:8px;transform-origin:50% -60px;animation:bqbSign .6s calc(var(--land) + .55s) both}
 [data-bq-big] .sign::before,[data-bq-big] .sign::after{content:"";position:absolute;top:-80px;height:102px;width:5px;border-radius:3px;background:repeating-linear-gradient(160deg,#d9b173 0 4px,#8a5f30 4px 7px)}[data-bq-big] .sign::before{left:16%}[data-bq-big] .sign::after{right:16%}
 [data-bq-big] .sign p{position:relative;margin:0;padding:12px;display:flex;border-image:url(images/ui/beat-quest-battle/battle-btn.png) 28 fill/18px/0 stretch;filter:drop-shadow(0 5px 0 #1d1108) drop-shadow(0 8px 8px #0007)}
 [data-bq-big] .sign p::before{content:"";position:absolute;inset:9px 11px;border-image:url(images/ui/beat-quest-battle/battle-foe-note.png) 24 fill/12px/0 stretch}
-[data-bq-big] .sign span{position:relative;color:#3a210f;font:900 25px/1.35 sans-serif;white-space:nowrap;letter-spacing:.02em}[data-bq-big] .sign span:first-child{padding-left:16px}[data-bq-big] .sign span:last-child{padding-right:16px}[data-bq-big="join"] .sign span:first-child{color:#a32a1c}
+[data-bq-big] .sign span{position:relative;color:#3a210f;font:900 min(25px,3.9cqw)/1.35 sans-serif;white-space:nowrap;letter-spacing:.02em}[data-bq-big] .sign span:first-child{padding-left:16px}[data-bq-big] .sign span:last-child{padding-right:16px}[data-bq-big="join"] .sign span:first-child{color:#a32a1c}
 @container (max-aspect-ratio:1/1){
 [data-bq-big] .pic{--v:.9;--g:90cqh}[data-bq-big][data-wheat] .pic{--v:.9}
 [data-bq-big]>.l{--x:27cqw;--f:67cqh;--w:min(54cqw,32cqh)}[data-bq-big]>.r{--x:73cqw;--f:67cqh;--w:min(54cqw,32cqh)}[data-bq-big]>.c{--x:50cqw;--f:88cqh;--w:min(70cqw,42cqh)}

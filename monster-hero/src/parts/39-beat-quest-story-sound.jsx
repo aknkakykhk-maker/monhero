@@ -38,6 +38,15 @@ const beatQuestPlaceAmb = (bg) => BEAT_QUEST_PLACE_AMB[bg] || BEAT_QUEST_AIR;
 // 1回の音の並びは、毎回同じ物を返す(60-app.jsx が「行の音が替わったか」を物の同じさで見るので、作り直すと鳴り直す)
 const BEAT_QUEST_CUE_KEEP = new Map();
 const beatQuestCueList = (list) => { const k = list.join(' '); if (!BEAT_QUEST_CUE_KEEP.has(k)) BEAT_QUEST_CUE_KEEP.set(k, Object.freeze([...list])); return BEAT_QUEST_CUE_KEEP.get(k); };
+// 跳ねる動きの時刻(ミリ秒)。絵(39-beat-quest-story-act.jsx・39-beat-quest-story-big.jsx)と音の両方が使う
+const BEAT_QUEST_HOP_AT = 350, BEAT_QUEST_HOP_STEP = 550; // 会話の横: 1体目が跳ねるまで / 次が跳ねるまで
+const BEAT_QUEST_BIG_HOP = 300, BEAT_QUEST_BIG_STEP = 500, BEAT_QUEST_BIG_LAND = 390; // 大きい見せ場: 1体目が跳ねるまで / 次が跳ねるまで / 跳ねてから足が着くまで
+// 「とん」を、足が地面に着く時に1回ずつ鳴らす(並べて書いただけでは、全部が同時に鳴る)。名前の後ろに「@遅らせるミリ秒」を付け、60-app.jsx の音の口が読む。大きい見せ場は「@足す dB」も付ける(最初の音量のままだと、戻った土地の曲に埋もれるため)。手拍子と麦の音は、最後の「とん」の後
+const beatQuestCueTimed = (l, list) => {
+  const big = String(l.big || ''), join = big.startsWith('join'), [at, gap] = big.startsWith('three') ? [BEAT_QUEST_BIG_HOP + BEAT_QUEST_BIG_LAND, BEAT_QUEST_BIG_STEP] : join ? [880, 1580] : typeof l.hop === 'string' ? [BEAT_QUEST_HOP_AT + 400, BEAT_QUEST_HOP_STEP] : [250, 420];
+  const up = !big ? '' : typeof Audio_ !== 'undefined' && Audio_.setQuestMix ? '@11' : '@7'; // 曲を大きくする決め(#11235 の setQuestMix)が入ると、曲の方が大きく上がるので、その分も足す(目盛り100どうしで割れない所まで)
+  let n = 0; return list.map((c) => (c === 'joinBeat' ? `${c}@${at + gap * n++}${up}` : n && (c === 'joinClap' || c === 'joinGrass') ? `${c}@${at + gap * (n - 1) + (join ? 450 : 0)}${up}` : c));
+};
 const beatQuestStoryLineKey = (l) => `${l.who || ''}|${l.fxText || ''}|${l.t || ''}`;
 // 話 no の行(beatQuestStoryLines が並べ終えた物)へ、曲(bgm)・場所の音(bq0Amb)・1回の音(bq0Se)を付ける。
 //   どの行にも付けるので、途中で切り分けて流しても(pre / post など)前の行を見に行かなくてよい
@@ -67,7 +76,7 @@ const beatQuestStorySoundOn = (no, which, lines, ep, ch) => {
       if (r.cue) cue.push(r.cue);
     }
     if (won && back) { bgm = S.back; amb = 'none'; }
-    return { ...l, bgm, bq0Amb: amb, ...(cue.length ? { bq0Se: beatQuestCueList(cue) } : {}) };
+    return { ...l, bgm, bq0Amb: amb, ...(cue.length ? { bq0Se: beatQuestCueList(beatQuestCueTimed(l, cue)) } : {}) };
   });
 };
 // 地図: 選んでいる場所(話)の音。クリアした場所は戻った曲、まだの場所は環境音。ほかの章・修行の場は、いつもの地図の曲

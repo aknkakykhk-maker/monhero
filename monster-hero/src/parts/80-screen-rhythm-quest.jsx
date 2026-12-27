@@ -3284,6 +3284,7 @@ button.mhbh-boss{color:inherit;text-align:left;cursor:pointer}button.mhbh-boss:a
  [data-rhythm-hub]:not(.mhbh-wide) .mhbh-party.armed .mhbh-mem.mid .sh{display:block;left:22%;right:-14%;bottom:calc(74px + 24vw - 9px);height:20px;opacity:1;background:radial-gradient(closest-side,rgba(18,22,34,.62),rgba(18,22,34,.42) 55%,transparent)!important;box-shadow:none}
 }
 .mhbh-mem.mid{z-index:1}
+.mhbh-party:has(>.mhbh-mem:only-child),.mhbh-party:has(>.mhbh-mem:first-child:nth-last-child(2)){justify-content:center;grid-template-columns:repeat(auto-fit,33%)}
 .mhbh-mem.mid .art{width:185%;height:calc(92% - 74px)}
 .mhbh-mem .sh{position:absolute;left:10%;right:10%;bottom:70px;height:16px;border-radius:50%;opacity:.7;box-shadow:inset 0 0 0 2px rgba(255,255,255,.7)}
 .mhbh-mem .plate{position:absolute;left:0;right:0;bottom:0;height:72px;display:flex;flex-direction:column;align-items:center;justify-content:center;border-radius:12px;border:1px solid #4b5a8c;background:#141a36;box-shadow:0 3px 0 #070a1a}
@@ -4301,6 +4302,8 @@ const BEAT_QUEST_RESULT_CSS = `
 .mhbq-result.lose .stage{background-color:#6d7b64;background-blend-mode:multiply}
 .mhbq-result .stage .mon{display:block;position:relative;height:100%;min-width:0;min-height:0}
 .mhbq-result .stage .mon:nth-child(2){z-index:1}
+/* 1体・2体の時は、左へ寄せずに真ん中へ(仲間が入る前の話・12/28) */
+.mhbq-result .stage:has(>.mon:only-child){grid-template-columns:minmax(0,60%);justify-content:center}.mhbq-result .stage:has(>.mon:first-child:nth-last-child(2)){grid-template-columns:repeat(2,minmax(0,42%));justify-content:center}
 .mhbq-result .stage .art{display:block;width:100%;height:100%;min-height:0;object-fit:contain;object-position:center bottom;transform-origin:50% 100%}
 .mhbq-result.win .stage .art{animation:mhbqrJump .9s ease-in-out var(--d) 3 both}
 .mhbq-result.lose .stage .art{animation:mhbqrDroop .8s ease-out var(--d) both;filter:saturate(.6) brightness(.8)}
