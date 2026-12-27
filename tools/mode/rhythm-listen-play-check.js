@@ -8,6 +8,7 @@
 // 全曲・全難易度を速く見るのは tools/mode/rhythm-listen-hands-scan.js(ブラウザを使わない)。
 // 本物の Supabase へは1件も送らない(偽の Supabase)。
 const { passTitle, waitTitle } = require('../boot/pass-boot');
+const { holdSongClock, jam, jamArg } = require('./song-clock-hold');
 const path = require('path'), fs = require('fs');
 const ROOT = path.resolve(__dirname, '../..');
 const argv = process.argv.slice(2);
@@ -56,6 +57,7 @@ const seed = (songId) => `(() => {
     return route.abort();
   });
   await context.addInitScript(() => { window.__mhSupabaseStubbed = true; });
+  await context.addInitScript(holdSongClock); await context.addInitScript(jam, jamArg()); // MH_JAM=1500,300 で混んだ台を作る
   await context.addInitScript(seed(SONG));
   if (GPU) await context.addInitScript(() => { try { localStorage.setItem('mh_rhythm_canvas_v1', 'webgl'); } catch (_) {} });
   await context.addInitScript(eventStorySeed());
@@ -113,6 +115,9 @@ const seed = (songId) => `(() => {
   }
   // 曲が流れ始めるのを待ち、--from があればそこまで「+10秒」で跳ぶ
   await page.waitForFunction(() => (window.__mhTestHooks?.rhythmSongMs?.() ?? -1) > 0, null, { timeout: 30000, polling: 100 });
+  // 自動の手はコマごとに動く。混んだ台でコマが止まると押し始めだけが遅れるので、止まっている間は曲の時計を進めない(2026-12-27。束の CI で21回中5回)。
+  // かくつきそのものを見る --stall の時は使わない(コンボが切れないかを、本物の時計で見る)
+  if (!STALL) await page.evaluate(() => window.__songClock.start());
   while (FROM > 0) { const ms = await page.evaluate(() => window.__mhTestHooks.rhythmSongMs()); if (ms >= FROM - 10500) break;
     const ok = await page.evaluate(() => { const b = document.querySelector('button[aria-label="10秒送る"]'); if (b) b.click(); return !!b; }); if (!ok) break; await page.waitForTimeout(500); }
   if (SHOT != null) {
