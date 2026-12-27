@@ -70,7 +70,19 @@ const serve = () => new Promise((r) => { const s = http.createServer((q, res) =>
     const names = Object.keys(bad); for (const n of names) { const r = await page.evaluate(async ([k, v]) => { localStorage.setItem(k, v); await BEAT_QUEST_RESUME.forget(); return beatQuestResumeFor(1, { started: [1], cleared: [] }, BEAT_QUEST_STORE.get().starter); }, [KEY, bad[n]]); check(`使えない値(${n})は使わない`, r === null); }
     const fine = await page.evaluate(async ([k, v]) => { localStorage.setItem(k, v); await BEAT_QUEST_RESUME.forget(); const st = BEAT_QUEST_STORE.get().starter; return [!!(await beatQuestResumeFor(1, { started: [1], cleared: [] }, st)), await beatQuestResumeFor(1, { started: [1], cleared: [1] }, st), await beatQuestResumeFor(2, { started: [1, 2], cleared: [1] }, st)]; }, [KEY, JSON.stringify(held)]);
     check('合う値は使い、クリア済みの話・別の話では使わない', fine[0] === true && fine[1] === null && fine[2] === null);
-    await finish('lose'); check('負けたら消える', (await rec()) === null); 
+    await finish('lose'); check('負けたら消える', (await rec()) === null);
+    // 第2話(2体・武器あり): EX のゲージも続きのまま・経験値は話の終わりに1回だけ入る
+    await page.evaluate(async () => { await BEAT_QUEST_STORE.update(() => ({ battle: null, last: null })); await beatQuestStoryMark('cleared', 1); await beatQuestArmGiftTake(1, 'before'); await BEAT_QUEST_STORE.update((s) => ({ party: { ...s.party, look: {} } })); await beatQuestStoryBegin(2, 2); }); await skip();
+    check('第2話の1戦目が2体で始まる', await inBattle(0) && (await battle()).hp.length === 2 && (await battle()).ab);
+    const exps = () => page.evaluate(() => BEAT_QUEST_STORE.get().party.members.map((m) => m.exp)), had = await exps();
+    await page.evaluate(() => BEAT_QUEST_STORE.update((s) => ({ battle: { ...s.battle, members: s.battle.members.map((m, i) => ({ ...m, x: 40 + i, xq: 0.8 })) } }))); await finish('win'); const e1 = await battle(), r3 = await rec();
+    await page.evaluate(async () => { await BEAT_QUEST_STORE.update(() => ({ battle: null, last: null })); beatQuestSceneSeen.clear(); await BEAT_QUEST_RESUME.forget(); });
+    check('戦いを離れただけでは、続きの記録は消えない', JSON.stringify(await rec()) === JSON.stringify(r3) && r3.no === 2 && r3.team.map((m) => m.x).join() === '40,41');
+    check('続きから始められる', await page.evaluate(async () => { const s = BEAT_QUEST_STORE.get(), x = await beatQuestResumeFor(2, s.story, s.starter); return !!x && beatQuestResumeGo(x); })); await skip();
+    check('2戦目: EX のゲージと2体のライフは続きのまま', await inBattle(1) && ((b) => b.x.join() === '40,41' && b.hp.length === 2 && b.hp.every((v, i) => v >= e1.hp[i] && v < b.max[i]) && b.exp === e1.exp)(await battle()), JSON.stringify(await battle()));
+    check('続きを始めただけでは、経験値は入らない', (await exps()).join() === had.join());
+    await finish('win'); await page.evaluate(() => { beatQuestRunGo(); }); await skip(); await inBattle(2); await finish('win'); const end = await battle(), got = await exps(), field = 2;
+    check('話の終わりに、3戦分の経験値が1回だけ入る', end.exp > e1.exp && got.slice(0, field).every((v, i) => v - had[i] === end.exp), JSON.stringify([had, got, end.exp])); await page.waitForTimeout(300); check('話を終えたら消える', (await rec()) === null);
     check('画面のエラーが無い', !errors.length, errors.slice(0, 2).join(' / '));
   } finally { await browser.close(); server.close(); }
   console.log(failed ? `\n${failed}件 NG` : '\nすべてOK'); process.exit(failed ? 1 : 0);
