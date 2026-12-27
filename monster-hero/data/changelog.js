@@ -40,7 +40,7 @@
 //                            (公開の印の一覧 RELEASE_FLAGS には登録しない。登録の無い印は、いつも切として扱われる)
 const CHANGELOG = [
   {
-    date: "2026-12-27 21:02", seenAliases:['fix-gi55l6'], type:'fix', group:'ui', minor:true, title:'タイトルの円盤石まわりと、字が大きく出る端末の表示を直しました', status:'new',
+    date: "2026-12-27 21:02", seenAliases:['fix-gi55l6','fix-1079grx'], type:'fix', group:'ui', minor:true, title:'タイトルの円盤石まわりと、字が大きく出る端末の表示を直しました', status:'new',
     items:[
       '■字が大きく出る端末',
       '字の折れや切れを直しました。戦いの「ステータス」と敵の行動、ホームの「ミッション」、助手ライフの「今日あったこと」です。',
