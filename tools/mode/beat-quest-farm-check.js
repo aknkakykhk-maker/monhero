@@ -115,7 +115,7 @@ const won = (z, run = {}, over = 'win') => z.store.update((s) => { const b = z.l
     const go = () => z.store.update((s) => { const n = L.next(s.battle, L.field(s.party, s.starter), L.equip(s, true)); return n === s.battle ? null : { battle: n }; });
     const lap = async (seed, hand) => { const k = []; await begin(seed); for (let i = 0; i < 6; i++) { k.push(S(z).battle.foe.kind); eq(await end('win', hand), true); if (!await go()) break; eq([S(z).battle.run.hand, S(z).battle.run.farmGot], [undefined, undefined], '前の戦いの印を持ち越さない'); } return k; };
     const exp0 = S(z).party.members[0].exp; eq(await lap(100, true), ['minion', 'minion', 'minion', 'boss'], '手下3戦とボスで終わる'); eq(S(z).battle.run.ended, true);
-    let f = z.val(F); const sum = S(z).battle.run.sum; eq([f.dayWins.n, f.streak, f.zz, sum.down, f.exp, f.shard, f.mats], [4, { no: 7, n: 9 }, 7, 4, sum.shared, sum.farmShard, sum.farmMats], '結果の合計と、保存に入った数が同じ'); eq([sum.exp, sum.exp], [sum.shared, S(z).party.members[0].exp - exp0], '共通経験値は1体分と同じ'); assert(f.mats.skin >= 1);
+    let f = z.val(F); const sum = S(z).battle.run.sum; eq([f.dayWins.n, f.streak, f.zz, sum.down, f.exp, f.shard, f.mats], [4, { no: 7, n: 9 }, 7, 4, sum.shared, sum.farmShard, sum.farmMats], '結果の合計と、保存に入った数が同じ'); eq([sum.exp, sum.exp], [sum.shared, S(z).party.members[0].exp - exp0], '共有経験値は1体分と同じ'); assert(f.mats.skin >= 1);
     const was = z.raw(F), done = S(z).battle; await z.store.update((s) => z.resolve(s, done)); eq(z.raw(F), was, '同じ戦いで2回は受け取らない');
     eq(await lap(200, false), ['minion', 'minion', 'minion', 'boss'], 'オートでも同じ'); eq(day().n, 4, 'オートの勝ちは数えない'); f = z.val(F);
     { const x = S(z).battle.run.sum, one = (kind) => L.exp({ kind, no: 7, rate: 0.8, fade: x.fade, mul: L.mul(4) }); eq(x.exp, 3 * one('minion') + one('boss'), 'オートの勝ちにも、今日の上乗せは付く'); }
@@ -138,7 +138,7 @@ const won = (z, run = {}, over = 'win') => z.store.update((s) => { const b = z.l
       assert(Math.abs(c.a / N - D.rate * mul) < 0.012 && Math.abs(c.s / N - D.shard * mul) < 0.03 && Math.abs(c.m / N - (D.mat + D.loot) * mul) < 0.015 && Math.abs(c.t / N - D.ticket * mul) < 0.006, `${kind} ${mul} ${JSON.stringify(c)}`); }
     eq(Object.keys(L.roll({ kind: 'boss', no: 10 }, z.rng(1)).mats), ['rock']); eq(L.roll({ kind: 'boss', no: 15 }, z.rng(1)).mats, {});
   }
-  { // チケット・作る・素材で重ねる・共通経験値・ビートラッシュ
+  { // チケット・作る・素材で重ねる・共有経験値・ビートラッシュ
     const z = boot({ ...base, [A]: arms(arm('a1', 'hammer', { dup: 1 })), [F]: { v: 1, shard: 100, mats: { stone: 24, skin: 15, moon: 2 }, ticket: 1, exp: 700 } }), L = z.L; await z.store.load(); let s = S(z);
     let g = L.gift(s.farm, [1, 2, 3, 6]); eq([g.ticket, g.ticketGot], [3, [3, 6]]); eq(L.gift(g, [1, 2, 3, 6]), g); eq(L.gift(g, [3, 6, 9]).ticket, 4);
     const now = Date.now(); let d = null; for (let i = 0; i < 5; i++) { const p = L.pay(d, s.farm, now); assert(p.trainDaily && !p.farm); d = p.trainDaily; } eq(L.pay(d, s.farm, now).farm.ticket, 0); eq(L.pay(d, { ...s.farm, ticket: 0 }, now), null); eq(L.pay({ unreadable: true }, s.farm, now), null);

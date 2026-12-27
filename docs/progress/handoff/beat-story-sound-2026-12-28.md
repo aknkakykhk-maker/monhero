@@ -1,5 +1,7 @@
 # ビートクエストの音 引き継ぎメモ(ネイロくん3・2026-12-28)
 
+> 続きは [`beat-story-sound-2026-12-28b.md`](beat-story-sound-2026-12-28b.md)(こちらが新しい)
+
 枝 `claude/neiro-bq-story-bgm`・PR **#11219**(公開の印は切のまま)。頼まれた直しは全部入れた。測った数字と作りは `docs/progress/beat-quest-story-sound-2026-12-27/README.md` の「組み込んだ形」。
 
 ## 残り
