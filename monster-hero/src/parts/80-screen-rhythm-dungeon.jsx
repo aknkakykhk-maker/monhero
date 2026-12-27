@@ -1380,11 +1380,11 @@ const RhythmDungeonScreen = ({ kind: kindIn = 'dungeon', onBack, backLabel = '�
           <div className="mhdg-col" style={{ flex: 1 }}>
             <h1 className="mhdg-h1">{merged ? 'ダンジョン 無限' : '無限回廊'}</h1>
             {rf ? <RefreshDungeonGate course="endless" recTitle="今週の最深" rec={b.week === week && b.weekDepth > 0 ? `B${b.weekDepth}` : '—'} rec2={['今週の順位', rankPlace ? `${rankPlace}位` : '—']}
-              say={introSeen ? 'どこまで潜れるかな？' : 'クリアごとに強化を選んで潜るよ！'} face={rhythmDungeonFaceSrc(assistantId)}/> : <div className="mhdg-gate">
+              say={introSeen ? 'どこまで潜れるかな？' : '強化を選びながら潜るよ！'} face={rhythmDungeonFaceSrc(assistantId)}/> : <div className="mhdg-gate">
               <div className="mhdg-rec" style={{ left: 10 }}>今週の最深<b>{b.week === week && b.weekDepth > 0 ? `B${b.weekDepth}` : '—'}</b></div>
               <div className="mhdg-rec" style={{ right: 10, textAlign: 'right' }}>今週の順位<b>{rankPlace ? `${rankPlace}位` : '—'}</b></div>
               <div className="mhdg-door" />
-              <div className="mhdg-say">{introSeen ? 'どこまで潜れるかな？' : 'クリアごとに強化を選んで潜るよ！'}</div>
+              <div className="mhdg-say">{introSeen ? 'どこまで潜れるかな？' : '強化を選びながら潜るよ！'}</div>
               {rhythmDungeonFaceSrc(assistantId) ? <img className="mhdg-face" src={rhythmDungeonFaceSrc(assistantId)} alt="" /> : null}
             </div>}
           </div>
@@ -1413,7 +1413,7 @@ const RhythmDungeonScreen = ({ kind: kindIn = 'dungeon', onBack, backLabel = '�
     const b = bests[course] || rhythmDungeonNormalizeBestRow(null);
     const cc = { ...rhythmDungeonCourse(course), floors: rhythmDungeonFloorsOf(course, Date.now(), shortShown) };
     const leftNow = rhythmDungeonLeft(rhythmDungeonDailyToday(st.daily), course);
-    const say = !introSeen ? 'クリアごとに強化を選んで潜るよ！' : b.clears > 0 ? `${cc.label}は踏破ずみ！` : b.depth > 0 ? `あと${cc.floors - b.depth}階で踏破！` : 'どの難易度に潜る？';
+    const say = !introSeen ? '強化を選びながら潜るよ！' : b.clears > 0 ? `${cc.label}は踏破ずみ！` : b.depth > 0 ? `あと${cc.floors - b.depth}階で踏破！` : 'どの難易度に潜る？';
     return (
       <div data-mh-screen data-rhythm-dungeon="entry" className="mhdg">{css}
         <div className="mhdg-hd"><button type="button" className="mhdg-back" onClick={onBack}>← {backLabel}</button>{rf && <span className="mhdg-h1">ダンジョン</span>}{rhythmDungeonTurn()}</div>
