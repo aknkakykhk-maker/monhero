@@ -152,10 +152,10 @@ const beatQuestCoachHead = () => { const el = document.querySelector('.mhbq .mh-
 // 吹き出しをのせたくない物。w … のせた時の重さ(大きいほど避ける)。head … 絵の上の何割を顔として見るか
 const BEAT_QUEST_GUIDE_KEEP = Object.freeze([
   { sel: '.bqp-foe-art', w: 6 }, { sel: '.bqp-allies .f', w: 6, head: 0.6 }, { sel: '.bqp-allies .f', w: 1 },
-  { sel: '.bqp-plate,.bqp-pred,.bqp-next', w: 3 }, { sel: '[data-beat-quest-mem]', w: 1.6 }, { sel: '.bqp-order,.bqp-sub', w: 1 },
-  { sel: '.bqv-panel .bqv-tech,[data-beat-quest-guard-acts] [aria-pressed]', w: 0.6 }, { sel: '.bqv-panel [data-beat-quest-go],.bqv-panel [data-beat-quest-guard]', w: 1.2 },
+  { sel: '.bqp-plate,.bqp-pred,.bqp-next', w: 3 }, { sel: '[data-beat-quest-mem]', w: 2.4 }, { sel: '.bqp-order,.bqp-sub', w: 1 },
+  { sel: '.bqv-panel .bqv-tech,[data-beat-quest-guard-acts] [aria-pressed]', w: 0.6 }, { sel: '.bqv-panel .bqv-tech b>em', w: 1.2 } /* ほかの技の名前 */, { sel: '.bqv-panel [data-beat-quest-go],.bqv-panel [data-beat-quest-guard]', w: 3 },
   { sel: '.mh-screen-head button', w: 3 }, { sel: '.mhbq-map-card :is(b,p,dl,img,small,span),[data-beat-quest-map-go]', w: 2 }, { sel: '[data-beat-quest-story-ep]', w: 1.5 },
-  { sel: '[data-beat-quest-ex-now]', w: 5 }, { sel: '.bqx-p .tt', w: 2 }, { sel: '.bqx-p .who', w: 0.5, head: 0.6 },
+  { sel: '[data-beat-quest-ex-now] :is(em,b)', w: 5 }, { sel: '[data-beat-quest-ex-now] small', w: 2 }, { sel: '.bqx-p .tt :is(strong,small,b)', w: 6 } /* EX の名前とダメージ */, { sel: '.bqv-panel .head h3 span,.bqv-panel .head h3:not(:has(span))', w: 2.5 } /* だれの番か・敵の技の名前 */, { sel: '.bqv-panel .head button', w: 0.8 }, { sel: '.bqx-p .who', w: 0.5, head: 0.6 },
   { sel: '.mhqs .hit-readout .num,[data-bq-plain] p', w: 6 }, { sel: '.mhqs .shake .hero', w: 3, head: 0.6 }, { sel: '.mhqs .shake .foe .art', w: 3, head: 0.6 }, { sel: '.mhqs .band,.mhqs .bqp-foe-nm,.mhqs .ui .foe>.hp,.mhqs .bqp-brk', w: 3 },
   { sel: '.mhbq-result .cards>*,.mhbq-result .exps,.mhbq-result .mhbq-ft', w: 2 },
 ]);
@@ -304,8 +304,8 @@ const beatQuestGuideWords = (text) => <b>{String(text || '').split('||').map((ro
 const BeatQuestGuideQuit = ({ head = null, low = false, onAsk, onStop }) => { // low … 技の場面を止めている間。上の技の名前と成績を隠さないよう、下に出す
   const [ask, setAsk] = React.useState(false), set = (v) => { setAsk(v); if (onAsk) onAsk(v); };
   return (<>
-    <div data-beat-quest-guide="" className="mhbq-coach-quit-seat" style={low ? { top: 'auto', bottom: 'calc(var(--mh-safe-bottom,0px) + 8px)' } : head && head.width >= 104 ? { left: head.left, right: 'auto', width: head.width, top: head.top + head.height / 2 - 22 } : undefined}>
-      <button type="button" className="mhbq-coach-quit" style={!low && head && head.width >= 104 && head.width < 250 ? { width: '100%' } : undefined} data-beat-quest-guide-quit onClick={() => set(true)}>案内をやめる</button></div>
+    <div data-beat-quest-guide="" className="mhbq-coach-quit-seat" data-on-head={!low && head && head.width >= 104 ? '' : undefined} style={low ? { top: 'auto', bottom: 'calc(var(--mh-safe-bottom,0px) + 8px)' } : head && head.width >= 104 ? { left: head.left, right: 'auto', width: head.width, top: head.top + head.height / 2 - 22 } : undefined}>
+      <button type="button" className="mhbq-coach-quit" data-beat-quest-guide-quit onClick={() => set(true)}>案内をやめる</button></div>
     {ask ? <ModalSheet title="案内をやめますか？" onClose={() => set(false)} dataProps={{ 'data-beat-quest-guide': 'ask' }} footer={<>
       <ModalSheetButton data-beat-quest-guide-stop onClick={() => { set(false); void beatQuestGuideStop(true); window.dispatchEvent(new Event('mh-beat-quest-guide')); if (onStop) onStop(); }}>やめる</ModalSheetButton>
       <ModalSheetButton kind="go" back onClick={() => set(false)}>案内を続ける</ModalSheetButton>
@@ -336,7 +336,7 @@ const BeatQuestGuideSign = ({ low = false, demo = '', at = null, tap = false, in
   if (!at) return <div className="mhbq-gate"><div className={`mhbq-coach-bubble mhbq-gate-box${demo ? ` demo${wide ? ' wide' : ''}` : ''}`} role="dialog" aria-label="遊び方">{demo ? <BeatQuestNoteDemo kind={demo} /> : null}{body}</div><BeatQuestGuideQuit onAsk={onAsk} onStop={onStop} /></div>;
   const vh = at.turned ? window.innerWidth : window.innerHeight, vw = at.turned ? window.innerHeight : window.innerWidth, pad = tap ? 4 : 3, head = at.head ? at.head.top + at.head.height : 0;
   const rl = Math.max(1, at.left - pad), rt = Math.max(1, at.top - pad); // 枠は画面の中に収める
-  const p = box ? beatQuestGuidePlace({ tap, at: at.at || at, pad, box, vw, vh, head, keep: at.keep || [], side }) : null;
+  const p = box ? beatQuestGuidePlace({ tap, at: at.at || at, pad, box, vw, vh, head, keep: low ? [...(at.keep || []), { l: vw / 2 - 62, t: vh - 58, r: vw / 2 + 62, b: vh, w: 10 }] /* 下に出す「案内をやめる」 */ : at.keep || [], side }) : null;
   return (<>
     <div key={`r${flash}`} className={`mhbq-coach-ring${tap ? flash ? ' again' : '' : ' read'}`} style={{ left: rl, top: rt, width: Math.min(vw - 1, at.left + at.width + pad) - rl, height: Math.min(vh - 1, at.top + at.height + pad) - rt }} />
     {p && p.arrow ? <i className="mhbq-coach-arrow" style={{ left: p.arrow[0], top: p.arrow[1], '--r': p.up ? '0deg' : '180deg' }}>{beatQuestCoachArrow}</i> : null}
@@ -444,7 +444,10 @@ const BEAT_QUEST_COACH_CSS = `
 .mhbq-coach-arrow{position:fixed;width:44px;height:40px;rotate:var(--r,0deg);animation:mhbqCoachArrow .8s ease-in-out infinite alternate}.mhbq-coach-arrow svg{display:block;width:44px;height:40px}
 .mhbq-coach-line{position:fixed;background:#fff3b0;box-shadow:0 0 0 1px #3a1a0c}
 .mhbq-coach-quit-seat{position:fixed;left:0;right:0;top:calc(var(--mh-safe-top,0px) + 4px);display:flex;justify-content:center;pointer-events:none}
-.mhbq-coach-quit{pointer-events:auto;width:min(160px,100%);min-height:44px;padding:0 4px;border:1px solid #d8b979;border-radius:10px;background:#241a10;color:#fff2d3;font:800 12px/1.2 inherit;font-family:inherit;white-space:nowrap}
+.mhbq-coach-quit{pointer-events:auto;position:relative;isolation:isolate;width:min(112px,100%);min-height:44px;padding:0 4px;border:0;border-radius:0;background:none;color:#fff2d3;font:800 12px/1.2 inherit;font-family:inherit;white-space:nowrap}
+.mhbq-coach-quit::before{content:"";position:absolute;z-index:-1;inset:5px 0;border:1px solid transparent;border-image:url(images/ui/beat-quest-battle/battle-btn.png) 24 fill/9px stretch} /* 縦横ボタンと同じ木の札。押せる広さは 44px のまま */
+.mhbq-coach-quit:active::before{filter:brightness(.8)}
+body:has(.mhbq-coach-quit-seat[data-on-head]) :is(.mhbq,.mhbq-map,.mhqg) .mh-screen-head h2{visibility:hidden} /* 札のうしろに画面の名前がのぞかない */
 .mhbq-coach-bubble{position:fixed;box-sizing:border-box;width:max-content;display:flex;flex-direction:column;gap:2px;padding:8px 12px;border-radius:14px;border:2px solid #fde047;background:#1e1a36;color:#fff;box-shadow:0 4px 0 #0e0a20;animation:mhbqCoachIn .25s ease-out both}
 .mhbq-coach-bubble small{font-size:11px;font-weight:900;color:#fde047}
 .mhbq-coach-bubble b{font-size:15px;font-weight:900;line-height:1.4;text-wrap:balance}
