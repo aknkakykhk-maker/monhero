@@ -15,20 +15,21 @@ const TONE = fs.readFileSync(path.join(ROOT, 'tools', 'node_modules', 'tone', 'b
 const TYPE = { '.js': 'text/javascript', '.html': 'text/html', '.css': 'text/css', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.json': 'application/json', '.svg': 'image/svg+xml', '.mp3': 'audio/mpeg' };
 let bad = 0; const must = (ok, text) => { if (!ok) bad++; console.log(`${ok ? 'OK' : 'NG'}: ${text}`); };
 // 保存の形
-{ const src = fs.readFileSync(path.join(ROOT, 'monster-hero/src/parts/39-beat-quest-volume.jsx'), 'utf8'), cut = src.slice(src.indexOf('const BEAT_QUEST_VOLUME_KINDS'), src.indexOf('const BEAT_QUEST_VOLUME = ')), norm = Function(`${cut}; return beatQuestVolumeNormalize;`)(), none = JSON.stringify({ v: 1, own: false, bgm: null, beat: null, se: null, amb: null });
+{ const src = fs.readFileSync(path.join(ROOT, 'monster-hero/src/parts/39-beat-quest-volume.jsx'), 'utf8'), cut = src.slice(src.indexOf('const BEAT_QUEST_VOLUME_KINDS'), src.indexOf('const BEAT_QUEST_VOLUME = ')), norm = Function(`const RHYTHM_VOLUME_MAX = 200; ${cut}; return beatQuestVolumeNormalize;`)(), none = JSON.stringify({ v: 1, own: false, bgm: null, beat: null, se: null, amb: null });
   must([null, undefined, 'x', 3, [], {}, { own: 'true', bgm: '40', se: NaN, amb: null }].every((x) => JSON.stringify(norm(x)) === none), '⑤ 保存が無い・壊れている時は「ゲームに合わせる」');
   must(JSON.stringify(norm({ own: true, bgm: 140, beat: -3, se: 33.4, amb: 0 })) === JSON.stringify({ v: 1, own: true, bgm: 100, beat: 0, se: 33, amb: 0 }), '⑤ 範囲の外は 0〜100 に丸める');
+  must(norm({ own: true, beat: 150 }).beat === 150 && norm({ own: true, beat: 260 }).beat === 200 && norm({ own: true, se: 150 }).se === 100, '⑤ 演奏の曲だけは、モンヒロビートの設定と同じ200まで持てる');
   const names = /const BEAT_QUEST_RESET_KEYS = Object\.freeze\(\[([\s\S]*?)\]\);/.exec(fs.readFileSync(path.join(ROOT, 'monster-hero/src/parts/39-beat-quest-starter.jsx'), 'utf8')); must(!!names && !names[1].includes(KEY), '⑤ 体験版の記録を消す名簿に、音量は入っていない'); }
 const server = http.createServer((req, res) => {
   const f = path.join(ROOT, decodeURIComponent(req.url.split('?')[0])); if (!f.startsWith(ROOT) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { res.writeHead(404); res.end(); return; }
   res.writeHead(200, { 'Content-Type': TYPE[path.extname(f).toLowerCase()] || 'application/octet-stream' }); fs.createReadStream(f).pipe(res);
 });
-const open = async (browser, quest = true) => {
+const open = async (browser, quest = true, beatPct = 100) => {
   const page = await browser.newPage({ viewport: { width: SIZE[0], height: SIZE[1] }, deviceScaleFactor: SHOTS ? 2 : 1, hasTouch: true, isMobile: true, serviceWorkers: 'block' }); page.on('pageerror', (e) => must(false, '画面のエラー ' + String((e && e.message) || e).slice(0, 300)));
   await page.route((u) => u.hostname !== 'localhost' && /^https?:$/.test(u.protocol), (r) => (/\/Tone\.js$/.test(r.request().url()) ? r.fulfill({ status: 200, contentType: 'text/javascript', body: TONE, headers: { 'access-control-allow-origin': '*' } }) : r.abort()));
-  await page.addInitScript(SEED, { sps: ['Mocchi', 'Tiger', 'Suezo'], book: null }); await page.addInitScript((q) => { if (sessionStorage.getItem('once')) return; sessionStorage.setItem('once', '1');
-    const put = (k, v) => localStorage.setItem(k, JSON.stringify(v)); put('mh_beat_quest_story_v2', { v: 1, started: [1, 2, 3, 4], cleared: [1, 2, 3, 4] }); localStorage.setItem('mh_bgm_volume', '38'); localStorage.setItem('mh_se_volume', '34'); put('mh_rhythm_settings_v1', { bgmVolume: 100 });
-    put('mh_beat_quest_tutorial_v2', { v: 1, seen: ['drops', 'element', 'ep1-crit', 'ep1-exp', 'ep1-finish', 'ep1-guard', 'ep1-notes', 'ep1-pick', 'ep2-guts', 'ep2-map', 'ep2-order', 'ep3-techs', 'ex-full', 'ex-gauge', 'forge', 'gear', 'gear-slots', 'gear-sub', 'play-guard', 'play-guts', 'play-support', 'tech-wpn', 'train', 'weekly', 'wpn-drop', 'wpn-up'] }); if (!q) localStorage.removeItem('mh_beat_quest_preview_proto'); }, quest); await page.addInitScript(eventStorySeed());
+  await page.addInitScript(SEED, { sps: ['Mocchi', 'Tiger', 'Suezo'], book: null }); await page.addInitScript(([q, beatPct]) => { if (sessionStorage.getItem('once')) return; sessionStorage.setItem('once', '1');
+    const put = (k, v) => localStorage.setItem(k, JSON.stringify(v)); put('mh_beat_quest_story_v2', { v: 1, started: [1, 2, 3, 4], cleared: [1, 2, 3, 4] }); localStorage.setItem('mh_bgm_volume', '38'); localStorage.setItem('mh_se_volume', '34'); put('mh_rhythm_settings_v1', { bgmVolume: beatPct });
+    put('mh_beat_quest_tutorial_v2', { v: 1, seen: ['drops', 'element', 'ep1-crit', 'ep1-exp', 'ep1-finish', 'ep1-guard', 'ep1-notes', 'ep1-pick', 'ep2-guts', 'ep2-map', 'ep2-order', 'ep3-techs', 'ex-full', 'ex-gauge', 'forge', 'gear', 'gear-slots', 'gear-sub', 'play-guard', 'play-guts', 'play-support', 'tech-wpn', 'train', 'weekly', 'wpn-drop', 'wpn-up'] }); if (!q) localStorage.removeItem('mh_beat_quest_preview_proto'); }, [quest, beatPct]); await page.addInitScript(eventStorySeed());
   await page.goto(`http://localhost:${server.address().port}/monster-hero/index.html`, { waitUntil: 'load', timeout: 60000 }); await page.getByRole('button', { name: 'TAP TO START' }).click({ force: true, timeout: 60000 }); await passTitle(page, { timeout: 60000 }); await page.waitForSelector('main.mh-home-scene', { timeout: 60000 });
   const ev = (f, a) => page.evaluate(f, a), wait = (ms) => page.waitForTimeout(ms), sel = (s) => page.waitForSelector(s, { timeout: 60000 }), click = (s) => ev((x) => document.querySelector(x)?.click(), s);
   const closeAll = async () => { for (let i = 0; i < 12; i++) { if (!await ev(() => { const b = [...document.querySelectorAll('button')].find((x) => !x.closest('[data-rhythm-hub],[data-beat-quest],[data-rhythm-mode-select],[data-content-volume]') && x.getClientRects().length && /^(閉じる|とじる|OK|あとで|スキップ|分かった！?)$/.test(x.innerText.trim())); if (b) b.click(); return !!b; })) break; await wait(200); } };
@@ -81,9 +82,13 @@ const main = async (browser) => {
   must(await ev(() => xmasNovelVolumeLoad()).then((v) => v.amb === 95), '⑤ 事件簿の中で読む値も同じ'); await P.page.close();
 };
 const closed = async (browser) => { const P = await open(browser, false); await toSettings(P); const cards = await P.ev(() => [...document.querySelectorAll('[data-content-volume-card]')].map((x) => x.dataset.contentVolumeCard)); must(cards.join() === 'casebook', `① 体験版の印が無い端末では、事件簿だけ(${cards.join()})`); await P.shot('3-shirushi-nashi'); await P.page.close(); };
+// ⑦ モンヒロビートの曲を100より大きくしている人(200まで選べる): 専用にした瞬間に下がらない・上げ下げできる・100以下の人のつまみは100まで
+const loud = async (browser) => { const P = await open(browser, true, 150), max = () => P.ev(() => ['beat', 'bgm'].map((k) => Number(document.querySelector(`[data-content-volume-row="${k}"] [role=slider]`).getAttribute('aria-valuemax'))).join()); await toSettings(P);
+  await P.click('[data-content-volume-card="beat-quest"]'); let w = await P.win('曲が150の人'); must(w.v.beat === 150 && await max() === '200,100', `⑦ ゲームの値150が見えて、演奏の曲のつまみだけ200まで(${w.v.beat}・${await max()})`); await P.click('[data-content-volume-seg="own"]'); await P.wait(500); w = await P.win('曲が150の人の専用'); must(w.v.beat === 150 && (await P.save(KEY)).beat === 150, `⑦ 専用にしても150のまま(${w.v.beat})`); await P.shot('4-150');
+  await P.step('beat', 5); must((await P.save(KEY)).beat === 155, '⑦ 100より上でも、つまみで上げられる'); must((await P.save('mh_rhythm_settings_v1')).bgmVolume === 150, '⑦ モンヒロビートの設定は、書き換えていない'); await P.shut(); await P.page.close(); };
 (async () => {
   await new Promise((ok) => server.listen(0, ok));
   const browser = await require('playwright').chromium.launch({ executablePath: fs.existsSync('/opt/pw-browsers/chromium') ? '/opt/pw-browsers/chromium' : undefined, args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--autoplay-policy=no-user-gesture-required'] });
-  try { await Promise.all([main(browser), closed(browser)]); } catch (e) { bad++; console.log('NG: ' + String((e && e.message) || e).slice(0, 500)); }
+  try { await Promise.all([main(browser), closed(browser), loud(browser)]); } catch (e) { bad++; console.log('NG: ' + String((e && e.message) || e).slice(0, 500)); }
   finally { await browser.close(); server.closeAllConnections(); server.close(); console.log(bad ? `NG ${bad}件` : 'すべて OK'); process.exit(bad ? 1 : 0); }
 })();

@@ -87,7 +87,9 @@ check('② 控えは前からあれば上書きしない', /\(await storeGet\(VO
 check('② 置き換えは保存値を読む前', app.indexOf('if (!await storeGet(VOLUME_CURVE_MIGRATED_KEY') >= 0 && app.indexOf('if (!await storeGet(VOLUME_CURVE_MIGRATED_KEY') < app.indexOf('const savedSeVolume = normalizeVolumePct('));
 check('② 効果音・BGM の保存はキーの名前のまま(mh_se_volume・mh_bgm_volume)', /storeSet\('mh_se_volume', nv, false\)/.test(app) && /storeSet\('mh_bgm_volume', nv, false\)/.test(app));
 check('② 読むときに正規化を通す(書き戻さない)', /savedSeVolume = normalizeVolumePct\(await storeGet\('mh_se_volume', DEFAULT_SE_VOLUME, false\), DEFAULT_SE_VOLUME\)/.test(app) && /savedBgmVolume = normalizeVolumePct\(await storeGet\('mh_bgm_volume', DEFAULT_BGM_VOLUME, false\), DEFAULT_BGM_VOLUME\)/.test(app));
-check('② つまみは 0〜100 の1刻み(VolumeSlider)', /Math\.max\(0, Math\.min\(100, Math\.round\(pct\)\)\)/.test(read(`${PARTS}/16-ranking-detail-and-widgets.jsx`)));
+// 2026-12-28 r1226-337: VolumeSlider は幅(max)を渡せる。渡さなければ100。渡してよいのはビートクエスト専用の音量の窓だけ(演奏の曲が、モンヒロビートの設定と同じ200まで)
+{ const w = read(`${PARTS}/16-ranking-detail-and-widgets.jsx`), wide = fs.readdirSync(path.isAbsolute(PARTS) ? PARTS : path.join(ROOT, PARTS)).filter((f) => f.endsWith('.jsx') && f !== '39-beat-quest-volume.jsx' && [...read(`${PARTS}/${f}`).matchAll(/<VolumeSlider\b[^\n]*?\/>/g)].some((m) => /\bmax=/.test(m[0])));
+  check('② つまみは 0〜100 の1刻み(VolumeSlider)', /const VolumeSlider = \(\{[^}]*\bmax = 100 \}\)/.test(w) && /Math\.max\(0, Math\.min\(max, Math\.round\(pct\)\)\)/.test(w) && !wide.length, wide.join(' ')); }
 
 // ③ 口とつまみ
 check('③ 効果音の口(seBus)= 効果音の目盛り(nvSeBase → _gainFromPct(seVolumePct))', /seBus = new Tone\.Gain\(nvSeBase\(\) \* nvScale\('se'\)\)/.test(au) && /nvSeBase = \(\) => \([^\n]*_gainFromPct\(seVolumePct\)\)/.test(au));

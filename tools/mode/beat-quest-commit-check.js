@@ -29,7 +29,8 @@ const CALLS = {
   // 部品の外の書き込み。ここに足す前に、BEAT_QUEST_STORE.update で書けないかを考える
   //   PLAY(技の演出の3段)と WIELD_SEE(武器を見せるか)は、見た目だけの1つのキー。持ち物と一緒に書く物ではなく、記録を読む前の画面でも替えられるように、ここで書く
   //   RESUME(途中で閉じた話の続き・12/27)は、無くても話の始めからになるだけの覚え書き。まとめ書きに入れると、これが書けない時に進み具合や持ち物の保存まで止まるので、別に書く。持ち物・経験値は書かない(beat-quest-resume-check)
-  const FREE = [/^storeSet\(BEAT_QUEST_RESUME_KEY, next\)/, /^storeSet\(BEAT_QUEST_PLAY_KEY,/, /^storeSet\(BEAT_QUEST_WIELD_SEE_KEY, BEAT_QUEST_WIELD_SEE\.raw,/, /^storeSet\(BEAT_QUEST_TRAIN_INTRO_KEY,/, /^storeSet\(BEAT_QUEST_TUTORIAL_KEY,/, /^storeSet\(k, null\)/, /^storeSet\(k, v\),/, /^window\.storage\.set\(key, raw, false\)/, /^window\.localStorage\.setItem\(key, raw\)/];
+  //   VOLUME(専用の音量・12/28)は、つまみの値だけの1つのキー。持ち物も進み具合も書かない。設定の画面など、ビートクエストの記録を読んでいない所でも替えるので、ここで書く(beat-quest-volume-check)
+  const FREE = [/^storeSet\(BEAT_QUEST_VOLUME_KEY, now, false\)/, /^storeSet\(BEAT_QUEST_RESUME_KEY, next\)/, /^storeSet\(BEAT_QUEST_PLAY_KEY,/, /^storeSet\(BEAT_QUEST_WIELD_SEE_KEY, BEAT_QUEST_WIELD_SEE\.raw,/, /^storeSet\(BEAT_QUEST_TRAIN_INTRO_KEY,/, /^storeSet\(BEAT_QUEST_TUTORIAL_KEY,/, /^storeSet\(k, null\)/, /^storeSet\(k, v\),/, /^window\.storage\.set\(key, raw, false\)/, /^window\.localStorage\.setItem\(key, raw\)/];
   for (const f of files) {
     let top = ''; const mine = /^39-beat-quest|^80-screen-rhythm-quest/.test(f);
     code(f).forEach((l, i) => {

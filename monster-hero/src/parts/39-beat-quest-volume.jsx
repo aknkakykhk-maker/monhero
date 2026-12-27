@@ -7,14 +7,15 @@
 // 体験版の記録を消す名簿(39-beat-quest-starter.jsx の BEAT_QUEST_RESET_KEYS)には入れない(音量は遊びの記録ではないので、消さない)
 const BEAT_QUEST_VOLUME_KEY = 'mh_beat_quest_volume_v1';
 const BEAT_QUEST_VOLUME_KINDS = Object.freeze([
-  { k: 'bgm', label: '曲', note: 'お話・地図' }, { k: 'beat', label: '演奏の曲', note: '技を選ぶ時・叩く時' },
+  { k: 'bgm', label: '曲', note: 'お話・地図' }, { k: 'beat', label: '演奏の曲', note: '技を選ぶ時・叩く時', max: RHYTHM_VOLUME_MAX },
   { k: 'se', label: '効果音', note: '技・ボタン' }, { k: 'amb', label: '環境音', note: '風・水の音' },
 ]);
-const contentVolumePct = (raw, spare) => { const n = typeof raw === 'number' ? raw : NaN; return Number.isFinite(n) ? Math.max(0, Math.min(100, Math.round(n))) : spare; };
-// { v:1, own, bgm, beat, se, amb }。own … 専用にするか。値はどれも 0〜100 の整数か、まだ決めていない null(専用にした時に、その時のゲームの値を写す)
+// 演奏の曲だけは、モンヒロビートの設定と同じ200まで持てる(100より上にしている人が専用にしても、下がらないように)
+const contentVolumePct = (raw, spare, max = 100) => { const n = typeof raw === 'number' ? raw : NaN; return Number.isFinite(n) ? Math.max(0, Math.min(max, Math.round(n))) : spare; };
+// { v:1, own, bgm, beat, se, amb }。own … 専用にするか。値は 0〜100(beat だけ 0〜200)の整数か、まだ決めていない null(専用にした時に、その時のゲームの値を写す)
 const beatQuestVolumeNormalize = (raw) => {
   const src = raw && typeof raw === 'object' && !Array.isArray(raw) ? raw : {}, out = { v: 1, own: src.own === true };
-  BEAT_QUEST_VOLUME_KINDS.forEach(({ k }) => { out[k] = contentVolumePct(src[k], null); });
+  BEAT_QUEST_VOLUME_KINDS.forEach(({ k, max = 100 }) => { out[k] = contentVolumePct(src[k], null, max); });
   return out;
 };
 const BEAT_QUEST_VOLUME = (() => {
@@ -36,7 +37,7 @@ const useBeatQuestVolume = () => { const [, redraw] = useState(0); useEffect(() 
 let beatQuestVolumeGame = { bgm: 38, beat: 100, se: 34, amb: 34 };
 const beatQuestVolumeGameSet = (v) => { beatQuestVolumeGame = v; };
 // ビートクエストの間に使う値。専用でなければ null
-const beatQuestVolumeOwn = (v) => (v && v.own ? Object.fromEntries(BEAT_QUEST_VOLUME_KINDS.map(({ k }) => [k, contentVolumePct(v[k], Math.min(100, beatQuestVolumeGame[k]))])) : null);
+const beatQuestVolumeOwn = (v) => (v && v.own ? Object.fromEntries(BEAT_QUEST_VOLUME_KINDS.map(({ k, max = 100 }) => [k, contentVolumePct(v[k], Math.min(max, beatQuestVolumeGame[k]), max)])) : null);
 
 const CONTENT_VOLUME_CSS = `
 .mhcv{position:fixed;inset:0;z-index:78500;display:grid;place-items:center;background:rgba(12,9,5,.62);padding:max(12px,var(--mh-sa-top,0px)) max(12px,var(--mh-sa-right,0px)) max(12px,var(--mh-sa-bottom,0px)) max(12px,var(--mh-sa-left,0px));container:mhcv / size;pointer-events:auto}
@@ -69,8 +70,8 @@ const ContentVolumeWindow = ({ title, name, kinds, shown, off = false, seg = nul
     <div className="mhcv-win">
       <h3>{title}</h3>{seg}
       <div className="mhcv-rows" data-off={off ? '' : undefined} inert={off ? '' : undefined}>
-        {kinds.map(({ k, label, note }) => <div key={k} className="mhcv-row" data-content-volume-row={k}><p>{label}<small>{note}</small><strong>{shown[k]}</strong></p>
-          <VolumeSlider label={label} icon={null} value={Math.min(100, shown[k])} onChange={(n) => onChange(k, contentVolumePct(Number(n), 0))} gradient="" thumbRing="" /></div>)}
+        {kinds.map(({ k, label, note, max = 100 }) => <div key={k} className="mhcv-row" data-content-volume-row={k}><p>{label}<small>{note}</small><strong>{shown[k]}</strong></p>
+          <VolumeSlider label={label} icon={null} max={max} value={Math.min(max, shown[k])} onChange={(n) => onChange(k, contentVolumePct(Number(n), 0, max))} gradient="" thumbRing="" /></div>)}
       </div>
       <button type="button" className="mhcv-close" data-content-volume-close onClick={onClose}>閉じる</button>
     </div>
@@ -78,10 +79,12 @@ const ContentVolumeWindow = ({ title, name, kinds, shown, off = false, seg = nul
 );
 const BeatQuestVolumeWindow = ({ onClose }) => {
   const v = useBeatQuestVolume(), own = beatQuestVolumeOwn(v), last = useRef(v); last.current = v;
+  // 100より上のつまみは、ゲームか専用の値がもう100を超えている人にだけ出す。動かしている途中で幅が替わらないよう、開いた時に決める
+  const [kinds] = useState(() => BEAT_QUEST_VOLUME_KINDS.map((x) => (Math.max(beatQuestVolumeGame[x.k], v[x.k] || 0) > 100 ? x : { ...x, max: 100 })));
   useEffect(() => () => BEAT_QUEST_VOLUME.flush(), []);
   // 専用にした時、まだ決めていないつまみは、その時のゲームの値から始める(切り替えた瞬間に大きさが変わらない)
   const choose = (id) => BEAT_QUEST_VOLUME.set(id === 'own' ? { ...v, own: true, ...beatQuestVolumeOwn({ ...v, own: true }) } : { ...v, own: false });
-  return <ContentVolumeWindow title="ビートクエストの音量" name="beat-quest" kinds={BEAT_QUEST_VOLUME_KINDS} shown={own || beatQuestVolumeGame} off={!own} onClose={onClose}
+  return <ContentVolumeWindow title="ビートクエストの音量" name="beat-quest" kinds={kinds} shown={own || beatQuestVolumeGame} off={!own} onClose={onClose}
     seg={<SegSwitch value={own ? 'own' : 'game'} items={[{ id: 'game', label: 'ゲームに合わせる', attrs: { 'data-content-volume-seg': 'game' } }, { id: 'own', label: '専用にする', attrs: { 'data-content-volume-seg': 'own' } }]} onChange={choose} />}
     onChange={(k, n) => BEAT_QUEST_VOLUME.set({ ...last.current, [k]: n })} />;
 };
