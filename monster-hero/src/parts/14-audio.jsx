@@ -2742,7 +2742,7 @@ const Audio_ = (() => {
       seBufferOrder.splice(i, 1); buffers.delete(u);
     }
   };
-  const preloadSE = (src) => { if (enabled && src) loadBuffer(src).then(() => rememberSeBuffer(src)).catch(() => {}); };
+  const preloadSE = (src) => (enabled && src ? loadBuffer(src).then(() => rememberSeBuffer(src)).catch(() => {}) : null); // 返すのは、読み終わりを待つための物(39-beat-quest-fx-se.jsx の順番待ち)
   // fg … 表の画面の音(事件簿の笑い声など)。裏の周回の効果音を止める印(backgroundSeQuiet)を見ない(fgSe と同じ考え・2026-11-27 r1126-072)
   // opts.db … その音だけの大きさの上げ下げ(dB・事件簿の素材ごとの基準そろえ。無ければ 0 = 今までどおり)
   // opts.rate … 鳴らす高さ(速さ)の倍率。同じ録音を、技ごとに高さを変えて使い回す時(モンサクの試合の音)。無ければ 1 = 今までどおり
@@ -2888,7 +2888,7 @@ const Audio_ = (() => {
       // 効果音として持っている音の本数と大きさ(MB・上限 SE_BUFFER_MAX_BYTES)
       // 区切って鳴らしたビートクエストの曲の中身(mp3)を持っている大きさ(MB・小数1桁)
       forcedSongMB: Math.round([...forcedSongBytes.values()].reduce((sum, e) => sum + ((e && e.bytes && e.bytes.byteLength) || 0), 0) / 104857.6) / 10,
-      seBufferCount: seBufferOrder.length, seBufferMB: Math.round(seBufferOrder.reduce((sum, u) => sum + bufferBytes(buffers.get(u)), 0) / 1048576),
+      seBufferCount: seBufferOrder.length, seBufferNames: seBufferOrder.map((u) => String(u).split('/').pop()), seBufferMB: Math.round(seBufferOrder.reduce((sum, u) => sum + bufferBytes(buffers.get(u)), 0) / 1048576),
       // 持っている音の大きさ(MB)と、起動してから解いた合計(MB)・回数。同じ曲を手放しては読み直すと、後ろの2つだけが増え続ける
       keptAudioMB: Math.round([...buffers.values()].reduce((sum, b) => sum + bufferBytes(b), 0) / 1048576),
       decodedMB: Math.round(decodedBytes / 1048576), decodeCount: decodedCount,
