@@ -6,7 +6,7 @@ const PICK = arg('--pick', 'Mocchi'), RATES = arg('--rates', '60').split(',').ma
 const sizeAt = (no) => (no < 3 ? 1 : no < 5 ? 2 : 3); // 戦いに出る数。仲間は第3話で1体目・第5話で2体目(r1226-347)
 const GIFTS = { 1: [['spear', 'pick', 'before']], 2: [['bell', 'pick', 'before']], 3: [['axe', '', 'before'], ['greatsword', '', 'after']], 4: [['fan', '', 'before']], 5: [['gauntlet', '', 'before']], 6: [['sword', '', 'before'], ['katana', '', 'before']], 7: [['flute', '', 'before']], 8: [['hammer', '', 'before']], 9: [['whip', '', 'before']], 10: [['scythe', '', 'before']] };
 const mates = Q.beatQuestStarterMatesOf(PICK).filter((x) => ['Mocchi', 'Tiger', 'Suezo'].includes(x));
-const team = [PICK, ...['Mocchi', 'Tiger', 'Suezo'].filter((x) => x !== PICK).sort((a, b) => mates.indexOf(a) - mates.indexOf(b))], EPS = +arg('--eps', 10), CATCH = A.includes('--catch'); // --eps 何話まで・--catch 後から入る仲間が相棒と同じ経験値で入る(試し)
+const team = [PICK, ...['Mocchi', 'Tiger', 'Suezo'].filter((x) => x !== PICK).sort((a, b) => mates.indexOf(a) - mates.indexOf(b))], EPS = +arg('--eps', 10), LESS = arg('--less', '') ? arg('--less').split(',').map(Number) : null, expAt = (lv) => { let e = 0; for (let l = 1; l < lv; l++) e += Q.beatQuestExpToNext(l); return e; }; // --eps 何話まで・--less 1,2 後から入る1体目・2体目が、相棒よりいくつ低い Lv で入るか(試し)
 if (JSON.stringify(Q.beatQuestStarterMatesOf(PICK)) !== JSON.stringify(team.slice(1))) console.log('仲間の順', PICK, Q.beatQuestStarterMatesOf(PICK), '→', team.slice(1));
 const TIERS = arg('--tiers', '') ? arg('--tiers').split(',').map(Number) : null; // 持っている武器の装備ランクを、話ごとにそろえて試す(10話ぶん)
 const ARMORS = arg('--armors', '') ? arg('--armors').split(',').map(Number) : null; // 防具・アクセの装備ランクを、話ごとにそろえて試す(10話ぶん・0 は防具なし。--gear std と一緒に)
@@ -81,7 +81,7 @@ const trainRow = (xs) => `勝ち${pct(avg(xs.map((x) => +x.win)))}% 曲${avg(xs.
 const copy = (x) => JSON.parse(JSON.stringify(x));
 for (const rate of RATES) { const TR = {}, row = Array.from({ length: 11 }, () => ({ w: 0, t: 0, tw: 0, b: 0, lv: 0, left: 0, low: 0, danger: 0, tries: 0, max: 0, bmax: 0, stuck: 0, use: { tech: {} }, foes: [[], [], []] }));
   for (let c = 0; c < N; c++) { const s = { members: team.map((sp) => ({ sp, exp: 0 })), items: [], wield: {} };
-    for (let no = 1; no <= EPS; no++) { if (CATCH && no > 1) for (let i = sizeAt(no - 1); i < sizeAt(no); i++) s.members[i].exp = Math.max(s.members[i].exp, s.members[0].exp); fill(s, no); const R = row[no]; R.lv += Q.beatQuestLevelOf(s.members[0].exp).lv; let won = false;
+    for (let no = 1; no <= EPS; no++) { if (LESS && no > 1) for (let i = sizeAt(no - 1); i < sizeAt(no); i++) s.members[i].exp = Math.max(s.members[i].exp, expAt(Math.max(1, Q.beatQuestLevelOf(s.members[0].exp).lv - LESS[i - 1]))); fill(s, no); const R = row[no]; R.lv += Q.beatQuestLevelOf(s.members[0].exp).lv; let won = false;
       for (let a = 0; a < 15 && !won; a++) { const x = battle(s, no, rate, 1000 * c + 37 * no + a * 7 + 5, a ? null : R.use); if (!a) { x.foes.forEach((f, i) => R.foes[i].push(f)); const T = x.per.reduce((p, q) => p + q, 0); R.t += T; R.max = Math.max(R.max, T); R.low += x.lowB; if (x.lowB < 0.25) R.danger++; if (x.win) { R.w++; R.b += x.per[2]; R.bmax = Math.max(R.bmax, x.per[2]); R.left += x.left; } } R.tries++; won = x.win; }
       if (!won) R.stuck++; give(s, no, 'before'); give(s, no, 'after');
       // 修行の表(--train): その話を終えた時に選べる場所と Lv を、同じ隊で全部1回ずつ試す(経験値と戦利品は受け取らない)

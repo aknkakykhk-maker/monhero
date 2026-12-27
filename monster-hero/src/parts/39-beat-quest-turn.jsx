@@ -1072,7 +1072,9 @@ const beatQuestLostTechs = (sp, lv, saved, extra = null) => {
 const BEAT_QUEST_GUTS_MAX = 100;
 const BEAT_QUEST_GUTS_REGEN = 5; // ラウンドごとに戻る量(社長 12/14「20ずつ戻るのはでかすぎない？5ぐらいにしたほうがいい」・r1213-001 追記44)
 const BEAT_QUEST_GUTS_REST = 45; // 「ためる」で余分に戻る量
-const BEAT_QUEST_BOSS_ROUNDS = 4; // 今週のボス・修行の場の主の上限。物語には設けない
+const BEAT_QUEST_BOSS_ROUNDS = 4; // 今週のボスの上限。物語には設けない
+const BEAT_QUEST_TRAIN_ROUNDS = 5; // 修行の場のボスの上限。成績の低い人が、倒れるより先に時間切れになっていたので、今週のボスより1つ長くする(ボスのライフは下げない。測り方 tools/mode/beat-quest-trial-balance.js --train)
+const beatQuestRoundsOf = (st) => (st && st.run && st.run.train ? BEAT_QUEST_TRAIN_ROUNDS : BEAT_QUEST_BOSS_ROUNDS);
 // (敵の技の倍率 BEAT_QUEST_FOE_HURT ×1.6 は 12/14 案A の式・敵のステータスに置き換えた。釣り合いは BEAT_QUEST_FORMULA.foeK)
 const BEAT_QUEST_REST_ID = '__rest';
 // 使うガッツは威力と追加の効果を合わせた強さで決める(社長 12/14「効果も含めてバランス取ったほうがいい」・台帳 r1213-001 追記45・46 Q7・下書き GUTS.md)。
@@ -2194,7 +2196,7 @@ const beatQuestTurnApply = (st0, perf, techId, act = null) => {
   else if (st.members.every((m) => m.hp <= 0)) st.over = 'lose';
   else {
     st.queue = st.queue.filter((q) => (q.who === 'foe' ? st.foe.hp > 0 : st.members[q.i].hp > 0));
-    if (!st.queue.length && beatQuestBossTimed(st) && st.round >= BEAT_QUEST_BOSS_ROUNDS) st.over = st.killed ? 'win' : 'time';
+    if (!st.queue.length && beatQuestBossTimed(st) && st.round >= beatQuestRoundsOf(st)) st.over = st.killed ? 'win' : 'time';
     else if (!st.queue.length) {
       beatQuestHateRoundEnd(st);
       if (st.armed) beatQuestArmRoundEnd(st);

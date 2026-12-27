@@ -87,6 +87,15 @@ const checkAlly = (st, i, t, tag) => {
   { const d = U.add(U.add(b, null, null, 70, true), null, null, 50, true); if (U.of(b, null, null, true) !== null || !same(U.of(d, null, null, true), { rate: 0.6, all: false }) || !same(d.all, b.all) || !same(d.by, b.by) || !same(U.of(d, m, arm), U.of(b, m, arm))) ng('覚え書き: 防御の平均は、攻める技と混ざらない', ''); }
   for (let n = 0; n < 99; n++) b = U.add(b, m, own, 100); if (b.all.length !== U.max.all || b.by[U.id(m, own)].length !== U.max.by || !same(b.by[U.id(m, arm)], [80, 90])) ng('覚え書き: 古い分から捨てる', '');
 }
+// 覚え書きを読む・書く所。読めない・壊れている時は「まだ無い」、書けない時も止まらず、この起動の間は使える。新しい版の値には書かない
+const usualIo = (raw, set) => { const wrote = []; const X = new Function('window', 'storeSet', `${ui.slice(ui.indexOf('const BEAT_QUEST_USUAL_KEY'), ui.indexOf('// ── 目盛り'))}\nreturn { note: beatQuestUsualNote, of: beatQuestUsualOf };`)({ localStorage: { getItem: () => { if (raw === 'throw') throw Error('読めない'); return raw; } } }, (k, v) => { wrote.push([k, v]); return set(); }); return { ...X, wrote }; };
+const ioDone = (async () => {
+  const m = { sp: 'Mocchi' }, t = { id: 'mocchi1' }, name = '覚え書き: 読めない・壊れた・書けない時も、戦いは止まらない';
+  for (const raw of ['throw', null, '{', '[]', '7', '{"v":1,"all":"x","by":3,"def":{}}']) for (const [how, set] of [['書ける', async () => true], ['書けない', async () => false], ['落ちる', async () => { throw Error('x'); }], ['その場で落ちる', () => { throw Error('x'); }]]) {
+    try { const x = usualIo(raw, set); if (x.of(m, t) !== null || x.of(null, null, true) !== null) ng(name, `${raw} ${how} 初め`); x.note(m, t, 80); x.note(null, null, 60, true); await new Promise((r) => setTimeout(r, 0));
+      if (x.of(m, t)?.rate !== 0.8 || x.of(null, null, true)?.rate !== 0.6 || x.wrote.length !== 2 || x.wrote.some(([k]) => k !== 'mh_beat_quest_tech_rate_v1')) ng(name, `${raw} ${how}`); } catch (e) { ng(name, `${raw} ${how} ${e.message}`); } }
+  const x = usualIo('{"v":2,"all":[50]}', async () => true); x.note(m, t, 80); await new Promise((r) => setTimeout(r, 0)); if (x.wrote.length) ng(name, '新しい版の値に書いた');
+})();
 const play = (st0, tag) => {
   let st = st0;
   for (let n = 0; n < 70 && !st.over; n++) {
@@ -100,16 +109,19 @@ const play = (st0, tag) => {
   }
 };
 for (let no = 1; no <= 10; no++) for (const lead of ['Mocchi', 'Tiger', 'Suezo']) for (let k = 0; k < 6; k++) {
-  const field = [lead, ...Q.beatQuestStarterMatesOf(lead)].slice(0, Math.min(3, no)); // 第1話は1体・第2話は2体・第3話から3体
+  const field = [lead, ...Q.beatQuestStarterMatesOf(lead)].slice(0, (no >= 5 ? 3 : no >= 3 ? 2 : 1)); // 第1・2話は1体・第3・4話は2体・第5話から3体
   play(start(no, setup(no, false, field)), `第${no}話 ${field.join('・')}`);
 }
 // 守り(先に減る)・かわす・かばう・受けた分が戻る隊。体力を減らした所からも始める
 for (const field of [['Monol', 'Dreamy', 'Zan'], ['Ham', 'Oboro', 'Golem'], ['Monol', 'Ghost', 'Spooky']]) for (const no of [3, 7, 10]) for (let k = 0; k < 6; k++) {
   const st = start(no, setup(no, false, field)); st.members.forEach((m) => { m.x = 100; m.hp = Math.max(1, Math.round(m.hpMax * (0.2 + 0.8 * rnd()))); }); play(st, `第${no}話 ${field.join('・')}`);
 }
+process.on('unhandledRejection', (e) => { console.log(`NG 覚え書きの書き込みの失敗が、受け止められていない (${e.message})`); process.exit(1); });
+ioDone.then(() => {
 const SAID = new Set(); let fail = 0; const ok = (name, cond, note = '') => { SAID.add(name); if (!cond) fail++; console.log(`${cond ? 'OK' : 'NG'} ${name}${!cond && note ? ` (${note})` : ''}`); };
 for (const k of ['敵の番', '全体の技', '危ない', '味方の技', 'クリティカル', 'スーパークリティカル', 'EX', 'いつもの成績あり', 'いつもの成績なし', '撃破可能', '何%から倒せるか', '満点でも届かない', '何%から耐えられるか', '倒れない']) ok(`調べた数が足りる: ${k} ${count[k] || 0}`, count[k] >= 30);
-for (const k of ['敵の番に予告がある', '記録の合計は、1体ごとの合計', 'ダメージを受ける味方は、みな予告に入る', '1体ごとのダメージが、予告の幅に入る', '1体ごとのダメージは、減ったライフと同じ', '「危ない」と、防がない時に倒れる事が合う', '「倒される」と、満点で防いでも倒れる事が合う', '「倒される」なら、防がない時も倒れる', '札に出す幅は、いちばん小さい子からいちばん大きい子まで', '味方の技の結果が、予測に入る', '低い方は成績50%か、いつもの成績の下の10%きざみ', 'いつもの成績が無い時は、印を出さない', 'いつもの成績の数は、その成績で撃った結果とほぼ同じで、幅の中', '「倒せる」は、いつもの成績で倒せる時だけ', '「倒せる」なら、いつもの成績以上で必ず倒せる', '覚え書き: 無い・壊れた値は、まだ無いと読む', '覚え書き: 新しい版の値は、使わず書き戻さない', '覚え書き: 技の平均 → 全部の平均 → 無し', '覚え書き: 古い分から捨てる', '倒せる結果があるなら「倒せる」か「倒せる?」が出る', '「クリティカル時：最大」は、いちばん良い演奏の結果と同じ', 'いつもの成績の数と、「○%以上で倒せる」が食い違わない', '「○%以上で倒せる」は、その成績からちょうど倒せる', '守りの低い方は成績50%か、いつもの成績の下の10%きざみ', '防御の平均は、幅の中・記録が無い時は出さない', '「○%以上で耐えられる」は、その成績からちょうど倒れなくなる', '倒れる恐れの印が、1体ごとの「危ない」と合う', '覚え書き: 防御の平均は、攻める技と混ざらない']) ok(k, !bad[k], bad[k] && `${bad[k].length}件・${bad[k].slice(0, 3).join(' / ')}`);
+for (const k of ['敵の番に予告がある', '記録の合計は、1体ごとの合計', 'ダメージを受ける味方は、みな予告に入る', '1体ごとのダメージが、予告の幅に入る', '1体ごとのダメージは、減ったライフと同じ', '「危ない」と、防がない時に倒れる事が合う', '「倒される」と、満点で防いでも倒れる事が合う', '「倒される」なら、防がない時も倒れる', '札に出す幅は、いちばん小さい子からいちばん大きい子まで', '味方の技の結果が、予測に入る', '低い方は成績50%か、いつもの成績の下の10%きざみ', 'いつもの成績が無い時は、印を出さない', 'いつもの成績の数は、その成績で撃った結果とほぼ同じで、幅の中', '「倒せる」は、いつもの成績で倒せる時だけ', '「倒せる」なら、いつもの成績以上で必ず倒せる', '覚え書き: 無い・壊れた値は、まだ無いと読む', '覚え書き: 新しい版の値は、使わず書き戻さない', '覚え書き: 技の平均 → 全部の平均 → 無し', '覚え書き: 古い分から捨てる', '倒せる結果があるなら「倒せる」か「倒せる?」が出る', '「クリティカル時：最大」は、いちばん良い演奏の結果と同じ', 'いつもの成績の数と、「○%以上で倒せる」が食い違わない', '「○%以上で倒せる」は、その成績からちょうど倒せる', '守りの低い方は成績50%か、いつもの成績の下の10%きざみ', '防御の平均は、幅の中・記録が無い時は出さない', '「○%以上で耐えられる」は、その成績からちょうど倒れなくなる', '倒れる恐れの印が、1体ごとの「危ない」と合う', '覚え書き: 防御の平均は、攻める技と混ざらない', '覚え書き: 読めない・壊れた・書けない時も、戦いは止まらない']) ok(k, !bad[k], bad[k] && `${bad[k].length}件・${bad[k].slice(0, 3).join(' / ')}`);
 // 上の一覧に書き忘れた物も、必ず落とす
 for (const k of Object.keys(bad)) if (!SAID.has(k)) ok(k, false, `${bad[k].length}件・${bad[k].slice(0, 3).join(' / ')}`);
 console.log(fail ? `NG ${fail}件` : 'すべて OK'); process.exit(fail ? 1 : 0);
+});
