@@ -100,10 +100,10 @@ check('③ お知らせ・ヘルプの動画は BGM の目盛り(videoGain)', /c
 const rhythm = between(au, 'const startRhythmTrack = async', '\n  };');
 check('③ モンヒロビートの曲は独立の口(rhythmGain・本編の BGM を掛けない・上限 RHYTHM_VOLUME_MAX)', /rhythmGain\.connect\(masterOut\|\|ctx\.destination\)/.test(rhythm) && /RHYTHM_VOLUME_MAX\/100,Number\(rhythmVolumePct\)\/100/.test(rhythm) && !/bgmVolumePct|_bgmGain|bgmGain\b/.test(codeOnly(rhythm)));
 const seFile = between(au, 'const playSeFileOn = async (src, fg, opts) => {', '\n  };');
-// 2026-12-22 社長「お知らせの音だけ鳴らす」: 名前を1つずつ書いた表(UI_BUS_SE)の音だけは、ボタンの口 uiBus から鳴らしてよい。ほかは今までどおり seBus だけ
+// 2026-12-22 社長「お知らせの音だけ鳴らす」: 名前を1つずつ書いた表(UI_BUS_SE)の音だけは、ボタンの口 uiBus から鳴らしてよい(ビートクエストの間は効果音の口が開いているので、表の音も seBus・r1226-341)。ほかは今までどおり seBus だけ
 const seOuts = codeOnly(seFile).match(/\.connect\([^)]*\)/g) || [];
 check('③ 音のファイルの効果音(playSeFile)は効果音の口(seBus)。表にある音だけボタンの口(uiBus)', seOuts.length === 1 && seOuts[0] === '.connect(front ? uiBus : seBus)' && (codeOnly(seFile).match(/uiBus\b/g) || []).length === 1
-  && /const front = uiBusSe\(src, fg, opts\);/.test(seFile) && !/toDestination|masterOut|bgmGain/.test(codeOnly(seFile)));
+  && /const ui = uiBusSe\(src, fg, opts\), front = ui && !questMix;/.test(seFile) && !/toDestination|masterOut|bgmGain/.test(codeOnly(seFile)));
 check('③ ボタンの口を使えるのは、前の画面から鳴らした・表にある・裏の印(back)の無い音だけ', /const uiBusSe = \(src, fg, opts\) => !!\(fg && uiBus && UI_BUS_SE\.has\(String\(src\)\) && !\(opts && opts\.back\)\);/.test(au));
 const busTable = (/const UI_BUS_SE = new Set\(\[([^\]]*)\]\.map\(\(name\) => `audio\/se-\$\{name\}\.mp3`\)\);/.exec(au) || ['', ''])[1];
 const busNames = [...busTable.matchAll(/'([^']*)'/g)].map((m) => m[1]);

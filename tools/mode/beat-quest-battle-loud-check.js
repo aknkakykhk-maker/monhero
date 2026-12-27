@@ -9,6 +9,8 @@
 //  ③ 技を選ぶ画面と、技が当たる場面の行き来で、いきなり変えず、なめらかに動く
 //  ④ 本物の戦いの画面で、技を選ぶ間だけ印が立つ。演奏・場面・戦いの外では下りる
 //  ⑤ 環境音: ビートクエストの物だけゆるい曲線(最初の設定 34 で、前の 80 と同じ大きさ・0 は無音)。事件簿の環境音は前のまま
+//  ⑦ ビートクエストの中だけの大きさ(r1226-341「技の音も曲も、両方とも上げる」): 技の音の口と曲が、最初の設定(曲38・効果音34)で演奏に近い大きさ・0 は無音・目盛りを上げて小さくならない。
+//     技が当たる間の戦いの曲は埋もれさせない大きさ・目盛り100どうしで技の音と曲を足しても 1 を超えない。HOME へ戻ると前の大きさ
 //  ⑥ お話で環境音だけの場面の「次へ」の音は、環境音より小さくなる所まで下げる(多くて 8dB)
 'use strict';
 const { passTitle } = require('../boot/pass-boot'), { eventStorySeed } = require('../boot/quiet-boot-seed'), path = require('path'), http = require('http'), fs = require('fs');
@@ -73,7 +75,9 @@ const same = async (browser, ids, pcts) => {
   if (ids.includes('melo_first_clash')) { const a = await P.page.evaluate(PLAY, ['melo_first_clash', 'bgm', 100, FROM.melo_first_clash, SEC, 0]); must(a === null, '① BGM が 0 の人には、技を選ぶ間の曲を鳴らさない'); }
   await P.page.close();
 };
-const real = async (browser, ids) => { const P = await open(browser, false); await toQuest(P); await P.page.evaluate(() => beatQuestSetChoosing(true)); for (const id of ids) { const a = await P.page.evaluate(PLAY, [id, 'bgm', 100, TOP[id] - 2.5, REAL]); must(!!a && a.top > 0.7 && a.top < 1, `① ${id} 目盛り100: いちばん大きい所の波の山 ${a && a.top.toFixed(3)}(1 を超えると音割れ)`); } await P.page.close(); };
+const real = async (browser, ids) => { const P = await open(browser, false); await toQuest(P); await P.page.evaluate(() => beatQuestSetChoosing(true)); for (const id of ids) { const a = await P.page.evaluate(PLAY, [id, 'bgm', 100, TOP[id] - 2.5, REAL]); must(!!a && a.top > 0.7 && a.top < 1, `① ${id} 目盛り100: いちばん大きい所の波の山 ${a && a.top.toFixed(3)}(1 を超えると音割れ)`); }
+  await P.page.evaluate(() => beatQuestSetChoosing(false)); for (const id of ids) { const a = await P.page.evaluate(PLAY, [id, 'bgm', 100, TOP[id] - 2.5, REAL]); must(!!a && a.top > 0.1 && a.top + 0.75 < 1, `⑦ ${id} 目盛り100: 技が当たる間の波の山 ${a && a.top.toFixed(3)} + 技の音の山 0.75(足して 1 を超えると音割れ)`); }
+  await P.page.close(); };
 const outside = async (browser) => {
   const P = await open(browser, true); // HOME で鳴らした大きさ
   for (const id of ['original_boss', 'melo_first_clash']) {
@@ -97,6 +101,12 @@ const outside = async (browser) => {
   // ④ 本物の戦い
   await P.page.evaluate(() => { window.__ch = []; const f = Audio_.setBgmEven; Audio_.setBgmEven = (m, ...a) => { window.__ch.push(!!m); return f(m, ...a); }; }); await toQuest(P);
   const now = () => P.page.evaluate(() => beatQuestChoosing); must(!await now(), '④ 地図では、印が下りている');
+  // ⑦ ビートクエストの中だけの大きさ。曲は同じ高さの音へ差し替えてあるので、演奏の曲(目盛り100)との差がそのまま大きさの差
+  const beat = await P.page.evaluate(PLAY, ['original_boss', 'beat', 100, FROM.original_boss, SEC]), want = (v) => 1 - (1 - v / 100) ** 3;
+  for (const [id, more] of [['original_boss', EVEN.original_boss - 8], ['monsuc_menu', 0]]) for (const pct of [38, 100]) { const a = await P.page.evaluate(PLAY, [id, 'bgm', pct, 25, SEC]), to = db(0.65 * want(pct)) + more; must(!!a && Math.abs(a.db - beat.db - to) < 0.4, `⑦ 地図で鳴らした ${id} 目盛り${pct}: 演奏との差 ${a && (a.db - beat.db).toFixed(1)}dB(決め ${to.toFixed(1)}dB)`); }
+  must(await P.page.evaluate(PLAY, ['monsuc_menu', 'bgm', 0, 25, SEC]) === null, '⑦ BGM が 0 の人には鳴らさない');
+  const seOf = () => P.page.evaluate(async () => { const o = {}; for (const v of [0, 10, 34, 60, 80, 100]) { Audio_.setSeVolume(v); await new Promise((ok) => setTimeout(ok, 200)); o[v] = Audio_.novelOutLevels().node.se; } Audio_.setSeVolume(0); return o; }), se = await seOf();
+  must(se[0] < 1e-4 && [10, 34, 60, 80, 100].every((v) => Math.abs(se[v] - 0.75 * want(v)) < 0.003), `⑦ 技の音の口 dB(${show(se)}・前の 34 は ${db(0.34 ** 3).toFixed(1)})`);
   await P.page.evaluate(() => { BEAT_QUEST_BOSS_SEEN.key = ''; return beatQuestStoryBegin(4, 2, true); }); await P.page.waitForSelector('[data-beat-quest-battle]');
   await P.page.waitForFunction(() => beatQuestChoosing && window.__ch[window.__ch.length - 1] === true, null, { timeout: 15000 }).then(() => must(true, '④ 技を選ぶ画面で、印が立つ')).catch(() => must(false, '④ 技を選ぶ画面で、印が立つ'));
   await P.page.evaluate(() => beatQuestSetViewScene('boss')); must(await P.page.evaluate(() => window.__ch[window.__ch.length - 1] === false), '④ 合体技を見返す間は、前の大きさ'); await P.page.evaluate(() => beatQuestSetViewScene(null));
