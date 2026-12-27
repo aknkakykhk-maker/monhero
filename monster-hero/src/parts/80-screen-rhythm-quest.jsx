@@ -1375,7 +1375,7 @@ const beatQuestStoryBegin = async (no, tier, skip = false, previous = null, repl
       });
     };
     // 前半の前にオープニング(社長 12/17・相棒が決まるまで・飛ばせる・39-beat-quest-starter.jsx)
-    beatQuestOpeningPlay(() => beatQuestPlayStory(pre, () => beatQuestStarterAsk(pick)));
+    beatQuestOpeningPlay(() => { beatQuestSongEarly(); beatQuestPlayStory(pre, () => beatQuestStarterAsk(pick)); });
     return true;
   }
   // 第2話・第3話で物語の仲間が入る。入るときは、始まりを見たことがあってももう一度流す(仲間が入る行が始まりにある)
@@ -1384,6 +1384,7 @@ const beatQuestStoryBegin = async (no, tier, skip = false, previous = null, repl
   early();
   // 印を書けなくても(失敗・読めない)戦いには進む
   //   仲間が入ったら、お話のすぐ後に名前と染め(⑦・飛ばしてよい)
+  beatQuestSongEarly(); // 最初の演奏の曲は、お話の間に先に取り寄せる
   beatQuestPlayStory(beatQuestStoryIdOf(no, 'start'), () => {
     if (!join.length) { started(); return; }
     // 1回だけやり直す。だめなら戦いを始めず、地図で知らせる。「もう一度保存」を押すと、同じ所から続ける
