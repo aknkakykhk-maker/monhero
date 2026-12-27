@@ -57,10 +57,11 @@ function LfnTalkPerson({ it, p, G, all, e, quiet }) {
   const own = all.filter(k => k === 'happy' || it.of(k)), list = own.length === all.length && own.length ? own : [...new Set([...own, 'happy'])], now = own.includes(e) ? e : 'happy';
   React.useEffect(() => { if (ready[now]) setLast(now); }, [now, ready[now]]);
   const show = ready[now] ? now : last || now;
-  return (<span className={`lft-who${quiet ? ' quiet' : ''}`} style={{ zIndex: (p.row || 0) * 2 + (quiet ? 1 : 2) }} data-lft-who={it.pid} data-lft-e={show} data-lft-face={Math.round(p.F)}>
+  return (<span className={`lft-who${quiet ? ' quiet' : ''}`} style={{ zIndex: (p.row || 0) * 2 + (quiet ? 1 : 2) }} data-lft-who={it.pid} data-lft-e={show} data-lft-face={Math.round(p.F)} data-assistant-peer-face={it.pid}>
     {list.map((k) => {
       const v = k === 'happy' ? null : it.of(k), r = lfnTalkRect(it, p, v), c = Math.max(0.1, Math.min(1, Math.ceil((G + 20 - r.top) / r.height * 50) / 50)); // 札に隠れる所は持たない
-      return (<span key={k} style={{ left: r.left, top: r.top, width: r.width, height: r.height, visibility: show === k ? 'visible' : 'hidden' }}>
+      const on = show === k ? { 'data-assistant-life-scene-stand': it.pid, 'data-assistant-life-scene-sleep': it.sleep ? '1' : '0', 'data-assistant-life-scene-face': Math.round(p.F) } : null;
+      return (<span key={k} {...on} style={{ left: r.left, top: r.top, width: r.width, height: r.height, visibility: show === k ? 'visible' : 'hidden' }}>
         <RfLifePic src={v ? v.src : it.src} px={Math.ceil(r.height * c * rflDpr() / 64) * 64} cut={[0, c]} style={{ width: '100%', height: `${c * 100}%` }} onLoad={() => setReady(o => (o[k] ? o : { ...o, [k]: 1 }))}/>
         {it.sleep && <AssistantLifeSleepEyes pid={it.pid} src={it.src} w={r.width} h={r.height} style={{ left: 0, top: 0 }}/>}
       </span>); })}
@@ -126,7 +127,7 @@ function AssistantLifeTalkView({ at, cur, talk, line, speaker, head, headProps, 
   const picks = choice ? <div className="lft-picks" data-assistant-peer-choices>{talk.choice.map((o, i) => <PlateButton key={i} thin wide data-assistant-peer-choice={i} onClick={(ev) => { ev.stopPropagation(); onChoose(i); }}>{o.label}</PlateButton>)}</div> : null;
   const words = <div className="lft-words">
     {head ? <small {...headProps}>{head}</small> : null}
-    <span className="hd"><b>{speaker.name}</b><em>{choice ? '返事をえらんでね' : `${pos} / ${total}`}</em></span>
+    <span className="hd"><b>{speaker.name}</b><em>{choice ? '返事を選ぶ' : `${pos} / ${total}`}</em></span>
     <div className="tx">{side ? null : texts.map((t, i) => <p key={i} aria-hidden="true">{helpWrap(t)}</p>)}<p data-assistant-peer-line>{helpWrap(assistantPeerLineText(line, talk))}</p></div>
   </div>;
   const left = side && (items.length === 1 ? false : faceX(me < 0 ? 0 : me) < W / 2);
@@ -136,7 +137,7 @@ function AssistantLifeTalkView({ at, cur, talk, line, speaker, head, headProps, 
     <div className="lfn-stage" data-look={look} data-lfn-place={scene.place || 'home'} style={{ bottom: wide ? 0 : barH }}>
       <LfnTalkGround scene={{ ...scene, ids }} look={look} W={W} H={wide ? H : Math.max(0, H - barH)}/>
       {lay ? items.map((it, i) => <LfnTalkPerson key={it.pid} it={it} p={lay[i]} G={wide && !side ? H - barH - 8 : G} all={it.sleep ? [] : facesOf(it.pid)} e={lfnTalkFaces(said, step, it.pid) || 'happy'} quiet={!choice && items.length > 1 && it.pid !== line.who}/>) : null}
-      {wide ? null : <LfnTitle name={assistantLifeTypedGroupName({ ids }, assistantLifeName)} place={lfnTalkPlace(scene)}/>}
+      {wide ? null : <LfnTitle name={assistantLifeTypedGroupName({ ids }, assistantLifeName)} place={scene.title ? <span data-assistant-life-scene-rel-title>{scene.title}</span> : lfnTalkPlace(scene)}/>}
     </div>
     {side ? <><div className={`lft-bub ${left ? 'l' : 'r'}`} style={bub}>{words}</div><div className="lft-corner">{picks || next}</div></>
       : <div ref={barRef} className={wide ? `lft-bar${choice ? ' pick' : ''}` : 'lfn-panel lft-panel'} style={wide && lay && me >= 0 ? { '--tail': `${Math.round(faceX(me))}px` } : null}>{words}{picks || next}</div>}
@@ -191,14 +192,14 @@ function AssistantLifeNowTalk({ scene, look, onClose, onGive, canGive, endLabel 
           {sub ? <small data-lft-next-photo>{sub}</small> : null}
           {photo ? <i><s style={{ width: `${(got ? 1 : photo.rate) * 100}%` }}/></i> : null}</div>
         {got ? <PlateButton tone="pink" wide className="lfn-go" onClick={open} data-lft-open>写真を開く</PlateButton> : home({ tone: 'pink', className: 'lfn-go' })}
-        <div className="lfn-row">
+        <div className={`lfn-row${ids.length > 2 ? ' long' : ''}`}>
           {ids.length >= 2 ? <PlateButton thin wide disabled={!canGive} icon={<img src="images/home-refresh/items/peer_gift.webp" alt="" draggable={false}/>} onClick={() => onGive(ids)} data-lft-give>贈る</PlateButton> : null}
-          {got ? home({ thin: true }) : open ? <PlateButton thin wide onClick={open} data-lft-album>2人の写真</PlateButton> : null}</div>
+          {got ? home({ thin: true }) : open ? <PlateButton thin wide onClick={open} data-lft-album>{ids.length > 2 ? `${photo.pair.map(assistantLifeName).join('と')}の写真` : '2人の写真'}</PlateButton> : null}</div>
       </div></>);
   })() : null;
   return (<div className="mhl-scene lft" data-assistant-life-scene={scene.place || 'home'} data-lft={done ? 'after' : 'talk'}>
     <div ref={ref} className="alu" data-lft-size={`${H < 640 ? 'low' : ''}${W < 356 ? ' thin' : ''}`} data-lft-wide={wide ? '1' : undefined}><style>{ALU_CSS}{LFN_CSS}{LFT_CSS}</style>
-      <AluTopBar title={done ? '思い出' : wide ? `${name} ・ ${lfnTalkPlace(scene)}` : solo ? '会話' : ids.length === 2 ? '今のふたり' : '今のみんな'} onBack={back} backProps={{ 'data-assistant-life-close': undefined, 'data-assistant-life-scene-back': '' }}/>
+      <AluTopBar title={done ? '思い出' : wide ? (scene.title ? <span data-assistant-life-scene-rel-title>{`${name} ・ ${scene.title}`}</span> : `${name} ・ ${lfnTalkPlace(scene)}`) : solo ? '会話' : ids.length === 2 ? '今のふたり' : '今のみんな'} onBack={back} backProps={{ 'data-assistant-life-close': undefined, 'data-assistant-life-scene-back': '' }}/>
       {after ? <div className="lft-body after" key="after">{after}</div> : <div className="lft-body" key="talk" ref={setSlot}/>}
     </div>
     {album ? <AssistantPeerAlbum pair={album} onClose={() => setAlbum(null)} onReplay={(t) => { setAlbum(null); onReplay(t, null); }} peerItems={peerItems} onUseItem={onUseItem} onGivePair={onGivePair ? (p) => { setAlbum(null); onGivePair(p); } : null}/> : null}
@@ -229,6 +230,7 @@ ${RF_H} .alu .lft-view .lft-next{min-height:52px;white-space:nowrap}
 [data-lft-wide] .lft-body.after{flex-direction:row}[data-lft-wide] .lft-body.after>.lft-album{flex:0 0 55%}[data-lft-wide] .lfn-panel.lft-after{flex:1;align-content:center;border-top:0;border-left:3px solid #e0ad45;padding-right:calc(12px + var(--mh-sa-right,0px))}
 .lft-gain{display:flex;flex-wrap:wrap;gap:0 14px;line-height:1.25}.alu .lft-gain big{font-size:20px;font-weight:900;color:#ffd977}.lft-gain em{font-size:13px!important}
 .alu .lft-after .lfn-photo small{font-size:13px;white-space:normal;word-break:auto-phrase}
+.alu .lft-after .lfn-row.long>:first-child:not(:last-child){flex:0 0 32%}
 .lft-album>.dim{position:absolute;inset:0;z-index:3;background:#2a122066}
 .lft-photo{position:absolute;z-index:4;left:50%;top:50%;padding:9px 9px 0;border-radius:3px;background:#fff6e2;box-shadow:0 10px 22px #1a0b14aa;transform:translate(-50%,-48%) rotate(-3deg);animation:lftSnap .35s ease-out}
 @keyframes lftSnap{0%{opacity:0;transform:translate(-50%,-40%) rotate(3deg) scale(1.06)}}

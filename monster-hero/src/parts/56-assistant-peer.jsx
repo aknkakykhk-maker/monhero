@@ -1052,7 +1052,7 @@ function AssistantPeerTalk({ screen = '', scene, metIds, selectedId, replay = nu
             </button>))}
         </div>)}
       <div className="mt-1 flex items-center justify-between">
-        <span className="text-[9px] font-bold text-slate-500">{cur.phase === 'choice' ? '返事をえらんでね' : `${pos}/${total}・タップで次へ`}</span>
+        <span className="text-[9px] font-bold text-slate-500">{cur.phase === 'choice' ? '返事を選ぶ' : `${pos}/${total}・タップで次へ`}</span>
         <span className="flex shrink-0 items-center gap-1.5">
         {scene && !cur.replay && <BubbleFoldButton open onToggle={() => setPeerFolded(true)} size="sm" data-assistant-peer-fold=""/>}
         <button type="button" data-assistant-peer-close onClick={ev => { ev.stopPropagation(); finish(cur); }}
