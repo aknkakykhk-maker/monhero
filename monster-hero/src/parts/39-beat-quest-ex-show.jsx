@@ -65,17 +65,14 @@ const BQE_CSS = `
 const BEAT_QUEST_SCENE_ART = Object.freeze({
   slingSky: 'images/fx/battle/bq-scene-sling-sky.webp', slingGround: 'images/fx/battle/bq-scene-sling-ground.webp', slingRock: 'images/fx/battle/bq-scene-sling-rock.webp', slingClouds: 'images/fx/battle/bq-scene-sling-clouds.webp',
   railNight: 'images/fx/battle/bq-scene-rail-night.webp', railCloud: 'images/fx/battle/bq-scene-rail-cloud.webp', skyDay: 'images/fx/battle/bq-scene-sky-day.webp', skyCloud: 'images/fx/battle/bq-scene-sky-cloud.webp',
-  iceDawn: 'images/fx/battle/bq-scene-ice-dawn.webp', iceDay: 'images/fx/battle/bq-scene-ice-day.webp', // d25 の凍った湖(物語の雪の絵から焼いた物)
-  gardenDawn: 'images/fx/battle/bq-scene-garden-dawn.webp', gardenDay: 'images/fx/battle/bq-scene-garden-day.webp', // d52 の庭(物語のハーブの丘の絵から焼いた物)
-  rainField: 'images/fx/battle/bq-scene-rain-field.webp', rainClear: 'images/fx/battle/bq-scene-rain-clear.webp', rainTree: 'images/fx/battle/bq-scene-tree.webp', // d45 の雨の野原と大樹(物語の見張り塔の野原と、林の絵から焼いた物)
+  rainTree: 'images/fx/battle/bq-scene-tree.webp', // d45 の大樹(物語の林の絵から焼いた物)
   bloom: 'images/fx/battle/bq-scene-bloom.webp', // d52 の、空をおおう大きな花(花びら3種・まん中・つぼみ)
-  hill: 'images/fx/battle/bq-scene-hill.webp', // d45 の青空の野原(左半分が昼・右半分が、光の決めの暗い野原。rainClear から焼いた物)
+  hill: 'images/fx/battle/bq-scene-hill.webp', // d45 の青空の野原(左半分が昼・右半分が、光の決めの暗い野原)
   snowDusk: 'images/fx/battle/bq-scene-snow-dusk.webp', snowMorn: 'images/fx/battle/bq-scene-snow-morn.webp', // d59 の冬の畑(物語の雪の山道の絵から焼いた物)
   wave: 'images/fx/battle/bq-scene-wave.webp', // d25 の大波(左半分が水・右半分が、同じ形の氷)
   split: 'images/fx/battle/bq-scene-split.webp', wall: 'images/fx/battle/bq-scene-wall.webp', // d53 の湖(左半分が夜・右半分が夜明け)と、割れた水の壁・湖の底
   duel: 'images/fx/battle/bq-scene-duel.webp', // d12 の白い玉・黒い玉・くぼ地
   gift: 'images/fx/battle/bq-scene-gift.webp', // d59 の贈り物の箱(部品に分けて焼いた物)
-  mirrorNight: 'images/fx/battle/bq-scene-mirror-night.webp', mirrorBloom: 'images/fx/battle/bq-scene-mirror-bloom.webp', // d53 の桜の湖(物語の大岩の野原と、d45 の大樹の絵から焼いた物)
 });
 const beatQuestExArt = (() => {
   const box = new Map();
