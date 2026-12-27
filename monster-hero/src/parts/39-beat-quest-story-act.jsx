@@ -35,7 +35,7 @@ const BeatQuestStoryAct = ({ script, step, wide }) => {
 };
 const BEAT_QUEST_ACT_CSS = `
 [data-bq-act]{position:absolute;z-index:1;inset:0 0 max(0px,calc(var(--story-sheet-h,30%) - 10px));overflow:hidden;pointer-events:none;container-type:size;animation:storySceneIn .3s .45s ease-out both}
-[data-bq-act][data-wide]{bottom:0}[data-bq-act][data-frame]{top:calc(env(safe-area-inset-top) + 12px);left:12px;right:12px;bottom:calc(var(--story-sheet-h,40%) + 12px);border-radius:14px;filter:saturate(.78) contrast(1.06) sepia(.12)}[data-bq-act][data-frame][data-wide]{inset:14px}
+[data-bq-act][data-wide]{bottom:0}[data-bq-act][data-frame]{top:calc(var(--mh-sa-top,0px) + 12px);left:12px;right:12px;bottom:calc(var(--story-sheet-h,40%) + 12px);border-radius:14px;filter:saturate(.78) contrast(1.06) sepia(.12)}[data-bq-act][data-frame][data-wide]{inset:14px}
 [data-bq-act] .pic{--s:max(100cqw,100cqh);position:absolute;width:var(--s);height:var(--s);left:calc((100cqw - var(--s))*.5);top:calc((100cqh - var(--s))*.42)}
 [data-bq-act^="drum"][data-wide] .pic{transform-origin:41% 72.6%;transform:translate(calc(50cqw - 40px),calc((100cqh - 6px) - ((100cqh - var(--s))*.42 + var(--s)*.726))) scale(.62)}
 [data-bq-act] .cut{position:absolute;inset:0;background-size:100% 100%}
