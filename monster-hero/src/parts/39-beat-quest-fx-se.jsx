@@ -50,6 +50,8 @@ const beatQuestSeAfter = (f) => { BEAT_QUEST_SE_LINE.then.push(f); beatQuestSeLi
 // 1本を、決めた瞬間に鳴らす。読み終わっていれば待たずに鳴る。まだなら、その音は遅れて鳴らさず、当たり・守りの音だけ代わりを鳴らす
 //   mem … 1手ぶんの控え(続けて当たる技で、代わりが重なり過ぎないように)/ waitMs … 待つ長さ。先に読んでいない、前の場面の音だけ長め
 const BEAT_QUEST_SE_WAIT_MS = 60, BEAT_QUEST_SE_SPARE_GAP_MS = 90;
+// 演出だけの音(切り替え・倒した時・ガッツをためる)の wanted。読み終わりが遅れたら、後からは鳴らさない
+const beatQuestSeSoon = (ok = null) => { const t = performance.now(); return () => performance.now() - t < 150 && (!ok || ok()); };
 const beatQuestSeNow = (src, opts, mem, waitMs = BEAT_QUEST_SE_WAIT_MS) => {
   let state = 'wait'; const kind = /\/se-(?:bq-g-|mb-guard|mb-p-bell|mb-p-glass|bt-guard)/.test(src) ? 'guard' : /\/se-(?:bq-h-|bq-k-(?!quake)|bq-foe-hit|bq-boss-slam|bt2-|bt-(?!guard|magic-cast|swing|card)|ms-strike|ms-slash)/.test(src) ? 'hit' : '';
   Promise.resolve(Audio_.fgPlaySeFile(src, { ...opts, now: true, wanted: () => { if (state === 'late') return false; state = 'on'; return true; } })).catch(() => {});
