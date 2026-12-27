@@ -28,6 +28,7 @@ const ST={
  'boss4':{a:['Mocchi','Tiger','Suezo'],boss:4},
  'boss5':{a:['Tiger','Mocchi','Suezo'],boss:5},'boss6':{a:['Tiger','Mocchi','Suezo'],boss:6},'boss7':{a:['Tiger','Mocchi','Suezo'],boss:7},'boss8':{a:['Tiger','Mocchi','Suezo'],boss:8},
  'boss3b':{a:['Suezo','Golem','Ham'],boss:3,w:1},'boss3c':{a:['Mocchi','Tiger','Golem'],boss:3,w:1},
+ 'all2':{a:['Mocchi','Tiger','Suezo'],f:'Ham',w:1,all:1},'all4':{a:['Mocchi','Tiger','Suezo'],f:'Ham',w:1,all:1,many:4},'all6':{a:['Mocchi','Tiger','Suezo'],boss:3,w:1,all:1,many:6},'all4b':{a:['Suezo','Pixie','Golem'],boss:1,w:1,all:1,many:4},
  'boss9':{a:['Suezo','Tiger','Mocchi'],boss:9},
  'boss10':{a:['Tiger','Mocchi','Suezo'],boss:10,w:1},
  'golem':{a:['Golem','Pixie','Ham'],f:'Golem'},
@@ -51,6 +52,7 @@ const setState=(z)=>{
   b.members.forEach((m,i)=>{m.x=z.ex?100:[30,60,10][i];m.guts=80;if(z.w&&typeof BEAT_QUEST_WIELD==='object')BEAT_QUEST_WIELD.begin(m,[{uid:'a'+i,form:(z.F||['stick','spear','sword'])[i],rarity:'R',tier:1,plus:0,dup:0}]);if(z.atkMul){for(const k of ['atk','pow','wise'])if(Number.isFinite(m[k]))m[k]*=z.atkMul;}});
   if(z.foeHp)b.foe.hp=z.foeHp;if(z.mood)b.xMood=z.mood;if(z.xt)b.members.forEach((m)=>{m.xt=1;});if(z.marks)window.foeMarks=1;
   const foeQ=b.queue.find((q)=>q.who==='foe')||{who:'foe'},al=b.members.map((_,i)=>({who:'ally',i}));b.queue=z.turn==='foe'?[foeQ,...al]:[al[0],foeQ,...al.slice(1)];
+  if(z.many)b.members.forEach((m)=>{m.techs=beatQuestTechsOf(m.sp).slice(0,z.many).map((t)=>t.id);});if(z.all)for(let r=1;r<60;r++){b.round=r;const p=beatQuestPredictFoe(b);if(p&&p.target==='all')break;} // many … 技の数(戦場が縮む)・all … 次の敵の攻撃が全員
   b.members.forEach((m)=>{if(z.ex)m.xq=.86;});if(z.long)b.members.forEach((m,i)=>{m.name=['かみなりごろう丸','もちもちだいふく','めだまおやぶん号'][i];});
   BEAT_QUEST_STORE.update((s)=>({battle:b,last:null,...(z.pick?{combo:{v:1,ex:{},found:z.known?BEAT_QUEST_COMBOS.map((c)=>c.id):[],seen:{}}}:{})}));
 };
