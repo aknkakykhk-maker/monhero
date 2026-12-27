@@ -20,7 +20,7 @@ const VIEWS = [{ id: 'tate', name: '縦 390×844', w: 390, h: 844 }, { id: 'yoko
   let chromium;
   try { ({ chromium } = require('playwright')); } catch { console.log('SKIP: playwright が入っていない'); process.exit(0); }
   const { quietBootSeed, updateNoticeSeed, oneTimeNoticeSeed } = require(path.resolve(__dirname, '..', 'boot/quiet-boot-seed'));
-  const { MIME, STORY_IDS, INTRO_KEYS, seed, toHome, waitFaces, finishTalk } = require(path.resolve(__dirname, 'life-browser-shared'));
+  const { MIME, STORY_IDS, INTRO_KEYS, seed, toHome, waitFaces, finishTalk, openRooms } = require(path.resolve(__dirname, 'life-browser-shared'));
   const server = http.createServer((req, res) => {
     const rel = decodeURIComponent(req.url.split('?')[0]).replace(/^\/+/, ''), file = path.join(root, rel);
     if (!file.startsWith(root) || !fs.existsSync(file) || fs.statSync(file).isDirectory()) { res.writeHead(404); res.end(); return; }
@@ -41,6 +41,7 @@ const VIEWS = [{ id: 'tate', name: '縦 390×844', w: 390, h: 844 }, { id: 'yoko
     await page.locator('[data-alu-sheet-close]').first().click({ timeout: 800 }).catch(() => {});
     await page.locator('[data-assistant-life-roomview-close], [data-assistant-life-room-sheet] button:has-text("閉じる"), [data-assistant-life-room-sheet] [aria-label="閉じる"]').first().click({ timeout: 1500 }).catch(() => {});
     await page.waitForTimeout(400);
+    await openRooms(page);
     await page.locator(`[data-assistant-life-room="${who}"]`).first().click({ timeout: 5000 }); await page.waitForTimeout(900);
   };
   for (const v of VIEWS) {
