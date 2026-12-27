@@ -11,8 +11,8 @@ let ng = 0; const ok = (name, cond, note = '') => { if (!cond) ng++; console.log
 // 成績 r の演奏。all … 全部 MARVELOUS
 const perf = (r) => { const nJ = 20, mJ = r >= 1 ? nJ : Math.round(Math.max(0, r - 0.2) * nJ); return { rate: r, base: r, crit: false, marv: mJ / nJ, just: 0, done: true, mJ, nJ, allMarv: mJ === nJ, full: r >= 1 }; };
 const party = (sp) => ({ members: [{ sp, exp: 0 }], bank: {}, techs: {} });
-// 1・2戦目は、まだ新しい武器を持っていない(武器の箱を渡さない = beatQuestEquipOf と同じ)。3戦目の前に槍をもらう
-const equip = (sp, spear) => ({ gear: { items: [] }, loadout: {}, ...(spear ? { arms: Q.beatQuestNormalizeArms({ items: [{ uid: 'a0', form: 'spear', rarity: 'N', tier: 1, plus: 0, dup: 0 }] }), armWield: { [Q.beatQuestMemberKey({ sp, exp: 0 })]: ['a0', null, null, null] }, armSlots: Q.beatQuestArmSlotsAt(1) } : {}) });
+// 1・2戦目は武器をまだ1本も持っていないが、新しい武器と同じ式で戦う(r1226-268・beatQuestEquipOf と同じ渡し方)。3戦目の前に槍をもらう
+const equip = (sp, spear) => ({ gear: { items: [] }, loadout: {}, arms: Q.beatQuestNormalizeArms({ items: spear ? [{ uid: 'a0', form: 'spear', rarity: 'N', tier: 1, plus: 0, dup: 0 }] : [] }), armWield: spear ? { [Q.beatQuestMemberKey({ sp, exp: 0 })]: ['a0', null, null, null] } : {}, armSlots: Q.beatQuestArmSlotsAt(1) });
 const begin = (sp, seed, first = true) => { const st = Q.beatQuestRunStart({ party: party(sp), boss: Q.beatQuestStoryBossOf(1), tier: 2, seed, equip: equip(sp, false), progression: true, ch: 1 }); st.run = { ...st.run, story: 1, ch: 1, firstClear: first }; return Q.beatQuestLessonBegin(st); };
 // 「続きから」と同じ作り方: 勝った所だけを組み直してから、次の戦いへ(39-beat-quest-resume.jsx の beatQuestResumeBattle)
 const reopen = (sp, st) => { const m = st.members[0], b = Q.beatQuestTurnStart({ party: party(sp), boss: st.run.foes[st.run.step], tier: 2, equip: equip(sp, false), progression: true, ch: 1, carry: [{ hp: 1, x: m.x, xq: m.xq }] }); b.members[0].hp = m.hp; return { ...b, foe: { ...b.foe, hp: 0 }, over: 'win', queue: [], run: { step: st.run.step, foes: st.run.foes, exp: 0, bossDealt: 0, ended: false, gained: 0, seed: st.run.seed, story: 1, ch: 1, firstClear: true, settled: st.run.step, drop: [], dropTaken: '' } }; };
@@ -54,6 +54,12 @@ ok('ボスは1回目の攻撃で倒れず、必ず EX が満タンになる', !b
 ok('EX を撃つと、その EX か、続く1つ目の技で必ず倒れる', !bad.f.length, say(bad.f));
 ok('出た数字は、減ったライフと同じ', !bad.g.length, say(bad.g));
 ok('3戦とも勝つ', !bad.h.length, say(bad.h));
+{ // 1戦目とボスの最初の技: 成績85%と、クリティカルの無い満点の一歩手前で、違うダメージになる(止まる所に当たると、どう叩いても同じ数字に見える)
+  const flat = []; for (const sp of PICKS) { let st = begin(sp, 5); const hit = (x, r, id) => { const y = Q.beatQuestTurnApply(x, { ...perf(r), mJ: 0, marv: 0, allMarv: false }, id); return y.log[y.log.length - 1].v; };
+    for (const id of st.members[0].techs) if (hit(st, 0.85, id) >= hit(st, 0.99, id) || hit(st, 0.6, id) >= hit(st, 0.85, id)) flat.push(`${sp} 1戦目 ${hit(st, 0.6, id)}/${hit(st, 0.85, id)}/${hit(st, 0.99, id)}`);
+    for (const spear of [false, true]) st = Q.beatQuestRunNext(fight(sp, st, 0.6, 'strong', true).st, party(sp), equip(sp, spear)); const arm = st.members[0].techs.find((id) => (Q.beatQuestTechById(sp, id, st.members[0]) || {}).from === 'arm');
+    if (Q.beatQuestTurnNow(st).who !== 'ally') st = { ...st, queue: st.queue.filter((q) => q.who === 'ally') }; if (hit(st, 0.85, arm) >= hit(st, 0.99, arm) || hit(st, 0.6, arm) >= hit(st, 0.85, arm)) flat.push(`${sp} ボス ${hit(st, 0.6, arm)}/${hit(st, 0.85, arm)}/${hit(st, 0.99, arm)}`); }
+  ok('1戦目とボスの最初の技は、上手に叩くほどダメージが大きい(同じ数字で止まらない)', !flat.length, flat.join(' / ')); }
 { // クリア済み・ほかの話・EX を撃たない人
   const st = begin('Mocchi', 5, false), first = begin('Mocchi', 5), plain = Q.beatQuestRunStart({ party: party('Mocchi'), boss: Q.beatQuestStoryBossOf(1), tier: 2, seed: 5, equip: equip('Mocchi', false), progression: true, ch: 1 });
   ok('クリア済みの第1話では、敵の強さも順番も変えない', JSON.stringify([st.foe, st.queue]) === JSON.stringify([plain.foe, plain.queue]) && Q.beatQuestLessonFight(st.run) === 0 && Q.beatQuestLessonFight(first.run) === 1);
