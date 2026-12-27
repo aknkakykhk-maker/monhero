@@ -146,6 +146,22 @@ function buildDepIndex(checks) {
   for (const libs of chain.values()) for (const l of libs) popular.set(l, (popular.get(l) || 0) + 1);
   for (const [c, libs] of chain) for (const l of libs) if (popular.get(l) <= LIB_DIRECT_MAX) for (const rel of parts) if (libSource(l).includes(path.basename(rel))) add(direct, rel, c);
   // 絵・音・そのほかのファイル(索引に無いもの)は、ファイル名(拡張子つき)をソースに書いている検査を、その場で探す
+  // 絵・音のフォルダを名指しで読む検査(images/monsters の染めの検査など)。ファイル名が出てこないので名前の語でしか当たらず、
+  // 変更の多い束では上限で落ちていた(2026-12-27)。検査が別の下のフォルダ(images/assistant/fullbody など)だけを見ているときは数えない
+  const folderMemo = new Map();
+  const folderReaders = (rel) => {
+    const seg = rel.split('/');
+    if (seg.length < 4 || !/^monster-hero\/(images|audio)\//.test(rel) || !/\.(png|jpe?g|webp|svg|mp3|m4a)$/i.test(rel)) return [];
+    const [, root, dir] = seg, sub = seg.length > 4 ? seg[3] : '', key = `${root}/${dir}/${sub}`;
+    if (folderMemo.has(key)) return folderMemo.get(key);
+    let subs = new Set();
+    try { subs = new Set(fs.readdirSync(path.join(REPO_ROOT, 'monster-hero', root, dir), { withFileTypes: true }).filter(d => d.isDirectory()).map(d => d.name)); } catch { /* 消したフォルダ */ }
+    const gap = '[\'"`]?\\s*(?:,|\\\\?/)\\s*[\'"`]?';
+    const re = new RegExp(`${root}${gap}${escRe(dir)}(?![\\w-])(?:${gap}([\\w-]+))?`, 'g');
+    const out = [...sources].filter(([, src]) => [...src.replace(/^\s*\/\/.*$/gm, '').matchAll(re)].some(m => !m[1] || !subs.has(m[1]) || m[1] === sub)).map(([c]) => c);
+    folderMemo.set(key, out);
+    return out;
+  };
   const named = (rel) => {
     if (direct.has(rel)) return direct.get(rel);
     const base = path.basename(rel);
@@ -154,6 +170,7 @@ function buildDepIndex(checks) {
       const re = new RegExp(`(^|[^\\w.-])${escRe(base)}(?![\\w.-])`);
       for (const [c, src] of sources) if (re.test(src)) out.add(c);
     }
+    for (const c of folderReaders(rel)) out.add(c);
     direct.set(rel, out);
     return out;
   };

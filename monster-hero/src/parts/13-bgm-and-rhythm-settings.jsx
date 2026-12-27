@@ -954,6 +954,8 @@ const DEFAULT_RHYTHM_SETTINGS = Object.freeze({
   climaxFx:false,
   // 判定の文字を叩いた場所にも小さく出す(2026-09-29・参考動画から)。いつもの真ん中の大きな判定はそのまま。既定は OFF
   judgmentAtTap:false,
+  // ビートクエストの演奏で、叩くたびに敵(防ぐ番は味方)へ飛ぶ光の玉(2026-12-27 r1226-151)。見た目だけで、ダメージの数・成績は変わらない。既定は ON(今までどおり)
+  questOrb:true,
   // 演奏中は左上の曲名とジャケットを薄くする(2026-09-27)。始まって4秒で薄くなり、ポーズ中は元に戻る。目線を道に集めるため。既定は ON
   hudSongFade:true,
   // 歌詞(2026-12-11 r1211-033 社長「歌詞も表示できるようにしたい」・演奏にも出す・既定は切)。歌詞のある曲だけ、判定ラインの下に今の行と次の行を出し、
@@ -1057,6 +1059,7 @@ const RHYTHM_OPTION_HINTS = Object.freeze({
   'ミラー譜面':'譜面を左右反対にする',
   'ラッキーラッシュ':'ゲージ満タンで抽選・おまけのビートP',
   '叩いた場所に判定':'叩いた所にも小さく判定を出す',
+  'ダメージの玉':'ビートクエストで敵へ飛ぶ光',
   'フルコンボ表示':'フルコンボ中はコンボの上に出す',
   '自己ベスト比':'ベストより上か下かを数字で出す',
   '演奏中は曲名を薄くする':'始まって4秒で左上を薄く',
@@ -1257,6 +1260,7 @@ const normalizeRhythmSettings = value => {
     comboMilestoneFx:typeof source.comboMilestoneFx==='boolean'?source.comboMilestoneFx:DEFAULT_RHYTHM_SETTINGS.comboMilestoneFx,
     climaxFx:typeof source.climaxFx==='boolean'?source.climaxFx:DEFAULT_RHYTHM_SETTINGS.climaxFx,
     judgmentAtTap:typeof source.judgmentAtTap==='boolean'?source.judgmentAtTap:DEFAULT_RHYTHM_SETTINGS.judgmentAtTap,
+    questOrb:typeof source.questOrb==='boolean'?source.questOrb:DEFAULT_RHYTHM_SETTINGS.questOrb,
     hudSongFade:typeof source.hudSongFade==='boolean'?source.hudSongFade:DEFAULT_RHYTHM_SETTINGS.hudSongFade,
     lyricsDisplay:typeof source.lyricsDisplay==='boolean'?source.lyricsDisplay:DEFAULT_RHYTHM_SETTINGS.lyricsDisplay,
     holdTrace:typeof source.holdTrace==='boolean'?source.holdTrace:DEFAULT_RHYTHM_SETTINGS.holdTrace,

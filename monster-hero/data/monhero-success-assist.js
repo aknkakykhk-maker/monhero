@@ -113,9 +113,9 @@
   add({ id: 'hirameki', icon: '✨', name: '大成功率アップ', type: 'with', scene: 'train', unit: 1, max: 10, u: '点', v2: [2, 4, 6, 8, 10], text: T('大成功しやすくなる(+{v}点)') });
   add({ id: 'ochitsuki', icon: '🧘', name: '失敗率ダウン', type: 'with', scene: 'train', unit: 5, max: 10, u: '%', v2: [10, 20, 30, 40, 50], text: T('失敗しにくくなる(失敗の率 −{v}%)') });
   add({ id: 'itawari', icon: '🩹', name: '体力消費ダウン', type: 'with', scene: 'train', unit: 1, max: 25, u: '%', v2: [5, 10, 15, 20, 25], text: T('減る体力が{v}%少なくなる') });
-  add({ id: 'ninzu', icon: '👥', name: 'トレ人数効果アップ', type: 'with', scene: 'train', unit: 1, max: 15, u: '%', text: 'この子のいるトレーニングに3体以上集まると、伸びがさらに{v}%上がる' });
-  add({ id: 'trainlv', icon: '📶', name: 'トレレベルアップ', type: 'with', scene: 'train', unit: 1, max: 2, u: '', text: 'この子が来たトレーニングは、トレーニングLvが +{v} として伸びる(Lv5まで)' });
-  add({ id: 'gyakkyo', icon: '🌧', name: '逆境トレレベルアップ', type: 'with', scene: 'train', unit: 1, max: 1, u: '', text: '成長のピークの外でこの子が来たトレーニングは、トレーニングLvが +{v} として伸びる(Lv5まで)' });
+  add({ id: 'ninzu', icon: '👥', name: 'トレ人数効果アップ', type: 'with', scene: 'train', unit: 1, max: 15, u: '%', text: 'このモンスターのいるトレーニングに3体以上集まると、伸びがさらに{v}%上がる' });
+  add({ id: 'trainlv', icon: '📶', name: 'トレレベルアップ', type: 'with', scene: 'train', unit: 1, max: 2, u: '', text: 'このモンスターが来たトレーニングは、トレーニングLvが +{v} として伸びる(Lv5まで)' });
+  add({ id: 'gyakkyo', icon: '🌧', name: '逆境トレレベルアップ', type: 'with', scene: 'train', unit: 1, max: 1, u: '', text: '成長のピークの外でこのモンスターが来たトレーニングは、トレーニングLvが +{v} として伸びる(Lv5まで)' });
   add({ id: 'hagemi', icon: '🏅', name: 'トレ効果アップ・励', type: 'with', scene: 'train', unit: 1, max: 25, u: '%', text: T('賞金の合計が多いほど伸びが上がる(18,000G で +{v}%)') });
   [['haru', '🌸', '春', '3〜5月'], ['natsu', '☀', '夏', '6〜8月'], ['aki', '🍁', '秋', '9〜11月'], ['fuyu', '⛄', '冬', '12〜2月']].forEach(([id, icon, n, m]) =>
     add({ id, icon, name: `トレ効果アップ・${n}`, type: 'with', scene: 'train', unit: 2, max: 10, u: '%', text: T(`${m}のあいだ伸びが{v}%上がる`) }));
@@ -123,31 +123,31 @@
   add({ id: 'challenge', icon: '🎖', name: 'チャレンジ・幸運', type: 'with', scene: 'train', unit: 0.5, max: 3, u: '点', text: T('取った称号1つにつき大成功しやすくなる(+{v}点ずつ)') });
   add({ id: 'tsuika', icon: '➕', name: '追加トレボーナス', type: 'with', scene: 'train', unit: 2, max: 10, u: '%', text: T('{v}%で、あとからどれか1つの能力がさらに +5〜99') });
   add({ id: 'kaifuku', icon: '💧', name: 'トレ後回復効果アップ', type: 'with', scene: 'train', unit: 1, max: 10, u: '', text: T('トレーニングのあと体力が{v}回復する') });
-  add({ id: 'atooshi', icon: '🎯', name: '得意の後押し', ref: false, type: 'with', scene: 'train', unit: 2, max: 15, u: '%', v2: [6, 12, 18, 24, 30], text: 'この子の一番高い能力のトレーニングに来ると、伸びが{v}%上がる' });
+  add({ id: 'atooshi', icon: '🎯', name: '得意の後押し', ref: false, type: 'with', scene: 'train', unit: 2, max: 15, u: '%', v2: [6, 12, 18, 24, 30], text: 'このモンスターの一番高い能力のトレーニングに来ると、伸びが{v}%上がる' });
   add({ id: 'miharu', icon: '👀', name: '見張り役', ref: false, type: 'with', scene: 'train', unit: 5, max: 10, /* 上限 CAP 50% に目盛りを合わせる(r1115-207 L11。保存の n>10 は nOf で 10 に読み替え・効き目は前から50%で同じ) */ u: '%', v2: [10, 20, 30, 40, 50], text: T('サボりにくくなる(サボりの率 −{v}%)') });
   add({ id: 'kibarashi', icon: '🎈', name: '気晴らし', ref: false, type: 'with', scene: 'train', unit: 5, max: 10, u: '%', v2: [10, 20, 30, 40, 50], text: T('たまるストレスが{v}%少なくなる') });
 
   // ---- 能力ごと(いっしょ型・その能力のトレーニングに来たときだけ) ----
   STAT.forEach(([k, n]) => add({ id: `kun${k}`, icon: STAT_ICON[k], name: `${n}アップ`, type: 'with', scene: 'stat', unit: 2, max: 15, u: '%', stat: k, v2: [6, 12, 18, 24, 30],
-    text: `この子が「${n}」のトレーニングにいっしょに来ると、伸びが{v}%上がる` }));
+    text: `このモンスターが「${n}」のトレーニングにいっしょに来ると、伸びが{v}%上がる` }));
 
   // ---- 編成・親密度 ----
-  add({ id: 'kaketsuke', icon: '📯', name: '得意率アップ', type: 'self', scene: 'team', unit: 0.5, max: 20, u: '点', v2: [2, 4, 6, 8, 10], text: 'この子が得意なトレーニングに来やすくなる(得意率 +{v}点・45%まで)' }); // 1目盛り +0.5点・最大 +10点・45%まで(2026-11-20 社長 r1119-054。前は +1点・90%まで。目盛りの数と値段はそのまま)
-  add({ id: 'shutsugen', icon: '🚪', name: 'トレーニング出現率アップ', type: 'self', scene: 'team', unit: 1, max: 15, u: '点', text: 'この子がトレーニングに来ない率が{v}点下がる(はじめは15%)' });
+  add({ id: 'kaketsuke', icon: '📯', name: '得意率アップ', type: 'self', scene: 'team', unit: 0.5, max: 20, u: '点', v2: [2, 4, 6, 8, 10], text: 'このモンスターが得意なトレーニングに来やすくなる(得意率 +{v}点・45%まで)' }); // 1目盛り +0.5点・最大 +10点・45%まで(2026-11-20 社長 r1119-054。前は +1点・90%まで。目盛りの数と値段はそのまま)
+  add({ id: 'shutsugen', icon: '🚪', name: 'トレーニング出現率アップ', type: 'self', scene: 'team', unit: 1, max: 15, u: '点', text: 'このモンスターがトレーニングに来ない率が{v}点下がる(はじめは15%)' });
   add({ id: 'shuugou', icon: '🧲', name: '集合率アップ', type: 'stay', scene: 'team', unit: 2, max: 15, u: '%', text: '編成にいるだけで、ほかのモンスターが一番集まっているトレーニングへ移る確率 +{v}%' });
-  add({ id: 'shitashi', icon: '🌱', name: '初期親密度アップ', type: 'self', scene: 'team', unit: 1, max: 25, u: '', v2: [5, 10, 15, 20, 25], text: 'この子の初めの親密度が +{v}' });
-  add({ id: 'tagpow', icon: '⚡', name: '応援効果アップ', type: 'with', scene: 'team', unit: 1, max: 15, u: '%', v2: [3, 6, 9, 12, 15], text: 'この子が友情タッグになったとき、タッグの強さが +{v}%' });
+  add({ id: 'shitashi', icon: '🌱', name: '初期親密度アップ', type: 'self', scene: 'team', unit: 1, max: 25, u: '', v2: [5, 10, 15, 20, 25], text: 'このモンスターの初めの親密度が +{v}' });
+  add({ id: 'tagpow', icon: '⚡', name: '応援効果アップ', type: 'with', scene: 'team', unit: 1, max: 15, u: '%', v2: [3, 6, 9, 12, 15], text: 'このモンスターが友情タッグになったとき、タッグの強さが +{v}%' });
   add({ id: 'hitonatsu', icon: '🤝', name: '人懐っこさ', ref: false, type: 'stay', scene: 'team', base: 1, unit: 0.05, max: 10, u: '倍', v2: [1.1, 1.2, 1.3, 1.4, 1.5],
-    start: Object.freeze(Array.from({ length: 10 }, (_, i) => Math.round(1.5 * (i + 1)))), text: '編成にいるだけで、みんなの親密度の上がりが{v}倍(この子の初めの親密度も +{start})' });
+    start: Object.freeze(Array.from({ length: 10 }, (_, i) => Math.round(1.5 * (i + 1)))), text: '編成にいるだけで、みんなの親密度の上がりが{v}倍(このモンスターの初めの親密度も +{start})' });
   add({ id: 'nakayoshi', icon: '🫶', name: '仲良し特訓', ref: false, type: 'with', scene: 'team', unit: 1, max: 5, u: '', v2: [1, 2, 3, 4, 5], text: T('親密度の上がりが +{v}') });
   add({ id: 'shitsuke', icon: '📏', name: 'しつけ上手', ref: false, type: 'stay', scene: 'team', unit: 1, max: 25, u: '%', v2: [5, 10, 15, 20, 25], text: '編成にいるだけで、褒める・叱るで上がる忠誠度が{v}%増える' });
 
   // ---- はじめ ----
-  add({ id: 'shoki', icon: '🌅', name: '初期ステータスアップ', type: 'stay', scene: 'start', unit: 5, max: 10, u: '', text: '編成にいるだけで、育てる子の6つの能力が初めから +{v}' });
+  add({ id: 'shoki', icon: '🌅', name: '初期ステータスアップ', type: 'stay', scene: 'start', unit: 5, max: 10, u: '', text: '編成にいるだけで、育てるモンスターの6つの能力が初めから +{v}' });
   // 🔓上限アップブースト(2026-11-15 社長・r1115-103/105): 編成の子が上げる能力の上限の割合(はじめ 20%)に足す。いるだけ型(編成でいちばん高い1つ)
   add({ id: 'genkai', icon: '🔓', name: '上限アップブースト', ref: false, type: 'stay', scene: 'start', unit: 1, max: 10, u: '%', text: '編成にいるだけで、編成のモンスターが上げる能力の上限の割合が +{v}%(はじめは20%)' });
   add({ id: 'ticket0', icon: '🎟', name: '修行チケットボーナス', type: 'stay', scene: 'start', unit: 1, max: 1, u: '枚', text: '編成にいるだけで、育成のはじめに修行チケットが +{v}枚' });
-  add({ id: 'tairyoku', icon: '🔋', name: '体力自慢', ref: false, type: 'stay', scene: 'start', unit: 2, max: 10, u: '', v2: [4, 8, 12, 16, 20], text: '編成にいるだけで、育てる子の体力の上限が初めから +{v}' });
+  add({ id: 'tairyoku', icon: '🔋', name: '体力自慢', ref: false, type: 'stay', scene: 'start', unit: 2, max: 10, u: '', v2: [4, 8, 12, 16, 20], text: '編成にいるだけで、育てるモンスターの体力の上限が初めから +{v}' });
 
   // ---- 体力・ようす ----
   add({ id: 'kuishinbo', icon: '🍙', name: '大会後ご褒美アップ', type: 'stay', scene: 'care', unit: 1, max: 25, u: '%', v2: [5, 10, 15, 20, 25], text: '編成にいるだけで、大会のあとのごはんの効き目が{v}%増える' });
@@ -182,7 +182,7 @@
   // ---- 出来事・イッサ博士 ----
   add({ id: 'event', icon: '🎉', name: 'イベント効果アップ', type: 'stay', scene: 'event', unit: 3, max: 10, u: '%', text: '編成にいるだけで、出来事で上がる能力が{v}%増える' });
   add({ id: 'peak', icon: '📈', name: 'ピークターンアップ', type: 'stay', scene: 'event', unit: 1, max: 2, u: 'ターン', text: '編成にいるだけで、成長のピークが終わったあとも{v}ターン、ピークの伸びが続く' });
-  add({ id: 'yobimizu', icon: '💬', name: '出来事の呼び水', ref: false, type: 'stay', scene: 'event', unit: 1, max: 15, u: '点', v2: [3, 6, 9, 12, 15], text: '編成にいるだけで、編成の子との出来事が起きやすくなる(+{v}点)' });
+  add({ id: 'yobimizu', icon: '💬', name: '出来事の呼び水', ref: false, type: 'stay', scene: 'event', unit: 1, max: 15, u: '点', v2: [3, 6, 9, 12, 15], text: '編成にいるだけで、編成のモンスターとの出来事が起きやすくなる(+{v}点)' });
   add({ id: 'mejirushi', icon: '🧪', name: '博士の目印', ref: false, type: 'stay', scene: 'event', unit: 0.5, max: 5, u: '点', v2: [0.5, 1, 1.5, 2, 2.5], text: '編成にいるだけで、イッサ博士が来やすくなる(1ターン +{v}点)' });
   add({ id: 'joshu', icon: '🔬', name: '博士の助手', ref: false, type: 'stay', scene: 'event', unit: 1, max: 10, u: '点', v2: [2, 4, 6, 8, 10], text: '編成にいるだけで、イッサ博士の実験が成功しやすくなる(+{v}点)' });
 

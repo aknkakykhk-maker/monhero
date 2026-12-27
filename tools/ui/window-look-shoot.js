@@ -10,6 +10,8 @@ const { openSession } = require('../playbot/lib/session');
 const { prepareVeteran } = require('../playbot/lib/seeds');
 const ROOT = path.resolve(process.env.CHECK_ROOT || path.join(__dirname, '..', '..'));
 const argv = process.argv.slice(2), opt = (n) => { const i = argv.indexOf(n); return i >= 0 ? argv[i + 1] : ''; };
+// --rev <コミット>: その版の画面を配る(前の写真。初めの1回は版を組み立てるので1分半ほど)
+const REV = require.main === module && opt('--rev') ? require('../browser/serve-rev').make(ROOT, opt('--rev')) : null;
 const SIZES = { tate: [390, 844], yoko: [844, 390], s320: [320, 568], syoko: [568, 320] };
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.json': 'application/json', '.mp3': 'audio/mpeg', '.m4a': 'audio/mp4', '.svg': 'image/svg+xml' };
 
@@ -79,10 +81,11 @@ const instrument = (code) => code.replace(/const \[(\w+), (\w+)\] = (?:React\.)?
 async function openPage(playwright, sizeTag) {
   const [w, h] = SIZES[sizeTag];
   const srv = http.createServer((req, res) => { const f = path.join(ROOT, decodeURIComponent(req.url.split('?')[0]));
-    if (!f.startsWith(ROOT) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { res.writeHead(404); res.end(); return; }
+    const old = f.startsWith(ROOT) && REV ? REV(path.relative(ROOT, f)) : null; // null = 今のファイルと同じ
+    if (!f.startsWith(ROOT) || old === false || !old && !fs.existsSync(f) || !old && fs.statSync(f).isDirectory()) { res.writeHead(404); res.end(); return; }
     const js = /\/monster-hero\/(?:game\/|game-system\.compiled)/.test(f) && f.endsWith('.js');
     res.writeHead(200, { 'Content-Type': TYPES[path.extname(f).toLowerCase()] || 'application/octet-stream' });
-    if (js) res.end(instrument(fs.readFileSync(f, 'utf8'))); else fs.createReadStream(f).pipe(res); });
+    if (js) res.end(instrument(String(old || fs.readFileSync(f, 'utf8')))); else if (old) res.end(old); else fs.createReadStream(f).pipe(res); });
   await new Promise((r) => srv.listen(0, r)); const port = srv.address().port;
   let seed = 7; const rand = () => { seed = (seed * 1103515245 + 12345) >>> 0; return seed / 2 ** 32; };
   const report = { headed: false, shotNo: 0, issues: [], issueKeys: new Set(), steps: [], screens: new Map() };
