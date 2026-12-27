@@ -563,7 +563,7 @@ function AssistantLifeRoom({ id, met, look, x, y, w, h, state, onOpen, idx, othe
         const allFit = (x) => assistantLifeSayParts(x).every(c => assistantLifeTagFit(assistantLifeSayMeasure(c), avail, fMax, 0) >= fMax - 0.05);
         const sayFullBare = sayFull && sayFull.length >= 2 ? ['', ...sayFull.slice(1)] : sayFull;
         // 新しい見た目: 札はいつも2行ぶん(横は1行)。絵文字は付けない。塊の途中では折らない
-        if (rf && sayFull) return <span className="tag" data-assistant-life-room-away={id} data-assistant-life-room-tag-mark={mark ? '1' : '0'}>{mark ? <small>{t[1]}</small> : null}<b><RfLifeSay parts={(h < 100 ? sayBare : sayFullBare).filter(Boolean)}/></b></span>;
+        if (rf && sayFull) return <span className="tag" data-assistant-life-room-away={id} data-assistant-life-room-tag-mark={mark ? '1' : '0'}>{mark ? <small>{t[1]}</small> : null}<b><RfLifeSay parts={(h < 100 ? (tagLand ? sayBare : sayBare.flatMap(x => { const c = ASSISTANT_LIFE_TAG_SPLIT.find(t => t[0] === x); return c ? c.slice(1) : [x]; })) : sayFullBare).filter(Boolean)}/></b></span>;
         const say = typed && !tagLand && sayFull ? ([sayFull, sayFullBare].find(x => x && allFit(x)) || sayFullBare)
           : typed && tagLand && sayFull ? ([sayFull, sayAlt, sayBare].find(x => x && oneFit(x) >= fMax) || sayFull) // 型の家: 1行に入らなければ意味の切れ目で2行に(言葉の途中で折らない)
           : !tagLand || !sayFull || oneFit(sayFull) >= fMax ? sayFull : [sayAlt, sayBare].find(x => x && oneFit(x) >= fMax) || [sayFull, sayAlt, sayBare].filter(Boolean).sort((a, b) => oneFit(b) - oneFit(a))[0];
