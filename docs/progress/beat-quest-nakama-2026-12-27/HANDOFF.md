@@ -5,7 +5,7 @@
 **できた事**: 第1〜3話の仲間になる流れ / 第4〜10話の戦いの前の行・武器の場面の順番 / 各話の終わりの行き先 / 押したら必ず反応 / 立ち絵 / 中庭の絵(`bq0_town_silent`)/ 第1話を短く / 選ぶ画面の1行の特徴 / 点検 N1・N3〜N6・N8・N15・N16・N18〜N20
 **検査**: `par` で回した `tools/mode/beat-quest-*check.js` の結果は下の「検査」。`node tools/run-checks.js --changed` は、立ち絵を入れた後はまだ全部は回していない
 
-検査の結果(12/27 22時ごろ): `tools/mode/beat-quest-*check.js` のうち orient と commit 系を除いた68本が OK(5本は回し直した後・`story-tap` も OK)。`commit-check` は立ち絵の前に OK・ほかの commit 系は `--changed` の途中まで。
+検査の結果(12/27 22時ごろ): `tools/mode/beat-quest-*check.js` のうち orient と commit 系を除いた80本と `story-tap` が OK(うち5本は、直すか単独で回し直した後)。`commit-check` は立ち絵の前に OK・ほかの commit 系は `--changed` の途中まで。
 `beat-quest-starter-flow-check.js` は単独で2回とも OK だが、ほかの画面の検査2本と同時に回した時に1回「⑤' 名前の窓が出る」で NG。重さのせいかは確かめていない
 
 **残り**
