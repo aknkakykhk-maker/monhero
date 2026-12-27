@@ -1,0 +1,180 @@
+:root {
+  --art: url(../../../../monster-hero/images/story-bg/bq3_bg_island_inn.jpg);
+  --wood: url(../../../../monster-hero/images/ui/beat-quest-battle/battle-command-desk.png);
+  --paper: url(../../../../monster-hero/images/ui/beat-quest-battle/battle-foe-note.png);
+  --cloth: url(../../../../monster-hero/images/ui/beat-quest-battle/battle-party-cloth.png);
+  --gold: #ffdf88;
+  --ink: #392317;
+  --pine: #184b40;
+  font: bold 16px/1.45 "Hiragino Maru Gothic ProN","Hiragino Kaku Gothic ProN","Yu Gothic","Noto Sans CJK JP",sans-serif;
+  background: #231e19; color: #fff9df;
+}
+* {box-sizing:border-box; -webkit-tap-highlight-color:transparent}
+body,h1,p {margin:0}
+body[data-episode="30"] {--art:url(../../../../monster-hero/images/story-bg/bq3_bg_chest_cape.jpg)}
+body[data-view="finish"] {--art:url(../../../../monster-hero/images/story-bg/bq3_bg_chest_cape_color.jpg)}
+main {
+  position:relative; isolation:isolate; width:min(100%,1260px); height:100vh; height:100dvh;
+  margin:auto; min-height:308px; background:var(--art) center center/cover;
+  display:grid; grid-template-rows:auto minmax(0,1fr) auto;
+  padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  overflow:hidden;
+}
+img {user-select:none; -webkit-user-drag:none; pointer-events:none; object-fit:contain}
+button,a {
+  font:inherit; font-size:16px; cursor:pointer; color:#fff9df; white-space:nowrap; text-align:center;
+  border:1px solid #bd925b; background:#513c2a var(--wood) center/cover;
+  text-decoration:none; border-radius:12px; min-height:46px; padding:4px 12px;
+  display:flex; justify-content:center; align-items:center; gap:4px;
+  box-shadow:0 3px #261b14; touch-action:manipulation;
+}
+button:active,a:active {transform:translateY(2px); box-shadow:0 1px #261b14}
+button:focus-visible,a:focus-visible {outline:3px solid #ffcf42; outline-offset:2px}
+button img {width:28px;height:28px}
+.primary {background:var(--pine); border-color:#ffda79; box-shadow:0 3px #112c25, inset 0 0 0 3px #215f50}
+header {
+  display:flex; align-items:center; justify-content:space-between; text-align:center; gap:4px;
+  padding:4px 12px 8px; background:#32291f var(--wood) center/cover; border-bottom:2px solid #c29b59;
+}
+h1 {font-size:16px; letter-spacing:.04em; line-height:1.42}
+h1 small {display:block; font-size:11px; color:var(--gold);letter-spacing:.12em}
+header button {font-size:13px; padding:4px 8px; min-width:72px; min-height:44px; background:#32261c}
+#sound[aria-pressed="true"] {color:var(--gold);border-color:var(--gold)}
+#stage {position:relative; min-height:0; container-type:size; overflow:hidden}
+#stage img,#stage div {position:absolute}
+#stage img {display:block}
+.actor {height:86%; width:98%; left:1%; bottom:4%; filter:drop-shadow(0 5px 4px #39190b50)}
+.label {border:1px solid #dcb66a; border-radius:8px; background:#392819; padding:4px 12px; font-size:13px; color:#fff3c4; white-space:nowrap}
+.center {left:50%;transform:translateX(-50%)}
+#tag {top:3%; font-size:16px; z-index:3}
+footer {
+  display:grid; grid-template-columns:1fr; align-items:center; gap:8px; padding:12px 12px 16px;
+  background:#33291e var(--wood) center/cover; border-top:2px solid #bc985a;
+}
+#speech {background:var(--paper) center/100% 100%; color:var(--ink); position:relative; padding:12px 16px; min-height:100px}
+#speaker {color:#813415;font-size:13px;display:block; margin-bottom:4px}
+#line {font-size:16px;line-height:1.5; text-wrap:pretty; overflow-wrap:anywhere}
+#actions {display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; align-content:center}
+#actions > :only-child, #actions > :nth-child(3):last-child {grid-column:1/-1}
+#actions .assist {font-size:13px; background:#32261c}
+#actions img {position:static}
+#board {
+  --size:min(52cqw,53cqh);
+  top:45%; left:64%; width:var(--size); aspect-ratio:1; transform:translate(-50%,-50%);
+  border-radius:16px; border:2px solid #fbd578; background:#4c321f var(--wood) center/cover;
+  box-shadow:0 5px #321f14,0 12px 16px #321f1459;
+}
+#board .inside {inset:6%; border-radius:12px; background:#f2d9ae var(--cloth) center/cover; border:2px solid #74482a}
+#herb {width:64%;height:64%;top:18%;left:18%}
+#wrap {inset:0}
+#bow {width:36%;height:36%;left:32%;top:-18%}
+#board .seat {bottom:calc(100% + 11%);color:#fff0a4; border:2px solid #ffdb71; background:#1d473c}
+#board .near {top:calc(100% + 11%)}
+#board .seat::after {content:"";position:absolute;left:calc(50% - 6px);top:100%;border:6px solid transparent;border-top-color:#ffdb71}
+#board .lid {width:74%;height:74%;left:13%;top:13%}
+#stage .side {left:0;height:72%;width:34%;bottom:16%;object-position:center}
+.status {bottom:3%; background:#35241bf5; font-size:13px; padding:4px 12px; border:1px solid #ffd887; border-radius:8px; white-space:nowrap}
+#gift {height:65%;top:16%;width:54%;left:41%;filter:drop-shadow(0 8px 8px #42211255)}
+#gift img {width:100%;height:100%}
+#gift .label {top:64%;font-size:16px;background:#f8e3b4;color:var(--ink);border:2px solid #975938;transform:translateX(-50%) rotate(-6deg)}
+#gift .seal {width:30%;height:30%;left:35%;top:24%}
+#stage .host {width:61%;height:88%;left:-6%;bottom:5%}
+#stage .boss {height:72%;bottom:12%}
+#notes {top:2%;display:flex;gap:4px;padding:4px 8px;border-radius:12px;background:#213740ed;border:1px solid #e2bc6a;align-items:center}
+#notes span {display:grid;place-items:center;color:#eee9de; width:min(8.4cqw,10cqh);height:min(8.4cqw,10cqh);font-size:13px;border-radius:50%;border:1px solid #9aadae}
+#notes .on {background:var(--gold);color:#4b301d;border-color:#fff2b9}
+#notes .last {outline:2px solid #fff;outline-offset:1px}
+#water {inset:0;pointer-events:none;overflow:hidden}
+.crest {background:url(../../../../monster-hero/images/fx/battle/boost-water.webp) 0 0/400% 300%;aspect-ratio:1}
+#stage .guard {width:26%;height:31%;left:37%;bottom:13%;filter:drop-shadow(0 0 10px #fffacd)}
+#stage .note {width:10%;height:16%}
+#stage .star {width:14%; height:18%}
+#stage .bell {height:23%;width:24%;bottom:11%;left:74%}
+#stage .open {bottom:12%;height:72%}
+/* 全身絵は正方形。透明な余白を含めて横31％、縦56％の位置に指先がある。 */
+#stage .recipient {container-type:size}
+#stage .recipient .holder {inset:0;width:100%;height:100%}
+#stage .recipient .leaf {
+  --side:min(100cqw,100cqh);
+  width:calc(.30 * var(--side));height:calc(.30 * var(--side));
+  left:calc(50% - .42 * var(--side));top:calc(50% - .01 * var(--side));
+  transform:rotate(-135deg);
+}
+#stage .path {inset:13% 4% 14%;display:grid;grid-template-columns:repeat(4,1fr);align-content:center;gap:8px;position:absolute}
+#stage .path img {position:static;width:100%;height:min(20cqw,28cqh);filter:drop-shadow(0 4px 4px #33201177)}
+#stage .path .rung {filter:drop-shadow(0 0 6px #ffda72)}
+@media (max-width:365px), (max-height:620px) {
+  #line, #actions button, #actions a {font-size:13px}
+  #speech {min-height:82px;padding:8px 12px}
+  #actions button,#actions a {padding:4px 8px}
+  header {padding:4px 8px 8px}
+  footer {padding:8px 8px 12px}
+  h1 {font-size:13px}
+  #actions img {height:24px;width:24px}
+  #stage .status,#stage .label {font-size:11px;padding:4px 8px}
+  #stage #tag {font-size:13px}
+}
+@media (orientation:landscape) and (min-aspect-ratio: 6/5) {
+  header {padding:4px 12px 8px}
+  h1 {font-size:16px}
+  h1 small {display:inline;margin-right:12px;font-size:13px}
+  footer {grid-template-columns:1fr minmax(260px,44%); padding:8px 12px 12px; gap:12px}
+  #actions {gap:8px}
+  #speech {min-height:92px;display:grid;align-content:center}
+  #stage .side {left:8%; width:36%;height:98%;bottom:0}
+  #stage #board {--size:min(42cqw,60cqh);left:58%;top:50%}
+  #stage .host {width:40%;left:5%;height:96%;bottom:0}
+  #gift {width:38%;left:42%;height:70%}
+  #stage .path {inset:16% 5% 14%;grid-template-columns:repeat(8,1fr)}
+  #stage .path img {height:43cqh}
+  #stage .actor.boss {height:72%;bottom:11%}
+  #stage .status {bottom:1%}
+  #board + .status {left:auto;right:2%;transform:none;bottom:8%}
+  #stage .open {height:77%;bottom:4%}
+  #stage .bell {left:65%}
+  #stage #tag {top:1%}
+  body[data-view="finish"] #stage .actor {left:-25%;bottom:0;height:96%}
+  body[data-view="finish"] #stage .status {bottom:5%;left:69%}
+  #notes {top:1%;gap:8px}
+  #notes span {width:min(5cqw,11cqh);height:min(5cqw,11cqh)}
+}
+@media (min-width:740px) and (orientation:landscape) {
+  #line,#actions button,#actions a {font-size:16px}
+  #actions .assist {font-size:13px}
+}
+@media (max-height:360px) and (orientation:landscape) {
+  header {padding:0 8px 4px}
+  footer {padding:4px 8px 8px;grid-template-columns:1fr 248px;gap:8px}
+  #actions {gap:6px}
+  #actions button,#actions a {min-height:44px}
+  #stage #board {--size:min(38cqw,52cqh);left:57%}
+  #speech {min-height:84px}
+}
+
+@container (max-aspect-ratio: 1/1) {
+  #board {--size:min(53cqw,50cqh)}
+  #stage .side {bottom:18%;height:70%}
+  #stage .status {bottom:2%}
+}
+@container (max-height:315px) and (max-width:430px) {
+  #stage #board {--size:min(48cqw,46cqh);top:43%}
+  #stage .status {bottom:1%}
+}
+@container (min-aspect-ratio: 2/1) {
+  #stage .open {height:86%;bottom:5%}
+  #stage #tag {left:74%; top:8%}
+  #stage .path {inset:16% 5% 14%}
+}
+@container (max-height:175px) {
+  #stage .label, #stage .status {font-size:11px;padding:2px 8px}
+  #stage #board {--size:min(40cqw,50cqh)}
+}
+@media (max-width:340px) {
+  #board .seat,#board .near {font-size:11px}
+}
+@container (max-aspect-ratio: 1/1) {
+  body[data-view="finish"] #stage .actor {width:62%;height:56%;left:37%;bottom:6%;object-position:center bottom}
+  body[data-view="finish"] #stage .holder {object-position:center bottom}
+  body[data-view="finish"] #stage .leaf {top:calc(100% - .51 * var(--side))}
+  body[data-view="finish"] #stage .star:nth-of-type(odd) {visibility:hidden}
+}
