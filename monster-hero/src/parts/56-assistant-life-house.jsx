@@ -1610,7 +1610,8 @@ function AssistantLifeHouse({ metIds, onReplay, peerItems = null, onUseItem = nu
       ASSISTANT_LIFE_LINKS.chatWith(id, { asleep, follow: f || null });
     } catch {}
   };
-  const beat = (id) => { try { if (typeof ASSISTANT_LIFE_LINKS.beatInvite === 'function') { typeof assistantLifeGoalNote === 'function' && void assistantLifeGoalNote('play'); void ASSISTANT_LIFE_LINKS.beatInvite(id, close); } } catch {} };
+  // 今日の目標「遊ぶ」の印は、誘うと決まってから付ける(券の確かめをやめた時は付けない)
+  const beat = (id) => { try { if (typeof ASSISTANT_LIFE_LINKS.beatInvite === 'function') void ASSISTANT_LIFE_LINKS.beatInvite(id, () => { typeof assistantLifeGoalNote === 'function' && void assistantLifeGoalNote('play'); close(); }); } catch {} };
   const card = (id) => { try { if (typeof ASSISTANT_LIFE_LINKS.cardInvite === 'function') { typeof assistantLifeGoalNote === 'function' && void assistantLifeGoalNote('play'); close(); ASSISTANT_LIFE_LINKS.cardInvite(id); } } catch {} };
   // 今日やれること
   const unwatched = (life.groups || []).filter(g => !(life.watched || []).includes(assistantLifeGroupKey(g)));

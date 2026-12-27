@@ -313,7 +313,20 @@ let askDone = Promise.resolve();
   check('押す前の字: 無料の残り・券1枚と今の枚数・どちらも無い・モンヒロビートにいる', at({ free: 2, tickets: 5 }).text === '今日の無料 あと2回' && at({ tickets: 3 }).text === 'セッション券を1枚使います(いま3枚)'
     && at({}).kind === 'none' && at({ visit: true, tickets: 3 }).kind === 'visit');
   const HOUSE = fs.readFileSync(path.join(__dirname, '..', '..', 'monster-hero/src/parts/56-assistant-life-house.jsx'), 'utf8');
-  check('家の2つの行とも、その字を出し、どちらも無いときは押せない・閉じるのは誘うと決まってから', /sub=\{beatCost\.text\} disabled=\{beatCost\.kind === 'none'\}/.test(HOUSE) && /sub: beatCost\.text, disabled: beatCost\.kind === 'none'/.test(HOUSE) && /void ASSISTANT_LIFE_LINKS\.beatInvite\(id, close\);/.test(HOUSE));
+  check('家の2つの行とも、その字を出し、どちらも無いときは押せない・閉じるのは誘うと決まってから', /sub=\{beatCost\.text\} disabled=\{beatCost\.kind === 'none'\}/.test(HOUSE) && /sub: beatCost\.text, disabled: beatCost\.kind === 'none'/.test(HOUSE) && /void ASSISTANT_LIFE_LINKS\.beatInvite\(id, \(\) => \{ [^\n]*close\(\); \}\);/.test(HOUSE));
+  // 家の beat をそのまま動かす。誘うと決まるまでは、家を閉じず、今日の目標「遊ぶ」の印も付けない
+  {
+    const line = (HOUSE.match(/^  const beat = \(id\) => .*$/m) || [''])[0];
+    const h = { marks: [], closed: 0, asked: [] };
+    vm.createContext(h);
+    vm.runInContext(`const ASSISTANT_LIFE_LINKS = { beatInvite: (id, before) => { asked.push([id, before]); } }; const assistantLifeGoalNote = (k) => { marks.push(k); }; const close = () => { closed += 1; };
+${line}
+globalThis.beat = beat;`, h);
+    h.beat('kiki');
+    const before = h.asked.length === 1 && h.marks.length === 0 && h.closed === 0;
+    h.asked[0][1]();
+    check('今日の目標「遊ぶ」の印は、誘うと決まってから1回だけ付く(確かめをやめた時は付かない)', before && h.marks.join() === 'play' && h.closed === 1);
+  }
   check('誘ってから部屋に入るまでに券が要るようになったら、黙って使わず呼ぶ窓を開く', /if \(!p\.ticketOk && rhythmAssistSessionCost\(p\.id\)\.kind === 'ticket'\) \{ setCallPreselect\(p\.id\); setBuddySheet\('pick'\);/.test(MULTI));
   check('券で呼んだら「セッション券を◯枚使いました(残り◯枚)」を出す(マスモン・助手の両方)', (MULTI.match(/paid === 'ticket'\) RHYTHM_BUDDY_USED_NOTE\.add\(\);/g) || []).length === 2 && (MULTI.match(/\{buddySheetLayer\}\{buddyUsedLayer\}/g) || []).length === 2);
   askDone = (async () => {
