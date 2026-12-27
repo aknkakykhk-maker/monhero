@@ -6,7 +6,7 @@ const fs = require('fs'), path = require('path'), vm = require('vm');
 const G = path.join(__dirname, '..', '..', 'monster-hero'), read = (f) => fs.readFileSync(path.join(G, 'src', 'parts', f), 'utf8');
 const ctx = { console }; vm.createContext(ctx);
 const show = read('39-beat-quest-ex-show.jsx'), pure = show.slice(0, show.indexOf('const BQE_CSS')) + show.slice(show.indexOf('// 場面の節目の音'), show.indexOf('// 場面。log は'));
-const board = read('39-beat-quest-fx-board.jsx'), boardPure = board.slice(0, board.indexOf('const BEAT_QUEST_FXB_ICON'));
+const board = read('39-beat-quest-fx-board.jsx'), boardPure = board.slice(0, board.indexOf('const BQFB_CSS'));
 const se = read('39-beat-quest-fx-se.jsx'), ex = read('39-beat-quest-ex.jsx'), arm = read('39-beat-quest-arm.jsx');
 // 成績の段と上限(効果の大きさ)。武器の表の全部は要らないので、この4つだけ
 const armGrade = ['BEAT_QUEST_ARM_RULE', 'BEAT_QUEST_ARM_CAPS', 'beatQuestArmRate', 'beatQuestArmGrade'].map((n) => { const a = arm.indexOf(`const ${n} = `), l = arm.slice(a, arm.indexOf('\n', a)); return /;\s*(?:\/\/.*)?$/.test(l) ? l : arm.slice(a, arm.indexOf('\n});', a) + 4); }).join('\n');

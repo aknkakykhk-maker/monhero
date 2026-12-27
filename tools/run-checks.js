@@ -157,6 +157,7 @@ const FORCE_CHECKS = [
   // 新曲が入ったら、ビートクエストの技の演奏の曲のくじにも足す(2026-12-26 r1226-114)。足すか、外す理由を書くまで赤
   { re: /^monster-hero\/(rhythm-charts\/|data\/rhythm-list\.js$|src\/parts\/39-beat-quest-(song-(beats|chart|pick)|turn)\.jsx$)|^tools\/mode\/(beat-quest-(song-|attack-onsets|beats\/)|song-files\/)/, checks: ['mode/beat-quest-song-beats-check.js', 'mode/beat-quest-song-chart-check.js'], why: '公開中の曲がビートクエストの曲のくじに有るか(外す理由が書いてあるか)・技の譜面が曲に合うか' },
   { re: /^monster-hero\/src\/parts\/39-beat-quest-guide\.jsx$/, checks: ['mode/beat-quest-guide-place-check.js'], why: 'ビートクエストの案内の吹き出しと矢印が、顔・ライフ・窓の文にかからず、画面の外へ出ないか' },
+  { re: /^monster-hero\/src\/parts\/39-beat-quest-(guide|turn|bout|ex-show|arm-gift)\.jsx$|^tools\/mode\/beat-quest-ep1-flow-check\.js$/, checks: ['mode/beat-quest-ep1-flow-check.js'], why: 'ビートクエストの第1話の3戦が、相棒3体のどれでも・成績が低くても・開き直しても、同じ順に教えて最後まで進むか' },
   { re: /^monster-hero\/src\/parts\/80-screen-rhythm-quest\.jsx$|^tools\/mode\/beat-quest-orient-check\.js$/, checks: ['mode/beat-quest-orient-check.js'], why: 'ビートクエストの地図・装備・戦いのボタンが、縦・横・回した横の全部で押せるか' },
   // 助手の顔アイコンは、社長が選んだ切り方の表(face-icons-crops.json)のとおりに切った物だけ(2026-12-24 r1223-432・465)。顔・切り元の絵・表のどれを変えても回す
   { re: /^monster-hero\/images\/assistant\/(?:[a-z0-9-]+\/)?(?:face\/)?[a-z]+_[a-z]+\.(?:PNG|webp)$|^tools\/assistant\/face-icons-(crops\.json|cut\.py|cut-check\.js)$/, checks: ['assistant/face-icons-cut-check.js', 'assistant-face-check.js'], why: '助手の顔アイコンが、選んだ切り方の表のとおりか・顔が真ん中か' },
@@ -1180,6 +1181,7 @@ const PR_COST_SEC = {
   'boot/story-sheet-buttons-browser-check.js': 76,
   'boot/story-stage-landscape-browser-check.js': 192,
   'mode/beat-quest-story-browser-check.js': 365,
+  'mode/beat-quest-ep1-flow-check.js': 100,
   'mode/beat-quest-turn-check.js': 82,
   'novel/xmas-text-wrap-browser-check.js': 368,
   'ui/rhythm-options-reach-check.js': 100,

@@ -67,7 +67,11 @@ const BAG = () => {
       await page.evaluate(() => document.querySelector('[data-rhythm-mode-hub]')?.click());
       await page.waitForTimeout(2000);
       // 準備: 第1話を始め、最初の手下を体力1にして攻撃で倒す(遠征の途中の戦利品を出す)
-      await page.evaluate(async () => { const p = await beatQuestStoryBegin(1, 1); if (p === false) throw new Error('第1話を始められない'); });
+      //   初めての人の画面は、開くと第1話を自動で始める。その戦いが開き切ってから、もう一度1から始め、新しい戦いに替わって切り替えの演出(39-beat-quest-cut.jsx)が消えるのを待つ。待たないと、裏で替わる前の古い戦いを触ってしまう
+      const opened = (was) => page.waitForFunction((w) => { const b = BEAT_QUEST_STORE.get().battle; return !!b && b.run.seed !== w && !document.querySelector('[data-beat-quest-cut],[data-event-story]'); }, was, { timeout: 30000 }).then(() => true).catch(() => false);
+      check(`${tag}: 準備 第1話が自動で始まる`, await opened(null));
+      const was = await page.evaluate(async () => { const b = BEAT_QUEST_STORE.get().battle, p = await beatQuestStoryBegin(1, 1); if (p === false) throw new Error('第1話を始められない'); return b ? b.run.seed : null; });
+      check(`${tag}: 準備 始め直した戦いに替わる`, await opened(was));
       let ready = false;
       for (let i = 0; i < 60 && !ready; i++) {
         if (await page.locator('[data-beat-quest-attack]:not([disabled])').count()) { ready = true; break; }

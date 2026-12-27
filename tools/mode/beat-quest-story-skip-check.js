@@ -19,6 +19,7 @@ const box = {
   beatQuestFieldParty: () => party.party, beatQuestEquipOf: () => party.equip,
   beatQuestArmGiftLate: async () => false, // あとで渡す武器は beat-quest-arm-gift-check.js が見る。ここでは渡す物が無い端末として回す
   beatQuestCut: (_opt, swap) => swap(), beatQuestCutHold: () => {}, beatQuestCutSeLoad: () => {}, // 切り替えの演出(39-beat-quest-cut.jsx)は画面が要る。ここでは、画面を替える仕事だけを通す
+  beatQuestLessonBegin: (b) => b, // 第1話の3戦の教え方(敵のライフと EX の始まり)。beat-quest-ep1-lesson-check.js が見る
   beatQuestStarterJoinFor: () => joins, beatQuestStoryMark: async () => p, beatQuestStoryIdOf: () => '',
   beatQuestSongEarly: () => { early.push(seen); }, // 最初の演奏の曲の先読み。中身は曲のくじの検査が見る。ここではお話の前に頼まれる事だけ見る
   beatQuestPlayStory: (_id, done) => { seen++; done(); },
