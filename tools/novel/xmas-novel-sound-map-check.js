@@ -32,11 +32,20 @@ const add = (knob, kind, name, what) => rows.push({ knob, kind, name, what: what
 // ① 口と倍率
 const applyBuses = between(au, 'const nvApplyBuses = () => {', '\n  };');
 check('① 効果音の口 = 土台 × 効果音の倍率', /seBus\.gain\.rampTo\(base \* nvScale\('se'\)/.test(applyBuses));
-check('① 環境音の口 = 土台 × 環境音の倍率', /nvAmbBus\.gain\.rampTo\(base \* nvScale\('amb'\)/.test(applyBuses));
+// 環境音の土台(ambBase)は、ビートクエストの環境音(bq で始まる物)だけ別の曲線。式をそのまま動かして、事件簿の間とほかの環境音は、前と同じ土台(nvSeBase)になる事まで見る
+const ambLine = (au.match(/const ambBase = \(\) => [^\n]*;/) || [''])[0];
+const ambBaseOf = (soft, novel, pct) => { try { return Function('ambSoft', 'nvVol', 'nvSeBase', 'mhVolumeCurve', 'seVolumePct', `${ambLine} return ambBase();`)(soft, novel, () => 0.777, (p, k) => Math.pow(p / 100, k), pct); } catch (e) { return NaN; } };
+check('① 環境音の口 = 土台 × 環境音の倍率', /nvAmbBus\.gain\.rampTo\(ambBase\(\) \* nvScale\('amb'\)/.test(applyBuses));
+check('① 事件簿の間の環境音の土台は、効果音と同じ土台(ビートクエストの後でも)', ambBaseOf(true, { amb: 1 }, 34) === 0.777 && ambBaseOf(false, { amb: 1 }, 34) === 0.777);
+check('① ビートクエストの外の環境音の土台も、効果音と同じ土台。別の曲線は bq で始まる環境音だけ', ambBaseOf(false, null, 34) === 0.777 && ambBaseOf(true, null, 34) !== 0.777 && ambBaseOf(true, null, 0) === 0 && /const soft = \/\^bq\/\.test\(kind\); if \(soft !== ambSoft\) \{ ambSoft = soft;/.test(au) && (au.match(/ambSoft = /g) || []).length === 2);
 check('① 時計の口 = 土台 × 時計の倍率', /nvClockBus\.gain\.rampTo\(base \* nvScale\('clock'\)/.test(applyBuses));
 const busOf = between(au, 'const nvBusOf = (k) => {', '\n  };');
-check('① 環境音の口・時計の口は出口へじかに(効果音の口を通さない=二重に掛からない)', /nvAmbBus = new Tone\.Gain\([^)]*nvScale\('amb'\)\)\.toDestination\(\)/.test(busOf) && /nvClockBus = new Tone\.Gain\([^)]*nvScale\('clock'\)\)\.toDestination\(\)/.test(busOf));
-check('① 曲の口 = 土台 × 曲の倍率(曲を替えたとき・作ったとき)', /applyTrackGain = [^\n]*nvBgmBase\(\) \* safeTrackGain\(track\) \* nvScale\('bgm'\)/.test(au) && /bgmGain\.gain\.value = nvBgmBase\(\) \* nvScale\('bgm'\)/.test(au));
+check('① 環境音の口・時計の口は出口へじかに(効果音の口を通さない=二重に掛からない)', /nvAmbBus = new Tone\.Gain\(ambBase\(\) \* nvScale\('amb'\)\)\.toDestination\(\)/.test(busOf) && /nvClockBus = new Tone\.Gain\([^)]*nvScale\('clock'\)\)\.toDestination\(\)/.test(busOf));
+// 曲の大きさの式(applyTrackGain)も動かして見る: 表(bgmEven)に無い曲と、事件簿の間は、前と同じ 土台 × 倍率
+const trackGainSrc = between(au, 'const applyTrackGain = track => {', '\n  // 鳴っている曲の大きさを'), evenLine = (au.match(/const evenDb = track => [^\n]*;/) || [''])[0];
+const trackGainOf = (map, novel, id) => { const g = { gain: { value: null, cancelScheduledValues() {} } }; try { Function('bgmGain', 'bgmEven', 'nvVol', 'bgmVolumePct', 'bgmEvenPct', 'RHYTHM_VOLUME_MAX', 'nvBgmBase', 'safeTrackGain', 'nvScale', 'sceneGain', 'track', `let bgmLowering; ${evenLine}\n${trackGainSrc}\n applyTrackGain(track);`)(g, map, novel, 38, 100, 200, () => 0.2, () => 1, () => 0.5, () => 1, { id }); } catch (e) { return NaN; } return g.gain.value; };
+check('① 表に無い曲・表が無い時・事件簿の間の曲の大きさは、土台 × 倍率のまま', trackGainOf(null, null, 'a') === 0.1 && trackGainOf({ b: 0 }, null, 'a') === 0.1 && trackGainOf({ a: 0 }, { bgm: 1 }, 'a') === 0.1 && trackGainOf({ a: 0 }, null, 'a') === 1);
+check('① 曲の口 = 土台 × 曲の倍率(曲を替えたとき・作ったとき)', /nvBgmBase\(\) \* safeTrackGain\(track\) \* nvScale\('bgm'\)/.test(trackGainSrc) && /bgmGain\.gain\.value = nvBgmBase\(\) \* nvScale\('bgm'\)/.test(au));
 check('① 効果音の口を作るときも倍率を掛ける', /seBus = new Tone\.Gain\(nvSeBase\(\) \* nvScale\('se'\)\)\.toDestination\(\)/.test(au));
 add('曲', '曲', 'playBGM・fadeToBGM・fadeOutBGM・stopBGM', '場面の曲(曲の口 bgmGain)');
 

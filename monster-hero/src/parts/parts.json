@@ -401,6 +401,10 @@
       "pure": true
     },
     {
+      "file": "39-beat-quest-story-sound.jsx",
+      "role": "ビートクエスト第1章の「どこで何が鳴るか」の表(話の始まり = 環境音だけ・ボスに勝つと土地の曲が戻る)と、お話の行への付け方・地図で選んだ場所の音・合体技を見返す時の曲・1回だけ鳴る小さい音の表"
+    },
+    {
       "file": "39-beat-quest-song-beats.jsx",
       "role": "ビートクエストの演奏で流す曲の「流せる所」と音の出だしの表(r1223-853・854)。生成物: node tools/mode/beat-quest-song-beats-build.js が作る。手で直さない",
       "pure": true
@@ -799,6 +803,10 @@
     {
       "file": "39-beat-quest-story-act.jsx",
       "role": "ビートクエストのお話の動きの場面 BeatQuestStoryAct(台本の行の hop・act)。順に跳ねる・太鼓の上・麦からぴょこん・足あと。背景の絵を切り抜いて使う。39-beat-quest-story-stand.jsx から呼ぶ"
+    },
+    {
+      "file": "39-beat-quest-story-big.jsx",
+      "role": "ビートクエストのお話の、画面いっぱいの見せ場 BeatQuestStoryBig(台本の行の big・r1226-361)。3体が順番に跳ねて麦が色づく・仲間に加わった板が下りる。39-beat-quest-story-stand.jsx から呼ぶ"
     },
     {
       "file": "39-beat-quest-starter.jsx",

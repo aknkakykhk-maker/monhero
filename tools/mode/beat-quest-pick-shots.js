@@ -2,14 +2,14 @@
 // ビートクエストの、技を選ぶ画面と、地図の修行の札を撮る。保存は撮るブラウザの中だけ・通信は止める。先に node tools/build.js
 //   node tools/mode/beat-quest-pick-shots.js --out <dir> [--sizes 390x844,320x568,844x390] [--ep 3] [--hp 368] [--rate 63] [--round 4] [--arm gauntlet] [--guard] [--tech もちもちガード]
 //     --avg 72 … いつもの成績 / --weak 25 … ボスに防御ダウン25% / --open … ダメージ予測の窓を開く / --name … 写真の名前の頭
-//     --foe … 敵の番(防御)/ --all … 全員に当たる敵の技 / --mhp 90 … 味方の残りライフ / --davg 72 … いつもの防御の成績
+//     --foe … 敵の番(防御)/ --all … 全員に当たる敵の技 / --mhp 90 … 味方の残りライフ / --davg 72 … いつもの防御の成績 / --trainfight … 修行の戦い(--round 5 で最後のターン) / --stag … 敵の次の技を弱らせてある(大技を受け止められる)
 //     --hp … ボスの残りライフ / --rate … 前に1回、この成績で攻撃した後にする(いまの調子) / --round 4 … 大技の番 / --arm … モッチーの1本目の武器 / --guard … スエゾーがかばっている / --tech … この技を選んだ形
 //   node tools/mode/beat-quest-pick-shots.js --out <dir> --train c1_gate --done 2 … 第2話まで終えた地図の、修行の札(Lv を上限まで上げた形)
 'use strict';
 const path = require('path'), http = require('http'), fs = require('fs'), { chromium } = require('playwright'), { passTitle } = require('../boot/pass-boot'), Z = require('../boot/quiet-boot-seed');
 const ROOT = path.resolve(__dirname, '..', '..'), A = process.argv.slice(2), opt = (k, d) => { const i = A.indexOf(k); return i >= 0 ? A[i + 1] : d; };
 const OUT = path.resolve(opt('--out', '.')), SIZES = opt('--sizes', '390x844').split(',').map((s) => s.split('x').map(Number)), TRAIN = opt('--train', ''), TECH = opt('--tech', '');
-const Q = { ep: +opt('--ep', 3), hp: +opt('--hp', 0), rate: +opt('--rate', 0), round: +opt('--round', 1), arm: opt('--arm', ''), avg: +opt('--avg', 0), weak: opt('--weak', ''), open: A.includes('--open'), guard: A.includes('--guard'), done: +opt('--done', 12), foe: A.includes('--foe'), all: A.includes('--all'), mhp: +opt('--mhp', 0), davg: +opt('--davg', 0) };
+const Q = { ep: +opt('--ep', 3), hp: +opt('--hp', 0), rate: +opt('--rate', 0), round: +opt('--round', 1), arm: opt('--arm', ''), avg: +opt('--avg', 0), weak: opt('--weak', ''), open: A.includes('--open'), guard: A.includes('--guard'), done: +opt('--done', 12), foe: A.includes('--foe'), all: A.includes('--all'), mhp: +opt('--mhp', 0), davg: +opt('--davg', 0), stag: A.includes('--stag'), trainfight: A.includes('--trainfight') };
 fs.mkdirSync(OUT, { recursive: true });
 const MIME = { '.js': 'text/javascript', '.html': 'text/html', '.css': 'text/css', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.mp3': 'audio/mpeg', '.json': 'application/json', '.svg': 'image/svg+xml' };
 const SEED = ([done, avg, davg]) => {
@@ -24,9 +24,9 @@ const SEED = ([done, avg, davg]) => {
 const BATTLE = async (q) => {
   const s = BEAT_QUEST_STORE.get(), party = beatQuestFieldParty(s.party, s.starter), E = beatQuestEquipOf(s, true), key = beatQuestMemberKey(party.members[0]); E.armSlots = 2;
   if (q.arm) { E.arms = { ...E.arms, items: [{ uid: 'zz', form: q.arm, rarity: 'N', tier: 1, plus: 0, dup: 0 }, ...E.arms.items] }; E.armWield = { ...E.armWield, [key]: ['zz', ...(E.armWield[key] || []).filter(Boolean), null, null, null].slice(0, 4) }; }
-  const plan = beatQuestRunStart({ party, boss: beatQuestStoryBossOf(q.ep), tier: 2, seed: 11, equip: E, progression: true }).run, n = beatQuestTurnStart({ party, boss: plan.foes[2], tier: 2, equip: E, progression: true, ch: 1 });
-  n.run = { ...plan, step: 2, story: q.ep, ch: 1 }; n.round = q.round; n.queue = [...n.queue].sort((x, y) => (y.who === 'ally') - (x.who === 'ally') || (x.i || 0) - (y.i || 0)); if (q.hp) n.foe.hp = q.hp; if (q.mhp) n.members.forEach((m, i) => { m.hp = Math.min(m.hpMax, q.mhp + i * 25); });
-  if (q.foe) { for (let r = q.round; r < q.round + 12; r++) { n.round = r; const t = beatQuestFoeTechNow(n), l = t && beatQuestTry(n, 'foe', 0, { rate: 0 }, null); if (l && (l.target === 'all') === q.all) break; } n.queue = [{ who: 'foe', i: 0 }]; } if (q.weak) n.foe.ad = { defDown: { v: +q.weak / 100, t: 2 } }; if (q.guard) n.members[2].ac = { v: 0.6, t: 2 };
+  const plan = beatQuestRunStart({ party, boss: beatQuestStoryBossOf(q.ep), tier: 2, seed: 11, equip: E, progression: true }).run, n = beatQuestTurnStart({ party, boss: q.trainfight ? beatQuestTrainLord(BEAT_QUEST_TRAIN_SPOTS[1][0], 4) : plan.foes[2], tier: 2, equip: E, progression: true, ch: 1 });
+  n.run = q.trainfight ? { step: 0, foes: [plan.foes[2]], exp: 0, bossDealt: 0, ended: false, gained: 0, seed: 11, trainLv: 4, trainFocus: '', train: 'c1_gate', ch: 1 } : { ...plan, step: 2, story: q.ep, ch: 1 }; n.round = q.round; n.queue = [...n.queue].sort((x, y) => (y.who === 'ally') - (x.who === 'ally') || (x.i || 0) - (y.i || 0)); if (q.hp) n.foe.hp = q.hp; if (q.mhp) n.members.forEach((m, i) => { m.hp = Math.min(m.hpMax, q.mhp + i * 25); });
+  if (q.stag) n.foe.stag = 0.6; if (q.foe) { for (let r = q.round; r < q.round + 12; r++) { n.round = r; const t = beatQuestFoeTechNow(n), l = t && beatQuestTry(n, 'foe', 0, { rate: 0 }, null); if (l && (l.target === 'all') === q.all) break; } n.queue = [{ who: 'foe', i: 0 }]; } if (q.weak) n.foe.ad = { defDown: { v: +q.weak / 100, t: 2 } }; if (q.guard) n.members[2].ac = { v: 0.6, t: 2 };
   if (q.rate) n.log = [{ k: 'ally', i: 1, tech: '突進', id: 'x', habit: '', rate: q.rate, v: 120 }]; BEAT_QUEST_BOSS_SEEN.key = '11|2|0'; await BEAT_QUEST_STORE.update(() => ({ battle: n }));
 };
 (async () => {
@@ -45,7 +45,7 @@ const BATTLE = async (q) => {
     } else {
       await click('[data-rhythm-hub-quest]'); await page.waitForSelector('[data-beat-quest]', { state: 'attached', timeout: 30000 }); await wait(900); await page.evaluate(BATTLE, Q); await page.waitForSelector('[data-beat-quest-techs] .bqv-tech,[data-beat-quest-guard-acts] .bqv-tech', { timeout: 20000 });
       for (let i = 0; i < 40; i++) { await wait(300); const busy = await page.evaluate(() => { const c = document.querySelector('[data-beat-quest-coach]'); if (c) { (c.querySelector('button') || c).click(); return true; } return !!document.querySelector('[data-beat-quest-scene]'); }); if (!busy && i > (Q.rate ? 14 : 3)) break; }
-      if (TECH) await page.evaluate((t) => { const b = [...document.querySelectorAll('[data-beat-quest-techs] button')].find((x) => x.textContent.includes(t)); if (b) b.click(); }, TECH); if (Q.open) await click('.bqd-tag'); await page.waitForFunction(() => { const a = [...document.querySelectorAll('.bqp-allies .f')]; return a.length && a.every((f) => { const x = f.querySelector('img,canvas'); return x && (x.tagName === 'CANVAS' || (x.complete && x.naturalWidth)); }); }, { timeout: 15000 }).catch(() => {}); await wait(Q.foe ? 2500 : 1200);
+      if (TECH) await page.evaluate((t) => { const b = [...document.querySelectorAll('[data-beat-quest-techs] button')].find((x) => x.textContent.includes(t)); if (b) b.click(); }, TECH); if (Q.open) await click('.bqd-tag'); await page.waitForFunction(() => { const a = [...document.querySelectorAll('.bqp-allies .f')]; return a.length && a.every((f) => { const x = f.querySelector('img,canvas'); return x && (x.tagName === 'CANVAS' || (x.complete && x.naturalWidth > 1 && /^blob:/.test(x.src))); }); }, { timeout: 20000 }).catch(() => {}); await wait(Q.foe ? 2500 : 1200);
     }
     const f = path.join(OUT, `${opt('--name', '')}${TRAIN || `ep${Q.ep}${TECH ? `-${TECH}` : ''}`}-${W}x${H}.png`); await page.screenshot({ path: f }); if (errs.length) bad++;
     console.log(path.basename(f), await page.evaluate((t) => ((document.querySelector(t ? '.mhbq-train-level' : '.bqp-field') || {}).innerText || '無い').replace(/\s+/g, ' '), !!TRAIN), errs.length ? errs.join() : 'エラー0');

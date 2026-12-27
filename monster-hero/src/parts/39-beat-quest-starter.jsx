@@ -58,6 +58,14 @@ const beatQuestPartyMend = (raw, starter) => {
   const rest = [starter.pick, ...beatQuestStarterMatesOf(starter.pick)].filter((sp) => !slots.some((m) => m && m.sp === sp));
   return { ...box, members: slots.map((m) => m || { sp: rest.shift() || starter.pick, exp: 0 }) };
 };
+// 仲間が入る時の経験値(社長 r1226-362): 相棒の今の Lv より1つ低い Lv の、始まりの経験値(Lv.1 より下げない)。もう持っている経験値の方が多ければ、そのまま。入る時の1回だけ(beatQuestStarterJoinSave)
+const beatQuestStarterJoinLv = (party, pick, add) => {
+  const bank = { ...((party && party.bank) || {}) }, list = (party && party.members) || [], num = (v) => Math.max(0, Math.floor(Number(v) || 0));
+  const has = (sp) => Math.max(num(bank[sp]), ...list.filter((m) => m && !m.from && m.sp === sp).map((m) => num(m.exp)));
+  const base = beatQuestExpAtLv(Math.max(1, beatQuestLevelOf(has(pick)).lv - 1));
+  add.forEach((sp) => { bank[sp] = Math.max(has(sp), base); });
+  return { ...party, bank, members: list.map((m) => (m && !m.from && add.includes(m.sp) ? { ...m, exp: bank[m.sp] } : m)) };
+};
 // 相棒を選んだときの隊: 左 = 相棒・中と右 = 仲間の2体(育てた経験値・覚醒・付けた技はしまい場所から読む)
 const beatQuestStarterParty = (party, pick) => {
   // 今の隊の子の経験値は、しまい場所へ写してから入れ替える(隊から外れても育てた分は消えない)
@@ -190,6 +198,7 @@ const BeatQuestStarterHost = () => {
   return cb ? <BeatQuestStarterPick err={box.err} onPick={(sp) => { BEAT_QUEST_STARTER_ASK.set(null); cb(sp); }} onQuit={() => BEAT_QUEST_STARTER_ASK.set(null)} /> : null;
 };
 const BeatQuestStarterPick = ({ onPick, err = '', onQuit }) => {
+  React.useLayoutEffect(() => { if (!beatQuestMapSpot) beatQuestSetMapSpot(1, false); }, []); // お話の途中なので、曲は鳴らさず、第1話の場所の音のまま(39-beat-quest-story-sound.jsx)
   const [el, setEl] = React.useState('all');
   const [sel, setSel] = React.useState('');
   const calm = useBeatQuestCalm('pick');
@@ -390,7 +399,7 @@ const BeatQuestResetDebug = () => {
 //   保存は隊の保存の look(しまい場所ごと・39-beat-quest.jsx の beatQuestNormalizeLook)。名前は育てた子と同じ12字まで。染めはマスモンの染め(部位ごと)と同じ色の id
 const BEAT_QUEST_LOOK_ASK = (() => {
   let cur = null; const ls = new Set();
-  return { get: () => cur, set: (v) => { cur = v; ls.forEach((fn) => fn(cur)); }, subscribe: (fn) => { ls.add(fn); return () => ls.delete(fn); } };
+  return { get: () => cur, set: (v) => { cur = v; beatQuestLookSongKeep(cur); ls.forEach((fn) => fn(cur)); }, subscribe: (fn) => { ls.add(fn); return () => ls.delete(fn); } };
 })();
 // opts … { key(しまい場所), steps(['name','dye'] の並び), lead(促す一言・物語の中だけ), onDone }
 const beatQuestLookAsk = (opts) => BEAT_QUEST_LOOK_ASK.set(opts || null);
