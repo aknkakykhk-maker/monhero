@@ -1387,18 +1387,19 @@ const beatQuestStoryBegin = async (no, tier, skip = false, previous = null, repl
       });
     };
     // 前半の前にオープニング(社長 12/17・相棒が決まるまで・飛ばせる・39-beat-quest-starter.jsx)
-    if (cont) { beatQuestStarterAsk(pick); return true; }
-    beatQuestOpeningPlay(() => beatQuestPlayStory(pre, () => { if (typeof BEAT_QUEST_RESUME === 'object') void BEAT_QUEST_RESUME.edit(() => ({ v: 1, at: 'pick' })); beatQuestStarterAsk(pick); }));
+    if (cont) { beatQuestSongEarly(); beatQuestStarterAsk(pick); return true; }
+    beatQuestOpeningPlay(() => { beatQuestSongEarly(); beatQuestPlayStory(pre, () => { if (typeof BEAT_QUEST_RESUME === 'object') void BEAT_QUEST_RESUME.edit(() => ({ v: 1, at: 'pick' })); beatQuestStarterAsk(pick); }); });
     return true;
   }
   // 第2話・第3話で物語の仲間が入る。入るときは、始まりを見たことがあってももう一度流す(仲間が入る行が始まりにある)
   const join = beatQuestStarterJoinFor(starter, no);
   // 相棒を選んだ後、1戦目の前に閉じた時は、選んだ後のお話から(選ぶ前の場面をもう一度流さない)
-  if (!replayStory && no === 1 && !p.started.includes(1) && !p.cleared.includes(1)) { early(); beatQuestPlayStory(beatQuestStoryIdOf(1, 'post'), started); return true; }
+  if (!replayStory && no === 1 && !p.started.includes(1) && !p.cleared.includes(1)) { early(); beatQuestSongEarly(); beatQuestPlayStory(beatQuestStoryIdOf(1, 'post'), started); return true; }
   if (!replayStory && p.started.includes(no) && !join.length) { void go(); return true; }
   early();
   // 印を書けなくても(失敗・読めない)戦いには進む
   //   名前と色は、話の終わりで仲間になってから(beatQuestStoryEnding・12/27)
+  beatQuestSongEarly(); // 最初の演奏の曲は、お話の間に先に取り寄せる
   beatQuestPlayStory(beatQuestStoryIdOf(no, 'start'), () => {
     if (!join.length) { started(); return; }
     // 1回だけやり直す。だめなら戦いを始めず、地図で知らせる。「もう一度保存」を押すと、同じ所から続ける
