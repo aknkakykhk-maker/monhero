@@ -35,14 +35,15 @@ const beatQuestFxSe = ({ heard, what, lv, ally, all, crit, ko, hit, boom, hits =
 //   小さい2本(合わせて数十KB)だけを、地図を開いた時に読んで、戦いの音を手放す時も持ったままにする
 const BEAT_QUEST_SE_SPARE = Object.freeze({ hit: 'audio/se-bq-k-strike-1.mp3', guard: 'audio/se-mb-guard-hit.mp3' });
 const beatQuestSeSpareLoad = () => { if (typeof Audio_ === 'object' && Audio_ && typeof Audio_.preloadSE === 'function') Object.values(BEAT_QUEST_SE_SPARE).forEach((f) => Audio_.preloadSE(f)); };
-// 戦いの音の順番待ち。前は 40〜80本を一度に頼み、細い回線を分け合って、最初の1手に要る物まで遅れていた。同時に4本まで、頼んだ順に読む。残りが無くなったら then を呼ぶ
+// 戦いの音の順番待ち。前は 40〜80本を一度に頼み、細い回線を分け合っていた。最初の1手に要る分(first 本)は一度に頼み、残りは同時に4本まで、頼んだ順に読む。残りが無くなったら then を呼ぶ
+//   はじめから4本ずつにすると、絵や曲に回線を取られて、かえって遅い(1.6Mbps で、最初の技の6本がそろうまで 4.8秒 → 9.5秒。2026-12-27 に測った)
 const BEAT_QUEST_SE_LINE = { list: [], busy: 0, then: [] };
 const beatQuestSeLineGo = () => {
   const Q = BEAT_QUEST_SE_LINE;
   while (Q.busy < 4 && Q.list.length) { Q.busy++; Promise.resolve(Audio_.preloadSE(Q.list.shift())).catch(() => {}).then(() => { Q.busy--; beatQuestSeLineGo(); }); }
   if (!Q.list.length && !Q.busy) Q.then.splice(0).forEach((f) => { try { f(); } catch (e) { /* 先に読めないだけ */ } });
 };
-const beatQuestSeLine = (files) => { const Q = BEAT_QUEST_SE_LINE; Q.list = [...new Set([...files, ...Q.list])]; beatQuestSeLineGo(); };
+const beatQuestSeLine = (files, first = 0) => { const Q = BEAT_QUEST_SE_LINE, L = [...new Set(files)]; L.slice(0, first).forEach((f) => Audio_.preloadSE(f)); Q.list = [...new Set([...L.slice(first), ...Q.list])]; beatQuestSeLineGo(); };
 const beatQuestSeAfter = (f) => { BEAT_QUEST_SE_LINE.then.push(f); beatQuestSeLineGo(); };
 // 1本を、決めた瞬間に鳴らす。読み終わっていれば待たずに鳴る。まだなら、その音は遅れて鳴らさず、当たり・守りの音だけ代わりを鳴らす
 //   mem … 1手ぶんの控え(続けて当たる技で、代わりが重なり過ぎないように)/ waitMs … 待つ長さ。先に読んでいない、前の場面の音だけ長め
@@ -67,7 +68,7 @@ const beatQuestFxSeLoad = (b) => {
   if (b.foe.kind === 'boss' || (b.run && !b.run.ended && (b.run.foes || []).some((f) => f && f.kind === 'boss'))) ['boss-rise', 'boss-slam', 'foe-wave', 'k-quake-1', 'k-quake-2'].forEach((n) => need.add(n)); // 登場の音(39-beat-quest-foe-look.jsx)。戦いを開いた瞬間に鳴るので、その遠征の1戦目から読んでおく。foe-wave は2回目から
   [...b.members, b.foe].forEach((m) => (m.techs || []).forEach((id) => beatQuestFxSeOf(b, m, id).forEach((n) => need.add(n))));
   const line = [...Object.values(BEAT_QUEST_SE_SPARE), beatQuestSeFile('low-1'), beatQuestSeFile('rise')]; let open = true; beatQuestHitSeLoad(b, (f) => { if (open) line.push(f); else beatQuestSeLine([f]); }); open = false; // 種類ごとの当たりの音(39-beat-quest-hit-se.jsx)。後から分かる武器の振り付けの音は、分かった時に足す
-  beatQuestSeLine([...line, ...[...need].map(beatQuestSeFile)]);
+  beatQuestSeLine([...line, ...[...need].map(beatQuestSeFile)], 16);
 };
 // サクセスの舞台の用意が長引いた時・作れなかった時: 前の場面へ切り替わるので、その1手の音をここで読む(ふだんは鳴らないので、戦いの始めには読まない)
 const beatQuestFxSeLate = (b) => {
