@@ -14607,9 +14607,9 @@ const BEAT_QUEST_STORY_CH1 = Object.freeze({
         { who:"takt", e:"normal", t:"去年のお祭りが、とても楽しそうに書いてあったのでしょう" },
         { who:"kiki", e:"happy", fxText:"ききは、記録帳をそっと受け取った", holdMs:2000, t:"今年のお祭りも、書きまつね♪ ……{name}さんの失敗も、ちゃんと書いてありまつ" },
         { who:"mua", e:"surprise", t:"そこまで書いてるの！？ｗ" },
-        { stand:"auto", who:"issa", e:"happy", fxText:"その夜。博士は、ようやく止まった装置の前で、ねじを1本くるくる回していた", holdMs:2500, t:"機械じゃ、太鼓は鳴らせなかったなぁ。……でも、ネジが1本余るくらいが、ぼくらしいよね！" },
+        { bg:"<tambourine_village_night・仮>", stand:"auto", who:"issa", e:"happy", fxText:"その夜。博士は、ようやく止まった装置の前で、ねじを1本くるくる回していた", holdMs:2500, t:"機械じゃ、太鼓は鳴らせなかったなぁ。でも、ネジが1本余るくらいが、ぼくらしいよね！" },
         { who:"issa", e:"normal", t:"……そういえば昔ね、「歌が消えない機械を作ってくれ」って、頼みに来た人がいたんだ。作れなかったけど。あの人、元気かなぁ" },
-        { figOut:true, stand:"auto", who:"atsu", e:"normal", fxText:"宿屋の夜。あつとおじさんが並んで、大きく息を吸った", holdMs:2000, t:"今日はおじさんとハモる笑 せーの！" },
+        { bg:"<village_inn・仮>", figOut:true, stand:"auto", who:"atsu", e:"normal", fxText:"宿屋の夜。あつとおじさんが並んで、大きく息を吸った", holdMs:2000, t:"今日はおじさんとハモる笑 せーの！" },
         { who:"atsu", e:"troubled", t:"チャララ〜……(おじさん)チャラ……(あつ)ラ〜……(ふたり)……ン？" },
         { who:"mua", e:"troubled", t:"……途中で、ばらっばらになっちゃった💦" },
         { who:"takt", e:"normal", t:"機械でも鳴らないなら、消えた音を探すしかありませんね。明日は、草原へ出てみましょう" },
@@ -19069,18 +19069,21 @@ const BEAT_QUEST_STORY_CH12 = Object.freeze({
 //   台本の仮の曲(<静かな曲・仮> など)と 'default'(広場 = ゲームの外)は、ここで今ある曲に置きかえる
 const BEAT_QUEST_STORY_BGM = Object.freeze({
   plaza: 'melo_seasons_of_a_little_plaza', // ゲームの外(モンヒロの広場・画面の前)
-  title: 'melo_brand_new_sky', // 題字・旅立ち(ビートクエストの画面と同じ曲)
-  bright: 'melo_departure', // 明るい(村・朝・勝ったあと)
+  // ★読む物語では、声ありの曲を使わない(社長 r1226-243)。下は全部、声が聞き取れない事を測ってある(見張り: tools/mode/beat-quest-story-sound-check.js)
+  title: 'melo_emerald_rush', // 題字・旅立ち(ビートクエストの画面と同じ曲)
+  bright: 'monsuc_menu', // 明るい(村・朝・勝ったあと)
   field: 'melo_emerald_rush', // 草原を行く(地図と同じ曲)
   calm: 'close_to_your_heart_alt', // 静か(宿屋・仲間の話・王様の本題)
   tense: 'makutsu_no_senritsu', // 緊張(洞くつ・黒い楽団・大岩)
-  boss: 'melo_against_my_own_shadow', // ボスの前
-  farewell: 'melo_matane_no_atode', // 別れ・さみしい
-  festival: 'melo_coconatsu', // 祭り
-  sea: 'kaze_ga_soyogu', // 第2章第10話 歌が戻る行「海の旋律」= 風がそよぐ場所(正式・2026-12-14 社長「曲は新規で作らないで、ありもので雰囲気に合うやつを」。霧が晴れて海風に乗って歌が港じゅうに届く場面に、やわらかな海風のオリジナル曲)
+  boss: 'makutsu_no_senritsu', // ボスの前
+  farewell: 'melo_erfolg_piano', // 別れ・さみしい
+  festival: 'original_market', // 祭り(社長 r1226-276)
+  sea: 'monsuc_training', // 第2章第10話 歌が戻る行「海の旋律」。前の「風がそよぐ場所」は声ありなので、第2章を作る時に選び直すまでの仮
 });
-// '<海の旋律・仮>' … 第2章第10話の歌が戻る行(台本の書き方のまま)。正式に今ある曲「風がそよぐ場所」を鳴らす(物語の曲は新しく作らない・社長 12/14)
-const BEAT_QUEST_STORY_BGM_HOLD = Object.freeze({ default: 'plaza', '<静かな曲・仮>': 'calm', '<祭りの曲・仮>': 'festival', '<海の旋律・仮>': 'sea' });
+// '<海の旋律・仮>' … 第2章第10話の歌が戻る行(台本の書き方のまま)
+const BEAT_QUEST_STORY_BGM_HOLD = Object.freeze({ default: 'plaza', '<静かな曲・仮>': 'calm', '<祭りの曲・仮>': 'festival', '<海の旋律・仮>': 'sea',
+  // 台本の行に声ありの曲が書いてある所も、同じ気持ちの声なしの曲へ(r1226-243)
+  melo_brand_new_sky: 'title', melo_departure: 'bright', melo_against_my_own_shadow: 'boss', melo_matane_no_atode: 'farewell', melo_coconatsu: 'festival', kaze_ga_soyogu: 'sea' });
 // 話ごとの [始まりの色, 終わりの色]
 // 話の番号は章をまたいだ通し番号(第1章 1〜10・第2章 11〜20。物語の進み具合 mh_beat_quest_story_v1 の番号と同じ)
 const BEAT_QUEST_STORY_MOOD = Object.freeze({ 1: ['title', 'bright'], 2: ['calm', 'field'], 3: ['bright', 'bright'], 4: ['field', 'bright'], 5: ['field', 'bright'], 6: ['bright', 'farewell'], 7: ['tense', 'tense'], 8: ['tense', 'bright'], 9: ['festival', 'bright'], 10: ['tense', 'bright'],
@@ -19369,7 +19372,9 @@ const beatQuestStoryLines = (no, which) => {
   }
   // 最初の相棒(12/14)の行の出し分けと {pick}・{j1}・{j2}・{rest}(39-beat-quest-starter.jsx)。読めない所では相棒を選ぶ前の形
   const rows = typeof beatQuestStandFill === 'function' ? beatQuestStandFill(out, no) : out; // 立ち絵(39-beat-quest-story-stand.jsx)
-  return typeof beatQuestStarterApply === 'function' ? beatQuestStarterApply(rows, cast) : rows;
+  const said = typeof beatQuestStarterApply === 'function' ? beatQuestStarterApply(rows, cast) : rows;
+  // 第1章は、話の始まり = 環境音だけ・ボスに勝つと土地の曲が戻る(39-beat-quest-story-sound.jsx の表・2026-12-27 r1226-274)
+  return typeof beatQuestStorySoundOn === 'function' ? beatQuestStorySoundOn(no, which, said, ep, ch) : said;
 };
 // 話 no の台本を、回想で通して流せる1本にする(第1話は届いたソフトから・第10話は章末まで。地図の1行はふきだしなので入れない)
 const beatQuestStoryScript = (no) => beatQuestStoryLines(no, 'all');

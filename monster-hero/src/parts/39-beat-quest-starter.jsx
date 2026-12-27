@@ -188,6 +188,7 @@ const BeatQuestStarterHost = () => {
   return cb ? <BeatQuestStarterPick err={box.err} onPick={(sp) => { BEAT_QUEST_STARTER_ASK.set(null); cb(sp); }} onQuit={() => BEAT_QUEST_STARTER_ASK.set(null)} /> : null;
 };
 const BeatQuestStarterPick = ({ onPick, err = '', onQuit }) => {
+  React.useLayoutEffect(() => { if (!beatQuestMapSpot) beatQuestSetMapSpot(1, false); }, []); // お話の途中なので、曲は鳴らさず、第1話の場所の音のまま(39-beat-quest-story-sound.jsx)
   const [el, setEl] = React.useState('all');
   const [sel, setSel] = React.useState('');
   const calm = useBeatQuestCalm('pick');
@@ -346,6 +347,7 @@ const BEAT_QUEST_RESET_KEYS = Object.freeze([
   'mh_beat_quest_party_v2', 'mh_beat_quest_best_v2', 'mh_beat_quest_story_v2', 'mh_beat_quest_tutorial_v2', 'mh_beat_quest_starter_v2',
   'mh_beat_quest_weapons_v2', 'mh_beat_quest_wield_v2', 'mh_beat_quest_wield_sub_v2',
   'mh_beat_quest_weapons_v3', 'mh_beat_quest_wield_v3', 'mh_beat_quest_combo_v1', // 武器と技の作り直し・合体技の覚え書き(12/24・39-beat-quest-arm.jsx・39-beat-quest-combo.jsx)
+  'mh_beat_quest_guide_v1', // 案内をやめた印(12/27・39-beat-quest-guide.jsx)
   'mh_beat_quest_resume_v1', // 途中で閉じた話の続き(12/27・39-beat-quest-resume.jsx)
   'mh_beat_quest_farm_v1', // 周回で拾ったかけらなど(12/24・39-beat-quest-farm.jsx)
   'mh_beat_quest_story_equip_v1', // 物語・修行だけの新しい付け方(旧版の装備4件は引き続き残す)
@@ -387,7 +389,7 @@ const BeatQuestResetDebug = () => {
 //   保存は隊の保存の look(しまい場所ごと・39-beat-quest.jsx の beatQuestNormalizeLook)。名前は育てた子と同じ12字まで。染めはマスモンの染め(部位ごと)と同じ色の id
 const BEAT_QUEST_LOOK_ASK = (() => {
   let cur = null; const ls = new Set();
-  return { get: () => cur, set: (v) => { cur = v; ls.forEach((fn) => fn(cur)); }, subscribe: (fn) => { ls.add(fn); return () => ls.delete(fn); } };
+  return { get: () => cur, set: (v) => { cur = v; beatQuestLookSongKeep(cur); ls.forEach((fn) => fn(cur)); }, subscribe: (fn) => { ls.add(fn); return () => ls.delete(fn); } };
 })();
 // opts … { key(しまい場所), steps(['name','dye'] の並び), lead(促す一言・物語の中だけ), onDone }
 const beatQuestLookAsk = (opts) => BEAT_QUEST_LOOK_ASK.set(opts || null);
