@@ -585,7 +585,8 @@ function planForChanges(files, areas, wide, limit, depIndex, hunks) {
     const namedBy = [...((deps.named ? deps.named(f) : deps.direct.get(f)) || [])].filter(c => allChecks.includes(c));
     if (/^monster-hero\/src\/parts\/[^/]+\.jsx$/.test(f)) for (const c of namedBy) reads.add(c);
     for (const c of namedBy) {
-      if (!must.has(c)) { reasons.set(c, `このファイルを名指しで読む検査（${f}）`); rank.set(c, 0); kind.set(c, 'named'); }
+      // 変えた行の名前を見ていると分かっている検査は、名指しに書き替えない(名指しだけの長い検査は夜へ送られるので、PR で回らなくなる・2026-12-27)
+      if (!must.has(c)) { reasons.set(c, `このファイルを名指しで読む検査（${f}）`); rank.set(c, 0); if (!['ident', 'identFile'].includes(kind.get(c))) kind.set(c, 'named'); }
       must.add(c);
       if (kind.get(c) === 'named') readers.set(c, Math.min(readers.has(c) ? readers.get(c) : Infinity, namedBy.length));
     }
@@ -601,7 +602,7 @@ function planForChanges(files, areas, wide, limit, depIndex, hunks) {
         must.add(c); continue;
       }
       // 束では、先に見たファイルの名前の語だけで当たっていることがある。変えた行の名前を見ていると分かったら、そちらを理由にする(語だけの扱いのままだと、上限で落ち・長い物は夜へ送られた・2026-12-27)
-      if (reasons.has(c) && !(touched && kind.get(c) === 'token')) continue;
+      if (reasons.has(c) && !(touched && ['token', 'named'].includes(kind.get(c)))) continue;
       if (touched) {
         const hit = [...(deps.identNames.get(f).get(c) || [])].find(n => touched.has(n));
         if (!hit) { if (!reasons.has(c)) identSkipped.add(c); continue; }

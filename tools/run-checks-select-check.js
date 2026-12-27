@@ -213,6 +213,10 @@ ck('run-checks-deps.js を変えたら、この検査が選ばれる', own);
   // その分が上限の中へ割り込むと、語の当たりで選ばれていた別の検査が押し出される(2026-12-27 に送る前に見つけた。混ぜた変更70件のうち36件)
   const before = rc.planForChanges([pic, f], areas, false, 60, { ...fake, ident: new Map() }, new Map()).picked, out = before.filter(c => !p.picked.includes(c));
   ck(`変えた行の名前を見ている検査を足しても、それまで選ばれていた検査が1本も外れない(${before.length}本)`, before.some(c => !seen.includes(c) && p.kind.get(c) === 'token') && !out.length, `${out.length}本: ${out.slice(0, 6).join(', ')}`);
+  // 長い検査は「名指しで読む」だけだと夜へ送られる。変えた行の名前も見ているなら、絵とどちらを先に見ても PR で回す(2026-12-27)
+  const long = 'boot/home-screen-guide-check.js', guide = 'monster-hero/images/guide/example.webp', one = { ...fake, ident: new Map([[f, new Set([long])]]), identNames: new Map([[f, new Map([[long, new Set([name])]])]]) };
+  const nightOf = (files) => { const q = rc.planForChanges(files, areas, false, 60, one, new Map([[f, { ranges: [[line, line]], text: '' }]])); return !q.picked.includes(long) || rc.nightlyOnly(q.picked, q.kind, { [long]: 300 }, q.reads, q.forcedSpecific).includes(long); };
+  ck('絵のフォルダを名指しで読む長い検査も、変えた行の名前を見ていれば夜へ送られない(絵が先でも後でも)', idx.named(guide).has(long) && !nightOf([f, guide]) && !nightOf([guide, f]));
 }
 
 // 重い検査(実測 60 秒超)は公開では回さず夜だけ(2026-12-08 r1207-012 追記3 案3)。残す物は重くても公開で回す
