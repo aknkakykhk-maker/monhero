@@ -96,6 +96,13 @@ const beatQuestArmOwnTech = (sp, t) => {
 const BEAT_QUEST_ARM_TECH_NAMES = Object.freeze(Object.fromEntries(BEAT_QUEST_WEAPON_FORMS.map((f) => [f.id, f.f.name])));
 // 防ぐ番に、防御の代わりに使える技(守りと回復だけ)
 const BEAT_QUEST_ARM_GUARDS = Object.freeze(['bell', 'flute', 'fan', 'tome']);
+// 味方だけを助ける技(社長 r1226-272・窓口 12/27): 敵へは当てない(威力0・help に札へ出す中身が入る)。中身を作り直した子(BEAT_QUEST_ARM_SP)だけ
+//   魔導書・指揮棒・ばち は、味方へ届く動きができるまでは今のまま敵にも当てる(動きが入ったら、ここへ足す)
+//   ほかの28体は、同じ武器に「パンチ」「サンダー」など敵へ当てる技の名前と動きが付いているので、その子を作り直す時に一緒に替える
+const BEAT_QUEST_ARM_HELPS = Object.freeze(['bell', 'flute', 'fan']);
+const beatQuestArmHelpOf = (form, sp) => BEAT_QUEST_ARM_HELPS.includes(form) && Object.hasOwn(BEAT_QUEST_ARM_SP, String(sp));
+const beatQuestPowText = (t) => (t && t.help ? 'なし' : t ? t.power : '—'); // 画面に出す威力
+const BEAT_QUEST_ARM_HELP_GROW = 0.5; // 助ける技には威力が無いので、強化と装備ランクの伸びは、この割合で効果の大きさへ入れる
 // 重ねて数える物は、この3つずつだけ。血統の個性は別の入れ物に置くので、ここには数えない
 const BEAT_QUEST_ARM_BUFFS = Object.freeze(['atkUp', 'defUp', 'regen']);
 const BEAT_QUEST_ARM_WEAKS = Object.freeze(['defDown', 'atkDown', 'elWeak']);
@@ -112,7 +119,7 @@ const BEAT_QUEST_ARM_RULE = Object.freeze({
 // 1つの効果の上限(成績・レア度・重ねで伸びても、ここで止める。無敵になるのを防ぐ)
 const BEAT_QUEST_ARM_CAPS = Object.freeze({ wall: 0.85, stagger: 0.85, cover: 0.8, defUp: 0.55, atkDown: 0.55, defDown: 0.4, atkUp: 0.4, elWeak: 0.6, regen: 0.2, heal: 0.6, revive: 0.8, teamGuts: 40 });
 // 武器の育ち: 攻撃の上乗せ(レア度・強化+1・装備ランク1つ・重ね1本)。効果はレア度と重ねだけで伸びる
-const BEAT_QUEST_ARM_GROW = Object.freeze({ rarity: Object.freeze({ N: 0, U: 0.04, R: 0.08, L: 0.14 }), plus: 0.02, tier: 0.06, dup: 0.04, dupLv: 5, dupMax: 6, stars: Object.freeze([1, 3, 6]) });
+const BEAT_QUEST_ARM_GROW = Object.freeze({ rarity: Object.freeze({ N: 0, U: 0.04, R: 0.08, L: 0.14 }), plus: 0.02, tier: 0.04, dup: 0.04, dupLv: 5, dupMax: 6, stars: Object.freeze([1, 3, 6]) });
 const BEAT_QUEST_ARM_SHARDS = Object.freeze({ N: 4, U: 8, R: 16, L: 30 }); // 分解で出るかけら
 
 // sp … 使う子(1体ごとの違いを重ねる)。空なら武器の役割の表そのまま
@@ -127,8 +134,8 @@ const beatQuestArmFxUp = (w) => 1 + (BEAT_QUEST_ARM_GROW.rarity[w && w.rarity] |
 const beatQuestArmAtkUp = (w) => beatQuestArmFxUp(w) + BEAT_QUEST_ARM_GROW.plus * (Number(w && w.plus) || 0) + BEAT_QUEST_ARM_GROW.tier * (Math.max(1, Number(w && w.tier) || 1) - 1);
 // 武器1本 = 技1つ。fxUp … 効果の伸び。sp を渡すと、技の名前はその子の技(39-beat-quest-arm-moves.jsx)になる
 const beatQuestArmTech = (w, sp = '') => {
-  const R = beatQuestArmRoleOf(w && w.form, sp); if (!R) return null;
-  return { id: `wa:${w.uid}`, from: 'arm', uid: w.uid, form: w.form, by: sp, name: (typeof beatQuestArmMoveName === 'function' && beatQuestArmMoveName(sp, w.form, w.tier)) || BEAT_QUEST_ARM_TECH_NAMES[w.form], kind: 'best', dist: [], habit: '', power: Math.round(R.power * beatQuestArmAtkUp(w) * 10) / 10, rank: R.rank, guts: R.guts, fxUp: beatQuestArmFxUp(w), say: R.say };
+  const R = beatQuestArmRoleOf(w && w.form, sp), help = !!R && beatQuestArmHelpOf(w.form, sp), up = beatQuestArmAtkUp(w), fx = beatQuestArmFxUp(w), fxUp = help ? fx + (up - fx) * BEAT_QUEST_ARM_HELP_GROW : fx; if (!R) return null; // up … 武器の育ちの倍率(総合力が読む)
+  return { id: `wa:${w.uid}`, from: 'arm', uid: w.uid, form: w.form, by: sp, name: (typeof beatQuestArmMoveName === 'function' && beatQuestArmMoveName(sp, w.form, w.tier)) || BEAT_QUEST_ARM_TECH_NAMES[w.form], kind: 'best', dist: [], habit: '', power: help ? 0 : Math.round(R.power * up * 10) / 10, ...(help ? { help: beatQuestArmHelpText(R, fxUp), up } : {}), rank: R.rank, guts: R.guts, fxUp, say: R.say };
 };
 
 // ── 戦いの中の計算 ──
@@ -220,6 +227,9 @@ const BEAT_QUEST_ARM_FX_SAY = Object.freeze({ // [何が, だれに(空なら書
   atkUp: ['与えるダメージ', '味方全員', '+'], defUp: ['受けるダメージ', '味方全員', '−'], defDown: ['敵の受けるダメージ', '', '+'], atkDown: ['敵の攻撃', '', '−'], elWeak: ['有利な属性のダメージ', '味方全員', '+'],
   stagger: ['敵の次の攻撃', '', '−'], wall: ['次に受ける攻撃', '味方全員', '−'], cover: ['かばう（ほかの味方のダメージを代わりに受ける）', '', ''],
 });
+// 味方だけを助ける技の中身。成績80%の時の大きさ(「ライフ30%回復・復活」「被ダメージ −35%」)
+const beatQuestArmHelpText = (R, up) => { const v = (id) => Math.min(BEAT_QUEST_ARM_CAPS[id], R[id] * up), pc = (id) => `${Math.round(v(id) * 100)}%`;
+  return [R.regen ? `毎ラウンド ライフ${pc('regen')}回復` : '', R.heal ? `ライフ${pc('heal')}回復` : '', R.revive ? '復活' : '', R.defUp ? `被ダメージ −${pc('defUp')}` : '', R.teamGuts ? `ガッツ +${Math.round(v('teamGuts'))}` : ''].filter(Boolean).join('・'); };
 // 技の効果の説明の並び。graded … 成績で変わる物 { id, name, who, at: [{ rate, s 数, turns }] }(at は成績の高い順)/ それ以外は { id, text }
 const beatQuestArmRows = (st, m, t) => {
   const R = beatQuestArmRoleOf(t && t.form, t && t.by), out = []; if (!R) return out; const pc = (v) => `${Math.round(v * 100)}%`, healUp = st.tl ? beatQuestTalentHealUp(m) : 1, long = st.tl ? beatQuestTalentLong(m) : 0, linger = st.tl && m.tl.linger > 0 ? 1 : 0;

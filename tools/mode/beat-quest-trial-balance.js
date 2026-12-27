@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// 体験版の通し(計算だけ・保存も通信もしない)。node tools/mode/beat-quest-trial-balance.js --pick Mocchi --rates 50,60 --camps 40 --gear none|std --policy smart|power|random --ex 1
+// 体験版の通し(計算だけ・保存も通信もしない)。node tools/mode/beat-quest-trial-balance.js --pick Mocchi --rates 50,60 --camps 40 --gear none|std --policy smart|power|random|help --ex 1
 const { Q, prepare } = require('./beat-quest-measure');
 const A = process.argv.slice(2), arg = (k, d) => (A.includes(k) ? A[A.indexOf(k) + 1] : d);
 const PICK = arg('--pick', 'Mocchi'), RATES = arg('--rates', '60').split(',').map((x) => +x / 100), N = +arg('--camps', 40), GEAR = arg('--gear', 'none'), POL = arg('--policy', 'smart'), EX = arg('--ex', '1') === '1', NOW = A.includes('--noweapon'), LP = +arg('--diff', 2);
@@ -7,6 +7,7 @@ const GIFTS = { 1: [['spear', 'pick', 'before']], 2: [['bell', 'j1', 'before']],
 const mates = Q.beatQuestStarterMatesOf(PICK).filter((x) => ['Mocchi', 'Tiger', 'Suezo'].includes(x));
 const team = [PICK, ...['Mocchi', 'Tiger', 'Suezo'].filter((x) => x !== PICK).sort((a, b) => mates.indexOf(a) - mates.indexOf(b))];
 if (JSON.stringify(Q.beatQuestStarterMatesOf(PICK)) !== JSON.stringify(team.slice(1))) console.log('仲間の順', PICK, Q.beatQuestStarterMatesOf(PICK), '→', team.slice(1));
+const TIERS = arg('--tiers', '') ? arg('--tiers').split(',').map(Number) : null; // 持っている武器の装備ランクを、話ごとにそろえて試す(10話ぶん)
 const PLUS = [0, 0, 1, 2, 2, 3, 3, 4, 4, 5];
 const give = (s, no, when) => { if (NOW) return s; const slots = Q.beatQuestArmSlotsAt(no), field = s.members.slice(0, Math.min(3, no));
   for (const [form, who, w] of GIFTS[no]) { if (w !== when) continue; const uid = `gift-${no}-${form}`; if (s.items.some((x) => x.uid === uid)) continue; s.items.push({ uid, form, rarity: 'N', tier: 1, plus: 0, dup: 0 });
@@ -17,8 +18,12 @@ const give = (s, no, when) => { if (NOW) return s; const slots = Q.beatQuestArmS
 // 枠が開いた話の初めに、余っている武器を空いた枠へ(持たせる人の動き。--lazy で持たせない)
 const fill = (s, no) => { if (NOW || A.includes('--lazy')) return; const slots = Q.beatQuestArmSlotsAt(no); for (const it of s.items) { if (Object.values(s.wield).some((r) => r.includes(it.uid))) continue; for (const m of s.members.slice(0, Math.min(3, no))) { const r = (s.wield[Q.beatQuestMemberKey(m)] ||= [null, null, null, null]); let k = -1; for (let i = 0; i < slots; i++) if (!r[i]) { k = i; break; } if (k >= 0 && Q.beatQuestArmCanUse(m.sp, it)) { r[k] = it.uid; break; } } } };
 const kit = (s, no) => { const members = s.members.slice(0, Math.min(3, no)), party = { members: members.map((m) => ({ ...m })), bank: {}, techs: {} };
-  const e = { gear: { items: [] }, loadout: {}, arms: Q.beatQuestNormalizeArms({ items: s.items.map((w) => ({ ...w, plus: GEAR === 'none' ? 0 : PLUS[no - 1] })) }), armWield: JSON.parse(JSON.stringify(s.wield)), armSlots: Q.beatQuestArmSlotsAt(no) };
+  const e = { gear: { items: [] }, loadout: {}, arms: Q.beatQuestNormalizeArms({ items: s.items.map((w) => ({ ...w, plus: GEAR === 'none' ? 0 : PLUS[no - 1], ...(TIERS ? { tier: TIERS[no - 1] } : {}) })) }), armWield: JSON.parse(JSON.stringify(s.wield)), armSlots: Q.beatQuestArmSlotsAt(no) };
   if (GEAR === 'std' && no > 1) e.common = prepare({ field: members.map((m) => m.sp), lv: 1, noWeapon: true, armor: 'standard' }).equip.common; return { party, equip: e }; };
+// 味方だけを助ける技を、ふつうに使う人の選び方(--policy help): 効いていない守り・強化は先にかけ、減ったら回復し、あとは攻める技。1体が続けて2回は助けない
+const helpPick = (st, m, ok, r) => { const on = (id) => !!(m.ab && m.ab[id] && m.ab[id].t > 0), up = st.members.filter((x) => x.hp > 0), low = Math.min(...up.map((x) => x.hp / x.hpMax)), down = up.length < st.members.length, want = { flute: () => down || low < 0.5, bell: () => !on('regen') && low < 0.8, fan: () => !on('defUp'), tome: () => !(st.aw > 0), baton: () => !on('atkUp'), stick: () => up.some((x) => x.guts < 40) };
+  const t = m.helped ? null : ok.find((x) => want[x.form] && want[x.form]()); m.helped = !!t; if (t) return t.id;
+  const hit = ok.filter((x) => !want[x.form]); return Q.beatQuestPickTechFor({ ...m, techs: (hit.length ? hit : ok).map((x) => x.id) }, r); };
 const perfOf = (r) => { const marv = Math.max(0, r - 0.2), mJ = Math.round(marv * 20); return { rate: r, crit: false, marv, just: marv * 0.3, done: true, mJ, nJ: 20 }; };
 const MH = +arg('--mh', 1), BH = +arg('--bh', 1), cut = (st) => { const k = st.foe.kind === 'boss' ? BH : MH; if (k !== 1) st.foe.hp = st.foe.hpMax = Math.round(st.foe.hpMax * k); return st; }; // 手下とボスの体力の倍率(試し)
 const battle = (s, no, rate, seed, use) => { const rng = Q.beatQuestRng(seed * 7919 + 13); let k = kit(s, no);
@@ -30,7 +35,7 @@ const battle = (s, no, rate, seed, use) => { const rng = Q.beatQuestRng(seed * 7
     if (now.who === 'foe') { st = Q.beatQuestTurnApply(st, perfOf(r), null); continue; }
     if (EX) { const go = Q.beatQuestExReady(st); if (go.length) { const h = st.foe.hp; st = Q.beatQuestExFire(st, go); if (use) { use.ex = (use.ex || 0) + Math.max(0, h - st.foe.hp); use.exN = (use.exN || 0) + 1; } if (st.over) continue; } }
     const m = st.members[now.i], of = (id) => Q.beatQuestTechById(m.sp, id, m), ok = m.techs.map(of).filter((t) => t && Q.beatQuestTechCost(t) <= m.guts); let id;
-    if (POL === 'power') id = ok.slice().sort((a, b) => b.power - a.power)[0]?.id; else if (POL === 'random') id = ok[Math.floor(rng() * ok.length)]?.id; else id = Q.beatQuestPickTechFor(m, r);
+    if (POL === 'help') id = helpPick(st, m, ok, r); else if (POL === 'power') id = ok.slice().sort((a, b) => b.power - a.power)[0]?.id; else if (POL === 'random') id = ok[Math.floor(rng() * ok.length)]?.id; else id = Q.beatQuestPickTechFor(m, r);
     id = id || Q.BEAT_QUEST_REST_ID; const h = st.foe.hp, t = of(id); st = Q.beatQuestTurnApply(st, t ? perfOf(r) : 0, id);
     if (use) { const nm = `${m.sp}:${t ? t.name : 'ためる'}`; const u = (use.tech[nm] ||= [0, 0]); u[0]++; u[1] += Math.max(0, h - st.foe.hp); } }
   if (!st.run.ended) throw new Error(`終わらない ${no}`);
