@@ -11590,8 +11590,8 @@ function MonsterHeroGame() {
       const nextMasuMons = masuMonsRef.current.map(m => String(m.id) === String(masuId) ? reset.nextMasu : m);
       const nextItems = { ...ownedItemsRef.current,
         [TRANSCEND_RESET_ITEM_ID]: ownedItemCount(ownedItemsRef.current, TRANSCEND_RESET_ITEM_ID) - 1 };
-      await storeSet('mh_masu_mons', nextMasuMons, false);
-      await storeSet('mh_owned_items', nextItems, false);
+      // 個体と書は、ひとまとまりで保存する(片方だけ保存されて、書が減らない・リセットされない、を作らない)
+      if (!await saveTranscendFruitPair(masuMonsRef.current, ownedItemsRef.current, nextMasuMons, nextItems, storeGet, storeSet)) throw new Error('save');
       masuMonsRef.current = nextMasuMons; ownedItemsRef.current = nextItems;
       setMasuMons(nextMasuMons); setOwnedItems(nextItems);
       setMasuMonDetail(prev => prev && String(prev.id) === String(masuId) ? reset.nextMasu : prev);
@@ -11641,6 +11641,7 @@ function MonsterHeroGame() {
       const have=Number(ownedItemsRef.current[itemId])||0;
       if(!['training_ticket','training_ticket_l'].includes(itemId)||have<=0)return false;
       const next={...ownedItemsRef.current,[itemId]:have-1};
+      if(ownedItemsWriteProblem(next))return false; // 持ち物の見張り(25-storage.jsx)に止められる中身なら、使っていないことにする
       setOwnedItems(next);storeSet('mh_owned_items',next,false);
       void saveMissionProgress('itemUse');
       return true;
@@ -12959,8 +12960,9 @@ function MonsterHeroGame() {
     skipProcessingRef.current = true;
     try {
       const nextItems = { ...ownedItemsRef.current, [item.id]: ticketsHave - count };
+      // チケットを減らして保存できた時だけ、報酬を配る
+      if (!await saveStoredValuesOrRollback([{ key:'mh_owned_items', before:ownedItemsRef.current, next:nextItems }], storeGet, storeSet)) { showStorageSaveFailed(); return; }
       setOwnedItems(nextItems);
-      await storeSet('mh_owned_items', nextItems, false);
 
       const oneTicket = quickClearRewards(flow.difficulty, xmasBattleBonusRateAt(Date.now()));
 
