@@ -20,7 +20,7 @@ const PARTNERS = ['kiki', 'dra'];
   let chromium;
   try { ({ chromium } = require('playwright')); } catch { console.log('SKIP: playwright が入っていないので確かめられません'); process.exit(0); }
   const { quietBootSeed, updateNoticeSeed, oneTimeNoticeSeed } = require(path.resolve(__dirname, '..', 'boot/quiet-boot-seed'));
-  const { MIME, STORY_IDS, INTRO_KEYS, seed, toHome, waitFaces, finishTalk } = require(path.resolve(__dirname, 'life-browser-shared'));
+  const { MIME, STORY_IDS, INTRO_KEYS, seed, toHome, waitFaces, finishTalk, openRooms, backToNow } = require(path.resolve(__dirname, 'life-browser-shared'));
   const server = http.createServer((req, res) => {
     const rel = decodeURIComponent(req.url.split('?')[0]).replace(/^\/+/, ''), file = path.join(root, rel);
     if (!file.startsWith(root) || !fs.existsSync(file) || fs.statSync(file).isDirectory()) { res.writeHead(404); res.end(); return; }
@@ -58,6 +58,7 @@ const PARTNERS = ['kiki', 'dra'];
   try {
     {
       const page = await open({ name: '口なし', w: 390, h: 844 }, false);
+      await openRooms(page);
       const n = await page.evaluate(() => document.querySelectorAll('[data-assistant-life-room-town],[data-assistant-life-map-town]').length);
       check('① 口が無い(今の人)なら町の人の印は出ない', n === 0, String(n));
       await page.close();
@@ -65,6 +66,7 @@ const PARTNERS = ['kiki', 'dra'];
     for (const v of [{ name: '縦', w: 390, h: 844, tag: 'tate' }, { name: '横', w: 844, h: 390, tag: 'yoko' }]) {
       const T = `[${v.name}] `;
       const page = await open(v, true);
+      await openRooms(page);
       const towns = await page.evaluate(() => [...document.querySelectorAll('[data-assistant-life-room-town]')].map(e => e.getAttribute('data-assistant-life-room-town')));
       check(`${T}② 家: 町の人の部屋に「町の人」の札(きき・ドラには無い)`, towns.includes('momosuke') && !towns.includes('kiki') && !towns.includes('dra'), towns.join(','));
       await shot(page, `house-${v.tag}`);
@@ -80,15 +82,17 @@ const PARTNERS = ['kiki', 'dra'];
       await shot(page, `card-${v.tag}`);
       await page.locator('[data-assistant-life-town-close]').click(); await page.waitForTimeout(300);
       // ③ 声をかける・贈る
-      await page.locator('[data-assistant-life-today-act="call"]').click().catch(() => {}); await page.waitForTimeout(500);
+      // 「今日の目標」の話す・贈る(だれにするかを選ぶ窓が開く)。2026-12-27 までは家に無い目印 call を押していて、窓が開かないまま通っていた
+      await backToNow(page);
+      await page.locator('[data-alu-goal-kind="talk"]').click({ timeout: 5000 }); await page.waitForTimeout(500);
       const callIds = await page.evaluate(() => { const p = document.querySelector('[data-assistant-life-call-picker]'); return p ? p.textContent : ''; });
-      check(`${T}③ 声をかけるの一覧に町の人(ももすけ・あつ)が出ない`, !/ももすけ|あつ/.test(callIds), callIds.slice(0, 80));
+      check(`${T}③ 声をかけるの一覧に町の人(ももすけ・あつ)が出ない`, callIds.length > 0 && !/ももすけ|あつ/.test(callIds), callIds.slice(0, 80));
       await page.keyboard.press('Escape').catch(() => {});
       await page.evaluate(() => { const b = [...document.querySelectorAll('[data-assistant-life-call-picker] button')].find(x => /閉じる|とじる|やめる|✕/.test(x.textContent)); if (b) b.click(); else { const p = document.querySelector('[data-assistant-life-call-picker]'); if (p) p.click(); } });
       await page.waitForTimeout(300);
-      await page.locator('[data-assistant-life-today-act="give"]').click().catch(() => {}); await page.waitForTimeout(600);
+      await page.locator('[data-alu-goal-kind="give"]').click({ timeout: 5000 }); await page.waitForTimeout(600);
       const give = await page.evaluate(() => ({ solo: [...document.querySelectorAll('[data-assistant-life-give-who-solo]')].map(e => e.getAttribute('data-assistant-life-give-who-solo')), pair: [...document.querySelectorAll('[data-assistant-life-give-who-pair]')].map(e => e.getAttribute('data-assistant-life-give-who-pair')) }));
-      check(`${T}③ 贈るの一覧は助手だけ(町の人を含む組・1人は出ない)`, give.solo.every(x => ['kiki', 'dra'].includes(x)) && give.pair.every(p => p.split('-').every(x => ['kiki', 'dra'].includes(x))), JSON.stringify(give));
+      check(`${T}③ 贈るの一覧は助手だけ(町の人を含む組・1人は出ない)`, give.solo.length + give.pair.length > 0 && give.solo.every(x => ['kiki', 'dra'].includes(x)) && give.pair.every(p => p.split('-').every(x => ['kiki', 'dra'].includes(x))), JSON.stringify(give));
       await page.close();
       // ④ 町
       const p2 = await open(v, true);

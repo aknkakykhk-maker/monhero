@@ -1,0 +1,11 @@
+// fixat.js <曲> <難易度> <marker> <時刻> [--write] … 時刻の前後250msの単発を1つだけ動かす・細くする・抜く。押せない・同じ位置・帯の中・見分けにくいの合計が減り、どれも増えない一番小さい直し
+const fs=require('fs'),R=process.cwd()+'/tools/mode/',HR=require(R+'rhythm-chart-hand-rules.js'),T=require(R+'rhythm-ref-tiers.js'),SP=require(R+'rhythm-hell-sameplace-fix.js'),X=require(R+'rhythm-held-cross.js');
+const [id,df,mk,t]=process.argv.slice(2),W=process.argv.includes('--write'),F='monster-hero/data/rhythm-mode.js',N=Array.from(X.loadCharts().chartOf(id,df).notes,n=>({...n}));
+const m=N=>{const d=T.fromRuntime(N),c=HR.countsOf(N),i=p=>T.thumbCheck(d,T.THUMB_PROFILES[p]).issues.filter(i=>i.kind==='impossible').length;return {...Object.fromEntries(Object.entries(c).filter(([,v])=>typeof v==='number')),confuse:HR.skyConfusable(N).length,flat:HR.flatCross(N).length,band:HR.heldBandBlocked(N).length,held:X.heldCrosses(N).list.length,L:i('landscape'),P:i('portrait'),same:SP.skyHits(N).length}},bad=a=>a.L+a.P+a.same+a.band+a.confuse;
+const b=m(N);let best=null;const key=n=>[n.timeMs,n.subLane,n.subLaneWidth,n.skyHeight||0,n.type];
+for(const n of N.filter(n=>Math.abs(n.timeMs-t)<=250&&['TAP','FLICK'].includes(n.type)&&!n.monsterSlot)){const s0=n.subLane,w0=n.subLaneWidth,k=key(n);
+ const look=(M,c,o)=>{if(best&&best.c<=c)return;const a=m(M);if(bad(a)<bad(b)&&Object.keys(b).every(x=>a[x]<=b[x]))best={c,k,o,a};};
+ for(let w=w0;w>=2;w--)for(let s=0;s+w<=12;s++){if(s===s0&&w===w0)continue;n.subLane=s;n.subLaneWidth=w;n.lane=Math.floor(s/2);look(N,Math.abs(s+w/2-s0-w0/2)+(w0-w)*.6+.1,[s,w]);}
+ n.subLane=s0;n.subLaneWidth=w0;n.lane=Math.floor(s0/2);look(N.filter(x=>x!==n),6,null);}
+console.log(id,df,t,JSON.stringify(b),'→',best?JSON.stringify(best.k)+' を '+(best.o?best.o.join('幅'):'抜く')+' 残り'+bad(best.a):'無し');
+if(W&&best){let s=fs.readFileSync(F,'utf8');const a=s.indexOf(`// <${mk}-notes>`),e=s.indexOf(`// </${mk}-notes>`);let B=s.slice(a,e);const re=new RegExp(`([tTfF])\\(${best.k[0]},${best.k[1]},${best.k[2]}([^()]*)\\)(,?)`,'g'),h=B.match(re);if(!h||h.length!==1)throw Error('見つからない '+h);B=B.replace(re,(_,c,r,q)=>best.o?`${c}(${best.k[0]},${best.o[0]},${best.o[1]}${r})${q}`:'');fs.writeFileSync(F,s.slice(0,a)+B+s.slice(e));}

@@ -1,0 +1,4 @@
+atsu_cup_theme 168.6309 236.1 4
+eiki_boss 154.3025 1185.6 4
+kiki_issen_short 154.2911 1164.7 4
+senjou_no_shippuu 140.3804 454.9 4

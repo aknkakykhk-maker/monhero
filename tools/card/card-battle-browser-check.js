@@ -314,20 +314,27 @@ const shot = async (page, name) => { if (SHOT) { fs.mkdirSync(SHOT, { recursive:
     await page.locator('[data-card-foe="momosuke"]').click();
     await page.waitForTimeout(500);
     await shot(page, '03-foe');
+    // ㉒の見張りは押す前に始める。画面が開いたのを見てから探すと、混んだ台では、もう出ている吹き出しを途中から数えて短く出る(2026-12-27)
+    await page.evaluate(() => {
+      const w = window.__startTalk = { first: null, gone: null };
+      const look = () => {
+        const el = document.querySelector('[data-card-bubble]'), now = performance.now();
+        if (!w.first && el) { const f = w.first = { text: el.textContent, ms: Number(el.getAttribute('data-card-bubble-ms')), at: now, paint: null }; requestAnimationFrame(() => { const m = new MessageChannel(); m.port1.onmessage = () => { f.paint = performance.now(); }; m.port2.postMessage(0); }); } // at … 吹き出しを出した時刻 / paint … 画面に描かれた時刻
+        else if (w.first && w.gone === null && (!el || el.textContent !== w.first.text)) { w.gone = now; watch.disconnect(); }
+      };
+      const watch = new MutationObserver(look); watch.observe(document.body, { childList: true, subtree: true, characterData: true });
+    });
     await page.locator('[data-card-start]').click(); await page.locator('[data-card-deck-pick-go]').click(); // 対戦の前のデッキ選び(前に使ったデッキが選ばれている)
     await page.locator('[data-card-battle]').waitFor({ timeout: 20000 });
     // ㉒ 始まりの台詞は、相手が先に動いても、字の数で決めた時間(最低 3 秒)は出ている(2026-10-27 社長「すぐ流れる。とくに開始のとき」)
     const startTalk = await page.evaluate(async () => {
-      const t0 = performance.now();
       // 始まりの台詞は対戦の画面が開いた瞬間に出る。見えない間(番の札)も字は残るので textContent で見る
-      let first = null;
-      while (performance.now() - t0 < 9000) {
-        const el = document.querySelector('[data-card-bubble]');
-        if (!first && el) first = { text: el.textContent, ms: Number(el.getAttribute('data-card-bubble-ms')), at: performance.now() };
-        if (first && (!el || el.textContent !== first.text)) return { ...first, shown: Math.round(performance.now() - first.at) };
-        await new Promise((r) => setTimeout(r, 100));
-      }
-      return first ? { ...first, shown: Math.round(performance.now() - first.at), still: true } : null;
+      const t0 = performance.now(), w = window.__startTalk;
+      while (performance.now() - t0 < 9000 && w.gone === null) await new Promise((r) => setTimeout(r, 100));
+      if (!w.first) return null;
+      // 合否は、ゲームが出してから消すまでの時間で見る。painted(描かれてからの時間)は参考。台が止まると、その1回分だけ描くのが遅れる
+      const end = w.gone ?? performance.now(), { text, ms, at, paint } = w.first;
+      return { text, ms, shown: Math.round(end - at), painted: paint === null ? 0 : Math.round(end - paint), ...(w.gone === null ? { still: true } : {}) };
     });
     check('㉒ 始まりの台詞が、読む前に消えない(字の数で決めた時間は出ている)', !!startTalk && (startTalk.ms >= 3000 && (startTalk.still || startTalk.shown >= startTalk.ms - 300)), JSON.stringify(startTalk));
     const hand = await page.locator('[data-card-hand-card]').count();

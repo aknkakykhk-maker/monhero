@@ -2,7 +2,6 @@
  "note": "押さえている帯の中にノーツを置かない決まり(2026-10-13 社長)より前からある曲。ここに載っている曲は、譜面を作る道具(rhythm-chart-v3-generate.js)の直しが効かず(既存曲の出力は変えない)、検査(rhythm-chart-hand-rules-check.js)も今の件数を上限に見るだけ。新しい曲はここに足さない(足すと決まりが効かなくなる)",
  "decidedAt": "2026-10-13",
  "tracks": [
-  "against_my_own_shadow",
   "big_bridge_no_shitou",
   "close_to_your_heart",
   "dullahan",
@@ -18,8 +17,7 @@
   "pandora_boss_beat",
   "rising_hope",
   "sheriruth",
-  "six_eternel_remix",
-  "wrath_of_the_thorn_king"
+  "six_eternel_remix"
  ],
  "chartsNote": "この日の時点で置かない形が残っている譜面と件数(公開中の譜面は変えない・直すかは社長が決める。Grievous Lady HELL・Against My Own Shadow の EXPERT と MASTER は 2026-10-13 に直して0)。検査はこれを上限に見る。ここに無い譜面は0件でなければならない",
  "charts": {
@@ -88,8 +86,6 @@
   "crazy_party_night_full/MASTER": 10,
   "emerald_rush/EXPERT": 19,
   "emerald_rush/MASTER": 19,
-  "wrath_of_the_thorn_king/EXPERT": 9,
-  "wrath_of_the_thorn_king/MASTER": 5,
   "monster/EXPERT": 13,
   "monster/MASTER": 16,
   "monster_short/EXPERT": 2,

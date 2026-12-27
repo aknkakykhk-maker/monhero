@@ -1,0 +1,3 @@
+// 正本(common.txt・rhythm-charts)から、今の全曲版を組み立てて書く: asm.js <出力>
+const R=process.cwd()+'/tools/mode/song-files/',b=require(R+'build.js'),{extend}=require(R+'additions'),fs=require('fs');const {parts,additions}=b.readSongs(),v=b.singularity();
+fs.writeFileSync(process.argv[2],b.assemble(b.withSway(require(process.cwd()+'/tools/image/stamp-host')(extend(fs.readFileSync(b.sourceFile,'utf8'),additions),b.sourceFile),v.sway),parts));

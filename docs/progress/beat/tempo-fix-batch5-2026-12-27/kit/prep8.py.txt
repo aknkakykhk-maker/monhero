@@ -1,0 +1,11 @@
+import json,re,sys
+lab,B=sys.argv[1],json.load(open('beats8.json'));TR={'monster_hero_another':'monster_hero_theme_alt'}
+f=lab+'/tools/mode/authoring/rhythm-song-registry.json';r=json.load(open(f));h=lab+'/tools/mode/rhythm-hell-mix.js';H=open(h).read();g=lab+'/tools/mode/song-files/common.txt';T=open(g).read();cmd=[]
+for k,b in B.items():
+    t=TR.get(k,k);e=r['songs'][t];e['warpPoints']=b['C'];e['chartRevision']=53;SP=b['splices']
+    if SP:e['splices']=[{'atMs':a,'shiftMs':s} for a,s in SP]
+    row=json.dumps([b['p'],b['zero'],b['bar'],SP,b['C']],separators=(',',':'))
+    T,c=re.subn(r'(?m)^(\s*)%s:\[\d+\.\d+,[^\n]*\],$'%k,lambda m:m[1]+k+':'+row+',',T)
+    H,d=re.subn(r'(\n\s*%s:\{marker:\'[^\']+\',(?:track:\'[^\']+\',)?)zero:[\d.\-]+,beat:[\d.]+'%k,lambda m:m[1]+f"zero:{b['zero']},beat:{b['p']}",H)
+    print(k,'表',c,'hell',d);cmd.append(f"{t} {round(60000/b['p'],4)} {b['zero']} {b['bar']}")
+json.dump(r,open(f,'w'),ensure_ascii=False,indent=1);open(f,'a').write('\n');open(h,'w').write(H);open(g,'w').write(T);open('cmd8.txt','w').write('\n'.join(cmd)+'\n')

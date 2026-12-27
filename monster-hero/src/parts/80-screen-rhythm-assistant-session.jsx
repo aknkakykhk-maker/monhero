@@ -235,7 +235,7 @@ const RHYTHM_ASSIST_SESSION_INVITE_TTL_MS = 5 * 60 * 1000;
 //   ★家のファイルはこのファイルより後に読み込まれるので、読み込み時ではなく 60-app が呼ぶこの関数の中で入れる(先に触ると起動が止まる)
 const rhythmAssistSessionSetApp = (app) => {
   RHYTHM_ASSIST_SESSION_INVITE.app = app && typeof app === 'object' ? app : null;
-  if (typeof ASSISTANT_LIFE_LINKS !== 'undefined' && ASSISTANT_LIFE_LINKS) ASSISTANT_LIFE_LINKS.beatInvite = (id) => rhythmAssistSessionInvite(id);
+  if (typeof ASSISTANT_LIFE_LINKS !== 'undefined' && ASSISTANT_LIFE_LINKS) ASSISTANT_LIFE_LINKS.beatInvite = (id, before) => rhythmAssistSessionInviteAsk(id, before);
 };
 // 助手が自分でモンビーに出かけているあいだ(助手ライフの「練習」の時間帯)は、その助手とは何回でも券なし(2026-11-07 社長の決定・台帳)。
 //   帰ったら今までどおり回数を使う。呼んだ時点で決め、その部屋にいるあいだは無料のまま。助手ライフが非公開なら常に偽
@@ -284,11 +284,23 @@ const rhythmAssistSessionTryWake = (id, rand = Math.random) => {
   const hit = rhythmAssistSessionPickLine(id, 'refuse', rand);
   return { came: false, line: hit ? hit[1] : '' };
 };
-const rhythmAssistSessionCanPayNow = () => {
+// いま誘うと何を使うか。kind: 'visit'(モンヒロビートにいる・使わない)/ 'free'(今日の無料)/ 'ticket'(セッション券1枚)/ 'none'(どちらも無い)。text は押す前に出す字
+const rhythmAssistSessionCost = (id) => {
+  if (rhythmAssistSessionVisitFree(id)) return { kind: 'visit', text: 'いまモンヒロビートにいるので、券なしで一緒に遊べる' };
   const app = RHYTHM_ASSIST_SESSION_INVITE.app;
   const free = typeof RHYTHM_BUDDY_STORE !== 'undefined' ? rhythmBuddyFreeLeft(RHYTHM_BUDDY_STORE.get(), rhythmBuddyDayKey(Date.now())) : 0;
+  if (free > 0) return { kind: 'free', text: `今日の無料 あと${free}回` };
   const tickets = app && typeof app.tickets === 'function' ? Number(app.tickets()) || 0 : 0;
-  return free > 0 || tickets > 0;
+  return tickets > 0 ? { kind: 'ticket', text: `セッション券を1枚使います(いま${tickets}枚)` } : { kind: 'none', text: '今日の無料もセッション券もありません' };
+};
+const rhythmAssistSessionCanPayNow = () => rhythmAssistSessionCost('').kind !== 'none';
+// 助手ライフの「モンヒロビートに誘う」。券を使うときだけ、先に1回確かめる(2026-12-27)。before … 誘うと決まったときに、開く前にすること(家を閉じる)
+const rhythmAssistSessionInviteAsk = async (id, before = null) => {
+  const app = RHYTHM_ASSIST_SESSION_INVITE.app, cost = rhythmAssistSessionCost(id), ticket = cost.kind === 'ticket';
+  if (ticket && app && typeof app.confirm === 'function'
+    && !(await app.confirm({ title: `${rhythmAssistSessionName(id)}をモンヒロビートに誘いますか？`, message: cost.text, confirmLabel: '誘う' }))) return { ok: false, reason: 'cancel' };
+  if (typeof before === 'function') before();
+  return rhythmAssistSessionInvite(id, { ticketOk: ticket });
 };
 const rhythmAssistSessionInviteDone = (onResult, r) => { if (typeof onResult === 'function') { try { onResult(r); } catch (_) { /* 受け手の失敗で止めない */ } } return r; };
 const rhythmAssistSessionInvite = (id, opts = {}) => {
@@ -298,7 +310,7 @@ const rhythmAssistSessionInvite = (id, opts = {}) => {
   if (!rhythmAssistSessionWho(id)) return rhythmAssistSessionInviteDone(onResult, { ok: false, reason: 'unknown' });
   if (!rhythmAssistSessionVisitFree(id) && !rhythmAssistSessionCanPayNow()) return rhythmAssistSessionInviteDone(onResult, { ok: false, reason: 'no_ticket' });
   const inRoom = typeof RHYTHM_MULTI !== 'undefined' && !!RHYTHM_MULTI.view();
-  RHYTHM_ASSIST_SESSION_INVITE.pending = { id, at: Date.now(), onResult: typeof onResult === 'function' ? onResult : null };
+  RHYTHM_ASSIST_SESSION_INVITE.pending = { id, at: Date.now(), ticketOk: !!(opts && opts.ticketOk), onResult: typeof onResult === 'function' ? onResult : null };
   RHYTHM_ASSIST_SESSION_INVITE.listeners.forEach((fn) => { try { fn(); } catch (_) { /* 画面の失敗で止めない */ } });
   try { void app.open(inRoom ? 'RHYTHM_MULTI' : 'RHYTHM_MODE_SELECT'); } catch (_) { RHYTHM_ASSIST_SESSION_INVITE.pending = null; return rhythmAssistSessionInviteDone(onResult, { ok: false, reason: 'off' }); }
   return { ok: true, reason: 'opening' };
