@@ -553,7 +553,8 @@ const beatQuestEquipOf = (s, adventure = false) => {
   const c = typeof BEAT_QUEST_GEAR_BAG !== 'undefined' ? BEAT_QUEST_GEAR_BAG.get() : null; // 共通のキーを読んでいるときだけ物がある(写していない端末は null)
   const layout = adventure ? beatQuestStoryEquipRead(s.storyEquipRaw, c) : null;
   // 物語・修行で新しい武器を持っている時は、古い武器を渡さない
-  const arms = adventure && beatQuestArmsOn(s);
+  // 武器をまだ1本も持っていない時(第1話の初め)も、新しい武器と同じ式で戦う(社長 r1226-268)。前の武器を持たせている端末だけは、今までの式のまま
+  const arms = adventure && (beatQuestArmsOn(s) || (!!s.armOk && !!s.arms && !Object.values(s.wield || {}).some(Boolean)));
   return { gear: s.gear, loadout: s.loadout, ...(arms ? { arms: s.arms, farm: s.farm, armWield: s.armWield, armSlots: beatQuestArmSlotsAt(beatQuestArmReachNow) } : { weapons: s.weapons, wield: s.wield, sub: s.wsub }), ...(c && c.gear && c.loadout ? { common: c } : {}),
     ...(arms && ((typeof beatQuestAiOn === 'function' && beatQuestAiOn()) || (typeof beatQuestUqOn === 'function' && beatQuestUqOn()) || (typeof beatQuestPerkOn === 'function' && beatQuestPerkOn())) ? { talent: { perks: typeof beatQuestPerkOn === 'function' && beatQuestPerkOn() ? beatQuestPerksOf(s.farm) : {} } } : {}), // 武器の刻印・専用武器・節目の能力は、これを渡した時だけ戦いに効く(39-beat-quest-talent.jsx)
     ...(layout?.active ? { storyEquip: layout.record } : {}) };
@@ -593,6 +594,7 @@ const beatQuestTurnRest = async () => {
 // 新しい武器を持たせる・外す(uid が null)。書けたら true
 const beatQuestArmSet = (key, slot, uid) => BEAT_QUEST_STORE.update((s) => {
   const m = s.party.members.find((x) => beatQuestMemberKey(x) === key); if (uid !== null && m && !beatQuestArmCanUse(m.sp, s.arms.items.find((w) => w.uid === uid))) return null; // 使えない武器は持たせない(39-beat-quest-arm-can.jsx)
+  if (uid !== null && m && beatQuestArmTwinAt(s.armWield, s.arms, key, m.sp, slot, uid) >= 0) return null; // 同じ技の武器は1体に1本
   if (typeof beatQuestUqClash === 'function' && beatQuestUqClash(s.armWield, s.arms, key, slot, uid)) return null; // 専用武器は1体に1本(39-beat-quest-unique.jsx)
   const armWield = beatQuestArmEquip(s.armWield, s.arms, key, slot, uid); return armWield === s.armWield ? null : { armWield };
 });
@@ -1239,7 +1241,7 @@ const beatQuestStoryBossOf = (no) => {
   if (!base || !tune) return base;
   const { speedUp = 0, crowdAtkScale = 1, ...stats } = tune;
   // 固定の敵HP。隊の経験値・武器に追従させないので、同じ敵で育成したぶん楽になる。
-  const crowdHpScale = [1, 1.72, 1.508, 1.50, 1.95, 2.376, 2.27, 2.30, 2.33, 2.36, 2.385][no] || 2.40;
+  const crowdHpScale = [1, 3.8, 2.8, 1.50, 1.95, 2.376, 2.27, 2.30, 2.33, 2.36, 2.385][no] || 2.40;
   const crowd = base.crowd || base;
   return { ...base, ...stats, speed: base.speed + speedUp,
     ...(Number.isFinite(base.lv) ? {} : { lv: beatQuestFoeLvOf(base) }),
@@ -2186,14 +2188,14 @@ const BeatQuestForceNote = ({ lv, no = 0, party, starter, equip }) => {
   const v = React.useMemo(() => {
     if (no === 1 && !starter) return null; // 相棒を選ぶ前
     try {
-      const st = starter && no ? { ...starter, joined: [...starter.joined, ...beatQuestStarterJoinFor(starter, no)] } : starter;
+      const come = starter && no ? beatQuestStarterJoinFor(starter, no) : [], st = come.length ? { ...starter, joined: [...starter.joined, ...come] } : starter;
       const team = beatQuestForceTeam(beatQuestFieldParty(party, st), equip), now = beatQuestForceSum(team), need = beatQuestForceNeed(lv, team.length, beatQuestForceGot(equip && equip.arms, lv));
-      return now > 0 && need > 0 ? { now, need, shift: beatQuestDanShift(now / need) } : null;
+      return now > 0 && need > 0 ? { now, need, shift: beatQuestDanShift(now / need), come: come.map(beatQuestMonName) } : null;
     } catch (e) { return null; }
   }, [lv, no, party, starter, equip && equip.arms, equip && equip.armWield, equip && equip.loadout, equip && equip.gear]);
   if (!v) return null;
   const [say, tone] = BEAT_QUEST_DAN_SAY[v.shift] || BEAT_QUEST_DAN_SAY[0];
-  return <dl className="mhbq-force" data-beat-quest-force={v.shift}><div className={tone === 'hard' ? 'low' : ''}><dt>チーム総合力</dt><dd>{v.now.toLocaleString()}</dd></div><div><dt>推奨</dt><dd>{v.need.toLocaleString()}</dd></div><div className={tone}><dt>譜面</dt><dd className="say">{say}</dd></div></dl>;
+  return <dl className="mhbq-force" data-beat-quest-force={v.shift}><div className={tone === 'hard' ? 'low' : ''}><dt>チーム総合力</dt><dd>{v.now.toLocaleString()}</dd></div><div><dt>推奨</dt><dd>{v.need.toLocaleString()}</dd></div><div className={tone}><dt>譜面</dt><dd className="say">{say}</dd></div>{v.come.length ? <div className="come"><dt>{v.come.join('・')}が加わった時の数字です</dt></div> : null}</dl>;
 };
 // 修行の場を開いた時の Lv: 推奨の総合力が、いまのチーム総合力を超えない、いちばん高い Lv。無ければ、その場所のいちばん低い Lv(窓口 12/26)。数え方は出発の前の札(BeatQuestForceNote)と同じ
 const beatQuestTrainStartLv = (levels, power) => { if (!power) return levels[0]; let at = levels[0]; for (const lv of levels) if (beatQuestForceNeed(lv, power.size, beatQuestForceGot(power.arms, lv)) <= power.now) at = lv; return at; };
@@ -2456,6 +2458,7 @@ const BEAT_QUEST_MAP_CSS = `
 .mhbq-force>div{min-width:0;padding:3px 2px;border-radius:8px;text-align:center;background:rgba(70,44,20,.10)}
 .mhbq-force dt{font-size:11px;font-weight:700;line-height:1.3;white-space:nowrap}.mhbq-force dd{margin:0;font-size:16px;font-weight:900;line-height:1.3;white-space:nowrap;font-variant-numeric:tabular-nums}
 .mhbq-force dd.say{font-size:13px;line-height:21px}
+.mhbq-force>div.come,.mhbq-map .mhbq-force>div.come{grid-column:1/-1;flex:1 0 100%;padding:0;background:none}
 .mhbq-map .mhbq-train-level .lv{font-size:16px;font-weight:900}
 .mhbq-map .mhbq-train-compact .mhbq-force{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 6px}.mhbq-map .mhbq-train-compact .mhbq-force>div{display:flex;align-items:baseline;gap:3px;padding:0;background:none}.mhbq-map .mhbq-train-compact .mhbq-force dt{white-space:nowrap}.mhbq-map .mhbq-train-compact .mhbq-force dd{font-size:13px}.mhbq-map .mhbq-train-compact .mhbq-force dd.say{font-size:11px;line-height:17px}.mhbq-wide.mhbq-map .mhbq-train-compact .mhbq-force{justify-content:flex-start;gap:0 12px} /* 修行の札は物が多いので1行にする */
 @media (orientation:landscape) and (max-height:345px),(max-width:345px){.mhbq-map .mhbq-force{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 6px}.mhbq-map .mhbq-force>div{display:flex;align-items:baseline;gap:3px;padding:0;background:none}.mhbq-map .mhbq-force dt{white-space:nowrap}.mhbq-map .mhbq-force dd{font-size:13px}.mhbq-map .mhbq-force dd.say{font-size:11px;line-height:17px}.mhbq-map .mhbq-map-card:has(.mhbq-force){gap:5px}.mhbq-map:not(.mhbq-wide):has(.mhbq-force) .mhbq-map-area{min-height:168px!important}} /* 小さい画面も1行 */
@@ -3997,7 +4000,7 @@ const BeatQuestResultDropDetail = ({ info, party, equip, busy, blocked, failed, 
           {techs.length ? <section className="bqr-detail-block"><h4>使える技</h4>
             {techs.map((t) => <article className="bqr-detail-tech" key={t.id} data-bqr-drop-tech={t.id}>
               <h5>{t.name}</h5>
-              <p>ランク{beatQuestTechRank(t)} ・ 威力 {t.power} ・ ガッツ {beatQuestTechCost(t)}</p>
+              <p>ランク{beatQuestTechRank(t)} ・ {t.help || `威力 ${beatQuestPowText(t)}`} ・ ガッツ {beatQuestTechCost(t)}</p>
               {beatQuestHabitText(t.habit) ? <p>{life(beatQuestHabitText(t.habit))}</p> : null}
               <ul>{beatQuestTechEffects(t, { sp: w.sp }).map((e) => <li key={e.id}><b>{life(e.name)} {beatQuestFxNumText(e)}</b>{e.turns ? ' ・ ' + e.turns + 'ラウンド' : ''}<br />{life(e.text)}</li>)}</ul>
             </article>)}
