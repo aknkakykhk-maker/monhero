@@ -47,8 +47,10 @@ const BEAT_QUEST_FIELD_CSS = `
 .bqp-sub .steps{display:flex;gap:5px;padding:2px 1px}
 .bqp-sub .steps i{width:10px;height:10px;transform:rotate(45deg);border:2px solid #fff0cb;background:#2b1d12;box-shadow:0 1px 2px #000a}
 .bqp-sub .steps .done{background:#b99a62}.bqp-sub .steps .now{background:#e0402c;scale:1.25}
-.bqp-sub .tag{display:inline-flex;align-items:center;gap:3px;padding:1px 6px;font-size:11px;font-weight:800;line-height:1.45;white-space:nowrap;color:#fff1d2;background:#2b1d12d9;border-left:3px solid #c9a56a}
-.bqp-sub .tag.down{border-color:#c58cff}.bqp-sub .tag.up,.bqp-sub .tag.kill{border-color:#ffcf4d}
+.bqp-sub .tag{display:inline-flex;align-items:center;gap:3px;padding:2px 8px;font-size:11px;font-weight:800;line-height:1.35;white-space:nowrap;color:#fff1d2;border:0 solid transparent;border-image:url('images/ui/beat-quest-battle/battle-btn.png') 24 fill / 9px / 0 stretch}
+.bqp-sub .tag.down{color:#e2c4ff}.bqp-sub .tag.up,.bqp-sub .tag.kill{color:#ffe25c}
+/* 修行の最後のターン: 赤い木の札に金の数字 */
+.bqp-sub .tag.last{color:#ffe25c;border-image-source:url('images/ui/beat-quest-battle/battle-threat.png')}.bqp-sub .tag b{font-size:13px;font-weight:900;line-height:1.15;font-variant-numeric:tabular-nums}
 .bqp-sub::after{content:'';flex:0 0 100%;order:1}.bqp-sub>.bqp-next{order:2}
 .bqp-next{display:flex;align-items:center;gap:6px;width:max-content;color:#fff0d8;border:0 solid transparent;border-image:url('images/ui/beat-quest-battle/battle-threat.png') 24 fill / 12px / 0 stretch}
 .bqp-next small{display:flex;align-items:center;gap:3px;font-size:10px;font-weight:700;color:#ffd9bd;white-space:nowrap}

@@ -20,7 +20,7 @@ ok('武器を外すと低くなる・0本でも数字が出る', f(5, []) > 0 &&
   const S = 'sword', r = (f, n) => sum([0, 1, 2].map((i) => (i < n ? f : S))) / sum([S, S, S]), b = [1, 2, 3].map((n) => r('bell', n)), l = [1, 2, 3].map((n) => r('flute', n));
   ok('回復の武器の上乗せが、測った強さに合う', b.every((x) => x > 0.98 && x < 1.12) && l[0] > 1.1 && l[0] < 1.3 && l[2] > 1.35 && l[2] < 1.65, `鈴 ${b.map((x) => x.toFixed(2)).join('・')} 笛 ${l.map((x) => x.toFixed(2)).join('・')}`); }
 ok('壊れた隊員でも止まらない', [null, {}, { hpMax: NaN, pow: 'x' }].every((m) => Number.isFinite(Q.beatQuestForceOf(m))) && Q.beatQuestForceSum(null) === 0);
-{ const n = Array.from({ length: 30 }, (_, i) => Q.beatQuestForceNeed(i + 1, Math.min(3, i + 1))); ok('推奨の総合力は、話が進むほど高い(1〜30)', n.every((v, i) => Number.isFinite(v) && (!i || v > n[i - 1])), n.slice(0, 10).join('→')); }
+{ const n = Array.from({ length: 30 }, (_, i) => Q.beatQuestForceNeed(i + 1, i >= 4 ? 3 : i >= 2 ? 2 : 1)); ok('推奨の総合力は、話が進むほど高い(1〜30)', n.every((v, i) => Number.isFinite(v) && (!i || v > n[i - 1])), n.slice(0, 10).join('→')); }
 { const mk = (run, lv = 5) => Q.beatQuestDanStory({ members: team(lv, [{}]), run }); ok('段の決め手: 物語は話・修行は選んだ Lv の推奨と比べる。今週のボスは null', mk({ story: 5, ch: 1 }).no === 5 && mk({ train: 'x', trainLv: 12, ch: 1 }).no === 12 && mk({ train: 'x', trainLv: 12, ch: 1 }).ratio < mk({ train: 'x', trainLv: 4, ch: 1 }).ratio && mk({ step: 0 }) === null && mk(undefined) === null); }
 // はじめから遊ぶ人(修行・武器の強化・防具なし。もらった武器を、本体の渡し方のまま付けた隊)が、第1〜10話の全部で「ふつう」(窓口 12/26)
 //   地図と手下の2戦は武器をもらう前、ボスはもらった後。負けてやり直した時は、もらった武器を持ったまま始めからになる
@@ -30,7 +30,7 @@ ok('壊れた隊員でも止まらない', [null, {}, { hpMax: NaN, pow: 'x' }].
     const mates = Q.beatQuestStarterMatesOf(pick); let s = { armOk: true, arms: Q.beatQuestNormalizeArms({ items: drops.map((form) => ({ uid: `drop-${form}`, form, rarity: 'U', tier: 1, plus: 0, dup: 0 })), gifts: [] }), armWield: {}, party: { members: [pick, ...mates].map((sp) => ({ sp, exp: 0 })), bank: {}, techs: {} }, starter: { pick, joined: [] } };
     const give = (no, when) => { const r = Q.beatQuestArmGiftGive(s, Q.beatQuestArmGiftLeft(s.arms, no, when).map((g) => [no, g]), no, when === 'before'); if (r) s = { ...s, ...r }; };
     for (let no = 1; no <= 10; no++) {
-      s.starter = { pick, joined: mates.slice(0, no - 1) }; const now = s.party.members.slice(0, Math.min(3, no));
+      s.starter = { pick, joined: mates.slice(0, no >= 5 ? 2 : no >= 3 ? 1 : 0) }; const now = s.party.members.slice(0, (no >= 5 ? 3 : no >= 3 ? 2 : 1));
       const at = (step) => Q.beatQuestDanStory({ members: Q.beatQuestForceTeam({ ...s.party, members: now }, { gear: { items: [] }, loadout: {}, arms: s.arms, armWield: s.armWield, armSlots: Q.beatQuestArmSlotsAt(no) }), run: { story: no, ch: 1, step, foes: [0, 1, 2] } }, s.arms).ratio;
       const before = at(0); give(no, 'before'); const after = at(2), again = at(0); seen.push(before, after, again);
       for (const [k, r] of [['手下', before], ['ボス', after], ['やり直し', again]]) if (Q.beatQuestDanShift(r) !== 0) bad.push(`相棒${pick} ${no}話 ${k}${drops.length ? '(落ちた武器あり)' : ''} ${shown(r)}`);
@@ -38,7 +38,7 @@ ok('壊れた隊員でも止まらない', [null, {}, { hpMax: NaN, pow: 'x' }].
     }
   }
   ok('はじめから遊ぶ人は、相棒がどれでも、第1〜10話の手下・ボス・やり直しの全部で「ふつう」(落ちた武器を持っているだけでは変わらない)', seen.length === 360 && !bad.length, bad.slice(0, 5).join(' / ') || `総合力 ÷ 推奨 ${shown(Math.min(...seen))}〜${shown(Math.max(...seen))}`); }
-{ const n = (no, got) => Q.beatQuestForceNeed(no, Math.min(3, no), got), nos = Array.from({ length: 10 }, (_, i) => i + 1), has = (no, ...forms) => ({ items: forms.map((form) => ({ form })), gifts: forms.map((form) => `${no}:${form}`) });
+{ const n = (no, got) => Q.beatQuestForceNeed(no, (no >= 5 ? 3 : no >= 3 ? 2 : 1), got), nos = Array.from({ length: 10 }, (_, i) => i + 1), has = (no, ...forms) => ({ items: forms.map((form) => ({ form })), gifts: forms.map((form) => `${no}:${form}`) });
   ok('推奨は、その話の武器をもらう前の方が低い。前の話の推奨より下がらない', nos.every((no) => n(no, false) < n(no, true) && (no === 1 || n(no, false) > n(no - 1, false))), nos.map((no) => `${n(no, false)}/${n(no, true)}`).join(' '));
   ok('「もう持っている」は、その話の山場の前の武器を、お話で全部もらって持っている時だけ(落ちた同じ種類だけなら「まだ」)。武器の記録が読めない時は「まだ」・もらう武器の無い話は「持っている」', Q.beatQuestForceGot(has(1, 'spear'), 1) && !Q.beatQuestForceGot({ ...has(1, 'spear'), gifts: [] }, 1) && !Q.beatQuestForceGot({ ...has(1, 'spear'), items: [] }, 1) && !Q.beatQuestForceGot(has(1, 'axe'), 1) && !Q.beatQuestForceGot(has(6, 'sword'), 6) && Q.beatQuestForceGot(has(6, 'sword', 'katana'), 6) && [null, undefined, {}, { items: null }].every((x) => !Q.beatQuestForceGot(x, 1)) && Q.beatQuestForceGot(has(11), 11));
   const src = (f) => require('fs').readFileSync(require('path').join(__dirname, '../../monster-hero/src/parts', f), 'utf8');

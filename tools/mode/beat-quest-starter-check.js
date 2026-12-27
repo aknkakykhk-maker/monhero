@@ -19,7 +19,10 @@ const ctx = { console };
 vm.createContext(ctx);
 const ally = read('monster-hero/data/ally-monsters.js');
 const imgNames = [...new Set(ally.match(/\b[A-Z][A-Z0-9_]*_(?:IMG|ICON|FACE_ICON|URL)\b/g) || [])];
-vm.runInContext(`${imgNames.map((n) => `var ${n} = '${n}';`).join('\n')}\n${ally}\n${read('monster-hero/data/assistant-masmon-techs.js')}\n${read(P + '39-beat-quest-turn.jsx')}\n${read(P + '39-beat-quest-weapon.jsx')}\n${read(P + '39-beat-quest.jsx')}\n${pure}
+vm.runInContext(`${imgNames.map((n) => `var ${n} = '${n}';`).join('\n')}\n${ally}\n${read('monster-hero/data/assistant-masmon-techs.js')}\n${read(P + '39-beat-quest-turn.jsx')}\n${read(P + '39-beat-quest-weapon.jsx')}\n${read(P + '39-beat-quest.jsx')}\n${/^const beatQuestExpAtLv = .*$/m.exec(read(P + '39-beat-quest-auto.jsx'))[0]}\n${pure}
+${/^const beatQuestStarterJoinSave = [\s\S]*?^\}\);$/m.exec(read(P + '80-screen-rhythm-quest.jsx'))[0]}
+var STORE_NOW = null; var BEAT_QUEST_STORE = { update: (f) => { const p = f(STORE_NOW); if (p) STORE_NOW = { ...STORE_NOW, ...p }; return !!p; } }, beatQuestLookAskMark = (p) => p;
+this.J = { save: beatQuestStarterJoinSave, set: (s) => { STORE_NOW = s; }, get: () => STORE_NOW, at: beatQuestExpAtLv, lv: (x) => beatQuestLevelOf(x).lv };
 this.Z = { BEAT_QUEST_STARTER_KEY, BEAT_QUEST_STARTER_MATES, BEAT_QUEST_FEW_MUL, BEAT_QUEST_SPECIES, beatQuestStarterChoices, beatQuestStarterMatesOf, beatQuestNormalizeStarter, beatQuestStarterLocked,
   beatQuestStarterJoinFor, beatQuestFieldParty, beatQuestStarterParty, beatQuestStarterLineOk, beatQuestStarterFill, beatQuestTurnStart, beatQuestNormalizeParty, beatQuestWeaponSpecies, BEAT_QUEST_STARTER_TRAIT };`, ctx);
 const Z = ctx.Z;
@@ -53,12 +56,19 @@ ok('joined が配列でなくても読める', same(Z.beatQuestNormalizeStarter(
 // 4. 入る時と、3体そろうまで
 const s0 = { v: 1, pick: 'Eiki', joined: [] }, s1 = { v: 1, pick: 'Eiki', joined: ['Tiger'] }, s2 = { v: 1, pick: 'Eiki', joined: ['Tiger', 'Suezo'] };
 ok('選ぶ前・3体そろった後は閉じない / 選んだ後〜そろうまでは閉じる', !Z.beatQuestStarterLocked(null) && Z.beatQuestStarterLocked(s0) && Z.beatQuestStarterLocked(s1) && !Z.beatQuestStarterLocked(s2));
-ok('第1話は誰も入らない・第2話で1体目・第3話で2体目', same(Z.beatQuestStarterJoinFor(s0, 1), []) && same(Z.beatQuestStarterJoinFor(s0, 2), ['Tiger']) && same(Z.beatQuestStarterJoinFor(s1, 3), ['Suezo']) && same(Z.beatQuestStarterJoinFor(s1, 2), []));
+ok('第1話は誰も入らない・第2話も入らない・第3話で1体目・第5話で2体目', [1, 2].every((no) => same(Z.beatQuestStarterJoinFor(s0, no), [])) && [3, 4].every((no) => same(Z.beatQuestStarterJoinFor(s0, no), ['Tiger']) && same(Z.beatQuestStarterJoinFor(s1, no), [])) && same(Z.beatQuestStarterJoinFor(s1, 5), ['Suezo']));
+ok('前の決まり(第2話・第3話)で先に入った仲間は、どの話でも減らない・入れ直さない', [1, 2, 3, 4, 5, 10].every((no) => same(Z.beatQuestStarterJoinFor(s2, no), [])) && [1, 2, 3, 4].every((no) => same(Z.beatQuestStarterJoinFor(s1, no), [])) && same(Z.beatQuestNormalizeStarter(s2), s2));
 ok('先の話から始めた時はまとめて入る・そろった後は入らない', same(Z.beatQuestStarterJoinFor(s0, 7), ['Tiger', 'Suezo']) && same(Z.beatQuestStarterJoinFor(s2, 9), []) && same(Z.beatQuestStarterJoinFor(null, 3), []));
 const party0 = Z.beatQuestNormalizeParty({ members: [{ sp: 'Mocchi', exp: 50 }, { sp: 'Tiger' }, { sp: 'Pixie' }], bank: { Eiki: 120, Tiger: 30 } });
 const party = Z.beatQuestStarterParty(party0, 'Eiki');
 ok('相棒を選んだ隊: 左が相棒・中と右が仲間・経験値はしまい場所から', same(party.members.map((m) => m.sp), ['Eiki', 'Tiger', 'Suezo']) && party.members[0].exp === 120 && party.members[1].exp === 30 && party.members[2].exp === 0);
 ok('しまい場所(ほかの子の経験値)は消さない', party.bank && party.bank.Mocchi === 50 && party.bank.Eiki === 120);
+// 仲間が入る時の Lv(社長 r1226-362・相棒より1つ低い)
+{ const J = ctx.J, join = (pickExp, bank, list, st = s0) => { J.set({ starter: st, party: Z.beatQuestStarterParty(Z.beatQuestNormalizeParty({ members: [], bank: { Eiki: pickExp, ...bank } }), 'Eiki') }); J.save(list); return J.get(); }, exp = (s, sp) => s.party.members.find((m) => m.sp === sp).exp;
+  const a = join(J.at(6) + 7, {}, ['Tiger']); ok('仲間は相棒より1つ低い Lv の、始まりの経験値で入る(まだ入っていない2体目は変わらない)', J.lv(exp(a, 'Tiger')) === 5 && exp(a, 'Tiger') === J.at(5) && a.party.bank.Tiger === J.at(5) && exp(a, 'Suezo') === 0 && exp(a, 'Eiki') === J.at(6) + 7);
+  const b = join(0, {}, ['Tiger', 'Suezo']); ok('Lv.1 の相棒なら、仲間も Lv.1', exp(b, 'Tiger') === 0 && exp(b, 'Suezo') === 0 && b.starter.joined.length === 2);
+  const c = join(J.at(4), { Tiger: J.at(9) + 3, Mocchi: 50 }, ['Tiger', 'Suezo']); ok('育てた仲間の経験値は減らない・まとめて入る時も同じ計算・ほかの経験値は消えない', exp(c, 'Tiger') === J.at(9) + 3 && exp(c, 'Suezo') === J.at(3) && c.party.bank.Mocchi === 50);
+  J.set({ ...a, party: { ...a.party, members: a.party.members.map((m) => (m.sp === 'Eiki' ? { ...m, exp: J.at(12) } : m)) } }); J.save(['Tiger']); ok('もう入っている仲間は、2回目の保存でも、相棒が育った後でも変わらない', exp(J.get(), 'Tiger') === J.at(5) && J.get().party.bank.Tiger === J.at(5)); }
 const f0 = Z.beatQuestFieldParty(party, s0), f1 = Z.beatQuestFieldParty(party, s1), f2 = Z.beatQuestFieldParty(party, s2);
 ok('戦いに出る隊: 相棒だけ → 2体 → 3体(そろったら隊そのまま)', same(f0.members.map((m) => m.sp), ['Eiki']) && same(f1.members.map((m) => m.sp), ['Eiki', 'Tiger']) && f2 === party && Z.beatQuestFieldParty(party, null) === party);
 { const boss = { id: 'tb', sp: 'Golem', name: 'ゴーレム', hp: 3000, atk: 1, speed: 1, kind: 'minion' }, eq = { gear: { items: [] }, loadout: {} };
@@ -84,17 +94,17 @@ ok('戦いに出る隊: 相棒だけ → 2体 → 3体(そろったら隊その�
   // モンスターごとの行(mon)と、2戦目が宝箱の時の行(second)。どの相棒でも、場面ごとにちょうど1行だけ出る
   const c = (pick, second = 'foe') => { const m = Z.beatQuestStarterMatesOf(pick); return { has: true, second, pickSp: pick, j1Sp: m[0], j2Sp: m[1] }; };
   const ch1 = src.slice(src.indexOf('const BEAT_QUEST_STORY_CH1 = '), src.indexOf('const BEAT_QUEST_STORY_CH2 = ')), rows = ch1.split('\n').filter((l) => /mon:"/.test(l)).map((l) => ({ need: 'pick', mon: /mon:"([^"]+)"/.exec(l)[1] }));
-  const bad = C.filter((sp) => { const n = {}; rows.filter((l) => Z.beatQuestStarterLineOk(l, c(sp))).forEach((l) => { const w = l.mon.split(':')[0]; n[w] = (n[w] || 0) + 1; }); return n.pick !== 1 || n.j1 !== 2 || n.j2 !== 2; });
-  ok('31体のどれを選んでも、性格の行がちょうど1つずつ出る(第1話1・第2話2・第3話2)', rows.length === 12 && !bad.length, `${rows.length}行 ${bad.join(' ')}`);
+  const bad = C.filter((sp) => { const n = {}; rows.filter((l) => Z.beatQuestStarterLineOk(l, c(sp))).forEach((l) => { const w = l.mon.split(':')[0]; n[w] = (n[w] || 0) + 1; }); return n.pick !== 1 || n.j1 !== 3 || n.j2 !== 2; });
+  ok('31体のどれを選んでも、性格の行がちょうど1つずつ出る(第1話1・第2話1・第3話2・第5話2)', rows.length === 14 && !bad.length, `${rows.length}行 ${bad.join(' ')}`);
   ok('2戦目が宝箱の時とそうでない時の行は、片方だけ出る', Z.beatQuestStarterLineOk({ second: 'mimic' }, c('Mocchi', 'mimic')) && !Z.beatQuestStarterLineOk({ second: 'foe' }, c('Mocchi', 'mimic')) && !Z.beatQuestStarterLineOk({ second: 'mimic' }, c('Mocchi')) && Z.beatQuestStarterLineOk({ second: "foe" }, { has: false, pickSp: "" }));
-  ok('名前と色を聞く行(lookHere)は、第1〜3話に1つずつ', (ch1.match(/lookHere:true/g) || []).length === 3 && (src.match(/lookHere:true/g) || []).length === 3);
+  ok('名前と色を聞く行(lookHere)は、第1・3・5話に1つずつ', (ch1.match(/lookHere:true/g) || []).length === 3 && (src.match(/lookHere:true/g) || []).length === 3);
   ok('まだ聞いていない印(ask)は、読み直しても残る・知らない値は捨てる', same(Z.beatQuestNormalizeParty({ look: { Mocchi: { ask: 2 }, Tiger: { ask: 1, name: 'とら' }, Suezo: { ask: 9 } } }).look, { Mocchi: { ask: 2 }, Tiger: { name: 'とら', ask: 1 } })); }
 
 // 6. デバッグの「ビートクエストのセーブを消す」
 const allKeys = new Set();
 for (const f of fs.readdirSync(path.join(ROOT, P)).filter((f) => f.endsWith('.jsx'))) for (const m of read(P + f).matchAll(/'(mh_beat_quest_[a-z0-9_]+)'/g)) allKeys.add(m[1]);
 // 12/17 全員1から: 前の _v1(装備の4つ)は読まない・消さない(ダンジョンの共通の装備へ写す元として残す)
-const KEEP = ['mh_beat_quest_play_v1', 'mh_beat_quest_wield_see_v1', 'mh_beat_quest_train_daily_v1', 'mh_beat_quest_train_intro_v1', 'mh_beat_quest_rank_v1', 'mh_beat_quest_preview_proto', 'mh_beat_quest_gear_v1', 'mh_beat_quest_loadout_v1', 'mh_beat_quest_gear_book_v1', 'mh_beat_quest_mats_v1'];
+const KEEP = ['mh_beat_quest_play_v1', 'mh_beat_quest_wield_see_v1', 'mh_beat_quest_train_daily_v1', 'mh_beat_quest_train_intro_v1', 'mh_beat_quest_rank_v1', 'mh_beat_quest_preview_proto', 'mh_beat_quest_gear_v1', 'mh_beat_quest_loadout_v1', 'mh_beat_quest_gear_book_v1', 'mh_beat_quest_mats_v1', 'mh_beat_quest_volume_v1']; // 最後は専用の音量(12/28)。遊んだ中身ではなく設定なので、始めからにしても残す
 const NEW_EQUIP_KEY = 'mh_beat_quest_story_equip_v1';
 // 12/24 武器と技の作り直し: 新しい武器と持ち方のキー2つ(39-beat-quest-arm.jsx)と、合体技の覚え書き1つ(39-beat-quest-combo.jsx)
 const NEW_ARM_KEYS = ['mh_beat_quest_weapons_v3', 'mh_beat_quest_wield_v3', 'mh_beat_quest_combo_v1', 'mh_beat_quest_farm_v1'], RESUME_KEY = 'mh_beat_quest_resume_v1', GUIDE_KEY = 'mh_beat_quest_guide_v1'; // 途中で閉じた話の続き・案内をやめた印(12/27)
