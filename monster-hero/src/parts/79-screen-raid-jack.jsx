@@ -324,6 +324,8 @@ const RaidJackRankingList = ({ onClose, eventId, initialTab = 'a', initialTier =
             <p className="-mt-1 text-[11px] font-bold text-slate-300">1番乗りを目指そう！</p>
           </div>
         )}
+        {/* 名前を長く出せるように、数の単位は行ごとに書かず、列の上に1回だけ */}
+        {Array.isArray(rows) && rows.length > 0 && <div className="unit">与えたダメージ</div>}
         <RaidJackRankingRows rows={rows} myId={myId} renderPlace={renderPlace} renderIcon={renderIcon} cardClass={cardClass} />
       </div>
     </ModalSheet>
