@@ -61,8 +61,8 @@ const BEAT_QUEST_ARMOR_FORM_OF = Object.freeze({
   twin_bell: 'bell', hold_staff: 'staff', flick_wing: 'feather', metronome: 'gear',
 });
 // 付ける枠の形とは別の絵を使う品(r1226-295)。武器の名前と絵だった「太鼓のばち」は、小太鼓の飾りにした
-const BEAT_QUEST_ARMOR_ART_FROM = Object.freeze({ drum_stick: 'inst-drum', plain_sword: 'arm-armband' });
-const BEAT_QUEST_ARMOR_ART_TOP = Object.freeze({ 'arm-armband': 4 }); // Ⅴから上の絵がまだ無い物(ぽっけの新しい絵・r1226-298)。上の位も、ここまでの絵で出す
+const BEAT_QUEST_ARMOR_ART_FROM = Object.freeze({ drum_stick: 'inst-drum', plain_sword: 'arm-armband', combo_gauntlet: 'arm-fingerless', twin_bell: 'inst-twinbell', bell_charm: 'inst-bell', hold_staff: 'inst-fork', feather_charm: 'charm-feathercharm', heavy_shield: 'chest-towershield' });
+const BEAT_QUEST_ARMOR_ART_TOP = Object.freeze({ 'arm-armband': 4, 'arm-fingerless': 4, 'inst-twinbell': 4, 'inst-fork': 4, 'charm-feathercharm': 4, 'chest-towershield': 4 }); // Ⅴから上の絵がまだ無い物(ぽっけの新しい絵・r1226-298)。上の位も、ここまでの絵で出す
 // 1品の絵の置き場所(images/beat-quest-armor/<枠>-<形>-<位>.webp・形 × 位・台帳 r1217-009)。形の無い物は ''(今の絵のまま)。
 //   位 Ⅰ〜Ⅳ は -N・-U・-R・-L(前のレア度の4枚)、Ⅴ〜ⅩⅣ は -t05〜-t14(Ⅺ〜ⅩⅣ は 12/19)。画面は 39-beat-quest-gear-ui.jsx の bqgArmorArt(同じ並び)
 const beatQuestArmorArtOf = (it) => {

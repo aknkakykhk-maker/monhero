@@ -24,8 +24,8 @@ const beatQuestGcMoveGo = (fromUid, id, toUid, drop = '') => beatQuestGcGrow('in
 
 // ── 画面 ──
 // 作る品の一覧に出す短い名前(押すと、上に正式な名前が大きく出る)
-const BEAT_QUEST_GC_SHORT = Object.freeze({ wood_shield: '盾', leather_vest: '胸当て', traveler_scarf: '外套', cursed_mask: '呪い仮面', heavy_shield: '重盾', stone_pendant: '胸飾り', plain_sword: '剣', ribbon: 'リボン', plain_charm: '草守り', bell_charm: '鈴守り', feather_charm: '羽守り', flick_wing: '羽ペン', heal_flower: '癒しの野花', wood_bangle: '腕輪',
-  acorn_charm: 'どんぐり', combo_gauntlet: '連打手甲', gamble_ring: '賭け指輪', hold_staff: '長押し杖', drum_stick: '小太鼓', metronome: '拍子計', twin_bell: '二刀鈴', kiki_ribbon: 'ききリボン' });
+const BEAT_QUEST_GC_SHORT = Object.freeze({ wood_shield: '盾', leather_vest: '胸当て', traveler_scarf: '外套', cursed_mask: '呪い仮面', heavy_shield: '大盾', stone_pendant: '胸飾り', plain_sword: '腕章', ribbon: 'リボン', plain_charm: '草守り', bell_charm: '鈴守り', feather_charm: '羽守り', flick_wing: '羽ペン', heal_flower: '癒しの野花', wood_bangle: '腕輪',
+  acorn_charm: 'どんぐり', combo_gauntlet: '指ぬき', gamble_ring: '賭け指輪', hold_staff: '長押し音叉', drum_stick: '小太鼓', metronome: '拍子計', twin_bell: '二つ鈴', kiki_ribbon: 'ききリボン' });
 const BEAT_QUEST_GC_INSC_SAY = Object.freeze({ atk: '与えるダメージが増える', hp: 'ライフの上限が増える', guard: '防御が増える', hold: '長押しの成績が上がる', flick: 'フリックの成績が上がる', outer: '外側のレーンの成績が上がる', marv: 'MARVELOUS が多いほど、与えるダメージが増える', great: 'GREAT の成績が上がる', full: 'フルコンボの時、与えるダメージが増える' });
 const beatQuestGcInscName = (id) => bqgStatCaption((BEAT_QUEST_INSC_BY_ID[id] || {}).name || '');
 const beatQuestGcInscText = (x, it) => `${beatQuestGcInscName(x.id)} +${beatQuestGcInscPct(x, it)}%`;

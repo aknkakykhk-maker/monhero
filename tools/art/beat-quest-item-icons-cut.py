@@ -9,7 +9,7 @@ ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
 SRC = os.path.join(ROOT, 'tools', 'art-sources', 'beat-quest', 'item-icons-2026-12-27', 'received')
 OUT = os.path.join(ROOT, 'monster-hero', 'images', 'beat-quest-armor')
 SIZE, FIT = 256, 250  # 腕輪と形が近いので、ほかの品(232)より枠いっぱいに寄せる(窓口 12/27)
-SLOT = {'armband': 'arm'}  # 絵の名前 → 枠。届いたら足す
+SLOT = {'armband': 'arm', 'fingerless': 'arm', 'twinbell': 'inst', 'fork': 'inst', 'feathercharm': 'charm', 'towershield': 'chest'}  # 絵の名前 → 枠
 
 def shrink(im, w, h):
     a = np.asarray(im, dtype=np.float64) / 255.0
