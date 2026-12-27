@@ -65,7 +65,7 @@ const art = { load(src) {
 const power = vm.runInNewContext(read('39-beat-quest-power-sheets')+'\n;BEAT_QUEST_POWER_SHEETS');
 const boost = vm.runInNewContext(read('24-battle-fx-boost-sheets')+'\n;BATTLE_FX_BOOST_SHEETS');
 const {draw,load,list,match,ko} = vm.runInNewContext([
-  line(turn, 'beatQuestPortBoss'), line(battle,'beatQuestSceneKo'),
+  line(turn, 'beatQuestPortBoss'), between(battle,'const beatQuestGentleNo','// 港と島の技の見え方'), line(battle,'beatQuestSceneKo'),
   between(battle,'const BEAT_QUEST_PORT_MOVES','const BeatQuestPortEffect'),
   '({draw:beatQuestPortDraw,load:beatQuestPortInks,list:BEAT_QUEST_PORT_MOVES,match:beatQuestPortMoveLook,ko:beatQuestSceneKo})',
 ].join('\n;\n'), {BEAT_QUEST_POWER_SHEETS:power,BATTLE_FX_BOOST_SHEETS:boost,beatQuestExArt:art});

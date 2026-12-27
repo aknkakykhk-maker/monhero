@@ -65,7 +65,6 @@ const BEAT_QUEST_FOE_RIG = (() => {
     turn(o, x, y, angle, weight / (1 + r / 90000));
   };
   return {
-    ...beatQuestIslandRigs(portRig, E, joint, tide, puff),
     // 波止のつぶ。水面は残し、胸の浮きから両腕に波が伝わる。
     port11: portRig(3.6, [.7, 2.5], (o, x, y, p) => {
       tide(o, y, p, 842);
@@ -73,6 +72,8 @@ const BEAT_QUEST_FOE_RIG = (() => {
       joint(o, 500 + side * 140, 478, side * (.05 * p.lag + .12 * p.k), E(104, 239, Math.abs(x - 500)) * E(410, 530, y) * (1 - E(755, 866, y)));
       puff(o, x, y, 494, 532, 135, .04 * p.beat);
     }, [238, 506]),
+    // 島の9体(39-beat-quest-island-stage.jsx)
+    ...(typeof beatQuestIslandRigs === 'function' ? beatQuestIslandRigs(portRig, E, joint, tide, puff) : {}),
     // 冠と両翼。水盤を軸に翼を開き、冠だけ一拍遅れる。
     port12: portRig(4, [1, 3], (o, x, y, p) => {
       const side = x < 500 ? -1 : 1;
