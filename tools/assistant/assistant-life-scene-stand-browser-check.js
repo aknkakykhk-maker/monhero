@@ -17,6 +17,7 @@
 //   縦 390・横 844・🔄横 667・小さい縦 375×667 で、4組(みゅあ・ももすけ/きき・ドラ/あつ・ソラシド/きゅうこ・えるびん)
 const { eachPage } = require('../browser/each-page'); // 大きさ・場面ごとの回を同時に進める(待ちが重なるだけ。確かめる項目は同じ・2026-12-06 ブラウザ検査の見直し)
 const http = require('http'), path = require('path'), fs = require('fs');
+const { settleClock } = require('./life-clock');
 const root = path.resolve(__dirname, '..', '..'), PORT = 9259;
 const { quietBootSeed, updateNoticeSeed, oneTimeNoticeSeed } = require(path.resolve(__dirname, '..', 'boot/quiet-boot-seed'));
 const { MIME, STORY_IDS, seed, toHome, waitFaces, finishTalk, pressLife } = require(path.resolve(__dirname, 'life-browser-shared'));
@@ -41,6 +42,7 @@ const PAIRS = [['mua', 'momosuke'], ['kiki', 'dra'], ['atsu', 'sorashido'], ['ky
   const errors = [];
   const open = async (w, h) => {
     const page = await browser.newPage({ viewport: { width: w, height: h }, deviceScaleFactor: SHOTS ? 2 : 1 });
+    await settleClock(page); // 時刻の変わり目をまたがない(life-clock.js)
     page.on('pageerror', e => errors.push(`${w}x${h}: ${e}`));
     await page.addInitScript(() => { window.__mhSupabaseStubbed = true; });
     await page.addInitScript(quietBootSeed()); await page.addInitScript(updateNoticeSeed()); await page.addInitScript(oneTimeNoticeSeed());

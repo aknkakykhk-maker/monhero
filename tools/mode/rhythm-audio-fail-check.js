@@ -97,6 +97,7 @@ const retryCheck = () => new Promise((resolve) => {
     const shot = async (n) => { if (!SHOT) return; fs.mkdirSync(SHOT, { recursive: true }); for (const [w, h] of [[390, 844], [320, 568], [844, 390]]) { await page.setViewportSize({ width: w, height: h }); await page.waitForTimeout(400); await page.screenshot({ path: path.join(SHOT, `${n}-${w}x${h}.png`) }); } await page.setViewportSize({ width: 390, height: 844 }); };
     // ①
     await start(); ok('① 失敗したら窓が出る', await waitWin('error', 9000)); let w = await win();
+    ok('① 曲が届かない時の文は、電波の文のまま', !!w && /曲を読み込めませんでした/.test(w.text) && /電波のよい所で/.test(w.text) && !/音の準備/.test(w.text), w && w.text);
     ok('① 「もう一度」と「曲選びへ戻る」が押せる', !!w && /もう一度/.test(w.text) && /曲選びへ戻る/.test(w.text) && w.top, JSON.stringify(w)); await shot('error');
     // 端末は縦のまま、縦横ボタンで画面を回したとき
     const how = await page.evaluate(() => applyScreenOrientation('landscape')); await page.waitForTimeout(700);
