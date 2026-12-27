@@ -573,7 +573,7 @@ check('超越の実シートはSafe Area内を縦スクロールでき、ボタ�
 check('プシュケー変換シートは低い画面でもSafe Area内を縦スクロールできる',
   // 2026-12-26 から共通の窓(ModalSheet)。中身だけが送れて、題と足のボタンはいつも見え、切り欠きの余白は窓の外側が持つ
   /<ModalSheet title="虹のプシュケーを変換" dataProps=\{\{'data-transcend-exchange-sheet':''\}\}/.test(source)
-    && /\.mh-msheet\{[^}]*padding:max\(14px,env\(safe-area-inset-top\)\)[^}]*env\(safe-area-inset-bottom\)/.test(source)
+    && /\.mh-msheet\{[^}]*padding:max\(14px,var\(--mh-sa-top,env\(safe-area-inset-top\)\)\)[^}]*var\(--mh-sa-bottom,env\(safe-area-inset-bottom\)\)/.test(source)
     && /\.mh-msheet-box\{[^}]*max-height:100%/.test(source) && /\.mh-msheet-bd\{[^}]*overflow-y:auto;overscroll-behavior:contain/.test(source));
 check('ヘルプに超越の項目がある',
   help.includes("id: 'transcendence'") && help.includes('MASU_TRANSCENDENCE: ') && help.includes('MASU_TRANSCEND_ENHANCE: '));

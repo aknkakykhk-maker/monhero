@@ -74,7 +74,7 @@ ok('動きだけを止める(光は残す・数えているあいだは止めな
 ok('リザルトとランキングの両方で、判定ごとの印を付けている',
   // 2026-11-23 リザルトの行は数え上げの時刻(--mh-row-d)と数(data-count-*)を持つようになった
   /<dt data-rhythm-judgment-row=\{id\}[^>]*>\{id\}<\/dt><dd data-rhythm-judgment-row=\{id\} className="text-right font-mono"[^>]*>\{view\.counts\[id\]\}<\/dd>/.test(game)
-  &&game.includes('<dt data-rhythm-judgment-row={id}>{id}</dt><dd data-rhythm-judgment-row={id} className="text-right font-mono">{rhythmJudgmentsWithNodes(rhythmRankingDetail.detail?.judgments,rhythmRankingDetail.detail?.nodeJudgments)[id]??0}</dd>')
+  &&game.includes('<dt><b data-rhythm-judgment-row={id}>{id}</b></dt><dd><b data-rhythm-judgment-row={id}>{rhythmJudgmentsWithNodes(rhythmRankingDetail.detail?.judgments,rhythmRankingDetail.detail?.nodeJudgments)[id]??0}</b></dd>')
   &&/data-rhythm-result-precise[^\n]{0,60}data-rhythm-judgment-row="JUST"/.test(game)
   &&/data-rhythm-ranking-precise[^\n]{0,60}data-rhythm-judgment-row="JUST"/.test(game));
 
@@ -244,8 +244,8 @@ ok('リザルトで難易度とコンボ数に色が付いている',
   &&/data-rhythm-max-combo className=\{`[^`]*\$\{rhythmComboTextColor\(view\.maxCombo\)\}`\}/.test(game));
 ok('ランキングでも難易度・ランク・コンボ数に色が付いている',
   /data-rhythm-difficulty-name className=\{`font-black \$\{rhythmDifficultyTextColor\(entry\.difficultyId\)\}`\}/.test(game)
-  &&/data-rhythm-rank-name className=\{`font-black \$\{RHYTHM_RANK_COLORS\[detailRank\]\}`\}/.test(game)
-  &&/data-rhythm-max-combo className=\{`font-black tabular-nums \$\{rhythmComboTextColor\(rhythmRankingDetail\.detail\?\.maxCombo\)\}`\}/.test(game));
+  &&/data-rhythm-rank-name className=\{RHYTHM_RANK_COLORS\[detailRank\]\}/.test(game)
+  &&/data-rhythm-max-combo className=\{rhythmComboTextColor\(rhythmRankingDetail\.detail\?\.maxCombo\)\}/.test(game));
   console.log(failed?`\n${failed}件のNGがあります`:'\nすべてOK');
   process.exit(failed?1:0);
 })();
