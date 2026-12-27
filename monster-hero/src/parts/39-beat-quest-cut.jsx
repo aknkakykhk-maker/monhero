@@ -37,8 +37,8 @@ const BEAT_QUEST_CUT_CSS = `
 .bqcut .fg .sh{filter:brightness(0)}.bqcut .fg .lt{opacity:0}.bqcut .fg .ey{opacity:0}
 .bqcut .nm{position:absolute;left:0;right:0;top:67%;margin:0;padding:9px 10px 11px;text-align:center;color:#fff3d6;border:0 solid transparent;border-image:url('images/ui/beat-quest-battle/battle-threat.png') 24 fill / 12px / 0 stretch;opacity:0}
 .bqcut .nm small{display:block;font:900 13px/1.3 var(--bq-serif);color:#ffd58a;letter-spacing:.2em}
-.bqcut .nm b{display:block;font:900 min(8.6cqw,34px)/1.2 var(--bq-serif);word-break:keep-all;overflow-wrap:anywhere;text-wrap:balance}
-.bqcut.boss .nm{top:70%;padding:12px 10px 15px}.bqcut.boss .nm b{font-size:min(12cqw,50px)}
+.bqcut .nm b{display:block;font:900 min(8.6cqw,34px,calc(90cqw/var(--n)))/1.2 var(--bq-serif);white-space:nowrap}
+.bqcut.boss .nm{top:70%;padding:12px 10px 15px}.bqcut.boss .nm b{font-size:min(12cqw,50px,calc(90cqw/var(--n)))}
 @container bqcut (min-aspect-ratio:1/1){.bqcut .fg{top:5%;height:66%}.bqcut.boss .fg{top:0;height:74%}.bqcut .nm{top:72%;padding:6px 10px 8px}.bqcut.boss .nm{top:70%;padding:6px 10px 9px}.bqcut .nm b{font-size:min(5cqw,34px)}.bqcut.boss .nm b{font-size:min(6cqw,46px)}}
 `;
 // 今見えている、いちばん大きい絵(img か CSS の背景)を探して、見えているとおりの置き方で写す。波の「ゆがみ」を作るのに使う。読み終わるまでは null(ゆがみ無しで進む)
@@ -112,7 +112,7 @@ const beatQuestCut = async (opt, swap) => {
     if (show) {
       while (!me.fast && !art && now() < T.hit + 500) await frame(); const late = Math.max(0, now() - T.hit); se.forEach((x) => { if (!x.done && x.at >= T.hit) x.at += late; });
       if (bgSrc) put('bg').style.setProperty('--bg', bgSrc); const bg = el.querySelector('.bg'), hl = put('hl'), r1 = put('rg'), r2 = put('rg r2'); fg = put('fg', 'div'); const mk = (cls, u) => { const n = put(cls, 'img', fg); n.src = u; n.alt = ''; n.draggable = false; return n; }; mk('sh', src); lt = mk('lt', src); const ey = stage && stage.art.glow ? mk('ey', stage.art.glow) : null;
-      nm = put('nm', 'p'); if (boss) put('', 'small', nm).textContent = 'ボス'; put('', 'b', nm).textContent = foe.name || beatQuestMonName(foe.look || foe.sp);
+      nm = put('nm', 'p'); if (boss) put('', 'small', nm).textContent = 'ボス'; { const t = String(foe.name || beatQuestMonName(foe.look || foe.sp)); put('', 'b', nm).textContent = t; nm.style.setProperty('--n', Math.max(1, Array.from(t).length)); } // 名前は1行。長さに合わせて字を小さくする
       if (T.rise) { await until(T.rise); ring(now()); play(fg, [{ opacity: 0, transform: 'scale(.62) translateY(-6%)' }, { opacity: 1, transform: 'scale(.7) translateY(-4%)' }], 170, { easing: 'ease-out' }); if (ey) play(ey, [{ opacity: 0 }, { opacity: 1 }], 240); play(hl, [{ opacity: 0 }, { opacity: 0.45 }], 260); }
       await until(T.hit + late); ring(now()); const from = T.rise ? 'scale(.7) translateY(-4%)' : 'scale(1.5) translateY(6%)';
       play(fg, [{ opacity: 1, transform: from }, { opacity: 1, transform: 'scale(1.07,.95)', offset: 0.55 }, { opacity: 1, transform: 'none' }], boss ? 190 : 140, { easing: 'cubic-bezier(.2,.8,.3,1)' }); play(hl, [{ opacity: 0.45 }, { opacity: 1 }], 120); if (bg) play(bg, [{ opacity: 0 }, { opacity: 0.34 }], 240);
