@@ -49,6 +49,21 @@ const CHANGELOG = [
     ],
   },
   {
+    date: "2026-12-27 08:58", type:'fix', group:'rhythm', title:'音とずれていた「魔窟の旋律」など4曲を直しました', status:'new',
+    items:[
+      '「だって、すきだもん…」「魔窟の旋律」「Wrath of the Thorn King」「FREEDOM DiVE↓」は、ノーツが曲の音とずれていました。曲の拍に合わせて、全部の難易度の譜面を作り直しました。難しさは今までとほぼ同じです。',
+      '「だって、すきだもん…」のレベルは EASY Lv.8 ／ NORMAL Lv.9 ／ HARD Lv.16 ／ EXPERT Lv.25 ／ MASTER Lv.31 ／ HELL Lv.46 です。',
+      '「だって、すきだもん…」のノーツ数は 207 ／ 240 ／ 321 ／ 388 ／ 497 ／ 453 です。',
+      '「魔窟の旋律」のレベルは EASY Lv.7 ／ NORMAL Lv.9 ／ HARD Lv.17 ／ EXPERT Lv.22 ／ MASTER Lv.28 ／ HELL Lv.36 です。',
+      '「魔窟の旋律」のノーツ数は 216 ／ 258 ／ 433 ／ 444 ／ 463 ／ 493 です。',
+      '「Wrath of the Thorn King」のレベルは EASY Lv.6 ／ NORMAL Lv.7 ／ HARD Lv.11 ／ EXPERT Lv.15 ／ MASTER Lv.20 ／ HELL Lv.43 です。',
+      '「Wrath of the Thorn King」のノーツ数は 108 ／ 125 ／ 168 ／ 204 ／ 246 ／ 331 です。',
+      '「FREEDOM DiVE↓」のレベルは EASY Lv.17 ／ NORMAL Lv.24 ／ HARD Lv.25 ／ EXPERT Lv.33 ／ MASTER Lv.39 ／ HELL Lv.74 です。',
+      '「FREEDOM DiVE↓」のノーツ数は 415 ／ 527 ／ 547 ／ 710 ／ 738 ／ 820 です。',
+      '今までの自己ベストとランキングの記録は、そのまま残ります。',
+    ],
+  },
+  {
     date: "2026-12-27 06:52", type:'fix', group:'rhythm', title:'音とずれていた曲を、もう4曲直しました', status:'new',
     items:[
       '「Sparkling Pink Overture」「きみ待ち♡ループ」「もう一つの世界へ」と「Erfolg」の原曲版は、ノーツが曲の音とずれていました。曲の速さに合わせて、全部の難易度の譜面を作り直しました。難しさは今までとほぼ同じです。',
@@ -2890,13 +2905,13 @@ const CHANGELOG = [
   },
   // 新曲「だって、すきだもん…」(2026-12-09 社長 r1209-004・もものセカンドシングル。歌詞カードあり。難易度はビート部に任せる → challengeFactor 0.93。ビートP500)
   {
-    date: "2026-12-09 19:19", type:'content', group:'rhythm', status:'new',
+    date: "2026-12-09 19:19", seenAliases:['content-cwgruv'], type:'content', group:'rhythm', status:'new',
     title:'新曲「だって、すきだもん…」を追加しました',
     image:'images/song-art/datte-sukidamon.jpg?v=1149e6b94c00',
     items:[
       'モンヒロビートに、ももの2曲目「だって、すきだもん…」（2分02秒・BPM 208）を追加しました。',
       'レベルは EASY Lv.8 ／ NORMAL Lv.9 ／ HARD Lv.16 ／ EXPERT Lv.24 ／ MASTER Lv.31 ／ HELL Lv.42 です。',
-      'ノーツ数は 207 ／ 239 ／ 329 ／ 392 ／ 456 ／ 455 です。',
+      'ノーツ数は 207 ／ 240 ／ 321 ／ 388 ／ 497 ／ 453 です。',
       '曲選びでジャケットを大きく開くと、次のページで歌詞カードが見られます。',
       'この曲はビートP500で買えます。曲選びの「🔒 500P」か、ビートP交換所の「曲」から買えます。',
     ],
@@ -13915,12 +13930,12 @@ const CHANGELOG = [
   },
   {
     // 2026-10-05 ユーザー指示(mp3とジャケット)。歯ごたえは自動のままとユーザーが決めた
-    date: "2026-10-05 19:49", type:'update', title:'新曲「Wrath of the Thorn King」を追加しました', group:'rhythm', idTitle:'モンヒロビート：新曲「Wrath of the Thorn King」を追加しました', status:'new',
+    date: "2026-10-05 19:49", seenAliases:['update-1vyqyr3'], type:'update', title:'新曲「Wrath of the Thorn King」を追加しました', group:'rhythm', idTitle:'モンヒロビート：新曲「Wrath of the Thorn King」を追加しました', status:'new',
     image: 'images/song-art/wrath-of-the-thorn-king.jpg?v=e65c5105b221',
     items:[
       'モンヒロビートに「Wrath of the Thorn King」（茨の王の怒り・1分36秒）を追加しました。曲えらびからすぐ遊べます。',
       'レベルは EASY Lv.5 ／ NORMAL Lv.7 ／ HARD Lv.9 ／ EXPERT Lv.16 ／ MASTER Lv.22 です。',
-      'ノーツ数は 106 ／ 124 ／ 166 ／ 201 ／ 229 です。',
+      'ノーツ数は 108 ／ 125 ／ 168 ／ 204 ／ 246 です。',
       '曲が進むにつれてテンポがじわじわ速くなっていく曲です。ノーツもその速さに合わせて流れてきます。',
     ],
     assistantNotice: { id:'update_notice_wrath_of_the_thorn_king_v1', type:'content' },
@@ -16548,12 +16563,12 @@ const CHANGELOG = [
   },
   {
     // 2026-09-24 ユーザー指示「この2曲をモンビーに実装して」。歯ごたえ1.6はユーザーが決めた(「もっと難しく」)
-    date: "2026-09-24 22:50", type:'update', title:'新曲「魔窟の旋律」を追加しました', group:'rhythm', idTitle:'モンヒロビート：新曲「魔窟の旋律」を追加しました', status:'new',
+    date: "2026-09-24 22:50", seenAliases:['update-1g4bni6'], type:'update', title:'新曲「魔窟の旋律」を追加しました', group:'rhythm', idTitle:'モンヒロビート：新曲「魔窟の旋律」を追加しました', status:'new',
     image: 'images/song-art/makutsu-no-senritsu.jpg?v=fdac185e6f69',
     items:[
       'モンヒロビートに「魔窟の旋律」（2分28秒）を追加しました。曲えらびからすぐ遊べます。',
       'レベルは EASY Lv.8 ／ NORMAL Lv.10 ／ HARD Lv.19 ／ EXPERT Lv.23 ／ MASTER Lv.27 です。',
-      'ノーツ数は 273 ／ 316 ／ 432 ／ 473 ／ 536 です。',
+      'ノーツ数は 216 ／ 258 ／ 433 ／ 444 ／ 463 です。',
       '暗い洞窟の奥へ進んでいくような、重くて緊張感のある曲です。',
     ],
     assistantNotice: { id:'update_notice_makutsu_no_senritsu_v1', type:'content' },
@@ -18870,13 +18885,13 @@ const CHANGELOG = [
     // 経緯と数字は docs/spec/RHYTHM_MODE.md「19曲目 FREEDOM DiVE↓」。
     // お知らせにジャケットを出す(image)のも、このときのユーザー指示
     //   「今後の新曲更新はお知らせにジャケット画もつけて」。
-    date: "2026-09-13 12:10", type:'update', title:'新曲「FREEDOM DiVE↓」を追加しました', group:'rhythm', idTitle:'モンヒロビート：新曲「FREEDOM DiVE↓」を追加しました', status:'new',
+    date: "2026-09-13 12:10", seenAliases:['update-12rgbu0'], type:'update', title:'新曲「FREEDOM DiVE↓」を追加しました', group:'rhythm', idTitle:'モンヒロビート：新曲「FREEDOM DiVE↓」を追加しました', status:'new',
     image: 'images/song-art/freedom-dive.jpg?v=8541349e07f8',
     items:[
       'モンヒロビートに「FREEDOM DiVE↓」（2分25秒）を追加しました。曲えらびからすぐ遊べます。',
       'BPM222.22の高速曲です。5つの難易度すべてが、いままででいちばん難しい譜面になりました。',
       'レベルは EASY Lv.16 ／ NORMAL Lv.24 ／ HARD Lv.28 ／ EXPERT Lv.39 ／ MASTER Lv.41 です。',
-      'ノーツ数は 375 ／ 474 ／ 556 ／ 732 ／ 804 です。',
+      'ノーツ数は 415 ／ 527 ／ 547 ／ 710 ／ 738 です。',
       'この曲はEASYとNORMALでも16分（最短0.067秒の間隔）が出ます。ほかの曲では8分までなので、いちばん大きな違いはここです。ただし押す種類は難易度ごとの決まりどおりで、EASYにフリックやスライドは出ません。',
       'MASTERは毎秒5.75ノーツで、全曲でいちばん濃い譜面です。いちばん詰まったところは4秒で36回押します。',
       'Lv.の上限（これまで50）をなくしました。Lv.は「忙しさ」にそのまま比例する数字なので、上限で頭打ちになると、もっと難しい曲が来たときに区別がつかなくなるためです。ほかの曲のLv.は1つも変わっていません。',
