@@ -1,8 +1,9 @@
 # モンヒロ｜いま何をしてる？
 
-02:10 JST 確認 · 12月28日
+02:50 JST 確認 · 12月28日
 
 ## 最新状況（以下の過去の記録より優先）
+- **02:50 JST（12/28）照合**：main `a77dd12d` 不変。新戦闘曲 [#11219 CI52140626507](https://github.com/aknkakykhk-maker/monhero/actions/runs/52140626507) 成功、取り込み待ち。合体技図鑑 [#11234 CI52144703660](https://github.com/aknkakykhk-maker/monhero/actions/runs/52144703660) 成功。PR本文で影は仮絵と明記（`who-*.webp` 7点）、納品した正本 `bq_combo_unknown.png` の差し替えは未確認。新候補#11233 技名台詞、#11235ビークエ音量、#11236コンテンツ別音量、#11237体験版終わりなどは窓口側。通常公開は別、追加判断なし、ぽっけ担当稼働0体。
 - **02:10 JST（12/28）照合**：main `a77dd12d` 不変。第1話・途中再開・EX円陣の [Pages 52139937007](https://github.com/aknkakykhk-maker/monhero/actions/runs/52139937007) 成功。新戦闘曲 #11219 CI52140626507実行中、窓口側の検査待ち。通常公開・iPhone実機未確認。ぽっけ側制作残0、本人判断不要。
 - **01:50 JST（12/28）照合**：main `a77dd12d` [#11229](https://github.com/aknkakykhk-maker/monhero/pull/11229) に第1話の仲間の流れ・途中再開・EX円陣が入った。[Pages 52139937007](https://github.com/aknkakykhk-maker/monhero/actions/runs/52139937007) は実行中。新曲#11219 最新 `a4a0998c` CI52140626507待ち。新候補#11230 戦闘演出、#11231 敵の影、#11232 第1話の案内は窓口側。通常公開・実機確認は別。ぽっけ担当制作残0、影1枚のゲーム組み込み未確認、追加判断不要。
 - **01:15 JST（12/28）完了**：窓口の新規依頼 `00-combo-shadow-20261228-claude.md`、未発見の合体技一覧の影1枚を制作。[art/inbox PNG](https://github.com/aknkakykhk-maker/monhero/commit/81a0ae6febdb1ab39d889a077998bec01997478b) と [窓口引き継ぎ](https://github.com/aknkakykhk-maker/monhero/blob/chappy/beat-quest-handoff/docs/progress/beat-quest-handoff/requests/pokke-combo-shadow-20261228-done.md) 完了。1000×1000 RGBA、原画の可視画素一致・縮小なし、足元5%・背景透明確認。本人へ絵とリンク送付。合体技映像は再開せず。ぽっけ側の制作残0、稼働サブエージェント0体（単品制作）。窓口の組み込み待ち、追加決裁不要。
