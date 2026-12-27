@@ -22,7 +22,7 @@
 2. 音: 題の曲を声なしの曲へ(`BeatQuestTitle` の `playBGM('melo_brand_new_sky')`)。お母さんの歌がだめなら `tools/audio/beat-quest-title-mix.js` の1行を替えて作り直す。返事はネイロくん(session_0113GBaCQtGe9dvJTZM4qZik)から
 3. 効果音がゲームの中で鳴るかを確かめる(ネイロくんの `claude/neiro-bq-hit-se` が入った後)
 4. 旅の絵を見返す入口(回想)・字1.2倍・iPhone での重さ
-5. `home-layout-check.js` の NG 2件(横とタブレット縦で、上の帯の「プロフィール・設定・お知らせ」が覆われる)。原因はまだ分からない。main でも出るかを比べる
+5. `home-layout-check.js` は、ビルドと同時に回した時だけ NG が2件出た。単独で回し直したら全部通った(158件)
 6. `node tools/run-checks.js --changed` は全部は回していない。撮り比べの控えも要る
 7. 更新履歴とヘルプ(公開の PR に合わせる)。main に入ったら、ビークエくん137・エンくん・ネイロくんへ知らせる
 
