@@ -43,8 +43,23 @@ const stallCheck = () => new Promise((resolve) => {
     ok('⑥ 途中で止まった・返事が来ない時は打ち切る', stop === '打ち切り' && hang === '打ち切り', `${stop}・${hang}`); srv.closeAllConnections(); srv.close(resolve);
   });
 });
+// ⑧ 同じ曲をもう一度取りに行った時、返事(応答ヘッダー)が来るまで、前に読み終えた数字(満タン)を出さない。GitHub Pages から読む道。置き場の道は tools/boot/asset-storage-check.js --part base
+const retryCheck = () => new Promise((resolve) => {
+  const part = (f) => fs.readFileSync(path.join(process.env.MH_CHECK_PARTS || path.join(ROOT, 'monster-hero/src/parts'), f), 'utf8');
+  const far = part('13-asset-source.jsx'), src = part('14-audio.jsx'), a0 = far.indexOf('const MH_LOAD_PROGRESS'), a1 = far.indexOf('})();', a0);
+  const from = src.indexOf('  const AUDIO_STALL_MS = 20000;'), to = src.indexOf('  const loadBuffer = (key', from);
+  if (a0 < 0 || a1 < 0 || from < 0 || to < 0) { ok('⑧ 控えと取り寄せの関数を切り出せる', false); resolve(); return; }
+  const note = new Function(`${far.slice(a0, a1 + 5)};return MH_LOAD_PROGRESS;`)(), sizes = [100000, 200000]; let asked = 0;
+  const srv = require('http').createServer((q, a) => { const n = asked++, body = Buffer.alloc(sizes[n], 7); setTimeout(() => { a.writeHead(200, { 'content-length': body.length }); a.write(body.subarray(0, 50000)); setTimeout(() => a.end(body.subarray(50000)), n ? 300 : 0); }, n ? 600 : 0); }).listen(0, async () => {
+    const get = new Function('audioUrlWithKey', 'MH_LOAD_PROGRESS', `${src.slice(from, to)};return fetchAudioBytes;`)((u) => `http://127.0.0.1:${srv.address().port}/${u}`, note), rest = (ms) => new Promise((r) => setTimeout(r, ms)), now = () => { const v = note.of('song'); return v ? `${v.got}/${v.size}` : 'なし'; };
+    await get('song'); const first = now(), job = get('song'); await rest(300); const wait = now(); await rest(450); const mid = now(); await job; const last = now();
+    ok('⑧ 二度目の取得で返事が遅れている間、前の満タンの数字は消え、届き始めたら新しい大きさで数え直す', first === '100000/100000' && wait === 'なし' && mid === '50000/200000' && last === '200000/200000', JSON.stringify({ first, wait, mid, last }));
+    srv.closeAllConnections(); srv.close(resolve);
+  });
+});
 (async () => {
-  await stallCheck();
+  await stallCheck(); await retryCheck();
+  if (process.argv.includes('--fetch-only')) { console.log(ng ? `\n${ng}件のNGがあります` : '\nすべてOK'); process.exit(ng ? 1 : 0); } // 画面を開かずに ⑥⑧ だけ見る
   const browser = await chromium.launch({ executablePath: fs.existsSync('/opt/pw-browsers/chromium') ? '/opt/pw-browsers/chromium' : undefined, args: ['--autoplay-policy=no-user-gesture-required'] });
   try {
     const context = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, deviceScaleFactor: SHOT ? 2 : 1 });
