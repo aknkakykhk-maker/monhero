@@ -825,6 +825,10 @@
       "role": "ビートクエストの物語を途中で閉じた時の続き(点検 N11・2026-12-27): 新しいキー mh_beat_quest_resume_v1 の形と読み書き・戦いの区切りで覚える beatQuestResumeWatch・組み直して始める beatQuestResumeGo・「続きから / 最初から」の窓 BeatQuestResumeHost"
     },
     {
+      "file": "39-beat-quest-trial-bye.jsx",
+      "role": "ビートクエスト体験版の終わりの1枚(点検 N35・2026-12-27): 第1章の最後の話を初めて終えた時に出る BeatQuestTrialByeHost。旅のなかまと、まだ遊べる物(クエストバトル・修行の場・合体技)への入口。保存は増やさない"
+    },
+    {
       "file": "39-multi-stamp.jsx",
       "role": "マルチのスタンプ(顔×言葉)。持ち物・よく使う枠・送る間隔(MULTI_STAMP)・ビートP交換所の品と交換・マイスタンプの画面。ビートのマルチとカードのマルチから使う"
     },
