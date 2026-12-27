@@ -1,6 +1,6 @@
 // ── 合体技の場面 t01(モッチー + ライガー + スエゾー) ──
 // 話(社長 r1223-649): ライガーの雷撃で敵がビリビリしびれる → モッチーの桜吹雪が、敵を空へ吹き飛ばす → スエゾーがテレポートで空の敵のそばへ飛び、しっぽで地面へ叩きつける
-// 掛け合い(中庭の思い出 → 「走るぞ」)→ 1 雷撃(数字1)→ 2 桜吹雪(数字2)→ 3 フッと消える → 4 空に現れる → 5 しっぽ → 6 地面が割れる(大きい数字)→ 7 どや! 1カットに起きる事は1つ
+// 掛け合い(スエゾーが敵にびびる → だれがとどめを刺すかの張り合い → ライガーが前へ出る)→ 1 雷撃(数字1)→ 2 桜吹雪(数字2)→ 3 フッと消える → 4 空に現れる → 5 しっぽ → 6 地面が割れる(大きい数字)→ 7 どや! 1カットに起きる事は1つ
 // 役: ライガー = しびれさせる / モッチー = 飛ばす / スエゾー = 飛んで、叩き落とす
 const BEAT_QUEST_SCENE_T01 = Object.freeze({
   flow: [[0, 500, 0, 2300], [500, 900, 1, 2100], [900, 1200, 2, 1700], [1200, 1600, 3, 1900], [1600, 2000, 4, 1900], 'N', [2000, 7500]], again: [2260, 6890] /* 掛け合いと合わせて9秒まで */, key: [4300, 6200], hits: [2440, 3400, 5500],
@@ -38,10 +38,10 @@ const BEAT_QUEST_SCENE_T01 = Object.freeze({
       const [x, y0, h] = at, foot = y0 - (wide ? h * 0.2 : 0), z = Math.min(h, wide ? H * 0.58 : W * 0.73), d = Math.min(h * 0.46, z * (wide ? 0.4 : 0.35)), by = foot - z * 0.24, up = Math.sin(T / 190); K.shadow(x - d, z * 0.2, 0.45, by); moc(x - d, by - z * 0.012 * Math.abs(up), z * 0.78, { arm: 1.9 + 0.08 * up, rot: -0.1, legs: 0.12 }); K.shadow(x + d, z * 0.16, 0.45, by); suezo(x + d, by, z * 0.84, { rot: 0.13 + 0.012 * br, look: [-0.15, 0.05], lid: 0.2, open: 0.1 + 0.05 * Math.abs(up), tail: -0.14 + 0.03 * br });
       K.shadow(x - z * 0.03, z * 0.42, 0.5, foot + z * 0.03); tiger(x - z * 0.03, foot + z * 0.03, z * 0.98, { look: 'roar', sy: 1 + 0.008 * br, pose: { head: [0.02 * br, 0, -8], tail: [0.25 + 0.12 * Math.sin(T / 170)], fl: [0.08], fr: [-0.06] } }); return; }
 
-    if (t <= 500) { // スエゾーが、思い出を話しだす。3体がならんで、奥に敵
-      const foot = H * (wide ? 0.93 : 0.77), z = M * (wide ? 0.8 : 0.62); cover(A.bg, 1.3, 0, -H * 0.03); const ex = wide ? W * 0.9 : W * 0.86, ey = H * (wide ? 0.68 : 0.5); K.shadow(ex, M * 0.08, 0.35, ey); limp(foe, ex, ey, M * 0.25, { bend: 0.05 * Math.sin(T / 200) });
-      const tx = cx + M * (wide ? 0.62 : 0.27), mx = cx - M * (wide ? 0.62 : 0.29); K.shadow(mx, z * 0.3, 0.4, foot - M * 0.12); moc(mx, foot - M * 0.12, z * 0.95, { arm: 0.15, sy: 1 + 0.012 * br }); K.shadow(tx, z * 0.4, 0.4, foot - M * 0.12); tiger(tx, foot - M * 0.12, z, { look: 'side', pose: { tail: [0.12 * Math.sin(T / 190)] } });
-      K.shadow(cx, z * 0.3, 0.45, foot + M * 0.06); suezo(cx, foot + M * 0.06, z * 1.02, { look: [0.3 * Math.sin(T / 500), -0.75], open: 0.12 + 0.12 * Math.abs(Math.sin(T / 95)), lid: 0.1, tail: 0.06 * br }); return; }
+    if (t <= 500) { // スエゾーが、奥の敵を見て、びびる(小さくふるえる)。3体がならぶ。敵は、だれの頭にも隠れない所に
+      const foot = H * (wide ? 0.93 : 0.77), z = M * (wide ? 0.8 : 0.62); cover(A.bg, 1.3, 0, -H * 0.03); const ex = wide ? W * 0.93 : W * 0.5, ey = H * (wide ? 0.66 : 0.47), eh = M * (wide ? 0.3 : 0.36), shy = M * 0.004 * Math.sin(T / 16); K.shadow(ex, eh * 0.32, 0.35, ey); limp(foe, ex, ey, eh, { bend: 0.05 * Math.sin(T / 200) });
+      const tx = cx + M * (wide ? 0.55 : 0.27), mx = cx - M * (wide ? 0.62 : 0.29); K.shadow(mx, z * 0.3, 0.4, foot - M * 0.12); moc(mx, foot - M * 0.12, z * 0.95, { arm: 0.15, sy: 1 + 0.012 * br }); K.shadow(tx, z * 0.4, 0.4, foot - M * 0.12); tiger(tx, foot - M * 0.12, z, { look: 'side', pose: { tail: [0.12 * Math.sin(T / 190)] } });
+      K.shadow(cx, z * 0.3, 0.45, foot + M * 0.06); suezo(cx + shy, foot + M * 0.06, z * 1.02, { look: wide ? [0.95, -0.15] : [0.06 * Math.sin(T / 60), -0.95], open: 0.05 + 0.09 * Math.abs(Math.sin(T / 95)), lid: 0, under: 0.12, sy: 0.985, tail: 0.1 * Math.sin(T / 18) }); return; }
 
     if (t <= 900) { // モッチーが、うれしくてはねる
       const h = M * (wide ? 1.35 : 1.2), foot = H * (wide ? 1.2 : 0.83), j = Math.abs(Math.sin(T / 190)); cover(A.bg, 1.7, W * 0.05, -H * 0.1); K.shadow(cx, h * (0.3 - 0.06 * j), 0.4, foot); moc(cx, foot - M * 0.09 * j, h, { arm: 1.1 + 0.5 * j, legs: 0.12 * j, sy: 1 + 0.04 * j - 0.03 * (1 - j), sx: 1 + 0.03 * (1 - j) }); return; }

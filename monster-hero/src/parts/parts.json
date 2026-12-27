@@ -401,6 +401,10 @@
       "pure": true
     },
     {
+      "file": "39-beat-quest-story-sound.jsx",
+      "role": "ビートクエスト第1章の「どこで何が鳴るか」の表(話の始まり = 環境音だけ・ボスに勝つと土地の曲が戻る)と、お話の行への付け方・地図で選んだ場所の音・合体技を見返す時の曲・1回だけ鳴る小さい音の表"
+    },
+    {
       "file": "39-beat-quest-song-beats.jsx",
       "role": "ビートクエストの演奏で流す曲の「流せる所」と音の出だしの表(r1223-853・854)。生成物: node tools/mode/beat-quest-song-beats-build.js が作る。手で直さない",
       "pure": true
@@ -422,6 +426,10 @@
     {
       "file": "39-beat-quest-fx-se.jsx",
       "role": "ビートクエストの戦いの音の表と、1手ぶんの音の並び(当たり・重み・飛び散る物・会心・全体攻撃・撃破・ボスの登場)。先読みは、出る技の分だけ"
+    },
+    {
+      "file": "39-beat-quest-cut.jsx",
+      "role": "ビートクエストの画面の切り替え(物語・地図・前の戦い → 戦い、戦い → 結果)の演出。閉じる → 裏で画面を替える → 敵の影と名前 → 開く"
     },
     {
       "file": "39-beat-quest-hit-se.jsx",
@@ -462,6 +470,18 @@
     {
       "file": "39-beat-quest-foe-look.jsx",
       "role": "ビートクエストの山場の敵の見せ方 BeatQuestFoeStage(大きさ・逆光・影・目とひびの光・土けむり・体力が減った時の姿)と、敵ごとの表 BEAT_QUEST_FOE_STAGE。見た目だけ"
+    },
+    {
+      "file": "39-beat-quest-wave-kit.jsx",
+      "role": "ビートクエストの「音の波・光」の見た目(r1226-249 案A)の共通の形: 色 BEAT_QUEST_WAVE_INK・波の輪 beatQuestWaveRing・♪ beatQuestWaveNote・光の玉 beatQuestWaveOrb。絵を描く関数だけで状態は持たない"
+    },
+    {
+      "file": "39-beat-quest-vanish.jsx",
+      "role": "ビートクエストで倒した敵が、光と音符になって消える演出(r1226-241・242): 時刻の表 BEAT_QUEST_VANISH_T・消し方 beatQuestVanishPlan・動かす beatQuestVanishPlay。見た目と音だけ(勝ち負け・報酬・保存には触れない)"
+    },
+    {
+      "file": "39-beat-quest-charge.jsx",
+      "role": "ビートクエストの「ガッツをためる」「何もしない」の回復を、戦いの画面の上で見せる演出(r1226-253): 出すかを決める beatQuestChargeOf・画面 BeatQuestCharge。見た目と音だけ(戻る量・番の進みには触れない)"
     },
     {
       "file": "39-beat-quest-life-plate.jsx",
