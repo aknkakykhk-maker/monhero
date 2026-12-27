@@ -58,10 +58,14 @@ const TALKS = [
   const shot = (page, size, name) => (SHOTS ? page.screenshot({ path: path.join(SHOTS, `${size}-${name}.png`) }) : null);
   const click = (page, sel) => page.evaluate((s) => { const b = document.querySelector(s); if (!b) throw new Error(`無い: ${s}`); b.click(); }, sel);
   // 組を置いて主ボタンで見る。会話は、中身の決まった物に差し替える(上がる点・記録は本物のまま)
-  const start = async (page, group, talk, solo = null) => {
+  const start = async (page, group, talk, solo = null, quarrel = false) => {
     page.sec = (page.sec || 0) + 5; await page.clock.setFixedTime(new Date(at(15).getTime() + page.sec * 1000)); // 止める合図は時刻で見分けるので、少しずつ進める
     await page.evaluate(({ g, solo }) => { document.documentElement.setAttribute('data-mh-tod', 'day'); const l = ASSISTANT_LIFE_STORE.state.life, p = ASSISTANT_LIFE_STORE.state.play; ASSISTANT_LIFE_STORE.set({ life: { ...l, groups: g ? [g] : [], solo: solo || {}, watched: [] }, play: { ...p, counts: {} } }); }, { g: group, solo });
-    await page.waitForTimeout(250); await click(page, '[data-alu-go]'); await page.locator('[data-assistant-life-scene]').waitFor({ timeout: 15000 });
+    await page.waitForTimeout(250);
+    // 選ばれる会話はくじ。言い合いに当たると写真を出さずに戻るので、くじの目を決めて、言い合いにする・しないを分ける
+    await page.evaluate((v) => { window.__rand = window.__rand || Math.random; Math.random = () => v; }, quarrel ? 0 : 0.99); await click(page, '[data-alu-go]'); await page.locator('[data-assistant-life-scene]').waitFor({ timeout: 15000 });
+    const kind = await page.evaluate(() => { Math.random = window.__rand; const el = document.querySelector('[data-assistant-life-scene]'); let f = el[Object.keys(el).find(k => k.startsWith('__reactFiber'))]; while (f && !(f.memoizedProps && f.memoizedProps.scene)) f = f.return; return f ? f.memoizedProps.scene.kind : ''; });
+    if ((kind === 'quarrel') !== quarrel) throw new Error(`くじの目を決めたのに、会話の種類が合わない: ${kind}`);
     if (talk) await page.evaluate((t) => { const el = document.querySelector('[data-assistant-life-scene]'); let f = el[Object.keys(el).find(k => k.startsWith('__reactFiber'))]; while (f && !(f.memoizedProps && f.memoizedProps.metIds && f.memoizedProps.onReplay)) f = f.return; f.memoizedProps.onReplay(t); }, talk);
     await page.locator(talk ? `[data-assistant-peer-talk="${talk.id}"]` : '[data-assistant-peer-talk]').waitFor({ timeout: 15000 }); await settle(page);
   };
@@ -113,6 +117,9 @@ const TALKS = [
   if (!argv.includes('--sizes')) jobs.push(async () => { // 前の場面との大きさ比べ・写真が増えた回・言い合い・見返し
     const old = await open('tate', false); await start(old, PAIR, null); await old.waitForTimeout(500);
     const was = await old.evaluate(() => ({ F: Math.max(...[...document.querySelectorAll('[data-assistant-life-scene-face]')].map(e => +e.dataset.assistantLifeSceneFace)), lft: !!document.querySelector('[data-lft],.lft-view') })); check('⑤ 印が切なら、前の場面のまま', !was.lft && was.F > 0, JSON.stringify(was)); await old.context().close();
+    const cross = await open('tate'); await start(cross, PAIR, null, null, true); await cross.evaluate(() => { window.__after = 0; new MutationObserver(() => { if (document.querySelector('[data-lft-after]')) window.__after = 1; }).observe(document.body, { childList: true, subtree: true }); });
+    const end = await cross.evaluate(async () => { let last = ''; for (let i = 0; i < 20; i++) { const b = document.querySelector('[data-lft-next]'); if (!b) break; last = b.innerText.trim(); b.click(); await new Promise(z => setTimeout(z, 200)); } return last; }); await cross.locator('[data-assistant-life-scene]').waitFor({ state: 'detached', timeout: 8000 });
+    check('④ 言い合いは、写真を出さずに家へ戻る(最後のボタンも「家へ戻る」)', end === '家へ戻る' && await cross.evaluate(() => !window.__after && !!document.querySelector('[data-lfn="now"]')), end); await cross.context().close();
     const page = await open('tate'); await start(page, PAIR, TALKS[0][2]); const now = await page.evaluate(measure); check('② 縦390: 2人の顔が、前の場面より小さくない', Math.min(...now.faces.map(f => f.F)) >= was.F, `前 ${was.F}px → ${now.faces.map(f => f.F).join('・')}px`);
     await click(page, '[data-assistant-life-scene-back]'); await page.locator('[data-lft-after]').waitFor(); await click(page, '[data-lft-home]'); await page.locator('[data-assistant-life-scene]').waitFor({ state: 'detached' });
     await page.evaluate(() => { const s = ASSISTANT_PEER_STORE.state, k = assistantPeerPairKey('mua', 'kiki'), lv = assistantPeerBondLevel(assistantPeerPoints(s, 'mua', 'kiki')), next = ASSISTANT_PEER_PHOTOS.find(p => p.lv > lv), min = ASSISTANT_PEER_BOND_LEVELS.find(x => x.level === next.lv).min; ASSISTANT_PEER_STORE.set({ bond: { ...s.bond, [k]: typeof s.bond[k] === 'number' ? min - 1 : { ...s.bond[k], points: min - 1 } } }); });
