@@ -10,4 +10,4 @@
 
 測る道具: `tools/mode/beat-quest-trial-balance.js`(`--hits` 1体ごとの長さと一撃の大きさ・`--train` 修行の表・`--grow 5 --best --gear std` 修行で育ててから来た人・`--ahead 2` 上限を変えて試す)
 
-写真: `1-shugyo-2wa-mae-ato.jpg`・`2-shugyo-5wa-mae-ato.jpg`(左が前・右が後)・`3-yoko.jpg`・`4-haba320.jpg`
+写真(2つ先までの形で撮り直した): `1-shugyo-2wa-mae-ato.jpg`・`2-shugyo-5wa-mae-ato.jpg`(左が前・右が後)・`3-yoko.jpg`・`4-haba320.jpg`。撮り直し: `node tools/mode/beat-quest-pick-shots.js --train c1_gate --done 2`
