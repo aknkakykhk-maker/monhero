@@ -89,6 +89,7 @@ const BEAT_QUEST_HOWTO_OPEN_CSS = `
 .bqhow-open{min-width:48px;min-height:44px;padding:0 6px;border:1px solid transparent;border-radius:0;background:none;border-image:url(images/ui/beat-quest-battle/battle-btn.png) 24 fill/9px stretch;color:#fff3d5;font-size:11px;font-weight:900;line-height:1.2;white-space:nowrap}
 .bqv-camp .bqv-mast .bqhow-open{border:1px solid transparent;border-image:url(images/ui/beat-quest-battle/battle-btn.png) 24 fill/9px stretch}
 .bqhow-open.hub{position:absolute;z-index:6;right:8px;top:8px;min-width:72px;font-size:13px}
+@container bqcamp (max-width:430px){.bqv-camp .bqv-mast .mh-screen-head>button.-ml-1>span{font-size:0}.bqv-camp .bqv-mast .mh-screen-head>button.-ml-1>span::after{content:"戻る";font-size:11px}} /* 札が3つ(遊び方・音量・横画面)並ぶので、狭い画面では戻る字を短くする(読み上げの名前は「ビートクエストへ」のまま) */
 @container bqcamp (max-width:350px){.bqv-camp .bqv-mast:has(.bqhow-open) h2{visibility:hidden}} /* 狭い画面では、頭の名前より札を優先する */
 .mhbh-stage:has(.mhbh-boss) .bqhow-open.hub{right:auto;left:8px;top:92px}
 `;
