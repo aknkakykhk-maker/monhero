@@ -19,7 +19,7 @@ const BAGS = {
   few: { training_ticket: 12, skip_ticket_jo: 3, rainbow_psyche: 5, session_ticket: 2, peer_cake: 1 },
 };
 // 幅・高さ・切り欠き [上, 下, 左右]
-const SIZES = { tate: [390, 844], t360: [360, 780], t375: [375, 667], notch: [390, 844, 47, 34], s320: [320, 568], yoko: [844, 390], yokonotch: [844, 390, 0, 21, 47], yoko568: [568, 320] };
+const SIZES = { tate: [390, 844], t360: [360, 780], t375: [375, 667], notch: [390, 844, 47, 34], s320: [320, 568], yoko: [844, 390], yokonotch: [844, 390, 0, 21, 47], yoko568: [568, 320], yoko667: [667, 375] };
 const pick = (env, all) => (process.env[env] ? process.env[env].split(',') : all);
 const STATES = process.env.STATES ? JSON.parse(process.env.STATES) : [['now', null, '']];
 const live = () => {
