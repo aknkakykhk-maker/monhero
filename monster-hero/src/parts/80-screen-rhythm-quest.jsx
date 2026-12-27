@@ -1331,11 +1331,6 @@ const beatQuestResultFoeCount = (run, won) => {
   const total = short ? run.replayPlan.length : run.foes.length;
   return { total, down: short ? (won ? total : 0) : Math.min(total, run.step + (won ? 1 : 0)) };
 };
-// 第1話の1戦目は、必ず味方から始める(案内の順 技を選ぶ → 攻撃する → 敵の番・r1226-280)。敵の素早さを味方と同じまで下げるだけ(同じなら味方が先)
-const beatQuestAllyFirst = (b) => {
-  const low = Math.min(...b.members.map((m) => Number(m.speed) || 0)); if (!((Number(b.foe.speed) || 0) > low)) return b;
-  const next = { ...b, foe: { ...b.foe, speed: low } }; return { ...next, queue: beatQuestTurnOrder(next) };
-};
 const beatQuestStoryBegin = async (no, tier, skip = false, previous = null, replayStory = false) => {
   const boss = beatQuestStoryBossOf(no); if (!boss) return false;
   const p = await beatQuestStoryLoad();
@@ -1369,9 +1364,9 @@ const beatQuestStoryBegin = async (no, tier, skip = false, previous = null, repl
       battle.run = { step: 0, foes: [foe], exp: 0, bossDealt: 0, ended: false, gained: 0, seed, replayPlan };
     } else {
       battle = beatQuestRunStart({ party, boss, tier, seed, equip, progression: true, ch: at ? at.ch.chapter : 1 });
-      if (no === 1) battle = beatQuestAllyFirst(battle);
     }
     battle.run = { ...battle.run, story: no, ch: at ? at.ch.chapter : 1, firstClear: !p.cleared.includes(no) };
+    battle = beatQuestLessonBegin(battle);
     return { battle, last: null };
   });
   // 初回で負けた話は同じ物語の戦いから。クリア済みの話だけ山場から再戦する。

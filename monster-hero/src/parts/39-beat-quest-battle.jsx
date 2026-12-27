@@ -615,7 +615,11 @@ const BeatQuestScene = ({ b, onDone }) => {
   const timers = React.useRef([]);
   const florielSe = React.useRef(null);
   const stopFlorielSe = () => { if (florielSe.current) { florielSe.current.stop(0); florielSe.current = null; } };
-  const finish = () => { if (doneRef.current) return; stopFlorielSe(); doneRef.current = true; timers.current.forEach(clearTimeout); onDone(); };
+  const hold = useBeatQuestGuideHold(b, last); // 起きたら止めて教える物(39-beat-quest-guide.jsx)。教える技は、押して飛ばさずに最後まで見せてから止める
+  const leave = () => { if (doneRef.current) return; stopFlorielSe(); doneRef.current = true; timers.current.forEach(clearTimeout); onDone(); };
+  const finish = () => { if (!doneRef.current && !hold.stop(leave)) leave(); };
+  // 説明の間は、舞台のコマと字の動きを止める(終わりの薄れる動きの手前。読み終えたら、そのまま次へ進む)
+  const freeze = () => { if (rootRef.current) rootRef.current.setAttribute('data-held', ''); if (fxRef.current && fxRef.current.freeze) fxRef.current.freeze(); if (rootRef.current && typeof rootRef.current.getAnimations === 'function') rootRef.current.getAnimations({ subtree: true }).forEach((a) => a.pause()); finish(); };
   const amp = Math.max(0.4, Math.min(1.25, (last.rate || 0) / 100 + (last.crit ? 0.2 : 0)));
   const split = beatQuestSplitOf(b, last);
   // 磨きの版は、あとから出していた合計の札をやめて、この場面の数字を合計にする(内訳は数字の下)
@@ -672,7 +676,7 @@ const BeatQuestScene = ({ b, onDone }) => {
       }
       if (t < to && !doneRef.current) counter = setTimeout(step, Math.min(34, Math.max(1, to - t)));
     };
-    timers.current.push(setTimeout(step, from - 20), setTimeout(finish, fx ? fx.end : sceneMs));
+    timers.current.push(setTimeout(step, from - 20), hold.due() ? setTimeout(freeze, (fx ? fx.end : sceneMs) - 240) : setTimeout(finish, fx ? fx.end : sceneMs));
     const lifeStop = polish && (last.k === 'foe' || last.k === 'heal') ? beatQuestLifePlay(rootRef.current, b, last, { hit: fx ? fx.hit : 1350 / spd, end: fx ? fx.end : sceneMs, steps: fx ? fx.life : null }) : null;
     return () => { active = false; if (lifeStop) lifeStop(); stopFlorielSe(); clearTimeout(counter); timers.current.forEach(clearTimeout); };
   }, []);
@@ -693,7 +697,7 @@ const BeatQuestScene = ({ b, onDone }) => {
   const label = last.k === 'foe' ? `${b.foe.name}の「${last.tech}」` : `${who ? who.name || beatQuestMonName(who.sp) : ''}の「${last.tech}」`;
   const sup = last.k === 'ally' && last.crit && last.superCrit === true;
   return (
-    <div ref={rootRef} data-beat-quest-scene={last.k} data-bq-floriel-scene={floriel?.key} data-bq-floriel-armed-ready={armedReady || undefined} data-beat-quest-scene-big={big ? '1' : undefined} data-beat-quest-scene-ko={ko ? '1' : undefined} className={`mhqs mhqs-${last.k}${big ? ' big' : ''}${ko ? ' ko' : ''}${last.crit && last.k === 'ally' ? ' bqcrit' : ''}${last.crit && last.superCrit === true && last.k === 'ally' ? ' bqsuper' : ''}${polish ? ' bqp' : ''}${fxKit ? ' bqx' : ''}`} style={{ '--amp': amp, '--bqp-n': String(Math.abs(shown || 0)).length, '--bqp-out': `${Math.max(0, sceneMs * spd - 200)}ms`, ...beatQuestStoryBattleBgStyle(b) }} onClick={finish}>
+    <div ref={rootRef} data-beat-quest-scene={last.k} data-bq-floriel-scene={floriel?.key} data-bq-floriel-armed-ready={armedReady || undefined} data-beat-quest-scene-big={big ? '1' : undefined} data-beat-quest-scene-ko={ko ? '1' : undefined} className={`mhqs mhqs-${last.k}${big ? ' big' : ''}${ko ? ' ko' : ''}${last.crit && last.k === 'ally' ? ' bqcrit' : ''}${last.crit && last.superCrit === true && last.k === 'ally' ? ' bqsuper' : ''}${polish ? ' bqp' : ''}${fxKit ? ' bqx' : ''}`} style={{ '--amp': amp, '--bqp-n': String(Math.abs(shown || 0)).length, '--bqp-out': `${Math.max(0, sceneMs * spd - 200)}ms`, ...beatQuestStoryBattleBgStyle(b) }} onClick={() => { if (!hold.due()) finish(); }}>
       {/* 揺れるのは戦場の絵(.shake)だけ。題の帯・数字・ライフ・クリティカルの文字は .ui に置いて揺らさない(r1218-002) */}
       <div className="shake">
         <i className="field-bg" aria-hidden="true" />
@@ -1915,7 +1919,7 @@ const BeatQuestPlayFront = ({ quest, orb = true }) => {
     // 体力の棒: 赤はすぐ縮み、減った分は白く一瞬残ってから追いかける(ghost・CSS の遅れ)
     const sum = () => { const L = BEAT_QUEST_TURN_LIVE; if (runB) runB.textContent = quest.foe ? `${Math.round((L.n ? Math.max(0, Math.min(1, L.w / L.n)) : 0) * 100)}%` : Math.round(L.dealt).toLocaleString(); };
     const life = () => {
-      const left = Math.max(0, hp0 - Math.round(BEAT_QUEST_TURN_LIVE.dealt));
+      const left = Math.max(Number(quest.keep) || 0, hp0 - Math.round(BEAT_QUEST_TURN_LIVE.dealt));
       if (hpBar) hpBar.style.width = `${(left / max) * 100}%`;
       if (hpGhost) hpGhost.style.width = `${(left / max) * 100}%`;
       if (hpNum) hpNum.textContent = left.toLocaleString();
@@ -2922,7 +2926,9 @@ const BEAT_QUEST_POLISH_CSS = `
 @keyframes bqpBossRing{0%{opacity:1;transform:translate(-50%,-50%) scale(.1)}100%{opacity:0;transform:translate(-50%,-50%) scale(1.25)}}
 @media(prefers-reduced-motion:reduce){[data-bq-fx] .bqp-boss::before,[data-bq-fx] .bqp-boss::after,[data-bq-fx] .bqp-boss img{animation:none}[data-bq-fx] .bqp-boss{animation:bqpBossOut 1.35s linear both}}
 /* 結果の場面が出る前と、うっすら出てくる間に、後ろの戦利品の札を見せない */
-body[data-bq-scene-over] :is(.mhbq-coach-ring,.mhbq-coach-bubble){visibility:hidden}
+/* 止めて説明する間は、もう見せ終えた「撃破!」を外す(指している CRITICAL! に重なる) */
+.mhqs[data-held] .ko-stamp{visibility:hidden}
+body[data-bq-scene-over] [data-beat-quest-coach]:not([data-hold]) :is(.mhbq-coach-ring,.mhbq-coach-bubble){visibility:hidden}
 [data-bq-scene-wait="over"] .bqv-panel,[data-bq-scene-wait="over"] .bqv-panel *{visibility:hidden}
 .mhqs.bqx .bqp-hurt .ouch{animation:none}
 /* 動く背景: 空の雲をゆっくり流し、手前を少しずらす。止まった一枚絵に見せない */
@@ -3078,7 +3084,7 @@ const BeatQuestBattle = ({ st, onBack, onPlay, onLapMap = null }) => {
   const boss = { ...boss0, songId: b.songId || boss0.songId }; // そのボスの曲(ボス戦の最初の演奏)
   const run = b.run || null;
   const now = beatQuestTurnNow(b);
-  const [pick, setPick] = React.useState(0), [goTap, setGoTap] = React.useState(0); // goTap … この番に指で選んだ回数
+  const [pick, setPick] = React.useState(() => (beatQuestFirstPickOn(run) ? -1 : 0)), [goTap, setGoTap] = React.useState(0); // goTap … この番に指で選んだ回数
   const choose = (k) => { setPick(k); setGoTap((n) => n + 1); }, chooseG = (g) => { setGPick(g); setGoTap((n) => n + 1); };
   const [note, setNote] = React.useState(null);
   // EX: 撃つ子の番号(選んだ順)・撃てなかった訳・今はじめて編み出すか
@@ -3125,10 +3131,10 @@ const BeatQuestBattle = ({ st, onBack, onPlay, onLapMap = null }) => {
     // ノーツ1つ(MARVELOUS)のダメージ = 基礎 ÷ ノーツの数(賭けの指輪は外れの側で数え、出しすぎない)。合計 = 基礎 × (0.5 + 効き目)なので残りがフィニッシュ
     const n = ts.chart && Array.isArray(ts.chart.notes) ? ts.chart.notes.length : 0;
     let unit = 0;
-    if (!foe && actI === null) { const l = beatQuestTry(b, 'ally', now.i, { rate: 1, base: 0, crit: false, marv: 0, full: false }, tech.id); if (l && l.k === 'ally') unit = (l.v / 1.5) / Math.max(1, n); }
+    if (!foe && actI === null) { const l = beatQuestTry(b, 'ally', now.i, { rate: 1, base: 0, crit: false, critForce: 0, marv: 0, full: false }, tech.id); if (l && l.k === 'ally') unit = (l.v / 1.5) / Math.max(1, n); }
     // firstAt … 最初のノーツの曲の時刻(遊び方の案内が「最初のノーツの2拍前」に吹き出しを出すのに読む)
     const firstAt = n ? Math.min(...ts.chart.notes.map((x) => Number(x.timeMs) || 0)) : 0;
-    const quest = { turn: true, turnKey: beatQuestSceneKey(b), atMs: ts.atMs, playMs: beatQuestPlayMs(ts.chart), firstAt, beatMs: ts.chart.section ? ts.chart.section.beatMs : 0, techId: foe ? null : tech.id, ...(actI !== null ? { act: { i: actI, techId: tech.id }, techId: null } : {}), techName: tech.name, habit: tech.habit || '', stars: beatQuestTechStars(tech), unit, label, foe: !!foe, face: beatQuestFaceSrc(who.sp), mon: !foe && Array.isArray(who.colors) && who.colors.some(Boolean) ? { sp: who.sp, colors: who.colors } : null, // 染めた子は、染めた顔の印
+    const quest = { turn: true, turnKey: beatQuestSceneKey(b), atMs: ts.atMs, playMs: beatQuestPlayMs(ts.chart), firstAt, beatMs: ts.chart.section ? ts.chart.section.beatMs : 0, techId: foe ? null : tech.id, ...(actI !== null ? { act: { i: actI, techId: tech.id }, techId: null } : {}), techName: tech.name, habit: tech.habit || '', stars: beatQuestTechStars(tech), unit, keep: foe || actI !== null ? 0 : beatQuestLessonKeep(b), label, foe: !!foe, face: beatQuestFaceSrc(who.sp), mon: !foe && Array.isArray(who.colors) && who.colors.some(Boolean) ? { sp: who.sp, colors: who.colors } : null, // 染めた子は、染めた顔の印
       // 遊び方の案内(演奏の頭で止めて説明する・beatQuestPlayGate)が読む: 物語の何話か・使うガッツ・支援のわざか
       ep: b.run && !b.run.ended ? Number(b.run.story) || 0 : 0, cost: foe ? 0 : beatQuestTechCost(tech), sup: !foe && (actI !== null || !!beatQuestSupportOf(tech)),
       kinds: beatQuestNoteKinds(ts.chart && ts.chart.notes) /* この演奏に来る音符の種類(初めての音符の押し方を先に見せる) */ };

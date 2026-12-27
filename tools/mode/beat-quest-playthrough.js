@@ -186,7 +186,7 @@ const OVERFLOW = () => {
       if (!seenSig.has(`coach:${key}`)) { seenSig.add(`coach:${key}`); report.coach.push(coach); say(`  案内: ${coach}`); await shot(`coach-${key}`); }
       // 人と同じ手順でたどる: 読む案内は「次へ ▶」、押す案内は光っている枠の真ん中。攻撃する・防御するは、下の番の進め方(本物の演奏)に任せる
       const go = await ev(() => { const c = [...document.querySelectorAll('[data-beat-quest-coach]')].find((e) => e.getClientRects().length || e.querySelector('.mhbq-coach-ring')); if (!c) return null; const e = c.querySelector('[data-beat-quest-coach-next]') || c.querySelector('.mhbq-coach-ring'); if (!e) return null; const r = e.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; });
-      const did = !!go && !/^b\d-go$/.test(key); if (did) { await page.waitForTimeout(450); await page.mouse.click(go[0], go[1]); }
+      const did = !!go && !/^b\d-(go|last)$/.test(key); if (did) { await page.waitForTimeout(450); await page.mouse.click(go[0], go[1]); }
       if (did) { await page.waitForTimeout(500); continue; }
     }
     if (scr === 'オープニング') { if (!seenSig.has('op')) { seenSig.add('op'); await page.waitForTimeout(1500); await shot('opening'); } if (!(await clickSel('[data-beat-quest-opening-skip]'))) await clickSel('[data-beat-quest-opening-go]'); await page.waitForTimeout(800); continue; }

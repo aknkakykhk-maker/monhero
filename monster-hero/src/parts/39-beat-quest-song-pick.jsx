@@ -105,9 +105,12 @@ const beatQuestSongQuit = () => { BEAT_QUEST_DRAW.early = null; beatQuestSongLea
 // 演奏画面へ渡す「曲」(その技の短い譜面だけを持つ)。atMs から鳴らし、playDurationMs で終わる
 // short … 削られた敵の技(②)。頭から6割の長さ / plain … 物語・修行の戦いなら beatQuestDanStory(戦い)。今週のボスは偽
 // take … くじの1つ(beatQuestSongTake)。無ければ boss.songId の曲で、いつも同じ所・同じ並び(検査と撮る道具)
+// 叩くだけの譜面にする(押し続ける・なぞる・はじく・上の線の音符を、同じ時刻の叩く音符に)。数と時刻は変えない
+const beatQuestTapOnly = (chart) => (chart ? { ...chart, notes: Object.freeze(chart.notes.map((n) => { if (n.type === 'TAP' && !n.skyHeight) return n; const w = n.subLaneWidth, sub = Number.isFinite(n.subLane) ? n.subLane : Math.max(0, Math.min(12 - w, Math.round(n.lane * 2))); return Object.freeze({ type: 'TAP', timeMs: n.timeMs, lane: sub >> 1, subLane: sub, subLaneWidth: w }); })) } : null);
 const beatQuestTechSong = (tech, boss, tier, foe, diffId, short = false, plain = false, take = null) => {
   const songId = take ? take.songId : boss.songId, song = beatQuestSongTrack(songId);
-  const chart = beatQuestWithFx(beatQuestTechChart(tech, songId, tier, foe, plain, take || short ? { k: take ? take.k : beatQuestHash(`${tech.chartId || tech.id}|${songId}`), seed: take ? take.seed : 0, len: short ? 0.6 : 1 } : null));
+  const made = beatQuestWithFx(beatQuestTechChart(tech, songId, tier, foe, plain, take || short ? { k: take ? take.k : beatQuestHash(`${tech.chartId || tech.id}|${songId}`), seed: take ? take.seed : 0, len: short ? 0.6 : 1 } : null));
+  const chart = plain && plain.tap ? beatQuestTapOnly(made) : made;
   if (!song || !chart) return null;
   // 演奏は最後のノーツのすぐあとで終える(r1211-036・間を空けずに戦いの画面へ戻る)
   return {
