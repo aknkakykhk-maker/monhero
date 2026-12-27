@@ -58,7 +58,7 @@ const open = async (browser, scene) => {
   };
   // 案内・解放の知らせ・お話を片付ける
   h.clear = async () => {
-    const what = await ev(() => { const see = (e) => e && e.getClientRects().length; const c = [...document.querySelectorAll('[data-beat-quest-coach] button,[data-beat-quest-train-intro-next],[data-bq-unlock-scene] button.go,[data-rhythm-hub-intro-ok],[data-beat-quest-play-gate-next]')].find((e) => see(e) && !e.disabled); if (c) { const t = (c.closest('[data-beat-quest-coach]') || c.parentElement).innerText; c.click(); return `案内: ${t}`; } const s = [...document.querySelectorAll('[data-event-story] button')].find((x) => /^スキップ/.test((x.innerText || '').trim())); if (s) { s.click(); return 'お話'; } return ''; });
+    const what = await ev(() => { const see = (e) => e && e.getClientRects().length; const c = [...document.querySelectorAll('[data-beat-quest-coach-next],[data-beat-quest-train-intro-next],[data-bq-unlock-scene] button.go,[data-rhythm-hub-intro-ok],[data-beat-quest-play-gate-next]')].find((e) => see(e) && !e.disabled); if (c) { const t = (c.closest('[data-beat-quest-coach]') || c.parentElement).innerText; c.click(); return `案内: ${t}`; } const s = [...document.querySelectorAll('[data-event-story] button')].find((x) => /^スキップ/.test((x.innerText || '').trim())); if (s) { s.click(); return 'お話'; } return ''; });
     if (what) { if (what !== 'お話') say(what.replace(/\s+/g, ' ')); await h.wait(450); } return !!what;
   };
   // 話か修行の戦いを終わりまで進める(番は成績85%)。--ex なら EX が撃てる時に撃つ

@@ -401,6 +401,10 @@
       "pure": true
     },
     {
+      "file": "39-beat-quest-story-sound.jsx",
+      "role": "ビートクエスト第1章の「どこで何が鳴るか」の表(話の始まり = 環境音だけ・ボスに勝つと土地の曲が戻る)と、お話の行への付け方・地図で選んだ場所の音・合体技を見返す時の曲・1回だけ鳴る小さい音の表"
+    },
+    {
       "file": "39-beat-quest-song-beats.jsx",
       "role": "ビートクエストの演奏で流す曲の「流せる所」と音の出だしの表(r1223-853・854)。生成物: node tools/mode/beat-quest-song-beats-build.js が作る。手で直さない",
       "pure": true
@@ -811,6 +815,10 @@
     {
       "file": "39-beat-quest-story-stand.jsx",
       "role": "ビートクエストのお話で人物を場面に立たせる層 BeatQuestStoryStand(台本の行の stand・cut)。絵は今ある物だけ。60-app.jsx のお話の画面から呼ぶ"
+    },
+    {
+      "file": "39-beat-quest-guide.jsx",
+      "role": "ビートクエストの遊び方の案内(r1226-222・247・291): 段の表 BEAT_QUEST_TUTORIAL_STEPS・見た印とやめた印の保存・枠/矢印/吹き出し/「次へ」/「案内をやめる」の1つの部品 BeatQuestGuideSign・顔やライフを避けて置く計算 beatQuestGuidePlace・演奏の頭の説明。使い方はファイルの頭"
     },
     {
       "file": "39-beat-quest-starter.jsx",

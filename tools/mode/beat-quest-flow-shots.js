@@ -30,7 +30,7 @@ const INIT = () => {
   localStorage.setItem('mh_beat_quest_preview_proto', '1');
   localStorage.setItem('mh_beat_quest_starter_v2', JSON.stringify({ v: 1, pick: 'Mocchi', joined: ['Tiger', 'Suezo'] })); // 最初の相棒は選んだ端末(相棒を選ぶ流れは beat-quest-starter-flow-check.js)
   // 遊び方の案内(mh_beat_quest_tutorial_v2)は全部見たことにする(止め絵に吹き出しを重ねない。案内そのものは beat-quest-tutorial-shots.js で撮る)
-  if (!localStorage.getItem('mh_beat_quest_tutorial_v2')) localStorage.setItem('mh_beat_quest_tutorial_v2', JSON.stringify({ v: 1, seen: ['ep1-pick','ep1-notes','ep1-finish','ep1-guard','ep1-exp','ep2-guts','ep2-order','ep2-map','ep3-techs','drops','gear','element','train','weekly'] }));
+  if (!localStorage.getItem('mh_beat_quest_tutorial_v2')) localStorage.setItem('mh_beat_quest_tutorial_v2', JSON.stringify({ v: 1, seen: ['ep1-pick', 'b1-pick', 'b1-dmg', 'b1-go', 'b2-idle', 'b2-num', 'b2-guard', 'b2-go', 'b3-wear', 'b3-arm', 'b3-go', 'guts-low', 'kill-able', 'next2-spot', 'next2-go', 'next3-spot', 'next3-go', 'map-rec', 'note-hold', 'note-slide', 'note-flick', 'note-sky','ep1-notes','ep1-finish','ep1-guard','ep1-exp','ep2-guts','ep2-order','ep2-map','ep3-techs','drops','gear','element','train','weekly'] }));
 };
 const SNIFF = () => {
   window.__bgm = [];
@@ -121,25 +121,25 @@ const IMG_MB = () => { const seen = new Set(); let px = 0; for (const im of docu
     const toBoss = () => page.evaluate(() => BEAT_QUEST_STORE.update((s) => { const b = s.battle; const nb = beatQuestTurnStart({ party: s.party, boss: b.run.foes[2], tier: b.tier }); nb.run = { ...b.run, step: 2 }; return { battle: nb }; }));
     // 勝ち・負けは本体の決着の道(beatQuestTurnResolve・beatQuestTurnAfter)を通す
     const finish = (how) => page.evaluate(async (h) => { await BEAT_QUEST_STORE.update((s) => { const b = s.battle; const fin = { ...b, over: h, foe: { ...b.foe, hp: h === 'win' ? 0 : b.foe.hp }, dealt: 1234, run: { ...b.run, ended: true, settled: b.run.step, exp: 47, bossDealt: 1234, drop: h === 'win' ? (typeof BEAT_QUEST_GEAR_BASES !== 'undefined' ? BEAT_QUEST_GEAR_BASES.slice(0, 3).map((x) => x.id) : []) : [], dropTaken: '' } }; return beatQuestTurnResolve(s, fin); }); beatQuestTurnAfter(); }, how);
-    await step('entry', { name: '① 入口(入口まとめ)', bgm: /pandora_boss_remix|kaze/ }, '[data-rhythm-hub]');
+    await step('entry', { name: '① 入口(入口まとめ)', bgm: /emerald_rush/ }, '[data-rhythm-hub]');
     await page.evaluate(() => document.querySelector('[data-rhythm-hub-quest]').click());
-    await step('quest', { name: '② クエストの画面(今週のボス)', bgm: /brand_new_sky/ }, '[data-beat-quest]');
+    await step('quest', { name: '② クエストの画面(今週のボス)', bgm: /emerald_rush/ }, '[data-beat-quest]');
     const m0 = await heap();
     await page.evaluate(() => document.querySelector('[data-beat-quest-story-open]').click());
     const trainIntro = page.locator('[data-beat-quest-train-intro-next]');
     for (let i = 0; i < 3; i++) { if (!await trainIntro.isVisible()) break; await trainIntro.click(); }
-    await step('map', { name: '③ 物語の地図', bgm: /emerald_rush/ }, '[data-beat-quest-map]');
+    await step('map', { name: '③ 物語の地図', bgm: /^$|null|undefined/ }, '[data-beat-quest-map]');
     await page.evaluate(async () => { document.querySelector('[data-beat-quest-story-ep="5"]').click(); await new Promise((r) => setTimeout(r, 100)); document.querySelector('[data-beat-quest-map-go]').click(); });
     for (let i = 0; i < 40 && !(await page.locator('[data-event-story]').count()); i++) await page.waitForTimeout(200);
-    await step('story-start', { name: '④ お話(第5話の始まり・草原)', bgm: /emerald_rush/ }, '[data-event-story="bq_ch1_ep5_start"]');
+    await step('story-start', { name: '④ お話(第5話の始まり・草原)', bgm: /^$|null|undefined/ }, '[data-event-story="bq_ch1_ep5_start"]');
     // ボスの前の行(曲が替わる行)まで1つずつ送る
-    for (let i = 0; i < 60 && !/against_my_own_shadow/.test(await bgmNow()); i++) { await page.evaluate(() => { const b = [...document.querySelectorAll('[data-event-story] button')].find((x) => /^次へ/.test((x.textContent || '').trim())); if (b) b.click(); }); await page.waitForTimeout(300); }
-    await step('story-boss', { name: '⑤ お話(ボスの前)', bgm: /against_my_own_shadow/ }, '[data-event-story="bq_ch1_ep5_start"]');
+    for (let i = 0; i < 60 && !/^$|null|undefined/.test(await bgmNow()); i++) { await page.evaluate(() => { const b = [...document.querySelectorAll('[data-event-story] button')].find((x) => /^次へ/.test((x.textContent || '').trim())); if (b) b.click(); }); await page.waitForTimeout(300); }
+    await step('story-boss', { name: '⑤ お話(ボスの前)', bgm: /^$|null|undefined/ }, '[data-event-story="bq_ch1_ep5_start"]');
     await skipStory();
     for (let i = 0; i < 30 && !(await page.evaluate(() => !!BEAT_QUEST_STORE.get().battle)); i++) await page.waitForTimeout(200);
-    await step('minion', { name: '⑥ 手下戦', bgm: /senjou_no_shippuu/ }, '[data-beat-quest-battle]');
+    await step('minion', { name: '⑥ 手下戦', bgm: /first_clash/ }, '[data-beat-quest-battle]');
     await toBoss();
-    await step('boss', { name: '⑦ ボス戦(話の山場)', bgm: /original_boss/ }, '[data-beat-quest-battle]');
+    await step('boss', { name: '⑦ ボス戦(話の山場)', bgm: /fatebreaker/ }, '[data-beat-quest-battle]');
     await finish('win');
     const r0 = await heap();
     // 動きの連続の止め絵(決着から 0.15・0.7・1.4・2.6 秒)
@@ -159,9 +159,9 @@ const IMG_MB = () => { const seen = new Set(); let px = 0; for (const im of docu
     await page.evaluate(() => document.querySelector('[data-beat-quest-close]').click());
     for (let i = 0; i < 40 && !(await page.locator('[data-event-story="bq_ch1_ep5_end"]').count()); i++) await page.waitForTimeout(200);
     const r1 = await heap();
-    await step('story-end', { name: '⑩ お話(第5話の終わり)', bgm: /departure/ }, '[data-event-story="bq_ch1_ep5_end"]');
+    await step('story-end', { name: '⑩ お話(第5話の終わり)', bgm: /monsuc_rest/ }, '[data-event-story="bq_ch1_ep5_end"]');
     await skipStory();
-    await step('map-back', { name: '⑪ 地図へ戻る(第6話が開く)', bgm: /emerald_rush/ }, '[data-beat-quest-story-ep="6"][data-open="1"]');
+    await step('map-back', { name: '⑪ 地図へ戻る(第6話が開く)', bgm: /^$|null|undefined/ }, '[data-beat-quest-story-ep="6"][data-open="1"]');
     // 修行の場 → 負け
     await page.evaluate(async () => { document.querySelector('[data-beat-quest-train="c1_windmill"]').click(); await new Promise((r) => setTimeout(r, 100)); });
     await step('train', { name: '⑫ 修行マップ(風車の丘)', bgm: /emerald_rush/ }, '[data-beat-quest-train-card]');
@@ -169,7 +169,7 @@ const IMG_MB = () => { const seen = new Set(); let px = 0; for (const im of docu
     for (let i = 0; i < 30 && !(await page.evaluate(() => !!BEAT_QUEST_STORE.get().battle)); i++) await page.waitForTimeout(200);
     const trainFoes = await page.evaluate(() => BEAT_QUEST_STORE.get().battle?.run?.foes.length);
     if (trainFoes !== 1) throw new Error('修行を主との1戦で開始していない: ' + trainFoes);
-    await step('train-lord', { name: '⑬ 修行の主との1戦', bgm: /original_boss/ }, '[data-beat-quest-battle]');
+    await step('train-lord', { name: '⑬ 修行の主との1戦', bgm: /fatebreaker/ }, '[data-beat-quest-battle]');
     await finish('lose');
     await page.waitForTimeout(1600);
     await step('result-lose', { name: '⑮ 結果(負け・次の行き先)', bgm: /monsuc_lose/ }, '[data-beat-quest-run-result="lose"]');
@@ -177,18 +177,18 @@ const IMG_MB = () => { const seen = new Set(); let px = 0; for (const im of docu
     await step('lose-map', { name: '⑯ 「修行の場へ」で地図', bgm: /emerald_rush/ }, '[data-beat-quest-map]');
     // 今週のボス
     await page.evaluate(() => [...document.querySelectorAll('[data-beat-quest-map] button')].find((b) => /クエストへ/.test(b.innerText || b.getAttribute('aria-label') || ''))?.click());
-    await step('quest-back', { name: '⑰ クエストの画面へ戻る', bgm: /brand_new_sky/ }, '[data-beat-quest]');
+    await step('quest-back', { name: '⑰ クエストの画面へ戻る', bgm: /emerald_rush/ }, '[data-beat-quest]');
     await page.evaluate(() => document.querySelector('[data-beat-quest-start]').click());
     for (let i = 0; i < 30 && !(await page.evaluate(() => !!BEAT_QUEST_STORE.get().battle)); i++) await page.waitForTimeout(200);
-    await step('weekly-minion', { name: '⑱ 今週のボスの遠征・手下戦', bgm: /senjou_no_shippuu/ }, '[data-beat-quest-battle]');
+    await step('weekly-minion', { name: '⑱ 今週のボスの遠征・手下戦', bgm: /first_clash/ }, '[data-beat-quest-battle]');
     await toBoss();
-    await step('weekly-boss', { name: '⑲ 今週のボス戦', bgm: /original_boss/ }, '[data-beat-quest-battle]');
+    await step('weekly-boss', { name: '⑲ 今週のボス戦', bgm: /fatebreaker/ }, '[data-beat-quest-battle]');
     await finish('time');
     await page.waitForTimeout(1600);
     await step('weekly-result', { name: '⑳ 結果(今週のボス・4ラウンドの合計)', bgm: /monsuc_win/ }, '[data-beat-quest-run-result="win"]');
     await page.evaluate(() => document.querySelector('[data-beat-quest-close]').click());
     const r2 = await heap();
-    await step('weekly-back', { name: '㉑ クエストの画面へ戻る', bgm: /brand_new_sky/ }, '[data-beat-quest]');
+    await step('weekly-back', { name: '㉑ クエストの画面へ戻る', bgm: /emerald_rush/ }, '[data-beat-quest]');
     mem.push({ tag, before: m0, map: r0, after: r1, back: r2 });
     await page.close();
   }

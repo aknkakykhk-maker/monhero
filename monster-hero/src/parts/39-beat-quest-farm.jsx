@@ -65,7 +65,7 @@ const beatQuestFarmForms = (spot, no, axe = true) => { const k = spot ? BEAT_QUE
 // 落ちる武器1本ぶんのくじ(種類・レア度・装備ランク)。装備ランクとレア度は別々に引く(レア度で装備ランクの下限は付けない・r1226-305)。usable … 隊のだれかが使える種類。10回に7回は、その中から選ぶ(r1223-449)
 const beatQuestFarmArm = ({ kind, spot = '', no = 1, chapter = 1, owned = [], usable = null, axe = true }, rnd = Math.random) => {
   const all = beatQuestFarmForms(spot, no, axe), fit = usable ? all.filter((f) => usable.includes(f)) : all, forms = fit.length && fit.length < all.length && rnd() < BEAT_QUEST_ARM_USABLE_RATE ? fit : all, have = new Set(owned), fresh = forms.filter((f) => !have.has(f)), pool = fresh.length && rnd() < 0.5 ? fresh : forms, form = pool[Math.floor(rnd() * pool.length) % pool.length], rarity = beatQuestFarmPick(beatQuestFarmRarity(kind, no), rnd);
-  return { form, rarity, tier: beatQuestWeaponTierClamp(form, beatQuestWeaponRollTier({ chapter, boss: kind !== 'minion', no, spot }, rnd)) };
+  return { form, rarity, tier: beatQuestWeaponTierClamp(form, beatQuestWeaponRollTier({ chapter, boss: kind !== 'minion', no, spot }, rnd)), ...beatQuestArmLineRoll(form, rnd) };
 };
 // 1戦ぶんの抽選。owned … 今持っている種類(候補の半分は、まだ持っていない種類から選ぶ)
 const beatQuestFarmRoll = ({ kind, spot = '', no = 1, chapter = 1, owned = [], usable = null, axe = true }, rnd = Math.random) => {
@@ -98,8 +98,9 @@ const beatQuestFarmLoot = (s, patch, uidOf) => {
   if (typeof beatQuestNoGear === 'function' && beatQuestNoGear()) return patch;
   const no = beatQuestAdventureRewardLv(run) || 1, chapter = Math.min(run.ch || 1, Math.ceil(no / 10)), rnd = beatQuestRng(((run.seed || 1) ^ (run.step + 23) * 2654435761) >>> 0);
   const kinds = run.train ? ['train'] : run.replayPlan ? run.replayPlan.map((f) => f.kind) : [b.foe.kind], owned = s.arms.items.map((w) => w.form), usable = beatQuestArmUsable(beatQuestFieldParty(s.party, s.starter).members);
+  const first = s.armOk && !s.arms.items.length && !s.arms.gifts.length; // 初めの武器は、お話の場面で受け取る(第1話の1・2戦目で先に落とさない)
   let shard = 0; const drops = [];
-  for (const kind of kinds) { const r = beatQuestFarmRoll({ kind, spot: run.train || '', no, chapter, owned: [...owned, ...drops.map((x) => x.form)], usable, axe: beatQuestFarmAxeOk(s) }, rnd); shard += r.shard; drops.push(...r.arms); }
+  for (const kind of kinds) { const r = beatQuestFarmRoll({ kind, spot: run.train || '', no, chapter, owned: [...owned, ...drops.map((x) => x.form)], usable, axe: beatQuestFarmAxeOk(s) }, rnd); shard += r.shard; if (!first) drops.push(...r.arms); }
   const put = beatQuestFarmPut(s, s.farm, drops, uidOf); shard += put.melt;
   // 素材。武器のくじの後に引く(武器の出方は変えない)
   let mats = {}; for (const kind of kinds) mats = beatQuestMatsAdd(mats, run.train ? beatQuestMatsRoll(run.train, no, BEAT_QUEST_TRAIN_MATS.mat, BEAT_QUEST_TRAIN_MATS.loot, rnd) : beatQuestMatsRoll('', no, kind === 'boss' ? 0 : BEAT_QUEST_LAP_DROP.minion.mat, kind === 'boss' ? 1 : 0, rnd));
