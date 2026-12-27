@@ -29,7 +29,7 @@ const KNOWN = [
   ['77-screen-rhythm-multi.jsx', '[data-assistant-peer-talk^="react-play-"]', '演奏帰りの助手の一言が出ているときだけ調べられる'],
   ['77-screen-rhythm-multi.jsx', '.fixed:has(>div>[data-assistant-peer-talk', '同上'],
   ['79-screen-xmas-novel.jsx', '.mh-xmas-shell', 'クリスマスの読み物を開いているときだけ'],
-  ['80-screen-rhythm-quest.jsx', '[data-beat-quest-coach="gear-slots"]', 'ビートクエストの装備の案内が出ているときだけ'],
+  ['39-beat-quest-guide.jsx', '[data-beat-quest-coach="gear-slots"]', 'ビートクエストの装備の案内が出ているときだけ'],
   ['', '.mh-gfx-chips', 'ホームの演出の札。幅768以上の画面だけ'],
   ['69-home-refresh.jsx', 'button[data-quick-anywhere][data-screen="HOME"]', '裏クイックの札がホームに出ているときだけ'],
 ];
