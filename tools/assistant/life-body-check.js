@@ -9,13 +9,14 @@
 //   ⑦ assistantLifeNow: 印が真なら1回ぶん進めて保存・同じ回では二度進めない。口 assistantLifeHospitalSlotsOf が病院の回を返す
 //   ⑧ おまかせの助手だけで30日回しても、けが・病気はまれ(疲れ・ストレスがたまり続けない)
 //   ⑩ 特別な治療(life_cure): 病院にいる回でけが・病気が残っているときだけ使える・使うと治って記録が 'cure'・口 assistantLifeHospitalCureSlotsOf が返す
-//      交換所に 300P・印 assistantLifeBody つきで並ぶ・品物の説明がある・60-app は減らしてから治し、治せなければ戻す
+//      交換所に 300P・印 assistantLifeBody つきで並ぶ・品物の説明がある・60-app は減らす分と治した記録をまとめて保存し、どちらかが書けなければどちらも前のまま(書けない時の全部の形は gift-save-together-check.js)
 //   ⑫ 体のせいで行き先が変わった回(サボり・けが病気)は記録に why を残し、予定表の結果の札がそれを出す
 //   ⑪ けが・病気が予定表の外でも見える(家の部屋・部屋のシート・町の名札)・横の8人の表から1人の表示(体の窓)へ行ける
 const fs = require('fs');
 const path = require('path');
 const vm = require('vm');
 const babel = require('@babel/core');
+const { installGiftSave } = require('./gift-save-shared');
 
 const root = path.resolve(__dirname, '..', '..');
 let failed = 0;
@@ -39,6 +40,7 @@ const load = (rel) => {
 };
 load('monster-hero/data/assistants.js');
 vm.runInContext('var assistantBubbleDayKey = () => "2026-11-12"; var assistantPeerDayKey = () => "2026-11-12"; var jstDayKey4 = () => "2026-11-12"; var assistantById = (id) => ASSISTANTS.find(a => a.id === id);', ctx);
+installGiftSave(ctx);
 load('monster-hero/src/parts/56-assistant-peer.jsx');
 load('monster-hero/src/parts/56-assistant-life.jsx');
 load('monster-hero/src/parts/56-assistant-life-plan.jsx');
@@ -209,16 +211,30 @@ const fixed = (v) => () => v;
     flags.assistantLifeBody = false; check('⑩ 印が偽 → 使えない', can('kiki', A) === false); flags.assistantLifeBody = true;
     at('clinic');
     const w = writes.length;
-    const ok = G('assistantLifeBodyCure')('kiki', A);
+    const ok = await G('assistantLifeBodyCure')('kiki', A);
     const D = G('ASSISTANT_LIFE_BODY_STORE.state.data');
     check('⑩ 使うと重い病気でもその場で治り、記録が cure になって保存される', ok === true && D.s.kiki.cond === null && D.log.kiki.slice(-1)[0].ev === 'cure' && writes.length > w && mem.mh_assistant_life_body_v1.s.kiki.cond === null);
-    check('⑩ 口 assistantLifeHospitalCureSlotsOf がその回を返す・二度は使えない', JSON.stringify(G('assistantLifeHospitalCureSlotsOf')('kiki')) === `[${A}]` && G('assistantLifeBodyCure')('kiki', A) === false);
+    check('⑩ 口 assistantLifeHospitalCureSlotsOf がその回を返す・二度は使えない', JSON.stringify(G('assistantLifeHospitalCureSlotsOf')('kiki')) === `[${A}]` && await G('assistantLifeBodyCure')('kiki', A) === false);
     const shop = fs.readFileSync(path.join(root, 'monster-hero/data/rhythm-event.js'), 'utf8');
     check('⑩ 交換所に 300P・印 assistantLifeBody つきで並ぶ', /id:'life_cure'[^\n]*cost:300, releaseFlag:'assistantLifeBody'/.test(shop));
     check('⑩ 品物の説明がある', /id:'life_cure', name:"特別な治療"/.test(fs.readFileSync(path.join(root, 'monster-hero/data/breeder.js'), 'utf8')));
     const app = fs.readFileSync(path.join(root, 'monster-hero/src/parts/60-app.jsx'), 'utf8');
     const fn = (app.match(/const cureAssistantLifeBody = async[\s\S]*?\n  \};/) || [''])[0];
-    check('⑩ 60-app は使えるか確かめ → 1枚減らして保存 → 治す → 治せなければ戻す', fn.indexOf('assistantLifeBodyCanCure') > 0 && fn.indexOf('have - 1') > fn.indexOf('assistantLifeBodyCanCure') && fn.indexOf("storeSet('mh_owned_items'") < fn.indexOf('assistantLifeBodyCure(who') && /\+ 1 \}/.test(fn));
+    check('⑩ 60-app は使えるか確かめてから、1枚減らす口を渡して治す(先に持ち物だけを書かない)', fn.indexOf('assistantLifeBodyCanCure') > 0 && /return await assistantLifeBodyCure\(who, abs, assistantGiftPay\(ASSISTANT_LIFE_BODY_CURE_ITEM, \(\) => void saveMissionProgress\('itemUse'\)\)\)/.test(fn) && fn.indexOf('assistantLifeBodyCanCure') < fn.indexOf('assistantLifeBodyCure(who') && !/storeSet|setOwnedItems/.test(fn));
+    // 動かして: 1枚減って治る / どちらかが書けなければ、減らないし治らない
+    G('var useRef = (v) => ({ current: v }), ownedItemsRef = { current: {} }, setOwnedItems = (v) => { ownedItemsRef.current = v; }, __used = 0, saveMissionProgress = () => { __used += 1; };');
+    const pay = app.slice(app.indexOf('const assistantGiftBusyRef = useRef'), app.indexOf('const useAssistantPeerItem = async'));
+    G(`${fs.readFileSync(path.join(root, 'monster-hero/src/parts/11-masu-progression.jsx'), 'utf8').match(/const ownedItemCount = [^\n]*/)[0]}\n${pay}\n${fn}`);
+    const plain = ctx.storeSet;
+    const start = async () => { at('clinic'); mem.mh_assistant_life_body_v1 = JSON.parse(JSON.stringify(G('ASSISTANT_LIFE_BODY_STORE.state.data'))); mem.mh_owned_items = { life_cure: 2, memo: 1 }; G('setOwnedItems({ life_cure: 2, memo: 1 }); __used = 0;'); return JSON.stringify(mem); };
+    for (const key of ['mh_owned_items', 'mh_assistant_life_body_v1']) {
+      const was = await start();
+      ctx.storeSet = (k, v) => (k === key ? false : plain(k, v));
+      const r = await G('cureAssistantLifeBody')('kiki', A); ctx.storeSet = plain;
+      check(`⑩ ${key} が書けない時: 減らない・治らない(画面の数も)`, r === false && JSON.stringify(mem) === was && G('ownedItemsRef.current').life_cure === 2 && !!G('ASSISTANT_LIFE_BODY_STORE.state.data').s.kiki.cond && G('__used') === 0);
+    }
+    await start(); const r2 = await G('cureAssistantLifeBody')('kiki', A);
+    check('⑩ 書ける時: 1枚減って治る。続けて使っても2枚目は減らない', r2 === true && await G('cureAssistantLifeBody')('kiki', A) === false && mem.mh_owned_items.life_cure === 1 && G('ownedItemsRef.current').life_cure === 1 && mem.mh_assistant_life_body_v1.s.kiki.cond === null && G('__used') === 1);
   }
   // ⑪ 予定表の外・横の表
   {

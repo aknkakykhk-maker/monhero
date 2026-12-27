@@ -1589,18 +1589,26 @@ const useTranscendFruitOnMasu = (masu, ownedItems, itemId, amount) => {
 // 複数の保存キーをまとめて更新する取引関数。storeGet / storeSet は引数で受け取る
 // (純粋な部品として、検査からも差し替えて呼べるようにするため)。
 //   entries: [{ key, before, next }, ...]
-// 全部を並列に書く → 全部を読み戻して JSON で比べる → 1 つでも食い違うか例外が出たら
-// 全部を before へ戻す(戻しは allSettled で最後まで試みる)。成立したときだけ true。
+// 全部を並列に書く → 全部を読み戻して JSON で比べる → 1 つでも書けない・食い違う・例外が出たら
+// 全部を前へ戻す。成立したときだけ true。
 // 「マスモンだけ保存されてダイヤが減っていない」のような片方だけの状態を作らないための正本。
+//   戻し方: 端末の保存(localStorage)なら、書く前に控えた文字列を直接戻す(25-storage.jsx の restoreStoredRaw)。
+//   控えられない保存先・控えと before が違う物は、今までどおり before を書く(allSettled で最後まで試みる)
 const saveStoredValuesOrRollback = async (entries, getValue, setValue) => {
   const same = (actual, expected) => JSON.stringify(actual) === JSON.stringify(expected);
   const list = Array.isArray(entries) ? entries : [];
+  const snap = typeof snapshotStoredRaw === 'function' ? snapshotStoredRaw(list) : null;
   try {
-    await Promise.all(list.map(({ key, next }) => setValue(key, next, false)));
-    const saved = await Promise.all(list.map(({ key }) => getValue(key, null, false)));
-    if (list.every(({ next }, i) => same(saved[i], next))) return true;
+    const wrote = await Promise.all(list.map(({ key, next }) => setValue(key, next, false)));
+    if (!wrote.some(result => result === false)) {
+      const saved = await Promise.all(list.map(({ key }) => getValue(key, null, false)));
+      if (list.every(({ next }, i) => same(saved[i], next))) return true;
+    }
   } catch { /* rollback below */ }
-  await Promise.allSettled(list.map(({ key, before }) => setValue(key, before, false)));
+  const rest = snap ? restoreStoredRaw(snap, list) : list;
+  await Promise.allSettled(rest.map(({ key, before }) => setValue(key, before, false)));
+  // 書けていないキーがあれば、30秒ごとの見回りを待たずに画面の上の知らせを出してもらう(自分で文を出さない画面でも、押して何も起きないままにしない)
+  if (typeof msxStorageAsk === 'function') msxStorageAsk();
   return false;
 };
 const saveTranscendFruitPair = (beforeMasuMons, beforeOwnedItems, nextMasuMons, nextOwnedItems, getValue, setValue) =>

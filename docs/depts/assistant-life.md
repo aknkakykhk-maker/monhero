@@ -36,6 +36,7 @@ node tools/ctx.js brief               いまの状態
 - `monster-hero/src/parts/56-assistant-life-ui.jsx`
 - `monster-hero/src/parts/56-assistant-life-house-typed.jsx`
 - `monster-hero/src/parts/56-assistant-life-now.jsx`
+- `monster-hero/src/parts/56-assistant-life-now-talk.jsx`
 
 ## 入口の関数
 
