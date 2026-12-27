@@ -871,9 +871,10 @@ const beatQuestPredictFoe = (b, act = null) => {
   const g = beatQuestTry(bb, 'foe', 0, { rate: 0.85 }, null, act);
   // hit … ダメージを受ける味方の番号の並び(かばう子も)/ lo … 上手に防いだ時(成績85%)/ v … 防がなかった時
   // inc … 1体ごとの { lo, v, out 防がないと倒れる, outLo 成績85%で防いでも倒れる }。倒れるかは、試しに1番回した後のライフで決める(平均や合計では決めない)
-  const rise = (m, i) => !!(act && g && !(m.hp > 0) && g.h0 && g.h0[i] > 0), up = (m, i) => m.hp > 0 || rise(m, i); // 選んだ技で復活する味方(成績85%で起きる時)も、受ける側に入る。その味方の数字は1つ
+  const rise = (m, i) => !!(act && g && !(m.hp > 0) && g.h0 && g.h0[i] > 0), up = (m, i) => m.hp > 0 || rise(m, i); // 選んだ技で復活する味方(成績85%で起きる時)も、受ける側に入る
+  const low = (i) => (l.h0 && l.h0[i] > 0 ? l : g); // 復活する味方の、低い成績の時。成績0でも復活する技は成績0の結果、復活しない技は成績85%の結果で見る
   const aimed = l.target === 'all' ? bb.members.map((m, i) => (up(m, i) ? i : -1)).filter((i) => i >= 0) : [l.aim];
-  const inc = bb.members.map((m, i) => (rise(m, i) ? { lo: beatQuestHurtOf(g, i), v: beatQuestHurtOf(g, i), up: g.h0[i], out: g.h1[i] <= 0, outLo: g.h1[i] <= 0 } : m.hp > 0 && !aimed.includes(i) && act && g && !(beatQuestHurtOf(l, i) > 0) && beatQuestHurtOf(g, i) > 0 ? { lo: 0, v: beatQuestHurtOf(g, i), up: Math.max(0, g.h0[i] - m.hp), out: g.h1[i] <= 0, outLo: false } /* 成績で狙いが移る時 */ : up(m, i) && (aimed.includes(i) || beatQuestHurtOf(l, i) > 0) ? { lo: Math.min(beatQuestHurtOf(g || l, i), beatQuestHurtOf(l, i)), v: act && g ? Math.max(beatQuestHurtOf(g, i), beatQuestHurtOf(l, i)) : beatQuestHurtOf(l, i), up: act && Array.isArray(l.h0) ? Math.max(0, l.h0[i] - m.hp) : 0, out: l.h1[i] <= 0, outLo: !!g && g.h1[i] <= 0 } : null));
+  const inc = bb.members.map((m, i) => (rise(m, i) ? { lo: Math.min(beatQuestHurtOf(g, i), beatQuestHurtOf(low(i), i)), v: Math.max(beatQuestHurtOf(g, i), beatQuestHurtOf(low(i), i)), up: low(i).h0[i], out: low(i).h1[i] <= 0, outLo: g.h1[i] <= 0 } : m.hp > 0 && !aimed.includes(i) && act && g && !(beatQuestHurtOf(l, i) > 0) && beatQuestHurtOf(g, i) > 0 ? { lo: 0, v: beatQuestHurtOf(g, i), up: Math.max(0, g.h0[i] - m.hp), out: g.h1[i] <= 0, outLo: false } /* 成績で狙いが移る時 */ : up(m, i) && (aimed.includes(i) || beatQuestHurtOf(l, i) > 0) ? { lo: Math.min(beatQuestHurtOf(g || l, i), beatQuestHurtOf(l, i)), v: act && g ? Math.max(beatQuestHurtOf(g, i), beatQuestHurtOf(l, i)) : beatQuestHurtOf(l, i), up: act && Array.isArray(l.h0) ? Math.max(0, l.h0[i] - m.hp) : 0, out: l.h1[i] <= 0, outLo: !!g && g.h1[i] <= 0 } : null));
   const hit = inc.map((x, i) => (x ? i : -1)).filter((i) => i >= 0), of = aimed.map((i) => inc[i]).filter(Boolean);
   return { t, target: l.target, aim: l.aim, v: Math.max(0, ...of.map((x) => x.v)), lo: of.length ? Math.min(...of.map((x) => x.lo)) : 0, inc, hit, stars: typeof beatQuestTechStars === 'function' ? beatQuestTechStars(t) : 1, dan: beatQuestTechRank(t) };
 };
@@ -2090,7 +2091,8 @@ const BEAT_QUEST_SUPPORT_TEXT = Object.freeze({ heal: '全員のライフ 最大
 // 種類は種類の表(BEAT_QUEST_TECH_KINDS・社長 12/14「わざごとに管理」)から。ガッツ・守りは強化と同じ紫の板
 const BEAT_QUEST_ACT_TONE = Object.freeze({ atk: 'atk', heal: 'heal', buff: 'buff', guts: 'buff', guard: 'def', debuff: 'debuff' }); // 守る技は「防御」のボタンと同じ盾
 const BEAT_QUEST_HELP_SORT = Object.freeze({ bell: 'heal', flute: 'heal', fan: 'guard', gauntlet: 'guard', tome: 'guard' }); // 味方だけを助ける武器の技の絵
-const beatQuestActTone = (t) => BEAT_QUEST_ACT_TONE[t && t.help ? BEAT_QUEST_HELP_SORT[t.form] : typeof beatQuestTechSort === 'function' ? beatQuestTechSort(t) : 'atk'] || 'atk';
+const beatQuestActSort = (t) => (t && t.help ? BEAT_QUEST_HELP_SORT[t.form] : typeof beatQuestTechSort === 'function' ? beatQuestTechSort(t) : '') || 'atk'; // 札の絵と、決めるボタンの字が同じ物を読む
+const beatQuestActTone = (t) => BEAT_QUEST_ACT_TONE[beatQuestActSort(t)] || 'atk';
 const BQB_INK = { stroke: '#1b0f05', strokeWidth: 1.6, strokeLinejoin: 'round' };
 const BEAT_QUEST_ACT_ICON = Object.freeze({
   atk: <g {...BQB_INK}><path d="M25.5 3.5 28.5 6.5 14 21 11 18Z" fill="#e8eef7" /><path d="M25.5 3.5 28.5 6.5 20 15Z" fill="#aab6c8" stroke="none" /><path d="M8 15.5 16.5 24 14.5 26 6 17.5Z" fill="#f6c445" /><path d="M10.5 21.5 5.5 26.5" strokeWidth="4.6" strokeLinecap="round" /><path d="M10.5 21.5 5.5 26.5" stroke="#8a4b1c" strokeWidth="2.4" strokeLinecap="round" /><circle cx="4.6" cy="27.4" r="2.2" fill="#f6c445" /></g>,
@@ -2110,7 +2112,7 @@ const BeatQuestActButton = ({ tone = 'atk', label, ...rest }) => (
 // 決めるボタン(r1226-222)。選んだ技の札と同じ色・同じ名前だと「これを押すと始まる」と分からないので、いつも金の板にし、する事の名前を大きく、技の名前を小さく書く
 //   tap … この番に指で選び直した回数(1から、選んだ瞬間に一度ふくらんで光る)/ wait … 選んでから4秒押されなければ、ゆっくり光る
 const BEAT_QUEST_GO_VERB = Object.freeze({ atk: '攻撃する', heal: '回復する', guts: 'ガッツを回復', buff: '強化する', guard: '守りを固める', debuff: '弱体化する' });
-const beatQuestGoVerb = (t) => BEAT_QUEST_GO_VERB[typeof beatQuestTechSort === 'function' ? beatQuestTechSort(t) : 'atk'] || '攻撃する';
+const beatQuestGoVerb = (t) => BEAT_QUEST_GO_VERB[beatQuestActSort(t)] || '攻撃する';
 const BeatQuestGoButton = ({ verb, name = '', tap = 0, wait = false, ...rest }) => (
   <PlateButton {...rest} data-beat-quest-go={verb} className={`bqgo${tap ? ' pop' : ''}${wait ? ' wait' : ''}`}>
     {name ? <small style={{ '--n': Math.max(6, Array.from(String(name)).reduce((n, ch) => n + (ch.charCodeAt(0) < 256 ? 0.6 : 1), 0.3)) }}>{name}</small> : null}<b>{verb}<i aria-hidden="true">▶</i></b>
