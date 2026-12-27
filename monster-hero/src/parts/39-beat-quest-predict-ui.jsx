@@ -62,15 +62,15 @@ const BeatQuestDamageBar = ({ pred, def = false, say = '' }) => {
     {pred.avg ? <i className="pin" style={{ left: `${beatQuestRateAt(pred, pred.avg.rate)}%` }} /> : null}
   </span>;
 };
-// 札(攻め・守りで同じ形)。stamp … 「61%以上で撃破」/ note … クリティカルの時だけの話(小さく)
-const BeatQuestRangeTag = ({ pred, def = false, label, stamp = '', bad = false, note = '', head = null, dan = 0, onClick, ...rest }) => {
+// 札(攻め・守りで同じ形)。flat … 演奏の成績で変わらない時は、目盛りを出さない / stamp … 「61%以上で撃破」/ note … クリティカルの時だけの話(小さく)
+const BeatQuestRangeTag = ({ pred, def = false, label, stamp = '', bad = false, note = '', head = null, dan = 0, flat = false, onClick, ...rest }) => {
   const range = beatQuestDamageRange(pred);
   return (
     <button type="button" {...rest} className={`bqp-pred bqd-tag${def ? ' def' : ''}`} style={{ '--n': range.length }} disabled={!onClick} onClick={onClick || undefined} aria-haspopup="dialog"
       aria-label={`${label} ${range}${pred.avg ? `・平均${pred.avg.rate}%` : ''}${stamp || note ? `・${stamp || note}` : ''}`}>
       <span className="t">{head}<span><small>{label}</small>{dan ? <BeatQuestDanPips d={dan} /> : null}</span></span>
       <b>{range}</b>
-      <BeatQuestDamageBar pred={pred} def={def} />
+      {flat ? null : <BeatQuestDamageBar pred={pred} def={def} />}
       <span className="g">{pred.avg ? <small data-beat-quest-pred-avg>平均 <strong>{pred.avg.rate}%</strong></small> : null}{stamp ? <em className={bad ? 'bad' : ''}>{stamp}</em> : note ? <small className="cr">{note}</small> : null}</span>
     </button>
   );
@@ -81,7 +81,7 @@ const beatQuestWhoFace = (m) => (typeof BeatQuestFace === 'function' ? <BeatQues
 const BeatQuestHurtTag = ({ b, fp, bare = false, onClick }) => {
   const one = fp.target !== 'all' && b.members[fp.aim], head = one ? beatQuestWhoFace(one) : <em className="all">全員</em>;
   const pred = bare ? { lo: fp.v, hi: fp.lo, loRate: 0, avg: null, need: null } : beatQuestHurtPred(fp);
-  return <BeatQuestRangeTag data-beat-quest-hurt def pred={pred} head={head} dan={fp.dan} label={bare ? '防がずに受ける' : '受けるダメージ'} bad={!bare && fp.danger && fp.need === null}
+  return <BeatQuestRangeTag data-beat-quest-hurt def flat={bare} pred={pred} head={head} dan={fp.dan} label={bare ? '防がずに受ける' : '受けるダメージ'} bad={!bare && fp.danger && fp.need === null}
     stamp={bare || !fp.danger ? '' : fp.need === null ? '満点でも倒れる' : beatQuestNeedSay(fp.need, '耐える')} onClick={onClick} />;
 };
 
