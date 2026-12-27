@@ -1,0 +1,18 @@
+狙い: EASY Lv. 8・NORMAL Lv. 9・HARD Lv. 16・EXPERT Lv. 25・MASTER Lv. 32   (試した 80 通り・書き込みなし)
+いま: E 207/Lv.8  N 240/Lv.10  H 321/Lv.16  E 391/Lv.25  M 447/Lv.30   {"challengeFactor":0.93}
+近い順:
+  E 207/Lv.8  N 236/Lv.9  H 321/Lv.16  E 391/Lv.25  M 499/Lv.32
+      {"challengeFactor":0.93,"chartIntensityByDifficulty":{"MASTER":"mild"},"sustainScale":{"NORMAL":0.4}}
+  E 207/Lv.8  N 241/Lv.9  H 321/Lv.16  E 391/Lv.25  M 499/Lv.32
+      {"challengeFactor":0.93,"chartIntensityByDifficulty":{"MASTER":"mild"},"sustainScale":{"NORMAL":0.2}}
+  E 207/Lv.8  N 240/Lv.10  H 321/Lv.16  E 391/Lv.25  M 499/Lv.32
+      {"challengeFactor":0.93,"chartIntensityByDifficulty":{"MASTER":"mild"}}
+  E 227/Lv.8  N 240/Lv.10  H 321/Lv.16  E 391/Lv.25  M 499/Lv.32
+      {"challengeFactor":0.93,"chartIntensityByDifficulty":{"MASTER":"mild","EASY":"mild"}}
+  E 206/Lv.8  N 240/Lv.10  H 321/Lv.16  E 391/Lv.25  M 499/Lv.32
+      {"challengeFactor":0.93,"chartIntensityByDifficulty":{"MASTER":"mild"},"sustainScale":{"EASY":0.7}}
+  E 207/Lv.8  N 267/Lv.10  H 321/Lv.16  E 391/Lv.25  M 499/Lv.32
+      {"challengeFactor":0.93,"chartIntensityByDifficulty":{"MASTER":"mild","NORMAL":"mild"}}
+
+決めたら、その設定を tools/mode/authoring/rhythm-song-registry.json のその曲へ書いてから、パイプライン → rhythm-chart-review.js で点検する。
+(難易度は社長に聞いてから決める。上の数字は自動修正の前のもので、Lv. は仕上げで±1ほど動くことがある)

@@ -2646,6 +2646,7 @@ function MonsterHeroGame() {
   // ★起動したときやお話を見終えたとき、ソラシドのおみやげと仲良し度のごほうびが同じときに mh_gifts を読み書きして、
   //   saveStoredValuesOrRollback の読み戻しが食い違い、片方の保存が巻き戻っていた(assistant-bond-reward-browser-check が見つけた)。
   //   前の処理が終わってから次を始める。前の処理が失敗しても、次は走る
+  //   ★mh_gifts を書く所は、必ずこの列の中で「読む→すぐ書く」。通信などの待ちは列の外で済ませる(列の中で runGiftWrite を呼ぶと、互いに待って止まる)
   const giftWriteChainRef = useRef(Promise.resolve());
   const runGiftWrite = (task) => {
     const run = giftWriteChainRef.current.then(task, task);
@@ -3766,9 +3767,12 @@ function MonsterHeroGame() {
   //   (タブを見ただけでは消さない)。タブの印の数と札の「NEW」の数は、どちらもここの changelogUnreadIds.event から作るので必ず合う。
   //   並べる札(changelogEventCards)もここで1回だけ作り、描画はそれを使う(時刻の境目で札の顔ぶれと印がずれないように)。
   //   開催中かは時刻で変わるので、窓を開くたびに数え直す(showChangelog を依存に入れている)
-  const countChangelogUnread = () => {
+  // お知らせを開いている間は、開いた時の時刻で数え続ける(2026-12-27)。留める期限やイベントの終わりを開いたまままたいでも、並んでいる札と外の数がずれない。閉じている間・開き直した時は今の時刻
+  const changelogOpenedAtRef = useRef(0);
+  const changelogNow = showChangelog && changelogOpenedAtRef.current ? changelogOpenedAtRef.current : Date.now();
+  const countChangelogUnread = (nowMs) => {
     const readIds = new Set(changelogRead ? changelogRead.ids : []);
-    const eventCards = changelogPinnedEntries();
+    const eventCards = changelogPinnedEntries(nowMs);
     const pinnedIds = eventCards.map(entry => entry.id);
     const pinnedSet = new Set(pinnedIds);
     const unreadIds = Object.fromEntries(CHANGELOG_TYPES.map(type => [type, CHANGELOG_IDS_BY_TYPE[type].filter(id=>!pinnedSet.has(id) && changelogIsUnread(changelogRead, readIds, id))]));
@@ -3780,7 +3784,7 @@ function MonsterHeroGame() {
     const unread = Object.fromEntries(Object.keys(unreadIds).map(type => [type, unreadIds[type].length>0]));
     return { changelogUnreadIds: unreadIds, changelogUnread: unread, changelogMinorUnreadIds: minorUnread, changelogPinnedIds: pinnedSet, changelogEventCards: eventCards };
   };
-  const { changelogUnreadIds, changelogUnread, changelogMinorUnreadIds, changelogPinnedIds, changelogEventCards } = useMemo(() => countChangelogUnread(), [changelogRead, showChangelog]);
+  const { changelogUnreadIds, changelogUnread, changelogMinorUnreadIds, changelogPinnedIds, changelogEventCards } = useMemo(() => countChangelogUnread(changelogNow), [changelogRead, showChangelog]);
   // 本文(16-late-text.jsx の LATE_TEXT)は、窓を開いた時に読む。読めたらこの部品ごと描き直す
   useLateText('changelog');
   useEffect(() => { if (showChangelog) LATE_TEXT.load('changelog'); }, [showChangelog]);
@@ -3788,8 +3792,11 @@ function MonsterHeroGame() {
   useEffect(() => { if (bootPhase !== 'GAME' || gameState !== 'HOME') return undefined; const id = setTimeout(LATE_TEXT.warm, 15000); return () => clearTimeout(id); }, [bootPhase, gameState]);
   const hasUnreadChangelog = changelogUnread.update || changelogUnread.issue || changelogUnread.event;
   // 入口(タイトル・HOME)の印は「!」「NEW」ではなく未読の数(2026-11-27 r1126-074 小5。隣のミッション・ギフトと同じく数で出す)
-  const changelogUnreadCount = (changelogUnreadIds.update||[]).length + (changelogUnreadIds.issue||[]).length + (changelogUnreadIds.event||[]).length;
-  const changelogNewLeft = useMemo(() => { const left = new Set(Object.values(changelogUnreadIds).flat()); return changelogNewIds.filter(id => left.has(id)).length; }, [changelogNewIds, changelogUnreadIds]);
+  // 数えるのは件数でなく、お知らせの札の枚数。同じ遊びの更新は何件来ても1(2026-12-27 r1226-181。newsCardKeys は 51-news-board.jsx)。入口・「NEW」のタブ・各タブが同じ数え方
+  const { changelogUnreadCount, changelogTabCounts, changelogNewLeft } = useMemo(() => {
+    const now = changelogNow, all = Object.values(changelogUnreadIds).flat(), left = new Set(all), count = (ids) => newsCardKeys(ids, changelogPinnedIds, now).length;
+    return { changelogUnreadCount: count(all), changelogTabCounts: Object.fromEntries(Object.keys(changelogUnreadIds).map(type => [type, count(changelogUnreadIds[type])])), changelogNewLeft: count(changelogNewIds.filter(id => left.has(id))) };
+  }, [changelogNewIds, changelogUnreadIds, changelogPinnedIds]);
   // 既読は、開いた物だけに付ける(2026-12-25 r1223-828 社長「NEW は全部、開くまで残す」)。閉じた時・タブを替えた時に、まとめて既読にしない。
   //   続けて開いても前の分を落とさないよう、いまの値は ref で持つ。読み込む前(null)は何も書かない
   const saveChangelogRead = (next) => {
@@ -3824,7 +3831,8 @@ function MonsterHeroGame() {
   };
   const openChangelog = () => {
     // まだ開いていない物があれば「NEW」のタブから、無ければ今までどおり「更新情報」から出す(2026-12-26 r1223-864)
-    const newIds = homeRefreshOn() ? Object.values(countChangelogUnread().changelogUnreadIds).flat() : [], first = newIds.length ? 'new' : 'update';
+    changelogOpenedAtRef.current = Date.now();
+    const newIds = homeRefreshOn() ? Object.values(countChangelogUnread(changelogOpenedAtRef.current).changelogUnreadIds).flat() : [], first = newIds.length ? 'new' : 'update';
     setChangelogNewIds(newIds);
     displayedChangelogTabRef.current = first;
     setChangelogTab(first);
@@ -7200,16 +7208,18 @@ function MonsterHeroGame() {
         // ★保存の元は state ではなく**保存から読み直したもの**にする。
         //   ほかの画面でギフトを受け取った直後だと、この画面が持っている一覧が古く、
         //   そのまま書き戻すと受け取り済みの印が消える(CLAUDE.md ⑦)
-        const savedGifts = await storeGet('mh_gifts', [], false);
-        const before = Array.isArray(savedGifts) ? savedGifts : [];
-        const grant = grantGiftOnce(before, gift);
-        // すでに同じidがある(＝二重)ときは何もしない
-        if (grant.granted) {
-          const saved = await saveStoredValuesOrRollback(
-            [{ key:'mh_gifts', before, next:grant.gifts }], storeGet, storeSet);
-          if (saved) setGifts(grant.gifts);
-          else console.error('[rhythm-event-reward] gift save failed');
-        }
+        await runGiftWrite(async () => {
+          const savedGifts = await storeGet('mh_gifts', [], false);
+          const before = Array.isArray(savedGifts) ? savedGifts : [];
+          const grant = grantGiftOnce(before, gift);
+          // すでに同じidがある(＝二重)ときは何もしない
+          if (grant.granted) {
+            const saved = await saveStoredValuesOrRollback(
+              [{ key:'mh_gifts', before, next:grant.gifts }], storeGet, storeSet);
+            if (saved) setGifts(grant.gifts);
+            else console.error('[rhythm-event-reward] gift save failed');
+          }
+        });
       }
       setRhythmEventRewardPrize(null);
       // 同じ起動でもう1件あるかもしれない(2週間のあいだに2回開催した場合)
@@ -8656,8 +8666,13 @@ function MonsterHeroGame() {
       setGifts(prunedGifts);
       await storeSet('mh_login_bonus', loginGrant.loginBonus, false);
       setLoginBonusState(loginGrant.loginBonus);
+      // ギフトの保存は、書く直前に読み直す。読み込みの途中でほかの処理が届けた物(ソラシドのおみやげなど)を、上で読んだ古い一覧で消さない
       if (loginGrant.granted || compensationGrant.granted || outageGrant.granted || playerCompensationGrant.granted || prunedGifts.length !== playerCompensationGrant.gifts.length) {
-        await storeSet('mh_gifts', prunedGifts, false);
+        await runGiftWrite(async () => {
+          const late = giftsArrivedSince(savedGifts, await storeGet('mh_gifts', [], false), prunedGifts);
+          await storeSet('mh_gifts', [...late, ...prunedGifts], false);
+          if (late.length) setGifts([...late, ...prunedGifts]);
+        });
       }
       if (grandOpenGrant.granted) await storeSet(GRAND_OPEN_ALL_GIFT_KEY, true, false);
       if (loginGrant.granted) setLoginBonusPopup({ day:loginGrant.day, rewards:loginGrant.gift.rewards });
@@ -9429,12 +9444,14 @@ function MonsterHeroGame() {
       try {
         const issued = await storeGet(NEW_PLAYER_CAMPAIGN_KEY, false, false);
         if (issued !== true) {
-          const savedGifts = await storeGet('mh_gifts', [], false);
-          const giftsNow = Array.isArray(savedGifts) ? savedGifts : [];
-          // 配らなかったお詫びの合計を、プレオープン記念へ足す(すでにギフトボックスにあるお詫びは足さない)
-          const waivedNow = normalizeWaivedCompensationIds(await storeGet(COMPENSATION_WAIVED_KEY, [], false));
-          const grant = grantNewPlayerCampaignGift(giftsNow, Date.now(), waivedCompensationRewards(giftsNow, waivedNow));
-          if (grant.granted) { await storeSet('mh_gifts', grant.gifts, false); setGifts(grant.gifts); }
+          await runGiftWrite(async () => {
+            const savedGifts = await storeGet('mh_gifts', [], false);
+            const giftsNow = Array.isArray(savedGifts) ? savedGifts : [];
+            // 配らなかったお詫びの合計を、プレオープン記念へ足す(すでにギフトボックスにあるお詫びは足さない)
+            const waivedNow = normalizeWaivedCompensationIds(await storeGet(COMPENSATION_WAIVED_KEY, [], false));
+            const grant = grantNewPlayerCampaignGift(giftsNow, Date.now(), waivedCompensationRewards(giftsNow, waivedNow));
+            if (grant.granted) { await storeSet('mh_gifts', grant.gifts, false); setGifts(grant.gifts); }
+          });
           await storeSet(NEW_PLAYER_CAMPAIGN_KEY, true, false);
           // 本オープン記念の新規プレゼントを配った人には、全員向けの本オープン記念ギフトは配らない(大盛りを重ねない)
           if (rhythmGrandOpenReleased()) await storeSet(GRAND_OPEN_ALL_GIFT_KEY, true, false);
@@ -10157,7 +10174,7 @@ function MonsterHeroGame() {
   rhythmAssistSessionTicketsRef.current = ownedItemCount(ownedItems, RHYTHM_BUDDY_TICKET_ITEM_ID);
   useEffect(() => {
     if (typeof rhythmAssistSessionSetApp !== 'function') return;
-    rhythmAssistSessionSetApp({ open: (to) => openRhythmDemo({ to }), tickets: () => rhythmAssistSessionTicketsRef.current });
+    rhythmAssistSessionSetApp({ open: (to) => openRhythmDemo({ to }), tickets: () => rhythmAssistSessionTicketsRef.current, confirm: askConfirm });
   });
   // 助手ライフの家の部屋「🃏 カード部屋で対戦する」(84 の cardLifeSetApp・2026-11-07)が使う、MFバトルカードを開く道。HOME に入口が出る人だけ
   const cardLifeVisibleRef = useRef(false);
@@ -11573,8 +11590,8 @@ function MonsterHeroGame() {
       const nextMasuMons = masuMonsRef.current.map(m => String(m.id) === String(masuId) ? reset.nextMasu : m);
       const nextItems = { ...ownedItemsRef.current,
         [TRANSCEND_RESET_ITEM_ID]: ownedItemCount(ownedItemsRef.current, TRANSCEND_RESET_ITEM_ID) - 1 };
-      await storeSet('mh_masu_mons', nextMasuMons, false);
-      await storeSet('mh_owned_items', nextItems, false);
+      // 個体と書は、ひとまとまりで保存する(片方だけ保存されて、書が減らない・リセットされない、を作らない)
+      if (!await saveTranscendFruitPair(masuMonsRef.current, ownedItemsRef.current, nextMasuMons, nextItems, storeGet, storeSet)) throw new Error('save');
       masuMonsRef.current = nextMasuMons; ownedItemsRef.current = nextItems;
       setMasuMons(nextMasuMons); setOwnedItems(nextItems);
       setMasuMonDetail(prev => prev && String(prev.id) === String(masuId) ? reset.nextMasu : prev);
@@ -11624,6 +11641,7 @@ function MonsterHeroGame() {
       const have=Number(ownedItemsRef.current[itemId])||0;
       if(!['training_ticket','training_ticket_l'].includes(itemId)||have<=0)return false;
       const next={...ownedItemsRef.current,[itemId]:have-1};
+      if(ownedItemsWriteProblem(next))return false; // 持ち物の見張り(25-storage.jsx)に止められる中身なら、使っていないことにする
       setOwnedItems(next);storeSet('mh_owned_items',next,false);
       void saveMissionProgress('itemUse');
       return true;
@@ -12942,8 +12960,9 @@ function MonsterHeroGame() {
     skipProcessingRef.current = true;
     try {
       const nextItems = { ...ownedItemsRef.current, [item.id]: ticketsHave - count };
+      // チケットを減らして保存できた時だけ、報酬を配る
+      if (!await saveStoredValuesOrRollback([{ key:'mh_owned_items', before:ownedItemsRef.current, next:nextItems }], storeGet, storeSet)) { showStorageSaveFailed(); return; }
       setOwnedItems(nextItems);
-      await storeSet('mh_owned_items', nextItems, false);
 
       const oneTicket = quickClearRewards(flow.difficulty, xmasBattleBonusRateAt(Date.now()));
 
@@ -14425,7 +14444,7 @@ function MonsterHeroGame() {
     } finally { giftClaimingRef.current = false; }
   };
   // 個人杯の受け取り: ギフトボックスへ1件(同じ id は二度入れない)。印(extra)も同じ取引で書く
-  const cardCupGiftAdd = async (gift, extra = []) => {
+  const cardCupGiftAdd = (gift, extra = []) => runGiftWrite(async () => {
     const savedGifts = await storeGet('mh_gifts', [], false);
     const before = Array.isArray(savedGifts) ? savedGifts : [];
     const grant = grantGiftOnce(before, gift);
@@ -14434,7 +14453,7 @@ function MonsterHeroGame() {
     const saved = await saveStoredValuesOrRollback(entries, storeGet, storeSet);
     if (saved && grant.granted) setGifts(grant.gifts);
     return saved;
-  };
+  });
   // ★ギフトの受け取りも、ほかのギフトの書き足し(仲良し度のごほうび・おみやげなど)と同じ列で順番に走らせる(runGiftWrite)。
   //   2026-11-07: 「すべて受け取る」で仲良し度が上がると、ごほうびの書き足しが受け取る前の一覧を読み、受け取ったあとで書き戻していた。
   //   ダイヤは入ったのにギフトが受け取り待ちへ戻り、もう一度受け取れた(二重取り)。inGiftWrite … すでに列の中から呼ぶとき(ミッションの受け取り)
@@ -20319,41 +20338,49 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
         state = repaired.state;
       }
       // 続けて、その印のせいで作られた「倒していない段階の初討伐報酬」を取り下げる(もう受け取ったものは残す)。1回だけ
+      // ★通信は列の外で済ませ、列の中で読み直してすぐ書く(runGiftWrite)
       if (!state.giftsChecked) {
-        const savedGiftsNow = await storeGet('mh_gifts', [], false);
-        const giftsNow = Array.isArray(savedGiftsNow) ? savedGiftsNow : [];
-        const revoked = await raidJackRevokeUnearned(state, giftsNow, breederId, RAID_JACK_EVENT.id);
-        if (revoked.ok) {
+        const defeats = await sbFetchRaidJackMyDefeats(breederId, RAID_JACK_EVENT.id);
+        const checked = !defeats ? state : await runGiftWrite(async () => {
+          const savedGiftsNow = await storeGet('mh_gifts', [], false);
+          const giftsNow = Array.isArray(savedGiftsNow) ? savedGiftsNow : [];
+          const stateNow = await raidJackLoadState();
+          const revoked = await raidJackRevokeUnearned(stateNow, giftsNow, breederId, RAID_JACK_EVENT.id, defeats);
+          if (!revoked.ok) return stateNow;
           const savedRevoke = await saveStoredValuesOrRollback([
-            { key:'mh_gifts', before:giftsNow, next:revoked.gifts },
-            { key:RAID_JACK_STORAGE_KEY, before:state, next:revoked.state },
+            ...(revoked.removed > 0 ? [{ key:'mh_gifts', before:giftsNow, next:revoked.gifts }] : []),
+            { key:RAID_JACK_STORAGE_KEY, before:stateNow, next:revoked.state },
           ], storeGet, storeSet);
-          if (!savedRevoke) return 0;
-          state = revoked.state;
+          if (!savedRevoke) return null;
           if (revoked.removed > 0) setGifts(revoked.gifts);
-        }
+          return revoked.state;
+        });
+        if (!checked) return 0;
+        state = checked;
       }
       const found = await raidJackCollectDueRewards(state, breederId, RAID_JACK_EVENT.id, Date.now());
       if (!found.ok || (found.due.length === 0 && found.noneIds.length === 0)) return 0;
-      const savedGifts = await storeGet('mh_gifts', [], false);
-      const beforeGifts = Array.isArray(savedGifts) ? savedGifts : [];
-      let nextGifts = beforeGifts;
-      let granted = 0;
-      found.due.forEach((entry) => {
-        const gift = { id:`${RAID_JACK_EVENT.id}_${entry.id}`, title:entry.title, source:'raidJack', rewards:raidJackRewardGiftItems(entry.reward) };
-        const result = grantGiftOnce(nextGifts, gift);
-        if (result.granted) { nextGifts = result.gifts; granted += 1; }
+      return await runGiftWrite(async () => {
+        const savedGifts = await storeGet('mh_gifts', [], false);
+        const beforeGifts = Array.isArray(savedGifts) ? savedGifts : [];
+        let nextGifts = beforeGifts;
+        let granted = 0;
+        found.due.forEach((entry) => {
+          const gift = { id:`${RAID_JACK_EVENT.id}_${entry.id}`, title:entry.title, source:'raidJack', rewards:raidJackRewardGiftItems(entry.reward) };
+          const result = grantGiftOnce(nextGifts, gift);
+          if (result.granted) { nextGifts = result.gifts; granted += 1; }
+        });
+        // 確かめの通信の間に、挑戦や回数の買い足しが保存されていることがある。いまの記録を読み直し、受け取った印だけを足す
+        const latest = await raidJackLoadState();
+        const nextState = raidJackNormalizeState({ ...latest, claimed:[...latest.claimed, ...found.due.map(entry=>entry.id), ...found.due.filter(entry=>entry.place).map(entry=>raidJackPlaceId(entry.id,entry.place)), ...found.noneIds] });
+        const saved = await saveStoredValuesOrRollback([
+          { key:'mh_gifts', before:beforeGifts, next:nextGifts },
+          { key:RAID_JACK_STORAGE_KEY, before:latest, next:nextState },
+        ], storeGet, storeSet);
+        if (!saved) { console.error('[raid-jack-reward] save failed'); return 0; }
+        if (granted > 0) setGifts(nextGifts);
+        return granted;
       });
-      // 確かめの通信の間に、挑戦や回数の買い足しが保存されていることがある。いまの記録を読み直し、受け取った印だけを足す
-      const latest = await raidJackLoadState();
-      const nextState = raidJackNormalizeState({ ...latest, claimed:[...latest.claimed, ...found.due.map(entry=>entry.id), ...found.due.filter(entry=>entry.place).map(entry=>raidJackPlaceId(entry.id,entry.place)), ...found.noneIds] });
-      const saved = await saveStoredValuesOrRollback([
-        { key:'mh_gifts', before:beforeGifts, next:nextGifts },
-        { key:RAID_JACK_STORAGE_KEY, before:latest, next:nextState },
-      ], storeGet, storeSet);
-      if (!saved) { console.error('[raid-jack-reward] save failed'); return 0; }
-      if (granted > 0) setGifts(nextGifts);
-      return granted;
     } catch (error) { return 0; }
     finally { raidJackClaimingRef.current = false; }
   };
@@ -20370,16 +20397,18 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
       const mark = await storeGet(RAID_JACK_FRAME_GIFT_KEY, null, false);
       if (mark) return false;
       if (!raidJackParticipated(await raidJackLoadState())) return false;
-      const savedGifts = await storeGet('mh_gifts', [], false);
-      const beforeGifts = Array.isArray(savedGifts) ? savedGifts : [];
-      const grant = grantGiftOnce(beforeGifts, raidJackFrameGift());
-      const saved = await saveStoredValuesOrRollback([
-        ...(grant.granted ? [{ key:'mh_gifts', before:beforeGifts, next:grant.gifts }] : []),
-        { key:RAID_JACK_FRAME_GIFT_KEY, before:mark, next:{ at:new Date().toISOString(), frameId:RAID_JACK_FRAME_GIFT_FRAME_ID } },
-      ], storeGet, storeSet);
-      if (!saved) { console.error('[raid-jack-frame-gift] save failed'); return false; }
-      if (grant.granted) setGifts(grant.gifts);
-      return grant.granted;
+      return await runGiftWrite(async () => {
+        const savedGifts = await storeGet('mh_gifts', [], false);
+        const beforeGifts = Array.isArray(savedGifts) ? savedGifts : [];
+        const grant = grantGiftOnce(beforeGifts, raidJackFrameGift());
+        const saved = await saveStoredValuesOrRollback([
+          ...(grant.granted ? [{ key:'mh_gifts', before:beforeGifts, next:grant.gifts }] : []),
+          { key:RAID_JACK_FRAME_GIFT_KEY, before:mark, next:{ at:new Date().toISOString(), frameId:RAID_JACK_FRAME_GIFT_FRAME_ID } },
+        ], storeGet, storeSet);
+        if (!saved) { console.error('[raid-jack-frame-gift] save failed'); return false; }
+        if (grant.granted) setGifts(grant.gifts);
+        return grant.granted;
+      });
     } catch (error) { return false; }
     finally { raidJackFrameGiftRef.current = false; }
   };
@@ -20466,25 +20495,27 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
       const state = await raidXmasLoadState();
       const found = await raidJackCollectDueRewards(state, breederId, RAID_XMAS_EVENT.id, Date.now(), raidXmasRewardRules());
       if (!found.ok || (found.due.length === 0 && found.noneIds.length === 0)) return 0;
-      const savedGifts = await storeGet('mh_gifts', [], false);
-      const beforeGifts = Array.isArray(savedGifts) ? savedGifts : [];
-      let nextGifts = beforeGifts;
-      let granted = 0;
-      found.due.forEach((entry) => {
-        const gift = { id:raidXmasGiftId(entry.id), title:entry.title, source:'raidXmas', rewards:raidJackRewardGiftItems(entry.reward) };
-        const result = grantGiftOnce(nextGifts, gift);
-        if (result.granted) { nextGifts = result.gifts; granted += 1; }
+      return await runGiftWrite(async () => {
+        const savedGifts = await storeGet('mh_gifts', [], false);
+        const beforeGifts = Array.isArray(savedGifts) ? savedGifts : [];
+        let nextGifts = beforeGifts;
+        let granted = 0;
+        found.due.forEach((entry) => {
+          const gift = { id:raidXmasGiftId(entry.id), title:entry.title, source:'raidXmas', rewards:raidJackRewardGiftItems(entry.reward) };
+          const result = grantGiftOnce(nextGifts, gift);
+          if (result.granted) { nextGifts = result.gifts; granted += 1; }
+        });
+        // 確かめている間に使った回数・買い足し・送れなかった記録を巻き戻さないよう、いまの保存を読み直して、受け取りの印だけを足す(2026-12-22 総点検82番)
+        const latest = await raidXmasLoadState();
+        const nextState = raidJackNormalizeState({ ...latest, claimed:[...latest.claimed, ...found.due.map(entry=>entry.id), ...found.due.filter(entry=>entry.place).map(entry=>raidJackPlaceId(entry.id,entry.place)), ...found.noneIds] });
+        const saved = await saveStoredValuesOrRollback([
+          { key:'mh_gifts', before:beforeGifts, next:nextGifts },
+          { key:RAID_XMAS_STORAGE_KEY, before:latest, next:nextState },
+        ], storeGet, storeSet);
+        if (!saved) { console.error('[raid-xmas-reward] save failed'); return 0; }
+        if (granted > 0) setGifts(nextGifts);
+        return granted;
       });
-      // 確かめている間に使った回数・買い足し・送れなかった記録を巻き戻さないよう、いまの保存を読み直して、受け取りの印だけを足す(2026-12-22 総点検82番)
-      const latest = await raidXmasLoadState();
-      const nextState = raidJackNormalizeState({ ...latest, claimed:[...latest.claimed, ...found.due.map(entry=>entry.id), ...found.due.filter(entry=>entry.place).map(entry=>raidJackPlaceId(entry.id,entry.place)), ...found.noneIds] });
-      const saved = await saveStoredValuesOrRollback([
-        { key:'mh_gifts', before:beforeGifts, next:nextGifts },
-        { key:RAID_XMAS_STORAGE_KEY, before:latest, next:nextState },
-      ], storeGet, storeSet);
-      if (!saved) { console.error('[raid-xmas-reward] save failed'); return 0; }
-      if (granted > 0) setGifts(nextGifts);
-      return granted;
     } catch (error) { return 0; }
     finally { raidXmasClaimingRef.current = false; }
   };
@@ -21744,8 +21775,13 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
       }
     } catch {}
     try {
-      const pruned = pruneGiftHistory(gifts);
-      if (pruned.length !== (Array.isArray(gifts) ? gifts.length : 0)) { await storeSetCompacted('mh_gifts', pruned); setGifts(pruned); }
+      // 画面の控えは、ほかの書き足しのぶんが入る前の古い一覧のことがあるので、列の中で保存から読み直す
+      await runGiftWrite(async () => {
+        const stored = await storeGet('mh_gifts', null, false);
+        if (!Array.isArray(stored)) return;
+        const pruned = pruneGiftHistory(stored);
+        if (pruned.length !== stored.length) { await storeSetCompacted('mh_gifts', pruned); setGifts(pruned); }
+      });
     } catch {}
     // 空きができたら、書けずに残っていた分をもう1度書いてから「直った」とみなす
     if (probeStorageWritable() && await retryFailedStorageWrites()) { setStorageTrouble(null); void rhythmBuddySettleLeft(refundBuddyTicket); return true; }
@@ -21753,26 +21789,9 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
     setStorageTrouble({ text: storageTroubleTextFor(health), detail: String(health.lastError || ''), at: Date.now() });
     return false;
   };
-  // 保存できていないことの知らせ。どの画面にいても出す。
-  // ★超省エネの暗幕(zIndex 2147483646)より上へ出す。暗幕の下だと、
-  //   いちばん気づいてほしい「AUTO∞で放置していたとき」に見えない
+  // 保存できていないことの知らせ。どの画面にいても出す(形と置く高さは 41-storage-trouble.jsx)
   const storageTroubleNotice = storageTrouble ? ReactDOM.createPortal(
-    <div aria-live="assertive" role="alert" data-storage-trouble
-      className="fixed left-3 right-3 rounded-2xl border border-red-300/80 bg-red-950/95 p-3 shadow-[0_8px_28px_rgba(0,0,0,0.6)]"
-      style={{ top:'calc(8px + env(safe-area-inset-top))', zIndex:2147483647 }}>
-      <div className="flex items-start gap-2">
-        <span className="shrink-0 text-base" aria-hidden="true">⚠️</span>
-        <div className="min-w-0 flex-1">
-          <p className="text-[12px] font-black leading-snug text-red-100">{helpWrap(storageTrouble.text)}</p>
-          <p className="mt-1 text-[10px] leading-relaxed text-red-200">このまま遊んでも、経験値やダイヤが端末に残りません。下のボタンで空きを作るか、ゲームを開き直してください。心配なときは設定の「データ引き継ぎ」で書き出しておくと安心です。</p>
-          {storageTrouble.detail ? <p className="mt-1 text-[9px] leading-relaxed text-red-300/80">{helpWrap(storageTrouble.detail)}</p> : null}
-          <button type="button" data-storage-trouble-compact onClick={()=>{void compactStoredDataNow();}}
-            className="mt-2 min-h-[44px] w-full rounded-xl border border-red-200/70 bg-red-700 text-[11px] font-black text-red-50 active:scale-[.98]">古い記録を整理して空きを作る</button>
-        </div>
-        <button type="button" aria-label="この知らせを閉じる" onClick={()=>setStorageTrouble(null)}
-          className="shrink-0 w-11 min-h-[44px] flex items-center justify-center rounded-xl bg-red-800 text-red-50 font-black">×</button>
-      </div>
-    </div>,
+    <StorageTroubleNotice trouble={storageTrouble} screen={gameState} onCompact={()=>{void compactStoredDataNow();}} onClose={()=>setStorageTrouble(null)}/>,
     rotationAwarePortalTarget()
   ) : null;
   // お話や大事な窓が出ているあいだは出さずに待ち、閉じてから出す(WaitForOverlayClose・41-screen-ui.jsx)
@@ -21837,22 +21856,19 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
           見た目は .mh-title-dialog--changelog(70-bootstrap.jsx)。見出しの帯・タブ・一覧(ここだけ送る)・閉じるの4段で、閉じるはいつも同じ所。
           横・小さい横は、左の列に見出し・タブ・閉じる、右の列に一覧。お知らせの中身と既読の印は変えていない */}
       <div className="mh-title-dialog mh-title-dialog--changelog" role="dialog" aria-modal="true" aria-label="更新履歴">{homeRefreshOn()&&<style>{NEWS_CSS}</style>}<div className={homeRefreshOn()?'mh-dialog-head mhn-head':'mh-dialog-head'}><h3>{homeRefreshNotices ? 'お知らせ' : '更新履歴'}</h3>{homeRefreshNotices&&<NewsBoardArt/>}</div>
-        <div className={`mh-changelog-tabs${changelogNewIds.length?` has-new${changelogNewIds.length>CHANGELOG_BADGE_MAX?' has-many':''}`:''}`}>{[...(changelogNewIds.length?[{key:'new',label:'NEW'}]:[]),{key:'update',label:'更新情報'},{key:'event',label:'イベント'},{key:'issue',label:'不具合情報'}].map(t=><button key={t.key} type="button" aria-pressed={changelogTab===t.key} onClick={()=>selectChangelogTab(t.key)} className={changelogTab===t.key?'active':''}>{t.label}{t.key==='new'?changelogNewLeft>0&&<em className="mh-unread-badge" data-changelog-new-unread={changelogNewLeft} aria-label={`まだ開いていないお知らせ${changelogNewLeft}件`}>{changelogBadgeText(changelogNewLeft)}</em>:changelogUnread[t.key]&&(t.key==='event'
+        <div className={`mh-changelog-tabs${changelogNewIds.length?` has-new`:''}`}>{[...(changelogNewIds.length?[{key:'new',label:'NEW'}]:[]),{key:'update',label:'更新情報'},{key:'event',label:'イベント'},{key:'issue',label:'不具合情報'}].map(t=><button key={t.key} type="button" aria-pressed={changelogTab===t.key} onClick={()=>selectChangelogTab(t.key)} className={changelogTab===t.key?'active':''}>{t.label}{t.key==='new'?changelogNewLeft>0&&<em className="mh-unread-badge" data-changelog-new-unread={changelogNewLeft} aria-label={`まだ開いていないお知らせ${changelogNewLeft}件`}>{changelogBadgeText(changelogNewLeft)}</em>:changelogUnread[t.key]&&(t.key==='event'
           // イベントタブの印は、まだ開いていない札の数(札の「NEW」と同じ数。2026-11-27 r1126-068)
-          ?<em className="mh-unread-badge" data-changelog-event-unread={changelogUnreadIds.event.length} aria-label={`まだ開いていないイベント${changelogUnreadIds.event.length}件`}>{changelogBadgeText(changelogUnreadIds.event.length)}</em>
-          // ほかの2つも「!」でなく、残りの未読の数(中の「NEW」と同じ。2026-12-24 r1223-179)
-          :<em className="mh-unread-badge" data-changelog-tab-unread={changelogUnreadIds[t.key].length} aria-label={`未読${changelogUnreadIds[t.key].length}件`}>{changelogBadgeText(changelogUnreadIds[t.key].length)}</em>)}</button>)}</div>
+          ?<em className="mh-unread-badge" data-changelog-event-unread={changelogTabCounts.event} aria-label={`まだ開いていないイベント${changelogTabCounts.event}件`}>{changelogBadgeText(changelogTabCounts.event)}</em>
+          // ほかの2つも「!」でなく、NEW の付いた札の枚数(同じ遊びは何件でも1。2026-12-27 r1226-181)
+          :<em className="mh-unread-badge" data-changelog-tab-unread={changelogTabCounts[t.key]} aria-label={`まだ見ていない遊び${changelogTabCounts[t.key]}つ`}>{changelogBadgeText(changelogTabCounts[t.key])}</em>)}</button>)}</div>
         {/* data/changelog.js の読み込みに失敗すると中身が0件になる。黙って空にすると
             「更新履歴が壊れた」としか分からないので、読み込み直せることをここで伝える */}
         <div className="mh-changelog-list" data-changelog-list ref={changelogListRef} onScroll={e=>{const far=e.currentTarget.scrollTop>600;if(far!==changelogScrolled)setChangelogScrolled(far);}}>{CHANGELOG_ENTRIES.length===0
           ? <p className="mh-changelog-empty" data-changelog-empty>更新履歴を読み込めませんでした。通信状況を確かめてから、設定の「ゲームを更新」で読み込み直してください。</p>
           // 新しい見た目(51-news-board.jsx)。印が切の間は、下の今までの一覧のまま。既読の足し方はどちらも同じ
-          : changelogTab==='new' ? <NewsNewBoard ids={changelogNewIds} unreadIds={changelogUnreadIds} eventCards={changelogEventCards} clock={changelogClock} listRef={changelogListRef}
+          : homeRefreshOn() ? <NewsBoard key={changelogTab} tab={changelogTab} openedAt={changelogNow} ids={changelogNewIds} unreadIds={changelogUnreadIds} eventCards={changelogEventCards} clock={changelogClock} listRef={changelogListRef}
               openId={changelogOpenId} onOpen={setChangelogOpenId} onReadAll={hasUnreadChangelog?markChangelogAllRead:null} onSeen={markChangelogOneSeen} onZoom={setChangelogZoomImage}
               onHelp={loc=>{closeChangelog();setHelpCatId(loc.catId);setHelpTopicId(loc.topicId);setShowHelp(true);}}/>
-          : homeRefreshOn() ? <><NewsBoard key={changelogTab} tab={changelogTab} unreadIds={changelogUnreadIds[changelogTab]} minorUnreadIds={changelogMinorUnreadIds[changelogTab]} eventUnreadIds={changelogUnreadIds.event} eventCards={changelogEventCards} clock={changelogClock} listRef={changelogListRef}
-              openId={changelogOpenId} onOpen={setChangelogOpenId} onReadAll={hasUnreadChangelog?markChangelogAllRead:null} onEventSeen={markChangelogEventSeen} onSeen={markChangelogOneSeen} onZoom={setChangelogZoomImage}
-              onHelp={loc=>{closeChangelog();setHelpCatId(loc.catId);setHelpTopicId(loc.topicId);setShowHelp(true);}}/></>
           : (()=>{
             // 同じ日の同じ話題を1行にまとめる(2026-09-13・ユーザー指摘
             // 「同じような内容は同じとこにまとめて詳細で詳しく出るようにして /
@@ -27449,6 +27465,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
         // ビートクエストのお話は、下の窓を木の板・紙・金の板の見た目にする(社長 r1223-482・483。色と形は 70-bootstrap.jsx の [data-event-story^="bq_"])。
         //   顔の列は出さず、話している人の顔と台詞の字を大きくする。ほかのお話は今までどおり
         const storyBq=/^bq_/.test(String(eventReplay.id||''));
+        const storyStone=!storyBq&&!/^xmas_story_/.test(String(eventReplay.id||'')); // 石の板の窓(事件簿の本文は革の本、ビートクエストは木の板のまま。形は 42-refresh-windows.jsx の [data-story-stone])
         const storyKeepRow=!storyBq&&(typeof STORY_BOTTOM_KEEP_ROW==='undefined'?true:!!STORY_BOTTOM_KEEP_ROW);
         let last=step===script.length-1;
         // お話の締め(終わりの札)を出すお話か。続きもの(…_ep1 〜)だけ。スキップしたときは出さない(skip は札を通らない)
@@ -27751,7 +27768,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
           setEventReplay(null);
         };
         return(
-        <div data-event-story={eventReplay.id} data-story-band-only={!storyBq&&line.band===true&&storyBannerText&&!(storyZones&&storySub>0)?'':undefined} data-story-memory={line.memory===true?'':undefined} data-bq0-motion={bq0Route ? line.bq0Motion : undefined} data-bq0-active={bq0Reading?'':undefined} data-story-has-stage={stageGuest?'1':undefined} data-story-still-on={storyStillImg?'':undefined} data-story-still-only={storyStillImg&&line.stillOnly===true?'':undefined} data-story-step={step} data-story-wide={storyWide?'':undefined} data-story-zones={storyZones?(storyKeepRow?'facerow':'face'):undefined} data-story-ending-pull={eventReplay.ending&&STORY_ENDING_STYLE==='pull'?'':undefined} data-story-opening={storyOpening?storyOpeningStyle:undefined} className="fixed inset-0 flex items-end justify-center" style={{position:'fixed',inset:0,zIndex:77000,backgroundColor:'rgba(2,6,23,.95)'}} role="dialog" aria-modal="true" aria-label={`イベント回想: ${storyTitleNow||''}`}>
+        <div data-event-story={eventReplay.id} data-story-stone={storyStone?'':undefined} data-story-band-only={!storyBq&&line.band===true&&storyBannerText&&!(storyZones&&storySub>0)?'':undefined} data-story-memory={line.memory===true?'':undefined} data-bq0-motion={bq0Route ? line.bq0Motion : undefined} data-bq0-active={bq0Reading?'':undefined} data-story-has-stage={stageGuest?'1':undefined} data-story-still-on={storyStillImg?'':undefined} data-story-still-only={storyStillImg&&line.stillOnly===true?'':undefined} data-story-step={step} data-story-wide={storyWide?'':undefined} data-story-zones={storyZones?(storyKeepRow?'facerow':'face'):undefined} data-story-ending-pull={eventReplay.ending&&STORY_ENDING_STYLE==='pull'?'':undefined} data-story-opening={storyOpening?storyOpeningStyle:undefined} className="fixed inset-0 flex items-end justify-center" style={{position:'fixed',inset:0,zIndex:77000,backgroundColor:'rgba(2,6,23,.95)'}} role="dialog" aria-modal="true" aria-label={`イベント回想: ${storyTitleNow||''}`}>
           {/* 場面の背景(台本の行の bg)。場面が替わると key が替わり、ふわっと切り替わる。fx:'fall' の行では、
               穴へ落ちていくように背景が上へ流れて暗くなる(70-bootstrap.jsx の [data-story-bg]) */}
           {storySceneImg&&<div key={`${storyScene}:${storyFrame||''}`} data-story-bg={storyScene} data-story-bg-frame={storyFrame||undefined} data-story-bg-fx={fx==='fall'?'fall':undefined} aria-hidden="true"
@@ -27890,9 +27907,9 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
               <button type="button" data-bq-reply="yes" onClick={e=>{e.stopPropagation();bqReply(true);}} className="bqst-stone">はい</button>
               <button type="button" data-bq-reply="no" onClick={e=>{e.stopPropagation();bqReply(false);}} className="mhg-plate">いいえ</button>
             </div> :
-            <div data-story-buttons className={`relative mt-3 grid shrink-0 ${last?'grid-cols-1':'grid-cols-[1fr_2fr]'} gap-2`} style={{pointerEvents:'auto',zIndex:2}}>
-              {!last&&<button type="button" onClick={(e)=>{e.stopPropagation();skip();}} className={storyBq?'bqst-stone':'min-h-[50px] rounded-2xl bg-slate-700 text-sm font-black text-white active:scale-[.98]'}>スキップ</button>}
-              <button type="button" onClick={(e)=>{e.stopPropagation();next();}} className={storyBq?'mhg-plate':'min-h-[50px] rounded-2xl bg-fuchsia-500 text-sm font-black text-slate-950 active:scale-[.98]'}>{last&&!(storyEnding&&!eventReplay.ending)?'閉じる':'次へ'}</button>
+            <div data-story-buttons className={storyStone?'mhg-row relative shrink-0':`relative mt-3 grid shrink-0 ${last?'grid-cols-1':'grid-cols-[1fr_2fr]'} gap-2`} style={{pointerEvents:'auto',zIndex:2}}>
+              {!last&&<button type="button" onClick={(e)=>{e.stopPropagation();skip();}} className={storyBq?'bqst-stone':storyStone?'mhg-plate thin':'min-h-[50px] rounded-2xl bg-slate-700 text-sm font-black text-white active:scale-[.98]'}>スキップ</button>}
+              <button type="button" onClick={(e)=>{e.stopPropagation();next();}} className={storyBq||storyStone?'mhg-plate':'min-h-[50px] rounded-2xl bg-fuchsia-500 text-sm font-black text-slate-950 active:scale-[.98]'}>{last&&!(storyEnding&&!eventReplay.ending)?'閉じる':'次へ'}</button>
             </div>}
           </div>
           {/* ビートクエストのお話は、右上に横向きボタン(社長 12/27・r1226-221)。押しても次の行へは進まない。回しても行(step)はそのまま */}

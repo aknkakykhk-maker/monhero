@@ -429,15 +429,18 @@ check('連打しても2冊消費しない（処理ロック）',
 check('保存が済んでからアイテムを減らす（片方だけの状態を作らない）', (() => {
   const from = source.indexOf('const useTranscendResetScroll');
   const body = source.slice(from, source.indexOf('// 絆経験値のチケット', from));
-  return body.indexOf("await storeSet('mh_masu_mons'") < body.indexOf("await storeSet('mh_owned_items'")
-    && body.indexOf("await storeSet('mh_owned_items'") < body.indexOf('setOwnedItems(nextItems)')
-    && !/storeSet\('mh_gold'|BREAKTHROUGH_ITEM_ID/.test(body);
+  // 個体と書をひとまとまりで保存し、保存できなければ止まり、画面の数はそのあとで進める
+  const save = body.indexOf('if (!await saveTranscendFruitPair(masuMonsRef.current, ownedItemsRef.current, nextMasuMons, nextItems, storeGet, storeSet)) throw');
+  return save > 0 && save < body.indexOf('ownedItemsRef.current = nextItems') && save < body.indexOf('setOwnedItems(nextItems)')
+    && !/storeSet\('/.test(body) && !/storeSet\('mh_gold'|BREAKTHROUGH_ITEM_ID/.test(body);
 })());
 check('新しい保存キーを作っていない（mh_masu_mons と mh_owned_items だけ）', (() => {
   const from = source.indexOf('const useTranscendResetScroll');
   const body = source.slice(from, source.indexOf('// 絆経験値のチケット', from));
-  const keys = [...new Set((body.match(/storeSet\('([^']+)'/g) || []).map(t => t.slice(10, -1)))].sort();
-  return keys.length === 2 && keys[0] === 'mh_masu_mons' && keys[1] === 'mh_owned_items';
+  // 2つをまとめて保存する口(saveTranscendFruitPair)のキーと、この関数がほかに書くキーを合わせて見る
+  const at = source.indexOf('const saveTranscendFruitPair'), pair = source.slice(at, source.indexOf('getValue, setValue);', at));
+  const keys = [...new Set([...(pair.match(/key:'([^']+)'/g) || []).map(t => t.slice(5, -1)), ...(body.match(/storeSet\('([^']+)'/g) || []).map(t => t.slice(10, -1))])].sort();
+  return body.includes('saveTranscendFruitPair(') && !body.includes('saveStoredValuesOrRollback(') && keys.length === 2 && keys[0] === 'mh_masu_mons' && keys[1] === 'mh_owned_items';
 })());
 check('マーケットに超越ポイントリセットの書がある（10,000ダイヤ）',
   breeder.includes("id:'transcend_reset_scroll'") && breeder.includes('name:"超越ポイントリセットの書"')

@@ -1,0 +1,10 @@
+// thin.js <track> <難易度> <抜く数> … 1つだけで鳴るTAPのうち、いちばん近い打点が弱い物から抜く(chart と fixed の両方)。モンスター・拍の頭・となりが400msより遠い所は残し、近い所から続けて抜かない
+const fs=require('fs'),R=process.cwd()+'/tools/mode/',{tempoWarpForRevision}=require(R+'rhythm-chart-tempo-warp.js'),[t,d,k]=process.argv.slice(2),f=t.replace(/_/g,'-'),P=x=>`${R}authoring/${f}-v3-${x}-${d.toLowerCase()}.json`;
+const au=JSON.parse(fs.readFileSync(`${R}authoring/${f}-v3-audio.json`)),c=JSON.parse(fs.readFileSync(P('fixed'))),g=60000/c.bpm/c.subdivisionsPerBeat,w=tempoWarpForRevision(c.chartRevision,au),at=x=>c.beatZeroMs+x*g+(w&&w.active?w.at(x):0);
+const N=c.notes.slice().sort((a,b)=>a.grid-b.grid),cnt={};N.forEach(n=>cnt[n.grid]=(cnt[n.grid]||0)+1);const G=[...new Set(N.map(n=>n.grid))];
+const st=ms=>Math.max(0,...au.onsets.filter(o=>Math.abs(o.timeMs-ms)<=30).map(o=>o.strength));
+const C=N.filter(n=>n.type==='TAP'&&!n.monsterSlot&&cnt[n.grid]===1&&n.grid%4!==0).map(n=>{const i=G.indexOf(n.grid),p=at(n.grid)-at(G[i-1]??-99),q=at(G[i+1]??1e6)-at(n.grid);return {g:n.grid,ms:Math.round(at(n.grid)),s:+st(at(n.grid)).toFixed(3),p,q};}).filter(x=>x.p<=400&&x.q<=400&&(!process.env.FAST||x.p<=90||x.q<=90)).sort((a,b)=>a.s-b.s);
+const out=[];for(const x of C){if(out.length>=+k)break;if(out.some(y=>Math.abs(y.ms-x.ms)<(+process.env.APART||4000)))continue;out.push(x);}
+console.log(t,d,'抜く',out.map(x=>`${(x.ms/1000).toFixed(2)}秒(強さ${x.s})`).join(' '));
+if(process.argv.includes('--write'))for(const x of ['chart','fixed']){const raw=fs.readFileSync(P(x),'utf8'),q=JSON.parse(raw),b=q.notes.length;for(const o of out){const i=q.notes.findIndex(n=>n.grid===o.g&&n.type==='TAP'&&!n.monsterSlot);if(i>=0)q.notes.splice(i,1);else console.log(x,'に無い',o.g);}
+ if(q.noteCount!=null)q.noteCount=q.notes.length;const ind=/^\{\n( +)/.exec(raw);fs.writeFileSync(P(x),JSON.stringify(q,null,ind?ind[1].length:0)+(raw.endsWith('\n')?'\n':''));console.log(x,b,'→',q.notes.length);}

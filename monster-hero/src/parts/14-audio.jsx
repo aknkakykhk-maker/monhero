@@ -1351,19 +1351,22 @@ const Audio_ = (() => {
   // 「何も届かないまま20秒」で打ち切って失敗にする。少しずつでも届いている間は、遅い電波でも切らない(全体の時間では切らない・ミハリ2の指摘)
   const AUDIO_STALL_MS = 20000;
   // 届いた中身を読む。少しでも届くたびに alive を呼ぶ(呼ぶ側の「何も届かない時間」の数え直し)
-  const readAudioBody = async (res, ac, alive, rest) => {
+  // note … どこまで届いたかの控え(MH_LOAD_PROGRESS)へ書く。曲の一部だけを読む時は渡さない
+  const readAudioBody = async (res, ac, alive, rest, note = () => {}) => {
     const reader = ac && res.body && typeof res.body.getReader === 'function' ? res.body.getReader() : null;
     // 届き方を見られない端末では、中身が届き終わるまで切らずに待つ(8秒の窓から戻れる)
     if (!reader) { rest(); return await res.arrayBuffer(); }
     // 置き場は1つだけ作り、届いた分を書き足す(細切れをためてからつなぐと、終わりに2曲ぶんのメモリが要る)
     const size = Number(res.headers && res.headers.get && res.headers.get('content-length'));
     let buf = new Uint8Array(size > 0 ? size : 1048576), n = 0;
+    note(0, size);
     for (;;) {
       alive();
       const { done, value } = await reader.read();
       if (done) break;
       if (n + value.length > buf.length) { const more = new Uint8Array(Math.max(buf.length * 2, n + value.length)); more.set(buf.subarray(0, n)); buf = more; }
       buf.set(value, n); n += value.length;
+      note(n, size);
     }
     return n === buf.length ? buf.buffer : buf.slice(0, n).buffer;
   };
@@ -1372,6 +1375,7 @@ const Audio_ = (() => {
   const fetchAudioBytes = async (url, signal) => {
     const far = typeof MH_ASSET_NET !== 'undefined' ? await MH_ASSET_NET.fetchBytes(url, AUDIO_CACHE_KEYS[url]) : null;
     if (far) return far;
+    if (typeof MH_LOAD_PROGRESS !== 'undefined') MH_LOAD_PROGRESS.drop(url); // 前に読み終えた時の数字を、返事が来るまで見せない
     const ac = typeof AbortController === 'function' ? new AbortController() : null;
     let timer = 0;
     const quit = () => { if (ac) ac.abort(); };
@@ -1383,8 +1387,8 @@ const Audio_ = (() => {
       let res = await get('force-cache');
       if (res.status === 404) res = await get('reload'); // 前に受けた 404 を、ブラウザが覚えていることがある(公開物から外した曲を戻した時に鳴るように)
       if (!res.ok) throw new Error(`audio fetch failed: ${res.status}`);
-      return await readAudioBody(res, ac, alive, () => clearTimeout(timer));
-    } finally { clearTimeout(timer); if (signal) signal.removeEventListener('abort', quit); }
+      return await readAudioBody(res, ac, alive, () => clearTimeout(timer), (got, size) => { if (typeof MH_LOAD_PROGRESS !== 'undefined') MH_LOAD_PROGRESS.set(url, got, size); });
+    } catch (e) { if (typeof MH_LOAD_PROGRESS !== 'undefined') MH_LOAD_PROGRESS.drop(url); throw e; } finally { clearTimeout(timer); if (signal) signal.removeEventListener('abort', quit); }
   };
   const loadBuffer = (key, data = null, sceneBgm = false, rhythm = false) => {
     if (buffers.has(key)) return Promise.resolve(buffers.get(key));

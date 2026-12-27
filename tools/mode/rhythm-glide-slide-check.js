@@ -24,7 +24,9 @@ let failed=0;
 const ok=(name,cond,detail='')=>{console.log(`${cond?'OK':'NG'}: ${name}${detail?` — ${detail}`:''}`);if(!cond)failed++;};
 
 const DEFAULT_TRACKS=['monster_hero_theme','eiki_boss','pandora_boss',
-  'six_eternel_beat','atsu_cup_theme','eiki_boss_remix'];
+  'six_eternel_beat','atsu_cup_theme','eiki_boss_remix',
+  // 2026-12-27、綺季一閃(eiki_boss)を速さの曲線で作り直したら走る音の SLIDE が3本→0本になった(生成器は同じ)。走る音のある2曲を見本に足し、下限も見本の数に合わせて6→8本に上げた
+  'the_city_beneath_the_comets','tsuki_ga_michiru_mae_ni'];
 const tracks=(arg('--tracks')||'').split(',').map(text=>text.trim()).filter(Boolean);
 const targets=tracks.length?tracks:DEFAULT_TRACKS;
 const tmp=fs.mkdtempSync(path.join(os.tmpdir(),'glide-slide-'));
@@ -99,7 +101,7 @@ const withAny=perTrack.filter(row=>row.reported>0).length;
 //   2026-09-26、six_eternel_beat を4拍子で解析し直したら、走る音（72ms 間隔＝4拍子では3連符）が16分の格子に等間隔で乗らず0本になった
 ok('見本のうち2曲以上で走る音のSLIDEが出る',perTrack.length>0&&withAny>=Math.min(2,perTrack.length),
   `${withAny}/${perTrack.length}曲`);
-ok('合計で6本以上置かれる',perTrack.reduce((sum,row)=>sum+row.reported,0)>=6,
+ok('合計で8本以上置かれる',perTrack.reduce((sum,row)=>sum+row.reported,0)>=8,
   `${perTrack.reduce((sum,row)=>sum+row.reported,0)}本`);
 // ★これが本題のひとつ。幽霊ノーツにしない
 ok('頭が実際に鳴っている音に乗っている',offOnset.length===0,offOnset.slice(0,3).join(' / ')||'なし');

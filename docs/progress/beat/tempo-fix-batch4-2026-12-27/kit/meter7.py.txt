@@ -1,0 +1,18 @@
+import json,os,sys,numpy as np,librosa
+from run2 import env,DT
+S=json.load(open('songs.json'))
+f=sys.argv[1];d=json.load(open(f));k=f[3:].rsplit('-',2)[0];z=np.load('cache/'+os.path.basename(S[k]['audio'])+'.npz');y=np.nan_to_num(z['y'].astype(np.float32));E=env(y);T=np.arange(len(E))*DT;s=np.array(d['s']);nb=len(s)
+import scipy.signal as sg
+lo=env(sg.sosfilt(sg.butter(4,150,'low',fs=11025,output='sos'),y).astype(np.float32))
+pos=lambda f:np.interp(f,np.arange(nb),s)
+V=lambda E,f:np.array([E[max(0,int((t-18)/DT)):int((t+30)/DT)].max() if t<T[-1]-50 else 0 for t in pos(f)])
+out=[k,'拍の中12か所 '+str([round(float(V(E,np.arange(nb-1)+x/12).mean()),2) for x in range(12)])]
+C=librosa.feature.chroma_cqt(y=y,sr=11025,hop_length=256);tc=np.arange(C.shape[1])*256/11025*1000
+ch=np.array([C[:,(tc>s[i])&(tc<s[i+1])].mean(1) for i in range(nb-1)]);ch/=np.linalg.norm(ch,axis=1,keepdims=True)+1e-9;dd=np.r_[0,1-(ch[1:]*ch[:-1]).sum(1)]
+v=V(E,np.arange(nb-1));v=v-np.convolve(v,np.ones(25)/25,'same');l=V(lo,np.arange(nb-1));l=l-np.convolve(l,np.ones(25)/25,'same')
+ac=lambda u:{g:round(float(np.corrcoef(u[1:-g],u[1+g:])[0,1]),2) for g in (2,3,4,5,6,8,12,16)}
+out+=['  強さ '+str(ac(v)),'  低音 '+str(ac(l)),'  和音 '+str(ac(dd))]
+for g in (3,4,8):out.append(f'   {g}拍: 和音 {[round(float(dd[i::g].mean()/dd.mean()),2) for i in range(g)]} 強さ {[round(float(v[i::g].mean()),2) for i in range(g)]} 低音 {[round(float(l[i::g].mean()),2) for i in range(g)]}')
+h=nb//8
+out.append('   区間ごとの4拍の頭 和音 '+str([int(np.argmax([dd[a:a+h][(np.arange(a,min(a+h,nb-1))%4)==i].mean() for i in range(4)])) for a in range(0,nb-h,h)])+' 強さ '+str([int(np.argmax([v[a:a+h][(np.arange(a,min(a+h,nb-1))%4)==i].mean() for i in range(4)])) for a in range(0,nb-h,h)]))
+print('\n'.join(out))

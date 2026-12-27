@@ -14,6 +14,7 @@
 //
 //   node tools/changelog/seen-across-tabs-check.js
 const { reachNews } = require('../boot/pass-boot');
+const { unfoldNews } = require('./news-unfold'); // お知らせの札を全部ひらく
 const fs=require('fs'),path=require('path'),http=require('http');
 const ROOT=path.resolve(__dirname,'../..');const PORT=9011;
 const MIME={'.js':'text/javascript','.html':'text/html','.json':'application/json','.png':'image/png','.PNG':'image/png','.jpg':'image/jpeg','.mp3':'audio/mpeg'};
@@ -36,13 +37,13 @@ const tab=async(page,name)=>{
   await page.evaluate((n)=>{const b=[...document.querySelectorAll('.mh-changelog-tabs button')].find(x=>x.innerText.includes(n));b&&b.click();},name);
   await page.waitForTimeout(500);
 };
-// 新しいお知らせの画面(公開の印 homeRefresh)は article を使わない。未読は「新しいお知らせ」に集まり、入りきらない分は「NEW」の印が付くので、両方を数える
+// 新しいお知らせの画面(公開の印 homeRefresh)は article を使わない。未読の題と札には「NEW」の印が付くので、全部ひらいて数える
 const newCount=async(page)=>{
   const board=await page.evaluate(()=>!!document.querySelector('[data-changelog-list] [data-news-board]'));
   if(!board)return page.evaluate(()=>[...document.querySelectorAll('[data-changelog-list] article')].filter(a=>a.classList.contains('unread')).length);
-  await page.evaluate(()=>document.querySelectorAll('[data-changelog-list] [data-news-fold][aria-expanded="false"]').forEach(b=>b.click()));
+  if(!await unfoldNews(page))throw new Error('お知らせの札を、全部ひらき切れない');
   await page.waitForTimeout(400);
-  return page.evaluate(()=>{const f=document.querySelector('[data-changelog-list] [data-news-fresh]');return (f?Number(f.dataset.newsFresh):0)+document.querySelectorAll('[data-changelog-list] .mhn-new').length;});
+  return page.evaluate(()=>document.querySelectorAll('[data-changelog-list] .mhn-new').length);
 };
 (async()=>{
   let pw;

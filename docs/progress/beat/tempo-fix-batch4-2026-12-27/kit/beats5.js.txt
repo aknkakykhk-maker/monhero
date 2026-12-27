@@ -1,0 +1,5 @@
+// 今(公開中)と直した後の、拍の時刻(ms)と小節の頭を出す
+const fs=require('fs'),vm=require('vm'),[ids,...roots]=process.argv.slice(2),o={};
+for(const [i,r] of roots.entries()){const c=vm.runInNewContext(fs.readFileSync(r+'/monster-hero/data/rhythm-mode.js','utf8')+'\n;({g:rhythmSongBeatGrid,l:rhythmBeatLineTime})',{});
+ for(const id of ids.split(',')){const g=c.g(id),t=[];for(let k=-8;;k++){const m=c.l(g,g.zeroMs+k*g.beatMs);if(m>420000)break;if(m>=0)t.push([Math.round(m*10)/10,((k%g.bar)+g.bar)%g.bar===0?1:0]);}(o[id]=o[id]||[])[i]={bpm:60000/g.beatMs,t};}}
+fs.writeFileSync('beats5.json',JSON.stringify(o));for(const k in o)console.log(k,o[k].map(x=>x.bpm.toFixed(2)).join(' → '));

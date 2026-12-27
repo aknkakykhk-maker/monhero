@@ -1,0 +1,5 @@
+# snap.py <曲> <値> … … HELL の v4 の控えを、その曲だけ書き直す
+import sys,re
+p='tools/mode/authoring/hell-level-v4-snapshot.json';s=open(p).read()
+for k,v in zip(sys.argv[1::2],sys.argv[2::2]):s,n=re.subn(rf'("{k}_hell_debug:HELL": )\d+',rf'\g<1>{v}',s);assert n==1,k
+open(p,'w').write(s)

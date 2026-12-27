@@ -59,44 +59,28 @@ function SorashidoNextCardBadge({ card, layout = 'portrait', turnsLeft = null })
 }
 
 // コピーの手札の窓。cards は sorashidoCopyHand の結果、nextCard は sorashidoPickNext の結果。
-// renderCard(card) を渡すと、バトルの手札と同じ見た目で出せる(無ければ名前と消費ガッツの札)
-function SorashidoCopyHandSheet({ open, copyName = '', turnsLeft = null, cards = [], nextCard = null, guts = null, maxGuts = null, onClose, renderCard }) {
+function SorashidoCopyHandSheet({ open, copyName = '', turnsLeft = null, cards = [], nextCard = null, guts = null, maxGuts = null, onClose }) {
   if (!open) return null;
   const list = Array.isArray(cards) ? cards : [];
   return (
-    <div data-sorashido-hand-sheet role="dialog" aria-modal="true" aria-label="AIコピーの手札" className="fixed inset-0 flex items-end justify-center sm:items-center"
-      style={{ zIndex: 95000, background: 'rgba(0,0,0,.6)' }} onClick={() => onClose && onClose()}>
-      <div className="w-full max-w-md rounded-t-3xl border-2 bg-slate-950 p-3 pb-[max(12px,env(safe-area-inset-bottom))] sm:rounded-3xl [@media(max-height:500px)]:max-h-[94dvh] [@media(max-height:500px)]:overflow-y-auto"
-        style={{ borderColor: SORASHIDO_GREEN }} onClick={(e) => e.stopPropagation()}>
-        <div className="flex items-start gap-2">
-          <span className="min-w-0 flex-1">
-            <b className="block text-[13px] font-black text-emerald-200" style={JA_LABEL_STYLE}>{jaWrap(`${copyName || 'コピー'}のAIコピー`)}</b>
-            <small className="block text-[10px] font-bold text-emerald-100/75">
-              {Number.isFinite(turnsLeft) ? `あと${turnsLeft}ターン` : ''}{Number.isFinite(guts) && Number.isFinite(maxGuts) ? `・ガッツ ${guts}/${maxGuts}` : ''}
-            </small>
-          </span>
-          <button type="button" data-sorashido-hand-close onClick={() => onClose && onClose()} className="min-h-[44px] min-w-[44px] rounded-xl bg-slate-800 text-[12px] font-black text-slate-200 active:scale-95">閉じる</button>
-        </div>
-        <p className="mt-1 text-[10px] font-bold leading-relaxed text-slate-400" style={JA_WRAP_STYLE}>{jaWrap('コピーは毎ターン、この中から自分で1枚だけ選んで使います。光っているのが次に使うカードです。')}</p>
-        <div data-sorashido-hand className="mt-2 grid grid-cols-3 gap-2">
-          {list.map((card, i) => {
-            const next = !!nextCard && (card === nextCard || (card.uid && card.uid === nextCard.uid) || (!card.uid && card.id === nextCard.id && card.name === nextCard.name));
-            return (
-              <div key={card.uid || `${card.id}-${i}`} data-sorashido-hand-card={i} data-sorashido-hand-next={next ? '1' : undefined}
-                className="relative rounded-xl border p-1.5 text-center" style={{ borderColor: next ? SORASHIDO_GREEN : 'rgba(255,255,255,.15)', boxShadow: next ? '0 0 10px rgba(52,211,153,.6)' : 'none' }}>
-                {typeof renderCard === 'function' ? renderCard(card) : (
-                  <>
-                    <b className="block text-[11px] font-black text-white" style={JA_LABEL_STYLE}>{jaWrap(card.name || card.baseName || '')}</b>
-                    {Number.isFinite(Number(card.guts ?? card.cost)) && <small className="block text-[9px] font-bold tabular-nums text-slate-400">ガッツ {Number(card.guts ?? card.cost)}</small>}
-                  </>
-                )}
-                {next && <small data-sorashido-hand-next-label className="mt-0.5 block text-[9px] font-black text-emerald-300">次に使う</small>}
-              </div>
-            );
-          })}
-          {list.length === 0 && <p className="col-span-3 py-3 text-center text-[11px] font-bold text-slate-400">使えるカードがありません</p>}
-        </div>
+    <ModalSheet label="AIコピーの手札" stone="brown" zIndex={95000} onClose={onClose} dataProps={{ 'data-sorashido-hand-sheet': '' }}
+      title={<>{`${copyName || '仲間'}のAIコピー`}<small className="mh-gd-count">{[Number.isFinite(turnsLeft) ? `あと${turnsLeft}ターン` : '', Number.isFinite(guts) && Number.isFinite(maxGuts) ? `ガッツ ${guts}/${maxGuts}` : ''].filter(Boolean).join('　')}</small></>}
+      footer={<ModalSheetButton back data-sorashido-hand-close onClick={onClose}>閉じる</ModalSheetButton>}>
+      <p className="mh-win-note small" style={JA_WRAP_STYLE}>{jaWrap('毎ターン、この中から自分で1枚選んで使います。')}</p>
+      <div data-sorashido-hand className="mh-copy-hand">
+        {list.map((card, i) => {
+          const next = !!nextCard && (card === nextCard || (card.uid && card.uid === nextCard.uid) || (!card.uid && card.id === nextCard.id && card.name === nextCard.name));
+          const cost = Number(card.guts ?? card.cost);
+          return (
+            <div key={card.uid || `${card.id}-${i}`} data-sorashido-hand-card={i} data-sorashido-hand-next={next ? '1' : undefined}>
+              <b style={JA_LABEL_STYLE}>{jaWrap(card.name || card.baseName || '')}</b>
+              <small>ガッツ {Number.isFinite(cost) ? cost : '—'}</small>
+              {next && <em data-sorashido-hand-next-label>次に使う</em>}
+            </div>
+          );
+        })}
+        {list.length === 0 && <p className="mh-win-note">使えるカードがありません</p>}
       </div>
-    </div>
+    </ModalSheet>
   );
 }

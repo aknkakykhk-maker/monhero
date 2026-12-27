@@ -29,7 +29,6 @@ const check = (name, ok, detail = '') => { console.log(`${ok ? 'OK' : 'NG'}: ${n
 //   todo:担当 … モンヒロビートの中で開けるのに、回したとき用がまだ無い(担当へ回してある)
 const REVIEWED = {
   // ② vh で高さを決めている窓
-  '24-sorashido-copy-view.jsx|94dvh|1': 'outside ソラシドのAIコピー(バトルの中だけ)',
   '56-assistant-life-masmon-sleep.jsx|92dvh|1': 'outside 冬眠中の助手のマスモンのくわしい画面(助手ライフの育成ノートだけ。モンヒロビートの外)',
   '56-assistant-life-masmon-sleep.jsx|80dvh|1': 'outside 助手のマスモンを眠らせる窓(助手ライフの育成ノートだけ。モンヒロビートの外)',
   '56-assistant-life-masmon-sleep.jsx|92dvh|2': 'outside 冬眠中の助手のマスモンどうしの合体の窓(助手ライフの育成ノートだけ。モンヒロビートの外)',

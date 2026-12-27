@@ -15,7 +15,7 @@ const VIEWS = [{ id: 'v390', w: 390, h: 844 }, { id: 'v320', w: 320, h: 700 }, {
   let chromium;
   try { ({ chromium } = require('playwright')); } catch { console.log('SKIP: playwright が入っていない'); process.exit(0); }
   const { quietBootSeed, updateNoticeSeed, oneTimeNoticeSeed } = require(path.resolve(__dirname, '..', 'boot/quiet-boot-seed'));
-  const { MIME, STORY_IDS, INTRO_KEYS, seed, toHome, waitFaces, finishTalk } = require(path.resolve(__dirname, 'life-browser-shared'));
+  const { MIME, STORY_IDS, INTRO_KEYS, seed, toHome, waitFaces, finishTalk, openRooms } = require(path.resolve(__dirname, 'life-browser-shared'));
   const server = http.createServer((req, res) => {
     const rel = decodeURIComponent(req.url.split('?')[0]).replace(/^\/+/, ''), file = path.join(root, rel);
     if (!file.startsWith(root) || !fs.existsSync(file) || fs.statSync(file).isDirectory()) { res.writeHead(404); res.end(); return; }
@@ -69,6 +69,7 @@ const VIEWS = [{ id: 'v390', w: 390, h: 844 }, { id: 'v320', w: 320, h: 700 }, {
     await page.waitForTimeout(1000);
     const before = await page.evaluate(() => JSON.stringify({ q: ASSISTANT_PEER_STORE.state.quarrel, m: ASSISTANT_LIFE_REL_STORE.state.mended, d: ASSISTANT_LIFE_DIARY.state.items.length }));
     // ② けんか中の部屋のシート
+    await openRooms(page);
     await page.locator('[data-assistant-life-room="mua"]').first().click({ timeout: 8000 });
     await page.waitForTimeout(700);
     const viewBtn = page.locator('[data-assistant-life-rel-view="rel-fight-dra-mua-1"]');

@@ -3436,7 +3436,7 @@ function ModeSelectAssistToggles({ assistant, showArt, showComment, onToggle, cl
       {withLabel && <small className="mr-auto text-[10px] font-black text-slate-400">助手 {assistant ? assistant.name : ''}</small>}
       {[['modeSelectArt', showArt, '立ち絵', 'data-rhythm-mode-toggle-art'], ['modeSelectComment', showComment, 'コメント', 'data-rhythm-mode-toggle-comment']].map(([key, on, label, attr]) => (
         <button key={key} type="button" {...{ [attr]: '' }} aria-pressed={on} onClick={() => onToggle(key)}
-          className={`min-h-[32px] rounded-full border px-2.5 text-[10px] font-black ${on ? 'border-emerald-300 bg-emerald-700/85 text-white' : 'border-white/25 bg-slate-900/75 text-slate-200'}`}>{label} {on ? 'ON' : 'OFF'}</button>
+          className={`min-h-[32px] rounded-full border px-2.5 text-[10px] font-black ${on ? 'border-emerald-300 bg-emerald-700/85 text-white' : 'border-white/25 bg-slate-900/75 text-slate-200'}`}><span className="whitespace-nowrap">{label}</span> <span className="whitespace-nowrap">{on ? 'ON' : 'OFF'}</span></button>
       ))}
     </div>
   ) : null;
@@ -5069,6 +5069,7 @@ function RhythmMultiScreenBody({ profile, songs, difficultiesOf, difficultyList,
     });
   };
   const endBuddy = (masuId, callId) => {
+    RHYTHM_BUDDY_USED_NOTE.clear();
     void rhythmBuddySettle(callId, 'end', onRefundBuddyTicket).then((paid) => { if (paid === 'save') buddySaveNg(RHYTHM_BUDDY_REFUND_NG_TEXT); else RHYTHM_BUDDY_REFUND_NOTE.add(paid); });
   };
   const startBuddy = (masuId, callId) => { void RHYTHM_BUDDY_STORE.update((st) => rhythmBuddyMarkStarted(st, callId)); };
@@ -5078,6 +5079,8 @@ function RhythmMultiScreenBody({ profile, songs, difficultiesOf, difficultyList,
   React.useEffect(() => { RHYTHM_MULTI.setCpuBrain({ ...rhythmAssistSessionWrapBrain(rhythmBuddyMakeBrain(songs), songs), refund: refundBuddy, ended: endBuddy, started: startBuddy }); }, [buddySongKey]);
   React.useEffect(() => { void rhythmBuddySettleLeftoversOnce(onRefundBuddyTicket); }, []);
   const buddyRefundNote = useRhythmBuddyRefundNote();
+  const buddyUsedNote = useRhythmBuddyUsedNote(buddyTickets);
+  const buddyUsedLayer = buddyUsedNote ? <div data-rhythm-buddy-used role="status" className="pointer-events-none absolute inset-x-3 top-3 z-[86000] mx-auto max-w-sm landscape:ml-[170px] landscape:mr-auto landscape:w-fit rounded-xl border border-lime-300/60 bg-slate-950 px-3 py-2 text-center text-[13px] font-black leading-snug text-lime-100" style={{ marginTop: 'var(--mh-sa-top)' }}>{buddyUsedNote}</div> : null;
   // 呼ぶ: 先に今日の無料ぶん、なければセッション券を1枚使ってから部屋へ入れる。払ったのと同時に控えを残す
   const callBuddy = async (masu) => {
     if (!masu || !RHYTHM_MULTI.canSummon()) { setBuddySheet(''); return; }
@@ -5091,6 +5094,7 @@ function RhythmMultiScreenBody({ profile, songs, difficultiesOf, difficultyList,
     const joined = RHYTHM_MULTI.summon({ masuId: masu.id, callId: call.id, name: rhythmBuddyMasuName(masu), level: mon ? rhythmBuddyLevelInfo(mon.exp).level : 1, baseId: masu.baseId, colors: getMasuColors(masu) });
     // 払っているあいだに満員・ライブ中になって入れなかったら、払ったぶんをすぐ返す
     if (!joined) endBuddy(masu.id, call.id);
+    else if (paid === 'ticket') RHYTHM_BUDDY_USED_NOTE.add();
     setBuddySheet('');
   };
   // 助手を呼ぶ(2026-11-07 助手とのセッション)。払い方・控え・返し方はマスモンと同じ1本(控えに kind・assistantId を足す)
@@ -5116,6 +5120,7 @@ function RhythmMultiScreenBody({ profile, songs, difficultiesOf, difficultyList,
     const joined = RHYTHM_MULTI.summon({ masuId: key, callId: call.id, name: rhythmAssistSessionName(who.id), level: rhythmAssistSessionLevel(RHYTHM_ASSIST_SESSION_STORE.get(), who.id), baseId: '', colors: [], assistantId: who.id });
     if (!joined) endBuddy(key, call.id);
     else if (wokeUp) rhythmAssistSessionNoteWoken(who.id);
+    if (joined && paid === 'ticket') RHYTHM_BUDDY_USED_NOTE.add();
     setBuddySheet('');
     return joined ? 'ok' : 'full';
   };
@@ -5131,6 +5136,8 @@ function RhythmMultiScreenBody({ profile, songs, difficultiesOf, difficultyList,
     const who = (sessionAssistants || []).find((x) => x && x.id === p.id);
     const done = (ok, reason) => rhythmAssistSessionInviteDone(p.onResult, { ok, reason });
     if (!who) { done(false, 'locked'); return; }
+    // 誘ってから部屋に入るまでに、無料が無くなった・助手が帰って、券が要るようになっていたら、黙って使わずに呼ぶ窓を開く
+    if (!p.ticketOk && rhythmAssistSessionCost(p.id).kind === 'ticket') { setCallPreselect(p.id); setBuddySheet('pick'); done(false, 'ask'); return; }
     void callAssistant(who).then((r) => done(r === 'ok' || r === 'already', r || 'full'));
   }, [inviteRoomReady, inviteTick]);
   const sessionAssistantsOn = rhythmAssistSessionEnabled() && (sessionAssistants || []).length > 0;
@@ -6217,7 +6224,7 @@ function RhythmMultiScreenBody({ profile, songs, difficultiesOf, difficultyList,
               </div>
             </div>
           </>}
-        {chatSheet}{inviteSheetLayer}{rankingLayer}{buddyInfoLayer}{buddySheetLayer}
+        {chatSheet}{inviteSheetLayer}{rankingLayer}{buddyInfoLayer}{buddySheetLayer}{buddyUsedLayer}
       </main>
     );
   }
@@ -6594,7 +6601,7 @@ function RhythmMultiScreenBody({ profile, songs, difficultiesOf, difficultyList,
           </div>
           </div>
         )} />
-      {chatSheet}{inviteSheetLayer}{rankingLayer}{buddyInfoLayer}{buddySheetLayer}
+      {chatSheet}{inviteSheetLayer}{rankingLayer}{buddyInfoLayer}{buddySheetLayer}{buddyUsedLayer}
       {countdownLayer}
     </main>
   );
