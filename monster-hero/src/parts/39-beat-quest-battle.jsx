@@ -2253,6 +2253,14 @@ const BeatQuestPortKnot = ({ aim, pull = false }) => (
     </g>
   </g>
 );
+const BeatQuestPortThreads = () => (
+  <g fill="none" strokeLinecap="round">
+    {BEAT_QUEST_PORT_STRANDS.map((d,i) => <g key={d} data-port-thread={i ? 'bow' : 'feet'}>
+      <path d={d} pathLength="1" stroke="#29142e" strokeWidth="13" />
+      <path d={d} pathLength="1" stroke="#ce76ae" strokeWidth="4" />
+    </g>)}
+  </g>
+);
 const BeatQuestPortSign = ({ foe, lit }) => {
   const p = foe.port;
   if (p.no === 20 && p.untied && !p.rest) return null;
@@ -2270,9 +2278,7 @@ const BeatQuestPortSign = ({ foe, lit }) => {
       <path d="M103 869Q169 840 256 858T397 891M620 859Q719 836 775 866T902 887" fill="none" stroke={foe.el === 'water' ? '#94faff' : '#c6ffdd'} strokeWidth="7" />
       <path d="M211 903q52 17 104 9M694 901q40 14 91 15" fill="none" stroke="#ffffffb0" strokeWidth="5" />
     </g>,
-    19: () => foe.hp > 0 ? <g fill="none" strokeLinecap="round">
-      {BEAT_QUEST_PORT_STRANDS.map(d => <g key={d}><path d={d} stroke="#29142e" strokeWidth="13" /><path d={d} stroke="#ce76ae" strokeWidth="4" /></g>)}
-    </g> : null,
+    19: () => foe.hp > 0 ? <BeatQuestPortThreads /> : null,
     20: () => p.untied ? <g stroke="#b4f6ff" strokeWidth="7" fill="#65d4ff55"><circle cx="773" cy="702" r="67" /><circle cx="868" cy="607" r="31" /></g> : <BeatQuestPortKnot aim={p.rest} />,
   }[p.no];
   return sign ? <svg className="bqpt-sign" viewBox="0 0 1000 1000" preserveAspectRatio="xMidYMax meet" aria-hidden="true">{sign()}</svg> : null;

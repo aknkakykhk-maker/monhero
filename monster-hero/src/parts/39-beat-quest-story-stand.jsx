@@ -49,6 +49,15 @@ const BeatQuestStoryStand = ({ script, step, port = false }) => {
   const wide = useBeatQuestWideView(); // 横画面(縦横ボタンで回した横も)
   const line = script[step] || {}, cue = port && line.portFx;
   const ids = port && (line.weaponArt || line.memory || line.bandBig) ? [] : beatQuestStandAt(script, step);
+  // 第19話。立ち絵を引き継ぐ間は糸も残す。勝利後は最初の地の文の間に足、弓の順で外す。
+  let threads = null;
+  if (port && ids.includes('npc_minion')) {
+    for (let i = step; i >= 0; i--) {
+      const row = script[i];
+      if (row?.portFx === 'binding' || (i === step && row?.portFx === 'loosen')) threads = row.portFx;
+      if (threads || row?.stand || row?.bg) break;
+    }
+  }
   // portArt はその行で指をさす相手。戦う時の原画を見せ、台詞と顔は話している人のままにする。
   if (port && ids.length === 1 && Object.prototype.hasOwnProperty.call(BEAT_QUEST_STAND_ART, line.portArt)) ids.push(line.portArt);
   const mood = (id) => {
@@ -67,10 +76,11 @@ const BeatQuestStoryStand = ({ script, step, port = false }) => {
       const side = port ? (i === 1 || (ids.length === 1 && id === 'npc_mia') ? 'r' : 'l') : a.side;
       return <span key={id} data-cast={port ? id : undefined} className={`${side}${now ? ' now' : line.who && id !== line.portArt ? ' off' : ''}`}>
         <img src={a.src(mood(id))} alt="" draggable={false} />
-        {id === 'port_knot' && typeof BeatQuestPortKnot === 'function' ? <svg viewBox="0 0 1000 1000" preserveAspectRatio="xMidYMax meet"><BeatQuestPortKnot aim /></svg> : null}
+        {id === 'npc_minion' && threads && typeof BeatQuestPortThreads === 'function' ? <svg key={threads} data-bq-port-cue={threads} viewBox="0 0 1000 1000" preserveAspectRatio="xMidYMax meet"><BeatQuestPortThreads /></svg> : null}
+        {id === 'port_knot' && typeof BeatQuestPortKnot === 'function' ? <svg viewBox="0 0 1000 1000" preserveAspectRatio="xMidYMax meet"><circle cx="743" cy="724" r="112" fill="#ffb4d544" /><BeatQuestPortKnot /></svg> : null}
       </span>;
     })}</div> : null}
-    {cue ? <BeatQuestPortCue key={cue === 'night' ? 'night' : step} cue={cue} wide={wide}
+    {cue && !threads ? <BeatQuestPortCue key={cue === 'night' ? 'night' : step} cue={cue} wide={wide}
       distant={cue === 'glove' && script.some((row) => row.bg === 'bq2_fog_bridge')}
       loan={cue === 'glove' && line.band} reply={cue === 'glove' && script[step - 1]?.portFx === 'glove'} /> : null}
     {roll ? <BeatQuestCastRoll roll={roll} wide={wide} /> : null}
@@ -117,7 +127,11 @@ const BEAT_QUEST_PORT_CSS = `
 [data-bq-stand][data-bq-port] [data-cast="port_shadow"] img{filter:brightness(0);opacity:.5;object-position:center top;rotate:-12deg}
 [data-bq-stand][data-bq-port]:not([data-wide]):has([data-cast="port_shadow"]){overflow:visible}
 [data-bq-stand][data-bq-port]:not([data-wide]) [data-cast="port_shadow"]{top:-22px;bottom:auto;height:min(50vw,72%)}
-[data-bq-port] [data-cast="port_knot"] svg{position:absolute;inset:0;width:100%;height:100%}
+[data-bq-port] [data-cast="port_knot"] svg,[data-bq-port] [data-bq-port-cue="binding"],[data-bq-port] [data-bq-port-cue="loosen"]{position:absolute;inset:0;width:100%;height:100%}
+[data-bq-port-cue="loosen"] [data-port-thread]{stroke-dasharray:1.04 1.04;animation:bqPortLoosen .92s .52s ease-in-out both}
+[data-bq-port-cue="loosen"] [data-port-thread="bow"]{animation-delay:1.6s}
+@keyframes bqPortLoosen{0%{stroke-dashoffset:0}24%{transform:translate(-9px,-9px)}72%{opacity:1}100%{stroke-dashoffset:-1.04;transform:translate(82px,32px);opacity:0}}
+@media(prefers-reduced-motion:reduce){[data-bq-port-cue="loosen"]{display:none}}
 [data-bq-stand][data-bq-port][data-wide] span{width:max(0px,calc((100% - 28rem) / 2));height:94%;bottom:2%}
 [data-bq-stand][data-bq-port][data-wide] .l img{max-height:100%}
 [data-bq-stand][data-bq-port]:not([data-wide]){top:calc(var(--mh-sa-top,0px) + 16px)}

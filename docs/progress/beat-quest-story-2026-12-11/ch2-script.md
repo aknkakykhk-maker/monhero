@@ -518,17 +518,17 @@
 
 ```js
 { bg:'bq2_undersea_hall', bgm:'__silence_bgm__', who:'kiki', e:'surprise', fxText:'ガラスの向こうで、バルカが、口をぎゅっと閉じている', holdMs:2600, t:'バルカさんのお口の泡に、同じ縫い目がありまつ！', stand:['kiki'], portArt:'port_whale' },
-{ who:'npc_minion', e:'troubled', t:'せっかく集めたのに、ひと息ごとにこぼれちゃうんだもん。だから縫ったの', stand:['kiki','npc_minion'] },
+{ who:'npc_minion', e:'troubled', t:'せっかく集めたのに、ひと息ごとにこぼれちゃうんだもん。だから縫ったの', stand:['kiki','npc_minion'], portFx:'binding' },
 { who:'mua', e:'troubled', t:'それで、バルカはずっと息こらえてるの……？', stand:['mua'], portArt:'port_whale' },
 { who:'sorashido', e:'surprise', fxText:'バルカの左のひれが、ガラスをこする。ひれの陰に、黒い糸の結び目がのぞいた', holdMs:3200, t:'攻略本の絵と違います……。本の絵のひれの下には、何も描いてないのに', bq0Se:['glass'], stand:['sorashido'], portArt:'port_knot' },
 { who:'takt', e:'normal', t:'糸をたどりましょう。向こうの端は、あの人の弓ですね', stand:['sorashido'], portArt:'port_knot' },
-{ who:'atsu', e:'happy', t:'あいつ、自分の足まで縫いつけてる笑', stand:['atsu','npc_minion'] },
+{ who:'atsu', e:'happy', t:'あいつ、自分の足まで縫いつけてる笑', stand:['atsu','npc_minion'], portFx:'binding' },
 ```
 
 ### ボスの前　おしまいが来たら
 
 ```js
-{ bg:'bq2_undersea_hall', bgm:'boss', who:'npc_minion', e:'troubled', fxText:'団員は、縫いつけた足のまま、歌の袋を抱きしめた', holdMs:2500, t:'しまっておけば、歌の最後は来ないでしょ。おしまいが来たら、さみしいでしょ', stand:['mua','npc_minion'] },
+{ bg:'bq2_undersea_hall', bgm:'boss', who:'npc_minion', e:'troubled', fxText:'団員は、縫いつけた足のまま、歌の袋を抱きしめた', holdMs:2500, t:'しまっておけば、歌の最後は来ないでしょ。おしまいが来たら、さみしいでしょ', stand:['mua','npc_minion'], portFx:'binding' },
 { who:'mua', e:'troubled', fxText:'みゅあは、すぐには答えなかった', holdMs:2800, t:'……うん。さみしいよ。すっごく', bgm:'__silence_bgm__' },
 { who:'mua', e:'normal', t:'……あたしは、最後まで聴いてから「もう1回！」って言いたいよ', bgm:'boss' },
 { who:'sorashido', e:'excited', t:'技を1つ、縫いとめてくるはずです。でも、残りの技で行けます・・・！' },
@@ -537,7 +537,7 @@
 ### 終わり　ほどき方
 
 ```js
-{ bg:'bq2_undersea_hall', bgm:'calm', who:'npc_minion', e:'surprise', fxText:'足の糸がほどけた。弓からも糸が外れた。ガラスの向こう、バルカの左のひれの下には、まだ黒い結び目がひとつ', holdMs:4000, t:'……もう1回って、言ってもいいの？ 終わったのに？', stand:['mua','npc_minion'] },
+{ bg:'bq2_undersea_hall', bgm:'calm', who:'npc_minion', e:'surprise', fxText:'足の糸がほどけた。弓からも糸が外れた。ガラスの向こう、バルカの左のひれの下には、まだ黒い結び目がひとつ', holdMs:4000, t:'……もう1回って、言ってもいいの？ 終わったのに？', stand:['mua','npc_minion'], portFx:'loosen' },
 { who:'mua', e:'happy', t:'言う言う！ 終わったから言うの♪' },
 { who:'npc_minion', e:'normal', fxText:'団員は床の糸を巻き、暗がりへ帰りかけて、一度だけ振り返った', holdMs:2800, t:'……ひれのとこ、右の糸から引いてね。左からだと、痛いから', stand:['npc_minion'], portArt:'port_knot' },
 { who:'sorashido', e:'troubled', t:'「左のひれの下」……弱点じゃなくて、ここが痛かったんですね', stand:['sorashido'], portArt:'port_knot' },
