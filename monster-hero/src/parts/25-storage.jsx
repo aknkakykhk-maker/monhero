@@ -189,20 +189,27 @@ const noteItemsDecreased = (before, next) => {
     try { log = JSON.parse(window.localStorage.getItem(ITEM_LOG_KEY)); } catch { /* 読めない記録は捨てて作り直す */ }
     const add = lost.map((item) => ({ at: Date.now(), item, from: Number(before[item]), to: Number(next[item]) || 0, screen: spot.screen, ver: spot.ver }));
     window.localStorage.setItem(ITEM_LOG_KEY, JSON.stringify(normalizeItemLog([...add, ...(Array.isArray(log) ? log : [])])));
+    while (!itemLogLeavesRoom() && shrinkItemLog());
   } catch { /* 記録できなくても、持ち物の保存は済んでいる */ }
 };
-// 端末がいっぱいで書けない時は、記録を新しい10件まで減らして場所を空ける。空けられたら true
+// 端末がいっぱいで書けない時は、記録を新しい10件まで減らし、それでも足りなければ丸ごと消して場所を空ける。空けられたら true
 const shrinkItemLog = () => {
   try {
     const raw = window.localStorage.getItem(ITEM_LOG_KEY);
-    if (!raw) return false;
+    if (raw === null) return false;
     let log = [];
     try { log = normalizeItemLog(JSON.parse(raw)); } catch { /* 読めない記録は消す */ }
     const less = JSON.stringify(log.slice(0, 10));
-    if (less.length >= raw.length) return false;
-    window.localStorage.setItem(ITEM_LOG_KEY, less);
+    if (log.length > 10 && less.length < raw.length) window.localStorage.setItem(ITEM_LOG_KEY, less);
+    else window.localStorage.removeItem(ITEM_LOG_KEY);
     return true;
   } catch { return false; }
+};
+// 記録が最後の空きを埋めていないか。このあとの保存のぶんが残っていなければ、記録のほうを引っ込める
+const ITEM_LOG_LEAVE = 2048;
+const itemLogLeavesRoom = () => {
+  try { window.localStorage.setItem(STORAGE_PROBE_KEY, 'x'.repeat(ITEM_LOG_LEAVE)); return true; } catch { return false; }
+  finally { try { window.localStorage.removeItem(STORAGE_PROBE_KEY); } catch { /* ためし書きが残っても、次で上書きする */ } }
 };
 const storeSet = async (key, val, shared=false) => {
   // メモリの控えにも書かない。ここへ残すと、プレビューを終えたあとも古い値が読めてしまう
@@ -229,8 +236,10 @@ const storeSet = async (key, val, shared=false) => {
   try {
     // ★hasLocalStorage() は毎回ためし書きをするので、いっぱいになるとここが false になる。
     //   そのときも「書けなかった」として数える(黙って通り過ぎない)
-    if (hasLocalStorage() || (shrinkItemLog() && hasLocalStorage())) {
-      try { window.localStorage.setItem(key, raw); } catch (e) { if (!shrinkItemLog()) throw e; window.localStorage.setItem(key, raw); }
+    let usable = hasLocalStorage();
+    while (!usable && shrinkItemLog()) usable = hasLocalStorage();
+    if (usable) {
+      for (;;) { try { window.localStorage.setItem(key, raw); break; } catch (e) { if (!shrinkItemLog()) throw e; } }
       noteSeenRaw(key, raw, true); noteStorageWriteOk(raw.length, key);
       if (key === OWNED_ITEMS_KEY) { _ownedItemsUndoRaw = itemsRaw; noteItemsWritten(itemsBefore); }
       return true;
