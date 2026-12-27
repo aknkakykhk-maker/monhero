@@ -145,7 +145,7 @@ const check = (name, ok, detail = '') => { console.log(`${ok ? 'OK' : 'NG'}: ${n
     await page.waitForTimeout(300);
     check('報酬一覧(グランドスラム): 5難易度と最終順位1〜5位', await page.locator('[data-raid-jack-reward-tier]').count() === 5 && await page.locator('[data-raid-jack-reward-final] [data-raid-jack-reward-row]').count() === 5);
     const finalFirst = await page.locator('[data-raid-jack-reward-row="final-1"]').innerText();
-    check('最終1位の中身(証10・結晶25・虹の実100)', /勇者の証×10/.test(finalFirst) && /魂格の結晶×25/.test(finalFirst) && /虹の超越の実×100/.test(finalFirst), finalFirst.replace(/\s+/g, ' '));
+    check('最終1位の中身(証10・結晶25・虹の実100)', /勇者の証\s*×10(?!\d)/.test(finalFirst) && /魂格の結晶\s*×25(?!\d)/.test(finalFirst) && /虹の超越の実\s*×100(?!\d)/.test(finalFirst), finalFirst.replace(/\s+/g, ' '));
     check('報酬一覧は横にはみ出さない', await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1));
     if (process.env.RAID_SHOT_DIR) await page.screenshot({ path: `${process.env.RAID_SHOT_DIR}/reward-list-b.png` });
     await page.locator('[data-raid-jack-reward-close]').click();

@@ -28965,35 +28965,29 @@ const rankingSoulSpentPoints = Number.isFinite(Number(masu.soulSpentPointsSnapsh
         const lifeOk=Number.isFinite(r.lifeLeft);
         const reasonLabel=(r.way==='rhythm'?{defeated:`${RD.bossWord}を倒した！`,rhythm:'モンヒロビートで挑戦した',giveup:'途中でやめた'}:r.way==='card'?{defeated:`${RD.bossWord}を倒した！`,card:'バトルカードで挑戦した',giveup:'途中でやめた'}:{defeated:`${RD.bossWord}を倒した！`,turns:`${RD.turns}ターンを使い切った`,wipe:'全滅した',giveup:'リタイアした'})[r.reason]||'';
         const sendLabel={sending:'与ダメージを送っています…',sent:'与ダメージを送りました',notready:'サーバーの準備中です(HOMEかレイド画面を開くと、自動で送り直します)',invalid:'この記録は送れませんでした',error:'通信できませんでした。通信のよい場所でHOMEかレイド画面を開くと、自動で送り直します'}[r.outcome]||'';
-        return (<div data-raid-jack-result className="fixed inset-0 flex flex-col items-center justify-center overflow-y-auto p-6 text-center landscape:py-3" style={{position:'fixed',inset:0,zIndex:81000,backgroundColor:'rgba(20,8,2,.97)',justifyContent:'safe center'}}>
-          <RaidJackResultStinger reason={r.reason}/>
-          <div className="mh-rjresult-in text-[10px] font-black text-orange-300 tracking-[.35em] mb-2" style={{'--d':'900ms'}}>{r.kind==='b'?'マスモン':'ベースモン'}</div>
-          <h2 className="mh-rjresult-in text-2xl font-black text-orange-100 mb-1" style={{'--d':'1000ms'}}>{r.tierName}</h2>
-          <div className="mh-rjresult-in text-sm font-black text-amber-200 mb-4" style={{'--d':'1100ms'}}>{reasonLabel}</div>
-          <div className="mh-rjresult-in w-full max-w-xs rounded-2xl border border-orange-400/50 bg-orange-950/30 p-4 text-left mb-3" style={{'--d':'1250ms'}}>
-            <div className="text-[10px] text-orange-200 font-black mb-1">与えたダメージ</div>
-            <div data-raid-jack-damage className="text-3xl font-black text-white text-right"><TrainingCountUp from={0} to={r.damage} delay={1400} duration={1300} format={v=>v.toLocaleString()}/></div>
-            {r.way==='rhythm'?<><div data-raid-jack-rhythm-rows className="mt-2 grid grid-cols-2 gap-1 text-[10px] text-slate-200"><span>曲</span><b className="truncate text-right">{r.songName||'-'}{r.difficultyName?`(${r.difficultyName})`:''}</b><span>スコア</span><b className="text-right min-w-0"><ScoreFit value={r.score}/></b>{r.assist&&<><span>アシストモード</span><b className="text-right">ダメージにならない</b></>}{r.pumpkin?<><span>体力</span><b className="text-right">∞</b></>:lifeOk&&<><span>{RD.bossWord}の残りライフ(みんなの分を引いた計算)</span><b className="text-right">{r.lifeLeft.toLocaleString()}</b></>}</div>{!r.pumpkin&&lifeOk&&Number.isFinite(r.lifeBefore)&&r.lifeMax>0&&<div data-raid-jack-life-bar className="mt-2"><div className="mh-rjresult-bar" aria-hidden="true"><i style={{'--from':Math.min(1,r.lifeBefore/r.lifeMax),'--to':Math.min(1,r.lifeLeft/r.lifeMax)}}/></div><div className="mt-0.5 text-right text-[9px] font-black text-red-200">{r.lifeBefore.toLocaleString()} → {r.lifeLeft.toLocaleString()}</div></div>}</>:r.way==='card'?<div data-raid-card-rows className="mt-2 grid grid-cols-2 gap-1 text-[10px] text-slate-200"><span>対戦の結果</span><b className="text-right">{r.detail&&r.detail.won===true?'勝ち':r.detail&&r.detail.won===false?'負け':'-'}</b>{r.detail&&Number.isFinite(r.detail.turns)&&<><span>ターン</span><b className="text-right">{r.detail.turns}</b></>}{r.pumpkin?<><span>体力</span><b className="text-right">∞</b></>:lifeOk&&<><span>{RD.bossWord}の残りライフ(みんなの分を引いた計算)</span><b className="text-right">{r.lifeLeft.toLocaleString()}</b></>}</div>:<div className="mt-2 grid grid-cols-2 gap-1 text-[10px] text-slate-200"><span>使ったターン</span><b className="text-right">{r.turns} / {RD.turns}</b>{r.kind==='a'&&<><span>{RD.bossWord}の残りライフ(みんなの分を引いた計算)</span><b className="text-right">{lifeOk?r.lifeLeft.toLocaleString():'-'}</b><span>固有技とアシカの成長</span><b data-raid-jack-levelups className="text-right">{r.levelUps}回</b><span hidden data-raid-jack-growths>{r.growths||0}</span></>}</div>}
-          </div>
-          {r.opened&&<div className="mh-rjresult-in mh-rjresult-pop mb-2 text-sm font-black text-emerald-300" style={{'--d':'2700ms'}}>次の段階が開きました！</div>}
-          {r.quickAward&&r.quickAward.expedition&&<div data-raid-jack-expedition className="mh-rjresult-in mb-3 flex w-full max-w-xs items-center justify-between rounded-2xl border border-cyan-400/40 bg-cyan-950/20 p-3 text-[13px] font-black" style={{'--d':'2000ms'}}><span className="text-cyan-300">遠征</span><span className="text-white">+{r.quickAward.loops.toLocaleString()}周ぶん</span></div>}
-          {r.quickAward&&!r.quickAward.expedition&&r.quickAward.loops>0&&(
-            <div data-raid-jack-quick-award className="mh-rjresult-in w-full max-w-xs rounded-2xl border border-cyan-400/40 bg-cyan-950/20 p-3 text-left mb-3" style={{'--d':'2000ms'}}>
-              <div className="flex items-center justify-between text-[11px] mb-1"><span className="text-cyan-300 font-black">⚔ クイック周回ぶん</span><span className="text-white font-mono font-bold">{r.quickAward.loops.toLocaleString()}周</span></div>
-              <p className="text-[9px] leading-relaxed text-slate-300">{[
-                r.quickAward.xp>0?`経験値 +${r.quickAward.xp.toLocaleString()}`:null,
-                r.quickAward.gold>0?`ダイヤ +${r.quickAward.gold.toLocaleString()}`:null,
-                r.quickAward.bond>0?`絆 +${r.quickAward.bond.toLocaleString()}`:null,
-                r.quickAward.psyche>0?`虹のプシュケー ×${r.quickAward.psyche.toLocaleString()}`:null,
-                r.quickAward.shard>0?`勇者の証片 ×${r.quickAward.shard.toLocaleString()}`:null,
-              ].filter(Boolean).join(' ／ ')}</p>
+        const rowsOf=(list)=><dl className="mh-win-rows">{list.filter(Boolean).map(([k,v,p])=><div key={k}><dt>{k}</dt><dd {...(p||{})}>{v}</dd></div>)}</dl>;
+        const lifeRow=r.pumpkin?[`${RD.bossWord}の体力`,'∞']:lifeOk&&[`${RD.bossWord}の残りライフ`,r.lifeLeft.toLocaleString()];
+        const award=r.quickAward, awardItems=award&&!award.expedition&&award.loops>0?[['経験値',award.xp],['絆',award.bond],['ダイヤ',award.gold,{type:'diamond'}],['虹のプシュケー',award.psyche,{type:'rainbowPsyche'}],['勇者の証片',award.shard,{type:'gameItem',itemId:HERO_PROOF_SHARD_ITEM_ID}]].filter(([,n])=>n>0):null;
+        return (<><ModalSheet label="レイドバトルの結果" title={r.tierName} stone="brown" zIndex={81000} dataProps={{'data-raid-jack-result':'','data-raid-look':'stone'}}
+          footer={<ModalSheetButton kind="go" onClick={()=>(r.way==='rhythm'||r.way==='card')?exitRaidJackRhythmResult(r.eventId!==RD.id):exitRaidJack(r.eventId!==RD.id)}>戻る</ModalSheetButton>}>
+          <div className="mh-rj-res">
+            <div className="hero mh-rjresult-in" style={{'--d':'900ms'}}><span className="mh-win-disc"><img src={RD.bossImg()} alt=""/></span>
+              <div><b style={JA_WRAP_STYLE}>{jaWrap(reasonLabel)}</b><small>{r.kind==='b'?'グランドスラム・マスモン':'レイドバトル・ベースモン'}</small></div></div>
+            <div className="dmg mh-win-slab mh-rjresult-in" style={{'--d':'1250ms'}}><small>与えたダメージ</small><b data-raid-jack-damage><TrainingCountUp from={0} to={r.damage} delay={1400} duration={1300} format={v=>v.toLocaleString()}/></b></div>
+            <div className="tbl mh-rjresult-in" style={{'--d':'1250ms'}}>
+              {r.way==='rhythm'?<div data-raid-jack-rhythm-rows>{rowsOf([['曲',`${r.songName||'-'}${r.difficultyName?`（${r.difficultyName}）`:''}`],['スコア',<ScoreFit value={r.score}/>],r.assist&&['アシストモード','ダメージにならない'],lifeRow])}
+                {!r.pumpkin&&lifeOk&&Number.isFinite(r.lifeBefore)&&r.lifeMax>0&&<div data-raid-jack-life-bar className="mt-2"><div className="mh-rjresult-bar" aria-hidden="true"><i style={{'--from':Math.min(1,r.lifeBefore/r.lifeMax),'--to':Math.min(1,r.lifeLeft/r.lifeMax)}}/></div><div className="mt-0.5 text-right text-[11px] font-black text-red-200">{r.lifeBefore.toLocaleString()} → {r.lifeLeft.toLocaleString()}</div></div>}</div>
+              :r.way==='card'?<div data-raid-card-rows>{rowsOf([['対戦の結果',r.detail&&r.detail.won===true?'勝ち':r.detail&&r.detail.won===false?'負け':'-'],r.detail&&Number.isFinite(r.detail.turns)&&['ターン',r.detail.turns],lifeRow])}</div>
+              :<>{rowsOf([['使ったターン',`${r.turns} / ${RD.turns}`],r.kind==='a'&&[`${RD.bossWord}の残りライフ`,lifeOk?r.lifeLeft.toLocaleString():'-'],r.kind==='a'&&['固有技とアシカの成長',`${r.levelUps}回`,{'data-raid-jack-levelups':''}]])}{r.kind==='a'&&<span hidden data-raid-jack-growths>{r.growths||0}</span>}</>}
+              {(lifeOk&&!r.pumpkin&&(r.way||r.kind==='a'))&&<p className="cap">残りライフは、みんなの分を引いた計算です</p>}
             </div>
-          )}
-          <div className="mh-rjresult-in mb-4 text-[10px] text-slate-300" style={{'--d':'1500ms'}}>{sendLabel}{r.eventId!==RD.id?'(デバッグ用の記録)':''}</div>
-          <div className="mh-rjresult-in w-full max-w-xs space-y-3" style={{'--d':'1600ms'}}>
-            <button onClick={()=>(r.way==='rhythm'||r.way==='card')?exitRaidJackRhythmResult(r.eventId!==RD.id):exitRaidJack(r.eventId!==RD.id)} className="w-full bg-orange-700 text-white py-3.5 rounded-2xl font-black">戻る</button>
+            {r.opened&&<div className="open mh-rjresult-in mh-rjresult-pop" style={{'--d':'2700ms'}}>次の段階が開きました！</div>}
+            {award&&award.expedition&&<div data-raid-jack-expedition className="mh-rjresult-in" style={{'--d':'2000ms'}}>{rowsOf([['遠征',`+${award.loops.toLocaleString()}周ぶん`]])}</div>}
+            {awardItems&&<div data-raid-jack-quick-award className="mh-win-slab mh-rjresult-in" style={{'--d':'2000ms'}}><h4 className="mh-win-h">クイック周回ぶん<b>{award.loops.toLocaleString()}周</b></h4>
+              <div className="mh-rj-row"><div className="items">{awardItems.map(([name,n,art])=><span key={name} className="it">{art&&<i aria-hidden="true"><RfRewardArt reward={art} size={30}/></i>}<span><small>{name}</small><b>{art&&art.type!=='diamond'?'×':'+'}{n.toLocaleString()}</b></span></span>)}</div></div></div>}
+            <p className="cap mh-rjresult-in" style={{'--d':'1500ms'}}>{sendLabel}{r.eventId!==RD.id?'(デバッグ用の記録)':''}</p>
           </div>
-        </div>);
+        </ModalSheet>{ReactDOM.createPortal(<div className="pointer-events-none fixed inset-0" style={{zIndex:81001}}><RaidJackResultStinger reason={r.reason}/></div>, rotationAwarePortalTarget())}</>);
       })()}
       {debugBattle&&debugOutcome&&(
         <div className="fixed inset-0 flex flex-col items-center justify-center p-6 text-center" style={{position:'fixed',inset:0,zIndex:81000,backgroundColor:'rgba(2,6,23,.98)'}}>
