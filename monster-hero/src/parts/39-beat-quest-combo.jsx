@@ -57,7 +57,7 @@ const BEAT_QUEST_COMBOS = Object.freeze([
   ['d49', 'Pixie Zan', 'お嬢さまの用心棒', '指をさせば、斬れている', '用心棒', [['hit', 60, 'crit', 9]], 'atk'],
   ['d50', 'Mitarashi Iblis', '煉獄より来たれ、怒れる竜よ', '煉獄の門が、今開く', 'かんちがい', [['hit', 45], ['atk', 'we', 0.4, 3]], 'atk'],
   ['d51', 'Mitarashi Plant', 'ほくほく焼きいも爆弾', 'あついうちに、めしあがれ', 'たき火なかま', [['hit', 45], ['heal', 'all', 0.2], ['guts', 'all', 15]], 'mix'],
-  ['d52', 'Undine Oboro', '朝つゆのしずく', '朝早くの、水やり', '世話やき', [['heal', 'weak', 1], ['back', 'all', 0.8, 3], ['regen', 'all', 0.16, 3], ['guts', 'all', 25]], 'aid'],
+  ['d52', 'Undine Oboro', 'いのちの大輪', '水をもらって、空いっぱいに', '水と花', [['heal', 'weak', 1], ['back', 'all', 0.8, 3], ['regen', 'all', 0.16, 3], ['guts', 'all', 25]], 'aid'],
   ['d53', 'Undine Eiki', '湖割り・桜一刀', '湖ごと、斬りました', '争いをきらう2体', [['hit', 45, '', 6], ['atk', 'we', 0.4, 3]], 'atk'],
   ['d54', 'KenshiMocchi Kyubi', 'どれが本物、千本斬り', '10匹いるけど、斬るのは1匹', 'からかい', [['hit', 42, '', 10], ['confuse', 1]], 'mix'],
   ['d55', 'Kyubi Dreamy', 'もふもふ頂上決戦', 'さわれば、勝ち負けが分かる', 'ふわふわ勝負', [['hit', 60]], 'atk'],
