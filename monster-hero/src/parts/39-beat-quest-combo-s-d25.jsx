@@ -5,7 +5,7 @@
 // 波の絵(水と氷が、同じ形)の作り方: docs/progress/beat-quest-combo-d25b-2026-12-27/capture/bake-wave.cjs。体は beatQuestMerRig。顔は描き足さない
 const BEAT_QUEST_D25_GO = 5900, BEAT_QUEST_D25_TOUCH = BEAT_QUEST_D25_GO + 2350, BEAT_QUEST_D25_TICK = BEAT_QUEST_D25_GO + 3260, BEAT_QUEST_D25_HIT = BEAT_QUEST_D25_GO + 3960, BEAT_QUEST_D25_HOLD = 280, BEAT_QUEST_D25_END = BEAT_QUEST_D25_GO + 5900; // 技の頭・指が触れる・ひびが走る・くだける・止め・結び
 const BEAT_QUEST_SCENE_D25 = Object.freeze({
-  flow: [[0, 2600, 0, 2650], [3000, 5600, 1, 2600], 'N', [5900, 11800], [11800, 14300, 2, 2600]], again: [5900, 11800], key: [9450, 11450], hits: [BEAT_QUEST_D25_HIT + BEAT_QUEST_D25_HOLD],
+  flow: [[0, 3000, 0, 2650], [3000, 5900, 1, 2600], 'N', [5900, 11800], [11800, 14300, 2, 2600]], again: [5900, 11800], key: [9450, 11450], hits: [BEAT_QUEST_D25_HIT + BEAT_QUEST_D25_HOLD],
   num: (t, wide) => [0.5, t < BEAT_QUEST_D25_END - 30 ? (wide ? 0.19 : 0.2) : -2, wide ? 1 : 1.05],
   se: [[60, 'mb-p-wave', -8], [700, 'mb-p-water-in', -4], [1500, 'mb-p-ice-in', -7], [2200, 'mb-p-bell', -8], [3200, 'mb-p-wave', -9], [3500, 'k-foot-1', -5], [3760, 'k-foot-2', -5], [4300, 'mb-p-glint', -6],
     [5950, 'mb-p-stream', -3], [6300, 'k-quake-1', -5], [6500, 'mb-p-wave', 0], [6900, 'mb-x-und-wall', 0], [7000, 'k-quake-1', -2], [7400, 'mb-p-wave', 3], [7780, 'k-splat-1', 0], [7784, 'low-2', -1], [7900, 'mb-p-stream', 1],
