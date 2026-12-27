@@ -39,6 +39,7 @@ const run = async () => {
     const check = async (name, shot = false) => {
       const issues = await p.evaluate(async () => {
         await Promise.all(Array.from(document.images).map((img) => img.decode()));
+        const safe = (d) => parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--mh-sa-'+d)) || 0;
         const rect = (s) => document.querySelector(s)?.getBoundingClientRect();
         const a = rect('.bqi-paper'), b = rect('.bqi-actions'), stage = rect('.bqi-stage'), problems = [];
         if (innerWidth > innerHeight && (a.top !== b.top || a.bottom !== b.bottom)) problems.push('紙とボタンの高さ');
@@ -46,6 +47,7 @@ const run = async () => {
         for (const el of document.querySelectorAll('button,.bqi-paper,.bqi-head,.bqi-box,.bqi-seat,.bqi-near,.bqi-wrap img')) {
           const box = el.getBoundingClientRect();
           if (box.x < -1 || box.y < -1 || box.right > innerWidth + 1 || box.bottom > innerHeight + 1) problems.push(el.outerHTML.slice(0, 65) + ' 画面の外');
+          if (el.tagName === 'BUTTON' && !el.disabled && (box.left < safe('left')-1 || box.right > innerWidth-safe('right')+1 || box.bottom > innerHeight-safe('bottom')+1)) problems.push('安全な範囲の外 '+el.innerText);
           if (el.closest('.bqi-stage') && (box.top < stage.top - 1 || box.bottom > stage.bottom + 1)) problems.push(el.className + ' 舞台の外');
           if (!el.closest('.bqi-stage') && (el.scrollWidth > el.clientWidth + 1 || el.scrollHeight > el.clientHeight + 1)) problems.push(el.textContent + ' 枠の外');
           if (el.tagName === 'BUTTON' && !el.disabled && Math.min(box.width, box.height) < 44) problems.push('小さいボタン ' + box.width + 'x' + box.height);
@@ -86,6 +88,28 @@ const run = async () => {
       await tap('next'); await end(1);
       console.log('OK ' + key.slice(0, -1) + ' 手本・両順序の箱詰め・閉じた小箱・おまかせ・八つの箱・配置');
     }
+    const turnDevice = async (width,height,left,right,top,bottom) => {
+      await p.setViewportSize({width,height});
+      await p.evaluate(([l,r,t,b])=>{
+        const style=document.documentElement.style;
+        for (const [name,v] of Object.entries({left:l,right:r,top:t,bottom:b})) style.setProperty('--mh-sa-'+name, v+'px');
+      },[left,right,top,bottom]);
+    };
+    const tall=()=>turnDevice(390,844,0,0,47,34), wide=()=>turnDevice(844,390,47,47,0,21);
+    await tall();await draw('pack');await tap('turn');await check('cutout-tall',true);
+    await wide();await check('cutout-wide',true);
+    assert.match(await p.locator('.bqi-box').getAttribute('aria-label'), /リボンは上、茎は左/);
+    await tap('herb');await tap('next');await end(1);
+    await draw('cape');await check('cutout-cape-wide',true);
+    for(let i=1;i<=8;i++){
+      if(i===4)await tall();
+      if(i===6)await turnDevice(740,360,44,44,0,16);
+      await p.locator('[data-bq-lid="'+i+'"]').tap();
+      await check('rotate-'+i,i===7);
+      assert.equal(await p.locator('[data-bq-lid][data-open]').count(),i);
+    }
+    await tap('next');await end(1);
+    console.log('OK 切り欠き・下端の余白と途中の縦横回転で、向きと開けた数を保持');
     for (let i = 0; i < 8; i++) {
       await draw('cape');
       for (let j = 0; j < i; j++) await tap('one');
