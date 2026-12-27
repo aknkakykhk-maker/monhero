@@ -6560,7 +6560,8 @@ function MonsterHeroGame() {
   useEffect(() => {
     if (typeof window === 'undefined') return undefined;
     // 港の最後は、初めの行で1拍置いてから泡が弾ける。連打でもその間を保つ。
-    window.mhBeatQuestPlayStory = (id) => setEventReplay({ id, step: 0, live: true, opened: true, ...(id === 'bq_ch2_ep10_end' ? { shownAt: Date.now() } : {}) });
+    //   first … その話を初めて進めている時だけ真。宝箱の島の箱の遊びは、この時だけ出す(読み返しでは普通の行)
+    window.mhBeatQuestPlayStory = (id, first = false) => setEventReplay({ id, step: 0, live: true, opened: true, ...(first ? { islandPlay: true } : {}), ...(id === 'bq_ch2_ep10_end' ? { shownAt: Date.now() } : {}) });
     return () => { try { delete window.mhBeatQuestPlayStory; } catch (_) { /* 何もしない */ } };
   }, []);
   const markRhythmEventStorySeen = async (storyId) => {
@@ -7392,8 +7393,8 @@ function MonsterHeroGame() {
   })();
   // 父の回想(社長 12/18 選択「第1・2章の2つを先に」): 第1・2章の話の行に bq0Se があれば、第0章の音の合図だけを鳴らす(環境音・曲はその話のまま・新しい音は足さない)
   const bq0MemoryRoute = !bq0AudioRoute && /^bq_ch\d+_ep\d+_(start|end|pre|post|gift|mid|plaza)$/.test(String(eventReplay?.id || '')) && typeof beatQuestLiveStoryOf === 'function';
-  const portReplay = /^bq_ch2_ep(10|[1-9])$/.exec(String(eventReplay?.id || ''));
-  const bq0MemoryCues = portReplay ? beatQuestStoryScript(10 + Number(portReplay[1]))[eventReplay.step]?.bq0Se :
+  const portReplay = /^bq_ch([23])_ep(10|[1-9])$/.exec(String(eventReplay?.id || ''));
+  const bq0MemoryCues = portReplay ? beatQuestStoryScript((Number(portReplay[1]) - 1) * 10 + Number(portReplay[2]))[eventReplay.step]?.bq0Se :
     bq0MemoryRoute ? (beatQuestLiveStoryOf(eventReplay.id)?.script?.[eventReplay.step]?.bq0Se || null) : null;
   const bq0Amb = bq0Sound?.amb || 'none', bq0Cues = bq0Sound?.cues || bq0MemoryCues;
   useEffect(() => {
@@ -7455,7 +7456,7 @@ function MonsterHeroGame() {
     const ev = list.find(x => x.id === eventReplay.id) || (typeof beatQuestLiveStoryOf === 'function' ? beatQuestLiveStoryOf(eventReplay.id) : null);
     if (bq0Sound?.music === '__silence_bgm__') return '__silence_bgm__';
     // 港町では沈黙も合図。途中の場面でも読み返しでも、次の曲が書かれるまで止める。
-    return eventScriptBgmAt(ev && eventScriptForPlayer(ev.script, rhythmEventStorySeen), eventReplay.step, /^bq_ch2_ep/.test(eventReplay.id));
+    return eventScriptBgmAt(ev && eventScriptForPlayer(ev.script, rhythmEventStorySeen), eventReplay.step, /^bq_ch[23]_ep/.test(eventReplay.id));
   })();
   // 台本の行の bgmFadeOut:true … その行のあいだに音を下げきる(終わりの札と同じ 2.5秒。次の行で戻す)。
   //   2026-11-05 えるびんのお話: 穴に落ちていくあいだに「茨の王の怒り」を下げ、着いた行からいつもの曲へ(社長「2.5秒」)
@@ -27440,7 +27441,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
         // 下の窓に小さい顔の列を残すか(21-assistant.jsx の STORY_BOTTOM_KEEP_ROW。読めないときは残す=いまの形)
         // ビートクエストのお話は、下の窓を木の板・紙・金の板の見た目にする(社長 r1223-482・483。色と形は 70-bootstrap.jsx の [data-event-story^="bq_"])。
         //   顔の列は出さず、話している人の顔と台詞の字を大きくする。ほかのお話は今までどおり
-        const storyBq=/^bq_/.test(String(eventReplay.id||''));
+        const storyBq=/^bq_/.test(String(eventReplay.id||'')),storyIsland=/^bq_ch3_ep/.test(String(eventReplay.id||'')); // 宝箱の島は人物も相手も BeatQuestStoryStand が立たせる
         const storyKeepRow=!storyBq&&(typeof STORY_BOTTOM_KEEP_ROW==='undefined'?true:!!STORY_BOTTOM_KEEP_ROW);
         let last=step===script.length-1;
         // お話の締め(終わりの札)を出すお話か。続きもの(…_ep1 〜)だけ。スキップしたときは出さない(skip は札を通らない)
@@ -27544,7 +27545,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
         // 全身の絵を持つ話し手(storyFigure・クリスマスのレイドのハムとサンタ・r1126-090 追記1 社長「真ん中に全身絵とかにして」)は、顔の枠ではなく画面のまん中に全身で出す。
         //   初めて話した行から、場面の絵が替わるか、去る行(figOut)まで残す。話していないときは暗くする。同じ枠(storyFigureSlot・赤と黒のサンタ)は1人ぶん
         const storyFigures=[];
-        if(monstersIdx<0&&!storyStillImg){
+        if(monstersIdx<0&&!storyStillImg&&!storyIsland){
           let figBase=null;
           for(let i=0;i<=step;i++){
             const l=script[i];if(!l)continue;
@@ -27660,7 +27661,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
         //   行が出た時刻は、次へ進めたときに eventReplay.shownAt へ入れる(最初の行には無いので止まらない)
         const next=()=>{
           // 港の地の文を読む間は最初のページだけ。狭い画面で台詞が分かれても、同じ間を重ねない。
-          const holdMs=storyCurSub>0&&/^bq_ch2_ep/.test(eventReplay.id)?0:Number(line.holdMs);
+          const holdMs=storyCurSub>0&&/^bq_ch[23]_ep/.test(eventReplay.id)?0:Number(line.holdMs);
           if(Number.isFinite(holdMs)&&holdMs>0&&Date.now()-(Number(eventReplay.shownAt)||0)<holdMs) return;
           if (bqOffer) return;
           if (!storyMore && line.bqAskAgain && Number.isInteger(eventReplay.bqReturn)) {
@@ -27743,6 +27744,9 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
           if(eventReplay.fromList) setShowEventReplayList(true);
           setEventReplay(null);
         };
+        // 宝箱の島「次に開ける人へ」。箱を開け終えたら、同じ話の同じ行から1回だけ次の行へ(39-beat-quest-island-box.jsx)
+        if(storyIsland&&line.islandBox&&eventReplay.islandPlay) return <BeatQuestIslandBox key={`${eventReplay.id}:${step}`} id={eventReplay.id} step={step} line={line} bg={storySceneImg||''}
+          onDone={()=>setEventReplay(r=>!r||r.id!==eventReplay.id||r.step!==step?r:{...r,step:step+1,sub:0,shownAt:Date.now()})}/>;
         return(
         <div data-event-story={eventReplay.id} data-story-band-only={!storyBq&&line.band===true&&storyBannerText&&!(storyZones&&storySub>0)?'':undefined} data-story-memory={line.memory===true?'':undefined} data-bq0-motion={bq0Route ? line.bq0Motion : undefined} data-bq0-active={bq0Reading?'':undefined} data-story-has-stage={stageGuest?'1':undefined} data-story-still-on={storyStillImg?'':undefined} data-story-still-only={storyStillImg&&line.stillOnly===true?'':undefined} data-story-step={step} data-story-wide={storyWide?'':undefined} data-story-zones={storyZones?(storyKeepRow?'facerow':'face'):undefined} data-story-ending-pull={eventReplay.ending&&STORY_ENDING_STYLE==='pull'?'':undefined} data-story-opening={storyOpening?storyOpeningStyle:undefined} className="fixed inset-0 flex items-end justify-center" style={{position:'fixed',inset:0,zIndex:77000,backgroundColor:'rgba(2,6,23,.95)'}} role="dialog" aria-modal="true" aria-label={`イベント回想: ${storyTitleNow||''}`}>
           {/* 場面の背景(台本の行の bg)。場面が替わると key が替わり、ふわっと切り替わる。fx:'fall' の行では、
@@ -27797,7 +27801,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
               })}
             </div>
           )}
-          {typeof eventReplay.id==='string'&&eventReplay.id.startsWith('bq_')&&!storyStillImg?<BeatQuestStoryStand script={script} step={step} port={eventReplay.id.startsWith('bq_ch2_ep')}/>:null}
+          {typeof eventReplay.id==='string'&&eventReplay.id.startsWith('bq_')&&!storyStillImg?<BeatQuestStoryStand script={script} step={step} port={/^bq_ch[23]_ep/.test(eventReplay.id)} island={storyIsland}/>:null}
           {/* 全身の絵の話し手(storyFigures・r1126-090 追記1)。置き場は真ん中のモンスターと同じ層(70-bootstrap.jsx の [data-story-monsters])。赤↔黒に替わると出し直す */}
           {storyFigures.length>0&&(
             <div data-story-monsters={storyFigures.length} data-story-figures="" data-story-figure-side={storyFigSide||undefined} aria-hidden="true" className="pointer-events-none" style={{top:'calc(env(safe-area-inset-top) + 6vh)'}}>
@@ -27885,7 +27889,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
             </div> :
             <div data-story-buttons className={`relative mt-3 grid shrink-0 ${last?'grid-cols-1':'grid-cols-[1fr_2fr]'} gap-2`} style={{pointerEvents:'auto',zIndex:2}}>
               {!last&&<button type="button" onClick={(e)=>{e.stopPropagation();skip();}} className={storyBq?'bqst-stone':'min-h-[50px] rounded-2xl bg-slate-700 text-sm font-black text-white active:scale-[.98]'}>スキップ</button>}
-              <button type="button" onClick={(e)=>{e.stopPropagation();next();}} className={storyBq?'mhg-plate':'min-h-[50px] rounded-2xl bg-fuchsia-500 text-sm font-black text-slate-950 active:scale-[.98]'}>{last&&!(storyEnding&&!eventReplay.ending)?'閉じる':'次へ'}</button>
+              <button type="button" onClick={(e)=>{e.stopPropagation();next();}} className={storyBq?'mhg-plate':'min-h-[50px] rounded-2xl bg-fuchsia-500 text-sm font-black text-slate-950 active:scale-[.98]'}>{last&&!(storyEnding&&!eventReplay.ending)?'閉じる':storyIsland&&eventReplay.islandPlay&&!storyMore?beatQuestIslandNext(line.islandFx):'次へ'}</button>
             </div>}
           </div>
           {/* お話の締め(終わりの札)。題字のように「第◯話 ～副題～ おわり」を出し、音はゆっくり小さくする。

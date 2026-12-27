@@ -1290,12 +1290,12 @@ const beatQuestLiveStoryOf = (id) => {
   const title = beatQuestThroughNo(at.ch.chapter) ? `第${at.ch.chapter}章 第${ep.no}話（通算${no}話）～${ep.title}～` : `ビートクエスト 第${at.ch.chapter}章 第${ep.no}話 ～${ep.title}～`;
   return { id, title, script, noEnding: true, ...(m[2] === 'end' ? { replayId: beatQuestStoryIdOf(no) } : {}) };
 };
-// お話を流して、閉じたら after を呼ぶ(60-app.jsx が window.mhBeatQuestPlayStory を置く。無いときはすぐ after)
+// お話を流して、閉じたら after を呼ぶ。first … その話を初めて進めている時(宝箱の島の箱を開けられる)(60-app.jsx が window.mhBeatQuestPlayStory を置く。無いときはすぐ after)
 let beatQuestStoryAfter = null;
-const beatQuestPlayStory = (id, after) => {
+const beatQuestPlayStory = (id, after, first = false) => {
   if (typeof window === 'undefined' || typeof window.mhBeatQuestPlayStory !== 'function' || !beatQuestLiveStoryOf(id)) { if (after) after(); return; }
   beatQuestStoryAfter = { id, after };
-  window.mhBeatQuestPlayStory(id);
+  window.mhBeatQuestPlayStory(id, first);
 };
 // お話の画面が閉じたとき(最後まで見た・スキップした)に 60-app.jsx が呼ぶ
 const beatQuestStoryClosed = (id) => {
@@ -1394,7 +1394,7 @@ const beatQuestStoryBegin = async (no, tier, skip = false, previous = null, repl
     const save = () => beatQuestStarterJoinSave(join).catch(() => false);
     const step = () => { void save().then((ok) => ok || save()).then((ok) => { if (ok || !beatQuestStarterJoinFor(BEAT_QUEST_STORE.get().starter, no).length) beatQuestLookAskStory(join, 'join', started); else beatQuestStartFail('仲間の加入を保存できませんでした。', step); }); };
     step();
-  });
+  }, !p.cleared.includes(no));
   return true;
 };
 // 仲間の加入を保存できなかった時に、地図へ知らせる(仲間のいないまま戦いを始めない)
@@ -4136,7 +4136,7 @@ const BeatQuestRunResult = ({ st, story, firstMode, onMap, onGear }) => {
     // 初めて終えた時だけ、終わりのお話の後に続ける: 第0章の回想(第1・6・9話)・広場のひと休み(第2話)
     const extra = story && run.firstClear ? (typeof beatQuestPrologueNo === 'function' && beatQuestPrologueNo(`bq_ch1_ep${story}_prologue`) ? `bq_ch1_ep${story}_prologue` : story === 2 ? 'bq_ch1_ep2_plaza' : '') : '';
     if (typeof beatQuestCarryStop === 'function') beatQuestCarryStop();
-    void beatQuestTurnClose().then(() => { if (story) beatQuestPlayStory(beatQuestStoryIdOf(story, 'end'), extra ? () => beatQuestPlayStory(extra, null) : null); if (after) after(); });
+    void beatQuestTurnClose().then(() => { if (story) beatQuestPlayStory(beatQuestStoryIdOf(story, 'end'), extra ? () => beatQuestPlayStory(extra, null) : null, run.firstClear === true); if (after) after(); });
   };
   const retrying = React.useRef(false);
   const [retryFail, setRetryFail] = React.useState(false);

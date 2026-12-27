@@ -505,7 +505,20 @@ const beatQuestWarmPlay = () => {
 const BEAT_QUEST_SCENE_MS = 2400;
 const BEAT_QUEST_SCENE_KO_MS = 3600; // 倒した番(崩れる → 「撃破!」のぶん長い)
 // その番で敵を倒したか(味方の攻撃で体力が0になった)
-const beatQuestSceneKo = (b, last) => !!(b && last && last.k === 'ally' && b.foe && b.foe.hp <= 0 && b.over === 'win' && !(b.foe.kind === 'boss' && b.foe.port?.no === 20));
+// 倒さずに終わる山場。第20話は救出・第24・29話は競走・第30話は大波を鎮める。崩れる絵と「撃破」の字を使わない
+const beatQuestGentleNo = (no) => no === 20 || no === 24 || no === 29 || no === 30;
+const beatQuestGentleBoss = (b) => {
+  if (beatQuestPortBoss(b)?.no === 20) return { done: 'ひれの糸を解除！', can: '救出可能', may: '救出？' };
+  const no = typeof beatQuestIslandBoss === 'function' ? beatQuestIslandBoss(b)?.no : 0, goal = no ? beatQuestIslandGoal(no) : '';
+  return !goal ? null : { done: goal + '！', stamp: no === 30 ? '鎮静！' : '勝利！', can: no === 30 ? '鎮静可能' : '勝利可能', may: no === 30 ? '鎮静？' : '勝利？' };
+};
+// 港と島の技の見え方。伝説の技は、どちらの章の相手にも自分の面を使う
+const beatQuestChapterLook = (b, log) => {
+  const look = beatQuestPortMoveLook(b, log) || beatQuestIslandMoveLook(b, log);
+  if (look || !log || log.k !== 'ally' || !(b.foe.port || b.foe.island)) return look;
+  return log.tech === BEAT_QUEST_ISLAND_LEGEND.move ? BEAT_QUEST_ISLAND_MOVES[log.tech] : Object.hasOwn(BEAT_QUEST_PORT_MOVES, log.tech) ? BEAT_QUEST_PORT_MOVES[log.tech] : null;
+};
+const beatQuestSceneKo = (b, last) => !!(b && last && last.k === 'ally' && b.foe && b.foe.hp <= 0 && b.over === 'win' && !beatQuestGentleBoss(b));
 const BEAT_QUEST_SCENE_SEEN = { key: '', onEnd: null }; // 同じ番の場面は1回だけ(画面を開き直しても出し直さない)。onEnd … 遠征の最後の場面を見終えたら結果の画面へ進める(BeatQuestScreenMain が置く)
 // まだ見ていない場面があるか。遠征の最後の戦いで倒した番も、この場面(崩れる → 「撃破!」)を見てから結果の画面へ進む
 //   (前は決着と同時に結果の画面へ替わり、最後の一撃の演出が出なかった・社長 12/15「ダメージの演出なしで倒したことになっていた」)
@@ -1128,7 +1141,7 @@ const BeatQuestPortActor = ({ b, log }) => {
   const p = b.foe.port, untie = log.port === 'untie' || log.port === 'finish';
   return <div className="bqpt-body">
     <img src={beatQuestFoeStageOf(b.foe)?.art.body || beatQuestFoeImg(b.foe)} alt="" draggable={false} />
-    {p.no === 20 && b.foe.kind === 'boss' && untie ? <svg className="bqpt-sign" viewBox="0 0 1000 1000" aria-hidden="true"><BeatQuestPortKnot aim pull /></svg>
+    {!p ? null : p.no === 20 && b.foe.kind === 'boss' && untie ? <svg className="bqpt-sign" viewBox="0 0 1000 1000" aria-hidden="true"><BeatQuestPortKnot aim pull /></svg>
       : b.foe.kind === 'boss' ? <BeatQuestPortSign foe={b.foe} lit={p.no === 17 && beatQuestPortMarks(b)} /> : null}
   </div>;
 };
@@ -1226,8 +1239,8 @@ const BeatQuestScene = ({ b, onDone }) => {
   // 磨きの版は、あとから出していた合計の札をやめて、この場面の数字を合計にする(内訳は数字の下)
   const shown = last.k === 'ally' && !polish ? split.fin : last.v;
   const big = beatQuestSceneBig(last);
-  const portLook = polish && beatQuestPortMoveLook(b, last);
-  const rescue = beatQuestPortBoss(b)?.no === 20;
+  const portLook = polish && beatQuestChapterLook(b, last);
+  const gentle = beatQuestGentleBoss(b), rescue = !!gentle, isle = gentle?.stamp && last.k === 'ally' && b.over === 'win' ? beatQuestIslandBoss(b).no : 0;
   const ko = beatQuestSceneKo(b, last), floriel = portLook || polish && beatQuestFxKit() && BEAT_QUEST_BOUT.state(b) === 'ready' ? null : beatQuestFlorielScene(b,last); // 舞台で描ける時は、フロリエルもほかの仲間と同じ
   // 磨きの版は構えを短くする。動き・音・数字を同じ割合で速めるので、当たる瞬間はずれない(専用の音が溜めから1本のフロリエルはそのまま)
   const spd = polish && !floriel ? BEAT_QUEST_POLISH_SPD : 1;
@@ -1359,6 +1372,8 @@ const BeatQuestScene = ({ b, onDone }) => {
       {big && who && !last.crit && !polish ? (
         <div className="cutin"><BeatQuestSceneArt m={who} attacking className="face" centered={false} /><b>パーフェクト!</b></div>
       ) : null}
+      {isle ? <b className="ko-stamp bqis-goal" data-beat-quest-goal-stamp>{gentle.stamp}</b> : null}
+      {isle === 24 || isle === 30 ? <BeatQuestIslandSong no={isle} round={b.round} won /> : null}
       {ko ? <b className="ko-stamp" data-beat-quest-ko-stamp>{b.run?.nextPhase ? '復活!' : '撃破!'}</b> : null}
     </div>
   );
@@ -2151,7 +2166,7 @@ const BeatQuestFoeCard = ({ b, pred, fp, hit, live, active }) => {
       <div className="bqv-low">
         {show ? (
           <div data-beat-quest-pred className="bqv-pbox"><small>ダメージ予測<i>(成績85%以上)</i></small>
-            <b>{pred.lo === pred.hi ? pred.lo.toLocaleString() : `${pred.lo.toLocaleString()}〜${pred.hi.toLocaleString()}`}{pred.kill ? <em>{beatQuestPortBoss(b)?.no === 20 ? '救出可能' : '撃破可能'}</em> : pred.maybe ? <em className="may">{beatQuestPortBoss(b)?.no === 20 ? '救出？' : '撃破？'}</em> : null}</b>{pred.crit ? <small>クリティカル時：最大{pred.crit.toLocaleString()}</small> : null}</div>
+            <b>{pred.lo === pred.hi ? pred.lo.toLocaleString() : `${pred.lo.toLocaleString()}〜${pred.hi.toLocaleString()}`}{pred.kill ? <em>{beatQuestGentleBoss(b)?.can || '撃破可能'}</em> : pred.maybe ? <em className="may">{beatQuestGentleBoss(b)?.may || '撃破？'}</em> : null}</b>{pred.crit ? <small>クリティカル時：最大{pred.crit.toLocaleString()}</small> : null}</div>
         ) : pred && pred.heal ? (
           <div data-beat-quest-pred className="bqv-pbox"><small>{beatQuestPredictionLabel(pred.sup)}</small><b>+{pred.lo}〜{pred.hi}{pred.sup === 'cheer' || pred.sup === 'guard' ? '%' : ''}</b></div>
         ) : (
@@ -2423,7 +2438,7 @@ const BeatQuestPolishField = ({ b, pred, fp, active, icons, wide }) => {
   return (
     <div className={`bqp-field${foeTurn ? ' foeturn' : ''}`} data-port-fin={beatQuestPortBoss(b)?.no === 20 && !b.foe.port.untied || undefined}>
       <i className="bqp-sky" aria-hidden="true" /><i className="bqp-near" aria-hidden="true" />
-      {foeStage ? <BeatQuestFoeStage foe={b.foe} stage={foeStage} turn={foeTurn} lit={beatQuestPortBoss(b)?.no === 17 && beatQuestPortMarks(b)} down={b.killed || hp <= 0} /> : <><i className="bqfl-sun" aria-hidden="true" /><div className="bqp-foe-art"><BeatQuestBodyImage sp={b.foe.look || b.foe.sp} className={`art${b.killed || hp <= 0 ? ' down' : ''}`} src={beatQuestMonImg(b.foe.look || b.foe.sp)} />{b.killed || hp <= 0 || Object.prototype.hasOwnProperty.call(BEAT_QUEST_BODY_ANCHORS, b.foe.look || b.foe.sp) ? null : <BeatQuestFoeLight src={beatQuestMonImg(b.foe.look || b.foe.sp)} />}</div></>}
+      {foeStage && b.foe.island ? <BeatQuestIslandField b={b} stage={foeStage} down={b.killed || hp <= 0} turn={foeTurn} /> : foeStage ? <BeatQuestFoeStage foe={b.foe} stage={foeStage} turn={foeTurn} lit={beatQuestPortBoss(b)?.no === 17 && beatQuestPortMarks(b)} down={b.killed || hp <= 0} /> : <><i className="bqfl-sun" aria-hidden="true" /><div className="bqp-foe-art"><BeatQuestBodyImage sp={b.foe.look || b.foe.sp} className={`art${b.killed || hp <= 0 ? ' down' : ''}`} src={beatQuestMonImg(b.foe.look || b.foe.sp)} />{b.killed || hp <= 0 || Object.prototype.hasOwnProperty.call(BEAT_QUEST_BODY_ANCHORS, b.foe.look || b.foe.sp) ? null : <BeatQuestFoeLight src={beatQuestMonImg(b.foe.look || b.foe.sp)} />}</div></>}
       <div className="bqp-allies" aria-hidden="true">
         {b.members.map((m, i) => <div key={i} className={`f p${i === front ? 0 : rest.indexOf(i) + 1}${n === 1 ? ' solo' : ''}${m.wield ? ` armed${m.sp === 'Tiger' ? '' : ' side'}${i !== front && b.members[front].sp === 'Tiger' ? ' hi' : ''}` : ''}`}><BeatQuestSceneArt m={m} size={BEAT_QUEST_POLISH_ART} className={m.hp <= 0 ? 'down' : ''} /></div>)}
       </div>
@@ -2448,7 +2463,7 @@ const BeatQuestPolishField = ({ b, pred, fp, active, icons, wide }) => {
       {pred ? <div data-beat-quest-pred className={`bqp-pred${pred.heal ? ' heal' : ''}${pred.kill ? ' kill' : ''}`} style={{ '--n': `${pred.lo.toLocaleString()}${pred.lo === pred.hi ? '' : `〜${pred.hi.toLocaleString()}`}`.length }} key={`${pred.lo}-${pred.hi}-${pred.crit}`}>
         <small>{pred.heal ? beatQuestPredictionLabel(pred.sup) : <><i>この技の</i>ダメージ</>}</small>
         <b>{pred.heal ? '+' : ''}{pred.lo === pred.hi ? pred.lo.toLocaleString() : `${pred.lo.toLocaleString()}〜${pred.hi.toLocaleString()}`}{pred.heal && (pred.sup === 'cheer' || pred.sup === 'guard') ? '%' : ''}</b>
-        {show && (pred.crit || pred.kill || pred.maybe) ? <span className="x">{pred.kill || pred.maybe ? <em>{beatQuestPortBoss(b)?.no === 20 ? (pred.kill ? '救出可能' : '救出？') : pred.kill ? '撃破可能' : '撃破？'}</em> : null}{pred.crit ? <small className="cr" data-beat-quest-pred-crit>クリティカル時：最大<strong>{pred.crit.toLocaleString()}</strong></small> : null}</span> : null}
+        {show && (pred.crit || pred.kill || pred.maybe) ? <span className="x">{pred.kill || pred.maybe ? <em>{beatQuestGentleBoss(b)?.[pred.kill ? 'can' : 'may'] || (pred.kill ? '撃破可能' : '撃破？')}</em> : null}{pred.crit ? <small className="cr" data-beat-quest-pred-crit>クリティカル時：最大<strong>{pred.crit.toLocaleString()}</strong></small> : null}</span> : null}
       </div> : null}
     </div>
   );
@@ -2508,7 +2523,7 @@ const BeatQuestBattleView = ({ b, pred, live, showLog = true, panel = null, cueP
   ) : null;
   const backdrop = beatQuestStoryBattleBgStyle(b);
   if (!live && beatQuestPolishMode() === 'new') return (
-    <div className={`bqv-main bqp-main${wide ? ' bqp-wide' : ''}`} data-bq-turn={active ? active.who : undefined} data-port-boss={beatQuestPortBoss(b)?.no} style={backdrop}>
+    <div className={`bqv-main bqp-main${wide ? ' bqp-wide' : ''}`} data-bq-turn={active ? active.who : undefined} data-port-boss={beatQuestPortBoss(b)?.no || beatQuestIslandBoss(b)?.no} style={backdrop}>
       <BeatQuestPolishField b={b} pred={pred} fp={fp} active={active} icons={icons} wide={wide} />
       <div className="bqp-party" style={{ '--n': b.members.length }}>
         {b.members.map((m, i) => <BeatQuestPolishMem key={i} m={m} portMark={beatQuestPortMemberMark(b, i)} now={!!(active && active.who === 'ally' && active.i === i)} foeEl={foeEl} inc={fp ? fp.inc[i] : null} hate={Array.isArray(b.hate) ? b.hate[i] : 0} aimed={!!fp && fp.target !== 'all' && fp.aim === i} ex={b.armed && Number.isFinite(m.x) ? { id: `${beatQuestExSeenKey(b)}|${i}`, trio: exTrio, wait: cuePaused, ready: exReady.includes(i), on: exPick.includes(i), onPick: onEx ? () => onEx(i) : null } : null} />)}
@@ -3827,7 +3842,7 @@ const BeatQuestBattle = ({ st, onBack, onPlay, onLapMap = null }) => {
     const list = mem0 ? mem0.techs.map((id) => beatQuestTechById(mem0.sp, id, mem0)).filter(Boolean) : [];
     // 初めに選ぶのは、並びの中で最初の使える攻撃のわざ(窓口の判断 12/15・#10025: 先頭が守りの支援だと、大きいボタンを押し続けるだけで攻撃しない)。
     //   攻撃のわざが無い・使えない時は、今までどおり最初の使えるわざ。それも無ければ「ガッツをためる」
-    const isAtk = (t) => beatQuestPortBoss(b)?.no === 17 ? beatQuestPortAttack(t) : (typeof beatQuestTechSort === 'function' ? beatQuestTechSort(t) : 'atk') === 'atk';
+    const isAtk = (t) => beatQuestPortBoss(b)?.no === 17 || beatQuestIslandBoss(b) ? beatQuestPortAttack(t) : (typeof beatQuestTechSort === 'function' ? beatQuestTechSort(t) : 'atk') === 'atk';
     const ka = list.findIndex((t) => isAtk(t) && canUse(mem0, t));
     const k = ka >= 0 ? ka : list.findIndex((t) => canUse(mem0, t)); setPick(k >= 0 ? k : list.length);
     setGPick('guard'); setExPick([]); setExWhy('');
@@ -3924,7 +3939,7 @@ const BeatQuestBattle = ({ st, onBack, onPlay, onLapMap = null }) => {
   //   戦いを開いた時は1回だけ用意して、絵を端末に読ませてから手放す。場面の前は BeatQuestFxGate が用意し直す
   React.useEffect(() => { if (!fxOn || scene || sceneWant || again) return undefined; let n = 0, t = setTimeout(function go() { if (n++ < 20 && !BEAT_QUEST_FX_STAGE.idle(b)) t = setTimeout(go, 300); else BEAT_QUEST_FX_STAGE.leave(); }, 350); return () => clearTimeout(t); }, [fxOn, scene, sceneWant, again]);
   const sceneEx = !!(sceneLog && sceneLog.k === 'ex'); // EX と合体技は、専用の場面(39-beat-quest-ex-show.jsx)
-  const sceneSkip = !!beatQuestPortMoveLook(b, sceneLog) || !sceneLog || sceneEx || sceneLog.k === 'heal' || sceneLog.k === 'rest' || (!!beatQuestFlorielScene(b, sceneLog) && !(fxOn && BEAT_QUEST_BOUT.of(b)));
+  const sceneSkip = !!beatQuestChapterLook(b, sceneLog) || !sceneLog || sceneEx || sceneLog.k === 'heal' || sceneLog.k === 'rest' || (!!beatQuestFlorielScene(b, sceneLog) && !(fxOn && BEAT_QUEST_BOUT.of(b)));
   // 決着の場面の間は、画面の外側に出る案内の輪も隠す。body に印を付ける(:has で画面全体を調べる書き方は、演奏まで重さが残る)
   const overScene = !!(fxOn && (sceneWant || scene) && b.over);
   React.useLayoutEffect(() => { if (!overScene) return undefined; document.body.setAttribute('data-bq-scene-over', ''); return () => document.body.removeAttribute('data-bq-scene-over'); }, [overScene]);
@@ -3960,11 +3975,11 @@ const BeatQuestBattle = ({ st, onBack, onPlay, onLapMap = null }) => {
   const wideNow = useBeatQuestWideView(), lostHead = wideNow && !!lost && lost === sceneKey; // 横は高さに余りが無いので、知らせを見出しの行と入れ替える
   const lostNote = lost && lost === sceneKey ? <p role="alert" data-beat-quest-turn-lost style={{ flex: 'none', padding: '5px 8px', background: '#562314', color: '#fff3d7', fontSize: 13, fontWeight: 700, lineHeight: 1.35, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8 }}><span style={wideNow ? { minWidth: 0, wordBreak: 'keep-all' } : { whiteSpace: 'nowrap' }}>{BEAT_QUEST_TURN_LOST.again && wideNow ? <>保存<wbr />できませんでした</> : 'この番を保存できませんでした'}</span>{BEAT_QUEST_TURN_LOST.again ? <button type="button" className="bqv-notes-btn" style={{ flex: 'none', whiteSpace: 'nowrap' }} data-beat-quest-turn-again disabled={saving} onClick={() => { const again = BEAT_QUEST_TURN_LOST.again; if (!again || saving) return; setSaving(true); void again().catch(() => {}).then(() => setSaving(false)); }}>もう一度保存</button> : null}</p> : null;
   const effectKnob = (info) => notesReady ? <button type="button" className="bqv-notes-btn" data-bq-battle-effect aria-haspopup="dialog" onClick={(e) => showNote(e, { kind: 'effect', ...info })}>効果</button> : null;
-  const portCue = b.foe.port && beatQuestPortNotice(b);
+  const portCue = b.foe.port ? beatQuestPortNotice(b) : b.foe.island ? beatQuestIslandNotice(b) : null;
   const panel = lapUi.view ? <BeatQuestLapPanel b={b} st={st} view={lapUi.view} knobs={knobs} busy={lapUi.busy} bad={lapUi.bad} onStop={lapUi.stop} onPlayBoss={lapUi.playBoss} onAutoBoss={lapUi.autoBoss} onNext={lapUi.next} onMap={lapUi.map} /> : (
     <div className="bqv-panel">
         {b.over && run && Array.isArray(run.drop) && run.drop.length && !run.dropTaken ? (<>
-          <h3 data-beat-quest-over>{b.over === 'win' ? beatQuestPortBoss(b)?.no === 20 ? 'ひれの糸を解除！' : `${b.foe.name} 撃破!${b.foe.kind === 'mimic' ? ' 宝箱が開いた' : ''}` : b.over === 'time' ? `${b.foe.name}に逃げられた(${BEAT_QUEST_BOSS_ROUNDS}ターン)` : `パーティが倒れた(${run.step + 1}戦目)`}</h3>
+          <h3 data-beat-quest-over>{b.over === 'win' ? beatQuestGentleBoss(b) ? beatQuestGentleBoss(b).done : `${b.foe.name} 撃破!${b.foe.kind === 'mimic' ? ' 宝箱が開いた' : ''}` : b.over === 'time' ? `${b.foe.name}に逃げられた(${BEAT_QUEST_BOSS_ROUNDS}ターン)` : `パーティが倒れた(${run.step + 1}戦目)`}</h3>
           <p className="mhqb-num">{full ? `持ち物が上限(${BEAT_QUEST_GEAR_MAX})です。捨ててから受け取ってください。` : '戦利品を1つ選ぶ'}</p>
           <div data-beat-quest-drops className={beatQuestPolishMode() === 'new' ? 'bqp-loot' : 'mhqb-drops'}>
             {run.drop.map((id) => (beatQuestPolishMode() === 'new' ? <BeatQuestLootCard key={id} id={id} run={run} fresh={beatQuestIsWeaponDrop(id) && beatQuestWeaponFresh(st, id)} off={beatQuestIsWeaponDrop(id) ? wFull : full} onClick={() => { void beatQuestTakeDrop(id); }} /> : beatQuestIsWeaponDrop(id)
@@ -3984,7 +3999,7 @@ const BeatQuestBattle = ({ st, onBack, onPlay, onLapMap = null }) => {
           <p className="mhqb-num">{run.dropTaken && beatQuestDropName(run.dropTaken) ? `${beatQuestDropName(run.dropTaken)}を入手・` : ''}経験値 +{run.gained}・次の戦いの前にライフが少し回復</p>
           <PlateButton data-beat-quest-next onClick={beatQuestRunGo}>次の戦いへ ▶</PlateButton>
         </>) : b.over ? (<>
-          <h3 data-beat-quest-over>{b.over === 'win' ? beatQuestPortBoss(b)?.no === 20 ? 'ひれの糸を解除！ クエストクリア' : `${b.foe.name} 撃破! ${run && run.train ? '修行完了' : 'クエストクリア'}` : b.over === 'time' ? `${b.foe.name}に逃げられた(${BEAT_QUEST_BOSS_ROUNDS}ターン)` : `パーティが倒れた(${run ? run.step + 1 : 1}戦目)`}</h3>
+          <h3 data-beat-quest-over>{b.over === 'win' ? beatQuestGentleBoss(b) ? `${beatQuestGentleBoss(b).done} クエストクリア` : `${b.foe.name} 撃破! ${run && run.train ? '修行完了' : 'クエストクリア'}` : b.over === 'time' ? `${b.foe.name}に逃げられた(${BEAT_QUEST_BOSS_ROUNDS}ターン)` : `パーティが倒れた(${run ? run.step + 1 : 1}戦目)`}</h3>
           <p className="mhqb-num">{run && run.dropTaken && beatQuestDropName(run.dropTaken) ? `${beatQuestDropName(run.dropTaken)}を入手・` : ''}{run && run.train ? '' : `ボスへのダメージ ${(st.last ? st.last.dealt : b.dealt).toLocaleString()}${st.last && st.last.newBest ? '(今週の最大を更新)' : ''}・`}経験値 +{st.last ? st.last.exp : 0}{st.last && st.last.soul ? `・覚醒の魂 +1(今週 ${st.last.soul}/${BEAT_QUEST_AWAKE_WEEKLY.soul})` : ''}</p>
           <PlateButton data-beat-quest-close onClick={() => { beatQuestCarryStop(); void beatQuestTurnClose(); }}>戻る</PlateButton>
         </>) : mem && exOn.length ? (
@@ -3994,7 +4009,7 @@ const BeatQuestBattle = ({ st, onBack, onPlay, onLapMap = null }) => {
           <div className="head bqv-noted-head" style={lostHead ? { display: 'none' } : undefined}><div><h3><span {...beatQuestNmFit(`${nameOf(mem)}の`)}>{nameOf(mem)}<i>の</i></span><span>行動</span></h3><small>ガッツ {gutsOf(mem)}</small></div>{knobs}</div>
           <div data-beat-quest-techs className="bqv-techs">
             {techs.map((t, k) => { const cnt = typeof beatQuestTalentCount === 'function' && beatQuestTalentCount(b, now.i, t), boost = !cnt && beatQuestPerkOn() ? beatQuestPerkBoost(b, now.i, t) : '';
-              const mark = beatQuestPortTechMark(b, mem, t);
+              const mark = beatQuestPortTechMark(b, mem, t) || beatQuestIslandTechMark(b, mem, t);
               return ( // cnt … 専用武器の今の数(大槌「ドン 1/3」)・boost … 今効いている能力
               <button key={t.id} type="button" className="bqv-tech" data-port-attack={mark} aria-pressed={pick === k} disabled={!canUse(mem, t)} onClick={() => setPick(k)}>
                 <b>{mark ? <span className="bqpt-tech-mark">{mark}</span> : <svg viewBox="0 0 32 32" aria-hidden="true" focusable="false">{BEAT_QUEST_ACT_ICON[beatQuestActTone(t)]}</svg>}<em><BeatQuestTechNm name={t.name} /></em><i>{`ランク${beatQuestTechRank(t)}`}</i></b>
@@ -4058,7 +4073,7 @@ const BeatQuestBattle = ({ st, onBack, onPlay, onLapMap = null }) => {
   return (
     <div data-mh-screen data-beat-quest data-beat-quest-battle data-bq-fx={fxOn ? '' : undefined} data-bq-scene-wait={fxOn && (sceneWant || scene) ? (b.over ? 'over' : '1') : undefined} className={`mhbq bqv-camp${entering ? ' bqv-entering' : ''}`}><style>{BEAT_QUEST_CSS + BEAT_QUEST_BATTLE_CSS + BEAT_QUEST_VIEW_CSS + BEAT_QUEST_TOTAL_CSS + BEAT_QUEST_CAMP_CSS + (beatQuestPolishOn() ? BEAT_QUEST_POLISH_CSS + BEAT_QUEST_FOE_STAGE_CSS : '') + (b.armed ? BEAT_QUEST_EX_CSS : '') + BQF_CSS + BQQ_CSS + BQQ_BATTLE_CSS + BQ_FIT_CSS}</style>
       <div className="bqv-battle-lock" ref={boardRef}>
-        {b.foe.port ? <style>{BEAT_QUEST_PORT_BATTLE_CSS}</style> : null}
+        {b.foe.port || b.foe.island ? <style>{BEAT_QUEST_PORT_BATTLE_CSS}</style> : null}{b.foe.island ? <><style>{BEAT_QUEST_ISLAND_STAGE_CSS}</style><BeatQuestIslandVoice b={b} hold={sceneWant || scene} ending={scene} /></> : null}
         <div className="bqv-mast"><ScreenHead title={portCue ? <BeatQuestPortNotice cue={portCue} /> : 'ビートクエスト'} onBack={back} backLabel="ビートクエストへ" compact right={typeof beatQuestHeadRight === 'function' ? beatQuestHeadRight() : null} /></div>
         <BeatQuestBattleView b={b} pred={exOn.length ? null : pred} exPick={exOn} onEx={notesReady && !lapUi.view ? exToggle : null} panel={panel} cuePaused={sceneWant || scene || !!(total && sceneLog && sceneLog.k !== 'rest')} />
       </div>

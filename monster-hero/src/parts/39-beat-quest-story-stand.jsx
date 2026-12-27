@@ -24,6 +24,8 @@ const BEAT_QUEST_STAND_ART = Object.freeze({
 });
 //   台本の行の roll:[[助手の id, 役], …] … ゲーム画面の枠の中に、絵・名前・役が1人ずつ順に映る(押せば待たずに次の行へ)
 const BeatQuestCastRoll = ({ roll, wide }) => <div data-bq-roll data-wide={wide ? '' : undefined}>{roll.map(([id, role], i) => { const w = assistantById(id); return w ? <div key={id} style={{ '--i': i }}><AssistantFace who={w} size={56} accent={w.accent} expression="happy" /><p><b>{w.name}</b><small>{role}</small></p></div> : null; })}</div>;
+// 島の相手(39-beat-quest-island-story.jsx)も同じ立ち方で引く
+const beatQuestStandArt = (id) => (Object.prototype.hasOwnProperty.call(BEAT_QUEST_STAND_ART, id) ? BEAT_QUEST_STAND_ART[id] : typeof BEAT_QUEST_ISLAND_CAST === 'object' && Object.prototype.hasOwnProperty.call(BEAT_QUEST_ISLAND_CAST, id) ? BEAT_QUEST_ISLAND_CAST[id] : null);
 const beatQuestStandAt = (script, step) => {
   let ids = []; if (!Array.isArray(script)) return ids;
   for (let i = 0; i <= step; i++) { const l = script[i]; if (!l) continue; if (typeof l.bg === 'string') ids = []; if (Array.isArray(l.stand)) ids = l.stand; }
@@ -45,9 +47,9 @@ const BeatQuestPortCue = ({ cue, wide, distant, loan, reply }) => (
     </svg> : null}
   </div>
 );
-const BeatQuestStoryStand = ({ script, step, port = false }) => {
+const BeatQuestStoryStand = ({ script, step, port = false, island = false }) => {
   const wide = useBeatQuestWideView(); // 横画面(縦横ボタンで回した横も)
-  const line = script[step] || {}, cue = port && line.portFx;
+  const line = script[step] || {}, cue = port && line.portFx, isle = island && line.islandFx, foe = island && line.islandArt ? 'island' + line.islandArt : line.portArt;
   const ids = port && (line.weaponArt || line.memory || line.bandBig) ? [] : beatQuestStandAt(script, step);
   // 第19話。立ち絵を引き継ぐ間は糸も残す。勝利後は最初の地の文の間に足、弓の順で外す。
   let threads = null;
@@ -59,7 +61,7 @@ const BeatQuestStoryStand = ({ script, step, port = false }) => {
     }
   }
   // portArt はその行で指をさす相手。戦う時の原画を見せ、台詞と顔は話している人のままにする。
-  if (port && ids.length === 1 && Object.prototype.hasOwnProperty.call(BEAT_QUEST_STAND_ART, line.portArt)) ids.push(line.portArt);
+  if (port && ids.length === 1 && beatQuestStandArt(foe)) ids.push(foe);
   const mood = (id) => {
     for (let i = step; i >= 0; i--) {
       if (script[i]?.who === id) return script[i].e || 'normal';
@@ -67,14 +69,15 @@ const BeatQuestStoryStand = ({ script, step, port = false }) => {
     }
     return 'normal';
   };
-  const roll = Array.isArray(line.roll) ? line.roll : null; if (!ids.length && !line.cut && !roll && !cue) return null;
+  const roll = Array.isArray(line.roll) ? line.roll : null; if (!ids.length && !line.cut && !roll && !cue && !isle) return null;
   return (<>
     <style>{BEAT_QUEST_STAND_CSS}</style>
     {port ? <style>{BEAT_QUEST_PORT_CSS}</style> : null}
+    {island ? <style>{BEAT_QUEST_ISLAND_STORY_CSS}</style> : null}
     {ids.length ? <div data-bq-stand={ids.length} data-bq-port={port ? '' : undefined} data-wide={wide ? '' : undefined} aria-hidden="true">{ids.map((id, i) => {
-      const a = BEAT_QUEST_STAND_ART[id], now = line.who === id;
+      const a = beatQuestStandArt(id), now = line.who === id;
       const side = port ? (i === 1 || (ids.length === 1 && id === 'npc_mia') ? 'r' : 'l') : a.side;
-      return <span key={id} data-cast={port ? id : undefined} className={`${side}${now ? ' now' : line.who && id !== line.portArt ? ' off' : ''}`}>
+      return <span key={id} data-cast={port ? id : undefined} className={`${side}${now ? ' now' : line.who && id !== foe ? ' off' : ''}`}>
         <img src={a.src(mood(id))} alt="" draggable={false} />
         {id === 'npc_minion' && threads && typeof BeatQuestPortThreads === 'function' ? <svg key={threads} data-bq-port-cue={threads} viewBox="0 0 1000 1000" preserveAspectRatio="xMidYMax meet"><BeatQuestPortThreads /></svg> : null}
         {id === 'port_knot' && typeof BeatQuestPortKnot === 'function' ? <svg viewBox="0 0 1000 1000" preserveAspectRatio="xMidYMax meet"><circle cx="743" cy="724" r="112" fill="#ffb4d544" /><BeatQuestPortKnot /></svg> : null}
@@ -83,6 +86,7 @@ const BeatQuestStoryStand = ({ script, step, port = false }) => {
     {cue && !threads ? <BeatQuestPortCue key={cue === 'night' ? 'night' : step} cue={cue} wide={wide}
       distant={cue === 'glove' && script.some((row) => row.bg === 'bq2_fog_bridge')}
       loan={cue === 'glove' && line.band} reply={cue === 'glove' && script[step - 1]?.portFx === 'glove'} /> : null}
+    {isle ? <BeatQuestIslandCue key={step} cue={isle} wide={wide} band={line.band} live /> : null}
     {roll ? <BeatQuestCastRoll roll={roll} wide={wide} /> : null}
     {line.cut === 'slide' ? <i key={`cut${step}`} data-bq-cut aria-hidden="true" /> : null}
   </>);
@@ -115,8 +119,8 @@ const BEAT_QUEST_PORT_CSS = `
 [data-event-story^="bq_ch2_ep"] [data-story-speaker="issa"] [data-assistant-face] img{object-fit:cover!important;object-position:50% 0!important}
 [data-event-story]:has([data-bq-port],[data-bq-port-cue="pearl"],[data-bq-port-cue][data-loan]) [data-story-banner]:not([data-story-banner-big]){top:calc(var(--mh-sa-top,0px) + 31px)!important;translate:0 50%}
 /* ワトソンくんの言葉は上段。実測した吹き出しの下端から地の文と人物を並べる。 */
-[data-event-story^="bq_ch2_ep"][data-story-has-stage]:has([data-bq-port]) [data-story-banner]:not([data-story-banner-big]){top:calc(var(--story-stage-bottom,136px) + 14px)!important;translate:0 50%}
-[data-event-story^="bq_ch2_ep"][data-story-has-stage]:has([data-story-banner]) [data-bq-stand][data-bq-port]:not([data-wide]){top:calc(var(--story-stage-bottom,136px) + 148px)}
+:is([data-event-story^="bq_ch2_ep"],[data-event-story^="bq_ch3_ep"])[data-story-has-stage]:has([data-bq-port]) [data-story-banner]:not([data-story-banner-big]){top:calc(var(--story-stage-bottom,136px) + 14px)!important;translate:0 50%}
+:is([data-event-story^="bq_ch2_ep"],[data-event-story^="bq_ch3_ep"])[data-story-has-stage]:has([data-story-banner]) [data-bq-stand][data-bq-port]:not([data-wide]){top:calc(var(--story-stage-bottom,136px) + 148px)}
 [data-event-story]:has([data-bq-port-cue="bow"]) [data-story-speaker="npc_minion"] [data-assistant-face] img{transform:scale(2.05);transform-origin:59% 39%}
 [data-bq-port-cue="bow"]{display:grid;place-items:center;background:radial-gradient(ellipse at center,#ffeacc98,transparent 51%)}
 [data-bq-stand][data-bq-port] span{width:50%;height:96%;bottom:0}

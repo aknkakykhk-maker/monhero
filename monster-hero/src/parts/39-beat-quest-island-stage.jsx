@@ -6,13 +6,16 @@ const beatQuestIslandGoal = (no) => no === 30 ? '大波を鎮めた' : beatQuest
 const beatQuestIslandPrepareWave = (stage) => {
   if (typeof Image !== 'function' || typeof document === 'undefined') return;
   const sheet = new Image();
+  let done;
+  stage.ready = new Promise((ok) => { done = ok; }); // 登場の画面が、用意できた時に描き直す
+  sheet.onerror = done;
   sheet.onload = () => {
     try {
       const cv = document.createElement('canvas');
       cv.width = 210; cv.height = 247;
       cv.getContext('2d').drawImage(sheet, 0, 0, 210, 247, 0, 0, 210, 247);
-      cv.toBlob((blob) => { if (blob) stage.art.body = URL.createObjectURL(blob); });
-    } catch (_) { /* 鈴のまま */ }
+      cv.toBlob((blob) => { if (blob) stage.art.body = URL.createObjectURL(blob); done(); });
+    } catch (_) { done(); /* 鈴のまま */ }
   };
   sheet.src = BEAT_QUEST_ISLAND_ART.wave;
 };
@@ -39,6 +42,20 @@ const BeatQuestIslandSong = ({ no, round, won = false }) => {
         <img alt="" src={wave ? BEAT_QUEST_ISLAND_ART.notes : 'images/card-tactics/l/paw.webp'} draggable={false}/>
       </i>)}
   </span>;
+};
+// 8音は戦いの画面でラウンドの初めに2音ずつ。演奏や技の場面から戻っても鳴らし直さない。早く勝った時は残りを決着の場面で続ける
+const BEAT_QUEST_ISLAND_SUNG = { key: '' };
+const BeatQuestIslandVoice = ({ b, hold, ending }) => {
+  const no = beatQuestIslandBoss(b)?.no, on = (no === 24 || no === 30) && !!b.run, won = b.over === 'win';
+  const key = on ? [b.run.seed, b.run.step, b.round, won ? 'win' : ''].join('|') : '';
+  React.useEffect(() => {
+    if (!on || BEAT_QUEST_ISLAND_SUNG.key === key || (won ? !ending : hold || b.over)) return undefined;
+    BEAT_QUEST_ISLAND_SUNG.key = key;
+    const n = beatQuestIslandPulses(b.round), from = won ? n : n - 2, to = won ? 8 : n, timers = [];
+    for (let i = from; i < to; i++) timers.push(setTimeout(() => beatQuestIslandRing(i), (won ? 1500 : 60) + (i - from) * 220));
+    return () => timers.forEach(clearTimeout);
+  }, [key, hold, ending]);
+  return null;
 };
 const BeatQuestIslandSign = ({ b, down }) => {
   const p = b.foe.island, no = p.no, r = b.round;
@@ -108,6 +125,7 @@ const BEAT_QUEST_ISLAND_STAGE_CSS = `
 .bqis-score i[data-lit]{background:#ffe798;box-shadow:0 0 5px #ffa329}
 .bqis-score i img{display:block;width:100%;height:100%;position:absolute;inset:0;object-fit:contain}
 .bqis-stage.island30 + .bqis-score i[data-lit]{background:#bff4ff;box-shadow:0 0 6px #80f0ff}
+.bqv-camp .bqv-tech[data-port-attack="荷札"] .bqpt-tech-mark{width:auto;padding:0 3px;font-size:11px}
 @media(prefers-reduced-motion:no-preference){
  .bqfl.bqis-stage.island21 .body,.bqfl.bqis-stage.island29:not(.sank) .body:not(.finish){animation:bqisSide 3.6s ease-in-out infinite}
  .bqfl.bqis-stage.island23:not(.open) .body,.bqfl.bqis-stage.island25 .body,.bqfl.bqis-stage.island24:not(.open) .body:not(.finish){animation:bqisRise 2s ease-in-out infinite}

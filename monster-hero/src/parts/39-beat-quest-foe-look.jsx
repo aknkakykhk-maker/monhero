@@ -32,6 +32,7 @@ const beatQuestPortStage = (foe) => {
 };
 const beatQuestFoeStageOf = (foe) => {
   if (foe && foe.port && foe.kind === 'boss') return beatQuestPortStage(foe);
+  if (foe && foe.island && (foe.kind === 'boss' || foe.island.no === 30)) { const z = beatQuestIslandStage(foe); return foe.kind === 'boss' ? z : null; } // 第30話の大波は、道中の間に絵を用意しておく
   const key = foe && (foe.kind || 'boss') === 'boss' && (foe.look || foe.sp), z = key && Object.prototype.hasOwnProperty.call(BEAT_QUEST_FOE_STAGE, key) ? BEAT_QUEST_FOE_STAGE[key] : null;
   const art = z && typeof BEAT_QUEST_STORY_BOSS_ART === 'object' && BEAT_QUEST_STORY_BOSS_ART ? BEAT_QUEST_STORY_BOSS_ART[z.no] : null;
   return art ? { ...z, art } : null;
@@ -64,6 +65,7 @@ const BEAT_QUEST_FOE_RIG = (() => {
     turn(o, x, y, angle, weight / (1 + r / 90000));
   };
   return {
+    ...beatQuestIslandRigs(portRig, E, joint, tide, puff),
     // 波止のつぶ。水面は残し、胸の浮きから両腕に波が伝わる。
     port11: portRig(3.6, [.7, 2.5], (o, x, y, p) => {
       tide(o, y, p, 842);
@@ -359,6 +361,8 @@ const beatQuestFoeImg = (foe) => {
 const BEAT_QUEST_FOE_FX = { mode: () => beatQuestFxLen() }; // 技の演出の段('full' ふつう / 'short' 短く / 'none' なし)。味方の技と同じ段を読む(39-beat-quest-aura.jsx)
 const beatQuestFoeFxMode = () => BEAT_QUEST_FOE_FX.mode();
 const BeatQuestFoeEntrance = ({ b, stage, onDone }) => {
+  const [, redraw] = React.useState(0);
+  React.useEffect(() => { let on = true; if (stage.ready) void stage.ready.then(() => { if (on) redraw(1); }); return () => { on = false; }; }, []);
   const long = React.useRef(!BEAT_QUEST_FOE_MET.has(stage.no) && beatQuestFoeFxMode() === 'full').current, hit = long ? 1500 : 240;
   // 逆光が晴れたときから、戦いと同じ位置に糸を出す。縦長でも原画と糸の下端を合わせる。
   const tied = b.foe.port?.no === 19 || (b.foe.port?.no === 20 && !b.foe.port.untied);
