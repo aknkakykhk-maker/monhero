@@ -21753,26 +21753,9 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
     setStorageTrouble({ text: storageTroubleTextFor(health), detail: String(health.lastError || ''), at: Date.now() });
     return false;
   };
-  // 保存できていないことの知らせ。どの画面にいても出す。
-  // ★超省エネの暗幕(zIndex 2147483646)より上へ出す。暗幕の下だと、
-  //   いちばん気づいてほしい「AUTO∞で放置していたとき」に見えない
+  // 保存できていないことの知らせ。どの画面にいても出す(形と置く高さは 41-storage-trouble.jsx)
   const storageTroubleNotice = storageTrouble ? ReactDOM.createPortal(
-    <div aria-live="assertive" role="alert" data-storage-trouble
-      className="fixed left-3 right-3 rounded-2xl border border-red-300/80 bg-red-950/95 p-3 shadow-[0_8px_28px_rgba(0,0,0,0.6)]"
-      style={{ top:'calc(8px + env(safe-area-inset-top))', zIndex:2147483647 }}>
-      <div className="flex items-start gap-2">
-        <span className="shrink-0 text-base" aria-hidden="true">⚠️</span>
-        <div className="min-w-0 flex-1">
-          <p className="text-[12px] font-black leading-snug text-red-100">{helpWrap(storageTrouble.text)}</p>
-          <p className="mt-1 text-[10px] leading-relaxed text-red-200">このまま遊んでも、経験値やダイヤが端末に残りません。下のボタンで空きを作るか、ゲームを開き直してください。心配なときは設定の「データ引き継ぎ」で書き出しておくと安心です。</p>
-          {storageTrouble.detail ? <p className="mt-1 text-[9px] leading-relaxed text-red-300/80">{helpWrap(storageTrouble.detail)}</p> : null}
-          <button type="button" data-storage-trouble-compact onClick={()=>{void compactStoredDataNow();}}
-            className="mt-2 min-h-[44px] w-full rounded-xl border border-red-200/70 bg-red-700 text-[11px] font-black text-red-50 active:scale-[.98]">古い記録を整理して空きを作る</button>
-        </div>
-        <button type="button" aria-label="この知らせを閉じる" onClick={()=>setStorageTrouble(null)}
-          className="shrink-0 w-11 min-h-[44px] flex items-center justify-center rounded-xl bg-red-800 text-red-50 font-black">×</button>
-      </div>
-    </div>,
+    <StorageTroubleNotice trouble={storageTrouble} screen={gameState} onCompact={()=>{void compactStoredDataNow();}} onClose={()=>setStorageTrouble(null)}/>,
     rotationAwarePortalTarget()
   ) : null;
   // お話や大事な窓が出ているあいだは出さずに待ち、閉じてから出す(WaitForOverlayClose・41-screen-ui.jsx)
