@@ -1133,6 +1133,9 @@ const BeatQuestPortActor = ({ b, log }) => {
   </div>;
 };
 const BEAT_QUEST_PORT_HIT_CSS = `
+/* 港の技は、白い帯が追いつく間も幅を固定する。枠の左側へ隠す分だけ動かし、3本の再配置を避ける。 */
+.mhqs.bqp[data-port-move] .hp i:is(.ghost,.cur){width:100%;transform:translateX(calc(var(--b) - 100%));animation-name:bqptLife}
+@keyframes bqptLife{to{transform:translateX(calc(var(--a) - 100%))}}
 .bqpt-effect{position:absolute;inset:0;pointer-events:none;width:100%;height:100%;z-index:2}
 .bqpt-dim{position:absolute;inset:-18px;background:radial-gradient(ellipse at 50% 55%,#1016311a 27%,#1213319c),linear-gradient(0deg,#17103744,#12203e18);pointer-events:none;animation:bqptDim 2.31s ease-in-out both}
 @keyframes bqptDim{0%,100%{opacity:0}26%,65%{opacity:.81}76%{opacity:.26}}

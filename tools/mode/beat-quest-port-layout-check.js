@@ -4,48 +4,8 @@
 'use strict';
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
-const path = require('node:path');
 const { chromium } = require('playwright');
-const { passBoot } = require('../boot/pass-boot');
-const seeds = require('../boot/quiet-boot-seed');
-
-async function openQuest(browser) {
-  // ブラウザは毎回空から始める。手元の本体だけを返し、外にはつながない。
-  const app = path.resolve(__dirname, '../../monster-hero');
-  const context = await browser.newContext({ viewport: { width: 320, height: 568 }, isMobile: true, hasTouch: true, serviceWorkers: 'block' });
-  await context.setOffline(true);
-  await context.routeWebSocket(/.*/, (s) => s.close());
-  const origin = 'http://127.0.0.1:8432';
-  await context.route('**/*', async (route) => {
-    const url = new URL(route.request().url());
-    if (url.protocol === 'blob:' && url.origin === origin) return route.continue();
-    if (url.origin !== origin || !url.pathname.startsWith('/monster-hero/')) return route.abort();
-    const file = path.resolve(app, decodeURIComponent(url.pathname.slice('/monster-hero/'.length)));
-    if (!file.startsWith(app + path.sep) || !fs.statSync(file, { throwIfNoEntry: false })?.isFile()) return route.fulfill({ status: 404, body: '' });
-    return route.fulfill({ path: file });
-  });
-  const page = await context.newPage(), errors = [];
-  page.on('pageerror', (e) => errors.push(e.message));
-  for (const seed of [seeds.quietBootSeed, seeds.loginBonusDoneSeed, seeds.updateNoticeSeed]) await page.addInitScript(seed());
-  await page.addInitScript(() => {
-    const put = (k, v) => localStorage.setItem(k, JSON.stringify(v));
-    put('mh_breeder_name', 'テスト'); put('mh_breeder_icon', 'Mocchi'); put('mh_assistant_selected_v1', 'mua');
-    for (const k of ['mh_intro_done', 'mh_onboarded', 'mh_tutorial_seen_v1', 'mh_battle_tutorial_seen_v1', 'mh_assistant_unlock_seen_v1', 'mh_update_notice_seen_v1', 'mh_rhythm_tutorial_seen_v1']) put(k, true);
-    const cleared = Array.from({ length: 10 }, (_, i) => i + 1);
-    put('mh_beat_quest_story_v2', { v: 1, started: cleared, cleared });
-    put('mh_beat_quest_starter_v2', { v: 1, pick: 'Mocchi', joined: ['Tiger', 'Suezo'] });
-    localStorage.setItem('mh_beat_quest_preview_proto', '1');
-    window.__mhBeatQuestPortTry = true;
-  });
-  await page.goto(origin + '/monster-hero/index.html', { waitUntil: 'domcontentloaded', timeout: 90000 });
-  await passBoot(page, { force: true, timeout: 60000 });
-  await page.waitForSelector('main.mh-home-scene', { timeout: 30000 });
-  await page.evaluate(() => document.querySelector('[data-home-fac="rhythm"]').click());
-  await page.waitForSelector('[data-rhythm-mode-hub]');
-  await page.evaluate(() => document.querySelector('[data-rhythm-mode-hub]').click());
-  await page.waitForFunction(() => typeof BeatQuestBattle === 'function' && typeof BEAT_QUEST_STORE === 'object' && beatQuestPortTryOn());
-  return { page, errors };
-}
+const { openQuest } = require('./beat-quest-port-browser');
 
 async function measure() {
   await document.fonts.ready;
@@ -58,6 +18,43 @@ async function measure() {
   const members = ['Mocchi', 'Tiger', 'Suezo'].map((sp) => ({ sp, exp: 2150 }));
   const party = { members, bank: {}, techs: {} }, seed = 7667;
   const extra = { 14: ['周回', 'しおり', '敵の番'], 16: ['うたた寝'], 17: ['弦'], 18: ['周回'], 19: ['封印', '敵の番'], 20: ['周回', '救出', '回復', 'ひと休み', '敵の番'] };
+  // 潮吹き、次の反撃、残り1からの決着。帯の右端を、当たる前・直後・白い帯が追いついた後に測る。
+  let bars = 0;
+  async function checkLife(b, label) {
+    const act = beatQuestTurnNow(b), member = b.members[act.i], foe = act.who === 'foe';
+    const attack = foe ? null : member.techs.find((id) => beatQuestPortAttack(beatQuestTechById(member.sp, id, member)));
+    if (!foe && !attack) throw Error('攻撃技なし ' + label);
+    const next = beatQuestTurnApply(b, { rate: .86, marv: .7, just: .2, done: true, nJ: 20, mJ: 14 }, attack);
+    const el = React.createElement;
+    ReactDOM.flushSync(() => root.render(el('div', { 'data-mh-screen': '', 'data-beat-quest': '', 'data-beat-quest-battle': '', className: 'mhbq bqv-camp' },
+      el('style', null, BEAT_QUEST_BATTLE_CSS + BEAT_QUEST_POLISH_CSS + BEAT_QUEST_PORT_BATTLE_CSS),
+      el(BeatQuestScene, { b: next, onDone: noop }))));
+    const scene = q('.mhqs[data-port-move]');
+    if (!scene) throw Error('港の技なし ' + label);
+    const owners = foe ? next.members : [next.foe];
+    const gauges = [...scene.querySelectorAll(foe ? '.ui .party .hp' : '.ui .foe .hp')];
+    if (gauges.length !== owners.length) throw Error('ライフの本数 ' + label);
+    const anims = scene.getAnimations({ subtree: true });
+    for (const t of [0, 1500, 2350]) {
+      for (const a of anims) { a.pause(); a.currentTime = t; }
+      await frame();
+      for (const [i, box] of gauges.entries()) {
+        const region = box.getBoundingClientRect(), css = getComputedStyle(box);
+        const left = region.left + parseFloat(css.borderLeftWidth);
+        const span = region.right - parseFloat(css.borderRightWidth) - left;
+        if (span <= 0 || css.overflowX !== 'hidden') failures.push(label + ' 帯の枠 ' + i);
+        const unit = owners[i], after = Math.max(0, unit.hp) / unit.hpMax;
+        for (const kind of ['cur', 'ghost']) {
+          const fill = box.querySelector('i.' + kind);
+          const before = parseFloat(fill.style.getPropertyValue('--b')) / 100;
+          const expected = (t < (kind === 'cur' ? 1350 : 2300) ? before : after) * span;
+          const actual = fill.getBoundingClientRect().right - left;
+          if (!(Math.abs(actual - expected) <= .65)) failures.push([label, t, i, kind, actual, expected].join(' '));
+        }
+      }
+    }
+    bars += gauges.length;
+  }
   let total = 0;
   try {
     for (let ep = 11; ep <= 20; ep++) {
@@ -121,10 +118,11 @@ async function measure() {
           }
         }
         total++;
+        if (ep === 20 && ['敵の番', 'ひと休み', '救出'].includes(mode)) await checkLife(b, label);
       }
     }
   } finally { root.unmount(); slot.remove(); }
-  return { failures, total, width: innerWidth, height: innerHeight };
+  return { failures, total, bars, width: innerWidth, height: innerHeight };
 }
 
 (async () => {
@@ -135,7 +133,8 @@ async function measure() {
       await page.setViewportSize({ width, height });
       const r = await page.evaluate(measure);
       assert.deepEqual([r.width, r.height], [width, height]);
-      console.log(width + '×' + height, r.total + '場面', r.failures.length + '件');
+      assert.equal(r.bars, 5);
+      console.log(width + '×' + height, r.total + '場面', 'ライフ' + r.bars + '本', r.failures.length + '件');
       errors.push(...r.failures);
     }
     assert.deepEqual(errors, []);
