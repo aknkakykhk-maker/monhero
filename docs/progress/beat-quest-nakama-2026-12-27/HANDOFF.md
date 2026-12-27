@@ -12,7 +12,7 @@
 1. 検査を全部(`run-checks.js --changed` は10分を超えるので裏で。2巡目は `--resume`)。`beat-quest-orient-check.js --part tate` が1回 NG(118秒・ほかの撮影と同時に回していた時)。単独で見直す
 2. 第1話の始まり→戦い→仲間→名前と色を、横画面の動画で窓口へ(窓口の頼み・まだ)
 3. 始まりから1戦目までの時間を前後で測る(まだ。枚数は 25 → 21、名前と色の窓2つは後ろへ移動)
-4. 槍の「手に入れた」が2回になる件: アンナイくん2(`session_0113GBaAk4tHubEFYpBA6rZq`)の窓が出る時だけ、`beatQuestArmGiftScript(1)` の最後の行を出さない
+4. 槍の「手に入れた」が2回になる件: アンナイくん2(`session_0113GBaAk4tHubEFYpBA6rZq`)の窓が出る時だけ、`beatQuestArmGiftScript(1)` の最後の行を出さない。窓を出すかを返すのは `beatQuestGiftWearOn(no)`(`39-beat-quest-arm-gift.jsx`・枝 `claude/annai-bq-first-guide`)。true の時だけ、お話の側の行を外す。読み返し(`read`)では外さない。あちらの枝を取り込んでから入れる
 5. 取り込みで合わせる相手: ビークエくん138(`beatQuestStoryBegin` の `go()`・`started()` の切り替えの演出)/ ネイロくん2(`beatQuestStoryBegin` 数行・`BEAT_QUEST_STORY_MOOD`・音の印 `joinBeat` `joinGrass` `joinClap`)/ ハジメくん2(横向きボタンを選ぶ画面とお話に)
 6. 点検 N7(選んだ直後の喜び。名前と色は後ろへ移ったので、選んだ子が前へ出る1枚はもうある)・N11(途中で閉じた時の再開の1行)・N17(実機の切り欠き)は未対応か未確認
 7. ドラ・村長・下っぱは全身の絵が無く、お話では顔だけ。敵としての下っぱ隊長は出る
