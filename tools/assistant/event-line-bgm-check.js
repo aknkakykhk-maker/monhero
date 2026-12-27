@@ -33,6 +33,9 @@ check('① 書いてある行より前は null', at(s, 0) === null);
 check('① 書いた行からその曲', at(s, 1) === 'senjou_no_shippuu' && at(s, 2) === 'senjou_no_shippuu');
 check('① 曲の表に無い id は使わない(前の曲のまま)', at(s, 3) === 'senjou_no_shippuu');
 check('① 台本が無い・空なら null', at(null, 0) === null && at([], 0) === null);
+const pause = [s[1], { bgm: '__silence_bgm__' }, {}, s[1]];
+check('港町はひと休みから次の曲まで無音', at(pause, 1, true) === '__silence_bgm__' && at(pause, 2, true) === '__silence_bgm__' && at(pause, 3, true) === s[1].bgm);
+check('ほかの会話では従来の曲を保つ', at(pause, 1) === s[1].bgm);
 
 // ② ③ ⑤
 const assistants = read('monster-hero/data/assistants.js');

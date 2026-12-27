@@ -1600,7 +1600,7 @@ const BGM_ARRANGEMENT_LEGACY_FALLBACK = Object.freeze({ quickMoo:'boss', proDull
 //   このお話だけ枠の登録が漏れていて専用BGMが流れなかった(2026-11-20 実機報告を受けて追加)
 // 会話イベントの台本で、その行までに書かれた最後の bgm:'<曲id>'。無ければ null(=会話イベントの曲のまま)。
 // 曲の表(BGM_TRACKS)に無い id は使わない(2026-10-17 社長「途中で変わるのいいね」)
-const eventScriptBgmAt = (script, step) => {
+const eventScriptBgmAt = (script, step, allowSilence = false) => {
   if (!Array.isArray(script) || !script.length) return null;
   const last = Math.max(0, Math.min(Number.isInteger(step) ? step : 0, script.length - 1));
   let found = null;
@@ -1608,6 +1608,7 @@ const eventScriptBgmAt = (script, step) => {
     const id = script[i] && script[i].bgm;
     // bgm:'default' … そこから会話イベントの曲(いつものお話の曲)へ戻す(2026-11-05 えるびんのお話。社長「モンヒロの世界に入ったら通常のイベントBGMに」)
     if (id === 'default') found = null;
+    else if (allowSilence && id === '__silence_bgm__') found = id;
     else if (typeof id === 'string' && BGM_TRACKS.some(t => t.id === id)) found = id;
   }
   return found;

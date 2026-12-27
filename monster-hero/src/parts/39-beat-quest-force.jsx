@@ -15,7 +15,7 @@ const beatQuestForceOf = (m) => {
   const F = BEAT_QUEST_FORMULA, W = BEAT_QUEST_FORCE, n = (v, d = 0) => (Number.isFinite(Number(v)) ? Number(v) : d), atk = Math.max(n(m.pow), n(m.wise));
   const hit = F.atkBase + atk * F.atkStat, life = n(m.hpMax) * (F.defRef + n(m.tough) * F.defTough + atk * F.defSame) / F.defRef;
   const arms = Object.values(m.wt || {}).filter((t) => t && beatQuestArmRoleOf(t.form)), kinds = new Set(arms.map((t) => t.form));
-  const arm = W.bare + arms.reduce((x, t) => x + W.each + W.grow * Math.max(0, n(t.power) / beatQuestArmRoleOf(t.form).power - 1), 0) + Object.keys(W.form).reduce((x, k) => x + (kinds.has(k) ? W.form[k] : 0), 0);
+  const arm = W.bare + arms.reduce((x, t) => x + W.each + W.grow * Math.max(0, n(t.power) / beatQuestArmTechRole(t).power - 1), 0) + Object.keys(W.form).reduce((x, k) => x + (kinds.has(k) ? W.form[k] : 0), 0);
   return Math.round(Math.sqrt(Math.max(0, hit * life)) * (Math.max(1, n(m.speed, W.spdRef)) / W.spdRef) ** W.spd * arm);
 };
 const beatQuestForceSum = (members) => (Array.isArray(members) ? members : []).reduce((x, m) => x + beatQuestForceOf(m), 0);

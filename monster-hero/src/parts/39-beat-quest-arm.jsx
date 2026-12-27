@@ -62,6 +62,19 @@ const BEAT_QUEST_ARM_GROW = Object.freeze({ rarity: Object.freeze({ N: 0, U: 0.0
 const BEAT_QUEST_ARM_SHARDS = Object.freeze({ N: 4, U: 8, R: 16, L: 30 }); // 分解で出るかけら
 
 const beatQuestArmRoleOf = (form) => (Object.hasOwn(BEAT_QUEST_ARM_ROLES, form) ? BEAT_QUEST_ARM_ROLES[form] : null);
+// 港の2本。持ち物では既存の uniq で区別する。通常の伝説の槍・斧の名前や技は変わらない。
+// 戦いでは legend が話の番号。技のランクと装備ランクは別。効果は通常の成績・レア度・重ね・上限で計算する。
+const BEAT_QUEST_PORT_LEGENDS = Object.freeze({
+  15: Object.freeze({ ep: 15, uniq: 'port_spear', form: 'spear', name: 'ラブキュート・スピア', move: 'ピーチトルネード',
+    power: 20, rank: 4, guts: 24, teamGuts: 28, say: '攻撃・味方全員のガッツ回復' }),
+  20: Object.freeze({ ep: 20, uniq: 'port_axe', form: 'axe', name: 'ミステリアス・アクス', move: 'デュー・オルタンシア',
+    power: 20, rank: 3, guts: 24, heal: 0.4, weakest: true, say: '攻撃・ライフ割合が最低の味方1体を回復' }),
+});
+const beatQuestPortLegend = (w) => {
+  if (!w || w.rarity !== 'L' || !w.uniq) return null;
+  return Object.values(BEAT_QUEST_PORT_LEGENDS).find((x) => x.form === w.form && x.uniq === w.uniq) || null;
+};
+const beatQuestArmTechRole = (t) => (t && t.legend && BEAT_QUEST_PORT_LEGENDS[t.legend]) || beatQuestArmRoleOf(t && t.form);
 const beatQuestArmDupLv = (w) => Math.min(BEAT_QUEST_ARM_GROW.dupLv, Math.max(0, Number(w && w.dup) || 0));
 // ★(1〜4)は重ねた本数の目印。強さは重ねの段(5まで)で決まる
 const beatQuestArmStar = (w) => 1 + BEAT_QUEST_ARM_GROW.stars.filter((n) => (Number(w && w.dup) || 0) >= n).length;
@@ -69,8 +82,9 @@ const beatQuestArmFxUp = (w) => 1 + (BEAT_QUEST_ARM_GROW.rarity[w && w.rarity] |
 const beatQuestArmAtkUp = (w) => beatQuestArmFxUp(w) + BEAT_QUEST_ARM_GROW.plus * (Number(w && w.plus) || 0) + BEAT_QUEST_ARM_GROW.tier * (Math.max(1, Number(w && w.tier) || 1) - 1);
 // 武器1本 = 技1つ。fxUp … 効果の伸び。sp を渡すと、技の名前はその子の技(39-beat-quest-arm-moves.jsx)になる
 const beatQuestArmTech = (w, sp = '') => {
-  const R = beatQuestArmRoleOf(w && w.form); if (!R) return null;
-  return { id: `wa:${w.uid}`, from: 'arm', uid: w.uid, form: w.form, name: (typeof beatQuestArmMoveName === 'function' && beatQuestArmMoveName(sp, w.form, w.tier)) || BEAT_QUEST_ARM_TECH_NAMES[w.form], kind: 'best', dist: [], habit: '', power: Math.round(R.power * beatQuestArmAtkUp(w) * 10) / 10, rank: R.rank, guts: R.guts, fxUp: beatQuestArmFxUp(w), say: R.say };
+  const R = beatQuestPortLegend(w) || beatQuestArmRoleOf(w && w.form); if (!R) return null;
+  const name = R.move || (typeof beatQuestArmMoveName === 'function' && beatQuestArmMoveName(sp, w.form, w.tier)) || BEAT_QUEST_ARM_TECH_NAMES[w.form];
+  return { id: `wa:${w.uid}`, from: 'arm', uid: w.uid, form: w.form, name, ...(R.ep ? { legend: R.ep } : {}), kind: 'best', dist: [], habit: '', power: Math.round(R.power * beatQuestArmAtkUp(w) * 10) / 10, rank: R.rank, guts: R.guts, fxUp: beatQuestArmFxUp(w), say: R.say };
 };
 
 // ── 戦いの中の計算 ──
@@ -79,7 +93,7 @@ const beatQuestArmRate = (p) => { const r = Number(p && typeof p === 'object' ? 
 // 判定を足し合わせた時の小さな誤差で段が落ちないよう、ごくわずかだけ許す
 const beatQuestArmGrade = (rate) => BEAT_QUEST_ARM_RULE.grades.find(([at]) => beatQuestArmRate(rate) + 1e-9 >= at)[1];
 const beatQuestArmFx = (t, id, rate) => {
-  const R = beatQuestArmRoleOf(t && t.form), v = R && R[id]; if (!(v > 0)) return 0;
+  const R = beatQuestArmTechRole(t), v = R && R[id]; if (!(v > 0)) return 0;
   return Math.min(BEAT_QUEST_ARM_CAPS[id] ?? Infinity, v * beatQuestArmGrade(rate) * (Number(t.fxUp) || 1));
 };
 // その成績での、効果1つの大きさ。戦いの計算(beatQuestArmApply)と、画面の説明(beatQuestArmRows)が、同じここを読む
@@ -91,7 +105,7 @@ const beatQuestArmOn = (box, id) => (box && box[id] && box[id].t > 0 ? box[id].v
 const beatQuestArmCount = (box, ids) => ids.filter((id) => beatQuestArmOn(box, id) > 0).length;
 // この技の倍率(状態は変えない)。good … 有利な属性の攻撃か。返す n は札に出す「今の数」
 const beatQuestArmHit = (st, i, t, { good = false } = {}) => {
-  const R = beatQuestArmRoleOf(t && t.form) || {}, m = st.members[i], foe = st.foe;
+  const R = beatQuestArmTechRole(t) || {}, m = st.members[i], foe = st.foe;
   const buffs = beatQuestArmCount(m.ab, BEAT_QUEST_ARM_BUFFS), weaks = beatQuestArmCount(foe.ad, BEAT_QUEST_ARM_WEAKS);
   const n = R.spendBuff ? buffs : R.spendWeak || R.perWeak ? weaks : 0;
   const own = n * (R.spendBuff || R.spendWeak || R.perWeak || 0) + (R.first && !st.armActed ? R.first : 0) + (R.vsDefDown && beatQuestArmOn(foe.ad, 'defDown') > 0 ? R.vsDefDown : 0);
@@ -103,7 +117,7 @@ const beatQuestArmHit = (st, i, t, { good = false } = {}) => {
 const beatQuestArmPut = (box, id, v, t) => { const x = box[id]; if (v > 0 && t > 0 && (!x || !(x.t > 0) || x.v * x.t <= v * t)) box[id] = { v, t }; };
 // 技を使った後: 使い切る → 効果をかける(st を書き替える)。dmg … 与えたダメージ。返すのは起きた事の一覧(画面と記録に使う)
 const beatQuestArmApply = (st, i, t, p, dmg = 0) => {
-  const R = beatQuestArmRoleOf(t && t.form), out = []; st.armActed = true; if (!R) return out;
+  const R = beatQuestArmTechRole(t), out = []; st.armActed = true; if (!R) return out;
   const m = st.members[i], foe = st.foe, rate = st.tl ? beatQuestTalentRate(m, beatQuestArmRate(p)) : beatQuestArmRate(p), healUp = st.tl ? beatQuestTalentHealUp(m) : 1;
   const fx = (id) => beatQuestArmFxNow(st, m, t, id, p);
   const turns = (R.turns || 0) + (rate + 1e-9 >= BEAT_QUEST_ARM_RULE.long ? 1 : 0), up = st.members.filter((x) => x.hp > 0);
@@ -117,12 +131,13 @@ const beatQuestArmApply = (st, i, t, p, dmg = 0) => {
     if (R.longWeak && beatQuestArmCount(foe.ad, BEAT_QUEST_ARM_WEAKS)) { for (const x of Object.values(foe.ad)) if (x.t > 0) x.t += R.longWeak; out.push('longWeak'); }
     if (R.stagger) { foe.stag = Math.max(Number(foe.stag) || 0, fx('stagger')); out.push('stagger'); }
   }
+  const patient = R.weakest ? st.members[beatQuestArmWeakest(st)] : null;
   for (const x of up) {
     x.ab = x.ab || {};
     for (const id of BEAT_QUEST_ARM_BUFFS) if (R[id]) beatQuestArmPut(x.ab, id, fx(id), turns + (st.tl ? beatQuestTalentLong(m) : 0));
     if (R.longBuff) for (const b of Object.values(x.ab)) if (b.t > 0) b.t += R.longBuff;
     if (R.teamGuts && Number.isFinite(x.guts)) x.guts = Math.min(100, x.guts + Math.round(fx('teamGuts')));
-    if (R.heal) x.hp = Math.min(x.hpMax, x.hp + Math.round(x.hpMax * fx('heal')));
+    if (R.heal && (!R.weakest || patient === x)) x.hp = Math.min(x.hpMax, x.hp + Math.round(x.hpMax * fx('heal')));
   }
   for (const id of [...BEAT_QUEST_ARM_BUFFS, 'longBuff', 'teamGuts', 'heal']) if (R[id]) out.push(id);
   if (R.revive) { const down = st.members.find((x) => !(x.hp > 0)); if (down) { down.hp = Math.max(1, Math.round(down.hpMax * fx('revive'))); down.ab = {}; down.ac = null; st.rv = st.members.indexOf(down); out.push('revive'); } }
@@ -164,10 +179,11 @@ const BEAT_QUEST_ARM_FX_SAY = Object.freeze({ // [何が, だれに(空なら書
 });
 // 技の効果の説明の並び。graded … 成績で変わる物 { id, name, who, at: [{ rate, s 数, turns }] }(at は成績の高い順)/ それ以外は { id, text }
 const beatQuestArmRows = (st, m, t) => {
-  const R = beatQuestArmRoleOf(t && t.form), out = []; if (!R) return out; const pc = (v) => `${Math.round(v * 100)}%`, healUp = st.tl ? beatQuestTalentHealUp(m) : 1, long = st.tl ? beatQuestTalentLong(m) : 0, linger = st.tl && m.tl.linger > 0 ? 1 : 0;
+  const R = beatQuestArmTechRole(t), out = []; if (!R) return out; const pc = (v) => `${Math.round(v * 100)}%`, healUp = st.tl ? beatQuestTalentHealUp(m) : 1, long = st.tl ? beatQuestTalentLong(m) : 0, linger = st.tl && m.tl.linger > 0 ? 1 : 0;
   for (const [id, [name, who, sign, point]] of Object.entries(BEAT_QUEST_ARM_FX_SAY)) if (R[id]) {
     const more = BEAT_QUEST_ARM_BUFFS.includes(id) ? long : BEAT_QUEST_ARM_WEAKS.includes(id) ? linger : 0;
-    out.push({ id, name, who, at: BEAT_QUEST_ARM_RULE.grades.map(([rate]) => { const v = beatQuestArmFxNow(st, m, t, id, rate); return { rate, s: `${sign}${point ? Math.round(v) : pc(v)}`, turns: R.turns ? R.turns + (rate >= BEAT_QUEST_ARM_RULE.long ? 1 : 0) + more : 0 }; }) });
+    const target = R.weakest && id === 'heal' ? '残りライフの割合が最低の味方1体' : who;
+    out.push({ id, name, who: target, at: BEAT_QUEST_ARM_RULE.grades.map(([rate]) => { const v = beatQuestArmFxNow(st, m, t, id, rate); return { rate, s: `${sign}${point ? Math.round(v) : pc(v)}`, turns: R.turns ? R.turns + (rate >= BEAT_QUEST_ARM_RULE.long ? 1 : 0) + more : 0 }; }) });
   }
   const add = (id, text) => { if (R[id]) out.push({ id, text }); };
   add('longBuff', `味方全員の強化を${R.longBuff}ラウンド延長`); add('longWeak', `敵の弱体を${R.longWeak}ラウンド延長`);

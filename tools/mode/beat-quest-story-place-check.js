@@ -26,4 +26,21 @@ const bg = Object.fromEntries([...table.matchAll(/(\d+): '(\w+)'/g)].map((m) => 
 const off = [1, 3, 4, 5, 6, 7, 8, 9, 10].filter((no) => !bg[no] || !lines(no, no === 1 ? 'boss' : 'start').some((l) => l && l.bg === bg[no]));
 check('第1章の戦いは、お話に出た場所で戦う(第2話は元からの草原)', !off.length, off.map((no) => `第${no}話 ${bg[no] || 'なし'}`).join(' '));
 check('戦いの場所の絵が全部ある', art.size > 10 && Object.values(bg).every((k) => art.has(k)), Object.values(bg).filter((k) => !art.has(k)).join(' '));
+// 港町は話ごとに、始まり・1戦目の後・山場の前・終わりが別々に始まる。通し読みではその順に各1回。
+const portParts = ['start', 'mid', 'boss', 'end'], missed = [];
+for (let no = 11; no <= 20; no++) {
+  const parts = portParts.map((part) => lines(no, part)), all = lines(no, 'all');
+  if (!parts.every((part) => part[0]?.bg && part[0].bgm)) missed.push(String(no));
+  if (JSON.stringify(parts.flat()) !== JSON.stringify(all)) missed.push(`${no}の順序`);
+  for (const row of all) {
+    if (row.bg && row.bg.startsWith('bq') && !art.has(row.bg)) missed.push(`${no}:${row.bg}`);
+  }
+}
+check('港の全10話に場面ごとの背景と曲があり、回想でも同じ順に流れる', !missed.length, missed.join(' '));
+const memory = lines(18, 'all').filter((row) => row.memory);
+check('第18話の回想は袖をつまむ場面の1ページ', memory.length === 1 && memory[0].figOut && memory[0].bg === 'bq0_mua_room' && /袖をつま/.test(memory[0].fxText));
+const quiet = (line) => line?.bgm === '__silence_bgm__';
+const pause = lines(19, 'boss'), motif = lines(20, 'mid'), sea = lines(20, 'end');
+check('第19話でみゅあが黙る1行、第20話のひと休みで曲が止まる', quiet(pause.find((line) => /すぐには答えなかった/.test(line.fxText))) && quiet(motif.find((line) => /そこで止まります/.test(line.t))));
+check('第20話の勝利後は静かな1拍からミーアの「おかえり」へ', quiet(sea[0]) && sea[1]?.who === 'npc_mia' && sea[1]?.bgm === 'kaze_ga_soyogu');
 console.log(failed ? `\n${failed}件 NG` : '\nすべてOK'); process.exit(failed ? 1 : 0);

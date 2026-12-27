@@ -5,6 +5,13 @@
 const BEAT_QUEST_STAND_ART = Object.freeze({
   npc_king: Object.freeze({ side: 'r', src: () => (assistantById('npc_king') || {}).image || '' }),
   mua: Object.freeze({ side: 'l', src: (e) => assistantFullBodyImageOf('mua', e) }),
+  kiki: { src: (e) => assistantFullBodyImageOf('kiki', e) },
+  atsu: { src: (e) => assistantFullBodyImageOf('atsu', e) },
+  sorashido: { src: (e) => assistantFullBodyImageOf('sorashido', e) },
+  npc_inn: { src: () => assistantById('npc_inn').image },
+  npc_net: { src: () => assistantById('npc_net').image },
+  npc_minion: { src: () => 'images/monsters/bq-blackband-member.png' },
+  npc_mia: { src: () => 'images/monster-body-s/Mia.webp' },
 });
 //   台本の行の roll:[[助手の id, 役], …] … ゲーム画面の枠の中に、絵・名前・役が1人ずつ順に映る(押せば待たずに次の行へ)
 const BeatQuestCastRoll = ({ roll, wide }) => <div data-bq-roll data-wide={wide ? '' : undefined}>{roll.map(([id, role], i) => { const w = assistantById(id); return w ? <div key={id} style={{ '--i': i }}><AssistantFace who={w} size={56} accent={w.accent} expression="happy" /><p><b>{w.name}</b><small>{role}</small></p></div> : null; })}</div>;
@@ -13,13 +20,35 @@ const beatQuestStandAt = (script, step) => {
   for (let i = 0; i <= step; i++) { const l = script[i]; if (!l) continue; if (typeof l.bg === 'string') ids = []; if (Array.isArray(l.stand)) ids = l.stand; }
   return ids.filter((id) => Object.prototype.hasOwnProperty.call(BEAT_QUEST_STAND_ART, id));
 };
-const BeatQuestStoryStand = ({ script, step }) => {
+// 港の合図。灯台で見た白い手袋が、最後のひれの合図と同じ間で大きく2度動いて休む。
+const BeatQuestPortCue = ({ cue, wide }) => (
+  <div data-bq-port-cue={cue} data-wide={wide ? '' : undefined} aria-hidden="true">
+    {cue === 'glove' ? <svg viewBox="0 0 64 72" width="64" height="72" fill="#fffef4" stroke="#565686" strokeWidth="2.6" strokeLinejoin="round">
+      <path d="M19 57C17 46 5 39 5 31C6 26 11 26 16 31L20 35L13 14C11 6 19 4 22 12L27 25L25 8C24 1 33 1 34 8L36 24L39 11C41 4 49 7 48 14L45 29L50 20C54 14 61 18 58 25C55 34 50 49 43 57Z"/>
+      <rect x="16" y="55" width="31" height="12" rx="5"/>
+    </svg> : null}
+  </div>
+);
+const BeatQuestStoryStand = ({ script, step, port = false }) => {
   const wide = useBeatQuestWideView(); // 横画面(縦横ボタンで回した横も)
-  const line = script[step] || {}, ids = beatQuestStandAt(script, step), mood = (id) => { for (let i = step; i >= 0; i--) if (script[i] && script[i].who === id) return script[i].e || 'normal'; return 'normal'; };
-  const roll = Array.isArray(line.roll) ? line.roll : null; if (!ids.length && !line.cut && !roll) return null;
+  const line = script[step] || {}, cue = port && line.portFx;
+  const ids = port && (line.weaponArt || line.memory || line.bandBig) ? [] : beatQuestStandAt(script, step);
+  const mood = (id) => {
+    for (let i = step; i >= 0; i--) {
+      if (script[i]?.who === id) return script[i].e || 'normal';
+      if (port && script[i]?.bg) break;
+    }
+    return 'normal';
+  };
+  const roll = Array.isArray(line.roll) ? line.roll : null; if (!ids.length && !line.cut && !roll && !cue) return null;
   return (<>
     <style>{BEAT_QUEST_STAND_CSS}</style>
-    {ids.length ? <div data-bq-stand={ids.length} data-wide={wide ? '' : undefined} aria-hidden="true">{ids.map((id) => { const a = BEAT_QUEST_STAND_ART[id], now = line.who === id; return <span key={id} className={`${a.side}${now ? ' now' : line.who ? ' off' : ''}`}><img src={a.src(mood(id))} alt="" draggable={false} /></span>; })}</div> : null}
+    {ids.length ? <div data-bq-stand={ids.length} data-bq-port={port ? '' : undefined} data-wide={wide ? '' : undefined} aria-hidden="true">{ids.map((id, i) => {
+      const a = BEAT_QUEST_STAND_ART[id], now = line.who === id;
+      const side = port ? (i === 1 || (ids.length === 1 && id === 'npc_mia') ? 'r' : 'l') : a.side;
+      return <span key={id} data-cast={port ? id : undefined} className={`${side}${now ? ' now' : line.who ? ' off' : ''}`}><img src={a.src(mood(id))} alt="" draggable={false} /></span>;
+    })}</div> : null}
+    {cue ? <BeatQuestPortCue key={step} cue={cue} wide={wide} /> : null}
     {roll ? <BeatQuestCastRoll roll={roll} wide={wide} /> : null}
     {line.cut === 'slide' ? <i key={`cut${step}`} data-bq-cut aria-hidden="true" /> : null}
   </>);
@@ -46,4 +75,28 @@ const BEAT_QUEST_STAND_CSS = `
 @keyframes bqStandCut{from{transform:translateX(-20%)}to{transform:translateX(130%)}}
 [data-bq-stand][data-wide]{top:calc(var(--mh-sa-top,0px) + 8px);bottom:0}[data-bq-stand][data-wide] .r,[data-bq-stand="1"][data-wide] .r{left:auto;right:0;margin:0;width:max(110px,calc((var(--mh-vw,100vw) - 28rem) / 2))}[data-bq-stand][data-wide] .l{left:0;width:max(110px,calc((var(--mh-vw,100vw) - 28rem) / 2 - 10px));top:auto;bottom:0}[data-bq-stand][data-wide] .l img{max-height:96%;object-fit:contain}
 @media(prefers-reduced-motion:reduce){[data-bq-stand] span,[data-bq-roll]>div{animation:none;transition:none}[data-bq-cut]{display:none}}
+[data-bq-stand][data-bq-port] span{width:50%;height:100%;bottom:0}
+[data-bq-stand][data-bq-port] .l{left:0}
+[data-bq-stand][data-bq-port] .r{right:0;left:auto;margin:0}
+[data-bq-stand][data-bq-port] span img{width:100%;height:100%;object-fit:contain;object-position:50% 100%}
+[data-bq-stand][data-bq-port][data-wide] span{width:max(0px,calc((100% - 28rem) / 2));height:100%}
+[data-bq-stand][data-bq-port][data-wide] .l img{max-height:100%}
+[data-bq-stand][data-bq-port]:not([data-wide]){top:calc(var(--mh-sa-top,0px) + 16px)}
+[data-event-story]:has([data-story-banner]) [data-bq-stand][data-bq-port]:not([data-wide]){top:calc(var(--mh-sa-top,0px) + 144px)}
+[data-bq-port-cue]{pointer-events:none;position:absolute;z-index:1;inset:var(--mh-sa-top,0px) 0 var(--story-sheet-h,50vh);overflow:hidden}
+[data-bq-port-cue="fog"]::before,[data-bq-port-cue="clear"]::before,[data-bq-port-cue="clear"]::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#f1fbffef,#d5eeff70 52%,#f1fbffef);animation:bqFogIn 1.7s ease-out both}
+[data-bq-port-cue="clear"]::before{right:46%;animation:bqFogOut 1.8s ease-out both}
+[data-bq-port-cue="clear"]::after{left:46%;animation:bqFogOut 1.8s ease-out both;--exit:105%}
+[data-bq-port-cue="glove"] svg,[data-bq-port-cue="note"]::before,[data-bq-port-cue="pearl"]::before{position:absolute;bottom:27%;left:calc(50% - 28px);width:56px;height:60px;transform-origin:50% 92%;animation:bqGlove 2.4s ease-in-out both}
+[data-bq-port-cue="note"]::before,[data-bq-port-cue="pearl"]::before{content:"";height:56px;border-radius:50%;box-shadow:inset 0 0 8px #acfbff,0 0 20px #55e3ff;background:#ccfbff70 url(images/beat-quest-materials/bq_mat_note.webp) center/78% no-repeat;animation:bqPearl 1.4s ease-out both}
+[data-bq-port-cue="pearl"]::before{animation-delay:.9s;background-image:radial-gradient(ellipse at 34% 20%,white,transparent 21%)}
+[data-bq-port-cue="splash"]{background:url(images/fx/battle/water-splash.webp) center/contain no-repeat;animation:bqSplash 1.35s ease-out both}
+[data-bq-port-cue="lamp"]{background:radial-gradient(ellipse at 50% 26%,#fff7bdce,transparent 48%);animation:bqFogIn 1.2s ease-in both}
+[data-bq-port-cue="night"]{background:#060b25a6;animation:bqFogIn 1.5s ease-in both}
+@keyframes bqFogIn{from{opacity:0}}
+@keyframes bqFogOut{to{transform:translateX(var(--exit,-105%));opacity:0}}
+@keyframes bqGlove{0%,34%,68%,100%{transform:rotate(0)}17%{transform:rotate(-48deg)}51%{transform:rotate(48deg)}}
+@keyframes bqPearl{from{opacity:0;transform:translateY(50px) scale(.2)}}
+@keyframes bqSplash{0%{opacity:0;transform:scale(.25)}36%{opacity:1}100%{opacity:0;transform:scale(1.55)}}
+@media(prefers-reduced-motion:reduce){[data-bq-port-cue],[data-bq-port-cue] svg,[data-bq-port-cue]::before,[data-bq-port-cue]::after{animation:none}[data-bq-port-cue="clear"],[data-bq-port-cue="splash"]{display:none}}
 `;

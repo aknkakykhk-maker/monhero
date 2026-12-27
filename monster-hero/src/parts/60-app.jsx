@@ -7391,7 +7391,9 @@ function MonsterHeroGame() {
   })();
   // 父の回想(社長 12/18 選択「第1・2章の2つを先に」): 第1・2章の話の行に bq0Se があれば、第0章の音の合図だけを鳴らす(環境音・曲はその話のまま・新しい音は足さない)
   const bq0MemoryRoute = !bq0AudioRoute && /^bq_ch\d+_ep\d+_(start|end|pre|post|gift|mid|plaza)$/.test(String(eventReplay?.id || '')) && typeof beatQuestLiveStoryOf === 'function';
-  const bq0MemoryCues = bq0MemoryRoute ? (beatQuestLiveStoryOf(eventReplay.id)?.script?.[eventReplay.step]?.bq0Se || null) : null;
+  const portReplay = /^bq_ch2_ep(10|[1-9])$/.exec(String(eventReplay?.id || ''));
+  const bq0MemoryCues = portReplay ? beatQuestStoryScript(10 + Number(portReplay[1]))[eventReplay.step]?.bq0Se :
+    bq0MemoryRoute ? (beatQuestLiveStoryOf(eventReplay.id)?.script?.[eventReplay.step]?.bq0Se || null) : null;
   const bq0Amb = bq0Sound?.amb || 'none', bq0Cues = bq0Sound?.cues || bq0MemoryCues;
   useEffect(() => {
     if (!bq0AudioRoute || typeof Audio_ === 'undefined') return;
@@ -7412,6 +7414,10 @@ function MonsterHeroGame() {
     }); };
     for (const cue of bq0Cues) {
       if (cue === 'window') file('se-xmas-door-creak', -16);
+      if (cue === 'splashFar') later(680, () => file('se-mb-p-water-s', -19));
+      if (cue === 'splash') later(380, () => file('se-mb-p-wave', -13));
+      if (cue === 'bubble') file('se-mb-p-bubble', -18);
+      if (cue === 'pearl') later(920, () => file('se-mb-p-bubble-pop', -15)); // 勝ったあとも、ひと息ぶん待つ
       if (cue === 'munch') { file('se-bq-k-teeth-1', -17); later(430, () => file('se-bq-k-teeth-2', -18)); } // もぐもぐ食べる音(戦いの音から)
       if (cue === 'steps') later(350, () => file('se-xmas-steps-wood', -15));
       if (cue === 'bell') file('se-xmas-bell-toll-omen', -9);
@@ -7437,7 +7443,7 @@ function MonsterHeroGame() {
     const hidden = () => { if (document.hidden) stop(); };
     document.addEventListener('visibilitychange', hidden);
     return () => { document.removeEventListener('visibilitychange', hidden); stop(); };
-  }, [bq0AudioRoute, bq0Step, bq0Cues, audioOn, bq0MemoryRoute ? eventReplay.step : -1]);
+  }, [bq0AudioRoute, bq0Step, bq0Cues, audioOn, bq0MemoryRoute || portReplay ? eventReplay.step : -1]);
   // 会話イベントの台本の行に bgm:'<曲id>' があれば、その行から曲を替える(無いお話は今までどおり)
   const eventLineBgm = (() => {
     if (!eventReplay || kikiIntroPlaying || momosukeIntroPlaying) return null;
@@ -7445,7 +7451,8 @@ function MonsterHeroGame() {
     // ビートクエストの物語を遊びの途中で流す台本(bq_ch1_ep<番号>_start / _end)は一覧に無いので 80-screen-rhythm-quest.jsx から引く(r1213-005 曲を付けた)
     const ev = list.find(x => x.id === eventReplay.id) || (typeof beatQuestLiveStoryOf === 'function' ? beatQuestLiveStoryOf(eventReplay.id) : null);
     if (bq0Sound?.music === '__silence_bgm__') return '__silence_bgm__';
-    return eventScriptBgmAt(ev && eventScriptForPlayer(ev.script, rhythmEventStorySeen), eventReplay.step);
+    // 港町では沈黙も合図。途中の場面でも読み返しでも、次の曲が書かれるまで止める。
+    return eventScriptBgmAt(ev && eventScriptForPlayer(ev.script, rhythmEventStorySeen), eventReplay.step, /^bq_ch2_ep/.test(eventReplay.id));
   })();
   // 台本の行の bgmFadeOut:true … その行のあいだに音を下げきる(終わりの札と同じ 2.5秒。次の行で戻す)。
   //   2026-11-05 えるびんのお話: 穴に落ちていくあいだに「茨の王の怒り」を下げ、着いた行からいつもの曲へ(社長「2.5秒」)
@@ -27786,7 +27793,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
               })}
             </div>
           )}
-          {typeof eventReplay.id==='string'&&eventReplay.id.startsWith('bq_')&&!storyStillImg?<BeatQuestStoryStand script={script} step={step}/>:null}
+          {typeof eventReplay.id==='string'&&eventReplay.id.startsWith('bq_')&&!storyStillImg?<BeatQuestStoryStand script={script} step={step} port={eventReplay.id.startsWith('bq_ch2_ep')}/>:null}
           {/* 全身の絵の話し手(storyFigures・r1126-090 追記1)。置き場は真ん中のモンスターと同じ層(70-bootstrap.jsx の [data-story-monsters])。赤↔黒に替わると出し直す */}
           {storyFigures.length>0&&(
             <div data-story-monsters={storyFigures.length} data-story-figures="" data-story-figure-side={storyFigSide||undefined} aria-hidden="true" className="pointer-events-none" style={{top:'calc(env(safe-area-inset-top) + 6vh)'}}>

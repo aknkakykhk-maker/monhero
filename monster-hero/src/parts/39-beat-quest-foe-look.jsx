@@ -17,7 +17,21 @@ const BEAT_QUEST_FOE_STAGE = (() => {
     BqStory10: z(10, 'rock', [1, .50, .12], 77, 55, 82, 73, 82, 76),
   });
 })();
+// 第19話は第8話と同じ原画を使う。種族だけで切り替えると草原の団員にも港の糸が付くため、戦いの印で分ける。
+const BEAT_QUEST_PORT_STAGE = new Map();
+const beatQuestPortStage = (foe) => {
+  const no = foe.port.no;
+  if (!BEAT_QUEST_PORT_STAGE.has(no)) {
+    const body = beatQuestMonImg(foe.look || foe.sp);
+    if (!body) return null;
+    const hot = no === 19 ? [.82, .44, 1] : no === 15 || no === 13 ? [1, .74, .25] : [.31, .88, 1];
+    const size = [83, 83, 74, 77, 77, 81, 75, 77, 76, 77][no - 11];
+    BEAT_QUEST_PORT_STAGE.set(no, { no, kind: 'port' + no, hot, art: { body }, foot: 86, s: size, x: 59, sS: size + 6, xS: 69, sW: size + 8, xW: 73 });
+  }
+  return BEAT_QUEST_PORT_STAGE.get(no);
+};
 const beatQuestFoeStageOf = (foe) => {
+  if (foe && foe.port && foe.kind === 'boss') return beatQuestPortStage(foe);
   const key = foe && (foe.kind || 'boss') === 'boss' && (foe.look || foe.sp), z = key && Object.prototype.hasOwnProperty.call(BEAT_QUEST_FOE_STAGE, key) ? BEAT_QUEST_FOE_STAGE[key] : null;
   const art = z && typeof BEAT_QUEST_STORY_BOSS_ART === 'object' && BEAT_QUEST_STORY_BOSS_ART ? BEAT_QUEST_STORY_BOSS_ART[z.no] : null;
   return art ? { ...z, art } : null;
@@ -29,7 +43,94 @@ const BEAT_QUEST_FOE_RIG = (() => {
   const E = beatQuestFoeEase, turn = (o, px, py, a, w) => { if (!w) return; const c = Math.cos(a * w), n = Math.sin(a * w), x = o[0] - px, y = o[1] - py; o[0] = px + x * c - y * n; o[1] = py + x * n + y * c; };
   const puff = (o, x, y, cx, cy, r, k) => { const d = ((x - cx) ** 2 + (y - cy) ** 2) / (r * r); if (d >= 1 || !k) return; const w = (1 - d) * (1 - d) * k; o[0] += (x - cx) * w; o[1] += (y - cy) * w; };
   const S = Math.sin, TAU = Math.PI * 2;
+  // 港の原画は正方形。1枚のまま関節付近に広い移行域を取り、体に近い側から動きを減らす。
+  // 息、構え、戻りは別の周期。地面にいる相手は足を固定し、水中では尾が遅れて返る。
+  const portRig = (period, beats, move, spray) => ({
+    period, beats, move,
+    pose(t, m) {
+      const a = TAU * t / period, k = m.charge, wave = S(a), lag = S(a - 1.1);
+      const beat = beats.reduce((n, at) => Math.max(n, 1 - E(0, .38, Math.abs(t % period - at))), 0);
+      return { wave, lag, k, beat, sway: .024 * wave + .036 * k, lift: -9 * lag - 13 * k, tip: .06 * S(a * 2 - 1.6) + .03 * lag };
+    },
+    emit(t, add) {
+      if (spray && Math.random() < .34) add(0, spray[0] + Math.random() * 70, spray[1], 10 * S(t * 2), -50, 8, 1.3);
+    },
+  });
+  const tide = (o, y, p, foot = 930) => { o[1] += p.lift * (1 - E(400, foot, y)); turn(o, 500, foot, p.sway, 1 - E(540, foot, y)); };
+  // 回転中心から離れた所ほど移動量を抑え、端の三角形まで反転を防ぐ。
+  const joint = (o, x, y, angle, weight) => {
+    if (!weight) return;
+    const r = (o[0] - x) ** 2 + (o[1] - y) ** 2;
+    turn(o, x, y, angle, weight / (1 + r / 90000));
+  };
   return {
+    // 波止のつぶ。水面は残し、胸の浮きから両腕に波が伝わる。
+    port11: portRig(3.6, [.7, 2.5], (o, x, y, p) => {
+      tide(o, y, p, 842);
+      const side = x < 500 ? -1 : 1;
+      joint(o, 500 + side * 140, 478, side * (.05 * p.lag + .12 * p.k), E(104, 239, Math.abs(x - 500)) * E(410, 530, y) * (1 - E(755, 866, y)));
+      puff(o, x, y, 494, 532, 135, .04 * p.beat);
+    }, [238, 506]),
+    // 冠と両翼。水盤を軸に翼を開き、冠だけ一拍遅れる。
+    port12: portRig(4, [1, 3], (o, x, y, p) => {
+      const side = x < 500 ? -1 : 1;
+      joint(o, 500, 648, p.sway, 1);
+      joint(o, 500 + 145 * side, 570, -side * (.062 * p.lag + .11 * p.k), E(90, 327, Math.abs(x - 500)) * (1 - E(584, 754, y)));
+      o[1] += p.lift + 10 * p.wave * (1 - E(325, 420, y));
+    }, [745, 678]),
+    // 力持ち。四つ足を残して首をかしげ、尾を振る。
+    port13: portRig(3.2, [.93, 1.3], (o, x, y, p) => {
+      tide(o, y, p);
+      joint(o, 350, 385, p.sway * 1.8, 1 - E(270, 439, y));
+      joint(o, 583, 547, p.tip - .12 * p.k, E(521, 789, x));
+      o[1] += 8 * p.beat * (1 - E(380, 650, y));
+    }),
+    // しおり。左右の花房は逆位相。中央の軸は本の上に固定。
+    port14: portRig(3.8, [.8, 2.7], (o, x, y, p) => {
+      const side = x < 500 ? -1 : 1;
+      tide(o, y, p);
+      joint(o, 500 + side * 158, 596, p.sway + side * (.063 * p.wave - .095 * p.k), E(79, 304, Math.abs(x - 500)) * (1 - E(512, 779, y)));
+      o[1] -= 12 * p.beat * (1 - E(370, 567, y));
+    }, [483, 224]),
+    // 踊り手。かごから上で拍をとり、傘が持ち手を中心に回る。
+    port15: portRig(2.8, [.32, 1.02, 1.72, 2.42], (o, x, y, p) => {
+      joint(o, 508, 672, p.sway * 1.6, 1 - E(512, 706, y));
+      joint(o, 389, 407, p.tip * .7, 1 - E(197, 361, y));
+      o[1] += (6 * p.beat - 8 * p.k) * (1 - E(520, 686, y));
+    }, [702, 620]),
+    // 綱を境に、帽子と尾が別々に揺れる。綱の端まで形を保つ。
+    port16: portRig(4.6, [1.6, 3.5], (o, x, y, p) => {
+      joint(o, 490, 624, p.sway * 1.35, 1 - E(409, 615, y));
+      joint(o, 501, 741, p.tip * 1.24, E(700, 900, y));
+      o[1] += p.lift * (1 - E(290, 583, y));
+    }),
+    // 弦守り。弦の両端は同じ面。髪の先と尾の飾りだけを返す。
+    port17: portRig(3, [.55, 1.3, 2.05], (o, x, y, p) => {
+      joint(o, 468, 618, p.sway, 1);
+      joint(o, 476, 718, p.tip, E(619, 872, y));
+      joint(o, 607, 288, p.sway, E(585, 725, x) * E(230, 528, y));
+      o[1] += p.lift;
+    }, [415, 641]),
+    // 門番。槍の石突きを握り手の回りへ。潮と尾は逆向き。
+    port18: portRig(4.2, [1.2, 3.3], (o, x, y, p) => {
+      joint(o, 307, 552, p.sway + p.k * .085, 1 - E(263, 430, x));
+      joint(o, 522, 677, -p.tip, E(543, 862, y) * E(351, 417, x));
+      o[1] += p.lift;
+    }, [649, 482]),
+    // 弓を引く肩。手と弓を一緒に、弦の向きに沿って運ぶ。
+    port19: portRig(2.6, [.42, 1.72], (o, x, y, p) => {
+      tide(o, y, p);
+      const w = (1 - E(422, 596, x)) * E(215, 348, y) * (1 - E(402, 537, y));
+      o[0] += (16 * p.wave - 22 * p.k) * w; o[1] -= (14 * p.wave - 17 * p.k) * w;
+      joint(o, 616, 299, p.sway * .63, E(527, 718, x));
+    }, [486, 333]),
+    // バルカ。息を吸う胸と、重みのある尾。ひれの結び目(743,724)は動かさない。
+    port20: portRig(4.8, [1, 1.55, 3.7], (o, x, y, p) => {
+      const w = 1 - E(510, 698, y);
+      o[1] += (1.38 * p.lift - 5 * p.beat) * w;
+      o[0] += (x - 500) * (.019 * p.lag + .026 * p.k) * w;
+      joint(o, 782, 648, p.tip * 1.6, E(750, 960, x));
+    }, [407, 153]),
     // ペザンテ: 拍は「ドン、ドドン」。腕を持ち上げて、落とす。頭は遅れてついてくる
     rock: {
       period: 5.6, beats: [0, .8, 1.05, 2.8, 3.6, 3.85],
@@ -151,9 +252,10 @@ const BeatQuestFoePuppet = ({ art, kind, hot, mode, onReady }) => {
   return <canvas ref={ref} className="puppet" aria-hidden="true" />;
 };
 const BeatQuestFoeStage = ({ foe, stage, down, turn }) => {
+  if (stage.no === 20) down = false; // 結び目をほどいて助ける相手
   const [bad, setBad] = React.useState(false), [live, setLive] = React.useState(false), can = React.useRef(BEAT_QUEST_FOE_GL.usable()).current;
   const r = foe.hp / Math.max(1, foe.hpMax), mood = down ? 'down' : r <= .25 ? 'rage weak' : r <= .5 ? 'rage' : '';
-  const v = { '--s': stage.s, '--x': stage.x, '--ft': stage.foot, '--sS': stage.sS, '--xS': stage.xS, '--sW': stage.sW, '--xW': stage.xW, '--shade': `url('${stage.art.shade}')` };
+  const v = { '--s': stage.s, '--x': stage.x, '--ft': stage.foot, '--sS': stage.sS, '--xS': stage.xS, '--sW': stage.sW, '--xW': stage.xW, '--shade': stage.art.shade ? `url('${stage.art.shade}')` : 'none' };
   return (<>
     <i className="bqfl-sun" aria-hidden="true" />
     <div className={`bqp-foe-art bqfl ${stage.kind} ${mood}${live && !down ? ' live' : ''}`} data-beat-quest-foe-stage={stage.no} style={v}>
@@ -162,8 +264,9 @@ const BeatQuestFoeStage = ({ foe, stage, down, turn }) => {
       {stage.prop ? <img className="spin" src={stage.art.prop} alt="" draggable={false} style={{ '--px': `${stage.prop.x}%`, '--py': `${stage.prop.y}%`, '--pw': `${stage.prop.w}%` }} /> : null}
       <div className="body">
         <img className={`art${down ? ' down' : ''}`} src={bad ? beatQuestMonImg(foe.look || foe.sp) : stage.art.body} onError={() => setBad(true)} alt="" draggable={false} />
-        {!down && !bad ? <><img className="glow" src={stage.art.glow} alt="" draggable={false} />{stage.art.rage ? <img className="ragecrack" src={stage.art.rage} alt="" draggable={false} /> : null}</> : null}
+        {!down && !bad && stage.art.glow ? <><img className="glow" src={stage.art.glow} alt="" draggable={false} />{stage.art.rage ? <img className="ragecrack" src={stage.art.rage} alt="" draggable={false} /> : null}</> : null}
       </div>
+      {foe.port ? <BeatQuestPortSign foe={foe} /> : null}
       {can && !down && !bad ? <BeatQuestFoePuppet art={stage.art} kind={stage.kind} hot={stage.hot} mode={{ charge: turn ? 1 : 0, rage: r <= .5 ? 1 : 0, weak: r <= .25 ? 1 : 0 }} onReady={setLive} /> : null}
     </div>
   </>);
@@ -183,7 +286,7 @@ const BeatQuestFoeEntrance = ({ b, stage, onDone }) => {
   return (
     <div className={`bqfi${long ? ' long' : ''}`} data-beat-quest-boss-intro={long ? 'long' : 'short'} onClick={onDone}>
       <div className="ground"><i className="sky" /><i className="sun" />
-        <div className="art"><i className="pit" /><img className="dark" src={stage.art.body} alt="" draggable={false} /><img className="lit" src={stage.art.body} alt="" draggable={false} /><img className="eyes" src={stage.art.glow} alt="" draggable={false} /></div>
+        <div className="art"><i className="pit" /><img className="dark" src={stage.art.body} alt="" draggable={false} /><img className="lit" src={stage.art.body} alt="" draggable={false} />{stage.art.glow ? <img className="eyes" src={stage.art.glow} alt="" draggable={false} /> : null}</div>
         {long ? ['s1', 's2', 's3'].map((k) => <i key={k} className={`step ${k}`}><i /><i /><i /></i>) : <i className="step s3"><i /><i /><i /></i>}
       </div>
       <p><small>ボス</small><b>{beatQuestFoeNameWrap(b.foe.name)}</b></p>
