@@ -3785,8 +3785,11 @@ function MonsterHeroGame() {
   useEffect(() => { if (bootPhase !== 'GAME' || gameState !== 'HOME') return undefined; const id = setTimeout(LATE_TEXT.warm, 15000); return () => clearTimeout(id); }, [bootPhase, gameState]);
   const hasUnreadChangelog = changelogUnread.update || changelogUnread.issue || changelogUnread.event;
   // 入口(タイトル・HOME)の印は「!」「NEW」ではなく未読の数(2026-11-27 r1126-074 小5。隣のミッション・ギフトと同じく数で出す)
-  const changelogUnreadCount = (changelogUnreadIds.update||[]).length + (changelogUnreadIds.issue||[]).length + (changelogUnreadIds.event||[]).length;
-  const changelogNewLeft = useMemo(() => { const left = new Set(Object.values(changelogUnreadIds).flat()); return changelogNewIds.filter(id => left.has(id)).length; }, [changelogNewIds, changelogUnreadIds]);
+  // 数えるのは件数でなく、お知らせの札の枚数。同じ遊びの更新は何件来ても1(2026-12-27 r1226-181。newsCardKeys は 51-news-board.jsx)。入口・「NEW」のタブ・各タブが同じ数え方
+  const { changelogUnreadCount, changelogTabCounts, changelogNewLeft } = useMemo(() => {
+    const now = Date.now(), all = Object.values(changelogUnreadIds).flat(), left = new Set(all), count = (ids) => newsCardKeys(ids, changelogPinnedIds, now).length;
+    return { changelogUnreadCount: count(all), changelogTabCounts: Object.fromEntries(Object.keys(changelogUnreadIds).map(type => [type, count(changelogUnreadIds[type])])), changelogNewLeft: count(changelogNewIds.filter(id => left.has(id))) };
+  }, [changelogNewIds, changelogUnreadIds, changelogPinnedIds]);
   // 既読は、開いた物だけに付ける(2026-12-25 r1223-828 社長「NEW は全部、開くまで残す」)。閉じた時・タブを替えた時に、まとめて既読にしない。
   //   続けて開いても前の分を落とさないよう、いまの値は ref で持つ。読み込む前(null)は何も書かない
   const saveChangelogRead = (next) => {
@@ -21834,20 +21837,17 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
       <div className="mh-title-dialog mh-title-dialog--changelog" role="dialog" aria-modal="true" aria-label="更新履歴">{homeRefreshOn()&&<style>{NEWS_CSS}</style>}<div className={homeRefreshOn()?'mh-dialog-head mhn-head':'mh-dialog-head'}><h3>{homeRefreshNotices ? 'お知らせ' : '更新履歴'}</h3>{homeRefreshNotices&&<NewsBoardArt/>}</div>
         <div className={`mh-changelog-tabs${changelogNewIds.length?` has-new${changelogNewIds.length>CHANGELOG_BADGE_MAX?' has-many':''}`:''}`}>{[...(changelogNewIds.length?[{key:'new',label:'NEW'}]:[]),{key:'update',label:'更新情報'},{key:'event',label:'イベント'},{key:'issue',label:'不具合情報'}].map(t=><button key={t.key} type="button" aria-pressed={changelogTab===t.key} onClick={()=>selectChangelogTab(t.key)} className={changelogTab===t.key?'active':''}>{t.label}{t.key==='new'?changelogNewLeft>0&&<em className="mh-unread-badge" data-changelog-new-unread={changelogNewLeft} aria-label={`まだ開いていないお知らせ${changelogNewLeft}件`}>{changelogBadgeText(changelogNewLeft)}</em>:changelogUnread[t.key]&&(t.key==='event'
           // イベントタブの印は、まだ開いていない札の数(札の「NEW」と同じ数。2026-11-27 r1126-068)
-          ?<em className="mh-unread-badge" data-changelog-event-unread={changelogUnreadIds.event.length} aria-label={`まだ開いていないイベント${changelogUnreadIds.event.length}件`}>{changelogBadgeText(changelogUnreadIds.event.length)}</em>
+          ?<em className="mh-unread-badge" data-changelog-event-unread={changelogTabCounts.event} aria-label={`まだ開いていないイベント${changelogTabCounts.event}件`}>{changelogBadgeText(changelogTabCounts.event)}</em>
           // ほかの2つも「!」でなく、残りの未読の数(中の「NEW」と同じ。2026-12-24 r1223-179)
-          :<em className="mh-unread-badge" data-changelog-tab-unread={changelogUnreadIds[t.key].length} aria-label={`未読${changelogUnreadIds[t.key].length}件`}>{changelogBadgeText(changelogUnreadIds[t.key].length)}</em>)}</button>)}</div>
+          :<em className="mh-unread-badge" data-changelog-tab-unread={changelogTabCounts[t.key]} aria-label={`まだ見ていない遊び${changelogTabCounts[t.key]}つ`}>{changelogBadgeText(changelogTabCounts[t.key])}</em>)}</button>)}</div>
         {/* data/changelog.js の読み込みに失敗すると中身が0件になる。黙って空にすると
             「更新履歴が壊れた」としか分からないので、読み込み直せることをここで伝える */}
         <div className="mh-changelog-list" data-changelog-list ref={changelogListRef} onScroll={e=>{const far=e.currentTarget.scrollTop>600;if(far!==changelogScrolled)setChangelogScrolled(far);}}>{CHANGELOG_ENTRIES.length===0
           ? <p className="mh-changelog-empty" data-changelog-empty>更新履歴を読み込めませんでした。通信状況を確かめてから、設定の「ゲームを更新」で読み込み直してください。</p>
           // 新しい見た目(51-news-board.jsx)。印が切の間は、下の今までの一覧のまま。既読の足し方はどちらも同じ
-          : changelogTab==='new' ? <NewsNewBoard ids={changelogNewIds} unreadIds={changelogUnreadIds} eventCards={changelogEventCards} clock={changelogClock} listRef={changelogListRef}
-              openId={changelogOpenId} onOpen={setChangelogOpenId} onReadAll={hasUnreadChangelog?markChangelogAllRead:null} onSeen={markChangelogOneSeen} onZoom={setChangelogZoomImage}
+          : homeRefreshOn() ? <NewsBoard key={changelogTab} tab={changelogTab} ids={changelogNewIds} unreadIds={changelogUnreadIds} minorUnreadIds={changelogMinorUnreadIds} eventCards={changelogEventCards} clock={changelogClock} listRef={changelogListRef}
+              openId={changelogOpenId} onOpen={setChangelogOpenId} onReadAll={hasUnreadChangelog?markChangelogAllRead:null} onSeen={markChangelogOneSeen} onSeenMany={markChangelogRead} onZoom={setChangelogZoomImage}
               onHelp={loc=>{closeChangelog();setHelpCatId(loc.catId);setHelpTopicId(loc.topicId);setShowHelp(true);}}/>
-          : homeRefreshOn() ? <><NewsBoard key={changelogTab} tab={changelogTab} unreadIds={changelogUnreadIds[changelogTab]} minorUnreadIds={changelogMinorUnreadIds[changelogTab]} eventUnreadIds={changelogUnreadIds.event} eventCards={changelogEventCards} clock={changelogClock} listRef={changelogListRef}
-              openId={changelogOpenId} onOpen={setChangelogOpenId} onReadAll={hasUnreadChangelog?markChangelogAllRead:null} onEventSeen={markChangelogEventSeen} onSeen={markChangelogOneSeen} onZoom={setChangelogZoomImage}
-              onHelp={loc=>{closeChangelog();setHelpCatId(loc.catId);setHelpTopicId(loc.topicId);setShowHelp(true);}}/></>
           : (()=>{
             // 同じ日の同じ話題を1行にまとめる(2026-09-13・ユーザー指摘
             // 「同じような内容は同じとこにまとめて詳細で詳しく出るようにして /

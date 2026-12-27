@@ -4,11 +4,7 @@
 // ・まだ開いていない物を一番上に集める。開くまで残る(閉じただけでは消えない。2026-12-25 r1223-828)。保存(mh_changelog_read_v1)は 60-app.jsx が持ち、ここは読むだけ
 // ・2000件を超えるので、はじめは NEWS_STEP 件だけ描き、下まで送ったら足す
 const NEWS_STEP = 30;
-const NEWS_FRESH_MAX = 100; // 一番上に集める数の上限。長く開いていなかった人は、あふれた分を日付の並びの中に NEW 付きで出す
-// たまった時の畳み方(2026-12-23 社長「20とか30のお知らせあってもよみづらいよね」→「大きい3つ+畳む」)。
-//   この数より多いまとまり(新しいお知らせ・1日ぶん)は、大きい札を3つだけ出し、残りは遊びごとの1行に畳む。3つに入らない大きい札は、その遊びを開いた中の先頭
-const NEWS_FOLD_OVER = 6;
-const NEWS_TOP_MAX = 3;
+const NEWS_FIX_INLINE = 2;
 // 遊びごとの絵(どれもゲームにある絵。印だけに小さく出す時も同じ絵)。[絵, 見せる位置]
 const NEWS_GROUP_ART = Object.freeze({
   success: ['images/home/facility-success.webp', '50% 30%'], monster: ['images/home/facility-management.webp', '50% 30%'],
@@ -48,45 +44,46 @@ const newsDayLabel = (day) => {
   const week = '日月火水木金土'[new Date(Date.UTC(+m[1], +m[2] - 1, +m[3])).getUTCDay()];
   return `${+m[1] === new Date().getFullYear() ? '' : `${m[1]}年 `}${+m[2]}月${+m[3]}日(${week})`;
 };
-// 項目の並びを「大きい札 → 遊びごとの石板」にまとめる。渡された順(日付の新しい順)は、札どうし・石板の中で保つ
-const newsBlocks = (entries, prefix) => {
-  const bigs = [], panels = new Map();
-  entries.forEach(entry => {
-    if (newsIsBig(entry)) { bigs.push({ kind: 'big', key: `${prefix}-${entry.id}`, entry }); return; }
-    const id = changelogGroupIdOf(entry);
-    if (!panels.has(id)) panels.set(id, { kind: 'panel', key: `${prefix}-p-${id}`, groupId: id, entries: [] });
-    panels.get(id).entries.push(entry);
-  });
-  return [...bigs, ...panels.values()];
-};
-// 大きい3つの選び方: イベント → 新しいモンスター → 新曲 → 新しい遊び・ほか。同じ中では新しい順(渡された順)
-const newsTopRank = (entry) => {
-  const group = changelogGroupIdOf(entry);
-  if (group === 'event') return 0;
-  if (group === 'monster') return 1;
-  return typeof entry.image === 'string' && entry.image.startsWith('images/song-art/') ? 2 : 3;
+// ===== 遊びごとに1枚(2026-12-27 r1226-181 社長「更新の数がとんでもなくて見る気失せちゃうから…もっとまとめたほうが良さそう」「2にならずに1のままとか？ただ中身は増えてる」) =====
+// まだ見ていない更新が何件来ても、同じ遊びなら札は1枚。NEW の数・赤い丸の数は、件数でなく札の枚数で数える(newsCardKeys を全部の入口が使う)。
+//   1件で1枚の物は2つだけ: 開催中・開催予定のイベントの札と、期限まで一番上に留める大型アップデート(newsPin)
+// 遊びは、まとまり(CHANGELOG_GROUPS)をさらに寄せた9つ+イベント。データは書き換えない
+const NEWS_PLAYS = Object.freeze([
+  { id: 'rhythm', label: 'モンヒロビート', groups: ['rhythm'] }, { id: 'battle', label: 'モンヒロバトル', groups: ['battle', 'ranking'] },
+  { id: 'success', label: 'モンヒロサクセス', groups: ['success'] }, { id: 'cardBattle', label: 'MFバトルカード', groups: ['cardBattle'] },
+  { id: 'novel', label: 'モンヒロ事件簿', groups: ['novel'] }, { id: 'assistant', label: '助手・フレンド', groups: ['assistant'] },
+  { id: 'masu', label: 'モンスター・育成', groups: ['monster', 'masu'] }, { id: 'items', label: 'アイテム・マーケット', groups: ['items'] },
+  { id: 'event', label: 'イベント', groups: ['event'] }, { id: 'ui', label: '画面・そのほか', groups: ['ui', 'other'] },
+]);
+const NEWS_PLAY_OF_GROUP = Object.freeze(Object.fromEntries(NEWS_PLAYS.flatMap(play => play.groups.map(id => [id, play.id]))));
+const newsPlayInfo = (id) => NEWS_PLAYS.find(play => play.id === id) || NEWS_PLAYS[NEWS_PLAYS.length - 1];
+// 「その他」と書かれた項目は、題に遊びの名前があればそちらへ入れる
+const newsPlayOf = (entry) => {
+  const group = changelogGroupIdOf(entry), title = String((entry && entry.title) || '');
+  if (group === 'other' || group === 'ui') return /事件簿/.test(title) ? 'novel' : /フレンド/.test(title) ? 'assistant' : 'ui';
+  return NEWS_PLAY_OF_GROUP[group] || 'ui';
 };
 // いつも一番上に留めるお知らせ(data/changelog.js の newsPin:'期限'。2026-12-23 r1223-148 社長「お知らせは大型アプデが一番上に出るように直して」)。
 //   期限までは、種類の順・日付・未読の数に関係なく先頭に出す。期限を過ぎたら、ほかと同じ並びへ戻る
 const newsPinned = (entry, nowMs) => { const until = Date.parse((entry && entry.newsPin) || ''); return Number.isFinite(until) && nowMs < until; };
-const newsPinFirst = (entries, pins) => (pins && pins.size ? [...entries.filter(e => pins.has(e.id)), ...entries.filter(e => !pins.has(e.id))] : entries);
-const newsFolded = (entries, prefix, pins) => {
-  const top = entries.filter(newsIsBig).map((entry, i) => ({ entry, i, rank: pins && pins.has(entry.id) ? -1 : newsTopRank(entry) })).sort((a, b) => a.rank - b.rank || a.i - b.i).slice(0, NEWS_TOP_MAX).map(x => x.entry);
-  const picked = new Set(top.map(e => e.id)), panels = new Map();
+let _newsEntryById = null;
+const newsEntryById = (id) => { if (!_newsEntryById) _newsEntryById = new Map(CHANGELOG_ENTRIES.map(entry => [entry.id, entry])); return _newsEntryById.get(id); };
+// まだ見ていない項目の印の並び → 札の印の並び(重なりなし)。'e:'=1件で1枚 / 'p:'=遊びの1枚。eventIds=イベントの札になっている項目
+const newsCardKeyOf = (entry, eventIds, nowMs) => (eventIds.has(entry.id) || newsPinned(entry, nowMs) ? `e:${entry.id}` : `p:${newsPlayOf(entry)}`);
+const newsCardKeys = (ids, eventIds, nowMs = Date.now()) => Array.from(new Set(ids.map(newsEntryById).filter(Boolean).map(entry => newsCardKeyOf(entry, eventIds, nowMs))));
+// 札の並び: 留める物 → イベント → 大きい知らせのある遊び → ほか。同じ中は新しい順(渡された順)
+//   戻り値 [{ key, entry }(1件で1枚) か { key, playId, bigs, rows, fixes, count }(遊び)]
+const newsCards = (entries, eventIds, nowMs = Date.now()) => {
+  const cards = new Map();
   entries.forEach(entry => {
-    if (picked.has(entry.id)) return;
-    const id = changelogGroupIdOf(entry);
-    if (!panels.has(id)) panels.set(id, { key: `${prefix}-f-${id}`, groupId: id, bigs: [], entries: [], count: 0 });
-    const panel = panels.get(id); panel.count += 1; (newsIsBig(entry) ? panel.bigs : panel.entries).push(entry);
+    const key = newsCardKeyOf(entry, eventIds, nowMs);
+    if (key.startsWith('e:')) { cards.set(key, { key, entry, rank: newsPinned(entry, nowMs) ? 0 : 1 }); return; }
+    if (!cards.has(key)) cards.set(key, { key, playId: key.slice(2), bigs: [], rows: [], fixes: [], count: 0, rank: 3 });
+    const card = cards.get(key); card.count += 1;
+    if (newsIsBig(entry)) { card.bigs.push(entry); card.rank = 2; } else (entry.type === 'fix' || changelogIsMinor(entry) ? card.fixes : card.rows).push(entry);
   });
-  return { top, panels: [...panels.values()] };
+  return [...cards.values()].map((card, i) => ({ card, i })).sort((a, b) => a.card.rank - b.card.rank || a.i - b.i).map(x => x.card);
 };
-// 細かい直し(data/changelog.js の minor:true)は、件数に数えず、そのまとまりの1番下の1行だけにする(2026-12-23 社長「細かい直しは1日1行にまとめる」)
-const newsPlan = (list, prefix, pins) => {
-  const entries = newsPinFirst(list.filter(e => !changelogIsMinor(e)), pins), minors = list.filter(changelogIsMinor);
-  return { ...newsMainPlan(entries, prefix, pins), minors, minorKey: `${prefix}-minor` };
-};
-const newsMainPlan = (entries, prefix, pins) => (entries.length > NEWS_FOLD_OVER ? { fold: newsFolded(entries, prefix, pins) } : { blocks: newsBlocks(entries, prefix) });
 const newsText = (text, max) => (typeof text === 'string' && typeof XmasNovelWrap === 'function' ? <XmasNovelWrap text={text} max={max}/> : text);
 // 大きい札の題: 縦のスマホでは絵の横に12字ほどしか入らないので、折らずにまとめる字数を11字までにする(長い曲名のうしろで「を」だけが落ちない)
 const newsTitleText = (title) => newsText(title, typeof window !== 'undefined' && window.innerWidth < 480 ? 11 : undefined);
@@ -195,6 +192,24 @@ const NEWS_CSS = `
 /* 狭い縦と、99件を超えた時(「99+」が字の横に入らない)も、数は角に付ける */
 @media(max-width:389px){.has-new.mh-changelog-tabs.mh-changelog-tabs button{position:relative}.has-new.mh-changelog-tabs.mh-changelog-tabs .mh-unread-badge{position:absolute;top:-8px;right:-4px}.has-new.mh-changelog-tabs.mh-changelog-tabs .active .mh-unread-badge{top:-11px}}
 .has-many.mh-changelog-tabs.mh-changelog-tabs button{position:relative}.has-many.mh-changelog-tabs.mh-changelog-tabs .mh-unread-badge{position:absolute;top:-8px;right:-4px}.has-many.mh-changelog-tabs.mh-changelog-tabs .active .mh-unread-badge{top:-11px}
+/* 遊びの札(r1226-181): 閉じた札は、どれも同じ高さ。題は2行まで */
+.mhn-plays{display:grid;gap:8px;margin:0 0 12px}.mhn-plays .mhn-panel{margin:0}.mhn-plays .mhn-big.mhn-big{margin:0}
+.mhn-playhead{display:flex;align-items:center;gap:10px;width:100%;padding:6px;background:#24423a}.mhn-playhead:active{filter:brightness(.86)}
+.mhn-playhead .mhn-pic{width:64px;height:64px}.mhn-playhead .mhn-pic.is-face{width:52px;height:52px;margin:6px}
+.mhn-playhead .mhn-words{padding-right:22px}.mhn-play.is-unfold .mhn-playhead .mhn-words>i{transform:translateY(-2px) rotate(225deg)}
+.mhn-name{display:flex;align-items:center;gap:6px;line-height:1.4}.mhn-name>strong{flex:1;min-width:0;font-size:16px;font-weight:900;color:#ffe9a0;white-space:nowrap;text-shadow:0 1px 1px #000}.mhn-name>small{flex:none;font-size:11px;font-weight:700;color:#cdd8cb;font-variant-numeric:tabular-nums}
+.mhn-lead{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;min-height:37px;margin-top:2px;font-size:13px;line-height:1.4;font-weight:700;color:#f3ecd8;word-break:auto-phrase;overflow-wrap:anywhere}
+.mhn-play:is(.is-past,.is-read) .mhn-playhead{background:#16251f}.mhn-play.is-read:not(.is-unfold) .mhn-playhead .mhn-pic{opacity:.5}
+.mhn-play.is-unfold{background:linear-gradient(#16251f,#101b17) padding-box,linear-gradient(#e0ad45,#8a6424) border-box}.mhn-play.is-unfold .mhn-playhead{border-bottom:1px solid #e0ad4566}.mhn-play.is-unfold .mhn-playhead .mhn-pic{width:44px;height:44px;margin:0}
+.mhn-body>.mhn-in{padding:8px 8px 0}.mhn-body .mhn-in .mhn-big.mhn-big{margin-bottom:8px}.mhn-body>.mhn-act{margin:0;padding:12px 8px 10px;border-top:1px solid #ffffff1c}
+.mhn-act>.is-go{background:${rfStone('#e0ad45', 150, 40)};color:#2a1a05!important}
+.mhn-sub{border-top:1px solid #ffffff1c}.mhn-sub .mhn-fold{padding-left:12px;background:#1b2d26}.mhn-sub .mhn-fold b{color:#cdd8cb}.mhn-sub .mhn-fold small{font-size:11px;color:#cdd8cb}.mhn-panel.is-unfold .mhn-sub .mhn-fold[aria-expanded=false]>i{transform:translateY(-2px) rotate(45deg)}.mhn-panel.is-unfold .mhn-sub .mhn-fold[aria-expanded=false]{border-bottom:0}
+.mhn-day{margin:0;padding:10px 12px 4px;font-size:11px;font-weight:900;color:#ffd96a}.mhn-play .mhn-in .mhn-day+.mhn-in{padding:4px 8px 0}.mhn-body :is(.mhn-sub,div)>div>.mhn-in{padding:4px 8px 0}
+.mhn-more{display:flex;align-items:center;justify-content:center;width:100%;min-height:44px;border-top:1px solid #ffffff1c;font-size:13px;font-weight:900;color:#ffe9a0!important}
+@media(max-width:359px){.mhn-playhead .mhn-pic{width:52px;height:52px}.mhn-playhead .mhn-pic.is-face{width:42px;height:42px;margin:5px}.mhn-name>strong{font-size:13px}}
+@media(orientation:landscape) and (min-width:760px){.mhn-plays{grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-flow:dense}.mhn-plays>:is(.is-unfold,:only-child),.mhn-plays>:has(>.is-open){grid-column:1/-1}.mhn-name>strong{font-size:13px;letter-spacing:-.02em}
+.mhn-play:not(.is-unfold) .mhn-playhead{position:relative;gap:8px}.mhn-play:not(.is-unfold) .mhn-playhead .mhn-pic{width:56px;height:56px}.mhn-play:not(.is-unfold) .mhn-playhead .mhn-pic.is-face{width:46px;height:46px;margin:5px}.mhn-play:not(.is-unfold) .mhn-words{position:static}
+.mhn-play:not(.is-unfold) .mhn-name>:is(.mhn-new,.mhn-done){position:absolute;left:2px;top:2px;width:36px;box-shadow:0 1px 3px #000a}.mhn-play:not(.is-unfold) .mhn-lead{min-height:31px;font-size:11px}.mhn-play:not(.is-unfold) .mhn-words>i{right:9px}}
 .mhn-end{margin:14px 0 6px;text-align:center;font-size:11px;color:#a9b8ad}
 /* 見出しの帯に掲示板の絵をのせる(絵だけの帯をなくし、知らせが見える所を広げる) */
 .mh-dialog-head.mhn-head{position:relative;overflow:hidden}
@@ -244,23 +259,23 @@ const NewsDetail = ({ entry, onZoom, onHelp, onFold, next = null }) => {
         {help && <button type="button" data-changelog-help-link data-help-id={help.topicId} onClick={() => onHelp(help)}>ヘルプを見る</button>}
         {link && <a data-changelog-link href={link} target="_blank" rel="noopener noreferrer">{(entry.link && entry.link.label) || '詳しく見る'} ↗</a>}
       </div>
-      {next && (next.go ? <button type="button" className="mhn-next" data-news-next onClick={next.go}>次の NEW ▶<small>あと{next.left}件</small></button> : <p className="mhn-last" data-news-last>NEW はこれで全部です</p>)}
+      {next && <button type="button" className="mhn-next" data-news-next onClick={next}>次の NEW ▶</button>}
     </div>
   );
 };
 
 // from: 「NEW」のタブの札だけ。{ tab:どのタブの物か, note:遊びの名前か残り時間, small:小さい直し }。開いた物は「読んだ」に変わる
-const NewsBigCard = ({ entry, open, isNew, event = null, from = null, onToggle, detail }) => {
+const NewsBigCard = ({ entry, open, isNew, event = null, from = null, plain = false, onToggle, detail }) => {
   const art = newsArtOf(entry);
   return (
-    <div className={`mhn-big is-${art.kind}${open ? ' is-open' : ''}${from && from.small ? ' is-small' : ''}${from && !isNew ? ' is-read' : ''}`} {...(from ? { 'data-news-item': isNew ? 'new' : 'read' } : { 'data-news-big': art.kind })} data-news-id={entry.id} data-changelog-open={open ? '1' : '0'}
+    <div className={`mhn-big is-${art.kind}${open ? ' is-open' : ''}${plain ? ' is-small' : ''}${from && from.read && !isNew ? ' is-read' : ''}`} {...(from && from.read ? { 'data-news-item': isNew ? 'new' : 'read' } : { 'data-news-big': art.kind })} data-news-id={entry.id} data-changelog-open={open ? '1' : '0'}
       {...(event ? { 'data-changelog-pinned': '', 'data-changelog-event-new': isNew ? '1' : '0' } : {})}>
       <button type="button" data-changelog-toggle aria-expanded={open} onClick={onToggle}>
         <span className={`mhn-pic is-${art.kind}`} style={art.accent ? { '--fc': art.accent, '--fd': assistantFaceShade(art.accent) } : undefined}><img src={art.src} alt="" aria-hidden="true" onError={newsHideBroken} loading="lazy" decoding="async" style={art.pos ? { objectPosition: art.pos } : undefined}/></span>
         <span className="mhn-words">
-          <span className="mhn-meta">{isNew ? <em className="mhn-new" data-changelog-event-new-mark={event ? '' : undefined}>NEW</em> : from && <em className="mhn-done">読んだ</em>}
-            {from ? <><u data-news-from={from.tab}>{NEWS_TAB_LABELS[from.tab]}</u><span className="mhn-note">{from.note}</span></> : event ? <>{event.badge}{event.remain && <span data-changelog-event-remain>{event.remain}</span>}</> : changelogGroupInfo(changelogGroupIdOf(entry)).label}</span>
-          <b>{from && from.small ? newsText(entry.title) : newsTitleText(event || (from && from.tab === 'event') ? changelogEventListTitle(entry) : entry.title)}</b>
+          {!plain && <span className="mhn-meta">{isNew ? <em className="mhn-new" data-changelog-event-new-mark={event ? '' : undefined}>NEW</em> : from && from.read && <em className="mhn-done">見た</em>}
+            {from ? <><u data-news-from={from.tab}>{NEWS_TAB_LABELS[from.tab]}</u><span className="mhn-note">{from.note}</span></> : event ? <>{event.badge}{event.remain && <span data-changelog-event-remain>{event.remain}</span>}</> : null}</span>}
+          <b>{newsTitleText(event || (from && from.tab === 'event') ? changelogEventListTitle(entry) : entry.title)}</b>
           {event && event.period && <span className="mhn-meta" data-changelog-event-period><span>{event.period}</span></span>}
           <i aria-hidden="true"/>
         </span>
@@ -271,169 +286,129 @@ const NewsBigCard = ({ entry, open, isNew, event = null, from = null, onToggle, 
 };
 
 const NEWS_TAB_LABELS = Object.freeze({ update: '更新情報', event: 'イベント', issue: '不具合情報' });
-// 「全部読んだことにする」の確かめの窓
+// 「全部見たことにする」の確かめの窓
 const NewsReadAllAsk = ({ text, onClose, onYes }) => (
-  <ModalSheet title="全部読んだことにしますか？" zIndex={MODAL_Z.confirm} onClose={onClose} dataProps={{ 'data-news-read-all-ask': '' }}
+  <ModalSheet title="全部見たことにしますか？" zIndex={MODAL_Z.confirm} onClose={onClose} dataProps={{ 'data-news-read-all-ask': '' }}
     footer={<><ModalSheetButton back onClick={onClose}>キャンセル</ModalSheetButton><ModalSheetButton kind="go" data-news-read-all-yes onClick={() => { onClose(); onYes && onYes(); }}>はい</ModalSheetButton></>}>
     <p style={{ margin: 0, fontSize: 13, lineHeight: 1.6 }}>{newsText(text)}</p></ModalSheet>
 );
 
-// 「NEW」のタブ(2026-12-26 r1223-864 社長「全部NEWを見るのと探すのがたいへん」→「NEW のタブに集める」)。
-// ・ids = お知らせを開いた時にまだ開いていなかった物(3つのタブの合計)。閉じるまで顔ぶれも並びも変えない。開いた物は「読んだ」の見た目で同じ所に残る
-// ・畳まずに新しい順で1件ずつ並べる(留める物だけ先頭)。押した札が画面の上で動かないよう、開け閉めのたびに送りの位置を合わせる
-const NewsNewBoard = ({ ids, unreadIds, eventCards, clock, openId, onOpen, onReadAll, onSeen, onZoom, onHelp, listRef }) => {
-  const [limit, setLimit] = useState(NEWS_STEP);
+// 1行の題(押すと下に説明)
+const NewsRow = ({ entry, open, onToggle, detail }) => (
+  <div className={`mhn-row${open ? ' is-open' : ''}`} data-news-id={entry.id} data-news-row data-changelog-open={open ? '1' : '0'}>
+    <button type="button" data-changelog-toggle aria-expanded={open} onClick={onToggle}><b>{newsText(entry.title)}</b><i aria-hidden="true"/></button>
+    {open && detail}
+  </div>
+);
+const newsShortDay = (date) => { const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(date || '')); return m ? `${+m[1] === new Date().getFullYear() ? '' : `${m[1]}/`}${+m[2]}/${+m[3]}` : ''; };
+
+// 遊びの1枚。fresh=まだ見ていなかった物(newsCards の1つ・無ければ null) / past=前の更新(新しい順)
+//   開いた中は「大きい知らせ → 更新の題 → 直した所 ○件 → 前の更新」。直した所しか無い時と、2件までの時は、はじめから並べる
+const NewsPlayCard = ({ playId, fresh, past, isNew, open, onToggle, openId, itemProps, next }) => {
+  const [fixOn, setFixOn] = useState(false), [pastOn, setPastOn] = useState(false), [limit, setLimit] = useState(NEWS_STEP);
+  const lead = fresh ? fresh.bigs[0] || fresh.rows[0] || fresh.fixes[0] : past[0];
+  const art = fresh && fresh.bigs[0] ? newsArtOf(fresh.bigs[0]) : null;
+  const [src, pos] = art ? [art.src, art.pos] : newsGroupArt(newsPlayInfo(playId).groups[0]);
+  const small = (entry) => { const p = itemProps(entry); return <NewsBigCard key={entry.id} entry={entry} isNew={false} plain {...p}/>; };
+  const rows = (list) => list.map(entry => <NewsRow key={entry.id} entry={entry} {...itemProps(entry)}/>);
+  const days = [];
+  if (open && (pastOn || !fresh)) past.slice(0, limit).forEach(entry => { const day = String(entry.date || '').slice(0, 10), last = days[days.length - 1]; if (last && last.day === day) last.entries.push(entry); else days.push({ day, entries: [entry] }); });
+  const onlyFix = !!fresh && !fresh.bigs.length && !fresh.rows.length;
+  const history = <>{days.map(d => { const bigs = d.entries.filter(newsIsBig), rest = d.entries.filter(e => !newsIsBig(e)); return <div key={d.day}><h5 className="mhn-day" data-changelog-day={d.day}>{newsDayLabel(d.day)}</h5>
+    {bigs.length > 0 && <div className="mhn-in">{bigs.map(small)}</div>}{rows(rest)}</div>; })}
+    {past.length > limit && <button type="button" className="mhn-more" data-news-more onClick={() => setLimit(n => n + NEWS_STEP)}>もっと見る</button>}</>;
+  return (
+    <section className={`mhn-panel mhn-play${open ? ' is-unfold' : ''}${fresh && !isNew ? ' is-read' : ''}${fresh ? '' : ' is-past'}`} data-news-play={playId} data-news-key={`p:${playId}`} data-news-item={fresh ? (isNew ? 'new' : 'read') : undefined} data-news-count={fresh ? fresh.count : 0}>
+      <button type="button" className="mhn-playhead" data-news-fold={playId} aria-expanded={open} onClick={onToggle}>
+        <span className={`mhn-pic is-${art ? art.kind : 'place'}`} style={art && art.accent ? { '--fc': art.accent, '--fd': assistantFaceShade(art.accent) } : undefined}><img src={src} alt="" aria-hidden="true" onError={newsHideBroken} loading="lazy" decoding="async" style={pos ? { objectPosition: pos } : undefined}/></span>
+        <span className="mhn-words">
+          <span className="mhn-name">{isNew ? <em className="mhn-new">NEW</em> : fresh && <em className="mhn-done">見た</em>}<strong>{newsPlayInfo(playId).label}</strong><small>{fresh ? `${fresh.count}件` : newsShortDay(lead && lead.date)}</small></span>
+          {!open && <span className="mhn-lead">{lead ? newsText(lead.title) : ''}</span>}
+          <i aria-hidden="true"/>
+        </span>
+      </button>
+      {open && <div className="mhn-body">
+        {fresh ? <>
+          {fresh.bigs.length > 0 && <div className="mhn-in">{fresh.bigs.map(small)}</div>}
+          {rows(fresh.rows)}
+          {onlyFix || fresh.fixes.length <= NEWS_FIX_INLINE ? rows(fresh.fixes) : <div className="mhn-sub" data-news-fixes={fresh.fixes.length}><button type="button" className="mhn-fold" aria-expanded={fixOn} onClick={() => setFixOn(v => !v)}><b>直した所</b><small>{fresh.fixes.length}件</small><i aria-hidden="true"/></button>{fixOn && rows(fresh.fixes)}</div>}
+          {past.length > 0 && <div className="mhn-sub is-past" data-news-past><button type="button" className="mhn-fold" aria-expanded={pastOn} onClick={() => setPastOn(v => !v)}><b>前の更新</b><i aria-hidden="true"/></button>{pastOn && history}</div>}
+        </> : history}
+        <div className="mhn-act"><button type="button" data-news-play-close onClick={onToggle}>たたむ</button>{next && <button type="button" className="is-go" data-news-next onClick={next}>次の NEW ▶</button>}</div>
+      </div>}
+    </section>
+  );
+};
+
+// 「NEW」「更新情報」「不具合情報」のタブ。どれも遊びごとの札を並べる(2026-12-27 r1226-181)。
+// ・tab='new' は、お知らせを開いた時にまだ見ていなかった物(3つのタブの合計)だけ。ほかの2つは、そのタブの物の全部で、まだ見ていない遊びが上
+// ・遊びの札を開いたら、中の物をまとめて見た事にする(題が全部見えるため)。見た札は、タブを替えるか閉じるまで同じ所に残る
+// ・押した札が画面の上で動かないよう、開け閉めのたびに送りの位置を合わせる
+const NewsPlaysBoard = ({ tab, ids, unreadIds, minorUnreadIds, eventCards, clock, openId, onOpen, onReadAll, onSeen, onSeenMany, onZoom, onHelp, listRef }) => {
   const [askAll, setAskAll] = useState(false);
-  const endRef = useRef(null), holdRef = useRef(null);
-  const entries = useMemo(() => { const now = Date.now(), set = new Set(ids), list = CHANGELOG_ENTRIES.filter(e => set.has(e.id)); return newsPinFirst(list, new Set(list.filter(e => newsPinned(e, now)).map(e => e.id))); }, [ids]);
-  const unread = useMemo(() => new Set(Object.values(unreadIds).flat()), [unreadIds]);
+  const [openKey, setOpenKey] = useState(null);
+  const holdRef = useRef(null);
+  const isNewTab = tab === 'new';
   const events = useMemo(() => new Set(eventCards.map(e => e.id)), [eventCards]);
-  const left = entries.filter(e => unread.has(e.id)).length;
-  const more = entries.length > limit;
-  useEffect(() => {
-    const el = endRef.current;
-    if (!more || !el) return undefined;
-    if (typeof IntersectionObserver !== 'function') { setLimit(entries.length); return undefined; }
-    const io = new IntersectionObserver(hits => { if (hits.some(h => h.isIntersecting)) setLimit(n => n + NEWS_STEP); }, { root: listRef.current, rootMargin: '900px 0px' });
-    io.observe(el);
-    return () => io.disconnect();
-  }, [more, limit, entries.length]);
-  // 開け閉めで上の説明がたたまれても、holdRef の札の頭を決めた高さに置く
+  const [freshIds] = useState(() => new Set(isNewTab ? ids : unreadIds[tab] || []));
+  const [minorIds] = useState(() => new Set(isNewTab ? Object.values(minorUnreadIds).flat() : minorUnreadIds[tab] || []));
+  const [firstEvents] = useState(() => new Set(events));
+  const { cards, pins, past } = useMemo(() => {
+    const now = Date.now(), all = isNewTab ? CHANGELOG_ENTRIES : changelogEntriesOfTab(tab);
+    const main = all.filter(e => freshIds.has(e.id)), keys = new Set(newsCardKeys(main.map(e => e.id), firstEvents, now));
+    // 細かい直しだけの遊びには、札を出さない(その遊びに見ていない物がある時だけ、中へ添える)
+    const fresh = all.filter(e => freshIds.has(e.id) || (minorIds.has(e.id) && keys.has(newsCardKeyOf(e, firstEvents, now)))), taken = new Set(fresh.map(e => e.id));
+    const byPlay = new Map();
+    all.forEach(e => { if (taken.has(e.id) || newsPinned(e, now) || firstEvents.has(e.id)) return; const id = newsPlayOf(e); if (!byPlay.has(id)) byPlay.set(id, []); byPlay.get(id).push(e); });
+    return { cards: newsCards(fresh, firstEvents, now), pins: isNewTab ? [] : all.filter(e => newsPinned(e, now) && !taken.has(e.id)), past: byPlay };
+  }, [tab, isNewTab, freshIds, minorIds, firstEvents]);
+  const unread = useMemo(() => new Set(Object.values(unreadIds).flat()), [unreadIds]);
+  const cardNew = (card) => (card.entry ? unread.has(card.entry.id) : [...card.bigs, ...card.rows, ...card.fixes].some(e => unread.has(e.id)));
+  const left = cards.filter(cardNew).length;
   React.useLayoutEffect(() => {
     const hold = holdRef.current, list = listRef.current; holdRef.current = null;
-    const el = hold && list && [...list.querySelectorAll('[data-news-id]')].find(e => e.dataset.newsId === hold.id);
+    const el = hold && list && [...list.querySelectorAll(hold.sel)].find(e => e.dataset[hold.data] === hold.id);
     if (el) list.scrollTop += el.getBoundingClientRect().top - list.getBoundingClientRect().top - hold.top;
-  }, [openId]);
-  const topOf = (el) => el.closest('[data-news-id]').getBoundingClientRect().top - listRef.current.getBoundingClientRect().top;
-  const toggle = (e, id) => { holdRef.current = { id, top: topOf(e.currentTarget) }; if (openId !== id) onSeen(id); onOpen(openId === id ? null : id); };
-  const fold = (e) => { holdRef.current = { id: openId, top: Math.max(8, topOf(e.currentTarget)) }; onOpen(null); };
-  // いま開いている物の次。下に無ければ、上で飛ばした物へ戻る
-  const at = entries.findIndex(e => e.id === openId);
-  const next = at < 0 ? null : [...entries.slice(at + 1), ...entries.slice(0, at)].find(e => unread.has(e.id)) || null;
-  const goNext = () => { const i = entries.indexOf(next); if (i >= limit) setLimit(i + NEWS_STEP); holdRef.current = { id: next.id, top: 8 }; onSeen(next.id); onOpen(next.id); };
+  }, [openId, openKey]);
+  const hold = (el, sel, data, minTop = null) => { const box = el.closest(sel), top = box.getBoundingClientRect().top - listRef.current.getBoundingClientRect().top; holdRef.current = { sel, data, id: box.dataset[data], top: minTop === null ? top : Math.max(minTop, top) }; };
+  const seeCard = (card) => { if (!card) return; if (card.entry) onSeen(card.entry.id); else onSeenMany([...card.bigs, ...card.rows, ...card.fixes].map(e => e.id)); };
+  const flip = (e, key, card) => { hold(e.currentTarget, '[data-news-key]', 'newsKey', openKey === key ? 8 : null); if (openKey !== key) seeCard(card); onOpen(null); setOpenKey(openKey === key ? null : key); };
+  const toggle = (e, id) => { hold(e.currentTarget, '[data-news-id]', 'newsId'); if (openId !== id) onSeen(id); onOpen(openId === id ? null : id); };
+  const fold = (e) => { hold(e.currentTarget, '[data-news-id]', 'newsId', 8); onOpen(null); };
+  // 次のまだ見ていない札。下に無ければ、上で飛ばした札へ戻る
+  const nextOf = (key) => { const at = cards.findIndex(c => c.key === key), card = [...cards.slice(at + 1), ...cards.slice(0, Math.max(0, at))].find(cardNew); return card ? () => { holdRef.current = { sel: '[data-news-key]', data: 'newsKey', id: card.key, top: 8 }; seeCard(card); onOpen(card.entry ? card.entry.id : null); setOpenKey(card.entry ? null : card.key); } : null; };
+  const itemProps = (entry) => ({ open: openId === entry.id, onToggle: (e) => toggle(e, entry.id), detail: openId === entry.id ? <NewsDetail entry={entry} onZoom={onZoom} onHelp={onHelp} onFold={fold}/> : null });
+  const single = (entry, key, fresh) => { const event = events.has(entry.id), open = openId === entry.id, next = open && fresh ? nextOf(key) : null; return (
+    <div key={key} data-news-key={key}><NewsBigCard entry={entry} open={open} isNew={unread.has(entry.id)} onToggle={(e) => { setOpenKey(null); toggle(e, entry.id); }}
+      from={{ tab: event ? 'event' : CHANGELOG_TAB_OF_ID.get(entry.id) || 'update', note: event ? changelogEventRemainLabel(entry, clock) : '注目', read: fresh }}
+      detail={open ? <NewsDetail entry={entry} onZoom={onZoom} onHelp={onHelp} onFold={fold} next={next}/> : null}/></div>); };
+  const play = (id, card) => { const key = `p:${id}`; return <NewsPlayCard key={key} playId={id} fresh={card} past={past.get(id) || []} isNew={!!card && cardNew(card)} open={openKey === key} onToggle={(e) => flip(e, key, card)} openId={openId} itemProps={itemProps} next={openKey === key && card ? nextOf(key) : null}/>; };
+  const freshPlays = new Set(cards.filter(c => c.playId).map(c => c.playId));
+  const quiet = isNewTab ? [] : [...past.keys()].filter(id => !freshPlays.has(id));
   return (
-    <div className="mhn" data-news-board="new">
-      <div className="mhn-hd is-new"><h4 className="mhn-h is-fresh" data-news-left={left}>{left ? `あと ${left}件` : '全部読みました'}</h4>
-        {onReadAll && left > 0 && <button type="button" className="mhn-all" data-news-read-all onClick={() => setAskAll(true)}><span>全部読んだことにする</span></button>}</div>
+    <div className="mhn" data-news-board={tab}>
+      {(isNewTab || cards.length > 0) && <div className="mhn-hd"><h4 className="mhn-h is-fresh" data-news-left={left}>{left ? '新しいお知らせ' : '全部見ました'}</h4>
+        {onReadAll && left > 0 && <button type="button" className="mhn-all" data-news-read-all onClick={() => setAskAll(true)}><span>全部見たことにする</span></button>}</div>}
       {askAll && <NewsReadAllAsk text="更新情報・イベント・不具合情報の「NEW」が全部消えます。" onClose={() => setAskAll(false)} onYes={onReadAll}/>}
-      <div className="mhn-in mhn-news">{entries.slice(0, limit).map(entry => {
-        const open = openId === entry.id, tab = events.has(entry.id) ? 'event' : CHANGELOG_TAB_OF_ID.get(entry.id) || 'update';
-        return <NewsBigCard key={entry.id} entry={entry} open={open} isNew={unread.has(entry.id)} onToggle={(e) => toggle(e, entry.id)}
-          from={{ tab, small: !newsIsBig(entry), note: tab === 'event' ? changelogEventRemainLabel(entry, clock) : changelogGroupInfo(changelogGroupIdOf(entry)).label }}
-          detail={open ? <NewsDetail entry={entry} onZoom={onZoom} onHelp={onHelp} onFold={fold} next={{ left, go: next ? goNext : null }}/> : null}/>;
-      })}</div>
-      {more ? <div ref={endRef} data-news-more style={{ height: 1 }}/> : <div className="mhn-end" data-changelog-end>ここまでです</div>}
+      <div className="mhn-in mhn-news">
+        {pins.map(entry => single(entry, `e:${entry.id}`, false))}
+        <div className="mhn-plays">{cards.map(card => (card.entry ? single(card.entry, card.key, true) : play(card.playId, card)))}</div>
+        {quiet.length > 0 && <>{cards.length > 0 && <h4 className="mhn-h">前の更新</h4>}<div className="mhn-plays">{quiet.map(id => play(id, null))}</div></>}
+      </div>
     </div>
   );
 };
 
-// tab: 'update' | 'event' | 'issue' / unreadIds: そのタブの未読(新しい順) / eventUnreadIds: まだ開いていないイベントの札
-const NewsBoard = ({ tab, unreadIds, minorUnreadIds, eventUnreadIds, eventCards, clock, openId, onOpen, onReadAll, onEventSeen, onSeen, onZoom, onHelp, listRef }) => {
-  const [limit, setLimit] = useState(NEWS_STEP);
-  const endRef = useRef(null);
-  const [askAll, setAskAll] = useState(false); // 「全部読んだことにする」の確かめの窓
-  // 「新しいお知らせ」に集める物は、このタブを開いた時の未読で決める。1件開いて既読になっても、開いた物が下の日付の所へ動かない
-  const [freshIds] = useState(() => unreadIds || []);
-  const [freshMinorIds] = useState(() => minorUnreadIds || []);
-  const all = useMemo(() => (tab === 'event' ? [] : changelogEntriesOfTab(tab)), [tab]);
-  const pinned = useMemo(() => { const now = Date.now(); return all.filter(e => newsPinned(e, now)); }, [all]);
-  const pinIds = useMemo(() => new Set(pinned.map(e => e.id)), [pinned]);
-  // 留める物がどれも未読なら「新しいお知らせ」の大きい3つに入れる。読んだあとは、その上に別のまとまりで出し続ける(どちらでも二重には出さない)
-  const pinApart = useMemo(() => { const ids = new Set(freshIds); return pinned.length > 0 && !pinned.every(e => ids.has(e.id)); }, [pinned, freshIds]);
-  const unread = useMemo(() => new Set([...(unreadIds || []), ...(eventUnreadIds || [])]), [unreadIds, eventUnreadIds]);
-  // 前に見た時より新しい物(イベントの札は「イベント」タブが受け持つので、ここへは集めない)
-  const fresh = useMemo(() => { const ids = new Set(freshIds); return newsPinFirst(all.filter(e => ids.has(e.id) && !(pinApart && pinIds.has(e.id))), pinIds).slice(0, NEWS_FRESH_MAX); }, [all, freshIds, pinApart, pinIds]);
-  // 新しいお知らせがある時だけ、まだ見ていない細かい直しも1行で添える(無ければ、その日の所に出るだけ)
-  const freshMinors = useMemo(() => { const ids = new Set(fresh.length ? freshMinorIds : []); return all.filter(e => ids.has(e.id)).slice(0, NEWS_FRESH_MAX); }, [all, fresh, freshMinorIds]);
-  const rest = useMemo(() => { const ids = new Set([...fresh, ...freshMinors].map(e => e.id)); return all.filter(e => !ids.has(e.id) && !(pinApart && pinIds.has(e.id))); }, [all, fresh, freshMinors, pinApart, pinIds]);
-  // 日ごとのまとまり。畳んだ行の件数が途中で増えないように、1日は分けずに出す
-  const days = useMemo(() => {
-    const list = [];
-    rest.forEach(entry => { const day = String(entry.date || '').slice(0, 10); const last = list[list.length - 1]; if (last && last.day === day) last.entries.push(entry); else list.push({ day, entries: [entry] }); });
-    return list;
-  }, [rest]);
-  const shown = useMemo(() => {
-    const list = []; let n = 0;
-    for (const d of days) { if (n >= limit) break; n += d.entries.length; list.push({ day: d.day, plan: newsPlan(d.entries, d.day) }); }
-    return list;
-  }, [days, limit]);
-  const [unfolded, setUnfolded] = useState(() => new Set());
-  const flip = (key, entries) => {
-    const closing = unfolded.has(key);
-    setUnfolded(prev => { const next = new Set(prev); if (closing) next.delete(key); else next.add(key); return next; });
-    if (closing && entries.some(e => e.id === openId)) onOpen(null); // 中で開いていた説明も閉じる
-  };
-  const freshAll = freshIds.filter(id => !(pinApart && pinIds.has(id))).length;
-  const freshPlan = useMemo(() => newsPlan([...fresh, ...freshMinors], 'fresh', pinIds), [fresh, freshMinors, pinIds]);
-  const more = shown.length < days.length;
-  // 終わりが近づいたら続きを足す
-  useEffect(() => {
-    const el = endRef.current;
-    if (!more || !el) return undefined;
-    if (typeof IntersectionObserver !== 'function') { setLimit(all.length); return undefined; }
-    const io = new IntersectionObserver(hits => { if (hits.some(h => h.isIntersecting)) setLimit(n => n + NEWS_STEP); }, { root: listRef.current, rootMargin: '900px 0px' });
-    io.observe(el);
-    return () => io.disconnect();
-  }, [more, limit, all.length, tab]);
-  const toggle = (id) => { if (openId !== id && tab !== 'event' && onSeen) onSeen(id); onOpen(openId === id ? null : id); };
-  // 長い説明をたたんだら、その札の頭が見える所へ一覧だけを送る(外側の画面は動かさない)
+// 「イベント」タブ。開催中・開催予定の札を1件ずつ
+const NewsEventBoard = ({ unreadIds, eventCards, clock, openId, onOpen, onSeen, onZoom, onHelp, listRef }) => {
+  if (!eventCards.length) return <p className="mh-changelog-empty" data-changelog-event-empty>いま開催中・開催予定のイベントはありません。</p>;
+  const news = new Set(unreadIds.event || []);
   const fold = (e) => {
     const box = e.currentTarget.closest('[data-news-id]'); onOpen(null);
-    requestAnimationFrame(() => { try { const list = listRef.current; const top = box.getBoundingClientRect().top - list.getBoundingClientRect().top; if (top < 0) list.scrollTop += top - 8; } catch (_) { /* 送れなくても、たたむのは済んでいる */ } });
+    requestAnimationFrame(() => { try { const list = listRef.current, top = box.getBoundingClientRect().top - list.getBoundingClientRect().top; if (top < 0) list.scrollTop += top - 8; } catch (_) { /* 送れなくても、たたむのは済んでいる */ } });
   };
-  const detailOf = (entry) => <NewsDetail entry={entry} onZoom={onZoom} onHelp={onHelp} onFold={fold}/>;
-  // まだ開いていない物には、どこに並んでいても「NEW」を付ける(2026-12-24 r1223-179 社長「どれから未読かわからなくなってる」)
-  const drawPlan = (plan) => {
-    const isNew = (entry) => !changelogIsMinor(entry) && unread.has(entry.id);
-    const cards = (entries) => <div className="mhn-bigs">{entries.map(entry => <NewsBigCard key={entry.id} entry={entry} open={openId === entry.id} isNew={isNew(entry)} onToggle={() => toggle(entry.id)} detail={openId === entry.id ? detailOf(entry) : null}/>)}</div>;
-    const rows = (entries) => entries.map(entry => { const open = openId === entry.id; return (
-      <div key={entry.id} className={`mhn-row${open ? ' is-open' : ''}`} data-news-id={entry.id} data-news-row data-changelog-open={open ? '1' : '0'}>
-        <button type="button" data-changelog-toggle aria-expanded={open} onClick={() => toggle(entry.id)}>
-          {isNew(entry) && <em className="mhn-new">NEW</em>}<b>{newsText(entry.title)}</b><i aria-hidden="true"/></button>
-        {open && detailOf(entry)}
-      </div>); });
-    const art = (id) => { const [src, pos] = newsGroupArt(id); return <img src={src} alt="" aria-hidden="true" onError={newsHideBroken} loading="lazy" decoding="async" style={{ objectPosition: pos }}/>; };
-    const minorOn = unfolded.has(plan.minorKey);
-    const minorRow = plan.minors.length > 0 && <section className={`mhn-panel mhn-minor${minorOn ? ' is-unfold' : ''}`} data-news-minor={plan.minors.length}>
-      <button type="button" className="mhn-fold" data-news-fold={plan.minorKey} data-news-count="0" aria-expanded={minorOn} onClick={() => flip(plan.minorKey, plan.minors)}><b>細かい直し</b><small>{plan.minors.length}件</small><i aria-hidden="true"/></button>
-      {minorOn && rows(plan.minors)}</section>;
-    if (plan.fold) {
-      const { top, panels } = plan.fold;
-      return <>
-        {top.length > 0 && <div className="mhn-top" data-news-top={top.length}>{cards(top)}</div>}
-        <div className="mhn-folds">{panels.map(p => { const on = unfolded.has(p.key); const all = [...p.bigs, ...p.entries]; return (
-          <section key={p.key} className={`mhn-panel${on ? ' is-unfold' : ''}`} data-changelog-group={p.groupId}>
-            <button type="button" className="mhn-fold" data-news-fold={p.key} data-news-count={p.count} aria-expanded={on} onClick={() => flip(p.key, all)}>
-              {art(p.groupId)}<b>{changelogGroupInfo(p.groupId).label}</b>{all.some(isNew) && <em className="mhn-new">NEW</em>}<small>{p.count}件</small><i aria-hidden="true"/></button>
-            {on && p.bigs.length > 0 && <div className="mhn-in">{cards(p.bigs)}</div>}
-            {on && rows(p.entries)}
-          </section>); })}</div>
-        {minorRow}
-      </>;
-    }
-    const bigs = plan.blocks.filter(b => b.kind === 'big').map(b => b.entry);
-    return <>
-      {bigs.length > 0 && cards(bigs)}
-      {plan.blocks.filter(b => b.kind === 'panel').map(p => (
-        <section key={p.key} className="mhn-panel" data-changelog-group={p.groupId}><header>{art(p.groupId)}<b>{changelogGroupInfo(p.groupId).label}</b></header>{rows(p.entries)}</section>))}
-      {minorRow}
-    </>;
-  };
-  if (tab === 'event') {
-    if (!eventCards.length) return <p className="mh-changelog-empty" data-changelog-event-empty>いま開催中・開催予定のイベントはありません。</p>;
-    const news = new Set(eventUnreadIds || []);
-    return <div className="mhn" data-news-board="event"><div style={{ height: 12 }}/><div className="mhn-bigs">{eventCards.map(entry => <NewsBigCard key={entry.id} entry={entry} open={openId === entry.id} isNew={news.has(entry.id)}
-      event={{ badge: changelogEventUpcoming(entry, clock) ? '開催予定' : '開催中', remain: changelogEventRemainLabel(entry, clock), period: changelogEventPeriodLabel(entry) }}
-      onToggle={() => { if (openId !== entry.id) onEventSeen(entry.id); toggle(entry.id); }} detail={openId === entry.id ? detailOf(entry) : null}/>)}</div></div>;
-  }
-  return (
-    <div className="mhn" data-news-board={tab}>
-      {pinApart && <section data-news-pin={pinned.length}><h4 className="mhn-h is-fresh">注目のお知らせ</h4>{drawPlan({ fold: { top: pinned, panels: [] }, minors: [] })}</section>}
-      {fresh.length > 0 && <section data-news-fresh={fresh.length}><div className="mhn-hd"><h4 className="mhn-h is-fresh">新しいお知らせ<small>{freshAll > fresh.length ? `新しい方から${fresh.length}件` : `${fresh.length}件`}</small></h4>
-        {onReadAll && <button type="button" className="mhn-all" data-news-read-all onClick={() => setAskAll(true)}><span>全部読んだことにする</span></button>}</div>{drawPlan(freshPlan)}</section>}
-      {askAll && <NewsReadAllAsk text="イベントと不具合情報の「NEW」も消えます。" onClose={() => setAskAll(false)} onYes={onReadAll}/>}
-      {shown.map(d => <section key={d.day}><h4 className="mhn-h" data-changelog-day={d.day}>{newsDayLabel(d.day)}</h4>{drawPlan(d.plan)}</section>)}
-      {more ? <div ref={endRef} data-news-more style={{ height: 1 }}/> : <div className="mhn-end" data-changelog-end>ここまでです</div>}
-    </div>
-  );
+  return <div className="mhn" data-news-board="event"><div style={{ height: 12 }}/><div className="mhn-bigs">{eventCards.map(entry => { const open = openId === entry.id; return <NewsBigCard key={entry.id} entry={entry} open={open} isNew={news.has(entry.id)}
+    event={{ badge: changelogEventUpcoming(entry, clock) ? '開催予定' : '開催中', remain: changelogEventRemainLabel(entry, clock), period: changelogEventPeriodLabel(entry) }}
+    onToggle={() => { if (!open) onSeen(entry.id); onOpen(open ? null : entry.id); }} detail={open ? <NewsDetail entry={entry} onZoom={onZoom} onHelp={onHelp} onFold={fold}/> : null}/>; })}</div></div>;
 };
+const NewsBoard = (props) => (props.tab === 'event' ? <NewsEventBoard {...props}/> : <NewsPlaysBoard {...props}/>);
