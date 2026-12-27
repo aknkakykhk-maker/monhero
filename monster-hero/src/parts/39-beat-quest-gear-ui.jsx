@@ -140,12 +140,12 @@ const BQG_ITEM_OWN_ART = Object.freeze({ kiki_ribbon_n: BQG_KIKI_RIBBON_ART, kik
 // rank … 位(1〜10)。無ければその品が当たる位(beatQuestGearRankOf)。表に無い位はいちばん上の絵
 const bqgArmorArt = (baseId, rank = 0) => {
   const b = BEAT_QUEST_GEAR_BY_ID[baseId]; if (!b) return '';
-  const r = Number.isInteger(rank) && rank >= 1 ? rank : (typeof beatQuestGearRankOf === 'function' ? beatQuestGearRankOf({ base: baseId, from: 'quest' }) : 0) || 1;
+  const r = Number.isInteger(rank) && rank >= 1 ? rank : (typeof beatQuestGearArtRankOf === 'function' ? beatQuestGearArtRankOf({ base: baseId, from: 'quest' }) : 0) || 1;
   const pick = (set) => set[Math.min(set.length, r) - 1];
   if (BQG_ITEM_OWN_ART[baseId]) return pick(BQG_ITEM_OWN_ART[baseId]);
   if (typeof BEAT_QUEST_ARMOR_FORM_OF === 'undefined') return '';
   const form = BEAT_QUEST_ARMOR_FORM_OF[baseId], slot = (typeof BEAT_GEAR_QUEST_SLOT_MOVE !== 'undefined' && BEAT_GEAR_QUEST_SLOT_MOVE[baseId]) || b.slot;
-  const set = form && BEAT_QUEST_ARMOR_FORMS[slot] && BEAT_QUEST_ARMOR_FORMS[slot].includes(form) ? BQG_ARMOR_ART[`${slot}-${form}`] : null;
+  const set = form && BEAT_QUEST_ARMOR_FORMS[slot] && BEAT_QUEST_ARMOR_FORMS[slot].includes(form) ? BQG_ARMOR_ART[BEAT_QUEST_ARMOR_ART_FROM[baseId] || `${slot}-${form}`] : null;
   return set ? pick(set) : '';
 };
 const BeatQuestItemArt = ({ baseId, deferArt = false, rank = 0, className = '' }) => {
@@ -189,12 +189,11 @@ const BQG_WEAPON_ART = Object.freeze({
   scythe: Object.freeze(['images/beat-quest-weapons/scythe-N.webp', 'images/beat-quest-weapons/scythe-U.webp', 'images/beat-quest-weapons/scythe-R.webp', 'images/beat-quest-weapons/scythe-L.webp', 'images/beat-quest-weapons/scythe-t05.webp', 'images/beat-quest-weapons/scythe-t06.webp', 'images/beat-quest-weapons/scythe-t07.webp', 'images/beat-quest-weapons/scythe-t08.webp', 'images/beat-quest-weapons/scythe-t09.webp', 'images/beat-quest-weapons/scythe-t10.webp', 'images/beat-quest-weapons/scythe-t11.webp', 'images/beat-quest-weapons/scythe-t12.webp', 'images/beat-quest-weapons/scythe-t13.webp', 'images/beat-quest-weapons/scythe-t14.webp']),
 });
 //   ボス専用武器(39-beat-quest-unique.jsx)は、専用の絵と名前
-//   新しい武器(持ち主の種族 sp が無い)は、装備ランクⅣまではレア度の絵(ふつう・レア・エピック・伝説)、Ⅴからは装備ランクの絵
-// 絵の番号(1〜14)。装備ランク4まではレア度で、5から上は装備ランクで選ぶ。品名(beatQuestArmItemName)もこの番号で引く
-const bqgWeaponArtNo = (w) => { const tier = beatQuestWeaponTierOf(w), r = w.sp || tier > 4 ? -1 : ['N', 'U', 'R', 'L'].indexOf(w.rarity); return r >= 0 ? r + 1 : tier; };
+// 絵の番号(1〜14)= 装備ランク。品名(beatQuestArmItemName)もこの番号で引く。レア度は札の枠の色と光で見せる(r1215-010・r1226-295)
+const bqgWeaponArtNo = (w) => beatQuestWeaponTierOf(w);
 const bqgWeaponArt = (w) => { const u = typeof beatQuestUqArt === 'function' && beatQuestUqArt(w), a = w && BQG_WEAPON_ART[w.form]; return u ? u : a && a.length ? a[Math.min(bqgWeaponArtNo(w), a.length) - 1] : ''; };
 // 新しい武器の品名「銀細工の槌」(r1223-409)。絵と同じ番号で引く。指揮棒は、仲間の「タクト」とまぎれないように言い換える
-const beatQuestArmItemName = (w) => { const u = typeof beatQuestUqOf === 'function' && beatQuestUqOf(w), l = w && BEAT_QUEST_WEAPON_TIERS[w.form]; return u ? u.name : l ? (l[Math.min(bqgWeaponArtNo(w), l.length) - 1] || '').replace('タクト', '指揮棒') : beatQuestArmKindName(w || {}); };
+const beatQuestArmItemName = (w) => { const u = typeof beatQuestUqOf === 'function' && beatQuestUqOf(w), g = typeof beatQuestArmGiftName === 'function' ? beatQuestArmGiftName(w) : '', l = w && BEAT_QUEST_WEAPON_TIERS[w.form]; return u ? u.name : g ? g : l ? (l[Math.min(bqgWeaponArtNo(w), l.length) - 1] || '').replace('タクト', '指揮棒') : beatQuestArmKindName(w || {}); };
 // 武器の絵(札の中)。読めなかったら仮の SVG に戻す
 const BeatQuestWeaponArt = ({ w }) => {
   const src = bqgWeaponArt(w);
@@ -831,7 +830,7 @@ const bqgRealRarity = (it) => (
   (typeof beatQuestArmorRarityOf === 'function' && beatQuestArmorRarityOf(it)) || it.rarity || (BEAT_QUEST_GEAR_BY_ID[it.base] || {}).rarity || 'N'
 );
 // 絵を引く位(位の付いた品はその位・今の品はその品が当たる位)
-const bqgRank = (it) => (typeof beatQuestGearRankOf === 'function' ? beatQuestGearRankOf({ ...it, from: it && it.from ? it.from : 'quest' }) : 0);
+const bqgRank = (it) => (typeof beatQuestGearArtRankOf === 'function' ? beatQuestGearArtRankOf({ ...it, from: it && it.from ? it.from : 'quest' }) : 0);
 const bqgArmorTier = (it) => typeof beatQuestArmorTierOf === 'function' ? beatQuestArmorTierOf(it) : null;
 const bqgPct = (v) => Math.round((Number(v) || 0) * 100);
 // 札の右下に出す差(その子がいま付けている物に対して)。攻撃の差を先に、無ければ体力・防御。差が無ければ 0
