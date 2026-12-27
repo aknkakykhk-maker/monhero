@@ -204,7 +204,7 @@ const beatQuestGuidePlace = ({ tap, at, pad = 4, box, vw, vh, head = 0, keep = [
       const by = clamp(ay + (AH - box.h) / 2, 4, vh - 4 - box.h), near = up ? by + box.h <= a.t : by >= a.b, spots = [];
       if (near) spots.push([ax + AW + 4, by, 0], [ax - 4 - box.w, by, 0]);
       [0, 12, 24, 36, 56, 80, 104].forEach((d) => spots.push([clamp(ax + AW / 2 - box.w / 2, X0, X1 - box.w), up ? ay - box.h - 4 - d : ay + AH + 4 + d, 0.25 + d / 200])); // 横に入らない時は、矢印の先へ積む
-      spots.forEach(([x, y, c]) => { if (fits(x, y, box.w, box.h)) take(over(x, y, box.w, box.h) + over(ax + 6, ay, AW - 12, AH) * 0.5 /* 矢印の絵の、左右の余白は数えない */ + side + c, { bubble: [x, y], arrow: [ax, ay], up }); });
+      spots.forEach(([x, y, c]) => { if (fits(x, y, box.w, box.h)) take(over(x, y, box.w, box.h) + over(ax + 9, ay, AW - 18, AH) * 0.5 /* 矢印の絵の、左右の余白は数えない */ + side + c, { bubble: [x, y], arrow: [ax, ay], up }); });
     }
     if (!best) { const up = a.t > vh - a.b, ax = clamp((a.l + a.r) / 2, 26, vw - 26) - AW / 2; best = { bubble: [clamp(ax + AW + 4, X0, Math.max(X0, X1 - box.w)), clamp(up ? a.t - box.h - 4 : a.b + 4, 4, Math.max(4, vh - 4 - box.h))], arrow: [ax, clamp(up ? a.t - AH - 3 : a.b + 3, 2, vh - AH - 2)], up }; }
     return best;
