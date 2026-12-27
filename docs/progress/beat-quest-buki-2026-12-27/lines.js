@@ -15,7 +15,7 @@ hammer:['もちこね打ち|ほかほかもちこね|超ガッチョ|超ガッ�
 chakram:['おはぎころがし|おはぎなだれ|もっちゃん|もっさまん|19|20|perWeak:.15','花びら輪なげ|桜の輪おどり|さくら吹雪|枝垂ざくら|20|20|calm:25'],
 flute:['春風のしらべ|花かごのしらべ|+桜もちの宴|+桜もちの宴|0|26|regen:.05 teamGuts:10 t:4'],
 stick:['もち太鼓のかけ声|みこしのかけ声|もちつき応援と同じ|もちつき応援と同じ|12|14|atkUp:.08 t:3'],
-bell:['よもぎもちの差し入れ|あんころもちの差し入れ|+桜もちの宴|+桜もちの宴|0|20|heal:.16'],
+bell:['よもぎもちどうぞ|あんころもちどうぞ|+桜もちの宴|+桜もちの宴|0|20|heal:.16'],
 gauntlet:['花びらの生けがき|満開の生けがき|+桜の花守り|+桜の花守り|0|14|defUp:.14 t:3']},
 Tiger:{
 greatsword:['ブリザード*|白銀の吹雪牙|ブリザード|ブリザード|29|42|stagger:.3'],
@@ -55,7 +55,7 @@ module.exports={KIND,L,GIFT,parse,SAY};
 if(require.main===module){const T=require('./techs.js').T,OWN={Mocchi:['もんた','もちき'],Tiger:['かみつき','ひっかき'],Suezo:['しっぽアタック','ツバはき']};
 const src=require('fs').readFileSync(__dirname+'/../../../monster-hero/src/parts/39-beat-quest-bout.jsx','utf8'),mv=(sp)=>new Set(new RegExp(`\\n  ${sp}: \\['beat-quest-[a-z]+', '([^']+)'`).exec(src)[1].split(' '));let n=0,nw=0,bad=[];
 for(const sp in L){const G=GIFT[sp],all=[...OWN[sp],...Object.values(G).map((x)=>x[0].replace('*','')),...Object.values(T[sp]).flatMap((s)=>s.split('|').map((x)=>x.replace('*','')))],M=mv(sp);
-for(const f in L[sp]){if(!T[sp][f])bad.push(`${sp} ${f} 持てない`);if(L[sp][f].length+1!==KIND[f].length)bad.push(`${sp} ${f} 数`);for(const s of L[sp][f]){n++;const r=parse(s);for(const x of [r.a,r.b]){const y=x.replace('*','');if(!x.endsWith('*'))nw++;if(all.includes(y))bad.push(`${sp} ${y} 重なり`);all.push(y);if([...y].length>11)bad.push(`${sp} ${y} 長い`)}if(/^[大超]/.test(r.b)&&r.b.slice(1)===r.a)bad.push(r.b);for(const m of [r.ma,r.mb])if(!m.startsWith('+')&&!m.includes('と同じ')&&!M.has(m))bad.push(`${sp} 動き ${m}`)}}
+for(const f in L[sp]){if(!T[sp][f])bad.push(`${sp} ${f} 持てない`);if(L[sp][f].length+1!==KIND[f].length)bad.push(`${sp} ${f} 数`);for(const s of L[sp][f]){n++;const r=parse(s);for(const x of [r.a,r.b]){const y=x.replace('*','');if(!x.endsWith('*'))nw++;if(all.includes(y))bad.push(`${sp} ${y} 重なり`);all.push(y);if([...y].length>9)bad.push(`${sp} ${y} 長い`)}if(/^[大超]/.test(r.b)&&r.b.slice(1)===r.a)bad.push(r.b);for(const m of [r.ma,r.mb])if(!m.startsWith('+')&&!m.includes('と同じ')&&!M.has(m))bad.push(`${sp} 動き ${m}`)}}
 for(const f in T[sp])if(!L[sp][f])bad.push(`${sp} ${f} 抜け`)}
 for(const sp in T){const a=[...OWN[sp],...Object.values(GIFT[sp]).map((x)=>x[0].replace('*','')),...Object.values(T[sp]).flatMap((s)=>s.split('|').map((x)=>x.replace('*','')))];a.forEach((x,i)=>{if(a.indexOf(x)!==i)bad.push(`${sp} ${x} 1つめの系統と重なり`)})}
 console.log('足す系統',n,'新しい名前',nw,'問題',bad)}
