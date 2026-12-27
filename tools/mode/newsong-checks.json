@@ -28,9 +28,11 @@
     "mode/rhythm-chart-rev28-check.js",
     "mode/rhythm-released-chart-lock-check.js",
     "mode/rhythm-assistant-session-check.js",
+    "mode/beat-quest-song-beats-check.js",
+    "mode/beat-quest-song-chart-check.js",
     "changelog/song-art-notice-check.js",
     "mode/rhythm-lyric-cards-check.js",
     "mode/rhythm-scroll-fx-check.js"
   ],
-  "separate": ["mode/rhythm-stall-check.js", "mode/rhythm-singularity-check.js", "audio/rhythm-loudness-check.js"]
+  "separate": ["mode/beat-quest-clip-align-check.js", "mode/rhythm-stall-check.js", "mode/rhythm-singularity-check.js", "audio/rhythm-loudness-check.js"]
 }

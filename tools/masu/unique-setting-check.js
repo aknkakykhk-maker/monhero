@@ -176,7 +176,8 @@ check('技ごとに 現在名・Lv・初期技表示・初期技に設定・並�
 check('並べ替えはドラッグに頼らずタップできる（↑↓ボタン）',
   sheet.includes('>↑</button>') && sheet.includes('>↓</button>') && !/onDragStart|draggable/.test(sheet));
 check('スマホで押せる大きさ（44px以上）を確保している',
-  (sheet.match(/min-h-\[4[4-9]px\]|min-h-\[[5-9]\dpx\]/g) || []).length >= 4);
+  (sheet.match(/className="mh-win-btn"/g) || []).length === 3 && (sheet.match(/<ModalSheetButton /g) || []).length === 2
+  && /\.mh-win-btn\{min-height:44px/.test(source) && /\.mh-msheet-btn\{[^}]*min-height:44px/.test(source));
 check('「初期状態に戻す」がある', sheet.includes('data-unique-setting-reset') && sheet.includes('初期状態に戻す'));
 check('固有技Lvを変えないと画面にも書いてある', sheet.includes('固有技Lvと固有技Pは変わりません'));
 

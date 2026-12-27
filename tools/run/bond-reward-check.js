@@ -74,7 +74,7 @@ check('既存不足分はreconcileMasuPointsで不足分だけ補填', repairedO
 check('reconcileMasuPointsを再実行しても二重付与しない', repairedTwice.distAptPoints === repairedOnce.distAptPoints);
 check('両チケットが共通処理を使い結果表示に実付与量を渡す',
   /const result = applyBondXpGain\(masu, gain\)/.test(source)
-    && source.includes('強化ポイント +{preview.gainedPoints}')
+    && source.includes("['強化ポイント', `+${preview.gainedPoints}")
     && /id:'training_ticket'[^\n]*bondXp:15/.test(fs.readFileSync(path.join(TOOLS_DIR, '..', 'monster-hero', 'data', 'breeder.js'), 'utf8'))
     && /id:'training_ticket_l'[^\n]*bondXp:150/.test(fs.readFileSync(path.join(TOOLS_DIR, '..', 'monster-hero', 'data', 'breeder.js'), 'utf8')));
 

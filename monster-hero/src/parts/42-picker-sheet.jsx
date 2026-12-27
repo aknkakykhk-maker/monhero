@@ -15,49 +15,37 @@
 //   chips        … [{ id, label, count }]。chip が選ばれている id、onChip で切り替え
 //   footerExtra  … 一覧の下・閉じるの上に置くもの(鍵の説明など。省略可)
 //   onClose      … 閉じる(背景を押しても閉じる)
+//   stone        … 石の色(ModalSheet と同じ。助手の着替えは 'pink')
+// 箱・題の帯・閉じるは共通の窓 ModalSheet。中の並びは 42-refresh-windows.jsx の .mh-pick(低い横の画面は、左に検索など・右に一覧)
 const PickerSheet = ({ title, note = '', preview = null, search = '', onSearch = null, searchPlaceholder = '名前で探す',
-  chips = null, chip = null, onChip = null, footerExtra = null, onClose, accent = 'border-indigo-500', dataPicker = '', children }) => (
-  <div {...(dataPicker ? { 'data-picker-sheet': dataPicker } : {})} className="fixed inset-0 flex items-end justify-center" role="dialog" aria-modal="true" aria-label={title}
-    onClick={onClose} style={{ position: 'fixed', inset: 0, backgroundColor: 'rgba(0,0,0,0.92)', zIndex: 90000 }}>
-    <div onClick={(event) => event.stopPropagation()} data-picker-box className={`flex w-full max-w-md flex-col rounded-t-3xl border-2 border-b-0 ${accent} bg-slate-900 shadow-2xl`}
-      style={{ maxHeight: '94%', paddingBottom: 'max(12px, env(safe-area-inset-bottom))' }}>
-      <div data-picker-head className="shrink-0 px-4 pb-2 pt-4">
-        <h3 className="text-center text-lg font-black text-white">{title}</h3>
-        {note ? <p className="mt-0.5 text-center text-[10px] font-bold leading-tight text-slate-400">{note}</p> : null}
-        {preview ? <div data-picker-preview className="mt-3 flex items-center justify-center gap-3 rounded-2xl border border-white/10 bg-black/30 px-3 py-2">{preview}</div> : null}
-        {onSearch ? (
-          <input type="search" value={search} onChange={(event) => onSearch(event.target.value.slice(0, 20))} data-picker-search
-            placeholder={searchPlaceholder} aria-label={searchPlaceholder} autoComplete="off" spellCheck={false}
-            className="mt-3 min-h-[44px] w-full rounded-xl border border-white/15 bg-black/40 px-3 text-[13px] font-bold text-white placeholder:text-slate-500"/>
-        ) : null}
-        {Array.isArray(chips) && chips.length > 0 ? (
-          <div role="tablist" className="mt-2 flex gap-1.5 overflow-x-auto pb-0.5 mh-scroll">
-            {chips.map((c) => {
-              const on = c.id === chip;
-              return (
-                <button key={c.id} type="button" role="tab" aria-selected={on} data-picker-chip={c.id} onClick={() => onChip && onChip(c.id)}
-                  className={`min-h-[36px] shrink-0 whitespace-nowrap rounded-full border px-3 text-[11px] font-black active:scale-95 ${on ? 'border-amber-300 bg-amber-400 text-slate-950' : 'border-white/15 bg-slate-800 text-slate-300'}`}>
-                  {c.label}{typeof c.count === 'number' ? <span className={`ml-1 text-[10px] ${on ? 'text-slate-800' : 'text-slate-500'}`}>{c.count}</span> : null}
-                </button>
-              );
-            })}
-          </div>
-        ) : null}
-      </div>
-      <div className="min-h-0 flex-1 overflow-y-auto px-4 pb-2 mh-scroll" data-picker-body>{children}</div>
-      {footerExtra ? <div data-picker-extra className="shrink-0 px-4 pt-1">{footerExtra}</div> : null}
-      <div data-picker-foot className="shrink-0 px-4 pt-2">
-        <button type="button" onClick={onClose} className="min-h-[48px] w-full rounded-xl bg-slate-800 py-3 text-xs font-bold text-slate-300 active:scale-[.98]">閉じる</button>
-      </div>
+  chips = null, chip = null, onChip = null, footerExtra = null, onClose, stone = '', dataPicker = '', children }) => (
+  <ModalSheet title={title} size="full" stone={stone} zIndex={90000} onClose={onClose} dataProps={dataPicker ? { 'data-picker-sheet': dataPicker } : null} bodyClassName="mh-pick">
+    <div data-picker-head>
+      {note ? <p className="mh-pick-note" style={JA_WRAP_STYLE}>{jaWrap(note)}</p> : null}
+      {preview ? <div data-picker-preview>{preview}</div> : null}
+      {onSearch ? (
+        <input type="search" value={search} onChange={(event) => onSearch(event.target.value.slice(0, 20))} data-picker-search
+          placeholder={searchPlaceholder} aria-label={searchPlaceholder} autoComplete="off" spellCheck={false}/>
+      ) : null}
+      {Array.isArray(chips) && chips.length > 0 ? (
+        <div role="tablist" className="mh-pick-chips mh-scroll">
+          {chips.map((c) => (
+            <button key={c.id} type="button" role="tab" aria-selected={c.id === chip} data-picker-chip={c.id} onClick={() => onChip && onChip(c.id)}>
+              {c.label}{typeof c.count === 'number' ? <span>{c.count}</span> : null}
+            </button>
+          ))}
+        </div>
+      ) : null}
     </div>
-  </div>
+    <div className="mh-scroll" data-picker-body>{children}</div>
+    {footerExtra ? <div data-picker-extra>{footerExtra}</div> : null}
+  </ModalSheet>
 );
 // 一覧の中の見出し(グリッドの全幅を使う)。件数も出す
 const PickerGroupLabel = ({ children, count = null }) => (
-  <div className="col-span-full flex items-baseline gap-2 px-0.5 pt-2 first:pt-0">
-    <h4 className="text-[11px] font-black tracking-wider text-amber-300">{children}</h4>
-    {typeof count === 'number' ? <span className="text-[10px] font-bold text-slate-500">{count}</span> : null}
-    <span className="h-px flex-1 bg-white/10" aria-hidden="true"></span>
+  <div className="mh-win-h col-span-full !mb-0 pt-2 first:pt-0">
+    <h4>{children}</h4>
+    {typeof count === 'number' ? <b>{count}</b> : null}
   </div>
 );
 // 選ばれている印(チェックの丸)。文字を足さず、絵だけで示す
