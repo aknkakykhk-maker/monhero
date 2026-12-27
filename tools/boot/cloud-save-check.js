@@ -99,7 +99,7 @@ const makeDevice = (initial, shared = null) => {
     mhApplyBackupRestore: (data, keys) => { applied.push(keys.slice()); keys.forEach(k => ls.setItem(k, data[k])); return { veteran: true }; },
   };
   vm.createContext(ctx);
-  vm.runInContext(authSrc + '\n' + saveSrc + '\nthis.api={mhCloudAutoBackup,mhCloudSetAuto,mhCloudBackupNow,mhCloudRestore,mhCloudKeepLocal,mhCloudForget,mhCloudReadSlots,cloudReadState,cloudEncode,cloudDecode,cloudCollectLocal,cloudAheadSide,cloudSummaryOf};', ctx);
+  vm.runInContext(authSrc + '\n' + saveSrc + '\nthis.api={cloudHoldAuto,mhCloudAutoBackup,mhCloudSetAuto,mhCloudBackupNow,mhCloudRestore,mhCloudKeepLocal,mhCloudForget,mhCloudReadSlots,cloudReadState,cloudEncode,cloudDecode,cloudCollectLocal,cloudAheadSide,cloudSummaryOf};', ctx);
   ls.setItem('mhcloud_auth_v1', JSON.stringify({ v: 1, access_token: 'AT', refresh_token: 'RT', expires_at: 9e9, user_id: UID, providers: ['google'] }));
   return { api: ctx.api, store, applied, pendingTimers, ls, win: ctx.window };
 };
@@ -437,6 +437,27 @@ const run = async () => {
   const s1 = await S.api.mhCloudBackupNow();
   check('丸ごと移した端末が預けても、もう一方の端末のクラウドを上書きしない', r2.ok && !s1.ok && s1.reason === 'conflict' && JSON.stringify(server.rows.latest) === cloudR);
   await ownRevision(check);
+  // ---- 端末のデータを読めないまま始めた時(cloudHoldAuto): クラウドの元のデータを上書きしない ----
+  for (const signedOut of [false, true]) {
+    server.rows = {}; server.objects.clear();
+    const H = makeDevice({ mh_gold: '500', mh_masu_mons: '[{"id":"m"}]' });
+    await H.api.mhCloudBackupNow();
+    const cloud = JSON.stringify(server.rows.latest), auth = H.store.get('mhcloud_auth_v1');
+    if (signedOut) H.store.delete('mhcloud_auth_v1');
+    H.api.cloudHoldAuto();
+    H.store.set('mhcloud_auth_v1', auth); H.store.set('mh_gold', '4'); H.store.set('mh_masu_mons', '[]');
+    const st = JSON.parse(H.store.get('mh_cloud_backup_v1')); H.store.set('mh_cloud_backup_v1', JSON.stringify({ ...st, lastAt: 0 }));
+    const auto = await H.api.mhCloudAutoBackup('t'), now = await H.api.mhCloudBackupNow();
+    const n = signedOut ? '2' : '1';
+    check(`読めないまま始めた時(${n}): 自動でも「いま保存する」でも、クラウドを上書きせず、選んでもらう`, !auto.ok && !now.ok && now.reason === 'conflict' && JSON.stringify(server.rows.latest) === cloud && !!H.api.cloudReadState().conflictRev);
+    const keep = await H.api.mhCloudKeepLocal();
+    const kept = server.rows.not_chosen && (await H.api.cloudDecode(server.objects.get(server.rows.not_chosen.object_path))).data.mh_gold;
+    check(`読めないまま始めた時(${n}): 「この端末」を選んでも、元のデータは控えに残る`, keep.ok && kept === '500');
+  }
+  { // 1度も預けていない端末は、つなぐ前のまま
+    const N = makeDevice({ mh_gold: '1' }); N.store.delete('mhcloud_auth_v1'); N.api.cloudHoldAuto();
+    check('連携も預けた記録も無い端末では、何もしない', !N.store.has('mh_cloud_backup_v1'));
+  }
   check('形の壊れた状態でも自動は入のまま読む', (() => { D.store.set('mh_cloud_backup_v1', '{"auto":"x"}'); return true; })() && D.api.cloudReadState().auto === true);
 };
 

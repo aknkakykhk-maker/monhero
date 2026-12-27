@@ -55,7 +55,7 @@ const beatQuestSeSoon = (ok = null) => { const t = performance.now(); return () 
 const beatQuestSeNow = (src, opts, mem, waitMs = BEAT_QUEST_SE_WAIT_MS) => {
   let state = 'wait'; const kind = /\/se-(?:bq-g-|mb-guard|mb-p-bell|mb-p-glass|bt-guard)/.test(src) ? 'guard' : /\/se-(?:bq-h-|bq-k-(?!quake)|bq-foe-hit|bq-boss-slam|bt2-|bt-(?!guard|magic-cast|swing|card)|ms-strike|ms-slash)/.test(src) ? 'hit' : '';
   Promise.resolve(Audio_.fgPlaySeFile(src, { ...opts, now: true, wanted: () => { if (state === 'late') return false; state = 'on'; return true; } })).catch(() => {});
-  setTimeout(() => { if (state !== 'wait') return; state = 'late'; const t = performance.now(); if (!kind || src === BEAT_QUEST_SE_SPARE[kind] || t - (mem[kind] || -1e9) < BEAT_QUEST_SE_SPARE_GAP_MS) return; mem[kind] = t; mem.n = (mem.n || 0) + 1; Audio_.fgPlaySeFile(BEAT_QUEST_SE_SPARE[kind], { db: Math.max(-12, Number(opts.db) || 0), now: true }); }, waitMs);
+  setTimeout(() => { if (state !== 'wait') return; state = 'late'; const t = performance.now(); if (!kind || src === BEAT_QUEST_SE_SPARE[kind] || t - (mem[kind] || -1e9) < BEAT_QUEST_SE_SPARE_GAP_MS) return; mem[kind] = t; mem.n = (mem.n || 0) + 1; Audio_.fgPlaySeFile(BEAT_QUEST_SE_SPARE[kind], { db: Math.max(-12, Number(opts.db) || 0), now: true, wanted: beatQuestSeSoon() }); }, waitMs); // 代わりの音まで届いていなければ、後から届いても鳴らさない
 };
 // この戦いの、隊と敵の技に要る音だけを先に読む
 // 1つの技に要る音(前の場面で出る技だけ。サクセスの舞台で描ける技は空。その分は BEAT_QUEST_BOUT.seOf)
