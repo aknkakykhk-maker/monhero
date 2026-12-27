@@ -124,7 +124,13 @@ const check = (name, ok, detail = '') => { console.log(`${ok ? 'OK' : 'NG'}: ${n
     const saved = await page.evaluate(() => ({ st: JSON.parse(localStorage.getItem('mh_raid_jack_v1') || 'null'), gifts: JSON.parse(localStorage.getItem('mh_gifts') || '[]') }));
     console.log('INFO', JSON.stringify(saved.st), saved.gifts.map((g) => g.id + ':' + (g.claimedAt ? 'got' : 'new')).join(','));
     check('倒した印は空のまま(取り下げたあとに、報酬が作り直されない)', saved.st && saved.st.b.defeated.length === 0 && saved.st.b.total === 0);
-    check('受け取っていない初討伐ギフト(中級・上級)が取り下げられ、受け取った初級と、ほかのギフトは残る', saved.gifts.map((g) => g.id).join() === 'raid_jack_2026_clear_b1,other_gift_keep', saved.gifts.map((g) => g.id).join());
+    const ids = saved.gifts.map((g) => g.id), one = (id) => ids.filter((x) => x === id).length, start = ['raid_jack_2026_clear_b1', 'raid_jack_2026_clear_b2', 'raid_jack_2026_clear_b3', 'other_gift_keep'];
+    check('受け取っていない初討伐ギフト(中級・上級)が取り下げられ、受け取った初級と、ほかのギフトは残る', one('raid_jack_2026_clear_b1') === 1 && one('other_gift_keep') === 1 && !one('raid_jack_2026_clear_b2') && !one('raid_jack_2026_clear_b3') && !!saved.gifts.find((g) => g.id === 'raid_jack_2026_clear_b1').claimedAt && !saved.gifts.find((g) => g.id === 'other_gift_keep').claimedAt, ids.join());
+    // 起動で届いた物を、取り下げの書き込みで消さない。「届けた」印だけが残ると、二度と届かない(2026-12-27)
+    const delivered = { mh_raid_jack_frame_gift_v1: 'raid_jack_2026_frame_gift', mh_sorashido_gift_v1: 'sorashido_join_gift_2026_10_27', mh_rhythm_grand_open_gift_v1: 'monhiro_beat_grand_open_all_v1' };
+    const marked = await page.evaluate((keys) => keys.filter((k) => { try { return !!JSON.parse(localStorage.getItem(k) || 'null'); } catch { return false; } }), Object.keys(delivered));
+    check('起動で届いたギフトは、取り下げの後にも残る(「届けた」印が付いた3つが、ギフトの一覧にも在る)', marked.length === 3 && marked.every((k) => one(delivered[k]) === 1), JSON.stringify({ marked, ids }));
+    check('同じギフトが2つにならない', new Set(ids).size === ids.length, ids.join());
     check('受け取り済みの印は、受け取っていない中級・上級だけが外れ、受け取った初級は残る', saved.st && saved.st.claimed.join() === 'clear_b1', saved.st && saved.st.claimed.join());
     check('取り下げ済みの旗が立つ', saved.st && saved.st.giftsChecked === true && saved.st.repaired === true);
     check('実行時エラーが出ない', errors.length === 0, errors.join(' / '));
