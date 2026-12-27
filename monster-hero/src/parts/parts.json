@@ -585,6 +585,10 @@
       "role": "ビートクエストの長い名前と小さい画面の決まり: 名前の字の幅を渡す beatQuestNmFit・送れる欄の印 beatQuestMoreRef・戦いの札と見出しの置き方 BQ_FIT_CSS・装備の見比べ BQG_FIT_CSS と BQG_FIT_WIDE_CSS。戦いと装備の画面の style の最後に足す"
     },
     {
+      "file": "39-beat-quest-loot.jsx",
+      "role": "ビートクエストの戦いに勝った後の「戦利品を1つ選ぶ」(r1226-223): 札 BeatQuestLoot・今の装備との見比べ beatQuestLootFits・見た目 BEAT_QUEST_LOOT_CSS。落ちる物と受け取りの計算は 80-screen-rhythm-quest.jsx のまま"
+    },
+    {
       "file": "39-beat-quest-rush-ui.jsx",
       "role": "ビートクエストのビートラッシュの演奏中の画面(r1223-390 案B 一騎打ち)と、始める beatQuestRushBegin・演奏へ渡す形 beatQuestRushConfig・曲の終わり beatQuestRushDone。計算は 39-beat-quest-rush.jsx・曲えらびは 60-app.jsx(レイドと同じ借り方)・受け取りは 39-beat-quest-auto-ui.jsx の beatQuestRushSettle(終わりの2行でつなぐ)"
     },
