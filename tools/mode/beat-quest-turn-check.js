@@ -305,7 +305,7 @@ ok('計算の部品は保存に触れない', !/storeSet|storeGet|localStorage/.
   ok('装備の保存は新しいキー2つだけ', Q.BEAT_QUEST_GEAR_KEY === 'mh_beat_quest_gear_v1' && Q.BEAT_QUEST_LOADOUT_KEY === 'mh_beat_quest_loadout_v1');
   // 12/17 ききのリボン4品(r1217-008・社長の選択 案b「割合と固定」)を足した。引き換えの無い攻めの品として、ききのリボンだけを名指しで外す
   { const KIKI = ['kiki_ribbon_n', 'kiki_ribbon_u', 'kiki_ribbon_r', 'kiki_ribbon_l'];
-    ok('装備は18品(11品 + 打楽器の組3品 + ききのリボン4品)・どれも得が書いてあり、数字だけの物は「ふつう」かセットの物・ききのリボンだけ', Q.BEAT_QUEST_GEAR_BASES.length === 18 && Q.BEAT_QUEST_GEAR_BASES.every((b) => b.gain && (b.cost || b.rarity === 'N' || b.set || KIKI.includes(b.id)))); }
+    ok('装備は18品(11品 + 打楽器の組3品 + ききのリボン4品)・どれも得が書いてあり、引き換えの無い物は「ふつう」かセットの物・ききのリボン・癒しの花(攻撃もできる形に変えた)だけ', Q.BEAT_QUEST_GEAR_BASES.length === 18 && Q.BEAT_QUEST_GEAR_BASES.every((b) => b.gain && (b.cost || b.rarity === 'N' || b.set || KIKI.includes(b.id) || b.id === 'heal_flower'))); }
   {
     // セット(設計書 §A-5 打楽器の組・r1211-038 追記13)
     const S = Q.BEAT_QUEST_SETS, perc = S.find((x) => x.id === 'perc');
@@ -468,7 +468,8 @@ ok('計算の部品は保存に触れない', !/storeSet|storeGet|localStorage/.
   }
   const hurtB = JSON.parse(JSON.stringify(b)); hurtB.members.forEach((m) => { m.hp = Math.round(m.hpMax / 2); }); hurtB.members[i].fx = { healer: 1 };
   const healed = Q.beatQuestTurnApply(hurtB, 1, tid);
-  ok('癒しの花: 攻撃の代わりに全員の体力が戻る', healed.dealt === hurtB.dealt && healed.members.every((m, k) => m.hp > hurtB.members[k].hp) && healed.log.slice(-1)[0].k === 'heal');
+  const noFlower = JSON.parse(JSON.stringify(hurtB)); noFlower.members[i].fx = {}; const same9 = Q.beatQuestTurnApply(noFlower, 1, tid);
+  ok('癒しの花: 攻撃はそのまま(花なしと同じダメージ)・全員のライフが少し戻り、記録にも残る', healed.dealt > hurtB.dealt && healed.dealt === same9.dealt && healed.members.every((m, k) => m.hp - same9.members[k].hp === Math.round(m.hpMax * 0.06)) && healed.log.slice(-1)[0].k === 'ally' && healed.log.slice(-1)[0].hl > 0);
   const sx = withFx({ streak: 1 }); sx.members[i].lastTech = tid;
   ok('連打の手甲: 同じ技を続けると威力 +6%', Math.abs((Q.beatQuestTurnApply(sx, 1, tid).dealt - b.dealt) - d0 * 1.06) <= 1);
   // 固有効果も含めた総ダメージの上限(窓口の答え 2026-12-12): 同じ系統は足し算・最後に上限・数字は BEAT_QUEST_GEAR_CAP だけ
@@ -625,7 +626,7 @@ ok('計算の部品は保存に触れない', !/storeSet|storeGet|localStorage/.
   let train = Q.beatQuestTurnStart({ party, boss: { ...boss, id: 'bq_train_hill' }, tier: 1 });
   train.run = { train: 'hill', step: 2 };
   for (let k = 0; k < 40 && !train.over; k++) train = advance(train, true);
-  ok('修行の主: 4ターンで倒せなければ時間切れ', train.over === 'time' && train.round === 4);
+  ok('修行の主: 5ターンで倒せなければ時間切れ', train.over === 'time' && train.round === 5);
   ok('今週のボス: 上限は4ターンのまま', Q.BEAT_QUEST_BOSS_ROUNDS === 4);
 }
 

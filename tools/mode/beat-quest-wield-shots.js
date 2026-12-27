@@ -3,7 +3,7 @@
 //   node tools/mode/beat-quest-wield-shots.js --out <dir> [--sizes 390x844,320x568,844x390] [--party Pixie:spear,Mia:sword,Undine:staff] [--tier 1] [--ep 1]
 //     [--scenes stand,tech,own,foe] [--only on|off] [--at -300,-60,60,260] [--patch] [--perf]
 //   stand 選ぶ画面 / tech 先頭の子が武器の技 / own 先頭の子が自分の技 / foe 敵の技を受ける(--own はり手 で技の名前)
-//   --film stand,tech,tech2,own,foe … 武器ありだけを、1コマ(1/30秒)ずつ続けて撮る。<out>/00000.jpg… と segs.json(場面の頭・当たり・鳴った音)。動画にするのは beat-quest-wield-film.py。party の武器は「sword+bow」で2本持てる(tech2 = 2本目の技)
+//   --film stand,tech,tech2,own,foe … 武器ありだけを、1コマ(1/30秒)ずつ続けて撮る。<out>/00000.jpg… と segs.json(場面の頭・当たり・鳴った音)。動画にするのは beat-quest-wield-film.py。party の武器は「sword+bow」で2本持てる(tech2 = 2本目の技)。「sword@3」で3つめの系統の技
 //   --ko … 敵も味方も体力1で撮る(とどめ・倒れる所)/ --miss … 演奏を全部ミスにする(攻撃を防げない)/ --down … 2番目・3番目の子が倒れている
 //   --dyed … 染めた色で撮る(--dye 'Suezo=custom:色相:彩度:明るさ,,…;Mocchi=…' で部位ごとの色を選ぶ。空は染めない)
 //   --patch … 組み立てずに、いまの 39-beat-quest-wield.jsx を画面へ流し込む(表と描き方の調整用。39-beat-quest-wield-grip.jsx も)/ --perf … 撮らずに重さを測る(CPU を4倍遅く・武器なし/あり)
@@ -21,7 +21,7 @@ const INIT = () => { const put = (k, v) => localStorage.setItem(k, JSON.stringif
 // 1戦を作る。side = 次に動く側・tech = 先頭の子の技(wa = 武器の技・ほかは名前)
 const BATTLE = async ([party, tier, ep, side, tech, on]) => {
   window.__mhBeatQuestWield = on; document.querySelectorAll('[data-event-story]').forEach((e) => { e.style.display = 'none'; });
-  const members = party.map(([sp]) => ({ sp, exp: 900, ...(window.__dyed ? { colors: (window.__dyeOf || {})[sp] || ['custom:130:80:50', 'custom:20:90:55', 'custom:280:70:60', 'custom:50:90:55', 'custom:200:85:55'] } : {}) })), items = party.flatMap(([, form], i) => form.split('+').map((f, j) => ({ uid: `a${i}${j ? 'x' : ''}`, form: f, rarity: 'N', tier, plus: 0, dup: 0 }))), plan = beatQuestRunPlan({ party: { members }, boss: beatQuestStoryBossOf(ep), seed: 11 }), k = plan.length - 1;
+  const members = party.map(([sp]) => ({ sp, exp: 900, ...(window.__dyed ? { colors: (window.__dyeOf || {})[sp] || ['custom:130:80:50', 'custom:20:90:55', 'custom:280:70:60', 'custom:50:90:55', 'custom:200:85:55'] } : {}) })), items = party.flatMap(([, form], i) => form.split('+').map((f, j) => ({ uid: `a${i}${j ? 'x' : ''}`, form: f.split('@')[0], ...(Number(f.split('@')[1]) > 1 ? { line: Number(f.split('@')[1]) } : {}), rarity: 'N', tier, plus: 0, dup: 0 }))), plan = beatQuestRunPlan({ party: { members }, boss: beatQuestStoryBossOf(ep), seed: 11 }), k = plan.length - 1;
   const b = beatQuestTurnStart({ party: { members }, boss: plan[k], tier: 2, equip: { arms: { v: 3, items }, armWield: Object.fromEntries(members.map((m, i) => [beatQuestMemberKey(m), [`a${i}`, /\+/.test(party[i][1]) ? `a${i}x` : null, null, null]])), armSlots: 2 }, progression: true });
   b.foe.hp = b.foe.hpMax = 99999; if (window.__ko) { b.foe.hp = 1; b.members.forEach((m) => { m.hp = 1; }); } if (window.__down) b.members.slice(1).forEach((m) => { m.hp = 0; }); b.run = { step: k, foes: plan, exp: 0, bossDealt: 0, ended: false, gained: 0, seed: 11, story: ep, ch: 1 };
   const own = beatQuestTechsOf(members[0].sp), id = /^wa/.test(tech) ? (tech === 'wa' ? 'wa:a0' : 'wa:a0x') : ((own.find((t) => t.name === tech) || own[0]).chartId || (own.find((t) => t.name === tech) || own[0]).id); b.members[0].techs = tech === 'wa' ? ['wa:a0', own[0].chartId || own[0].id] : tech === 'wa2' ? ['wa:a0x', 'wa:a0'] : [id, 'wa:a0'];

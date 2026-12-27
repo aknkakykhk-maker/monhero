@@ -96,7 +96,7 @@ const beatQuestCraftPay = (s, needs, make) => {
   const left = beatQuestMatsAdd(s.farm.mats, Object.fromEntries(needs.filter((n) => n.id !== 'shard').map((n) => [n.id, n.need])), -1), farm = beatQuestShardPay(s, needs.reduce((n, x) => n + (x.id === 'shard' ? x.need : 0), 0), { ...s.farm, mats: left });
   return farm ? { arms: { ...s.arms, items: [...s.arms.items, make()] }, farm } : null;
 };
-const beatQuestCraft = (s, form, rarity, uid) => !beatQuestTrialFormOk(form) ? null : beatQuestCraftPay(s, beatQuestCraftNeeds(s, form, rarity), () => beatQuestArmDress({ uid, form, rarity, tier: beatQuestArmRank(form, rarity), plus: 0, dup: 0, ...(rarity === 'L' ? { lock: true } : {}), isNew: true }));
+const beatQuestCraft = (s, form, rarity, uid) => !beatQuestTrialFormOk(form) ? null : beatQuestCraftPay(s, beatQuestCraftNeeds(s, form, rarity), () => beatQuestArmDress({ uid, form, rarity, tier: beatQuestArmRank(form, rarity), plus: 0, dup: 0, ...beatQuestArmLineRoll(form), ...(rarity === 'L' ? { lock: true } : {}), isNew: true }));
 // 素材で重ねる(同じ種類の武器が無い時)。{ arms, farm } か null
 const beatQuestFuseByLoot = (s, uid) => {
   const w = s.armOk && s.farmOk ? s.arms.items.find((x) => x.uid === uid) : null, ids = w && BEAT_QUEST_MAT_SETS[beatQuestFormSet(w.form)];
@@ -122,7 +122,7 @@ const beatQuestSharedGive = (party, farm, key, to, field = party.members) => {
 const BEAT_QUEST_AUTO_HELP = Object.freeze(['bell', 'flute', 'fan', 'tome']);
 const beatQuestAutoPick = (st, i, rnd = Math.random) => {
   const m = st.members[i], list = m.techs.map((id) => ({ id, t: id && beatQuestTechById(m.sp, id, m) })).filter((x) => x.t && beatQuestTechCost(x.t) <= m.guts); if (!list.length) return BEAT_QUEST_REST_ID;
-  const help = list.filter((x) => BEAT_QUEST_AUTO_HELP.includes(x.t.form));
+  const help = list.filter((x) => !!x.t.help || (!(x.t.line > 1) && BEAT_QUEST_AUTO_HELP.includes(x.t.form)));
   if (help.length && st.members.some((x) => x.hp > 0 && x.hp / x.hpMax < 0.55) && rnd() < 0.75) return help[Math.floor(rnd() * help.length)].id;
   const hit = list.filter((x) => !help.includes(x) || rnd() < 0.3), l = (hit.length ? hit : list).sort((a, b) => (b.t.pow || 0) - (a.t.pow || 0));
   return l[Math.floor(rnd() * rnd() * l.length)].id;

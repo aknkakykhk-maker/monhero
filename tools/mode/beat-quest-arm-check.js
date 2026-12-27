@@ -20,11 +20,21 @@ ok('武器20種の全部に役割が1つずつある', forms.length === 20 && sa
   const map = { p: 'power', k: 'rank', g: 'guts', t: 'turns', extendBuff: 'longBuff', extendDebuff: 'longWeak', perDebuff: 'perWeak', spendDebuff: 'spendWeak' };
   for (const id of forms) for (const [k, v] of Object.entries({ ...W[id], ...N.W[id] })) { if (k === 'n') continue; const got = roles[id][map[k] || k]; const want = k === 'elWeak' ? 0.3 : k === 'crit' ? v * 100 : v; if (!near(got, want)) bad.push(`${id}.${k} ${want}→${got}`); }
   ok('威力・難しさ・ガッツ・効果が、設計の計算と同じ(杖は「半分の攻撃で有利」と見た 0.15 の元の 0.3)', !bad.length, bad.join());
-  const G = Z.BEAT_QUEST_ARM_GROW; ok('武器の育ちの数字が、バランスの表と同じ', same(G.rarity, N.rarity) && G.plus === T.plus && G.tier === T.rank && G.dup === T.dup);
+  const G = Z.BEAT_QUEST_ARM_GROW; ok('武器の育ちの数字が、バランスの表と同じ', same(G.rarity, N.rarity) && G.plus === T.plus && G.tier === N.tier && G.dup === T.dup);
   // 自分の技が強いままだと、武器を持たない隊の方が早くなる(60%で同じ速さだった・r1223-404)
-  ok('空いた枠を埋める自分の技は、武器の技より弱い', Object.entries(N.own).every(([k, v]) => Z.BEAT_QUEST_ARM_RULE[k] === v) && /st\.armed \? BEAT_QUEST_ARM_RULE\.ownLift : 0\.5/.test(read(P + '39-beat-quest-turn.jsx')) && /t\.from !== 'arm' \? BEAT_QUEST_ARM_RULE\.ownPower : 1/.test(read(P + '39-beat-quest-turn.jsx')));
+  ok('空いた枠を埋める自分の技は、武器の技より弱い', Object.entries(N.own).every(([k, v]) => Z.BEAT_QUEST_ARM_RULE[k] === v) && /st\.armed \? BEAT_QUEST_ARM_RULE\.ownLift : 0\.5/.test(read(P + '39-beat-quest-turn.jsx')) && /t\.from !== 'arm' && !t\.own \? BEAT_QUEST_ARM_RULE\.ownPower : 1/.test(read(P + '39-beat-quest-turn.jsx')));
+  // 武器とそろえた元の技(社長 r1226-268): どの子も、攻める武器のどれよりも威力が低く、ランク2以上の武器のどれよりもガッツが軽い(低いランクの方が重い、を作らない)
+  const atk = forms.filter((f) => !['stick', 'bell', 'flute', 'fan', 'tome', 'baton'].includes(f)), hi = Math.min(...forms.filter((f) => roles[f].rank >= 2).map((f) => roles[f].guts));
+  ok('武器とそろえた元の技は、攻める武器より威力が低く、ランク2以上の武器よりガッツが軽い', Object.entries(Z.BEAT_QUEST_ARM_OWN).every(([sp, L]) => Object.values(L).every(([pw, g]) => pw < Math.min(...atk.map((f) => Z.beatQuestArmRoleOf(f, sp).power)) && g < hi)));
+  // 1体ごとの違い(社長 r1226-272): 武器の役割はそのまま。ランクとガッツは変えない・書ける項目だけ・数字を変えたら一言も変える
+  const SAY = ['first', 'regen', 'defDown', 'vsDefDown', 'defUp', 'cover', 'spendBuff', 'heal', 'stagger', 'atkDown', 'spendWeak', 'teamGuts'], odd = [];
+  for (const [sp, L] of Object.entries(Z.BEAT_QUEST_ARM_SP)) for (const [f, x] of Object.entries(L)) { if (!roles[f] || 'rank' in x || 'guts' in x) odd.push(`${sp}.${f}`); for (const k of Object.keys(x)) if (!(k in (roles[f] || {})) && k !== 'teamGuts') odd.push(`${sp}.${f}.${k}`); const say = Z.beatQuestArmRoleOf(f, sp).say; for (const k of SAY) if (k in x && !say.includes(String(k === 'teamGuts' ? x[k] : Math.round(x[k] * 100)))) odd.push(`${sp}.${f} の一言に ${k} が無い`); if ([...say].length > 20) odd.push(`${sp}.${f} の一言が長い`); }
+  ok('1体ごとの違いは、役割・ランク・ガッツを変えず、一言の数字も合っている', !odd.length, odd.join());
   ok('固い守りの軽減は、測り直した数', Z.BEAT_QUEST_QUIRKS.shell.taken === N.shell);
 }
+{ // 画面の威力は整数(窓口 12/28)。計算は小数のまま。画面の部品が t.power をそのまま書いていないか
+  const raw = fs.readdirSync(path.join(__dirname, '../../monster-hero/src/parts')).filter((f) => /^39-beat-quest|^80-screen-rhythm-quest/.test(f)).filter((f) => /威力[^`'"\n]{0,40}\$?\{(?:Math\.round\()?\w+\.power/.test(fs.readFileSync(path.join(__dirname, '../../monster-hero/src/parts', f), 'utf8')));
+  const t = Z.beatQuestArmTech({ uid: 'p', form: 'spear', rarity: 'R', tier: 2, plus: 3, dup: 1 }, 'Mocchi'); ok('画面の威力は整数で、どの画面も同じ所を通す', !raw.length && !Number.isInteger(t.power) && Number.isInteger(Z.beatQuestPowText(t)), `${raw.join()} ${t.power}`); }
 ok('役割の一言は、札に入る長さ(20字まで)', Object.values(roles).every((r) => [...r.say].length <= 20), Object.values(roles).filter((r) => [...r.say].length > 20).map((r) => r.say).join());
 
 // 2. 戦いの計算
@@ -59,6 +69,19 @@ for (const bad of [null, undefined, 0, '', [], 'x', { items: 1 }, { items: [null
   ok('壊れた数は範囲の中へ・同じ uid は1本・知らない武器は使わない', same(a.items.map((x) => x.uid), ['a', 'e']) && a.items[0].dup === 0 && a.items[0].tier <= 14 && !a.items[0].lock && a.items[1].plus === 0);
   const s = Z.beatQuestArmsForSave(a); ok('知らない武器は捨てずに書き戻す(何度読み書きしても同じ)', s.items.some((x) => x.zzz === 1) && same(Z.beatQuestArmsForSave(Z.beatQuestNormalizeArms(s)), s));
   const many = Z.beatQuestNormalizeArms({ items: Array.from({ length: 130 }, (_, i) => w(`m${i}`)) }); ok('袋の上限を超えた分も捨てない', many.items.length === Z.BEAT_QUEST_WEAPON_BAG_MAX && Z.beatQuestArmsForSave(many).items.length === 130); }
+{ // 系統(社長 r1226-304): 今ある品は1つめのまま・表に無い子や知らない番号は1つめ・番号は消さない・書ける効果だけ・一言の数字が合う
+  const L = Z.BEAT_QUEST_ARM_LINES, odd = [], fxOk = new Set(Object.values(roles).flatMap((r) => Object.keys(r)));
+  for (const [sp, F] of Object.entries(L)) for (const [f, l] of Object.entries(F)) l.forEach((r, i) => { const R = Z.beatQuestArmRoleOf(f, sp, i + 2), fx = Object.keys(r).filter((k) => !['power', 'guts', 'help', 'say', 'turns'].includes(k)); if (R.rank !== roles[f].rank || !(r.power > 0) || !(r.guts > 0) || !fx.length || fx.some((k) => !fxOk.has(k))) odd.push(`${sp}.${f}.${i + 2}`);
+    if (fx.some((k) => k !== 'calm' && !r.say.includes(String(['crit', 'teamGuts'].includes(k) ? r[k] : Math.round(r[k] * 100)))) || [...r.say].length > 24) odd.push(`${sp}.${f}.${i + 2} 一言`); if (fx.some((k) => ['cover', 'atkDown', 'defDown', 'regen', 'atkUp', 'defUp', 'elWeak'].includes(k)) !== (r.turns > 0)) odd.push(`${sp}.${f}.${i + 2} ラウンド`);
+    const T = Z.beatQuestArmTech(w('a', f, { line: i + 2 }), sp); if (T.line !== i + 2 || T.rank !== roles[f].rank || (r.help ? T.power !== 0 || !T.help : !(T.power > 0) || T.help)) odd.push(`${sp}.${f}.${i + 2} 技`); if (T.help && !Z.beatQuestArmGuardTech(T)) odd.push(`${sp}.${f} 守り`); });
+  ok('系統の表: 技のランクは種類のまま・今ある効果だけ・一言の数字が合う・助ける技は威力0', !odd.length, odd.join());
+  const plain = Z.beatQuestArmTech(w('a'), 'Mocchi'); ok('番号の無い品・表に無い子・知らない番号は、1つめの技のまま', !('line' in plain) && same(Z.beatQuestArmTech(w('a', 'sword', { line: 9 }), 'Mocchi'), plain) && same(Z.beatQuestArmTech(w('a', 'sword', { line: 2 }), 'Ham'), Z.beatQuestArmTech(w('a'), 'Ham')));
+  const N = Z.beatQuestNormalizeArms({ v: 3, items: [w('a'), w('b', 'sword', { line: 2 }), w('c', 'sword', { line: 77 }), w('d', 'sword', { line: 'x' }), w('e', 'sword', { line: 1.5 })] }), S = Z.beatQuestArmsForSave(N); ok('保存: 番号を持ち続ける・壊れた番号は使わないが元の値は残す・無い品には足さない', same(N.items.map((x) => x.line), [undefined, 2, 77, undefined, undefined].map((x) => x)) && same(S.items.map((x) => x.line), [undefined, 2, 77, 'x', 1.5]) && !('line' in S.items[0]));
+  // 系統を知らない版で開いて、強化して書き直しても、番号は残る(書く時に知らない項目を元の値で戻す)
+  const old = Z.beatQuestNormalizeArms({ v: 3, items: [w('b', 'sword', { line: 2, future: 1 })] }); old.items[0] = { ...old.items[0], plus: 1 }; ok('知らない項目は書き戻す', same(Z.beatQuestArmsForSave(old).items[0], w('b', 'sword', { line: 2, future: 1, plus: 1 })));
+  const at = (wield, uid, slot, sp = 'Mocchi') => Z.beatQuestArmTwinAt(wield, N, 'p', sp, slot, uid); ok('同じ種類・同じ系統は1体に1本: 違う系統・同じ枠の入れ替え・自分自身・ほかの子は重ならない', at({ p: ['a', null, null, null] }, 'd', 1) === 0 && at({ p: ['a', null, null, null] }, 'd', 0) === -1 && at({ p: ['a', null, null, null] }, 'b', 1) === -1 && at({ p: ['a', null, null, null] }, 'a', 1) === -1 && at({ q: ['a', null, null, null] }, 'd', 1) === -1 && at({ p: ['a', null, null, null] }, 'b', 1, 'Ham') === 0 && at({ p: ['a'] }, null, 1) === -1);
+  const c = {}; let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647; for (let i = 0; i < 9000; i++) { const n = Z.beatQuestArmLineRoll('sword', rnd).line || 1; c[n] = (c[n] || 0) + 1; } ok('落ちる系統は、どれも同じ割合・弓は1つだけ', same(Object.keys(c), ['1', '2', '3']) && Object.values(c).every((n) => Math.abs(n / 3000 - 1) < 0.06) && same(Z.beatQuestArmLineRoll('bow', () => 0.99), {}));
+}
 const arms = Z.beatQuestNormalizeArms({ items: [w('a'), w('b', 'bow'), w('c', 'axe'), w('d', 'axe', { rarity: 'R', dup: 1 }), w('e', 'axe', { lock: true })] });
 { const d = Z.beatQuestNormalizeArmWield({ p: ['a', 'a', 'x', 'b', 'c'], q: ['b', null, 'c'], r: 'a', s: [1, {}] }, arms); ok('1体4枠・同じ1本を2か所で持たない・無い武器は空き', same(d, { p: ['a', null, null, 'b'], q: [null, null, 'c', null] }));
   let v = Z.beatQuestArmEquip({}, arms, 'p', 0, 'a'); v = Z.beatQuestArmEquip(v, arms, 'q', 2, 'a'); ok('持ち替えると、前の持ち主から外れる', same(v, { q: [null, null, 'a', null] })); ok('外せる・無い武器や枠の外は何も変えない', same(Z.beatQuestArmEquip(v, arms, 'q', 2, null), {}) && Z.beatQuestArmEquip(v, arms, 'q', 4, 'b') === v && Z.beatQuestArmEquip(v, arms, 'q', 1, 'zz') === v);
@@ -80,8 +103,14 @@ ok('新しいキーは _v3・前の _v2 のキーに触れない', Z.BEAT_QUEST_
   ok('もぐもぐ: 1ラウンド目は敵の番が無い・2ラウンド目はある', who(s1) === '0' && who(turn(s1, Q.BEAT_QUEST_REST_ID)).includes('F'));
   let s4 = start(4, setup(4)); s4.foe.hp = Math.floor(s4.foe.hpMax * 0.4); while (s4.round === 1 && !s4.over) s4 = turn(s4, Q.BEAT_QUEST_REST_ID, 1); ok('追い風: 半分を切ると、次のラウンドの最後にもう1回動く', who(s4).split('F').length === 3 && who(s4).endsWith('F'), who(s4));
   const g = start(10, s10); let gi = g; while (Q.beatQuestTurnNow(gi).who !== 'foe') gi = turn(gi, Q.BEAT_QUEST_REST_ID);
-  const acts = Q.beatQuestGuardActs(gi).filter((a) => a.t.from === 'arm'); ok('防ぐ番に使える武器の技は、鈴・笛・扇・魔導書だけ', acts.length > 0 && acts.every((a) => ['bell', 'flute', 'fan', 'tome'].includes(a.t.form)));
+  const acts = Q.beatQuestGuardActs(gi).filter((a) => a.t.from === 'arm'); ok('防ぐ番に使える武器の技は、鈴・笛・扇・魔導書と、味方だけを助ける技だけ', acts.length > 0 && acts.every((a) => ['bell', 'flute', 'fan', 'tome'].includes(a.t.form) || !!a.t.help));
   const a0 = acts[0], after = turn(gi, null, 0.9, { i: a0.i, techId: a0.t.id }); ok('防ぐ番の技はガッツを払い、効果がかかる', after.members[a0.i].guts === Math.min(100, gi.members[a0.i].guts - a0.t.guts + (after.round > gi.round ? 25 : 0)) && after.log.some((l) => l.k === 'heal' && l.id === a0.t.id && l.fx.length), JSON.stringify([gi.members[a0.i].guts, a0.t.guts, after.members[a0.i].guts, gi.round, after.round, after.log.slice(-2)]));
+  // 味方だけを助ける技(社長 r1226-272): 体験版の3体の 鈴・笛・扇 と、もちもちガード・大べろガード(手甲・r1226-329)は、敵のライフを減らさない・クリティカルも出ない・効果はかかる。ほかの武器と、ほかの子は、今までどおり敵に当たる
+  { const HELP = ['bell', 'flute', 'fan'], odd = [], ally = (sp, form) => { let x = start(3, setup(3, false, [sp, ...['Mocchi', 'Tiger', 'Suezo', 'Golem'].filter((y) => y !== sp)].slice(0, 3))); while (!x.over && !(Q.beatQuestTurnNow(x).who === 'ally' && Q.beatQuestTurnNow(x).i === 0)) x = turn(x, Q.beatQuestTurnNow(x).who === 'ally' ? Q.BEAT_QUEST_REST_ID : null);
+      const m = x.members[0], t = Z.beatQuestArmTech({ uid: 'h1', form, rarity: 'L', tier: 3, plus: 5, dup: 1 }, sp); m.wt = { ...m.wt, [t.id]: { ...t, kind: 'pow' } }; m.techs = [t.id, ...m.techs]; m.guts = 100; return { x, t, y: Q.beatQuestTurnApply(x, { ...perfOf(1), crit: true, critForce: 2 }, t.id) }; };
+    for (const sp of ['Mocchi', 'Tiger', 'Suezo', 'Golem']) for (const form of forms) { const { x, t, y } = ally(sp, form), l = y.log.find((z) => z.id === t.id), help = sp !== 'Golem' && (HELP.includes(form) || (form === 'gauntlet' && sp !== 'Tiger')), lost = x.foe.hp - y.foe.hp;
+      if (help ? lost !== 0 || !l || l.v !== 0 || l.crit || !l.help || !(l.fx || []).length || t.power !== 0 || !t.help || Z.beatQuestPowText(t) !== 'なし' : !(lost > 0) || !(t.power > 0) || t.help || (l && l.help)) odd.push(`${sp}.${form} ${lost}`); }
+    ok('味方だけを助ける技は、敵に当たらず効果だけがかかる(3体×3種と、かばう技2つ)。ほかは今までどおり敵に当たる', !odd.length, odd.join()); }
   // くじの手で全話を回す: 数が壊れない・必ず終わる
   let seed = 3; const rnd = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; }, bad = [], seen = new Set(), okNum = (v, max) => Number.isFinite(v) && v >= 0 && v <= max;
   for (let no = 1; no <= 10; no++) for (let k = 0; k < 6; k++) {
