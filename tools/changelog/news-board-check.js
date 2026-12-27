@@ -129,6 +129,7 @@ async function run(tag, port) {
     const others = await card.locator('[data-news-id] [data-changelog-toggle] [data-news-mark="new"]').count();
     check(`${tag} 題を押すと、その1件だけ「見た」になり保存される`, itemMark === 'read' && !c.ids.includes(itemId) && c.ids.length === a.ids.length - 1 && others === wantIn.length - 1 && c.plays[id].n === wantIn.length - 1 && c.plays[id].isNew, `残り ${c.plays[id].n}件`);
     check(`${tag} 札の中に残っているあいだは、札の NEW が消えない`, c.plays[id].isNew && !c.plays[id].done && c.want.all === a.want.all && c.got.all === a.got.all);
+    check(`${tag} 説明を開いている札に「たたむ」は1つ`, await card.locator('button', { hasText: /^たたむ$/ }).count() === 1);
     check(`${tag} 開く説明はいつも1つ`, await p.locator('[data-changelog-detail]').count() === 1 && await p.locator('[data-changelog-detail] p').count() > 0); await shot('3-detail'); await measure('説明を開いた所');
     if (inside.ids.length > 3) { // 上の説明がたたまれても、押した題は同じ高さ
       const next = card.locator(`[data-news-id="${inside.ids[2]}"]`); await next.evaluate(e => { const l = document.querySelector('[data-changelog-list]'); l.scrollTop += e.getBoundingClientRect().top - l.getBoundingClientRect().top - 40; }); await wait(150);

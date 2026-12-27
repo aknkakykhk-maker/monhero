@@ -294,7 +294,7 @@ const newsShortDay = (date) => { const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(Strin
 // 遊びの1枚。fresh=まだ見ていなかった物(newsCards の1つ・無ければ null) / past=前の更新(新しい順)
 //   件数は、中のまだ押していない題の数。0になったら NEW も件数も消える(札を開いただけでは消えない)
 //   開いた中は「大きい知らせ → 更新の題 → 直した所 ○件 → 前の更新」。直した所しか無い時と、2件までの時は、はじめから並べる
-const NewsPlayCard = ({ playId, fresh, past, unread, open, onToggle, fixOn, onFix, itemProps, next }) => {
+const NewsPlayCard = ({ playId, fresh, past, unread, open, onToggle, openId, fixOn, onFix, itemProps, next }) => {
   const [pastOn, setPastOn] = useState(false), [limit, setLimit] = useState(NEWS_STEP);
   const inside = fresh ? newsCardEntries(fresh) : [], left = inside.filter(e => unread.has(e.id)), isNew = left.length > 0;
   const lead = left[0] || inside[0] || past[0];
@@ -305,6 +305,7 @@ const NewsPlayCard = ({ playId, fresh, past, unread, open, onToggle, fixOn, onFi
   const days = [];
   if (open && (pastOn || !fresh)) past.slice(0, limit).forEach(entry => { const day = String(entry.date || '').slice(0, 10), last = days[days.length - 1]; if (last && last.day === day) last.entries.push(entry); else days.push({ day, entries: [entry] }); });
   const fixLeft = fresh ? fresh.fixes.filter(e => unread.has(e.id)).length : 0;
+  const reading = open && !!openId && [...inside, ...past].some(e => e.id === openId); // 説明の下に「たたむ」がある間は、こちらの「たたむ」を出さない
   const onlyFix = !!fresh && !fresh.bigs.length && !fresh.rows.length;
   const history = <>{days.map(d => { const bigs = d.entries.filter(newsIsBig), rest = d.entries.filter(e => !newsIsBig(e)); return <div key={d.day}><h5 className="mhn-day" data-changelog-day={d.day}>{newsDayLabel(d.day)}</h5>
     {bigs.length > 0 && <div className="mhn-in">{bigs.map(e => small(e, false))}</div>}{rows(rest, false)}</div>; })}
@@ -326,7 +327,7 @@ const NewsPlayCard = ({ playId, fresh, past, unread, open, onToggle, fixOn, onFi
           {onlyFix || fresh.fixes.length <= NEWS_FIX_INLINE ? rows(fresh.fixes, true) : <div className="mhn-sub" data-news-fixes={fresh.fixes.length}><button type="button" className="mhn-fold" data-news-fold={`fix:${playId}`} aria-expanded={fixOn} onClick={onFix}><NewsMark isNew={fixLeft > 0}/><b>直した所</b>{fixLeft > 0 && <small>{fixLeft}件</small>}<i aria-hidden="true"/></button>{fixOn && rows(fresh.fixes, true)}</div>}
           {past.length > 0 && <div className="mhn-sub is-past" data-news-past><button type="button" className="mhn-fold" data-news-fold={`past:${playId}`} aria-expanded={pastOn} onClick={() => setPastOn(v => !v)}><b>前の更新</b><i aria-hidden="true"/></button>{pastOn && history}</div>}
         </> : history}
-        <div className="mhn-act"><button type="button" data-news-play-close onClick={onToggle}>たたむ</button>{next && <button type="button" className="is-go" data-news-next onClick={next}>次の NEW ▶</button>}</div>
+        {(!reading || next) && <div className="mhn-act">{!reading && <button type="button" data-news-play-close onClick={onToggle}>たたむ</button>}{next && <button type="button" className="is-go" data-news-next onClick={next}>次の NEW ▶</button>}</div>}
       </div>}
     </section>
   );
@@ -380,7 +381,7 @@ const NewsPlaysBoard = ({ tab, ids, unreadIds, eventCards, clock, openId, onOpen
     <div key={key} data-news-key={key}><NewsBigCard entry={entry} open={open} isNew={unread.has(entry.id)} onToggle={(e) => toggle(e, entry.id)}
       from={{ tab: event ? 'event' : CHANGELOG_TAB_OF_ID.get(entry.id) || 'update', note: event ? changelogEventRemainLabel(entry, clock) : '注目', read: fresh }}
       detail={open ? <NewsDetail entry={entry} onZoom={onZoom} onHelp={onHelp} onFold={fold} next={next}/> : null}/></div>); };
-  const play = (id, card) => { const key = `p:${id}`; return <NewsPlayCard key={key} playId={id} fresh={card} past={past.get(id) || []} unread={unread} open={openKeys.has(key)} onToggle={(e) => flip(e, key)} fixOn={fixOpen.has(key)} onFix={() => flipFix(key)} itemProps={itemProps} next={openKeys.has(key) && card ? nextOf(key) : null}/>; };
+  const play = (id, card) => { const key = `p:${id}`; return <NewsPlayCard key={key} playId={id} fresh={card} past={past.get(id) || []} unread={unread} open={openKeys.has(key)} onToggle={(e) => flip(e, key)} openId={openId} fixOn={fixOpen.has(key)} onFix={() => flipFix(key)} itemProps={itemProps} next={openKeys.has(key) && card ? nextOf(key) : null}/>; };
   const freshPlays = new Set(cards.filter(c => c.playId).map(c => c.playId));
   const quiet = isNewTab ? [] : [...past.keys()].filter(id => !freshPlays.has(id));
   return (
