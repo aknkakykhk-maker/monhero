@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8">
+<title>仲間になる流れ 台本案</title>
+<meta name="claude:search" content="ゲーム「ビートクエスト」第1〜3話の、モンスターが仲間になる流れの書き直し案。今の台本と案を場面ごとに並べて読む。選んだモンスターを切り替えると、文も替わる。第4〜10話の、戦いの前の点検つき。">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Kaisei+Decol:wght@700&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fffdf6,#14201a);--ink:light-dark(#1f2a22,#eef3e8);--old:light-dark(#e4e4e1,#262a28);--oldink:light-dark(#4a4d4a,#b9beb9);--field:light-dark(#d9efb8,#23402a);--sky:light-dark(#2f7fb8,#1c4f74);--pop:light-dark(#c4351f,#ff8d74);--line:light-dark(#b9c9a6,#3c5644)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}html{scroll-padding-top:76px}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.7 "Zen Kaku Gothic New","Hiragino Sans",sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Kaisei Decol","Hiragino Mincho ProN",serif;line-height:1.25;margin:0;text-wrap:balance;word-break:auto-phrase}
+.band{padding:clamp(26px,4vw,52px) max(5vw,16px)}.in{max-width:1080px;margin:auto}
+.hero{position:relative;height:clamp(230px,44vw,400px);overflow:hidden}
+.hero .pic{position:absolute;inset:0;background:url(field.webp) center/cover}.hero .gray{filter:grayscale(1) brightness(.92);clip-path:polygon(0 0,46% 0,34% 100%,0 100%)}
+.hero img{position:absolute;bottom:6%;height:46%;width:auto;filter:drop-shadow(0 5px 3px #0005)}
+.hero .m{left:44%}.hero .t{left:61%;height:52%}.hero .s{left:81%;height:42%}
+h1{font-size:clamp(30px,6vw,50px)}h2{font-size:clamp(25px,4.4vw,36px)}h3{font-size:19px}
+.lead{max-width:44em;margin:14px 0 0}.top{background:var(--field)}
+.steps{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin:22px 0 0;padding:0;list-style:none}
+.steps li{background:var(--bg);padding:10px 12px;font-weight:700;line-height:1.4}.steps li:nth-child(4){background:var(--pop);color:light-dark(#fff,#1b0d09)}
+.eps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;margin-top:26px}.eps p{margin:6px 0 0}.eps b{color:var(--pop)}
+.bar{position:sticky;top:0;z-index:5;background:var(--sky);color:#fff;padding:8px max(5vw,16px)}
+.bar .in{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center}.bar span{font-size:14px;font-weight:700}.bar div div{display:flex;gap:4px}
+.bar button{min-height:44px;padding:0 13px;border:0;background:#fff2;color:#fff;font:700 15px/1 inherit;font-family:inherit;cursor:pointer}.bar button[aria-pressed=true]{background:#fff;color:#154a70}
+button:focus-visible,a:focus-visible{outline:3px solid var(--pop);outline-offset:2px}
+.sc{margin-top:34px}.pair{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:10px;margin-top:10px;align-items:start}
+.pair>div{padding:12px 16px 16px}.o{background:var(--old);color:var(--oldink);font-size:15px}.n{background:var(--field)}
+.tag{font-weight:700;font-size:14px}.l{margin:10px 0 0}.l i{display:block;font-style:normal;font-size:15px;opacity:.86}.l b{margin-right:.6em}.n .l b{color:var(--pop)}
+.solo i{font-size:16px;opacity:1}.g{margin:12px 0 0;font-size:14px;border-top:1px dashed currentColor;border-bottom:1px dashed currentColor;padding:5px 0}
+.win{margin:12px 0 0;background:var(--sky);color:#fff;font-weight:700;padding:7px 12px;font-size:15px}.need{display:inline-block;font-size:13px;font-weight:700;border:1px solid;padding:0 7px;margin-bottom:2px}.se{font-weight:700;color:var(--pop);font-size:14px}
+.words{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:16px}.words p{margin:4px 0 0}.words s{opacity:.65;display:block;text-decoration:none}
+.lt{border-top:1px solid var(--line);padding:18px 0;display:grid;grid-template-columns:200px repeat(3,minmax(0,1fr));gap:8px 20px}.lt p{margin:4px 0 0}.lt .now{font-size:15px;opacity:.8}.lt strong{font-size:14px}
+ul.q{margin:12px 0 0;padding-left:1.2em;max-width:46em}.q li{margin-top:8px}
+@media(max-width:760px){.pair,.eps,.words,.lt{grid-template-columns:minmax(0,1fr)}.steps{grid-template-columns:minmax(0,1fr);gap:4px}.steps li{padding:7px 12px}.hero .m{left:36%}.hero .t{left:55%}.hero .s{left:80%}.bar span{width:100%}.bar button{padding:0 11px}}
+</style></head><body>
+<div class="hero" role="img" aria-label="左は色の抜けた草原、右は色の戻った草原。モッチー、ライガー、スエゾーが立っている"><div class="pic"></div><div class="pic gray"></div><img class="m" src="mocchi.webp" alt=""><img class="t" src="tiger.webp" alt=""><img class="s" src="suezo.webp" alt=""></div>
+<div class="band top"><div class="in">
+<h1>選んだらすぐ相棒、をやめる</h1>
+<p class="lead">初めは「力を借りる」だけ。いっしょに戦って、心が通ってから仲間になり、名前と色はそのあとです。第1〜3話の台本の案です。ゲームには、まだ入れていません。</p>
+<ol class="steps"><li>出会う</li><li>力を貸してくれる</li><li>いっしょに戦う</li><li>心が通って、仲間になる</li><li>名前と色</li></ol>
+<div class="eps">
+<div><h3>第1話 向こうが選ぶ</h3><p>約束は地下まで。お別れしたのに、自分からついて来て、となりに並ぶ。ここで初めて「相棒」。戻る音は<b>「とん」</b>。</p></div>
+<div><h3>第2話 歩みよる</h3><p>素直になれないモンスターを、みんなで待つ。となりに並ぶと、草が鳴る。戻る音は<b>「さらっ」</b>。</p></div>
+<div><h3>第3話 こちらが頼む</h3><p>村に残ることもできるモンスターに、「いっしょに来て」とお願いする。戻る音は<b>「ぱん」</b>。</p></div>
+</div>
+<h3 style="margin-top:28px">色を染められるわけ</h3>
+<p class="lead" style="margin-top:6px">この国は、音が消えて、色も抜けています。モンスターと心が通うと、音がひとつ戻り、色もひとつ戻る。その色の光で、仲間を染めます。</p>
+</div></div>
+<div class="bar"><div class="in"><span>最初に選んだモンスターで、文が替わります</span><div id="who"></div></div></div>
+<main id="main"></main>
+<div class="band top"><div class="in"><h2>選ぶ画面と、名前と色の窓の字</h2><div class="words">
+<div><h3>選ぶ画面の題</h3><p><s>前: 相棒を選ぶ</s>後: 力を貸してくれるモンスター</p></div>
+<div><h3>タクトの一言</h3><p><s>前: いっしょに行く1体を、好きに選んでください</s>後: 地下へいっしょに来てもらうのは、どなたにしますか？</p></div>
+<div><h3>決めるボタン</h3><p><s>前: この相棒に決定</s>後: 力を借りる</p></div>
+<div><h3>名前の窓(第1話)</h3><p><s>前: モッチーに、名前を付けてあげましょう</s>後: 相棒に、名前を付けてあげましょう</p></div>
+<div><h3>名前の窓(第2・3話)</h3><p><s>前: 仲間になったライガーにも、名前を付けますか？</s>後: 今のまま</p></div>
+<div><h3>色の窓</h3><p>足す一言: 戻ってきた色の光で、好きな色に染められます</p></div>
+</div></div></div>
+<div class="band"><div class="in"><h2>第4〜10話 戦いの前の点検</h2><p class="lead">「場所が替わる・敵を見つける・戦う訳」の3つがそろっているかを、全部見ました。2戦目の前は、第8話のほかは何もありません。下は足す行の案です。大きい筋は変えません。</p><div id="later" style="margin-top:18px"></div></div></div>
+<div class="band top"><div class="in"><h2>確かめていただきたいこと</h2><ul class="q">
+<li>この流れと台詞でよいか。直したい行があれば、その行だけ教えてください。</li>
+<li>第4〜10話の足す行も、いっしょに入れてよいか。</li>
+</ul><h3 style="margin-top:26px">変えないもの</h3><ul class="q"><li>戦いの回数と順番、敵の強さ、譜面</li><li>第4話から先の筋と、みゅあの鐘の伏線</li><li>鐘と太鼓。戻るのは今と同じ所で、第1〜3話ではまだ鳴りません</li><li>今までの記録。途中まで進んだ記録も、そのまま続けられる形で組み込みます(組み込みはこれから)</li></ul>
+<p class="lead" id="cnt"></p></div></div>
+<script>{
+/*DATA*/
+const N={Mocchi:'モッチー',Tiger:'ライガー',Suezo:'スエゾー',Pixie:'ピクシー'},ALL=['Mocchi','Tiger','Suezo'],JO={Mocchi:['Tiger','Suezo'],Tiger:['Suezo','Mocchi'],Suezo:['Tiger','Mocchi'],Pixie:['Tiger','Suezo']};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));let cur='Mocchi';
+const fill=s=>esc(s).replace(/\{name\}/g,'〈あなた〉').replace(/\{pick\}/g,N[cur]).replace(/\{j1\}/g,N[JO[cur][0]]).replace(/\{j2\}/g,N[JO[cur][1]]).replace(/\{rest\}/g,(ALL.filter(x=>x!==cur)).map(x=>N[x]).join('と'));
+const who=no=>no===1?cur:JO[cur][no-2];
+const show=(l,no)=>{const q=(l[3]||{}).need||'';if(!q||/^2戦目/.test(q))return true;if(/^ほか/.test(q))return who(no)==='Pixie';return q===N[who(no)]+'のとき'};
+const line=l=>{if(l[0]==='gap')return `<p class="g">${fill(l[1])}</p>`;const o=l[3]||{};
+return `<div class="l${l[2]?'':' solo'}">${/^2戦目/.test(o.need||'')?`<span class="need">${esc(o.need)}</span>`:''}${l[1]?`<i>${fill(l[1])}</i>`:''}${l[2]?`<b>${esc(D.W[l[0]]||'')}</b>${fill(l[2])}`:''}${o.se?`<div class="se">音が戻る: ${esc(o.se)}</div>`:''}</div>${o.pick?'<p class="win">選ぶ画面</p>':''}${o.look?'<p class="win">名前を付ける窓 → 色を染める窓</p>':''}`};
+const draw=()=>{document.getElementById('who').innerHTML=Object.keys(N).map(k=>`<button type="button" data-k="${k}" aria-pressed="${k===cur}">${N[k]}</button>`).join('');
+document.getElementById('main').innerHTML=[1,2,3].map(no=>`<section class="band" id="ep${no}"><div class="in"><h2>第${no}話 ${esc(D.titles[no-1])}</h2>${D.scenes.filter(s=>s.no===no).map(s=>`<div class="sc"><h3>${esc(s.title)}</h3><div class="pair"><div class="o"><div class="tag">前</div>${s.before.map(line).join('')}</div><div class="n"><div class="tag">後</div>${s.after.filter(l=>show(l,no)).map(line).join('')}</div></div></div>`).join('')}</div></section>`).join('');
+document.getElementById('later').innerHTML=D.later.map(([no,t,a,b,c,add])=>`<div class="lt"><h3>第${no}話<br>${esc(t)}</h3>${[['1戦目',a],['2戦目',b],['ボス',c]].map(([k,now],i)=>`<div><strong>${k}</strong><p class="now">いま: ${esc(now)}</p>${add[i]?line(add[i]):/順番が逆/.test(now)?'':'<p>足す行なし</p>'}${/順番が逆/.test(now)?'<p>直し方: 武器をもらう場面を先に回す</p>':/1戦目より前に流れて/.test(now)&&i===2?'<p>直し方: ボスのすぐ前へ移す</p>':''}</div>`).join('')}</div>`).join('')};
+document.getElementById('who').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const a=[...document.querySelectorAll('.sc')].find(x=>x.getBoundingClientRect().bottom>90),i=[...document.querySelectorAll('.sc')].indexOf(a),y=a?a.getBoundingClientRect().top:0;cur=b.dataset.k;draw();const z=document.querySelectorAll('.sc')[i];if(z&&y<innerHeight)scrollBy(0,z.getBoundingClientRect().top-y);document.querySelector(`[data-k=${cur}]`).focus({preventScroll:true})});
+draw();
+const sz=a=>a.filter(l=>l[0]!=='gap').reduce((x,l)=>x+l[1].length+l[2].length,0),s0=D.scenes[0];
+document.getElementById('cnt').textContent=`第1話の「中庭から1戦目まで」は、文が${sz(s0.before)}字から${sz(s0.after)}字に増え、代わりに名前と色の2つの窓が無くなります。かかる時間は、組み込んでから測ります。`;
+}</script></body></html>

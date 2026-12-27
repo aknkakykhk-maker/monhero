@@ -37,15 +37,11 @@ const BQ_FIT_CSS = `
 @container (max-width:110px){.bqv-noted-head h3>.nmf.ln i,.bqv-noted-head h3>.nmf.ln+span{display:none}.bqv-original-foe-head h3 .bqv-original-actor{display:none}.bqv-original-foe-head h3 .bqv-original-move{flex:0 1 auto;white-space:normal;word-break:keep-all;overflow-wrap:anywhere;font-size:11px;line-height:1.15;letter-spacing:-.04em}} /* 敵の名前は上の帯に出ている。狭い時は技の名前だけを読める字で */
 /* 防ぐ番の仲間の技: 名前が長くても、ガッツの数は必ず出す */
 .bqv-camp .bqp-main .bqv-tech small.by{display:flex;min-width:0}.bqv-tech small.by span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.bqv-tech small.by em{flex:none;font-style:normal}
-.bqx-p .one small{text-wrap:balance}
 /* EXを撃つ: 見出しを切らず、説明を右で折る */
-.bqv-camp .bqx-p .head.bqv-noted-head{grid-template-columns:auto minmax(0,1fr);gap:8px}.bqv-camp .bqx-p .bqv-noted-head h3{white-space:nowrap;overflow:visible}.bqv-camp .bqx-p .bqv-noted-head small{text-align:right;line-height:1.25;white-space:normal;text-wrap:balance;word-break:auto-phrase}
+.bqv-camp .bqx-p .head.bqv-noted-head{grid-template-columns:auto minmax(0,1fr);gap:8px}.bqv-camp .bqx-p .bqv-noted-head h3{white-space:nowrap;overflow:visible}.bqv-camp .bqx-p .bqv-noted-head small{padding-right:10px;text-align:right;line-height:1.25;white-space:normal;text-wrap:balance;word-break:auto-phrase}
 /* 技の場面の左上の札: 「名前の」と「技名」の間で折り、技の名前を切らない(横と敵の番は前からこの形) */
 .mhqs.bqp .band{align-items:center}.mhqs.bqp .band em{white-space:normal;overflow:visible;text-overflow:clip;word-break:keep-all;overflow-wrap:anywhere;line-height:1.15}
 @container bqps (max-aspect-ratio:1/1){.mhqs.bqp .band{padding-block:4px}}@container bqps (max-width:360px){.mhqs.bqp .band em{font-size:14px}} /* 縦は2行でも、下の敵の名前に掛けない */
-@container bqcamp (max-width:700px) and (max-height:380px) and (min-aspect-ratio:1/1){
- .bqx-p .row.n3{gap:6px}.bqx-p .row.n3 .one{padding:0 1px 4px}.bqx-p .row.n3 b{font-size:11px}
-}
 `;
 // 装備: 枠の下の名前・見比べの表・送れる印
 const BQG_FIT_CSS = `

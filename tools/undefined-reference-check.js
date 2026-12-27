@@ -71,6 +71,7 @@ const GLOBALS = new Set([
 //   許すのは、ソースのどこかに「typeof 名前 === 'function'」がある名前だけ(確かめずに呼ぶ書き方は、ここに載っていても落とす)。
 //   定義が入ったら、この一覧から消してよい(消し忘れても、定義があれば許しは使われない)
 const LATER_HOOKS = {
+  beatQuestGiftWearOn: 'ビートクエストの、もらった武器を装備する窓が出るか(アンナイくん2が足す・枝 claude/annai-bq-first-guide)。39-beat-quest-arm-gift.jsx の beatQuestGiftWindowOn が typeof で確かめて呼び、無ければ窓は出ない扱い。入ったらこの行を消す',
   riteSpinDiscMount: '正面のまま回る円盤石(ギシキが神殿の儀式と一緒に足す・枝 claude/temple-refresh-d-20261222)。モンサクの合体の演出(56-monsuc-fusefx.jsx)が typeof で確かめて呼び、無ければ小さな円盤石の形で出す。2026-12-22',
   riteBurstLight: '光の柱と輪(ギシキが神殿の儀式と一緒に足す・枝 claude/temple-refresh-d-20261222)。モンサクの合体の演出(56-monsuc-fusefx.jsx)が typeof で確かめて呼び、無ければ小さな円盤石の形で出す。2026-12-22',
   riteBurstStones: '石のかけら(ギシキが神殿の儀式と一緒に足す・枝 claude/temple-refresh-d-20261222)。モンサクの合体の演出(56-monsuc-fusefx.jsx)が typeof で確かめて呼び、無ければ小さな円盤石の形で出す。2026-12-22',
