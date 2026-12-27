@@ -3848,24 +3848,22 @@ const useBeatQuestCountUp = (to, ms = 900, delay = 0) => {
   }, [to, ms, delay]);
   return v;
 };
-const BeatQuestCountCell = ({ label, to, delay, unit = '' }) => {
-  const v = useBeatQuestCountUp(to, 900, delay);
+const BeatQuestCountCell = ({ label, to, delay, unit = '', done = false }) => { // done … 数え終わった形で出す(経験値は、この前の場面で数えている)
+  const n = useBeatQuestCountUp(to, 900, delay), v = done ? to : n;
   return <div><small>{label}</small><b>{v.toLocaleString()}{unit}</b></div>;
 };
-// 経験値のバー(前の Lv の位置から、今の位置まで伸びる。Lv が上がったら判子)
-const BeatQuestExpRow = ({ m, gained, delay }) => {
+// 経験値の行。動き終わった形で出す(伸びる所は、この前の経験値の場面 39-beat-quest-lvup.jsx が見せている)。Lv が上がったら判子
+const BeatQuestExpRow = ({ m, gained }) => {
   const before = beatQuestLevelOf(Math.max(0, m.exp - gained), m.aw), after = beatQuestLevelOf(m.exp, m.aw);
   const pct = (lv) => (lv.need ? Math.round((lv.into / lv.need) * 100) : 100);
   const up = after.lv > before.lv;
-  const [go, setGo] = React.useState(false);
-  React.useEffect(() => { const t = setTimeout(() => setGo(true), delay); return () => clearTimeout(t); }, [delay]);
   return (
     <div className="exp" data-beat-quest-result-exp>
       <BeatQuestFace m={m} size={44} />
       <span className="nm">{m.name || beatQuestMonName(m.sp)}</span>
       <span className="lv">Lv.{after.lv}</span>
-      <span className="bar"><i style={{ width: `${go ? (up ? 100 : pct(after)) : pct(before)}%` }} /></span>
-      {up ? <em className={`up${go ? ' on' : ''}`}>Lv UP</em> : <em className="up none" aria-hidden="true">Lv UP</em>}
+      <span className="bar"><i style={{ width: `${pct(after)}%` }} /></span>
+      {up ? <em className="up on">Lv UP</em> : <em className="up none" aria-hidden="true">Lv UP</em>}
     </div>
   );
 };
@@ -4083,7 +4081,9 @@ const beatQuestChapterResultCoach = (battle, noGear, grow = null) => {
   if (beatQuestTrialForm() && (run.story === 5 || run.story === 6)) return null; // 進化・限界突破は体験版では開かない
   return BEAT_QUEST_CH1_COACH[run.story] || null;
 };
-const BeatQuestRunResult = ({ st, story, firstMode, onMap, onGear }) => {
+// 結果の画面。先に、経験値の場面(39-beat-quest-lvup.jsx)を1回だけ出す
+const BeatQuestRunResult = (p) => { const b = p.st.battle, last = p.st.last || {}; return <BeatQuestGrowGate id={`run|${b.run.seed}|${b.run.step}`} bg={beatQuestStoryBattleBgStyle(b)} growOf={() => beatQuestGrowGained(p.st, beatQuestFieldParty(p.st.party, p.st.starter).members, Math.max(0, Math.round(last.exp || 0)), b.run.farmExp || 0)}>{() => <BeatQuestRunResultBody {...p} />}</BeatQuestGrowGate>; };
+const BeatQuestRunResultBody = ({ st, story, firstMode, onMap, onGear }) => {
   React.useEffect(() => beatQuestSeLeave(), []); // 結果では、戦いの音はもう鳴らない
   const wide = useBeatQuestWide();
   const trainLeft = useBeatQuestTrainDailyLeft(st.trainDaily);
@@ -4113,9 +4113,6 @@ const BeatQuestRunResult = ({ st, story, firstMode, onMap, onGear }) => {
   // 舞台と経験値の欄は、このクエストを戦った3体のまま出す(「パーティに入れてみる」で入れ替えても変えない)
   //   3体そろうまでは、相棒と仲間になった子だけ(戦いに出た隊・beatQuestFieldParty)。戦利品の見比べも同じ隊で出す
   const [fought] = React.useState(() => beatQuestFieldParty(st.party, st.starter).members);
-  const [rise] = React.useState(() => (kind !== 'boss' && beatQuestArmsOn(st) ? beatQuestForceRise(st, fought, Math.max(0, Math.round(last.exp || 0))) : []));
-  const riseUp = rise.some(Boolean);
-  React.useEffect(() => { if (!riseUp) return undefined; const t = setTimeout(beatQuestForceSe, BEAT_QUEST_FORCE_SHOW.rise); return () => clearTimeout(t); }, [riseUp]); // 音は3体で1回
   // パーティに入れてみる(窓口の判断 12/14 案A): 初めて拾った武器の子が隊にいなければボタン → 3体の顔の窓で入れ替える子を選ぶ
   const tryIn = Array.isArray(run.tryIn) ? run.tryIn : [];
   const tavern=useBeatQuestTavern(!!tryIn.length), pool=beatQuestTavernPool(st,tavern.owned);
@@ -4227,23 +4224,21 @@ const BeatQuestRunResult = ({ st, story, firstMode, onMap, onGear }) => {
       <BeatQuestStorySaveWarning last={last} />
       <div className="mhbq-body overflow-y-auto">
         <div className="col l">
-        {riseUp ? <style>{BEAT_QUEST_FORCE_CSS}</style> : null}
         <div className="stage" aria-hidden="true" style={beatQuestStoryBattleBgStyle(b)}>
           {fought.map((m, i) => (
             <span key={i} className="mon" style={{ '--d': `${i * 120}ms` }}>
               {typeof BeatQuestSceneArt === 'function' ? <BeatQuestSceneArt m={m} className="art" /> : <img className="art" src={beatQuestStandSrc(m.sp)} alt="" draggable={false} />}
-              {rise[i] ? <BeatQuestForceRise row={rise[i]} /> : null}
             </span>
           ))}
         </div>
         <div className="bqr-exp-coach" data-beat-quest-result-exp-coach />
-        <div className="exps">{fought.map((m, i) => <BeatQuestExpRow key={i} m={m} gained={Math.max(0, Math.round(last.exp || 0))} delay={700 + i * 150} />)}</div>
+        <div className="exps">{fought.map((m, i) => <BeatQuestExpRow key={i} m={m} gained={Math.max(0, Math.round(last.exp || 0))} />)}</div>
         {firstMode || wide ? null : <div className="bqr-perk"><BeatQuestPerkCall st={st} onOpen={() => setPerkOpen(true)} /></div>}
         </div>
         <div className="col r">
         <div className="show" data-beat-quest-result-show>
           <BeatQuestCountCell label={kind === 'boss' ? 'ボスへのダメージ' : 'ダメージ'} to={Math.max(0, Math.round(last.dealt || run.bossDealt || 0))} delay={200} />
-          <BeatQuestCountCell label={run.story || run.train ? `経験値 敵Lv.${beatQuestAdventureRewardLv(run)}` : "経験値"} to={Math.max(0, Math.round(last.exp || run.exp || 0))} delay={400} unit="" />
+          <BeatQuestCountCell label={run.story || run.train ? `経験値 敵Lv.${beatQuestAdventureRewardLv(run)}` : "経験値"} to={Math.max(0, Math.round(last.exp || run.exp || 0))} done />
           <BeatQuestCountCell label="倒した敵" to={count.down} delay={600} unit={`/${count.total}`} />
         </div>
         {won && run.story === 120 && b.foe.phase === 2 ? <p className="stamp">きき「みんな、いっしょに！」</p> : null}
@@ -4268,7 +4263,7 @@ const BeatQuestRunResult = ({ st, story, firstMode, onMap, onGear }) => {
             {joined ? <p className="joined" data-beat-quest-result-joined>{beatQuestMonName(joined)}が仲間に入った</p> : null}
           </div>
         ) : null}
-        {run.farmExp ? <p className="bqr-shared" data-beat-quest-shared-exp={run.farmExp}>共通経験値 <b>+{run.farmExp}</b></p> : null}
+        {run.farmExp ? <p className="bqr-shared" data-beat-quest-shared-exp={run.farmExp}>共有経験値 <b>+{run.farmExp}</b></p> : null}
         <BeatQuestFarmGot run={run} />
         {swap ? (
           <BeatQuestPickSheet slot={0} st={st} party={st.party} weapon={swap} onClose={()=>setSwap(null)}
