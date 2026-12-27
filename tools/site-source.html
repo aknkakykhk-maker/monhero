@@ -945,6 +945,8 @@ var TITLE_THUMBS = {"newyear":"data:image/jpeg;base64,/9j/2wBDAAwMDAwNDA4PDw4TFR
      contain:layout … 重ねの画面(fixed)の基準を body にする。画面の側の高さが短いままでも、窓や幕が下の端まで届く */
   html[data-mh-fill] { --mh-vh: min(100lvh, calc(100svh + env(safe-area-inset-top))); height:var(--mh-vh); }
   html[data-mh-fill] body { contain:layout; padding-bottom:0; }
+  html[data-mh-fill] .msx-wrap:has(.mh-home-refresh-nav) { padding-bottom:0 !important; }
+  html[data-mh-fill] .msx-wrap .mh-home-refresh-nav { padding-bottom:calc(1px + env(safe-area-inset-bottom)); }
   html[data-mh-fill] [data-mh-help] > footer { padding-bottom:calc(.25rem + env(safe-area-inset-bottom)); }
   /* 下の線(ホームへ戻る棒)の所も黒く残さない。body でなく、全部の画面が入る器(.mh-app の直下)が余白を持つので、画面の色が下の端まで続く。
      ・ボタンや字は今までどおり棒の上で終わる(器の余白・下の案内の帯の余白)
@@ -1192,6 +1194,11 @@ var TITLE_THUMBS = {"newyear":"data:image/jpeg;base64,/9j/2wBDAAwMDAwNDA4PDw4TFR
     .mh-multi-select-footer [data-rhythm-multi-ranking] > span { font-size: 16px; }
   }
   [data-mh-view-rotation="true"] { --mh-sa-top: 0px; --mh-sa-bottom: 0px; --mh-sa-left: 0px; --mh-sa-right: 0px; }
+  /* 画面を下まで使う時、回した横の右の端は、端末の下の線(ホームへ戻る棒)の所まで届く。器は端まで描いたまま(2026-11-12 社長「端に何も無い帯ができて小さく見える」)、
+     押す物だけが線を避けるよう、本物の横持ちと同じ変数で右の余白を知らせる(値は frameStyle が向きに合わせて入れる) */
+  html[data-mh-fill] [data-mh-view-rotation="true"] { --mh-sa-right: var(--mh-foot-right, 0px); }
+  html[data-mh-fill] [data-mh-view-rotation="true"] main[data-rhythm-tap-test] { padding-right:0; } /* 演奏は道と背景を端まで描く。上の表示とポーズは --mh-sa-right を自分で足している */
+  html[data-mh-fill] [data-mh-view-rotation="true"] :is([data-rhythm-demo-home], main[data-rhythm-ranking]) { padding-right:var(--mh-sa-right, 0px); }
   #root { width:100%; height:100%; overflow:hidden; }
   #root > div { width:100%; height:100%; max-width:600px; margin:0 auto; }
   /* 広い画面(幅768px以上)では、HOMEだけコラムを広げて幅を活かす(2026-11-17・あっくん指示「横・タブレット対応フルセット」)。
