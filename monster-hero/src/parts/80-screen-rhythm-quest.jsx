@@ -502,6 +502,7 @@ const BEAT_QUEST_STORE = (() => {
     subscribe(fn) { listeners.add(fn); return () => listeners.delete(fn); },
   };
 })();
+if (typeof beatQuestResumeWatch === 'function') BEAT_QUEST_STORE.subscribe(beatQuestResumeWatch); // 途中で閉じた時の続き(39-beat-quest-resume.jsx)
 // 演奏から戻る時は、画面を替える前に記録を読み終える。替えてから読むと、演奏と戦いの間に「記録を読み込んでいます」の画面が一瞬はさまる(2026-12-27)。
 //   読むのは今までと同じ1回で、順番も同じ(演奏の成績を書いた後)。読めなかった時・長くかかる時は、今までどおり画面を替えて、読み込み中か読めなかった知らせを出す
 const BEAT_QUEST_RETURN = { ready: 0, busy: false }, BEAT_QUEST_RETURN_WAIT_MS = 2500;
@@ -1339,6 +1340,11 @@ const beatQuestStoryBegin = async (no, tier, skip = false, previous = null, repl
   const late = previous || skip || BEAT_QUEST_STORE.get().battle ? [] : beatQuestLookDue({ before: no });
   if (late.length) { beatQuestLookAskStory(late, 'late', () => { void beatQuestStoryBegin(no, tier, false, null, replayStory).then((ok) => { if (!ok) beatQuestStartFail('話を始められませんでした。', () => { void beatQuestStoryBegin(no, tier, false, null, replayStory); }); }); }); return true; }
   const starter = BEAT_QUEST_STORE.get().starter;
+  // 途中で閉じた話は、続きからか最初からかを聞く(39-beat-quest-resume.jsx)。続きを始められなければ、今までどおり話の始めから
+  const rec = previous || skip || replayStory || BEAT_QUEST_STORE.get().battle || typeof beatQuestResumeFor !== 'function' ? null : await beatQuestResumeFor(no, p, starter);
+  const cont = rec ? await beatQuestResumeAsk(rec, no) : false;
+  if (rec && !cont) await BEAT_QUEST_RESUME.edit(() => null);
+  if (cont && rec.at === 'run' && await beatQuestResumeGo(rec)) return true;
   const go = (direct = false) => BEAT_QUEST_STORE.update((s) => {
     if (previous) {
       if (s.battle !== previous || !previous.over || !previous.run?.ended || previous.run.story !== no) return null;
@@ -1378,11 +1384,14 @@ const beatQuestStoryBegin = async (no, tier, skip = false, previous = null, repl
       });
     };
     // 前半の前にオープニング(社長 12/17・相棒が決まるまで・飛ばせる・39-beat-quest-starter.jsx)
-    beatQuestOpeningPlay(() => beatQuestPlayStory(pre, () => beatQuestStarterAsk(pick)));
+    if (cont) { beatQuestStarterAsk(pick); return true; }
+    beatQuestOpeningPlay(() => beatQuestPlayStory(pre, () => { if (typeof BEAT_QUEST_RESUME === 'object') void BEAT_QUEST_RESUME.edit(() => ({ v: 1, at: 'pick' })); beatQuestStarterAsk(pick); }));
     return true;
   }
   // 第2話・第3話で物語の仲間が入る。入るときは、始まりを見たことがあってももう一度流す(仲間が入る行が始まりにある)
   const join = beatQuestStarterJoinFor(starter, no);
+  // 相棒を選んだ後、1戦目の前に閉じた時は、選んだ後のお話から(選ぶ前の場面をもう一度流さない)
+  if (!replayStory && no === 1 && !p.started.includes(1) && !p.cleared.includes(1)) { beatQuestPlayStory(beatQuestStoryIdOf(1, 'post'), started); return true; }
   if (!replayStory && p.started.includes(no) && !join.length) { void go(); return true; }
   // 印を書けなくても(失敗・読めない)戦いには進む
   //   名前と色は、話の終わりで仲間になってから(beatQuestStoryEnding・12/27)
@@ -4728,6 +4737,7 @@ const BeatQuestScreen = (props) => (
     <BeatQuestStarterHost />
     {typeof BeatQuestOpeningHost === 'function' ? <BeatQuestOpeningHost /> : null}
     <BeatQuestLookHost />
+    {typeof BeatQuestResumeHost === 'function' ? <BeatQuestResumeHost /> : null}
   </>
 );
 const BeatQuestScreenMain = ({ onBack, onPlay }) => {

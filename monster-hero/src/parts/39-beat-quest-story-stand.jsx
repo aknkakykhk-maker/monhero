@@ -3,6 +3,7 @@
 //     'mon:Tiger' … モンスター(種族)/ 'mon:pick'・'mon:j1'・'mon:j2' … 相棒と仲間(付けた色のまま)/ 'mon:rest' … 中庭に残った子(12/27)
 //     'foe' … その話のボス / 'foe2' … 今の戦いの2戦目の敵 / 'foe:BqMimic' … その敵 / 'foe:Mocchi:gold' … 金色 / stand:'auto' … ここから先は、話している人が立つ
 //   第1章は、stand の無い場面なら、話している人が自分で立つ(beatQuestStandFill)
+//   台本の行の joy:true … その行だけ、立っている子が光の中を前へ出てくる(相棒に選んだ直後・点検 N7)
 //   台本の行の cut:'slide' … その行に入る時、幕が横へ流れて場面が替わる
 // 絵は今ある物だけ。みゅあは全身(表情つき)、王様は胸から上(下の窓で胸元が隠れるように下へ寄せる)
 const BEAT_QUEST_STAND_ART = Object.freeze({
@@ -48,7 +49,7 @@ const beatQuestStandAt = (script, step) => {
 };
 // 最後のページのボタンの字。押した先が分かるように(id の場面ごと)。書いていない場面は「閉じる」のまま
 const BEAT_QUEST_STORY_LAST_LABEL = Object.freeze({ pre: 'モンスターを選ぶ', post: '戦いへ', start: '戦いへ', mid: '戦いへ', gift: '戦いへ', end1: '名前を付ける' });
-const beatQuestStoryLastLabel = (id) => { const k = /_([a-z0-9]+)$/.exec(String(id || '')); return (k && Object.hasOwn(BEAT_QUEST_STORY_LAST_LABEL, k[1]) && BEAT_QUEST_STORY_LAST_LABEL[k[1]]) || '閉じる'; };
+const beatQuestStoryLastLabel = (id) => { const g = /_ep(\d+)_gift$/.exec(String(id || '')); if (g && typeof beatQuestGiftWearOn === 'function' && beatQuestGiftWearOn(Number(g[1]))) return '次へ'; /* すぐ後に武器の窓が出る */ const k = /_([a-z0-9]+)$/.exec(String(id || '')); return (k && Object.hasOwn(BEAT_QUEST_STORY_LAST_LABEL, k[1]) && BEAT_QUEST_STORY_LAST_LABEL[k[1]]) || '閉じる'; };
 // 押した時、まだ動いている演出(立ち絵の出入り・幕・場面の替わり・配役の並び)を最後の形まで進める。進めた物があれば true(その押しでは次の行へ行かない)
 //   残りがわずか(BEAT_QUEST_STORY_SOON)なら、待たずに次の行へ。ずっと続く動き(ゆらぎなど)は触らない
 const BEAT_QUEST_STORY_SOON = 250;
@@ -66,7 +67,7 @@ const BeatQuestStoryStand = ({ script, step }) => {
   const roll = Array.isArray(line.roll) ? line.roll : null; if (!ids.length && !line.cut && !roll) return null;
   return (<>
     <style>{BEAT_QUEST_STAND_CSS}</style>
-    {ids.length ? <div data-bq-stand={ids.length} data-wide={wide ? '' : undefined} data-mons={ids.every((id) => /^(mon|foe):/.test(id)) ? '' : undefined} aria-hidden="true">{ids.map((id) => { if (id.startsWith('foe:')) { const f = beatQuestStandFoe(id); return f ? <span key={id} className={`mon foe${f.tint ? ` ${f.tint}` : ''}`}><img src={f.src} alt="" draggable={false} /></span> : null; } if (id.startsWith('mon:')) { const sp = id.slice(4), m = (BEAT_QUEST_STORE.get().party.members || []).find((x) => !x.from && x.sp === sp) || { sp }; return <span key={id} className="mon"><BeatQuestBody m={m} size={360} className="art" /></span>; } const a = BEAT_QUEST_STAND_ART[id], now = line.who === id; return <span key={id} className={`${a.side}${now ? ' now' : line.who ? ' off' : ''}`}><img src={a.src(mood(id))} alt="" draggable={false} />{a.bell ? <i className="bell" /> : null}</span>; })}</div> : null}
+    {ids.length ? <div data-bq-stand={ids.length} data-wide={wide ? '' : undefined} data-mons={ids.every((id) => /^(mon|foe):/.test(id)) ? '' : undefined} data-joy={line.joy ? '' : undefined} aria-hidden="true">{ids.map((id) => { if (id.startsWith('foe:')) { const f = beatQuestStandFoe(id); return f ? <span key={id} className={`mon foe${f.tint ? ` ${f.tint}` : ''}`}><img src={f.src} alt="" draggable={false} /></span> : null; } if (id.startsWith('mon:')) { const sp = id.slice(4), m = (BEAT_QUEST_STORE.get().party.members || []).find((x) => !x.from && x.sp === sp) || { sp }; return <span key={id} className="mon"><BeatQuestBody m={m} size={360} className="art" /></span>; } const a = BEAT_QUEST_STAND_ART[id], now = line.who === id; return <span key={id} className={`${a.side}${now ? ' now' : line.who ? ' off' : ''}`}><img src={a.src(mood(id))} alt="" draggable={false} />{a.bell ? <i className="bell" /> : null}</span>; })}</div> : null}
     {roll ? <BeatQuestCastRoll roll={roll} wide={wide} /> : null}
     {line.cut === 'slide' ? <i key={`cut${step}`} data-bq-cut aria-hidden="true" /> : null}
   </>);
@@ -96,9 +97,12 @@ const BEAT_QUEST_STAND_CSS = `
 @media (max-height:640px) and (orientation:portrait){[data-bq-stand] .l{bottom:-52%}[data-bq-roll]{top:calc(var(--mh-sa-top,0px) + 100px + (var(--mh-vh) - var(--story-sheet-h,50vh) - 100px)/2);padding:5px;gap:4px}[data-bq-roll]>div{flex-direction:row;padding:6px;gap:6px}[data-bq-roll]>div>:first-child{transform:scale(.72);margin:-8px}[data-bq-roll] p{text-align:left;min-width:0}[data-bq-roll] small{font-size:10px}}
 [data-bq-roll][data-wide]{left:0;right:0;top:auto;bottom:12px;transform:none;width:auto;padding:0;border:0;background:none;box-shadow:none;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:calc(28rem + 12px);margin:0 8px}[data-bq-roll][data-wide]>div{border:2px solid #a8853f}
 @keyframes bqStandIn{from{opacity:0}}
+[data-bq-stand][data-joy] .mon{animation:bqJoy .8s cubic-bezier(.2,.9,.3,1.15) both}[data-bq-stand][data-joy] .mon::before{content:"";position:absolute;z-index:-1;inset:-22%;background:repeating-conic-gradient(#ffe9a0 0 9deg,#ffe9a000 9deg 22.5deg);-webkit-mask:radial-gradient(circle,#000 18%,#0009 38%,#0000 68%);mask:radial-gradient(circle,#000 18%,#0009 38%,#0000 68%);animation:bqJoyTurn 14s linear infinite}
+@keyframes bqJoy{0%{opacity:0;transform:scale(.55) translateY(-14%)}45%{opacity:1;transform:scale(.86) translateY(0)}65%{transform:scale(.9) translateY(-9%)}100%{transform:none}}@keyframes bqJoyTurn{to{transform:rotate(1turn)}}
 @keyframes bqStandCut{from{transform:translateX(-20%)}to{transform:translateX(130%)}}
 [data-bq-stand][data-wide]{top:calc(var(--mh-sa-top,0px) + 8px);bottom:0}[data-bq-stand][data-wide] .r,[data-bq-stand="1"][data-wide] .r{left:auto;right:0;margin:0;width:max(110px,calc((var(--mh-vw,100vw) - 28rem) / 2))}[data-bq-stand][data-wide] .l{left:0;width:max(110px,calc((var(--mh-vw,100vw) - 28rem) / 2 - 10px));top:auto;bottom:0}[data-bq-stand][data-wide] .foe img{max-height:calc(var(--mh-vh) * .62)}[data-bq-stand][data-wide] .g,[data-bq-stand="1"][data-wide] .g{left:auto;right:6px;margin:0;bottom:0;width:max(104px,calc((var(--mh-vw,100vw) - 28rem) / 2 - 14px))}[data-bq-stand][data-wide] .g img{max-height:calc(var(--mh-vh) * .9)}[data-bq-stand][data-wide] .mon{right:14px;bottom:2%;width:max(96px,calc((var(--mh-vw,100vw) - 28rem) / 2 - 30px))}[data-bq-stand][data-wide][data-mons]{justify-content:space-between;gap:0;padding:0 14px}[data-bq-stand="1"][data-wide][data-mons]{justify-content:flex-end}[data-bq-stand][data-wide][data-mons] .mon{right:auto;flex:none;width:max(96px,calc((var(--mh-vw,100vw) - 28rem) / 2 - 30px))}[data-bq-stand][data-wide] .l img{max-height:calc(var(--mh-vh) * .93);object-fit:contain;object-position:50% 100%}
 /* 横で3体: 左に1体・右に2体を、同じ地面の高さに並べる(窓の横の空き --side の中に収める) */
 [data-bq-stand="3"][data-wide][data-mons]{--side:calc((var(--mh-vw,100vw) - 28rem) / 2)}[data-bq-stand="3"][data-wide][data-mons] .mon{position:absolute;left:auto;right:calc(var(--side) * -.02);bottom:2%;width:calc(var(--side) * .66)}[data-bq-stand="3"][data-wide][data-mons] .mon:nth-child(1){right:auto;left:calc(var(--side) * .13);width:calc(var(--side) * .74)}[data-bq-stand="3"][data-wide][data-mons] .mon:nth-child(2){right:calc(var(--side) * .4)}
-@media(prefers-reduced-motion:reduce){[data-bq-stand] span,[data-bq-roll]>div{animation:none;transition:none}[data-bq-cut]{display:none}}
+[data-bq-stand="1"][data-wide][data-mons][data-joy]{bottom:calc(var(--story-sheet-h,100px) - 3px);justify-content:center}[data-bq-stand="1"][data-wide][data-mons][data-joy] .mon{bottom:0;width:calc((var(--mh-vh) - var(--story-sheet-h,100px)) * .64)}
+@media(prefers-reduced-motion:reduce){[data-bq-stand][data-joy] .mon::before{animation:none}[data-bq-stand] span,[data-bq-roll]>div{animation:none;transition:none}[data-bq-cut]{display:none}}
 `;
