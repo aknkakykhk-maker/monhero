@@ -244,7 +244,7 @@ ${RF_H}[data-mh-card] .mh-win-item{border-color:#3a516b;background:linear-gradie
 .mh-win-item>.pic{display:grid;flex:none;width:44px;height:44px;place-items:center}.mh-win-item>.nm{flex:1;min-width:0;text-align:left;font-size:13px;font-weight:900;line-height:1.3;color:#fff6dc}.mh-win-item>b{flex:none;color:#ffd96a;font-size:17px;font-weight:900;white-space:nowrap;font-variant-numeric:tabular-nums}
 @media(max-height:460px){.mh-win-item.mh-win-item{min-height:42px;gap:6px;padding:2px 8px 2px 4px}.mh-win-item>.pic{width:34px;height:34px}.mh-win-item>.pic>*{transform:scale(.8)}.mh-win-item>.nm{font-size:12px}.mh-win-item>b{font-size:14px}}
 /* ---- 助手の案内の窓: 画面の下に置く石の窓。助手の顔と吹き出しが主役 ---- */
-.mh-msheet.at-bottom{align-items:flex-end;padding:max(10px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left))}
+.mh-msheet.at-bottom{align-items:flex-end;padding:max(10px,var(--mh-sa-top,env(safe-area-inset-top))) max(8px,var(--mh-sa-right,env(safe-area-inset-right))) max(10px,var(--mh-sa-bottom,env(safe-area-inset-bottom))) max(8px,var(--mh-sa-left,env(safe-area-inset-left)))}
 .mh-msheet-box.guide{max-width:460px}
 .mh-gd-pic{display:block;width:100%;max-height:min(40vh,300px);margin:0 0 10px;border-radius:10px;object-fit:contain}
 .mh-gd-talk{display:flex;align-items:flex-end;gap:12px}
