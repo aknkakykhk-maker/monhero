@@ -27446,6 +27446,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
         // ビートクエストのお話は、下の窓を木の板・紙・金の板の見た目にする(社長 r1223-482・483。色と形は 70-bootstrap.jsx の [data-event-story^="bq_"])。
         //   顔の列は出さず、話している人の顔と台詞の字を大きくする。ほかのお話は今までどおり
         const storyBq=/^bq_/.test(String(eventReplay.id||''));
+        const storyStone=!storyBq&&!/^xmas_story_/.test(String(eventReplay.id||'')); // 石の板の窓(事件簿の本文は革の本、ビートクエストは木の板のまま。形は 42-refresh-windows.jsx の [data-story-stone])
         const storyKeepRow=!storyBq&&(typeof STORY_BOTTOM_KEEP_ROW==='undefined'?true:!!STORY_BOTTOM_KEEP_ROW);
         let last=step===script.length-1;
         // お話の締め(終わりの札)を出すお話か。続きもの(…_ep1 〜)だけ。スキップしたときは出さない(skip は札を通らない)
@@ -27748,7 +27749,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
           setEventReplay(null);
         };
         return(
-        <div data-event-story={eventReplay.id} data-story-band-only={!storyBq&&line.band===true&&storyBannerText&&!(storyZones&&storySub>0)?'':undefined} data-story-memory={line.memory===true?'':undefined} data-bq0-motion={bq0Route ? line.bq0Motion : undefined} data-bq0-active={bq0Reading?'':undefined} data-story-has-stage={stageGuest?'1':undefined} data-story-still-on={storyStillImg?'':undefined} data-story-still-only={storyStillImg&&line.stillOnly===true?'':undefined} data-story-step={step} data-story-wide={storyWide?'':undefined} data-story-zones={storyZones?(storyKeepRow?'facerow':'face'):undefined} data-story-ending-pull={eventReplay.ending&&STORY_ENDING_STYLE==='pull'?'':undefined} data-story-opening={storyOpening?storyOpeningStyle:undefined} className="fixed inset-0 flex items-end justify-center" style={{position:'fixed',inset:0,zIndex:77000,backgroundColor:'rgba(2,6,23,.95)'}} role="dialog" aria-modal="true" aria-label={`イベント回想: ${storyTitleNow||''}`}>
+        <div data-event-story={eventReplay.id} data-story-stone={storyStone?'':undefined} data-story-band-only={!storyBq&&line.band===true&&storyBannerText&&!(storyZones&&storySub>0)?'':undefined} data-story-memory={line.memory===true?'':undefined} data-bq0-motion={bq0Route ? line.bq0Motion : undefined} data-bq0-active={bq0Reading?'':undefined} data-story-has-stage={stageGuest?'1':undefined} data-story-still-on={storyStillImg?'':undefined} data-story-still-only={storyStillImg&&line.stillOnly===true?'':undefined} data-story-step={step} data-story-wide={storyWide?'':undefined} data-story-zones={storyZones?(storyKeepRow?'facerow':'face'):undefined} data-story-ending-pull={eventReplay.ending&&STORY_ENDING_STYLE==='pull'?'':undefined} data-story-opening={storyOpening?storyOpeningStyle:undefined} className="fixed inset-0 flex items-end justify-center" style={{position:'fixed',inset:0,zIndex:77000,backgroundColor:'rgba(2,6,23,.95)'}} role="dialog" aria-modal="true" aria-label={`イベント回想: ${storyTitleNow||''}`}>
           {/* 場面の背景(台本の行の bg)。場面が替わると key が替わり、ふわっと切り替わる。fx:'fall' の行では、
               穴へ落ちていくように背景が上へ流れて暗くなる(70-bootstrap.jsx の [data-story-bg]) */}
           {storySceneImg&&<div key={`${storyScene}:${storyFrame||''}`} data-story-bg={storyScene} data-story-bg-frame={storyFrame||undefined} data-story-bg-fx={fx==='fall'?'fall':undefined} aria-hidden="true"
@@ -27887,9 +27888,9 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
               <button type="button" data-bq-reply="yes" onClick={e=>{e.stopPropagation();bqReply(true);}} className="bqst-stone">はい</button>
               <button type="button" data-bq-reply="no" onClick={e=>{e.stopPropagation();bqReply(false);}} className="mhg-plate">いいえ</button>
             </div> :
-            <div data-story-buttons className={`relative mt-3 grid shrink-0 ${last?'grid-cols-1':'grid-cols-[1fr_2fr]'} gap-2`} style={{pointerEvents:'auto',zIndex:2}}>
-              {!last&&<button type="button" onClick={(e)=>{e.stopPropagation();skip();}} className={storyBq?'bqst-stone':'min-h-[50px] rounded-2xl bg-slate-700 text-sm font-black text-white active:scale-[.98]'}>スキップ</button>}
-              <button type="button" onClick={(e)=>{e.stopPropagation();next();}} className={storyBq?'mhg-plate':'min-h-[50px] rounded-2xl bg-fuchsia-500 text-sm font-black text-slate-950 active:scale-[.98]'}>{last&&!(storyEnding&&!eventReplay.ending)?'閉じる':'次へ'}</button>
+            <div data-story-buttons className={storyStone?'mhg-row relative shrink-0':`relative mt-3 grid shrink-0 ${last?'grid-cols-1':'grid-cols-[1fr_2fr]'} gap-2`} style={{pointerEvents:'auto',zIndex:2}}>
+              {!last&&<button type="button" onClick={(e)=>{e.stopPropagation();skip();}} className={storyBq?'bqst-stone':storyStone?'mhg-plate thin':'min-h-[50px] rounded-2xl bg-slate-700 text-sm font-black text-white active:scale-[.98]'}>スキップ</button>}
+              <button type="button" onClick={(e)=>{e.stopPropagation();next();}} className={storyBq||storyStone?'mhg-plate':'min-h-[50px] rounded-2xl bg-fuchsia-500 text-sm font-black text-slate-950 active:scale-[.98]'}>{last&&!(storyEnding&&!eventReplay.ending)?'閉じる':'次へ'}</button>
             </div>}
           </div>
           {/* お話の締め(終わりの札)。題字のように「第◯話 ～副題～ おわり」を出し、音はゆっくり小さくする。

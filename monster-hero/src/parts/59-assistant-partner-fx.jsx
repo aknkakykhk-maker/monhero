@@ -48,10 +48,10 @@ function AssistantPartnerUnlockFx({ who, cardName = '', need = 40, line = '', ef
           <div className="flex flex-col landscape:flex-row items-center justify-center gap-2 landscape:gap-6 w-full h-full">
             <img src={stand('happy')} alt="" className="object-contain max-h-[56%] landscape:max-h-[92%] max-w-[90%] landscape:max-w-[45%] min-h-0" style={{ animation: 'mhPartnerRise .5s ease-out', filter: 'drop-shadow(0 0 18px rgba(255,255,255,.35))' }}/>
             <div className="max-w-[360px] landscape:max-w-[420px] w-full" style={{ animation: 'mhPartnerRise .6s ease-out' }}>
-              <div className="text-[12px] font-black text-center" style={{ color: '#fde047', letterSpacing: '.25em' }}>NEW PARTNER</div>
-              <div className="text-[24px] font-black text-white text-center whitespace-nowrap my-1">{name}が助手になりました！</div>
+              <div className="text-[13px] font-black text-center" style={{ color: '#fde047' }}>新しい助手</div>
+              <div className="text-[24px] max-[359px]:text-[20px] font-black text-white text-center whitespace-nowrap my-1">{name}が助手になりました！</div>
               <div data-assistant-partner-line className="rounded-2xl px-3 py-2.5 text-[13px] leading-relaxed text-slate-100" style={{ background: 'rgba(15,23,42,.9)', border: `2px solid ${accent}` }}>
-                <b style={{ color: accent }}>{name}</b>「{line}」
+                <b style={{ color: accent }}>{name}</b><span style={JA_LABEL_STYLE}>{jaWrap(`「${line}」`)}</span>
               </div>
               <div className="text-[11px] text-slate-400 text-center mt-2">画面を押して次へ</div>
             </div>
@@ -61,15 +61,15 @@ function AssistantPartnerUnlockFx({ who, cardName = '', need = 40, line = '', ef
           <div className="flex flex-col landscape:flex-row items-center justify-center gap-3 landscape:gap-6 w-full h-full" style={{ animation: 'mhPartnerRise .4s ease-out' }}>
             <img src={stand('wink')} alt="" className="object-contain max-h-[38%] landscape:max-h-[90%] max-w-[80%] landscape:max-w-[40%] min-h-0" style={{ filter: 'drop-shadow(0 0 18px rgba(255,255,255,.35))' }}/>
             <div className="w-full max-w-[380px] landscape:max-w-[420px]">
-              <div className="text-[19px] font-black text-white text-center mb-2">{name}とできるようになったこと</div>
+              <div className="text-[20px] max-[359px]:text-[16px] font-black text-white text-center mb-2">{name}とできるようになったこと</div>
               <div className="flex flex-col gap-1.5">
                 {effects.map(e => <div key={e} className="flex items-center gap-2 rounded-xl px-2.5 py-1.5 text-[12.5px] font-bold text-slate-100 border border-slate-700" style={{ background: 'rgba(15,23,42,.8)' }}><b className="text-green-400">✓</b>{e}</div>)}
               </div>
-              <div className="flex gap-2 mt-3">
-                <button type="button" data-assistant-partner-choose onClick={onChoose} className="flex-[1.3] min-h-[46px] rounded-2xl font-black text-[14px] text-white active:scale-[.98]" style={{ background: 'linear-gradient(#ec4899,#be185d)' }}>{name}を助手にする</button>
-                <button type="button" data-assistant-partner-later onClick={onLater} className="flex-1 min-h-[46px] rounded-2xl font-black text-[14px] text-slate-300 bg-slate-800 border border-slate-600 active:scale-[.98]">あとで</button>
-              </div>
-              <div className="text-[11px] text-slate-400 text-center mt-1.5">あとでも、HOME の助手アイコンからいつでも変えられます</div>
+              <PlateRow className="mt-3">
+                <PlateButton thin data-assistant-partner-later onClick={onLater}>あとで</PlateButton>
+                <PlateButton data-assistant-partner-choose onClick={onChoose}>助手にする</PlateButton>
+              </PlateRow>
+              <div className="text-[11px] text-slate-300 text-center mt-1.5">ホームの助手アイコンから、いつでも変えられます</div>
             </div>
           </div>
         )}
