@@ -49,6 +49,11 @@ CLAUDE.md → `ui-rules` スキル → このメモの順に読む。窓口は s
 - 装備の画面を縦の実機で見ると、使える高さは 716px(上47〜763)。共用の高さ `--mh-vh`(index.html の `100svh` と body の余白)で、上の切り欠きの分を2回引いている見込み(アンナイくんの調べ・未確定)。装備だけの直しではない
 - 染めた色は `party.look[<子>].colors` に色の名前(`sky`・`yellow_light`)で入る。色番号では染まらない
 
+## 見つかった不具合(まだ直していない)
+
+- **持ち物の「武器」が 0 のまま**(ブキくんが 390×844 で発見): `39-beat-quest-gear-ui.jsx` の `view === 'inv'` の `allW` が、前の武器(`st.weapons`)だけを読み、新しい武器(`st.arms`)を見ていない。技セット(264)と同じ種類の漏れ。装備の画面の作り込みと一緒に直し、同じ漏れ(`st.weapons` だけを読む所)がほかに無いかも数える
+- PR #11210(ブキくん)が、同じファイルの `bqgWeaponArtNo`・`beatQuestArmItemName`・`bqgRank`・`bqgArmorArt` を装備ランクで選ぶ形へ直している。見本の枝を main に合わせる時に気をつける
+
 ## 駄目だった事・遅い事
 
 - `git show --stat` を浅く取った枝に打つと、全ファイルを取り寄せて2分止まる。`git diff --name-only --no-renames` を使う
