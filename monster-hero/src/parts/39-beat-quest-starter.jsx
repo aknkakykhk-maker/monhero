@@ -165,6 +165,7 @@ const BeatQuestStarterHost = () => {
   return cb ? <BeatQuestStarterPick err={box.err} onPick={(sp) => { BEAT_QUEST_STARTER_ASK.set(null); cb(sp); }} onQuit={() => BEAT_QUEST_STARTER_ASK.set(null)} /> : null;
 };
 const BeatQuestStarterPick = ({ onPick, err = '', onQuit }) => {
+  React.useLayoutEffect(() => { if (!beatQuestMapSpot) beatQuestSetMapSpot(1, false); }, []); // お話の途中なので、曲は鳴らさず、第1話の場所の音のまま(39-beat-quest-story-sound.jsx)
   const [el, setEl] = React.useState('all');
   const [sel, setSel] = React.useState('');
   const listRef = React.useRef(null);

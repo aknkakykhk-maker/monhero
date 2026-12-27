@@ -92,5 +92,5 @@ const BEAT_QUEST_CUE_SE = Object.freeze({
   bqHeart: [['se-xmas-heartbeat-slow', -16, 300]], bqMill: [['se-bq-s-mill', -8, 300]], bqStick: [['se-bq-s-stick', -9, 200], ['se-bq-s-stick', -12, 420]], bqPots: [['se-bq-s-pots', -9, 250]],
   bqTaiko: [['se-bq-s-taiko', -8, 100], ['se-bq-s-taiko', -7, 650]], bqTaikoFar: [['se-bq-s-taiko', -22, 300], ['se-bq-s-taiko', -22, 1500]], bqApplause: [['se-flower-story-applause', -12, 100]],
 });
-// 戦いの前に読んでおく曲(地図・お話のあいだは手下の曲、戦いのあいだはボスの曲)
-const beatQuestBgmNext = () => (['minion', 'mid'].includes(beatQuestBgmSceneNow) ? BEAT_QUEST_BGM.boss : beatQuestBgmSceneNow === 'map' ? BEAT_QUEST_BGM.minion : null);
+// 戦いの前に読んでおく曲。地図・お話のあいだに、手下の曲だけ。ボスの曲は先に読まない(戦いのあいだに取り寄せると、遅い回線で、番の演奏の曲と取り合う。届くまでは前の曲が続く)
+const beatQuestBgmNext = () => (beatQuestBgmSceneNow === 'map' ? BEAT_QUEST_BGM.minion : null);
