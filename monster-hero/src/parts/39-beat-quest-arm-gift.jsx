@@ -17,7 +17,7 @@ const beatQuestArmGiftLeft = (arms, no, when = '') => beatQuestArmGiftsOf(no, wh
 // お話で名前を呼んで渡す相手(第1・2話 相棒)。ほかの話は空
 const beatQuestArmGiftSpOf = (starter, who) => (!starter ? '' : who === 'pick' ? starter.pick : who === 'j1' ? beatQuestStarterMatesOf(starter.pick)[0] || '' : '');
 // 渡した後の { arms, armWield }。渡す物が無い・書けない・入らない時は null。reach … 着いている話(開いている枠の数)
-//   named … 場面で名前を呼んだ相手へ必ず持たせる(枠が埋まっていれば1つ目と入れ替え、外した物は持ち物へ戻る)。あとで渡す分では、組んだ持ち方を変えない
+//   named … 場面で名前を呼んだ相手へ必ず持たせる(枠が埋まっていれば、開いている最後の枠と入れ替え、外した物は持ち物へ戻る)。あとで渡す分では、組んだ持ち方を変えない
 const beatQuestArmGiftGive = (s, list, reach, named = false) => {
   if (!s || !s.armOk || !list.length) return null;
   let arms = s.arms, wield = s.armWield, done = false;
@@ -29,8 +29,13 @@ const beatQuestArmGiftGive = (s, list, reach, named = false) => {
     if (arms.items.length >= BEAT_QUEST_WEAPON_BAG_MAX) continue;
     arms = { ...arms, items: [...arms.items, { uid, form, rarity: 'N', tier: 1, plus: 0, dup: 0, isNew: true }], gifts: [...arms.gifts, id] }; done = true;
     const sp = beatQuestArmGiftSpOf(s.starter, who), call = named && sp ? team.find((m) => m.sp === sp) : null, free = (m) => { const row = Object.hasOwn(wield, beatQuestMemberKey(m)) ? wield[beatQuestMemberKey(m)] : []; for (let k = 0; k < slots; k++) if (!row[k]) return k; return -1; };
+<<<<<<< /tmp/claude-0/s/415208746465/scratchpad/ga
+    if (call && beatQuestArmCanUse(call.sp, { uid, form })) { wield = beatQuestArmEquip(wield, arms, beatQuestMemberKey(call), free(call) >= 0 ? free(call) : slots - 1, uid); continue; }
+    const rank = (m) => (sp && m.sp === sp ? 2 : 0) + (beatQuestWeaponFormsOf(m.sp).includes(form) ? 1 : 0), to = team.filter((m) => free(m) >= 0 && beatQuestArmCanUse(m.sp, { uid, form })).sort((a, b) => rank(b) - rank(a) || free(a) - free(b))[0];
+=======
     if (call && beatQuestArmCanUse(call.sp, { uid, form })) { const twin = beatQuestArmTwinAt(wield, arms, beatQuestMemberKey(call), call.sp, -1, uid); wield = beatQuestArmEquip(wield, arms, beatQuestMemberKey(call), twin >= 0 && twin < slots ? twin : Math.max(0, free(call)), uid); continue; } // 同じ技の武器を持っていたら、それと入れ替える
     const rank = (m) => (sp && m.sp === sp ? 2 : 0) + (beatQuestWeaponFormsOf(m.sp).includes(form) ? 1 : 0), to = team.filter((m) => free(m) >= 0 && beatQuestArmCanUse(m.sp, { uid, form }) && beatQuestArmTwinAt(wield, arms, beatQuestMemberKey(m), m.sp, -1, uid) < 0).sort((a, b) => rank(b) - rank(a) || free(a) - free(b))[0];
+>>>>>>> /tmp/claude-0/s/415208746465/scratchpad/gc
     if (to) wield = beatQuestArmEquip(wield, arms, beatQuestMemberKey(to), free(to), uid);
   }
   return done ? { arms, ...(wield !== s.armWield ? { armWield: wield } : {}) } : null;
