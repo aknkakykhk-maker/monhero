@@ -1,7 +1,7 @@
 // クロミー：公式の立ち絵の同じ面に、日傘・握り手・頭巾・しっぽ・相棒の耳と足の節を置く。
 // 別々の切れ端を透かして重ねず、接している輪郭は同じ頂点を共有する。顔は一枚のまま。
 // draw = beatQuestKuromyKit(K); draw(cap[i].art, x, 足下, 高さ, { lean, parasol, ears, step, reach, tail, bounce, ... })
-// 動きは各 -1..1（bounce だけ 0..1）。戻り値：L=日傘の握り、R=空いている手、tip=日傘の先。
+// 動きは各 -1..1（bounce は 0..1、大きく動かす lean は -2..2、parasol は -3..3）。戻り値：L=日傘の握り、R=空いている手、tip=日傘の先。
 // 位置・回転・反転・不透明度は stage と同じ。最初の支度には beatQuestKuromyWarm(X, o) を使える。
 const beatQuestKuromySource = new WeakMap();
 const beatQuestKuromyClamp = (v, lo, hi) => Math.max(lo, Math.min(hi, Number.isFinite(v) ? v : 0));
@@ -21,7 +21,7 @@ const beatQuestKuromyWeights = (x, y) => {
   return [seat, para, free, tail, tips, ear, feet, knee];
 };
 const beatQuestKuromyBones = (p) => {
-  const C = (k) => beatQuestKuromyClamp(p[k], -1, 1), lean = C('lean') * 0.155, para = C('parasol') * 0.091, bounce = beatQuestKuromyClamp(p.bounce, 0, 1);
+  const C = (k, m = 1) => beatQuestKuromyClamp(p[k], -m, m), lean = C('lean', 2) * 0.155, para = C('parasol', 3) * 0.091, bounce = beatQuestKuromyClamp(p.bounce, 0, 1);
   const ca = Math.cos(lean) - 1, sa = Math.sin(lean), cb = Math.cos(para) - 1, sb = Math.sin(para);
   const hand = C('reach'), tail = C('tail'), ears = C('ears'), step = C('step');
   return (x, y, w, out = []) => {

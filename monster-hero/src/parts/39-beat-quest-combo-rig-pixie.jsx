@@ -258,6 +258,12 @@ const beatQuestPixieKit = K => {
       }
       c.putImageData(id,0,0);frame=r.last={key,cv,x0,y0,w:w/scale,h:h/scale};
     }
+    // rim: 体の形の影を、体の後ろへ少しずつずらして置く(明るい所で、白い体が背景にとけない)。体の絵には足さない
+    if(o.rim){
+      const s=r.rim||(r.rim=document.createElement('canvas')),k=frame.key+o.rim[0];
+      if(r.rimKey!==k){r.rimKey=k;s.width=frame.cv.width;s.height=frame.cv.height;const c=s.getContext('2d');c.drawImage(frame.cv,0,0);c.globalCompositeOperation='source-in';c.fillStyle=o.rim[0];c.fillRect(0,0,s.width,s.height);}
+      const a0=g.globalAlpha,w=o.rim[1]*956;for(const [d,a] of [[2.2,.1],[1.5,.16],[.8,.5]]){g.globalAlpha=a0*a*(o.rim[2]==null?1:o.rim[2]);for(let i=0;i<12;i++)g.drawImage(s,frame.x0+Math.cos(i*Math.PI/6)*w*d,frame.y0+Math.sin(i*Math.PI/6)*w*d,frame.w,frame.h);}g.globalAlpha=a0;
+    }
     g.drawImage(frame.cv,frame.x0,frame.y0,frame.w,frame.h);g.restore();
   };
 };
