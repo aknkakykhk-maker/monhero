@@ -464,6 +464,10 @@
       "role": "ビートクエストの山場の敵の見せ方 BeatQuestFoeStage(大きさ・逆光・影・目とひびの光・土けむり・体力が減った時の姿)と、敵ごとの表 BEAT_QUEST_FOE_STAGE。見た目だけ"
     },
     {
+      "file": "39-beat-quest-life-plate.jsx",
+      "role": "ビートクエストの敵の攻撃・回復の場面に出す、味方のライフの札 BeatQuestLifePlates(名前・前→後の数字・帯)と、当たりに合わせて動かす beatQuestLifePlay(r1226-258)。見た目だけ(減る量・計算には触れない)"
+    },
+    {
       "file": "39-beat-quest-battle.jsx",
       "role": "ビートクエストのターン制の戦いの部品 BeatQuestBattle(クエストの画面 BeatQuestScreen の中で使う・敵・番の順・パーティ・技を選ぶ・敵の予告・結果・攻撃の動き)。戦いの状態は BEAT_QUEST_STORE.battle(保存しない)"
     },
@@ -583,6 +587,10 @@
     {
       "file": "39-beat-quest-fit.jsx",
       "role": "ビートクエストの長い名前と小さい画面の決まり: 名前の字の幅を渡す beatQuestNmFit・送れる欄の印 beatQuestMoreRef・戦いの札と見出しの置き方 BQ_FIT_CSS・装備の見比べ BQG_FIT_CSS と BQG_FIT_WIDE_CSS。戦いと装備の画面の style の最後に足す"
+    },
+    {
+      "file": "39-beat-quest-field.jsx",
+      "role": "ビートクエストの戦いの並び(三角の陣・r1226-300): 戦場 .bqp-field の中の、背景・味方・敵・順番・次の攻撃・見込みの数の置き場所 BEAT_QUEST_FIELD_CSS だけ。戦いの画面の style の最後に足す。画面の組み立ては 39-beat-quest-battle.jsx の BeatQuestPolishField"
     },
     {
       "file": "39-beat-quest-rush-ui.jsx",

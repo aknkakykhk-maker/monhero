@@ -3462,8 +3462,8 @@ function MonsterHeroGame() {
   const [changelogScrolled, setChangelogScrolled] = useState(false);
   const [changelogZoomImage, setChangelogZoomImage] = useState(null); // 押して大きく出している絵(r1126-074 小3)
   const displayedChangelogTabRef = useRef(null); // いま見ているタブ
-  const [seVolume, setSeVolumeState] = useState(DEFAULT_VOLUME); // SE音量 0〜100(端末に保存、初期値は読み込み後に上書き)
-  const [bgmVolume, setBgmVolumeState] = useState(DEFAULT_VOLUME); // BGM音量 0〜100(同上)
+  const [seVolume, setSeVolumeState] = useState(DEFAULT_SE_VOLUME); // SE音量 0〜100(端末に保存、初期値は読み込み後に上書き)
+  const [bgmVolume, setBgmVolumeState] = useState(DEFAULT_BGM_VOLUME); // BGM音量 0〜100(同上)
   // 音は初期状態でオン(音量1)。ただしブラウザは操作なしに音を鳴らせないため、
   // 実際に音が出るのは最初のタップ以降になる(下のuseEffectで自動的に解除する)
   const [audioUnlocked, setAudioUnlocked] = useState(true);
@@ -7682,7 +7682,11 @@ function MonsterHeroGame() {
   // ★助手ライフは「回しているあいだ(∞が入っている)」ではなく「ランが残っているあいだ」で見る。∞は負けた瞬間に切れるので、
   //   負けた最後のターンの音(敵の必殺技など)が助手ライフの上でそのまま鳴っていた(2026-11-11 社長「裏クイック中に死ぬと、バトルの効果音が鳴り続ける」)
   const assistantLifeRunMuted = assistantLifeScreenOpen && runStage !== null;
-  useEffect(() => { Audio_.setSeVolume(((ultraEcoSession && !cardScreenOpen) || rhythmScreenOpen || assistantLifeRunMuted) ? 0 : seVolume); }, [seVolume, ultraEcoSession, rhythmScreenOpen, cardScreenOpen, assistantLifeRunMuted]);
+  // ★ビートクエストの画面(RHYTHM_QUEST)は開けておく(2026-12-27 社長 r1226-220「攻撃とか防御時ってSEないんだっけ？」)。モンヒロビートの画面と一緒に0にしていたので、
+  //   技の当たり・ボスの登場・お話の合図が1つも聞こえていなかった。裏の周回のバトルの音は、下の rhythmRunBackgroundQuiet が止める。演奏の画面(RHYTHM_PLAY)は今までどおり0
+  //   見張り: tools/mode/beat-quest-se-audible-check.js
+  const rhythmSeMuted = rhythmScreenOpen && gameState !== 'RHYTHM_QUEST' && gameState !== 'RHYTHM_HUB'; // RHYTHM_HUB … ビートクエストの入口
+  useEffect(() => { Audio_.setSeVolume(((ultraEcoSession && !cardScreenOpen) || rhythmSeMuted || assistantLifeRunMuted) ? 0 : seVolume); }, [seVolume, ultraEcoSession, rhythmSeMuted, cardScreenOpen, assistantLifeRunMuted]);
   // ボタンのタップ音は別の口(Audio_.uiTap・uiBus)。モンヒロビートの画面・助手ライフの裏クイック中でも、保存してある効果音の音量で鳴らす
   //   (2026-11-24 r1119-164 社長「モンビーだけ各場所選択してもタップ音ならない」「助手ライフもならない」→ 案B)。超省エネの0は上と同じ
   useEffect(() => { if (Audio_.setUiSeVolume) Audio_.setUiSeVolume((ultraEcoSession && !cardScreenOpen) ? 0 : seVolume); }, [seVolume, ultraEcoSession, cardScreenOpen]);
@@ -7693,7 +7697,7 @@ function MonsterHeroGame() {
     if (!(beatRankFx || beatRankBarPlaying) || (ultraEcoSession && !cardScreenOpen)) return undefined;
     Audio_.setSeVolume(seVolume);
     // 戻す条件は上の effect と同じ(助手ライフの裏クイック中も0へ戻す。2026-11-24 r1119-164 で揃えた)
-    return () => { Audio_.setSeVolume(((ultraEcoSession && !cardScreenOpen) || rhythmScreenOpen || assistantLifeRunMuted) ? 0 : seVolume); };
+    return () => { Audio_.setSeVolume(((ultraEcoSession && !cardScreenOpen) || rhythmSeMuted || assistantLifeRunMuted) ? 0 : seVolume); };
   }, [beatRankFx, beatRankBarPlaying, seVolume]);
   // MFバトルカードにいるあいだは、裏の周回のバトルの効果音だけを止める(docs/spec/CARD_BATTLE.md 5-3「音」)。
   // カードも同じ効果音を使うので、上の音量(0)では止めない。カードの画面は Audio_.fgSe から鳴らすので、この印を受けない。
@@ -8217,7 +8221,7 @@ function MonsterHeroGame() {
       //   (オートで挑むのごほうびは 96 の CARD_AUTO_REWARD_RESET_* で別に戻している)。ほかの日は何もしない
       await runDayReset20261107({ storeGet, storeSet });
       // 音量の目盛りを新しい曲線へ一度だけ置き換える(volumeCurveMigratePct の説明のとおり)。
-      //   控え → 印 → 値 の順に書く(途中で止まっても二重には置き換わらない)。保存の無い・読めない値は触らない(既定 30 のまま)
+      //   控え → 印 → 値 の順に書く(途中で止まっても二重には置き換わらない)。保存の無い・読めない値は触らない(最初の値のまま)
       if (!await storeGet(VOLUME_CURVE_MIGRATED_KEY, false, false)) {
         const rawSe = await storeGet('mh_se_volume', null, false), rawBgm = await storeGet('mh_bgm_volume', null, false);
         const nextSe = volumeCurveMigratePct(rawSe, 'se'), nextBgm = volumeCurveMigratePct(rawBgm, 'bgm');
@@ -8228,9 +8232,9 @@ function MonsterHeroGame() {
         if (nextSe !== null) await storeSet('mh_se_volume', nextSe, false);
         if (nextBgm !== null) await storeSet('mh_bgm_volume', nextBgm, false);
       }
-      const savedSeVolume = normalizeVolumePct(await storeGet('mh_se_volume', DEFAULT_VOLUME, false));
+      const savedSeVolume = normalizeVolumePct(await storeGet('mh_se_volume', DEFAULT_SE_VOLUME, false), DEFAULT_SE_VOLUME);
       setSeVolumeState(savedSeVolume);
-      const savedBgmVolume = normalizeVolumePct(await storeGet('mh_bgm_volume', DEFAULT_VOLUME, false));
+      const savedBgmVolume = normalizeVolumePct(await storeGet('mh_bgm_volume', DEFAULT_BGM_VOLUME, false), DEFAULT_BGM_VOLUME);
       setBgmVolumeState(savedBgmVolume);
       const savedAudioMuted = !!await storeGet('mh_audio_muted', false, false);
       setQuickMuted(savedAudioMuted);
@@ -22664,7 +22668,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
                   モンサクで育てたマスモン(公開の印 monheroSuccess が偽のあいだは出さない・2026-11-14 社長) */}
               {(showBeat||showMonsucBox)&&<PlaceRow cols={showBeat&&showMonsucBox?2:1}>
                 {showBeat&&managementLink('small','wood',seal.note,'マスモン一覧(モンヒロビート)','ビートLv','マスモンの調子',()=>openMasuBeat('MB_MANAGEMENT'),{'data-mb-masu-beat':true})}
-                {showMonsucBox&&managementLink('small','wood',seal.grow,'マスモンボックス(モンサク)','マスモンボックス','モンサク',()=>msxOpenBox(),{'data-mb-monsuc-box':true})}
+                {showMonsucBox&&managementLink('small','wood',seal.grow,'マスモンボックス(モンサク)',<>マスモン<wbr/>ボックス</>,'モンサク',()=>msxOpenBox(),{'data-mb-monsuc-box':true})}
               </PlaceRow>}
               <PlaceRow cols={3} className="mhrc-shelf">
                 {managementLink('small','navy',mark.friend,'アシストカード編成','アシスト編成','カードを選ぶ',()=>{setDraftMonsterRoster(monsterRosterIds);setDraftTeachingRoster(normalizeTeachingRoster(teachingRosterIds,unlockedTeachingIds));setRosterTab('teaching');setGameState('ROSTER');})}
@@ -23376,7 +23380,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
                 {/* 総合力は絆Lvとまったく同じ一覧を並べ直したものなので、取得も絆Lvと同じ 'bond' を呼ぶ
                     (タブ名をそのまま levelKind へ渡すと、存在しない 'power' の取得になってしまう) */}
                 {[['mode','モード選択'],['breeder','ブリーダーLv'],['bond','絆Lv'],['power','総合力']].map(([key,label])=>(
-                  <button key={key} disabled={!!battleTutorial} onClick={()=>{setModeSelectTab(key);if(key==='mode')return;addAssistantBond('ranking');if(key==='bond')setBondRankMonFilter('all');if(key==='power')setPowerRankMonFilter('all');loadRankings(null,true,false,key==='power'?'bond':key);}} aria-label={key==='mode'?'モード選択':`${label}ランキング`} className={`mhbs-tab text-[11px] leading-tight active:scale-95 disabled:opacity-40 ${modeSelectTab===key?'on':''}`} style={JA_WRAP_STYLE}>{key==='breeder'?<><span className="inline-block">ブリーダー</span><span className="inline-block">Lv</span></>:jaWrap(label)}</button>
+                  <button key={key} disabled={!!battleTutorial} onClick={()=>{setModeSelectTab(key);if(key==='mode')return;addAssistantBond('ranking');if(key==='bond')setBondRankMonFilter('all');if(key==='power')setPowerRankMonFilter('all');loadRankings(null,true,false,key==='power'?'bond':key);}} aria-label={key==='mode'?'モード選択':`${label}ランキング`} className={`mhbs-tab text-[11px] leading-tight active:scale-95 disabled:opacity-40 ${modeSelectTab===key?'on':''}`} style={JA_WRAP_STYLE}>{key==='breeder'?<><span className="inline-block">ブリーダー</span><span className="inline-block">Lv</span></>:key==='mode'?<><span className="inline-block">モード</span><span className="inline-block">選択</span></>:jaWrap(label)}</button>
                 ))}
               </div>
               {modeSelectTab==='mode'&&<div className="flex-1 min-h-0 flex flex-col overflow-y-auto mh-scroll">
@@ -23393,7 +23397,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
                         {/* ★名前の長いモード(タクティクス種族チャレンジ など)は、字を落として1行に収める(名前は正式名称のまま。CLAUDE.md ⑤) */}
                         {homeRefreshOn()&&<RefreshModeArt mark={refreshModeMark(m.id)} color={m.color}/>}
                           <h3 className={`mhbt-name truncate ${(m.cardLabel||m.label).length>=10?'text-[16px]':(m.cardLabel||m.label).length>=7?'text-[19px]':'text-[23px]'}`}>{m.cardLabel||m.label}</h3>
-                        <p className="mhbt-sub">{m.tagline}</p>
+                        <p className="mhbt-sub" style={m.tagline.includes('じっくり攻略')?{textWrap:'wrap'}:undefined}>{/* 字が大きく出る端末で「、」が行の頭へ落ちないように、「じっくり」の後ろでも折れるようにする(字がふつうの時の折り方は同じ) */m.tagline.split(/(?<=じっくり)(?=攻略)/).map((x,i)=><React.Fragment key={i}>{i?<wbr/>:null}{x}</React.Fragment>)}</p>
                         {/* スコア対象モードは全難易度の自己ベスト最大値、クイックは従来どおり選択中難易度のWAVE記録を出す。
                             β版の「準備中」カードは、記録の代わりに何を待っているかを出す */}
                         {modeSoon?(
@@ -23401,8 +23405,8 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
                         ):(
                         <div className="mhbt-score mhbt-score-hero"><b>{isSpecies?(speciesLocked?'🔒 未解放':`${speciesChallengeTotalClearedCount(speciesChallengeProgressOf(m.id))} 組`):isExtreme?(extremeLocked?'🔒 未解放':<ScoreFit hug value={modeBestScore} unit=" pt" min={15}/>):ranked?<ScoreFit hug value={modeBestScore} unit=" pt" min={15}/>:`WAVE ${rec.wave}`}</b><small>{isSpecies?(speciesLocked?'解放条件':'クリアした種族×難易度'):isExtreme?(extremeLocked?'解放条件':'最高スコア'):ranked?'最高スコア':`${DIFFICULTY_SETTINGS[safeDifficulty]?.label||safeDifficulty}の記録`} ・ {isSpecies?(speciesLocked?SPECIES_CHALLENGE_UNLOCK_TEXT:modeHasRanking(m.id)?`全${speciesChallengeLineages().length*SPECIES_CHALLENGE_DIFFICULTY_IDS.length}組中`:'🧪 DEBUG・一般公開前'):isExtreme?(extremeLocked?EXTREME_UNLOCK_TEXT:`クリア ${rec.clears}回`):ranked?`最高到達 WAVE ${rec.wave}`:`クリア ${rec.clears}回`}</small></div>)}
                         {/* カードへ出す3行。どのモードも【売り】→【報酬】→【記録】の順でそろえてある。細かい説明は「？」で全部読める */}
-                        <ul className="mhbt-feats mt-auto [@media(orientation:landscape)_and_(max-height:520px)]:mt-4 [@media(orientation:landscape)_and_(max-height:520px)]:col-start-2 [@media(orientation:landscape)_and_(max-height:520px)]:row-start-1 [@media(orientation:landscape)_and_(max-height:520px)]:row-span-3 [@media(orientation:landscape)_and_(max-height:520px)]:self-start">{m.highlights.map(([,text])=>(
-                          <li key={text}><span className="truncate">{text}</span></li>
+                        <ul className={`mhbt-feats mt-auto [@media(orientation:landscape)_and_(max-height:520px)]:mt-4 [@media(orientation:landscape)_and_(max-height:520px)]:col-start-2 [@media(orientation:landscape)_and_(max-height:520px)]:row-start-1 [@media(orientation:landscape)_and_(max-height:520px)]:row-span-3 [@media(orientation:landscape)_and_(max-height:520px)]:self-start${m.highlights.some(([,t])=>t.length>=18)?' is-long':''}`}>{m.highlights.map(([,text])=>(
+                          <li key={text}><span className="truncate mhbt-feat">{jaWrap(text)}</span></li>
                         ))}</ul>
                         <div className="grid grid-cols-[minmax(0,1fr)] gap-1.5 pt-3 [@media(orientation:landscape)_and_(max-height:520px)]:col-start-2 [@media(orientation:landscape)_and_(max-height:520px)]:row-start-4 [@media(orientation:landscape)_and_(max-height:520px)]:row-span-2 [@media(orientation:landscape)_and_(max-height:520px)]:mt-0 [@media(orientation:landscape)_and_(max-height:520px)]:self-end"><div className="flex min-w-0 gap-1.5">
                           <button disabled={!!battleTutorial} onClick={()=>setModeInfoId(m.id)} aria-label="このモードの説明" className="mhbt-pb disabled:opacity-40">? 説明</button>
@@ -23664,7 +23668,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
                           <span className={`shrink-0 whitespace-nowrap text-[10px] leading-tight font-black text-center ${species&&speciesRewardClaimed(key)?'text-slate-500':'text-fuchsia-200'}`}>クリア<br/>報酬</span>
                           {/* 横の背の低い画面では箱が狭く、「経験値：絆×3・ブリーダー×1.5」が箱の右端にくっついて切れかかっていた。その大きさだけ折り返す(AT-2611E-115) */}<div className="flex-1 min-w-0 text-left whitespace-nowrap leading-[1.35] [@media(orientation:landscape)_and_(max-height:520px)]:whitespace-normal">{species?(()=>{const claimed=speciesRewardClaimed(key);return <><b className={`block text-[11px] ${claimed?'text-slate-500 line-through':'text-amber-200'}`}>超越の実 ×{speciesChallengeFirstClearReward(key)}</b><small className={`block text-[8px] font-black ${claimed?'text-emerald-300':'text-slate-400'}`}>{claimed?'✅ 受取済み（初回のみ）':'初回クリアのみ'}</small></>;})():<>{/* iPhone の Safari は、折らない枠(whitespace-nowrap)の中の <wbr> では折らない。この行だけ折れるようにする(「ブリーダー×1.5」が枠の外へ出ていた・2026-12-24) */}<b className="block text-[10px] whitespace-normal text-white">経験値：{quick&&quickRewardPolicy!==QUICK_REWARD_POLICY_GROWTH?'0':quick?bonusLabel(setting.xp||setting.score):pro?<><span className="whitespace-nowrap">{`絆×${PRO_BOND_XP_MULT}・`}</span><wbr/><span className="whitespace-nowrap">{`ブリーダー×${PRO_BREEDER_XP_MULT}`}</span></>:'通常'}</b><b className="block text-[10px] text-fuchsia-100">虹のプシュケー：{applyQuickPsychePolicy(clearPsycheReward(key),battleMode,quickRewardPolicy)}個{quick&&quickRewardPolicy===QUICK_REWARD_POLICY_PSYCHE?'（×2）':''}</b><b className="block text-[10px] text-amber-200">ダイヤ：{quick?bonusLabel(setting.gold*(quickRewardPolicy===QUICK_REWARD_POLICY_DIAMOND?2:1)):`×${setting.gold}`}{quick&&quickRewardPolicy===QUICK_REWARD_POLICY_DIAMOND?'（×2）':''}</b>{pro&&(heroProofReward>0?<b data-hero-proof-reward={key} className="block text-[10px] text-amber-100">🏅勇者の証：{heroProofReward}個</b>:<span aria-hidden="true" className="block text-[10px]">&nbsp;</span>)}{quick&&heroProofShardReward>0&&<b data-hero-proof-shard-reward={key} className="block text-[10px] text-amber-100">🎖️ 勇者の証片：{heroProofShardReward}個</b>}</>}</div>
                         </div>
-                        <div className="mt-auto grid grid-cols-[minmax(0,1fr)] gap-1.5 pt-2 [@media(orientation:landscape)_and_(max-height:520px)]:col-start-2 [@media(orientation:landscape)_and_(max-height:520px)]:row-start-4 [@media(orientation:landscape)_and_(max-height:520px)]:row-span-3 [@media(orientation:landscape)_and_(max-height:520px)]:mt-0 [@media(orientation:landscape)_and_(max-height:520px)]:self-end"><div className="flex min-w-0 items-stretch gap-1.5 max-[359px]:flex-col">
+                        <div className="mt-auto grid grid-cols-[minmax(0,1fr)] gap-1.5 pt-2 [@media(orientation:landscape)_and_(max-height:520px)]:col-start-2 [@media(orientation:landscape)_and_(max-height:520px)]:row-start-4 [@media(orientation:landscape)_and_(max-height:520px)]:row-span-3 [@media(orientation:landscape)_and_(max-height:520px)]:mt-0 [@media(orientation:landscape)_and_(max-height:520px)]:self-end"><div className="mhbt-pair flex min-w-0 items-stretch gap-1.5 max-[359px]:flex-col">
                           {!species&&<button disabled={!!battleTutorial} onClick={()=>{setDifficulty(key);setShowWaveDetails(true);}} className="mhbt-pb disabled:opacity-40">全WAVE詳細</button>}
                           {/* プロモードの中身(ベースモン限定の編成・供モン5体から3体)はまだ作っていないので、
                               ここからは始められないようにしている。第3段階で実際に遊べるようにする */}

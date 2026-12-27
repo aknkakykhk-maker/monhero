@@ -440,7 +440,7 @@ const mk3 = (form, rarity) => Z.beatQuestWeaponMake({ uid: 'w1', sp: 'Mocchi', f
   const ids2 = []; const R2 = rng(5); for (let i = 0; i < 3000; i++) { const id = Z.beatQuestWeaponDropRoll({ foe: { kind: 'boss' }, won: true, chapter: 1 }, R2); if (id) ids2.push(id); }
   ok('落とし物: 印に段が付く(:tN)・作った武器も同じ段', ids2.every((id) => /:t\d+$/.test(id)) && ids2.every((id) => Z.beatQuestWeaponFromDrop(id).tier === Z.beatQuestWeaponDropOf(id).tier));
   ok('落とし物: 段の無い前の印は1段目', Z.beatQuestWeaponDropOf('w:Pixie:staff:R:all').tier === 1 && Z.beatQuestWeaponDropOf('w:Pixie:staff:N:t3').tier === 3);
-  ok('名前: 段の名前を引く', Z.beatQuestWeaponTierName({ form: 'sword', tier: 2 }) === 'ロングソード' && Z.beatQuestWeaponTierName({ form: 'sword' }) === '見習いの剣');
+  ok('名前: 段の名前を引く', Z.beatQuestWeaponTierName({ form: 'sword', tier: 2 }) === '城下の守り剣' && Z.beatQuestWeaponTierName({ form: 'sword' }) === '見習い兵の剣');
   ok('無限回廊(式だけ): 10階ごとに章・上限はクリアした章の上限 +2(ⅩⅣまで)・敵は深さで強くなる', Z.beatQuestCorridorChapter(1) === 1 && Z.beatQuestCorridorChapter(11) === 2 && Z.beatQuestCorridorTierCap(0) === 2 && Z.beatQuestCorridorTierCap(1) === 5 && Z.beatQuestCorridorTierCap(2) === 6 && Z.beatQuestCorridorTierCap(6) === 10 && Z.beatQuestCorridorTierCap(8) === 12 && Z.beatQuestCorridorTierCap(12) === 14 && Z.beatQuestCorridorFoeK(30) > Z.beatQuestCorridorFoeK(10));
   // 遠征の章: 始める3か所で run.ch を入れ、落とし物に渡す
   const scr = read(P + '80-screen-rhythm-quest.jsx'), turn = read(P + '39-beat-quest-turn.jsx');
@@ -489,7 +489,7 @@ const mk3 = (form, rarity) => Z.beatQuestWeaponMake({ uid: 'w1', sp: 'Mocchi', f
     const at = ui.indexOf('const bqgWeaponArtNo ='), body = ui.slice(at, ui.indexOf('\n', ui.indexOf('const bqgWeaponArt =', at))), art = (list) => new Function('BQG_WEAPON_ART', 'beatQuestWeaponTierOf', `${body}; return bqgWeaponArt;`)({ sword: list }, (w) => w.tier);
     const f = art(['1', '2', '3', '4', '5']), old = (tier) => f({ sp: 'Mocchi', form: 'sword', rarity: 'L', tier }), arm = (rarity, tier) => f({ form: 'sword', rarity, tier });
     ok('絵: 段で引く(5段より上は届くまでいちばん上の絵)', [1, 2, 4, 5, 9].map(old).join() === '1,2,4,5,5' && f({ sp: 'Mocchi', form: 'none', tier: 1 }) === '');
-    ok('絵: 新しい武器は、装備ランクⅣまでレア度の絵・Ⅴからは装備ランクの絵', ['N', 'U', 'R', 'L'].map((r) => arm(r, 1)).join() === '1,2,3,4' && arm('N', 4) === '1' && arm('N', 5) === '5' && art(['1', '2'])({ form: 'sword', rarity: 'L', tier: 1 }) === '2');
+    ok('絵: 新しい武器も装備ランクで引く。レア度では変わらない(r1215-010・r1226-295)', ['N', 'U', 'R', 'L'].every((r) => [1, 2, 3, 4, 5].every((t) => arm(r, t) === String(t))));
   }
 }
 

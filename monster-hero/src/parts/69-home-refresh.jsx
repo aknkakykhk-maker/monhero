@@ -52,7 +52,7 @@ button[data-quick-anywhere][data-home-refresh][data-screen="HOME"] > span{line-h
 .mh-home-refresh .mh-hr-board .mh-home-nextstep{grid-column:1/-1;grid-row:1;align-self:end;position:relative;z-index:4;min-height:48px;margin:0;width:100%;max-width:none}
 .mh-home-refresh .mh-hr-stories{grid-column:1/3;grid-row:1;display:grid;justify-items:start;gap:12px;min-width:0}
 .mh-home-refresh .mh-hr-stories:empty{display:none}
-.mh-home-refresh .mh-hr-rewards{grid-column:3;grid-row:1;display:grid;justify-items:end;gap:9px;margin-right:-2px;min-width:0}
+.mh-home-refresh .mh-hr-rewards{grid-column:3;grid-row:1;display:grid;grid-template-columns:max-content;justify-content:end;justify-items:stretch;gap:9px;margin-right:-2px;min-width:0}
 .mh-home-refresh .mh-hr-signs.mh-home-dock-top{grid-column:1/-1;grid-row:2;position:relative;inset:auto;display:grid;flex:none;grid-template-columns:minmax(0,1.13fr) minmax(0,1.13fr) minmax(0,1.58fr);gap:var(--hr-gap);align-items:end;max-width:none;margin:0;width:100%}
 .mh-home-refresh .mh-hr-board:has(.mh-home-nextstep) :is(.mh-hr-stories,.mh-hr-rewards){grid-row:2}
 .mh-home-refresh .mh-hr-board:has(.mh-home-nextstep) .mh-hr-signs{grid-row:3}
@@ -101,7 +101,7 @@ button[data-quick-anywhere][data-home-refresh][data-screen="HOME"] > span{line-h
 .mh-home-refresh .mh-hr-signs .mh-home-event-badge::before,.mh-home-refresh .mh-hr-signs .mh-home-event-badge::after,.mh-home-refresh .mh-hr-signs .mh-home-event-badge-shine{display:none!important}
 .mh-home-refresh .mh-hr-sign em[data-home-soon-badge]{position:absolute!important;z-index:4;inset:-8px auto auto 4px!important;font-size:10px!important}
 /* ミッションとギフト: 雪に埋もれないよう板に載せ、受け取れる物がある時だけ赤茶と金にする */
-.mh-home-refresh .mh-hr-reward{position:relative;display:grid;justify-items:center;align-content:center;gap:1px;width:64px;height:56px;padding:0;background:var(--st-skin) 0 0/240px 120px padding-box,linear-gradient(#46544e,#34413c) padding-box,linear-gradient(#a5895a,#5e4a28) border-box;border:1px solid transparent;border-radius:12px;box-shadow:0 0 0 1px var(--st-edge),0 3px 0 1px #1c1710;text-shadow:0 1px 2px #000;color:var(--hr-ink);font-size:11px;font-weight:850;line-height:1.1;white-space:nowrap;letter-spacing:-.04em}
+.mh-home-refresh .mh-hr-reward{position:relative;display:grid;justify-items:center;align-content:center;gap:1px;width:max-content;min-width:64px;height:56px;padding:0 1px;background:var(--st-skin) 0 0/240px 120px padding-box,linear-gradient(#46544e,#34413c) padding-box,linear-gradient(#a5895a,#5e4a28) border-box;border:1px solid transparent;border-radius:12px;box-shadow:0 0 0 1px var(--st-edge),0 3px 0 1px #1c1710;text-shadow:0 1px 2px #000;color:var(--hr-ink);font-size:11px;font-weight:850;line-height:1.1;white-space:nowrap;letter-spacing:-.04em}
 .mh-home-refresh .mh-hr-reward img{width:34px;height:34px;object-fit:contain}
 .mh-home-refresh .mh-hr-reward:active{transform:translateY(2px)}
 .mh-home-refresh .mh-hr-reward[data-ready]{background:var(--st-skin) 0 0/240px 120px padding-box,linear-gradient(#a14a2a,#7a2f16) padding-box,var(--st-gold) border-box;border:2px solid transparent;box-shadow:0 0 0 1px var(--st-edge),0 3px 0 1px #3b1408}

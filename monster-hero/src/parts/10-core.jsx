@@ -269,6 +269,8 @@ const MH_PAGE_OFFSET_GUARD=(()=>{
   const passive={passive:true};
   window.addEventListener('resize',soon,passive);
   window.addEventListener('orientationchange',soon,passive);
+  // ページそのものが動いた時(2026-12-27)。「画面を下まで使う」直しでは、iPhone が高さを短く返している間、ページが時計の帯のぶんだけ指で動けるため。中の一覧の送りでは鳴らない
+  window.addEventListener('scroll',soon,passive);
   if(window.visualViewport&&typeof window.visualViewport.addEventListener==='function'){
     window.visualViewport.addEventListener('resize',soon,passive);
     window.visualViewport.addEventListener('scroll',soon,passive);
