@@ -1,0 +1,9 @@
+// bq-bye.js(59): 体験版の終わりの1枚(#11237)。写しの tools/mode/ に置く。第6話の終わりの夜の背景・音の表と、第10話の後の1枚・行き先3つ・曲
+require('./lib/beat-quest-battle-page')(async ({ page, must, ev, shot }) => {
+  const W = (ms) => page.waitForTimeout(ms), vis = (q) => ev((x) => !!document.querySelector(x)?.getClientRects().length, q);
+  const rows = await ev(() => { const id = 'bq_ch1_ep6_end', o = typeof beatQuestLiveStoryOf === 'function' ? beatQuestLiveStoryOf(id) : null; return o && o.script ? o.script.map((l) => [l.who || '', (l.fxText || l.t || '').slice(0, 14), l.bg || '', l.bgm || '', l.bq0Amb || '']) : null; }); console.log('第6話の終わり', JSON.stringify(rows));
+  must(await ev(() => typeof beatQuestTrialByeOpen === 'function'), '部品がある'); console.log('体験版の形', await ev(() => beatQuestTrialForm()));
+  for (const at of ['lap', 'train', 'combo', '']) { await ev(() => BEAT_QUEST_TRIAL_BYE.set(true)); await W(900); if (at === 'lap') { must(await vis('[data-beat-quest-trial-bye]'), '終わりの1枚が出る'); must(!(await vis('[data-beat-quest-coach]')), '案内が上に重ならない'); await shot('bye'); }
+    await ev((x) => document.querySelector(x ? `[data-beat-quest-bye-go="${x}"]` : '[data-beat-quest-bye-close]').click(), at); await W(1500);
+    const r = await ev(() => ({ bye: !!document.querySelector('[data-beat-quest-trial-bye]'), combo: !!document.querySelector('[data-beat-quest-combo-list]'), map: !!document.querySelector('[data-beat-quest-map]'), t: document.querySelector('[data-beat-quest],[data-beat-quest-gear],[data-beat-quest-map]')?.innerText.replace(/\s+/g, ' ').slice(0, 60), song: Audio_.currentBgmKey(), coach: !!document.querySelector('[data-beat-quest-coach]') })); console.log(at || '地図へ', JSON.stringify(r)); must(!r.bye && (at !== 'combo' || r.combo), `行き先 ${at || '地図へ'}`); await shot('go-' + (at || 'map')); if (at === 'combo') { await ev(() => [...document.querySelectorAll('[data-beat-quest-combo-list] button')][0]?.click()); await W(800); } }
+});
