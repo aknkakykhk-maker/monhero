@@ -1547,8 +1547,18 @@ const Audio_ = (() => {
     };
     finish();
   };
+  // 演奏の曲と同じ大きさで流す曲 { 曲のid: 上げ下げ dB }。ビートクエストの技を選ぶ画面だけが渡す(2026-12-28 社長 r1226-324「演奏と同じ大きさ」)。null・表に無い曲は今までどおり。
+  //   ふだんの曲は 目盛りの4乗 × 0.55、演奏の曲は目盛りそのまま(startRhythmTrack の raw)なので、同じ目盛りでも、演奏から技を選ぶ画面へ戻ると急に小さくなっていた(80 で 11dB)
+  let bgmEven = null;
+  const evenDb = track => { const db = bgmEven && track && !nvVol ? bgmEven[track.id] : null; return Number.isFinite(db) ? db : null; };
+  const setBgmEven = (map, seconds = 0.4) => {
+    if (bgmEven === (map || null)) return;
+    const was = bgmSourceKey ? evenDb(resolveTrack(bgmSoundId)) : null; bgmEven = map || null;
+    if (bgmSource && bgmSourceKey && !previewSource && !bgmLowering && evenDb(resolveTrack(bgmSoundId)) !== was) easeTrackGain(resolveTrack(bgmSoundId), seconds);
+  };
   let bgmLowering = false; // fadeToBGM・fadeOutBGM で、いまの曲を下げている途中か
-  const applyTrackGain = track => { if (bgmGain) { try { bgmGain.gain.cancelScheduledValues(0); } catch (e) {} bgmGain.gain.value = Math.min(1, nvBgmBase() * safeTrackGain(track) * nvScale('bgm') * sceneGain(track)); } bgmLowering = false; };
+  const applyTrackGain = track => { if (bgmGain) { try { bgmGain.gain.cancelScheduledValues(0); } catch (e) {} const even = evenDb(track);
+    bgmGain.gain.value = even !== null ? Math.max(0, Math.min(100, Number(bgmVolumePct) || 0)) / 100 * safeTrackGain(track) * Math.pow(10, even / 20) : Math.min(1, nvBgmBase() * safeTrackGain(track) * nvScale('bgm') * sceneGain(track)); } bgmLowering = false; };
   // 鳴っている曲の大きさを、なめらかに決めの大きさへ戻す
   const easeTrackGain = (track, seconds = 0.4) => {
     if (!bgmGain || !audioCtx) return;
@@ -3445,7 +3455,7 @@ const Audio_ = (() => {
     enabled,
     ambient: { kind: nvAmb.kind, clockOnClockBus: !!nvAmb.clockOnClockBus },
   });
-  return { readOutletLog, outletSnap, healBeforeRhythm, outletMade: () => ctxRebuildCount, prepareQuestClip, keepQuestClips, dropQuestParts, hasQuestClip, isQuestPartKept, isQuestNetFull: () => questNet >= QUEST_NET_MAX, questClipStart: (id) => { const c = questClips.get(id); return c && c.buffer ? c.startSec : null; }, questWholeSong: () => (questWhole ? questWhole.url : null), setBgmScene, setAmbientUnder, primeBGM, releaseSE, playSeFileAt, nvAmbient, playBeatQuestPrologueVocal, nvSynthOut, setNovelVolume, novelOutLevels, nvMeter, novelVolume: () => (nvVol ? { ...nvVol } : null), currentBgmKey: () => currentKey, previewingKey: () => previewKey, audioUrl: audioUrlWithKey, isBackgroundSeQuiet, uiBusSeList: () => [...UI_BUS_SE], setVideoHold, videoGain, setStoryEndFade, setStoryOpenFade, playSeFile, fgPlaySeFile, preloadSE, playBGM, fadeToBGM, fadeOutBGM, stopBGM, setBgmOnce, startRhythmTrack, previewBGM, stopPreview, setEnabled, isEnabled, setSeVolume, setUiSeVolume, uiSeVolume, uiTap, uiSeState, setBgmVolume, unlock, resumeIfNeeded, setPageHidden, preloadBGM, prepareBGM, prepareSE, playJingle, ensurePlaying, isContextRunning, diagnose, heldAudioMB, playTestTone, repair, se, fgSe, setBackgroundSeQuiet };
+  return { readOutletLog, outletSnap, healBeforeRhythm, outletMade: () => ctxRebuildCount, prepareQuestClip, keepQuestClips, dropQuestParts, hasQuestClip, isQuestPartKept, isQuestNetFull: () => questNet >= QUEST_NET_MAX, questClipStart: (id) => { const c = questClips.get(id); return c && c.buffer ? c.startSec : null; }, questWholeSong: () => (questWhole ? questWhole.url : null), setBgmScene, setBgmEven, setAmbientUnder, primeBGM, releaseSE, playSeFileAt, nvAmbient, playBeatQuestPrologueVocal, nvSynthOut, setNovelVolume, novelOutLevels, nvMeter, novelVolume: () => (nvVol ? { ...nvVol } : null), currentBgmKey: () => currentKey, previewingKey: () => previewKey, audioUrl: audioUrlWithKey, isBackgroundSeQuiet, uiBusSeList: () => [...UI_BUS_SE], setVideoHold, videoGain, setStoryEndFade, setStoryOpenFade, playSeFile, fgPlaySeFile, preloadSE, playBGM, fadeToBGM, fadeOutBGM, stopBGM, setBgmOnce, startRhythmTrack, previewBGM, stopPreview, setEnabled, isEnabled, setSeVolume, setUiSeVolume, uiSeVolume, uiTap, uiSeState, setBgmVolume, unlock, resumeIfNeeded, setPageHidden, preloadBGM, prepareBGM, prepareSE, playJingle, ensurePlaying, isContextRunning, diagnose, heldAudioMB, playTestTone, repair, se, fgSe, setBackgroundSeQuiet };
 })();
 
 // 押したボタンの種類(Audio_.uiTap に渡す名前)。画面ごとに書かず、ここ1か所で見分ける。

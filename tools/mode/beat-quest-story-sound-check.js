@@ -26,8 +26,10 @@ const load = (extra = '') => {
   return c.out;
 };
 // 相棒を選ぶ前と後(出し分けの行を全部出す)
-const forms = [['相棒を選ぶ前', load()], ['出し分けの行を全部', load('const beatQuestStarterApply = (x) => x;')]];
+const forms = [['相棒を選ぶ前', load()], ['出し分けの行を全部', load('const beatQuestStarterApply = (x) => x, beatQuestStarterLineOk = () => true, beatQuestStarterCast = () => ({});')]];
 const G = forms[0][1];
+// 出し分けの場所が替わって、相棒を選んだ後の行を見ないまま緑になるのを防ぐ
+for (const no of [1, 2, 3]) check(`0 第${no}話の「出し分けの行を全部」に、相棒を選んだ後だけの行が入っている`, forms[1][1].lines(no, 'all').some((l) => l && l.need === 'pick'));
 
 check('① 場面の曲(クエスト・地図・装備・戦い・勝ち負け)が、声なしの曲だけ', Object.values(G.scene).every((id) => VOICELESS.includes(id)), JSON.stringify(G.scene));
 check('① お話の曲の表が、声なしの曲だけ', Object.values(G.mood).every((id) => VOICELESS.includes(id)), JSON.stringify(G.mood));

@@ -79,7 +79,7 @@ const beatQuestSetMapSpot = (no, won) => {
 };
 // 見返す場面(合体技の「見る」)のあいだだけ、戦いの曲へ替える。null で元へ戻る
 let beatQuestViewScene = null;
-const beatQuestSetViewScene = (scene) => { if (beatQuestViewScene === (scene || null)) return; beatQuestViewScene = scene || null; beatQuestBgmTell(); };
+const beatQuestSetViewScene = (scene) => { if (beatQuestViewScene === (scene || null)) return; beatQuestViewScene = scene || null; beatQuestBgmEvenApply(); beatQuestBgmTell(); };
 // 合体技を見返す時の曲。3体の技はボスの曲、2体は手下の曲、当てない技(守り・支え)は中ボスの曲
 const beatQuestComboBgmScene = (c) => (!c.parts.some((p) => p[0] === 'hit') ? 'mid' : c.sps.length >= 3 ? 'boss' : 'minion');
 const beatQuestMapBgm = () => (beatQuestMapSpot ? (beatQuestMapSpot.won ? BEAT_QUEST_STORY_SOUND[beatQuestMapSpot.no].back : BEAT_QUEST_HUSH) : null);
