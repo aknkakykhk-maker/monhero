@@ -21,8 +21,9 @@ const beatQuestArmBest = (sp, w) => !!w && beatQuestWeaponFormsOf(sp).includes(w
 const beatQuestArmName = (w, sp = '') => (w ? beatQuestArmMoveName(sp, w.form, w.tier, beatQuestArmLineOf(w, sp)) : 'なし'); // sp … 持つ子(技の名前は、その子の技)
 
 const BQA_CSS = `
-.mhqg .bqa-ex{grid-column:1/-1;display:grid;grid-template-columns:64px minmax(0,1fr);align-items:center;gap:10px;min-height:76px;padding:8px 10px;background:#2a1c12;border:1px solid #8a6a35;box-shadow:0 3px 0 #120b06;color:#fff4d8;margin-bottom:6px}
+.mhqg .bqa-ex{grid-column:1/-1;display:grid;grid-template-columns:64px minmax(0,1fr) auto;align-items:center;gap:10px;min-height:76px;padding:8px 10px;background:#2a1c12;border:1px solid #8a6a35;box-shadow:0 3px 0 #120b06;color:#fff4d8;margin-bottom:6px}
 .mhqg .bqa-ex .lead{display:flex;flex-direction:column;align-items:center;gap:4px}.mhqg .bqa-ex .lead button{min-height:44px;padding:0 6px;font-size:12px}
+.mhqg .bqa-ex .tq{min-height:44px;padding:0 8px;font-size:12px;white-space:nowrap}
 .mhqg .bqa-ex .tag{font-size:20px;font-weight:900;font-style:italic;text-align:center;color:#d8b56a;white-space:nowrap}
 .mhqg .bqa-ex b{display:block;font-size:16px;font-weight:900;line-height:21px;overflow-wrap:anywhere}
 .mhqg .bqa-ex p{margin:0;height:auto;font-size:11px;line-height:1.5;text-align:left;white-space:normal;overflow:visible;color:inherit;word-break:auto-phrase}
@@ -49,7 +50,7 @@ const BQA_CSS = `
 .mhqg .bqa-role b{font-weight:900}
 .mhqg .mhqg-wwin:has(.bqa-role) .tools{padding-bottom:8px}
 .mhqg .mhqg-wwin .mhqg-compare-guide[data-beat-quest-arm-move]{margin:0;padding:4px 8px 10px}
-@media(max-width:340px){.mhqg .bqa-ex{grid-template-columns:52px minmax(0,1fr);gap:6px;padding:6px 8px;min-height:68px}.mhqg .bqa-ex b{font-size:13px;line-height:18px}}
+@media(max-width:340px){.mhqg .bqa-ex{grid-template-columns:52px minmax(0,1fr) auto;gap:6px;padding:6px 8px;min-height:68px}.mhqg .bqa-ex b{font-size:13px;line-height:18px}}
 @media(max-height:699px) and (orientation:portrait){.mhqg:has(>.mhqg-compare) .mhqg-slots.arms :is(.bqa-fav,.bqa-star,.pl){display:none}}`;
 // 横の時だけ(縦横ボタンで回した横も同じ)。帯と2段の枠が、能力の帯の下に収まる大きさにする
 const BQA_WIDE_CSS = `
@@ -58,7 +59,7 @@ const BQA_WIDE_CSS = `
 .mhqg .mhqg-slots.arms figcaption{line-height:12px;height:12px}.mhqg .mhqg-slots.arms p{margin-top:0;line-height:14px;height:14px}
 .mhqg .mhqg-slots.arms .bqa-ex{min-height:0;padding:3px 10px;margin-bottom:2px}.mhqg .mhqg-slots.arms .bqa-ex b{font-size:14px;line-height:17px}.mhqg .mhqg-slots.arms .bqa-ex p{line-height:14px;height:auto}
 .mhqg .mhqg-wwin:has(.bqa-role) .tools{padding-block:0 2px}.mhqg .mhqg-wwin .bqa-role{padding:3px 8px;line-height:1.35}
-.mhqg .mhqg-slots.arms .bqa-ex{grid-template-columns:auto minmax(0,1fr)}.mhqg .mhqg-slots.arms .bqa-ex .lead{flex-direction:row;gap:8px}`;
+.mhqg .mhqg-slots.arms .bqa-ex{grid-template-columns:auto minmax(0,1fr) auto}.mhqg .mhqg-slots.arms .bqa-ex .lead{flex-direction:row;gap:8px}`;
 
 const BeatQuestArmTile = ({ w, sp, on = false, onClick, ...rest }) => (
   <button type="button" {...rest} className={`mhqg-tile wpn r${w.rarity}`} aria-pressed={on} aria-label={`${beatQuestArmItemName(w)}「${beatQuestArmName(w, sp)}」`} onClick={onClick}>
@@ -70,7 +71,7 @@ const BeatQuestArmTile = ({ w, sp, on = false, onClick, ...rest }) => (
   </button>
 );
 // 装備の枠の中に並べる: EX の帯(全幅)+ 武器の4枠
-const BeatQuestArmSlots = ({ st, m, reach, pick, wide, onPick, onCombo }) => {
+const BeatQuestArmSlots = ({ st, m, reach, pick, wide, onPick, onCombo, onTech = null }) => {
   const key = beatQuestMemberKey(m), open = beatQuestArmSlotsAt(reach), row = (Object.hasOwn(st.armWield, key) && st.armWield[key]) || [], X = beatQuestExOf(m.sp);
   const best = beatQuestArmsOf(st.armWield, st.arms, key, open).some((w) => beatQuestArmBest(m.sp, w));
   return (<>
@@ -79,6 +80,7 @@ const BeatQuestArmSlots = ({ st, m, reach, pick, wide, onPick, onCombo }) => {
       <div className="lead"><span className="tag">{best ? '真EX' : 'EX'}</span>{onCombo ? <ChipButton data-beat-quest-combo-open onClick={onCombo}>合体技</ChipButton> : null}</div>
       <div><b>{X.name}</b><p style={JA_WRAP_STYLE}>{jaWrap(X.say)}</p>
         {best ? <p className="up" style={JA_WRAP_STYLE}>＋ {jaWrap(X.up)}</p> : <p className="need">{beatQuestWeaponFormsOf(m.sp).map((f) => BEAT_QUEST_WEAPON_FORM_BY_ID[f].name).join('・')}のどれかで 真EX</p>}</div>
+      {onTech ? <ChipButton className="tq" data-beat-quest-gear-tech-set onClick={onTech}>技セット</ChipButton> : null}
     </div> : null}
     {BQA_NAMES.map((name, i) => {
       const w = row[i] ? st.arms.items.find((x) => x.uid === row[i]) : null, shut = i >= open;

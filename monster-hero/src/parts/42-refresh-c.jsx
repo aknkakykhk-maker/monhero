@@ -61,7 +61,7 @@ ${RF_H} [data-mb-entry] .mhp-tile.big .mhp-tile-pic{flex:1 1 auto;width:100%;hei
 .mhrc-rowmons>.mhrc-mon{width:100%;max-width:36px;aspect-ratio:1;margin:0 auto}
 .mhrc-seal{display:flex;flex:none;width:38px;height:38px;align-items:center;justify-content:center;border-radius:50%;background:url("images/home-refresh/ui/disc.webp") 50% 50%/102% no-repeat;box-shadow:inset 0 0 0 19px #0b15126b,0 0 0 1.5px #e0ad45,0 2px 3px #000a}
 ${RF_H} [data-mb-entry] .mhp-tile.small.wood{justify-content:flex-start;gap:8px;min-height:54px;padding:4px 6px 4px 7px;text-align:left;background-image:${'linear-gradient(180deg,#ffffff2e,#fff0 24%,#0000 58%,#00000061),var(--rf-st,none),linear-gradient(#3f5d52,#3f5d52)'},var(--st-gold)}
-${RF_H} [data-mb-entry] .mhp-tile.small.wood .mhp-tile-text{align-items:flex-start}
+${RF_H} [data-mb-entry] .mhp-tile.small.wood .mhp-tile-text{align-items:flex-start}${RF_H} [data-mb-entry] .mhp-tile.small.wood b{white-space:normal;word-break:keep-all}
 ${RF_H} [data-mb-entry] .mhp-tile.small .mhp-tile-pic{width:auto;height:auto;background:none;box-shadow:none;overflow:visible}
 ${RF_H} [data-mb-entry] .mhrc-shelf{gap:0;margin:2px 1px 0;padding:0;border:2px solid transparent;border-radius:12px;background:${RF_POLISH} padding-box,${RF_IRON};box-shadow:0 0 0 1.5px #0a0d0c,0 4px 6px #0008}
 ${RF_H} [data-mb-entry] .mhrc-shelf>.mhp-tile.navy{flex-direction:column;gap:1px;min-height:62px;padding:4px 2px 5px;border:0;border-radius:0;background:none;box-shadow:none}

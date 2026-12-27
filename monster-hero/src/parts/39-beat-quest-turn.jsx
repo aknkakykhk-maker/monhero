@@ -2180,9 +2180,10 @@ const beatQuestTurnApply = (st0, perf, techId, act = null) => {
     st.log.push({ k: 'foe', tech: t ? t.name : '', ...(t && t.bqRuleName ? { mv: t.bqRuleName } : {}), target, aim, rate: pre ? 0 : Math.round((story ? guarded : r) * 100), /* 防御の効き目(壁の強さ・見た目の段に使う。画面の字には出さない) */ ...(pre ? {} : { q: Math.round(raw * 100) }), /* 叩いた成績(画面に出す・r1223-878) */ v: 0, h0, ...(p.jc && !pre ? { jc: p.jc } : {}), ...(drained ? { drained: true } : {}), ...(pre ? { pre } : {}), ...(wall > 1 ? { wall: true } : {}), ...(covered > 0 ? { cover: covered } : {}) });
     beatQuestFoeFxAfterTurn(st);
     const foeLog = st.log[st.log.length - 1], ev = st.armed ? beatQuestQuirkAfter(st, lesson.hpFloor, vs) : [];
-    Object.assign(foeLog, { v: vs.reduce((n, v) => n + v, 0), vs, h1: st.members.map((m) => m.hp) }); // h1 … 当たった直後のライフ(ラウンドの終わりの回復が入る前)
+    Object.assign(foeLog, { v: vs.reduce((n, v) => n + v, 0), vs, h1: st.members.map((m) => m.hp), ...(pre && h0.some((v, j) => v !== st0.members[j].hp) ? { p0: st0.members.map((m) => m.hp) } : {}) }); // p0 … 先に回復した時の、回復する前のライフ(場面の札が読む)/ h1 … 当たった直後のライフ(ラウンドの終わりの回復が入る前)
     if (st.armed) { if (st.tl) beatQuestTalentFoeDone(st0, st, raw, !pre); beatQuestArmFoeDone(st); st.members.forEach((x) => beatQuestExGain(x, 'guard', raw)); if (quirk.say || ev.length) foeLog.quirk = [...(quirk.say ? [quirk.say] : []), ...ev]; }
   }
+  { const hl = st.log[st.log.length - 1]; if (hl && hl.k === 'heal' && !hl.h0) { hl.h0 = st0.members.map((m) => m.hp); hl.h1 = st.members.map((m) => m.hp); } } // 回復の前と後のライフ(場面の札が読む)
   if (st.armed) beatQuestExFlush(st);
   st.queue.shift();
   // 物語の山場は撃破か全滅で決着。修行の主は時間切れあり。撃破後も4ラウンド目の終わりまで数えるのは今週のボスだけ。
