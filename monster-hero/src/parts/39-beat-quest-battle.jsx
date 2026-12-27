@@ -1554,9 +1554,9 @@ const BeatQuestFoeCard = ({ b, pred, fp, hit, live, active }) => {
         <div data-beat-quest-foe-stats className="bqv-fst"><span>攻撃<b>{b.foe.atk}</b></span><span>防御<b>{b.foe.def}</b></span><span>素早さ<b>{b.foe.speed}</b></span></div>
         <div className="bqv-chips">
           {weak.length ? <span className="bqv-chip weak">苦手 {weak.map((w) => <BeatQuestEl key={w} el={w} s />)}</span> : null}
-          {b.killed && beatQuestBossOverkill(b) ? <span data-beat-quest-overkill className="bqv-chip kill">撃破! 残り{Math.max(0, BEAT_QUEST_BOSS_ROUNDS - b.round + 1)}ターンで上乗せ</span> : null}
+          {b.killed && beatQuestBossOverkill(b) ? <span data-beat-quest-overkill className="bqv-chip kill">撃破! 残り{Math.max(0, beatQuestRoundsOf(b) - b.round + 1)}ターンで上乗せ</span> : null}
           {marks.length ? marks.map((x, k) => <span key={k} className={`bqv-chip ${x.k}`}>{x.t}</span>) : b.killed ? null : <span className="bqv-chip none">弱体なし</span>}
-          {timed ? <span className="bqv-chip">ターン {b.round}/{BEAT_QUEST_BOSS_ROUNDS}</span> : <span className="bqv-chip">ターン {b.round}</span>}
+          {timed ? <span className={`bqv-chip${b.round >= beatQuestRoundsOf(b) ? ' kill' : ''}`}>{b.round >= beatQuestRoundsOf(b) ? '最後のターン' : 'ターン'} {b.round}/{beatQuestRoundsOf(b)}</span> : <span className="bqv-chip">ターン {b.round}</span>}
         </div>
       </div>
       <div className="bqv-low">
@@ -1700,9 +1700,9 @@ const BeatQuestPolishField = ({ b, pred, fp, active, icons, wide, onPred, onHurt
       <div className="bqp-sub">
         {b.run && b.run.foes.length > 1 ? <span data-beat-quest-run className="steps" role="img" aria-label={`${b.run.foes.length}戦のうち${b.run.step + 1}戦目`}>{b.run.foes.map((_, k) => <i key={k} className={k < b.run.step ? 'done' : k === b.run.step ? 'now' : ''} />)}</span> : null}
         {weak.length ? <span className="tag">苦手{weak.map((w) => <BeatQuestEl key={w} el={w} s />)}</span> : null}
-        {timed ? <span className="tag">ターン {b.round}/{BEAT_QUEST_BOSS_ROUNDS}</span> : null}
+        {timed ? <span className={`tag${b.round >= beatQuestRoundsOf(b) ? ' down' : ''}`} data-beat-quest-rounds>{b.round >= beatQuestRoundsOf(b) ? '最後のターン' : 'ターン'} {b.round}/{beatQuestRoundsOf(b)}</span> : null}
         {marks.map((x, k) => <span key={k} className={`tag ${x.k}`}>{x.t}</span>)}
-        {b.killed && beatQuestBossOverkill(b) ? <span data-beat-quest-overkill className="tag up">撃破! 残り{Math.max(0, BEAT_QUEST_BOSS_ROUNDS - b.round + 1)}ターンで上乗せ</span> : null}
+        {b.killed && beatQuestBossOverkill(b) ? <span data-beat-quest-overkill className="tag up">撃破! 残り{Math.max(0, beatQuestRoundsOf(b) - b.round + 1)}ターンで上乗せ</span> : null}
         {stack ? next : null}
       </div>
       {icons.length ? <div data-beat-quest-order className="bqp-order" role="group" aria-label="行動の順">{icons}</div> : null}
@@ -1943,7 +1943,7 @@ const BeatQuestPlayFront = ({ quest, orb = true }) => {
         <div data-beat-quest-band className={`bqv-band${quest.foe ? ' foe' : ''}`}>
           <span className="face"><img src={beatQuestFaceSrc(b.foe.look || b.foe.sp)} alt="" draggable={false} /></span>
           <div className="mid">
-            <p><BeatQuestEl el={beatQuestElOf(b.foe.sp)} s /><b>{b.foe.name}</b><small>T{b.round}{beatQuestBossTimed(b) ? `/${BEAT_QUEST_BOSS_ROUNDS}` : ''}</small></p>
+            <p><BeatQuestEl el={beatQuestElOf(b.foe.sp)} s /><b>{b.foe.name}</b><small>T{b.round}{beatQuestBossTimed(b) ? `/${beatQuestRoundsOf(b)}` : ''}</small></p>
             <div className="bqv-bar" data-beat-quest-band-hp><i className="ghost" style={{ width: `${Math.max(0, Math.min(100, (b.foe.hp / Math.max(1, b.foe.hpMax)) * 100))}%` }} /><i className="cur" style={{ width: `${Math.max(0, Math.min(100, (b.foe.hp / Math.max(1, b.foe.hpMax)) * 100))}%` }} /></div>
             <span className="hpn"><b data-beat-quest-band-hp-num>{Math.max(0, b.foe.hp).toLocaleString()}</b> / {b.foe.hpMax.toLocaleString()}</span>
           </div>
@@ -3217,7 +3217,7 @@ const BeatQuestBattle = ({ st, onBack, onPlay, onLapMap = null }) => {
   const panel = lapUi.view ? <BeatQuestLapPanel b={b} st={st} view={lapUi.view} knobs={knobs} busy={lapUi.busy} bad={lapUi.bad} onStop={lapUi.stop} onPlayBoss={lapUi.playBoss} onAutoBoss={lapUi.autoBoss} onNext={lapUi.next} onMap={lapUi.map} /> : (
     <div className="bqv-panel">
         {b.over && run && Array.isArray(run.drop) && run.drop.length && !run.dropTaken ? (<>
-          <h3 data-beat-quest-over>{b.over === 'win' ? `${b.foe.name} 撃破!${b.foe.kind === 'mimic' ? ' 宝箱が開いた' : ''}` : b.over === 'time' ? `${b.foe.name}に逃げられた(${BEAT_QUEST_BOSS_ROUNDS}ターン)` : `パーティが倒れた(${run.step + 1}戦目)`}</h3>
+          <h3 data-beat-quest-over>{b.over === 'win' ? `${b.foe.name} 撃破!${b.foe.kind === 'mimic' ? ' 宝箱が開いた' : ''}` : b.over === 'time' ? `${b.foe.name}に逃げられた(${beatQuestRoundsOf(b)}ターン)` : `パーティが倒れた(${run.step + 1}戦目)`}</h3>
           <p className="mhqb-num">{full ? `持ち物が上限(${BEAT_QUEST_GEAR_MAX})です。捨ててから受け取ってください。` : '戦利品を1つ選ぶ'}</p>
           <div data-beat-quest-drops className={beatQuestPolishMode() === 'new' ? 'bqp-loot' : 'mhqb-drops'}>
             {run.drop.map((id) => (beatQuestPolishMode() === 'new' ? <BeatQuestLootCard key={id} id={id} run={run} fresh={beatQuestIsWeaponDrop(id) && beatQuestWeaponFresh(st, id)} off={beatQuestIsWeaponDrop(id) ? wFull : full} onClick={() => { void beatQuestTakeDrop(id); }} /> : beatQuestIsWeaponDrop(id)
@@ -3237,7 +3237,7 @@ const BeatQuestBattle = ({ st, onBack, onPlay, onLapMap = null }) => {
           <p className="mhqb-num">{run.dropTaken && beatQuestDropName(run.dropTaken) ? `${beatQuestDropName(run.dropTaken)}を入手・` : ''}経験値 +{run.gained}・次の戦いの前にライフが少し回復</p>
           <PlateButton data-beat-quest-next onClick={beatQuestRunGo}>次の戦いへ ▶</PlateButton>
         </>) : b.over ? (<>
-          <h3 data-beat-quest-over>{b.over === 'win' ? `${b.foe.name} 撃破! ${run && run.train ? '修行完了' : 'クエストクリア'}` : b.over === 'time' ? `${b.foe.name}に逃げられた(${BEAT_QUEST_BOSS_ROUNDS}ターン)` : `パーティが倒れた(${run ? run.step + 1 : 1}戦目)`}</h3>
+          <h3 data-beat-quest-over>{b.over === 'win' ? `${b.foe.name} 撃破! ${run && run.train ? '修行完了' : 'クエストクリア'}` : b.over === 'time' ? `${b.foe.name}に逃げられた(${beatQuestRoundsOf(b)}ターン)` : `パーティが倒れた(${run ? run.step + 1 : 1}戦目)`}</h3>
           <p className="mhqb-num">{run && run.dropTaken && beatQuestDropName(run.dropTaken) ? `${beatQuestDropName(run.dropTaken)}を入手・` : ''}{run && run.train ? '' : `ボスへのダメージ ${(st.last ? st.last.dealt : b.dealt).toLocaleString()}${st.last && st.last.newBest ? '(今週の最大を更新)' : ''}・`}経験値 +{st.last ? st.last.exp : 0}{st.last && st.last.soul ? `・覚醒の魂 +1(今週 ${st.last.soul}/${BEAT_QUEST_AWAKE_WEEKLY.soul})` : ''}</p>
           <PlateButton data-beat-quest-close onClick={() => { beatQuestCarryStop(); void beatQuestTurnClose(); }}>戻る</PlateButton>
         </>) : mem && exOn.length ? (

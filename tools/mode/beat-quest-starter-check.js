@@ -53,7 +53,8 @@ ok('joined が配列でなくても読める', same(Z.beatQuestNormalizeStarter(
 // 4. 入る時と、3体そろうまで
 const s0 = { v: 1, pick: 'Eiki', joined: [] }, s1 = { v: 1, pick: 'Eiki', joined: ['Tiger'] }, s2 = { v: 1, pick: 'Eiki', joined: ['Tiger', 'Suezo'] };
 ok('選ぶ前・3体そろった後は閉じない / 選んだ後〜そろうまでは閉じる', !Z.beatQuestStarterLocked(null) && Z.beatQuestStarterLocked(s0) && Z.beatQuestStarterLocked(s1) && !Z.beatQuestStarterLocked(s2));
-ok('第1話は誰も入らない・第2話で1体目・第3話で2体目', same(Z.beatQuestStarterJoinFor(s0, 1), []) && same(Z.beatQuestStarterJoinFor(s0, 2), ['Tiger']) && same(Z.beatQuestStarterJoinFor(s1, 3), ['Suezo']) && same(Z.beatQuestStarterJoinFor(s1, 2), []));
+ok('第1話は誰も入らない・第2話も入らない・第3話で1体目・第5話で2体目', [1, 2].every((no) => same(Z.beatQuestStarterJoinFor(s0, no), [])) && [3, 4].every((no) => same(Z.beatQuestStarterJoinFor(s0, no), ['Tiger']) && same(Z.beatQuestStarterJoinFor(s1, no), [])) && same(Z.beatQuestStarterJoinFor(s1, 5), ['Suezo']));
+ok('前の決まり(第2話・第3話)で先に入った仲間は、どの話でも減らない・入れ直さない', [1, 2, 3, 4, 5, 10].every((no) => same(Z.beatQuestStarterJoinFor(s2, no), [])) && [1, 2, 3, 4].every((no) => same(Z.beatQuestStarterJoinFor(s1, no), [])) && same(Z.beatQuestNormalizeStarter(s2), s2));
 ok('先の話から始めた時はまとめて入る・そろった後は入らない', same(Z.beatQuestStarterJoinFor(s0, 7), ['Tiger', 'Suezo']) && same(Z.beatQuestStarterJoinFor(s2, 9), []) && same(Z.beatQuestStarterJoinFor(null, 3), []));
 const party0 = Z.beatQuestNormalizeParty({ members: [{ sp: 'Mocchi', exp: 50 }, { sp: 'Tiger' }, { sp: 'Pixie' }], bank: { Eiki: 120, Tiger: 30 } });
 const party = Z.beatQuestStarterParty(party0, 'Eiki');
@@ -84,10 +85,10 @@ ok('戦いに出る隊: 相棒だけ → 2体 → 3体(そろったら隊その�
   // モンスターごとの行(mon)と、2戦目が宝箱の時の行(second)。どの相棒でも、場面ごとにちょうど1行だけ出る
   const c = (pick, second = 'foe') => { const m = Z.beatQuestStarterMatesOf(pick); return { has: true, second, pickSp: pick, j1Sp: m[0], j2Sp: m[1] }; };
   const ch1 = src.slice(src.indexOf('const BEAT_QUEST_STORY_CH1 = '), src.indexOf('const BEAT_QUEST_STORY_CH2 = ')), rows = ch1.split('\n').filter((l) => /mon:"/.test(l)).map((l) => ({ need: 'pick', mon: /mon:"([^"]+)"/.exec(l)[1] }));
-  const bad = C.filter((sp) => { const n = {}; rows.filter((l) => Z.beatQuestStarterLineOk(l, c(sp))).forEach((l) => { const w = l.mon.split(':')[0]; n[w] = (n[w] || 0) + 1; }); return n.pick !== 1 || n.j1 !== 2 || n.j2 !== 2; });
-  ok('31体のどれを選んでも、性格の行がちょうど1つずつ出る(第1話1・第2話2・第3話2)', rows.length === 12 && !bad.length, `${rows.length}行 ${bad.join(' ')}`);
+  const bad = C.filter((sp) => { const n = {}; rows.filter((l) => Z.beatQuestStarterLineOk(l, c(sp))).forEach((l) => { const w = l.mon.split(':')[0]; n[w] = (n[w] || 0) + 1; }); return n.pick !== 1 || n.j1 !== 3 || n.j2 !== 2; });
+  ok('31体のどれを選んでも、性格の行がちょうど1つずつ出る(第1話1・第2話1・第3話2・第5話2)', rows.length === 14 && !bad.length, `${rows.length}行 ${bad.join(' ')}`);
   ok('2戦目が宝箱の時とそうでない時の行は、片方だけ出る', Z.beatQuestStarterLineOk({ second: 'mimic' }, c('Mocchi', 'mimic')) && !Z.beatQuestStarterLineOk({ second: 'foe' }, c('Mocchi', 'mimic')) && !Z.beatQuestStarterLineOk({ second: 'mimic' }, c('Mocchi')) && Z.beatQuestStarterLineOk({ second: "foe" }, { has: false, pickSp: "" }));
-  ok('名前と色を聞く行(lookHere)は、第1〜3話に1つずつ', (ch1.match(/lookHere:true/g) || []).length === 3 && (src.match(/lookHere:true/g) || []).length === 3);
+  ok('名前と色を聞く行(lookHere)は、第1・3・5話に1つずつ', (ch1.match(/lookHere:true/g) || []).length === 3 && (src.match(/lookHere:true/g) || []).length === 3);
   ok('まだ聞いていない印(ask)は、読み直しても残る・知らない値は捨てる', same(Z.beatQuestNormalizeParty({ look: { Mocchi: { ask: 2 }, Tiger: { ask: 1, name: 'とら' }, Suezo: { ask: 9 } } }).look, { Mocchi: { ask: 2 }, Tiger: { name: 'とら', ask: 1 } })); }
 
 // 6. デバッグの「ビートクエストのセーブを消す」
