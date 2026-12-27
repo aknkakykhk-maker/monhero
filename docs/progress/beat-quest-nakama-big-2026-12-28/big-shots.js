@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // ビートクエストの大きい見せ場(39-beat-quest-story-big.jsx)を、時間を決めて撮る。動きを止めて時刻を入れるので、重い時でも同じ絵になる
 //   PICK=Tiger SIZES=844x390,390x844,320x568 AT=700,1400,2200,3300 OUT=<フォルダ> node docs/progress/beat-quest-nakama-big-2026-12-28/big-shots.js
-//   FPS=30 を付けると、AT の代わりに頭から終わりまでの1コマずつ(動画用)。BIG=ep5:three のように場面をしぼれる。NAME=<名前> で仲間に付けた名前を入れる
+//   FPS=30 を付けると、AT の代わりに頭から終わりまでの1コマずつ(動画用)。BIG=ep5:three のように場面をしぼれる。ROT=1 で回した横。NAME=<名前> で仲間に付けた名前を入れる
 const http = require('http'), path = require('path'), fs = require('fs');
 const ROOT = path.resolve(__dirname, '../../..'), seeds = require(path.join(ROOT, 'tools/boot/quiet-boot-seed'));
 const E = process.env, OUT = E.OUT, PORT = Number(E.PORT) || 49251, SCALE = Number(E.SCALE) || 1;
@@ -24,6 +24,7 @@ const server = http.createServer((q, r) => { const f = path.join(ROOT, decodeURI
     await page.evaluate(() => document.querySelector('[data-home-fac="rhythm"]')?.click()); await page.waitForSelector('[data-rhythm-mode-hub]', { state: 'attached', timeout: 30000 });
     await page.evaluate(() => document.querySelector('[data-rhythm-mode-hub]')?.click()); await page.waitForSelector('[data-event-story]', { timeout: 30000 });
     await page.evaluate(() => Object.defineProperty(document, 'hidden', { get: () => !!window.__hold })); // 自分で次へ進むのを、撮る間だけ止める
+    if (E.ROT) await page.evaluate(() => RHYTHM_VIEW_ROTATION.set(90)); // 縦の端末のまま、ボタンで横に回した形
     const bad = [];
     for (const pick of (E.PICK || 'Tiger').split(',')) for (const spec of (E.BIG || 'ep3:join,ep5:three,ep5:join').split(',')) {
       const [ep, kind] = spec.split(':');
