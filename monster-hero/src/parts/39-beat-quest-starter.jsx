@@ -217,104 +217,29 @@ const BeatQuestStarterPick = ({ onPick, err = '', onQuit }) => {
   );
 };
 
-// ── オープニング(社長 12/17「ビークエ開いたらオープニング風な流れにしたい」→「もう少し冒険感のある入りにする」) ──
-// 相棒をまだ選んでいない時に第1話を始めると、始まりのお話(前半)の前に1回流す(約8秒・どこを押しても次へ・右上のスキップで飛ばす)。
-//   相棒を選んだ後は出ない。保存は増やさない(出しただけでは進んだ扱いにしない・相棒が決まるまでは開くたびに流れる)。
-//   台本の第1話(届いたソフト・題字・鐘・タクト)と重ねない: 題字・小包・鐘・タクトは出さず、第1章の土地の絵と「仲間とリズムで戦う」だけ。ムーの声・名前は出さない
-// 絵はチャッピーの生成画像5枚(社長 12/17「オープニング画面に使われる画像は生成画像使いたい」・元絵 tools/art-sources/beat-quest-opening/received/・縦 1080×1920)。5枚目は締めの夜空
-const BEAT_QUEST_OPENING_CUTS = Object.freeze([
-  Object.freeze({ bg: 'images/story-bg/bq_op_01_field.jpg', t: '地図の外へ、道は続く' }),
-  Object.freeze({ bg: 'images/story-bg/bq_op_02_windmill.jpg', t: '風の丘を越えて' }),
-  Object.freeze({ bg: 'images/story-bg/bq_op_03_cave.jpg', t: '暗い洞窟を抜けて' }),
-  Object.freeze({ bg: 'images/story-bg/bq_op_04_rock.jpg', t: 'まだ見ぬ景色のもとへ' }),
-]);
-const BEAT_QUEST_OPENING_NIGHT = 'images/story-bg/bq_op_05_night.jpg'; // 締めの夜空(5枚目)
-const BEAT_QUEST_OPENING_MS = 1700; // 1枚の長さ(4枚 + 締め)
-// 締めに並ぶ相棒の候補(社長 12/17「もっと色んなモンスター出しても良さそう」「シルエットにしなくてもいい」)。色のある本来の絵で、奥から3体ずつの3列(奥ほど小さく)。
-//   相棒選び(beatQuestStarterChoices)に居ない子は出さない。だれと行くかはこの後で選ぶ
-const BEAT_QUEST_OPENING_TEAM = Object.freeze([Object.freeze(['Golem', 'Suezo', 'Kyubi']), Object.freeze(['Undine', 'Ham', 'Plant']), Object.freeze(['Tiger', 'Mocchi', 'Pixie'])]);
+// ── 始まりの画面(社長 12/27 r1226-226〜229 で作り直した。中身は 39-beat-quest-title.jsx の BeatQuestTitle)。ここは出す・閉じるだけ ──
+//   はじめての人 … 第1話の前半の前に「題の画面 → はじめる → 旅の絵 → 前半」。相棒が決まるまでは、開くたびに題の画面から。旅の絵は1回だけ
+//   続きがある人 … 入口(RhythmBeatHubScreen)を開いた時に、題の画面だけを、ゲームを開くごとに1回(「つづきから」)
 const BEAT_QUEST_OPENING_ASK = (() => {
   let cb = null; const ls = new Set();
   return { get: () => cb, set: (f) => { cb = f; ls.forEach((fn) => fn(cb)); }, subscribe: (fn) => { ls.add(fn); return () => ls.delete(fn); } };
 })();
-// after … 閉じたら(最後まで見た・スキップした)呼ぶ。部品が無い時はすぐ呼ぶ
+// after … 閉じたら(最後まで見た・スキップした)呼ぶ。部品が無い時はすぐ呼ぶ / cont … 続きがある人の言葉(「第3話から」)
 //   検査・撮る道具は window.__mhBeatQuestSkipOpening = true で飛ばす(tools/boot/quiet-boot-seed.js)
-const beatQuestOpeningPlay = (after) => { if (typeof document === 'undefined' || (typeof window !== 'undefined' && window.__mhBeatQuestSkipOpening === true)) { if (after) after(); return; } BEAT_QUEST_OPENING_ASK.set(after || (() => {})); };
-const BEAT_QUEST_OPENING_CSS = `
-.mhbqo{position:fixed;inset:0;z-index:95;container:opening/size;overflow:hidden;background:#171711;color:#fff8e6;user-select:none;-webkit-user-select:none}
-.mhbqo-bg,.mhbqo-end{position:absolute;inset:0;background-size:cover;background-position:center;background-repeat:no-repeat}
-.mhbqo-bg{animation:mhbqoPan 2.2s ease-out both}
-.mhbqo-caption{position:absolute;left:50%;bottom:calc(var(--mh-sa-bottom,0px) + 10%);width:max-content;max-width:90%;transform:translateX(-50%);text-align:center}
-.mhbqo-cap{margin:0;padding:4px 14px;border:6px solid transparent;border-image:url('images/ui/beat-quest-battle/battle-log.png') 12 fill/6px;color:#392b1a;font:800 clamp(18px,5.3cqw,26px)/1.4 serif;letter-spacing:.05em;animation:mhbqoCap .42s ease-out both}
-.mhbqo-step{display:flex;justify-content:center;margin-top:10px;gap:6px}.mhbqo-step i{width:17px;height:3px;background:#544935;border:1px solid #f4e3be}.mhbqo-step i.on{background:#f4e3be}
-.mhbqo-skip{position:absolute;top:calc(var(--mh-sa-top,0px) + 8px);right:max(8px,var(--mh-sa-right,0px));min-height:44px;padding:0 8px;border:9px solid transparent;border-image:url('images/ui/beat-quest-battle/battle-btn.png') 24 fill/11px;background:none;color:#fff6dc;font:bold 13px/1.2 sans-serif}
-.mhbqo-turn{position:absolute;z-index:2;top:calc(var(--mh-sa-top,0px) + 8px);right:max(8px,var(--mh-sa-right,0px))}.mhbqo-turn~.mhbqo-skip{right:calc(max(8px,var(--mh-sa-right,0px)) + 52px)}
-.mhbqo-end{display:grid;grid-template-rows:minmax(0,auto) auto;align-content:center;justify-items:center;gap:12px;padding:calc(var(--mh-sa-top,0px) + 12px) max(12px,var(--mh-sa-right,0px)) calc(var(--mh-sa-bottom,0px) + 12px) max(12px,var(--mh-sa-left,0px))}
-.mhbqo-team{display:flex;flex-direction:column;align-items:center;width:min(100%,410px,81cqh)}
-.mhbqo-row{display:flex;justify-content:center;align-items:flex-end;width:100%;gap:2%;margin-bottom:-3%}.mhbqo-row:last-child{margin-bottom:0}
-.mhbqo-team .art{display:block;aspect-ratio:1;object-fit:contain;filter:drop-shadow(0 2px 2px #20302066);animation:mhbqoHop .58s ease-out both;animation-delay:calc(var(--i,0) * .06s)}
-.mhbqo-row.r0 .art{width:22%}.mhbqo-row.r1 .art{width:26%}.mhbqo-row.r2 .art{width:30%}
-.mhbqo-actions{width:min(100%,314px);text-align:center;border:12px solid transparent;border-image:url('images/ui/beat-quest-battle/battle-foe-note.png') 24 fill/12px;color:#322717;padding:2px 6px 0}
-.mhbqo-actions p{margin:0;font:700 13px/1.5 sans-serif;letter-spacing:.08em}.mhbqo-actions b{display:block;font:900 clamp(23px,7cqw,31px)/1.4 serif;letter-spacing:.07em}
-.mhbqo-actions .mhg-plate{width:100%;margin:5px 0 0;min-height:44px;padding:0 4px;color:#fff7dd;text-shadow:0 1px #1e271e;box-shadow:none;border:12px solid transparent;border-radius:0;border-image:url('images/ui/beat-quest-battle/battle-btn-act.png') 32 fill/14px;background:transparent;font:bold 15px/1.25 sans-serif}
-.mhbqo-actions .mhg-plate::before{display:none}
-.mhbqo button:focus-visible{outline:2px solid white;outline-offset:-4px}
-@container opening (min-aspect-ratio:6/5){
-.mhbqo-bg,.mhbqo-end{background-position:center 54%}.mhbqo-end{grid-template-rows:1fr;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);align-items:center;gap:2cqw;padding-inline:4cqw}
-.mhbqo-team{width:min(100%,112cqh,410px)}.mhbqo-actions{width:min(100%,300px)}
-}
-@keyframes mhbqoPan{from{transform:scale(1.035)}to{transform:scale(1)}}
-@keyframes mhbqoCap{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
-@keyframes mhbqoHop{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
-@media(prefers-reduced-motion:reduce){.mhbqo *{animation-duration:.01s!important;animation-delay:0s!important}}
-`;
+const beatQuestOpeningSkip = () => typeof document === 'undefined' || (typeof window !== 'undefined' && window.__mhBeatQuestSkipOpening === true);
+const beatQuestOpeningPlay = (after, cont = '') => { const go = after || (() => {}); if (beatQuestOpeningSkip()) { go(); return; } BEAT_QUEST_OPENING_ASK.set({ go, cont }); };
+let beatQuestTitleShown = false; // 続きがある人へは、ゲームを開くごとに1回
+const beatQuestTitleOnce = (cont) => { if (beatQuestTitleShown || beatQuestOpeningSkip() || BEAT_QUEST_OPENING_ASK.get()) return; beatQuestTitleShown = true; beatQuestOpeningPlay(null, cont); };
 const BeatQuestOpeningHost = () => {
-  const [box, setBox] = React.useState(() => ({ cb: BEAT_QUEST_OPENING_ASK.get() }));
-  React.useEffect(() => BEAT_QUEST_OPENING_ASK.subscribe((f) => setBox({ cb: f })), []);
-  const cb = box.cb;
-  return cb ? <BeatQuestOpening onDone={() => { BEAT_QUEST_OPENING_ASK.set(null); try { cb(); } catch (_) { /* 遊びは止めない */ } }} /> : null;
-};
-const BeatQuestOpening = ({ onDone }) => {
-  const n = BEAT_QUEST_OPENING_CUTS.length;
-  const [i, setI] = React.useState(0); // 0〜n-1 = 土地の絵・n = 締め
-  const done = React.useRef(false);
-  const finish = () => { if (done.current) return; done.current = true; onDone(); };
+  const [ask, setAsk] = React.useState(() => BEAT_QUEST_OPENING_ASK.get()), [trip, setTrip] = React.useState(null);
+  React.useEffect(() => BEAT_QUEST_OPENING_ASK.subscribe((v) => setAsk(v)), []);
+  // 旅の絵をもう見たか(読めない時は、見ていないとして出す)
   React.useEffect(() => {
-    if (i >= n) return undefined;
-    const t = setTimeout(() => setI((x) => Math.min(n, x + 1)), BEAT_QUEST_OPENING_MS);
-    return () => clearTimeout(t);
-  }, [i, n]);
-  const cut = BEAT_QUEST_OPENING_CUTS[i];
-  return (
-    <div data-beat-quest-opening={i < n ? `cut${i + 1}` : 'end'} className="mhbqo" role="dialog" aria-label="ビートクエストのはじまり" onClick={() => { if (i < n) setI(i + 1); }}>
-      <style>{BEAT_QUEST_OPENING_CSS}</style>
-      {cut ? (
-        <React.Fragment key={i}>
-          <div className="mhbqo-bg" style={{ backgroundImage: `url(${cut.bg})` }} aria-hidden="true" />
-          <div className="mhbqo-caption">
-          <p className="mhbqo-cap">{cut.t}</p>
-          <div className="mhbqo-step" aria-hidden="true">{BEAT_QUEST_OPENING_CUTS.map((_, k) => <i key={k} className={k <= i ? 'on' : ''} />)}</div>
-          </div>
-        </React.Fragment>
-      ) : (
-        <div className="mhbqo-end" key="end" style={{ backgroundImage: `url(${BEAT_QUEST_OPENING_NIGHT})` }}>
-          <div className="mhbqo-team" aria-hidden="true" data-beat-quest-opening-team>
-            {BEAT_QUEST_OPENING_TEAM.map((row, r) => {
-              const ok = new Set(beatQuestStarterOffer());
-              return <div key={r} className={`mhbqo-row r${r}`}>{row.filter((sp) => ok.has(sp)).map((sp, i) => <BeatQuestBody key={sp} m={{ sp }} size={200} className="art" style={{ '--i': r * 3 + i }} />)}</div>;
-            })}
-          </div>
-          <div className="mhbqo-actions">
-          <p>相棒と、リズムで戦え</p>
-          <b>冒険が、始まる</b>
-          <PlateButton data-beat-quest-opening-go onClick={(e) => { if (e && e.stopPropagation) e.stopPropagation(); finish(); }}>始める</PlateButton>
-          </div>
-        </div>
-      )}
-      <div className="mhbqo-turn" onClick={(e) => e.stopPropagation()}>{typeof beatQuestTurnButton === 'function' ? beatQuestTurnButton() : null}</div>
-      {i < n ? <button type="button" data-beat-quest-opening-skip className="mhbqo-skip" onClick={(e) => { e.stopPropagation(); finish(); }}>スキップ</button> : null}
-    </div>
-  );
+    if (!ask) { setTrip(null); return undefined; } if (ask.cont) { setTrip(false); return undefined; }
+    let alive = true; void beatQuestTutorialLoad().catch(() => null).then((v) => { if (alive) setTrip(!(v && v.seen.includes(BQ_TRIP_SEEN))); }); return () => { alive = false; };
+  }, [ask]);
+  if (!ask || trip === null) return null;
+  return <BeatQuestTitle cont={ask.cont} trip={trip} trial={beatQuestTrialOn()} onTrip={() => { void beatQuestTutorialMark(BQ_TRIP_SEEN).catch(() => {}); }} onDone={() => { beatQuestTitleShown = true; BEAT_QUEST_OPENING_ASK.set(null); try { ask.go(); } catch (_) { /* 遊びは止めない */ } }} />;
 };
 
 // ── デバッグの設定「ビートクエストのセーブを消す」(窓口の判断 12/14・更新履歴とヘルプには載せない) ──

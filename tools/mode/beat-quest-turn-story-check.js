@@ -45,9 +45,11 @@ const INIT = () => {
       check(`${size} ${say}: 回った画面でも見えて押せる`, good(b) && b.dir !== a.dir, JSON.stringify(b)); check(`${size} ${say}: 回しても続きのまま`, k0 === k1 && !!k0, `${k0} → ${k1}`);
       await press(); const c = await look(); check(`${size} ${say}: もう一度押すと元の向き・続きのまま`, good(c) && c.dir === a.dir && await ev(keep) === k0, JSON.stringify(c));
     };
-    if (!(await until(() => !!document.querySelector('[data-beat-quest-opening="end"]'), 90))) check(`${size} 始まりの画面が出る`, false);
-    await wait(900); await turn('始まり', '[data-beat-quest-opening]', () => document.querySelector('[data-beat-quest-opening]')?.getAttribute('data-beat-quest-opening'), 'button,p,b,.art');
-    await ev(() => document.querySelector('[data-beat-quest-opening-go]').click()); await until(() => !!document.querySelector('[data-event-story]')); await wait(3600);
+    if (!(await until(() => !!document.querySelector('[data-beat-quest-opening-go]'), 90))) check(`${size} 題の画面が出る`, false);
+    await wait(700); await turn('始まり', '[data-beat-quest-opening]', () => document.querySelector('[data-beat-quest-opening]')?.getAttribute('data-beat-quest-opening'), 'button,p,.bqtt-tag');
+    await ev(() => document.querySelector('[data-beat-quest-opening-go]').click()); await until(() => !!document.querySelector('[data-beat-quest-opening="trip"]')); await wait(300);
+    // 旅の絵の途中で回しても、旅の絵のまま続く(初めに戻らない・2回出ない)
+    await turn('旅の絵', '[data-beat-quest-opening]', () => document.querySelector('[data-beat-quest-opening]')?.getAttribute('data-beat-quest-opening'), 'button,p'); await ev(() => document.querySelector('[data-beat-quest-opening-skip]')?.click()); await until(() => !!document.querySelector('[data-event-story]')); await wait(3600);
     const step = () => { const e = document.querySelector('[data-event-story]'); return e && `${e.getAttribute('data-event-story')}#${e.getAttribute('data-story-step')}`; };
     for (let i = 0; i < 3; i++) { await ev(() => [...document.querySelectorAll('[data-story-buttons] button')].pop()?.click()); await wait(500); }
     await turn('お話', '[data-event-story]', step, 'button,[data-story-banner],[data-story-guest-bubble],[data-story-guest]');

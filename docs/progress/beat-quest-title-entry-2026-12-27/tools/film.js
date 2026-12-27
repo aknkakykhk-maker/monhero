@@ -1,0 +1,22 @@
+// 1本の動画: 入口 → 題の画面 → はじめる → 旅の絵 → 第1話の1行目。題と旅の絵は時刻を1コマずつ指定して撮る(滑らか)
+// node film.js <大きさ> <first|cont>
+const B=require('./boot.js'),path=require('path'),fs=require('fs'),{execFileSync,spawn}=require('child_process');const FPS=30,size=process.argv[2],[W,H]=size.split('x').map(Number),out=path.resolve(__dirname,'../film');fs.mkdirSync(out,{recursive:true});
+(async()=>{const s=await B.serve(),b=await require('playwright').chromium.launch({args:['--use-angle=swiftshader','--enable-unsafe-swiftshader']});
+const p=await B.open(b,s,W,H,()=>{window.__mhBeatQuestSkipOpening=false;if(!sessionStorage.getItem('z')){sessionStorage.setItem('z','1');for(const k of ['starter_v2','story_v2','tutorial_v2'])localStorage.removeItem('mh_beat_quest_'+k);localStorage.setItem('mh_beat_quest_tutorial_v2',JSON.stringify({v:1,seen:[]}));}});
+await p.evaluate(n=>{for(const k of ['top','left','right','bottom'])document.documentElement.style.setProperty(`--mh-sa-${k}`,`${n[k]||0}px`);},H>=800?{top:47,bottom:34}:W>=800?{left:47,right:47,bottom:21}:{});
+const K=H>W?1080/W:1688/W,vf=`scale=${Math.round(W*2/2)*2}:-2`;const ff=spawn('ffmpeg',['-y','-loglevel','error','-f','image2pipe','-framerate',String(FPS),'-c:v','mjpeg','-i','-','-vf','scale=trunc(iw/2)*2:trunc(ih/2)*2','-c:v','libx264','-crf','21','-preset','veryfast','-pix_fmt','yuv420p',`${out}/v-${size}.mp4`],{stdio:['pipe','inherit','inherit']});
+let n=0;const marks={};const put=async(j)=>{if(!ff.stdin.write(j))await new Promise(o=>ff.stdin.once('drain',o));n++;};const snap=()=>p.screenshot({type:'jpeg',quality:86});
+const real=async(sec)=>{for(let i=0;i<Math.round(sec*FPS/3);i++){const j=await snap();await put(j);await put(j);await put(j);await p.waitForTimeout(30);}};
+await p.evaluate(()=>document.querySelector('[data-home-fac="rhythm"]').click());await p.waitForSelector('[data-rhythm-mode-hub]');await p.waitForTimeout(1500);
+await real(1.5);marks.press=n/FPS;
+await p.evaluate(()=>{window.__mhBqTitleAt=0;const btn=document.querySelector('[data-rhythm-mode-hub-open]');btn.style.filter='brightness(.86)';});await real(.2);await p.evaluate(()=>document.querySelector('[data-rhythm-mode-hub]').click());
+await p.waitForSelector('[data-beat-quest-opening] canvas',{timeout:20000});await p.waitForTimeout(1500);marks.title=n/FPS;
+const at=async(t)=>{await p.evaluate(async t=>{window.__mhBqTitleAt=t;await new Promise(o=>requestAnimationFrame(()=>requestAnimationFrame(o)));window.__an=window.__an||new WeakMap();for(const a of document.getAnimations()){const e=a.effect&&a.effect.target;if(!e||!e.closest||!e.closest('[data-beat-quest-opening]'))continue;if(!window.__an.has(a)){window.__an.set(a,t);a.pause();}a.currentTime=Math.max(0,(t-window.__an.get(a))*1000);}},t);await put(await snap());};
+for(let t=0;t<6.4;t+=1/FPS)await at(t);
+for(let i=0;i<100;i++){if(await p.evaluate(()=>!!document.querySelector('[data-beat-quest-opening-go]')))break;await p.waitForTimeout(50);}
+await p.waitForTimeout(1200);marks.trip=n/FPS;await p.evaluate(()=>{document.querySelector('[data-beat-quest-opening-go]').click();});await p.waitForSelector('[data-beat-quest-opening="trip"]',{timeout:20000});await p.evaluate(()=>{window.__an=null;});
+for(let t=0;t<14.45;t+=1/FPS)await at(t);
+await p.evaluate(()=>{window.__mhBqTitleAt=99;});await p.waitForSelector('[data-event-story]',{timeout:15000}).catch(e=>console.log('お話が出ない'));marks.story=n/FPS;await real(3);
+ff.stdin.end();await new Promise(o=>ff.on('close',o));fs.writeFileSync(`${out}/m-${size}.json`,JSON.stringify(marks));console.log(size,n,marks);
+await b.close();s.close();
+const A=B.ROOT+'/monster-hero/audio/',T=marks;execFileSync('ffmpeg',['-y','-loglevel','error','-i',`${out}/v-${size}.mp4`,'-i',A+'se-bq-title.mp3','-i',A+'bgm-brand-new-sky.mp3','-i',A+'se-bq-trip.mp3','-filter_complex',`[1:a]volume=-2dB,adelay=${Math.round(T.title*1000)}:all=1[a];[2:a]atrim=0:${(T.trip-T.title-2.3+0.25).toFixed(2)},afade=t=out:st=${(T.trip-T.title-2.3).toFixed(2)}:d=0.25,volume=-3dB,adelay=${Math.round((T.title+2.3)*1000)}:all=1[b];[3:a]adelay=${Math.round(T.trip*1000)}:all=1[c];[a][b][c]amix=inputs=3:normalize=0:duration=longest,alimiter=limit=.9:level=0[o]`,'-map','0:v','-map','[o]','-c:v','copy','-c:a','aac','-b:a','160k','-shortest','-movflags','+faststart',`${out}/${size}.mp4`]);console.log('できた',fs.statSync(`${out}/${size}.mp4`).size>>10,'KB');})().catch(e=>{console.log('NG',e.message);process.exit(1);});

@@ -3151,44 +3151,12 @@ const BEAT_HUB_CSS = `
 .mhbh-intro .box{width:min(360px,100%);display:flex;flex-direction:column;gap:6px;padding:14px 16px;border-radius:16px;border:2px solid #fde047;background:#1e1a36;color:#fff;box-shadow:0 4px 0 #0e0a20}
 .mhbh-intro .hd{display:flex;align-items:center;gap:8px}.mhbh-intro .hd img{width:40px;height:40px;border-radius:999px;object-fit:cover}.mhbh-intro .hd b{font-size:12px;font-weight:900;color:#fde047}
 .mhbh-intro p{margin:0;font-size:15px;font-weight:800;line-height:1.5}.mhbh-intro button{margin-top:6px}
-.mhbh-bd{position:absolute;inset:0;overflow:hidden;--hz:max(26%,84px);background:radial-gradient(120% 70% at 50% -10%,rgba(217,70,239,.32),transparent 60%),linear-gradient(160deg,#0b0620 0%,#1d0b3a 45%,#0a1030 100%)}
-.mhbh-bd .beam{position:absolute;top:-10%;width:44%;height:125%;transform-origin:50% 0;clip-path:polygon(44% 0,56% 0,100% 100%,0 100%);opacity:.55;animation:mhbhSway 8s ease-in-out infinite}
-.mhbh-bd .beam.b1{left:-8%;background:linear-gradient(rgba(244,114,182,.5),rgba(244,114,182,0) 80%)}
-.mhbh-bd .beam.b2{right:-8%;background:linear-gradient(rgba(125,211,252,.45),rgba(125,211,252,0) 80%);animation-direction:reverse;animation-duration:10s}
 .mhbh-eq{display:flex;align-items:flex-end;gap:3px}
 .mhbh-eq i{flex:1;min-width:0;border-radius:2px 2px 0 0;background:#c084fc;transform-origin:50% 100%;animation:mhbhEq .9s ease-in-out infinite alternate}
 .mhbh-eq i:nth-child(odd){background:#f472b6}
-.mhbh-bd>.mhbh-eq{position:absolute;left:6px;right:6px;top:calc(var(--hz) - 44px);height:44px;opacity:.5}
-.mhbh-bd .hw{position:absolute;left:0;right:0;top:var(--hz);bottom:50px}
-.mhbh-bd .hw svg{position:absolute;inset:0;width:100%;height:100%}
-.mhbh-bd .hw .fade{position:absolute;inset:0;background:linear-gradient(#150a30 0,rgba(21,10,48,0) 65%)}
-.mhbh-bd .hw .nl{position:absolute;inset:0;transform-origin:50% -31.6%;opacity:0;animation:mhbhNote 2.6s cubic-bezier(.45,0,1,.7) infinite}
-.mhbh-bd .hw .nl i{position:absolute;bottom:0;width:16.66%;height:12px;border-radius:4px;background:#e0f2fe;box-shadow:inset 0 0 0 3px #38bdf8}
-.mhbh-bd .hw .jl{position:absolute;left:0;right:0;bottom:-2px;height:4px;border-radius:2px;background:#f3e8ff;box-shadow:0 0 0 2px rgba(168,85,247,.7)}
-@keyframes mhbhSway{0%,100%{transform:rotate(-10deg)}50%{transform:rotate(10deg)}}
 @keyframes mhbhEq{from{transform:scaleY(.35)}to{transform:scaleY(1)}}
-@keyframes mhbhNote{0%{transform:scale(.24);opacity:0}12%{opacity:1}90%{opacity:1}100%{transform:scale(1);opacity:0}}
-@media (prefers-reduced-motion:reduce){.mhbh-bd .beam,.mhbh-eq i{animation:none}.mhbh-bd .hw .nl{animation:none;opacity:1;transform:scale(calc(.4 + var(--k,0)*.12))}}
-.mhbh-band{position:relative;grid-column:span 2;display:block;min-width:0;height:84px;padding:0;text-align:left;color:#fff;background:linear-gradient(135deg,#fda4af,#ef4444 55%,#b91c1c)}
-.mhbh-band .mhbh-bd{left:auto;width:60%;clip-path:polygon(26px 0,100% 0,100% 100%,0 100%);background:linear-gradient(160deg,#6d28d9,#4338ca 60%,#312e81)}
-.mhbh-band .frame{position:absolute;inset:0;z-index:2;pointer-events:none;box-shadow:inset 0 0 0 3px #fecdd3,inset 0 -6px 0 rgba(0,0,0,.22)}
-.mhbh-band:active{transform:translateY(2px)}
-.mhbh-band .mhbh-bd .hw{left:20px;right:0;top:-6px;bottom:8px}
-.mhbh-band .mhbh-bd>.mhbh-eq{display:none}
-.mhbh-band .mhbh-bd .beam{width:30%}
-.mhbh-band .mhbh-bd .hw .fade{background:linear-gradient(#5b21b6 0,rgba(91,33,182,0) 55%)}
-.mhbh-band .mhbh-bd .hw .nl i{height:6px;box-shadow:inset 0 0 0 2px #38bdf8}
-.mhbh-band .mons{position:absolute;right:6px;top:0;bottom:8px;display:flex;justify-content:flex-end;align-items:flex-end}
-.mhbh-band .mons img{flex:0 0 auto;max-width:none;width:70px;height:70px;margin:0 0 0 -10px;object-fit:contain;object-position:50% 100%;filter:drop-shadow(0 2px 0 rgba(0,0,0,.45))}
-.mhbh-band .mons img:nth-child(2){z-index:1}
-.mhbh-band .txt{position:absolute;left:12px;top:0;bottom:0;display:flex;flex-direction:column;justify-content:center;gap:2px;max-width:60%}
-.mhbh-band .txt b{font-size:20px;font-weight:900;font-style:italic;line-height:1.3;white-space:nowrap;color:#fff;-webkit-text-stroke:4px #7f1d1d;paint-order:stroke}
-.mhbh-band .txt small{display:flex;align-items:center;gap:4px;font-size:11px;font-weight:900;line-height:16px;white-space:nowrap;color:#fff}
-.mhbh-band .txt .logo{display:block;width:176px;height:auto;filter:drop-shadow(0 2px 0 rgba(0,0,0,.5))}
-.mhbh-band .new{flex:0 0 auto;padding:0 6px;border-radius:8px;background:#fff;color:#b91c1c;font-size:10px;font-weight:900;line-height:16px}
-.mhbh-band .new.trial{background:#fde047;color:#1a1030;box-shadow:0 0 0 1px #1a1030}
+@media (prefers-reduced-motion:reduce){.mhbh-eq i{animation:none}}
 .mhbh-title .trial{display:table;margin-top:2px;padding:0 8px;border-radius:8px;border:1px solid #1a1030;background:#fde047;color:#1a1030;font-style:normal;font-size:11px;font-weight:900;line-height:18px;white-space:nowrap}
-@media (max-width:359px),(orientation:portrait) and (max-height:600px){.mhbh-band{height:70px}.mhbh-band .mons img{width:56px;height:56px;margin-left:-8px}.mhbh-band .txt b{font-size:16px}.mhbh-band .txt .logo{width:140px}}
 .mhbh{flex:1;min-height:0;display:flex;flex-direction:column;gap:8px;padding-bottom:calc(8px + var(--mh-sa-bottom,0px))}
 .mhbh-stage{position:relative;flex:1 0 236px;min-height:236px;border-radius:16px;border:2px solid #fcd34d;background:#0b0620;overflow:hidden;box-shadow:0 4px 0 #0a0f24}
 .mhbh-title{position:absolute;left:12px;top:10px;max-width:52%}
@@ -3270,25 +3238,8 @@ const BEAT_HUB_EQ = Object.freeze([40, 72, 55, 92, 36, 66, 82, 46, 76, 52, 88, 6
 const BeatEq = ({ n = 18 }) => <span className="mhbh-eq" aria-hidden="true">{BEAT_HUB_EQ.slice(0, n).map((h, i) => <i key={i} style={{ height: `${h}%`, animationDelay: `${-((i * 370) % 900)}ms` }} />)}</span>;
 const BEAT_HUB_WAVE = Object.freeze([6, 12, 20, 10, 16, 22, 8, 14, 18, 6, 12]);
 const BeatWave = () => <svg className="wv" viewBox="0 0 54 22" aria-hidden="true">{BEAT_HUB_WAVE.map((h, i) => <rect key={i} x={i * 5} y={11 - h / 2} width="3" height={h} rx="1.5" />)}</svg>;
-// 演奏のレーンの舞台(入口まとめの舞台と、モード選びの帯で同じ物)。colors … 左・中・右の子の色(足元の2レーンずつ)
-const BEAT_HUB_NOTES = Object.freeze([[0, 0], [3, -500], [5, -1000], [2, -1500], [4, -2100], [1, -1800]]); // [レーン, 出る時刻のずれ]
-const BeatStageBackdrop = ({ colors }) => (
-  <span className="mhbh-bd" aria-hidden="true">
-    <i className="beam b1" /><i className="beam b2" />
-    <BeatEq />
-    <span className="hw">
-      <svg viewBox="0 0 100 100" preserveAspectRatio="none">
-        {colors.map((c, i) => <polygon key={i} points={`${i * 100 / 3},100 ${(i + 1) * 100 / 3},100 ${38 + (i + 1) * 8},0 ${38 + i * 8},0`} fill={c} fillOpacity=".42" />)}
-        {[0, 1, 2, 3, 4, 5, 6].map((k) => <line key={k} x1={k * 100 / 6} y1="100" x2={38 + k * 4} y2="0" stroke="#fff" strokeOpacity={k % 2 ? 0.22 : 0.75} strokeWidth={k % 6 ? 1 : 2} vectorEffect="non-scaling-stroke" />)}
-      </svg>
-      <span className="fade" />
-      {BEAT_HUB_NOTES.map(([lane, d], i) => <span key={i} className="nl" style={{ animationDelay: `${d}ms`, '--k': i }}><i style={{ left: `${lane * 100 / 6}%` }} /></span>)}
-      <span className="jl" />
-    </span>
-  </span>
-);
 const beatQuestPartyColors = (party) => party.members.map((m) => BEAT_QUEST_ELEMENTS[beatQuestMemberStats(m).el].color);
-// 入口の風景は差し替えず、足元に演奏の目印だけを足す。モード選びの帯と演奏本体には使わない。
+// 入口の風景は差し替えず、足元に演奏の目印だけを足す。演奏本体には使わない。
 const BeatQuestTravelLanes = ({ colors }) => (
   <svg className="camp-lanes" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
     {colors.map((c, i) => <polygon key={i} points={`${2 + i * 32},100 ${2 + (i + 1) * 32},100 ${36 + (i + 1) * 9},0 ${36 + i * 9},0`} fill={c} fillOpacity=".31" />)}
@@ -3298,23 +3249,43 @@ const BeatQuestTravelLanes = ({ colors }) => (
   </svg>
 );
 
-// ── 入口まとめ(モード選びの帯) ──
+// ── 入口まとめ(モード選びの石) ──
 // 見る印の端末だけ、RhythmDungeonModeTiles の代わりに出す(77-screen-rhythm-multi.jsx は今のまま RhythmDungeonModeTiles を呼ぶ)
-// 太い帯に、演奏のレーンと、判定線の上に立つ連れていく3体(「演奏して戦いに行く」入口)
+// 「ソロライブ」のすぐ下の、横いっぱいの金ぶちの石(社長 12/27 r1226-227。前は画面の先頭の桃色の帯で、広告に見えて気づかれなかった)。石の見た目は 42-refresh-f.jsx が下の4つと同じ決まりで付ける
+//   目印 data-rhythm-mode-hub は外の枠に付け、押した事も枠で受ける(中のボタンを押しても、枠を押しても1回)
+//   はじめて押すまで、縁がゆっくり光る(印は遊び方の案内と同じ箱に 'mode-entry')
+const BEAT_QUEST_ENTRY_SEEN = 'mode-entry';
 const RhythmBeatHubTile = ({ onHub }) => {
-  const q = useBeatQuestStore(); // 足元のレーンの色は連れていく3体の色
-  // 体験版で遊べない種族が隊に入っている時(まだ始めていない人の仮の隊)は、体験版の3体を出す。見せるだけで、保存の隊は変えない
-  const show = beatQuestTrialForm() && q.party.members.some((m) => !BEAT_QUEST_TRIAL_TEAM.includes(m.sp)) ? { ...q.party, members: BEAT_QUEST_TRIAL_TEAM.map((sp) => q.party.members.find((m) => m.sp === sp) || { sp, exp: 0 }) } : q.party;
+  const [glow, setGlow] = React.useState(false);
+  React.useEffect(() => { let alive = true; void beatQuestTutorialLoad().catch(() => null).then((v) => { if (alive) setGlow(!!v && !v.seen.includes(BEAT_QUEST_ENTRY_SEEN)); }); return () => { alive = false; }; }, []);
+  const open = () => { setGlow(false); void beatQuestTutorialMark(BEAT_QUEST_ENTRY_SEEN).catch(() => {}); onHub(); };
   return (
-    <button data-rhythm-mode-hub type="button" onClick={onHub} className="mhms-card mhms-in mhbh-band">
-      <style>{BEAT_HUB_CSS}</style>
-      <BeatStageBackdrop colors={beatQuestPartyColors(show)} />
-      <span className="mons" aria-hidden="true">{show.members.map((m, i) => <BeatQuestBodyImage key={i} sp={m.sp} src={beatQuestStandSrc(m.sp)} />)}</span>
-      <span className="frame" aria-hidden="true" />
-      <span className="txt"><img className="logo" src={BEAT_QUEST_LOGO_ART} alt="ビートクエスト" draggable={false} /><small>{beatQuestTrialOn() ? <span className="new trial" data-beat-quest-trial-badge>体験版</span> : <span className="new">NEW</span>}ノーツで戦う</small></span>
-    </button>
+    <section data-mode-v2-group="quest" data-rhythm-mode-hub onClick={open} className="mhbh-entry">
+      <style>{BEAT_HUB_ENTRY_CSS}</style>
+      <button type="button" data-rhythm-mode-hub-open aria-label={`ビートクエスト 演奏で戦う RPG${beatQuestTrialOn() ? ' 体験版' : ''}`} className="mhms-card mhms-in mhbh-stone flex min-h-[58px] min-w-0 flex-row items-center gap-2 px-3 text-left active:scale-[.97]">
+        <span aria-hidden="true" className="mhms-ico relative"><i /></span>
+        <span className="relative min-w-0 flex-1"><b className="block whitespace-nowrap text-[18px] font-black leading-tight">ビートクエスト</b><small className="block whitespace-nowrap text-[11px] font-black leading-tight">演奏で戦う RPG</small></span>
+        <img className="kids" src="images/ui/beat-quest-title/kids.webp" alt="" draggable={false} />
+        {glow ? <span className="glow" aria-hidden="true" data-rhythm-mode-hub-glow /> : null}
+      </button>
+      {beatQuestTrialOn() ? <span className="tag" data-beat-quest-trial-badge>体験版</span> : null}
+    </section>
   );
 };
+const BEAT_HUB_ENTRY_CSS = `
+[data-rhythm-mode-select] .mhbh-entry[data-mode-v2-group]{position:relative;grid-column:1/-1;display:block}
+[data-rhythm-mode-select] .mhbh-entry[data-mode-v2-group] .mhbh-stone.mhms-card{position:relative;grid-column:1/-1!important;width:100%;overflow:hidden}
+.mhbh-stone{background:linear-gradient(135deg,#4c3f8e,#2f2a63);color:#fff}
+[data-rhythm-mode-select] .mhbh-stone .mhms-ico::before,[data-rhythm-mode-select] .mhbh-stone .mhms-ico::after{display:none!important}
+.mhbh-stone .mhms-ico{width:46px;height:46px;flex:none}
+.mhbh-stone .mhms-ico i{position:absolute;inset:8%;background:url(images/beat-quest-weapons/sword-L.webp) center/contain no-repeat}
+.mhbh-stone .kids{flex:none;align-self:flex-end;height:60px;width:auto;max-width:46%;margin:0 2px 1px 0;object-fit:contain;object-position:right bottom;pointer-events:none}
+.mhbh-entry .tag{position:absolute;z-index:3;left:132px;top:-9px;padding:1px 8px;border:1px solid #e2b95c;border-radius:4px;background:#8c2f1f;color:#fff3d6;font-size:11px;font-weight:900;line-height:1.5;white-space:nowrap;pointer-events:none}
+.mhbh-stone .glow{position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 0 0 3px #fff1bd,inset 0 0 20px 2px #ffd257;animation:mhbhEntryGlow 2.4s ease-in-out infinite}
+@keyframes mhbhEntryGlow{0%,100%{opacity:.08}50%{opacity:.95}}
+@media (max-width:359px){.mhbh-stone .kids{height:46px;max-width:40%}.mhbh-entry .tag{left:104px}}
+@media (prefers-reduced-motion:reduce){.mhbh-stone .glow{animation:none;opacity:.6}}
+`;
 
 // 隊員を入れ替える。pick … 種族の名前か { sp }(種族の子)か { sp, from, name, colors }(育てたマスモンの見た目と名前の写し)
 // 同じ子は1体まで。もう並んでいたら入れ替える
@@ -3665,6 +3636,8 @@ const RhythmBeatHubScreen = ({ onBack, onQuest, onDungeon, onEndless, onOptions 
     if (!first || q.entryRead !== 'ready' || q.tavernPending || q.reset) return;
     if (BEAT_QUEST_FIRST_LEFT.v) { BEAT_QUEST_FIRST_LEFT.v = false; onBack(); } else go('first');
   }, [first,q.entryRead,q.tavernPending,!!q.reset]);
+  // 続きがある人は、入口の上に題の画面を出す(ゲームを開くごとに1回・39-beat-quest-starter.jsx)
+  React.useEffect(() => { if (story && !first && q.entryRead === 'ready' && !q.tavernPending && !q.reset) beatQuestTitleOnce(nowEp ? `第${nowEp.no}話から` : 'クリアした話も遊べます'); }, [!!story, first, q.entryRead, q.tavernPending, !!q.reset]);
   const hubIntro = !!(story && tut && story.cleared.includes(1) && !story.cleared.includes(3) && !tut.seen.includes('hub-open'));
   const land = beatQuestMapOf(chAt ? chAt.ch.chapter : 1).pic;
   const partyCrest = <img src="images/ui/beat-quest-hub/hub-party-crest.webp" alt="" draggable={false} />;
@@ -3677,6 +3650,7 @@ const RhythmBeatHubScreen = ({ onBack, onQuest, onDungeon, onEndless, onOptions 
   if (story === undefined || first) return <div data-mh-screen data-rhythm-hub-wait className={SCREEN_SHELL_CLASS} style={{ background: '#0b0820' }} />;
   return (
     <div data-mh-screen data-rhythm-hub data-beat-quest-wide={wide ? '1' : '0'} className={`${SCREEN_SHELL_CLASS}${wide ? ' mhbh-wide' : ''}`}>
+      {typeof BeatQuestOpeningHost === 'function' ? <BeatQuestOpeningHost /> : null}
       <ScreenHead title="ビートクエスト" onBack={onBack} backLabel="戻る" right={beatQuestHeadRight(onOptions ? <BeatQuestOptionsButton onOpen={onOptions} /> : null)} />
       <style>{BEAT_QUEST_CSS}{BEAT_HUB_CSS}{BEAT_QUEST_TRAVEL_CSS}</style>
       <div className="mhbh overflow-y-auto">
