@@ -14,7 +14,7 @@ const MARKET_FRAME_RING_BOX = 1.2;
 const MARKET_PROFILE_ICON_STYLES = {
   // ライガー(Tiger)はここで寄せない。顔アイコンを社長が選んだ A(頭まるごと)で作ったので、どの画面でも同じ絵のまま出す(2026-10-26)
   // アーク(ark_icon)はここで寄せない。顔アイコン(make-face-icons.js の ARK)を顔が真ん中に来るよう作り直したので、どの画面でも同じ絵のまま出す(2026-10-26)
-  kiki_icon: KIKI_FACE_ICON_ADJUSTMENT,
+  // きき・みゅあ などの助手の絵はここで寄せない。頭の大きさと位置は 15-face-fit.jsx の表で全員そろえる(2026-12-26 r1226-005)
   // スネグーラチカ・プラント・ユグドラシル・メルホイップはここで寄せない。この寄り方(社長が選んだ A)で顔アイコンを作り直し、
   // どの画面でも同じ絵のまま出す(2026-10-26。基準は data/images/images-ally.js の ART_ANCHORS)
   snegurochka_awakened_icon: { scale: 4.28, x: 9, y: 100 },
@@ -32,9 +32,6 @@ const MARKET_PROFILE_ICON_STYLES = {
   // なお見た目を変えるときは **実機と同じ40pxで描いて確かめる**こと。
   // 190pxの大きな丸で見ると、40pxでは潰れて消える耳や髪が「入っている」ように見える。
   // ミーア(mia_icon)はここで寄せない。社長が選んだ寄り方(A を左へ寄せた案2)で顔アイコンを作ったので、どの画面でも同じ絵のまま出す(2026-10-27)
-  // みゅあ(アシストカードのアイコン)。顔が枠の中央より左に寄っていた。
-  // 寄せたぶんを覆えるよう倍率も少しだけ上げている(x=2 なら s>=1.04)。
-  mua: { scale: 1.06, x: 2, y: 4 },
   // --- 円盤石 ---
   // 円盤石は「円盤そのものを、どれも同じ大きさで真ん中に」出す。
   // 画像ごとに余白がまったく違い(正方形の絵は中身が97%、1536x1024の絵は幅の64%しかない)、
@@ -107,9 +104,10 @@ const profileIconTransformStyle = iconAdjustmentTransformStyle;
 const marketProfileIconStyle = (id) => profileIconTransformStyle(MARKET_PROFILE_ICON_STYLES[id]);
 // 枠と画像を全画面で共有し、元画像全体を基準に同じ構図を再現する。
 // object-cover で先に中央切り抜きせず、移動量が拡大率に影響されない順序で変形する。
-const BreederIcon = ({ src, id, alt='', className='', roundedClass='rounded-full', adjustment }) => (
+// faceGround … 縮めた写し(blob)で出す助手の顔の地。元の絵の道なら CSS が付けるので渡さない
+const BreederIcon = ({ src, id, alt='', className='', roundedClass='rounded-full', adjustment, faceGround }) => (
   <span className={`relative block overflow-hidden ${roundedClass} ${className}`}>
-    <img src={src} alt={alt} className="absolute inset-0 w-full h-full object-contain" style={adjustment?profileIconTransformStyle(adjustment):marketProfileIconStyle(id)}/>
+    <img src={src} alt={alt} data-face-bg={faceGround} className="absolute inset-0 w-full h-full object-contain" style={adjustment?profileIconTransformStyle(adjustment):marketProfileIconStyle(id)}/>
   </span>
 );
 // ==================== プロフィールフレーム(2026-09-15) ====================
@@ -148,11 +146,11 @@ const profileFrameBoxRatio = (frameId) => {
 // fit … 一覧に並べる所(フレンド・ランキング・マルチなど)で使う。外側の大きさ(className の w-8 h-8 など)を**枠ごとの四角**とみなし、
 //   枠のある人はそのぶん中のアイコンを縮めて真ん中に置く(2026-10-21 社長「フレームのサイズ感微妙？」→ 枠ごと同じ四角に収める)。
 //   枠の無い人と同じ大きさの四角に並び、右の名前や時刻に枠がかぶらない。マーケットの MARKET_FRAME_BOX_PX と同じ考え方
-const ProfileAvatar = ({ src, id, frameId=null, alt='', className='', roundedClass='rounded-full', adjustment, fallback=null, badge=null, small=false, fit=false, style=null }) => {
+const ProfileAvatar = ({ src, id, frameId=null, alt='', className='', roundedClass='rounded-full', adjustment, fallback=null, badge=null, small=false, fit=false, style=null, faceGround }) => {
   const ratio = fit ? profileFrameBoxRatio(frameId) : 1;
   if (fit && ratio > 1) return (
     <span data-profile-avatar-box className={`relative flex items-center justify-center ${className}`}>
-      <ProfileAvatar src={src} id={id} frameId={frameId} alt={alt} roundedClass={roundedClass} adjustment={adjustment} fallback={fallback} badge={badge} small={small}
+      <ProfileAvatar src={src} id={id} frameId={frameId} alt={alt} roundedClass={roundedClass} adjustment={adjustment} fallback={fallback} badge={badge} small={small} faceGround={faceGround}
         style={{width:`${100/ratio}%`,height:`${100/ratio}%`,flexShrink:0}}/>
     </span>
   );
@@ -160,7 +158,7 @@ const ProfileAvatar = ({ src, id, frameId=null, alt='', className='', roundedCla
   <span className={`mh-profile-avatar ${className}`} style={style||undefined}>
     <span className={`relative flex h-full w-full items-center justify-center overflow-hidden ${roundedClass}`}>
       {src
-        ? <BreederIcon src={src} id={id} adjustment={adjustment} alt={alt} roundedClass={roundedClass} className="w-full h-full"/>
+        ? <BreederIcon src={src} id={id} adjustment={adjustment} faceGround={faceGround} alt={alt} roundedClass={roundedClass} className="w-full h-full"/>
         : fallback}
       {badge}
     </span>
@@ -241,7 +239,7 @@ const MarketProductIcon = ({ item, onZoom, disabled=false, previewIcon=null }) =
     const inner=<span data-market-frame-avatar className="block shrink-0" style={{width:avatarPx,height:avatarPx}}><ProfileAvatar src={previewIcon&&previewIcon.src} id={previewIcon&&previewIcon.id} frameId={item.id} className="w-full h-full" fallback={<span className="h-full w-full rounded-full bg-slate-800/80"/>}/></span>;
     return onZoom?<button type="button" onClick={onZoom} aria-label={`${item.name}を大きく見る`} className={frameCls} style={frameStyle} data-market-frame-icon>{inner}</button>:<div className={frameCls} style={frameStyle} data-market-frame-icon>{inner}</div>;
   }
-  const content=item.icon?(item.type==='icon'?<BreederIcon src={homeRefreshOn()?mhSmallArt(item.icon):item.icon} id={item.id} alt={item.name} className="w-full h-full"/>:item.type==='assist'&&ASSIST_CARD_ICON_STYLES[item.id]?<AssistCardIcon icon={item.icon} cardId={item.id} className="w-full h-full"/>:<img src={item.icon} alt={item.name} className="w-full h-full object-cover"/>):homeRefreshOn()&&itemMarkOf(item.id)?<ItemSeal id={item.id}/>:<span className="text-xl">{item.emoji}</span>;
+  const content=item.icon?(item.type==='icon'?<BreederIcon src={homeRefreshOn()?mhSmallArt(item.icon):item.icon} id={item.id} alt={item.name} className="w-full h-full"/>:<img src={item.icon} alt={item.name} className={`w-full h-full object-cover ${item.type==='assist'?'rounded-full':''}`}/>):homeRefreshOn()&&itemMarkOf(item.id)?<ItemSeal id={item.id}/>:<span className="text-xl">{item.emoji}</span>;
   const cls=`${MARKET_ICON_SIZE[item.type]||'w-10 h-10'} rounded-full overflow-hidden border-2 border-white/10 shrink-0 flex items-center justify-center bg-black/30 ${disabled?'':'active:scale-90'}`;
   return onZoom?<button type="button" onClick={onZoom} aria-label={`${item.name}を大きく見る`} className={cls}>{content}</button>:<div className={cls}>{content}</div>;
 };
