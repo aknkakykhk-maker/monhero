@@ -690,11 +690,13 @@ const BROAD_READERS = 30;      // これより多くの検査に名指しで読�
 // 保存データ・ランキング・譜面を守る検査。選ばれたら必ず手元で回す(⑦・錠)。「unlock(解放)」と、画面の収まりだけを見る物(landscape・fit など)は錠ではない
 const { PROTECT_RE } = require('./run-checks-protect');
 function opensBrowser(c) { const meta = scriptMeta(c); return !!(meta.needsPlaywright || meta.needsServer || meta.ownServer); }
+// 機械の手が、本物の曲の時刻どおりに全部叩けた時を見る検査。ほかの検査と同時に回すと画面がつまり、手が遅れてノーツを落とす(2026-12-27・#11143 の CI)
+const HAND_PLAYED = new Set(['mode/beat-quest-play-return-check.js', 'mode/beat-quest-orb-check.js']);
 // 全曲の音量検査はそれ自体が複数の音源を同時に処理する。ほかの検査で測定を圧迫しない。
 function needsSolo(c, browser) {
   // 画素の照合だけで時間を測らない。名前に gpu が付くので1本ずつの組に入り、4組を6分あまり止めていた(2026-12-22)
   if (c.startsWith('mode/rhythm-gpu-band-check.js')) return false;
-  return c === 'audio/rhythm-loudness-check.js' || !!(browser && TIMING_SENSITIVE_RE.test(c));
+  return c === 'audio/rhythm-loudness-check.js' || HAND_PLAYED.has(c.split(' ')[0]) || !!(browser && TIMING_SENSITIVE_RE.test(c));
 }
 function checkCost(c, times) {
   const browser = opensBrowser(c);
