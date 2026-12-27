@@ -73,8 +73,11 @@ function AssetDownloadPage({ onBack }) {
   const asset = useAssetCacheState();
   const { packs, usage } = asset.status;
   const job = asset.job;
+  const [removeAsk, setRemoveAsk] = React.useState(null); // 消してよいかを聞いている、まとまり
+  const removeHold = useFreshPressHold(removeAsk ? 'ask' : 'list'); // 「消す」を続けて押した指が、後ろの「消す」に当たって、もう一度聞かないように
   return (
     <div data-mh-screen data-asset-download-page className={SCREEN_SHELL_CLASS}>
+      {removeAsk && <ConfirmSheet title={`${removeAsk.label}をこの端末から消しますか？`} message="セーブデータは消えません。" confirmLabel="消す" danger onCancel={() => setRemoveAsk(null)} onConfirm={() => { const id = removeAsk.id; setRemoveAsk(null); asset.remove(id); }}/>}
       <ScreenHead title="ダウンロード" accent="text-emerald-200" onBack={onBack} backLabel="設定へ戻る"/>
       {/* 下の余白(pb-20)は、ハロウィンの画面のかぼちゃの飾り(背景の左右下・高さ約60px)に最後の行が隠れないため */}
       <div className={`${SCREEN_LIST_CLASS} w-full max-w-md mx-auto space-y-3 pb-20`}>
@@ -120,7 +123,7 @@ function AssetDownloadPage({ onBack }) {
                 ) : (
                   <button type="button" data-asset-download={pack.id} disabled={!asset.supported || !asset.enabled || !!job || complete} onClick={() => asset.download(pack.id)} className="min-h-[48px] rounded-xl border border-emerald-400/60 bg-emerald-700 px-2 text-[12px] font-black text-white active:scale-95 disabled:opacity-40">{complete ? '入っています' : st.haveCount > 0 ? '残りを入れる' : 'ダウンロード'}</button>
                 )}
-                <button type="button" data-asset-remove={pack.id} disabled={!asset.supported || st.haveCount === 0} onClick={() => { if (window.confirm(`${pack.label}をこの端末から消しますか？(セーブデータは消えません)`)) asset.remove(pack.id); }} className="min-h-[48px] rounded-xl border border-red-500/40 bg-red-950/50 px-2 text-[12px] font-black text-red-200 active:scale-95 disabled:opacity-40">端末から消す</button>
+                <button type="button" data-asset-remove={pack.id} disabled={!asset.supported || st.haveCount === 0} onClick={removeHold(() => setRemoveAsk(pack))} className="min-h-[48px] rounded-xl border border-red-500/40 bg-red-950/50 px-2 text-[12px] font-black text-red-200 active:scale-95 disabled:opacity-40">端末から消す</button>
               </div>
             </section>
           );

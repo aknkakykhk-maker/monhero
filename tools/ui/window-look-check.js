@@ -3,7 +3,7 @@
 //   node tools/ui/window-look-check.js            … 縦390 と 縦320
 //   見る窓は window-look-scenes.js で ok:true の物(新しい部品へ替えた窓に、そのつど付ける)。写真は window-look-shoot.js
 //   2026-12-26 社長「ここもしょぼいまま」「ボタンふたつの位置とかサイズ違うのはわざと？」
-// run-checks-timeout: 240
+// run-checks-timeout: 420
 'use strict';
 let playwright; try { playwright = require('playwright'); } catch (_) { console.log('SKIP: playwright が無い'); process.exit(0); }
 const { openPage, openScene } = require('./window-look-shoot');
@@ -13,9 +13,11 @@ let failed = 0;
 const NG = (t) => { failed += 1; console.log(`NG: ${t}`); };
 (async () => {
   const list = SCENES.filter((x) => x.ok);
-  await Promise.all(['tate', 's320'].map(async (z) => {
+  // 窓が増えて1ページでは時間がかかるので、前半と後半を別のページで同時に開く(見る窓と条件は同じ。並びは続けて同じ画面を使うため崩さない)
+  const main = list.filter((x) => !x.fresh), half = Math.ceil(main.length / 2), runs = ['tate', 's320'].flatMap((z) => [[z, [main.slice(0, half)]], [z, [main.slice(half), list.filter((x) => x.fresh)]]]);
+  await Promise.all(runs.map(async ([z, parts]) => { for (const part of parts) {
     const s = await openPage(playwright, z);
-    for (const sc of list) {
+    for (const sc of part) {
       const { r, err } = await openScene(s, sc), at = `${z} ${sc.name}`;
       if (err || !r.open) { NG(`${at}: 開けなかった ${err}`); continue; }
       const flat = r.btns.filter((b) => b.k === 'flat' && !(sc.allowFlat || []).some((t) => b.t.includes(t)));
@@ -29,6 +31,6 @@ const NG = (t) => { failed += 1; console.log(`NG: ${t}`); };
       if (r.box === 'skin' && !flat.length && !r.rows.length && !r.chip && !r.veil && !s.errs.length && !(sc.says && r.says !== sc.says)) console.log(`OK: ${at}`);
     }
     await s.close();
-  }));
+  } }));
   console.log(failed ? `NG ${failed} 件` : `OK: ${list.length} 個の窓 × 2つの大きさ`); process.exit(failed ? 1 : 0);
 })().catch((e) => { console.error(e); process.exit(1); });
