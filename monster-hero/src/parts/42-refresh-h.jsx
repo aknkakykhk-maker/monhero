@@ -28,16 +28,16 @@ const RFL_FLOOR = (() => {
 const RFL_WOOD = 'linear-gradient(#ffdcae2e,#0000 18%,#0004),repeating-linear-gradient(0deg,#0000 0 25px,#2b120a8c 25px 26.500px,#ffd9a81f 26.500px 27.500px),linear-gradient(90deg,#7a4731,#8d563b 30%,#744330 65%,#865138)'; // 梁・窓台・土台の木(広い面に石の模様を敷くと布に見えるので、石は押す物と縁だけ)
 // 出す大きさまで縮めた写しを <img> で出す(canvas のまま置くと1枚ずつ別の層になり、動く物の多い助手ライフでは重くなる)。写しは元の絵と大きさごとに1枚だけ持つ
 const RFL_PICS = new Map();
-const rflPic = (src, px, cut = null) => { // cut … [上, 下] 使う縦の範囲(0〜1)。見えない所まで持たない
-  const key = `${px}|${cut ? cut.map(v => v.toFixed(3)).join() : ''}|${src}`;
+const rflPic = (src, px, cut = null, small = false) => { // cut … [上, 下] 使う縦の範囲(0〜1)。見えない所まで持たない
+  const key = `${px}${small ? 's' : ''}|${cut ? cut.map(v => v.toFixed(3)).join() : ''}|${src}`, fit = cut ? null : faceFitOf(src, small); // 助手の顔は頭の大きさと位置をそろえて写す
   if (!RFL_PICS.has(key)) RFL_PICS.set(key, new Promise((done) => {
     const image = new Image(); image.decoding = 'async';
     image.onload = () => { try {
       const y0 = cut ? Math.round(image.naturalHeight * cut[0]) : 0, h0 = cut ? Math.max(1, Math.round(image.naturalHeight * cut[1]) - y0) : image.naturalHeight;
       const k = Math.min(1, px / Math.max(1, h0));
-      if (k === 1 && !cut) { done(src); return; }
-      const c = document.createElement('canvas'); c.width = Math.max(1, Math.round(image.naturalWidth * k)); c.height = Math.max(1, Math.round(h0 * k));
-      const g = c.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(image, 0, y0, image.naturalWidth, h0, 0, 0, c.width, c.height);
+      if (k === 1 && !cut && !fit) { done(src); return; }
+      const c = document.createElement('canvas'); c.width = fit ? faceFitSide(image, px, fit) : Math.max(1, Math.round(image.naturalWidth * k)); c.height = fit ? c.width : Math.max(1, Math.round(h0 * k));
+      const g = c.getContext('2d'); g.imageSmoothingQuality = 'high'; if (fit) faceFitDraw(g, image, c.width, fit); else g.drawImage(image, 0, y0, image.naturalWidth, h0, 0, 0, c.width, c.height);
       c.toBlob((b) => { done(b ? URL.createObjectURL(b) : src); c.width = c.height = 0; }, 'image/webp', 0.9);
     } catch (_) { done(src); } };
     image.onerror = () => { RFL_PICS.delete(key); done(src); };
@@ -45,9 +45,9 @@ const rflPic = (src, px, cut = null) => { // cut … [上, 下] 使う縦の範�
   }));
   return RFL_PICS.get(key);
 };
-function RfLifePic({ src, px, cut = null, ...rest }) { // cut … [上, 下] 使う縦の範囲(rflPic と同じ)。出す高さは呼ぶ側が合わせる
+function RfLifePic({ src, px, cut = null, small = false, ...rest }) { // cut … [上, 下] 使う縦の範囲(rflPic と同じ)。出す高さは呼ぶ側が合わせる
   const [url, setUrl] = React.useState(null);
-  React.useEffect(() => { let live = true; if (src) rflPic(src, px, cut).then(u => { if (live) setUrl(u); }); return () => { live = false; }; }, [src, px, cut && cut[1]]);
+  React.useEffect(() => { let live = true; if (src) rflPic(src, px, cut, small).then(u => { if (live) setUrl(u); }); return () => { live = false; }; }, [src, px, cut && cut[1], small]);
   return <img alt="" draggable={false} decoding="async" {...rest} src={url || undefined} style={{ ...(rest.style || {}), ...(url ? {} : { opacity: 0 }) }}/>;
 }
 const rflDpr = () => Math.min(2, Math.max(1, (typeof window !== 'undefined' && Number(window.devicePixelRatio)) || 1));
@@ -66,7 +66,7 @@ function RfLifeFigure({ who, src: src0, p, look, onPress = null, hop = null }) {
   const top = h * t, hh = h * (b - t), at = (f) => Math.max(0, Math.min(1, (f * h - top) / hh));
   return <AssistantLifeRoomFigure who={who} src={url} look={look} onPress={onPress} hop={n} p={{ ...p, top: p.top + top, height: hh, clip: [0, 0], fade: p.fade ? [at(p.fade[0]), at(p.fade[1])] : p.fade }}/>;
 }
-const RfLifeFace = ({ id, size = 44, className = '' }) => { const who = assistantById(id); return who ? <span className={`rfl-med${className ? ` ${className}` : ''}`} data-face-bg={who.imagePrefix} style={{ '--ac': who.accent || '#f472b6', width: size, height: size }}><RfLifePic src={assistantFaceSrc(who, null)} px={size > 48 ? 128 : 92}/></span> : null; };
+const RfLifeFace = ({ id, size = 44, className = '' }) => { const who = assistantById(id); return who ? <span className={`rfl-med${className ? ` ${className}` : ''}`} data-face-bg={who.imagePrefix} style={{ '--ac': who.accent || '#f472b6', width: size, height: size }}><RfLifePic src={assistantFaceSrc(who, null)} px={size > 48 ? 128 : 92} small={faceFitSmall(size)}/></span> : null; };
 const rfMark = (t) => (homeRefreshOn() ? '' : t); // 題の頭の絵文字は、新しい見た目では付けない
 // 部屋に置いた家具: 絵文字と同じ場所・同じ大きさの箱に、立体の絵を入れる
 const rfLifeFurnArt = (f) => (homeRefreshOn() && f && f.itemId && itemMarkOf(f.itemId) ? <span className="rfl-furn"><ItemSeal id={f.itemId}/></span> : (f ? f.emoji : ''));
@@ -390,7 +390,7 @@ function RfLifeCellAway({ id, place, look, face }) {
   const who = assistantById(id);
   return (<>
     <RfLifePic className="rfl-out" src={rflPlaceArt(place, look)} px={92} aria-hidden="true"/>
-    {who ? <span className="rfl-face" style={{ '--ac': who.accent || '#f472b6' }}><RfLifePic data-face-bg={who.imagePrefix} src={assistantFaceSrc(who, null)} px={92} style={{ width: face, height: face }}/></span> : null}
+    {who ? <span className="rfl-face" style={{ '--ac': who.accent || '#f472b6' }}><RfLifePic data-face-bg={who.imagePrefix} src={assistantFaceSrc(who, null)} px={92} small={faceFitSmall(face)} style={{ width: face, height: face }}/></span> : null}
   </>);
 }
 
@@ -636,13 +636,12 @@ ${RF_H} [data-assistant-chat]>div>div:first-child{gap:12px;padding:10px 12px;bor
 ${RF_H} [data-assistant-chat-face]{width:80px;height:80px;border-width:3px;box-shadow:0 0 0 2.5px #e0ad45,0 0 0 4px #0a0d0c;margin:3px}@media(max-height:600px){${RF_H} [data-assistant-chat-face]{width:56px;height:56px}${RF_H} [data-assistant-chat]>div>.mh-scroll{min-height:70px!important}}
 ${RF_H} [data-assistant-chat-msg="user"]>p{background:#7a4a5e;color:#fff}${RF_H} [data-assistant-chat-msg]:not([data-assistant-chat-msg="user"])>p{background:#fff4ea;color:#3a222c;border-width:2px}${RF_H} [data-assistant-chat-msg]:not([data-assistant-chat-msg="user"]) :is([data-assistant-chat-notes],[data-assistant-chat-monsters])>span{background:#3a222c}
 ${RF_H} [data-assistant-chat-input]{border:2px solid #a37686;background:#120a0f}
-${RF_H} [data-picker-sheet="assistant-costume"]>div{border:3px solid transparent;border-bottom:0;background:linear-gradient(#2c1b25,#1d1119) padding-box,${RF_GOLD};box-shadow:0 0 0 1.5px #0a0d0c}
 ${RF_H} [data-picker-sheet="assistant-costume"] [data-picker-preview]{position:relative;justify-content:flex-start;gap:16px;margin-top:8px;padding:10px 16px;border:3px solid transparent;background:var(--pp,none) padding-box,linear-gradient(#ffe1e8,#f3b9c8) padding-box,${RF_GOLD}}${RF_H} [data-picker-sheet="assistant-costume"] [data-picker-preview]>img{width:112px;height:112px;background:#fff6;box-shadow:0 0 0 3px #e0ad45,0 0 0 5px #0a0d0c,0 5px 6px #0005}${RF_H} [data-picker-sheet="assistant-costume"] [data-picker-preview]>span{padding:6px 12px;border-radius:9px;background:#21141c;box-shadow:0 0 0 1px #0a0d0c}${RF_H} [data-picker-sheet="assistant-costume"] [data-picker-preview] b{font-size:16px;white-space:normal}${RF_H} [data-picker-sheet="assistant-costume"] [data-picker-preview] small{font-size:11px;color:#f0dde4}
 ${RF_H} [data-picker-sheet="assistant-costume"] [data-picker-chip]{min-height:44px;border:2px solid transparent;border-radius:10px;color:#f0dde4;background:linear-gradient(#33202a,#33202a) padding-box,#6b4756 border-box;font-size:13px}${RF_H} [data-picker-sheet="assistant-costume"] [data-picker-chip][aria-selected="true"]{border:3px solid transparent;color:#fff1f6;background:${rfStone('#d0678f', 90, 30)};box-shadow:0 0 0 1.5px #0a0d0c}${RF_H} [data-picker-sheet="assistant-costume"] [data-picker-chip]>span{color:inherit}
-${RF_H} [data-picker-sheet="assistant-costume"] [data-picker-body]{padding-top:6px}${RF_H} [data-picker-sheet="assistant-costume"]>div>div:last-child>button{border:2px solid transparent;border-radius:10px;color:#fff6ec;font-size:13px;background:${rfStone('#7a4a5e', 150, 40)};box-shadow:0 0 0 1.5px #0a0d0c,0 3px 0 1.5px #3b2a12}${RF_H} [data-picker-sheet="assistant-costume"] [data-assistant-costume-locked-info]{border:2px solid transparent;background:linear-gradient(#20131b,#20131b) padding-box,${RF_GOLD}}
-${rfLand('R [data-picker-sheet="assistant-costume"]>div{max-width:640px}R [data-picker-sheet="assistant-costume"] .grid{grid-template-columns:repeat(5,minmax(0,1fr))}R [data-picker-sheet="assistant-costume"] [data-picker-preview]{margin-top:4px;padding:4px 12px}R [data-picker-sheet="assistant-costume"] [data-picker-preview]>img{width:56px;height:56px}R [data-picker-sheet="assistant-costume"] h3+p{display:none}R [data-picker-sheet="assistant-costume"]>div>div:first-child{padding-top:6px;padding-bottom:4px}')}
+${RF_H} [data-picker-sheet="assistant-costume"] [data-picker-body]{padding-top:6px}${RF_H} [data-picker-sheet="assistant-costume"] [data-assistant-costume-locked-info]{border:2px solid transparent;background:linear-gradient(#20131b,#20131b) padding-box,${RF_GOLD}}
+${rfLand('R [data-picker-sheet="assistant-costume"] .grid{grid-template-columns:repeat(5,minmax(0,1fr))}R [data-picker-sheet="assistant-costume"] [data-picker-preview]{margin-top:4px;padding:4px 12px}R [data-picker-sheet="assistant-costume"] [data-picker-preview]>img{width:56px;height:56px}')}
 ${RF_H} [data-picker-sheet="assistant-costume"] [data-picker-preview] b{word-break:keep-all;overflow-wrap:anywhere;line-height:1.3}@media(max-width:359px){${RF_H} [data-picker-sheet="assistant-costume"] [data-picker-preview]{gap:10px;padding:10px}${RF_H} [data-picker-sheet="assistant-costume"] [data-picker-preview]>img{width:92px;height:92px}${RF_H} [data-picker-sheet="assistant-costume"] [data-picker-preview]>span{padding:6px 9px}${RF_H} [data-picker-sheet="assistant-costume"] [data-picker-preview] b{font-size:13px}}
-${RF_H} [data-assistant-costume-option]{border:3px solid transparent;border-radius:14px;background:linear-gradient(#2a1a23,#21141c) padding-box,var(--rf-st) 0 0/240px border-box,#6b4756 border-box;box-shadow:0 0 0 1.5px #0a0d0c,0 4px 0 1.5px #2c1a22}${RF_H} [data-assistant-costume-option][aria-pressed="true"]{background:linear-gradient(#5b2f45,#3a1f2e) padding-box,${RF_GOLD};box-shadow:0 0 0 1.5px #0a0d0c,0 0 10px 3px #ffb52e88}
+${RF_H} [data-assistant-costume-option]{border:3px solid transparent;border-radius:14px;background:linear-gradient(#2a1a23,#21141c) padding-box,var(--rf-st) 0 0/240px border-box,#6b4756 border-box;box-shadow:0 0 0 1.5px #0a0d0c,0 4px 0 1.5px #2c1a22}${RF_H} [data-assistant-costume-option][aria-pressed="true"]{border-color:#fde047;background:${rfStone('#8a4a66', 90, 30, '#0000')};box-shadow:0 0 0 1.5px #0a0d0c,0 4px 0 1.5px #2c1a22}
 ${RF_H} [data-assistant-costume-option] img{width:74px;height:74px;background:${RF_DISC} 50% 50%/102% no-repeat;box-shadow:0 0 0 2.5px #e0ad45,0 0 0 4px #0a0d0c}${RF_H} [data-assistant-costume-option] .text-\\[9px\\]{font-size:11px}${RF_H} [data-assistant-costume-option] .text-\\[8px\\]{font-size:10px}
 @media(max-width:359px){[data-rfl-house] .mhl-door{left:57%!important}.rfl-sign:has(em)>small{display:none}.rfl-sign em .rfl-med{width:30px!important;height:30px!important}.rfl-lintel.reward{padding:5px 8px}.rfl-lintel.reward figure{display:none!important}.rfl-pair .fc .rfl-med{width:46px!important;height:46px!important}[data-rfl-house][data-rfl-house].mhl-house .mhl-room :is(.tag.tag,.bb.bb) b,[data-rfl-house][data-rfl-house].mhl-house .mhl-room :is(.tag.tag,.bb.bb) b span{font-size:10px!important;letter-spacing:-.05em}${RF_H} .alu .alu-tabs button{letter-spacing:-.07em}.rfl-lintel.reward figcaption{display:none}.rfl-lintel.reward figure img{width:34px;height:34px}.rfl-base .rfl-disc>.st{width:50px;height:50px}.rfl-sill{grid-template-columns:66px minmax(0,1fr) 66px;gap:5px;padding-inline:5px}.rfl-disc>.st{width:60px;height:60px;margin-top:-20px}.rfl-lintel{gap:7px;padding-inline:8px}}
 `;

@@ -562,7 +562,9 @@ check('超越の実の保存は既存2キーを再読込検証し、失敗時は
   && source.includes("{ key:'mh_masu_mons', before:beforeMasuMons, next:nextMasuMons }")
   && source.includes("{ key:'mh_owned_items', before:beforeOwnedItems, next:nextOwnedItems }")
   && source.includes('const saved = await Promise.all(list.map(({ key }) => getValue(key, null, false)));')
-  && source.includes('await Promise.allSettled(list.map(({ key, before }) => setValue(key, before, false)));')
+  && source.includes('const snap = typeof snapshotStoredRaw === \'function\' ? snapshotStoredRaw(list) : null;')
+  && source.includes('const rest = snap ? restoreStoredRaw(snap, list) : list;')
+  && source.includes('await Promise.allSettled(rest.map(({ key, before }) => setValue(key, before, false)));')
   && source.includes('if (!saved) {')
   && source.includes('transcendFruitProcessingRef.current = true'));
 check('超越の実シートはSafe Area内を縦スクロールでき、ボタンは44px以上',

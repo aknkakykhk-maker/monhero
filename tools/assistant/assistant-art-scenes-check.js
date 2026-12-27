@@ -1,6 +1,7 @@
 // 助手の絵(立ち絵・顔)が、使う場面の全部でうまく出ているかを数字で見る(2026-11-11 社長「助手の立ち絵も見直して、使う場面全部でうまく表示させるようにして」)
 //   node tools/assistant/assistant-art-scenes-check.js                      検査(全場面 × 全員 × 縦・横・横小・🔄横)。最後の1行に OK / NG
 //   node tools/assistant/assistant-art-scenes-check.js --shots <フォルダ>   止め絵も撮る(場面ごとの一覧の絵も作る)
+//   ART_SLOW=6 … CPU を6分の1の速さにする(混んだ台でだけ出る赤を、1本で確かめる時)
 //   --views tate,yoko,small,rot   大きさをしぼる / --only home,map,…   場面をしぼる / --who mua,kiki   助手をしぼる / --all   NG の行を全部出す
 // 見るもの(画面に出ている「助手の絵」の img を全部拾って測る。場面の作りを知らなくても測れる)
 //   ① 伸び: 縦横の比が元の絵とちがう(3% まで)
@@ -66,7 +67,6 @@ const probe = () => (async () => {
   for (const img of document.querySelectorAll('img')) {
     const raw = img.getAttribute('src') || ''; const m = raw.match(/images\/assistant\/(?:([a-z-]+)\/)?(?:(face)\/)?([a-z]+)_([a-z]+)\.(?:PNG|png|webp)/);
     if (!m || !img.naturalWidth || !img.getClientRects().length) continue;
-    if (/\.webp/.test(raw) && m[1] !== 'face' && !m[2]) continue; // 顔アイコンは webp も測る。webp の立ち絵はまだ測っていない(測ると出る2件の直しと一緒に入れる・2026-12-26)
     if (img.hasAttribute('data-assistant-life-roomview-sleep-eyes')) continue; // 寝顔の重ね絵(sleep/)は立ち絵ではない。⑥で別に測る
     const costume = m[1] && m[1] !== 'face' ? m[1] : null, face = m[1] === 'face' || !!m[2];
     const who = (typeof ASSISTANTS !== 'undefined' ? ASSISTANTS : []).find(a => a.imagePrefix === m[3]);
@@ -83,17 +83,19 @@ const probe = () => (async () => {
     const pos = (cs.objectPosition || '50% 50%').split(/\s+/).map(v => (/%$/.test(v) ? parseFloat(v) / 100 : 0.5));
     const dw = nw * kx, dh = nh * ky; const drawn = { l: box.l + (bw - dw) * pos[0], t: box.t + (bh - dh) * (pos[1] != null ? pos[1] : 0.5) }; drawn.r = drawn.l + dw; drawn.b = drawn.t + dh;
     // 見えている範囲: 自分の箱・自分の clip-path・overflow で切る祖先・祖先の clip-path・画面
-    let vis = inset(cs, box), scrolled = false;
+    let vis = inset(cs, box), scrolled = false; const by = []; // by … 絵を切った枠(詳細に出す)
+    const named = (e) => `${e.tagName.toLowerCase()}${typeof e.className === 'string' && e.className ? `.${e.className.trim().split(/\s+/).slice(0, 2).join('.')}` : ''}`;
+    const cutBy = (r, e) => { const n = cut(vis, r), d = [n.l - vis.l, n.t - vis.t, vis.r - n.r, vis.b - n.b]; if (d.some((x) => x > 1)) by.push(`${e ? named(e) : '画面'}[${[r.l, r.t, r.r, r.b].map(Math.round).join()}]`); vis = n; };
     for (let e = img.parentElement; e && e.nodeType === 1 && e !== document.documentElement; e = e.parentElement) {
       const s = getComputedStyle(e); const r = R(e);
       if (s.overflowX !== 'visible' || s.overflowY !== 'visible') { // スクロールできる箱は「切れ」ではないので、その箱では切らない
         const scrolls = /(auto|scroll)/.test(s.overflowX + s.overflowY);
-        if (!scrolls) vis = cut(vis, r);
+        if (!scrolls) cutBy(r, e);
         else if (box.t < r.t - 1 || box.b > r.b + 1 || box.l < r.l - 1 || box.r > r.r + 1) scrolled = true; // スクロールの先に掛かっている絵は、切れを見ない
       }
-      if (s.clipPath && s.clipPath !== 'none') vis = cut(vis, inset(s, r));
+      if (s.clipPath && s.clipPath !== 'none') cutBy(inset(s, r), e);
     }
-    vis = cut(vis, { l: 0, t: 0, r: W, b: H });
+    cutBy({ l: 0, t: 0, r: W, b: H }, null);
     const ab = await alphaBox(raw); const a = { l: drawn.l + ab.l * dw, r: drawn.l + ab.r * dw, t: drawn.t + ab.t * dh, b: drawn.t + ab.b * dh };
     const aw = Math.max(1, a.r - a.l), ah = Math.max(1, a.b - a.t);
     const seen = vis.r > vis.l && vis.b > vis.t ? Math.max(0, Math.min(a.r, vis.r) - Math.max(a.l, vis.l)) * Math.max(0, Math.min(a.b, vis.b) - Math.max(a.t, vis.t)) / (aw * ah) : 0;
@@ -113,17 +115,36 @@ const probe = () => (async () => {
     out.push({ who: who ? who.id : m[3], expr: m[4], kind: face ? 'face' : 'full', costume, tag, src: String(raw || ''), w: Math.round(bw * 10) / 10, h: Math.round(bh * 10) / 10,
       stretch: Math.max(sx / sy, sy / sx) - 1, scale: tilt ? Math.max(lw / nw, lh / nh) : Math.max(kx, ky), seen, tilt: tilt || scrolled,
       cutTop: Math.max(0, vis.t - a.t) / ah, cutBottom: Math.max(0, a.b - vis.b) / ah, cutLeft: Math.max(0, vis.l - a.l) / aw, cutRight: Math.max(0, a.r - vis.r) / aw,
-      bottomEdge: ab.b > 0.985, mask, facePx, faceCut, x: Math.round((a.l + a.r) / 2), y: Math.round(a.t), box: [Math.round(drawn.l * 10) / 10, Math.round(drawn.t * 10) / 10, Math.round(dw * 10) / 10, Math.round(dh * 10) / 10] });
+      bottomEdge: ab.b > 0.985, mask, facePx, faceCut, by, x: Math.round((a.l + a.r) / 2), y: Math.round(a.t), box: [Math.round(drawn.l * 10) / 10, Math.round(drawn.t * 10) / 10, Math.round(dw * 10) / 10, Math.round(dh * 10) / 10] });
   }
   // 重ねた寝顔: すぐ前の立ち絵と同じ場所・同じ大きさか(AssistantLifeSleepEyes は立ち絵と同じ w・h・left・top をもらう作り)
   const overlays = [];
   for (const el of document.querySelectorAll('[data-assistant-life-roomview-sleep-eyes]')) {
     const base = el.parentElement && [...el.parentElement.querySelectorAll('img')].find(i => i !== el && !i.hasAttribute('data-assistant-life-roomview-sleep-eyes') && /images\/assistant\//.test(i.getAttribute('src') || ''));
     if (!base || !el.getClientRects().length) continue; const a = R(el), b = R(base);
+    // 閉じた目の線(SVG)は、顔アイコンの置き方の表(15-face-fit.jsx)と同じだけずらして重ねる。顔の絵のほうも同じ分だけ動いているので、動かした後の場所で比べる
+    const fit = el.tagName.toLowerCase() === 'svg' && typeof faceFitOf === 'function' ? faceFitOf(base.getAttribute('src'), faceFitSmall(b.r - b.l + 4)) : null;
+    if (fit) { const w = b.r - b.l, h = b.b - b.t; b.l += fit.x * w; b.t += fit.y * h; b.r = b.l + fit.s * w; b.b = b.t + fit.s * h; }
     overlays.push({ who: el.getAttribute('data-assistant-life-roomview-sleep-eyes'), d: Math.max(Math.abs(a.l - b.l), Math.abs(a.t - b.t), Math.abs(a.r - b.r), Math.abs(a.b - b.b)) });
   }
   return { imgs: out, overlays, rot };
 })();
+
+// 測る前に、画面に出ている助手の絵を読み込み終え、動き(滑り込み・切り替わり)が止まるのを待つ。混んだ台では、決まった時間だけ待っても途中のことがある
+//   止まったかは、描画のコマが出るたびに「絵と、切っている枠の位置のずれ」を見て決める(コマが止まっている間は数えない)。ふわふわ動き続ける絵は、絵と枠がいっしょに動くか、最長6秒で測る
+//   返すのは、待っても読み込めなかった絵(前は naturalWidth が 0 の絵を黙って飛ばしていた)
+const settled = () => new Promise((done) => {
+  const t0 = performance.now(); let prev = '', since = 0, frames = 0;
+  const arts = () => [...document.querySelectorAll('img')].filter((e) => /images\/assistant\//.test(e.getAttribute('src') || '') && e.getClientRects().length).filter((e) => { const r = e.getBoundingClientRect(); return r.width >= 1 && r.height >= 1 && r.right > 0 && r.bottom > 0 && r.left < innerWidth && r.top < innerHeight; });
+  const at = (e) => { let f = e.parentElement; while (f && f !== document.body && getComputedStyle(f).overflowX === 'visible') f = f.parentElement; const a = e.getBoundingClientRect(), b = f && f !== document.body ? f.getBoundingClientRect() : { left: 0, top: 0, width: innerWidth }; return [a.left - b.left, a.top - b.top, a.width, a.height, b.width].map((x) => Math.round(x * 2)).join(); };
+  const step = () => {
+    const list = arts(), unread = list.filter((e) => !e.complete || !e.naturalWidth), now = performance.now(), key = list.map((e) => e.getAttribute('src') + at(e)).join('|');
+    if (key !== prev || unread.length) { prev = key; since = now; frames = 0; } else frames++;
+    if ((frames >= 5 && now - since >= 200) || (now - t0 > 6000 && !unread.length) || now - t0 > 15000) { done([...new Set(unread.map((e) => (e.getAttribute('src') || '').split('/').pop().split('?')[0]))]); return; }
+    requestAnimationFrame(step);
+  };
+  requestAnimationFrame(step);
+});
 
 const rows = []; // { scene, view, ...img }
 const overlayRows = [];
@@ -148,6 +169,7 @@ const notes = [];
   await Promise.all(VIEWS.map(async (v) => {
     const want = (scene) => want0(scene) && (!v.rot || scene === 'rhythm');
     const page = await browser.newPage({ viewport: { width: v.w, height: v.h }, deviceScaleFactor: Number(process.env.ART_DSF) || 1 });
+    if (Number(process.env.ART_SLOW) > 1) await (await page.context().newCDPSession(page)).send('Emulation.setCPUThrottlingRate', { rate: Number(process.env.ART_SLOW) }); // 混んだ台の様子を1本で起こす(ART_SLOW=6 など)
     page.on('pageerror', e => errors.push(`${v.name}: ${String(e.message).slice(0, 160)}`));
     await page.addInitScript(() => { window.__mhSupabaseStubbed = true; });
     await page.addInitScript(quietBootSeed()); await page.addInitScript(updateNoticeSeed()); await page.addInitScript(oneTimeNoticeSeed());
@@ -157,11 +179,16 @@ const notes = [];
     // 🔄横: 端末は縦のまま、モンヒロビートの「🔄」で器を回す。モンヒロビートの中だけで効き、HOME へ戻ると解ける(releaseScreenOrientation)。
     //   なので🔄横で見るのはモンヒロビートの場面だけ
     const turn = async () => { if (!v.rot) return; const on = await page.evaluate(() => RHYTHM_VIEW_ROTATION.active()); if (!on) { await page.evaluate(() => RHYTHM_VIEW_ROTATION.set(90)); await page.waitForTimeout(900); } };
+    // 検査の道具がずらした HOME を戻す(2026-12-27)。HOME のボタンが何かに覆われている間に押し直すと、Playwright が HOME の外枠(overflow:hidden)を
+    //   横34・縦16px ずらし、そのまま残る。混んだ台でだけ「えるびんの顔 左右が切れる 49%」「ももすけの顔 23%」と出ていた訳。指では動かせない枠で、本体は scrollIntoView を使わない。
+    //   戻すのは HOME のボタンを押した直後だけ(測る直前には戻さない。本体が自分でずらしたら、今までどおり赤になる)
+    const homeBack = async () => { const d = await page.evaluate(() => { const m = document.querySelector('main.mh-home-refresh'); if (!m || !(m.scrollLeft || m.scrollTop)) return ''; const at = `${Math.round(m.scrollLeft)},${Math.round(m.scrollTop)}`; m.scrollLeft = 0; m.scrollTop = 0; return at; }); if (d) console.log(`参考: ${v.name} 押し直しでずれた HOME(${d})を戻した`); };
     const boot = async () => {
-      await page.goto(`${BASE}monster-hero/index.html`, { waitUntil: 'domcontentloaded' }); await toHome(page); await waitFaces(page); await finishTalk(page); await page.waitForTimeout(500);
+      await page.goto(`${BASE}monster-hero/index.html`, { waitUntil: 'domcontentloaded' }); await toHome(page); await waitFaces(page); await finishTalk(page); await page.waitForTimeout(500); await homeBack();
     };
     const take = async (scene, label, { settle = 350, filter = null } = {}) => {
       await page.waitForTimeout(settle);
+      const late = await page.evaluate(settled); if (late.length) notes.push(`${v.name} ${scene} ${label}: 絵が読み込めていない ${late.slice(0, 3).join('・')}`);
       const got = await page.evaluate(probe); if (v.rot && !got.rot) notes.push(`${v.name} ${scene} ${label}: 🔄横になっていない`);
       for (const r of got.imgs) if (!filter || filter(r)) rows.push({ scene: scene + SFX, view: v.id, label, ...r });
       for (const o of got.overlays) overlayRows.push({ scene, view: v.id, label, ...o });
@@ -173,7 +200,7 @@ const notes = [];
     const closeLife = async () => { for (let i = 0; i < 3 && await page.locator('[data-assistant-life-screen]').count(); i++) { await page.evaluate(() => ASSISTANT_LIFE_STORE.set({ open: false })); await page.waitForTimeout(300); } };
     const openLife = async () => {
       for (let i = 0; i < 5; i++) { const pc = page.locator('[data-assistant-peer-close]'); if (await pc.count()) await pc.first().click({ timeout: 2000 }).catch(() => {}); try { await page.locator('[data-home-assistant-life]').click({ timeout: 4000 }); break; } catch (e) { if (i === 4) { await page.evaluate(() => ASSISTANT_LIFE_STORE.set({ open: true })); await page.locator('[data-assistant-life-screen]').waitFor({ timeout: 4000 }); break; } await finishTalk(page); await page.waitForTimeout(800); } }
-      await page.locator('[data-assistant-life-intro]').waitFor({ state: 'detached', timeout: 6000 }).catch(() => {}); await page.waitForTimeout(600);
+      await page.locator('[data-assistant-life-intro]').waitFor({ state: 'detached', timeout: 6000 }).catch(() => {}); await page.waitForTimeout(600); await homeBack();
     };
     try {
       await boot();
@@ -316,6 +343,8 @@ const notes = [];
   await browser.close(); server.close();
 
   // ---- まとめ
+  // 顔が切れた時は、置き場所と、切った枠まで出す(2026-12-27。4本同時で1回だけ「えるびんの顔 49%」が出て、まだ訳が分かっていない)
+  for (const r of rows.filter((x) => !x.tilt && x.seen > 0.02 && (x.faceCut != null ? x.faceCut > LIMIT.faceCut : x.kind === 'face' && (x.cutLeft > LIMIT.cutSide || x.cutRight > LIMIT.cutSide))).slice(0, 6)) console.log(`詳細: ${r.scene} ${r.view} ${r.label} ${r.who} ${r.tag} ${JSON.stringify({ w: r.w, h: r.h, x: r.x, y: r.y, left: +r.cutLeft.toFixed(2), right: +r.cutRight.toFixed(2), face: r.faceCut == null ? null : +r.faceCut.toFixed(2), box: r.box, by: r.by, src: r.src.split('/').slice(-2).join('/') })}`);
   const bad = [];
   const add = (r, what, num) => bad.push({ key: `${r.scene}|${r.kind}|${what}`, what, num, r });
   for (const r of rows) {
