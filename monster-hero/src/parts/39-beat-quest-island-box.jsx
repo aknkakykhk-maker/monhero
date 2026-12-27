@@ -8,6 +8,7 @@ const BEAT_QUEST_ISLAND_ART = Object.freeze({
   wave: 'images/fx/battle/boost-water.webp',
   shine: 'images/ui/beat-quest-fx/crit-rainbow-star.webp',
   chere: 'images/monsters/bq-story/30.webp',
+  path: 'images/story-bg/bq3_bg_chest_cape_color.jpg',
 });
 const BEAT_QUEST_ISLAND_BELL = 'audio/se-mb-p-bell.mp3';
 const beatQuestIslandRing = (index) => {
@@ -39,6 +40,9 @@ const beatQuestIslandBoxLine = (kind, s, line) => {
   if (s.tip || s.bow !== 3 || s.stem !== 2) return ['きき', '箱を回すと、中の薬草も一緒に回りまつよ。'];
   return ['みゅあ', '茎もリボンも、チェレのほうだよ♪'];
 };
+// 岬の同じ構図の2枚を重ねる。色の戻る前は、鳴った分の石だけを手前から見せる。
+// 原画の石の上端（縦1254）。八つの先、水平線までの道と周りの草木は次の台詞で色が戻る。
+const BEAT_QUEST_ISLAND_STEPS = [576, 548, 529, 516, 505, 498, 491, 486, 482];
 const BeatQuestIslandBox = ({ line, bg, id, step, onDone }) => {
   const kind = line.islandBox, lesson = kind === 'lesson', cape = kind === 'cape', sealed = kind === 'return';
   const [s, set] = React.useState(() => beatQuestIslandBoxStart(kind));
@@ -78,13 +82,20 @@ const BeatQuestIslandBox = ({ line, bg, id, step, onDone }) => {
     <div className="bqi-room">
       <div className="bqi-head">{art(cape ? 'bell' : 'chest')}<b>{cape ? '岬の八つの箱' : '次に開ける人へ'}</b>{cape && <span aria-live="polite">飛び石　{n}/8</span>}</div>
       <div className="bqi-stage">
-        {cape ? <div className="bqi-eight">{names.map((name, i) => {
+        {cape ? <div className="bqi-crossing">
+          <div className="bqi-approach" aria-hidden="true">
+            <div className="bqi-sea" style={{ backgroundImage: 'url("' + bg + '")' }}>
+              <div data-bq-stones={n} style={{ backgroundImage: 'linear-gradient(#ffffff30,#ffffff30),url("' + A.path + '")', clipPath: 'inset(' + (100 * BEAT_QUEST_ISLAND_STEPS[n] / 1254) + '% 42% 54% 41%)' }}/>
+            </div>
+          </div>
+          <div className="bqi-eight">{names.map((name, i) => {
           const opened = n > i, active = n === i;
           return <button key={i} type="button" data-bq-lid={i + 1} data-open={opened || undefined} aria-label={name + 'つ目の箱' + (opened ? i === 7 ? '、チェレ' : '、薬草' : '')} disabled={!active || s.bulk} onClick={() => open(false)}>
             {art(opened ? i === 7 ? 'chere' : 'herb' : 'chest')}
             {active && !s.bulk && <span>{i + 1}</span>}
           </button>;
-        })}</div> : <>
+        })}</div>
+        </div> : <>
           <img className="bqi-actor" alt="" src={assistantFullBodyImageOf(lesson ? 'atsu' : 'mua', ready ? 'happy' : 'normal')} draggable={false} />
           <div className="bqi-box" data-ready={ready || undefined} role="img" aria-label={label} aria-live="polite">
             <div className="bqi-in" style={{ transform: 'rotate(' + (s.bow - (sealed ? 2 : 3)) * 90 + 'deg)' }} />
@@ -140,7 +151,11 @@ const BEAT_QUEST_ISLAND_BOX_CSS = `
 .bqi-near{top:116%}
 [data-bq-box="lesson"] .bqi-near,.bqi-box[data-ready] .bqi-seat{background:#17483a;color:#fff5bb}
 .bqi-box[data-ready] .bqi-in{border-color:#146449;box-shadow:inset 0 0 0 3px #ffeb98}
-.bqi-eight{position:absolute;left:max(3%,var(--mh-sa-left,env(safe-area-inset-left,0px)));right:max(3%,var(--mh-sa-right,env(safe-area-inset-right,0px)));top:55%;transform:translateY(-50%);display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:min(21cqw,31cqh);align-content:center;gap:18px 5px;padding:20px 9px 14px;border:2px solid #dbb269;border-radius:13px;background:var(--bqi-wood);box-shadow:0 4px #321c12,0 5px 16px #23160b80}
+.bqi-crossing{position:absolute;inset:0;display:flex;flex-direction:column;padding-bottom:5cqh}
+.bqi-approach{position:relative;flex:1;pointer-events:none}
+.bqi-sea{position:absolute;left:50%;top:100%;transform:translate(-50%,-46%);width:max(100cqw,175cqh);aspect-ratio:1;background-size:cover}
+.bqi-sea>div{position:absolute;inset:0;background-size:cover;mask-image:linear-gradient(90deg,transparent 41%,#000 43.6%,#000 55.6%,transparent 58%);transition:clip-path .24s ease-out}
+.bqi-eight{position:relative;margin-inline:max(3%,var(--mh-sa-left,env(safe-area-inset-left,0px))) max(3%,var(--mh-sa-right,env(safe-area-inset-right,0px)));display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:min(21cqw,31cqh);align-content:center;gap:18px 5px;padding:20px 9px 14px;border:2px solid #dbb269;border-radius:13px;background:var(--bqi-wood);box-shadow:0 4px #321c12,0 5px 16px #23160b80}
 .bqi-eight button{position:relative;min-width:0;min-height:0;padding:3px;border:0;background:transparent;filter:drop-shadow(0 4px 3px #2f150c99)}
 .bqi-eight button:disabled{cursor:default}
 .bqi-eight button:not(:disabled){background:#fff0accc;outline:3px solid #885121;border-radius:13px}
@@ -160,7 +175,8 @@ const BEAT_QUEST_ISLAND_BOX_CSS = `
 @container bqi (aspect-ratio > 1/1){
   .bqi-stage .bqi-actor{left:7%;width:36%;height:94%;bottom:3%}
   .bqi-box{left:60%;width:min(38cqw,54cqh,320px)}
-  .bqi-eight{top:57%;grid-template-columns:repeat(8,minmax(0,1fr));grid-auto-rows:min(11cqw,56cqh)}
+  .bqi-sea{width:max(100cqw,433cqh)}
+  .bqi-eight{grid-template-columns:repeat(8,minmax(0,1fr));grid-auto-rows:max(44px,min(10cqw,38cqh));padding-block:15px 8px}
   .bqi-desk{grid-template-columns:minmax(0,1.22fr) minmax(0,1fr);gap:14px;padding-block:9px max(10px,var(--mh-sa-bottom,env(safe-area-inset-bottom,0px)))}
   .bqi-paper{min-height:96px}
   .bqi-actions:has([data-bq-box-one]){grid-template-columns:1fr}
@@ -180,5 +196,5 @@ const BEAT_QUEST_ISLAND_BOX_CSS = `
   .bqi-desk{grid-template-columns:minmax(0,1fr) minmax(236px,1fr)}
   .bqi-actions img{display:none}
 }
-@media(prefers-reduced-motion:reduce){.bqi-wrap,.bqi-herb,.bqi-in,.bqi-lid{transition:none}.bqi-eight button[data-open] img{animation:none}}
+@media(prefers-reduced-motion:reduce){.bqi-wrap,.bqi-herb,.bqi-in,.bqi-lid,.bqi-sea>div{transition:none}.bqi-eight button[data-open] img{animation:none}}
 `;

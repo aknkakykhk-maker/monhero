@@ -42,6 +42,11 @@ const run = async () => {
         const safe = (d) => parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--mh-sa-'+d)) || 0;
         const rect = (s) => document.querySelector(s)?.getBoundingClientRect();
         const a = rect('.bqi-paper'), b = rect('.bqi-actions'), stage = rect('.bqi-stage'), problems = [];
+        if (document.querySelector('[data-bq-stones]')) {
+          const sea = rect('.bqi-sea'), tray = rect('.bqi-eight');
+          if (sea.top + sea.height * 482 / 1254 < stage.top || sea.top + sea.height * 576 / 1254 > tray.top + 1) problems.push('石と箱の重なり');
+          if (document.querySelector('[data-bq-stones]').dataset.bqStones !== String(document.querySelectorAll('[data-bq-lid][data-open]').length)) problems.push('石の数');
+        }
         if (innerWidth > innerHeight && (a.top !== b.top || a.bottom !== b.bottom)) problems.push('紙とボタンの高さ');
         if (document.body.innerText.match(/リボン\s*[上下左右]|茎\s*[上下左右]/)) problems.push('向きの字');
         for (const el of document.querySelectorAll('button,.bqi-paper,.bqi-head,.bqi-box,.bqi-seat,.bqi-near,.bqi-wrap img')) {
@@ -78,7 +83,8 @@ const run = async () => {
       await draw('cape'); await check(key + 'cape', true);
       for (let j = 1; j <= 8; j++) {
         if (j % 2) await tap('one'); else await p.locator('[data-bq-lid="' + j + '"]').tap();
-        await check(key + j, j >= 7); await end(0);
+        if (j === 4 || j >= 7) await p.waitForTimeout(360);
+        await check(key + j, j === 4 || j >= 7); await end(0);
         assert.equal(await p.locator('[data-bq-lid][data-open]').count(), j);
       }
       assert.equal(await p.locator('[data-bq-lid] img[src*="uketsugi"]').count(), 7);
@@ -114,6 +120,7 @@ const run = async () => {
       await draw('cape');
       for (let j = 0; j < i; j++) await tap('one');
       await tap('all'); await p.waitForSelector('[data-bq-box-next]', { timeout: 5500 });
+      assert.equal(await p.locator('[data-bq-stones="8"]').count(), 1);
       assert.equal(await p.evaluate(() => window.bells.length), 8); await tap('next'); await end(1);
     }
     assert.deepEqual(errors, []);
