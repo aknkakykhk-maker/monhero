@@ -2646,6 +2646,7 @@ function MonsterHeroGame() {
   // ★起動したときやお話を見終えたとき、ソラシドのおみやげと仲良し度のごほうびが同じときに mh_gifts を読み書きして、
   //   saveStoredValuesOrRollback の読み戻しが食い違い、片方の保存が巻き戻っていた(assistant-bond-reward-browser-check が見つけた)。
   //   前の処理が終わってから次を始める。前の処理が失敗しても、次は走る
+  //   ★mh_gifts を書く所は、必ずこの列の中で「読む→すぐ書く」。通信などの待ちは列の外で済ませる(列の中で runGiftWrite を呼ぶと、互いに待って止まる)
   const giftWriteChainRef = useRef(Promise.resolve());
   const runGiftWrite = (task) => {
     const run = giftWriteChainRef.current.then(task, task);
@@ -7200,16 +7201,18 @@ function MonsterHeroGame() {
         // ★保存の元は state ではなく**保存から読み直したもの**にする。
         //   ほかの画面でギフトを受け取った直後だと、この画面が持っている一覧が古く、
         //   そのまま書き戻すと受け取り済みの印が消える(CLAUDE.md ⑦)
-        const savedGifts = await storeGet('mh_gifts', [], false);
-        const before = Array.isArray(savedGifts) ? savedGifts : [];
-        const grant = grantGiftOnce(before, gift);
-        // すでに同じidがある(＝二重)ときは何もしない
-        if (grant.granted) {
-          const saved = await saveStoredValuesOrRollback(
-            [{ key:'mh_gifts', before, next:grant.gifts }], storeGet, storeSet);
-          if (saved) setGifts(grant.gifts);
-          else console.error('[rhythm-event-reward] gift save failed');
-        }
+        await runGiftWrite(async () => {
+          const savedGifts = await storeGet('mh_gifts', [], false);
+          const before = Array.isArray(savedGifts) ? savedGifts : [];
+          const grant = grantGiftOnce(before, gift);
+          // すでに同じidがある(＝二重)ときは何もしない
+          if (grant.granted) {
+            const saved = await saveStoredValuesOrRollback(
+              [{ key:'mh_gifts', before, next:grant.gifts }], storeGet, storeSet);
+            if (saved) setGifts(grant.gifts);
+            else console.error('[rhythm-event-reward] gift save failed');
+          }
+        });
       }
       setRhythmEventRewardPrize(null);
       // 同じ起動でもう1件あるかもしれない(2週間のあいだに2回開催した場合)
@@ -8656,8 +8659,13 @@ function MonsterHeroGame() {
       setGifts(prunedGifts);
       await storeSet('mh_login_bonus', loginGrant.loginBonus, false);
       setLoginBonusState(loginGrant.loginBonus);
+      // ギフトの保存は、書く直前に読み直す。読み込みの途中でほかの処理が届けた物(ソラシドのおみやげなど)を、上で読んだ古い一覧で消さない
       if (loginGrant.granted || compensationGrant.granted || outageGrant.granted || playerCompensationGrant.granted || prunedGifts.length !== playerCompensationGrant.gifts.length) {
-        await storeSet('mh_gifts', prunedGifts, false);
+        await runGiftWrite(async () => {
+          const late = giftsArrivedSince(savedGifts, await storeGet('mh_gifts', [], false), prunedGifts);
+          await storeSet('mh_gifts', [...late, ...prunedGifts], false);
+          if (late.length) setGifts([...late, ...prunedGifts]);
+        });
       }
       if (grandOpenGrant.granted) await storeSet(GRAND_OPEN_ALL_GIFT_KEY, true, false);
       if (loginGrant.granted) setLoginBonusPopup({ day:loginGrant.day, rewards:loginGrant.gift.rewards });
@@ -9429,12 +9437,14 @@ function MonsterHeroGame() {
       try {
         const issued = await storeGet(NEW_PLAYER_CAMPAIGN_KEY, false, false);
         if (issued !== true) {
-          const savedGifts = await storeGet('mh_gifts', [], false);
-          const giftsNow = Array.isArray(savedGifts) ? savedGifts : [];
-          // 配らなかったお詫びの合計を、プレオープン記念へ足す(すでにギフトボックスにあるお詫びは足さない)
-          const waivedNow = normalizeWaivedCompensationIds(await storeGet(COMPENSATION_WAIVED_KEY, [], false));
-          const grant = grantNewPlayerCampaignGift(giftsNow, Date.now(), waivedCompensationRewards(giftsNow, waivedNow));
-          if (grant.granted) { await storeSet('mh_gifts', grant.gifts, false); setGifts(grant.gifts); }
+          await runGiftWrite(async () => {
+            const savedGifts = await storeGet('mh_gifts', [], false);
+            const giftsNow = Array.isArray(savedGifts) ? savedGifts : [];
+            // 配らなかったお詫びの合計を、プレオープン記念へ足す(すでにギフトボックスにあるお詫びは足さない)
+            const waivedNow = normalizeWaivedCompensationIds(await storeGet(COMPENSATION_WAIVED_KEY, [], false));
+            const grant = grantNewPlayerCampaignGift(giftsNow, Date.now(), waivedCompensationRewards(giftsNow, waivedNow));
+            if (grant.granted) { await storeSet('mh_gifts', grant.gifts, false); setGifts(grant.gifts); }
+          });
           await storeSet(NEW_PLAYER_CAMPAIGN_KEY, true, false);
           // 本オープン記念の新規プレゼントを配った人には、全員向けの本オープン記念ギフトは配らない(大盛りを重ねない)
           if (rhythmGrandOpenReleased()) await storeSet(GRAND_OPEN_ALL_GIFT_KEY, true, false);
@@ -14425,7 +14435,7 @@ function MonsterHeroGame() {
     } finally { giftClaimingRef.current = false; }
   };
   // 個人杯の受け取り: ギフトボックスへ1件(同じ id は二度入れない)。印(extra)も同じ取引で書く
-  const cardCupGiftAdd = async (gift, extra = []) => {
+  const cardCupGiftAdd = (gift, extra = []) => runGiftWrite(async () => {
     const savedGifts = await storeGet('mh_gifts', [], false);
     const before = Array.isArray(savedGifts) ? savedGifts : [];
     const grant = grantGiftOnce(before, gift);
@@ -14434,7 +14444,7 @@ function MonsterHeroGame() {
     const saved = await saveStoredValuesOrRollback(entries, storeGet, storeSet);
     if (saved && grant.granted) setGifts(grant.gifts);
     return saved;
-  };
+  });
   // ★ギフトの受け取りも、ほかのギフトの書き足し(仲良し度のごほうび・おみやげなど)と同じ列で順番に走らせる(runGiftWrite)。
   //   2026-11-07: 「すべて受け取る」で仲良し度が上がると、ごほうびの書き足しが受け取る前の一覧を読み、受け取ったあとで書き戻していた。
   //   ダイヤは入ったのにギフトが受け取り待ちへ戻り、もう一度受け取れた(二重取り)。inGiftWrite … すでに列の中から呼ぶとき(ミッションの受け取り)
@@ -20319,41 +20329,49 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
         state = repaired.state;
       }
       // 続けて、その印のせいで作られた「倒していない段階の初討伐報酬」を取り下げる(もう受け取ったものは残す)。1回だけ
+      // ★通信は列の外で済ませ、列の中で読み直してすぐ書く(runGiftWrite)
       if (!state.giftsChecked) {
-        const savedGiftsNow = await storeGet('mh_gifts', [], false);
-        const giftsNow = Array.isArray(savedGiftsNow) ? savedGiftsNow : [];
-        const revoked = await raidJackRevokeUnearned(state, giftsNow, breederId, RAID_JACK_EVENT.id);
-        if (revoked.ok) {
+        const defeats = await sbFetchRaidJackMyDefeats(breederId, RAID_JACK_EVENT.id);
+        const checked = !defeats ? state : await runGiftWrite(async () => {
+          const savedGiftsNow = await storeGet('mh_gifts', [], false);
+          const giftsNow = Array.isArray(savedGiftsNow) ? savedGiftsNow : [];
+          const stateNow = await raidJackLoadState();
+          const revoked = await raidJackRevokeUnearned(stateNow, giftsNow, breederId, RAID_JACK_EVENT.id, defeats);
+          if (!revoked.ok) return stateNow;
           const savedRevoke = await saveStoredValuesOrRollback([
-            { key:'mh_gifts', before:giftsNow, next:revoked.gifts },
-            { key:RAID_JACK_STORAGE_KEY, before:state, next:revoked.state },
+            ...(revoked.removed > 0 ? [{ key:'mh_gifts', before:giftsNow, next:revoked.gifts }] : []),
+            { key:RAID_JACK_STORAGE_KEY, before:stateNow, next:revoked.state },
           ], storeGet, storeSet);
-          if (!savedRevoke) return 0;
-          state = revoked.state;
+          if (!savedRevoke) return null;
           if (revoked.removed > 0) setGifts(revoked.gifts);
-        }
+          return revoked.state;
+        });
+        if (!checked) return 0;
+        state = checked;
       }
       const found = await raidJackCollectDueRewards(state, breederId, RAID_JACK_EVENT.id, Date.now());
       if (!found.ok || (found.due.length === 0 && found.noneIds.length === 0)) return 0;
-      const savedGifts = await storeGet('mh_gifts', [], false);
-      const beforeGifts = Array.isArray(savedGifts) ? savedGifts : [];
-      let nextGifts = beforeGifts;
-      let granted = 0;
-      found.due.forEach((entry) => {
-        const gift = { id:`${RAID_JACK_EVENT.id}_${entry.id}`, title:entry.title, source:'raidJack', rewards:raidJackRewardGiftItems(entry.reward) };
-        const result = grantGiftOnce(nextGifts, gift);
-        if (result.granted) { nextGifts = result.gifts; granted += 1; }
+      return await runGiftWrite(async () => {
+        const savedGifts = await storeGet('mh_gifts', [], false);
+        const beforeGifts = Array.isArray(savedGifts) ? savedGifts : [];
+        let nextGifts = beforeGifts;
+        let granted = 0;
+        found.due.forEach((entry) => {
+          const gift = { id:`${RAID_JACK_EVENT.id}_${entry.id}`, title:entry.title, source:'raidJack', rewards:raidJackRewardGiftItems(entry.reward) };
+          const result = grantGiftOnce(nextGifts, gift);
+          if (result.granted) { nextGifts = result.gifts; granted += 1; }
+        });
+        // 確かめの通信の間に、挑戦や回数の買い足しが保存されていることがある。いまの記録を読み直し、受け取った印だけを足す
+        const latest = await raidJackLoadState();
+        const nextState = raidJackNormalizeState({ ...latest, claimed:[...latest.claimed, ...found.due.map(entry=>entry.id), ...found.due.filter(entry=>entry.place).map(entry=>raidJackPlaceId(entry.id,entry.place)), ...found.noneIds] });
+        const saved = await saveStoredValuesOrRollback([
+          { key:'mh_gifts', before:beforeGifts, next:nextGifts },
+          { key:RAID_JACK_STORAGE_KEY, before:latest, next:nextState },
+        ], storeGet, storeSet);
+        if (!saved) { console.error('[raid-jack-reward] save failed'); return 0; }
+        if (granted > 0) setGifts(nextGifts);
+        return granted;
       });
-      // 確かめの通信の間に、挑戦や回数の買い足しが保存されていることがある。いまの記録を読み直し、受け取った印だけを足す
-      const latest = await raidJackLoadState();
-      const nextState = raidJackNormalizeState({ ...latest, claimed:[...latest.claimed, ...found.due.map(entry=>entry.id), ...found.due.filter(entry=>entry.place).map(entry=>raidJackPlaceId(entry.id,entry.place)), ...found.noneIds] });
-      const saved = await saveStoredValuesOrRollback([
-        { key:'mh_gifts', before:beforeGifts, next:nextGifts },
-        { key:RAID_JACK_STORAGE_KEY, before:latest, next:nextState },
-      ], storeGet, storeSet);
-      if (!saved) { console.error('[raid-jack-reward] save failed'); return 0; }
-      if (granted > 0) setGifts(nextGifts);
-      return granted;
     } catch (error) { return 0; }
     finally { raidJackClaimingRef.current = false; }
   };
@@ -20370,16 +20388,18 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
       const mark = await storeGet(RAID_JACK_FRAME_GIFT_KEY, null, false);
       if (mark) return false;
       if (!raidJackParticipated(await raidJackLoadState())) return false;
-      const savedGifts = await storeGet('mh_gifts', [], false);
-      const beforeGifts = Array.isArray(savedGifts) ? savedGifts : [];
-      const grant = grantGiftOnce(beforeGifts, raidJackFrameGift());
-      const saved = await saveStoredValuesOrRollback([
-        ...(grant.granted ? [{ key:'mh_gifts', before:beforeGifts, next:grant.gifts }] : []),
-        { key:RAID_JACK_FRAME_GIFT_KEY, before:mark, next:{ at:new Date().toISOString(), frameId:RAID_JACK_FRAME_GIFT_FRAME_ID } },
-      ], storeGet, storeSet);
-      if (!saved) { console.error('[raid-jack-frame-gift] save failed'); return false; }
-      if (grant.granted) setGifts(grant.gifts);
-      return grant.granted;
+      return await runGiftWrite(async () => {
+        const savedGifts = await storeGet('mh_gifts', [], false);
+        const beforeGifts = Array.isArray(savedGifts) ? savedGifts : [];
+        const grant = grantGiftOnce(beforeGifts, raidJackFrameGift());
+        const saved = await saveStoredValuesOrRollback([
+          ...(grant.granted ? [{ key:'mh_gifts', before:beforeGifts, next:grant.gifts }] : []),
+          { key:RAID_JACK_FRAME_GIFT_KEY, before:mark, next:{ at:new Date().toISOString(), frameId:RAID_JACK_FRAME_GIFT_FRAME_ID } },
+        ], storeGet, storeSet);
+        if (!saved) { console.error('[raid-jack-frame-gift] save failed'); return false; }
+        if (grant.granted) setGifts(grant.gifts);
+        return grant.granted;
+      });
     } catch (error) { return false; }
     finally { raidJackFrameGiftRef.current = false; }
   };
@@ -20466,25 +20486,27 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
       const state = await raidXmasLoadState();
       const found = await raidJackCollectDueRewards(state, breederId, RAID_XMAS_EVENT.id, Date.now(), raidXmasRewardRules());
       if (!found.ok || (found.due.length === 0 && found.noneIds.length === 0)) return 0;
-      const savedGifts = await storeGet('mh_gifts', [], false);
-      const beforeGifts = Array.isArray(savedGifts) ? savedGifts : [];
-      let nextGifts = beforeGifts;
-      let granted = 0;
-      found.due.forEach((entry) => {
-        const gift = { id:raidXmasGiftId(entry.id), title:entry.title, source:'raidXmas', rewards:raidJackRewardGiftItems(entry.reward) };
-        const result = grantGiftOnce(nextGifts, gift);
-        if (result.granted) { nextGifts = result.gifts; granted += 1; }
+      return await runGiftWrite(async () => {
+        const savedGifts = await storeGet('mh_gifts', [], false);
+        const beforeGifts = Array.isArray(savedGifts) ? savedGifts : [];
+        let nextGifts = beforeGifts;
+        let granted = 0;
+        found.due.forEach((entry) => {
+          const gift = { id:raidXmasGiftId(entry.id), title:entry.title, source:'raidXmas', rewards:raidJackRewardGiftItems(entry.reward) };
+          const result = grantGiftOnce(nextGifts, gift);
+          if (result.granted) { nextGifts = result.gifts; granted += 1; }
+        });
+        // 確かめている間に使った回数・買い足し・送れなかった記録を巻き戻さないよう、いまの保存を読み直して、受け取りの印だけを足す(2026-12-22 総点検82番)
+        const latest = await raidXmasLoadState();
+        const nextState = raidJackNormalizeState({ ...latest, claimed:[...latest.claimed, ...found.due.map(entry=>entry.id), ...found.due.filter(entry=>entry.place).map(entry=>raidJackPlaceId(entry.id,entry.place)), ...found.noneIds] });
+        const saved = await saveStoredValuesOrRollback([
+          { key:'mh_gifts', before:beforeGifts, next:nextGifts },
+          { key:RAID_XMAS_STORAGE_KEY, before:latest, next:nextState },
+        ], storeGet, storeSet);
+        if (!saved) { console.error('[raid-xmas-reward] save failed'); return 0; }
+        if (granted > 0) setGifts(nextGifts);
+        return granted;
       });
-      // 確かめている間に使った回数・買い足し・送れなかった記録を巻き戻さないよう、いまの保存を読み直して、受け取りの印だけを足す(2026-12-22 総点検82番)
-      const latest = await raidXmasLoadState();
-      const nextState = raidJackNormalizeState({ ...latest, claimed:[...latest.claimed, ...found.due.map(entry=>entry.id), ...found.due.filter(entry=>entry.place).map(entry=>raidJackPlaceId(entry.id,entry.place)), ...found.noneIds] });
-      const saved = await saveStoredValuesOrRollback([
-        { key:'mh_gifts', before:beforeGifts, next:nextGifts },
-        { key:RAID_XMAS_STORAGE_KEY, before:latest, next:nextState },
-      ], storeGet, storeSet);
-      if (!saved) { console.error('[raid-xmas-reward] save failed'); return 0; }
-      if (granted > 0) setGifts(nextGifts);
-      return granted;
     } catch (error) { return 0; }
     finally { raidXmasClaimingRef.current = false; }
   };
@@ -21744,8 +21766,13 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
       }
     } catch {}
     try {
-      const pruned = pruneGiftHistory(gifts);
-      if (pruned.length !== (Array.isArray(gifts) ? gifts.length : 0)) { await storeSetCompacted('mh_gifts', pruned); setGifts(pruned); }
+      // 画面の控えは、ほかの書き足しのぶんが入る前の古い一覧のことがあるので、列の中で保存から読み直す
+      await runGiftWrite(async () => {
+        const stored = await storeGet('mh_gifts', null, false);
+        if (!Array.isArray(stored)) return;
+        const pruned = pruneGiftHistory(stored);
+        if (pruned.length !== stored.length) { await storeSetCompacted('mh_gifts', pruned); setGifts(pruned); }
+      });
     } catch {}
     // 空きができたら、書けずに残っていた分をもう1度書いてから「直った」とみなす
     if (probeStorageWritable() && await retryFailedStorageWrites()) { setStorageTrouble(null); void rhythmBuddySettleLeft(refundBuddyTicket); return true; }
