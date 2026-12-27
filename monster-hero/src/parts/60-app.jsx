@@ -2517,24 +2517,13 @@ function MonsterHeroGame() {
       return await assistantLifeFurnGive(who, key, assistantGiftPay(def.itemId, () => void saveMissionProgress('itemUse')));
     } finally { assistantGiftBusyRef.current = false; }
   };
-  // 🏥 特別な治療を1枚使う(2026-11-12 社長・ビートP交換所 300P)。病院の回でけが・病気が残っているかを先に確かめ、持ち物を1枚減らして保存できたときだけ治す。
-  //   治せなかったときは1枚戻す(56-assistant-life-body.jsx の assistantLifeBodyCure)
+  // 🏥 特別な治療を1枚使う(2026-11-12 社長・ビートP交換所 300P)。病院の回でけが・病気が残っているかを先に確かめ、持ち物を1枚減らすのと治すのをまとめて保存する。
+  //   どちらかが保存できなければ、減らないし治らない(56-assistant-life-body.jsx の assistantLifeBodyCure)
   const cureAssistantLifeBody = async (who, abs) => {
-    if (typeof assistantLifeBodyCanCure !== 'function' || !assistantLifeBodyCanCure(who, abs)) return false;
-    const itemId = ASSISTANT_LIFE_BODY_CURE_ITEM;
-    const have = ownedItemCount(ownedItemsRef.current, itemId);
-    if (have <= 0) return false;
-    const before = ownedItemsRef.current;
-    const nextItems = { ...before, [itemId]: have - 1 };
-    ownedItemsRef.current = nextItems;
-    setOwnedItems(nextItems);
-    try { await storeSet('mh_owned_items', nextItems, false); } catch { ownedItemsRef.current = before; setOwnedItems(before); return false; }
-    if (assistantLifeBodyCure(who, abs)) { void saveMissionProgress('itemUse'); return true; }
-    const back = { ...ownedItemsRef.current, [itemId]: ownedItemCount(ownedItemsRef.current, itemId) + 1 };
-    ownedItemsRef.current = back;
-    setOwnedItems(back);
-    try { await storeSet('mh_owned_items', back, false); } catch {}
-    return false;
+    if (assistantGiftBusyRef.current || typeof assistantLifeBodyCanCure !== 'function' || !assistantLifeBodyCanCure(who, abs)) return false;
+    assistantGiftBusyRef.current = true;
+    try { return await assistantLifeBodyCure(who, abs, assistantGiftPay(ASSISTANT_LIFE_BODY_CURE_ITEM, () => void saveMissionProgress('itemUse'))); }
+    finally { assistantGiftBusyRef.current = false; }
   };
   // 予定表の体の窓が、持っている数と「使う」口を読む(印 assistantLifeBody が偽なら窓が出ないので使われない)
   useEffect(() => {
