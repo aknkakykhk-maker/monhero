@@ -69,6 +69,7 @@ const BEAT_QUEST_SCENE_ART = Object.freeze({
   gardenDawn: 'images/fx/battle/bq-scene-garden-dawn.webp', gardenDay: 'images/fx/battle/bq-scene-garden-day.webp', // d52 の庭(物語のハーブの丘の絵から焼いた物)
   rainField: 'images/fx/battle/bq-scene-rain-field.webp', rainClear: 'images/fx/battle/bq-scene-rain-clear.webp', rainTree: 'images/fx/battle/bq-scene-tree.webp', // d45 の雨の野原と大樹(物語の見張り塔の野原と、林の絵から焼いた物)
   snowDusk: 'images/fx/battle/bq-scene-snow-dusk.webp', snowMorn: 'images/fx/battle/bq-scene-snow-morn.webp', // d59 の冬の畑(物語の雪の山道の絵から焼いた物)
+  wave: 'images/fx/battle/bq-scene-wave.webp', // d25 の大波(左半分が水・右半分が、同じ形の氷)
   gift: 'images/fx/battle/bq-scene-gift.webp', // d59 の贈り物の箱(部品に分けて焼いた物)
   mirrorNight: 'images/fx/battle/bq-scene-mirror-night.webp', mirrorBloom: 'images/fx/battle/bq-scene-mirror-bloom.webp', // d53 の桜の湖(物語の大岩の野原と、d45 の大樹の絵から焼いた物)
 });

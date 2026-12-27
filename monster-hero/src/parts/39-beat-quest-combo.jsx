@@ -30,7 +30,7 @@ const BEAT_QUEST_COMBOS = Object.freeze([
   ['d22', 'Ark Iblis', '光闇双翼・宿命断罪の刻', '光と闇は、元より一つ', '袂を分けた兄弟', [['free'], ['hit', 40], ['atk', 'we', 0.3, 3], ['take', 'we', 0.2, 3]], 'mix'],
   ['d23', 'Ark Floriel', '白き憧憬よ、我が翼と成れ', '夢に見し姿、今ここに', 'あこがれ', [['hit', 40], ['atk', 'all', 0.3, 3]], 'atk'],
   ['d24', 'Snegurochka Floriel', '凍てし聖夜に咲け、誓いの花', '雪の夜にのみ、花は目醒む', '贈り物', [['guts', 'all', 40], ['bloomUp', 2, 2.4], ['heal', 'all', 0.15]], 'mix'],
-  ['d25', 'Snegurochka Undine', '水の手ほどき', '形を変えても、同じ水', '師弟', [['hit', 40], ['stop'], ['heal', 'weak', 0.5]], 'mix'],
+  ['d25', 'Snegurochka Undine', '大波まるごと氷づけ', '波の形のまま、止まりなさい', '水と氷の人魚', [['hit', 40], ['stop'], ['heal', 'weak', 0.5]], 'mix'],
   ['d26', 'Undine Yaobikuni', '時のとまる泉', '水面が、ぴたりと止まる', 'いやし', [['stop'], ['heal', 'weak', 1], ['regen', 'all', 0.16, 3], ['shield', 'all', 0.2], ['long', 2]], 'aid'],
   ['d27', 'Yaobikuni Monol', '千年ばなし', '昔話が、終わらない', '古い友', [['stop'], ['gutsRegen', 'all', 20, 4], ['atk', 'all', 0.22, 4], ['long', 3]], 'aid'],
   ['d28', 'Monol Zan', 'とけた封印', '見はりと、見はられた者', '因縁', [['wall', 0.5], ['hit', 35, '', 9]], 'mix'],
