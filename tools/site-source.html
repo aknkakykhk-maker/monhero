@@ -950,7 +950,9 @@ var TITLE_THUMBS = {"newyear":"data:image/jpeg;base64,/9j/2wBDAAwMDAwNDA4PDw4TFR
      contain:layout … 重ねの画面(fixed)の基準を body にする。画面の側の高さが短いままでも、窓や幕が下の端まで届く */
   html[data-mh-fill] { --mh-vh: min(100lvh, calc(100svh + env(safe-area-inset-top))); height:var(--mh-vh); }
   html[data-mh-fill] body { contain:layout; padding-bottom:0; }
-  html[data-mh-fill] .msx-wrap:has(.mh-home-refresh-nav) { padding-bottom:0 !important; }
+  /* モンサク: 下の余白を外枠でなく中の画面(.msx)が持つ。木の地と、窓の後ろの暗い幕が下の端まで続く。中の置き場所は同じ */
+  html[data-mh-fill] .msx-wrap { padding-bottom:0 !important; }
+  html[data-mh-fill] .msx-wrap > .msx:not(:has(.mh-home-refresh-nav)) { padding-bottom:env(safe-area-inset-bottom); }
   html[data-mh-fill] .msx-wrap .mh-home-refresh-nav { padding-bottom:calc(1px + env(safe-area-inset-bottom)); }
   html[data-mh-fill] [data-mh-help] > footer { padding-bottom:calc(.25rem + env(safe-area-inset-bottom)); }
   /* 下の線(ホームへ戻る棒)の所も黒く残さない。body でなく、全部の画面が入る器(.mh-app の直下)が余白を持つので、画面の色が下の端まで続く。
@@ -960,6 +962,11 @@ var TITLE_THUMBS = {"newyear":"data:image/jpeg;base64,/9j/2wBDAAwMDAwNDA4PDw4TFR
   html[data-mh-fill] .mh-app[data-mh-view-rotation="false"] > .z-10.flex-col { padding-bottom:env(safe-area-inset-bottom); }
   html[data-mh-fill] .mh-app[data-mh-view-rotation="false"] > .z-10.flex-col > :is(main, .mh-screen-shell, [data-mh-screen], [data-battle-speed]):not(.fixed) { --foot:env(safe-area-inset-bottom); height:calc(100% + var(--foot)); margin-bottom:calc(-1 * var(--foot)); border-bottom:var(--foot) solid transparent; background-origin:border-box !important; }
   html[data-mh-fill] .mh-app[data-mh-view-rotation="false"] > .z-10.flex-col > [data-battle-speed] { background-color:#0a101e; }
+  /* 演奏: 道は画面の下の角で終わるので、その下は道の床と同じ色でつなぐ(飾りの1枚を敷くだけ)。道・判定ライン・押す所の位置は変えない。
+     色は道の床のいちばん手前の色(rhythm-lane-svg.js の mhEclipseRoad・星の道は mhNightGroundFloor)に、上の飾りが重なった見え方に合わせた */
+  html[data-mh-fill] .mh-app[data-mh-view-rotation="false"] > .z-10.flex-col > main[data-rhythm-tap-test]:not(.fixed) { border-bottom-width:0; padding-bottom:var(--foot) !important; }
+  html[data-mh-fill] .mh-app[data-mh-view-rotation="false"] > .z-10.flex-col > main[data-rhythm-tap-test]:not(.fixed)::after { content:""; position:absolute; left:0; right:0; bottom:0; height:var(--foot); background:linear-gradient(#13112c, #100e26); pointer-events:none; }
+  html[data-mh-fill] .mh-app[data-mh-view-rotation="false"] > .z-10.flex-col > main[data-rhythm-tap-test]:not(.fixed)[data-rhythm-star-road]::after { background:linear-gradient(#050f29, #030a1f); }
   @media (orientation: portrait) {
     html[data-mh-fill] .mh-app[data-mh-view-rotation="false"] > .z-10.flex-col > :is(main, .mh-screen-shell, [data-mh-screen]):not(.fixed):has(.mh-home-refresh-nav) { border-bottom-width:0; }
     html[data-mh-fill] .mh-app[data-mh-view-rotation="false"] > .z-10.flex-col > :is(main, .mh-screen-shell, [data-mh-screen]):not(.fixed):has(.mh-home-refresh-nav) > .absolute.inset-0 { border-bottom:env(safe-area-inset-bottom) solid transparent; background-origin:border-box !important; }
