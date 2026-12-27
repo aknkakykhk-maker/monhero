@@ -16,7 +16,7 @@ const http = require('http'), path = require('path'), fs = require('fs');
 const root = path.resolve(__dirname, '..', '..'), PORT = Number(process.env.ART_PORT) || 9263;
 const { quietBootSeed, updateNoticeSeed, oneTimeNoticeSeed } = require(path.resolve(__dirname, '..', 'boot/quiet-boot-seed'));
 const starterOpenPass = require(path.resolve(__dirname, '..', 'card/lib/starter-open-pass.js'));
-const { MIME, STORY_IDS, INTRO_KEYS, seed, toHome, waitFaces, finishTalk } = require(path.resolve(__dirname, 'life-browser-shared'));
+const { MIME, STORY_IDS, INTRO_KEYS, seed, toHome, waitFaces, finishTalk, leaveScene } = require(path.resolve(__dirname, 'life-browser-shared'));
 const arg = (name) => { const i = process.argv.indexOf(name); return i >= 0 ? process.argv[i + 1] : null; };
 const SHOTS = arg('--shots') ? path.resolve(arg('--shots')) : null;
 const list = (name) => (arg(name) ? arg(name).split(',') : null);
@@ -255,7 +255,7 @@ const notes = [];
           await watch.click({ timeout: 4000 });
           await page.locator('[data-assistant-life-scene]').waitFor({ timeout: 5000 });
           await take('scene', pair.join('-'), { settle: 1200 });
-          await finishTalk(page); await page.locator('[data-assistant-life-scene-back]').click({ timeout: 3000 }).catch(() => {}); await page.waitForTimeout(350);
+          await finishTalk(page); await leaveScene(page); await page.waitForTimeout(350);
           await page.locator('[data-assistant-life-roomview-close]').click({ timeout: 1500 }).catch(() => {}); await page.waitForTimeout(250);
         });
       }

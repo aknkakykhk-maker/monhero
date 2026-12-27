@@ -18,7 +18,7 @@ const { eachPage } = require('../browser/each-page'); // 大きさ・場面ご�
 const http = require('http'), path = require('path'), fs = require('fs');
 const root = path.resolve(__dirname, '..', '..'), PORT = 9233;
 const { quietBootSeed, updateNoticeSeed, oneTimeNoticeSeed } = require(path.resolve(__dirname, '..', 'boot/quiet-boot-seed'));
-const { MIME, STORY_IDS, seed, toHome, waitFaces, finishTalk, pressLife } = require(path.resolve(__dirname, 'life-browser-shared'));
+const { MIME, STORY_IDS, seed, toHome, waitFaces, finishTalk, pressLife, leaveScene } = require(path.resolve(__dirname, 'life-browser-shared'));
 const SHOTS = process.argv.includes('--shots');
 const shotDir = path.join(root, 'docs/progress/assistant-peer/gifts/stageB');
 let failed = 0;
@@ -58,7 +58,7 @@ const check = (name, ok, detail = '') => { console.log(`${ok ? 'OK' : 'NG'}: ${n
   const inView = (page, sel) => page.evaluate((s) => { const el = document.querySelector(s); if (!el) return false; const r = el.getBoundingClientRect(); return r.left >= -1 && r.top >= -1 && r.right <= innerWidth + 1 && r.bottom <= innerHeight + 1; }, sel);
   // 仲良し度の段が上がったときの画面(ほかの場面と同じ演出・2026-11-08)は押して閉じる
   const closeFx = async (page) => { for (let i = 0; i < 6 && await page.locator('[data-growth-fx-sheet]').count(); i++) { await page.locator('[data-growth-fx-sheet]').first().click({ timeout: 1500 }).catch(() => {}); await page.waitForTimeout(400); } };
-  const give = async (page, id, key) => { await openRoomFurn(page, id); await page.locator(`[data-assistant-life-furn-give="${key}"]`).click(); await page.waitForTimeout(700); await finishTalk(page); await page.waitForTimeout(600); await closeFx(page); await page.locator('[data-assistant-life-scene-back]').click({ timeout: 3000 }).catch(() => {}); await page.waitForTimeout(300); };
+  const give = async (page, id, key) => { await openRoomFurn(page, id); await page.locator(`[data-assistant-life-furn-give="${key}"]`).click(); await page.waitForTimeout(700); await finishTalk(page); await page.waitForTimeout(600); await closeFx(page); await leaveScene(page); await page.waitForTimeout(300); };
   // 部屋の家具が、名札・顔・吹き出しに重ならず、部屋の中にあり、後ろ側(z-index 2 以下)にあるか
   const furnProblems = (page, id) => page.evaluate((rid) => {
     const ng = []; const room = document.querySelector(`[data-assistant-life-room="${rid}"]`); if (!room) return ['部屋が無い'];

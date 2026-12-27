@@ -19,7 +19,7 @@ const { eachPage } = require('../browser/each-page'); // 大きさ・場面ご�
 const http = require('http'), path = require('path'), fs = require('fs');
 const root = path.resolve(__dirname, '..', '..'), PORT = 9259;
 const { quietBootSeed, updateNoticeSeed, oneTimeNoticeSeed } = require(path.resolve(__dirname, '..', 'boot/quiet-boot-seed'));
-const { MIME, STORY_IDS, seed, toHome, waitFaces, finishTalk, pressLife, talkStands, talkStandProblems } = require(path.resolve(__dirname, 'life-browser-shared'));
+const { MIME, STORY_IDS, seed, toHome, waitFaces, finishTalk, pressLife, talkStands, talkStandProblems, leaveScene } = require(path.resolve(__dirname, 'life-browser-shared'));
 const SHOTS = process.argv.includes('--shots');
 const shotDir = path.join(root, 'docs/progress/assistant-peer/gifts/stagec/stand');
 let failed = 0;
@@ -132,12 +132,12 @@ const PAIRS = [['mua', 'momosuke'], ['kiki', 'dra'], ['atsu', 'sorashido'], ['ky
           const t = await page.evaluate(talkStands), bad = talkStandProblems(t, pair), label = `${tag}${place === 'home' ? '' : ' 町'} ${pair.join('・')}`;
           check(`${label}: ${pair.length}人の顔の大きさがそろい、札にも画面の端にも、ほかの人の顔にも隠れない`, !bad.length, bad.length ? bad.join(' / ') : `顔 ${t.people.map(x => x.F).join('・')}`);
           if (SHOTS) await page.screenshot({ path: path.join(shotDir, `${file}-${place === 'home' ? '' : 'machi-'}${pair.join('-')}.png`) });
-          await finishTalk(page); await page.locator('[data-assistant-life-scene-back]').click({ timeout: 3000 }).catch(() => {}); await page.waitForTimeout(350); continue;
+          await finishTalk(page); await leaveScene(page); await page.waitForTimeout(350); continue;
         }
         const m = await measure(page);
         if (!m || m.stands.length !== pair.length || m.stands.some(x => x.missing)) { check(`${tag} ${pair.join('・')}: ${place === 'home' ? '' : '町の'}場面に${pair.length}人の立ち絵`, false, JSON.stringify(m && m.stands)); }
         else {
-          if (m.deskTop != null) { judgeNew(m, `${tag}${place === 'home' ? '' : ' 町'} ${pair.join('・')}`, place); if (SHOTS) await page.screenshot({ path: path.join(shotDir, `${file}-${place === 'home' ? '' : 'machi-'}${pair.join('-')}.png`) }); await finishTalk(page); await page.locator('[data-assistant-life-scene-back]').click({ timeout: 3000 }).catch(() => {}); await page.waitForTimeout(350); continue; }
+          if (m.deskTop != null) { judgeNew(m, `${tag}${place === 'home' ? '' : ' 町'} ${pair.join('・')}`, place); if (SHOTS) await page.screenshot({ path: path.join(shotDir, `${file}-${place === 'home' ? '' : 'machi-'}${pair.join('-')}.png`) }); await finishTalk(page); await leaveScene(page); await page.waitForTimeout(350); continue; }
           const [a, b] = m.stands, label = `${tag} ${a.id}・${b.id}`;
           const faces = m.stands.filter(x => x.face != null).map(x => x.face);
           if (faces.length === 2) check(`① ${label}: 顔の大きさ(目から顎・頬の幅)が同じ`, Math.abs(faces[0] - faces[1]) <= Math.max(faces[0], faces[1]) * 0.05, faces.map(Math.round).join(' / '));
@@ -152,7 +152,7 @@ const PAIRS = [['mua', 'momosuke'], ['kiki', 'dra'], ['atsu', 'sorashido'], ['ky
           if (cuts.length === 2) check(`⑤ ${label}: 下の切れ目がそろう`, Math.abs(cuts[0] - cuts[1]) <= 3, cuts.map(Math.round).join(' / '));
           if (SHOTS) await page.screenshot({ path: path.join(shotDir, `${file}-${a.id}-${b.id}.png`) });
         }
-        await finishTalk(page); await page.locator('[data-assistant-life-scene-back]').click({ timeout: 3000 }).catch(() => {}); await page.waitForTimeout(350);
+        await finishTalk(page); await leaveScene(page); await page.waitForTimeout(350);
       }
       await page.close();
     });

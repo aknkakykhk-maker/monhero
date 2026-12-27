@@ -13,7 +13,7 @@ const { eachPage } = require('../browser/each-page'); // 大きさ・場面ご�
 const http = require('http'), path = require('path'), fs = require('fs');
 const root = path.resolve(__dirname, '..', '..'), PORT = 9263;
 const { quietBootSeed, updateNoticeSeed, oneTimeNoticeSeed } = require(path.resolve(__dirname, '..', 'boot/quiet-boot-seed'));
-const { MIME, STORY_IDS, INTRO_KEYS, seed, toHome, finishTalk } = require(path.resolve(__dirname, 'life-browser-shared'));
+const { MIME, STORY_IDS, INTRO_KEYS, seed, toHome, finishTalk, leaveScene } = require(path.resolve(__dirname, 'life-browser-shared'));
 const SHOTS = process.argv.includes('--shots');
 const shotDir = path.join(root, 'docs/progress/assistant-peer/shots');
 const BASE = process.env.LIFE_BASE ? process.env.LIFE_BASE.replace(/\/?$/, '/') : `http://localhost:${PORT}/`;
@@ -163,7 +163,7 @@ const problems = (page) => page.evaluate(() => {
           await page.locator('[data-assistant-life-room-act="peek"]').click({ timeout: 3000 }).catch(() => {});
           await page.locator('[data-assistant-peer-talk]').first().waitFor({ timeout: 4000 }).catch(() => {});
           const r = await page.evaluate(() => { const el = document.querySelector('[data-assistant-peer-talk]'); return el ? { id: el.getAttribute('data-assistant-peer-talk'), faces: [...el.querySelectorAll('[data-assistant-peer-face]')].map(x => x.getAttribute('data-assistant-peer-face')) } : null; });
-          await finishTalk(page); await page.locator('[data-assistant-life-scene-back]').click({ timeout: 3000 }).catch(() => {}); await page.waitForTimeout(300);
+          await finishTalk(page); await leaveScene(page); await page.waitForTimeout(300);
           return r;
         };
         const p1 = await peekFaces(s1.door);
@@ -194,7 +194,7 @@ const problems = (page) => page.evaluate(() => {
       const sceneIds = await page.evaluate(() => [...document.querySelectorAll('[data-assistant-life-scene-stand]')].map(x => x.getAttribute('data-assistant-life-scene-stand')).join(','));
       if (talk) check(`${T}話す助手が全員その場にいる`, talk.every(w => sceneIds.split(',').includes(w)), `話す ${[...new Set(talk)].join('・')} / 場面 ${sceneIds}`);
       await finishTalk(page);
-      await page.locator('[data-assistant-life-scene-back]').click({ timeout: 3000 }).catch(() => {});
+      await leaveScene(page);
       await page.waitForTimeout(500);
       check(`${T}仲直りしたあとは、家に 🤝 仲直りの札`, (await page.locator('[data-assistant-life-rel-mend]').count()) >= 1 && (await page.locator('[data-assistant-life-rel-door]').count()) === 0);
       // 場面2: 居間で離れて座る・仲直りしたて

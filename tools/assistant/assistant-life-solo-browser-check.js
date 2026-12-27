@@ -14,7 +14,7 @@ const { eachPage } = require('../browser/each-page'); // 大きさ・場面ご�
 const http = require('http'), path = require('path'), fs = require('fs');
 const root = path.resolve(__dirname, '..', '..'), PORT = 9243;
 const { quietBootSeed, updateNoticeSeed, oneTimeNoticeSeed } = require(path.resolve(__dirname, '..', 'boot/quiet-boot-seed'));
-const { MIME, STORY_IDS, seed, toHome, waitFaces, finishTalk, pressLife } = require(path.resolve(__dirname, 'life-browser-shared'));
+const { MIME, STORY_IDS, seed, toHome, waitFaces, finishTalk, pressLife, leaveScene } = require(path.resolve(__dirname, 'life-browser-shared'));
 const SHOTS = process.argv.includes('--shots');
 const shotDir = path.join(root, 'docs/progress/assistant-peer/gifts/solo/built');
 let failed = 0;
@@ -78,7 +78,7 @@ const cutProblems = (page, sel) => page.evaluate((s) => {
     const chip = await page.locator('.mh-gfx-chip').first().waitFor({ timeout: 4000 }).then(() => page.locator('.mh-gfx-chip').first().innerText()).catch(() => '');
     // 段が上がったときの画面(ほかの場面と同じ)は押して閉じる
     for (let i = 0; i < 6 && await page.locator('[data-growth-fx-sheet]').count(); i++) { await page.locator('[data-growth-fx-sheet]').first().click({ timeout: 1500 }).catch(() => {}); await page.waitForTimeout(400); }
-    await page.locator('[data-assistant-life-scene-back]').click({ timeout: 3000 }).catch(() => {}); await page.waitForTimeout(300);
+    await leaveScene(page); await page.waitForTimeout(300);
     return { given: true, chip, note: await page.locator('[data-assistant-life-note]').first().innerText().catch(() => '') };
   };
   const owned = (page) => page.evaluate(() => JSON.parse(localStorage.getItem('mh_owned_items') || '{}'));

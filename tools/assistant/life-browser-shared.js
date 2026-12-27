@@ -168,6 +168,10 @@ const openRooms = async (page) => {
 // 「みんなの部屋」から、最初の画面(今のふたり)へ戻る。前の家では何もしない
 const backToNow = async (page) => { const b = page.locator('[data-lfn-rooms-back]:visible').first(); if (await b.count()) { await b.click({ timeout: 8000 }); await page.locator('[data-lfn="now"]').waitFor({ timeout: 8000 }); } };
 
+// 会話の場面から戻る。返事を選ぶ会話の途中で「戻る」を押すと、上がった分の写真が出る(r1226-180)ので、場面が閉じるまで押す。場面が無ければ何もしない
+const leaveScene = async (page) => {
+  for (let i = 0; i < 3; i++) { const b = page.locator('[data-assistant-life-scene-back]').first(); if (!(await b.count())) return; await b.click({ timeout: 3000 }).catch(() => {}); await page.waitForTimeout(300); }
+};
 // 会話の場面(56-assistant-life-now-talk.jsx)に立つ助手を測る(page.evaluate に渡す)。見えている表情の絵の、頭のてっぺん・目・顎・顔の真ん中と、顔の上に重なりうる札の四角
 const talkStands = () => {
   const root = document.querySelector('[data-assistant-life-scene].lft .lft-view'); if (!root) return null;
@@ -190,4 +194,4 @@ const talkStandProblems = (m, ids) => {
   return bad.concat(P.filter(p => p.full && m.land && p.foot < bottom - 2).map(p => `体の下が浮く ${p.id}`));
 };
 
-module.exports = { talkStands, talkStandProblems, openRooms, backToNow, MIME, STORY_IDS, INTRO_KEYS, seed, toHome, finishTalk, homeFacesProblems, homeDockProblems, waitFaces, homeBadgeCounts, pressLife };
+module.exports = { leaveScene, talkStands, talkStandProblems, openRooms, backToNow, MIME, STORY_IDS, INTRO_KEYS, seed, toHome, finishTalk, homeFacesProblems, homeDockProblems, waitFaces, homeBadgeCounts, pressLife };

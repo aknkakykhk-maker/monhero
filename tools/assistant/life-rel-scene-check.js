@@ -15,7 +15,7 @@ const VIEWS = [{ id: 'v390', w: 390, h: 844 }, { id: 'v320', w: 320, h: 700 }, {
   let chromium;
   try { ({ chromium } = require('playwright')); } catch { console.log('SKIP: playwright が入っていない'); process.exit(0); }
   const { quietBootSeed, updateNoticeSeed, oneTimeNoticeSeed } = require(path.resolve(__dirname, '..', 'boot/quiet-boot-seed'));
-  const { MIME, STORY_IDS, INTRO_KEYS, seed, toHome, waitFaces, finishTalk, openRooms } = require(path.resolve(__dirname, 'life-browser-shared'));
+  const { MIME, STORY_IDS, INTRO_KEYS, seed, toHome, waitFaces, finishTalk, openRooms, leaveScene } = require(path.resolve(__dirname, 'life-browser-shared'));
   const server = http.createServer((req, res) => {
     const rel = decodeURIComponent(req.url.split('?')[0]).replace(/^\/+/, ''), file = path.join(root, rel);
     if (!file.startsWith(root) || !fs.existsSync(file) || fs.statSync(file).isDirectory()) { res.writeHead(404); res.end(); return; }
@@ -85,7 +85,7 @@ const VIEWS = [{ id: 'v390', w: 390, h: 844 }, { id: 'v320', w: 320, h: 700 }, {
       check(`${T}② 会話の場面: 題「💢 おやつのことで言い合い」・2人の掛け合いが出る`, sc.title === '💢 おやつのことで言い合い' && /プリン/.test(sc.talk), `${sc.title} / ${sc.talk.slice(0, 40)}`);
       if (SHOTS) await page.screenshot({ path: path.join(shotDir, `r1115-137-quarrel-scene-${v.id}.png`) });
       for (let i = 0; i < 12 && (await page.locator('[data-assistant-peer-talk]').count()); i++) { await page.locator('[data-assistant-peer-talk]').first().click({ timeout: 2000 }).catch(() => {}); await page.waitForTimeout(350); }
-      await page.locator('[data-assistant-life-scene-back]').click({ timeout: 3000 }).catch(() => {});
+      await leaveScene(page);
       await page.waitForTimeout(600);
     }
     // ③ 今日あったこと
@@ -102,7 +102,7 @@ const VIEWS = [{ id: 'v390', w: 390, h: 844 }, { id: 'v320', w: 320, h: 700 }, {
       check(`${T}③ 仲直りの行 → 仲直りの場面(題「🤝 自分たちで仲直り」)`, sc.title === '🤝 自分たちで仲直り' && sc.talk.length > 0, sc.title);
       if (SHOTS) await page.screenshot({ path: path.join(shotDir, `r1115-137-mend-scene-${v.id}.png`) });
       for (let i = 0; i < 12 && (await page.locator('[data-assistant-peer-talk]').count()); i++) { await page.locator('[data-assistant-peer-talk]').first().click({ timeout: 2000 }).catch(() => {}); await page.waitForTimeout(350); }
-      await page.locator('[data-assistant-life-scene-back]').click({ timeout: 3000 }).catch(() => {});
+      await leaveScene(page);
       await page.waitForTimeout(600);
     }
     const after = await page.evaluate(() => JSON.stringify({ q: ASSISTANT_PEER_STORE.state.quarrel, m: ASSISTANT_LIFE_REL_STORE.state.mended, d: ASSISTANT_LIFE_DIARY.state.items.length }));

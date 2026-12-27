@@ -12,7 +12,7 @@ const { eachPage } = require('../browser/each-page'); // 大きさ・場面ご�
 const http = require('http'), path = require('path'), fs = require('fs');
 const root = path.resolve(__dirname, '..', '..'), PORT = 9255;
 const { quietBootSeed, updateNoticeSeed, oneTimeNoticeSeed } = require(path.resolve(__dirname, '..', 'boot/quiet-boot-seed'));
-const { MIME, STORY_IDS, seed, toHome, waitFaces, finishTalk, pressLife } = require(path.resolve(__dirname, 'life-browser-shared'));
+const { MIME, STORY_IDS, seed, toHome, waitFaces, finishTalk, pressLife, leaveScene } = require(path.resolve(__dirname, 'life-browser-shared'));
 const SHOTS = process.argv.includes('--shots');
 const shotDir = path.join(root, 'docs/progress/assistant-peer/gifts/stagec/built');
 let failed = 0;
@@ -89,7 +89,7 @@ const ROOM = {
       const talk = await page.locator('[data-assistant-peer-talk]').first().innerText().catch(() => '');
       check('④ 「👀 見守る」で、くまの掛け合いが流れる', /くま/.test(talk), talk.replace(/\s+/g, ' ').slice(0, 60));
       if (SHOTS) await page.screenshot({ path: path.join(shotDir, 'tate-2-talk.png') });
-      await finishTalk(page); await page.locator('[data-assistant-life-scene-back]').click({ timeout: 3000 }).catch(() => {}); await page.waitForTimeout(400);
+      await finishTalk(page); await leaveScene(page); await page.waitForTimeout(400);
       const album = await page.evaluate(() => { try { return (ASSISTANT_PEER_STORE.state.album[assistantPeerPairKey('mua', 'momosuke')] || []); } catch { return []; } });
       check('④ 見た掛け合いは思い出アルバムに入る', album.includes('visitfurn-momosuke-mua-bear'), JSON.stringify(album).slice(0, 120));
       const watched = await page.evaluate(() => { try { return (ASSISTANT_LIFE_STORE.state.play.counts || {}).watch || 0; } catch { return -1; } });
