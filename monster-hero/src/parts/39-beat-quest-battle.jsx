@@ -2069,7 +2069,7 @@ const beatQuestPreLogText = (log) => {
 // 支援・回復のわざの札の説明(数字は BEAT_QUEST_SUPPORT・満点の時)
 const BEAT_QUEST_SUPPORT_TEXT = Object.freeze({ heal: '全員のライフ 最大+30%', guts: '全員のガッツ 最大+40', cheer: '全員の次の攻撃 最大+30%', guard: '次に受ける攻撃の防御 最大×2', wind: '味方の素早さを上げる', mend: '味方のライフとガッツを回復' });
 // 種類は種類の表(BEAT_QUEST_TECH_KINDS・社長 12/14「わざごとに管理」)から。ガッツ・守りは強化と同じ紫の板
-const BEAT_QUEST_ACT_TONE = Object.freeze({ atk: 'atk', heal: 'heal', buff: 'buff', guts: 'buff', guard: 'buff', debuff: 'debuff' });
+const BEAT_QUEST_ACT_TONE = Object.freeze({ atk: 'atk', heal: 'heal', buff: 'buff', guts: 'buff', guard: 'def', debuff: 'debuff' }); // 守る技は「防御」のボタンと同じ盾
 const BEAT_QUEST_HELP_SORT = Object.freeze({ bell: 'heal', flute: 'heal', fan: 'guard', gauntlet: 'guard', tome: 'guard' }); // 味方だけを助ける武器の技の絵
 const beatQuestActTone = (t) => BEAT_QUEST_ACT_TONE[t && t.help ? BEAT_QUEST_HELP_SORT[t.form] : typeof beatQuestTechSort === 'function' ? beatQuestTechSort(t) : 'atk'] || 'atk';
 const BQB_INK = { stroke: '#1b0f05', strokeWidth: 1.6, strokeLinejoin: 'round' };
@@ -2504,7 +2504,7 @@ const BeatQuestArmTechInfo = ({ set, t, on, label, onPress, onGear }) => {
     <div data-beat-quest-tech-info className="info">
       <p className="nm"><b>{t.name}</b><i>{arm ? '武器の技' : '自分の技'}・ランク{beatQuestTechRank(t)}</i></p>
       <dl>
-        {t.help ? null : <><dt>威力</dt><dd><b className="num">{Math.round(t.power)}</b></dd></>}
+        {t.help ? null : <><dt>威力</dt><dd><b className="num">{beatQuestPowText(t)}</b></dd></>}
         <dt>ガッツ</dt><dd><b className="num">{beatQuestTechCost(t)}</b></dd>
         {arm ? beatQuestArmRows(set.st, set.m, t).map((e, k) => <React.Fragment key={e.id}><dt>{k ? '' : '効果'}</dt><dd>{e.at ? <>{e.name}{e.who ? `(${e.who})` : ''} <b className="num">{e.at[1].s}</b>{e.at[1].turns ? `・${e.at[1].turns}ラウンド` : ''}<small className="at">{e.at.map((x, j) => <span key={x.rate}>{x.rate ? `成績${pct(x.rate)}以上` : `${pct(e.at[j - 1].rate)}未満`} {x.s}</span>)}</small></> : e.text}</dd></React.Fragment>)
           : <><dt>型</dt><dd><b>{BEAT_QUEST_HABIT_NAME[t.habit] || '—'}</b>{beatQuestHabitText(t.habit)}</dd></>}
@@ -2533,7 +2533,7 @@ const BeatQuestArmTechSheet = ({ party, equip, first = 0, onGear = null, onClose
           {all.map((t) => { const used = set.list.includes(t), arm = t.from === 'arm'; return (
             <button key={t.id} type="button" data-beat-quest-tech-row={t.id} data-used={used ? '1' : '0'} className={`mhqb-tech${focus.id === t.id ? ' look' : ''}${used ? '' : ' unused'}`} aria-pressed={used} onClick={() => setFocusId(t.id)}>
               <b>{t.name}<em className={`wp${arm ? '' : used ? ' own' : ' lost'}`}>{arm ? '武器の技' : used ? '自分の技' : '枠の外'}</em></b>
-              <small><i>{`ランク${beatQuestTechRank(t)}`}</i>{t.help ? null : <span>威力 {Math.round(t.power)}</span>}<span className="gt">ガッツ {beatQuestTechCost(t)}</span></small>
+              <small><i>{`ランク${beatQuestTechRank(t)}`}</i>{t.help ? null : <span>威力 {beatQuestPowText(t)}</span>}<span className="gt">ガッツ {beatQuestTechCost(t)}</span></small>
               <small className="fx">{arm ? beatQuestArmTechShort(set, t) : BEAT_QUEST_HABIT_NAME[t.habit] || '—'}</small>
             </button>); })}
         </div>
@@ -2596,7 +2596,7 @@ const BeatQuestOldTechSheet = ({ party, equip = null, first = 0, onClose }) => {
             return (
               <button key={t.id} type="button" className={`mhqb-tech${focus && focus.id === t.id ? ' look' : ''}`} aria-pressed={sel} onClick={() => setFocusId(t.id)}>
                 <b>{t.name}{t.from === 'weapon' ? <em className="wp">{t.sub ? 'サブ' : '武器'}</em> : null}{autoIds.has(t.id) ? <em className="wp auto">自動</em> : null}</b>
-                <small><i>{`ランク${beatQuestTechRank(t)}`}</i><span>{t.help || `威力 ${t.power}`}</span><span className="gt">ガッツ {beatQuestTechCost(t)}</span></small>
+                <small><i>{`ランク${beatQuestTechRank(t)}`}</i><span>{t.help || `威力 ${beatQuestPowText(t)}`}</span><span className="gt">ガッツ {beatQuestTechCost(t)}</span></small>
                 <BeatQuestFxChips fx={beatQuestTechEffects(t, { sp: m.sp })} />
               </button>
             );
@@ -3234,7 +3234,7 @@ const BeatQuestBattle = ({ st, onBack, onPlay, onLapMap = null }) => {
                 <b><svg viewBox="0 0 32 32" aria-hidden="true" focusable="false">{BEAT_QUEST_ACT_ICON[beatQuestActTone(t)]}</svg><em><BeatQuestTechNm name={t.name} /></em><i>{`ランク${beatQuestTechRank(t)}`}</i></b>
                 {twinArm(t, techs.filter((x) => x.name === t.name))}
                 {beatQuestPolishMode() === 'new' ? <span className="bqp-nums">{t.help ? null : <span>威力<strong>{beatQuestPowText(t)}</strong></span>}<span>ガッツ<strong>{beatQuestTechCost(t)}</strong></span><BeatQuestFlames n={beatQuestHateFlames(mem.sp, t)} size={9} /></span> : null}
-                <small className="old">{t.help || `威力 ${t.power}`}<span className="hb">・{(!t.own && BEAT_QUEST_HABIT_NAME[t.habit]) || ''}</span>・<em>ガッツ {beatQuestTechCost(t)}</em><span className="fl"><BeatQuestFlames n={beatQuestHateFlames(mem.sp, t)} size={9} /></span></small>
+                <small className="old">{t.help || `威力 ${beatQuestPowText(t)}`}<span className="hb">・{(!t.own && BEAT_QUEST_HABIT_NAME[t.habit]) || ''}</span>・<em>ガッツ {beatQuestTechCost(t)}</em><span className="fl"><BeatQuestFlames n={beatQuestHateFlames(mem.sp, t)} size={9} /></span></small>
                 {t.help ? <span className="mhqb-fxs" data-beat-quest-help><i className="mhqb-fxc">{t.help}</i></span> : <BeatQuestFxChips fx={beatQuestTechEffects(t, { sp: mem.sp })} />}
                 <small className="ds">{t.own ? '' : beatQuestHabitText(t.habit)}</small>
                 {cnt ? <strong className="bqp-cnt" data-beat-quest-uniq-count>{cnt.name} {cnt.n}/{cnt.max}</strong> : boost ? <strong className="bqp-cnt" data-beat-quest-perk-boost={boost}>{boost}</strong> : null}

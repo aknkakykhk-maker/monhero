@@ -32,6 +32,9 @@ ok('武器20種の全部に役割が1つずつある', forms.length === 20 && sa
   ok('1体ごとの違いは、役割・ランク・ガッツを変えず、一言の数字も合っている', !odd.length, odd.join());
   ok('固い守りの軽減は、測り直した数', Z.BEAT_QUEST_QUIRKS.shell.taken === N.shell);
 }
+{ // 画面の威力は整数(窓口 12/28)。計算は小数のまま。画面の部品が t.power をそのまま書いていないか
+  const raw = fs.readdirSync(path.join(__dirname, '../../monster-hero/src/parts')).filter((f) => /^39-beat-quest|^80-screen-rhythm-quest/.test(f)).filter((f) => /威力[^`'"\n]{0,40}\$?\{(?:Math\.round\()?\w+\.power/.test(fs.readFileSync(path.join(__dirname, '../../monster-hero/src/parts', f), 'utf8')));
+  const t = Z.beatQuestArmTech({ uid: 'p', form: 'spear', rarity: 'R', tier: 2, plus: 3, dup: 1 }, 'Mocchi'); ok('画面の威力は整数で、どの画面も同じ所を通す', !raw.length && !Number.isInteger(t.power) && Number.isInteger(Z.beatQuestPowText(t)), `${raw.join()} ${t.power}`); }
 ok('役割の一言は、札に入る長さ(20字まで)', Object.values(roles).every((r) => [...r.say].length <= 20), Object.values(roles).filter((r) => [...r.say].length > 20).map((r) => r.say).join());
 
 // 2. 戦いの計算
