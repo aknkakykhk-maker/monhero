@@ -1,0 +1,30 @@
+
+.cx em,.cx i,.cx u{font-style:normal;text-decoration:none}
+.fx{display:grid;gap:3px}.fx .r{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;align-items:center;gap:8px;min-height:36px;padding:2px 10px 2px 6px;color:#fff;background:#205b45}.fx .atk{background:#8f2a1c}.fx .low{background:#4a3a7c}
+.fx .w{display:flex;min-width:46px;justify-content:center}.fx .w img{width:28px;height:28px;object-fit:contain;border-radius:50%;background:#fff5dd;border:2px solid #fff5dd;margin-left:-8px}.fx .w img:first-child{margin-left:0}
+.fx .t{padding:3px 8px;font-size:13px;background:#fff5dd;color:#2c1a0c}.fx .m{font-size:13px;line-height:1.25;font-weight:900;word-break:auto-phrase}.fx .v{font-size:20px;line-height:1;font-weight:900;color:#ffe25c;white-space:nowrap}
+.fx .n{font-size:10px;line-height:1.1;font-weight:700;text-align:center;border-left:2px solid #fff6;padding-left:8px}.fx .n b{display:block;font-size:16px}
+.po{position:relative;overflow:hidden;display:flex;justify-content:center;align-items:flex-end;background:#171029}.hit .po{height:168px;background:url('images/ui/beat-quest-battle/battle-bg.png') center 72%/cover}
+.po img{flex:0 1 44%;min-width:0;height:88%;object-fit:contain;object-position:center bottom;margin:0 -3%;position:relative;z-index:1}.po .q{align-self:center;color:#8d7bc0;font-size:32px;font-weight:900}
+.po .dark{filter:brightness(0)}.ti .po:has(.dark)::before{content:'';position:absolute;left:8%;right:8%;bottom:-32%;height:120%;background:radial-gradient(50% 50%,#c9a4ff,#6d47c8 55%,#0000)}
+.hit{position:relative;background:#2a1a10;border:2px solid #6b430f;padding-bottom:4px}.hit .fx{padding:0 4px}
+.nmx{position:absolute;z-index:3;left:8px;right:92px;top:130px;height:34px;font:900 min(28px,calc((100cqw - 130px)/var(--n)))/34px var(--bq-serif,sans-serif);font-family:inherit;color:#fff;white-space:nowrap;-webkit-text-stroke:7px #3a1a6e;paint-order:stroke;transform:skewX(-6deg);transform-origin:0 100%}
+.hit .po::after{content:'';position:absolute;inset:55% 0 0;z-index:2;background:linear-gradient(#0000,#1a0a08c0)}
+.kd{display:inline-block;padding:3px 10px;color:#fff;font-size:12px;font-weight:900;line-height:18px}.kd.atk{background:#a8281c}.kd.mix{background:#7a4a1c}.kd.aid{background:#205b45}.hit>.kd{position:absolute;z-index:3;left:0;top:0}
+.seex{position:absolute;z-index:3;right:8px;top:118px;min-width:76px;height:44px;border:2px solid #6b430f;border-radius:10px;background:linear-gradient(#f6d27a 0 48%,#dfa638 48%);box-shadow:0 3px 0 #5a3508;color:#2f1b02;font-size:15px;font-weight:900;display:flex;align-items:center;justify-content:center}
+.hit .po{margin-bottom:4px}
+.dia{font-size:12px;letter-spacing:-1px;color:#c98a1d}
+.n1{container-type:inline-size;display:block!important}.n1 .hit{margin-bottom:10px}.n1 h4{margin:4px 0 6px;font-size:16px;font-weight:900}.n1 .gr{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.ti{background:#f3e3bd;border:1px solid #a78250;min-width:0;padding-bottom:5px}.ti .po{height:84px;margin-bottom:4px}.ti b,.ti p,.ti .dia{display:block;margin:0 7px}.ti b{font-size:13px;line-height:1.3}.ti p{font-size:11px;line-height:1.35;font-weight:700;word-break:auto-phrase}
+.n2x{container-type:inline-size;flex:1;min-height:0;display:flex;flex-direction:column;padding:8px 10px 0}.n2x .hit{flex:none;margin-bottom:8px}.gr3{flex:1;min-height:0;overflow-y:auto;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;align-content:start;padding-bottom:16px}
+.gr3 .ti .po{height:72px}.gr3 .ti b{font-size:11px;margin:0 4px;text-align:center;word-break:auto-phrase}.gr3 .ti .dia{text-align:center;font-size:11px}.gr3 .s6 .po,.gr3 .s5 .po{background:url('images/ui/beat-quest-battle/battle-bg.png') center 70%/cover}.gr3 .sel{outline:3px solid #fde047;outline-offset:-1px}
+.wd .n2x{flex-direction:row;gap:10px}.wd .n2x .hit{width:48%;align-self:stretch;margin-bottom:8px;overflow:hidden}.wd .hit .po{height:min(150px,calc(100% - 110px))}.wd.wd .n2x .nmx{top:auto;position:static;height:auto;line-height:1.2;font-size:min(22px,calc(40cqw/var(--n)));padding:0 8px 4px;-webkit-text-stroke-width:5px}.wd .n2x .seex{top:6px}.wd .fx .r{min-height:32px}
+.wd .n1{display:grid!important;grid-template-columns:1fr 1fr;gap:8px;align-content:start}.wd .n1 h4,.wd .n1 .gr,.wd .n1 .how{grid-column:1/-1}.wd .n1 .hit{margin:0}.wd .n1 .hit .po{height:130px}.wd .n1 .nmx{top:92px;font-size:min(22px,calc((50cqw - 120px)/var(--n)))}.wd .n1 .seex{top:80px}
+.gotx{position:fixed;inset:0;z-index:99999;color:#fff;background:#6d3fb5}.gotx .bgx{position:absolute;inset:0;background:var(--shot) center top/100% auto}
+.gp{position:absolute;left:0;right:0;bottom:0;padding:10px 10px 12px;background:#1b0f0a;border-top:4px solid #ffd23f}.gp .tl{display:flex;align-items:center;gap:10px;margin-bottom:8px}.gp .fs{display:flex;align-items:center;gap:6px;font-size:14px;font-weight:900}.gp .fs i{display:flex;align-items:center;gap:4px}.gp .fs img{width:36px;height:36px;object-fit:contain}.gp .fs u{color:#ffb03a}
+.gp .ft{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:10px;font-size:11px;font-weight:700;color:#ffe08a}.gp .ft b{flex:none;padding:0 22px;height:48px;display:flex;align-items:center;border:2px solid #6b430f;border-radius:10px;background:linear-gradient(#f6d27a 0 48%,#dfa638 48%);box-shadow:0 4px 0 #5a3508;color:#2f1b02;font-size:17px}
+.fx .r .m{color:#fff!important}.n1 h4{color:#ffe9c4;text-shadow:0 1px 3px #000}
+@media(max-width:340px){.fx .r{gap:5px;padding-right:6px}.fx .m{font-size:12px}.fx .v{font-size:17px}.hit .po{height:128px}.nmx{top:90px}.seex{top:78px}.gr3 .ti .po{height:58px}}
+@media(max-height:340px) and (min-width:500px){.wd .n2x{padding-top:4px}.fx .r{min-height:28px!important}.fx .m{font-size:12px}.wd .hit .po{height:min(110px,calc(100% - 100px))}}
+.hit .po{padding-right:76px}.gr3 .ti b{text-wrap:balance}.wd .n2x .hit{overflow-y:auto}.fx .w{min-width:0}
+@media(max-height:340px) and (min-width:500px){.wd .n2x .hit .po{height:84px;padding-right:80px}.wd .n2x .r{gap:5px;padding-right:5px}.wd .n2x .fx .v{font-size:16px}.wd .n2x .gr3 .po{height:52px}}
