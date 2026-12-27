@@ -8,6 +8,8 @@
 // このファイルは 39-beat-quest.jsx より先に読まれるので、上の段でほかのファイルの定数を使わない(関数の中だけで使う)
 const BEAT_QUEST_STARTER_KEY = 'mh_beat_quest_starter_v2'; // 体験版の再開で全員1から(12/17・_v1 は消さず読まないだけ。BEAT_QUEST_FRESH_NOTE)
 const BEAT_QUEST_STARTER_MATES = Object.freeze(['Tiger', 'Suezo', 'Mocchi']);
+// 選ぶ画面の1行の特徴(体験版の3体・点検 N8)。Lv1 のライフ・攻撃・素早さ・防御の並びと食い違わない事を beat-quest-starter-check.js が見る
+const BEAT_QUEST_STARTER_TRAIT = Object.freeze({ Mocchi: 'ライフと防御が高く、倒れにくい', Tiger: '攻撃が強く、いちばん速い', Suezo: '攻撃と防御のつり合いがよい' });
 const BEAT_QUEST_FEW_MUL = Object.freeze({ 1: 0.45, 2: 0.7 });
 // 選べる子: 武器を持てる子(技の名前が両方そろっている子)のうち、このモードの種族の表にいる子。表の並びのまま
 const beatQuestStarterChoices = () => {
@@ -98,7 +100,7 @@ const BEAT_QUEST_STARTER_ASK = (() => {
 const beatQuestStarterAsk = (onPick, err = '') => BEAT_QUEST_STARTER_ASK.set(onPick, err);
 const BEAT_QUEST_STARTER_CSS = `
 .mhbqs{position:fixed;inset:0;z-index:90;container:starter/size;overflow:hidden;background:#31291b;color:#302519}
-.mhbqs-bg{position:absolute;inset:0;background:#30291f url(images/story-bg/bq_castle_hall.jpg) center 37%/cover no-repeat;pointer-events:none}
+.mhbqs-bg{position:absolute;inset:0;background:#30291f url(images/story-bg/bq0_town_silent.jpg) center 37%/cover no-repeat;pointer-events:none}
 .mhbqs-layout{position:relative;height:100%;box-sizing:border-box;padding:calc(var(--mh-sa-top,0px) + 8px) max(8px,var(--mh-sa-right,0px)) calc(var(--mh-sa-bottom,0px) + 8px) max(8px,var(--mh-sa-left,0px));display:grid;grid-template:"title" auto "guide" auto "roster" minmax(0,1fr) "choice" auto/ minmax(0,1fr);gap:6px}
 .mhbqs h2{grid-area:title;justify-self:start;margin:0;padding:0 8px;color:#fff9e7;font:900 22px/1.45 serif;letter-spacing:.09em;text-shadow:0 1px 3px #21170d,0 0 5px #21170d}
 .mhbqs-hd{grid-area:guide;display:flex;align-items:center;gap:3px;max-width:34em;min-width:0}
@@ -143,6 +145,8 @@ const BEAT_QUEST_STARTER_CSS = `
 .mhbqs.few .mhbqs-card:last-child{border-bottom:0}
 .mhbqs.few .mhbqs-card .art{grid-area:art;width:100%;height:100%;min-height:0;aspect-ratio:auto;object-fit:contain}
 .mhbqs.few .mhbqs-card b{grid-area:name;align-self:end;font:900 20px/1.3 serif}.mhbqs.few .mhbqs-card .sk{grid-area:sk;font-size:13px;font-weight:700;color:#493720}
+.mhbqs.few .mhbqs-card .tr{display:block;word-break:auto-phrase;color:#7a3d1c}
+@media(max-height:640px) and (orientation:portrait){.mhbqs.few .mhbqs-card{column-gap:10px;padding-block:2px}.mhbqs.few .mhbqs-card .ex{display:none}.mhbqs.few .mhbqs-card .tr{font-size:12px;line-height:1.2}.mhbqs.few .mhbqs-card b{font-size:16px;line-height:1.1}.mhbqs.few .mhbqs-card [data-beat-quest-stats]{margin-top:1px}}
 .mhbqs.few .mhbqs-card [data-beat-quest-stats]{grid-area:st;align-self:start;margin-top:4px;max-width:150px!important}
 .mhbqs.few .mhbqs-card i{color:#574328!important}.mhbqs.few .mhbqs-card em{color:#2b2117!important;font-size:13px!important}
 .mhbqs.few .mhbqs-card .el{top:8px;left:8px}.mhbqs.few .mhbqs-card .el img,.mhbqs.few .mhbqs-card .el svg{width:28px;height:28px}
@@ -200,8 +204,8 @@ const BeatQuestStarterPick = ({ onPick, err = '', onQuit }) => {
       <style>{BEAT_QUEST_STARTER_CSS}</style>
       <div className="mhbqs-bg" aria-hidden="true" />
       <div className="mhbqs-layout">
-      <h2>力を貸してくれるモンスター</h2>
-      <div className="mhbqs-hd"><img src="images/story-guests/takt_face.webp" alt="" draggable={false} /><p data-beat-quest-starter-err={err ? '' : undefined}><i>タクト</i>{err || '地下へいっしょに来てもらうのは、どなたにしますか？'}</p></div>
+      <h2>だれの力を借りる？</h2>
+      <div className="mhbqs-hd"><img src="images/story-guests/takt_face.webp" alt="" draggable={false} /><p data-beat-quest-starter-err={err ? '' : undefined}><i>タクト</i>{err || (few ? '残りの2体も、あとで力を貸してくれます' : '地下へいっしょに来てもらうのは、どなたにしますか？')}</p></div>
       <div className="mhbqs-roster">
       {few ? null : <SegSwitch data-beat-quest-starter-el items={beatQuestPickElItems()} value={el} onChange={chooseEl} style={{ display: 'flex', width: '100%' }} />}
       <div ref={listRef} className="mhbqs-list">
@@ -211,7 +215,7 @@ const BeatQuestStarterPick = ({ onPick, err = '', onQuit }) => {
               <span className="el"><BeatQuestElementIcon el={beatQuestStarterElOf(x)} size={16} /></span>
               <BeatQuestBody m={{ sp: x }} size={200} className="art" />
               <b>{beatQuestMonName(x)}</b>
-              {few ? <><small className="sk">必殺 {beatQuestSpeciesOf(x).skillName}</small><BeatQuestStatRow s={beatQuestStatsAtLv(x, 1)} /></> : null}
+              {few ? <><small className="sk">{BEAT_QUEST_STARTER_TRAIT[x] ? <span className="tr">{BEAT_QUEST_STARTER_TRAIT[x]}</span> : null}<span className="ex">必殺 {beatQuestSpeciesOf(x).skillName}</span></small><BeatQuestStatRow s={beatQuestStatsAtLv(x, 1)} /></> : null}
             </button>
           ))}
         </div>

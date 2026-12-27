@@ -10,7 +10,7 @@ const a = screen.indexOf('const beatQuestStoryCanSkip'), b = screen.indexOf('// 
 const da = turn.indexOf('const beatQuestRunDropGuard'), db = turn.indexOf('// 戦いが決まったとき:', da);
 assert(a >= 0 && b > a && da >= 0 && db > da);
 const party = prepare({ lv: 5, noWeapon: true });
-let p = { cleared: [1, 2, 4, 12, 20], started: [2, 4] }, battle = null, seen = 0, joins = [];
+let p = { cleared: [1, 2, 4, 12, 20], started: [2, 4] }, battle = null, seen = 0, joins = [], late = [], asked = [];
 const box = {
   beatQuestStoryBossOf: Q.beatQuestStoryBossOf, beatQuestRunPlan: Q.beatQuestRunPlan,
   beatQuestTurnStart: Q.beatQuestTurnStart, beatQuestRunStart: Q.beatQuestRunStart,
@@ -19,6 +19,7 @@ const box = {
   beatQuestArmGiftLate: async () => false, // あとで渡す武器は beat-quest-arm-gift-check.js が見る。ここでは渡す物が無い端末として回す
   beatQuestStarterJoinFor: () => joins, beatQuestStoryMark: async () => p, beatQuestStoryIdOf: () => '',
   beatQuestPlayStory: (_id, done) => { seen++; done(); },
+  beatQuestLookDue: ({ before }) => (before ? late : []), beatQuestLookAskStory: (sps, _k, done) => { asked.push(...sps); late = []; done(); }, // 名前と色をまだ聞いていない子(39-beat-quest-starter.jsx)
   BEAT_QUEST_STORE: { get: () => ({ starter: { pick: 'Mocchi' }, battle }), update: async (fn) => { const r = fn({ starter: { pick: 'Mocchi' }, battle }); if (!r) return false; battle = r.battle; return true; } },
 };
 const q = vm.runInNewContext(screen.slice(a,b) + '\n' + turn.slice(da,db) + '\n({ beatQuestStoryCanSkip, beatQuestStoryEndingFirst, beatQuestResultFoeCount, beatQuestStoryBegin, beatQuestRunDropGuard, beatQuestRunDropDone })', box);
@@ -28,6 +29,9 @@ const body = (v) => JSON.parse(JSON.stringify(v));
   assert.equal(await q.beatQuestStoryBegin(3, 2, true), false); assert.equal(battle, null);
   joins = ['Tiger']; assert.equal(await q.beatQuestStoryBegin(2, 2, true), false); joins = [];
   assert(await q.beatQuestStoryBegin(2, 2, true));
+  // 名前と色を聞く前に閉じた子がいれば、話を始める前に1回だけ聞く。山場だけの再戦では聞かない
+  battle = null; late = ['Mocchi']; assert(await q.beatQuestStoryBegin(2, 2, true)); assert.deepEqual(asked, [], '再戦では聞かない');
+  battle = null; assert(await q.beatQuestStoryBegin(3, 2)); for (let i = 0; i < 5; i++) await new Promise((r) => setImmediate(r)); assert.deepEqual(asked, ['Mocchi'], '1回だけ聞く'); assert(battle, '聞いた後に戦いが始まる'); battle = null; seen = 0;
   let count = 0, checkedGroups = 0;
   for (const no of [2, 4, 12, 20]) for (const tier of [1, 2, 3, 4, 5]) for (const rate of [50, 60, 70, 80, 95, 100]) {
     battle = null;

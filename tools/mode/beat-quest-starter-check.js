@@ -21,7 +21,7 @@ const ally = read('monster-hero/data/ally-monsters.js');
 const imgNames = [...new Set(ally.match(/\b[A-Z][A-Z0-9_]*_(?:IMG|ICON|FACE_ICON|URL)\b/g) || [])];
 vm.runInContext(`${imgNames.map((n) => `var ${n} = '${n}';`).join('\n')}\n${ally}\n${read('monster-hero/data/assistant-masmon-techs.js')}\n${read(P + '39-beat-quest-turn.jsx')}\n${read(P + '39-beat-quest-weapon.jsx')}\n${read(P + '39-beat-quest.jsx')}\n${pure}
 this.Z = { BEAT_QUEST_STARTER_KEY, BEAT_QUEST_STARTER_MATES, BEAT_QUEST_FEW_MUL, BEAT_QUEST_SPECIES, beatQuestStarterChoices, beatQuestStarterMatesOf, beatQuestNormalizeStarter, beatQuestStarterLocked,
-  beatQuestStarterJoinFor, beatQuestFieldParty, beatQuestStarterParty, beatQuestStarterLineOk, beatQuestStarterFill, beatQuestTurnStart, beatQuestNormalizeParty, beatQuestWeaponSpecies };`, ctx);
+  beatQuestStarterJoinFor, beatQuestFieldParty, beatQuestStarterParty, beatQuestStarterLineOk, beatQuestStarterFill, beatQuestTurnStart, beatQuestNormalizeParty, beatQuestWeaponSpecies, BEAT_QUEST_STARTER_TRAIT };`, ctx);
 const Z = ctx.Z;
 const elOf = (sp) => Z.BEAT_QUEST_SPECIES[sp].el;
 
@@ -30,6 +30,9 @@ const C = Z.beatQuestStarterChoices();
 ok('選べる子は武器を持てる31種(2026-12-19 フロリエルを足した)', C.length === 31 && same([...C].sort(), [...Z.beatQuestWeaponSpecies()].filter((sp) => Z.BEAT_QUEST_SPECIES[sp]).sort()), C.length);
 ok('ジャック(武器が無い)は選べない', !C.includes('Jack'));
 ok('新しいキーの名前', Z.BEAT_QUEST_STARTER_KEY === 'mh_beat_quest_starter_v2');
+
+{ const S = Z.BEAT_QUEST_SPECIES, T = Z.BEAT_QUEST_STARTER_TRAIT, top = (k) => ['Mocchi', 'Tiger', 'Suezo'].sort((x, y) => S[y][k] - S[x][k])[0];
+  ok('選ぶ画面の1行の特徴が、強さの並びと合う', same(Object.keys(T).sort(), ['Mocchi', 'Suezo', 'Tiger']) && top('hp') === 'Mocchi' && /ライフ/.test(T.Mocchi) && top('atk') === 'Tiger' && top('spd') === 'Tiger' && /攻撃が強く.*速い/.test(T.Tiger)); }
 
 // 2. 第2話・第3話の仲間(推しの表 DRAFT.md ②)
 ok('火の相棒 → ライガー・スエゾー', same(Z.beatQuestStarterMatesOf('Eiki'), ['Tiger', 'Suezo']));
@@ -77,7 +80,7 @@ ok('戦いに出る隊: 相棒だけ → 2体 → 3体(そろったら隊その�
   const lines = src.replace(gift, '').split('\n').filter((l) => /\{(pick|j1|j2|rest)\}/.test(l) && !/^\s*\/\//.test(l));
   ok('{pick} などは相棒を選んだ後だけの行(need:"pick" か "pickPixie")にしか無い', lines.length >= 8 && lines.every((l) => /need:"(pick|pickPixie)"/.test(l)), lines.length);
   ok('第1話に選ぶ行(pickHere)が1つ', (src.match(/pickHere:true/g) || []).length === 1);
-  ok('台本の組み立てが出し分けを通す', /beatQuestStarterApply\(out, cast\)/.test(src) && /\.filter\(shown\)/.test(src));
+  ok('台本の組み立てが出し分けを通す', /beatQuestStarterApply\(rows, cast\)/.test(src) && /\.filter\(shown\)/.test(src));
   // モンスターごとの行(mon)と、2戦目が宝箱の時の行(second)。どの相棒でも、場面ごとにちょうど1行だけ出る
   const c = (pick, second = 'foe') => { const m = Z.beatQuestStarterMatesOf(pick); return { has: true, second, pickSp: pick, j1Sp: m[0], j2Sp: m[1] }; };
   const ch1 = src.slice(src.indexOf('const BEAT_QUEST_STORY_CH1 = '), src.indexOf('const BEAT_QUEST_STORY_CH2 = ')), rows = ch1.split('\n').filter((l) => /mon:"/.test(l)).map((l) => ({ need: 'pick', mon: /mon:"([^"]+)"/.exec(l)[1] }));
