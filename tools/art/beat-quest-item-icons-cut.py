@@ -1,4 +1,4 @@
-# ビートクエストの防具・アクセの新しい絵(ぽっけ・台帳 r1226-298)を、ほかの品と同じ形(256×256・長い辺 232px・透過・品質90)にする。縮め方は beat-quest-armor-cut.py と同じ
+# ビートクエストの防具・アクセの新しい絵(ぽっけ・台帳 r1226-298)を、ほかの品と同じ形(256×256・長い辺 250px・透過・品質90)にする。縮め方は beat-quest-armor-cut.py と同じ
 #   原本: tools/art-sources/beat-quest/item-icons-2026-12-27/received/bq_item_<名前>_<N|U|R|L>.png  出力: monster-hero/images/beat-quest-armor/<枠>-<名前>-<N|U|R|L>.webp
 #   使い方: python3 -I tools/art/beat-quest-item-icons-cut.py(届いている物だけ作る。4枚そろっていない物があれば止まる)
 import os, sys
@@ -8,7 +8,7 @@ import numpy as np
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
 SRC = os.path.join(ROOT, 'tools', 'art-sources', 'beat-quest', 'item-icons-2026-12-27', 'received')
 OUT = os.path.join(ROOT, 'monster-hero', 'images', 'beat-quest-armor')
-SIZE, FIT = 256, 232
+SIZE, FIT = 256, 250  # 腕輪と形が近いので、ほかの品(232)より枠いっぱいに寄せる(窓口 12/27)
 SLOT = {'armband': 'arm'}  # 絵の名前 → 枠。届いたら足す
 
 def shrink(im, w, h):
