@@ -1,8 +1,9 @@
 # モンヒロ｜いま何をしてる？
 
-01:15 JST 確認 · 12月28日
+01:50 JST 確認 · 12月28日
 
 ## 最新状況（以下の過去の記録より優先）
+- **01:50 JST（12/28）照合**：main `a77dd12d` [#11229](https://github.com/aknkakykhk-maker/monhero/pull/11229) に第1話の仲間の流れ・途中再開・EX円陣が入った。[Pages 52139937007](https://github.com/aknkakykhk-maker/monhero/actions/runs/52139937007) は実行中。新曲#11219 最新 `a4a0998c` CI52140626507待ち。新候補#11230 戦闘演出、#11231 敵の影、#11232 第1話の案内は窓口側。通常公開・実機確認は別。ぽっけ担当制作残0、影1枚のゲーム組み込み未確認、追加判断不要。
 - **01:15 JST（12/28）完了**：窓口の新規依頼 `00-combo-shadow-20261228-claude.md`、未発見の合体技一覧の影1枚を制作。[art/inbox PNG](https://github.com/aknkakykhk-maker/monhero/commit/81a0ae6febdb1ab39d889a077998bec01997478b) と [窓口引き継ぎ](https://github.com/aknkakykhk-maker/monhero/blob/chappy/beat-quest-handoff/docs/progress/beat-quest-handoff/requests/pokke-combo-shadow-20261228-done.md) 完了。1000×1000 RGBA、原画の可視画素一致・縮小なし、足元5%・背景透明確認。本人へ絵とリンク送付。合体技映像は再開せず。ぽっけ側の制作残0、稼働サブエージェント0体（単品制作）。窓口の組み込み待ち、追加決裁不要。
 - **01:10 JST 照合**：main `abc07f89` 不変。新曲#11219 head `808010af` CI52134407023実行中、第1話の流れ・続きから・EX円陣をまとめた[#11229](https://github.com/aknkakykhk-maker/monhero/pull/11229) CI52133734474実行中（通常公開は切）。
 - **00:50 JST（12/28）照合**：main `abc07f89` [#11227](https://github.com/aknkakykhk-maker/monhero/pull/11227)、[Pages 52132010502](https://github.com/aknkakykhk-maker/monhero/actions/runs/52132010502) 成功。先行[#11225](https://github.com/aknkakykhk-maker/monhero/pull/11225) `d618d638` と合わせ、iPhone下部黒帯・演奏とモンサクの細い帯・初期音量（未変更者BGM38/SE34）を修正。ビークエは装備ドロップ・三角の陣・話の曲先読みもmain入り。**新装備絵24枚**は #11225の腕章4 WebP、#11227の5品20 WebP の追加を差分で照合済み。通常公開・実機は未確認。属性印12枚は素材納品済み、実装未確認。
