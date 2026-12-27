@@ -15,7 +15,7 @@ const beatQuestArmShort = (form, w = null) => {
 const BQA_NAMES = Object.freeze(['メイン', 'サブ1', 'サブ2', 'サブ3']);
 const beatQuestArmKindName = (w) => (w.form === 'baton' ? '指揮棒' : (BEAT_QUEST_WEAPON_FORM_BY_ID[w.form] || {}).name || '武器'); // 仲間の「タクト」とまぎれないように(r1223-257)
 const beatQuestArmBest = (sp, w) => !!w && beatQuestWeaponFormsOf(sp).includes(w.form);
-const beatQuestArmName = (w, sp = '') => (w ? beatQuestPortLegend(w)?.move || beatQuestArmMoveName(sp, w.form, w.tier) : 'なし'); // sp … 持つ子(技の名前は、その子の技)
+const beatQuestArmName = (w, sp = '') => (w ? beatQuestPortLegend(w)?.move || beatQuestArmMoveName(sp, w.form, w.tier) : 'なし'); // sp … 装備する種族。港の伝説だけは種族にかかわらず技名が決まる。
 
 const BQA_CSS = `
 .mhqg .bqa-ex{grid-column:1/-1;display:grid;grid-template-columns:64px minmax(0,1fr);align-items:center;gap:10px;min-height:76px;padding:8px 10px;background:#2a1c12;border:1px solid #8a6a35;box-shadow:0 3px 0 #120b06;color:#fff4d8;margin-bottom:6px}
@@ -104,7 +104,7 @@ const BeatQuestArmWindow = ({ st, m, at, boxRef, wide, onClose, onDone, onGrow =
   const T = (w) => (w ? beatQuestArmTech(w) : null), a = T(cur), b = T(next), rows = [['威力', 'power', 1], ['ガッツ', 'guts', -1], ['技のランク', 'rank', 0]];
   const full = (w) => (w ? `${beatQuestArmItemName(w)}${w.plus ? ` +${w.plus}` : ''}` : 'なし'), from = next ? holder(next) : '', move = !!from;
   const portBlock = next && beatQuestPortClash(st, key, at, next.uid);
-  const twin = !!next && typeof beatQuestUqClash === 'function' && beatQuestUqClash(st.armWield, st.arms, key, at, next.uid), no = !!next && (portBlock || twin || !beatQuestArmCanUse(m.sp, next)); // この子は持てない(r1223-422)・専用武器は1体に1本
+  const twin = !!next && typeof beatQuestUqClash === 'function' && beatQuestUqClash(st.armWield, st.arms, key, at, next.uid), no = !!next && (portBlock || twin || !beatQuestArmCanUse(m.sp, next)); // 装備できない種族（r1223-422）、専用武器は1体に1本、港の伝説の重複を確認
   const go = async () => { if (busy || no) return; setBusy(true); setBad(false); const ok = await beatQuestArmSet(key, at, cand); setBusy(false); if (ok) { setCand(undefined); if (onDone) onDone(); } else setBad(true); };
   return (
     <section ref={boxRef} className="mhqg-pick mhqg-compare mhqg-wwin" data-beat-quest-arm-window={at} aria-label="武器を見比べる">
