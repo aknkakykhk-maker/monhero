@@ -13,7 +13,7 @@ const cut = (file, from, to) => {
 };
 const installGiftSave = (ctx, { storage = false } = {}) => {
   if (storage) vm.runInContext(cut('25-storage.jsx', 'const _memStore', '// ===== 数の入れ物'), ctx);
-  else vm.runInContext('var checkOtherTab = () => {}; var isOtherTabAhead = () => false; var probeStorageWritable = () => true;', ctx);
+  else vm.runInContext('var checkOtherTab = () => {}; var isOtherTabAhead = () => false;', ctx);
   vm.runInContext(cut('11-masu-progression.jsx', 'const saveStoredValuesOrRollback', 'const saveTranscendFruitPair'), ctx);
   vm.runInContext(cut('56-monhero-success-store.jsx', 'const msxSetOrThrow', 'const msxSaveRunNow'), ctx);
   vm.runInContext('var __asked = 0; var __askText = "", msxStorageAsk = (ng, text) => { if (ng === true) { __asked += 1; __askText = text; } };', ctx);

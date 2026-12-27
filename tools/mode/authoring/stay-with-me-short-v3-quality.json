@@ -999,7 +999,7 @@
     "readability": 99,
     "flow": 75,
     "variety": 91,
-    "difficultyFit": 100
+    "difficultyFit": 98
    },
    "musicality": {
     "onsetHitRate": 0.727,
@@ -1180,7 +1180,7 @@
     "chords": 103,
     "chordRuns": 3,
     "sweeps": 7,
-    "crosses": 1,
+    "crosses": 0,
     "accents": 12,
     "endFlicks": 3,
     "tapers": 14,
