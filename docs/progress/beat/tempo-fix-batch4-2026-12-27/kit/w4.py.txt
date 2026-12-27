@@ -1,0 +1,8 @@
+import json,os,sys,numpy as np
+from run2 import env,DT
+S=json.load(open('songs.json'));B=json.load(open('beats5.json'))
+for k in sys.argv[1:]:
+    y=np.nan_to_num(np.load('cache/'+os.path.basename(S[k]['audio'])+'.npz')['y'].astype(np.float32));E=env(y);T=len(E)*DT
+    V=lambda t:E[np.clip(((np.asarray(t)[:,None]+np.arange(-16,17,4.))/DT).astype(int),0,len(E)-1)].max(1)
+    H=np.array([t for t,h in B[k][1]['t'] if h]);H=H[H<T-2000];L=np.diff(H);h=H[:-1]
+    for d in (12,16):print(k,f'小節の{d}分',[round(float(V(h+L*i/d).mean()/E.mean()),2) for i in range(d)])

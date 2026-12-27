@@ -111,7 +111,7 @@ const measurePage = (rule) => {
   let chromium;
   try { ({ chromium } = require('playwright')); } catch { console.log('SKIP: playwright が無い'); process.exit(0); }
   const { quietBootSeed, updateNoticeSeed, oneTimeNoticeSeed } = require(path.resolve(root, 'tools/boot/quiet-boot-seed'));
-  const { MIME, STORY_IDS, INTRO_KEYS, seed, toHome, waitFaces, finishTalk } = require(path.resolve(root, 'tools/assistant/life-browser-shared'));
+  const { MIME, STORY_IDS, INTRO_KEYS, seed, toHome, waitFaces, finishTalk, openRooms, backToNow } = require(path.resolve(root, 'tools/assistant/life-browser-shared'));
   const server = http.createServer((req, res) => {
     const rel = decodeURIComponent(req.url.split('?')[0]).replace(/^\/+/, ''), file = path.join(root, rel);
     if (file.startsWith(root) && serveRev.serve(FROM_REV, root, file, res, MIME[path.extname(file).toLowerCase()])) return;
@@ -196,7 +196,7 @@ const measurePage = (rule) => {
       }
       if (hour >= 21) {
         await step('night-house', async () => {});
-        await step('night-room-sleep', () => click('[data-assistant-life-room="dra"]'), closeRoom);
+        await step('night-room-sleep', async () => { await openRooms(page); await click('[data-assistant-life-room="dra"]'); }, closeRoom);
         await step('night-room-awake', () => click('[data-assistant-life-room="momosuke"]'), closeRoom);
         await step('night-town', () => tab('where'));
         await ctx.close(); return;
@@ -204,16 +204,18 @@ const measurePage = (rule) => {
       await step('02-house-scroll-mid', () => scrollAny(0.5), () => scrollAny(0));
       await step('03-house-scroll-end', () => scrollAny(1), () => scrollAny(0));
       await step('05-tier-help', () => click('[data-assistant-life-tier-help]'), esc);
-      await step('06-diary', () => click('[data-assistant-life-board]'), closeSheets);
+      await step('06-rooms', () => openRooms(page)); // みんなの部屋(8人の部屋が並ぶ家の絵・2026-12-27 r1226-160)
+      await step('06-diary', async () => { await openRooms(page); await click('[data-assistant-life-board]'); }, closeSheets);
+      await backToNow(page);
       await step('07-watch', () => click('[data-assistant-life-today-act="watch"]'));
       await group(async () => {
-        await step('08-call', () => click('[data-assistant-life-today-act="call"]'));
+        await step('08-call', () => click('[data-alu-goal-kind="talk"]'));
       });
       await group(async () => {
-        await step('09-give', () => click('[data-assistant-life-today-act="give"]'));
+        await step('09-give', () => click('[data-alu-goal-kind="give"]'));
         await step('10-give-items', () => click('[data-assistant-life-gift-items-toggle]'));
       });
-      const room = (id) => click(`[data-assistant-life-room="${id}"]`);
+      const room = async (id) => { await openRooms(page); await click(`[data-assistant-life-room="${id}"]`); };
       // 部屋の「できること」は 話す・贈る・誘う のほかを「もっと見る」に畳んだ(2026-11-20 総点検 F-5)。見つからなければ開いてから押す
       const roomBtn = async (re) => { const b = () => page.locator('button:visible').filter({ hasText: re }).last(); if (!(await b().count())) { await page.locator('[data-assistant-life-room-more][aria-expanded="false"]:visible').first().click({ timeout: 2000 }).catch(() => {}); await page.waitForTimeout(300); } return b().click({ timeout: 4000 }); };
       await group(async () => {

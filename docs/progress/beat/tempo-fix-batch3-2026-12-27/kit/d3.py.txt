@@ -1,0 +1,16 @@
+import json,numpy as np,os
+from run2 import env,DT
+from curve import hits
+S=json.load(open('songs.json'))
+# FREEDOM: 一定222.22と仮定して、5秒ごとの位相(16分・拍)を打点から
+def phase(k,bpm,win,div,step):
+    z=np.load('cache/'+os.path.basename(S[k]['audio'])+'.npz');t,w=z['t'],z['w'];q=60000/bpm/div;o=[]
+    for a in np.arange(0,t[-1],step):
+        m=(t>=a)&(t<a+win)&(w>=np.median(w));x=t[m]
+        if len(x)<6:o.append((int(a/1000),None,0));continue
+        c=(w[m]*np.exp(2j*np.pi*x/q)).sum()/w[m].sum();o.append((int(a/1000),round(float(np.angle(c)/2/np.pi*q)%q,0),round(float(abs(c)),2)))
+    return q,o
+q,o=phase('freedom_dive',222.22,8000,2,6000);print('FD 8分',round(q,1),o)
+q,o=phase('freedom_dive',222.22,8000,4,6000);print('FD 16分',round(q,1),o)
+q,o=phase('walkure',162,12000,2,20000);print('WK 8分',round(q,1),o)
+d=json.load(open('c3-freedom_dive-222.24-800.json'));print('FD曲線',d['C'])

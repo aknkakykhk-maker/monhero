@@ -88,6 +88,7 @@
   "boot/save-state-pairing-check.js",
   "boot/item-view-transfer-check.js",
   "boot/soul-rank-backup-check.js",
+  "boot/item-write-guard-check.js",
   "boot/storage-quota-guard-check.js",
   "boot/story-after-battle-guide-check.js",
   "boot/ui-preferences-check.js",

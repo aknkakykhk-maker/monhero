@@ -236,6 +236,7 @@ const RELEASE_FLAGS = { speciesChallenge: SPECIES_CHALLENGE_PUBLIC_RELEASE, tact
   //   窓口が中継役を配ったのを確かめてから真にする。偽・失敗のあいだは表の名前のまま(56-assistant-life-masmon.jsx)
   assistantMasmonBattleBeta: true, // 2026-11-11 助手マスモンの対戦 β その1(端末の中の対戦・ミセカタ2)。社長「この文で」・ミハリと Fable の最終確認のあと真にした(本番の関数の通しは省く・社長の決め)
   assistantMasmonBattlePvp: true, // 2026-11-11 助手マスモンの対戦 β その2(フレンド対戦+ランキング)。タイセンの表と関数(masmon-pvp)が本番に入ったあと真にした(本番の通しは省く・社長の決め 2026-11-11)
+  assistantLifeNowHouse: true, // 2026-12-27 社長「この形で公開する」(r1226-160)。助手ライフの家の作り直し「今のふたり」段1(56-assistant-life-now.jsx・r1226-036)
   assistantLifeBody: true, // 2026-11-12 社長「この文で」・ミハリの最終確認の直し(#5575・#5597)とキズナ #5594 のあと公開。 助手の疲れ・ストレス・けが・病気と🏥病院(56-assistant-life-body.jsx・ナカヨシ)。社長の選択(窓口経由)のあと、ミハリと窓口の最終確認で真にする
   assistantLifePlan: true, // 2026-11-11 助手の行き先の予定(📅 今日の予定表・ナカヨシ19・台帳 #5301)。止め絵と更新履歴の「この文で」・ミハリ・Fable の確認のあと真にする
   assistantMasmonTrain: true, // 2026-11-11 助手のマスモンの修行と助手の成長(仕様書の第②段階・シュギョウ)。2026-11-11 ミハリの最終確認と直した所の確認(ミハリ3)が OK・更新履歴とヘルプは社長「この文で」で公開
@@ -509,7 +510,7 @@ const CHANGELOG_ALL_IDS = new Set(CHANGELOG_ENTRIES.map(entry => entry.id));
 // 本文の行が「■」で始まるときは、まとめた項目の中の見出し(元の項目の題)。見出しの字を返す(ほかは null)
 //   (2026-12-06 r1206-024 社長「似たジャンルはまとめたとこに書いたほうがいい」。同じ日・同じジャンルの項目を1件にまとめ、元の題を見出しに残す)
 const changelogItemHeading = (x) => (typeof x === 'string' && x.charAt(0) === '■' && x.length > 1 ? x.slice(1) : null);
-// 細かい直しの印(2026-12-23 社長「くだらないおしらせがけっこうあるよね」)。新しいお知らせの画面(51-news-board.jsx)では、その日の「細かい直し」1行にまとめ、NEW・赤い印・件数に数えない。
+// 細かい直しの印(2026-12-23 社長「くだらないおしらせがけっこうあるよね」)。お知らせの画面(51-news-board.jsx)では、NEW・赤い印・件数に数えず、その遊びの札の「前の更新」に並べる(2026-12-27 r1226-181)。
 //   今までの画面では、ふつうの項目と同じに出る。既読の保存も同じ
 const changelogIsMinor = entry => !!entry && entry.minor === true;
 const CHANGELOG_ID_OF_ALIAS = new Map();
@@ -1606,6 +1607,11 @@ const grantGiftOnce = (gifts, gift, now = Date.now()) => {
   return { granted:true, gifts:[next, ...list] };
 };
 
+// 前に読んだ一覧(before)より後に届いて、いまの保存(latest)にだけ在る物。これから書く一覧(next)に在る id は除く
+const giftsArrivedSince = (before, latest, next) => {
+  const known = new Set([before, next].flatMap(list => (Array.isArray(list) ? list : [])).map(g => g?.id));
+  return (Array.isArray(latest) ? latest : []).filter(g => g && !known.has(g.id));
+};
 const normalizeGiftRewards = (gift) => {
   if (!gift || !Array.isArray(gift.rewards) || gift.rewards.length === 0) return null;
   const supported = Object.keys(GIFT_REWARD_LABELS);

@@ -1,0 +1,2 @@
+. /tmp/claude-0/s/420217542812/scratchpad/env4.sh; ls monster-hero/data/rhythm-mode.js >/dev/null 2>&1 || node $S/k/asm.js monster-hero/data/rhythm-mode.js
+while read t b z n; do node tools/mode/rhythm-audio-analyze-v3.js --track $t --bpm $b --beat-zero $z --beats-per-bar $n --write > $S/an-$t.log 2>&1; echo "$t $? $(grep -E '格子への集まり|テンポ' $S/an-$t.log | tr '\n' ' ' | cut -c1-260)"; node tools/mode/rhythm-audio-layers-v3.js --track $t --write > $S/ly-$t.log 2>&1; echo "層 $?"; done < $S/py/cmd7.txt; echo end

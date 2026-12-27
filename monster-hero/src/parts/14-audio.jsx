@@ -1349,19 +1349,22 @@ const Audio_ = (() => {
   // 「何も届かないまま20秒」で打ち切って失敗にする。少しずつでも届いている間は、遅い電波でも切らない(全体の時間では切らない・ミハリ2の指摘)
   const AUDIO_STALL_MS = 20000;
   // 届いた中身を読む。少しでも届くたびに alive を呼ぶ(呼ぶ側の「何も届かない時間」の数え直し)
-  const readAudioBody = async (res, ac, alive, rest) => {
+  // note … どこまで届いたかの控え(MH_LOAD_PROGRESS)へ書く。曲の一部だけを読む時は渡さない
+  const readAudioBody = async (res, ac, alive, rest, note = () => {}) => {
     const reader = ac && res.body && typeof res.body.getReader === 'function' ? res.body.getReader() : null;
     // 届き方を見られない端末では、中身が届き終わるまで切らずに待つ(8秒の窓から戻れる)
     if (!reader) { rest(); return await res.arrayBuffer(); }
     // 置き場は1つだけ作り、届いた分を書き足す(細切れをためてからつなぐと、終わりに2曲ぶんのメモリが要る)
     const size = Number(res.headers && res.headers.get && res.headers.get('content-length'));
     let buf = new Uint8Array(size > 0 ? size : 1048576), n = 0;
+    note(0, size);
     for (;;) {
       alive();
       const { done, value } = await reader.read();
       if (done) break;
       if (n + value.length > buf.length) { const more = new Uint8Array(Math.max(buf.length * 2, n + value.length)); more.set(buf.subarray(0, n)); buf = more; }
       buf.set(value, n); n += value.length;
+      note(n, size);
     }
     return n === buf.length ? buf.buffer : buf.slice(0, n).buffer;
   };
@@ -1370,6 +1373,7 @@ const Audio_ = (() => {
   const fetchAudioBytes = async (url, signal) => {
     const far = typeof MH_ASSET_NET !== 'undefined' ? await MH_ASSET_NET.fetchBytes(url, AUDIO_CACHE_KEYS[url]) : null;
     if (far) return far;
+    if (typeof MH_LOAD_PROGRESS !== 'undefined') MH_LOAD_PROGRESS.drop(url); // 前に読み終えた時の数字を、返事が来るまで見せない
     const ac = typeof AbortController === 'function' ? new AbortController() : null;
     let timer = 0;
     const quit = () => { if (ac) ac.abort(); };
@@ -1381,8 +1385,8 @@ const Audio_ = (() => {
       let res = await get('force-cache');
       if (res.status === 404) res = await get('reload'); // 前に受けた 404 を、ブラウザが覚えていることがある(公開物から外した曲を戻した時に鳴るように)
       if (!res.ok) throw new Error(`audio fetch failed: ${res.status}`);
-      return await readAudioBody(res, ac, alive, () => clearTimeout(timer));
-    } finally { clearTimeout(timer); if (signal) signal.removeEventListener('abort', quit); }
+      return await readAudioBody(res, ac, alive, () => clearTimeout(timer), (got, size) => { if (typeof MH_LOAD_PROGRESS !== 'undefined') MH_LOAD_PROGRESS.set(url, got, size); });
+    } catch (e) { if (typeof MH_LOAD_PROGRESS !== 'undefined') MH_LOAD_PROGRESS.drop(url); throw e; } finally { clearTimeout(timer); if (signal) signal.removeEventListener('abort', quit); }
   };
   const loadBuffer = (key, data = null, sceneBgm = false, rhythm = false) => {
     if (buffers.has(key)) return Promise.resolve(buffers.get(key));
@@ -1859,6 +1863,13 @@ const Audio_ = (() => {
   // 「running なのに時計が止まっている」「resume しても戻らない」状態は、
   // いまのAudioContextを捨てて新しく作る以外に戻す手がない(Androidで実際に起きる)。
   // 音ゲーの演奏中だけは作り直さない(鳴っている曲のハンドルが死に、譜面とずれるため)。
+  // 演奏の前に出口が死んでいた時の直し。止まったまま(時計だけ動かない)なら作り直す。眠っている・取り上げられている出口は、押した処理の外で作り直しても
+  // iPhone では鳴らないので、次のタップで作り直す印だけ付ける。演奏・試聴が鳴っている間は何もしない(2026-12-27)
+  const healBeforeRhythm = async () => {
+    if (activeRhythmGains.size || pageHidden || !audioCtx) return false;
+    if (audioCtx.state === 'running') { await rebuildAudioCtx(); if (audioCtx && audioCtx.state === 'running') return true; }
+    healOnGesture = true; return false;
+  };
   const rebuildAudioCtx = async (quest = null) => {
     if (activeRhythmGains.size) return false;
     const old = audioCtx, resumeKey = currentKey;
@@ -2497,6 +2508,16 @@ const Audio_ = (() => {
         // autoStart:false で用意したぶんを鳴らし始める(atMs があればその位置から・無ければ頭から)。
         // すでに鳴っている・止めたあとなら何もしない(二重に鳴らさない)
         start:()=>{if(playing||stopped||naturallyEnded)return playing;return startSource(startAt);},
+        // 用意した曲を、いまの出口で鳴らせるか。用意してから鳴らすまでの数秒(幕と 3・2・1)の間に、触った時・表へ戻った時の直しが出口を作り直すと、
+        // この曲は閉じた古い出口に残る。そのまま鳴らすと、つなぐ所で失敗し、曲も譜面も 0:00 のまま止まる(2026-12-27)
+        usable:()=>!stopped&&ctx===audioCtx&&ctx.state!=='closed',
+        // 上に加えて、出口の時計が本当に進んでいるか。画面を隠している間は時計を見ない
+        clockMoves:async(limitMs=850)=>{
+          const mine=()=>!stopped&&ctx===audioCtx&&ctx.state!=='closed';
+          if(!mine())return false; if(pageHidden)return true;
+          if(ctx.state!=='running')resumeAudioCtxNoWait();
+          return await questClockMoves({current:()=>mine()&&!pageHidden},limitMs)||(pageHidden&&mine());
+        },
         questValid: quest ? canStartQuest : null,
         // 用意に成功しても、最後の確認や実際の発音までに止まることがある。
         // この番だけが発音を始められたときに限り、復帰後の確認を済んだ扱いにする。
@@ -3303,7 +3324,7 @@ const Audio_ = (() => {
     enabled,
     ambient: { kind: nvAmb.kind, clockOnClockBus: !!nvAmb.clockOnClockBus },
   });
-  return { prepareQuestClip, keepQuestClips, dropQuestParts, hasQuestClip, isQuestPartKept, isQuestNetFull: () => questNet >= QUEST_NET_MAX, questClipStart: (id) => { const c = questClips.get(id); return c && c.buffer ? c.startSec : null; }, questWholeSong: () => (questWhole ? questWhole.url : null), setBgmScene, setAmbientUnder, primeBGM, releaseSE, playSeFileAt, nvAmbient, playBeatQuestPrologueVocal, nvSynthOut, setNovelVolume, novelOutLevels, nvMeter, novelVolume: () => (nvVol ? { ...nvVol } : null), currentBgmKey: () => currentKey, previewingKey: () => previewKey, audioUrl: audioUrlWithKey, isBackgroundSeQuiet, uiBusSeList: () => [...UI_BUS_SE], setVideoHold, videoGain, setStoryEndFade, setStoryOpenFade, playSeFile, fgPlaySeFile, preloadSE, playBGM, fadeToBGM, fadeOutBGM, stopBGM, setBgmOnce, startRhythmTrack, previewBGM, stopPreview, setEnabled, isEnabled, setSeVolume, setUiSeVolume, uiSeVolume, uiTap, uiSeState, setBgmVolume, unlock, resumeIfNeeded, setPageHidden, preloadBGM, prepareBGM, prepareSE, playJingle, ensurePlaying, isContextRunning, diagnose, heldAudioMB, playTestTone, repair, se, fgSe, setBackgroundSeQuiet };
+  return { healBeforeRhythm, prepareQuestClip, keepQuestClips, dropQuestParts, hasQuestClip, isQuestPartKept, isQuestNetFull: () => questNet >= QUEST_NET_MAX, questClipStart: (id) => { const c = questClips.get(id); return c && c.buffer ? c.startSec : null; }, questWholeSong: () => (questWhole ? questWhole.url : null), setBgmScene, setAmbientUnder, primeBGM, releaseSE, playSeFileAt, nvAmbient, playBeatQuestPrologueVocal, nvSynthOut, setNovelVolume, novelOutLevels, nvMeter, novelVolume: () => (nvVol ? { ...nvVol } : null), currentBgmKey: () => currentKey, previewingKey: () => previewKey, audioUrl: audioUrlWithKey, isBackgroundSeQuiet, uiBusSeList: () => [...UI_BUS_SE], setVideoHold, videoGain, setStoryEndFade, setStoryOpenFade, playSeFile, fgPlaySeFile, preloadSE, playBGM, fadeToBGM, fadeOutBGM, stopBGM, setBgmOnce, startRhythmTrack, previewBGM, stopPreview, setEnabled, isEnabled, setSeVolume, setUiSeVolume, uiSeVolume, uiTap, uiSeState, setBgmVolume, unlock, resumeIfNeeded, setPageHidden, preloadBGM, prepareBGM, prepareSE, playJingle, ensurePlaying, isContextRunning, diagnose, heldAudioMB, playTestTone, repair, se, fgSe, setBackgroundSeQuiet };
 })();
 
 // 押したボタンの種類(Audio_.uiTap に渡す名前)。画面ごとに書かず、ここ1か所で見分ける。

@@ -20,7 +20,7 @@ const assistantLifeTypedGroupName = (g, nameOf) => {
 
 function AssistantLifeHouseTyped({ land = false, life, ids, metSet, look, rooms, diary, peerSt, nameOf, tabs, tab = 'house', onTab, onBack,
   unwatched = [], onWatch, tier = null, note = '', top = null, guideOn = false, onGuide = null, onGuideClose = null, dailyCard = null, planBand = null,
-  onTalk, onGive, onPlay, onRoom, onBoard, onRelView, result = null, onResultClose, profileList = null }) {
+  onTalk, onGive, onPlay, onRoom, onBoard, onRelView, result = null, onResultClose, profileList = null, now = null }) {
   const [goal, setGoal] = React.useState(() => (typeof assistantLifeGoalView === 'function' ? assistantLifeGoalView() : null));
   const [openDaily, setOpenDaily] = React.useState(false);
   const [openNow, setOpenNow] = React.useState(false);
@@ -39,8 +39,8 @@ function AssistantLifeHouseTyped({ land = false, life, ids, metSet, look, rooms,
     : <AluNextReward rest={null} text="見る・話す・贈るで仲良し度が上がると、ごほうびが届きます" />;
   // 📖 紹介(r1119-114 社長「家の上に📖ボタン」): 次のごほうびの右に置き、押すと助手全員の紹介の一覧(前の「📖 紹介」のタブと同じ物)を窓で開く
   const showHouseGuide = homeRefreshOn() && metSet.has('momosuke');
-  const head = rf ? <RfLifeReward rest={near ? near.remain : null} guide={showHouseGuide} onList={profileList ? () => setOpenProfile(true) : null}
-    text={near ? `${nameOf(near.id)}の仲良し度 Lv${near.nextLv}${near.opens.length ? ` → ${near.opens.join('・')}` : ''}` : '見る・話す・贈るで仲良し度が上がると、ごほうびが届きます'}/>
+  const rewardText = near ? `${nameOf(near.id)}の仲良し度 Lv${near.nextLv}${near.opens.length ? ` → ${near.opens.join('・')}` : ''}` : '見る・話す・贈るで仲良し度が上がると、ごほうびが届きます';
+  const head = rf ? <RfLifeReward rest={near ? near.remain : null} guide={showHouseGuide} onList={profileList ? () => setOpenProfile(true) : null} text={rewardText}/>
     : profileList || showHouseGuide ? (
     <div style={{ display: 'flex', gap: 8, alignItems: 'stretch', flex: 'none' }} data-assistant-life-house-head>
       <div style={{ flex: 1, minWidth: 0 }}>{reward}</div>
@@ -54,8 +54,8 @@ function AssistantLifeHouseTyped({ land = false, life, ids, metSet, look, rooms,
     const landArt = box.wide && land;
     const width = rf ? Math.min(box.wide ? box.w : box.w + 24, 640) : assistantLifeTypedArtWidth(box, landArt);
     return (
-      <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: box.wide ? '100%' : undefined, padding: rf ? '6px 0 0' : '6px 0' }} data-assistant-life-top-house data-look={rf ? look : undefined}>
-        <AssistantLifeHouseArt width={width} land={landArt} look={look} rooms={rooms} metSet={metSet} onOpen={onRoom} diary={diary} pop={false} onBoard={onBoard} life={life} peerSt={peerSt} v2 grid4={!landArt} typed artH={rf && box.wide ? box.h - 6 : 0} />
+      <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: box.wide ? '100%' : undefined, padding: rf ? (box.fill ? 0 : '6px 0 0') : '6px 0' }} data-assistant-life-top-house data-look={rf ? look : undefined}>
+        <AssistantLifeHouseArt width={width} land={landArt} look={look} rooms={rooms} metSet={metSet} onOpen={onRoom} diary={diary} pop={false} onBoard={onBoard} life={life} peerSt={peerSt} v2 grid4={!landArt} typed artH={rf && box.wide ? box.h - 6 : 0} fillH={box.fill || 0} />
       </div>);
   };
   const g0 = unwatched[0];
@@ -100,28 +100,9 @@ function AssistantLifeHouseTyped({ land = false, life, ids, metSet, look, rooms,
         <AluBtn onClick={() => setOpenProfile(false)} data-assistant-life-house-profile-back style={{ width: '100%' }}>🏡 家に戻る</AluBtn>
       </AluSheet>
     </div>) : null;
-  // 主ボタン: 厚い桃の板(手本の部屋の「話す」と同じ形・r1205-045)。上がる物は言葉で
-  const goBtn = (
-    <PlateButton tone="pink" wide className="alu-go-plate" style={{ flex: 'none' }} onClick={() => { if (g0 && onWatch) onWatch(); }} disabled={!g0} gain={g0 ? '友情+' : ''} data-alu-go data-assistant-life-today-act="watch">
-      {g0 ? `${assistantLifeTypedGroupName(g0, nameOf)}を見る` : '次の時間に見られます'}
-    </PlateButton>);
-  // 背の低い縦(320×568 など)は、切り欠き(上47px・下34px)で帯とタブが太り、家の絵の下の主なボタンが最初の画面に入らない。
-  //   主なボタンを「次のごほうび」のすぐ下(家の絵の上)へ(家の絵を小さくすると部屋の札が切れる・2026-11-22)
-  const low = typeof window !== 'undefined' && window.innerHeight < 640 && window.innerWidth <= window.innerHeight;
-  return (
-    <AluFrame title="家" onBack={onBack} tab={tab} onTab={onTab} tabs={tabs} head={low ? <>{head}{rf ? <RfLifeBase go={goBtn}/> : goBtn}</> : head} scene={scene} overlay={resultNode || profileNode || guideNode} data-assistant-life-typed-house="1">
-      {top}
-      {note ? <div className="alu-card alu-t" data-assistant-life-note>{note}</div> : null}
-      {rf ? <><RfLifeBase go={low ? null : goBtn} view={goal} onKind={(k) => { const f = kindGo[k]; if (f) f(); }} extra={tier ? `${tier.label} 友情×${tier.mult}` : null}/>
-        {dailyCard ? <div data-assistant-life-typed-daily><PlateButton thin wide onClick={() => setOpenDaily(v => !v)} aria-expanded={openDaily}>{`7日のごほうび ${openDaily ? '▲' : '▼'}`}</PlateButton>{openDaily ? <div className="alu-card" style={{ marginTop: 8 }}>{dailyCard}</div> : null}</div> : null}</> : null}
-      {rf || low ? null : goBtn}
-      {rf ? null : <AluGoalCard view={goal} onKind={(k) => { const f = kindGo[k]; if (f) f(); }}
-        extra={tier ? `${tier.label} 友情×${tier.mult}` : null}
-        below={dailyCard ? (
-          <div style={{ marginTop: 8 }} data-assistant-life-typed-daily>
-            <PlateButton thin wide onClick={() => setOpenDaily(v => !v)} aria-expanded={openDaily}>{`7日のごほうび ${openDaily ? '▲' : '▼'}`}</PlateButton>
-            {openDaily ? <div style={{ marginTop: 8 }}>{dailyCard}</div> : null}
-          </div>) : null} />}
+  // 主ボタンより下に並ぶ物(今日あったこと・予定・みんなの今・見かた)と、7日のごほうび。「今のふたり」の画面(56-assistant-life-now.jsx)も、下に同じ物を並べる
+  const daily = dailyCard ? <div data-assistant-life-typed-daily><PlateButton thin wide onClick={() => setOpenDaily(v => !v)} aria-expanded={openDaily}>{`7日のごほうび ${openDaily ? '▲' : '▼'}`}</PlateButton>{openDaily ? <div className="alu-card" style={{ marginTop: 8 }}>{dailyCard}</div> : null}</div> : null;
+  const tail = (<>
       <div className="alu-card" data-assistant-life-typed-diary>
         <div className="alu-h">今日あったこと</div>
         {items.length ? <AssistantLifeDiaryList inHouse items={items} onScene={onRelView ? (tid, how) => onRelView(tid, how || null) : null}/>
@@ -139,8 +120,35 @@ function AssistantLifeHouseTyped({ land = false, life, ids, metSet, look, rooms,
             action={<PlateButton thin onClick={() => onRoom(id)} data-assistant-life-v2-status-id={id}>部屋へ</PlateButton>} />;
         }) : null}
       </div>
-      {onGuide ? (
+      {onGuide && !(now && now.first) ? (
         <div data-assistant-life-typed-guide-row><PlateButton thin wide onClick={onGuide} data-assistant-life-guide-open>助手ライフの見かた</PlateButton></div>) : null}
+    </>);
+  // 「今のふたり」の最初の画面(印 assistantLifeNowHouse・56-assistant-life-now.jsx)。印が切なら now は null で、下の今の並びのまま
+  if (now) return <AssistantLifeNowHouse {...now} onDaily={dailyCard ? () => setOpenDaily(true) : null} {...{ land, life, ids, metSet, look, peerSt, nameOf, tabs, tab, onTab, onBack, unwatched, onWatch, note, top, onGuide, onGive, onRoom, near }}
+    houseScene={scene} more={<><RfLifeBase view={goal} onKind={(k) => { const f = kindGo[k]; if (f) f(); }} extra={tier ? `${tier.label} 友情×${tier.mult}` : null}/><RfLifeReward rest={near ? near.remain : null} text={rewardText}/>{daily}{tail}</>} onProfile={profileList ? () => setOpenProfile(true) : null} overlay={resultNode || profileNode || guideNode}/>;
+  // 主ボタン: 厚い桃の板(手本の部屋の「話す」と同じ形・r1205-045)。上がる物は言葉で
+  const goBtn = (
+    <PlateButton tone="pink" wide className="alu-go-plate" style={{ flex: 'none' }} onClick={() => { if (g0 && onWatch) onWatch(); }} disabled={!g0} gain={g0 ? '友情+' : ''} data-alu-go data-assistant-life-today-act="watch">
+      {g0 ? `${assistantLifeTypedGroupName(g0, nameOf)}を見る` : '次の時間に見られます'}
+    </PlateButton>);
+  // 背の低い縦(320×568 など)は、切り欠き(上47px・下34px)で帯とタブが太り、家の絵の下の主なボタンが最初の画面に入らない。
+  //   主なボタンを「次のごほうび」のすぐ下(家の絵の上)へ(家の絵を小さくすると部屋の札が切れる・2026-11-22)
+  const low = typeof window !== 'undefined' && window.innerHeight < 640 && window.innerWidth <= window.innerHeight;
+  return (
+    <AluFrame title="家" onBack={onBack} tab={tab} onTab={onTab} tabs={tabs} head={low ? <>{head}{rf ? <RfLifeBase go={goBtn}/> : goBtn}</> : head} scene={scene} overlay={resultNode || profileNode || guideNode} data-assistant-life-typed-house="1">
+      {top}
+      {note ? <div className="alu-card alu-t" data-assistant-life-note>{note}</div> : null}
+      {rf ? <><RfLifeBase go={low ? null : goBtn} view={goal} onKind={(k) => { const f = kindGo[k]; if (f) f(); }} extra={tier ? `${tier.label} 友情×${tier.mult}` : null}/>
+        {daily}</> : null}
+      {rf || low ? null : goBtn}
+      {rf ? null : <AluGoalCard view={goal} onKind={(k) => { const f = kindGo[k]; if (f) f(); }}
+        extra={tier ? `${tier.label} 友情×${tier.mult}` : null}
+        below={dailyCard ? (
+          <div style={{ marginTop: 8 }} data-assistant-life-typed-daily>
+            <PlateButton thin wide onClick={() => setOpenDaily(v => !v)} aria-expanded={openDaily}>{`7日のごほうび ${openDaily ? '▲' : '▼'}`}</PlateButton>
+            {openDaily ? <div style={{ marginTop: 8 }}>{dailyCard}</div> : null}
+          </div>) : null} />}
+      {tail}
     </AluFrame>);
 }
 

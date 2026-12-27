@@ -100,13 +100,13 @@ node tools/build.js --check
 | `run-checks-common-window.js` | どの画面にも出る窓・共通の部品を変えたかを見分け、画面の種類ごとの代表の検査を足す(`run-checks.js --changed` が使う) |
 | `node run-checks.js --changed --plan` | 手元の直近14日の実測（最近3回の中央値）を時間の見積もりに使う。毎回の検査で5秒以上の物やブラウザを使う物はPRにも全件残し、手元では必須・錠・直接変更等を優先。新曲は追加IDごとの譜面と音量を手元で、全曲検査と重さの比較をPRで実行。手元ですべて実行するには `--full`。 |
 | `node ci-always.js 4` | CI の build で `run-checks.js --area always --no-server` を同じ機械で分担。どの組の失敗・検査の漏れも NG。単独実行の指定があるときは全件を直列で実行。 |
-| `wide-checks-merge.js` | CI の広い検査を4台に分けて回した結果(`run-checks.js --shard i/4 --json`)を1つの `wide-checks.json` にまとめ、台の欠け・漏れ・重複・失敗を NG にする(2026-12-07 r1207-018)。 |
+| `wide-checks-merge.js` | CI の広い検査を台(ふつう4・束は8)に分けて回した結果(`run-checks.js --shard i/台数 --json`)を1つの `wide-checks.json` にまとめ、台の欠け・漏れ・重複・失敗を NG にする(2026-12-07 r1207-018)。 |
 | `node site-proof-trial.js <作業場所>` | PRの広い検査と並行して、生成物を持ち込まず配信版を作り直し、現行版と全件を照合。リポジトリ外にまだ存在しないディレクトリを指定する。公開先や通常のビルドには書き込まない。 |
 | `site-proof.js` | 配信物の全ファイルのパス、長さと内容を照合する。 |
 | `site-time.js` | 変更の履歴から各台で同じ配信日時を決める。 |
 | `site-revision.js` | 以前の版の配信物を取り出し、移行後の版はその版の編集元と道具で別に作り直す。 |
 | `site-release.js` | 編集元の書き戻し、配信物の過不足と更新のお知らせの版を調べ、照合表を残す。 |
-| `site-shards.js` | PR と夜の検査で、4台の配信一覧を照合する。 |
+| `site-shards.js` | PR と夜の検査で、回した台すべての配信一覧を照合する。台の数を必ず渡す(PR は8・夜は4)。 |
 | `site-revision-check.js` | 更新時刻・HTML・照合表の検査。欠落や浅い履歴を検出できるかも試す。 |
 | `site-migrate.js` | [旧方式の作業枝の移行](../docs/rules/SITE_BUILD.md)で手書きHTMLの統合案を出す。 |
 | `main-failures.js` | main のビルドと夜の検査から修正依頼を GitHub Issues に起票・更新。担当部はコメントに担当と PR を残す。手元の失敗は gh で36時間以内の夜間結果と照合し、検査名と失敗行（数字を含む）が一致したときだけ表示。通信不可でも終了コード・既存の例外一覧は変えない。 |
