@@ -18,6 +18,7 @@ const box = {
   beatQuestFieldParty: () => party.party, beatQuestEquipOf: () => party.equip,
   beatQuestArmGiftLate: async () => false, // あとで渡す武器は beat-quest-arm-gift-check.js が見る。ここでは渡す物が無い端末として回す
   beatQuestStarterJoinFor: () => joins, beatQuestStoryMark: async () => p, beatQuestStoryIdOf: () => '',
+  beatQuestSongEarly: () => {}, // 最初の曲の先読み。通信だけの仕事で、戦いの始まり方には関わらない
   beatQuestPlayStory: (_id, done) => { seen++; done(); },
   BEAT_QUEST_STORE: { get: () => ({ starter: { pick: 'Mocchi' }, battle }), update: async (fn) => { const r = fn({ starter: { pick: 'Mocchi' }, battle }); if (!r) return false; battle = r.battle; return true; } },
 };

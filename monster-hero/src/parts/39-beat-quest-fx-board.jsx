@@ -26,10 +26,10 @@ const beatQuestFxRowOf = (p) => {
     case 'stage': return { who: 'all', what: '技のたびガッツ', v: `+${a}`, t: b, ic: 'guts' };
     case 'relay': return { who: 'we', what: '続く相手の技', v: `+${pc(a)}`, t: b, ic: 'up' };
     case 'wall': return { who: 'all', what: '次に受ける攻撃', v: `−${pc(a)}`, t: 0, ic: 'guard' };
-    case 'unbare': return { who: 'we', what: '守りを捨てずに', v: '撃てた', t: 0, ic: 'guard' };
-    case 'free': return { who: 'we', what: 'ライフを払わずに', v: '撃てた', t: 0, ic: 'life' };
+    case 'unbare': return { who: 'we', what: '次に受けるダメージ', v: '増えない', t: 0, ic: 'guard' };
+    case 'free': return { who: 'we', what: '払うライフ', v: 'なし', t: 0, ic: 'life' };
     case 'bloomUp': return { who: 'all', what: '花が咲いて始まる', v: `${a}輪`, t: 0, ic: 'life' };
-    case 'bloom': return { who: 'all', what: '5輪で返す花が', v: '咲く', t: 0, ic: 'life' };
+    case 'bloom': return { who: 'all', what: '5輪で返す花', v: '咲く', t: 0, ic: 'life' };
     case 'stop': return foe('次の番', '止まる', 0, 'stop');
     case 'foeTaken': return foe('受けるダメージ', `+${pc(a)}`, b, 'up');
     case 'foeAtk': return foe('攻撃', `−${pc(a)}`, b);
