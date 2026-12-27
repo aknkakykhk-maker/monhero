@@ -7,7 +7,7 @@ const BEAT_QUEST_FOE_STAGE = (() => {
   return Object.freeze({
     BqStory1: z(1, 'crumb', [1, .62, .20], .38),
     BqStory2: z(2, 'goo', [1, .52, .34], .38),
-    BqStory3: z(3, 'petal', [1, .66, .26], .48, { up: 5 }),
+    BqStory3: z(3, 'petal', [1, .66, .26], .48, { up: 9 }),
     BqStory4: z(4, 'vane', [1, .42, .62], .3, { prop: Object.freeze({ x: 76.3, y: 17.8, w: 52 }) }),
     BqStory5: z(5, 'gaze', [1, .70, .20], .38),
     BqStory6: z(6, 'ghost', [1, .62, .20], .38),
