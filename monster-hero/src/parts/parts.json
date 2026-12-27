@@ -661,6 +661,14 @@
       "role": "ビートクエストの合体技で使うエイキの体。立ち絵を体・そで・すそ・刀・房・肩当てに分け、腕と刀を振り、布をなびかせる(beatQuestEikiRig)。曲げる道具は 39-beat-quest-combo-rig-undine.jsx"
     },
     {
+      "file": "39-beat-quest-combo-rig-pixie.jsx",
+      "role": "ビートクエストの合体技で使うピクシーの体。立ち絵を体・左右の腕・左右の翼に分け、同じ頂点を共有する面で、腕・翼・しっぽ・脚をなめらかに曲げる(beatQuestPixieArt・beatQuestPixieKit)"
+    },
+    {
+      "file": "39-beat-quest-combo-rig-kuromy.jsx",
+      "role": "ビートクエストの合体技で使うクロミーの体。立ち絵は1枚のまま、日傘・耳・しっぽ・相棒の足を、なめらかに動かす(beatQuestKuromyKit)"
+    },
+    {
       "file": "39-beat-quest-combo-rig-gift.jsx",
       "role": "合体技の場面で使う、贈り物の箱(ふた・正面・横・中に分けて、はじけ飛ばせる)と、敵を閉じこめる氷のかたまり"
     },
@@ -787,6 +795,10 @@
     {
       "file": "39-beat-quest-combo-s-d53.jsx",
       "role": "ビートクエストの合体技の場面 d53(ウンディーネ + エイキ)。月の湖が鏡になり、水に映ったエイキが、下から一緒に斬る。表への登録は 39-beat-quest-combo-scene.jsx"
+    },
+    {
+      "file": "39-beat-quest-combo-s-d12.jsx",
+      "role": "ビートクエストの合体技の場面 d12(ピクシーとクロミー)。白い光と黒い音符で敵をはさんで押し合い、半分白・半分黒の大きな玉がはじける"
     },
     {
       "file": "39-beat-quest-combo-s-d45.jsx",
