@@ -20,7 +20,7 @@ const CALLS = {
   beatQuestGcCraftGo: '防具とアクセを作る', beatQuestGcPlusGo: '防具とアクセの強化', beatQuestGcFuseGo: '防具とアクセを重ねる', beatQuestGcLootGo: '防具とアクセを素材で重ねる', beatQuestGcMoveGo: '防具とアクセの刻印を移す', beatQuestAiMoveGo: '武器の刻印を移す', beatQuestPerkGo: '節目の能力', beatQuestStoryMark: 'お話の印',
   beatQuestTurnRest: '-今週のボスの魂と同じ beatQuestTurnResolve', beatQuestExUse: '-同じ beatQuestTurnResolve', beatQuestTurnIdle: '-同じ beatQuestTurnResolve', beatQuestFinishBattle: '-経験値と自己ベストを足すだけ(今は使っていない前の戦い)',
   beatQuestArmGrow: '-入口。中身は上の武器の3つ', beatQuestForgeApply: '-入口。中身は上の装備と前の武器', beatQuestGcDo: '-入口。中身は上の防具とアクセ', beatQuestGcGrow: '-入口。中身は上の防具とアクセ',
-  beatQuestLapBegin: '-戦いを始める(保存しない)', beatQuestLapGo: '-次の1戦(保存しない)', beatQuestTurnBegin: '-戦いを始める(保存しない)', beatQuestRunAdvance: '-次の1戦(保存しない)', beatQuestStoryBegin: '-戦いを始める(保存しない)', beatQuestTurnClose: '-戦いを閉じる(保存しない)', beatQuestSkipDrop: '-受け取らずに進む(保存しない)', beatQuestStoryFinish: '-結果の札(保存しない)', beatQuestTripSettle: '-遠征のおまけを渡した印(戦いの中だけ・保存しない)。周は遠征の入口が入れる',
+  beatQuestLapBegin: '-戦いを始める(保存しない)', beatQuestLapGo: '-次の1戦(保存しない)', beatQuestTurnBegin: '-戦いを始める(保存しない)', beatQuestRunAdvance: '-次の1戦(保存しない)', beatQuestStoryBegin: '-戦いを始める(保存しない)', beatQuestResumeGo: '-途中で閉じた話の戦いを組み直す(保存しない・39-beat-quest-resume.jsx)', beatQuestTurnClose: '-戦いを閉じる(保存しない)', beatQuestSkipDrop: '-受け取らずに進む(保存しない)', beatQuestStoryFinish: '-結果の札(保存しない)', beatQuestTripSettle: '-遠征のおまけを渡した印(戦いの中だけ・保存しない)。周は遠征の入口が入れる',
   beatQuestSetLook: '-見た目', beatQuestLookAskDone: '-名前と色を聞き終えた印(隊の記録だけ・39-beat-quest-starter.jsx)', beatQuestArmSet: '-持ち方', beatQuestArmLock: '-鍵', beatQuestComboSeen: '-見た印', beatQuestSetTechs: '-技の付け方', beatQuestEquip: '-着け方', beatQuestEquip5: '-着け方', beatQuestEquipAuto5: '-着け方', beatQuestEquipAuto: '-着け方', beatQuestWield: '-持ち方', beatQuestWieldSub: '-持ち方', beatQuestSetGearLock: '-鍵', beatQuestUiPatch: '-画面の設定',
   beatQuestStarterSave: '-相棒と隊(B: 記録だけ)', beatQuestStarterJoinSave: '-仲間が入った印', beatQuestRankFlush: '-送った印', beatQuestTavernChoose: '-酒場。自分の「元へ戻す」印を持ち、袋には触らない(beat-quest-tavern-recovery-check)',
 };
@@ -28,7 +28,8 @@ const CALLS = {
   const files = fs.readdirSync(DIR).filter((f) => f.endsWith('.jsx')), code = (f) => fs.readFileSync(path.join(DIR, f), 'utf8').split('\n').map((l) => l.replace(/^\s*\/\/.*$/, '')), out = [], calls = new Set(), unknown = [];
   // 部品の外の書き込み。ここに足す前に、BEAT_QUEST_STORE.update で書けないかを考える
   //   PLAY(技の演出の3段)と WIELD_SEE(武器を見せるか)は、見た目だけの1つのキー。持ち物と一緒に書く物ではなく、記録を読む前の画面でも替えられるように、ここで書く
-  const FREE = [/^storeSet\(BEAT_QUEST_PLAY_KEY,/, /^storeSet\(BEAT_QUEST_WIELD_SEE_KEY, BEAT_QUEST_WIELD_SEE\.raw,/, /^storeSet\(BEAT_QUEST_TRAIN_INTRO_KEY,/, /^storeSet\(BEAT_QUEST_TUTORIAL_KEY,/, /^storeSet\(k, null\)/, /^storeSet\(k, v\),/, /^window\.storage\.set\(key, raw, false\)/, /^window\.localStorage\.setItem\(key, raw\)/];
+  //   RESUME(途中で閉じた話の続き・12/27)は、無くても話の始めからになるだけの覚え書き。まとめ書きに入れると、これが書けない時に進み具合や持ち物の保存まで止まるので、別に書く。持ち物・経験値は書かない(beat-quest-resume-check)
+  const FREE = [/^storeSet\(BEAT_QUEST_RESUME_KEY, next\)/, /^storeSet\(BEAT_QUEST_PLAY_KEY,/, /^storeSet\(BEAT_QUEST_WIELD_SEE_KEY, BEAT_QUEST_WIELD_SEE\.raw,/, /^storeSet\(BEAT_QUEST_TRAIN_INTRO_KEY,/, /^storeSet\(BEAT_QUEST_TUTORIAL_KEY,/, /^storeSet\(k, null\)/, /^storeSet\(k, v\),/, /^window\.storage\.set\(key, raw, false\)/, /^window\.localStorage\.setItem\(key, raw\)/];
   for (const f of files) {
     let top = ''; const mine = /^39-beat-quest|^80-screen-rhythm-quest/.test(f);
     code(f).forEach((l, i) => {
