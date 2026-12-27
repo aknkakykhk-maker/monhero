@@ -14,6 +14,20 @@ const grown = (state) => async (s) => { await s.page.evaluate((g) => {
   __S.masuMons[1]((l) => l.map((m) => (m.id === 'shot-0' ? { ...m, soulRankStage: 2, soulPointMaxReachedLevel: 560, soulPointBonus: 3, soulTraitLevels: { critRate: 3 }, levelCap: 700, transcended: true, transcendPoints: 24, transcendStatPoints: { hp: 6, atk: 4, def: 0, guts: 0 } } : m)));
   __S.masuMonDetail[1]({ ...__S.masuMons[0].find((m) => m.id === 'shot-0') }); __S.gameState[1](g);
 }, state); await s.page.waitForTimeout(1300); };
+// レイド画面は、場面ごとにホームから入り直す(場面の始めにホームへ戻されるため)
+const raidTop = async (s) => { s.lookAt = ''; await at('raid-top')(s); };
+// レイドのランキングに並べる仮の記録(にせの Supabase の表に入れるだけ。自分は4位)
+const raidRanks = async (s) => {
+  const me = await s.page.evaluate(() => ensureBreederId()), t = s.supabase.tables;
+  const names = ['あかつき', 'ルナ', 'マックス', '', 'コタロウ', 'あいうえおかきくけこ', 'そら', 'ミント', 'ゆず', 'かえで', 'はやて', 'ポン太'], ids = names.map((_n, i) => (i === 3 ? me : `look-raid-${i}`));
+  const rows = ids.map((id, i) => ({ event_id: 'raid_xmas_2026', kind: 'a', tier: 1, breeder_id: id, total_damage: Math.round(12345678 / (1 + i * 0.35)), max_damage: Math.round(1234567 / (1 + i * 0.2)), last_hit_at: `2026-12-20T00:00:${10 + i}Z` }));
+  for (const name of ['raid_jack_contributions', 'raid_jack_a_ranking', 'raid_jack_b_ranking', 'raid_jack_max_hit_ranking', 'raid_jack_max_hit_by_tier', 'raid_jack_source_ranking', 'raid_jack_source_by_tier']) t.set(name, rows);
+  t.set('breeder_profiles', ids.map((id, i) => ({ breeder_id: id, user_name: names[i] || 'モンヒロくん', icon: '', profile_frame: '' })));
+  await s.page.evaluate(() => ensureBreederProfiles('look', { force: true }));
+  await raidTop(s);
+};
+// レイドの結果に出す仮の数(状態だけ。送らない)
+const raidResultKit = () => { window.raidResult = (o) => ({ ev: 'xmas', kind: 'a', tierIndex: 1, tierName: raidXmasTierAt('a', 1).name, reason: 'turns', damage: 234567, defeated: false, turns: 10, levelUps: 3, growths: 9, outcome: 'sent', opened: false, eventId: RAID_XMAS_EVENT.id, lifeLeft: 16005433, quickAward: null, hitId: 'look', ...o }); };
 const SCENES = [
   // ---- 共通の窓(手本) ----
   S('confirm', '共通の確認(askConfirm)', { ok: true, set: { confirmRequest: { title: 'この部屋を出ますか？', message: '出ると、いまの並びは元に戻せません。', confirmLabel: '出る', resolve: null } } }),
@@ -117,7 +131,14 @@ const SCENES = [
   S('card-result', '対戦の結果 → 下のボタン', { before: at('card-top'), run: () => {
     __S.result[1]({ demo: true, outcome: 'win', reward: 10, opened: null, saved: true, who: 'mua', level: 'normal', loops: 1, quick: null, facts: {}, talk: null, replay: 'look' }); __S.view[1]('result');
   }, after: async (s) => { await s.page.evaluate(() => __S.view[1]('top')); s.lookAt = ''; } }),
-  S('raid-reward', 'レイド → 報酬一覧', { run: () => __mount(() => React.createElement(RaidJackRewardList, { onClose() {}, claimed: {} })) }),
+  S('raid-reward', 'レイド → 報酬一覧', { before: raidTop, sel: '[data-raid-jack-reward-list]', run: () => document.querySelector('[data-raid-jack-reward-list-open-top]').click(), after: async (s) => s.page.evaluate(() => { const b = document.querySelector('[data-raid-jack-reward-close]'); if (b) b.click(); }) }),
+  S('raid-reward-gs', 'レイド → 報酬一覧(グランドスラム)', { before: raidTop, sel: '[data-raid-jack-reward-list]', run: () => { document.querySelector('[data-raid-jack-reward-list-open-top]').click(); setTimeout(() => document.querySelectorAll('[data-raid-jack-reward-list] [data-raid-mode-switch] button')[1].click(), 300); }, after: async (s) => s.page.evaluate(() => { const b = document.querySelector('[data-raid-jack-reward-close]'); if (b) b.click(); }) }),
+  S('raid-ranking', 'レイド → ランキング', { before: raidRanks, sel: '[data-raid-jack-ranking-list]', wait: 2000, run: () => document.querySelector('[data-raid-jack-ranking-open]').click(), after: async (s) => s.page.evaluate(() => { const b = document.querySelector('[data-raid-jack-ranking-close]'); if (b) b.click(); }) }),
+  S('raid-ranking-max', 'レイド → ランキング(1戦の最大ダメージ)', { before: raidRanks, sel: '[data-raid-jack-ranking-list]', wait: 2000, run: () => { document.querySelector('[data-raid-jack-ranking-open]').click(); setTimeout(() => document.querySelector('[data-raid-jack-ranking-kind=max]').click(), 300); }, after: async (s) => s.page.evaluate(() => { const b = document.querySelector('[data-raid-jack-ranking-close]'); if (b) b.click(); }) }),
+  S('raid-result', 'レイドの結果(バトル)', { before: async (s) => { await s.page.evaluate(raidResultKit); }, sel: '[data-raid-jack-result]', wait: 5500, run: () => __S.raidJackResult[1](raidResult({})), after: async (s) => s.page.evaluate(() => __S.raidJackResult[1](null)) }),
+  S('raid-result-win', 'レイドの結果(倒した・クイック周回ぶんつき)', { before: async (s) => { await s.page.evaluate(raidResultKit); }, sel: '[data-raid-jack-result]', wait: 5500, run: () => __S.raidJackResult[1](raidResult({ reason: 'defeated', defeated: true, opened: true, lifeLeft: 0, turns: 7, quickAward: { loops: 12, xp: 34560, gold: 7200, bond: 480, psyche: 24, shard: 2 } })), after: async (s) => s.page.evaluate(() => __S.raidJackResult[1](null)) }),
+  S('raid-result-beat', 'レイドの結果(モンヒロビート)', { before: async (s) => { await s.page.evaluate(raidResultKit); }, sel: '[data-raid-jack-result]', wait: 5500, run: () => __S.raidJackResult[1](raidResult({ way: 'rhythm', reason: 'rhythm', songName: 'モンスターヒーロー', difficultyName: 'HARD', score: 987654, lifeBefore: 16240000, lifeLeft: 16005433, lifeMax: 30000000 })), after: async (s) => s.page.evaluate(() => __S.raidJackResult[1](null)) }),
+  S('raid-growth', 'レイドの戦い → 強化の内訳', { before: at('battle-play'), sel: '[data-raid-growth-detail]', run: () => { window.__mode = __S.runMode[0]; __S.runMode[1](BATTLE_MODE_RAID_JACK_A); __S.turnCount[1](6); setTimeout(() => __S.raidGrowthOpen[1](true), 4000); }, wait: 4800, after: async (s) => s.page.evaluate(() => { __S.raidGrowthOpen[1](false); __S.runMode[1](window.__mode); __S.turnCount[1](1); }) }),
   S('atsu', 'あつ～る', { run: () => __mount(() => React.createElement(AtsutoolOverlay, { onClose() {} })) }),
   S('stamp', 'マイスタンプ', { run: () => __mount(() => React.createElement(MultiStampEditor, { onClose() {} })) }),
   // ---- 起動の紹介・告知(1件) ----
