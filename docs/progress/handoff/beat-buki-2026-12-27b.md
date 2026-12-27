@@ -24,7 +24,7 @@ CLAUDE.md → `docs/depts/beat.md` → このメモ → `docs/progress/beat-ques
 ## 次の1手
 
 1. #11215 の CI を見る。ミハリの OK と写真の OK がそろい、#11210 が入ったら、マージ係へ番号を伝える
-2. `claude/bq-buki-lines`: 手元で通した検査は arm・arm-moves・farm・arm-gift・arm-can・force・say-number・gear-craft。**まだ見ていない: 画面(武器を選ぶ窓・技の札・育てる画面)の写真、名前が札に入るかの検査(系統の名前を足す: `BEAT_QUEST_ARM_LINE_NAMES`)、縦画面の `beat-quest-orient-check.js --part tate`(1度落ちた。負荷が高かった時なので、1本で回し直して原因を見る)**
+2. `claude/bq-buki-lines`: 手元で通した検査は arm・arm-moves・farm・arm-gift・arm-can・force・say-number・gear-craft。名前が札に入るか(229個・320/390px)と、縦画面の `beat-quest-orient-check.js --part tate` も通った(tate は負荷が高い時に1度落ち、1本で回して通った。原因は見ていない)。**まだ見ていない: 武器を選ぶ窓・技の札・育てる画面の写真と、広い検査(PR の CI)**
 3. ウゴキくん2の返事(動きが合わない行)を `lines.js` と `BEAT_QUEST_ARM_MOVE_FROM` に入れる。ウゴキくん2の枝の `BEAT_QUEST_BOUT_HELP` は、`beatQuestArmMoveFrom(子, 名前)` を通して引くと、上の段と系統の名前でも動きが出る。「歌う」(スエゾーの笛の2つめ)だけは、攻撃の「歌う」と同じ名前なので、武器の種類で分ける
 4. 系統の画像3枚を窓口 → 社長へ。Ⅰ〜Ⅲと、系統ごとの違い(威力・ガッツ・効果)が分かる形。コンビの縮めと、お話の武器の新しい名前5つ(葉桜斬り・夜桜刈り・ぎらぎら熱線・時とめ斬り・ばっくり刈り)も伝える
 5. 系統の PR を出す時は、保存に項目を足すのでミハリが必須
