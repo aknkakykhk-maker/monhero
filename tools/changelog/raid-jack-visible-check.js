@@ -8,6 +8,7 @@
 // いつも偽を返していた(更新履歴は読み込み時に1回だけ判定するので、開始を過ぎても出なかった)。
 // 時計を開始の前後へ動かして、読み込み直しのたびに正しく出入りするかを見る。
 const { reachNews } = require('../boot/pass-boot');
+const { unfoldNews } = require('./news-unfold'); // お知らせの札を全部ひらく
 const http = require('http'), path = require('path'), fs = require('fs');
 const ROOT = path.resolve(__dirname, '../..'), PORT = 8997;
 let failed = 0;
@@ -31,16 +32,13 @@ const serve = () => new Promise((r) => { const s = http.createServer((req, res) 
       await reachNews(page, { timeout: 40000 }); // 「更新履歴(お知らせ)」のボタンがある始まりの画面まで
       await page.waitForTimeout(800);
       await page.evaluate(() => { const b = [...document.querySelectorAll('button')].find((x) => /お知らせ|更新情報|更新履歴|✦/.test(x.innerText || '')); b && b.click(); });
-      await page.waitForSelector('[data-changelog-list] article,[data-changelog-list] [data-news-board] [data-news-id]', { timeout: 10000 });
-      // 新しいお知らせの画面(公開の印 homeRefresh)は article を使わず、下へ送るたびに続きを足し、遊びごとの行に畳む。
-      // いちばん下まで出し切り、畳んだ行を全部開いてから、同じ題を探す。出し切れなければ「出ていない」と言えないので落とす
+      await page.waitForSelector('[data-changelog-list] article,[data-changelog-list] [data-news-board] [data-news-id],[data-changelog-list] [data-news-play]', { timeout: 10000 });
+      // 新しいお知らせの画面(公開の印 homeRefresh)は article を使わず、遊びごとの札に畳む。
+      // 札と「前の更新」「もっと見る」を全部ひらいてから、同じ題を探す。ひらき切れなければ「出ていない」と言えないので落とす
       // NEW がある人は「NEW」のタブから開くので、「更新情報」へ移ってから見る(2026-12-26 r1223-864)
       await page.evaluate(() => { const b = [...document.querySelectorAll('.mh-changelog-tabs button')].find((x) => x.innerText.includes('更新情報')); b && b.click(); }); await page.waitForTimeout(300);
       if (await page.evaluate(() => !!document.querySelector('[data-changelog-list] [data-news-board]'))) {
-        for (let i = 0; i < 300 && await page.evaluate(() => { const l = document.querySelector('[data-changelog-list]'); l.scrollTop = l.scrollHeight; return !!l.querySelector('[data-news-more]'); }); i++) await page.waitForTimeout(50);
-        const end = await page.evaluate(() => !!document.querySelector('[data-changelog-list] [data-changelog-end]'));
-        if (!end) throw new Error('お知らせの一覧を、いちばん下まで出し切れない');
-        await page.evaluate(() => document.querySelectorAll('[data-changelog-list] [data-news-fold][aria-expanded="false"]').forEach((b) => b.click()));
+        if (!await unfoldNews(page)) throw new Error('お知らせの札を、全部ひらき切れない');
       }
       await page.evaluate(() => { document.querySelectorAll('[data-changelog-list] button').forEach((b) => { if (/詳細/.test(b.innerText)) b.click(); }); });
       await page.waitForTimeout(500);

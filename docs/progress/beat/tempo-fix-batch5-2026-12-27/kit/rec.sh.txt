@@ -1,0 +1,4 @@
+S=/tmp/claude-0/s/883280899200/scratchpad; W=wrath_of_the_thorn_king
+bash $S/k/cap6.sh $W-now-a $S/now $W 23-37 8811 & bash $S/k/cap6.sh $W-now-b $S/now $W 76-92 8812 & wait
+while ! grep -q "sing exit" $S/sing3.log; do sleep 2; done
+bash $S/k/cap6.sh $W-new-a $S/b3 $W 23-37 8813 & bash $S/k/cap6.sh $W-new-b $S/b3 $W 76-92 8814 & wait; cat $S/vid/done.txt

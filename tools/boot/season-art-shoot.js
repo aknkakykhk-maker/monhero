@@ -10,7 +10,7 @@ const ROOT = path.resolve(__dirname, '..', '..');
 const DIR = process.env.SHOT_DIR; if (!DIR) { console.error('SHOT_DIR=<置き場> を付けてください'); process.exit(1); }
 const AT = process.env.AT || '2027-01-01T00:00:00+09:00', ART = process.env.ART || 'auto', PREFIX = process.env.PREFIX || '';
 const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.json': 'application/json', '.svg': 'image/svg+xml' };
-const SIZES = { tate: [390, 844, 47, 34], s320: [320, 568, 0, 0], yoko: [844, 390, 0, 21], tab: [768, 1024, 0, 0], tabyoko: [1024, 768, 0, 0], fold: [884, 1104, 0, 0], pc: [1366, 768, 0, 0], yoko568: [568, 320, 0, 0], ipad: [1180, 820, 0, 0], foldyoko: [1104, 884, 0, 0], sq: [1000, 1000, 0, 0] };
+const SIZES = { tate: [390, 844, 47, 34], s320: [320, 568, 0, 0], yoko: [844, 390, 0, 21], tab: [768, 1024, 0, 0], tabyoko: [1024, 768, 0, 0], fold: [884, 1104, 0, 0], pc: [1366, 768, 0, 0], yoko568: [568, 320, 0, 0], ipad: [1180, 820, 0, 0], foldyoko: [1104, 884, 0, 0], sq: [1000, 1000, 0, 0], near: [884, 930, 0, 0], near600: [600, 640, 0, 0] };
 const screens = (process.env.SCREENS || 'title,home').split(',');
 (async () => {
   const { chromium } = require('playwright');

@@ -1,0 +1,1 @@
+IFS='|' read -r t n j <<< "$1"; bash $S/k/var.sh $t $n "$j"

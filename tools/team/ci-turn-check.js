@@ -3,7 +3,7 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
-const { decide, running, bypassed, wait, parse, release, clash, empty, TurnStop, CAP } = require('./ci-turn');
+const { decide, running, bypassed, wait, parse, release, clash, empty, TurnStop, CAP, COST, costOf } = require('./ci-turn');
 const MIN = 60000, T = Date.parse('2026-12-22T03:00:00Z');
 const run = (head_branch, event = 'pull_request', more = {}) => ({ head_branch, event, status: 'in_progress', head_sha: 'x', run_started_at: new Date(T - MIN).toISOString(), created_at: new Date(T - MIN).toISOString(), run_attempt: 1, ...more });
 const me = (ref, kind = 'ふつう') => ({ ref, sha: 'sha-' + ref, kind });
@@ -20,6 +20,13 @@ assert.ok(!decide(empty(T), live(FULL), me('n', '急ぎ'), T).go, '急ぎも空�
 // 回し直しは、落ちた仕事の数だけ
 assert.ok(decide(empty(T), live({ a: 6, b: 6, c: 5 }), { ...me('n'), cost: 1 }, T).go);
 assert.ok(!decide(empty(T), live({ a: 6, b: 6, c: 5 }), { ...me('n'), cost: 2 }, T).go);
+// 束(まとめの PR)は広い検査を8台で回すので10台。8台までなら始め、9台動いていれば待つ
+const BATCH = 'claude/merge-batch-20261227-1';
+assert.deepEqual([COST, costOf(BATCH), costOf('claude/batch-202612271700'), costOf('claude/x-merge-batch-1'), costOf(undefined)], [6, 10, 10, 6, 6]);
+assert.ok(decide(empty(T), live({ a: 6, b: 2 }), me(BATCH, '急ぎ'), T).go);
+assert.match(decide(empty(T), live({ a: 6, b: 3 }), me(BATCH, '急ぎ'), T).why, /9台.*1番目で10台/);
+assert.equal(decide(empty(T), live({ a: 6 }), me(BATCH), T).table['許可'][0]['台'], 10, '許可した束を10台と数えていない');
+assert.deepEqual(running([run(BATCH), run('claude/x')], T).used, { [BATCH]: 10, 'claude/x': 6 }, '仕事がまだ見えない束を10台と数えていない');
 // 自分の検査と入れ替わるときは列を待たない。ただし収まらなければ待つ
 let q = decide(empty(T), live(FULL), me('first'), T).table;
 assert.ok(decide(q, live({ a: 6, b: 6, n: 1 }), me('n'), T).go);

@@ -1,5 +1,6 @@
 require('../shared-serve'); // :8899 が無ければ立てる(単独で回したとき。2026-11-11)
 const TOOLS_DIR = require('path').join(__dirname, '..'); // tools/ 直下。分類フォルダから見た1つ上
+const { unfoldNews } = require('../changelog/news-unfold'); // お知らせの札を全部ひらく
 // 実ブラウザでゲームを起動し、主要な画面と今回追加した機能が動くかを確認する。
 //
 //   python3 tools/serve.py   でリポジトリのルートを配信した状態で
@@ -146,7 +147,7 @@ const check = (name, ok, detail = '') => { results.push({ name, ok, detail }); c
     // 新しいお知らせの画面(公開の印 homeRefresh)は遊びごとの行に畳むので、開いてから、出ている項目を元のデータと突き合わせる
     const newsBoard = await page.locator('[data-news-board]').count() > 0;
     const newsShown = async (tab) => {
-      await page.evaluate(() => document.querySelectorAll('[data-changelog-list] [data-news-fold][aria-expanded="false"]').forEach(b => b.click()));
+      if (!await unfoldNews(page)) return { n: 0, bad: 1 };
       await page.waitForTimeout(400);
       return page.evaluate((t) => {
         const titles = new Map(changelogEntriesOfTab(t).map(e => [e.id, e.title.replace(/\s/g, '')]));

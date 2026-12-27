@@ -135,7 +135,7 @@ const problemsOf = (key, label, m, view, who) => {
   let chromium;
   try { ({ chromium } = require('playwright')); } catch { console.log('SKIP: playwright が入っていないので点検できません'); process.exit(0); }
   const { quietBootSeed, updateNoticeSeed, oneTimeNoticeSeed } = require(path.resolve(__dirname, '..', 'boot/quiet-boot-seed'));
-  const { MIME, STORY_IDS, INTRO_KEYS, seed, toHome, waitFaces, finishTalk } = require(path.resolve(__dirname, 'life-browser-shared'));
+  const { MIME, STORY_IDS, INTRO_KEYS, seed, toHome, waitFaces, finishTalk, openRooms, backToNow } = require(path.resolve(__dirname, 'life-browser-shared'));
   const server = http.createServer((req, res) => {
     const rel = decodeURIComponent(req.url.split('?')[0]).replace(/^\/+/, ''), file = path.join(root, rel);
     if (!file.startsWith(root) || !fs.existsSync(file) || fs.statSync(file).isDirectory()) { res.writeHead(404); res.end(); return; }
@@ -193,9 +193,12 @@ const problemsOf = (key, label, m, view, who) => {
       await snap('first-view', '開いてすぐ(家)');
       for (let i = 0; i < 4; i++) { const b = page.locator('[data-assistant-life-item-intro-close]:visible, [data-assistant-life-typed-guide] [data-alu-sheet-close]:visible, [data-assistant-life-screen] button:visible:text-matches("^(わかった！?|OK|はじめる|とじる)$")').first(); if (!(await b.count())) break; await b.click({ timeout: 1500 }).catch(() => {}); await page.waitForTimeout(400); }
       await step('house-list', '家(みんなの今を開く)', () => click('[data-assistant-life-v2-status] button'), () => click('[data-assistant-life-v2-status] button'));
+      await step('rooms', 'みんなの部屋', () => openRooms(page)); // 8人の部屋が並ぶ家の絵(2026-12-27 r1226-160)
       await step('diary', '今日あったこと', () => click('[data-assistant-life-board]'), closeSheets);
-      await step('call', '声をかける(えらぶ)', () => click('[data-assistant-life-today-act="call"]'), () => click('[data-assistant-life-call-picker] button:has-text("閉じる")'));
-      await step('give', '贈る(えらぶ)', () => click('[data-assistant-life-today-act="give"]'), closeSheets);
+      await backToNow(page);
+      await step('call', '声をかける(えらぶ)', () => click('[data-alu-goal-kind="talk"]'), () => click('[data-assistant-life-call-picker] button:has-text("閉じる")'));
+      await step('give', '贈る(えらぶ)', () => click('[data-alu-goal-kind="give"]'), closeSheets);
+      await openRooms(page);
       await step('room-pair', '部屋(だれかと一緒・みゅあ)', () => click(sel.room('mua')), closeRoom);
       await step('room-solo', '部屋(家にひとり・あつ)', () => click(sel.room('atsu')), closeRoom);
       await step('room-away', '部屋(出かけている・ドラ)', () => click(sel.room('dra')), async () => {});
@@ -206,7 +209,7 @@ const problemsOf = (key, label, m, view, who) => {
       await step('where-place', '居場所 → 場所を押す(カード部屋)', () => click('[data-assistant-life-map-place="cardroom"]'), closeSheets);
       await step('friends', '友情', async () => { if (!(await page.locator(`${sel.icon('friends')}:visible`).count())) await click('[data-assistant-life-map-back], [data-assistant-life-close]'); await click(sel.icon('friends')); });
       // 道具: 新UI(STEP3)では「🎁 贈る」のシートの中の「道具の一覧」
-      await step('items', '道具', async () => { if (await page.locator(`${sel.icon('items')}:visible`).count()) { await click(sel.icon('items')); return; } await click(sel.icon('house')); await click('[data-assistant-life-today-act="give"]'); await click('[data-assistant-life-gift-items-toggle]'); }, closeSheets);
+      await step('items', '道具', async () => { if (await page.locator(`${sel.icon('items')}:visible`).count()) { await click(sel.icon('items')); return; } await click(sel.icon('house')); await click('[data-alu-goal-kind="give"]'); await click('[data-assistant-life-gift-items-toggle]'); }, closeSheets);
       if (await page.locator(sel.icon('visit')).count()) await step('visit', 'フレンド', () => click(sel.icon('visit')));
     } catch (e) {
       problems.push({ key: 'open', label: `${T} 助手ライフを開く`, kind: 'たどり着けない', score: 100, hard: true, who: who.id, view: v.id, text: String(e.message || e).split('\n')[0].slice(0, 90) });

@@ -94,7 +94,11 @@ check('配布対象3種はギフト受取で正しいアイテムidへ変換す�
 const skipBlock = grab(source, 'const executeBattleSkip', 'const openBattleSkip');
 check('チケットが無ければ実行しない', skipBlock.includes("const ticketsHave = ownedItemCount(ownedItemsRef.current, item.id);") && skipBlock.includes("if (ticketsHave <= 0) return;"));
 check('連打しても1枚しか消費しない', skipBlock.includes('if (skipProcessingRef.current) return;') && skipBlock.includes('skipProcessingRef.current = true;'));
-check('使った枚数だけチケットを減らして保存する', skipBlock.includes("{ ...ownedItemsRef.current, [item.id]: ticketsHave - count }") && skipBlock.includes("storeSet('mh_owned_items', nextItems, false)"));
+check('使った枚数だけチケットを減らして保存する', skipBlock.includes("{ ...ownedItemsRef.current, [item.id]: ticketsHave - count }") && (() => {
+  // 減らして保存できなければ止まる。報酬(経験値・ダイヤ)はそのあと
+  const save = skipBlock.indexOf("if (!await saveStoredValuesOrRollback([{ key:'mh_owned_items', before:ownedItemsRef.current, next:nextItems }], storeGet, storeSet)) { showStorageSaveFailed(); return; }");
+  return save > 0 && save < skipBlock.indexOf('setOwnedItems(nextItems)') && save < skipBlock.indexOf("storeSet('mh_breeder_xp'") && save < skipBlock.indexOf("storeSet('mh_gold'");
+})());
 // 量は、クイックの1周クリア(awardRunRewards)と同じ。クリアの式を本番のソースからそのまま取り出して動かし、チケット1枚ぶんと突き合わせる
 {
   const run = grab(source, 'const awardRunRewards = async', 'const executeBattleSkip');

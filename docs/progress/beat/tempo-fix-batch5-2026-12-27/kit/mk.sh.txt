@@ -1,0 +1,2 @@
+# mk.sh <名前> <コミット> … docs 抜きの写しを作る
+set -e; S=/tmp/claude-0/s/883280899200/scratchpad; G=/home/user/monhero; d=$S/$1; mkdir -p $d; cd $d; git init -q; echo $G/.git/objects > .git/objects/info/alternates; cp $G/.git/shallow .git/shallow; git update-ref refs/heads/w $(git -C $G rev-parse $2); git symbolic-ref HEAD refs/heads/w; git sparse-checkout set --no-cone '/*' '!/docs/progress' '/docs/progress/beat-assistant-session' '/docs/progress/beat/tempo-fix-*' '/docs/progress/handoff' ; git reset -q --hard; ln -s $G/tools/node_modules tools/node_modules 2>/dev/null || true

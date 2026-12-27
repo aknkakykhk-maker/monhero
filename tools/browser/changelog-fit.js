@@ -94,16 +94,19 @@ const openNews = (title) => {
 const shownNews = async (titles) => {
   const plain = (x) => String(x).replace(/[\u200B-\u200D\u2060]/g, '');
   const list = document.querySelector('[data-changelog-list]');
-  list.querySelectorAll('[data-news-fold][aria-expanded="false"]').forEach((b) => b.click());
-  await new Promise((done) => setTimeout(done, 60));
+  for (let i = 0; i < 9; i++) { // 札 → 直した所・前の更新 と、中へ順にひらく
+    const folds = [...list.querySelectorAll('[data-news-fold][aria-expanded="false"]')];
+    if (!folds.length) break;
+    folds.forEach((b) => b.click()); await new Promise((done) => setTimeout(done, 60));
+  }
   const shown = new Set([...list.querySelectorAll('[data-news-id] [data-changelog-toggle] b')].map((b) => plain(b.textContent)));
   return titles.filter((t) => shown.has(plain(t)));
 };
 // 続きを出す。もう無ければ false
 const moreNews = async () => {
-  const more = document.querySelector('[data-changelog-list] [data-news-more]');
-  if (!more) return false;
-  more.scrollIntoView(); await new Promise((done) => setTimeout(done, 120));
+  const more = [...document.querySelectorAll('[data-changelog-list] [data-news-more]')];
+  if (!more.length) return false;
+  more.forEach((b) => b.click()); await new Promise((done) => setTimeout(done, 120));
   return true;
 };
 const openOld = (t) => {

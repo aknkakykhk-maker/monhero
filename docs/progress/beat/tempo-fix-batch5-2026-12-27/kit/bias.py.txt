@@ -1,0 +1,13 @@
+# 拍の曲線と、打点(自分で測った物 z・解析ファイル v3)の差の真ん中。曲の間で同じ物差しにそろえるため
+import json,numpy as np,os,sys
+S=json.load(open('songs.json'));A='/tmp/claude-0/s/668583590707/scratchpad/b4/tools/mode/authoring/'
+R=json.load(open(A+'rhythm-song-registry.json'))['songs']
+def look(k,t,s):
+    s=np.array(s);n=np.arange(len(s));z=np.load('cache/'+os.path.basename(S[k]['audio'])+'.npz');o=json.load(open(A+t.replace('_','-')+'-v3-audio.json'))['onsets'];r=[]
+    for T,W in((z['t'],z['w']),(np.array([x['timeMs'] for x in o],float),np.array([x['strength'] for x in o]))):
+        m=W>=np.median(W);b=np.interp(T[m],s,n);d=(b*2-np.round(b*2))/2*np.median(np.diff(s));d=d[abs(d)<=25];r.append((round(float(np.median(d)),1),round(float(np.average(d,weights=W[m][abs((b*2-np.round(b*2))/2*np.median(np.diff(s)))<=25])),1)))
+    print(k,'自分の打点',r[0],'解析の打点',r[1])
+B=json.load(open('beats7.json'));TR={'mf_ichika_mix':'atsu_cup_theme','kiki_issen':'eiki_boss','monster_hero_another':'monster_hero_theme_alt'}
+for k in B:look(k,TR.get(k,k),B[k]['s'])
+for f in ('monster_hero_another-171','brand_new_sky-145.4','seasons_of_a_little_plaza-169.8','against_my_own_shadow-143.1'):
+    k=f.rsplit('-',1)[0];look(k,TR.get(k,k),json.load(open(f'r3-{f}-300.json'))['s'])

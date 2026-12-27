@@ -1,0 +1,11 @@
+# 絵だけ新しくして、音は前の見本(同じ区間・同じ刻みの音・2ms以内と測ってある)をそのまま使う
+import re,subprocess
+src=open('mix6.py').read();i=src.index('def make(');j=src.index('import json\nBT=')
+ns={};head=src[:i].replace('import subprocess,sys,numpy as np,wave,os','import subprocess,sys,numpy as np,wave,os');exec(head,ns);m=src[i:j]
+OLD='/home/user/monhero/docs/progress/beat/tempo-fix-batch3-2026-12-27/wrath-of-the-thorn-king-now-vs-fixed.mp4'
+m=m.replace("track(y,a,b,beats,wav);","").replace("'-i',wav,","").replace("y=pcm(M+song);","")
+a=m.index("    full=b''");b=m.index("    open(f'{SC}vid/{name}.txt'");m=m[:a]+m[b:]
+m=m.replace("f'{SC}vid/{name}-full.wav'","OLD").replace("'-c:a','aac','-b:a','160k'","'-c:a','copy'");ns['OLD']=OLD;exec(m,ns)
+S=ns['SC'];W='wrath_of_the_thorn_king';v=lambda n:f'{S}vid/{W}-{n}/{W}-{n}.mp4'
+f=lambda x:f'{x//60}分{x%60:02d}秒';lab=lambda a,b:f'{f(a)}〜{f(b)}'
+ns['make']('wrath-new','',[(23,37,v('now-a'),v('new-a'),lab(23,37)),(76,92,v('now-b'),v('new-b'),lab(76,92))],None,None,('今(1拍4つ割り)','直した後(1拍3つ割り)'),'Wrath of the Thorn King MASTER')

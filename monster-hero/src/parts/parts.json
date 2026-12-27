@@ -909,6 +909,10 @@
       "role": "クラウドに預ける 段2 の窓 CloudBackupSheet(ログイン前・ログイン後・食い違い・戻す前の確認・消す)"
     },
     {
+      "file": "41-storage-trouble.jsx",
+      "role": "「保存できていません」の知らせ StorageTroubleNotice(どの画面にも出る低い帯・「戻る」と主のボタンを避けて置く・説明は窓)"
+    },
+    {
       "file": "42-picker-sheet.jsx",
       "role": "共通部品: 一覧から選ぶ窓(PickerSheet)。アイコン・フレーム・好きなモンスターなど、増えていく一覧から選ぶ窓の共通の形(いまの選択を固定・検索・絞り込み・一覧だけスクロール)"
     },
@@ -1258,6 +1262,10 @@
     {
       "file": "56-assistant-life-ui.jsx",
       "role": "助手ライフの作り直し 段6(docs/spec/ASSISTANT_LIFE_UI.md): 画面の型の部品(上の帯 AluTopBar・下のタブ AluTabBar・型 AluFrame・窓 AluSheet・結果の1枚 AluResult・主なボタン AluGo・行 AluRow・今日の目標 AluGoalCard・調子 AluCond・通りやすさ AluEase)と見た目 ALU_CSS(.alu の中だけ)。見本 AssistantLifeUiSample は止め絵用でどこからも呼ばない。何も保存しない"
+    },
+    {
+      "file": "56-assistant-life-now.jsx",
+      "role": "助手ライフの家の作り直し 段1(r1226-004・r1226-036): 「今のふたり」の最初の画面(今いる2人の絵・見る・贈る・話す・誘う・次の写真・手紙・みんなの部屋。1人・3人・寝ている夜・だれもいない・初めての人の形も)。公開の印 assistantLifeNowHouse が入の時だけ、新UIの家のタブで使う。何も保存しない"
     },
     {
       "file": "56-assistant-life-guide.jsx",

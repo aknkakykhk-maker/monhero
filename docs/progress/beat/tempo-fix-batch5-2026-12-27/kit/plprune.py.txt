@@ -1,0 +1,8 @@
+# plprune.py <前の控え> … 演奏の控えから、前の控えに無かった譜面を外して、変えた数を直す(写しの根で打つ)
+import json,sys
+p='tools/mode/rhythm-released-play-notes-lock.json'
+raw=open(p).read();n=json.loads(raw);o=json.load(open(sys.argv[1]))
+n['items']={k:v for k,v in n['items'].items() if k in o['items']}
+assert set(n['items'])==set(o['items']);ch=[k for k in o['items'] if n['items'][k]!=o['items'][k]]
+n['history'][-1]['changedCount']=len(ch);print(len(ch))
+open(p,'w').write(json.dumps(n,ensure_ascii=False,indent=1)+('\n' if raw.endswith('\n') else ''))
