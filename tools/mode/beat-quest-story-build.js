@@ -164,6 +164,8 @@ if (process.argv.includes('--write-data') && !problems.length) {
   const src = fs.readFileSync(file, 'utf8');
   const re = new RegExp(`// <beat-quest-story-ch${CH}>[\\s\\S]*?// </beat-quest-story-ch${CH}>`);
   if (!re.test(src)) { console.log(`NG: data/assistants.js に印 // <beat-quest-story-ch${CH}> 〜 // </beat-quest-story-ch${CH}> が無い`); process.exit(1); }
+  // 本体の側で手直しした章(第1章)は、注意書きを読んで止める。古い台本で上書きしない
+  if (/--write-data で書き戻さない/.test(src.match(re)[0])) { console.log(`NG: 第${CH}章は data/assistants.js の側で書き直してある。--write-data では書き戻さない`); process.exit(1); }
   fs.writeFileSync(file, src.replace(re, () => block));
   console.log(`書き込み: data/assistants.js の BEAT_QUEST_STORY_CH${CH}`);
 }

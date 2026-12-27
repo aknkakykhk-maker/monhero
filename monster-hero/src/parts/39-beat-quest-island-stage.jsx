@@ -26,7 +26,7 @@ const beatQuestIslandStage = (foe) => {
     if (!body) return null;
     const s = [72, 75, 70, 69, 75, 75, 75, 74, 75, 69][no - 21];
     const wave = no === 30;
-    const stage = { no, art: { body }, s, foot: 86, x: wave ? 49 : 59, sS: s + 5, xS: wave ? 58 : 69, sW: s + 7, xW: wave ? 60 : 73 };
+    const stage = { no, art: { body }, s, foot: 86, x: wave ? 49 : 59, sS: s + 5, xS: wave ? 58 : 69, sW: s + (no === 21 ? 26 : no === 23 ? 18 : 7), xW: wave ? 60 : 73 }; // 横幅の広い2体は、低い横画面でだけ大きく出す
     BEAT_QUEST_ISLAND_STAGE.set(no, stage);
     if (wave) beatQuestIslandPrepareWave(stage);
   }
@@ -119,6 +119,12 @@ const BEAT_QUEST_ISLAND_STAGE_CSS = `
 .bqis-stage.sank .body,.bqis-stage.sank .puppet{transform:translateY(9%)}
 .bqis-stage .body.finish{transform:translate(13%,-6%) scale(.88)}
 .bqis-score{box-sizing:border-box;display:flex;position:absolute;z-index:2;width:min(56cqw,214px);right:max(7px,4cqw);bottom:6px;gap:1.5%;padding:3px 4px;border:2px solid #e8c481;background:#2e1e19ec;border-radius:100px;box-shadow:0 2px 3px #150b095e}
+.bqv-camp .bqp-wide .bqis-score{top:46px;bottom:auto;right:112px;width:min(33cqw,164px)}
+.bqv-camp .bqp-main:not(.bqp-wide) .bqis-score{top:56px;bottom:auto;right:46px;width:min(48cqw,188px)}
+/* 低い縦は、行動の順と敵の攻撃だけで欄が埋まる。同じ数と歌は見出しに出ている */
+@container bqcamp (max-height:655px) and (max-aspect-ratio:1/1){.bqv-camp .bqp-main:not(.bqp-wide) .bqis-score{display:none}}
+.mhqs>.bqis-score{right:50%;translate:50% 0;bottom:7%;width:min(72cqw,270px)}
+.mhqs.bqp .ko-stamp.bqis-goal{font-size:min(17cqw,24cqh,82px);color:#fff3b0;-webkit-text-stroke:7px #17586b;text-shadow:0 4px 0 #0b2c38}
 .bqis-score i{display:block;position:relative;flex:1 1 0;aspect-ratio:1;border-radius:50%;overflow:hidden;background:#655149;box-shadow:inset 0 1px 2px #110900bb}
 .bqis-score i:nth-child(2n):not(:last-child){margin-right:2%}
 .bqis-score i:not([data-lit]) img{opacity:.14}

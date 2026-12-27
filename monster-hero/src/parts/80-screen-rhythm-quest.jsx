@@ -1060,7 +1060,7 @@ const BEAT_QUEST_STORY_FOES = Object.freeze({
 // 章の一覧(data/assistants.js の beatQuestStoryChapters)と、通し番号 → { ch, ep, base }(base … その章の前までの話の数)
 const beatQuestStoryChapterAll = () => (typeof beatQuestStoryChapters === 'function' ? beatQuestStoryChapters() : (typeof BEAT_QUEST_STORY_CH1 === 'object' && BEAT_QUEST_STORY_CH1 ? [BEAT_QUEST_STORY_CH1] : []));
 // 遊べる最後の章(体験版の印 BEAT_QUEST_TRIAL_LAST_CHAPTER・39-beat-quest.jsx)。撮る道具・検査だけ window.__mhBeatQuestAllChapters = true で全部の章(tools/mode/beat-quest-ch2-flow-shots.js)
-const beatQuestLastChapter = () => ((typeof window !== 'undefined' && window.__mhBeatQuestAllChapters) || typeof BEAT_QUEST_TRIAL_LAST_CHAPTER === 'undefined' || !Number.isFinite(BEAT_QUEST_TRIAL_LAST_CHAPTER) ? Infinity : beatQuestIslandTryOn() ? 3 : beatQuestPortTryOn() ? 2 : BEAT_QUEST_TRIAL_LAST_CHAPTER);
+const beatQuestLastChapter = () => ((typeof window !== 'undefined' && window.__mhBeatQuestAllChapters) || typeof BEAT_QUEST_TRIAL_LAST_CHAPTER === 'undefined' || !Number.isFinite(BEAT_QUEST_TRIAL_LAST_CHAPTER) ? Infinity : typeof beatQuestIslandTryOn === 'function' && beatQuestIslandTryOn() ? 3 : beatQuestPortTryOn() ? 2 : BEAT_QUEST_TRIAL_LAST_CHAPTER);
 // 港町と宝箱の島は、章の中の番号でなく通算の話数で出す(地図・周回・結果で同じ数にそろえる)
 const beatQuestThroughNo = (chapter) => chapter === 2 || chapter === 3;
 // 遊べる章だけ(体験版は BEAT_QUEST_TRIAL_LAST_CHAPTER まで・39-beat-quest.jsx)。閉じた章の話・修行の場・地図のタブはここに無いので出ない

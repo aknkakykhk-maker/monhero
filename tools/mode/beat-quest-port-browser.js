@@ -1,11 +1,11 @@
-// 第2章の配置と描画の計測に共通の入口。毎回新しい検査用のブラウザを使う。
+// 第2章・第3章の配置と描画の計測に共通の入口。island … 第20話クリア後に「第3章を試す」も入れた形。毎回新しい検査用のブラウザを使う。
 'use strict';
 const fs = require('node:fs');
 const path = require('node:path');
 const { passBoot } = require('../boot/pass-boot');
 const seeds = require('../boot/quiet-boot-seed');
 
-async function openQuest(browser) {
+async function openQuest(browser, { island = false } = {}) {
   // ブラウザは毎回空から始める。手元の本体だけを返し、外にはつながない。
   const app = path.resolve(__dirname, '../../monster-hero');
   const context = await browser.newContext({ viewport: { width: 320, height: 568 }, isMobile: true, hasTouch: true, serviceWorkers: 'block' });
@@ -23,16 +23,17 @@ async function openQuest(browser) {
   const page = await context.newPage(), errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
   for (const seed of [seeds.quietBootSeed, seeds.loginBonusDoneSeed, seeds.updateNoticeSeed]) await page.addInitScript(seed());
-  await page.addInitScript(() => {
+  await page.addInitScript((isle) => {
     const put = (k, v) => localStorage.setItem(k, JSON.stringify(v));
     put('mh_breeder_name', 'テスト'); put('mh_breeder_icon', 'Mocchi'); put('mh_assistant_selected_v1', 'mua');
     for (const k of ['mh_intro_done', 'mh_onboarded', 'mh_tutorial_seen_v1', 'mh_battle_tutorial_seen_v1', 'mh_assistant_unlock_seen_v1', 'mh_update_notice_seen_v1', 'mh_rhythm_tutorial_seen_v1']) put(k, true);
-    const cleared = Array.from({ length: 10 }, (_, i) => i + 1);
+    const cleared = Array.from({ length: isle ? 30 : 10 }, (_, i) => i + 1);
     put('mh_beat_quest_story_v2', { v: 1, started: cleared, cleared });
     put('mh_beat_quest_starter_v2', { v: 1, pick: 'Mocchi', joined: ['Tiger', 'Suezo'] });
     localStorage.setItem('mh_beat_quest_preview_proto', '1');
     window.__mhBeatQuestPortTry = true;
-  });
+    if (isle) window.__mhBeatQuestIslandTry = true;
+  }, island);
   await page.goto(origin + '/monster-hero/index.html', { waitUntil: 'domcontentloaded', timeout: 90000 });
   await passBoot(page, { force: true, timeout: 60000 });
   await page.waitForSelector('main.mh-home-scene', { timeout: 30000 });
