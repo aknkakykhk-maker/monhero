@@ -158,7 +158,7 @@ const useBeatQuestBraceSe = (on, key) => React.useEffect(() => { if (!on || BEAT
 const BEAT_QUEST_BRACE_REEL = Object.freeze({ at: 240, mark: 760, end: 2250, short: 1500, se: [[240, 'audio/se-mb-p-clang.mp3', -4], [250, 'audio/se-mb-guard-hit.mp3', -3], [570, 'audio/se-bq-low-2.mp3', -6], [760, 'audio/se-mb-p-crack.mp3', -4], [800, 'audio/se-mb-p-glass-break.mp3', -7]] });
 const beatQuestBraceReel = (p, q, h, d) => {
   const u = msxO3(msxPr(q, BEAT_QUEST_BRACE_REEL.at, 260)); if (!(u > 0)) return p;
-  const v = q - BEAT_QUEST_BRACE_REEL.at, hop = Math.sin(Math.PI * msxPr(v, 0, 330)) * h * 0.16 + Math.sin(Math.PI * msxPr(v, 330, 190)) * h * 0.045, sway = Math.sin(v / 190) * 0.05 * msxPr(v, 420, 300), lean = 0.40 - 0.17 * msxEz(msxPr(v, 330, 380)) + sway, hit = msxDec(v, 330, 200), k = (a, b) => a + (b - a) * u;
+  const v = q - BEAT_QUEST_BRACE_REEL.at, hop = Math.sin(Math.PI * msxPr(v, 0, 330)) * h * 0.16 + Math.sin(Math.PI * msxPr(v, 330, 190)) * h * 0.045, sway = Math.sin(v / 190) * 0.05 * msxPr(v, 420, 300), lean = 0.44 - 0.15 * msxEz(msxPr(v, 330, 380)) + sway, hit = msxDec(v, 330, 200), k = (a, b) => a + (b - a) * u;
   return { ...p, x: k(p.x || 0, d * h * 0.07), y: k(p.y || 0, 0) - hop, r: k(p.r || 0, d * lean), spin: k(p.spin || 0, 0), sx: k(p.sx == null ? 1 : p.sx, 1) * (1 + 0.10 * hit), sy: k(p.sy == null ? 1 : p.sy, 1) * (1 - 0.11 * hit), a: 1 };
 };
 const BeatQuestFoeStage = ({ foe, stage, down, turn, brace = false, open = 0 }) => {

@@ -1,12 +1,21 @@
-# ビートクエスト 第1章の後半のボスの癖「大技の構え」(社長 r1226-319)
+# ビートクエスト 第1章の後半のボスの癖「大技の構え」(社長 r1226-319・見た目の作り直し)
 
-2026-12-28 カゲンくん3。枝 `claude/bq-boss-kamae-272`(`claude/bq-ch1-boss-train-270` の上)。測った数字はここに書かない(窓口への便だけ)。
+2026-12-28 カゲンくん4(仕組みと数字はカゲンくん3)。枝 `claude/bq-boss-kamae-272`。270・新しい予測ダメージ(273)・ナラビくん3の影と並び(`claude/beat-quest-foe-shadow`)を重ねた形。測った数字はここに書かない(窓口への便だけ)。
 
-- 第7〜10話のボスだけ。大技が来る番に、赤い気をまとって構える。札に「大技の構え・守りの技で受け止める」と出る
-- 守りの効果(もちもちガード・味方のダメージを減らす技・次に受けるダメージを減らす技・EX の守り)がかかっていると、札が「受け止める用意ができた」に替わり、敵の攻撃の数字も下がる
-- 受けると「受け止めた！」が出て、ダメージが0.6倍。ボスの体勢が崩れ、次のラウンドの終わりまで受けるダメージが +30%
-- 守らない時のダメージは、今までの大技のまま(罰は足していない)
-- 計算: `39-beat-quest-arm.jsx` の `BEAT_QUEST_QUIRKS.brace`・`beatQuestBraceNow`・`beatQuestBraceReady` / 見た目: `39-beat-quest-foe-look.jsx`(`.brace`・`.kamae`)・`39-beat-quest-field.jsx`
-- 撮る: `beat-quest-wield-shots.js --ep 7 --brace bare|guard --film stand,foe`
+## 見た目
+- 第7〜10話のボスだけ。大技が来る番に、手描きの炎のような気が体の後ろから立ちのぼり、足もとが光り、体が沈んで脈打つ。その番に入った時に溜めの音が1回
+- 札は1枚のまま(べた塗りの札は無くした)。「次の敵の攻撃」の木の札が「次の大技」に替わり、炎の印と守りの盾が付く。暗い盾 = まだ・光る盾 = 受け止められる。縦390は「守りの技で受け止める」「受け止められる」の字も出る。320幅と横は1行なので盾の印だけ
+- 受け止めると、弾けた光 → 「受け止めた！」→ ボスが跳ね返されてのけぞり、割れた盾の印「受けるダメージ +30%」が体に付く。戦いの画面に戻っても、効いている間はボスが傾いてふらつき、割れた盾と「+30%」が付いたまま
 
-動画: `kamae.mp4`(音つき)/ 写真: `1-tate.jpg`・`2-yoko.jpg`
+## 仕組み(変えていない)
+- 守りの効果(かばう・味方全員の受けるダメージ −・次に受ける攻撃 −・EX の守り)がかかっていると受け止められる。ダメージ0.6倍・次のラウンドの終わりまで、ボスの受けるダメージ +30%。守らない時は今までの大技のまま
+- 足した項目は、その戦いの中だけの印 `foe.xd.taken.by`(どこから付いた印かを見分ける)
+
+## 場所
+- 計算 `39-beat-quest-arm.jsx`(`BEAT_QUEST_QUIRKS.brace`・`beatQuestBraceNow`・`beatQuestBraceReady`・`beatQuestBraceOpen`)/ 気・のけぞり・音 `39-beat-quest-foe-look.jsx`(`.kamae`・`BEAT_QUEST_BRACE_REEL`)/ 札と印 `39-beat-quest-field.jsx` / 場面 `39-beat-quest-bout.jsx`
+- 共用の舞台 `56-monsuc-boutfx-stage.jsx` に、技を出した側の姿勢を替える口 `opt.reel` を1つ足した。渡さなければ何も変わらない(サクセスは渡さない)
+- 割れた盾の絵 `open-shield.webp` は、味方の盾の絵から `tools/image/beat-quest-open-shield.py` で作る
+
+動画: `kamae-yoko.mp4`(先に見る)・`kamae-tate.mp4`。音は最初の設定(曲38・効果音34)の釣り合い
+写真: `1-tate.jpg`・`2-yoko.jpg`・`3-haba320.jpg`(第7話・受け止められる時・第8話・第9話・第10話)
+撮る: `beat-quest-wield-shots.js --ep 7 --brace bare|guard|open --film stand,foe` → `beat-quest-wield-film.py` / `beat-quest-pick-shots.js --ep 7 --round 4 [--guard]`

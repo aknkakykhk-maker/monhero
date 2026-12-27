@@ -75,7 +75,7 @@ const BEAT_QUEST_FIELD_CSS = `
 .mhqs .brace-mark{position:absolute;z-index:6;left:var(--mx,72%);top:var(--my,62%);display:flex;align-items:center;gap:2px;opacity:0;transform:translate(-50%,-50%);white-space:nowrap;padding:3px 10px 4px 5px;color:#fff0d8;border:0 solid transparent;border-image:url('images/ui/beat-quest-battle/battle-threat.png') 24 fill / 12px / 0 stretch;filter:drop-shadow(0 2px 2px #000a);animation:bqpBrace .42s 1.1s ease-out forwards}
 .mhqs .brace-mark>i{width:34px;height:50px;margin:-8px 0;background:url('images/ui/beat-quest-fx/open-shield.webp') center/contain no-repeat}
 .mhqs .brace-mark>span{display:grid}.mhqs .brace-mark small{font-size:11px;font-weight:800;line-height:1.2;color:#ffd9bd}.mhqs .brace-mark b{font:900 24px/1 'Arial Black','Noto Sans JP',sans-serif;color:#ffe25c;-webkit-text-stroke:4px #3a1a0c;paint-order:stroke}
-@media (orientation:landscape){.mhqs .brace-stamp{top:24%;left:56%}}
+@media (orientation:landscape){.mhqs .brace-stamp{top:21%;left:47%}}
 @keyframes bqpBrace{0%{opacity:0;transform:translate(-50%,-50%) scale(1.9) rotate(-5deg)}45%{opacity:1;transform:translate(-50%,-50%) scale(.94) rotate(-3deg)}100%{opacity:1;transform:translate(-50%,-50%) rotate(-3deg)}}
 .bqp-next.now{position:absolute;z-index:5;left:50%;bottom:1.5cqh;transform:translateX(-50%);max-width:94cqw;padding:6px 16px}
 .bqp-next.now>div>b{display:none}.bqp-next.now small{font-size:11px;gap:5px}.bqp-next.now strong{font-size:32px;line-height:1.1;color:#fff}.bqp-next.now .all{font-size:20px}
