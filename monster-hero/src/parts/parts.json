@@ -809,6 +809,10 @@
       "role": "ビートクエストの合体技の場面 d43(ゴースト + クロミー)。悪夢の魔法で、ゴーストの影が空をおおう。巨大な影の絵もここ。野原は images/fx/battle/bq-scene-hill.webp。表への登録は 39-beat-quest-combo-scene.jsx"
     },
     {
+      "file": "39-beat-quest-combo-s-d11.jsx",
+      "role": "ビートクエストの合体技の場面 d11(ピクシー + ミーア)。魔法で積んだスピーカーの山で、ミーアの歌が敵を吹き飛ばす。スピーカーの絵もここ。夜の草原は images/fx/battle/bq-scene-rail-*.webp。表への登録は 39-beat-quest-combo-scene.jsx"
+    },
+    {
       "file": "39-beat-quest-combo-s-t01.jsx",
       "role": "ビートクエストの合体技の場面 t01(モッチー + ライガー + スエゾー)。桜の草原・高い空・花びらの絵もここ"
     },
