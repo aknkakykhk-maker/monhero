@@ -166,7 +166,7 @@ jobs:
           node tools/ranking/pending-resend-check.js
           node tools/mode/rhythm-keyframe-blur-check.js
           node tools/mode/quick-extreme-special-rules-check.js
-      # いつも回す検査。PR では広い検査の4台が全件を回し、wide-checks が欠けと失敗を同じ厳しさで見る(--strict-always)。
+      # いつも回す検査。PR では広い検査の台が全件を回し、wide-checks が欠けと失敗を同じ厳しさで見る(--strict-always)。
       # 同じ物を build でも回すと1分以上の二度手間なので、main に入ったときだけここで回す。
       - name: いつも回す検査
         if: github.event_name == 'push'
@@ -222,6 +222,7 @@ jobs:
   # 公開(build・deploy)とは別のジョブで、PR のときだけ回す(main への push では回さない)。
   # 2026-12-07 r1207-018 社長「300分の検査ってどうなの？項目ごとにわけれないの？」: 選んだ検査を4台に分けて同時に回す。
   #   選び方(--changed の選択・元から落ちる一覧・gate)は変えない。各台は同じ選び方をして、重さ(tools/run-checks-times.json)で分けた自分の分だけ回す(--shard i/4)。
+  #   束(まとめの PR)だけは8台に分ける(2026-12-27。検査が約1,000本と多く、1回りが52〜57分かかっていた)。台の数は tools/ci/shard-count.sh が決める。
   #   台ごとの結果は wide-checks-merge.js が1つの wide-checks.json に合わせ、漏れ・重複・台の欠けを確かめる(下の wide-checks ジョブ)。
   wide-checks-shard:
     if: github.event_name == 'pull_request'
@@ -234,7 +235,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2, 3, 4]
+        shard: [1, 2, 3, 4, 5, 6, 7, 8]
     steps:
       # 取ってくる段が毎回 5〜13 分かかっていた(全部の枝の、全部の履歴の中身)。2026-12-08 r1207-012 追記3 社長の選択で短くする:
       # 履歴(コミットと木)は今までどおり全部取り、ファイルの中身(blob)は使うときだけ取る(git log・古い版を読む検査もそのまま動く)
@@ -253,11 +254,14 @@ jobs:
             /tools/repo/complete-checkout.sh
             /tools/repo/ci-materials.txt
             /tools/ci/shard-count.sh
-      # 文書と台帳だけの変更は2台で足りる(3・4台目は準備もせずに終わり、ほかの PR と公開に台を空ける)
+      # ふつうの PR は4台・文書と台帳だけの変更は2台・束(まとめの PR)は8台(2026-12-27)。使わない台は準備もせずに終わり、ほかの PR と公開に台を空ける。
+      # 枝の名前は送った人が決める文字なので、命令の中に直に書かず、環境変数で渡す
       - name: 使う台の数を決める
         id: size
+        env:
+          HEAD_REF: ${{ github.head_ref }}
         run: |
-          total="$(bash tools/ci/shard-count.sh "${{ github.event.pull_request.base.sha }}")"
+          total="$(bash tools/ci/shard-count.sh "${{ github.event.pull_request.base.sha }}" "$HEAD_REF")"
           echo "この PR は ${total} 台で回す(ここは ${{ matrix.shard }} 台目)"
           echo "total=$total" >> "$GITHUB_OUTPUT"
           if [ "${{ matrix.shard }}" -le "$total" ]; then echo "run=yes" >> "$GITHUB_OUTPUT"
@@ -276,7 +280,7 @@ jobs:
             echo "::warning::main の修正依頼を取得できません。検査は従来どおり実行します。"
           fi
       # 台を均等に分けるため、直近の回で検査1本ごとにかかった時間を読む(分け方は tools/ci/check-times.js)。
-      # 4台が必ず同じ回を選ぶよう、この PR の更新の10分前までの結果に限る(やり直しても変わらない)。fork の結果は使わない。
+      # どの台も必ず同じ回を選ぶよう、この PR の更新の10分前までの結果に限る(やり直しても変わらない)。fork の結果は使わない。
       # 1台だけ欠けると分け方が食い違うので、取れないときはここで止める(失敗した仕事だけやり直せば直る)。
       - name: 直近の検査の時間を取得
         if: steps.size.outputs.run == 'yes'
@@ -297,6 +301,8 @@ jobs:
           xargs -P 5 -I{} bash -c 'again one {}' < "$dir.ids"
           echo "読んだ回: $(ls "$dir" | wc -l) / 選んだ回: $(wc -l < "$dir.ids") / $(sha256sum "$dir.ids" | cut -c1-12)"
           test "$(ls "$dir" | wc -l)" = "$(wc -l < "$dir.ids")"
+          # 台が増えると問い合わせも増える。上限(1時間ごと)に近づいていないかを記録に残す(この問い合わせは数に入らない・読めなくても止めない)
+          gh api rate_limit --jq '"GitHub への問い合わせの残り: \(.rate.remaining)/\(.rate.limit)"' || true
       - uses: actions/setup-node@v4
         if: steps.size.outputs.run == 'yes'
         with:
@@ -457,7 +463,7 @@ jobs:
       actions: read
     steps:
       - uses: actions/checkout@v4
-        # 集計はこの5本と成果物だけを読む。build と検査4台はこれまでどおり全ファイルで検査。
+        # 集計はこの5本と成果物だけを読む。build と検査の台はこれまでどおり全ファイルで検査。
         with:
           sparse-checkout-cone-mode: false
           sparse-checkout: |
@@ -487,10 +493,10 @@ jobs:
         # 積んだ枝を別々に数えないよう、「不安定」の候補が出た時だけコミットの一覧を読む
         env:
           GH_TOKEN: ${{ github.token }}
-        run: node tools/wide-checks-merge.js shard-results wide-checks.json 4 --history history.json --strict-always
-      - name: 配信物の照合表を4台分突き合わせる
+        run: node tools/wide-checks-merge.js shard-results wide-checks.json 8 --history history.json --strict-always
+      - name: 配信物の照合表を台の数だけ突き合わせる
         if: always()
-        run: node tools/site-shards.js shard-results
+        run: node tools/site-shards.js shard-results 8
       - name: Keep the results
         if: always()
         uses: actions/upload-artifact@v4
@@ -649,7 +655,7 @@ jobs:
         run: node tools/wide-checks-merge.js shard-results nightly-checks.json 4
       - name: 配信物の照合表を4台分突き合わせる
         if: always()
-        run: node tools/site-shards.js shard-results
+        run: node tools/site-shards.js shard-results 4
       - name: Keep the results
         if: always()
         uses: actions/upload-artifact@v4
