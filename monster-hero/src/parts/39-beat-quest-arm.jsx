@@ -12,7 +12,7 @@ const BEAT_QUEST_ARMS_KEY = 'mh_beat_quest_weapons_v3';
 const BEAT_QUEST_ARM_WIELD_KEY = 'mh_beat_quest_wield_v3';
 const BEAT_QUEST_ARM_SLOTS = 4;
 // 枠が開く話(メインは初めから)。その話に着いたら開く
-const BEAT_QUEST_ARM_SLOT_AT = Object.freeze([1, 4, 6, 8]);
+const BEAT_QUEST_ARM_SLOT_AT = Object.freeze([1, 2, 6, 8]);
 
 // 20種の役割。power 威力(本体の技の威力と同じ物差し)・rank 譜面の難しさ1〜4・guts ガッツ・turns 続くラウンド・ほかは効果の数字(割合)
 //   say … 技の札に出す役割の一言

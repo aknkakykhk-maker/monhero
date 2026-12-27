@@ -61,7 +61,7 @@ const play = (st0, tag) => {
   }
 };
 for (let no = 1; no <= 10; no++) for (const lead of ['Mocchi', 'Tiger', 'Suezo']) for (let k = 0; k < 6; k++) {
-  const field = [lead, ...Q.beatQuestStarterMatesOf(lead)].slice(0, Math.min(3, no)); // 第1話は1体・第2話は2体・第3話から3体
+  const field = [lead, ...Q.beatQuestStarterMatesOf(lead)].slice(0, (no >= 5 ? 3 : no >= 3 ? 2 : 1)); // 第1・2話は1体・第3・4話は2体・第5話から3体
   play(start(no, setup(no, false, field)), `第${no}話 ${field.join('・')}`);
 }
 // 守り(先に減る)・かわす・かばう・受けた分が戻る隊。体力を減らした所からも始める

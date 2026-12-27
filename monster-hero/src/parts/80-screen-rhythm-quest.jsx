@@ -1391,7 +1391,7 @@ const beatQuestStoryBegin = async (no, tier, skip = false, previous = null, repl
     beatQuestOpeningPlay(() => { beatQuestSongEarly(); beatQuestPlayStory(pre, () => { if (typeof BEAT_QUEST_RESUME === 'object') void BEAT_QUEST_RESUME.edit(() => ({ v: 1, at: 'pick' })); beatQuestStarterAsk(pick); }); });
     return true;
   }
-  // 第2話・第3話で物語の仲間が入る。入るときは、始まりを見たことがあってももう一度流す(仲間が入る行が始まりにある)
+  // 第3話と第5話で物語の仲間が入る。入るときは、始まりを見たことがあってももう一度流す(仲間が入る行が始まりにある)
   const join = beatQuestStarterJoinFor(starter, no);
   // 相棒を選んだ後、1戦目の前に閉じた時は、選んだ後のお話から(選ぶ前の場面をもう一度流さない)
   if (!replayStory && no === 1 && !p.started.includes(1) && !p.cleared.includes(1)) { early(); beatQuestSongEarly(); beatQuestPlayStory(beatQuestStoryIdOf(1, 'post'), started); return true; }
@@ -1413,7 +1413,7 @@ const beatQuestStoryBegin = async (no, tier, skip = false, previous = null, repl
 //   again … その場でもう一度保存して、続きへ進む
 const BEAT_QUEST_START_FAIL = { v: null };
 const beatQuestStartFail = (text, again) => { BEAT_QUEST_START_FAIL.v = { text, again }; if (typeof window !== 'undefined') window.dispatchEvent(new Event('mh-beat-quest-start-fail')); };
-// 相棒を書く(相棒のキーと隊を1つの印でまとめて確定)。左 = 相棒・中と右 = 第2話・第3話の仲間
+// 相棒を書く(相棒のキーと隊を1つの印でまとめて確定)。左 = 相棒・中と右 = 第3話と第5話の仲間
 const beatQuestStarterSave = (sp) => BEAT_QUEST_STORE.update((s) => {
   if (s.starter || !beatQuestStarterOffer().includes(sp)) return null;
   return { starter: { v: 1, pick: sp, joined: [] }, party: beatQuestLookAskMark(beatQuestStarterParty(s.party, sp), [sp]) };
@@ -3603,7 +3603,7 @@ const BeatQuestPickSheet = ({slot, party, st, onClose, lookOnly=false, weapon=nu
       {['name','dye'].map(k=><button key={k} type="button" data-beat-quest-look-open={k} onClick={()=>{onClose();beatQuestLookAsk({key:curKey,steps:[k]});}}>{k==='name'?'名前':'染める'}</button>)}
     </div>:null}
     {open&&beatQuestTrialForm()?<BeatQuestTavernOrder st={st} slot={lane} onSlot={setLane}/>:open?<BeatQuestTavernList st={st} ctx={ctx} slot={lane} onSlot={setLane} weapon={weapon} onDone={onDone}/>:
-      <p {...(lookOnly?{}:{'data-beat-quest-pick':''})} className="mhbq-pick-h">第3話をクリアすると、酒場で仲間を入れ替えられます。</p>}
+      <p {...(lookOnly?{}:{'data-beat-quest-pick':''})} className="mhbq-pick-h">第5話で3体そろうと、酒場で並びを入れ替えられます。</p>}
   </ModalSheet>;
 };
 // 記録の字が使えず、はじめからになった時の知らせ(入口と戦いの外で出す)

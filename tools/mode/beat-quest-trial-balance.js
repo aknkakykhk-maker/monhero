@@ -3,20 +3,20 @@
 const { Q, prepare } = require('./beat-quest-measure');
 const A = process.argv.slice(2), arg = (k, d) => (A.includes(k) ? A[A.indexOf(k) + 1] : d);
 const PICK = arg('--pick', 'Mocchi'), RATES = arg('--rates', '60').split(',').map((x) => +x / 100), N = +arg('--camps', 40), GEAR = arg('--gear', 'none'), POL = arg('--policy', 'smart'), EX = arg('--ex', '1') === '1', NOW = A.includes('--noweapon'), LP = +arg('--diff', 2);
-const GIFTS = { 1: [['spear', 'pick', 'before']], 2: [['bell', 'j1', 'before']], 3: [['axe', '', 'before'], ['greatsword', '', 'after']], 4: [['fan', '', 'before']], 5: [['gauntlet', '', 'before']], 6: [['sword', '', 'before'], ['katana', '', 'before']], 7: [['flute', '', 'before']], 8: [['hammer', '', 'before']], 9: [['whip', '', 'before']], 10: [['scythe', '', 'before']] };
+const GIFTS = { 1: [['spear', 'pick', 'before']], 2: [['bell', 'pick', 'before']], 3: [['axe', '', 'before'], ['greatsword', '', 'after']], 4: [['fan', '', 'before']], 5: [['gauntlet', '', 'before']], 6: [['sword', '', 'before'], ['katana', '', 'before']], 7: [['flute', '', 'before']], 8: [['hammer', '', 'before']], 9: [['whip', '', 'before']], 10: [['scythe', '', 'before']] };
 const mates = Q.beatQuestStarterMatesOf(PICK).filter((x) => ['Mocchi', 'Tiger', 'Suezo'].includes(x));
 const team = [PICK, ...['Mocchi', 'Tiger', 'Suezo'].filter((x) => x !== PICK).sort((a, b) => mates.indexOf(a) - mates.indexOf(b))];
 if (JSON.stringify(Q.beatQuestStarterMatesOf(PICK)) !== JSON.stringify(team.slice(1))) console.log('仲間の順', PICK, Q.beatQuestStarterMatesOf(PICK), '→', team.slice(1));
 const PLUS = [0, 0, 1, 2, 2, 3, 3, 4, 4, 5];
-const give = (s, no, when) => { if (NOW) return s; const slots = Q.beatQuestArmSlotsAt(no), field = s.members.slice(0, Math.min(3, no));
+const give = (s, no, when) => { if (NOW) return s; const slots = Q.beatQuestArmSlotsAt(no), field = s.members.slice(0, (no >= 5 ? 3 : no >= 3 ? 2 : 1));
   for (const [form, who, w] of GIFTS[no]) { if (w !== when) continue; const uid = `gift-${no}-${form}`; if (s.items.some((x) => x.uid === uid)) continue; s.items.push({ uid, form, rarity: 'N', tier: 1, plus: 0, dup: 0 });
     const sp = who === 'pick' ? team[0] : who === 'j1' ? team[1] : '', key = (m) => Q.beatQuestMemberKey(m), row = (m) => (s.wield[key(m)] ||= [null, null, null, null]), free = (m) => { for (let k = 0; k < slots; k++) if (!row(m)[k]) return k; return -1; };
     const call = sp && field.find((m) => m.sp === sp); if (call && Q.beatQuestArmCanUse(call.sp, { uid, form })) { row(call)[Math.max(0, free(call))] = uid; continue; }
     const rank = (m) => (sp && m.sp === sp ? 2 : 0) + (Q.beatQuestWeaponFormsOf(m.sp).includes(form) ? 1 : 0), to = field.filter((m) => free(m) >= 0 && Q.beatQuestArmCanUse(m.sp, { uid, form })).sort((a, b) => rank(b) - rank(a) || free(a) - free(b))[0]; if (to) row(to)[free(to)] = uid; }
   return s; };
 // 枠が開いた話の初めに、余っている武器を空いた枠へ(持たせる人の動き。--lazy で持たせない)
-const fill = (s, no) => { if (NOW || A.includes('--lazy')) return; const slots = Q.beatQuestArmSlotsAt(no); for (const it of s.items) { if (Object.values(s.wield).some((r) => r.includes(it.uid))) continue; for (const m of s.members.slice(0, Math.min(3, no))) { const r = (s.wield[Q.beatQuestMemberKey(m)] ||= [null, null, null, null]); let k = -1; for (let i = 0; i < slots; i++) if (!r[i]) { k = i; break; } if (k >= 0 && Q.beatQuestArmCanUse(m.sp, it)) { r[k] = it.uid; break; } } } };
-const kit = (s, no) => { const members = s.members.slice(0, Math.min(3, no)), party = { members: members.map((m) => ({ ...m })), bank: {}, techs: {} };
+const fill = (s, no) => { if (NOW || A.includes('--lazy')) return; const slots = Q.beatQuestArmSlotsAt(no); for (const it of s.items) { if (Object.values(s.wield).some((r) => r.includes(it.uid))) continue; for (const m of s.members.slice(0, (no >= 5 ? 3 : no >= 3 ? 2 : 1))) { const r = (s.wield[Q.beatQuestMemberKey(m)] ||= [null, null, null, null]); let k = -1; for (let i = 0; i < slots; i++) if (!r[i]) { k = i; break; } if (k >= 0 && Q.beatQuestArmCanUse(m.sp, it)) { r[k] = it.uid; break; } } } };
+const kit = (s, no) => { const members = s.members.slice(0, (no >= 5 ? 3 : no >= 3 ? 2 : 1)), party = { members: members.map((m) => ({ ...m })), bank: {}, techs: {} };
   const e = { gear: { items: [] }, loadout: {}, arms: Q.beatQuestNormalizeArms({ items: s.items.map((w) => ({ ...w, plus: GEAR === 'none' ? 0 : PLUS[no - 1] })) }), armWield: JSON.parse(JSON.stringify(s.wield)), armSlots: Q.beatQuestArmSlotsAt(no) };
   if (GEAR === 'std' && no > 1) e.common = prepare({ field: members.map((m) => m.sp), lv: 1, noWeapon: true, armor: 'standard' }).equip.common; return { party, equip: e }; };
 const perfOf = (r) => { const marv = Math.max(0, r - 0.2), mJ = Math.round(marv * 20); return { rate: r, crit: false, marv, just: marv * 0.3, done: true, mJ, nJ: 20 }; };
@@ -24,7 +24,7 @@ const MH = +arg('--mh', 1), BH = +arg('--bh', 1), cut = (st) => { const k = st.f
 const battle = (s, no, rate, seed, use) => { const rng = Q.beatQuestRng(seed * 7919 + 13); let k = kit(s, no);
   let st = Q.beatQuestRunStart({ ...k, boss: Q.beatQuestStoryBossOf(no), tier: LP, seed, progression: true }); cut(st); st.run.story = no; let n = 0; const per = [];
   for (let g = 0; g < 600; g++) { const now = Q.beatQuestTurnNow(st);
-    if (!now) { st = Q.beatQuestRunSettle(st); per.push(n); n = 0; if (st.run.ended) { s.members.slice(0, Math.min(3, no)).forEach((m) => { m.exp += st.run.exp || 0; }); break; }
+    if (!now) { st = Q.beatQuestRunSettle(st); per.push(n); n = 0; if (st.run.ended) { s.members.slice(0, (no >= 5 ? 3 : no >= 3 ? 2 : 1)).forEach((m) => { m.exp += st.run.exp || 0; }); break; }
       if (st.run.step === st.run.foes.length - 2) give(s, no, 'before'); k = kit(s, no); st = cut(Q.beatQuestRunNext(st, k.party, k.equip)); if (no === 9 && st.foe.kind === 'boss' && arg('--k9', '')) { const [a, h] = arg('--k9').split(',').map(Number); for (const q of ['atk', 'pow', 'wise']) if (st.foe[q]) st.foe[q] = Math.max(1, st.foe[q] * a); st.foe.hp = st.foe.hpMax = Math.round(st.foe.hpMax * h); } continue; }
     n++; const r = Math.max(0.01, Math.min(1, rate + (rng() - 0.5) * 0.16));
     if (now.who === 'foe') { st = Q.beatQuestTurnApply(st, perfOf(r), null); continue; }

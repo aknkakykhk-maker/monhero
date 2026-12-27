@@ -5,7 +5,7 @@
 //   終えた話なのに印の無い武器は「あとで渡す」分で、読める時に beatQuestArmGiftLate が渡す。
 // [武器の種類, 渡す相手(pick 相棒・j1 1体目の仲間・無ければ得意な子から), 時(before 山場の前・after 勝った後)]
 const BEAT_QUEST_ARM_GIFTS = Object.freeze({
-  1: [['spear', 'pick', 'before']], 2: [['bell', 'j1', 'before']], 3: [['axe', '', 'before'], ['greatsword', '', 'after']], 4: [['fan', '', 'before']], 5: [['gauntlet', '', 'before']],
+  1: [['spear', 'pick', 'before']], 2: [['bell', 'pick', 'before']], 3: [['axe', '', 'before'], ['greatsword', '', 'after']], 4: [['fan', '', 'before']], 5: [['gauntlet', '', 'before']],
   6: [['sword', '', 'before'], ['katana', '', 'before']], 7: [['flute', '', 'before']], 8: [['hammer', '', 'before']], 9: [['whip', '', 'before']], 10: [['scythe', '', 'before']],
 });
 // 受け取った1本の品名(社長 r1226-295)。お話に出てくる物の名前。uid(gift-話-種類)で引くだけで、保存には書かない
@@ -14,10 +14,10 @@ const beatQuestArmGiftName = (w) => { const m = /^gift-(\d+)-([a-z]+)$/.exec(Str
 const beatQuestArmGiftId = (no, form) => `${no}:${form}`;
 const beatQuestArmGiftsOf = (no, when = '') => (Object.hasOwn(BEAT_QUEST_ARM_GIFTS, no) ? BEAT_QUEST_ARM_GIFTS[no] : []).filter((g) => !when || g[2] === when);
 const beatQuestArmGiftLeft = (arms, no, when = '') => beatQuestArmGiftsOf(no, when).filter(([form]) => !arms.gifts.includes(beatQuestArmGiftId(no, form)));
-// お話で名前を呼んで渡す相手(第1話 相棒・第2話 1体目の仲間)。ほかの話は空
+// お話で名前を呼んで渡す相手(第1・2話 相棒)。ほかの話は空
 const beatQuestArmGiftSpOf = (starter, who) => (!starter ? '' : who === 'pick' ? starter.pick : who === 'j1' ? beatQuestStarterMatesOf(starter.pick)[0] || '' : '');
 // 渡した後の { arms, armWield }。渡す物が無い・書けない・入らない時は null。reach … 着いている話(開いている枠の数)
-//   named … 場面で名前を呼んだ相手へ必ず持たせる(枠が埋まっていれば1つ目と入れ替え、外した物は持ち物へ戻る)。あとで渡す分では、組んだ持ち方を変えない
+//   named … 場面で名前を呼んだ相手へ必ず持たせる(枠が埋まっていれば、開いている最後の枠と入れ替え、外した物は持ち物へ戻る)。あとで渡す分では、組んだ持ち方を変えない
 const beatQuestArmGiftGive = (s, list, reach, named = false) => {
   if (!s || !s.armOk || !list.length) return null;
   let arms = s.arms, wield = s.armWield, done = false;
@@ -29,7 +29,7 @@ const beatQuestArmGiftGive = (s, list, reach, named = false) => {
     if (arms.items.length >= BEAT_QUEST_WEAPON_BAG_MAX) continue;
     arms = { ...arms, items: [...arms.items, { uid, form, rarity: 'N', tier: 1, plus: 0, dup: 0, isNew: true }], gifts: [...arms.gifts, id] }; done = true;
     const sp = beatQuestArmGiftSpOf(s.starter, who), call = named && sp ? team.find((m) => m.sp === sp) : null, free = (m) => { const row = Object.hasOwn(wield, beatQuestMemberKey(m)) ? wield[beatQuestMemberKey(m)] : []; for (let k = 0; k < slots; k++) if (!row[k]) return k; return -1; };
-    if (call && beatQuestArmCanUse(call.sp, { uid, form })) { wield = beatQuestArmEquip(wield, arms, beatQuestMemberKey(call), Math.max(0, free(call)), uid); continue; }
+    if (call && beatQuestArmCanUse(call.sp, { uid, form })) { wield = beatQuestArmEquip(wield, arms, beatQuestMemberKey(call), free(call) >= 0 ? free(call) : slots - 1, uid); continue; }
     const rank = (m) => (sp && m.sp === sp ? 2 : 0) + (beatQuestWeaponFormsOf(m.sp).includes(form) ? 1 : 0), to = team.filter((m) => free(m) >= 0 && beatQuestArmCanUse(m.sp, { uid, form })).sort((a, b) => rank(b) - rank(a) || free(a) - free(b))[0];
     if (to) wield = beatQuestArmEquip(wield, arms, beatQuestMemberKey(to), free(to), uid);
   }

@@ -793,6 +793,10 @@
       "role": "ビートクエストのお話で人物を場面に立たせる層 BeatQuestStoryStand(台本の行の stand・cut)。絵は今ある物だけ。60-app.jsx のお話の画面から呼ぶ"
     },
     {
+      "file": "39-beat-quest-story-act.jsx",
+      "role": "ビートクエストのお話の動きの場面 BeatQuestStoryAct(台本の行の hop・act)。順に跳ねる・太鼓の上・麦からぴょこん・足あと。背景の絵を切り抜いて使う。39-beat-quest-story-stand.jsx から呼ぶ"
+    },
+    {
       "file": "39-beat-quest-starter.jsx",
       "role": "ビートクエストの最初の相棒(社長 12/14): 第1話の途中で30種から選ぶ画面 BeatQuestStarterPick・第2話第3話で入る仲間の決まり・3体そろうまでの戦いに出る隊と敵を弱くする倍率・新しいキー mh_beat_quest_starter_v1 の正規化・台本の出し分け・デバッグの「ビートクエストのセーブを消す」"
     },
