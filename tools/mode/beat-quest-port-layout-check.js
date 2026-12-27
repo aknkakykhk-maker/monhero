@@ -19,8 +19,8 @@ async function measure() {
   const party = { members, bank: {}, techs: {} }, seed = 7667;
   const extra = { 14: ['周回', 'しおり', '敵の番'], 16: ['うたた寝'], 17: ['弦'], 18: ['周回'], 19: ['封印', '敵の番'], 20: ['周回', '救出', '回復', 'ひと休み', '敵の番'] };
   // 潮吹き、次の反撃、残り1からの決着。帯の右端を、当たる前・直後・白い帯が追いついた後に測る。
-  let bars = 0;
-  async function checkLife(b, label) {
+  let bars = 0, avoided = 0;
+  async function checkLife(b, label, dodge = false) {
     const act = beatQuestTurnNow(b), member = b.members[act.i], foe = act.who === 'foe';
     const attack = foe ? null : member.techs.find((id) => beatQuestPortAttack(beatQuestTechById(member.sp, id, member)));
     if (!foe && !attack) throw Error('攻撃技なし ' + label);
@@ -28,9 +28,12 @@ async function measure() {
     const el = React.createElement;
     ReactDOM.flushSync(() => root.render(el('div', { 'data-mh-screen': '', 'data-beat-quest': '', 'data-beat-quest-battle': '', className: 'mhbq bqv-camp' },
       el('style', null, BEAT_QUEST_BATTLE_CSS + BEAT_QUEST_POLISH_CSS + BEAT_QUEST_PORT_BATTLE_CSS),
-      el(BeatQuestScene, { b: next, onDone: noop }))));
+      el(BeatQuestScene, { key: label, b: next, onDone: noop }))));
     const scene = q('.mhqs[data-port-move]');
     if (!scene) throw Error('港の技なし ' + label);
+    const num = scene.querySelector('.num'), values = [num.textContent];
+    const watch = new MutationObserver(() => values.push(num.textContent));
+    watch.observe(num, { subtree: true, characterData: true, childList: true });
     const owners = foe ? next.members : [next.foe];
     const gauges = [...scene.querySelectorAll(foe ? '.ui .party .hp' : '.ui .foe .hp')];
     if (gauges.length !== owners.length) throw Error('ライフの本数 ' + label);
@@ -54,6 +57,21 @@ async function measure() {
       }
     }
     bars += gauges.length;
+    // 数字は演出の時刻ではなく、実際の時刻で増える。最後の数値も確認してから文字幅を測る。
+    const log = next.log.at(-1);
+    if (dodge ? log.v !== 0 : !(log.v > 0)) throw Error('ダメージの条件 ' + label);
+    const expected = dodge ? 'ノーダメージ' : (foe ? '−' : '') + log.v.toLocaleString();
+    for (let i = 0; i < 50 && num.textContent !== expected; i++) await new Promise((done) => setTimeout(done, 50));
+    watch.disconnect();
+    if (num.textContent !== expected || values.some((v) => /^[−-]?0$/.test(v))) failures.push(label + ' 数字 ' + values.join('→'));
+    for (const t of [1490, 1600, 1720, 1960]) {
+      for (const a of anims) a.currentTime = t;
+      await frame();
+      const r = num.getBoundingClientRect();
+      if (!r.width || !r.height || r.left < 0 || r.right > innerWidth || r.top < 0 || r.bottom > innerHeight
+        || +getComputedStyle(num).opacity === 0) failures.push(label + ' 文字が切れる ' + t);
+    }
+    if (dodge) avoided += gauges.length;
   }
   let total = 0;
   try {
@@ -119,10 +137,13 @@ async function measure() {
         }
         total++;
         if (ep === 20 && ['敵の番', 'ひと休み', '救出'].includes(mode)) await checkLife(b, label);
+        if (ep === 20 && mode === '敵の番') {
+          await checkLife({ ...b, members: b.members.map((m) => ({ ...m, dodge: 1 })) }, label + ' 全員回避', true);
+        }
       }
     }
   } finally { root.unmount(); slot.remove(); }
-  return { failures, total, bars, width: innerWidth, height: innerHeight };
+  return { failures, total, bars, avoided, width: innerWidth, height: innerHeight };
 }
 
 (async () => {
@@ -133,7 +154,8 @@ async function measure() {
       await page.setViewportSize({ width, height });
       const r = await page.evaluate(measure);
       assert.deepEqual([r.width, r.height], [width, height]);
-      assert.equal(r.bars, 5);
+      assert.equal(r.bars - r.avoided, 5);
+      assert.equal(r.avoided, 3);
       console.log(width + '×' + height, r.total + '場面', 'ライフ' + r.bars + '本', r.failures.length + '件');
       errors.push(...r.failures);
     }

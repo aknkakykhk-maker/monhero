@@ -1136,6 +1136,15 @@ const BEAT_QUEST_PORT_HIT_CSS = `
 /* 港の技は、白い帯が追いつく間も幅を固定する。枠の左側へ隠す分だけ動かし、3本の再配置を避ける。 */
 .mhqs.bqp[data-port-move] .hp i:is(.ghost,.cur){width:100%;transform:translateX(calc(var(--b) - 100%));animation-name:bqptLife}
 @keyframes bqptLife{to{transform:translateX(calc(var(--a) - 100%))}}
+/* 当たり始めの数字は横の下端に収める。「ノーダメージ」は数字6桁より幅の広い全角6文字。 */
+.mhqs.bqp.mhqs-ally[data-port-move] .hit-readout .num{animation-name:bqptNumber}
+.mhqs.bqp.mhqs-foe[data-port-move] .party .num.bqpt-no-hit{--bqpt-center:-50%;font:900 min(11cqw,10cqh)/1.15 sans-serif;color:#d6fcff;-webkit-text-stroke-color:#162d53;animation-name:bqptNumber}
+@keyframes bqptNumber{
+ 0%{transform:translate(var(--bqpt-center,0),var(--bqpt-center,0)) scale(1.22);opacity:0}
+ 12%{transform:translate(var(--bqpt-center,0),var(--bqpt-center,0)) scale(.86);opacity:1}
+ 24%{transform:translate(var(--bqpt-center,0),var(--bqpt-center,0)) scale(1.1)}
+ 36%,100%{transform:translate(var(--bqpt-center,0),var(--bqpt-center,0));opacity:1}
+}
 .bqpt-effect{position:absolute;inset:0;pointer-events:none;width:100%;height:100%;z-index:2}
 .bqpt-dim{position:absolute;inset:-18px;background:radial-gradient(ellipse at 50% 55%,#1016311a 27%,#1213319c),linear-gradient(0deg,#17103744,#12203e18);pointer-events:none;animation:bqptDim 2.31s ease-in-out both}
 @keyframes bqptDim{0%,100%{opacity:0}26%,65%{opacity:.81}76%{opacity:.26}}
@@ -1263,7 +1272,7 @@ const BeatQuestScene = ({ b, onDone }) => {
       const t = performance.now() - t0;
       const u = Math.max(0, Math.min(1, (t - from) / (to - from)));
       const value = Math.round(shown * (fx && fx.tally ? fx.tally.at(t - from) : u));
-      const key = shown === 0 && last.k !== 'heal' ? (u > 0 ? 'miss' : '') : value;
+      const key = shown === 0 && last.k !== 'heal' ? (u > 0 ? 'miss' : '') : portLook && value === 0 ? '' : value;
       if (numRef.current && key !== lastNumber) {
         lastNumber = key; if (fx) numRef.current.style.visibility = key === '' || key === 0 ? 'hidden' : ''; // 0 の間は出さない
         numRef.current.textContent = key === 'miss' ? (last.k === 'ally' ? '' : 'ノーダメージ') : key === '' ? '' : numText(value);
@@ -1324,7 +1333,7 @@ const BeatQuestScene = ({ b, onDone }) => {
               ? <span className="critlbl s" data-beat-quest-crit="super"><b>SUPER</b>{' '}<b>CRITICAL!</b></span>
               : <span className="critlbl n" data-beat-quest-crit="crit"><b>CRITICAL!</b></span>) : null}
             {polish && big && !last.crit && shown > 0 ? <span className="critlbl n jp"><b>パーフェクト!</b></span> : null}
-            <b className="num" ref={numRef}>0</b>
+            <b className="num" ref={numRef}>{portLook ? '' : '0'}</b>
             {polish && split.notes > 0 ? <span className="bqp-brk">ノーツ <b>{split.notes.toLocaleString()}</b> ＋ フィニッシュ <b>{split.fin.toLocaleString()}</b></span> : null}
           </div> : null}
           {polish && last.k !== 'heal' ? <p className="bqp-foe-nm">{b.foe.name}</p> : null}
@@ -1343,7 +1352,7 @@ const BeatQuestScene = ({ b, onDone }) => {
                 </div>
               );
             })}
-            <b className="num" ref={numRef}>0</b>
+            <b className={portLook && shown === 0 ? 'num bqpt-no-hit' : 'num'} ref={numRef}>{portLook ? '' : '0'}</b>
           </div>
         ) : null}
       </div>
