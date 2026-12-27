@@ -7,7 +7,7 @@ listen:mf_ichika_mix | momosuke excited 1:48からがいちばん盛り上がる
 listen:mf_ichika_mix | dra happy サビは1:48から2:14までだな。そこまでは体力をとっとけよ
 listen:mf_ichika_mix | atsu wink 自分の大会の曲はちょっと照れる笑 でも1:48からのサビは全力でいくよ！
 listen:mf_ichika_mix | kyuko normal サビは1:48から2:14。終わりの近くに山があるから、前半はためていこ
-listen:mf_ichika_mix | sorashido excited いちばん上はLv.23で434ノーツです・・・！ サビは1:48からですね笑
+listen:mf_ichika_mix | sorashido excited MASTERはLv.26で445ノーツです・・・！ サビは1:48からですね笑
 listen:mf_ichika_mix | erubin happy 2分半くらいの曲だね。サビの1:48までは、落ち着いて合わせようか
 listen:monster_hero | mua excited 1:50からずーっといちばん強いの！ 最後までアゲてこ♪
 listen:monster_hero | kiki normal 最初の45秒くらいは静かなんでつ。そこから少しずつ強くなっていきまつ
@@ -53,9 +53,9 @@ listen:kiki_issen | mua excited ひめちんの曲！ サビの2:52から、ま�
 listen:kiki_issen | kiki happy 私の曲でつ♪ 静かなところと強いところが、何度も入れ替わるんでつ
 listen:kiki_issen | momosuke excited 2:52からのサビ、すっごい盛り上がるよ！！ ももも本気出す♡
 listen:kiki_issen | dra happy 4分22秒の長旅だな。最初の0:06でいきなり強くなるから、気をつけろよ
-listen:kiki_issen | atsu excited Lv.33で882ノーツ！ 3:34までのサビ、上等じゃん笑
+listen:kiki_issen | atsu excited Lv.31で836ノーツ！ 3:34までのサビ、上等じゃん笑
 listen:kiki_issen | kyuko normal 静か→強めを何回もくり返して、2:52で1番上。ためが長い構成だねぇ
-listen:kiki_issen | sorashido excited 882ノーツは、前半の23曲でいちばん多いです・・・！
+listen:kiki_issen | sorashido excited 836ノーツあります。長い曲なので、数えがいがありますよ・・・！
 listen:kiki_issen | erubin normal 1:38の静かなところ、きれいだね。そこでゆっくり息を整えようか
 listen:kaze_ga_soyogu | mua happy 1分39秒の短い曲！ 0:37からいきなりいちばん強いの♪
 listen:kaze_ga_soyogu | kiki happy BPMおよそ119の、ゆったりした曲でつ。終わりの静けさがきれいでつ
@@ -175,7 +175,7 @@ listen:senjou_no_shippuu | momosuke excited 最後の2:52から一気に盛り�
 listen:senjou_no_shippuu | dra happy おでの好きな曲だ。強めと静かが入れ替わって、戦場を駆けてる感じがするんだよ
 listen:senjou_no_shippuu | atsu happy サビは3:12まで！ 最後の20秒でぜんぶ締めよ笑
 listen:senjou_no_shippuu | kyuko normal 0:17でもう強め。静かを2回はさんで、2:52で1番上だよぉ
-listen:senjou_no_shippuu | sorashido normal BPMおよそ140で661ノーツ。長さのわりに数は多いです笑
+listen:senjou_no_shippuu | sorashido normal BPMおよそ140で620ノーツ。長さのわりに数は多いです笑
 listen:senjou_no_shippuu | erubin normal 2:04の静かなところで、ゆっくり落ち着こうか
 listen:makutsu_no_senritsu | mua excited 2:18でいちばん強くなるの！ 最後の最後でアゲる♪
 listen:makutsu_no_senritsu | kiki normal 最初の40秒くらいは静かでつ。ゆっくり入っていけまつ
