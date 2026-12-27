@@ -105,7 +105,7 @@ function RefreshGiftBoxScreen({ now, noticeEl, expiredOnly, shown, history, clai
       <ScreenTabs value={giftTab} onChange={onSelectTab} items={[{ id: 'unclaimed', label: <>未受取{tabCountBadge(claimable.length)}</> }, { id: 'history', label: `受取済み (${history.length})` }]}/>
       <RfbStage scene="images/home-refresh/home/gift-stage.webp" pos="60% 60%" who="images/home-refresh/home/golem-stage.webp" className="slim">
         {waiting && <PlateButton data-gift-claim-all disabled={!claimable.length} onClick={() => onClaim(claimable.map((g) => g.id))}>{claimable.length > 0 ? `${claimable.length}件 全て受け取る` : '全て受け取る'}</PlateButton>}
-        <PlateButton thin onClick={onOpenLoginBonusList}>ログインボーナス</PlateButton>
+        <PlateButton thin onClick={onOpenLoginBonusList}>ログイン<wbr/>ボーナス</PlateButton>
       </RfbStage>
       <div className={SCREEN_LIST_CLASS}><div className="rfb-list">
         {shown.length === 0 ? !cardShowing && <ScreenEmpty emoji={<GameMark id="gift" size={44}/>} lines={waiting ? ['未受取のギフトはありません', 'ログインボーナスやキャンペーンのプレゼントが','ここに届きます'] : ['受取済みのギフトはありません', '受け取ったギフトは、ここに残ります']}/>
@@ -140,7 +140,8 @@ const RefreshLoginBonusDays = ({ todayDay }) => {
         const day = idx + 1, phase = day < todayDay ? 'done' : day === todayDay ? 'today' : 'next';
         return <div key={day} data-login-bonus-day={day} data-login-bonus-phase={phase}>
           <span className="rfb-day" aria-label={`${day}日目${phase === 'today' ? '・今日' : phase === 'done' ? '・受取済み' : ''}`}>{day}{phase === 'today' && <em>今日</em>}{phase === 'done' && <GameMark id="done" size={20}/>}</span>
-          <span className="gets">{rewards.map((r, i) => <RfReward key={i} reward={r} size={phase === 'today' ? 38 : 30}/>)}</span>
+          {(() => { const all = rewards.map((r, i) => <RfReward key={i} reward={r} size={phase === 'today' ? 38 : 30}/>); // 4つの日は2つずつ束ね、字が大きく出る端末では2段にする(1段のままだと名前が途中で折れる・2026-12-27)
+            return all.length === 4 ? <span className="gets four"><span>{all.slice(0, 2)}</span><span>{all.slice(2)}</span></span> : <span className="gets">{all}</span>; })()}
         </div>;
       })}
     </div></div>
