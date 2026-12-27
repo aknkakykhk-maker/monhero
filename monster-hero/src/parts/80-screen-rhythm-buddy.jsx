@@ -87,6 +87,29 @@ const RHYTHM_BUDDY_REFUND_NOTE = (() => {
     subscribe(fn) { listeners.add(fn); return () => listeners.delete(fn); },
   };
 })();
+// 使ったときの一言「セッション券を1枚使いました(残り2枚)」。残りの枚数は画面が今の持ち物から出す。まとめて呼んだぶんは足して1行に(保存しない)
+const RHYTHM_BUDDY_USED_NOTE = (() => {
+  let note = null;
+  const listeners = new Set();
+  const live = () => (note && Date.now() < note.until ? note : null);
+  const emit = () => listeners.forEach((fn) => { try { fn(live()); } catch (_) { /* 画面側の失敗は無視 */ } });
+  return {
+    get: live,
+    add(n = 1) { const l = live(); note = { n: (l ? l.n : 0) + n, until: Date.now() + 6000 }; emit(); },
+    clear() { if (note) { note = null; emit(); } },
+    subscribe(fn) { listeners.add(fn); return () => listeners.delete(fn); },
+  };
+})();
+const useRhythmBuddyUsedNote = (tickets) => {
+  const [note, setNote] = React.useState(() => RHYTHM_BUDDY_USED_NOTE.get());
+  React.useEffect(() => RHYTHM_BUDDY_USED_NOTE.subscribe(setNote), []);
+  React.useEffect(() => {
+    if (!note) return undefined;
+    const timer = setTimeout(() => setNote(RHYTHM_BUDDY_USED_NOTE.get()), Math.max(0, note.until - Date.now()) + 50);
+    return () => clearTimeout(timer);
+  }, [note]);
+  return note ? `セッション券を${note.n}枚使いました(残り${tickets}枚)` : '';
+};
 const useRhythmBuddyRefundNote = () => {
   const [note, setNote] = React.useState(() => RHYTHM_BUDDY_REFUND_NOTE.get());
   React.useEffect(() => RHYTHM_BUDDY_REFUND_NOTE.subscribe(setNote), []);

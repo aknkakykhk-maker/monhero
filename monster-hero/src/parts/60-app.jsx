@@ -10157,7 +10157,7 @@ function MonsterHeroGame() {
   rhythmAssistSessionTicketsRef.current = ownedItemCount(ownedItems, RHYTHM_BUDDY_TICKET_ITEM_ID);
   useEffect(() => {
     if (typeof rhythmAssistSessionSetApp !== 'function') return;
-    rhythmAssistSessionSetApp({ open: (to) => openRhythmDemo({ to }), tickets: () => rhythmAssistSessionTicketsRef.current });
+    rhythmAssistSessionSetApp({ open: (to) => openRhythmDemo({ to }), tickets: () => rhythmAssistSessionTicketsRef.current, confirm: askConfirm });
   });
   // 助手ライフの家の部屋「🃏 カード部屋で対戦する」(84 の cardLifeSetApp・2026-11-07)が使う、MFバトルカードを開く道。HOME に入口が出る人だけ
   const cardLifeVisibleRef = useRef(false);
