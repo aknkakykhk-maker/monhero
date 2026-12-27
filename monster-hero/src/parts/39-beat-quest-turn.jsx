@@ -1934,13 +1934,15 @@ const BEAT_QUEST_PORT_FOES = Object.freeze({
 const BEAT_QUEST_PORT_SECOND = Object.freeze({ elite: beatQuestPortMove('追い風蹴り', 18), mimic: beatQuestPortMove('からくり噛み', 20) });
 const beatQuestPortBoss = (st) => st?.foe?.kind === 'boss' ? st.foe.port : null;
 // 周回は物語より道中が1戦長く、オートでは防御しない。港のボスだけを軽くし、手下・譜面・報酬は変えない。
-const BEAT_QUEST_PORT_LAP_BOSS = Object.freeze({ hp: 0.8, atk: 0.6 });
+// 封印と潮吹きはこちらの手数が減る。終盤の周回だけ攻撃をもう一段下げる。
+const BEAT_QUEST_PORT_LAP_BOSS = Object.freeze({ hp: 0.8, atk: 0.6, lastAtk: 0.5 });
 const beatQuestPortBegin = (st, no, pool, few, lap) => {
   const f = st.foe, row = BEAT_QUEST_PORT_FOES[no], ti = beatQuestTierOf(st.tier);
   if (!row) return;
   const boss = f.kind === 'boss', elite = f.kind === 'elite', mimic = f.kind === 'mimic';
   const hp = boss ? row.hp * (lap ? BEAT_QUEST_PORT_LAP_BOSS.hp : 1) : Math.round((1050 + 75 * (no - 11)) * (elite ? 1.55 : mimic ? 1.2 : 1));
-  const atk = boss ? row.atk * (lap ? BEAT_QUEST_PORT_LAP_BOSS.atk : 1) : Math.round((160 + 8 * (no - 11)) * (elite ? 1.35 : mimic ? 1.2 : 1));
+  const lapAtk = no >= 19 ? BEAT_QUEST_PORT_LAP_BOSS.lastAtk : BEAT_QUEST_PORT_LAP_BOSS.atk;
+  const atk = boss ? row.atk * (lap ? lapAtk : 1) : Math.round((160 + 8 * (no - 11)) * (elite ? 1.35 : mimic ? 1.2 : 1));
   const base = beatQuestBaseStats(f.sp), scale = atk * BEAT_QUEST_TIER_POWER.atk[ti] * few / Math.max(1, base.pow, base.wise);
   f.pow = Math.max(1, Math.round(base.pow * scale)); f.wise = Math.max(1, Math.round(base.wise * scale)); f.atk = Math.max(f.pow, f.wise);
   f.hp = f.hpMax = Math.max(1, Math.round(hp * BEAT_QUEST_TIER_POWER.hp[ti] * few));

@@ -105,7 +105,10 @@ for (const [i, names] of stages.entries()) {
   }
   const full = start(no);
   assert.equal(trip.foe.hpMax, Math.round(full.foe.hpMax * .8));
-  assert(Math.abs(trip.foe.atk - full.foe.atk * .6) <= 1);
+  const atk = no >= 19 ? .5 : .6;
+  assert(Math.abs(trip.foe.atk - full.foe.atk * atk) <= 1);
+  assert(Math.abs(trip.foe.pow - full.foe.pow * atk) <= 1);
+  assert(Math.abs(trip.foe.wise - full.foe.wise * atk) <= 1);
   assert.equal(Q.beatQuestFoeTechNow(trip).name, names[1]);
   assert.equal(start(no).foe.hpMax, full.foe.hpMax);
 

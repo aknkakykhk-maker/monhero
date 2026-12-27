@@ -67,8 +67,8 @@
 { bg:'bq2_fog_bridge', bgm:'bright', who:'atsu', e:'excited', fxText:'水の玉がほどけて、道しるべがことんと立った。石の魚の鼻が、港を指す', holdMs:3000, t:'思い出した、俺んちあっち！笑', bq0Se:['knock'], stand:['mua','atsu'] },
 { who:'mua', e:'happy', fxText:'小さなしずくになった波止のつぶが、長ぐつを押して、漁師の前まで運んできた', holdMs:3200, t:'……返しに来たの？ えらいぢゃん♪' },
 { who:'npc_net', e:'happy', fxText:'漁師はそのまま、長ぐつに足を入れた', holdMs:2200, t:'おう、ありがとよ。……中、びしょびしょだな', stand:['mua','npc_net'] },
-{ who:'atsu', e:'normal', fxText:'灯台の窓で、また白い手袋が揺れる。大きく、大きく、ひと休み', holdMs:2800, t:'ミーアの、あれさ。歌の途中で息つぐとこだ。……ミーア、歌ってるつもりなんだよ…', stand:['mua','atsu'] },
-{ who:'mua', e:'surprise', fxText:'みゅあが大きく手を振り返す。手袋がぴたりと止まって、今度は小さく、何度も振り返してきた', holdMs:3500, t:'いまの、あたしにだよね！？ 返事きたぁ〜✨' },
+{ who:'atsu', e:'normal', fxText:'灯台の窓で、また白い手袋が揺れる。大きく、大きく、ひと休み', holdMs:2800, t:'ミーアの、あれさ。歌の途中で息つぐとこだ。……ミーア、歌ってるつもりなんだよ…', portFx:'glove', stand:['mua','atsu'] },
+{ who:'mua', e:'surprise', fxText:'みゅあが大きく手を振り返す。手袋がぴたりと止まって、今度は小さく、何度も振り返してきた', holdMs:3500, t:'いまの、あたしにだよね！？ 返事きたぁ〜✨', portFx:'glove' },
 { who:'mochimaru', e:'wink', fxText:'もちまるも、みゅあのとなりで両手を振った', holdMs:2300, t:'鳴らなくても、ちゃんと届くっちー。ぼくの鈴と、おんなじだっちー' },
 { who:'takt', e:'happy', t:'ええ、届いていますね。灯台へ行ってみましょう', portFx:'lamp' },
 ```
@@ -235,9 +235,9 @@
 ### ボスの前　最初から読んで
 
 ```js
-{ bg:'bq2_library', bgm:'boss', who:'sorashido', e:'normal', fxText:'青い花が、抜いたしおりを、大事そうに葉のあいだへ並べている', holdMs:2800, t:'この図書館、歌つきの朗読会があったんです。あの花さん、いつも、いちばん前で聞いてました', stand:['mua','sorashido'] },
-{ who:'takt', e:'troubled', t:'しおりが無ければ、読む人は、最初から読み直しますね' },
-{ who:'mua', e:'normal', fxText:'みゅあが、少しだけ笑った', holdMs:1900, t:'……もう一回、最初から読んでほしいんだ' },
+{ bg:'bq2_library', bgm:'boss', who:'sorashido', e:'normal', fxText:'青い花が、抜いたしおりを、大事そうに葉のあいだへ並べている', holdMs:2800, t:'この図書館、歌つきの朗読会があったんです。あの花さん、いつも、いちばん前で聞いてました', stand:['sorashido'], portArt:'port_flower' },
+{ who:'takt', e:'troubled', t:'しおりが無ければ、読む人は、最初から読み直しますね', stand:['sorashido'], portArt:'port_flower' },
+{ who:'mua', e:'normal', fxText:'みゅあが、少しだけ笑った', holdMs:1900, t:'……もう一回、最初から読んでほしいんだ', stand:['mua','sorashido'] },
 ```
 
 続いて、魔導書を受け取る場面。
@@ -252,10 +252,10 @@
 { who:'mua', e:'surprise', t:'待って待って！ まだ海の底への行き方もわかってないんだけどｗ' },
 { who:'sorashido', e:'troubled', t:'あ……行き方のページ、空欄でした笑 じゃあ、自分も書きに行きます・・・！' },
 { band:true, fxText:'仲間加入　ソラシド', holdMs:1950 },
-{ who:'mua', e:'normal', fxText:'花が、しおりを1枚、そっとソラシドの前に置いた', holdMs:2500, t:'ね、読んであげて。最初から' },
-{ who:'sorashido', e:'normal', t:'「むかし、港の図書館に、歌の好きな花がいました」' },
+{ who:'mua', e:'normal', fxText:'花が、しおりを1枚、そっとソラシドの前に置いた', holdMs:2500, t:'ね、読んであげて。最初から', stand:['sorashido'], portArt:'port_flower' },
+{ who:'sorashido', e:'normal', t:'「むかし、港の図書館に、歌の好きな花がいました」', stand:['sorashido'], portArt:'port_flower' },
 { who:'kiki', e:'troubled', t:'その本、そんなお話でしたっけ', stand:['kiki','sorashido'] },
-{ who:'sorashido', e:'happy', fxText:'花は目を閉じて、いちばん前の席で、最後まで聞いていた', holdMs:2700, t:'……いま作りました笑' },
+{ who:'sorashido', e:'happy', fxText:'花は目を閉じて、いちばん前の席で、最後まで聞いていた', holdMs:2700, t:'……いま作りました笑', stand:['sorashido'], portArt:'port_flower' },
 ```
 
 ## 第5話「網にかかった空白」

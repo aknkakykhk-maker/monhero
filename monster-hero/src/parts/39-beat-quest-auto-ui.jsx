@@ -347,7 +347,7 @@ const BeatQuestCraftScreen = ({ story, wide = false, onBack, onTab, onKind = nul
         {all.map((f) => <button key={f} type="button" data-beat-quest-craft-form={f} aria-pressed={!port && f === form} aria-label={beatQuestArmKindName({ form: f })} onClick={() => { setForm(f); setPort(0); setMade(''); setBad(false); }}><img src={bqgWeaponArt({ form: f, rarity: 'U', tier: 1 })} alt="" draggable={false} loading="lazy" /></button>)}<BeatQuestGrowMore /></div>}
         {route ? <BeatQuestPortRoute st={st} story={story} mat={route} weapon={port} onGo={onGo} onClose={() => setRoute('')} /> : null}
         {bad ? <p className="mhqg-warn" role="alert">作れませんでした。もう一度お試しください。</p> : null}
-        <PlateButton data-beat-quest-craft-make disabled={busy || (!!hold && hold === made) || !!lack || full || !st.armOk || !st.farmOk} onClick={() => void go()}>{!st.armOk || !st.farmOk ? '記録を読み込めません' : full ? '持ち物が上限' : lack ? `あと ${(BEAT_QUEST_MATS[lack.id] || 'かけら').replace(/^(割れた|食べかけの)/, '')} ${lack.need - lack.have}つ` : '作る'}</PlateButton></div>
+        <PlateButton data-beat-quest-craft-make disabled={busy || (!!hold && hold === made) || !!lack || full || !st.armOk || !st.farmOk} onClick={() => void go()}>{!st.armOk || !st.farmOk ? '記録を読み込めません' : full ? '持ち物が上限' : lack ? `あと ${(BEAT_QUEST_MATS[lack.id] || 'かけら').replace(/^(割れた|食べかけの)/, '')} ${lack.need - lack.have}${port ? '個' : 'つ'}` : '作る'}</PlateButton></div>
     </div></div>);
 };
 

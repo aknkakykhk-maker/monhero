@@ -14,6 +14,7 @@ const BEAT_QUEST_STAND_ART = Object.freeze({
   npc_mia: { src: () => 'images/monster-body-s/Mia.webp' },
   port_keeper: { src: () => BEAT_QUEST_STORY_ART[12] },
   port_hauler: { src: () => BEAT_QUEST_STORY_ART[13] },
+  port_flower: { src: () => BEAT_QUEST_STORY_ART[14] },
   port_sleeper: { src: () => BEAT_QUEST_STORY_ART[16] },
   port_harp: { src: () => 'images/monsters/bq-tsukumo-harp.png' },
   port_gate: { src: () => BEAT_QUEST_STORY_ART[18] },
@@ -29,8 +30,8 @@ const beatQuestStandAt = (script, step) => {
   return ids.filter((id) => Object.prototype.hasOwnProperty.call(BEAT_QUEST_STAND_ART, id));
 };
 // 港の合図。灯台で見た白い手袋が、最後のひれの合図と同じ間で大きく2度動いて休む。
-const BeatQuestPortCue = ({ cue, wide, distant, loan }) => (
-  <div data-bq-port-cue={cue} data-wide={wide ? '' : undefined} data-distant={distant ? '' : undefined} data-loan={loan ? '' : undefined} aria-hidden="true">
+const BeatQuestPortCue = ({ cue, wide, distant, loan, reply }) => (
+  <div data-bq-port-cue={cue} data-wide={wide ? '' : undefined} data-distant={distant ? '' : undefined} data-loan={loan ? '' : undefined} data-reply={reply ? '' : undefined} aria-hidden="true">
     {cue === 'glove' ? <svg viewBox="0 0 64 72" width="64" height="72" fill="#fffef4" stroke="#565686" strokeWidth="2.6" strokeLinejoin="round">
       <path d="M19 57C17 46 5 39 5 31C6 26 11 26 16 31L20 35L13 14C11 6 19 4 22 12L27 25L25 8C24 1 33 1 34 8L36 24L39 11C41 4 49 7 48 14L45 29L50 20C54 14 61 18 58 25C55 34 50 49 43 57Z"/>
       <rect x="16" y="55" width="31" height="12" rx="5"/>
@@ -69,7 +70,9 @@ const BeatQuestStoryStand = ({ script, step, port = false }) => {
         {id === 'port_knot' && typeof BeatQuestPortKnot === 'function' ? <svg viewBox="0 0 1000 1000" preserveAspectRatio="xMidYMax meet"><BeatQuestPortKnot aim /></svg> : null}
       </span>;
     })}</div> : null}
-    {cue ? <BeatQuestPortCue key={cue === 'night' ? 'night' : step} cue={cue} wide={wide} distant={cue === 'glove' && script.some((row) => row.bg === 'bq2_fog_bridge')} loan={cue === 'glove' && line.band} /> : null}
+    {cue ? <BeatQuestPortCue key={cue === 'night' ? 'night' : step} cue={cue} wide={wide}
+      distant={cue === 'glove' && script.some((row) => row.bg === 'bq2_fog_bridge')}
+      loan={cue === 'glove' && line.band} reply={cue === 'glove' && script[step - 1]?.portFx === 'glove'} /> : null}
     {roll ? <BeatQuestCastRoll roll={roll} wide={wide} /> : null}
     {line.cut === 'slide' ? <i key={`cut${step}`} data-bq-cut aria-hidden="true" /> : null}
   </>);
@@ -110,7 +113,10 @@ const BEAT_QUEST_PORT_CSS = `
 [data-bq-stand][data-bq-port] .l{left:0}
 [data-bq-stand][data-bq-port] .r{right:0;left:auto;margin:0}
 [data-bq-stand][data-bq-port] span img{width:100%;height:100%;object-fit:contain;object-position:50% 100%}
-[data-bq-port] [data-cast="port_shadow"] img{filter:brightness(.2);opacity:.7}
+/* 門の向こうで最初に見えるのは天井の影。広間の床から離して、ひれの輪郭だけを見せる。 */
+[data-bq-stand][data-bq-port] [data-cast="port_shadow"] img{filter:brightness(0);opacity:.5;object-position:center top;rotate:-12deg}
+[data-bq-stand][data-bq-port]:not([data-wide]):has([data-cast="port_shadow"]){overflow:visible}
+[data-bq-stand][data-bq-port]:not([data-wide]) [data-cast="port_shadow"]{top:-22px;bottom:auto;height:min(50vw,72%)}
 [data-bq-port] [data-cast="port_knot"] svg{position:absolute;inset:0;width:100%;height:100%}
 [data-bq-stand][data-bq-port][data-wide] span{width:max(0px,calc((100% - 28rem) / 2));height:94%;bottom:2%}
 [data-bq-stand][data-bq-port][data-wide] .l img{max-height:100%}
@@ -133,12 +139,16 @@ const BEAT_QUEST_PORT_CSS = `
   [data-bq-port-cue][data-distant]:not([data-wide]) svg{top:138px;left:calc(50% + 15px)}
   [data-event-story]:has([data-bq-port]):has([data-story-figures]) [data-story-banner]:not([data-story-banner-big]){font-size:15px!important;line-height:1.33!important}
 }
-[data-event-story]:has([data-bq-port-cue][data-wide]) [data-story-banner]:not([data-story-banner-big]){font-size:15px!important;line-height:1.33!important}
+[data-event-story]:has([data-bq-port-cue][data-wide],[data-bq-port-cue][data-reply]) [data-story-banner]:not([data-story-banner-big]){font-size:15px!important;line-height:1.33!important}
+/* みゅあの返事が届いたら、ぴたりと止まってから小さく何度も振り返す。 */
+[data-bq-port-cue="glove"][data-reply] svg{animation:bqGloveReply .52s .65s ease-in-out 4 both}
 [data-bq-port-cue="glove"][data-wide] svg,[data-bq-port-cue="note"][data-wide]::before,[data-bq-port-cue="pearl"][data-wide]::before,[data-bq-port-cue="pearl"][data-wide]::after{left:calc(50% - 22px);bottom:5px;width:44px;height:45px}
+/* 横長の橋は背景の幅に合わせる。灯台の窓は左端から64%の位置。 */
+[data-bq-port-cue="glove"][data-distant][data-wide] svg{left:calc(64% - 16px);bottom:14px;width:32px;height:34px}
 [data-bq-port-cue="glove"][data-loan] svg{width:78px;height:84px;left:calc(50% - 39px);bottom:15%;animation:bqStandIn .45s ease-out both}
 @media(min-height:641px) and (orientation:portrait){[data-bq-port-cue="glove"][data-loan] svg{bottom:33%}}
 [data-bq-port-cue="glove"][data-loan][data-wide] svg{bottom:12px}
-[data-event-story]:has([data-bq-port-cue="window"],[data-bq-port-cue="note"]) [data-story-banner]{background:linear-gradient(145deg,#345974f5,#102738f0)!important;border-color:#b4edff!important}
+[data-event-story^="bq_ch2_ep"]:not([data-bq0-active]):has([data-bq-port-cue="window"],[data-bq-port-cue="note"]) [data-story-banner]:not([data-story-banner-big]){background:linear-gradient(145deg,#345974f5,#102738f0)!important;border-color:#b4edff!important}
 [data-bq-port-cue="splash"]{background:url(images/fx/battle/water-splash.webp) center/contain no-repeat;animation:bqSplash 1.35s ease-out both}
 [data-bq-port-cue="lamp"]{background:radial-gradient(ellipse at 50% 26%,#fff7bdce,transparent 48%);animation:bqFogIn 1.2s ease-in both}
 [data-bq-port-cue="keeper"]{background:radial-gradient(ellipse at 77% 78%,#9aedffb8,transparent 34%)}
@@ -150,6 +160,7 @@ const BEAT_QUEST_PORT_CSS = `
 @keyframes bqFogIn{from{opacity:0}}
 @keyframes bqFogOut{to{transform:translateX(var(--exit,-105%));opacity:0}}
 @keyframes bqGlove{0%,34%,68%,100%{transform:rotate(0)}17%{transform:rotate(-48deg)}51%{transform:rotate(48deg)}}
+@keyframes bqGloveReply{0%,100%{transform:rotate(0)}25%{transform:rotate(-17deg)}75%{transform:rotate(17deg)}}
 @keyframes bqPortPop{0%{opacity:0;transform:scale(.25)}60%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(1.4)}}
 @keyframes bqPearl{from{opacity:0;transform:translateY(50px) scale(.2)}}
 @keyframes bqSplash{0%{opacity:0;transform:scale(.25)}36%{opacity:1}100%{opacity:0;transform:scale(1.55)}}

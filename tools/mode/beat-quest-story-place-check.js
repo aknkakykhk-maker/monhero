@@ -51,9 +51,14 @@ const harbor = [...roads.matchAll(/ep: (\d+), pic: 'images\/story-bg\/bq2_bg_(\w
 const wrongRoad = harbor.filter(([, n, pic]) => lines(10 + Number(n), 'boss')[0]?.bg !== 'bq2_' + pic);
 check('第2章の地図は各話の山場と同じ場所を示す', harbor.length === 10 && !wrongRoad.length, wrongRoad.map(([, n]) => 10 + Number(n)).join(' '));
 const signal = (no, part) => lines(no, part).some((row) => row.portFx === 'glove');
-check('第11話の合図が第12話の手招き、第17話の預かり物、第20話の合図につながる', signal(11, 'mid') && signal(12, 'mid') && signal(17, 'end') && signal(20, 'mid') && signal(20, 'boss'));
+check('第11話の合図が第12話の手招き、第17話の預かり物、第20話の合図と返却につながる', signal(11, 'mid') && signal(12, 'mid') && signal(17, 'end') && signal(20, 'mid') && signal(20, 'boss') && signal(20, 'end'));
+const wave = lines(11, 'end');
+const waveAt = wave.findIndex((row) => /また白い手袋/.test(row.fxText));
+check('第11話の勝利後、窓の手袋が合図して小さく振り返す', waveAt >= 0 && wave[waveAt].portFx === 'glove' && wave[waveAt + 1]?.portFx === 'glove' && /今度は小さく/.test(wave[waveAt + 1].fxText));
 const pillow = lines(13, 'mid').find((row) => /枕の端/.test(row.fxText)), light = lines(13, 'end').find((row) => /布団の中から/.test(row.fxText));
 check('第13話は枕をたたくみゅあを出し、灯りを見て眠る時には立ち絵を引く', pillow?.stand?.includes('mua') && light?.stand?.length === 0);
+const bookmark = lines(14, 'end').find((row) => /しおりを1枚/.test(row.fxText));
+check('第14話でソラシドの前にしおりを置くのは、戦う前に並べていた青い花', lines(14, 'boss')[0]?.portArt === 'port_flower' && bookmark?.portArt === 'port_flower' && bookmark.stand?.includes('sorashido'));
 const memory = lines(18, 'all').filter((row) => row.memory);
 check('第18話の回想は袖をつまむ場面の1ページ', memory.length === 1 && memory[0].figOut && memory[0].bg === 'bq0_mua_room' && /袖をつま/.test(memory[0].fxText));
 const quiet = (line) => line?.bgm === '__silence_bgm__';

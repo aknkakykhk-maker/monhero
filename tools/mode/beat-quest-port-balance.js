@@ -90,17 +90,24 @@ function setup(team, rate, seed) {
   }
   return { set,grow,gift, info:() => ({lv:Q.beatQuestLevelOf(exp).lv,laps,shared}) };
 }
-function fight(c,no,rate,seed,lap,auto = false) {
+function fight(c,no,rate,seed,lap,auto = false,asStory = null) {
   const args = { ...c.set(no), no, boss:Q.beatQuestStoryBossOf(no), ch:2, tier:2, progression:true, seed };
   let b = lap ? Q.beatQuestLapStart(args) : Q.beatQuestRunStart(args);
   b.run.story = no; b.run.ch = 2; b.run.firstClear = !lap;
   const r = rng(seed ^ 0x83ac5), marv = rate - .2;
-  const perf = { rate, marv, crit:false, just:marv*.3, done:true, mJ:Math.round(marv*20), nJ:20 };
+  const perf = { rate, marv, just:marv*.3, done:true, mJ:Math.round(marv*20), nJ:20 };
   const kinds = b.run.foes.map(f => f.kind || 'boss');
-  let turns = 0, bossTurns = 0, opened = false, spout = false, untied = false;
+  let startStats = null, turns = 0, bossTurns = 0, opened = false, spout = false, untied = false;
   for (;;) {
     const boss = b.foe.kind === 'boss';
     assert.equal(b.foe.port.no,no);
+    if (boss) {
+      // 比較する1戦だけ、同じ隊・難易度で測った物語の山場の数値を戻す。
+      // 通常の物語・周回・全オートには触れず、乱数・道中も同じにする。
+      if (asStory) Object.assign(b.foe,asStory);
+      const { hp,hpMax,pow,wise,atk } = b.foe;
+      startStats = { hp,hpMax,pow,wise,atk };
+    }
     while (!b.over) {
       assert(++turns < 600, '手番が終わらない');
       if (boss) bossTurns++;
@@ -122,7 +129,7 @@ function fight(c,no,rate,seed,lap,auto = false) {
     const { party,equip } = c.set(no);
     b = Q.beatQuestRunNext(b,party,equip);
   }
-  return {kinds,opened,spout,untied,win:b.over === 'win',turns,bossTurns,hp:Math.round(100 * avgHp(b.members))};
+  return {kinds,opened,spout,untied,startStats,win:b.over === 'win',turns,bossTurns,hp:Math.round(100 * avgHp(b.members))};
 }
 const avgHp = (members) => sum(members.map(m => Math.max(0,m.hp)/m.hpMax))/members.length;
 function run(plan,rate) {
@@ -139,7 +146,9 @@ function run(plan,rate) {
       const lap = fight(c,no,rate,seed+500,true);
       // 別枠。演奏した周回の勝率と、成績50％・防御なしの本体オートを混同しない。
       const auto = rate === .6 && plan[0] === 2 ? fight(c,no,rate,seed+500,true,true) : null;
-      cells[k].push({...info,force,story,lap,auto});
+      if (auto) assert(story.startStats, '比較用の物語の山場まで未到達');
+      const same = auto ? fight(c,no,rate,seed+500,true,true,story.startStats) : null;
+      cells[k].push({...info,force,story,lap,auto,same});
       for (let n=0;n<count;n++) c.grow(no,true,lap.kinds);
     });
   });
@@ -147,7 +156,7 @@ function run(plan,rate) {
     story:a.filter(x=>x.story.win).length, lap:a.filter(x=>x.lap.win).length,
     turns:avg(a.map(x=>x.story.turns)),boss:avg(a.map(x=>x.story.bossTurns)),hp:avg(a.map(x=>x.story.hp)),
     lapTurns: avg(a.map(x=>x.lap.turns)), lapHp:avg(a.map(x=>x.lap.hp)),
-    ...(a[0].auto ? {auto:a.filter(x=>x.auto.win).length} : {}),
+    ...(a[0].auto ? {auto:a.filter(x=>x.auto.win).length,autoStory:a.filter(x=>x.same.win).length} : {}),
     ...(k===6 ? {opened:a.filter(x=>x.story.opened).length} : {}),
     ...(k===9 ? {spout:a.filter(x=>x.story.spout).length,untied:a.filter(x=>x.story.untied).length} : {}),
     losses:a.map((x,i)=>x.story.win ? null : i+1).filter(Boolean) }));

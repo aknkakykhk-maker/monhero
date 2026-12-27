@@ -336,8 +336,8 @@
           "turns": 43.9,
           "boss": 28.5,
           "hp": 59.8,
-          "lapTurns": 42,
-          "lapHp": 77.9,
+          "lapTurns": 41.7,
+          "lapHp": 80.9,
           "losses": [
             9,
             30
@@ -354,8 +354,8 @@
           "turns": 45.4,
           "boss": 29.2,
           "hp": 55.6,
-          "lapTurns": 45.9,
-          "lapHp": 70.6,
+          "lapTurns": 45.8,
+          "lapHp": 72.3,
           "spout": 32,
           "untied": 30,
           "losses": []
@@ -498,8 +498,8 @@
           "turns": 26.3,
           "boss": 17,
           "hp": 75.2,
-          "lapTurns": 26.3,
-          "lapHp": 85.3,
+          "lapTurns": 26.2,
+          "lapHp": 86.3,
           "losses": []
         },
         {
@@ -514,7 +514,7 @@
           "boss": 19.8,
           "hp": 71.8,
           "lapTurns": 28.3,
-          "lapHp": 80.7,
+          "lapHp": 83.9,
           "spout": 32,
           "untied": 30,
           "losses": []
@@ -658,7 +658,7 @@
           "boss": 12.2,
           "hp": 82,
           "lapTurns": 18.4,
-          "lapHp": 90.2,
+          "lapHp": 90.8,
           "losses": []
         },
         {
@@ -673,7 +673,7 @@
           "boss": 14.3,
           "hp": 77.8,
           "lapTurns": 21.9,
-          "lapHp": 82.6,
+          "lapHp": 85.1,
           "spout": 32,
           "untied": 30,
           "losses": []
@@ -817,7 +817,7 @@
           "boss": 27,
           "hp": 62.8,
           "lapTurns": 40.2,
-          "lapHp": 79.3,
+          "lapHp": 81.8,
           "losses": []
         },
         {
@@ -831,8 +831,8 @@
           "turns": 43.6,
           "boss": 28.2,
           "hp": 57.3,
-          "lapTurns": 43.9,
-          "lapHp": 70.2,
+          "lapTurns": 43.6,
+          "lapHp": 73.5,
           "spout": 32,
           "untied": 31,
           "losses": []
@@ -975,8 +975,8 @@
           "turns": 25,
           "boss": 16.3,
           "hp": 76.6,
-          "lapTurns": 24.6,
-          "lapHp": 85,
+          "lapTurns": 24.5,
+          "lapHp": 86.7,
           "losses": []
         },
         {
@@ -990,8 +990,8 @@
           "turns": 27.8,
           "boss": 18.5,
           "hp": 73.4,
-          "lapTurns": 27.1,
-          "lapHp": 80.8,
+          "lapTurns": 27,
+          "lapHp": 83.9,
           "spout": 32,
           "untied": 28,
           "losses": []
@@ -1135,7 +1135,7 @@
           "boss": 11.7,
           "hp": 82.2,
           "lapTurns": 17,
-          "lapHp": 91.8,
+          "lapHp": 92.7,
           "losses": []
         },
         {
@@ -1149,8 +1149,8 @@
           "turns": 19.9,
           "boss": 13.7,
           "hp": 76.3,
-          "lapTurns": 20.8,
-          "lapHp": 84.8,
+          "lapTurns": 20.7,
+          "lapHp": 87.1,
           "spout": 32,
           "untied": 31,
           "losses": []
@@ -1175,6 +1175,7 @@
           "lapTurns": 33,
           "lapHp": 89.9,
           "auto": 32,
+          "autoStory": 6,
           "losses": []
         },
         {
@@ -1191,6 +1192,7 @@
           "lapTurns": 33.3,
           "lapHp": 86.1,
           "auto": 32,
+          "autoStory": 7,
           "losses": []
         },
         {
@@ -1207,6 +1209,7 @@
           "lapTurns": 33.6,
           "lapHp": 86.1,
           "auto": 21,
+          "autoStory": 2,
           "losses": []
         },
         {
@@ -1223,6 +1226,7 @@
           "lapTurns": 34.2,
           "lapHp": 83.6,
           "auto": 31,
+          "autoStory": 5,
           "losses": []
         },
         {
@@ -1239,6 +1243,7 @@
           "lapTurns": 35.9,
           "lapHp": 81.8,
           "auto": 31,
+          "autoStory": 8,
           "losses": []
         },
         {
@@ -1255,6 +1260,7 @@
           "lapTurns": 36.2,
           "lapHp": 90.1,
           "auto": 32,
+          "autoStory": 18,
           "losses": []
         },
         {
@@ -1271,6 +1277,7 @@
           "lapTurns": 36.9,
           "lapHp": 79.7,
           "auto": 27,
+          "autoStory": 5,
           "opened": 22,
           "losses": []
         },
@@ -1288,6 +1295,7 @@
           "lapTurns": 37.3,
           "lapHp": 79.6,
           "auto": 26,
+          "autoStory": 5,
           "losses": []
         },
         {
@@ -1301,9 +1309,10 @@
           "turns": 39.4,
           "boss": 25.6,
           "hp": 64.5,
-          "lapTurns": 38.5,
-          "lapHp": 80.6,
-          "auto": 14,
+          "lapTurns": 38.3,
+          "lapHp": 83.2,
+          "auto": 20,
+          "autoStory": 5,
           "losses": []
         },
         {
@@ -1317,9 +1326,10 @@
           "turns": 41.6,
           "boss": 27.3,
           "hp": 55.9,
-          "lapTurns": 41.7,
-          "lapHp": 73.3,
-          "auto": 19,
+          "lapTurns": 41.5,
+          "lapHp": 77.3,
+          "auto": 23,
+          "autoStory": 2,
           "spout": 32,
           "untied": 32,
           "losses": []
@@ -1462,8 +1472,8 @@
           "turns": 23.6,
           "boss": 15.6,
           "hp": 79.4,
-          "lapTurns": 23.4,
-          "lapHp": 85.3,
+          "lapTurns": 23.3,
+          "lapHp": 87.7,
           "losses": []
         },
         {
@@ -1477,8 +1487,8 @@
           "turns": 26.6,
           "boss": 17.8,
           "hp": 74.7,
-          "lapTurns": 26,
-          "lapHp": 80.7,
+          "lapTurns": 25.9,
+          "lapHp": 84,
           "spout": 32,
           "untied": 30,
           "losses": []
@@ -1622,7 +1632,7 @@
           "boss": 10.9,
           "hp": 83.7,
           "lapTurns": 16.3,
-          "lapHp": 92.1,
+          "lapHp": 92.8,
           "losses": []
         },
         {
@@ -1637,7 +1647,7 @@
           "boss": 13.4,
           "hp": 78.5,
           "lapTurns": 20,
-          "lapHp": 86.9,
+          "lapHp": 89.1,
           "spout": 32,
           "untied": 30,
           "losses": []
