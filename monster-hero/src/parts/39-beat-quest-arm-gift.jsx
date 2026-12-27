@@ -29,8 +29,8 @@ const beatQuestArmGiftGive = (s, list, reach, named = false) => {
     if (arms.items.length >= BEAT_QUEST_WEAPON_BAG_MAX) continue;
     arms = { ...arms, items: [...arms.items, { uid, form, rarity: 'N', tier: 1, plus: 0, dup: 0, isNew: true }], gifts: [...arms.gifts, id] }; done = true;
     const sp = beatQuestArmGiftSpOf(s.starter, who), call = named && sp ? team.find((m) => m.sp === sp) : null, free = (m) => { const row = Object.hasOwn(wield, beatQuestMemberKey(m)) ? wield[beatQuestMemberKey(m)] : []; for (let k = 0; k < slots; k++) if (!row[k]) return k; return -1; };
-    if (call && beatQuestArmCanUse(call.sp, { uid, form })) { wield = beatQuestArmEquip(wield, arms, beatQuestMemberKey(call), Math.max(0, free(call)), uid); continue; }
-    const rank = (m) => (sp && m.sp === sp ? 2 : 0) + (beatQuestWeaponFormsOf(m.sp).includes(form) ? 1 : 0), to = team.filter((m) => free(m) >= 0 && beatQuestArmCanUse(m.sp, { uid, form })).sort((a, b) => rank(b) - rank(a) || free(a) - free(b))[0];
+    if (call && beatQuestArmCanUse(call.sp, { uid, form })) { const twin = beatQuestArmTwinAt(wield, arms, beatQuestMemberKey(call), call.sp, -1, uid); wield = beatQuestArmEquip(wield, arms, beatQuestMemberKey(call), twin >= 0 && twin < slots ? twin : Math.max(0, free(call)), uid); continue; } // 同じ技の武器を持っていたら、それと入れ替える
+    const rank = (m) => (sp && m.sp === sp ? 2 : 0) + (beatQuestWeaponFormsOf(m.sp).includes(form) ? 1 : 0), to = team.filter((m) => free(m) >= 0 && beatQuestArmCanUse(m.sp, { uid, form }) && beatQuestArmTwinAt(wield, arms, beatQuestMemberKey(m), m.sp, -1, uid) < 0).sort((a, b) => rank(b) - rank(a) || free(a) - free(b))[0];
     if (to) wield = beatQuestArmEquip(wield, arms, beatQuestMemberKey(to), free(to), uid);
   }
   return done ? { arms, ...(wield !== s.armWield ? { armWield: wield } : {}) } : null;
@@ -64,12 +64,25 @@ const beatQuestRunScene = (s) => {
   const gift = beatQuestArmGiftDue(s); if (next !== last) return null;
   return gift || (split && !beatQuestSceneSeen.has(`${no}-boss`)) ? { id: id('gift'), key: `${no}-boss`, no: gift } : null;
 };
+// もらった武器を、自分で「装備する」を押して持たせる窓(r1226-234)。第1話を初めて進めている人で、案内をやめていない時だけ
+//   渡し方と保存は beatQuestArmGiftTake のまま。返す値 true … この窓で渡し終えた。false … 窓を出さなかった・渡せなかった・途中で画面を離れた(呼び元が、今までどおり渡して進む)
+const BEAT_QUEST_GIFT_WEAR = { on: null };
+// 窓を出すか(お話の側が「手に入れた」の行を重ねて出さないためにも使う)
+const beatQuestGiftWearOn = (no) => {
+  const run = BEAT_QUEST_STORE.get().battle?.run;
+  return no === 1 && !!run && run.firstClear === true && !!BEAT_QUEST_GIFT_WEAR.on && !!beatQuestGuideCache && !beatQuestGuideCache.stop;
+};
+const beatQuestGiftWear = (no) => {
+  if (!beatQuestGiftWearOn(no)) return Promise.resolve(false);
+  return new Promise((done) => BEAT_QUEST_GIFT_WEAR.on({ no, done }));
+};
 // 「次の戦いへ」: 流す場面があれば、場面 → 武器を渡す → 次の戦い。武器を書けなくても戦いへ進む
 let beatQuestRunGoBusy = false;
 const beatQuestRunGo = () => {
+  if (beatQuestRunGoBusy) return; // お話や、武器を装備する窓が済むまで、次の戦いへ進めない
   const x = beatQuestRunScene(BEAT_QUEST_STORE.get()); if (!x) { void beatQuestRunAdvance(); return; }
-  if (beatQuestRunGoBusy) return; beatQuestRunGoBusy = true;
-  beatQuestPlayStory(x.id, () => { beatQuestSceneSeen.add(x.key); void (x.no ? beatQuestArmGiftTake(x.no, 'before').catch(() => false) : Promise.resolve()).then(() => beatQuestRunAdvance()).finally(() => { beatQuestRunGoBusy = false; }); });
+  beatQuestRunGoBusy = true;
+  beatQuestPlayStory(x.id, () => { beatQuestSceneSeen.add(x.key); void (x.no ? beatQuestGiftWear(x.no).then((done) => done || beatQuestArmGiftTake(x.no, 'before')).catch(() => false) : Promise.resolve()).then(() => beatQuestRunAdvance()).finally(() => { beatQuestRunGoBusy = false; }); });
 };
 
 // 台詞は data/assistants.js の BEAT_QUEST_ARM_GIFT_LINES(お話の台本の置き場)
