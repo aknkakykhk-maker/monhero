@@ -871,7 +871,7 @@ function AssistantLifeRoomSheet({ id, life, peerSt, bondLevelOf, diary, onClose,
       <div className="alu-card" data-assistant-life-room-follow={follow.kind}>
         <div className="alu-t">{who.name}「{follow.text}」</div>
         <div style={{ display: 'flex', gap: 8, marginTop: 8 }}>
-          <AluBtn onClick={() => onChat(id, follow)} data-assistant-life-room-follow-chat>おしゃべりする</AluBtn>
+          <AluBtn onClick={() => onChat(id, follow)} data-assistant-life-room-follow-chat>おしゃべりする <span className="gain">仲良し度+</span></AluBtn>
           <AluBtn onClick={() => onFollowDone && onFollowDone()} data-assistant-life-room-follow-bye>またね</AluBtn>
         </div>
       </div>) : null;

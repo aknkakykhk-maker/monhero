@@ -5,6 +5,7 @@
 //   ③ 終わった後: 写真(頭が切れない)・上がった友情・次の写真までの残り。写真が増えた回だけ「写真を開く」。主のボタンで家へ戻る
 //   ④ 途中で「戻る」を押しても、上がった分は写真で見える / 言い合いと見返しは、写真を出さずに戻る
 //   ⑤ 印が切なら、前の場面のまま(この画面の目印がどこにも無い)
+//   ⑥ 話した後の部屋: 「仲良し度+」は、上がる「おしゃべりする」にだけ付く
 const http = require('http'), path = require('path'), fs = require('fs');
 const root = path.resolve(__dirname, '..', '..');
 const argv = process.argv.slice(2), opt = (n, d) => { const i = argv.indexOf(n); return i >= 0 ? argv[i + 1] : d; };
@@ -109,6 +110,12 @@ const TALKS = [
       await start(page, null, null, solo); const m = await page.evaluate(measure); await shot(page, size, `${name}-1`); check(`① ${size} ${name}: 1人・顔も字も切れない`, !m.bad.length && m.faces.length === 1, [...m.bad, m.said].join(' / '));
       await click(page, '[data-assistant-life-scene-back]'); await page.locator('[data-lft-after]').waitFor({ timeout: 8000 }); await settle(page); const t = await page.evaluate(() => document.querySelector('[data-lft-after]').innerText.replace(/\s+/g, ' ')), a = await page.evaluate(measure); await shot(page, size, `${name}-after`);
       check(`④ ${size} ${name}: 途中で「戻る」を押しても、上がった分が写真で見える`, !a.bad.length && /仲良し度 (\+\d|Lv\d)/.test(t), [...a.bad, t].join(' / ')); await click(page, '[data-lft-home]'); await page.locator('[data-assistant-life-scene]').waitFor({ state: 'detached', timeout: 8000 });
+      if (name === 'solo') { // 話した後の部屋。仲良し度が上がるのは「おしゃべりする」だけなので、「仲良し度+」はそちらにだけ付ける(r1226-195)
+        await page.locator('[data-assistant-life-room-follow-chat]').waitFor({ timeout: 8000 }); await page.waitForTimeout(400); await shot(page, size, 'solo-room');
+        const r = await page.evaluate(() => { const act = document.querySelector('[data-assistant-life-room-act="invite"]'), chat = document.querySelector('[data-assistant-life-room-follow-chat]'), b = chat.getBoundingClientRect(), g = document.createRange(); g.selectNodeContents(chat); const q = [...g.getClientRects()];
+          return { act: act.innerText.replace(/\s+/g, ' ').trim(), chat: chat.innerText.replace(/\s+/g, ' ').trim(), cut: q.some(x => x.left < b.left - 1 || x.right > b.right + 1 || x.top < b.top - 1 || x.bottom > b.bottom + 1), lines: new Set(q.map(x => Math.round((x.top + x.bottom) / 12))).size }; });
+        check(`⑥ ${size} 話した後の部屋: 「仲良し度+」は「おしゃべりする」にだけ付く・字が切れない`, r.act === 'きゅうこと話す' && r.chat === 'おしゃべりする 仲良し度+' && !r.cut, JSON.stringify(r));
+      }
       await page.evaluate(() => { const b = document.querySelector('[data-assistant-life-room-close],[data-alu-frame] [data-alu-back]'); if (b && !document.querySelector('[data-lfn="now"]')) b.click(); }); await page.waitForTimeout(300);
     }
     check(`${size} ページのエラーなし`, !page.errs.length, page.errs.join(' / ')); await page.context().close();

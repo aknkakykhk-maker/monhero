@@ -40,6 +40,12 @@
 //                            (公開の印の一覧 RELEASE_FLAGS には登録しない。登録の無い印は、いつも切として扱われる)
 const CHANGELOG = [
   {
+    date: "2026-12-27 15:30", type:'fix', group:'assistant', status:'new', minor:true, helpId:'assistant-life', title:'助手ライフの「仲良し度+」の付く所を直しました',
+    items:[
+      '「◯◯と話す」のボタンに「仲良し度+」と出ていましたが、話すだけでは仲良し度は上がりません。上がるのは、話したあとに出る「おしゃべりする」なので、そちらに付けました。',
+    ],
+  },
+  {
     date: "2026-12-27 14:33", type:'update', group:'assistant', title:'助手ライフの会話を見終わると、写真が出ます', status:'new', releaseFlag:'assistantLifeNowTalk',
     items:[
       '見終わると、いま見た助手たちが、その場所を背景にした写真になって出ます。上がった友情と、次の写真まであといくつかも、同じ画面で分かります。',

@@ -379,7 +379,7 @@ const RfLifeSill = ({ talk, give, canPlay, onPlay, open, onMore }) => (
   <div className="rfl-sill" data-assistant-life-room-acts>
     <RfLifeDisc mark="gift" label="贈る" gain={give.disabled ? '' : '仲良し度+'} onClick={give.on} disabled={!!give.disabled} data-assistant-life-room-act={give.k} data-assistant-life-room-do={give.k}/>
     <div className="mid">
-      <PlateButton tone="pink" wide className="alu-go-plate" gain={talk.disabled ? '' : '仲良し度+'} onClick={talk.on} disabled={!!talk.disabled} data-alu-go data-assistant-life-room-act="invite" data-assistant-life-room-do="invite">{talk.label}</PlateButton>
+      <PlateButton tone="pink" wide className="alu-go-plate" onClick={talk.on} disabled={!!talk.disabled} data-alu-go data-assistant-life-room-act="invite" data-assistant-life-room-do="invite">{talk.label}</PlateButton>
       <button type="button" className="more" onClick={onMore} aria-expanded={open} data-assistant-life-room-more>{open ? '閉じる ▲' : 'もっと見る ▼'}</button>
     </div>
     <RfLifeDisc mark="friend" label="誘う" gain={canPlay ? 'ごほうび' : ''} onClick={onPlay} disabled={!canPlay} data-assistant-life-room-act="play" data-assistant-life-room-do="play"/>
