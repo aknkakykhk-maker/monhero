@@ -27,6 +27,8 @@ const KIKI = args.includes('--kiki');
 const ARMOR = argOf('--armor', '');
 //   --arms one|full … 新しい武器(mh_beat_quest_weapons_v3・r1223-315)の端末。one = 1話まで・武器1本 / full = 8話まで・4枠。枠と EX の帯、選ぶ窓を撮り、持たせた物が保存に入ったかを確かめる
 const ARMS = argOf('--arms', '');
+//   --tabs … 持ち物の札(全部・武器・防具・アクセ)の数が、保存にある今の武器・防具・アクセの数と合い、押すとその数だけ並ぶかを確かめる(--arms full と一緒に使う)
+const TABS = args.includes('--tabs');
 const PORT = 8200 + Math.floor(Math.random() * 500);
 fs.mkdirSync(OUT, { recursive: true });
 const INIT = () => {
@@ -181,6 +183,22 @@ const SEED_ARMS = (mode) => {
     if (ARMS) {
       const wield = () => page.evaluate(() => JSON.parse(localStorage.getItem('mh_beat_quest_wield_v3')));
       const must = (ok, text) => { if (!ok) { bad++; console.log('  NG ' + text); } };
+      if (TABS) {
+        await click('[data-beat-quest-gear-inv-open]'); await page.waitForSelector('[data-beat-quest-gear="inv"]');
+        const want = await page.evaluate(() => { const g = BEAT_QUEST_GEAR_BAG.get().gear.items.filter((it) => it.from === 'quest'), n = { 武器: 0, 防具: 0, アクセ: 0 }; for (const it of g) n[{ weapon: '武器', chest: '防具' }[beatGearSlotOf(it)] || 'アクセ'] += 1;
+          for (const k of ['v2', 'v3']) n.武器 += (JSON.parse(localStorage.getItem('mh_beat_quest_weapons_' + k) || '{}').items || []).length; return { 全部: n.武器 + n.防具 + n.アクセ, ...n }; });
+        const tabs = await page.evaluate(() => [...document.querySelectorAll('[data-beat-quest-gear-tabs] button')].map((b) => b.firstChild.textContent));
+        must(JSON.stringify(tabs) === JSON.stringify(Object.keys(want)) && want.武器 && want.防具 && want.アクセ, `持ち物の札が 全部・武器・防具・アクセ: ${tabs}`);
+        for (let i = 0; i < tabs.length; i++) {
+          await click(`[data-beat-quest-gear-tabs] button:nth-child(${i + 1})`); await page.waitForTimeout(250);
+          const got = await page.evaluate((k) => ({ n: Number(document.querySelector(`[data-beat-quest-gear-tabs] button:nth-child(${k}) small`).textContent), tiles: document.querySelectorAll('.mhqg-list .mhqg-tile').length }), i + 1);
+          must(got.n === want[tabs[i]] && got.tiles === got.n, `「${tabs[i]}」の数 札${got.n}・並んだ数${got.tiles}・持っている数${want[tabs[i]]}`); await shot(`tabs-${i}`);
+        }
+        await click('[data-beat-quest-gear-tabs] button:nth-child(2)'); await page.waitForTimeout(250); await click('[data-beat-quest-gear-inv-arm="a5"]'); await page.waitForTimeout(250); await shot('tabs-arm-detail');
+        await click('[data-beat-quest-arm-detail-grow]'); await page.waitForSelector('[data-beat-quest-farm-stage="a5"]', { timeout: 5000 });
+        await page.evaluate(() => [...document.querySelectorAll('[data-beat-quest-gear="arms"] button')].find((b) => /持ち物へ/.test(b.innerText)).click()); await page.waitForTimeout(300);
+        must(await page.$('[data-beat-quest-gear="inv"]'), '武器を育てる画面から持ち物へ戻る'); await page.close(); continue;
+      }
       await shot(`arms-${ARMS}-01-slots`);
       must(await page.evaluate((best) => (document.querySelector('[data-beat-quest-ex-band]') || {}).dataset?.beatQuestExBand === best, ARMS === 'one' ? 'base' : 'best'), 'EX の帯');
       must(await page.evaluate(() => document.querySelectorAll('[data-beat-quest-arm-slot]').length === 4 && !document.querySelector('[data-beat-quest-gear-slot="weapon"],[data-beat-quest-gear-subs]')), '武器は4枠だけ(古い武器の枠は出さない)');
