@@ -1241,6 +1241,14 @@ const Audio_ = (() => {
   const OUTLET_MIN_MS = 500, OUTLET_TRIES = 4, OUTLET_REST_MS = 20000;
   const outletWatch = () => ({ raw: null, at: 0, time: 0, seen: false, bad: 0, triedAt: 0 });
   const mainWatch = outletWatch(), toneWatch = outletWatch();
+  // 作り直してよい回か。よければ1回と数える。曲の出口を作り直す道は、どれもここを通す(どれか1つでも通さないと、押すたびに作り直して重くなる・2026-12-27 ミハリの指摘)
+  const outletMayRebuild = (w) => {
+    const now = Date.now();
+    if (w.bad >= OUTLET_TRIES && now - w.triedAt < OUTLET_REST_MS) return false;
+    w.bad++; w.triedAt = now; return true;
+  };
+  // 画面を隠した・戻った時。隠れていた時間は「時計が進んでいるはずの時間」に数えない(元気な出口を作り直してしまう)。戻ったあとの1回目は、休みの間でも作り直してよい
+  const outletForget = () => { for (const w of [mainWatch, toneWatch]) { w.raw = null; w.triedAt = 0; } };
   // 出口が死んでいて、いま作り直してよいなら true。raw が替わっていれば、印を付け直すだけ
   const outletDead = (w, raw) => {
     const now = Date.now();
@@ -1250,8 +1258,7 @@ const Audio_ = (() => {
     const elapsed = now - w.at;
     if (elapsed < OUTLET_MIN_MS || !w.seen) return false;
     if (raw.currentTime - w.time >= (Math.min(elapsed, 3000) / 1000) * 0.2) { w.bad = 0; mark(); return false; }
-    if (w.bad >= OUTLET_TRIES && now - w.triedAt < OUTLET_REST_MS) return false;
-    w.bad++; w.triedAt = now; return true;
+    return outletMayRebuild(w);
   };
   // 出口が死んでいた時だけ残す足あと(端末の中だけ・新しい8件)。次に同じ事が起きた時に、どの出口が・どんな状態で・作り直して戻ったかを見分ける。
   // 中身は、時刻・ゲームの版・出口の状態と時計・作り直した回数・端末の名乗り(ブラウザの版)。名前や ID は入れない
@@ -1271,7 +1278,7 @@ const Audio_ = (() => {
   // 効果音の出口(Tone の音の世界)を新しくする。効果音はその都度いまの出口で作るので、口さえ替えれば次の音から鳴る。押した処理の中から、待たずに呼ぶ
   const rebuildTone = () => {
     if (!Tone || !ready || !Tone.Context || !Tone.setContext) return false;
-    const old = toneRaw(), amb = nvAmbWant;
+    const old = toneRaw();
     try {
       if (uiSeLast) uiSeLast = null;
       if (nvAmb.stop) { try { nvAmb.stop(); } catch (e) {} } nvAmb = { kind: 'none', stop: null };
@@ -1279,7 +1286,7 @@ const Audio_ = (() => {
       nvAmbBus = null; nvClockBus = null; nvTrimNodes.clear(); Object.keys(nvMeters).forEach((k) => { delete nvMeters[k]; });
       buildToneBuses(); toneRebuildCount++;
       started = false;
-      Promise.resolve(Tone.start()).then(() => { started = true; nvAmbWant = nvAmbWant === 'none' ? amb : nvAmbWant; nvAmbientResume(); }, () => {});
+      Promise.resolve(Tone.start()).then(() => { started = true; nvAmbientResume(); }, () => {}); // 環境音は、いま頼まれている物を鳴らし直す(待つ間に止められていたら、鳴らさない)
     } catch (e) { return false; }
     try { if (old && old.state !== 'closed') { const p = old.close(); if (p && p.catch) p.catch(() => {}); } } catch (e) {}
     return true;
@@ -1308,7 +1315,7 @@ const Audio_ = (() => {
       if (questAudioWait?.current()) { resumeAudioCtxNoWait(); return; }
       // 指を置いただけの合図では作り直さない。iPhone は指を離すまで音を許さないことがある(2026-12-27)
       const pressing = !!e && (e.type === 'pointerdown' || e.type === 'touchstart');
-      if (healOnGesture && !(pressing && iosDevice()) && !activeRhythmGains.size && enabled && !pageHidden) { healOnGesture = false; tapRebuildAt = 0; rebuildOnTap(); return; }
+      if (healOnGesture && !(pressing && iosDevice()) && !activeRhythmGains.size && enabled && !pageHidden && outletMayRebuild(mainWatch)) { healOnGesture = false; tapRebuildAt = 0; rebuildOnTap(); return; }
       if (ctx.state === 'running') {
         if (missedKey && !activeRhythmGains.size) retryMissedBgm(true); // 取れなかった曲は、触った時に頼み直す
         // 画面を出したままでも、ほかのアプリがマイクを使い始めた時などに、running のまま時計だけ止まることがある。
@@ -1317,7 +1324,7 @@ const Audio_ = (() => {
         return;
       }
       // iOS が音を取り上げたまま(interrupted)で、指を置いた時の resume でも戻らなければ、指を離した合図の中で作り直す。次のタップまで待たせない(2026-12-26)
-      if (!pressing && ctx.state === 'interrupted' && !activeRhythmGains.size && enabled && !pageHidden && rebuildOnTap()) return;
+      if (!pressing && ctx.state === 'interrupted' && !activeRhythmGains.size && enabled && !pageHidden && Date.now() - tapRebuildAt >= 1500 && outletMayRebuild(mainWatch) && rebuildOnTap()) return;
       let done = null;
       try { done = ctx.resume(); } catch (e) {}
       let once = false;
@@ -1328,7 +1335,7 @@ const Audio_ = (() => {
         // 指を置いただけの合図では作り直さない(iPhone は指を離すまで音を許さないことがある。押している間に作り直すと、出口がまた閉じた所からになる)
         if (!pressing && !questAudioWait?.current() && audioCtx === ctx && ctx.state !== 'running' && ctx.state !== 'closed' && !activeRhythmGains.size && enabled && !pageHidden) {
           // ここは押した処理の外。iPhone は、ここで作った出口を鳴らさないので、次に指を離した時に作り直す(2026-12-27)
-          if (iosDevice()) healOnGesture = true; else rebuildOnTap();
+          if (iosDevice()) healOnGesture = true; else if (Date.now() - tapRebuildAt >= 1500 && outletMayRebuild(mainWatch)) rebuildOnTap();
           return;
         }
         if (audioCtx && audioCtx.state === 'running' && enabled && !pageHidden && currentKey && !bgmSource && !jingleSource && !previewSource) playBGM(currentKey);
@@ -2780,12 +2787,12 @@ const Audio_ = (() => {
         if (!marked) { ctxTimeMark = null; ctxClockStalled(); step(true); return; }
         if (!ctxClockStalled()) return;
         if (activeRhythmGains.size) { healOnGesture = true; return; }
-        rebuildAudioCtx();
+        if (outletMayRebuild(mainWatch)) rebuildAudioCtx();
       }, marked ? 900 : 400);
     };
     step(false);
   };
-  const setPageHidden = (hidden) => { pageHidden = !!hidden; ctxTimeMark = null; if (pageHidden) { ++questAudioEpoch; questAudioNeedsClock = true; if (returnHealTimer) clearTimeout(returnHealTimer); returnHealTimer = null; ++bgmRequest; stopPreview(false); stopOthers(); stopJingles(); } else { if (currentKey) playBGM(currentKey); healAfterReturn(); } };
+  const setPageHidden = (hidden) => { pageHidden = !!hidden; ctxTimeMark = null; outletForget(); if (pageHidden) { ++questAudioEpoch; questAudioNeedsClock = true; if (returnHealTimer) clearTimeout(returnHealTimer); returnHealTimer = null; ++bgmRequest; stopPreview(false); stopOthers(); stopJingles(); } else { if (currentKey) playBGM(currentKey); healAfterReturn(); } };
   const setEnabled = async (on) => { enabled = !!on; if (typeof window !== 'undefined') window.__mhAudioEnabled = enabled; applyRhythmMute(); if (!enabled) { ++bgmRequest; stopPreview(false); stopOthers(); stopJingles(); { const want = nvAmbWant; void nvAmbient('none'); nvAmbWant = want; } } else if (currentKey) playBGM(currentKey); await ensure(); if (enabled) nvAmbientResume(); };
   const isEnabled = () => enabled;
   // いま実際に鳴っている曲を、外(検査)から見るための口。

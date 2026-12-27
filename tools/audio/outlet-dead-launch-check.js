@@ -8,7 +8,9 @@
 //   はじめの出口は死んでいる・指を離した処理の外で作った出口も鳴らない・離した処理の中で作った出口だけが鳴る
 //   ① 動いている印なのに時計が止まったまま ② 起こす返事が来ない ③ 取り上げられたまま → どれも、ホームへ着く時には曲も効果音も生きた出口で鳴る・足あとが残る
 //   ④ ふつうの端末: 1回も作り直さない・足あとも残さない
-//   ⑤ 何をしても動かない端末: 誤りを出さず、押すたびに作り直し続けない
+//   ⑤ 何をしても動かない端末(3つの形): 約0.9秒おきに30回押しても、押すたびに作り直し続けない(重くなる)
+//   ⑥ 触ってすぐ裏へ行き、5秒後に戻ってすぐ触っても、元気な出口を作り直さない・足あとを残さない
+//   ⑦ 効果音の出口を作り直して、起きる返事を待つ間に環境音を止めたら、起きたあとに鳴り出さない
 'use strict';
 const path = require('path'), fs = require('fs');
 const ROOT = path.resolve(__dirname, '../..'), OVER = process.env.MH_CHECK_OVER ? path.resolve(process.env.MH_CHECK_OVER) : '';
@@ -33,7 +35,7 @@ const init = ([form, who]) => {
   A.resume = function () { return T.bad.has(this) && form !== 'running' ? new Promise(() => {}) : resume.call(this); };
   for (const P of [AudioBufferSourceNode.prototype, OscillatorNode.prototype]) { const o = P.start; P.start = function (...a) { T.starts.push({ bad: T.bad.has(this.context), song: !!this.buffer && this.buffer.duration > 5 }); return o.apply(this, a); }; }
 };
-const run = async (browser, name, form, who, look) => {
+const run = async (browser, name, form, who, look, more) => {
   const c = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, userAgent: IPHONE }), sb = createFakeSupabase();
   try {
     await c.route('**/*', async (r) => {
@@ -49,10 +51,11 @@ const run = async (browser, name, form, who, look) => {
     await p.waitForTimeout(1800); await p.locator('.bd-start').tap({ timeout: 20000 }); await p.waitForSelector('[data-home-fac="rhythm"]', { timeout: 40000 }); await p.waitForTimeout(1500);
     // ホームで、何も無い所を2回と、ボタンを1回押す
     for (let i = 0; i < 2; i++) { await p.touchscreen.tap(195, 20); await p.waitForTimeout(1500); }
+    if (more) await more(p);
     const from = await p.evaluate(() => window.__d.starts.length); await p.evaluate(() => { void Audio_.uiTap?.('tap'); }); await p.waitForTimeout(700);
     look(await p.evaluate((n) => {
       const T = window.__d, d = window.__mhAudioDiagnose(), raw = window.Tone && Tone.getContext().rawContext, native = raw && (raw._nativeAudioContext || raw._nativeContext || raw), alive = (x) => !!x && !T.bad.has(x) && x.state === 'running' && x.currentTime > 0.5;
-      return { bgm: alive(window.__mhAudioMainCtx()), se: alive(native), tone: !!raw, song: (d.playing[0] || {}).src || '', seStarts: T.starts.slice(n).filter((s) => !s.bad && !s.song).length, rebuilds: d.rebuilds, toneRebuilds: d.toneRebuilds || 0, made: T.list.length, log: JSON.parse(localStorage.getItem('mh_audio_outlet_log_v1') || '[]') };
+      return { bgm: alive(window.__mhAudioMainCtx()), se: alive(native), tone: !!raw, song: (d.playing[0] || {}).src || '', seStarts: T.starts.slice(n).filter((s) => !s.bad && !s.song).length, rebuilds: d.rebuilds, toneRebuilds: d.toneRebuilds || 0, made: T.list.length, pressed: T.pressed, amb: Audio_.novelOutLevels().ambient.kind, log: JSON.parse(localStorage.getItem('mh_audio_outlet_log_v1') || '[]') };
     }, from), name);
     ok(`${name} 画面の誤りが無い`, errors.length === 0, errors[0] || '');
   } catch (e) { ok(`${name} 最後まで確かめられた`, false, String(e).split('\n')[0].slice(0, 200)); } finally { await c.close(); }
@@ -70,7 +73,27 @@ const run = async (browser, name, form, who, look) => {
   ]);
   await Promise.all([
     run(browser, '④ ふつうの端末:', '', 'none', (v, name) => { ok(`${name} 1回も作り直さず、曲も押した音も鳴る`, v.rebuilds === 0 && v.toneRebuilds === 0 && v.made <= 2 && v.bgm && v.se && v.seStarts > 0, JSON.stringify(v)); ok(`${name} 足あとを残さない`, v.log.length === 0); }),
-    run(browser, '⑤ 何をしても動かない端末:', 'running', 'all', (v, name) => ok(`${name} 作り直し続けない`, v.made <= 14, `作った出口 ${v.made}`)),
+...[['時計が止まったまま', 'running'], ['起こす返事が来ない', 'suspended'], ['取り上げられたまま', 'interrupted']].map(([form, state]) => run(browser, `⑤ 何をしても動かない端末(${form}):`, state, 'all',
+      (v, name) => ok(`${name} 30回押しても作り直し続けない`, v.pressed <= 12, `30回押す間に作った出口 ${v.pressed}`),
+      async (p) => { const n = await p.evaluate(() => window.__d.list.length); for (let i = 0; i < 30; i++) { await p.touchscreen.tap(195, 20); await p.waitForTimeout(850); } await p.evaluate((from) => { window.__d.pressed = window.__d.list.length - from; }, n); })),
+    run(browser, '⑥ 裏から戻ってすぐ触る:', '', 'none', (v, name) => { ok(`${name} 作り直さない・足あとを残さない`, v.rebuilds === 0 && v.toneRebuilds === 0 && v.log.length === 0, JSON.stringify(v)); ok(`${name} 曲も押した音も鳴る`, v.bgm && v.se && v.seStarts > 0); },
+      async (p) => {
+        const see = (on) => p.evaluate(async (v) => {
+          Object.defineProperty(document, 'hidden', { configurable: true, get: () => !v }); Object.defineProperty(document, 'visibilityState', { configurable: true, get: () => (v ? 'visible' : 'hidden') });
+          if (!v) for (const c of window.__d.list) if (c.state === 'running') void c.suspend(); // 隠れている間は、端末が出口を止める
+          document.dispatchEvent(new Event('visibilitychange'));
+          if (v) setTimeout(() => { for (const c of window.__d.list) if (c.state === 'suspended') void c.resume(); }, 400); // 戻って少しすると、自分で起きる
+        }, on);
+        for (let i = 0; i < 2; i++) { await p.touchscreen.tap(195, 20); await p.waitForTimeout(150); await see(false); await p.waitForTimeout(5000); await see(true); await p.waitForTimeout(200); await p.touchscreen.tap(195, 20); await p.waitForTimeout(2500); }
+      }),
+    run(browser, '⑦ 止めた環境音:', 'suspended', 'none', (v, name) => ok(`${name} 作り直したあとに、止めた環境音が鳴り出さない`, v.toneRebuilds > 0 && v.amb === 'none', `作り直し ${v.toneRebuilds}・環境音 ${v.amb}`),
+      async (p) => {
+        await p.evaluate(async () => { await Audio_.nvAmbient('wind'); }); await p.waitForTimeout(1200);
+        // いまの出口を死なせ、新しい出口の「起きた」の返事を1.5秒おくらせる。作り直した直後に環境音を止める
+        await p.evaluate(() => { const T = window.__d, P = AudioContext.prototype, r = P.resume; for (const c of T.list) T.bad.add(c); P.resume = function () { return T.bad.has(this) ? new Promise(() => {}) : new Promise((z) => setTimeout(() => r.call(this).then(z), 1500)); }; });
+        for (let i = 0; i < 6 && !(await p.evaluate(() => window.__mhAudioDiagnose().toneRebuilds)); i++) { await p.touchscreen.tap(195, 20); await p.waitForTimeout(650); }
+        await p.evaluate(() => { void Audio_.nvAmbient('none'); }); await p.waitForTimeout(4000);
+      }),
   ]);
   await browser.close(); console.log(ng ? `\n${ng}件のNGがあります` : '\nすべてOK'); process.exit(ng ? 1 : 0);
 })();
