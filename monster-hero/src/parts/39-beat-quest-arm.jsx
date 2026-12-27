@@ -60,7 +60,7 @@ const BEAT_QUEST_ARM_SP = Object.freeze({
     axe: Object.freeze({ power: 23, defDown: 0.15, turns: 3, say: '敵が受けるダメージ +15%' }),
     greatsword: Object.freeze({ power: 29, vsDefDown: 0.55, say: '敵が防御ダウン中なら +55%' }),
     fan: Object.freeze({ defUp: 0.27, turns: 4, say: '味方全員の受けるダメージ −27%' }),
-    gauntlet: Object.freeze({ cover: 0.45, turns: 3, say: '仲間のダメージを45%かばう' }),
+    gauntlet: Object.freeze({ cover: 0.6, turns: 3, say: '仲間のダメージを60%かばう' }), // 敵へのダメージは無し(BEAT_QUEST_ARM_HELP_SP)。無くした分、45% → 60%
     katana: Object.freeze({ power: 27, spendBuff: 0.45, say: '自分の強化を使い切る・1つ +45%' }),
     flute: Object.freeze({ heal: 0.35, revive: 0.3, say: 'ライフ35%回復・倒れた仲間を1体起こす' }),
     hammer: Object.freeze({ power: 21, stagger: 0.65, say: '敵の次の技を −65%' }),
@@ -73,7 +73,7 @@ const BEAT_QUEST_ARM_SP = Object.freeze({
     axe: Object.freeze({ power: 22, defDown: 0.22, say: '敵が受けるダメージ +22%' }),
     greatsword: Object.freeze({ power: 29, vsDefDown: 0.55, say: '敵が防御ダウン中なら +55%' }),
     fan: Object.freeze({ defUp: 0.3, teamGuts: 5, say: '全員の被ダメージ −30%・ガッツ +5' }),
-    gauntlet: Object.freeze({ power: 13, taunt: 50 }),
+    gauntlet: Object.freeze({ cover: 0.7, taunt: 50, say: '仲間のダメージを70%かばう' }), // 同じく 60% → 70%
     katana: Object.freeze({ power: 27, spendBuff: 0.45, say: '自分の強化を使い切る・1つ +45%' }),
     flute: Object.freeze({ heal: 0.25, teamGuts: 10, say: 'ライフ25%・ガッツ +10・復活' }),
     hammer: Object.freeze({ power: 21, stagger: 0.65, say: '敵の次の技を −65%' }),
@@ -150,7 +150,8 @@ const BEAT_QUEST_ARM_GUARDS = Object.freeze(['bell', 'flute', 'fan', 'tome']);
 //   魔導書・指揮棒・ばち は、味方へ届く動きができるまでは今のまま敵にも当てる(動きが入ったら、ここへ足す)
 //   ほかの28体は、同じ武器に「パンチ」「サンダー」など敵へ当てる技の名前と動きが付いているので、その子を作り直す時に一緒に替える
 const BEAT_QUEST_ARM_HELPS = Object.freeze(['bell', 'flute', 'fan']); // 2つめ・3つめの系統は、行の help で決まる
-const beatQuestArmHelpOf = (form, sp, line = 1) => (line > 1 ? !!beatQuestArmRoleOf(form, sp, line).help : BEAT_QUEST_ARM_HELPS.includes(form) && Object.hasOwn(BEAT_QUEST_ARM_SP, String(sp)));
+const BEAT_QUEST_ARM_HELP_SP = Object.freeze({ Mocchi: Object.freeze(['gauntlet']), Suezo: Object.freeze(['gauntlet']) }); // その子の時だけ助ける技になる武器: もちもちガード・大べろガード(社長 r1226-329)。ライガーの手甲は攻撃のまま
+const beatQuestArmHelpOf = (form, sp, line = 1) => (line > 1 ? !!beatQuestArmRoleOf(form, sp, line).help : Object.hasOwn(BEAT_QUEST_ARM_SP, String(sp)) && (BEAT_QUEST_ARM_HELPS.includes(form) || (Object.hasOwn(BEAT_QUEST_ARM_HELP_SP, String(sp)) && BEAT_QUEST_ARM_HELP_SP[sp].includes(form))));
 const beatQuestPowText = (t) => (t && t.help ? 'なし' : t ? t.power : '—'); // 画面に出す威力
 const BEAT_QUEST_ARM_HELP_GROW = 0.5; // 助ける技には威力が無いので、強化と装備ランクの伸びは、この割合で効果の大きさへ入れる
 // 重ねて数える物は、この3つずつだけ。血統の個性は別の入れ物に置くので、ここには数えない
@@ -278,9 +279,11 @@ const BEAT_QUEST_ARM_FX_SAY = Object.freeze({ // [何が, だれに(空なら書
   atkUp: ['与えるダメージ', '味方全員', '+'], defUp: ['受けるダメージ', '味方全員', '−'], defDown: ['敵の受けるダメージ', '', '+'], atkDown: ['敵の攻撃', '', '−'], elWeak: ['有利な属性のダメージ', '味方全員', '+'],
   stagger: ['敵の次の攻撃', '', '−'], wall: ['次に受ける攻撃', '味方全員', '−'], cover: ['かばう（ほかの味方のダメージを代わりに受ける）', '', ''],
 });
+// 助ける相手。かばう技は、自分には効かない
+const beatQuestHelpWho = (t) => { const R = t && beatQuestArmRoleOf(t.form, t.by, t.line); return R && R.cover ? 'ほかの味方' : '味方全員'; };
 // 味方だけを助ける技の中身。成績80%の時の大きさ(「ライフ30%回復・復活」「被ダメージ −35%」)
 const beatQuestArmHelpText = (R, up) => { const v = (id) => Math.min(BEAT_QUEST_ARM_CAPS[id], R[id] * up), pc = (id) => `${Math.round(v(id) * 100)}%`;
-  return [R.regen ? `継続回復 ${pc('regen')}` : '', R.heal ? `回復 ${pc('heal')}` : '', R.revive ? '復活' : '', R.defUp ? `被ダメージ −${pc('defUp')}` : '', R.wall ? `次の被弾 −${pc('wall')}` : '', R.teamGuts ? `ガッツ +${Math.round(v('teamGuts'))}` : ''].filter(Boolean).join('・'); };
+  return [R.cover ? `かばう ${pc('cover')}` : '', R.regen ? `継続回復 ${pc('regen')}` : '', R.heal ? `回復 ${pc('heal')}` : '', R.revive ? '復活' : '', R.defUp ? `被ダメージ −${pc('defUp')}` : '', R.wall ? `次の被弾 −${pc('wall')}` : '', R.teamGuts ? `ガッツ +${Math.round(v('teamGuts'))}` : ''].filter(Boolean).join('・'); };
 // 技の効果の説明の並び。graded … 成績で変わる物 { id, name, who, at: [{ rate, s 数, turns }] }(at は成績の高い順)/ それ以外は { id, text }
 const beatQuestArmRows = (st, m, t) => {
   const R = beatQuestArmRoleOf(t && t.form, t && t.by, t && t.line), out = []; if (!R) return out; const pc = (v) => `${Math.round(v * 100)}%`, healUp = st.tl ? beatQuestTalentHealUp(m) : 1, long = st.tl ? beatQuestTalentLong(m) : 0, linger = st.tl && m.tl.linger > 0 ? 1 : 0;
@@ -297,7 +300,7 @@ const beatQuestArmRows = (st, m, t) => {
   add('taunt', `ヘイト：+${R.taunt}`); add('calm', `ヘイト：−${R.calm}`);
   return out;
 };
-const beatQuestArmGuardTech = (t) => !!t && t.from === 'arm' && (t.line > 1 ? !!t.help : BEAT_QUEST_ARM_GUARDS.includes(t.form)); // 系統が2つめから上の技は、味方だけを助ける物
+const beatQuestArmGuardTech = (t) => !!t && t.from === 'arm' && (!!t.help || (!(t.line > 1) && BEAT_QUEST_ARM_GUARDS.includes(t.form))); // 味方だけを助ける技と、1つめの守りと回復の武器
 // 敵の番が終わったら、次の1回だけの物(ひるみ・守り)を使い切る
 const beatQuestArmFoeDone = (st) => { st.foe.stag = 0; st.aw = 0; beatQuestExFoeDone(st); };
 // ラウンドの終わり: 毎ラウンドの回復・ガッツ・残りラウンドを1つ減らす
