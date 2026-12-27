@@ -177,7 +177,7 @@ const beatQuestArmApplyLog = (st, i, t, p, dmg = 0) => {
   return { fx, heal: up.reduce((n, v) => n + v, 0), rise: st.members.findIndex((m, k) => !(h0[k] > 0) && m.hp > 0) };
 };
 // ── 画面の説明 ── 名前は1か所(記録・効果の窓が読む)。数字は下の beatQuestArmRows が、戦いと同じ計算から出す
-const BEAT_QUEST_ARM_FX_NAMES = Object.freeze({ teamGuts: 'ガッツ回復', heal: 'ライフ回復', regen: '毎ラウンド回復', revive: '復活', atkUp: '与えるダメージ増加', defUp: '受けるダメージ減少', defDown: '防御ダウン', atkDown: '攻撃ダウン', elWeak: '属性の弱み', stagger: 'ひるみ', wall: '守り', cover: 'かばう', longBuff: '強化を延長', longWeak: '弱体を延長', spendBuff: '強化を消費', spendWeak: '弱体を消費', drain: '吸収' });
+const BEAT_QUEST_ARM_FX_NAMES = Object.freeze({ teamGuts: 'ガッツ回復', heal: 'ライフ回復', regen: '毎ラウンド回復', revive: '復活', atkUp: '与えるダメージ増加', defUp: '受けるダメージ減少', defDown: '防御ダウン', atkDown: '攻撃ダウン', elWeak: '属性の弱み', stagger: 'ひるみ', wall: '守り', cover: 'かばう', longBuff: '強化を延長', longWeak: '弱体を延長', spendBuff: '強化を消費', spendWeak: '弱体を消費', drain: '吸収', gravity: '追い打ち', islandBell: '八音の回復' });
 const BEAT_QUEST_ARM_FX_SAY = Object.freeze({ // [何が, だれに(空なら書かない), 数の前の印, 点で書くか]
   teamGuts: ['ガッツ', '味方全員', '+', true], heal: ['ライフ回復', '味方全員', ''], regen: ['毎ラウンドのライフ回復', '味方全員', ''], revive: ['復活（復活時のライフ）', '戦闘不能の味方1体', ''],
   atkUp: ['与えるダメージ', '味方全員', '+'], defUp: ['受けるダメージ', '味方全員', '−'], defDown: ['敵の受けるダメージ', '', '+'], atkDown: ['敵の攻撃', '', '−'], elWeak: ['有利な属性のダメージ', '味方全員', '+'],
@@ -198,6 +198,7 @@ const beatQuestArmRows = (st, m, t) => {
   add('first', `この技のダメージ：ラウンドの1手目は +${pc(R.first)}`); add('vsDefDown', `この技のダメージ：敵が防御ダウン中は +${pc(R.vsDefDown)}`);
   add('crit', `クリティカル率：+${R.crit}`); add('pierce', `敵の防御を無視：${pc(R.pierce)}`); add('drain', `ライフ吸収：与えたダメージの${pc(R.drain * healUp)}（最大ライフの${pc(BEAT_QUEST_ARM_RULE.drainMax)}まで）`);
   if (R.cover) out.push({ id: 'coverBack', text: `かばったダメージの${pc(BEAT_QUEST_ARM_RULE.coverBack)}を敵へ返す` });
+  if (t.islandUq) out.push({ id: 'islandUq', text: beatQuestIslandUniqueText(t.islandUq) });
   add('taunt', `ヘイト：+${R.taunt}`); add('calm', `ヘイト：−${R.calm}`);
   return out;
 };

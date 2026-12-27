@@ -57,6 +57,7 @@ const BEAT_QUEST_PORT_TRAIN_MATS = Object.freeze({ c2_breakwater: 'gate', c2_pie
 const beatQuestIslandNo = (no) => typeof beatQuestIslandEpisode === 'function' && beatQuestIslandEpisode(no);
 const BEAT_QUEST_ISLAND_TRAIN_MATS = Object.freeze({ c3_beach: 'gate', c3_grove: 'gate', c3_hill: 'windmill', c3_quay: 'cave' });
 // 大岩の鼓石を指名して回れる話か(港は第20話、島は第30話のクリア後)
+const beatQuestLateNo = (no) => beatQuestPortEpisode(no) || beatQuestIslandNo(no); // 港と島。初回の素材・通算の話数・周回の案内を同じ形にそろえる
 const beatQuestRockLap = (no, target) => beatQuestPortRock(no, target) || (beatQuestIslandNo(no) && beatQuestIslandRock(no, target));
 const beatQuestRockLapOpen = (no, target, story) => beatQuestRockLap(no, target) && !!story?.cleared?.includes(beatQuestIslandNo(no) ? 30 : 20);
 const beatQuestMatsOf = (spot, no, target = '') => {

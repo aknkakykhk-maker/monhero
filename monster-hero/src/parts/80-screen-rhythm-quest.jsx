@@ -3718,7 +3718,7 @@ const RhythmBeatHubScreen = ({ onBack, onQuest, onDungeon, onEndless, onOptions 
         {/* 物語(いちばん大きい札・金のふち・いまの話)と今週のボス(名前・週替わりまでの日数)を同じ並びに */}
         {trial && hubNext ? <BeatQuestTrialEnd /> : null}
         <div className={`mhbh-main${trial ? ' solo' : ''}`}>
-          <PlateButton data-rhythm-hub-story className="mhbh-go" onClick={() => go('map')}><span className="mhbh-go-t"><b>物語 ▶︎</b>{nowEp ? <small><span className="mhbh-go-no">第{beatQuestPortEpisode(nowNo) ? nowNo : nowEp.no}話 </span><span className="mhbh-go-name">{nowEp.title}</span></small> : hubNext ? <small data-rhythm-hub-story-continue>{trial ? 'クリアした話をもう一度' : `第${hubNext}章につづく`}</small> : null}</span></PlateButton>
+          <PlateButton data-rhythm-hub-story className="mhbh-go" onClick={() => go('map')}><span className="mhbh-go-t"><b>物語 ▶︎</b>{nowEp ? <small><span className="mhbh-go-no">第{beatQuestLateNo(nowNo) ? nowNo : nowEp.no}話 </span><span className="mhbh-go-name">{nowEp.title}</span></small> : hubNext ? <small data-rhythm-hub-story-continue>{trial ? 'クリアした話をもう一度' : `第${hubNext}章につづく`}</small> : null}</span></PlateButton>
           {trial ? null : <button type="button" data-rhythm-hub-quest data-rhythm-hub-boss-tile className="mhbh-bosstile" onClick={() => go('boss')}>
             <img src={boss.img} alt="" draggable={false} />
             <span><small>今週のボス</small><b>{boss.name}</b><em>あと{beatQuestWeekDaysLeft()}日</em></span>
@@ -4010,10 +4010,12 @@ const beatQuestChapterResultCoach = (battle, noGear, grow = null) => {
   const run = battle?.run;
   if (noGear || battle?.over !== 'win' || !run?.ended || run.firstClear !== true || run.replayPlan || (run.drop?.length && !run.dropTaken)) return null;
   if (run.story === 1 && !run.got?.length) return null;
-  if (grow && !beatQuestTrialForm() && (run.story === 15 || run.story === 20)) {
+  if (grow && !beatQuestTrialForm() && (run.story === 15 || run.story === 20 || run.story === 30)) {
     const weapon = BEAT_QUEST_PORT_LEGENDS[run.story];
     return [weapon.name, 'lab', `技ランク${weapon.rank}　|${weapon.move}\n研究所 → 武器を育てる\n作る → 伝説 → 第${run.story}話`];
   }
+  // 島の専用武器は、第21話から1話に1本ずつ作れるようになる。知らせるのは初めの1回だけ
+  if (grow && run.story === 21 && beatQuestUqIslandList({ cleared: [21] }).length) return ['ボスの専用武器', 'lab', '各話のクリアで|作り方を1本ずつ解放\n研究所 → 武器を育てる\n作る → 専用'];
   if (grow && run.story !== 1) return run.story === 9 && !grow.insc ? null : BEAT_QUEST_CH1_GROW_COACH[run.story] || null;
   if (beatQuestTrialForm() && (run.story === 5 || run.story === 6)) return null; // 進化・限界突破は体験版では開かない
   return BEAT_QUEST_CH1_COACH[run.story] || null;
@@ -4030,7 +4032,7 @@ const BeatQuestRunResult = ({ st, story, firstMode, onMap, onGear }) => {
   const ep = kind === 'story' ? beatQuestStoryEpisode(run.story) : null;
   const spot = kind === 'train' ? beatQuestTrainSpot(run.train) : null;
   // 地図から出てボスを倒して戻るまでの1回は、画面では「クエスト」と呼ぶ(2026-12-14 社長・docs/rules/TERMS.md。コードの名前の run・遠征は変えない)
-  const port = beatQuestPortEpisode(run.story), epNum = port || !ep ? run.story : ep.no;
+  const port = beatQuestLateNo(run.story), epNum = port || !ep ? run.story : ep.no;
   const title = won ? (kind === 'story' ? `第${epNum}話 クリア!` : kind === 'train' ? '修行完了!' : b.over === 'time' ? '4ターン終了!' : 'ボス撃破!') : b.over === 'time' ? (kind === 'boss' ? 'クエスト終了' : '時間切れ') : 'クエスト失敗';
   const sub = kind === 'story' && ep ? ep.title : kind === 'train' && spot ? spot.name : `今週のボス ${b.foe.name}`;
   const got = Array.isArray(run.got) ? run.got : [];
@@ -4178,7 +4180,7 @@ const BeatQuestRunResult = ({ st, story, firstMode, onMap, onGear }) => {
         <div className="show" data-beat-quest-result-show>
           <BeatQuestCountCell label={kind === 'boss' ? 'ボスへのダメージ' : 'ダメージ'} to={Math.max(0, Math.round(last.dealt || run.bossDealt || 0))} delay={200} />
           <BeatQuestCountCell label={run.story || run.train ? `経験値 敵Lv.${beatQuestAdventureRewardLv(run)}` : "経験値"} to={Math.max(0, Math.round(last.exp || run.exp || 0))} delay={400} unit="" />
-          <BeatQuestCountCell label={run.story === 20 ? '勝利数' : '倒した敵'} to={count.down} delay={600} unit={`/${count.total}`} />
+          <BeatQuestCountCell label={beatQuestGentleNo(run.story) ? '勝利数' : '倒した敵'} to={count.down} delay={600} unit={`/${count.total}`} />
         </div>
         {won && run.story === 120 && b.foe.phase === 2 ? <p className="stamp">きき「みんな、いっしょに！」</p> : null}
         {last.newBest ? <p className="stamp" data-beat-quest-result-best>今週の最大を更新</p> : null}
@@ -4223,8 +4225,8 @@ const BeatQuestRunResult = ({ st, story, firstMode, onMap, onGear }) => {
           ? <PlateButton data-beat-quest-close onClick={() => close(fromMap ? onMap : null)}>{fromMap ? '地図へ ▶' : '戻る ▶'}</PlateButton>
           : <PlateButton data-beat-quest-close onClick={() => close(onMap)}>{noTrainingYet ? (firstMode ? '戻る ▶' : '地図へ ▶') : '修行の場へ ▶'}</PlateButton>) : null}
       </div>
-      {coach ? <BeatQuestUnlockScene title={coach[0]} label={port ? '伝説の武器を作れるようになりました' : run.story === 1 ? '装備が解放されました' : `「${coach[0]}」が解放されました`} badge={run.story === 1 ? '装備 解放' : coach[1] === 'lab' ? 'イッサ博士' : coachPlace}
-    picture={BEAT_QUEST_CH1_COACH_ART[coach[1]]} armArt={port ? bqgWeaponArt(beatQuestPortArm(run.story)) : ''} lines={[beatQuestUnlockText(coach[2])]}
+      {coach ? <BeatQuestUnlockScene title={coach[0]} label={port ? `${run.story === 21 ? '専用' : '伝説の'}武器を作れるようになりました` : run.story === 1 ? '装備が解放されました' : `「${coach[0]}」が解放されました`} badge={run.story === 1 ? '装備 解放' : coach[1] === 'lab' ? 'イッサ博士' : coachPlace}
+    picture={BEAT_QUEST_CH1_COACH_ART[coach[1]]} armArt={port ? bqgWeaponArt(run.story === 21 ? beatQuestUqMake('island_claw') : beatQuestPortArm(run.story)) : ''} lines={[beatQuestUnlockText(coach[2])]}
     dataProps={port ? { 'data-bq-port-unlock': run.story } : { 'data-bq-ch1-unlock': run.story }} onNext={() => setClosedCoach(coachKey)} /> : null}
       {dropInfo ? <BeatQuestResultDropDetail key={dropView} info={dropInfo} party={beatQuestFieldParty(st.party, st.starter).members} equip={beatQuestEquipOf(st, kind === 'story' || kind === 'train')} busy={dropBusy} blocked={dropBlocked} failed={dropFailure} adventureLootGuide={adventureLootGuide} onClose={closeDrop} onTake={takeDrop} /> : null}
     </div>
@@ -4832,7 +4834,7 @@ const BeatQuestScreenMain = ({ onBack, onPlay }) => {
   const gearBack = () => { setGearOpen(false); if (openAt === 'gear') onBack(); else if (openAt === 'map') setMapOpen(true); };
   const trial = beatQuestTrialForm(); // 体験版は、今週のボスの画面(この下の画面)を出さない。戻る所が無い時は地図を出し、地図からは入口へ戻る
   const mapBack = () => { if (trial) { onBack(); return; } setMapOpen(false); if (openAt === 'map') onBack(); };
-  if (gearOpen && story?.cleared.includes(1) && typeof BeatQuestGearScreen === 'function') return <BeatQuestGearScreen st={st} story={story} onBack={gearBack} onLap={(no, mat) => { if (!no) return; setGearOpen(false); setLapNo(beatQuestPortRock(no, mat) ? { no, mat } : no); setMapOpen(true); }} />;
+  if (gearOpen && story?.cleared.includes(1) && typeof BeatQuestGearScreen === 'function') return <BeatQuestGearScreen st={st} story={story} onBack={gearBack} onLap={(no, mat) => { if (!no) return; setGearOpen(false); setLapNo(beatQuestRockLap(no, mat) ? { no, mat } : no); setMapOpen(true); }} />;
   if ((mapOpen || trial) && lapNo && beatQuestLapOn(st)) return <BeatQuestLapScreen no={lapNo.no || lapNo} matTarget={lapNo.mat} tier={tier} wide={wide} onBack={() => setLapNo(0)} />;
   if (mapOpen || trial) return <BeatQuestMapScreen last={st.last} tier={tier} party={party} trainDaily={st.trainDaily} adventureEquip={beatQuestEquipOf(st, true)} starter={st.starter} onBack={mapBack} onLap={setLapNo} onGear={() => { setMapOpen(false); setGearOpen(true); }} />;
   // 物語の札は、いま進めている章(第1章をクリアしたら第2章)を出す

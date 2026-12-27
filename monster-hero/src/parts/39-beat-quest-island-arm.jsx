@@ -16,6 +16,7 @@ const beatQuestIslandUniqueOf = (w) => {
   const u = w?.rarity === 'R' && Object.hasOwn(BEAT_QUEST_ISLAND_UNIQUES, w.uniq) && BEAT_QUEST_ISLAND_UNIQUES[w.uniq];
   return u && u.form === w.form ? u : null;
 };
+const beatQuestIslandUniqueText = (ep) => Object.values(BEAT_QUEST_ISLAND_UNIQUES).find((u) => u.ep === ep)?.say || '';
 const beatQuestIslandRecipes = (story) => {
   if (!story || !Array.isArray(story.cleared) || !beatQuestIslandTryOn()) return [];
   return Object.keys(BEAT_QUEST_ISLAND_UNIQUES).filter((id) => story.cleared.includes(BEAT_QUEST_ISLAND_UNIQUES[id].ep));

@@ -1,0 +1,1209 @@
+{
+  "parties": [
+    [
+      "Mocchi",
+      "Tiger",
+      "Suezo"
+    ],
+    [
+      "Tiger",
+      "Pixie",
+      "Illumine"
+    ],
+    [
+      "Suezo",
+      "Dreamy",
+      "Undine"
+    ],
+    [
+      "KenshiMocchi",
+      "Orihime",
+      "Melody"
+    ],
+    [
+      "Mitarashi",
+      "Plant",
+      "Ghost"
+    ],
+    [
+      "Ham",
+      "Iblis",
+      "Ghost"
+    ],
+    [
+      "Golem",
+      "Monol",
+      "Mitarashi"
+    ],
+    [
+      "Pixie",
+      "MelWhip",
+      "Iblis"
+    ],
+    [
+      "Mia",
+      "Mocchi",
+      "Oboro"
+    ],
+    [
+      "Pandora",
+      "Spooky",
+      "Mitarashi"
+    ],
+    [
+      "Monol",
+      "Mia",
+      "Kyubi"
+    ],
+    [
+      "Oboro",
+      "Ham",
+      "Golem"
+    ],
+    [
+      "Zan",
+      "KenshiMocchi",
+      "Mocchi"
+    ],
+    [
+      "Eiki",
+      "Spooky",
+      "Pixie"
+    ],
+    [
+      "Ark",
+      "Oboro",
+      "Mocchi"
+    ],
+    [
+      "Iblis",
+      "Snegurochka",
+      "Dreamy"
+    ],
+    [
+      "Snegurochka",
+      "Mitarashi",
+      "Dreamy"
+    ],
+    [
+      "Undine",
+      "Melody",
+      "KenshiMocchi"
+    ],
+    [
+      "Yaobikuni",
+      "Floriel",
+      "Ghost"
+    ],
+    [
+      "Yggdrasil",
+      "Iblis",
+      "Snegurochka"
+    ],
+    [
+      "MelWhip",
+      "Illumine",
+      "Mitarashi"
+    ],
+    [
+      "Melody",
+      "Ark",
+      "Kuromy"
+    ],
+    [
+      "Kuromy",
+      "Mia",
+      "Illumine"
+    ],
+    [
+      "Illumine",
+      "Mitarashi",
+      "Snegurochka"
+    ],
+    [
+      "Dreamy",
+      "Tiger",
+      "Illumine"
+    ],
+    [
+      "Kyubi",
+      "Monol",
+      "Ark"
+    ],
+    [
+      "Orihime",
+      "Iblis",
+      "Yggdrasil"
+    ],
+    [
+      "Ghost",
+      "Pixie",
+      "Yggdrasil"
+    ],
+    [
+      "Spooky",
+      "Suezo",
+      "Tiger"
+    ],
+    [
+      "Tiger",
+      "Pandora",
+      "Mitarashi"
+    ],
+    [
+      "KenshiMocchi",
+      "Plant",
+      "Monol"
+    ],
+    [
+      "Mitarashi",
+      "Zan",
+      "Snegurochka"
+    ]
+  ],
+  "plans": {
+    "なし": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "半分": [
+      1,
+      2,
+      1,
+      1,
+      1,
+      2,
+      1,
+      1,
+      1,
+      2
+    ],
+    "目安": [
+      2,
+      3,
+      2,
+      3,
+      2,
+      3,
+      2,
+      3,
+      2,
+      3
+    ]
+  },
+  "results": [
+    {
+      "label": "なし",
+      "rate": 60,
+      "trials": 5,
+      "total": 160,
+      "arrivals": 153,
+      "portLosses": [
+        {
+          "trial": 1,
+          "team": 9,
+          "no": 19,
+          "lap": 0
+        },
+        {
+          "trial": 1,
+          "team": 30,
+          "no": 19,
+          "lap": 0
+        },
+        {
+          "trial": 2,
+          "team": 18,
+          "no": 19,
+          "lap": 0
+        },
+        {
+          "trial": 2,
+          "team": 32,
+          "no": 20,
+          "lap": 0
+        },
+        {
+          "trial": 3,
+          "team": 18,
+          "no": 19,
+          "lap": 0
+        },
+        {
+          "trial": 4,
+          "team": 2,
+          "no": 19,
+          "lap": 0
+        },
+        {
+          "trial": 5,
+          "team": 30,
+          "no": 19,
+          "lap": 0
+        }
+      ],
+      "episodes": [
+        {
+          "no": 21,
+          "laps": 0,
+          "entered": 153,
+          "cleared": 153,
+          "after": 153,
+          "wonLaps": 0
+        },
+        {
+          "no": 22,
+          "laps": 0,
+          "entered": 153,
+          "cleared": 153,
+          "after": 153,
+          "wonLaps": 0
+        },
+        {
+          "no": 23,
+          "laps": 0,
+          "entered": 153,
+          "cleared": 153,
+          "after": 153,
+          "wonLaps": 0
+        },
+        {
+          "no": 24,
+          "laps": 0,
+          "entered": 153,
+          "cleared": 150,
+          "after": 150,
+          "wonLaps": 0
+        },
+        {
+          "no": 25,
+          "laps": 0,
+          "entered": 150,
+          "cleared": 150,
+          "after": 150,
+          "wonLaps": 0
+        },
+        {
+          "no": 26,
+          "laps": 0,
+          "entered": 150,
+          "cleared": 148,
+          "after": 148,
+          "wonLaps": 0
+        },
+        {
+          "no": 27,
+          "laps": 0,
+          "entered": 148,
+          "cleared": 148,
+          "after": 148,
+          "wonLaps": 0
+        },
+        {
+          "no": 28,
+          "laps": 0,
+          "entered": 148,
+          "cleared": 148,
+          "after": 148,
+          "wonLaps": 0
+        },
+        {
+          "no": 29,
+          "laps": 0,
+          "entered": 148,
+          "cleared": 145,
+          "after": 145,
+          "wonLaps": 0
+        },
+        {
+          "no": 30,
+          "laps": 0,
+          "entered": 145,
+          "cleared": 143,
+          "after": 143,
+          "wonLaps": 0
+        }
+      ],
+      "losses": [
+        {
+          "trial": 1,
+          "team": 18,
+          "no": 30,
+          "lap": 0
+        },
+        {
+          "trial": 1,
+          "team": 32,
+          "no": 24,
+          "lap": 0
+        },
+        {
+          "trial": 2,
+          "team": 1,
+          "no": 29,
+          "lap": 0
+        },
+        {
+          "trial": 2,
+          "team": 30,
+          "no": 30,
+          "lap": 0
+        },
+        {
+          "trial": 3,
+          "team": 2,
+          "no": 24,
+          "lap": 0
+        },
+        {
+          "trial": 4,
+          "team": 18,
+          "no": 26,
+          "lap": 0
+        },
+        {
+          "trial": 4,
+          "team": 32,
+          "no": 29,
+          "lap": 0
+        },
+        {
+          "trial": 5,
+          "team": 2,
+          "no": 24,
+          "lap": 0
+        },
+        {
+          "trial": 5,
+          "team": 18,
+          "no": 26,
+          "lap": 0
+        },
+        {
+          "trial": 5,
+          "team": 24,
+          "no": 29,
+          "lap": 0
+        }
+      ]
+    },
+    {
+      "label": "なし",
+      "rate": 80,
+      "trials": 5,
+      "total": 160,
+      "arrivals": 160,
+      "portLosses": [],
+      "episodes": [
+        {
+          "no": 21,
+          "laps": 0,
+          "entered": 160,
+          "cleared": 160,
+          "after": 160,
+          "wonLaps": 0
+        },
+        {
+          "no": 22,
+          "laps": 0,
+          "entered": 160,
+          "cleared": 160,
+          "after": 160,
+          "wonLaps": 0
+        },
+        {
+          "no": 23,
+          "laps": 0,
+          "entered": 160,
+          "cleared": 160,
+          "after": 160,
+          "wonLaps": 0
+        },
+        {
+          "no": 24,
+          "laps": 0,
+          "entered": 160,
+          "cleared": 160,
+          "after": 160,
+          "wonLaps": 0
+        },
+        {
+          "no": 25,
+          "laps": 0,
+          "entered": 160,
+          "cleared": 160,
+          "after": 160,
+          "wonLaps": 0
+        },
+        {
+          "no": 26,
+          "laps": 0,
+          "entered": 160,
+          "cleared": 160,
+          "after": 160,
+          "wonLaps": 0
+        },
+        {
+          "no": 27,
+          "laps": 0,
+          "entered": 160,
+          "cleared": 160,
+          "after": 160,
+          "wonLaps": 0
+        },
+        {
+          "no": 28,
+          "laps": 0,
+          "entered": 160,
+          "cleared": 160,
+          "after": 160,
+          "wonLaps": 0
+        },
+        {
+          "no": 29,
+          "laps": 0,
+          "entered": 160,
+          "cleared": 160,
+          "after": 160,
+          "wonLaps": 0
+        },
+        {
+          "no": 30,
+          "laps": 0,
+          "entered": 160,
+          "cleared": 160,
+          "after": 160,
+          "wonLaps": 0
+        }
+      ],
+      "losses": []
+    },
+    {
+      "label": "なし",
+      "rate": 95,
+      "trials": 5,
+      "total": 160,
+      "arrivals": 160,
+      "portLosses": [],
+      "episodes": [
+        {
+          "no": 21,
+          "laps": 0,
+          "entered": 160,
+          "cleared": 160,
+          "after": 160,
+          "wonLaps": 0
+        },
+        {
+          "no": 22,
+          "laps": 0,
+          "entered": 160,
+          "cleared": 160,
+          "after": 160,
+          "wonLaps": 0
+        },
+        {
+          "no": 23,
+          "laps": 0,
+          "entered": 160,
+          "cleared": 160,
+          "after": 160,
+          "wonLaps": 0
+        },
+        {
+          "no": 24,
+          "laps": 0,
+          "entered": 160,
+          "cleared": 160,
+          "after": 160,
+          "wonLaps": 0
+        },
+        {
+          "no": 25,
+          "laps": 0,
+          "entered": 160,
+          "cleared": 160,
+          "after": 160,
+          "wonLaps": 0
+        },
+        {
+          "no": 26,
+          "laps": 0,
+          "entered": 160,
+          "cleared": 160,
+          "after": 160,
+          "wonLaps": 0
+        },
+        {
+          "no": 27,
+          "laps": 0,
+          "entered": 160,
+          "cleared": 160,
+          "after": 160,
+          "wonLaps": 0
+        },
+        {
+          "no": 28,
+          "laps": 0,
+          "entered": 160,
+          "cleared": 160,
+          "after": 160,
+          "wonLaps": 0
+        },
+        {
+          "no": 29,
+          "laps": 0,
+          "entered": 160,
+          "cleared": 160,
+          "after": 160,
+          "wonLaps": 0
+        },
+        {
+          "no": 30,
+          "laps": 0,
+          "entered": 160,
+          "cleared": 160,
+          "after": 160,
+          "wonLaps": 0
+        }
+      ],
+      "losses": []
+    },
+    {
+      "label": "半分",
+      "rate": 60,
+      "trials": 5,
+      "total": 160,
+      "arrivals": 158,
+      "portLosses": [
+        {
+          "trial": 2,
+          "team": 32,
+          "no": 20,
+          "lap": 0
+        },
+        {
+          "trial": 3,
+          "team": 2,
+          "no": 19,
+          "lap": 0
+        }
+      ],
+      "episodes": [
+        {
+          "no": 21,
+          "laps": 1,
+          "entered": 158,
+          "cleared": 158,
+          "after": 158,
+          "wonLaps": 158
+        },
+        {
+          "no": 22,
+          "laps": 2,
+          "entered": 158,
+          "cleared": 158,
+          "after": 158,
+          "wonLaps": 316
+        },
+        {
+          "no": 23,
+          "laps": 1,
+          "entered": 158,
+          "cleared": 158,
+          "after": 158,
+          "wonLaps": 158
+        },
+        {
+          "no": 24,
+          "laps": 1,
+          "entered": 158,
+          "cleared": 156,
+          "after": 156,
+          "wonLaps": 156
+        },
+        {
+          "no": 25,
+          "laps": 1,
+          "entered": 156,
+          "cleared": 156,
+          "after": 156,
+          "wonLaps": 156
+        },
+        {
+          "no": 26,
+          "laps": 2,
+          "entered": 156,
+          "cleared": 155,
+          "after": 155,
+          "wonLaps": 310
+        },
+        {
+          "no": 27,
+          "laps": 1,
+          "entered": 155,
+          "cleared": 155,
+          "after": 155,
+          "wonLaps": 155
+        },
+        {
+          "no": 28,
+          "laps": 1,
+          "entered": 155,
+          "cleared": 155,
+          "after": 155,
+          "wonLaps": 155
+        },
+        {
+          "no": 29,
+          "laps": 1,
+          "entered": 155,
+          "cleared": 155,
+          "after": 155,
+          "wonLaps": 155
+        },
+        {
+          "no": 30,
+          "laps": 2,
+          "entered": 155,
+          "cleared": 152,
+          "after": 152,
+          "wonLaps": 304
+        }
+      ],
+      "losses": [
+        {
+          "trial": 1,
+          "team": 30,
+          "no": 30,
+          "lap": 0
+        },
+        {
+          "trial": 2,
+          "team": 2,
+          "no": 24,
+          "lap": 0
+        },
+        {
+          "trial": 2,
+          "team": 30,
+          "no": 30,
+          "lap": 0
+        },
+        {
+          "trial": 4,
+          "team": 30,
+          "no": 30,
+          "lap": 0
+        },
+        {
+          "trial": 5,
+          "team": 2,
+          "no": 24,
+          "lap": 0
+        },
+        {
+          "trial": 5,
+          "team": 18,
+          "no": 26,
+          "lap": 0
+        }
+      ]
+    },
+    {
+      "label": "半分",
+      "rate": 80,
+      "trials": 5,
+      "total": 160,
+      "arrivals": 160,
+      "portLosses": [],
+      "episodes": [
+        {
+          "no": 21,
+          "laps": 1,
+          "entered": 160,
+          "cleared": 160,
+          "after": 160,
+          "wonLaps": 160
+        },
+        {
+          "no": 22,
+          "laps": 2,
+          "entered": 160,
+          "cleared": 160,
+          "after": 160,
+          "wonLaps": 320
+        },
+        {
+          "no": 23,
+          "laps": 1,
+          "entered": 160,
+          "cleared": 160,
+          "after": 160,
+          "wonLaps": 160
+        },
+        {
+          "no": 24,
+          "laps": 1,
+          "entered": 160,
+          "cleared": 160,
+          "after": 160,
+          "wonLaps": 160
+        },
+        {
+          "no": 25,
+          "laps": 1,
+          "entered": 160,
+          "cleared": 160,
+          "after": 160,
+          "wonLaps": 160
+        },
+        {
+          "no": 26,
+          "laps": 2,
+          "entered": 160,
+          "cleared": 160,
+          "after": 160,
+          "wonLaps": 320
+        },
+        {
+          "no": 27,
+          "laps": 1,
+          "entered": 160,
+          "cleared": 160,
+          "after": 160,
+          "wonLaps": 160
+        },
+        {
+          "no": 28,
+          "laps": 1,
+          "entered": 160,
+          "cleared": 160,
+          "after": 160,
+          "wonLaps": 160
+        },
+        {
+          "no": 29,
+          "laps": 1,
+          "entered": 160,
+          "cleared": 160,
+          "after": 160,
+          "wonLaps": 160
+        },
+        {
+          "no": 30,
+          "laps": 2,
+          "entered": 160,
+          "cleared": 160,
+          "after": 160,
+          "wonLaps": 320
+        }
+      ],
+      "losses": []
+    },
+    {
+      "label": "半分",
+      "rate": 95,
+      "trials": 5,
+      "total": 160,
+      "arrivals": 160,
+      "portLosses": [],
+      "episodes": [
+        {
+          "no": 21,
+          "laps": 1,
+          "entered": 160,
+          "cleared": 160,
+          "after": 160,
+          "wonLaps": 160
+        },
+        {
+          "no": 22,
+          "laps": 2,
+          "entered": 160,
+          "cleared": 160,
+          "after": 160,
+          "wonLaps": 320
+        },
+        {
+          "no": 23,
+          "laps": 1,
+          "entered": 160,
+          "cleared": 160,
+          "after": 160,
+          "wonLaps": 160
+        },
+        {
+          "no": 24,
+          "laps": 1,
+          "entered": 160,
+          "cleared": 160,
+          "after": 160,
+          "wonLaps": 160
+        },
+        {
+          "no": 25,
+          "laps": 1,
+          "entered": 160,
+          "cleared": 160,
+          "after": 160,
+          "wonLaps": 160
+        },
+        {
+          "no": 26,
+          "laps": 2,
+          "entered": 160,
+          "cleared": 160,
+          "after": 160,
+          "wonLaps": 320
+        },
+        {
+          "no": 27,
+          "laps": 1,
+          "entered": 160,
+          "cleared": 160,
+          "after": 160,
+          "wonLaps": 160
+        },
+        {
+          "no": 28,
+          "laps": 1,
+          "entered": 160,
+          "cleared": 160,
+          "after": 160,
+          "wonLaps": 160
+        },
+        {
+          "no": 29,
+          "laps": 1,
+          "entered": 160,
+          "cleared": 160,
+          "after": 160,
+          "wonLaps": 160
+        },
+        {
+          "no": 30,
+          "laps": 2,
+          "entered": 160,
+          "cleared": 160,
+          "after": 160,
+          "wonLaps": 320
+        }
+      ],
+      "losses": []
+    },
+    {
+      "label": "目安",
+      "rate": 60,
+      "trials": 5,
+      "total": 160,
+      "arrivals": 159,
+      "portLosses": [
+        {
+          "trial": 2,
+          "team": 32,
+          "no": 20,
+          "lap": 0
+        }
+      ],
+      "episodes": [
+        {
+          "no": 21,
+          "laps": 2,
+          "entered": 159,
+          "cleared": 159,
+          "after": 159,
+          "wonLaps": 318
+        },
+        {
+          "no": 22,
+          "laps": 3,
+          "entered": 159,
+          "cleared": 159,
+          "after": 159,
+          "wonLaps": 477
+        },
+        {
+          "no": 23,
+          "laps": 2,
+          "entered": 159,
+          "cleared": 159,
+          "after": 159,
+          "wonLaps": 318
+        },
+        {
+          "no": 24,
+          "laps": 3,
+          "entered": 159,
+          "cleared": 157,
+          "after": 157,
+          "wonLaps": 471
+        },
+        {
+          "no": 25,
+          "laps": 2,
+          "entered": 157,
+          "cleared": 157,
+          "after": 157,
+          "wonLaps": 314
+        },
+        {
+          "no": 26,
+          "laps": 3,
+          "entered": 157,
+          "cleared": 156,
+          "after": 156,
+          "wonLaps": 468
+        },
+        {
+          "no": 27,
+          "laps": 2,
+          "entered": 156,
+          "cleared": 156,
+          "after": 156,
+          "wonLaps": 312
+        },
+        {
+          "no": 28,
+          "laps": 3,
+          "entered": 156,
+          "cleared": 156,
+          "after": 156,
+          "wonLaps": 468
+        },
+        {
+          "no": 29,
+          "laps": 2,
+          "entered": 156,
+          "cleared": 156,
+          "after": 156,
+          "wonLaps": 312
+        },
+        {
+          "no": 30,
+          "laps": 3,
+          "entered": 156,
+          "cleared": 155,
+          "after": 155,
+          "wonLaps": 465
+        }
+      ],
+      "losses": [
+        {
+          "trial": 2,
+          "team": 2,
+          "no": 24,
+          "lap": 0
+        },
+        {
+          "trial": 4,
+          "team": 30,
+          "no": 30,
+          "lap": 0
+        },
+        {
+          "trial": 5,
+          "team": 2,
+          "no": 24,
+          "lap": 0
+        },
+        {
+          "trial": 5,
+          "team": 18,
+          "no": 26,
+          "lap": 0
+        }
+      ]
+    },
+    {
+      "label": "目安",
+      "rate": 80,
+      "trials": 5,
+      "total": 160,
+      "arrivals": 160,
+      "portLosses": [],
+      "episodes": [
+        {
+          "no": 21,
+          "laps": 2,
+          "entered": 160,
+          "cleared": 160,
+          "after": 160,
+          "wonLaps": 320
+        },
+        {
+          "no": 22,
+          "laps": 3,
+          "entered": 160,
+          "cleared": 160,
+          "after": 160,
+          "wonLaps": 480
+        },
+        {
+          "no": 23,
+          "laps": 2,
+          "entered": 160,
+          "cleared": 160,
+          "after": 160,
+          "wonLaps": 320
+        },
+        {
+          "no": 24,
+          "laps": 3,
+          "entered": 160,
+          "cleared": 160,
+          "after": 160,
+          "wonLaps": 480
+        },
+        {
+          "no": 25,
+          "laps": 2,
+          "entered": 160,
+          "cleared": 160,
+          "after": 160,
+          "wonLaps": 320
+        },
+        {
+          "no": 26,
+          "laps": 3,
+          "entered": 160,
+          "cleared": 160,
+          "after": 160,
+          "wonLaps": 480
+        },
+        {
+          "no": 27,
+          "laps": 2,
+          "entered": 160,
+          "cleared": 160,
+          "after": 160,
+          "wonLaps": 320
+        },
+        {
+          "no": 28,
+          "laps": 3,
+          "entered": 160,
+          "cleared": 160,
+          "after": 160,
+          "wonLaps": 480
+        },
+        {
+          "no": 29,
+          "laps": 2,
+          "entered": 160,
+          "cleared": 160,
+          "after": 160,
+          "wonLaps": 320
+        },
+        {
+          "no": 30,
+          "laps": 3,
+          "entered": 160,
+          "cleared": 160,
+          "after": 160,
+          "wonLaps": 480
+        }
+      ],
+      "losses": []
+    },
+    {
+      "label": "目安",
+      "rate": 95,
+      "trials": 5,
+      "total": 160,
+      "arrivals": 160,
+      "portLosses": [],
+      "episodes": [
+        {
+          "no": 21,
+          "laps": 2,
+          "entered": 160,
+          "cleared": 160,
+          "after": 160,
+          "wonLaps": 320
+        },
+        {
+          "no": 22,
+          "laps": 3,
+          "entered": 160,
+          "cleared": 160,
+          "after": 160,
+          "wonLaps": 480
+        },
+        {
+          "no": 23,
+          "laps": 2,
+          "entered": 160,
+          "cleared": 160,
+          "after": 160,
+          "wonLaps": 320
+        },
+        {
+          "no": 24,
+          "laps": 3,
+          "entered": 160,
+          "cleared": 160,
+          "after": 160,
+          "wonLaps": 480
+        },
+        {
+          "no": 25,
+          "laps": 2,
+          "entered": 160,
+          "cleared": 160,
+          "after": 160,
+          "wonLaps": 320
+        },
+        {
+          "no": 26,
+          "laps": 3,
+          "entered": 160,
+          "cleared": 160,
+          "after": 160,
+          "wonLaps": 480
+        },
+        {
+          "no": 27,
+          "laps": 2,
+          "entered": 160,
+          "cleared": 160,
+          "after": 160,
+          "wonLaps": 320
+        },
+        {
+          "no": 28,
+          "laps": 3,
+          "entered": 160,
+          "cleared": 160,
+          "after": 160,
+          "wonLaps": 480
+        },
+        {
+          "no": 29,
+          "laps": 2,
+          "entered": 160,
+          "cleared": 160,
+          "after": 160,
+          "wonLaps": 320
+        },
+        {
+          "no": 30,
+          "laps": 3,
+          "entered": 160,
+          "cleared": 160,
+          "after": 160,
+          "wonLaps": 480
+        }
+      ],
+      "losses": []
+    }
+  ]
+}

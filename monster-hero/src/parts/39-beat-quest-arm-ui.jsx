@@ -4,7 +4,7 @@
 // 札に出す役割のひとこと(全角7字まで。くわしい文は役割の表の say)
 // 見比べの一覧で名前の下に出す、効果の短い字(社長 r1223-925: 話し言葉でなく「条件：数字」)。数字は武器の表(BEAT_QUEST_ARM_ROLES)から出す。横844の3列で1行に入る長さ(11px で93px)まで。防↓などは戦いの画面の印と同じ字
 const beatQuestArmShort = (form, w = null) => {
-  const port = beatQuestPortLegend(w); if (port) return port.weakest ? '攻撃と1体回復' : '攻撃とガッツ回復';
+  const port = beatQuestPortLegend(w); if (port) return port.ep === 30 ? '追撃→軽減→強化' : port.weakest ? '攻撃と1体回復' : '攻撃とガッツ回復';
   const R = beatQuestArmRoleOf(form); if (!R) return '';
   const p = (v) => `${Math.round(v * 100)}%`;
   return ({ sword: () => `強化：+${R.longBuff}ラウンド`, dagger: () => `弱体1つ：+${p(R.perWeak)}`, stick: () => `全員ガッツ：+${R.teamGuts}`, bell: () => `継続回復：${p(R.regen)}`, staff: () => `有利属性：+${p(R.elWeak)}`,

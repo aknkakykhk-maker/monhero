@@ -4008,7 +4008,7 @@ const BeatQuestBattle = ({ st, onBack, onPlay, onLapMap = null }) => {
           {lostNote}
           <div className="head bqv-noted-head" style={lostHead ? { display: 'none' } : undefined}><div><h3><span {...beatQuestNmFit(`${nameOf(mem)}の`)}>{nameOf(mem)}<i>の</i></span><span>行動</span></h3><small>ガッツ {gutsOf(mem)}</small></div>{knobs}</div>
           <div data-beat-quest-techs className="bqv-techs">
-            {techs.map((t, k) => { const cnt = typeof beatQuestTalentCount === 'function' && beatQuestTalentCount(b, now.i, t), boost = !cnt && beatQuestPerkOn() ? beatQuestPerkBoost(b, now.i, t) : '';
+            {techs.map((t, k) => { const cnt = typeof beatQuestTalentCount === 'function' && beatQuestTalentCount(b, now.i, t), boost = t.legend === 30 ? BEAT_QUEST_GRAVITY_PHASES[mem.gravity || 0] : !cnt && beatQuestPerkOn() ? beatQuestPerkBoost(b, now.i, t) : '';
               const mark = beatQuestPortTechMark(b, mem, t) || beatQuestIslandTechMark(b, mem, t);
               return ( // cnt … 専用武器の今の数(大槌「ドン 1/3」)・boost … 今効いている能力
               <button key={t.id} type="button" className="bqv-tech" data-port-attack={mark} aria-pressed={pick === k} disabled={!canUse(mem, t)} onClick={() => setPick(k)}>
