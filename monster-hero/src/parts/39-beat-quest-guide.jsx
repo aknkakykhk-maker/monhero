@@ -112,7 +112,7 @@ const BEAT_QUEST_TUTORIAL_STEPS = Object.freeze([
   { id: 'b3-gauge', t: '叩くと、|EX ゲージが|たまります。||満タンです', read: true, also: 'ex-gauge', sel: '[data-beat-quest-ex-pick]', when: (c) => beatQuestCoachEp1Ex(c) },
   { id: 'b3-ex', t: 'EX を|押す', tap: true, lock: true, later: true, also: 'ex-full', sel: '[data-beat-quest-ex-pick][aria-pressed="false"]', when: (c) => beatQuestCoachEp1Ex(c) },
   { id: 'b3-fire', t: '「EXを撃つ」を|押す', tap: true, lock: true, also: 'b3-ex', sel: '[data-beat-quest-ex-fire]', when: (c) => beatQuestCoachEp1Ex(c) },
-  { id: 'b3-last', t: (x) => `「${x.go || '攻撃する'}」で|トドメ！`, tap: true, lock: true, sel: '[data-beat-quest-techs] ~ .bqv-options [data-beat-quest-go]:enabled', when: (c) => c.guide && c.ep === 1 && beatQuestCoachTurn(c) && beatQuestLessonLast(c.b) },
+  { id: 'b3-last', t: (x) => `「${x.go || '攻撃する'}」で${Math.min(window.innerWidth, window.innerHeight) <= 340 ? '||' : '|'}トドメ！`, tap: true, lock: true, sel: '[data-beat-quest-techs] ~ .bqv-options [data-beat-quest-go]:enabled', when: (c) => c.guide && c.ep === 1 && beatQuestCoachTurn(c) && beatQuestLessonLast(c.b) },
   // 使える技が減った時・倒せる時・EX
   { id: 'guts-low', t: 'ガッツが足りない技は、||「ガッツをためる」', tap: true, sel: '[data-beat-quest-techs]:has(.bqv-tech:disabled) [data-beat-quest-rest-pick]', when: (c) => c.ep >= 1 && c.ep <= 3 && beatQuestCoachTurn(c) },
   { id: 'guts-back', one: true, t: 'ガッツが|戻りました。||また技を|出せます', read: true, sel: '[data-beat-quest-mem].now .gt', when: (c) => c.guide && beatQuestCoachAlly(c) && c.seen.includes('guts-low') && c.b.log.some((l) => l.k === 'rest') },

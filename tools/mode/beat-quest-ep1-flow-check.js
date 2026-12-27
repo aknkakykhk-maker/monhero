@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 // ビートクエスト 第1話の3戦(--ep で第2話から先も)の教え方(r1226-344・346)を、本物の画面で通す。お話を飛ばし、演奏は「押したら、決めた成績で終わる」に替える(計算・場面・案内・保存は本物)。
+//   node tools/mode/beat-quest-ep1-flow-check.js … 相棒3体を並べて通す(約90秒)
 //   node tools/mode/beat-quest-ep1-flow-check.js [--pick Mocchi|Tiger|Suezo] [--size 390x844] [--rate 0.6] [--resume] [--turn] [--out <フォルダ>] [--port 8991]
 //     --ep 2 --state <json> … 第2話から先を通す(前の話の後の保存から始める)/ --save <json> … 話を終えて地図へ戻った所の保存を残す(次の話の --state に渡す)
 //     --low … 2戦目で1度ガッツを3にして、「ガッツが足りない → ためる → 戻った」を通す
@@ -19,7 +20,12 @@ const WANT = { 1: ['b1-pick', 'b1-dmg', 'b1-go', 'judge', 'b2-idle', 'b2-num', '
   2: ['map-rec', 'next2-go', 'ep2-guts', ...(args.includes('--low') ? ['guts-low', 'guts-back'] : []), 'ep2-gift'],
   3: ['ep3-techs', 'next3-go', 'ep2-order', ...(args.includes('--both') ? ['combo', 'combo-fire'] : [])],
   4: W > H ? [] : ['hate'] /* 横は、敵が1体だけを狙う番に出る */, 6: ['lap', 'cover', 'weaken'] }[EP] || [];
-(async () => {
+// --pick を付けない時は、相棒3体を並べて通す(成績は低め・途中で開き直す人も入れる)。検査で回すのはこの形
+if (!args.includes('--pick')) {
+  const { spawn } = require('child_process'), RUNS = [['Mocchi', '390x844', '0.6'], ['Tiger', '844x390', '0'], ['Suezo', '320x568', '0.3', '--resume']];
+  Promise.all(RUNS.map(([p, z, r, ...more]) => new Promise((done) => { const c = spawn(process.execPath, [__filename, '--pick', p, '--size', z, '--rate', r, ...more]); let t = ''; c.stdout.on('data', (d) => { t += d; }); c.stderr.on('data', (d) => { t += d; }); c.on('close', (n) => { console.log(t.split('\n').filter((x) => /^(OK|NG|SKIP)/.test(x)).join('\n')); done(n); }); })))
+    .then((l) => { const n = l.filter(Boolean).length; console.log(n ? `\n${n}体 NG` : '\nすべてOK'); process.exit(n ? 1 : 0); });
+} else (async () => {
   let chromium; try { ({ chromium } = require('playwright')); } catch (_) { try { ({ chromium } = require(path.join(ROOT, 'tools', 'node_modules', 'playwright'))); } catch (_e) { console.log('SKIP: playwright が入っていないので確かめられません'); process.exit(0); } }
   const server = http.createServer((q, res) => { const f = path.join(ROOT, decodeURIComponent(q.url.split('?')[0])); if (!f.startsWith(ROOT) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { res.writeHead(404); res.end(); return; } res.writeHead(200, { 'Content-Type': TYPES[path.extname(f)] || 'application/octet-stream' }); fs.createReadStream(f).pipe(res); });
   await new Promise((r) => server.listen(PORT, r)); const url = `http://localhost:${server.address().port}/monster-hero/index.html`;
