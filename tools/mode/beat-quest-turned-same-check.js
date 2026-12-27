@@ -50,6 +50,11 @@ if (!process.env.BQ_SAME_GROUP) {
     }
     return out;
   });
+  // 見えている絵が全部読めて、3回続けて同じ形になるまで待って測る(敵の置き場所は、絵を読んだ後に決まる。その前に測ると、ずれに見える)
+  const settled = async () => {
+    await page.waitForFunction(() => [...document.images].every((i) => i.complete || !i.getClientRects().length), null, { timeout: 15000 }).catch(() => {});
+    let p = await measure(), same = 0; for (let i = 0; i < 14 && same < 2; i++) { await page.waitForTimeout(300); const q = await measure(); same = JSON.stringify(q) === JSON.stringify(p) ? same + 1 : 0; p = q; } return p;
+  };
   const walk = async (name, go) => {
     for (const s of [].concat(go)) { if (!s) continue;
       if (s.startsWith('fresh:')) await fresh(Number(s.slice(6)));
@@ -61,9 +66,9 @@ if (!process.env.BQ_SAME_GROUP) {
   for (const [name, go, win, again = go] of GROUPS[group]) {
     await walk(name, go);
     for (const [w, h] of sizes) {
-      await turn(w, h, false); if (win) await walk(name, [win === 1 ? 't:閉じる' : win, again].flat()); const a = await measure(), f = `${SHOTS}/${group}-${++no}-${w}x${h}`;
+      await turn(w, h, false); if (win) await walk(name, [win === 1 ? 't:閉じる' : win, again].flat()); const a = await settled(), f = `${SHOTS}/${group}-${++no}-${w}x${h}`;
       if (SHOTS) { require('fs').mkdirSync(SHOTS, { recursive: true }); await page.screenshot({ path: `${f}-yoko.png` }); }
-      await turn(w, h, true); if (win) await walk(name, [win === 1 ? 't:閉じる' : win, again].flat()); const b = await measure(); if (SHOTS) await page.screenshot({ path: `${f}-rot.png` });
+      await turn(w, h, true); if (win) await walk(name, [win === 1 ? 't:閉じる' : win, again].flat()); const b = await settled(); if (SHOTS) await page.screenshot({ path: `${f}-rot.png` });
       const B = new Map(b.map((x) => [x[0], x])), A = new Map(a.map((x) => [x[0], x])), diff = [];
       for (const x of a) { const y = B.get(x[0]); if (!y) diff.push(`${x[0]} 回すと無い`); else { const d = Math.max(...[1, 2, 3, 4].map((i) => Math.abs(x[i] - y[i]))); if (d > 3) diff.push(`${x[0]} ${x.slice(1)} → ${y.slice(1)}`); } }
       for (const y of b) if (!A.has(y[0])) diff.push(`${y[0]} 回した時だけ出る`);
