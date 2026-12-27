@@ -1,4 +1,4 @@
-# 引き継ぎメモ: 音とずれた譜面の直し(2026-12-27 8:50 オトアワセくん5 → 次の担当)
+# 引き継ぎメモ: 音とずれた譜面の直し(2026-12-27 9:40 オトアワセくん6)
 
 次の会話は CLAUDE.md → `tools/mode/CLAUDE.md` → このメモの順に読む。前の会話の中身は読みに行かない。
 **このメモは、いちばん後ろの束の枝(いまは `claude/tempo-batch5-1227`)の物がいちばん新しい。**
@@ -23,27 +23,27 @@
 | 枝 | 様子 |
 | --- | --- |
 | departure(#11109)・1回目(#11128) | 本番に出た。本番のファイルで確かめ済み |
-| `claude/main-red-cross-1227`(a9b880c53) | **PR #11137**(main の赤の直し)。CI 全部緑・ミハリくん46の OK 済み。マージ係へ渡した。マージ待ち |
-| `claude/tempo-batch2-1227`(db3c1e6f1) | **PR #11140**(2回目の4曲)。#11137 を含む。CI の途中・ミハリくん46へ確認を頼んだ |
-| `claude/tempo-batch3-1227`(b0704d36c) | 譜面・HELL・SINGULARITY・見本まで完成。社長の返事待ち |
-| `claude/tempo-batch4-1227`(ef9d5d9cc) | 同じ所まで完成。社長の返事待ち。3回目の束を重ね済み |
-| `claude/tempo-batch5-1227`(このメモの枝) | 5回目(Monster Hero -Another-・BRAND NEW SKY・僕たちのページは晴れ模様・Against My Own Shadow)。同じ所まで完成。社長の返事待ち。4回目の束を重ね済み |
+| `claude/main-red-cross-1227`(a9b880c53) | **PR #11137**(main の赤の直し)。マージ係が社長の許可を待っている |
+| `claude/tempo-batch2-1227`(db3c1e6f1) | **PR #11140**(2回目の4曲)。CI 成功・ミハリくん46の OK 済み。マージ係へ渡した。マージ待ち |
+| `claude/tempo-batch3-1227` | 2回目の先端を重ね、お知らせ・セリフ・例外の整理まで済み。Wrath of the Thorn King を作り直して動画も差し替えた。社長の返事待ち |
+| `claude/tempo-batch4-1227` | 3回目の束を重ね、同じ所まで済み。社長の返事待ち |
+| `claude/tempo-batch5-1227`(このメモの枝) | 4回目の束を重ね、同じ所まで済み。社長の返事待ち |
 
-役: 窓口 session_0113GBaCCe57vnmvsZ6f3TFr / マージ係 session_0113GBaEzqzjkcWnz7gTdYCx / 検査部 ミハリくん46 session_0113GBaBuiLvdLkqrhKhvCHV
+役: 窓口 session_0113GBaCCe57vnmvsZ6f3TFr / マージ係 session_0113GBaEzqzjkcWnz7gTdYCx / 検査部 ミハリくん47 session_0113GBaExKC7kEknTDoXqFkE(46 から替わった)
 
 ## 次の1手(上から順に)
 
-1. **#11137 と #11140 を最後まで**。#11140 は、ミハリの OK と CI 全部緑がそろったらマージ係へ(先端の番号を付ける)。赤が出たら中身を直す
-2. 2回目が main に入ったら、本番で4曲を確かめて窓口へ一言
+1. #11140 が main に入ったら、本番で4曲を確かめて窓口へ一言
    (`curl <本番>/monster-hero/data/rhythm-mode.js` を、5回目の kit の `prod.js` で手元のビルドと比べる。本番の版は `monster-hero/version.json`)
-3. **3〜5回目の束**: 窓口が社長へまとめて聞く。OK が出た束から1束ずつ、番号の順に:
-   main を取り込む(台帳の行が要る)→ `dropstale.py`(クロスの例外)→ お知らせ(4曲の Lv.・ノーツ数)・前のお知らせのノーツ数・助手のセリフ
-   (3回目は `listen:wrath_of_the_thorn_king` の「229ノーツでLv.22」・`listen:freedom_dive`)→ 公開中の譜面の控え2本を `--update --reason "… 台帳「<行の一部>」"` →
-   `rhythm-released-play-notes-lock.json` は控えに無かった譜面(SINGULARITY など約360)が足されるので、その分は消して `changedCount` を直す → HELL の値の控え(`rhythm-hell-level-check.js --update`)→
-   `changelog-id-stable-check.js --fix` → `run-checks.js --changed --base origin/main` → **選ばれなかった譜面の検査も手で回す**(下)→ `ci-turn push`(裏で)→ ミハリ → 緑でマージ係
-4. その後は速さの検査の `--report` のひどい順。make_room は 154.9 か 103.4(3つ割り)かを先に決める。megalovania_smash は 120・3つ割りで、ずれは6msなので速さの表だけかもしれない。
+2. **3〜5回目の束**: 窓口が社長の返事を知らせる。OK が出た束から1束ずつ、番号の順に。残りの手順は:
+   main を取り込む(台帳の行が要る)→ お知らせの時刻を取り直す(`notice.py` をもう一度打つと、同じ題の1件を今の時刻と数字で作り直す)→ 公開中の譜面の控え2本を `--update --reason "… 台帳「<行の一部>」"` →
+   `rhythm-released-play-notes-lock.json` は控えに無かった譜面(SINGULARITY など約360)が足されるので、その分は消して `changedCount` を直す →
+   `changelog-id-stable-check.js --fix` → `run-checks.js --changed --base origin/main` → **選ばれなかった譜面の検査も手で回す**(`par.sh`・下)→ `ci-turn push`(裏で)→ ミハリ → 緑でマージ係
+3. **新しい6回目は、窓口の合図まで始めない**。候補: 速さの検査の `--report` のひどい順。make_room は 154.9 か 103.4(3つ割り)かを先に決める。megalovania_smash は 120・3つ割りで、ずれは6msなので速さの表だけかもしれない。
    残りは eiyuu_no_akashi_milktea・pandora_boss_remix・rebellion 2曲・hopes_and_dreams_short・beyond_the_same_sky 2曲(歌い分けの手作り。作り直しではなく時刻だけ動かす案から考える)・emerald_rush。
    ワルキューレ全編は162だが4〜8分ごろの拍が弱く、決めきれないので外してある
+4. 後でよい直し(ミハリくん46の指摘・遊ぶ人には出ない): `31-debug-ui.jsx` のデバッグの試し打ちの表(`BEAT_QUEST_TRIAL_EXTRA_GRID`)に、直した曲の古い拍が残っている(もう一つの世界へ・魔窟の旋律・綺季一閃・戦場の疾風・MF × ICHIKA MIX・Monster Hero -Another-・BRAND NEW SKY・僕たちのページは晴れ模様)。
+   `rhythm-intro-head-fix.js` は速さの曲線を知らないので、曲線のある曲に使うと時刻がずれる(5回目の kit の `head1.js` を使う)
 
 ## 触るファイルと関数
 
@@ -62,6 +62,10 @@
 - 枝の古い親が手元に無い時は、その枝のコミットを番号で `--depth=1` 取得し、親がそろったら `.git/shallow` からその番号を外す(`git fetch --depth=1` を枝に打つと、また印が付く)
 
 ## 試して駄目だった事・前の会話までに分かった事
+
+- **作り直す曲は、曲の一覧の `flowPlacement:true` と、`rhythm-held-band-existing.json` の上の一覧(手の仕上げをしない曲)に残っていない事を先に見る**(Wrath of the Thorn King で両方漏れて作り直しになった)。`rhythm-chart-flow-check.js` が赤で知らせる
+- 頭のノーツは2秒より後・**3秒より前**。`early2.js` で外した後に3秒を超える事がある(`rhythm-song-challenge-check.js`)→ `head1.js` でほかの難易度の最初の音にそろえる
+- 枝を重ねる時は `mrg.sh`(作業フォルダを使わずに重ねる)、docs 抜きの写しは `mk.sh`、食い違いは `resolve.py`
 
 - **写しの作り方**: 浅い取得なので `git clone --shared` は8GBを全部写す。`git init` → `.git/objects/info/alternates` に元の `.git/objects` → `.git/shallow` を写す → `update-ref` → `reset --hard` が軽い。`tools/node_modules` はリンク。
   `docs/` は3.8GB あるので、譜面を作るだけなら sparse checkout で外す。`NODE_OPTIONS` の `--require` を写しの `tools/ci/no-production.js` に替える(二重に読むと落ちる)

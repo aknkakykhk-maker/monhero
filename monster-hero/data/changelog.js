@@ -5809,7 +5809,7 @@ const CHANGELOG = [
   // 咲かせて！ハナウタ・ノートの予告(2026-11-22 社長「イベント予告を更新して」)。出しはじめる時刻(いま)を date・visibleFrom・notifyFrom にそろえる。
   //   開始(11/23 10:00)からは上の「開催中」の項目だけを札にする(pinUntil)。お話の中身は書かない。キービジュアルは作り直しが届いたら image へ
   {
-    date: "2026-11-22 21:42", type:'update', status:'new', group:'rhythm',
+    date: "2026-11-22 21:42", seenAliases:['update-ylvpt1'], type:'update', status:'new', group:'rhythm',
     title:'新曲「BRAND NEW SKY」を追加しました',
     image:'images/song-art/brand-new-sky.jpg?v=884148fad43e',
     visibleFrom:'2026-11-23T10:00:00+09:00',
@@ -7182,7 +7182,7 @@ const CHANGELOG = [
   },
   {
     // 新曲「僕たちのページは晴れ模様」(2026-11-17 あっくん試験的依頼。難易度は「難しめ」・作者は きき・ビートP500。Lv.・ノーツ数は作ったあとの値)
-    date: "2026-11-17 23:58", type:'update', group:'rhythm', title:'新曲「僕たちのページは晴れ模様」を追加しました', status:'new',
+    date: "2026-11-17 23:58", seenAliases:['update-oz3xxt'], type:'update', group:'rhythm', title:'新曲「僕たちのページは晴れ模様」を追加しました', status:'new',
     image:'images/song-art/seasons-of-a-little-plaza.jpg?v=6224eca151bb',
     items:[
       'モンヒロビートに「僕たちのページは晴れ模様」（2分29秒）を追加しました。作曲は きき です。BPM 170 の、明るくて速い曲です。',
@@ -12732,7 +12732,7 @@ const CHANGELOG = [
     ],
   },
   {
-    date: "2026-10-11 13:31", type:'update', group:'rhythm', title:'新曲「Against My Own Shadow」を追加しました', idTitle:'モンヒロビート：新曲「Against My Own Shadow」を追加しました', status:'new',
+    date: "2026-10-11 13:31", seenAliases:['update-1472gok'], type:'update', group:'rhythm', title:'新曲「Against My Own Shadow」を追加しました', idTitle:'モンヒロビート：新曲「Against My Own Shadow」を追加しました', status:'new',
     image: 'images/song-art/against-my-own-shadow.jpg?v=2768a9055013',
     items:[
       'モンヒロビートに「Against My Own Shadow」（1分58秒）を追加しました。曲えらびからすぐ遊べます。',
@@ -14511,7 +14511,7 @@ const CHANGELOG = [
   },
   {
     // 2026-10-03 ユーザー指示「2曲追加」。歯ごたえ1.2はユーザーが決めた
-    date: "2026-10-03 16:03", type:'update', title:'新曲「綺季一閃 ～花雪に舞う詠姫～ short ver.」を追加しました', group:'rhythm', idTitle:'モンヒロビート：新曲「綺季一閃 ～花雪に舞う詠姫～ short ver.」を追加しました', status:'new',
+    date: "2026-10-03 16:03", seenAliases:['update-1u5xql'], type:'update', title:'新曲「綺季一閃 ～花雪に舞う詠姫～ short ver.」を追加しました', group:'rhythm', idTitle:'モンヒロビート：新曲「綺季一閃 ～花雪に舞う詠姫～ short ver.」を追加しました', status:'new',
     image: 'images/song-art/kiki-issen.jpg?v=49bfb0c27729',
     items:[
       'モンヒロビートに「綺季一閃 ～花雪に舞う詠姫～ short ver.」（3分15秒）を追加しました。曲えらびからすぐ遊べます。',
@@ -16605,7 +16605,7 @@ const CHANGELOG = [
   },
   {
     // 2026-09-24 ユーザー指示「この2曲をモンビーに実装して」。歯ごたえ1.3はユーザーが決めた
-    date: "2026-09-24 22:50", type:'update', title:'新曲「戦場の疾風」を追加しました', group:'rhythm', idTitle:'モンヒロビート：新曲「戦場の疾風」を追加しました', status:'new',
+    date: "2026-09-24 22:50", seenAliases:['update-1rcmjsu'], type:'update', title:'新曲「戦場の疾風」を追加しました', group:'rhythm', idTitle:'モンヒロビート：新曲「戦場の疾風」を追加しました', status:'new',
     image: 'images/song-art/senjou-no-shippuu.jpg?v=50e3ed20ee08',
     items:[
       'モンヒロビートに「戦場の疾風」（3分13秒）を追加しました。曲えらびからすぐ遊べます。',
@@ -20080,7 +20080,7 @@ const CHANGELOG = [
     ],
   },
   {
-    date: "2026-09-08 07:35", type:'update', title:'モンヒロビートに新曲「Monster Hero -Another-」を追加しました', status:'new',
+    date: "2026-09-08 07:35", seenAliases:['update-1ou590z'], type:'update', title:'モンヒロビートに新曲「Monster Hero -Another-」を追加しました', status:'new',
     assistantNotice:{id:'update_notice_monster_hero_another_v1',type:'content'},
     items:[
       '「Monster Hero -Another-」（約155秒）を追加しました。本編ですでに使っている別テイクのBGMをそのまま使い、音源は複製していません。ジャケットは「Monster Hero」と同じ絵です。',
