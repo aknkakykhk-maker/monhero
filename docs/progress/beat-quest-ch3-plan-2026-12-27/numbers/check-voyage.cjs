@@ -17,6 +17,8 @@ module.exports=function verify(csv) {
     assert.equal(values.length,32);
     return Math.round((values[15]+values[16])/2);
   };
+  const portArms=new Set(['短剣','投げ輪','爪','魔導書','ばち','弓','杖']);
+  const worn=new Map();
   for(const row of landed) {
     const t=[1,2,3].map(i=>row[i+'体目']);
     assert.equal(new Set(t).size,3);
@@ -26,6 +28,9 @@ module.exports=function verify(csv) {
     assert.equal(slots.length,12);
     assert(slots.every(s=>!s.includes('undefined') && /＋\d+重\d+$/.test(s)));
     assert.equal(new Set(slots.map(s=>s.split('＋')[0])).size,12);
+    const gifts=slots.filter(s=>portArms.has(s.split('＋')[0])).length;
+    if(worn.has(row.隊))assert.equal(worn.get(row.隊),gifts);
+    worn.set(row.隊,gifts);
     assert.equal(+row.第20話直前周数+Number(row.第20話後の周数),sum(schedules[row.配分]));
     assert.equal(row.物語,'勝');
     assert.equal(row.周回,'勝');
@@ -34,6 +39,7 @@ module.exports=function verify(csv) {
     prev.set(id(row),{no:20,laps:0,lv:row.第21話開始Lv,power:row.第21話総合力,exp:+row.累計経験値});
   }
   assert.equal(teams.size,32);
+  assert.deepEqual([7,6,5].map(n=>[...worn.values()].filter(v=>v===n).length),[19,9,4]);
   assert.equal(new Set([...teams.values()].map(v=>v.slice().sort().join('/'))).size,32);
   for(const r of details) {
     const key=id(r), b=prev.get(key), no=+r.話;

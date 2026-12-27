@@ -6,7 +6,7 @@
 - [第2章第2稿](https://github.com/aknkakykhk-maker/monhero/blob/8d5041e96dac105852822e5adece60306f71c0c9/docs/progress/beat-quest-ch2-prep-2026-12-26/part2/script.md)の第20話で左ひれの糸はほどけ、海の旋律が戻った。ミーアは旅の仲間、戦闘には参加しない。あつは父に2番の練習を約束して出航。第3章も戦いの間に話を置く。台本の「★」は物語の戦闘で、周回の4戦とは別。
 - [第2章の本作り](https://github.com/aknkakykhk-maker/monhero/blob/94353732ae6c72afeddd15508fe65a8335e6ef54/STATUS.md)の第20話は、左ひれの結び目を一度だけほどく。試走後のライフ7,500、攻撃615に接続表の説明を更新。[同じ戦闘処理での再計算](numbers/methods.md)も行った。
 - [港の台本と贈り物が入った版](https://github.com/aknkakykhk-maker/monhero/blob/ad2a9aba629c0c47f7e34c111f4ef194a80e8fe9/docs/progress/beat-quest-story-2026-12-11/ch2-script.md)でも、バルカの背中での出航、父との2番の約束、ミーアが灯台より遠くで歌う願いを再確認。第3章の第21・23・30話で回収。港の武器7本と素材を含め、[第20話の戦闘から](numbers/port.csv)島への試算を更新。
-- [港の計測が加わった版](https://github.com/aknkakykhk-maker/monhero/blob/f18bbce280334586789cb5a0e08aa04abd039ee5/docs/progress/beat-quest-ch2-build-2026-12-27/BALANCE.md)で第20話の台詞・結末が同じことを確認。周回の山場が軽くなった。港の計測90行を再現し、七つの贈り物を装備した32隊の続きで再調整。[物語と全オート](numbers/)を分け、先行の育成案は[比較用](numbers/comparison.md)とした。
+- [港の計測が加わった版](https://github.com/aknkakykhk-maker/monhero/blob/f18bbce280334586789cb5a0e08aa04abd039ee5/docs/progress/beat-quest-ch2-build-2026-12-27/BALANCE.md)で第20話の台詞・結末が同じことを確認。周回の山場が軽くなった。港の計測90行を再現し、港の贈り物を受け取り、そのうち5〜7本を装備した32隊の続きで再調整。[物語と全オート](numbers/)を分け、先行の育成案は[比較用](numbers/comparison.md)とした。
 - [先行点検](https://github.com/aknkakykhk-maker/monhero/blob/6e534a52954fd19f5c5e0dae629731feebb51c56/docs/progress/beat-quest-ch3-prep-2026-12-26/story.md)の「茎を手前に」「何度でも」を引き継いだ。地図・寄り道の手掛かりは初回本筋へ移し、地図を読み飛ばしても解けるようにした。地図専用の補足は重ねて読ませない。画面の前の助手本人は最初と最後だけ。主役は無言、編成を指定しない。
 
 |話|残す物|新しい稿と理由|
