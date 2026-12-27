@@ -102,7 +102,7 @@ const screenHeightRead = () => {
   const fill = window.__mhFill || null, vv = window.visualViewport, ua = navigator.userAgent || '';
   const out = {
     端末: `${window.screen.width}×${window.screen.height}`, innerHeight: fill ? fill.raw() : window.innerHeight, 見える範囲: vv ? Math.round(vv.height * 10) / 10 : '-', clientHeight: document.documentElement.clientHeight,
-    svh: px('100svh'), dvh: px('100dvh'), lvh: px('100lvh'), vh: px('100vh'),
+    ...Object.fromEntries(['svh', 'dvh', 'lvh', 'vh'].map((u) => [u, px(`100${u}`)])), // 測るだけ(配置には使わない)
     上の余白: px('env(safe-area-inset-top)'), 下の余白: px('env(safe-area-inset-bottom)'), ゲームの高さ: Math.round(document.body.getBoundingClientRect().height * 10) / 10, ずれ: `${Math.round(window.scrollY)} / ${vv ? Math.round(vv.offsetTop) : '-'}`,
   };
   box.remove();

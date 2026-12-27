@@ -294,7 +294,7 @@ var TITLE_THUMBS = {"newyear":"data:image/jpeg;base64,/9j/2wBDAAwMDAwNDA4PDw4TFR
   // 画面の縦横比で縦長・ほぼ正方形・横長を選ぶ。境目 0.81 と 1.44 は、ゲーム側の titleArtShapeOf と同じ
   try { var ratio = window.innerWidth / window.innerHeight; if (ratio >= wideFrom && TITLE_ARTS_WIDE[id]) url = TITLE_ARTS_WIDE[id]; else if (ratio >= 0.81 && ratio < wideFrom && TITLE_ARTS_SQUARE[id]) url = TITLE_ARTS_SQUARE[id]; } catch (e) {}
   // ホーム画面から開いた iPhone で、全部の画面を下まで使う直し(2026-12-27)。iOS 26 から、時計の帯まで絵を敷くアプリ(black-translucent)では
-  // innerHeight・100dvh・100svh・position:fixed の下の端が、時計の帯のぶん短く返る(844 の画面が 797)。100lvh だけは本当の高さ。下に黒い帯が残っていた。
+  // innerHeight・svh・dvh・position:fixed の下の端が、時計の帯のぶん短く返る(844 の画面が 797)。lvh だけは本当の高さ。下に黒い帯が残っていた。
   // <html data-mh-fill> の間だけ、下の CSS(「画面の下まで使う」)が --mh-vh を本当の高さにし、body を重ね(fixed)の基準にする。
   // window.innerHeight を読む約140か所(🔄横の器・演出・置き場所)も同じ高さになるよう、短く返った時だけ body の高さを返す。
   // Android・PC・ブラウザの中では何も変えない。実機で確かめるまでは既定が切で、デバッグ設定の「画面を下まで使う」を入にした端末だけ(mh_screen_fill_proto_v1)

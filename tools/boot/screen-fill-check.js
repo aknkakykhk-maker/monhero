@@ -83,7 +83,10 @@ const CASES = [
       say(`直しが${c.on && !c.off ? '効く' : '効かない'}`, m.on === (c.on && !c.off), m);
       judge(m, '', c.body, c.end);
       if (c.change) for (const v of [c.H, c.h]) { await page.evaluate((x) => window.__simSet(x), v); await page.waitForTimeout(200); judge(await measure(), `開いたまま ${v} に変わった後、`, c.body, c.end); }
-      if (c.sheet) {
+      if (c.sheet) { // 短く返っている間に、ページが指で動いてしまっても戻る
+        await page.evaluate(() => { document.body.style.minHeight = '1200px'; window.scrollTo(0, 40); }); const moved = await page.evaluate(() => window.scrollY);
+        await page.waitForFunction(() => window.scrollY === 0, null, { timeout: 3000 }).then(() => say('ページがずれても0へ戻る', moved > 0, moved), () => say('ページがずれても0へ戻る', false, moved));
+        await page.evaluate(() => { document.body.style.minHeight = ''; });
         await page.evaluate(() => { const h = document.createElement('div'); h.id = 'sheet-host'; document.body.appendChild(h); ReactDOM.createRoot(h).render(React.createElement(ScreenHeightPanel)); });
         await page.locator('[data-screen-height-open]').evaluate((b) => b.click());
         const s = await page.evaluate(() => ({ rows: Object.fromEntries([...document.querySelectorAll('[data-screen-height-row]')].map((e) => [e.dataset.screenHeightRow, e.querySelector('dd').textContent])), log: document.querySelector('[data-screen-height-log]').textContent, b: document.querySelector('[data-screen-height-sheet]').getBoundingClientRect().bottom }));
