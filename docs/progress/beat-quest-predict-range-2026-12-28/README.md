@@ -1,4 +1,4 @@
-# ビートクエスト 予測ダメージの札と、押すと開く詳しい窓(攻め・守り・社長 r1226-342・354・見本2)
+# ビートクエスト 予測ダメージの札と、押すと開く詳しい窓(攻め・守り・社長 r1226-342・354)。社長の返事 r1226-362「この形で入れる」
 
 2026-12-28 カゲンくん5。枝 `claude/bq-predict-range-273`(`claude/bq-ch1-boss-train-270` の上)。公開の印は切のまま。
 
@@ -12,6 +12,7 @@
 - 覚え書きは新しいキー `mh_beat_quest_tech_rate_v1`(守りは同じキーの `def`。今あるキーは変えない)
 - 材料は今ある手描きの板(`battle-prediction.png`・`battle-threat.png`)・紙の札・ライフバーの絵
 
-写真: `1-tate.jpg`(390×844)・`2-yoko.jpg`(844×390)・`3-haba320.jpg`(320×568)
+写真: `1-tate.jpg`(390×844)・`2-yoko.jpg`(844×390)・`3-haba320.jpg`(320×568)・`4-kabau.jpg`(かばう味方がいる時)
 撮り直し: `node tools/mode/beat-quest-pick-shots.js --out <dir> --ep 3 --avg 72 --hp 340 [--open]` / 守り `--foe [--all] --davg 60 --mhp 60 [--open]`
 検査: `node tools/mode/beat-quest-predict-check.js`(「○%以上」は、その成績でちょうど倒せる・耐えられ、1%下ではそうならない)
+保存の一覧(`beat-quest-commit-check.js` の FREE)へ1行足した理由: 無くても平均の印が出ないだけで、戦いの結果のまとめ書きに入れると、これが書けない時に結果の保存まで止まるため(窓口 OK)。体験版の公開の時に消すキーの名簿にも入る

@@ -42,7 +42,7 @@ const beatQuestUsualOf = (m, t, guard = false) => beatQuestUsualIn(beatQuestUsua
 // 演奏した番が保存できた後に呼ぶ(80-screen-rhythm-quest.jsx)
 const beatQuestUsualNote = (m, t, rate, guard = false) => {
   const now = beatQuestUsualBook(), next = beatQuestUsualAdd(now, m, t, rate, guard); if (next === now) return;
-  BEAT_QUEST_USUAL.v = next; void Promise.resolve(storeSet(BEAT_QUEST_USUAL_KEY, next, false)).catch(() => false);
+  BEAT_QUEST_USUAL.v = next; void Promise.resolve().then(() => storeSet(BEAT_QUEST_USUAL_KEY, next, false)).catch(() => false); // 書けなくても、戦いは止めない
 };
 
 // ── 目盛り ── 左の端 = 低い方の成績・右の端 = 満点。色の付いた所 = 倒せる(攻め)/ 耐えられる(守り)
@@ -51,7 +51,7 @@ const beatQuestDamageRange = (p) => (p.lo === p.hi ? p.hi.toLocaleString() : `${
 const beatQuestNeedSay = (need, does) => (need <= 0 ? `必ず${does}` : need >= 100 ? `満点で${does}` : `${need}%以上で${does}`);
 const beatQuestDamageSay = (pred) => beatQuestNeedSay(pred.need, '撃破');
 // 守りの予測を、目盛りの形にそろえる(lo = 低い成績の時・hi = 満点の時)
-const beatQuestHurtPred = (fp) => ({ lo: fp.v, hi: fp.lo, loRate: fp.loRate, avg: fp.avg, need: fp.danger ? fp.need : null });
+const beatQuestHurtPred = (fp) => ({ lo: fp.v, hi: fp.lo, loRate: fp.loRate, avg: fp.avg, need: fp.danger ? fp.need : 0 }); // 倒れる恐れが無ければ、目盛りは全部緑
 const BeatQuestDamageBar = ({ pred, def = false, say = '' }) => {
   const at = pred.need === null ? 100 : Math.min(96, beatQuestRateAt(pred, pred.need)), pin = pred.avg ? beatQuestRateAt(pred, pred.avg.rate) : -1;
   // 色の中の字は、いつもの成績の印に掛からない広い方へ置く
@@ -91,10 +91,10 @@ const beatQuestDamageBoost = (b, i, tech) => {
   m.ab = {}; m.xb = {}; m.buffs = []; m.cheer = 0; off.foe.ad = {}; off.foe.xd = {}; off.foe.buffs = []; off.relay = null;
   const bare = hit(off); return bare > 0 ? Math.round((hit(b) / bare - 1) * 100) : 0;
 };
-// 守りの強化(味方の防御アップ・かばう・敵の弱りなど)で、受けるダメージが何%変わっているか
+// 守りの強化(味方の防御アップ・敵の弱りなど。かばうは別の行に出すので数えない)で、受けるダメージが何%変わっているか
 const beatQuestHurtBoost = (b, i) => {
   const off = JSON.parse(JSON.stringify(b)), hit = (st) => { const l = beatQuestTry(st, 'foe', 0, { rate: 0 }, null); return l ? beatQuestHurtOf(l, i) : 0; };
-  off.members.forEach((m) => { m.ab = {}; m.xb = {}; m.buffs = []; m.ac = null; }); off.foe.ad = {}; off.foe.xd = {}; off.foe.buffs = []; off.foe.stag = 0; off.wall = 0;
+  off.members.forEach((m) => { m.ab = {}; m.xb = {}; m.buffs = []; }); off.foe.ad = {}; off.foe.xd = {}; off.foe.buffs = []; off.foe.stag = 0; off.wall = 0;
   const bare = hit(off); return bare > 0 ? Math.round((hit(b) / bare - 1) * 100) : 0;
 };
 // ライフの段。戦いの画面と同じライフバーに、受ける分を縞で重ねる(敵 = 赤・味方 = 緑)
@@ -129,7 +129,7 @@ const BeatQuestDamageSheet = ({ info, b }) => {
     <BeatQuestRateScale pred={pred} say="倒せる" avgText={pred.avg ? `約${num(pred.avg.v)}` : ''} />
     <dl>
       {pred.crit ? <div><dt>クリティカル時</dt><dd><small>最大</small><b>{num(pred.crit)}</b>{pred.need === null && pred.crit >= hp ? <small>倒せる</small> : null}</dd></div> : null}
-      <BeatQuestElRow from={el} to={foeEl} mul={<b className={mul > 0 ? 'up' : mul < 0 ? 'down' : ''}>{mul ? `${mul > 0 ? '得意' : '苦手'} ${beatQuestSigned(mul)}` : 'ふつう'}</b>} />
+      {foeEl && el ? <BeatQuestElRow from={el} to={foeEl} mul={<b className={mul > 0 ? 'up' : mul < 0 ? 'down' : ''}>{mul ? `${mul > 0 ? '得意' : '苦手'} ${beatQuestSigned(mul)}` : 'ふつう'}</b>} /> : null}
       <div><dt>いまの強化</dt><dd><b className={boost > 0 ? 'up' : boost < 0 ? 'down' : ''}>{boost ? beatQuestSigned(boost) : 'なし'}</b></dd></div>
     </dl>
   </div>;
@@ -146,7 +146,7 @@ const BeatQuestHurtSheet = ({ fp, b }) => {
     <BeatQuestRateScale pred={pred} def say="耐えられる" ends={!many} avgText={pred.avg && !many ? `約${num(pred.avg.v)}` : ''} />
     <dl>
       {cover ? <div><dt>かばう</dt><dd><b>{nameOf(cover)}</b><small>{Math.round(cover.ac.v * 100)}%を代わりに受ける</small></dd></div> : null}
-      {many ? <div><dt>属性の相性</dt><dd><BeatQuestEl el={foeEl} s /><i aria-hidden="true">▶</i>{fp.hit.map((i) => { const x = mulOf(b.members[i]); return <React.Fragment key={i}><BeatQuestEl el={b.members[i].el || beatQuestElOf(b.members[i].sp)} s /><b className={x < 0 ? 'up' : x > 0 ? 'down' : ''}>{x ? beatQuestSigned(x) : '0%'}</b></React.Fragment>; })}</dd></div>
+      {!foeEl ? null : many ? <div><dt>属性の相性</dt><dd><BeatQuestEl el={foeEl} s /><i aria-hidden="true">▶</i>{fp.hit.map((i) => { const x = mulOf(b.members[i]); return <React.Fragment key={i}><BeatQuestEl el={b.members[i].el || beatQuestElOf(b.members[i].sp)} s /><b className={x < 0 ? 'up' : x > 0 ? 'down' : ''}>{x ? beatQuestSigned(x) : '0%'}</b></React.Fragment>; })}</dd></div>
         : <BeatQuestElRow from={foeEl} to={b.members[lead].el || beatQuestElOf(b.members[lead].sp)} mul={<b className={mul < 0 ? 'up' : mul > 0 ? 'down' : ''}>{mul ? `${mul < 0 ? '得意' : '苦手'} ${beatQuestSigned(mul)}` : 'ふつう'}</b>} />}
       <div><dt>守りの強化</dt><dd><b className={boost < 0 ? 'up' : boost > 0 ? 'down' : ''}>{boost ? beatQuestSigned(boost) : 'なし'}</b></dd></div>
       {fp.bare > fp.v ? <div><dt>防御しない時</dt><dd>{many ? <small>最大</small> : null}<b>{num(fp.bare)}</b></dd></div> : null}
