@@ -1,0 +1,3 @@
+const {scanSource,FILES}=require('/home/user/monhero/tools/boot/ja-wrap-beat-source-check.js');const {execFileSync}=require('child_process');
+const get=(s)=>{const m=[];for(const f of FILES){const src=execFileSync('git',['-C','/home/user/monhero','show',`${s}:monster-hero/src/parts/${f}`],{maxBuffer:1<<28}).toString();const L=src.split('\n');for(const x of scanSource(src).items)m.push({k:f+'|'+x.text,f,line:x.line,t:x.text,src:L[x.line-1].trim().slice(0,260)});}return m;};
+const [a,b]=process.argv.slice(2).map(get);console.log(a.length,b.length);const c=new Map();a.forEach(x=>c.set(x.k,(c.get(x.k)||0)+1));for(const x of b){const n=c.get(x.k)||0;if(n)c.set(x.k,n-1);else console.log('増',x.f+':'+x.line,x.t,'\n   ',x.src);}for(const [k,n] of c)if(n)console.log('減',k,n);
