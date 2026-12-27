@@ -1,0 +1,384 @@
+diff -ruN a/monster-hero/src/parts/39-beat-quest-island.jsx b/monster-hero/src/parts/39-beat-quest-island.jsx
+--- a/monster-hero/src/parts/39-beat-quest-island.jsx	2026-12-27 10:57:26.160035668 +0000
++++ b/monster-hero/src/parts/39-beat-quest-island.jsx	2026-12-27 10:57:26.198086448 +0000
+@@ -1,29 +1,45 @@
+ // 宝箱の島。物語とクエストバトルの専用技・合図。港と同じく譜面と曲は元の種族から取る。
+ // 一巡は手数でなくラウンドで数える。山場の3技目が決め技。第24・30話だけ4技目の着地までが一巡。
+ const BEAT_QUEST_ISLAND_FOES = Object.freeze({
+-  21: beatQuestPortFoe(5900, 400, beatQuestPortMove('砂つぶて', 14),
++  21: beatQuestPortFoe(5900, 760, beatQuestPortMove('砂つぶて', 14),
+     beatQuestPortMove('横ばさみ', 18), beatQuestPortMove('泡しぶき', 24, 'all'), beatQuestPortMove('砂浜返し', 34)),
+-  22: beatQuestPortFoe(6100, 410, beatQuestPortMove('枝打ち', 14),
++  22: beatQuestPortFoe(6100, 700, beatQuestPortMove('枝打ち', 14),
+     beatQuestPortMove('歯鳴らし', 16), beatQuestPortMove('舌巻き', 22), beatQuestPortMove('巻き舌がぶり', 40)),
+-  23: beatQuestPortFoe(6700, 440, beatQuestPortMove('羽根吹雪', 19, 'all'),
++  23: beatQuestPortFoe(6700, 880, beatQuestPortMove('羽根吹雪', 19, 'all'),
+     beatQuestPortMove('巣づくろい', 18), beatQuestPortMove('くちばし突き', 22), beatQuestPortMove('ふとん羽ばたき', 36, 'all')),
+-  24: beatQuestPortFoe(7300, 465, beatQuestPortMove('跳ね石', 15),
++  24: beatQuestPortFoe(7300, 930, beatQuestPortMove('跳ね石', 15),
+     beatQuestPortMove('砂蹴り', 20), beatQuestPortMove('波渡り', 26, 'all'), beatQuestPortMove('八段跳び', 38), beatQuestPortMove('波渡り', 18, 'all')),
+-  25: beatQuestPortFoe(7350, 490, beatQuestPortMove('草笛の風', 21, 'all'),
++  25: beatQuestPortFoe(7350, 930, beatQuestPortMove('草笛の風', 21, 'all'),
+     beatQuestPortMove('木の葉舞い', 20, 'all'), beatQuestPortMove('かご回し', 24), beatQuestPortMove('坂道つむじ風', 36, 'all')),
+-  26: beatQuestPortFoe(7300, 410, beatQuestPortMove('綱はじき', 16),
++  26: beatQuestPortFoe(7300, 820, beatQuestPortMove('綱はじき', 16),
+     beatQuestPortMove('はさみ突き', 18), beatQuestPortMove('桟橋揺らし', 25, 'all'), beatQuestPortMove('岩殻突進', 40)),
+-  27: beatQuestPortFoe(8150, 525, beatQuestPortMove('紙吹き矢', 16),
++  27: beatQuestPortFoe(8150, 1200, beatQuestPortMove('紙吹き矢', 16),
+     beatQuestPortMove('紙吹雪', 21, 'all'), beatQuestPortMove('とぐろ巻き', 24), beatQuestPortMove('鈴しぐれ', 42, 'all')),
+-  28: beatQuestPortFoe(8500, 550, beatQuestPortMove('荷車突進', 22, 'all'),
++  28: beatQuestPortFoe(8500, 1100, beatQuestPortMove('荷車突進', 22, 'all'),
+     beatQuestPortMove('弓払い', 20), beatQuestPortMove('糸巻き', 26), beatQuestPortMove('黒糸の重奏', 42, 'all')),
+-  29: beatQuestPortFoe(8100, 355, beatQuestPortMove('箱押し', 16),
++  29: beatQuestPortFoe(8100, 815, beatQuestPortMove('箱押し', 16),
+     beatQuestPortMove('肩当て', 20), beatQuestPortMove('地響き', 26, 'all'), beatQuestPortMove('砂浜の地割り', 44)),
+-  30: beatQuestPortFoe(9650, 520, beatQuestPortMove('潮騒', 22, 'all'),
++  30: beatQuestPortFoe(9650, 1040, beatQuestPortMove('潮騒', 22, 'all'),
+     beatQuestPortMove('鈴弾き', 20), beatQuestPortMove('さざ波', 28, 'all'), beatQuestPortMove('八音の大波', 42, 'all'), beatQuestPortMove('鈴弾き', 16)),
+ });
+ const BEAT_QUEST_ISLAND_SECOND = Object.freeze({ elite: beatQuestPortMove('岩はじき', 20), mimic: beatQuestPortMove('ふた落とし', 22) });
+ const BEAT_QUEST_ISLAND_LAP_BOSS = Object.freeze({ hp: 0.8, atk: 0.6, lastHp: 0.7, lastAtk: 0.45 });
++// 山場の歯ごたえ(社長 r1226-213)。敵のライフは足さず、合図のラウンドで決まる。
++//   一巡 n ラウンドのうち at(n で割った余り)のあいだに、チーム全員で敵の最大ライフの need 倍を減らせないと、次の手から敵の攻撃が up ずつ上がる。
++//   上がるのはその1戦だけ、3段まで。周回のボスでは上がらない(オートは合図を見て技を選べないため)。
++const beatQuestIslandBite = (n, at, need, up) => Object.freeze({ n, at: Object.freeze(at), need, up });
++const BEAT_QUEST_ISLAND_BITE_MAX = 3;
++const BEAT_QUEST_ISLAND_BITE = Object.freeze({
++  22: beatQuestIslandBite(2, [0], 0.2, 0.25),
++  23: beatQuestIslandBite(3, [0], 0.25, 0.35),
++  24: beatQuestIslandBite(4, [0], 0.28, 0.45),
++  25: beatQuestIslandBite(3, [1, 2], 0.29, 0.45),
++  26: beatQuestIslandBite(3, [2], 0.22, 0.35),
++  27: beatQuestIslandBite(3, [2], 0.19, 0.45),
++  28: beatQuestIslandBite(3, [1, 2], 0.27, 0.45),
++  29: beatQuestIslandBite(3, [1, 2], 0.26, 0.4),
++  30: beatQuestIslandBite(4, [0], 0.28, 0.55),
++});
+ const BEAT_QUEST_ISLAND_SONG = Object.freeze(['ラン、リ', 'ラ、リ', 'ラン、リ', 'ラ、ロン']);
+ const beatQuestIslandBoss = (st) => st?.foe?.kind === 'boss' ? st.foe.island : null;
+ const beatQuestIslandRank = (no, i) => i === 3 ? 1 : no === 30 && i === 2 ? 4 : i + 1;
+@@ -46,6 +62,7 @@
+     return t.chartId || t.id;
+   });
+   f.island = { no };
++  if (boss && !lap && BEAT_QUEST_ISLAND_BITE[no]) f.island.bite = { from: f.hpMax, up: 0 };
+   // 地図と台詞ではチェレ。戦いの残り量と狙いは手前の大波だけを指す。
+   if (boss && no === 30) f.name = '八音の大波';
+ };
+@@ -84,8 +101,18 @@
+   if (p.no === 27 && st.round % 3 === 2) p.tag = st.round + 1;
+   if (p.no === 28 && best >= 450) p.loose = true;
+ };
++// 攻撃が何割上がっているか・合図のラウンドで、あと何ダメージで上昇を止められるか(合図の外と、止めた後は 0)
++const beatQuestIslandBiteUp = (p) => (p?.bite ? p.bite.up * BEAT_QUEST_ISLAND_BITE[p.no].up : 0);
++const beatQuestIslandBiteLeft = (st) => {
++  const p = beatQuestIslandBoss(st), T = p?.bite && BEAT_QUEST_ISLAND_BITE[p.no];
++  return T && T.at.includes(st.round % T.n) ? Math.max(0, Math.ceil(st.foe.hpMax * T.need) - (p.bite.from - st.foe.hp)) : 0;
++};
+ const beatQuestIslandHarm = (st) => {
+-  const p = beatQuestIslandBoss(st), r = st.round;
++  const p = beatQuestIslandBoss(st);
++  return beatQuestIslandCueHarm(st, p) * (1 + beatQuestIslandBiteUp(p));
++};
++const beatQuestIslandCueHarm = (st, p) => {
++  const r = st.round;
+   switch (p?.no) {
+     case 24: return r % 4 === 0 ? 0.5 : 1;
+     case 27: return p.tag === r ? 0.55 : 1;
+@@ -96,7 +123,14 @@
+   }
+ };
+ const beatQuestIslandRoundEnd = (st) => {
+-  if (beatQuestIslandBoss(st)?.no !== 25 || st.round % 3 === 0) return;
++  const p = beatQuestIslandBoss(st), T = p?.bite && BEAT_QUEST_ISLAND_BITE[p.no];
++  if (T) {
++    // 合図が続く間は数え続け、終わりのラウンドで決める。次のラウンドから合図なら、そこから数え始める。
++    const now = T.at.indexOf(st.round % T.n), next = T.at.indexOf((st.round + 1) % T.n);
++    if (now === T.at.length - 1 && beatQuestIslandBiteLeft(st) > 0) p.bite.up = Math.min(BEAT_QUEST_ISLAND_BITE_MAX, p.bite.up + 1);
++    if (next === 0) p.bite.from = st.foe.hp;
++  }
++  if (p?.no !== 25 || st.round % 3 === 0) return;
+   for (const m of st.members) if (m.hp > 0 && Number.isFinite(m.guts)) m.guts = Math.max(0, m.guts - 8);
+ };
+ const beatQuestIslandTechMark = (b, m, tech) => {
+@@ -113,7 +147,10 @@
+   const p = beatQuestIslandBoss(st);
+   if (!p || st.over) return null;
+   const f = st.foe, r = st.round, i = (r - 1) % 4, third = r % 3, guard = st.queue.some((q) => q.who === 'foe');
+-  const cue = (name, text, hot = false) => ({ name, text, hot });
++  // 上がった攻撃は、どの合図でも名前の横に出す。合図のラウンドは、止めるまでの残りのダメージを出す
++  const rise = beatQuestIslandBiteUp(p), left = beatQuestIslandBiteLeft(st), bite = p.bite && BEAT_QUEST_ISLAND_BITE[p.no].at.includes(r % BEAT_QUEST_ISLAND_BITE[p.no].n);
++  const cue = (name, text, hot = false) => ({ name: rise ? name + '・敵攻撃 +' + Math.round(rise * 100) + '%' : name, text, hot });
++  const stop = left > 0 ? '攻撃上昇の阻止まで ' + left.toLocaleString('ja-JP') : '攻撃上昇を阻止';
+   // その場で立っている仲間と、回復への切り替えを含む実際の技に合わせる。
+   if ((p.no === 21 && p.sand !== r || p.no === 27 && third === 2 && p.tag !== r + 1 || p.no === 28 && !p.loose) &&
+       !st.members.some((m) => m.hp > 0 && !m.fx?.healer && m.techs.some((id) => beatQuestPortAttack(beatQuestTechById(m.sp, id, m))))) {
+@@ -123,19 +160,19 @@
+   }
+   switch (p.no) {
+     case 21: return p.sand === r ? cue('崩れた砂', '攻撃の好機', true) : cue('砂の壁', '最初の一撃で崩壊');
+-    case 22: return r % 2 ? cue('ふた閉じ', 'ガッツの温存') : cue('ふた開き', '攻撃の好機', true);
+-    case 23: return !third ? cue('着地', '攻撃の好機', true) : cue(third === 2 ? '次は着地' : '飛行中', '着地に備えて回復');
++    case 22: return r % 2 ? cue('ふた閉じ', 'ガッツの温存') : cue('ふた開き', bite ? stop : '攻撃の好機', true);
++    case 23: return !third ? cue('着地', bite ? stop : '攻撃の好機', true) : cue(third === 2 ? '次は着地' : '飛行中', '着地に備えて回復');
+     case 24: case 30: {
+       const wave = p.no === 30;
+-      const action = i === 3 ? (wave ? '両翼開き・波へ攻撃' : '着地・攻撃') : i === 2 ? (wave ? '大波' : '向かい風') + (guard ? '・防御' : '・次は攻撃') : i ? '回復・支援' : 'ガッツ温存';
++      const action = i === 3 ? bite ? stop : (wave ? '両翼開き・波へ攻撃' : '着地・攻撃') : i === 2 ? (wave ? '大波' : '向かい風') + (guard ? '・防御' : '・次は攻撃') : i ? '回復・支援' : 'ガッツ温存';
+       return cue((i * 2 + 2) + '/8 ' + BEAT_QUEST_ISLAND_SONG[i], action, i >= 2);
+     }
+-    case 25: return third ? cue('逆風', '回復前にガッツ −8') : cue('風やみ', guard ? 'つむじ風の防御' : 'ガッツ回復', guard);
+-    case 26: return third === 2 ? cue('はさみ開き', '攻撃の好機', true) : !third && guard ? cue('殻の突進', '防御の演奏', true) : cue('岩の殻', 'はさみの開き待ち');
+-    case 27: return third === 2 ? p.tag === r + 1 ? cue('荷札固定', '次の鈴しぐれ軽減') : cue('荷札', '一撃でしっぽ固定', true)
++    case 25: return third ? cue('逆風 ガッツ −8', bite ? stop : '回復前に減少') : cue('風やみ', guard ? 'つむじ風の防御' : 'ガッツ回復', guard);
++    case 26: return third === 2 ? cue('はさみ開き', bite ? stop : '攻撃の好機', true) : !third && guard ? cue('殻の突進', '防御の演奏', true) : cue('岩の殻', 'はさみの開き待ち');
++    case 27: return third === 2 ? p.tag === r + 1 ? cue('荷札固定', bite ? stop : '次の鈴しぐれ軽減') : cue('荷札', '一撃でしっぽ固定', true)
+       : !third && guard ? cue('鈴しぐれ', p.tag === r ? '荷札固定・軽減' : '全体攻撃・防御', true) : cue('紙のしっぽ', '荷札の着地待ち');
+-    case 28: return p.loose ? cue('弓のずれ', '敵の攻撃を軽減') : cue('弓の構え', '弓に一撃 450以上', true);
+-    case 29: return f.hp * 2 > f.hpMax ? cue('荷運び', '残り半分の前に回復') : cue('砂に沈む足', '与・被ダメージ増', true);
++    case 28: return p.loose ? cue('弓のずれ', bite ? stop : '敵の攻撃を軽減') : cue('弓の構え', '弓に一撃 450以上', true);
++    case 29: return f.hp * 2 > f.hpMax ? cue('荷運び', bite ? stop : '残り半分の前に回復') : cue('砂に沈む足', bite ? stop : '与・被ダメージ増', true);
+     default: return null;
+   }
+ };
+diff -ruN a/monster-hero/src/parts/39-beat-quest-turn.jsx b/monster-hero/src/parts/39-beat-quest-turn.jsx
+--- a/monster-hero/src/parts/39-beat-quest-turn.jsx	2026-12-27 10:57:26.160375792 +0000
++++ b/monster-hero/src/parts/39-beat-quest-turn.jsx	2026-12-27 10:57:26.199358078 +0000
+@@ -1940,9 +1940,9 @@
+   const f = st.foe, row = BEAT_QUEST_PORT_FOES[no], ti = beatQuestTierOf(st.tier);
+   if (!row) return;
+   const boss = f.kind === 'boss', elite = f.kind === 'elite', mimic = f.kind === 'mimic';
+-  const hp = boss ? row.hp * (lap ? BEAT_QUEST_PORT_LAP_BOSS.hp : 1) : Math.round((1050 + 75 * (no - 11)) * (elite ? 1.55 : mimic ? 1.2 : 1));
++  const hp = boss ? row.hp * (BQT[no]?.h ?? 1) * (lap ? BEAT_QUEST_PORT_LAP_BOSS.hp : 1) : Math.round((1050 + 75 * (no - 11)) * (elite ? 1.55 : mimic ? 1.2 : 1));
+   const lapAtk = no >= 19 ? BEAT_QUEST_PORT_LAP_BOSS.lastAtk : BEAT_QUEST_PORT_LAP_BOSS.atk;
+-  const atk = boss ? row.atk * (lap ? lapAtk : 1) : Math.round((160 + 8 * (no - 11)) * (elite ? 1.35 : mimic ? 1.2 : 1));
++  const atk = boss ? row.atk * (lap ? lapAtk : (BQT[no]?.a ?? 1)) : Math.round((160 + 8 * (no - 11)) * (elite ? 1.35 : mimic ? 1.2 : 1));
+   const base = beatQuestBaseStats(f.sp), scale = atk * BEAT_QUEST_TIER_POWER.atk[ti] * few / Math.max(1, base.pow, base.wise);
+   f.pow = Math.max(1, Math.round(base.pow * scale)); f.wise = Math.max(1, Math.round(base.wise * scale)); f.atk = Math.max(f.pow, f.wise);
+   f.hp = f.hpMax = Math.max(1, Math.round(hp * BEAT_QUEST_TIER_POWER.hp[ti] * few));
+@@ -2266,6 +2266,12 @@
+ const beatQuestHpBefore = (log, m, i, hurt) => (Array.isArray(log.h0) && Number.isFinite(log.h0[i]) ? Math.max(0, Math.min(m.hpMax, log.h0[i])) : Math.min(m.hpMax, m.hp + hurt));
+ // 敵の番の記録から、その味方が受けたダメージ(vs … 1体ごとの並び)。vs の無い前の記録は、全体の技なら合計の1/3
+ const beatQuestHurtOf = (log, i) => (!log || log.k !== 'foe' ? 0 : Array.isArray(log.vs) ? Math.max(0, Number(log.vs[i]) || 0) : log.target === 'all' ? Math.round(log.v / 3) : log.aim === i ? log.v : 0);
++const BQT_WIN = { 13: [3, [1, 2]], 14: [3, [1, 2]], 15: [3, [1, 2, 0]], 16: [3, [1, 2, 0]], 17: [3, [1, 2, 0]], 18: [2, [1, 0]], 19: [2, [1, 0]], 20: [3, [1, 2, 0]], 22: [2, [0]], 23: [3, [0]], 24: [4, [0]], 25: [3, [1, 2]], 26: [3, [2]], 27: [3, [2]], 28: [3, [1, 2]], 29: [3, [1, 2, 0]], 30: [4, [0]] };
++const bqtBox = (st) => { const p = st.foe.port; return p && st.foe.kind === 'boss' && !st.run?.lap && BQT[p.no]?.g ? p : null; };
++const bqtRise = (st) => { const p = bqtBox(st); return p ? 1 + BQT[p.no].u * (p.up || 0) : 1; };
++// ラウンドの終わり: 好機の最後のラウンドで、合計が足りなければ強まる
++const bqtRound = (st) => { const p = bqtBox(st); if (!p) return; const [n, at] = BQT_WIN[p.no], i = at.indexOf(st.round % n); if (i < 0) return; if (i === at.length - 1) { if ((p.got || 0) < BQT[p.no].g * st.foe.hpMax) p.up = (p.up || 0) + 1; p.got = 0; } };
++const bqtTake = (st, v) => { const p = bqtBox(st); if (p && v > 0 && BQT_WIN[p.no][1].includes(st.round % BQT_WIN[p.no][0])) p.got = (p.got || 0) + v; };
+ const beatQuestTurnApply = (st0, perf, techId, act = null) => {
+   const st = JSON.parse(JSON.stringify(st0));
+   const now = beatQuestTurnNow(st); if (!now) return st;
+@@ -2411,7 +2417,7 @@
+     const lesson = beatQuestLessonOf(st);
+     const hurtOn = (m) => Math.round(beatQuestAtkValue(fa) * beatQuestDefFrac(m, kind, guard) * ((t ? t.power : 15) / 20) * BEAT_QUEST_FORMULA.foeK * weakMul * (1 - Math.min(90, beatQuestFxNum(m, 'defUp')) / 100) * (1 + foeHurt) * lesson.foeAtk * beatQuestElTakeMul(t?.portEl || st.foe.el || beatQuestElOf(st.foe.sp), m.el || beatQuestElOf(m.sp)));
+     let aim = -1; const vs = st.members.map(() => 0); // vs … 1体ごとの受けたダメージ(かわした子は0・かばった子は代わりに受けた分も)
+-    const quirk = st.armed ? beatQuestQuirkFoe(st, target !== 'all') : null, exFoe = st.armed ? beatQuestExFoe(st) : 1, tide = island ? beatQuestIslandHarm(st) : 1;
++    const quirk = st.armed ? beatQuestQuirkFoe(st, target !== 'all') : null, exFoe = st.armed ? beatQuestExFoe(st) : 1, tide = (island ? beatQuestIslandHarm(st) : 1) * bqtRise(st);
+     const hurtAt = (j) => (st.armed ? Math.round(hurtOn(st.members[j]) * beatQuestArmTake(st, j) * quirk.mul * exFoe * (t?.portMul || 1) * tide) : hurtOn(st.members[j]));
+     // 全体の技: 1体に当たる分は、1体を狙う技の 1/3
+     // かばう(r1216-001 タンク型): ほかの子への分の v% を、かばう子(生きている・いちばん数字の大きい子)が代わりに受ける。記録の v は、受けたダメージ(vs)の合計
+@@ -2434,6 +2440,7 @@
+     if (st.foe.port) beatQuestPortAfterFoe(st, foeLog);
+     if (st.islandGear) beatQuestIslandAfterFoe(st, foeLog);
+   }
++  if (now.who === 'ally') bqtTake(st, st0.foe.hp - st.foe.hp);
+   if (st.armed) beatQuestExFlush(st);
+   st.queue.shift();
+   // 物語の山場は撃破か全滅で決着。修行の主は時間切れあり。撃破後も4ラウンド目の終わりまで数えるのは今週のボスだけ。
+@@ -2448,7 +2455,7 @@
+     else if (!st.queue.length) {
+       beatQuestHateRoundEnd(st);
+       if (port) beatQuestPortRoundEnd(st);
+-      if (island) beatQuestIslandRoundEnd(st);
++      bqtRound(st); if (island) beatQuestIslandRoundEnd(st);
+       if (st.armed) beatQuestArmRoundEnd(st);
+       if (st.islandGear) beatQuestIslandGearRoundEnd(st);
+       st.round += 1; st.queue = beatQuestTurnOrder(st);
+diff -ruN a/tools/mode/beat-quest-bite-balance.js b/tools/mode/beat-quest-bite-balance.js
+--- a/tools/mode/beat-quest-bite-balance.js	1970-01-01 00:00:00.000000000 +0000
++++ b/tools/mode/beat-quest-bite-balance.js	2026-12-27 10:57:26.242933970 +0000
+@@ -0,0 +1,132 @@
++#!/usr/bin/env node
++// 第2・3章の歯ごたえを測る(社長 r1226-213)。本体の手番をそのまま使う。通信・端末の記録なし。4つ同時で約1分。
++//   node tools/mode/beat-quest-bite-balance.js [--json 出力.json] [--eps 11-30] [--rates 60,80,95] [--jobs 4]
++// 遊び手は2通り:
++//   見る   … 画面の合図(与えるダメージが増える時・大技の前・印)に合わせて、撃つ・ためる・回復する
++//   見ない … 本体の自動の技選び(beatQuestAutoPick)。強めの技をくじで選び、合図は見ない
++// 周回は4通り: なし・半分・目安(決まった回数。負けても勝った前提で先へ進む)と、詰まったら(負けた時だけ1つ前の話を1周して挑み直す)
++'use strict';
++const fs = require('node:fs'), { spawn } = require('node:child_process'), assert = require('node:assert/strict');
++const args = process.argv.slice(2), arg = (k, d) => (args.includes(k) ? args[args.indexOf(k) + 1] : d);
++const [LO, HI] = arg('--eps', '11-30').split('-').map(Number), RATES = arg('--rates', '60,80,95').split(',').map(Number);
++const PLAN = { なし: [0, 0], 半分: [1, 2, 1, 1, 1, 2, 1, 1, 1, 2], 目安: [2, 3] };
++const lapsOf = (label, no) => { const p = PLAN[label]; return p[(no - 11) % p.length]; };
++const STUCK = '詰まったら', PLAYERS = ['見る', '見ない'], MAX_TRY = 6;
++
++function worker(player, label, pct) {
++  const { parties, setup } = require('./beat-quest-port-balance'), Q = require('./beat-quest-measure').measureIsland();
++  const rate = pct / 100, marv = rate - .2, perf = { rate, marv, just: marv * .3, done: true, mJ: Math.round(marv * 20), nJ: 20 };
++  const HELP = ['bell', 'flute', 'fan', 'tome'], copy = (x) => JSON.parse(JSON.stringify(x));
++  // 画面の合図から読む物: wait 与えるダメージが増えるラウンドまで(0=今) / tag・all 攻撃を届かせる印 / big 次の敵の番が大技か
++  const OPEN = { 22: [2, 2], 23: [3, 3], 24: [4, 4], 26: [3, 2], 30: [4, 4] };
++  const read = (st) => {
++    const f = st.foe, r = st.round, p = f.port || f.island, no = p?.no, len = f.techs.length;
++    if (f.kind !== 'boss' || !p) return { wait: 0 };
++    const w = OPEN[no], wait = w ? ((w[1] - r) % w[0] + w[0]) % w[0] : no === 20 && !p.rest ? 3 - f.acts % 3 : 0;
++    return { wait, big: f.port ? f.acts % 3 === 2 : (r - 1) % len === 2, all: no === 17, tag: no === 27 && r % 3 === 2 && p.tag !== r + 1, heavy: no === 28 && !p.loose, no };
++  };
++  // いま・好機の、与えるダメージの倍率(画面の合図と同じ関数から)
++  const rateAt = (st, plus) => { const b = { ...st, round: st.round + plus, foe: copy(st.foe) }, f = b.foe; return f.island ? Q.beatQuestIslandDamage(b, 1000) / 1000 : f.port?.no === 20 ? (f.port.rest || plus ? 1.8 : .75) : 1; };
++  const REST = Q.BEAT_QUEST_REST_ID;
++  const pick = (st, i, rnd) => {
++    if (player === '見ない') return Q.beatQuestAutoPick(st, i, rnd);
++    const m = st.members[i], w = read(st), up = st.members.filter((x) => x.hp > 0);
++    const list = m.techs.map((id) => ({ id, t: id && Q.beatQuestTechById(m.sp, id, m) })).filter((x) => x.t && Q.beatQuestTechCost(x.t) <= m.guts);
++    if (!list.length) return REST;
++    const H = st.foe.hpMax, low = Math.min(...up.map((x) => x.hp / x.hpMax)), care = low < .3 ? 3 : low < .5 ? 2 : low < .7 ? 1.3 : .8;
++    // 1手先を本体で動かして読む(画面の予測・技の説明と同じ物): 減る敵のライフ、戻るライフ、次の敵の技で受ける量の減り、強化と弱体
++    const next = (b) => { if (b.over) return 0; const q = copy(b); q.queue = [{ who: 'foe', i: 0 }]; if (!w.big && q.foe.port === undefined && w.wait === 1) q.round += 1; const z = Q.beatQuestTurnApply(q, perf, null), h = z.log.at(-1)?.vs || []; return h.reduce((n, v, k) => n + Math.min(v, b.members[k].hp) / b.members[k].hpMax, 0); };
++    const buff = (b) => b.members.reduce((n, x) => n + (x.hp > 0 && x.ab?.atkUp ? x.ab.atkUp.v * x.ab.atkUp.t / 3 : 0), 0) + (b.foe.ad?.defDown ? b.foe.ad.defDown.v * b.foe.ad.defDown.t : 0);
++    const loss0 = next(st), buff0 = buff(st);
++    for (const x of list) {
++      const b = Q.beatQuestTurnApply(st, perf, x.id);
++      x.dmg = (st.foe.hp - b.foe.hp) / H; x.kill = b.foe.hp <= 0; x.cost = Q.beatQuestTechCost(x.t);
++      x.life = b.members.reduce((n, y, k) => n + (y.hp - st.members[k].hp) / y.hpMax, 0) + (x.kill ? 0 : loss0 - next(b));
++      x.up = buff(b) - buff0;
++    }
++    const kill = list.find((x) => x.kill); if (kill) return kill.id;
++    const top = list.reduce((x, y) => (y.dmg > x.dmg ? y : x)), k0 = rateAt(st, 0) || 1, k1 = w.wait ? rateAt(st, w.wait) : 1;
++    // ガッツの値打ち: 好機の1手に要る分(いちばん強い技の分)までは、好機に撃つ時の値。それより多い分は、ふつうの値(1ラウンドに1手しか撃てない)
++    const ref = top.dmg / k0, base = ref * (k0 > 1.2 ? .8 : k0) / (45 + top.cost), extra = w.wait ? ref * (k1 - k0) / top.cost : 0;
++    const worth = (g) => base * g + extra * Math.min(top.cost, g + 5 * w.wait), perRound = ref * 2.2;
++    const left = Q.beatQuestIslandBiteLeft ? Q.beatQuestIslandBiteLeft(st) : 0; // 画面の「攻撃上昇の阻止まで」
++    for (const x of list) x.score = x.dmg * (left ? 1.3 : 1) + care * x.life / 3 * .6 + x.up * perRound * .8 - (worth(m.guts) - worth(m.guts - x.cost)) + (x.dmg > 0 && (w.tag || (w.all && !st.foe.port.marks[i]) || (w.heavy && x.dmg * H >= 450)) ? ref * .8 : 0);
++    const best = list.reduce((x, y) => (y.score > x.score ? y : x));
++    return best.score < worth(Math.min(100, m.guts + 45)) - worth(m.guts) ? REST : best.id;
++  };
++  const fight = (c, no, seed, lap) => {
++    const a = { ...c.set(no), no, boss: Q.beatQuestStoryBossOf(no), ch: no > 20 ? 3 : 2, tier: 2, progression: true, seed };
++    let b = lap ? Q.beatQuestLapStart(a) : Q.beatQuestRunStart(a);
++    Object.assign(b.run, { story: no, ch: a.ch, firstClear: !lap });
++    const r = Q.beatQuestRng((seed ^ 0x83ac5) >>> 0), kinds = b.run.foes.map((f) => f.kind || 'boss'), rounds = [];
++    for (let turns = 0; ;) {
++      while (!b.over) {
++        assert(++turns < 900, '手番が終わらない');
++        const now = Q.beatQuestTurnNow(b), id = now.who === 'foe' ? null : pick(b, now.i, r);
++        b = Q.beatQuestTurnApply(b, id === REST ? 0 : perf, id);
++        if (b.log.length > 24) b.log = b.log.slice(-12); // 手番は最後の記録しか読まない(毎手の写しを軽くする。残さない時と同じ結果になる事を確かめた)
++      }
++      rounds.push(b.round);
++      const boss = b.foe.kind === 'boss';
++      if (b.over !== 'win' || boss) return { kinds, win: b.over === 'win', boss, turns, rounds, last: b.round, ups: b.foe.port?.up || b.foe.island?.bite?.up || 0, left: b.members.reduce((n, m) => n + Math.max(0, m.hp) / m.hpMax, 0) / b.members.length };
++      if (!lap && b.run.step === 1 && no <= 20) c.gift(no);
++      const { party, equip } = c.set(no);
++      b = Q.beatQuestRunNext(b, party, equip);
++    }
++  };
++  // 勝ち負けは育つ量に効かないので、見ない話は相手の並びだけ作る(詰まったら1周の組は、負けた数が要るので戦う)
++  const kindsOf = (c, no, seed, lap) => { const a = { ...c.set(no), no, boss: Q.beatQuestStoryBossOf(no), ch: no > 20 ? 3 : 2, tier: 2, progression: true, seed }, b = lap ? Q.beatQuestLapStart(a) : Q.beatQuestRunStart(a); return b.run.foes.map((f) => f.kind || 'boss'); };
++  const force = (c, no) => { const { party, equip } = c.set(no); return Q.beatQuestForceSum(Q.beatQuestForceTeam(party, equip)); };
++  const cells = new Map();
++  parties.forEach((team, i) => {
++    const c = setup(team, rate, i * 7919 + 13), given = new Set(), giveOnce = c.gift;
++    c.gift = (n) => { if (!given.has(n)) { given.add(n); giveOnce(n); } }; // 贈り物は1話1回(挑み直しで重ねて渡さない)
++    for (let no = 11; no <= HI; no++) {
++      const seed = no * 10000 + i * 73;
++      if (label !== STUCK && no < LO) {
++        const k = kindsOf(c, no, seed, false); if (no <= 20) c.gift(no); c.grow(no, false, k);
++        const l = kindsOf(c, no, seed + 500, true); for (let n = 0; n < lapsOf(label, no); n++) c.grow(no, true, l); continue;
++      }
++      const row = { force: force(c, no), lv: c.info().lv, first: null, laps: 0, cleared: false };
++      const list = cells.get(no) || cells.set(no, []).get(no); list.push(row);
++      row.first = fight(c, no, seed, false); row.cleared = row.first.win;
++      if (no <= 20 && !row.first.boss) c.gift(no);
++      const lapFight = (at, n) => fight(c, at, seed + 500 + n, true);
++      if (label === STUCK) {
++        const at = Math.max(11, no - 1);
++        while (!row.cleared && row.laps < MAX_TRY) { const l = lapFight(at, row.laps); row.laps++; c.grow(at, true, l.kinds); row.cleared = fight(c, no, seed + 7000 * row.laps, false).win; }
++        c.grow(no, false, row.first.kinds);
++      } else {
++        // 周回の勝率は、どの組も1周だけ試す(育つ量は表の回数ぶん)
++        const l = lapFight(no, 0); row.lapWin = l.win; row.lapRounds = l.last;
++        c.grow(no, false, row.first.kinds); for (let n = 0; n < lapsOf(label, no); n++) c.grow(no, true, l.kinds);
++      }
++    }
++  });
++  const avg = (a) => (a.length ? Math.round(a.reduce((x, y) => x + y, 0) / a.length * 10) / 10 : null), mid = (a) => a.slice().sort((x, y) => x - y)[a.length >> 1];
++  return [...cells].filter(([no]) => no >= LO).map(([no, a]) => {
++    const boss = a.filter((x) => x.first.boss);
++    return { no, need: Q.beatQuestForceNeed(no), force: mid(a.map((x) => x.force)), lv: mid(a.map((x) => x.lv)), win: a.filter((x) => x.first.win).length, of: a.length,
++      road: a.length - boss.length, rounds: avg(boss.map((x) => x.first.last)), ups: avg(boss.map((x) => x.first.ups)), turns: avg(a.map((x) => x.first.turns)), left: avg(a.filter((x) => x.first.win).map((x) => x.first.left * 100)),
++      ...(label === STUCK ? { laps: avg(a.map((x) => x.laps)), stuck: a.filter((x) => !x.cleared).length } : { lapWin: a.filter((x) => x.lapWin).length, lapRounds: avg(a.map((x) => x.lapRounds)) }) };
++  });
++}
++if (args[0] === '--one') { console.log(JSON.stringify(worker(args[1], args[2], Number(args[3])))); process.exit(0); }
++
++(async () => {
++  const jobs = [], done = [];
++  for (const player of PLAYERS) for (const rate of RATES) for (const label of [...Object.keys(PLAN), STUCK]) jobs.push({ player, rate, label });
++  jobs.sort((a, b) => a.rate - b.rate); const order = jobs.slice();
++  const run = async () => { for (let j; (j = jobs.shift());) await new Promise((ok, ng) => {
++    const p = spawn(process.execPath, [__filename, '--one', j.player, j.label, String(j.rate), '--eps', `${LO}-${HI}`], { stdio: ['ignore', 'pipe', 'inherit'] }); let s = '';
++    p.stdout.on('data', (x) => { s += x; }); p.on('close', (c) => { if (c) return ng(new Error(`${j.player} ${j.label} ${j.rate} が止まった`)); j.rows = JSON.parse(s); done.push(j); ok(); });
++  }); };
++  await Promise.all(Array.from({ length: Number(arg('--jobs', 4)) }, run));
++  const eps = order[0].rows.map((r) => r.no), pad = (x, n = 4) => String(x).padStart(n);
++  const show = (title, f, ok = () => true) => { console.log('\n■ ' + title); console.log('                     ' + eps.map((n) => pad(n)).join('')); for (const j of order) if (ok(j)) console.log(`${j.player.padEnd(3, '　')} ${pad(j.rate, 3)}% ${j.label.padEnd(5, '　')} ` + j.rows.map((r) => pad(f(r) ?? '-')).join('')); };
++  show('はじめて挑んで勝った隊(32隊中)', (r) => r.win, (j) => j.label !== STUCK);
++  show('詰まったら1周: 1話あたりの周回の平均', (r) => r.laps, (j) => j.label === STUCK);
++  show('山場のラウンド数(平均)', (r) => r.rounds, (j) => j.label !== STUCK);
++  if (args.includes('--more')) { show('勝った隊の残りライフ%', (r) => Math.round(r.left), (j) => j.label !== STUCK); show('周回の勝ち', (r) => r.lapWin, (j) => j.label !== STUCK); show('手番', (r) => Math.round(r.turns), (j) => j.label !== STUCK); show('総合力', (r) => r.force, (j) => j.label !== STUCK && j.player === '見る'); show('6周でも勝てない隊', (r) => r.stuck, (j) => j.label === STUCK); console.log('推奨の総合力         ' + order[0].rows.map((r) => pad(r.need, 5)).join('')); }
++  if (arg('--json')) fs.writeFileSync(arg('--json'), JSON.stringify({ at: new Date().toISOString(), results: order }) + '\n');
++})();
+diff -ruN a/tools/mode/beat-quest-measure.js b/tools/mode/beat-quest-measure.js
+--- a/tools/mode/beat-quest-measure.js	2026-12-27 10:57:26.169901670 +0000
++++ b/tools/mode/beat-quest-measure.js	2026-12-27 10:57:26.242872741 +0000
+@@ -4,7 +4,16 @@
+ 'use strict';
+ const fs = require('fs'), path = require('path'), vm = require('vm'), assert = require('node:assert/strict');
+ const read = (file) => fs.readFileSync(path.join(__dirname, '../../monster-hero', file), 'utf8');
+-const part = (name) => read('src/parts/' + name + '.jsx');
++const TUNE = JSON.parse(process.env.BQT || '{}');
++const part = (name) => {
++  let t = read('src/parts/' + name + '.jsx');
++  if (name === '39-beat-quest-island') for (const [no, v] of Object.entries(TUNE)) if (+no > 20) {
++    if (v.atk) t = t.replace(new RegExp(`(  ${no}: beatQuestPortFoe\\()(\\d+), \\d+,`), (_, a, hp) => `${a}${Math.round(hp * (v.h || 1))}, ${v.atk},`);
++    if (v.need) t = t.replace(new RegExp(`(  ${no}: beatQuestIslandBite\\(\\d, \\[[^\\]]*\\], )[^)]*\\)`), (_, a) => `${a}${v.need}, ${v.up})`);
++  }
++  if (TUNE.max && name === '39-beat-quest-island') t = t.replace(/BITE_MAX = \d/, 'BITE_MAX = ' + TUNE.max);
++  return t;
++};
+ // JSX 混在のファイルは行頭から始まる純粋な定義だけ読む。欠けたら代替値で測らず止める。
+ const defs = (source, names) => names.map((name) => {
+   const start = source.search(new RegExp('^const ' + name + ' = ', 'm'));
+@@ -32,7 +41,7 @@
+     'beatQuestTrainOpen', 'beatQuestTrainChapter', 'beatQuestTrainLevels', 'beatQuestTrainLord',
+   ]),
+   '({ BEAT_QUEST_RUSH, BEAT_QUEST_RUSH_RATES, beatQuestRushHp, beatQuestRushPower, beatQuestRushStart, beatQuestRushTap, beatQuestRushReset, beatQuestRushCells, beatQuestRushEnd, BEAT_QUEST_ARM_CAN, BEAT_QUEST_ARM_USERS, beatQuestArmCan, beatQuestArmCanUse, beatQuestArmUserSay, beatQuestArmUsable, beatQuestArmWieldFit, beatQuestFarmArm, beatQuestFarmForms, BEAT_QUEST_FARM_SPOTS, BEAT_QUEST_WEAPON_FORMS, BEAT_QUEST_PERKS, BEAT_QUEST_PERK_OWN, BEAT_QUEST_PERK_STEPS, BEAT_QUEST_UNIQUES, BEAT_QUEST_ARM_INSC, beatQuestPerkTwo, beatQuestPerkSay, beatQuestPerkPct, beatQuestPerkBoost, beatQuestTalentCost, beatQuestTalentTake, beatQuestTalentGain, BEAT_QUEST_TALENT_CAPS, beatQuestTalentHit, beatQuestTalentCount, beatQuestPerksOf, beatQuestPerkList, beatQuestPerkLeft, beatQuestPerkPick, beatQuestPerkReadable, beatQuestPerkFx, beatQuestArmInscOf, beatQuestArmInscFx, beatQuestFarmState, beatQuestFarmForSave, BEAT_QUEST_ARM_ROLES, BEAT_QUEST_COMBOS, beatQuestComboFind, beatQuestComboSay, beatQuestNormalizeCombo, beatQuestComboForSave, beatQuestComboLearn, beatQuestComboStep, beatQuestComboSpark, BEAT_QUEST_EX, BEAT_QUEST_EX_RULE, beatQuestExReady, beatQuestExFire, beatQuestNormalizeArms, beatQuestArmSlotsAt, beatQuestQuirkNotice, BEAT_QUEST_STORY_QUIRKS, BEAT_QUEST_ARM_FOE, BEAT_QUEST_QUIRKS, BEAT_QUEST_DEFAULT_PARTY, BEAT_QUEST_TURN_BOSSES, BEAT_QUEST_REST_ID, BEAT_QUEST_TIER_DIFF, BEAT_QUEST_WEAPON_POWER, BEAT_QUEST_WEAPON_RARITY, BEAT_QUEST_LV_GROW, ' +
+-    'beatQuestIslandTryOn, beatQuestIslandNotice, beatQuestIslandTechMark, beatQuestNormalizeArms, BEAT_QUEST_REST_ID, beatQuestPortEx, beatQuestPortNotice, beatQuestPortTechMark, beatQuestPortMarks, beatQuestPortDamage, beatQuestLapStart, ' +
++    'beatQuestIslandTryOn, beatQuestIslandDamage, beatQuestIslandBiteLeft, beatQuestIslandNotice, beatQuestIslandTechMark, beatQuestNormalizeArms, BEAT_QUEST_REST_ID, beatQuestPortEx, beatQuestPortNotice, beatQuestPortTechMark, beatQuestPortMarks, beatQuestPortDamage, beatQuestLapStart, ' +
+     'beatQuestArmRows, beatQuestArmApply, beatQuestArmFxNow, beatQuestArmHit, beatQuestArmCover, beatQuestExRun, beatQuestExSay, beatQuestExNow, ' +
+     'beatQuestTrialForm, beatQuestAutoPick, beatQuestAutoTurn, beatQuestSharedOf, beatQuestArmMerge, beatQuestLapExp, beatQuestLapMul, beatQuestExpFade, beatQuestLapRoll, beatQuestFarmRoll, beatQuestWeaponForgeCost, beatQuestWeaponForgeRate, ' +
+     'beatQuestMemberKey, beatQuestStarterChoices, beatQuestStarterMatesOf, beatQuestExpToNext, beatQuestLevelOf, beatQuestAdventureBaseExp, beatQuestWeaponFormsOf, beatQuestWeaponMake, ' +
+@@ -43,7 +52,7 @@
+     'beatQuestRunPlan, BEAT_QUEST_STORY_MINIONS, beatQuestStoryMinionPool, beatQuestTechChart, beatQuestTechSong, beatQuestTechRank, beatQuestTechDan, beatQuestDanStory, beatQuestDanCap, beatQuestDanShift, BEAT_QUEST_DAN_CAP, BEAT_QUEST_RANK_DAN, BEAT_QUEST_ARM_GIFTS, beatQuestArmGiftsOf, beatQuestArmGiftLeft, beatQuestArmGiftGive, beatQuestArmSlotsAt, beatQuestForceGot, beatQuestForceOf, beatQuestForceSum, beatQuestForceTeam, beatQuestForceNeed, BEAT_QUEST_SONG_POOL, beatQuestFoeTechNow, BEAT_QUEST_ARM_ROLES, beatQuestFoeStats, beatQuestTurnStart, beatQuestBossTimed, beatQuestAdventurePower, beatQuestFightExp, beatQuestGuardActs, beatQuestWeaponDropRoll, ' +
+     'BEAT_QUEST_TRAIN_SPOTS, beatQuestTrainPlan, beatQuestTrainLevels, beatQuestTrainLord, beatQuestAdventureRewardLv, beatQuestLevelOf, beatQuestTrainBiasDrop, beatQuestTrainDropGroups, beatQuestRunReward, beatQuestRunDropDone, beatQuestRunDropGuard, beatQuestWeaponDropOf, beatQuestCorridorChapter, beatQuestCorridorTierCap, beatQuestRankDropLo, beatQuestRankDropHi, beatQuestWeaponsAddFromLog, beatQuestRankScore })',
+ ].join('\n;\n'), {
+-  console, ALL_PLAYER_MONSTERS: require('../masmon-battle/load.js').load().data.ALL_PLAYER_MONSTERS,
++  console, BQT: JSON.parse(process.env.BQT || '{}'), ALL_PLAYER_MONSTERS: require('../masmon-battle/load.js').load().data.ALL_PLAYER_MONSTERS,
+   ...(port ? { __mhBeatQuestPortTry: true, beatQuestPreviewOn: () => true } : {}),
+   ...(island ? { __mhBeatQuestIslandTry: true } : {}),
+ });
+diff -ruN a/tools/mode/beat-quest-port-balance.js b/tools/mode/beat-quest-port-balance.js
+--- a/tools/mode/beat-quest-port-balance.js	2026-12-27 10:57:26.169918858 +0000
++++ b/tools/mode/beat-quest-port-balance.js	2026-12-27 10:57:26.243220346 +0000
+@@ -198,7 +198,7 @@
+   assert.equal(episodes.at(-1).after + losses.length,total);
+   return {trials,total,episodes,losses};
+ }
+-module.exports = { parties, plans, run, through, avg, median };
++module.exports = { parties, plans, run, through, avg, median, setup };
+ if (require.main === module) {
+   const data = { parties, plans, results:[] }, sequential = process.argv.includes('--through');
+   for (const [label,plan] of Object.entries(plans)) for (const rate of [60,80,95]) {
