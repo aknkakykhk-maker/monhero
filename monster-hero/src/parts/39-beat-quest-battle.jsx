@@ -828,7 +828,7 @@ const beatQuestFxShort = (fx) => {
   if (fx.atk) out.push(`攻撃+${p(fx.atk)}`);
   if (fx.hp) out.push(`ライフ+${p(fx.hp)}`);
   if (fx.guardUp) out.push(`防御+${p(fx.guardUp)}`);
-  if (fx.streak) out.push('連打の手甲');
+  if (fx.streak) out.push('連打の指ぬき');
   if (fx.gamble) out.push('賭けの指輪');
   if (fx.chain) out.push('打楽器の組');
   if (fx.healer) out.push('癒しの花');

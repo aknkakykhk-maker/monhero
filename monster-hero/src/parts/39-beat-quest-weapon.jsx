@@ -416,12 +416,21 @@ const BEAT_QUEST_WEAPON_TIER_DROP = Object.freeze({
   w: Object.freeze([50, 33, 15, 1.5, 0.5]),
   boss: Object.freeze([30, 40, 26, 3, 1]),
 });
+// 第1章の始めだけの割合(社長 r1226-297・305)。武器も防具・アクセも同じ。第7話からと第2章からは、上の表のまま
+//   to … この話まで / w・boss … Ⅰから順の重み。修行の場は spot の場所で決める(BEAT_QUEST_RANK_EARLY_SPOT。書いていない場所は上の表)
+const BEAT_QUEST_RANK_EARLY = Object.freeze([
+  Object.freeze({ to: 3, w: Object.freeze([60, 40]), boss: Object.freeze([40, 60]) }),
+  Object.freeze({ to: 6, w: Object.freeze([55, 37, 6, 1.5, 0.5]), boss: Object.freeze([35, 47, 14, 3, 1]) }),
+]);
+const BEAT_QUEST_RANK_EARLY_SPOT = Object.freeze({ c1_gate: 3, c1_windmill: 6, c1_wheat: 6 });
+const beatQuestRankEarlyOf = (chapter, no, spot) => { const at = chapter > 1 ? 0 : spot ? BEAT_QUEST_RANK_EARLY_SPOT[spot] : Number(no); return at > 0 ? BEAT_QUEST_RANK_EARLY.find((x) => at <= x.to) || null : null; };
 // 第12章以降は最後の3つの装備ランクを使う。
 const beatQuestRankDropLo = (chapter) => { const T = BEAT_QUEST_WEAPON_TIER_DROP, c = Math.max(1, Math.floor(Number(chapter)) || 1); return Math.min(c, T.top - T.width + 1); };
 const beatQuestRankDropHi = (chapter) => beatQuestRankDropLo(chapter) + BEAT_QUEST_WEAPON_TIER_DROP.width - 1;
-const beatQuestWeaponRollTier = ({ chapter = 1, boss = false, cap = 0 } = {}, rnd = Math.random) => {
-  const T = BEAT_QUEST_WEAPON_TIER_DROP, lo = beatQuestRankDropLo(chapter);
-  const weights = boss ? T.boss : T.w;
+// no・spot … 物語の話・修行の場(第1章の始めの割合を使う所だけが渡す)
+const beatQuestWeaponRollTier = ({ chapter = 1, boss = false, cap = 0, no = 0, spot = '' } = {}, rnd = Math.random) => {
+  const T = BEAT_QUEST_WEAPON_TIER_DROP, lo = beatQuestRankDropLo(chapter), early = beatQuestRankEarlyOf(chapter, no, spot);
+  const weights = (early || T)[boss ? 'boss' : 'w'];
   const slot = beatQuestWeaponPickW(weights.map((w, i) => ({ v: i, w })), rnd);
   const top = Math.floor(Number(cap)) || 0;
   // 回廊で章の抽選範囲が上限を越えたら、通常3枠を上限の直下3段へ戻す。
