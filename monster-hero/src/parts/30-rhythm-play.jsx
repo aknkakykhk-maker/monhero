@@ -313,7 +313,7 @@ const rhythmCreateStageGL=canvas=>{
   gl.uniform1i(u.uArt,0);gl.uniform1i(u.uStatic,1);
   const su={};['uSize','uDot','uLayer'].forEach(name=>{su[name]=gl.getUniformLocation(sparkProg,name);});
   // 動かない部分(ジャケット・暗幕)を焼いておく絵。大きさ・ジャケットの濃さ・ジャケットが変わったときだけ焼き直す
-  const staticTex=gl.createTexture(),fbo=gl.createFramebuffer();let staticKey='',artVersion=0;
+  const staticTex=gl.createTexture(),fbo=gl.createFramebuffer();let staticKey='',artVersion=0,staticW=0,staticH=0;
   gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,staticTex);
   gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.NEAREST);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.NEAREST);
   gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
@@ -337,7 +337,14 @@ const rhythmCreateStageGL=canvas=>{
       const key=`${pw}x${ph}|${artA.toFixed(3)}|${artVersion}`;
       if(key!==staticKey){
         // ★焼いている間は、焼き先の絵を読み取り側(TEXTURE1)から外す。付けたままだと「読みながら書く」とみなされて描けない
-        gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,staticTex);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,pw,ph,0,gl.RGBA,gl.UNSIGNED_BYTE,null);gl.bindTexture(gl.TEXTURE_2D,null);gl.activeTexture(gl.TEXTURE0);
+        gl.activeTexture(gl.TEXTURE1);
+        // 濃さだけ変わる間も全面を描き直す。焼き先の確保は初回と寸法の変更時だけ。
+        if(pw!==staticW||ph!==staticH){
+          gl.bindTexture(gl.TEXTURE_2D,staticTex);
+          gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,pw,ph,0,gl.RGBA,gl.UNSIGNED_BYTE,null);
+          staticW=pw;staticH=ph;
+        }
+        gl.bindTexture(gl.TEXTURE_2D,null);gl.activeTexture(gl.TEXTURE0);
         gl.bindFramebuffer(gl.FRAMEBUFFER,fbo);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,staticTex,0);
         gl.uniform1f(u.uMode,0);gl.drawArrays(gl.TRIANGLE_STRIP,0,4);
         gl.bindFramebuffer(gl.FRAMEBUFFER,null);staticKey=key;
