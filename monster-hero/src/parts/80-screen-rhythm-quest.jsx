@@ -3794,15 +3794,16 @@ const BeatQuestExpRow = ({ m, gained, delay }) => {
   const before = beatQuestLevelOf(Math.max(0, m.exp - gained), m.aw), after = beatQuestLevelOf(m.exp, m.aw);
   const pct = (lv) => (lv.need ? Math.round((lv.into / lv.need) * 100) : 100);
   const up = after.lv > before.lv;
-  const [go, setGo] = React.useState(false);
-  React.useEffect(() => { const t = setTimeout(() => setGo(true), delay); return () => clearTimeout(t); }, [delay]);
+  // 0 前の位置 → 1 伸びる(上がる時は満ちるまで)→ 2 満ちた時に Lv の数字が替わり、バーは空から → 3 今の位置
+  const [go, setGo] = React.useState(0);
+  React.useEffect(() => { const L = [[delay, 1], ...(up ? [[delay + 820, 2], [delay + 870, 3]] : [])].map(([ms, v]) => setTimeout(() => setGo(v), ms)); return () => L.forEach(clearTimeout); }, [delay, up]);
   return (
     <div className="exp" data-beat-quest-result-exp>
       <BeatQuestFace m={m} size={44} />
       <span className="nm">{m.name || beatQuestMonName(m.sp)}</span>
-      <span className="lv">Lv.{after.lv}</span>
-      <span className="bar"><i style={{ width: `${go ? (up ? 100 : pct(after)) : pct(before)}%` }} /></span>
-      {up ? <em className={`up${go ? ' on' : ''}`}>Lv UP</em> : <em className="up none" aria-hidden="true">Lv UP</em>}
+      <span className="lv">Lv.{up && go < 2 ? before.lv : after.lv}</span>
+      <span className="bar"><i style={{ width: `${go === 0 ? pct(before) : go === 2 ? 0 : up && go === 1 ? 100 : pct(after)}%`, ...(go === 2 ? { transition: 'none' } : {}) }} /></span>
+      {up ? <em className={`up${go >= 2 ? ' on' : ''}`}>Lv UP</em> : <em className="up none" aria-hidden="true">Lv UP</em>}
     </div>
   );
 };
@@ -4020,7 +4021,9 @@ const beatQuestChapterResultCoach = (battle, noGear, grow = null) => {
   if (beatQuestTrialForm() && (run.story === 5 || run.story === 6)) return null; // 進化・限界突破は体験版では開かない
   return BEAT_QUEST_CH1_COACH[run.story] || null;
 };
-const BeatQuestRunResult = ({ st, story, firstMode, onMap, onGear }) => {
+// 結果の画面。Lv が上がった時だけ、先に専用の場面(39-beat-quest-lvup.jsx)を出す
+const BeatQuestRunResult = (p) => { const b = p.st.battle, last = p.st.last || {}; return <BeatQuestLevelGate id={`run|${b.run.seed}|${b.run.step}`} bg={beatQuestStoryBattleBgStyle(b)} rowsOf={() => beatQuestLvupGained(p.st, beatQuestFieldParty(p.st.party, p.st.starter).members, Math.max(0, Math.round(last.exp || 0)))}>{() => <BeatQuestRunResultBody {...p} />}</BeatQuestLevelGate>; };
+const BeatQuestRunResultBody = ({ st, story, firstMode, onMap, onGear }) => {
   React.useEffect(() => beatQuestSeLeave(), []); // 結果では、戦いの音はもう鳴らない
   const wide = useBeatQuestWide();
   const trainLeft = useBeatQuestTrainDailyLeft(st.trainDaily);

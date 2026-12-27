@@ -55,9 +55,12 @@ const BeatQuestRushResult = ({ last, onAgain, onPick, onBack }) => {
   const wide = useBeatQuestWide(), [, tick] = React.useState(0);
   React.useEffect(() => { last.on = () => tick((n) => n + 1); return () => { last.on = null; }; }, [last]);
   React.useEffect(() => BEAT_QUEST_STORE.subscribe(() => tick((n) => n + 1)), []); const bst = BEAT_QUEST_STORE.get(), blind = !bst.farmOk; // 周回の記録が読めない間は、次を始められない(beatQuestRushBegin・beatQuestRushConfig と同じ条件)
-  const g = last.got, pile = beatQuestRushPile(last), fade = g && Number.isFinite(g.fade) ? g.fade : 1, busy = last.state === 'saving', box = React.useRef(null), ready = useBeatQuestRushReady(box, busy, last.bg);
+  const g = last.got, pile = beatQuestRushPile(last), fade = g && Number.isFinite(g.fade) ? g.fade : 1, busy = last.state === 'saving', box = React.useRef(null), ready0 = useBeatQuestRushReady(box, busy, last.bg);
+  // Lv が上がった時は、結果より先に専用の場面(39-beat-quest-lvup.jsx)。last.team は、もらう前の経験値
+  const [lv, setLv] = React.useState({ step: 'wait', rows: [] }); React.useEffect(() => { if (busy || lv.step !== 'wait') return; const id = `rush|${last.run && last.run.seed}`, rows = g && g.exp > 0 && BEAT_QUEST_LVUP_SEEN.id !== id ? beatQuestLvupRows(BEAT_QUEST_STORE.get(), last.team.slice(0, 3).map((m) => [m, { ...m, exp: m.exp + g.exp }])) : []; BEAT_QUEST_LVUP_SEEN.id = id; setLv({ step: rows.length ? 'on' : 'off', rows }); }, [busy, g, lv.step]); const ready = ready0 && (lv.step === 'off' || lv.step === 'out');
   const at = ([x, y, s = 1.02]) => ({ '--x': x, '--y': y, '--s': s }), mats = g ? Object.entries(g.mats || {}).filter(([k, n]) => n > 0 && BEAT_QUEST_MAT_ART[k]) : [];
   return (<div ref={box} data-mh-screen data-beat-quest data-bqrr={ready ? 'ready' : 'wait'} className={`mhbq bqrr${wide ? ' wide' : ''}`}><BeatQuestGearStyle /><style>{BEAT_QUEST_CSS + BQF_CSS + BEAT_QUEST_RUSH_RESULT_CSS}</style>
+    {lv.step === 'on' || lv.step === 'out' ? <BeatQuestLevelUp rows={lv.rows} bg={{ '--bq-ch2-battle-bg': `url("${last.bg}")` }} onOut={() => setLv((x) => ({ ...x, step: 'out' }))} onDone={() => setLv((x) => ({ ...x, step: 'off' }))} /> : null}
     {ready ? null : <div className="bqrr-wait" role="status"><p>受け取っています…</p></div>}
     <div className="bqrr-sc" style={{ backgroundImage: `url("${last.bg}")` }}>
       {last.team.slice(0, 3).map((m, i) => <div key={`t${i}`} style={at(BEAT_QUEST_RUSH_STAND[i])}><BeatQuestSceneArt m={m} /></div>)}

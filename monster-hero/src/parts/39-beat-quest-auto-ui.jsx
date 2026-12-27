@@ -184,7 +184,8 @@ const useBeatQuestLap = ({ b, st, ready, onMap }) => {
 // 話の場所の絵
 const beatQuestLapPlace = (no) => { const at = beatQuestStoryAt(no), ep = beatQuestStoryEpisode(no), road = at && BEAT_QUEST_ROADS[at.ch.chapter], x = road && ep ? road.find((r) => r.ep === ep.no) : null; return x ? { backgroundImage: `url(${x.pic})` } : undefined; };
 // ── 1回の結果の画面(ビートラッシュの結果と同じ調子)。手に入れた物は、もう全部入っている ──
-const BeatQuestLapResult = ({ st, story = null, wide = false, onStory }) => {
+const BeatQuestLapResult = (p) => { const b = p.st.battle; return <BeatQuestLevelGate id={`lap|${b.run.seed}`} bg={beatQuestStoryBattleBgStyle(b)} rowsOf={() => beatQuestLvupGained(p.st, beatQuestFieldParty(p.st.party, p.st.starter).members, b.run.sum.exp)}>{() => <BeatQuestLapResultBody {...p} />}</BeatQuestLevelGate>; };
+const BeatQuestLapResultBody = ({ st, story = null, wide = false, onStory }) => {
   const b = st.battle, run = b.run, no = run.story, sum = run.sum, won = b.over === 'win', foe = won ? BEAT_QUEST_STORY_FOES[no] : b.foe, mon = foe ? beatQuestMonOf(foe.look || foe.sp) : null, ep = beatQuestStoryEpisode(no), [bad, setBad] = React.useState(false), [perkOpen, setPerkOpen] = React.useState(false), busy = React.useRef(false);
   const field = beatQuestFieldParty(st.party, st.starter).members, wins = beatQuestLapDay(st.farm), list = sum.farmGot;
   const again = async () => { if (busy.current) return; busy.current = true; setBad(false); if (!await beatQuestLapBegin(no, b.tier).catch(() => false)) { setBad(true); busy.current = false; } };
@@ -262,9 +263,9 @@ const BeatQuestCraftScreen = ({ story, wide = false, onBack, onTab, onKind = nul
 
 // ── 共通経験値を分ける ──
 const BeatQuestShareScreen = ({ st, first = '', wide = false, onBack, backLabel = '装備へ', lab = '' }) => {
-  const field = beatQuestFieldParty(st.party, st.starter).members, [key, setKey] = React.useState(first || beatQuestMemberKey(field[0])), [to, setTo] = React.useState(0), [sure, setSure] = React.useState(false), [busy, setBusy] = React.useState(false), [bad, setBad] = React.useState(false);
+  const field = beatQuestFieldParty(st.party, st.starter).members, [key, setKey] = React.useState(first || beatQuestMemberKey(field[0])), [to, setTo] = React.useState(0), [sure, setSure] = React.useState(false), [busy, setBusy] = React.useState(false), [bad, setBad] = React.useState(false), [lvup, setLvup] = React.useState(null);
   const m = field.find((x) => beatQuestMemberKey(x) === key) || field[0], id = beatQuestMemberKey(m), p = beatQuestSharedPlan(st.party, st.farm, id, field), can = p.max > p.lv, lv = can ? Math.max(p.lv + 1, Math.min(p.max, to || p.lv + 1)) : p.lv, cost = p.costTo(lv), name = m.name || beatQuestMonName(m.sp);
-  const go = async () => { if (busy) return; setBusy(true); const ok = await beatQuestSharedGo(id, lv).catch(() => false); setBusy(false); setBad(!ok); setSure(false); setTo(0); };
+  const go = async () => { if (busy) return; setBusy(true); const was = m, ok = await beatQuestSharedGo(id, lv).catch(() => false); setBusy(false); if (ok) { const now = BEAT_QUEST_STORE.get(), me = beatQuestFieldParty(now.party, now.starter).members.find((x) => beatQuestMemberKey(x) === id), rows = me ? beatQuestLvupRows(now, [[{ ...me, exp: was.exp }, me]]) : []; if (rows.length) setLvup({ n: Date.now(), rows }); } setBad(!ok); setSure(false); setTo(0); };
   return (<div data-mh-screen data-beat-quest-gear="share" className="mhqg bqq"><BeatQuestGearStyle /><style>{BQQ_CSS + (wide ? BQQ_WIDE_CSS : '') + (lab ? BQL_ROOM_CSS : '')}</style>
     <div className="mhqg-hd"><ScreenHead title="経験値を分ける" onBack={onBack} backLabel={backLabel} compact right={beatQuestGearHeadRight(null)} /></div>
     <div className="sc xs"><div className="m"><BeatQuestBody m={m} size={320} /></div><div className="big">{name}<b>{can ? `Lv.${p.lv} → ${lv}` : `Lv.${p.lv}`}</b>{can ? <em>ライフと攻撃 +{Math.round((lv - p.lv) * BEAT_QUEST_ARM_LV_UP * 100)}%</em> : null}</div></div>
@@ -275,6 +276,7 @@ const BeatQuestShareScreen = ({ st, first = '', wide = false, onBack, backLabel 
         {!st.farmOk ? <BeatQuestFarmBad st={st} /> : bad ? <p className="mhqg-warn" role="alert">分けられませんでした。もう一度お試しください。</p> : null}
         <PlateButton data-beat-quest-share-go disabled={!can || busy || !st.farmOk} onClick={() => setSure(true)}>{can ? `${cost.toLocaleString()} を分ける` : p.lv >= p.top ? '1番高い Lv' : '素材不足'}</PlateButton></div></div>
     {sure ? <ModalSheet size="fit" title="経験値を分ける？" onClose={() => setSure(false)} dataProps={{ 'data-beat-quest-share-sure': '' }} footer={<><ModalSheetButton back disabled={busy} onClick={() => setSure(false)}>キャンセル</ModalSheetButton><ModalSheetButton kind="go" data-beat-quest-share-yes disabled={busy} onClick={() => void go()}>分ける</ModalSheetButton></>}><p style={{ margin: 0, fontSize: 13, lineHeight: 1.7 }}>共通経験値 {cost.toLocaleString()} で、{name}が Lv.{lv} になります。分けた経験値は戻せません。</p></ModalSheet> : null}
+    {lvup ? <BeatQuestLevelUp key={lvup.n} rows={lvup.rows} onDone={() => setLvup(null)} /> : null}
   </div>);
 };
 // 修行の場の札: 今日の残りと修行チケット
