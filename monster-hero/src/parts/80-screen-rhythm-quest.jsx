@@ -1460,13 +1460,14 @@ const BeatQuestOptionsButton = ({ onOpen }) => (
 //   経験値は選んだLvに応じて調整。落とし物は旧修行の3回分を1画面にまとめる。
 //   今週の最大ダメージ・ランキング・覚醒の魂には数えない。
 //   開くのは after の話の山場に勝ったら(物語の進み具合 mh_beat_quest_story_v2 を読むだけ・その進行データはそのまま)。全会場で1日5回まで
+//   ahead … 選べる上限が、終えた話のいくつ先までか(社長 12/28 r1226-332)。話を進めるほど上限が伸び、hi で止まる。書いていない場所は、開いた時から hi まで選べる
 //   foes … 手下の顔ぶれ(最後の1体が、その土地の主の種族)。lv … 旧3連戦の基準。現在の主の強さは選んだ Lv で決まる(beatQuestTrainLord)
 const BEAT_QUEST_TRAIN_SPOTS = Object.freeze({
   1: Object.freeze([
-    Object.freeze({ id: 'c1_gate', lo: 1, hi: 8, name: '城門の外の草原', lord: '草原のボス', after: 2, lv: 3, pic: 'images/story-bg/bq_field_gate.webp', foes: Object.freeze(['Mocchi', 'Plant', 'Ham']) }),
-    Object.freeze({ id: 'c1_windmill', lo: 4, hi: 11, name: '風車の丘', lord: '丘のボス', after: 4, lv: 5, pic: 'images/story-bg/bq_windmill_hill.webp', foes: Object.freeze(['Plant', 'Mocchi', 'Pixie']) }),
-    Object.freeze({ id: 'c1_wheat', lo: 6, hi: 14, name: '麦畑の迷路', lord: '迷路のボス', after: 5, lv: 7, pic: 'images/story-bg/bq_wheat_maze.webp', foes: Object.freeze(['Ham', 'Mocchi', 'Suezo']) }),
-    Object.freeze({ id: 'c1_cave', lo: 8, hi: 16, name: 'ささやきの洞くつ', lord: '洞くつのボス', after: 7, lv: 9, pic: 'images/story-bg/bq_whisper_cave.webp', foes: Object.freeze(['Ghost', 'Plant', 'Spooky']) }),
+    Object.freeze({ id: 'c1_gate', ahead: 1, lo: 1, hi: 8, name: '城門の外の草原', lord: '草原のボス', after: 2, lv: 3, pic: 'images/story-bg/bq_field_gate.webp', foes: Object.freeze(['Mocchi', 'Plant', 'Ham']) }),
+    Object.freeze({ id: 'c1_windmill', ahead: 1, lo: 4, hi: 11, name: '風車の丘', lord: '丘のボス', after: 4, lv: 5, pic: 'images/story-bg/bq_windmill_hill.webp', foes: Object.freeze(['Plant', 'Mocchi', 'Pixie']) }),
+    Object.freeze({ id: 'c1_wheat', ahead: 1, lo: 6, hi: 14, name: '麦畑の迷路', lord: '迷路のボス', after: 5, lv: 7, pic: 'images/story-bg/bq_wheat_maze.webp', foes: Object.freeze(['Ham', 'Mocchi', 'Suezo']) }),
+    Object.freeze({ id: 'c1_cave', ahead: 1, lo: 8, hi: 16, name: 'ささやきの洞くつ', lord: '洞くつのボス', after: 7, lv: 9, pic: 'images/story-bg/bq_whisper_cave.webp', foes: Object.freeze(['Ghost', 'Plant', 'Spooky']) }),
   ]),
   // 第2章 港町ミナトーン(2026-12-13)。after・lv は通し番号(第2章第1話 = 11)。絵はチャッピー作の港町の絵(原本 tools/art-sources/beat-quest-ch2/received/)の小さい版
   2: Object.freeze([
@@ -1572,11 +1573,12 @@ const beatQuestTrainPlan = (spot, seed) => {
   };
   return [mk('minion'), mk(beatQuestRunSecondKind(rnd())), lord];
 };
-// 物語で場所が開いたら、その場所の範囲は最初からすべて選べる。
+// 選べる Lv。上限は、終えた話のうちいちばん先の話 + ahead(その場所の lo〜hi の中で)。ahead の無い場所は hi まで
 const beatQuestTrainChapter = (spot) => Object.keys(BEAT_QUEST_TRAIN_SPOTS).map(Number).find((ch) => BEAT_QUEST_TRAIN_SPOTS[ch].includes(spot)) || 0;
 const beatQuestTrainLevels = (p, spot) => {
   if (!beatQuestTrainOpen(p, spot)) return [];
-  return Array.from({ length: spot.hi - spot.lo + 1 }, (_, i) => spot.lo + i);
+  const top = Number.isFinite(spot.ahead) ? Math.max(spot.lo, Math.min(spot.hi, Math.max(...p.cleared) + spot.ahead)) : spot.hi;
+  return Array.from({ length: top - spot.lo + 1 }, (_, i) => spot.lo + i);
 };
 // 修行で勝てなかった時の案内。その場所のいちばん低い Lv を選んでいた時は「下げる」を勧めない(もっと低い Lv のある場所があれば、そちらを案内する)
 const beatQuestTrainLossHint = (spot, lv, noGear) => {
@@ -1586,8 +1588,20 @@ const beatQuestTrainLossHint = (spot, lv, noGear) => {
   if (other) return noGear ? 'Lv の低い修行の場で|再挑戦できます' : '装備の変更か、|Lv の低い修行の場で|再挑戦できます';
   return noGear ? '再挑戦できます' : '装備を変更して|再挑戦できます';
 };
+// 第1章の修行のボス(Lv.1〜16)。hp … ライフ / hit … 実際の攻撃の数字(種族の攻撃 × 倍率)。Lv どおりの推奨の総合力の隊で測って決めた(tools/mode/beat-quest-trial-balance.js --train)
+//   前は第10話のボスの倍率(種族の攻撃が大きいぶん小さい)に引っぱられ、Lv.3〜10 の攻撃が全部同じだった(社長 12/28 r1226-332)
+const BEAT_QUEST_TRAIN_LORD_1 = Object.freeze({
+  hp: Object.freeze([900, 1500, 2200, 2800, 3300, 3700, 4000, 4300, 4600, 4850, 5100, 5350, 5600, 5850, 6100, 6350]),
+  hit: Object.freeze([110, 150, 190, 220, 245, 268, 290, 315, 340, 362, 385, 407, 428, 448, 467, 485]),
+});
 // 推奨Lvの物差し。実装されている最終話を超えた分だけ、章末から緩やかに伸ばす。
 const beatQuestTrainLord = (spot, lv) => {
+  const own = beatQuestTrainChapter(spot) === 1 ? BEAT_QUEST_TRAIN_LORD_1 : null;
+  if (own && own.hp[lv - 1]) {
+    const sp = spot.foes[spot.foes.length - 1], b = beatQuestBaseStats(sp), story = beatQuestStoryBossOf(lv);
+    return { kind: 'boss', id: `bq_train_${spot.id}`, sp, name: spot.lord, songId: beatQuestMinionSongOf(sp), hp: own.hp[lv - 1], atk: Math.round(own.hit[lv - 1] / Math.max(b.pow, b.wise) * 1000) / 1000, lv,
+      speed: Math.min(beatQuestSpeedOf(sp, lv), (story?.speed || Infinity)) };
+  }
   // 第1・2章の基準は従来どおり20話まで。新しい章が増えても前の章の主の強さを変えない。
   const last = Math.max(20, beatQuestTrainChapter(spot) * 10);
   const storyLv = Math.min(lv, last);
@@ -2228,7 +2242,7 @@ const BeatQuestMapScreen = ({ tier, party, trainDaily, adventureEquip, starter, 
   const epNo = cur && cur.ep ? cur.ep : 0; // 通し番号
   const ep = epNo ? ch.episodes.find((e) => base + e.no === epNo) : null;
   const spot = cur && cur.train ? beatQuestTrainSpot(cur.train) : null;
-  const trainLevels = spot ? beatQuestTrainLevels(p, spot) : [];
+  const trainLevels = spot ? beatQuestTrainLevels(p, spot) : [], trainTop = trainLevels.length ? trainLevels[trainLevels.length - 1] : 0;
   const trainLv = trainPick.spot === (spot && spot.id) && trainLevels.includes(trainPick.lv) ? trainPick.lv : trainLevels.length ? beatQuestTrainStartLv(trainLevels, trainPower) : undefined;
   const trainTarget = !beatQuestNoGear() && trainPick.spot === (spot && spot.id) ? trainPick.target : '';
   const pickTrain = (patch) => setTrainPick({ spot: spot.id, lv: trainLv, target: trainTarget, ...patch });
@@ -2336,8 +2350,8 @@ const BeatQuestMapScreen = ({ tier, party, trainDaily, adventureEquip, starter, 
           {spotOpen ? <div className="mhbq-train-options" data-beat-quest-train-options>
             <div className="mhbq-train-level" role="group" aria-label="修行の推奨レベル">
               <PlateButton thin aria-label="推奨レベルを下げる" disabled={trainLv <= spot.lo} onClick={() => pickTrain({ lv: trainLv - 1 })}>−</PlateButton>
-              <span aria-live="polite"><em className="lv">Lv.{trainLv}</em><small>Lv.{spot.lo}〜{spot.hi}</small></span>
-              <PlateButton thin aria-label="推奨レベルを上げる" disabled={trainLv >= spot.hi} onClick={() => pickTrain({ lv: trainLv + 1 })}>＋</PlateButton>
+              <span aria-live="polite"><em className="lv">Lv.{trainLv}</em><small>{trainTop > spot.lo ? `Lv.${spot.lo}〜${trainTop}` : `Lv.${spot.lo} だけ`}</small></span>
+              <PlateButton thin aria-label="推奨レベルを上げる" disabled={trainLv >= trainTop} onClick={() => pickTrain({ lv: trainLv + 1 })}>＋</PlateButton>
             </div>
             <BeatQuestForceNote lv={trainLv} party={party} starter={starter} equip={adventureEquip} />
             <p data-beat-quest-train-song>曲：ランダム</p>
