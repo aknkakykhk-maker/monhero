@@ -22,7 +22,7 @@ const plans = {
     photos:[[9,'wave'],[20,'return'],[26,'again'],[33,'seven'],[36,'finish']], duration:37
   }
 };
-async function record(load,ep,w,h) {
+async function record(load,ep,w,h,reference=null) {
   const page = await load(ep,w,h);
   const plan = plans[ep], name = ep+'-'+w+'x'+h;
   await page.clock.install({ time:new Date('2026-12-27T00:00:00Z') });
@@ -98,17 +98,29 @@ async function record(load,ep,w,h) {
       let raw='';
       const bytes=new Uint8Array(pcm.buffer);
       for(let k=0;k<bytes.length;k+=8192) raw += String.fromCharCode(...bytes.subarray(k,k+8192));
-      return {peak,notes:cues.length,raw:btoa(raw)};
+      return {peak,notes:cues.length,cues,raw:btoa(raw)};
     },plan.duration);
     assert(wav.peak>.01 && wav.peak<1 && wav.notes>2);
-    fs.writeFileSync(sound,Buffer.from(wav.raw,'base64'));
-    execFileSync('ffmpeg',['-nostdin','-loglevel','error','-y','-i',silent,'-f','s16le','-ar','48000','-ac','1','-i',sound,
-      '-map','0:v','-map','1:a','-map_metadata','-1','-c:v','copy','-c:a','aac','-b:a','96k','-movflags','+faststart',movie]);
+    assert.equal(wav.notes,ep===29 ? 4 : 23);
+    // 縦も実際に操作して合図を照合。わずかな合成の差を避けるため、音声は横と同じものを使う。
+    if (reference) {
+      assert.equal(reference.cues.length,wav.cues.length);
+      wav.cues.forEach(([at,pitch,volume],i)=>{
+        const [time,frequency,gain]=reference.cues[i];
+        assert.deepEqual([pitch,volume],[frequency,gain]);
+        assert(Math.abs(at-time) < 1/fps);
+      });
+    } else fs.writeFileSync(sound,Buffer.from(wav.raw,'base64'));
+    const input=reference ? ['-i',reference.movie] : ['-f','s16le','-ar','48000','-ac','1','-i',sound];
+    const encode=reference ? ['-c:a','copy'] : ['-c:a','aac','-b:a','96k'];
+    execFileSync('ffmpeg',['-nostdin','-loglevel','error','-y','-i',silent,...input,
+      '-map','0:v','-map','1:a','-map_metadata','-1','-c:v','copy',...encode,'-movflags','+faststart',movie]);
     const {streams:[v,a]} = JSON.parse(execFileSync('ffprobe',['-loglevel','error','-show_streams','-of','json',movie]));
     assert.deepEqual([v.width,v.height,+v.nb_frames,v.codec_name,a.codec_name],[w,h,plan.duration*fps,'h264','aac']);
     assert(Math.abs(+v.duration-Number(a.duration))<.05);
     execFileSync('ffmpeg',['-nostdin','-v','error','-xerror','-i',movie,'-f','null','-']);
     console.log(name+'　'+v.nb_frames+'コマ・鈴'+wav.notes+'音・再読込合格');
+    return {movie,cues:wav.cues};
   } finally {
     if (!pipe.stdin.writableEnded) pipe.stdin.end();
     await page.close();
@@ -119,6 +131,7 @@ run(async load=>{
   fs.mkdirSync(target,{recursive:true});
   for (const ep of [29,30]) {
     if (process.argv[2] && Number(process.argv[2])!==ep) continue;
-    for(const [w,h] of [[844,390],[390,844]]) await record(load,ep,w,h);
+    const horizontal=await record(load,ep,844,390);
+    await record(load,ep,390,844,horizontal);
   }
 }).catch(e=>{console.error(e);process.exit(1);});
