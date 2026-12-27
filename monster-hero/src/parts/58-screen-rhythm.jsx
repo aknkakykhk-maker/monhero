@@ -1241,10 +1241,30 @@ function RhythmMonstersScreen({
   );
 }
 
+// 物の名前。狭い所では「（」の前と「虹の」の後でだけ折る
+const rhythmPrizeName = (r) => String(rfRewardName(r) || '').replace('虹のプ', '虹の|プ').replace('（', '|（').split('|').map((t, n) => <span key={n} className="inline-block">{t}</span>);
 // もらえる物の並び(絵・名前・数)。名前が長い時は「（」の前で折る
 const RhythmPrizeItems = ({ items }) => (
-  <div className="items">{items.map((r, i) => <span key={i} className="it"><i aria-hidden="true"><RfRewardArt reward={r} size={30}/></i><span><small>{String(rfRewardName(r) || '').split(/(?=（)/).map((t, n) => <span key={n} className="inline-block">{t}</span>)}</small><b>×{r.amount.toLocaleString()}</b></span></span>)}</div>
+  <div className="items">{items.map((r, i) => <span key={i} className="it"><i aria-hidden="true"><RfRewardArt reward={r} size={30}/></i><span><small>{rhythmPrizeName(r)}</small><b>×{r.amount.toLocaleString()}</b></span></span>)}</div>
 );
+// 順位ごとの報酬。もらえる物は、受け取る時の窓(RhythmEventRewardModal)と同じ絵・名前・数
+//   どの順位も種類が同じなら、絵と名前は上に1回だけ出して、下は数だけの1行にする(見比べやすく)。違う時は、順位ごとに絵・名前・数
+//   5位ずつの組にして、低い横の画面では左右に並べる(縦では、2組目の見出しは出さない)
+const RhythmRewardRanks = ({ rows }) => {
+  const kinds = (row) => row.items.map((r) => `${r.type}:${r.itemId || ''}`).join('|');
+  if (!rows.length) return null;
+  if (!rows.every((row) => kinds(row) === kinds(rows[0]))) return <ul>{rows.map((row) => <li key={row.rank} aria-label={`${row.rank}位 ${row.label}`}><b>{row.rank}位</b><RhythmPrizeItems items={row.items}/></li>)}</ul>;
+  const groups = [];
+  rows.forEach((row, i) => { if (i % 5 === 0) groups.push([]); groups[groups.length - 1].push(row); });
+  return (
+    <div className="ranks" data-rhythm-reward-table style={{ '--n': rows[0].items.length }}>
+      {groups.map((group, g) => <div key={g}>
+        <div className="hd" aria-hidden="true"><span/>{group[0].items.map((r, i) => <span key={i}><i><RfRewardArt reward={r} size={30}/></i><small>{rhythmPrizeName(r)}</small></span>)}</div>
+        {group.map((row) => <div key={row.rank} className="row" role="img" aria-label={`${row.rank}位 ${row.label}`}><b>{row.rank}位</b>{row.items.map((r, i) => <span key={i}>×{r.amount.toLocaleString()}</span>)}</div>)}
+      </div>)}
+    </div>
+  );
+};
 // もらえる物の1行(順位や条件 → 絵・名前・数)。数はギフトに届く物と同じ(rhythmEventGiftRewards)
 const RhythmPrizeRow = ({ label, note, items, ...rest }) => (
   <div {...rest} className="mh-rj-row">
@@ -1853,10 +1873,7 @@ function RhythmRankingScreen({
               {eventRewardsByDivision.map(({division,ranks})=>(
                 <div key={division.id} data-rhythm-event-reward-division={division.id} className="mh-win-slab">
                   <p className="nm">{division.songId?(division.lockedText||rhythmSongFullName(division.song)||division.songId):(eventWeekly?'その週の累計スコア':'総合（対象曲の合計）')}</p>
-                  <ul>
-                    {/* もらえる物は、受け取る時の窓(RhythmEventRewardModal)と同じ絵・名前・数 */}
-                    {ranks.map(({rank,reward})=><li key={rank} aria-label={`${rank}位 ${rhythmEventRewardText(reward)}`}><b>{rank}位</b><RhythmPrizeItems items={rhythmEventGiftRewards({event:rewardEvent,prizes:[{reward}]})}/></li>)}
-                  </ul>
+                  <RhythmRewardRanks rows={ranks.map(({rank,reward})=>({rank,label:rhythmEventRewardText(reward),items:rhythmEventGiftRewards({event:rewardEvent,prizes:[{reward}]})}))}/>
                 </div>
               ))}
               {/* 参加報酬。入賞しなくてももらえるので、順位の表とは分けて出す */}
