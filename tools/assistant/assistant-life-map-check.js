@@ -18,6 +18,7 @@
 //   ⑨ カード部屋の 1.5倍を使い切った助手も HOME と地図に出て「済」の印(2026-11-08 社長「HOMEも地図も出す」)
 const { eachPage } = require('../browser/each-page'); // 大きさ・場面ごとの回を同時に進める(待ちが重なるだけ。確かめる項目は同じ・2026-12-06 ブラウザ検査の見直し)
 const http = require('http'), path = require('path'), fs = require('fs');
+const { settleClock } = require('./life-clock');
 const root = path.resolve(__dirname, '..', '..'); let PORT = 0; // 番号は空いている物を使う(固定だと、並べて回した時に後の方が EADDRINUSE で落ちる)
 const SHOTS = process.argv.includes('--shots');
 const shotDir = path.join(root, 'docs/progress/assistant-peer/shots/lifemap');
@@ -99,7 +100,7 @@ const ALL_HOME = { groups: [], solo: Object.fromEntries(['mua', 'kiki', 'momosuk
     const T = `[${v.name}] `;
     const page = await browser.newPage({ viewport: { width: v.w, height: v.h }, deviceScaleFactor: 1 });
     // LIFE_CLOCK=2026-12-14T09:21:00+09:00 … 時刻を決めて開く(「いつもの」の顔ぶれと地図の絵はその時刻の様子で決まる。CI と手元で時刻が違うと結果が変わるのを再現するため)
-    if (process.env.LIFE_CLOCK) await page.clock.install({ time: new Date(process.env.LIFE_CLOCK) });
+    await settleClock(page); // 時刻の変わり目をまたがない(life-clock.js)。LIFE_CLOCK もここで効く
     // LIFE_CPU=4 … CPU を何倍遅くするか(CI の遅い機械のまね)
     if (Number(process.env.LIFE_CPU) > 1) { const cdp = await page.context().newCDPSession(page); await cdp.send('Emulation.setCPUThrottlingRate', { rate: Number(process.env.LIFE_CPU) }); }
     page.on('pageerror', e => errors.push(`${v.name}: ${e.message}`));
