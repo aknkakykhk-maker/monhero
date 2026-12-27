@@ -1704,7 +1704,7 @@ const BeatQuestPolishField = ({ b, pred, fp, active, icons, wide, onPred, onHurt
       <div className="bqp-sub">
         {b.run && b.run.foes.length > 1 ? <span data-beat-quest-run className="steps" role="img" aria-label={`${b.run.foes.length}戦のうち${b.run.step + 1}戦目`}>{b.run.foes.map((_, k) => <i key={k} className={k < b.run.step ? 'done' : k === b.run.step ? 'now' : ''} />)}</span> : null}
         {weak.length ? <span className="tag">苦手{weak.map((w) => <BeatQuestEl key={w} el={w} s />)}</span> : null}
-        {timed ? <span className={`tag${b.round >= beatQuestRoundsOf(b) ? ' down' : ''}`} data-beat-quest-rounds>{b.round >= beatQuestRoundsOf(b) ? '最後のターン' : 'ターン'} {b.round}/{beatQuestRoundsOf(b)}</span> : null}
+        {timed ? <span className={`tag${b.round >= beatQuestRoundsOf(b) ? ' last' : ''}`} data-beat-quest-rounds>{b.round >= beatQuestRoundsOf(b) ? '最後' : 'ターン'} <b>{b.round}/{beatQuestRoundsOf(b)}</b></span> : null}
         {marks.map((x, k) => <span key={k} className={`tag ${x.k}`}>{x.t}</span>)}
         {b.killed && beatQuestBossOverkill(b) ? <span data-beat-quest-overkill className="tag up">撃破! 残り{Math.max(0, beatQuestRoundsOf(b) - b.round + 1)}ターンで上乗せ</span> : null}
         {stack ? next : null}
@@ -3195,6 +3195,7 @@ const BeatQuestBattle = ({ st, onBack, onPlay, onLapMap = null }) => {
     if (b.over && b.run && b.run.ended) { BEAT_QUEST_TURN_LIVE.back = false; if (typeof BEAT_QUEST_SCENE_SEEN.onEnd === 'function') BEAT_QUEST_SCENE_SEEN.onEnd(); return; } // 遠征の終わり: 合計の札は結果の画面が出す
     if (!beatQuestPolishOn() && !sceneEx) setTotal(true); if (BEAT_QUEST_TURN_LIVE.back) { BEAT_QUEST_TURN_LIVE.back = false; setEntering(true); } };
   const notesReady = !!(now && !b.over && !sceneWant && !scene && !total);
+  React.useLayoutEffect(() => { beatQuestSetChoosing(notesReady); return () => beatQuestSetChoosing(false); }, [notesReady]); // 技を選ぶ間だけ、戦いの曲を演奏と同じ大きさに
   // 次の演奏の曲を先に読む。技の場面の間は取り寄せだけ、選ぶ画面になったら広げる
   React.useEffect(() => { beatQuestSongWarm(b, !notesReady); }, [notesReady, sceneKey]);
   const noteToken = `${sceneKey}|${b.round}|${now ? now.who + ':' + now.i : ''}`;

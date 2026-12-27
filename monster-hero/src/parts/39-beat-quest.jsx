@@ -420,29 +420,35 @@ const beatQuestSummarize = (cfg, live, result) => {
 // ── ビートクエストの曲(2026-12-13 r1213-005 社長「ビートクエスト自体は独自のコンテンツぐらいな意味合いで音楽とかも変えたほうがいい」→ 選択「今ある曲を割り当てる」) ──
 // クエストの画面(RHYTHM_QUEST)のあいだ、場面ごとに BGM の曲を替える。鳴らすのは 60-app.jsx の BGM の決め方(bgmKeyForState)で、
 //   ほかの画面と同じ playBGM の道(長い曲は区切って鳴らす・音量は BGM の音量)を通る。お話の曲は data/assistants.js の BEAT_QUEST_STORY_BGM
-//   home … クエストの画面(今週のボス・編成) / map … 物語の地図・修行の場 / minion … 手下・エリート・ミミックとの戦い /
-//   boss … ボス(話の山場・土地の主・今週のボス)との戦い / win・lose … 遠征が終わったときの短い曲(1回だけ・r1213-005 追記「一連の流れ」)
+//   home … クエストの画面(今週のボス・編成)と入口 / gear … 装備の画面(付け替え・持ち物・鍛冶場・合成・覚醒・図鑑)。入口と同じ曲なので、行き来しても途切れない /
+//   map … 物語の地図・修行の場(第1章の場所を選んでいる間は、39-beat-quest-story-sound.jsx の表が先) /
+//   minion … 手下との戦い / mid … エリート・ミミック・修行の場のボス / boss … ボス(話の山場・今週のボス)との戦い(新しい3曲・2026-12-27 社長 r1226-267。物語で初めて戦う時も、技を選ぶ間はこの曲 r1226-275) / moo … ムー / win・lose … 遠征が終わったときの短い曲(1回だけ・r1213-005 追記「一連の流れ」)
 //   場面が替わるときは 60-app.jsx が短くフェードしてつなぐ(BEAT_QUEST_BGM_FADE_MS)
-const BEAT_QUEST_BGM = Object.freeze({ home: 'melo_brand_new_sky', map: 'melo_emerald_rush', minion: 'senjou_no_shippuu', boss: 'original_boss', win: 'monsuc_win', lose: 'monsuc_lose' });
+const BEAT_QUEST_BGM = Object.freeze({ home: 'melo_emerald_rush', gear: 'melo_emerald_rush', map: 'melo_emerald_rush', minion: 'melo_first_clash', mid: 'melo_titans_march', boss: 'melo_fatebreaker', moo: 'original_boss', win: 'monsuc_win', lose: 'monsuc_lose' });
 const BEAT_QUEST_BGM_FADE_MS = 600;
-// 戦いの状態から曲の場面を決める(戦いが無ければ null)
+// ムーの3つの姿。曲は前のまま(2026-12-27 社長「ムーはムーの曲を残す」r1226-267)。名前は3つとも同じ「ムー」なので、見た目の印で見分ける
+const BEAT_QUEST_MOO_LOOKS = Object.freeze(['BqMoo', 'BqAwakeMoo', 'BqFadingMoo']);
+// 戦いの状態から曲の場面を決める(戦いが無ければ null)。何戦目かでは決めず、敵に付いている印だけで分ける
 const beatQuestBattleBgmScene = (b) => {
   if (!b) return null;
   // 今週のボスの「4ラウンドが終わった」(time)はダメージ競争の終わりなので勝ちの曲。物語・修行の主の time は倒せなかった = 負けの曲
   const weekly = typeof BEAT_QUEST_TURN_BOSSES !== 'undefined' && BEAT_QUEST_TURN_BOSSES.some((x) => x.id === b.bossId);
   if (b.over && (!b.run || b.run.ended)) return b.over === 'win' || (b.over === 'time' && weekly) ? 'win' : 'lose';
-  return b.foe && b.foe.kind === 'boss' ? 'boss' : 'minion';
+  const kind = b.foe && b.foe.kind;
+  if (kind === 'boss') return BEAT_QUEST_MOO_LOOKS.includes(b.foe.look) ? 'moo' : /^bq_train_/.test(b.foe.id || b.bossId || '') ? 'mid' : 'boss';
+  return kind === 'elite' || kind === 'mimic' ? 'mid' : 'minion';
 };
 let beatQuestBgmSceneNow = 'home';
 const beatQuestBgmListeners = new Set();
-// gear … 装備の画面(付け替え・持ち物・鍛冶場・合成・覚醒・図鑑)。曲を替えず、入口(RHYTHM_HUB)と同じ曲を続ける(社長 12/15「装備画面はそのままビートクエストのデフォルトの音楽のままがいい」)。
-//   beatQuestBgmKey が null を返し、60-app.jsx の決め方は入口と同じ表(BGM_STATE_MAP の RHYTHM_QUEST = モード選びの曲)へ進む。旧ダンジョンの装備の画面は RHYTHM_DUNGEON なので今のまま
-const BEAT_QUEST_BGM_KEEP_HUB = Object.freeze(['gear']);
-const beatQuestSetBgmScene = (scene) => {
-  const k = BEAT_QUEST_BGM[scene] || BEAT_QUEST_BGM_KEEP_HUB.includes(scene) ? scene : 'home';
-  if (beatQuestBgmSceneNow === k) return;
-  beatQuestBgmSceneNow = k;
-  beatQuestBgmListeners.forEach((f) => { try { f(k); } catch (_) { /* 曲が替わらないだけ */ } });
+// 曲が替わるきっかけ(場面・地図で選んだ場所・見返している技)を1つの文字にまとめ、替わった時だけ 60-app.jsx の曲の決め方を走り直させる
+const beatQuestBgmTag = () => [beatQuestBgmSceneNow, beatQuestMapSpot ? `${beatQuestMapSpot.no}${beatQuestMapSpot.won ? 'w' : ''}` : '', beatQuestViewScene || '', beatQuestStoryGap ? 'gap' : '', beatQuestLookSong || ''].join('|');
+const beatQuestBgmTell = () => { const tag = beatQuestBgmTag(); beatQuestBgmListeners.forEach((f) => { try { f(tag); } catch (_) { /* 曲が替わらないだけ */ } }); };
+// 戦いの間のお話を閉じてから、次の敵が出るまでのわずかな間。まだ前の(倒した)敵のままなので、前の戦いの曲を鳴らさない(ボスの曲の頭に、手下の曲が一瞬だけ混ざっていた)
+let beatQuestStoryGap = false;
+const beatQuestSetBgmScene = (scene, over = false) => {
+  const k = BEAT_QUEST_BGM[scene] ? scene : 'home', gap = beatQuestStoryGap && over;
+  if (beatQuestBgmSceneNow === k && beatQuestStoryGap === gap) return;
+  beatQuestBgmSceneNow = k; beatQuestStoryGap = gap; beatQuestBgmTell();
 };
-const beatQuestBgmKey = () => (BEAT_QUEST_BGM_KEEP_HUB.includes(beatQuestBgmSceneNow) ? null : BEAT_QUEST_BGM[beatQuestBgmSceneNow] || BEAT_QUEST_BGM.home);
+const beatQuestBgmKey = () => (beatQuestLookSong ? beatQuestLookSong : beatQuestStoryGap ? BEAT_QUEST_HUSH : beatQuestViewScene ? BEAT_QUEST_BGM[beatQuestViewScene] : (beatQuestBgmSceneNow === 'map' && beatQuestMapBgm()) || BEAT_QUEST_BGM[beatQuestBgmSceneNow] || BEAT_QUEST_BGM.home);
 

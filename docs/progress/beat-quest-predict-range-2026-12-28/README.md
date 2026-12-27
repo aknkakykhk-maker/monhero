@@ -16,3 +16,7 @@
 撮り直し: `node tools/mode/beat-quest-pick-shots.js --out <dir> --ep 3 --avg 72 --hp 340 [--open]` / 守り `--foe [--all] --davg 60 --mhp 60 [--open]`
 検査: `node tools/mode/beat-quest-predict-check.js`(「○%以上」は、その成績でちょうど倒せる・耐えられ、1%下ではそうならない)
 保存の一覧(`beat-quest-commit-check.js` の FREE)へ1行足した理由: 無くても平均の印が出ないだけで、戦いの結果のまとめ書きに入れると、これが書けない時に結果の保存まで止まるため(窓口 OK)。体験版の公開の時に消すキーの名簿にも入る
+
+## 横の低い画面(568×320)の直し
+
+`5-yoko-hikui.jpg`: 左から 直す前(ダメージの札が「次の攻撃」の数と敵の足を隠す)・直した後・敵の番。

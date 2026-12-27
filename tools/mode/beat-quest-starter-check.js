@@ -19,7 +19,10 @@ const ctx = { console };
 vm.createContext(ctx);
 const ally = read('monster-hero/data/ally-monsters.js');
 const imgNames = [...new Set(ally.match(/\b[A-Z][A-Z0-9_]*_(?:IMG|ICON|FACE_ICON|URL)\b/g) || [])];
-vm.runInContext(`${imgNames.map((n) => `var ${n} = '${n}';`).join('\n')}\n${ally}\n${read('monster-hero/data/assistant-masmon-techs.js')}\n${read(P + '39-beat-quest-turn.jsx')}\n${read(P + '39-beat-quest-weapon.jsx')}\n${read(P + '39-beat-quest.jsx')}\n${pure}
+vm.runInContext(`${imgNames.map((n) => `var ${n} = '${n}';`).join('\n')}\n${ally}\n${read('monster-hero/data/assistant-masmon-techs.js')}\n${read(P + '39-beat-quest-turn.jsx')}\n${read(P + '39-beat-quest-weapon.jsx')}\n${read(P + '39-beat-quest.jsx')}\n${/^const beatQuestExpAtLv = .*$/m.exec(read(P + '39-beat-quest-auto.jsx'))[0]}\n${pure}
+${/^const beatQuestStarterJoinSave = [\s\S]*?^\}\);$/m.exec(read(P + '80-screen-rhythm-quest.jsx'))[0]}
+var STORE_NOW = null; var BEAT_QUEST_STORE = { update: (f) => { const p = f(STORE_NOW); if (p) STORE_NOW = { ...STORE_NOW, ...p }; return !!p; } }, beatQuestLookAskMark = (p) => p;
+this.J = { save: beatQuestStarterJoinSave, set: (s) => { STORE_NOW = s; }, get: () => STORE_NOW, at: beatQuestExpAtLv, lv: (x) => beatQuestLevelOf(x).lv };
 this.Z = { BEAT_QUEST_STARTER_KEY, BEAT_QUEST_STARTER_MATES, BEAT_QUEST_FEW_MUL, BEAT_QUEST_SPECIES, beatQuestStarterChoices, beatQuestStarterMatesOf, beatQuestNormalizeStarter, beatQuestStarterLocked,
   beatQuestStarterJoinFor, beatQuestFieldParty, beatQuestStarterParty, beatQuestStarterLineOk, beatQuestStarterFill, beatQuestTurnStart, beatQuestNormalizeParty, beatQuestWeaponSpecies, BEAT_QUEST_STARTER_TRAIT };`, ctx);
 const Z = ctx.Z;
@@ -60,6 +63,12 @@ const party0 = Z.beatQuestNormalizeParty({ members: [{ sp: 'Mocchi', exp: 50 }, 
 const party = Z.beatQuestStarterParty(party0, 'Eiki');
 ok('相棒を選んだ隊: 左が相棒・中と右が仲間・経験値はしまい場所から', same(party.members.map((m) => m.sp), ['Eiki', 'Tiger', 'Suezo']) && party.members[0].exp === 120 && party.members[1].exp === 30 && party.members[2].exp === 0);
 ok('しまい場所(ほかの子の経験値)は消さない', party.bank && party.bank.Mocchi === 50 && party.bank.Eiki === 120);
+// 仲間が入る時の Lv(社長 r1226-362・相棒より1つ低い)
+{ const J = ctx.J, join = (pickExp, bank, list, st = s0) => { J.set({ starter: st, party: Z.beatQuestStarterParty(Z.beatQuestNormalizeParty({ members: [], bank: { Eiki: pickExp, ...bank } }), 'Eiki') }); J.save(list); return J.get(); }, exp = (s, sp) => s.party.members.find((m) => m.sp === sp).exp;
+  const a = join(J.at(6) + 7, {}, ['Tiger']); ok('仲間は相棒より1つ低い Lv の、始まりの経験値で入る(まだ入っていない2体目は変わらない)', J.lv(exp(a, 'Tiger')) === 5 && exp(a, 'Tiger') === J.at(5) && a.party.bank.Tiger === J.at(5) && exp(a, 'Suezo') === 0 && exp(a, 'Eiki') === J.at(6) + 7);
+  const b = join(0, {}, ['Tiger', 'Suezo']); ok('Lv.1 の相棒なら、仲間も Lv.1', exp(b, 'Tiger') === 0 && exp(b, 'Suezo') === 0 && b.starter.joined.length === 2);
+  const c = join(J.at(4), { Tiger: J.at(9) + 3, Mocchi: 50 }, ['Tiger', 'Suezo']); ok('育てた仲間の経験値は減らない・まとめて入る時も同じ計算・ほかの経験値は消えない', exp(c, 'Tiger') === J.at(9) + 3 && exp(c, 'Suezo') === J.at(3) && c.party.bank.Mocchi === 50);
+  J.set({ ...a, party: { ...a.party, members: a.party.members.map((m) => (m.sp === 'Eiki' ? { ...m, exp: J.at(12) } : m)) } }); J.save(['Tiger']); ok('もう入っている仲間は、2回目の保存でも、相棒が育った後でも変わらない', exp(J.get(), 'Tiger') === J.at(5) && J.get().party.bank.Tiger === J.at(5)); }
 const f0 = Z.beatQuestFieldParty(party, s0), f1 = Z.beatQuestFieldParty(party, s1), f2 = Z.beatQuestFieldParty(party, s2);
 ok('戦いに出る隊: 相棒だけ → 2体 → 3体(そろったら隊そのまま)', same(f0.members.map((m) => m.sp), ['Eiki']) && same(f1.members.map((m) => m.sp), ['Eiki', 'Tiger']) && f2 === party && Z.beatQuestFieldParty(party, null) === party);
 { const boss = { id: 'tb', sp: 'Golem', name: 'ゴーレム', hp: 3000, atk: 1, speed: 1, kind: 'minion' }, eq = { gear: { items: [] }, loadout: {} };
