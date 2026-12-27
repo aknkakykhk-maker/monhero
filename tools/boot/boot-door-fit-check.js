@@ -12,6 +12,8 @@
 //  ⑦ 枠と円盤石の絵が遅い・届かない時も、最初の描画から今の枠と円盤石(HTML に直に入れた小さい版)が出て、前の形の輪や無地の丸は出ない(2026-12-27 社長「最初古い画像が出る」)。
 //     数字と同じだけ光が伸び、起動が絵を待たない。片方だけ本物に替えない。遅れて届いたら本物に替わる(2026-12-26 ぽっけの点検)
 //  ⑧ お正月の横長・四角の絵で、3体の顔と題字が、画面の外や円盤石の下に入らない(横・タブレット横・折りたたみ・PC)
+//  ⑨ 正方形に近い画面(折りたたみを開いた時など)で、どの絵でも題字が円盤石の枠に隠れない(2026-12-27 実機で「HERO」に円盤石がかぶっていた)。読み込みの画面と、読み終わった画面の両方
+//  ⑩ 押せるようになった後の「TAP TO START」の板と、円盤石の枠・版の字が重ならない(2026-12-27 実機の縦長の画面で枠の下が隠れていた。横のスマホは、わざと重ねる)
 // 安全域(env)と 100svh は、配る index.html の中で実機の値に書き換えて再現する。実機の WebKit が、はみ出した所を本当に描くかはここでは分からない
 require('./first-tap').byHand(); // 「画面をタップ」が出ている形を見る
 const path = require('path'), fs = require('fs'), http = require('http');
@@ -38,6 +40,9 @@ const LAND = [
   { name: 'タブレット横1024×768', w: 1024, H: 768, h: 768, shape: 'wide' }, { name: 'タブレット横1180×820', w: 1180, H: 820, h: 820, shape: 'wide' },
   { name: '折りたたみ横1104×884', w: 1104, H: 884, h: 884, shape: 'square' }, { name: '四角1000×1000', w: 1000, H: 1000, h: 1000, shape: 'square' },
 ];
+// 正方形に近い画面(折りたたみを開いた時など)。題字の下の先(四角の絵の中の割合。ふだんの絵は縦の絵)と、切れてはいけない頭の上
+const NEAR = { xmas: { top: 0, logo: 0.99 }, halloween: { top: 0.02, logo: 0.945 }, classic: { top: 0, logo: 0.655 }, newyear: { top: 0.13, logo: 0.935 } };
+const FOLD = [[600, 640], [600, 720], [717, 751], [800, 730], [884, 930], [884, 1080], [900, 820], [1104, 884]].map(([w, h]) => ({ name: `正方形に近い${w}×${h}`, w, H: h, h, near: true }));
 
 (async () => {
   const server = http.createServer((req, res) => {
@@ -64,7 +69,7 @@ const LAND = [
       await ctx.addCookies([{ name: 'sa', value: `${c.top || 0}_${c.bottom || 0}_${h}`, domain: 'localhost', path: '/' }]);
       await ctx.route((u) => u.hostname !== 'localhost', (r) => r.abort());
       // 静的な画面だけを見る時は、本体を届けない(早く済む)
-      if (!whole) await ctx.route(/game-system\.compiled|\/monster-hero\/game\//, (r) => r.abort());
+      if (!whole) await ctx.route(/game-system\.compiled|\/monster-hero\/game\//, () => {}); // 返事をしない(断ると「読み込みに失敗しました」の画面に替わる)
       await ctx.addInitScript(quietBootSeed());
       await ctx.addInitScript(([a, app, sw, sh]) => {
         Object.defineProperty(navigator, 'standalone', { value: app, configurable: true });
@@ -88,10 +93,23 @@ const LAND = [
         check(`${label}: 枠の絵が2枚とも出て、円盤石と中心がそろう`, f.off.every((v) => v < 0.6) && f.size[0] > 0 && f.size[0] === f.size[1], f);
         await page.locator('#root .bd-tap').waitFor({ timeout: 90000 }); m = await measure(page, '#root .is-door'); }
       const ih = m.art.b - m.art.t, at = (p) => m.art.t + ih * p;
-      if (tall) {
+      if (tall && !c.near) { // スマホとタブレットの縦(縦の絵)。正方形に近い画面は下の c.near で見る
         check(`${label}: 絵の上が切れない・左右も切りすぎない`, at(ART[art].top) >= -0.5 && m.art.l >= -w * 0.02 && m.art.r <= w * 1.02, m.art);
         check(`${label}: 題字と円盤石が重ならない`, at(ART[art].logo) <= m.seat.t + 1, [at(ART[art].logo), m.seat.t]);
         check(`${label}: 絵が小さくなりすぎない`, m.art.r - m.art.l >= w * 0.6, m.art);
+      }
+      // 押せるようになった後の「TAP TO START」の板。横のスマホだけは、高さが足りないので円盤石に重ねる作り
+      if (!(w > h && h < 620)) {
+        const plate = await page.evaluate((root) => {
+          const s = document.querySelector(root + ' .bd-slab'), had = s.querySelector('.bd-start'), b = had || s.appendChild(Object.assign(document.createElement('button'), { className: 'mhg-plate mhb-start bd-start', textContent: 'TAP TO START' }));
+          const r = b.getBoundingClientRect(), v = document.querySelector(root + ' .bd-ver').getBoundingClientRect(); if (!had) b.remove(); return { t: r.top, b: r.bottom, ver: v.top };
+        }, whole ? '#root .is-door' : '#loading.is-door');
+        check(`${label}: 「TAP TO START」の板に、円盤石の枠も版の字も隠れない`, plate.t - m.seat.b >= 4 && plate.ver - plate.b >= 4, [m.seat.b, plate]);
+      }
+      if (c.near) {
+        const n = NEAR[art];
+        check(`${label}: 題字が円盤石の枠に隠れない`, at(n.logo) <= m.seat.t + 1, [at(n.logo), m.seat.t]);
+        if (art !== 'classic') check(`${label}: 絵の上の顔が切れない・絵が小さくなりすぎない`, at(n.top) >= -0.5 && m.art.r - m.art.l >= w * 0.6, m.art);
       }
       if (c.shape) {
         const box = NEWYEAR_BOX[c.shape];
@@ -152,7 +170,7 @@ const LAND = [
   const COLD = [['光る枠だけ遅い', { lit: 'late' }], ['光る枠だけ届かない', { lit: 'none' }], ['枠も円盤石も届かない', { lit: 'none', unlit: 'none', disc: 'none' }]].flatMap(([n, l]) => [[320, 568], [844, 390]].map(([w, h]) => [n, l, w, h]));
   try {
     // クリスマスは本体まで通す(1つ数秒)。お正月・ハロウィン・クラシックは静的な画面で同じ決まりを見る。4つずつ同時に進める
-    const jobs = [...COLD.map((c) => () => cold(c)), ...LAND.map((c) => () => one(c, 'newyear', false)), ...CASES.map((c) => () => one(c, 'xmas', true)), ...['newyear', 'halloween', 'classic'].flatMap((a) => CASES.map((c) => () => one(c, a, false)))];
+    const jobs = [...FOLD.flatMap((c) => ['xmas', 'halloween', 'classic', 'newyear'].map((a) => () => one(c, a, false))), () => one(FOLD[4], 'xmas', true), () => one(FOLD[4], 'classic', true), () => one(FOLD[4], 'newyear', true), ...COLD.map((c) => () => cold(c)), ...LAND.map((c) => () => one(c, 'newyear', false)), ...CASES.map((c) => () => one(c, 'xmas', true)), ...['newyear', 'halloween', 'classic'].flatMap((a) => CASES.map((c) => () => one(c, a, false)))];
     const run = async () => { for (let j = jobs.shift(); j; j = jobs.shift()) await j().catch((e) => check('最後まで進める', false, String(e.message).slice(0, 200))); };
     await Promise.all([run(), run(), run(), run()]);
   } finally { await browser.close(); server.closeAllConnections(); server.close(); }

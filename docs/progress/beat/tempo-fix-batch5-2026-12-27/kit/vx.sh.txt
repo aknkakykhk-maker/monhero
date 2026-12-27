@@ -1,0 +1,2 @@
+d=$S/var/vx-$1; mkdir -p $d; node tools/mode/rhythm-chart-v3-generate.js --track wrath_of_the_thorn_king --output-dir $d --write --difficulty $3 --song-settings "$2" > $d/log.txt 2>&1 || tail -2 $d/log.txt
+node -e 'const r=require("./tools/mode/rhythm-chart-review.js"),fs=require("fs"),[d,j,D]=process.argv.slice(1);const L=r.loadAuthoring("wrath_of_the_thorn_king",{dir:d,difficulties:[D]});const c=L.charts[D],m=r.measureChart(c,L.audio,{difficulty:D});console.log(D,j,"Lv",m.level,"n",m.notes,"流れ",m.flowRatio,"跳び",m.jumpRate)' $d "$2" $3

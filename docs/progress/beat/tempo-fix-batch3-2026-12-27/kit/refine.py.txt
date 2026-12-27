@@ -1,0 +1,12 @@
+# 拍を打点の強い所へ寄せ直してから、広い窓でなめらかにする(速さがゆっくり変わる曲用): refine.py <c3.json> <窓(拍)>
+import json,numpy as np,os,sys
+S=json.load(open('songs.json'));f,w=sys.argv[1],int(sys.argv[2]);d=json.load(open(f));k=f[3:].rsplit('-',2)[0];s=np.array(d['s']);n=np.arange(len(s));z=np.load('cache/'+os.path.basename(S[k]['audio'])+'.npz');t,wt=z['t'],z['w'];m=wt>=np.median(wt);t,wt=t[m],np.minimum(wt[m],np.percentile(wt,95))
+for it in range(6):
+    b=np.interp(t,s,n);q=np.round(b*2)/2;r=(b-q)*np.median(np.diff(s));g=abs(r)<=(30 if it<2 else 18);x,y,W=q[g],t[g],wt[g];o=np.empty(len(s));off=np.interp(x,n,s)
+    for i in range(len(s)):
+        a=np.exp(-((x-i)/w)**2)*W*(1/(1+((y-off)/10)**2));u=x-i;v=y-off
+        if a.sum()<1e-3:o[i]=0;continue
+        c=np.polyfit(u,v,2,w=np.sqrt(a));o[i]=c[2]
+    s=s+np.convolve(np.pad(o,8,'edge'),np.ones(17)/17,'valid')
+print(k,'動いた幅',round(float((s-np.array(d['s'])).min()),1),round(float((s-np.array(d['s'])).max()),1),'速さ',[round(60000/float(v),1) for v in np.diff(s)[::24]])
+d['s']=[round(float(v),2) for v in s];json.dump(d,open('r'+f[1:],'w'))

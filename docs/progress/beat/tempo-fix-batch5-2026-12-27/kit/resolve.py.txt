@@ -1,0 +1,10 @@
+# resolve.py <ファイル>… … 食い違いを「相手だけの行 + こちらの行」で解く(行の頭の名前で見分ける)
+import re,sys
+key=lambda l:(re.match(r'\s*"?([\w:]+)',l) or [None,l])[1]
+for p in sys.argv[1:]:
+    s=open(p).read();n=0
+    def f(m):
+        global n
+        n+=1;o=m[1].splitlines(True);t=m[2].splitlines(True);K={key(l) for l in o}
+        ex=[l for l in t if key(l) not in K];print(p,'相手だけ',[key(l) for l in ex],'こちら',[key(l) for l in o],'相手',[key(l) for l in t]);return ''.join(ex+o)
+    s=re.sub(r'<<<<<<< [^\n]*\n(.*?)=======\n(.*?)>>>>>>> [^\n]*\n',f,s,flags=re.S);open(p,'w').write(s)

@@ -1,0 +1,7 @@
+// hthin.js <曲> <track> <marker> <数> [--write] … HELL の地上・1つだけの単発のうち、音の弱い物を抜く(4秒以上はなす・となりが400ms以内の所だけ)
+const fs=require('fs'),R=process.cwd()+'/tools/mode/',X=require(R+'rhythm-held-cross.js'),F='monster-hero/data/rhythm-mode.js',[id,tr,mk,k]=process.argv.slice(2),N=Array.from(X.loadCharts().chartOf(id,'HELL').notes),au=JSON.parse(fs.readFileSync(`${R}authoring/${tr}-v3-audio.json`));
+const T=[...new Set(N.map(n=>n.timeMs))],st=t=>Math.max(0,...au.onsets.filter(o=>Math.abs(o.timeMs-t)<=30).map(o=>o.strength)),out=[];
+const C=N.filter(n=>n.type==='TAP'&&!n.monsterSlot&&!(n.skyHeight>0)&&N.filter(x=>Math.abs(x.timeMs-n.timeMs)<=5).length===1).filter(n=>{const i=T.indexOf(n.timeMs);const p=n.timeMs-T[i-1],q=T[i+1]-n.timeMs;return p<=400&&q<=400&&(!process.env.FAST||p<=95||q<=95);}).map(n=>({n,s:st(n.timeMs)})).sort((a,b)=>a.s-b.s);
+for(const c of C){if(out.length>=+k)break;if(out.some(o=>Math.abs(o.n.timeMs-c.n.timeMs)<(+process.env.APART||4000)))continue;out.push(c);}
+console.log(id,'抜く',out.map(o=>`${o.n.timeMs}(${o.s.toFixed(2)})`).join(' '));
+if(process.argv.includes('--write')){let s=fs.readFileSync(F,'utf8');const a=s.indexOf(`// <${mk}-notes>`),e=s.indexOf(`// </${mk}-notes>`);let B=s.slice(a,e);for(const {n} of out){const re=new RegExp(`t\\(${n.timeMs},${n.subLane},[^()]*\\),?`,'g'),h=B.match(re);if(!h||h.length!==1)throw Error(n.timeMs+' '+h);B=B.replace(re,'');}fs.writeFileSync(F,s.slice(0,a)+B+s.slice(e));}

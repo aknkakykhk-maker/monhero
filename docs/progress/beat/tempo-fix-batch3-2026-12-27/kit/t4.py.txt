@@ -1,0 +1,22 @@
+# 曲の速さを、窓ごとに(20秒・10秒ずらし)。8分の格子への集まりが、でたらめの何倍か
+import json,os,sys,numpy as np
+S=json.load(open('songs.json'))
+def g(t,w,bpm):
+    q=30000/bpm;p=np.sort(t%q);n=int(np.ceil(q/2));h=np.bincount((p/q*n).astype(int).clip(0,n-1),w,n);k=max(1,round(12/(q/n)));c=np.concatenate([h,h,h]);s=np.convolve(c,np.ones(2*k+1),'same')[n:2*n];return s.max()/w.sum()*q/((2*k+1)*q/n)
+V=np.arange(80,200,.1)
+for k in sys.argv[1:]:
+    z=np.load('cache/'+os.path.basename(S[k]['audio'])+'.npz');t,w=z['t'],z['w'];w=np.minimum(w,np.percentile(w,95));L=t[-1]/1000;print(k,'登録',S[k]['beats'][:3] and round(60000/S[k]['beats'][0],2),'長さ',round(L))
+    T=np.zeros(len(V));R=[]
+    for a in np.arange(0,L-12,12):
+        m=(t>=a*1000)&(t<(a+16)*1000);
+        if m.sum()<25:continue
+        x=np.array([g(t[m],w[m],v) for v in V]);T+=x/x.mean();i=np.argsort(-x);p=[]
+        for j in i:
+            if all(abs(V[j]-q)>1.5 for q in p):p.append(V[j])
+            if len(p)==4:break
+        R.append(f"{int(a)}:"+'/'.join(f'{q:.1f}' for q in p[:3])+f'({x.max():.1f})')
+    i=np.argsort(-T);p=[]
+    for j in i:
+        if all(abs(V[j]-q)>1.5 for q in p):p.append(V[j])
+        if len(p)==6:break
+    print('  全体',[f'{q:.1f}' for q in p]);print('  '+' '.join(R))

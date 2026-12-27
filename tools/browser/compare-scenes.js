@@ -33,6 +33,9 @@ const lifeOpen = async (s) => {
 // 助手ライフの部屋: 家を開いて、いちばん上の部屋を押す
 const lifeRoom = async (s) => {
   if (!(await lifeOpen(s))) return false;
+  // 新しい家「今のふたり」(2026-12-27 r1226-160)では、8人の部屋が並ぶ家の絵は「みんなの部屋」の中。main が前の家でも、同じ部屋を比べる
+  await s.page.evaluate(() => { const b = !document.querySelector('[data-assistant-life-room]') && [...document.querySelectorAll('[data-lfn="now"] [data-lfn-rooms], [data-lfn="now"] [data-assistant-life-today-act="rooms"]')].find((x) => x.getClientRects().length); if (b) b.click(); });
+  await s.page.waitForTimeout(400);
   const ok = await s.page.evaluate(() => { const b = document.querySelector('[data-assistant-life-room]'); if (b) b.click(); return !!b; });
   await s.wait(1200);
   return ok;

@@ -45,7 +45,7 @@ const check = (name, ok, detail = '') => { console.log(`${ok ? 'OK' : 'NG'}: ${n
       await page.evaluate(() => {
         const host = document.createElement('div');
         host.id = 'sorashido-view-host';
-        host.style.cssText = 'position:fixed;inset:0;z-index:2147483000;background:#0f172a;overflow:hidden';
+        host.style.cssText = 'position:fixed;inset:0;z-index:94000;background:#0f172a;overflow:hidden';
         document.body.appendChild(host);
         const cards = [
           { id: 'a1', uid: 'a1', name: 'モッチ砲', type: 'atk', guts: 20 },

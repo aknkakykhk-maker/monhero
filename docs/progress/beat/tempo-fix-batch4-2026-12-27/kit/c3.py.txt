@@ -1,0 +1,7 @@
+import sys,json,numpy as np
+from curve import go,curve,hits
+k,b,ti=sys.argv[1],float(sys.argv[2]),int(sys.argv[3])
+k,z,s,p,zero,bt=go(k,b,ti);C=curve(s,p,zero);T=s[-1]/1000
+print(k,'始め',b,ti,'基準',round(60000/p,3),'頭',round(zero,1),'ばらつき',round(float(np.median(abs(bt-s))),1),'幅',min(c[1] for c in C),max(c[1] for c in C))
+print('  区間',[(int(a),hits(z,p,zero,C,a,a+T/6)[0]) for a in np.arange(0,T,T/6)]);m=60000/np.gradient(s);print('  速さ',[round(float(np.median(m[(s>=a*1000)&(s<(a+T/10)*1000)])),1) for a in np.arange(0,T,T/10)])
+json.dump(dict(p=p,zero=zero,C=C,s=[round(float(x),1) for x in s]),open(f'c3-{k}-{b:g}-{ti}.json','w'))
