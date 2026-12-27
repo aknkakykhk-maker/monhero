@@ -1669,7 +1669,7 @@ const BeatQuestGearScreenMain = ({ st: stRaw, story, onBack, onLap = null }) => 
         )}
         {filterOpen ? <BeatQuestGearFilter value={filter} count={hitCount} onApply={setFilter} onClose={() => setFilterOpen(false)} /> : null}
         {detailNode}
-        {armDetail && arms.some((w) => w.uid === armDetail) ? <BeatQuestArmDetail st={st} w={arms.find((w) => w.uid === armDetail)} onClose={() => setArmDetail('')} onGrow={beatQuestFarmOpen(story, 'plus') ? (uid) => { setArmDetail(''); setGrowArm(uid); setGrowTab('plus'); setGrowKind('weapon'); setGrowBack('inv'); setView('arms'); } : null} /> : null}
+        {armDetail && arms.some((w) => w.uid === armDetail) ? <BeatQuestArmDetail wide={wide} st={st} w={arms.find((w) => w.uid === armDetail)} onClose={() => setArmDetail('')} onGrow={beatQuestFarmOpen(story, 'plus') ? (uid) => { setArmDetail(''); setGrowArm(uid); setGrowTab('plus'); setGrowKind('weapon'); setGrowBack('inv'); setView('arms'); } : null} /> : null}
       </div>
     );
   }
@@ -1794,6 +1794,10 @@ const BeatQuestGearScreenMain = ({ st: stRaw, story, onBack, onLap = null }) => 
         </div> : null}
     </section>
   ) : null;
+  const techSheet = weaponTechOpen ? <BeatQuestTechSheet party={{ ...party, members: [m] }} equip={beatQuestEquipOf(st, useAdventure)} onClose={() => setWeaponTechOpen(false)} /> : null;
+  if (armsOn) return <><BeatQuestGearBoard st={st} m={m} story={story} stats={stats} mine={mine} gc={gc} gcByUid={gcByUid} storyLayout={storyLayout} baseGear={baseGear} party={party} who={who} pick={pick} setPick={(id) => { clearPick(); setPick(id); }}
+    head={<div className="mhqg-hd"><ScreenHead title={beatQuestLabTitle(story, '研究所', '装備')} onBack={onBack} backLabel="クエストへ" compact right={beatQuestGearHeadRight(<ChipButton data-beat-quest-gear-inv-open onClick={() => { clearPick(); setView('inv'); }}>持ち物{wide ? '' : ` ${st.gear.items.length + st.arms.items.length + ((st.weapons && st.weapons.items) || []).length}`}</ChipButton>)} /></div>}
+    onView={(v, uid) => { setDiff(null); if (v === 'grow') { setGrowArm(uid || ''); setGrowTab('plus'); setGrowKind('weapon'); setView('arms'); } else setView(v); }} onTech={() => setWeaponTechOpen(true)} onCombo={() => { clearPick(); setView('combo'); }} onLook={(step) => { setDiff(null); beatQuestLookAsk({ key, steps: [step] }); }} weekly={() => { clearPick(); setEquipMode('weekly'); }} />{techSheet}</>;
   const dnum = (v, unit = '') => (diff && v ? <em className={`num ${v > 0 ? 'up' : 'down'}`}>{v > 0 ? '▲' : '▼'}{Math.abs(v)}{unit}</em> : <em />);
   return (
     <div data-mh-screen data-beat-quest-gear="loadout" data-quest-equip-mode={useAdventure ? 'adventure' : 'weekly'} className="mhqg"><BeatQuestGearStyle />

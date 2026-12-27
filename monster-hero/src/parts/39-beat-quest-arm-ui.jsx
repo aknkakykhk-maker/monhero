@@ -63,30 +63,44 @@ const BeatQuestArmTile = ({ w, sp, on = false, bag = false, holder = null, isNew
     {!bag && beatQuestArmBest(sp, w) ? <i className="bqa-fav">得意</i> : null}
     {w.plus ? <i className="pl num">+{w.plus}</i> : null}
     {beatQuestArmStar(w) > 1 ? bag ? <i className="st num">★{beatQuestArmStar(w)}</i> : <i className="bqa-star">{'★'.repeat(beatQuestArmStar(w))}</i> : null}
+    <i className="tr num">{beatQuestWeaponTierRoman(w)}</i>
     {w.lock ? BQG_LOCK : null}
     {holder ? <BeatQuestFace className="own" m={holder} size={32} /> : null}
     {isNew ? <i className="dot" /> : null}
   </button>
 );
-// 持ち物で武器を押した時の詳細。持たせるのは装備の画面の枠から(防具・アクセの詳細と同じ)
-const BeatQuestArmDetail = ({ st, w, onClose, onGrow = null }) => {
+// 持ち物で武器を押した時の詳細(社長 r1226-315「窓が小さく字も細い」)。装備の画面と同じく絵を真ん中に置き、左右に育ち、下に技の札。持たせるのは装備の画面の枠から(防具・アクセの詳細と同じ)
+const BeatQuestArmDetail = ({ st, w, wide = false, onClose, onGrow = null }) => {
   const k = Object.keys(st.armWield).find((x) => st.armWield[x].includes(w.uid)), m = k ? st.party.members.find((x) => beatQuestMemberKey(x) === k) : null, sp = m ? m.sp : '';
-  const t = beatQuestArmTech(w, sp), star = beatQuestArmStar(w), u = typeof beatQuestUqOf === 'function' && beatQuestUqOf(w);
+  const t = beatQuestArmTech(w, sp), star = beatQuestArmStar(w), u = typeof beatQuestUqOf === 'function' && beatQuestUqOf(w), good = beatQuestFieldParty(st.party, st.starter).members.filter((x) => beatQuestArmBest(x.sp, w));
+  const cell = (label, v) => <div><span>{label}</span><b className="num">{v}</b></div>;
   return (
     <ModalSheet title="武器の詳細" onClose={onClose} dataProps={{ 'data-beat-quest-arm-detail': w.uid }}
-      footer={<div className="mhqg-d foot2"><ModalSheetButton back onClick={onClose}>閉じる</ModalSheetButton>{onGrow ? <ModalSheetButton kind="go" data-beat-quest-arm-detail-grow onClick={() => onGrow(w.uid)}>育てる</ModalSheetButton> : null}</div>}>
-      <BeatQuestGearStyle /><style>{BQA_CSS}</style>
-      <div className={`mhqg mhqg-d r${w.rarity}`} style={{ height: 'auto', background: 'none' }}>
-        <div className="top">
-          <BeatQuestArmTile w={{ ...w, lock: false }} sp="" bag />
-          <div className="nm"><b>{beatQuestArmItemName(w)}</b><span>{BEAT_QUEST_RARITY_BY_ID[w.rarity].name}・{beatQuestArmKindName(w)}{star > 1 ? `・★${star}` : ''}{w.plus ? `・+${w.plus}` : ''}</span><span>{k ? `${m ? m.name || beatQuestMonName(m.sp) : 'ほかの仲間'}が装備中` : '誰も持っていない'}</span></div>
-          {onGrow ? <div className="ops"><ChipButton data-beat-quest-arm-detail-lock className={w.lock ? 'on' : ''} aria-pressed={!!w.lock} onClick={() => void beatQuestArmLock(w.uid)}>鍵</ChipButton></div> : null}
-        </div>
-        {t ? <div className="fx"><p><i>技</i><span>{beatQuestArmName(w, sp)}</span></p><p><i>力</i><span style={JA_WRAP_STYLE}>{jaWrap(t.say)}{u ? <><br />{jaWrap(u.say)}</> : null}</span></p></div> : null}
+      footer={<div className="bqa-dt-ft"><BeatQuestSubButton data-beat-quest-arm-detail-close onClick={onClose}>閉じる</BeatQuestSubButton>{onGrow ? <><BeatQuestSubButton data-beat-quest-arm-detail-lock aria-pressed={!!w.lock} onClick={() => void beatQuestArmLock(w.uid)}>{w.lock ? '鍵を外す' : '鍵をかける'}</BeatQuestSubButton><BeatQuestGoButton data-beat-quest-arm-detail-grow onClick={() => onGrow(w.uid)}>育てる ▶</BeatQuestGoButton></> : null}</div>}>
+      <BeatQuestKitStyle /><style>{BQA_DETAIL_CSS}</style>
+      <div className={`bqa-dt r${w.rarity}${wide ? ' wide' : ''}`}>
+        <div className="top"><div className="col">{cell('装備ランク', beatQuestWeaponTierRoman(w))}{cell('重ねた星', `★${star}`)}</div>
+          <span className="pic"><BeatQuestWeaponArt w={w} />{w.lock ? BQG_LOCK : null}</span>
+          <div className="col">{cell('強化', `+${w.plus || 0}`)}{cell('攻撃', `+${Math.round((beatQuestArmAtkUp(w) - 1) * 100)}%`)}</div></div>
+        <div className="tx"><h3 style={JA_WRAP_STYLE}>{jaWrap(beatQuestArmItemName(w))}</h3>
+          <p>{BEAT_QUEST_RARITY_BY_ID[w.rarity].name}・{beatQuestArmKindName(w)}・{k ? `${m ? m.name || beatQuestMonName(m.sp) : 'ほかの仲間'}が装備中` : '誰も持っていない'}</p>
+          {t ? <BeatQuestTechCard T={{ ...beatQuestKitTech(t), name: beatQuestArmName(w, sp) }} label="使える技" from={sp ? '' : '持つモンスターで名前が変わる'} guts={beatQuestTechCost(t)} /> : null}
+          {u ? <p className="more" style={JA_WRAP_STYLE}>{jaWrap(u.say)}</p> : null}
+          {good.length ? <p className="good"><i>得意</i>{good.map((x) => x.name || beatQuestMonName(x.sp)).join('・')}が持つと、EX が真EX になる</p> : null}</div>
       </div>
     </ModalSheet>
   );
 };
+const BQA_DETAIL_CSS = `
+.bqa-dt{--rc:#e8dcc4;display:grid;gap:8px;color:#fff4de}.bqa-dt.rU{--rc:#8ec5ff}.bqa-dt.rR{--rc:#d9a4ff}.bqa-dt.rL{--rc:#ffc46b}.bqa-dt p,.bqa-dt h3{margin:0}
+.bqa-dt .top{display:grid;grid-template-columns:78px minmax(0,1fr) 78px;gap:8px}.bqa-dt .col{display:grid;gap:8px}.bqa-dt .col>div{display:grid;align-content:center;text-align:center;color:#302215;background:#d7b582 url("images/ui/beat-quest-battle/battle-party-cloth.png") center/cover}.bqa-dt .col span{font-size:12px;line-height:16px;font-weight:700}.bqa-dt .col b{font-size:22px;line-height:26px;font-weight:900}
+.bqa-dt .pic{position:relative;height:176px;background:#17120c url("images/story-bg/bq_town_shop.jpg") center/cover;box-shadow:inset 0 0 0 100px #17120c99;border-bottom:4px solid var(--rc)}.bqa-dt .pic>:is(img,svg):not(.lk){position:absolute;inset:4%;width:92%;height:92%;object-fit:contain}.bqa-dt .pic .lk{position:absolute;right:6px;bottom:6px;width:22px;height:22px}
+.bqa-dt .tx{min-width:0;display:grid;gap:7px;align-content:start}.bqa-dt h3{font:900 22px/28px var(--bq-serif,serif);color:var(--rc);text-align:center}.bqa-dt .tx>p{font-size:13px;line-height:19px;font-weight:700;text-align:center}
+.bqa-dt .bqk-card{padding:8px 10px 10px}.bqa-dt .bqk-card .nm{gap:4px}.bqa-dt .bqk-card .nm>b{font-size:20px;line-height:25px}.bqa-dt .bqk-card .say{margin:6px 0;font-size:15px;line-height:21px}.bqa-dt .bqk-card .lb{font-size:12px}.bqa-dt .bqk-pw,.bqa-dt .bqk-card .gt{font-size:13px;line-height:18px}.bqa-dt .bqk-pw .pips i{width:13px;height:12px}.bqa-dt .bqk-card .nm .gt b{font-size:18px;line-height:18px}
+.bqa-dt .tx>.more{padding:6px 10px;color:#2c1a0c;background:#f3e3bd;text-align:left}.bqa-dt .tx>.good i{margin-right:6px;padding:0 6px;font-style:normal;font-weight:900;color:#fff;background:#b3261e}
+.bqa-dt.wide{grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:12px}.bqa-dt.wide .top{grid-template-columns:62px minmax(0,1fr) 62px;gap:5px}.bqa-dt.wide .pic{height:100%;min-height:132px}.bqa-dt.wide h3{font-size:18px;line-height:22px}.bqa-dt.wide .tx{gap:4px}.bqa-dt.wide .col b{font-size:18px;line-height:22px}
+.bqa-dt-ft{display:flex;gap:8px;width:100%}.bqa-dt-ft .bqk-btn{flex:1 1 0}.bqa-dt-ft .bqk-btn.go{flex:1.5 1 0}
+@media(max-width:340px){.bqa-dt .top{grid-template-columns:66px minmax(0,1fr) 66px;gap:5px}.bqa-dt .pic{height:140px}}`;
 // 装備の枠の中に並べる: EX の帯(全幅)+ 武器の4枠
 const BeatQuestArmSlots = ({ st, m, reach, pick, wide, onPick, onCombo }) => {
   const key = beatQuestMemberKey(m), open = beatQuestArmSlotsAt(reach), row = (Object.hasOwn(st.armWield, key) && st.armWield[key]) || [], X = beatQuestExOf(m.sp);
