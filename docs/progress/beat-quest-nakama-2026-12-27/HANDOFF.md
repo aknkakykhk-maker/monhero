@@ -20,3 +20,7 @@
 9. 更新履歴は書いていない(体験版の項目は公開の担当が持つ・ビークエくん137)。遊び方(help.js)は直した
 
 撮る道具: `tools/story-shots.js`(`LIST=ep1_pre,ep1_end1 PICKS=Tiger OUT=<フォルダ> SHOT_W=844 SHOT_H=390 PORT=49081 [ROT=1] node …`。出入口の番号は49000番台にする。8900番台は検査とぶつかる)
+
+**音との取り込み**(ネイロくん2 `session_0113GBaBT6TKPyCZ3g5L3nks`・枝 `claude/neiro-bq-story-bgm`)
+- ぶつかる所は2つ。両方残す: ①`data/assistants.js` の `beatQuestStoryLines` の最後の return(こちらは `beatQuestStandFill` → `beatQuestStarterApply(rows, cast)`、あちらは並べ終えた行を `beatQuestStorySoundOn` に1回通す)②`60-app.jsx` の `bq0MemoryRoute` の行(あちらの「`bq_ch数字_ep数字` で始まる物は全部」を採る)
+- 音は文の頭で行を探す。取り込んだら `tools/mode/beat-quest-story-sound-check.js` を回し、「文が見つからない」が出た行を直す(第1話は短くして文が変わっている)
