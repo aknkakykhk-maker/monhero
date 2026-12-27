@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // ビートクエストの題の画面と旅の絵(社長 12/27 r1226-226〜229)を実際のブラウザで通す。
-//   相棒を選んでいない端末で第1話 → 題の画面 →「はじめる」→ 旅の絵(1回だけ)→ 始まりの前半(相棒選びは飛ばさない)。
+//   相棒を選んでいない端末で第1話 → 題の画面 →「始める」→ 旅の絵(1回だけ)→ 始まりの前半(相棒選びは飛ばさない)。
 //   割り付け(ロゴ・3体・ボタン)を6つの大きさで計算して、重なり・はみ出しを見る。保存のキーを増やさない
 //   node tools/mode/beat-quest-opening-check.js                    … 確かめるだけ
 //   SHOT_DIR=<フォルダ> node tools/mode/beat-quest-opening-check.js … 止め絵も撮る(縦 390×844。SHOT_W / SHOT_H で替える)
@@ -65,10 +65,10 @@ const serve = () => new Promise((r) => { const s = http.createServer((req, res) 
     };
     await toQuest();
     check('① 相棒を選んでいない端末は、前半のお話の前に題の画面', await waitFor(() => !!document.querySelector('[data-beat-quest-opening="end"]'), 60) && await page.locator('[data-event-story]').count() === 0);
-    check('① 押さなくても、少しで「はじめる」が出る', await waitFor(() => !!document.querySelector('[data-beat-quest-opening-go]'), 60));
+    check('① 押さなくても、少しで「始める」が出る', await waitFor(() => !!document.querySelector('[data-beat-quest-opening-go]'), 60));
     await shot(page, 'title');
     const text = await page.evaluate(() => document.querySelector('[data-beat-quest-opening]').innerText);
-    check('① 字は「演奏で戦う RPG」と「はじめる」だけ(社長 12/27 r1226-226。「つづきから」は出さない)', /演奏で戦う RPG/.test(text) && /はじめる/.test(text) && !/つづきから/.test(text), text.replace(/\s+/g, ' '));
+    check('① 字は「演奏で戦う RPG」と「始める」だけ(社長 12/27 r1226-226。「つづきから」は出さない)', /演奏で戦う RPG/.test(text) && /始める/.test(text) && !/つづきから/.test(text), text.replace(/\s+/g, ' '));
     // 絵: キャンバスが画面いっぱいで、何も描けていない(1色)ままでない
     { const t = await page.evaluate(() => { const c = document.querySelector('[data-beat-quest-title-art]'), r = c.getBoundingClientRect(), d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data, s = new Set(); const step = Math.max(1, Math.floor(d.length / 4 / 400)) * 4; for (let i = 0; i < d.length; i += step) s.add(`${d[i] >> 4},${d[i + 1] >> 4},${d[i + 2] >> 4}`); return { colors: s.size, fit: r.width >= innerWidth - 1 && r.height >= innerHeight - 1, doc: document.documentElement.scrollWidth <= innerWidth + 1 }; });
       check('① 題の絵が画面いっぱいに描けている・横にはみ出さない', t.colors >= 20 && t.fit && t.doc, JSON.stringify(t)); }
@@ -79,7 +79,7 @@ const serve = () => new Promise((r) => { const s = http.createServer((req, res) 
       return out; }); check('① ロゴ・3体・ボタンが、どの大きさでも画面の中で重ならない', !bad.length, bad.join(' / ')); }
     await page.evaluate(() => document.querySelector('[data-beat-quest-opening-go]')?.click());
     // 旅の絵: 1回だけ。押すと次の場面へ進む・言葉が1つ出る・右上で全部飛ばせる
-    check('① 「はじめる」で旅の絵へ', await waitFor(() => !!document.querySelector('[data-beat-quest-opening="trip"]'), 60) && await page.locator('[data-beat-quest-opening-skip]').count() === 1);
+    check('① 「始める」で旅の絵へ', await waitFor(() => !!document.querySelector('[data-beat-quest-opening="trip"]'), 60) && await page.locator('[data-beat-quest-opening-skip]').count() === 1);
     for (let i = 0; i < 6; i++) { await page.evaluate(() => document.querySelector('[data-beat-quest-opening="trip"]')?.click()); await page.waitForTimeout(120); if (i === 2) await shot(page, 'trip'); }
     check('① 旅の絵の終わりに「消えた歌を、取りもどせ」', await waitFor(() => /消えた歌を、取りもどせ/.test((document.querySelector('[data-beat-quest-trip-line]') || {}).textContent || ''), 40));
     { const bad = await page.evaluate(() => { const el = document.querySelector('[data-beat-quest-trip-line]'), out = []; if (!el) return ['言葉が無い']; const an = el.getAnimations(), one = parseFloat(getComputedStyle(el).fontSize) * 1.9; an.forEach((a) => a.pause());

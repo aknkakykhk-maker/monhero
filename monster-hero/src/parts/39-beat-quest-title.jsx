@@ -187,7 +187,7 @@ const BQ_TITLE_BGM = 'melo_emerald_rush'; // 題の画面の曲(声なし・社�
 const BQ_TRIP_SEEN = 'title-trip'; // 旅の絵を見た印。遊び方の案内と同じ箱(mh_beat_quest_tutorial_v2 の seen)に足す
 const bqTripStops = () => { const T = BQ_TRIP_T; return [T.bell, T.fest, T.hushDrum, T.toBell, T.toHill, T.still, T.team, T.wave, T.end]; }; // 押すと、次のここへ
 const BQ_TITLE_CSS = `
-.bqtt{position:fixed;inset:0;z-index:95;overflow:hidden;background:#251a52;color:#fff8e6;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+.bqtt{position:fixed;inset:0;z-index:95;overflow:hidden;background:linear-gradient(#4a3a78,#b0607a 38%,#e9a06a 56%,#4f6a4a 74%,#2c4634);color:#fff8e6;user-select:none;-webkit-user-select:none;touch-action:manipulation}
 .bqtt canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 .bqtt-sa{position:absolute;visibility:hidden;pointer-events:none;padding:var(--mh-sa-top,0px) var(--mh-sa-right,0px) var(--mh-sa-bottom,0px) var(--mh-sa-left,0px)}
 .bqtt-words{position:absolute;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:8px;width:max-content;transform:translateX(-50%);animation:bqttUp .35s ease-out both}
@@ -226,9 +226,10 @@ const BeatQuestTitle = ({ cont = '', trip = true, trial = false, again = false, 
     let alive = true; const el = root.current, c = cv.current, ctx = c && c.getContext('2d');
     const size = () => { const W = el.clientWidth, H = el.clientHeight; if (!(W > 0 && H > 0)) return; const k = Math.min(2, window.devicePixelRatio || 1, Math.sqrt(1500000 / (W * H))); c.width = Math.round(W * k); c.height = Math.round(H * k); const q = getComputedStyle(sa.current), n = (v) => parseFloat(v) || 0; Object.assign(r, { W, H, k, sa: { t: n(q.paddingTop), r: n(q.paddingRight), b: n(q.paddingBottom), l: n(q.paddingLeft) } }); setBox({ ...bqtLayout(W, H, r.sa), W, H }); };
     size(); const ro = typeof ResizeObserver === 'function' ? new ResizeObserver(size) : null; if (ro) ro.observe(el); else window.addEventListener('resize', size);
-    try { r.back = Audio_.currentBgmKey(); if (!again) void Audio_.fadeOutBGM(500); if (!again) Audio_.preloadSE(BQ_TITLE_SE); if (trip) Audio_.preloadSE(BQ_TRIP_SE); } catch (_) {}
+    try { r.back = Audio_.currentBgmKey(); if (!again && r.back !== BQ_TITLE_BGM) void Audio_.fadeOutBGM(500); /* 入口と同じ曲なら、途切れさせずに続ける */ if (!again) Audio_.preloadSE(BQ_TITLE_SE); if (trip) Audio_.preloadSE(BQ_TRIP_SE); } catch (_) {}
     const step = (now) => {
-      if (!alive || r.over) return; r.raf = requestAnimationFrame(step); if (!r.ready || !ctx || !r.W) return;
+      if (!alive || r.over) return; r.raf = requestAnimationFrame(step); if (!ctx || !r.W) return;
+      if (!r.ready) { if (!again && r.A.dusk) { ctx.setTransform(r.k, 0, 0, r.k, 0, 0); bqtDusk(ctx, r.A.dusk, r.W, r.H, r.W > r.H * 1.15, 1.05); } return; } // 遅い回線: 先に届いた夕焼けの絵だけでも見せる(通し点検 N26)
       const hold = typeof window.__mhBqTitleAt === 'number' ? window.__mhBqTitleAt : null; r.t = hold != null ? hold : r.t + Math.min(0.1, Math.max(0, (now - r.at) / 1000)); r.at = now;
       if (hold == null && r.mode === 'title' && r.words && r.t > BQ_TITLE_T.end + 0.6 && (r.odd = !r.odd)) { if (r.tone && !r.toned) r.toned = r.tone(5); return; } // 決まった後はゆっくりした動きだけなので、描くのは1コマおき(端末を熱くしない)
       ctx.setTransform(r.k, 0, 0, r.k, 0, 0);
@@ -241,15 +242,16 @@ const BeatQuestTitle = ({ cont = '', trip = true, trial = false, again = false, 
         const on = r.t >= BQ_TRIP_T.words && r.t < BQ_TRIP_T.out + 0.2; if (on !== r.line) { r.line = on; setLine(on); } if (r.t >= BQ_TRIP_T.end) finish();
       }
     };
+    const slow = again ? 0 : setTimeout(() => { if (alive && !r.ready && !r.words) { r.words = true; setWords(true); } }, 3000); // 絵がそろうのを待たずに、字とボタンを出す
     void Promise.race([bqtLoad(BQ_TITLE_ART, r.A), new Promise((ok) => setTimeout(ok, 8000))]).then(() => {
       if (!alive || r.over) return;
       if (again) { void bqtLoad(BQ_TRIP_ART, r.A).then(async () => { if (!alive || r.over) return; if ([...Object.keys(BQ_TITLE_ART), ...Object.keys(BQ_TRIP_ART)].some((k) => !r.A[k])) { finish(); return; } r.tone = bqtToner(bqTripToneJobs(r.A, r.G)); while (!r.over && !r.tone(24)) await new Promise((ok) => setTimeout(ok, 8)); if (!r.over) { r.ready = true; startTrip(); } }).catch(() => finish()); return; }
       if (Object.keys(BQ_TITLE_ART).some((k) => !r.A[k])) { r.words = true; setWords(true); return; } // 絵が読めない時も、ボタンは出して先へ進める
-      r.t = bqtReduced() ? BQ_TITLE_T.end : 0; r.at = performance.now(); r.ready = true; if (r.t === 0) sound(BQ_TITLE_SE, -2);
+      r.t = bqtReduced() || r.words ? BQ_TITLE_T.end : 0; r.at = performance.now(); r.ready = true; if (r.t === 0) sound(BQ_TITLE_SE, -2);
       if (trip && !bqtReduced()) void bqtLoad(BQ_TRIP_ART, r.A).then(() => { if (alive && Object.keys(BQ_TRIP_ART).every((k) => r.A[k])) r.tone = bqtToner(bqTripToneJobs(r.A, r.G)); });
     });
     r.raf = requestAnimationFrame(step);
-    return () => { alive = false; r.over = true; hush(); cancelAnimationFrame(r.raf); if (ro) ro.disconnect(); else window.removeEventListener('resize', size); for (const g of Object.values(r.G)) { try { g.width = 0; } catch (_) {} } r.G = {}; r.A = {}; try { c.width = 0; } catch (_) {} };
+    return () => { alive = false; clearTimeout(slow); r.over = true; hush(); cancelAnimationFrame(r.raf); if (ro) ro.disconnect(); else window.removeEventListener('resize', size); for (const g of Object.values(r.G)) { try { g.width = 0; } catch (_) {} } r.G = {}; r.A = {}; try { c.width = 0; } catch (_) {} };
   }, []);
   const go = async () => {
     if (phase !== 'title') return; if (!trip || bqtReduced() || !r.ready) { finish(); return; }
@@ -270,7 +272,7 @@ const BeatQuestTitle = ({ cont = '', trip = true, trial = false, again = false, 
       <canvas ref={cv} aria-hidden="true" data-beat-quest-title-art />
       {phase !== 'trip' && words && box ? <>
         <div className="bqtt-words" ref={fitWords} style={{ left: box.words.x, top: box.words.y, minWidth: box.logo.w - 24 }}><p style={{ fontSize: big }}>演奏で戦う RPG</p>{trial ? <span className="bqtt-tag" data-beat-quest-trial-badge>体験版<i />第1章</span> : null}</div>
-        <div className="bqtt-act" style={{ left: box.btn.x, top: box.btn.y, width: box.btn.w }}><PlateButton data-beat-quest-opening-go data-ui-se="decide" disabled={phase === 'wait'} onClick={(e) => { if (e && e.stopPropagation) e.stopPropagation(); void go(); }}>{cont ? <span>つづきから<small>{cont}</small></span> : 'はじめる'}</PlateButton></div>
+        <div className="bqtt-act" style={{ left: box.btn.x, top: box.btn.y, width: box.btn.w }}><PlateButton data-beat-quest-opening-go data-ui-se="decide" disabled={phase === 'wait'} onClick={(e) => { if (e && e.stopPropagation) e.stopPropagation(); void go(); }}>{cont ? <span>つづきから<small>{cont}</small></span> : '始める'}</PlateButton></div>
       </> : null}
       {line && box ? <p className="bqtt-line" data-beat-quest-trip-line style={{ top: box.H * (box.wide ? 0.1 : 0.17), fontSize: Math.max(20, Math.min(34, box.W * (box.wide ? 0.04 : 0.066))) }}>{BQ_TRIP_LINE}</p> : null}
       <div className="bqtt-top" onClick={(e) => e.stopPropagation()}>
