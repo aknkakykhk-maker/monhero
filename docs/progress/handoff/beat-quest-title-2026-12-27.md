@@ -3,6 +3,16 @@
 枝 `claude/beat-quest-turn-story-hajime`(main から分かれている。続きもこの枝で)。**動画の形は社長 OK(r1226-266)。PR はまだ出していない。** 公開の印は切のまま。
 動画と作り方: [`../beat-quest-title-entry-2026-12-27/README.md`](../beat-quest-title-entry-2026-12-27/README.md)。動画は、下の「1行に」の直しの前に撮った物。
 
+## いま(ハジメくん2・12-27 23時)— 窓口の指示で一時停止。「再開」が来たら、次の1手から
+
+**次の1手**: PR #11204(効果音の出口・束127)が main に入ったのを確かめる → main を取り込む → `node tools/build.js`(約2分・裏で)→ `node tools/mode/beat-quest-title-sound-check.js`(音の2件が OK になるはず。いまは出口が0なので NG)→ `beat-quest-opening-check.js`・`home-layout-check.js` → PR(公開の印は切・更新履歴は載せない)→ ミハリくん55 → CI → マージ係
+
+- 写真は窓口 OK 済み: `D-mikaesu.jpg`(始まりを見る)・`E-monogatari-button.jpg`(「物語」の字と縁・「始める」・遅い回線の見せ方)。下の「残り」の 1・2・4・5 は済み
+- 曲: 題の画面は Emerald Rush(`BQ_TITLE_BGM`・r1226-274)。お母さんの歌は `se-bq-trip.mp3` の1本だけ残す(r1226-277)。音の相談はネイロくん2(session_0113GBaBT6TKPyCZ3g5L3nks)
+- 手元の検査: 落ちた11本のうち9本は直した版で通った(その後の「物語」の幅の直しの後は、写真だけで確かめた)。`first-battle-offer-browser-check.js` は2回 NG・3回目 OK(混雑と見ているが、言い切れない)。`rhythm-loudness-check.js` は途中で止めたので未確認(CI で回る)
+- N26(遅い回線)の分け方: 題の画面と旅の絵の見せ方はこちら(済み)。絵の先読み・相棒選びとお話の紙の色・最初の曲はオキバくん8(session_0113GBaDxJBF4KQfbaeGeZUa)へ希望を送った。返事待ち。`39-beat-quest-starter.jsx` は、こちらが main に入った上に重ねてもらう
+- iPhone での重さは測っていない(社長に見てもらう)
+
 ## 決まった事(社長)
 
 - r1226-226 題の画面 = 夕焼けの丘 / 227 入口 = 金ぶちの石で1段(立ち絵は今の大きさ) / 228 ホームの印 = この形(公開した時だけ) / 229 旅の絵 = 作り直し
