@@ -76,7 +76,9 @@ const FINGERS = () => {
   const step = (ep) => page.evaluate((no) => {
     const see = (x) => x && x.getClientRects().length > 0, txt = (x) => (x.innerText || '').trim(), Q = (s) => [...document.querySelectorAll(s)].filter(see), story = document.querySelector('[data-event-story]'), S = BEAT_QUEST_STORE.get(), b = S.battle;
     if (document.querySelector('[data-rhythm-play-area]')) { document.querySelector('[data-beat-quest-play-gate-next]')?.click(); return 'play'; }
-    if (story) { const pick = Q('[data-event-story] [data-beat-quest-pick],[data-event-story] [data-bq-pick]')[0], n = pick || [...story.querySelectorAll('button')].filter(see).find((x) => /次へ|閉じる|はじめる|決める|この子/.test(txt(x))) || story; n.click(); return 'story'; }
+    const look = Q('[data-beat-quest-look-skip]')[0]; if (look) { look.click(); return 'pick'; }
+    const lend = Q('[data-beat-quest-starter-go]')[0]; if (lend) { if (lend.disabled) Q('button').find((x) => /モッチー/.test(`${txt(x)} ${x.getAttribute('aria-label') || ''}`))?.click(); else lend.click(); return 'pick'; }
+    if (story) { const pick = Q('[data-event-story] [data-beat-quest-pick],[data-event-story] [data-bq-pick]')[0], on = [...story.querySelectorAll('[data-story-buttons] button')].filter((x) => see(x) && !/^(戻る|スキップ|前へ)/.test(txt(x))).pop(), n = pick || on || [...story.querySelectorAll('button')].filter(see).find((x) => /次へ|閉じる|はじめる|決める|この子/.test(txt(x))) || story; n.click(); return 'story'; }
     const okd = Q('[data-beat-quest-drop-confirm]')[0]; if (okd) { okd.click(); window.__loot = 1; return 'loot'; }
     const axe = b && b.over && !window.__loot && Q('button').filter((x) => /^(ふつう|よい|レア)/.test(txt(x))).pop(); if (axe) { if (!window.__see) { window.__see = 1; return 'won'; } window.__see = 0; axe.click(); return 'loot'; }
     const coach = Q('[data-beat-quest-coach] button')[0]; if (coach) { coach.click(); return 'coach'; }
@@ -89,7 +91,7 @@ const FINGERS = () => {
     return 'other:' + Q('button').map(txt).slice(-18).join('|');
   }, ep);
   let same = '', since = Date.now(); const pace = { story: LINE, choose: CHOOSE, attack: 1500, play: 200, scene: 200, won: 3000, loot: 1200, coach: 900, go: 1500 };
-  while ((Date.now() - T0) / 1000 < MAX) { const r = await step(EP); if (process.env.TRACE && r !== same) console.log(((Date.now() - T0) / 1000).toFixed(1), r.replace(/\s+/g, ' ').slice(0, 160)); if (r !== same) { same = r; since = Date.now(); } else if (Date.now() - since > 25000 && r !== 'story' && r !== 'play') { console.log('止まった: ' + r); await page.screenshot({ path: OUT.replace(/\.mp4$/, '-stop.png') }); break; } if (r === 'done') break; await page.waitForTimeout(pace[r.split(':')[0]] || 900); }
+  while ((Date.now() - T0) / 1000 < MAX) { const r = await step(EP); if (process.env.TRACE && r !== same) console.log(((Date.now() - T0) / 1000).toFixed(1), r.replace(/\s+/g, ' ').slice(0, 160)); if (r !== same) { same = r; since = Date.now(); } else if (Date.now() - since > (/^(story|play)$/.test(r) ? 60000 : 25000)) { console.log('止まった: ' + r); await page.screenshot({ path: OUT.replace(/\.mp4$/, '-stop.png') }); break; } if (r === 'done') break; await page.waitForTimeout(pace[r.split(':')[0]] || 900); }
   // 勝った後の地図: 次の場所(環境音)→ クリアした場所を選ぶ(戻った曲)
   if (same === 'done') { await page.waitForTimeout(4500); await page.evaluate((no) => document.querySelector(`[data-beat-quest-story-ep="${no}"]`)?.click(), EP); await page.waitForTimeout(8000); }
   const log = await page.evaluate(() => window.__log);
