@@ -1,8 +1,9 @@
 # モンヒロ｜いま何をしてる？
 
-02:50 JST 確認 · 12月28日
+03:50 JST 確認 · 12月28日
 
 ## 最新状況（以下の過去の記録より優先）
+- **03:50 JST（12/28）照合**：main `a77dd12d` 不変。新曲#11219・武器別技#11224・敵の影#11231・雷桜三連撃#11233 の束 [#11238](https://github.com/aknkakykhk-maker/monhero/pull/11238) はCI52152377164のwide-checks shard6と集約が失敗、窓口の再検査待ち。別途、合体技一覧 [#11239](https://github.com/aknkakykhk-maker/monhero/pull/11239) のREADMEでぽっけの影を正本に差し替え、色別の絵を作った旨と写真6-kage.jpgを確認（前の#11234仮絵から更新）。CI52153097582実行中、効果の板の写真確認も窓口待ち。main反映・通常公開・実機は未確認。ぽっけの制作残0・追加判断なし。
 - **02:50 JST（12/28）照合**：main `a77dd12d` 不変。新戦闘曲 [#11219 CI52140626507](https://github.com/aknkakykhk-maker/monhero/actions/runs/52140626507) 成功、取り込み待ち。合体技図鑑 [#11234 CI52144703660](https://github.com/aknkakykhk-maker/monhero/actions/runs/52144703660) 成功。PR本文で影は仮絵と明記（`who-*.webp` 7点）、納品した正本 `bq_combo_unknown.png` の差し替えは未確認。新候補#11233 技名台詞、#11235ビークエ音量、#11236コンテンツ別音量、#11237体験版終わりなどは窓口側。通常公開は別、追加判断なし、ぽっけ担当稼働0体。
 - **02:10 JST（12/28）照合**：main `a77dd12d` 不変。第1話・途中再開・EX円陣の [Pages 52139937007](https://github.com/aknkakykhk-maker/monhero/actions/runs/52139937007) 成功。新戦闘曲 #11219 CI52140626507実行中、窓口側の検査待ち。通常公開・iPhone実機未確認。ぽっけ側制作残0、本人判断不要。
 - **01:50 JST（12/28）照合**：main `a77dd12d` [#11229](https://github.com/aknkakykhk-maker/monhero/pull/11229) に第1話の仲間の流れ・途中再開・EX円陣が入った。[Pages 52139937007](https://github.com/aknkakykhk-maker/monhero/actions/runs/52139937007) は実行中。新曲#11219 最新 `a4a0998c` CI52140626507待ち。新候補#11230 戦闘演出、#11231 敵の影、#11232 第1話の案内は窓口側。通常公開・実機確認は別。ぽっけ担当制作残0、影1枚のゲーム組み込み未確認、追加判断不要。
