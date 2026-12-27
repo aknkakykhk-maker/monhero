@@ -4,42 +4,8 @@
 // 助手は masuId を 'as:<助手id>' にして見分ける。回数・控えはマスモンと同じ mh_rhythm_buddy_v1(控えに kind・assistantId を足す)。
 // ★公開の印 RELEASE_FLAGS.rhythmAssistantSession の後ろ(rhythmAssistSessionEnabled)
 
-// 保存の窓口(マスモンの RHYTHM_BUDDY_STORE と同じ作り。読むときは必ず正規化する)
-const RHYTHM_ASSIST_SESSION_STORE = (() => {
-  let state = rhythmAssistSessionNormalize(null);
-  let loaded = false;
-  let chain = Promise.resolve();
-  const listeners = new Set();
-  const emit = () => listeners.forEach((fn) => { try { fn(state); } catch (_) { /* 画面側の失敗で保存を止めない */ } });
-  return {
-    get: () => state,
-    load() {
-      chain = chain.then(async () => {
-        try { state = rhythmAssistSessionNormalize(await storeGet(RHYTHM_ASSIST_SESSION_KEY, null)); } catch (_) { /* 既定値のまま */ }
-        loaded = true;
-        emit();
-      });
-      return chain;
-    },
-    update(fn) {
-      let out = null;
-      chain = chain.then(async () => {
-        if (!loaded) {
-          try { state = rhythmAssistSessionNormalize(await storeGet(RHYTHM_ASSIST_SESSION_KEY, null)); } catch (_) { /* 既定値のまま */ }
-          loaded = true;
-        }
-        const next = fn(state);
-        if (!next) return;
-        out = rhythmAssistSessionNormalize(next);
-        state = out;
-        try { await storeSet(RHYTHM_ASSIST_SESSION_KEY, state); } catch (_) { /* 保存できなくても遊びは続ける */ }
-        emit();
-      });
-      return chain.then(() => out);
-    },
-    subscribe(fn) { listeners.add(fn); return () => listeners.delete(fn); },
-  };
-})();
+// 助手とのセッションの保存の窓口(作りは 80-screen-rhythm-buddy.jsx の rhythmBuddyMakeStore。このファイルより先に読まれる)
+const RHYTHM_ASSIST_SESSION_STORE = rhythmBuddyMakeStore(RHYTHM_ASSIST_SESSION_KEY, rhythmAssistSessionNormalize);
 const useRhythmAssistSessionState = () => {
   const [state, setState] = React.useState(() => RHYTHM_ASSIST_SESSION_STORE.get());
   React.useEffect(() => {
@@ -350,15 +316,33 @@ const rhythmAssistSessionPeerGainText = (gained, level) => {
   const name = stage && typeof assistantPeerStageName === 'function' ? assistantPeerStageName(stage) : '';
   return `+${gained}${name ? `(Lv${level} ${name})` : ''}`;
 };
+// 育ちを保存する。節目のセッション券がある回は、育ち・渡した印・券をひとまとまりで書く(onTickets = 60-app.jsx の refundBuddyTicket)。
+//   まとめて書けなければ、育ちだけを今までどおり進めて、節目は「まだ」のまま残す(次に一緒に遊んだときに届く)
+//   plan(いまの状態) → rhythmAssistSessionApplyLive の戻り値 / null。戻り値 { outcome, held }(held … 券を次へ回した)
+const rhythmAssistSessionSaveGrowth = async (plan, assistantId, onTickets) => {
+  let outcome = null, held = false;
+  const run = (st) => { outcome = plan(st); return outcome ? outcome.next : null; };
+  const saved = await RHYTHM_ASSIST_SESSION_STORE.save(run, (entries) => (outcome.tickets > 0 && typeof onTickets === 'function' ? onTickets(outcome.tickets, entries) : false));
+  if (saved === true) return { outcome, held };
+  await RHYTHM_ASSIST_SESSION_STORE.update((st) => {
+    const next = run(st);
+    if (!next || !(outcome.tickets > 0)) return next;
+    held = true;
+    const mon = { ...next.mons[assistantId], rewarded: rhythmAssistSessionMon(st, assistantId).rewarded };
+    outcome = { ...outcome, next: { ...next, mons: { ...next.mons, [assistantId]: mon } }, tickets: 0 };
+    return outcome.next;
+  });
+  return { outcome, held };
+};
+const RHYTHM_ASSIST_SESSION_TICKET_HELD_TEXT = '保存できなかったので、セッション券はまだ届いていません。次に一緒に遊ぶと届きます';
 // 結果画面で、呼んだ助手を育てる(1ライブ1回。同じ回は2度数えない)。マスモンの RhythmBuddyGrowth と同じ作り
-function RhythmAssistSessionGrowth({ assistantId, round, songId, diffId, durationMs, teamRank, score = 0, maxScore = 0, chartLevel = 0, humans = 1, onTickets = null, ownerRes = null }) {
+function RhythmAssistSessionGrowth({ assistantId, round, songId, diffId, durationMs, teamRank, score = 0, maxScore = 0, chartLevel = 0, humans = 1, onTickets = null, onTicketsHeld = null, ownerRes = null }) {
   const [shown, setShown] = React.useState(null);
   React.useEffect(() => {
     if (!assistantId || !round) return undefined;
     let alive = true;
-    let outcome = null;
     const dayKey = rhythmBuddyDayKey(Date.now());
-    RHYTHM_ASSIST_SESSION_STORE.update((st) => {
+    rhythmAssistSessionSaveGrowth((st) => {
       // 得意の応援(Lv.25 から)。呼んだ人のこの1曲の結果で決まる
       const before = rhythmAssistSessionMon(st, assistantId);
       const j = ownerRes && Array.isArray(ownerRes.j) ? ownerRes.j : null;
@@ -370,12 +354,9 @@ function RhythmAssistSessionGrowth({ assistantId, round, songId, diffId, duratio
         firstSong: !(before.songs && before.songs[songId]), diffId: ownerRes.diffId || diffId,
       }) : null;
       const r = rhythmAssistSessionApplyLive(st, assistantId, { round, songId, diffId, durationMs, teamRank, dayKey, nowMs: Date.now(), score, maxScore, chartLevel, humans, expBonus: cheer ? cheer.exp : 0 });
-      if (!r.next) return null;
-      outcome = { ...r, cheer };
-      return r.next;
-    }).then(() => {
-      // 節目のセッション券は、渡した印を保存したあとで渡す(画面を閉じても二重にならない)
-      if (outcome && outcome.tickets > 0 && typeof onTickets === 'function') { try { onTickets(outcome.tickets); } catch (_) { /* 渡せなくても続ける */ } }
+      return r.next ? { ...r, cheer } : null;
+    }, assistantId, onTickets).then(({ outcome, held }) => {
+      if (held && typeof onTicketsHeld === 'function') onTicketsHeld(RHYTHM_ASSIST_SESSION_TICKET_HELD_TEXT);
       // 得意の応援のビートP(同じ回は育ちが2度数えないので、ここも1回だけ)
       if (outcome && outcome.cheer && outcome.cheer.points > 0 && typeof addRhythmEventPoints === 'function') { try { void addRhythmEventPoints(outcome.cheer.points); } catch (_) { /* 足せなくても続ける */ } }
       if (outcome && outcome.levelUp > 0) {
