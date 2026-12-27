@@ -614,11 +614,11 @@ const BEAT_QUEST_PORT_MOVES = Object.freeze({
   霧つぶて: ['orb', '#afe8ff'], 浮きはじき: ['bounce', '#ffc165'], 長ぐつ返し: ['arc', '#55d8ff'], 水のゆりかご: ['cradle', '#70f8ff', 1],
   階段流し: ['steps', '#66d7ff'], 翔べ泡沫の刃よ: ['blade', '#46def5'], 祈れ潮路の環よ: ['ring', '#7bfaff'], 海よ時を巻きもどせ: ['eddy', '#50a6ff', 1],
   枕はこび: ['bundle', '#fff0bd'], 綱さらい: ['cord', '#ffcf79'], 布団なだれ: ['snow', '#f6eee4'], 帆柱倒し: ['mast', '#fbb047', 1],
-  背表紙打ち: ['page', '#96b0ff'], 根のはさみ: ['pincer', '#8fec6a'], しおり抜き: ['leaf', '#ffb766'], 花びらの嵐: ['petal', '#ff83cb', 1],
+  背表紙打ち: ['page', '#96b0ff'], 根のはさみ: ['root', '#8fec6a'], しおり抜き: ['leaf', '#ffb766'], 花びらの嵐: ['petal', '#84c7ff', 1],
   貝の拍子木: ['pincer', '#ffad83'], 傘の石突き: ['pin', '#b2ff72'], 網渡り: ['thread', '#71fbb3'], 投網の輪舞: ['net', '#fddc6c', 1],
   忍び足: ['shadow', '#a088de'], 寝ぼけ投げ: ['ice', '#bbf0ff'], 綱のうなり: ['cord', '#62cdff'], 寝返り大波: ['wave', '#65d4ff', 1],
   影踏み: ['shadow', '#a48ff8'], 爪弾き: ['string', '#d4b4ff'], 水晶のアルペジオ: ['chime', '#99ffff'], 三弦の和音: ['chord', '#ed9bfc', 1],
-  魚群返し: ['shoal', '#52eee7'], 三つ又突き: ['fork', '#ffda70'], 逆風の門: ['wind', '#ceff89'], 沖つ波: ['wave', '#36e4ff', 1],
+  魚群返し: ['shoal', '#52eee7'], 三つ又突き: ['fork', '#ffda70'], 逆風の門: ['wind', '#ceff89'], 沖つ波: ['surf', '#36e4ff', 1],
   針走り: ['pin', '#e6cafa'], 黒弓の一閃: ['blade', '#ab90fb'], 仮面のカノン: ['thread', '#cc9dff'], 影縫い: ['cross', '#bf79ff', 1],
   泡の檻: ['cage', '#9fefff'], ひれ返し: ['arc', '#7edbff'], 深海のうた: ['song', '#72aeff'], 天まで潮吹き: ['spout', '#67e9ff', 1],
   ピーチトルネード: ['tornado', '#ff74b5', 1], 'デュー・オルタンシア': ['bloom', '#968aff', 1],
@@ -636,9 +636,9 @@ const beatQuestPortMoveLook = (b, log) => {
 // 当たりと波は第1章と同じ絵。今の技で使う組だけを既存の読み込み待ちと共有する。
 // 初回の読み込みが間に合わない時も、音や接触を待たせずに同じ場所に輪郭を描く。
 const beatQuestPortInks = ([kind], finish = false) => {
-  const sea = ['arc','wave','spout','ring','cradle','eddy','bubble','steps','song','orb','cage','shoal'].includes(kind);
-  const hue = ['knot','tornado','petal'].includes(kind) ? 'M' : ['bloom','chord','shadow','thread','cross','string','pin'].includes(kind) ? 'V'
-    : sea || ['ice','wind','chime','blade','cord'].includes(kind) ? 'B' : 'R';
+  const sea = ['arc','wave','surf','spout','ring','cradle','eddy','bubble','steps','song','orb','cage','shoal'].includes(kind);
+  const hue = ['knot','tornado'].includes(kind) ? 'M' : ['bloom','chord','shadow','thread','cross','string','pin'].includes(kind) ? 'V'
+    : sea || ['ice','wind','chime','blade','cord','petal'].includes(kind) ? 'B' : 'R';
   const inks = { hue };
   const take = (key,sheet) => {
     if (sheet) void beatQuestExArt.load(sheet.src).then(im => {
@@ -647,7 +647,10 @@ const beatQuestPortInks = ([kind], finish = false) => {
   };
   take('power', BEAT_QUEST_POWER_SHEETS['star'+hue]);
   if (sea || finish) take('water', BATTLE_FX_BOOST_SHEETS.water);
-  if (['tornado','petal','bloom','chord','wind','song','cage','leaf','bubble'].includes(kind)) take('acts', BATTLE_FX_BOOST_SHEETS.acts);
+  if (['net','mast','bounce','fork'].includes(kind)) take('light', BATTLE_FX_BOOST_SHEETS.light);
+  if (['shadow','cross','thread'].includes(kind)) take('dark', BATTLE_FX_BOOST_SHEETS.dark);
+  if (kind==='ice' || kind==='chime') take('ice', BATTLE_FX_BOOST_SHEETS.ice);
+  if (['tornado','petal','bloom','chord','wind','song','cage','leaf','bubble','cradle','mast','root','pincer','bundle','snow'].includes(kind)) take('acts', BATTLE_FX_BOOST_SHEETS.acts);
   return inks;
 };
 // t は音と数字と同じ時計のミリ秒。接触(1350) → 静止 → 放射 → 飛散。残像に本体の絵を重ねない。
@@ -692,7 +695,8 @@ const beatQuestPortDraw = (g, box, look, t, finish, inks = {}) => {
   // 花びらを回し、表と裏で光の強さを変える。
   const petal = (x,y,d,a,c) => {
     if (kind === 'leaf' && stamp('acts','x-leaf5',x,y,d*1.95,a,.93)) return;
-    if ((kind === 'tornado' || kind === 'petal') && stamp('acts',cos(a)<0?'x-sakura0':'x-sakura1',x,y,d*1.53,a,.95)) return;
+    if (kind === 'tornado' && stamp('acts',cos(a)<0?'x-sakura0':'x-sakura1',x,y,d*1.53,a,.95)) return;
+    if (kind === 'petal' && stamp('acts','x-leaf5',x,y,d*2.34,a,.95)) return;
     if (kind === 'bloom' && cos(a)>0 && stamp('acts','x-leaf5',x,y,d*2.32,a+.8,.95)) return;
     g.save(); g.translate(x,y); g.rotate(a);
     g.beginPath(); g.moveTo(0,d);
@@ -724,7 +728,10 @@ const beatQuestPortDraw = (g, box, look, t, finish, inks = {}) => {
     if (kind === 'wind' && stamp('acts','x-swoosh',x,y,d*2.8,a+.38)) return;
     if (kind === 'spout' && stamp('water','wb2',x,y,d*2.21,a+1.57)) return;
     if (kind === 'arc' && stamp('water','wb3',x,y,d*2.95,a+.55)) return;
-    if (kind === 'wave' && stamp('water','wb1',x,y,d*3.12,a+p*4)) return;
+    if (kind === 'wave' && stamp('water','wb0',x,y,d*2.88,a+2.92-p*1.58)) {
+      stamp('water','wh1',x,y+d*.59,d*(1.48+1.34*p),p-.43,.9);
+      return;
+    }
     g.save();g.translate(x,y);g.rotate(a);
     for (let j=0;j<3;j++) {
       const z=d*(1.18-j*.29);
@@ -740,14 +747,71 @@ const beatQuestPortDraw = (g, box, look, t, finish, inks = {}) => {
     // 閉じる格子。輪の外へ糸を伸ばさない。
     g.save(); g.translate(x,y); g.rotate(p*1.7);
     const r=d*(.5+sin(p*2.62)*.9);
+    stamp('light','yb1',0,0,r*3.12,p*2,.95);
     for (let j=-2;j<=2;j++) {
       const v=r*j*.37,l=Math.sqrt(Math.max(0,r*r-v*v));
-      line(-l,v,l,v,3,color);line(v,-l,v,l,3,color);
+      const cord=kind==='cage'?'#232451':'#8b421b';
+      line(-l,v,l,v,3.4,cord);line(v,-l,v,l,3.4,cord);
       line(-l,v,l,v,1,'#fff');line(v,-l,v,l,1,'#fff');
     }
     circle(0,0,r,null,'#fffdde',2);
     for(let j=0;j<8;j++)circle(cos(j*tau/8)*r,sin(j*tau/8)*r,d*.074,'#fff7ba',color,1);
     g.restore();
+  };
+  // 逆回転の目盛り。外の針と内の渦は速さを変える。
+  const dial = (x,y,d,p) => {
+    const a=-p*tau*1.25;
+    stamp('water','wb1',x,y,d*3.12,a);
+    circle(x,y,d*1.25,null,'#ecfaff',1.4);
+    for (let i=0;i<12;i++) {
+      const t=a*.42+i*tau/12, n=cos(t), m=sin(t);
+      line(x+n*d,y+m*d,x+n*d*1.26,y+m*d*1.26,i%3?2:4,i%3?'#ebffff':'#ffc463');
+    }
+    for (const h of [a,a*.34]) {
+      const l=h===a?d*.99:d*.62;
+      line(x,y,x+cos(h)*l,y+sin(h)*l,5,'#233d80');
+      line(x,y,x+cos(h)*l,y+sin(h)*l,2.6,'#fff5a1');
+    }
+    circle(x,y,d*.09,'#fff7cb','#ac5918',1);
+  };
+  // 帆柱が立ったまま近づいてから、足を支点に画面手前に倒れ込む。
+  const mast = (x,y,d,p,a) => {
+    const fall=clamp((p-.35)/.65), turn=box.h>box.w ? .08+1.49*fall*fall : -1.57-(1.58+sin(a)*.45)*fall*fall;
+    const len=d*(1.47+2.83*p), l=box.h>box.w ? Math.min(len,(x-10)/cos(turn),Math.max(12,y-(box.roof||8))/sin(turn)) : len;
+    const px=x-cos(turn)*l, py=y-sin(turn)*l;
+    const stripe=(from,to,w,c)=>line(x+(px-x)*from,y+(py-y)*from,x+(px-x)*to,y+(py-y)*to,d*w,c);
+    stripe(0,1,.59,'#4d291c');stripe(0,1,.48,'#ad542a');
+    const b=.084*d;
+    line(x+sin(turn)*b,y-cos(turn)*b,px+sin(turn)*b,py-cos(turn)*b,d*.16,'#fdbe60');
+    for (const f of [.1,.16,.7,.76,.82]) {
+      stripe(f,f+.008,.56,'#61371c');stripe(f,f+.011,.47,'#ecd8a2');
+    }
+    const bx=x+(px-x)*.34, by=y+(py-y)*.34, cx=sin(turn)*d*.98, cy=-cos(turn)*d*.98;
+    line(bx-cx,by-cy,bx+cx,by+cy,d*.2,'#552819');
+    line(bx-cx,by-cy,bx+cx,by+cy,d*.115,'#f6ad4a');
+    line(x,y,bx+cx,by+cy,1.7,'#fff4c8');line(x,y,bx-cx,by-cy,1.7,'#fff4c8');
+  };
+  // 沖の波は全員の後ろに一続きで現れ、四つの山がせり上がって崩れる。
+  const surge = (p) => {
+    if (!ends.length) return;
+    const z=p*p, center=ends.reduce((s,e)=>s+e[0],0)/ends.length, bottom=ends.reduce((s,e)=>s+e[1],0)/ends.length;
+    const x=origin[0]+(center-origin[0])*z, y=origin[1]+(bottom-origin[1])*z;
+    const w=(Math.max(...ends.map(e=>e[0]))-Math.min(...ends.map(e=>e[0]))+3.4*r)*(.27+.73*p);
+    const h=r*(.65+p*2.23), l=x-w/2;
+    g.save();g.globalAlpha=clamp(t/440);
+    const ink=g.createLinearGradient(x,y-h*.6,x,y+h*.55);
+    ink.addColorStop(0,'#cbffffe8');ink.addColorStop(.42,'#18c9eed8');ink.addColorStop(.87,'#1564c2a6');ink.addColorStop(1,'#3470d500');
+    g.beginPath();g.moveTo(l,y);
+    for(let j=0;j<4;j++){
+      const u=l+w*j/4, lift=(.41+.26*sin(p*7+j*1.2))*h;
+      g.bezierCurveTo(u+w*.04,y-h*.22,u+w*.08,y-lift,u+w*.18,y-lift);
+      g.quadraticCurveTo(u+w*.08,y-lift*.7,u+w*.25,y);
+      stamp('water','wh1',u+w*.134,y-lift*.57,w*.286,-.24,.87);
+    }
+    g.lineWidth=2;g.strokeStyle='#d3ffffbc';g.stroke();
+    g.quadraticCurveTo(l+w*.94,y+h*.68,x,y+h*.72);
+    g.quadraticCurveTo(l+w*.12,y+h*.74,l,y);
+    g.fillStyle=ink;g.fill();g.restore();
   };
   // 潮は頭頂から。決着が早い時にも、先に潮が吹き上がる。
   if ((kind === 'spout' || finish) && t < 1360) {
@@ -765,21 +829,28 @@ const beatQuestPortDraw = (g, box, look, t, finish, inks = {}) => {
     g.globalAlpha = 1;
   }
   if ((finish && t < 760) || (kind==='spout' && t < 555)) return;
+  if (kind==='surf' && t<=release) surge(u);
   const [x0,y0] = kind === 'spout' ? spout : origin;
   for (let iEnd=0; iEnd<ends.length; iEnd++) {
     const [x1,y1] = ends[iEnd];
     const a = Math.atan2(y1-y0,x1-x0), p = finish ? clamp((t-800)/550) : kind === 'spout' ? clamp((t-555)/795) : u;
     const k = kind === 'spout' ? p*(.58+.42*p) : p*p, h = sin(p*Math.PI);
-    const bend = kind === 'spout' ? -Math.min(.14,y0/unit*.46) : ['arc','ice','bundle','snow'].includes(kind) ? -Math.min(.32,y0/unit*.72) : kind === 'bounce' ? .21 : 0;
+    const bend = kind === 'spout' ? -Math.min(.14,y0/unit*.46) : kind==='mast' && box.h>box.w ? -.11 : ['arc','ice','bundle','snow','mast'].includes(kind) ? -Math.min(.32,y0/unit*.72)
+      : kind === 'bounce' ? .21 : kind === 'cradle' ? .126*cos(p*tau) : 0;
     const spread = kind==='spout' && box.h>box.w ? unit*.142*(iEnd-(ends.length-1)/2) : 0;
     const x = x0 + (x1-x0)*k + spread*h, y = y0 + (y1-y0)*k + unit*(bend*h - (kind === 'steps' ? .08*Math.abs(sin(p*3*Math.PI)) : 0));
     if (t <= release) {
-      g.globalAlpha = kind === 'spout' ? clamp(p*3.3) : clamp(t/320);
+      // 全員への技は一つの構えから枝分かれ。最初から同じ輪郭を何枚も重ねない。
+      const separate = ends.length>1 && iEnd!==Math.floor(ends.length/2) && !['spout','surf','chord','thread'].includes(kind);
+      if (separate && p<=.55) continue;
+      g.globalAlpha = kind === 'spout' ? clamp(p*3.3) : separate ? clamp((p-.55)/.3) : clamp(t/320);
       const d = r*(.28 + .72*(kind === 'spout'?clamp(p*1.87):clamp(t/580)));
       const halo = g.createRadialGradient(x,y,0,x,y,d*1.6);
       halo.addColorStop(0,'#ffffffdf'); halo.addColorStop(.27,color+'b0'); halo.addColorStop(1,color+'00');
-      circle(x,y,d*1.6,halo);
-      if (kind === 'net' || kind === 'cage') {
+      if (kind!=='surf') circle(x,y,d*1.6,halo);
+      if (kind === 'surf') {
+        if (p>.48) stamp('water','wh0',x,y,d*2.23,-.18,clamp((p-.48)*2));
+      } else if (kind === 'net' || kind === 'cage') {
         if (kind === 'cage') bubble(x,y,d*1.23);
         net(x,y,d,p);
       } else if (kind === 'wave' || kind === 'arc' || kind === 'wind' || kind === 'spout') {
@@ -803,11 +874,25 @@ const beatQuestPortDraw = (g, box, look, t, finish, inks = {}) => {
         }
         g.restore();
       } else if (kind === 'mast') {
-        const turn = a-(1-p)*1.25, l = d*(.65+p*2.2);
-        for (let i=0;i<3;i++) line(x,y,x-l*cos(turn),y-l*sin(turn),d*[.52,.43,.18][i],['#6b351e','#ed9651','#ffecaf'][i]);
-        for (const f of [.14,.72])line(x-l*f*cos(turn),y-l*f*sin(turn),x-l*(f+.05)*cos(turn),y-l*(f+.05)*sin(turn),d*.55,'#69352a');
-      } else if (kind === 'ring' || kind === 'cradle' || kind === 'eddy' || kind === 'orb' || kind === 'bubble') {
-        if (kind === 'eddy' || kind === 'cradle') stamp('water','wb1',x,y,d*3.2,(kind==='eddy'?-1:1)*p*5);
+        mast(x,y,d,p,a);
+      } else if (kind === 'eddy') {
+        dial(x,y,d,p);
+      } else if (kind === 'cradle') {
+        bubble(x,y,d*1.36);
+        stamp('water','wh1',x,y+d*.51,d*3.17,.32*sin(p*tau));
+        for (let j=0;j<5;j++) {
+          const q=p*tau+j*1.257;
+          bubble(x+d*1.49*cos(q),y+d*1.31*sin(q),d*(.13+j*.036));
+        }
+      } else if (kind === 'bounce') {
+        // 浮きは赤白の輪。いったん沈んでから跳ね返る。
+        circle(x,y,d*.71,null,'#83261b',d*.47);
+        circle(x,y,d*.71,null,'#fff0da',d*.39);
+        for (let i=0;i<4;i++) {
+          const q=p*4+i*1.57;
+          g.beginPath();g.arc(x,y,d*.71,q,q+.54);g.strokeStyle='#eb4927';g.lineWidth=d*.41;g.stroke();
+        }
+      } else if (kind === 'ring' || kind === 'orb' || kind === 'bubble') {
         bubble(x,y,d*.7);
         for(let j=0;j<3;j++){
           const z=kind==='eddy'? -p*5 : p*3;
@@ -824,27 +909,56 @@ const beatQuestPortDraw = (g, box, look, t, finish, inks = {}) => {
             if (stamp('acts',j%2?'x-note1':'x-note2',dx,dy,h*1.62,.24*sin(p*5+j))) continue;
             circle(dx-.23*h,dy+.62*h,h*.42,'#fff');line(dx+.13*h,dy+.5*h,dx+.13*h,dy-.86*h,h*.21,'#fff');
             line(dx+.13*h,dy-.86*h,dx+.87*h,dy-.45*h,h*.3,'#fff');
-          } else {
+          } else if (!stamp('ice','is2',dx,dy,h*2.75,-.49)) {
             gem(dx,dy,h*2.13,-.27,'#fff');gem(dx,dy,h*1.84,-.27,'#287dbb');gem(dx,dy,h*1.43,-.27,'#d1faff');
           }
         }
-      } else if (['thread','cord','string','chord','cross','fork'].includes(kind)) {
-        const count = kind === 'string' ? 0 : 1;
+      } else if (kind === 'cross') {
+        // 影を縫う二本の針。足元の穴を先に見せて、黒い糸を交差させる。
+        stamp('dark','db1',x1,y1,d*(2.45-p),p*5,.77);
+        for (let j=-1;j<=1;j+=2) {
+          const dx=x+j*d*.83*h, dy=y-j*d*.56*h;
+          g.beginPath();g.moveTo(x0,y0+j*d*.38);
+          g.bezierCurveTo(x0+j*d*1.54,y-d*1.5,dx-j*d,dy+d*.7,dx,dy);
+          g.strokeStyle='#431344';g.lineWidth=5;g.stroke();
+          g.strokeStyle='#e1b7ff';g.lineWidth=1.45;g.stroke();
+          const b=a+j*.62, tipX=dx+d*.13*cos(b), tipY=dy+d*.13*sin(b), tailX=dx-d*1.95*cos(b), tailY=dy-d*1.95*sin(b);
+          for (const k of [-1,1]) {
+            g.beginPath();g.moveTo(tipX,tipY);g.lineTo(tailX,tailY);
+            g.lineTo(tailX+k*d*.092*sin(b),tailY-k*d*.092*cos(b));g.closePath();
+            g.fillStyle=k===1?'#d2bfff':'#381555';g.fill();
+          }
+          circle(tailX,tailY,d*.085,'#582579','#f6dffa',1.5);
+        }
+      } else if (['thread','cord','string','chord','fork'].includes(kind)) {
+        const count = kind === 'string' || (kind === 'chord' && ends.length>=3) ? 0 : 1;
         for (let j=-count;j<=count;j++) {
-          const shift = d*j*.59, f = kind === 'cross' ? -shift : shift;
+          const shift = kind==='chord' && ends.length>=3 ? d*(iEnd-1)*.48 : d*j*.59, f = d*j*.59;
           g.beginPath(); g.moveTo(x0-shift*sin(a),y0+shift*cos(a));
           g.quadraticCurveTo((x0+x)/2,(y0+y)/2+sin(p*13+j)*d*h,x-f*sin(a),y+f*cos(a));
           g.strokeStyle = color; g.lineWidth = heavy ? 6 : 4; g.stroke();
           g.strokeStyle = '#fff'; g.lineWidth = 1.6; g.stroke();
-          if (kind === 'chord' && !stamp('acts',j?'x-note1':'x-note2',x-f*sin(a),y+f*cos(a),d*(j?.33:.51),.16*sin(j+p*6))) gem(x-f*sin(a),y+f*cos(a),d*.51,a,'#fffbd9');
+          if (kind === 'chord' && !stamp('acts',(j+iEnd)%2?'x-note1':'x-note2',x-f*sin(a),y+f*cos(a),d*(j?.37:.63),.16*sin(j+p*6))) gem(x-f*sin(a),y+f*cos(a),d*.51,a,'#fffbd9');
+          if (kind==='fork') gem(x-f*sin(a),y+f*cos(a),d*(j?.51:.89),a+1.57,'#fff4bb');
+        }
+      } else if (kind==='root') {
+        for (const j of [-1,1]) {
+          const s=d*(1.32-p);
+          g.beginPath();g.moveTo(x+j*d,y+d*.92);
+          g.bezierCurveTo(x-j*d,y+d*.59,x+j*s*2,y-d*.24,x+j*s,y-d);
+          g.lineWidth=d*.28;g.strokeStyle='#5a321b';g.stroke();
+          g.lineWidth=d*.09;g.strokeStyle='#c68d43';g.stroke();
+          stamp('acts','x-leafS',x+j*s,y-d,d*.62,j*.74);
         }
       } else if (['pin','blade','shadow','pincer'].includes(kind)) {
+        if (kind==='shadow') stamp('dark','db2',x,y,d*2.77,a-.5);
         const split = kind === 'pincer' ? 1.14-.83*p : .13;
         for (let j=-1;j<=1;j++) {
           const angle = a + j*split, len = d*(j ? 1.7 : 2.65)*p;
           line(x,y,x-len*cos(angle),y-len*sin(angle),d*(j ? .18 : .34),color);
           line(x,y,x-len*cos(angle),y-len*sin(angle),d*.084,'#fff');
         }
+        if (kind==='pincer') for (let j=-1;j<=1;j+=2) stamp('acts','x-teeth',x,y+j*d*(1-.88*p),d*1.98,j<0?0:3.14);
       } else if (['petal','tornado','leaf','bloom','shoal','ice'].includes(kind)) {
         const n = kind === 'bloom' ? 8 : heavy ? 12 : 7;
         if (kind === 'tornado') {
@@ -854,9 +968,10 @@ const beatQuestPortDraw = (g, box, look, t, finish, inks = {}) => {
           stamp('acts','x-orb2',x,y,d*1.43,0,.72);
         }
         for (let i=0;i<n;i++) {
-          const angle = tau*i/n + p*5, z = kind === 'tornado' ? (i/n-.5)*3 : sin(angle);
+          const angle = tau*i/n + (kind==='petal'?-1:1)*p*5, z = kind === 'tornado' ? (i/n-.5)*3 : sin(angle);
           const dx = d*cos(angle)*(kind === 'tornado' ? (i/n+.5) : 1);
           if (kind==='ice') {
+            if (stamp('ice',i%2?'is1':'is2',x+dx,y+d*z,d*.77,angle)) continue;
             gem(x+dx,y+d*z,d*.48,angle,'#fff'); gem(x+dx,y+d*z,d*.34,angle,'#7fdaff');
           } else if (kind==='shoal') {
             gem(x+dx,y+d*z,d*.45,a+1.57,color);
@@ -875,18 +990,26 @@ const beatQuestPortDraw = (g, box, look, t, finish, inks = {}) => {
     } else if (v < 1) {
       const z = 1-(1-v)**3;
       g.globalAlpha = 1-v;
-      if (!stamp('power','pwShock'+inks.hue,x1,y1,r*(2.8+3.36*z),a+z*.38,.94)) {
+      const burst = r*(2.8+3.36*z);
+      const themed = stamp('light','yh1',x1,y1,burst*.82,a+z*.6)
+        || stamp('dark','dh1',x1,y1,burst*.81,a-z*.88)
+        || stamp('ice','ih1',x1,y1,burst*.86,a);
+      if (!themed && !stamp('power','pwShock'+inks.hue,x1,y1,burst,a+z*.38,.94)) {
         circle(x1,y1,r*(.7+2*z),null,color,Math.max(1,r*.23*(1-z)));
         circle(x1,y1,r*(.6+1.8*z),null,'white',2);
       }
-      if (z<.94) stamp('water',kind==='spout'||kind==='steps'?'wh0':kind==='eddy'?'wh1':'wh2',x1,y1-r*.27,r*(1.86+z*2.65),0,1-z*.83);
+      if (z<.94) stamp('water',kind==='spout'||kind==='steps'||kind==='cradle'?'wh0':kind==='eddy'?'wh1':'wh2',x1,y1-r*.27,r*(1.86+z*2.65),0,1-z*.83);
+      if (kind==='snow' || kind==='bundle' || kind==='mast') {
+        for (const j of [-1,1]) stamp('acts','x-puffW',x1+j*r*1.44*z,y1+r*(1.08-z),r*(1.12+.88*z),j*z,.68*(1-z));
+      }
       // 光が弾けたあとは技の主題が外側へ散る。
       if (v < .43) {
         const n = heavy ? 11 : 6;
         for (let i=0;i<n;i++) {
           const a=i*tau/n+.32, q=r*(1.5+z*1.6)*(i%2 ? .8 : 1.15);
           const dx=x1+cos(a)*q, dy=y1+sin(a)*q+r*.4*v;
-          if (kind === 'petal' || kind === 'bloom' || kind === 'tornado') petal(dx,dy,r*.19,a+v*6,color);
+          if (kind === 'petal' || kind === 'bloom' || kind === 'tornado') petal(dx,dy,r*.23,a+v*6,color);
+          else if (kind==='chord' || kind==='mast') stamp('acts',kind==='mast'?'x-star5':i%2?'x-note1':'x-note2',dx,dy,r*(.45-.57*v),a*.45+v*6);
           else if (kind==='song'||kind==='spout'||kind==='cage'||kind==='wave') bubble(dx,dy,r*.12);
           else gem(dx,dy,r*(.49-v),a+1.57,color);
         }
@@ -927,7 +1050,8 @@ const BeatQuestPortEffect = ({ look, last, speed }) => {
       // 味方は下揃え。画像を囲む枠の上の余白を除く。
       const ends = foe ? [...root.querySelectorAll('.bqp-hurt .h')].map(el => {
         const b = el.getBoundingClientRect();
-        return [b.left - rect.left + b.width / 2, b.bottom - rect.top - Math.min(b.width, b.height) * .54];
+        const ground = look[0]==='cross' || look[0]==='shadow' || look[0]==='steps';
+        return [b.left - rect.left + b.width / 2, b.bottom - rect.top - Math.min(b.width, b.height) * (ground ? .14 : .54)];
       }) : [point(art,knot ? .743 : .5,knot ? .724 : .50)];
       const hp = root.parentNode.querySelector('.ui .foe .hp');
       const roof = hp ? hp.getBoundingClientRect().bottom-rect.top+5 : 8;
@@ -958,6 +1082,8 @@ const BeatQuestPortActor = ({ b, log }) => {
 };
 const BEAT_QUEST_PORT_HIT_CSS = `
 .bqpt-effect{position:absolute;inset:0;pointer-events:none;width:100%;height:100%;z-index:2}
+.bqpt-dim{position:absolute;inset:-18px;background:radial-gradient(ellipse at 50% 55%,#1016311a 27%,#1213319c),linear-gradient(0deg,#17103744,#12203e18);pointer-events:none;animation:bqptDim 2.31s ease-in-out both}
+@keyframes bqptDim{0%,100%{opacity:0}26%,65%{opacity:.81}76%{opacity:.26}}
 .mhqs.bqp[data-port-move] .shake .foe{display:grid;place-items:center;container:bqpt / size}
 .bqpt-body{position:absolute;width:min(100cqh,100cqw);height:min(100cqh,100cqw);transform-origin:50% 82%}
 .bqpt-body>img{display:block;object-fit:contain;width:100%;height:100%}
@@ -979,6 +1105,7 @@ const BEAT_QUEST_PORT_HIT_CSS = `
 }
 @container bqps (max-aspect-ratio:1/1){
  .mhqs.bqp[data-port-move] .shake .foe{left:9cqw;right:7cqw;top:15cqh;height:39cqh}
+ .mhqs.bqp[data-port-move="spout"] .shake .foe{top:20cqh;height:36cqh}
  .mhqs.bqp[data-port-move] .hero{left:12cqw;bottom:10cqh;width:72cqw;height:34.5cqh}
  .mhqs.bqp[data-port-move] .bqp-hurt{bottom:12cqh}
  .mhqs.bqp[data-port-move] .bqp-hurt.all{left:7cqw;right:4cqw}
@@ -992,7 +1119,7 @@ const BEAT_QUEST_PORT_HIT_CSS = `
 @keyframes bqptThrow{0%,100%{transform:none}30%{transform:translate(calc(4% * var(--dir,1)),-4%) rotate(calc(6deg * var(--dir,1)))}55%,71%{transform:translate(calc(-4% * var(--dir,1)),1%) rotate(calc(-5deg * var(--dir,1)))}}
 @keyframes bqptFly{0%,3%{transform:none}31%{transform:translate(calc(var(--dir,1) * var(--throw)),-8%) rotate(calc(-9deg * var(--dir,1)))}66%{transform:translate(0,1%) rotate(2deg)}100%{transform:none}}
 @keyframes bqptFloat{38%{transform:translateY(-5%) rotate(3deg)}}
-@media(prefers-reduced-motion:reduce){.mhqs[data-port-move] :is(.shake,.bqpt-body,.hero,.bqp-hurt .ouch){animation:none!important}}
+@media(prefers-reduced-motion:reduce){.mhqs[data-port-move] :is(.shake,.bqpt-body,.hero,.bqp-hurt .ouch){animation:none!important}.bqpt-dim{display:none}}
 `;
 
 // EX や回復の追加効果で結び目がほどけても、各技の固有の場面を終えてから同じ順番で見せる。
@@ -1107,7 +1234,7 @@ const BeatQuestScene = ({ b, onDone }) => {
       {/* 揺れるのは戦場の絵(.shake)だけ。題の帯・数字・ライフ・クリティカルの文字は .ui に置いて揺らさない(r1218-002) */}
       <div className="shake">
         <i className="field-bg" aria-hidden="true" />
-        {portLook ? <><style>{BEAT_QUEST_PORT_HIT_CSS}</style><BeatQuestPortEffect look={portLook} last={last} speed={spd} /></> : null}
+        {portLook ? <><style>{BEAT_QUEST_PORT_HIT_CSS}</style>{portLook[2] ? <i className="bqpt-dim" aria-hidden="true" /> : null}<BeatQuestPortEffect look={portLook} last={last} speed={spd} /></> : null}
         {fxKit ? <i className="bqx-shade" aria-hidden="true" /> : null}
         <div className="foe">
           {portLook ? <BeatQuestPortActor b={b} log={last} /> : <BeatQuestBodyImage sp={b.foe.look || b.foe.sp} className={`art ${last.k === 'foe' ? 'm-lunge' : last.k === 'ally' ? 'hit' : ''}`} src={beatQuestFoeImg(b.foe)} />}
@@ -2083,7 +2210,11 @@ const BeatQuestPortSign = ({ foe, lit }) => {
         return <path key={x} d={`M${x} ${379 + i * 5}L${x - 14} ${624 + i * 12}`} stroke={on ? '#ffdf49' : '#98e6fa'} strokeWidth={on ? 11 : 4} />;
       })}
     </g>,
-    18: () => <path d="M42 810Q172 758 309 810T580 810T959 810V980H42Z" fill={foe.el === 'water' ? '#33e5ff55' : '#9bffd833'} />,
+    18: () => <g transform={foe.el === 'water' ? 'translate(0 -68)' : undefined} strokeLinecap="round">
+      <path d="M78 878Q156 829 283 865T531 882Q667 834 755 859T944 874C832 963 664 920 510 944S162 922 78 878Z" fill={foe.el === 'water' ? '#36dfff5c' : '#9bffd83d'} />
+      <path d="M103 869Q169 840 256 858T397 891M620 859Q719 836 775 866T902 887" fill="none" stroke={foe.el === 'water' ? '#94faff' : '#c6ffdd'} strokeWidth="7" />
+      <path d="M211 903q52 17 104 9M694 901q40 14 91 15" fill="none" stroke="#ffffffb0" strokeWidth="5" />
+    </g>,
     19: () => foe.hp > 0 ? <g stroke="#29142e" strokeWidth="12" fill="none" strokeLinecap="round">
       {BEAT_QUEST_PORT_STRANDS.map(d => <path key={d} d={d} />)}
     </g> : null,

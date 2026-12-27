@@ -103,14 +103,14 @@ const ctx = new Proxy({},{
         assert(x>=0 && y>=0 && w>0 && h>0 && dw>0 && dh>0 && x+w<=im.naturalWidth && y+h<=im.naturalHeight, im.src);
         cuts++;
       }
-      if (k==='createRadialGradient') return {addColorStop(){}};
+      if (k==='createRadialGradient' || k==='createLinearGradient') return {addColorStop(){}};
     };
   },
 });
 for (const mv of [...Object.values(list),['knot','#ff89c6',1],['bubble','#8ef8ff',1]]) for (const [w,h] of [[320,568],[390,844],[844,390]]) {
-  const rect = {unit:Math.min(w,h),ends:[[w*.3,h*.6]],origin:[w*.65,h*.39],spout:[w*.7,h*.25],knot:mv[0]==='knot'};
+  const rect = {w,h,unit:Math.min(w,h),ends:[[w*.3,h*.6]],origin:[w*.65,h*.39],spout:[w*.7,h*.25],knot:mv[0]==='knot'};
   for (let t=0; t<2460; t+=30) draw(ctx,rect,mv,t,rect.knot);
-  const inks=load(mv), was=cuts;
+  const inks=load(mv,rect.knot), was=cuts;
   assert(inks.power.sheet.sprites['pwStar'+inks.hue]);
   assert(inks.power.sheet.sprites['pwShock'+inks.hue]);
   if (mv[0]==='spout') assert(inks.water.sheet.sprites.wb2);
