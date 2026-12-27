@@ -777,6 +777,10 @@
       "role": "合体技のキュービの体。立ち絵を切り分けずに、しっぽ・髪・ちょうちんだけがゆれるように曲げる(d54 ほか、キュービの組で共通)"
     },
     {
+      "file": "39-beat-quest-combo-s-d44.jsx",
+      "role": "ビートクエストの合体技の場面 d44「お菓子くれなきゃ大目玉」。お祭りの夜の村と、カボチャのクリームパイの絵もここ。流すのは 39-beat-quest-ex-show.jsx、表への登録は 39-beat-quest-combo-scene.jsx"
+    },
+    {
       "file": "39-beat-quest-combo-s-d54.jsx",
       "role": "ビートクエストの合体技の場面 d54「どれが本物、千本斬り」。竹林の絵と、10匹の剣士モッチーもここ(切り分けは d15 の物)。流すのは 39-beat-quest-ex-show.jsx、表への登録は 39-beat-quest-combo-scene.jsx"
     },
