@@ -97,8 +97,8 @@ async function shootSize(size, server) {
   const report = { headed: false, shotNo: 0, issues: [], issueKeys: new Set(), steps: [], screens: new Map() };
   let seed = 12345;
   const rand = () => { seed = (seed * 1103515245 + 12345) >>> 0; return seed / 2 ** 32; };
-  const textScale = Number(process.env.SHOT_TEXT) || 0;
-  const s = await openSession({ playwright, pageUrl: `http://localhost:${PORT}/monster-hero/index.html`, port: PORT, out: botOut, rand, persona: `visual-${size.tag}`, report, viewport: { width: size.w, height: size.h }, ...(textScale ? { contextOptions: { viewport: { width: size.w, height: size.h }, hasTouch: true, isMobile: true } } : {}) });
+  const textScale = Number(process.env.SHOT_TEXT) || 0, textScan = Number(process.env.SHOT_TEXT_SCAN) || 0;
+  const s = await openSession({ playwright, pageUrl: `http://localhost:${PORT}/monster-hero/index.html`, port: PORT, out: botOut, rand, persona: `visual-${size.tag}`, report, viewport: { width: size.w, height: size.h }, ...(textScale || textScan ? { contextOptions: { viewport: { width: size.w, height: size.h }, hasTouch: true, isMobile: true } } : {}) });
   // SHOT_NOTCH=1 … iPhone の切り欠きの余白を入れて撮る(2026-11-22 窓口の決まり: 縦 上47・下34 / 横 左右47・下21)。
   //   画面の余白は var(--mh-safe-*) から入る(index.html の --mh-sa-*)。env() を直に書いた部品には効かない
   if (process.env.SHOT_NOTCH === '1') {
@@ -198,6 +198,8 @@ async function shootSize(size, server) {
           if (rate > 0.25) add(sc, size, '前の版と差', `前の版(${path.basename(PREV)})から ${Math.round(rate * 100)}% 変わった。わざとか崩れかを見る(前: ${path.relative(ROOT, prevPng)})`, rel);
         }
       }
+      // SHOT_TEXT_SCAN=120 … 同じ画面のまま字だけを大きくして、その時だけ出る崩れ(折れ・切れ・はみ出し)を拾う
+      if (textScan) for (const x of await require('./text-scale-scan').scanTextScale(s.page, textScan)) add(sc, size, `字の拡大:${x.kind}`, `「${x.text.replace(/\n/g, ' ')}」${x.detail}`, rel, { priority: x.label ? '中' : '低' });
       done.push({ id: sc.id, ok: true, ms: Date.now() - t0 });
       process.stdout.write(`  ${size.tag} ${sc.id} ${((Date.now() - t0) / 1000).toFixed(1)}秒\n`);
     }

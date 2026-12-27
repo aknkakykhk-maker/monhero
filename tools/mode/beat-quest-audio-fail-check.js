@@ -9,7 +9,9 @@ require('./lib/beat-quest-battle-page')(async ({ page, must, ev, wait, click, ha
   let net = 'ok', cut = 0; const held = [];
   await page.route((u) => /\.(mp3|m4a|aac|ogg|wav)$/i.test(u.pathname), (r) => { if (net === 'ok') return r.fallback(); cut += 1; if (net === 'hang') { held.push(r); return undefined; } return r.abort('internetdisconnected'); });
   const online = async () => { net = 'ok'; for (const r of held.splice(0)) await r.abort('internetdisconnected').catch(() => {}); };
-  const forget = () => ev(() => { beatQuestSongLeave(); Audio_.dropQuestParts(); }); // 先に用意した曲を捨てる(次の番の曲を先に読んでいて、前の曲も控えに持っているため)
+  // 先に用意した曲を捨てる(次の番の曲を先に読んでいて、前の曲も控えに持っているため)。
+  // クエストの画面の曲(地図の Emerald Rush)は、くじにも入っていて、丸ごと手元にある。当たると電波が無くても正しく鳴り、窓は出ない。直前に使った曲の印を付けて、断った後の最初のくじから外す(2026-12-27 時々の赤の訳)
+  const forget = async () => { const held = await ev(() => { beatQuestSongLeave(); Audio_.dropQuestParts(); const files = Object.values(BEAT_QUEST_BGM).map((id) => BGM_TRACK_BY_ID[id] && BGM_TRACK_BY_ID[id].src), ids = BEAT_QUEST_SONG_POOL.filter((id) => files.includes(beatQuestSongFile(id))); BEAT_QUEST_DRAW.last = ids[0] || ''; return ids; }); if (held.length > 1) must(false, `手元に丸ごとある曲が、くじに2つ以上ある(1つしか外せない): ${held.join('・')}`); };
   const snap = () => ev(() => { const s = BEAT_QUEST_STORE.get(), b = s.battle; return JSON.stringify({ hp: b.members.map((m) => [m.hp, m.guts, m.x]), foe: b.foe.hp, log: b.log.length, round: b.round, over: b.over, key: beatQuestSceneKey(b), exp: s.party.members.map((m) => m.exp), saved: Object.keys(localStorage).filter((k) => /^mh_beat_quest/.test(k)).sort().map((k) => k + localStorage.getItem(k)).join('|').length }); });
   const WIN = { fail: ['[data-bq-audio-error]', '[data-bq-audio-retry]', '[data-bq-audio-exit]'], slow: ['[data-rhythm-audio-wait]', '[data-rhythm-audio-retry]', '[data-rhythm-audio-exit]'] };
   const lost = async (start, who, what, n = 3) => {
