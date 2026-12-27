@@ -480,8 +480,9 @@ ${G}.mhms-card .mhms-ico{align-self:center!important;margin:0!important;border-r
 ${G}.mhms-card .mhms-ico::before{background:#ffe9b0!important}${rfbTopSeal(G, 46, 27)}
 ${G}.mhms-card>span>b{color:#fff!important;font-style:normal!important;font-size:17px!important;line-height:1.15!important;white-space:nowrap;${RFB_CARVE}}
 ${G}.mhms-card small{color:#ece5ff!important;font-size:11px!important;font-weight:700!important;line-height:1.25!important;white-space:nowrap;text-shadow:0 1px 2px #000c}
-/* 字が大きく出る端末では、円い印を縮めて題(フリーマッチ・プライベート)に幅を譲る。字がふつうなら縮まない(2026-12-27) */
-@media(orientation:portrait){${G}.mhms-card{display:grid!important;grid-template-columns:minmax(26px,var(--ico,46px)) minmax(max-content,1fr);align-content:center;align-items:center!important}${G}.mhms-card>.mhms-ico{width:100%!important;height:auto!important;aspect-ratio:1}${G}.mhms-card>[data-rhythm-free-people]{grid-column:1/-1}}
+/* 字が大きく出る端末では、円い印を縮めて題(フリーマッチ・プライベート)に幅を譲る。字がふつうなら縮まない(2026-12-27)。
+   4つの印がそろって縮むように、どの板の題にも、いちばん長い2つの題と同じ幅を取らせる(b::after・見えない) */
+@media(orientation:portrait){${G}.mhms-card{display:grid!important;grid-template-columns:minmax(26px,var(--ico,46px)) minmax(max-content,1fr);align-content:center;align-items:center!important}${G}.mhms-card>.mhms-ico{width:100%!important;height:auto!important;aspect-ratio:1}${G}.mhms-card>[data-rhythm-free-people]{grid-column:1/-1;width:0!important;min-width:100%!important}${G}.mhms-card>span>b::after{content:"フリーマッチ\\A プライベート";display:block;height:0;overflow:hidden;white-space:pre;visibility:hidden}}
 /* いる人の行(顔と名前)。名前は 12px。縦320 は、人数の印が題にかからないよう上を空ける */
 ${G}[data-rhythm-free-people] [data-rhythm-beat-visitor-name]{font-size:12px!important;line-height:14px!important;color:#fff!important}${G}[data-rhythm-free-people]>small{color:#d9d0f6!important;font-size:10px!important}
 /* 待っている人数の印。札の角を切る形を、印の所だけ上へ広げる */
