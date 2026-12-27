@@ -844,18 +844,27 @@ const beatQuestTry = (b, who, i, perf, techId) => {
   const r = beatQuestTurnApply({ ...b, over: null, queue: [{ who, i }] }, perf, techId);
   return r.log.length > b.log.length ? r.log[r.log.length - 1] : null;
 };
-// 味方の技のダメージ予測。成績 85%〜100%(どの技もクリティカルなし。技どうしを同じ物差しで比べられるように・社長 r1226-268)。kill … 低い方でも倒せる
+// いまの調子: この戦いで攻める技を演奏した成績の平均。次の敵との1曲目は、同じ出発の前の戦いの分を引き継ぐ(画面の中だけで覚える・保存しない)。まだ1曲も演奏していない時は60%(first)
+const beatQuestFormOf = (b) => {
+  const rates = (b.log || []).filter((x) => (x.k === 'ally' || (x.k === 'heal' && x.onAttack)) && Number.isFinite(x.rate)).map((x) => x.rate / 100), seed = (b.run && b.run.seed) || 0, keep = beatQuestFormOf.keep;
+  if (rates.length) return { rate: (beatQuestFormOf.keep = { seed, rate: rates.reduce((n, x) => n + x, 0) / rates.length }).rate, first: false };
+  return keep && seed && keep.seed === seed ? { rate: keep.rate, first: false } : { rate: 0.6, first: true };
+};
+// 味方の技のダメージ予測。lo … いまの調子で撃った時 / hi … 満点の時(社長 r1226-317。前は成績85%〜100%の幅)。どの技もクリティカルなし(技どうしを同じ物差しで比べられるように・r1226-268)
+//   form … いまの調子(%)/ first … まだ演奏していない / kill … いまの調子で倒せる
 //   crit … クリティカル・スーパークリティカルの時の、いちばん大きいダメージ(幅とは分けて出す)。「倒せる?」は、この数まで見る
 //   予測では抽選しない(critForce)。物語・修行・今週のボスで同じクリティカル(r1218-002)
 const beatQuestPredictAlly = (b, i, tech) => {
   if (!tech) return null;
   if (tech.help) return { lo: 0, hi: 0, crit: 0, heal: false, sup: '', kill: false, maybe: false, help: tech.help }; // 味方だけを助ける技は、敵へのダメージの代わりに効果の名前を出す
-  const lo = beatQuestTry(b, 'ally', i, { rate: 0.85, base: 0.85, crit: false, critForce: 0, marv: 0.5, full: false }, tech.id);
   const hi = beatQuestTry(b, 'ally', i, { rate: 1, base: 1, crit: false, critForce: 0, marv: 1, just: 1, full: true }, tech.id);
+  // 回復や支える技は、幅のまま(成績85%〜満点)。MARVELOUS の割合は、その成績から少なめに見積もる(倒せると出して倒せない、を作らない)
+  const now = beatQuestFormOf(b), rate = hi && hi.k === 'ally' ? now.rate : 0.85;
+  const lo = beatQuestTry(b, 'ally', i, { rate, base: rate, crit: false, critForce: 0, marv: Math.max(0, Math.min(rate - 0.2, (rate - 0.7) / 0.3)), full: false }, tech.id);
   if (!lo || !hi) return null;
   const a = Math.min(lo.v, hi.v), z = Math.max(lo.v, hi.v);
   const crit = hi.k === 'ally' ? Math.max(z, ...[1, 2].map((k) => { const x = beatQuestTry(b, 'ally', i, { rate: 1, base: 1, crit: true, critForce: k, marv: 1, just: 1, full: true }, tech.id); return x ? x.v : 0; })) : 0;
-  return { lo: a, hi: z, crit: crit > z ? crit : 0, heal: lo.k === 'heal', sup: lo.sup || '', kill: lo.k === 'ally' && b.foe.hp > 0 && a >= b.foe.hp, maybe: lo.k === 'ally' && b.foe.hp > 0 && Math.max(z, crit) >= b.foe.hp };
+  return { lo: a, hi: z, form: Math.round(rate * 100), first: now.first, crit: crit > z ? crit : 0, heal: lo.k === 'heal', sup: lo.sup || '', kill: lo.k === 'ally' && b.foe.hp > 0 && a >= b.foe.hp, maybe: lo.k === 'ally' && b.foe.hp > 0 && Math.max(z, crit) >= b.foe.hp };
 };
 // 敵の名前は「の」のあとと、ひらがなからカタカナに変わる所で折れる(1行に入る名前は折れない)
 const beatQuestFoeNameWrap = (name) => String(name || '').replace(/の(?=.)|[ぁ-ん](?=[ァ-ヶ])/g, '$&\n').split('\n').map((x, i) => <React.Fragment key={i}>{i ? <wbr /> : null}{x}</React.Fragment>);
@@ -1511,6 +1520,7 @@ const BeatQuestDanPips = ({ d }) => {
 };
 // 敵の札(絵は小さな箱・情報が主役)。pred … 選んだ技の予測 / fp … 敵の次の行動
 // 回復は生きている全員の合計。他の支援は1体分の量または次の一手の倍率。
+const beatQuestFormSay = (pred) => (pred.first ? `成績${pred.form}%なら` : `いまの調子 ${pred.form}%`);
 const beatQuestPredictionLabel = (sup) => ({ guts: 'ガッツ回復（上限前）', cheer: '全員の次の攻撃', guard: '次の攻撃への防御', wind: '素早さ（各自）' })[sup] || 'ライフ回復（合計）';
 const BeatQuestFoeCard = ({ b, pred, fp, hit, live, active }) => {
   const kind = BEAT_QUEST_RUN_KINDS[b.foe.kind || 'boss'] || BEAT_QUEST_RUN_KINDS.boss;
@@ -1543,8 +1553,8 @@ const BeatQuestFoeCard = ({ b, pred, fp, hit, live, active }) => {
       </div>
       <div className="bqv-low">
         {show ? (
-          <div data-beat-quest-pred className="bqv-pbox"><small>ダメージ予測<i>(成績85%以上)</i></small>
-            <b>{pred.lo === pred.hi ? pred.lo.toLocaleString() : `${pred.lo.toLocaleString()}〜${pred.hi.toLocaleString()}`}{pred.kill ? <em>撃破可能</em> : pred.maybe ? <em className="may">撃破？</em> : null}</b>{pred.crit ? <small>クリティカル時：最大{pred.crit.toLocaleString()}</small> : null}</div>
+          <div data-beat-quest-pred className="bqv-pbox"><small>ダメージ予測<i>({beatQuestFormSay(pred)})</i></small>
+            <b>約{pred.lo.toLocaleString()}{pred.kill ? <em>撃破可能</em> : pred.maybe ? <em className="may">撃破？</em> : null}</b>{pred.hi > pred.lo ? <small>満点なら{pred.hi.toLocaleString()}</small> : null}</div>
         ) : pred && pred.help ? (
           <div data-beat-quest-pred="help" className="bqv-pbox"><small>味方全員へ</small><b>{pred.help}</b></div>
         ) : pred && pred.heal ? (
@@ -1689,10 +1699,10 @@ const BeatQuestPolishField = ({ b, pred, fp, active, icons, wide }) => {
       </div>
       {icons.length ? <div data-beat-quest-order className="bqp-order" role="group" aria-label="行動の順">{icons}</div> : null}
       {stack ? null : next}
-      {pred ? <div data-beat-quest-pred className={`bqp-pred${pred.heal || pred.help ? ' heal' : ''}${pred.help ? ' help' : ''}${pred.kill ? ' kill' : ''}`} style={{ '--n': pred.help ? pred.help.length : `${pred.lo.toLocaleString()}${pred.lo === pred.hi ? '' : `〜${pred.hi.toLocaleString()}`}`.length }} key={`${pred.lo}-${pred.hi}-${pred.crit}-${pred.help || ''}`}>
-        <small>{pred.help ? '味方全員へ' : pred.heal ? beatQuestPredictionLabel(pred.sup) : <><i>この技の</i>ダメージ</>}</small>
-        <b>{pred.heal ? '+' : ''}{pred.help ? pred.help : pred.lo === pred.hi ? pred.lo.toLocaleString() : `${pred.lo.toLocaleString()}〜${pred.hi.toLocaleString()}`}{pred.heal && (pred.sup === 'cheer' || pred.sup === 'guard') ? '%' : ''}</b>
-        {show && (pred.crit || pred.kill || pred.maybe) ? <span className="x">{pred.kill || pred.maybe ? <em>{pred.kill ? '撃破可能' : '撃破？'}</em> : null}{pred.crit ? <small className="cr" data-beat-quest-pred-crit>クリティカル時：最大<strong>{pred.crit.toLocaleString()}</strong></small> : null}</span> : null}
+      {pred ? <div data-beat-quest-pred className={`bqp-pred${pred.heal || pred.help ? ' heal' : ''}${pred.help ? ' help' : ''}${pred.kill ? ' kill' : ''}`} style={{ '--n': pred.help ? pred.help.length : pred.heal ? `${pred.lo}〜${pred.hi}`.length : `${pred.lo.toLocaleString()}`.length + 2 }} key={`${pred.lo}-${pred.hi}-${pred.crit}-${pred.help || ''}`}>
+        <small>{pred.help ? '味方全員へ' : pred.heal ? beatQuestPredictionLabel(pred.sup) : <><i>この技の</i>ダメージ（{beatQuestFormSay(pred)}）</>}</small>
+        <b>{pred.heal ? '+' : ''}{pred.help ? pred.help : !pred.heal ? `約${pred.lo.toLocaleString()}` : pred.lo === pred.hi ? pred.lo.toLocaleString() : `${pred.lo.toLocaleString()}〜${pred.hi.toLocaleString()}`}{pred.heal && (pred.sup === 'cheer' || pred.sup === 'guard') ? '%' : ''}</b>
+        {show && (pred.hi > pred.lo || pred.kill || pred.maybe) ? <span className="x">{pred.kill || pred.maybe ? <em>{pred.kill ? '撃破可能' : '撃破？'}</em> : null}{pred.hi > pred.lo ? <small className="cr" data-beat-quest-pred-full>満点なら<strong>{pred.hi.toLocaleString()}</strong></small> : null}</span> : null}
       </div> : null}
     </div>
   );
@@ -2701,7 +2711,7 @@ const BeatQuestBattleEffect = ({ info, b }) => {
     {side ? <p>{side}。</p> : null}
     {sup && supportRows[sup] ? <p><b>{supportRows[sup][0]}：</b>{supportRows[sup][1]}。回復量や強さは成績で変わります。{mode === 'ally' ? ' 攻める番では敵にもダメージを与えます。' : ''}</p>
       : forAlly ? <p>対象：味方全員。{t.help && mode !== 'support' ? '敵へのダメージはありません。' : ''}</p>
-      : <p>対象：{b.foe.name}。{pred && !pred.heal ? `ダメージ予測 ${pred.lo.toLocaleString()}〜${pred.hi.toLocaleString()}（成績85%以上）${pred.crit ? `・クリティカル時：最大${pred.crit.toLocaleString()}` : ''}。` : ''}</p>}
+      : <p>対象：{b.foe.name}。{pred && !pred.heal ? `ダメージ予測 約${pred.lo.toLocaleString()}（${beatQuestFormSay(pred)}）・満点なら${pred.hi.toLocaleString()}${pred.crit ? `・クリティカル時：最大${pred.crit.toLocaleString()}` : ''}。` : ''}</p>}
     {!sup && mode === 'ally' && m.fx && m.fx.healer ? <p>「癒しの花」により、技を使うと生きている味方のライフが最大{Math.round(BEAT_QUEST_HEALER_RATE * 150)}%回復します。</p> : null}
     {!sup && !t.own && beatQuestHabitText(t.habit) ? <p><b>技の型：{BEAT_QUEST_HABIT_NAME[t.habit] || 'なし'}。</b> {beatQuestHabitText(t.habit)}。</p> : null}
     {fx.length ? <>

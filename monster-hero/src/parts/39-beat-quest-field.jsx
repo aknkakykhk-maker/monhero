@@ -73,13 +73,13 @@ const BEAT_QUEST_FIELD_CSS = `
 .bqp-pred{position:absolute;z-index:4;right:8px;bottom:var(--pb);width:52cqw;display:flex;flex-wrap:wrap;justify-content:flex-end;align-items:center;gap:0 6px;text-align:right;color:#fff;pointer-events:none;animation:bqpPop .18s ease-out}
 .bqp-pred small{font-size:11px;font-weight:800;color:#ffe7b4;text-shadow:0 1px 2px #000,0 0 3px #000;white-space:nowrap}
 .bqp-pred small i{font-style:normal}
+@media (max-width:345px){.bqp-pred small i{display:none}} /* 狭い幅は「ダメージ（いまの調子 63%）」だけにして、味方に掛けない */
 .bqp-pred b{flex:0 0 100%;order:2;font:900 min(var(--pf),calc(78cqw/var(--n)))/1 'Arial Black','Noto Sans JP',sans-serif;letter-spacing:-.02em;color:#ffe25c;-webkit-text-stroke:5px #3a1a0c;paint-order:stroke;font-variant-numeric:tabular-nums;white-space:nowrap}
 .bqp-pred.heal b{color:#b9ffb0}
 .bqp-pred.help b{font-size:min(20px,calc(96cqw/var(--n)))!important;line-height:1.2;white-space:normal;word-break:auto-phrase;text-wrap:balance;-webkit-text-stroke-width:4px} /* 効果の文は数字より長いので、2行までで収まる大きさにする */
 .bqp-pred .x{display:contents}
 .bqp-pred small.cr{order:3}.bqp-pred small.cr strong{margin-left:4px;font-size:15px;color:#ffe25c;font-variant-numeric:tabular-nums}
-.bqp-pred:has(em) small:not(.cr){display:none} /* 「撃破」の札が出る時は見出しを出さず、敵の体に掛けない */
-.bqp-pred em{order:1;white-space:nowrap;padding:1px 8px;font:900 13px/1.4 var(--bq-serif);font-style:normal;color:#fff;background:#b3261a;border:2px solid #ffe9c0;transform:rotate(-4deg)}
+.bqp-pred em{order:3;white-space:nowrap;padding:1px 8px;font:900 13px/1.4 var(--bq-serif);font-style:normal;color:#fff;background:#b3261a;border:2px solid #ffe9c0;transform:rotate(-4deg)}
 /* ── 縦の低い画面 ── */
 @container bqcamp (max-height:655px) and (max-aspect-ratio:1/1){
  .bqp-field{--pb:1cqh;--pf:22px;--fb:26cqh;--fh:40cqh;--bh:43cqh}.bqp-bg{inset:0}
