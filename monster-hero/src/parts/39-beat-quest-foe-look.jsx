@@ -150,21 +150,23 @@ const BeatQuestFoePuppet = ({ art, kind, hot, mode, onReady }) => {
   }, [art, kind]);
   return <canvas ref={ref} className="puppet" aria-hidden="true" />;
 };
-const BeatQuestFoeStage = ({ foe, stage, down, turn }) => {
+const BEAT_QUEST_BRACE_STAMP = [{ opacity: 0, transform: 'translate(-50%,-50%) scale(1.9) rotate(-5deg)' }, { opacity: 1, transform: 'translate(-50%,-50%) scale(.94) rotate(-3deg)', offset: 0.45, easing: 'ease-out' }, { opacity: 1, transform: 'translate(-50%,-50%) scale(1) rotate(-3deg)' }]; // 「受け止めた！」の出方
+const BeatQuestFoeStage = ({ foe, stage, down, turn, brace = false }) => {
   const [bad, setBad] = React.useState(false), [live, setLive] = React.useState(false), can = React.useRef(BEAT_QUEST_FOE_GL.usable()).current;
   const r = foe.hp / Math.max(1, foe.hpMax), mood = down ? 'down' : r <= .25 ? 'rage weak' : r <= .5 ? 'rage' : '';
-  const v = { '--hw': stage.hw, '--shade': `url('${stage.art.shade}')` };
+  const v = { '--hw': stage.hw, '--shade': `url('${stage.art.shade}')`, '--body': `url('${stage.art.body}')` };
   return (<>
     <i className="bqfl-sun" aria-hidden="true" />
-    <div className={`bqp-foe-art bqfl ${stage.kind} ${mood}${live && !down ? ' live' : ''}`} data-beat-quest-foe-stage={stage.no} style={v}>
+    <div className={`bqp-foe-art bqfl ${stage.kind} ${mood}${live && !down ? ' live' : ''}${brace && !down ? ' brace' : ''}`} data-beat-quest-foe-stage={stage.no} style={v}>
       <i className="shade" />
+      {brace && !down ? <i className="kamae" aria-hidden="true"><i /><i /><i /></i> : null}
       {!down ? <><i className="dust d1" /><i className="dust d2" /><i className="dust d3" /></> : null}
       {stage.prop ? <img className="spin" src={stage.art.prop} alt="" draggable={false} style={{ '--px': `${stage.prop.x}%`, '--py': `${stage.prop.y}%`, '--pw': `${stage.prop.w}%` }} /> : null}
       <div className="body">
         <img className={`art${down ? ' down' : ''}`} src={bad ? beatQuestMonImg(foe.look || foe.sp) : stage.art.body} onError={() => setBad(true)} alt="" draggable={false} />
         {!down && !bad ? <><img className="glow" src={stage.art.glow} alt="" draggable={false} />{stage.art.rage ? <img className="ragecrack" src={stage.art.rage} alt="" draggable={false} /> : null}</> : null}
       </div>
-      {can && !down && !bad ? <BeatQuestFoePuppet art={stage.art} kind={stage.kind} hot={stage.hot} mode={{ charge: turn ? 1 : 0, rage: r <= .5 ? 1 : 0, weak: r <= .25 ? 1 : 0 }} onReady={setLive} /> : null}
+      {can && !down && !bad ? <BeatQuestFoePuppet art={stage.art} kind={stage.kind} hot={stage.hot} mode={{ charge: turn || brace ? 1 : 0, rage: r <= .5 ? 1 : 0, weak: r <= .25 ? 1 : 0 }} onReady={setLive} /> : null}
     </div>
   </>);
 };
@@ -199,6 +201,15 @@ const BEAT_QUEST_FOE_STAGE_CSS = `
 .bqfl-lit{position:absolute;inset:0;pointer-events:none;-webkit-mask:var(--art) center bottom/contain no-repeat;mask:var(--art) center bottom/contain no-repeat;background:linear-gradient(0deg,#1d1226b8 2%,#2b1a3a80 26%,#2b1a3a30 58%,transparent 78%),linear-gradient(158deg,#ffe2a066,transparent 34%);animation:bqBreath 3.1s ease-in-out infinite;transform-origin:50% 100%}
 .bqfl .body{position:absolute;inset:0;transform-origin:50% 96%;animation:bqflBreath 3.6s ease-in-out infinite;will-change:transform}
 .bqp-foe-art.bqfl img.spin{inset:auto;left:calc(var(--px) - var(--pw)/2);top:calc(var(--py) - var(--pw)/2);width:var(--pw)!important;height:var(--pw)!important;transform-origin:50% 50%;animation:bqflSpin 9s linear infinite!important}.bqfl.rage img.spin{animation-duration:3.4s!important}.bqfl.down img.spin{opacity:.4;animation:none!important}
+/* 大技の構え: 体が沈んで前に傾き、足もとから赤い気が立ちのぼる。光るのは敵のまわりだけ */
+.bqfl.brace{transform-origin:50% 96%;animation:bqflKamae 1.5s ease-in-out infinite}
+.bqfl .kamae{position:absolute;inset:0;pointer-events:none}
+.bqfl .kamae::before{content:'';position:absolute;left:6%;right:6%;bottom:-3%;height:16%;border-radius:50%;background:radial-gradient(50% 50%,#ffc46ae6,#e8562699 44%,transparent 72%);animation:bqflKamaeRing 1.5s ease-in-out infinite}
+.bqfl .kamae i{position:absolute;inset:0;-webkit-mask:var(--body) center bottom/contain no-repeat;mask:var(--body) center bottom/contain no-repeat;background:linear-gradient(0deg,#ffb347 4%,#ff6a2a 38%,#e02c1c 78%);transform-origin:50% 88%;opacity:0;animation:bqflKamaeUp 1.5s var(--kd) ease-out infinite} /* 体の形のまま、ひと回り大きく立ちのぼる */
+.bqfl .kamae i:nth-child(1){--kd:0s}.bqfl .kamae i:nth-child(2){--kd:-.5s}.bqfl .kamae i:nth-child(3){--kd:-1s}
+@keyframes bqflKamae{0%,100%{transform:translateY(1.4%) scale(1.03,.965)}50%{transform:translate(-1.4%,2.2%) scale(1.045,.945) rotate(-1.4deg)}}
+@keyframes bqflKamaeRing{50%{transform:scale(1.12,1.2);opacity:.72}}
+@keyframes bqflKamaeUp{0%{opacity:.7;transform:scale(1.02)}100%{opacity:0;transform:translateY(-4%) scale(1.24,1.2)}}
 @keyframes bqflSpin{to{transform:rotate(360deg)}}
 .bqfl .shade{position:absolute;left:0;right:0;top:93%;height:44%;background:var(--shade) center/100% 100% no-repeat;opacity:.5;transform:skewX(-9deg);transform-origin:50% 0}
 .bqfl .puppet{position:absolute;left:-12%;top:-12%;width:124%;height:124%;opacity:0}
@@ -219,7 +230,7 @@ const BEAT_QUEST_FOE_STAGE_CSS = `
 @keyframes bqflGlow{0%,100%{opacity:.72}50%{opacity:1}}
 @keyframes bqflDrum{0%{opacity:.62}5%{opacity:1}28%{opacity:.68}38%{opacity:.95}44%{opacity:.8}50%{opacity:1}84%,100%{opacity:.62}}
 @keyframes bqflDust{0%{opacity:.2;transform:scale(.72,.6)}12%{opacity:.85}60%,100%{opacity:.12;transform:translate(var(--go),-22%) scale(1.24,1.1)}}
-@media(prefers-reduced-motion:reduce){.bqfl-lit,.bqfl img.spin,.bqfl .body,.bqfl .dust{animation:none!important}}
+@media(prefers-reduced-motion:reduce){.bqfl-lit,.bqfl img.spin,.bqfl .body,.bqfl .dust,.bqfl.brace,.bqfl .kamae,.bqfl .kamae::before,.bqfl .kamae i{animation:none!important}}
 .bqfi{position:absolute;inset:0;z-index:8;overflow:hidden;container:bqfi / size;background:#0b0710;animation:bqfiOut var(--d) linear both}
 .bqfi .ground{position:absolute;inset:0;animation:bqfiQuake var(--hit) linear both,bqfiLand .5s var(--hit) ease-out}
 .bqfi .sky{position:absolute;inset:-3%;background:linear-gradient(#0b0710d9,#1c0f1a66 45%,#0b0710e6),var(--bq-ch2-battle-bg,url('images/ui/beat-quest-battle/battle-bg.png')) center 62%/cover no-repeat}

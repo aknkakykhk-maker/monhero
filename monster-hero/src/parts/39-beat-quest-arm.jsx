@@ -328,12 +328,20 @@ const BEAT_QUEST_QUIRKS = Object.freeze({
   steal: Object.freeze({ name: '盗む', every: 2, heal: 0.1, text: '2回に1回、味方の強化を1種類取って元気になる' }),
   echo: Object.freeze({ name: 'こだま', back: 0.77, max: 0.35, text: '1番強く撃った相手へ、強さに合わせて返す' }),
   charge: Object.freeze({ name: 'ためる', every: 3, big: 2, small: 0.85, text: '3回に1回、大技を撃つ' }),
+  brace: Object.freeze({ name: '大技の構え', mul: 0.6, open: 0.3, text: '大技の前に構える。守りの技を使っておくと受け止められ、体勢が崩れる' }), // 第1章は後半のボスだけ(社長 r1226-319)
   cheer: Object.freeze({ name: '歓声', up: 0.12, max: 10, text: 'ラウンドごとに攻撃が上がる。弱体をかけると静まる' }),
 });
-const BEAT_QUEST_STORY_QUIRKS = Object.freeze({ 1: ['munch'], 2: ['swell'], 3: ['shell'], 4: ['twice'], 5: ['aimWeak'], 6: ['steal'], 7: ['echo'], 8: ['charge'], 9: ['cheer'], 10: ['shell', 'charge'] });
+const BEAT_QUEST_STORY_QUIRKS = Object.freeze({ 1: ['munch'], 2: ['swell'], 3: ['shell'], 4: ['twice'], 5: ['aimWeak'], 6: ['steal'], 7: ['echo', 'brace'], 8: ['charge', 'brace'], 9: ['cheer', 'brace'], 10: ['shell', 'charge', 'brace'] });
 const beatQuestQuirksOf = (bossId, kind) => { const m = /^bq_story_(\d+)$/.exec(String(bossId || '')); return (kind === 'boss' && m && BEAT_QUEST_STORY_QUIRKS[m[1]]) || []; };
 const beatQuestQuirkHas = (st, id) => Array.isArray(st.foe.quirks) && st.foe.quirks.includes(id);
 const beatQuestQuirkEvery = (st, id) => beatQuestQuirkHas(st, id) && ((Number(st.foe.acts) || 0) + 1) % BEAT_QUEST_QUIRKS[id].every === 0;
+// 大技の構え: 次の敵の番が、決め技か、ためた大技か。このラウンドの敵の番が終わっていたら、次のラウンドの技で見る
+const beatQuestBraceNow = (st) => {
+  if (!st || !st.armed || st.over || !(st.foe.hp > 0) || !beatQuestQuirkHas(st, 'brace')) return false;
+  const t = beatQuestFoeTechNow(st.queue.some((q) => q.who === 'foe') ? st : { ...st, round: st.round + 1 }); return !!(t && t.best) || beatQuestQuirkEvery(st, 'charge');
+};
+// 受け止める用意ができているか: 立っている味方のだれかに、守りの効果(被ダメージ減・かばう・次の被弾・EX の守り)がかかっている
+const beatQuestBraceReady = (st) => (Number(st.aw) || 0) > 0 || st.members.some((m) => m.hp > 0 && (beatQuestArmOn(m.ab, 'defUp') > 0 || (m.ac && m.ac.t > 0) || m.sh > 0 || m.dodge > 0 || beatQuestArmOn(m.xb, 'take') > 0));
 const beatQuestArmWeakest = (st) => st.members.reduce((b, m, i) => (m.hp > 0 && (b < 0 || m.hp / m.hpMax < st.members[b].hp / st.members[b].hpMax) ? i : b), -1);
 // 番の順: 食べているラウンドは敵の番が無い・追い風は最後にもう1回
 //   EX で止めた番(st.foeSkip)は、次に来る敵の番を1つ飛ばす
@@ -353,6 +361,7 @@ const beatQuestQuirkFoe = (st, one) => {
   if (has('cheer')) mul *= 1 + Q.cheer.up * Math.min(Q.cheer.max, Number(st.foe.cheer) || 0);
   if (has('aimWeak') && one) { mul *= Q.aimWeak.up; say = 'aimWeak'; }
   if (has('charge')) { const big = beatQuestQuirkEvery(st, 'charge'); mul *= big ? Q.charge.big : Q.charge.small; if (big) say = 'charge'; }
+  if (beatQuestBraceNow(st) && beatQuestBraceReady(st)) { mul *= Q.brace.mul; say = 'brace'; }
   return { mul, say };
 };
 // 味方が撃った後: いちばん強く撃った子を覚える・弱体をかけたら歓声が静まる
@@ -361,19 +370,20 @@ const beatQuestQuirkHit = (st, i, dmg, done) => {
   if (beatQuestQuirkHas(st, 'cheer') && done.some((x) => BEAT_QUEST_ARM_WEAKS.includes(x))) st.foe.cheer = -1;
 };
 // 敵の番の後: 盗む・こだま。返すのは起きた事。こだまのダメージも vs(1体ごとの並び)へ足す
-const beatQuestQuirkAfter = (st, floor = 0, vs = []) => {
+const beatQuestQuirkAfter = (st, floor = 0, vs = [], say = '') => {
   const Q = BEAT_QUEST_QUIRKS, out = [], f = st.foe;
   if (beatQuestQuirkEvery(st, 'steal')) {
     const id = BEAT_QUEST_ARM_BUFFS.find((x) => st.members.some((m) => beatQuestArmOn(m.ab, x) > 0));
     if (id) { st.members.forEach((m) => { if (m.ab) delete m.ab[id]; }); f.hp = Math.min(f.hpMax, f.hp + Math.round(f.hpMax * Q.steal.heal)); out.push('steal'); }
   }
   if (beatQuestQuirkHas(st, 'echo') && f.top) { const m = st.members[f.top.i]; if (m && m.hp > 0) { const v = Math.round(m.hpMax * Math.min(Q.echo.max, Q.echo.back * f.top.d / f.hpMax)); m.hp = Math.max(floor, m.hp - v); vs[f.top.i] = (vs[f.top.i] || 0) + v; out.push('echo'); } f.top = null; }
+  if (say === 'brace') { f.xd = f.xd || {}; const x = f.xd.taken; if (!(x && x.t > 0 && x.v > Q.brace.open)) f.xd.taken = { v: Q.brace.open, t: 2 }; } // 体勢が崩れる: 次のラウンドの終わりまで、受けるダメージが増える
   f.acts = (Number(f.acts) || 0) + 1;
   return out;
 };
 // 前もって見せる札: { id, name, text, hot }。hot … 次に起きる(ためる・盗む・食べた後)
 const beatQuestQuirkNotice = (st) => (st && st.armed && Array.isArray(st.foe.quirks) ? st.foe.quirks : []).map((id) => {
-  const hot = id === 'charge' || id === 'steal' ? beatQuestQuirkEvery(st, id) : id === 'munch' ? st.round % 2 === 0 : id === 'twice' ? st.foe.hp < st.foe.hpMax * BEAT_QUEST_QUIRKS.twice.at : id === 'shell' ? beatQuestQuirkTaken(st) < 1 : id === 'cheer' ? (Number(st.foe.cheer) || 0) > 0 : id === 'echo' ? !!st.foe.top : true;
+  const hot = id === 'charge' || id === 'steal' ? beatQuestQuirkEvery(st, id) : id === 'munch' ? st.round % 2 === 0 : id === 'twice' ? st.foe.hp < st.foe.hpMax * BEAT_QUEST_QUIRKS.twice.at : id === 'shell' ? beatQuestQuirkTaken(st) < 1 : id === 'cheer' ? (Number(st.foe.cheer) || 0) > 0 : id === 'echo' ? !!st.foe.top : id === 'brace' ? beatQuestBraceNow(st) : true;
   return { id, name: BEAT_QUEST_QUIRKS[id].name, text: BEAT_QUEST_QUIRKS[id].text, hot };
 });
 

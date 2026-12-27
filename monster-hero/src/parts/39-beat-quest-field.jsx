@@ -60,6 +60,11 @@ const BEAT_QUEST_FIELD_CSS = `
 .bqp-sub .bqp-next>div>b{grid-column:1/-1;font:900 12px/1.12 "Yu Mincho","Hiragino Mincho ProN","Noto Serif CJK JP",sans-serif;white-space:nowrap} /* 明朝の無い端末で、英字だけ別の形にならないように */
 .bqp-sub .bqp-next strong{grid-column:1/-1;font-size:15px;line-height:1.12}
 /* 敵の番: 大きく下の真ん中に */
+.bqp-sub .tag.brace{order:3;color:#fff;background:#b3261a;border-color:#ffe9c0}.bqp-sub .tag.brace.ok{background:#1f6b46}
+.bqp-next.big strong{color:#ffe25c}
+.mhqs .brace-stamp{position:absolute;left:50%;top:41%;z-index:6;font:900 min(12cqw,15cqh,58px)/1 var(--bq-serif);color:#eafff2;-webkit-text-stroke:7px #14523a;paint-order:stroke;white-space:nowrap;opacity:0;transform:translate(-50%,-50%) rotate(-3deg);animation:bqpBrace .42s .75s ease-out forwards}
+@media (orientation:landscape){.mhqs .brace-stamp{top:24%;left:56%}}
+@keyframes bqpBrace{0%{opacity:0;transform:translate(-50%,-50%) scale(1.9) rotate(-5deg)}45%{opacity:1;transform:translate(-50%,-50%) scale(.94) rotate(-3deg)}100%{opacity:1;transform:translate(-50%,-50%) rotate(-3deg)}}
 .bqp-next.now{position:absolute;z-index:5;left:50%;bottom:1.5cqh;transform:translateX(-50%);max-width:94cqw;padding:6px 16px}
 .bqp-next.now>div>b{display:none}.bqp-next.now small{font-size:11px;gap:5px}.bqp-next.now strong{font-size:32px;line-height:1.1;color:#fff}.bqp-next.now .all{font-size:20px}
 .bqv-camp .bqp-next.now :is(img,canvas){width:44px!important;height:44px!important;flex:none;object-fit:contain}
