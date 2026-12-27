@@ -1,0 +1,2 @@
+. /tmp/claude-0/s/420217542812/scratchpad/env.sh
+node tools/build.js > $S/bld3.log 2>&1; for k in wrath_of_the_thorn_king makutsu_no_senritsu datte_sukidamon freedom_dive; do s=$(date +%s); node tools/mode/rhythm-singularity-script.js --track $k --write > $S/sg-$k.log 2>&1; echo "$k $? $(( $(date +%s)-s ))秒 $(tail -1 $S/sg-$k.log | cut -c1-160)"; done

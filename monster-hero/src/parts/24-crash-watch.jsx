@@ -315,6 +315,8 @@ const CRASH_WATCH = (() => {
         if (typeof setTimeout === 'function' && typeof crashReportSend === 'function') { const t = setTimeout(() => { crashReportSend(); }, 3000); if (t && typeof t.unref === 'function') t.unref(); }
       } catch (e) {}
     },
+    // いまの画面とゲームの版(持ち物の記録 25-storage.jsx が使う)
+    spot: () => ({ screen: String(recScreen() || '').slice(0, 40), ver: String(state.ver || '').slice(0, 20) }),
     // まだ知らせていない記録(新しい順)
     unseen: () => crashLogNormalize(crashWatchRead(CRASH_LOG_KEY, [])).filter((e) => !e.seen),
     // 知らせた印を付ける(記録は残す)

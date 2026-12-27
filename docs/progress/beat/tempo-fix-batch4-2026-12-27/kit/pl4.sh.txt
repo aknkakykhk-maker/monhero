@@ -1,0 +1,1 @@
+. /tmp/claude-0/s/420217542812/scratchpad/env4.sh; printf '%s\n' atsu_cup_theme senjou_no_shippuu kiki_issen_short eiki_boss | xargs -P3 -I{} sh -c 'node tools/mode/rhythm-chart-v3-pipeline.js --track {} --write > $S/pl-{}.log 2>&1; echo {} $? "$(grep ✗ $S/pl-{}.log | head -3)"'

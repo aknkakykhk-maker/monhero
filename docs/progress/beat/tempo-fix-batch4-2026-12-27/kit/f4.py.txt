@@ -1,0 +1,11 @@
+# 曲線の細かい確かめ: 6秒ごとに、曲線つきの8分の格子で打点の位相(ms)と集まり
+import json,sys,numpy as np,os
+S=json.load(open('songs.json'))
+for f in sys.argv[1:]:
+    d=json.load(open(f));k=os.path.basename(f)[3:].rsplit('-',2)[0];z=np.load('cache/'+os.path.basename(S[k]['audio'])+'.npz');t,w=z['t'],z['w'];s=np.array(d['s']);n=np.arange(len(s))
+    b=np.interp(t,s,n);q=60000/(np.interp(t,s[1:],1/np.diff(s))*60000);r=((b*2+.5)%1-.5)*q/2;m0=(w>=np.median(w))&(t>s[0])&(t<s[-1]);o=[]
+    for a in range(0,int(s[-1]/1000),6):
+        m=m0&(t>=a*1000)&(t<(a+8)*1000)
+        if m.sum()<8:continue
+        x=r[m];B=max(((np.abs(((x-p+q.mean()/4)%(q.mean()/2))-q.mean()/4)<=10).mean(),-abs(p),p) for p in range(-60,61,2));o.append(f'{a}:{B[2]}({B[0]*q.mean()/40:.1f})')
+    print(k,' '.join(o))

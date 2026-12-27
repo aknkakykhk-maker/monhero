@@ -163,6 +163,7 @@ ${RF_H} [data-login-bonus-list]>div:first-child{border-radius:12px 12px 0 0;bord
 .rfb-good>p{flex:1;color:#cdd8cb;font-size:10px;font-weight:700;line-height:1.5}
 .rfb-good>.where{align-self:stretch;margin-top:6px;padding:4px 4px;border-radius:7px;background:#070d0b;box-shadow:inset 0 1px 3px #000,0 0 0 1px #47574f;color:#ffe9a0;font-size:11px;font-weight:900;line-height:1.35;text-align:center}
 ${RF_H} .rfb-good>.mhg-plate.mhg-plate{align-self:stretch;margin:7px 2px 6px}
+${refreshItemBagCss()}
 /* ---- プロフィール: その人の石碑 ---- */
 .rfb-me,.rfb-pal{width:100%;max-width:28rem;margin-inline:auto;padding:4px 3px 14px}
 .rfb-me-card,.rfb-pal-card{position:relative;isolation:isolate;margin:3px 4px 16px;border-radius:9px;background:#0e1f19;box-shadow:0 0 0 2px #e0ad45,0 0 0 6px #6f857a,0 0 0 7.5px #0a0d0c,0 10px 12px 4px #0008}

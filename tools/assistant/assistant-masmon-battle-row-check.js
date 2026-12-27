@@ -14,7 +14,7 @@ const VIEWS = [{ id: 'tate', name: '縦 390×844', w: 390, h: 844 }, { id: 'yoko
   let chromium;
   try { ({ chromium } = require('playwright')); } catch { console.log('SKIP: playwright が入っていない'); process.exit(0); }
   const { quietBootSeed, updateNoticeSeed, oneTimeNoticeSeed } = require(path.resolve(__dirname, '..', 'boot/quiet-boot-seed'));
-  const { MIME, STORY_IDS, INTRO_KEYS, seed, toHome, waitFaces, finishTalk } = require(path.resolve(__dirname, 'life-browser-shared'));
+  const { MIME, STORY_IDS, INTRO_KEYS, seed, toHome, waitFaces, finishTalk, openRooms } = require(path.resolve(__dirname, 'life-browser-shared'));
   const server = http.createServer((req, res) => {
     const rel = decodeURIComponent(req.url.split('?')[0]).replace(/^\/+/, ''), file = path.join(root, rel);
     if (!file.startsWith(root) || !fs.existsSync(file) || fs.statSync(file).isDirectory()) { res.writeHead(404); res.end(); return; }
@@ -43,6 +43,7 @@ const VIEWS = [{ id: 'tate', name: '縦 390×844', w: 390, h: 844 }, { id: 'yoko
     await page.locator('[data-home-assistant-life]').click({ timeout: 20000 });
     await page.locator('[data-assistant-life-intro]').waitFor({ state: 'detached', timeout: 8000 }).catch(() => {});
     await page.waitForTimeout(900);
+    await openRooms(page);
     await page.locator('[data-assistant-life-room="mua"]').first().click({ timeout: 5000 }); await page.waitForTimeout(900);
     // 型の部屋(56-assistant-life-house-typed.jsx の AssistantLifeRoomTyped)では、遊びに誘う行(ビート・カード・マスモン対戦β)は「誘う」のシートの中
     if (await page.locator('[data-assistant-life-room-do="play"]').count()) { await page.locator('[data-assistant-life-room-do="play"]').first().click({ timeout: 5000 }).catch(() => {}); await page.waitForTimeout(500); }

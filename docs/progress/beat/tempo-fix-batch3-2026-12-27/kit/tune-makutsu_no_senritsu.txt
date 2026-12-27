@@ -1,0 +1,20 @@
+狙い: EASY Lv. 8・NORMAL Lv. 10・HARD Lv. 19・EXPERT Lv. 23・MASTER Lv. 27   (試した 82 通り・書き込みなし)
+いま: E 305/Lv.9  N 348/Lv.11  H 479/Lv.17  E 578/Lv.27  M 672/Lv.35   {"challengeFactor":1.6,"sustainScale":{"MASTER":0.2}}  ※決まり外(MASTER のタップ94.5%(9割以下)・MASTER の帯1.9% < EXPERT 6.6%)
+近い順:
+  E 242/Lv.8  N 276/Lv.9  H 379/Lv.14  E 460/Lv.23  M 539/Lv.31  ※決まり外(MASTER のタップ92.0%(9割以下)・MASTER の帯2.6% < EXPERT 7.6%)
+      {"challengeFactor":1.26,"sustainScale":{"MASTER":0.2}}
+  E 261/Lv.8  N 298/Lv.10  H 448/Lv.17  E 491/Lv.24  M 572/Lv.34  ※決まり外(MASTER のタップ93.2%(9割以下)・MASTER の帯2.6% < EXPERT 7.5%)
+      {"challengeFactor":1.36,"chartIntensityByDifficulty":{"HARD":"mild"},"sustainScale":{"MASTER":0.2}}
+  E 261/Lv.8  N 298/Lv.10  H 405/Lv.16  E 491/Lv.24  M 572/Lv.34  ※決まり外(MASTER のタップ93.2%(9割以下)・MASTER の帯2.6% < EXPERT 7.5%)
+      {"challengeFactor":1.36,"sustainScale":{"MASTER":0.2,"HARD":0.4}}
+  E 261/Lv.8  N 298/Lv.10  H 406/Lv.15  E 498/Lv.23  M 572/Lv.34  ※決まり外(MASTER のタップ93.2%(9割以下))
+      {"challengeFactor":1.36,"sustainScale":{"MASTER":0.2,"EXPERT":0.2}}
+  E 261/Lv.8  N 298/Lv.10  H 406/Lv.15  E 491/Lv.24  M 567/Lv.33  ※決まり外(MASTER の帯6.2% < EXPERT 7.5%)
+      {"challengeFactor":1.36}
+  E 261/Lv.8  N 298/Lv.10  H 406/Lv.15  E 491/Lv.24  M 567/Lv.33  ※決まり外(MASTER の帯6.2% < EXPERT 7.5%)
+      {"challengeFactor":1.36,"sustainScale":{"MASTER":0.7}}
+
+※ どの候補も決まりを外れる。例外にするかは社長に聞く(決めたら台帳と rhythm-chart-mix-baseline.json に理由を書く)
+
+決めたら、その設定を tools/mode/authoring/rhythm-song-registry.json のその曲へ書いてから、パイプライン → rhythm-chart-review.js で点検する。
+(難易度は社長に聞いてから決める。上の数字は自動修正の前のもので、Lv. は仕上げで±1ほど動くことがある)

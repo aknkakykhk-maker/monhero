@@ -1,0 +1,7 @@
+import re,sys
+S='/tmp/claude-0/s/420217542812/scratchpad/';o={};N={'datte_sukidamon':'だって、すきだもん…','makutsu_no_senritsu':'魔窟の旋律','wrath_of_the_thorn_king':'Wrath of the Thorn King','freedom_dive':'FREEDOM DiVE↓'}
+for l in open(S+'chk3.txt'):
+    m=re.match(r'(\S+) (\S+) 今 Lv(\d+) (\d+)ノーツ 初(\d+) ずれ(\d+)ms (\d+)% \d+% 重なり([\d.]+) \| 後 Lv(\d+) (\d+)ノーツ 初(\d+) ずれ(\d+)ms (\d+)% \d+% 重なり([\d.]+)',l);a=m.groups()
+    if a[1]!='HELL':o.setdefault(a[0],[]).append(f'| {a[1]} | {a[2]} / {a[3]} / {a[5]}ms・{a[6]}% / {a[7]}倍 | {a[8]} / {a[9]} / {a[11]}ms・{a[12]}% / {a[13]}倍 |')
+t='\n\n'.join(f'### {N[k]}\n\n| 難易度 | 今 Lv. / ノーツ / ずれ / 重なり | 直した後 Lv. / ノーツ / ずれ / 重なり |\n| --- | --- | --- |\n'+'\n'.join(o[k]) for k in o)
+p=sys.argv[1];s=open(p).read();s=s.replace('TABLES',t);s=s.replace('どの区間でも、3つ割りの所(1.7〜3.9倍)が4つ割りの所(1.1〜2.4倍)より強い(8秒ごとに11区間)','8秒ごとに分けた11区間のどこでも、3つ割りの所の平均が4つ割りの所の平均より強い');open(p,'w').write(s)
