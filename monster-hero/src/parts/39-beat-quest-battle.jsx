@@ -850,6 +850,12 @@ const beatQuestTry = (b, who, i, perf, techId) => {
 //   どの数もクリティカルなし(技どうしを同じ物差しで比べられるように・r1226-268)。crit … クリティカル・スーパークリティカルの時の、いちばん大きいダメージ
 //   kill … いつもの成績で倒せる(覚え書きが無い時は、低い方でも倒せる)/ maybe … 満点かクリティカルなら倒せる
 //   予測では抽選しない(critForce)。物語・修行・今週のボスで同じクリティカル(r1218-002)
+// 成績が良いほど必ず良くなる事(倒せる・耐えられる)が、何%から起きるか。0〜100 の整数。満点でも起きなければ null
+const beatQuestNeedRate = (ok) => {
+  if (!ok(1)) return null; let lo = 0, hi = 100;
+  while (lo < hi) { const m = (lo + hi) >> 1; if (ok(m / 100)) hi = m; else lo = m + 1; }
+  return hi;
+};
 const beatQuestPredictAlly = (b, i, tech) => {
   if (!tech) return null;
   if (tech.help) return { lo: 0, hi: 0, crit: 0, heal: false, sup: '', kill: false, maybe: false, help: tech.help, who: beatQuestHelpWho(tech) }; // 味方だけを助ける技は、敵へのダメージの代わりに、助ける相手と効果の名前を出す
@@ -857,11 +863,13 @@ const beatQuestPredictAlly = (b, i, tech) => {
   const hi = at(1, 1, true), hurt = !!hi && hi.k === 'ally', mine = hurt ? beatQuestUsualOf(b.members[i], tech) : null;
   // 回復や支える技は、前のまま成績85%〜満点の幅
   const loRate = !hurt ? 0.85 : mine ? Math.min(0.5, Math.floor(mine.rate * 10) / 10) : 0.5, lo = at(loRate, hurt ? 0 : 0.5);
-  const mid = mine ? at(mine.rate, Math.max(0, mine.rate - 0.2)) : null;
+  const usual = (r) => at(r, Math.max(0, r - 0.2)), mid = mine ? usual(Math.round(mine.rate * 100) / 100) : null; // usual … その成績でふつうに当たった時(マーベラスも、成績なりに出る)
   if (!lo || !hi) return null;
-  const a = Math.min(lo.v, hi.v), z = Math.max(lo.v, hi.v), avg = mid ? { v: Math.max(a, Math.min(z, mid.v)), rate: Math.round(mine.rate * 100), all: mine.all } : null;
+  const a = Math.min(lo.v, hi.v), z = Math.max(lo.v, hi.v), avg = mid ? { v: Math.max(a, Math.min(z, mid.v)), rate: Math.round(mine.rate * 100), all: mine.all } : null, hp = b.foe.hp;
   const crit = hurt ? Math.max(z, ...[1, 2].map((k) => { const x = beatQuestTry(b, 'ally', i, { rate: 1, base: 1, crit: true, critForce: k, marv: 1, just: 1, full: true }, tech.id); return x ? x.v : 0; })) : 0;
-  return { lo: a, hi: z, loRate: Math.round(loRate * 100), avg, crit: crit > z ? crit : 0, heal: lo.k === 'heal', sup: lo.sup || '', kill: hurt && b.foe.hp > 0 && (avg ? avg.v : a) >= b.foe.hp, maybe: hurt && b.foe.hp > 0 && Math.max(z, crit) >= b.foe.hp };
+  // need … 成績が何%から倒せるか(0〜100。その成績でふつうに当たった時。クリティカルは数えない)。満点でも届かなければ null
+  const need = hurt && hp > 0 ? beatQuestNeedRate((r) => (r >= 1 ? z : usual(r).v) >= hp) : null, kill = need !== null && (avg ? avg.v : a) >= hp; // need が100の時は「全部当てて満点」なので、平均が100%でも倒せるとは限らない
+  return { lo: a, hi: z, loRate: Math.round(loRate * 100), avg, need, crit: crit > z ? crit : 0, heal: lo.k === 'heal', sup: lo.sup || '', kill, maybe: hurt && hp > 0 && !kill && Math.max(z, crit) >= hp };
 };
 // 敵の名前は「の」のあとと、ひらがなからカタカナに変わる所で折れる(1行に入る名前は折れない)
 const beatQuestFoeNameWrap = (name) => String(name || '').replace(/の(?=.)|[ぁ-ん](?=[ァ-ヶ])/g, '$&\n').split('\n').map((x, i) => <React.Fragment key={i}>{i ? <wbr /> : null}{x}</React.Fragment>);
@@ -871,14 +879,19 @@ const beatQuestPredictFoe = (b) => {
   const inQueue = b.queue.some((q) => q.who === 'foe');
   const bb = inQueue ? b : { ...b, round: b.round + 1 };
   const t = beatQuestFoeTechNow(bb); if (!t) return null;
-  const l = beatQuestTry(bb, 'foe', 0, { rate: 0 }, null); if (!l) return null;
-  const g = beatQuestTry(bb, 'foe', 0, { rate: 0.85 }, null);
-  // hit … ダメージを受ける味方の番号の並び(かばう子も)/ lo … 上手に防いだ時(成績85%)/ v … 防がなかった時
-  // inc … 1体ごとの { lo, v, out 防がないと倒れる, outLo 成績85%で防いでも倒れる }。倒れるかは、試しに1番回した後のライフで決める(平均や合計では決めない)
-  const aimed = l.target === 'all' ? bb.members.map((m, i) => (m.hp > 0 ? i : -1)).filter((i) => i >= 0) : [l.aim];
-  const inc = bb.members.map((m, i) => (m.hp > 0 && (aimed.includes(i) || beatQuestHurtOf(l, i) > 0) ? { lo: Math.min(beatQuestHurtOf(g || l, i), beatQuestHurtOf(l, i)), v: beatQuestHurtOf(l, i), out: l.h1[i] <= 0, outLo: !!g && g.h1[i] <= 0 } : null));
-  const hit = inc.map((x, i) => (x ? i : -1)).filter((i) => i >= 0), of = aimed.map((i) => inc[i]).filter(Boolean);
-  return { t, target: l.target, aim: l.aim, v: Math.max(0, ...of.map((x) => x.v)), lo: of.length ? Math.min(...of.map((x) => x.lo)) : 0, inc, hit, stars: typeof beatQuestTechStars === 'function' ? beatQuestTechStars(t) : 1, dan: beatQuestTechRank(t) };
+  const at = (rate) => beatQuestTry(bb, 'foe', 0, { rate }, null), l = at(0); if (!l) return null;
+  // 幅は攻める技の予測と同じ: 満点〜成績50%(いつもの防御の成績がもっと低い人は、その下の10%きざみ)
+  const mine = beatQuestUsualOf(null, null, true), loRate = mine ? Math.min(0.5, Math.floor(mine.rate * 10) / 10) : 0.5, g = at(1) || l, w = at(loRate) || l, mid = mine ? at(Math.round(mine.rate * 100) / 100) : null;
+  // hit … ダメージを受ける味方の番号の並び(かばう子も)
+  // inc … 1体ごとの { lo 満点で防いだ時, v 低い方の成績の時, bare 防がない時, mid いつもの成績の時, out 防がないと倒れる, outLo 満点で防いでも倒れる, need 何%から耐えられるか }。倒れるかは、試しに1番回した後のライフで決める(平均や合計では決めない)
+  const aimed = l.target === 'all' ? bb.members.map((m, i) => (m.hp > 0 ? i : -1)).filter((i) => i >= 0) : [l.aim], falls = (x, i) => !!(x && x.h1) && x.h1[i] <= 0;
+  const inc = bb.members.map((m, i) => { if (!(m.hp > 0 && (aimed.includes(i) || beatQuestHurtOf(l, i) > 0))) return null;
+    const lo = Math.min(...[g, w, l].map((x) => beatQuestHurtOf(x, i))), out = falls(l, i);
+    const v = Math.max(lo, beatQuestHurtOf(w, i)); return { lo, v, bare: beatQuestHurtOf(l, i), mid: mid ? Math.max(lo, Math.min(v, beatQuestHurtOf(mid, i))) : 0, /* かばう味方が途中で倒れると、成績と逆に動く事がある。幅の中へ寄せる */ out, outLo: out && falls(g, i), need: out ? beatQuestNeedRate((r) => !falls(at(r), i)) : 0 }; });
+  const hit = inc.map((x, i) => (x ? i : -1)).filter((i) => i >= 0), of = aimed.map((i) => inc[i]).filter(Boolean), all = inc.filter(Boolean);
+  // need … みんなが耐えられる成績。倒れる恐れが無ければ 0・満点でもだれか倒れるなら null
+  const need = all.some((x) => x.need === null) ? null : Math.max(0, ...all.map((x) => x.need)), ex = { loRate: Math.round(loRate * 100), avg: mine ? { rate: Math.round(mine.rate * 100), v: Math.max(0, ...of.map((x) => x.mid)), all: false } : null, need, danger: all.some((x) => x.out), bare: Math.max(0, ...of.map((x) => x.bare)) };
+  return { ...ex, t, target: l.target, aim: l.aim, v: Math.max(0, ...of.map((x) => x.v)), lo: of.length ? Math.min(...of.map((x) => x.lo)) : 0, inc, hit, stars: typeof beatQuestTechStars === 'function' ? beatQuestTechStars(t) : 1, dan: beatQuestTechRank(t) };
 };
 
 // ── 叩いている途中(演奏の部品 → 後ろの戦いの画面)。1ターンの演奏ごとに数え直す ──
@@ -1550,7 +1563,7 @@ const BeatQuestFoeCard = ({ b, pred, fp, hit, live, active }) => {
       <div className="bqv-low">
         {show ? (
           <div data-beat-quest-pred className="bqv-pbox"><small>ダメージ予測<i>(成績{pred.loRate}%〜満点)</i></small>
-            <b>{pred.lo === pred.hi ? pred.lo.toLocaleString() : `${pred.lo.toLocaleString()}〜${pred.hi.toLocaleString()}`}{pred.kill ? <em>撃破可能</em> : pred.maybe ? <em className="may">撃破？</em> : null}</b>{pred.crit ? <small>クリティカル時：最大{pred.crit.toLocaleString()}</small> : null}</div>
+            <b>{pred.lo === pred.hi ? pred.lo.toLocaleString() : `${pred.lo.toLocaleString()}〜${pred.hi.toLocaleString()}`}{pred.need !== null ? <em>{beatQuestDamageSay(pred)}</em> : null}</b>{pred.crit ? <small>クリティカル時：最大{pred.crit.toLocaleString()}</small> : null}</div>
         ) : pred && pred.help ? (
           <div data-beat-quest-pred="help" className="bqv-pbox"><small>{pred.who}へ</small><b>{pred.help}</b></div>
         ) : pred && pred.heal ? (
@@ -1651,7 +1664,7 @@ const beatQuestFxOf = (b, last) => {
 };
 const BEAT_QUEST_POLISH_ART = 384; // 大きく出す絵を焼く大きさ(280のままだと伸びてぼやける。演奏の奥の絵は280のまま)
 const BEAT_QUEST_POLISH_SPD = 1.5, BEAT_QUEST_POLISH_HOLD = 450; // 場面の速さ・数字を読む間(ミリ秒)
-const BeatQuestPolishField = ({ b, pred, fp, active, icons, wide, onPred, quiet = false }) => {
+const BeatQuestPolishField = ({ b, pred, fp, active, icons, wide, onPred, onHurt = null, bare = false, quiet = false }) => {
   const foeTurn = !!(active && active.who === 'foe');
   const kind = BEAT_QUEST_RUN_KINDS[b.foe.kind || 'boss'] || BEAT_QUEST_RUN_KINDS.boss;
   const max = Math.max(1, b.foe.hpMax), hp = Math.max(0, b.foe.hp);
@@ -1665,11 +1678,11 @@ const BeatQuestPolishField = ({ b, pred, fp, active, icons, wide, onPred, quiet 
   const aim = fp && fp.target !== 'all' ? b.members[fp.aim] : null;
   const brace = !b.over && beatQuestBraceNow(b), braceOk = brace && beatQuestBraceReady(b), open = beatQuestBraceOpen(b); // 大技の構え・受け止める用意ができている・受け止めた後の「受けるダメージ +30%」
   useBeatQuestBraceSe(brace && !quiet, `${b.run ? b.run.seed : ''}|${b.run ? b.run.step : ''}|${b.round}`);
-  const next = fp && !b.over ? <div data-beat-quest-foe-next className={`bqp-next${foeTurn ? ' now' : ''}${brace ? ` big${braceOk ? ' ok' : ''}` : ''}`}>
+  const next = fp && !b.over ? foeTurn ? <BeatQuestHurtTag b={b} fp={fp} bare={bare} brace={brace} braceOk={braceOk} onClick={onHurt} /> : <div data-beat-quest-foe-next className={`bqp-next${brace ? ` big${braceOk ? ' ok' : ''}` : ''}`}>
         {aim ? (typeof BeatQuestFace === 'function' ? <BeatQuestFace m={aim} size={32} /> : <img src={beatQuestFaceSrc(aim.sp)} alt="" />) : <em className="all">全員</em>}
         <div><small>{brace ? <><u className="fire" aria-hidden="true" />{foeTurn ? '敵の大技' : '次の大技'}</> : foeTurn ? '敵の攻撃' : <span>次の<i>敵の</i>攻撃</span>}<BeatQuestDanPips d={fp.dan} /></small><b>{fp.t.name}</b></div>
         <strong data-beat-quest-aim style={{ '--n': `${fp.lo < fp.v ? `${fp.lo}〜` : ''}${fp.v}`.length + 1 }}>−{fp.lo < fp.v ? `${fp.lo}〜${fp.v}` : fp.v}</strong>
-        {brace ? <span className="guard" data-beat-quest-brace={braceOk ? 'ok' : ''} role="img" aria-label={braceOk ? '受け止められる' : '守りの技で受け止められる'}><i /><em>{braceOk ? '受け止められる' : '守りの技で受け止める'}</em></span> : null}
+        {brace ? <span className="guard" data-beat-quest-brace={braceOk ? 'ok' : ''} role="img" aria-label={braceOk ? '受け止められる' : '守りか弱体で受け止められる'}><i /><em>{braceOk ? '受け止められる' : '守りか弱体で受け止める'}</em></span> : null}
       </div> : null;
   const foeStage = beatQuestFoeStageOf(b.foe); // 山場の敵の見せ方(39-beat-quest-foe-look.jsx)。無い敵は今までの絵
   const stack = !foeTurn; // 味方の番は、左上の札の列の続きに置く
@@ -1732,7 +1745,7 @@ const BeatQuestPolishMem = ({ m, now, foeEl, inc = null, hate = 0, aimed = false
   );
 };
 // 戦いの画面の中身(操作の板 panel を除く)。戦いの画面と、演奏の後ろに敷く画面の両方で使う(並びが同じなので、移っても位置が動かない)
-const BeatQuestBattleView = ({ b, pred, live, showLog = true, panel = null, cuePaused = false, exPick = [], onEx = null, onPred = null }) => {
+const BeatQuestBattleView = ({ b, pred, live, showLog = true, panel = null, cuePaused = false, exPick = [], onEx = null, onPred = null, onHurt = null, bare = false }) => {
   const wide = useBeatQuestWideView();
   const now = beatQuestTurnNow(b);
   const last = b.log.length ? b.log[b.log.length - 1] : null;
@@ -1761,7 +1774,7 @@ const BeatQuestBattleView = ({ b, pred, live, showLog = true, panel = null, cueP
   const backdrop = beatQuestStoryBattleBgStyle(b);
   if (!live && beatQuestPolishMode() === 'new') return (
     <div className={`bqv-main bqp-main${wide ? ' bqp-wide' : ''}`} data-bq-turn={active ? active.who : undefined} style={backdrop}>
-      <BeatQuestPolishField b={b} pred={pred} fp={fp} active={active} icons={icons} wide={wide} onPred={onPred} quiet={cuePaused} />
+      <BeatQuestPolishField b={b} pred={pred} fp={fp} active={active} icons={icons} wide={wide} onPred={onPred} onHurt={onHurt} bare={bare} quiet={cuePaused} />
       <div className="bqp-party" style={{ '--n': b.members.length }}>
         {b.members.map((m, i) => <BeatQuestPolishMem key={i} m={m} now={!!(active && active.who === 'ally' && active.i === i)} foeEl={foeEl} inc={fp ? fp.inc[i] : null} hate={Array.isArray(b.hate) ? b.hate[i] : 0} aimed={!!fp && fp.target !== 'all' && fp.aim === i} ex={b.armed && Number.isFinite(m.x) ? { id: `${beatQuestExSeenKey(b)}|${i}`, trio: exTrio, wait: cuePaused, ready: exReady.includes(i), on: exPick.includes(i), onPick: onEx ? () => onEx(i) : null } : null} />)}
       </div>
@@ -2650,7 +2663,7 @@ const BeatQuestBattleStats = ({ b }) => <section className="bqp-stats" data-bq-b
   {b.members.map((m, i) => { const fx = beatQuestFxShort(m.fx); return fx.length ? <p key={i}><b>{m.name || beatQuestMonName(m.sp)}の装備</b>：{fx.join('・')}</p> : null; })}
 </section>;
 const BeatQuestBattleNotes = ({ info, b, onClose }) => {
-  const log = info.kind === 'log', name = log ? '戦いの記録' : info.kind === 'pred' ? 'ダメージ予測' : '効果';
+  const log = info.kind === 'log', name = log ? '戦いの記録' : info.kind === 'pred' ? 'ダメージ予測' : info.kind === 'hurt' ? '受けるダメージの予測' : '効果';
   const body = React.useRef(null), close = React.useRef(null);
   React.useLayoutEffect(() => {
     if (log && body.current) body.current.scrollTop = body.current.scrollHeight;
@@ -2667,9 +2680,9 @@ const BeatQuestBattleNotes = ({ info, b, onClose }) => {
   return <div className="bqv-notes-dimmer" data-bq-notes-sheet role="dialog" aria-modal="true" aria-label={name} onKeyDown={keydown} onPointerDown={(e) => { if (e.target === e.currentTarget) e.preventDefault(); }}>
     <section className="bqv-notes-sheet">
       <header><h3>{name}</h3><button ref={close} type="button" data-mh-back className="bqv-notes-btn" onClick={onClose}>閉じる</button></header>
-      <div ref={body} className="bqv-notes-body" tabIndex={0} role="region" aria-label={log ? 'この戦いの記録を読む' : info.kind === 'pred' ? 'ダメージ予測を読む' : '効果の説明を読む'}>
+      <div ref={body} className="bqv-notes-body" tabIndex={0} role="region" aria-label={log ? 'この戦いの記録を読む' : info.kind === 'pred' || info.kind === 'hurt' ? '予測を読む' : '効果の説明を読む'}>
         {log ? b.log.length ? <ol>{b.log.map((l, i) => <li key={i}>{beatQuestBattleLogText(l, b)}</li>)}</ol> : <p>記録はありません。</p>
-          : info.kind === 'pred' ? <BeatQuestDamageSheet info={info} b={b} /> : <><BeatQuestBattleEffect info={info} b={b} />{beatQuestPolishMode() === 'new' ? <BeatQuestBattleStats b={b} /> : null}</>}
+          : info.kind === 'pred' ? <BeatQuestDamageSheet info={info} b={b} /> : info.kind === 'hurt' ? <BeatQuestHurtSheet fp={info.fp} b={b} /> : <><BeatQuestBattleEffect info={info} b={b} />{beatQuestPolishMode() === 'new' ? <BeatQuestBattleStats b={b} /> : null}</>}
       </div>
     </section>
   </div>;
@@ -2697,7 +2710,7 @@ const BeatQuestBattleEffect = ({ info, b }) => {
   };
   if (!m) return mode === 'guard' ? <>
     <p className="nm">防御</p><p>この攻撃を、叩いた成績に応じて防ぎます。</p>
-    {fp ? <p>{fp.target === 'all' ? '生きている味方全員' : b.members[fp.aim] ? allyName(b.members[fp.aim]) : '味方'}が対象です。{fp.target === 'all' ? <><br />被ダメージ予測（成績85%〜防御なし）：{fp.hit.map((i) => <span key={i} style={{ display: 'block' }}>{allyName(b.members[i])} {fp.inc[i].lo}〜{fp.inc[i].v}</span>)}</> : <><br />被ダメージ予測：{fp.lo}（成績85%）〜{fp.v}（防御なし）</>}</p> : null}
+    {fp ? <p>{fp.target === 'all' ? '生きている味方全員' : b.members[fp.aim] ? allyName(b.members[fp.aim]) : '味方'}が対象です。{fp.target === 'all' ? <><br />被ダメージ予測（満点〜成績{fp.loRate}%）：{fp.hit.map((i) => <span key={i} style={{ display: 'block' }}>{allyName(b.members[i])} {fp.inc[i].lo}〜{fp.inc[i].v}</span>)}</> : <><br />被ダメージ予測：{fp.lo}（満点）〜{fp.v}（成績{fp.loRate}%）・防御しないと {fp.bare}</>}</p> : null}
   </> : <><p className="nm">何もしない</p><p>このターンに、生きている味方のライフとガッツを最大値の{pct(BEAT_QUEST_IDLE.hp)}と{pct(BEAT_QUEST_IDLE.guts)}ずつ回復します。敵の攻撃は防御せずに受けます。</p></>;
   if (!t) return <><p className="nm">ガッツをためる</p><p>このターンは攻撃せず、{allyName(m)}のガッツを最大{BEAT_QUEST_GUTS_REST}回復します。</p></>;
 
@@ -3127,6 +3140,7 @@ const BeatQuestBattle = ({ st, onBack, onPlay, onLapMap = null }) => {
   const techs = mem ? mem.techs.map((id) => beatQuestTechById(mem.sp, id, mem)).filter(Boolean) : [];
   // 同じ名前の技が並んだ時だけ、その札に武器の名前を添える(防ぐ番は、同じ子の中で同じ名前の時)
   const twinArm = (t, same) => { if (!t || !t.uid || same.length < 2) return null; const w = ((st.arms && st.arms.items) || []).find((x) => x.uid === t.uid); return w ? <small className="arm" data-beat-quest-tech-arm={t.uid}>{beatQuestArmItemName(w)}{w.plus ? ` +${w.plus}` : ''}</small> : null; };
+  const braceWant = !!mem && beatQuestBraceNow(b) && !beatQuestBraceReady(b); // 大技の構えの間、受け止める用意ができる技に印を付ける
   const restK = techs.length, resting = !!mem && pick === restK, picked = mem && !resting ? techs[pick] || null : null;
   const pred = mem && picked ? beatQuestPredictAlly(b, now.i, picked) : null;
   const foeTech = now && now.who === 'foe' ? beatQuestFoeTechNow(b) : null;
@@ -3246,6 +3260,7 @@ const BeatQuestBattle = ({ st, onBack, onPlay, onLapMap = null }) => {
                 {t.help ? <span className="mhqb-fxs" data-beat-quest-help><i className="mhqb-fxc">{t.help}</i></span> : <BeatQuestFxChips fx={beatQuestTechEffects(t, { sp: mem.sp })} />}
                 <small className="ds">{t.own ? '' : beatQuestHabitText(t.habit)}</small>
                 {cnt ? <strong className="bqp-cnt" data-beat-quest-uniq-count>{cnt.name} {cnt.n}/{cnt.max}</strong> : boost ? <strong className="bqp-cnt" data-beat-quest-perk-boost={boost}>{boost}</strong> : null}
+                {braceWant && beatQuestBraceBy(b, now.i, t) ? <strong className="bqp-cnt bqp-brace" data-beat-quest-tech-brace><i aria-hidden="true" />受け止められる</strong> : null}
               </button>
             ); })}
             <button type="button" data-beat-quest-rest-pick className="bqv-tech rest" aria-pressed={resting} onClick={() => setPick(restK)}>
@@ -3266,7 +3281,7 @@ const BeatQuestBattle = ({ st, onBack, onPlay, onLapMap = null }) => {
           <div className="head bqv-noted-head" style={lostHead ? { display: 'none' } : undefined}>{foeTech.chartId && foeTech.id.startsWith('bq-story-') ? (
             <div className="bqv-original-foe-head"><h3 title={b.foe.name + 'の「' + foeTech.name + '」'}><span className="bqv-original-actor" style={beatQuestNmFit(`${b.foe.name}の`).style}>{b.foe.name}の</span><span className="bqv-original-move">{beatQuestFoeNm(foeTech.name)}</span></h3></div>
           ) : <div className="bqv-original-foe-head"><h3><span className="bqv-original-actor" style={beatQuestNmFit(`${b.foe.name}の`).style}>{b.foe.name}の</span><span className="bqv-original-move">{beatQuestFoeNm(foeTech.name)}</span></h3></div>}{knobs}</div>
-          <p className="warn">{fp ? `${fp.target === 'all' ? '全員' : nameOf(b.members[fp.aim])}に −${fp.lo < fp.v ? `${fp.lo}〜${fp.v}` : fp.v}${fp.target === 'all' ? 'ずつ' : ''}` : ''}・{gPick === 'guard' ? `叩いた成績で防ぐ${b.foe.drained ? '(弱って短い)' : ''}` : '防御しない'}</p>
+          <p className="warn">{fp ? `${fp.target === 'all' ? '全員' : nameOf(b.members[fp.aim])}に −${gPick !== 'guard' ? fp.bare : fp.lo < fp.v ? `${fp.lo}〜${fp.v}` : fp.v}${fp.target === 'all' ? 'ずつ' : ''}` : ''}・{gPick === 'guard' ? `叩いた成績で防ぐ${b.foe.drained ? '(弱って短い)' : ''}` : '防御しない'}</p>
           <div data-beat-quest-guard-acts className="bqv-techs">
             <button type="button" data-beat-quest-guard-pick className="bqv-tech" aria-pressed={gPick === 'guard'} onClick={() => setGPick('guard')}>
               <b><em>防御</em></b>
@@ -3301,7 +3316,7 @@ const BeatQuestBattle = ({ st, onBack, onPlay, onLapMap = null }) => {
     <div data-mh-screen data-beat-quest data-beat-quest-battle data-bq-fx={fxOn ? '' : undefined} data-bq-scene-wait={fxOn && (sceneWant || scene) ? (b.over ? 'over' : '1') : undefined} className={`mhbq bqv-camp${entering ? ' bqv-entering' : ''}`}><style>{BEAT_QUEST_CSS + BEAT_QUEST_BATTLE_CSS + BEAT_QUEST_VIEW_CSS + BEAT_QUEST_TOTAL_CSS + BEAT_QUEST_CAMP_CSS + (beatQuestPolishOn() ? BEAT_QUEST_POLISH_CSS + BEAT_QUEST_FOE_STAGE_CSS + BEAT_QUEST_LIFE_CSS : '') + (b.armed ? BEAT_QUEST_EX_CSS : '') + BQF_CSS + BQQ_CSS + BQQ_BATTLE_CSS + BQ_FIT_CSS + (beatQuestPolishOn() ? BEAT_QUEST_FIELD_CSS + BEAT_QUEST_DAMAGE_CSS : '')}</style>
       <div className="bqv-battle-lock" ref={boardRef}>
         <div className="bqv-mast"><ScreenHead title="ビートクエスト" onBack={back} backLabel="ビートクエストへ" compact right={typeof beatQuestHeadRight === 'function' ? beatQuestHeadRight() : null} /></div>
-        <BeatQuestBattleView b={b} pred={exOn.length ? null : pred} exPick={exOn} onEx={notesReady && !lapUi.view ? exToggle : null} onPred={notesReady && picked ? (e) => showNote(e, { kind: 'pred', t: picked, m: mem, i: now.i, pred }) : null} panel={panel} cuePaused={sceneWant || scene || !!(total && sceneLog && sceneLog.k !== 'rest')} />
+        <BeatQuestBattleView b={b} pred={exOn.length ? null : pred} exPick={exOn} onEx={notesReady && !lapUi.view ? exToggle : null} onPred={notesReady && picked ? (e) => showNote(e, { kind: 'pred', t: picked, m: mem, i: now.i, pred }) : null} onHurt={notesReady && fp && gPick === 'guard' ? (e) => showNote(e, { kind: 'hurt', fp }) : null} bare={!!foeTech && gPick !== 'guard'} panel={panel} cuePaused={sceneWant || scene || !!(total && sceneLog && sceneLog.k !== 'rest')} />
       </div>
       {opened ? <BeatQuestBattleNotes info={opened} b={b} onClose={() => setNote(null)} /> : null}
       {!scene && again > 0 && !sceneSkip ? <BeatQuestFxGate key={`again${again}`} b={b}><BeatQuestScene b={b} onDone={againDone} /></BeatQuestFxGate> : null}

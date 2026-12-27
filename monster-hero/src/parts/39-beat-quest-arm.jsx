@@ -12,7 +12,7 @@ const BEAT_QUEST_ARMS_KEY = 'mh_beat_quest_weapons_v3';
 const BEAT_QUEST_ARM_WIELD_KEY = 'mh_beat_quest_wield_v3';
 const BEAT_QUEST_ARM_SLOTS = 4;
 // 枠が開く話(メインは初めから)。その話に着いたら開く
-const BEAT_QUEST_ARM_SLOT_AT = Object.freeze([1, 4, 6, 8]);
+const BEAT_QUEST_ARM_SLOT_AT = Object.freeze([1, 2, 6, 8]);
 
 // 20種の役割。power 威力(本体の技の威力と同じ物差し)・rank 譜面の難しさ1〜4・guts ガッツ・turns 続くラウンド・ほかは効果の数字(割合)
 //   say … 技の札に出す役割の一言
@@ -328,7 +328,7 @@ const BEAT_QUEST_QUIRKS = Object.freeze({
   steal: Object.freeze({ name: '盗む', every: 2, heal: 0.1, text: '2回に1回、味方の強化を1種類取って元気になる' }),
   echo: Object.freeze({ name: 'こだま', back: 0.77, max: 0.35, text: '1番強く撃った相手へ、強さに合わせて返す' }),
   charge: Object.freeze({ name: 'ためる', every: 3, big: 2, small: 0.85, text: '3回に1回、大技を撃つ' }),
-  brace: Object.freeze({ name: '大技の構え', mul: 0.6, open: 0.3, text: '大技の前に構える。守りの技を使っておくと受け止められ、体勢が崩れる' }), // 第1章は後半のボスだけ(社長 r1226-319)
+  brace: Object.freeze({ name: '大技の構え', mul: 0.6, open: 0.3, text: '大技の前に構える。守りの技か、敵の攻撃を弱らせる技を使っておくと受け止められ、体勢が崩れる' }), // 第1章は後半のボスだけ(社長 r1226-319)
   cheer: Object.freeze({ name: '歓声', up: 0.12, max: 10, text: 'ラウンドごとに攻撃が上がる。弱体をかけると静まる' }),
 });
 const BEAT_QUEST_STORY_QUIRKS = Object.freeze({ 1: ['munch'], 2: ['swell'], 3: ['shell'], 4: ['twice'], 5: ['aimWeak'], 6: ['steal'], 7: ['echo', 'brace'], 8: ['charge', 'brace'], 9: ['cheer', 'brace'], 10: ['shell', 'charge', 'brace'] });
@@ -340,8 +340,11 @@ const beatQuestBraceNow = (st) => {
   if (!st || !st.armed || st.over || !(st.foe.hp > 0) || !beatQuestQuirkHas(st, 'brace')) return false;
   const t = beatQuestFoeTechNow(st.queue.some((q) => q.who === 'foe') ? st : { ...st, round: st.round + 1 }); return !!(t && t.best) || beatQuestQuirkEvery(st, 'charge');
 };
-// 受け止める用意ができているか: 立っている味方のだれかに、守りの効果(被ダメージ減・かばう・次の被弾・EX の守り)がかかっている
-const beatQuestBraceReady = (st) => (Number(st.aw) || 0) > 0 || st.members.some((m) => m.hp > 0 && (beatQuestArmOn(m.ab, 'defUp') > 0 || (m.ac && m.ac.t > 0) || m.sh > 0 || m.dodge > 0 || beatQuestArmOn(m.xb, 'take') > 0));
+// 受け止める用意ができているか: 立っている味方のだれかに、守りの効果(被ダメージ減・かばう・次の被弾・EX の守り)がかかっている。または、敵の次の技か攻撃が下がっている(社長 r1226-359。防御ダウンは数えない)
+//   守りと弱体が両方かかっていても、受け止めた分(0.6倍・+30%)は1回だけ。測ると、弱体で受け止めた時に受ける量は守りで受け止めた時と同じくらいだったので、別の上限は付けない
+const beatQuestBraceReady = (st) => (Number(st.aw) || 0) > 0 || beatQuestArmOn(st.foe.ad, 'atkDown') > 0 || (Number(st.foe.stag) || 0) > 0 || beatQuestFxNum(st.foe, 'atkDown') > 0 || st.members.some((m) => m.hp > 0 && (beatQuestArmOn(m.ab, 'defUp') > 0 || (m.ac && m.ac.t > 0) || m.sh > 0 || m.dodge > 0 || beatQuestArmOn(m.xb, 'take') > 0));
+// この技を今使うと、受け止める用意ができるか(技の札の印)。本体の計算で1回試す
+const beatQuestBraceBy = (st, i, t) => { const y = t ? beatQuestTurnApply({ ...st, over: null, queue: [{ who: 'ally', i }, { who: 'foe', i: 0 }] }, { rate: 0.8, base: 0.8, crit: false, critForce: 0, marv: 0.6, full: false }, t.id) : null; return !!y && !y.over && beatQuestBraceReady(y); };
 // 大技を受け止めた後、体勢が崩れている間の「受けるダメージ」の上がり(%)。EX や合体技で上がっている時は 0(その印はほかに出る)
 const beatQuestBraceOpen = (st) => { const x = st && st.foe && st.foe.xd && st.foe.xd.taken; return x && x.by === 'brace' && x.t > 0 ? Math.round(x.v * 100) : 0; };
 const beatQuestArmWeakest = (st) => st.members.reduce((b, m, i) => (m.hp > 0 && (b < 0 || m.hp / m.hpMax < st.members[b].hp / st.members[b].hpMax) ? i : b), -1);
@@ -394,11 +397,12 @@ const BEAT_QUEST_ARM_LV_UP = 0.02; // 1Lv の攻撃とライフの伸び(今の 
 // 物語の山場の敵の数字(新しい武器で戦う時)。hp … 体力そのもの(人数で下げた後の数)・atk … 今の攻撃に掛ける数。tools/mode/beat-quest-arm-balance.js --tune で合わせた後、第1章は易しめ(強化なしで、成績60%の人がほぼ全勝・80%で第10話が約13番)に合わせ直した(r1223-385・docs/progress/beat-quest-farm-2026-12-24/NUMBERS.md)
 //   12/27: 選ばれている技を押すだけだと、途中で危なくなるよう、第2〜8話と第10話の攻撃を上げた(技・装備・EX を考える理由を作る・窓口 N28)。体力はそのまま
 //   12/28: ボスが2〜3発で終わっていたので、体力を1.3〜2.1倍に。長くなった分だけ攻撃を下げ、苦手な人の勝ちやすさは変えない(社長 r1226-332。測り方 tools/mode/beat-quest-trial-balance.js --hits)
+//   12/28: 仲間が入るのを第3話と第5話に替えたので、第2話(1体)・第3・4話(2体)を測り直した(r1226-347・353)。ここの体力は人数で下げた後の数なので、少ない間の弱め(BEAT_QUEST_FEW_MUL)は攻撃にだけ重なる
 const BEAT_QUEST_ARM_FOE = Object.freeze({
   1: Object.freeze({ hp: 2250, atk: 1.38 }),
-  2: Object.freeze({ hp: 2100, atk: 1.48 }),
-  3: Object.freeze({ hp: 2050, atk: 1.07 }),
-  4: Object.freeze({ hp: 3250, atk: 1.38 }),
+  2: Object.freeze({ hp: 1450, atk: 0.41 }),
+  3: Object.freeze({ hp: 1800, atk: 0.8 }),
+  4: Object.freeze({ hp: 3300, atk: 1.08 }),
   5: Object.freeze({ hp: 3200, atk: 1.12 }),
   6: Object.freeze({ hp: 3500, atk: 0.84 }),
   7: Object.freeze({ hp: 4400, atk: 0.8 }),

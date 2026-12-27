@@ -5,7 +5,7 @@
 //   終えた話なのに印の無い武器は「あとで渡す」分で、読める時に beatQuestArmGiftLate が渡す。
 // [武器の種類, 渡す相手(pick 相棒・j1 1体目の仲間・無ければ得意な子から), 時(before 山場の前・after 勝った後)]
 const BEAT_QUEST_ARM_GIFTS = Object.freeze({
-  1: [['spear', 'pick', 'before']], 2: [['bell', 'j1', 'before']], 3: [['axe', '', 'before'], ['greatsword', '', 'after']], 4: [['fan', '', 'before']], 5: [['gauntlet', '', 'before']],
+  1: [['spear', 'pick', 'before']], 2: [['bell', 'pick', 'before']], 3: [['axe', '', 'before'], ['greatsword', '', 'after']], 4: [['fan', '', 'before']], 5: [['gauntlet', '', 'before']],
   6: [['sword', '', 'before'], ['katana', '', 'before']], 7: [['flute', '', 'before']], 8: [['hammer', '', 'before']], 9: [['whip', '', 'before']], 10: [['scythe', '', 'before']],
 });
 // 受け取った1本の品名(社長 r1226-295)。お話に出てくる物の名前。uid(gift-話-種類)で引くだけで、保存には書かない
@@ -14,7 +14,7 @@ const beatQuestArmGiftName = (w) => { const m = /^gift-(\d+)-([a-z]+)$/.exec(Str
 const beatQuestArmGiftId = (no, form) => `${no}:${form}`;
 const beatQuestArmGiftsOf = (no, when = '') => (Object.hasOwn(BEAT_QUEST_ARM_GIFTS, no) ? BEAT_QUEST_ARM_GIFTS[no] : []).filter((g) => !when || g[2] === when);
 const beatQuestArmGiftLeft = (arms, no, when = '') => beatQuestArmGiftsOf(no, when).filter(([form]) => !arms.gifts.includes(beatQuestArmGiftId(no, form)));
-// お話で名前を呼んで渡す相手(第1話 相棒・第2話 1体目の仲間)。ほかの話は空
+// お話で名前を呼んで渡す相手(第1・2話 相棒)。ほかの話は空
 const beatQuestArmGiftSpOf = (starter, who) => (!starter ? '' : who === 'pick' ? starter.pick : who === 'j1' ? beatQuestStarterMatesOf(starter.pick)[0] || '' : '');
 // 渡した後の { arms, armWield }。渡す物が無い・書けない・入らない時は null。reach … 着いている話(開いている枠の数)
 //   named … 場面で名前を呼んだ相手へ必ず持たせる(枠が埋まっていれば1つ目と入れ替え、外した物は持ち物へ戻る)。あとで渡す分では、組んだ持ち方を変えない

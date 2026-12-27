@@ -68,7 +68,10 @@ const BEAT_QUEST_FIELD_CSS = `
 .bqp-next .guard{display:flex;align-items:center;gap:4px}.bqp-next .guard i{flex:none;width:13px;height:19px;background:url('images/ui/beat-quest-fx/cover-shield.webp') center/contain no-repeat;filter:grayscale(1) brightness(.62)}
 .bqp-next .guard em{font:800 11px/1.2 'Noto Sans JP',sans-serif;font-style:normal;color:#ffd9bd;white-space:nowrap}
 .bqp-next.ok .guard i{filter:drop-shadow(0 0 3px #8fe4ff) brightness(1.2)}.bqp-next.ok .guard em{color:#aeeaff}
-.bqp-sub .bqp-next .guard{grid-column:1/-1}.bqp-next.now .guard i{width:22px;height:33px}
+.bqp-sub .bqp-next .guard{grid-column:1/-1}
+.bqd-tag .bw{display:flex;align-items:center;gap:4px}.bqd-tag .bw>i{flex:none;width:12px;height:17px;background:url('images/ui/beat-quest-fx/cover-shield.webp') center/contain no-repeat;filter:grayscale(1) brightness(.62)}
+.bqd-tag .bw.ok>i{filter:drop-shadow(0 0 3px #8fe4ff) brightness(1.2)}.bqv-camp .bqd-tag .bw small{color:#aeeaff;font-weight:800}.bqd-tag .fire{display:inline-block;width:13px;height:14px;margin:-3px 2px -2px 0;background:url('images/success/fx/peak-flame.webp') center/contain no-repeat}
+.bqv-tech .bqp-brace{display:flex;align-items:center;gap:3px;color:#aeeaff}.bqv-tech .bqp-brace i{flex:none;width:10px;height:14px;background:url('images/ui/beat-quest-fx/cover-shield.webp') center/contain no-repeat}
 /* 大技を受け止めた場面: 弾けた光・「受け止めた！」・ボスに付く、割れた盾と「受けるダメージ +30%」 */
 .mhqs .brace-stamp{position:absolute;left:50%;top:41%;z-index:6;font:900 min(12cqw,15cqh,58px)/1 var(--bq-serif);color:#eafff2;-webkit-text-stroke:7px #14523a;paint-order:stroke;white-space:nowrap;opacity:0;transform:translate(-50%,-50%) rotate(-3deg);animation:bqpBrace .42s .75s ease-out forwards}
 .mhqs .brace-burst{position:absolute;z-index:4;left:var(--bx,50%);top:var(--by,60%);width:min(62cqw,86cqh);aspect-ratio:1;background:url('images/success/fx/tag-burst.webp') center/contain no-repeat;opacity:0;transform:translate(-50%,-50%)}
