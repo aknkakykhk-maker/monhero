@@ -84,7 +84,7 @@ const BEAT_QUEST_LIFE_CSS = `
 .mhqs .bqh{top:auto;bottom:calc(5px + var(--mh-sa-bottom,0px));left:calc(10px + var(--mh-sa-left,0px));right:calc(10px + var(--mh-sa-right,0px));display:flex}
 .bqh .hit{flex:3 1 0}.bqh.n1 .hit{flex:1.5 1 0}.bqh .rest{flex:1 1 0}.bqh.n2 .rest{flex:.8 1 0}
 .bqh .pl{padding-block:2px 3px}.mhqs.bqp .bqh .pl :is(img,canvas),.mhqs.bqp .bqh.n1 .hit .pl :is(img,canvas){width:32px;height:32px}
-.bqh .hit .bd{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:8px;align-items:center}.bqh .hit .hp{grid-column:1/-1}
+.bqh .hit .nm em{transform-origin:100% 50%}.bqh .hit .bd{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:8px;align-items:center}.bqh .hit .hp{grid-column:1/-1}
 .bqh:is(.n2,.n3) .hit .nm em{position:static;translate:none;margin-left:auto;flex:none}.bqh:is(.n2,.n3) .hit .pl:not(.cured) .cure,.bqh:is(.n2,.n3) .hit .done .cure,.bqh:is(.n2,.n3) .hit .cured:not(.done) .d{display:none}.bqh:is(.n2,.n3) .hit .nm{height:20px;--r:46px}.bqh:is(.n2,.n3) .hit .nm b{line-height:1}
 .bqh.n1 .hit .pl{padding:2px 10px 3px 6px}.bqh.n1 .hit :is(.nm,.v){height:22px;line-height:22px}.bqh.n1 .hit .v .now{font-size:21px}.bqh.n1 .hit .nm em{font-size:19px}.mhqs.bqp .bqh.n1 .hit .hp{height:13px;margin-top:0}
 }
