@@ -46,7 +46,7 @@ const BeatQuestCharge = ({ charge, onDone }) => {
         }); id = requestAnimationFrame(draw);
       }; id = requestAnimationFrame(draw);
     }
-    if (typeof Audio_ === 'object' && Audio_ && typeof Audio_.fgPlaySeFile === 'function') { const S = BEAT_QUEST_SE.master, se = (ms, n, db, rate) => at(ms, () => { if (!done.current) Audio_.fgPlaySeFile(beatQuestSeFile(n), { db: db + S, now: true, ...(rate ? { rate } : {}) }); }); se(0, 'rise', -6); se(T.hit, 'bit-note', -1); se(T.hit + 70, 'bit-note', -2, 1.26); se(T.hit, 'low-1', -7); }
+    if (typeof Audio_ === 'object' && Audio_ && typeof Audio_.fgPlaySeFile === 'function') { const S = BEAT_QUEST_SE.master, se = (ms, n, db, rate) => at(ms, () => { if (!done.current) Audio_.fgPlaySeFile(beatQuestSeFile(n), { db: db + S, now: true, wanted: beatQuestSeSoon(), ...(rate ? { rate } : {}) }); }); se(0, 'rise', -6); se(T.hit, 'bit-note', -1); se(T.hit + 70, 'bit-note', -2, 1.26); se(T.hit, 'low-1', -7); }
     at(T.end, end);
     return () => { dead = true; if (id) cancelAnimationFrame(id); timers.forEach(clearTimeout); anims.forEach((a) => { try { a.cancel(); } catch (e) { /* もう終わった動き */ } }); if (c) c.width = c.height = 1; };
   }, []);
