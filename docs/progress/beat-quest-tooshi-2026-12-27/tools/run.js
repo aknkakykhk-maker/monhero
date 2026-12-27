@@ -17,7 +17,7 @@ const S = `(()=>{const V=(q)=>[...document.querySelectorAll(q)].filter(e=>{const
     if (s.coach && !seen.has(s.coach)) { seen.add(s.coach); await T('wait', 400); log(`案内: ${s.coach.replace(/\s+/g, ' ')} [${await pic('coach')}]`); }
     if (s.story) { const p = `ep${ep}-${s.cleared}${Date.now() % 10000}`; const r = mode === 'skip' ? await T('tap', '^(スキップ|閉じる)$') : await T('story', p, 40, 120); log(`[第${ep}話 お話 ${Math.round((Date.now() - t0) / 1000)}s ${p}]\n${r}`); await T('wait', 600); continue; }
     if (s.look) { log(`名前・色 [${await pic('look')}]`); await T('sel', '[data-beat-quest-look-skip]', '--', 'wait', 900); continue; }
-    if (s.play || (s.battle && !s.res)) { const r = await T('go', `ep${ep}`, 45, miss, '[data-beat-quest-look-skip]', drop); log(r); if (/戦いの外|\(時間\)/.test(r) === false) await T('wait', 500); continue; }
+    if (s.play || (s.battle && !s.res)) { const r = await T('go', `ep${ep}`, 45, miss, '[data-beat-quest-look-skip]', drop, process.env.EX || '0'); log(r); if (/戦いの外|\(時間\)/.test(r) === false) await T('wait', 500); continue; }
     if (s.sure) { log(`戦利品の詳細 [${await pic('sure')}]`); await T('sel', '[data-beat-quest-drop-confirm]', '--', 'wait', 1300); continue; }
     if (s.res && s.lose) { log(`★負けた [${await pic('lose')}]\n${await T('text', '[data-beat-quest-run-result]')}\n${await T('look')}`); break; }
     if (s.res && s.ok) { log(`窓 [${await pic('window')}] ${(await T('text', 'body')).slice(-260)}`); await T('tap', `^${s.ok}$`, '--', 'wait', 800); continue; }

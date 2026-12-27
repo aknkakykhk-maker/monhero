@@ -74,20 +74,21 @@ const CLIP = () => {
   }
   return [...new Set(out)].slice(0, 40).join('\n') || 'なし';
 };
+const gz = {};
 (async () => {
   const server = http.createServer((req, res) => { const f = path.join(ROOT, decodeURIComponent(req.url.split('?')[0])); if (!f.startsWith(ROOT) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { res.writeHead(404); res.end(); return; }
     const size = fs.statSync(f).size, m = MIME[path.extname(f).toLowerCase()] || 'application/octet-stream', rg = /bytes=(\d+)-(\d*)/.exec(req.headers.range || '');
     if (rg) { const s = +rg[1], e = rg[2] ? Math.min(+rg[2], size - 1) : size - 1; res.writeHead(206, { 'Content-Type': m, 'Content-Range': `bytes ${s}-${e}/${size}`, 'Accept-Ranges': 'bytes', 'Content-Length': e - s + 1 }); fs.createReadStream(f, { start: s, end: e }).pipe(res); return; }
-    res.writeHead(200, { 'Content-Type': m, 'Content-Length': size, 'Accept-Ranges': 'bytes' }); fs.createReadStream(f).pipe(res); });
+    if (/\.(js|css|json|html|svg)$/.test(f)) { gz[f] = gz[f] || require('zlib').gzipSync(fs.readFileSync(f), { level: 6 }); res.writeHead(200, { 'Content-Type': m, 'Content-Encoding': 'gzip', 'Content-Length': gz[f].length }); res.end(gz[f]); return; } res.writeHead(200, { 'Content-Type': m, 'Content-Length': size, 'Accept-Ranges': 'bytes' }); fs.createReadStream(f).pipe(res); });
   await new Promise((r) => server.listen(0, '127.0.0.1', r)); const PORT = server.address().port;
   const browser = await chromium.launch({ args: ['--autoplay-policy=no-user-gesture-required', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
   const ctx = await browser.newContext({ viewport: { width: W, height: H }, hasTouch: true, isMobile: true, deviceScaleFactor: 2, serviceWorkers: 'block', userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.5 Mobile/15E148 Safari/604.1' });
-  await ctx.route((u) => !/^(localhost|127\.0\.0\.1)$/.test(u.hostname) && /^https?:$/.test(u.protocol), (rt) => (/supabase\.co/.test(rt.request().url()) ? rt.fulfill({ status: rt.request().method() === 'POST' ? 201 : 200, contentType: 'application/json', body: '[]' }) : rt.abort()));
+  await ctx.route((u) => !/^(localhost|127\.0\.0\.1)$/.test(u.hostname) && /^https?:$/.test(u.protocol), (rt) => (/[Tt]one[^/]*\.js/.test(rt.request().url()) && fs.existsSync(path.join(ROOT, 'tools/node_modules/tone/build/Tone.js')) ? rt.fulfill({ status: 200, contentType: 'text/javascript', headers: { 'Access-Control-Allow-Origin': '*' }, body: fs.readFileSync(path.join(ROOT, 'tools/node_modules/tone/build/Tone.js')) }) : /supabase\.co/.test(rt.request().url()) ? rt.fulfill({ status: rt.request().method() === 'POST' ? 201 : 200, contentType: 'application/json', body: '[]' }) : rt.abort()));
   await ctx.addInitScript(INIT);
   if (opt('--state', '')) await ctx.addInitScript((st) => { if (localStorage.getItem('__tooshi_seeded')) return; for (const [k, v] of Object.entries(st)) localStorage.setItem(k, v); localStorage.setItem('__tooshi_seeded', '1'); }, JSON.parse(fs.readFileSync(opt('--state', ''), 'utf8')));
   let page, cdp; const t0 = Date.now(); const T = () => ((Date.now() - t0) / 1000).toFixed(1);
   const log = (s) => fs.appendFileSync(path.join(OUT, 'log.txt'), `[${T()}] ${s}\n`);
-  const errs = []; let lastFrame = 0; const FPS = Number(opt('--fps', '5'));
+  const gz0 = 0; const errs = []; let lastFrame = 0; const FPS = Number(opt('--fps', '5'));
   const open = async () => {
     page = await ctx.newPage(); cdp = await ctx.newCDPSession(page);
     page.on('pageerror', (e) => { errs.push(`[${T()}] エラー ${String(e).slice(0, 300)}`); log(errs.at(-1)); });
@@ -138,7 +139,7 @@ const CLIP = () => {
       let seed = Date.now() % 99991; const rnd = () => { seed = (seed * 1103515245 + 12345) % 2147483648; return seed / 2147483648; };
       await page.evaluate((s) => window.__mhFreezeSong(s), info.offset + 0.02); await page.evaluate(HANDS, [info.offset + 0.02, info.notes.filter(() => rnd() >= +miss)]);
       const gone = await page.waitForSelector(P, { state: 'detached', timeout: 120000 }).then(() => 1).catch(() => 0); await page.evaluate(() => { window.__mhFrozen = null; });
-      return `${gone ? '演奏おわり' : '★演奏が終わらない'} ノーツ${info.notes.length} 画面まで${ta}ms 曲まで${ts}ms 全部${Date.now() - t}ms 門[${gates.join(' | ')}] 種類:${[...new Set(info.notes.map((n) => n.type))].join(',')} 長さ${((Math.max(...info.notes.map((n) => n.endTimeMs || n.timeMs)) - Math.min(...info.notes.map((n) => n.timeMs))) / 1000).toFixed(1)}s`;
+      fs.writeFileSync(path.join(OUT, 'notes.json'), JSON.stringify(info.notes)); return `${gone ? '演奏おわり' : '★演奏が終わらない'} ノーツ${info.notes.length} 画面まで${ta}ms 曲まで${ts}ms 全部${Date.now() - t}ms 門[${gates.join(' | ')}] 種類:${[...new Set(info.notes.map((n) => n.type))].join(',')} 長さ${((Math.max(...info.notes.map((n) => n.endTimeMs || n.timeMs)) - Math.min(...info.notes.map((n) => n.timeMs))) / 1000).toFixed(1)}s`;
     },
     // お話を1枚ずつ送る。写真は変わるたび1枚。「次へ」を押してから枚が変わるまでの時間と、効かなかった回数を控える
     story: async (p = 's', max = '60', hold = '700') => {
@@ -148,12 +149,13 @@ const CLIP = () => {
         o.push(`${c.n} ${c.t} 〔${c.bg}〕${n > 1 ? ` ★${n}回押し・${Date.now() - t}ms` : ''}`); }
       return o.join('\n'); },
     // 開いてからモンヒロビートの入口まで(途中の窓は全部ふつうに閉じる)
-    hub: async (go = '1') => { const e = Date.now() + 60000; const o = []; while (Date.now() < e) {
+    hub: async (go = '1') => { const e = Date.now() + 45000; const o = []; while (Date.now() < e) {
         if (await page.locator('[data-rhythm-mode-hub]').first().isVisible().catch(() => false)) { if (go === '1') o.push(await cmds.sel('[data-rhythm-mode-hub]')); return o.join(' / '); }
         const h = await page.evaluateHandle(() => { const ok = (b) => { const r = b.getBoundingClientRect(); if (r.width < 3 || b.disabled) return false; const x = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2); return x && (b.contains(x) || x.contains(b)); }; const B = [...document.querySelectorAll('button')]; return B.find((b) => ok(b) && /^(TAP TO START|閉じる|あとで|今は見ない|確認|受け取る|OK)$/.test(b.innerText.trim())) || [...document.querySelectorAll('[data-home-fac=rhythm]')].find(ok) || null; });
+        if (!h.asElement() && W > H && await page.locator('[data-home-fac=rhythm]').first().isVisible().catch(() => false)) { const r = await page.locator('[data-home-fac=rhythm]').first().boundingBox(); await page.touchscreen.tap(r.x + r.width / 2, r.y + 14); await page.waitForTimeout(900); continue; }
         const el = h.asElement(); if (el) { const t = await el.evaluate((x) => x.innerText.trim().slice(0, 12)); const r = await tapEl(el, t); if (!/★/.test(r)) o.push(t); } await page.waitForTimeout(400); } return `★入口まで行けない ${o.join('/')}`; },
     // 自動で進む: 見えている物を順に押し、場面が変わるたびに撮る。miss=わざと落とす割合 sec=長くてもこの秒数 stop=この選択子が出たら止まる
-    go: async (p = 'g', sec = '80', miss = '0.2', stop = '', drop = '0') => {
+    go: async (p = 'g', sec = '80', miss = '0.2', stop = '', drop = '0', ex = '0') => {
       const o = [], end = Date.now() + sec * 1000; let k = cmds.go.k || 0, last = '', stuck = 0; const seen = cmds.go.seen || (cmds.go.seen = new Set());
       const state = () => page.evaluate((S) => { const V = (q) => [...document.querySelectorAll(q)].filter((e) => { const r = e.getBoundingClientRect(); return r.width > 2 && r.height > 2 && getComputedStyle(e).visibility !== 'hidden'; }); const T = (e) => (e ? e.innerText.replace(/\s+/g, ' ').trim() : ''); const ok = (q) => V(q).find((e) => !e.disabled);
         const c = V('[data-beat-quest-coach]')[0]; const r = { stop: S ? V(S).length > 0 : false, play: V('[data-rhythm-play-area]').length > 0, story: V('[data-event-story]').length > 0, coach: c ? `${c.getAttribute('data-beat-quest-coach')}|${T(c).slice(0, 200)}` : '', coachBtn: !!(c && c.querySelector('button')), drops: V('[data-rarity]').length, next: !!ok('[data-beat-quest-next]'), act: T(ok('[data-beat-quest-attack]')) || (ok('[data-beat-quest-guard]') ? '防御' : ''), battle: V('[data-beat-quest-battle]').length > 0, res: V('[data-beat-quest-run-result]').length > 0, resShow: V('[data-beat-quest-result],[data-beat-quest-over]').length > 0 };
@@ -165,7 +167,8 @@ const CLIP = () => {
         if (s.res) { o.push(`話の結果 [${await pic('result')}]`); break; }
         if (s.drops) { await page.waitForTimeout(500); o.push(`戦利品 ${(await page.evaluate(() => [...document.querySelectorAll('[data-rarity]')].map((e) => e.innerText.replace(/\s+/g, ' ')).join(' ｜ ')))} [${await pic('drop')}]`); o.push(`  ${await cmds.sel('[data-rarity]', drop)}`); await page.waitForTimeout(800); const c = await page.$('[data-beat-quest-drop-confirm]:not([disabled])'); if (c && await c.isVisible()) { o.push(`  [${await pic('dropsure')}] ${await tapEl(c, '確定')}`); await page.waitForTimeout(700); } continue; }
         if (s.next) { o.push(`次へ ${s.b} [${await pic('next')}]`); await cmds.sel('[data-beat-quest-next]'); await page.waitForTimeout(1400); continue; }
-        if (s.act) { await page.waitForTimeout(250); const s2 = await state(); if (s2.coach && !seen.has(s2.coach)) continue; const n = await pic(s.act === '防御' ? 'def' : 'atk'); const pr = await page.evaluate(() => (document.querySelector('[data-beat-quest-pred]') || {}).innerText || ''); o.push(`${s.act} ${s.b} 予測[${pr.replace(/\s+/g, ' ')}] [${n}]`); const r = await cmds.sel('[data-beat-quest-attack]:not([disabled]),[data-beat-quest-guard]:not([disabled])'); if (/★/.test(r)) { o.push(`  ${r}`); stuck += 1; if (stuck > 3) break; await page.waitForTimeout(600); } else stuck = 0; await page.waitForTimeout(500); continue; }
+        if (s.act) { await page.waitForTimeout(250); const s2 = await state(); if (s2.coach && !seen.has(s2.coach)) continue; if (+ex && s.act !== '防御') { const c = await page.locator('[data-beat-quest-ex-pick]').count(); if (c >= +ex) { for (let z = 0; z < c; z++) { await cmds.sel('[data-beat-quest-ex-pick]', z); await page.waitForTimeout(350); } o.push(`EX ${c}体 ${T()} [${await pic('ex')}] ${await page.evaluate(() => (document.querySelector('[data-beat-quest-ex-fire]') || {}).parentElement?.innerText || '')}`.replace(/\s+/g, ' ')); await cmds.sel('[data-beat-quest-ex-fire]'); await page.waitForTimeout(3000); o.push(`  撃った後 [${await pic('exfx')}]`); await page.waitForSelector('[data-beat-quest-attack]:not([disabled]),[data-beat-quest-guard],[data-beat-quest-run-result]', { timeout: 40000 }).catch(() => {}); o.push(`  戻った ${T()}`); continue; } }
+          const n = await pic(s.act === '防御' ? 'def' : 'atk'); const pr = await page.evaluate(() => (document.querySelector('[data-beat-quest-pred]') || {}).innerText || ''); o.push(`${s.act} ${s.b} 予測[${pr.replace(/\s+/g, ' ')}] [${n}]`); const r = await cmds.sel('[data-beat-quest-attack]:not([disabled]),[data-beat-quest-guard]:not([disabled])'); if (/★/.test(r)) { o.push(`  ${r}`); stuck += 1; if (stuck > 3) break; await page.waitForTimeout(600); } else stuck = 0; await page.waitForTimeout(500); continue; }
         if (!s.battle && !s.resShow) { if (last === 'out') { o.push(`戦いの外 [${await pic('out')}]`); break; } last = 'out'; await page.waitForTimeout(1200); continue; } last = ''; await page.waitForTimeout(250); }
       if (Date.now() >= end) o.push('(時間)'); return o.join('\n'); },
     replay: async (f) => { const L = fs.readFileSync(f, 'utf8').trim().split('\n').map((x) => JSON.parse(x)); const o = []; for (const c of L) { const r = await run(c, false); if (/★/.test(r)) o.push(`${JSON.stringify(c)} → ${r}`); } return o.join('\n') || '全部通った'; },
