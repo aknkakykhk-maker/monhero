@@ -24,7 +24,7 @@ const SCENES = {
   traitup: { go: [/^M\/B管理/, /^マスモン/, new RegExp(process.env.RITE_MON || 'シンカ5'), /魂格特性/, /^闘魂/, /^\+5$/], keep: true, plan: true, noplan: true, hit: /^強化を決定$/ },
   donasel: { go: [/^神殿$/, /^寄付 /, /モッチー/, /ライガー/, /寄付.*(確認|進む|する)/] },
   offersel: { go: [/^神殿$/, /^お布施 /, /シンカ|テンセイ|ゴーレム/], fill: ['[data-offering-diamond-input]', '900000'] },
-  donation: { go: [/^神殿$/, /^寄付 /, /モッチー/, /ライガー/, /寄付.*(確認|進む|する)/], hit: /体を寄付する$/ },
+  donation: { go: [/^神殿$/, /^寄付 /, /モッチー/, /ライガー/, /寄付.*(確認|進む|する)/], hit: /体を寄付$/ },
   offering: { go: [/^神殿$/, /^お布施 /, /シンカ|テンセイ|ゴーレム/], fill: ['[data-offering-diamond-input]', '900000'], pre: /^お布施する/, hit: /^お布施する/ },
   rebirth: { go: [/^神殿$/, /^限界突破 /, /モッチー/, /^あとで決める/], hit: /限界突破(する|$)/ },
   reincarnate: { go: [/^神殿$/, /^転生 /, /テンセイ/, /^あとで決める/], hit: /転生(する|$)/ },

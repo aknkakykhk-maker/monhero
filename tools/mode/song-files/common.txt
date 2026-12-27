@@ -9070,7 +9070,7 @@ const RHYTHM_CHART_LEVELS = Object.freeze({
   crazy_party_night:Object.freeze({EASY:7,NORMAL:8,HARD:11,EXPERT:20,MASTER:29}),
   crazy_party_night_full:Object.freeze({EASY:7,NORMAL:8,HARD:13,EXPERT:20,MASTER:28}),
   emerald_rush:Object.freeze({EASY:6,NORMAL:8,HARD:13,EXPERT:20,MASTER:28}),
-  wrath_of_the_thorn_king:Object.freeze({EASY:6,NORMAL:7,HARD:11,EXPERT:15,MASTER:20}),
+  wrath_of_the_thorn_king:Object.freeze({EASY:6,NORMAL:7,HARD:10,EXPERT:15,MASTER:21}),
   monster:Object.freeze({EASY:6,NORMAL:7,HARD:10,EXPERT:19,MASTER:25}),
   monster_short:Object.freeze({EASY:6,NORMAL:7,HARD:9,EXPERT:16,MASTER:22}),
   anima:Object.freeze({EASY:9,NORMAL:10,HARD:18,EXPERT:26,MASTER:39}),

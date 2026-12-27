@@ -72,7 +72,7 @@
     { id: 'qStrike', name: '修行の段: 斬る', mean: 'slash' },
     { id: 'qLeap', name: '修行の段: 跳ぶ', mean: 'whoosh' },
     { id: 'qSlam', name: '修行の段: 叩きつけ', mean: 'impact' },
-    { id: 'qShine', name: '修行の段: 光る(星の湖)', mean: 'qi' },
+    { id: 'qShine', name: '修行の段: 光る(星の丘)', mean: 'qi' },
     // 修行の結果(段のあと、結果の字が出たとき)。覚えた=ファンファーレ・覚えなかった=残念そうな音
     { id: 'qLearn', name: '修行の結果: 技を覚えた', mean: 'great' },
     { id: 'qMiss', name: '修行の結果: 覚えなかった', mean: 'fail' },
