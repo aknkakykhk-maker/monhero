@@ -4,8 +4,8 @@
 
 ## いまの状態
 
-- 2026-12-27 8:15 ごろ、ナカヨシくん6が書き直した(前の版はナカヨシくん5)。
-- ブランチ `claude/life-now-house-1227`(この枝・送ってある)
+- 2026-12-27 10:00 ごろ、ナカヨシくん7が書き直した(前の版はナカヨシくん6)。
+- ブランチ `claude/life-now-house-1227`。家の段1を公開する PR の枝(番号は `gh api 'repos/aknkakykhk-maker/monhero/pulls?head=aknkakykhk-maker:claude/life-now-house-1227' --jq '.[].number'`)
 
 ## 最近の公開(この部のファイルに触れたコミット・新しい順)
 
@@ -47,12 +47,11 @@
 仕事の板(細かい残りはここ。全文は開かず見出しから):
 - `docs/progress/assistant-peer/STATUS.md`
 
-## マージしていない自分の枝(4つ)
+## マージしていない自分の枝(3つ)
 
-- `claude/life-gift-save-1226` PR #11123・先端 ea7614cea。**マージ係へ渡してある**(CI 全部緑・ミハリくん45 OK・社長 OK)
-- `claude/save-together-part-1227` PR なし・先端 4a1b24097。#11123 が main に入ったら PR にする
+- `claude/life-now-house-1227` 家の段1の公開。PR にしてある。ミハリの確認と CI 待ち
+- `claude/save-together-part-1227` PR なし・先端 4a1b24097。**#11123 は main に入った(束102)ので、すぐ PR にできる**
 - `claude/life-cure-save-1227` PR なし・先端 aba30e119。上の部品が main に入ったら PR にする
-- `claude/life-now-house-1227` PR なし。窓口の返事が来たら、印を入れて PR にする
 
 ## 手で書く所(ここだけ人が書く。無ければ「なし」)
 
@@ -61,71 +60,59 @@
 ### 目的
 
 助手ライフを「わかりやすく・使いやすく」し、贈り物などの保存を確かにする。
-- ① 贈り物 PR #11123 … main に入るのを待つだけ
-- ② 共通の「まとめて保存」の部品 → ③ 特別な治療。1つずつ PR で(部品の束は単独に近い形で、とマージ係へ頼んである)
-- ④ 家の作り直し「今のふたり」。**段1の公開は社長 OK(r1226-160)**。足した物の写真を窓口が見て、印を入れてよいと言ってから入れる。その後に段2(2人を見る会話と、終わった後の写真)。段2は見本の写真を先に窓口へ
+- ① 贈り物 #11123 … main に入り、本番(2026-12-27 08:57 の版)で確かめ済み。終わり
+- ② 家の作り直し「今のふたり」段1の公開 … PR を出した。マージまで見届ける
+- ③ 共通の「まとめて保存」の部品 → ④ 特別な治療。1つずつ PR で(部品の束は単独に近い形で、とマージ係へ頼んである)
+- ⑤ 家の段2(2人を見る会話と、終わった後の写真)。見本の写真を先に窓口へ
 
 ### 社長の言葉
 
 - 2026-12-27(r1226-160)家の段1の写真を見て「この形で公開する」
-- 2026-12-27(r1226-146)贈り物の写真とお知らせ「この形で公開する」
-- 2026-12-26(r1226-036・選択)「この形で作る」… 家の作り直し
+- 2026-12-26(r1226-036・選択)「この形で作る」… 家の作り直し。横画面では会話の文を絵の中の吹き出しに入れ、右側の空きを詰める
 - 2026-12-26(r1223-957)「助手ライフ自体も全体的な改良が必要だからコーデックスに1から考えさせて」
 - 2026-12-26(r1223-939)「とにかくわかりやすくつかいやすくして」
 
 ### 決まった事
 
-- 窓口(12-27 7:41): 7日のごほうび・今日の目標・予定・みんなの今・見かた・今日あったことを最初の画面の下に足してから、印を入れる。最初に見える形は社長が OK した写真のまま。ごほうびを受け取れる時は、最初の画面で気づける小さい印。足した所の写真(縦390・320・横844)を送り、**返事まで印は入れない**。→ 全部作って送ってある。返事待ち
-- お知らせとヘルプの文の下書きも窓口へ送った(返事待ち)。題は「助手ライフの家に、いま一緒にいる助手が大きく出るように」。下書きの全文は下の「そのほか」
-- 検査部はミハリくん46(session_0113GBaBuiLvdLkqrhKhvCHV)。部品の PR はここへ
+- 窓口(12-27): 家の下に足した分の写真と、お知らせ・ヘルプの文は OK。印を入れてよい
+- ミハリは47(session_0113GBaExKC7kEknTDoXqFkE)に替わった。家・まとめて保存・特別な治療の頼みは47へ。マージ係は session_0113GBaEzqzjkcWnz7gTdYCx
 - 贈り物・部品・治療の「保存できなくなる起こし方と数」は PR・コミット・更新履歴・検査のコメントに書かない(便だけ)
-- #11120(ヘルプくん2)と 20-market-notices-help.jsx の case 'items' の同じ1行がぶつかる。両方残す(マージ係は控え済み)
-- 「次の写真」は、いまある友情 Lv の写真。風景24枚は保留(r1223-961)で使わない。背景はゲームに今ある場所の絵。画像は足さない(公開物の大きさが線に近い)
+- 「次の写真」は、いまある友情 Lv の写真。風景24枚は保留(r1223-961)で使わない。背景はゲームに今ある場所の絵。画像は足さない
+- 撮り比べの控えは r1226-160 で3つ(life-top の縦・横・PC)。**main に入ったら `visual-intended.json` から消す**(次にそのファイルを直す PR が止まるため)
 
 ### 試して駄目だった事
 
-- **枝を `--depth=1` で取り寄せると、手元の履歴が浅くなり、`node tools/build.js` が「配信の基点まで履歴を取得してください」で止まる。** `git fetch --shallow-since=2026-12-20 origin <枝>` で戻る。枝を取る時は初めからこれを使う
-- `run-checks --changed --list` は一覧を出すだけ(それでも2分かかる)。回っていると思い違いしない
-- 広い検査の最中に部品を直すと初めから回し直し。直しが全部終わってから回す
-- 贈り物の検査⑩が CI で1回落ちたのは、もう1つの窓の書き込みが見える前に控えたため(保存は無事)。直してある
-- 部品の広い検査で出た2本: 買い物の⑤は、時刻を書き直す記録 mh_crash_watch_v1 を比べていたため(直してある)。助手の絵の検査(assistant-art-scenes)は同時の時だけ落ち、1本なら OK(わけは不明。PR の CI で見る)
-- 段1のまま印を入れると、7日のごほうびを受け取る場所が無くなる所だった。画面を差し替える時は、今までの押せる物と、読むだけの札の両方を突き合わせる
-- 夜に寝ている顔は、撮るのが早いと写らない(検査は撮る時だけ1.5秒待つ)
+- **始める時に手元の枝が古いままだった(306件遅れ)。** main を取り込む前に、送ってある先端と同じかを `git status -sb` で見る
+- 写真を切り欠きなしの大きさだけで撮っていたので、切り欠きのある iPhone で絵が150pxになるのに気づけなかった。撮り比べの絵で分かった。**見本の写真には切り欠きのある縦390も入れる**(`--sizes notch`)
+- 画面を差し替えると、前の画面が裏で読み込んでいた記録(助手のマスモン・贈り物・模様替え)が読まれなくなる。検査⑦が突き合わせる
+- 検査は「みんなの部屋」から部屋へ入る(`life-browser-shared.js` の openRooms / backToNow)。部屋を直に押すと落ちる
+- `scrollIntoView` は使えない(viewport-height-check が止める)
+- 撮り比べを同時に2つ・ほかの検査と一緒に回すと、撮れない画面やポートのぶつかりが出る
+- 枝を `--depth=1` で取り寄せると履歴が浅くなり build.js が止まる。`git fetch --shallow-since=2026-12-20 origin <枝>` で取る
+- `run-checks --changed` は手元で約25分。広い検査の最中に部品を直すと初めから回し直し
 
 ### 触るファイルと関数
 
-- ② 11-masu-progression.jsx(saveStoredValuesOrRollback)・25-storage.jsx(snapshotStoredRaw・restoreStoredRaw)。検査 tools/masu/save-together-full-check.js・tools/market/purchase-save-together-browser-check.js
-- ③ 60-app.jsx の cureAssistantLifeBody・56-assistant-life-body.jsx の assistantLifeBodyCure。検査 gift-save-together-check.js・life-body-check.js の⑩
-- ④ 56-assistant-life-now.jsx(AssistantLifeNowHouse・AssistantLifeNowStage・LfnDayWindow・LfnHouseFill・LfnRewardMark)。下に並ぶ物は 56-assistant-life-house-typed.jsx の `more={...}`(今の家と同じ部品 daily・tail)。印は 17-release-changelog-login-missions.jsx の assistantLifeNowHouse。検査と写真 `node tools/assistant/life-now-house-check.js --shots <置き場> [--sizes tate,yoko,small,semi,pc] [--2x]`。写真は docs/progress/life-now-house-2026-12-27/
+- 家: 56-assistant-life-now.jsx(AssistantLifeNowHouse・AssistantLifeNowStage)。検査と写真 `node tools/assistant/life-now-house-check.js --shots <置き場> [--sizes tate,notch,yoko,small,semi,pc] [--2x]`
+- ③ 11-masu-progression.jsx(saveStoredValuesOrRollback)・25-storage.jsx(snapshotStoredRaw・restoreStoredRaw)。検査 tools/masu/save-together-full-check.js・tools/market/purchase-save-together-browser-check.js
+- ④ 60-app.jsx の cureAssistantLifeBody・56-assistant-life-body.jsx の assistantLifeBodyCure。検査 gift-save-together-check.js・life-body-check.js の⑩
+- ⑤ 56-assistant-life-house.jsx の AssistantLifeScene(会話の場面)・playTalk・watch・setAluResult(終わった後の1枚)。会話の箱は 56-assistant-peer.jsx の AssistantPeerTalk で、HOME が画面の下に出している(42-refresh-h.jsx の data-rfl-scene の CSS)。写真は同じファイルの AssistantPeerPhoto・AssistantPeerAlbum
 
 ### 次の1手
 
-1. `gh api repos/aknkakykhk-maker/monhero/pulls/11123 --jq '[.state,.merged]'`。main に入っていたら、`claude/save-together-part-1227` で `node tools/merge-main.js` → 手元の検査 → 題をつけて `node tools/ctx.js ci-turn push "<題>" --body-file <ファイル>` → 番号をミハリくん46へ
-2. 窓口の返事が来たら、家の枝に main を取り込み、印を true にし、お知らせとヘルプを入れる。**印を入れると、今までの家の並びを見ている検査が新しい画面に当たる**(life-house-typed-shoot・life-walkthrough・assistant-life-clarity-check・assistant-life-browser-check など)。撮り比べの控えも要る。中身を新しい画面に合わせて直す(検査を弱めない)
-3. 段2の見本を作り、写真を窓口へ
+1. 家の PR の番号を調べ、CI と47の返事を見る。CI が赤なら直す。全部緑で47が OK ならマージ係へ番号を送る
+2. `claude/save-together-part-1227` で `node tools/merge-main.js`(贈り物の分は main と同じになり、残るのは本体2つと検査2つほど)→ 手元の検査 → `ci-turn push "<題>" --body-file <ファイル>` → 47へ
+3. 段2の見本を作り、写真(縦390・切り欠きのある縦390・縦320・横844)を窓口へ。見本の元は枝 `claude/codex-life-house-20261226` の docs/progress/codex-life-house-2026-12-26/(README と media の story-・result- の絵。`gh api` で1枚ずつ読める)。形: 会話=大きい絵+下に台詞の札と「つづき」/ 終わった後=傾けた写真+友情の伸び+「写真を開く」「贈る」「家へ」
 
 ### そのほか
 
-- 返事待ち: 窓口(家に足した物の写真と、印を入れてよいか・お知らせとヘルプの文)・マージ係(#11123)
-- 家の枝の広い検査: 足す前の形(add222605)では469本が全部 OK。**足した後ではまだ回していない**(自分の検査は5つの大きさで OK)
-- 印が切の時の今の家は、部品をまとめ直しただけで並びは同じ。撮り比べはまだ(前の形では確かめてある)
+- 返事待ち: 窓口(切り欠きの形の写真 kirikaki-tate-390.jpg を見てもらう)・ミハリくん47(家の PR)
+- 手元で落ちたままの物は `monsuc-aid2-check` だけ(手元の履歴が浅いため。家の変更とは関係なし)
+- 道具 `life-gift-walkthrough` は本番の版でも同じ12か所で止まる(検査の組には無い・前から)
 - 見ていない事: iPhone 実機・Safari、治療のボタンの実ブラウザ
+- 撮り比べの画面の組に「みんなの部屋」が無い。段2の PR で足すとよい(compare-scenes.js と scene-parts.json)
 - 43 の細かい指摘(公開の後でよい): 25-storage.jsx の restoreStoredRaw で、別の画面が書いた時の枝は _memStore に before を入れず、消すほうがよい
 - 配り直し・SQL で窓口に頼んだまま済んでいないもの: なし
-
-お知らせの下書き(種類は update・group は assistant・助手の告知なし。窓口の返事待ち):
-題「助手ライフの家に、いま一緒にいる助手が大きく出るように」
-- 助手ライフを開くと、いま一緒にいる助手たちの絵が大きく出ます。いる場所と時間に合わせて、景色も変わります。
-- 絵のすぐ下のボタンで、会話を見る・贈る・話す・誘うができます。2人の次の写真まであとどれくらいかと、フレンドからの手紙も、同じ画面で分かります。
-- 8人の部屋が並ぶ家の絵は「みんなの部屋」から見られます。助手の紹介も、その中にあります。
-- 今日の目標・7日のごほうび・今日あったこと・予定表・みんなの今は、下へ送ると出ます。
-
-ヘルプの下書き(help.js の「助手ライフ」・「次のごほうびと今日の目標」・「紹介」の、家の説明の所だけ。`releaseFlag`・`unreleasedFlag` に assistantLifeNowHouse を付けて出し分ける):
-- 助手ライフを開くと、いま一緒にいる助手たちの絵が出ます。だれも一緒にいない時は1人の助手が、みんな出かけている時は家の中が出ます。
-- ピンクのボタンは、助手が2人以上いれば会話を見る、1人なら話す、になります。同じ会話は1つの時間帯に1回で、見終わったら次の時間に見られます。
-- 「次の写真」は、友情があといくつで2人の写真が増えるかです。押すと、2人の思い出アルバムが開きます。
-- 8人の部屋と、いま何をしているかは「みんなの部屋」から見られます。助手の紹介もここです。
-- 今日の目標・次のごほうび・7日のごほうび・予定表・助手ライフの見かたは、下へ送ると出ます。
 
 ## 社長の決めごと(2026-12-22 から・この部に関わる分)
 
