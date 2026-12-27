@@ -805,6 +805,10 @@
       "role": "ビートクエストのお話の、画面いっぱいの見せ場 BeatQuestStoryBig(台本の行の big・r1226-361)。3体が順番に跳ねて麦が色づく・仲間に加わった板が下りる。39-beat-quest-story-stand.jsx から呼ぶ"
     },
     {
+      "file": "39-beat-quest-guide.jsx",
+      "role": "ビートクエストの遊び方の案内(r1226-222・247・291): 段の表 BEAT_QUEST_TUTORIAL_STEPS・見た印とやめた印の保存・枠/矢印/吹き出し/「次へ」/「案内をやめる」の1つの部品 BeatQuestGuideSign・顔やライフを避けて置く計算 beatQuestGuidePlace・演奏の頭の説明。使い方はファイルの頭"
+    },
+    {
       "file": "39-beat-quest-starter.jsx",
       "role": "ビートクエストの最初の相棒(社長 12/14): 第1話の途中で30種から選ぶ画面 BeatQuestStarterPick・第2話第3話で入る仲間の決まり・3体そろうまでの戦いに出る隊と敵を弱くする倍率・新しいキー mh_beat_quest_starter_v1 の正規化・台本の出し分け・デバッグの「ビートクエストのセーブを消す」"
     },

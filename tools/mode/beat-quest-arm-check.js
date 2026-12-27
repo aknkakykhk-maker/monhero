@@ -37,6 +37,13 @@ ok('武器20種の全部に役割が1つずつある', forms.length === 20 && sa
   const t = Z.beatQuestArmTech({ uid: 'p', form: 'spear', rarity: 'R', tier: 2, plus: 3, dup: 1 }, 'Mocchi'); ok('画面の威力は整数で、どの画面も同じ所を通す', !raw.length && !Number.isInteger(t.power) && Number.isInteger(Z.beatQuestPowText(t)), `${raw.join()} ${t.power}`); }
 ok('役割の一言は、札に入る長さ(20字まで)', Object.values(roles).every((r) => [...r.say].length <= 20), Object.values(roles).filter((r) => [...r.say].length > 20).map((r) => r.say).join());
 
+{ // 決めるボタンの字(#11232 の部品と #11224 の助ける技): 味方だけを助ける技に「攻撃する」と書かない。敵に当たる武器の技は「攻撃する」のまま
+  const bt = read(P + '39-beat-quest-battle.jsx'), line = (n) => { const m = bt.match(new RegExp(`^const ${n} = .*$`, 'm')); if (!m) throw new Error('定義なし: ' + n); return m[0]; };
+  const verb = new Function('beatQuestTechSort', `${['BEAT_QUEST_HELP_SORT', 'beatQuestActSort', 'BEAT_QUEST_GO_VERB', 'beatQuestGoVerb'].map(line).join('\n')}\nreturn beatQuestGoVerb;`)(() => 'atk');
+  const odd = []; let help = 0;
+  for (const sp of ['Mocchi', 'Tiger', 'Suezo', 'Golem']) for (const form of forms) for (const no of [1, 2, 3]) { const t = Z.beatQuestArmTech({ uid: 'v', form, rarity: 'N', tier: 1, plus: 0, dup: 0, ...(no > 1 ? { line: no } : {}) }, sp); if (t.help) help++; const r = Z.beatQuestArmRoleOf(form, sp, t.line || 1), up = r.heal || r.regen, wall = r.defUp || r.wall || r.cover, want = !t.help ? ['攻撃する'] : [...(up ? ['回復する'] : []), ...(wall ? ['守りを固める'] : [])]; if (!want.includes(verb(t))) odd.push(`${sp}.${form}.${no}「${t.name}」${verb(t)}`); }
+  ok('決めるボタンの字が、技のする事と合う(助ける技は「攻撃する」にならない)', help > 0 && !odd.length, odd.join()); }
+
 // 2. 戦いの計算
 const mk = (n = 3) => ({ members: Array.from({ length: n }, () => ({ hp: 100, hpMax: 100, guts: 60 })), foe: { hp: 1000 } });
 const t = (form, o = {}) => Z.beatQuestArmTech({ uid: 'a', form, rarity: 'N', tier: 1, plus: 0, dup: 0, ...o });
