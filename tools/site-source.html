@@ -293,11 +293,33 @@ var TITLE_THUMBS = {"newyear":"data:image/jpeg;base64,/9j/2wBDAAwMDAwNDA4PDw4TFR
   var url = TITLE_ARTS[id];
   // 画面の縦横比で縦長・ほぼ正方形・横長を選ぶ。境目 0.81 と 1.44 は、ゲーム側の titleArtShapeOf と同じ
   try { var ratio = window.innerWidth / window.innerHeight; if (ratio >= wideFrom && TITLE_ARTS_WIDE[id]) url = TITLE_ARTS_WIDE[id]; else if (ratio >= 0.81 && ratio < wideFrom && TITLE_ARTS_SQUARE[id]) url = TITLE_ARTS_SQUARE[id]; } catch (e) {}
+  // ホーム画面から開いた iPhone で、全部の画面を下まで使う直し(2026-12-27)。iOS 26 から、時計の帯まで絵を敷くアプリ(black-translucent)では
+  // innerHeight・100dvh・100svh・position:fixed の下の端が、時計の帯のぶん短く返る(844 の画面が 797)。100lvh だけは本当の高さ。下に黒い帯が残っていた。
+  // <html data-mh-fill> の間だけ、下の CSS(「画面の下まで使う」)が --mh-vh を本当の高さにし、body を重ね(fixed)の基準にする。
+  // window.innerHeight を読む約140か所(🔄横の器・演出・置き場所)も同じ高さになるよう、短く返った時だけ body の高さを返す。
+  // Android・PC・ブラウザの中では何も変えない。実機で確かめるまでは既定が切で、デバッグ設定の「画面を下まで使う」を入にした端末だけ(mh_screen_fill_proto_v1)
+  window.__mhFill = { on: false, native: null, log: [], set: function () {
+    var de = document.documentElement, on = false;
+    try { on = window.navigator.standalone === true && window.localStorage.getItem('mh_screen_fill_proto_v1') === 'on' && window.CSS.supports('height', '100lvh'); } catch (e) {}
+    this.on = on; if (on) de.setAttribute('data-mh-fill', ''); else de.removeAttribute('data-mh-fill');
+    if (on && !this.native) try {
+      var d = Object.getOwnPropertyDescriptor(window, 'innerHeight'); this.native = d.get;
+      Object.defineProperty(window, 'innerHeight', { configurable: true, enumerable: true, set: d.set, get: function () {
+        var n = d.get.call(window), b = window.__mhFill.on && document.body, h = b ? b.offsetHeight : 0;
+        return h > n && h - n <= 70 ? h : n;
+      } });
+    } catch (e) {}
+    return on;
+  },
+  // 素の innerHeight(上の読み替えを通さない値)と、その移り変わり(デバッグの「画面の高さを測る」に出す。開き方・戻り方で変わるため)
+  raw: function () { return this.native ? this.native.call(window) : window.innerHeight; },
+  note: function () { var l = this.log, h = this.raw(), w = window.innerWidth, k = w + '×' + h; if (!l.length || l[l.length - 1].size !== k) { l.push({ at: Math.round(performance.now() / 100) / 10, size: k }); if (l.length > 12) l.splice(1, 1); } } };
+  window.__mhFill.set(); window.__mhFill.note(); ['resize', 'orientationchange', 'pageshow'].forEach(function (k) { window.addEventListener(k, function () { window.__mhFill.note(); }); });
   // ホーム画面から開いた iPhone では、画面の高さ(innerHeight・svh)が時計の帯のぶん短く測られ、下に黒い帯が残ることがある(実機の写真で844の画面が797・2026-12-26)。
   // 扉の画面だけ、端末の画面の高さとの差を --mh-gap で渡して、背景を下まで伸ばす。差が無い時・ブラウザの中・横向き・大きく違う時は渡さない(今までどおり)
   window.__mhDoorGap = function () {
     try {
-      var d = window.navigator.standalone === true && window.innerWidth === window.screen.width && window.innerHeight > window.innerWidth ? window.screen.height - Math.min(window.innerHeight, document.documentElement.clientHeight || Infinity) : 0;
+      var d = !window.__mhFill.on && window.navigator.standalone === true && window.innerWidth === window.screen.width && window.innerHeight > window.innerWidth ? window.screen.height - Math.min(window.innerHeight, document.documentElement.clientHeight || Infinity) : 0;
       var st = document.documentElement.style;
       if (d > 0 && d <= 70) st.setProperty('--mh-gap', d + 'px'); else st.removeProperty('--mh-gap');
     } catch (e) {}
@@ -918,6 +940,33 @@ var TITLE_THUMBS = {"newyear":"data:image/jpeg;base64,/9j/2wBDAAwMDAwNDA4PDw4TFR
      バトル中のハロウィンは、色の置き換え(tailwind.css の末尾)だけにする。飾りは選ぶ画面の背景(.mh-app)にだけ出る */
   @supports (height: 100svh) { :root { --mh-vh: 100svh; } }
   body { height:var(--mh-vh); box-sizing:border-box; padding-top:env(safe-area-inset-top); padding-bottom:env(safe-area-inset-bottom); }
+  /* 画面の下まで使う(2026-12-27・上の __mhFill)。短くなるのは時計の帯(safe-area-inset-top)の分だけなので、svh に足して戻す。
+     足した高さが本当の高さ(lvh)を超えないので、短くなっていない端末・時計の帯が無い時(古いアイコン・横向き)は今までと同じ高さ。
+     contain:layout … 重ねの画面(fixed)の基準を body にする。画面の側の高さが短いままでも、窓や幕が下の端まで届く */
+  html[data-mh-fill] { --mh-vh: min(100lvh, calc(100svh + env(safe-area-inset-top))); height:var(--mh-vh); }
+  html[data-mh-fill] body { contain:layout; padding-bottom:0; }
+  html[data-mh-fill] [data-mh-help] > footer { padding-bottom:calc(.25rem + env(safe-area-inset-bottom)); }
+  /* 下の線(ホームへ戻る棒)の所も黒く残さない。body でなく、全部の画面が入る器(.mh-app の直下)が余白を持つので、画面の色が下の端まで続く。
+     ・ボタンや字は今までどおり棒の上で終わる(器の余白・下の案内の帯の余白)
+     ・画面の根は、地の色と絵だけを棒の所まで伸ばす(透明な枠なので、中の置き場所は変わらない)
+     ・下の案内の帯がある画面は、帯の背をその分だけ伸ばす。🔄横は器が自分で余白を取る(frameStyle)ので当てない */
+  html[data-mh-fill] .mh-app[data-mh-view-rotation="false"] > .z-10.flex-col { padding-bottom:env(safe-area-inset-bottom); }
+  html[data-mh-fill] .mh-app[data-mh-view-rotation="false"] > .z-10.flex-col > :is(main, .mh-screen-shell, [data-mh-screen], [data-battle-speed]):not(.fixed) { --foot:env(safe-area-inset-bottom); height:calc(100% + var(--foot)); margin-bottom:calc(-1 * var(--foot)); border-bottom:var(--foot) solid transparent; background-origin:border-box !important; }
+  html[data-mh-fill] .mh-app[data-mh-view-rotation="false"] > .z-10.flex-col > [data-battle-speed] { background-color:#0a101e; }
+  @media (orientation: portrait) {
+    html[data-mh-fill] .mh-app[data-mh-view-rotation="false"] > .z-10.flex-col > :is(main, .mh-screen-shell, [data-mh-screen]):not(.fixed):has(.mh-home-refresh-nav) { border-bottom-width:0; }
+    html[data-mh-fill] .mh-app[data-mh-view-rotation="false"] > .z-10.flex-col > :is(main, .mh-screen-shell, [data-mh-screen]):not(.fixed):has(.mh-home-refresh-nav) > .absolute.inset-0 { border-bottom:env(safe-area-inset-bottom) solid transparent; background-origin:border-box !important; }
+    html[data-mh-fill] .mh-app[data-mh-view-rotation="false"] > .z-10.flex-col:has(> .mh-home-refresh-nav) > :is(main, .mh-screen-shell, [data-mh-screen]):not(.fixed) { --foot:0px; }
+    html[data-mh-fill] .mh-app[data-mh-view-rotation="false"] > .z-10.flex-col > .mh-home-refresh-nav { margin-bottom:calc(-1 * env(safe-area-inset-bottom)); }
+    html[data-mh-fill] .mh-app[data-mh-view-rotation="false"] > .z-10.flex-col > .mh-home-refresh-nav, html[data-mh-fill] .mh-app[data-mh-view-rotation="false"] > .z-10.flex-col > :is(main, .mh-screen-shell, [data-mh-screen]):not(.fixed) .mh-home-refresh-nav { padding-bottom:calc(1px + env(safe-area-inset-bottom)); }
+  }
+  @media (orientation: landscape) {
+    html[data-mh-fill] .mh-app[data-mh-view-rotation="false"] > .z-10.flex-col > :is(main, .mh-screen-shell, [data-mh-screen]):not(.fixed):has(.mh-home-refresh-nav:not(.is-portrait-only)) { border-bottom-width:0; }
+    html[data-mh-fill] .mh-app[data-mh-view-rotation="false"] > .z-10.flex-col > :is(main, .mh-screen-shell, [data-mh-screen]):not(.fixed):has(.mh-home-refresh-nav:not(.is-portrait-only)) > .absolute.inset-0 { border-bottom:env(safe-area-inset-bottom) solid transparent; background-origin:border-box !important; }
+    html[data-mh-fill] .mh-app[data-mh-view-rotation="false"] > .z-10.flex-col:has(> .mh-home-refresh-nav:not(.is-portrait-only)) > :is(main, .mh-screen-shell, [data-mh-screen]):not(.fixed) { --foot:0px; }
+    html[data-mh-fill] .mh-app[data-mh-view-rotation="false"] > .z-10.flex-col > .mh-home-refresh-nav:not(.is-portrait-only) { margin-bottom:calc(-1 * env(safe-area-inset-bottom)); }
+    html[data-mh-fill] .mh-app[data-mh-view-rotation="false"] > .z-10.flex-col > .mh-home-refresh-nav:not(.is-portrait-only), html[data-mh-fill] .mh-app[data-mh-view-rotation="false"] > .z-10.flex-col > :is(main, .mh-screen-shell, [data-mh-screen]):not(.fixed) .mh-home-refresh-nav:not(.is-portrait-only) { padding-bottom:calc(1px + env(safe-area-inset-bottom)); }
+  }
   /* モンヒロビートの画面が使う Safe Area の余白(2026-09-28)。ふだんは env() そのもの。
      縦横ボタンで自前で回しているあいだは、回した器(RHYTHM_VIEW_ROTATION.frameStyle)が向きを入れ替えて
      四方の余白をすでに取っているので、中の画面では0にする。env() のままだと、器の上(=端末の右端)に
