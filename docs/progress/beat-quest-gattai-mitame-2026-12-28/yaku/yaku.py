@@ -67,8 +67,8 @@ if 'bands' in only:  # 手描きの紙と木から、縁のなめらかな帯・
         return out
     GOLD = ((150, 98, 30), (247, 214, 122)); RED = ((120, 30, 20), (222, 92, 62)); GRN = ((24, 82, 58), (98, 176, 128))
     down = lambda im: im.resize((im.size[0] * 2 // S, im.size[1] * 2 // S), Image.LANCZOS)  # 画面の2倍の細かさ
-    for n, rim, cap in (('band-foe', RED, red), ('band-us', GRN, green)):
-        w, h = 360, 44; b = plate(w, h, paper, rim); W, H = b.size; capw = 46 * S; m = shape(W, H, cut(W, H, round(5.2 * S), round(9 * S * .87))); mm = Image.new('L', (W, H), 0); ImageDraw.Draw(mm).polygon([(0, 0), (capw + 6 * S, 0), (capw - 4 * S, H), (0, H)], fill=255); b.paste(tex(cap, W, H, 1.25), (0, 0), ImageChops.multiply(m, mm)); d = ImageDraw.Draw(b)
+    for n, rim, cap, w, h, cw in (('band-foe', RED, red, 360, 44, 46), ('band-us', GRN, green, 360, 44, 46), ('board-foe', RED, red, 360, 88, 58), ('board-us', GRN, green, 360, 88, 58)):  # board … 戦いの後の効果の板(背の高い帯)
+        b = plate(w, h, paper, rim); W, H = b.size; capw = cw * S; m = shape(W, H, cut(W, H, round(5.2 * S), round(9 * S * .87))); mm = Image.new('L', (W, H), 0); ImageDraw.Draw(mm).polygon([(0, 0), (capw + 6 * S, 0), (capw - 4 * S, H), (0, H)], fill=255); b.paste(tex(cap, W, H, 1.25), (0, 0), ImageChops.multiply(m, mm)); d = ImageDraw.Draw(b)
         ln = Image.new('RGBA', (W, H)); ImageDraw.Draw(ln).line([(capw + 6 * S, 0), (capw - 4 * S, H)], fill='#2c170b', width=round(3.6 * S)); ImageDraw.Draw(ln).line([(capw + 6 * S, 0), (capw - 4 * S, H)], fill='#e9c25f', width=round(1.8 * S)); b.paste(ln, (0, 0), ImageChops.multiply(ln.getchannel('A'), m)); save(down(b), n + '.webp', 88)
     save(down(plate(120, 120, wood, GOLD, c=10, edge=2.6)), 'frame.webp', 88); save(down(plate(240, 60, wood, GOLD, c=9, edge=2.2)), 'title.webp', 88)
     # 種類ののぼり(攻め・合わせ・サポート): 布の下が割れた形。木の色で分ける

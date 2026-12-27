@@ -200,7 +200,7 @@ const BeatQuestExShow = ({ b, log, fresh = false, demo = false, onDone }) => {
   // 一覧から見返す時は、戦いの先読みが無いので、場面の音をここで読む(絵を用意している間に届く)
   React.useEffect(() => { if (demo && P.sc && Array.isArray(P.sc.se)) beatQuestSeLine(P.sc.se.map((x) => beatQuestSeFile(x[1])), 8); }, []);
   React.useEffect(() => {
-    for (const k of ['card', 'title', 'band-us', 'band-foe', 'marks', 'button']) new Image().src = `images/ui/beat-quest-combo/${k}.webp`; // 札の絵を先に読む(最初の台詞で、紙が遅れて出ないように)
+    for (const k of ['card', 'title', 'band-us', 'band-foe', 'board-us', 'board-foe', 'marks', 'button']) new Image().src = `images/ui/beat-quest-combo/${k}.webp`; // 札の絵を先に読む(最初の台詞で、紙が遅れて出ないように)
     let alive = true, raf = 0; const c = P.c, first = b.members[log.list[0].i], look = c ? BEAT_QUEST_COMBO_LOOK[c.id] : BEAT_QUEST_EX_LOOK_OF[first.sp] || BEAT_QUEST_EX_LOOK_OF.Mocchi, L = BEAT_QUEST_EX_LOOKS[look.el], team = (log.team || []);
     const note = c ? beatQuestComboSay({ ...c, parts: c.parts.filter((p) => p[0] !== 'hit') }) : log.list.length === 1 ? (beatQuestExOf(first.sp) || {}).say : '', head = String(note || '').split(/[・。]/).filter(Boolean).slice(0, 2).join('・');
     (async () => {

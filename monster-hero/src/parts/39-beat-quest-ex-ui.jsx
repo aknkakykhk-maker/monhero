@@ -221,7 +221,7 @@ const BeatQuestComboKind = ({ c }) => <em className={`bqk ${c.kind}`} data-beat-
 // 効果1つ分の行。中身は効果の板と同じ部品(39-beat-quest-fx-board.jsx の beatQuestFxRowOf)から作る。一撃だけは、数字がまだ無いので大きさの言葉で出す
 const beatQuestComboRowOf = (c, p) => {
   if (p[0] === 'hit') return { who: 'foe', what: `${p[3] ? '連続の' : ''}ダメージ${p[2] === 'crit' ? '・必ずクリティカル' : ''}`, v: p[1] >= 50 ? '特大' : p[1] >= 28 ? '大' : '', t: 0, k: 'to-hit', ic: 'hit' };
-  const r = beatQuestFxRowOf(p); return r && { ...r, ...(p[0] === 'relay' && c.sps.length > 2 ? { what: '続く仲間の技' } : {}), ...(p[0] === 'bolt' || p[0] === 'counter' ? { ic: 'hit' } : {}), k: r.who === 'foe' ? 'to-foe' : 'to-us' };
+  const r = beatQuestFxRowOf(p); return r && { ...r, ...(p[0] === 'relay' && c.sps.length > 2 ? { what: '続く仲間の技' } : {}), k: r.who === 'foe' ? 'to-foe' : 'to-us' };
 };
 const BEAT_QUEST_COMBO_WHO = Object.freeze({ foe: '敵', all: '全員', weak: '弱った1体', mates: '仲間' });
 const BeatQuestComboFx = ({ c, memOf = (sp) => ({ sp }) }) => <ul className="bqcf" aria-label={beatQuestComboSay(c)} data-beat-quest-combo-fx ref={beatQuestMoreRef}>{c.parts.map((p, i) => { const r = beatQuestComboRowOf(c, p), who = r && (r.who === 'we' && c.sps.length > 2 ? 'all' : r.who); return r ? (
