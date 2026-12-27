@@ -336,6 +336,42 @@ function OtherTabNotice() {
   );
 }
 
+// 大事な保存が読めなかったとき(25-storage.jsx の holdUnreadableSave)。保存は止めてある。「このまま始める」は、もう1度確かめてから
+function SaveUnreadableNotice() {
+  const [names, setNames] = useState(() => unreadableSaveNames());
+  const [ask, setAsk] = useState(false);
+  const [kept, setKept] = useState(false); // 読めなかった元のデータを、この端末に残せたか
+  useEffect(() => {
+    const read = () => setNames(unreadableSaveNames());
+    read();
+    window.addEventListener(SAVE_UNREADABLE_EVENT, read);
+    return () => window.removeEventListener(SAVE_UNREADABLE_EVENT, read);
+  }, []);
+  if (!names.length) return null;
+  const reload = () => { try { window.location.reload(); } catch (_) {} };
+  const start = async () => { if (await startWithoutUnreadableSave()) { setAsk(false); setNames([]); } else reload(); };
+  const list = names.join('・');
+  return (
+    <ModalSheet title={ask ? 'このまま始めますか？' : 'データの一部を読めませんでした'} label="データを読めなかったお知らせ" onClose={null} zIndex={2147483647} dataProps={{ 'data-save-unreadable': ask ? 'ask' : 'main' }}
+      footer={(
+        <PlateRow className="w-full">
+          <PlateButton thin wide data-save-unreadable-start onClick={ask ? start : async () => { setKept(await keepUnreadableSave()); setAsk(true); }}>このまま始める</PlateButton>
+          {ask ? <PlateButton wide data-save-unreadable-back onClick={() => setAsk(false)}>戻る</PlateButton>
+            : <PlateButton wide data-save-unreadable-reload onClick={reload}>開き直す</PlateButton>}
+        </PlateRow>
+      )}>
+      {ask ? <>
+        <p style={JA_WRAP_STYLE} className="text-[13px] font-bold leading-relaxed">{jaWrap(`${list}は、持っていない状態で始まります。そのあとの進みは、この端末に保存されます。`)}</p>
+        <p style={JA_WRAP_STYLE} className="mt-2 text-[13px] font-bold leading-relaxed">{jaWrap(cloudReadSession() ? 'クラウドのデータは変わりません。始めたあとに、画面の上の「どちらのデータで遊びますか」から戻せます。' : 'ほかのデータは、そのまま残ります。')}</p>
+        {kept && <p data-save-unreadable-kept style={JA_WRAP_STYLE} className="mt-2 text-[13px] font-bold leading-relaxed">{jaWrap('読めなかった元のデータは、消さずにこの端末に残します。')}</p>}
+      </> : <>
+        <p style={JA_WRAP_STYLE} className="text-[13px] font-bold leading-relaxed">{jaWrap(`読めなかった物: ${list}`)}</p>
+        <p style={JA_WRAP_STYLE} className="mt-2 text-[13px] font-bold leading-relaxed">{jaWrap('元のデータを消さないように、保存を止めました。「開き直す」を押すと、もう1度読みます。')}</p>
+      </>}
+    </ModalSheet>
+  );
+}
+
 // 連携が知らないうちに外れたとき(サーバーが鍵の取り直しを断った)、HOME で1回だけ知らせる(2026-12-22 総点検72番)。
 // 何も出ないと、自動の保存が止まったことに、設定を開くまで気づけない。押すと連携の窓を開く。どちらを押しても印は消す
 function CloudLostNotice() {

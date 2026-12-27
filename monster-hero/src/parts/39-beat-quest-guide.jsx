@@ -95,7 +95,7 @@ const BEAT_QUEST_TUTORIAL_STEPS = Object.freeze([
   { id: 'b1-go', t: (x) => `「${x.go || '攻撃する'}」を|押す`, tap: true, lock: true, also: 'b1-pick', sel: '[data-beat-quest-techs] ~ .bqv-options [data-beat-quest-go]:enabled', when: (c) => c.guide && c.ep === 1 && beatQuestCoachTurn(c) },
   // 敵の番: 何もしない(1つの数字) → 防御(幅) → 防御する
   { id: 'b2-idle', t: '「何もしない」を|押す', tap: true, lock: true, sel: '[data-beat-quest-guard-acts] [data-beat-quest-idle-pick][aria-pressed="false"]', when: (c) => c.guide && c.ep === 1 && beatQuestCoachTurn(c) },
-  { id: 'b2-num', t: '何もしないと、|この数字を|そのまま受けます', read: true, sel: '.bqv-camp:has([data-beat-quest-idle-pick][aria-pressed="true"]) .bqp-next.now', when: (c) => c.guide && c.ep === 1 && beatQuestCoachTurn(c) && c.seen.includes('b2-idle') },
+  { id: 'b2-num', t: '何もしないと、|この数字を|そのまま受けます', read: true, sel: '.bqv-camp:has([data-beat-quest-idle-pick][aria-pressed="true"]) [data-beat-quest-hurt]', when: (c) => c.guide && c.ep === 1 && beatQuestCoachTurn(c) && c.seen.includes('b2-idle') },
   { id: 'b2-guard', t: '「防御」を|押す', tap: true, lock: true, sel: '[data-beat-quest-guard-pick][aria-pressed="false"]', when: (c) => c.guide && c.ep === 1 && beatQuestCoachTurn(c) && c.seen.includes('b2-idle') },
   { id: 'b2-go', t: '「防御する」を|押す', tap: true, lock: true, sel: '[data-beat-quest-guard]', when: (c) => c.guide && c.ep === 1 && beatQuestCoachTurn(c) && c.seen.includes('b2-idle') },
   // 起きたら止めて教える物(hold)。倍率と割合は、計算の表の値から出す
@@ -115,7 +115,7 @@ const BEAT_QUEST_TUTORIAL_STEPS = Object.freeze([
   { id: 'b3-last', t: (x) => `「${x.go || '攻撃する'}」で${Math.min(window.innerWidth, window.innerHeight) <= 340 ? '||' : '|'}トドメ！`, tap: true, lock: true, sel: '[data-beat-quest-techs] ~ .bqv-options [data-beat-quest-go]:enabled', when: (c) => c.guide && c.ep === 1 && beatQuestCoachTurn(c) && beatQuestLessonLast(c.b) },
   // 使える技が減った時・倒せる時・EX
   { id: 'guts-low', t: 'ガッツが足りない技は、||「ガッツをためる」', tap: true, sel: '[data-beat-quest-techs]:has(.bqv-tech:disabled) [data-beat-quest-rest-pick]', when: (c) => c.ep >= 1 && c.ep <= 3 && beatQuestCoachTurn(c) },
-  { id: 'kill-able', t: '撃破可能||その技で|倒せます', read: true, sel: '.bqp-pred.kill em', when: (c) => c.ep >= 2 && c.ep <= 3 && beatQuestCoachTurn(c) && c.b.log.length >= 1 }, // 第1話はクリティカルと EX を先に教える(表 SHIKUMI-HYOU.md)
+  { id: 'kill-able', t: '「撃破」と|出たら、||倒せる|チャンスです', read: true, sel: '[data-beat-quest-pred] [data-beat-quest-kill]', when: (c) => c.ep >= 2 && c.ep <= 3 && beatQuestCoachTurn(c) && c.b.log.length >= 1 }, // 第1話はクリティカルと EX を先に教える(表 SHIKUMI-HYOU.md)
   { id: 'ex-full', t: 'EX が満タン。|押すと|撃てます', tap: true, sel: '[data-beat-quest-ex-pick]', when: (c) => beatQuestCoachTurn(c) && !(c.guide && c.ep === 1) },
   { id: 'ex-gauge', t: 'EX ゲージ。|叩くとたまり、|満タンで|大技を撃てます', read: true, sel: '[data-beat-quest-ex-gauge]:not([data-beat-quest-ex-gauge="0"])', when: (c) => beatQuestCoachTurn(c) && c.b.log.length >= 1 && !(c.guide && c.ep === 1) }, // 第1話は、山場の b3-gauge で教える
   { id: 'ep1-exp', t: '叩いた分だけ、|経験値が入ります', read: true, sel: '[data-beat-quest-run-result] .exps', when: (c) => c.resultStory === 1 },
