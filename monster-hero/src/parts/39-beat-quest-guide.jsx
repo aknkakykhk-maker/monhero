@@ -78,10 +78,13 @@ const useBeatQuestGuideHold = (b, log, plain = false) => { // plain … 技の�
 //   read … 読むだけの案内。指す物は細い線。吹き出しの「次へ ▶」か、画面のどこかを押すと進む
 //   押した・読んだ時にだけ「見た」になる(閉じる・回す・戻る、では消えない)。also … 一緒に見た事にする / later … 押しても、まだ見た事にしない
 const beatQuestCoachTurn = (c) => c.b && !c.b.over && !(c.live && c.live.playing);
+const beatQuestCoachAlly = (c) => { if (!beatQuestCoachTurn(c)) return false; const n = beatQuestTurnNow(c.b); return !!n && n.who === 'ally'; }; // 味方の番だけ
+// 1つの番に教えるのは1つだけ(表 SHIKUMI-HYOU.md)。段の表で one を付けた物は、同じ番に2つ続けて出さない。番のしるし … 話・何戦目か・そこまでに起きた事の数
+const beatQuestCoachTurnKey = (c) => (c.b && c.b.run ? `${c.ep}|${c.b.run.step}|${c.b.log.length}` : '');
 const beatQuestCoachHits = (c) => (c.b ? c.b.log.filter((l) => l.k === 'ally').length : 0); // この戦いで、味方が技を出した回数
 const beatQuestCoachEp1Ex = (c) => c.guide && c.ep === 1 && c.boss && beatQuestCoachTurn(c) && c.seen.includes('b3-go');
-// もらう武器の種類の名前(第1話の山場の前の物。渡す物が替わっても、文はそのまま合う)
-const beatQuestGuideGiftKind = () => { try { return beatQuestArmKindName({ form: beatQuestArmGiftsOf(1, 'before')[0][0] }); } catch (_) { return '武器'; } };
+// もらう武器の種類の名前(その話の山場の前の物。渡す物が替わっても、文はそのまま合う)
+const beatQuestGuideGiftKind = (no = 1) => { try { return beatQuestArmKindName({ form: beatQuestArmGiftsOf(no, 'before')[0][0] }); } catch (_) { return '武器'; } };
 const BEAT_QUEST_TUTORIAL_STEPS = Object.freeze([
   // 味方の番: 技を選ぶ → 予測ダメージ → 攻撃する
   { id: 'b1-pick', t: (x) => `まずは|「${x.name || '技'}」を|押す`, tap: true, lock: true, later: true, sel: '[data-beat-quest-techs]:not(:has([aria-pressed="true"])) .bqv-tech:not(.rest):enabled', when: (c) => c.guide && c.ep === 1 && beatQuestCoachTurn(c) },
@@ -109,16 +112,20 @@ const BEAT_QUEST_TUTORIAL_STEPS = Object.freeze([
   { id: 'b3-last', t: (x) => `「${x.go || '攻撃する'}」で|トドメ！`, tap: true, lock: true, sel: '[data-beat-quest-techs] ~ .bqv-options [data-beat-quest-go]:enabled', when: (c) => c.guide && c.ep === 1 && beatQuestCoachTurn(c) && beatQuestLessonLast(c.b) },
   // 使える技が減った時・倒せる時・EX
   { id: 'guts-low', t: 'ガッツが足りない技は、||「ガッツをためる」', tap: true, sel: '[data-beat-quest-techs]:has(.bqv-tech:disabled) [data-beat-quest-rest-pick]', when: (c) => c.ep >= 1 && c.ep <= 3 && beatQuestCoachTurn(c) },
-  { id: 'guts-back', t: 'ガッツが|戻りました。||また技を|出せます', read: true, sel: '[data-beat-quest-mem].now .gt', when: (c) => c.guide && beatQuestCoachTurn(c) && c.seen.includes('guts-low') && c.b.log.some((l) => l.k === 'rest') },
-  // 第2話(r1226-344)。1つの番に1つだけ: 2回目の味方の番はガッツ、3回目(か次の戦い)は敵の苦手な属性
-  { id: 'ep2-guts', t: '技を出すと、|ガッツが減ります。||強い技ほど、|多く使います', read: true, sel: '[data-beat-quest-mem].now .gt', when: (c) => c.guide && c.ep === 2 && beatQuestCoachTurn(c) && beatQuestCoachHits(c) >= 1 },
-  { id: 'element', t: () => `敵の苦手な|属性です。||この属性の攻撃は、|ダメージが|${BEAT_QUEST_EL_MUL.good}倍です`, read: true, sel: '[data-beat-quest-weak]', when: (c) => c.guide && c.ep >= 2 && beatQuestCoachTurn(c) && beatQuestCoachHits(c) >= 1 && (c.ep > 2 || (c.seen.includes('ep2-guts') && (beatQuestCoachHits(c) >= 2 || c.b.run.step >= 1))) },
-  { id: 'help-tech', t: '味方を|助ける技です。||上手に叩くほど、|よく効きます', read: true, sel: '[data-beat-quest-techs] .bqv-tech:has([data-beat-quest-help]):enabled', when: (c) => c.guide && c.ep >= 2 && beatQuestCoachTurn(c) && beatQuestCoachHits(c) >= 1 },
-  { id: 'kill-able', t: '撃破可能||その技で|倒せます', read: true, sel: '.bqp-pred.kill em', when: (c) => c.ep >= 2 && c.ep <= 3 && beatQuestCoachTurn(c) && c.b.log.length >= 1 }, // 第1話はクリティカルと EX を先に教える(表 SHIKUMI-HYOU.md)
+  { id: 'guts-back', one: true, t: 'ガッツが|戻りました。||また技を|出せます', read: true, sel: '[data-beat-quest-mem].now .gt', when: (c) => c.guide && beatQuestCoachAlly(c) && c.seen.includes('guts-low') && c.b.log.some((l) => l.k === 'rest') },
+  // 第2話から(r1226-344)。減ったガッツ → もらった鈴などの助ける技 → 属性の得意・苦手。属性は、効き目のある仲間の番に、その札の印を指す(横は印の行が無いので、名前の隣の属性)
+  { id: 'ep2-guts', one: true, t: '技を出すと、|ガッツが減ります。||強い技ほど、|多く使います', read: true, sel: '[data-beat-quest-mem].now .gt', when: (c) => c.guide && c.ep === 2 && beatQuestCoachAlly(c) && beatQuestCoachHits(c) >= 1 },
+  { id: 'ep2-gift', one: true, also: 'help-tech', t: () => `${beatQuestGuideGiftKind(2)}の技です。||味方を|助けます。||上手に叩くほど、|よく効きます`, read: true, sel: '[data-beat-quest-techs] .bqv-tech[data-tech-from="arm"]:has([data-beat-quest-help]):enabled', when: (c) => c.guide && c.ep === 2 && c.boss && beatQuestCoachAlly(c) },
+  { id: 'help-tech', one: true, t: '味方を|助ける技です。||上手に叩くほど、|よく効きます', read: true, sel: '[data-beat-quest-techs] .bqv-tech:has([data-beat-quest-help]):enabled', when: (c) => c.guide && c.ep >= 2 && beatQuestCoachAlly(c) && beatQuestCoachHits(c) >= 1 },
+  { id: 'element', one: true, t: () => `得意な相手です。||ダメージが|${BEAT_QUEST_EL_MUL.good}倍に|なります`, read: true, sel: '[data-beat-quest-mem].now [data-beat-quest-vs="good"],.bqp-wide [data-beat-quest-mem].now .nm[data-beat-quest-el-vs="good"]>b+*', when: (c) => c.ep >= 2 && beatQuestCoachAlly(c) && beatQuestCoachHits(c) >= 1 },
+  { id: 'el-bad', one: true, t: () => `苦手な相手です。||ダメージが|${BEAT_QUEST_EL_MUL.bad}倍に|なります`, read: true, sel: '[data-beat-quest-mem].now [data-beat-quest-vs="bad"],.bqp-wide [data-beat-quest-mem].now .nm[data-beat-quest-el-vs="bad"]>b+*', when: (c) => c.ep >= 2 && beatQuestCoachAlly(c) && beatQuestCoachHits(c) >= 1 },
+  // 得意も苦手も出ないまま第4話まで来た人には、敵の苦手な属性の札で教える(教わらないまま進む人を作らない)
+  { id: 'el-weak', one: true, t: () => `敵の苦手な|属性です。||この属性の|モンスターは、|ダメージが|${BEAT_QUEST_EL_MUL.good}倍です`, read: true, sel: '[data-beat-quest-weak]', when: (c) => c.ep >= 4 && beatQuestCoachAlly(c) && beatQuestCoachHits(c) >= 1 && !c.seen.includes('element') && !c.seen.includes('el-bad') },
+  { id: 'kill-able', one: true, t: '撃破可能||その技で|倒せます', read: true, sel: '.bqp-pred.kill em', when: (c) => c.ep >= 2 && c.ep <= 3 && beatQuestCoachAlly(c) && c.b.log.length >= 1 }, // 第1話はクリティカルと EX を先に教える(表 SHIKUMI-HYOU.md)
   { id: 'ex-full', t: 'EX が満タン。|押すと|撃てます', tap: true, sel: '[data-beat-quest-ex-pick]', when: (c) => beatQuestCoachTurn(c) && !(c.guide && c.ep === 1) },
-  { id: 'ex-gauge', t: 'EX ゲージ。|叩くとたまり、|満タンで|大技を撃てます', read: true, sel: '[data-beat-quest-ex-gauge]:not([data-beat-quest-ex-gauge="0"])', when: (c) => beatQuestCoachTurn(c) && c.b.log.length >= 1 && !(c.guide && c.ep === 1) }, // 第1話は、山場の b3-gauge で教える
+  { id: 'ex-gauge', one: true, t: 'EX ゲージ。|叩くとたまり、|満タンで|大技を撃てます', read: true, sel: '[data-beat-quest-ex-gauge]:not([data-beat-quest-ex-gauge="0"])', when: (c) => beatQuestCoachTurn(c) && c.b.log.length >= 1 && !(c.guide && c.ep === 1) }, // 第1話は、山場の b3-gauge で教える
   { id: 'ep1-exp', t: '叩いた分だけ、|経験値が入ります', read: true, sel: '[data-beat-quest-run-result] .exps', when: (c) => c.resultStory === 1 },
-  { id: 'ep2-order', t: 'すばやさの|高い順に|動きます', read: true, sel: '[data-beat-quest-order-wide],[data-beat-quest-order]', when: (c) => c.ep >= 2 && c.ep <= 5 && beatQuestCoachTurn(c) && c.b.members.length >= 2 && c.b.log.length >= 1 }, // 仲間が入って2体になった話(r1226-347)
+  { id: 'ep2-order', one: true, t: 'すばやさの|高い順に|動きます', read: true, sel: '[data-beat-quest-order-wide],[data-beat-quest-order]', when: (c) => c.ep >= 2 && c.ep <= 5 && beatQuestCoachTurn(c) && c.b.members.length >= 2 && c.b.log.length >= 1 }, // 仲間が入って2体になった話(r1226-347)
   // 次の話へ(第3話の入口まで): 地図を開く → 話の点 → 出発
   // 推奨の数字(通し点検 N36)。地図に初めて出た時に1回
   { id: 'map-rec', t: '総合力が|「推奨」より|高いと、|譜面が|やさしくなります', read: true, sel: '[data-beat-quest-map-card] [data-beat-quest-force]', when: (c) => c.guide && c.next >= 2 },
@@ -355,7 +362,7 @@ const BeatQuestCoach = () => {
   const [story, setStory] = React.useState(null);
   const [show, setShow] = React.useState(null); // { step, r, text }
   const [flash, setFlash] = React.useState(0);
-  const stRef = React.useRef(st), askRef = React.useRef(false), nextRef = React.useRef(null); stRef.current = st;
+  const stRef = React.useRef(st), askRef = React.useRef(false), nextRef = React.useRef(null), oneRef = React.useRef(''); stRef.current = st;
   React.useEffect(() => {
     let alive = true;
     const tutLoad = () => { void beatQuestTutorialLoad().then((v) => { if (alive) setTut(v); }); void beatQuestGuideLoad().then((v) => { if (alive) setGuide(v); }); void beatQuestRhythmPlayedLoad(); };
@@ -365,8 +372,8 @@ const BeatQuestCoach = () => {
   }, []);
   React.useEffect(() => {
     if (!tut || !guide || guide.stop) { setShow(null); return undefined; }
-    let cur = null, wrong = 0, loose = '', since = 0; // since … 今の案内が出た時刻
-    const see = (step) => { [step.id, step.also].filter(Boolean).forEach((id) => { void beatQuestTutorialMark(id); if (!tut.seen.includes(id)) tut.seen.push(id); }); };
+    let cur = null, wrong = 0, loose = '', since = 0, turnKey = ''; // since … 今の案内が出た時刻 / turnKey … 今の番のしるし
+    const see = (step) => { if (step.one) oneRef.current = turnKey; [step.id, step.also].filter(Boolean).forEach((id) => { void beatQuestTutorialMark(id); if (!tut.seen.includes(id)) tut.seen.push(id); }); };
     const drop = () => { cur = null; wrong = 0; setShow(null); };
     const put = (step, r, c) => {
       const x = { name: r.name, go: r.go, foe: c.b ? c.b.foe.hp : 0 }, own = step.id === 'drops' ? r.el.getAttribute('data-bq-drop-capacity-coach') : '', text = own || (typeof step.t === 'function' ? step.t(x) : step.t);
@@ -384,6 +391,7 @@ const BeatQuestCoach = () => {
         boss: !!(run && Array.isArray(run.foes) && run.step === run.foes.length - 1), story, live, hold: BEAT_QUEST_GUIDE_HOLD.id, noGear: beatQuestNoGear(), seen: tut.seen, wup: !!(s.wup && s.wup.n > 0) };
       // 全部見終わったら見回りをやめる(ミハリ 12/13: 演奏中の重さ)
       if (!cur && BEAT_QUEST_TUTORIAL_STEPS.every((x) => tut.seen.includes(x.id))) { clearInterval(id); return; }
+      turnKey = beatQuestCoachTurnKey(c);
       if (live && live.playing) { if (cur) drop(); return; } // 演奏中は、案内も縛りも出さない(画面を探す処理を演奏に重ねない)
       if (cur) {
         const r = beatQuestTutorialTarget(cur.sel, cur.id, cur.tap, true);
@@ -393,7 +401,7 @@ const BeatQuestCoach = () => {
         drop();
       }
       for (const step of BEAT_QUEST_TUTORIAL_STEPS) {
-        if (tut.seen.includes(step.id)) continue;
+        if (tut.seen.includes(step.id) || (step.one && turnKey && oneRef.current === turnKey)) continue;
         let ok = false; try { ok = step.when(c); } catch (_) { ok = false; }
         if (!ok) continue;
         const r = beatQuestTutorialTarget(step.sel, step.id, step.tap, true); if (!r) continue;
