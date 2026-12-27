@@ -112,6 +112,13 @@ const Audio_ = (() => {
     guard(Object.getPrototypeOf(Tone.Synth.prototype), 2); guard(Tone.NoiseSynth.prototype, 1);
   };
 
+  // 効果音の口をひとそろい作る。出口(Tone の音の世界)を作り直した時にも、同じ物を作る
+  const buildToneBuses = () => {
+    try { const toneCtx = Tone.getContext && Tone.getContext(); if (toneCtx && 'updateInterval' in toneCtx) toneCtx.updateInterval = 0.25; } catch (e) {}
+    seBus = new Tone.Gain(nvSeBase() * nvScale('se')).toDestination();
+    uiBus = new Tone.Gain(_gainFromPct(uiSeVolumePct)).toDestination();
+    reverb = new Tone.Reverb({ decay: 2.4, wet: 0.22 }).connect(seBus);
+  };
   const load = () => {
     if (ready) return Promise.resolve();
     if (loading) return loading;
@@ -133,11 +140,8 @@ const Audio_ = (() => {
         // ★内部の時計の目覚めを 1秒に20回 → 4回へ減らす(2026-09-24 ユーザー指摘「発熱がすごい」)。
         //   Tone の時計は効果音を鳴らしていないあいだもずっと本体を起こし続けていた。
         //   効果音は Tone.now() から直接鳴らしていて時計の予定表(Transport)を使わないので、音の出方は変わらない
-        try { const toneCtx = Tone.getContext && Tone.getContext(); if (toneCtx && 'updateInterval' in toneCtx) toneCtx.updateInterval = 0.25; } catch (e) {}
         try { skipLateNotes(); } catch (e) {}
-        seBus = new Tone.Gain(nvSeBase() * nvScale('se')).toDestination();
-        uiBus = new Tone.Gain(_gainFromPct(uiSeVolumePct)).toDestination();
-        reverb = new Tone.Reverb({ decay: 2.4, wet: 0.22 }).connect(seBus);
+        buildToneBuses();
         try { await reverb.ready; } catch (e) {}
         ready = true;
         setTimeout(() => { void prepareUiSe(); }, 0);
@@ -1230,17 +1234,88 @@ const Audio_ = (() => {
   let tapClockAt = 0; // 触った時に、出口の時計を最後に確かめた時刻
   let questAudioEpoch = 0, questAudioNeedsClock = false, questAudioWait = null;
   let healOnGesture = false;   // 表へ戻ったあとの確かめで、出口が直らなかった印。次のタップで作り直す(r1115-205)
+  // ★指を離した処理の中で、曲と効果音の出口の時計が、前に離した時から本当に進んだかを見る。進んでいなければ、その場で作り直す(2026-12-27 社長の iPhone「開いてから音がずっと出ない」)。
+  //   前は、触ってから1秒ほどあとのタイマーの中で作り直していた。iPhone は、押した処理の外で作った出口を鳴らさないので、何度押しても戻らないことがあった。
+  //   効果音の出口は、死んでいても作り直していなかった。
+  //   作り直しても戻らない端末で、押すたびに作り直して重くならないよう、4回続けてだめなら20秒に1回にする
+  const OUTLET_MIN_MS = 500, OUTLET_TRIES = 4, OUTLET_REST_MS = 20000;
+  const outletWatch = () => ({ raw: null, at: 0, time: 0, seen: false, bad: 0, triedAt: 0 });
+  const mainWatch = outletWatch(), toneWatch = outletWatch();
+  // 作り直してよい回か。よければ1回と数える。曲の出口を作り直す道は、どれもここを通す(どれか1つでも通さないと、押すたびに作り直して重くなる・2026-12-27 ミハリの指摘)
+  const outletMayRebuild = (w) => {
+    const now = Date.now();
+    if (w.bad >= OUTLET_TRIES && now - w.triedAt < OUTLET_REST_MS) return false;
+    w.bad++; w.triedAt = now; return true;
+  };
+  // 画面を隠した・戻った時。隠れていた時間は「時計が進んでいるはずの時間」に数えない(元気な出口を作り直してしまう)。戻ったあとの1回目は、休みの間でも作り直してよい
+  const outletForget = () => { for (const w of [mainWatch, toneWatch]) { w.raw = null; w.triedAt = 0; } };
+  // 出口が死んでいて、いま作り直してよいなら true。raw が替わっていれば、印を付け直すだけ
+  const outletDead = (w, raw) => {
+    const now = Date.now();
+    // 印を付けてから、ほかの処理が1度は回った事(seen)も見る。画面の組み立てで止まっていただけの端末では、時計もまだ動き出していないので、死んでいるとみなさない
+    const mark = () => { w.raw = raw; w.at = now; w.time = raw.currentTime; w.seen = false; setTimeout(() => { if (w.raw === raw && w.at === now) w.seen = true; }, OUTLET_MIN_MS); };
+    if (w.raw !== raw) { mark(); return false; }
+    const elapsed = now - w.at;
+    if (elapsed < OUTLET_MIN_MS || !w.seen) return false;
+    if (raw.currentTime - w.time >= (Math.min(elapsed, 3000) / 1000) * 0.2) { w.bad = 0; mark(); return false; }
+    return outletMayRebuild(w);
+  };
+  // 出口が死んでいた時だけ残す足あと(端末の中だけ・新しい8件)。次に同じ事が起きた時に、どの出口が・どんな状態で・作り直して戻ったかを見分ける。
+  // 中身は、時刻・ゲームの版・出口の状態と時計・作り直した回数・端末の名乗り(ブラウザの版)。名前や ID は入れない
+  const OUTLET_LOG_KEY = 'mh_audio_outlet_log_v1', OUTLET_LOG_MAX = 8;
+  const outletSnap = () => { const one = (c) => (c ? `${c.state}/${Math.round(c.currentTime * 100) / 100}/${Math.round(Number(c.sampleRate) || 0)}` : 'none'); return { bgm: one(audioCtx), se: one(toneRaw()) }; };
+  const readOutletLog = () => { try { const v = JSON.parse(localStorage.getItem(OUTLET_LOG_KEY) || '[]'); return Array.isArray(v) ? v.filter((x) => x && typeof x === 'object' && Number.isFinite(x.at)).slice(-OUTLET_LOG_MAX) : []; } catch (e) { return []; } };
+  const noteOutlet = (which) => {
+    try {
+      const app = (typeof navigator !== 'undefined' && navigator.standalone === true) || (typeof matchMedia === 'function' && matchMedia('(display-mode: standalone)').matches);
+      const entry = { at: Date.now(), which, up: Math.round(performance.now() / 1000), app: !!app, build: typeof BUILD_DATE !== 'undefined' ? String(BUILD_DATE) : '', before: outletSnap(), tries: (which === 'se' ? toneWatch : mainWatch).bad, ua: String(navigator.userAgent || '').slice(0, 200) };
+      const save = () => { try { localStorage.setItem(OUTLET_LOG_KEY, JSON.stringify([...readOutletLog().filter((x) => !(x.at === entry.at && x.which === which)), entry].slice(-OUTLET_LOG_MAX))); } catch (e) {} };
+      save(); setTimeout(() => { entry.after = outletSnap(); save(); }, 1500); // 作り直して時計が進んだか
+    } catch (e) {}
+  };
+  const toneRaw = () => { try { return Tone && Tone.getContext ? Tone.getContext().rawContext : null; } catch (e) { return null; } };
+  let toneRebuildCount = 0;
+  // 効果音の出口(Tone の音の世界)を新しくする。効果音はその都度いまの出口で作るので、口さえ替えれば次の音から鳴る。押した処理の中から、待たずに呼ぶ
+  const rebuildTone = () => {
+    if (!Tone || !ready || !Tone.Context || !Tone.setContext) return false;
+    const old = toneRaw();
+    try {
+      if (uiSeLast) uiSeLast = null;
+      if (nvAmb.stop) { try { nvAmb.stop(); } catch (e) {} } nvAmb = { kind: 'none', stop: null };
+      Tone.setContext(new Tone.Context({ latencyHint: 'interactive' }));
+      nvAmbBus = null; nvClockBus = null; nvTrimNodes.clear(); Object.keys(nvMeters).forEach((k) => { delete nvMeters[k]; });
+      buildToneBuses(); toneRebuildCount++;
+      started = false;
+      Promise.resolve(Tone.start()).then(() => { started = true; nvAmbientResume(); }, () => {}); // 環境音は、いま頼まれている物を鳴らし直す(待つ間に止められていたら、鳴らさない)
+    } catch (e) { return false; }
+    try { if (old && old.state !== 'closed') { const p = old.close(); if (p && p.catch) p.catch(() => {}); } } catch (e) {}
+    return true;
+  };
+  // 指を離した時に呼ぶ。演奏・試聴の間は触らない(譜面とずれる)。true なら曲の出口を作り直した
+  const checkOutlets = () => {
+    if (!enabled || pageHidden || activeRhythmGains.size || questAudioWait?.current()) { mainWatch.raw = toneWatch.raw = null; return false; }
+    const tone = ready ? toneRaw() : null;
+    if (tone) { if (outletDead(toneWatch, tone)) { if (rebuildTone()) { noteOutlet('se'); toneWatch.raw = null; } } else if (tone.state !== 'running') { try { const p = Tone.start(); if (p && p.catch) p.catch(() => {}); } catch (e) {} } }
+    const main = audioCtx; let rebuilt = false;
+    if (main && outletDead(mainWatch, main)) { noteOutlet('bgm'); healOnGesture = false; tapRebuildAt = 0; rebuilt = rebuildOnTap(); }
+    // 作り直した出口も、次に離した時に確かめる
+    const next = ready ? toneRaw() : null; if (next && toneWatch.raw !== next) outletDead(toneWatch, next);
+    if (audioCtx && mainWatch.raw !== audioCtx) outletDead(mainWatch, audioCtx);
+    return rebuilt;
+  };
   const bindResumeOnGesture = () => {
     if (resumeOnGestureBound || typeof document === 'undefined') return;
     resumeOnGestureBound = true;
     const onGesture = (e) => {
+      if (e && ['pointerup', 'touchend', 'click', 'keydown'].includes(e.type)) { try { if (checkOutlets()) return; } catch (err) {} }
       const ctx = audioCtx;
       if (!ctx) return;
       // 表へ戻ったあと、時計が止まっていた/起こせなかった出口は、このタップで作り直す(2026-11-15 r1115-205 社長「ゲームからタスク変えて戻ったら音が消えた」)。
       //   iOS は裏から戻ると出口が interrupted のまま、または running なのに時計が止まって無音になり、resume() では戻らないことがある
       if (questAudioWait?.current()) { resumeAudioCtxNoWait(); return; }
-      if (healOnGesture && !activeRhythmGains.size && enabled && !pageHidden) { healOnGesture = false; tapRebuildAt = 0; rebuildOnTap(); return; }
+      // 指を置いただけの合図では作り直さない。iPhone は指を離すまで音を許さないことがある(2026-12-27)
       const pressing = !!e && (e.type === 'pointerdown' || e.type === 'touchstart');
+      if (healOnGesture && !(pressing && iosDevice()) && !activeRhythmGains.size && enabled && !pageHidden && outletMayRebuild(mainWatch)) { healOnGesture = false; tapRebuildAt = 0; rebuildOnTap(); return; }
       if (ctx.state === 'running') {
         if (missedKey && !activeRhythmGains.size) retryMissedBgm(true); // 取れなかった曲は、触った時に頼み直す
         // 画面を出したままでも、ほかのアプリがマイクを使い始めた時などに、running のまま時計だけ止まることがある。
@@ -1249,7 +1324,7 @@ const Audio_ = (() => {
         return;
       }
       // iOS が音を取り上げたまま(interrupted)で、指を置いた時の resume でも戻らなければ、指を離した合図の中で作り直す。次のタップまで待たせない(2026-12-26)
-      if (!pressing && ctx.state === 'interrupted' && !activeRhythmGains.size && enabled && !pageHidden && rebuildOnTap()) return;
+      if (!pressing && ctx.state === 'interrupted' && !activeRhythmGains.size && enabled && !pageHidden && Date.now() - tapRebuildAt >= 1500 && outletMayRebuild(mainWatch) && rebuildOnTap()) return;
       let done = null;
       try { done = ctx.resume(); } catch (e) {}
       let once = false;
@@ -1258,7 +1333,11 @@ const Audio_ = (() => {
         ctxTimeMark = null;
         // タップで起こしても動かない(iOS の interrupted のまま・resume が返ってこない)ときは、作り直す。演奏中の曲があるときは作り直さない(譜面とずれる)。
         // 指を置いただけの合図では作り直さない(iPhone は指を離すまで音を許さないことがある。押している間に作り直すと、出口がまた閉じた所からになる)
-        if (!pressing && !questAudioWait?.current() && audioCtx === ctx && ctx.state !== 'running' && ctx.state !== 'closed' && !activeRhythmGains.size && enabled && !pageHidden) { rebuildOnTap(); return; }
+        if (!pressing && !questAudioWait?.current() && audioCtx === ctx && ctx.state !== 'running' && ctx.state !== 'closed' && !activeRhythmGains.size && enabled && !pageHidden) {
+          // ここは押した処理の外。iPhone は、ここで作った出口を鳴らさないので、次に指を離した時に作り直す(2026-12-27)
+          if (iosDevice()) healOnGesture = true; else if (Date.now() - tapRebuildAt >= 1500 && outletMayRebuild(mainWatch)) rebuildOnTap();
+          return;
+        }
         if (audioCtx && audioCtx.state === 'running' && enabled && !pageHidden && currentKey && !bgmSource && !jingleSource && !previewSource) playBGM(currentKey);
       };
       if (done && done.then) { done.then(after, after); setTimeout(after, 800); } else setTimeout(after, 0);
@@ -1901,6 +1980,9 @@ const Audio_ = (() => {
     if (Tone) { try { Promise.resolve(Tone.start()).then(() => { started = true; }, () => {}); } catch (e) {} }
     // 起きるのを待つ間、鳴らし損ねた曲として覚えておく。resume の返事が来ないまま出口が動き出しても、頼み直せる
     if (enabled && resumeKey && currentKey === resumeKey && !pageHidden) missedKey = resumeKey;
+    // 作り直した出口も動かなければ、次に指を離した時に、その処理の中で作り直す(押した処理の外で作った出口は、iPhone では鳴らない)
+    const since = ctx.currentTime;
+    setTimeout(() => { if (audioCtx === ctx && enabled && !pageHidden && !activeRhythmGains.size && ctx.state !== 'closed' && !(ctx.currentTime - since > 0.1)) healOnGesture = true; }, 900);
     try { await ctx.resume(); } catch (e) {}
     // 復旧中に画面が変わった場合、古い場面の曲を戻さない。
     if (audioCtx === ctx && bgmRequest === restoreRequest && previewRequest === restorePreview && enabled && resumeKey && !pageHidden) playBGM(resumeKey);
@@ -2715,12 +2797,12 @@ const Audio_ = (() => {
         if (!marked) { ctxTimeMark = null; ctxClockStalled(); step(true); return; }
         if (!ctxClockStalled()) return;
         if (activeRhythmGains.size) { healOnGesture = true; return; }
-        rebuildAudioCtx();
+        if (outletMayRebuild(mainWatch)) rebuildAudioCtx();
       }, marked ? 900 : 400);
     };
     step(false);
   };
-  const setPageHidden = (hidden) => { pageHidden = !!hidden; ctxTimeMark = null; if (pageHidden) { ++questAudioEpoch; questAudioNeedsClock = true; if (returnHealTimer) clearTimeout(returnHealTimer); returnHealTimer = null; ++bgmRequest; stopPreview(false); stopOthers(); stopJingles(); } else { if (currentKey) playBGM(currentKey); healAfterReturn(); } };
+  const setPageHidden = (hidden) => { pageHidden = !!hidden; ctxTimeMark = null; outletForget(); if (pageHidden) { ++questAudioEpoch; questAudioNeedsClock = true; if (returnHealTimer) clearTimeout(returnHealTimer); returnHealTimer = null; ++bgmRequest; stopPreview(false); stopOthers(); stopJingles(); } else { if (currentKey) playBGM(currentKey); healAfterReturn(); } };
   const setEnabled = async (on) => { enabled = !!on; if (typeof window !== 'undefined') window.__mhAudioEnabled = enabled; applyRhythmMute(); if (!enabled) { ++bgmRequest; stopPreview(false); stopOthers(); stopJingles(); { const want = nvAmbWant; void nvAmbient('none'); nvAmbWant = want; } } else if (currentKey) playBGM(currentKey); await ensure(); if (enabled) nvAmbientResume(); };
   const isEnabled = () => enabled;
   // いま実際に鳴っている曲を、外(検査)から見るための口。
@@ -2812,6 +2894,7 @@ const Audio_ = (() => {
       // 画面を隠しているあいだは時計も止まるので、そこは見ない(戻った直後の誤判定を防ぐ)
       stalled: ctx && !pageHidden ? ctxClockStalled() : false,
       rebuilds: ctxRebuildCount,
+      toneRebuilds: toneRebuildCount,
       toneLoaded: !!Tone, toneReady: ready, toneState, toneFailed: toneLoadFailed,
       level: outputLevel(),
       playing: debugPlayingTracks().playing,
@@ -3330,7 +3413,7 @@ const Audio_ = (() => {
     enabled,
     ambient: { kind: nvAmb.kind, clockOnClockBus: !!nvAmb.clockOnClockBus },
   });
-  return { healBeforeRhythm, outletMade: () => ctxRebuildCount, prepareQuestClip, keepQuestClips, dropQuestParts, hasQuestClip, isQuestPartKept, isQuestNetFull: () => questNet >= QUEST_NET_MAX, questClipStart: (id) => { const c = questClips.get(id); return c && c.buffer ? c.startSec : null; }, questWholeSong: () => (questWhole ? questWhole.url : null), setBgmScene, setAmbientUnder, primeBGM, releaseSE, playSeFileAt, nvAmbient, playBeatQuestPrologueVocal, nvSynthOut, setNovelVolume, novelOutLevels, nvMeter, novelVolume: () => (nvVol ? { ...nvVol } : null), currentBgmKey: () => currentKey, previewingKey: () => previewKey, audioUrl: audioUrlWithKey, isBackgroundSeQuiet, uiBusSeList: () => [...UI_BUS_SE], setVideoHold, videoGain, setStoryEndFade, setStoryOpenFade, playSeFile, fgPlaySeFile, preloadSE, playBGM, fadeToBGM, fadeOutBGM, stopBGM, setBgmOnce, startRhythmTrack, previewBGM, stopPreview, setEnabled, isEnabled, setSeVolume, setUiSeVolume, uiSeVolume, uiTap, uiSeState, setBgmVolume, unlock, resumeIfNeeded, setPageHidden, preloadBGM, prepareBGM, prepareSE, playJingle, ensurePlaying, isContextRunning, diagnose, heldAudioMB, playTestTone, repair, se, fgSe, setBackgroundSeQuiet };
+  return { readOutletLog, outletSnap, healBeforeRhythm, outletMade: () => ctxRebuildCount, prepareQuestClip, keepQuestClips, dropQuestParts, hasQuestClip, isQuestPartKept, isQuestNetFull: () => questNet >= QUEST_NET_MAX, questClipStart: (id) => { const c = questClips.get(id); return c && c.buffer ? c.startSec : null; }, questWholeSong: () => (questWhole ? questWhole.url : null), setBgmScene, setAmbientUnder, primeBGM, releaseSE, playSeFileAt, nvAmbient, playBeatQuestPrologueVocal, nvSynthOut, setNovelVolume, novelOutLevels, nvMeter, novelVolume: () => (nvVol ? { ...nvVol } : null), currentBgmKey: () => currentKey, previewingKey: () => previewKey, audioUrl: audioUrlWithKey, isBackgroundSeQuiet, uiBusSeList: () => [...UI_BUS_SE], setVideoHold, videoGain, setStoryEndFade, setStoryOpenFade, playSeFile, fgPlaySeFile, preloadSE, playBGM, fadeToBGM, fadeOutBGM, stopBGM, setBgmOnce, startRhythmTrack, previewBGM, stopPreview, setEnabled, isEnabled, setSeVolume, setUiSeVolume, uiSeVolume, uiTap, uiSeState, setBgmVolume, unlock, resumeIfNeeded, setPageHidden, preloadBGM, prepareBGM, prepareSE, playJingle, ensurePlaying, isContextRunning, diagnose, heldAudioMB, playTestTone, repair, se, fgSe, setBackgroundSeQuiet };
 })();
 
 // 押したボタンの種類(Audio_.uiTap に渡す名前)。画面ごとに書かず、ここ1か所で見分ける。
