@@ -1,0 +1,148 @@
+// 全表を再計算し、境界値、章の接続、報酬と台本の対応を別に照合する。
+'use strict';
+const assert = require('node:assert/strict');
+const fs = require('node:fs'), path = require('node:path');
+const { execFileSync } = require('node:child_process');
+const Q = require('./engine.cjs');
+const island = require('./island.cjs');
+const { need, schedules, pair } = require('./growth.cjs');
+const read = file => fs.readFileSync(path.join(__dirname, file), 'utf8');
+const csv = name => {
+  const [first, ...rows] = read(name + '.csv').trimEnd().split('\n');
+  const keys = first.split(',');
+  return rows.map(line => {
+    const values = line.split(',');
+    assert.equal(values.length, keys.length);
+    return Object.fromEntries(keys.map((k, i) => [k, values[i]]));
+  });
+};
+
+assert.deepEqual([10, 20, 30, 40].map(need), [319, 792, 1438, 2319]);
+assert.deepEqual([1, 2, 26, 27].map(Q.beatQuestLapMul), [1, 1.02, 1.5, 1.5]);
+assert.equal(Q.beatQuestStarterChoices().filter(sp => Q.beatQuestArmCan(sp, 'spear')).length, 21);
+const boss = (story, round = 1) => ({ run: { story }, round, foe: { kind: 'boss', hp: 51, hpMax: 100 } });
+const sand = boss(21);
+assert.deepEqual([0, 100, 100].map(d => island.strike(sand, d)), [0, 65, 125]);
+sand.round++;
+assert.equal(island.strike(sand, 100), 65);
+for (const [no, values] of [[22, [70, 140]], [23, [80, 80, 160]], [24, [85, 85, 85, 165]],
+  [26, [75, 155, 75]], [30, [80, 80, 80, 185]]]) {
+  values.forEach((expected, i) => assert.equal(island.strike(boss(no, i + 1), 100), expected));
+}
+assert.equal(island.harm(boss(24, 4)), .5);
+const wind = boss(25);
+wind.members = [{ hp: 1, guts: 10 }, { hp: 3, guts: 1 }, { hp: 0, guts: 20 }];
+for (const round of [3, 4]) {
+  wind.round = round;
+  island.beforeRecovery(wind);
+  assert.deepEqual(wind.members.map(m => m.guts), round === 3 ? [10, 1, 20] : [2, 0, 20]);
+}
+const tag = boss(27, 2);
+island.strike(tag, 1);
+for (const round of [2, 3, 4]) {
+  tag.round = round;
+  assert.equal(island.harm(tag), round === 3 ? .55 : 1);
+}
+const bow = boss(28);
+island.strike(bow, 449);
+assert.equal(island.harm(bow), 1);
+island.strike(bow, 450);
+assert.equal(island.harm(bow), .75);
+const sandbar = boss(29);
+assert.equal(island.strike(sandbar, 100), 80);
+sandbar.foe.hp = 50;
+assert.equal(island.strike(sandbar, 100), 135);
+assert.equal(island.harm(sandbar), 1.25);
+assert.equal(island.harm(boss(30, 3)), 1.35);
+assert.equal(island.harm(boss(30, 4)), 1);
+
+const episodes = read('../episodes.md').split('\n');
+const moves = read('../bosses.md').split('\n');
+for (let no = 21; no <= 30; no++) {
+  const row = episodes.find(line => line.startsWith('|' + no + ' '));
+  assert(row.includes(Q.beatQuestStoryBossOf(no).name) && row.includes(Q.BEAT_QUEST_MATS[pair(no)[1]]));
+  const powers = moves.find(s => s.startsWith('| ' + no + ' |') && /[単全]\d+/.test(s));
+  const values = Array.from(powers.matchAll(/([単全])(\d+)/g), m => m[2] * (m[1] === '全' ? -1 : 1));
+  const [, , mob, cycle] = island.rows[no];
+  assert.deepEqual(values, [mob, ...cycle]);
+  for (let i = 0; i <= cycle.length; i++) {
+    const t = island.attack(boss(no, i + 1));
+    assert(t.rank <= 4 && t.rank >= 1);
+    assert.equal(t.power * (t.kind === 'wise' ? -1 : 1), cycle[i % cycle.length]);
+  }
+  for (const rate of [60, 80, 95]) for (const second of ['minion', 'elite', 'mimic']) {
+    const kinds = ['minion', second, 'boss'];
+    const xp = kinds.map((kind, step) => Q.beatQuestFightExp({
+      over: 'win', tier: 2, armed: true, members: [{ lv: 40 }],
+      run: { story: no, firstClear: true, step }, foe: { kind }, log: [{ k: 'ally', rate }]
+    }, kinds)).reduce((a, b) => a + b);
+    assert.equal(xp, Math.round(29 * (no + 1) * (rate / 100 / .8)));
+  }
+}
+const index = row => [row.隊, row['成績%'], row.配分].join('/');
+const bridge = new Map(csv('bridge').map(b => [index(b), b]));
+assert.equal(bridge.size, 224);
+const details = csv('battles');
+const prev = new Map();
+let story = 0, lap = 0, losses = 0;
+for (const row of details) {
+  const k = index(row), last = prev.get(k), no = Number(row.話), count = schedules[row.配分][no - 21];
+  assert.equal(row.開始Lv, last ? last.周回後Lv : bridge.get(k).第21話開始Lv);
+  assert.equal(row.総合力, last ? last.周回後総合力 : bridge.get(k).現総合力21);
+  assert.equal(no, last ? Number(last.話) + 1 : 21);
+  assert.equal(+row.共通経験値, +row.経験値1 + +row.経験値2 + +row.経験値3);
+  assert.equal(+row.経験値計, +row.共通経験値 + +row.初回経験値);
+  if (row.配分 === 'なし') losses += Number(row.勝敗 === '負');
+  else {
+    story++;
+    assert.equal(row.勝敗, '勝');
+    for (let i = 1; i <= 3; i++) {
+      assert.equal(row[i + '周目'], i <= count ? '勝' : '');
+      if (i <= count) lap++;
+    }
+  }
+  prev.set(k, row);
+}
+assert.deepEqual([story, lap, losses], [1920, 3648, 8]);
+assert.equal(prev.size, bridge.size);
+assert(Array.from(prev.values()).every(r => r.話 === '30'));
+// 本文で判断に使う値も照合する。端数が出る入手量は抽選した試行の個数と区別する。
+const summary = csv('summary'), rewards = csv('rewards'), craft = csv('craft');
+const numbers = read('README.md'), equipment = read('rewards.md');
+const amount = (rows, name) => rows.reduce((total, row) => total + Number(row[name]), 0);
+const showdown = csv('spear');
+for (const no of Object.keys(island.rows).map(Number)) {
+  const detail = summary.filter(x => +x.話 === no);
+  const turns = detail.filter(x => x.配分 === '半分').map(x => (+x.山場番).toFixed(1));
+  const rounds = ['半分', '目安'].map(mode => detail.find(x => x.配分 === mode).島の直前周数);
+  const pair = [island.stats(no, 'minion').join('／'), island.stats(no, 'boss').join('／')];
+  const stats = [...pair, detail[0].推奨, rounds.join('／'), ...turns];
+  assert(numbers.includes('|' + no + ' ' + Q.beatQuestStoryBossOf(no).name + '|' + stats.join('|') + '|'));
+}
+for (const mode of ['半分', '目安']) {
+  for (const [first, last] of [[21, 23], [24, 26], [27, 29], [30, 30]]) {
+    const r = rewards.filter(x => x.配分 === mode && +x.話 >= first && +x.話 <= last);
+    const expected = [amount(r, '手下数'), amount(r, 'ボス数')].map(x => x.toFixed(2)).join('／');
+    const label = first === last ? first : first + '〜' + last;
+    const line = equipment.split('\n').find(x => x.startsWith('|' + label + '|'));
+    assert.equal(line.split('|')[mode === '半分' ? 5 : 4], expected);
+  }
+}
+for (const r of craft.filter(x => x.武器 === 'グラビティ・プレッシャー' && x.条件 === '消費なし')) {
+  const key = [r.必要数, r.ひびき石, r.かけら].join('／');
+  const line = equipment.replaceAll('**', '').split('\n').find(x => x.startsWith('|' + key + '|'));
+  const extra = [r['作製10%'], r['作製50%'], r['作製90%']].join('／');
+  assert.equal(line.split('|')[r.配分 === '半分' ? 3 : 2], extra);
+}
+for (const pct of [60, 80, 95]) {
+  const r = showdown.filter(x => +x['成績%'] === pct);
+  assert.equal(r.length, 32);
+  assert(r.every(x => x.通常槍勝敗 === '勝' && x['グラビティ・プレッシャー勝敗'] === '勝'));
+  const avg = label => (amount(r, label) / r.length).toFixed(1);
+  assert(equipment.includes('|' + pct + '％|' + avg('通常槍番') + ' → ' + avg('グラビティ・プレッシャー番') +
+    '|' + avg('通常槍残ライフ%') + '％ → ' + avg('烈火舞槍残ライフ%') + '％|'));
+}
+for (const file of ['rewards.cjs', 'spear.cjs', 'run.cjs']) {
+  execFileSync(process.execPath, [path.join(__dirname, file)], { stdio: 'inherit' });
+}
+console.log('第2章からの接続・技・経験値・全表の再計算が一致');
