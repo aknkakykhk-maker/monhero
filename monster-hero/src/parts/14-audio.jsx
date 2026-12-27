@@ -3187,7 +3187,7 @@ const Audio_ = (() => {
         // ステップ1(3場面の試し)で使った名前。今は hall・snowCalm と同じ中身
         hallWarm: ['rec:fire'], hallWarmClock: ['clock', 'rec:fire-'], snowMorning: ['rec:windSoft'],
         // ビートクエスト第1章の場所(39-beat-quest-story-sound.jsx)。bqAir は「音が無い」場面の、ごく小さい空気の音
-        bqAir: ['rec:draft-'], bqRoom: ['rec:draft'], bqCellar: ['rec:hollow', 'rec:drip-'], bqInn: ['rec:fire'], bqWind: ['rec:windSoft'], bqGale: ['rec:wind'], bqCave: ['rec:dungeon', 'rec:drip'], bqNight: ['rec:windSoft-', 'rec:fire-'], bqLow: ['rec:hollow'],
+        bqAir: ['rec:draft-'], bqRoom: ['rec:draft'], bqCellar: ['rec:hollow-', 'rec:drip-'], bqInn: ['rec:fire-'], bqWind: ['rec:windSoft-'], bqGale: ['rec:wind-'], bqCave: ['rec:dungeon-', 'rec:drip'], bqNight: ['rec:windSoft-', 'rec:fire-'], bqLow: ['rec:hollow-'], // 音量の初めの設定(30)では環境音が曲より大きくなりやすいので、曲より下に来るよう半分の層を使う
         bq0Out: ['rec:windSoft'], bq0Room: ['rec:draft'], // 部屋は館の room と同じすきま風(小さい層 draft- だと環境音の幅 -42dB を下回った・12/19)
       };
       //  録音の環境音(輪にした mp3)

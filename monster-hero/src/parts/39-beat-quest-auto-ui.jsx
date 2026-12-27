@@ -212,6 +212,7 @@ const BQQ_RESULT_CSS = `
 
 // ── クリアした話の画面: ボスの絵・ボスまでの進み・落ちる物・2つの遊び方 ──
 const BeatQuestLapScreen = ({ no, tier = 2, wide = false, onBack }) => {
+  React.useLayoutEffect(() => { beatQuestSetMapSpot(no, true); }, [no]); // クリアした話の画面では、その土地の戻った曲(39-beat-quest-story-sound.jsx)
   const st = useBeatQuestStore(), [bad, setBad] = React.useState(false), foe = BEAT_QUEST_STORY_FOES[no], ep = beatQuestStoryEpisode(no), forms = beatQuestFarmForms('', no), rare = no >= BEAT_QUEST_FARM_FROM.L ? 'L' : no >= BEAT_QUEST_FARM_FROM.R ? 'R' : 'U', mats = beatQuestMatsOf('', no) || [];
   const mon = foe ? beatQuestMonOf(foe.look || foe.sp) : null;
   const bg = beatQuestLapPlace(no), go = async () => { setBad(false); if (!await beatQuestLapBegin(no, tier)) setBad(true); };

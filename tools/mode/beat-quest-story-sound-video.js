@@ -89,7 +89,7 @@ const FINGERS = () => {
   let same = '', since = Date.now(); const pace = { story: LINE, choose: 4500, attack: 1500, play: 200, scene: 200, won: 3000, loot: 1200, coach: 900, go: 1500 };
   while ((Date.now() - T0) / 1000 < MAX) { const r = await step(EP); if (process.env.TRACE && r !== same) console.log(((Date.now() - T0) / 1000).toFixed(1), r.replace(/\s+/g, ' ').slice(0, 160)); if (r !== same) { same = r; since = Date.now(); } else if (Date.now() - since > 25000 && r !== 'story' && r !== 'play') { console.log('止まった: ' + r); await page.screenshot({ path: OUT.replace(/\.mp4$/, '-stop.png') }); break; } if (r === 'done') break; await page.waitForTimeout(pace[r.split(':')[0]] || 900); }
   // 勝った後の地図: 次の場所(環境音)→ クリアした場所を選ぶ(戻った曲)
-  if (same === 'done') { await page.waitForTimeout(3500); await page.evaluate((no) => document.querySelector(`[data-beat-quest-story-ep="${no}"]`)?.click(), EP); await page.waitForTimeout(8000); }
+  if (same === 'done') { await page.waitForTimeout(4500); await page.evaluate((no) => document.querySelector(`[data-beat-quest-story-ep="${no}"]`)?.click(), EP); await page.waitForTimeout(8000); }
   const log = await page.evaluate(() => window.__log);
   T1 = Date.now(); rec = false; await cdp.send('Page.stopScreencast'); const taps = syncTaps(await page.evaluate(() => window.__tapCollect()), TMP, 'a'); await br.close(); srv.close();
   const t0 = frames[0][0], list = frames.map(([t, p], i) => `file '${p}'\nduration ${(((frames[i + 1] ? frames[i + 1][0] : T1) - t) / 1000).toFixed(4)}`).join('\n'); fs.writeFileSync(path.join(TMP, 'l.txt'), `${list}\nfile '${frames[frames.length - 1][1]}'\n`);

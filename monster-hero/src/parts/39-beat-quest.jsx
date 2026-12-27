@@ -440,12 +440,14 @@ const beatQuestBattleBgmScene = (b) => {
 let beatQuestBgmSceneNow = 'home';
 const beatQuestBgmListeners = new Set();
 // 曲が替わるきっかけ(場面・地図で選んだ場所・見返している技)を1つの文字にまとめ、替わった時だけ 60-app.jsx の曲の決め方を走り直させる
-const beatQuestBgmTag = () => [beatQuestBgmSceneNow, beatQuestMapSpot ? `${beatQuestMapSpot.no}${beatQuestMapSpot.won ? 'w' : ''}` : '', beatQuestViewScene || ''].join('|');
+const beatQuestBgmTag = () => [beatQuestBgmSceneNow, beatQuestMapSpot ? `${beatQuestMapSpot.no}${beatQuestMapSpot.won ? 'w' : ''}` : '', beatQuestViewScene || '', beatQuestStoryGap ? 'gap' : ''].join('|');
 const beatQuestBgmTell = () => { const tag = beatQuestBgmTag(); beatQuestBgmListeners.forEach((f) => { try { f(tag); } catch (_) { /* 曲が替わらないだけ */ } }); };
-const beatQuestSetBgmScene = (scene) => {
-  const k = BEAT_QUEST_BGM[scene] ? scene : 'home';
-  if (beatQuestBgmSceneNow === k) return;
-  beatQuestBgmSceneNow = k; beatQuestBgmTell();
+// 戦いの間のお話を閉じてから、次の敵が出るまでのわずかな間。まだ前の(倒した)敵のままなので、前の戦いの曲を鳴らさない(ボスの曲の頭に、手下の曲が一瞬だけ混ざっていた)
+let beatQuestStoryGap = false;
+const beatQuestSetBgmScene = (scene, over = false) => {
+  const k = BEAT_QUEST_BGM[scene] ? scene : 'home', gap = beatQuestStoryGap && over;
+  if (beatQuestBgmSceneNow === k && beatQuestStoryGap === gap) return;
+  beatQuestBgmSceneNow = k; beatQuestStoryGap = gap; beatQuestBgmTell();
 };
-const beatQuestBgmKey = () => (beatQuestViewScene ? BEAT_QUEST_BGM[beatQuestViewScene] : (beatQuestBgmSceneNow === 'map' && beatQuestMapBgm()) || BEAT_QUEST_BGM[beatQuestBgmSceneNow] || BEAT_QUEST_BGM.home);
+const beatQuestBgmKey = () => (beatQuestStoryGap ? BEAT_QUEST_HUSH : beatQuestViewScene ? BEAT_QUEST_BGM[beatQuestViewScene] : (beatQuestBgmSceneNow === 'map' && beatQuestMapBgm()) || BEAT_QUEST_BGM[beatQuestBgmSceneNow] || BEAT_QUEST_BGM.home);
 

@@ -71,7 +71,13 @@ const flow = async (browser) => {
   const kinds = await P.ev(() => (BEAT_QUEST_STORE.get().battle.run || { foes: [] }).foes.map((f) => f.kind).join('・')); await P.page.waitForTimeout(2600);
   const se = await P.ev(() => window.__se.filter((x) => /boss-rise|k-quake|boss-slam/.test(x.s))); must(se.length > 0 && se.every((x) => x.ok), `⑤ 再戦(${kinds})の登場の音が捨てられない ${se.map((x) => `${x.s.replace(/^.*se-bq-|\.mp3/g, '')}=${x.ok}`).join(' ')}`);
   const foe = async (kind, step, want, name) => { await P.ev(([k, n]) => BEAT_QUEST_STORE.update((s) => ({ battle: { ...s.battle, foe: { ...s.battle.foe, kind: k }, run: { ...s.battle.run, step: n } } })), [kind, step]); const k = await P.untilKey(want); must(k === want, `③ ${name}の曲 ${k}`); };
-  await foe('minion', 0, 'melo_first_clash', '手下'); await foe('elite', 0, 'melo_titans_march', '中ボス'); await foe('minion', 1, 'melo_first_clash', '連戦の2戦目の手下'); await foe('boss', 2, 'melo_fatebreaker', 'ボス');
+  await foe('minion', 0, 'melo_first_clash', '手下'); 
+  // 倒した後のお話を閉じてから次の敵が出るまでの間に、前の戦いの曲が混ざらない
+  await P.ev(() => BEAT_QUEST_STORE.update((s) => ({ battle: { ...s.battle, over: 'win', run: { ...s.battle.run, ended: false } } }))); await P.page.waitForTimeout(300);
+  await P.ev(() => { beatQuestPlayStory('bq_ch1_ep4_start', () => {}); }); await P.wait('[data-event-story]'); await P.untilKey(null); await P.ev(() => { window.__keys = []; window.__kt = setInterval(() => window.__keys.push(Audio_.currentBgmKey()), 20); });
+  for (let i = 0; i < 30 && await P.page.$('[data-event-story]'); i++) { await P.ev(() => { const s = document.querySelector('[data-event-story]'); if (s) ([...s.querySelectorAll('button')].find((x) => /^スキップ/.test(x.innerText.trim())) || s).click(); }); await P.page.waitForTimeout(150); }
+  await P.page.waitForTimeout(500); const between = await P.ev(() => { clearInterval(window.__kt); return [...new Set(window.__keys)]; }); must(between.every((k) => k === null), `③ お話を閉じてから次の敵が出るまで、前の戦いの曲が混ざらない(${between.join('・')})`);
+  await P.ev(() => BEAT_QUEST_STORE.update((s) => ({ battle: { ...s.battle, over: null } }))); await foe('minion', 0, 'melo_first_clash', '次の手下'); await foe('elite', 0, 'melo_titans_march', '中ボス'); await foe('minion', 1, 'melo_first_clash', '連戦の2戦目の手下'); await foe('boss', 2, 'melo_fatebreaker', 'ボス');
   await P.ev(() => BEAT_QUEST_STORE.update((s) => ({ battle: { ...s.battle, over: 'win', run: { ...s.battle.run, ended: true } } }))); must(await P.untilKey('monsuc_win') === 'monsuc_win', `③ 勝つと勝ちの曲 ${await P.key()}`);
   await P.ev(() => BEAT_QUEST_STORE.update(() => ({ battle: null }))); await P.wait('[data-beat-quest-map]'); must(await P.untilKey(null) === null && await amb() !== 'none', `③ 戦いを閉じると、地図の環境音へ戻る(${await amb()})`);
   // ④ 合体技の見返し
