@@ -1,6 +1,6 @@
 // 打点を選ぶ生成器と、音に合う種類かを測る道具で、同じ打点を同じ格子から引く。
 'use strict';
-const {lowLagOf,isLowHit}=require('./rhythm-chart-low-lag.js');
+const {lowLagOf,isLowHit,warpShiftAt}=require('./rhythm-chart-low-lag.js');
 const {tempoWarpForRevision}=require('./rhythm-chart-tempo-warp.js');
 const {playTuningForRevision}=require('./rhythm-chart-play-tuning.js');
 const {soundTraitsFor}=require('./rhythm-sound-traits.js');
@@ -15,15 +15,15 @@ const alignOnsets=(audio,lowLagMs,warp)=>{
   };
   return audio.onsets.map(raw=>{
     const lag=lowLagMs&&isLowHit(raw)?lowLagMs:0,o=snap(raw,lag);
-    return warp&&warp.active?snap(raw,lag+warp.at(o.grid)):o;
+    return warp&&warp.active?snap(raw,lag+warpShiftAt(raw.timeMs-lag,{beatZeroMs,gridMs},warp)):o;
   });
 };
 
 const chartOnsets=(audio,revision)=>{
   const {beatZeroMs,gridMs=audio.timing.beatMs/audio.timing.subdivisionsPerBeat}=audio.timing;
   const {lowLagFactor}=playTuningForRevision(revision);
-  const lowLagMs=lowLagFactor>0?lowLagOf(audio,{beatZeroMs,gridMs}).lagMs*lowLagFactor:0;
   const tempoWarpInfo=tempoWarpForRevision(revision,audio);
+  const lowLagMs=lowLagFactor>0?lowLagOf(audio,{beatZeroMs,gridMs},tempoWarpInfo).lagMs*lowLagFactor:0;
   const onsets=alignOnsets(audio,lowLagMs,tempoWarpInfo);
   // 語尾と余韻は元の時刻・全打点で測る。候補外の音も次の音として数えるが、
   // 同じ格子の候補の性格を上書きさせない。重複は生成器と同じく強い方を残す。
