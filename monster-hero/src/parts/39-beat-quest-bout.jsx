@@ -104,7 +104,7 @@ const beatQuestFoeGuardLv = (last) => (last.pre ? null : last.rate >= 90 ? 2 : l
 const beatQuestBoutMoveOf = (sp, tech, foe, look) => { const v = beatQuestBoutMoveBase(sp, tech, foe, look), O = !foe && v && Object.hasOwn(BEAT_QUEST_BOUT_OWN, v[0]) ? BEAT_QUEST_BOUT_OWN[v[0]] : null; if (O && O[1].includes(String(tech))) return [v[0], `bq:${v[0]}・${tech}`, false]; /* 似た技を借りる名前でも、その名前の振り付けがあればそちら(氷雷突殺) */ return O && O[1].includes(v[1]) ? [v[0], `bq:${v[0]}・${v[1]}`, v[2]] : v; };
 const beatQuestBoutMoveBase = (sp, tech, foe, look) => {
   const f = MSX_FX_FAMILY[sp], t = String(tech || ''); if (foe && BEAT_QUEST_FOE_OWN.has(`${look || sp}/${t}`)) return BEAT_QUEST_FOE_FROM[`${look || sp}/${t}`] ? [BEAT_QUEST_FOE_FROM[`${look || sp}/${t}`], `bq:${t}`, true] : [sp, `bq:${BEAT_QUEST_FOE_SAME[`${look || sp}/${t}`] || t}`, false]; if (!f) { const L = Object.hasOwn(BEAT_QUEST_BOUT_LEND, t) ? BEAT_QUEST_BOUT_LEND[t] : null; return L && foe ? [L[0], L[1], true] : null; }
-  const N = BEAT_QUEST_BOUT_NEAR[f] || {}, n = t; if (Object.hasOwn(N, n)) return [sp, N[n], false];
+  const N = BEAT_QUEST_BOUT_NEAR[f] || {}, n = foe || typeof beatQuestArmMoveFrom !== 'function' ? t : beatQuestArmMoveFrom(sp, t); /* 武器の技の新しい名前は、元にした動きで引く */ if (Object.hasOwn(N, n)) return [sp, N[n], false];
   if (f === 'mocchi' && /モッチ砲/.test(n)) return [sp, /^(大モッチ砲|モッチ砲)$/.exec(n) ? n : /大モッチ砲$/.test(n) ? '大モッチ砲' : /超|身勝手/.test(n) ? '超モッチ砲' : 'モッチ砲', false];
   if ((beatQuestTechsOf(sp) || []).some((x) => x.name === t)) return [sp, n, false]; const base = foe ? beatQuestFxBaseTech(sp, t) : ''; return base ? [sp, base, false] : [sp, n, false];
 };

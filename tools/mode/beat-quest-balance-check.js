@@ -47,7 +47,7 @@ const flower = play('ally', 0, 0.8, attackId, null, start({ gear, loadout }));
 assert.equal(hit(0.8)[0].k, 'ally');
 assert.equal(support(0.8)[0].sup, 'cheer');
 assert.equal(support(0.8, 1)[0].sup, 'heal');
-assert.equal(flower[0].k, 'heal');
+assert.equal(flower[0].k, 'ally'); assert(flower[0].v > 0); // 癒しの花を付けても攻撃できる
 assert.equal(guard[0].k, 'heal');
 assert.equal(guard[1].pre, 'sup');
 assert.equal(rest[0].k, 'rest');
