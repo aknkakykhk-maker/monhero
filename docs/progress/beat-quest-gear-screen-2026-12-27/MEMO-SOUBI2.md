@@ -20,3 +20,8 @@
 - 「おすすめ」は総合力。計算の直しは カゲンくん2
 - N41(オプションだけ紫)は手つかず
 - 検査中に撮影をしない(負荷30になり、撮影も `orient-check --part rot` も時間切れ)
+
+## ブキくん2から(22:59・再開したら次のブキくんか窓口へ返事をする)
+- 防具・アクセの詳細(`BeatQuestGearDetail`)の「モッチーでは」の表で「フルコンボのダメ…」と切れる(390×844・刻印つき)。全部読める形に直す(窓口の指示)。部品の PR に入れる。写真: 枝 `claude/bq-buki-gear` の `docs/progress/beat-quest-buki-2026-12-27/shots/E-gear-rank.jpg`
+- 同じ武器でも品ごとに技が変わる(枝 `claude/bq-buki-lines`・PR はまだ)。武器の札と詳細に、技の名前か系統の一言を出す: `beatQuestArmName(w, 子)`・`beatQuestArmShort(w.form, 子, w.line)`・`beatQuestArmLineSay(w)`
+- 同じ技の武器2本は持てない判定 `beatQuestArmTwinAt` を、装備の画面の `wearing` にも入れる(「同じ技は1本まで」)。`39-beat-quest-arm-ui.jsx` は向こうも触っているので、先に main に入った方へ合わせる
