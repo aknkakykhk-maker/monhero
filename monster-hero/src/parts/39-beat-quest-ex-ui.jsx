@@ -191,7 +191,7 @@ const BQC_CSS = BQC_FX_CSS + `
 /* 全部の絵 */
 .bqc .all{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:max-content;gap:6px;align-content:start;padding:3px 3px calc(16px + var(--mh-sa-bottom,0px))}
 .bqc .ti{display:flex;flex-direction:column;justify-content:flex-start;width:100%;min-width:0;padding:0 0 5px;border:1px solid #a78250;background:#f3e3bd;color:#2c1a0c;text-align:center}.bqc .ti .po{flex:none;height:72px;margin-bottom:4px}
-.bqc .ti b{display:block;margin:0 4px;font-size:11px;line-height:1.3;font-weight:900;word-break:auto-phrase;text-wrap:balance}.bqc .ti .dia{display:block}.bqc .ti[aria-pressed=true]{outline:3px solid #fde047;outline-offset:-1px}
+.bqc .ti b{display:block;margin:0 4px;font-size:11px;line-height:1.3;font-weight:900;word-break:keep-all;overflow-wrap:anywhere;text-wrap:balance}.bqc .ti .dia{display:block}.bqc .ti[aria-pressed=true]{outline:3px solid #fde047;outline-offset:-1px}
 .bqc .none{padding:24px 16px;font-size:15px;font-weight:700;text-align:center}
 @container bqcz (max-width:340px){.bqc .look .po{flex-basis:120px;padding-right:80px}.bqc .ti .po{height:58px}.bqc .ti b{margin-inline:1px;letter-spacing:-.05em}.bqcf li{gap:5px;padding-right:6px}.bqcf .m{font-size:12px}.bqcf .v{font-size:17px}}
 /* 横: 名前と「見る」は絵の下の段に置き、顔に掛けない。高さが足りない時は絵から縮める */
@@ -205,17 +205,20 @@ const beatQuestComboShown = () => (beatQuestTrialForm() ? BEAT_QUEST_COMBOS.filt
 // 効果1つ分の行。中身は効果の板と同じ部品(39-beat-quest-fx-board.jsx の beatQuestFxRowOf)から作る。一撃だけは、数字がまだ無いので大きさの言葉で出す
 const beatQuestComboRowOf = (c, p) => {
   if (p[0] === 'hit') return { who: 'foe', what: `${p[3] ? '連続の' : ''}ダメージ${p[2] === 'crit' ? '・必ずクリティカル' : ''}`, v: p[1] >= 50 ? '特大' : p[1] >= 28 ? '大' : '', t: 0, k: 'to-hit' };
-  const r = beatQuestFxRowOf(p); return r && { ...r, ...(p[0] === 'relay' && c.sps.length > 2 ? { what: '続けて撃つ仲間の技' } : {}), k: r.who === 'foe' ? 'to-foe' : 'to-us' };
+  const r = beatQuestFxRowOf(p); return r && { ...r, ...(p[0] === 'relay' && c.sps.length > 2 ? { what: '続く仲間の技' } : {}), k: r.who === 'foe' ? 'to-foe' : 'to-us' };
 };
 const BEAT_QUEST_COMBO_WHO = Object.freeze({ foe: '敵', all: '全員', weak: '弱った1体', mates: '仲間' });
 const BeatQuestComboFx = ({ c, memOf = (sp) => ({ sp }) }) => <ul className="bqcf" aria-label={beatQuestComboSay(c)} data-beat-quest-combo-fx ref={beatQuestMoreRef}>{c.parts.map((p, i) => { const r = beatQuestComboRowOf(c, p), who = r && (r.who === 'we' && c.sps.length > 2 ? 'all' : r.who); return r ? (
   <li key={i} className={r.k}><span className="w">{BEAT_QUEST_COMBO_WHO[who] ? <b className="t">{BEAT_QUEST_COMBO_WHO[who]}</b> : c.sps.map((sp) => <BeatQuestFace key={sp} m={memOf(sp)} size={56} />)}</span><span className="m">{r.what}</span>{r.v ? <b className="v">{r.v}{r.unit || ''}</b> : null}{r.t ? <span className="n"><b>{r.t}</b>ラウンド</span> : null}</li>) : null; })}</ul>;
 // 絵: 見えてきた段に合わせて、?・影・絵
 const BeatQuestComboArt = ({ c, s }) => { const show = s >= 3 ? c.sps : s === 2 ? c.sps.slice(0, 1) : []; return show.length ? show.map((sp) => <img key={sp} className={s >= 5 ? '' : 'dark'} src={beatQuestMonImg(sp)} alt="" loading="lazy" draggable={false} />) : <span className="q" aria-hidden="true">?</span>; };
+// 升の名前の折り目: 漢字・カタカナの言葉の頭で折る(最後の1字だけが次の行へ落ちない)。ひらがなが続く名前は、何字目で折るかを印で決める
+const BEAT_QUEST_COMBO_FOLD = Object.freeze({ d41: [5], d42: [3], d44: [3, 8], d48: [5], d50: [4, 8] });
+const beatQuestComboFold = (id, name) => (BEAT_QUEST_COMBO_FOLD[id] && name !== '？？？' ? Array.from(name).map((x, i) => (BEAT_QUEST_COMBO_FOLD[id].includes(i) ? '\n' : '') + x).join('') : name.replace(/([^一-龥々])(?=[一-龥])/g, '$1\n').replace(/([^ァ-ヶー\n])(?=[ァ-ヶ])/g, '$1\n')).split('\n').map((t, i) => <React.Fragment key={i}>{i ? <wbr /> : null}{t}</React.Fragment>);
 const BeatQuestComboList = ({ st, onBack, backLabel = '装備へ', lab = '' }) => {
-  const [size, setSize] = React.useState(2), [sel, setSel] = React.useState(''), [play, setPlay] = React.useState(null), book = st.combo, first = React.useRef(book.seen).current; // 開いた時の「見た段」を覚えておき、見ている間は印を残す
+  const [size, setSize] = React.useState(2), [sel, setSel] = React.useState(''), [play, setPlay] = React.useState(null), [looked, setLooked] = React.useState([]), book = st.combo, was = React.useRef(book).current; // NEW は開いた時の記録と比べて付ける。押して見た物は、すぐ消す
   React.useEffect(() => { void beatQuestComboSeen(); }, []);
-  const rows = beatQuestComboShown().filter((c) => c.sps.length === size).map((c, i) => { const s = beatQuestComboStep(book, c); return { c, i, s, fresh: s > 0 && s < 6 && s > beatQuestComboNum(first, c.id) }; }).sort((x, y) => y.fresh - x.fresh || y.s - x.s || x.i - y.i);
+  const rows = beatQuestComboShown().filter((c) => c.sps.length === size).map((c, i) => { const s = beatQuestComboStep(book, c); return { c, i, s, fresh: !looked.includes(c.id) && beatQuestComboNews(was, book, c) }; }).sort((x, y) => y.s - x.s || x.i - y.i); // 編み出した技が先頭、その後はヒントの多い順
   const got = (n) => { const l = beatQuestComboShown().filter((c) => c.sps.length === n); return `${l.filter((c) => beatQuestComboFound(book, c.id)).length} / ${l.length}`; };
   const see = (c) => { const members = c.sps.map((sp) => st.party.members.find((m) => m.sp === sp) || { sp }), team = c.sps.map((_, i) => i); setPlay({ b: { members, foe: { sp: 'Mocchi', look: 'Golem', hp: 1 } }, log: { k: 'ex', list: team.map((i) => ({ i, name: beatQuestExOf(c.sps[i]).name })), combo: c.id, team, v: c.parts.some((p) => p[0] === 'hit') ? 1 : 0 } }); };
   const dia = (n) => '◆'.repeat(Math.min(5, n)) + '◇'.repeat(Math.max(0, 5 - n));
@@ -232,8 +235,8 @@ const BeatQuestComboList = ({ st, onBack, backLabel = '装備へ', lab = '' }) =
             {cur.s >= 5 ? <BeatQuestComboFx c={cur.c} memOf={(sp) => st.party.members.find((m) => m.sp === sp) || { sp }} /> : null}
             {cur.s < 6 ? <div className="tip">{cur.s >= 1 && cur.s < 5 ? <p>{cur.c.hint}</p> : null}<p className="how" data-beat-quest-combo-how>{cur.s === 5 ? `${cur.c.sps.length}体で撃てば、編み出せます` : '2体か3体の EX を同時に使うと、合体技が見つかります'}</p></div> : null}
           </section>
-          <div className="all">{rows.map(({ c, s, fresh }) => <button key={c.id} type="button" className={`ti s${s}`} data-beat-quest-combo={c.id} data-step={s} aria-pressed={c === cur.c} onClick={() => setSel(c.id)}>
-            <span className="po"><BeatQuestComboArt c={c} s={s} />{fresh ? <span className="badge" aria-label="見えてきた">NEW</span> : null}</span><b>{nameOf(c, s)}</b>{s < 6 ? <span className="dia" aria-label={`見えてきた段 ${Math.min(5, s)}/5`}>{dia(s)}</span> : null}</button>)}</div>
+          <div className="all">{rows.map(({ c, s, fresh }) => <button key={c.id} type="button" className={`ti s${s}`} data-beat-quest-combo={c.id} data-step={s} aria-pressed={c === cur.c} onClick={() => { setSel(c.id); setLooked((l) => [...l, c.id]); }}>
+            <span className="po"><BeatQuestComboArt c={c} s={s} />{fresh ? <span className="badge" aria-label="新しく分かった">NEW</span> : null}</span><b>{beatQuestComboFold(c.id, nameOf(c, s))}</b>{s < 6 ? <span className="dia" aria-label={`見えてきた段 ${Math.min(5, s)}/5`}>{dia(s)}</span> : null}</button>)}</div>
         </div> : null}
       </div>
       {play ? <BeatQuestExShow b={play.b} log={play.log} demo onDone={() => setPlay(null)} /> : null}

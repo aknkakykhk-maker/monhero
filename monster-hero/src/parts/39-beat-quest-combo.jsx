@@ -108,7 +108,7 @@ const beatQuestComboSay = (c) => {
 };
 
 // ── 編み出した合体技と、EX を撃った回数の覚え書き(mh_beat_quest_combo_v1) ──
-//   { v:1, ex:{ 子のid: 撃った回数 }, found:[印], seen:{ 印: 最後に見た段 } }。段は回数から毎回出すので保存しない
+//   { v:1, ex:{ 子のid: 撃った回数 }, found:[印], seen:{ 印: 最後に見た段 }, opened: 一覧を開いた事がある(前の版の記録には無い) }。段は回数から毎回出すので保存しない
 //   壊れている・この版より新しい時は locked: 使わず、書き戻さない(前の中身を残す)。知らない子・知らない印・知らない項目は、そのまま持って書き戻す
 const BEAT_QUEST_COMBO_KEY = 'mh_beat_quest_combo_v1';
 const beatQuestComboBox = (x) => !!x && typeof x === 'object' && !Array.isArray(x);
@@ -132,6 +132,8 @@ const BEAT_QUEST_COMBO_STEPS = Object.freeze({ 2: Object.freeze([3, 8, 15, 20, 2
 const beatQuestComboCount = (book, c) => c.sps.reduce((n, sp) => n + beatQuestComboNum(book.ex, sp), 0);
 const beatQuestComboStep = (book, c) => (beatQuestComboFound(book, c.id) ? 6 : BEAT_QUEST_COMBO_STEPS[c.sps.length].filter((n) => beatQuestComboCount(book, c) >= n).length);
 // 一覧を見た: 今の段を「見た」にする(「見えてきた」の印を消す)。変わらなければ同じ物を返す
-const beatQuestComboSee = (book) => { if (book.locked) return book; const seen = { ...book.seen }; let n = 0; for (const c of BEAT_QUEST_COMBOS) { const s = beatQuestComboStep(book, c); if (s && beatQuestComboNum(seen, c.id) !== s) { seen[c.id] = s; n += 1; } } return n ? { ...book, seen } : book; };
+const beatQuestComboSee = (book) => { if (book.locked) return book; const seen = { ...book.seen }; let n = book.opened === true ? 0 : 1; for (const c of BEAT_QUEST_COMBOS) { const s = beatQuestComboStep(book, c); if (s && beatQuestComboNum(seen, c.id) !== s) { seen[c.id] = s; n += 1; } } return n ? { ...book, seen, opened: true } : book; };
+// 前に一覧を開いた後で、新しく分かった組(NEW の印)。初めて開いた時は、どれも初めて見るので印を付けない。was … 開いた時の記録、book … 今の記録
+const beatQuestComboNews = (was, book, c) => (was.opened === true || Object.keys(was.seen).length > 0) && beatQuestComboStep(book, c) > beatQuestComboNum(was.seen, c.id);
 // 撃つ前の合図: まだ編み出していない組がそろっているか
 const beatQuestComboSpark = (book, st, list) => { const f = beatQuestComboFind(list.map((i) => st.members[i].sp)); return !!f && !beatQuestComboFound(book, f.c.id); };

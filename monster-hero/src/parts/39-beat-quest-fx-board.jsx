@@ -14,7 +14,7 @@ const beatQuestFxRowOf = (p) => {
     case 'crit': return up('クリティカル率', `+${b}`, c);
     case 'regen': return up('毎ラウンド ライフ', `+${pc(b)}`, c, 'life');
     case 'gutsRegen': return up('毎ラウンド ガッツ', `+${b}`, c, 'guts');
-    case 'back': return up('受けたダメージが戻る', pc(b), c, 'life');
+    case 'back': return up('受けた分を回復', pc(b), c, 'life');
     case 'bolt': return up('技を撃つと追い打ち', `${c || 1}回`, d);
     case 'dodge': return up('次の攻撃をかわす', `${b}回`, 0, 'guard');
     case 'counter': return { who: 'we', what: '敵の攻撃の後に反撃', v: `${b}回`, t: 0, ic: 'up' };
@@ -24,7 +24,7 @@ const beatQuestFxRowOf = (p) => {
     case 'cover': return { who: 'we', what: '仲間をかばう', v: pc(a), t: b || 0, ic: 'guard' };
     case 'long': return { who: 'all', what: '強化が長く続く', v: `+${a}`, t: 0, ic: 'up', unit: 'ラウンド' };
     case 'stage': return { who: 'all', what: '技のたびガッツ', v: `+${a}`, t: b, ic: 'guts' };
-    case 'relay': return { who: 'we', what: '続けて撃つ相手の技', v: `+${pc(a)}`, t: b, ic: 'up' };
+    case 'relay': return { who: 'we', what: '続く相手の技', v: `+${pc(a)}`, t: b, ic: 'up' };
     case 'wall': return { who: 'all', what: '次に受ける攻撃', v: `−${pc(a)}`, t: 0, ic: 'guard' };
     case 'unbare': return { who: 'we', what: '守りを捨てずに', v: '撃てた', t: 0, ic: 'guard' };
     case 'free': return { who: 'we', what: 'ライフを払わずに', v: '撃てた', t: 0, ic: 'life' };
