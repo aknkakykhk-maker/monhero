@@ -1,11 +1,14 @@
 // 窓の見た目の点検の場面の表(window-look-shoot.js が使う)。
 //   ok … 新しい部品へ替え終わった窓(window-look-check.js が見張る)
+//   fresh … 別の戦いの途中からは始められない場面(タクティクス)。見張りは新しいページで開く。写真も、ほかの戦いの場面と分けて撮る
 //   set … 本体の状態(useState の名前 → 値)/ run … ページの中で動かす関数(__mount で窓を組み立てて出す)/ before … 先に開く画面 / sel … 窓の根
 'use strict';
 const nav = (state, wait = 1200) => async (s) => { await s.page.evaluate((g) => window.__S.gameState[1](g), state); await s.page.waitForTimeout(wait); };
 const S = (id, name, o) => ({ id, name, ...o });
 // 見た目の点検の場面(visual-scenes.js)まで、人と同じボタンで進む。続けて同じ場所の窓を撮る時は、進み直さない
 const at = (id) => async (s) => { if (s.lookAt === id) return; s.lookAt = ''; const v = require('../browser/visual-scenes').SCENES.find((x) => x.id === id); await s.backHome(); await s.dismissOverlays(6); if (!(await v.go(s))) throw new Error(`${id} へ進めない`); await s.page.waitForTimeout(700); s.lookAt = id; };
+// 戦いの画面が出ていないと開かない窓: 前の場面のあとホームへ戻っていたら、続きの戦いへ戻す(状態だけ)
+const inFight = (id) => async (s) => { await at(id)(s); await s.page.evaluate(() => { if (__S.runStage && __S.runStage[0] && __S.gameState[0] !== __S.runStage[0]) __S.gameState[1](__S.runStage[0]); }); await s.page.waitForTimeout(500); };
 // 魂格・超越まで育てた子で、その画面を開く(状態だけ。保存はしない)。使う道具は window-look-shoot.js の種に入っている
 const grown = (state) => async (s) => { await s.page.evaluate((g) => {
   __S.masuMons[1]((l) => l.map((m) => (m.id === 'shot-0' ? { ...m, soulRankStage: 2, soulPointMaxReachedLevel: 560, soulPointBonus: 3, soulTraitLevels: { critRate: 3 }, levelCap: 700, transcended: true, transcendPoints: 24, transcendStatPoints: { hp: 6, atk: 4, def: 0, guts: 0 } } : m)));
@@ -144,12 +147,12 @@ const SCENES = [
   S('fight-enemy-many', 'バトル → 敵を解析(技の多い敵)', { ok: true, before: at('battle-play'), sel: '.mh-msheet', run: () => { __S.waveScanPreview[1]({ enemy: { ...__S.enemy[0], difficulty: 'GOD' }, wave: 1, difficulty: 'GOD', mode: TACTICS_BATTLE_MODES[0] }); }, after: async (s) => s.page.evaluate(() => __S.waveScanPreview[1](null)) }),
   S('fight-enemy-more', 'バトル → 敵を解析(技の多い敵・下へ送った所)', { before: at('battle-play'), sel: '.mh-msheet', run: () => { __S.waveScanPreview[1]({ enemy: { ...__S.enemy[0], difficulty: 'GOD' }, wave: 1, difficulty: 'GOD', mode: TACTICS_BATTLE_MODES[0] }); setTimeout(() => { const b = document.querySelector('.mh-msheet-bd'), a = document.querySelectorAll('.mh-scan-acts>details')[2]; b.scrollTop = a.offsetTop - 60; }, 500); }, after: async (s) => s.page.evaluate(() => __S.waveScanPreview[1](null)) }),
   S('fight-hero', 'バトル → 勇者モンのステータス', { ok: true, before: at('battle-play'), set: { showHeroInfo: true } }),
-  S('fight-bgm', 'バトル → BGM・音量', { ok: true, before: at('battle-play'), set: { showAutoBgmPicker: true } }),
+  S('fight-bgm', 'バトル → BGM・音量', { ok: true, before: inFight('battle-play'), set: { showAutoBgmPicker: true } }),
   S('fight-quit', 'バトル → 降参しますか？(戦いの上)', { before: at('battle-play'), set: { showQuitConfirm: true } }),
   S('fight-skill', 'バトル → 技を選ぶ', { ok: true, before: at('battle-play'), sel: '.mh-msheet', run: () => { const h = __S.hand[0], i = Math.max(0, h.findIndex((c) => ['atk', 'range_atk', 'unique'].includes(c.type))); __S.skillPicker[1]({ handIndex: i }); }, after: async (s) => s.page.evaluate(() => __S.skillPicker[1](null)) }),
-  S('fight-ex', 'バトル → EXスキル', { ok: true, before: at('tactics-play'), sel: '[data-tactics-ex-panel]', set: { exPanelSlot: 0 } }),
-  S('fight-ex-status', 'バトル → EXの窓の「能力・効果」', { ok: true, before: at('tactics-play'), sel: '[data-tactics-ex-panel]', run: () => { __S.exPanelSlot[1](0); setTimeout(() => document.querySelector('[data-unit-detail-tab=status]').click(), 300); }, after: async (s) => s.page.evaluate(() => { __S.exTab[1]('ex'); __S.exPanelSlot[1](null); }) }),
-  S('fight-foe', 'バトル → 敵の詳細(押した時)', { ok: true, before: at('tactics-play'), sel: '[data-battle-unit-detail]', set: { unitDetail: { side: 'enemy' } } }),
+  S('fight-ex', 'バトル → EXスキル', { ok: true, fresh: true, before: inFight('tactics-play'), sel: '[data-tactics-ex-panel]', set: { exPanelSlot: 0 } }),
+  S('fight-ex-status', 'バトル → EXの窓の「能力・効果」', { ok: true, fresh: true, before: inFight('tactics-play'), sel: '[data-tactics-ex-panel]', run: () => { __S.exPanelSlot[1](0); setTimeout(() => document.querySelector('[data-unit-detail-tab=status]').click(), 300); }, after: async (s) => s.page.evaluate(() => { __S.exTab[1]('ex'); __S.exPanelSlot[1](null); }) }),
+  S('fight-foe', 'バトル → 敵の詳細(押した時)', { ok: true, fresh: true, before: inFight('tactics-play'), sel: '[data-battle-unit-detail]', set: { unitDetail: { side: 'enemy' } } }),
   S('fight-soul', 'バトル → 魂格効果', { ok: true, sel: '[data-soul-battle-effects]', run: () => { const m = __S.masuMons[0].find((x) => x.id === 'shot-0'); __mount(() => React.createElement(SoulBattleEffects, { battleIntimidate: 4.5, battleSoulMasus: [{ ...m, soulRankStage: 2, soulTraitLevels: { critRate: 3 } }, { ...m, id: 'b', name: 'あいうえおかきくけこさし', soulRankStage: 1, soulTraitLevels: {} }], setShowSoulBattleEffects() {}, soulBattleParty: { damageReduction: 6.2, autoGutsMultiplier: 1.2 }, soulCoordinationCardBonus: 1, unifiedSpecialDefense: { rate: 12, evasion: 5, reflect: 4, absorb: 3 } })); } }),
   S('notice-save', '保存できなかった時の知らせ', { ok: true, set: { noticeText: 'AUTO設定を保存できませんでした。もう1度お試しください。' } }),
   S('asset-remove', '設定 → ダウンロード → 端末から消す', { ok: true, sel: '.mh-mframe', before: nav('SETTINGS'), run: () => { __S.assetDownloadOpen[1](true); setTimeout(() => __S.removeAsk[1](assetPacksShown()[0]), 300); }, after: async (s) => s.page.evaluate(() => { __S.removeAsk[1](null); __S.assetDownloadOpen[1](false); }) }),
