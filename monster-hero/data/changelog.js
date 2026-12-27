@@ -49,7 +49,7 @@ const CHANGELOG = [
     ],
   },
   {
-    date: "2026-12-27 09:23", type:'fix', group:'rhythm', title:'音とずれていた「綺季一閃」など4曲を直しました', status:'new',
+    date: "2026-12-27 09:26", type:'fix', group:'rhythm', title:'音とずれていた「綺季一閃」など4曲を直しました', status:'new',
     items:[
       '「綺季一閃」「綺季一閃 short ver.」「戦場の疾風」「MF × ICHIKA MIX」は、ノーツが曲の音とずれていました。曲の速さに合わせて、全部の難易度の譜面を作り直しました。難しさは今までとほぼ同じです。',
       '「綺季一閃」のレベルは EASY Lv.7 ／ NORMAL Lv.10 ／ HARD Lv.16 ／ EXPERT Lv.23 ／ MASTER Lv.31 ／ HELL Lv.51 です。',
@@ -57,7 +57,7 @@ const CHANGELOG = [
       '「綺季一閃 short ver.」のレベルは EASY Lv.9 ／ NORMAL Lv.9 ／ HARD Lv.15 ／ EXPERT Lv.24 ／ MASTER Lv.30 ／ HELL Lv.55 です。',
       '「綺季一閃 short ver.」のノーツ数は 349 ／ 355 ／ 494 ／ 601 ／ 638 ／ 636 です。',
       '「戦場の疾風」のレベルは EASY Lv.7 ／ NORMAL Lv.9 ／ HARD Lv.14 ／ EXPERT Lv.23 ／ MASTER Lv.29 ／ HELL Lv.46 です。',
-      '「戦場の疾風」のノーツ数は 296 ／ 323 ／ 446 ／ 597 ／ 620 ／ 722 です。',
+      '「戦場の疾風」のノーツ数は 297 ／ 324 ／ 446 ／ 597 ／ 620 ／ 722 です。',
       '「MF × ICHIKA MIX」のレベルは EASY Lv.7 ／ NORMAL Lv.9 ／ HARD Lv.15 ／ EXPERT Lv.20 ／ MASTER Lv.26 ／ HELL Lv.51 です。',
       '「MF × ICHIKA MIX」のノーツ数は 205 ／ 257 ／ 354 ／ 393 ／ 445 ／ 418 です。',
       '今までの自己ベストとランキングの記録は、そのまま残ります。',
@@ -16595,7 +16595,7 @@ const CHANGELOG = [
     items:[
       'モンヒロビートに「戦場の疾風」（3分13秒）を追加しました。曲えらびからすぐ遊べます。',
       'レベルは EASY Lv.8 ／ NORMAL Lv.9 ／ HARD Lv.14 ／ EXPERT Lv.25 ／ MASTER Lv.29 です。',
-      'ノーツ数は 296 ／ 323 ／ 446 ／ 597 ／ 620 です。',
+      'ノーツ数は 297 ／ 324 ／ 446 ／ 597 ／ 620 です。',
       '戦いの始まりを思わせる、疾走感のある曲です。',
     ],
     assistantNotice: { id:'update_notice_senjou_no_shippuu_v1', type:'content' },
