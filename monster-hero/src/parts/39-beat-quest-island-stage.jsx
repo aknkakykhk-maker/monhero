@@ -56,8 +56,10 @@ const BeatQuestIslandSign = ({ b, down }) => {
     default: return null;
   }
 };
-const BeatQuestIslandField = ({ b, stage, down }) => {
+const BeatQuestIslandField = ({ b, stage, down, turn }) => {
   const no = stage.no, wave = no === 30, race = beatQuestIslandRace(no), r = b.round;
+  const [live,setLive] = React.useState(false);
+  const rig = React.useRef(!wave && typeof BEAT_QUEST_FOE_GL === 'object' && BEAT_QUEST_FOE_GL.usable()).current;
   const v = { '--s': stage.s, '--x': stage.x, '--ft': stage.foot, '--sS': stage.sS, '--xS': stage.xS, '--sW': stage.sW, '--xW': stage.xW };
   const sank = no === 29 && b.foe.hp * 2 <= b.foe.hpMax;
   const open = (no === 23 && r % 3 === 0) || (no === 24 && r % 4 === 0) || (no === 26 && r % 3 === 2);
@@ -65,11 +67,13 @@ const BeatQuestIslandField = ({ b, stage, down }) => {
   return <>
     <i className="bqfl-sun" aria-hidden="true"/>
     {wave && <img className="bqis-far" alt="チェレ" src={BEAT_QUEST_ISLAND_ART.chere} draggable={false}/>}
-    <div className={'bqp-foe-art bqfl bqis-stage island' + no + ' ' + path} data-beat-quest-foe-stage={no} style={v}>
+    <div className={'bqp-foe-art bqfl bqis-stage island' + no + ' ' + path + (live && !down ? ' live' : '')} data-beat-quest-foe-stage={no} style={v}>
       <div className={'body' + (down && race ? ' finish' : '')}>
         {wave ? <i aria-label="八音の大波" role="img" className={'bqis-wave' + (down ? ' clear' : '')} style={{ backgroundImage: 'url("' + BEAT_QUEST_ISLAND_ART.wave + '")' }}/>
           : <img className={'art' + (down && !race ? ' down' : '')} src={stage.art.body} alt="" draggable={false}/>}
       </div>
+      {rig && !down ? <BeatQuestFoePuppet art={stage.art} kind={'island' + no} hot={no === 28 ? [.84,.46,1] : [1,.69,.34]}
+        mode={{ charge:turn ? 1 : 0, rage:0, weak:0 }} onReady={setLive}/> : null}
       <BeatQuestIslandSign b={b} down={down}/>
     </div>
     {(no === 24 || wave) && <BeatQuestIslandSong key={r} no={no} round={r} won={down}/>}
@@ -95,7 +99,7 @@ const BEAT_QUEST_ISLAND_STAGE_CSS = `
 .bqis-stage .bqis-strings[data-loose]{transform:translateY(20%) rotate(13deg)}
 .bqis-strings[data-loose] i{background:none;height:13%;border:0;border-bottom:2px solid #332339;border-radius:50%}
 .bqis-stage .body{transition:transform .38s,opacity .4s;transform-origin:50% 96%}
-.bqis-stage.sank .body{transform:translateY(9%)}
+.bqis-stage.sank .body,.bqis-stage.sank .puppet{transform:translateY(9%)}
 .bqis-stage .body.finish{transform:translate(13%,-6%) scale(.88)}
 .bqis-score{box-sizing:border-box;display:flex;position:absolute;z-index:2;width:min(56cqw,214px);right:max(7px,4cqw);bottom:6px;gap:1.5%;padding:3px 4px;border:2px solid #e8c481;background:#2e1e19ec;border-radius:100px;box-shadow:0 2px 3px #150b095e}
 .bqis-score i{display:block;position:relative;flex:1 1 0;aspect-ratio:1;border-radius:50%;overflow:hidden;background:#655149;box-shadow:inset 0 1px 2px #110900bb}
@@ -118,3 +122,88 @@ const BEAT_QUEST_ISLAND_STAGE_CSS = `
 @keyframes bqisSurf{0%,to{transform:scale(1,.91)}50%{transform:translateX(-3%) scale(.98,1.02)}}
 @keyframes bqisPulse{0%{opacity:.15;transform:scale(.78)}50%{transform:translateY(-23%) scale(1.19)}to{opacity:1;transform:none}}
 `;
+
+// 港の技の面を共有。輪郭・軌道・色だけを技に合わせる。第24・29話の競走と波は撃破の絵にしない。
+const BEAT_QUEST_ISLAND_MOVES = Object.freeze({
+  岩はじき: ['bounce','#ffdf88'], ふた落とし: ['mast','#ffa95f'],
+  砂つぶて: ['bounce','#ffd985'], 横ばさみ: ['pincer','#ffb35d'], 泡しぶき: ['bubble','#b0edff'], 砂浜返し: ['fork','#ffcf75',1],
+  枝打ち: ['root','#a8db74'], 歯鳴らし: ['chime','#fff2b5'], 舌巻き: ['cord','#ff94b1'], 巻き舌がぶり: ['pincer','#ff83b3',1],
+  羽根吹雪: ['petal','#bcefff'], 巣づくろい: ['leaf','#efbc74'], くちばし突き: ['pin','#ffcd53'], ふとん羽ばたき: ['snow','#cceaff',1],
+  跳ね石: ['bounce','#f5deb7'], 砂蹴り: ['shadow','#ffd898'], 波渡り: ['steps','#76dfea'], 八段跳び: ['wind','#cbff82',1],
+  草笛の風: ['chime','#bbfe95'], 木の葉舞い: ['leaf','#b8e883'], かご回し: ['net','#ffca65'], 坂道つむじ風: ['tornado','#9beab9',1],
+  綱はじき: ['cord','#f3c383'], はさみ突き: ['pincer','#ff9374'], 桟橋揺らし: ['wave','#6dd4ff'], 岩殻突進: ['mast','#ffaf51',1],
+  紙吹き矢: ['pin','#ffd991'], 紙吹雪: ['page','#ffedb6'], とぐろ巻き: ['eddy','#ffda75'], 鈴しぐれ: ['chime','#ffe66b',1],
+  荷車突進: ['bundle','#ffd9ab'], 弓払い: ['blade','#ca9fff'], 糸巻き: ['thread','#c59afc'], 黒糸の重奏: ['chord','#de8bff',1],
+  箱押し: ['bundle','#ffce89'], 肩当て: ['bounce','#ffc373'], 地響き: ['shadow','#f3c87e'], 砂浜の地割り: ['cross','#ffa856',1],
+  潮騒: ['surf','#86e9eb'], 鈴弾き: ['chime','#fff68f'], さざ波: ['arc','#78d8ff'], 八音の大波: ['wave','#6ef0ff',1],
+  烈火舞槍: ['fork','#ff733f',1],
+});
+const BEAT_QUEST_ISLAND_END_WAVE = Object.freeze(['song','#cbf5ff',1]);
+const BEAT_QUEST_ISLAND_FINISH = Object.freeze(['steps','#ffe572',1]);
+const beatQuestIslandMoveLook = (b, log) => {
+  if (!log || !b.foe.island) return null;
+  if (log.k === 'foe' || (log.k === 'ally' && log.tech === BEAT_QUEST_ISLAND_LEGEND.move)) {
+    return Object.hasOwn(BEAT_QUEST_ISLAND_MOVES, log.tech) ? BEAT_QUEST_ISLAND_MOVES[log.tech] : null;
+  }
+  if (log.k !== 'ally' || b.over !== 'win') return null;
+  const n = beatQuestIslandBoss(b)?.no;
+  return n === 30 ? BEAT_QUEST_ISLAND_END_WAVE : beatQuestIslandRace(n) ? BEAT_QUEST_ISLAND_FINISH : null;
+};
+
+// 合図に先立つ構え。港と同じ関節の動かし方で、足場や荷物を支える側の腕は止めておく。
+// 数値は既存の正方形の原画を1000として読んだ肩、爪、札の折り目の位置。第30話は奥のチェレを動かさず波を動かす。
+const beatQuestIslandRigs = (portRig, E, joint, tide, puff) => ({
+  island21: portRig(3.3, [.7, 1.2, 2.7], (o,x,y,p) => {
+    // 大ガニ。手前のはさみと目。反対のかばんはそのまま。
+    joint(o, 315, 722, .11*p.wave+.13*p.k, (1-E(200,401,x))*E(488,662,y));
+    o[1] -= (9*p.beat+6*p.lag)*E(384,490,y)*(1-E(530,603,y))*E(317,422,x)*(1-E(663,745,x));
+  }, [180,755]),
+  island22: portRig(3.1, [.6, 2.05], (o,x,y,p) => {
+    // ミミック。ふたの根元が軸。舌先はふたより遅れて振る。
+    joint(o, 195, 442, -.052*p.wave-.055*p.k, 1-E(351,565,y));
+    joint(o, 615, 537, p.tip*1.22+.062*p.k, E(550,799,x)*E(384,519,y)*(1-E(728,817,y)));
+  }, [628,451]),
+  island23: portRig(2.25, [.48,1.61], (o,x,y,p) => {
+    // 布団をくわえたまま、翼の付け根を残して羽先が上がる。
+    const side=x<510?-1:1;
+    joint(o, 510+side*96, 570, side*(.129*p.lag-.134*p.k), E(100,276,Math.abs(x-510))*(1-E(540,790,y)));
+    o[1] += p.lift * (1-E(697,956,y));
+  }, [694,461]),
+  island24: portRig(2.1, [.4, .88, 1.42, 1.84], (o,x,y,p) => {
+    // 台を踏む足の位置から胸を落とし、耳は一拍遅らせる。
+    o[1] += (17*p.beat + 23*p.k + 5*p.lag)*(1-E(540,870,y));
+    joint(o,504,292,.14*p.tip+.067*p.lag+.09*p.k,1-E(128,334,y));
+    joint(o,609,606,p.tip*1.2,E(642,807,x)*E(463,619,y));
+  }, [556,788]),
+  island25: portRig(3.7, [1.2,2.3], (o,x,y,p) => {
+    // ゴースト。帽子としっぽを逆の向きに。かごの脇から風が抜ける。
+    tide(o,y,p,988);
+    joint(o,517,344,p.tip,1-E(220,360,y));
+    o[0] += (18*p.lag+30*p.k)*E(567,879,y);
+    o[1] += 25*p.wave*E(699,949,y);
+  }, [715,750]),
+  island26: portRig(3.5, [.88,2.32], (o,x,y,p) => {
+    // 岩を沈め、両はさみを開く。
+    const side=x<500?-1:1, arm=E(167,329,Math.abs(x-500))*E(470,690,y);
+    joint(o,500+side*157,746,-side*(.085*p.wave+.122*p.k),arm);
+    o[1]+=(7*p.lag+10*p.beat+11*p.k)*(1-E(392,708,y));
+  }, [228,709]),
+  island27: portRig(3.2, [.55,1.46,2.51], (o,x,y,p) => {
+    // 大蛇。札の折り目から首が伸び、穴の開いた部分を残して鈴が振れる。
+    joint(o,614,404,.046*p.wave-.066*p.k,1-E(262,506,y));
+    o[0] += p.lift*E(365,515,y)*(1-E(573,723,y));
+    joint(o,783,563,p.tip*1.4+.065*p.k,E(642,828,x)*E(395,567,y));
+  }, [780,538]),
+  island28: portRig(2.7, [.53,1.97], (o,x,y,p) => {
+    // 弦を押さえる手と弓を引く手を分ける。
+    tide(o,y,p);
+    const w = (1-E(364,564,x))*E(162,311,y)*(1-E(412,553,y));
+    o[0] += (16*p.lag-22*p.k)*w; o[1] -= (17*p.wave-16*p.k)*w;
+    joint(o,604,319,p.tip,E(516,711,x)*(1-E(406,513,y)));
+  }, [481,324]),
+  island29: portRig(3, [.57,2.09], (o,x,y,p) => {
+    // 名人。箱を支える右側は水平。左の岩の拳だけを下ろす。
+    joint(o,332,477,.09*p.wave+.116*p.k-.078*p.beat,(1-E(192,407,x))*E(302,503,y));
+    puff(o,x,y,501,466,164,.024*p.lag);
+  }, [138,695]),
+});

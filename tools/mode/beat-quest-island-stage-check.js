@@ -11,7 +11,9 @@ const scene = [
   ['bq-story/25.webp', 'herb_hill'], ['bq3-hermit-crab.png', 'island_quay'], ['bq3-tag-serpent.png', 'storehouse'],
   ['bq-blackband-member.png', 'island_quay'], ['bq-story/29.webp', 'beach'], ['bq-story/30.webp', 'chest_cape'],
 ];
-const app = js.transformSync([part('island-box'), part('island-stage'), part('island-story'), `
+const constructors = part('turn').split('\n').filter(l => /^const beatQuestPort(Move|Foe) = /.test(l)).join('\n');
+const drawFx = part('battle').split('const beatQuestPortDraw = ')[1].split('const BeatQuestPortEffect = ')[0];
+const app = js.transformSync([constructors, part('island'), 'const beatQuestPortDraw = '+drawFx, part('island-box'), part('island-stage'), part('island-story'), `
 const beatQuestMonImg = n => 'images/monsters/' + scene[n-21][0];
 window.draw=(round,down,wide)=>ReactDOM.render(<>
   <style>{BEAT_QUEST_ISLAND_STAGE_CSS}</style>
@@ -32,6 +34,32 @@ window.drawCue = (fx,wide,live) => ReactDOM.render(<section style={{position:'fi
   <style>{BEAT_QUEST_ISLAND_STORY_CSS}</style>
   <BeatQuestIslandCue cue={fx} key={fx} live={live} wide={wide}/>
 </section>,document.querySelector('main'));
+window.checkMoves = (w,h) => {
+  const cv = document.createElement('canvas'); cv.width=w;cv.height=h;
+  const g = cv.getContext('2d',{willReadFrequently:true}), unit=Math.min(w,h);
+  const b = {foe:{kind:'boss',island:{no:30}}};
+  const moves = Object.values(BEAT_QUEST_ISLAND_FOES).flatMap(row=>[row.road,...row.skills]).concat(Object.values(BEAT_QUEST_ISLAND_SECOND));
+  const all = moves.map(m=>[m.name,m.target,'foe']).concat([['烈火舞槍','one','ally']]);
+  const unique=new Set();
+  for (const [tech,target,k] of all) {
+    const look=beatQuestIslandMoveLook(b,{k,tech});
+    if (!look || beatQuestIslandMoveLook({foe:{}},{k,tech})) throw Error(tech);
+    unique.add(tech);
+    const ends = target==='all' ? [.16,.32,.49].map(x=>[w*x,h*.73]) : [[w*.3,h*.64]];
+    for (const t of [690,1150,1500,1610,1870]) {
+      g.clearRect(0,0,w,h);
+      beatQuestPortDraw(g,{w,h,unit,origin:[w*.67,h*.32],ends,walls:[],guard:null,spout:[w*.66,h*.27],roof:18},look,t,false,{});
+      if (t===1610 && !new Uint32Array(g.getImageData(0,0,w,h).data.buffer).some(x=>x)) throw Error(tech+'の当たり');
+    }
+  }
+  b.over='win';
+  if (beatQuestIslandMoveLook(b,{k:'ally',tech:'打撃'})!==BEAT_QUEST_ISLAND_END_WAVE) throw Error('大波');
+  for(const no of [24,29]) {
+    b.foe.island.no=no;
+    if (beatQuestIslandMoveLook(b,{k:'ally',tech:'打撃'})!==BEAT_QUEST_ISLAND_FINISH) throw Error('競走');
+  }
+  return [all.length,unique.size,Object.keys(BEAT_QUEST_ISLAND_MOVES).length];
+};
 window.waveSrc=()=>BEAT_QUEST_ISLAND_STAGE.get(30)?.art.body;
 `].join('\n'), { presets: [require('@babel/preset-react')] }).code;
 async function run() {
@@ -75,6 +103,10 @@ async function run() {
         if (dir) await p.screenshot({ path:path.join(dir,(wide?'wide':'tall')+r+'.png'),animations:'disabled' });
       }
     }
+    for (const size of [[320,568],[390,844],[844,390]]) {
+      assert.deepEqual(await p.evaluate(size=>window.checkMoves(...size), size),[45,43,43]);
+    }
+    console.log('OK 42種の敵の技と烈火舞槍を3画面で描画・競走と波の決着');
     assert.deepEqual(await p.evaluate(() => window.cast), scene.map(([n]) => 'images/monsters/'+n));
     const draw = (fx,wide,live=false) => p.evaluate(a => window.drawCue(...a),[fx,wide,live]);
     for (const wide of [false,true]) {
