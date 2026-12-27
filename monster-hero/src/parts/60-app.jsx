@@ -7637,7 +7637,8 @@ function MonsterHeroGame() {
       doorBgmFadeRef.current = key;
       Audio_.prepareBGM(key, 6000).then(() => { if (doorBgmFadeRef.current !== key) return; doorBgmFadeRef.current = null; Audio_.fadeToBGM(key, 700); });
     }
-    else if (key) Audio_.playBGM(key);
+    // 戦いの勝ち負け・結果の曲は、届くまで前の戦いの曲を残さない(2026-12-27 r1226-168)。ほかの画面は、前の曲を流したまま待つ
+    else if (key) Audio_.playBGM(key, { hold: !(((hp <= 0 || gaveUp) && key === bgmArrangement.gameOver) || (RUN_PHASE_STATES.includes(gameState) && waveHistory.length > 0 && (key === bgmArrangement.clear || key === bgmArrangement.result))) });
     else { doorBgmFadeRef.current = null; Audio_.stopBGM(); }
   }, [bootPhase, doorStep, gameState, wave, enemy?.id, hp, gaveUp, audioOn, xmasSpecialBgmKey, xmasSpecialReader, successScreenOpen, bqRankTrialOpen, xmasNovelOpen, waveHistory.length, bgmArrangement, runMode, eventBgmScene, mainHero?.id, autoBattle, autoBgmOverride, rhythmScreenOpen, cardScreenOpen, eventLineBgm, cardBgm, assistantLifeOpenNow, battleBgmOverlay, rhythmWatchAudioOn, beatQuestBgmScene]);
 
