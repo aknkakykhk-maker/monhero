@@ -1503,6 +1503,7 @@ const BEAT_QUEST_CAMP_CSS = `
 /* 決めるボタン: 技の名前(小)と、する事(大)。幅が足りない時は、名前が上・する事が下の2行になる */
 .bqv-camp .bqv-options>.bqgo:enabled{color:#2f1b02;background:#e2b048;border-color:#6b430f}
 .bqv-camp .bqv-options>.bqgo{min-height:52px;padding:2px 8px}
+.bqv-camp .bqp-main .bqv-tech.rest small.wrap{white-space:normal;overflow:visible;font-size:11px;line-height:1.3;letter-spacing:-.02em}
 .bqgo>span{container-type:inline-size;flex:1 1 0;width:100%;min-width:0;display:flex;flex-flow:row wrap;align-items:baseline;justify-content:center;gap:0 10px;line-height:1.15}
 .bqgo small{max-width:100%;font-size:min(13px,calc(100cqi/var(--n)));font-weight:800;white-space:nowrap}
 .bqgo b{font-size:21px;font-weight:900;white-space:nowrap}.bqgo i{margin-left:6px;font-size:.72em;font-style:normal}
@@ -3261,7 +3262,7 @@ const BeatQuestBattle = ({ st, onBack, onPlay, onLapMap = null }) => {
           <div className="head bqv-noted-head" style={lostHead ? { display: 'none' } : undefined}><div><h3><span {...beatQuestNmFit(`${nameOf(mem)}の`)}>{nameOf(mem)}<i>の</i></span><span>行動</span></h3><small>ガッツ {gutsOf(mem)}</small></div>{knobs}</div>
           <div data-beat-quest-techs className="bqv-techs">
             {techs.map((t, k) => { const cnt = typeof beatQuestTalentCount === 'function' && beatQuestTalentCount(b, now.i, t), boost = !cnt && beatQuestPerkOn() ? beatQuestPerkBoost(b, now.i, t) : ''; return ( // cnt … 専用武器の今の数(大槌「ドン 1/3」)・boost … 今効いている能力
-              <button key={t.id} type="button" className="bqv-tech" aria-pressed={pick === k} disabled={!canUse(mem, t)} onClick={() => choose(k)}>
+              <button key={t.id} type="button" className="bqv-tech" data-tech-name={t.name} data-tech-from={t.from || undefined} aria-pressed={pick === k} disabled={!canUse(mem, t)} onClick={() => choose(k)}>
                 <b><svg viewBox="0 0 32 32" aria-hidden="true" focusable="false">{BEAT_QUEST_ACT_ICON[beatQuestActTone(t)]}</svg><em><BeatQuestTechNm name={t.name} /></em><i>{`ランク${beatQuestTechRank(t)}`}</i></b>
                 {twinArm(t, techs.filter((x) => x.name === t.name))}
                 {beatQuestPolishMode() === 'new' ? <span className="bqp-nums"><span>威力<strong>{t.power}</strong></span><span>ガッツ<strong>{beatQuestTechCost(t)}</strong></span><BeatQuestFlames n={beatQuestHateFlames(mem.sp, t)} size={9} /></span> : null}
@@ -3306,7 +3307,7 @@ const BeatQuestBattle = ({ st, onBack, onPlay, onLapMap = null }) => {
             ))}
             <button type="button" data-beat-quest-idle-pick className="bqv-tech rest" aria-pressed={gPick === 'idle'} onClick={() => chooseG('idle')}>
               <b><em>何もしない</em></b>
-              <small><em>演奏なし</em>・全員のライフとガッツを{Math.round(BEAT_QUEST_IDLE.hp * 100)}%回復</small>
+              <small className="wrap"><em>演奏なし</em><br />全員のライフとガッツを{Math.round(BEAT_QUEST_IDLE.hp * 100)}%回復</small>
             </button>
           </div>
           <div className={`bqv-options${lapUi.lap ? ' bqq-3' : ''}`}>

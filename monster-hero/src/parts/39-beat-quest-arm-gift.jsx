@@ -61,12 +61,20 @@ const beatQuestRunScene = (s) => {
   const gift = beatQuestArmGiftDue(s); if (next !== last) return null;
   return gift || (split && !beatQuestSceneSeen.has(`${no}-boss`)) ? { id: id('gift'), key: `${no}-boss`, no: gift } : null;
 };
+// もらった武器を、自分で「装備する」を押して持たせる窓(r1226-234)。第1話を初めて進めている人で、案内をやめていない時だけ
+//   渡し方と保存は beatQuestArmGiftTake のまま。返す値 true … この窓で渡し終えた。false … 窓を出さなかった・渡せなかった・途中で画面を離れた(呼び元が、今までどおり渡して進む)
+const BEAT_QUEST_GIFT_WEAR = { on: null };
+const beatQuestGiftWear = (no) => {
+  const run = BEAT_QUEST_STORE.get().battle?.run, tell = BEAT_QUEST_GIFT_WEAR.on;
+  if (no !== 1 || !run || run.firstClear !== true || !tell || !beatQuestGuideCache || beatQuestGuideCache.stop) return Promise.resolve(false);
+  return new Promise((done) => tell({ no, done }));
+};
 // 「次の戦いへ」: 流す場面があれば、場面 → 武器を渡す → 次の戦い。武器を書けなくても戦いへ進む
 let beatQuestRunGoBusy = false;
 const beatQuestRunGo = () => {
   const x = beatQuestRunScene(BEAT_QUEST_STORE.get()); if (!x) { void beatQuestRunAdvance(); return; }
   if (beatQuestRunGoBusy) return; beatQuestRunGoBusy = true;
-  beatQuestPlayStory(x.id, () => { beatQuestSceneSeen.add(x.key); void (x.no ? beatQuestArmGiftTake(x.no, 'before').catch(() => false) : Promise.resolve()).then(() => beatQuestRunAdvance()).finally(() => { beatQuestRunGoBusy = false; }); });
+  beatQuestPlayStory(x.id, () => { beatQuestSceneSeen.add(x.key); void (x.no ? beatQuestGiftWear(x.no).then((done) => done || beatQuestArmGiftTake(x.no, 'before')).catch(() => false) : Promise.resolve()).then(() => beatQuestRunAdvance()).finally(() => { beatQuestRunGoBusy = false; }); });
 };
 
 // 台詞は data/assistants.js の BEAT_QUEST_ARM_GIFT_LINES(お話の台本の置き場)
