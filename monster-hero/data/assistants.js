@@ -14330,7 +14330,7 @@ const BEAT_QUEST_STORY_CH1 = Object.freeze({
         { stand:["mon:Mocchi","mon:Tiger","mon:Suezo"], bg:"bq0_town_silent", who:"takt", e:"normal", fxText:"城の中庭。モンスターたちが、鳴らない鐘を見上げている", holdMs:2000, t:"わたくしたちだけでは心もとないです。どなたか、力を貸してください！" },
         { stand:["mon:Mocchi"], who:"mua", e:"happy", fxText:"モッチーが手をあげた。もう片方の手は、おやつでふさがっている", holdMs:1500, t:"食べ終わってからでいいよｗ" },
         { stand:["mon:Suezo"], who:"takt", e:"normal", fxText:"スエゾーは花壇のかげに隠れた。大きな目が、はみ出している", holdMs:1500, t:"……見えていますよ" },
-        { stand:["mon:Tiger"], who:"mua", e:"surprise", fxText:"ライガーは、そっぽを向いたまま下がって、うしろの噴水に落ちた。水の音もしない", holdMs:1500, t:"……見てないことにしとくねｗ" },
+        { stand:["mon:Tiger"], who:"mua", e:"surprise", fxText:"ライガーは、そっぽを向いたまま下がって、花壇にしりもちをついた", holdMs:1500, t:"……見てないことにしとくねｗ" },
         { stand:["mon:Mocchi","mon:Tiger","mon:Suezo"], pickHere:true, who:"takt", e:"normal", t:"地下へいっしょに来てくれるのは、どなたですか？" },
         { stand:["mon:pick"], joy:true, need:"pick", band:true, fxText:"{pick}が力を貸してくれる", holdMs:1500 },
         { need:"pick", who:"mua", e:"happy", fxText:"{pick}は、{name}をじっと見てから、先に階段へ向かった", holdMs:1500, t:"ありがと、{pick}！ 地下まで、よろしくね！" },

@@ -153,7 +153,7 @@ const BEAT_QUEST_STARTER_CSS = `
 @container starter (min-aspect-ratio: 6/5){
 .mhbqs.few .mhbqs-layout{grid-template:"title guide" auto "roster roster" minmax(0,1fr) "choice choice" auto/auto minmax(0,1fr)}
 .mhbqs.few .mhbqs-grid{grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:minmax(0,1fr)}
-.mhbqs.few .mhbqs-card{grid-template-columns:minmax(0,54%) minmax(0,1fr);column-gap:6px;padding:4px 6px;border-bottom:0;border-right:1px solid #bda378}.mhbqs.few .mhbqs-card .art{transform:scale(1.12);transform-origin:50% 60%}.mhbqs.few .mhbqs-card:last-child{border-right:0}
+.mhbqs.few .mhbqs-card{grid-template-columns:minmax(0,52%) minmax(0,1fr);column-gap:16px;padding:4px 6px;border-bottom:0;border-right:1px solid #bda378}.mhbqs.few .mhbqs-card .art{transform:scale(1.04);transform-origin:40% 60%}.mhbqs.few .mhbqs-card:last-child{border-right:0}
 .mhbqs.few .mhbqs-ft{align-self:end;padding:4px 10px}.mhbqs.few .mhbqs-ft .mhg-plate{margin:0}
 }
 @container starter (min-aspect-ratio: 6/5) and (max-width: 700px){

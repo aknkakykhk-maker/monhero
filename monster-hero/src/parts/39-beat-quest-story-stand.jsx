@@ -49,7 +49,7 @@ const beatQuestStandAt = (script, step) => {
 };
 // 最後のページのボタンの字。押した先が分かるように(id の場面ごと)。書いていない場面は「閉じる」のまま
 const BEAT_QUEST_STORY_LAST_LABEL = Object.freeze({ pre: 'モンスターを選ぶ', post: '戦いへ', start: '戦いへ', mid: '戦いへ', gift: '戦いへ', end1: '名前を付ける' });
-const beatQuestStoryLastLabel = (id) => { const g = /_ep(\d+)_gift$/.exec(String(id || '')); if (g && typeof beatQuestGiftWearOn === 'function' && beatQuestGiftWearOn(Number(g[1]))) return '次へ'; /* すぐ後に武器の窓が出る */ const k = /_([a-z0-9]+)$/.exec(String(id || '')); return (k && Object.hasOwn(BEAT_QUEST_STORY_LAST_LABEL, k[1]) && BEAT_QUEST_STORY_LAST_LABEL[k[1]]) || '閉じる'; };
+const beatQuestStoryLastLabel = (id) => { const g = /_ep(\d+)_gift$/.exec(String(id || '')); if (g && typeof beatQuestGiftWindowOn === 'function' && beatQuestGiftWindowOn(Number(g[1]))) return '次へ'; /* すぐ後に武器の窓が出る */ const k = /_([a-z0-9]+)$/.exec(String(id || '')); return (k && Object.hasOwn(BEAT_QUEST_STORY_LAST_LABEL, k[1]) && BEAT_QUEST_STORY_LAST_LABEL[k[1]]) || '閉じる'; };
 // 押した時、まだ動いている演出(立ち絵の出入り・幕・場面の替わり・配役の並び)を最後の形まで進める。進めた物があれば true(その押しでは次の行へ行かない)
 //   残りがわずか(BEAT_QUEST_STORY_SOON)なら、待たずに次の行へ。ずっと続く動き(ゆらぎなど)は触らない
 const BEAT_QUEST_STORY_SOON = 250;
