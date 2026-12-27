@@ -21,6 +21,7 @@
 - 6本目の足し(EXスキルを使う相手を選ぶ所。縦の画面では、選ぶ所を説明の上に出す。前 = 公開中の形): [`pr6-ex-ally-tate390.webp`](pr6-ex-ally-tate390.webp)
 - 7本目の前後(レイドの報酬一覧・ランキング・結果・強化): [`pr7-raid-tate390.webp`](pr7-raid-tate390.webp) / [`pr7-raid-tate320.webp`](pr7-raid-tate320.webp) / [`pr7-raid-yoko844.webp`](pr7-raid-yoko844.webp)
 - 8本目の前後(お話を読む窓・助手が加わる演出・初めての贈り物・AIコピーの手札): [`pr8-rest-tate390.webp`](pr8-rest-tate390.webp) / [`pr8-rest-yoko844.webp`](pr8-rest-yoko844.webp) / 切り欠きあり [`pr8-rest-notch844.webp`](pr8-rest-notch844.webp)
+- 8本目のお話の途中と最後のページ(「次へ」は同じ場所): [`pr8-story-last.webp`](pr8-story-last.webp)
 - 6本目の範囲: 見本の4つ + モンスターの詳細(出せない時)・魂格効果・戦いの中の BGM と音量・クリア結果を処理中・設定を保存できなかった時の知らせ3つ・「この端末から消しますか？」+ 小さい横(568×320)の字の折れ3つ
 
 社長 r1226-048「全部そろえる」。並んだボタンのずれは、1本目で「私」の行(ギフトを除く)とクラウドの「どちらのデータで遊びますか」を直した。残りは遠征・ギフト・事件簿(それぞれの担当)。

@@ -23,7 +23,9 @@ ${RF_H} [data-story-stone] [data-story-sheet][data-story-sheet]{padding-top:var(
 ${RF_H} [data-story-stone] [data-story-title-line][data-story-title-line]{margin-bottom:var(--st-gap);color:#fff3cf;letter-spacing:.02em;font-size:11px;line-height:15px;${RF_CARVE}}
 ${RF_H} [data-story-stone] :is([data-story-line-box],[data-story-guest-bubble]){background:#10201b}
 ${RF_H} [data-story-stone] [data-story-buttons][data-story-buttons]{margin-top:2px}
-${RF_H} [data-story-stone] [data-story-buttons]>:only-child.mhg-plate${RF_NM}{grid-column:1/-1;width:60%;max-width:220px;justify-self:center}
+${RF_H} [data-story-stone] [data-story-buttons]{grid-template-columns:repeat(2,minmax(0,1fr))}
+/* 最後のページも「次へ」は同じ場所・同じ大きさ(続けて押すので動かさない)。スキップの所は空ける */
+${RF_H} [data-story-stone] [data-story-buttons]>:only-child{grid-column:2}
 @media(max-height:500px) and (orientation:landscape){[data-story-stone]{--st-band:24px;--st-top:5px;--st-gap:7px}}[data-mh-view-rotation="true"] [data-story-stone]{--st-band:24px;--st-top:5px;--st-gap:7px}
 /* AIコピーの手札(24-sorashido-copy-view.jsx) */
 .mh-copy-hand{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:1fr;gap:8px;margin-top:10px}.mh-copy-hand>p{grid-column:1/-1;text-align:center}
