@@ -78,6 +78,7 @@ const useBeatQuestGuideHold = (b, log, plain = false) => { // plain … 技の�
 //   read … 読むだけの案内。指す物は細い線。吹き出しの「次へ ▶」か、画面のどこかを押すと進む
 //   押した・読んだ時にだけ「見た」になる(閉じる・回す・戻る、では消えない)。also … 一緒に見た事にする / later … 押しても、まだ見た事にしない
 const beatQuestCoachTurn = (c) => c.b && !c.b.over && !(c.live && c.live.playing);
+const beatQuestCoachHits = (c) => (c.b ? c.b.log.filter((l) => l.k === 'ally').length : 0); // この戦いで、味方が技を出した回数
 const beatQuestCoachEp1Ex = (c) => c.guide && c.ep === 1 && c.boss && beatQuestCoachTurn(c) && c.seen.includes('b3-go');
 // もらう武器の種類の名前(第1話の山場の前の物。渡す物が替わっても、文はそのまま合う)
 const beatQuestGuideGiftKind = () => { try { return beatQuestArmKindName({ form: beatQuestArmGiftsOf(1, 'before')[0][0] }); } catch (_) { return '武器'; } };
@@ -108,11 +109,16 @@ const BEAT_QUEST_TUTORIAL_STEPS = Object.freeze([
   { id: 'b3-last', t: (x) => `次の技で|トドメ！||「${x.go || '攻撃する'}」を|押す`, tap: true, lock: true, sel: '[data-beat-quest-techs] ~ .bqv-options [data-beat-quest-go]:enabled', when: (c) => c.guide && c.ep === 1 && beatQuestCoachTurn(c) && beatQuestLessonLast(c.b) },
   // 使える技が減った時・倒せる時・EX
   { id: 'guts-low', t: 'ガッツが足りない技は、||「ガッツをためる」', tap: true, sel: '[data-beat-quest-techs]:has(.bqv-tech:disabled) [data-beat-quest-rest-pick]', when: (c) => c.ep >= 1 && c.ep <= 3 && beatQuestCoachTurn(c) },
+  { id: 'guts-back', t: 'ガッツが|戻りました。||また技を|出せます', read: true, sel: '[data-beat-quest-mem].now .gt', when: (c) => c.guide && beatQuestCoachTurn(c) && c.seen.includes('guts-low') && c.b.log.some((l) => l.k === 'rest') },
+  // 第2話(r1226-344)。1つの番に1つだけ: 2回目の味方の番はガッツ、3回目(か次の戦い)は敵の苦手な属性
+  { id: 'ep2-guts', t: '技を出すと、|ガッツが減ります。||強い技ほど、|多く使います', read: true, sel: '[data-beat-quest-mem].now .gt', when: (c) => c.guide && c.ep === 2 && beatQuestCoachTurn(c) && beatQuestCoachHits(c) >= 1 },
+  { id: 'element', t: () => `敵の苦手な|属性です。||この属性の攻撃は、|ダメージが|${BEAT_QUEST_EL_MUL.good}倍です`, read: true, sel: '[data-beat-quest-weak]', when: (c) => c.guide && c.ep >= 2 && beatQuestCoachTurn(c) && beatQuestCoachHits(c) >= 1 && (c.ep > 2 || (c.seen.includes('ep2-guts') && (beatQuestCoachHits(c) >= 2 || c.b.run.step >= 1))) },
+  { id: 'help-tech', t: '味方を|助ける技です。||上手に叩くほど、|よく効きます', read: true, sel: '[data-beat-quest-techs] .bqv-tech:has([data-beat-quest-help]):enabled', when: (c) => c.guide && c.ep >= 2 && beatQuestCoachTurn(c) && beatQuestCoachHits(c) >= 1 },
   { id: 'kill-able', t: '撃破可能||その技で|倒せます', read: true, sel: '.bqp-pred.kill em', when: (c) => c.ep >= 2 && c.ep <= 3 && beatQuestCoachTurn(c) && c.b.log.length >= 1 }, // 第1話はクリティカルと EX を先に教える(表 SHIKUMI-HYOU.md)
   { id: 'ex-full', t: 'EX が満タン。|押すと|撃てます', tap: true, sel: '[data-beat-quest-ex-pick]', when: (c) => beatQuestCoachTurn(c) && !(c.guide && c.ep === 1) },
   { id: 'ex-gauge', t: 'EX ゲージ。|叩くとたまり、|満タンで|大技を撃てます', read: true, sel: '[data-beat-quest-ex-gauge]:not([data-beat-quest-ex-gauge="0"])', when: (c) => beatQuestCoachTurn(c) && c.b.log.length >= 1 && !(c.guide && c.ep === 1) }, // 第1話は、山場の b3-gauge で教える
   { id: 'ep1-exp', t: '叩いた分だけ、|経験値が入ります', read: true, sel: '[data-beat-quest-run-result] .exps', when: (c) => c.resultStory === 1 },
-  { id: 'ep2-order', t: 'すばやさの|高い順に|動きます', read: true, sel: '[data-beat-quest-order-wide],[data-beat-quest-order]', when: (c) => c.ep === 2 && beatQuestCoachTurn(c) && c.b.log.length >= 1 },
+  { id: 'ep2-order', t: 'すばやさの|高い順に|動きます', read: true, sel: '[data-beat-quest-order-wide],[data-beat-quest-order]', when: (c) => c.ep >= 2 && c.ep <= 5 && beatQuestCoachTurn(c) && c.b.members.length >= 2 && c.b.log.length >= 1 }, // 仲間が入って2体になった話(r1226-347)
   // 次の話へ(第3話の入口まで): 地図を開く → 話の点 → 出発
   // 推奨の数字(通し点検 N36)。地図に初めて出た時に1回
   { id: 'map-rec', t: '総合力が|「推奨」より|高いと、|譜面が|やさしくなります', read: true, sel: '[data-beat-quest-map-card] [data-beat-quest-force]', when: (c) => c.guide && c.next >= 2 },
@@ -124,7 +130,6 @@ const BEAT_QUEST_TUTORIAL_STEPS = Object.freeze([
   { id: 'wpn-drop', t: '初めての武器。|装備すると、|この武器の技を|使えます', read: true, sel: '[data-beat-quest-drop-weapon]', when: (c) => !c.noGear && c.ep !== 1 },
   { id: 'drops', t: '戦利品を|1つ選ぶ', tap: '[data-beat-quest-result-drop]:not([disabled])', sel: '[data-beat-quest-result-drops]:has(.flip:not(.taken))', when: (c) => !c.noGear },
   { id: 'gear', t: '拾った物は、|「装備」で|付けられます', tap: true, sel: '[data-beat-quest-gear-open]', when: (c) => !c.noGear && c.seen.includes('drops') },
-  { id: 'element', t: '属性の相性で、|ダメージが|変わります', read: true, sel: '.bqv-chip.good,.bqv-chip.weak', when: (c) => beatQuestCoachTurn(c) && !!(c.story && c.story.cleared.includes(2)) },
   { id: 'train', t: '修行の場。|Lv を上げられます', read: true, sel: '[data-beat-quest-train][data-open]', when: () => false },
   { id: 'weekly', t: '週替わりの|強い相手です。|ダメージで|順位が付きます', read: true, sel: '[data-beat-quest-start]', when: (c) => c.story && c.story.cleared.includes(10) },
   // 装備の仕組み(LEVEL-AND-TECH-PLAN.md §16-11・社長 12/14「装備とかその辺の仕組みが変わるなら、チュートリアルを足さないとね」)。初めての場面ごとに1つ
@@ -225,7 +230,6 @@ const BEAT_QUEST_PLAY_GATE_STEPS = Object.freeze([
   { id: 'ep1-notes', who: 'mua', lines: ['流れてくる音符を、|叩くたびに攻撃だよ！'], when: (q) => q.ep === 1 && !q.foe && !q.sup },
   // クリティカルとスーパークリティカルは、出た時に止めて教える(段の表の crit・super・r1226-344)
   { id: 'play-guard', who: 'mua', lines: ['敵の攻撃も音符で飛んでくるよ！', '叩いた分だけ、|ダメージを防げるの'], when: (q) => q.ep >= 1 && q.ep <= 3 && q.foe },
-  { id: 'play-guts', who: 'takt', lines: (q) => ['技を出すと、ガッツを使います。', `この技はガッツを${Math.round(Number(q.cost) || 0)}使います。`, '強い技ほど、|たくさん使います'], when: (q) => q.ep >= 2 && q.ep <= 3 && !q.foe && !q.sup },
   { id: 'play-support', who: 'takt', lines: ['回復や応援のわざも、音符を叩いて出します', '上手に叩くほど、よく効きます'], when: (q) => q.ep >= 1 && q.ep <= 3 && q.sup },
 ]);
 // 初めて来る音符の押し方(通し点検 N23)。その音符が入る演奏の前に、動く見本1つと一言で見せる。1種類につき1回だけ。モンヒロビートを1曲でも遊んだ人には出さない
