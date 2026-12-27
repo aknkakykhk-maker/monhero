@@ -1,5 +1,5 @@
 // ── ビートクエストの最初の相棒(社長 12/14「1体選んで仲間が増える」→「相棒だけ自由・仲間は物語」・第2版OK) ──
-// 第1話の始まりの途中で、武器を持てる31体から相棒を1体選ぶ。第2話・第3話で物語の仲間が1体ずつ入り、3体そろう。
+// 第1話の始まりの途中で、武器を持てる31体から相棒を1体選ぶ。第3話と第5話で物語の仲間が1体ずつ入り、3体そろう(r1226-347)。
 //   仲間は中庭にいたライガー(水)・スエゾー(風)・モッチー(火)から、相棒と同じ属性の子を外し、この並びで先から2体
 //   3体そろうまでは、戦いに出るのは入った子だけ・敵の体力と攻撃を人数で下げる(1体 ×0.45・2体 ×0.7)・隊の入れ替えは閉じる
 // 保存は新しいキー mh_beat_quest_starter_v2 { v:1, pick, joined:[入った仲間] }(今のキーの形は変えない)。
@@ -10,6 +10,8 @@ const BEAT_QUEST_STARTER_KEY = 'mh_beat_quest_starter_v2'; // 体験版の再開
 const BEAT_QUEST_STARTER_MATES = Object.freeze(['Tiger', 'Suezo', 'Mocchi']);
 // 選ぶ画面の1行の特徴(体験版の3体・点検 N8)。Lv1 のライフ・攻撃・素早さ・防御の並びと食い違わない事を beat-quest-starter-check.js が見る
 const BEAT_QUEST_STARTER_TRAIT = Object.freeze({ Mocchi: 'ライフと防御が高く、倒れにくい', Tiger: '攻撃が強く、最も速い', Suezo: '攻撃と防御のつり合いがよい' });
+// 仲間になる話 [相棒, 1体目, 2体目]
+const BEAT_QUEST_JOIN_AT = Object.freeze([1, 3, 5]);
 const BEAT_QUEST_FEW_MUL = Object.freeze({ 1: 0.45, 2: 0.7 });
 // 選べる子: 武器を持てる子(技の名前が両方そろっている子)のうち、このモードの種族の表にいる子。表の並びのまま
 const beatQuestStarterChoices = () => {
@@ -20,7 +22,7 @@ const beatQuestStarterChoices = () => {
 // 選ぶ画面に出す子(体験版は3体だけ)。読む時の整え(beatQuestNormalizeStarter)は上の全部のまま = 前に別の子を選んだ記録も読める
 const beatQuestStarterOffer = () => { const all = beatQuestStarterChoices(); return beatQuestTrialForm() ? BEAT_QUEST_TRIAL_TEAM.filter((sp) => all.includes(sp)) : all; };
 const beatQuestStarterElOf = (sp) => { const s = typeof beatQuestSpeciesOf === 'function' ? beatQuestSpeciesOf(sp) : null; return s ? s.el : ''; };
-// 第2話・第3話に入る仲間(相棒と同じ子・同じ属性の子は外す)
+// 第3話と第5話に入る仲間(相棒と同じ子・同じ属性の子は外す)
 const beatQuestStarterMatesOf = (pick) => { const el = beatQuestStarterElOf(pick); return BEAT_QUEST_STARTER_MATES.filter((sp) => sp !== pick && beatQuestStarterElOf(sp) !== el).slice(0, 2); };
 // 読むときは必ず整える。選んでいない・壊れている・選べない子なら null(= 第1話の相棒選びから)
 const beatQuestNormalizeStarter = (raw) => {
@@ -35,10 +37,10 @@ const beatQuestNormalizeStarter = (raw) => {
 };
 // 3体そろうまで(相棒を選んだあと・仲間がまだ2体入っていない)
 const beatQuestStarterLocked = (st) => !!st && st.joined.length < 2;
-// 話 no を始めるときに入る仲間(第2話で1体目・第3話で2体目。先の話から始めたときはまとめて入る)
+// 話 no を始めるときに入る仲間(第3話で1体目・第5話で2体目。もう入っている仲間は減らさない。先の話から始めたときはまとめて入る)
 const beatQuestStarterJoinFor = (st, no) => {
   if (!st) return [];
-  const need = Math.max(0, Math.min(2, Math.floor(Number(no) || 0) - 1));
+  const at = Math.floor(Number(no) || 0), need = BEAT_QUEST_JOIN_AT.slice(1).filter((x) => at >= x).length;
   return beatQuestStarterMatesOf(st.pick).slice(st.joined.length, need);
 };
 // 戦いに出る隊(3体そろうまでは、相棒と入った仲間だけ。並びは隊の並びのまま)
@@ -55,6 +57,14 @@ const beatQuestPartyMend = (raw, starter) => {
   const slots = Array.from({ length: BEAT_QUEST_SLOTS }, (_, i) => (fine(list[i]) ? list[i] : null)); if (slots.every(Boolean)) return raw;
   const rest = [starter.pick, ...beatQuestStarterMatesOf(starter.pick)].filter((sp) => !slots.some((m) => m && m.sp === sp));
   return { ...box, members: slots.map((m) => m || { sp: rest.shift() || starter.pick, exp: 0 }) };
+};
+// 仲間が入る時の経験値(社長 r1226-362): 相棒の今の Lv より1つ低い Lv の、始まりの経験値(Lv.1 より下げない)。もう持っている経験値の方が多ければ、そのまま。入る時の1回だけ(beatQuestStarterJoinSave)
+const beatQuestStarterJoinLv = (party, pick, add) => {
+  const bank = { ...((party && party.bank) || {}) }, list = (party && party.members) || [], num = (v) => Math.max(0, Math.floor(Number(v) || 0));
+  const has = (sp) => Math.max(num(bank[sp]), ...list.filter((m) => m && !m.from && m.sp === sp).map((m) => num(m.exp)));
+  const base = beatQuestExpAtLv(Math.max(1, beatQuestLevelOf(has(pick)).lv - 1));
+  add.forEach((sp) => { bank[sp] = Math.max(has(sp), base); });
+  return { ...party, bank, members: list.map((m) => (m && !m.from && add.includes(m.sp) ? { ...m, exp: bank[m.sp] } : m)) };
 };
 // 相棒を選んだときの隊: 左 = 相棒・中と右 = 仲間の2体(育てた経験値・覚醒・付けた技はしまい場所から読む)
 const beatQuestStarterParty = (party, pick) => {
@@ -396,11 +406,11 @@ const beatQuestLookAsk = (opts) => BEAT_QUEST_LOOK_ASK.set(opts || null);
 // 物語の中で、入った子を1体ずつ(名前 → 染め)。全部済んだら done。隊に入っていない子(書けなかった)は飛ばす
 // 名前の窓の案内の文を語のまとまりで折る(| が折ってよい所)。320幅で「ま／しょう」のように語尾だけが次の行へ落ちないように(体験版の通し点検 2026-12-18)
 const beatQuestLookChunks = (t) => String(t || '').split('|').map((x, i) => <span key={i} style={{ display: 'inline-block' }}>{x}</span>);
-// まだ名前と色を聞いていない子。no … その話で仲間になる子だけ(第1話 相棒・第2話 1体目・第3話 2体目)/ before … その話より前に仲間になった子(聞く前に閉じた人)
+// まだ名前と色を聞いていない子。no … その話で仲間になる子だけ(第1話 相棒・第3話 1体目・第5話 2体目)/ before … その話より前に仲間になった子(聞く前に閉じた人)
 const beatQuestLookDue = ({ no = 0, before = 0 }) => {
   const s = BEAT_QUEST_STORE.get(), st = s.starter; if (!st) return [];
   const look = (s.party && s.party.look) || {};
-  return [st.pick, ...beatQuestStarterMatesOf(st.pick)].filter((sp, i) => look[sp] && look[sp].ask && (no ? i + 1 === no : i + 1 < before));
+  return [st.pick, ...beatQuestStarterMatesOf(st.pick)].filter((sp, i) => look[sp] && look[sp].ask && (no ? BEAT_QUEST_JOIN_AT[i] === no : BEAT_QUEST_JOIN_AT[i] < before));
 };
 const beatQuestLookAskMark = (party, sps, v = 2) => { const look = { ...((party && party.look) || {}) }; sps.forEach((sp) => { look[sp] = { ...(look[sp] || {}), ask: v }; }); return { ...party, look }; };
 // 窓が1つ済むたびに、聞いた分の印を外す(名前だけ済んだら色だけ残す)

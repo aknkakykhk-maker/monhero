@@ -7441,7 +7441,8 @@ function MonsterHeroGame() {
       if (!h) return;
       if (wanted()) stops.push(() => h.stop(0)); else h.stop(0);
     }); };
-    for (const cue of bq0Cues) {
+    for (const mark of bq0Cues) {
+      const [cue, wait, up] = String(mark).split('@'), more = Number(wait) || 0, louder = Number(up) || 0; // 「名前@ミリ秒@dB」 … その時間だけ後に・その分だけ大きく鳴らす(39-beat-quest-story-sound.jsx の beatQuestCueTimed)
       if (cue === 'window') file('se-xmas-door-creak', -16);
       if (cue === 'munch') { file('se-bq-k-teeth-1', -17); later(430, () => file('se-bq-k-teeth-2', -18)); } // もぐもぐ食べる音(戦いの音から)
       if (cue === 'steps') later(350, () => file('se-xmas-steps-wood', -15));
@@ -7458,7 +7459,7 @@ function MonsterHeroGame() {
         }).catch(() => {});
       });
       if (cue === 'whistle') file('se-xmas-wind-whistle', -9);
-      if (typeof BEAT_QUEST_CUE_SE !== 'undefined' && BEAT_QUEST_CUE_SE[cue]) BEAT_QUEST_CUE_SE[cue].forEach(([name, db, ms]) => later(ms, () => file(name, db)));
+      if (typeof BEAT_QUEST_CUE_SE !== 'undefined' && BEAT_QUEST_CUE_SE[cue]) BEAT_QUEST_CUE_SE[cue].forEach(([name, db, ms]) => later(ms + more, () => file(name, db + louder)));
       if (cue === 'sing') stops.push(Audio_.playBeatQuestPrologueVocal(wanted));
     }
     const stop = () => {
@@ -27856,7 +27857,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
               })}
             </div>
           )}
-          {typeof eventReplay.id==='string'&&eventReplay.id.startsWith('bq_')&&!storyStillImg?<BeatQuestStoryStand script={script} step={step}/>:null}
+          {typeof eventReplay.id==='string'&&eventReplay.id.startsWith('bq_')&&!storyStillImg?<BeatQuestStoryStand script={script} step={step} onEnd={next}/>:null}
           {/* 全身の絵の話し手(storyFigures・r1126-090 追記1)。置き場は真ん中のモンスターと同じ層(70-bootstrap.jsx の [data-story-monsters])。赤↔黒に替わると出し直す */}
           {storyFigures.length>0&&(
             <div data-story-monsters={storyFigures.length} data-story-figures="" data-story-figure-side={storyFigSide||undefined} aria-hidden="true" className="pointer-events-none" style={{top:'calc(env(safe-area-inset-top) + 6vh)'}}>

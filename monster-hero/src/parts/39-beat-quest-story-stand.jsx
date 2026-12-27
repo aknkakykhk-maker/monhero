@@ -4,6 +4,7 @@
 //     'foe' … その話のボス / 'foe2' … 今の戦いの2戦目の敵 / 'foe:BqMimic' … その敵 / 'foe:Mocchi:gold' … 金色 / stand:'auto' … ここから先は、話している人が立つ
 //   第1章は、stand の無い場面なら、話している人が自分で立つ(beatQuestStandFill)
 //   台本の行の joy:true … その行だけ、立っている子が光の中を前へ出てくる(相棒に選んだ直後・点検 N7)
+//   台本の行の big … 画面いっぱいの見せ場(39-beat-quest-story-big.jsx)
 //   台本の行の cut:'slide' … その行に入る時、幕が横へ流れて場面が替わる
 // 絵は今ある物だけ。みゅあは全身(表情つき)、王様は胸から上(下の窓で胸元が隠れるように下へ寄せる)
 const BEAT_QUEST_STAND_ART = Object.freeze({
@@ -62,13 +63,16 @@ const beatQuestStoryHurry = () => {
   run.forEach((a) => { try { a.finish(); } catch (_) { /* 終わりの無い動きは残す */ } });
   return true;
 };
-const BeatQuestStoryStand = ({ script, step }) => {
+const BeatQuestStoryStand = ({ script, step, onEnd }) => {
   const wide = useBeatQuestWideView(); // 横画面(縦横ボタンで回した横も)
   const line = script[step] || {}, ids = beatQuestStandAt(script, step), mood = (id) => { for (let i = step; i >= 0; i--) if (script[i] && script[i].who === id) return script[i].e || 'normal'; return 'normal'; };
-  const roll = Array.isArray(line.roll) ? line.roll : null; if (!ids.length && !line.cut && !roll) return null;
+  if (beatQuestBigOf(line) && ids.length) return <><style>{BEAT_QUEST_STAND_CSS}</style><BeatQuestStoryBig key={`big${step}`} script={script} step={step} ids={ids} onEnd={onEnd} /></>; // 画面いっぱいの見せ場(39-beat-quest-story-big.jsx)
+  const roll = Array.isArray(line.roll) ? line.roll : null; if (!ids.length && !line.cut && !roll && !line.act) return null;
+  const hops = beatQuestHopsOf(line), act = beatQuestActOf(line) || {}; // 跳ねる順と動き(39-beat-quest-story-act.jsx)
   return (<>
     <style>{BEAT_QUEST_STAND_CSS}</style>
-    {ids.length ? <div data-bq-stand={ids.length} data-wide={wide ? '' : undefined} data-mons={ids.every((id) => /^(mon|foe):/.test(id)) ? '' : undefined} data-joy={line.joy ? '' : undefined} aria-hidden="true">{ids.map((id) => { if (id.startsWith('foe:')) { const f = beatQuestStandFoe(id); return f ? <span key={id} className={`mon foe${f.tint ? ` ${f.tint}` : ''}`}><img src={f.src} alt="" draggable={false} /></span> : null; } if (id.startsWith('mon:')) { const sp = id.slice(4), m = (BEAT_QUEST_STORE.get().party.members || []).find((x) => !x.from && x.sp === sp) || { sp }; return <span key={id} className="mon"><BeatQuestBody m={m} size={360} className="art" /></span>; } const a = BEAT_QUEST_STAND_ART[id], now = line.who === id; return <span key={id} className={`${a.side}${now ? ' now' : line.who ? ' off' : ''}`}><img src={a.src(mood(id))} alt="" draggable={false} />{a.bell ? <i className="bell" /> : null}{a.beard ? <svg className="beard" viewBox="0 0 100 60" aria-hidden="true"><path d="M50 14C42 2 20 2 4 20c14-4 20 2 24 8 2 16 12 28 22 30 10-2 20-14 22-30 4-6 10-12 24-8C80 2 58 2 50 14Z" fill="#fffdf4" stroke="#8c7a62" strokeWidth="2.5" strokeLinejoin="round" /><path d="M50 14v10M38 30c2 8 5 14 9 19M62 30c-2 8-5 14-9 19" fill="none" stroke="#c9bda6" strokeWidth="2" strokeLinecap="round" /></svg> : null}</span>; })}</div> : null}
+    {ids.length ? <div data-bq-stand={ids.length} data-wide={wide ? '' : undefined} data-mons={ids.every((id) => /^(mon|foe):/.test(id)) ? '' : undefined} data-joy={line.joy ? '' : undefined} aria-hidden="true">{ids.map((id) => { if (id.startsWith('foe:')) { const f = beatQuestStandFoe(id); return f ? <span key={id} className={`mon foe${f.tint ? ` ${f.tint}` : ''}`}><img src={f.src} alt="" draggable={false} /></span> : null; } if (id.startsWith('mon:')) { const sp = id.slice(4), m = (BEAT_QUEST_STORE.get().party.members || []).find((x) => !x.from && x.sp === sp) || { sp }, hop = hops.indexOf(sp), move = act.sp === sp ? act.kind : ''; return <span key={hop >= 0 || move ? `${id}${step}` : id} className="mon" data-hop={hop >= 0 ? '' : undefined} data-dash={move === 'dash' ? '' : undefined} data-back={move === 'back' ? '' : undefined} style={hop >= 0 ? { '--hop': hop } : undefined}><BeatQuestBody m={m} size={360} className="art" /></span>; } const a = BEAT_QUEST_STAND_ART[id], now = line.who === id; return <span key={id} className={`${a.side}${now ? ' now' : line.who ? ' off' : ''}`}><img src={a.src(mood(id))} alt="" draggable={false} />{a.bell ? <i className="bell" /> : null}{a.beard ? <svg className="beard" viewBox="0 0 100 60" aria-hidden="true"><path d="M50 14C42 2 20 2 4 20c14-4 20 2 24 8 2 16 12 28 22 30 10-2 20-14 22-30 4-6 10-12 24-8C80 2 58 2 50 14Z" fill="#fffdf4" stroke="#8c7a62" strokeWidth="2.5" strokeLinejoin="round" /><path d="M50 14v10M38 30c2 8 5 14 9 19M62 30c-2 8-5 14-9 19" fill="none" stroke="#c9bda6" strokeWidth="2" strokeLinecap="round" /></svg> : null}</span>; })}</div> : null}
+    {hops.length || act.kind ? <style>{BEAT_QUEST_ACT_CSS}</style> : null}<BeatQuestStoryAct script={script} step={step} wide={wide} />
     {roll ? <BeatQuestCastRoll roll={roll} wide={wide} /> : null}
     {line.cut === 'slide' ? <i key={`cut${step}`} data-bq-cut aria-hidden="true" /> : null}
   </>);
@@ -76,6 +80,7 @@ const BeatQuestStoryStand = ({ script, step }) => {
 // 地図の札の「回想を読む」: 第0章を持つ話(1・6・9話)を終えた後だけ出す。読むだけで、進み具合には触れない
 const BeatQuestMapPrologue = ({ p, no }) => { const id = `bq_ch1_ep${no}_prologue`; return p && p.cleared.includes(no) && beatQuestPrologueNo(id) ? <PlateButton thin data-beat-quest-map-prologue onClick={() => beatQuestPlayStory(id, null)}>回想を読む</PlateButton> : null; };
 const BEAT_QUEST_STAND_CSS = `
+[data-event-story^="bq_"] [data-story-sheet]{transition:transform .28s ease-out}
 [data-bq-stand]{position:absolute;z-index:2;left:0;right:0;top:calc(var(--mh-sa-top,0px) + 92px);bottom:calc(var(--story-sheet-h,50vh) - 3px);overflow:hidden;pointer-events:none}
 [data-bq-stand] span{position:absolute;bottom:0;transition:filter .25s,transform .25s;transform-origin:50% 100%;animation:bqStandIn .4s ease-out both}
 [data-bq-stand] span img{display:block;width:100%;height:auto;filter:drop-shadow(0 3px 10px #2a140a80)}
@@ -90,7 +95,7 @@ const BEAT_QUEST_STAND_CSS = `
 [data-bq-stand] .bell{position:absolute;left:50%;top:41%;width:13%;aspect-ratio:1;translate:-50% 0;border-radius:50% 50% 46% 46%;background:radial-gradient(circle at 38% 30%,#fff3b8,#f3c13a 45%,#a8741a);box-shadow:0 0 0 2px #6d4611,0 -5px 0 -1px #c23b3b}
 [data-bq-stand] .beard{position:absolute;left:50%;top:31%;width:34%;translate:-50% 0}
 [data-bq-stand] .off{filter:brightness(.72)}[data-bq-stand] .now{transform:scale(1.025)}
-[data-event-story]:has([data-bq-stand],[data-bq-roll]) [data-story-banner]:not([data-story-banner-big]){top:calc(var(--mh-sa-top,0px) + var(--bq-ban,64px))!important;translate:0 max(0px,calc(50% - 38px))}
+[data-event-story]:has([data-bq-stand],[data-bq-roll],[data-bq-act]) [data-story-banner]:not([data-story-banner-big]){top:calc(var(--mh-sa-top,0px) + var(--bq-ban,64px))!important;translate:0 max(0px,calc(50% - 38px))}
 [data-bq-cut]{position:absolute;z-index:6;inset:0 -40%;pointer-events:none;background:linear-gradient(96deg,transparent 0,#20130a 12% 88%,transparent);transform:translateX(130%);animation:bqStandCut .62s cubic-bezier(.5,.05,.4,1) both}
 [data-bq-roll]{position:absolute;z-index:2;left:50%;top:calc(var(--mh-sa-top,0px) + 112px + (var(--mh-vh) - var(--story-sheet-h,50vh) - 112px)/2);transform:translate(-50%,-50%);width:min(calc(100% - 32px),372px);display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:10px;border:3px solid #a8853f;border-radius:12px;background:#0d1020f2;box-shadow:0 6px 0 #3a2a12,0 0 0 3px #1c140a}
 [data-bq-roll]>div{display:flex;flex-direction:column;align-items:center;gap:4px;min-width:0;padding:10px 4px 8px;border-radius:8px;background:#1d2440;animation:bqRollIn .38s calc(.25s + var(--i)*1.05s) cubic-bezier(.2,.8,.3,1.2) both}

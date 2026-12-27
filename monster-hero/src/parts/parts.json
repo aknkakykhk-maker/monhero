@@ -813,6 +813,14 @@
       "role": "ビートクエストのお話で人物を場面に立たせる層 BeatQuestStoryStand(台本の行の stand・cut)。絵は今ある物だけ。60-app.jsx のお話の画面から呼ぶ"
     },
     {
+      "file": "39-beat-quest-story-act.jsx",
+      "role": "ビートクエストのお話の動きの場面 BeatQuestStoryAct(台本の行の hop・act)。順に跳ねる・太鼓の上・麦からぴょこん・足あと。背景の絵を切り抜いて使う。39-beat-quest-story-stand.jsx から呼ぶ"
+    },
+    {
+      "file": "39-beat-quest-story-big.jsx",
+      "role": "ビートクエストのお話の、画面いっぱいの見せ場 BeatQuestStoryBig(台本の行の big・r1226-361)。3体が順番に跳ねて麦が色づく・仲間に加わった板が下りる。39-beat-quest-story-stand.jsx から呼ぶ"
+    },
+    {
       "file": "39-beat-quest-guide.jsx",
       "role": "ビートクエストの遊び方の案内(r1226-222・247・291): 段の表 BEAT_QUEST_TUTORIAL_STEPS・見た印とやめた印の保存・枠/矢印/吹き出し/「次へ」/「案内をやめる」の1つの部品 BeatQuestGuideSign・顔やライフを避けて置く計算 beatQuestGuidePlace・演奏の頭の説明。使い方はファイルの頭"
     },
