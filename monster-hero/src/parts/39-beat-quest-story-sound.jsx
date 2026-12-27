@@ -94,6 +94,9 @@ const BEAT_QUEST_BGM_EVEN = Object.freeze({ melo_first_clash: 1.1, melo_titans_m
 //   技の当たり・敵の攻撃・守り・EX・合体技・演出・戦利品・お話の1回の音は、全部 効果音の口を通るので、同じだけ上がる。技ごとの大きさのそろえ(BEAT_QUEST_BOUT_TRIM)は、口が 1.0 の時に波の山が 1.0 になる数。
 //   se 0.75 + 技が当たる間の戦いの曲(-8dB ＋ 音源のそろえ)を足しても、目盛り100どうしで 1.0 を超えない(音割れなし)。見張り: tools/mode/beat-quest-battle-loud-check.js
 const BEAT_QUEST_MIX = Object.freeze({ se: 0.75, bgm: 0.65, songs: Object.freeze(Object.fromEntries(Object.entries(BEAT_QUEST_BGM_EVEN).map(([id, db]) => [id, db - 8]))) });
+// 入口(ビートクエストの最初の画面)・クエストの画面・装備の間は、曲だけ控えめに(2026-12-28 社長 r1226-351「中くらいの大きさ」)。外の画面の曲(最初の設定で -58dB)と、地図・お話の曲(-24dB)の真ん中あたり。
+//   入る時は 1.5秒かけて大きくする。地図・お話・戦いへ進むと、上の決めへ替わる(選ぶのは 60-app.jsx)
+const BEAT_QUEST_MIX_GATE = Object.freeze({ ...BEAT_QUEST_MIX, songs: Object.freeze({ ...BEAT_QUEST_MIX.songs, [BEAT_QUEST_BGM.home]: -12, [BEAT_QUEST_BGM.gear]: -12 }), rise: 1.5 });
 let beatQuestChoosing = false, beatQuestSongVolume = 100; // 後ろは「モンヒロビートの曲」の目盛り(60-app.jsx が入れる・r1226-335)
 const beatQuestBgmEvenApply = () => { if (typeof Audio_ !== 'undefined' && Audio_ && Audio_.setBgmEven) { const on = beatQuestChoosing && !beatQuestViewScene; Audio_.setBgmEven(on ? BEAT_QUEST_BGM_EVEN : null, on ? 0.8 : 0.4, beatQuestSongVolume); } };
 const beatQuestSetSongVolume = (pct) => { beatQuestSongVolume = Number.isFinite(pct) ? pct : 100; beatQuestBgmEvenApply(); };

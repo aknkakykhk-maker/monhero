@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // ビートクエストの戦いの曲(3曲とムーの曲)が、同じ音量の目盛りで、演奏の曲と同じ大きさで鳴るか(2026-12-28 社長 r1226-324「演奏と同じ大きさ」)。
-//   node tools/mode/beat-quest-battle-loud-check.js [--root <別の版の場所>]
+//   node tools/mode/beat-quest-battle-loud-check.js [--root <別の版の場所>] [--only walk = ⑧だけ]
 //  本物の画面で、同じ曲を「技を選ぶ間の曲」と「演奏の曲」の2つの道で鳴らし、出口の波形を比べる。
 //  大きさの比べは、曲の中身を同じ高さの音へ差し替えて測る(曲のままだと、測る位置のわずかなずれで 0.8dB ぶれる)。音割れだけは曲のまま測る
 //  ① 目盛り 30・50・80・100 のどれでも、音量の曲線が同じ(音源の大きさをそろえる分 EVEN だけ大きい)・いちばん大きい所を 100 で鳴らしても波形が 1 を超えない
@@ -11,6 +11,7 @@
 //  ⑤ 環境音: ビートクエストの物だけゆるい曲線(最初の設定 34 で、前の 80 と同じ大きさ・0 は無音)。事件簿の環境音は前のまま
 //  ⑦ ビートクエストの中だけの大きさ(r1226-341「技の音も曲も、両方とも上げる」): 技の音の口と曲が、最初の設定(曲38・効果音34)で演奏に近い大きさ・0 は無音・目盛りを上げて小さくならない。
 //     技が当たる間の戦いの曲は埋もれさせない大きさ・目盛り100どうしで技の音と曲を足しても 1 を超えない。HOME へ戻ると前の大きさ
+//  ⑧ 画面を移る時(r1226-351): 入口の曲は控えめ(-12dB)・1.5秒かけて大きくなる。HOME → 入口 → 地図 → 入口 → HOME のどこでも、同じ曲の大きさがいきなり跳ねない・HOME へ出ると前の大きさ
 //  ⑥ お話で環境音だけの場面の「次へ」の音は、環境音より小さくなる所まで下げる(多くて 8dB)
 'use strict';
 const { passTitle } = require('../boot/pass-boot'), { eventStorySeed } = require('../boot/quiet-boot-seed'), path = require('path'), http = require('http'), fs = require('fs');
@@ -64,7 +65,8 @@ const open = async (browser, steady) => {
   const click = (s) => page.evaluate((x) => document.querySelector(x)?.click(), s); await closeAll();
   return { page, closeAll, click };
 };
-const toQuest = async (P) => { await P.click('[data-home-fac="rhythm"]'); await P.page.waitForSelector('[data-rhythm-mode-hub]', { timeout: 30000 }); await P.closeAll(); await P.click('[data-rhythm-mode-hub]'); await P.page.waitForSelector('[data-rhythm-hub]'); await P.closeAll(); await P.click('[data-rhythm-hub-story]'); await P.page.waitForSelector('[data-beat-quest-map]'); await P.closeAll(); await P.page.waitForTimeout(900); };
+const toQuest = async (P) => { await P.click('[data-home-fac="rhythm"]'); await P.page.waitForSelector('[data-rhythm-mode-hub]', { timeout: 30000 }); await P.closeAll(); await P.click('[data-rhythm-mode-hub]'); await P.page.waitForSelector('[data-rhythm-hub]'); await P.closeAll(); await P.click('[data-rhythm-hub-story]'); await P.page.waitForSelector('[data-beat-quest-map]'); await P.closeAll(); await P.page.waitForTimeout(900);
+  await P.page.evaluate(PLAY, ['monsuc_menu', 'bgm', 50, 25, 0.3]); }; // 画面を移った後の1曲目は、だんだん大きくなる(⑧)ので、測る前に1回流しておく
 const old = (pct) => 20 * Math.log10((pct / 100) ** 4 * 0.55);
 const same = async (browser, ids, pcts) => {
   const P = await open(browser, true); await toQuest(P); await P.page.evaluate(() => beatQuestSetChoosing(true));
@@ -113,9 +115,25 @@ const outside = async (browser) => {
   await P.page.evaluate(() => BEAT_QUEST_STORE.update((s) => ({ battle: { ...s.battle, over: 'win' } }))); await P.page.waitForTimeout(300); must(!await now(), '④ 戦いが終わったら、印が下りる');
   await P.page.close();
 };
+const walk = async (browser) => {
+  const P = await open(browser, true), db = (g) => 20 * Math.log10(Math.max(1e-5, g)); await P.page.evaluate(() => { Audio_.setBgmVolume(38); window.__w = []; setInterval(() => { const k = Audio_.currentBgmKey(); window.__w.push([performance.now(), k, Audio_.novelOutLevels().node.bgm]); }, 30); });
+  const at = async (name, go, sel, to, key) => { await P.page.evaluate(() => { window.__w.length = 0; }); await go(); await P.page.waitForSelector(sel, { timeout: 60000 }); await P.page.waitForTimeout(4200); await P.closeAll();
+    const w = await P.page.evaluate(() => window.__w), end = w[w.length - 1], jump = Math.max(0, ...w.slice(1).map((x, i) => (x[1] === w[i][1] && x[0] - w[i][0] < 60 && w[i][2] > 0.002 ? Math.min(...w.slice(i + 1, i + 3).map((y) => y[2])) - w[i][2] : 0)));
+    must(Math.abs(db(end[2]) - to) < 0.3 && (!key || end[1] === key), `⑧ ${name}: 曲の口 ${db(end[2]).toFixed(1)}dB(決め ${to.toFixed(1)}dB・${end[1]})`); return { w, end: end[2], jump }; };
+  // 1回だけの値は数えない(曲を鳴らし始める時に、口へ入れた行き先の値が、予約が効く前の一瞬だけ読める。まだ鳴っていない)
+  const back = () => P.page.evaluate(() => { const b = [...document.querySelectorAll('button')].find((x) => x.getClientRects().length && /戻る|クエストへ|入口へ/.test(`${x.innerText} ${x.getAttribute('aria-label') || ''}`)); if (b) b.click(); });
+  const full = 0.65 * (1 - 0.62 ** 3), gate = full * 10 ** (-12 / 20); await P.click('[data-home-fac="rhythm"]'); await P.page.waitForSelector('[data-rhythm-mode-hub]', { timeout: 60000 }); await P.closeAll(); await P.page.waitForTimeout(1500);
+  const smooth = (name, r) => must(r.jump < r.end * 0.12 + 0.004, `⑧ ${name}: 同じ曲の大きさが、いきなり跳ねない(30ミリ秒でいちばん大きい動き ${r.jump.toFixed(4)}・行き先 ${r.end.toFixed(4)})`);
+  const a = await at('入口', () => P.click('[data-rhythm-mode-hub]'), '[data-rhythm-hub]', db(gate), 'melo_emerald_rush'), rise = a.w.filter((x) => x[1] === 'melo_emerald_rush' && x[2] > gate * 0.1 && x[2] < gate * 0.9); smooth('入口', a);
+  must(rise.length > 10 && rise[rise.length - 1][0] - rise[0][0] > 900, `⑧ 入口の曲は、だんだん大きくなる(1割 → 9割に ${rise.length ? Math.round(rise[rise.length - 1][0] - rise[0][0]) : 0}ミリ秒)`);
+  smooth('地図', await at('曲の戻った場所の地図', async () => { await P.click('[data-rhythm-hub-story]'); await P.page.waitForSelector('[data-beat-quest-story-ep="2"]', { timeout: 60000, state: 'attached' }); await P.closeAll(); await P.click('[data-beat-quest-story-ep="2"]'); }, '[data-beat-quest]', db(full), 'original_home_2'));
+  await P.page.evaluate(() => [...document.querySelectorAll('button')].find((x) => /地図へ/.test(x.innerText))?.click()); await P.page.waitForSelector('[data-beat-quest-map]', { timeout: 60000 }); await P.closeAll(); // クリアした場所は、押すと敵の画面が開く
+  smooth('入口へ戻る', await at('入口へ戻る', back, '[data-rhythm-hub]', db(gate), 'melo_emerald_rush'));
+  await back(); await P.page.waitForSelector('[data-rhythm-mode-hub]', { timeout: 60000 }); await P.page.waitForTimeout(1500); smooth('HOME', await at('HOME へ出る', back, 'main.mh-home-scene', old(38))); await P.page.close();
+};
 (async () => {
   await new Promise((ok) => server.listen(0, ok));
   const browser = await require('playwright').chromium.launch({ executablePath: fs.existsSync('/opt/pw-browsers/chromium') ? '/opt/pw-browsers/chromium' : undefined, args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--autoplay-policy=no-user-gesture-required'] });
-  try { await Promise.all([same(browser, ['melo_first_clash', 'original_boss'], [30, 50, 80, 100]), same(browser, ['melo_titans_march', 'melo_fatebreaker'], [30, 50, 80, 100]), real(browser, Object.keys(FROM)), outside(browser)]); } catch (e) { bad++; console.log('NG: ' + String((e && e.message) || e).slice(0, 500)); }
+  try { if (argOf('--only') === 'walk') await walk(browser); else await Promise.all([same(browser, ['melo_first_clash', 'original_boss'], [30, 50, 80, 100]), same(browser, ['melo_titans_march', 'melo_fatebreaker'], [30, 50, 80, 100]), real(browser, Object.keys(FROM)), outside(browser), walk(browser)]); } catch (e) { bad++; console.log('NG: ' + String((e && e.message) || e).slice(0, 500)); }
   finally { await browser.close(); server.closeAllConnections(); server.close(); console.log(bad ? `NG ${bad}件` : 'すべて OK'); process.exit(bad ? 1 : 0); }
 })();

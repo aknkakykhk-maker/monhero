@@ -1576,8 +1576,12 @@ const Audio_ = (() => {
   };
   // ビートクエストの決め(questMix)を入れる・外す。効果音の口はすぐ替える。曲は、ここでは動かさない(HOME の曲のまま入ると、次の曲へ替わる前に一瞬だけ 30dB 大きくなる)。
   //   場面の曲を決めた後に settleQuestMix を呼び、同じ曲がそのまま続く時だけ、なめらかに合わせる。替わる曲は、鳴り始めから新しい大きさ
-  const setQuestMix = (mix) => { if (questMix === (mix || null)) return; questMix = mix || null; nvApplyBuses(); };
-  const settleQuestMix = (seconds = 0.8) => { if (bgmSource && bgmSourceKey && bgmSourceKey === currentKey && !previewSource && !bgmLowering && !standInLive()) easeTrackGain(resolveTrack(bgmSourceKey), seconds); };
+  //   決めが替わった後の1曲目は、mix.rise 秒(無ければ 0.8秒)かけて 0 から大きくする(入口・お話・戦いへ移る時に、いきなり大きく鳴り出さない・r1226-351)
+  let questRise = 0, riseEnd = 0;
+  const setQuestMix = (mix) => { if (questMix === (mix || null)) return; questMix = mix || null; questRise = questMix ? questMix.rise || 0.8 : 0; nvApplyBuses(); };
+  const riseTrackGain = (track) => { const sec = questRise; questRise = 0; if (!sec || !bgmGain || !audioCtx) return;
+    applyTrackGain(track); const to = bgmGain.gain.value; try { const at = audioCtx.currentTime; bgmGain.gain.cancelScheduledValues(at); bgmGain.gain.setValueAtTime(0, at); bgmGain.gain.linearRampToValueAtTime(to, at + sec); riseEnd = at + sec; } catch (e) { bgmGain.gain.value = to; } };
+  const settleQuestMix = (seconds = 1.5) => { if (bgmSource && bgmSourceKey && bgmSourceKey === currentKey && !previewSource && !bgmLowering && !standInLive() && !(audioCtx && audioCtx.currentTime < riseEnd)) easeTrackGain(resolveTrack(bgmSourceKey), seconds); };
   const setBgmScene = (scene) => {
     if (bgmScene === (scene || null)) return;
     bgmScene = scene || null;
@@ -1592,7 +1596,7 @@ const Audio_ = (() => {
     if (bgmSource && bgmSourceKey === key) return;
     stopOthers();
     const source = ctx.createBufferSource();
-    applyTrackGain(track);
+    applyTrackGain(track); riseTrackGain(track);
     const once = !!(bgmOnce && bgmOnce.key === key), scene = once ? null : onceFor(track);
     if (scene) {
       source.buffer = buffer;
@@ -1650,7 +1654,7 @@ const Audio_ = (() => {
     if (!long) { dropPrimedLong(); try { long = await openLongSong(ctx, entry); } catch (e) { if (!stale() && !(bgmOnce && bgmOnce.key === key)) noteBgmMiss(key); return; } }
     if (stale() || (bgmSource && bgmSourceKey === key) || !bgmGain) { long.release(); return; }
     stopOthers();
-    applyTrackGain(track);
+    applyTrackGain(track); if (questRise) bgmGain.gain.value = 0;
     const once = !!(bgmOnce && bgmOnce.key === key), scene = once ? null : onceFor(track);
     if (scene) {
       try { await long.ready(scene.run.pos); } catch (e) {}
@@ -1679,6 +1683,7 @@ const Audio_ = (() => {
       if (bgmSource !== holder) { long.release(); return; }
       if (unwanted()) { stopOthers(); return; }
     }
+    riseTrackGain(track);
     const t0 = long.playFrom(fromSec, bgmGain, () => { const f = holder.onended; if (f) f(); }, { loop: once ? false : track.loop !== false, loopFrom: track.loopTo ? track.loopFrom : headSkip, loopTo: track.loopTo });
     if (t0 === false) { stopOthers(); return; }
     if (ctx.state !== 'running') resumeAudioCtxNoWait();
