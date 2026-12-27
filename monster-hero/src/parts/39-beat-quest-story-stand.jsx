@@ -67,10 +67,10 @@ const BeatQuestStoryStand = ({ script, step, onEnd }) => {
   const wide = useBeatQuestWideView(); // 横画面(縦横ボタンで回した横も)
   const line = script[step] || {}, ids = beatQuestStandAt(script, step), mood = (id) => { for (let i = step; i >= 0; i--) if (script[i] && script[i].who === id) return script[i].e || 'normal'; return 'normal'; };
   if (beatQuestBigOf(line) && ids.length) return <><style>{BEAT_QUEST_STAND_CSS}</style><BeatQuestStoryBig key={`big${step}`} script={script} step={step} ids={ids} onEnd={onEnd} /></>; // 画面いっぱいの見せ場(39-beat-quest-story-big.jsx)
-  const roll = Array.isArray(line.roll) ? line.roll : null; if (!ids.length && !line.cut && !roll && !line.act) return null;
+  const roll = Array.isArray(line.roll) ? line.roll : null; const sheet = script[step - 1] && script[step - 1].big ? <style>{BEAT_QUEST_SHEET_BACK_CSS}</style> : null; if (!ids.length && !line.cut && !roll && !line.act) return sheet; // だれも立たない行でも、窓は戻す
   const hops = beatQuestHopsOf(line), act = beatQuestActOf(line) || {}; // 跳ねる順と動き(39-beat-quest-story-act.jsx)
   return (<>
-    <style>{BEAT_QUEST_STAND_CSS}</style>
+    <style>{BEAT_QUEST_STAND_CSS}</style>{sheet}
     {ids.length ? <div data-bq-stand={ids.length} data-wide={wide ? '' : undefined} data-mons={ids.every((id) => /^(mon|foe):/.test(id)) ? '' : undefined} data-joy={line.joy ? '' : undefined} aria-hidden="true">{ids.map((id) => { if (id.startsWith('foe:')) { const f = beatQuestStandFoe(id); return f ? <span key={id} className={`mon foe${f.tint ? ` ${f.tint}` : ''}`}><img src={f.src} alt="" draggable={false} /></span> : null; } if (id.startsWith('mon:')) { const sp = id.slice(4), m = (BEAT_QUEST_STORE.get().party.members || []).find((x) => !x.from && x.sp === sp) || { sp }, hop = hops.indexOf(sp), move = act.sp === sp ? act.kind : ''; return <span key={hop >= 0 || move ? `${id}${step}` : id} className="mon" data-hop={hop >= 0 ? '' : undefined} data-dash={move === 'dash' ? '' : undefined} data-back={move === 'back' ? '' : undefined} style={hop >= 0 ? { '--hop': hop } : undefined}><BeatQuestBody m={m} size={360} className="art" /></span>; } const a = BEAT_QUEST_STAND_ART[id], now = line.who === id; return <span key={id} className={`${a.side}${now ? ' now' : line.who ? ' off' : ''}`}><img src={a.src(mood(id))} alt="" draggable={false} />{a.bell ? <i className="bell" /> : null}{a.beard ? <svg className="beard" viewBox="0 0 100 60" aria-hidden="true"><path d="M50 14C42 2 20 2 4 20c14-4 20 2 24 8 2 16 12 28 22 30 10-2 20-14 22-30 4-6 10-12 24-8C80 2 58 2 50 14Z" fill="#fffdf4" stroke="#8c7a62" strokeWidth="2.5" strokeLinejoin="round" /><path d="M50 14v10M38 30c2 8 5 14 9 19M62 30c-2 8-5 14-9 19" fill="none" stroke="#c9bda6" strokeWidth="2" strokeLinecap="round" /></svg> : null}</span>; })}</div> : null}
     {hops.length || act.kind ? <style>{BEAT_QUEST_ACT_CSS}</style> : null}<BeatQuestStoryAct script={script} step={step} wide={wide} />
     {roll ? <BeatQuestCastRoll roll={roll} wide={wide} /> : null}
@@ -79,8 +79,9 @@ const BeatQuestStoryStand = ({ script, step, onEnd }) => {
 };
 // 地図の札の「回想を読む」: 第0章を持つ話(1・6・9話)を終えた後だけ出す。読むだけで、進み具合には触れない
 const BeatQuestMapPrologue = ({ p, no }) => { const id = `bq_ch1_ep${no}_prologue`; return p && p.cleared.includes(no) && beatQuestPrologueNo(id) ? <PlateButton thin data-beat-quest-map-prologue onClick={() => beatQuestPlayStory(id, null)}>回想を読む</PlateButton> : null; };
+// 大きい見せ場の次の行で、会話の窓を下から戻す。お話共通の「1.6秒かけて動く」(70-bootstrap.jsx)と同じ強さだと、後から置かれた方が勝って遅くなるので、強くしておく
+const BEAT_QUEST_SHEET_BACK_CSS = '[data-event-story] [data-story-sheet][data-story-sheet]{transition:transform .28s ease-out}';
 const BEAT_QUEST_STAND_CSS = `
-[data-event-story^="bq_"] [data-story-sheet]{transition:transform .28s ease-out}
 [data-bq-stand]{position:absolute;z-index:2;left:0;right:0;top:calc(var(--mh-sa-top,0px) + 92px);bottom:calc(var(--story-sheet-h,50vh) - 3px);overflow:hidden;pointer-events:none}
 [data-bq-stand] span{position:absolute;bottom:0;transition:filter .25s,transform .25s;transform-origin:50% 100%;animation:bqStandIn .4s ease-out both}
 [data-bq-stand] span img{display:block;width:100%;height:auto;filter:drop-shadow(0 3px 10px #2a140a80)}
