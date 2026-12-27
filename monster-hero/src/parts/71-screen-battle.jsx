@@ -37,6 +37,25 @@ const BATTLE_LANDSCAPE_CSS = `[data-enemy-intent],[data-enemy-intent-move],[data
 [data-battle-float-right] { left: auto !important; transform: none !important; }
 [data-battle-float-right="8"] { right: calc(${BATTLE_LANDSCAPE_HAND_W} + 8px) !important; }
 [data-battle-float-right="76"] { right: calc(${BATTLE_LANDSCAPE_HAND_W} + 76px) !important; }
+}
+/* 右の列が細い横画面(幅800まで)は、4つのボタンが1行に入らず「カードを選ぶ」の右端が切れていた(2026-12-27)。
+   「カードを選ぶ」を枚数の行の右へ上げ、山札・緊急・AUTO は下の行に同じ幅で並べる。それより広い横画面は1行のまま */
+@media (orientation: landscape) and (max-height: 520px) and (max-width: 800px) {
+[data-battle-hand] > div:has(> div > [data-battle-view-button]) { --mh-act-w: 120px; row-gap: 2px; column-gap: 4px; margin-bottom: 8px !important; }
+[data-battle-hand] > div:has(> div > [data-battle-view-button]) > div { display: contents; }
+[data-battle-hand] > div:has(> div > [data-battle-view-button]) > span:first-child { order: -2; flex: 0 0 calc(100% - var(--mh-act-w) - 4px) !important; }
+[data-battle-hand] > div:has(> div > [data-battle-view-button]) > div > :is([data-battle-action],[data-tactics-ex-pass]) { order: -1; flex: 0 0 var(--mh-act-w); min-width: 0; padding-left: 6px; padding-right: 6px; }
+[data-battle-hand] > div:has(> div > [data-battle-view-button]) > div > :not([data-battle-action],[data-tactics-ex-pass],:empty) { flex: 1 1 44px; justify-content: center; white-space: nowrap; padding-left: 2px; padding-right: 2px; }
+[data-battle-hand] > div:has(> div > [data-battle-view-button]) > div > :empty { display: none; }
+}
+/* 高さ320の画面は、選んで浮いた札が上のボタンの字にかかるので、ほかのすき間を詰めて場所を空ける */
+@media (orientation: landscape) and (max-height: 339px) and (max-width: 800px) {
+[data-battle-speed] > [data-battle-hand]:has(> div > div > [data-battle-view-button]) { padding-top: 1px; }
+[data-battle-hand] > div:has(> div > [data-battle-view-button]) { row-gap: 0; }
+[data-battle-hand]:has([data-battle-view-button]) > div:last-child { row-gap: 3px; }
+}
+@media (orientation: landscape) and (max-height: 520px) and (min-width: 640px) and (max-width: 800px) {
+[data-battle-hand] > div:has(> div > [data-battle-view-button]) { --mh-act-w: 140px; }
 }`;
 //
 // 【誰が攻撃を食らったか】
