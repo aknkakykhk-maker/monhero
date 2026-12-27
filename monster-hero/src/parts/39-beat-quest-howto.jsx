@@ -13,7 +13,7 @@ const BEAT_QUEST_HOWTO = Object.freeze([
   ]],
   ['戦い', [
     { id: 'order', name: '行動の順番', pic: 'order', t: () => 'すばやさの|高い順に|動きます。||画面の右上の顔が、|次に動く順番です' },
-    { id: 'pred', name: '予測ダメージ', pic: 'pred', t: () => '叩いた成績で|変わる、|ダメージの幅です。||「撃破」と出たら、|倒せるチャンスです。||数字を押すと、|くわしく見られます' },
+    { id: 'pred', name: '予測ダメージ', pic: 'pred', t: () => '叩いた成績で|変わる、|ダメージの幅です。||白い印は、|いつもの成績の|平均です。||「○%以上で撃破」は、|その成績で|倒せます' },
     { id: 'guard', name: '敵の番', pic: 'def', t: () => `「防御」は、|叩いた分だけ|防ぎます。||「何もしない」は、|そのまま受けて、|ライフとガッツが|${beatQuestHowtoPct(BEAT_QUEST_IDLE.hp)}戻ります` },
     { id: 'crit', name: 'クリティカル', pic: 'crit', t: () => `MARVELOUS が|${BEAT_QUEST_CRIT.from}%以上で|出る事があり、|${BEAT_QUEST_CRIT.sure}%以上なら|必ず出ます。||全部 MARVELOUS なら、|スーパークリティカルです` },
     { id: 'guts', name: 'ガッツ', pic: 'guts', t: () => `技を出すと|減ります。|1ラウンドごとに|${BEAT_QUEST_GUTS_REGEN}戻ります。||「ガッツをためる」と、|さらに${BEAT_QUEST_GUTS_REST}|戻ります` },
@@ -23,7 +23,7 @@ const BEAT_QUEST_HOWTO = Object.freeze([
     { id: 'ex', name: 'EX と合体技', pic: 'ex', t: () => 'ゲージが満タンで、|大技を撃てます。|撃った番も、|技を使えます。||2体か3体で|一緒に撃つと、|合体技になる|組み合わせが|あります' },
     { id: 'help', name: '回復と応援', pic: 'heal', t: () => '回復や応援の技も、|上手に叩くほど、|よく効きます。||敵の番にも|使えます' },
     { id: 'weak', name: '弱体', pic: 'debuff', t: () => '敵を弱らせる|技です。||敵の名前の下に|印が出ている間、|効きます' },
-    { id: 'brace', name: '大技の構え', pic: 'def', t: () => '敵が構えたら、|次は大技です。||守りの技か、|弱らせる技で|受け止めると、|ダメージが減り、|敵が弱ります' },
+    { id: 'brace', name: '大技の構え', pic: 'def', t: () => '構えたら、|次は大技です。||味方の番で、|先に守りの技か||弱らせる技を|使います。||受け止めると|ダメージが減り、|敵が弱ります' },
     { id: 'hate', name: 'ヘイト', pic: 'hate', t: () => '炎が多い味方ほど、|敵に狙われます。||「かばう」技は、|ほかの味方の|ダメージを|代わりに受けます' },
   ]],
   ['育てる', [
@@ -52,7 +52,7 @@ const BeatQuestHowtoPic = ({ x }) => {
     : BEAT_QUEST_HOWTO_ART[x.pic] ? <img src={BEAT_QUEST_HOWTO_ART[x.pic]} alt="" draggable={false} />
     : x.pic === 'judge' ? <dl>{['MARVELOUS', 'EXCELLENT', 'GREAT', 'GOOD', 'MISS'].map((k) => <React.Fragment key={k}><dt>{k}</dt><dd><i style={{ width: `${BEAT_QUEST_RATE_W[k] * 100}%` }} /></dd></React.Fragment>)}</dl>
     : x.pic === 'crit' ? <div className="cr"><b>CRITICAL!</b><em>×{BEAT_QUEST_CRIT.mul}</em><b className="s">SUPER</b><em>×{BEAT_QUEST_CRIT.superMul}</em></div>
-    : x.pic === 'pred' ? <div className="cr"><b>120〜240</b><em>撃破</em></div>
+    : x.pic === 'pred' ? <div className="pt"><p><small>ダメージ</small><b>212〜720</b></p><i><u /></i><p><small>平均 <strong>61%</strong></small><em>47%以上で撃破</em></p></div>
     : x.pic === 'guts' ? <div className="bar"><small>ガッツ</small><span><i style={{ width: '45%' }} /><i className="add" style={{ left: '45%', width: `${BEAT_QUEST_GUTS_REST}%` }} /></span><b>+{BEAT_QUEST_GUTS_REST}</b></div>
     : x.pic === 'ex' ? <div className="exs"><div className="exg"><b>EX</b><b>撃つ</b></div><div className="row">{face('Mocchi', 48)}<i>＋</i>{face('Tiger', 48)}</div></div>
     : x.pic === 'el' ? <div className="el"><p>{[...BEAT_QUEST_HOWTO_EL, BEAT_QUEST_HOWTO_EL[0]].map((e, i) => <React.Fragment key={i}>{i ? <i>▶</i> : null}{el(e)}</React.Fragment>)}</p><p>{el('light')}<i>◀▶</i>{el('dark')}</p><small>▶ の先が、得意な相手</small></div>
@@ -117,6 +117,7 @@ const BEAT_QUEST_HOWTO_CSS = `
 .bqhow .pic .bar{display:grid;grid-template-columns:auto 1fr auto;gap:8px;align-items:center;width:min(300px,100%);font-size:13px;font-weight:900}.bqhow .pic .bar span{position:relative;height:16px;background:#15100b;box-shadow:0 0 0 2px #7a5a34}.bqhow .pic .bar i{position:absolute;left:0;top:0;bottom:0;background:#b07a3a}.bqhow .pic .bar .add{background:#ffd23f}.bqhow .pic .bar b{font-size:20px;color:#ffd23f}
 .bqhow .pic .exs{display:grid;gap:14px;justify-items:center;width:100%}.bqhow .pic .exg{display:flex;justify-content:space-between;align-items:center;width:min(300px,100%);height:48px;padding:0 14px;box-sizing:border-box;background:#ff6fae;box-shadow:0 0 0 3px #fff,0 0 0 5px #1b0f05;transform:skewX(-6deg)}.bqhow .pic .exg b{font-size:20px;font-style:italic;color:#fff;-webkit-text-stroke:4px #1b0f05;paint-order:stroke}
 .bqhow .pic .el{display:grid;gap:10px;justify-items:center}.bqhow .pic .el p{display:flex;align-items:center;gap:6px;margin:0}.bqhow .pic .el i{font-style:normal;font-size:13px;color:#ffd23f}.bqhow .pic .el .e{display:grid;justify-items:center;gap:1px;font-size:11px;line-height:1.2;font-weight:900}.bqhow .pic .el small{font-size:11px;font-weight:700}
+.bqhow .pic .pt{display:grid;gap:7px;width:min(250px,94%)}.bqhow .pic .pt p{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin:0;font-size:13px;font-weight:900}.bqhow .pic .pt b{font-size:28px;line-height:1.1;color:#ffd95a;-webkit-text-stroke:4px #322018;paint-order:stroke}.bqhow .pic .pt strong{font-size:16px}.bqhow .pic .pt em{font-style:normal;font-size:14px;color:#ffe25c}.bqhow .pic .pt>i{position:relative;display:block;height:8px;background:linear-gradient(90deg,#4a2f1c 47%,#f0b93a 47%);box-shadow:0 0 0 2px #15100b}.bqhow .pic .pt u{position:absolute;left:61%;top:-5px;width:6px;height:18px;margin-left:-3px;background:#fff;box-shadow:0 0 0 2px #15100b}
 .bqhow .pic .rk{align-items:flex-end}.bqhow .pic .rk span{position:relative;display:block}.bqhow .pic .rk b{position:absolute;right:-4px;bottom:-2px;padding:0 5px;background:#15100b;color:#ffd23f;font-size:16px;line-height:22px}
 @container bqSheet (max-height:600px) and (max-aspect-ratio:1/1){.bqhow{gap:5px}.bqhow .names button{font-size:11px}.bqhow .bqnd{flex-basis:158px;zoom:.72}.bqhow .pic{flex-basis:112px;height:112px;zoom:1}.bqhow .pic{padding:4px}.bqhow .pic .act{width:72px;height:72px}.bqhow .pic dl{gap:1px 10px;font-size:11px}.bqhow .pic .el{gap:4px}.bqhow .pic .el .e{gap:0}.bqhow .pic .el .e svg{width:26px;height:26px}.bqhow .pic .el p{gap:4px}.bqhow .pic .exs{gap:6px}.bqhow .pic .exg{height:32px}.bqhow .page{gap:6px}.bqhow .tx b{font-size:13px}}
 @container bqSheet (min-aspect-ratio:1/1){.bqhow{grid-template:auto 1fr/minmax(0,1fr) minmax(0,1fr);gap:6px 10px}.bqhow .names button{font-size:12px}.bqhow .page{grid-area:1/2/3/3;gap:8px}.bqhow .bqnd{flex-basis:158px;zoom:.72}.bqhow .pic{flex-basis:114px;height:114px;padding:4px}.bqhow .pic .act{width:80px;height:80px}.bqhow .pic dl{gap:2px 10px;font-size:11px}.bqhow .pic .el{gap:4px}.bqhow .pic .el .e{gap:0}.bqhow .pic .el .e svg{width:26px;height:26px}.bqhow .pic .el p{gap:4px}.bqhow .pic .exs{gap:6px}.bqhow .pic .exg{height:32px}.bqhow .tx b{font-size:15px}}
