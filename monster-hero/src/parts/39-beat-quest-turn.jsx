@@ -2181,6 +2181,8 @@ const beatQuestTurnStart = ({ party, boss, tier = 2, carry = null, equip = null,
     const no = kind === 'boss' ? Number(/^bq_story_(\d+)$/.exec(boss.id)?.[1]) : boss.portNo;
     beatQuestPortBegin(st, no, pool, few, lap);
   }
+  // 宝箱の島(39-beat-quest-island.jsx)
+  if (st.armed && progression && ch === 3 && typeof beatQuestIslandBegin === 'function') beatQuestIslandBegin(st, kind === 'boss' ? Number(/^bq_story_(\d+)$/.exec(boss.id)?.[1]) : boss.islandNo, pool, few, lap);
   st.queue = beatQuestTurnOrder(st);
   return st;
 };
@@ -2199,10 +2201,11 @@ const beatQuestTurnNow = (st) => (st && !st.over && st.queue.length ? st.queue[0
 // 敵が使う技(決まった順で回す。予告に出す)
 const beatQuestFoeTechNow = (st) => {
   const ids = st.foe.techs; if (!ids.length) return null;
-  const hash = beatQuestHash(`${st.bossId}|${st.round}${st.armed && st.foe.acts % 2 ? '|2' : ''}`), pick = st.foe.set ? beatQuestFoeSetPick(st, st.foe.set, hash) : null, id = st.foe.port ? ids[st.foe.port.acts % ids.length] : pick ? pick.id : ids[hash % ids.length];
+  const hash = beatQuestHash(`${st.bossId}|${st.round}${st.armed && st.foe.acts % 2 ? '|2' : ''}`), pick = st.foe.set ? beatQuestFoeSetPick(st, st.foe.set, hash) : null, id = st.foe.port ? ids[st.foe.port.acts % ids.length] : st.foe.island ? ids[(st.round - 1) % ids.length] : pick ? pick.id : ids[hash % ids.length];
   const originals = beatQuestStoryFoeOriginals(st.bossId, st.foe.sp, st.foe.kind);
   const t = (originals && originals.find((x) => x.chartId === id)) || beatQuestTechById(st.foe.sp, id);
   if (st.foe.port && t) return beatQuestPortTech(st, t);
+  if (st.foe.island && t) return beatQuestIslandTech(st, t);
   const call = pick && t && st.foe.kind === 'boss' ? beatQuestFoeCall(st.bossId, id) : '';
   return pick && t ? { ...t, ...(call ? { name: call, bqRuleName: t.name } : {}), rank: st.foe.set.rows[id][0], power: st.foe.set.rows[id][1], best: pick.best } : t;
 };
@@ -2266,7 +2269,7 @@ const beatQuestHurtOf = (log, i) => (!log || log.k !== 'foe' ? 0 : Array.isArray
 const beatQuestTurnApply = (st0, perf, techId, act = null) => {
   const st = JSON.parse(JSON.stringify(st0));
   const now = beatQuestTurnNow(st); if (!now) return st;
-  const port = beatQuestPortBoss(st), seal = port?.seal;
+  const port = beatQuestPortBoss(st), seal = port?.seal, island = st.foe.island;
   if (seal && (now.who === 'ally' ? now.i === seal.i && techId === seal.id : act?.i === seal.i && act.techId === seal.id)) return st0;
   const p = perf && typeof perf === 'object' ? perf : { rate: perf, crit: false };
   const r = beatQuestEffOf(p.rate); // 効き目(成績そのものは log.rate に出す)
@@ -2353,10 +2356,11 @@ const beatQuestTurnApply = (st0, perf, techId, act = null) => {
       const a = Number.isFinite(m[kind]) ? m[kind] : m.atk;
       // 属性の相性(§13・会心や重撃と同じく装備の上限の外)。わざの属性 × 敵の属性。戦いの始めより前の状態(el が無い)は種族から
       const elMul = beatQuestElAtkMul(beatQuestTechElOf(t, m.el || beatQuestElOf(m.sp)), st.foe.el || beatQuestElOf(st.foe.sp), !!beatQuestFxOn(st.foe, 'elWeak'));
-      const dmg0 = finishHit(beatQuestAtkValue(a) * power * taken * ((t ? t.power : 10) / 20) * BEAT_QUEST_FORMULA.allyK * (beatQuestTechMul(p.rate, beatQuestStarsOf(t)) + beatQuestSaeOf(p)) * habitMul * gearMul * cheer * elMul * armMul);
+      const dmg0 = finishHit(beatQuestAtkValue(a) * power * taken * ((st.islandGear ? beatQuestIslandPower(st, m, t, p) : t ? t.power : 10) / 20) * BEAT_QUEST_FORMULA.allyK * (beatQuestTechMul(p.rate, beatQuestStarsOf(t)) + beatQuestSaeOf(p)) * habitMul * gearMul * cheer * elMul * armMul);
       // クリティカルは、弱い一撃の補いや敵の受ける割合まで入れた後の数に掛ける(画面の 1.3 倍どおりになる)
       const hit = crit2 && crit2.k > 0 ? Math.round(dmg0 * crit2.mul) : dmg0;
-      const dmg = port ? beatQuestPortDamage(st, hit, critHit) : hit;
+      // 島の仕掛けは直接の攻撃だけに掛ける。まねっこ短剣の追加分は、直前の一撃の量をそのまま足す
+      const dmg = (port ? beatQuestPortDamage(st, hit, critHit) : island && beatQuestPortAttack(t) ? beatQuestIslandDamage(st, hit) : hit) + (st.islandGear ? beatQuestIslandEcho(st, now.i, t) : 0);
       st.foe.hp = Math.max(0, st.foe.hp - dmg); st.dealt += dmg;
       if (!Array.isArray(st.rd)) st.rd = st.members.map(() => 0);
       st.rd[now.i] = (Number(st.rd[now.i]) || 0) + dmg;
@@ -2369,6 +2373,7 @@ const beatQuestTurnApply = (st0, perf, techId, act = null) => {
       beatQuestHateAdd(st, now.i, beatQuestHateGain(m.sp, beatQuestHateKind(t, st.log[st.log.length - 1])));
     }
     if (st.armed && t) { const hit = st.dealt - dealt0; beatQuestExGain(m, 'own', raw, t); beatQuestExAfterTech(st, now.i, hit); if (st.tl) beatQuestTalentAfter(st0, st, now.i, t, raw, hit); }
+    if (st.islandGear && t) beatQuestIslandPlayed(st, now.i, t, st.log[st.log.length - 1], p);
     if (port) beatQuestPortAfterAlly(st, now.i, t);
   } else {
     const t = beatQuestFoeTechNow(st); const target = beatQuestTechTarget(t);
@@ -2406,8 +2411,8 @@ const beatQuestTurnApply = (st0, perf, techId, act = null) => {
     const lesson = beatQuestLessonOf(st);
     const hurtOn = (m) => Math.round(beatQuestAtkValue(fa) * beatQuestDefFrac(m, kind, guard) * ((t ? t.power : 15) / 20) * BEAT_QUEST_FORMULA.foeK * weakMul * (1 - Math.min(90, beatQuestFxNum(m, 'defUp')) / 100) * (1 + foeHurt) * lesson.foeAtk * beatQuestElTakeMul(t?.portEl || st.foe.el || beatQuestElOf(st.foe.sp), m.el || beatQuestElOf(m.sp)));
     let aim = -1; const vs = st.members.map(() => 0); // vs … 1体ごとの受けたダメージ(かわした子は0・かばった子は代わりに受けた分も)
-    const quirk = st.armed ? beatQuestQuirkFoe(st, target !== 'all') : null, exFoe = st.armed ? beatQuestExFoe(st) : 1;
-    const hurtAt = (j) => (st.armed ? Math.round(hurtOn(st.members[j]) * beatQuestArmTake(st, j) * quirk.mul * exFoe * (t?.portMul || 1)) : hurtOn(st.members[j]));
+    const quirk = st.armed ? beatQuestQuirkFoe(st, target !== 'all') : null, exFoe = st.armed ? beatQuestExFoe(st) : 1, tide = island ? beatQuestIslandHarm(st) : 1;
+    const hurtAt = (j) => (st.armed ? Math.round(hurtOn(st.members[j]) * beatQuestArmTake(st, j) * quirk.mul * exFoe * (t?.portMul || 1) * tide) : hurtOn(st.members[j]));
     // 全体の技: 1体に当たる分は、1体を狙う技の 1/3
     // かばう(r1216-001 タンク型): ほかの子への分の v% を、かばう子(生きている・いちばん数字の大きい子)が代わりに受ける。記録の v は、受けたダメージ(vs)の合計
     let covered = 0;
@@ -2427,6 +2432,7 @@ const beatQuestTurnApply = (st0, perf, techId, act = null) => {
     Object.assign(foeLog, { v: vs.reduce((n, v) => n + v, 0), vs, h1: st.members.map((m) => m.hp) }); // h1 … 当たった直後のライフ(ラウンドの終わりの回復が入る前)
     if (st.armed) { if (st.tl) beatQuestTalentFoeDone(st0, st, raw, !pre); beatQuestArmFoeDone(st); st.members.forEach((x) => beatQuestExGain(x, 'guard', raw)); if (quirk.say || ev.length) foeLog.quirk = [...(quirk.say ? [quirk.say] : []), ...ev]; }
     if (st.foe.port) beatQuestPortAfterFoe(st, foeLog);
+    if (st.islandGear) beatQuestIslandAfterFoe(st, foeLog);
   }
   if (st.armed) beatQuestExFlush(st);
   st.queue.shift();
@@ -2442,7 +2448,9 @@ const beatQuestTurnApply = (st0, perf, techId, act = null) => {
     else if (!st.queue.length) {
       beatQuestHateRoundEnd(st);
       if (port) beatQuestPortRoundEnd(st);
+      if (island) beatQuestIslandRoundEnd(st);
       if (st.armed) beatQuestArmRoundEnd(st);
+      if (st.islandGear) beatQuestIslandGearRoundEnd(st);
       st.round += 1; st.queue = beatQuestTurnOrder(st);
       beatQuestFoeFxRoundEnd(st); beatQuestAllyFxRoundEnd(st);
       if (!st.armed) st.members.forEach((m) => { if (Number.isFinite(m.guts)) m.guts = Math.min(BEAT_QUEST_GUTS_MAX, m.guts + Math.round(BEAT_QUEST_GUTS_REGEN * ((m.fx && m.fx.gutsUp) || 1))); });
@@ -2500,7 +2508,7 @@ const beatQuestRunPlan = ({ party, boss, seed = 1 }) => {
     const songId = beatQuestMinionSongOf(sp);
     // 手下・2戦目の強さの元(boss.crowd があればそれ)。物語の山場だけを強くした話(80-screen-rhythm-quest.jsx の beatQuestStoryBossOf)で、手下まで硬くして遠征が長くならないように
     const c = boss.crowd && Number.isFinite(boss.crowd.hp) && Number.isFinite(boss.crowd.atk) ? boss.crowd : boss;
-    return { kind, id: `${kind}-${sp}`, ...(BEAT_QUEST_PORT_FOES[storyNo] ? { portNo: storyNo } : {}), sp, name: (m && m.name) || sp, songId, hp: Math.round(c.hp * k.hp), atk: Math.round(c.atk * k.atk * 100) / 100, speed: beatQuestSpeedOf(sp, 1) + k.speed };
+    return { kind, id: `${kind}-${sp}`, ...(BEAT_QUEST_PORT_FOES[storyNo] ? { portNo: storyNo } : {}), ...(typeof BEAT_QUEST_ISLAND_FOES === 'object' && BEAT_QUEST_ISLAND_FOES[storyNo] ? { islandNo: storyNo } : {}), sp, name: (m && m.name) || sp, songId, hp: Math.round(c.hp * k.hp), atk: Math.round(c.atk * k.atk * 100) / 100, speed: beatQuestSpeedOf(sp, 1) + k.speed };
   };
   const foes = [mk('minion'), mk((own && BEAT_QUEST_STORY_MINIONS[storyNo].second) || beatQuestRunSecondKind(rnd())), mk('boss')];
   // 第120話のムーは山場1体分。山場だけの再戦でも魔王ムーから始める。

@@ -70,7 +70,7 @@ function setup(team, rate, seed) {
       const g = lap ? Q.beatQuestLapExp({kind,no,rate,fade:Q.beatQuestExpFade(st,no),mul}) : Q.beatQuestFightExp(st,kinds);
       exp += g;
       if (lap) shared += Q.beatQuestSharedOf(g);
-      const item = (lap ? Q.beatQuestLapRoll : Q.beatQuestFarmRoll)({kind,no,chapter:2,owned,usable,mul},rnd);
+      const item = (lap ? Q.beatQuestLapRoll : Q.beatQuestFarmRoll)({kind,no,chapter:no > 20 ? 3 : 2,owned,usable,mul},rnd);
       shard += item.shard;
       for (const w of item.arms) {
         const old = weapons.get(w.form);
@@ -133,7 +133,8 @@ function fight(c,no,rate,seed,lap,auto = false,asStory = null) {
   return {kinds,opened,spout,untied,startStats,win:b.over === 'win',turns,bossTurns,hp:Math.round(100 * avgHp(b.members))};
 }
 const avgHp = (members) => sum(members.map(m => Math.max(0,m.hp)/m.hpMax))/members.length;
-function run(plan,rate) {
+// collect … 第20話の周回まで終えた隊を渡す(第3章の計測が続きに使う)。省略可
+function run(plan,rate,collect = null) {
   const cells = Array.from({length:10},() => []);
   parties.forEach((team,i) => {
     const c = setup(team,rate,i*7919+13);
@@ -152,6 +153,7 @@ function run(plan,rate) {
       cells[k].push({...info,force,story,lap,auto,same});
       for (let n=0;n<count;n++) c.grow(no,true,lap.kinds);
     });
+    if (collect) collect(c);
   });
   return cells.map((a,k) => ({ no:k+11, laps:a[0].laps, lv:a[0].lv, shared:a[0].shared, force:median(a.map(x=>x.force)),
     story:a.filter(x=>x.story.win).length, lap:a.filter(x=>x.lap.win).length,
@@ -164,7 +166,8 @@ function run(plan,rate) {
 }
 // 話ごとの比較と別に、負けた所で打ち切る。目安や半分の周回も1周ごとに戦って勝った分だけ持ち越す。
 // 同じ隊・同じ試行なら3つの周回計画で出会う相手は同じ。2周目以降は別の相手の並びにする。
-function through(plan,rate) {
+// collect … 一度も負けずに港を出た隊だけを渡す。省略可
+function through(plan,rate,collect = null) {
   const trials = 5, total = trials * parties.length;
   const episodes = plan.map((laps,i) => ({ no:i+11, laps, entered:0, cleared:0, after:0, wonLaps:0 }));
   const losses = [];
@@ -185,6 +188,7 @@ function through(plan,rate) {
       e.after++;
     }
     assert.equal(c.info().laps,sum(plan));
+    if (collect) collect(c,i,j);
   });
   for (const [i,e] of episodes.entries()) {
     assert.equal(e.entered,i ? episodes[i-1].after : total);
@@ -194,9 +198,12 @@ function through(plan,rate) {
   assert.equal(episodes.at(-1).after + losses.length,total);
   return {trials,total,episodes,losses};
 }
-const data = { parties, plans, results:[] }, sequential = process.argv.includes('--through');
-for (const [label,plan] of Object.entries(plans)) for (const rate of [60,80,95]) {
-  const result = sequential ? through(plan,rate/100) : {episodes:run(plan,rate/100)};
-  data.results.push({label,rate,...result});
+module.exports = { parties, plans, run, through, avg, median };
+if (require.main === module) {
+  const data = { parties, plans, results:[] }, sequential = process.argv.includes('--through');
+  for (const [label,plan] of Object.entries(plans)) for (const rate of [60,80,95]) {
+    const result = sequential ? through(plan,rate/100) : {episodes:run(plan,rate/100)};
+    data.results.push({label,rate,...result});
+  }
+  console.log(JSON.stringify(data,null,2));
 }
-console.log(JSON.stringify(data,null,2));

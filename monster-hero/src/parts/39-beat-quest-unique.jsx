@@ -9,20 +9,26 @@ const BEAT_QUEST_UQ_ART = Object.freeze({ u_bell: 'uniqBell', u_stick: 'uniqStic
   u_spear: 'uniqSpear', u_axe: 'uniqAxe', u_fan: 'uniqFan', u_gauntlet: 'uniqGauntlet', u_tome: 'uniqTome', u_greatsword: 'uniqGreatsword', u_baton: 'uniqBaton' });
 // 大きい名前を2行にする時の、折る所。決めた3つのほかは、最後の「の」のあと(「根しばりの/戦斧」)。「の」の無い名前は折らない
 const BEAT_QUEST_UQ_NAME_BREAK = Object.freeze({ u_spear: 'まんぷく', u_greatsword: '歌をのむ', u_tome: '消えない' });
-const beatQuestUqNameParts = (id) => { const { name } = BEAT_QUEST_UNIQUES[id], head = BEAT_QUEST_UQ_NAME_BREAK[id] || name.slice(0, name.lastIndexOf('の') + 1); return head && name.startsWith(head) ? [head, name.slice(head.length)] : [name]; };
-const beatQuestUqList = () => Object.keys(BEAT_QUEST_UNIQUES).filter((id) => Object.hasOwn(BEAT_QUEST_UQ_ART, id));
+// 島の専用10本(39-beat-quest-island-arm.jsx)は、第3章を試す間だけ、その話のクリア後に1本ずつ開く。上の印とは別
+const beatQuestUqIsland = (id) => (typeof BEAT_QUEST_ISLAND_UNIQUES === 'object' && Object.hasOwn(BEAT_QUEST_ISLAND_UNIQUES, String(id)) ? BEAT_QUEST_ISLAND_UNIQUES[id] : null);
+const beatQuestUqIslandList = (story) => (typeof beatQuestIslandRecipes === 'function' ? beatQuestIslandRecipes(story) : []);
+const beatQuestUqRow = (id) => beatQuestUqIsland(id) || (Object.hasOwn(BEAT_QUEST_UNIQUES, String(id)) ? BEAT_QUEST_UNIQUES[id] : null);
+const beatQuestUqNameParts = (id) => { const { name } = beatQuestUqRow(id), head = BEAT_QUEST_UQ_NAME_BREAK[id] || name.slice(0, name.lastIndexOf('の') + 1); return head && name.startsWith(head) ? [head, name.slice(head.length)] : [name]; };
+const beatQuestUqArtList = () => Object.keys(BEAT_QUEST_UNIQUES).filter((id) => Object.hasOwn(BEAT_QUEST_UQ_ART, id));
+// story を渡すと、いま作れる物だけ。渡さなければ絵のある第1章の10本
+const beatQuestUqList = (story = null) => (story ? [...(beatQuestUqOn() && beatQuestCraftOpen(story, 'L') ? beatQuestUqArtList() : []), ...beatQuestUqIslandList(story)] : beatQuestUqArtList());
 // 専用武器なら表の1行。絵のまだ無い物・知らない物は null(ふつうの武器として見せる)
-const beatQuestUqOf = (w) => (w && Object.hasOwn(BEAT_QUEST_UQ_ART, String(w.uniq)) ? beatQuestUniqueOf(w) : null);
-const beatQuestUqArt = (w) => (beatQuestUqOf(w) ? BEAT_QUEST_MAT_ART[BEAT_QUEST_UQ_ART[w.uniq]] : '');
+const beatQuestUqOf = (w) => (w && beatQuestUqIsland(w.uniq) ? beatQuestIslandUniqueOf(w) : w && Object.hasOwn(BEAT_QUEST_UQ_ART, String(w.uniq)) ? beatQuestUniqueOf(w) : null);
+const beatQuestUqArt = (w) => (beatQuestUqOf(w) && Object.hasOwn(BEAT_QUEST_UQ_ART, w.uniq) ? BEAT_QUEST_MAT_ART[BEAT_QUEST_UQ_ART[w.uniq]] : '');
 // 開くのは第10話の後
-const beatQuestUqOpen = (story) => beatQuestUqOn() && beatQuestCraftOpen(story, 'L');
+const beatQuestUqOpen = (story) => beatQuestUqList(story || {}).length > 0;
 // 要る物の並び [{ id, need, have }]。形は beatQuestCraftNeeds と同じ
-const beatQuestUqNeeds = (s, id) => { const ids = Object.hasOwn(BEAT_QUEST_UNIQUES, id) ? beatQuestMatsOf('', BEAT_QUEST_UNIQUES[id].ep) : null; return ids ? beatQuestNeedRows(s, [[ids[1], BEAT_QUEST_UQ_COST.loot], ['shard', BEAT_QUEST_UQ_COST.shard]]) : null; };
-const beatQuestUqMake = (id, uid = '') => { const { form } = BEAT_QUEST_UNIQUES[id]; return { uid, form, rarity: 'R', tier: beatQuestArmRank(form, 'R'), plus: 0, dup: 0, uniq: id }; };
+const beatQuestUqNeeds = (s, id) => { const row = beatQuestUqRow(id), ids = row ? beatQuestMatsOf('', row.ep) : null; return ids ? beatQuestNeedRows(s, [[ids[1], BEAT_QUEST_UQ_COST.loot], ['shard', BEAT_QUEST_UQ_COST.shard]]) : null; };
+const beatQuestUqMake = (id, uid = '') => { const { form } = beatQuestUqRow(id); return { uid, form, rarity: 'R', tier: beatQuestArmRank(form, 'R'), plus: 0, dup: 0, uniq: id }; };
 // 1本作る。{ arms, farm } か、できない時 null。うっかり分解しないよう、鍵をかけて渡す
-const beatQuestUqCraft = (s, id, uid) => (beatQuestUqOn() && beatQuestUqList().includes(id) ? beatQuestCraftPay(s, beatQuestUqNeeds(s, id), () => beatQuestArmDress({ ...beatQuestUqMake(id, uid), lock: true, isNew: true })) : null);
+const beatQuestUqCraft = (s, id, uid) => ((beatQuestUqOn() && beatQuestUqArtList().includes(id)) || (s.storyOk === true && beatQuestUqIslandList(s.story).includes(id)) ? beatQuestCraftPay(s, beatQuestUqNeeds(s, id), () => beatQuestArmDress({ ...beatQuestUqMake(id, uid), lock: true, isNew: true })) : null);
 // 1体に1本まで。その枠へ持たせると、ほかの枠の専用武器と重なるか
 const beatQuestUqClash = (wield, arms, key, slot, uid) => {
-  const at = (u) => beatQuestUniqueOf(arms.items.find((x) => x.uid === u)); if (!uid || !at(uid)) return false;
+  const at = (u) => { const w = arms.items.find((x) => x.uid === u); return beatQuestUniqueOf(w) || (w && beatQuestUqIsland(w.uniq) ? beatQuestIslandUniqueOf(w) : null); }; if (!uid || !at(uid)) return false;
   return (Object.hasOwn(wield || {}, key) ? wield[key] : []).some((u, i) => i !== slot && !!u && u !== uid && !!at(u));
 };

@@ -73,6 +73,17 @@ const beatQuestIslandDamage = (st, hit) => {
   }
   return Math.round(hit * k);
 };
+// EXの確定記録を読む。攻撃の部品を持つ一撃だけが砂・荷札・弓に届く。威力の倍率は直接の技だけのまま。
+const beatQuestIslandEx = (st) => {
+  const p = beatQuestIslandBoss(st), log = st.log[st.log.length - 1];
+  if (!p || log?.k !== 'ex') return;
+  const { hit, of } = beatQuestExPartsOf(st, log.list.map((x) => x.i)), attacks = (parts) => (parts || []).some(([id]) => id === 'hit');
+  const best = Math.max(hit && attacks(hit.c.parts) ? log.cv || 0 : 0, ...log.list.map((x) => (attacks(of(x.i)) ? x.v : 0)));
+  if (!(best > 0)) return;
+  if (p.no === 21) p.sand = st.round;
+  if (p.no === 27 && st.round % 3 === 2) p.tag = st.round + 1;
+  if (p.no === 28 && best >= 450) p.loose = true;
+};
 const beatQuestIslandHarm = (st) => {
   const p = beatQuestIslandBoss(st), r = st.round;
   switch (p?.no) {

@@ -619,6 +619,7 @@ const beatQuestExUse = async (list) => {
     if (!s.battle || s.battle.over) return null;
     const next = beatQuestExFire(s.battle, list); if (next === s.battle) return null;
     if (next.foe.port) beatQuestPortEx(next);
+    if (next.foe.island) beatQuestIslandEx(next);
     const log = next.log[next.log.length - 1], got = beatQuestComboLearn(s.combo, next, log); out = { ok: true, combo: log.combo || '', fresh: got.fresh && !s.combo.locked };
     return { ...beatQuestTurnResolve(s, next.over ? beatQuestRunSettle(next) : next), ...(s.combo.locked ? {} : { combo: got.book }) };
   });
@@ -1059,7 +1060,9 @@ const BEAT_QUEST_STORY_FOES = Object.freeze({
 // 章の一覧(data/assistants.js の beatQuestStoryChapters)と、通し番号 → { ch, ep, base }(base … その章の前までの話の数)
 const beatQuestStoryChapterAll = () => (typeof beatQuestStoryChapters === 'function' ? beatQuestStoryChapters() : (typeof BEAT_QUEST_STORY_CH1 === 'object' && BEAT_QUEST_STORY_CH1 ? [BEAT_QUEST_STORY_CH1] : []));
 // 遊べる最後の章(体験版の印 BEAT_QUEST_TRIAL_LAST_CHAPTER・39-beat-quest.jsx)。撮る道具・検査だけ window.__mhBeatQuestAllChapters = true で全部の章(tools/mode/beat-quest-ch2-flow-shots.js)
-const beatQuestLastChapter = () => ((typeof window !== 'undefined' && window.__mhBeatQuestAllChapters) || typeof BEAT_QUEST_TRIAL_LAST_CHAPTER === 'undefined' || !Number.isFinite(BEAT_QUEST_TRIAL_LAST_CHAPTER) ? Infinity : beatQuestPortTryOn() ? 2 : BEAT_QUEST_TRIAL_LAST_CHAPTER);
+const beatQuestLastChapter = () => ((typeof window !== 'undefined' && window.__mhBeatQuestAllChapters) || typeof BEAT_QUEST_TRIAL_LAST_CHAPTER === 'undefined' || !Number.isFinite(BEAT_QUEST_TRIAL_LAST_CHAPTER) ? Infinity : beatQuestIslandTryOn() ? 3 : beatQuestPortTryOn() ? 2 : BEAT_QUEST_TRIAL_LAST_CHAPTER);
+// 港町と宝箱の島は、章の中の番号でなく通算の話数で出す(地図・周回・結果で同じ数にそろえる)
+const beatQuestThroughNo = (chapter) => chapter === 2 || chapter === 3;
 // 遊べる章だけ(体験版は BEAT_QUEST_TRIAL_LAST_CHAPTER まで・39-beat-quest.jsx)。閉じた章の話・修行の場・地図のタブはここに無いので出ない
 const beatQuestStoryChapterList = () => { const last = beatQuestLastChapter(); return beatQuestStoryChapterAll().filter((c) => c && c.chapter <= last); };
 // 体験版のあいだか(社長 12/15「入口と帯に付ける」): 閉じた章があるあいだだけ真。第2章を開けたら(BEAT_QUEST_TRIAL_LAST_CHAPTER を上げたら)消える
@@ -1284,7 +1287,7 @@ const beatQuestLiveStoryOf = (id) => {
     }
   }
   // 物語の題札は章内の番号。見出しには地図・周回と同じ通算の話数も添える。
-  const title = at.ch.chapter === 2 ? `第2章 第${ep.no}話（通算${no}話）～${ep.title}～` : `ビートクエスト 第${at.ch.chapter}章 第${ep.no}話 ～${ep.title}～`;
+  const title = beatQuestThroughNo(at.ch.chapter) ? `第${at.ch.chapter}章 第${ep.no}話（通算${no}話）～${ep.title}～` : `ビートクエスト 第${at.ch.chapter}章 第${ep.no}話 ～${ep.title}～`;
   return { id, title, script, noEnding: true, ...(m[2] === 'end' ? { replayId: beatQuestStoryIdOf(no) } : {}) };
 };
 // お話を流して、閉じたら after を呼ぶ(60-app.jsx が window.mhBeatQuestPlayStory を置く。無いときはすぐ after)
@@ -2125,14 +2128,14 @@ const BeatQuestRoadMap = ({ road, base, ch, p, cur, setSel, starter, party, onNe
   const skip = () => { if (play) setPlay({ ...play, phase: 'go' }); else stop(); };
   const m = beatQuestFieldParty(party, starter).members[0], allDone = road.every((r) => cleared.includes(base + r.ep));
   return <div className="mhbq-map-area road-map" data-beat-quest-map-area data-beat-quest-road>
-    <div className="road-dots" role="group" aria-label="話を選ぶ">{road.map((r) => { const e = base + r.ep, open = p ? beatQuestStoryOpenNo(p, e) : false, clear = cleared.includes(e); return <button key={e} type="button" aria-label={`第${ch.chapter === 2 ? e : r.ep}話`} aria-pressed={no === e} className={clear ? 'done' : open ? 'open' : 'lock'} onClick={() => setSel({ ep: e })}><b>{ch.chapter === 2 ? e : r.ep}</b></button>; })}</div>
+    <div className="road-dots" role="group" aria-label="話を選ぶ">{road.map((r) => { const e = base + r.ep, open = p ? beatQuestStoryOpenNo(p, e) : false, clear = cleared.includes(e); return <button key={e} type="button" aria-label={`第${beatQuestThroughNo(ch.chapter) ? e : r.ep}話`} aria-pressed={no === e} className={clear ? 'done' : open ? 'open' : 'lock'} onClick={() => setSel({ ep: e })}><b>{beatQuestThroughNo(ch.chapter) ? e : r.ep}</b></button>; })}</div>
     <div className="road-view" ref={box} onScroll={onScroll} onPointerDown={skip}>
       <div className="road-world" ref={world} style={{ opacity: p ? undefined : 0, width: road.length * size.step + size.step * 0.8 }}>
         {road.map((r, i) => <BeatQuestRoadTile road={ch.chapter} key={r.ep} n={r} i={i} size={size} near={Math.abs(i - view) <= 1 || Math.abs(i - idx) <= 1} clear={cleared.includes(base + r.ep) && !(play && play.no === base + r.ep)} reveal={!!(play && play.phase === 'back' && play.no === base + r.ep)} />)}
         {size.step && BEAT_QUEST_ROAD_NEXT[ch.chapter] ? <BeatQuestRoadTile road={ch.chapter} n={BEAT_QUEST_ROAD_NEXT[ch.chapter]} i={road.length} size={size} near={view >= road.length - 2} clear={allDone} reveal={false} /> : null}
         {size.step ? road.map((r, i) => { const e = base + r.ep, open = p ? beatQuestStoryOpenNo(p, e) : false, clear = cleared.includes(e), on = !!(cur && cur.ep === e), info = ch.episodes.find((x) => x.no === r.ep), sp = r.train ? beatQuestTrainSpot(r.train) : null, spOpen = sp ? beatQuestTrainOpen(p, sp) : false;
           return <React.Fragment key={r.ep}>
-            <button type="button" data-beat-quest-story-ep={e} data-open={open ? '1' : undefined} data-done={clear ? '1' : undefined} aria-pressed={on} className={`road-sign${clear ? ' done' : open ? ' open' : ' lock'}`} style={{ left: spotX(i) + size.step * 0.02 }} onClick={() => setSel({ ep: e })}><small>第{ch.chapter === 2 ? e : r.ep}話{clear ? ' クリア' : open ? '' : ' 未解放'}</small><b>{open || clear ? info.title : '？？？'}</b></button>
+            <button type="button" data-beat-quest-story-ep={e} data-open={open ? '1' : undefined} data-done={clear ? '1' : undefined} aria-pressed={on} className={`road-sign${clear ? ' done' : open ? ' open' : ' lock'}`} style={{ left: spotX(i) + size.step * 0.02 }} onClick={() => setSel({ ep: e })}><small>第{beatQuestThroughNo(ch.chapter) ? e : r.ep}話{clear ? ' クリア' : open ? '' : ' 未解放'}</small><b>{open || clear ? info.title : '？？？'}</b></button>
             {sp ? <button type="button" data-beat-quest-train={r.train} data-open={spOpen ? '1' : undefined} aria-pressed={!!(cur && cur.train === r.train)} className={`road-train${spOpen ? ' open' : ' lock'}`} style={{ left: i * size.step + Math.min(size.step * 0.76, size.step / 2 + size.vw / 2 - 86) }} onClick={() => setSel({ train: r.train })}><small>{spOpen ? '修行の場' : '修行(未解放)'}</small><b>{sp.name}</b></button> : null}
           </React.Fragment>; }) : null}
         {size.step ? <button type="button" className={`road-end${allDone ? ' open' : ''}`} style={{ left: road.length * size.step + size.step * 0.4 }} disabled={!allDone || !onNextChapter} onClick={onNextChapter || undefined}><small>{allDone ? '道はつづく' : 'この先'}</small><b>第{ch.chapter + 1}章へ{allDone && onNextChapter ? ' ▶' : ''}</b></button> : null}
@@ -2306,9 +2309,9 @@ const BeatQuestMapScreen = ({ tier, party, trainDaily, adventureEquip, starter, 
           <div className="row">
             {epOpen && foe ? <img className="face" src={beatQuestFaceSrc(foe.look || foe.sp)} alt="" draggable={false} /> : <span className="face none" aria-hidden="true">?</span>}
             <div className="txt">
-              <small>第{ch.chapter === 2 ? epNo : ep.no}話{p && p.cleared.includes(epNo) ? '・クリア' : ''}</small>
+              <small>第{beatQuestThroughNo(ch.chapter) ? epNo : ep.no}話{p && p.cleared.includes(epNo) ? '・クリア' : ''}</small>
               <b style={JA_WRAP_STYLE}>{epOpen ? beatQuestFoeNameWrap(ep.title) : '？？？'}</b>
-              <span>{epOpen && foe ? <i className="boss"><span>山場 {foe.name}</span></i> : epOpen ? '山場は準備中' : ep.no > 1 ? `第${(ch.chapter === 2 ? epNo : ep.no) - 1}話をクリアすると開く` : `第${ch.chapter - 1}章をクリアすると開く`}</span>
+              <span>{epOpen && foe ? <i className="boss"><span>山場 {foe.name}</span></i> : epOpen ? '山場は準備中' : ep.no > 1 ? `第${(beatQuestThroughNo(ch.chapter) ? epNo : ep.no) - 1}話をクリアすると開く` : `第${ch.chapter - 1}章をクリアすると開く`}</span>
               {epOpen && ch.chapter >= 4 && ep.map?.[0]?.t ? <span>{ep.map[0].t}</span> : null}
             </div>
             {epOpen && !beatQuestNoGear() && beatQuestArmsOn(BEAT_QUEST_STORE.get()) ? <BeatQuestFarmOdds no={epNo} /> : null}
@@ -2330,7 +2333,7 @@ const BeatQuestMapScreen = ({ tier, party, trainDaily, adventureEquip, starter, 
             <div className="txt">
               <small>{lapOn ? '修行の場' : '修行の場・1日5回まで'}</small>
               <b>{spot.name}</b>
-              <span>{spotOpen ? <>{spot.lord}と1戦{lapOn ? '' : `・残り${trainLeft}/5回`}</> : `第${ch.chapter === 2 ? spot.after : (beatQuestStoryEpisode(spot.after) || { no: spot.after }).no}話をクリアすると開く`}</span>
+              <span>{spotOpen ? <>{spot.lord}と1戦{lapOn ? '' : `・残り${trainLeft}/5回`}</> : `第${beatQuestThroughNo(ch.chapter) ? spot.after : (beatQuestStoryEpisode(spot.after) || { no: spot.after }).no}話をクリアすると開く`}</span>
             </div>
             {spotOpen && !beatQuestNoGear() && beatQuestArmsOn(BEAT_QUEST_STORE.get()) ? <BeatQuestFarmOdds spot={spot.id} no={trainLv} /> : null}
           </div>

@@ -53,9 +53,17 @@ const beatQuestLapRound = (v, rnd) => { const n = Math.floor(v + 1e-9), rest = v
 const beatQuestPortEpisode = (no) => Number.isInteger(no) && no >= 11 && no <= 20;
 const beatQuestPortRock = (no, target) => (no === 18 || no === 19) && target === 'rock';
 const BEAT_QUEST_PORT_TRAIN_MATS = Object.freeze({ c2_breakwater: 'gate', c2_pier: 'windmill', c2_reef: 'wheat', c2_undersea: 'cave' });
+// 宝箱の島。修行の場は、近い話と同じ組の素材
+const beatQuestIslandNo = (no) => typeof beatQuestIslandEpisode === 'function' && beatQuestIslandEpisode(no);
+const BEAT_QUEST_ISLAND_TRAIN_MATS = Object.freeze({ c3_beach: 'gate', c3_grove: 'gate', c3_hill: 'windmill', c3_quay: 'cave' });
+// 大岩の鼓石を指名して回れる話か(港は第20話、島は第30話のクリア後)
+const beatQuestRockLap = (no, target) => beatQuestPortRock(no, target) || (beatQuestIslandNo(no) && beatQuestIslandRock(no, target));
+const beatQuestRockLapOpen = (no, target, story) => beatQuestRockLap(no, target) && !!story?.cleared?.includes(beatQuestIslandNo(no) ? 30 : 20);
 const beatQuestMatsOf = (spot, no, target = '') => {
   if (spot && Object.hasOwn(BEAT_QUEST_PORT_TRAIN_MATS, spot)) return BEAT_QUEST_MAT_SETS[BEAT_QUEST_PORT_TRAIN_MATS[spot]];
   if (!spot && (no === 10 || no === 20 || beatQuestPortRock(no, target))) return ['stone', 'rock'];
+  if (spot && Object.hasOwn(BEAT_QUEST_ISLAND_TRAIN_MATS, spot)) return BEAT_QUEST_MAT_SETS[BEAT_QUEST_ISLAND_TRAIN_MATS[spot]];
+  if (!spot && beatQuestIslandNo(no)) return beatQuestIslandMats(no, target);
   if (!spot && beatQuestPortEpisode(no)) return BEAT_QUEST_MAT_SETS[no < 14 ? 'gate' : no < 17 ? 'windmill' : 'cave'];
   const k = spot ? BEAT_QUEST_FARM_SPOTS[spot] : BEAT_QUEST_FARM_EPS[no];
   return k ? BEAT_QUEST_MAT_SETS[k] : null;
@@ -92,8 +100,9 @@ const beatQuestTrainPay = (daily, farm, now = Date.now()) => {
 // 素材が落ちる話のうち、終えたいちばん後ろの話(「行く」の行き先)。無ければ 0
 const beatQuestMatEpisodes = (mat, story) => {
   const cleared = (story && story.cleared) || [], dest = [];
-  const target = cleared.includes(20) ? mat : '';
-  for (let no = beatQuestTrialForm() ? 10 : 20; no >= 1; no--) {
+  const last = beatQuestTrialForm() ? 10 : typeof beatQuestIslandTryOn === 'function' && beatQuestIslandTryOn() ? 30 : 20;
+  for (let no = last; no >= 1; no--) {
+    const target = cleared.includes(no > 20 ? 30 : 20) ? mat : '';
     if (cleared.includes(no) && (beatQuestMatsOf('', no, target) || []).includes(mat)) dest.push(no);
   }
   return dest;
@@ -101,7 +110,8 @@ const beatQuestMatEpisodes = (mat, story) => {
 const beatQuestMatEpisode = (mat, story) => beatQuestMatEpisodes(mat, story)[0] || 0;
 // 伝説を直接もらえる話から案内する。かけらはどこでも入るため、この話だけでよい。
 const beatQuestPortRoutes = (mat, story, weapon) => {
-  const routes = beatQuestMatEpisodes(mat, story).filter(beatQuestPortEpisode);
+  // 伝説ごとに、同じ章の話だけを案内する
+  const routes = beatQuestMatEpisodes(mat, story).filter((no) => (!weapon || weapon.ep <= 20) && beatQuestPortEpisode(no) || (!weapon || weapon.ep > 20) && beatQuestIslandNo(no));
   if (!weapon || !beatQuestPortOpen(story, weapon.ep)) return routes;
   if (mat === 'shard') return [weapon.ep];
   return routes.includes(weapon.ep) ? [weapon.ep, ...routes.filter((no) => no !== weapon.ep)] : routes;
@@ -123,13 +133,14 @@ const beatQuestCraftPay = (s, needs, make) => {
 const beatQuestCraft = (s, form, rarity, uid) => !beatQuestTrialFormOk(form) ? null : beatQuestCraftPay(s, beatQuestCraftNeeds(s, form, rarity), () => beatQuestArmDress({ uid, form, rarity, tier: beatQuestArmRank(form, rarity), plus: 0, dup: 0, ...(rarity === 'L' ? { lock: true } : {}), isNew: true }));
 // 港の伝説は、そのボスに勝ってから研究所かクエストバトルで入手。通常の伝説の費用表は共通のまま。
 const BEAT_QUEST_PORT_COST = Object.freeze({ mat: 60, loot: 80, shard: 300, rate: 0.005 });
-const beatQuestPortOpen = (story, no) => !beatQuestTrialForm() && Object.hasOwn(BEAT_QUEST_PORT_LEGENDS, no) && beatQuestCraftOpen(story, 'L') && story.cleared.includes(no);
+const beatQuestPortCost = (no) => (no === 30 ? BEAT_QUEST_ISLAND_COST : BEAT_QUEST_PORT_COST);
+const beatQuestPortOpen = (story, no) => !beatQuestTrialForm() && (no <= 20 || beatQuestIslandTryOn()) && Object.hasOwn(BEAT_QUEST_PORT_LEGENDS, no) && beatQuestCraftOpen(story, 'L') && story.cleared.includes(no);
 const beatQuestPortArm = (no) => {
   const { form, uniq } = BEAT_QUEST_PORT_LEGENDS[no];
   return { form, uniq, rarity: 'L', tier: beatQuestArmRank(form, 'L') };
 };
 const beatQuestPortNeeds = (s, no) => {
-  const [mat, loot] = beatQuestMatsOf('', no), c = BEAT_QUEST_PORT_COST;
+  const [mat, loot] = beatQuestMatsOf('', no), c = beatQuestPortCost(no);
   return beatQuestNeedRows(s, [[mat, c.mat], [loot, c.loot], ['shard', c.shard]]);
 };
 const beatQuestPortCraft = (s, no, uid) => s.storyOk && beatQuestPortOpen(s.story, no)
@@ -177,7 +188,7 @@ const beatQuestAutoTurn = (st, techId = '', rnd = Math.random) => {
   const now = beatQuestTurnNow(st); if (!now) return st;
   if (now.who === 'foe') return beatQuestTurnApply(st, 0, null);
   const id = techId || beatQuestAutoPick(st, now.i, rnd);
-  return beatQuestTurnApply(st, id === BEAT_QUEST_REST_ID ? 0 : { rate: BEAT_QUEST_LAP.autoRate, crit: false }, id);
+  return beatQuestTurnApply(st, id === BEAT_QUEST_REST_ID ? 0 : { rate: BEAT_QUEST_LAP.autoRate, crit: false, auto: true }, id);
 };
 
 // ── クエストバトルの1回(手下3戦とボス) ── run.lap … 周回の印。1戦ずつ受け取る。物語の番号(run.story)は強さと経験値の物差しに使うだけで、物語の進みは変えない
@@ -187,7 +198,7 @@ const beatQuestLapStart = ({ party, equip, boss, no, ch = 1, seed, tier = 2, mat
   while (foes.length < BEAT_QUEST_LAP.minions) foes.push(plans[foes.length]);
   const all = beatQuestRunPlan({ party, boss, seed }); foes.push(all[all.length - 1]);
   const battle = beatQuestTurnStart({ party, boss: foes[0], tier, equip, progression: true, ch });
-  battle.run = { lap: true, story: no, ch, ...(beatQuestPortRock(no, matTarget) ? { matTarget } : {}), step: 0, foes, exp: 0, bossDealt: 0, ended: false, gained: 0, seed: seed >>> 0, drop: [], dropTaken: '', firstClear: false, sum: { down: 0, exp: 0, shared: 0, farmGot: [], farmMats: {}, farmShard: 0, farmTicket: 0 } };
+  battle.run = { lap: true, story: no, ch, ...(beatQuestRockLap(no, matTarget) ? { matTarget } : {}), step: 0, foes, exp: 0, bossDealt: 0, ended: false, gained: 0, seed: seed >>> 0, drop: [], dropTaken: '', firstClear: false, sum: { down: 0, exp: 0, shared: 0, farmGot: [], farmMats: {}, farmShard: 0, farmTicket: 0 } };
   return battle;
 };
 const beatQuestLapSettle = (st) => ({ ...st, run: { ...st.run, settled: st.run.step, gained: 0, drop: [], dropTaken: '', ended: st.over !== 'win' || st.run.step >= st.run.foes.length - 1 } });
@@ -203,7 +214,7 @@ const beatQuestLapResolve = (s, battle, uidOf, now = Date.now()) => {
   const members = s.party.members.map((m) => (field.has(beatQuestMemberKey(m)) ? { ...m, exp: m.exp + exp } : m)), bank = { ...s.party.bank }; members.forEach((m) => { bank[beatQuestMemberKey(m)] = m.exp; });
   const roll = beatQuestLapRoll({ kind, no, chapter: Math.min(run.ch || 1, Math.ceil(no / 10)), owned: s.arms.items.map((w) => w.form), usable: beatQuestArmUsable(beatQuestFieldParty(s.party, s.starter).members), mul, target: run.matTarget }, rnd);
   // 通常の抽選の後に1回だけ。ビートラッシュ・修行・物語はここを通らない。
-  if (run.lap && kind === 'boss' && s.storyOk && beatQuestPortOpen(s.story, no) && rnd() < BEAT_QUEST_PORT_COST.rate * mul) roll.arms.push(beatQuestPortArm(no));
+  if (run.lap && kind === 'boss' && s.storyOk && beatQuestPortOpen(s.story, no) && rnd() < beatQuestPortCost(no).rate * mul) roll.arms.push(beatQuestPortArm(no));
   const put = beatQuestFarmPut(s, farm, roll.arms, uidOf);
   const gc = beatQuestGearGive(s, farm, [kind], { no, chapter: Math.min(run.ch || 1, Math.ceil(no / 10)), seed: run.seed, step: run.step, mul, rateOf: (k) => BEAT_QUEST_LAP_DROP[k] });
   const got = { farmGot: [...put.got, ...gc.got], farmShard: s.farmOk ? roll.shard + put.melt + gc.melt : 0, farmMats: s.farmOk ? roll.mats : {}, farmTicket: s.farmOk ? roll.ticket : 0 }, a = run.sum;

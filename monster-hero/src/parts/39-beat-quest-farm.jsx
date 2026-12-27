@@ -101,7 +101,7 @@ const beatQuestFarmLoot = (s, patch, uidOf) => {
   const put = beatQuestFarmPut(s, s.farm, drops, uidOf); shard += put.melt;
   // 素材。武器のくじの後に引く(武器の出方は変えない)
   let mats = {};
-  if (beatQuestPortEpisode(run.story) && !run.train) {
+  if ((beatQuestPortEpisode(run.story) || beatQuestIslandNo(run.story)) && !run.train) {
     // 初勝利の時だけ手下2つ・ボス1つをまとめて受け取る。道中の抽選と重ねない。
     if (run.firstClear && run.ended && b.foe.kind === 'boss') mats = beatQuestMatsRoll('', no, 2, 1, rnd);
   } else {

@@ -69,6 +69,8 @@ const BEAT_QUEST_PORT_LEGENDS = Object.freeze({
     power: 20, rank: 4, guts: 24, teamGuts: 28, say: '攻撃・味方全員のガッツ回復' }),
   20: Object.freeze({ ep: 20, uniq: 'port_axe', form: 'axe', name: 'ミステリアス・アクス', move: 'デュー・オルタンシア',
     power: 20, rank: 3, guts: 24, heal: 0.4, weakest: true, say: '攻撃・ライフ割合が最低の味方1体を回復' }),
+  // 島の1本(39-beat-quest-island.jsx)。働きは使うたびに替わる(39-beat-quest-island-arm.jsx)
+  ...(typeof BEAT_QUEST_ISLAND_LEGEND === 'object' ? { 30: BEAT_QUEST_ISLAND_LEGEND } : {}),
 });
 const beatQuestPortLegend = (w) => {
   if (!w || w.rarity !== 'L' || !w.uniq) return null;
@@ -84,7 +86,8 @@ const beatQuestArmAtkUp = (w) => beatQuestArmFxUp(w) + BEAT_QUEST_ARM_GROW.plus 
 const beatQuestArmTech = (w, sp = '') => {
   const R = beatQuestPortLegend(w) || beatQuestArmRoleOf(w && w.form); if (!R) return null;
   const name = R.move || (typeof beatQuestArmMoveName === 'function' && beatQuestArmMoveName(sp, w.form, w.tier)) || BEAT_QUEST_ARM_TECH_NAMES[w.form];
-  return { id: `wa:${w.uid}`, from: 'arm', uid: w.uid, form: w.form, name, ...(R.ep ? { legend: R.ep } : {}), kind: 'best', dist: [], habit: '', power: Math.round(R.power * beatQuestArmAtkUp(w) * 10) / 10, rank: R.rank, guts: R.guts, fxUp: beatQuestArmFxUp(w), say: R.say };
+  const island = typeof beatQuestIslandUniqueOf === 'function' && beatQuestIslandUniqueOf(w);
+  return { id: `wa:${w.uid}`, from: 'arm', uid: w.uid, form: w.form, name, ...(R.ep ? { legend: R.ep } : {}), ...(island ? { islandUq: island.ep } : {}), kind: 'best', dist: [], habit: '', power: Math.round(R.power * beatQuestArmAtkUp(w) * 10) / 10, rank: R.rank, guts: R.guts, fxUp: beatQuestArmFxUp(w), say: R.say };
 };
 
 // ── 戦いの中の計算 ──
@@ -111,13 +114,14 @@ const beatQuestArmHit = (st, i, t, { good = false } = {}) => {
   const own = n * (R.spendBuff || R.spendWeak || R.perWeak || 0) + (R.first && !st.armActed ? R.first : 0) + (R.vsDefDown && beatQuestArmOn(foe.ad, 'defDown') > 0 ? R.vsDefDown : 0);
   const mul = (1 + beatQuestArmOn(m.ab, 'atkUp')) * (1 + beatQuestArmOn(foe.ad, 'defDown')) * (good ? 1 + beatQuestArmOn(foe.ad, 'elWeak') : 1) * (1 + own);
   const T = st.tl ? beatQuestTalentHit(st, i, t) : null; // 能力・刻印・専用武器(39-beat-quest-talent.jsx)。武器のつながりの上限の外で掛ける
-  return { mul: Math.min(BEAT_QUEST_ARM_RULE.mulMax, mul) * (T ? T.mul : 1), own, n, crit: (R.crit || 0) + (T ? T.crit : 0), pierce: R.pierce || 0 };
+  return { mul: Math.min(BEAT_QUEST_ARM_RULE.mulMax, mul) * (T ? T.mul : 1), own, n, crit: (R.crit || 0) + (T ? T.crit : 0), pierce: (R.pierce || 0) + (st.islandGear ? beatQuestIslandPierce(st, i, t) : 0) };
 };
 // 同じ効果は重ねない。「大きさ × 残り」が同じか上の時だけ入れ替える
 const beatQuestArmPut = (box, id, v, t) => { const x = box[id]; if (v > 0 && t > 0 && (!x || !(x.t > 0) || x.v * x.t <= v * t)) box[id] = { v, t }; };
 // 技を使った後: 使い切る → 効果をかける(st を書き替える)。dmg … 与えたダメージ。返すのは起きた事の一覧(画面と記録に使う)
 const beatQuestArmApply = (st, i, t, p, dmg = 0) => {
   const R = beatQuestArmTechRole(t), out = []; st.armActed = true; if (!R) return out;
+  const weakCount = st.islandGear ? beatQuestArmCount(st.foe.ad, BEAT_QUEST_ARM_WEAKS) : 0; // 島の鎌だけが読む。使い切る前に数える
   const m = st.members[i], foe = st.foe, rate = st.tl ? beatQuestTalentRate(m, beatQuestArmRate(p)) : beatQuestArmRate(p), healUp = st.tl ? beatQuestTalentHealUp(m) : 1;
   const fx = (id) => beatQuestArmFxNow(st, m, t, id, p);
   const turns = (R.turns || 0) + (rate + 1e-9 >= BEAT_QUEST_ARM_RULE.long ? 1 : 0), up = st.members.filter((x) => x.hp > 0);
@@ -144,6 +148,7 @@ const beatQuestArmApply = (st, i, t, p, dmg = 0) => {
   if (R.cover && m.hp > 0) { m.ac = { v: fx('cover'), t: turns }; out.push('cover'); }
   if (R.taunt) beatQuestHateAdd(st, i, R.taunt); if (R.calm) beatQuestHateAdd(st, i, -R.calm);
   if (R.wall) { st.aw = Math.max(Number(st.aw) || 0, fx('wall')); out.push('wall'); }
+  if (st.islandGear && (t.islandUq || t.legend === 30)) beatQuestIslandArmApply(st, i, t, p, weakCount, out);
   return out;
 };
 // 敵の攻撃に掛ける数(隊全体)と、受ける子ごとの数。守りを全部重ねても foeMin は残す
@@ -156,9 +161,10 @@ const beatQuestArmCover = (st, j, e) => {
 // 1回分のダメージを、かばいこみで当てる(返すのは、かばった分)。vs … 1体ごとの受けたダメージの並び(ここへ足す)
 const beatQuestArmHurt = (st, j, e, floor = 0, vs = []) => {
   if (beatQuestExDodge(st, j, e)) return 0;
-  const c = beatQuestArmCover(st, j, e), f = st.foe, took = (k, v) => { vs[k] = (vs[k] || 0) + beatQuestExSuffer(st, k, v, floor); }; took(j, e - c.moved);
+  const c = beatQuestArmCover(st, j, e), f = st.foe, took = (k, v) => { vs[k] = (vs[k] || 0) + beatQuestExSuffer(st, k, st.members[k].shell ? Math.round(v * 0.8) : v, floor); }; took(j, e - c.moved);
   if (c.to >= 0) {
     if (st.tl && c.moved > 0) st.members[c.to].tl.cov = 1;
+    if (c.moved > 0 && st.members[c.to].shellCover) st.members[c.to].nextShell = true; // 波止場の手甲
     took(c.to, c.moved);
     // 返した分で敵は倒れない(1は残す)。数えるのは本当に減った分だけ・もう倒れている敵には返さない
     if (f.hp > 0) { const was = f.hp; f.hp = Math.max(1, was - c.back); st.dealt += was - f.hp; }
@@ -179,6 +185,7 @@ const BEAT_QUEST_ARM_FX_SAY = Object.freeze({ // [何が, だれに(空なら書
 });
 // 技の効果の説明の並び。graded … 成績で変わる物 { id, name, who, at: [{ rate, s 数, turns }] }(at は成績の高い順)/ それ以外は { id, text }
 const beatQuestArmRows = (st, m, t) => {
+  if (t && t.legend === 30) return beatQuestGravityRows(m, t);
   const R = beatQuestArmTechRole(t), out = []; if (!R) return out; const pc = (v) => `${Math.round(v * 100)}%`, healUp = st.tl ? beatQuestTalentHealUp(m) : 1, long = st.tl ? beatQuestTalentLong(m) : 0, linger = st.tl && m.tl.linger > 0 ? 1 : 0;
   for (const [id, [name, who, sign, point]] of Object.entries(BEAT_QUEST_ARM_FX_SAY)) if (R[id]) {
     const more = BEAT_QUEST_ARM_BUFFS.includes(id) ? long : BEAT_QUEST_ARM_WEAKS.includes(id) ? linger : 0;
@@ -308,6 +315,7 @@ const beatQuestArmBegin = (st, party, equip, carry) => {
   const f = st.foe; f.quirks = beatQuestQuirksOf(st.bossId, f.kind); f.acts = 0; f.cheer = 0; f.ad = {}; f.stag = 0;
   const no = /^bq_story_(\d+)$/.exec(String(st.bossId || '')), F = no && f.kind === 'boss' && BEAT_QUEST_ARM_FOE[no[1]];
   if (F) { if (F.hp) f.hpMax = f.hp = F.hp; if (F.atk) for (const k of ['atk', 'pow', 'wise']) f[k] = Math.max(1, Math.round(f[k] * F.atk)); }
+  if (st.members.some((m) => Object.values(m.wt).some((t) => t.islandUq || t.legend === 30))) st.islandGear = {}; // 島の武器の数えは、持って出た戦いだけ
   if (equip.talent) beatQuestTalentBegin(st, party, equip); // 渡すのは公開の印が入の時だけ(beatQuestEquipOf)
 };
 
