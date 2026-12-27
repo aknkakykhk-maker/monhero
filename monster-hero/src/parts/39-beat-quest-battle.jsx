@@ -144,6 +144,7 @@ const BEAT_QUEST_BATTLE_CSS = `
 .mhqb-tsheet .cnt{font-size:13px;font-weight:900;display:flex;gap:8px;align-items:baseline}
 .mhqb-tsheet .cnt small{font-size:11px;font-weight:700;color:#cbd5e1}
 .mhqb-tsheet .who.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+.mhqb-tsheet .who:not(:has(>:nth-child(3))){grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)}
 .mhqb-tsheet .rank-h{display:flex;flex-direction:column;gap:2px}
 .mhqb-tsheet .rank-h b{font-size:13px;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .mhqb-tsheet .rank-h small{font-size:11px;font-weight:700;color:#cbd5e1;white-space:nowrap}
