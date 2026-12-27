@@ -1,0 +1,3 @@
+# nblist.sh <写し> <前の番号> <先端> [足す言葉|…]: 変わったファイルの名前(.jsx・.js を付けない)で、画面を開かない検査を拾う。「.jsx」まで付けて拾うと漏れる(57 が束128 で1本漏らした)
+W=$1; P=$(git -C /home/user/monhero diff --name-only $2 $3 -- monster-hero/src monster-hero/data tools | grep -E '\.(jsx|js)$' | sed 's#.*/##; s/\.jsx\?$//' | sort -u | paste -sd'|'); [ -n "$4" ] && P="$P|$4"
+cd $W; grep -rlE "$P" tools --include=*check.js | grep -v node_modules | xargs grep -LE 'playwright|chromium' | grep -vE 'team-tools-check|check-syntax|visual-compare|ja-wrap-pc-check|xmas-notice-wrap|success-layout|home-refresh-casebook|rhythm-multi-refresh|deployed-check|beat-quest-turn-check|rhythm-loudness' ; ls tools/undefined-reference-check.js tools/team/decision-lock-check.js tools/*/ui-kanji-check.js
