@@ -14607,7 +14607,7 @@ const BEAT_QUEST_STORY_CH1 = Object.freeze({
         { who:"takt", e:"normal", t:"去年のお祭りが、とても楽しそうに書いてあったのでしょう" },
         { who:"kiki", e:"happy", fxText:"ききは、記録帳をそっと受け取った", holdMs:2000, t:"今年のお祭りも、書きまつね♪ ……{name}さんの失敗も、ちゃんと書いてありまつ" },
         { who:"mua", e:"surprise", t:"そこまで書いてるの！？ｗ" },
-        { bg:"<tambourine_village_night・仮>", stand:"auto", who:"issa", e:"happy", fxText:"その夜。博士は、ようやく止まった装置の前で、ねじを1本くるくる回していた", holdMs:2500, t:"機械じゃ、太鼓は鳴らせなかったなぁ。……でも、ネジが1本余るくらいが、ぼくらしいよね！" },
+        { bg:"<tambourine_village_night・仮>", stand:"auto", who:"issa", e:"happy", fxText:"その夜。博士は、ようやく止まった装置の前で、ねじを1本くるくる回していた", holdMs:2500, t:"機械じゃ、太鼓は鳴らせなかったなぁ。でも、ネジが1本余るくらいが、ぼくらしいよね！" },
         { who:"issa", e:"normal", t:"……そういえば昔ね、「歌が消えない機械を作ってくれ」って、頼みに来た人がいたんだ。作れなかったけど。あの人、元気かなぁ" },
         { bg:"<village_inn・仮>", figOut:true, stand:"auto", who:"atsu", e:"normal", fxText:"宿屋の夜。あつとおじさんが並んで、大きく息を吸った", holdMs:2000, t:"今日はおじさんとハモる笑 せーの！" },
         { who:"atsu", e:"troubled", t:"チャララ〜……(おじさん)チャラ……(あつ)ラ〜……(ふたり)……ン？" },
