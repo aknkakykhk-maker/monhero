@@ -63,13 +63,19 @@ function AssistantLifeNowStage({ cast, look, low = false }) {
 // at … 1人の時は、顔にかからないように端へ寄せる('left' / 寝ている時は枕の反対の 'right')
 const LfnTitle = ({ name, place, at }) => <div className={`lfn-title${at ? ` ${at}` : ''}`} data-lfn-title><b>{name}</b><small>{place}</small></div>;
 
+// 家の中身を送る箱だけを、その札の頭まで送る(ページごと動かさない。画面を回していても、箱の中の位置で決めるので効く)
+const lfnScrollTo = (sel) => {
+  const main = document.querySelector('[data-lfn="now"] [data-alu-main]'), el = main && main.querySelector(sel); if (!el) return;
+  const top = (e) => { let y = 0; for (let x = e; x; x = x.offsetParent) y += x.offsetTop; return y; };
+  main.scrollTop = Math.max(0, top(el) - top(main));
+};
 // 7日のごほうびを今もらえる時だけ、絵の右下に出る小さな印。押すと、下の「7日のごほうび」を開いてそこへ送る
 function LfnRewardMark({ onOpen }) {
   const [on, setOn] = React.useState(false);
   React.useEffect(() => { let live = true; const S = ASSISTANT_LIFE_DAILY_STORE, f = () => { if (live) setOn(assistantLifeDailyReady()); }; S.subs.add(f); S.load().then(f); return () => { live = false; S.subs.delete(f); }; });
   if (!on) return null;
   return (<button type="button" className="lfn-mark" aria-label="7日のごほうびがもらえます" data-lfn-reward-mark
-    onClick={() => { onOpen(); requestAnimationFrame(() => requestAnimationFrame(() => { const el = document.querySelector('[data-lfn="now"] [data-assistant-life-typed-daily]'); if (el) el.scrollIntoView({ block: 'start' }); })); }}>
+    onClick={() => { onOpen(); requestAnimationFrame(() => requestAnimationFrame(() => lfnScrollTo('[data-assistant-life-typed-daily]'))); }}>
     <img src="images/home-refresh/items/peer_gift.webp" alt="" draggable={false}/><b>ごほうび</b></button>);
 }
 // 「みんなの部屋」の家を、置き場所いっぱいに出す(背の低い縦では今までの高さのまま)
@@ -82,6 +88,9 @@ function LfnHouseFill({ box, scene }) {
 
 function AssistantLifeNowHouse({ land, life, ids, metSet, look, peerSt, nameOf, tabs, tab, onTab, onBack, unwatched, onWatch, note, top, onGuide, onGive, onRoom, onProfile, overlay, houseScene, more = null, onDaily = null, near = null,
   first = false, onInvite, onGiveIds, onReplay, onGivePair, peerItems, onUseItem, partnerOk, awayFriend }) {
+  // 助手のマスモン・贈り物・部屋の模様替えの記録を読む(読み終わったら描き直す)。前の家は8人の部屋の絵が読んでいた。
+  //   読まないと、この画面から開いた部屋に「修行を見る・応援する」やマスモンが出ない(2026-12-27)
+  useAssistantMasmonSave(); useAssistantLifeGiftState(); useAssistantLifeLayoutState();
   const [view, setView] = React.useState('now'); // 'now' 今のふたり / 'rooms' みんなの部屋(家の断面図)
   const [pick, setPick] = React.useState(null); // 'talk' | 'play' … だれの部屋へ行くか
   const [album, setAlbum] = React.useState(null);

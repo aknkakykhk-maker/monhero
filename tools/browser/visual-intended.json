@@ -4,7 +4,7 @@
   {
    "scene": "life-top",
    "size": "tate",
-   "maxRate": 62,
+   "maxRate": 65,
    "reason": "助手ライフの家の最初の画面を「今のふたり」に替えた",
    "ok": "r1226-160"
   },

@@ -6,6 +6,7 @@
 //      みんなの部屋は、縦では家が下の札までの高さいっぱい(上下に空の帯を残さない)
 //   ⑤ 送ると出る下の所に、今日の目標・7日のごほうび・今日あったこと・予定・みんなの今・見かたが全部ある(今までの家の押せる物の一覧と突き合わせる)
 //   ⑥ 7日のごほうびを今もらえる時だけ、最初の画面に小さな印が出る
+//   ⑦ 前の家を開くと読み込まれる記録(助手のマスモン・贈り物など)は、新しい家でも読み込まれる(部屋や窓が、読めている前提で出す物を落とさない)
 //   ④ 印が切なら、今までの家のまま(この画面の目印がどこにも無い)
 const http = require('http'), path = require('path'), fs = require('fs');
 const root = path.resolve(__dirname, '..', '..');
@@ -97,9 +98,12 @@ const STATES = [
   };
   // 押せる物の一覧(目印の名前)。今までの家にあって、新しい画面(+「みんなの部屋」)に無い物が無いかを突き合わせる
   const PRESS = () => [...new Set([...document.querySelectorAll('[data-alu-frame] button')].flatMap(b => [...b.attributes].map(a => a.name).filter(n => n.startsWith('data-') && !n.startsWith('data-lfn'))))];
+  // ⑦ 記録の入れ物(〜_STORE)のうち、いま読み込まれている物の名前
+  const STORES = [...new Set(fs.readdirSync(path.join(root, 'monster-hero/src/parts')).filter(f => f.endsWith('.jsx')).flatMap(f => [...fs.readFileSync(path.join(root, 'monster-hero/src/parts', f), 'utf8').matchAll(/^const ([A-Z_0-9]+_STORE)\b/gm)].map(m => m[1])))];
+  const LOADED = (names) => names.filter(n => { try { const v = (0, eval)(n); return !!(v && v.loaded === true); } catch { return false; } });
   const run = async (size) => {
-    let mine = [];
-    const page = await open(size, true);
+    let mine = [], stores = [];
+    const page = await open(size, true); await page.waitForTimeout(1500); stores = await page.evaluate(LOADED, STORES);
     for (const s of STATES) {
       await put(page, s); await shot(page, size, s[0]);
       const m = await page.evaluate(measure);
@@ -156,7 +160,9 @@ const STATES = [
     check(`② ${size} 初めての人: 主は「2人を見る」・部屋と遊び方`, !m1.bad.length && m1.go === '2人を見る' && await p1.locator('[data-lfn-first] [data-assistant-life-guide-open]').count() === 1 && await p1.locator('[data-lfn-photo]').count() === 0, m1.bad.join(' / '));
     await p1.locator('[data-assistant-life-guide-open]').click(); await p1.locator('[data-assistant-life-typed-guide]').waitFor({ timeout: 4000 }).catch(() => {});
     check(`③ ${size} 初めての人: 遊び方 → 見かたの窓`, await p1.locator('[data-assistant-life-typed-guide]').count() === 1); await p1.context().close();
-    const p0 = await open(size, false); await put(p0, STATES[0]); await shot(p0, size, 'off');
+    const p0 = await open(size, false); await p0.waitForTimeout(1500); const was = await p0.evaluate(LOADED, STORES), unread = was.filter(n => !stores.includes(n));
+    check(`⑦ ${size} 前の家が読み込む記録は、新しい家でも読み込む`, was.length > 5 && !unread.length, unread.join(' ') || `${was.length}個`);
+    await put(p0, STATES[0]); await shot(p0, size, 'off');
     await p0.locator('[data-assistant-life-typed-daily] button').first().click(); await p0.locator('[data-assistant-life-v2-status] button').first().click(); await p0.waitForTimeout(300);
     const lost = (await p0.evaluate(PRESS)).filter(n => !mine.includes(n)); check(`⑤ ${size} 今までの家で押せた物が、新しい画面でも全部押せる`, mine.length > 5 && !lost.length, lost.join(' '));
     check(`④ ${size} 印が切なら今までの家`, await p0.locator('[data-lfn], .lfn-panel').count() === 0 && await p0.locator('[data-assistant-life-room]:visible').count() === 8 && await p0.locator('[data-alu-goal-kind]').count() === 4); await p0.context().close();
