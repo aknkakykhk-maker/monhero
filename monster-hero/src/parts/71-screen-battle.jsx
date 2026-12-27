@@ -3171,19 +3171,19 @@ function BattleScreen({
           </div>
         )}
         {raidGrowth&&raidGrowthOpen&&(
-          <div data-raid-growth-detail className="fixed inset-0 flex items-center justify-center bg-black/70 px-4" style={{zIndex:80000}} role="dialog" aria-modal="true" aria-label="レイドバトルの強化" onClick={()=>setRaidGrowthOpen(false)}>
-            <div className="w-full max-w-[340px] rounded-2xl border-2 border-emerald-300/60 bg-slate-950 p-3 text-slate-100" onClick={(e)=>e.stopPropagation()}>
-              <div className="text-center text-[13px] font-black text-emerald-300">レイドバトルの強化(いま {raidGrowth.turn}/{RAID_JACK_TURNS}ターン目)</div>
-              <dl className="mt-2 space-y-1.5 text-[11px]">
-                <div className="rounded-lg bg-slate-900 px-2 py-1.5"><dt className="font-black text-emerald-200">全ステータス</dt><dd>2ターン目から、1ターンごとに味方全員が +{raidGrowth.stepPct}%(掛け算)。いまは<b className="text-white"> 合計 +{raidGrowth.statPct}%</b>。ライフ・ガッツの上限が増えたぶんは、いまの値にも足されます</dd></div>
-                <div className="rounded-lg bg-slate-900 px-2 py-1.5"><dt className="font-black text-sky-200">自動回復</dt><dd>1ターンごとに +1.5%。いまは<b className="text-white"> ライフ {raidGrowth.lifeRate}%・ガッツ {raidGrowth.gutsRate}%</b></dd></div>
-                <div className="rounded-lg bg-slate-900 px-2 py-1.5"><dt className="font-black text-amber-200">固有技・アシカ</dt><dd>{RAID_JACK_LEVEL_UP_TURNS.join('・')}ターン目に、編成全員の固有技が{RAID_JACK_UNIQUE_LEVEL_STEP}段階ずつアップ(アシカは{RAID_JACK_LEVEL_UP_TURNS.slice(0,RAID_JACK_TEACHING_MAX_LEVEL).join('・')}ターン目に1段階ずつ・最大{RAID_JACK_TEACHING_MAX_LEVEL}段階)。<b className="text-white"> {raidGrowth.levelUps}/{raidGrowth.levelUpMax}回</b>済み{raidGrowth.nextLevelUpTurn?`(次は${raidGrowth.nextLevelUpTurn}ターン目)`:'(これで最後)'}</dd></div>
-                <div className="rounded-lg bg-slate-900 px-2 py-1.5"><dt className="font-black text-rose-200">EXスキル</dt><dd>持っている味方ごとに2回まで</dd></div>
-                {raidXmasChain&&<div data-raid-growth-chain-note className="rounded-lg bg-slate-900 px-2 py-1.5"><dt className="font-black text-sky-200">連携</dt><dd>違う味方・違う種類の技でつなぐと1段アップ。いまは<b className="text-white"> {raidXmasChain.stage}/{raidXmasChain.max}段・与えるダメージ ×{raidXmasChain.mult.toFixed(2)}</b></dd></div>}
-              </dl>
-              <button type="button" data-raid-growth-close onClick={()=>setRaidGrowthOpen(false)} className="mt-2 min-h-[40px] w-full rounded-xl border border-white/20 bg-slate-800 text-[12px] font-black text-white active:scale-95">閉じる</button>
+          <ModalSheet label="レイドバトルの強化" title="レイドバトルの強化" size="full" stone="brown" zIndex={80000} onClose={()=>setRaidGrowthOpen(false)} dataProps={{'data-raid-growth-detail':''}}
+            footer={<ModalSheetButton data-raid-growth-close back onClick={()=>setRaidGrowthOpen(false)}>閉じる</ModalSheetButton>}>
+            <h4 className="mh-win-h">いま<b>{raidGrowth.turn} / {RAID_JACK_TURNS}ターン目</b></h4>
+            <div className="mh-rj-grow">
+              {[['全ステータス',`+${raidGrowth.statPct}%`,`2ターン目から、1ターンごとに味方全員が +${raidGrowth.stepPct}%(掛け算)。ライフ・ガッツの上限が増えたぶんは、いまの値にも足されます`],
+                ['自動回復',<>ライフ {raidGrowth.lifeRate}%<br/>ガッツ {raidGrowth.gutsRate}%</>,'1ターンごとに +1.5%'],
+                ['固有技・アシカ',`${raidGrowth.levelUps} / ${raidGrowth.levelUpMax}回`,`${RAID_JACK_LEVEL_UP_TURNS.join('・')}ターン目に、編成全員の固有技が${RAID_JACK_UNIQUE_LEVEL_STEP}段階ずつアップ。アシカは${RAID_JACK_LEVEL_UP_TURNS.slice(0,RAID_JACK_TEACHING_MAX_LEVEL).join('・')}ターン目に1段階ずつ(最大${RAID_JACK_TEACHING_MAX_LEVEL}段階)。${raidGrowth.nextLevelUpTurn?`次は${raidGrowth.nextLevelUpTurn}ターン目`:'これで最後です'}`],
+                raidXmasChain&&['連携',`×${raidXmasChain.mult.toFixed(2)}`,`違う味方・違う種類の技でつなぐと1段アップ。いまは ${raidXmasChain.stage}/${raidXmasChain.max}段で、与えるダメージが上がっています`,{'data-raid-growth-chain-note':''}],
+                ['EXスキル','2回まで','持っている味方ごとに使えます']].filter(Boolean).map(([name,now,note,p])=>(
+                <div key={name} className="mh-win-slab" {...(p||{})}><div className="top"><b>{name}</b><strong>{now}</strong></div><p style={JA_WRAP_STYLE}>{jaWrap(note)}</p></div>
+              ))}
             </div>
-          </div>
+          </ModalSheet>
         )}
         {/* 敵の舞台。中身は敵の絵ひとつだけなので真ん中に置く。
             強化の札が増えて舞台が絵より低くなったときは、safe が上そろえへ戻してくれる
