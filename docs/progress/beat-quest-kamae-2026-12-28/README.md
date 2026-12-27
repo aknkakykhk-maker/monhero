@@ -34,5 +34,3 @@
 撮り直し: `beat-quest-pick-shots.js --ep 7 --round 4 --foe --arm gauntlet --tech もちもちガード`
 
 `10-uke-30.jpg`(窓口 12/28 案1): 敵の番に使うと防御はしないので、その番の痛さは「防御」に負ける。代わりの得「ボスの受けるダメージ +30%」を札に出した。戦場が低い時(320幅で行動が3つ以上)は期間の行を省く
-
-`11-annai-gekiha.jpg`: 273 の札に合わせて直した「撃破」の案内(390×844・320×568・844×390)。撮り直し: `beat-quest-first-guide-shots.js --out <dir> --sizes 390x844 --only kill`
