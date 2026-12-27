@@ -1165,6 +1165,8 @@ const BEAT_QUEST_PORT_HIT_CSS = `
  .mhqs.bqp[data-port-move] .bqp-hurt{bottom:12cqh}
  .mhqs.bqp[data-port-move] .bqp-hurt.all{left:7cqw;right:4cqw}
  .mhqs.bqp[data-port-move] .bqp-hurt:not(.all) .h{width:60cqw}
+ /* 潮吹きは頭上の分だけひれも低い。味方の帯の高さと下の余白を戻し、合計を照準と味方の間（上から62％）に置く。 */
+ .mhqs.bqp.mhqs-foe[data-port-move="spout"] .party .num{top:calc(100% + 16px + var(--mh-sa-bottom,0px) - 38cqh);font-size:min(26cqw,calc(110cqw / var(--bqp-n)),12cqh)}
  .mhqs.bqp[data-port-move] .hit-readout{right:6cqw;top:54%!important}
  .mhqs.bqp[data-port-move] .hit-readout .num{font-size:min(26cqw,calc(120cqw / var(--bqp-n)),15cqh)}
 }
