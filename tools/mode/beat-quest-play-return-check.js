@@ -21,7 +21,7 @@ require('./lib/beat-quest-battle-page')(async ({ page, must, ev, wait, click, ha
   for (const [key, how, want] of [['full', '全部叩く', '2d'], ['light', 'WebGL で全部叩く', 'webgl']]) if (ONLY.includes(key)) { let full = false, gl = ''; const KEY = 'mh_rhythm_canvas_v1';
     const was = await ev(([k, v]) => { const old = localStorage.getItem(k); localStorage.setItem(k, v); window.__mhIwai = { band: 0, from: 0, to: 0, edge: 0, finale: 0 }; return old; }, [KEY, want === 'webgl' ? 'webgl' : 'canvas']);
     for (let i = 0; i < 3 && !full; i++) { await fresh(); await until('ally'); await begin(ATK, how); const list = await notes(); gl = await ev(() => RHYTHM_CANVAS_RENDERER.backend + (RHYTHM_CANVAS_RENDERER.sceneLight === true ? '+光' : '')); await ev(HANDS, [0, list]); await back(`${how}の後`); full = await ev(() => BEAT_QUEST_STORE.get().battle.log.filter((x) => x.k === 'ally').pop().full === true); }
-    const w = await ev(() => window.__mhIwai); must(full && gl === (want === 'webgl' ? 'webgl+光' : want), `全部叩けている(フルコンボ ${full}・描き方 ${gl})`);
+    const w = await ev(() => window.__mhIwai); must(full && gl === (want === 'webgl' ? 'webgl+光' : want), `全部叩けている(フルコンボ ${full}・描き方 ${gl}・最後の回の判定 ${await ev(() => JSON.stringify(BEAT_QUEST_STORE.get().battle.log.filter((x) => x.k === 'ally').pop().jc))})`);
     must(!w.band && !w.edge && !w.finale, `${how}: 大きな字と紙吹雪の帯 ${w.band}コマ(${Math.round(w.to - w.from)}ms)・両わきの光 ${w.edge}回・曲の終わりの光 ${w.finale}コマ(どれも 0 のはず)`);
     await ev(([k, v]) => { if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); }, [KEY, was]); }
   if (ONLY.includes('guard')) { await until('foe'); await begin(DEF, '防ぐ番'); await back('防ぐ番の後'); }
