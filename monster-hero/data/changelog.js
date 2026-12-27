@@ -57,6 +57,13 @@ const CHANGELOG = [
     ],
   },
   {
+    date: "2026-12-27 08:52", type:'fix', group:'ui', status:'new', helpId:'settings', title:'電波が戻っても、選んだ曲に戻らない不具合を直しました',
+    items:[
+      '電波が弱くて画面の曲を読めないときは、代わりにホームの曲が流れます。そのあと電波が戻っても、画面を替えるまでホームの曲のままでした。',
+      '電波が戻ると、少しして選んだ曲に自動で替わるようになりました。',
+    ],
+  },
+  {
     date: "2026-12-27 03:55", type:'fix', group:'rhythm', status:'new', minor:true, helpId:'rhythm-dungeon', title:'ダンジョンの知らせと、曲名まわりなどの表示を直しました',
     items:[
       '■ダンジョン',
