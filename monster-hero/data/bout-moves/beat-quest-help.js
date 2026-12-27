@@ -6,7 +6,7 @@
 //     help(x, o) … 仲間に重ねる光(39-beat-quest-aura.jsx の代わりに、舞台の layer へ渡す)
 //   場所は決め打ちしない。仲間のいる所は、舞台の V.at(id) をそのつど読む
 (() => {
-  const { need, POSES, actor, body, dim, TAU, H } = BQ_FX_KIT, M = MSX_FX_MOVES.bqfoe || (MSX_FX_MOVES.bqfoe = {}), T = MSX_FX_TEX; let K = null; // 効果の道具(39-beat-quest-aura.jsx の beatQuestAuraKit)。場面を作る時に入れる
+  const { need, POSES, actor, body, dim, dust, TAU, H } = BQ_FX_KIT, M = MSX_FX_MOVES.bqfoe || (MSX_FX_MOVES.bqfoe = {}), T = MSX_FX_TEX; let K = null; // 効果の道具(39-beat-quest-aura.jsx の beatQuestAuraKit)。場面を作る時に入れる
   const add = (c, f) => { c.add = 1; f(); c.add = 0; };
   const grad = (x, r0, r1, st) => { const g = x.createRadialGradient(0, 0, r0, 0, 0, r1); st.forEach(([p, k]) => g.addColorStop(p, k)); return g; };
 
@@ -102,10 +102,10 @@
   {
     const REACH = [60, 150, 190], C = ['#ff7a1c', '#ffc65a', '#fff3cc'], END = 1200, UP = -20;
     M['bq:Tiger・奮い立つ咆哮・助'] = {
-      len: END, far: 1, stop: 0, pw: 1, m: [], brief: true, run: 'Tiger', poses: ['crouch', 'brace', 'roar'], marks: { set: -560, roar: UP, reach: [REACH[1]], up: 330 }, reach: REACH,
+      len: END, far: 1, stop: 0, pw: 1, m: [], brief: true, run: 'Tiger', poses: ['crouch', 'brace', 'roar'], sheets: ['hit'], marks: { set: -560, roar: UP, reach: [REACH[1]], up: 330 }, reach: REACH,
       k: '-640 | -581 w1.10 h.88 | -580 a0 l | 719 a0 | 720 a1 w1.05 h.94 l | 810 w1 h1 | 1200', rx: '-10 | 0 | 1200', cam: '-640 x0 d.5 y0 | 1200 x0 d.5 y0',
-      p: [{ t: [...POSES('crouch', 'brace', 'roar')],
-        b: (c, S, q) => { dim(c, S, 0.34 * msxEnv(q, -520, 700, 300, 380), '#2a1006'); const e = q - UP, P = mouthOf(S, 0.3, 0.78), h = S.ah; if (e > 0) add(c, () => { msxPic(c, 'orb', P[0], P[1], h * 4.2, 0.75 * msxDec(e, 0, 420), 0, 1, 1, C[0]); }); },
+      p: [{ t: [...POSES('crouch', 'brace', 'roar'), ...need('dust')],
+        b: (c, S, q) => { dim(c, S, 0.34 * msxEnv(q, -520, 700, 300, 380), '#2a1006'); dust(c, S, S.ax, S.ah * 1.9, q - UP, { wait: 0, step: 70, a: 0.95 }); /* ほえた勢いで、足もとから左右へはう土煙(描きこんだ煙の絵・体の後ろ) */ const e = q - UP, P = mouthOf(S, 0.3, 0.78), h = S.ah; if (e > 0) add(c, () => { msxPic(c, 'orb', P[0], P[1], h * 4.2, 0.75 * msxDec(e, 0, 420), 0, 1, 1, C[0]); }); },
         f: (c, S, q) => { const h = S.ah, X = S.ax, d = S.d, e = q - UP, sh = Math.sin(q / 8) * h * 0.014 * msxEnv(q, -340, UP, 160, 30); if (q > -581 && q < 720) tiger(c, S, [[-580, 'crouch', X, 0, 0, 1.04, 0.94], [-340, 'crouch', X - d * h * 0.06 + sh, 0, 0.03, 1.10, 0.84, 'o'], [UP - 60, 'crouch', X - d * h * 0.08 + sh, 0, 0.04, 1.16, 0.78], [UP, 'roar', X + d * h * 0.05, h * 0.05, 0.03, 1.18, 1.18, 'i'], [UP + 90, 'roar', X + d * h * 0.05, 0, 0.03, 1.20, 1.14], [330, 'roar', X, 0, 0.01, 1.06, 1.04], [430, 'crouch', X, 0, 0, 1.05, 0.92], [720, 'crouch', X, 0, 0, 1, 1]], q, 0.34 * msxDec(q, UP, 340), '#ff9a3c');
           if (e <= 0) return; const A = mouthOf(S, 0.46, 0.78); add(c, () => { for (let i = 0; i < 3; i++) { const u = (e - i * 60) / 380; if (u > 0 && u < 1) msxPic(c, 'ring', A[0], A[1], h * (0.4 + 3.3 * msxO3(u)), 1 - u, 0, 1, 1, C[i % 2 ? 1 : 0]); } for (let i = 0; i < 14; i++) { const a = i / 14 * TAU + 0.2 * H(i), u1 = msxO3(e / 150), u0 = msxEz(msxPr(e, 70, 260)); const z9 = Math.cos(a) * d > 0.35 ? 0.42 : 1 /* 敵の側へは短く(敵に当たって見えない) */; if (u1 - u0 > 0.03) msxNeedle(c, A[0], A[1], a, h * (0.5 + 1.9 * u0 * z9), h * (0.5 + (1.6 + 0.8 * H(i * 3)) * u1 * z9), h * 0.05, 1, C[0]); } }); } }],
       se: [['set', 'mb-p-windup', -9], ['roar', 'mb-x-tig-wolf-roar', -4], ['roar', 'mb-p-stomp', -7], ['reach', 'mb-p-fire', -12], ['up', 'cb-heal', -7]],
