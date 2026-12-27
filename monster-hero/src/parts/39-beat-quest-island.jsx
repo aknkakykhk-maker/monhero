@@ -46,6 +46,8 @@ const beatQuestIslandBegin = (st, no, pool, few, lap) => {
     return t.chartId || t.id;
   });
   f.island = { no };
+  // 地図と台詞ではチェレ。戦いの残り量と狙いは手前の大波だけを指す。
+  if (boss && no === 30) f.name = '八音の大波';
 };
 const beatQuestIslandTech = (st, t) => {
   const f = st.foe, no = f.island.no, row = BEAT_QUEST_ISLAND_FOES[no], i = (st.round - 1) % f.techs.length;
@@ -101,6 +103,13 @@ const beatQuestIslandNotice = (st) => {
   if (!p || st.over) return null;
   const f = st.foe, r = st.round, i = (r - 1) % 4, third = r % 3, guard = st.queue.some((q) => q.who === 'foe');
   const cue = (name, text, hot = false) => ({ name, text, hot });
+  // その場で立っている仲間と、回復への切り替えを含む実際の技に合わせる。
+  if ((p.no === 21 && p.sand !== r || p.no === 27 && third === 2 && p.tag !== r + 1 || p.no === 28 && !p.loose) &&
+      !st.members.some((m) => m.hp > 0 && !m.fx?.healer && m.techs.some((id) => beatQuestPortAttack(beatQuestTechById(m.sp, id, m))))) {
+    if (p.no === 21) return cue('砂の壁', '攻撃技なし・支援可');
+    if (p.no === 27) return cue('荷札', '攻撃技なし・防御準備');
+    return cue('弓の構え', '攻撃技なし・勝利で解除');
+  }
   switch (p.no) {
     case 21: return p.sand === r ? cue('崩れた砂', '攻撃の好機', true) : cue('砂の壁', '最初の一撃で崩壊');
     case 22: return r % 2 ? cue('ふた閉じ', 'ガッツの温存') : cue('ふた開き', '攻撃の好機', true);

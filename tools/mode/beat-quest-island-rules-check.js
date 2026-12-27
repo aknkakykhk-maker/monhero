@@ -3,8 +3,8 @@
 'use strict';
 const assert = require('node:assert/strict');
 const fs = require('node:fs'), path = require('node:path'), vm = require('node:vm');
-const src = ['turn', 'island'].map((name) => fs.readFileSync(path.resolve(__dirname, '../../monster-hero/src/parts/39-beat-quest-' + name + '.jsx'), 'utf8'));
-const Q = vm.runInNewContext(src.join('\n;\n') + '\n({ beatQuestIslandBegin, beatQuestIslandTech, beatQuestIslandDamage, beatQuestIslandHarm, beatQuestIslandNotice, beatQuestIslandRoundEnd, beatQuestTechTarget })');
+const src = ['turn', 'island', 'weapon', 'arm'].map((name) => fs.readFileSync(path.resolve(__dirname, '../../monster-hero/src/parts/39-beat-quest-' + name + '.jsx'), 'utf8'));
+const Q = vm.runInNewContext(src.join('\n;\n') + '\n({ beatQuestIslandBegin, beatQuestIslandTech, beatQuestIslandDamage, beatQuestIslandHarm, beatQuestIslandNotice, beatQuestIslandRoundEnd, beatQuestTechTarget, beatQuestIslandTechMark })');
 // 正が単体、負が全体。ボスのライフ・攻撃、道中、山場の順。
 const data = [
   [5900, 400, 14, 18, -24, 34], [6100, 410, 14, 16, 22, 40], [6700, 440, -19, 18, 22, -36],
@@ -48,6 +48,28 @@ for (const [index, [life, atk, mob, ...boss]] of data.entries()) {
     }
     b.over = 'win'; assert.equal(cue(b), null);
   }
+}
+assert.equal(start(30).foe.name, '八音の大波');
+assert.equal(start(30, 1, 'boss', true).foe.name, '八音の大波');
+assert.notEqual(start(30, 1, 'elite').foe.name, '八音の大波');
+for (const [no, mark] of [[21, '砂'], [27, '荷札'], [28, '弓'], [30, '波']]) {
+  const b = start(no, no === 27 ? 2 : 1);
+  const m = { hp: 5, techs: ['wa:a'], wt: { 'wa:a': { from: 'arm', form: 'claw' } } };
+  const a = { hp: 8, techs: ['wa:b'], wt: { 'wa:b': { from: 'arm', form: 'fan' } } };
+  b.members = [m, a];
+  assert(!cue(b).text.includes('攻撃技なし'));
+  assert.equal(Q.beatQuestIslandTechMark(b, m, m.wt['wa:a']), mark);
+  assert.equal(Q.beatQuestIslandTechMark(b, a, a.wt['wa:b']), undefined);
+  m.fx = { healer: true };
+  assert.equal(Q.beatQuestIslandTechMark(b, m, m.wt['wa:a']), undefined);
+  if (no !== 30) assert(cue(b).text.includes('攻撃技なし'));
+  m.fx = {}; m.hp = 0;
+  assert.equal(Q.beatQuestIslandTechMark(b, m, m.wt['wa:a']), undefined);
+  if (no !== 30) assert(cue(b).text.includes('攻撃技なし'));
+  m.hp = 5; hit(b, 450);
+  if (no !== 30) assert.equal(Q.beatQuestIslandTechMark(b, m, m.wt['wa:a']), undefined);
+  b.over = 'win';
+  assert.equal(Q.beatQuestIslandTechMark(b, m, m.wt['wa:a']), undefined);
 }
 const sand = start(21);
 assert.equal(hit(sand, 0), 0); assert.equal(cue(sand).name, '砂の壁');
