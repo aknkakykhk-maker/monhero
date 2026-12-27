@@ -25,7 +25,7 @@ const INIT = (o) => {
   put('mh_beat_quest_story_v2', { v: 1, started: seq, cleared: seq });
   localStorage.setItem('mh_beat_quest_preview_proto', '1');
   put('mh_beat_quest_starter_v2', { v: 1, pick: 'Pixie', joined: ['Tiger', 'Suezo'] });
-  put('mh_beat_quest_tutorial_v2', { v: 1, seen: ['ep1-pick', 'ep1-notes', 'ep1-finish', 'ep1-guard', 'ep1-exp', 'ep1-crit', 'ep2-guts', 'ep2-order', 'ep2-map', 'ep3-techs', 'drops', 'gear', 'element', 'play-guard'] });
+  put('mh_beat_quest_tutorial_v2', { v: 1, seen: ['ep1-pick', 'b1-pick', 'b1-dmg', 'b1-go', 'b2-idle', 'b2-num', 'b2-guard', 'b2-go', 'b3-wear', 'b3-arm', 'b3-go', 'guts-low', 'kill-able', 'next2-spot', 'next2-go', 'next3-spot', 'next3-go', 'ep1-notes', 'ep1-finish', 'ep1-guard', 'ep1-exp', 'ep1-crit', 'ep2-guts', 'ep2-order', 'ep2-map', 'ep3-techs', 'drops', 'gear', 'element', 'play-guard'] });
   window.__mhBeatQuestAllChapters = true; window.__mhBeatQuestPolish = o.mode; window.__mhBattleFxBoostPreview = !!o.boost; if (o.trial) localStorage.setItem('mh_battle_fx_boost_trial_v1', 'new');
 };
 (async () => {

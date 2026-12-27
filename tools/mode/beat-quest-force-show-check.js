@@ -21,7 +21,7 @@ let ng = 0; const ok = (n, v, more = '') => { if (!v) ng++; console.log(`${v ? '
       put('mh_breeder_name', '検査'); put('mh_breeder_icon', 'Mocchi'); put('mh_assistant_selected_v1', 'mua'); localStorage.setItem('mh_beat_quest_preview_proto', '1');
       for (const k of ['mh_intro_done', 'mh_onboarded', 'mh_tutorial_seen_v1', 'mh_battle_tutorial_seen_v1', 'mh_rhythm_tutorial_seen_v1', 'mh_first_battle_done_v1', 'mh_inherited_unique_level_compensation_v1']) put(k, true);
       put('mh_beat_quest_story_v2', { v: 1, started: seq, cleared: seq }); put('mh_beat_quest_starter_v2', { v: 1, pick: 'Mocchi', joined: ['Tiger', 'Suezo'] });
-      put('mh_beat_quest_tutorial_v2', { v: 1, seen: ['ep1-pick', 'train', 'ep2-map', 'ep1-exp', 'ep3-techs', 'drops', 'gear', 'gear-slots', 'gear-sub', 'forge', 'element', 'wpn-up', 'tech-wpn', 'hub-open'] });
+      put('mh_beat_quest_tutorial_v2', { v: 1, seen: ['ep1-pick', 'b1-pick', 'b1-dmg', 'b1-go', 'b2-idle', 'b2-num', 'b2-guard', 'b2-go', 'b3-wear', 'b3-arm', 'b3-go', 'guts-low', 'kill-able', 'next2-spot', 'next2-go', 'next3-spot', 'next3-go', 'train', 'ep2-map', 'ep1-exp', 'ep3-techs', 'drops', 'gear', 'gear-slots', 'gear-sub', 'forge', 'element', 'wpn-up', 'tech-wpn', 'hub-open'] });
     });
     const cl = (q) => page.evaluate((x) => { const b = [...document.querySelectorAll(x)].find((e) => e.offsetParent && !e.disabled); if (b) b.click(); return !!b; }, q), wait = (ms) => page.waitForTimeout(ms);
     await page.goto(`http://localhost:${srv.address().port}/monster-hero/index.html`, { waitUntil: 'load', timeout: 90000 });
