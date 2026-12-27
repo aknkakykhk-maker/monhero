@@ -450,7 +450,7 @@ ${L} [data-rhythm-result-actions]{padding:5px 10px!important}${L} [data-rhythm-r
 const RFB_TOP_CARDS = Object.freeze({ '[data-rhythm-multi-free]': ['#71489f', 'friend', 150, 40], '[data-rhythm-mode-private]': ['#4b59a8', 'lock', 60, 20], '[data-rhythm-mode-dungeon]': ['#4a3d86', 'gate', 20, 70], '[data-rhythm-mode-ranking]': ['#7a5084', 'cup', 190, 10] });
 const rfbTopVisit = (T, plate) => `${T} [data-mode-v2-hero-visitors]{position:absolute!important;z-index:2;top:2px!important;left:auto!important;right:54px;width:max-content!important;margin:0!important;padding:0!important;pointer-events:none}${T} [data-mode-v2-hero-visitors] :is([role=button],button){pointer-events:auto;min-width:34px!important}${T} [data-mode-v2-hero-visitors]>small{position:absolute;top:100%;right:4px;margin:1px 0 0!important;white-space:nowrap;text-shadow:0 0 4px #000,0 1px 3px #000}`; // 「練習中」の字は顔の列の下へ(左に並べると立ち絵の羽に重なって読めない)。下の「ソロライブ」を押せるように、字の所は通す(顔だけ押せる)
 const RFB_TOP_NEWS = ['[data-rhythm-buddy-intro]', '[data-rhythm-buddy-rank-intro]'];
-const rfbTopSeal = (g, size, mark) => `${g}.mhms-card .mhms-ico{width:${size}px!important;height:${size}px!important;flex:0 0 ${size}px!important}${g}.mhms-card .mhms-ico::before{inset:${(size - mark) / 2}px!important}`;
+const rfbTopSeal = (g, size, mark) => `${g}.mhms-card{--ico:${size}px}${g}.mhms-card .mhms-ico{width:${size}px!important;height:${size}px!important;flex:0 0 ${size}px!important}${g}.mhms-card .mhms-ico::before{inset:${(size - mark) / size * 50}%!important}`;
 // 小さい画面の札: 円盤石と字を小さくする。道具の列は字の長さに合わせて幅を分ける
 const rfbTopSmall = (m) => { const g = `${m}[data-mode-v2-group] `; return `
 ${g}.mhms-card{min-height:50px!important;padding:2px 5px 7px 7px!important;column-gap:6px!important}${rfbTopSeal(g, 30, 18)}
@@ -480,6 +480,8 @@ ${G}.mhms-card .mhms-ico{align-self:center!important;margin:0!important;border-r
 ${G}.mhms-card .mhms-ico::before{background:#ffe9b0!important}${rfbTopSeal(G, 46, 27)}
 ${G}.mhms-card>span>b{color:#fff!important;font-style:normal!important;font-size:17px!important;line-height:1.15!important;white-space:nowrap;${RFB_CARVE}}
 ${G}.mhms-card small{color:#ece5ff!important;font-size:11px!important;font-weight:700!important;line-height:1.25!important;white-space:nowrap;text-shadow:0 1px 2px #000c}
+/* 字が大きく出る端末では、円い印を縮めて題(フリーマッチ・プライベート)に幅を譲る。字がふつうなら縮まない(2026-12-27) */
+@media(orientation:portrait){${G}.mhms-card{display:grid!important;grid-template-columns:minmax(26px,var(--ico,46px)) minmax(max-content,1fr);align-content:center;align-items:center!important}${G}.mhms-card>.mhms-ico{width:100%!important;height:auto!important;aspect-ratio:1}${G}.mhms-card>[data-rhythm-free-people]{grid-column:1/-1}}
 /* いる人の行(顔と名前)。名前は 12px。縦320 は、人数の印が題にかからないよう上を空ける */
 ${G}[data-rhythm-free-people] [data-rhythm-beat-visitor-name]{font-size:12px!important;line-height:14px!important;color:#fff!important}${G}[data-rhythm-free-people]>small{color:#d9d0f6!important;font-size:10px!important}
 /* 待っている人数の印。札の角を切る形を、印の所だけ上へ広げる */

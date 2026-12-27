@@ -591,7 +591,8 @@ function AssistantLifeHouseArt({ width, land: landIn, look, rooms, metSet, onOpe
   const wall = 6, cols = land ? 4 : 2, rows = land ? 2 : 4;
   const rw = (width - wall * (cols + 1)) / cols;
   const rh = rf && artH ? Math.max(74, Math.floor((artH - 30 - (artH < 230 ? 0 : 50) - wall * 4) / 2)) : rf && g4 ? (typeof window !== 'undefined' && window.innerHeight < 640 ? 92 : Math.round(Math.max(rw * 1.27, 108))) : g4 ? Math.round(rw * 1.12) : land ? Math.round(rw * 0.74) : Math.round(rw * 0.5);
-  const lh = rf ? (artH ? (artH < 230 ? 0 : 50) : typeof window !== 'undefined' && window.innerHeight < 640 ? 54 : 60) : land ? 62 : 78, roofH = rf && artH ? 30 : g4 ? 40 : land ? 44 : 64;
+  const [boardGrow, setBoardGrow] = React.useState(0); // 字が大きく出る端末で、掲示板の2行目が切れるぶん居間を高くする(字がふつうなら0・2026-12-27)
+  const lh = rf ? (artH ? (artH < 230 ? 0 : 50) : (typeof window !== 'undefined' && window.innerHeight < 640 ? 54 : 60) + boardGrow) : land ? 62 : 78, roofH = rf && artH ? 30 : g4 ? 40 : land ? 44 : 64;
   const bodyH = wall + rows * (rh + wall) + lh + wall, ly = wall + rows * (rh + wall);
   const night = look === 'night';
   const items = (diary.items || []).slice(-3).reverse();
@@ -609,6 +610,7 @@ function AssistantLifeHouseArt({ width, land: landIn, look, rooms, metSet, onOpe
     // 狭い画面で2行に入りきらない文は、時刻を外して入れる(時刻は押して開く掲示板に出る)
     const p = typed ? el.querySelector('[data-assistant-life-board-item]') : null;
     if (p && !noTime && p.scrollHeight > p.clientHeight + 1) setLongKey(boardKey);
+    if (rf && !artH) { const over = el.scrollHeight - el.clientHeight; if (over > 1 && boardGrow < 28) setBoardGrow(Math.min(28, boardGrow + over)); }
   });
   const restN = Math.max(0, total - Math.min(shownN, items.length));
   return (

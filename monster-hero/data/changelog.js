@@ -40,6 +40,12 @@
 //                            (公開の印の一覧 RELEASE_FLAGS には登録しない。登録の無い印は、いつも切として扱われる)
 const CHANGELOG = [
   {
+    date: "2026-12-27 16:08", type:'fix', group:'ui', status:'new', minor:true, title:'字が大きく出る端末での、字の折れや切れを直しました',
+    items:[
+      '戦いの「ステータス」と敵の行動、ホームの「ミッション」、助手ライフの「今日あったこと」、モンヒロビートの行き先のボタンです。',
+    ],
+  },
+  {
     date: "2026-12-27 14:10", seenAliases:['fix-7oysiy'], type:'fix', group:'rhythm', status:'new', minor:true, helpId:'rhythm-dungeon', title:'ダンジョンの知らせと、曲名まわりなどの表示を直しました',
     items:[
       '■モード選び',
