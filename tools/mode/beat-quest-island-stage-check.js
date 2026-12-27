@@ -34,6 +34,7 @@ window.drawCue = (fx,wide,live) => ReactDOM.render(<section style={{position:'fi
   <style>{BEAT_QUEST_ISLAND_STORY_CSS}</style>
   <BeatQuestIslandCue cue={fx} key={fx} live={live} wide={wide}/>
 </section>,document.querySelector('main'));
+window.nextText = beatQuestIslandNext;
 window.checkMoves = (w,h) => {
   const cv = document.createElement('canvas'); cv.width=w;cv.height=h;
   const g = cv.getContext('2d',{willReadFrequently:true}), unit=Math.min(w,h);
@@ -108,16 +109,24 @@ async function run() {
     }
     console.log('OK 42種の敵の技と烈火舞槍を3画面で描画・競走と波の決着');
     assert.deepEqual(await p.evaluate(() => window.cast), scene.map(([n]) => 'images/monsters/'+n));
+    const cues=['address','unseal','ribbon','closed','open','herb','chest','bell','wave','shine','notes'];
     const draw = (fx,wide,live=false) => p.evaluate(a => window.drawCue(...a),[fx,wide,live]);
     for (const wide of [false,true]) {
       await p.setViewportSize(wide ? {width:844,height:390} : {width:390,height:844});
-      for (const cue of ['ribbon','closed','open','herb','chest','bell','wave','shine','notes']) {
+      for (const cue of cues) {
         await draw(cue,wide);
+        assert.equal(await p.evaluate(x=>window.nextText(x),cue),({closed:'もう一度開ける',unseal:'ふたを閉じる'})[cue]||'次へ');
+        if (cue==='address'||cue==='closed') {
+          const tag=p.locator('.bqic-tag');
+          assert.equal(await tag.innerText(),'チェレへ');
+          assert(await tag.evaluate(e=>{const b=e.getBoundingClientRect(); const r=e.closest('[data-bq-island-fx]').getBoundingClientRect();return parseFloat(getComputedStyle(e).fontSize)>=14&&b.left>r.left&&b.right<r.right&&b.top>r.top&&b.bottom<r.bottom-4;}));
+        }
         await p.evaluate(() => Promise.all(Array.from(document.images, im => im.decode())));
         assert(await p.evaluate(() => {
           const r = document.querySelector('.bqic-prop').getBoundingClientRect();
           return r.width>32 && r.height>32 && r.left>0 && r.top>0 && r.right<innerWidth && r.bottom<innerHeight;
         }),cue+'の位置');
+        if(dir && ['address','unseal','closed','open'].includes(cue)) await p.locator('[data-bq-island-fx]').screenshot({path:path.join(dir,cue+(wide?'-wide':'-tall')+'.png')});
       }
     }
     assert.equal(await p.evaluate(()=>window.rings.length),0);
@@ -129,7 +138,7 @@ async function run() {
     await p.waitForFunction(()=>window.rings.length===9,null,{timeout:3000});
     await draw('open',false); await p.waitForTimeout(350);
     assert.equal(await p.evaluate(()=>window.rings.length),9);
-    console.log('OK 既存の絵10体・9種の合図・八音の順・話を送る時の停止');
+    console.log('OK 既存の絵10体・'+cues.length+'種の合図・八音の順・話を送る時の停止');
     assert.deepEqual(errors, []);
     console.log('OK 10体・縦横・4ラウンドと早期勝利・波の1コマと奥のチェレ・足跡と音符');
   } finally { await b.close(); }

@@ -15,16 +15,19 @@ const BeatQuestIslandChime = ({ from = 0, to = 8 }) => {
   }, [from, to]);
   return null;
 };
+// 岬の小箱はチェレの側で開ける。台詞を読むボタンを使い、回想はいつもの送り方にする。
+const beatQuestIslandNext = (cue) => cue === 'unseal' ? 'ふたを閉じる' : cue === 'closed' ? 'もう一度開ける' : '次へ';
 const BeatQuestIslandCue = ({ cue, wide, band, live }) => {
   const A = BEAT_QUEST_ISLAND_ART;
   const img = (k) => <img src={A[k]} alt="" draggable={false} data-bqi-prop={k}/>;
-  const wrapped = cue === 'closed' || cue === 'open' || cue === 'ribbon';
+  const tag = cue === 'address' || cue === 'closed', open = cue === 'open' || cue === 'unseal';
+  const bow = cue === 'ribbon' || cue === 'address';
   return <div data-bq-island-fx={cue} data-wide={wide ? '' : undefined} data-band={band ? '' : undefined} aria-hidden="true">
     <i className="bqic-prop">
       {cue === 'wave' ? <i className="bqis-wave" style={{ backgroundImage:'url("' + A.wave + '")' }}/>
         : cue === 'notes' ? <>{live ? <BeatQuestIslandChime/> : null}{Array.from({ length: 8 }, (_, i) =>
           <i key={i} style={{ '--i': i, '--pitch': [0,1,2,1,0,1,2,3][i] }}>{img('notes')}</i>)}</>
-        : wrapped ? <>{img('chest')}{cue === 'ribbon' ? img('ribbon') : cue === 'open' ? <>{img('herb')}{img('shine')}</> : null}</>
+        : tag || open || bow ? <>{img('chest')}{bow && img('ribbon')}{open && <>{img('herb')}{img('shine')}</>}{tag && <b className="bqic-tag">チェレへ</b>}</>
         : A[cue] ? img(cue) : null}
     </i>
   </div>;
@@ -39,14 +42,16 @@ const BEAT_QUEST_ISLAND_STORY_CSS = `
 [data-bq-island-fx="notes"] .bqic-prop{width:calc(var(--w)*3);display:flex;gap:1%;align-items:end}
 [data-bq-island-fx="notes"] .bqic-prop i{position:relative;flex:1;aspect-ratio:1;bottom:calc(var(--pitch)*14%);background:#fff3b3;border-radius:50%;box-shadow:0 0 5px #ffda51}
 [data-bq-island-fx="notes"][data-wide] .bqic-prop{width:calc(var(--w)*4)}
+[data-bq-island-fx] .bqic-tag{position:absolute;left:50%;top:54%;transform:translateX(-50%) rotate(-4deg);padding:1px 5px;border:2px solid #976128;border-radius:4px;background:#fff1c9;color:#49200f;box-shadow:0 2px 4px #27190380;white-space:nowrap;font:900 14px/1.3 "Hiragino Maru Gothic ProN",sans-serif;text-shadow:none}
+[data-bq-island-fx]:is([data-bq-island-fx="address"],[data-bq-island-fx="closed"]) .bqic-prop{--w:clamp(76px,22vh,104px)}
 [data-bq-island-fx] [data-bqi-prop="ribbon"]{inset:-8% 18% auto;width:64%;height:53%}
-[data-bq-island-fx="open"] [data-bqi-prop="herb"]{inset:-48% 19% auto;width:62%;height:69%}
-[data-bq-island-fx="open"] [data-bqi-prop="shine"]{inset:-40% 2% auto;width:33%;height:33%}
+:is([data-bq-island-fx="open"],[data-bq-island-fx="unseal"]) [data-bqi-prop="herb"]{inset:-48% 19% auto;width:62%;height:69%}
+:is([data-bq-island-fx="open"],[data-bq-island-fx="unseal"]) [data-bqi-prop="shine"]{inset:-40% 2% auto;width:33%;height:33%}
 [data-bq-island-fx="shine"] .bqic-prop{bottom:24%}
 [data-bq-island-fx="shine"][data-wide] .bqic-prop{bottom:4px}
 @media(prefers-reduced-motion:no-preference){
  [data-bq-island-fx] .bqic-prop{animation:bqicShow .35s ease-out both}
- [data-bq-island-fx="open"] [data-bqi-prop="herb"]{animation:bqicHerb .48s ease-out both}
+ :is([data-bq-island-fx="open"],[data-bq-island-fx="unseal"]) [data-bqi-prop="herb"]{animation:bqicHerb .48s ease-out both}
  [data-bqi-prop="shine"]{animation:bqicFlash 1s ease-out both}
  [data-bq-island-fx="notes"] .bqic-prop i{animation:bqicNote .4s calc(var(--i)*.22s) ease-out both}
  [data-bq-island-fx="wave"] .bqis-wave{animation:bqicWave 2s ease-in-out infinite}

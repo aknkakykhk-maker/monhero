@@ -52,9 +52,11 @@ for (let k=0;k<rows.length;k++) if (rows[k].islandBox) {
   assert(rows[k+1].t || rows[k+1].fxText);
 }
 assert.deepEqual([...art].sort(),Array.from({length:10},(_,n)=>String(n+21)));
-assert.deepEqual([...fx].sort(),['bell','chest','closed','herb','notes','open','ribbon','shine','wave']);
+assert.deepEqual([...fx].sort(),['address','bell','chest','closed','herb','notes','open','ribbon','shine','unseal','wave']);
 const cape = sections.get('30/end');
-assert(cape.findIndex(r=>r.islandFx==='closed') < cape.findIndex(r=>r.islandFx==='open'));
+assert.equal(rows[rows.findIndex(r=>r.islandBox==='pack')+1].islandFx,'address');
+const back=cape.findIndex(r=>r.islandBox==='return');
+assert.deepEqual(cape.slice(back+1,back+5).map(r=>r.islandFx),['address','unseal','closed','open']);
 assert(cape.findIndex(r=>r.islandBox==='cape') < cape.findIndex(r=>r.bg==='bq3_chest_cape_color'));
 assert.equal(rows.filter(r=>r.islandFx==='notes').length,2);
 assert(ui.includes('BEAT_QUEST_STORY_FOES[no]'));
