@@ -93,6 +93,22 @@ for (const [i, names] of stages.entries()) {
   assert.equal(seen.size, 3);
   const lap = Q.beatQuestLapStart({ party, equip: equipOf(party), boss, no, ch: 2, seed: 42 });
   assert.equal(lap.run.foes.length, 4);
+  const compare = start(no, { boss: lap.run.foes[0] });
+  assert.equal(lap.foe.hpMax, compare.foe.hpMax);
+  assert.equal(lap.foe.atk, compare.foe.atk);
+  // 手下3戦から同じ技・同じ仕掛けの周回ボスへ。物語との混同と累積を防ぐ。
+  let trip = lap;
+  for (let step = 1; step <= 3; step++) {
+    trip = Q.beatQuestRunNext({ ...trip, over: 'win' }, party, equipOf(party));
+    assert.equal(trip.run.step, step);
+    assert.equal(trip.foe.port.no, no);
+  }
+  const full = start(no);
+  assert.equal(trip.foe.hpMax, Math.round(full.foe.hpMax * .8));
+  assert(Math.abs(trip.foe.atk - full.foe.atk * .6) <= 1);
+  assert.equal(Q.beatQuestFoeTechNow(trip).name, names[1]);
+  assert.equal(start(no).foe.hpMax, full.foe.hpMax);
+
   assert.equal(Q.beatQuestFoeTechNow(lap).name, names[0]);
   assert.equal(Q.beatQuestFoeTechNow(start(no, { boss: lap.run.foes.at(-1) })).name, names[1]);
 }

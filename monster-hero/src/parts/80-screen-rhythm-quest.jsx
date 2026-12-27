@@ -1283,7 +1283,9 @@ const beatQuestLiveStoryOf = (id) => {
       script = [{ ...script[0], ...(bg ? { bg } : {}), ...(bgm ? { bgm } : {}) }, ...script.slice(1)];
     }
   }
-  return { id, title: `ビートクエスト 第${at.ch.chapter}章 第${ep.no}話 ～${ep.title}～`, script, noEnding: true, ...(m[2] === 'end' ? { replayId: beatQuestStoryIdOf(no) } : {}) };
+  // 物語の題札は章内の番号。見出しには地図・周回と同じ通算の話数も添える。
+  const title = at.ch.chapter === 2 ? `第2章 第${ep.no}話（通算${no}話）～${ep.title}～` : `ビートクエスト 第${at.ch.chapter}章 第${ep.no}話 ～${ep.title}～`;
+  return { id, title, script, noEnding: true, ...(m[2] === 'end' ? { replayId: beatQuestStoryIdOf(no) } : {}) };
 };
 // お話を流して、閉じたら after を呼ぶ(60-app.jsx が window.mhBeatQuestPlayStory を置く。無いときはすぐ after)
 let beatQuestStoryAfter = null;
@@ -1914,6 +1916,7 @@ const BEAT_QUEST_UNLOCK_SCENE_CSS = `
 .mhbq-unlock-notice{grid-column:1/-1;margin:0;color:#ffe1a3;text-align:center;font-size:clamp(12px,3.75cqi,14px);font-weight:700;line-height:1.3;text-wrap:balance}
 .mhbq-unlock-copy{text-align:center;min-width:0}
 .mhbq-unlock-copy h3{margin:0 0 8px;font-size:clamp(18px,5vw,25px);line-height:1.25;color:#ffe1a3}
+[data-bq-port-unlock] .mhbq-unlock-copy h3{font-size:clamp(18px,5vw,20px)}
 .mhbq-unlock-copy p{margin:0;border-image:url('images/ui/beat-quest-battle/battle-party-cloth.png') 20 fill / 9px / 0 stretch;color:#312719;padding:9px 10px;font-size:14px;font-weight:700;line-height:1.45;text-wrap:balance}
 .mhbq-unlock-nowrap{white-space:nowrap}
 /* 縦持ちから横へ回した小型画面は、外枠の安全な余白を残し、窓の内側で高さを二重に引かない。 */
@@ -4004,7 +4007,7 @@ const beatQuestChapterResultCoach = (battle, noGear, grow = null) => {
   if (run.story === 1 && !run.got?.length) return null;
   if (grow && !beatQuestTrialForm() && (run.story === 15 || run.story === 20)) {
     const weapon = BEAT_QUEST_PORT_LEGENDS[run.story];
-    return [weapon.name, 'lab', `研究所の「作る」→「伝説」|技ランク${weapon.rank}　${weapon.move}`];
+    return [weapon.name, 'lab', `技ランク${weapon.rank}　|${weapon.move}\n装備 → 武器を育てる\n作る → 伝説 → 第${run.story}話`];
   }
   if (grow && run.story !== 1) return run.story === 9 && !grow.insc ? null : BEAT_QUEST_CH1_GROW_COACH[run.story] || null;
   if (beatQuestTrialForm() && (run.story === 5 || run.story === 6)) return null; // 進化・限界突破は体験版では開かない
@@ -4194,7 +4197,7 @@ const BeatQuestRunResult = ({ st, story, firstMode, onMap, onGear }) => {
         ) : null}
         {run.farmExp ? <p className="bqr-shared" data-beat-quest-shared-exp={run.farmExp}>共通経験値 <b>+{run.farmExp}</b></p> : null}
         <BeatQuestFarmGot run={run} />
-        {port && won && !last.storySaveFailed ? <p className="next" data-beat-quest-port-laps>クエストバトルの目安　1話に2〜3周</p> : null}
+        {port && won && !last.storySaveFailed ? <p className="next" data-beat-quest-port-laps>地図の第{run.story}話 → クエストバトル（目安2〜3周）</p> : null}
         {swap ? (
           <BeatQuestPickSheet slot={0} st={st} party={st.party} weapon={swap} onClose={()=>setSwap(null)}
             onDone={m=>{setJoined(m.sp);setSwap(null);}}/>
@@ -4376,8 +4379,8 @@ const BEAT_QUEST_RESULT_CSS = `
 .mhbq-result .drops:not(:has(.flip:not(.taken)))~.bqf-got>.h{display:none}
 /* 縦は、画面の上に1つの見出しで、装備の札・武器・かけら・素材をまとめる(下に置くと、下のボタンに隠れて気づけない) */
 .mhbq-result:not(.mhbq-wide) .drops:not(:has(.flip:not(.taken))){order:0;margin-top:6px}.mhbq-result:not(.mhbq-wide) .drops:not(:has(.flip:not(.taken)))~.bqf-got{margin:0}
-.mhbq-result:not(.mhbq-wide) .mhbq-body:has(.drops):not(:has(.flip:not(.taken))) .stage{flex:1 1 0;height:auto;min-height:94px} /* 残りの高さに合わせて縮め、下の「アビリティを選ぶ」をボタンに隠さない */
-@media(max-height:620px){.mhbq-result:not(.mhbq-wide) .mhbq-body:has(.drops):not(:has(.flip:not(.taken))){gap:3px;padding-bottom:3px}.mhbq-result:not(.mhbq-wide) .mhbq-body:has(.drops):not(:has(.flip:not(.taken))) .stage{min-height:84px;padding-top:4px}.mhbq-result:not(.mhbq-wide) .mhbq-body:has(.drops):not(:has(.flip:not(.taken))) .show{padding-block:2px}.mhbq-result:not(.mhbq-wide) .mhbq-body:has(.drops):not(:has(.flip:not(.taken))) .show b{font-size:17px}.mhbq-result:not(.mhbq-wide) .mhbq-body:has(.drops):not(:has(.flip:not(.taken))) .drops{margin-top:2px}}
+.mhbq-result:not(.mhbq-wide) .mhbq-body:has(.drops,[data-beat-quest-port-laps]):not(:has(.flip:not(.taken))) .stage{flex:1 1 0;height:auto;min-height:94px} /* 残りの高さに合わせて縮め、下の「アビリティを選ぶ」をボタンに隠さない */
+@media(max-height:620px){.mhbq-result:not(.mhbq-wide) .mhbq-body:has(.drops,[data-beat-quest-port-laps]):not(:has(.flip:not(.taken))){gap:3px;padding-bottom:3px}.mhbq-result:not(.mhbq-wide) .mhbq-body:has(.drops,[data-beat-quest-port-laps]):not(:has(.flip:not(.taken))) .stage{min-height:84px;padding-top:4px}.mhbq-result:not(.mhbq-wide) .mhbq-body:has(.drops,[data-beat-quest-port-laps]):not(:has(.flip:not(.taken))) .show{padding-block:2px}.mhbq-result:not(.mhbq-wide) .mhbq-body:has(.drops,[data-beat-quest-port-laps]):not(:has(.flip:not(.taken))) .show b{font-size:17px}.mhbq-result:not(.mhbq-wide) .mhbq-body:has(.drops,[data-beat-quest-port-laps]):not(:has(.flip:not(.taken))) .drops{margin-top:2px}}
 @media (orientation:landscape) and (max-height:345px){.mhbq-wide.mhbq-result .mhbq-body:has(.drops):not(:has(.flip:not(.taken))){padding-top:3px}.mhbq-wide.mhbq-result .mhbq-body:has(.drops):not(:has(.flip:not(.taken))) .col{gap:3px}.mhbq-wide.mhbq-result .mhbq-body:has(.drops):not(:has(.flip:not(.taken))) .show{padding:1px 8px}.mhbq-wide.mhbq-result .mhbq-body:has(.drops):not(:has(.flip:not(.taken))) .show b{font-size:15px;line-height:1.1}.mhbq-wide.mhbq-result .drops:not(:has(.flip:not(.taken))) .h{margin-bottom:2px;padding:0 1px 1px;font-size:13px}.mhbq-wide.mhbq-result .drops:not(:has(.flip:not(.taken))) .flip .face{padding:2px 4px}.mhbq-wide.mhbq-result .drops:not(:has(.flip:not(.taken))) .flip .pic{height:28px}}
 /* 結果からだけ開く窓。横の器（縦横ボタンを含む）の実寸で本文を収め、決める板は常に見える。 */
 [data-beat-quest-drop-detail]{container:bqr-drop / size;padding:8px;background:rgba(35,27,20,.82);--bqr-rarity-ink:#403c35}

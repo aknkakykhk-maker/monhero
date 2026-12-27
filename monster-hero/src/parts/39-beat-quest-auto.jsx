@@ -99,6 +99,13 @@ const beatQuestMatEpisodes = (mat, story) => {
   return dest;
 };
 const beatQuestMatEpisode = (mat, story) => beatQuestMatEpisodes(mat, story)[0] || 0;
+// 伝説を直接もらえる話から案内する。かけらはどこでも入るため、この話だけでよい。
+const beatQuestPortRoutes = (mat, story, weapon) => {
+  const routes = beatQuestMatEpisodes(mat, story).filter(beatQuestPortEpisode);
+  if (!weapon || !beatQuestPortOpen(story, weapon.ep)) return routes;
+  if (mat === 'shard') return [weapon.ep];
+  return routes.includes(weapon.ep) ? [weapon.ep, ...routes.filter((no) => no !== weapon.ep)] : routes;
+};
 const beatQuestFormSet = (form) => Object.keys(BEAT_QUEST_FARM_SETS).find((k) => BEAT_QUEST_FARM_SETS[k].includes(form)) || '';
 const beatQuestCraftOpen = (story, rarity = 'N') => !!(story && Array.isArray(story.cleared) && story.cleared.includes(BEAT_QUEST_CRAFT_OPEN.craft) && (rarity !== 'L' || story.cleared.includes(BEAT_QUEST_CRAFT_OPEN.legend)));
 // 要る物の並び [{ id, need, have }]。id … 素材の名前か 'shard'

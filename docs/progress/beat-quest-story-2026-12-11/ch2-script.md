@@ -40,7 +40,7 @@
 ### 1戦目の後　だれかが手を振っている
 
 ```js
-{ bg:'bq2_fog_bridge', bgm:'calm', who:'mua', e:'surprise', fxText:'霧の上に、灯台の窓がひとつ。白い手袋が、ゆっくり揺れている', holdMs:2800, t:'あつ、上見て！ 高い所で、だれか手ぇ振ってる！', stand:['mua','atsu'] },
+{ bg:'bq2_fog_bridge', bgm:'calm', who:'mua', e:'surprise', fxText:'霧の上に、灯台の窓がひとつ。白い手袋が、ゆっくり揺れている', holdMs:2800, t:'あつ、上見て！ 高い所で、だれか手ぇ振ってる！', portFx:'glove', stand:['mua','atsu'] },
 { who:'atsu', e:'happy', t:'あれ灯台だ。歌姫のミーアが、いつも歌って船を呼んでるんだよ笑' },
 { who:'kiki', e:'troubled', t:'お口は動いてまつけど……歌、聞こえませんね' },
 { who:'mua', e:'happy', fxText:'沖には小さな帆がいくつも。どの船も、霧の手前で止まったまま動かない', holdMs:3000, t:'大きく、大きく、ひと休み。……また、大きく、大きく、ひと休み。なんの合図だろ', portFx:'glove' },
@@ -354,7 +354,7 @@
 ### ボスの前　やっと眠れた
 
 ```js
-{ bg:'bq2_breakwater_dawn', bgm:'calm', who:'takt', e:'normal', fxText:'張った綱を抱きしめて、番人がすやすや眠っている', holdMs:2500, t:'綱鳴りの番人さんです。綱の鳴る音を、子守歌にしていました。歌が消えてから、ずっと眠れなかったのでしょう', stand:['mua'] },
+{ bg:'bq2_breakwater_dawn', bgm:'calm', who:'takt', e:'normal', fxText:'張った綱を抱きしめて、番人がすやすや眠っている', holdMs:2500, t:'綱鳴りの番人さんです。綱の鳴る音を、子守歌にしていました。歌が消えてから、ずっと眠れなかったのでしょう', bq0Se:['breath'], portFx:'breath', stand:['mua'] },
 { who:'mua', e:'troubled', t:'やっと寝たとこなの！？ ……起こすの、めっちゃ悪いんだけど' },
 { who:'mua', e:'excited', fxText:'番人が、ころんと寝返りを打った。沖の明かりが、いっせいに傾く', holdMs:2900, t:'寝返りで、沖の船まで揺れちゃう！ 起こすよ、{name}！' },
 ```
@@ -385,7 +385,7 @@
 ### 始まり　冷めたお茶
 
 ```js
-{ bg:'bq2_inn_room_night', bgm:'calm', who:'mua', e:'troubled', fxText:'夜中。{name}の布団の上を、灯台の細い光が行ったり来たりしている', holdMs:3100, t:'……起きてる？ ミーア、まだあそこに立ってるよ', portFx:'lamp', stand:['mua'] },
+{ bg:'bq2_inn_room_night', bgm:'calm', who:'mua', e:'troubled', fxText:'夜中。{name}の布団の上を、灯台の細い光が行ったり来たりしている', holdMs:3100, t:'……起きてる？ ミーア、まだあそこに立ってるよ', portFx:'beacon', stand:['mua'] },
 { bg:'bq2_lighthouse_night', who:'kiki', e:'troubled', fxText:'灯台の階段。冷めたお茶と、乾いたパン。紙は、きちんとたたんで置いてある', holdMs:3100, t:'「代わります」って書いた紙、読んでくれたはずなんでつけど……', stand:['kiki','npc_mia'] },
 { who:'mochimaru', e:'happy', fxText:'もちまるがカップを両手で包む。みゅあも、上から手を重ねた', holdMs:2800, t:'ぼくたちで、もういっぺん、あっためるっちー' },
 { who:'takt', e:'normal', t:'窓の取っ手に、細い弦が絡んでいますね。これでは、窓が開きません' },
@@ -410,7 +410,7 @@
 ### ボスの前　歌の続き
 
 ```js
-{ bg:'bq2_lighthouse_night', bgm:'farewell', who:'takt', e:'normal', fxText:'窓辺の弦守り。弦が、ふるえては止まる。いつも、同じ所で', holdMs:2700, t:'あの竪琴、歌の出だしを何度も探しています。続きを弾いてあげましょう', stand:['mua','sorashido'] },
+{ bg:'bq2_lighthouse_night', bgm:'farewell', who:'takt', e:'normal', fxText:'窓辺の弦守り。弦が、ふるえては止まる。いつも、同じ所で', holdMs:2700, t:'あの竪琴、歌の出だしを何度も探しています。続きを弾いてあげましょう', bq0Se:['strings'], stand:['mua','sorashido'] },
 { who:'mua', e:'troubled', fxText:'みゅあは、弦の止まる所を、じっと見ていた', holdMs:2300, t:'……続き、ひとりだと出てこない時、あるよね' },
 { who:'sorashido', e:'excited', t:'立ってるみんなで、ひと節ずつ！ 同じラウンドに、ひとりずつ攻撃です・・・！' },
 { band:true, fxText:'解除条件　同じラウンドに生存者全員が攻撃（回復・支援を除く）', holdMs:3050 },

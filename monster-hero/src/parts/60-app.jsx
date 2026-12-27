@@ -6559,7 +6559,8 @@ function MonsterHeroGame() {
   // ビートクエストの画面から物語を流す橋渡し(80-screen-rhythm-quest.jsx の beatQuestPlayStory が呼ぶ・r1212-002)。幕開けの題字は飛ばす(台本の題の札があるため)
   useEffect(() => {
     if (typeof window === 'undefined') return undefined;
-    window.mhBeatQuestPlayStory = (id) => setEventReplay({ id, step: 0, live: true, opened: true });
+    // 港の最後は、初めの行で1拍置いてから泡が弾ける。連打でもその間を保つ。
+    window.mhBeatQuestPlayStory = (id) => setEventReplay({ id, step: 0, live: true, opened: true, ...(id === 'bq_ch2_ep10_end' ? { shownAt: Date.now() } : {}) });
     return () => { try { delete window.mhBeatQuestPlayStory; } catch (_) { /* 何もしない */ } };
   }, []);
   const markRhythmEventStorySeen = async (storyId) => {
@@ -7417,6 +7418,8 @@ function MonsterHeroGame() {
       if (cue === 'splashFar') later(680, () => file('se-mb-p-water-s', -19));
       if (cue === 'splash') later(380, () => file('se-mb-p-wave', -13));
       if (cue === 'bubble') file('se-mb-p-bubble', -18);
+      if (cue === 'breath') file('se-mb-p-breath-in', -22);
+      if (cue === 'strings') [160, 820, 1480].forEach((ms) => later(ms, () => file('se-bq-bit-note', -19)));
       if (cue === 'pearl') later(920, () => file('se-mb-p-bubble-pop', -15)); // 勝ったあとも、ひと息ぶん待つ
       if (cue === 'munch') { file('se-bq-k-teeth-1', -17); later(430, () => file('se-bq-k-teeth-2', -18)); } // もぐもぐ食べる音(戦いの音から)
       if (cue === 'steps') later(350, () => file('se-xmas-steps-wood', -15));
@@ -27656,7 +27659,8 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
         // holdMs を書いた行は、出てからその時間はタップしても進まない(2026-10-22 社長「Toward the Stars が流れ出して数秒止まる」。きゅうこの加入のお話)。
         //   行が出た時刻は、次へ進めたときに eventReplay.shownAt へ入れる(最初の行には無いので止まらない)
         const next=()=>{
-          const holdMs=Number(line.holdMs);
+          // 港の地の文を読む間は最初のページだけ。狭い画面で台詞が分かれても、同じ間を重ねない。
+          const holdMs=storyCurSub>0&&/^bq_ch2_ep/.test(eventReplay.id)?0:Number(line.holdMs);
           if(Number.isFinite(holdMs)&&holdMs>0&&Date.now()-(Number(eventReplay.shownAt)||0)<holdMs) return;
           if (bqOffer) return;
           if (!storyMore && line.bqAskAgain && Number.isInteger(eventReplay.bqReturn)) {

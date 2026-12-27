@@ -21,8 +21,8 @@ const beatQuestStandAt = (script, step) => {
   return ids.filter((id) => Object.prototype.hasOwnProperty.call(BEAT_QUEST_STAND_ART, id));
 };
 // 港の合図。灯台で見た白い手袋が、最後のひれの合図と同じ間で大きく2度動いて休む。
-const BeatQuestPortCue = ({ cue, wide }) => (
-  <div data-bq-port-cue={cue} data-wide={wide ? '' : undefined} aria-hidden="true">
+const BeatQuestPortCue = ({ cue, wide, distant }) => (
+  <div data-bq-port-cue={cue} data-wide={wide ? '' : undefined} data-distant={distant ? '' : undefined} aria-hidden="true">
     {cue === 'glove' ? <svg viewBox="0 0 64 72" width="64" height="72" fill="#fffef4" stroke="#565686" strokeWidth="2.6" strokeLinejoin="round">
       <path d="M19 57C17 46 5 39 5 31C6 26 11 26 16 31L20 35L13 14C11 6 19 4 22 12L27 25L25 8C24 1 33 1 34 8L36 24L39 11C41 4 49 7 48 14L45 29L50 20C54 14 61 18 58 25C55 34 50 49 43 57Z"/>
       <rect x="16" y="55" width="31" height="12" rx="5"/>
@@ -43,12 +43,13 @@ const BeatQuestStoryStand = ({ script, step, port = false }) => {
   const roll = Array.isArray(line.roll) ? line.roll : null; if (!ids.length && !line.cut && !roll && !cue) return null;
   return (<>
     <style>{BEAT_QUEST_STAND_CSS}</style>
+    {port ? <style>{BEAT_QUEST_PORT_CSS}</style> : null}
     {ids.length ? <div data-bq-stand={ids.length} data-bq-port={port ? '' : undefined} data-wide={wide ? '' : undefined} aria-hidden="true">{ids.map((id, i) => {
       const a = BEAT_QUEST_STAND_ART[id], now = line.who === id;
       const side = port ? (i === 1 || (ids.length === 1 && id === 'npc_mia') ? 'r' : 'l') : a.side;
       return <span key={id} data-cast={port ? id : undefined} className={`${side}${now ? ' now' : line.who ? ' off' : ''}`}><img src={a.src(mood(id))} alt="" draggable={false} /></span>;
     })}</div> : null}
-    {cue ? <BeatQuestPortCue key={step} cue={cue} wide={wide} /> : null}
+    {cue ? <BeatQuestPortCue key={step} cue={cue} wide={wide} distant={cue === 'glove' && script.some((row) => row.bg === 'bq2_fog_bridge')} /> : null}
     {roll ? <BeatQuestCastRoll roll={roll} wide={wide} /> : null}
     {line.cut === 'slide' ? <i key={`cut${step}`} data-bq-cut aria-hidden="true" /> : null}
   </>);
@@ -75,24 +76,43 @@ const BEAT_QUEST_STAND_CSS = `
 @keyframes bqStandCut{from{transform:translateX(-20%)}to{transform:translateX(130%)}}
 [data-bq-stand][data-wide]{top:calc(var(--mh-sa-top,0px) + 8px);bottom:0}[data-bq-stand][data-wide] .r,[data-bq-stand="1"][data-wide] .r{left:auto;right:0;margin:0;width:max(110px,calc((var(--mh-vw,100vw) - 28rem) / 2))}[data-bq-stand][data-wide] .l{left:0;width:max(110px,calc((var(--mh-vw,100vw) - 28rem) / 2 - 10px));top:auto;bottom:0}[data-bq-stand][data-wide] .l img{max-height:96%;object-fit:contain}
 @media(prefers-reduced-motion:reduce){[data-bq-stand] span,[data-bq-roll]>div{animation:none;transition:none}[data-bq-cut]{display:none}}
-[data-bq-stand][data-bq-port] span{width:50%;height:100%;bottom:0}
+`;
+// 桟橋の霧は枠の内側いっぱい。題字の下から地の文を置き、横ではその下に合図の場所を残す。
+const BEAT_QUEST_PORT_CSS = `
+[data-event-story]:has([data-bq-port],[data-bq-port-cue="pearl"]) [data-story-banner]:not([data-story-banner-big]){top:calc(var(--mh-sa-top,0px) + 31px)!important;translate:0 50%}
+[data-bq-stand][data-bq-port] span{width:50%;height:96%;bottom:0}
 [data-bq-stand][data-bq-port] .l{left:0}
 [data-bq-stand][data-bq-port] .r{right:0;left:auto;margin:0}
 [data-bq-stand][data-bq-port] span img{width:100%;height:100%;object-fit:contain;object-position:50% 100%}
-[data-bq-stand][data-bq-port][data-wide] span{width:max(0px,calc((100% - 28rem) / 2));height:100%}
+[data-bq-stand][data-bq-port][data-wide] span{width:max(0px,calc((100% - 28rem) / 2));height:94%;bottom:2%}
 [data-bq-stand][data-bq-port][data-wide] .l img{max-height:100%}
 [data-bq-stand][data-bq-port]:not([data-wide]){top:calc(var(--mh-sa-top,0px) + 16px)}
-[data-event-story]:has([data-story-banner]) [data-bq-stand][data-bq-port]:not([data-wide]){top:calc(var(--mh-sa-top,0px) + 144px)}
+[data-event-story]:has([data-story-banner]) [data-bq-stand][data-bq-port]:not([data-wide]){top:calc(var(--mh-sa-top,0px) + 158px)}
 [data-bq-port-cue]{pointer-events:none;position:absolute;z-index:1;inset:var(--mh-sa-top,0px) 0 var(--story-sheet-h,50vh);overflow:hidden}
+[data-bq-port-cue]:is([data-bq-port-cue="fog"],[data-bq-port-cue="clear"],[data-bq-port-cue="night"],[data-bq-port-cue="lamp"]){inset:calc(var(--mh-sa-top,0px) + 10px) 10px 10px;border-radius:16px}
 [data-bq-port-cue="fog"]::before,[data-bq-port-cue="clear"]::before,[data-bq-port-cue="clear"]::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#f1fbffef,#d5eeff70 52%,#f1fbffef);animation:bqFogIn 1.7s ease-out both}
 [data-bq-port-cue="clear"]::before{right:46%;animation:bqFogOut 1.8s ease-out both}
 [data-bq-port-cue="clear"]::after{left:46%;animation:bqFogOut 1.8s ease-out both;--exit:105%}
 [data-bq-port-cue="glove"] svg,[data-bq-port-cue="note"]::before,[data-bq-port-cue="pearl"]::before{position:absolute;bottom:27%;left:calc(50% - 28px);width:56px;height:60px;transform-origin:50% 92%;animation:bqGlove 2.4s ease-in-out both}
 [data-bq-port-cue="note"]::before,[data-bq-port-cue="pearl"]::before{content:"";height:56px;border-radius:50%;box-shadow:inset 0 0 8px #acfbff,0 0 20px #55e3ff;background:#ccfbff70 url(images/beat-quest-materials/bq_mat_note.webp) center/78% no-repeat;animation:bqPearl 1.4s ease-out both}
 [data-bq-port-cue="pearl"]::before{animation-delay:.9s;background-image:radial-gradient(ellipse at 34% 20%,white,transparent 21%)}
+[data-bq-port-cue="glove"],[data-bq-port-cue="note"],[data-bq-port-cue="pearl"]{z-index:3}
+@media(max-height:640px) and (orientation:portrait){[data-bq-port-cue="glove"] svg,[data-bq-port-cue="note"]::before,[data-bq-port-cue="pearl"]::before{bottom:13%}}
+/* 霧の橋から見える合図は灯台の窓辺。背景が縦に合わせて広がる分だけ中央から右へ。 */
+[data-bq-port-cue][data-distant]:not([data-wide]) svg{width:32px;height:34px;top:max(114px,calc(var(--mh-vh,100vh) * .14));bottom:auto;left:calc(50% + var(--mh-vh,100vh) * .08 - 16px)}
+@media(max-width:360px){
+  [data-bq-port-cue][data-distant]:not([data-wide]) svg{top:138px;left:calc(50% + 15px)}
+  [data-event-story]:has([data-bq-port]):has([data-story-figures]) [data-story-banner]:not([data-story-banner-big]){font-size:15px!important;line-height:1.33!important}
+}
+[data-event-story]:has([data-bq-port-cue][data-wide]) [data-story-banner]:not([data-story-banner-big]){font-size:15px!important;line-height:1.33!important}
+[data-bq-port-cue="glove"][data-wide] svg,[data-bq-port-cue="note"][data-wide]::before,[data-bq-port-cue="pearl"][data-wide]::before{left:calc(50% - 22px);bottom:5px;width:44px;height:45px}
 [data-bq-port-cue="splash"]{background:url(images/fx/battle/water-splash.webp) center/contain no-repeat;animation:bqSplash 1.35s ease-out both}
 [data-bq-port-cue="lamp"]{background:radial-gradient(ellipse at 50% 26%,#fff7bdce,transparent 48%);animation:bqFogIn 1.2s ease-in both}
+[data-bq-port-cue="beacon"]::before{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 42%,#fff0b798 51%,transparent 58%);animation:bqPortBeam 2.8s ease-in-out both}
+[data-bq-port-cue="breath"]{background:linear-gradient(transparent,#b3e1ffa6);animation:bqPortBreath 3.1s ease-in-out both}
 [data-bq-port-cue="night"]{background:#060b25a6;animation:bqFogIn 1.5s ease-in both}
+@keyframes bqPortBeam{0%,100%{transform:translateX(-80%)}50%{transform:translateX(70%)}}
+@keyframes bqPortBreath{0%,100%{opacity:0;transform:translateY(12%)}50%{opacity:.85;transform:translateY(0)}}
 @keyframes bqFogIn{from{opacity:0}}
 @keyframes bqFogOut{to{transform:translateX(var(--exit,-105%));opacity:0}}
 @keyframes bqGlove{0%,34%,68%,100%{transform:rotate(0)}17%{transform:rotate(-48deg)}51%{transform:rotate(48deg)}}

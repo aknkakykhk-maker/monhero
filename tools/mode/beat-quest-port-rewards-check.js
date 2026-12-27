@@ -6,7 +6,12 @@ const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
 const part = (n) => fs.readFileSync(path.join(__dirname, '../../monster-hero/src/parts/', n + '.jsx'), 'utf8');
+const lines = fs.readFileSync(path.join(__dirname, '../../monster-hero/data/assistants.js'), 'utf8');
+const screen = part('80-screen-rhythm-quest');
 const parts = [
+  lines.slice(lines.indexOf('const BEAT_QUEST_ARM_GIFT_LINES'), lines.indexOf('// <beat-quest-story-ch1>')),
+  screen.match(/^let beatQuestArmReachNow = .+;$/m)[0],
+  screen.slice(screen.indexOf('const BEAT_QUEST_CH1_COACH ='), screen.indexOf('const BeatQuestRunResult =')),
   "const beatQuestTrainDayKey = () => '2026-12-27';", // 同じ日の周回だけを測る
   ...['39-beat-quest', '39-beat-quest-turn', '39-beat-quest-weapon', '39-beat-quest-arm', '39-beat-quest-arm-can', '39-beat-quest-auto', '39-beat-quest-farm'].map(part),
   part('39-beat-quest-arm-gift').split('// 「槍を手に入れた」の札の上に')[0],
@@ -31,9 +36,28 @@ const items = { 11: 'dagger', 12: 'chakram', 13: 'claw', 14: 'tome', 15: 'stick'
     const w = s.arms.items.at(-1);
     for (const sp of vm.runInContext('Object.keys(BEAT_QUEST_ARM_CAN)', ctx)) assert(q('ArmCanUse')(sp, w));
   }
+  assert.equal(vm.runInContext('Object.keys(BEAT_QUEST_ARM_CAN).length', ctx), 31);
   assert.equal(s.arms.items.length, 19);
   assert.equal(Object.values(s.armWield).flat().filter(Boolean).length, 12);
   for (const m of members) assert.equal(q('ArmCanUse')(m.sp, { form: 'bow' }), false);
+}
+// 初回のボス直前に、武器と持ち替えの案内が一緒に入る。受け取り済み・読めない時は案内を出さない。
+for (const no of Object.keys(items).map(Number)) {
+  const s = base(), uid = 'gift-' + no + '-' + items[no];
+  const live = q('ArmGiftScript')(no), read = q('ArmGiftScript')(no, 'before', true);
+  assert(live.length > 0 && !live.some((l) => l.band), '持ち替えの窓より先に入手のお知らせを出さない');
+  eq(read.filter((l) => l.band).map((l) => l.weaponArt), [[items[no]]]);
+  s.battle = { over: 'win', run: { story: no, step: 0, foes: [{}, {}, {}] } };
+  const give = () => q('PortGift')(s, no);
+  assert.equal(give(), null);
+  s.battle.run.step = 1;
+  s.armOk = false;
+  assert.equal(give(), null);
+  s.armOk = true;
+  Object.assign(s, give());
+  eq([s.battle.run.portGift, s.arms.items[0].uid], [uid, uid]);
+  assert(Object.values(s.armWield).flat().includes(uid));
+  assert.equal(give(), null);
 }
 // 手下を1体ごとに抽選するのは周回。物語は初勝利した時に一度だけまとめて渡す。
 for (let no = 11; no <= 20; no++) {
@@ -63,6 +87,15 @@ for (let no = 11; no <= 20; no++) {
   assert.equal(q('MatEpisode')('note', story), 13);
   eq(q('MatsOf')('', 21), null);
 }
+// 修行の場は1勝の手下素材3つとボス素材2つ。伝説を直接受け取る抽選はない。
+for (const [spot, mat, loot] of [
+  ['c2_breakwater', 'grass', 'note'], ['c2_pier', 'straw', 'vane'], ['c2_reef', 'straw', 'vane'], ['c2_undersea', 'stone', 'skin'],
+]) {
+  const battle = { over: 'win', armed: true, foe: { kind: 'boss' }, run: { train: spot, trainLv: 15, ch: 2, step: 0, settled: 0, ended: true, seed: 7 } };
+  const patch = q('FarmLoot')(base(), { battle }, (i) => 'r' + i);
+  eq(patch.farm.mats, { [mat]: 3, [loot]: 2 });
+  assert(!patch.battle.run.farmGot.some(q('PortLegend')));
+}
 const crafted = {};
 for (const [no, form, move, rank, mat, loot] of [
   [15, 'spear', 'ピーチトルネード', 4, 'straw', 'vane'],
@@ -71,10 +104,18 @@ for (const [no, form, move, rank, mat, loot] of [
   const s = base();
   s.story = { cleared: [5, 10] };
   s.farm = { ...s.farm, shard: 300, mats: { [mat]: 60, [loot]: 80 } };
+  const coach = (extra = {}, over = 'win') => q('ChapterResultCoach')({ over, run: { story: no, firstClear: true, ended: true, ...extra } }, false, {});
+  for (const over of ['lose', 'time']) assert.equal(coach({}, over), null);
+  for (const extra of [{ firstClear: false }, { replayPlan: [1] }, { ended: false }, { drop: ['plain_sword'] }]) assert.equal(coach(extra), null);
+  const [title, place, how] = coach();
+  assert.equal(place, 'lab');
+  assert(how.includes(move) && how.includes('技ランク' + rank));
+  assert.match(how, new RegExp('装備.*武器を育てる\\s+作る.*伝説.*第' + no + '話'));
   const craft = () => q('PortCraft')(s, no, 'p' + no);
   assert.equal(craft(), null);
   s.story.cleared.push(no);
   ctx.__mhBeatQuestFull = false;
+  assert.equal(coach(), null);
   assert.equal(craft(), null);
   ctx.__mhBeatQuestFull = true;
   s.farm.mats[loot]--;
@@ -82,6 +123,8 @@ for (const [no, form, move, rank, mat, loot] of [
   s.farm.mats[loot]++;
   const out = craft(), w = out.arms.items[0], t = q('ArmTech')(w);
   crafted[no] = w;
+  assert.equal(q('PortLegend')(w).name, no === 15 ? 'ラブキュート・スピア' : 'ミステリアス・アクス');
+  assert.equal(title, q('PortLegend')(w).name);
   eq([out.farm.mats, out.farm.shard], [{}, 0]);
   eq([w.form, w.rarity, w.tier, w.lock, t.name, t.rank, t.guts, t.legend], [form, 'L', 4, true, move, rank, 24, no]);
   eq(q('ArmTech')(q('NormalizeArm')(w)), JSON.parse(JSON.stringify(t)));
@@ -115,6 +158,8 @@ for (const [no, form, move, rank, mat, loot] of [
   assert(!clash('Mocchi', 0, b));
   assert(!clash('Suezo', 1, a));
   assert(!clash('Suezo', 1, b));
+  const wield = { Mocchi: [a.uid, b.uid], Suezo: [copy.uid] };
+  eq(q('ArmWieldFit')(wield, s.arms, members), { Mocchi: [a.uid, null] });
 }
 {
   const s = base(), cap = vm.runInContext('BEAT_QUEST_WEAPON_BAG_MAX', ctx);
@@ -126,9 +171,19 @@ for (const [no, form, move, rank, mat, loot] of [
 }
 {
   const story = { cleared: Array.from({ length: 19 }, (_, i) => i + 1) };
+  const legends = vm.runInContext('BEAT_QUEST_PORT_LEGENDS', ctx);
   eq(q('MatEpisodes')('rock', story), [10]);
+  eq(q('PortRoutes')('rock', story, legends[20]), []);
+  eq(q('PortRoutes')('shard', story, legends[20]), []);
+  eq(q('PortRoutes')('vane', story, legends[15]), [15, 16, 14]);
+  eq(q('PortRoutes')('straw', story, legends[15]), [15, 16, 14]);
+  eq(q('PortRoutes')('shard', story, legends[15]), [15]);
+  eq(q('PortRoutes')('vane', story, null), [16, 15, 14]);
   story.cleared.push(20);
   eq(q('MatEpisodes')('rock', story), [20, 19, 18, 10]);
+  eq(q('PortRoutes')('rock', story, legends[20]), [20, 19, 18]);
+  eq(q('PortRoutes')('stone', story, legends[20]), [20, 19, 18, 17]);
+  eq(q('PortRoutes')('shard', story, legends[20]), [20]);
   eq(q('MatEpisodes')('skin', story), [19, 18, 17, 9, 8, 7]);
   for (const no of [18, 19]) {
     for (const target of ['rock', '']) {

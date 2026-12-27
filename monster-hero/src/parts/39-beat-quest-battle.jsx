@@ -1908,8 +1908,15 @@ const beatQuestPortMemberMark = (b, i) => {
   if (p.no === 19 && (p.seal ? p.seal.i === i : b.round % 2 === 0 && b.queue.some(q => q.who === 'foe') && beatQuestPortSealTarget(b) === i)) return 'thread';
   return undefined;
 };
-const BEAT_QUEST_PORT_CSS = `
-.bqpt-sign{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+const BEAT_QUEST_PORT_BATTLE_CSS = `
+.bqpt-sign{position:absolute;inset:0;z-index:1;width:100%;height:100%;pointer-events:none}
+/* バルカの左ひれは画面の右。糸を狙う間は、数字を味方の足元に寄せて照準に重ねない。 */
+.bqv-camp .bqp-main .bqp-field[data-port-fin] .bqp-pred{left:max(8px,var(--bq-sl,0px));right:auto;top:auto;bottom:2cqh;text-align:left;justify-content:flex-start;max-width:64%}
+.bqv-camp .bqp-field[data-port-fin] .bqp-pred .x{justify-content:flex-start;flex-wrap:wrap;gap:2px 6px}
+.bqv-camp .bqp-wide .bqp-field[data-port-fin] .bqp-pred{max-width:46%}
+@container bqcamp (max-width:700px) and (max-height:380px) and (min-aspect-ratio:1/1){
+  .bqv-camp .bqp-wide .bqp-field[data-port-fin] .bqp-pred{bottom:calc(1cqh + 32px);max-width:60%}
+}
 .bqpt-aim{transform-origin:0 0;animation:bqptAim 1.1s ease-in-out infinite alternate}
 @keyframes bqptAim{from{transform:scale(.88)}to{transform:scale(1.12)}}
 .bqv-mast .bqpt-cue{display:flex;min-width:0;align-items:center;flex-direction:column;gap:1px;letter-spacing:0;line-height:1.15;font-size:13px;color:#ffe593}
@@ -1943,7 +1950,7 @@ const BeatQuestPolishField = ({ b, pred, fp, active, icons, wide }) => {
   const foeStage = beatQuestFoeStageOf(b.foe); // 山場の敵の見せ方(39-beat-quest-foe-look.jsx)。無い敵は今までの絵
   const stack = !foeTurn && !wide; // 縦の味方の番は、左上の札の列の続きに置く
   return (
-    <div className={`bqp-field${foeTurn ? ' foeturn' : ''}`}>
+    <div className={`bqp-field${foeTurn ? ' foeturn' : ''}`} data-port-fin={beatQuestPortBoss(b)?.no === 20 && !b.foe.port.untied || undefined}>
       <i className="bqp-sky" aria-hidden="true" /><i className="bqp-near" aria-hidden="true" />
       {foeStage ? <BeatQuestFoeStage foe={b.foe} stage={foeStage} turn={foeTurn} down={b.killed || hp <= 0} /> : <><i className="bqfl-sun" aria-hidden="true" /><div className="bqp-foe-art"><BeatQuestBodyImage sp={b.foe.look || b.foe.sp} className={`art${b.killed || hp <= 0 ? ' down' : ''}`} src={beatQuestMonImg(b.foe.look || b.foe.sp)} />{b.killed || hp <= 0 || Object.prototype.hasOwnProperty.call(BEAT_QUEST_BODY_ANCHORS, b.foe.look || b.foe.sp) ? null : <BeatQuestFoeLight src={beatQuestMonImg(b.foe.look || b.foe.sp)} />}</div></>}
       <div className="bqp-allies" aria-hidden="true">
@@ -3579,7 +3586,7 @@ const BeatQuestBattle = ({ st, onBack, onPlay, onLapMap = null }) => {
   return (
     <div data-mh-screen data-beat-quest data-beat-quest-battle data-bq-fx={fxOn ? '' : undefined} data-bq-scene-wait={fxOn && (sceneWant || scene) ? (b.over ? 'over' : '1') : undefined} className={`mhbq bqv-camp${entering ? ' bqv-entering' : ''}`}><style>{BEAT_QUEST_CSS + BEAT_QUEST_BATTLE_CSS + BEAT_QUEST_VIEW_CSS + BEAT_QUEST_TOTAL_CSS + BEAT_QUEST_CAMP_CSS + (beatQuestPolishOn() ? BEAT_QUEST_POLISH_CSS + BEAT_QUEST_FOE_STAGE_CSS : '') + (b.armed ? BEAT_QUEST_EX_CSS : '') + BQF_CSS + BQQ_CSS + BQQ_BATTLE_CSS + BQ_FIT_CSS}</style>
       <div className="bqv-battle-lock" ref={boardRef}>
-        {b.foe.port ? <style>{BEAT_QUEST_PORT_CSS}</style> : null}
+        {b.foe.port ? <style>{BEAT_QUEST_PORT_BATTLE_CSS}</style> : null}
         <div className="bqv-mast"><ScreenHead title={portCue ? <BeatQuestPortNotice cue={portCue} /> : 'ビートクエスト'} onBack={back} backLabel="ビートクエストへ" compact right={typeof beatQuestHeadRight === 'function' ? beatQuestHeadRight() : null} /></div>
         <BeatQuestBattleView b={b} pred={exOn.length ? null : pred} exPick={exOn} onEx={notesReady && !lapUi.view ? exToggle : null} panel={panel} cuePaused={sceneWant || scene || !!(total && sceneLog && sceneLog.k !== 'rest')} />
       </div>

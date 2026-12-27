@@ -1933,12 +1933,14 @@ const BEAT_QUEST_PORT_FOES = Object.freeze({
 });
 const BEAT_QUEST_PORT_SECOND = Object.freeze({ elite: beatQuestPortMove('追い風蹴り', 18), mimic: beatQuestPortMove('からくり噛み', 20) });
 const beatQuestPortBoss = (st) => st?.foe?.kind === 'boss' ? st.foe.port : null;
-const beatQuestPortBegin = (st, no, pool, few) => {
+// 周回は物語より道中が1戦長く、オートでは防御しない。港のボスだけを軽くし、手下・譜面・報酬は変えない。
+const BEAT_QUEST_PORT_LAP_BOSS = Object.freeze({ hp: 0.8, atk: 0.6 });
+const beatQuestPortBegin = (st, no, pool, few, lap) => {
   const f = st.foe, row = BEAT_QUEST_PORT_FOES[no], ti = beatQuestTierOf(st.tier);
   if (!row) return;
   const boss = f.kind === 'boss', elite = f.kind === 'elite', mimic = f.kind === 'mimic';
-  const hp = boss ? row.hp : Math.round((1050 + 75 * (no - 11)) * (elite ? 1.55 : mimic ? 1.2 : 1));
-  const atk = boss ? row.atk : Math.round((160 + 8 * (no - 11)) * (elite ? 1.35 : mimic ? 1.2 : 1));
+  const hp = boss ? row.hp * (lap ? BEAT_QUEST_PORT_LAP_BOSS.hp : 1) : Math.round((1050 + 75 * (no - 11)) * (elite ? 1.55 : mimic ? 1.2 : 1));
+  const atk = boss ? row.atk * (lap ? BEAT_QUEST_PORT_LAP_BOSS.atk : 1) : Math.round((160 + 8 * (no - 11)) * (elite ? 1.35 : mimic ? 1.2 : 1));
   const base = beatQuestBaseStats(f.sp), scale = atk * BEAT_QUEST_TIER_POWER.atk[ti] * few / Math.max(1, base.pow, base.wise);
   f.pow = Math.max(1, Math.round(base.pow * scale)); f.wise = Math.max(1, Math.round(base.wise * scale)); f.atk = Math.max(f.pow, f.wise);
   f.hp = f.hpMax = Math.max(1, Math.round(hp * BEAT_QUEST_TIER_POWER.hp[ti] * few));
@@ -2122,7 +2124,7 @@ const beatQuestPortNotice = (st) => {
   }
 };
 
-const beatQuestTurnStart = ({ party, boss, tier = 2, carry = null, equip = null, progression = false, ch = 0 }) => {
+const beatQuestTurnStart = ({ party, boss, tier = 2, carry = null, equip = null, progression = false, ch = 0, lap = false }) => {
   const members = party.members.map((m, i) => {
     const st0 = typeof beatQuestMemberStats === 'function' ? beatQuestMemberStats(m) : { sp: m.sp, lv: 1 };
     // 新しい並び(ライフ・ちから・かしこさ・丈夫さ)が無い時(古い形を渡す検査など)は、種族とレベルから作る
@@ -2163,7 +2165,7 @@ const beatQuestTurnStart = ({ party, boss, tier = 2, carry = null, equip = null,
   if (equip && equip.arms && typeof beatQuestArmBegin === 'function') beatQuestArmBegin(st, party, equip, carry); // 新しい武器で戦う時だけ
   if (st.armed && progression && ch === 2) {
     const no = kind === 'boss' ? Number(/^bq_story_(\d+)$/.exec(boss.id)?.[1]) : boss.portNo;
-    beatQuestPortBegin(st, no, pool, few);
+    beatQuestPortBegin(st, no, pool, few, lap);
   }
   st.queue = beatQuestTurnOrder(st);
   return st;
@@ -2628,7 +2630,7 @@ const beatQuestRunNext = (st, party, equip = null) => {
   // 復活時も通常の戦いの合間と同じだけ回復し、道中の数と報酬の順番は変えない。
   const step = run.nextPhase ? run.step : run.step + 1;
   const boss = run.nextPhase ? { ...run.foes[step], phase: run.nextPhase } : run.foes[step];
-  const next = beatQuestTurnStart({ party, boss, tier: st.tier, carry, equip, progression: !!(run.story || run.train), ch: run.story || run.train ? Number(run.ch) || 1 : 0 });
+  const next = beatQuestTurnStart({ party, boss, tier: st.tier, carry, equip, lap: !!run.lap, progression: !!(run.story || run.train), ch: run.story || run.train ? Number(run.ch) || 1 : 0 });
   const { armorOffer: _armorOffer, armorOffers: _armorOffers, ...before } = run;
   next.run = { ...before, step, gained: 0, drop: [], dropTaken: '' };
   if (run.nextPhase) {

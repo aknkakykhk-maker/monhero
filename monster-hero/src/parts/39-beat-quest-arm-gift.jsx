@@ -140,7 +140,7 @@ const BeatQuestPortGiftSheet = ({ st }) => {
   const name = (m) => m.name || beatQuestMonName(m.sp), t = w && beatQuestArmTech(w, member.sp);
   const gain = BEAT_QUEST_ARM_GIFT_LINES[run.story]?.find(([who]) => !who)?.[3];
   return <ModalSheet stone="violet" title={w && gain ? gain : '持ち替え'} dataProps={{ 'data-beat-quest-port-gift': run.story }}
-    footer={<><PlateButton thin={change} data-beat-quest-gift-go onClick={() => void go(false)}>このまま進む</PlateButton>
+    footer={<><PlateButton thin={change} data-beat-quest-gift-go onClick={() => void go(false)}>{held ? '今の装備で進む' : '持ち替えず進む'}</PlateButton>
       {change ? <PlateButton data-beat-quest-gift-equip onClick={() => void go(true)}>持たせて進む</PlateButton> : null}</>}>
     <style>{`
       [data-beat-quest-port-gift] .mh-msheet-bd{container-type:inline-size}
@@ -156,13 +156,13 @@ const BeatQuestPortGiftSheet = ({ st }) => {
       .bqpg .mhg-plate>span{display:block;min-width:0;line-height:1.3}
       .bqpg .team img{width:28px;height:28px;object-fit:contain}
       .bqpg .team .mhg-plate{height:auto;flex-direction:column;gap:4px}
-      .bqpg .team .mhg-plate>span:last-child{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+      .bqpg .team .mhg-plate>span:last-child{max-width:100%;white-space:normal;overflow-wrap:anywhere;text-wrap:balance;font-size:clamp(12px,4.5cqi,15px)}
       .bqpg .slots small{display:block;font-size:11px;font-weight:700}
       @container (min-width:460px){.bqpg{grid-template-columns:2fr 3fr}.bqpg .item{grid-template-columns:1fr;text-align:center}.bqpg .item .bqgift{margin:auto;width:96px;height:96px}}
     `}</style>
     {w ? <div className="bqpg">
       <div className="item"><BeatQuestGiftArt forms={[w.form]} /><div><strong>{t.name}</strong><span>{t.say}</span>{run.story === 12 ? <div>鞭の後に投げ輪</div> : null}<div>技ランク {t.rank}・ガッツ {t.guts}</div></div></div>
-      <div><b>{held ? `${name(held)}が装備中` : '持ち物に追加'}</b>　持ち替え先
+      <div><b>{held ? `${name(held)}が装備中` : '持ち物に追加済み'}</b>　仲間と枠を選択
         <div className="team">{team.map((m) => <PlateButton key={beatQuestMemberKey(m)} thin={key !== beatQuestMemberKey(m)} aria-pressed={key === beatQuestMemberKey(m)} data-beat-quest-gift-member={m.sp} icon={<BeatQuestFace m={m} size={28} />} onClick={() => { setMember(m); setSlot(-1); }}>{name(m)}</PlateButton>)}</div>
         <div className="slots">{BQA_NAMES.map((label, i) => {
           const old = st.arms.items.find((x) => x.uid === row(member)[i]);
