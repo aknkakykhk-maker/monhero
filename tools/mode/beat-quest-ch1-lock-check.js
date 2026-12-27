@@ -5,6 +5,7 @@
 //   node tools/mode/beat-quest-ch1-lock-check.js --update   … 第1章を頼まれて直した時だけ、控えを置き直す。変わった項目を出すので、PR に理由を書く
 // 台本 … 話ごとの全行(話し手・表情・台詞・場面の文・背景・曲)と、その下の素の行。武器を受け取る場面も
 // 数字 … ボスとザコ・推奨の総合力・修行の場・敵の技・決まった種で3つの成績を戦わせた結果(1手ずつの記録)
+//   戦いは2通り: 武器を1本も持たない形(第1話の始め)と、その話までの贈り物の武器を持った形(第2話から・実際の遊び)
 // 同じ事を「試す」で第2章・第3章を開けた形でも見る(開けても第1章は同じ)
 'use strict';
 const assert = require('node:assert/strict'), crypto = require('node:crypto');
@@ -33,34 +34,53 @@ for (const no of EPS) {
 }
 
 let fights = 0;
+// その話を始める時の経験値(前の話を1回ずつ)
+const expAt = (Q, no) => { let e = 0; for (let k = 1; k < no; k++) e += Q.beatQuestAdventureBaseExp(k); return e; };
+// 前の話までの贈り物を、使える仲間へ少ない順に持たせる
+const armed = (Q, no, party) => {
+  const items = [], rows = party.members.map(() => []);
+  for (let k = 1; k < no; k++) for (const [form] of Q.beatQuestArmGiftsOf(k)) {
+    const uid = `gift-${k}-${form}`; items.push({ uid, form, rarity: 'N', tier: 1, plus: 0, dup: 0 });
+    const to = party.members.map((m, i) => ({ i, can: Q.beatQuestArmCan(m.sp, form) })).filter((x) => x.can && rows[x.i].length < 4).sort((a, b) => rows[a.i].length - rows[b.i].length)[0];
+    if (to) rows[to.i].push(uid);
+  }
+  const arms = Q.beatQuestNormalizeArms({ items }); assert.equal(arms.items.length, items.length);
+  return { party, equip: { arms, armSlots: Q.beatQuestArmSlotsAt(no), gear: { items: [] }, loadout: {},
+    armWield: Object.fromEntries(party.members.map((m, i) => [Q.beatQuestMemberKey(m), Array.from({ length: 4 }, (_, s) => rows[i][s] || null)])) } };
+};
+const play = (Q, no, team, arm) => {
+  const log = [];
+  for (const [k, rate] of RATES.entries()) {
+    const rng = Q.beatQuestRng(no * 7919 + k), marv = Math.max(0, rate - 0.2);
+    let st = Q.beatQuestRunStart({ party: plain(team.party), boss: Q.beatQuestStoryBossOf(no), tier: 2, seed: no * 100 + k, equip: plain(team.equip), progression: true });
+    assert.equal(!!st.armed, arm, `第${no}話の武器の形`);
+    Object.assign(st.run, { story: no, ch: 1, firstClear: true });
+    for (let guard = 0; ; guard++) {
+      assert(guard < 900, `第${no}話が終わらない`);
+      const t = Q.beatQuestTurnNow(st);
+      if (!t) {
+        st = Q.beatQuestRunSettle(st);
+        if (st.run.ended) break;
+        st = Q.beatQuestRunNext(st, plain(team.party), plain(team.equip)); continue;
+      }
+      const id = t.who === 'foe' ? null : Q.beatQuestAutoPick(st, t.i, rng);
+      st = Q.beatQuestTurnApply(st, id === Q.BEAT_QUEST_REST_ID ? 0 : { rate, marv, just: marv * 0.3, done: true, mJ: Math.round(marv * 20), nJ: 20 }, id);
+      assert(!st.foe.port && !st.foe.island, `第${no}話に、後の章の仕掛けが付いている`);
+      log.push([t.who, t.i, id, st.foe.hp, st.members.map((m) => [m.hp, m.guts])]);
+    }
+    log.push([st.over, st.run.exp]); fights++;
+  }
+  return log;
+};
 const numbers = (Q) => {
   const out = {};
   out['数字 修行の場'] = mark(Q.BEAT_QUEST_TRAIN_SPOTS[1]);
   for (const no of EPS) {
     out[`数字 第${no}話の敵`] = mark([Q.beatQuestStoryBossOf(no), Q.beatQuestStoryMinionPool(no), Q.beatQuestForceNeed(no), Q.beatQuestAdventureBaseExp(no)]);
-    const field = M.fieldOf(no), rec = M.recommended(no);
-    const team = M.prepare({ field, lv: no, armor: no === 1 ? 'none' : 'standard', ...rec });
-    const log = [];
-    for (const [k, rate] of RATES.entries()) {
-      const rng = Q.beatQuestRng(no * 7919 + k), marv = Math.max(0, rate - 0.2);
-      let st = Q.beatQuestRunStart({ party: plain(team.party), boss: Q.beatQuestStoryBossOf(no), tier: 2, seed: no * 100 + k, equip: plain(team.equip), progression: true });
-      Object.assign(st.run, { story: no, ch: 1, firstClear: true });
-      for (let guard = 0; ; guard++) {
-        assert(guard < 500, `第${no}話が終わらない`);
-        const t = Q.beatQuestTurnNow(st);
-        if (!t) {
-          st = Q.beatQuestRunSettle(st);
-          if (st.run.ended) break;
-          st = Q.beatQuestRunNext(st, plain(team.party), plain(team.equip)); continue;
-        }
-        const id = t.who === 'foe' ? null : Q.beatQuestAutoPick(st, t.i, rng);
-        st = Q.beatQuestTurnApply(st, id === Q.BEAT_QUEST_REST_ID ? 0 : { rate, marv, just: marv * 0.3, done: true, mJ: Math.round(marv * 20), nJ: 20 }, id);
-        assert(!st.foe.port && !st.foe.island, `第${no}話に、後の章の仕掛けが付いている`);
-        log.push([t.who, t.i, id, st.foe.hp, st.members.map((m) => [m.hp, m.guts])]);
-      }
-      log.push([st.over, st.run.exp]); fights++;
-    }
-    out[`数字 第${no}話の戦い`] = mark(log);
+    const members = M.fieldOf(no).map((sp) => ({ sp, exp: expAt(Q, no) }));
+    const bare = { party: { members, bank: {}, techs: {} }, equip: { gear: { items: [] }, loadout: {} } };
+    out[`数字 第${no}話の戦い(武器なし)`] = mark(play(Q, no, bare, false));
+    if (no > 1) out[`数字 第${no}話の戦い(贈り物の武器)`] = mark(play(Q, no, armed(Q, no, bare.party), true));
   }
   return out;
 };
