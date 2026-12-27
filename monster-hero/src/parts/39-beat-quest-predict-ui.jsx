@@ -63,14 +63,14 @@ const BeatQuestDamageBar = ({ pred, def = false, say = '' }) => {
   </span>;
 };
 // 札(攻め・守りで同じ形)。flat … 演奏の成績で変わらない時は、目盛りを出さない / stamp … 「61%以上で撃破」/ note … クリティカルの時だけの話(小さく)
-const BeatQuestRangeTag = ({ pred, def = false, label, stamp = '', bad = false, note = '', head = null, dan = 0, flat = false, onClick, ...rest }) => {
+const BeatQuestRangeTag = ({ pred, def = false, label, stamp = '', bad = false, note = '', head = null, dan = 0, extra = null, flat = false, plus = null, onClick, ...rest }) => {
   const range = beatQuestDamageRange(pred);
   return (
     <button type="button" {...rest} className={`bqp-pred bqd-tag${def ? ' def' : ''}`} style={{ '--n': range.length }} disabled={!onClick} onClick={onClick || undefined} aria-haspopup="dialog"
       aria-label={`${label} ${range}${pred.avg ? `・平均${pred.avg.rate}%` : ''}${stamp || note ? `・${stamp || note}` : ''}`}>
-      <span className="t">{head}<span><small>{label}</small>{dan ? <BeatQuestDanPips d={dan} /> : null}</span></span>
+      <span className="t">{head}<span><small>{label}</small>{extra || (dan ? <BeatQuestDanPips d={dan} /> : null)}</span></span>
       <b>{range}</b>
-      {flat ? null : <BeatQuestDamageBar pred={pred} def={def} />}
+      {plus}{flat ? null : <BeatQuestDamageBar pred={pred} def={def} />}
       <span className="g">{pred.avg ? <small data-beat-quest-pred-avg>平均 <strong>{pred.avg.rate}%</strong></small> : null}{stamp ? <em className={bad ? 'bad' : ''} data-beat-quest-kill={!def && pred.need !== null && pred.need < 100 ? '' : undefined /* はじめての案内(kill-able)が指す */}>{stamp}</em> : note ? <small className="cr">{note}</small> : null}</span>
     </button>
   );
@@ -78,10 +78,12 @@ const BeatQuestRangeTag = ({ pred, def = false, label, stamp = '', bad = false, 
 const BeatQuestDamageTag = ({ pred, onClick }) => <BeatQuestRangeTag data-beat-quest-pred pred={pred} label="ダメージ" stamp={pred.need === null ? '' : beatQuestDamageSay(pred)} note={pred.maybe ? 'クリティカルで撃破' : ''} onClick={onClick} />;
 const beatQuestWhoFace = (m) => (typeof BeatQuestFace === 'function' ? <BeatQuestFace m={m} size={32} /> : <img src={beatQuestFaceSrc(m.sp)} alt="" />);
 // 敵の番の札。bare … 防御しない行動を選んでいる時(演奏の成績では変わらない)
-const BeatQuestHurtTag = ({ b, fp, bare = false, onClick }) => {
+const BeatQuestHurtTag = ({ b, fp, bare = false, brace = false, braceOk = false, onClick }) => {
   const one = fp.target !== 'all' && b.members[fp.aim], head = one ? beatQuestWhoFace(one) : <em className="all">全員</em>;
   const pred = bare ? { lo: fp.v, hi: fp.lo, loRate: 0, avg: null, need: null } : beatQuestHurtPred(fp);
-  return <BeatQuestRangeTag data-beat-quest-hurt def flat={bare} pred={pred} head={head} dan={fp.dan} label={bare ? '防がずに受ける' : '受けるダメージ'} bad={!bare && fp.danger && fp.need === null}
+  // 大技の番: 炎の印と、受け止められるかの盾(灰 = まだ・青 = 用意ができている)
+  const extra = brace ? <span className={`bw${braceOk ? ' ok' : ''}`} data-beat-quest-brace={braceOk ? 'ok' : ''}><i aria-hidden="true" />{braceOk ? <small>受け止める</small> : <BeatQuestDanPips d={fp.dan} />}</span> : null;
+  return <BeatQuestRangeTag data-beat-quest-hurt def flat={bare} plus={bare && braceOk ? <span className="open" data-beat-quest-brace-gain><span>ボスの受けるダメージ <strong>+{Math.round(BEAT_QUEST_QUIRKS.brace.open * 100)}%</strong></span><small>次のラウンドの終わりまで</small></span> : null} pred={pred} head={head} dan={fp.dan} extra={extra} label={bare && !braceOk ? '防がずに受ける' : brace ? '大技のダメージ' : '受けるダメージ'} bad={!bare && fp.danger && fp.need === null}
     stamp={bare || !fp.danger ? '' : fp.need === null ? '満点でも倒れる' : beatQuestNeedSay(fp.need, '耐える')} onClick={onClick} />;
 };
 
@@ -172,6 +174,7 @@ const BEAT_QUEST_DAMAGE_CSS = `
 .bqd-tag .bqd-bar{grid-column:1/-1;margin:0 1px}
 .bqd-tag .g{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:16px;padding-right:7px}
 .bqd-tag .g:empty{display:none}
+.bqd-tag .open{grid-column:1/-1;justify-self:start;display:grid;justify-items:start;gap:1px;padding:0 2px 1px 0;font:800 12px/1.25 'Noto Sans JP',sans-serif;color:#ffe25c;white-space:nowrap}.bqd-tag .open strong{font-size:15px;font-variant-numeric:tabular-nums}.bqv-camp .bqd-tag .open small{font-size:10px;line-height:1.2}
 .bqd-tag .g small strong{font-size:14px;color:#fff;font-variant-numeric:tabular-nums}
 .bqd-tag .g em{order:0;margin:0 0 0 auto;padding:0;border:0;background:none;box-shadow:none;transform:none;font:900 14px/1.15 'Noto Sans JP',sans-serif;letter-spacing:0;color:#ffe25c;white-space:nowrap}
 .bqd-tag.def .g em{color:#a9f0b4}.bqd-tag .g em.bad{color:#ffb0a0}.bqd-tag .g .cr{margin-left:auto}
@@ -226,8 +229,11 @@ const BEAT_QUEST_DAMAGE_CSS = `
 @container bqcamp (min-aspect-ratio:1/1){.bqv-camp .bqd-tag{right:var(--fr);bottom:4px;max-width:46cqw;padding:3px 11px 5px;--pd:21px;gap:3px 8px}.bqv-camp .bqd-tag.def{max-width:52cqw;padding-top:8px}.bqd-tag .g em{font-size:13px}
  .bqv-camp .bqv-notes-sheet:has(.bqd-sheet){width:min(100%,700px)}.bqd-sheet{display:grid;grid-template-columns:1.1fr 1fr;grid-template-rows:auto auto auto 1fr;column-gap:20px}.bqd-sheet .nm{grid-column:1/-1}.bqd-sheet .lives{grid-column:2;grid-row:2/4;align-content:start}.bqv-camp .bqd-sheet .say{grid-column:1;grid-row:2;margin-top:2px}.bqd-sheet .big{grid-column:1;grid-row:3/5}.bqd-sheet dl{grid-column:2;grid-row:4;margin:6px 0 0}
  .bqd-sheet.many .lives{grid-row:2/6}.bqd-sheet.many .big{grid-row:3}.bqd-sheet.many dl{grid-column:1;grid-row:4}}
+/* 技が多くて戦場が縮んだ縦の、敵の番: 札を低くし、敵を札の上に立たせる */
+@container bqpf (max-height:210px){.bqp-main:not(.bqp-wide) .foeturn .bqd-tag .open small{display:none!important}.bqp-main:not(.bqp-wide) .bqp-field.foeturn .bqp-foe-art{--fr:32px;--fb:39cqh;--fbb:39cqh;--fh:32cqh;--bh:35cqh}}
 /* 横の低い画面: 次の攻撃の札は「顔と、2行(見出し・数)」に畳んで、ダメージの札の下へ隠さない。敵は札の上に立たせる */
 @container bqcamp (max-width:700px) and (max-height:380px) and (min-aspect-ratio:1/1){.bqv-camp .bqp-sub .bqp-next{display:grid;grid-template-columns:auto auto;gap:0 4px;padding:4px 9px 3px 5px}.bqv-camp .bqp-sub .bqp-next>:is(img,canvas,.all){grid-row:1/3;align-self:center}.bqv-camp .bqp-sub .bqp-next>div>*,.bqv-camp .bqp-sub .bqp-next strong{grid-column:2;line-height:1.1}
- .bqp-main .bqp-field{--fb:33cqh;--fbb:33cqh;--fh:41cqh;--bh:45cqh}
+ .bqv-camp .bqp-sub .bqp-next .guard{position:absolute;right:8px;top:3px}.bqv-camp .bqp-sub .bqp-next .guard i{width:11px;height:15px} /* 盾の印は、見出しの行の右の端 */
+ .bqp-main .bqp-field{--fb:33cqh;--fbb:33cqh;--fh:41cqh;--bh:45cqh}.bqp-main .bqp-field.foeturn{--fb:38cqh;--fbb:38cqh;--fh:37cqh;--bh:40cqh}
  .bqv-camp .bqd-tag.def{right:4px;max-width:72cqw;--pd:18px}.bqv-camp .bqd-tag.def .t :is(img,canvas){width:22px!important;height:22px!important}}
 `;
