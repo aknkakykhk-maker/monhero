@@ -4220,7 +4220,7 @@ const BeatQuestRunResultBody = ({ st, story, firstMode, onMap, onGear }) => {
             {joined ? <p className="joined" data-beat-quest-result-joined>{beatQuestMonName(joined)}が仲間に入った</p> : null}
           </div>
         ) : null}
-        {run.farmExp ? <p className="bqr-shared" data-beat-quest-shared-exp={run.farmExp}>共通経験値 <b>+{run.farmExp}</b></p> : null}
+        {run.farmExp ? <p className="bqr-shared" data-beat-quest-shared-exp={run.farmExp}>共有経験値 <b>+{run.farmExp}</b></p> : null}
         <BeatQuestFarmGot run={run} />
         {swap ? (
           <BeatQuestPickSheet slot={0} st={st} party={st.party} weapon={swap} onClose={()=>setSwap(null)}

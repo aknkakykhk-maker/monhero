@@ -1,7 +1,7 @@
 // ビートクエスト: 経験値の場面と、レベルアップの場面(社長 r1226-334・345「経験値入って経験値ゲージ動いてからのレベルアップしたモンスターは演出がいいね。上がらなくてもこういうのは必要だよ」)
 //   前半(毎回): 戦った3体が並び、「経験値 +18」が入って、ゲージが今の位置から伸びる。だれも上がらない時は、ここで短く締めて結果へ(約1.5秒)
 //   後半(上がった時だけ): 満ちたモンスターが前へ出て、光の柱 → LEVEL UP → Lv の数字 → ライフ・攻撃・防御 → 総合力。何体・何 Lv 上がっても1回。合わせて約4秒。押すと飛ばせる
-//   物語・修行・今週のボス・クエストバトル・ビートラッシュ・共通経験値を使った時の全部で、この1つを使う。結果の画面の経験値の行は、動き終わった形で出す
+//   物語・修行・今週のボス・クエストバトル・ビートラッシュ・共有経験値を使った時の全部で、この1つを使う。結果の画面の経験値の行は、動き終わった形で出す
 //   見せるだけ。経験値の計算と保存には触れない。絵は今ある手描きの物。canvas の filter は使わない
 const BEAT_QUEST_LVUP_ART = Object.freeze({ beam: 'images/fx/battle/bq-power-beamY.webp', light: 'images/fx/battle/boost-light.webp' });
 // 絵の切り出し [x, y, 幅, 高さ]
@@ -34,7 +34,7 @@ const beatQuestLvupRows = (st, pairs) => {
     return up.map((x) => { const i = list.indexOf(x), s0 = stat(x.a), s1 = stat(x.m); return { m: x.m, key: beatQuestMemberKey(x.m), lv0: x.lv0, lv1: x.lv1, st: ['ライフ', '攻撃', '防御'].map((n, k) => [n, s0[k], s1[k]]), force: Number.isFinite(f0[i]) && Number.isFinite(f1[i]) ? [f0[i], f1[i]] : null }; });
   } catch (_) { return []; /* 数えられない時は場面を出さず、結果へ進む */ }
 };
-// 場面に渡す物 { all: 戦った全員のゲージ, ups: 上がったモンスターの行, exp: 入った経験値, shared: 共通経験値に入った分, use: 共通経験値を使った時は真 }。何も入らない時・数えられない時は null(場面を出さず、結果へ進む)
+// 場面に渡す物 { all: 戦った全員のゲージ, ups: 上がったモンスターの行, exp: 入った経験値, shared: 共有経験値に入った分, use: 共有経験値を使った時は真 }。何も入らない時・数えられない時は null(場面を出さず、結果へ進む)
 //   pairs … [[前の隊員, 後の隊員], …]
 const beatQuestGrowOf = (st, pairs, { exp = 0, shared = 0, use = false } = {}) => {
   try {
@@ -168,11 +168,11 @@ const BeatQuestGrow = ({ grow, bg, onDone, onOut = null }) => {
   }, [on]);
   const tap = (e) => { e.stopPropagation(); if (on && performance.now() - live.current.t0 > 250) finish(); }; // 演奏の続きで触れた指では飛ばさない
   const em = Math.max(1, ...rows.map((r) => 1.83 + 0.25 * String(r.lv0).length + 0.6 * String(r.lv1).length)); // Lv の行の幅(数字の大きさの何倍か)。けたが増えても枠に収める
-  const nameOf = (m) => m.name || beatQuestMonName(m.sp), host = beatQuestCutHost(), say = `経験値 +${exp}${shared ? `・共通経験値 +${shared}` : ''}${n ? `。レベルアップ。${rows.map((r) => `${nameOf(r.m)} Lv.${r.lv0} から Lv.${r.lv1}`).join('、')}` : ''}`;
+  const nameOf = (m) => m.name || beatQuestMonName(m.sp), host = beatQuestCutHost(), say = `経験値 +${exp}${shared ? `・共有経験値 +${shared}` : ''}${n ? `。レベルアップ。${rows.map((r) => `${nameOf(r.m)} Lv.${r.lv0} から Lv.${r.lv1}`).join('、')}` : ''}`;
   const view = <div ref={ref} className={`bqlu${on ? ' on' : ''}`} data-beat-quest-grow={all.length} data-beat-quest-lvup={n || undefined} role="status" aria-label={say} onClick={tap} onPointerDown={(e) => e.stopPropagation()}><style>{BEAT_QUEST_LVUP_CSS}</style>
     <svg className="defs" aria-hidden="true"><defs><linearGradient id="bqluGold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#fffbe0" /><stop offset=".47" stopColor="#ffe04d" /><stop offset=".47" stopColor="#ff9d12" /><stop offset="1" stopColor="#ffcb3a" /></linearGradient></defs></svg>
     <div className="stage" style={bg || undefined}><i className="bg" /><i className="dk" /><canvas ref={backRef} aria-hidden="true" />
-      <div className={`lay ga n${all.length}`} style={{ '--xe': (use ? 3.1 : 1.95) + 0.75 + 0.64 * exp.toLocaleString().length }}><div className="xp"><p><span>{use ? '共通経験値' : '経験値'}</span><BeatQuestLvupPlus /><b data-v={exp.toLocaleString()}>{exp.toLocaleString()}</b></p>{shared ? <small>共通経験値 +{shared.toLocaleString()}</small> : null}</div>
+      <div className={`lay ga n${all.length}`} style={{ '--xe': (use ? 3.1 : 1.95) + 0.75 + 0.64 * exp.toLocaleString().length }}><div className="xp"><p><span>{use ? '共有経験値' : '経験値'}</span><BeatQuestLvupPlus /><b data-v={exp.toLocaleString()}>{exp.toLocaleString()}</b></p>{shared ? <small>共有経験値 +{shared.toLocaleString()}</small> : null}</div>
         <div className="list">{all.map((r) => <div key={r.key} className="u"><div className="art"><BeatQuestSceneArt m={r.m} size={BEAT_QUEST_POLISH_ART} /></div>
           <div className="tx"><p className="nm">{nameOf(r.m)}<span><BeatQuestLvupLv />{r.lv0}</span></p><div className="bar"><i style={{ transform: `scaleX(${Math.max(0.001, r.p0)})` }} /><s><u /></s></div><p className="left">次の Lv まで <b>{r.left0.toLocaleString()}</b></p></div></div>)}</div></div>
       {n ? <div className={`lay up n${n}`} style={{ '--em': em }}><div className="ttl"><BeatQuestLvupTitle /></div>

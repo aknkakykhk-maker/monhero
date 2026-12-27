@@ -3,7 +3,7 @@
 //   node tools/mode/beat-quest-battle-film.js --out <フォルダ> [--size 390x844] [--scenes foe1,foeall] [--rotate] [--ep 5] [--tag now] [--reduce] [--len short|none]
 //   場面: foe1 1体が受ける / foeall 全員が受ける / idle 何もしない(敵の番)/ rest ガッツをためる / heal 回復のわざ / hit 味方の攻撃 / win 手下をたおす / boss ボスをたおす / burn 敵の番の終わりに倒れる
 //         cutfirst 物語 → はじめての戦い(第1話)/ cutstory 物語 → 戦い(--ep の話)/ cutnext 次の戦い / cutboss ボス戦へ / cutquick 周回の始まり / cutslow 用意に3秒かかる時
-//         lvup1 ボスをたおす → 1体だけレベルアップ → 結果 / lvup3 同じく3体 / lvup0 だれも上がらない / lvshare0 共通経験値で上がらない時の形(いまの画面は、必ず1つ以上上がる量しか選べないので、場面だけを出す)/ lvshare 共通経験値を分けてレベルアップ(--scenes の最後に置く)
+//         lvup1 ボスをたおす → 1体だけレベルアップ → 結果 / lvup3 同じく3体 / lvup0 だれも上がらない / lvshare0 共有経験値で上がらない時の形(いまの画面は、必ず1つ以上上がる量しか選べないので、場面だけを出す)/ lvshare 共有経験値を分けてレベルアップ(--scenes の最後に置く)
 //   出す物: <tag>-<場面>-<大きさ>.mp4 とコマの並び(<同じ名前>/f0000.jpg・音と体力の記録 log.json)。保存は撮るブラウザの中だけ
 'use strict';
 const fs = require('fs'), path = require('path'), { execFileSync } = require('child_process'), ROOT = path.resolve(__dirname, '../..'), G = path.join(ROOT, 'monster-hero');
@@ -76,7 +76,7 @@ require('./lib/beat-quest-battle-page')(async ({ page, must, ev, has, coach, fre
       else { await last(s === 'cutboss' ? -2 : 0); await page.waitForTimeout(600); if (s === 'cutslow') await ev(() => { const f = BEAT_QUEST_STORE.update, F = window.__film; BEAT_QUEST_STORE.update = async (g) => { BEAT_QUEST_STORE.update = f; await new Promise((ok) => setTimeout(ok, 3000)); return f(g); }; }).catch(() => {}); await film(s, () => ev(() => { void beatQuestRunAdvance(); }), 7, 0.4, 0.7); }
       await page.waitForTimeout(800); await start(); continue;
     }
-    if (s === 'lvshare') { // 共通経験値を分ける画面から
+    if (s === 'lvshare') { // 共有経験値を分ける画面から
       await ev(() => BEAT_QUEST_STORE.update((x) => ({ battle: null, party: { ...x.party, members: x.party.members.map((m, i) => ({ ...m, exp: beatQuestExpAtLv(i ? 10 + i : 7) + 20 })) }, farmOk: true, farm: { ...x.farm, exp: 5200, raw: { ...(x.farm.raw || {}), exp: 5200 } } }))); await page.waitForTimeout(900);
       const push = async (what, f, a) => { for (let k = 0; k < 40; k++) { await coach(); if (await ev(f, a)) { await page.waitForTimeout(500); return; } await page.waitForTimeout(150); } if (argOf('--shots', '')) await page.screenshot({ path: path.join(OUT, 'stuck.jpg'), type: 'jpeg' }); throw new Error(`${what} が出ない`); }, tap = (q) => push(q, (v) => { const e = document.querySelector(v); if (e) e.click(); return !!e; }, q);
       await push('地図の「クエストへ」', () => { const e = [...document.querySelectorAll('button')].find((x) => x.offsetParent && /クエストへ/.test(x.textContent + (x.getAttribute('aria-label') || ''))); if (e) e.click(); return !!e; }); await push('装備工房', () => { const e = [...document.querySelectorAll('[data-rhythm-hub] button')].find((x) => /装備工房|研究所/.test(x.textContent)); if (e) e.click(); return !!e; });

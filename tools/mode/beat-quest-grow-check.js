@@ -20,7 +20,7 @@ require('./lib/beat-quest-battle-page')(async ({ page, must, ev, has, W, H }) =>
   const story = async (exp, shared) => { await ev(async ([e, s]) => { const st = BEAT_QUEST_STORE.get(), boss = beatQuestStoryBossOf(5), b = beatQuestRunStart({ party: beatQuestFieldParty(st.party, st.starter), boss, tier: 2, seed: Math.floor(Math.random() * 1e6), equip: beatQuestEquipOf(st, true), progression: true }), n = b.run.foes.length - 1; await BEAT_QUEST_STORE.update((x) => ({ party: { ...x.party, members: x.party.members.map((m) => ({ ...m, exp: m.exp + e })) }, last: { won: true, dealt: 900, exp: e, story: 5 }, battle: { ...b, over: 'win', foe: { ...b.foe, ...b.run.foes[n], hp: 0 }, log: [], run: { ...b.run, story: 5, ch: 1, step: n, settled: n, ended: true, drop: [], dropTaken: 'x', exp: e, farmExp: s } } })); }, [exp, shared]); return wait(SC); };
 
   await seed([]); must(await story(18, 6), '物語: だれも上がらない時も、経験値の場面が出る'); let t = Date.now(), r = await see();
-  must(r.all === 3 && !r.up.length && /18/.test(await ev(() => document.querySelector('.bqlu').getAttribute('aria-label'))) && (await has('.bqlu .xp small')), `3体が並び、入った経験値と共通経験値が出る・LEVEL UP は無い(${r.all}体)`);
+  must(r.all === 3 && !r.up.length && /18/.test(await ev(() => document.querySelector('.bqlu').getAttribute('aria-label'))) && (await has('.bqlu .xp small')), `3体が並び、入った経験値と共有経験値が出る・LEVEL UP は無い(${r.all}体)`);
   must(!(await has('[data-beat-quest-run-result]')), '結果の画面は、まだ出ない'); must(await gone(6000) && await has('[data-beat-quest-run-result]'), `場面が終わると結果が出る(${Date.now() - t}ms)`);
   await page.waitForTimeout(300); must(!(await has('.bqlu')), '結果の後に、もう一度は出ない');
 

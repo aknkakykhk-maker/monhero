@@ -1,5 +1,5 @@
 // ── ビートクエスト: 周回の画面と動かす所(社長 12/24・r1223-410〜413「これでいい」) ──
-// クエストバトル(話の画面・戦いの下の板)・オート・演出の3段・作る・共通経験値を分ける。計算は 39-beat-quest-auto.jsx、保存は 80-screen-rhythm-quest.jsx の BEAT_QUEST_STORE
+// クエストバトル(話の画面・戦いの下の板)・オート・演出の3段・作る・共有経験値を分ける。計算は 39-beat-quest-auto.jsx、保存は 80-screen-rhythm-quest.jsx の BEAT_QUEST_STORE
 // ── 技の演出の3段(新しいキー)。演奏もオートも同じ1つの設定。壊れていれば「ふつう」 ──
 const BEAT_QUEST_PLAY_KEY = 'mh_beat_quest_play_v1'; // { v:1, fx:'full'|'short'|'none' }
 const BEAT_QUEST_FX_MODES = Object.freeze([['full', 'ふつう'], ['short', '短く'], ['none', 'なし']]);
@@ -56,7 +56,7 @@ const beatQuestSharedGo = (key, to) => BEAT_QUEST_STORE.update((s) => {
 });
 // 初めて終えた話の修行チケット。話を終えた時と、地図を開いた時に確かめる(渡した印で1回だけ)
 const beatQuestTicketCheck = (story) => BEAT_QUEST_STORE.update((s) => { if (!s.farmOk || !story) return null; const farm = beatQuestTicketGift(s.farm, story.cleared); return farm === s.farm ? null : { farm }; });
-// ビートラッシュの曲を最後まで終えた時に呼ぶ(39-beat-quest-rush.jsx)。{ got, shard, mats, ticket, exp, common 共通経験値, fade 経験値の減り, best } か、保存できなければ null
+// ビートラッシュの曲を最後まで終えた時に呼ぶ(39-beat-quest-rush.jsx)。{ got, shard, mats, ticket, exp, common 共有経験値, fade 経験値の減り, best } か、保存できなければ null
 //   渡し終えた曲(同じ seed)をもう一度呼ぶと、渡さずに、前と同じ中身を返す
 const BEAT_QUEST_RUSH_DONE = { seed: 0, out: null };
 const beatQuestRushSettle = async ({ no, kills, rate, seed, loot }) => {
@@ -143,9 +143,9 @@ const BeatQuestLapGot = ({ run, shared = 0, trip = 0 }) => (<ul className={`bqq-
   {Object.entries(run.farmMats || {}).filter(([id]) => BEAT_QUEST_MATS[id]).map(([id, n]) => <li key={id}>{bqqMatImg(id)}<b>×{n}</b><span>{BEAT_QUEST_MATS[id]}</span></li>)}
   {run.farmShard ? <li>{BQG_SHARD}<b>×{run.farmShard}</b><span>かけら</span></li> : null}
   {run.farmTicket ? <li>{bqqMatImg('ticket')}<b>×{run.farmTicket}</b><span>修行チケット</span></li> : null}
-  {shared ? <li style={{ '--fr': '#a7f3d0' }}><i className="star" aria-hidden="true">★</i><b>+{shared}</b><span>共通経験値</span></li> : null}
+  {shared ? <li style={{ '--fr': '#a7f3d0' }}><i className="star" aria-hidden="true">★</i><b>+{shared}</b><span>共有経験値</span></li> : null}
 </ul>);
-// 3体の経験値と、共通経験値
+// 3体の経験値と、共有経験値
 const BeatQuestLapExpRow = ({ names, exp, shared }) => (<div className="bqq-exp" data-beat-quest-lap-exp>{names.map((n, i) => <span key={i}>{n}<b>+{exp}</b></span>)}<span className="all">共通<b>+{shared}</b></span></div>);
 // 戦いの下の板の右上: 演出・ずっとオート・記録
 const BeatQuestLapKnobs = ({ log, loop = null, onLoop }) => {
@@ -263,7 +263,7 @@ const BeatQuestCraftScreen = ({ story, wide = false, onBack, onTab, onKind = nul
     </div></div>);
 };
 
-// ── 共通経験値を分ける ──
+// ── 共有経験値を分ける ──
 const BeatQuestShareScreen = ({ st, first = '', wide = false, onBack, backLabel = '装備へ', lab = '' }) => {
   const field = beatQuestFieldParty(st.party, st.starter).members, [key, setKey] = React.useState(first || beatQuestMemberKey(field[0])), [to, setTo] = React.useState(0), [sure, setSure] = React.useState(false), [busy, setBusy] = React.useState(false), [bad, setBad] = React.useState(false), [lvup, setLvup] = React.useState(null);
   const m = field.find((x) => beatQuestMemberKey(x) === key) || field[0], id = beatQuestMemberKey(m), p = beatQuestSharedPlan(st.party, st.farm, id, field), can = p.max > p.lv, lv = can ? Math.max(p.lv + 1, Math.min(p.max, to || p.lv + 1)) : p.lv, cost = p.costTo(lv), name = m.name || beatQuestMonName(m.sp);
@@ -271,13 +271,13 @@ const BeatQuestShareScreen = ({ st, first = '', wide = false, onBack, backLabel 
   return (<div data-mh-screen data-beat-quest-gear="share" className="mhqg bqq"><BeatQuestGearStyle /><style>{BQQ_CSS + (wide ? BQQ_WIDE_CSS : '') + (lab ? BQL_ROOM_CSS : '')}</style>
     <div className="mhqg-hd"><ScreenHead title="経験値を分ける" onBack={onBack} backLabel={backLabel} compact right={beatQuestGearHeadRight(null)} /></div>
     <div className="sc xs"><div className="m"><BeatQuestBody m={m} size={320} /></div><div className="big">{name}<b>{can ? `Lv.${p.lv} → ${lv}` : `Lv.${p.lv}`}</b>{can ? <em>ライフと攻撃 +{Math.round((lv - p.lv) * BEAT_QUEST_ARM_LV_UP * 100)}%</em> : null}</div></div>
-    <div className="rt"><div className="cl"><div className="r"><span>共通経験値</span><b data-beat-quest-share-have>{st.farm.exp.toLocaleString()}</b></div>
+    <div className="rt"><div className="cl"><div className="r"><span>共有経験値</span><b data-beat-quest-share-have>{st.farm.exp.toLocaleString()}</b></div>
       <div className="st"><PlateButton thin aria-label="下げる" disabled={!can || lv <= p.lv + 1} onClick={() => setTo(lv - 1)}>−</PlateButton><b>Lv.{lv}</b><PlateButton thin aria-label="上げる" data-beat-quest-share-up disabled={!can || lv >= p.max} onClick={() => setTo(lv + 1)}>＋</PlateButton><PlateButton thin disabled={!can || lv >= p.max} onClick={() => setTo(p.max)}>最大</PlateButton></div>
       <div className="r"><small>隊で1番高い Lv.{p.top} まで</small><small>使った後 {(st.farm.exp - (can ? cost : 0)).toLocaleString()}</small></div></div>
       <div className="bd"><div className="fc" aria-label="分ける相手">{field.map((x) => { const k = beatQuestMemberKey(x); return <button key={k} type="button" data-beat-quest-share-to={k} aria-pressed={k === id} aria-label={x.name || beatQuestMonName(x.sp)} onClick={() => { setKey(k); setTo(0); setBad(false); }}><BeatQuestFace m={x} size={40} />Lv.{beatQuestLevelOf(x.exp).lv}</button>; })}</div>
         {!st.farmOk ? <BeatQuestFarmBad st={st} /> : bad ? <p className="mhqg-warn" role="alert">分けられませんでした。もう一度お試しください。</p> : null}
         <PlateButton data-beat-quest-share-go disabled={!can || busy || !st.farmOk} onClick={() => setSure(true)}>{can ? `${cost.toLocaleString()} を分ける` : p.lv >= p.top ? '1番高い Lv' : '素材不足'}</PlateButton></div></div>
-    {sure ? <ModalSheet size="fit" title="経験値を分ける？" onClose={() => setSure(false)} dataProps={{ 'data-beat-quest-share-sure': '' }} footer={<><ModalSheetButton back disabled={busy} onClick={() => setSure(false)}>キャンセル</ModalSheetButton><ModalSheetButton kind="go" data-beat-quest-share-yes disabled={busy} onClick={() => void go()}>分ける</ModalSheetButton></>}><p style={{ margin: 0, fontSize: 13, lineHeight: 1.7 }}>共通経験値 {cost.toLocaleString()} で、{name}が Lv.{lv} になります。分けた経験値は戻せません。</p></ModalSheet> : null}
+    {sure ? <ModalSheet size="fit" title="経験値を分ける？" onClose={() => setSure(false)} dataProps={{ 'data-beat-quest-share-sure': '' }} footer={<><ModalSheetButton back disabled={busy} onClick={() => setSure(false)}>キャンセル</ModalSheetButton><ModalSheetButton kind="go" data-beat-quest-share-yes disabled={busy} onClick={() => void go()}>分ける</ModalSheetButton></>}><p style={{ margin: 0, fontSize: 13, lineHeight: 1.7 }}>共有経験値 {cost.toLocaleString()} で、{name}が Lv.{lv} になります。分けた経験値は戻せません。</p></ModalSheet> : null}
     {lvup ? <BeatQuestGrow key={lvup.n} grow={lvup.grow} onDone={() => setLvup(null)} /> : null}
   </div>);
 };

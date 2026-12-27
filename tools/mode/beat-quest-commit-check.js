@@ -14,7 +14,7 @@ let bad = 0; const ok = (name, list) => { if (list.length) bad++; console.log(`$
 
 // ── 前半: 見張り ──
 const CALLS = {
-  beatQuestArmGiftTake: '贈り物の武器', beatQuestArmGiftLate: '贈り物の武器(あとで)', beatQuestCraftGo: '武器を作る', beatQuestUqGo: '専用武器を作る', beatQuestLootFuseGo: '武器を素材で重ねる', beatQuestSharedGo: '共通経験値を分ける', beatQuestTicketCheck: '修行チケットのごほうび', beatQuestRushSettle: 'ラッシュの受け取り',
+  beatQuestArmGiftTake: '贈り物の武器', beatQuestArmGiftLate: '贈り物の武器(あとで)', beatQuestCraftGo: '武器を作る', beatQuestUqGo: '専用武器を作る', beatQuestLootFuseGo: '武器を素材で重ねる', beatQuestSharedGo: '共有経験値を分ける', beatQuestTicketCheck: '修行チケットのごほうび', beatQuestRushSettle: 'ラッシュの受け取り',
   beatQuestArmPlus: '武器の強化', beatQuestArmFuse: '武器を重ねる', beatQuestArmMelt: '武器の分解', beatQuestTakeDrop: '落とし物を受け取る', beatQuestDiscardGear: '装備を捨てる', beatQuestEnhanceGear: '装備の強化', beatQuestEvolveGear: '装備の進化', beatQuestEnhanceWeapon: '前の武器の強化', beatQuestEvolveWeapon: '前の武器の進化',
   beatQuestAwakenMember: '覚醒', beatQuestLimitGear: '限界突破', beatQuestFuseGear: '合成', beatQuestInheritGear: '継承', beatQuestRerollGear: '作り直し', beatQuestSalvageGear: 'まとめて分解', beatQuestEndlessKeeper: '番人の石', beatQuestTurnDone: '今週のボスの魂', beatQuestAutoDo: 'クエストバトルの受け取り', beatQuestTrainBegin: '修行の回数とチケット',
   beatQuestGcCraftGo: '防具とアクセを作る', beatQuestGcPlusGo: '防具とアクセの強化', beatQuestGcFuseGo: '防具とアクセを重ねる', beatQuestGcLootGo: '防具とアクセを素材で重ねる', beatQuestGcMoveGo: '防具とアクセの刻印を移す', beatQuestAiMoveGo: '武器の刻印を移す', beatQuestPerkGo: '節目の能力', beatQuestStoryMark: 'お話の印',
@@ -87,7 +87,7 @@ const OW = 'mh_beat_quest_weapons_v2', PAY = 1, jobs = {
   装備の強化: [(z) => z.beatQuestEnhanceGear('g1'), PAY], 装備の進化: [(z) => z.beatQuestEvolveGear('g4'), PAY], 限界突破: [(z) => z.beatQuestLimitGear('g1')], 継承: [(z) => z.beatQuestInheritGear('g3', 'marv', 'g1'), PAY], 作り直し: [(z) => z.beatQuestRerollGear('g1', 'hp'), PAY],
   合成: [(z) => z.beatQuestFuseGear(['n1', 'n2', 'n3'], z.beatQuestFuseSlots('N')[0])], まとめて分解: [(z) => z.beatQuestSalvageGear(['n1', 'n2'])], 装備を捨てる: [(z) => z.beatQuestDiscardGear('n1')],
   覚醒: [(z) => z.beatQuestAwakenMember(z.beatQuestMemberKey(z.S().party.members[0]))], 番人の石: [(z) => z.beatQuestEndlessKeeper({ course: 'endless', cleared: 99 })],
-  共通経験値を分ける: [(z) => z.beatQuestSharedGo(z.beatQuestMemberKey(z.S().party.members[1]), 20)], 修行チケットのごほうび: [(z) => z.beatQuestTicketCheck({ cleared: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10] })],
+  共有経験値を分ける: [(z) => z.beatQuestSharedGo(z.beatQuestMemberKey(z.S().party.members[1]), 20)], 修行チケットのごほうび: [(z) => z.beatQuestTicketCheck({ cleared: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10] })],
   贈り物の武器: [(z) => z.beatQuestArmGiftTake(1, 'before')], '贈り物の武器(あとで)': [(z) => z.beatQuestArmGiftLate({ cleared: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10] })],
   ラッシュの受け取り: [(z) => z.beatQuestRushSettle({ no: 7, kills: ['minion', 'minion', 'boss'], rate: 90, seed: 4321, loot: 1 })],
 };
