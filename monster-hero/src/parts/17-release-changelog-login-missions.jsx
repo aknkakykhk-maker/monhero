@@ -1386,7 +1386,7 @@ const grantOutageCompensationGift = (gifts, now=Date.now()) => {
 // 【IDは端末ごと】機種変すると別IDになり届かなくなる。届いたかは本人に確かめる。
 // 【これから足す物は playerMarks】ID をそのまま書かず、計算し直さないと戻せない印で見比べる(2026-12-27)。ID は約2.8兆通りしかなく、
 // ただのハッシュだと総当たりで戻せるので、デバッグ設定の合言葉と同じ PBKDF2 を使う。印は node tools/player-gift-mark.js で作る。
-// 計算に時間がかかるので、起動の途中ではなくホームに出た後で照らす(60 の playerMarks の useEffect)。印が空の間は、だれにも届かず計算もしない
+// 計算に時間がかかるので、起動の途中ではなく、保存を読み終えた後で照らす(60 の playerMarks の useEffect)。印が空の間は、だれにも届かず計算もしない
 const PLAYER_COMPENSATION_GIFTS = [
   {
     id: 'gift_player_compensation_20260921_rebirth_xp',
@@ -1402,7 +1402,9 @@ const PLAYER_COMPENSATION_GIFTS = [
   {
     id: 'gift_player_compensation_20261227_session_ticket',
     markSalt: '81d064b699cb4ee3bcde9452f8597460',
-    playerMarks: [],
+    playerMarks: [
+      '8237349e4f15e17f5024a7d3a21ea8e29530ce6e19c9920a92b95873ab8a8c46',
+    ],
     title: 'お詫びのしるし',
     description: 'セッション券についてのお詫びです。ご迷惑をおかけしました。',
     rewards: [

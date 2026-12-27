@@ -3,7 +3,7 @@
 // 通信は全部とめる。PLAYER ID は検査だけの作り物で、印も検査の中で作って差し替える(本物の宛先は見ない)
 //   node tools/boot/player-gift-marks-browser-check.js        OUT=<出す所> を付けると写真も撮る
 // 見ること: ①ID が合う端末にだけ1件届き、受け取ると持っていた枚数にちょうど1000枚足される(0枚・987枚) ②起動し直しても・引き継いでも二度入らない
-//   ③ID が違う・印が空・計算できない端末には出ない ④書けなかった時に、券もギフトも失われない
+//   ⑤宛先を後から足しても、先の人に二度届かない  ③ID が違う・印が空・計算できない端末には出ない ④書けなかった時に、券もギフトも失われない
 'use strict';
 const fs = require('fs'), path = require('path'), http = require('http');
 const ROOT = path.resolve(__dirname, '../..'), OUT = process.env.OUT || '';
@@ -77,6 +77,17 @@ const deliver = async (browser, port, size, tickets) => {
   const back = await open(browser, port, { disk: before }); await back.boot(false);
   ok('② 受け取る前の控えへ戻すと、未受取の1件だけが在り、枚数も前のまま', (await back.mine()).length === 1 && !(await back.mine())[0].claimedAt && await back.held() === tickets, await back.held()); await back.ctx.close();
 };
+// 1人目だけで出した後に、同じ1件へ2人目の印を足した版になっても、1人目には二度届かず、2人目には届く
+const addLater = async (browser, onePort, bothPort) => {
+  const a = await open(browser, onePort, { tickets: 5 }), b = await open(browser, onePort, { id: OTHER });
+  await Promise.all([a.boot(true), b.boot(false)]);
+  ok('⑤ 1人目だけの版: 1人目に届き、2人目には届かない', (await a.mine()).length === 1 && (await b.mine()).length === 0);
+  await (await a.gifts()).locator('button').filter({ hasText: '受け取る' }).click(); await a.until(async () => await a.held() === 1005 && !!(await a.mine())[0].claimedAt);
+  const a2 = await open(browser, bothPort, { disk: await a.disks() }), b2 = await open(browser, bothPort, { disk: await b.disks() }); await a.ctx.close(); await b.ctx.close();
+  await Promise.all([a2.boot(false), b2.boot(true)]);
+  ok('⑤ 2人目を足した版: 受け取り済みの1人目には二度届かず、枚数も変わらない', (await a2.mine()).length === 1 && !!(await a2.mine())[0].claimedAt && await a2.held() === 1005, await a2.held());
+  ok('⑤ 2人目を足した版: 2人目に1件届く', (await b2.mine()).length === 1); await a2.ctx.close(); await b2.ctx.close();
+};
 const none = async (browser, port, name, opt, derived) => {
   const t = await open(browser, port, opt), n = await t.boot(false);
   ok(`③[${name}] 届かず、ふつうに遊べる`, (await t.mine()).length === 0 && ((await t.saved('mh_gifts')) || []).length > 0 && n === derived && !t.errors.length, { n, mine: await t.mine(), errors: t.errors.slice(0, 2) }); await t.ctx.close();
@@ -94,14 +105,14 @@ const broken = async (browser, port) => {
   ok('④ 書けるようになってから受け取ると、ちょうど1000枚増える', await t.until(async () => await t.held() === 1007), await t.held()); await t.ctx.close();
 };
 (async () => {
-  const { chromium } = require('playwright'), on = serve([MARK, 'f'.repeat(64)]), empty = serve([]); await new Promise((r) => on.listen(0, r)); await new Promise((r) => empty.listen(0, r));
+  const { chromium } = require('playwright'), on = serve([MARK, 'f'.repeat(64)]), empty = serve([]), one = serve([MARK]), both = serve([MARK, markOf(OTHER, saltOf(GIFT))]); for (const s of [one, both]) await new Promise((r) => s.listen(0, r)); await new Promise((r) => on.listen(0, r)); await new Promise((r) => empty.listen(0, r));
   const browser = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium' }), port = on.address().port;
   try {
-    const jobs = [() => deliver(browser, port, [390, 844], 987), () => broken(browser, port), () => deliver(browser, port, [320, 568], 0), () => none(browser, port, 'ID が違う', { id: OTHER }, 1), () => none(browser, empty.address().port, '印が空', {}, 0),
+    const jobs = [() => addLater(browser, one.address().port, both.address().port), () => deliver(browser, port, [390, 844], 987), () => broken(browser, port), () => deliver(browser, port, [320, 568], 0), () => none(browser, port, 'ID が違う', { id: OTHER }, 1), () => none(browser, empty.address().port, '印が空', {}, 0),
       () => none(browser, port, '計算できない端末', { init: "sessionStorage.setItem('pg-nocrypto','1')" }, 0)];
     const work = async () => { for (let j = jobs.shift(); j; j = jobs.shift()) await j(); };
     await Promise.all([work(), work(), work()]);
     ok('配信物の印を差し替えられた', patched > 0);
-  } finally { await browser.close(); on.close(); empty.close(); }
+  } finally { await browser.close(); [on, empty, one, both].forEach((s) => s.close()); }
   console.log(ng ? `\nNG ${ng} 件` : 'すべてOK'); process.exit(ng ? 1 : 0);
 })().catch((e) => { console.error(e); process.exit(1); });

@@ -3177,7 +3177,7 @@ function MonsterHeroGame() {
   const [friendRequestInfo, setFriendRequestInfo] = useState({ count: 0, names: [], ids: [] });
   const [friendNoticeDismissed, setFriendNoticeDismissed] = useState('');   // 今回の起動で閉じた申請の組み合わせ(保存しない)
   const friendsActive = RELEASE_FLAGS.friends === true && dataLoaded && onboarded && !onboardingPreview;
-  // その人だけに届くお詫びのうち、PLAYER ID を印で見比べる物(17 の playerMarks)。計算に時間がかかるので、ホームに出て落ち着いてから1回だけ。
+  // その人だけに届くお詫びのうち、PLAYER ID を印で見比べる物(17 の playerMarks)。計算に時間がかかるので、保存を読み終えて3秒後に1回だけ(どの画面にいるかは見ない)。
   //   ギフトの一覧が読めない・保存できない時は何もせず、次の起動でまた見る
   const playerMarksReady = dataLoaded && onboarded && !onboardingPreview;
   useEffect(() => {
