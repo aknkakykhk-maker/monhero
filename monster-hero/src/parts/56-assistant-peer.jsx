@@ -373,13 +373,15 @@ const assistantPlayerBondEntry = (id, action, amount = null) => (assistantPeerPl
 //   ・持ち物は並びの最後に置く(増える物を先に、減る物を後に)
 //   ・同じ端末の別の画面が先に進んでいたら、古い中身で上書きしないように何も書かない
 let assistantGiftSaveNg = false; // 直前の贈り物が、保存できずに止まった
+let assistantGiftNgShown = false; // 「◯◯は減っていません」の知らせを出してもらった(次に書けた時に消す)
 const assistantGiftSaveTogether = async (entries, paid = null, name = '品物') => {
   assistantGiftSaveNg = true;
   checkOtherTab();
   if (isOtherTabAhead()) return false;
   const ok = await saveStoredValuesOrRollback([...entries, paid && paid.entry].filter(Boolean), storeGet, msxSetOrThrow);
   assistantGiftSaveNg = !ok;
-  if (!ok) { if (paid) paid.cancel(); msxStorageAsk(true, assistantGiftNgText(name)); } // 画面の上の赤い知らせ(「古い記録を整理して空きを作る」のボタンつき)に、この文を1行目として出す
+  if (ok && assistantGiftNgShown) { assistantGiftNgShown = false; msxStorageAsk(); } // 書けたので、「減っていません」の知らせは残さない(ほかに書けていない物があれば残る)
+  if (!ok) { assistantGiftNgShown = true; if (paid) paid.cancel(); msxStorageAsk(true, assistantGiftNgText(name)); } // 画面の上の赤い知らせ(「古い記録を整理して空きを作る」のボタンつき)に、この文を1行目として出す
   return ok;
 };
 const assistantGiftNgText = (name) => `保存できませんでした。${name}は減っていません`;

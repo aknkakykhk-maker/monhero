@@ -52,7 +52,8 @@ const check = (n, ok, d = '') => { console.log(`${ok ? 'OK' : 'NG'}: ${n}${d ? `
     await page.evaluate(() => window.__back()); await page.waitForTimeout(200);
     // ① 続けて2回押す(知らせの帯がボタンに重なっていても、同じボタンを押した事にする)
     check(`② ${tag} もう1度押せる`, await page.locator(BTN).isEnabled());
-    await page.locator(BTN).evaluate(b => { b.click(); b.click(); }); const done = await page.locator(DONE).waitFor({ timeout: 6000 }).then(() => true, () => false); await page.waitForTimeout(200); await shot(page, `${tag}-ok`); s = await state(page);
+    await page.locator(BTN).evaluate(b => { b.click(); b.click(); }); const done = await page.locator(DONE).waitFor({ timeout: 6000 }).then(() => true, () => false); await page.waitForTimeout(400); await shot(page, `${tag}-ok`); s = await state(page);
+    check(`② ${tag} 治ったら、「減っていません」の知らせは残らない`, !await page.locator('[data-storage-trouble]').count());
     check(`① ${tag} 続けて2回押しても1枚減って治り、「治りました」が出る`, cured(s, 1) && done, `${done} ${JSON.stringify(s)}`);
     await page.reload({ waitUntil: 'domcontentloaded' }); await toHome(page); await page.evaluate(() => ASSISTANT_LIFE_BODY_STORE.load()); s = await state(page);
     check(`① ${tag} 読み直しても、1枚のまま・病気は無い`, s.items === 1 && s.disk.cond === null && s.mem.cond === null, JSON.stringify(s)); await page.context().close();
