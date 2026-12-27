@@ -925,6 +925,12 @@ const helpDataRows = (id) => {
     ? rhythmChartHasNotes(chart) : !!(chart && chart.notes && chart.notes.length > 0);
   const marketItems = (typeof BREEDER_MARKET_ITEMS !== 'undefined' && BREEDER_MARKET_ITEMS) || [];
   const skipIds = new Set(Object.values(SKIP_TICKETS));
+  // ダイヤでは売らない物のうち、いまビートP交換所に並んでいる物の値段(売り場と同じ品の表・同じ公開の印で決める)
+  const beatShopCost = itemId => {
+    const offer = ((typeof RHYTHM_EVENT_POINT_SHOP_OFFERS !== 'undefined' && RHYTHM_EVENT_POINT_SHOP_OFFERS) || [])
+      .find(o => o.itemId === itemId && o.available !== false && (!o.releaseFlag || (typeof RELEASE_FLAGS !== 'undefined' && RELEASE_FLAGS[o.releaseFlag] === true)));
+    return offer ? `ビートP交換所 ${offer.cost.toLocaleString()}P${offer.grantAmount > 1 ? `(${offer.grantAmount}${offer.unit})` : ''}` : '';
+  };
   switch (id) {
     case 'difficulties':
       return Object.values(DIFFICULTY_SETTINGS).map(s => [s.label, `敵×${s.power} ／ スコア×${s.score} ／ ダイヤ×${s.gold}`]);
@@ -1064,7 +1070,7 @@ const helpDataRows = (id) => {
     case 'items':
       // マーケットで売らないアイテム(虹のプシュケー)は値段の代わりに入手方法を出す。値段の単位は売り場と同じく currency で決める
       return marketItems.filter(item => item.type === 'item' && !skipIds.has(item.id))
-        .map(item => [item.name, `${item.shop === false ? 'マーケットでは買えない' : item.currency === 'psyche' ? `虹のプシュケー${item.cost.toLocaleString()}個` : `${item.cost.toLocaleString()}ダイヤ`} ／ ${(typeof assistantLifeItemDesc === 'function' ? assistantLifeItemDesc(item) : item.desc) || ''}`]); // 助手に贈る物は、持ち物・交換所と同じ説明(56-assistant-life.jsx。ほかの品は desc のまま)
+        .map(item => [item.name, `${item.shop === false ? (beatShopCost(item.id) || 'マーケットでは買えない') : item.currency === 'psyche' ? `虹のプシュケー${item.cost.toLocaleString()}個` : `${item.cost.toLocaleString()}ダイヤ`} ／ ${(typeof assistantLifeItemDesc === 'function' ? assistantLifeItemDesc(item) : item.desc) || ''}`]); // 助手に贈る物は、持ち物・交換所と同じ説明(56-assistant-life.jsx。ほかの品は desc のまま)
     // クリアでもらえる虹のプシュケー。難易度と個数は実データからそのまま作る
     case 'psycheRewards':
       return Object.entries(DIFFICULTY_SETTINGS)

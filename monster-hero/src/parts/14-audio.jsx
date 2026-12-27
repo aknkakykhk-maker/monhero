@@ -1403,7 +1403,7 @@ const Audio_ = (() => {
       // 長い曲になり得ない短い効果音などはフレームを数えず、同じ中身をそのまま解く(軽量化・コーデックス2の差分)。
       // 下の2つの区切り(演奏・場面の曲)のうち短い方の秒数で見るので、長い曲を見逃さない。
       const minSec = Math.min(rhythm ? rhythmLongSec() : LONG_SONG_SEC, sceneBgm ? BGM_LONG_SEC : Infinity);
-      if (!data && bytes.byteLength >= minSec * 900) {
+      if ((!data || sceneBgm) && bytes.byteLength >= minSec * 900) {
         const entry = longEntryOf(url, new Uint8Array(bytes), rhythm ? rhythmLongSec() : LONG_SONG_SEC);
         if (entry.long) throw longSongError(entry);
         if (sceneBgm && entry.sec > BGM_LONG_SEC) { rememberBgmLong(entry); throw longSongError(entry); }
@@ -1491,6 +1491,7 @@ const Audio_ = (() => {
     const headSkip = once ? 0 : headSkipOf(track);
     if (headSkip) { source.loopStart = headSkip; source.loopEnd = buffer.duration; }
     bgmSource = source; bgmSourceKey = key;
+    if (track.id !== key) watchStandIn(key);
     // 止めるとき(stopSource)は onended を外してから止めるので、ここへ来るのは最後まで流れたときだけ
     source.onended = () => {
       if (bgmSource !== source) return;
@@ -1545,6 +1546,7 @@ const Audio_ = (() => {
     }
     const holder = { buffer: null, longSong: long, onended: null, stop: () => long.release(), disconnect: () => {} };
     bgmSource = holder; bgmSourceKey = key;
+    if (track.id !== key) watchStandIn(key);
     holder.onended = () => {
       if (bgmSource !== holder) return;
       bgmSource = null; bgmSourceKey = null;
@@ -1587,6 +1589,58 @@ const Audio_ = (() => {
     if (missCount < BGM_MISS_WAITS_MS.length) missTimer = setTimeout(() => { missCount++; retryMissedBgm(); }, BGM_MISS_WAITS_MS[missCount]);
   };
   if (typeof window !== 'undefined' && window.addEventListener) window.addEventListener('online', () => retryMissedBgm(true));
+  // 代わりの曲(HOME の曲)を鳴らしている間、裏で頼まれた曲を取り直し、読めたら替える(2026-12-27)。
+  // 前は、つながるようになっても、画面を替えるまで代わりの曲のままだった。
+  // 間は長めにあけ、回数にも限りを付ける(通信量とサーバーの負担)。使い切ったあとは、通信が戻った時だけ。
+  // 代わりの曲が止まった時(画面を替えた・演奏・試聴・裏へ回った)は、そこで終わり。戻った時は playBGM が初めから頼む
+  const STAND_IN_WAITS_MS = [30000, 60000, 120000, 240000, 300000, 300000];
+  const STAND_IN_FADE_MS = 800;
+  // 検査(tools/boot/asset-storage-check.js)だけが、待つ長さを縮める
+  const standInWaits = () => (typeof window !== 'undefined' && window.__mhTestStandInWaits) || STAND_IN_WAITS_MS;
+  let standIn = null; // { key, source, timer, count: 取り直した回数, busy: 取り直している・替えている途中, swapping: 下げて替えている途中, at: 最後に試した時刻 }
+  const standInLive = (s = standIn) => !!s && s === standIn && bgmSource === s.source && currentKey === s.key;
+  // 頼まれた曲がもう手元にあり、代わりの曲を下げている途中か。この間に音量を変えても・同じ曲を頼まれても、切り替えを途中で終わらせない
+  const standInSwapping = (key) => standInLive() && standIn.swapping && standIn.key === key;
+  const armStandIn = (s, ms = standInWaits()[s.count]) => {
+    clearTimeout(s.timer); s.timer = 0;
+    if (ms !== undefined) s.timer = setTimeout(() => { s.timer = 0; refetchStandIn(s); }, ms);
+  };
+  const watchStandIn = (key) => {
+    if (standIn) clearTimeout(standIn.timer);
+    standIn = { key, source: bgmSource, timer: 0, count: 0, busy: false, at: Date.now() };
+    armStandIn(standIn);
+  };
+  const refetchStandIn = async (s) => {
+    if (!standInLive(s) || s.busy) return;
+    // つながっていない・ジングルや演奏の途中なら、回数に数えずに次を待つ
+    if (jingleWaiting || activeRhythmGains.size || (typeof navigator !== 'undefined' && navigator.onLine === false)) { armStandIn(s, standInWaits()[0]); return; }
+    const track = resolveTrack(s.key), bufKey = sceneBufferKey(track.src);
+    s.busy = true; s.count++; s.at = Date.now();
+    let ready = false;
+    try {
+      const bytes = await fetchAudioBytes(track.src);
+      if (!standInLive(s)) return; // もう要らないので、広げない(中身は端末にためてある)
+      await loadBuffer(bufKey, bytes, true).then(() => rememberSongBuffer(bufKey));
+      ready = true;
+    } catch (e) { ready = !!(e && e.longEntry); } finally { s.busy = false; }
+    if (!standInLive(s)) return;
+    if (!ready) { armStandIn(s); return; }
+    // 代わりの曲を下げてから替える。下げている間に止まったり別の曲になったりしたら、何もしない
+    s.busy = s.swapping = true;
+    try {
+      const at = getAudioCtx().currentTime;
+      bgmGain.gain.cancelScheduledValues(at); bgmGain.gain.setValueAtTime(bgmGain.gain.value, at); bgmGain.gain.linearRampToValueAtTime(0, at + STAND_IN_FADE_MS / 1000);
+      bgmLowering = true;
+    } catch (e) {}
+    s.timer = setTimeout(() => { s.timer = 0; s.busy = s.swapping = false; if (standInLive(s) && !jingleWaiting) playBGM(s.key); }, STAND_IN_FADE_MS);
+  };
+  // 通信が戻った時は、次の順番を待たずに試す。つながったり切れたりをくり返しても、続けては試さない
+  if (typeof window !== 'undefined' && window.addEventListener) window.addEventListener('online', () => {
+    const s = standIn;
+    if (!standInLive(s) || s.busy) return;
+    const waits = standInWaits(), gap = s.count < waits.length ? waits[0] / 3 : waits[waits.length - 1];
+    armStandIn(s, Math.max(waits[0] / 15, s.at + gap - Date.now()));
+  });
   let fadingKey = null; // fadeToBGM が、前の曲を下げている間だけ、次の曲
   const playBGM = (key) => {
     // 場面の曲へ移ったら、区切って鳴らしたビートクエストの曲の中身(mp3・数MB)を手放す(戦いの間は演奏画面から曲を預かるので、ここへは来ない・2026-12-13)
@@ -1595,6 +1649,7 @@ const Audio_ = (() => {
     if (!track) { const o = bgmOnce; if (o && o.key === key) { bgmOnce = null; try { o.onFail && o.onFail(); } catch (e) {} } return Promise.resolve(); }
     // 下げている途中に同じ曲を頼まれても、前の曲をぶつ切りにしない(下げ終わったら fadeToBGM が鳴らす)
     if (fadingKey === track.id && currentKey === track.id && enabled && bgmVolumePct > 0 && !pageHidden && bgmSource) return Promise.resolve();
+    if (standInSwapping(track.id) && enabled && bgmVolumePct > 0 && !pageHidden && !bgmOnce && !onceOf(track)) return Promise.resolve();
     fadingKey = null;
     if (bgmOnce && bgmOnce.key !== track.id) bgmOnce = null;
     if (onceRun && onceRun.id !== track.id) onceRun = null;
@@ -1606,6 +1661,8 @@ const Audio_ = (() => {
     if (!enabled || bgmVolumePct <= 0 || pageHidden) { stopOthers(); stopJingles(); return Promise.resolve(); }
     if (onceRun?.done) return Promise.resolve();
     resumeAudioCtxNoWait();
+    // 代わりの曲が鳴っている時に同じ曲を頼まれた(音量を変えた時など)。頼まれた曲が手元にそろったか、1回だけ流す番なら、代わりを止めて鳴らす
+    if (standInLive() && (bgmOnce || onceOf(track) || buffers.has(sceneBufferKey(track.src)) || bgmLongEntry(track.src))) stopOthers();
     // 起動タップ前にdecode済みなら、user activation中に同期的に再生開始する。
     const bufKey = sceneBufferKey(track.src);
     if (buffers.has(bufKey)) {
@@ -1614,6 +1671,7 @@ const Audio_ = (() => {
       return Promise.resolve();
     }
     if (bgmLongEntry(track.src)) return startBgmLong(track.id, track, bgmLongEntry(track.src), request);
+    if (standInLive()) { if (!standIn.timer && !standIn.busy) armStandIn(standIn); return Promise.resolve(); } // 取り直しは refetchStandIn が間をあけてする
     const started = (buffer) => { rememberSongBuffer(bufKey); startBgmBuffer(track.id, track, buffer, request); };
     const stillWanted = () => request === bgmRequest && currentKey === track.id;
     return loadBuffer(bufKey, null, true).then(started).catch((e) => {
@@ -2124,8 +2182,8 @@ const Audio_ = (() => {
   const questHeads = new Map(); // 頭に印のある mp3 の、端末ごとの頭のずれ(url → 秒)。曲ごとに1回だけ測る
   let questWhole = null; // 途中だけを返さない所から丸ごと届いた曲 { url, bytes }。1曲だけ持ち、しばらくはこの曲の中で鳴らす
   // 取り寄せた所は、縮めたままの形(1つ0.1〜0.4MB)で覚えておき、同じ所は取り直さない。周回・連戦でも使い回す。合わせて6MBまで(古い物から捨てる)
-  // questNet … この遠征で新しく取り寄せた量。上限をこえたら、くじは覚えている所からだけ引く(39-beat-quest-song-pick.jsx)。くじの27曲をひと回りする分(4.9MB)
-  const questKept = new Map(), QUEST_KEPT_MAX = 6 * 1048576, QUEST_NET_MAX = 4.85e6; let questNet = 0;
+  // questNet … この遠征で新しく取り寄せた量。上限をこえたら、くじは覚えている所からだけ引く(39-beat-quest-song-pick.jsx)。くじの29曲をひと回りする分(平均5.3MB)
+  const questKept = new Map(), QUEST_KEPT_MAX = 6 * 1048576, QUEST_NET_MAX = 5.35e6; let questNet = 0;
   const questPartKey = (url, from) => `${url}|${from}`;
   const keepQuestPart = (url, from, bytes) => {
     questNet += bytes.byteLength; questKept.set(questPartKey(url, from), bytes);
@@ -2433,7 +2491,15 @@ const Audio_ = (() => {
       };
     } catch(e){ return null; }
   };
-  const preloadBGM = (key) => { const track = resolveTrack(key); if (!track) return; const bufKey = sceneBufferKey(track.src); loadBuffer(bufKey, null, true).then(() => rememberSongBuffer(bufKey)).catch(() => {}); };
+  // 先読み。バトル中はライフが変わるたびに呼ばれるので、読めなかった曲は PRELOAD_MISS_MS のあいだ取りに行かない。
+  // 代わりの曲を鳴らしている間の、頼まれた曲も取りに行かない(refetchStandIn が間をあけて取り直す)(2026-12-27)
+  const PRELOAD_MISS_MS = 30000, preloadMissAt = new Map();
+  const preloadBGM = (key) => {
+    const track = resolveTrack(key); if (!track) return;
+    const bufKey = sceneBufferKey(track.src);
+    if ((standInLive() && standIn.key === track.id) || Date.now() - (preloadMissAt.get(bufKey) || 0) < PRELOAD_MISS_MS) return;
+    loadBuffer(bufKey, null, true).then(() => rememberSongBuffer(bufKey)).catch((e) => { if (!(e && e.longEntry)) preloadMissAt.set(bufKey, Date.now()); });
+  };
   // 長い曲は丸ごと広げない(中身を取ってきたら用意できた扱い。鳴らすときに頭の区切りから広げる)
   const prepareBGM = (key, timeoutMs = 2000) => {
     const track = resolveTrack(key); if (!track) return Promise.resolve(false);
@@ -2453,6 +2519,7 @@ const Audio_ = (() => {
       try { buffer = await loadBuffer(JINGLE_FILES[key]); } finally { jingleWaiting--; }
       if (request !== bgmRequest || !enabled || pageHidden) return;
       stopJingles(); stopOthers();
+      if (bgmLowering) applyTrackGain(resolveTrack(currentKey)); // 曲を下げている途中なら、音量を元へ。ジングルも同じつまみを通るので、下がったままだと無音になる(2026-12-27 ミハリの指摘)
       const ctx = await ensureAudioCtxRunning(); if (!ctx) return;
       if (request !== bgmRequest || !enabled || pageHidden) return; // 出口を待つ間に別の曲が頼まれたら、重ねない
       const source = ctx.createBufferSource(); source.buffer = buffer; source.connect(bgmGain); jingleSource = source;
@@ -2578,7 +2645,7 @@ const Audio_ = (() => {
     // 鳴らしているのは同時に1つ(BGM / 試聴 / ジングル のどれか)
     if (jingleSource) list.push(entry('jingle', currentKey));
     else if (previewSource) list.push(entry('preview', previewKey));
-    else if (bgmSource) list.push(entry('bgm', bgmSourceKey));
+    else if (bgmSource) list.push({ ...entry('bgm', bgmSourceKey), standIn: standInLive() }); // standIn … 頼まれた曲が読めず、代わりの曲を鳴らしている
     return { enabled, ctxState: (() => { try { return getAudioCtx()?.state || 'none'; } catch (e) { return 'none'; } })(), playing: list };
   };
   // 「その場面で本来どの曲が鳴るはずか」も外から引けるようにする。
@@ -2716,7 +2783,8 @@ const Audio_ = (() => {
     if (bgmLowering && bgmSource) return; // 前の曲を小さくしている途中。大きさは次の曲から効く(ここで入れると、前の曲がいきなり大きく戻る)
     try { applyTrackGain(resolveTrack(previewKey || currentKey)); } catch (e) {}
   };
-  const setBgmVolume = (pct) => { bgmVolumePct = pct; applyTrackGain(resolveTrack(previewKey || currentKey)); if (nvAmbUnderDb !== null) nvApplyBuses(); if (pct <= 0) { stopPreview(false); stopOthers(); } else if (enabled && currentKey && !previewKey) playBGM(currentKey); };
+  // 代わりの曲を下げている途中は、音量をここで入れない(下げるのが止まり、大きく戻る)。新しい音量は、替わった曲から効く。0 はすぐ止める
+  const setBgmVolume = (pct) => { bgmVolumePct = pct; if (!(pct > 0 && standInSwapping(currentKey))) applyTrackGain(resolveTrack(previewKey || currentKey)); if (nvAmbUnderDb !== null) nvApplyBuses(); if (pct <= 0) { stopPreview(false); stopOthers(); } else if (enabled && currentKey && !previewKey) playBGM(currentKey); };
   const resumeIfNeeded = async () => { await ensureAudioCtxRunning(); if (Tone) { try { await Tone.start(); started = true; } catch (e) {} } if (enabled && currentKey && !bgmSource) playBGM(currentKey); if (enabled) nvAmbientResume(); };
   const unlock = async (playTestTone = false) => {
     if (!enabled) { enabled = true; if (typeof window !== 'undefined') window.__mhAudioEnabled = true; applyRhythmMute(); }
