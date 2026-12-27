@@ -661,8 +661,8 @@
       "role": "ビートクエストの合体技で使うエイキの体。立ち絵を体・そで・すそ・刀・房・肩当てに分け、腕と刀を振り、布をなびかせる(beatQuestEikiRig)。曲げる道具は 39-beat-quest-combo-rig-undine.jsx"
     },
     {
-      "file": "39-beat-quest-combo-rig-snowman.jsx",
-      "role": "ビートクエストの合体技 d59 の、スプーキーにそっくりな雪だるま(目と帽子は立ち絵から写す)と、赤いマフラー"
+      "file": "39-beat-quest-combo-rig-gift.jsx",
+      "role": "合体技の場面で使う、贈り物の箱(ふた・正面・横・中に分けて、はじけ飛ばせる)と、敵を閉じこめる氷のかたまり"
     },
     {
       "file": "39-beat-quest-combo-rig-yggdrasil.jsx",

@@ -64,7 +64,7 @@ const BEAT_QUEST_COMBOS = Object.freeze([
   ['d56', 'Ark Illumine', '光あれ、影よ我に従え', '光あれば、影もまた在り', '主君と影', [['hit', 38, '', 2], ['bolt', 'we', 0.5, 2, 3]], 'atk'],
   ['d57', 'Floriel MelWhip', '聖餐よ、白き甘美に溺れよ', '聖なる白き山を、いただく', 'おやつなかま', [['heal', 'all', 0.7], ['guts', 'all', 60], ['atk', 'all', 0.3, 3]], 'aid'],
   ['d58', 'Pandora Kuromy', '黒いドレスの夜会', '黒いドレスに、白いリボン', 'おしゃれなかま', [['hit', 32, '', 2], ['foeTaken', 0.3, 3], ['foeAtk', 0.25, 3]], 'mix'],
-  ['d59', 'Snegurochka Spooky', '雪だるまカカシ', '冬の畑に、立っている', '冬の友', [['stop'], ['hit', 52]], 'mix'],
+  ['d59', 'Snegurochka Spooky', 'お化けのプレゼント', '開けたら、びっくり', 'サンタとお化け', [['stop'], ['hit', 52]], 'mix'],
   ['d60', 'Yaobikuni Yggdrasil', '若木のころから', 'ずいぶん、大きくなって', '見守り', [['regen', 'all', 0.16, 3], ['take', 'all', 0.45, 3], ['long', 2]], 'aid'],
   ['d61', 'Mia Melody', 'ぴったり大合唱', '歌と棒が、合った時', '歌い手と指揮者', [['heal', 'all', 0.25], ['atk', 'all', 0.3, 3], ['gutsRegen', 'all', 15, 3]], 'aid'],
   ['d62', 'Orihime Monol', '星を待つ石', '待つのには、なれている', '待つ者どうし', [['hit', 62]], 'atk'],
