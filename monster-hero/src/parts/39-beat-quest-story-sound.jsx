@@ -44,7 +44,7 @@ const BEAT_QUEST_BIG_HOP = 300, BEAT_QUEST_BIG_STEP = 500, BEAT_QUEST_BIG_LAND =
 // 「とん」を、足が地面に着く時に1回ずつ鳴らす(並べて書いただけでは、全部が同時に鳴る)。名前の後ろに「@遅らせるミリ秒」を付け、60-app.jsx の音の口が読む。大きい見せ場は「@足す dB」も付ける(最初の音量のままだと、戻った土地の曲に埋もれるため)。手拍子と麦の音は、最後の「とん」の後
 const beatQuestCueTimed = (l, list) => {
   const big = String(l.big || ''), join = big.startsWith('join'), [at, gap] = big.startsWith('three') ? [BEAT_QUEST_BIG_HOP + BEAT_QUEST_BIG_LAND, BEAT_QUEST_BIG_STEP] : join ? [880, 1580] : typeof l.hop === 'string' ? [BEAT_QUEST_HOP_AT + 400, BEAT_QUEST_HOP_STEP] : [250, 420];
-  const up = big ? '@7' : '';
+  const up = !big ? '' : typeof BEAT_QUEST_MIX === 'undefined' ? '@7' : '@11'; // 曲を大きくする決め(#11235 の BEAT_QUEST_MIX)が入ると、曲の方が大きく上がるので、その分も足す(目盛り100どうしで割れない所まで)
   let n = 0; return list.map((c) => (c === 'joinBeat' ? `${c}@${at + gap * n++}${up}` : n && (c === 'joinClap' || c === 'joinGrass') ? `${c}@${at + gap * (n - 1) + (join ? 450 : 0)}${up}` : c));
 };
 const beatQuestStoryLineKey = (l) => `${l.who || ''}|${l.fxText || ''}|${l.t || ''}`;
