@@ -12,7 +12,7 @@ const OUT = path.resolve(argOf('--out', '.')), PORT = Number(argOf('--port', 941
 const SIZES = String(argOf('--sizes', '390x844,844x390,320x568')).split(',').map((s) => s.split('x').map(Number));
 fs.mkdirSync(OUT, { recursive: true });
 const NEW = ['wpn-drop', 'gear-slots', 'gear-sub', 'wpn-up', 'forge', 'tech-wpn'];
-const SRC = fs.readFileSync(path.join(ROOT, 'monster-hero/src/parts/80-screen-rhythm-quest.jsx'), 'utf8');
+const SRC = fs.readFileSync(path.join(ROOT, 'monster-hero/src/parts/39-beat-quest-guide.jsx'), 'utf8');
 const OLD = [...SRC.matchAll(/\{ id: '([a-z0-9-]+)', who:/g)].map((m) => m[1]).filter((x) => !NEW.includes(x));
 
 const INIT = ([cl, seen]) => {

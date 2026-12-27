@@ -26,7 +26,7 @@ const INIT = (o) => {
   put('mh_beat_quest_story_v2', { v: 1, started: seq, cleared: seq });
   localStorage.setItem('mh_beat_quest_preview_proto', '1');
   put('mh_beat_quest_starter_v2', { v: 1, pick: 'Pixie', joined: ['Tiger', 'Suezo'] });
-  put('mh_beat_quest_tutorial_v2', { v: 1, seen: ['ep1-pick', 'train', 'ep2-map', 'ep1-notes', 'ep1-finish', 'ep1-guard', 'ep1-exp', 'ep1-crit', 'ep2-guts', 'ep2-order', 'ep2-map', 'ep3-techs', 'drops', 'gear', 'element', 'play-guard'] });
+  put('mh_beat_quest_tutorial_v2', { v: 1, seen: ['ep1-pick', 'b1-pick', 'b1-dmg', 'b1-go', 'b2-idle', 'b2-num', 'b2-guard', 'b2-go', 'b3-wear', 'b3-arm', 'b3-go', 'guts-low', 'kill-able', 'next2-spot', 'next2-go', 'next3-spot', 'next3-go', 'map-rec', 'note-hold', 'note-slide', 'note-flick', 'note-sky', 'train', 'ep2-map', 'ep1-notes', 'ep1-finish', 'ep1-guard', 'ep1-exp', 'ep1-crit', 'ep2-guts', 'ep2-order', 'ep2-map', 'ep3-techs', 'drops', 'gear', 'element', 'play-guard'] });
   window.__mhBeatQuestAllChapters = true; window.__mhBeatQuestPolish = o.mode;
 };
 (async () => {
@@ -85,7 +85,7 @@ const INIT = (o) => {
     } else { // 進む → 戦い(すぐ勝つ)→ 結果 → 色と音が戻る → 次へ。そのあと、もう一度・修行・章の切り替え
       if (VIDEO) await wait(700); await cl('[data-beat-quest-map-go]');
       let won = false; for (let k = 0; k < 90 && !won; k++) {
-        await wait(200); await txt('^スキップ'); await cl('[data-beat-quest-coach] button'); await cl('[data-beat-quest-look-skip]');
+        await wait(200); await txt('^スキップ'); await cl('[data-beat-quest-coach-next]'); await cl('[data-beat-quest-look-skip]');
         const st = await page.evaluate(async () => { const b = BEAT_QUEST_STORE.get().battle; if (!b) return 'none'; if (document.querySelector('[data-beat-quest-run-result]')) return 'result'; if (document.querySelector('[data-beat-quest-scene]')) return 'scene'; if (b.over) { document.querySelector('[data-beat-quest-drops] button:not([disabled])')?.click(); document.querySelector('[data-beat-quest-next]')?.click(); return 'over'; } if (!document.querySelector('[data-beat-quest-battle]')) return 'wait'; await BEAT_QUEST_STORE.update((s) => ({ battle: { ...s.battle, foe: { ...s.battle.foe, hp: 1 } } })); const now = beatQuestTurnNow(BEAT_QUEST_STORE.get().battle), m = now && now.who === 'ally' ? BEAT_QUEST_STORE.get().battle.members[now.i] : null; await beatQuestTurnDone({ judgments: { MARVELOUS: 36, GREAT: 4, MISS: 0 }, fullCombo: true, cleared: true, precise: 20 }, { turn: true, techId: m ? m.techs[0] : null }); return 'hit'; });
         won = st === 'result';
       }

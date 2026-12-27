@@ -80,7 +80,7 @@ const beatQuestWhoFace = (m) => (typeof BeatQuestFace === 'function' ? <BeatQues
 // 敵の番の札。bare … 防御しない行動を選んでいる時(演奏の成績では変わらない)
 const BeatQuestHurtTag = ({ b, fp, bare = false, onClick }) => {
   const one = fp.target !== 'all' && b.members[fp.aim], head = one ? beatQuestWhoFace(one) : <em className="all">全員</em>;
-  const pred = bare ? { lo: fp.bare, hi: fp.bare, loRate: 0, avg: null, need: null } : beatQuestHurtPred(fp);
+  const pred = bare ? { lo: fp.v, hi: fp.lo, loRate: 0, avg: null, need: null } : beatQuestHurtPred(fp);
   return <BeatQuestRangeTag data-beat-quest-hurt def pred={pred} head={head} dan={fp.dan} label={bare ? '防がずに受ける' : '受けるダメージ'} bad={!bare && fp.danger && fp.need === null}
     stamp={bare || !fp.danger ? '' : fp.need === null ? '満点でも倒れる' : beatQuestNeedSay(fp.need, '耐える')} onClick={onClick} />;
 };

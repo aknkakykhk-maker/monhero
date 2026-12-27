@@ -62,6 +62,8 @@ const serve = () => new Promise((r) => { const s = http.createServer((q, res) =>
     await open(); await asked(); await press('[data-beat-quest-resume-yes]'); check('2戦目の途中で閉じた: 場面を流さず、2戦目の始めから', await inBattle(1)); const b2 = await battle(); check('ライフは2戦目を始めた時と同じ', b2.hp.join() === b1.hp.join() && b2.exp === b1.exp);
     await finish('win'); const r2 = await rec(), exp2 = (await battle()).exp; check('2戦目に勝ったら覚え直す', r2 && r2.step === 1 && r2.seen === 0 && r2.exp === exp2 && exp2 > won.exp);
     await open(); await asked(); check('2戦目の後に閉じた: 3戦目から', /3戦目から/.test(await page.locator('[data-beat-quest-resume]').innerText())); await press('[data-beat-quest-resume-yes]'); await storyOn(); check('山場の前の場面から', (await story()) === 'bq_ch1_ep1_gift'); await skip();
+    // もらった槍は、窓の「装備する」→「次の戦いへ」を押して持たせる(r1226-234)。押すまでは次の戦いへ進まない
+    check('槍を装備する窓が出る', await until(() => !!document.querySelector('[data-beat-quest-gift-wear]')) && (await battle()).step === 1); await press('[data-beat-quest-gift-wear]:enabled'); await press('[data-beat-quest-gift-go]');
     check('3戦目が始まり、槍を受け取っている', await inBattle(2) && await page.evaluate(() => BEAT_QUEST_STORE.get().arms.items.some((x) => x.form === 'spear')));
     const held = await rec();
     await open(); await asked(); await press('[data-beat-quest-resume-no]'); check('最初から: 1戦目から・続きの記録は消える', await inBattle(0) && (await page.waitForTimeout(200), (await rec()) === null));
