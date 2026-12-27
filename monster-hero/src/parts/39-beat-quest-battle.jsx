@@ -2497,7 +2497,7 @@ const beatQuestArmTechPick = (set, saved, id) => {
   return [...next, ...(Array.isArray(saved) ? saved.filter((x) => typeof x === 'string' && !mine.includes(x)) : [])].slice(0, BEAT_QUEST_TECH_MAX);
 };
 // 一覧に出す効果の短い字。数は、詳しい欄・戦いの画面と同じ、その武器の育ちを入れた今の数(成績80%以上の時)
-const beatQuestArmTechShort = (set, t) => { const e = beatQuestArmRows(set.st, set.m, t).find((x) => x.at), n = e && /\d+/.exec(e.at[1].s); return n ? beatQuestArmShort(t.form).replace(/\d+/, n[0]) : beatQuestArmShort(t.form); };
+const beatQuestArmTechShort = (set, t) => { const e = beatQuestArmRows(set.st, set.m, t).find((x) => x.at), n = e && /\d+/.exec(e.at[1].s); s = beatQuestArmShort(t.form, t.by, t.line); return n ? s.replace(/\d+/, n[0]) : s; };
 const BeatQuestArmTechInfo = ({ set, t, on, label, onPress, onGear }) => {
   const arm = t.from === 'arm', pct = (v) => `${Math.round(v * 100)}%`;
   return (
