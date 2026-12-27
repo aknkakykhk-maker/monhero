@@ -267,6 +267,8 @@ const OVERFLOW = () => {
       if (await clickSel('[data-beat-quest-close]')) { await page.waitForTimeout(1500); continue; }
       if (await clickSel('[data-beat-quest-story-retry]')) { say('  ★負けて「もう一度」'); await page.waitForTimeout(1500); continue; }
     }
+    // 技の場面の間は待つ(下にある次の番のボタンを、場面が終わる前に押さない)
+    if (!coach && await ev(() => !!document.querySelector('[data-beat-quest-scene],[data-beat-quest-ex-show]'))) { await page.waitForTimeout(200); continue; }
     if (scr === '戦い') {
       const b = st && st.battle;
       if (b && b.over) { await clickSel('[data-beat-quest-next], [data-beat-quest-close], [data-beat-quest-result-next]'); await page.waitForTimeout(1200); continue; }

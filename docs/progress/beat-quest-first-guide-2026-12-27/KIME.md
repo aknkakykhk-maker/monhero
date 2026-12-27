@@ -42,7 +42,6 @@
 
 - `node tools/mode/beat-quest-ep1-lesson-check.js [--table]` … 第1話の3戦の計算。相棒3体 × 成績 × 選ぶ技 × 始め方の全部(数秒)
 - `node tools/mode/beat-quest-ep1-flow-check.js --pick Tiger --size 844x390 --rate 0.3 [--resume] [--out <フォルダ>]` … 本物の画面で第1話を最後まで(約1分半)。段の順・見えているか・止まっているか
-
 - `node tools/mode/beat-quest-guide-place-check.js` … 置き場所の計算(数秒)
 - `node tools/mode/beat-quest-first-guide-shots.js --out <フォルダ> --sizes 390x844 --flow --part 1`(2・3 も) … 押して進む流れ
 - 同じ道具の `--only map2,gift,note-hold --sizes 844x390,390x844r` … 場面の写真(末尾の r は縦横ボタンで回した横)
