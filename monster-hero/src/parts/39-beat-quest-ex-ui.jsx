@@ -244,6 +244,9 @@ const beatQuestComboFold = (id, name) => (BEAT_QUEST_COMBO_FOLD[id] && name !== 
 const BeatQuestComboList = ({ st, onBack, backLabel = '装備へ', lab = '' }) => {
   const [size, setSize] = React.useState(2), [sel, setSel] = React.useState(''), [play, setPlay] = React.useState(null), [looked, setLooked] = React.useState([]), book = st.combo, was = React.useRef(book).current; // NEW は開いた時の記録と比べて付ける。押して見た物は、すぐ消す
   React.useEffect(() => { void beatQuestComboSeen(); }, []);
+  // 見返す間は、その技に合う戦いの曲(2026-12-27 社長 r1226-286)。見終わったら、元の曲へなめらかに戻る
+  const playId = play ? play.log.combo : '';
+  React.useEffect(() => { const c = playId && BEAT_QUEST_COMBOS.find((x) => x.id === playId); if (!c) return undefined; beatQuestSetViewScene(beatQuestComboBgmScene(c)); return () => { beatQuestSetViewScene(null); beatQuestSeLeave(); }; }, [playId]);
   const rows = beatQuestComboShown().filter((c) => c.sps.length === size).map((c, i, l) => { const s = beatQuestComboStep(book, c); return { c, i: s >= 5 ? i : (i * 37 + 11) % l.length, s, fresh: !looked.includes(c.id) && beatQuestComboNews(was, book, c) }; }).sort((x, y) => y.s - x.s || x.i - y.i); // 編み出した技が先頭、その後はヒントの多い順。答えが見える前は、表の順(同じモンスターの組が続く)を散らして、並んだ場所で分からないようにする
   const got = (n) => { const l = beatQuestComboShown().filter((c) => c.sps.length === n); return `${l.filter((c) => beatQuestComboFound(book, c.id)).length} / ${l.length}`; };
   const see = (c) => { const members = c.sps.map((sp) => st.party.members.find((m) => m.sp === sp) || { sp }), team = c.sps.map((_, i) => i); setPlay({ b: { members, foe: { sp: 'Mocchi', look: 'Golem', hp: 1 } }, log: { k: 'ex', list: team.map((i) => ({ i, name: beatQuestExOf(c.sps[i]).name })), combo: c.id, team, v: c.parts.some((p) => p[0] === 'hit') ? 1 : 0 } }); };
