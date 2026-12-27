@@ -2,7 +2,6 @@
 //   台本の行の hop:"pick,j1" … 立っている者が、その順に1回ずつ跳ねる
 //   台本の行の act:"動き:だれ" … drum 大太鼓の上で跳ねる(drumHide は太鼓のかげへ隠れて、目だけ出す) / peek・peekNear 麦の間から頭がぴょこん(peekFar は遠くの影) / foot 足あと / dash 前へ飛びこむ / back 行きかけて戻る
 // 新しい絵は使わない。背景と同じ絵を同じ位置に重ね、切り抜いた手前の麦・太鼓の向こうに立たせる
-const BEAT_QUEST_HOP_AT = 350, BEAT_QUEST_HOP_STEP = 550; // 1体目が跳ねるまで / 次が跳ねるまで(ミリ秒)
 const beatQuestActOf = (line) => { const [kind, who] = String((line && line.act) || '').split(':'); return kind ? { kind, sp: beatQuestStandMons(`mon:${who}`)[0] || '' } : null; };
 const beatQuestHopsOf = (line) => (line && typeof line.hop === 'string' ? line.hop.split(',').map((w) => beatQuestStandMons(`mon:${w}`)[0] || '') : []);
 const BEAT_QUEST_ACT_DRUM = '28.8% 51%,29.4% 47%,31% 44.2%,33.5% 42.2%,36.5% 41.3%,40% 41.1%,45% 41.3%,48% 42.2%,50.6% 44.4%,52.4% 47.5%,53.2% 51.5%,52.7% 55.5%,51.5% 60.2%,54.2% 68.8%,55.3% 69%,55.3% 70.8%,54% 71.3%,52% 71.2%,51.9% 72.3%,50.8% 72.7%,46.9% 72.6%,46.7% 70%,46.6% 69.2%,31.6% 69.2%,32% 70%,31.9% 71.7%,30.5% 72.5%,26.3% 72.4%,26.6% 70%,27.7% 69.8%,31% 60%,29.7% 58.4%,30.3% 57.2%,29% 54%';
