@@ -9,5 +9,8 @@
 7. **最後のボタンの字**は行き先(`BEAT_QUEST_STORY_LAST_LABEL`)
 8. **名前と色**は、仲間になった行(`lookHere`)の後に1回だけ。印は隊の `look[種族].ask`(2 名前から・1 色だけ)。保存キーと `starter` の形は変えていない
 9. 1枚は、縦390で台詞3行・地の文4行まで。長いと勝手に2枚に割れる
+10. **相棒に選んだ直後**は、選んだ子が光の中を前へ出てくる1枚(行の `joy:true`)。
+11. **途中で閉じた話**は、勝った戦いの次から続けられる(`39-beat-quest-resume.jsx`・保存は新しいキー `mh_beat_quest_resume_v1` だけ)。場面を足す時は `beatQuestSceneSeen` の鍵(`話-mid`・`話-boss`)を通す。見張り: `beat-quest-resume-check.js`
+12. 話の途中で背景を消さない(`bg:"none"` を書かない)。見張り: `beat-quest-story-place-check.js`
 
 してはいけない事: 鐘・太鼓・もちまるの鈴を鳴らす(戻るのは第10話)/ モンスターに台詞を言わせる / お話の id を変える(`end1`・`end2`・`read` を足した)
