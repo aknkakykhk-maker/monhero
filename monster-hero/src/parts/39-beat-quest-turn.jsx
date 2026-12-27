@@ -1080,7 +1080,7 @@ const BEAT_QUEST_REST_ID = '__rest';
 //   威力の分の倍率は下書きの ×1.2 から ×1.0 へ直した(第10話の山場を成績50%で遊ぶと勝つ割合が 13% → 53%・窓口の判断 12/14 案A・r1213-001 追記48)
 const BEAT_QUEST_TECH_COST = Object.freeze({ min: 6, mul: 1.0, cap: 95, mastery: 0.1 });
 const beatQuestTechCost = (t) => {
-  if (t && t.from === 'arm') return t.guts; // 新しい武器の技(39-beat-quest-arm.jsx)はガッツが表のまま
+  if (t && (t.from === 'arm' || t.own)) return t.guts; // 武器とそろえた元の技(own)と、 新しい武器の技(39-beat-quest-arm.jsx)はガッツが表のまま
   const C = BEAT_QUEST_TECH_COST;
   let g = Math.max(C.min, Math.round((Number(t && t.guts) || 20) * C.mul));
   for (const e of t ? beatQuestTechEffects(t) : []) g += e.w * (1 + C.mastery * e.mastery) * e.mul;
@@ -1575,7 +1575,7 @@ const beatQuestCritChance = (pct, bonus = 0) => {
 };
 // その技のクリ率・クリダメの上乗せ(fxV … 技の「クリ率アップ」・m … 装備の fx を持つ子)
 const beatQuestCritBonus = (t, m, fxV = 0) => {
-  const C = BEAT_QUEST_CRIT, fx = (m && m.fx) || {}, own = !!(t && t.habit === 'crit');
+  const C = BEAT_QUEST_CRIT, fx = (m && m.fx) || {}, own = !!(t && t.habit === 'crit' && !t.own);
   const gr = Math.max(0, Math.min(C.gearRateMax, Number(fx.critRate) || 0)), gd = Math.max(0, Math.min(C.gearDmgMax, Number(fx.critDmg) || 0));
   return { rate: (own ? C.habitRate : 0) + Math.max(0, Number(fxV) || 0) + gr, dmg: (own ? C.habitDmg : 0) + gd };
 };
@@ -1955,7 +1955,9 @@ const beatQuestTurnOrder = (st) => {
   return st.armed ? beatQuestArmOrder(st, order) : order;
 };
 // m … 戦いの隊員(専用武器の技 m.wt を引くため・無ければその子自身の技だけ)
-const beatQuestTechById = (sp, id, m = null) => (typeof id === 'string' && /^w[qa]:/.test(id) ? (m && m.wt && m.wt[id]) || null : beatQuestTechsOf(sp).find((t) => t.id === id) || beatQuestFoeLookTechById(id) || null);
+// 元の技。新しい武器の式で戦っている子(m.ab がある)だけ、武器とそろえた威力とガッツ(39-beat-quest-arm.jsx の BEAT_QUEST_ARM_OWN)で使う
+const beatQuestOwnTechNow = (sp, t, m) => (t && m && m.ab && typeof beatQuestArmOwnTech === 'function' ? beatQuestArmOwnTech(sp, t) : t);
+const beatQuestTechById = (sp, id, m = null) => (typeof id === 'string' && /^w[qa]:/.test(id) ? (m && m.wt && m.wt[id]) || null : beatQuestOwnTechNow(sp, beatQuestTechsOf(sp).find((t) => t.id === id), m) || beatQuestFoeLookTechById(id) || null);
 // いまの番(だれ)
 const beatQuestTurnNow = (st) => (st && !st.over && st.queue.length ? st.queue[0] : null);
 // 敵が使う技(決まった順で回す。予告に出す)
@@ -2045,12 +2047,12 @@ const beatQuestTurnApply = (st0, perf, techId, act = null) => {
     // 物語・修行の基準威力は初戦から一律1.5倍。話数や装備の有無で切り替えない。
     // 技のランクや武器技かどうかではなく、相性・追加効果などを乗せた後の小さい一撃を補う。
     // 成績50〜60%で補助を開き、最大+50%。同じ装備と成績では、元が大きい一撃ほど補正後も大きい。
-    const power = adventure ? 1.5 * (st.armed ? (t && t.from !== 'arm' ? BEAT_QUEST_ARM_RULE.ownPower : 1) : m.adventurePower || 1) : 1;
+    const power = adventure ? 1.5 * (st.armed ? (t && t.from !== 'arm' && !t.own ? BEAT_QUEST_ARM_RULE.ownPower : 1) : m.adventurePower || 1) : 1;
     const arm = st.armed ? beatQuestArmHit(st, now.i, t, { good: beatQuestElVs(m.el || beatQuestElOf(m.sp), st.foe.el || beatQuestElOf(st.foe.sp)) === 'good' }) : null;
     const armMul = arm ? arm.mul * (1 + beatQuestPierceAdd(defense, kind, arm.pierce * 100)) * beatQuestQuirkTaken(st) * beatQuestExMul(st, now.i) : 1, dealt0 = st.dealt;
     const finishHit = (dmg) => {
       let hit = Math.round(dmg);
-      if (adventure && raw > 0.5 && !(t && t.from === 'arm')) { // 新しい武器の技には下駄をはかせない(有利や応援の分が打ち消されるため)
+      if (adventure && raw > 0.5 && !(t && (t.from === 'arm' || t.own))) { // 新しい武器の技には下駄をはかせない(有利や応援の分が打ち消されるため)
         // 基準とする上限は成績の二乗で上げ、鍛冶などによる威力の伸びに沿わせる。
         const ideal = power * Math.min(250, 475 * raw * raw);
         const ratio = Math.min(st.armed ? BEAT_QUEST_ARM_RULE.ownLift : 0.5, Math.max(0, 1 - dmg / ideal)) * Math.min(1, (raw - 0.50) / 0.10);
@@ -2077,14 +2079,14 @@ const beatQuestTurnApply = (st0, perf, techId, act = null) => {
     if (fx.chain && t) m.chain = chainHit ? 0 : ringRate >= SC.at ? (m.chain || 0) + 1 : 0;
     // 敵の防御ダウン(追加の効果)も、装備の攻撃と同じ足し算で装備の上限の内側に入れる(ランキングの見積もりが跳ねない・DRAFT.md ①)
     // 自分・味方の効果(その3): 攻撃アップ(数ラウンド)・連撃・防御無視(その場)も同じ足し算。クリ率アップはクリティカルの当選率に足す(beatQuestCritOf)
-    const sf = t && !st.armed && !beatQuestSupportOf(t) ? beatQuestSelfFxOf(st, now.i, t, p) : {};
+    const sf = t && (!st.armed || t.own) && !beatQuestSupportOf(t) ? beatQuestSelfFxOf(st, now.i, t, p) : {};
     const fxAdd = beatQuestFxNum(st.foe, 'defDown') / 100 + beatQuestFxNum(m, 'atkUp') / 100 + num(sf.multi) / 100 + beatQuestPierceAdd(defense, kind, num(sf.pierce));
     const inscAdd = num(fx.marvUp) * Math.max(0, Math.min(1, num(p.marv))) + (p.full === true ? num(fx.fullUp) : 0) + (chainHit ? SC.up : 0) + fxAdd;
     const gearMul = (beatQuestGearAtkMul(fx, streak * GC.streakStep + (gambleHit ? GC.gambleUp : 0) + inscAdd) / beatQuestGearAtkMul(fx)) * (fx.gamble && !gambleHit ? GC.gambleDown : 1);
     // クリティカル(倍率はダメージが決まった後に掛ける)。物語・修行・今週のボスで同じ。前の会心(型の技だけ・MARVELOUS 55% で ×1.5)はやめた
     const crit2 = t && !beatQuestSupportOf(t) && !fx.healer ? beatQuestCritOf(st, now.i, m, t, p, num(sf.crit) + (arm ? arm.crit + beatQuestExCrit(st, now.i) : 0)) : null;
     const critHit = !!(crit2 && crit2.k > 0);
-    const habitMul = t && t.habit === 'heavy' ? 1.2 : 1;
+    const habitMul = t && t.habit === 'heavy' && !t.own ? 1.2 : 1;
     // 指揮(cheer)の上乗せは、その子の次の攻撃で使い切る
     const cheer = t && !beatQuestSupportOf(t) && !fx.healer && Number(m.cheer) > 1 ? Number(m.cheer) : 1;
     if (cheer > 1) m.cheer = 0;
@@ -2117,9 +2119,9 @@ const beatQuestTurnApply = (st0, perf, techId, act = null) => {
       if (!Array.isArray(st.rd)) st.rd = st.members.map(() => 0);
       st.rd[now.i] = (Number(st.rd[now.i]) || 0) + dmg;
       // 弱体の型の効き目(前は ×0.75)は、追加の効果の「攻撃ダウン」へ移した(社長 12/14 Q3・二重にかけない)。敵にかかる効果はここでかける
-      const armFx = st.armed ? beatQuestArmApplyLog(st, now.i, t, p, dmg) : null, foeFx = armFx ? armFx.fx : beatQuestFoeFxApply(st, now.i, t, p, dmg);
+      const armFx = st.armed ? beatQuestArmApplyLog(st, now.i, t, p, dmg) : null, byArm = !!armFx && !(t && t.own), foeFx = byArm ? armFx.fx : beatQuestFoeFxApply(st, now.i, t, p, dmg); // 元の技(own)は、武器を持っていても自分の効果が働く
       if (st.armed) beatQuestQuirkHit(st, now.i, dmg, foeFx);
-      const fxs = st.armed ? foeFx : [...foeFx, ...beatQuestSelfFxApply(st, now.i, t, p, sf, dmg)];
+      const fxs = byArm ? foeFx : [...foeFx, ...beatQuestSelfFxApply(st, now.i, t, p, sf, dmg)];
       const drain = foeFx.includes('atkDown') || foeFx.includes('para');
       st.log.push({ k: 'ally', i: now.i, tech: t ? t.name : '', id: t ? t.id : '', habit: t ? t.habit : '', rate: Math.round(raw * 100), v: dmg, ...(p.jc ? { jc: p.jc } : {}), ...(critHit ? { crit: true } : {}), ...(crit2 && crit2.k === 2 ? { superCrit: true } : {}), ...(crit2 ? { critP: Math.round(crit2.chance) } : {}), ...(drain ? { drain: true } : {}), ...(fxs.length ? { fx: fxs } : {}), ...(armFx && armFx.heal > 0 ? { hl: armFx.heal } : {}), ...(armFx && armFx.rise >= 0 ? { rise: armFx.rise } : {}), ...(sf.multi > 0 ? { hits: 2 } : {}), ...(streak ? { streak } : {}), ...(p.full === true ? { full: true } : {}) });
       beatQuestHateAdd(st, now.i, beatQuestHateGain(m.sp, beatQuestHateKind(t, st.log[st.log.length - 1])));
