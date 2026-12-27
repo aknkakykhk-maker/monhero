@@ -3,6 +3,7 @@
 //   node tools/mode/beat-quest-song-beats-build.js            monster-hero/src/parts/39-beat-quest-song-beats.jsx を書き直す
 //   node tools/mode/beat-quest-song-beats-build.js --check    今の表が、解析と mp3 から作った物と同じか(曲を差し替えたら NG)
 // 読む物: tools/mode/authoring/*-v3-audio.json(モンヒロビートの曲の解析。読むだけ・作り直さない)、tools/mode/beat-quest-beats/*.json(モンヒロバトルの曲2つの解析)、mp3 のフレーム
+//   解析に hot(盛り上がる所の範囲)がある曲(r1226-114 から後の新曲・tools/mode/beat-quest-attack-onsets.js が作る)は、その中の「拍の頭から始まり、最後のノーツが小節の頭に来る」所だけから選ぶ
 // 1つの所 = 約6.4秒。曲のテンポは少しずつ揺れるので、拍の長さと頭は所ごとに測り直す。出だしが拍に合う割合・出だしの多さ・拍の頭の強さで選ぶ
 // 書く物は曲ごとに { v: mp3 の版, sr, spf, dur, head?, s: [[頭ms, 16分ms, バイト始め, バイト終わり, 切り出しの最初のフレーム, 出だし, ずれ, のび], …] }
 //   出だし … 16分1つが1字(64種)。強さ0〜7 × 8 + 高さ0〜7。強さ0 = 出だしなし / ずれ … [番号, ms, …] 拍から15ms より離れた出だしだけ / のび … [番号, 長さ(16分の数), …]
@@ -11,7 +12,7 @@
 const fs = require('fs'), path = require('path'), { execFileSync } = require('child_process');
 const ROOT = path.resolve(__dirname, '..', '..'), at = (p) => path.join(ROOT, p), read = (p) => fs.readFileSync(at(p), 'utf8');
 const OUT = 'monster-hero/src/parts/39-beat-quest-song-beats.jsx';
-const WIN = 6400, LEAD = 8, SEC_MAX = 12, SEC_MIN = 6, GAP = 7000, PRE = 16, POST = 10, HEAD_LEAD = 1250, TAIL = 1700;
+const WIN = 6400, LEAD = 8, SEC_MAX = 12, SEC_MIN = 6, GAP = 7000, PRE = 16, POST = 10, HEAD_LEAD = 1250, TAIL = 1700, CHART = 4900, FIT_MIN = 0.75; // CHART … 作り手の BEAT_QUEST_CHART_MS と同じ
 const CH = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_';
 const med = (a) => { const b = [...a].sort((x, y) => x - y); return b.length ? b[b.length >> 1] : 0; };
 
@@ -41,23 +42,34 @@ const fitWin = (on, s, bpm0) => {
   // 拍の頭: 16分4つのうち、出だしがいちばん強い所。同じくらいなら曲全体の拍に近い所
   return { ...best, w };
 };
+// hot のある曲の候補。拍は登録の値のまま(作り手は最初から 2×round(4900/g/2) 個目を最後のノーツにするので、そこが小節の頭に来る拍から始める)
+const hotStarts = (x) => {
+  const g = 15000 / x.timing.bpm, bar = 4 * x.timing.beatsPerBar, len = 2 * Math.round(CHART / g / 2), from = Math.floor((((-len % bar) + bar) % bar) / 4) * 4, out = [];
+  for (const [a, b] of x.hot) for (let n = Math.ceil((a - x.timing.beatZeroMs) / (bar * g) - 1e-3); ; n++) { const first = x.timing.beatZeroMs + (n * bar + from) * g; if (first + len * g > b + 30) break; out.push({ s0: first - LEAD * g, g, len }); }
+  return out;
+};
 const windowsOf = (x, endMs) => {
   const on = x.onsets.filter((o) => o.strength >= 0.08), bpm = x.timing.bpm, bar = 240000 / bpm, zero = x.timing.beatZeroMs, out = [];
   const curve = x.pitchCurve.filter((c) => c.clarity >= 0.5).map((c) => [zero + c.grid * x.timing.gridMs, c.height]);
+  const add = (s0, g, len = 0) => {
+    const n = LEAD + Math.ceil(5250 / g) + 1, st = Array(n).fill(0), offs = Array(n).fill(0), src = Array(n).fill(null); let hit = 0, all = 0;
+    for (const o of on) {
+      const d = (o.timeMs - s0) / g, k = Math.round(d), off = (d - k) * g; if (k < LEAD || k >= n) continue;
+      all += o.strength; if (Math.abs(off) <= 34) { if (Math.abs(off) <= 24) hit += o.strength; if (o.strength > st[k]) { st[k] = o.strength; offs[k] = off; src[k] = o; } }
+    }
+    if (len && !(st[LEAD] && st[LEAD + len])) return; // 始まりと終わりで音が鳴っている所だけ
+    const used = st.filter(Boolean).length, sps = used / ((n - LEAD) * g / 1000), fit = all ? hit / all : 0;
+    const beats = st.reduce((a, v, k) => a + (k % 4 === 0 ? v : 0), 0) / Math.max(0.01, st.reduce((a, v) => a + v, 0));
+    out.push({ s0, g, n, st, offs, src, fit, sps, beats, q: fit + Math.min(8.6, sps) / 8.6 * 0.7 + Math.min(0.45, beats) * 0.5 });
+  };
+  if (x.hot) { for (const w of hotStarts(x)) add(w.s0, w.g, w.len); return { out: out.filter((w) => w.fit >= FIT_MIN), curve }; }
   const lo = Math.max(4000, zero), hi = Math.min(endMs, x.durationMs - 2500) - WIN - 1500;
   for (let s = zero + Math.ceil((lo - zero) / bar) * bar; s < hi; s += bar) {
     const r = fitWin(on, s, bpm); if (!r) continue;
     const beatOf = (k) => r.w.reduce((a, o) => { const d = (o.timeMs - s - r.ph) / r.g - k, n = Math.round(d); return a + (n % 4 === 0 && Math.abs(d - n) * r.g <= 25 ? o.strength * (0.5 + (o.share.low || 0) + (o.share.lowMid || 0) * 0.5) : 0); }, 0);
     const near = (k) => { const d = ((s + r.ph + k * r.g - zero) / (r.g * 4)) % 1; return Math.min(Math.abs(d), 1 - Math.abs(d)); };
     const ks = [0, 1, 2, 3].map((k) => ({ k, v: beatOf(k) * (1.25 - 0.5 * near(k)) })).sort((a, z) => z.v - a.v), k0 = ks[0].k, s0 = s + r.ph + (k0 > 1 ? k0 - 4 : k0) * r.g;
-    const n = LEAD + Math.ceil(5250 / r.g) + 1, st = Array(n).fill(0), offs = Array(n).fill(0), src = Array(n).fill(null); let hit = 0, all = 0;
-    for (const o of on) {
-      const d = (o.timeMs - s0) / r.g, k = Math.round(d), off = (d - k) * r.g; if (k < LEAD || k >= n) continue;
-      all += o.strength; if (Math.abs(off) <= 34) { if (Math.abs(off) <= 24) hit += o.strength; if (o.strength > st[k]) { st[k] = o.strength; offs[k] = off; src[k] = o; } }
-    }
-    const used = st.filter(Boolean).length, sps = used / ((n - LEAD) * r.g / 1000), fit = all ? hit / all : 0;
-    const beats = st.reduce((a, v, k) => a + (k % 4 === 0 ? v : 0), 0) / Math.max(0.01, st.reduce((a, v) => a + v, 0));
-    out.push({ s0, g: r.g, n, st, offs, src, fit, sps, beats, q: fit + Math.min(8.6, sps) / 8.6 * 0.7 + Math.min(0.45, beats) * 0.5 });
+    add(s0, r.g);
   }
   return { out, curve };
 };
@@ -72,7 +84,8 @@ const encode = (w, curve) => {
 
 const src = read('monster-hero/src/parts/39-beat-quest-turn.jsx');
 const GRID = eval('(' + src.match(/const BEAT_QUEST_SONG_GRID = Object\.freeze\((\{[\s\S]*?\n\})\);/)[1].replace(/Object\.freeze/g, '') + ')');
-const bgm = read('monster-hero/src/parts/13-bgm-and-rhythm-settings.jsx'), list = read('monster-hero/data/rhythm-list.js'), keys = read('monster-hero/src/parts/14-audio.jsx');
+const { part } = require('./song-files/tracks'), P13 = '13-bgm-and-rhythm-settings.jsx', P14 = '14-audio.jsx'; // 新しい曲の音は、曲のファイル(rhythm-charts/)から組み立ての時に入る
+const bgm = part(P13, read(`monster-hero/src/parts/${P13}`)), list = read('monster-hero/data/rhythm-list.js'), keys = part(P14, read(`monster-hero/src/parts/${P14}`));
 const fileOf = (id) => { const g = GRID[id], t = g.bgm || (list.match(new RegExp(`songId:'${id}',[\\s\\S]{0,500}?bgmTrackId:'([^']+)'`)) || [])[1], m = bgm.match(new RegExp(`\\{ id:'${t}',[^}]*?src:'([^']+)'`)); if (!m) throw new Error(`${id} の音が分からない`); return m[1]; };
 const ana = {}; for (const d of ['tools/mode/authoring', 'tools/mode/beat-quest-beats']) for (const f of fs.readdirSync(at(d)).filter((x) => x.endsWith('-v3-audio.json'))) { const x = JSON.parse(read(`${d}/${f}`)); ana[x.audio.replace('monster-hero/', '')] = x; }
 
