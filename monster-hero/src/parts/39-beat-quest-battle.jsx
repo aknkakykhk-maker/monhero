@@ -673,7 +673,8 @@ const BeatQuestScene = ({ b, onDone }) => {
       if (t < to && !doneRef.current) counter = setTimeout(step, Math.min(34, Math.max(1, to - t)));
     };
     timers.current.push(setTimeout(step, from - 20), setTimeout(finish, fx ? fx.end : sceneMs));
-    return () => { active = false; stopFlorielSe(); clearTimeout(counter); timers.current.forEach(clearTimeout); };
+    const lifeStop = polish && (last.k === 'foe' || last.k === 'heal') ? beatQuestLifePlay(rootRef.current, b, last, { hit: fx ? fx.hit : 1350 / spd, end: fx ? fx.end : sceneMs, steps: fx ? fx.life : null }) : null;
+    return () => { active = false; if (lifeStop) lifeStop(); stopFlorielSe(); clearTimeout(counter); timers.current.forEach(clearTimeout); };
   }, []);
   // 叩いた光は演奏の途中に敵へ飛ばした(BeatQuestPlayBack)。フィニッシュでは集めない(下に並ぶ粒は説明が無いと総点検 14)
   const ally = last.k === 'ally' || last.k === 'heal';
@@ -733,7 +734,7 @@ const BeatQuestScene = ({ b, onDone }) => {
         </div>
         {last.k === 'foe' || last.k === 'heal' ? (
           <div className="party">
-            {b.members.map((m, i) => {
+            {polish ? null : b.members.map((m, i) => {
               const hurt = beatQuestHurtOf(last, i), hit = last.k === 'foe' && (last.target === 'all' || last.aim === i || hurt > 0); // かばって代わりに受けた子の帯も動かす
               const before = hit ? beatQuestHpBefore(last, m, i, hurt) : m.hp;
               return (
@@ -747,6 +748,7 @@ const BeatQuestScene = ({ b, onDone }) => {
             <b className="num" ref={numRef}>0</b>
           </div>
         ) : null}
+        {polish && (last.k === 'foe' || last.k === 'heal') ? <BeatQuestLifePlates b={b} last={last} /> : null}
       </div>
       {big && who && !last.crit && !polish ? (
         <div className="cutin"><BeatQuestSceneArt m={who} attacking className="face" centered={false} /><b>パーフェクト!</b></div>
@@ -3359,7 +3361,7 @@ const BeatQuestBattle = ({ st, onBack, onPlay, onLapMap = null }) => {
     </div>
   );
   return (
-    <div data-mh-screen data-beat-quest data-beat-quest-battle data-bq-fx={fxOn ? '' : undefined} data-bq-scene-wait={fxOn && (sceneWant || scene) ? (b.over ? 'over' : '1') : undefined} className={`mhbq bqv-camp${entering ? ' bqv-entering' : ''}`}><style>{BEAT_QUEST_CSS + BEAT_QUEST_BATTLE_CSS + BEAT_QUEST_VIEW_CSS + BEAT_QUEST_TOTAL_CSS + BEAT_QUEST_CAMP_CSS + (beatQuestPolishOn() ? BEAT_QUEST_POLISH_CSS + BEAT_QUEST_FOE_STAGE_CSS : '') + (b.armed ? BEAT_QUEST_EX_CSS : '') + BQF_CSS + BQQ_CSS + BQQ_BATTLE_CSS + BQ_FIT_CSS}</style>
+    <div data-mh-screen data-beat-quest data-beat-quest-battle data-bq-fx={fxOn ? '' : undefined} data-bq-scene-wait={fxOn && (sceneWant || scene) ? (b.over ? 'over' : '1') : undefined} className={`mhbq bqv-camp${entering ? ' bqv-entering' : ''}`}><style>{BEAT_QUEST_CSS + BEAT_QUEST_BATTLE_CSS + BEAT_QUEST_VIEW_CSS + BEAT_QUEST_TOTAL_CSS + BEAT_QUEST_CAMP_CSS + (beatQuestPolishOn() ? BEAT_QUEST_POLISH_CSS + BEAT_QUEST_FOE_STAGE_CSS + BEAT_QUEST_LIFE_CSS : '') + (b.armed ? BEAT_QUEST_EX_CSS : '') + BQF_CSS + BQQ_CSS + BQQ_BATTLE_CSS + BQ_FIT_CSS}</style>
       <div className="bqv-battle-lock" ref={boardRef}>
         <div className="bqv-mast"><ScreenHead title="ビートクエスト" onBack={back} backLabel="ビートクエストへ" compact right={typeof beatQuestHeadRight === 'function' ? beatQuestHeadRight() : null} /></div>
         <BeatQuestBattleView b={b} pred={exOn.length ? null : pred} exPick={exOn} onEx={notesReady && !lapUi.view ? exToggle : null} panel={panel} cuePaused={sceneWant || scene || !!(total && sceneLog && sceneLog.k !== 'rest')} />
