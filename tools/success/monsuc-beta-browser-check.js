@@ -163,7 +163,7 @@ const annivCheck = () => {
     const lock = page.locator('[data-msx-beta="lock"]');
     await lock.waitFor({ timeout: 5000 }).catch(() => {});
     check('準備中の助手を押すとみゅあの一言', await lock.count() === 1, await lock.innerText().catch(() => ''));
-    await page.waitForTimeout(800); await page.screenshot({ path: path.join(ROOT, 'docs', 'progress', 'player-raise', 'shots', 'beta-2026-11-13', 'lock.png') }).catch(() => {});
+    await page.waitForTimeout(800); if (SHOT_DIR) await page.screenshot({ path: path.join(SHOT_DIR, 'lock.png') }).catch(() => {});
     for (let i = 0; i < 5 && await lock.count(); i++) { await page.locator('.msx-beta-card').click(); await page.waitForTimeout(100); }
     check('一言は閉じられる', await lock.count() === 0);
     // 閉じて開き直すと、β版の話はもう出ない
