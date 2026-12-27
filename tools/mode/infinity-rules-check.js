@@ -256,11 +256,13 @@ check('全難易度にルール詳細ボタンがある（難易度ごとに出�
   source.includes('data-extreme-rule-detail-open={setting.id}')
   && source.includes('onClick={()=>setExtremeRuleDetail(setting.id)}'));
 check('ルール詳細はSafe Area・縦スクロール・44pxの閉じるを備える', (() => {
-  const at = source.indexOf('data-extreme-rule-detail={setting.id}');
+  // 2026-12-27 から共通の窓(ModalSheet)。切り欠き・送れる箱・44pxの閉じるは窓の側が持つので、使っている事と、窓の決まりの両方を見る
+  const at = source.indexOf("'data-extreme-rule-detail':setting.id");
   const modal = at < 0 ? '' : source.slice(at - 700, at + 3200);
-  return modal.includes('env(safe-area-inset-bottom)') && modal.includes('env(safe-area-inset-top)')
-    && modal.includes('data-extreme-rule-detail-body') && modal.includes('overflow-y-auto')
-    && modal.includes('min-h-[44px] min-w-[44px]') && modal.includes('aria-label="閉じる"');
+  return modal.includes('return <ModalSheet ') && modal.includes('onClose={close}') && modal.includes('data-extreme-rule-detail-body')
+    && /\.mh-msheet\{[^}]*env\(safe-area-inset-top\)[^}]*env\(safe-area-inset-bottom\)/.test(source)
+    && /\.mh-msheet-bd\{[^}]*overflow-y:auto/.test(source) && /\.mh-msheet-btn\{[^}]*min-height:44px/.test(source)
+    && source.includes("closeLabel = '閉じる'");
 })());
 check('ルール詳細を開いても難易度の選択を変えない', (() => {
   const at = source.indexOf("{gameState==='EXTREME_DIFFICULTY_SELECT'&&extremeRuleDetail&&");

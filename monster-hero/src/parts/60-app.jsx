@@ -70,12 +70,12 @@ function makeBattleLogStore() {
 function BattleLogEntries({store}) {
   const battleLog = React.useSyncExternalStore(store.subscribe, store.get);
   return (
-    <div data-battle-log-list ref={el=>{ if(el) el.scrollTop=el.scrollHeight; }} className="flex-1 min-h-0 overflow-y-auto mh-scroll px-4 py-3">
+    <div data-battle-log-list ref={el=>{ if(el) el.scrollTop=el.scrollHeight; }} className="min-h-0 w-full overflow-y-auto mh-scroll px-3 py-2">
       {battleLog.length===0
-        ? <p className="mt-6 text-center text-[11px] font-black text-slate-500">まだ記録がありません。カードを使うとここに残ります。</p>
-        : <ol className="mx-auto flex w-full max-w-md flex-col gap-1" style={{containerType:'inline-size'}}>
+        ? <p className="mh-win-note my-6 text-center">まだ記録がありません。カードを使うとここに残ります。</p>
+        : <ol className="flex w-full flex-col gap-1" style={{containerType:'inline-size'}}>
             {battleLog.map(line=>(
-              <li key={line.id} className={`rounded-lg border px-3 py-1.5 text-[11px] font-black leading-snug ${BATTLE_LOG_TONE_STYLE[line.tone]||BATTLE_LOG_TONE_STYLE.default}`} style={/\d[\d,]{14,}/.test(line.text)?{fontSize:`clamp(10px, calc((100cqw - 28px) / ${battleNumEm(line.text).toFixed(2)}), 11px)`}:undefined}>{line.text}</li>
+              <li key={line.id} className={`rounded-lg border px-3 py-1.5 text-[12px] font-black leading-snug ${BATTLE_LOG_TONE_STYLE[line.tone]||BATTLE_LOG_TONE_STYLE.default}`} style={/\d[\d,]{14,}/.test(line.text)?{fontSize:`clamp(10px, calc((100cqw - 28px) / ${battleNumEm(line.text).toFixed(2)}), 11px)`}:undefined}>{line.text}</li>
             ))}
           </ol>}
     </div>
@@ -2473,6 +2473,23 @@ function MonsterHeroGame() {
   //   2人の仲良し度を上げる(56-assistant-peer.jsx の assistantPeerUseItem)。返すのは2人のひとことの台本(使えなければ null)
   // 贈っている途中は、次の1回を受けない(続けて2回押しても、減る道具も上がる量も1回分。2026-12-26)
   const assistantGiftBusyRef = useRef(false);
+  // 贈る物を1個減らす口。贈る側(assistantPeerUseItem・assistantLifeSoloGive・assistantLifeFurnGive)が、友情・仲良し度・今日贈った印と
+  //   ひとまとまりで保存する。ここでは減らした後の中身を渡すだけで、画面の数は保存できてから(commit)進める(2026-12-26)
+  const assistantGiftPay = (itemId, onPaid) => () => {
+    const before = ownedItemsRef.current, have = ownedItemCount(before, itemId);
+    if (have <= 0) return null;
+    const next = { ...before, [itemId]: have - 1 };
+    // cancel … 保存できずに前の値へ戻した時。待つ間に別の所で変わった分を、いまの中身で書き直す
+    return { entry: { key: 'mh_owned_items', before, next }, cancel: () => { if (ownedItemsRef.current !== before) void storeSet('mh_owned_items', ownedItemsRef.current, false); }, commit: () => {
+      if (ownedItemsRef.current === before) setOwnedItems(next);
+      else { // 保存を待つ間に別の所で持ち物が変わっていたら、いまの中身から1個減らして書き直す
+        const now = ownedItemsRef.current, merged = { ...now, [itemId]: Math.max(0, ownedItemCount(now, itemId) - 1) };
+        setOwnedItems(merged);
+        void storeSet('mh_owned_items', merged, false);
+      }
+      onPaid();
+    } };
+  };
   const useAssistantPeerItem = async (kind, pair) => {
     if (assistantGiftBusyRef.current) return null;
     assistantGiftBusyRef.current = true;
@@ -2484,50 +2501,29 @@ function MonsterHeroGame() {
       await ASSISTANT_PEER_STORE.load();
       if (typeof assistantLifeGiftReason === 'function') { await ASSISTANT_LIFE_GIFT_STORE.load(); if (assistantLifeGiftReason(kind, ASSISTANT_PEER_STORE.state, 1)) return null; }
       else if (assistantPeerItemUsedToday(ASSISTANT_PEER_STORE.state, kind)) return null;
-      const have = ownedItemCount(ownedItemsRef.current, itemId);
-      if (have <= 0) return null;
-      const nextItems = { ...ownedItemsRef.current, [itemId]: have - 1 };
-      ownedItemsRef.current = nextItems;
-      setOwnedItems(nextItems);
-      try { await storeSet('mh_owned_items', nextItems, false); } catch { return null; }
-      void saveMissionProgress('itemUse');
-      return await assistantPeerUseItem(kind, pair); // 上がり終わるまで受けない
+      return await assistantPeerUseItem(kind, pair, assistantGiftPay(itemId, () => void saveMissionProgress('itemUse'))); // 上がり終わるまで受けない
     } finally { assistantGiftBusyRef.current = false; }
   };
   // 助手ライフの家具を1つ贈る(段階B・2026-11-08)。贈れるか(まだ贈っていない家具か)を先に確かめ、持ち物を1つ減らして保存できたときだけ部屋に置く
   const giveAssistantLifeFurn = async (who, key) => {
-    if (typeof assistantLifeFurnGive !== 'function' || typeof assistantLifeFurnEnabled !== 'function' || !assistantLifeFurnEnabled()) return null;
-    const def = assistantLifeFurnOf(key);
-    if (!def) return null;
-    await ASSISTANT_LIFE_GIFT_STORE.load();
-    if (assistantLifeRoomOf(who).got[key]) return null;
-    const have = ownedItemCount(ownedItemsRef.current, def.itemId);
-    if (have <= 0) return null;
-    const nextItems = { ...ownedItemsRef.current, [def.itemId]: have - 1 };
-    ownedItemsRef.current = nextItems;
-    setOwnedItems(nextItems);
-    try { await storeSet('mh_owned_items', nextItems, false); } catch { return null; }
-    void saveMissionProgress('itemUse');
-    return assistantLifeFurnGive(who, key);
+    if (assistantGiftBusyRef.current) return null;
+    assistantGiftBusyRef.current = true;
+    try {
+      if (typeof assistantLifeFurnGive !== 'function' || typeof assistantLifeFurnEnabled !== 'function' || !assistantLifeFurnEnabled()) return null;
+      const def = assistantLifeFurnOf(key);
+      if (!def) return null;
+      await ASSISTANT_LIFE_GIFT_STORE.load();
+      if (assistantLifeRoomOf(who).got[key]) return null;
+      return await assistantLifeFurnGive(who, key, assistantGiftPay(def.itemId, () => void saveMissionProgress('itemUse')));
+    } finally { assistantGiftBusyRef.current = false; }
   };
-  // 🏥 特別な治療を1枚使う(2026-11-12 社長・ビートP交換所 300P)。病院の回でけが・病気が残っているかを先に確かめ、持ち物を1枚減らして保存できたときだけ治す。
-  //   治せなかったときは1枚戻す(56-assistant-life-body.jsx の assistantLifeBodyCure)
+  // 🏥 特別な治療を1枚使う(2026-11-12 社長・ビートP交換所 300P)。病院の回でけが・病気が残っているかを先に確かめ、持ち物を1枚減らすのと治すのをまとめて保存する。
+  //   どちらかが保存できなければ、減らないし治らない(56-assistant-life-body.jsx の assistantLifeBodyCure)
   const cureAssistantLifeBody = async (who, abs) => {
-    if (typeof assistantLifeBodyCanCure !== 'function' || !assistantLifeBodyCanCure(who, abs)) return false;
-    const itemId = ASSISTANT_LIFE_BODY_CURE_ITEM;
-    const have = ownedItemCount(ownedItemsRef.current, itemId);
-    if (have <= 0) return false;
-    const before = ownedItemsRef.current;
-    const nextItems = { ...before, [itemId]: have - 1 };
-    ownedItemsRef.current = nextItems;
-    setOwnedItems(nextItems);
-    try { await storeSet('mh_owned_items', nextItems, false); } catch { ownedItemsRef.current = before; setOwnedItems(before); return false; }
-    if (assistantLifeBodyCure(who, abs)) { void saveMissionProgress('itemUse'); return true; }
-    const back = { ...ownedItemsRef.current, [itemId]: ownedItemCount(ownedItemsRef.current, itemId) + 1 };
-    ownedItemsRef.current = back;
-    setOwnedItems(back);
-    try { await storeSet('mh_owned_items', back, false); } catch {}
-    return false;
+    if (assistantGiftBusyRef.current || typeof assistantLifeBodyCanCure !== 'function' || !assistantLifeBodyCanCure(who, abs)) return false;
+    assistantGiftBusyRef.current = true;
+    try { return await assistantLifeBodyCure(who, abs, assistantGiftPay(ASSISTANT_LIFE_BODY_CURE_ITEM, () => void saveMissionProgress('itemUse'))); }
+    finally { assistantGiftBusyRef.current = false; }
   };
   // 予定表の体の窓が、持っている数と「使う」口を読む(印 assistantLifeBody が偽なら窓が出ないので使われない)
   useEffect(() => {
@@ -2546,12 +2542,7 @@ function MonsterHeroGame() {
       const have = ownedItemCount(ownedItemsRef.current, def.itemId);
       const peerSt = typeof ASSISTANT_PEER_STORE !== 'undefined' ? ASSISTANT_PEER_STORE.state : null;
       if (assistantLifeSoloReason(kind, peerSt, have)) return null;
-      const nextItems = { ...ownedItemsRef.current, [def.itemId]: have - 1 };
-      ownedItemsRef.current = nextItems;
-      setOwnedItems(nextItems);
-      try { await storeSet('mh_owned_items', nextItems, false); } catch { return null; }
-      void saveMissionProgress('itemUse');
-      return await assistantLifeSoloGive(who, kind);
+      return await assistantLifeSoloGive(who, kind, Math.random, assistantGiftPay(def.itemId, () => void saveMissionProgress('itemUse')));
     } finally { assistantGiftBusyRef.current = false; }
   };
   // 性格のたねを1個使って、マスモンの性格を選び直す(2026-11-06 社長の決定 C)。
@@ -5842,7 +5833,10 @@ function MonsterHeroGame() {
     const timer = setInterval(() => { if (checkStorageTroubleRef.current) checkStorageTroubleRef.current(); }, 30000);
     // 書けなかった(書けた)画面からの合図(モンサクの育成)。見回りを待たずに知らせ、もう全部書けていれば知らせを消す
     const asked = (e) => {
-      if (!checkStorageTroubleRef.current || checkStorageTroubleRef.current()) return;
+      if (!checkStorageTroubleRef.current) return;
+      const known = checkStorageTroubleRef.current(); // 書けていないキーが残っていれば、ここで AUTO∞ も止まる
+      if (e && e.detail && e.detail.ng === true && e.detail.text) { setStorageTrouble({ text: String(e.detail.text), detail: '', at: Date.now() }); return; }
+      if (known) return;
       setStorageTrouble(e && e.detail && e.detail.ng === true ? { text: storageTroubleTextFor(getStorageHealth()), detail: '', at: Date.now() } : null);
     };
     window.addEventListener('mh-storage-check', asked);
@@ -10079,6 +10073,14 @@ function MonsterHeroGame() {
   }, [grantProfileFrames, deliverAssistantBondRewards]);
   // 助手どうしの掛け合い・今日のペアで、出てきた助手それぞれの仲良し度を増やす(2026-11-07・56-assistant-peer.jsx)
   useEffect(() => { if (typeof assistantPeerSetPlayerBondAdder === 'function') assistantPeerSetPlayerBondAdder(addAssistantBondFor); }, [addAssistantBondFor]);
+  // 足したら保存がどうなるか(書かない)。贈り物で、持ち物の減りとまとめて保存するため(56-assistant-peer.jsx)。増やさない助手の決まりは上の addAssistantBondFor と同じ
+  useEffect(() => { if (typeof assistantPeerSetPlayerBondPlanner === 'function') assistantPeerSetPlayerBondPlanner((assistantId, actionKey, amount = null) => {
+    const id = normalizeAssistantId(assistantId);
+    if (typeof assistantUnlockedBy === 'function' && !assistantUnlockedBy(id, rhythmEventStorySeenRef.current)) return null;
+    if (!assistantPartnerAllowed(assistantPartnerRef.current, id)) return null;
+    const before = normalizeAssistantBond(assistantBondsRef.current[id]), result = gainAssistantBond(before, actionKey, Date.now(), amount);
+    return result.changed ? { key: assistantBondKeyFor(id), before, next: result.state } : null;
+  }); }, []);
   // 助手ライフの贈るシートの「数字の重み」(次の段まで)に、助手ごとの仲良し度の点を読ませる(読むだけ)
   useEffect(() => { if (typeof assistantLifeSetBondPointsReader === 'function') assistantLifeSetBondPointsReader((id) => normalizeAssistantBond(assistantBondsRef.current[normalizeAssistantId(id)]).points); }, []);
   // 助手ライフから交換所の道具・家具の棚を開く
@@ -10109,7 +10111,8 @@ function MonsterHeroGame() {
       const savedGifts = await storeGet('mh_gifts', [], false);
       const beforeGifts = Array.isArray(savedGifts) ? savedGifts : [];
       const grant = grantGiftOnce(beforeGifts, gift);
-      if (!grant.granted) return false;
+      // もう届いている(窓を2つ開いていて、もう片方が先に届けた)。増やさず、届いている事だけ返す
+      if (!grant.granted) return beforeGifts.some(g => g && g.id === gift.id) ? 'already' : false;
       const saved = await saveStoredValuesOrRollback([{ key:'mh_gifts', before:beforeGifts, next:grant.gifts }], storeGet, storeSet);
       if (!saved) return false;
       setGifts(grant.gifts);
@@ -12779,7 +12782,7 @@ function MonsterHeroGame() {
   };
   // ジャック戦のぶん。周回数は使ったターン数×2(raidJackQuickLoops)。デバッグの強制表示(別のイベントID)の戦いには配らない
   const awardRaidJackQuickLoops = async (turnsUsed) => awardBackQuickLoops(raidJackQuickLoops(turnsUsed));
-  const awardRunRewards = async (wavesCleared) => {
+  const awardRunRewards = async (wavesCleared, { countTry = true } = {}) => { // countTry … false は、WAVE 1 が始まる前にやめた時だけ
     // awaitより前に同期ロックする。敗北effectとボタン連打が同時に到達しても報酬は一度だけ。
     if (rewardsAwardedRef.current) return;
     rewardsAwardedRef.current = true;
@@ -12788,7 +12791,7 @@ function MonsterHeroGame() {
     postRunMasuMonsRef.current = null;
     runHeroBondLevelRef.current = null;
     // 敗北・リタイア時は未決着だった現在WAVEを「挑戦」にだけ数える。勝利WAVEは撃破時に記録済み。
-    if (wavesCleared < wave) await saveMissionProgress('battle');
+    if (countTry && wavesCleared < wave) await saveMissionProgress('battle');
     if (wavesCleared <= 0) { setFinalRewardSummary({ quickMode: isQuickMode(runMode), breederXpGain: 0, breederLevelBefore: breederLevel, breederLevelAfter: breederLevel, goldBefore: goldRef.current, goldAfter: goldRef.current, heroBondGain: null, allyBondGains: [], waveHistory }); return; }
     // 極限チャレンジはスコア×20・経験値×25・ダイヤ×7.5。通常の難易度表ではなく EXTREME_SETTING を使う
     const { scoreMult, goldMult: goldMultBase, xpMult: xpMultBase } = runRewardMultipliers();
@@ -14815,7 +14818,39 @@ function MonsterHeroGame() {
   //   リザルトが描かれ、そのあと returnToHome() が中身を片付けるので
   //   「Cannot read properties of null (reading 'hp')」で画面が落ちる。
   //   ★報酬の付与とランキング送信はそのまま通す(やめ方は「あきらめる」と同じ)。
-  const handleGiveUp = useCallback(async ({ silent = false, waveDown = false } = {}) => { // waveDown … いまのWAVEをもう倒している(遠征が入の時の「離れたら締める」だけが渡す)
+  // WAVE の合間に選ぶ画面(アシストカード・トレーニング)にも、戦いと同じメニューを置く(r1226・④)。
+  //   いまのWAVEを倒し終えている(敵が0のまま残っている)ときの「あきらめる」は、次のWAVEへ進んですぐあきらめたときと同じにする
+  const quitAfterWave = () => ['REWARD_PICK', 'PICK_TEACHING'].includes(gameState) && !!enemy && enemy.hp <= 0;
+  // WAVE 1 が始まる前のアシストカードの画面での「あきらめる」。まだ挑んでいないので、ミッションの挑戦の数に入れない
+  const quitBeforeStart = () => gameState === 'PICK_TEACHING' && wave <= 1 && !quitAfterWave();
+  const runMenuProps = battleTutorialStep != null ? null : { onBgm: () => setShowAutoBgmPicker(true), onHelp: () => openHelp(), onQuit: () => setShowQuitConfirm(true) };
+  // 最高到達WAVEの記録(モードごとに別々)。WAVE が始まるときと、選ぶ画面での「あきらめる」が使う。何を記録しないかの理由は、WAVE の始まり(createBattleEnemy のあと)
+  const recordReachedWave = (w) => {
+    if (!debugBattleRef.current && !speciesChallengeBattleRunRef.current
+        && (!extremeRunRef.current || isTacticsMode(runMode))) {
+      if (isTacticsMode(runMode)) {
+        const tacticsDiff = tacticsRecordDifficulty();
+        if (w>(Number(tacticsRecordsOf(runMode).waves[tacticsDiff])||0)) {
+          bumpTacticsRecord(runMode,'waves',tacticsDiff,w);
+          storeSet(bestWaveKey(runMode,tacticsDiff),w,false);
+        }
+      } else if (isQuickMode(runMode)) {
+        if (w>(quickHighestWaves[difficulty]||0)) {
+          setQuickHighestWaves(prev=>({...prev,[difficulty]:w}));
+          storeSet(bestWaveKey(BATTLE_MODE_QUICK,difficulty),w,false);
+        }
+      } else if (isProMode(runMode)) {
+        if (w>(proHighestWaves[difficulty]||0)) {
+          setProHighestWaves(prev=>({...prev,[difficulty]:w}));
+          storeSet(bestWaveKey(BATTLE_MODE_PRO,difficulty),w,false);
+        }
+      } else if (w>(highestWaves[difficulty]||0)) {
+        setHighestWaves(prev=>({...prev,[difficulty]:w}));
+        storeSet(bestWaveKey(BATTLE_MODE_CHALLENGE,difficulty),w,false);
+      }
+    }
+  };
+  const handleGiveUp = useCallback(async ({ silent = false, waveDown = false, beforeStart = false } = {}) => { // waveDown … いまのWAVEをもう倒している(遠征が入の時の「離れたら締める」だけが渡す)
     // 帯に「途中でやめた」と出せるよう、理由を渡す(2026-09-07)
     stopAllAuto('retire');
     if (debugBattleRef.current) {
@@ -14831,18 +14866,21 @@ function MonsterHeroGame() {
     runFinalizingRef.current = true;
     setRunFinalizing(true);
     setResultProcessing(true);
+    const nextWave = waveDown && !silent; // 選ぶ画面からの「あきらめる」。記録も、次のWAVEに着いた直後と同じにする(quitAfterWave)
     // 敗北時と同じく、端末内で完結する経験値・ダイヤの付与とリザルト表示を先に済ませる。
     // ランキング保存中は全面ロックを維持するが、POSTには8秒の上限がある。
     // リタイア。敗北と同じく、到達WAVEだけを残す
-    runEndWaveRef.current = wave;
+    runEndWaveRef.current = nextWave ? wave + 1 : wave;
     runClearTurnsRef.current = null;
-    runPlayedTurnsRef.current = (Number(totalTurnCountRef.current)||0) + (Number(turnCount)||0);
-    try { await awardRunRewards(Math.max(0, waveDown ? wave : wave - 1)); } catch {}
+    runPlayedTurnsRef.current = (Number(totalTurnCountRef.current)||0) + (nextWave ? 1 : (Number(turnCount)||0));
+    if (nextWave) recordReachedWave(wave + 1); // 最高到達も、次のWAVEが始まったときと同じに
+    if (nextWave) await saveMissionProgress('battle'); // 倒したWAVEは撃破時に数え済み。次のWAVEへの挑戦のぶん(awardRunRewards は数えない)
+    try { await awardRunRewards(Math.max(0, waveDown ? wave : wave - 1), { countTry: !beforeStart }); } catch {}
     setShowQuitConfirm(false);
     if (!silent) setGaveUp(true);
     await submitRunScoreOnce();
     setResultProcessing(false);
-  }, [score, difficulty, highScores, breederName, mainHero, slots, wave]);
+  }, [score, difficulty, highScores, breederName, mainHero, slots, wave, runMode, extremeDifficulty, highestWaves, quickHighestWaves, proHighestWaves, tacticsRecords]);
 
   // ===== 曲えらびの「戻る」(2026-09-13・ユーザー指摘
   //   「止めないでもホームに戻れて自動的に周回も終わるようにしたい」) =====
@@ -17979,7 +18017,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
       if (card.type==='buff'||card.type==='debuff') {
         fireTeachingFx(card.id, card.name||card.baseName);
         if (card.subType==='atk_buff') { addPopup(`攻撃UP!`,'hero','text-red-400 font-black text-2xl drop-shadow-md'); const boost=localBoostFromCard(card).oryo*effMul; addPermaBuff('atkPct',boost); localOryoAdd+=boost; }
-        else if (card.subType==='dmg_cut_buff') { addPopup(`丈夫さUP!`,'hero','text-emerald-400 font-black text-2xl drop-shadow-md'); const owned=ownedTeachings.find(ot=>ot.id===card.id); const level=owned?owned.evoLevel:0; let cutValue=(level===0?0.03:(level===1?0.06:0.10))*effMul; writePermaBuffs(p=>({...p, dmgCutPct:Math.min(0.9,(p.dmgCutPct||0)+cutValue)})); }
+        else if (card.subType==='dmg_cut_buff') { addPopup(`被ダメージ軽減!`,'hero','text-emerald-400 font-black text-2xl drop-shadow-md'); const owned=ownedTeachings.find(ot=>ot.id===card.id); const level=owned?owned.evoLevel:0; let cutValue=(level===0?0.03:(level===1?0.06:0.10))*effMul; writePermaBuffs(p=>({...p, dmgCutPct:Math.min(0.9,(p.dmgCutPct||0)+cutValue)})); }
         // かどみうむ: 効果量はdata/breeder.jsのCADMIUM_TIERSに集約している(説明文の生成も同じ値を見る)
         else if (card.subType==='guts_buff') { const owned=ownedTeachings.find(ot=>ot.id===card.id); const tier=CADMIUM_TIERS[Math.min(owned?owned.evoLevel:0,CADMIUM_TIERS.length-1)]; addPopup(tier.gutsLimit>0?`⚡ ガッツ上限UP!`:`⚡ ガッツ回復UP!`,'guts','text-amber-400 font-black text-2xl drop-shadow-md'); if(tier.autoGuts>0) addPermaBuff('gutsRecoverPct',tier.autoGuts*effMul); if(tier.gutsLimit>0) addPermaBuff('muaGutsPct',tier.gutsLimit*effMul); if(tier.hpLimit>0) addPermaBuff('muaHpPct',tier.hpLimit*effMul); if(tier.autoHp>0){ addPermaBuff('autoHpRecovery',tier.autoHp*effMul); addPopup(`💚 再生強化`,'life','text-emerald-400 font-black text-xl drop-shadow-md'); } }
         else if (card.subType==='stun_atsu') {
@@ -18233,7 +18271,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
           // ★タクティクスは「使った子だけ」に効く(2026-09-22 ユーザー選択)。ステータスが
           //   1体ずつなので、味方全員がタダになる・全員が会心確定になるのは効きすぎる。
           //   既存5モードは今までどおりパーティ全体
-          else if(card.monId==='Pixie'||card.monId==='Mia'){if(isTacticsMode(runMode)) setTacticsNextSlotBuff(slotIdx,'zeroGuts',true); else setNextTurnBuff('zeroGuts',true); addPopup('次ターン消費0!','hero','text-blue-400 text-lg font-bold');}
+          else if(card.monId==='Pixie'||card.monId==='Mia'){if(isTacticsMode(runMode)) setTacticsNextSlotBuff(slotIdx,'zeroGuts',true); else setNextTurnBuff('zeroGuts',true); addPopup('次ターン 攻撃・固有技の消費0!','hero','text-blue-400 text-lg font-bold');}
           else if(card.monId==='Tiger'){if(isTacticsMode(runMode)) setTacticsNextSlotBuff(slotIdx,'guaranteedCrit',true); else setNextTurnBuff('guaranteedCrit',true); addPermaBuff('critRatePct',0.02*effMul); addPermaBuff('critDmgPct',0.02*effMul); addPopup('次ターン会心確定!','hero','text-red-400 text-lg font-bold'); addPopup(`会心率+${(2*effMul).toFixed(effMul===1?0:1)}% 会心ダメ+${(2*effMul).toFixed(effMul===1?0:1)}%`,'hero','text-yellow-400 text-sm font-bold');}
           else if(card.monId==='Monol'){addPermaBuff('defPct',0.03*effMul); addWaveBuff('enemyAtkDebuffPct',0.10*effMul); setNextTurnBuff('reflect',true); addPopup('丈夫さUP!','hero','text-emerald-400 text-lg font-bold'); addPopup('次ターン反射！','hero','text-purple-400 text-lg font-bold');}
           else if(card.monId==='Oboro'||card.monId==='Plant'){const healBoost=1+cardBoost.healPct/100; const hRec=Math.floor(finalD*0.5*healBoost); const gRec=Math.floor(finalD*0.05*healBoost);
@@ -19455,29 +19493,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
     // mh_species_challenge_progress_v1 側だけへ残し、mh_highest_wave_* には一切触れない
     // ★タクティクスバトルは極限で遊んでも記録する。極限ぶんは mh_tactics_highest_wave_<極限難易度>
     //   へ入るので、極限チャレンジの記録とも、チャレンジの記録とも混ざらない
-    if (!forcedEnemyKey && !debugBattleRef.current && !speciesChallengeBattleRunRef.current
-        && (!extremeRunRef.current || isTacticsMode(runMode))) {
-      if (isTacticsMode(runMode)) {
-        const tacticsDiff = tacticsRecordDifficulty();
-        if (w>(Number(tacticsRecordsOf(runMode).waves[tacticsDiff])||0)) {
-          bumpTacticsRecord(runMode,'waves',tacticsDiff,w);
-          storeSet(bestWaveKey(runMode,tacticsDiff),w,false);
-        }
-      } else if (isQuickMode(runMode)) {
-        if (w>(quickHighestWaves[difficulty]||0)) {
-          setQuickHighestWaves(prev=>({...prev,[difficulty]:w}));
-          storeSet(bestWaveKey(BATTLE_MODE_QUICK,difficulty),w,false);
-        }
-      } else if (isProMode(runMode)) {
-        if (w>(proHighestWaves[difficulty]||0)) {
-          setProHighestWaves(prev=>({...prev,[difficulty]:w}));
-          storeSet(bestWaveKey(BATTLE_MODE_PRO,difficulty),w,false);
-        }
-      } else if (w>(highestWaves[difficulty]||0)) {
-        setHighestWaves(prev=>({...prev,[difficulty]:w}));
-        storeSet(bestWaveKey(BATTLE_MODE_CHALLENGE,difficulty),w,false);
-      }
-    }
+    if (!forcedEnemyKey) recordReachedWave(w);
     const scenario=battleScenarioRef.current;
     // 練習の台本があるときは、距離・ライフ・攻撃力まで決め打ちにして毎回同じ流れにする
     const scriptedDist=scenario&&Number.isInteger(scenario.enemyDist)?scenario.enemyDist:null;
@@ -20033,7 +20049,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
       pushBattleLog(`連携 ${step.stage}段！ 与えるダメージ ×${(1+RAID_XMAS_CHAIN.perStage*step.stage).toFixed(2)}`, 'up');
       addPopup(`🔗 連携 ${step.stage}段！`, 'ally', 'text-sky-200 font-black text-2xl drop-shadow-[0_0_14px_rgba(56,189,248,0.9)]');
     } else if(dir==='down'){
-      pushBattleLog(`連携が途切れた…(${step.broke?'同じ技を続けた':'味方が倒れた'}) ${was}段 → ${step.stage}段`, 'down');
+      pushBattleLog(`連携が途切れた…(${[step.broke&&'同じ技を続けた',step.halvedByDown&&'味方が倒れた'].filter(Boolean).join('・')}) ${was}段 → ${step.stage}段`, 'down');
       addPopup(`連携 ${step.stage}段に…`, 'ally', 'text-slate-300 font-black text-xl');
     }
   };
@@ -21212,7 +21228,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
   };
   const getFullEvolutionDetails = (t) => [0,1,2].map(lvl=>({lvl,name:BREEDER_EVO_NAMES[t.id][lvl],desc:getDynamicDesc(t,true,lvl)}));
   // 消費ガッツはgetCardGutsと同じ式(基礎ガッツ×現在倍率/基礎倍率)でレベルごとに再計算する(技威力が上がるほど消費ガッツも増える)
-  const getAtkSkillLevels = (mon) => { const names=HERO_ATK_NAMES[mon.id]||HERO_ATK_NAMES['Mocchi']; return [0,1,2,3,4,5,6,7,8].map(lvl=>{const e=BASE_ATK_EVOLUTION[lvl]; return {lvl,name:names[lvl],power:Math.floor(e.mult*100),crit:Math.round(e.crit*100),guts:Math.floor(e.baseGuts*(e.mult/e.baseMult))};}); };
+  const getAtkSkillLevels = (mon) => { const names=HERO_ATK_NAMES[mon.id]||HERO_ATK_NAMES['Mocchi']; return [0,1,2,3,4,5,6,7,8].map(lvl=>{const e=BASE_ATK_EVOLUTION[lvl]; return {lvl,name:names[lvl],power:Math.floor(e.mult*100),crit:Math.round(e.crit*1000)/10,guts:Math.floor(e.baseGuts*(e.mult/e.baseMult))};}); };
   const getUniqueSkillLevels = (mon) => [0,1,2,3,4,5,6,7,8].map(lvl=>{const curMult=mon.unique.baseMult+lvl*0.5; return {lvl,name:mon.unique.names[lvl],power:Math.floor(curMult*100),crit:Math.round((0.10+0.05*Math.min(lvl,8))*100),guts:Math.floor(mon.unique.baseGuts*(curMult/mon.unique.baseMult))};});
   // モンスター詳細系のポップアップ(編成画面/勇者選択画面など)で共通利用する、通常技・固有技セクション(タップでレベル別詳細)
   // モンスター詳細の情報部分。編成・ベースモン一覧・マスモン一覧・勇者モン選択のどこから開いても
@@ -21624,55 +21640,32 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
     const offset = total - shown.length;
     const rows = shown.map((h, idx) => ({ ...h, no: offset + idx + 1 })).reverse();
     return (
-      <div className="fixed inset-0 flex items-center justify-center p-4" style={{position:'fixed',inset:0,backgroundColor:'rgba(2,6,23,0.94)',zIndex}} role="dialog" aria-modal="true" aria-label={`${mon.name}の合体詳細`}>
-        <div className="bg-slate-900 border-2 border-amber-500 rounded-3xl p-4 w-full max-w-sm flex flex-col gap-2 shadow-2xl h-auto overflow-hidden"
-             style={{maxHeight:'calc(var(--mh-vh) - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 32px)'}}>
-          <div className="flex items-center justify-between shrink-0">
-            <h3 className="text-[11px] font-black text-amber-300 uppercase tracking-widest flex items-center gap-1"><Sparkles size={12}/>合体詳細</h3>
-          </div>
-          {renderMonsterSummaryHeader({
-            mon, masu, onClose: close, power, compact: true,
-            extraLine: <div className="text-[10px] font-black text-amber-200">合体回数 {total}回</div>,
-          })}
-          <div className="flex-1 overflow-y-auto mh-scroll min-h-0 space-y-1.5">
-            {renderDetailSectionLabel('合体履歴', total > 0 ? '新しい合体が上' : null)}
-            {total === 0 && (
-              <div className="text-[10px] text-slate-400 font-bold text-center py-6">まだ合体履歴はありません</div>
-            )}
-            {total > 0 && !hasDetail && (
-              <div className="bg-black/40 p-3 rounded-xl border border-white/10 text-center">
-                <div className="text-[11px] font-black text-amber-200">合体回数 {total}回</div>
-                <div className="text-[9px] text-slate-400 font-bold mt-1 leading-relaxed">詳細な合体履歴はこの記録には保存されていません</div>
-              </div>
-            )}
+      <ModalSheet size="full" zIndex={zIndex} dataProps={{'data-fusion-detail':''}} label={`${mon.name}の合体詳細`} title="合体詳細"
+        footer={<ModalSheetButton back onClick={close}>閉じる</ModalSheetButton>}>
+        <div className="mh-win-cols">
+          <div className="mh-fuse-who mh-win-slab">{renderMonsterSummaryHeader({ mon, masu, power, compact: true })}</div>
+          <div>
+            <h4 className="mh-win-h !mb-0">合体履歴 <b>{total}回</b>{rows.length > 1 && <small className="text-[11px] font-bold text-[#c3cfc6]">新しい合体が上</small>}</h4>
+            {total === 0 && <p className="mh-win-note py-4 text-center">まだ合体履歴はありません</p>}
+            {total > 0 && !hasDetail && <p className="mh-win-note text-center" style={JA_WRAP_STYLE}>{jaWrap('詳細な合体履歴はこの記録には保存されていません')}</p>}
             {rows.map((h) => (
-              <div key={h.no} className="bg-black/40 rounded-xl border border-amber-500/20 px-2.5 py-2">
-                <div className="flex items-baseline justify-between gap-2">
-                  <span className="text-[10px] font-mono font-black text-amber-400/80 shrink-0">#{h.no}</span>
-                  {fusionDateText(h.timestamp) && <span className="text-[8px] text-slate-500 font-bold tabular-nums shrink-0">{fusionDateText(h.timestamp)}</span>}
-                </div>
-                <div className="text-[11px] font-black text-white truncate mt-0.5">
-                  {h.subName || h.subBaseName || '記録なし'}
-                  {h.subBaseName && <span className="text-[9px] text-slate-400 font-bold">（{h.subBaseName}）</span>}
-                </div>
-                <div className="flex flex-wrap items-center gap-x-2.5 gap-y-0.5 mt-1">
-                  {h.subBondLevel != null && <span className="text-[9px] text-pink-300 font-black flex items-center gap-0.5"><Heart size={8}/>相手の絆 Lv.{h.subBondLevel}</span>}
-                  {h.xpGained != null && <span className="text-[9px] text-pink-200 font-mono font-black tabular-nums">+{h.xpGained.toLocaleString()} XP</span>}
-                </div>
-                {h.inherited && (
-                  <div className="mt-1 text-[9px] font-black text-amber-300 flex items-center gap-1 bg-amber-950/40 border border-amber-500/30 rounded-lg px-2 py-1">
-                    <Zap size={9}/>固有技を継承{h.inheritedUnique?.name && <span className="text-amber-100 truncate">：{h.inheritedUnique.name}</span>}
+              <div key={h.no} className="mh-win-slab mh-fuse-row">
+                <span className="mh-win-disc">{h.subBaseId ? <img src={ALL_PLAYER_MONSTERS[h.subBaseId].iconUrl} alt="" style={monsterArtStyle(ALL_PLAYER_MONSTERS[h.subBaseId].iconUrl, undefined, 'h-full w-full object-contain')} className="h-full w-full object-contain"/> : null}</span>
+                <div className="min-w-0 flex-1">
+                  <div className="no"><span>{h.no}回目</span>{fusionDateText(h.timestamp) && <time>{fusionDateText(h.timestamp)}</time>}</div>
+                  <div className="nm">{h.subName || h.subBaseName || '記録なし'}{h.subBaseName && <small>（{h.subBaseName}）</small>}</div>
+                  <div className="xp">
+                    {h.subBondLevel != null && <span><Heart size={10}/>相手の絆Lv.{h.subBondLevel}</span>}
+                    {h.xpGained != null && <span>+{h.xpGained.toLocaleString()} XP</span>}
                   </div>
-                )}
+                  {h.inherited && <div className="uq"><Zap size={11} className="shrink-0"/><span className="min-w-0 truncate">固有技を継承{h.inheritedUnique?.name ? `：${h.inheritedUnique.name}` : ''}</span></div>}
+                </div>
               </div>
             ))}
-            {shown.length > 0 && offset > 0 && (
-              <div className="text-[8px] text-slate-500 font-bold text-center pt-1">この記録には直近{shown.length}件ぶんの履歴が残っています（全{total}回）</div>
-            )}
+            {shown.length > 0 && offset > 0 && <p className="mh-gd-note">{winWords(`この記録には直近${shown.length}件ぶんの`, `履歴が残っています（全${total}回）`)}</p>}
           </div>
-          <button onClick={close} className="w-full min-h-[48px] bg-amber-600 text-white rounded-2xl font-black text-sm uppercase shadow-lg shrink-0 active:scale-95">閉じる</button>
         </div>
-      </div>
+      </ModalSheet>
     );
   };
 
@@ -23094,28 +23087,24 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
           if(!setting)return null;
           const groups=extremeRuleDetailGroups(setting.id);
           const close=()=>setExtremeRuleDetail(null);
-          return <div className="fixed inset-0 flex items-end justify-center" style={{position:'fixed',inset:0,zIndex:70500,backgroundColor:'rgba(2,6,23,.96)'}} role="dialog" aria-modal="true" aria-label={`${setting.label} ルール詳細`} onClick={close}>
-            <section data-extreme-rule-detail={setting.id} onClick={e=>e.stopPropagation()} className="w-full max-w-md flex flex-col rounded-t-3xl border-t-2 border-x-2 border-fuchsia-400 bg-slate-950" style={{maxHeight:'calc(var(--mh-vh) - env(safe-area-inset-top) - 1rem)',paddingBottom:'calc(.75rem + env(safe-area-inset-bottom))'}}>
-              <header className="shrink-0 flex items-center justify-between gap-2 border-b border-white/10 px-4 py-2">
-                <div className="min-w-0"><small className="block text-[9px] font-black tracking-widest text-slate-400">極限チャレンジ</small><h2 className="truncate text-lg font-black text-fuchsia-200">{setting.label} ルール詳細</h2></div>
-                <button aria-label="閉じる" onClick={close} className="shrink-0 flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full bg-white/10 active:scale-95"><X/></button>
-              </header>
-              <div data-extreme-rule-detail-body className="min-h-0 flex-1 overflow-y-auto mh-scroll px-4 py-3 space-y-3">
-                <p className="rounded-xl bg-black/40 px-3 py-2 text-[11px] leading-relaxed text-slate-200">{setting.description}</p>
-                <div className="grid grid-cols-3 gap-1.5">{[['敵強度',`×${setting.power}`],['スコア',`×${setting.score}`],['経験値',`×${setting.xp}`],['ダイヤ',`×${setting.gold}`],['虹のプシュケー',`${setting.psyche}個`],['WAVE',`${ENEMY_SEQUENCE.length}WAVE`]].map(([label,value])=><div key={label} className="rounded-lg bg-black/35 px-1 py-1 text-center text-[9px] leading-tight text-slate-400">{label}<b className="block text-[12px] leading-tight text-white">{value}</b></div>)}</div>
-                {groups.map(group=><section key={group.title} className="rounded-2xl border border-fuchsia-400/40 bg-fuchsia-950/40 px-3 py-2">
-                  <h3 className="text-[10px] font-black tracking-widest text-amber-300">【{group.title}】</h3>
-                  <dl className="mt-1 space-y-1">{group.lines.map(([label,value])=><div key={label} className="grid grid-cols-[auto_1fr] items-start gap-2 text-[11px] leading-snug"><dt className="shrink-0 text-slate-300">{label}</dt><dd className="min-w-0 text-right font-black text-white">{value}</dd></div>)}</dl>
-                </section>)}
-                {groups.length===0&&<p className="rounded-xl bg-black/40 px-3 py-2 text-[11px] text-slate-300">この難易度に特殊ルールはありません。</p>}
-                <p className="text-[9px] leading-relaxed text-slate-500">ここを開いても難易度の選択は変わりません。閉じると元の難易度選択に戻ります。</p>
+          return <ModalSheet label={`${setting.label} ルール詳細`} title={<>{setting.label} ルール詳細<small className="mh-gd-count">極限チャレンジ</small></>} size="full" stone="brown" zIndex={70500} onClose={close} dataProps={{'data-extreme-rule-detail':setting.id}}>
+            <div data-extreme-rule-detail-body className="mh-win-cols">
+              <div>
+                <p className="mh-win-note" style={JA_WRAP_STYLE}>{jaWrap(setting.description)}</p>
+                <WinRows rows={[['敵強度',`×${setting.power}`],['スコア',`×${setting.score}`],['経験値',`×${setting.xp}`],['ダイヤ',`×${setting.gold}`],['虹のプシュケー',`${setting.psyche}個`],['WAVE',`${ENEMY_SEQUENCE.length}WAVE`]]}/>
               </div>
-              <div className="shrink-0 px-4 pt-2"><button onClick={close} className="min-h-[44px] w-full rounded-2xl bg-fuchsia-600 text-sm font-black text-white active:scale-[.99]">閉じる</button></div>
-            </section>
-          </div>;
+              <div>
+                {groups.map(group=><section key={group.title}>
+                  <h3 className="mh-win-h">【{group.title}】</h3>
+                  <dl className="mh-win-slab space-y-1.5">{group.lines.map(([label,value])=><div key={label} className="grid grid-cols-[auto_1fr] items-start gap-2 text-[12px] leading-snug"><dt className="shrink-0 text-[#d6cba9]">{label}</dt><dd className="min-w-0 text-right font-black">{value}</dd></div>)}</dl>
+                </section>)}
+                {groups.length===0&&<p className="mh-win-note" style={JA_WRAP_STYLE}>{jaWrap('この難易度に特殊ルールはありません。')}</p>}
+              </div>
+            </div>
+          </ModalSheet>;
         })()}
 
-        {showWaveDetails&&(()=>{const extreme=gameState==='EXTREME_DIFFICULTY_SELECT';const extremePreviewSetting=ALL_EXTREME_DIFFICULTIES.find(setting=>setting.id===extremeDifficulty)||EXTREME_SETTING;const waveDifficulty=extreme?'Normal':safeDifficulty;const powerOverride=extreme?extremePreviewSetting.power:null;const waveMode=extreme?BATTLE_MODE_CHALLENGE:battleMode;const waveExtremeRun=extreme||(isTacticsMode(waveMode)&&isExtremeDifficultyId(safeDifficulty));const waveRuleId=specialRuleDifficultyForRun(waveMode,safeDifficulty,waveExtremeRun,extreme?extremePreviewSetting.id:safeDifficulty);const wavesGrow=isTacticsMode(waveMode)||ultimateEnemyTurnMultiplier(1,waveRuleId)>1;const label=extreme?extremePreviewSetting.label:QUICK_DIFFICULTY_SETTINGS[safeDifficulty].label;return <div className="fixed inset-0 flex items-center justify-center p-3" style={{zIndex:70000,backgroundColor:'rgba(2,6,23,.96)',paddingTop:'calc(.75rem + env(safe-area-inset-top))',paddingBottom:'calc(.75rem + env(safe-area-inset-bottom))'}} role="dialog" aria-modal="true"><section className="w-full max-w-md max-h-full flex flex-col rounded-3xl border-2 border-indigo-400 bg-slate-950 p-4"><header className="flex items-center justify-between mb-3"><div><small className="text-indigo-300 font-black">{label}</small><h2 className="text-xl font-black">全WAVE詳細</h2></div><button aria-label="閉じる" onClick={()=>{setWaveScanPreview(null);setShowWaveDetails(false);}} className="p-3 rounded-full bg-white/10"><X/></button></header><div className="flex-1 min-h-0 overflow-y-auto mh-scroll space-y-2">{wavesGrow&&<p data-wave-detail-note className="text-[11px] font-bold leading-snug text-slate-300" style={JA_WRAP_STYLE}>{jaWrap('戦いが進むと、敵はここに出ている数字より強くなります')}</p>}{ENEMY_SEQUENCE.map((enemyKey,index)=>{const enemy=applyExtremeEnemyRules(createBattleEnemy(index+1,waveDifficulty,null,powerOverride,extremeWaveEnemyMultiplier(waveRuleId,index+1),{mode:waveMode}),waveRuleId,index+1);const shield=enemyShellPool(enemy);const boss=index===ENEMY_SEQUENCE.length-1;return <article key={`${enemyKey}-${index}`} data-wave={index+1} role="button" tabIndex={0} aria-label={`WAVE ${index+1} ${enemy.name}を解析`} onClick={()=>setWaveScanPreview({enemy,wave:index+1,difficulty:waveDifficulty,mode:waveMode})} onKeyDown={e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();setWaveScanPreview({enemy,wave:index+1,difficulty:waveDifficulty,mode:waveMode});}}} className={`grid grid-cols-[30px_104px_minmax(0,1fr)] max-[359px]:grid-cols-[26px_72px_minmax(0,1fr)] items-center gap-2 max-[359px]:gap-1.5 rounded-2xl border bg-slate-900 px-2 py-1 cursor-pointer active:scale-[.99] ${boss?'border-amber-400/40 min-h-[120px]':'border-white/10 min-h-[64px]'}`}><b className={`${boss?'text-amber-300':'text-indigo-300'} whitespace-nowrap`}>W{index+1}</b><div data-wave-art className="relative w-[104px] max-[359px]:w-[72px] h-full min-h-[60px] flex items-center justify-center overflow-hidden">{enemy.imgUrl?<img src={mhSmallArt(enemy.imgUrl)} alt={enemy.name} style={enemyArtStyle(enemy.id,'waveDetail')} className="w-14 h-14 object-contain"/>:<span className="text-3xl">{enemy.emoji}</span>}</div>{/* 名前は「…」で切らず、言葉の切れ目で折る(320で1字・375で「ブラッ…」になっていた。ダメダシ見回り 10/26 #1・#2)。ライフ・攻撃力は名前の下へ */}<div className="min-w-0"><b data-wave-name className={`block text-sm leading-tight ${boss?'text-amber-300':''}`} style={JA_WRAP_STYLE}>{jaWrap(enemy.name)}</b>{boss&&<span className="block text-[9px] leading-tight font-black text-amber-400">BOSS</span>}<div data-wave-stats className="mt-0.5 text-[10px] leading-tight text-slate-300 whitespace-nowrap"><div>ライフ <b className="text-white">{enemy.maxHp.toLocaleString()}</b></div>{shield>0&&<div data-wave-shield>シールド <b className="text-white">{shield.toLocaleString()}</b></div>}<div>攻撃力 <b className="text-white">{enemy.atk.toLocaleString()}</b></div></div></div></article>})}</div></section></div>})()}
+        {showWaveDetails&&(()=>{const extreme=gameState==='EXTREME_DIFFICULTY_SELECT';const extremePreviewSetting=ALL_EXTREME_DIFFICULTIES.find(setting=>setting.id===extremeDifficulty)||EXTREME_SETTING;const waveDifficulty=extreme?'Normal':safeDifficulty;const powerOverride=extreme?extremePreviewSetting.power:null;const waveMode=extreme?BATTLE_MODE_CHALLENGE:battleMode;const waveExtremeRun=extreme||(isTacticsMode(waveMode)&&isExtremeDifficultyId(safeDifficulty));const waveRuleId=specialRuleDifficultyForRun(waveMode,safeDifficulty,waveExtremeRun,extreme?extremePreviewSetting.id:safeDifficulty);const wavesGrow=isTacticsMode(waveMode)||ultimateEnemyTurnMultiplier(1,waveRuleId)>1;const label=extreme?extremePreviewSetting.label:QUICK_DIFFICULTY_SETTINGS[safeDifficulty].label;return <ModalSheet label="全WAVE詳細" title={<>全WAVE詳細<small className="mh-gd-count">{label}</small></>} size="full" stone="brown" zIndex={70000} onClose={()=>{setWaveScanPreview(null);setShowWaveDetails(false);}}>{wavesGrow&&<p data-wave-detail-note className="mh-win-note mb-2" style={JA_WRAP_STYLE}>{jaWrap('戦いが進むと、敵はここに出ている数字より強くなります')}</p>}<div className="mh-wave-list">{ENEMY_SEQUENCE.map((enemyKey,index)=>{const enemy=applyExtremeEnemyRules(createBattleEnemy(index+1,waveDifficulty,null,powerOverride,extremeWaveEnemyMultiplier(waveRuleId,index+1),{mode:waveMode}),waveRuleId,index+1);const shield=enemyShellPool(enemy);const boss=index===ENEMY_SEQUENCE.length-1;return <article key={`${enemyKey}-${index}`} data-wave={index+1} role="button" tabIndex={0} aria-label={`WAVE ${index+1} ${enemy.name}を解析`} onClick={()=>setWaveScanPreview({enemy,wave:index+1,difficulty:waveDifficulty,mode:waveMode})} onKeyDown={e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();setWaveScanPreview({enemy,wave:index+1,difficulty:waveDifficulty,mode:waveMode});}}} className={`grid grid-cols-[30px_104px_minmax(0,1fr)] max-[359px]:grid-cols-[26px_72px_minmax(0,1fr)] items-center gap-2 max-[359px]:gap-1.5 mh-win-slab mh-wave cursor-pointer active:scale-[.99] ${boss?'boss min-h-[120px]':'min-h-[64px]'}`}><b className={`text-[#ffe2a0] whitespace-nowrap`}>W{index+1}</b><div data-wave-art className="relative w-[104px] max-[359px]:w-[72px] h-full min-h-[60px] flex items-center justify-center overflow-hidden">{enemy.imgUrl?<img src={mhSmallArt(enemy.imgUrl)} alt={enemy.name} style={enemyArtStyle(enemy.id,'waveDetail')} className="w-14 h-14 object-contain"/>:<span className="text-3xl">{enemy.emoji}</span>}</div>{/* 名前は「…」で切らず、言葉の切れ目で折る(320で1字・375で「ブラッ…」になっていた。ダメダシ見回り 10/26 #1・#2)。ライフ・攻撃力は名前の下へ */}<div className="min-w-0"><b data-wave-name className={`block text-sm leading-tight ${boss?'text-amber-300':''}`} style={JA_WRAP_STYLE}>{jaWrap(enemy.name)}</b>{boss&&<span className="block text-[11px] leading-tight font-black text-amber-300">BOSS</span>}<div data-wave-stats className="mt-0.5 text-[12px] leading-tight text-[#e9dfc4] whitespace-nowrap tabular-nums"><div>ライフ <b className="text-white">{enemy.maxHp.toLocaleString()}</b></div>{shield>0&&<div data-wave-shield>シールド <b className="text-white">{shield.toLocaleString()}</b></div>}<div>攻撃力 <b className="text-white">{enemy.atk.toLocaleString()}</b></div></div></div></article>})}</div></ModalSheet>})()}
         {gameState==='BATTLE_MENU'&&(
           <div data-mh-screen className="flex-1 flex flex-col h-full min-h-0 px-4" style={{paddingTop:'.35rem',paddingBottom:'.35rem'}}>
             {/* 戻るボタン。ランキングを見ているときは、いきなりホームへ帰らず
@@ -24387,7 +24376,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
             if(RHYTHM_HELL_STORY_TRIGGER==='after-result')rhythmHellStoryAfterResultRef.current=true;
             else if(RHYTHM_HELL_STORY_TRIGGER==='home'||RHYTHM_HELL_STORY_TRIGGER==='release')setRhythmEventStoryPending(prev=>prev||RHYTHM_HELL_STORY_ID);
           }
-          void recordRhythmAchievements(records,{initialRecords:rhythmBestRecords});if(rhythmPlay.from==='demo'||rhythmPlay.from==='multi'||rhythmPlay.from==='raid')submitRhythmRankingScore(rhythmPlay.song,rhythmPlay.difficulty,result);}} onExit={(info)=>{if(rhythmPlay.from==='raid'){void exitRaidJackRhythmPlay(info?.noSong===true);return;}if(rhythmPlay.from==='quest'){if(rhythmPlay.dungeon?.quest?.rush)BEAT_QUEST_OPEN_AT.v='map';setRhythmPlay(null);setGameState('RHYTHM_QUEST');return;}if(rhythmPlay.from==='dungeon'){/* 結果まで行かずにやめたら、その階は数えずに帰還(終えた後なら何もしない)。曲を読めず一度も始まらなかった時は帰還にせず、同じ曲を選んだ画面へ戻す */if(info?.noSong!==true&&typeof rhythmDungeonAbandonFloor==='function')void rhythmDungeonAbandonFloor();setRhythmPlay(null);setGameState(rhythmPlay.dungeonBack==='RHYTHM_ENDLESS'?'RHYTHM_ENDLESS':'RHYTHM_DUNGEON');return;}if(rhythmPlay.from==='multi'&&!RHYTHM_MULTI.hasReported(rhythmPlay.multiStartId))RHYTHM_MULTI.reportResult(rhythmPlay.multiStartId,null,true,{diffId:rhythmPlay.difficulty.id});if(rhythmPlay.from==='lineAdjust'){rhythmLineAdjustRestore(rhythmLineAdjust?.orig);setRhythmLineAdjust(null);}if(rhythmPlay.from==='preview')setRhythmPreview(null);const back=rhythmPlay.from==='multi'?'RHYTHM_MULTI':rhythmPlay.from==='calibration'||rhythmPlay.from==='lineAdjust'||rhythmPlay.from==='preview'?'RHYTHM_OPTIONS':rhythmPlay.backTo==='RHYTHM_DEBUG_SELECT'?'RHYTHM_DEBUG_SELECT':rhythmPlay.backTo==='RHYTHM_NOTE_DEX'?'RHYTHM_NOTE_DEX':rhythmPlay.from==='debug'||rhythmPlay.from==='proto'?'RHYTHM_DEBUG':'RHYTHM_DEMO_HOME';setRhythmPlay(null);setGameState(back);if(rhythmHellStoryAfterResultRef.current){rhythmHellStoryAfterResultRef.current=false;setEventReplay({id:RHYTHM_HELL_STORY_ID,step:0,live:true});}}} debugPlay={rhythmPlay.from==='debug'||rhythmPlay.from==='proto'} tutorial={rhythmPlay.from==='tutorial'||rhythmPlay.from==='notedex'} calibrating={rhythmPlay.from==='calibration'} lineAdjust={rhythmPlay.from==='lineAdjust'?rhythmLineAdjustProps:rhythmPlay.from==='preview'?rhythmPreviewProps:rhythmPlay.from==='listen'?rhythmListenProps:null} onApplyCalibration={async measured=>{
+          void recordRhythmAchievements(records,{initialRecords:rhythmBestRecords});if(rhythmPlay.from==='demo'||rhythmPlay.from==='multi'||rhythmPlay.from==='raid')submitRhythmRankingScore(rhythmPlay.song,rhythmPlay.difficulty,result);}} onExit={(info)=>{if(rhythmPlay.from==='raid'){void exitRaidJackRhythmPlay(info?.noSong===true);return;}if(rhythmPlay.from==='quest'){/* 記録を読み終えるまで、演奏の最後の絵を残す(読み込み中の画面をはさまない) */const played=rhythmPlay;beatQuestPlayReturn(()=>{if(gameStateNowRef.current!=='RHYTHM_PLAY')return;if(played.dungeon?.quest?.rush)BEAT_QUEST_OPEN_AT.v='map';setRhythmPlay(null);setGameState('RHYTHM_QUEST');});return;}if(rhythmPlay.from==='dungeon'){/* 結果まで行かずにやめたら、その階は数えずに帰還(終えた後なら何もしない)。曲を読めず一度も始まらなかった時は帰還にせず、同じ曲を選んだ画面へ戻す */if(info?.noSong!==true&&typeof rhythmDungeonAbandonFloor==='function')void rhythmDungeonAbandonFloor();setRhythmPlay(null);setGameState(rhythmPlay.dungeonBack==='RHYTHM_ENDLESS'?'RHYTHM_ENDLESS':'RHYTHM_DUNGEON');return;}if(rhythmPlay.from==='multi'&&!RHYTHM_MULTI.hasReported(rhythmPlay.multiStartId))RHYTHM_MULTI.reportResult(rhythmPlay.multiStartId,null,true,{diffId:rhythmPlay.difficulty.id,noPenalty:info?.noSong===true});if(rhythmPlay.from==='lineAdjust'){rhythmLineAdjustRestore(rhythmLineAdjust?.orig);setRhythmLineAdjust(null);}if(rhythmPlay.from==='preview')setRhythmPreview(null);const back=rhythmPlay.from==='multi'?'RHYTHM_MULTI':rhythmPlay.from==='calibration'||rhythmPlay.from==='lineAdjust'||rhythmPlay.from==='preview'?'RHYTHM_OPTIONS':rhythmPlay.backTo==='RHYTHM_DEBUG_SELECT'?'RHYTHM_DEBUG_SELECT':rhythmPlay.backTo==='RHYTHM_NOTE_DEX'?'RHYTHM_NOTE_DEX':rhythmPlay.from==='debug'||rhythmPlay.from==='proto'?'RHYTHM_DEBUG':'RHYTHM_DEMO_HOME';setRhythmPlay(null);setGameState(back);if(rhythmHellStoryAfterResultRef.current){rhythmHellStoryAfterResultRef.current=false;setEventReplay({id:RHYTHM_HELL_STORY_ID,step:0,live:true});}}} debugPlay={rhythmPlay.from==='debug'||rhythmPlay.from==='proto'} tutorial={rhythmPlay.from==='tutorial'||rhythmPlay.from==='notedex'} calibrating={rhythmPlay.from==='calibration'} lineAdjust={rhythmPlay.from==='lineAdjust'?rhythmLineAdjustProps:rhythmPlay.from==='preview'?rhythmPreviewProps:rhythmPlay.from==='listen'?rhythmListenProps:null} onApplyCalibration={async measured=>{
           // 測った値をその場で設定へ入れて保存し、オプションへ戻す。
           // 判定窓・スコア・ランキングには触れない(入れるのは judgmentTimingOffsetMs だけ)
           const offsetMs=Number(measured&&measured.offsetMs);
@@ -25559,7 +25548,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
                         <div key={t.id} className="relative">
                           {/* モンスターのカードと同じ形にそろえる。選択状態は角のチェックで出す */}
                           <button type="button" aria-pressed={selected} onClick={()=>toggleDraftTeaching(t.id)} style={MONSTER_CARD_STYLE} className={MB_CARD_CLASS}>
-                            <div className="mh-mb-art-l w-24 h-24 rounded-full overflow-hidden shrink-0 border border-white/10 flex items-center justify-center bg-black/30">{cardIconNode(t.icon,96,t.id)}</div>
+                            <div className="mh-mb-art-l w-24 h-24 rounded-full overflow-hidden shrink-0 border border-white/10 flex items-center justify-center bg-black/30" style={faceWindowStyle(t.icon)}>{cardIconNode(t.icon,96,t.id)}</div>
                             {monsterCardName(t.baseName)}
                             {selected&&<span className="mh-mb-check" aria-hidden="true"><Check size={12} strokeWidth={4}/></span>}
                           </button>
@@ -25756,17 +25745,13 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
         {/* アイテムの使用対象マスモンを選ぶ画面(アイテム欄で「使う」を押した直後) */}
         {pendingItemUse&&(()=>{
           const item = BREEDER_MARKET_ITEMS.find(i=>i.id===pendingItemUse);
-          /* 全画面のかぶせなので body の余白が届かない。ここだけは safe-area を自分で取る。
-             data-mh-screen は横画面で左右2カラムへ組み替えるための目印 */
           return (
-            <div data-mh-screen className="fixed inset-0 flex flex-col p-4" style={{position:'fixed',inset:0,backgroundColor:'rgba(2,6,23,0.97)',zIndex:31000,paddingTop:'calc(1rem + env(safe-area-inset-top))'}}>
-              <ScreenHead title={`${item?.name||''}を使う相手を選ぶ`} accent="text-teal-400" onBack={()=>setPendingItemUse(null)} backLabel="アイテムへ戻る"/>
-              <ScreenLead>対象のマスモンをタップしてください</ScreenLead>
-              <div className={SCREEN_LIST_CLASS}>
+            <ModalSheet size="full" zIndex={31000} dataProps={{'data-item-target-sheet':''}} label={`${item?.name||''}を使う相手を選ぶ`} title={winWords(`${item?.name||''}を`,'使う相手を選ぶ')}
+              footer={<ModalSheetButton back onClick={()=>setPendingItemUse(null)}>閉じる</ModalSheetButton>}>
                 {masuMons.length===0?(
                   <ScreenEmpty emoji="🐾" lines={['まだマスモンがいません。','バトルをクリアしてマスモンを登録すると使えます。']}/>
                 ):(
-                  <div className="grid grid-cols-4 gap-2 pb-4">
+                  <div className="mh-win-mons">
                     {masuMons.map(masu=>{
                       const base = ALL_PLAYER_MONSTERS[masu.baseId];
                       if (!base) return null;
@@ -25784,18 +25769,17 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
                             void askConfirm({ title:`「${masu.name}」の強化ポイントを戻しますか？`, message:'間合い適性・ステータス強化に使った強化ポイントを、全て未使用に戻します。絆Lvはそのままです。絆ポイントリセットの書を1冊使います。', confirmLabel:'戻す' })
                               .then(ok=>{ if (ok) { void useBondResetScroll(masu.id); setPendingItemUse(null); } });
                           }
-                        }} className="rounded-2xl border-2 border-teal-900/50 bg-slate-900 p-1.5 flex flex-col items-center gap-0.5 active:scale-95 min-h-[44px]">
-                          <div className="w-10 h-10 rounded-full overflow-hidden border border-teal-400/40 shrink-0"><DyedMonsterImage baseId={masu.baseId} src={base.iconUrl} alt={masu.name} masuColors={getMasuColors(masu)} className="w-full h-full object-cover"/></div>
-                          <div className="text-[11px] font-black text-teal-200 truncate w-full text-center leading-tight">{masu.name}</div>
-                          <div className="text-[10px] text-slate-400 font-bold truncate w-full text-center leading-tight">({base.name})</div>
-                          <div className="text-[10px] text-pink-300 font-black flex items-center gap-0.5 leading-none"><Heart size={9}/>絆Lv.{lvl.level}</div>
+                        }} className="mh-win-mon">
+                          <span className="mh-win-disc"><DyedMonsterImage baseId={masu.baseId} src={base.iconUrl} alt={masu.name} masuColors={getMasuColors(masu)} className="w-full h-full object-contain"/></span>
+                          <b>{masu.name}</b>
+                          <small>{base.name}</small>
+                          <em><Heart size={9}/>絆Lv.{lvl.level}</em>
                         </button>
                       );
                     })}
                   </div>
                 )}
-              </div>
-            </div>
+            </ModalSheet>
           );
         })()}
 
@@ -25819,51 +25803,40 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
           const gaugePct = (l)=>Math.max(0, Math.min(100, (l.xpIntoLevel/Math.max(1,l.xpForNext))*100));
           const setCount = (n)=>setXpTicketUse(p=>({...p, count: Math.max(1, Math.min(maxUse, n))}));
           return (
-            <div className="fixed inset-0 flex flex-col p-4" style={{position:'fixed',inset:0,backgroundColor:'rgba(2,6,23,0.97)',zIndex:31500,paddingTop:'calc(1rem + env(safe-area-inset-top))'}}>
-              <ScreenHead title={`${item.name}を使う`} accent="text-teal-400" onBack={()=>setXpTicketUse(null)} backLabel="アイテムへ戻る"/>
-              <div className="flex-1 min-h-0 overflow-y-auto mh-scroll">
-                <div className="bg-slate-900 border border-teal-500/40 rounded-2xl p-4">
-                  <div className="flex items-center gap-3 mb-3">
-                    <div className="w-14 h-14 rounded-full overflow-hidden border border-teal-400/40 shrink-0"><DyedMonsterImage baseId={masu.baseId} src={base.iconUrl} alt={masu.name} masuColors={getMasuColors(masu)} className="w-full h-full object-cover"/></div>
-                    <div className="min-w-0">
-                      <div className="text-sm font-black text-white truncate">{masu.name}</div>
-                      <div className="text-[9px] text-slate-500 font-bold truncate">({base.name})</div>
-                      <div className="text-[10px] text-pink-300 font-black flex items-center gap-1 mt-0.5"><Heart size={10}/>絆Lv.{before.level}{after.level>before.level&&<span className="text-emerald-400"> → {after.level}</span>}</div>
-                    </div>
+            <ModalSheet size="full ticket" zIndex={31500} dataProps={{'data-xp-ticket-sheet':''}} label={`${item.name}を使う`} title={winWords(`${item.name}を`,'使う')}
+              footer={<>
+                <ModalSheetButton back onClick={()=>setXpTicketUse(null)}>{usedResult?'閉じる':'キャンセル'}</ModalSheetButton>
+                {!usedResult&&<ModalSheetButton kind="go" data-xp-ticket-use {...xpTicketGuard.press} onClick={xpTicketGuard.guard(async()=>{ const result=await useBondXpTickets(item.id, masu.id, count); if(result){void saveMissionProgress('itemUse',result.usedCount);setXpTicketUse({itemId:item.id,masuId:masu.id,count:result.usedCount,usedCount:result.usedCount,result});} })} disabled={maxUse<=0}>{quotedCount}枚 使う</ModalSheetButton>}
+              </>}>
+              <div className="mh-win-cols">
+                <div>
+                  <div className="mh-win-who">
+                    <span className="mh-win-disc"><DyedMonsterImage baseId={masu.baseId} src={base.iconUrl} alt={masu.name} masuColors={getMasuColors(masu)} className="w-full h-full object-contain"/></span>
+                    <div className="min-w-0 flex-1"><b>{masu.name}</b><small>{base.name}</small><em><Heart size={11}/>絆Lv.{before.level}</em></div>
                   </div>
-
-                  <div className="bg-black/30 rounded-xl p-3 border border-white/5">
-                    {!usedResult&&<div className="flex items-center justify-between">
-                      <span data-xp-ticket-count-label role={xpTicketGuard.note?'alert':undefined} className={`text-[11px] font-black ${xpTicketGuard.note?'text-red-300':'text-slate-300'}`}>{xpTicketGuard.note?'1枚以上を入れてください':'使う枚数'}</span>
-                      <span className="text-[10px] font-mono font-black text-teal-300">所持 {have.toLocaleString()}枚</span>
+                  <div className="mh-win-slab">
+                    {!usedResult&&<div className="flex items-center justify-between text-[13px] font-black">
+                      <span data-xp-ticket-count-label role={xpTicketGuard.note?'alert':undefined} className={xpTicketGuard.note?'text-red-300':''}>{xpTicketGuard.note?'1枚以上を入れてください':'使う枚数'}</span>
+                      <span className="tabular-nums text-[#ffd96a]">所持 {have.toLocaleString()}枚</span>
                     </div>}
                     {/* 数の選び方はマーケットと同じ QuantityStepper(2026-10-01 にそろえた。以前は ± とスライダーと「最大」) */}
-                    {usedResult?<div className="text-center text-sm font-black text-teal-300">{xpTicketUse.usedCount}枚 使用しました</div>:
+                    {usedResult?<div className="text-center text-base font-black text-[#ffd96a]">{xpTicketUse.usedCount}枚 使用しました</div>:
                     <QuantityStepper value={count} max={maxUse} unit="枚" onShort={xpTicketGuard.onShort} onChange={setCount}/>}
                   </div>
-
-                  <div className="mt-3 bg-black/30 rounded-xl p-3 border border-white/5">
-                    <div className="flex justify-between items-center text-[11px] font-black mb-2">
-                      <span className="text-slate-400 uppercase tracking-wider">もらえる絆経験値</span>
-                      <span className="text-emerald-400 font-mono text-base">+{preview.xpGain.toLocaleString()}</span>
-                    </div>
-                    {atCap?<div data-xp-ticket-cap className="mb-2 rounded-lg bg-red-950/40 px-2 py-1.5 text-[11px] font-black text-red-300" style={JA_WRAP_STYLE}>{jaWrap(`Lv上限なので、経験値は入りません${normalizeMasuProgression(masu).levelCap<MAX_MASU_LEVEL_CAP?'。先に神殿で限界突破してください':''}`)}</div>
-                      :preview.xpGain<gain&&<div data-xp-ticket-cap className="mb-2 rounded-lg bg-amber-950/40 px-2 py-1.5 text-[11px] font-black text-amber-300">Lv上限のため、{(gain-preview.xpGain).toLocaleString()} は入りません</div>}
-                    <div className="text-[9px] text-slate-500 font-bold mb-1">絆Lv.{before.level} → <span className="text-white font-black">Lv.{after.level}</span>{after.level>before.level&&<span className="text-emerald-400 font-black"> (+{after.level-before.level})</span>}</div>
-                    <div className="text-[10px] text-amber-300 font-black mb-2">強化ポイント +{preview.gainedPoints}{preview.pointMultiplier>1?`（×${preview.pointMultiplier}）`:``}</div>
-                    <div className="w-full h-2 bg-slate-800 rounded-full overflow-hidden border border-pink-500/20 relative">
-                      <div className="h-full bg-slate-600 absolute inset-y-0 left-0" style={{width:`${gaugePct(before)}%`}}></div>
-                      <div className="h-full bg-gradient-to-r from-pink-500 to-rose-400 absolute inset-y-0 left-0" style={{width:`${gaugePct(after)}%`}}></div>
-                    </div>
-                    <div className="text-[8px] text-slate-500 font-mono mt-1 text-right">次のLvまで あと {Math.max(0, after.xpForNext-after.xpIntoLevel).toLocaleString()}</div>
-                  </div>
+                </div>
+                <div>
+                  {atCap?<div data-xp-ticket-cap className="mh-win-note warn">{winWords('Lv上限なので、','経験値は入りません',...(normalizeMasuProgression(masu).levelCap<MAX_MASU_LEVEL_CAP?['。','先に神殿で限界突破してください']:[]))}</div>
+                    :preview.xpGain<gain&&<div data-xp-ticket-cap className="mh-win-note warn">{winWords('Lv上限のため、',`${(gain-preview.xpGain).toLocaleString()} は入りません`)}</div>}
+                  <WinRows rows={[
+                    ['もらえる絆経験値', `+${preview.xpGain.toLocaleString()}`, true],
+                    ['絆', <>Lv.{before.level} → Lv.{after.level}{after.level>before.level&&<span className="text-emerald-300"> (+{after.level-before.level})</span>}</>],
+                    ['強化ポイント', `+${preview.gainedPoints}${preview.pointMultiplier>1?`（×${preview.pointMultiplier}）`:''}`],
+                    ['次のLvまで', `あと ${Math.max(0, after.xpForNext-after.xpIntoLevel).toLocaleString()}`],
+                  ]}/>
+                  <div className="mh-win-gauge"><i style={{width:`${gaugePct(after)}%`}}/><i className="was" style={{width:`${after.level>before.level?0:gaugePct(before)}%`}}/></div>
                 </div>
               </div>
-              <div className={`${SCREEN_FOOTER_CLASS} grid grid-cols-1 gap-2`}>
-                {!usedResult&&<button data-xp-ticket-use {...xpTicketGuard.press} onClick={xpTicketGuard.guard(async()=>{ const result=await useBondXpTickets(item.id, masu.id, count); if(result){void saveMissionProgress('itemUse',result.usedCount);setXpTicketUse({itemId:item.id,masuId:masu.id,count:result.usedCount,usedCount:result.usedCount,result});} })} disabled={maxUse<=0} className="mh-button mh-button-primary min-h-[52px] rounded-2xl font-black active:scale-[.98] disabled:opacity-30">{quotedCount}枚 使う</button>}
-                <ModalCloseButton onClick={()=>setXpTicketUse(null)} label={usedResult?'閉じる':'キャンセル'}/>
-              </div>
-            </div>
+            </ModalSheet>
           );
         })()}
 
@@ -25873,14 +25846,12 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
           const tickets = BREEDER_MARKET_ITEMS.filter(item=>['training_ticket','training_ticket_l'].includes(item.id));
           if (!masu) return null;
           return (
-            <div className="fixed inset-0 flex items-center justify-center p-4" style={{position:'fixed',inset:0,backgroundColor:'rgba(0,0,0,0.92)',zIndex:31500,paddingTop:'calc(1rem + env(safe-area-inset-top))',paddingBottom:'calc(1rem + env(safe-area-inset-bottom))'}} role="dialog" aria-modal="true" aria-label={`${masu.name}のトレーニング`}>
-              <div data-rfc-mini={refreshCWindow()} className="bg-slate-900 border border-teal-500/50 rounded-3xl p-4 w-full max-w-sm shadow-2xl">
-                <div className="flex items-center justify-between gap-2 mb-1"><h3 className="text-sm font-black text-white">{refreshCWindow()!==undefined?'':'🎓 '}{masu.name}をトレーニング</h3><button type="button" onClick={()=>setDetailTrainingMasuId(null)} className="px-3 py-2 bg-white/5 rounded-full text-[11px] font-black text-slate-200 active:scale-90">閉じる</button></div>
-                <p className="text-[9px] text-slate-400 font-bold mb-3">使うチケットを選んでください。対象はこのマスモンのままです。</p>
-                <div className="space-y-2">{tickets.map(item=>{const count=ownedItems[item.id]||0;return <button key={item.id} disabled={count<=0} onClick={()=>{setXpTicketUse({itemId:item.id,masuId:masu.id,count:1});setDetailTrainingMasuId(null);}} className="w-full min-h-[52px] flex items-center gap-3 rounded-2xl border border-teal-500/30 bg-teal-950/40 px-3 text-left active:scale-[.98] disabled:opacity-40">{homeRefreshOn()&&itemMarkOf(item.id)?<ItemSeal id={item.id} className="is-row"/>:<span className="text-xl">{item.emoji}</span>}<span className="flex-1 min-w-0"><b className="block text-[11px] text-white truncate">{item.name}</b><small className="block text-[8px] text-teal-300">絆経験値 +{item.bondXp}</small></span><strong className="text-[10px] text-white">{count}枚</strong></button>;})}</div>
-                {tickets.every(item=>(ownedItems[item.id]||0)<=0)&&<p className="text-[9px] text-amber-300 font-bold text-center mt-3">チケットはマーケットで購入できます</p>}
-              </div>
-            </div>
+            <ModalSheet zIndex={31500} dataProps={{'data-training-sheet':''}} label={`${masu.name}のトレーニング`} title={winWords(masu.name,'をトレーニング')}
+              footer={<ModalSheetButton back onClick={()=>setDetailTrainingMasuId(null)}>閉じる</ModalSheetButton>}>
+              <p className="mh-win-note mb-2 text-center">使うチケットを選んでください</p>
+              <div className="flex flex-col gap-2.5">{tickets.map(item=>{const count=ownedItems[item.id]||0;return <button key={item.id} type="button" disabled={count<=0} onClick={()=>{setXpTicketUse({itemId:item.id,masuId:masu.id,count:1});setDetailTrainingMasuId(null);}} className="mh-win-btn row">{homeRefreshOn()&&itemMarkOf(item.id)?<ItemSeal id={item.id} className="is-row"/>:<span className="text-xl">{item.emoji}</span>}<span className="min-w-0 flex-1"><b>{winWords(item.name.replace(/チケット$/,''),'チケット')}</b><small>絆経験値 +{item.bondXp}</small></span><strong>{count}枚</strong></button>;})}</div>
+              {tickets.every(item=>(ownedItems[item.id]||0)<=0)&&<p className="mh-win-note mt-3 text-center text-[#ffd96a]">チケットはマーケットで購入できます</p>}
+            </ModalSheet>
           );
         })()}
 
@@ -26097,52 +26068,38 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
           const rows = order.map(key=>byKey.get(key)).filter(Boolean);
           const isDefault = order.every((key,index)=>key===defaultUniqueSettingKeys(masu)[index]) && initialKey===OWN_UNIQUE_KEY;
           return (
-            <div className="fixed inset-0 flex items-center justify-center p-4" style={{position:'fixed',inset:0,backgroundColor:'rgba(2,6,23,0.94)',zIndex:31500}} role="dialog" aria-modal="true" aria-label={`${masu.name}の固有技設定`}>
-              <div data-unique-setting-sheet data-rfc-mini={refreshCWindow()} className="bg-slate-900 border-2 border-violet-500 rounded-3xl p-4 w-full max-w-sm flex flex-col gap-2 shadow-2xl overflow-hidden"
-                   style={{maxHeight:'calc(var(--mh-vh) - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 32px)'}}>
-                <div className="flex items-center justify-between gap-2 shrink-0">
-                  <div className="min-w-0">
-                    <div className="text-[8px] font-black text-violet-300 uppercase tracking-widest">固有技設定</div>
-                    <div className="text-[13px] font-black text-white truncate">{masu.name}</div>
-                  </div>
-                  <button onClick={()=>setUniqueSettingMasuId(null)} className="shrink-0 px-3 py-2 bg-white/10 rounded-full text-[11px] font-black text-slate-200 active:scale-90">閉じる</button>
-                </div>
-                <div className="text-[9px] text-slate-300 font-bold leading-relaxed shrink-0">並び順はバトルで固有技を切り替えるときの順番になります。「初期技」に設定した技は、勇者モンでも供モンでも参加した時点で最初に構える固有技になります。</div>
-                <div className="flex-1 overflow-y-auto mh-scroll min-h-0 space-y-1.5">
+            <ModalSheet size="full" zIndex={31500} dataProps={{'data-unique-setting-sheet':''}} label={`${masu.name}の固有技設定`} title={<>固有技設定<small className="mh-win-sub">{masu.name}</small></>}
+              footer={<>
+                <ModalSheetButton data-unique-setting-reset disabled={isDefault} onClick={async()=>{ if(!(await askConfirm({ title:'固有技の設定を初めの状態へ戻しますか？', message:'固有技の並び順と初期技を、初めの状態（自前の固有技が先頭・初期技）へ戻します。固有技Lvと固有技ポイントは変わりません。', confirmLabel:'戻す' }))) return; resetMasuUniqueSetting(masu.id); }}>初期状態に戻す</ModalSheetButton>
+                <ModalSheetButton back onClick={()=>setUniqueSettingMasuId(null)}>閉じる</ModalSheetButton>
+              </>}>
+                <p className="mh-win-note small mb-2.5" style={JA_WRAP_STYLE}>{jaWrap('並び順はバトルで固有技を切り替えるときの順番になります。「初期技」に設定した技は、勇者モンでも供モンでも参加した時点で最初に構える固有技になります。')}</p>
+                <div className="mh-uq-list">
                   {rows.map((choice,index)=>{
                     const current = uniqueSkillAtLevel(choice.unique, choice.level);
                     const isInitial = choice.key===initialKey;
                     const isOwn = choice.key===OWN_UNIQUE_KEY;
                     const canSave = isStableUniqueSettingKey(choice.key);
                     return (
-                      <div key={choice.key} data-unique-setting-row className={`rounded-xl border px-2 py-2 min-w-0 ${isInitial?'border-violet-400/70 bg-violet-950/40':'border-white/10 bg-slate-800/60'}`}>
-                        <div className="flex items-center gap-2 min-w-0">
-                          <span className="shrink-0 w-5 text-center text-[10px] font-mono font-black text-slate-500">{index+1}</span>
-                          <span className="min-w-0 flex-1 truncate text-[11px] font-black text-white">{current?.name||choice.name}</span>
-                          <span className="shrink-0 text-[9px] font-mono font-black text-amber-300">Lv.{choice.level}</span>
+                      <div key={choice.key} data-unique-setting-row className={`mh-win-slab mh-uq${isInitial?' on':''}`}>
+                        <div className="top"><i>{index+1}</i><b>{current?.name||choice.name}</b><span>Lv.{choice.level}</span></div>
+                        <div className="tags">
+                          <span>{isOwn?'自前':'継承'}</span>
+                          {!isOwn&&choice.unique?.sourceMasuName&&<small>元{choice.unique.sourceMasuName}</small>}
+                          {isInitial&&<span data-unique-setting-initial-badge className="gold">初期技</span>}
                         </div>
-                        <div className="flex items-center gap-1 mt-0.5 pl-7 min-w-0">
-                          <span className={`shrink-0 text-[8px] font-black px-1.5 py-0.5 rounded ${isOwn?'bg-indigo-950/70 text-indigo-300':'bg-amber-950/70 text-amber-300'}`}>{isOwn?'自前':'継承'}</span>
-                          {!isOwn&&choice.unique?.sourceMasuName&&<span className="min-w-0 truncate text-[8px] text-slate-500 font-bold">元{choice.unique.sourceMasuName}</span>}
-                          {isInitial&&<span data-unique-setting-initial-badge className="shrink-0 text-[8px] font-black px-1.5 py-0.5 rounded bg-violet-600 text-white">初期技</span>}
-                        </div>
-                        <div className="flex items-center gap-1.5 mt-1.5">
-                          <button type="button" data-unique-setting-initial aria-label={`${current?.name||choice.name}を初期技に設定`} disabled={isInitial||!canSave} onClick={()=>setMasuInitialUnique(masu.id, choice.key)} className="flex-1 min-h-[44px] px-1 rounded-xl bg-violet-700 text-white text-[10px] font-black leading-tight active:scale-95 disabled:opacity-30 disabled:bg-slate-700">{isInitial?'初期技に設定ずみ':'初期技に設定'}</button>
-                          <button type="button" data-unique-setting-up aria-label={`${current?.name||choice.name}を上へ移動`} disabled={index<=0||!canSave} onClick={()=>moveMasuUniqueOrder(masu.id, choice.key, -1)} className="shrink-0 w-11 min-h-[44px] rounded-xl bg-slate-700 text-white text-base font-black active:scale-95 disabled:opacity-30">↑</button>
-                          <button type="button" data-unique-setting-down aria-label={`${current?.name||choice.name}を下へ移動`} disabled={index>=rows.length-1||!canSave} onClick={()=>moveMasuUniqueOrder(masu.id, choice.key, 1)} className="shrink-0 w-11 min-h-[44px] rounded-xl bg-slate-700 text-white text-base font-black active:scale-95 disabled:opacity-30">↓</button>
+                        <div className="acts">
+                          <button type="button" data-unique-setting-initial aria-label={`${current?.name||choice.name}を初期技に設定`} disabled={isInitial||!canSave} onClick={()=>setMasuInitialUnique(masu.id, choice.key)} className="mh-win-btn">{isInitial?'初期技に設定ずみ':'初期技に設定'}</button>
+                          <button type="button" data-unique-setting-up aria-label={`${current?.name||choice.name}を上へ移動`} disabled={index<=0||!canSave} onClick={()=>moveMasuUniqueOrder(masu.id, choice.key, -1)} className="mh-win-btn">↑</button>
+                          <button type="button" data-unique-setting-down aria-label={`${current?.name||choice.name}を下へ移動`} disabled={index>=rows.length-1||!canSave} onClick={()=>moveMasuUniqueOrder(masu.id, choice.key, 1)} className="mh-win-btn">↓</button>
                         </div>
                       </div>
                     );
                   })}
-                  {rows.length<=1&&<div className="text-[9px] text-slate-500 font-bold text-center px-2 py-1 leading-relaxed">固有技が1つだけのため、並べ替えと初期技の変更はできません。合体で固有技を継承すると設定できるようになります。</div>}
                 </div>
-                <div className="shrink-0 flex flex-col gap-1.5 pt-1 border-t border-white/10">
-                  <div className="text-[8px] text-slate-500 font-bold text-center leading-tight">固有技Lvと固有技Pは変わりません</div>
-                  <button type="button" data-unique-setting-reset disabled={isDefault} onClick={async()=>{ if(!(await askConfirm({ title:'固有技の設定を初めの状態へ戻しますか？', message:'固有技の並び順と初期技を、初めの状態（自前の固有技が先頭・初期技）へ戻します。固有技Lvと固有技ポイントは変わりません。', confirmLabel:'戻す' }))) return; resetMasuUniqueSetting(masu.id); }} className="w-full min-h-[44px] rounded-xl bg-slate-700 text-[10px] font-black active:scale-95 disabled:opacity-30">初期状態に戻す</button>
-                  <button onClick={()=>setUniqueSettingMasuId(null)} className="w-full min-h-[48px] bg-indigo-600 text-white rounded-2xl font-black text-sm uppercase active:scale-95">閉じる</button>
-                </div>
-              </div>
-            </div>
+                {rows.length<=1&&<p className="mh-win-note small mt-2.5" style={JA_WRAP_STYLE}>{jaWrap('固有技が1つだけのため、並べ替えと初期技の変更はできません。合体で固有技を継承すると設定できるようになります。')}</p>}
+                <p className="mh-gd-note">固有技Lvと固有技Pは変わりません</p>
+            </ModalSheet>
           );
         })()}
 
@@ -26654,10 +26611,10 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
             const selected=breederIcon===m.id;
             return (
               <button key={m.id} type="button" data-icon-option={m.id} aria-pressed={selected} onClick={()=>pick(m)}
-                className={`relative flex flex-col items-center gap-1 rounded-2xl border-2 p-1.5 active:scale-95 ${selected?'border-amber-400 bg-amber-950/30':'border-slate-700 bg-slate-950/40'}`}>
+                className="mh-pick-cell">
                 <BreederIcon src={m.src} id={m.id} alt={m.name} roundedClass="rounded-xl" className="aspect-square w-full"/>
                 {selected&&<PickerCheckMark/>}
-                <span className="w-full truncate text-center text-[9px] font-black leading-tight text-slate-200">{label(m)}</span>
+                <span className="nm">{label(m)}</span>
               </button>
             );
           };
@@ -26712,7 +26669,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
           const curBase=cur?ALL_PLAYER_MONSTERS[cur.baseId]:null;
           const curFace=curBase?friendsFaceIconOf(cur.baseId):null;
           return (
-            <PickerSheet title="好きなモンスター" note="フレンドがあなたのプロフィールを開いたとき、このモンスターが見えます。" onClose={closeFav} accent="border-pink-500"
+            <PickerSheet title="好きなモンスター" note="フレンドがあなたのプロフィールを開いたとき、このモンスターが見えます。" onClose={closeFav}
               preview={<>
                 {curFace?<ProfileAvatar src={curFace.src} id={curFace.id} className="h-14 w-14 shrink-0"/>:<span className="flex h-14 w-14 shrink-0 items-center justify-center text-3xl" aria-hidden="true">💗</span>}
                 <span className="min-w-0"><b className="block truncate text-[12px] font-black text-white">{curBase?curBase.name:'まだ選んでいません'}</b><small className="block text-[10px] font-bold text-pink-300">{curBase?`絆Lv.${masuBondLevelInfo(cur).level}`:'下から選んでください'}</small></span>
@@ -26722,16 +26679,16 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
               chip={favSort} onChip={setFavSort} dataPicker="favorite">
               <div className="flex flex-col gap-1.5" data-favorite-picker>
                 <button type="button" data-favorite-option="none" onClick={()=>{selectFavoriteMasu(null);setFavQuery('');setFavSort('bond');}} aria-pressed={favoriteMasuId==null}
-                  className={`min-h-[44px] rounded-xl border text-[11px] font-black active:scale-95 ${favoriteMasuId==null?'border-pink-400 bg-pink-950/60 text-pink-100':'border-slate-700 bg-slate-950/40 text-slate-300'}`}>設定しない</button>
+                  className="mh-pick-row none">設定しない</button>
                 {shown.map(({m,base,bond,power})=>{
                   const chosen=favoriteMasuId!=null&&String(m.id)===String(favoriteMasuId);
                   const face=friendsFaceIconOf(m.baseId);
                   return (
                     <button key={m.id} type="button" data-favorite-option={String(m.id)} onClick={()=>{selectFavoriteMasu(m.id);setFavQuery('');setFavSort('bond');}} aria-pressed={chosen}
-                      className={`relative flex items-center gap-2 min-h-[48px] rounded-xl border px-2 text-left active:scale-95 ${chosen?'border-pink-400 bg-pink-950/60':'border-slate-700 bg-slate-950/40'}`}>
-                      {face?<ProfileAvatar src={face.src} id={face.id} className="h-9 w-9 shrink-0"/>:<span className="h-9 w-9 shrink-0 text-center text-xl">❓</span>}
-                      <span className="min-w-0 flex-1 truncate text-[11px] font-black text-white">{base.name}</span>
-                      <span className="shrink-0 text-right text-[10px] font-black text-pink-300">絆Lv.{bond}{favSort==='power'&&power>0?<small className="block text-[9px] text-amber-300">総合力 {power.toLocaleString()}</small>:null}</span>
+                      className="mh-pick-row">
+                      {face?<ProfileAvatar src={face.src} id={face.id} className="h-11 w-11 shrink-0"/>:<span className="h-11 w-11 shrink-0 text-center text-xl">❓</span>}
+                      <span className="min-w-0 flex-1 truncate text-[13px] font-black">{base.name}</span>
+                      <span className="shrink-0 text-right text-[11px] font-black text-[#ffb3d1]">絆Lv.{bond}{favSort==='power'&&power>0?<small className="block text-[11px] text-[#ffd96a]">総合力 {power.toLocaleString()}</small>:null}</span>
                       {chosen&&<PickerCheckMark/>}
                     </button>
                   );
@@ -26771,15 +26728,15 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
               <button key={frame.id} data-profile-frame-option={frame.id} data-profile-frame-locked={owned?'no':'yes'}
                 onClick={()=>{ if(owned) selectProfileFrame(frame.id); else setFrameLockedInfo(frame.id); }}
                 aria-pressed={selected} aria-disabled={!owned}
-                className={`relative flex flex-col items-center gap-1.5 rounded-2xl border-2 p-2 active:scale-95 ${selected?'border-amber-400 bg-amber-950/30':'border-slate-700 bg-slate-950/40'}`}>
+                className={`mh-pick-cell frame${owned?'':' off'}`}>
                 <span className={`relative block ${owned?'':'opacity-45'}`}>
                   <ProfileAvatar src={resolveIconUrl(breederIcon)} id={breederIcon} frameId={frame.id} alt={frame.name} className="w-12 h-12" fallback={<User size={22} className="text-indigo-400"/>}/>
                   {!owned&&<Lock size={14} className="absolute inset-0 m-auto text-white drop-shadow-[0_0_3px_rgba(0,0,0,0.9)]"/>}
                 </span>
                 {selected&&<PickerCheckMark/>}
-                <span className={`text-[9px] font-black leading-tight text-center ${owned?'text-slate-200':'text-slate-500'}`}>{frame.name}</span>
-                {!owned&&unlock&&<span className="text-[8px] font-black leading-tight text-center text-amber-400">{(who&&who.name)||''} Lv{unlock.bondLevel}</span>}
-                {!owned&&!unlock&&profileFrameSale(frame)&&<span className="text-[8px] font-black leading-tight text-center text-amber-400">マーケットで購入</span>}
+                <span className="nm two">{winWords(...String(frame.name||'').split('・').map((x,i,l)=>i<l.length-1?`${x}・`:x))}</span>
+                {!owned&&unlock&&<span className="how">{(who&&who.name)||''} Lv{unlock.bondLevel}</span>}
+                {!owned&&!unlock&&profileFrameSale(frame)&&<span className="how">マーケットで購入</span>}
               </button>
             );
           };
@@ -27031,7 +26988,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
                 <span className="min-w-0"><b className="block truncate text-[12px] font-black text-white">{who.name}：{worn?worn.name:assistantDefaultOutfitName(who.id)}</b><small className="block text-[10px] font-bold leading-tight text-slate-400">いま着ている服</small></span>
               </>}
               chips={chipList} chip={who.id} onChip={(id)=>{ setCostumeAssistantId(id); setCostumeLockedInfo(null); }}
-              footerExtra={lockedInfo} dataPicker="assistant-costume">
+              footerExtra={lockedInfo} dataPicker="assistant-costume" stone="pink">
               <div className="grid grid-cols-3 gap-2.5">
                 {cell(null)}
                 {costumes.map(cell)}
@@ -27118,7 +27075,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
             ):
             <div className={`w-full aspect-square overflow-hidden bg-black/40 border border-white/10 flex items-center justify-center ${round?'rounded-full':'rounded-2xl'}`} style={item.type==='song'?{maxWidth:'min(100%, max(240px, calc(var(--mh-vh) - 190px)))'}:undefined}>
               {item.icon
-                ? (item.type==='icon'?<BreederIcon src={item.icon} id={item.id} alt={item.name} className="w-full h-full"/>:item.type==='assist'&&ASSIST_CARD_ICON_STYLES[item.id]?<AssistCardIcon icon={item.icon} cardId={item.id} className="w-full h-full"/>:<img src={item.icon} alt={item.name} className={`w-full h-full ${round?'object-cover':'object-contain'}`}/>)
+                ? (item.type==='icon'?<BreederIcon src={item.icon} id={item.id} alt={item.name} className="w-full h-full"/>:<img src={item.icon} alt={item.name} className={`w-full h-full ${round?'object-cover':'object-contain'} ${item.type==='assist'?'rounded-full':''}`}/>)
                 : <span style={{fontSize:'96px'}}>{item.emoji}</span>}
             </div>}
             <div className="text-center text-sm font-black text-white leading-tight">{item.name}</div>
@@ -27325,7 +27282,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
           getFullEvolutionDetails={getFullEvolutionDetails} ownedTeachings={ownedTeachings}
           scenarioPicksTeaching={scenarioPicksTeaching} selectedTeachingCard={selectedTeachingCard}
           setSelectedTeachingCard={setSelectedTeachingCard} teachingPool={teachingPool}
-          phasePlan={enemy?phasePlan:null} wave={wave} slots={slots}
+          phasePlan={enemy?phasePlan:null} wave={wave} slots={slots} runMenu={runMenuProps}
         />
       )}
 
@@ -28402,7 +28359,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
           handleTraining={handleTraining} maxGuts={maxGuts} maxHp={maxHp} phasePlan={phasePlan} runMode={runMode}
           setTrainingPicks={setTrainingPicks} slots={slots}
           tacticsUnits={isTacticsMode(runMode)?tacticsUnits:null}
-          trainingPicks={trainingPicks} waveResult={waveResult}
+          trainingPicks={trainingPicks} waveResult={waveResult} runMenu={runMenuProps}
         />
       )}
 
@@ -28760,25 +28717,19 @@ const rankingSoulSpentPoints = Number.isFinite(Number(masu.soulSpentPointsSnapsh
           ★新しいものが上。開いているあいだはAUTOの進行も止まる(上のblockedで見ている)ので、
             AUTO∞で回していても落ち着いて読める */}
       {showBattleLog&&(
-        <div className="fixed inset-0 flex flex-col" style={{position:'fixed',inset:0,backgroundColor:'#020617',zIndex:40000,paddingTop:'env(safe-area-inset-top)',paddingBottom:'env(safe-area-inset-bottom)'}} role="dialog" aria-modal="true" aria-label="バトルの記録">
-          <header className="flex shrink-0 items-center justify-between gap-2 border-b border-white/10 bg-slate-950/95 px-5 py-3">
-            <div className="min-w-0">
-              <h3 className="text-lg font-black italic uppercase text-amber-300">Battle Log</h3>
-              <small className="block font-black text-slate-400" style={JA_LABEL_STYLE}>{jaWrap(`古い順・1番下が最新（最大${BATTLE_LOG_LIMIT}件）`)}</small>
-            </div>
-            <button onClick={()=>setShowBattleLog(false)} className="min-h-[44px] shrink-0 whitespace-nowrap rounded-full bg-white/10 px-5 text-[11px] text-white active:scale-90">閉じる</button>
-          </header>
+        <ModalSheet label="バトルの記録" size="full" stone="brown" zIndex={40000} onClose={()=>setShowBattleLog(false)} bodyClassName="mh-log-bd"
+          title={<>バトルの記録<small className="mh-gd-count">{jaWrap(`古い順・1番下が最新（最大${BATTLE_LOG_LIMIT}件）`)}</small></>}>
           <BattleLogEntries store={battleLogStore} />
-        </div>
+        </ModalSheet>
       )}
-      {showDeckInfo&&(<div className="fixed inset-0 p-4 flex flex-col" style={{position:'fixed',inset:0,backgroundColor:'#020617',zIndex:40000,paddingTop:'calc(1rem + env(safe-area-inset-top))'}}><div className="flex justify-between items-center mb-4 border-b border-white/10 pb-2"><h3 className="font-black italic uppercase text-indigo-400 text-base">Deck View</h3><button onClick={()=>setShowDeckInfo(false)} className="px-4 py-2 bg-white/10 rounded-full text-[11px] active:scale-90 text-white">閉じる</button></div><div className="flex-1 overflow-y-auto">{(()=>{
-        const renderCard=(c,isUsed)=>(<button key={c.uid} onClick={()=>setFocusedCard(c)} style={TYPE_INLINE_STYLE[c.type]||{}} className={`relative w-full aspect-square rounded-xl border-2 p-1 flex flex-col items-center justify-between bg-gradient-to-b active:scale-95 transition-all ${TYPE_COLORS[c.type]} ${isUsed?'opacity-35 grayscale':''}`}>{isUsed&&<div className="absolute top-1 right-1 text-[6px] font-black text-white bg-black/60 px-1 rounded uppercase z-10">済</div>}<div className="text-3xl mt-1.5">{cardIconNode(c.icon,32,c.id)}</div><div className="w-full text-center flex flex-col justify-end gap-0.5"><div className="text-[9px] font-black leading-tight w-full whitespace-normal h-7 flex items-center justify-center overflow-hidden uppercase italic px-0.5 [container-type:inline-size]" style={JA_LABEL_STYLE}>{(()=>{/* 「しっぽア/タック」「ニコラ/オの力」と語の途中で折れていた(2026-10-27 バトル中の窓の見回り)。言葉の切れ目で折り、いちばん長いかたまりが入らないときだけ字を縮める */const pts=jaWrapPoints(c.name);const longest=Math.max(1,...String(typeof pts==='string'?pts:c.name).split('\u200B').map(t=>[...t].length));return <span className="block w-full" style={{fontSize:`min(9px, calc(100cqw / ${longest+0.3}))`}}>{jaWrap(c.name)}</span>;})()}</div><div className="text-[9px] font-black bg-black/40 text-white rounded py-1 flex items-center justify-center gap-0.5"><Zap size={9}/>{getCardGuts(c)}</div></div></button>);
-        return(<>
-          {hand.length>0&&(<div className="mb-4"><div className="text-[10px] font-black text-cyan-400 uppercase tracking-widest mb-2">手札 ({hand.length})</div><div className="grid gap-1.5 grid-cols-5 [@media(orientation:landscape)_and_(max-height:520px)]:grid-cols-10">{hand.map(c=>renderCard(c,false))}</div></div>)}
-          {deck.length>0&&(<div className="mb-4"><div className="text-[10px] font-black text-indigo-400 uppercase tracking-widest mb-2">山札 ({deck.length})</div><div className="grid gap-1.5 grid-cols-5 [@media(orientation:landscape)_and_(max-height:520px)]:grid-cols-10">{deck.map(c=>renderCard(c,false))}</div></div>)}
-          {graveyard.length>0&&(<div><div className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-2">捨て札 ({graveyard.length})</div><div className="grid gap-1.5 grid-cols-5 [@media(orientation:landscape)_and_(max-height:520px)]:grid-cols-10">{graveyard.map(c=>renderCard(c,true))}</div></div>)}
-        </>);
-      })()}</div></div>)}
+      {showDeckInfo&&(<ModalSheet title="山札" size="full" stone="brown" zIndex={40000} onClose={()=>setShowDeckInfo(false)}>{(()=>{
+        const renderCard=(c,isUsed)=>(<button key={c.uid} onClick={()=>setFocusedCard(c)} style={TYPE_INLINE_STYLE[c.type]||{}} className={`mh-deck-card relative w-full aspect-square rounded-xl p-1 flex flex-col items-center justify-between active:scale-95 transition-all ${TYPE_COLORS[c.type]} ${isUsed?'opacity-35 grayscale':''}`}>{isUsed&&<div className="absolute top-0.5 right-0.5 text-[10px] font-black text-white bg-black/70 px-1 rounded uppercase z-10">済</div>}<div className="mh-deck-ic text-3xl mt-1.5">{cardIconNode(c.icon,32,c.id)}</div><div className="w-full text-center flex flex-col justify-end gap-0.5"><div className="mh-deck-nm text-[9px] font-black leading-tight w-full whitespace-normal h-7 flex items-center justify-center overflow-hidden uppercase italic px-0.5 [container-type:inline-size]" style={JA_LABEL_STYLE}>{(()=>{/* 「しっぽア/タック」「ニコラ/オの力」と語の途中で折れていた(2026-10-27 バトル中の窓の見回り)。言葉の切れ目で折り、いちばん長いかたまりが入らないときだけ字を縮める */const pts=jaWrapPoints(c.name);const longest=Math.max(1,...String(typeof pts==='string'?pts:c.name).split('\u200B').map(t=>[...t].length));return <span className="block w-full" style={{fontSize:`min(10px, calc(100cqw / ${longest+0.3}))`}}>{jaWrap(c.name)}</span>;})()}</div><div className="text-[9px] font-black bg-black/40 text-white rounded py-1 flex items-center justify-center gap-0.5"><Zap size={9}/>{getCardGuts(c)}</div></div></button>);
+        return(<div className="mh-deck">
+          {hand.length>0&&(<section className="mh-deck-hand"><h4 className="mh-win-h">手札 <b>{hand.length}枚</b></h4><div className="mh-deck-grid">{hand.map(c=>renderCard(c,false))}</div></section>)}
+          {deck.length>0&&(<section className="mh-deck-deck"><h4 className="mh-win-h">山札 <b>{deck.length}枚</b></h4><div className="mh-deck-grid">{deck.map(c=>renderCard(c,false))}</div></section>)}
+          {graveyard.length>0&&(<section className="mh-deck-graveyard"><h4 className="mh-win-h">捨て札 <b>{graveyard.length}枚</b></h4><div className="mh-deck-grid">{graveyard.map(c=>renderCard(c,true))}</div></section>)}
+        </div>);
+      })()}</ModalSheet>)}
       {/* 技選択: 通常技/距離技/固有技カードの名前をタップすると開く、選択可能なタイル一覧
           (使えるものは色あり、まだ使えないものはグレーで選べない) */}
       {skillPicker&&(()=>{
@@ -28801,7 +28752,7 @@ const rankingSoulSpentPoints = Number.isFinite(Number(masu.soulSpentPointsSnapsh
             const power = Math.floor(e.mult*100);
             // 消費ガッツは「基礎ガッツ × 現在の倍率 ÷ 基礎倍率」(getCardGutsと同じ式)
             const guts = Math.floor(e.baseGuts * (e.mult / (e.baseMult||1)));
-            const crit = Math.round(e.crit*100);
+            const crit = Math.round(e.crit*1000)/10; // 12.5%のような端数もそのまま出す
             const effect = card.type==='atk' ? '敵1体を攻撃' : `${RANGE_LABELS[card.rangeIdx]}距離で威力アップ。攻撃後、${RANGE_LABELS[card.rangeIdx]}距離へ移動する`;
             return {key:String(lvl), label, power, guts, crit, effect, unlocked, isActive, onSelect:()=>applyAtkTierChoice(lvl)};
           });
@@ -28831,60 +28782,52 @@ const rankingSoulSpentPoints = Number.isFinite(Number(masu.soulSpentPointsSnapsh
         }
         const title = card.type==='atk'?'通常技を選ぶ':(card.type==='range_atk'?'距離技を選ぶ':'固有技を選ぶ');
         return (
-          <div className="fixed inset-0 z-[60000] flex items-end justify-center" style={{backgroundColor:'rgba(0,0,0,0.85)'}} onClick={()=>setSkillPicker(null)}>
-            <div className="bg-slate-900 border-t-2 border-x-2 border-indigo-500 rounded-t-3xl p-4 w-full max-w-md max-h-[75vh] flex flex-col gap-2" onClick={e=>e.stopPropagation()} style={{paddingBottom:'calc(1rem + env(safe-area-inset-bottom))'}}>
-              <div className="flex justify-between items-center border-b border-white/10 pb-2 shrink-0">
-                <h3 className="text-sm font-black text-white uppercase italic">{title}</h3>
-                <button onClick={()=>setSkillPicker(null)} className="px-3 py-1.5 bg-white/10 rounded-full text-[11px] font-black text-slate-200 active:scale-90">閉じる</button>
-              </div>
+          <ModalSheet title={title} size="full" stone="brown" zIndex={60000} onClose={()=>setSkillPicker(null)}>
               {card.type==='unique'&&uniqueSources.length>1&&(
-                <div className="flex gap-1.5 pb-2 border-b border-white/10 shrink-0 overflow-x-auto">
+                <div className="mb-2 flex gap-1.5 overflow-x-auto pb-2">
                   {uniqueSources.map(opt=>{
                     const isActiveSource=activeSlotUniqueKey(slotUniqueChoice, card.ownerSlotIdx, slots[card.ownerSlotIdx])===opt.key;
                     // タブ名は「自分の技」「みゅあの技」ではなく血統名(ザン・ピクシー等)にする。
                     // 引き継いだ技は出どころが分かるよう色を変え、印を付ける
                     const isInherited = opt.key !== 'own';
                     const lineage = (ALL_PLAYER_MONSTERS[opt.unique.monId]||{}).name || opt.unique.monId || '?';
-                    const activeCls = isInherited ? 'bg-amber-600 border-amber-300 text-white' : 'bg-indigo-600 border-indigo-300 text-white';
-                    const idleCls = isInherited ? 'bg-amber-950/50 border-amber-600/40 text-amber-300' : 'bg-slate-800 border-slate-700 text-slate-400';
-                    return(<button key={opt.key} onClick={()=>applyUniqueChoiceForSlot(card.ownerSlotIdx,opt.key)} className={`shrink-0 px-3 py-1.5 rounded-full text-[9px] font-black border-2 whitespace-nowrap active:scale-95 ${isActiveSource?activeCls:idleCls}`}>{isInherited&&'⇄ '}{lineage}</button>);
+                    return(<button key={opt.key} onClick={()=>applyUniqueChoiceForSlot(card.ownerSlotIdx,opt.key)} aria-pressed={isActiveSource} className="mh-win-tab">{isInherited&&'⇄ '}{lineage}</button>);
                   })}
                 </div>
               )}
-              <div className="overflow-y-auto mh-scroll flex-1 grid grid-cols-1 gap-1.5 pt-1">
+              <div className="mh-skill-list">
                 {tiles.map(t=>(
-                  <div key={t.key} className={`w-full rounded-xl border-2 transition-all ${t.unlocked?(t.isActive?'bg-indigo-600/40 border-indigo-400 ring-2 ring-indigo-300':'bg-slate-800/70 border-slate-600'):'bg-slate-950/60 border-slate-800 grayscale opacity-45'}`}>
-                    <button disabled={!t.unlocked} onClick={()=>{t.onSelect(); setSkillPicker(null);}} className="w-full px-3 pt-2 pb-1.5 text-left active:scale-95">
+                  <div key={t.key} className={`mh-win-slab mh-skill${t.isActive?' on':''}${t.unlocked?'':' off'}`}>
+                    <button disabled={!t.unlocked} onClick={()=>{t.onSelect(); setSkillPicker(null);}} className="w-full px-3 pt-2 pb-1.5 text-left active:opacity-80">
                       <div className="flex items-center justify-between gap-2">
-                        <div className={`text-[11px] font-black truncate ${t.unlocked?'text-white':'text-slate-500'}`}>{t.label}{t.isActive&&<span className="ml-1 text-[8px] text-indigo-300">(使用中)</span>}</div>
-                        {!t.unlocked&&<span className="text-[9px] text-slate-500 shrink-0">🔒未解放</span>}
+                        <div className="min-w-0 truncate text-[14px] font-black">{t.label}{t.isActive&&<span className="ml-1.5 text-[11px] text-[#fde047]">使用中</span>}</div>
+                        {!t.unlocked&&<span className="shrink-0 text-[11px] font-bold text-[#cdbf9b]">未解放</span>}
                       </div>
                       {/* 技威力だけでは強さが分かりにくいため、消費ガッツと会心率も併記する */}
                       {t.unlocked&&(
-                        <div className="flex items-center gap-2.5 mt-1">
-                          <span className="text-[9px] font-mono text-red-400 font-bold">威力 {t.power}</span>
-                          {t.guts>0&&<span className="text-[9px] font-mono text-amber-400 font-bold">消費ガッツ {t.guts}</span>}
-                          {t.crit>0&&<span className="text-[9px] font-mono text-yellow-300 font-bold">会心 {t.crit}%</span>}
+                        <div className="flex items-center flex-wrap gap-x-3 mt-0.5">
+                          <span className="text-[12px] text-red-300 font-bold tabular-nums">威力 {t.power}</span>
+                          {t.guts>0&&<span className="text-[12px] text-amber-300 font-bold tabular-nums">消費ガッツ {t.guts}</span>}
+                          {t.crit>0&&<span className="text-[12px] text-yellow-200 font-bold tabular-nums">会心 {t.crit}%</span>}
                         </div>
                       )}
-                      {t.sub&&<div className="text-[8px] text-amber-400 font-bold truncate mt-0.5">{t.sub}</div>}
+                      {t.sub&&<div className="text-[11px] text-amber-300 font-bold truncate mt-0.5">{t.sub}</div>}
                     </button>
                     {/* 効果の説明。枠に収まらない長さなら「詳細」から全文を見られるようにする */}
                     {t.unlocked&&t.effect&&(
                       <div className="flex items-center gap-1.5 px-3 pb-2">
-                        <div className="text-[8px] text-slate-300 leading-tight flex-1 min-w-0 truncate">{t.effect}</div>
+                        <div className="text-[11px] text-[#e9dfc4] leading-tight flex-1 min-w-0 truncate">{t.effect}</div>
                         {t.effect.length>18&&(
-                          <button onClick={(e)=>{e.stopPropagation(); setSkillEffectDetail({name:t.label, power:t.power, guts:t.guts, crit:t.crit, effect:t.effect});}} className="shrink-0 text-[8px] font-black text-indigo-300 bg-indigo-950/60 border border-indigo-500/40 rounded-full px-2 py-0.5 active:scale-90">詳細</button>
+                          <button onClick={(e)=>{e.stopPropagation(); setSkillEffectDetail({name:t.label, power:t.power, guts:t.guts, crit:t.crit, effect:t.effect});}} className="mh-win-tab small">詳細</button>
                         )}
                       </div>
                     )}
                   </div>
                 ))}
               </div>
-              {isAtkFamily&&<div className="text-[8px] text-slate-500 text-center pt-1 shrink-0">敵と同じ距離枠にいる味方の間合い適性・距離ダメージ補正の合計値を上げると、上位レベルが解放されます</div>}
-              {card.type==='unique'&&<div className="text-[8px] text-slate-500 text-center pt-1 shrink-0">固有技の強化(強化ポイント)で上位レベルが解放されます</div>}
-            </div>
-          </div>
+              {isAtkFamily&&<div className="mh-gd-note" style={JA_WRAP_STYLE}>{jaWrap('敵と同じ距離枠にいる味方の間合い適性・距離ダメージ補正の合計値を上げると、上位レベルが解放されます')}</div>}
+              {card.type==='unique'&&<div className="mh-gd-note" style={JA_WRAP_STYLE}>{jaWrap('固有技の強化(強化ポイント)で上位レベルが解放されます')}</div>}
+          </ModalSheet>
         );
       })()}
       {/* ★技の一覧(skillPicker)を開いているあいだは出さない。一覧より手前に出るので、
@@ -28911,7 +28854,7 @@ const rankingSoulSpentPoints = Number.isFinite(Number(masu.soulSpentPointsSnapsh
               <div data-tactics-card-why className="rounded-lg border border-rose-400/70 bg-rose-950/70 px-1.5 py-1 text-[9px] font-black leading-snug text-rose-100"><span className="text-rose-300">いま使えない:</span> {b.why}</div>
             ):null;})()}
             {['atk','range_atk','unique'].includes(focusedCard.type)&&(<div className="flex justify-between items-center text-xs"><span>技威力:</span><span className="text-red-400 font-black">{focusedCard.type==='range_atk'?`${Math.floor(focusedCard.mult*100)} / ${Math.floor(focusedCard.mult*0.4*100)}`:Math.floor((focusedCard.type==='unique'?(focusedCard.baseMult+(focusedCard.evoLevel||0)*0.5+((focusedCard.monId==='Ark'||focusedCard.monId==='Iblis')?0.1*getPermaBuff('chuuniUniqueStack'):0)):(focusedCard.mult||focusedCard.baseMult||1.0))*100)}</span></div>)}
-            {['atk','range_atk','unique'].includes(focusedCard.type)&&(<div className="flex justify-between items-center text-xs"><span>会心率:</span><span className="text-yellow-400 font-black">{Math.round(Math.min(1,((focusedCard.crit||0.1)+getPermaBuff('critRatePct'))*florielSupportNow().critMult)*100)}%{getPermaBuff('critRatePct')>0&&<span className="text-yellow-200 text-[9px]"> (+{Math.round(getPermaBuff('critRatePct')*100)})</span>}{florielSupportNow().critMult>1&&<span className="text-sky-200 text-[9px]"> 花×{florielSupportNow().critMult.toFixed(1)}</span>} <span className="text-yellow-200/70 text-[9px]">×{(1.5+getPermaBuff('critDmgPct')).toFixed(2)}</span></span></div>)}
+            {['atk','range_atk','unique'].includes(focusedCard.type)&&(<div className="flex justify-between items-center text-xs"><span>会心率:</span><span className="text-yellow-400 font-black">{Math.round(Math.min(1,((focusedCard.crit||0.1)+getPermaBuff('critRatePct'))*florielSupportNow().critMult)*1000)/10}%{getPermaBuff('critRatePct')>0&&<span className="text-yellow-200 text-[9px]"> (+{Math.round(getPermaBuff('critRatePct')*100)})</span>}{florielSupportNow().critMult>1&&<span className="text-sky-200 text-[9px]"> 花×{florielSupportNow().critMult.toFixed(1)}</span>} <span className="text-yellow-200/70 text-[9px]">×{(1.5+getPermaBuff('critDmgPct')).toFixed(2)}</span></span></div>)}
             {focusedCard.type==='guard'&&(()=>{
               // 2枚目以降で使うガードは軽減量が半分になる。実際に効く値をそのまま出す。
               const raw=(focusedCard.flat||0)+def*(focusedCard.mult||0);
@@ -28940,27 +28883,15 @@ const rankingSoulSpentPoints = Number.isFinite(Number(masu.soulSpentPointsSnapsh
       {/* ENEMY INFO */}
       {/* 技の効果の全文表示。ピッカーの枠に収まらない説明を「詳細」から開く */}
       {skillEffectDetail&&(
-        <div className="fixed inset-0 flex items-center justify-center p-6" style={{position:'fixed',inset:0,backgroundColor:'rgba(0,0,0,0.92)',zIndex:70000}} onClick={()=>setSkillEffectDetail(null)}>
-          <div className="bg-slate-900 border-2 border-indigo-500 rounded-3xl p-5 w-full max-w-xs shadow-2xl" onClick={e=>e.stopPropagation()}>
-            <div className="flex items-center justify-between border-b border-white/10 pb-2 mb-3">
-              <h3 className="text-[13px] font-black text-white truncate">{skillEffectDetail.name}</h3>
-              <button onClick={()=>setSkillEffectDetail(null)} className="px-3 py-1.5 bg-white/10 rounded-full text-[11px] font-black text-slate-200 active:scale-90 shrink-0">閉じる</button>
-            </div>
-            <div className="flex items-center gap-3 mb-3">
-              <span className="text-[10px] font-mono text-red-400 font-bold">威力 {skillEffectDetail.power}</span>
-              {skillEffectDetail.guts>0&&<span className="text-[10px] font-mono text-amber-400 font-bold">消費ガッツ {skillEffectDetail.guts}</span>}
-              {skillEffectDetail.crit>0&&<span className="text-[10px] font-mono text-yellow-300 font-bold">会心 {skillEffectDetail.crit}%</span>}
-            </div>
-            <div className="bg-black/40 border border-white/10 rounded-2xl p-3">
-              <div className="text-[9px] text-indigo-300 font-black uppercase tracking-wider mb-1">効果</div>
-              <div className="text-[11px] text-slate-200 leading-relaxed whitespace-pre-line">{helpWrap(skillEffectDetail.effect)}</div>
-            </div>
-            <button onClick={()=>setSkillEffectDetail(null)} className="w-full bg-indigo-600 text-white py-2.5 rounded-2xl font-black text-[12px] mt-3 active:scale-95">閉じる</button>
+        <ModalSheet title={skillEffectDetail.name} label="技の効果" size="narrow" stone="brown" zIndex={70000} onClose={()=>setSkillEffectDetail(null)}>
+          <div className="space-y-3">
+            <WinRows rows={[['威力',skillEffectDetail.power,true],skillEffectDetail.guts>0&&['消費ガッツ',skillEffectDetail.guts],skillEffectDetail.crit>0&&['会心',`${skillEffectDetail.crit}%`]]}/>
+            <p className="mh-win-note whitespace-pre-line">{helpWrap(skillEffectDetail.effect)}</p>
           </div>
-        </div>
+        </ModalSheet>
       )}
-      {(showEnemyInfo&&enemy||waveScanPreview)&&(()=>{const scanEnemy=waveScanPreview?.enemy||enemy;const scanDist=waveScanPreview?2:enemyDist;const scanBeforeBattle=!!waveScanPreview;const scanState={...(scanBeforeBattle?{unannounced:true}:enemyActionStateFrom(enemyLastIntent)),definitions:enemyActionDefinitionsFor(waveScanPreview?waveScanPreview.mode:runMode,scanEnemy?.id,scanEnemy?.difficulty,scanEnemy?.actionCount),roarStacks:scanBeforeBattle?0:tacticsRoarStacksRef.current};const actions=enemyActionProbabilities(scanEnemy,scanDist,scanState);return (<div className="fixed inset-0 flex flex-col" style={{position:'fixed',inset:0,backgroundColor:'#020617',zIndex:waveScanPreview?71000:40000,paddingTop:'env(safe-area-inset-top)',paddingBottom:'env(safe-area-inset-bottom)'}} role="dialog" aria-modal="true" aria-label="敵行動詳細"><header className="flex justify-between items-center px-5 py-3 border-b border-white/10 shrink-0 bg-slate-950/95 z-10"><div><h3 className="font-black italic uppercase text-red-500 text-lg">Enemy Scan</h3>{waveScanPreview&&<small className="text-indigo-300 font-black">WAVE {waveScanPreview.wave}・戦闘開始前</small>}</div><button onClick={()=>{if(waveScanPreview)setWaveScanPreview(null);else setShowEnemyInfo(false);}} className="min-h-[44px] px-6 bg-white/10 rounded-full text-[11px] font-black text-white active:scale-90">← 戻る</button></header><div className="flex-1 min-h-0 overflow-y-auto mh-scroll"><div className="w-full max-w-md mx-auto flex flex-col items-center text-center px-4 pb-8 [@media(orientation:landscape)_and_(max-height:520px)]:grid [@media(orientation:landscape)_and_(max-height:520px)]:max-w-3xl [@media(orientation:landscape)_and_(max-height:520px)]:grid-cols-[200px_minmax(0,1fr)] [@media(orientation:landscape)_and_(max-height:520px)]:gap-x-6 [@media(orientation:landscape)_and_(max-height:520px)]:items-start [@media(orientation:landscape)_and_(max-height:520px)]:pt-2">{/* 横向きの背の低い画面(844×390 など)は、絵と名前を左・数字の欄を右に並べる。縦に積むと欄が1段しか見えなかった(2026-10-27 バトル中の窓の見回り) */}{scanEnemy.imgUrl?(<div className={`${isMooBoss(scanEnemy.id)?'w-[min(92vw,380px)] h-[clamp(250px,38vh,310px)]':'w-[140px] h-[160px]'} [@media(orientation:landscape)_and_(max-height:520px)]:col-start-1 [@media(orientation:landscape)_and_(max-height:520px)]:row-start-1 [@media(orientation:landscape)_and_(max-height:520px)]:justify-self-center [@media(orientation:landscape)_and_(max-height:520px)]:h-[150px] [@media(orientation:landscape)_and_(max-height:520px)]:w-[180px] flex shrink-0 items-center justify-center overflow-hidden`}><img src={scanEnemy.imgUrl} alt={scanEnemy.name} style={enemyArtStyle(scanEnemy.id,'scan')} className={`${isMooBoss(scanEnemy.id)?'w-[140px] h-[140px]':'w-[140px] h-[140px]'} object-contain drop-shadow-[0_0_50px_rgba(239,68,68,0.4)]`}/></div>):(<div style={{fontSize:'112px'}} className="my-4">{scanEnemy.emoji}</div>)}<h4 className="text-2xl font-black italic mb-4 uppercase shrink-0 [@media(orientation:landscape)_and_(max-height:520px)]:col-start-1 [@media(orientation:landscape)_and_(max-height:520px)]:row-start-2 [@media(orientation:landscape)_and_(max-height:520px)]:text-center [@media(orientation:landscape)_and_(max-height:520px)]:text-xl">{scanEnemy.name}</h4><section className="w-full space-y-3 [@media(orientation:landscape)_and_(max-height:520px)]:col-start-2 [@media(orientation:landscape)_and_(max-height:520px)]:row-start-1 [@media(orientation:landscape)_and_(max-height:520px)]:row-span-3"><div className="grid grid-cols-2 gap-4 text-left bg-slate-900/60 p-4 rounded-2xl border border-white/5"><div><div className="text-[9px] text-pink-400 font-black">ライフ</div><div className="text-xl font-mono font-black">{scanEnemy.hp.toLocaleString()}</div></div><div><div className="text-[9px] text-red-400 font-black">攻撃力</div><div className="text-xl font-mono font-black">{scanEnemy.atk.toLocaleString()}</div></div></div><div className="text-left bg-slate-900/60 p-4 rounded-2xl border border-cyan-500/20"><div className="text-[9px] text-cyan-400 font-black">{scanBeforeBattle?'戦闘状況':'現在の間合い'}</div><b>{scanBeforeBattle?'戦闘開始前':`${RANGE_LABELS[scanDist]}距離`}</b></div><div className="space-y-2 text-left">{actions.map((action,index)=>{const actionName=enemyActionDisplayName(scanEnemy,action);const power=Math.floor(scanEnemy.atk*action.multiplier);return <details key={action.id} open={index<2} className={`rounded-2xl border p-3 ${action.available?'bg-slate-900/80 border-white/10':'bg-slate-950 border-red-500/30'}`}><summary className="cursor-pointer list-none flex items-center justify-between gap-2"><span><b className="block">{actionName}</b><small className="text-slate-400">{action.category}</small></span><span className="text-right"><b className="text-amber-300">{(action.probability*100).toFixed(action.probability*100%1?1:0)}%</b>{!scanBeforeBattle&&enemyIntent?.actionId===action.id&&<small className="block text-cyan-300">予告中</small>}</span></summary><div className="grid grid-cols-2 gap-x-3 gap-y-2 mt-3 pt-3 border-t border-white/10 text-[10px]"><span>威力倍率 <b>×{action.multiplier}</b></span><span>基準威力 <b>{power.toLocaleString()}</b></span><span>攻撃回数 <b>{action.hits}回</b></span><span>使用間合い <b>{action.range}</b></span><span className="col-span-2">発動条件 <b>{action.condition}</b></span><span className="col-span-2">移動効果 <b>{action.type==='MOVE'?`${RANGE_LABELS.filter((_,i)=>i!==scanDist).join('・')}距離のいずれかへ移動`:'なし'}</b></span><span className="col-span-2">バフ・デバフ・状態異常 <b>{action.effectText||'なし'}</b></span><span>クールダウン <b>{action.cooldown?`${action.cooldown}ターン`:'なし'}</b></span><span>回数制限 <b>{action.useLimit??'なし'}</b></span></div>{!action.available&&<div className="mt-2 text-[10px] text-red-300">現在は使用不可：{action.unavailableReason}</div>}</details>})}</div><aside className="text-left text-[10px] leading-relaxed text-slate-400 bg-black/30 rounded-xl p-3"><b className="block text-slate-200 mb-1">行動ルール</b>使用可能な行動の重みを合計100%に正規化して抽選します。移動が選ばれた場合は、現在以外の3間合いから同率で移動先を選びます。必殺技は「ためる」の次のターンに必ず発動し、ほかの行動では上書きされません。移動は必ず前のターンに吹き出しで予告してから行うため、戦闘開始の1ターン目と、移動した次のターンには選ばれません。SCAN表示では抽選しません。</aside></section></div></div></div>);})()}
-      {showHeroInfo&&mainHero&&(<div className="fixed inset-0 p-6 flex flex-col" style={{position:'fixed',inset:0,backgroundColor:'#020617',zIndex:40000,paddingTop:'calc(1.5rem + env(safe-area-inset-top))'}}><div className="flex justify-between items-center mb-6 border-b border-white/10 pb-4"><h3 className="font-black italic uppercase text-indigo-400 text-lg">Hero Scan</h3><button onClick={()=>setShowHeroInfo(false)} className="px-6 py-2 bg-white/10 rounded-full text-[11px] text-white active:scale-90">戻る</button></div><div className="flex-1 min-h-0 flex flex-col items-center text-center overflow-y-auto mh-scroll [@media(orientation:landscape)_and_(max-height:520px)]:grid [@media(orientation:landscape)_and_(max-height:520px)]:grid-cols-[180px_minmax(0,1fr)] [@media(orientation:landscape)_and_(max-height:520px)]:gap-x-6 [@media(orientation:landscape)_and_(max-height:520px)]:items-start [@media(orientation:landscape)_and_(max-height:520px)]:content-start" style={{justifyContent:'safe center'}}>{mainHero.imgUrl?(<DyedMonsterImage baseId={mainHero.id} src={mainHero.imgUrl} alt={mainHero.name} masuColors={mainHero.colors} style={{width:'140px',height:'140px'}} className="mx-auto mb-6 [@media(orientation:landscape)_and_(max-height:520px)]:col-start-1 [@media(orientation:landscape)_and_(max-height:520px)]:row-start-1 [@media(orientation:landscape)_and_(max-height:520px)]:mb-2 object-contain drop-shadow-[0_0_50px_rgba(99,102,241,0.4)]"/>):(<div style={{fontSize:'112px'}} className="mb-6 drop-shadow-[0_0_50px_rgba(99,102,241,0.4)]">{mainHero.emoji}</div>)}<h4 className="text-2xl font-black italic mb-6 uppercase [@media(orientation:landscape)_and_(max-height:520px)]:col-start-1 [@media(orientation:landscape)_and_(max-height:520px)]:row-start-2 [@media(orientation:landscape)_and_(max-height:520px)]:mb-0 [@media(orientation:landscape)_and_(max-height:520px)]:text-xl">{mainHero.name}</h4><div className="w-full max-w-sm space-y-4 bg-slate-900/50 p-6 rounded-3xl border border-white/5 [@media(orientation:landscape)_and_(max-height:520px)]:col-start-2 [@media(orientation:landscape)_and_(max-height:520px)]:row-start-1 [@media(orientation:landscape)_and_(max-height:520px)]:row-span-3 [@media(orientation:landscape)_and_(max-height:520px)]:max-w-none [@media(orientation:landscape)_and_(max-height:520px)]:p-4">{/* 新モードは1体ずつ値を持つので、ここで全員ぶんを出す(2026-09-19 ユーザーの質問)。
+      {(showEnemyInfo&&enemy||waveScanPreview)&&(()=>{const scanEnemy=waveScanPreview?.enemy||enemy;const scanDist=waveScanPreview?2:enemyDist;const scanBeforeBattle=!!waveScanPreview;const scanState={...(scanBeforeBattle?{unannounced:true}:enemyActionStateFrom(enemyLastIntent)),definitions:enemyActionDefinitionsFor(waveScanPreview?waveScanPreview.mode:runMode,scanEnemy?.id,scanEnemy?.difficulty,scanEnemy?.actionCount),roarStacks:scanBeforeBattle?0:tacticsRoarStacksRef.current};const actions=enemyActionProbabilities(scanEnemy,scanDist,scanState);return (<ModalSheet label="敵行動詳細" size="full" stone="brown" zIndex={waveScanPreview?71000:40000} title={<>敵を解析{waveScanPreview&&<small className="mh-gd-count">WAVE {waveScanPreview.wave}・戦闘開始前</small>}</>} onClose={()=>{if(waveScanPreview)setWaveScanPreview(null);else setShowEnemyInfo(false);}}><div className="mh-scan"><div className="mh-scan-who">{scanEnemy.imgUrl?(<div className={`mh-scan-art ${isMooBoss(scanEnemy.id)?'w-[min(92vw,380px)] h-[clamp(250px,38vh,310px)]':'w-[140px] h-[160px]'} flex shrink-0 items-center justify-center overflow-hidden`}><img src={scanEnemy.imgUrl} alt={scanEnemy.name} style={enemyArtStyle(scanEnemy.id,'scan')} className={`${isMooBoss(scanEnemy.id)?'w-[140px] h-[140px]':'w-[140px] h-[140px]'} object-contain drop-shadow-[0_0_50px_rgba(239,68,68,0.4)]`}/></div>):(<div style={{fontSize:'112px'}} className="my-4">{scanEnemy.emoji}</div>)}<h4 className="text-xl font-black leading-tight shrink-0">{scanEnemy.name}</h4><div className="w-full grid grid-cols-2 gap-4 text-left mh-win-slab"><div><div className="text-[11px] text-pink-300 font-black">ライフ</div><div className="text-xl font-black tabular-nums">{scanEnemy.hp.toLocaleString()}</div></div><div><div className="text-[11px] text-red-300 font-black">攻撃力</div><div className="text-xl font-black tabular-nums">{scanEnemy.atk.toLocaleString()}</div></div></div><div className="w-full mh-win-slab"><div className="text-[11px] text-cyan-300 font-black">{scanBeforeBattle?'戦闘状況':'現在の間合い'}</div><b>{scanBeforeBattle?'戦闘開始前':`${RANGE_LABELS[scanDist]}距離`}</b></div></div><section className="min-w-0 space-y-3"><div className="mh-scan-acts">{actions.map((action,index)=>{const actionName=enemyActionDisplayName(scanEnemy,action);const power=Math.floor(scanEnemy.atk*action.multiplier);return <details key={action.id} open={index<2} className={`mh-win-slab ${action.available?'':'opacity-60'}`}><summary className="cursor-pointer list-none flex items-center justify-between gap-2"><span><b className="block">{actionName}</b><small className="text-[#cdbf9b]">{action.category}</small></span><span className="text-right"><b className="text-amber-300">{(action.probability*100).toFixed(action.probability*100%1?1:0)}%</b>{!scanBeforeBattle&&enemyIntent?.actionId===action.id&&<small className="block text-cyan-300">予告中</small>}</span></summary><div className="grid grid-cols-2 gap-x-3 gap-y-2 mt-3 pt-3 border-t border-white/10 text-[11px]"><span>威力倍率 <b>×{action.multiplier}</b></span><span>基準威力 <b>{power.toLocaleString()}</b></span><span>攻撃回数 <b>{action.hits}回</b></span><span>使用間合い <b>{action.range}</b></span><span className="col-span-2">発動条件 <b>{action.condition}</b></span><span className="col-span-2">移動効果 <b>{action.type==='MOVE'?`${RANGE_LABELS.filter((_,i)=>i!==scanDist).join('・')}距離のいずれかへ移動`:'なし'}</b></span><span className="col-span-2">バフ・デバフ・状態異常 <b>{action.effectText||'なし'}</b></span><span>クールダウン <b>{action.cooldown?`${action.cooldown}ターン`:'なし'}</b></span><span>回数制限 <b>{action.useLimit??'なし'}</b></span></div>{!action.available&&<div className="mt-2 text-[10px] text-red-300">現在は使用不可：{action.unavailableReason}</div>}</details>})}</div><aside className="text-left text-[10px] leading-relaxed text-[#cdbf9b] mh-win-slab"><b className="block text-slate-200 mb-1">行動ルール</b>使用可能な行動の重みを合計100%に正規化して抽選します。移動が選ばれた場合は、現在以外の3間合いから同率で移動先を選びます。必殺技は「ためる」の次のターンに必ず発動し、ほかの行動では上書きされません。移動は必ず前のターンに吹き出しで予告してから行うため、戦闘開始の1ターン目と、移動した次のターンには選ばれません。SCAN表示では抽選しません。</aside></section></div></ModalSheet>);})()}
+      {showHeroInfo&&mainHero&&(<ModalSheet title="勇者モンのステータス" size="full" stone="brown" zIndex={40000} onClose={()=>setShowHeroInfo(false)}><div className="flex flex-col items-center text-center [@media(orientation:landscape)_and_(max-height:520px)]:grid [@media(orientation:landscape)_and_(max-height:520px)]:grid-cols-[180px_minmax(0,1fr)] [@media(orientation:landscape)_and_(max-height:520px)]:gap-x-6 [@media(orientation:landscape)_and_(max-height:520px)]:items-start [@media(orientation:landscape)_and_(max-height:520px)]:content-start" style={{justifyContent:'safe center'}}>{mainHero.imgUrl?(<DyedMonsterImage baseId={mainHero.id} src={mainHero.imgUrl} alt={mainHero.name} masuColors={mainHero.colors} style={{width:'140px',height:'140px'}} className="mh-hero-art mx-auto mb-2 [@media(orientation:landscape)_and_(max-height:520px)]:col-start-1 [@media(orientation:landscape)_and_(max-height:520px)]:row-start-1 [@media(orientation:landscape)_and_(max-height:520px)]:mb-2 object-contain drop-shadow-[0_0_50px_rgba(99,102,241,0.4)]"/>):(<div style={{fontSize:'112px'}} className="mb-6 drop-shadow-[0_0_50px_rgba(99,102,241,0.4)]">{mainHero.emoji}</div>)}<h4 className="text-xl font-black mb-3 [@media(orientation:landscape)_and_(max-height:520px)]:col-start-1 [@media(orientation:landscape)_and_(max-height:520px)]:row-start-2 [@media(orientation:landscape)_and_(max-height:520px)]:mb-0 [@media(orientation:landscape)_and_(max-height:520px)]:text-xl">{mainHero.name}</h4><div className="w-full space-y-3 mh-win-slab [@media(orientation:landscape)_and_(max-height:520px)]:col-start-2 [@media(orientation:landscape)_and_(max-height:520px)]:row-start-1 [@media(orientation:landscape)_and_(max-height:520px)]:row-span-3 [@media(orientation:landscape)_and_(max-height:520px)]:max-w-none">{/* 新モードは1体ずつ値を持つので、ここで全員ぶんを出す(2026-09-19 ユーザーの質問)。
   下のブロックはパーティ合計(ガードの段階などを決める値)なので、そのまま残す */}
 {isTacticsMode(runMode)&&(<div data-tactics-status className="space-y-1.5 text-left">
   <div className="text-[9px] font-black uppercase tracking-widest text-indigo-300">1体ずつのステータス</div>
@@ -28990,7 +28921,7 @@ const rankingSoulSpentPoints = Number.isFinite(Number(masu.soulSpentPointsSnapsh
   })}
 </div>)}{/* ★タクティクスは1体ずつなので、パーティの合計・平均の欄そのものを出さない
                   (2026-09-22 ユーザー選択「消す」)。ちから・丈夫さは平均でしかなく、
-                  ダメージも被弾もガードも、いまは全部その子の値で決まる */}{!isTacticsMode(runMode)&&<div className="grid grid-cols-2 gap-x-3 gap-y-6 text-left"><div><div className="text-[9px] text-pink-400 font-black uppercase">ライフ</div><div className="font-mono font-black whitespace-nowrap" style={{fontSize:'clamp(13px,4.2vw,1.25rem)'}}>{hp.toLocaleString()} / {effectiveMaxHp.toLocaleString()}</div></div><div><div className="text-[9px] text-red-400 font-black uppercase">ちから</div><div className="text-xl font-mono font-black">{atk}</div></div><div><div className="text-[9px] text-emerald-400 font-black uppercase">丈夫さ</div><div className="text-xl font-mono font-black">{effectiveDef}{getPermaBuff('defPct')>0&&<span className="text-[10px] text-emerald-400 ml-1">(基礎{def} 丈夫さ+{Math.round(getPermaBuff('defPct')*100)}%)</span>}{getPermaBuff('dmgCutPct')>0&&<span className="text-[10px] text-emerald-400 ml-1">(被ダメ -{Math.round(getPermaBuff('dmgCutPct')*100)}%)</span>}</div></div><div><div className="text-[9px] text-amber-400 font-black uppercase">ガッツ</div><div className="font-mono font-black whitespace-nowrap" style={{fontSize:'clamp(13px,4.2vw,1.25rem)'}}>{guts} / {effectiveMaxGuts}</div></div></div>}<div className="bg-black/40 p-3 rounded-xl border border-indigo-500/30 text-left"><div className="text-[9px] text-indigo-400 uppercase font-black">勇者特性</div><div className="text-[11px] text-white font-bold leading-relaxed mt-1">{helpWrap(mainHero.traitDesc)}</div></div><div className="text-left"><AssistantBubble scene="battleHelp" compact/></div></div></div></div>)}
+                  ダメージも被弾もガードも、いまは全部その子の値で決まる */}{!isTacticsMode(runMode)&&<div className="grid grid-cols-2 gap-x-3 gap-y-3 text-left"><div><div className="text-[11px] text-pink-300 font-black uppercase">ライフ</div><div className="font-black whitespace-nowrap" style={{fontSize:'clamp(13px,4.2vw,1.25rem)'}}>{hp.toLocaleString()} / {effectiveMaxHp.toLocaleString()}</div></div><div><div className="text-[11px] text-red-300 font-black uppercase">ちから</div><div className="text-xl font-black tabular-nums">{atk}</div></div><div><div className="text-[11px] text-emerald-300 font-black uppercase">丈夫さ</div><div className="text-xl font-black tabular-nums">{effectiveDef}{getPermaBuff('defPct')>0&&<span className="text-[10px] text-emerald-300 ml-1">(基礎{def} 丈夫さ+{Math.round(getPermaBuff('defPct')*100)}%)</span>}{getPermaBuff('dmgCutPct')>0&&<span className="text-[10px] text-emerald-300 ml-1">(被ダメ -{Math.round(getPermaBuff('dmgCutPct')*100)}%)</span>}</div></div><div><div className="text-[11px] text-amber-300 font-black uppercase">ガッツ</div><div className="font-black whitespace-nowrap" style={{fontSize:'clamp(13px,4.2vw,1.25rem)'}}>{guts} / {effectiveMaxGuts}</div></div></div>}<div className="border-t border-[#5a443d] pt-3 text-left"><div className="text-[11px] text-[#ffe2a0] font-black">勇者特性</div><div className="text-[11px] text-white font-bold leading-relaxed mt-1">{helpWrap(mainHero.traitDesc)}</div></div><div className="text-left"><AssistantBubble scene="battleHelp" compact/></div></div></div></ModalSheet>)}
 
       {showSoulBattleEffects&&gameState==='BATTLE'&&(
         <SoulBattleEffects
@@ -29034,7 +28965,10 @@ const rankingSoulSpentPoints = Number.isFinite(Number(masu.soulSpentPointsSnapsh
       {/* ★設定パネルと同じ理由で body の直下へ出す(2026-09-22)。
              画面の揺れ(transform)の中に置くと、揺れているあいだ position:fixed の基準が
              viewport ではなく揺れる箱になり、safe-area ぶん位置がずれる */}
-      {showQuitConfirm&&ReactDOM.createPortal((<div className="fixed inset-0 flex flex-col items-center justify-center p-8 text-center" style={{position:'fixed',inset:0,backgroundColor:'rgba(0,0,0,0.94)',zIndex:95000,pointerEvents:'auto'}}><AlertCircle size={48} className="text-red-500 mb-4"/><h2 className="text-xl font-black text-white uppercase mb-2">降参しますか？</h2><p className="text-[11px] text-slate-400 mb-2">{raidJackRunRef.current?'リタイアします。ここまでに与えたダメージは記録されます(回数は戻りません)':debugBattle?'このデバッグ戦を終了します':<>現在のスコア {scoreText(score, 240, 11)} pt がランキングに記録されます</>}</p><div className="flex flex-col gap-3 w-full max-w-xs mt-4" style={{position:'relative',zIndex:95001}}><button type="button" onClick={handleGiveUp} style={{position:'relative',zIndex:95002,pointerEvents:'auto'}} className="w-full bg-red-600 text-white py-3 rounded-2xl font-black uppercase text-sm shadow-lg active:scale-95">降参する</button><button type="button" onClick={()=>setShowQuitConfirm(false)} style={{position:'relative',zIndex:95002,pointerEvents:'auto'}} className="w-full bg-slate-800 text-slate-300 py-3 rounded-2xl font-black uppercase text-sm active:scale-95">戦いを続ける</button></div></div>), document.body)}
+      {/* 画面の箱の外へ出す(箱の中だと、戦いの揺れで窓も動く。battle-menu-shake-check.js) */}
+      {showQuitConfirm&&ReactDOM.createPortal(<ConfirmSheet danger outside={false} zIndex={95000} title="あきらめますか？" confirmLabel="あきらめる"
+        message={raidJackRunRef.current?'ここまでに与えたダメージは記録されます。\n挑戦の回数は戻りません。':debugBattle?'このデバッグ戦を終了します。':`現在のスコア ${scoreText(score, 240, 13)} pt がランキングに記録されます。`}
+        onConfirm={()=>handleGiveUp({waveDown:quitAfterWave(),beforeStart:quitBeforeStart()})} onCancel={()=>setShowQuitConfirm(false)}/>, rotationAwarePortalTarget())}
 
       {raidJackResult&&(()=>{
         const r=raidJackResult;

@@ -144,9 +144,12 @@ const FORCE_CHECKS = [
   // マスモンの詳細と固有技の強化は、画面を開いて見る検査が部品を名指ししないので、42-refresh-c.jsx だけを変えた #11023 で選ばれず、束で初めて赤になった(2026-12-26)
   { re: /^monster-hero\/src\/parts\/(42-refresh-[cd]|63-unique-boost-sheet|66-screen-masu-fusion)\.jsx$/, checks: ['masu/unique-boost-screens-check.js'], why: 'マスモンの詳細・固有技の強化・合体の確認が、縦・横・回した横で潰れないか' },
   // 変更の多い束では、名前だけで当たった検査が上限からあふれる。#10956 の「曲の行が2行に増えて、縦320の地図のボタンが重なる」が、束の CI で回らずに main へ入った(2026-12-26)
+  // 新曲が入ったら、ビートクエストの技の演奏の曲のくじにも足す(2026-12-26 r1226-114)。足すか、外す理由を書くまで赤
+  { re: /^monster-hero\/(rhythm-charts\/|data\/rhythm-list\.js$|src\/parts\/39-beat-quest-(song-(beats|chart|pick)|turn)\.jsx$)|^tools\/mode\/(beat-quest-(song-|attack-onsets|beats\/)|song-files\/)/, checks: ['mode/beat-quest-song-beats-check.js', 'mode/beat-quest-song-chart-check.js'], why: '公開中の曲がビートクエストの曲のくじに有るか(外す理由が書いてあるか)・技の譜面が曲に合うか' },
   { re: /^monster-hero\/src\/parts\/80-screen-rhythm-quest\.jsx$|^tools\/mode\/beat-quest-orient-check\.js$/, checks: ['mode/beat-quest-orient-check.js'], why: 'ビートクエストの地図・装備・戦いのボタンが、縦・横・回した横の全部で押せるか' },
   // 助手の顔アイコンは、社長が選んだ切り方の表(face-icons-crops.json)のとおりに切った物だけ(2026-12-24 r1223-432・465)。顔・切り元の絵・表のどれを変えても回す
   { re: /^monster-hero\/images\/assistant\/(?:[a-z0-9-]+\/)?(?:face\/)?[a-z]+_[a-z]+\.(?:PNG|webp)$|^tools\/assistant\/face-icons-(crops\.json|cut\.py|cut-check\.js)$/, checks: ['assistant/face-icons-cut-check.js', 'assistant-face-check.js'], why: '助手の顔アイコンが、選んだ切り方の表のとおりか・顔が真ん中か' },
+  { re: /^monster-hero\/images\/(assistant\/face|breeder-icons|small-art\/assistant\/face)\/|^monster-hero\/src\/parts\/(15-face-fit|20-market-notices-help|41-home-refresh-battle|42-refresh-b|42-refresh-h)\.jsx$|^monster-hero\/data\/breeder\.js$|^tools\/(site-source\.html|assistant\/face-fit-(lib|check)\.js)$/, checks: ['assistant/face-fit-check.js'], why: '助手の顔の頭の大きさと位置がそろっているか・耳や王冠が切れていないか' },
   { re: /^tools\/ci\/no-production\.js$|^tools\/hooks\/no-production-env|^\.claude\/settings\.json$/, checks: ['hooks/no-production-env-check.js'], why: '直接打った検査も本番へ出ず、道具が無くても node が動くか' },
   { re: /^tools\/ci\/(no-production|block-production)|^monster-hero\/src\/parts\/26-supabase\.jsx$|^\.github\/workflows\/compiled-check\.yml$/, checks: ['repo/no-production-check.js'], why: '検査が本番の Supabase へ通信を出さないか' },
   { re: /^\.github\/workflows\/compiled-check\.yml$|^tools\/repo\/live-age\.js$/, checks: ['repo/deploy-gate-check.js', 'repo/night-news-check.js'], why: '公開を飛ばす条件と、本番が古いままの知らせ' },
@@ -233,6 +236,7 @@ const FORCE_CHECKS = [
   { re: /^monster-hero\/src\/parts\/(42-refresh-f|77-screen-rhythm-multi|43-player-rank-ui)\.jsx$|^tools\/mode\/(rhythm-mode-top-check|lib\/safari-button)\.js$/, checks: ['mode/rhythm-mode-top-check.js'], why: 'モード選びの上の帯(周回の札)とソロライブの札。iPhone の Safari だけで中身が縮むボタンも見つける' },
   { re: /^monster-hero\/src\/parts\/(29-rhythm-screens|42-refresh-f|58-screen-rhythm)\.jsx$|^tools\/mode\/rhythm-select-quiet-check\.js$/, checks: ['mode/rhythm-select-quiet-check.js'], why: '裏の周回を回しながら曲えらびに居る時、戦いの1手ごとに曲えらびを作り直していないか。押しても古い値で動かないか。試聴の円盤が画面を塗り直し続けないか(r1223-166・r1223-286)' },
   { re: /^monster-hero\/(src\/parts\/(30-rhythm-play|30-rhythm-scene-light|30-rhythm-hud-look|77-screen-rhythm-multi)\.jsx|data\/rhythm-lane-svg\.js)$|^tools\/mode\/(rhythm-play-layers-check\.js|song-files\/common\.txt|singularity\/runtime\.js)$/, checks: ['mode/rhythm-play-layers-check.js'], why: '月蝕で道が動く演奏画面の、iPhone が持つ画面いっぱいの面が増えていないか(6本の仕切り線などで240MBになっていた・r1223-166)' },
+  { re: /^monster-hero\/src\/parts\/(30-rhythm-play|77-screen-rhythm-multi)\.jsx$|^tools\/mode\/rhythm-multi-no-song-check\.js$/, checks: ['mode/rhythm-multi-no-song-check.js'], why: 'マルチで曲を読めず始まらなかった人を、途中でやめた扱い(3分の入室待ち)にしない・自分からやめた人は今までどおり' },
   { re: /^monster-hero\/src\/parts\/(30-rhythm-play|77-screen-rhythm-multi)\.jsx$|^tools\/mode\/rhythm-multi-spectate-start-check\.js$/, checks: ['mode/rhythm-multi-spectate-start-check.js'], why: 'マルチの観戦で、始まる前から見ても・見ている人が古い版でも、ノーツ・進みの棒・判定の数・観戦の曲が止まらないか(r1115-204)' },
   { re: /^monster-hero\/src\/parts\/(10-core|30-rhythm-play|60-app|77-screen-rhythm-multi)\.jsx$|^tools\/ui\/rhythm-multi-play-guard-check\.js$/, checks: ['ui/rhythm-multi-play-guard-check.js'], why: 'マルチの演奏中に、押していないのに画面が外へ替わろうとしたら止まるか(r1115-006)' },
   { re: /^monster-hero\/src\/parts\/(30-rhythm-play|43-player-rank-ui)\.jsx$|^monster-hero\/index\.html$|^tools\/ui\/rhythm-result-landscape-check\.js$/, checks: ['ui/rhythm-result-landscape-check.js'], why: '横のリザルトの最初の画面に、曲名・点数・判定の数が出るか(点検 V3)' },
@@ -251,7 +255,7 @@ const FORCE_CHECKS = [
   { re: /^monster-hero\/(src\/parts\/.+\.jsx|data\/.+\.js|index\.html)$|^docs\/spec\/SAVE_DATA\.md$/, checks: ['boot/save-keys-check.js'], why: '保存キーが SAVE_DATA.md の一覧に載っているか' },
   { re: /^monster-hero\/src\/parts\/(13-asset-source|13-bgm-and-rhythm-settings)\.jsx$|^tools\/(ci\/pages-songs|repo\/pages-songs-check)\.js$|^\.github\/workflows\/compiled-check\.yml$/, checks: ['repo/pages-songs-check.js'], why: '公開物から外すのは、置き場に同じ中身がある曲だけか・最初に鳴る曲を残しているか' },
   { re: /^monster-hero\/(sw\.js|src\/parts\/13-asset-source\.jsx)$|^tools\/boot\/sw-audio-fallback-check\.js$/, checks: ['boot/sw-audio-fallback-check.js'], why: '同じ場所に無い曲を、sw.js が置き場から読んで返すか・読み先がページの側と同じか' },
-  { re: /^monster-hero\/(sw\.js|src\/parts\/(13-asset-source|14-audio|25-asset-cache)\.jsx)$|^supabase\/functions\/asset-sync\/|^docs\/sql\/game-assets\/|^tools\/boot\/asset-storage-check\.js$/, checks: ['boot/asset-storage-check.js'], why: '音源を Supabase の置き場から読む道(だめなら GitHub Pages・2回目は通信なし・中身の印の照合)と、写す側の関数の守り' },
+  { re: /^monster-hero\/(sw\.js|src\/parts\/(13-asset-source|14-audio|25-asset-cache)\.jsx)$|^supabase\/functions\/asset-sync\/|^docs\/sql\/game-assets\/|^tools\/boot\/asset-storage-check\.js$/, checks: ['boot/asset-storage-check.js --part base', 'boot/asset-storage-check.js --part stand-in'], why: '音源を Supabase の置き場から読む道(だめなら GitHub Pages・2回目は通信なし・中身の印の照合)と、写す側の関数の守り' },
   { re: /^monster-hero\/(sw\.js|src\/parts\/25-asset-cache\.jsx)$|^tools\/(build|stamp-version|stamp-game-build|build-asset-manifest)\.js$|^tools\/boot\/code-prefetch-check\.js$/, checks: ['boot/code-prefetch-check.js'], why: '新しい版を出したら必ず新しい本体が動くか(事前ダウンロードの JS・CSS)' },
   { re: /^(CLAUDE|AGENTS|README)\.md$|^docs\/|^\.claude\/skills\//, checks: ['rules-index-check.js'], why: 'ルールと資料' },
   // ページの拡大・見えている範囲のずれ(押した所と反応する所がずれる)。index.html の touch-action と 10-core.jsx の見張り(2026-11-11)
@@ -356,6 +360,9 @@ const FORCE_CHECKS = [
   // バトルの演出は「出す→待つ→消す」。ランを片付けると**消すほうへ到達しない**ので、
   // 片付けで捨て忘れると次のランの画面に残る(2026-09-20・誰もいない間合いに技名が出た)
   { re: /^monster-hero\/src\/parts\/60-app\.jsx$/, checks: ['battle/run-abandon-fx-check.js'], why: 'ランを片付けたときの演出' },
+  // 選ぶ画面の「メニュー → あきらめる」が、戦いの「あきらめる」と同じ中身か(2026-12-26)
+  { re: /^monster-hero\/src\/parts\/(42-refresh-run|60-app|67-screen-pick|68-screen-run-result|71-screen-battle)\.jsx$|^tools\/run\/run-menu-quit-check\.js$/,
+    checks: ['run/run-menu-quit-check.js'], why: '選ぶ画面の「メニュー」からあきらめたときの中身' },
   // バトル画面の重さ(2026-09-28)。飾りの CSS は 70-bootstrap に、見張りは 71-screen-battle にある。
   // 描き直しになる書き方・マスクは手元の速い端末では分からず、iPhone で熱くなってから気づく(2026-09-24〜25 に踏んだ)
   { re: /^monster-hero\/src\/parts\/(10-core|13-bgm-and-rhythm-settings|70-bootstrap|71-screen-battle)\.jsx$/,

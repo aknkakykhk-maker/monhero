@@ -129,12 +129,13 @@ const cardsInfo = () => [...document.querySelectorAll('[data-extreme-difficulty-
         const body = sheet.querySelector('[data-extreme-rule-detail-body]');
         return {
           id: sheet.getAttribute('data-extreme-rule-detail'),
-          heading: sheet.querySelector('h2')?.textContent.trim() || '',
+          heading: sheet.querySelector('.mh-msheet-hd h3')?.textContent.trim() || '',
           groups: [...sheet.querySelectorAll('h3')].map(h => h.textContent.trim()),
           text: body?.innerText.replace(/\s+/g, ' ').trim() || '',
           // このサンドボックスはTailwindのCDNへ出られず overflow-y-auto が効かないため、
           // 実際のスクロール可否ではなく「本文がその入れ物の中にあるか」だけを見る
-          scrollable: !!body && body.className.includes('overflow-y-auto') && body.className.includes('min-h-0'),
+          scrollable: !!body && !!body.closest('.mh-msheet-bd') && getComputedStyle(body.closest('.mh-msheet-bd')).overflowY === 'auto', // 共通の窓は、中身の箱だけが送れる
+          footShown: (() => { const f = sheet.querySelector('.mh-msheet-ft button'), r = f && f.getBoundingClientRect(); return !!r && r.height >= 44 && r.top >= 0 && r.bottom <= innerHeight; })(),
           closeButtons: [...sheet.querySelectorAll('button')].map(b => b.getAttribute('aria-label') || b.textContent.trim()),
         };
       });
@@ -154,10 +155,10 @@ const cardsInfo = () => [...document.querySelectorAll('[data-extreme-difficulty-
       ['アシストカード効果', '距離強化', '消費ガッツ', '最低10%', '30%で停止', '25ターンごと', '安全距離']
         .every(text => opened.INFINITY?.text.includes(text)),
       opened.INFINITY?.groups.join(' / '));
-    check('本文は縦スクロールできる入れ物に入っている（CSS未適用のため実スクロールは未確認）',
+    check('本文は縦スクロールできる入れ物に入っている',
       Object.values(opened).every(o => o?.scrollable));
-    check('閉じる操作が2つある（右上の×と下の閉じるボタン）',
-      Object.values(opened).every(o => o?.closeButtons.includes('閉じる') && o.closeButtons.filter(t => t === '閉じる').length >= 2));
+    check('下の閉じるボタンが1つあり、いつも画面の中に見えている（2026-12-27 から共通の窓。右上の×は無い）',
+      Object.values(opened).every(o => o?.closeButtons.filter(t => t === '閉じる').length === 1 && o.footShown));
 
     // ---- ③ 閉じたあとに選択中の難易度が変わっていない ----
     await page.evaluate(() => document.querySelector('[data-extreme-rule-detail-open="CHAOS"]')?.click());
@@ -166,7 +167,7 @@ const cardsInfo = () => [...document.querySelectorAll('[data-extreme-difficulty-
       .findIndex(b => b.className.includes('bg-fuchsia-300')));
     await page.evaluate(() => {
       const sheet = document.querySelector('[data-extreme-rule-detail]');
-      sheet.querySelector('button[aria-label="閉じる"]')?.click();
+      sheet.querySelector('.mh-msheet-ft button')?.click();
     });
     await page.waitForTimeout(400);
     const afterClose = await page.evaluate(() => ({

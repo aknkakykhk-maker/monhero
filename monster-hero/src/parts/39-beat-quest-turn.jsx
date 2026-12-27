@@ -40,6 +40,9 @@ const BEAT_QUEST_SONG_GRID = Object.freeze({
   emerald_rush: Object.freeze({ bpm: 151.507, zeroMs: 487.8, endMs: 142000 }),
   rebellion: Object.freeze({ bpm: 193.5, zeroMs: 2010.5, endMs: 250000 }),
   glass_crown: Object.freeze({ bpm: 138, zeroMs: 382, endMs: 209000 }),
+  //   新曲(r1226-114「新曲が入ったら、技の演奏で流れる曲にも足す」)。足し方は rhythm-song-add スキル §9-4。さよならの前には 98 BPM の曲で、速い段の譜面を作れるよう倍で数える
+  sayonara_no_mae_ni: Object.freeze({ bpm: 196, zeroMs: 2196, endMs: 145000 }),
+  burning_flower: Object.freeze({ bpm: 132, zeroMs: 2515, endMs: 96000 }),
   //   モンヒロバトルの戦いの曲(モンヒロビートの曲ではないので BGM の id で鳴らす)。拍は tools/mode/rhythm-audio-tempo-v3.js で測った値
   bq_pro2: Object.freeze({ bpm: 173.86, zeroMs: 1230, endMs: 163000, bgm: 'original_pro_battle_02', name: 'プロ戦闘BGM 2' }),
   bq_battle: Object.freeze({ bpm: 152.99, zeroMs: 625, endMs: 58000, bgm: 'original_battle', name: 'バトルテーマ' }),
