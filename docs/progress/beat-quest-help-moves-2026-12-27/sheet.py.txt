@@ -1,0 +1,9 @@
+import json,sys
+from PIL import Image,ImageDraw
+S='/tmp/claude-0/s/636244748866/scratchpad';n=sys.argv[1];st=int(sys.argv[2]) if len(sys.argv)>2 else 3;w=int(sys.argv[3]) if len(sys.argv)>3 else 420;cols=int(sys.argv[4]) if len(sys.argv)>4 else 4;a=int(sys.argv[5]) if len(sys.argv)>5 else -9999;b=int(sys.argv[6]) if len(sys.argv)>6 else 9999
+d=f'{S}/f/{n}';g=json.load(open(d+'/segs.json'))[0];h=g['hit'];fs=[i for i in range(g['from']+12,g['to'],st) if a<=(i-h)*33<=b];im=[]
+for i in fs:
+    m=Image.open(f'{d}/{i:05d}.jpg');m=m.resize((w,round(m.height*w/m.width)),Image.LANCZOS);ImageDraw.Draw(m).text((w-60,m.height-14),f'{(i-h)*33}ms',fill='white');im.append(m)
+H=im[0].height;W=Image.new('RGB',(w*cols,H*((len(im)+cols-1)//cols)))
+for k,m in enumerate(im): W.paste(m,(k%cols*w,k//cols*H))
+W.save(f'{S}/f/{n}.jpg',quality=88);print(n,g['from'],g['to'],h,[(round((x[0]-h)*33),x[1][9:-4],x[2]) for x in g['se']])

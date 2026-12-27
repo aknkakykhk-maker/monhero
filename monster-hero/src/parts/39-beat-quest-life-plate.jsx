@@ -2,6 +2,7 @@
 //   受けた子は大きい札(名前・前→後の数字・受けた数・帯)、ほかの子は小さい札。当たった瞬間に緑が減り、減った分は橙で一瞬残ってから縮む。
 //   見た目だけ。減る量・計算・進む順には触れない。動かす時刻は、場面(BeatQuestScene)が渡す
 // 札に出す中身: pre … 場面の始め(敵の番に先に回復した時だけ from と違う)/ from … 当たる前 / to … 当たった直後
+const beatQuestLifeShown = (b, last) => last.k === 'foe' || last.k === 'heal' || beatQuestHelpLog(b, last); // 札を出す記録(敵の攻撃・回復・味方を助ける技)
 const beatQuestLifeRows = (b, last) => b.members.map((m, i) => {
   const at = (L, d) => (Array.isArray(L) && Number.isFinite(L[i]) ? Math.max(0, Math.min(m.hpMax, L[i])) : d), foe = last.k === 'foe', hurt = foe ? beatQuestHurtOf(last, i) : 0;
   const to = at(last.h1, m.hp), from = foe ? beatQuestHpBefore(last, m, i, hurt) : at(last.h0, to), pre = foe ? at(last.p0, from) : from;
@@ -11,10 +12,10 @@ const BeatQuestLifePlates = ({ b, last }) => {
   const R = beatQuestLifeRows(b, last), on = R.filter((r) => r.on), rest = R.filter((r) => !r.on), pct = (v, r) => `${(v / r.max) * 100}%`;
   const one = (r) => {
     const nm = r.m.name || beatQuestMonName(r.m.sp), ch = Array.from(String(nm)).length;
-    return <div key={r.i} className={`pl${r.on ? ' on' : ''}${last.k === 'heal' ? ' up' : ''}`} data-beat-quest-life={r.i} role="img" aria-label={r.on ? `${nm} ライフ ${r.from} から ${r.to}` : `${nm} ライフ ${r.to}`}>
+    return <div key={r.i} className={`pl${r.on ? ' on' : ''}${last.k !== 'foe' ? ' up' : ''}`} data-beat-quest-life={r.i} role="img" aria-label={r.on ? `${nm} ライフ ${r.from} から ${r.to}` : `${nm} ライフ ${r.to}`}>
       <BeatQuestFace m={r.m} />
       <div className="bd">
-        {r.on ? <p className="nm"><b style={{ '--n': ch }}>{nm}</b>{r.pre < r.from ? <em className="cure">+{r.from - r.pre}</em> : null}<em className="d">{last.k === 'heal' ? `+${r.to - r.from}` : r.hurt > 0 ? `−${r.hurt}` : '0'}</em></p> : null}
+        {r.on ? <p className="nm"><b style={{ '--n': ch }}>{nm}</b>{r.pre < r.from ? <em className="cure">+{r.from - r.pre}</em> : null}<em className="d">{last.k !== 'foe' ? `+${r.to - r.from}` : r.hurt > 0 ? `−${r.hurt}` : '0'}</em></p> : null}
         <p className="v">{r.on ? <s><b>{r.from}</b>→</s> : null}<b className="now">{r.on ? r.pre : r.to}</b><small>/{r.m.hpMax}</small></p>
         <div className="hp"><i className="ghost" style={{ width: pct(r.on ? r.pre : r.to, r) }} /><i className="cur" style={{ width: pct(r.on ? r.pre : r.to, r) }} /></div>
       </div>
@@ -23,7 +24,7 @@ const BeatQuestLifePlates = ({ b, last }) => {
   return <div className={`bqh n${on.length}`} data-beat-quest-lifes>{on.length ? <div className="hit">{on.map(one)}</div> : null}{rest.length ? <div className="rest">{rest.map(one)}</div> : null}</div>;
 };
 // 場面を出さない時(演出「なし」)の、受けた子の1行ずつ。帯は、減った分を橙で残して見せる
-const BeatQuestLifeLines = ({ b, last }) => { const R = last.k === 'foe' || last.k === 'heal' ? beatQuestLifeRows(b, last).filter((r) => r.on) : [], heal = last.k === 'heal'; return R.length ? <div data-beat-quest-life-lines style={{ marginTop: 8, display: 'grid', gap: 6, fontVariantNumeric: 'tabular-nums' }}>{R.map((r) => <div key={r.i} data-beat-quest-life={r.i}>
+const BeatQuestLifeLines = ({ b, last }) => { const R = beatQuestLifeShown(b, last) ? beatQuestLifeRows(b, last).filter((r) => r.on) : [], heal = last.k !== 'foe'; return R.length ? <div data-beat-quest-life-lines style={{ marginTop: 8, display: 'grid', gap: 6, fontVariantNumeric: 'tabular-nums' }}>{R.map((r) => <div key={r.i} data-beat-quest-life={r.i}>
   <p style={{ margin: 0, display: 'flex', alignItems: 'baseline', gap: 6, fontSize: 13, fontWeight: 800, lineHeight: 1.3 }}><span style={{ minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{r.m.name || beatQuestMonName(r.m.sp)}</span><span style={{ marginLeft: 'auto', flex: 'none' }}>{r.from}→<b style={{ fontSize: 16, color: heal ? '#9df5a6' : '#ffb0a4' }}>{r.to}</b></span></p>
   <div style={{ position: 'relative', height: 8, background: '#2b1d12', border: '1px solid #c9a56a' }}><i style={{ position: 'absolute', left: 0, top: 0, bottom: 0, width: `${(Math.max(r.from, r.to) / r.max) * 100}%`, background: heal ? '#d6ffd0' : '#ff9a3d' }} /><i style={{ position: 'absolute', left: 0, top: 0, bottom: 0, width: `${(Math.min(r.from, r.to) / r.max) * 100}%`, background: '#34d399' }} /></div>
 </div>)}</div> : null; };
@@ -37,7 +38,7 @@ const beatQuestLifePlay = (root, b, last, { hit, end, steps = null }) => {
     // 数字は、前の値から次の値へ短く数える
     const count = (t, v0, v1, ms) => { const n = still ? 1 : 5; for (let k = 1; k <= n; k++) at(t + (ms * k) / n, () => { num.textContent = String(Math.round(v0 + ((v1 - v0) * k) / n)); }); };
     const rise = (t, v0, v1, ms) => { count(t, v0, v1, ms); at(t, () => { go(cur, [{ width: W(v0) }, { width: W(v1) }], { duration: ms, easing: 'ease-out' }); go(ghost, [{ width: W(v1) }, { width: W(v1) }], { duration: 1 }); }); };
-    if (last.k === 'heal') { at(hit, () => el.classList.add('done')); rise(hit, r.from, r.to, 420); return; }
+    if (last.k !== 'foe') { const t = hit + ((steps && steps[r.i] && steps[r.i][0] || [0])[0]) /* 助ける技は、その子に光が届いた時 */; at(t, () => el.classList.add('done')); rise(t, r.from, r.to, 420); return; }
     if (r.pre < r.from) { at(100, () => el.classList.add('cured')); rise(100, r.pre, r.from, Math.min(320, hit * 0.4)); }
     const L = (steps && steps[r.i] && steps[r.i].length ? steps[r.i] : [[0, 1]]).map(([t, v]) => [hit + t, v]), t0 = L[0][0], tz = L[L.length - 1][0], left = Math.max(200, end - tz - 120), v = (k) => r.from + (r.to - r.from) * k;
     L.forEach(([t, k], i) => { const was = v(i ? L[i - 1][1] : 0), will = i === L.length - 1 ? r.to : v(k); at(t, () => { go(cur, [{ width: W(will) }, { width: W(will) }], { duration: 1 }); if (i === 0) go(ghost, [{ width: W(r.from) }, { width: W(r.from) }], { duration: 1 }); }); count(t, was, will, L.length > 1 ? 30 : 160); });

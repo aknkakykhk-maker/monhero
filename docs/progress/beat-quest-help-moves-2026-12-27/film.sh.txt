@@ -1,0 +1,4 @@
+#!/bin/bash
+# film.sh 名前 武器 大きさ 細かさ [ほかの引数…]
+S=${S:-/tmp/bqhelp}; n=$1; w=$2; z=$3; k=$4; shift 4; d=$S/f/$n; rm -rf $d; mkdir -p $d; cd "$(git rev-parse --show-toplevel)"
+timeout 100 node tools/mode/beat-quest-wield-shots.js --zero --out $d --sizes $z --party ${PARTY:-Tiger:$w,Mocchi:fan,Suezo:flute} --film tech --scale $k "$@" 2>&1 | tail -4
