@@ -1497,6 +1497,21 @@ const BEAT_QUEST_CAMP_CSS = `
 .bqv-camp .bqv-notes-body li:last-child{border-bottom:0}
 .bqv-camp .bqv-notes-body li span{display:block;color:#5b4028}
 @container bqcamp (max-height:350px){.bqv-camp .bqv-noted-head .bqv-notes-btn{font-size:11px;padding-inline:5px}}
+/* 決めるボタン: 技の名前(小)と、する事(大)。幅が足りない時は、名前が上・する事が下の2行になる */
+.bqv-camp .bqv-options>.bqgo:enabled{color:#2f1b02;background:#e2b048;border-color:#6b430f}
+.bqv-camp .bqv-options>.bqgo{min-height:52px;padding:2px 8px}
+.bqgo>span{container-type:inline-size;flex:1 1 0;width:100%;min-width:0;display:flex;flex-flow:row wrap;align-items:baseline;justify-content:center;gap:0 10px;line-height:1.15}
+.bqgo small{max-width:100%;font-size:min(13px,calc(100cqi/var(--n)));font-weight:800;white-space:nowrap}
+.bqgo b{font-size:21px;font-weight:900;white-space:nowrap}.bqgo i{margin-left:6px;font-size:.72em;font-style:normal}
+.bqgo::after{content:"";position:absolute;inset:-3px;border-radius:12px;box-shadow:0 0 0 3px #fff3b0,0 0 14px 3px #ffd257;opacity:0;pointer-events:none}
+.bqgo.pop:enabled{animation:bqgoPop .42s ease-out}.bqgo.pop:enabled::after{animation:bqgoLit .7s ease-out}
+.bqgo.wait:enabled::after{animation:bqgoWait 2.4s ease-in-out 4s infinite}.bqgo.pop.wait:enabled::after{animation:bqgoLit .7s ease-out,bqgoWait 2.4s ease-in-out 4s infinite}
+@keyframes bqgoPop{0%{transform:scale(.96)}40%{transform:scale(1.07)}100%{transform:none}}
+@keyframes bqgoLit{0%{opacity:0}25%{opacity:1}100%{opacity:0}}
+@keyframes bqgoWait{0%,100%{opacity:0}50%{opacity:1}}
+@container bqcamp (max-height:655px){.bqv-camp .bqv-options>.bqgo{min-height:44px}}
+@container bqcamp (max-width:700px) and (min-aspect-ratio:1/1){.bqgo b{font-size:17px}.bqgo small{font-size:min(11px,calc(100cqi/var(--n)))}}
+@media (prefers-reduced-motion:reduce){.bqgo.pop:enabled,.bqgo.pop:enabled::after{animation:none}.bqgo.wait:enabled::after{animation:none;opacity:0}}
 `;
 
 const useBeatQuestWideView = () => useBeatQuestWide();
@@ -2080,6 +2095,15 @@ const BeatQuestActButton = ({ tone = 'atk', label, ...rest }) => (
   </button>
 );
 
+// 決めるボタン(r1226-222)。選んだ技の札と同じ色・同じ名前だと「これを押すと始まる」と分からないので、いつも金の板にし、する事の名前を大きく、技の名前を小さく書く
+//   tap … この番に指で選び直した回数(1から、選んだ瞬間に一度ふくらんで光る)/ wait … 選んでから4秒押されなければ、ゆっくり光る
+const BEAT_QUEST_GO_VERB = Object.freeze({ atk: '攻撃する', heal: '回復する', guts: 'ガッツを回復', buff: '強化する', guard: '守りを固める', debuff: '弱体化する' });
+const beatQuestGoVerb = (t) => BEAT_QUEST_GO_VERB[typeof beatQuestTechSort === 'function' ? beatQuestTechSort(t) : 'atk'] || '攻撃する';
+const BeatQuestGoButton = ({ verb, name = '', tap = 0, wait = false, ...rest }) => (
+  <PlateButton {...rest} data-beat-quest-go={verb} className={`bqgo${tap ? ' pop' : ''}${wait ? ' wait' : ''}`}>
+    {name ? <small style={{ '--n': Math.max(6, Array.from(String(name)).reduce((n, ch) => n + (ch.charCodeAt(0) < 256 ? 0.6 : 1), 0.3)) }}>{name}</small> : null}<b>{verb}<i aria-hidden="true">▶</i></b>
+  </PlateButton>
+);
 const BEAT_QUEST_ADVENTURE_SHEET_CSS = `
 /* ビートクエスト専用。共通の窓、戻る、回転中の出し先を変えず、窓の絵と並べ方だけ替える。 */
 [data-bq-adventure-sheet].mh-msheet{
@@ -3054,7 +3078,8 @@ const BeatQuestBattle = ({ st, onBack, onPlay, onLapMap = null }) => {
   const boss = { ...boss0, songId: b.songId || boss0.songId }; // そのボスの曲(ボス戦の最初の演奏)
   const run = b.run || null;
   const now = beatQuestTurnNow(b);
-  const [pick, setPick] = React.useState(0);
+  const [pick, setPick] = React.useState(0), [goTap, setGoTap] = React.useState(0); // goTap … この番に指で選んだ回数
+  const choose = (k) => { setPick(k); setGoTap((n) => n + 1); }, chooseG = (g) => { setGPick(g); setGoTap((n) => n + 1); };
   const [note, setNote] = React.useState(null);
   // EX: 撃つ子の番号(選んだ順)・撃てなかった訳・今はじめて編み出すか
   const [exPick, setExPick] = React.useState([]), [exWhy, setExWhy] = React.useState(''), exFresh = React.useRef(false), exBusy = React.useRef(false);
@@ -3069,7 +3094,9 @@ const BeatQuestBattle = ({ st, onBack, onPlay, onLapMap = null }) => {
     //   攻撃のわざが無い・使えない時は、今までどおり最初の使えるわざ。それも無ければ「ガッツをためる」
     const isAtk = (t) => (typeof beatQuestTechSort === 'function' ? beatQuestTechSort(t) : 'atk') === 'atk';
     const ka = list.findIndex((t) => isAtk(t) && canUse(mem0, t));
-    const k = ka >= 0 ? ka : list.findIndex((t) => canUse(mem0, t)); setPick(k >= 0 ? k : list.length);
+    const k = ka >= 0 ? ka : list.findIndex((t) => canUse(mem0, t));
+    // はじめての戦いの最初の番だけ、何も選ばずに始める(選ぶ → 決めるボタンが金になる、を自分の指で見る)
+    setPick(mem0 && k >= 0 && typeof beatQuestFirstPickOn === 'function' && beatQuestFirstPickOn(run) ? -1 : k >= 0 ? k : list.length); setGoTap(0);
     setGPick('guard'); setExPick([]); setExWhy('');
   }, [now && now.who, now && now.i, b.round, b.log.length]);
   const exReady = mem0 && !b.over ? beatQuestExReady(b) : [], exOn = exPick.filter((i) => exReady.includes(i)), exSpark = exOn.length > 1 && !(st.combo && st.combo.locked) && beatQuestComboSpark(st.combo, b, exOn);
@@ -3228,7 +3255,7 @@ const BeatQuestBattle = ({ st, onBack, onPlay, onLapMap = null }) => {
           <div className="head bqv-noted-head" style={lostHead ? { display: 'none' } : undefined}><div><h3><span {...beatQuestNmFit(`${nameOf(mem)}の`)}>{nameOf(mem)}<i>の</i></span><span>行動</span></h3><small>ガッツ {gutsOf(mem)}</small></div>{knobs}</div>
           <div data-beat-quest-techs className="bqv-techs">
             {techs.map((t, k) => { const cnt = typeof beatQuestTalentCount === 'function' && beatQuestTalentCount(b, now.i, t), boost = !cnt && beatQuestPerkOn() ? beatQuestPerkBoost(b, now.i, t) : ''; return ( // cnt … 専用武器の今の数(大槌「ドン 1/3」)・boost … 今効いている能力
-              <button key={t.id} type="button" className="bqv-tech" aria-pressed={pick === k} disabled={!canUse(mem, t)} onClick={() => setPick(k)}>
+              <button key={t.id} type="button" className="bqv-tech" aria-pressed={pick === k} disabled={!canUse(mem, t)} onClick={() => choose(k)}>
                 <b><svg viewBox="0 0 32 32" aria-hidden="true" focusable="false">{BEAT_QUEST_ACT_ICON[beatQuestActTone(t)]}</svg><em><BeatQuestTechNm name={t.name} /></em><i>{`ランク${beatQuestTechRank(t)}`}</i></b>
                 {twinArm(t, techs.filter((x) => x.name === t.name))}
                 {beatQuestPolishMode() === 'new' ? <span className="bqp-nums"><span>威力<strong>{t.power}</strong></span><span>ガッツ<strong>{beatQuestTechCost(t)}</strong></span><BeatQuestFlames n={beatQuestHateFlames(mem.sp, t)} size={9} /></span> : null}
@@ -3238,16 +3265,16 @@ const BeatQuestBattle = ({ st, onBack, onPlay, onLapMap = null }) => {
                 {cnt ? <strong className="bqp-cnt" data-beat-quest-uniq-count>{cnt.name} {cnt.n}/{cnt.max}</strong> : boost ? <strong className="bqp-cnt" data-beat-quest-perk-boost={boost}>{boost}</strong> : null}
               </button>
             ); })}
-            <button type="button" data-beat-quest-rest-pick className="bqv-tech rest" aria-pressed={resting} onClick={() => setPick(restK)}>
+            <button type="button" data-beat-quest-rest-pick className="bqv-tech rest" aria-pressed={resting} onClick={() => choose(restK)}>
               <b><em>ガッツをためる</em></b>
               <small>ガッツ +{BEAT_QUEST_GUTS_REST}・<em>演奏なし</em></small>
               <small className="ds">このターンは攻撃しません</small>
             </button>
           </div>
           <div className={`bqv-options${lapUi.lap ? ' bqq-3' : ''}`}>
-            {(resting || picked) ? effectKnob({ mode: 'ally', t: picked, m: mem, pred }) : null}
-            {resting ? <PlateButton data-beat-quest-rest onClick={() => { if (scene) sceneDone(); /* 技の場面の間に、キーボードや読み上げで押した時 */ void beatQuestTurnRest(); }}>ガッツをためる +{BEAT_QUEST_GUTS_REST} ▶</PlateButton>
-              : picked && canUse(mem, picked) ? <BeatQuestActButton data-beat-quest-attack tone={beatQuestActTone(picked)} label={picked.name} onClick={() => play(picked, false)} />
+            {(resting || picked) ? effectKnob({ mode: 'ally', t: picked, m: mem, pred }) : <button type="button" className="bqv-notes-btn" disabled>効果</button>}
+            {resting ? <BeatQuestGoButton key={`r${goTap}`} data-beat-quest-rest verb="ガッツをためる" name={`+${BEAT_QUEST_GUTS_REST}`} tap={goTap} wait={notesReady} onClick={() => { if (scene) sceneDone(); /* 技の場面の間に、キーボードや読み上げで押した時 */ void beatQuestTurnRest(); }} />
+              : picked && canUse(mem, picked) ? <BeatQuestGoButton key={`a${goTap}`} data-beat-quest-attack verb={beatQuestGoVerb(picked)} name={picked.name} tap={goTap} wait={notesReady} onClick={() => play(picked, false)} />
                 : <PlateButton data-beat-quest-attack disabled>技を選ぶ</PlateButton>}
             {autoKnob(resting ? BEAT_QUEST_REST_ID : picked ? picked.id : '', !resting && !(picked && canUse(mem, picked)))}
           </div>
@@ -3258,20 +3285,20 @@ const BeatQuestBattle = ({ st, onBack, onPlay, onLapMap = null }) => {
           ) : <div className="bqv-original-foe-head"><h3><span className="bqv-original-actor" style={beatQuestNmFit(`${b.foe.name}の`).style}>{b.foe.name}の</span><span className="bqv-original-move">{beatQuestFoeNm(foeTech.name)}</span></h3></div>}{knobs}</div>
           <p className="warn">{fp ? `${fp.target === 'all' ? '全員' : nameOf(b.members[fp.aim])}に −${fp.lo < fp.v ? `${fp.lo}〜${fp.v}` : fp.v}${fp.target === 'all' ? 'ずつ' : ''}` : ''}・{gPick === 'guard' ? `叩いた成績で防ぐ${b.foe.drained ? '(弱って短い)' : ''}` : '防御しない'}</p>
           <div data-beat-quest-guard-acts className="bqv-techs">
-            <button type="button" data-beat-quest-guard-pick className="bqv-tech" aria-pressed={gPick === 'guard'} onClick={() => setGPick('guard')}>
+            <button type="button" data-beat-quest-guard-pick className="bqv-tech" aria-pressed={gPick === 'guard'} onClick={() => chooseG('guard')}>
               <b><em>防御</em></b>
               <small>叩いた成績で防ぐ</small>
               <small className="ds">受けるダメージが減る</small>
             </button>
             {gActs.map(({ i, t }) => (
-              <button key={`${i}:${t.id}`} type="button" data-beat-quest-guard-tech={t.id} className="bqv-tech" aria-pressed={gPick === `${i}:${t.id}`} onClick={() => setGPick(`${i}:${t.id}`)}>
+              <button key={`${i}:${t.id}`} type="button" data-beat-quest-guard-tech={t.id} className="bqv-tech" aria-pressed={gPick === `${i}:${t.id}`} onClick={() => chooseG(`${i}:${t.id}`)}>
                 <b><em><BeatQuestTechNm name={t.name} /></em><i>{`ランク${beatQuestTechRank(t)}`}</i></b>
                 {twinArm(t, gActs.filter((x) => x.i === i && x.t.name === t.name))}
                 <small className="by"><span>{nameOf(b.members[i])}</span><em>・ガッツ {beatQuestTechCost(t)}</em></small>
                 <small className="ds">{BEAT_QUEST_SUPPORT_TEXT[beatQuestSupportOf(t)] || ''}</small>
               </button>
             ))}
-            <button type="button" data-beat-quest-idle-pick className="bqv-tech rest" aria-pressed={gPick === 'idle'} onClick={() => setGPick('idle')}>
+            <button type="button" data-beat-quest-idle-pick className="bqv-tech rest" aria-pressed={gPick === 'idle'} onClick={() => chooseG('idle')}>
               <b><em>何もしない</em></b>
               <small><em>演奏なし</em></small>
               <small className="ds">全員のライフとガッツ +10%</small>
@@ -3279,9 +3306,9 @@ const BeatQuestBattle = ({ st, onBack, onPlay, onLapMap = null }) => {
           </div>
           <div className={`bqv-options${lapUi.lap ? ' bqq-3' : ''}`}>
             {effectKnob(gPick === 'idle' ? { mode: 'idle' } : gAct ? { mode: 'support', t: gAct.t, m: b.members[gAct.i] } : { mode: 'guard', fp })}
-            {gPick === 'idle' ? <PlateButton data-beat-quest-idle onClick={() => { void beatQuestTurnIdle(); }}>何もしない</PlateButton>
-              : gAct ? <BeatQuestActButton data-beat-quest-guard-act tone={beatQuestActTone(gAct.t)} label={gAct.t.name} onClick={() => play(gAct.t, false, gAct.i)} />
-                : <BeatQuestActButton data-beat-quest-guard tone="def" label="防御" onClick={() => play(foeTech, true)} />}
+            {gPick === 'idle' ? <BeatQuestGoButton key={`n${goTap}`} data-beat-quest-idle verb="何もしない" tap={goTap} wait={notesReady} onClick={() => { void beatQuestTurnIdle(); }} />
+              : gAct ? <BeatQuestGoButton key={`s${goTap}`} data-beat-quest-guard-act verb={beatQuestGoVerb(gAct.t)} name={gAct.t.name} tap={goTap} wait={notesReady} onClick={() => play(gAct.t, false, gAct.i)} />
+                : <BeatQuestGoButton key={`g${goTap}`} data-beat-quest-guard verb="防御する" tap={goTap} wait={notesReady} onClick={() => play(foeTech, true)} />}
             {autoKnob('')}
           </div>
         </>) : null}
