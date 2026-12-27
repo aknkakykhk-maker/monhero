@@ -518,6 +518,10 @@ const BEAT_QUEST_GEAR_WIDE_CSS = `
 /* 左の列は、戻る・持ち物・縦横の3つが必ず並ぶ幅を先に取る(568幅で縦横ボタンが隊員の札の下に入っていた) */
 .mhqg .mhqg-hd .mh-screen-head{gap:4px}.mhqg .mhqg-hd .mh-screen-head>.mh-button{padding-inline:6px}
 @media (orientation:landscape) and (max-width:600px),(orientation:portrait) and (max-height:600px){.mhqg[data-beat-quest-gear=loadout]>.mhqg-hd .mh-screen-head :is(h1,h2){visibility:hidden}}
+/* 切り欠きの分だけ列が狭い端末(390×844 を回した時)では「持ち物 0/60」を2行にして、題「研究所」を切らない。それでも入らない幅では題を出さない */
+.mhqg[data-beat-quest-gear=loadout]>.mhqg-hd{container:bqgearhd/inline-size}
+@container bqgearhd (max-width:312px){[data-beat-quest-gear-inv-open]{width:min-content;padding-inline:9px!important;white-space:normal!important;word-break:keep-all;line-height:1.15!important;text-align:center}}
+@container bqgearhd (max-width:262px){.mh-screen-head :is(h1,h2){visibility:hidden}}
 .mhqg .mhqg-hd{grid-area:1/1;padding-top:4px}
 .mhqg .mhqg-who,.mhqg .mhqg-tabs{grid-area:1/2;align-self:center;padding:0 var(--g) 0 0}
 .mhqg .mhqg-who button{min-height:46px}
