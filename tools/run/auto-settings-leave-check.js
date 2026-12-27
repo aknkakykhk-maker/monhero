@@ -72,7 +72,7 @@ const seed = () => {
     check('変更なし: 「遠征の編成へ」で窓を出さずに移る', await waitFor(POLICY, 'detached') && !(await has(SHEET)));
 
     // 遠征の編成 → 遠征 → ホーム と戻って、もう1度 AUTO設定を開く
-    const reopen = () => go(async () => { for (const w of ['遠征へ戻る', 'ホームへ戻る', 'AUTO設定', 'M/B管理']) if (await press(w)) return; }, POLICY);
+    const reopen = () => go(async () => { for (const w of ['遠征へ戻る', 'AUTO設定', 'ホームへ戻る', 'M/B管理']) if (await press(w)) return; }, POLICY);
 
     for (const [name, leave] of [['←', back], ['「遠征の編成へ」', toExpedition]]) {
       check(`${name}: AUTO設定をもう1度開ける`, await reopen());

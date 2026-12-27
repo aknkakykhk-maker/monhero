@@ -351,7 +351,9 @@ const xmasNovelThroughNormalize = (raw) => {
 const xmasNovelThroughLoad = async () => {
   try { return xmasNovelThroughNormalize(typeof storeGet === 'function' ? await storeGet(xmasNovelKeyOf(XMAS_NOVEL_THROUGH_KEY), null, false) : null); } catch (e) { return xmasNovelThroughNormalize(null); }
 };
-const xmasNovelThroughStore = async (v) => { try { await storeSet(xmasNovelKeyOf(XMAS_NOVEL_THROUGH_KEY), xmasNovelThroughNormalize(v), false); return true; } catch (e) { return false; } };
+// 書く前に端末の記録と合わせる。続きを書いた・消した結末だけ、この画面の物にする
+const xmasNovelMergeThrough = (base, mine, disk) => ({ v: 1, at: xmasNovelMergeMap(base && base.at, mine.at, disk.at, true) });
+const xmasNovelThroughStore = (v, sync = null) => xmasNovelWrite(xmasNovelKeyOf(XMAS_NOVEL_THROUGH_KEY), sync, v, xmasNovelThroughNormalize, xmasNovelMergeThrough);
 // 問いの窓を出してから、自動で答えを決めるまでの時間(ms)。問いと答えを読める長さにする
 const xmasNovelThroughWait = (skip, auto, len) => (skip ? 700 : Math.min(7000, (auto === 2 ? 1200 : 1800) + (Number(len) || 0) * (auto === 2 ? 35 : 60)));
 

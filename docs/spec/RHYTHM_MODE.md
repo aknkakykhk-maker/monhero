@@ -8767,6 +8767,14 @@ songId `the_kiosk_beat`。元の音源(mp3)とジャケットは `tools/art-sour
 - 45.156秒から減速し、選択の声で2度戻す。67.489秒からはキックの切れ目で4度止める。HELLは34.489秒から右手、87.822秒から左手が空中に回る見せ場を作った。
 - 終わりは音源に合わせて手で仕上げた。16分の格子番号1152と1158で2打、アナウンスの間は叩かず、1248〜1263で再開、1264（107.822秒）で終了。EASYは4分、NORMALとHARDは8分、EXPERTは4つごとに1音休み、MASTERは左右交互に16打、HELLは左手を空中に置いたまま右手と交互に16打。再生成時は声と残響を拾うため、最後の2打から先は仕上げ済みの譜面を参照する。
 
+### さよならの前に（sayonara_no_mae_ni・2026-12-26）
+
+5分25秒の曲を2分27秒に切ってつなぎ、頭に無音を1.3秒足した版。98.00 BPM、最初の拍は2196ms。自動のままではMASTERが236ノーツと薄いので、曲調を `pop` にし、`chartIntensity:'extreme'` と `masterDensity:1.3` を使う。`sustainScale` のEXPERT 0.93は、MASTERの帯の割合がEXPERTを下回らないため。3案から社長がMASTER Lv.26・387ノーツを選んだ。HELLはvariant 2、SINGULARITYは「切ない」と「夜の街」。作業の記録は `docs/progress/beat/sayonara-no-mae-ni-2026-12-26/`。
+
+### Burning Flower（burning_flower・2026-12-26）
+
+1番の掛け声まで残すB版。演奏開始の余白を2.1秒加え、132 BPM、最初の拍は2515ms。自動生成ではMASTERが200ノーツで、全難易度の密度が既存曲の下位5%を下回った。challengeFactor 1.20でMASTERが273ノーツになったが、最密4秒がEXPERTの25打を下回ったため、masterDensity 1.16で25打に合わせた。3案から選ばれたMASTER Lv.32・324ノーツを採用。HELLは空中と地上を行き来するvariant 1、SINGULARITYは「夜の街」と「激しい」を組み合わせる。
+
 ## departure! の作り直し（2026-12-26・台帳 r1226-115）
 
 - 登録の速さが 156.25 BPM で、音(176 BPM)とずれていた。`departure` は 176 BPM・拍の頭 876ms、`departure_short` は 176 BPM・拍の頭 899ms で全難易度を作り直した
@@ -8774,5 +8782,9 @@ songId `the_kiosk_beat`。元の音源(mp3)とジャケットは `tools/art-sour
 - **歯ごたえ(1回目の束・2026-12-27)**: 難しさは今と同じに(r1226-118)。`pandora_boss`(Stay With Me)は `challengeFactor:0.85`、`stay_with_me_short` は `challengeFactor:0.93`。どちらも今の Lv. との差が3以内になる値
 - **歯ごたえ(2回目の束・2026-12-27)**: 難しさは今と同じに(r1226-118)。`rhythm-chart-tune.js` で今の Lv. にいちばん近い組み合わせを選んだ。`sparkling_pink_overture` は `challengeFactor:1.08`、
   `kimimachi_loop` は `challengeFactor:1.08`・`masterDensity:1.15`、`erfolg` は `challengeFactor:1.18`・`chartIntensity:'strong'`、`mou_hitotsu_no_sekai_e` は `challengeFactor:0.93`。自動のままだと Erfolg の MASTER が Lv.31(今は40)まで軽くなる
+- **歯ごたえ(3回目の束・2026-12-27)**: 難しさは今と近いままに(r1226-118)。`datte_sukidamon` は `challengeFactor:0.93` のまま MASTER だけ `chartIntensityByDifficulty:'mild'`、`makutsu_no_senritsu` は `challengeFactor:0.97`(前は1.6)・`masterDensity:1.13`、
+  `wrath_of_the_thorn_king` は `challengeFactor:0.9`・`masterDensity:1.05`(4拍子・1拍3つ割りに直した。流れの配置も入れた)、`freedom_dive` は `challengeFactor:1.08`・MASTER だけ `'strong'`。どれも EASY〜MASTER の Lv. が今との差3以内になる値
+- **歯ごたえ(4回目の束・2026-12-27)**: 難しさは今と近いままに(r1226-118)。`eiki_boss`(綺季一閃 全編)は `challengeFactor:0.95`・`masterDensity:1.12`、`kiki_issen_short` は `challengeFactor:0.95`・`masterDensity:1.15`、
+  `senjou_no_shippuu` は `challengeFactor:1.05`・`masterDensity:1.12`、`atsu_cup_theme`(MF × ICHIKA MIX)は自動のまま NORMAL・HARD だけ `'mild'`。どれも EASY〜MASTER の Lv. が今との差3以内になる値
 - HELL の `variant` は 3 / 0。4通りのうち、測った Lv. が前と同じ 36 で、交差と届きにくい所が少ない物を選んだ
 - 比べた数字と見本: `docs/progress/beat/departure-remake-2026-12-26/README.md`

@@ -260,7 +260,9 @@ const lastResort=(chart,audio,difficulty,{keepTapShare=false}={})=>{
     actions:actions.sort((a,b)=>a.at-b.at).map(x=>({...x,at:Math.round(x.at)})),tapShare:+tapShare(chart.notes).toFixed(4)};};
 const uncrossMoved=chart=>{let removed=0;const HM=require('./rhythm-hand-model.js'),notes=chart.notes||[],holds=notes.filter(n=>n.type==='HOLD'),middle=((Number(chart.laneCount)===6?6:5)-1)/2;
   for(const note of notes){if(note.cross!==true)continue;
-    const covering=holds.filter(h=>h.grid<note.grid&&note.grid<=h.grid+(Number(h.durationGrids)||0));if(covering.length!==1)continue;
+    const covering=holds.filter(h=>h.grid<note.grid&&note.grid<=h.grid+(Number(h.durationGrids)||0));// 押さえている帯がもう無い(あとの段で帯が抜けた・スライドに替わった)なら、印だけが残っている(2026-12-26 さよならの前に)
+    if(!covering.length){delete note.cross;removed++;continue;}
+    if(covering.length!==1)continue;
     const holdLane=HM.noteTouchLane(covering[0]),noteLane=HM.noteTouchLane(note);
     if(!(holdLane<=middle?noteLane<holdLane:noteLane>holdLane)){delete note.cross;removed++;}}
   return removed;};
@@ -284,7 +286,9 @@ const finishAuthoring=(track,{dir=null,difficulties=['EASY','NORMAL','HARD','EXP
     const uncrossed=uncrossMoved(chart);
     // Rev.44: 位置の並べ直しで直らなかった所の最後の手段(ずらす → 抜く・MASTER のタップの割合)
     const last=lastResort(chart,audio,d,{keepTapShare});
-    if(moved||uncrossed||last.actions.length){
+    // 2026-12-27(Stay With Me short MASTER 966): 最後の手段が、押さえ中の交差を直すために反対側へずらした後にも、残った印を外す
+    const uncrossedLast=last.actions.length?uncrossMoved(chart):0;
+    if(moved||uncrossed||uncrossedLast||last.actions.length){
       // 位置を動かしたので、横フリックの向きを付け直す(自動修正と同じ決め方・MASTER だけ向きを持つ)
       if(d==='MASTER')assignSideFlickDirs(chart.notes,audio.timing);
       if(write){chart.handFinish={mode,moved,lastResort:{actions:last.actions,left:last.left}};fs.writeFileSync(file,JSON.stringify(chart,null,1)+'\n');}}
