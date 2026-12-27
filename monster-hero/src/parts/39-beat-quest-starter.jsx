@@ -8,6 +8,8 @@
 // このファイルは 39-beat-quest.jsx より先に読まれるので、上の段でほかのファイルの定数を使わない(関数の中だけで使う)
 const BEAT_QUEST_STARTER_KEY = 'mh_beat_quest_starter_v2'; // 体験版の再開で全員1から(12/17・_v1 は消さず読まないだけ。BEAT_QUEST_FRESH_NOTE)
 const BEAT_QUEST_STARTER_MATES = Object.freeze(['Tiger', 'Suezo', 'Mocchi']);
+// 選ぶ画面の1行の特徴(体験版の3体・点検 N8)。Lv1 のライフ・攻撃・素早さ・防御の並びと食い違わない事を beat-quest-starter-check.js が見る
+const BEAT_QUEST_STARTER_TRAIT = Object.freeze({ Mocchi: 'ライフと防御が高く、倒れにくい', Tiger: '攻撃が強く、最も速い', Suezo: '攻撃と防御のつり合いがよい' });
 const BEAT_QUEST_FEW_MUL = Object.freeze({ 1: 0.45, 2: 0.7 });
 // 選べる子: 武器を持てる子(技の名前が両方そろっている子)のうち、このモードの種族の表にいる子。表の並びのまま
 const beatQuestStarterChoices = () => {
@@ -64,27 +66,32 @@ const beatQuestStarterParty = (party, pick) => {
 };
 // 物語の台本の {pick}・{j1}・{j2}・{rest} と、行の出し分け(need)。data/assistants.js の beatQuestStoryLines が読む
 //   need: 'pick' … 相棒を選んだ後だけ / 'noPick' … 選ぶ前だけ / 'pickPixie' … 相棒がピクシー / 'notPickPixie' … それ以外
-const beatQuestStarterCast = () => {
+//   mon: 'pick:Tiger'・'j1:Suezo' … そのモンスターの時だけ('pick:other' = 中庭の3体のほか) / second: 'mimic'・'foe' … 今の戦いの2戦目が宝箱の時・そうでない時だけ(戦いの外の読み返しは foe)
+const beatQuestStarterCast = (no = 0) => {
   const st = typeof BEAT_QUEST_STORE !== 'undefined' ? BEAT_QUEST_STORE.get().starter : null;
   const nm = (sp) => (typeof beatQuestMonName === 'function' ? beatQuestMonName(sp) : sp);
-  if (!st) return { has: false, pickSp: '', pick: '相棒', j1: '仲間', j2: '仲間', rest: BEAT_QUEST_STARTER_MATES.map(nm).join('と') };
+  const run = typeof BEAT_QUEST_STORE !== 'undefined' && BEAT_QUEST_STORE.get().battle ? BEAT_QUEST_STORE.get().battle.run : null;
+  const second = run && run.story === no && Array.isArray(run.foes) && run.foes[1] && run.foes[1].kind === 'mimic' ? 'mimic' : 'foe';
+  if (!st) return { has: false, second, pickSp: '', pick: '相棒', j1: '仲間', j2: '仲間', rest: BEAT_QUEST_STARTER_MATES.map(nm).join('と') };
   const mates = beatQuestStarterMatesOf(st.pick);
   // 自分の隊の子は、付けた名前で呼ぶ(付けていない子は種族の名前)。中庭に残る子(rest)は隊にいないので種族の名前のまま
   const look = (BEAT_QUEST_STORE.get().party || {}).look || {}, own = (sp) => (look[sp] && look[sp].name) || nm(sp);
-  return { has: true, pickSp: st.pick, pick: own(st.pick), j1: own(mates[0]), j2: own(mates[1]), rest: BEAT_QUEST_STARTER_MATES.filter((sp) => sp !== st.pick).map(nm).join('と') };
+  return { has: true, second, pickSp: st.pick, j1Sp: mates[0], j2Sp: mates[1], pick: own(st.pick), j1: own(mates[0]), j2: own(mates[1]), rest: BEAT_QUEST_STARTER_MATES.filter((sp) => sp !== st.pick).map(nm).join('と') };
 };
 const beatQuestStarterLineOk = (l, c) => {
+  if (l && l.second && l.second !== (c.second || 'foe')) return false;
+  if (l && l.mon) { const [who, sp] = String(l.mon).split(':'), at = c.has ? c[`${who}Sp`] : ''; if (!at || (sp === 'other' ? BEAT_QUEST_STARTER_MATES.includes(at) : at !== sp)) return false; }
   const n = l && l.need; if (!n) return true;
   return n === 'pick' ? c.has : n === 'noPick' ? !c.has : n === 'pickPixie' ? c.pickSp === 'Pixie' : n === 'notPickPixie' ? c.pickSp !== 'Pixie' : true;
 };
 const beatQuestStarterFill = (s, c) => (typeof s === 'string' ? s.replace(/\{(pick|j1|j2|rest)\}/g, (_, k) => c[k]) : s);
-const beatQuestStarterApply = (lines) => {
-  const c = beatQuestStarterCast();
+const beatQuestStarterApply = (lines, cast) => {
+  const c = cast || beatQuestStarterCast();
   return (Array.isArray(lines) ? lines : []).filter((l) => beatQuestStarterLineOk(l, c)).map((l) => (l && (/\{(pick|j1|j2|rest)\}/.test(l.t || '') || /\{(pick|j1|j2|rest)\}/.test(l.fxText || '')) ? { ...l, t: beatQuestStarterFill(l.t, c), fxText: beatQuestStarterFill(l.fxText, c) } : l));
 };
 
 // ── 相棒を選ぶ画面(物語の途中に重ねる1画面・止め絵 DRAFT.md ①) ──
-// 開くのは beatQuestStarterAsk(onPick)。決めるのは下の「この相棒に決定」だけ(札を押しただけでは決まらない)
+// 開くのは beatQuestStarterAsk(onPick)。決めるのは下の「力を借りる」だけ(札を押しただけでは決まらない)
 const BEAT_QUEST_STARTER_ASK = (() => {
   let cb = null; let err = ''; const ls = new Set();
   return { get: () => cb, err: () => err, set: (f, e = '') => { cb = f; err = f ? String(e || '') : ''; ls.forEach((fn) => fn(cb)); }, subscribe: (fn) => { ls.add(fn); return () => ls.delete(fn); } };
@@ -93,7 +100,7 @@ const BEAT_QUEST_STARTER_ASK = (() => {
 const beatQuestStarterAsk = (onPick, err = '') => BEAT_QUEST_STARTER_ASK.set(onPick, err);
 const BEAT_QUEST_STARTER_CSS = `
 .mhbqs{position:fixed;inset:0;z-index:90;container:starter/size;overflow:hidden;background:#31291b;color:#302519}
-.mhbqs-bg{position:absolute;inset:0;background:#30291f url(images/story-bg/bq_castle_hall.jpg) center 37%/cover no-repeat;pointer-events:none}
+.mhbqs-bg{position:absolute;inset:0;background:#30291f url(images/story-bg/bq0_town_silent.jpg) center 37%/cover no-repeat;pointer-events:none}
 .mhbqs-layout{position:relative;height:100%;box-sizing:border-box;padding:calc(var(--mh-sa-top,0px) + 8px) max(8px,var(--mh-sa-right,0px)) calc(var(--mh-sa-bottom,0px) + 8px) max(8px,var(--mh-sa-left,0px));display:grid;grid-template:"title" auto "guide" auto "roster" minmax(0,1fr) "choice" auto/ minmax(0,1fr);gap:6px}
 .mhbqs h2{grid-area:title;justify-self:start;margin:0;padding:0 8px;color:#fff9e7;font:900 22px/1.45 serif;letter-spacing:.09em;text-shadow:0 1px 3px #21170d,0 0 5px #21170d}
 .mhbqs-hd{grid-area:guide;display:flex;align-items:center;gap:3px;max-width:34em;min-width:0}
@@ -138,17 +145,19 @@ const BEAT_QUEST_STARTER_CSS = `
 .mhbqs.few .mhbqs-card:last-child{border-bottom:0}
 .mhbqs.few .mhbqs-card .art{grid-area:art;width:100%;height:100%;min-height:0;aspect-ratio:auto;object-fit:contain}
 .mhbqs.few .mhbqs-card b{grid-area:name;align-self:end;font:900 20px/1.3 serif}.mhbqs.few .mhbqs-card .sk{grid-area:sk;font-size:13px;font-weight:700;color:#493720}
+.mhbqs.few .mhbqs-card .tr{display:block;word-break:auto-phrase;color:#7a3d1c}
+@media(max-height:640px) and (orientation:portrait){.mhbqs.few .mhbqs-card{column-gap:10px;padding-block:2px}.mhbqs.few .mhbqs-card .ex{display:none}.mhbqs.few .mhbqs-card .tr{font-size:12px;line-height:1.2}.mhbqs.few .mhbqs-card b{font-size:16px;line-height:1.1}.mhbqs.few .mhbqs-card [data-beat-quest-stats]{margin-top:1px}}
 .mhbqs.few .mhbqs-card [data-beat-quest-stats]{grid-area:st;align-self:start;margin-top:4px;max-width:150px!important}
 .mhbqs.few .mhbqs-card i{color:#574328!important}.mhbqs.few .mhbqs-card em{color:#2b2117!important;font-size:13px!important}
-.mhbqs.few .mhbqs-card .el{top:8px;left:8px}.mhbqs.few .mhbqs-card .el img,.mhbqs.few .mhbqs-card .el svg{width:28px;height:28px}
+.mhbqs.few .mhbqs-card .el{top:8px;left:8px;z-index:1}.mhbqs.few .mhbqs-card .art{translate:none!important}
 @container starter (min-aspect-ratio: 6/5){
 .mhbqs.few .mhbqs-layout{grid-template:"title guide" auto "roster roster" minmax(0,1fr) "choice choice" auto/auto minmax(0,1fr)}
 .mhbqs.few .mhbqs-grid{grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:minmax(0,1fr)}
-.mhbqs.few .mhbqs-card{column-gap:22px;border-bottom:0;border-right:1px solid #bda378}.mhbqs.few .mhbqs-card:last-child{border-right:0}
+.mhbqs.few .mhbqs-card{grid-template-columns:minmax(0,52%) minmax(0,1fr);column-gap:16px;padding:4px 6px;border-bottom:0;border-right:1px solid #bda378}.mhbqs.few .mhbqs-card .art{transform:scale(1.04);transform-origin:40% 60%}.mhbqs.few .mhbqs-card:last-child{border-right:0}
 .mhbqs.few .mhbqs-ft{align-self:end;padding:4px 10px}.mhbqs.few .mhbqs-ft .mhg-plate{margin:0}
 }
 @container starter (min-aspect-ratio: 6/5) and (max-width: 700px){
-.mhbqs.few .mhbqs-card{grid-template-columns:minmax(0,42%) minmax(0,1fr);column-gap:16px;padding:4px}.mhbqs.few .mhbqs-card b{font-size:16px;white-space:nowrap}.mhbqs.few .mhbqs-card .sk{font-size:11px;white-space:nowrap}
+.mhbqs.few .mhbqs-card{grid-template-columns:minmax(0,46%) minmax(0,1fr);column-gap:6px;padding:4px}.mhbqs.few .mhbqs-card b{font-size:16px;white-space:nowrap}.mhbqs.few .mhbqs-card .sk{font-size:11px;white-space:nowrap}
 }
 @container starter (min-aspect-ratio: 6/5){
 .mhbqs-layout{grid-template:"title guide" auto "roster choice" minmax(0,1fr)/minmax(0,1.45fr) minmax(0,1fr);padding:calc(var(--mh-sa-top,0px) + 6px) max(10px,var(--mh-sa-right,0px)) calc(var(--mh-sa-bottom,0px) + 6px) max(10px,var(--mh-sa-left,0px));align-items:center;gap:5px 10px}
@@ -157,6 +166,20 @@ const BEAT_QUEST_STARTER_CSS = `
 .mhbqs-ft{align-self:center;min-width:0;padding:8px 12px}.mhbqs-sel{flex-direction:column;gap:2px}.mhbqs-sel .art{width:100%;height:clamp(54px,28cqh,124px)}.mhbqs-sel .t{width:100%}.mhbqs-sel .none{padding:14px 0}.mhbqs-sel .n small{display:block}
 }
 `;
+// お話を続けて押している勢いのまま、選ぶ画面や名前・色の窓のボタンを押してしまわないように、開いてすぐは受け付けない
+//   0.5秒たって、指が0.35秒止まったら受け付ける(押し続けても4秒で開く)。それまではボタンを薄くする
+const useBeatQuestCalm = (key) => {
+  const [done, setDone] = React.useState(null);
+  React.useEffect(() => {
+    const t0 = Date.now(); let last = 0, id = 0; const on = () => { last = Date.now(); };
+    window.addEventListener('pointerdown', on, true);
+    const tick = () => { const n = Date.now(); if ((n - t0 >= 500 && n - last >= 350) || n - t0 >= 4000) { window.removeEventListener('pointerdown', on, true); setDone(key); } else id = setTimeout(tick, 50); };
+    id = setTimeout(tick, 50);
+    return () => { clearTimeout(id); window.removeEventListener('pointerdown', on, true); };
+  }, [key]);
+  return done === key;
+};
+const BeatQuestCalmGuard = ({ calm }) => (calm ? null : <div data-beat-quest-calm aria-hidden="true" style={{ position: 'fixed', inset: 0, zIndex: 32500, background: 'transparent', touchAction: 'none' }} />);
 const BeatQuestStarterHost = () => {
   // 関数は React の state にそのまま入れない(更新の関数として呼ばれてしまう)。包んで持つ
   const [box, setBox] = React.useState(() => ({ cb: BEAT_QUEST_STARTER_ASK.get(), err: BEAT_QUEST_STARTER_ASK.err() }));
@@ -167,6 +190,7 @@ const BeatQuestStarterHost = () => {
 const BeatQuestStarterPick = ({ onPick, err = '', onQuit }) => {
   const [el, setEl] = React.useState('all');
   const [sel, setSel] = React.useState('');
+  const calm = useBeatQuestCalm('pick');
   const listRef = React.useRef(null);
   const choices = beatQuestStarterOffer(), few = choices.length <= 3; // few … 体験版の大きい札3枚(能力は札の中・下はボタンだけ)
   const shown = choices.filter((sp) => el === 'all' || beatQuestStarterElOf(sp) === el);
@@ -175,22 +199,23 @@ const BeatQuestStarterPick = ({ onPick, err = '', onQuit }) => {
   const sp = sel ? beatQuestSpeciesOf(sel) : null;
   const stats = sel ? beatQuestStatsAtLv(sel, 1) : null;
   return (
-    <div data-beat-quest-starter className={`mhbqs${few ? ' few' : ''}`} role="dialog" aria-label="相棒を選ぶ">
+    <div data-beat-quest-starter className={`mhbqs${few ? ' few' : ''}`} role="dialog" aria-label="力を貸してくれるモンスターを選ぶ" data-calm={calm ? undefined : 'wait'}>
+      <BeatQuestCalmGuard calm={calm} />
       <style>{BEAT_QUEST_STARTER_CSS}</style>
       <div className="mhbqs-bg" aria-hidden="true" />
       <div className="mhbqs-layout">
-      <h2>相棒を選ぶ</h2>
-      <div className="mhbqs-hd"><img src="images/story-guests/takt_face.webp" alt="" draggable={false} /><p data-beat-quest-starter-err={err ? '' : undefined}><i>タクト</i>{err || 'いっしょに行く1体を、好きに選んでください'}</p></div>
+      <h2>だれの力を借りる？</h2>
+      <div className="mhbqs-hd"><img src="images/story-guests/takt_face.webp" alt="" draggable={false} /><p data-beat-quest-starter-err={err ? '' : undefined}><i>タクト</i>{err || (few ? '残りの2体も、あとで力を貸してくれます' : '地下へいっしょに来てもらうのは、どなたにしますか？')}</p></div>
       <div className="mhbqs-roster">
       {few ? null : <SegSwitch data-beat-quest-starter-el items={beatQuestPickElItems()} value={el} onChange={chooseEl} style={{ display: 'flex', width: '100%' }} />}
       <div ref={listRef} className="mhbqs-list">
         <div className="mhbqs-grid">
           {shown.map((x) => (
             <button key={x} type="button" data-beat-quest-starter-card={x} className="mhbqs-card" aria-pressed={sel === x} onClick={() => setSel(x)}>
-              <span className="el"><BeatQuestElementIcon el={beatQuestStarterElOf(x)} size={16} /></span>
+              <span className="el"><BeatQuestElementIcon el={beatQuestStarterElOf(x)} size={few ? 34 : 16} /></span>
               <BeatQuestBody m={{ sp: x }} size={200} className="art" />
               <b>{beatQuestMonName(x)}</b>
-              {few ? <><small className="sk">必殺 {beatQuestSpeciesOf(x).skillName}</small><BeatQuestStatRow s={beatQuestStatsAtLv(x, 1)} /></> : null}
+              {few ? <><small className="sk">{BEAT_QUEST_STARTER_TRAIT[x] ? <span className="tr">{BEAT_QUEST_STARTER_TRAIT[x]}</span> : null}<span className="ex">必殺 {beatQuestSpeciesOf(x).skillName}</span></small><BeatQuestStatRow s={beatQuestStatsAtLv(x, 1)} /></> : null}
             </button>
           ))}
         </div>
@@ -206,7 +231,7 @@ const BeatQuestStarterPick = ({ onPick, err = '', onQuit }) => {
             </div>
           ) : <p className="none">未選択</p>}
         </div>}
-        <PlateButton data-beat-quest-starter-go disabled={!sel} onClick={() => { if (sel) onPick(sel); }}>この相棒に決定</PlateButton>
+        <PlateButton data-beat-quest-starter-go disabled={!sel} onClick={() => { if (sel) onPick(sel); }}>力を借りる</PlateButton>
         {err && onQuit ? <button type="button" data-beat-quest-starter-quit onClick={onQuit} className="mhbqs-quit">戻る</button> : null}
       </div>
       </div>
@@ -321,6 +346,7 @@ const BEAT_QUEST_RESET_KEYS = Object.freeze([
   'mh_beat_quest_party_v2', 'mh_beat_quest_best_v2', 'mh_beat_quest_story_v2', 'mh_beat_quest_tutorial_v2', 'mh_beat_quest_starter_v2',
   'mh_beat_quest_weapons_v2', 'mh_beat_quest_wield_v2', 'mh_beat_quest_wield_sub_v2',
   'mh_beat_quest_weapons_v3', 'mh_beat_quest_wield_v3', 'mh_beat_quest_combo_v1', // 武器と技の作り直し・合体技の覚え書き(12/24・39-beat-quest-arm.jsx・39-beat-quest-combo.jsx)
+  'mh_beat_quest_resume_v1', // 途中で閉じた話の続き(12/27・39-beat-quest-resume.jsx)
   'mh_beat_quest_farm_v1', // 周回で拾ったかけらなど(12/24・39-beat-quest-farm.jsx)
   'mh_beat_quest_story_equip_v1', // 物語・修行だけの新しい付け方(旧版の装備4件は引き続き残す)
   'mh_beat_quest_bag_v2', 'mh_beat_quest_bag_loadout_v2', 'mh_beat_quest_bag_book_v2', 'mh_beat_quest_bag_armor_v2',
@@ -354,7 +380,9 @@ const BeatQuestResetDebug = () => {
 };
 
 // ── 名前と染め(⑦・社長 12/15「最初に選んだモンスターや途中加入のモンスターの名前を変えさせて。染色も。ストーリー中加入はそういう流れを作って」) ──
-// 相棒を選んだ直後と、物語で仲間が加わった直後に「名前を付ける」→「色を染める」を1回ずつ(タクトが促す・どちらも飛ばしてよい)。
+// 物語で心が通って仲間になった所(第1〜3話の終わりのお話の lookHere の行の後・社長 12/27 r1226-218・237)で「名前を付ける」→「色を染める」を1回ずつ(どちらも飛ばしてよい)。
+//   まだ聞いていない印は隊の保存の look の ask(2 名前から・1 色だけ)。相棒を選んだ時・仲間が入った時に付け、窓が済んだら外す。
+//   印の無い記録(前の流れで、選んだ直後にもう聞いた人)には出さない。窓の前に閉じた人には、次の話を始める時に続きを出す
 //   あとからは入口・クエストの画面のマスモン(レーンの子を押した窓)からいつでも変えられる。
 //   保存は隊の保存の look(しまい場所ごと・39-beat-quest.jsx の beatQuestNormalizeLook)。名前は育てた子と同じ12字まで。染めはマスモンの染め(部位ごと)と同じ色の id
 const BEAT_QUEST_LOOK_ASK = (() => {
@@ -366,13 +394,27 @@ const beatQuestLookAsk = (opts) => BEAT_QUEST_LOOK_ASK.set(opts || null);
 // 物語の中で、入った子を1体ずつ(名前 → 染め)。全部済んだら done。隊に入っていない子(書けなかった)は飛ばす
 // 名前の窓の案内の文を語のまとまりで折る(| が折ってよい所)。320幅で「ま／しょう」のように語尾だけが次の行へ落ちないように(体験版の通し点検 2026-12-18)
 const beatQuestLookChunks = (t) => String(t || '').split('|').map((x, i) => <span key={i} style={{ display: 'inline-block' }}>{x}</span>);
+// まだ名前と色を聞いていない子。no … その話で仲間になる子だけ(第1話 相棒・第2話 1体目・第3話 2体目)/ before … その話より前に仲間になった子(聞く前に閉じた人)
+const beatQuestLookDue = ({ no = 0, before = 0 }) => {
+  const s = BEAT_QUEST_STORE.get(), st = s.starter; if (!st) return [];
+  const look = (s.party && s.party.look) || {};
+  return [st.pick, ...beatQuestStarterMatesOf(st.pick)].filter((sp, i) => look[sp] && look[sp].ask && (no ? i + 1 === no : i + 1 < before));
+};
+const beatQuestLookAskMark = (party, sps, v = 2) => { const look = { ...((party && party.look) || {}) }; sps.forEach((sp) => { look[sp] = { ...(look[sp] || {}), ask: v }; }); return { ...party, look }; };
+// 窓が1つ済むたびに、聞いた分の印を外す(名前だけ済んだら色だけ残す)
+const beatQuestLookAskDone = (sp, step) => BEAT_QUEST_STORE.update((s) => {
+  const cur = s.party && s.party.look && s.party.look[sp]; if (!cur || !cur.ask) return null;
+  if (step === 'name') return cur.ask === 2 ? { party: beatQuestLookAskMark(s.party, [sp], 1) } : null;
+  const { ask: _a, ...rest } = cur, look = { ...s.party.look }; if (Object.keys(rest).length) look[sp] = rest; else delete look[sp];
+  return { party: beatQuestNormalizeParty({ ...s.party, look }) };
+});
 const beatQuestLookAskStory = (sps, kind, done) => {
   const st = typeof BEAT_QUEST_STORE !== 'undefined' ? BEAT_QUEST_STORE.get() : null;
   const keys = (sps || []).filter((sp) => st && st.party.members.some((m) => beatQuestMemberKey(m) === sp));
   const next = (i) => {
     if (i >= keys.length) { done(); return; }
-    const nm = beatQuestMonName(keys[i]);
-    beatQuestLookAsk({ key: keys[i], steps: ['name', 'dye'], lead: kind === 'pick' ? `${nm}に、|名前を付けて|あげましょう` : `仲間になった${nm}にも、|名前を|付けますか？`, onDone: () => next(i + 1) });
+    const nm = beatQuestMonName(keys[i]), left = ((st.party.look || {})[keys[i]] || {}).ask === 1;
+    beatQuestLookAsk({ key: keys[i], steps: left ? ['dye'] : ['name', 'dye'], lead: st.starter && keys[i] === st.starter.pick ? '相棒に、|名前を付けて|あげましょう' : `仲間になった${nm}にも、|名前を|付けますか？`, onStep: (step) => { void beatQuestLookAskDone(keys[i], step); }, onDone: () => next(i + 1) });
   };
   next(0);
 };
@@ -386,6 +428,7 @@ const beatQuestSetLook = (key, patch) => BEAT_QUEST_STORE.update((s) => {
   return { party: beatQuestNormalizeParty({ ...s.party, look }) };
 });
 const BEAT_QUEST_LOOK_CSS = `
+[data-calm=wait] .row button,[data-calm=wait] .mhbql-dye-ft button{opacity:.3!important}.mhbql .row button,.mhbql-dye-ft button{transition:opacity .2s}
 .mhbql,.mhbql-dye,[data-beat-quest-look-custom]{--bql-paper:#f6ecd5}
 .mhbql,.mhbql-dye{--bql-way:#595a40 url(images/story-bg/bq_field_gate.webp) center/cover}
 .mhbql{position:fixed;inset:0;z-index:31500;container:look/size;display:flex;align-items:center;justify-content:center;padding:calc(var(--mh-sa-top,0px) + 10px) max(10px,var(--mh-sa-right,0px)) calc(var(--mh-sa-bottom,0px) + 10px) max(10px,var(--mh-sa-left,0px));background:var(--bql-way);color:#342b1d}
@@ -398,6 +441,8 @@ const BEAT_QUEST_LOOK_CSS = `
 .mhbql .row,.mhbql-dye-ft{align-self:stretch;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);gap:6px;flex:none}
 .mhbql .mhbql-skip,.mhbql-dye-ft .mhbql-skip,.mhbql .mhg-plate,.mhbql-dye-ft .mhg-plate,[data-beat-quest-look-custom] .mhbql-custom-acts button{height:48px;min-height:48px;padding:1px 4px;min-width:0;border:10px solid transparent;border-image:url('images/ui/beat-quest-battle/battle-btn.png') 24 fill/11px;border-radius:0;background:transparent;box-shadow:none;color:#fff9e6;text-shadow:0 1px #302619;font:bold 13px/1.35 sans-serif}
 .mhbql .mhg-plate,.mhbql-dye-ft .mhg-plate,[data-beat-quest-look-custom] .mhbql-custom-acts button:last-child{border-image:url('images/ui/beat-quest-battle/battle-btn-act.png') 32 fill/14px}
+/* 並べた2つのボタンは、上の端・下の端・高さをそろえる(社長 12/26) */
+.mhbql .row>button,.mhbql .row>.mhg-plate,.mhbql-dye-ft>button,.mhbql-dye-ft>.mhg-plate{height:50px!important;min-height:50px!important;margin:2px 2px 5px!important;box-sizing:border-box}
 .mhbql .mhg-plate:disabled{border-image:url('images/ui/beat-quest-battle/battle-btn-disabled.png') 24 fill/12px;color:#b5ad9a;opacity:1}.mhbql .mhg-plate::before,.mhbql-dye-ft .mhg-plate::before{display:none}
 .mhbql .row button:focus-visible,.mhbql-dye-ft button:focus-visible,.mhbql-dye [data-dye-sheet] button:focus-visible,[data-beat-quest-look-custom] button:focus-visible{outline:2px solid #373c6a;outline-offset:-3px}
 .mhbql .row .mhg-plate:focus-visible,.mhbql-dye-ft .mhg-plate:focus-visible,.mhbql-dye [data-dye-alpha-step]:focus-visible,[data-beat-quest-look-custom] [data-custom-color-step]:focus-visible,[data-beat-quest-look-custom] .mhbql-custom-acts button:last-child:focus-visible{outline-color:#ffdfa4}
@@ -461,10 +506,11 @@ const BeatQuestLookFlow = ({ opts, onEnd }) => {
   const m = (st.party.members.find((x) => beatQuestMemberKey(x) === opts.key)) || { sp: opts.key };
   const base = beatQuestMonName(m.sp), now = m.name || base;
   const [i, setI] = React.useState(0); const step = opts.steps[i];
+  const calm = useBeatQuestCalm(`${opts.key}|${step}`);
   const [name, setName] = React.useState(now);
   const [colors, setColors] = React.useState(() => (Array.isArray(m.colors) ? [...m.colors] : []));
   const [custom, setCustom] = React.useState(null); // { idx, h, s, v }
-  const next = () => { if (i + 1 < opts.steps.length) setI(i + 1); else onEnd(); };
+  const next = () => { if (typeof opts.onStep === 'function') opts.onStep(step); if (i + 1 < opts.steps.length) setI(i + 1); else onEnd(); };
   const saveName = () => { const n = beatQuestLookName(name); if (n && n !== now) void beatQuestSetLook(opts.key, { name: n }); next(); };
   const saveDye = () => { void beatQuestSetLook(opts.key, { colors }); next(); };
   // 知らない段・染めの部品が無いときは飛ばす(描いている途中で state を変えない)
@@ -475,7 +521,7 @@ const BeatQuestLookFlow = ({ opts, onEnd }) => {
   const lead = opts.lead ? <div className="hd"><img src="images/story-guests/takt_face.webp" alt="" draggable={false} /><p><i>タクト</i>{beatQuestLookChunks(opts.lead)}</p></div> : null;
   if (step === 'name') {
     return (
-      <div data-beat-quest-look="name" className="mhbql" role="dialog" aria-modal="true" aria-label="名前を付ける"><style>{BEAT_QUEST_LOOK_CSS}</style>
+      <div data-beat-quest-look="name" data-calm={calm ? undefined : 'wait'} className="mhbql" role="dialog" aria-modal="true" aria-label="名前を付ける"><style>{BEAT_QUEST_LOOK_CSS}</style><BeatQuestCalmGuard calm={calm} />
         <div className="box">
           {lead}
           <h2>名前を付ける</h2>
@@ -496,11 +542,12 @@ const BeatQuestLookFlow = ({ opts, onEnd }) => {
   const nm = beatQuestLookName(name) || now;
   return (<>
     <style>{BEAT_QUEST_LOOK_CSS}</style>
-    <div className="mhbql-dye">
+    <BeatQuestCalmGuard calm={calm} />
+    <div className="mhbql-dye" data-calm={calm ? undefined : 'wait'}>
     <DyeTabbedSheet plainTitle baseId={m.sp} src={src} name={nm} colors={colors} title={`${nm}を染める`} aria-label={`${nm}を染める`}
       onChange={(idx, c) => setColors((prev) => { const n = [...prev]; n[idx] = c; return n; })}
       onCustom={(idx) => { const p = typeof _parseCustomColorId === 'function' ? _parseCustomColorId(colors[idx]) : null; setCustom({ idx, h: p && p.h != null ? p.h : 210, s: p && p.s != null ? p.s : 0.7, v: p && p.v != null ? p.v : 0.7 }); }}
-      note={opts.lead ? <div className="mhbql-dye-lead"><img src="images/story-guests/takt_face.webp" alt="" draggable={false} /><span>色も好きに染められます(あとからでも変えられます)</span></div> : null}
+      note={opts.lead ? <div className="mhbql-dye-lead"><img src="images/story-guests/takt_face.webp" alt="" draggable={false} /><span>戻ってきた色の光で、好きな色に染められます(あとからでも変えられます)</span></div> : null}
       footer={<div data-beat-quest-look="dye" className="mhbql-dye-ft">
         <button type="button" data-beat-quest-look-skip className="mhbql-skip" onClick={next}>{opts.lead ? '今は染めない' : 'キャンセル'}</button>
         <PlateButton data-beat-quest-look-ok onClick={saveDye}>この色に決定</PlateButton>

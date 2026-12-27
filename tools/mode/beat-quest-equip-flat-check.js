@@ -64,6 +64,7 @@ const all = [['quest', [...Q.BEAT_QUEST_GEAR_BASES, ...Q.adventureGear]], ['dung
   // 装備ランクの付いていない前の品は、レア度に合わせた絵(伝説なのにいちばん地味な絵にしない・r1226-295)
   for (const [base, suf] of [['plain_charm', 'N'], ['metronome', 'U'], ['gamble_ring', 'R'], ['mu_horn', 'L'], ['cursed_mask', 'L']]) assert(Q.beatQuestArmorArtOf({ uid: 'o_' + base, base, from: 'quest' }).endsWith(`-${suf}.webp`), `前の品の絵がレア度と合わない: ${base}`);
   assert.notEqual(Q.beatQuestArmorArtOf({ uid: 'p1', base: 'plain_sword', from: 'quest' }), Q.beatQuestArmorArtOf({ uid: 'p2', base: 'drum_stick', from: 'quest' }), '腕章と小太鼓が同じ絵');
+  { const own = ['wood_shield', 'heavy_shield', 'plain_sword', 'combo_gauntlet', 'twin_bell', 'bell_charm', 'hold_staff', 'plain_charm', 'feather_charm'].map((base) => Q.beatQuestArmorArtOf({ uid: 'q_' + base, base, from: 'quest' }).replace(/-\w+\.webp$/, '')); assert.equal(new Set(own).size, own.length, `ちがう品が同じ絵(r1226-295・325): ${own}`); }
   assert.equal(Q.beatQuestArmorArtOf({ uid: 'd', base: Q.RHYTHM_DUNGEON_GEAR_BASES[0].id, from: 'dungeon', rarity: 'N' }), '', 'ダンジョンの品は形の表を使わない');
   for (const id of Object.keys(Q.BEAT_QUEST_ARMOR_FORM_OF)) assert(formed.includes(id), `防具の形の表に、無い品・腕胸お守り楽器でない品がある: ${id}`);
   console.log(`OK 防具の形: ${formed.length}品が枠の5形のどれかに入り、絵(枠×形×位 Ⅰ〜Ⅹ)がある`);
