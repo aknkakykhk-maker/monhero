@@ -2476,7 +2476,7 @@ const RhythmTapTest=({song,difficulty,settings:settingsIn,bestRecord,monsterEntr
   const [songIntro,setSongIntro]=useState(()=>introRing&&!tutorial&&!calibrating&&!lineAdjust&&!(dungeon&&dungeon.quest)&&rhythmSongIntroVisible(settings)?{key:0,short:!multi&&rhythmSongIntroLastKey===`${song.songId}|${difficulty.id}`,skippable:!multi}:null);
   const songIntroRef=useRef(null);
   // 曲の音がまだ届かないときの窓(2026-12-22 総点検 5番「音が読めないと演奏画面から出られない」)。読み込みは裏で続け、届けば閉じて始まる
-  const [audioWait,setAudioWait]=useState(false),audioWaitTimerRef=useRef(0);
+  const [audioWait,setAudioWait]=useState(false),audioWaitTimerRef=useRef(0),audioSlowRef=useRef(false); // audioSlowRef … 決めた長さを待っても曲が届いていない(読み込み中にポーズを押して窓を出しただけの時は false)
   const stopAudioWait=()=>{clearTimeout(audioWaitTimerRef.current);audioWaitTimerRef.current=0;setAudioWait(false);};
   // 幕が実際に描かれたフレームの時刻を記録し、最短はそこから数える(2026-10-21 社長「最低3秒は幕が見えてから3秒」)。
   //   読み込みが重いと、上げる処理から幕が描かれるまでに 0.6秒ほどかかり、見えている時間が短くなっていた。
@@ -3935,7 +3935,7 @@ if(RHYTHM_PERF.enabled)RHYTHM_PERF.tick(performance.now()-perfTickStart,perfTick
     };
     if(typeof requestAnimationFrame==='function')requestAnimationFrame(()=>work());else setTimeout(work,16);
   });
-  const beginRun=async startBestValue=>{if(startLockRef.current)return;startLockRef.current=true;if(typeof MH_SCREEN_TRAIL!=='undefined')MH_SCREEN_TRAIL.push('play','start:'+String(song&&song.songId||'').slice(0,24));const generation=++generationRef.current;disposeRun();rhythmSongPrepSignal(true,song.songId);setLifeDownCount(0);setView({...initialView(),status:'loading'});hudRef.current.set(rhythmHudInitial());sceneMarkRef.current='';/* サビの光の印は画面の部品に付く。部品は演奏ごとに作り直されるので、覚えている印も戻す(戻さないと、もう1度遊んだ時の始まりだけ背景が明るい) */if(dungeon&&dungeon.quest&&dungeon.quest.turn&&typeof beatQuestPlayRestart==='function')beatQuestPlayRestart(dungeon.quest);stopAudioWait();audioWaitTimerRef.current=setTimeout(()=>{if(mountedRef.current&&generation===generationRef.current)setAudioWait(true);},RHYTHM_AUDIO_SLOW_MS);
+  const beginRun=async startBestValue=>{if(startLockRef.current)return;startLockRef.current=true;if(typeof MH_SCREEN_TRAIL!=='undefined')MH_SCREEN_TRAIL.push('play','start:'+String(song&&song.songId||'').slice(0,24));const generation=++generationRef.current;disposeRun();rhythmSongPrepSignal(true,song.songId);setLifeDownCount(0);setView({...initialView(),status:'loading'});hudRef.current.set(rhythmHudInitial());sceneMarkRef.current='';/* サビの光の印は画面の部品に付く。部品は演奏ごとに作り直されるので、覚えている印も戻す(戻さないと、もう1度遊んだ時の始まりだけ背景が明るい) */if(dungeon&&dungeon.quest&&dungeon.quest.turn&&typeof beatQuestPlayRestart==='function')beatQuestPlayRestart(dungeon.quest);stopAudioWait();audioSlowRef.current=false;audioWaitTimerRef.current=setTimeout(()=>{if(mountedRef.current&&generation===generationRef.current){audioSlowRef.current=true;setAudioWait(true);}},RHYTHM_AUDIO_SLOW_MS);
 const normalAudio=async()=>{const audio=await Audio_.startRhythmTrack(song.bgmTrackId,settings.bgmVolume,{autoStart:false,chunked:song.chunkAudio===true,...(questAtMs>0?{atMs:questAtMs}:{}),...(rankTrial?{atMs:rankTrialAtMs,skipCrashSong:true}:{})});return audio;};
 /* 曲が始まる前の幕。読み込みと同時に上げ、カウントダウンの前で閉じる(RHYTHM_SONG_INTRO_MS)。
    チュートリアル・タイミング調整は曲を見せる場面ではないので出さない */
@@ -4164,8 +4164,9 @@ scheduleTick();};
   const restart=()=>{const startBest=runRef.current?.startBest;if(startBest)beginRun(startBest);};
   // ダンジョンの演奏をやめると、その回の潜りが終わる。1回確かめてから帰還する(2026-12-22 総点検194番)
   const abort=()=>{++generationRef.current;startLockRef.current=false;stopAudioWait();disposeRun();onExit();};
-  // 曲を読めない・届かない窓から戻る。レイドとダンジョンだけ、曲が一度も始まっていないことを伝える(使った回数を減ったままにしないため)
-  const abortNoSong=()=>{if(!(raidPlay||(dungeonRef.current&&!dungeonRef.current.quest))||songStartedOnceRef.current){abort();return;}++generationRef.current;startLockRef.current=false;stopAudioWait();disposeRun();onExit({noSong:true});};
+  // 曲を読めない・届かない窓から戻る。レイド・ダンジョン・マルチでは、曲が一度も始まっていないことを伝える(使った回数を減ったままにしない・マルチで途中でやめた扱いにしないため)
+  // マルチは、読めなかった時と、RHYTHM_AUDIO_SLOW_MS を待っても届かない時だけ(読み込み中にポーズを押してすぐ戻ると、曲選びのやり直しに使えてしまう)
+  const abortNoSong=()=>{const lost=view.status==='error'||audioSlowRef.current;if(!(raidPlay||(multi&&lost)||(dungeonRef.current&&!dungeonRef.current.quest))||songStartedOnceRef.current){abort();return;}++generationRef.current;startLockRef.current=false;stopAudioWait();disposeRun();onExit({noSong:true});};
   // 音を取り直す。待っている回は番号を進めて捨てる(あとから届いても鳴らさない)
   const retryAudio=()=>{++generationRef.current;startLockRef.current=false;beginRun(bestRecord);};
   // ageMs … 入力イベントが起きてから処理されるまでの遅れ(rhythmInputAgeMs)。判定に使う曲の時刻から差し引く。
