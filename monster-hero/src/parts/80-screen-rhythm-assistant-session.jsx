@@ -4,7 +4,67 @@
 // 助手は masuId を 'as:<助手id>' にして見分ける。回数・控えはマスモンと同じ mh_rhythm_buddy_v1(控えに kind・assistantId を足す)。
 // ★公開の印 RELEASE_FLAGS.rhythmAssistantSession の後ろ(rhythmAssistSessionEnabled)
 
-// 保存の窓口(作りはマスモンの RHYTHM_BUDDY_STORE と同じ。33-rhythm-buddy.jsx の rhythmBuddyMakeStore)
+// ---- 保存の窓口の作り(マスモンの RHYTHM_BUDDY_STORE・助手の RHYTHM_ASSIST_SESSION_STORE が使う) ----
+// 読み書きは1本の列に並べ、同時に書いて片方が消えることを防ぐ。読むときは必ず正規化する
+// 呼んだ1回を払う・返すときの保存。entries を全部書けたら true、1つでも書けなければ全部を前の値へ戻して 'save'
+const rhythmBuddySaveTogether = async (entries) => ((await saveStoredValuesOrRollback(entries, storeGet, msxSetOrThrow)) ? true : 'save');
+const rhythmBuddyMakeStore = (storeKey, normalize) => {
+  let state = normalize(null);
+  let kept = null; // 最後に読んだ・書いた中身。save が書けなかったとき、ここへ戻す
+  let loaded = false;
+  let chain = Promise.resolve();
+  const listeners = new Set();
+  const emit = () => listeners.forEach((fn) => { try { fn(state); } catch (_) { /* 画面側の失敗で保存を止めない */ } });
+  const read = async () => {
+    try { kept = await storeGet(storeKey, null); state = normalize(kept); } catch (_) { /* 読めなければ既定値のまま */ }
+    loaded = true;
+  };
+  const api = {
+    get: () => state,
+    load() {
+      chain = chain.then(async () => {
+        await read();
+        emit();
+      });
+      return chain;
+    },
+    // fn(いまの状態) → 次の状態。null を返したら何もしない。戻り値の Promise は保存まで待つ(結果は fn の戻り値)
+    update(fn) {
+      let out = null;
+      chain = chain.then(async () => {
+        if (!loaded) await read();
+        const next = fn(state);
+        if (!next) return;
+        out = normalize(next);
+        state = out; kept = out;
+        try { await storeSet(storeKey, state); } catch (_) { /* 保存できなくても遊びは続ける */ }
+        emit();
+      });
+      return chain.then(() => out);
+    },
+    // 払う・返すとき用の update。端末に書けたときだけ状態を進める(書けなければ前のまま)。
+    //   saver(entries) … 券も一緒に動くとき、60-app.jsx の consumeBuddyTicket・refundBuddyTicket へ渡して、控えと券をひとまとまりで書く
+    //   戻り値: true / false(fn が null を返した・券が無い)/ 'save'(書けなかった)
+    save(fn, saver = rhythmBuddySaveTogether) {
+      let out = false;
+      chain = chain.then(async () => {
+        if (!loaded) await read();
+        const next = fn(state);
+        if (!next) return;
+        const after = normalize(next);
+        try { out = await saver([{ key: storeKey, before: kept, next: after }]); } catch (_) { out = 'save'; }
+        if (out !== true) return;
+        state = after; kept = after;
+        emit();
+      });
+      return chain.then(() => out);
+    },
+    subscribe(fn) { listeners.add(fn); return () => listeners.delete(fn); },
+  };
+  return api;
+};
+
+// 助手とのセッションの保存の窓口
 const RHYTHM_ASSIST_SESSION_STORE = rhythmBuddyMakeStore(RHYTHM_ASSIST_SESSION_KEY, rhythmAssistSessionNormalize);
 const useRhythmAssistSessionState = () => {
   const [state, setState] = React.useState(() => RHYTHM_ASSIST_SESSION_STORE.get());

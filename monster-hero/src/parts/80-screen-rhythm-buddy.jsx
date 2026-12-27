@@ -4,7 +4,7 @@
 // 「相棒」という呼び名は使わない)。コードの名前(rhythmBuddy…)は作りはじめのまま。
 // 保存は新しいキー RHYTHM_BUDDY_KEY だけ。マスモン本体の保存には触れない。セッション券の枚数は本体(60-app)が持ち、props で受け取る
 
-// 保存の窓口(作りは 33-rhythm-buddy.jsx の rhythmBuddyMakeStore)
+// 保存の窓口(作りは 80-screen-rhythm-assistant-session.jsx の rhythmBuddyMakeStore。このファイルより先に読まれる)
 const RHYTHM_BUDDY_STORE = rhythmBuddyMakeStore(RHYTHM_BUDDY_KEY, rhythmBuddyNormalize);
 
 // ---- 呼んだ1回ごとの控え(2026-10-09・ユーザー指示「1曲も始まらなければ返す」。計算は 33-rhythm-buddy.jsx) ----
