@@ -31,6 +31,7 @@ const wav = (path0, L) => { const n = L.length, b = Buffer.alloc(44 + n * 2); b.
       put('mh_breeder_name', 'ブリーダー'); put('mh_breeder_icon', 'Mocchi'); for (const k of ['mh_onboarded', 'mh_tutorial_seen_v1', 'mh_battle_tutorial_seen_v1', 'mh_battle_tutorial_guide_shown_v1', 'mh_masu_migrated', 'mh_inherited_unique_level_compensation_v1', 'mh_first_battle_done_v1', 'mh_rhythm_tutorial_seen_v1', 'mh_quick_rhythm_intro_seen_v1', 'mh_quick_rhythm_bg_seen_v1']) put(k, true);
       put('mh_inherited_unique_level_compensation_pending_v1', false); put('mh_monster_roster', ['Suezo', 'Golem', 'Tiger', 'Ham', 'Pixie', 'Monol', 'Oboro', 'Mocchi']); localStorage.setItem('mh_beat_quest_preview_proto', '1'); });
     if (E.REC) await page.addInitScript(TAP);
+    if (E.VOL) await page.addInitScript((v) => { const [se, bgm] = v.split(','); localStorage.setItem('mh_se_volume', se); localStorage.setItem('mh_bgm_volume', bgm || se); }, E.VOL); // VOL=100 … 目盛りを替えて録る(VOL=34,0 なら効果音34・曲0)
     for (const s of ['eventStorySeed', 'updateNoticeSeed', 'loginBonusDoneSeed', 'oneTimeNoticeSeed']) await page.addInitScript(seeds[s]());
     await page.goto(`http://localhost:${PORT}/monster-hero/index.html`, { waitUntil: 'domcontentloaded' });
     for (let i = 0; i < 100 && !(await page.locator('.mh-home-player').count()); i++) { await page.getByRole('button', { name: /TAP TO START|トップ画面へ進む/ }).first().click({ timeout: 300 }).catch(() => {}); await page.waitForTimeout(200); }
