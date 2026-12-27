@@ -1,6 +1,6 @@
 // 助手ライフの家の最初の画面「今のふたり」(56-assistant-life-now.jsx・印 assistantLifeNowHouse)を、本物の画面で確かめる。
-//   node tools/assistant/life-now-house-check.js [--shots <置き場>] [--sizes tate,yoko,small,semi,pc] [--2x]
-//   ① 主ボタンと押す物が、送らずに全部見える(縦390・横844・縦320)。字が枠からはみ出さない・押す所は 44px 以上
+//   node tools/assistant/life-now-house-check.js [--shots <置き場>] [--sizes tate,notch,yoko,small,semi,pc] [--2x]
+//   ① 主ボタンと押す物が、送らずに全部見える(縦390・切り欠きのある縦390・横844・縦320)。字が枠からはみ出さない・押す所は 44px 以上
 //   ② 2人・3人・1人(部屋/外)・寝ている夜・だれもいない・初めての人で、絵の人数と主ボタンの言葉が合う
 //   ③ 押した先: 贈る = その2人への贈る窓 / 話す・誘う = だれの部屋へ行くか / 次の写真 = 2人のアルバム / 手紙 = フレンド / みんなの部屋 = 家の断面図 → 戻る / 2人を見る = 場面
 //      みんなの部屋は、縦では家が下の札までの高さいっぱい(上下に空の帯を残さない)
@@ -10,7 +10,7 @@
 const http = require('http'), path = require('path'), fs = require('fs');
 const root = path.resolve(__dirname, '..', '..');
 const argv = process.argv.slice(2), opt = (n, d) => { const i = argv.indexOf(n); return i >= 0 ? argv[i + 1] : d; };
-const SHOTS = opt('--shots', ''), SIZES = { tate: [390, 844], yoko: [844, 390], small: [320, 568], semi: [667, 375], pc: [1280, 800] };
+const SHOTS = opt('--shots', ''), SAFE = { notch: { top: 47, bottom: 34 } }, SIZES = { tate: [390, 844], notch: [390, 844], yoko: [844, 390], small: [320, 568], semi: [667, 375], pc: [1280, 800] };
 let failed = 0;
 const check = (n, ok, d = '') => { console.log(`${ok ? 'OK' : 'NG'}: ${n}${d ? ` — ${d}` : ''}`); if (!ok) failed += 1; };
 const REST = { momosuke: { doing: 'battle', place: 'battle' }, atsu: { doing: 'idle', place: 'home', reason: 'lonely' }, kyuko: { doing: 'read', place: 'library' } };
@@ -32,6 +32,7 @@ const STATES = [
 (async () => {
   let chromium; try { ({ chromium } = require('playwright')); } catch { console.log('SKIP: playwright が無い'); return; }
   const { quietBootSeed, updateNoticeSeed, oneTimeNoticeSeed } = require('../boot/quiet-boot-seed');
+  const { setSafeArea } = require('../browser/stable-shot');
   const { MIME, STORY_IDS, INTRO_KEYS, seed, toHome, waitFaces, finishTalk } = require('./life-browser-shared');
   const server = http.createServer((req, res) => {
     const file = path.join(root, decodeURIComponent(req.url.split('?')[0]).replace(/^\/+/, ''));
@@ -47,6 +48,7 @@ const STATES = [
     const [width, height] = SIZES[size];
     const ctx = await browser.newContext({ viewport: { width, height }, deviceScaleFactor: argv.includes('--2x') ? 2 : 1, reducedMotion: 'reduce' });
     const page = await ctx.newPage(); page.errs = [];
+    if (SAFE[size] && !await setSafeArea(ctx, page, SAFE[size])) throw new Error('切り欠きを効かせられない');
     page.on('pageerror', e => page.errs.push(String(e.message || e).slice(0, 160)));
     await page.clock.setFixedTime(at(15));
     await page.addInitScript(() => { window.__mhSupabaseStubbed = ['assistant_life_friend']; localStorage.setItem('mh_assistant_life_ui_v2', 'true'); window.__mhKeepRoomFold = true; });
@@ -89,6 +91,8 @@ const STATES = [
     const place = document.querySelector('[data-lfn-place]'); // 夜の窓が描いてある絵は、夜のほかは昼の窓をかぶせる
     if (place && place.dataset.lfnPlace === 'cardroom' && !!document.querySelector('[data-lfn-day-window]') !== (place.dataset.look !== 'night')) bad.push('窓の外が時刻と合わない');
     const go = document.querySelector('.lfn-go');
+    // 縦の絵は、画面の高さの4分の1より低くしない。切り欠きのある iPhone で150px(18%)になり、助手がとても小さく出た(2026-12-27)
+    if (innerHeight > innerWidth && s.height < innerHeight * 0.24) bad.push(`絵が低い ${Math.round(s.height)}px`);
     return { bad: [...new Set(bad)], who: who.length + document.querySelectorAll('[data-alu-scene] [data-assistant-life-roomview]').length, go: go.innerText.split('\n')[0], scene: Math.round(s.height) };
   };
   // 押せる物の一覧(目印の名前)。今までの家にあって、新しい画面(+「みんなの部屋」)に無い物が無いかを突き合わせる
@@ -100,6 +104,18 @@ const STATES = [
       await put(page, s); await shot(page, size, s[0]);
       const m = await page.evaluate(measure);
       check(`①② ${size} ${s[0]}: 押す物が全部見える・${s[3]}人・「${s[4]}」`, !m.bad.length && m.who === s[3] && m.go === s[4], [...m.bad, `${m.who}人`, m.go, `絵の高さ ${m.scene}`].join(' / '));
+    }
+    // ①-2 ほかの縦の大きさ(ブラウザの帯の分だけ低い画面・大きいスマホ)でも、2人の時に絵が低くならず、押す物が全部見える
+    if (size === 'tate' || size === 'notch') {
+      const low = [];
+      // 切り欠きなし … ブラウザの中(帯の分だけ低い)と Android / 切り欠きあり … ホーム画面から開いた iPhone の大きさ
+      const more = size === 'tate' ? [[360, 640], [375, 667], [390, 664], [390, 740], [412, 785], [412, 915], [430, 932]] : [[375, 812], [393, 852], [402, 874], [412, 915], [430, 932], [440, 956]];
+      for (const [w, h] of more) {
+        await page.setViewportSize({ width: w, height: h }); await page.waitForTimeout(1000); await put(page, STATES[0]); await shot(page, size, `vp-${w}x${h}`);
+        const m = await page.evaluate(measure); if (m.bad.length) low.push(`${w}×${h}: ${m.bad.join('・')}`);
+      }
+      check(`①-2 ${size} ほかの縦の大きさ${more.length}つでも、絵が低くならず、押す物が全部見える`, !low.length, low.join(' / '));
+      await page.setViewportSize({ width: SIZES[size][0], height: SIZES[size][1] }); await page.waitForTimeout(1000);
     }
     const press = (sel) => page.locator(sel).first().click({ timeout: 15000 }).catch(e => { throw new Error(`押せない ${sel}: ${String(e.message).split('\n')[0]}`); }), see = (sel) => page.locator(sel).first().waitFor({ state: 'visible', timeout: 15000 }).then(() => true, () => false);
     await page.clock.setFixedTime(at(15)); await put(page, STATES[0]);
@@ -125,7 +141,7 @@ const STATES = [
     const band = await page.evaluate(() => { const s = document.querySelector('[data-alu-scene]').getBoundingClientRect(), a = document.querySelector('.mhl-house').getBoundingClientRect(); return [Math.round(a.top - s.top), Math.round(s.bottom - a.bottom)]; });
     const cut = await page.evaluate(() => [...document.querySelectorAll('.mhl-room :is(.tag,.bb) b')].filter(b => { const p = b.parentElement.getBoundingClientRect(), r = document.createRange(); r.selectNodeContents(b); const t = r.getBoundingClientRect(); return t.height > p.height + 2 || t.width > p.width + 2; }).map(b => b.textContent));
     check(`③ ${size} みんなの部屋: 札と吹き出しの字が切れない`, !cut.length, cut.join(' / '));
-    if (['tate', 'small'].includes(size)) check(`③ ${size} みんなの部屋: 家の上と下に空の帯が無い`, band.every(v => v >= -1 && v <= 16), `上 ${band[0]}px・下 ${band[1]}px`);
+    if (['tate', 'notch', 'small'].includes(size)) check(`③ ${size} みんなの部屋: 家の上と下に空の帯が無い`, band.every(v => v >= -1 && v <= 16), `上 ${band[0]}px・下 ${band[1]}px`);
     await press('[data-lfn-rooms-back]'); check(`③ ${size} みんなの部屋 → 家の断面図 → 戻る`, ok && await see('[data-lfn="now"]'));
     await press('[data-assistant-life-today-act="talk"]'); ok = await see('[data-lfn-pick="kiki"]'); await shot(page, size, 'pick'); await press('[data-lfn-pick="kiki"]');
     check(`③ ${size} 話す → だれと → ききの部屋`, ok && await see('[data-assistant-life-room-sheet="kiki"]')); await press('[data-assistant-life-roomview-close]');
@@ -145,7 +161,7 @@ const STATES = [
     const lost = (await p0.evaluate(PRESS)).filter(n => !mine.includes(n)); check(`⑤ ${size} 今までの家で押せた物が、新しい画面でも全部押せる`, mine.length > 5 && !lost.length, lost.join(' '));
     check(`④ ${size} 印が切なら今までの家`, await p0.locator('[data-lfn], .lfn-panel').count() === 0 && await p0.locator('[data-assistant-life-room]:visible').count() === 8 && await p0.locator('[data-alu-goal-kind]').count() === 4); await p0.context().close();
   };
-  try { await Promise.all(opt('--sizes', 'tate,yoko,small,semi,pc').split(',').map(s => run(s).catch(e => check(`${s} 最後まで動く`, false, String(e.message).split('\n')[0])))); }
+  try { await Promise.all(opt('--sizes', 'tate,notch,yoko,small,semi,pc').split(',').map(s => run(s).catch(e => check(`${s} 最後まで動く`, false, String(e.message).split('\n')[0])))); }
   finally { await browser.close(); server.close(); }
   console.log(failed ? `\nNG ${failed}件` : '\nすべてOK'); process.exit(failed ? 1 : 0);
 })().catch(e => { console.error(e); process.exit(1); });

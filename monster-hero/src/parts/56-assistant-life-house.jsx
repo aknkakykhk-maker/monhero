@@ -605,6 +605,8 @@ function AssistantLifeHouseArt({ width, land: landIn, look, rooms, metSet, onOpe
   const [shownN, setShownN] = React.useState(items.length);
   const boardKey = items.length ? `${width}|${items[0].t}|${items[0].text}` : '';
   const [longKey, setLongKey] = React.useState(null), noTime = !!boardKey && longKey === boardKey;
+  // 縦いっぱいの家(「みんなの部屋」)は2件。2件めの下の端が板に入りきらない時は1件にする
+  const twoKey = extra && lh > 80 && items[1] ? `${boardKey}|${lh}|${items[1].text}` : '', [oneKey, setOneKey] = React.useState(null), two = !!twoKey && oneKey !== twoKey;
   React.useLayoutEffect(() => {
     const el = boardRef.current; if (!el) return;
     const w = el.clientWidth;
@@ -613,6 +615,8 @@ function AssistantLifeHouseArt({ width, land: landIn, look, rooms, metSet, onOpe
     // 狭い画面で2行に入りきらない文は、時刻を外して入れる(時刻は押して開く掲示板に出る)
     const p = typed ? el.querySelector('[data-assistant-life-board-item]') : null;
     if (p && !noTime && p.scrollHeight > p.clientHeight + 1) setLongKey(boardKey);
+    const q = two ? el.querySelectorAll('[data-assistant-life-board-item]')[1] : null;
+    if (q && q.offsetTop + q.offsetHeight > el.clientHeight - 2) setOneKey(twoKey);
   });
   const restN = Math.max(0, total - Math.min(shownN, items.length));
   return (
@@ -630,7 +634,7 @@ function AssistantLifeHouseArt({ width, land: landIn, look, rooms, metSet, onOpe
           <button type="button" ref={boardRef} className="mhl-board text-left" data-assistant-life-board onClick={onBoard} style={{ width: Math.min(width * (land ? (typed ? (width <= 320 ? (rf ? .515 : .575) : .5) : .42) : .52), typed ? 280 : 240) }} aria-label="今日あったことを全部見る">
             {/* 型に載せた家は字が 11px。見出しは「›」だけにして1件だけ出す(全部は下の「今日あったこと」の札と、押して開く掲示板で読める) */}
             <b className="flex items-center gap-1">{rf ? <>今日あったこと</> : <>📌 今日あったこと</>}{typed ? <span className="ml-auto">›</span> : null}{!typed && items.length > 0 && <span className="mhl-board-more" data-assistant-life-board-more={restN}>{restN > 0 ? `ほか${restN}件 ›` : '全部 ›'}</span>}</b>
-            {items.length ? items.slice(0, lh > 80 && extra ? 2 : land || typed ? 1 : 2).map((x, i) => <p key={i} data-assistant-life-board-item><AssistantLifeChunks text={`${noTime ? '' : `${x.t} `}${assistantLifeBoardShort(x.text, land ? 2 : 1)}`}/></p>) : <p><AssistantLifeChunks text={typed ? '👀 見ると ここに残ります' : '👀 見守ると ここに残ります'}/></p>}
+            {items.length ? items.slice(0, two ? 2 : land || typed ? 1 : 2).map((x, i) => <p key={i} data-assistant-life-board-item><AssistantLifeChunks text={`${noTime ? '' : `${x.t} `}${assistantLifeBoardShort(x.text, land ? 2 : 1)}`}/></p>) : <p><AssistantLifeChunks text={typed ? '👀 見ると ここに残ります' : '👀 見守ると ここに残ります'}/></p>}
           </button>
           <div className="mhl-door" style={{ left: width * (land ? .62 : .66), height: lh - 14 }}/>
           <span className="absolute text-[24px]" style={{ left: width * (land ? .62 : .66) + 46, bottom: 6 }} aria-hidden="true">🛋️</span>

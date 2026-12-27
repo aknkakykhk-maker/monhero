@@ -139,6 +139,7 @@ const check = (name, ok, detail = '') => { console.log(`${ok ? 'OK' : 'NG'}: ${n
       await page.locator('[data-assistant-life-profile-close]').first().click().catch(() => {}); await page.waitForTimeout(500);
       await page.locator('[data-assistant-life-house-profile-back]').first().click({ timeout: 2000 }).catch(() => {}); await page.waitForTimeout(400);
       await page.locator('[data-assistant-life-icon="home"], [data-assistant-life-icon="house"]').first().click({ timeout: 2000 }).catch(() => {}); await page.waitForTimeout(500);
+      await openRooms(page); // 居間の掲示板は「みんなの部屋」の家の絵の中(2026-12-27 r1226-160)
       const sm = await page.evaluate(() => { const b = document.querySelector('[data-assistant-life-board]'); if (!b) return null; const its = [...b.querySelectorAll('[data-assistant-life-board-item]')]; const cut = its.filter(p => { const r = document.createRange(); r.selectNodeContents(p); return r.getBoundingClientRect().bottom > p.getBoundingClientRect().bottom + 1 || p.scrollHeight > p.clientHeight + 1 || p.getBoundingClientRect().bottom > b.getBoundingClientRect().bottom - b.clientTop + 1; }).length; /* 3つめ: 板の下で字が切れる */ return { n: its.length, cut, text: its.map(x => x.textContent).join(' | ') }; });
       check(`${T}⑤ 家の小さな掲示板の文が、言葉の途中で切れない`, !!sm && sm.cut === 0, JSON.stringify(sm));
       await page.locator('[data-assistant-life-board]').screenshot({ path: path.join(shotDir, `taste-board-small-${w}.png`) }).catch(() => {});

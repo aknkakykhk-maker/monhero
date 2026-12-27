@@ -87,9 +87,10 @@ function AssistantLifeNowHouse({ land, life, ids, metSet, look, peerSt, nameOf, 
   const [album, setAlbum] = React.useState(null);
   const friend = useAssistantLifeFriendState();
   // 最初の画面は「絵+押す物」でいっぱいにし、下(more)は送ると出る。続きがある事が分かるように、次の見出し(今日の目標)を下の端に少しだけのぞかせる
-  const panelRef = React.useRef(null), [panelH, setPanelH] = React.useState(0);
-  React.useLayoutEffect(() => { const el = panelRef.current; if (!el) return undefined; const f = () => setPanelH(el.offsetHeight); f(); const ro = new ResizeObserver(f); ro.observe(el); return () => ro.disconnect(); }, [view]);
-  const { w, h } = useAssistantLifeViewSize(), roster = !first && h >= (w > h ? 600 : 740);
+  const panelRef = React.useRef(null), [panelH, setPanelH] = React.useState(0), [mainH, setMainH] = React.useState(0);
+  React.useLayoutEffect(() => { const el = panelRef.current, main = el && el.parentElement; if (!el) return undefined; const f = () => { setPanelH(el.offsetHeight); setMainH(main.clientHeight); }; f(); const ro = new ResizeObserver(f); ro.observe(el); ro.observe(main); return () => ro.disconnect(); }, [view]);
+  // 8人の顔の並びは、並べても絵の高さが220pxほど残る時だけ。縦は、切り欠き・下のメニュー・タブを引いた、中身を置ける高さで決める(画面の高さで決めると、切り欠きのある iPhone で助手が小さくなる・2026-12-27)
+  const { w, h } = useAssistantLifeViewSize(), roster = !first && (w > h ? h >= 600 : mainH >= 672);
   const cast = assistantLifeNowCast(life, ids, unwatched, { away: awayFriend, ok: partnerOk }), one = cast.kind === 'solo' ? cast.ids[0] : null;
   const count = cast.ids.length, name = cast.kind === 'empty' ? 'みんなおでかけ中' : assistantLifeTypedGroupName(cast, nameOf);
   const place = cast.kind === 'empty' ? '助手の家' : cast.sleep ? 'おやすみ中' : cast.place === 'home' ? (one ? '部屋' : `${nameOf(assistantLifeHostOf(cast.ids))}の部屋`) : assistantLifePlaceShow(cast.place);
