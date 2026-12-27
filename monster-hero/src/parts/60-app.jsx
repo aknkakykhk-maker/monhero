@@ -7403,17 +7403,34 @@ function MonsterHeroGame() {
     }
     return { music, amb, cues: rows[bq0Step]?.bq0Se || null };
   })();
-  // 父の回想(社長 12/18 選択「第1・2章の2つを先に」): 第1・2章の話の行に bq0Se があれば、第0章の音の合図だけを鳴らす(環境音・曲はその話のまま・新しい音は足さない)
-  const bq0MemoryRoute = !bq0AudioRoute && /^bq_ch\d+_ep\d+_(start|end|end1|end2|read|pre|post|gift|mid|plaza)$/.test(String(eventReplay?.id || '')) && typeof beatQuestLiveStoryOf === 'function';
-  const bq0MemoryCues = bq0MemoryRoute ? (beatQuestLiveStoryOf(eventReplay.id)?.script?.[eventReplay.step]?.bq0Se || null) : null;
-  const bq0Amb = bq0Sound?.amb || 'none', bq0Cues = bq0Sound?.cues || bq0MemoryCues;
+  // 第1章からの話: 行の bgm(音を消す印も)・bq0Amb(場所の音)・bq0Se(1回の音)を読む。第1章の行には 39-beat-quest-story-sound.jsx の表が付ける(2026-12-27 r1226-274)
+  //   父の回想(社長 12/18)の音の合図も、同じ bq0Se。回想の一覧から読む時(bq_ch1_ep1 など)も同じに鳴らす
+  const bq0MemoryRoute = !bq0AudioRoute && /^bq_ch\d+_ep\d+/.test(String(eventReplay?.id || '')) && typeof beatQuestLiveStoryOf === 'function';
+  const bqStorySound = (() => {
+    if (!bq0MemoryRoute) return null;
+    const list = eventReplay.debug ? eventReplayAllList() : eventReplayList();
+    const ev = list.find(x => x.id === eventReplay.id) || beatQuestLiveStoryOf(eventReplay.id);
+    const rows = (ev && eventScriptForPlayer(ev.script, rhythmEventStorySeen)) || [];
+    let music = null, amb = 'none';
+    for (let i = 0; i <= eventReplay.step && i < rows.length; i++) {
+      if (typeof rows[i]?.bgm === 'string') music = rows[i].bgm;
+      if (typeof rows[i]?.bq0Amb === 'string') amb = rows[i].bq0Amb;
+    }
+    return { music, amb, cues: rows[eventReplay.step]?.bq0Se || null };
+  })();
+  const bq0MemoryCues = bqStorySound?.cues || null;
+  const bqHushRef = useRef(false); bqHushRef.current = (bq0Sound || bqStorySound)?.music === '__silence_bgm__'; // お話が環境音だけの場面か(「次へ」の音を小さくする)
+  // お話を流していない間は、地図で選んでいる場所の音(まだ曲の戻っていない場所だけ)
+  const bqSceneAmb = gameState === 'RHYTHM_QUEST' && !eventReplay && typeof beatQuestSceneAmb === 'function' ? beatQuestSceneAmb() : 'none';
+  const bq0AmbRoute = bq0AudioRoute || bq0MemoryRoute || gameState === 'RHYTHM_QUEST';
+  const bq0Amb = bq0Sound?.amb || bqStorySound?.amb || bqSceneAmb, bq0Cues = bq0Sound?.cues || bq0MemoryCues;
   useEffect(() => {
-    if (!bq0AudioRoute || typeof Audio_ === 'undefined') return;
+    if (!bq0AmbRoute || typeof Audio_ === 'undefined') return;
     const set = () => { void Audio_.nvAmbient(document.hidden || !audioOn ? 'none' : bq0Amb); };
     set();
     document.addEventListener('visibilitychange', set);
     return () => { document.removeEventListener('visibilitychange', set); void Audio_.nvAmbient('none'); };
-  }, [bq0AudioRoute, bq0Amb, audioOn]);
+  }, [bq0AmbRoute, bq0Amb, audioOn]);
   useEffect(() => {
     if ((!bq0AudioRoute && !bq0MemoryCues) || !bq0Cues || !audioOn || typeof Audio_ === 'undefined') return;
     let live = true;
@@ -7441,6 +7458,7 @@ function MonsterHeroGame() {
         }).catch(() => {});
       });
       if (cue === 'whistle') file('se-xmas-wind-whistle', -9);
+      if (typeof BEAT_QUEST_CUE_SE !== 'undefined' && BEAT_QUEST_CUE_SE[cue]) BEAT_QUEST_CUE_SE[cue].forEach(([name, db, ms]) => later(ms, () => file(name, db)));
       if (cue === 'sing') stops.push(Audio_.playBeatQuestPrologueVocal(wanted));
     }
     const stop = () => {
@@ -7458,7 +7476,7 @@ function MonsterHeroGame() {
     const list = eventReplay.debug ? eventReplayAllList() : eventReplayList();
     // ビートクエストの物語を遊びの途中で流す台本(bq_ch1_ep<番号>_start / _end)は一覧に無いので 80-screen-rhythm-quest.jsx から引く(r1213-005 曲を付けた)
     const ev = list.find(x => x.id === eventReplay.id) || (typeof beatQuestLiveStoryOf === 'function' ? beatQuestLiveStoryOf(eventReplay.id) : null);
-    if (bq0Sound?.music === '__silence_bgm__') return '__silence_bgm__';
+    if ((bq0Sound || bqStorySound)?.music === '__silence_bgm__') return '__silence_bgm__';
     return eventScriptBgmAt(ev && eventScriptForPlayer(ev.script, rhythmEventStorySeen), eventReplay.step);
   })();
   // 台本の行の bgmFadeOut:true … その行のあいだに音を下げきる(終わりの札と同じ 2.5秒。次の行で戻す)。
@@ -7500,7 +7518,8 @@ function MonsterHeroGame() {
     if (eventLineBgm) return eventLineBgm;
     if (eventBgmScene) return bgmArrangementWithEventDefault(bgmArrangement, eventBgmScene);
     // ビートクエストの画面は、場面(クエストの画面・地図・戦いの合間)ごとのビートクエストの曲(r1213-005・39-beat-quest.jsx の BEAT_QUEST_BGM)
-    //   装備の画面は null(入口と同じ曲を続ける・下の BGM_STATE_MAP の RHYTHM_QUEST へ進む・社長 12/15)
+    //   入口まとめ(RHYTHM_HUB・ビートクエストが開いている端末だけの画面)も、クエストの画面・装備の画面と同じ曲で続ける(r1226-274)
+    if (state === 'RHYTHM_HUB' && typeof BEAT_QUEST_BGM !== 'undefined') return BEAT_QUEST_BGM.home;
     if (state === 'RHYTHM_QUEST' && typeof beatQuestBgmKey === 'function') { const bq = beatQuestBgmKey(); if (bq) return bq; }
     // 試合の画面の上は、BGMアレンジの「バトル」の曲(閉じたら下の決め方へ戻る)
     if (battleBgmOverlay) return (typeof battleBgmOverlay === 'string' && typeof BGM_TRACK_BY_ID !== 'undefined' && BGM_TRACK_BY_ID[battleBgmOverlay]) ? battleBgmOverlay : (bgmArrangement.battle || DEFAULT_BGM_ARRANGEMENT.battle);
@@ -7597,6 +7616,7 @@ function MonsterHeroGame() {
   const bgmPreloadKeys = (state, currentWave) => {
     const keys = [];
     const add = (key) => { if (typeof key === 'string' && key && !key.startsWith('__') && !keys.includes(key)) keys.push(key); };
+    if (state === 'RHYTHM_QUEST' && typeof beatQuestBgmNext === 'function') add(beatQuestBgmNext()); // 戦いの曲
     if (BGM_PRELOAD_BATTLE_STATES.includes(state)) add(bgmKeyForState('BATTLE', 1, null, false, false, false));
     // WAVE9は中ボス戦、WAVE10はボス戦で曲が変わる。そのひとつ手前のWAVEで読んでおく
     const w = Number(currentWave);
@@ -7648,6 +7668,8 @@ function MonsterHeroGame() {
     }
     // AUTO中の「BGMなし」はSE設定を触らず、BGMだけ止める。
     if (key === '__silence_bgm__') {
+      // ビートクエストの地図・お話で環境音だけになる所は、すっと下げて消す
+      if (audioOn && (gameState === 'RHYTHM_QUEST' || bq0MemoryRoute)) { beatQuestBgmPlayedRef.current = null; void Audio_.fadeOutBGM(BEAT_QUEST_BGM_FADE_MS); return; }
       Audio_.stopBGM();
       return;
     }
@@ -7711,6 +7733,7 @@ function MonsterHeroGame() {
   // モンヒロサクセスの画面も裏の音を止める印が立つので、ボタンの音は fgSe で鳴らす(立てたままだとモンサクのボタンが全部無音だった・2026-11-19 点検 Q-1-3)
   quickAnywhereSeQuietRef.current = (quickAnywhereScreenOpen && !cardScreenOpen) || successScreenOpen;
   useEffect(() => { Audio_.setBgmVolume(bgmVolume); }, [bgmVolume]);
+  useEffect(() => { if (typeof beatQuestSetSongVolume === 'function') beatQuestSetSongVolume(rhythmSettings.bgmVolume); }, [rhythmSettings.bgmVolume]); // 技を選ぶ間の戦いの曲は、演奏の曲と同じ目盛りで(r1226-335)
   // 「音が出ないとき」を開いているあいだだけ、出口の状態と実際に出ている音を見張る。
   // 閉じたら必ず止める(鳴らしているあいだ中ずっと測り続けない)
   useEffect(() => {
@@ -8156,7 +8179,7 @@ function MonsterHeroGame() {
       if (Audio_.uiTap) {
         const kind = uiSeKindOf(btn);
         if (kind === 'none') return;   // 専用の音を自分で鳴らすボタン(data-ui-se="none")。二重に鳴らさない
-        Audio_.uiTap(kind);
+        Audio_.uiTap(kind, false, bqHushRef.current && Audio_.quietTapDb && btn.closest('[data-event-story]') ? Audio_.quietTapDb() : 0);
         if (kind === 'tap') {
           const before = document.querySelectorAll(UI_SE_WINDOW).length;
           setTimeout(() => { if (document.querySelectorAll(UI_SE_WINDOW).length > before) Audio_.uiTap('open'); }, 60);

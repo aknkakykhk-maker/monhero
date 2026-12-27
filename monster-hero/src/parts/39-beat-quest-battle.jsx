@@ -3173,6 +3173,7 @@ const BeatQuestBattle = ({ st, onBack, onPlay, onLapMap = null }) => {
     if (b.over && b.run && b.run.ended) { BEAT_QUEST_TURN_LIVE.back = false; if (typeof BEAT_QUEST_SCENE_SEEN.onEnd === 'function') BEAT_QUEST_SCENE_SEEN.onEnd(); return; } // 遠征の終わり: 合計の札は結果の画面が出す
     if (!beatQuestPolishOn() && !sceneEx) setTotal(true); if (BEAT_QUEST_TURN_LIVE.back) { BEAT_QUEST_TURN_LIVE.back = false; setEntering(true); } };
   const notesReady = !!(now && !b.over && !sceneWant && !scene && !total);
+  React.useLayoutEffect(() => { beatQuestSetChoosing(notesReady); return () => beatQuestSetChoosing(false); }, [notesReady]); // 技を選ぶ間だけ、戦いの曲を演奏と同じ大きさに
   // 次の演奏の曲を先に読む。技の場面の間は取り寄せだけ、選ぶ画面になったら広げる
   React.useEffect(() => { beatQuestSongWarm(b, !notesReady); }, [notesReady, sceneKey]);
   const noteToken = `${sceneKey}|${b.round}|${now ? now.who + ':' + now.i : ''}`;
