@@ -2176,6 +2176,7 @@ const BeatQuestForceNote = ({ lv, no = 0, party, starter, equip }) => {
 };
 // 修行の場を開いた時の Lv: 推奨の総合力が、いまのチーム総合力を超えない、いちばん高い Lv。無ければ、その場所のいちばん低い Lv(窓口 12/26)。数え方は出発の前の札(BeatQuestForceNote)と同じ
 const beatQuestTrainStartLv = (levels, power) => { if (!power) return levels[0]; let at = levels[0]; for (const lv of levels) if (beatQuestForceNeed(lv, power.size, beatQuestForceGot(power.arms, lv)) <= power.now) at = lv; return at; };
+const BEAT_QUEST_MAP_AT = { v: '' }; // 次に地図を開いた時に選んでおく所。'train' … 開いている修行(負けた後の「修行の場へ」)。1回で消える
 const BeatQuestMapScreen = ({ tier, party, trainDaily, adventureEquip, starter, last, onBack, onLap = null, onGear = null }) => {
   const farm = BEAT_QUEST_STORE.get().farm, lapOn = !!onLap && beatQuestLapOn();
   const trainLeft = useBeatQuestTrainDailyLeft(trainDaily);
@@ -2218,6 +2219,14 @@ const BeatQuestMapScreen = ({ tier, party, trainDaily, adventureEquip, starter, 
   const map = beatQuestMapOf(ch ? ch.chapter : 1);
   // 初めに選ぶのは、まだクリアしていない開いた話(未開放なら第1話、全部クリアなら最後の話)。番号は通し
   const firstSel = () => { const eps = ch ? ch.episodes.map((e) => base + e.no) : []; const n = p ? (eps.find((no) => beatQuestStoryOpenNo(p, no) && !p.cleared.includes(no)) || (eps.every((no) => p.cleared.includes(no)) ? eps[eps.length - 1] : eps[0])) : null; return n ? { ep: n } : null; };
+  // 「修行の場へ」で来た時: いまの章から前へさかのぼり、開いている修行のうち、いちばん先の物を選んだ形で開く(通し点検 N30)
+  React.useEffect(() => {
+    if (!p || BEAT_QUEST_MAP_AT.v !== 'train') return; BEAT_QUEST_MAP_AT.v = '';
+    for (let c = beatQuestStoryCurrentChapter(p); c >= 1; c--) {
+      const open = beatQuestMapOf(c).nodes.filter((n) => n.train && beatQuestTrainOpen(p, beatQuestTrainSpot(n.train))); if (!open.length) continue;
+      setChPick(c); setSel({ train: open[open.length - 1].train }); return;
+    }
+  }, [p]);
   const inCh = (c) => !!(c && (c.ep ? map.nodes.some((n) => n.ep === c.ep) : map.nodes.some((n) => n.train === c.train)));
   const cur = (inCh(sel) && sel) || firstSel();
   const done = p && ch ? ch.episodes.filter((e) => p.cleared.includes(base + e.no)).length : 0;
@@ -4208,7 +4217,7 @@ const BeatQuestRunResult = ({ st, story, firstMode, onMap, onGear }) => {
         {!pending.length && spot && run.trainLv ? <PlateButton thin data-beat-quest-train-again disabled={!trainLeft && !st.farm.ticket} onClick={() => { void beatQuestTrainBegin(spot, b.tier, run.trainLv, run.trainFocus, run.seed); }}>{!trainLeft && st.farm.ticket ? (wide ? `チケットでもう一度（×${st.farm.ticket}）` : <>もう一度<small>チケット×{st.farm.ticket}</small></>) : wide ? `もう一度（残り${trainLeft}回）` : <>もう一度<small>残り{trainLeft}回</small></>}</PlateButton> : null}
         {!pending.length ? (won
           ? <PlateButton data-beat-quest-close onClick={() => close(fromMap ? onMap : null)}>{fromMap ? '地図へ ▶' : '戻る ▶'}</PlateButton>
-          : <PlateButton data-beat-quest-close onClick={() => close(onMap)}>{noTrainingYet ? (firstMode ? '戻る ▶' : '地図へ ▶') : '修行の場へ ▶'}</PlateButton>) : null}
+          : <PlateButton data-beat-quest-close onClick={() => { BEAT_QUEST_MAP_AT.v = noTrainingYet ? '' : 'train'; close(onMap); }}>{noTrainingYet ? (firstMode ? '戻る ▶' : '地図へ ▶') : '修行の場へ ▶'}</PlateButton>) : null}
       </div>
       {coach ? <BeatQuestUnlockScene title={coach[0]} label={run.story === 1 ? '装備が解放されました' : `「${coach[0]}」が解放されました`} badge={run.story === 1 ? '装備 解放' : coach[1] === 'lab' ? 'イッサ博士' : coachPlace}
     picture={BEAT_QUEST_CH1_COACH_ART[coach[1]]} lines={[beatQuestUnlockText(coach[2])]}

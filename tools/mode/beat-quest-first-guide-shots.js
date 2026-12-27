@@ -16,7 +16,7 @@ const ROOT = path.resolve(__dirname, '..', '..');
 const args = process.argv.slice(2), argOf = (k, d) => { const i = args.indexOf(k); return i >= 0 ? args[i + 1] : d; };
 const OUT = path.resolve(argOf('--out', '.')), SCALE = Number(argOf('--scale', 2)), WEB = path.resolve(argOf('--root', ROOT));
 const SIZES = argOf('--sizes', '390x844,844x390').split(',').map((s) => [...s.replace(/r$/, '').split('x').map(Number), s.endsWith('r')]);
-const ALL = ['pick', 'dmg', 'go', 'idle', 'guard', 'guardgo', 'usual', 'rest', 'u-guard', 'u-idle', 'low', 'kill', 'ex', 'quit', 'gate', 'gift', 'map2', 'map2go', 'map3', 'note-tap', 'note-hold', 'note-slide', 'note-flick', 'note-sky'], ONLY = argOf('--only', '') ? argOf('--only', '').split(',') : ALL;
+const ALL = ['pick', 'dmg', 'go', 'idle', 'guard', 'guardgo', 'usual', 'rest', 'u-guard', 'u-idle', 'low', 'kill', 'ex', 'quit', 'gate', 'gift', 'map2', 'map2go', 'map3', 'map2rec', 'map3train', 'note-tap', 'note-hold', 'note-slide', 'note-flick', 'note-sky'], ONLY = argOf('--only', '') ? argOf('--only', '').split(',') : ALL;
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.json': 'application/json', '.mp3': 'audio/mpeg', '.svg': 'image/svg+xml', '.woff2': 'font/woff2' };
 // 場面ごとに、まだ見ていない事にする案内(書いていない場面は全部見た人)
 const LEFT = { pick: 'b1', dmg: 'b1', go: 'b1', idle: 'b2', guard: 'b2', guardgo: 'b2-go', low: 'guts-low', kill: 'kill-able', ex: 'ex-gauge', quit: 'b1' }, FOE = ['idle', 'guard', 'guardgo', 'u-guard', 'u-idle'];
@@ -141,11 +141,11 @@ fs.mkdirSync(OUT, { recursive: true });
       for (const sc of ONLY) {
         const map = sc.startsWith('map') ? Number(sc[3]) : 0;
         if (map) { // 話を終えた所から地図を開いた形(お話と結果の画面は通らない)
-          await page.evaluate(async (no) => {
+          await page.evaluate(async ([no, rec, train]) => {
             localStorage.setItem('mh_beat_quest_story_v2', JSON.stringify({ v: 1, started: no > 2 ? [1, 2] : [1], cleared: no > 2 ? [1, 2] : [1] }));
-            beatQuestTutorialCache = window.__tut; window.__tut.seen.splice(0, 99, ...BEAT_QUEST_TUTORIAL_STEPS.map((x) => x.id).filter((x) => x !== 'train' && !x.startsWith('next')), 'hub-open');
+            beatQuestTutorialCache = window.__tut; window.__tut.seen.splice(0, 99, ...BEAT_QUEST_TUTORIAL_STEPS.map((x) => x.id).filter((x) => x !== 'train' && !x.startsWith('next') && !(rec && x === 'map-rec')), 'hub-open'); if (train) BEAT_QUEST_MAP_AT.v = 'train';
             await BEAT_QUEST_STORE.update(() => ({ battle: null })); window.dispatchEvent(new Event('mh-beat-quest-story')); window.dispatchEvent(new Event('mh-beat-quest-guide'));
-          }, map);
+          }, [map, sc.endsWith('rec'), sc.endsWith('train')]);
           await page.waitForTimeout(2500); for (let i = 0; i < 20 && !(await page.locator('[data-beat-quest-map]').count()); i++) { await page.evaluate(() => { const b = [...document.querySelectorAll('button')].find((x) => x.offsetParent && /^分かった$/.test(x.innerText.trim())); (b || document.querySelector('[data-beat-quest-story-open]') || document.querySelector('[data-rhythm-hub-story]'))?.click(); }); await page.waitForSelector('[data-beat-quest-map]', { timeout: 2500 }).catch(() => {}); }
           await page.waitForSelector('[data-beat-quest-map]', { timeout: 8000 }); await page.waitForTimeout(1200);
         } else await make(sc);
