@@ -75,6 +75,7 @@ function MasuTranscendEnhanceScreen({
       const exchangeWant = Math.max(1, Math.min(Math.max(1, exchangeMax), transcendExchangeWant));
       const exchangeQuote = transcendPsycheExchange(psycheHave, exchangeWant);
       const exchangeShown = countGuard.short ? transcendPsycheExchange(psycheHave, 0) : exchangeQuote; // 見積もりに出す数。欄が空・0 のあいだは0ポイント
+      const exchangeHaveRows = [['所持プシュケー',psycheHave.toLocaleString()],['交換レート',`${TRANSCEND_PSYCHE_PER_POINT.toLocaleString()}個 → 1P`]];
       const setWant = (n) => setTranscendExchangeWant(Math.max(1, Math.min(Math.max(1, exchangeMax), n)));
       const openExchange = () => { setTranscendExchangeError(''); setTranscendExchangeWant(exchangeMax>0?1:1); setTranscendExchangeOpen(true); };
       const speciesFruitId = masuSpeciesTranscendFruitItemId(masu.baseId);
@@ -94,6 +95,7 @@ function MasuTranscendEnhanceScreen({
       const hasTranscendFruit = fruitChoices.some(choice => choice.have > 0);
       const selectedFruitHave = transcendFruitOwnedCount(ownedItems, transcendFruitItemId);
       const selectedFruitName = fruitChoices.find(choice => choice.itemId === transcendFruitItemId)?.name || '';
+      const fruitAsk = !!transcendFruitItemId && transcendFruitConfirmAmount > 1; // 「○個使いますか?」を出しているか
       const openFruit = () => { setTranscendFruitItemId(''); setTranscendFruitConfirmAmount(0); setTranscendFruitError(''); setTranscendFruitOpen(true); };
       const requestFruitUse = async (amount) => {
         if (amount > 1) { setTranscendFruitConfirmAmount(amount); return; }
@@ -217,86 +219,64 @@ function MasuTranscendEnhanceScreen({
           </div>
           </>}
           {/* 超越ポイントのリセット。何が何点戻るのかを出してから確定させる */}
-          {transcendResetOpen&&(
-            <div data-transcend-reset-sheet role="dialog" aria-modal="true" aria-label="超越ポイントをリセット" className="absolute inset-0 flex items-end justify-center" style={{zIndex:30500,backgroundColor:'rgba(2,6,23,0.86)'}} onClick={()=>setTranscendResetOpen(false)}>
-              <div className="w-full max-w-md overflow-y-auto overscroll-contain rounded-t-2xl border-t border-x border-amber-400/40 bg-slate-900 p-4 space-y-3" style={{maxHeight:'calc(100% - env(safe-area-inset-top))',paddingBottom:'calc(1rem + env(safe-area-inset-bottom))'}} onClick={e=>e.stopPropagation()}>
-                <div className="flex items-center justify-between gap-2">
-                  <h3 className="text-sm font-black text-amber-200 flex items-center gap-1.5"><span aria-hidden="true">🌠</span>超越ポイントをリセットしますか？</h3>
-
-                </div>
-                <div className="rounded-xl border border-amber-400/30 bg-amber-950/25 p-3 space-y-1 text-[10px] font-black">
-                  <div className="flex justify-between"><span className="text-slate-300">使用済み超越P</span><span className="font-mono text-white">{spentPoints}P</span></div>
-                  <div className="flex justify-between"><span className="text-slate-300">未使用超越P</span><span className="font-mono text-white">{points}P</span></div>
-                  <div className="flex justify-between pt-1 border-t border-white/10"><span className="text-slate-300">リセット後の未使用超越P</span><span className="font-mono text-amber-200">{points + spentPoints}P</span></div>
-                  <div className="flex justify-between"><span className="text-slate-300">超越ポイントリセットの書</span><span className="font-mono text-white">×{resetScrollHave} → ×{Math.max(0, resetScrollHave - 1)}</span></div>
-                </div>
-                <div className="text-[11px] font-bold text-slate-400 leading-relaxed">超越で上げた基礎ステータスと基礎の間合い適性が元へ戻り、そのぶんの超越ポイントが未使用へ返ります。絆レベル・絆経験値・Lv上限・超越済みかどうか・限界突破・転生回数・通常の強化は変わりません。<b className="text-amber-200">交換に使った虹のプシュケーは戻りません。</b></div>
-                {transcendResetError&&<div className="text-[10px] font-black text-red-400">{transcendResetError}</div>}
-                <div className="grid grid-cols-2 gap-2">
-                  <button type="button" onClick={()=>setTranscendResetOpen(false)} className="mh-button mh-button-secondary min-h-[52px] rounded-xl bg-slate-800 text-slate-200 font-black text-[12px] active:scale-95">キャンセル</button>
-                  <button type="button" data-transcend-reset-commit disabled={spentPoints<=0||resetScrollHave<=0} onClick={runReset} className="mh-button mh-button-primary min-h-[52px] rounded-xl bg-amber-500 text-slate-950 font-black text-[13px] disabled:opacity-30 active:scale-95">書を1冊使ってリセット</button>
-                </div>
-              </div>
+          {transcendResetOpen&&<ModalSheet title="超越ポイントをリセットしますか？" label="超越ポイントをリセット" dataProps={{'data-transcend-reset-sheet':''}} onClose={()=>setTranscendResetOpen(false)}
+            footer={<><ModalSheetButton back onClick={()=>setTranscendResetOpen(false)}>キャンセル</ModalSheetButton><ModalSheetButton kind="danger" data-transcend-reset-commit disabled={spentPoints<=0||resetScrollHave<=0} onClick={runReset}>リセット</ModalSheetButton></>}>
+            <div className="space-y-3">
+              <WinRows rows={[['使用済み超越P',`${spentPoints}P`],['未使用超越P',`${points}P`],['リセット後の未使用超越P',`${points+spentPoints}P`,true],['リセットの書',`×${resetScrollHave} → ×${Math.max(0,resetScrollHave-1)}`]]}/>
+              <p className="mh-win-note" style={JA_WRAP_STYLE}>{winWords('超越で上げた基礎ステータスと','間合い適性が元に戻り、','使った超越ポイントが','未使用に戻ります。')}<br/>{winWords('絆レベル・絆経験値・Lv上限・','超越済みかどうか・限界突破・','転生回数・通常の強化は','変わりません。')}</p>
+              <p className="mh-win-note warn" style={JA_WRAP_STYLE}>{jaWrap('交換に使った虹のプシュケーは戻りません。')}</p>
+              {transcendResetError&&<p className="mh-win-err">{transcendResetError}</p>}
             </div>
-          )}
+          </ModalSheet>}
           {/* 虹のプシュケーの変換。振り分けの画面と混ざるとごちゃつくので、専用のシートへ分けている */}
-          {transcendExchangeOpen&&(
-            <div data-transcend-exchange-sheet role="dialog" aria-modal="true" aria-label="虹のプシュケーを変換" className="absolute inset-0 flex items-end justify-center" style={{zIndex:30500,backgroundColor:'rgba(2,6,23,0.86)'}} onClick={()=>setTranscendExchangeOpen(false)}>
-              <div className="w-full max-w-md overflow-y-auto overscroll-contain rounded-t-2xl border-t border-x border-fuchsia-400/40 bg-slate-900 p-4 space-y-3" style={{maxHeight:'calc(100% - env(safe-area-inset-top))',paddingBottom:'calc(1rem + env(safe-area-inset-bottom))'}} onClick={e=>e.stopPropagation()}>
-                <div className="flex items-center justify-between gap-2">
-                  <h3 className="text-sm font-black text-fuchsia-200 flex items-center gap-1.5"><span aria-hidden="true">🌈</span>虹のプシュケーを変換</h3>
-
-                </div>
-                <div className="grid grid-cols-2 gap-2">
-                  <div className="rounded-xl bg-black/30 p-2.5 text-center"><div className="text-[10px] font-black text-slate-400">所持している虹のプシュケー</div><div className="font-mono text-lg font-black text-white">{psycheHave.toLocaleString()}</div></div>
-                  <div className="rounded-xl bg-black/30 p-2.5 text-center"><div className="text-[10px] font-black text-slate-400">交換レート</div><div className="font-mono text-[11px] font-black text-fuchsia-200">🌈{TRANSCEND_PSYCHE_PER_POINT.toLocaleString()} → 1P</div></div>
-                </div>
-                {exchangeMax<=0
-                  ? <div className="rounded-xl border border-amber-500/40 bg-amber-950/25 p-3 text-center text-[11px] font-black text-amber-200">虹のプシュケーが {TRANSCEND_PSYCHE_PER_POINT.toLocaleString()} 個そろうと変換できます（あと {(TRANSCEND_PSYCHE_PER_POINT-psycheHave).toLocaleString()}）。</div>
-                  : <>
-                    <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-2 rounded-xl bg-black/30 p-2.5">
-                      <PressRepeatButton aria-label="変換するポイントを減らす" disabled={exchangeWant<=1} onPress={()=>setWant(exchangeWant-1)} className="min-h-[44px] rounded-xl bg-slate-700 text-xl font-black disabled:opacity-30">−</PressRepeatButton>
-                      <div className="flex items-center justify-center gap-1 leading-none">{/* 変換するポイントは直接打ち込める(2026-11-07 社長)。変換できる数を超えたらそこへ合わせる */}<CountInput value={exchangeWant} min={1} max={exchangeMax} onChange={setWant} onShort={countGuard.onShort} unit="P" label="変換するポイント" className="w-20" dataAttrs={{'data-transcend-exchange-want':exchangeWant}}/><span className="text-[10px] font-bold text-slate-400">P</span></div>
-                      <PressRepeatButton aria-label="変換するポイントを増やす" disabled={exchangeWant>=exchangeMax} onPress={()=>setWant(exchangeWant+1)} className="min-h-[44px] rounded-xl bg-fuchsia-700 text-xl font-black disabled:bg-slate-700 disabled:opacity-30">＋</PressRepeatButton>
-                    </div>
-                    <div className="grid grid-cols-3 gap-1.5">
-                      {[['1P',1],['5P',5],['MAX',exchangeMax]].map(([label,amount])=>(
-                        <button key={label} data-transcend-exchange={label} disabled={amount>exchangeMax} onClick={()=>setWant(amount)} className={`min-h-[44px] rounded-xl text-[11px] font-black active:scale-95 disabled:opacity-30 ${exchangeWant===Math.min(amount,exchangeMax)?'bg-fuchsia-600 text-white':'bg-slate-800 text-slate-300'}`}>{label}</button>
-                      ))}
-                    </div>
-                    <div className="rounded-xl border border-fuchsia-400/30 bg-fuchsia-950/25 p-3 space-y-1 text-[10px] font-black">
-                      <div className="flex justify-between"><span className="text-slate-300">使う🌈</span><span className="font-mono text-white">{exchangeShown.psycheCost.toLocaleString()}</span></div>
-                      <div className="flex justify-between"><span className="text-slate-300">交換後の🌈</span><span className="font-mono text-white">{exchangeShown.nextPsyche.toLocaleString()}</span></div>
-                      <div className="flex justify-between"><span className="text-slate-300">超越ポイント</span><span className="font-mono text-fuchsia-200">{points} → {points+exchangeShown.points}</span></div>
-                    </div>
-                    <div className="text-[11px] font-bold text-slate-400">{countGuard.note?<span data-transcend-exchange-note role="alert" className="text-red-300">1ポイント以上を入れてください。</span>:<>{TRANSCEND_PSYCHE_PER_POINT.toLocaleString()}個に満たない端数は消費しません。</>}変換したポイントは、いま開いている「{masu.name}」に入ります。</div>
-                  </>}
-                {transcendExchangeError&&<div className="text-[10px] font-black text-red-400">{transcendExchangeError}</div>}
-                <div className="grid grid-cols-2 gap-2">
-                  <button type="button" onClick={()=>setTranscendExchangeOpen(false)} className="mh-button mh-button-secondary min-h-[52px] rounded-xl bg-slate-800 text-slate-200 font-black text-[12px] active:scale-95">閉じる</button>
-                  <button type="button" data-transcend-exchange-commit disabled={!exchangeQuote.ok} {...countGuard.press} onClick={countGuard.guard(runExchange)} className="mh-button mh-button-primary min-h-[52px] rounded-xl bg-fuchsia-600 text-white font-black text-[13px] disabled:opacity-30 active:scale-95">この内容で変換</button>
-                </div>
-              </div>
+          {transcendExchangeOpen&&<ModalSheet title="虹のプシュケーを変換" dataProps={{'data-transcend-exchange-sheet':''}} onClose={()=>setTranscendExchangeOpen(false)}
+            footer={<><ModalSheetButton back onClick={()=>setTranscendExchangeOpen(false)}>閉じる</ModalSheetButton><ModalSheetButton kind="go" data-transcend-exchange-commit disabled={!exchangeQuote.ok} {...countGuard.press} onClick={countGuard.guard(runExchange)}>変換する</ModalSheetButton></>}>
+            <div className="space-y-3">
+              {exchangeMax<=0
+                ? <><WinRows rows={exchangeHaveRows}/><p className="mh-win-note warn" style={JA_WRAP_STYLE}>虹のプシュケーが {TRANSCEND_PSYCHE_PER_POINT.toLocaleString()} 個そろうと変換できます（あと {(TRANSCEND_PSYCHE_PER_POINT-psycheHave).toLocaleString()}）。</p></>
+                : <div className="mh-win-cols"><div>
+                  <WinRows rows={exchangeHaveRows}/>
+                  <div className="grid grid-cols-[56px_minmax(0,1fr)_56px] items-center gap-2">
+                    <PressRepeatButton aria-label="変換するポイントを減らす" disabled={exchangeWant<=1} onPress={()=>setWant(exchangeWant-1)} className="mhg-plate thin" style={{fontSize:20,padding:0}}>−</PressRepeatButton>
+                    <div className="flex items-center justify-center gap-1 leading-none">{/* 変換するポイントは直接打ち込める(2026-11-07 社長)。変換できる数を超えたらそこへ合わせる */}<CountInput value={exchangeWant} min={1} max={exchangeMax} onChange={setWant} onShort={countGuard.onShort} unit="P" label="変換するポイント" className="w-20" dataAttrs={{'data-transcend-exchange-want':exchangeWant}}/><span className="text-[13px] font-bold">P</span></div>
+                    <PressRepeatButton aria-label="変換するポイントを増やす" disabled={exchangeWant>=exchangeMax} onPress={()=>setWant(exchangeWant+1)} className="mhg-plate thin" style={{fontSize:20,padding:0}}>＋</PressRepeatButton>
+                  </div>
+                  <PlateRow>{[['1P',1],['5P',5],['MAX',exchangeMax]].map(([label,amount])=>(
+                    <PlateButton key={label} thin data-transcend-exchange={label} disabled={amount>exchangeMax} onClick={()=>setWant(amount)}>{label}</PlateButton>
+                  ))}</PlateRow>
+                  </div><div>
+                  {/* 数の前後。検査 count-guard-browser-check が「使うプシュケー 0」「残るプシュケー …」の字を見る */}
+                  <WinRows rows={[['使うプシュケー',exchangeShown.psycheCost.toLocaleString()],['残るプシュケー',exchangeShown.nextPsyche.toLocaleString()],['超越ポイント',`${points} → ${points+exchangeShown.points}`,true]]}/>
+                  <p className="mh-win-note" style={JA_WRAP_STYLE}>{countGuard.note?<span data-transcend-exchange-note role="alert" className="text-red-300">1ポイント以上を入れてください。</span>:winWords(`${TRANSCEND_PSYCHE_PER_POINT.toLocaleString()}個に満たない端数は`,'消費しません。')}<br/>{winWords('変換したポイントは、',`「${masu.name}」に入ります。`)}</p>
+                </div></div>}
+              {transcendExchangeError&&<p className="mh-win-err">{transcendExchangeError}</p>}
             </div>
-          )}
-          {transcendFruitOpen&&(
-            <div data-transcend-fruit-sheet role="dialog" aria-modal="true" aria-label="超越の実を使う" className="absolute inset-0 flex items-end justify-center" style={{zIndex:30500,backgroundColor:'rgba(2,6,23,0.86)'}} onClick={()=>setTranscendFruitOpen(false)}>
-              <div className="w-full max-w-md overflow-y-auto overscroll-contain rounded-t-2xl border-t border-x border-emerald-400/40 bg-slate-900 p-4 space-y-3" style={{maxHeight:'calc(100% - env(safe-area-inset-top))',paddingBottom:'calc(1rem + env(safe-area-inset-bottom))'}} onClick={e=>e.stopPropagation()}>
-                <div className="flex items-center justify-between gap-2"><h3 className="text-sm font-black text-emerald-200">🍎 超越の実を使う</h3></div>
-                <p className="text-[11px] font-bold text-slate-400">使用する実を選んでください。虹の実が自動で代用されることはありません。</p>
-                <div className="grid grid-cols-2 gap-2">
-                  {fruitChoices.map(({itemId,name,have})=><button key={itemId} data-transcend-fruit-select={itemId} disabled={have<=0} aria-pressed={transcendFruitItemId===itemId} onClick={()=>{setTranscendFruitItemId(itemId);setTranscendFruitConfirmAmount(0);setTranscendFruitError('');}} className={`mh-button mh-button-secondary min-h-[64px] rounded-xl border p-2 text-[11px] font-black active:scale-95 disabled:opacity-30 ${transcendFruitItemId===itemId?'border-emerald-200 bg-emerald-600 text-white ring-2 ring-emerald-200':'border-white/10 bg-slate-800 text-slate-200'}`}><span className="block leading-tight">{name}</span><span className="mt-1 block font-mono text-[12px]">所持 ×{have}</span></button>)}
-                </div>
-                {!transcendFruitItemId?<div className="rounded-xl bg-black/30 p-3 text-center text-[10px] font-black text-amber-200">使う実を選んでください</div>:<>
-                  <div className="grid grid-cols-3 gap-2">{[[1,'1'],[10,'10'],[selectedFruitHave,'MAX']].map(([amount,label])=><button key={label} data-transcend-fruit-amount={label} disabled={selectedFruitHave<amount||amount<=0} onClick={()=>requestFruitUse(amount)} className="min-h-[44px] rounded-xl bg-emerald-700 text-sm font-black active:scale-95 disabled:opacity-30">{label}</button>)}</div>
-                  <div className="rounded-xl border border-emerald-400/30 bg-emerald-950/25 p-3 text-[10px] font-black"><div className="flex justify-between"><span className="text-slate-300">現在の超越ポイント</span><span className="font-mono">{points}P</span></div><div className="flex justify-between"><span className="text-slate-300">使用後（選択中）</span><span className="font-mono text-emerald-200">{points} → {points+(transcendFruitConfirmAmount||1)}P</span></div></div>
-                </>}
-                {transcendFruitConfirmAmount>1&&<div data-transcend-fruit-confirm className="rounded-xl border border-amber-400/40 bg-amber-950/25 p-3 space-y-2"><div className="text-[11px] font-black text-amber-200">{selectedFruitName}を{transcendFruitConfirmAmount}個使いますか？</div><div className="text-[10px] font-bold text-slate-300">所持 ×{selectedFruitHave} → ×{selectedFruitHave-transcendFruitConfirmAmount}<br/>超越ポイント {points}P → {points+transcendFruitConfirmAmount}P</div><div className="grid grid-cols-2 gap-2"><button type="button" onClick={()=>setTranscendFruitConfirmAmount(0)} className="mh-button mh-button-secondary min-h-[44px] rounded-xl bg-slate-700 text-[12px] font-black active:scale-95">← 戻る</button><button type="button" data-transcend-fruit-commit onClick={runFruitUse} className="mh-button mh-button-primary min-h-[44px] rounded-xl bg-amber-500 text-slate-950 text-[12px] font-black active:scale-95">使用を確定</button></div></div>}
-                {transcendFruitError&&<div className="text-[10px] font-black text-red-400">{transcendFruitError}</div>}
-                <button type="button" onClick={()=>setTranscendFruitOpen(false)} className="mh-button mh-button-secondary min-h-[52px] w-full rounded-xl bg-slate-800 text-slate-200 text-[12px] font-black active:scale-95">閉じる</button>
+          </ModalSheet>}
+          {transcendFruitOpen&&<ModalSheet title="超越の実を使う" dataProps={{'data-transcend-fruit-sheet':''}} onClose={()=>setTranscendFruitOpen(false)}
+            footer={fruitAsk?<><ModalSheetButton back onClick={()=>setTranscendFruitConfirmAmount(0)}>戻る</ModalSheetButton><ModalSheetButton kind="go" data-transcend-fruit-commit onClick={runFruitUse}>{transcendFruitConfirmAmount}個使う</ModalSheetButton></>
+              :<ModalSheetButton back onClick={()=>setTranscendFruitOpen(false)}>閉じる</ModalSheetButton>}>
+            <div className="space-y-3">
+              {/* 数を選んだら、中身も足のボタンも「使いますか?」に替える。低い画面でも、送らずに見えて押せる(2026-12-27) */}
+              {fruitAsk?<div data-transcend-fruit-confirm className="space-y-3">
+                <p className="mh-win-note text-center">{winWords(`${selectedFruitName}を`,`${transcendFruitConfirmAmount}個使いますか？`)}</p>
+                <WinRows rows={[['所持している実',`×${selectedFruitHave} → ×${selectedFruitHave-transcendFruitConfirmAmount}`],['超越ポイント',`${points} → ${points+transcendFruitConfirmAmount}P`,true]]}/>
+              </div>:<div className="mh-win-cols">
+              <div>
+              <p className="mh-win-note" style={JA_WRAP_STYLE}>{winWords('使用する実を選んでください。','虹の実が自動で','代用されることはありません。')}</p>
+              <div className="grid grid-cols-2 gap-2">
+                {fruitChoices.map(({itemId,name,have})=><button key={itemId} type="button" data-transcend-fruit-select={itemId} disabled={have<=0} aria-pressed={transcendFruitItemId===itemId} onClick={()=>{setTranscendFruitItemId(itemId);setTranscendFruitConfirmAmount(0);setTranscendFruitError('');}} className={`mh-win-pick center min-h-[64px]${have<=0?' off':''}`}><span><b className="block text-[13px] leading-tight">{name.split(/(?=（)/).map((t,i)=><span key={i} className="inline-block whitespace-nowrap">{t}</span>)}</b><small className="mt-1 block text-[13px] font-black tabular-nums">所持 ×{have}</small></span></button>)}
               </div>
+              </div>
+              <div>
+              {!transcendFruitItemId?<p className="mh-win-note text-center">使う実を選んでください</p>:<>
+                <PlateRow>{[[1,'1'],[10,'10'],[selectedFruitHave,'MAX']].map(([amount,label])=><PlateButton key={label} thin className="min-h-[44px]" data-transcend-fruit-amount={label} disabled={selectedFruitHave<amount||amount<=0} onClick={()=>requestFruitUse(amount)}>{label}</PlateButton>)}</PlateRow>
+                <WinRows rows={[['現在の超越ポイント',`${points}P`],['1個使ったあと',`${points} → ${points+1}P`,true]]}/>
+              </>}
+              </div>
+              </div>}
+              {transcendFruitError&&<p className="mh-win-err">{transcendFruitError}</p>}
             </div>
-          )}
+          </ModalSheet>}
         </div>
       );
     

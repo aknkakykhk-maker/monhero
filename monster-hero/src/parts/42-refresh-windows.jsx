@@ -5,6 +5,8 @@
 // ・モンサクの中と、モンサクから開いた窓には当てない(refreshWindowClass で分ける)。カードの画面の藍色は 42-refresh-g.jsx が上に重ねる
 // ・見張り: tools/ui/old-window-check.js(古い作りの窓が増えたら落ちる)・tools/ui/window-look-check.js(並んだボタンのずれを画面で測る)
 const rfwBox = () => `linear-gradient(#14231eE0,#101c18E0) padding-box,var(--rf-st,none) 0 0/240px padding-box,linear-gradient(#2d4a40,#2d4a40) padding-box,${RF_GOLD}`;
+// 低い横の画面(横持ち)と、縦の端末で横向き表示にした時の両方に当てる。決まりの頭の「R 」を置き換える
+const rfLowWide = (css) => `@media(max-height:460px) and (min-width:520px){${css.replace(/R (?=\.)/g, '')}}@media(max-width:460px) and (min-height:520px){${css.replace(/R (?=\.)/g, '[data-mh-view-rotation="true"] ')}}`;
 const refreshWindowsCss = () => `
 /* 共通の窓の箱。42-refresh-skin.jsx の平らな決まり(同じ強さ)より後ろに置いて、石と金の縁を勝たせる */
 ${RF_H} :is(.mh-msheet.rf .mh-msheet-box,.mh-mframe.rf>div){border:3px solid transparent;border-radius:16px;background:${rfwBox()};box-shadow:0 0 0 2px #0a0d0c,0 16px 40px #000c}
@@ -28,6 +30,35 @@ ${RF_H} .mh-msheet.rf[data-stone=violet] .mh-msheet-box{background:linear-gradie
 ${RF_H} .mh-msheet.rf[data-stone=violet] .mh-msheet-hd{background:${rfStone('#4a3378', 60, 0, '#0000')}}
 ${RF_H} .mh-msheet.rf[data-stone=violet] .mh-msheet-ft{background:#150e26;border-top-color:#58457f}
 ${RF_H} .mh-msheet.rf[data-stone=violet] .mh-msheet-btn:not(.go,.danger)${RF_NM}:enabled{background:${rfStone('#66539a', 150, 40)}!important}
+/* 戦いの中の窓は、難易度の札と同じ茶の石 */
+${RF_H} .mh-msheet.rf[data-stone=brown]{background:#0b0605d9!important}
+${RF_H} .mh-msheet.rf[data-stone=brown] .mh-msheet-box{background:linear-gradient(#1f1512e6,#170f0de6) padding-box,var(--rf-st,none) 0 0/240px padding-box,linear-gradient(#5c4740,#5c4740) padding-box,${RF_GOLD}}
+${RF_H} .mh-msheet.rf[data-stone=brown] .mh-msheet-hd{background:${rfStone('#6d5047', 60, 0, '#0000')}}
+${RF_H} .mh-msheet.rf[data-stone=brown] .mh-msheet-ft{background:#1b1210;border-top-color:#6b5148}
+${RF_H} .mh-msheet.rf[data-stone=brown] .mh-msheet-btn:not(.go,.danger)${RF_NM}:enabled{background:${rfStone('#8a7067', 150, 40)}!important}
+${RF_H} .mh-msheet.rf[data-stone=brown] :is(.mh-win-rows,.mh-win-slab,.mh-win-pick){border-color:#5a443d;background:${RF_POLISH.replace('#0b1512,#16241f', '#120b0a,#1e1412')}}
+${RF_H} .mh-msheet.rf[data-stone=brown] :is(.border-t,.border-b){border-color:#5a443d}
+${RF_H} .mh-msheet.rf[data-stone=brown] .mh-log-bd li.text-center{border-color:#c9963f99;background:#5c4740;color:#ffe2a0}
+${RF_H} .mh-msheet.rf[data-stone=brown] .mh-log-bd li[class*=bg-slate]{border-color:#5a443d;background:#2a1c18;color:#fff6dc}
+.mh-win-slab{padding:10px 12px;border:1px solid #47574f;border-radius:10px;background:#10201b;box-shadow:inset 0 1px 3px #000;color:#fff6dc;text-align:left}
+.mh-win-h{display:flex;align-items:center;gap:8px;margin:0 0 8px;font-size:13px;font-weight:900;color:#ffe2a0}.mh-win-h::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,#e0ad4599,#0000)}.mh-win-h b{color:#fff6dc;font-variant-numeric:tabular-nums}
+/* 中身の多い窓(山札・敵を解析など): 低い横の画面では、画面いっぱい近くまで広げる */
+.mh-msheet-box.full{max-width:600px}
+.mh-scan{display:flex;flex-direction:column;gap:12px}.mh-scan-who{display:flex;min-width:0;flex-direction:column;align-items:center;gap:10px;text-align:center}
+.mh-scan-acts{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;align-items:start;text-align:left}
+.mh-msheet-bd.mh-log-bd{display:flex;overflow:hidden;padding:0}
+.mh-wave-list,.mh-skill-list{display:grid;grid-template-columns:minmax(0,1fr);gap:8px}
+.mh-win-slab.mh-wave{padding:4px 8px}.mh-win-slab.mh-wave.boss{border-color:#c9963f!important}
+.mh-win-slab.mh-skill{padding:0;border-width:2px}.mh-win-slab.mh-skill.on{border-color:#fde047!important}.mh-win-slab.mh-skill.off{opacity:.6}
+.mh-deck-card{border-width:2px;border-style:solid;background-image:linear-gradient(to bottom,var(--tw-gradient-stops));box-shadow:inset 0 1px 0 #ffffff59,0 3px 0 #0a0605}.mh-win-tab{flex:none;box-shadow:inset 0 1px 0 #ffffff2e,0 3px 0 #0a0605;min-height:38px;padding:0 14px;border:2px solid #6b5148;border-radius:10px;background:#2a1c18;color:#e9dfc4;font-size:13px;font-weight:900;white-space:nowrap}.mh-win-tab[aria-pressed=true]{border-color:#fde047;background:#5c4740;color:#fff}.mh-win-tab.small{min-height:30px;padding:0 10px;border-width:1px;font-size:11px}
+.mh-deck{display:flex;flex-direction:column;gap:14px}.mh-deck-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+/* 小さい縦の画面(幅320など): 絵を小さくして、数字と技を先に見せる */
+@media(orientation:portrait) and (max-height:640px){.mh-scan{gap:8px}.mh-scan-who{gap:5px}.mh-scan-art{height:96px}.mh-scan-art>img{max-height:96px}.mh-scan-who .mh-win-slab{padding:5px 12px}.mh-msheet-box.full .mh-hero-art{width:104px!important;height:104px!important;margin-bottom:4px}}
+${rfLowWide(`R .mh-msheet-box.full{max-width:min(900px,100%)}R .mh-msheet-box.full .mh-msheet-hd{min-height:32px;padding:3px 16px}R .mh-msheet-box.full .mh-msheet-bd{padding:7px 12px}R .mh-msheet-box.full .mh-msheet-ft{padding:3px 14px 4px}R .mh-msheet-box.full .mh-msheet-ft .mh-msheet-btn:only-child{min-height:44px;margin-bottom:5px}
+R .mh-scan{display:grid;grid-template-columns:184px minmax(0,1fr);gap:12px;align-items:start}R .mh-scan-who{gap:6px}R .mh-scan-art{width:184px;height:112px}R .mh-scan-art>img{max-height:112px}R .mh-scan-who .mh-win-slab{padding:5px 10px}R .mh-scan-acts{grid-template-columns:repeat(2,minmax(0,1fr))}R .mh-scan-acts .mh-win-slab{padding:7px 10px}
+R .mh-wave-list{grid-template-columns:repeat(2,minmax(0,1fr))}R .mh-skill-list{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}R .mh-msheet-box.full .mh-msheet-bd.mh-log-bd{padding:0}R .mh-log-bd li{padding-top:3px;padding-bottom:3px}R .mh-log-bd [data-battle-log-list]{padding-top:5px;padding-bottom:5px}
+R .mh-deck{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:8px 18px;align-items:start}R .mh-deck-deck{grid-column:2;grid-row:1/span 2}R .mh-deck-hand,R .mh-deck-graveyard{grid-column:1}R .mh-deck-deck .mh-deck-grid{grid-template-columns:repeat(7,minmax(0,1fr))}R .mh-deck .mh-win-h{margin-bottom:5px}
+R .mh-deck-card{aspect-ratio:auto;height:79px;padding:1px 3px 4px}R .mh-deck-ic{margin-top:0;transform:scale(.78);height:27px}R .mh-deck-nm{height:21px}`)}
 /* もらった物の行: 磨いた面に、円い石の台の絵 → 名前 → 数 */
 ${RF_H} .mh-win-item{display:flex;min-height:52px;align-items:center;gap:10px;padding:4px 12px 4px 6px;border:1px solid #47574f;border-radius:10px;background:${RF_POLISH};box-shadow:inset 0 1px 3px #000}
 ${RF_H}[data-mh-card] .mh-win-item{border-color:#3a516b;background:linear-gradient(#0b1420,#142235)}
@@ -53,6 +84,16 @@ ${RF_H} .mh-gd-panel{border:3px solid transparent;background:${rfwBox()};box-sha
 .mh-gd-panel.tight{padding:7px 9px 6px}.mh-gd-panel.tight>.mh-gd-talk{gap:10px;margin-bottom:6px;align-items:center}
 .mh-gd-panel.tight .mh-gd-say{padding:6px 10px;font-size:13px;line-height:1.45}.mh-gd-panel.tight .mh-gd-say::before{bottom:calc(50% - 8px)}
 ${RF_H} .mh-gd-panel.tight .mhg-plate${RF_NM}{min-height:44px!important;margin:1px 2px 6px!important}
+/* 名前と値の行(数の前後・使う数など)。磨いた面に並べる。大きくしたい行は big */
+.mh-win-rows{margin:0;padding:4px 12px;border:1px solid #47574f;border-radius:10px;background:#10201b;box-shadow:inset 0 1px 3px #000}
+${RF_H} .mh-win-rows{background:${RF_POLISH}}
+.mh-win-rows>div{display:flex;min-height:32px;align-items:center;justify-content:space-between;gap:10px}.mh-win-rows>div+div{border-top:1px solid #ffffff17}
+.mh-win-rows dt{min-width:0;font-size:13px;font-weight:700;color:#d6cba9}.mh-win-rows dd{flex:none;margin:0;font-size:14px;font-weight:900;color:#fff6dc;font-variant-numeric:tabular-nums}.mh-win-rows .big dd{font-size:18px;color:#ffd96a}
+.mh-win-note{font-size:13px;font-weight:700;line-height:1.6}.mh-win-note.warn{padding:9px 12px;border:1px solid #b3563c;border-radius:10px;background:#3a1610;color:#ffd9c9}.mh-win-err{text-align:center;font-size:13px;font-weight:900;color:#ff9d8a}
+/* 縦は1列、低い横の画面は左右2列(左 = 選ぶ所・右 = 結果)。決めるボタンと結果の数が、送らずに同時に見える */
+.mh-win-cols{display:flex;flex-direction:column;gap:12px}.mh-win-cols>div{display:flex;min-width:0;flex-direction:column;gap:10px}
+@media(max-height:460px) and (min-width:520px){.mh-win-cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;align-items:start}}
+@media(max-width:460px) and (min-height:520px){[data-mh-view-rotation="true"] .mh-win-cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;align-items:start}}
 /* 選ぶ行(助手・時刻の形など): 磨いた面。選択中は黄のふち */
 .mh-win-pick{display:flex;width:100%;min-height:72px;align-items:center;gap:10px;padding:8px 12px;border:2px solid #47574f;border-radius:12px;background:#10201b;box-shadow:inset 0 1px 3px #000,0 3px 0 #0a0d0c;color:#fff6dc;text-align:left}
 .mh-win-pick.center{min-height:62px;justify-content:center;text-align:center}
@@ -94,6 +135,10 @@ const assistantGuideText = (text, keep = []) => {
   }
   return <>{list.filter((p) => p.t).map((p, i, all) => <React.Fragment key={i}>{i > 0 && !p.space && !all[i - 1].space && <wbr/>}{p.keep ? <span style={{ whiteSpace: 'nowrap' }}>{p.t}</span> : p.t}</React.Fragment>)}</>;
 };
+// 文を、渡した切れ目だけで折る(「マスモン|がいなくなります」のような変な折れ方をさせない)。1つの切れ端は15字くらいまで
+const winWords = (...words) => words.map((t, i) => <span key={i} className="inline-block">{t}</span>);
+// 名前と値の行。rows … [名前, 値, 大きくするか] の並び(偽の物は飛ばす)
+const WinRows = ({ rows }) => <dl className="mh-win-rows">{rows.filter(Boolean).map(([name, value, big]) => <div key={name} className={big ? 'big' : ''}><dt>{name}</dt><dd>{value}</dd></div>)}</dl>;
 // 助手の案内の窓。
 //   who / expression … 話す助手と表情 / title・count … 題と「1 / 3」/ say … 吹き出し1つの中身 / says … 吹き出しを何個も出す時の並び(文の切れ端の並びを渡さない)
 //   image … 案内の絵 / note … 下の1行の注 / head・children … 吹き出しの上・下に足す物(一覧など)

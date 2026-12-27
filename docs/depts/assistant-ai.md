@@ -14,6 +14,7 @@ node tools/ctx.js brief               いまの状態
 ## 受け持つファイル
 
 - `monster-hero/src/parts/21-assistant.jsx`
+- `monster-hero/src/parts/15-face-fit.jsx`
 - `monster-hero/src/parts/52-mission-daily-line.jsx`
 - `monster-hero/src/parts/56-assistant-chat.jsx`
 - `monster-hero/data/assistants.js`(開かない)
