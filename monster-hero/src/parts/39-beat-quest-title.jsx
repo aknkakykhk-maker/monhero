@@ -198,10 +198,10 @@ const BQ_TITLE_CSS = `
 .bqtt-top{position:absolute;z-index:4;top:calc(var(--mh-sa-top,0px) + 8px);right:calc(var(--mh-sa-right,0px) + 8px);display:flex;gap:8px;align-items:flex-start}
 .bqtt-skip{min-height:44px;min-width:44px;padding:0 12px;border:1px solid rgba(255,255,255,.4);border-radius:12px;background:rgba(20,14,36,.72);color:#fff6dc;font-size:13px;font-weight:900;white-space:nowrap}
 .bqtt-skip:active{transform:translateY(2px)}
-.bqtt-line{position:absolute;z-index:2;left:0;right:0;text-align:center;margin:0;padding:0 16px;font-family:serif;font-weight:900;letter-spacing:.08em;color:#fffdf2;text-shadow:0 0 4px #1b1026,0 2px 0 #1b1026,0 0 14px #1b1026;animation:bqttLine 1.1s ease-out both;pointer-events:none}
+.bqtt-line{position:absolute;white-space:nowrap;z-index:2;left:0;right:0;text-align:center;margin:0;padding:0 16px;font-family:serif;font-weight:900;letter-spacing:.08em;color:#fffdf2;text-shadow:0 0 4px #1b1026,0 2px 0 #1b1026,0 0 14px #1b1026;animation:bqttLine 1.1s ease-out both;pointer-events:none}
 .bqtt button:focus-visible{outline:2px solid #fff;outline-offset:2px}
 @keyframes bqttUp{from{opacity:0;margin-top:14px}to{opacity:1;margin-top:0}}
-@keyframes bqttLine{from{opacity:0;letter-spacing:.3em}to{opacity:1;letter-spacing:.08em}}
+@keyframes bqttLine{from{opacity:0;transform:scale(1.06)}to{opacity:1;transform:none}} /* 字の間は動かさない(出はじめに2行へ折れた・r1226-266) */
 @media(prefers-reduced-motion:reduce){.bqtt *{animation-duration:.01s!important;animation-delay:0s!important}}
 `;
 const bqtLoad = (map, into) => Promise.all(Object.entries(map).map(([k, src]) => new Promise((ok) => {

@@ -8,7 +8,7 @@
 const http = require('http'), path = require('path'), fs = require('fs');
 const seeds = require(path.resolve(__dirname, '..', 'boot/quiet-boot-seed'));
 const ROOT = path.resolve(__dirname, '..', '..');
-const PORT = 8973;
+const PORT = Number(process.env.PORT) || 8973;
 const W = Number(process.env.SHOT_W) || 390, H = Number(process.env.SHOT_H) || 844;
 const SHOT_DIR = process.env.SHOT_DIR ? path.resolve(process.env.SHOT_DIR) : '';
 let failed = 0;
@@ -70,7 +70,7 @@ const serve = () => new Promise((r) => { const s = http.createServer((req, res) 
     const text = await page.evaluate(() => document.querySelector('[data-beat-quest-opening]').innerText);
     check('① 字は「演奏で戦う RPG」と「はじめる」だけ(社長 12/27 r1226-226。「つづきから」は出さない)', /演奏で戦う RPG/.test(text) && /はじめる/.test(text) && !/つづきから/.test(text), text.replace(/\s+/g, ' '));
     // 絵: キャンバスが画面いっぱいで、何も描けていない(1色)ままでない
-    { const t = await page.evaluate(() => { const c = document.querySelector('[data-beat-quest-title-art]'), r = c.getBoundingClientRect(), d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data, s = new Set(); for (let i = 0; i < d.length; i += 40004) s.add(`${d[i] >> 4},${d[i + 1] >> 4},${d[i + 2] >> 4}`); return { colors: s.size, fit: r.width >= innerWidth - 1 && r.height >= innerHeight - 1, doc: document.documentElement.scrollWidth <= innerWidth + 1 }; });
+    { const t = await page.evaluate(() => { const c = document.querySelector('[data-beat-quest-title-art]'), r = c.getBoundingClientRect(), d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data, s = new Set(); const step = Math.max(1, Math.floor(d.length / 4 / 400)) * 4; for (let i = 0; i < d.length; i += step) s.add(`${d[i] >> 4},${d[i + 1] >> 4},${d[i + 2] >> 4}`); return { colors: s.size, fit: r.width >= innerWidth - 1 && r.height >= innerHeight - 1, doc: document.documentElement.scrollWidth <= innerWidth + 1 }; });
       check('① 題の絵が画面いっぱいに描けている・横にはみ出さない', t.colors >= 20 && t.fit && t.doc, JSON.stringify(t)); }
     // 割り付け: ロゴ・3体・ボタンが画面の中で、重なってはいけない物が重ならない(4つの大きさ + 切り欠き)
     { const bad = await page.evaluate(() => { const out = []; for (const [w, h, sa] of [[390, 844, { t: 47, r: 0, b: 34, l: 0 }], [320, 568, { t: 0, r: 0, b: 0, l: 0 }], [844, 390, { t: 0, r: 47, b: 21, l: 47 }], [568, 320, { t: 0, r: 0, b: 0, l: 0 }], [430, 932, { t: 59, r: 0, b: 34, l: 0 }], [820, 1180, { t: 24, r: 0, b: 20, l: 0 }]]) {
@@ -82,6 +82,9 @@ const serve = () => new Promise((r) => { const s = http.createServer((req, res) 
     check('① 「はじめる」で旅の絵へ', await waitFor(() => !!document.querySelector('[data-beat-quest-opening="trip"]'), 60) && await page.locator('[data-beat-quest-opening-skip]').count() === 1);
     for (let i = 0; i < 6; i++) { await page.evaluate(() => document.querySelector('[data-beat-quest-opening="trip"]')?.click()); await page.waitForTimeout(120); if (i === 2) await shot(page, 'trip'); }
     check('① 旅の絵の終わりに「消えた歌を、取りもどせ」', await waitFor(() => /消えた歌を、取りもどせ/.test((document.querySelector('[data-beat-quest-trip-line]') || {}).textContent || ''), 40));
+    { const bad = await page.evaluate(() => { const el = document.querySelector('[data-beat-quest-trip-line]'), out = []; if (!el) return ['言葉が無い']; const an = el.getAnimations(), one = parseFloat(getComputedStyle(el).fontSize) * 1.9; an.forEach((a) => a.pause());
+      for (const w of [390, 320]) for (const ms of [0, 200, 600, 1100]) { el.style.width = `${w}px`; el.style.right = 'auto'; an.forEach((a) => { a.currentTime = ms; }); const r = document.createRange(); r.selectNodeContents(el); const lines = new Set([...r.getClientRects()].map((q) => Math.round(q.top))).size; if (lines !== 1 || el.offsetHeight > one || (w >= innerWidth && el.scrollWidth > w + 1)) out.push(`${w}幅 ${ms}ms ${lines}行 ${el.scrollWidth}`); } el.style.width = ''; el.style.right = ''; an.forEach((a) => a.play()); return out; });
+      check('① その言葉は、出はじめから1行(r1226-266)', !bad.length, bad.join(' / ')); }
     await shot(page, 'line');
     // 始まりは前半だけ(2026-12-24 書き直し・r1223-252)。第0章は第1・6・9話の後の回想
     const preOk = () => page.evaluate(() => { const pre = beatQuestLiveStoryOf('bq_ch1_ep1_pre').script; return !!pre[pre.length - 1].pickHere && !pre.some((l) => l && (l.need === 'pick' || /^第0章/.test(l.fxText || ''))) && pre.some((l) => /第1話 旅立ちの朝/.test((l && l.fxText) || '')); });
