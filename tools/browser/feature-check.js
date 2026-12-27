@@ -204,9 +204,10 @@ const check = (name, ok, detail = '') => { results.push({ name, ok, detail }); c
       return [...document.querySelectorAll('span[data-volume-value]')]
         .map((e) => e.textContent.trim()).slice(0, 2);
     });
-    // 既定の音量は 2026-10-18 に 1 → 30(社長の判断「控えめの値に上げる」)。数は書き写さず、決まりの1か所(DEFAULT_VOLUME)から読む
-    const defaultVolume = String((require('fs').readFileSync(require('path').join(__dirname, '..', '..', 'monster-hero/src/parts/17-release-changelog-login-missions.jsx'), 'utf8').match(/^const DEFAULT_VOLUME = (\d+);/m) || [])[1]);
-    check(`初期音量がSE/BGMとも決まりの値(${defaultVolume})`, JSON.stringify(await vols()) === JSON.stringify([defaultVolume, defaultVolume]), JSON.stringify(await vols()));
+    // 最初の音量は、決まりの1か所(DEFAULT_SE_VOLUME・DEFAULT_BGM_VOLUME)から読む。数は書き写さない。画面の並びは BGM・効果音の順(2026-12-27 r1226-313)
+    const volSrc = require('fs').readFileSync(require('path').join(__dirname, '..', '..', 'monster-hero/src/parts/17-release-changelog-login-missions.jsx'), 'utf8');
+    const firstVols = ['BGM', 'SE'].map((k) => (volSrc.match(new RegExp(`DEFAULT_${k}_VOLUME = (\\d+)`)) || [])[1]);
+    check(`初期音量がBGM・SEとも決まりの値(${firstVols.join('・')})`, firstVols.every(Boolean) && JSON.stringify(await vols()) === JSON.stringify(firstVols), JSON.stringify(await vols()));
     // ★ミュートの作りが変わった。以前は「オフ→オンで音量を1へ戻す」だったが、
     //   いまは mh_audio_muted の真偽だけを切り替え、**音量の設定はそのまま残す**
     //   (60-app.jsx の toggleQuickMute)。戻したときに自分で決めた音量が
