@@ -438,6 +438,8 @@ const assistantLifeTagChunks = (text) => {
   const i = t.indexOf(hit[0]), nb = (x, k) => <span key={k} className="whitespace-nowrap">{x}</span>;
   return <>{t.slice(0, i)}{nb(hit[1], 'a')}<wbr/>{nb(hit[2] + t.slice(i + hit[0].length), 'b')}</>;
 };
+// 場所の名前だけの短い言い方を、意味の切れ目で2つに分ける(「モンヒロバトル」→「モンヒロ」「バトル」)
+const assistantLifeSaySplitPlace = (say) => say.flatMap(x => { const c = ASSISTANT_LIFE_TAG_SPLIT.find(t => t[0] === x); return c ? c.slice(1) : [x]; });
 // 部屋1つ
 // 出かけ札の上の行に入るだけの名前(字の数で数える)。入らない分は「ほか◯人」。text は assistantLifeGroupNames の形(「A・B・C」か「A・B ほか2人」)
 // 札の「何をしているか」の文(2026-11-15 社長 r1115-136「えるびんと過ごす」「モンヒロバトル中」「レオナの家におでかけ」)。
@@ -563,7 +565,7 @@ function AssistantLifeRoom({ id, met, look, x, y, w, h, state, onOpen, idx, othe
         const allFit = (x) => assistantLifeSayParts(x).every(c => assistantLifeTagFit(assistantLifeSayMeasure(c), avail, fMax, 0) >= fMax - 0.05);
         const sayFullBare = sayFull && sayFull.length >= 2 ? ['', ...sayFull.slice(1)] : sayFull;
         // 新しい見た目: 札はいつも2行ぶん(横は1行)。絵文字は付けない。塊の途中では折らない
-        if (rf && sayFull) return <span className="tag" data-assistant-life-room-away={id} data-assistant-life-room-tag-mark={mark ? '1' : '0'}>{mark ? <small>{t[1]}</small> : null}<b><RfLifeSay parts={(h < 100 ? sayBare : sayFullBare).filter(Boolean)}/></b></span>;
+        if (rf && sayFull) return <span className="tag" data-assistant-life-room-away={id} data-assistant-life-room-tag-mark={mark ? '1' : '0'}>{mark ? <small>{t[1]}</small> : null}<RfRoomSay parts={(h < 100 ? (tagLand ? sayBare : assistantLifeSaySplitPlace(sayBare)) : sayFullBare).filter(Boolean)} short={h < 100 || mark ? null : assistantLifeSaySplitPlace(sayBare).filter(Boolean)}/></span>;
         const say = typed && !tagLand && sayFull ? ([sayFull, sayFullBare].find(x => x && allFit(x)) || sayFullBare)
           : typed && tagLand && sayFull ? ([sayFull, sayAlt, sayBare].find(x => x && oneFit(x) >= fMax) || sayFull) // 型の家: 1行に入らなければ意味の切れ目で2行に(言葉の途中で折らない)
           : !tagLand || !sayFull || oneFit(sayFull) >= fMax ? sayFull : [sayAlt, sayBare].find(x => x && oneFit(x) >= fMax) || [sayFull, sayAlt, sayBare].filter(Boolean).sort((a, b) => oneFit(b) - oneFit(a))[0];
@@ -590,8 +592,9 @@ function AssistantLifeHouseArt({ width, land: landIn, look, rooms, metSet, onOpe
   const g4 = grid4 && !landIn, land = landIn || g4;
   const wall = 6, cols = land ? 4 : 2, rows = land ? 2 : 4;
   const rw = (width - wall * (cols + 1)) / cols;
+  const [boardGrow, setBoardGrow] = React.useState(0); // 字が大きく出る端末で、掲示板の2行目が切れるぶん居間を高くする(字がふつうなら0・2026-12-27)
   const rh0 = rf && artH ? Math.max(74, Math.floor((artH - 30 - (artH < 230 ? 0 : 50) - wall * 4) / 2)) : rf && g4 ? (typeof window !== 'undefined' && window.innerHeight < 640 ? 92 : Math.round(Math.max(rw * 1.27, 108))) : g4 ? Math.round(rw * 1.12) : land ? Math.round(rw * 0.74) : Math.round(rw * 0.5);
-  const lh0 = rf ? (artH ? (artH < 230 ? 0 : 50) : typeof window !== 'undefined' && window.innerHeight < 640 ? 54 : 60) : land ? 62 : 78, roofH0 = rf && artH ? 30 : g4 ? 40 : land ? 44 : 64;
+  const lh0 = rf ? (artH ? (artH < 230 ? 0 : 50) : (typeof window !== 'undefined' && window.innerHeight < 640 ? 54 : 60) + boardGrow) : land ? 62 : 78, roofH0 = rf && artH ? 30 : g4 ? 40 : land ? 44 : 64;
   // 縦いっぱい: 余った高さを、屋根と居間へ少し、残りを部屋へ(部屋は幅の1.95倍まで。それより余ったら居間と屋根へ)
   const extra = rf && g4 && !artH && fillH ? Math.max(0, fillH - (roofH0 + rows * (rh0 + wall) + lh0 + wall * 2)) : 0;
   const rh = rh0 + Math.min(Math.floor(extra * 0.32), Math.max(0, Math.round(rw * 1.95) - rh0)), restH = extra - (rh - rh0) * rows;
@@ -617,6 +620,8 @@ function AssistantLifeHouseArt({ width, land: landIn, look, rooms, metSet, onOpe
     if (p && !noTime && p.scrollHeight > p.clientHeight + 1) setLongKey(boardKey);
     const q = two ? el.querySelectorAll('[data-assistant-life-board-item]')[1] : null;
     if (q && q.offsetTop + q.offsetHeight > el.clientHeight - 2) setOneKey(twoKey);
+    // 1件だけの時は、字が大きく出る端末で切れるぶん居間を高くする(2件の時は、上の1件に減らす方が先)
+    if (rf && !artH && !two) { const over = el.scrollHeight - el.clientHeight; if (over > 1 && boardGrow < 28) setBoardGrow(Math.min(28, boardGrow + over)); }
   });
   const restN = Math.max(0, total - Math.min(shownN, items.length));
   return (
