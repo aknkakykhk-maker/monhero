@@ -12,7 +12,7 @@ const ROOT = path.resolve(process.env.CHECK_ROOT || path.join(__dirname, '..', '
 const argv = process.argv.slice(2), opt = (n) => { const i = argv.indexOf(n); return i >= 0 ? argv[i + 1] : ''; };
 // --rev <コミット>: その版の画面を配る(前の写真。初めの1回は版を組み立てるので1分半ほど)
 const REV = require.main === module && opt('--rev') ? require('../browser/serve-rev').make(ROOT, opt('--rev')) : null;
-const SIZES = { tate: [390, 844], yoko: [844, 390], s320: [320, 568], syoko: [568, 320] };
+const SIZES = { tate: [390, 844], yoko: [844, 390], s320: [320, 568], syoko: [568, 320], notch: [844, 390] }; // notch … 横持ちで左右に切り欠きの余白がある iPhone
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.json': 'application/json', '.mp3': 'audio/mpeg', '.m4a': 'audio/mp4', '.svg': 'image/svg+xml' };
 
 // ---- ページの中で動く物 ----
@@ -91,6 +91,7 @@ async function openPage(playwright, sizeTag) {
   const report = { headed: false, shotNo: 0, issues: [], issueKeys: new Set(), steps: [], screens: new Map() };
   const s = await openSession({ playwright, pageUrl: `http://localhost:${port}/monster-hero/index.html`, port, out: '/tmp', rand, persona: 'look', report, contextOptions: { viewport: { width: w, height: h }, hasTouch: true, serviceWorkers: 'block', deviceScaleFactor: Number(process.env.SHOT_DSF) || 2 } });
   s.errs = []; s.page.on('pageerror', (e) => s.errs.push(String(e.message || e)));
+  if (sizeTag === 'notch') await (await s.page.context().newCDPSession(s.page)).send('Emulation.setSafeAreaInsetsOverride', { insets: { left: 59, right: 59, bottom: 21, top: 0 } });
   await s.page.addInitScript(pageKit);
   await prepareVeteran(s);
   await s.page.addInitScript(() => { try { if (localStorage.getItem('mh_masu_mons')) return; const now = Date.now();

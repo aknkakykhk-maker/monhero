@@ -85,6 +85,25 @@ const DebugMenuGroup = ({ id, icon = '', title, desc = '', open = false, tone = 
   );
 };
 
+// 音の記録(デバッグ専用・2026-12-27)。音の出口が動かず、作り直した時の足あと(14-audio.jsx の noteOutlet・新しい8件)を、写真1枚に収まる形で出す。
+// 「状態/時計/周波数」の並び。時計が 0 のままなら、その出口は死んでいる
+const DebugAudioLog = () => {
+  const [log, setLog] = useState(() => Audio_.readOutletLog());
+  const now = Audio_.outletSnap(), ua = String((typeof navigator !== 'undefined' && navigator.userAgent) || '');
+  const version = (/Version\/([\d.]+)/.exec(ua) || /OS ([\d_]+)/.exec(ua) || ['', '?'])[1].replace(/_/g, '.');
+  const when = (at) => new Date(at).toLocaleString('ja-JP', { timeZone: 'Asia/Tokyo', month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+  return (
+    <div data-debug-audio-log className="rounded-xl border border-white/10 bg-slate-950/70 p-2.5 text-left">
+      <b className="block text-[12px] font-black text-white">音の記録</b>
+      <p className="mt-1 text-[10px] font-bold leading-snug text-slate-300">いま 曲 {now.bgm}・効果音 {now.se}<br />ブラウザの版 {version}・{typeof BUILD_DATE !== 'undefined' ? BUILD_DATE : ''}</p>
+      {log.length === 0 ? <p className="mt-1 text-[10px] font-bold text-slate-400">出口が動かなかった記録は、ありません。</p>
+        : <ul className="mt-1 space-y-1">{log.slice().reverse().map((x, i) => <li key={i} data-debug-audio-log-row className="border-t border-white/10 pt-1 text-[10px] font-bold leading-snug text-slate-300">
+          <span className="text-amber-200">{when(x.at)} {x.which === 'se' ? '効果音' : '曲'}</span> 開いて{x.up}秒・{x.tries}回目・{x.app ? 'アプリ' : 'ブラウザ'}<br />前 {x.before?.[x.which] || '?'} → 後 {x.after?.[x.which] || '?'}</li>)}</ul>}
+      <button type="button" onClick={() => setLog(Audio_.readOutletLog())} className="mt-2 min-h-[44px] w-full rounded-xl bg-slate-700 text-[11px] font-black text-white">読み直す</button>
+    </div>
+  );
+};
+
 // 名前で絞り込む欄。打った字を含む項目だけを残し、当たったまとまりは開く。消すと元の開き方へ戻す。
 // 項目はまとまりの中のボタン(と試作の札)。画面の作りには触らず、表示するかどうかだけを切り替える
 const debugMenuApplyFilter = (root, query) => {

@@ -94,7 +94,7 @@ ok('② 本文を外している', split.items.filter((x) => !x).length > full.i
       // eslint-disable-next-line no-undef
       const row = [...document.querySelectorAll('[data-changelog-list] [data-news-id]')].find((e) => { const x = CHANGELOG_ENTRIES.find((c) => c.id === e.dataset.newsId); return x && !x.items; });
       if (row) { if (row.dataset.changelogOpen !== '1') row.querySelector('[data-changelog-toggle]').click(); await wait(); return row.dataset.newsId; }
-      document.querySelectorAll('[data-news-fold][aria-expanded="false"]').forEach((b) => b.click()); await wait(); } return ''; });
+      document.querySelectorAll('[data-news-fold][aria-expanded="false"],[data-news-more]').forEach((b) => b.click()); await wait(); } return ''; });
     const id = await openRow();
     ok('④ 本文を後から読む項目を開ける', !!id, id);
     await page.waitForSelector('[data-late-text="changelog"][data-late-text-state="failed"] [data-late-text-retry]', { timeout: 30000 }).catch(() => {});

@@ -1,0 +1,19 @@
+# notice12.py … 3〜5回目の3件を外し、12曲を1件にまとめて今の時刻で入れる(数字は今のビルドから)
+import subprocess,re,json,datetime
+ids='datte_sukidamon makutsu_no_senritsu wrath_of_the_thorn_king freedom_dive kiki_issen kiki_issen_short senjou_no_shippuu mf_ichika_mix monster_hero_another brand_new_sky seasons_of_a_little_plaza against_my_own_shadow'.split()
+js='''const fs=require('fs'),vm=require('vm');const c=vm.runInNewContext(fs.readFileSync('monster-hero/data/rhythm-mode.js','utf8')+'\\n;({m:RHYTHM_SONGS,h:RHYTHM_HELL_CHARTS})',{});
+console.log(JSON.stringify(process.argv[1].split(',').map(id=>{const s=c.m.find(x=>x.songId===id),D={...s.difficulties,HELL:c.h[id]};return {name:s.displayName,sub:s.subtitle||'',d:Object.keys(D),lv:Object.values(D).map(d=>d.level),n:Object.values(D).map(d=>d.notes.length)}})))'''
+R=json.loads(subprocess.run(['node','-e',js,','.join(ids)],capture_output=True,text=True,check=True).stdout)
+p='monster-hero/data/changelog.js';s=open(p).read();now=(datetime.datetime.now(datetime.timezone.utc)+datetime.timedelta(hours=9)).strftime('%Y-%m-%d %H:%M')
+T='音とずれていた12曲を直しました'
+for t in ['音とずれていた「魔窟の旋律」など4曲を直しました','音とずれていた「綺季一閃」など4曲を直しました','音とずれていた「BRAND NEW SKY」など4曲を直しました',T]:
+    if f"title:'{t}'" in s:a=s.rindex('  {\n',0,s.index(f"title:'{t}'"));b=s.index('\n  },\n',a)+6;s=s[:a]+s[b:]
+assert all(r['d']==['EASY','NORMAL','HARD','EXPERT','MASTER','HELL'] for r in R)
+nm=lambda r:'「'+r['name']+(' short ver.' if 'short ver.' in r['sub'] else '')+'」'
+J=lambda a:' ／ '.join(map(str,a))
+it=['下の12曲は、ノーツが曲の音とずれていました。曲の拍に合わせて、全部の難易度の譜面を作り直しました。難しさは今までとほぼ同じです。','数字は、EASY ／ NORMAL ／ HARD ／ EXPERT ／ MASTER ／ HELL の順です。']
+it+=[f"{nm(r)}のレベルは {J(r['lv'])}、ノーツ数は {J(r['n'])} です。" for r in R]+['今までの自己ベストとランキングの記録は、そのまま残ります。']
+e=f"  {{\n    date: \"{now}\", type:'fix', group:'rhythm', title:'{T}', status:'new',\n    items:[\n"+''.join(f"      '{x}',\n" for x in it)+"    ],\n  },\n"
+for m in re.finditer(r'^  \{\n(?:    //[^\n]*\n)*    date: "([^"]+)"',s,flags=re.M):
+    if m[1]<=now:s=s[:m.start()]+e+s[m.start():];break
+open(p,'w').write(s);print(e)

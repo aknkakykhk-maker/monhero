@@ -1,0 +1,1 @@
+s=$(date +%s); timeout 300 node tools/mode/$1.js > $S/c-$1.log 2>&1; r=$?; echo "$1 $r $(( $(date +%s)-s ))秒 $(grep -E '^(NG|✗|×)|✗ ' $S/c-$1.log | head -3 | cut -c1-260 | tr '\n' ' ')"

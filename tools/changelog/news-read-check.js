@@ -83,7 +83,7 @@ if (process.argv.includes('--logic')) { console.log(bad ? `NG ${bad}件` : 'OK �
 
 // ===== 本物の画面 =====
 let pw; try { pw = require('playwright'); } catch (_) { console.log('SKIP: playwright が無いので画面は見ない'); process.exit(bad ? 1 : 0); }
-const { reachNews } = require('../boot/pass-boot');
+const { reachNews } = require('../boot/pass-boot'), { unfoldNews } = require('./news-unfold');
 const http = require('http');
 const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json', '.css': 'text/css', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.svg': 'image/svg+xml' };
 const KEY = 'mh_changelog_read_v1', CUT = '2026-12-19 23:10';
@@ -109,31 +109,32 @@ async function visit(browser, port, who, seed) {
   // 画面に出ている数(aria-label は止めない本当の数)と、中身から数えた正しい数
   const look = () => p.evaluate((key) => {
     const read = changelogReadNormalize(JSON.parse(localStorage.getItem(key))), ids = new Set(read ? read.ids : []), pins = new Set(changelogPinnedEntries().map(e => e.id));
-    const count = (t) => changelogEntriesOfTab(t).filter(e => !pins.has(e.id) && !changelogIsMinor(e) && changelogIsUnread(read, ids, e.id)).length;
+    // 数は、遊びごとの札の枚数(同じ遊びは何件でも1。留める物は1件で1枚)。n は中の件数
+    const left = (t) => changelogEntriesOfTab(t).filter(e => !pins.has(e.id) && !changelogIsMinor(e) && changelogIsUnread(read, ids, e.id)), now = Date.now(), ev = [...pins].filter(id => changelogIsUnread(read, ids, id, true));
+    const cards = (list) => new Set(list.map(e => (newsPinned(e, now) ? e.id : newsPlayOf(e)))).size, count = (t) => cards(left(t));
     const num = (sel) => { const e = document.querySelector(sel); return e ? Number((e.getAttribute('aria-label') || '').replace(/\D/g, '')) : 0; };
     const tabs = [...document.querySelectorAll('.mh-changelog-tabs button')], of = (name) => { const b = tabs.find(x => x.innerText.includes(name)), e = b && b.querySelector('em'); return e ? Number(e.getAttribute('aria-label').replace(/\D/g, '')) : 0; };
-    return { ok: !!read, want: { update: count('update'), issue: count('issue'), event: [...pins].filter(id => changelogIsUnread(read, ids, id, true)).length }, tab: { update: of('更新情報'), issue: of('不具合情報'), event: of('イベント') }, entry: num('em[data-changelog-entry-count]'), all: CHANGELOG_ENTRIES.length,
+    return { ok: !!read, want: { update: count('update'), issue: count('issue'), event: ev.length }, cards: cards([...left('update'), ...left('issue')]) + ev.length, n: { update: left('update').length, issue: left('issue').length }, left: [...left('update'), ...left('issue')].map(e => e.id).concat(ev).sort(), tab: { update: of('更新情報'), issue: of('不具合情報'), event: of('イベント') }, entry: num('em[data-changelog-entry-count]'), all: CHANGELOG_ENTRIES.length,
       old: ['update', 'issue'].map(t => localStorage.getItem(`mh_changelog_seen_ids_${t}`)).join('|'), newer: (cut => changelogEntriesOfTab('update').filter(e => e.date > cut && !pins.has(e.id) && !changelogIsMinor(e)).length)('2026-12-19 23:10') };
   }, KEY);
-  const same = (a, b) => JSON.stringify(a) === JSON.stringify(b), text = (v) => `更新${v.tab.update}・イベント${v.tab.event}・不具合${v.tab.issue}`;
+  const same = (a, b) => JSON.stringify(a) === JSON.stringify(b), text = (v) => `更新${v.tab.update}枚${v.n.update}件・イベント${v.tab.event}・不具合${v.tab.issue}枚${v.n.issue}件`;
   try {
     await boot(); await open(); const a = await look();
     check(`${who}: お知らせが開き、タブの数が中身と合う`, a.ok && same(a.tab, a.want), text(a));
-    if (who === '今遊んでいる人') check(`${who}: 前に読んだ日時より後の物だけ NEW`, a.tab.update === a.newer && a.tab.update > 0 && a.tab.update < a.all / 4, `${a.tab.update}/${a.all}件`);
-    else if (who === '2週間ぶりの人') check(`${who}: タブごとに30件まで`, a.tab.update === 30 && a.tab.issue === 30, text(a));
-    else if (who !== '全部読んだことにする人') check(`${who}: 昔の物が NEW で並ばない`, a.tab.update === 0 && a.tab.issue === 0, text(a));
-    // 「NEW」のタブ(2026-12-26 r1223-864): NEW がある時だけ最初に出て、3つのタブのまだ開いていない物が全部、二重に無く並ぶ
-    const sum = a.tab.update + a.tab.issue + a.tab.event, inNew = await p.evaluate(async () => { const b = document.querySelector('[data-news-board="new"]'), l = document.querySelector('[data-changelog-list]'); if (!b) return { on: false, tab: [...document.querySelectorAll('.mh-changelog-tabs button')].some(x => x.innerText.includes('NEW')) };
-      for (let i = 0; i < 200 && !b.querySelector('[data-changelog-end]'); i++) { l.scrollTop = 1e7; await new Promise(r => setTimeout(r, 30)); } l.scrollTop = 0;
-      const ids = [...b.querySelectorAll('[data-news-id]')].map(e => e.dataset.newsId), em = document.querySelector('[data-changelog-new-unread]'); return { on: true, n: ids.length, uniq: new Set(ids).size, marks: b.querySelectorAll('.mhn-new').length, num: em ? +em.dataset.changelogNewUnread : 0, minor: ids.filter(id => changelogIsMinor(CHANGELOG_ENTRIES.find(e => e.id === id))).length }; });
-    check(`${who}: 「NEW」のタブは、NEW がある時だけ最初に出て全部並ぶ`, sum ? inNew.on && [inNew.n, inNew.uniq, inNew.marks, inNew.num].every(x => x === sum) && !inNew.minor : !inNew.on && !inNew.tab, JSON.stringify({ sum, ...inNew }));
+    if (who === '今遊んでいる人') check(`${who}: 前に読んだ日時より後の物だけ NEW`, a.n.update === a.newer && a.n.update > 0 && a.n.update < a.all / 4, `${a.n.update}/${a.all}件`);
+    else if (who === '2週間ぶりの人') check(`${who}: タブごとに30件まで`, a.n.update === 30 && a.n.issue === 30, text(a));
+    else if (who !== '全部読んだことにする人') check(`${who}: 昔の物が NEW で並ばない`, a.n.update === 0 && a.n.issue === 0, text(a));
+    // 「NEW」のタブ(2026-12-26 r1223-864): NEW がある時だけ最初に出て、3つのタブのまだ押していない題が全部、二重に無く並ぶ
+    const sum = a.cards; await unfoldNews(p, { scope: '[data-news-board="new"]', past: false }); const inNew = await p.evaluate(() => { const b = document.querySelector('[data-news-board="new"]'), l = document.querySelector('[data-changelog-list]'); if (!b) return { on: false, tab: [...document.querySelectorAll('.mh-changelog-tabs button')].some(x => x.innerText.includes('NEW')) };
+      const ids = [...b.querySelectorAll('[data-news-id]')].map(e => e.dataset.newsId), em = document.querySelector('[data-changelog-new-unread]'); return { on: true, same: [...ids].sort().join(), n: ids.length, uniq: new Set(ids).size, marks: [...b.querySelectorAll('[data-news-id] [data-changelog-toggle] .mhn-new')].length, cards: b.querySelectorAll('[data-news-item="new"]').length, num: em ? +em.dataset.changelogNewUnread : 0, minor: ids.filter(id => changelogIsMinor(CHANGELOG_ENTRIES.find(e => e.id === id))).length }; });
+    check(`${who}: 「NEW」のタブは、NEW がある時だけ最初に出て全部並ぶ`, sum ? inNew.on && [inNew.uniq, inNew.marks].every(x => x === inNew.n) && inNew.same === a.left.join() && inNew.cards === sum && inNew.num === sum && !inNew.minor : !inNew.on && !inNew.tab, JSON.stringify({ sum, ...inNew, same: undefined }));
     await tab('不具合情報', 'issue'); await tab('イベント', 'event'); await tab('更新情報', 'update'); await close(); const entry = await look();
-    check(`${who}: 入口の数は3つのタブの合計`, entry.entry === a.tab.update + a.tab.issue + a.tab.event, String(entry.entry));
-    await open(); const b = await look(); check(`${who}: タブを替えても、閉じても NEW が残る`, same(b.tab, a.tab), text(b));
+    check(`${who}: 入口の数は「NEW」のタブの札の枚数(同じ遊びは1)`, entry.entry === a.cards, String(entry.entry));
+    await open(); const b = await look(); check(`${who}: タブを替えても、閉じても NEW が残る`, same(b.tab, a.tab) && same(b.left, a.left), text(b));
     if (who === '今遊んでいる人') {
-      await tab('更新情報', 'update'); const pick = p.locator('[data-news-fresh] [data-news-id] [data-changelog-toggle]').first(); await pick.click(); await p.waitForTimeout(200); const c = await look();
-      check(`${who}: 1件開くと、その分だけ減る`, c.tab.update === a.tab.update - 1 && c.tab.issue === a.tab.issue, text(c));
-      await close(); await boot(); await open(); const d = await look(); check(`${who}: ゲームを開き直しても同じ`, same(d.tab, c.tab) && d.old === a.old, text(d));
+      await tab('更新情報', 'update'); const head = p.locator('[data-news-play][data-news-item="new"] .mhn-playhead').first(); await head.click(); await p.waitForTimeout(200); check(`${who}: 札を開いただけでは減らない`, same((await look()).left, a.left)); await unfoldNews(p, { scope: '[data-news-play].is-unfold', past: false }); await p.locator('[data-news-play].is-unfold [data-news-id] [data-changelog-toggle]').first().click(); await p.waitForTimeout(200); const c = await look();
+      check(`${who}: 1件開くと、その分だけ減る`, c.left.length === a.left.length - 1 && c.n.update === a.n.update - 1 && c.n.issue === a.n.issue && same(c.tab, c.want), text(c));
+      await close(); await boot(); await open(); const d = await look(); check(`${who}: ゲームを開き直しても同じ`, same(d.tab, c.tab) && same(d.left, c.left) && d.old === a.old, text(d));
     }
     if (who === '全部読んだことにする人' && await p.locator('[data-news-read-all]').count()) {
       await p.locator('[data-news-read-all]').click(); await p.locator('[data-news-read-all-ask] [data-mh-back]').click(); check(`${who}: キャンセルでは減らない`, same((await look()).tab, a.tab));
