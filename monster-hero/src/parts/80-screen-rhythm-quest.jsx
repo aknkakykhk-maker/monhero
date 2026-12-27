@@ -3280,10 +3280,10 @@ const BEAT_HUB_ENTRY_CSS = `
 .mhbh-stone .mhms-ico{width:46px;height:46px;flex:none}
 .mhbh-stone .mhms-ico i{position:absolute;inset:8%;background:url(images/beat-quest-weapons/sword-L.webp) center/contain no-repeat}
 .mhbh-stone .kids{flex:none;align-self:flex-end;height:60px;width:auto;max-width:46%;margin:0 2px 1px 0;object-fit:contain;object-position:right bottom;pointer-events:none}
-.mhbh-entry .tag{position:absolute;z-index:3;left:132px;top:-9px;padding:1px 8px;border:1px solid #e2b95c;border-radius:4px;background:#8c2f1f;color:#fff3d6;font-size:11px;font-weight:900;line-height:1.5;white-space:nowrap;pointer-events:none}
+.mhbh-entry .tag{position:absolute;z-index:3;left:132px;bottom:calc(100% - 11px);padding:1px 8px;border:1px solid #e2b95c;border-radius:4px;background:#8c2f1f;color:#fff3d6;font-size:11px;font-weight:900;line-height:1.5;white-space:nowrap;pointer-events:none}
 .mhbh-stone .glow{position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 0 0 3px #fff1bd,inset 0 0 20px 2px #ffd257;animation:mhbhEntryGlow 2.4s ease-in-out infinite}
 @keyframes mhbhEntryGlow{0%,100%{opacity:.08}50%{opacity:.95}}
-@media (max-width:359px){.mhbh-stone .kids{height:46px;max-width:40%}.mhbh-entry .tag{left:104px}}
+@media (max-width:359px){.mhbh-stone .kids{height:46px;max-width:40%}.mhbh-entry .tag{left:104px;bottom:calc(100% - 7px)}}
 @media (prefers-reduced-motion:reduce){.mhbh-stone .glow{animation:none;opacity:.6}}
 `;
 

@@ -219,6 +219,7 @@ const BeatQuestStarterPick = ({ onPick, err = '', onQuit }) => {
 
 // ── 始まりの画面(社長 12/27 r1226-226〜229 で作り直した。中身は 39-beat-quest-title.jsx の BeatQuestTitle)。ここは出す・閉じるだけ ──
 //   はじめての人 … 第1話の前半の前に「題の画面 → はじめる → 旅の絵 → 前半」。相棒が決まるまでは、開くたびに題の画面から。旅の絵は1回だけ
+//   見返す … 第1話を終えた後、地図の第1話の札の「始まりを見る」から旅の絵だけ(beatQuestTripAgain)。周回の画面が開く人は、第1話の「お話を読む」の頭に流す
 //   続きがある人 … 入口(RhythmBeatHubScreen)を開いた時に、題の画面だけを、ゲームを開くごとに1回(「つづきから」)
 const BEAT_QUEST_OPENING_ASK = (() => {
   let cb = null; const ls = new Set();
@@ -228,6 +229,7 @@ const BEAT_QUEST_OPENING_ASK = (() => {
 //   検査・撮る道具は window.__mhBeatQuestSkipOpening = true で飛ばす(tools/boot/quiet-boot-seed.js)
 const beatQuestOpeningSkip = () => typeof document === 'undefined' || (typeof window !== 'undefined' && window.__mhBeatQuestSkipOpening === true);
 const beatQuestOpeningPlay = (after, cont = '') => { const go = after || (() => {}); if (beatQuestOpeningSkip()) { go(); return; } BEAT_QUEST_OPENING_ASK.set({ go, cont }); };
+const beatQuestTripAgain = (after) => { const go = typeof after === 'function' ? after : () => {}; if (beatQuestOpeningSkip()) { go(); return; } if (!BEAT_QUEST_OPENING_ASK.get()) BEAT_QUEST_OPENING_ASK.set({ go, cont: '', again: true }); };
 let beatQuestTitleShown = false; // 続きがある人へは、ゲームを開くごとに1回
 const beatQuestTitleOnce = (cont) => { if (beatQuestTitleShown || beatQuestOpeningSkip() || BEAT_QUEST_OPENING_ASK.get()) return; beatQuestTitleShown = true; beatQuestOpeningPlay(null, cont); };
 const BeatQuestOpeningHost = () => {
@@ -235,11 +237,11 @@ const BeatQuestOpeningHost = () => {
   React.useEffect(() => BEAT_QUEST_OPENING_ASK.subscribe((v) => setAsk(v)), []);
   // 旅の絵をもう見たか(読めない時は、見ていないとして出す)
   React.useEffect(() => {
-    if (!ask) { setTrip(null); return undefined; } if (ask.cont) { setTrip(false); return undefined; }
+    if (!ask) { setTrip(null); return undefined; } if (ask.cont || ask.again) { setTrip(!!ask.again); return undefined; }
     let alive = true; void beatQuestTutorialLoad().catch(() => null).then((v) => { if (alive) setTrip(!(v && v.seen.includes(BQ_TRIP_SEEN))); }); return () => { alive = false; };
   }, [ask]);
   if (!ask || trip === null) return null;
-  return <BeatQuestTitle cont={ask.cont} trip={trip} trial={beatQuestTrialOn()} onTrip={() => { void beatQuestTutorialMark(BQ_TRIP_SEEN).catch(() => {}); }} onDone={() => { beatQuestTitleShown = true; BEAT_QUEST_OPENING_ASK.set(null); try { ask.go(); } catch (_) { /* 遊びは止めない */ } }} />;
+  return <BeatQuestTitle cont={ask.cont} again={!!ask.again} trip={trip} trial={beatQuestTrialOn()} onTrip={ask.again ? null : () => { void beatQuestTutorialMark(BQ_TRIP_SEEN).catch(() => {}); }} onDone={() => { beatQuestTitleShown = true; BEAT_QUEST_OPENING_ASK.set(null); try { ask.go(); } catch (_) { /* 遊びは止めない */ } }} />;
 };
 
 // ── デバッグの設定「ビートクエストのセーブを消す」(窓口の判断 12/14・更新履歴とヘルプには載せない) ──
