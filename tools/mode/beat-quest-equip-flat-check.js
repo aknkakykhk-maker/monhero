@@ -21,7 +21,7 @@ const load = (dir) => {
       BEAT_QUEST_WEAPONS_KEY, BEAT_QUEST_WIELD_KEY, BEAT_QUEST_WIELD_SUB_KEY, BEAT_QUEST_RELEASE, BEAT_QUEST_TURN_BOSSES, BEAT_QUEST_TECH_FX,
       beatQuestWeaponSpecies, beatQuestWeaponFormsOf, beatQuestWeaponMake, beatQuestWeaponPlusMax, beatQuestWeaponLeanOf, beatQuestWeaponState, beatQuestWeaponsForSave,
       beatQuestWeaponFx, beatQuestNormalizeWeapon, beatGearSlotOf, beatGearBattleFx, beatQuestItemFx, beatQuestGearFx, beatGearCommonFx, beatGearPlayFx,
-      beatGearNormalize, beatGearNormalizeLoadout, beatGearQuestView, BEAT_QUEST_ARMOR_FORMS, BEAT_QUEST_ARMOR_FORM_OF, beatQuestArmorArtOf, beatGearDungeonView, beatGearMigrateValues,
+      beatGearNormalize, beatGearNormalizeLoadout, beatGearQuestView, BEAT_QUEST_ARMOR_FORMS, BEAT_QUEST_ARMOR_FORM_OF, BEAT_QUEST_ARMOR_ART_FROM, beatQuestArmorArtOf, beatGearDungeonView, beatGearMigrateValues,
       beatQuestNormalizeParty, beatQuestNormalizeGear, beatQuestMemberStats, beatQuestMemberEquipFx, beatQuestStatsWithFx,
       beatQuestGearAtkMul, beatQuestAdventurePower, beatQuestTurnStart, beatQuestTurnApply, beatQuestAimWeights, beatQuestFoeAim, beatQuestHateAdd, beatQuestTechsOf, beatQuestTechTarget, beatQuestInscBattlePct: typeof beatQuestInscBattlePct !== 'undefined' ? beatQuestInscBattlePct : null, beatQuestRollInsc, beatQuestRng,
     })`,
@@ -56,11 +56,14 @@ const all = [['quest', [...Q.BEAT_QUEST_GEAR_BASES, ...Q.adventureGear]], ['dung
     assert(form && Q.BEAT_QUEST_ARMOR_FORMS[slot].includes(form), `防具の形: ${b.id}(${slot}) に形が無い・枠の5形に無い(${form})`);
     for (let t = 1; t <= 10; t++) {
       const at = Q.beatQuestArmorArtOf({ ...it, uid: 'bqa-f-' + t, armorTier: t, rarity: 'N' });
-      assert.equal(at, `images/beat-quest-armor/${slot}-${form}-${SUF[t - 1]}.webp`, `防具の絵の置き場所: ${b.id} の位 ${t}`);
+      assert.equal(at, `images/beat-quest-armor/${Q.BEAT_QUEST_ARMOR_ART_FROM[b.id] || `${slot}-${form}`}-${SUF[t - 1]}.webp`, `防具の絵の置き場所: ${b.id} の位 ${t}`);
       assert(fs.existsSync(path.join(root, 'monster-hero', at)), `防具の絵が無い: ${at}(tools/art/beat-quest-armor-cut.py)`);
     }
     formed.push(b.id);
   }
+  // 装備ランクの付いていない前の品は、レア度に合わせた絵(伝説なのにいちばん地味な絵にしない・r1226-295)
+  for (const [base, suf] of [['plain_charm', 'N'], ['metronome', 'U'], ['gamble_ring', 'R'], ['mu_horn', 'L'], ['cursed_mask', 'L']]) assert(Q.beatQuestArmorArtOf({ uid: 'o_' + base, base, from: 'quest' }).endsWith(`-${suf}.webp`), `前の品の絵がレア度と合わない: ${base}`);
+  assert.notEqual(Q.beatQuestArmorArtOf({ uid: 'p1', base: 'plain_sword', from: 'quest' }), Q.beatQuestArmorArtOf({ uid: 'p2', base: 'drum_stick', from: 'quest' }), '木の剣と小太鼓が同じ絵');
   assert.equal(Q.beatQuestArmorArtOf({ uid: 'd', base: Q.RHYTHM_DUNGEON_GEAR_BASES[0].id, from: 'dungeon', rarity: 'N' }), '', 'ダンジョンの品は形の表を使わない');
   for (const id of Object.keys(Q.BEAT_QUEST_ARMOR_FORM_OF)) assert(formed.includes(id), `防具の形の表に、無い品・腕胸お守り楽器でない品がある: ${id}`);
   console.log(`OK 防具の形: ${formed.length}品が枠の5形のどれかに入り、絵(枠×形×位 Ⅰ〜Ⅹ)がある`);
