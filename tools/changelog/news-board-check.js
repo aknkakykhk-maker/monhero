@@ -115,7 +115,14 @@ async function run(tag, port) {
       check('minor 細かい直しだけの遊びに札を出さない・NEW に数えず「前の更新」に入る', m.on > 2 && !m.card && inFresh === 0 && inPast > 0, JSON.stringify({ ...m, inFresh, inPast })); return;
     }
     // 札を開いただけでは、何も既読にならない
-    const id = 'rhythm', card = p.locator(`[data-news-play="${id}"]`), head = card.locator('.mhn-playhead');
+    if (tag === 'many') { // 何百件もある札: 件数と、中に並ぶ題の数・NEW の数が合う(全部押すのは、下のいちばん少ない札で見る)
+      const big = Object.keys(a.plays).sort((x, y) => a.plays[y].n - a.plays[x].n)[0], whole = await unfoldNews(p, { scope: `[data-news-play="${big}"]`, past: false }); await wait(200);
+      const r = await p.locator(`[data-news-play="${big}"]`).evaluate(e => ({ n: e.querySelectorAll('[data-news-id]').length, marks: e.querySelectorAll('[data-news-id] [data-changelog-toggle] [data-news-mark="new"]').length }));
+      check('many 何百件ある札も、中の題が全部 NEW 付きで並ぶ', whole && a.plays[big].n > 80 && r.n === a.plays[big].n && r.marks === r.n && same((await look()).ids, a.ids), `${big} ${r.marks}/${a.plays[big].n}件`);
+      await p.locator(`[data-news-play="${big}"] > .mhn-playhead`).click(); await wait(150); await top();
+    }
+    // 最後の1件まで押す札。何百件もたまった人(many)は、4件より多い中でいちばん少ない札。ほかはモンヒロビート
+    const id = tag === 'many' ? Object.keys(a.plays).filter(k => a.plays[k].n > 4).sort((x, y) => a.plays[x].n - a.plays[y].n)[0] : 'rhythm', card = p.locator(`[data-news-play="${id}"]`), head = card.locator('.mhn-playhead');
     await head.click(); await wait(250); const b = await look();
     check(`${tag} 札を開いただけでは、NEW も数も変わらない`, same(b.want, a.want) && same(b.got, a.got) && same(b.ids, a.ids) && b.plays[id].isNew && b.plays[id].n === a.plays[id].n);
     await card.evaluate(e => { const l = document.querySelector('[data-changelog-list]'); l.scrollTop += e.getBoundingClientRect().top - l.getBoundingClientRect().top - 8; }); await shot('2-card'); await measure('札を開いた所');
@@ -137,7 +144,8 @@ async function run(tag, port) {
       check(`${tag} 押した題は画面の上で動かない`, Math.abs(y1 - y0) <= 1.5 || st === 0, `${Math.round(y0)}→${Math.round(y1)}`);
     }
     // 説明の下の「次の NEW」だけで、この札を最後まで → 札が「見た」になり、次の札が開く
-    for (let i = 0; i < 80 && (await look()).plays[id].n > 0; i++) { await card.locator('[data-changelog-detail] [data-news-next]').click(); await wait(60); }
+    for (let i = 0; i < wantIn.length + 5 && (await look()).plays[id].n > 0; i++) // 札の中の題の数だけ押す
+      { await card.locator('[data-changelog-detail] [data-news-next]').click(); await wait(60); }
     const d = await look();
     check(`${tag} 中を全部押したら、札の NEW と数が消えて「見た」になる`, !d.plays[id].isNew && d.plays[id].done && !d.plays[id].text && d.want.all === a.want.all - 1 && same(d.want, d.got) && d.home === d.want.all && same(d.keys, a.keys), JSON.stringify(d.got));
     if (tag === 'few') { await shot('4-done'); }
