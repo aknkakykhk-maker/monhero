@@ -47,19 +47,25 @@ const saveReadState = async (key) => {
     try { JSON.parse(raw); return 'ok'; } catch { return 'broken'; }
   } catch { return 'closed'; }
 };
+// 壊れて読めない元の文字列を、控えに残す(前の控えと違う時は、別の控えへ)。読めなかった物が全部残せたら true
+const keepUnreadableSave = async () => {
+  let kept = _unreadableKeys.size > 0;
+  for (const key of _unreadableKeys) {
+    try {
+      if (hasWinStorage() || (await saveReadState(key)) !== 'broken') { kept = false; continue; }
+      const raw = window.localStorage.getItem(key), first = `${CORRUPT_STORE_PREFIX}${key}_v1`, last = `${CORRUPT_STORE_PREFIX}${key}_last_v1`;
+      stashCorruptStoreValue(key, raw);
+      if (window.localStorage.getItem(first) !== raw) window.localStorage.setItem(last, raw);
+      if (window.localStorage.getItem(first) !== raw && window.localStorage.getItem(last) !== raw) kept = false;
+    } catch { kept = false; }
+  }
+  return kept;
+};
 // 「このまま始める」。もう読めるようになっていたら始めない(false。呼んだ側が開き直す)
 const startWithoutUnreadableSave = async () => {
   const states = await Promise.all([..._unreadableKeys].map(async (key) => [key, await saveReadState(key)]));
   if (states.some(([, state]) => state === 'ok' || state === 'none')) return false;
-  for (const [key, state] of states) {
-    if (state !== 'broken' || hasWinStorage()) continue;
-    // 壊れた元の文字列を、控えに残してから始める(前の控えと違う時は、別の控えへ)
-    try {
-      const raw = window.localStorage.getItem(key);
-      stashCorruptStoreValue(key, raw);
-      if (window.localStorage.getItem(`${CORRUPT_STORE_PREFIX}${key}_v1`) !== raw) window.localStorage.setItem(`${CORRUPT_STORE_PREFIX}${key}_last_v1`, raw);
-    } catch { /* 控えられなくても始められる */ }
-  }
+  await keepUnreadableSave(); // 残せなくても始められる(窓の文は、残せた時だけ「残します」と出る)
   if (typeof cloudHoldAuto === 'function') cloudHoldAuto(); // クラウドの元のデータを、自動の保存で上書きしない
   _unreadableHeld = false;
   return true;

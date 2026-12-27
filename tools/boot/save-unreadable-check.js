@@ -18,7 +18,7 @@ const open = (data, closed = () => false) => {
     removeItem: (k) => map.delete(k),
   };
   const api = new Function('window', 'CRASH_WATCH', 'cloudHoldAuto', 'CustomEvent', `${layer.replace('SAVE_READ_AGAIN_MS = 300', 'SAVE_READ_AGAIN_MS = 1')}
-  return { storeGet, storeSet, unreadableSaveNames, startWithoutUnreadableSave, setStorageWriteBlocked, isStorageWriteBlocked, SAVE_MUST_READ };`)(
+  return { storeGet, storeSet, unreadableSaveNames, startWithoutUnreadableSave, keepUnreadableSave, setStorageWriteBlocked, isStorageWriteBlocked, SAVE_MUST_READ };`)(
     { localStorage: ls, dispatchEvent: (e) => events.push(e.type) }, { fault: (w, e) => faults.push(e.message) }, () => { cloudHeld++; }, class { constructor(type) { this.type = type; } });
   return { ...api, map, events, faults, cloudHeld: () => cloudHeld };
 };
@@ -45,6 +45,14 @@ const open = (data, closed = () => false) => {
   check('このまま始める: 元の文字を控えてから、保存を戻す', await s.startWithoutUnreadableSave() === true && !s.isStorageWriteBlocked() && s.unreadableSaveNames().length === 0
     && s.map.get('mh_corrupt_mh_owned_items_v1') === '{まえの' && s.map.get('mh_corrupt_mh_owned_items_last_v1') === '{あたらしい' && s.cloudHeld() === 1);
   check('そのあとは、ふつうに保存できる', await s.storeSet('mh_owned_items', { a: 1 }) && s.map.get('mh_owned_items') === '{"a":1}' && (await s.storeGet('mh_owned_items', {})).a === 1);
+
+  s = open({ mh_owned_items: '{こわれた' }); await s.storeGet('mh_owned_items', {});
+  check('元の文字を残せた時だけ「残します」と言える', await s.keepUnreadableSave() === true && s.map.get('mh_corrupt_mh_owned_items_v1') === '{こわれた');
+  let full = false;
+  s = open({ mh_owned_items: '{こわれた', mh_corrupt_mh_owned_items_v1: '{まえの' }, (k) => full && k.endsWith('_last_v1')); await s.storeGet('mh_owned_items', {}); full = true;
+  check('残せない時は「残します」と言わない', await s.keepUnreadableSave() === false);
+  s = open({ mh_gold: '500' }, (k) => k === 'mh_gold'); await s.storeGet('mh_gold', 0);
+  check('保存の場所が開かない時も「残します」と言わない', await s.keepUnreadableSave() === false);
 
   let shut = true;
   s = open({ mh_gold: '500' }, (k) => shut && k === 'mh_gold');

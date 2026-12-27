@@ -340,6 +340,7 @@ function OtherTabNotice() {
 function SaveUnreadableNotice() {
   const [names, setNames] = useState(() => unreadableSaveNames());
   const [ask, setAsk] = useState(false);
+  const [kept, setKept] = useState(false); // 読めなかった元のデータを、この端末に残せたか
   useEffect(() => {
     const read = () => setNames(unreadableSaveNames());
     read();
@@ -354,14 +355,15 @@ function SaveUnreadableNotice() {
     <ModalSheet title={ask ? 'このまま始めますか？' : 'データの一部を読めませんでした'} label="データを読めなかったお知らせ" onClose={null} zIndex={2147483647} dataProps={{ 'data-save-unreadable': ask ? 'ask' : 'main' }}
       footer={(
         <PlateRow className="w-full">
-          <PlateButton thin wide data-save-unreadable-start onClick={ask ? start : () => setAsk(true)}>このまま始める</PlateButton>
-          {ask ? <PlateButton wide data-save-unreadable-back onClick={() => setAsk(false)}>もどる</PlateButton>
+          <PlateButton thin wide data-save-unreadable-start onClick={ask ? start : async () => { setKept(await keepUnreadableSave()); setAsk(true); }}>このまま始める</PlateButton>
+          {ask ? <PlateButton wide data-save-unreadable-back onClick={() => setAsk(false)}>戻る</PlateButton>
             : <PlateButton wide data-save-unreadable-reload onClick={reload}>開き直す</PlateButton>}
         </PlateRow>
       )}>
       {ask ? <>
-        <p style={JA_WRAP_STYLE} className="text-[13px] font-bold leading-relaxed">{jaWrap(`${list}は、0から始まります。そのあとの進みは、この端末に保存されます。`)}</p>
+        <p style={JA_WRAP_STYLE} className="text-[13px] font-bold leading-relaxed">{jaWrap(`${list}は、持っていない状態で始まります。そのあとの進みは、この端末に保存されます。`)}</p>
         <p style={JA_WRAP_STYLE} className="mt-2 text-[13px] font-bold leading-relaxed">{jaWrap(cloudReadSession() ? 'クラウドのデータは変わりません。始めたあとに、画面の上の「どちらのデータで遊びますか」から戻せます。' : 'ほかのデータは、そのまま残ります。')}</p>
+        {kept && <p data-save-unreadable-kept style={JA_WRAP_STYLE} className="mt-2 text-[13px] font-bold leading-relaxed">{jaWrap('読めなかった元のデータは、消さずにこの端末に残します。')}</p>}
       </> : <>
         <p style={JA_WRAP_STYLE} className="text-[13px] font-bold leading-relaxed">{jaWrap(`読めなかった物: ${list}`)}</p>
         <p style={JA_WRAP_STYLE} className="mt-2 text-[13px] font-bold leading-relaxed">{jaWrap('元のデータを消さないように、保存を止めました。「開き直す」を押すと、もう1度読みます。')}</p>
