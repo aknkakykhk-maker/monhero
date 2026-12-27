@@ -1,0 +1,29 @@
+# notice.py <曲,曲,曲,曲> <題名> <文> … お知らせ1件を、日付が今より前のいちばん新しい物の上へ足す(ノーツ数・Lv. は今のビルドから)
+#   あわせて、新曲のお知らせの「ノーツ数は」を今の数に直す。日時は今(日本時間)
+import subprocess,sys,re,json,datetime
+ids,title,lead=sys.argv[1:4];ids=ids.split(',')
+js='''const fs=require('fs'),vm=require('vm');const c=vm.runInNewContext(fs.readFileSync('monster-hero/data/rhythm-mode.js','utf8')+'\\n;({m:RHYTHM_SONGS,h:RHYTHM_HELL_CHARTS})',{});
+console.log(JSON.stringify(process.argv[1].split(',').map(id=>{const s=c.m.find(x=>x.songId===id),D={...s.difficulties,HELL:c.h[id]};return {id,name:s.displayName,sub:s.subtitle||'',lv:Object.keys(D).map(d=>[d,D[d].level]),n:Object.values(D).map(d=>d.notes.length)}})))'''
+R=json.loads(subprocess.run(['node','-e',js,ids and ','.join(ids)],capture_output=True,text=True,check=True).stdout)
+p='monster-hero/data/changelog.js';s=open(p).read()
+now=(datetime.datetime.utcnow()+datetime.timedelta(hours=9)).strftime('%Y-%m-%d %H:%M')
+nm=lambda r:'「'+r['name']+(' short ver.' if 'short ver.' in r['sub'] else '')+'」'
+it=[lead]
+for r in R:
+    it.append(f"{nm(r)}のレベルは "+' ／ '.join(f'{d} Lv.{l}' for d,l in r['lv'])+' です。')
+    it.append(f"{nm(r)}のノーツ数は "+' ／ '.join(map(str,r['n']))+' です。')
+it.append('今までの自己ベストとランキングの記録は、そのまま残ります。')
+e=f"  {{\n    date: \"{now}\", type:'fix', group:'rhythm', title:'{title}', status:'new',\n    items:[\n"+''.join(f"      '{x}',\n" for x in it)+"    ],\n  },\n"
+if f"title:'{title}'" in s:
+    a=s.index(f"title:'{title}'");a=s.rindex('  {\n',0,a);b=s.index('\n  },\n',a)+6;s=s[:a]+s[b:]
+for m in re.finditer(r'^  \{\n(?:    //[^\n]*\n)*    date: "([^"]+)"',s,flags=re.M):
+    if m[1]<=now:s=s[:m.start()]+e+s[m.start():];break
+for r in R:
+    t='新曲「'+r['name']+(' '+r['sub'] if r['sub'] else '')
+    c=[m.start() for m in re.finditer(re.escape("title:'"+t),s)] or [m.start() for m in re.finditer(re.escape('新曲「'+r['name']+'」を追加'),s)]
+    if not c:print('新曲のお知らせが見つからない',t);continue
+    a=c[0];b=s.index('\n  },\n',a);blk=s[a:b]
+    def f(m):
+        k=len(m[1].split('／'));return 'ノーツ数は '+' ／ '.join(map(str,r['n'][:k]))+' です'
+    nb=re.sub(r'ノーツ数は ([\d ／]+) です',f,blk);print(t,'直した' if nb!=blk else '変わらず',re.findall(r'ノーツ数は[^\']*',nb)[:3]);s=s[:a]+nb+s[b:]
+open(p,'w').write(s);print(e)

@@ -342,7 +342,7 @@
   }
  },
  "level": 5,
- "noteCount": 224,
+ "noteCount": 225,
  "typeCounts": {
   "TAP": 188,
   "SLIDE": 8,
@@ -1597,6 +1597,16 @@
   }
  ],
  "notes": [
+  {
+   "type": "TAP",
+   "grid": 20,
+   "lane": 1,
+   "subLane": 3,
+   "subLaneWidth": 4,
+   "sourceStrength": 0.831,
+   "sourcePeakOffsetMs": 13.93,
+   "sourceCharacter": "PUNCH"
+  },
   {
    "type": "TAP",
    "grid": 26,

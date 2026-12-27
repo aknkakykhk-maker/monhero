@@ -8786,5 +8786,7 @@ songId `the_kiosk_beat`。元の音源(mp3)とジャケットは `tools/art-sour
   `wrath_of_the_thorn_king` は `challengeFactor:0.9`・`masterDensity:1.05`(4拍子・1拍3つ割りに直した。流れの配置も入れた)、`freedom_dive` は `challengeFactor:1.08`・MASTER だけ `'strong'`。どれも EASY〜MASTER の Lv. が今との差3以内になる値
 - **歯ごたえ(4回目の束・2026-12-27)**: 難しさは今と近いままに(r1226-118)。`eiki_boss`(綺季一閃 全編)は `challengeFactor:0.95`・`masterDensity:1.12`、`kiki_issen_short` は `challengeFactor:0.95`・`masterDensity:1.15`、
   `senjou_no_shippuu` は `challengeFactor:1.05`・`masterDensity:1.12`、`atsu_cup_theme`(MF × ICHIKA MIX)は自動のまま NORMAL・HARD だけ `'mild'`。どれも EASY〜MASTER の Lv. が今との差3以内になる値
+- **歯ごたえ(5回目の束・2026-12-27)**: 難しさは今と近いままに(r1226-118)。`monster_hero_theme_alt`(Monster Hero -Another-)は `challengeFactor:0.95`・`masterDensity:1.1`、`brand_new_sky` は `challengeFactor:1.05`、
+  `seasons_of_a_little_plaza` は `challengeFactor:1.15` のまま、`against_my_own_shadow` は `chartIntensity:'strong'` のまま MASTER だけ `'mild'`・`masterDensity:1.15`。どれも EASY〜MASTER の Lv. が今との差2以内になる値
 - HELL の `variant` は 3 / 0。4通りのうち、測った Lv. が前と同じ 36 で、交差と届きにくい所が少ない物を選んだ
 - 比べた数字と見本: `docs/progress/beat/departure-remake-2026-12-26/README.md`

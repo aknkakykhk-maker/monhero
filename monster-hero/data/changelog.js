@@ -49,6 +49,21 @@ const CHANGELOG = [
     ],
   },
   {
+    date: "2026-12-27 09:26", type:'fix', group:'rhythm', title:'音とずれていた「BRAND NEW SKY」など4曲を直しました', status:'new',
+    items:[
+      '「Monster Hero -Another-」「BRAND NEW SKY」「僕たちのページは晴れ模様」「Against My Own Shadow」は、ノーツが曲の音とずれていました。曲の速さに合わせて、全部の難易度の譜面を作り直しました。難しさは今までとほぼ同じです。',
+      '「Monster Hero -Another-」のレベルは EASY Lv.7 ／ NORMAL Lv.9 ／ HARD Lv.15 ／ EXPERT Lv.23 ／ MASTER Lv.28 ／ HELL Lv.46 です。',
+      '「Monster Hero -Another-」のノーツ数は 225 ／ 254 ／ 352 ／ 430 ／ 534 ／ 575 です。',
+      '「BRAND NEW SKY」のレベルは EASY Lv.8 ／ NORMAL Lv.10 ／ HARD Lv.17 ／ EXPERT Lv.24 ／ MASTER Lv.35 ／ HELL Lv.43 です。',
+      '「BRAND NEW SKY」のノーツ数は 233 ／ 288 ／ 392 ／ 486 ／ 670 ／ 588 です。',
+      '「僕たちのページは晴れ模様」のレベルは EASY Lv.8 ／ NORMAL Lv.9 ／ HARD Lv.13 ／ EXPERT Lv.25 ／ MASTER Lv.28 ／ HELL Lv.39 です。',
+      '「僕たちのページは晴れ模様」のノーツ数は 257 ／ 294 ／ 400 ／ 486 ／ 576 ／ 655 です。',
+      '「Against My Own Shadow」のレベルは EASY Lv.6 ／ NORMAL Lv.8 ／ HARD Lv.16 ／ EXPERT Lv.22 ／ MASTER Lv.31 ／ HELL Lv.46 です。',
+      '「Against My Own Shadow」のノーツ数は 131 ／ 164 ／ 225 ／ 357 ／ 387 ／ 507 です。',
+      '今までの自己ベストとランキングの記録は、そのまま残ります。',
+    ],
+  },
+  {
     date: "2026-12-27 09:23", type:'fix', group:'rhythm', title:'音とずれていた「綺季一閃」など4曲を直しました', status:'new',
     items:[
       '「綺季一閃」「綺季一閃 short ver.」「戦場の疾風」「MF × ICHIKA MIX」は、ノーツが曲の音とずれていました。曲の速さに合わせて、全部の難易度の譜面を作り直しました。難しさは今までとほぼ同じです。',
@@ -5801,7 +5816,7 @@ const CHANGELOG = [
     items:[
       'モンヒロビートに「BRAND NEW SKY」を追加しました。みゅあの曲（2分30秒・BPM 146）です。',
       'レベルは EASY Lv.7 ／ NORMAL Lv.9 ／ HARD Lv.15 ／ EXPERT Lv.24 ／ MASTER Lv.35 ／ HELL Lv.44 です。',
-      'ノーツ数は 218 ／ 268 ／ 366 ／ 458 ／ 610 ／ 567 です。',
+      'ノーツ数は 233 ／ 288 ／ 392 ／ 486 ／ 670 ／ 588 です。',
       'イベント「咲かせて！ハナウタ・ノート」の間は無料で遊べます。イベントが終わったあとは、ビートP500で買って遊べます。',
     ],
     assistantNotice:{ id:'update_notice_brand_new_sky_v1', type:'content', notifyFrom:'2026-11-23T10:00:00+09:00' },
@@ -7172,7 +7187,7 @@ const CHANGELOG = [
     items:[
       'モンヒロビートに「僕たちのページは晴れ模様」（2分29秒）を追加しました。作曲は きき です。BPM 170 の、明るくて速い曲です。',
       'レベルは EASY Lv.9 ／ NORMAL Lv.11 ／ HARD Lv.14 ／ EXPERT Lv.25 ／ MASTER Lv.29 ／ HELL Lv.44 です。',
-      'ノーツ数は 256 ／ 298 ／ 416 ／ 496 ／ 559 ／ 707 です。',
+      'ノーツ数は 257 ／ 294 ／ 400 ／ 486 ／ 576 ／ 655 です。',
       '難しめの譜面です。いちばん難しいHELLは、空中のノーツを少なめにして、ノーツの数で歯ごたえを出しています。',
       'この曲は1曲ビートP500で買って遊びます。曲えらびの「🔒 500P」か、ビートP交換所の「曲」から買えます。',
     ],
@@ -12722,7 +12737,7 @@ const CHANGELOG = [
     items:[
       'モンヒロビートに「Against My Own Shadow」（1分58秒）を追加しました。曲えらびからすぐ遊べます。',
       'レベルは EASY Lv.7 ／ NORMAL Lv.9 ／ HARD Lv.12 ／ EXPERT Lv.22 ／ MASTER Lv.29 です。',
-      'ノーツ数は 130 ／ 158 ／ 210 ／ 337 ／ 397 です。',
+      'ノーツ数は 131 ／ 164 ／ 225 ／ 357 ／ 387 です。',
     ],
     assistantNotice: { id:'update_notice_against_my_own_shadow_v1', type:'content' },
   },
@@ -20069,7 +20084,7 @@ const CHANGELOG = [
     assistantNotice:{id:'update_notice_monster_hero_another_v1',type:'content'},
     items:[
       '「Monster Hero -Another-」（約155秒）を追加しました。本編ですでに使っている別テイクのBGMをそのまま使い、音源は複製していません。ジャケットは「Monster Hero」と同じ絵です。',
-      'EASY Lv.8 ／ NORMAL Lv.9 ／ HARD Lv.14 ／ EXPERT Lv.19 ／ MASTER Lv.24。ノーツ数は 242 ／ 274 ／ 375 ／ 460 ／ 514 です。',
+      'EASY Lv.8 ／ NORMAL Lv.9 ／ HARD Lv.14 ／ EXPERT Lv.19 ／ MASTER Lv.24。ノーツ数は 225 ／ 254 ／ 352 ／ 430 ／ 534 です。',
       '譜面はAnotherの音源そのものを解析して作っています（約171.1BPM・4拍子）。元の「Monster Hero」の譜面コピーではありません。',
       '自己ベスト・全国ランキングは「Monster Hero」と別の曲として記録されます。EXPERTとMASTERは、同じ曲のHARDをクリアすると遊べます。',
     ],
