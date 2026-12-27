@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // ビートクエスト: 戦いの1手の演出を、30コマ/秒で1コマずつ撮って、音つきの動画にする(時計を止めて1コマずつ進めるので、検査機の描く速さに左右されない)。
 //   node tools/mode/beat-quest-battle-film.js --out <フォルダ> [--size 390x844] [--scenes foe1,foeall] [--rotate] [--ep 5] [--tag now] [--reduce] [--len short|none]
-//   場面: foe1 1体が受ける / foeall 全員が受ける / idle 何もしない(敵の番)/ rest ガッツをためる / heal 回復のわざ / hit 味方の攻撃 / win 手下をたおす / boss ボスをたおす / burn 敵の番の終わりに倒れる
+//   場面: foe1 1体が受ける / foeall 全員が受ける / fall1・fallall・falllose 仲間が1体・2体・全員倒れる / idle 何もしない(敵の番)/ rest ガッツをためる / heal 回復のわざ / hit 味方の攻撃 / win 手下をたおす / boss ボスをたおす / burn 敵の番の終わりに倒れる
 //         cutfirst 物語 → はじめての戦い(第1話)/ cutstory 物語 → 戦い(--ep の話)/ cutnext 次の戦い / cutboss ボス戦へ / cutquick 周回の始まり / cutslow 用意に3秒かかる時
 //   出す物: <tag>-<場面>-<大きさ>.mp4 とコマの並び(<同じ名前>/f0000.jpg・音と体力の記録 log.json)。保存は撮るブラウザの中だけ
 'use strict';
@@ -73,6 +73,9 @@ require('./lib/beat-quest-battle-page')(async ({ page, must, ev, has, coach, fre
       await page.waitForTimeout(800); await start(); continue;
     }
     if (s === 'foe1' || s === 'foeall') { must(await foeTurn(s === 'foeall'), `${s} の番が来た`); await full(0.85); await quiet(); await film(s, () => done(0.55)); }
+    else if (s === 'fall1' || s === 'fallall' || s === 'falllose') { // 仲間が倒れる: 1体を狙う技 / 全員の技で2体 / 全員
+      const all = s !== 'fall1'; must(await foeTurn(all), `${s} の番が来た`); await ev((k) => BEAT_QUEST_STORE.update((x) => ({ battle: { ...x.battle, members: x.battle.members.map((m, i) => ({ ...m, hp: k === 'fallall' && i === 1 ? m.hpMax : 5 })) } })), s); await quiet(); await film(s, () => done(0.2), 8, 0.4, 1); await start();
+    }
     else if (s === 'cover' || s === 'long') { // かばう(2体が受ける)/ 長い名前と4けたのライフ。記録の1行だけ作って場面を出す(計算は通さない)
       await until('foe'); await full(0.9); if (s === 'long') await ev(() => BEAT_QUEST_STORE.update((x) => ({ battle: { ...x.battle, members: x.battle.members.map((m, i) => ({ ...m, name: ['ミケランジェロ', 'さくらもち丸', 'ポチ'][i], hp: 2345, hpMax: 2880 })) } }))); await quiet();
       await film(s, () => ev((all) => BEAT_QUEST_STORE.update((x) => { const b = x.battle, h0 = b.members.map((m) => m.hp), vs = all ? [1105, 96, 1210] : [40, 130, 0], h1 = h0.map((v, i) => Math.max(0, v - vs[i])), t = beatQuestFoeTechNow(b); return { battle: { ...b, members: b.members.map((m, i) => ({ ...m, hp: h1[i] })), log: [...b.log, { k: 'foe', tech: t.name, target: all ? 'all' : 'one', aim: all ? -1 : 0, rate: 40, q: 40, v: vs.reduce((n, v) => n + v, 0), h0, h1, vs }] } }; }), s === 'long'));

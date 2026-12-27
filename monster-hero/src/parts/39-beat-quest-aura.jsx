@@ -290,6 +290,7 @@ const BeatQuestPlainHit = ({ b, onDone }) => {
         {last.k !== 'heal' || v > 0 ? <p className="mt-1 text-[40px] font-black leading-none" style={{ color: last.k === 'heal' ? '#9df5a6' : ally ? '#fff3c4' : '#ffb0a4' }}>{v > 0 ? `${last.k === 'heal' ? '+' : ally ? '' : '−'}${v.toLocaleString()}` : 'ノーダメージ'}</p> : null}
         {last.crit && v > 0 ? <p className="mt-1 text-[13px] font-black" style={{ color: '#ffd23a' }}>クリティカル</p> : null}
         <BeatQuestLifeLines b={b} last={last} />
+        {beatQuestFallPlan(b, last) ? <p className="mt-2 text-[17px] font-black" style={{ color: '#ffb0a4' }}>{beatQuestFallText(b, beatQuestFallPlan(b, last))}</p> : null}
         {words.length ? <p className="mt-2 text-[15px] font-black leading-tight" style={{ color: '#9fd8ff' }}>{words.join('・')}</p> : null}
         {ko ? <p className="mt-2 text-[22px] font-black" style={{ color: '#ffe25c' }}>{b.run && b.run.nextPhase ? '復活!' : '撃破!'}</p> : null}
       </div>
