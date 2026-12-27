@@ -808,7 +808,7 @@ const beatQuestSetGearLock = (uid, on) => BEAT_QUEST_STORE.update((s) => {
 const beatQuestEquipAuto = (key) => BEAT_QUEST_STORE.update((s) => ({ loadout: beatQuestAutoEquip(s.loadout, s.gear, key) }));
 // 持ち物の画面の覚え(並べ替え・見た物)。patch … { sort? , seen?: 足す uid の並び }
 const beatQuestUiPatch = (patch) => BEAT_QUEST_STORE.update((s) => {
-  const have = new Set(s.gear.items.map((it) => it.uid));
+  const have = new Set([...s.gear.items, ...((s.arms && s.arms.items) || [])].map((it) => it.uid)); // 今の武器の「見た」も覚える
   const seen = [...new Set([...s.ui.seen, ...((patch && patch.seen) || [])])].filter((u) => have.has(u));
   const next = beatQuestNormalizeUi({ ...s.ui, ...(patch && patch.sort ? { sort: patch.sort } : {}), seen });
   return JSON.stringify(next) === JSON.stringify(s.ui) ? null : { ui: next };
@@ -3740,7 +3740,7 @@ const RhythmBeatHubScreen = ({ onBack, onQuest, onDungeon, onEndless, onOptions 
             <div className="hd"><img src="images/story-guests/takt_face.webp" alt="" draggable={false} /><b>タクト</b></div>
             <p>ここがビートクエストの入口です。</p>
             <p>次の話に進むなら「物語」へ。装備を変えたいときは「{beatQuestLabHome(story)}」へ。</p>
-            {!beatQuestNoGear() && (q.gear.items.length > 0 || q.weapons?.items?.length > 0)
+            {!beatQuestNoGear() && (q.gear.items.length > 0 || q.weapons?.items?.length > 0 || q.arms?.items?.length > 0)
               ? <PlateButton data-rhythm-hub-intro-equip onClick={() => { closeIntro(); go('gear'); }}>{beatQuestLabHome(story)}へ</PlateButton> : null}
             <PlateButton data-rhythm-hub-intro-ok onClick={closeIntro}>分かった</PlateButton>
           </div>
