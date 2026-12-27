@@ -468,7 +468,8 @@ ok('計算の部品は保存に触れない', !/storeSet|storeGet|localStorage/.
   }
   const hurtB = JSON.parse(JSON.stringify(b)); hurtB.members.forEach((m) => { m.hp = Math.round(m.hpMax / 2); }); hurtB.members[i].fx = { healer: 1 };
   const healed = Q.beatQuestTurnApply(hurtB, 1, tid);
-  ok('癒しの花: 攻撃の代わりに全員の体力が戻る', healed.dealt === hurtB.dealt && healed.members.every((m, k) => m.hp > hurtB.members[k].hp) && healed.log.slice(-1)[0].k === 'heal');
+  const noFlower = JSON.parse(JSON.stringify(hurtB)); noFlower.members[i].fx = {}; const same9 = Q.beatQuestTurnApply(noFlower, 1, tid);
+  ok('癒しの花: 攻撃はそのまま(花なしと同じダメージ)・全員のライフが少し戻り、記録にも残る', healed.dealt > hurtB.dealt && healed.dealt === same9.dealt && healed.members.every((m, k) => m.hp - same9.members[k].hp === Math.round(m.hpMax * 0.06)) && healed.log.slice(-1)[0].k === 'ally' && healed.log.slice(-1)[0].hl > 0);
   const sx = withFx({ streak: 1 }); sx.members[i].lastTech = tid;
   ok('連打の手甲: 同じ技を続けると威力 +6%', Math.abs((Q.beatQuestTurnApply(sx, 1, tid).dealt - b.dealt) - d0 * 1.06) <= 1);
   // 固有効果も含めた総ダメージの上限(窓口の答え 2026-12-12): 同じ系統は足し算・最後に上限・数字は BEAT_QUEST_GEAR_CAP だけ

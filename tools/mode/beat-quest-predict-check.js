@@ -29,7 +29,7 @@ const checkFoe = (st, tag) => {
     st.members.forEach((m, i) => {
       const x = p.inc[i], v = l.vs[i], back = m.xb && m.xb.back && m.xb.back.t > 0;
       if (v > 0 && !x) ng('ダメージを受ける味方は、みな予告に入る', `${tag} ${m.sp}`);
-      if (x && (v < x.lo || Math.min(v, l.h0[i]) > x.v)) ng('1体ごとのダメージが、予告の幅に入る', `${tag} ${m.sp} 成績${r * 100}% ${v} は ${x.lo}〜${x.v} の外`);
+      if (x && (Math.min(v, l.h0[i]) < Math.min(x.lo, l.h0[i]) || Math.min(v, l.h0[i]) > x.v)) /* 下の端も残りライフまで。こだまの分は、先に倒れると乗らない */ ng('1体ごとのダメージが、予告の幅に入る', `${tag} ${m.sp} 成績${r * 100}% ${v} は ${x.lo}〜${x.v} の外`);
       if (!back && l.h1[i] > 1 && l.h0[i] - l.h1[i] !== v) ng('1体ごとのダメージは、減ったライフと同じ', `${tag} ${m.sp} ${l.h0[i]}→${l.h1[i]} と ${v}`);
       if (x && r === 0) { if (x.out) see('危ない'); if (x.out !== (l.h1[i] <= 0)) ng('「危ない」と、防がない時に倒れる事が合う', `${tag} ${m.sp}`); }
       if (x && r === 0.85 && x.outLo !== (l.h1[i] <= 0)) ng('「倒される」と、成績85%で倒れる事が合う', `${tag} ${m.sp}`);

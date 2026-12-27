@@ -3958,7 +3958,7 @@ const BeatQuestResultDropDetail = ({ info, party, equip, busy, blocked, failed, 
           {techs.length ? <section className="bqr-detail-block"><h4>使える技</h4>
             {techs.map((t) => <article className="bqr-detail-tech" key={t.id} data-bqr-drop-tech={t.id}>
               <h5>{t.name}</h5>
-              <p>ランク{beatQuestTechRank(t)} ・ 威力 {t.power} ・ ガッツ {beatQuestTechCost(t)}</p>
+              <p>ランク{beatQuestTechRank(t)} ・ {t.help || `威力 ${t.power}`} ・ ガッツ {beatQuestTechCost(t)}</p>
               {beatQuestHabitText(t.habit) ? <p>{life(beatQuestHabitText(t.habit))}</p> : null}
               <ul>{beatQuestTechEffects(t, { sp: w.sp }).map((e) => <li key={e.id}><b>{life(e.name)} {beatQuestFxNumText(e)}</b>{e.turns ? ' ・ ' + e.turns + 'ラウンド' : ''}<br />{life(e.text)}</li>)}</ul>
             </article>)}
