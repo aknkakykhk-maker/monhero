@@ -1029,7 +1029,7 @@ const BeatQuestWeaponWindow = ({ cur, list, stats, statsOf, onClose, onForge, on
         {techs.length ? <div className="mhqg-wtechs" data-beat-quest-weapon-techs><b>使える技</b>
           {techs.map((t) => <article key={t.id} data-beat-quest-weapon-tech={t.id}>
             <h5>{t.name}</h5>
-            <p>ランク{beatQuestTechRank(t)} ・ 威力 {t.power} ・ ガッツ {beatQuestTechCost(t)}</p>
+            <p>ランク{beatQuestTechRank(t)} ・ {t.help || `威力 ${beatQuestPowText(t)}`} ・ ガッツ {beatQuestTechCost(t)}</p>
             {beatQuestHabitText(t.habit) ? <p>{bqgStatCaption(beatQuestHabitText(t.habit))}</p> : null}
             <ul>{beatQuestTechEffects(t, { sp: shown.sp }).map((e) => <li key={e.id}><b>{bqgStatCaption(e.name)} {beatQuestFxNumText(e)}</b>{e.turns ? ' ・ ' + e.turns + 'ラウンド' : ''}<br />{bqgStatCaption(e.text)}</li>)}</ul>
           </article>)}
@@ -1448,7 +1448,7 @@ const BeatQuestGearScreenMain = ({ st: stRaw, story, onBack, onLap = null }) => 
   const [commitBusy, setCommitBusy] = React.useState(false);
   const commitGuard = React.useRef(false);
   const [slot, setSlot] = React.useState(0); // 見ている子(0〜2)
-  const [view, setView] = React.useState('loadout'); // loadout | inv
+  const [view, setView] = React.useState(() => { const v = typeof BEAT_QUEST_GEAR_VIEW === 'object' ? BEAT_QUEST_GEAR_VIEW.v : ''; if (v) BEAT_QUEST_GEAR_VIEW.v = ''; return v || 'loadout'; }); // loadout | inv
   // 持ち物の先頭12品はすぐ読む。以降は枠の上下144pxに来たら読む。
   // タブ・絞り込み・並べ替えで一覧が変われば未読の絵だけを登録し直す。
   const bagRef = React.useRef(null);

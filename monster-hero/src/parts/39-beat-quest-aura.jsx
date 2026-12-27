@@ -261,7 +261,7 @@ const beatQuestAuraOf = (list, short = false, risen = '', hue = '', lag = 0, tra
     },
     front(c, V0) {
       const V = view(V0);
-      const far = { ...V, body: () => {} }; each(c, V, (X, o, q, i) => X.front(c, o, q, V.mates.includes(o.id) ? far : V, i)); // 後ろの仲間の体の光は、下の glow が先に塗っている
+      const far = Object.assign(Object.create(V), { body: () => {} }); /* V は view が Object.create で作るので、{ ...V } だと撃つ子(sd)や地面(G)が抜ける */ each(c, V, (X, o, q, i) => X.front(c, o, q, V.mates.includes(o.id) ? far : V, i)); // 後ろの仲間の体の光は、下の glow が先に塗っている
       // 横で味方へかける効果の字: 3体の足の下の地面に、1行で並べる(顔・武器・当たる所にかけない)。並ぶ場所は動きの前の立ち位置で決め、跳んでも動かさない
       const row = V.W > V.H && lead.team ? L.filter(({ id, K: X }) => X.team && MSX_FX_TEX[`aqW${id}`]) : [], rh = Math.min(42, (V.H - V.G) * 0.9) /* 足もとから画面の下までに収まる高さ */, wide = (id) => rh * MSX_FX_TEX[`aqW${id}`][0] / MSX_FX_TEX[`aqW${id}`][1], all = row.reduce((s, { id }) => s + wide(id), 0);
       if (row.length) { const T = [V.sd, ...V.mates].map((m) => V.at(m)), see = K.seen(V.W, V.H, V.eye, 8, -5), mid = T.reduce((s, o) => s + o.x - (o.p.x || 0), 0) / T.length; let x = Math.max(see[0], Math.min(see[1] - all, mid - all / 2)); for (const { id, K: X } of row) { const w = wide(id), [t9, n9] = wordAt(X); K.word(c, id, x + w / 2, V.G + rh * 0.62, rh, V.q - t9, n9, see, { from: 1.25, up: 0 }); x += w; } }

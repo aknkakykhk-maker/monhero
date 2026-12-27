@@ -170,7 +170,7 @@ const coachNow = () => { const el = document.querySelector('[data-beat-quest-coa
     }
     await page.close();
   }
-  const all = await (async () => { try { const s = fs.readFileSync(path.join(ROOT, 'monster-hero/src/parts/80-screen-rhythm-quest.jsx'), 'utf8'); return [...s.matchAll(/\{ id: '([a-z0-9-]+)', who:/g)].map((m) => m[1]); } catch (_) { return []; } })();
+  const all = await (async () => { try { const s = fs.readFileSync(path.join(ROOT, 'monster-hero/src/parts/39-beat-quest-guide.jsx'), 'utf8'); return [...s.matchAll(/\{ id: '([a-z0-9-]+)', (?:t|who):/g)].map((m) => m[1]); } catch (_) { return []; } })();
   let md = `# ビートクエストの遊び方の案内 止め絵\n\n撮った日時: ${new Date().toISOString()}\n\n| 大きさ | 案内 | 出た場所 | 台詞 | 止め絵 |\n| --- | --- | --- | --- | --- |\n`;
   for (const r of rows) md += `| ${r.tag} | ${r.id} | ${r.where} | ${r.text} | ${r.file} |\n`;
   const seen = new Set(rows.map((r) => r.id));

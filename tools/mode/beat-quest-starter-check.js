@@ -97,11 +97,11 @@ for (const f of fs.readdirSync(path.join(ROOT, P)).filter((f) => f.endsWith('.js
 const KEEP = ['mh_beat_quest_play_v1', 'mh_beat_quest_wield_see_v1', 'mh_beat_quest_train_daily_v1', 'mh_beat_quest_train_intro_v1', 'mh_beat_quest_rank_v1', 'mh_beat_quest_preview_proto', 'mh_beat_quest_gear_v1', 'mh_beat_quest_loadout_v1', 'mh_beat_quest_gear_book_v1', 'mh_beat_quest_mats_v1', 'mh_beat_quest_volume_v1']; // 最後は専用の音量(12/28)。遊んだ中身ではなく設定なので、始めからにしても残す
 const NEW_EQUIP_KEY = 'mh_beat_quest_story_equip_v1';
 // 12/24 武器と技の作り直し: 新しい武器と持ち方のキー2つ(39-beat-quest-arm.jsx)と、合体技の覚え書き1つ(39-beat-quest-combo.jsx)
-const NEW_ARM_KEYS = ['mh_beat_quest_weapons_v3', 'mh_beat_quest_wield_v3', 'mh_beat_quest_combo_v1', 'mh_beat_quest_farm_v1'], RESUME_KEY = 'mh_beat_quest_resume_v1'; // 途中で閉じた話の続き(12/27)
+const NEW_ARM_KEYS = ['mh_beat_quest_weapons_v3', 'mh_beat_quest_wield_v3', 'mh_beat_quest_combo_v1', 'mh_beat_quest_farm_v1'], RESUME_KEY = 'mh_beat_quest_resume_v1', GUIDE_KEY = 'mh_beat_quest_guide_v1'; // 途中で閉じた話の続き・案内をやめた印(12/27)
 // 12/18 酒場(#10160 の引き取り): 酒場の名簿と入れ替えの印も _v2 なので、ほかの進みと一緒に消す
-const EXPECT_RESET = ['party','best','story','tutorial','starter','weapons','wield','wield_sub','bag','bag_loadout','bag_book','bag_armor','ui','weekly','tx','tavern','tavern_tx'].map((s) => 'mh_beat_quest_' + s + '_v2').concat(NEW_EQUIP_KEY, NEW_ARM_KEYS, RESUME_KEY);
-ok('手動で消す一覧は従来15個と酒場2個と新しい物語の付け方1個と新しい武器3個と話の続き1個の完全一致(重複・余分・不足は不可)', same([...RESET].sort(), [...EXPECT_RESET].sort()), RESET.length);
-ok('今読んでいる _v2 と新しい物語の付け方と新しい武器3個と話の続きだけ・旧版の _v1 は消さない', RESET.every((k) => /_v2$/.test(k) || k === NEW_EQUIP_KEY || k === RESUME_KEY || NEW_ARM_KEYS.includes(k)), RESET.filter((k) => !/_v2$/.test(k) && k !== NEW_EQUIP_KEY && k !== RESUME_KEY && !NEW_ARM_KEYS.includes(k)).join(' '));
+const EXPECT_RESET = ['party','best','story','tutorial','starter','weapons','wield','wield_sub','bag','bag_loadout','bag_book','bag_armor','ui','weekly','tx','tavern','tavern_tx'].map((s) => 'mh_beat_quest_' + s + '_v2').concat(NEW_EQUIP_KEY, NEW_ARM_KEYS, RESUME_KEY, GUIDE_KEY);
+ok('手動で消す一覧は従来15個と酒場2個と新しい物語の付け方1個と新しい武器3個と話の続き1個と案内の印1個の完全一致(重複・余分・不足は不可)', same([...RESET].sort(), [...EXPECT_RESET].sort()), RESET.length);
+ok('今読んでいる _v2 と新しい物語の付け方と新しい武器3個と話の続きと案内の印だけ・旧版の _v1 は消さない', RESET.every((k) => /_v2$/.test(k) || k === NEW_EQUIP_KEY || k === RESUME_KEY || k === GUIDE_KEY || NEW_ARM_KEYS.includes(k)), RESET.filter((k) => !/_v2$/.test(k) && k !== NEW_EQUIP_KEY && k !== RESUME_KEY && k !== GUIDE_KEY && !NEW_ARM_KEYS.includes(k)).join(' '));
 ok('消すのはビートクエストだけのキー(mh_beat_quest_ で始まる)', RESET.every((k) => k.startsWith('mh_beat_quest_')));
 ok('共通の装備(mh_gear_common_*)・ランキングの控え・見る印は消さない', !RESET.some((k) => k.startsWith('mh_gear_common') || KEEP.includes(k)));
 ok('本編のマスモン(mh_masu_mons)・本編の保存は消さない(酒場を消しても本編の子はそのまま)', !RESET.some((k) => !k.startsWith('mh_beat_quest_')) && !/mh_masu_mons/.test(resetSrc.slice(0, resetSrc.indexOf('const beatQuestResetSave'))));

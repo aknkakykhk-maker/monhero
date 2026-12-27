@@ -801,12 +801,20 @@
       "role": "ビートクエストのお話で人物を場面に立たせる層 BeatQuestStoryStand(台本の行の stand・cut)。絵は今ある物だけ。60-app.jsx のお話の画面から呼ぶ"
     },
     {
+      "file": "39-beat-quest-guide.jsx",
+      "role": "ビートクエストの遊び方の案内(r1226-222・247・291): 段の表 BEAT_QUEST_TUTORIAL_STEPS・見た印とやめた印の保存・枠/矢印/吹き出し/「次へ」/「案内をやめる」の1つの部品 BeatQuestGuideSign・顔やライフを避けて置く計算 beatQuestGuidePlace・演奏の頭の説明。使い方はファイルの頭"
+    },
+    {
       "file": "39-beat-quest-starter.jsx",
       "role": "ビートクエストの最初の相棒(社長 12/14): 第1話の途中で30種から選ぶ画面 BeatQuestStarterPick・第2話第3話で入る仲間の決まり・3体そろうまでの戦いに出る隊と敵を弱くする倍率・新しいキー mh_beat_quest_starter_v1 の正規化・台本の出し分け・デバッグの「ビートクエストのセーブを消す」"
     },
     {
       "file": "39-beat-quest-resume.jsx",
       "role": "ビートクエストの物語を途中で閉じた時の続き(点検 N11・2026-12-27): 新しいキー mh_beat_quest_resume_v1 の形と読み書き・戦いの区切りで覚える beatQuestResumeWatch・組み直して始める beatQuestResumeGo・「続きから / 最初から」の窓 BeatQuestResumeHost"
+    },
+    {
+      "file": "39-beat-quest-trial-bye.jsx",
+      "role": "ビートクエスト体験版の終わりの1枚(点検 N35・2026-12-27): 第1章の最後の話を初めて終えた時に出る BeatQuestTrialByeHost。旅のなかまと、まだ遊べる物(クエストバトル・修行の場・合体技)への入口。保存は増やさない"
     },
     {
       "file": "39-multi-stamp.jsx",

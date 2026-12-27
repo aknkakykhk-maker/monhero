@@ -119,17 +119,19 @@ const outside = async (browser) => {
   await P.page.close();
 };
 const walk = async (browser) => {
-  const P = await open(browser, true), db = (g) => 20 * Math.log10(Math.max(1e-5, g)); await P.page.evaluate(() => { Audio_.setBgmVolume(38); window.__w = []; setInterval(() => { const k = Audio_.currentBgmKey(); window.__w.push([performance.now(), k, Audio_.novelOutLevels().node.bgm, window.__ctx ? window.__ctx.currentTime : 0]); }, 30); });
-  const at = async (name, go, sel, to, key) => { await P.page.evaluate(() => { window.__w.length = 0; }); await go(); await P.page.waitForSelector(sel, { timeout: 60000 }); await P.page.waitForTimeout(4200); await P.closeAll(); await steady(P, key);
+  const P = await open(browser, true), db = (g) => 20 * Math.log10(Math.max(1e-5, g)); await P.page.evaluate(() => { Audio_.setBgmVolume(38); window.__w = []; setInterval(() => { const k = Audio_.currentBgmKey(); window.__w.push([performance.now(), k, Audio_.novelOutLevels().node.bgm]); }, 30); });
+  const at = async (name, go, sel, to, key) => { await P.page.evaluate(() => { window.__w.length = window.__rows.length = 0; }); await go(); await P.page.waitForSelector(sel, { timeout: 60000 }); await P.page.waitForTimeout(4200); await P.closeAll(); await steady(P, key);
     const w = await P.page.evaluate(() => window.__w), end = w[w.length - 1], jump = Math.max(0, ...w.slice(1).map((x, i) => (x[1] === w[i][1] && x[0] - w[i][0] < 60 && w[i][2] > 0.002 ? Math.min(...w.slice(i + 1, i + 3).map((y) => y[2])) - w[i][2] : 0)));
     must(Math.abs(db(end[2]) - to) < 0.3 && (!key || end[1] === key), `⑧ ${name}: 曲の口 ${db(end[2]).toFixed(1)}dB(決め ${to.toFixed(1)}dB・${end[1]})`); return { w, end: end[2], jump }; };
   // 1回だけの値は数えない(曲を鳴らし始める時に、口へ入れた行き先の値が、予約が効く前の一瞬だけ読める。まだ鳴っていない)
   const back = () => P.page.evaluate(() => { const b = [...document.querySelectorAll('button')].find((x) => x.getClientRects().length && /戻る|クエストへ|入口へ/.test(`${x.innerText} ${x.getAttribute('aria-label') || ''}`)); if (b) b.click(); });
   const full = 0.65 * (1 - 0.62 ** 3), gate = full * 10 ** (-12 / 20); await P.click('[data-home-fac="rhythm"]'); await P.page.waitForSelector('[data-rhythm-mode-hub]', { timeout: 60000 }); await P.closeAll(); await P.page.waitForTimeout(1500);
   const smooth = (name, r) => must(r.jump < r.end * 0.12 + 0.004, `⑧ ${name}: 同じ曲の大きさが、いきなり跳ねない(30ミリ秒でいちばん大きい動き ${r.jump.toFixed(4)}・行き先 ${r.end.toFixed(4)})`);
-  const a = await at('入口', () => P.click('[data-rhythm-mode-hub]'), '[data-rhythm-hub]', db(gate), 'melo_emerald_rush'), rise = a.w.filter((x) => x[1] === 'melo_emerald_rush' && x[2] > gate * 0.1 && x[2] < gate * 0.9); smooth('入口', a);
-  // 1割 → 9割の長さは、拾えた最初と最後の値の傾きから、音の側の時計で出す(混んだ台では途中の値を拾えない事があり、拾えた間だけを数えると短く出る)。いきなり大きくなった時は、途中の値が無いので NG
-  const r0 = rise[0], r1 = rise[rise.length - 1], grow = rise.length > 2 ? r1[2] - r0[2] : 0, ms = grow > gate * 0.2 ? Math.round((r1[3] - r0[3]) / grow * gate * 0.8 * 1000) : 0; must(ms > 900, `⑧ 入口の曲は、だんだん大きくなる(1割 → 9割に ${ms}ミリ秒・拾えた値 ${rise.length})`);
+  const a = await at('入口', () => P.click('[data-rhythm-mode-hub]'), '[data-rhythm-hub]', db(gate), 'melo_emerald_rush');
+  smooth('入口', a);
+  // 上がる長さは、音の側で切れ目なく録った波形(曲は同じ高さの音に差し替えてある)で見る。画面の側で見ると、混んだ台で画面が止まった間の値を拾えない
+  const grow = await P.page.evaluate(() => { const L = window.__rows.map((x) => [x[0], Math.sqrt(x[1])]), end = L.slice(-20).map((x) => x[1]).sort((x, y) => x - y)[10] || 0, k = L.findLastIndex((x) => x[1] < end * 0.1), up = L.slice(k).find((x) => x[1] > end * 0.9); return { n: L.length, end, ms: end > 1e-4 && k >= 0 && up ? Math.round((up[0] - L[k][0]) * 1000) : 0 }; });
+  must(grow.ms > 900, `⑧ 入口の曲は、だんだん大きくなる(1割 → 9割に ${grow.ms}ミリ秒・出口の波形 ${grow.n}こ)`);
   smooth('地図', await at('曲の戻った場所の地図', async () => { await P.click('[data-rhythm-hub-story]'); await P.page.waitForSelector('[data-beat-quest-story-ep="2"]', { timeout: 60000, state: 'attached' }); await P.closeAll(); await P.click('[data-beat-quest-story-ep="2"]'); }, '[data-beat-quest]', db(full), 'original_home_2'));
   await P.page.evaluate(() => [...document.querySelectorAll('button')].find((x) => /地図へ/.test(x.innerText))?.click()); await P.page.waitForSelector('[data-beat-quest-map]', { timeout: 60000 }); await P.closeAll(); // クリアした場所は、押すと敵の画面が開く
   smooth('入口へ戻る', await at('入口へ戻る', back, '[data-rhythm-hub]', db(gate), 'melo_emerald_rush'));
