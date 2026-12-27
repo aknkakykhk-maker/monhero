@@ -112,7 +112,7 @@ const outside = async (browser) => {
   await P.page.evaluate(() => { BEAT_QUEST_BOSS_SEEN.key = ''; return beatQuestStoryBegin(4, 2, true); }); await P.page.waitForSelector('[data-beat-quest-battle]');
   await P.page.waitForFunction(() => beatQuestChoosing && window.__ch[window.__ch.length - 1] === true, null, { timeout: 15000 }).then(() => must(true, '④ 技を選ぶ画面で、印が立つ')).catch(() => must(false, '④ 技を選ぶ画面で、印が立つ'));
   await P.page.evaluate(() => beatQuestSetViewScene('boss')); must(await P.page.evaluate(() => window.__ch[window.__ch.length - 1] === false), '④ 合体技を見返す間は、前の大きさ'); await P.page.evaluate(() => beatQuestSetViewScene(null));
-  await P.page.evaluate(() => BEAT_QUEST_STORE.update((s) => ({ battle: { ...s.battle, over: 'win' } }))); await P.page.waitForTimeout(300); must(!await now(), '④ 戦いが終わったら、印が下りる');
+  await P.page.evaluate(() => BEAT_QUEST_STORE.update((s) => ({ battle: { ...s.battle, over: 'win' } }))); await P.page.waitForFunction(() => !beatQuestChoosing, null, { timeout: 15000 }).catch(() => {}); must(!await now(), '④ 戦いが終わったら、印が下りる'); // 決めた秒だけ待つと、混んだ台で画面の描き直しが間に合わない。下りるまで待つ(下りなければ NG)
   await P.page.close();
 };
 const walk = async (browser) => {
