@@ -139,11 +139,14 @@ const quickGuideIds = () => {
   const list = (src.match(/const QUICK_GUIDE_IDS = Object\.freeze\(\[([^\]]*)\]/) || [])[1] || '';
   return list.match(/'[^']+'/g)?.map((x) => x.slice(1, -1)) || [];
 };
-// ビートクエストの遊び方の案内(2026-12-13・80-screen-rhythm-quest.jsx の BEAT_QUEST_TUTORIAL_STEPS)。吹き出しと光る枠が画面に重なるので、全部見たことにする
+// ビートクエストの遊び方の案内(2026-12-13・39-beat-quest-guide.jsx の BEAT_QUEST_TUTORIAL_STEPS)。吹き出しと光る枠が画面に重なるので、全部見たことにする
 const beatQuestTutorialIds = () => {
-  const src = fs.readFileSync(path.resolve(__dirname, '..', '..', 'monster-hero/src/parts/80-screen-rhythm-quest.jsx'), 'utf8');
+  const src = fs.readFileSync(path.resolve(__dirname, '..', '..', 'monster-hero/src/parts/39-beat-quest-guide.jsx'), 'utf8');
   const block = (src.match(/const BEAT_QUEST_TUTORIAL_STEPS = Object\.freeze\(\[([\s\S]*?)\n\]\);/) || [])[1] || '';
-  return [...block.matchAll(/\{ id: '([a-z0-9-]+)'/g)].map((m) => m[1]);
+  const more = ['BEAT_QUEST_PLAY_GATE_STEPS', 'BEAT_QUEST_NOTE_STEPS'].map((n) => src.split(`const ${n} = Object.freeze([`)[1] || '').map((x) => x.split('\n]);')[0]).join('\n'); // 演奏の頭の説明と、初めて来る音符の見本
+  const ids = [...`${block}\n${more}`.matchAll(/\{ id: '([a-z0-9-]+)'/g)].map((m) => m[1]);
+  if (ids.length < 10) throw new Error('ビートクエストの案内の段の表(BEAT_QUEST_TUTORIAL_STEPS)が読めない。置き場所が変わったら、ここの読み先も直す');
+  return ids;
 };
 const ONE_TIME_NOTICE_SCRIPT = `(() => { try {
   const put = (k, v) => localStorage.setItem(k, JSON.stringify(v));

@@ -358,6 +358,7 @@ const BEAT_QUEST_RESET_KEYS = Object.freeze([
   'mh_beat_quest_weapons_v2', 'mh_beat_quest_wield_v2', 'mh_beat_quest_wield_sub_v2',
   'mh_beat_quest_weapons_v3', 'mh_beat_quest_wield_v3', 'mh_beat_quest_combo_v1', // 武器と技の作り直し・合体技の覚え書き(12/24・39-beat-quest-arm.jsx・39-beat-quest-combo.jsx)
   'mh_beat_quest_tech_rate_v1', // 技ごとの、いつもの成績の覚え書き(r1226-342・39-beat-quest-predict-ui.jsx)
+  'mh_beat_quest_guide_v1', // 案内をやめた印(12/27・39-beat-quest-guide.jsx)
   'mh_beat_quest_resume_v1', // 途中で閉じた話の続き(12/27・39-beat-quest-resume.jsx)
   'mh_beat_quest_farm_v1', // 周回で拾ったかけらなど(12/24・39-beat-quest-farm.jsx)
   'mh_beat_quest_story_equip_v1', // 物語・修行だけの新しい付け方(旧版の装備4件は引き続き残す)

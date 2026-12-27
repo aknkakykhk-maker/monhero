@@ -5,12 +5,13 @@
 //   味方の技 … 低い方の成績(50%。いつもの成績がもっと低い人は、その下の10%きざみ)から満点までの結果が、予測の幅に入る。いつもの成績の数は、その成績で撃った結果と同じ
 //              クリティカル・スーパークリティカルは「クリティカル時：最大」まで。「倒せる」= いつもの成績(無ければ低い方)で倒せる・「倒せる?」が結果と合う
 //   いつもの成績の覚え書き(mh_beat_quest_tech_rate_v1) … 無い・壊れた・新しい版の値の読み方、足し方、古い分の捨て方
+//   敵の番の行動 … 何もしない・支援や回復の技を選んだ時の予測が、実際に先に回復などをしてから受けた結果と同じ(防御とは別の数字になる・r1226-239)
 //   敵の技 … 1体ごとのダメージが予告の幅に入る。記録の合計 = 1体ごとの合計 = 減ったライフ。「危ない」「倒される」と、倒れる事が合う
 'use strict';
 const fs = require('fs'), path = require('path');
 const { Q } = require('./beat-quest-measure');
 const { setup, start, perfOf } = require('./beat-quest-arm-balance');
-const src = fs.readFileSync(path.join(__dirname, '../../monster-hero/src/parts/39-beat-quest-battle.jsx'), 'utf8');
+const src = fs.readFileSync(process.env.BQ_BATTLE_SRC || path.join(__dirname, '../../monster-hero/src/parts/39-beat-quest-battle.jsx'), 'utf8');
 const def = (name) => { // 本体から、その定義だけを切り出す
   const at = src.indexOf(`\nconst ${name} = `), end = src.indexOf('\n};', at); if (at < 0 || end < 0) throw new Error('定義なし: ' + name); return src.slice(at, end + 3); };
 const ui = fs.readFileSync(path.join(__dirname, '../../monster-hero/src/parts/39-beat-quest-predict-ui.jsx'), 'utf8'), U = new Function(`${ui.slice(ui.indexOf('const BEAT_QUEST_USUAL_KEY'), ui.indexOf('const BEAT_QUEST_USUAL = '))}\nreturn { norm: beatQuestNormalizeUsual, add: beatQuestUsualAdd, of: beatQuestUsualIn, id: beatQuestUsualId, max: BEAT_QUEST_USUAL_MAX };`)();
@@ -52,6 +53,27 @@ const checkFoe = (st, tag) => {
   }
 };
 const USUAL = [null, { rate: 0.32, all: false }, { rate: 0.6, all: true }, { rate: 0.724, all: false }, { rate: 0.93, all: false }, { rate: 1, all: false }]; let turn = 0;
+// 選んだ行動ごとの予測: 何もしない・支援や回復の技は防御しないので、そのまま受けた結果と同じ数字。成績で強さが変わる守りの技だけは幅になる
+const checkActs = (st, tag) => {
+  const guard = V.foe(st);
+  const acts = [['何もしない', { idle: true }], ...Q.beatQuestGuardActs(st).map(({ i, t }) => ['支援・回復の技', { i, techId: t.id }])];
+  for (const [kind, act] of acts) {
+    const p = V.foe(st, act); if (!p) { ng('行動ごとの予告がある', tag); continue; } see(kind);
+    for (const r of [0, 0.85]) {
+      const l = last(Q.beatQuestTurnApply(st, act.idle ? 0 : { rate: r }, null, act));
+      if (l.k !== 'foe') continue;
+      st.members.forEach((m, i) => {
+        if (r === 0 && !(m.hp > 0) && !(l.h0[i] > 0)) return; // 成績が足りず復活しなかった
+        const x = p.inc[i], want = r === 0 ? x && x.v : x && x.lo; if (!x) { if (l.vs[i] > 0) ng('行動ごとの予告と結果が同じ', `${tag} ${kind} ${m.sp} 予告なし`); return; }
+        if (act.idle || x.lo === x.v ? want !== l.vs[i] : l.vs[i] < x.lo || l.vs[i] > x.v) ng('行動ごとの予告と結果が同じ', `${tag} ${kind} ${m.sp} 予告${want} 結果${l.vs[i]}`);
+        if (r === 0 && m.hp > 0 && x.lo > 0 && x.up !== Math.max(0, l.h0[i] - m.hp)) ng('先に戻るライフも、予告と同じ', `${tag} ${kind} ${m.sp} ${x.up}`);
+        if (r === 0 && x.lo > 0 && x.out !== (l.h1[i] <= 0)) ng('行動ごとの「危ない」が結果と合う', `${tag} ${kind} ${m.sp}`);
+      });
+    }
+    if (act.idle && p.lo !== p.v && p.target !== 'all') ng('何もしないは、1つの数字', `${tag} ${p.lo}〜${p.v}`);
+    if (act.idle && guard && guard.lo < guard.v && p.target !== 'all') { see('防御と違う数字'); if (p.lo === guard.lo && p.v === guard.v) ng('何もしないの予告は、防御の予告と違う', tag); }
+  }
+};
 const checkAlly = (st, i, t, tag) => {
   usual = USUAL[turn++ % USUAL.length];
   const p = V.ally(st, i, t); if (!p || p.heal || p.help) return;
@@ -100,7 +122,7 @@ const play = (st0, tag) => {
   let st = st0;
   for (let n = 0; n < 70 && !st.over; n++) {
     const now = Q.beatQuestTurnNow(st), at = `${tag} ${n + 1}番目`;
-    if (now.who === 'foe') { checkFoe(st, at); st = Q.beatQuestTurnApply(st, perfOf([0, 0.4, 0.6, 0.85][Math.floor(rnd() * 4)]), null); continue; }
+    if (now.who === 'foe') { checkFoe(st, at); checkActs(st, at); st = Q.beatQuestTurnApply(st, perfOf([0, 0.4, 0.6, 0.85][Math.floor(rnd() * 4)]), null); continue; }
     const go = Q.beatQuestExReady(st); if (go.length && rnd() < 0.6) { st = Q.beatQuestExFire(st, [go[Math.floor(rnd() * go.length)]]); see('EX'); if (st.over) break; }
     const m = st.members[now.i], can = m.techs.map((id) => Q.beatQuestTechById(m.sp, id, m)).filter((t) => t && Q.beatQuestTechCost(t) <= m.guts);
     can.forEach((t) => checkAlly(st, now.i, t, at));
@@ -119,8 +141,8 @@ for (const field of [['Monol', 'Dreamy', 'Zan'], ['Ham', 'Oboro', 'Golem'], ['Mo
 process.on('unhandledRejection', (e) => { console.log(`NG 覚え書きの書き込みの失敗が、受け止められていない (${e.message})`); process.exit(1); });
 ioDone.then(() => {
 const SAID = new Set(); let fail = 0; const ok = (name, cond, note = '') => { SAID.add(name); if (!cond) fail++; console.log(`${cond ? 'OK' : 'NG'} ${name}${!cond && note ? ` (${note})` : ''}`); };
-for (const k of ['敵の番', '全体の技', '危ない', '味方の技', 'クリティカル', 'スーパークリティカル', 'EX', 'いつもの成績あり', 'いつもの成績なし', '撃破可能', '何%から倒せるか', '満点でも届かない', '何%から耐えられるか', '倒れない']) ok(`調べた数が足りる: ${k} ${count[k] || 0}`, count[k] >= 30);
-for (const k of ['敵の番に予告がある', '記録の合計は、1体ごとの合計', 'ダメージを受ける味方は、みな予告に入る', '1体ごとのダメージが、予告の幅に入る', '1体ごとのダメージは、減ったライフと同じ', '「危ない」と、防がない時に倒れる事が合う', '「倒される」と、満点で防いでも倒れる事が合う', '「倒される」なら、防がない時も倒れる', '札に出す幅は、いちばん小さい子からいちばん大きい子まで', '味方の技の結果が、予測に入る', '低い方は成績50%か、いつもの成績の下の10%きざみ', 'いつもの成績が無い時は、印を出さない', 'いつもの成績の数は、その成績で撃った結果とほぼ同じで、幅の中', '「倒せる」は、いつもの成績で倒せる時だけ', '「倒せる」なら、いつもの成績以上で必ず倒せる', '覚え書き: 無い・壊れた値は、まだ無いと読む', '覚え書き: 新しい版の値は、使わず書き戻さない', '覚え書き: 技の平均 → 全部の平均 → 無し', '覚え書き: 古い分から捨てる', '倒せる結果があるなら「倒せる」か「倒せる?」が出る', '「クリティカル時：最大」は、いちばん良い演奏の結果と同じ', 'いつもの成績の数と、「○%以上で倒せる」が食い違わない', '「○%以上で倒せる」は、その成績からちょうど倒せる', '守りの低い方は成績50%か、いつもの成績の下の10%きざみ', '防御の平均は、幅の中・記録が無い時は出さない', '「○%以上で耐えられる」は、その成績からちょうど倒れなくなる', '倒れる恐れの印が、1体ごとの「危ない」と合う', '覚え書き: 防御の平均は、攻める技と混ざらない', '覚え書き: 読めない・壊れた・書けない時も、戦いは止まらない']) ok(k, !bad[k], bad[k] && `${bad[k].length}件・${bad[k].slice(0, 3).join(' / ')}`);
+for (const k of ['敵の番', '全体の技', '危ない', '味方の技', 'クリティカル', 'スーパークリティカル', 'EX', 'いつもの成績あり', 'いつもの成績なし', '撃破可能', '何%から倒せるか', '満点でも届かない', '何%から耐えられるか', '倒れない', '何もしない', '支援・回復の技', '防御と違う数字']) ok(`調べた数が足りる: ${k} ${count[k] || 0}`, count[k] >= 30);
+for (const k of ['行動ごとの予告がある', '行動ごとの予告と結果が同じ', '先に戻るライフも、予告と同じ', '行動ごとの「危ない」が結果と合う', '何もしないは、1つの数字', '何もしないの予告は、防御の予告と違う', '敵の番に予告がある', '記録の合計は、1体ごとの合計', 'ダメージを受ける味方は、みな予告に入る', '1体ごとのダメージが、予告の幅に入る', '1体ごとのダメージは、減ったライフと同じ', '「危ない」と、防がない時に倒れる事が合う', '「倒される」と、満点で防いでも倒れる事が合う', '「倒される」なら、防がない時も倒れる', '札に出す幅は、いちばん小さい子からいちばん大きい子まで', '味方の技の結果が、予測に入る', '低い方は成績50%か、いつもの成績の下の10%きざみ', 'いつもの成績が無い時は、印を出さない', 'いつもの成績の数は、その成績で撃った結果とほぼ同じで、幅の中', '「倒せる」は、いつもの成績で倒せる時だけ', '「倒せる」なら、いつもの成績以上で必ず倒せる', '覚え書き: 無い・壊れた値は、まだ無いと読む', '覚え書き: 新しい版の値は、使わず書き戻さない', '覚え書き: 技の平均 → 全部の平均 → 無し', '覚え書き: 古い分から捨てる', '倒せる結果があるなら「倒せる」か「倒せる?」が出る', '「クリティカル時：最大」は、いちばん良い演奏の結果と同じ', 'いつもの成績の数と、「○%以上で倒せる」が食い違わない', '「○%以上で倒せる」は、その成績からちょうど倒せる', '守りの低い方は成績50%か、いつもの成績の下の10%きざみ', '防御の平均は、幅の中・記録が無い時は出さない', '「○%以上で耐えられる」は、その成績からちょうど倒れなくなる', '倒れる恐れの印が、1体ごとの「危ない」と合う', '覚え書き: 防御の平均は、攻める技と混ざらない', '覚え書き: 読めない・壊れた・書けない時も、戦いは止まらない']) ok(k, !bad[k], bad[k] && `${bad[k].length}件・${bad[k].slice(0, 3).join(' / ')}`);
 // 上の一覧に書き忘れた物も、必ず落とす
 for (const k of Object.keys(bad)) if (!SAID.has(k)) ok(k, false, `${bad[k].length}件・${bad[k].slice(0, 3).join(' / ')}`);
 console.log(fail ? `NG ${fail}件` : 'すべて OK'); process.exit(fail ? 1 : 0);

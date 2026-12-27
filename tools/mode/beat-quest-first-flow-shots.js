@@ -25,8 +25,8 @@ const serve = () => new Promise((r) => { const s = http.createServer((req, res) 
 // 場面ごとの保存(ビートクエストのキーだけ変える)
 const SCENES = {
   fresh: { tutorial: { v: 1, seen: [] } }, // 起動の種(quiet-boot-seed)は案内を全部見た印にするので、空を先に書く
-  cleared1: { story: { v: 1, started: [1], cleared: [1] }, starter: { v: 1, pick: 'Pixie', joined: [] }, tutorial: { v: 1, seen: ['ep1-pick', 'ep1-notes', 'ep1-finish', 'ep1-guard', 'ep1-exp', 'play-guard'] } },
-  ahead: { story: { v: 1, started: [1, 2, 3], cleared: [1, 2, 3] }, starter: { v: 1, pick: 'Mocchi', joined: ['Tiger', 'Suezo'] }, tutorial: { v: 1, seen: ['ep1-pick'] } },
+  cleared1: { story: { v: 1, started: [1], cleared: [1] }, starter: { v: 1, pick: 'Pixie', joined: [] }, tutorial: { v: 1, seen: ['ep1-pick', 'b1-pick', 'b1-dmg', 'b1-go', 'b2-idle', 'b2-num', 'b2-guard', 'b2-go', 'b3-wear', 'b3-arm', 'b3-go', 'guts-low', 'kill-able', 'next2-spot', 'next2-go', 'next3-spot', 'next3-go', 'map-rec', 'note-hold', 'note-slide', 'note-flick', 'note-sky', 'ep1-notes', 'ep1-finish', 'ep1-guard', 'ep1-exp', 'play-guard'] } },
+  ahead: { story: { v: 1, started: [1, 2, 3], cleared: [1, 2, 3] }, starter: { v: 1, pick: 'Mocchi', joined: ['Tiger', 'Suezo'] }, tutorial: { v: 1, seen: ['ep1-pick', 'b1-pick', 'b1-dmg', 'b1-go', 'b2-idle', 'b2-num', 'b2-guard', 'b2-go', 'b3-wear', 'b3-arm', 'b3-go', 'guts-low', 'kill-able', 'next2-spot', 'next2-go', 'next3-spot', 'next3-go', 'map-rec', 'note-hold', 'note-slide', 'note-flick', 'note-sky'] } },
 };
 
 (async () => {
