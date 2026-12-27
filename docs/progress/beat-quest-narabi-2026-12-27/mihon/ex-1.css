@@ -1,0 +1,17 @@
+/* EX案1 円陣: 真ん中から光と音の輪が広がり、3体が背中を合わせて立つ */
+.xs{background:radial-gradient(60% 90% at 50% 62%,#fff7d0 0,#ffcf5a 10%,#0000 46%),#1a0f2a}
+.xs::before{content:'';position:absolute;inset:0;z-index:0;background:linear-gradient(90deg,var(--c-l,var(--c-s)),var(--c-c,var(--c-s)) 50%,var(--c-r,var(--c-s)));-webkit-mask:repeating-conic-gradient(from 0deg at 50% 66%,#000 0 7deg,#0000 7deg 15deg);mask:repeating-conic-gradient(from 0deg at 50% 66%,#000 0 7deg,#0000 7deg 15deg);opacity:.85}
+.xs .ring{position:absolute;left:50%;top:62%;z-index:1;width:var(--r);height:var(--r);margin:calc(var(--r)/-2);border-radius:50%;border:3px solid #fff6c8;opacity:.75;transform:scaleY(.62)}.xs .r0{--r:130px}.xs .r1{--r:230px;opacity:.5!important}.xs .r2{--r:340px;opacity:.3!important}
+.xs{height:172px}.xs .xf{width:40%;height:78%;bottom:20%}.xs .xf.c{left:30%;height:84%;z-index:4;bottom:14%}.xs .xf.l{left:4%;z-index:3}.xs .xf.l .pic{transform:rotate(-5deg)}.xs .xf.r{right:4%;z-index:3}.xs .xf.r .pic{transform:rotate(5deg)}
+.xs.n2 .xf{width:44%;height:80%}.xs.n2 .xf.l{left:7%}.xs.n2 .xf.r{right:7%}.xs .xf.s{left:28%;width:44%;height:84%;bottom:14%}
+.xs .ex{top:-12px;left:50%;transform:translateX(-50%);display:none}
+.xt{top:0;padding:0 10px 5px;gap:8px;background:linear-gradient(#0000 58%,#1a0a08d8 84%)}.xt>small{position:absolute;left:0;bottom:44px;white-space:nowrap;padding:1px 10px;background:#1a0a08d0;text-shadow:0 0 3px #000,0 1px 2px #000,0 0 5px #000}
+.xt strong{font-size:min(30px,calc(56cqw/var(--n)))}.xt strong.q{letter-spacing:.12em;font-size:32px}
+@container bqcamp (min-aspect-ratio:1/1){.xt strong{font-size:min(22px,calc(18cqw/var(--n)))!important}}
+@container bqcamp (max-height:655px) and (max-aspect-ratio:1/1){.xs{height:100px}}
+@container bqcamp (min-aspect-ratio:1/1){.xs{height:clamp(72px,37cqh,150px)}}
+@container bqcamp (max-height:380px) and (max-width:700px) and (min-aspect-ratio:1/1){.xs{height:80px}}
+@container bqcamp (max-height:655px),(min-aspect-ratio:1/1){.xt>small{bottom:34px}}
+@container bqcamp (max-height:655px) and (max-aspect-ratio:1/1){.xt>small{bottom:36px}}
+@container bqcamp (min-aspect-ratio:1/1){.xt>small{bottom:32px}}
+@container bqcamp (max-height:655px) and (max-aspect-ratio:1/1){.xs.n3{height:150px}.xs.n2{height:128px}}

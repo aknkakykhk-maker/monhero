@@ -1,0 +1,56 @@
+
+/* 背景は地面が高くなるように下へそろえて少し大きく(後ろの2体の足が地面に乗る) */
+.bqp-main .bqp-field{background-image:none!important}.bqp-bg{position:absolute;inset:-16% 0 0;background:var(--bq-ch2-battle-bg,url('images/ui/beat-quest-battle/battle-bg.png')) center 100%/cover no-repeat;pointer-events:none}.bqp-wide .bqp-bg{inset:0;background-position:center 62%}
+@container bqcamp (max-height:655px){.bqp-main:not(.bqp-wide) .bqp-bg{background-position:center 78%}}
+.bqp-allies .f:is(.p0,.p1,.p2){left:var(--l)!important;bottom:var(--b)!important;width:var(--w)!important;height:var(--h)!important;display:block!important}
+.bqp-allies .f.aim::before{left:9%!important;right:9%!important;bottom:-5%!important;height:17%!important;border:3px solid #ff5b3d;border-radius:50%;background:radial-gradient(50% 50%,#140c06b8,#c9281a66 70%,#c9281a40)!important;box-shadow:0 0 0 1px #3a0d06,inset 0 0 0 1px #3a0d06}
+.bqp-pred{left:auto!important;top:auto!important;right:8px!important;bottom:var(--pb)!important;width:50cqw;display:flex!important;flex-wrap:wrap;justify-content:flex-end!important;align-items:center;gap:0 6px!important;text-align:right}
+.bqp-pred .x{display:contents!important}.bqp-pred small i{display:inline!important}
+.bqp-pred b{flex:0 0 100%;order:2!important;font-size:min(var(--pf),calc(78cqw/var(--n)))!important}
+.bqp-pred em{order:1!important}.bqp-pred .cr{order:3!important;flex:none!important}.bqp-pred small:not(.cr){display:block!important}
+.bqp-foe-art:not(.bqfl){left:auto!important;right:0!important;top:auto!important;transform:none!important;bottom:var(--fb)!important;width:var(--fw)!important;height:var(--fh)!important}
+/* 山場の敵: 右の端にそろえ、横に広い敵は幅で縮める。--hw = 絵の体の半分の幅 */
+.bqp-foe-art.bqfl{--hw:.38;--z:min(var(--bh),calc(var(--bw)/var(--hw)/2))!important;transform:none!important;width:var(--z)!important;height:var(--z)!important;right:auto!important;left:calc(99.5cqw - var(--z)*(var(--hw) + .5))!important;top:calc(100cqh - var(--fb) - var(--z)*.957)!important}
+.bqp-foe-art[data-beat-quest-foe-stage="3"]{--hw:.48}.bqp-foe-art[data-beat-quest-foe-stage="4"],.bqp-foe-art[data-beat-quest-foe-stage="8"]{--hw:.3}.bqp-foe-art[data-beat-quest-foe-stage="7"]{--hw:.47}.bqp-foe-art[data-beat-quest-foe-stage="9"]{--hw:.44}.bqp-foe-art[data-beat-quest-foe-stage="10"]{--hw:.42}
+.bqp-sub .bqp-next,.bqp-next{transform:none}
+
+/* 縦: 1行目 = 何戦目・苦手・敵の印(左)と順番(右)。2行目 = 次の攻撃 */
+.bqp-main:not(.bqp-wide) .bqp-sub{max-width:62cqw!important;flex-flow:row wrap!important;align-items:center!important;left:10px!important;right:auto!important}
+.bqp-main:not(.bqp-wide) .bqp-sub>*{position:static!important;flex:none}.bqp-main:not(.bqp-wide) .bqp-sub>.steps{flex-direction:row!important}
+.bqp-main:not(.bqp-wide) .bqp-order{left:auto!important;right:8px!important;top:57px!important;flex-direction:row!important}
+@container bqcamp (max-height:655px) and (max-aspect-ratio:1/1){
+ .bqp-main:not(.bqp-wide) .bqp-sub{top:48px!important;row-gap:2px!important}.bqp-main:not(.bqp-wide) .bqp-order{top:47px!important}
+ .bqp-main:not(.bqp-wide) .bqp-sub .bqp-next{display:flex!important;flex-wrap:nowrap;align-items:center!important;gap:4px!important;padding:1px 6px!important;max-width:none!important}.bqp-main:not(.bqp-wide) .bqp-sub .bqp-next img{width:16px!important;height:16px!important}.bqp-main:not(.bqp-wide) .bqp-sub .bqp-next strong{font-size:13px!important;line-height:1.1}.bqp-main:not(.bqp-wide) .bqp-sub .bqp-next small i{display:none}
+}
+.bqp-wide .bqp-order{flex-direction:row!important;left:auto!important;right:23.5cqw!important;top:47px!important}
+.bqv-camp .bqp-wide .bqp-order img{width:22px!important;height:22px!important}.bqv-camp .bqp-wide .bqp-order .now img,.bqv-camp .bqp-wide .bqp-order img.now{width:28px!important;height:28px!important}
+.bqp-main:not(.bqp-wide) .bqp-sub::after{content:'';flex:0 0 100%;order:1}.bqp-main:not(.bqp-wide) .bqp-sub>.bqp-next{order:2}
+.bqp-wide .bqp-next:not(.now) small i{display:none}
+@container bqcamp (max-width:700px) and (max-height:380px) and (min-aspect-ratio:1/1){
+ .bqv-camp .bqp-wide .bqp-order img{width:18px!important;height:18px!important}.bqv-camp .bqp-wide .bqp-order .now img,.bqv-camp .bqp-wide .bqp-order img.now{width:23px!important;height:23px!important}
+ .bqp-wide .bqp-pred{gap:0 4px!important}.bqp-wide .bqp-pred small:not(.cr){display:none!important}.bqp-wide .bqp-pred b{flex:0 0 auto!important}.bqp-wide .bqp-pred:not(:has(em)) small:not(.cr){display:block!important}
+}
+/* ── 案1 三角の陣 ── */
+.bqp-field{--pb:1.5cqh;--pf:32px;--fb:21cqh;--fw:55cqw;--fh:58cqh;--bh:63cqh;--bw:64cqw}
+.p0{--l:3cqw;--b:9cqh;--w:46cqw;--h:36cqh}.p1{--l:2cqw;--b:42cqh;--w:23cqw;--h:19cqh}.p2{--l:27cqw;--b:42cqh;--w:23cqw;--h:19cqh}.f.solo{--l:0cqw;--w:50cqw;--h:42cqh}
+.foeturn .p0{--b:14cqh;--h:33cqh}.foeturn .solo{--h:40cqh}.foeturn :is(.p1,.p2){--b:44cqh}
+@container bqcamp (max-height:655px) and (max-aspect-ratio:1/1){
+ .bqp-field{--pf:22px;--pb:1cqh;--fb:25cqh;--fh:43cqh;--bh:50cqh}
+ .p0{--b:7cqh;--h:36cqh;--w:44cqw;--l:2cqw}.p1{--b:38cqh;--h:18cqh}.p2{--b:38cqh;--h:18cqh;--l:25cqw}.f.solo{--h:44cqh}
+ .foeturn .p0{--b:15cqh;--h:33cqh}.foeturn :is(.p1,.p2){--b:44cqh}
+}
+.bqp-wide .bqp-field{--pb:3px;--pf:24px;--fb:21cqh;--fw:44cqw;--fh:58cqh;--bh:64cqh;--bw:44cqw}
+.bqp-wide .p0{--l:calc(var(--bq-sl) + 8cqw);--b:5cqh;--w:32cqw;--h:52cqh}.bqp-wide .p1{--l:calc(var(--bq-sl) + 0cqw);--b:36cqh;--w:15cqw;--h:32cqh}.bqp-wide .p2{--l:calc(var(--bq-sl) + 34cqw);--b:36cqh;--w:15cqw;--h:32cqh}.bqp-wide .f.solo{--l:calc(var(--bq-sl) + 6cqw);--h:66cqh;--w:38cqw}
+.bqp-wide .bqp-pred b{font-size:min(var(--pf),calc(60cqw/var(--n)))!important}
+.bqp-wide .bqp-sub{flex-flow:row nowrap!important;max-width:none!important;top:48px!important;align-items:center}.bqp-wide .bqp-sub>*{position:static!important;margin:0!important}.bqp-wide .bqp-sub>.steps{flex-direction:row!important}
+.bqp-wide .bqp-next:not(.now){left:calc(118px + var(--bq-sl))!important;right:auto!important;top:46px!important;bottom:auto!important;padding:1px 8px!important;gap:5px!important}
+.bqp-wide .bqp-next:not(.now) img{width:20px!important;height:20px!important}
+
+@container bqcamp (max-width:700px) and (max-height:380px) and (min-aspect-ratio:1/1){
+ .bqp-wide .bqp-field{--pf:20px;--fb:24cqh;--fh:48cqh;--bh:54cqh;--fw:42cqw}
+ .bqp-wide .p0{--b:18cqh;--h:42cqh;--l:calc(var(--bq-sl) + 7cqw)}.bqp-wide .p1,.bqp-wide .p2{--b:36cqh;--h:25cqh}.bqp-wide .p2{--l:calc(var(--bq-sl) + 33cqw)}.bqp-wide .f.solo{--h:50cqh}
+ .bqp-wide .bqp-next:not(.now){left:var(--bq-sl)!important;top:auto!important;bottom:2px!important}
+}
+
+@container bqpf (max-height:375px){ .bqp-main:not(.bqp-wide) .bqp-sub .bqp-next{display:flex!important;flex-wrap:nowrap;align-items:center!important;gap:4px!important;padding:1px 6px!important;max-width:none!important}.bqp-main:not(.bqp-wide) .bqp-sub .bqp-next img{width:16px!important;height:16px!important}.bqp-main:not(.bqp-wide) .bqp-sub .bqp-next strong{font-size:13px!important;line-height:1.1}.bqp-main:not(.bqp-wide) .bqp-sub .bqp-next small i{display:none} .bqp-main:not(.bqp-wide) .bqp-sub .bqp-next :is(b,.bqv-dan){display:none!important}}
+.bqp-sky,.bqp-near{background-image:none!important;display:none!important}.bqp-field::before{z-index:0}.bqp-main .bqp-field{background-color:#3a3226!important}

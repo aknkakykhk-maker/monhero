@@ -1,0 +1,15 @@
+/* EX案2 三色の帯: 斜めに切った3色の面が1枚につながり、名前の帯が真ん中を貫く */
+.xs{background:#120a18}.xs .ring,.xs .rays{display:none}
+.xs .beam{position:absolute;inset:-30% -14% -30%;z-index:0;background:repeating-linear-gradient(102deg,#ffffff38 0 5px,#0000 5px 22px),linear-gradient(#0000 30%,#0006),var(--c);transform:skewX(-12deg);border-inline:4px solid #fff}
+.xs .xf{top:0;width:34%;height:100%}.xs .xf .pic{z-index:3;inset:4% -8% 25%}.xs .xf.l{left:0}.xs .xf.c{left:33%}.xs .xf.r{right:0}
+.xs .xf.l .beam{left:-40%;right:0}.xs .xf.c .beam{left:-1%;right:-1%}.xs .xf.r .beam{left:0;right:-40%}
+.xs.n2 .xf{width:50%}.xs.n2 .xf .pic{inset:4% 6% 24%}.xs.n1 .xf{left:0;width:100%}.xs.n1 .xf .pic{inset:4% 48% 6% 2%}
+.xs .xf.c{z-index:2}.xs .xf .ex{top:5px;left:6px;font-size:11px;line-height:16px}.xs.n1 .ex{display:none}
+.xt{bottom:0;padding:5px 10px;gap:8px;align-items:center;background:#1a0a08;border-top:4px solid #ffd23f;transform:none}
+.xt>small{position:absolute;left:0;bottom:100%;padding:1px 10px;background:#ffd23f;color:#3a1204;clip-path:polygon(0 0,calc(100% - 9px) 0,100% 100%,0 100%)}
+.xt strong{font-size:min(28px,calc(47cqw/var(--n)));font-style:italic}.xt strong.q{letter-spacing:.12em}.xt .dm{display:flex;align-items:baseline;gap:5px}.xt .dm b{font-size:27px;-webkit-text-stroke-width:0}
+@container bqcamp (min-aspect-ratio:1/1){.xt strong{font-size:min(18px,calc(15cqw/var(--n)))!important;-webkit-text-stroke-width:0}.xt .dm b{font-size:18px}.xt .dm small{font-size:10px}.xt{padding:2px 8px}}
+@container bqcamp (max-height:655px) and (max-aspect-ratio:1/1){.xs{height:104px}.xt .dm b{font-size:22px}.xs .ex{font-size:10px!important;padding:0 4px}}
+@container bqcamp (min-aspect-ratio:1/1){.xs.n3 .ex{display:none}.xs{height:clamp(72px,37cqh,150px)}}
+@container bqcamp (max-height:380px) and (max-width:700px) and (min-aspect-ratio:1/1){.xs{height:84px}.xs .ex{display:none}.xt .dm small{display:none}}
+@container bqcamp (max-height:655px) and (max-aspect-ratio:1/1){.xs.n3{height:150px}.xs.n2{height:128px}}
