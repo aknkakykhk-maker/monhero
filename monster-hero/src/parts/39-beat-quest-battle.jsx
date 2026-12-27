@@ -874,6 +874,8 @@ const beatQuestPredictAlly = (b, i, tech) => {
 };
 // 敵の名前は「の」のあとと、ひらがなからカタカナに変わる所で折れる(1行に入る名前は折れない)
 const beatQuestFoeNameWrap = (name) => String(name || '').replace(/の(?=.)|[ぁ-ん](?=[ァ-ヶ])/g, '$&\n').split('\n').map((x, i) => <React.Fragment key={i}>{i ? <wbr /> : null}{x}</React.Fragment>);
+// 敵の番に選んだ行動(act)で、大技を受け止められるか。本体の計算で1回試し、受け止めた記録が付くかで決める
+const beatQuestBraceAct = (b, act) => { const l = act && act.techId ? beatQuestTry(b, 'foe', 0, { rate: 0.8 }, null, act) : null; return !!l && (l.quirk || []).includes('brace'); };
 // 敵の次の行動と、防がなかったときのダメージ(全員に … いちばん小さい子〜いちばん大きい子の1体ぶん)。敵がこのラウンドに動き終えていたら次のラウンドの技
 // act … 選んでいる行動(r1226-239)。{ idle: true } 何もしない / { i, techId } 支援・回復の技 / 無ければ防御。防御しない行動は、先に回復などが効いてから、そのまま受けた結果を出す
 //   up … 受ける前に増えるライフ(ライフの帯の予測に使う)
@@ -1695,7 +1697,7 @@ const beatQuestFxOf = (b, last) => {
 };
 const BEAT_QUEST_POLISH_ART = 384; // 大きく出す絵を焼く大きさ(280のままだと伸びてぼやける。演奏の奥の絵は280のまま)
 const BEAT_QUEST_POLISH_SPD = 1.5, BEAT_QUEST_POLISH_HOLD = 450; // 場面の速さ・数字を読む間(ミリ秒)
-const BeatQuestPolishField = ({ b, pred, fp, active, icons, wide, onPred, onHurt = null, bare = false, quiet = false }) => {
+const BeatQuestPolishField = ({ b, pred, fp, active, icons, wide, onPred, onHurt = null, bare = false, quiet = false, foeAct = null }) => {
   const foeTurn = !!(active && active.who === 'foe');
   const kind = BEAT_QUEST_RUN_KINDS[b.foe.kind || 'boss'] || BEAT_QUEST_RUN_KINDS.boss;
   const max = Math.max(1, b.foe.hpMax), hp = Math.max(0, b.foe.hp);
@@ -1707,7 +1709,7 @@ const BeatQuestPolishField = ({ b, pred, fp, active, icons, wide, onPred, onHurt
   const front = active && active.who === 'ally' ? active.i : foeTurn && fp && fp.target !== 'all' && fp.aim >= 0 ? fp.aim : Math.min(1, n - 1);
   const rest = b.members.map((_, i) => i).filter((i) => i !== front);
   const aim = fp && fp.target !== 'all' ? b.members[fp.aim] : null;
-  const brace = !b.over && beatQuestBraceNow(b), braceOk = brace && beatQuestBraceReady(b), open = beatQuestBraceOpen(b); // 大技の構え・受け止める用意ができている・受け止めた後の「受けるダメージ +30%」
+  const brace = !b.over && beatQuestBraceNow(b), braceOk = brace && (beatQuestBraceReady(b) || (!!foeTurn && beatQuestBraceAct(b, foeAct))), open = beatQuestBraceOpen(b); // 大技の構え・受け止める用意ができている・受け止めた後の「受けるダメージ +30%」
   useBeatQuestBraceSe(brace && !quiet, `${b.run ? b.run.seed : ''}|${b.run ? b.run.step : ''}|${b.round}`);
   const next = fp && !b.over ? foeTurn ? <BeatQuestHurtTag b={b} fp={fp} bare={bare} brace={brace} braceOk={braceOk} onClick={onHurt} /> : <div data-beat-quest-foe-next className={`bqp-next${brace ? ` big${braceOk ? ' ok' : ''}` : ''}`}>
         {aim ? (typeof BeatQuestFace === 'function' ? <BeatQuestFace m={aim} size={32} /> : <img src={beatQuestFaceSrc(aim.sp)} alt="" />) : <em className="all">全員</em>}
@@ -1805,7 +1807,7 @@ const BeatQuestBattleView = ({ b, pred, live, showLog = true, panel = null, cueP
   const backdrop = beatQuestStoryBattleBgStyle(b);
   if (!live && beatQuestPolishMode() === 'new') return (
     <div className={`bqv-main bqp-main${wide ? ' bqp-wide' : ''}`} data-bq-turn={active ? active.who : undefined} style={backdrop}>
-      <BeatQuestPolishField b={b} pred={pred} fp={fp} active={active} icons={icons} wide={wide} onPred={onPred} onHurt={onHurt} bare={bare} quiet={cuePaused} />
+      <BeatQuestPolishField b={b} pred={pred} fp={fp} active={active} icons={icons} wide={wide} onPred={onPred} onHurt={onHurt} bare={bare} quiet={cuePaused} foeAct={foeAct} />
       <div className="bqp-party" style={{ '--n': b.members.length }}>
         {b.members.map((m, i) => <BeatQuestPolishMem key={i} m={m} now={!!(active && active.who === 'ally' && active.i === i)} foeEl={foeEl} inc={fp ? fp.inc[i] : null} hate={Array.isArray(b.hate) ? b.hate[i] : 0} aimed={!!fp && fp.target !== 'all' && fp.aim === i} ex={b.armed && Number.isFinite(m.x) ? { id: `${beatQuestExSeenKey(b)}|${i}`, trio: exTrio, wait: cuePaused, ready: exReady.includes(i), on: exPick.includes(i), onPick: onEx ? () => onEx(i) : null } : null} />)}
       </div>
@@ -3186,7 +3188,7 @@ const BeatQuestBattle = ({ st, onBack, onPlay, onLapMap = null }) => {
   const techs = mem ? mem.techs.map((id) => beatQuestTechById(mem.sp, id, mem)).filter(Boolean) : [];
   // 同じ名前の技が並んだ時だけ、その札に武器の名前を添える(防ぐ番は、同じ子の中で同じ名前の時)
   const twinArm = (t, same) => { if (!t || !t.uid || same.length < 2) return null; const w = ((st.arms && st.arms.items) || []).find((x) => x.uid === t.uid); return w ? <small className="arm" data-beat-quest-tech-arm={t.uid}>{beatQuestArmItemName(w)}{w.plus ? ` +${w.plus}` : ''}</small> : null; };
-  const braceWant = !!mem && beatQuestBraceNow(b) && !beatQuestBraceReady(b); // 大技の構えの間、受け止める用意ができる技に印を付ける
+  const braceNeed = beatQuestBraceNow(b) && !beatQuestBraceReady(b), braceWant = !!mem && braceNeed; // 大技の構えの間、受け止める用意ができる技に印を付ける
   const restK = techs.length, resting = !!mem && pick === restK, picked = mem && !resting ? techs[pick] || null : null;
   const pred = mem && picked ? beatQuestPredictAlly(b, now.i, picked) : null;
   const foeTech = now && now.who === 'foe' ? beatQuestFoeTechNow(b) : null;
@@ -3339,6 +3341,7 @@ const BeatQuestBattle = ({ st, onBack, onPlay, onLapMap = null }) => {
             </button>
             {gActs.map(({ i, t }) => (
               <button key={`${i}:${t.id}`} type="button" data-beat-quest-guard-tech={t.id} className="bqv-tech" aria-pressed={gPick === `${i}:${t.id}`} onClick={() => chooseG(`${i}:${t.id}`)}>
+                {braceNeed && beatQuestBraceAct(b, { i, techId: t.id }) ? <strong className="bqp-cnt bqp-brace" data-beat-quest-tech-brace><i aria-hidden="true" />受け止められる</strong> : null}
                 <b><em><BeatQuestTechNm name={t.name} /></em><i>{`ランク${beatQuestTechRank(t)}`}</i></b>
                 {twinArm(t, gActs.filter((x) => x.i === i && x.t.name === t.name))}
                 <small className="by"><span>{nameOf(b.members[i])}</span><em>・ガッツ {beatQuestTechCost(t)}</em></small>

@@ -83,7 +83,7 @@ const BeatQuestHurtTag = ({ b, fp, bare = false, brace = false, braceOk = false,
   const pred = bare ? { lo: fp.v, hi: fp.lo, loRate: 0, avg: null, need: null } : beatQuestHurtPred(fp);
   // 大技の番: 炎の印と、受け止められるかの盾(灰 = まだ・青 = 用意ができている)
   const extra = brace ? <span className={`bw${braceOk ? ' ok' : ''}`} data-beat-quest-brace={braceOk ? 'ok' : ''}><i aria-hidden="true" />{braceOk ? <small>受け止める</small> : <BeatQuestDanPips d={fp.dan} />}</span> : null;
-  return <BeatQuestRangeTag data-beat-quest-hurt def pred={pred} head={head} dan={fp.dan} extra={extra} label={bare ? '防がずに受ける' : brace ? '大技のダメージ' : '受けるダメージ'} bad={!bare && fp.danger && fp.need === null}
+  return <BeatQuestRangeTag data-beat-quest-hurt def pred={pred} head={head} dan={fp.dan} extra={extra} label={bare && !braceOk ? '防がずに受ける' : brace ? '大技のダメージ' : '受けるダメージ'} bad={!bare && fp.danger && fp.need === null}
     stamp={bare || !fp.danger ? '' : fp.need === null ? '満点でも倒れる' : beatQuestNeedSay(fp.need, '耐える')} onClick={onClick} />;
 };
 
