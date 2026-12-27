@@ -34,7 +34,7 @@ const tests = {
     assert(!acc.includes('mu_horn'), 'ムーの角笛は第4章まで出さない'); eq(z.beatQuestGcCost('heavy_shield', 'L'), z.BEAT_QUEST_CRAFT_COST.L); eq(z.beatQuestGcCost('metronome', 'L'), { mat: 30, loot: 20, rock: 3, shard: 100 }); eq(z.beatQuestGcCost('metronome', 'U'), { mat: 6, loot: 2, rock: 0, shard: 15 }); eq(z.beatQuestGcCost('mu_horn', 'N'), null);
   },
   async '作る: 使った分だけ減り、読み直しても同じ品が残る'() {
-    const z = await start(rows([it('g_old', 'heavy_shield', { plus: 3, star: 2, lb: true, insc: [{ id: 'marv', v: 20 }] })])), before = json(z.val(BAG).items[0]), r = await z.beatQuestGcCraftGo('heavy_shield', 'R'); assert(r && r.made); eq([r.made.armorTier, r.made.rarity, z.beatQuestItemName(r.made)], [3, 'R', '銀の重盾']);
+    const z = await start(rows([it('g_old', 'heavy_shield', { plus: 3, star: 2, lb: true, insc: [{ id: 'marv', v: 20 }] })])), before = json(z.val(BAG).items[0]), r = await z.beatQuestGcCraftGo('heavy_shield', 'R'); assert(r && r.made); eq([r.made.armorTier, r.made.rarity, z.beatQuestItemName(r.made)], [3, 'R', '王城の銀大盾']);
     eq([z.val(FARM).mats.stone, z.val(FARM).mats.skin, z.val(FARM).shard, z.val(FARM).future], [75, 87, 420, { keep: 1 }]); eq(z.val(BAG).items.find((x) => x.uid === 'g_old'), before, '前からある品は変えない');
     const y = await start(z.disk), g = y.S().gear.items.find((x) => x.uid === r.made.uid); eq(g, r.made, '開き直しても同じ'); assert(/images\/beat-quest-armor\/chest-shield-R/.test(y.beatQuestArmorArtOf({ ...g, from: 'quest' })));
     const l = await z.beatQuestGcCraftGo('kiki_ribbon', 'L'); eq([l.made.base, l.made.armorTier, l.made.lock, l.made.insc.length], ['kiki_ribbon_l', 4, true, 2]);
