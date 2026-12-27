@@ -149,20 +149,20 @@ const beatQuestFirstPickOn = (run) => !!(run && run.story === 1 && run.firstClea
 const beatQuestCoachHead = () => { const el = document.querySelector('.mhbq .mh-screen-head h2,.mhbq-map .mh-screen-head h2,.mhqg .mh-screen-head h2,.mh-screen-head h2'), q = el ? beatQuestCoachRectOf(el) : null; if (q && q.width > 4) return { left: q.left, top: q.top, width: q.width, height: q.height };
   const t = document.querySelector('.bqr-head [data-rhythm-orientation-toggle]'), b = t ? beatQuestCoachRectOf(t) : null; return b && b.width > 4 ? { left: b.left - 124, top: b.top, width: 116, height: b.height } : null; // 話の結果は、縦横ボタンの左どなり
 };
-// 吹き出しをのせたくない物。w … のせた時の重さ(大きいほど避ける)。head … 絵の上の何割を顔として見るか
+// 吹き出しをのせたくない物。w … のせた時の重さ(大きいほど避ける)。head … 絵の上の何割を顔として見るか。tap … 押してもらう案内の時だけ(読むだけの紙は、次へで消える)
 const BEAT_QUEST_GUIDE_KEEP = Object.freeze([
   { sel: '.bqp-foe-art', w: 6 }, { sel: '.bqp-allies .f', w: 6, head: 0.6 }, { sel: '.bqp-allies .f', w: 1 },
   { sel: '.bqp-plate,.bqp-pred,.bqp-next', w: 3 }, { sel: '[data-beat-quest-mem]', w: 2.4 }, { sel: '.bqp-mem .nm b,.bqp-mem .lf', w: 4 } /* 味方の名前とライフ */, { sel: '.bqp-order,.bqp-sub', w: 1 },
-  { sel: '.bqv-panel .bqv-tech.rest,[data-beat-quest-guard-acts] [aria-pressed]', w: 0.6 }, { sel: '.bqv-panel .bqv-tech:not(.rest)', w: 1.8 } /* 技の札(威力とガッツの数字)。空いている所か、「ガッツをためる」の所へ */, { sel: '.bqv-panel .bqv-tech[aria-pressed="true"]:not(.rest)', w: 2 }, { sel: '.bqv-panel .bqv-tech b>em', w: 1.2 } /* ほかの技の名前 */, { sel: '.bqv-panel [data-beat-quest-go],.bqv-panel [data-beat-quest-guard]', w: 9 },
+  { sel: '.bqv-panel .bqv-tech,[data-beat-quest-guard-acts] [aria-pressed]', w: 0.6 }, { sel: '.bqv-panel .bqv-tech:not(.rest)', w: 1.2, tap: 1 } /* 技の札(威力とガッツの数字)。空いている所か、「ガッツをためる」の所へ */, { sel: '.bqv-panel .bqv-tech[aria-pressed="true"]:not(.rest)', w: 2, tap: 1 }, { sel: '.bqv-panel .bqv-tech b>em', w: 1.2 } /* ほかの技の名前 */, { sel: '.bqv-panel [data-beat-quest-go],.bqv-panel [data-beat-quest-guard]', w: 5 },
   { sel: '.mh-screen-head button', w: 3 }, { sel: '.mhbq-map-card :is(b,p,dl,img,small,span),[data-beat-quest-map-go]', w: 2 }, { sel: '[data-beat-quest-story-ep]', w: 1.5 },
   { sel: '[data-beat-quest-ex-now] :is(em,b)', w: 5 }, { sel: '[data-beat-quest-ex-now] small', w: 2 }, { sel: '.bqx-p .tt :is(strong,small,b)', w: 6 } /* EX の名前とダメージ */, { sel: '.bqx-p .fxs :is(em,small)', w: 6 } /* EX の効果と成績 */, { sel: '.bqv-panel .head h3 span,.bqv-panel .head h3:not(:has(span))', w: 2.5 } /* だれの番か・敵の技の名前 */, { sel: '.bqv-panel .head button', w: 0.8 }, { sel: '.bqx-p .who', w: 0.5, head: 0.6 },
   { sel: '.mhqs .hit-readout :is(.num,.critlbl,.bqp-brk),[data-bq-plain] p', w: 6 }, { sel: '[data-bq-body]', w: 5 } /* 止めた場面の、味方と敵の体 */, { sel: '.mhqs .shake .hero', w: 3, head: 0.6 }, { sel: '.mhqs .shake .foe .art', w: 3, head: 0.6 }, { sel: '.mhqs .band,.mhqs .bqp-foe-nm,.mhqs .ui .foe>.hp,.mhqs .bqp-brk', w: 3 },
   { sel: '.mhbq-result .cards>*,.mhbq-result .exps,.mhbq-result .mhbq-ft', w: 2 },
 ]);
 const BEAT_QUEST_GUIDE_KEEP_DIALOG = Object.freeze([{ sel: '.mh-msheet-hd,p,dl,h2,h3,button,img,small,li', w: 4 }]); // 窓の中を指す時は、窓の文と絵とボタン
-const beatQuestGuideKeep = (el) => {
+const beatQuestGuideKeep = (el, tap = false) => {
   const dlg = el.closest('[role="dialog"]'), out = [], sn = (v) => Math.round(v / 6) * 6; // 息づかいの小さな動きで置き直さない
-  (dlg ? BEAT_QUEST_GUIDE_KEEP_DIALOG : BEAT_QUEST_GUIDE_KEEP).forEach((k) => (dlg || document).querySelectorAll(k.sel).forEach((x) => {
+  (dlg ? BEAT_QUEST_GUIDE_KEEP_DIALOG : BEAT_QUEST_GUIDE_KEEP).filter((k) => !k.tap || tap).forEach((k) => (dlg || document).querySelectorAll(k.sel).forEach((x) => {
     if (x === el || x.contains(el) || el.contains(x) || out.length >= 60) return;
     const r = beatQuestCoachRectOf(x); if (r.width > 4 && r.height > 4) out.push({ l: sn(r.left), t: sn(r.top), r: sn(r.right), b: sn(r.top + r.height * (k.head || 1)), w: k.w });
   }));
@@ -180,7 +180,7 @@ const beatQuestTutorialTarget = (sel, stepId, tapSel, full = false) => {
     // 結果の戦利品: 囲みは、送れる本文の見えている所まで。下の「受け取らない」を囲まない
     const pane = stepId === 'drops' ? el.closest('.mhbq-body') : null, box = pane ? beatQuestCoachRectOf(pane) : null;
     if (box) { const top = Math.max(shown.top, box.top), bottom = Math.min(shown.bottom, box.bottom); if (bottom - top > 24) shown = { left: shown.left, right: shown.right, width: shown.width, top, bottom, height: bottom - top }; }
-    return { left: shown.left, top: shown.top, width: shown.width, height: shown.height, bottom: shown.bottom, right: shown.right, keep: full ? beatQuestGuideKeep(el) : null, turned: beatQuestCoachRotated(), head: beatQuestCoachHead(), at: typeof tapSel === 'string' && document.querySelector(tapSel) ? beatQuestCoachRectOf(document.querySelector(tapSel)) : null, el, go: el.getAttribute('data-beat-quest-go') || '', name: el.getAttribute('data-tech-name') || '', dlg: !!el.closest('[role="dialog"]') };
+    return { left: shown.left, top: shown.top, width: shown.width, height: shown.height, bottom: shown.bottom, right: shown.right, keep: full ? beatQuestGuideKeep(el, !!tapSel) : null, turned: beatQuestCoachRotated(), head: beatQuestCoachHead(), at: typeof tapSel === 'string' && document.querySelector(tapSel) ? beatQuestCoachRectOf(document.querySelector(tapSel)) : null, el, go: el.getAttribute('data-beat-quest-go') || '', name: el.getAttribute('data-tech-name') || '', dlg: !!el.closest('[role="dialog"]') };
   }
   return null;
 };
