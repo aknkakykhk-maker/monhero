@@ -41,9 +41,10 @@ const beatQuestCueList = (list) => { const k = list.join(' '); if (!BEAT_QUEST_C
 const beatQuestStoryLineKey = (l) => `${l.who || ''}|${l.fxText || ''}|${l.t || ''}`;
 // 話 no の行(beatQuestStoryLines が並べ終えた物)へ、曲(bgm)・場所の音(bq0Amb)・1回の音(bq0Se)を付ける。
 //   どの行にも付けるので、途中で切り分けて流しても(pre / post など)前の行を見に行かなくてよい
-const beatQuestStorySoundOn = (no, which, lines, ep, ch) => {
+const beatQuestStorySoundOn = (no, which, lines, ep, ch, cast) => {
   const S = BEAT_QUEST_STORY_SOUND[no]; if (!S || !Array.isArray(lines)) return lines;
-  const keys = (list) => new Set((Array.isArray(list) ? list : []).filter(Boolean).map(beatQuestStoryLineKey));
+  // 渡される行は、相棒の名前や出し分けが入った後の物。元の台本の文と、名前を入れた後の文の両方で見比べる(元の文だけだと、通して読み返す時に、名前の入る行で曲の戻りが2行遅れた・2026-12-28 ミハリの気づき)
+  const keys = (list) => { const L = (Array.isArray(list) ? list : []).filter(Boolean), said = typeof beatQuestStarterApply === 'function' ? beatQuestStarterApply(L, cast) : []; return new Set([...L, ...said].filter(Boolean).map(beatQuestStoryLineKey)); };
   const endKeys = keys(ep && ep.end), bossKeys = keys(ep && ep.boss), outKeys = keys(ch && ch.out0);
   const joins = lines.some((l) => l && Array.isArray(l.bq0Se) && l.bq0Se.some((c) => /^join/.test(c))); // 仲間になる流れの音がある台本では、勝った行の音は鳴らさない(同じ音が2回になる)
   let won = which === 'end', first = won, heart = false, bg = S.at, back = true, memory = false;

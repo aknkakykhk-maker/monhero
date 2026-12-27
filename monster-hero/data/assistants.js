@@ -19374,7 +19374,7 @@ const beatQuestStoryLines = (no, which) => {
   const rows = typeof beatQuestStandFill === 'function' ? beatQuestStandFill(out, no) : out; // 立ち絵(39-beat-quest-story-stand.jsx)
   const said = typeof beatQuestStarterApply === 'function' ? beatQuestStarterApply(rows, cast) : rows;
   // 第1章は、話の始まり = 環境音だけ・ボスに勝つと土地の曲が戻る(39-beat-quest-story-sound.jsx の表・2026-12-27 r1226-274)
-  return typeof beatQuestStorySoundOn === 'function' ? beatQuestStorySoundOn(no, which, said, ep, ch) : said;
+  return typeof beatQuestStorySoundOn === 'function' ? beatQuestStorySoundOn(no, which, said, ep, ch, cast) : said;
 };
 // 話 no の台本を、回想で通して流せる1本にする(第1話は届いたソフトから・第10話は章末まで。地図の1行はふきだしなので入れない)
 const beatQuestStoryScript = (no) => beatQuestStoryLines(no, 'all');
