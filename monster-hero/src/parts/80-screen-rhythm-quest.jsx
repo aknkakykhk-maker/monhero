@@ -838,6 +838,7 @@ const beatQuestTurnDone = async (result, quest) => {
     const lg = nb.log.length > s.battle.log.length ? nb.log[nb.log.length - 1] : null;
     const L = typeof BEAT_QUEST_TURN_LIVE === 'object' ? BEAT_QUEST_TURN_LIVE : null;
     if (lg && tech && !act && Number.isFinite(lg.rate)) played = [mem, tech, lg.rate];
+    else if (lg && lg.k === 'foe' && !act && Number.isFinite(lg.q)) played = [null, null, lg.q, true]; // 防御の番
     if (lg && L && L.q === quest) { lg.nn = L.n; if (lg.k === 'ally') lg.nd = Math.max(0, Math.min(lg.v, Math.round(L.dealt))); }
     // 武器のわざを打った手は、その場で熟練を足す(段3・メインでもサブでも・閉じても残る)。武器のキーが読めていない時は足さない
     const wm = s.wok ? beatQuestWeaponsAddFromLog(s.weapons, nb.log.slice(s.battle.log.length)) : null;
