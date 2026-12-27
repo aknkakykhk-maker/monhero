@@ -4,10 +4,11 @@
 
 ## いまの状態
 
-- 2026-12-27 12:45 ごろ、ナカヨシくん8が書き直した(前の版はナカヨシくん7)。
-- このメモの枝 `claude/life-handoff-1227`(家の段1の枝+main の取り込み。PR にはしない)
-- 済み: 「まとめて保存」の部品 #11151(本番 11:37 の版で確かめ済み)・特別な治療 #11154(本番 12:31 の版で治療のボタンまで確かめ済み)
-- 家の段1 #11146: 社長 OK(r1226-163)。マージ係が先端 029d609fd のまま束111に載せる(本番は14時すぎの見込み)。**この枝の先端は動かさない**
+- 2026-12-27 14:30 ごろ、ナカヨシくん9が書き直した(前の版はナカヨシくん8)。
+- このメモの枝 `claude/life-handoff-1227`(PR にはしない)。段2の作業は枝 `claude/life-now-dan2-1227`
+- 段1 #11146: 束112(PR #11165・枝 merge-batch-20261226-114)に入っている。まだマージ前(先端 029d609fd を動かさない)
+- 知らせの文 #11161: CI 全部緑・ミハリくん49 OK(先端 90ae4887a)。マージ係へ渡してある
+- 段2: 社長「この形で公開する」(r1226-180)。更新履歴・ヘルプの文は窓口の OK 済み。PR はまだ
 
 ## 最近の公開(この部のファイルに触れたコミット・新しい順)
 
@@ -51,10 +52,10 @@
 
 ## マージしていない自分の枝(4つ)
 
-- `claude/life-now-house-1227` #11146。束111 待ち。先端 029d609fd を動かさない
-- `claude/life-now-low-yoko-1227` PR なし・先端 9bf528dbb。低い横の「今日の目標 ▼」と、「みんなの部屋」の吹き出し。#11146 が main に入ってから PR にする
-- `claude/life-ng-text-1227` PR なし。書けた後に、ほかに書けていない物が残っていたら、知らせの文をふつうの文に替える(48 の指摘)。#11154 は main に入ったので、すぐ PR にできる
-- `claude/life-now-dan2-mihon-1227` 段2の見本の写真(PR にしない)。撮った道具 `mihon.js` もここ
+- `claude/life-now-dan2-1227` 段2。PR なし・先端は 42010511b。公開の印 `assistantLifeNowTalk` は入
+- `claude/life-now-house-1227` #11146。束の中。先端 029d609fd を動かさない
+- `claude/life-ng-text-1227` #11161。マージ待ち。先端 90ae4887a を動かさない
+- `claude/life-now-low-yoko-1227` PR なし・先端 9bf528dbb。低い横の「今日の目標 ▼」と「みんなの部屋」の吹き出し。#11146 が main に入ってから PR にする
 
 ## 手で書く所(ここだけ人が書く。無ければ「なし」)
 
@@ -62,13 +63,14 @@
 
 ### 目的
 
-助手ライフを「わかりやすく・使いやすく」し、贈り物などの保存を確かにする。
-- ① 家の段1 #11146 … 束111 でマージされるのを見届け、本番で確かめる
-- ② 段2(2人を見る会話と、終わった後の写真)を作る。**社長の返事は出ている**(下の r1226-167)
-- ③ 小さい直し2つの PR(`life-now-low-yoko-1227`・`life-ng-text-1227`)
+助手ライフを「わかりやすく・使いやすく」する。
+- ① 段1 #11146 と #11161 がマージされるのを見届け、本番で確かめて窓口へ
+- ② 段2を公開する(順番は、段1が本番に出て確かめが済んだ後)
+- ③ 「今日の目標 ▼」の PR(`life-now-low-yoko-1227`)
 
 ### 社長の言葉
 
+- 2026-12-27(r1226-180)段2の写真(縦390・切り欠き・横844)を見て「この形で公開する」
 - 2026-12-27(r1226-167・選択)段2の見本を見て「2人を今くらい大きく」
 - 2026-12-27(r1226-163)家の段1「この形で公開する」
 - 2026-12-27(r1226-160)家の段1の写真を見て「この形で公開する」
@@ -78,52 +80,47 @@
 
 ### 決まった事
 
-- 窓口(12-27・r1226-167): 段2は見本の流れ(会話 → 写真 → 友情)のまま、**会話の間は2人を今の会話くらい大きく**出す。表情が見えるのを優先し、足もとは隠れてよい。3人・4人の時と長い台詞の形もできたら、縦390・切り欠きのある縦・横844の写真を窓口へ。**公開はその写真を見てから**
-- 窓口: 「今日の目標 ▼」の2つは #11146 に入れず、次の PR
-- ミハリは49(session_0113GBaEwCyE9wbX4zQRgzLc)。マージ係は session_0113GBaEzqzjkcWnz7gTdYCx
+- 窓口(12-27): 段2の最後のボタンは「写真を見る」(「写真に残す」は、アルバムに残ると思わせるため)。「返事を選ぶ」。3人・4人の写真のボタンは、だれとだれかを出す
+- 窓口: 更新履歴とヘルプの文はそのままで良い(枝に入れてある。`releaseFlag:'assistantLifeNowTalk'`)。**更新履歴の時刻は、出す前に実時刻へ直す**
+- 窓口: 段2は、#11146 が本番に出て確かめが済んでから公開。ミハリ → CI 全部緑 → マージ係
+- ミハリは**50**(session_0113GBaEC8d8NqsUJwRAqhX9)。マージ係は session_0113GBaEzqzjkcWnz7gTdYCx
+- エンソウくん2(ビート部・session_0113GBaBm7fJgF43nYTRLMzU)が `56-assistant-life-house.jsx` の「モンヒロビートに誘う」の4行を直している。段2の行とは重ならない
 - 保存できなくなる起こし方と数は PR・コミット・更新履歴・検査のコメントに書かない(便だけ)
-- 「次の写真」は、いまある友情 Lv の写真。風景24枚は保留(r1223-961)で使わない。背景はゲームに今ある場所の絵。画像は足さない
-- 撮り比べの控えは r1226-160 で3つ(life-top の縦・横・PC)。**#11146 が main に入ったら `visual-intended.json` から消す**(小さい直しの PR で一緒に消すとよい)
+- 風景のアルバム24枚は保留(r1223-961)。画像は足さない
+- 撮り比べの控えは r1226-160 で3つ(life-top の縦・横・PC)。#11146 が main に入ったら `visual-intended.json` から消す(「今日の目標 ▼」の PR で一緒に)
 
 ### 試して駄目だった事
 
-- **更新履歴を足した PR は、main に別の項目が入るたびにぶつかる。** 束はぶつかる物を入れられない。CI が緑で OK がそろっている時は、先に main を取り込まず、マージ係に聞く(道具で取り込んで入れてもらえた)
-- `ci-turn push` は、待つ間に枝を替えると止まる。枝を替える仕事は、送り終わってから
-- 手元の枝が古い・`merge-main.js` は2分を超える事がある(裏で回す)
-- 低い横の画面は、🔄横(下に HOME のメニューも出て、中身の高さが222px)と横568×320(210px)が、いちばん狭い。`life-now-house-check` の turn・turn-small・tiny で見る
-- **始める時に手元の枝が古いままだった(306件遅れ)。** main を取り込む前に、送ってある先端と同じかを `git status -sb` で見る
-- 写真を切り欠きなしの大きさだけで撮っていたので、切り欠きのある iPhone で絵が150pxになるのに気づけなかった。撮り比べの絵で分かった。**見本の写真には切り欠きのある縦390も入れる**(`--sizes notch`)
-- 画面を差し替えると、前の画面が裏で読み込んでいた記録(助手のマスモン・贈り物・模様替え)が読まれなくなる。検査⑦が突き合わせる
-- 検査は「みんなの部屋」から部屋へ入る(`life-browser-shared.js` の openRooms / backToNow)。部屋を直に押すと落ちる
-- `scrollIntoView` は使えない(viewport-height-check が止める)
-- 撮り比べを同時に2つ・ほかの検査と一緒に回すと、撮れない画面やポートのぶつかりが出る
+- 段2の検査が時々「場面が閉じない」で止まった理由は2つで、どちらも検査の側: ①選ばれる会話のくじで「言い合い」に当たると、写真を出さずに戻る ②返事を選ぶ会話の途中で「戻る」を1回押すと、写真が出る(もう1回で戻る)。場面から戻る時は `life-browser-shared.js` の `leaveScene` を使う
+- 止める合図(stopTalkAt)は時刻で見分ける。検査で時計を止めたままだと、2回目の「戻る」が効かない(少しずつ進める)
+- 「仲良し度 +2」の札を全部隠すと、贈った時の札まで消えた(2026-11-08 の社長の指摘の戻り)。隠すのは贈り物でない時だけ
+- **更新履歴を足した PR は、main に別の項目が入るたびにぶつかる。** CI が緑で OK がそろっている時は、先に main を取り込まず、マージ係に聞く
+- `ci-turn push` は、待つ間に枝を替えると止まる
+- 検査を回している間は、部品のファイルと枝を動かさない。重い計算を同時に回すと、関係のない検査が赤になる(audio/ui-se-kind・boot/first-battle-offer)
 - 枝を `--depth=1` で取り寄せると履歴が浅くなり build.js が止まる。`git fetch --shallow-since=2026-12-20 origin <枝>` で取る
-- `run-checks --changed` は手元で約25分。広い検査の最中に部品を直すと初めから回し直し
+- `scrollIntoView` は使えない(viewport-height-check が止める)
 
 ### 触るファイルと関数
 
-- 家: 56-assistant-life-now.jsx(AssistantLifeNowHouse・AssistantLifeNowStage・LFN_CSS)。検査 `node tools/assistant/life-now-house-check.js --shots <置き場> [--sizes tate,notch,yoko,small,semi,pc,turn,turn-small,tiny] [--2x]`
-- 段2: 56-assistant-life-house.jsx の AssistantLifeScene(会話の場面。before があると結果の1枚)・playTalk・watch・setAluResult(終わった後の1枚)。今の大きい2人は 42-refresh-h.jsx の RfLifeSceneStage(並べ方 rflSceneLay)で、**これをそのまま使えば「今くらい大きく」になる**
-- 会話の箱は 56-assistant-peer.jsx の AssistantPeerTalk(HOME が画面の下に出している。42-refresh-h.jsx の data-rfl-scene の CSS)。写真は同じファイルの AssistantPeerPhoto・AssistantPeerAlbum
-- 知らせ: 60-app.jsx の asked(mh-storage-check)・56-assistant-peer.jsx の assistantGiftSaveTogether。検査 `life-cure-browser-check.js` の④
+- 段2: `56-assistant-life-now-talk.jsx`(AssistantLifeNowTalk 場面・AssistantLifeTalkView 会話・LfnTalkPhoto 写真・RFL_FULL_FACE_EX 表情ごとの顔の表・LFT_CSS)。会話を進めるのは `56-assistant-peer.jsx` の AssistantPeerTalk で、`ASSISTANT_PEER_STORE.state.lifeTalk` の箱へ描く。呼ぶ所は `56-assistant-life-house.jsx` の `{scene && …}` と playTalk
+- 検査: `node tools/assistant/life-now-talk-check.js [--shots <置き場>] [--sizes tate,notch,small,yoko,semi,tiny,pc,turn | --only-extra] [--2x]`。どの2人・3人・4人でも顔が隠れないかは `assistant-life-browser-check.js` の⑰(7分)と `assistant-life-scene-stand-browser-check.js`
+- 顔の表の出し直し: `python3 tools/assistant/life-fullbody-face.py --all`(道具に --all を足した後の通しは、まだ回していない。表は同じ計算の下書きの道具で出した物)
+- 家: `56-assistant-life-now.jsx`。検査 `life-now-house-check.js`
 
 ### 次の1手
 
-1. #11146 が本番に出たら、家を本番の版で確かめて窓口へ知らせる(life-now-house-check の url を本番に替えた写しで回す。本番のプレイヤーのデータは読まない)
-2. `claude/life-ng-text-1227` で `node tools/merge-main.js` → `run-checks --changed` → `ci-turn push "<題>" --body-file <ファイル>` → 49 へ
-3. #11146 の後に `claude/life-now-low-yoko-1227` を同じ手順で。`visual-intended.json` の3つも消す。前後の写真は docs/progress/life-now-house-2026-12-27/mawashita-yoko-mae-ato.jpg
-4. 段2を公開の印(新しい名前・切)の中に作る。見本は枝 `claude/life-now-dan2-mihon-1227` の docs/progress/life-now-dan2-2026-12-27/(README と写真4枚)。
-   - 会話: 段1と同じ上の帯と名札 → 大きい2人(足もとは札に隠れてよい)→ 台詞の札と「つづき」。横は、話している人の横の吹き出し(r1226-036)。話していない人は少し暗く
-   - 終わった後: 傾けた写真(その場所の絵+2人の全身。頭を切らない)→ 友情 +◯・次の写真まであと◯ → 主のボタンは「家へ戻る」、友情の写真が増えた回だけ「写真を開く」
-   - 台詞の札の高さは、その会話のいちばん長い台詞に合わせて動かさない。3人・4人・長い台詞・1人と話す時も作る
+1. #11146 が本番に出たら、家を本番の版で確かめて窓口へ(本番のプレイヤーのデータは読まない)
+2. 段2: `node tools/merge-main.js` → 更新履歴の時刻を実時刻へ → `node tools/run-checks.js --changed` → 撮り比べ → `node tools/ctx.js ci-turn push "<題>" --body-file <ファイル>` → ミハリくん50 → CI 全部緑 → マージ係
+3. `claude/life-now-low-yoko-1227` を同じ手順で。`visual-intended.json` の3つも消す。写真は docs/progress/life-now-house-2026-12-27/mawashita-yoko-mae-ato.jpg
 
 ### そのほか
 
-- 返事待ち: なし(#11146 は束111 待ち)
-- 分かっていない事: `boot/first-battle-offer-browser-check` が、同時に回した時に1回だけ赤。1本での回し直しと、main の取り込み後は緑。赤の中身は記録に残っていない
-- 見ていない事: iPhone 実機・Safari
-- 撮り比べの画面の組に「みんなの部屋」が無い。段2の PR で足すとよい(compare-scenes.js と scene-parts.json)
-- 受け持ちの表の173番はナカヨシくん8の名前。交代したら取り直す
+- 返事待ち: なし(束とマージ係を待つだけ)
+- 段2の検査の様子(14:30 ごろ): 助手ライフの検査41本のうち、落ちた物は直して全部緑(落ちた物だけ回し直した。通しはまだ)。段2専用の検査は、縦390・切り欠き・横844は字の直しの前に緑、縦320・横667・横568・🔄横は最後の版で緑
+- まだしていない事: 段2の `run-checks --changed` の通し・撮り比べ・ミハリ・iPhone 実機と Safari
+- 気づいた事(未対応): 1人と「話す」では、検査の画面で仲良し度が 0 → 0 のままだった。ボタンには「仲良し度+」と出る(部屋のボタンも同じ)。続けておしゃべりした時に上がるかは見ていない
+- 段2の写真は docs/progress/life-now-dan2-2026-12-27/(「写真に残す」の字のままの写真。その後「写真を見る」に替えた)
+- 受け持ちの表の173番はナカヨシくん9の名前。交代したら取り直す
 - 配り直し・SQL で窓口に頼んだまま済んでいないもの: なし
 
 ## 社長の決めごと(2026-12-22 から・この部に関わる分)
