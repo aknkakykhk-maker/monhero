@@ -485,8 +485,8 @@ const CustomColorPicker = ({ h, s, v, onChange }) => {
     </div>
   );
 };
-// SE/BGM音量調整用スライダー(0〜100、ドラッグ操作+微調整用の±ボタン)
-const VolumeSlider = ({ label, icon, value, onChange, onInteractStart, gradient, thumbRing }) => {
+// SE/BGM音量調整用スライダー(0〜max。渡さなければ100、ドラッグ操作+微調整用の±ボタン)
+const VolumeSlider = ({ label, icon, value, onChange, onInteractStart, gradient, thumbRing, max = 100 }) => {
   const trackRef = useRef(null);
   const [dragging, setDragging] = useState(false);
   const valueFromClientX = (clientX) => {
@@ -494,8 +494,8 @@ const VolumeSlider = ({ label, icon, value, onChange, onInteractStart, gradient,
     if (!el) return value;
     const rect = el.getBoundingClientRect();
     if (rect.width <= 0) return value;
-    const pct = ((clientX - rect.left) / rect.width) * 100;
-    return Math.max(0, Math.min(100, Math.round(pct)));
+    const pct = ((clientX - rect.left) / rect.width) * max;
+    return Math.max(0, Math.min(max, Math.round(pct)));
   };
   useEffect(() => {
     if (!dragging) return;
@@ -515,7 +515,7 @@ const VolumeSlider = ({ label, icon, value, onChange, onInteractStart, gradient,
     setDragging(true);
     onChange(valueFromClientX(e.clientX));
   };
-  const step = (delta) => { onInteractStart && onInteractStart(); onChange(Math.max(0, Math.min(100, value + delta))); };
+  const step = (delta) => { onInteractStart && onInteractStart(); onChange(Math.max(0, Math.min(max, value + delta))); };
   // −／＋は 40px、つまみは上下 16px ぶん外からでもつかめるようにする(2026-10-05。24px の −／＋ と
   // 高さ8pxの溝は、指では押しそこねやすかった)。見た目の溝の太さは変えない
   return (
@@ -525,10 +525,10 @@ const VolumeSlider = ({ label, icon, value, onChange, onInteractStart, gradient,
         <span className="text-[10px] font-black text-slate-300 uppercase tracking-wider leading-none">{label}</span>
       </div>
       <button type="button" aria-label={`${label}の音量を下げる`} onClick={()=>step(-1)} className="shrink-0 w-10 h-10 rounded-xl bg-slate-800 border border-white/10 text-slate-300 font-black text-sm active:scale-90 active:bg-slate-700 flex items-center justify-center select-none">−</button>
-      <div ref={trackRef} onPointerDown={startDrag} role="slider" aria-label={`${label}の音量`} aria-valuemin={0} aria-valuemax={100} aria-valuenow={value} className="relative flex-1 h-10 flex items-center cursor-pointer touch-none">
+      <div ref={trackRef} onPointerDown={startDrag} role="slider" aria-label={`${label}の音量`} aria-valuemin={0} aria-valuemax={max} aria-valuenow={value} className="relative flex-1 h-10 flex items-center cursor-pointer touch-none">
         <div className="relative w-full h-2 rounded-full bg-slate-800 border border-white/10">
-          <div className={`absolute inset-y-0 left-0 rounded-full bg-gradient-to-r ${gradient}`} style={{width:`${value}%`}}></div>
-          <div className={`absolute top-1/2 rounded-full bg-white border-2 ${thumbRing} shadow-[0_0_6px_rgba(255,255,255,0.7)] transition-transform ${dragging?'scale-125':''}`} style={{left:`${value}%`, width:'18px', height:'18px', transform:'translate(-50%,-50%)'}}></div>
+          <div className={`absolute inset-y-0 left-0 rounded-full bg-gradient-to-r ${gradient}`} style={{width:`${value/max*100}%`}}></div>
+          <div className={`absolute top-1/2 rounded-full bg-white border-2 ${thumbRing} shadow-[0_0_6px_rgba(255,255,255,0.7)] transition-transform ${dragging?'scale-125':''}`} style={{left:`${value/max*100}%`, width:'18px', height:'18px', transform:'translate(-50%,-50%)'}}></div>
         </div>
       </div>
       <button type="button" aria-label={`${label}の音量を上げる`} onClick={()=>step(1)} className="shrink-0 w-10 h-10 rounded-xl bg-slate-800 border border-white/10 text-slate-300 font-black text-sm active:scale-90 active:bg-slate-700 flex items-center justify-center select-none">＋</button>

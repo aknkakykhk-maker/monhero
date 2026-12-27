@@ -26,7 +26,9 @@ const load = (extra = '') => {
   return c.out;
 };
 // 相棒を選ぶ前と後(出し分けの行を全部出す)
-const forms = [['相棒を選ぶ前', load()], ['出し分けの行を全部', load('const beatQuestStarterApply = (x) => x, beatQuestStarterLineOk = () => true, beatQuestStarterCast = () => ({});')]];
+const forms = [['相棒を選ぶ前', load()], ['出し分けの行を全部', load('const beatQuestStarterApply = (x) => x, beatQuestStarterLineOk = () => true, beatQuestStarterCast = () => ({});')],
+  // 相棒を選んだ後の、名前を入れた形(ゲームと同じで、音の表には名前の入った文が届く。選ぶ前だけの行は出ない)
+  ['名前を入れた後', load('const beatQuestStarterLineOk = () => true, beatQuestStarterCast = () => ({}), beatQuestStarterApply = (x) => x.filter((l) => !l || !/^noPick/.test(l.need || "")).map((l) => (l ? { ...l, ...(l.t ? { t: l.t.replace(/\\{(pick|j1|j2|rest)\\}/g, "モッチー") } : {}), ...(l.fxText ? { fxText: l.fxText.replace(/\\{(pick|j1|j2|rest)\\}/g, "モッチー") } : {}) } : l));')]];
 const G = forms[0][1];
 // 出し分けの場所が替わって、相棒を選んだ後の行を見ないまま緑になるのを防ぐ
 for (const no of [1, 2, 3]) check(`0 第${no}話の「出し分けの行を全部」に、相棒を選んだ後だけの行が入っている`, forms[1][1].lines(no, 'all').some((l) => l && l.need === 'pick'));
@@ -54,6 +56,8 @@ for (const [form, X] of forms) for (let no = 1; no <= 10; no++) {
   const odd = end.find((l) => l.bgm !== HUSH && l.bgm !== S.back); if (odd) errs.push(`土地の曲でない: ${odd.bgm}`);
   for (const [head] of S.rows || []) if (![...pre, ...end].some((l) => `${l.fxText || ''}${l.t || ''}`.includes(head))) errs.push(`文が見つからない: ${head}`);
   const all = X.lines(no, 'all').filter((l) => l && l.bq0Amb), n = all.filter((l) => l.bgm === S.back).length; if (!n) errs.push('通しで読むと、曲が戻らない');
+  // 通して読み返す時も、勝った後の行の曲は、ふつうに勝った時と同じ(名前の入る行を見つけられず、2行遅れていた・2026-12-28)
+  const key = (l) => `${l.who || ''}|${l.fxText || ''}|${l.t || ''}`, miss = no === 10 ? [] : end.filter((l) => l && l.bq0Amb && !all.some((x) => key(x) === key(l) && x.bgm === l.bgm)); if (miss.length) errs.push(`通しで読むと、曲がふつうの時と違う行: ${miss.length}行 ${(miss[0].fxText || miss[0].t || '').slice(0, 20)}`);
   check(`③ 第${no}話(${form}): 始まりは環境音だけ、勝つと ${S.back}`, !errs.length, [...new Set(errs)].slice(0, 4).join(' / '));
 }
 const cueKeep = G.lines(3, 'boss')[0].bq0Se; check('③ 1回の音の並びは、毎回同じ物(作り直すと、描き直しのたびに鳴り直す)', cueKeep && cueKeep === G.lines(3, 'boss')[0].bq0Se);
