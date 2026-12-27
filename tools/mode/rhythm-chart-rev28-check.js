@@ -41,14 +41,16 @@ for(const [trackId,entry] of curved){
   const songId=songOfTrack(trackId),grid=songId&&rhythmSongBeatGrid(songId);
   ok(`${trackId}: 拍の表の曲線が音源の一覧と同じ点`,!!grid&&JSON.stringify(grid.curve)===JSON.stringify(entry.warpPoints),grid?`${grid.curve.length}点`:'表に無い');
   if(!grid)continue;
+  // つなぎ目(splices)のある曲は、その時刻より後の拍の頭が shiftMs だけ動く。曲の一覧の値から別に計算して、ゲームの答えと比べる
+  const joins=(entry.splices||[]).map(s=>[Number(s.atMs),Number(s.shiftMs)]),zeroShift=ms=>joins.reduce((a,[at,sh])=>ms>=at?sh:a,0),lineShift=t0=>joins.reduce((a,[at,sh])=>t0+sh>=at?sh:a,0);
   const mid=entry.warpPoints[Math.floor(entry.warpPoints.length/2)];
-  ok(`${trackId}: 拍の頭と線の時刻に曲線のずれを足す`,Math.abs(rhythmBeatZeroAt(grid,mid[0])-(grid.zeroMs+mid[1]))<1e-6
-    &&Math.abs(rhythmBeatLineTime(grid,mid[0])-(mid[0]+rhythmBeatCurveAt(grid,mid[0])))<1e-6);
+  ok(`${trackId}: 拍の頭と線の時刻に曲線のずれを足す`,Math.abs(rhythmBeatZeroAt(grid,mid[0])-(grid.zeroMs+zeroShift(mid[0])+mid[1]))<1e-6
+    &&Math.abs(rhythmBeatLineTime(grid,mid[0])-(mid[0]+lineShift(mid[0])+rhythmBeatCurveAt(grid,mid[0])))<1e-6);
   // 譜面のノーツが「格子＋曲線のずれ」に乗っている
   const song=RHYTHM_SONGS.find(s=>s.songId===songId),step=grid.beatMs/((entry.confirmedTiming||entry.analyzedTiming||{}).subdivisionsPerBeat||4);// 1拍3つ割りの曲は、3つ割りの格子で見る
   for(const [difficulty,chart] of Object.entries(song.difficulties)){
     const notes=chart&&Array.isArray(chart.notes)?chart.notes:[];if(!notes.length)continue;
-    const on=notes.filter(n=>{const shift=rhythmBeatCurveAt(grid,n.timeMs);const q=(n.timeMs-shift-grid.zeroMs)/step;return Math.abs(q-Math.round(q))*step<=20;}).length;
+    const on=notes.filter(n=>{const shift=rhythmBeatCurveAt(grid,n.timeMs);const q=(n.timeMs-shift-grid.zeroMs-zeroShift(n.timeMs))/step;return Math.abs(q-Math.round(q))*step<=20;}).length;
     const flat=notes.filter(n=>{const q=(n.timeMs-grid.zeroMs)/step;return Math.abs(q-Math.round(q))*step<=20;}).length;
     ok(`${songId} ${difficulty}: ノーツが格子＋曲線のずれに乗る(98%以上)`,on>=notes.length*.98,`${on}/${notes.length}(曲線なしの格子なら ${flat})`);
   }
