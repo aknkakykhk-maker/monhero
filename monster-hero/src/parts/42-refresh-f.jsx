@@ -504,7 +504,9 @@ ${T} [data-mode-v2-dock]{gap:5px!important;border:0!important;background:none!im
 ${T} [data-mode-v2-dock]>button{border:0!important;border-radius:0!important;color:#e6defc!important;background:${RFB_INSET}!important;box-shadow:inset 0 0 0 1px #5a4d92!important;clip-path:${rfbCut(6)}}
 ${T} [data-mode-v2-dock]>button:active,${G}.mhms-card:active{filter:brightness(.86)}
 /* 出す・出さないは2行の小さい板にして、助手のひとことに幅を譲る */
-${T} [data-mode-v2-hero-foot] [data-rhythm-mode-assistant-toggles]>button{width:50px!important;padding:1px 0 3px!important;white-space:normal!important;line-height:1.15!important}
+${T} [data-mode-v2-hero-foot] [data-rhythm-mode-assistant-toggles]{display:grid;grid-auto-flow:column;grid-auto-columns:1fr}
+/* 幅は字に合わせて伸ばし、2つを同じ幅にする。50px に固定していた時は、字が大きく出る端末で「コメン／ト ON」と折れた(2026-12-27) */
+${T} [data-mode-v2-hero-foot] [data-rhythm-mode-assistant-toggles]>button{width:auto!important;min-width:50px;padding:1px 5px 3px!important;line-height:1.15!important}${T} [data-mode-v2-hero-foot] [data-rhythm-mode-assistant-toggles]>button>span{display:block}
 /* 縦: 下の空きは、板を伸ばして埋める(112px まで。背の低い縦は 78px まで)。空きが無ければ伸ばさない */
 @media(orientation:portrait){${['[data-mode-v2-board]{min-height:100%}', '[data-mode-v2-grid]{flex:1 0 auto}', '[data-mode-v2-group]{flex:1 0 auto}', '[data-mode-v2-group] .mhms-card{height:100%}', '[data-mode-v2-group] .mhms-card{max-height:var(--cardmax,112px)}', '[data-mode-v2-group]:has([data-rhythm-free-people]) .mhms-card{max-height:none}'].map((x) => `${RFB_H} [data-mh-view-rotation="false"] main[data-rhythm-mode-select] ${x}`).join('')}}
 /* 背の低い縦(320×568): 見出しを省いて詰め、6つの行き先と道具の列を最初から全部見せる */

@@ -328,6 +328,25 @@ const overflowing = (page, rootSel) => page.evaluate((sel) => {
     const FRESH = await A.evaluate(() => typeof homeRefreshOn === 'function' && homeRefreshOn());
     const ART_MIN = FRESH ? 216 : 352; // 352 は 2026-12-21 の main(#10280 の後)で縦390×844を測った値
     check(`縦画面(390×844)で、ソロライブの板の中の全身絵が ${ART_MIN}px 以上ある(台帳 r1211-008 を #10280 の形へ)`, artH >= ART_MIN, `${artH}px / 画面844px`);
+    // 字が大きく出る端末でも、「立ち絵 ON」「コメント ON」は言葉の途中で折れず、2つが同じ大きさ(2026-12-27。幅が50pxに決まっていて「コメン／ト ON」と折れていた)
+    const toggleBad = [], toggleSeen = [];
+    for (const zoom of [100, 120, 130]) {
+      for (const [w, h] of [[320, 568], [390, 844], [700, 820], [844, 390]]) {
+        await A.setViewportSize({ width: w, height: h });
+        await A.evaluate((v) => { const e = document.getElementById('zoom-test') || document.head.appendChild(Object.assign(document.createElement('style'), { id: 'zoom-test' })); e.textContent = v === 100 ? '' : `html,body{-webkit-text-size-adjust:${v}%!important}`; }, zoom);
+        await A.waitForTimeout(300);
+        const got = await A.evaluate(() => ['art', 'comment'].map((k) => {
+          const b = document.querySelector(`[data-rhythm-mode-toggle-${k}]`), r = b.getBoundingClientRect(), walk = document.createTreeWalker(b, NodeFilter.SHOW_TEXT), words = [];
+          while (walk.nextNode()) for (const m of walk.currentNode.textContent.matchAll(/\S+/g)) { const g = document.createRange(); g.setStart(walk.currentNode, m.index); g.setEnd(walk.currentNode, m.index + m[0].length); words.push({ tops: new Set([...g.getClientRects()].map((x) => Math.round(x.top))).size, box: g.getBoundingClientRect() }); }
+          return { w: Math.round(r.width), h: Math.round(r.height), broken: words.some((x) => x.tops > 1), out: words.some((x) => x.box.left < r.left + 2 || x.box.right > r.right - 2) };
+        }));
+        toggleSeen.push(`${zoom}%/${w}:${got.map((g) => `${g.w}×${g.h}`).join('・')}`);
+        if (got.some((g) => g.broken || g.out) || Math.abs(got[0].w - got[1].w) > 1 || Math.abs(got[0].h - got[1].h) > 1) toggleBad.push(`${zoom}% ${w}x${h} ${JSON.stringify(got)}`);
+      }
+    }
+    await A.evaluate(() => document.getElementById('zoom-test')?.remove());
+    await A.setViewportSize({ width: 390, height: 844 });
+    check('字が大きく出る端末でも、「立ち絵 ON」「コメント ON」が途中で折れず、2つが同じ大きさ', toggleBad.length === 0, toggleBad.join(' / ') || toggleSeen.join(' '));
     // 助手のオン・オフ(立ち絵とコメントを別々に。両方オフで枠ごと消える。2026-10-04・ユーザー指示)
     await A.waitForTimeout(100);
     const has = (sel) => A.evaluate((q) => !!document.querySelector(q), sel);
