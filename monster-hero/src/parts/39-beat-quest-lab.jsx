@@ -114,4 +114,9 @@ const BeatQuestLabCrew = ({ target = '', work = false, result = '', n = 0, rare 
     {list ? <p className="bql-say" role="status" data-beat-quest-lab-say={mood}>{list[turn % list.length].replace(/、/g, '、|').replace(/ /g, ' |').split('|').map((t, i) => <React.Fragment key={i}><span>{t.trim()}</span>{t.endsWith(' ') ? ' ' : ''}</React.Fragment>)}</p> : null}</>);
 };
 // 入口のボタンの絵(第6話の後)
+// 入口の「技セット」の札の絵。今ある武器の絵を2つ、金の輪の中で交差させる(r1226-263)
+const BeatQuestTechCrest = () => <span className="bqt-crest"><ViewCss>{`
+.bqt-crest{display:block;position:relative;height:100%;aspect-ratio:1;margin:0 auto;border-radius:50%;border:3px solid #c98f35;background:radial-gradient(circle,#6b2a1f 0 40%,#2b1410 100%);box-shadow:inset 0 0 0 1px #2b1a0c}
+[data-rhythm-hub] .mhbh .mhbh-utility .bqt-crest img{position:absolute;left:6%;top:6%;width:88%;height:88%;object-fit:contain}
+[data-rhythm-hub] .mhbh .mhbh-utility .bqt-crest img+img{transform:scaleX(-1)}`}</ViewCss><img src="images/beat-quest-weapons/spear-U.webp" alt="" draggable={false} /><img src="images/beat-quest-weapons/sword-R.webp" alt="" draggable={false} /></span>;
 const BeatQuestLabCrest = () => <span className="bql-crest"><ViewCss>{BQL_CSS}</ViewCss><img src={BEAT_QUEST_LAB_ART.open} alt="" draggable={false} /></span>;

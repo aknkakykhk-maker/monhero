@@ -252,7 +252,7 @@ const BEAT_QUEST_GEAR_CSS = `
 .mhqg-hero .bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:brightness(.72) saturate(.95)}
 .mhqg-hero .mon::before{content:'';position:absolute;left:50%;bottom:-2%;width:min(46%,190px);height:14%;transform:translateX(-50%);background:radial-gradient(50% 50%,#04060ccc,#04060c55 60%,transparent)}
 .mhqg-hero .mon img[data-wield]{transform-origin:50% 100%}.mhqg-hero .mon:has(img[data-wield]){padding-left:min(9%,36px)} /* 体の左に持つ武器が、左のボタンに隠れないように */
-.mhqg-hero .mon img{position:relative;filter:drop-shadow(-1px -1px 0 #e9f1ffb0) drop-shadow(2px 5px 4px #04060c99)}
+.mhqg-hero .mon img{position:relative;filter:drop-shadow(0 4px 4px #04060c99)} /* 左上へずらした白い影は置かない(体の左だけに線が付いて見えた・社長 r1226-255) */
 .mhqg-hero .mon{position:absolute;left:0;bottom:0;width:100%;height:92%;display:flex;align-items:flex-end;justify-content:center}
 .mhqg-hero .mon img,.mhqg-hero .mon canvas{max-width:100%;max-height:100%;object-fit:contain;object-position:center bottom}
 .mhqg-hero .type{position:absolute;right:8px;top:8px;height:32px;padding:0 10px;line-height:32px;border-radius:8px;background:rgba(5,7,15,.8);border:1px solid #343e66;font-size:11px;white-space:nowrap}
@@ -1803,7 +1803,7 @@ const BeatQuestGearScreenMain = ({ st: stRaw, story, onBack, onLap = null }) => 
         <div><span>素早さ</span><b className="num">{stats.speed}</b>{dnum(diff && diff.speed)}</div>
       </div>
       <div className={`mhqg-slots${armsOn ? ' arms' : gc ? ' five' : ''}`} data-beat-quest-gear-slots>
-        {armsOn ? <BeatQuestArmSlots st={st} m={m} reach={beatQuestArmReach(story)} pick={pick} wide={wide} onPick={pickSlot} onCombo={() => { clearPick(); setView('combo'); }} /> : null}
+        {armsOn ? <BeatQuestArmSlots st={st} m={m} reach={beatQuestArmReach(story)} pick={pick} wide={wide} onPick={pickSlot} onCombo={() => { clearPick(); setView('combo'); }} onTech={() => setWeaponTechOpen(true)} /> : null}
         {slotDefs.filter((g) => !armsOn || g.id !== 'weapon').map((g) => {
           const it = byUid.get(mine[g.id]); const b = it ? BEAT_QUEST_GEAR_BY_ID[it.base] : null;
           const lit = !!(b && b.set && setsOn.some((x) => x.id === b.set && x.n >= 2));
@@ -1876,7 +1876,7 @@ const BeatQuestGearScreenMain = ({ st: stRaw, story, onBack, onLap = null }) => 
         <div className="mhqg-ft"><PlateButton data-beat-quest-gear-auto disabled={!st.gear.items.length} onClick={() => { before.current = { key, stats }; void (gc ? beatQuestEquipAuto5(key) : beatQuestEquipAuto(key)); }}>おすすめで付ける</PlateButton></div>
       ))}
       {detailNode}
-      {weaponTechOpen && eq.wpn ? <BeatQuestTechSheet party={{ ...party, members: [m] }} equip={beatQuestEquipOf(st)} onClose={() => setWeaponTechOpen(false)} /> : null}
+      {weaponTechOpen ? <BeatQuestTechSheet party={{ ...party, members: partyInField }} first={Math.max(0, partyInField.indexOf(m))} equip={beatQuestEquipOf(st, useAdventure)} onGear={() => setWeaponTechOpen(false)} onClose={() => setWeaponTechOpen(false)} /> : null}
     </div>
   );
 };
