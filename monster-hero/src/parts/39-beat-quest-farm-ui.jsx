@@ -40,7 +40,7 @@ const BeatQuestFarmGot = ({ run }) => {
 // 落ちる物の確率。押すと、出る武器の種類・落ちる割合・レア度の割合が出る。抽選と同じ表から作る
 // lap … クエストバトル(周回)の割合を出す
 const BeatQuestFarmOdds = ({ spot = '', no = 1, lap = false }) => {
-  const [open, setOpen] = React.useState(false), forms = beatQuestFarmForms(spot, no), kinds = spot ? [['train', '修行']] : [['minion', '手下'], ['boss', 'ボス']];
+  const [open, setOpen] = React.useState(false), forms = beatQuestFarmForms(spot, no, beatQuestFarmAxeOk(BEAT_QUEST_STORE.get())), kinds = spot ? [['train', '修行']] : [['minion', '手下'], ['boss', 'ボス']];
   const cols = kinds.map(([id, name]) => [name, lap ? { ...BEAT_QUEST_LAP_DROP[id], n: 1 } : beatQuestFarmRow(id), beatQuestFarmRarity(id, no)]), matOf = beatQuestMatsOf(spot, no);
   const extra = !matOf ? [] : spot ? [[BEAT_QUEST_MATS[matOf[0]], [`${BEAT_QUEST_TRAIN_MATS.mat}つ`]], [BEAT_QUEST_MATS[matOf[1]], [`${BEAT_QUEST_TRAIN_MATS.loot}つ`]]] : [[BEAT_QUEST_MATS[matOf[0]], [bqfPct(BEAT_QUEST_LAP_DROP.minion.mat), '—']], [BEAT_QUEST_MATS[matOf[1]], ['—', '1つ']], ...(lap ? [['修行チケット', ['—', bqfPct(BEAT_QUEST_LAP_DROP.boss.ticket)]]] : [])];
   return (<><ChipButton data-beat-quest-farm-odds onClick={() => setOpen(true)}>{lap ? '確率' : '落ちる物'}</ChipButton>

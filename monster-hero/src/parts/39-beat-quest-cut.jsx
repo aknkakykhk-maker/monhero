@@ -20,7 +20,8 @@ const BEAT_QUEST_CUT_SE = Object.freeze({
     boss: [['', 0, 'k-sound-2', -8], ['', 40, 'foe-wave', -6], ['rise', 0, 'k-quake-2', -8], ['hit', 0, 'boss-slam', 0], ['hit', 20, 'low-3', -3]],
     quick: [['', 0, 'k-sound-1', -13]], back: [['', 0, 'bit-note', -8], ['', 0, 'k-gust-1', -17]], fade: [],
 });
-const beatQuestCutSeLoad = () => { if (typeof Audio_ !== 'object' || !Audio_ || typeof Audio_.preloadSE !== 'function') return; new Set(Object.values(BEAT_QUEST_CUT_SE).flat().map((x) => x[2])).forEach((n) => Audio_.preloadSE(beatQuestSeFile(n))); };
+// kinds … 要る種類だけ。戦いを閉じた後に全部を読み直すと、手放した音がまた残る(beat-quest-se-hold-check.js)
+const beatQuestCutSeLoad = (kinds) => { if (typeof Audio_ !== 'object' || !Audio_ || typeof Audio_.preloadSE !== 'function') return; new Set(kinds.flatMap((k) => BEAT_QUEST_CUT_SE[k] || []).map((x) => x[2])).forEach((n) => Audio_.preloadSE(beatQuestSeFile(n))); };
 
 const BEAT_QUEST_CUT_CSS = `
 .bqcut{position:absolute;inset:0;z-index:41000;overflow:hidden;container:bqcut / size;touch-action:none;--bq-serif:"Yu Mincho","Hiragino Mincho ProN","Noto Serif CJK JP",serif}
@@ -97,7 +98,7 @@ const beatQuestCut = async (opt, swap) => {
     const css = document.createElement('style'); css.textContent = BEAT_QUEST_CUT_CSS; const cv = document.createElement('canvas'); cv.width = W; cv.height = H; el.append(css, cv);
     const put = (cls, tag = 'i', at = el) => { const n = document.createElement(tag); n.className = cls; at.appendChild(n); return n; }, dk = put('dk');
     const me = { fast: false, boss }; el.addEventListener('pointerdown', (e) => { e.preventDefault(); e.stopPropagation(); me.fast = true; }); // 押すと飛ばす
-    host.appendChild(el); BEAT_QUEST_CUT.on = me; beatQuestCutSeLoad();
+    host.appendChild(el); BEAT_QUEST_CUT.on = me; beatQuestCutSeLoad([kind]);
     const t0 = performance.now(), now = () => performance.now() - t0, frame = () => new Promise((ok) => requestAnimationFrame(ok)), until = async (t) => { while (!me.fast && now() < t) await frame(); };
     const se = BEAT_QUEST_CUT_SE[kind].map((x) => ({ at: (x[0] ? T[x[0]] : 0) + x[1], name: x[2], db: x[3] })), ring = (upto) => { for (const x of se) if (!x.done && x.at <= upto) { x.done = true; if (typeof Audio_ === 'object' && Audio_ && typeof Audio_.fgPlaySeFile === 'function') Audio_.fgPlaySeFile(beatQuestSeFile(x.name), { db: x.db + BEAT_QUEST_SE.master, now: true }); } };
     // 敵の絵は、閉じる間に読んでおく
