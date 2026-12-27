@@ -420,6 +420,13 @@ function RfLifeBase({ go, view, onKind, extra }) {
 // 部屋の札の言葉。塊(「おやつ屋さんで」「ひと休み」)の途中では折らない
 const RfLifeSay = ({ parts }) => parts.map((x, i) => <React.Fragment key={i}>{i ? <wbr/> : null}<span className="whitespace-nowrap">{String(x).replace(/^[^\p{L}\p{N}]+/u, '')}</span></React.Fragment>);
 
+// 部屋の札の文。字が大きく出る端末などで2行に入りきらない時は、短い言い方(「おやつ屋さん」)に替える(2026-12-27 窓口。「おやつ屋さんで」で終わって見えた)
+const RfRoomSay = ({ parts, short }) => {
+  const ref = React.useRef(null), key = parts.join('|'), [over, setOver] = React.useState('');
+  React.useLayoutEffect(() => { const el = ref.current; if (el && short && over !== key && el.scrollHeight > el.clientHeight + 4) setOver(key); });
+  return <b ref={ref}><RfLifeSay parts={short && over === key ? short : parts}/></b>;
+};
+
 const refreshHCss = () => `
 ${RF_H} .alu{--ls:#8d6473;--ld:#4a303b;--wood:#5b3626;background:linear-gradient(#2a1822c4,#160d14ed),var(--rf-st) 0 0/240px,#4a2f3b}
 ${''/* 上の帯・下のタブ: 桃の石の梁 */}
