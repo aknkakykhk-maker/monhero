@@ -1,0 +1,8 @@
+S=/tmp/claude-0/s/420217542812/scratchpad; M=/home/user/monhero; rm -f $S/vid/done.txt; mkdir -p $S/vid; p=9310; : > $S/capjobs
+while read k a b; do for r in now new; do R=$M; [ $r = new ] && R=$S/b3; for c in a b; do cl=$a; [ $c = b ] && cl=$b; p=$((p+1)); echo "$k-$r-$c $R $k $cl $p" >> $S/capjobs; done; done; done <<J
+datte_sukidamon 17-31 50-66
+makutsu_no_senritsu 71-85 122-138
+wrath_of_the_thorn_king 23-37 76-92
+freedom_dive 5-19 125-141
+J
+xargs -P3 -L1 bash $S/k/cap6.sh < $S/capjobs

@@ -47,6 +47,26 @@ const CHANGELOG = [
     ],
   },
   {
+    date: "2026-12-27 17:32", type:'fix', group:'rhythm', title:'音とずれていた12曲を直しました', status:'new',
+    items:[
+      '下の12曲は、ノーツが曲の音とずれていました。曲の拍に合わせて、全部の難易度の譜面を作り直しました。難しさは今までとほぼ同じです。',
+      '数字は、EASY ／ NORMAL ／ HARD ／ EXPERT ／ MASTER ／ HELL の順です。',
+      '「だって、すきだもん…」のレベルは 8 ／ 9 ／ 16 ／ 25 ／ 31 ／ 46、ノーツ数は 207 ／ 240 ／ 321 ／ 388 ／ 497 ／ 453 です。',
+      '「魔窟の旋律」のレベルは 7 ／ 9 ／ 17 ／ 22 ／ 28 ／ 36、ノーツ数は 216 ／ 258 ／ 433 ／ 444 ／ 463 ／ 493 です。',
+      '「Wrath of the Thorn King」のレベルは 6 ／ 7 ／ 10 ／ 15 ／ 21 ／ 43、ノーツ数は 108 ／ 125 ／ 168 ／ 203 ／ 251 ／ 310 です。',
+      '「FREEDOM DiVE↓」のレベルは 17 ／ 24 ／ 25 ／ 33 ／ 39 ／ 74、ノーツ数は 414 ／ 526 ／ 546 ／ 709 ／ 738 ／ 820 です。',
+      '「綺季一閃」のレベルは 7 ／ 10 ／ 16 ／ 23 ／ 31 ／ 51、ノーツ数は 394 ／ 481 ／ 652 ／ 810 ／ 836 ／ 873 です。',
+      '「綺季一閃 short ver.」のレベルは 9 ／ 9 ／ 15 ／ 24 ／ 30 ／ 55、ノーツ数は 348 ／ 355 ／ 494 ／ 601 ／ 638 ／ 636 です。',
+      '「戦場の疾風」のレベルは 7 ／ 9 ／ 14 ／ 23 ／ 29 ／ 46、ノーツ数は 297 ／ 324 ／ 446 ／ 597 ／ 620 ／ 722 です。',
+      '「MF × ICHIKA MIX」のレベルは 7 ／ 9 ／ 15 ／ 20 ／ 26 ／ 51、ノーツ数は 205 ／ 257 ／ 354 ／ 393 ／ 445 ／ 418 です。',
+      '「Monster Hero -Another-」のレベルは 7 ／ 9 ／ 15 ／ 23 ／ 28 ／ 46、ノーツ数は 225 ／ 254 ／ 352 ／ 430 ／ 534 ／ 575 です。',
+      '「BRAND NEW SKY」のレベルは 8 ／ 10 ／ 17 ／ 24 ／ 35 ／ 43、ノーツ数は 233 ／ 288 ／ 392 ／ 486 ／ 670 ／ 588 です。',
+      '「僕たちのページは晴れ模様」のレベルは 8 ／ 9 ／ 13 ／ 25 ／ 28 ／ 39、ノーツ数は 257 ／ 294 ／ 400 ／ 486 ／ 576 ／ 655 です。',
+      '「Against My Own Shadow」のレベルは 6 ／ 8 ／ 16 ／ 22 ／ 31 ／ 46、ノーツ数は 131 ／ 164 ／ 225 ／ 357 ／ 387 ／ 507 です。',
+      '今までの自己ベストとランキングの記録は、そのまま残ります。',
+    ],
+  },
+  {
     date: "2026-12-27 17:28", type:'fix', group:'other', minor:true, title:'「保存できていません」の知らせが「戻る」を隠すのを直しました', status:'new',
     items:[
       '赤い知らせを小さくして、「戻る」や大きなボタンに重ならない所に出すようにしました。詳しい説明は、知らせの文を押すと出ます。',
@@ -3032,6 +3052,19 @@ const CHANGELOG = [
   },
   // 新曲「「またね」のあとで」(2026-12-09 社長・みゅあのセカンドシングル。ももの「だって、すきだもん…」と同時。歌詞カードあり。難易度はビート部に任せる → challengeFactor 1.18。ビートP500)
   {
+    date: "2026-12-09 19:19", seenAliases:['content-cwgruv'], type:'content', group:'rhythm', status:'new',
+    title:'新曲「だって、すきだもん…」を追加しました',
+    image:'images/song-art/datte-sukidamon.jpg?v=1149e6b94c00',
+    items:[
+      'モンヒロビートに、ももの2曲目「だって、すきだもん…」（2分02秒・BPM 208）を追加しました。',
+      'レベルは EASY Lv.8 ／ NORMAL Lv.9 ／ HARD Lv.16 ／ EXPERT Lv.24 ／ MASTER Lv.31 ／ HELL Lv.42 です。',
+      'ノーツ数は 207 ／ 240 ／ 321 ／ 388 ／ 497 ／ 453 です。',
+      '曲選びでジャケットを大きく開くと、次のページで歌詞カードが見られます。',
+      'この曲はビートP500で買えます。曲選びの「🔒 500P」か、ビートP交換所の「曲」から買えます。',
+    ],
+    assistantNotice:{ id:'update_notice_datte_sukidamon_v1', type:'content' },
+  },
+  {
     date: "2026-12-09 19:19", type:'content', group:'rhythm', status:'new',
     title:'新曲「「またね」のあとで」を追加しました',
     image:'images/song-art/matane-no-atode.jpg?v=54a2dc345f01',
@@ -3045,19 +3078,6 @@ const CHANGELOG = [
     assistantNotice:{ id:'update_notice_matane_no_atode_v1', type:'content' },
   },
   // 新曲「だって、すきだもん…」(2026-12-09 社長 r1209-004・もものセカンドシングル。歌詞カードあり。難易度はビート部に任せる → challengeFactor 0.93。ビートP500)
-  {
-    date: "2026-12-09 19:19", type:'content', group:'rhythm', status:'new',
-    title:'新曲「だって、すきだもん…」を追加しました',
-    image:'images/song-art/datte-sukidamon.jpg?v=1149e6b94c00',
-    items:[
-      'モンヒロビートに、ももの2曲目「だって、すきだもん…」（2分02秒・BPM 208）を追加しました。',
-      'レベルは EASY Lv.8 ／ NORMAL Lv.9 ／ HARD Lv.16 ／ EXPERT Lv.24 ／ MASTER Lv.31 ／ HELL Lv.42 です。',
-      'ノーツ数は 207 ／ 239 ／ 329 ／ 392 ／ 456 ／ 455 です。',
-      '曲選びでジャケットを大きく開くと、次のページで歌詞カードが見られます。',
-      'この曲はビートP500で買えます。曲選びの「🔒 500P」か、ビートP交換所の「曲」から買えます。',
-    ],
-    assistantNotice:{ id:'update_notice_datte_sukidamon_v1', type:'content' },
-  },
   {
     date: "2026-12-09 20:41", type:'fix', group:'success', status:'new',
     title:'育てたモンスターの詳細で、技の説明が読みやすくなりました',
@@ -5920,14 +5940,14 @@ const CHANGELOG = [
   // 咲かせて！ハナウタ・ノートの予告(2026-11-22 社長「イベント予告を更新して」)。出しはじめる時刻(いま)を date・visibleFrom・notifyFrom にそろえる。
   //   開始(11/23 10:00)からは上の「開催中」の項目だけを札にする(pinUntil)。お話の中身は書かない。キービジュアルは作り直しが届いたら image へ
   {
-    date: "2026-11-22 21:42", type:'update', status:'new', group:'rhythm',
+    date: "2026-11-22 21:42", seenAliases:['update-ylvpt1'], type:'update', status:'new', group:'rhythm',
     title:'新曲「BRAND NEW SKY」を追加しました',
     image:'images/song-art/brand-new-sky.jpg?v=884148fad43e',
     visibleFrom:'2026-11-23T10:00:00+09:00',
     items:[
       'モンヒロビートに「BRAND NEW SKY」を追加しました。みゅあの曲（2分30秒・BPM 146）です。',
       'レベルは EASY Lv.7 ／ NORMAL Lv.9 ／ HARD Lv.15 ／ EXPERT Lv.24 ／ MASTER Lv.35 ／ HELL Lv.44 です。',
-      'ノーツ数は 218 ／ 268 ／ 366 ／ 458 ／ 610 ／ 567 です。',
+      'ノーツ数は 233 ／ 288 ／ 392 ／ 486 ／ 670 ／ 588 です。',
       'イベント「咲かせて！ハナウタ・ノート」の間は無料で遊べます。イベントが終わったあとは、ビートP500で買って遊べます。',
     ],
     assistantNotice:{ id:'update_notice_brand_new_sky_v1', type:'content', notifyFrom:'2026-11-23T10:00:00+09:00' },
@@ -7293,12 +7313,12 @@ const CHANGELOG = [
   },
   {
     // 新曲「僕たちのページは晴れ模様」(2026-11-17 あっくん試験的依頼。難易度は「難しめ」・作者は きき・ビートP500。Lv.・ノーツ数は作ったあとの値)
-    date: "2026-11-17 23:58", type:'update', group:'rhythm', title:'新曲「僕たちのページは晴れ模様」を追加しました', status:'new',
+    date: "2026-11-17 23:58", seenAliases:['update-oz3xxt'], type:'update', group:'rhythm', title:'新曲「僕たちのページは晴れ模様」を追加しました', status:'new',
     image:'images/song-art/seasons-of-a-little-plaza.jpg?v=6224eca151bb',
     items:[
       'モンヒロビートに「僕たちのページは晴れ模様」（2分29秒）を追加しました。作曲は きき です。BPM 170 の、明るくて速い曲です。',
       'レベルは EASY Lv.9 ／ NORMAL Lv.11 ／ HARD Lv.14 ／ EXPERT Lv.25 ／ MASTER Lv.29 ／ HELL Lv.44 です。',
-      'ノーツ数は 256 ／ 298 ／ 416 ／ 496 ／ 559 ／ 707 です。',
+      'ノーツ数は 257 ／ 294 ／ 400 ／ 486 ／ 576 ／ 655 です。',
       '難しめの譜面です。いちばん難しいHELLは、空中のノーツを少なめにして、ノーツの数で歯ごたえを出しています。',
       'この曲は1曲ビートP500で買って遊びます。曲えらびの「🔒 500P」か、ビートP交換所の「曲」から買えます。',
     ],
@@ -12843,12 +12863,12 @@ const CHANGELOG = [
     ],
   },
   {
-    date: "2026-10-11 13:31", type:'update', group:'rhythm', title:'新曲「Against My Own Shadow」を追加しました', idTitle:'モンヒロビート：新曲「Against My Own Shadow」を追加しました', status:'new',
+    date: "2026-10-11 13:31", seenAliases:['update-1472gok'], type:'update', group:'rhythm', title:'新曲「Against My Own Shadow」を追加しました', idTitle:'モンヒロビート：新曲「Against My Own Shadow」を追加しました', status:'new',
     image: 'images/song-art/against-my-own-shadow.jpg?v=2768a9055013',
     items:[
       'モンヒロビートに「Against My Own Shadow」（1分58秒）を追加しました。曲えらびからすぐ遊べます。',
       'レベルは EASY Lv.7 ／ NORMAL Lv.9 ／ HARD Lv.12 ／ EXPERT Lv.22 ／ MASTER Lv.29 です。',
-      'ノーツ数は 130 ／ 158 ／ 210 ／ 337 ／ 397 です。',
+      'ノーツ数は 131 ／ 164 ／ 225 ／ 357 ／ 387 です。',
     ],
     assistantNotice: { id:'update_notice_against_my_own_shadow_v1', type:'content' },
   },
@@ -14071,12 +14091,12 @@ const CHANGELOG = [
   },
   {
     // 2026-10-05 ユーザー指示(mp3とジャケット)。歯ごたえは自動のままとユーザーが決めた
-    date: "2026-10-05 19:49", type:'update', title:'新曲「Wrath of the Thorn King」を追加しました', group:'rhythm', idTitle:'モンヒロビート：新曲「Wrath of the Thorn King」を追加しました', status:'new',
+    date: "2026-10-05 19:49", seenAliases:['update-1vyqyr3'], type:'update', title:'新曲「Wrath of the Thorn King」を追加しました', group:'rhythm', idTitle:'モンヒロビート：新曲「Wrath of the Thorn King」を追加しました', status:'new',
     image: 'images/song-art/wrath-of-the-thorn-king.jpg?v=e65c5105b221',
     items:[
       'モンヒロビートに「Wrath of the Thorn King」（茨の王の怒り・1分36秒）を追加しました。曲えらびからすぐ遊べます。',
       'レベルは EASY Lv.5 ／ NORMAL Lv.7 ／ HARD Lv.9 ／ EXPERT Lv.16 ／ MASTER Lv.22 です。',
-      'ノーツ数は 106 ／ 124 ／ 166 ／ 201 ／ 229 です。',
+      'ノーツ数は 108 ／ 125 ／ 168 ／ 203 ／ 251 です。',
       '曲が進むにつれてテンポがじわじわ速くなっていく曲です。ノーツもその速さに合わせて流れてきます。',
     ],
     assistantNotice: { id:'update_notice_wrath_of_the_thorn_king_v1', type:'content' },
@@ -14610,6 +14630,17 @@ const CHANGELOG = [
     ],
   },
   {
+    // 2026-10-03 ユーザー指示「2曲追加」。歯ごたえ1.2はユーザーが決めた
+    date: "2026-10-03 16:03", seenAliases:['update-1u5xql'], type:'update', title:'新曲「綺季一閃 ～花雪に舞う詠姫～ short ver.」を追加しました', group:'rhythm', idTitle:'モンヒロビート：新曲「綺季一閃 ～花雪に舞う詠姫～ short ver.」を追加しました', status:'new',
+    image: 'images/song-art/kiki-issen.jpg?v=49bfb0c27729',
+    items:[
+      'モンヒロビートに「綺季一閃 ～花雪に舞う詠姫～ short ver.」（3分15秒）を追加しました。曲えらびからすぐ遊べます。',
+      'レベルは EASY Lv.9 ／ NORMAL Lv.10 ／ HARD Lv.17 ／ EXPERT Lv.25 ／ MASTER Lv.27 です。',
+      'ノーツ数は 348 ／ 355 ／ 494 ／ 601 ／ 638 です。',
+    ],
+    assistantNotice: { id:'update_notice_kiki_issen_short_v1', type:'content' },
+  },
+  {
     // 2026-10-03 ユーザー指示「2曲追加」。歯ごたえ(激しさの中間 strong)はユーザーが決めた
     date: "2026-10-03 16:03", seenAliases:['update-1l8dbek'], type:'update', title:'新曲「Stay With Me ～Locked Fate～ short ver.」を追加しました', group:'rhythm', idTitle:'モンヒロビート：新曲「Stay With Me ～Locked Fate～ short ver.」を追加しました', status:'new',
     image: 'images/song-art/stay-with-me.jpg?v=0a8784f80cf1',
@@ -14619,17 +14650,6 @@ const CHANGELOG = [
       'ノーツ数は 217 ／ 269 ／ 357 ／ 457 ／ 535 です。',
     ],
     assistantNotice: { id:'update_notice_stay_with_me_short_v1', type:'content' },
-  },
-  {
-    // 2026-10-03 ユーザー指示「2曲追加」。歯ごたえ1.2はユーザーが決めた
-    date: "2026-10-03 16:03", type:'update', title:'新曲「綺季一閃 ～花雪に舞う詠姫～ short ver.」を追加しました', group:'rhythm', idTitle:'モンヒロビート：新曲「綺季一閃 ～花雪に舞う詠姫～ short ver.」を追加しました', status:'new',
-    image: 'images/song-art/kiki-issen.jpg?v=49bfb0c27729',
-    items:[
-      'モンヒロビートに「綺季一閃 ～花雪に舞う詠姫～ short ver.」（3分15秒）を追加しました。曲えらびからすぐ遊べます。',
-      'レベルは EASY Lv.9 ／ NORMAL Lv.10 ／ HARD Lv.17 ／ EXPERT Lv.25 ／ MASTER Lv.27 です。',
-      'ノーツ数は 318 ／ 368 ／ 497 ／ 592 ／ 628 です。',
-    ],
-    assistantNotice: { id:'update_notice_kiki_issen_short_v1', type:'content' },
   },
   {
     // 2026-10-03 ユーザー指示「マルチ曲選択でのおまかせはみんなでの曲抽選のときは他の人のが優先されるようにして」「マルチでの演出量を完全に軽くじゃないやつも切り替えられるようにして」
@@ -16703,28 +16723,28 @@ const CHANGELOG = [
     ],
   },
   {
-    // 2026-09-24 ユーザー指示「この2曲をモンビーに実装して」。歯ごたえ1.6はユーザーが決めた(「もっと難しく」)
-    date: "2026-09-24 22:50", type:'update', title:'新曲「魔窟の旋律」を追加しました', group:'rhythm', idTitle:'モンヒロビート：新曲「魔窟の旋律」を追加しました', status:'new',
-    image: 'images/song-art/makutsu-no-senritsu.jpg?v=fdac185e6f69',
-    items:[
-      'モンヒロビートに「魔窟の旋律」（2分28秒）を追加しました。曲えらびからすぐ遊べます。',
-      'レベルは EASY Lv.8 ／ NORMAL Lv.10 ／ HARD Lv.19 ／ EXPERT Lv.23 ／ MASTER Lv.27 です。',
-      'ノーツ数は 273 ／ 316 ／ 432 ／ 473 ／ 536 です。',
-      '暗い洞窟の奥へ進んでいくような、重くて緊張感のある曲です。',
-    ],
-    assistantNotice: { id:'update_notice_makutsu_no_senritsu_v1', type:'content' },
-  },
-  {
     // 2026-09-24 ユーザー指示「この2曲をモンビーに実装して」。歯ごたえ1.3はユーザーが決めた
-    date: "2026-09-24 22:50", type:'update', title:'新曲「戦場の疾風」を追加しました', group:'rhythm', idTitle:'モンヒロビート：新曲「戦場の疾風」を追加しました', status:'new',
+    date: "2026-09-24 22:50", seenAliases:['update-1rcmjsu'], type:'update', title:'新曲「戦場の疾風」を追加しました', group:'rhythm', idTitle:'モンヒロビート：新曲「戦場の疾風」を追加しました', status:'new',
     image: 'images/song-art/senjou-no-shippuu.jpg?v=50e3ed20ee08',
     items:[
       'モンヒロビートに「戦場の疾風」（3分13秒）を追加しました。曲えらびからすぐ遊べます。',
       'レベルは EASY Lv.8 ／ NORMAL Lv.9 ／ HARD Lv.14 ／ EXPERT Lv.25 ／ MASTER Lv.29 です。',
-      'ノーツ数は 309 ／ 357 ／ 490 ／ 584 ／ 633 です。',
+      'ノーツ数は 297 ／ 324 ／ 446 ／ 597 ／ 620 です。',
       '戦いの始まりを思わせる、疾走感のある曲です。',
     ],
     assistantNotice: { id:'update_notice_senjou_no_shippuu_v1', type:'content' },
+  },
+  {
+    // 2026-09-24 ユーザー指示「この2曲をモンビーに実装して」。歯ごたえ1.6はユーザーが決めた(「もっと難しく」)
+    date: "2026-09-24 22:50", seenAliases:['update-1g4bni6'], type:'update', title:'新曲「魔窟の旋律」を追加しました', group:'rhythm', idTitle:'モンヒロビート：新曲「魔窟の旋律」を追加しました', status:'new',
+    image: 'images/song-art/makutsu-no-senritsu.jpg?v=fdac185e6f69',
+    items:[
+      'モンヒロビートに「魔窟の旋律」（2分28秒）を追加しました。曲えらびからすぐ遊べます。',
+      'レベルは EASY Lv.8 ／ NORMAL Lv.10 ／ HARD Lv.19 ／ EXPERT Lv.23 ／ MASTER Lv.27 です。',
+      'ノーツ数は 216 ／ 258 ／ 433 ／ 444 ／ 463 です。',
+      '暗い洞窟の奥へ進んでいくような、重くて緊張感のある曲です。',
+    ],
+    assistantNotice: { id:'update_notice_makutsu_no_senritsu_v1', type:'content' },
   },
   {
     // 見た目を元に近づけつつ軽いまま(2026-09-24 ユーザー指示「せっかく作った見た目を極力維持して今までのような快適さを作って」)
@@ -19026,13 +19046,13 @@ const CHANGELOG = [
     // 経緯と数字は docs/spec/RHYTHM_MODE.md「19曲目 FREEDOM DiVE↓」。
     // お知らせにジャケットを出す(image)のも、このときのユーザー指示
     //   「今後の新曲更新はお知らせにジャケット画もつけて」。
-    date: "2026-09-13 12:10", type:'update', title:'新曲「FREEDOM DiVE↓」を追加しました', group:'rhythm', idTitle:'モンヒロビート：新曲「FREEDOM DiVE↓」を追加しました', status:'new',
+    date: "2026-09-13 12:10", seenAliases:['update-12rgbu0'], type:'update', title:'新曲「FREEDOM DiVE↓」を追加しました', group:'rhythm', idTitle:'モンヒロビート：新曲「FREEDOM DiVE↓」を追加しました', status:'new',
     image: 'images/song-art/freedom-dive.jpg?v=8541349e07f8',
     items:[
       'モンヒロビートに「FREEDOM DiVE↓」（2分25秒）を追加しました。曲えらびからすぐ遊べます。',
       'BPM222.22の高速曲です。5つの難易度すべてが、いままででいちばん難しい譜面になりました。',
       'レベルは EASY Lv.16 ／ NORMAL Lv.24 ／ HARD Lv.28 ／ EXPERT Lv.39 ／ MASTER Lv.41 です。',
-      'ノーツ数は 375 ／ 474 ／ 556 ／ 732 ／ 804 です。',
+      'ノーツ数は 414 ／ 526 ／ 546 ／ 709 ／ 738 です。',
       'この曲はEASYとNORMALでも16分（最短0.067秒の間隔）が出ます。ほかの曲では8分までなので、いちばん大きな違いはここです。ただし押す種類は難易度ごとの決まりどおりで、EASYにフリックやスライドは出ません。',
       'MASTERは毎秒5.75ノーツで、全曲でいちばん濃い譜面です。いちばん詰まったところは4秒で36回押します。',
       'Lv.の上限（これまで50）をなくしました。Lv.は「忙しさ」にそのまま比例する数字なので、上限で頭打ちになると、もっと難しい曲が来たときに区別がつかなくなるためです。ほかの曲のLv.は1つも変わっていません。',
@@ -20191,11 +20211,11 @@ const CHANGELOG = [
     ],
   },
   {
-    date: "2026-09-08 07:35", type:'update', title:'モンヒロビートに新曲「Monster Hero -Another-」を追加しました', status:'new',
+    date: "2026-09-08 07:35", seenAliases:['update-1ou590z'], type:'update', title:'モンヒロビートに新曲「Monster Hero -Another-」を追加しました', status:'new',
     assistantNotice:{id:'update_notice_monster_hero_another_v1',type:'content'},
     items:[
       '「Monster Hero -Another-」（約155秒）を追加しました。本編ですでに使っている別テイクのBGMをそのまま使い、音源は複製していません。ジャケットは「Monster Hero」と同じ絵です。',
-      'EASY Lv.8 ／ NORMAL Lv.9 ／ HARD Lv.14 ／ EXPERT Lv.19 ／ MASTER Lv.24。ノーツ数は 242 ／ 274 ／ 375 ／ 460 ／ 514 です。',
+      'EASY Lv.8 ／ NORMAL Lv.9 ／ HARD Lv.14 ／ EXPERT Lv.19 ／ MASTER Lv.24。ノーツ数は 225 ／ 254 ／ 352 ／ 430 ／ 534 です。',
       '譜面はAnotherの音源そのものを解析して作っています（約171.1BPM・4拍子）。元の「Monster Hero」の譜面コピーではありません。',
       '自己ベスト・全国ランキングは「Monster Hero」と別の曲として記録されます。EXPERTとMASTERは、同じ曲のHARDをクリアすると遊べます。',
     ],
