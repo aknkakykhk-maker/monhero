@@ -1,0 +1,5 @@
+// v3bad.js <根> … rhythm-chart-v3-check の「公開中の全曲のクロス」の、例外に無い違反と、もう違反していない例外を全部出す
+const {execFileSync,spawnSync}=require('child_process'),fs=require('fs'),R=process.argv[2];
+const o=spawnSync(process.execPath,['tools/mode/rhythm-chart-v3-check.js'],{cwd:R,encoding:'utf8',env:{...process.env,V3_CHECK_LIST_BAD:'1'},maxBuffer:1e8}).stdout;
+const bad=o.split('\n').filter(l=>/^[a-z0-9_]+ (EASY|NORMAL|HARD|EXPERT|MASTER) \d+$/.test(l)),s=fs.readFileSync(R+'/tools/mode/rhythm-chart-v3-check.js','utf8'),a=s.indexOf('KNOWN_RELEASED_CROSS_EXCEPTIONS=Object.freeze([')+48,K=[...s.slice(a,s.indexOf(']);',a)).matchAll(/'([a-z0-9_]+ [A-Z]+ \d+)'/g)].map(m=>m[1]);
+console.log(R.split('/').pop(),'違反',bad.length,'例外',K.length);console.log('  例外に無い違反:',bad.filter(x=>!K.includes(x)).join(' / ')||'なし');console.log('  もう違反していない例外:',K.filter(x=>!bad.includes(x)).join(' / ')||'なし');

@@ -72,11 +72,12 @@ const POSTURES = [
       ok(`[${name}] ① タブの文字が切れていない`, tabs.every(t => !t.clipped));
       ok(`[${name}] ① タブが画面と切り欠きの内側`, tabs.every(t => t.left >= inset.left - 0.5 && t.right <= w - inset.right + 0.5 && t.top >= inset.top - 0.5 && t.bottom <= h - inset.bottom + 0.5));
       const top = await page.evaluate(() => { const list = document.querySelector('[data-changelog-list]'); const board = list?.querySelector('[data-news-board]');
-        // 新しい画面の一番上は、日付ごとのまとまりか、その上に集めた「注目のお知らせ」(留める物)・「新しいお知らせ」
-        const first = board ? [...board.querySelectorAll(':scope > section')].find(e => !e.matches('[data-news-pin],[data-news-fresh]'))?.firstElementChild : list?.firstElementChild;
-        return { pinned: list ? list.querySelectorAll('[data-changelog-pinned]').length : -1, first: first ? (first.matches('h4[data-changelog-day]') ? 'day' : first.tagName) : '' }; });
+        // 新しい画面は、留める物(1件ずつ)の下に、遊びごとの札が並ぶ(2026-12-27 r1226-181)。留める物でもイベントでもない所の、いちばん上を見る
+        const now = Date.now(), pin = (e) => { const x = CHANGELOG_ENTRIES.find(c => c.id === e.dataset.newsKey.slice(2)); return !!x && newsPinned(x, now); };
+        const first = board ? [...board.querySelectorAll('[data-news-key]')].find(e => !pin(e)) : list?.firstElementChild;
+        return { pinned: list ? list.querySelectorAll('[data-changelog-pinned]').length : -1, first: first ? (first.matches('h4[data-changelog-day],[data-news-play]') ? 'day' : first.tagName) : '' }; });
       ok(`[${name}] ② 更新情報タブに札が出ない`, top.pinned === 0, `${top.pinned}件`);
-      ok(`[${name}] ② 更新情報タブの一番上は日付ごとの更新内容`, top.first === 'day', top.first);
+      ok(`[${name}] ② 更新情報タブの一番上は更新内容(遊びごとの札)`, top.first === 'day', top.first);
       const eventTab = tabs.find(t => t.label === 'イベント');
       const hadBadge = !!eventTab?.badge;
       if (SHOTS) await page.screenshot({ path: path.join(SHOTS, `${name}-1-update.png`) });

@@ -145,6 +145,7 @@
 | `mh_owned_items` | object / `{}` | 消耗品ID→個数 |
 | `mh_corrupt_<元のキー>_last_v1` | string / 無し | 大事な保存(`SAVE_MUST_READ` の6つ)が壊れて読めず、「このまま始める」を選んだ時か、遊んでいる途中に端末の中身が読めなくなった時の、壊れた元の文字列(25-storage.jsx・2026-12-27)。`mh_corrupt_<元のキー>_v1` に違う中身の控えがもうある時だけ書く。ゲームは読まない |
 | `mh_item_log_v1` | array / `[]` | 持ち物が減った時の記録(25-storage.jsx・2026-12-27)。新しい順・品ごとに10件・全部で120件まで `{ at, item, from, to, screen, ver }`。名前・IDは入れない。書けなければ捨てる。端末の空きが少ない時は、新しい10件まで減らし、それでも足りなければ丸ごと消して場所を空ける。遊びの計算には使わない(消えても困らない)。この端末で減った時の記録で、このキーの無い古いバックアップへ戻すと、戻す前の記録がそのまま残る(戻した持ち物の履歴ではない) |
+| `mh_item_view_v1` | object | アイテム一覧の見せ方 `{ size: 's'(小さい)/'l'(大きい), tab: 'all'/'grow'/'ticket'/'life'/'room' }`(2026-12-27 r1226-192・54-screen-item-inventory.jsx)。読めない値は既定 `{ size:'s', tab:'all' }`(`normalizeItemView`)。端末だけ・ランキングに送らない。持ち物の数(`mh_owned_items`)はこの画面では読むだけ |
 | `mh_missions` | object / 期間ごとの既定値 | デイリー・ウィークリー・マンスリーの進捗、期間ID、ギフト送付済みID。旧データの欠損項目は読み込み時に補う |
 | `mh_mission_renew_v1` | object / `normalizeMissionRenewMark` | ミッションの作り直し(2026-11-08)の切り替えの印 `{ at, daily, weekly, monthly }`。一度だけ書く。今までミッションの保存があった人は書いた日・週・月の期間、はじめての人は `'-'`。印の期間と今の期間が同じあいだだけ「前の項目を残す・コンプリートは少ないほうの目安」で数える(次の期間へは持ち越さない)。`mh_missions` の形・キー名は変えていない |
 | `mh_mission_daily_line_v1` | object / `normalizeMissionDailyLine` | ミッションの助手の1日1行の案内(2026-11-08)。`{ day, lines:{ 助手id: 文 }, tries, at }`。中継役 mission-daily-line から1日1回(届かなければ10分あけて3回まで)もらった文の控え。文は {task}・{reward} の場所だけを持ち、数はゲームが入れる。無い・壊れていたら決まった台詞 |

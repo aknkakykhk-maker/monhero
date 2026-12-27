@@ -1,0 +1,4 @@
+// near.js <曲> <開始ms> <終わりms> … その間のノーツを全難易度で並べる。続けて、間が90ms未満(同時は除く)の所を数える
+const {loadCharts}=require(process.cwd()+'/tools/mode/rhythm-held-cross.js'),{chartOf}=loadCharts(),[id,a,b]=process.argv.slice(2);
+for(const d of ['EASY','NORMAL','HARD','EXPERT','MASTER','HELL']){const N=chartOf(id,d).notes,T=[...new Set(N.map(n=>n.timeMs))].sort((x,y)=>x-y),G=T.slice(1).map((t,i)=>[t-T[i],T[i]]).sort((x,y)=>x[0]-y[0]);
+console.log(d,N.filter(n=>n.timeMs>=a&&n.timeMs<=b).map(n=>`${n.timeMs}${n.type[0]}${n.lane??''}/${n.subLane??''}w${n.subLaneWidth??''}${n.endTimeMs?'→'+n.endTimeMs:''}`).join(' '),'| 狭い',G.slice(0,4).map(g=>g[0]+'@'+g[1]).join(' '));}

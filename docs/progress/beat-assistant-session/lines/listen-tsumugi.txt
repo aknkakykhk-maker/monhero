@@ -64,7 +64,7 @@ listen:wrath_of_the_thorn_king | momosuke surprise 0:29で1回ドーンってく
 listen:wrath_of_the_thorn_king | dra normal だんだん強くなって、最後に大きな山だ。冒険の終わりって感じだな
 listen:wrath_of_the_thorn_king | atsu happy 1:05からのサビでそのまま終わる、締め方が潔い笑
 listen:wrath_of_the_thorn_king | kyuko normal 静か→ふつう→強め→最強を、30秒で上がりきる構成なんだよねぇ
-listen:wrath_of_the_thorn_king | sorashido normal 229ノーツでLv.22。強い音が半分なので、一打一打が重いですね
+listen:wrath_of_the_thorn_king | sorashido normal 251ノーツでLv.21。強い音が半分なので、一打一打が重いですね
 listen:wrath_of_the_thorn_king | erubin happy ここに来たときの曲なんだ。静かな入り、何度聞いても落ち着くね
 
 listen:monster | mua excited サビが2回あるの！ 1:10と3:34、どっちもアガるぢゃん♪
@@ -109,7 +109,7 @@ listen:against_my_own_shadow | momosuke excited 1:41からラストまで！！ 
 listen:against_my_own_shadow | dra happy 静かに始まって、0:54で一気に駆けだすからな。冒険っぽいぞ
 listen:against_my_own_shadow | atsu excited 俺の曲だしな笑 1:41から最後まで、いちばん強いまま締める！
 listen:against_my_own_shadow | kyuko normal 山が0:54と1:41の2つで、きれいに分かれてるんだよねぇ
-listen:against_my_own_shadow | sorashido normal BPM143で397ノーツ、Lv.29です。強い音が52%ありますよ
+listen:against_my_own_shadow | sorashido normal BPM143で387ノーツ、Lv.31です。強い音が52%ありますよ
 listen:against_my_own_shadow | erubin happy 1:28で強めに落ちる所、少し落ち着いてサビを待てるね
 
 listen:grievous_lady | mua troubled 速すぎて目が回るけど…1:41からのサビは、まぢでアガる！

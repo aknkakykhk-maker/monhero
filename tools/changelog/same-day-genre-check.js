@@ -69,6 +69,20 @@ if (baseSrc) {
   console.log(`(前の版が読めないので、いちばん新しい日 ${newest || '-'} の項目を見る)`);
 }
 
+// ふつうの不具合の直し(type:'fix')は、同じ日・同じ遊びなら前の項目に足す(2026-12-27 r1226-181 社長「もっとまとめたほうが良さそう」)。
+//   同じ日に別々の PR が続けて入るので、止めずに「知らせ」だけ出す(件数の上限は無い・2026-12-23 の決め)。遊びは画面と同じ(51-news-board.jsx の NEWS_PLAYS)
+if (baseSrc) {
+  const pm = /const NEWS_PLAYS = (Object\.freeze\(\[[\s\S]*?\n\]\));/.exec(fs.readFileSync(path.join(ROOT, 'monster-hero/src/parts/51-news-board.jsx'), 'utf8'));
+  if (!pm) { console.log('NG: NEWS_PLAYS が読めない(この検査を直す)'); process.exit(1); }
+  const plays = vm.runInNewContext(pm[1]), playOf = (e) => (plays.find((p) => p.groups.includes(groupOf(e))) || plays[plays.length - 1]).label;
+  const beforeSigs = new Set(parse(baseSrc).map(sig)), fixes = now.filter((e) => e.type === 'fix' && !e.minor && !e.dev && !e.assistantNotice && typeof e.date === 'string');
+  const key = (e) => `${e.date.slice(0, 10)} ${playOf(e)} ${e.releaseFlag || ''}`;
+  for (const k of new Set(fixes.filter((e) => !beforeSigs.has(sig(e))).map(key))) {
+    const same = fixes.filter((e) => key(e) === k);
+    if (same.length > 1) console.log(`知らせ: ${k.trim()} の直しが${same.length}件に分かれている。同じ日・同じ遊びの直しは、出ている項目に「■今回の題」で足す(書き方はスキルの §0-5): ${same.slice(0, 4).map((e) => `「${String(e.title).slice(0, 22)}」`).join(' ')}`);
+  }
+}
+
 const over = tooMany(now.filter((e) => counted(e) && touched.has(keyOf(e))));
 if (!over.length) { console.log(`OK: 細かい直しは、同じ日・同じジャンルで1件(足した・直した ${touched.size} か所)`); process.exit(0); }
 console.log('NG: 細かい直し(minor:true)が、同じ日・同じジャンルで2件以上に分かれている。1件にまとめる:');
