@@ -7,7 +7,7 @@
 // ・もともと小さい絵・縮められない時は、元の絵のまま出す
 const RFB_SMALL = new Map();
 const rfbSmall = (src, px) => {
-  const goal = Math.max(1, Math.round(px * Math.min(3, Math.max(1, (typeof window !== 'undefined' && window.devicePixelRatio) || 1)))), key = `${goal}|${src}`;
+  const goal = Math.max(1, Math.round(px * Math.min(3, Math.max(1, (typeof window !== 'undefined' && window.devicePixelRatio) || 1)))), key = `${goal}|${src}`, fit = faceFitOf(src, faceFitSmall(px)); // 助手の顔は頭の大きさと位置をそろえて写す
   let hit = RFB_SMALL.get(key);
   if (hit) return hit;
   hit = { url: '', wait: null };
@@ -18,12 +18,12 @@ const rfbSmall = (src, px) => {
     image.decoding = 'async';
     image.onload = () => {
       const w = image.naturalWidth, h = image.naturalHeight, scale = goal / Math.max(1, h);
-      if (!(scale < 0.85)) { done(src); return; }
+      if (!fit && !(scale < 0.85)) { done(src); return; }
       const canvas = document.createElement('canvas');
-      canvas.width = Math.max(1, Math.round(w * scale)); canvas.height = Math.max(1, Math.round(h * scale));
+      canvas.width = fit ? faceFitSide(image, goal, fit) : Math.max(1, Math.round(w * scale)); canvas.height = fit ? canvas.width : Math.max(1, Math.round(h * scale));
       const ctx = canvas.getContext('2d');
       if (!ctx) { done(src); return; }
-      ctx.imageSmoothingQuality = 'high'; ctx.drawImage(image, 0, 0, canvas.width, canvas.height);
+      ctx.imageSmoothingQuality = 'high'; if (fit) faceFitDraw(ctx, image, canvas.width, fit); else ctx.drawImage(image, 0, 0, canvas.width, canvas.height);
       try { canvas.toBlob((blob) => { canvas.width = canvas.height = 1; done(blob ? URL.createObjectURL(blob) : src); }, 'image/webp', 0.94); } catch (_) { done(src); }
     };
     image.onerror = () => { RFB_SMALL.delete(key); done(src); };
@@ -40,7 +40,7 @@ const useRfbSmall = (src, px) => {
 const RfbArt = ({ src, maxHeight = 120, className = '' }) => { const url = useRfbSmall(src, maxHeight); return url ? <img className={className} src={url} alt="" draggable={false} style={monsterArtStyle(src, undefined, className)}/> : null; }; // 体の真ん中は元の絵の道で引く(縮めた写しの道では引けない)
 // 助手の顔(AssistantFace と同じ形。小さい写しで出す)・プロフィールの丸い絵(ProfileAvatar へ小さい写しを渡す)
 const RfbFace = ({ who, size, expression = 'happy' }) => <span className="rfb-aface" data-face-bg={who.imagePrefix} style={{ width: size, height: size, borderColor: who.accent }} aria-hidden="true"><RfbArt src={assistantFaceSrc(who, expression)} maxHeight={size}/></span>;
-const RfbAvatar = ({ src, px, ...rest }) => { const url = useRfbSmall(src, px); return src && !url ? <span className={rest.className}/> : <ProfileAvatar src={url || src} {...rest}/>; };
+const RfbAvatar = ({ src, px, ...rest }) => { const url = useRfbSmall(src, px); return src && !url ? <span className={rest.className}/> : <ProfileAvatar src={url || src} faceGround={(faceFitOf(src) || {}).ground} {...rest}/>; };
 // 受け取りの石の札(44-reward-fx.jsx)が出ている間は true。消えかけの札と、後ろの字が重ならないようにする
 const useRewardCardShowing = () => {
   const read = () => typeof REWARD_FX_STORE !== 'undefined' && !!REWARD_FX_STORE.card;
