@@ -21,7 +21,7 @@ const prog = new vm.Script([
    const storeGet=async(k,d)=>{try{const r=window.localStorage.getItem(k);return r===null?d:JSON.parse(r);}catch(_){return d;}};
    const storeSet=async(k,v)=>{try{window.localStorage.setItem(k,JSON.stringify(v));return true;}catch(_){return false;}};
    const parseStoredOrStash=(_k,raw)=>JSON.parse(raw),beatGearArmorError=()=>new Error('読めない'),beatQuestTurnResolve=(s,battle)=>({battle}),beatQuestTurnAfter=()=>{};
-   let beatQuestArmReachNow=1;const beatQuestStoryAt=(no)=>({ch:{chapter:1},ep:{no}}),beatQuestRunAdvance=async()=>{log.push('advance');},beatQuestPlayStory=(id,after)=>{log.push(id);after();};const log=[];
+   let beatQuestArmReachNow=1;const beatQuestStoryAt=(no)=>({ch:{chapter:1},ep:{no}}),beatQuestRunAdvance=async()=>{log.push('advance');},beatQuestCutHold=()=>{}/* 切り替えの演出は画面が要る */,beatQuestPlayStory=(id,after)=>{log.push(id);after();};const log=[];
    this.z={log,runNext:beatQuestRunNext,runStart:beatQuestRunStart,field:beatQuestFieldParty,slots:beatQuestArmSlotsAt,go:beatQuestRunGo,due:beatQuestArmGiftDue,give:beatQuestArmGiftTake,late:beatQuestArmGiftLate,fresh:beatQuestArmGiftFresh,script:beatQuestArmGiftScript,gifts:BEAT_QUEST_ARM_GIFTS,bag:BEAT_QUEST_WEAPON_BAG_MAX,store:BEAT_QUEST_STORE,set:beatQuestArmSet,use:beatQuestExUse,merge:beatQuestArmMerge,stateOf:beatQuestArmState,start:beatQuestTurnStart,party:beatQuestNormalizeParty,plusMax:beatQuestWeaponPlusMax};`].join('\n'));
 const boot = (rows = {}, fault = () => false) => {
   const disk = new Map(Object.entries(rows).map(([k, v]) => [k, typeof v === 'string' ? v : JSON.stringify(v)])), sets = [];
@@ -81,7 +81,9 @@ const base = { mh_beat_quest_starter_v2: { v: 1, pick: 'Mocchi', joined: ['Tiger
     const r = boot(base); await r.store.load(); const n = r.sets.length; for (let no = 1; no <= 10; no++) r.script(no, 'before', true); r.script(3, 'after', true); eq([r.sets.length, S(r).arms.items.length], [n, 0], '読み返しでは何も書かない・増えない');
   }
   { const z = boot({ ...base, mh_beat_quest_weapons_v2: { items: [{ uid: 'o1', zz: 1 }] } }); await z.store.load(); await z.late({ cleared: [1, 2, 3] }); eq(z.val('mh_beat_quest_weapons_v2'), { items: [{ uid: 'o1', zz: 1 }] }, '前の武器に触れない'); }
-  { const app = part('60-app'), at = [...app.matchAll(/\/\^bq_ch\\d\+_ep\\d\+_\(([a-z0-9|]+)\)\$\//g)].map((m) => m[1].split('|')); assert(at.length >= 3 && at.every((l) => ["gift", "end1", "end2", "read"].every((k) => l.includes(k))), 'お話の画面が、受け取る場面を閉じた合図を返す'); }
+  { const app = part('60-app'), at = [...app.matchAll(/\/\^bq_ch\\d\+_ep\\d\+_\(([a-z0-9|]+)\)\$\//g)].map((m) => m[1].split('|')); assert(at.length >= 2 && at.every((l) => ["gift", "end1", "end2", "read"].every((k) => l.includes(k))), 'お話の画面が、受け取る場面を閉じた合図を返す');
+    // お話の音(60-app.jsx の bq0MemoryRoute)は、番号の頭だけを見て全部の場面を拾う。閉じた合図を返す場面の名前を実際に当てて、1つも落とさない事を見る
+    const re = /const bq0MemoryRoute = !bq0AudioRoute && \/(.+?)\/\.test\(/.exec(app), route = re && new RegExp(re[1]); assert(route && [...new Set(at.flat())].every((k) => route.test(`bq_ch1_ep1_${k}`)) && route.test('bq_ch1_ep1') && !route.test('kiki_ep1_gift'), '受け取る場面でも、お話の音を読む'); }
   { // 品名(r1226-295): お話の1本はお話の名前・種類の違う uid は使わない・Ⅰ〜Ⅲ の品名と重ならない
     const g = vm.runInNewContext(`${slice(part('39-beat-quest-arm-gift'), 'const BEAT_QUEST_ARM_GIFTS', '// 渡した後の')};${slice(part('39-beat-quest-weapon'), 'const BEAT_QUEST_WEAPON_TIERS', 'const beatQuestWeaponTierMax')};({ BEAT_QUEST_ARM_GIFTS, BEAT_QUEST_ARM_GIFT_NAMES, BEAT_QUEST_WEAPON_TIERS, beatQuestArmGiftName })`);
     const list = Object.entries(g.BEAT_QUEST_ARM_GIFTS).flatMap(([no, l]) => l.map(([form]) => g.beatQuestArmGiftName({ uid: `gift-${no}-${form}`, form }))), all = Object.values(g.BEAT_QUEST_WEAPON_TIERS).flat();

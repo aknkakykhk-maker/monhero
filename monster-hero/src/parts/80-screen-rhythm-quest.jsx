@@ -646,7 +646,7 @@ const beatQuestSetTechs = (sp, ids) => BEAT_QUEST_STORE.update((s) => {
   return { party: { ...s.party, techs } };
 });
 // 勝った戦いのあと、次の戦いへ(体力は持ち越し)
-const beatQuestRunAdvance = () => BEAT_QUEST_STORE.update((s) => (s.battle ? { battle: beatQuestRunNext(s.battle, beatQuestFieldParty(s.party, s.starter), beatQuestEquipOf(s, !!(s.battle.run?.story || s.battle.run?.train))) } : null));
+const beatQuestRunAdvance = () => beatQuestCut({ foe: beatQuestCutNextFoe(BEAT_QUEST_STORE.get().battle), quick: !!(BEAT_QUEST_STORE.get().battle?.run?.lap || BEAT_QUEST_STORE.get().battle?.run?.train) }, () => BEAT_QUEST_STORE.update((s) => (s.battle ? { battle: beatQuestRunNext(s.battle, beatQuestFieldParty(s.party, s.starter), beatQuestEquipOf(s, !!(s.battle.run?.story || s.battle.run?.train))) } : null)));
 // 落とし物を1つ受け取る(戦いのあと・1回だけ)。持ち物が上限なら受け取らない(勝手に外さない・ミハリの指摘)。捨ててから受け取るか、受け取らずに進む
 const beatQuestTakeDrop = (baseId, index, seed) => BEAT_QUEST_STORE.update((s) => {
   const b = s.battle; const run = b && b.run;
@@ -1270,9 +1270,9 @@ const beatQuestLiveStoryOf = (id) => {
   // 武器を受け取る場面(山場の前)。始まりの終わりの背景と曲のまま流す。勝った後に受け取る話(第3話)は、受け取った時だけ終わりの頭に足す
   if (m[2] === 'gift') {
     const boss = Array.isArray(ep.mid) && !beatQuestSceneSeen.has(`${no}-boss`) ? beatQuestStoryLines(no, 'boss') : [], before = boss.length && !ep.giftFirst ? boss : [...full, ...beatQuestStoryLines(no, 'mid')];
-    const last = (k) => before.reduce((x, l) => (l && l[k]) || x, ''), bg = last('bg'), bgm = last('bgm'), s = BEAT_QUEST_STORE.get(), rows = s.armOk && beatQuestArmGiftLeft(s.arms, no, 'before').length ? beatQuestArmGiftScript(no) : [];
-    const head = rows.length ? beatQuestStandFill([{ ...rows[0], ...(bg ? { bg } : {}), ...(bgm ? { bgm } : {}) }, ...rows.slice(1)], no) : [];
-    script = boss.length ? (ep.giftFirst ? [...head, ...boss] : [...boss, ...rows]) : rows.length ? [{ ...rows[0], ...(bg ? { bg } : {}), ...(bgm ? { bgm } : {}) }, ...rows.slice(1)] : []; if (!script.length) return null;
+    const last = (k) => before.reduce((x, l) => (l && l[k]) || x, ''), bg = last('bg'), bgm = last('bgm'), bq0Amb = last('bq0Amb'), s = BEAT_QUEST_STORE.get(), rows = s.armOk && beatQuestArmGiftLeft(s.arms, no, 'before').length ? beatQuestArmGiftScript(no) : [];
+    const head = rows.length ? beatQuestStandFill([{ ...rows[0], ...(bg ? { bg } : {}), ...(bgm ? { bgm } : {}), ...(bq0Amb ? { bq0Amb } : {}) }, ...rows.slice(1)], no) : [];
+    script = boss.length ? (ep.giftFirst ? [...head, ...boss] : [...boss, ...rows]) : rows.length ? [{ ...rows[0], ...(bg ? { bg } : {}), ...(bgm ? { bgm } : {}), ...(bq0Amb ? { bq0Amb } : {}) }, ...rows.slice(1)] : []; if (!script.length) return null;
   }
   if ((m[2] === 'end' || m[2] === 'end1') && beatQuestArmGiftFresh.has(no)) { const rows = beatQuestArmGiftScript(no, 'after'); if (rows.length) script = [{ ...rows[0], ...(full[0] && full[0].bg ? { bg: full[0].bg } : {}), ...(full[0] && full[0].bgm ? { bgm: full[0].bgm } : {}) }, ...rows.slice(1), ...full]; }
   if (m[2] === 'pre' || m[2] === 'end1') {
@@ -1298,6 +1298,7 @@ const beatQuestPlayStory = (id, after) => {
 // お話の画面が閉じたとき(最後まで見た・スキップした)に 60-app.jsx が呼ぶ
 const beatQuestStoryClosed = (id) => {
   const a = beatQuestStoryAfter; if (!a || a.id !== id) return;
+  { const b = BEAT_QUEST_STORE.get().battle; if (b && b.over && b.run && !b.run.ended) { beatQuestStoryGap = true; beatQuestBgmTell(); } } // 次の敵が出るまで、倒した敵の戦いの曲へ戻らない
   beatQuestStoryAfter = null;
   try { if (a.after) a.after(); } catch (_) { /* 遊びは止めない */ }
 };
@@ -1349,8 +1350,10 @@ const beatQuestStoryBegin = async (no, tier, skip = false, previous = null, repl
   if (cont && rec.at === 'run' && await beatQuestResumeGo(rec)) return true;
   // 敵の並びの種は、お話の前に決める。お話を読んでいる間に、1戦目の当たりの音を先に取り寄せる(r1226-220。戦いを開いてからだと、4G の最初の1手に間に合わない)
   const seed = (Date.now() ^ Math.floor(Math.random() * 1e9)) >>> 0;
-  const early = () => { try { const s = BEAT_QUEST_STORE.get(), at = beatQuestStoryAt(no); if (s.starter && beatQuestPolishOn() && beatQuestFxKit()) beatQuestFxSeLoad(beatQuestRunStart({ party: beatQuestFieldParty(s.party, s.starter), boss, tier, seed, equip: beatQuestEquipOf(s, true), progression: true, ch: at ? at.ch.chapter : 1 })); } catch (_) { /* 先に読めないだけ。戦いを開いた時に読む */ } };
-  const go = (direct = false) => BEAT_QUEST_STORE.update((s) => {
+  const early = () => { try { beatQuestCutSeLoad(['foe', 'first']); const s = BEAT_QUEST_STORE.get(), at = beatQuestStoryAt(no); if (s.starter && beatQuestPolishOn() && beatQuestFxKit()) beatQuestFxSeLoad(beatQuestRunStart({ party: beatQuestFieldParty(s.party, s.starter), boss, tier, seed, equip: beatQuestEquipOf(s, true), progression: true, ch: at ? at.ch.chapter : 1 })); } catch (_) { /* 先に読めないだけ。戦いを開いた時に読む */ } };
+  // 切り替えの演出が、始まる前に最初の敵を知るため
+  const firstFoe = (direct) => { const s = BEAT_QUEST_STORE.get(), plan = beatQuestRunPlan({ party: beatQuestFieldParty(s.party, s.starter), boss, seed }); const foe = plan[direct ? plan.length - 1 : 0]; return foe ? { ...foe, cutStory: no } : null; };
+  const go = (direct = false) => beatQuestCut({ foe: firstFoe(direct), first: no === 1 && !direct && !p.cleared.includes(1) }, () => BEAT_QUEST_STORE.update((s) => {
     if (previous) {
       if (s.battle !== previous || !previous.over || !previous.run?.ended || previous.run.story !== no) return null;
       if (beatQuestStoryEndingFirst(previous) || (previous.run.drop?.length && !previous.run.dropTaken)) return null;
@@ -1370,12 +1373,12 @@ const beatQuestStoryBegin = async (no, tier, skip = false, previous = null, repl
     battle.run = { ...battle.run, story: no, ch: at ? at.ch.chapter : 1, firstClear: !p.cleared.includes(no) };
     battle = beatQuestLessonBegin(battle);
     return { battle, last: null };
-  });
+  }));
   // 初回で負けた話は同じ物語の戦いから。クリア済みの話だけ山場から再戦する。
   //   仲間の加入が残っていない記録なら、先に加入を保存してから
   if (previous) { const due = starter ? beatQuestStarterJoinFor(starter, no) : []; return starter && (!due.length || await beatQuestStarterJoinSave(due).catch(() => false)) ? go(beatQuestStoryCanSkip(p, no, BEAT_QUEST_STORE.get().starter)) : false; }
   if (skip) return beatQuestStoryCanSkip(p, no, starter) ? go(true) : false;
-  const started = () => { void beatQuestStoryMark('started', no).catch(() => null).then(() => go(false)); };
+  const started = () => { beatQuestCutHold(); void beatQuestStoryMark('started', no).catch(() => null).then(() => go(false)); };
   // 第1話で相棒を選んでいなければ(mh_beat_quest_starter_v2 が無い)、始まりの途中で選ぶ(最初の相棒 12/14)。
   //   前半(選ぶ行まで)→ 選ぶ画面 → 相棒と隊を書く → 後半 → 戦い。
   //   書けなかった時は後半と戦いへ進まず、選ぶ画面に戻す(別の隊で戦わせない・12/17 全員1から)。「やめる」で閉じれば次に第1話を始めた時にもう一度選ぶ
@@ -1634,7 +1637,7 @@ const beatQuestTrainBegin = async (spot, tier, lv, target, retrySeed = null) => 
   const p = await beatQuestStoryLoad();
   if (!beatQuestTrainLevels(p, spot).includes(lv)) return false;
   const focus = beatQuestTrainFocusKey(target);
-  return BEAT_QUEST_STORE.update((s) => {
+  return beatQuestCut({ quick: true }, () => BEAT_QUEST_STORE.update((s) => {
     if (s.battle && !s.battle.over) return null;
     if (retrySeed !== null && (!s.battle || !s.battle.run || s.battle.run.seed !== retrySeed || ((s.battle.run.drop || []).length && !s.battle.run.dropTaken))) return null;
     const ch = beatQuestTrainChapter(spot);
@@ -1647,7 +1650,7 @@ const beatQuestTrainBegin = async (spot, tier, lv, target, retrySeed = null) => 
     const battle = beatQuestTurnStart({ party: beatQuestFieldParty(s.party, s.starter), boss: foes[0], tier, equip: beatQuestEquipOf(s, true), progression: true, ch });
     battle.run = { step: 0, foes, exp: 0, bossDealt: 0, ended: false, gained: 0, seed, trainLv: lv, trainFocus: focus, train: spot.id, ch };
     return { battle, last: null, ...pay };
-  });
+  }));
 };
 
 const useBeatQuestTrainDailyLeft = (daily) => {
@@ -2257,6 +2260,9 @@ const BeatQuestMapScreen = ({ tier, party, trainDaily, adventureEquip, starter, 
   if (!ch) return null;
   const nextClosed = beatQuestStoryNextClosed(ch.chapter);
   const epNo = cur && cur.ep ? cur.ep : 0; // 通し番号
+  // 選んでいる場所の音(クリアした場所は戻った曲・まだの場所は環境音・39-beat-quest-story-sound.jsx)。進み具合を読み終わるまでは、前の場所のまま(初めてなら音の無い第1話)
+  const spotWon = !!(p && epNo && p.cleared.includes(epNo));
+  React.useLayoutEffect(() => { if (p) beatQuestSetMapSpot(epNo, spotWon); else if (!beatQuestMapSpot) beatQuestSetMapSpot(1, false); }, [!!p, epNo, spotWon]);
   const ep = epNo ? ch.episodes.find((e) => base + e.no === epNo) : null;
   const spot = cur && cur.train ? beatQuestTrainSpot(cur.train) : null;
   const trainLevels = spot ? beatQuestTrainLevels(p, spot) : [];
@@ -4170,7 +4176,7 @@ const BeatQuestRunResult = ({ st, story, firstMode, onMap, onGear }) => {
     // 初めて終えた時だけ、終わりのお話の後に続ける: 第0章の回想(第1・6・9話)・広場のひと休み(第2話)
     const extra = story && run.firstClear ? (typeof beatQuestPrologueNo === 'function' && beatQuestPrologueNo(`bq_ch1_ep${story}_prologue`) ? `bq_ch1_ep${story}_prologue` : story === 2 ? 'bq_ch1_ep2_plaza' : '') : '';
     if (typeof beatQuestCarryStop === 'function') beatQuestCarryStop();
-    void beatQuestTurnClose().then(() => { if (story) beatQuestStoryEnding(story, extra ? () => beatQuestPlayStory(extra, null) : null); if (after) after(); });
+    void beatQuestCut({ back: true }, () => beatQuestTurnClose().then(() => { if (story) beatQuestStoryEnding(story, extra ? () => beatQuestPlayStory(extra, null) : null); if (after) after(); }));
   };
   const retrying = React.useRef(false);
   const [retryFail, setRetryFail] = React.useState(false);
@@ -4522,8 +4528,8 @@ const BEAT_QUEST_RESULT_CSS = `
 
 // 60-app.jsx が使う(ビートクエストの画面の曲の場面が替わったら BGM の effect を走り直させる・r1213-005。場面は 39-beat-quest.jsx の beatQuestSetBgmScene)
 const useBeatQuestBgmScene = () => {
-  const [scene, setScene] = React.useState(beatQuestBgmSceneNow);
-  React.useEffect(() => { beatQuestBgmListeners.add(setScene); setScene(beatQuestBgmSceneNow); return () => { beatQuestBgmListeners.delete(setScene); }; }, []);
+  const [scene, setScene] = React.useState(beatQuestBgmTag);
+  React.useEffect(() => { beatQuestBgmListeners.add(setScene); setScene(beatQuestBgmTag()); return () => { beatQuestBgmListeners.delete(setScene); }; }, []);
   return scene;
 };
 // 今週のボスが替わるまでの日数(月曜4時に替わる・1日を切っても「あと1日」)
@@ -4637,10 +4643,16 @@ const BeatQuestScreenMain = ({ onBack, onPlay }) => {
   React.useEffect(() => { beatQuestSeSpareLoad(); }, []); // 当たりの音が届いていない時の代わり(39-beat-quest-fx-se.jsx)
   React.useEffect(() => () => beatQuestSeLeave(), []);
   // 曲の場面(手下戦・ボス戦・勝ち/負け・地図・クエストの画面)。画面を出たらクエストの画面の曲に戻しておく(r1213-005)
-  // 装備の画面は入口と同じ曲のまま(gear・39-beat-quest.jsx の BEAT_QUEST_BGM_KEEP_HUB)
-  const bgmScene = beatQuestBattleBgmScene(st.battle) || (gearOpen && !beatQuestNoGear() ? 'gear' : mapOpen || beatQuestTrialForm() ? 'map' : 'home');
-  React.useEffect(() => { beatQuestSetBgmScene(bgmScene); }, [bgmScene]);
-  React.useEffect(() => () => beatQuestSetBgmScene('home'), []);
+  // 装備の画面は入口と同じ曲のまま(gear)
+  //   最後の場面(とどめ・敵が消える)を見終えるまでは、勝ち負けの曲へ替えない(社長 r1226-241「ファンファーレのタイミングが早い」)。見終えた合図は上の sceneTick
+  const endWait = !!(st.battle && st.battle.over && st.battle.run && st.battle.run.ended && beatQuestSceneDue(st.battle));
+  const bgmScene = beatQuestBattleBgmScene(endWait ? { ...st.battle, over: '' } : st.battle) || (gearOpen && !beatQuestNoGear() ? 'gear' : mapOpen || beatQuestTrialForm() ? 'map' : 'home');
+  const foeDown = !!(st.battle && st.battle.over && st.battle.run && !st.battle.run.ended);
+  React.useEffect(() => { beatQuestSetBgmScene(bgmScene, foeDown); }, [bgmScene, foeDown]);
+  React.useEffect(() => () => { beatQuestSetBgmScene('home'); beatQuestSetMapSpot(0); beatQuestLookSongKeep(null); }, []);
+  // 第1話を始めてからクリアするまでは、地図が開く前(相棒を選ぶ・名前を付ける)も、まだ音の無い場所。ここで元気な曲を鳴らさない
+  const noSoundYet = !!(st.story && st.story.started.includes(1) && !st.story.cleared.includes(1));
+  React.useLayoutEffect(() => { if (noSoundYet && !beatQuestMapSpot) beatQuestSetMapSpot(1, false); }, [noSoundYet]);
   const party = st.party;
   const qLocked = beatQuestStarterLocked(st.starter), qField = new Set(beatQuestFieldParty(party, st.starter).members);
   const el = BEAT_QUEST_ELEMENTS[boss.weak];

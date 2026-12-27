@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // ビートクエスト 第1話の3戦の教え方(r1226-344・346)を、本物の画面で通す。お話を飛ばし、演奏は「押したら、決めた成績で終わる」に替える(計算・場面・案内・保存は本物)。
-//   node tools/mode/beat-quest-ep1-flow-check.js [--pick Mocchi|Tiger|Suezo] [--size 390x844] [--rate 0.6] [--resume] [--out <フォルダ>] [--port 8991]
+//   node tools/mode/beat-quest-ep1-flow-check.js [--pick Mocchi|Tiger|Suezo] [--size 390x844] [--rate 0.6] [--resume] [--turn] [--out <フォルダ>] [--port 8991]
+//     --turn … 戦いの画面の「横画面」ボタンで、画面だけを回してから進む
 //     --resume … 1戦目と2戦目の後に開き直して、「続きから」で進む / --out … 案内の段ごとに止め絵を残す
 // 見張る事: 案内の段がどの相棒でも同じ順に出る / 指す物が見えている / 読み終えるまで場面が進まない / 第1話を最後まで通せる / 画面のエラーが無い
 // 保存は試しの端末の中だけ。本番の Supabase には触らない。
@@ -42,7 +43,11 @@ const WANT = ['b1-pick', 'b1-dmg', 'b1-go', 'judge', 'b2-idle', 'b2-num', 'b2-gu
       // 指す物が、本当に見えているか(消えかけた場面の字を指していないか)
       let dim = 1; for (let e = at; e && e !== document.body; e = e.parentElement) dim *= Number(getComputedStyle(e).opacity);
       const over = !!(ar && br && !(st.tap) && Math.min(ar.right, br.right) - Math.max(ar.left, br.left) > 6 && Math.min(ar.bottom, br.bottom) - Math.max(ar.top, br.top) > 6);
-      return { id, read: !!(st && st.read), text: box ? box.innerText.replace(/\s+/g, ' ') : '', rr: rr && [rr.left + rr.width / 2, rr.top + rr.height / 2], bad: [out && '吹き出しがはみ出す', hide && '見えない', dim < 0.9 && `指す物が薄い ${dim.toFixed(2)}`, over && '吹き出しが指す物に重なる'].filter(Boolean).join('・'),
+      // 置き場所の決め: 止めた場面では、数字と会心の字が味方・敵の体に重ならず、体が画面で切れない。押してもらう紙は技の名前に、矢印は EX の成績にかからない
+      const R = (q) => [...document.querySelectorAll(q)].map((e) => [e, e.getBoundingClientRect()]).filter(([, x]) => x.width > 2), hit = (x, y, m = 3) => Math.min(x.right, y.right) - Math.max(x.left, y.left) > m && Math.min(x.bottom, y.bottom) - Math.max(x.top, y.top) > m, clash = [];
+      if (st && st.hold) { const body = R('[data-bq-body]'), num = R('.mhqs .hit-readout :is(.num,.critlbl)'); if (!body.length) clash.push('体の目印が無い'); if (body.some(([, x]) => num.some(([, y]) => hit(x, y, 8)))) clash.push('字が体に重なる'); if (num.some(([, x]) => x.left < 0 || x.right > innerWidth || x.bottom > innerHeight)) clash.push('字が切れる'); if (body.some(([, x]) => x.right > innerWidth + 12 || x.bottom > innerHeight + 4)) clash.push('体が切れる'); const quit = R('[data-beat-quest-guide-quit]')[0]; if (quit && br && hit(quit[1], br, 1)) clash.push('紙が「案内をやめる」に重なる'); }
+      else if (st && st.tap && br) { if (R('.bqv-panel .bqv-tech:not(.rest) b>em').some(([e, x]) => (!at || !at.contains(e)) && hit(x, br))) clash.push('紙が技の名前に重なる'); const ar9 = c.querySelector('.mhbq-coach-arrow'), z = ar9 && ar9.getBoundingClientRect(); if (z && R('.bqx-p .fxs small').some(([, x]) => hit(x, { left: z.left + 8, right: z.right - 8, top: z.top, bottom: z.bottom }))) clash.push('矢印が成績に重なる'); }
+      return { id, read: !!(st && st.read), text: box ? box.innerText.replace(/\s+/g, ' ') : '', rr: rr && [rr.left + rr.width / 2, rr.top + rr.height / 2], bad: [out && '吹き出しがはみ出す', hide && '見えない', dim < 0.9 && `指す物が薄い ${dim.toFixed(2)}`, over && '吹き出しが指す物に重なる', ...clash].filter(Boolean).join('・'),
         scene: document.querySelector('[data-beat-quest-scene],[data-beat-quest-ex-show]') ? 1 : 0, frozen: BEAT_QUEST_GUIDE_HOLD.id, step: b && b.run ? b.run.step : -1, over: b ? b.over || '' : 'none', ended: !!(b && b.run && b.run.ended), log: b ? b.log.length : 0, x: b ? b.members[0].x : 0, cleared: s.story.cleared.includes(1),
         event: !!document.querySelector('[data-event-story]'), starter: vis('[data-beat-quest-starter-go]') || !!document.querySelector('[data-beat-quest-starter]'), resume: vis('[data-beat-quest-resume-yes]'), go: vis('[data-beat-quest-go]'), guard: vis('[data-beat-quest-guard]'), next: vis('[data-beat-quest-next],[data-beat-quest-result-next]'), giftGo: vis('[data-beat-quest-gift-go]'), drop: vis('[data-beat-quest-drops] button') };
     });
@@ -52,10 +57,11 @@ const WANT = ['b1-pick', 'b1-dmg', 'b1-go', 'judge', 'b2-idle', 'b2-num', 'b2-gu
       const on = m ? [...document.querySelectorAll('[data-beat-quest-techs] .bqv-tech:not(.rest)')].findIndex((x) => x.getAttribute('aria-pressed') === 'true') : -1, techId = m ? (m.techs.includes(id) ? id : m.techs[on]) : null, N = 40, marv = Math.round(N * Math.max(0, r - 0.1)), great = Math.round(N * 0.15), miss = Math.max(0, N - marv - great);
       [...document.querySelectorAll('[data-beat-quest-coach]')].forEach((c) => { const k = c.getAttribute('data-beat-quest-coach'), s = BEAT_QUEST_TUTORIAL_STEPS.find((x) => x.id === k); if (s && s.tap) { void beatQuestTutorialMark(s.id); if (s.also) void beatQuestTutorialMark(s.also); } }); window.dispatchEvent(new Event('mh-beat-quest-guide'));
       await beatQuestTurnDone({ judgments: { MARVELOUS: marv, GREAT: great, MISS: miss }, fullCombo: false, cleared: true, precise: 0 }, { turn: true, techId }); return techId || 'foe'; }, [sel, RATE]);
-    const got = [], bad = [], times = {}, t0 = Date.now(); let lastId = '', opened = 0, shots = 0, stuck = 0, held = '';
+    const got = [], bad = [], times = {}, t0 = Date.now(); let lastId = '', opened = 0, shots = 0, stuck = 0, held = '', turned = false;
     await open();
     for (let i = 0; i < 900 && Date.now() - t0 < 150000; i++) {
       const s = await look(); if (args.includes('--trace')) console.log(`${Math.round((Date.now() - t0) / 100) / 10}s ${JSON.stringify(s)}`);
+      if (args.includes('--turn') && !turned && s.go) { turned = true; await press('[data-rhythm-orientation-toggle]'); await page.waitForTimeout(700); continue; }
       if (s.cleared && !s.scene) break;
       if (s.id) {
         if (s.id !== lastId) { lastId = s.id; await page.waitForTimeout(450); continue; } // 出てすぐは押さない(人が読む間)

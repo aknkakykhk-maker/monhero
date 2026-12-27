@@ -11,13 +11,16 @@ const da = turn.indexOf('const beatQuestRunDropGuard'), db = turn.indexOf('// �
 assert(a >= 0 && b > a && da >= 0 && db > da);
 const party = prepare({ lv: 5, noWeapon: true });
 let p = { cleared: [1, 2, 4, 12, 20], started: [2, 4] }, battle = null, seen = 0, joins = [], late = [], asked = [];
+const early = []; // 先読みを頼まれた時に、お話を何本流し終えていたか
 const box = {
   beatQuestStoryBossOf: Q.beatQuestStoryBossOf, beatQuestRunPlan: Q.beatQuestRunPlan,
   beatQuestTurnStart: Q.beatQuestTurnStart, beatQuestRunStart: Q.beatQuestRunStart,
   beatQuestStoryLoad: async () => p, beatQuestStoryAt: (no) => ({ ch: { chapter: no > 10 ? 2 : 1 } }),
   beatQuestFieldParty: () => party.party, beatQuestEquipOf: () => party.equip,
   beatQuestArmGiftLate: async () => false, // あとで渡す武器は beat-quest-arm-gift-check.js が見る。ここでは渡す物が無い端末として回す
-  beatQuestSongEarly: () => {}, beatQuestStarterJoinFor: () => joins, beatQuestStoryMark: async () => p, beatQuestStoryIdOf: () => '',
+  beatQuestCut: (_opt, swap) => swap(), beatQuestCutHold: () => {}, beatQuestCutSeLoad: () => {}, // 切り替えの演出(39-beat-quest-cut.jsx)は画面が要る。ここでは、画面を替える仕事だけを通す
+  beatQuestStarterJoinFor: () => joins, beatQuestStoryMark: async () => p, beatQuestStoryIdOf: () => '',
+  beatQuestSongEarly: () => { early.push(seen); }, // 最初の演奏の曲の先読み。中身は曲のくじの検査が見る。ここではお話の前に頼まれる事だけ見る
   beatQuestPlayStory: (_id, done) => { seen++; done(); },
   beatQuestLookDue: ({ before }) => (before ? late : []), beatQuestLookAskStory: (sps, _k, done) => { asked.push(...sps); late = []; done(); }, // 名前と色をまだ聞いていない子(39-beat-quest-starter.jsx)
   BEAT_QUEST_STORE: { get: () => ({ starter: { pick: 'Mocchi' }, battle }), update: async (fn) => { const r = fn({ starter: { pick: 'Mocchi' }, battle }); if (!r) return false; battle = r.battle; return true; } },
@@ -91,7 +94,7 @@ const body = (v) => JSON.parse(JSON.stringify(v));
   battle = null;
   assert(await q.beatQuestStoryBegin(4, 2, false, null, true));
   await new Promise(resolve => setImmediate(resolve));
-  assert.equal(seen, 1); assert.equal(battle.run.foes.length, 3);
+  assert.equal(seen, 1); assert.equal(battle.run.foes.length, 3); assert.equal(early[early.length - 1], 0, '最初の演奏の曲は、お話を流す前に頼む');
   // 初勝利の進行印は結果画面を閉じる前に書かれる。書いた直後でも再戦で終幕を飛ばせないこと。
   battle = null;
   p = { started: [3], cleared: [1, 2] };
