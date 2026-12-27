@@ -324,6 +324,13 @@ for (const speed of [0, 55, 65, 100]) {
   assert(won.foe.port.untied);
   assert(!b.foe.port.untied);
   const opening = foe(foe(foe(long(start(20)))));
+  assert(Q.beatQuestPortNotice(opening).text.includes('「的」'));
+  const aid = foe(foe(foe(long(start(20, { forms: ['bell', 'fan', 'stick', 'flute'] })))));
+  assert(Q.beatQuestPortNotice(aid).text.includes('勝利でも解除'));
+  aid.foe.hp = 1;
+  const aided = act(aid, 0);
+  assert.equal(aided.over, 'win');
+  assert.equal(last(aided).port, 'untie');
   opening.members[1].x = Q.BEAT_QUEST_EX_RULE.max;
   opening.members[1].xq = 0.8;
   const strike = Q.beatQuestExFire(opening, [1]);

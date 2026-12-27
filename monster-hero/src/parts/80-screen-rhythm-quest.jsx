@@ -4169,7 +4169,7 @@ const BeatQuestRunResult = ({ st, story, firstMode, onMap, onGear }) => {
         </div>
         <div className="bqr-exp-coach" data-beat-quest-result-exp-coach />
         <div className="exps">{fought.map((m, i) => <BeatQuestExpRow key={i} m={m} gained={Math.max(0, Math.round(last.exp || 0))} delay={700 + i * 150} />)}</div>
-        {firstMode || wide ? null : <div className="bqr-perk"><BeatQuestPerkCall st={st} onOpen={() => setPerkOpen(true)} /></div>}
+        {firstMode || wide ? null : <div className="bqr-perk" data-port-perk={port ? run.story : undefined}><BeatQuestPerkCall st={st} onOpen={() => setPerkOpen(true)} /></div>}
         </div>
         <div className="col r">
         <div className="show" data-beat-quest-result-show>
@@ -4229,6 +4229,7 @@ const BeatQuestRunResult = ({ st, story, firstMode, onMap, onGear }) => {
 };
 const BEAT_QUEST_RESULT_CSS = `
 .mhbq-result .bqr-perk{order:4}.mhbq-result .bqr-perk:empty{display:none}.mhbq-result .bqr-perk>*{width:100%;margin-top:4px}
+.mhbq-result .bqr-perk[data-port-perk]>*{width:calc(100% - 3px)} /* 板の左右の余白を含めて1列に合わせる */
 .bqr-shared{margin:8px 0 0;font-size:13px;font-weight:700}.bqr-shared b{font-size:16px;font-weight:900;color:#fde047}
 /* せまい画面: もう全部受け取った札は、絵を少し小さくして、4字の名前(スカーフ)が折れない幅を残す */
 @media(max-width:340px),(max-height:340px){.mhbq-result.mhbq-result .drops:not(:has(.flip:not(.taken))) .flip .face{grid-template-columns:28px minmax(0,1fr);gap:0 3px;padding-inline:4px}}

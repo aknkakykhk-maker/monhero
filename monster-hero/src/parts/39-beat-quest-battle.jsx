@@ -633,12 +633,42 @@ const beatQuestPortMoveLook = (b, log) => {
   if (beatQuestPortBoss(b)?.no === 20 && b.over === 'win') return BEAT_QUEST_PORT_FREE;
   return null;
 };
+// 当たりと波は第1章と同じ絵。今の技で使う組だけを既存の読み込み待ちと共有する。
+// 初回の読み込みが間に合わない時も、音や接触を待たせずに同じ場所に輪郭を描く。
+const beatQuestPortInks = ([kind], finish = false) => {
+  const sea = ['arc','wave','spout','ring','cradle','eddy','bubble','steps','song','orb','cage','shoal'].includes(kind);
+  const hue = ['knot','tornado','petal'].includes(kind) ? 'M' : ['bloom','chord','shadow','thread','cross','string','pin'].includes(kind) ? 'V'
+    : sea || ['ice','wind','chime','blade','cord'].includes(kind) ? 'B' : 'R';
+  const inks = { hue };
+  const take = (key,sheet) => {
+    if (sheet) void beatQuestExArt.load(sheet.src).then(im => {
+      if (im) inks[key] = { im, sheet, sx:im.naturalWidth/sheet.size[0], sy:im.naturalHeight/sheet.size[1] };
+    });
+  };
+  take('power', BEAT_QUEST_POWER_SHEETS['star'+hue]);
+  if (sea || finish) take('water', BATTLE_FX_BOOST_SHEETS.water);
+  if (['tornado','petal','bloom','chord','wind','song','cage','leaf','bubble'].includes(kind)) take('acts', BATTLE_FX_BOOST_SHEETS.acts);
+  return inks;
+};
 // t は音と数字と同じ時計のミリ秒。接触(1350) → 静止 → 放射 → 飛散。残像に本体の絵を重ねない。
-const beatQuestPortDraw = (g, box, look, t, finish) => {
+const beatQuestPortDraw = (g, box, look, t, finish, inks = {}) => {
   const { origin, ends, unit, spout, knot } = box, [kind, color, heavy] = look;
   const sin = Math.sin, cos = Math.cos, tau = 2 * Math.PI, clamp = x => Math.max(0, Math.min(1, x));
-  const r = unit * (heavy ? .176 : .113), hold = heavy ? 154 : 84, release = 1350 + hold;
+  const r = unit * (heavy ? .165 : .113) * (ends.length > 1 ? .74 : 1), hold = heavy ? 154 : 84, release = 1350 + hold;
   const u = clamp((t - 400) / 950), v = clamp((t - release) / 805);
+  // 絵の位置は台帳の大きさで指定されている。配信用の画像では別の倍率になる。
+  const stamp = (group,key,x,y,w,rot=0,opacity=1,light=false) => {
+    const item = inks[group], cut = item?.sheet.sprites[key];
+    if (!cut || w<=0) return false;
+    const { im, sx, sy } = item, [left,top,sw,sh] = cut, h = w*sh/sw;
+    g.save(); g.translate(x,y);
+    if (rot) g.rotate(rot);
+    g.globalAlpha *= clamp(opacity);
+    if (light) g.globalCompositeOperation = 'lighter';
+    g.drawImage(im,left*sx,top*sy,sw*sx,sh*sy,-w/2,-h/2,w,h);
+    g.restore();
+    return true;
+  };
   const circle = (x,y,d,fill,stroke,w=2) => {
     g.beginPath(); g.arc(x,y,d,0,tau);
     if (fill) { g.fillStyle = fill; g.fill(); }
@@ -659,8 +689,11 @@ const beatQuestPortDraw = (g, box, look, t, finish) => {
     }
   };
   g.lineCap = 'round';
-  // 波の縁・花・本・氷・糸はそれぞれの輪郭を描く。技中に別の原画や面を読み足さない。
+  // 花びらを回し、表と裏で光の強さを変える。
   const petal = (x,y,d,a,c) => {
+    if (kind === 'leaf' && stamp('acts','x-leaf5',x,y,d*1.95,a,.93)) return;
+    if ((kind === 'tornado' || kind === 'petal') && stamp('acts',cos(a)<0?'x-sakura0':'x-sakura1',x,y,d*1.53,a,.95)) return;
+    if (kind === 'bloom' && cos(a)>0 && stamp('acts','x-leaf5',x,y,d*2.32,a+.8,.95)) return;
     g.save(); g.translate(x,y); g.rotate(a);
     g.beginPath(); g.moveTo(0,d);
     g.bezierCurveTo(-d*1.1,-d*.34,-d*.43,-d*1.32,0,-d*.78);
@@ -669,12 +702,14 @@ const beatQuestPortDraw = (g, box, look, t, finish) => {
     line(0,d*.9,0,-d*.38,d*.09,'#fff9e8');g.restore();
   };
   const bubble = (x,y,d) => {
+    if (d > 8 && stamp('acts','x-bubble',x,y,d*2)) return;
     circle(x,y,d,color+'3b','#e8fcff',Math.max(1,d*.08));
     g.beginPath(); g.arc(x,y,d*.73,3.52,4.49); g.strokeStyle='#fff'; g.lineWidth=d*.16; g.stroke();
     circle(x+d*.4,y+d*.5,d*.12,'#ffe1fc');
   };
   const contact = (x,y,a,d) => {
     // 中心の短い閃光を静止。大技でも持ち手・機構が見える範囲で止める。
+    if (stamp('power','pwStar'+inks.hue,x,y,d*(heavy?3.14:2.63),a)) return;
     g.save();g.translate(x,y);g.rotate(a);
     for (let i=0;i<8;i++) {
       const h = d*(i%2 ? .57 : i%4 ? .9 : 1.42);
@@ -686,6 +721,10 @@ const beatQuestPortDraw = (g, box, look, t, finish) => {
     circle(0,0,d*.32,'#fff');g.restore();
   };
   const crest = (x,y,d,p,a) => {
+    if (kind === 'wind' && stamp('acts','x-swoosh',x,y,d*2.8,a+.38)) return;
+    if (kind === 'spout' && stamp('water','wb2',x,y,d*2.21,a+1.57)) return;
+    if (kind === 'arc' && stamp('water','wb3',x,y,d*2.95,a+.55)) return;
+    if (kind === 'wave' && stamp('water','wb1',x,y,d*3.12,a+p*4)) return;
     g.save();g.translate(x,y);g.rotate(a);
     for (let j=0;j<3;j++) {
       const z=d*(1.18-j*.29);
@@ -712,9 +751,12 @@ const beatQuestPortDraw = (g, box, look, t, finish) => {
   };
   // 潮は頭頂から。決着が早い時にも、先に潮が吹き上がる。
   if ((kind === 'spout' || finish) && t < 1360) {
-    const [x,y] = spout, s = clamp((t - 162)/1080), h = Math.max(0,Math.min(y-8, unit*.37));
+    const [x,y] = spout, s = clamp((t - 162)/1080), h = Math.max(0,Math.min(y-(box.roof || 8), unit*.37));
     g.globalAlpha = sin(s*Math.PI);
-    for (let i=-8;i<=8;i++) {
+    // 上向きの細い水柱から大粒のしぶきへ。見切れないよう頭の上の空間に収める。
+    const high = h*Math.min(1,s*3.7);
+    if (high > 0) stamp('water','wh0',x,y-high*.39,high*1.26,-.07);
+    for (let i=-6;i<=6;i++) {
       const q = clamp(s*1.65 - Math.abs(i)*.042), a = x + i*h*.115*q, b = y - h*(1-Math.abs(i)*.038)*4*q*(1-q);
       g.beginPath(); g.moveTo(x,y); g.quadraticCurveTo(x+i*1.3,Math.min(y,b)-h*.09,a,b);
       g.strokeStyle = i%2 ? '#fff' : '#7fdfff'; g.lineWidth = 2 + r*.058; g.stroke();
@@ -722,17 +764,20 @@ const beatQuestPortDraw = (g, box, look, t, finish) => {
     }
     g.globalAlpha = 1;
   }
-  if (finish && t < 760) return;
-  const [x0,y0] = origin;
-  for (const [x1,y1] of ends) {
-    const a = Math.atan2(y1-y0,x1-x0), p = finish ? clamp((t-800)/550) : u, k = p*p, h = sin(p*Math.PI);
-    const bend = ['arc','ice','bundle','snow','spout'].includes(kind) ? -.37 : kind === 'bounce' ? .21 : 0;
-    const x = x0 + (x1-x0)*k, y = y0 + (y1-y0)*k + unit*(bend*h - (kind === 'steps' ? .08*Math.abs(sin(p*3*Math.PI)) : 0));
+  if ((finish && t < 760) || (kind==='spout' && t < 555)) return;
+  const [x0,y0] = kind === 'spout' ? spout : origin;
+  for (let iEnd=0; iEnd<ends.length; iEnd++) {
+    const [x1,y1] = ends[iEnd];
+    const a = Math.atan2(y1-y0,x1-x0), p = finish ? clamp((t-800)/550) : kind === 'spout' ? clamp((t-555)/795) : u;
+    const k = kind === 'spout' ? p*(.58+.42*p) : p*p, h = sin(p*Math.PI);
+    const bend = kind === 'spout' ? -Math.min(.14,y0/unit*.46) : ['arc','ice','bundle','snow'].includes(kind) ? -Math.min(.32,y0/unit*.72) : kind === 'bounce' ? .21 : 0;
+    const spread = kind==='spout' && box.h>box.w ? unit*.142*(iEnd-(ends.length-1)/2) : 0;
+    const x = x0 + (x1-x0)*k + spread*h, y = y0 + (y1-y0)*k + unit*(bend*h - (kind === 'steps' ? .08*Math.abs(sin(p*3*Math.PI)) : 0));
     if (t <= release) {
-      g.globalAlpha = clamp(t/320);
-      const d = r*(.28 + .72*clamp(t/580));
+      g.globalAlpha = kind === 'spout' ? clamp(p*3.3) : clamp(t/320);
+      const d = r*(.28 + .72*(kind === 'spout'?clamp(p*1.87):clamp(t/580)));
       const halo = g.createRadialGradient(x,y,0,x,y,d*1.6);
-      halo.addColorStop(0,'#ffffff'); halo.addColorStop(.27,color); halo.addColorStop(1,color+'00');
+      halo.addColorStop(0,'#ffffffdf'); halo.addColorStop(.27,color+'b0'); halo.addColorStop(1,color+'00');
       circle(x,y,d*1.6,halo);
       if (kind === 'net' || kind === 'cage') {
         if (kind === 'cage') bubble(x,y,d*1.23);
@@ -740,7 +785,7 @@ const beatQuestPortDraw = (g, box, look, t, finish) => {
       } else if (kind === 'wave' || kind === 'arc' || kind === 'wind' || kind === 'spout') {
         crest(x,y,d,p,a);
         for (let j=0;j<5;j++) {
-          const q=clamp(p-.043*j), z=q*q, dx=x0+(x1-x0)*z, dy=y0+(y1-y0)*z+unit*bend*sin(q*Math.PI);
+          const q=clamp(p-.043*j), z=kind==='spout'?q*(.58+.42*q):q*q, dx=x0+(x1-x0)*z+spread*sin(q*Math.PI), dy=y0+(y1-y0)*z+unit*bend*sin(q*Math.PI);
           if (kind === 'wind') gem(dx,dy,d*.18,a+1.57,'#edffe6');
           else if (q>0) bubble(dx,dy,d*(.21-j*.022));
         }
@@ -762,6 +807,7 @@ const beatQuestPortDraw = (g, box, look, t, finish) => {
         for (let i=0;i<3;i++) line(x,y,x-l*cos(turn),y-l*sin(turn),d*[.52,.43,.18][i],['#6b351e','#ed9651','#ffecaf'][i]);
         for (const f of [.14,.72])line(x-l*f*cos(turn),y-l*f*sin(turn),x-l*(f+.05)*cos(turn),y-l*(f+.05)*sin(turn),d*.55,'#69352a');
       } else if (kind === 'ring' || kind === 'cradle' || kind === 'eddy' || kind === 'orb' || kind === 'bubble') {
+        if (kind === 'eddy' || kind === 'cradle') stamp('water','wb1',x,y,d*3.2,(kind==='eddy'?-1:1)*p*5);
         bubble(x,y,d*.7);
         for(let j=0;j<3;j++){
           const z=kind==='eddy'? -p*5 : p*3;
@@ -775,6 +821,7 @@ const beatQuestPortDraw = (g, box, look, t, finish) => {
           const dx=x0+(x1-x0)*z, dy=y0+(y1-y0)*z+d*.59*sin(q*15+j*1.48);
           if(kind==='song'){
             bubble(dx,dy,h*1.55);
+            if (stamp('acts',j%2?'x-note1':'x-note2',dx,dy,h*1.62,.24*sin(p*5+j))) continue;
             circle(dx-.23*h,dy+.62*h,h*.42,'#fff');line(dx+.13*h,dy+.5*h,dx+.13*h,dy-.86*h,h*.21,'#fff');
             line(dx+.13*h,dy-.86*h,dx+.87*h,dy-.45*h,h*.3,'#fff');
           } else {
@@ -789,7 +836,7 @@ const beatQuestPortDraw = (g, box, look, t, finish) => {
           g.quadraticCurveTo((x0+x)/2,(y0+y)/2+sin(p*13+j)*d*h,x-f*sin(a),y+f*cos(a));
           g.strokeStyle = color; g.lineWidth = heavy ? 6 : 4; g.stroke();
           g.strokeStyle = '#fff'; g.lineWidth = 1.6; g.stroke();
-          if (kind === 'chord') gem(x-f*sin(a),y+f*cos(a),d*.51,a,'#fffbd9');
+          if (kind === 'chord' && !stamp('acts',j?'x-note1':'x-note2',x-f*sin(a),y+f*cos(a),d*(j?.33:.51),.16*sin(j+p*6))) gem(x-f*sin(a),y+f*cos(a),d*.51,a,'#fffbd9');
         }
       } else if (['pin','blade','shadow','pincer'].includes(kind)) {
         const split = kind === 'pincer' ? 1.14-.83*p : .13;
@@ -799,7 +846,13 @@ const beatQuestPortDraw = (g, box, look, t, finish) => {
           line(x,y,x-len*cos(angle),y-len*sin(angle),d*.084,'#fff');
         }
       } else if (['petal','tornado','leaf','bloom','shoal','ice'].includes(kind)) {
-        const n = heavy ? 12 : 7;
+        const n = kind === 'bloom' ? 8 : heavy ? 12 : 7;
+        if (kind === 'tornado') {
+          for (let j=0;j<3;j++) stamp('acts','x-swoosh',x,y+(j-1)*d*.6,d*(2.67-j*.62),p*6+j,.79);
+        } else if (kind === 'bloom') {
+          stamp('power','pwShockV',x,y,d*3.25,-p*3,.75);
+          stamp('acts','x-orb2',x,y,d*1.43,0,.72);
+        }
         for (let i=0;i<n;i++) {
           const angle = tau*i/n + p*5, z = kind === 'tornado' ? (i/n-.5)*3 : sin(angle);
           const dx = d*cos(angle)*(kind === 'tornado' ? (i/n+.5) : 1);
@@ -809,7 +862,7 @@ const beatQuestPortDraw = (g, box, look, t, finish) => {
             gem(x+dx,y+d*z,d*.45,a+1.57,color);
             gem(x+dx-cos(a)*d*.46,y+d*z-sin(a)*d*.46,d*.16,a,'#fff');
           } else {
-            petal(x+dx,y+d*z,d*(kind === 'bloom' ? .76 : .4),angle,i%2?'#ffe6ed':color);
+            petal(x+dx,y+d*z,d*(kind === 'bloom' ? .52 : .37),angle+1.57,i%2?'#ffe6ed':color);
           }
         }
       } else {
@@ -822,8 +875,11 @@ const beatQuestPortDraw = (g, box, look, t, finish) => {
     } else if (v < 1) {
       const z = 1-(1-v)**3;
       g.globalAlpha = 1-v;
-      circle(x1,y1,r*(.7+2*z),null,color,Math.max(1,r*.23*(1-z)));
-      circle(x1,y1,r*(.6+1.8*z),null,'white',2);
+      if (!stamp('power','pwShock'+inks.hue,x1,y1,r*(2.8+3.36*z),a+z*.38,.94)) {
+        circle(x1,y1,r*(.7+2*z),null,color,Math.max(1,r*.23*(1-z)));
+        circle(x1,y1,r*(.6+1.8*z),null,'white',2);
+      }
+      if (z<.94) stamp('water',kind==='spout'||kind==='steps'?'wh0':kind==='eddy'?'wh1':'wh2',x1,y1-r*.27,r*(1.86+z*2.65),0,1-z*.83);
       // 光が弾けたあとは技の主題が外側へ散る。
       if (v < .43) {
         const n = heavy ? 11 : 6;
@@ -853,7 +909,7 @@ const BeatQuestPortEffect = ({ look, last, speed }) => {
     const cv = ref.current, root = cv.parentNode, g = cv.getContext('2d');
     if (!g || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined;
     const foe = last.k === 'foe', finish = last.port === 'finish', knot = finish || last.port === 'untie';
-    const stamp = performance.now();
+    const stamp = performance.now(), inks = beatQuestPortInks(look,finish);
     let raf, box, prev = -Infinity;
     // 端末の向きを変えた時だけ測り直す。画像は別の層。面は技が終われば手放す。
     const size = () => {
@@ -867,20 +923,22 @@ const BeatQuestPortEffect = ({ look, last, speed }) => {
         return [b.left - rect.left + b.width*u, b.top - rect.top + b.height*v];
       };
       const art = root.querySelector('.bqpt-body');
-      const origin = foe ? point(art,.43,.48) : point(root.querySelector('.hero'),.64,.44);
+      const origin = foe ? point(art,.43,.48) : point(root.querySelector('.hero'),w>h?.78:.76,.6);
       // 味方は下揃え。画像を囲む枠の上の余白を除く。
       const ends = foe ? [...root.querySelectorAll('.bqp-hurt .h')].map(el => {
         const b = el.getBoundingClientRect();
         return [b.left - rect.left + b.width / 2, b.bottom - rect.top - Math.min(b.width, b.height) * .54];
       }) : [point(art,knot ? .743 : .5,knot ? .724 : .50)];
-      box = { w,h,origin,ends,spout:point(art,.445,.149),knot,unit:Math.min(w,h) };
+      const hp = root.parentNode.querySelector('.ui .foe .hp');
+      const roof = hp ? hp.getBoundingClientRect().bottom-rect.top+5 : 8;
+      box = { w,h,origin,ends,spout:point(art,.445,.149),roof,knot,unit:Math.min(w,h) };
     };
     const tick = at => {
       const t = (at-stamp)*speed;
       if (t - prev >= 24) {
         prev = t;
         g.clearRect(0,0,box.w,box.h);
-        if (t < 2350) beatQuestPortDraw(g,box,look,t,finish);
+        if (t < 2350) beatQuestPortDraw(g,box,look,t,finish,inks);
       }
       if (t < 2375) raf = requestAnimationFrame(tick);
     };
@@ -909,18 +967,24 @@ const BEAT_QUEST_PORT_HIT_CSS = `
 @keyframes bqptFree{to{opacity:0;transform:translate(85px,28px) rotate(15deg)}}
 .mhqs[data-port-move] .shake{animation:mhqsQuake .45s var(--release) ease-out}
 .mhqs-foe[data-port-move] .bqpt-body,.mhqs-ally[data-port-move] .hero{animation:bqptThrow 2.15s ease-in-out both}
-.mhqs-ally[data-port-move] .hero{--dir:-1}
-.mhqs.bqp[data-port-move] .bqp-hurt.all .h{width:29cqw;margin:0;--throw:-8%}
+.mhqs.bqp.mhqs-ally[data-port-move] .hero{--dir:-1;transform-origin:50% 76%}
+.mhqs.bqp[data-port-move] .bqp-hurt.all .h{width:28cqw;margin:0;--throw:-8%}
 .mhqs.bqp[data-port-move="spout"] .bqpt-body{transform-origin:44.5% 14.9%;animation:bqptSpout 1.6s ease-in-out both}
 @keyframes bqptSpout{0%,100%{transform:none}28%{transform:rotate(-5deg)}65%{transform:rotate(3deg)}}
 @container bqps (min-aspect-ratio:1/1){
- .mhqs.bqp[data-port-move] .bqp-hurt.all{left:2cqw;right:45cqw}
- .mhqs.bqp[data-port-move] .bqp-hurt.all .h{width:16.6cqw}
- .mhqs.bqp[data-port-move] .hero{left:2.5cqw;width:40cqw;height:80cqh}
+ .mhqs.bqp[data-port-move] .bqp-hurt{left:5cqw;height:64cqh;bottom:15cqh}
+ .mhqs.bqp[data-port-move] .bqp-hurt.all{left:4cqw;right:45cqw}
+ .mhqs.bqp[data-port-move] .bqp-hurt.all .h{width:16cqw}
+ .mhqs.bqp[data-port-move] .hero{left:6.5cqw;bottom:12.5cqh;width:36cqw;height:70cqh}
 }
 @container bqps (max-aspect-ratio:1/1){
  .mhqs.bqp[data-port-move] .shake .foe{left:9cqw;right:7cqw;top:15cqh;height:39cqh}
- .mhqs.bqp[data-port-move] .hero{left:6cqw;bottom:7cqh;width:81cqw;height:40cqh}
+ .mhqs.bqp[data-port-move] .hero{left:12cqw;bottom:10cqh;width:72cqw;height:34.5cqh}
+ .mhqs.bqp[data-port-move] .bqp-hurt{bottom:12cqh}
+ .mhqs.bqp[data-port-move] .bqp-hurt.all{left:7cqw;right:4cqw}
+ .mhqs.bqp[data-port-move] .bqp-hurt:not(.all) .h{width:60cqw}
+ .mhqs.bqp[data-port-move] .hit-readout{right:6cqw;top:54%!important}
+ .mhqs.bqp[data-port-move] .hit-readout .num{font-size:min(26cqw,calc(120cqw / var(--bqp-n)),15cqh)}
 }
 .mhqs-ally[data-port-move] .bqpt-body,.mhqs.bqp[data-port-move] .bqp-hurt .ouch{animation:bqptFly .74s var(--release) both;transform-origin:50% 86%}
 .mhqs-ally[data-port-move] .bqpt-body{--dir:-1}

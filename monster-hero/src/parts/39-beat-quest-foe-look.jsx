@@ -196,6 +196,16 @@ c.rgb=c.rgb*(1.-l.a*min(e,1.))+l.rgb*min(e,1.)+l.rgb*max(e-1.,0.)*.8;c.rgb=c.rgb
 if(ch>.01){float n=0.;n+=texture2D(a,v+vec2(-.005,-.007)).a+texture2D(a,v+vec2(-.010,-.013)).a+texture2D(a,v+vec2(-.017,-.021)).a+texture2D(a,v+vec2(.008,-.011)).a+texture2D(a,v+vec2(.015,-.019)).a;n*=.2;
 float b=exp(-pow((v.y-cy)*8.,2.))*ch,s=exp(-pow((v.y-cy-.22)*15.,2.))*ch,w=1.-.65*dot(c.rgb,vec3(.333));
 c.rgb+=hot*c.a*w*(b*.34+s*.20+(1.-n)*ch*.62);}c.a=max(c.a,0.);gl_FragColor=c;}`;
+  // 港は一枚絵なので、別の発光面・怒り面を参照しない。縮小時は一段細かい絵も混ぜ、
+  // 低い縦でも輪郭と細い弦が読み取れるようにする。予告中だけ光の帯が通る。
+  const portFS = `precision mediump float;varying vec2 v;uniform sampler2D a;uniform float ri,ch,cy;uniform vec3 hot;
+void main(){vec4 c=texture2D(a,v,-.52);
+c.rgb*=mix(vec3(1.),vec3(1.13,.88,.80),ri*.6);
+if(ch>.01){float d=(v.y-cy)*8.,s=(v.y-cy-.22)*15.;
+float edge=1.-texture2D(a,v+vec2(-.008,-.016)).a;
+float w=1.-.65*dot(c.rgb,vec3(.333));
+c.rgb+=hot*c.a*w*ch*(.34*exp(-d*d)+.20*exp(-s*s)+.46*edge);}
+gl_FragColor=c;}`;
   const PV = 'attribute vec4 p;attribute vec2 k;varying vec2 z;void main(){gl_Position=vec4(p.xy,0.,1.);gl_PointSize=p.z;z=vec2(k.x,p.w);}';
   const PF = `precision mediump float;varying vec2 z;uniform vec3 hot;
 void main(){vec2 d=gl_PointCoord*2.-1.;float r=length(d),k=z.x;
@@ -207,7 +217,7 @@ vec3 b=k<1.5?vec3(.60,.54,.44):vec3(.80,.47,.74);b*=.72+.5*step(e.y,e.x*.6-.05)+
   const make = (cv, img, rig, hot) => {
     const gl = cv.getContext('webgl', { alpha: true, premultipliedAlpha: true, antialias: false, depth: false, stencil: false, powerPreference: 'low-power' }); if (!gl) return null;
     const prog = (v, f) => { const P = gl.createProgram(); for (const [t, x] of [[gl.VERTEX_SHADER, v], [gl.FRAGMENT_SHADER, f]]) { const h = gl.createShader(t); gl.shaderSource(h, x); gl.compileShader(h); gl.attachShader(P, h); } gl.linkProgram(P); return gl.getProgramParameter(P, gl.LINK_STATUS) ? P : null; };
-    const A = prog(VS, FS), B = prog(PV, PF); if (!A || !B) { battleFxBoostReleaseGL(gl); return null; }
+    const A = prog(VS, rig.port ? portFS : FS), B = prog(PV, PF); if (!A || !B) { battleFxBoostReleaseGL(gl); return null; }
     gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
     const tex = (i, u) => { gl.activeTexture(gl.TEXTURE0 + u); gl.bindTexture(gl.TEXTURE_2D, gl.createTexture()); if (i) gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, i); else gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4)); for (const k of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T]) gl.texParameteri(gl.TEXTURE_2D, k, gl.CLAMP_TO_EDGE); for (const k of [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER]) gl.texParameteri(gl.TEXTURE_2D, k, gl.LINEAR); };
     // 低い縦では原画を1/10ほどに表示する。港の1枚絵だけ、透過を保ったまま
@@ -224,7 +234,6 @@ vec3 b=k<1.5?vec3(.60,.54,.44):vec3(.80,.47,.74);b*=.72+.5*step(e.y,e.x*.6-.05)+
         gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
         tile.width = tile.height = 0;
       } else tex(img[0], 0);
-      tex(null, 1); tex(null, 2);
     } else img.forEach(tex);
     const n = (G + 1) * (G + 1), P = new Float32Array(n * 2), Q = new Float32Array(n * 2), I = new Uint16Array(G * G * 6); let j = 0;
     const see = (() => { const k = document.createElement('canvas'), N = G * 4; k.width = k.height = N; const c = k.getContext('2d', { willReadFrequently: true }); for (const i of img) if (i) c.drawImage(i, 0, 0, N, N); const d = c.getImageData(0, 0, N, N).data; k.width = k.height = 1; return (x, y) => { for (let b = 0; b < 4; b++) for (let a = 0; a < 4; a++) if (d[((y * 4 + b) * N + x * 4 + a) * 4 + 3]) return true; return false; }; })(); // 絵の無い升は描かない

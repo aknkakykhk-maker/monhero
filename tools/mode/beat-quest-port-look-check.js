@@ -55,11 +55,20 @@ for (let no = 11; no <= 20; no++) {
   assert(lo>.58 && hi<1.50 && lmin>.68 && lmax<1.42, '絵の変形 第'+no+'話');
   console.log('第'+no+'話　面積の最小・最大、辺の最小・最大', [lo,hi,lmin,lmax].map(v=>v.toFixed(3)).join(' '));
 }
-const {draw,list,match,ko} = vm.runInNewContext([
+// 配信用の絵が台帳の75％になった場合。先に読み込めている時の参照と切り出しも調べる。
+const art = { load(src) {
+  const sheet = [power,boost].flatMap(o=>Object.values(o)).find(o=>o.src===src);
+  assert(sheet, src);
+  const [w,h] = sheet.size;
+  return { then: done=>done({src,naturalWidth:w*.75,naturalHeight:h*.75}) };
+} };
+const power = vm.runInNewContext(read('39-beat-quest-power-sheets')+'\n;BEAT_QUEST_POWER_SHEETS');
+const boost = vm.runInNewContext(read('24-battle-fx-boost-sheets')+'\n;BATTLE_FX_BOOST_SHEETS');
+const {draw,load,list,match,ko} = vm.runInNewContext([
   line(turn, 'beatQuestPortBoss'), line(battle,'beatQuestSceneKo'),
   between(battle,'const BEAT_QUEST_PORT_MOVES','const BeatQuestPortEffect'),
-  '({draw:beatQuestPortDraw,list:BEAT_QUEST_PORT_MOVES,match:beatQuestPortMoveLook,ko:beatQuestSceneKo})',
-].join('\n;\n'));
+  '({draw:beatQuestPortDraw,load:beatQuestPortInks,list:BEAT_QUEST_PORT_MOVES,match:beatQuestPortMoveLook,ko:beatQuestSceneKo})',
+].join('\n;\n'), {BEAT_QUEST_POWER_SHEETS:power,BATTLE_FX_BOOST_SHEETS:boost,beatQuestExArt:art});
 const names = Array.from(turn.matchAll(/beatQuestPortMove\('([^']+)'/g), m=>m[1]);
 assert.equal(new Set(names).size,42);
 const win = { over:'win', foe:{hp:0,kind:'boss',port:{no:20}} };
@@ -77,7 +86,7 @@ assert(!ko(win,ally));
 assert(ko({...win,foe:{...win.foe,kind:'minion'}},ally));
 assert(ko({...win,foe:{...win.foe,port:{no:19}}},ally));
 assert.equal(Object.keys(list).length,44);
-let n=0;
+let n=0, cuts=0;
 const ctx = new Proxy({},{
   set(target,k,v) {
     assert.notEqual(k,'filter');
@@ -85,9 +94,15 @@ const ctx = new Proxy({},{
     target[k]=v; return true;
   },
   get(target,k) {
+    if (k==='globalAlpha') return target[k] ?? 1;
     return (...args) => {
       n++;
       for (const x of args) if (typeof x==='number') assert(Number.isFinite(x),k);
+      if (k==='drawImage') {
+        const [im,x,y,w,h,,,dw,dh]=args;
+        assert(x>=0 && y>=0 && w>0 && h>0 && dw>0 && dh>0 && x+w<=im.naturalWidth && y+h<=im.naturalHeight, im.src);
+        cuts++;
+      }
       if (k==='createRadialGradient') return {addColorStop(){}};
     };
   },
@@ -95,5 +110,13 @@ const ctx = new Proxy({},{
 for (const mv of [...Object.values(list),['knot','#ff89c6',1],['bubble','#8ef8ff',1]]) for (const [w,h] of [[320,568],[390,844],[844,390]]) {
   const rect = {unit:Math.min(w,h),ends:[[w*.3,h*.6]],origin:[w*.65,h*.39],spout:[w*.7,h*.25],knot:mv[0]==='knot'};
   for (let t=0; t<2460; t+=30) draw(ctx,rect,mv,t,rect.knot);
+  const inks=load(mv), was=cuts;
+  assert(inks.power.sheet.sprites['pwStar'+inks.hue]);
+  assert(inks.power.sheet.sprites['pwShock'+inks.hue]);
+  if (mv[0]==='spout') assert(inks.water.sheet.sprites.wb2);
+  if (mv[0]==='chord') assert(inks.acts.sheet.sprites['x-note2']);
+  rect.ends.push([w*.12,h*.66],[w*.48,h*.71]);
+  for (let t=0; t<2460; t+=30) draw(ctx,rect,mv,t,rect.knot,inks);
+  assert(cuts>was,mv[0]);
 }
-console.log('道中・山場・伝説44技と救出、3寸法、描画命令',n);
+console.log('道中・山場・伝説44技と救出、3寸法、描画命令',n,'切り出し',cuts);

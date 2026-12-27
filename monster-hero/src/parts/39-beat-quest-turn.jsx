@@ -2127,8 +2127,11 @@ const beatQuestPortNotice = (st) => {
       return i < 0 ? cue('封じ糸', '偶数ラウンドに技を1つ封印') : cue('封じ糸', '次は' + (i + 1) + '番目の先頭技を封印', true);
     }
     case 20:
-      if (p.rest) return p.untied ? cue('ひと休み', '泡に攻撃・威力1.8倍', true)
-        : cue('ひと休み ×1.8', '「的」の技でひれの糸に攻撃', true);
+      if (p.rest) {
+        if (p.untied) return cue('ひと休み', '泡に攻撃・威力1.8倍', true);
+        const aim = st.members.some((m) => m.hp > 0 && !m.fx?.healer && m.techs.some((id) => beatQuestPortAttack(beatQuestTechById(m.sp, id, m))));
+        return cue('ひと休み ×1.8', aim ? '「的」の技でひれの糸に攻撃' : '攻撃技なし・勝利でも解除', true);
+      }
       if (p.acts % 3 === 2) return cue('潮吹きの合図', '全体攻撃の直後が好機', true);
       return cue('息こらえ ' + (p.acts % 3 + 1) + '/3', p.untied ? '潮吹きの直後に泡へ攻撃' : '潮吹きの直後にひれの糸を狙う');
     default: return null;

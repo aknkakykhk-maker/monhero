@@ -144,7 +144,7 @@ const BEAT_QUEST_PORT_CSS = `
 [data-bq-port-cue="glove"][data-reply] svg{animation:bqGloveReply .52s .65s ease-in-out 4 both}
 [data-bq-port-cue="glove"][data-wide] svg,[data-bq-port-cue="note"][data-wide]::before,[data-bq-port-cue="pearl"][data-wide]::before,[data-bq-port-cue="pearl"][data-wide]::after{left:calc(50% - 22px);bottom:5px;width:44px;height:45px}
 /* 横長の橋は背景の幅に合わせる。灯台の窓は左端から64%の位置。 */
-[data-bq-port-cue="glove"][data-distant][data-wide] svg{left:calc(64% - 16px);bottom:14px;width:32px;height:34px}
+[data-bq-port-cue="glove"][data-distant][data-wide] svg{left:calc(64% - 16px);bottom:8px;width:32px;height:34px}
 [data-bq-port-cue="glove"][data-loan] svg{width:78px;height:84px;left:calc(50% - 39px);bottom:15%;animation:bqStandIn .45s ease-out both}
 @media(min-height:641px) and (orientation:portrait){[data-bq-port-cue="glove"][data-loan] svg{bottom:33%}}
 [data-bq-port-cue="glove"][data-loan][data-wide] svg{bottom:12px}
@@ -155,6 +155,8 @@ const BEAT_QUEST_PORT_CSS = `
 [data-bq-port-cue="beacon"]::before{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 42%,#fff0b798 51%,transparent 58%);animation:bqPortBeam 2.8s ease-in-out both}
 [data-bq-port-cue="breath"]{background:linear-gradient(transparent,#b3e1ffa6);animation:bqPortBreath 3.1s ease-in-out both}
 [data-bq-port-cue="night"]{background:linear-gradient(125deg,#060b25a6,#060b25e6);animation:bqFogIn 1.5s ease-in both}
+/* 宿の明かりが消えるとき、額縁のない本編は画面の端まで夜にする。 */
+[data-event-story^="bq_ch2_ep"]:not(:has([data-story-bg-frame="game"])) [data-bq-port-cue="night"]{inset:0;border-radius:0}
 @keyframes bqPortBeam{0%,100%{transform:translateX(-80%)}50%{transform:translateX(70%)}}
 @keyframes bqPortBreath{0%,100%{opacity:0;transform:translateY(12%)}50%{opacity:.85;transform:translateY(0)}}
 @keyframes bqFogIn{from{opacity:0}}
