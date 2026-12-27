@@ -794,7 +794,7 @@
     },
     {
       "file": "39-beat-quest-combo-s-d53.jsx",
-      "role": "ビートクエストの合体技の場面 d53(ウンディーネ + エイキ)。月の湖が鏡になり、水に映ったエイキが、下から一緒に斬る。表への登録は 39-beat-quest-combo-scene.jsx"
+      "role": "ビートクエストの合体技の場面 d53(ウンディーネ + エイキ)。湖の水を集めた刀で、湖ごと敵を斬る。湖の絵は images/fx/battle/bq-scene-split.webp・bq-scene-wall.webp。表への登録は 39-beat-quest-combo-scene.jsx"
     },
     {
       "file": "39-beat-quest-combo-s-d12.jsx",
@@ -802,7 +802,11 @@
     },
     {
       "file": "39-beat-quest-combo-s-d45.jsx",
-      "role": "ビートクエストの合体技の場面 d45(オボロゲソウ + ユグドラシル)。雨の野原と大樹の絵は images/fx/battle/bq-scene-rain-*.webp・bq-scene-tree.webp。流すのは 39-beat-quest-ex-show.jsx、表への登録は 39-beat-quest-combo-scene.jsx"
+      "role": "ビートクエストの合体技の場面 d45(オボロゲソウ + ユグドラシル)。野原と大樹の絵は images/fx/battle/bq-scene-hill.webp・bq-scene-tree.webp。流すのは 39-beat-quest-ex-show.jsx、表への登録は 39-beat-quest-combo-scene.jsx"
+    },
+    {
+      "file": "39-beat-quest-combo-s-d43.jsx",
+      "role": "ビートクエストの合体技の場面 d43(ゴースト + クロミー)。悪夢の魔法で、ゴーストの影が空をおおう。巨大な影の絵もここ。野原は images/fx/battle/bq-scene-hill.webp。表への登録は 39-beat-quest-combo-scene.jsx"
     },
     {
       "file": "39-beat-quest-combo-s-t01.jsx",

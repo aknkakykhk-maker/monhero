@@ -48,7 +48,7 @@ const BEAT_QUEST_COMBOS = Object.freeze([
   ['d40', 'Ark Monol', '石板に刻まれし終章を開け', '石は語り、翼は従う', '予言', [['hit', 55], ['take', 'all', 0.35, 3]], 'mix'],
   ['d41', 'Zan Dreamy', '見なかったことに', 'おそろしい腕の、中には', 'ひみつ', [['hit', 52, '', 7], ['shield', 'all', 0.45]], 'mix'],
   ['d42', 'Pandora Snegurochka', 'あけてびっくり箱', '閉じた箱に、リボンをかけて', '贈り物', [['hit', 32], ['heal', 'all', 0.2], ['guts', 'all', 30], ['foeAtk', 0.2, 3]], 'mix'],
-  ['d43', 'Ghost Kuromy', 'いたずら大作戦', 'やっていない顔が、2つ', 'いたずらなかま', [['confuse', 4], ['atk', 'all', 0.3, 4], ['foeTaken', 0.25, 4]], 'aid'],
+  ['d43', 'Ghost Kuromy', '悪夢のびっくりショー', 'こわいのは、影だけです', 'おどかしたい2体', [['confuse', 4], ['atk', 'all', 0.3, 4], ['foeTaken', 0.25, 4]], 'aid'],
   ['d44', 'Spooky MelWhip', 'お菓子くれなきゃ大目玉', 'くれないなら、こっちから', 'お祭りなかま', [['hit', 45], ['foeTaken', 0.2, 3]], 'atk'],
   ['d45', 'Oboro Yggdrasil', '大樹の花返し', '受けた力は、花が返す', '守る木と、返す花', [['take', 'all', 0.45, 3], ['counter', 55, 1]], 'mix'],
   ['d46', 'Plant Melody', 'クッキー畑', 'まいた種は、あまい味', 'お手伝い', [['heal', 'all', 0.35], ['guts', 'all', 35], ['regen', 'all', 0.08, 3]], 'aid'],
