@@ -168,4 +168,26 @@ const openRooms = async (page) => {
 // 「みんなの部屋」から、最初の画面(今のふたり)へ戻る。前の家では何もしない
 const backToNow = async (page) => { const b = page.locator('[data-lfn-rooms-back]:visible').first(); if (await b.count()) { await b.click({ timeout: 8000 }); await page.locator('[data-lfn="now"]').waitFor({ timeout: 8000 }); } };
 
-module.exports = { openRooms, backToNow, MIME, STORY_IDS, INTRO_KEYS, seed, toHome, finishTalk, homeFacesProblems, homeDockProblems, waitFaces, homeBadgeCounts, pressLife };
+// 会話の場面(56-assistant-life-now-talk.jsx)に立つ助手を測る(page.evaluate に渡す)。見えている表情の絵の、頭のてっぺん・目・顎・顔の真ん中と、顔の上に重なりうる札の四角
+const talkStands = () => {
+  const root = document.querySelector('[data-assistant-life-scene].lft .lft-view'); if (!root) return null;
+  const S = root.getBoundingClientRect(), box = (e) => { const r = e.getBoundingClientRect(); return { l: r.left, r: r.right, t: r.top, b: r.bottom }; };
+  const people = [...root.querySelectorAll('[data-lft-who]')].map((w) => { const s = w.querySelector('[data-assistant-life-scene-stand]'), id = w.dataset.lftWho, sleep = !!s && s.getAttribute('data-assistant-life-scene-sleep') === '1', it = lfnTalkItem(id, sleep), pic = s && s.querySelector('img'), F = Number(w.dataset.lftFace);
+    if (!s || !it || !pic || !(pic.getBoundingClientRect().height > 20)) return { id, missing: true };
+    const r = s.getBoundingClientRect(), v = w.dataset.lftE === 'happy' ? null : it.of(w.dataset.lftE), b = it.full ? null : ASSISTANT_LIFE_STAND_BOX.get(it.src) || { t: 0, b: 1, l: 0, r: 1 };
+    const chin = r.top + (v && v.h ? v.chin : it.full ? it.full.chin : it.face && it.face.head ? b.b : b.t + ((it.face && it.face.chin) || 0.8) * (b.b - b.t)) * r.height, x = r.left + (v && v.h ? v.x : it.full ? it.full.x : (b.l + b.r) / 2) * r.width, len = ASSISTANT_LIFE_STAND_FACE_LEN;
+    return { id, e: w.dataset.lftE, head: !!(it.face && it.face.head), full: !!it.full, F, face: { l: x - F, r: x + F, t: chin - F * len, b: chin }, foot: pic.getBoundingClientRect().bottom, x, chin }; });
+  return { S: box(root), land: S.width > S.height * 1.15, people, cover: [...document.querySelectorAll('.lft .lft-bar,.lft .lft-bub,.lft .lft-corner,.lft .lft-panel,.lft .lfn-title,.lft [data-alu-top]')].map(box) };
+};
+// 上の測りから、決まりに合わない所の文を返す(空なら合っている): 全員いる・顔の大きさがそろう・顔が札にも画面の端にも、ほかの人の顔にも隠れない・体の下が浮かない
+const talkStandProblems = (m, ids) => {
+  if (!m) return ['会話の場面が無い']; const bad = [], hit = (a, b) => a.l < b.r - 1 && a.r > b.l + 1 && a.t < b.b - 1 && a.b > b.t + 1, P = m.people;
+  if (P.length !== ids.length || P.some(p => p.missing)) return [`立ち絵が${ids.length}人そろわない: ${JSON.stringify(P.map(p => [p.id, !!p.missing]))}`];
+  const F = Math.max(...P.map(p => p.F)); if (!(F > 0) || P.some(p => F - p.F > F * 0.05)) bad.push(`顔の大きさ ${P.map(p => p.F).join('/')}`);
+  const bottom = Math.min(...m.cover.filter(c => c.t > m.S.t + (m.S.b - m.S.t) * 0.4 && c.r - c.l > (m.S.r - m.S.l) * 0.6).map(c => c.t), m.S.b);
+  P.forEach((p, i) => { if (p.face.l < m.S.l - 1 || p.face.r > m.S.r + 1 || p.face.t < m.S.t - 1) bad.push(`顔が画面の外 ${p.id}`); if (m.cover.some(c => hit(p.face, c))) bad.push(`顔が札に隠れる ${p.id}`);
+    P.slice(i + 1).forEach(q => { const w = Math.min(p.face.r, q.face.r) - Math.max(p.face.l, q.face.l), h = Math.min(p.face.b, q.face.b) - Math.max(p.face.t, q.face.t); if (w > F * 0.3 && h > F * 0.3) bad.push(`顔どうしが重なる ${p.id}・${q.id}`); }); });
+  return bad.concat(P.filter(p => p.full && m.land && p.foot < bottom - 2).map(p => `体の下が浮く ${p.id}`));
+};
+
+module.exports = { talkStands, talkStandProblems, openRooms, backToNow, MIME, STORY_IDS, INTRO_KEYS, seed, toHome, finishTalk, homeFacesProblems, homeDockProblems, waitFaces, homeBadgeCounts, pressLife };

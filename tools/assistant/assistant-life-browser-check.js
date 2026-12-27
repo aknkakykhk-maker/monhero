@@ -29,7 +29,7 @@ const SHOTS = process.argv.includes('--shots');
 const shotDir = path.join(root, 'docs/progress/assistant-peer/shots');
 let failed = 0;
 const check = (name, ok, detail = '') => { console.log(`${ok ? 'OK' : 'NG'}: ${name}${detail ? ` — ${detail}` : ''}`); if (!ok) failed++; };
-const { MIME, STORY_IDS, INTRO_KEYS, seed, toHome, finishTalk, homeFacesProblems, waitFaces, homeBadgeCounts } = require(path.resolve(__dirname, "life-browser-shared"));
+const { MIME, STORY_IDS, INTRO_KEYS, seed, toHome, finishTalk, homeFacesProblems, waitFaces, homeBadgeCounts, talkStands, talkStandProblems } = require(path.resolve(__dirname, "life-browser-shared"));
 // 家を開く(施設「🏡 助手ライフ」)→ 入場の演出が終わるのを待つ → 「📋 居場所」の一覧へ
 const openHouse = async (page) => { await page.locator('[data-home-assistant-life]').click({ timeout: 20000 }).catch(() => {}); await page.locator('[data-assistant-life-screen]').waitFor({ timeout: 5000 }).catch(() => {}); await page.locator('[data-assistant-life-intro]').waitFor({ state: 'detached', timeout: 4000 }).catch(() => {}); };
 const toWhere = async (page) => { await page.locator('[data-assistant-life-icon="where"]').click({ timeout: 5000 }).catch(() => {}); await page.waitForTimeout(250); };
@@ -101,6 +101,12 @@ const standProblems = async (page, combos, label) => {
     await page.locator(`[data-assistant-life-watch="${key}"]`).click({ timeout: 10000 }).catch(() => {});
     await page.waitForSelector('[data-assistant-life-scene]', { timeout: 10000 }).catch(() => {});
     await page.waitForTimeout(700);
+    // 新しい会話の場面(56-assistant-life-now-talk.jsx・r1226-180): 絵がそろうのを待って、どの2人・3人・4人でも、顔の大きさがそろい、顔が札にも、ほかの人の顔にも隠れないかを見る
+    if (await page.locator('[data-assistant-life-scene].lft').count()) {
+      await page.waitForFunction((n) => { const l = [...document.querySelectorAll('[data-lft-who] [data-assistant-life-scene-stand] img')]; return l.length === n && l.every(i => i.complete && i.src); }, ids.length, { timeout: 10000 }).catch(() => {});
+      n++; for (const x of talkStandProblems(await page.evaluate(talkStands), ids)) ng.push(`${ids.join('・')}: ${x}`);
+      await finishTalk(page); await page.locator('[data-assistant-life-scene-back]').click({ timeout: 2000 }).catch(() => {}); await page.waitForTimeout(200); continue;
+    }
     const m = await page.evaluate(() => {
       const sc = document.querySelector('[data-assistant-life-scene]'); if (!sc) return null; const H = sc.getBoundingClientRect().height;
       // 新しい見た目(RfLifeSceneStage): 顔の大きさは全員同じ F で置き、背の高い人だけ少し頭が上。見出しのアイコンは出さず、場所の名前だけ
@@ -250,7 +256,7 @@ const overflowX = (page, sel) => page.evaluate((s) => { const el = document.quer
     {
       const info = await talkInfo(page);
       const speakers = await page.evaluate(() => [...document.querySelectorAll('[data-assistant-peer-face]')].map(e => e.getAttribute('data-assistant-peer-face')));
-      const stands = await page.locator('[data-assistant-life-scene] :is(img.st, .rfl-scene .who)').count();
+      const stands = await page.locator('[data-assistant-life-scene] :is(img.st, .rfl-scene .who, .lft-who)').count();
       check('⑪ 声をかけると、選んだ助手だけがプレイヤーへ話す(ほかの助手の顔・台詞が出ない)', !!info && info.faces.every(id => id === 'atsu') && speakers.every(id => id === 'atsu') && /^life-breeder-atsu/.test(info.id), info ? `${info.id}・${info.faces.join(',')}` : 'なし');
       check('⑪ ひとりの助手の場面には、その助手の立ち絵だけ', stands === 1, `${stands}`);
       if (SHOTS) await page.screenshot({ path: path.join(shotDir, 'life-15-call.png') });

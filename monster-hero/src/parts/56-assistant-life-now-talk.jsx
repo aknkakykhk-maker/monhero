@@ -137,7 +137,7 @@ function AssistantLifeTalkView({ at, cur, talk, line, speaker, head, headProps, 
     <div className="lfn-stage" data-look={look} data-lfn-place={scene.place || 'home'} style={{ bottom: wide ? 0 : barH }}>
       <LfnTalkGround scene={{ ...scene, ids }} look={look} W={W} H={wide ? H : Math.max(0, H - barH)}/>
       {lay ? items.map((it, i) => <LfnTalkPerson key={it.pid} it={it} p={lay[i]} G={wide && !side ? H - barH - 8 : G} all={it.sleep ? [] : facesOf(it.pid)} e={lfnTalkFaces(said, step, it.pid) || 'happy'} quiet={!choice && items.length > 1 && it.pid !== line.who}/>) : null}
-      {wide ? null : <LfnTitle name={assistantLifeTypedGroupName({ ids }, assistantLifeName)} place={scene.title ? <span data-assistant-life-scene-rel-title>{scene.title}</span> : lfnTalkPlace(scene)}/>}
+      {wide ? null : <LfnTitle name={assistantLifeTypedGroupName({ ids }, assistantLifeName)} place={scene.title ? <span data-assistant-life-scene-rel-title>{scene.title}</span> : lfnTalkPlace(scene)} at={scene.gift ? 'left' : ''}/>}
     </div>
     {side ? <><div className={`lft-bub ${left ? 'l' : 'r'}`} style={bub}>{words}</div><div className="lft-corner">{picks || next}</div></>
       : <div ref={barRef} className={wide ? `lft-bar${choice ? ' pick' : ''}` : 'lfn-panel lft-panel'} style={wide && lay && me >= 0 ? { '--tail': `${Math.round(faceX(me))}px` } : null}>{words}{picks || next}</div>}
@@ -168,7 +168,7 @@ function AssistantLifeNowTalk({ scene, look, onClose, onGive, canGive, endLabel 
   const [{ w: W, h: H }, setSize] = React.useState({ w: 0, h: 0 }), [slot, setSlot] = React.useState(null), [started, setStarted] = React.useState(false), [album, setAlbum] = React.useState(null);
   React.useLayoutEffect(() => lfnTalkBox(ref, setSize), []);
   // 写真にするのは、友情か仲良し度が上がる会話だけ。見返し・言い合いは、終わったらそのまま戻る
-  const keep = !!scene.before && scene.kind !== 'quarrel', last = keep ? '写真に残す' : endLabel;
+  const keep = !!scene.before && scene.kind !== 'quarrel', last = keep ? '写真を見る' : endLabel;
   React.useLayoutEffect(() => { if (!slot || !H) return undefined; ASSISTANT_PEER_STORE.set({ lifeTalk: { el: slot, scene, look, last, frameH: H } }); return () => ASSISTANT_PEER_STORE.set({ lifeTalk: null }); }, [slot, look, last, H]);
   React.useEffect(() => { if (peer.talking) setStarted(true); }, [peer.talking]);
   const done = started && !peer.talking;
@@ -197,9 +197,9 @@ function AssistantLifeNowTalk({ scene, look, onClose, onGive, canGive, endLabel 
           {got ? home({ thin: true }) : open ? <PlateButton thin wide onClick={open} data-lft-album>{ids.length > 2 ? `${photo.pair.map(assistantLifeName).join('と')}の写真` : '2人の写真'}</PlateButton> : null}</div>
       </div></>);
   })() : null;
-  return (<div className="mhl-scene lft" data-assistant-life-scene={scene.place || 'home'} data-lft={done ? 'after' : 'talk'}>
+  return (<div className="mhl-scene lft" data-assistant-life-scene={scene.place || 'home'} data-lft={done ? 'after' : 'talk'} data-lft-gift={scene.gift ? '1' : undefined}>
     <div ref={ref} className="alu" data-lft-size={`${H < 640 ? 'low' : ''}${W < 356 ? ' thin' : ''}`} data-lft-wide={wide ? '1' : undefined}><style>{ALU_CSS}{LFN_CSS}{LFT_CSS}</style>
-      <AluTopBar title={done ? '思い出' : wide ? (scene.title ? <span data-assistant-life-scene-rel-title>{`${name} ・ ${scene.title}`}</span> : `${name} ・ ${lfnTalkPlace(scene)}`) : solo ? '会話' : ids.length === 2 ? '今のふたり' : '今のみんな'} onBack={back} backProps={{ 'data-assistant-life-close': undefined, 'data-assistant-life-scene-back': '' }}/>
+      <AluTopBar title={done ? '思い出' : wide ? (scene.title ? <>{name} ・ <span data-assistant-life-scene-rel-title>{scene.title}</span></> : `${name} ・ ${lfnTalkPlace(scene)}`) : solo ? '会話' : ids.length === 2 ? '今のふたり' : '今のみんな'} onBack={back} backProps={{ 'data-assistant-life-close': undefined, 'data-assistant-life-scene-back': '' }}/>
       {after ? <div className="lft-body after" key="after">{after}</div> : <div className="lft-body" key="talk" ref={setSlot}/>}
     </div>
     {album ? <AssistantPeerAlbum pair={album} onClose={() => setAlbum(null)} onReplay={(t) => { setAlbum(null); onReplay(t, null); }} peerItems={peerItems} onUseItem={onUseItem} onGivePair={onGivePair ? (p) => { setAlbum(null); onGivePair(p); } : null}/> : null}
@@ -207,7 +207,8 @@ function AssistantLifeNowTalk({ scene, look, onClose, onGive, canGive, endLabel 
 }
 
 const LFT_CSS = `
-html:has(.lft) [data-growth-fx-chips]{visibility:hidden}.lft>.alu{z-index:1}.lft-body{position:relative;flex:1;min-height:0;background:#4b2438}
+/* 見守る・話すの上がった量は、終わった後の写真で見せる。贈った時だけは、2人それぞれの札もその場で出す(2026-11-08 社長「物をあげたときの親密度の変動アクションがなかった」)ので、名前の札を左へ寄せて重ねない */
+html:has(.lft:not([data-lft-gift])) [data-growth-fx-chips]{visibility:hidden}.lft>.alu{z-index:1}.lft-body{position:relative;flex:1;min-height:0;background:#4b2438}
 .lft-view{position:absolute;inset:0;overflow:hidden;cursor:pointer;user-select:none;-webkit-user-select:none}
 .lft-who{position:absolute;inset:0;z-index:2;pointer-events:none;transition:filter .2s}.lft-who.quiet{filter:brightness(.74)}
 .lft-who>span{position:absolute}.lft-who>span>img{display:block;max-width:none;filter:drop-shadow(0 0 1px #2a1414cc)}

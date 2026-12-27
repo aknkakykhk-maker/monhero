@@ -19,7 +19,7 @@ const { eachPage } = require('../browser/each-page'); // 大きさ・場面ご�
 const http = require('http'), path = require('path'), fs = require('fs');
 const root = path.resolve(__dirname, '..', '..'), PORT = 9259;
 const { quietBootSeed, updateNoticeSeed, oneTimeNoticeSeed } = require(path.resolve(__dirname, '..', 'boot/quiet-boot-seed'));
-const { MIME, STORY_IDS, seed, toHome, waitFaces, finishTalk, pressLife } = require(path.resolve(__dirname, 'life-browser-shared'));
+const { MIME, STORY_IDS, seed, toHome, waitFaces, finishTalk, pressLife, talkStands, talkStandProblems } = require(path.resolve(__dirname, 'life-browser-shared'));
 const SHOTS = process.argv.includes('--shots');
 const shotDir = path.join(root, 'docs/progress/assistant-peer/gifts/stagec/stand');
 let failed = 0;
@@ -127,6 +127,13 @@ const PAIRS = [['mua', 'momosuke'], ['kiki', 'dra'], ['atsu', 'sorashido'], ['ky
         // 混んだ台では、1.2秒たっても絵が届いていない事がある(2026-12-26 手元の4組同時で「2人とも missing」)。人数ぶんの絵が届くまで待ってから、出てくる動きが止まるのを待つ。届かなければ下の「立ち絵」が NG になる
         await page.waitForFunction((n) => { const l = [...document.querySelectorAll('[data-assistant-life-scene] [data-assistant-life-scene-stand]')].map(e => (e.tagName === 'IMG' ? e : e.querySelector('img'))); return l.length === n && l.every(i => i && i.complete && i.naturalWidth > 0); }, pair.length, { timeout: 20000 }).catch(() => {});
         await page.waitForTimeout(1200);
+        // 新しい会話の場面(56-assistant-life-now-talk.jsx・r1226-180)は、絵の中の札の形が違うので、共通の測り(talkStands)で見る
+        if (await page.locator('[data-assistant-life-scene].lft').count()) {
+          const t = await page.evaluate(talkStands), bad = talkStandProblems(t, pair), label = `${tag}${place === 'home' ? '' : ' 町'} ${pair.join('・')}`;
+          check(`${label}: ${pair.length}人の顔の大きさがそろい、札にも画面の端にも、ほかの人の顔にも隠れない`, !bad.length, bad.length ? bad.join(' / ') : `顔 ${t.people.map(x => x.F).join('・')}`);
+          if (SHOTS) await page.screenshot({ path: path.join(shotDir, `${file}-${place === 'home' ? '' : 'machi-'}${pair.join('-')}.png`) });
+          await finishTalk(page); await page.locator('[data-assistant-life-scene-back]').click({ timeout: 3000 }).catch(() => {}); await page.waitForTimeout(350); continue;
+        }
         const m = await measure(page);
         if (!m || m.stands.length !== pair.length || m.stands.some(x => x.missing)) { check(`${tag} ${pair.join('・')}: ${place === 'home' ? '' : '町の'}場面に${pair.length}人の立ち絵`, false, JSON.stringify(m && m.stands)); }
         else {
