@@ -71,7 +71,7 @@ const flow = async (browser) => {
   const kinds = await P.ev(() => (BEAT_QUEST_STORE.get().battle.run || { foes: [] }).foes.map((f) => f.kind).join('・')); await P.page.waitForTimeout(2600);
   const se = await P.ev(() => window.__se.filter((x) => /boss-rise|k-quake|boss-slam/.test(x.s))); must(se.length > 0 && se.every((x) => x.ok), `⑤ 再戦(${kinds})の登場の音が捨てられない ${se.map((x) => `${x.s.replace(/^.*se-bq-|\.mp3/g, '')}=${x.ok}`).join(' ')}`);
   const foe = async (kind, step, want, name) => { await P.ev(([k, n]) => BEAT_QUEST_STORE.update((s) => ({ battle: { ...s.battle, foe: { ...s.battle.foe, kind: k }, run: { ...s.battle.run, step: n } } })), [kind, step]); const k = await P.untilKey(want); must(k === want, `③ ${name}の曲 ${k}`); };
-  await foe('minion', 0, 'melo_first_clash', '手下'); await foe('elite', 0, 'melo_titans_march', '中ボス'); await foe('minion', 1, 'melo_titans_march', '連戦の2戦目'); await foe('boss', 2, 'melo_fatebreaker', 'ボス');
+  await foe('minion', 0, 'melo_first_clash', '手下'); await foe('elite', 0, 'melo_titans_march', '中ボス'); await foe('minion', 1, 'melo_first_clash', '連戦の2戦目の手下'); await foe('boss', 2, 'melo_fatebreaker', 'ボス');
   await P.ev(() => BEAT_QUEST_STORE.update((s) => ({ battle: { ...s.battle, over: 'win', run: { ...s.battle.run, ended: true } } }))); must(await P.untilKey('monsuc_win') === 'monsuc_win', `③ 勝つと勝ちの曲 ${await P.key()}`);
   await P.ev(() => BEAT_QUEST_STORE.update(() => ({ battle: null }))); await P.wait('[data-beat-quest-map]'); must(await P.untilKey(null) === null && await amb() !== 'none', `③ 戦いを閉じると、地図の環境音へ戻る(${await amb()})`);
   // ④ 合体技の見返し

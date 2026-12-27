@@ -421,18 +421,21 @@ const beatQuestSummarize = (cfg, live, result) => {
 //   ほかの画面と同じ playBGM の道(長い曲は区切って鳴らす・音量は BGM の音量)を通る。お話の曲は data/assistants.js の BEAT_QUEST_STORY_BGM
 //   home … クエストの画面(今週のボス・編成)と入口 / gear … 装備の画面(付け替え・持ち物・鍛冶場・合成・覚醒・図鑑)。入口と同じ曲なので、行き来しても途切れない /
 //   map … 物語の地図・修行の場(第1章の場所を選んでいる間は、39-beat-quest-story-sound.jsx の表が先) /
-//   minion … 手下との戦い / mid … エリート・ミミック・連戦の2戦目 / boss … ボス(話の山場・土地の主・今週のボス)との戦い(新しい3曲・2026-12-27 社長 r1226-267。物語で初めて戦う時も、技を選ぶ間はこの曲 r1226-275) / win・lose … 遠征が終わったときの短い曲(1回だけ・r1213-005 追記「一連の流れ」)
+//   minion … 手下との戦い / mid … エリート・ミミック・修行の場のボス / boss … ボス(話の山場・今週のボス)との戦い(新しい3曲・2026-12-27 社長 r1226-267。物語で初めて戦う時も、技を選ぶ間はこの曲 r1226-275) / moo … ムー / win・lose … 遠征が終わったときの短い曲(1回だけ・r1213-005 追記「一連の流れ」)
 //   場面が替わるときは 60-app.jsx が短くフェードしてつなぐ(BEAT_QUEST_BGM_FADE_MS)
-const BEAT_QUEST_BGM = Object.freeze({ home: 'melo_emerald_rush', gear: 'melo_emerald_rush', map: 'melo_emerald_rush', minion: 'melo_first_clash', mid: 'melo_titans_march', boss: 'melo_fatebreaker', win: 'monsuc_win', lose: 'monsuc_lose' });
+const BEAT_QUEST_BGM = Object.freeze({ home: 'melo_emerald_rush', gear: 'melo_emerald_rush', map: 'melo_emerald_rush', minion: 'melo_first_clash', mid: 'melo_titans_march', boss: 'melo_fatebreaker', moo: 'original_boss', win: 'monsuc_win', lose: 'monsuc_lose' });
 const BEAT_QUEST_BGM_FADE_MS = 600;
-// 戦いの状態から曲の場面を決める(戦いが無ければ null)
+// ムーの3つの姿。曲は前のまま(2026-12-27 社長「ムーはムーの曲を残す」r1226-267)。名前は3つとも同じ「ムー」なので、見た目の印で見分ける
+const BEAT_QUEST_MOO_LOOKS = Object.freeze(['BqMoo', 'BqAwakeMoo', 'BqFadingMoo']);
+// 戦いの状態から曲の場面を決める(戦いが無ければ null)。何戦目かでは決めず、敵に付いている印だけで分ける
 const beatQuestBattleBgmScene = (b) => {
   if (!b) return null;
   // 今週のボスの「4ラウンドが終わった」(time)はダメージ競争の終わりなので勝ちの曲。物語・修行の主の time は倒せなかった = 負けの曲
   const weekly = typeof BEAT_QUEST_TURN_BOSSES !== 'undefined' && BEAT_QUEST_TURN_BOSSES.some((x) => x.id === b.bossId);
   if (b.over && (!b.run || b.run.ended)) return b.over === 'win' || (b.over === 'time' && weekly) ? 'win' : 'lose';
   const kind = b.foe && b.foe.kind;
-  return kind === 'boss' ? 'boss' : kind === 'elite' || kind === 'mimic' || (b.run && b.run.step > 0) ? 'mid' : 'minion';
+  if (kind === 'boss') return BEAT_QUEST_MOO_LOOKS.includes(b.foe.look) ? 'moo' : /^bq_train_/.test(b.foe.id || b.bossId || '') ? 'mid' : 'boss';
+  return kind === 'elite' || kind === 'mimic' ? 'mid' : 'minion';
 };
 let beatQuestBgmSceneNow = 'home';
 const beatQuestBgmListeners = new Set();

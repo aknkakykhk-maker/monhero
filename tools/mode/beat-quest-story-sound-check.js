@@ -13,7 +13,7 @@ let bad = 0; const check = (name, ok, detail = '') => { console.log(`${ok ? 'OK'
 
 // 声が無い(言葉が聞き取れない)と測った曲。測り方と結果: docs/progress/beat-quest-story-sound-2026-12-27/。曲を足す時は、同じ測りをしてから載せる
 const VOICELESS = ['melo_seasons_of_a_little_plaza', 'melo_emerald_rush', 'close_to_your_heart_alt', 'makutsu_no_senritsu', 'melo_erfolg_piano', 'monsuc_win', 'monsuc_lose', 'monsuc_menu', 'monsuc_rest', 'monsuc_training',
-  'original_home', 'original_home_2', 'original_prep', 'original_profile', 'original_market', 'original_result', 'melo_first_clash', 'melo_titans_march', 'melo_fatebreaker'];
+  'original_boss', 'original_home', 'original_home_2', 'original_prep', 'original_profile', 'original_market', 'original_result', 'melo_first_clash', 'melo_titans_march', 'melo_fatebreaker'];
 const VOICE_OK_FILES = ['audio/se-bq-trip.mp3']; // 旅の絵の「音と色が奪われる場面」だけ
 const HUSH = '__silence_bgm__';
 
@@ -70,6 +70,11 @@ for (const [scene, id] of [['minion', 'melo_first_clash'], ['mid', 'melo_titans_
 // 後ろの曲と、技で叩く曲のくじが重なると、同じ曲が続いて聞こえる(検査 beat-quest-audio-fail-check も1曲しか見分けられない)
 const pool = [...read('monster-hero/src/parts/39-beat-quest-song-beats.jsx').matchAll(/^ +'?([a-z_0-9]+)'?:/gm)].map((m) => m[1]), behind = new Set([...Object.values(G.scene), ...Object.values(G.table).map((x) => x.back)]);
 const same = pool.filter((id) => behind.has(id) || behind.has(`melo_${id}`)); check('④ 後ろの曲と、技で叩く曲のくじは重ならない(前からある Emerald Rush だけ)', pool.length > 20 && same.every((id) => id === 'emerald_rush'), same.join(' '));
+// 敵の印 → 曲の場面(ムーまで新しいボスの曲に替わらない・何戦目かでは決めない)
+const from = quest.indexOf('const BEAT_QUEST_MOO_LOOKS'), sceneOf = Function(`const BEAT_QUEST_TURN_BOSSES = [{ id: 'weekly' }];${quest.slice(from, quest.indexOf('let beatQuestBgmSceneNow', from))}; return beatQuestBattleBgmScene;`)();
+const fight = (foe, more = {}) => sceneOf({ foe, bossId: 'bq_story_3', run: { step: 1 }, ...more });
+for (const [name, b, want] of [['手下', fight({ kind: 'minion' }), 'minion'], ['エリート', fight({ kind: 'elite' }), 'mid'], ['ミミック', fight({ kind: 'mimic' }), 'mid'], ['修行の場のボス', fight({ kind: 'boss' }, { bossId: 'bq_train_x' }), 'mid'], ['話のボス', fight({ kind: 'boss' }), 'boss'], ['今週のボス', fight({ kind: 'boss' }, { bossId: 'weekly' }), 'boss'],
+  ...['BqMoo', 'BqAwakeMoo', 'BqFadingMoo'].map((look) => [`ムー(${look})`, fight({ kind: 'boss', look }), 'moo']), ['勝ち', fight({ kind: 'boss' }, { over: 'win', run: { ended: true } }), 'win'], ['負け', fight({ kind: 'boss' }, { over: 'lose', run: { ended: true } }), 'lose']]) check(`④ ${name}の曲の場面は ${want}(${G.scene[want]})`, b === want, b);
 const bgmTracks = settings.slice(settings.indexOf('const BGM_TRACKS = ['), settings.indexOf('\n];'));
 check('④ 公開前は、戦いの3曲を BGMアレンジの一覧に出さない', /const BEAT_QUEST_RELEASE = true/.test(quest) || !/melo_(first_clash|titans_march|fatebreaker)/.test(bgmTracks));
 console.log(bad ? `\n${bad}件 NG` : '\nすべてOK'); process.exit(bad ? 1 : 0);
