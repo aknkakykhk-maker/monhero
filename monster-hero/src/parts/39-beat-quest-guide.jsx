@@ -83,6 +83,8 @@ const beatQuestCoachAlly = (c) => { if (!beatQuestCoachTurn(c)) return false; co
 const beatQuestCoachTurnKey = (c) => (c.b && c.b.run ? `${c.ep}|${c.b.run.step}|${c.b.log.length}` : '');
 const beatQuestCoachHits = (c) => (c.b ? c.b.log.filter((l) => l.k === 'ally').length : 0); // この戦いで、味方が技を出した回数
 const beatQuestCoachExPicked = () => document.querySelectorAll('[data-beat-quest-ex-pick][aria-pressed="true"]').length; // いま選んでいる EX の数
+// 「○○のターン」の札が出ている間か。案内は、札が消えてから出す(数字や顔に重なったまま止まらない)。押す所を縛る案内だけは待たず、札を消して出す
+const beatQuestCoachCue = () => { const e = document.querySelector('[data-beat-quest-turn-cue]'); if (!e || e.style.visibility === 'hidden') return null; const s = getComputedStyle(e); return e.offsetWidth && Number(s.opacity) > 0.03 ? e : null; };
 const beatQuestCoachWide = () => !!document.querySelector('.bqp-wide'); // 横の並び(味方の札に、印の行が無い)
 const beatQuestCoachSelected = (q, c) => c.ep >= 6 || !!document.querySelector(`[data-beat-quest-techs] .bqv-tech${q}[aria-pressed="true"]`);
 const beatQuestCoachEp1Ex = (c) => c.guide && c.ep === 1 && c.boss && beatQuestCoachTurn(c) && c.seen.includes('b3-go');
@@ -171,10 +173,10 @@ const beatQuestCoachHead = () => { const el = document.querySelector('.mhbq .mh-
 // 吹き出しをのせたくない物。w … のせた時の重さ(大きいほど避ける)。head … 絵の上の何割を顔として見るか。tap … 押してもらう案内の時だけ(読むだけの紙は、次へで消える)
 const BEAT_QUEST_GUIDE_KEEP = Object.freeze([
   { sel: '.bqp-foe-art', w: 6 }, { sel: '.bqp-allies .f', w: 6, head: 0.6 }, { sel: '.bqp-allies .f', w: 1 },
-  { sel: '.bqp-plate,.bqp-pred,.bqp-next', w: 3 }, { sel: '[data-beat-quest-mem]', w: 2.4 }, { sel: '.bqp-mem .nm b,.bqp-mem .lf', w: 4 } /* 味方の名前とライフ */, { sel: '.bqp-order,.bqp-sub', w: 1 },
-  { sel: '.bqv-panel .bqv-tech,[data-beat-quest-guard-acts] [aria-pressed]', w: 0.6 }, { sel: '.bqv-panel .bqv-tech:not(.rest)', w: 1.2, tap: 1 } /* 技の札(威力とガッツの数字)。空いている所か、「ガッツをためる」の所へ */, { sel: '.bqv-panel .bqv-tech[aria-pressed="true"]:not(.rest)', w: 2, tap: 1 }, { sel: '.bqv-panel .bqv-tech b>em', w: 1.2 } /* ほかの技の名前 */, { sel: '.bqv-panel [data-beat-quest-go],.bqv-panel [data-beat-quest-guard]', w: 5 },
+  { sel: '.bqp-plate,.bqp-pred,.bqp-next', w: 3 }, { sel: '[data-beat-quest-mem]', w: 2.4 }, { sel: '.bqp-mem .nm b', w: 9 }, { sel: '.bqp-mem .lf', w: 4 }, { sel: '.bqp-mem .lf b', w: 4, tap: 1 } /* 矢印は、ライフの数字の無い所へ */ /* 味方の名前とライフ */, { sel: '.bqp-order,.bqp-sub', w: 1 },
+  { sel: '.bqv-panel .bqv-tech,[data-beat-quest-guard-acts] [aria-pressed]', w: 0.6 }, { sel: '.bqv-panel .bqv-tech:not(.rest)', w: 1.2, tap: 1 } /* 技の札(威力とガッツの数字)。空いている所か、「ガッツをためる」の所へ */, { sel: '.bqv-panel .bqv-tech[aria-pressed="true"]:not(.rest)', w: 2, tap: 1 }, { sel: '.bqv-panel .bqv-tech b>em', w: 1.2 }, { sel: '.bqv-panel .bqv-tech:not(.rest) b>em', w: 3, tap: 1 } /* ほかの技の名前 */, { sel: '.bqv-panel [data-beat-quest-go],.bqv-panel [data-beat-quest-guard]', w: 5 },
   { sel: '.mh-screen-head button', w: 3 }, { sel: '.mhbq-map-card :is(b,p,dl,img,small,span),[data-beat-quest-map-go]', w: 2 }, { sel: '[data-beat-quest-story-ep]', w: 1.5 },
-  { sel: '[data-beat-quest-ex-now] :is(em,b)', w: 5 }, { sel: '[data-beat-quest-ex-now] small', w: 2 }, { sel: '.bqx-p .tt :is(strong,small,b)', w: 6 } /* EX の名前とダメージ */, { sel: '.bqx-p .fxs :is(em,small)', w: 6 } /* EX の効果と成績 */, { sel: '.bqv-panel .head h3 span,.bqv-panel .head h3:not(:has(span))', w: 2.5 } /* だれの番か・敵の技の名前 */, { sel: '.bqv-panel .head button', w: 0.8 }, { sel: '.bqx-p .who', w: 0.5, head: 0.6 },
+  { sel: '[data-beat-quest-ex-now] :is(em,b)', w: 5 }, { sel: '[data-beat-quest-ex-now] small', w: 2 }, { sel: '.bqp-mem .nm', w: 12, tap: 1 } /* 名前・属性・Lv の行(押してもらう紙は長く残る) */, { sel: '.bqx-p .tt :is(strong,small,b)', w: 6 } /* EX の名前とダメージ */, { sel: '.bqx-p .fxs :is(em,small)', w: 6 } /* EX の効果と成績 */, { sel: '.bqv-panel .head h3 span,.bqv-panel .head h3:not(:has(span))', w: 2.5 } /* だれの番か・敵の技の名前 */, { sel: '.bqv-panel .head button', w: 0.8 }, { sel: '.bqx-p .who', w: 0.5, head: 0.6 },
   { sel: '.mhqs .hit-readout :is(.num,.critlbl,.bqp-brk),[data-bq-plain] p', w: 6 }, { sel: '[data-bq-body]', w: 5 } /* 止めた場面の、味方と敵の体 */, { sel: '.mhqs .shake .hero', w: 3, head: 0.6 }, { sel: '.mhqs .shake .foe .art', w: 3, head: 0.6 }, { sel: '.mhqs .band,.mhqs .bqp-foe-nm,.mhqs .ui .foe>.hp,.mhqs .bqp-brk', w: 3 },
   { sel: '.mhbq-result .cards>*,.mhbq-result .exps,.mhbq-result .mhbq-ft', w: 2 },
 ]);
@@ -222,9 +224,11 @@ const beatQuestGuidePlace = ({ tap, at, pad = 4, box, vw, vh, head = 0, keep = [
       if (ay < 2 || ay + AH > vh - 2) continue;
       const by = clamp(ay + (AH - box.h) / 2, 4, vh - 4 - box.h), near = up ? by + box.h <= a.t : by >= a.b, spots = [];
       if (near) spots.push([ax + AW + 4, by, 0], [ax - 4 - box.w, by, 0]);
-      [0, 12, 24, 36, 56, 80, 104].forEach((d) => spots.push([clamp(ax + AW / 2 - box.w / 2, X0, X1 - box.w), up ? ay - box.h - 4 - d : ay + AH + 4 + d, 0.25 + d / 200])); // 横に入らない時は、矢印の先へ積む
-      spots.forEach(([x, y, c]) => { if (fits(x, y, box.w, box.h)) take(over(x, y, box.w, box.h) + over(ax + 9, ay, AW - 18, AH) * 0.5 /* 矢印の絵の、左右の余白は数えない */ + side + c, { bubble: [x, y], arrow: [ax, ay], up }); });
+      [0, 12, 24, 36, 56, 80, 104].forEach((d) => spots.push([clamp(ax + AW / 2 - box.w / 2, X0, X1 - box.w), up ? ay - box.h - 4 - d : ay + AH + 4 + d, 0.25 + d / 200], ...[0.15, 0.85].map((g) => [clamp(ax + AW / 2 - box.w * g, X0, X1 - box.w), up ? ay - box.h - 4 - d : ay + AH + 4 + d, 0.32 + d / 200]))); // 横に入らない時は、矢印の先へ積む(紙は左右へもずらす)
+      spots.forEach(([x, y, c]) => { if (fits(x, y, box.w, box.h)) take(over(x, y, box.w, box.h) + over(ax + 9, ay, AW - 18, AH) * 0.6 /* 矢印の絵の、左右の余白は数えない */ + side + c, { bubble: [x, y], arrow: [ax, ay], up }); });
     }
+    // どこへ置いても矢印が大事な字(重さ5以上)にかかる時は、矢印を出さず、金ぶちと紙だけにする
+    if (best && keep.some((k) => k.w >= 5 && k.w < 9 && Math.min(best.arrow[0] + AW - 9, k.r) - Math.max(best.arrow[0] + 9, k.l) > 2 && Math.min(best.arrow[1] + AH, k.b) - Math.max(best.arrow[1], k.t) > 4)) best = { ...best, arrow: null };
     if (!best) { const up = a.t > vh - a.b, ax = clamp((a.l + a.r) / 2, 26, vw - 26) - AW / 2; best = { bubble: [clamp(ax + AW + 4, X0, Math.max(X0, X1 - box.w)), clamp(up ? a.t - box.h - 4 : a.b + 4, 4, Math.max(4, vh - 4 - box.h))], arrow: [ax, clamp(up ? a.t - AH - 3 : a.b + 3, 2, vh - AH - 2)], up }; }
     return best;
   }
@@ -388,7 +392,7 @@ const BeatQuestCoach = () => {
   }, []);
   React.useEffect(() => {
     if (!tut || !guide || guide.stop) { setShow(null); return undefined; }
-    let cur = null, wrong = 0, loose = '', since = 0, turnKey = ''; // since … 今の案内が出た時刻 / turnKey … 今の番のしるし
+    let cur = null, wrong = 0, loose = '', since = 0, turnKey = '', keyAt = 0; // keyAt … 番が替わった(技の場面が終わった)時刻 / since … 今の案内が出た時刻 / turnKey … 今の番のしるし
     const see = (step) => { if (step.one) oneRef.current = turnKey; [step.id, step.also].filter(Boolean).forEach((id) => { void beatQuestTutorialMark(id); if (!tut.seen.includes(id)) tut.seen.push(id); }); };
     const drop = () => { cur = null; wrong = 0; setShow(null); };
     const put = (step, r, c) => {
@@ -408,12 +412,12 @@ const BeatQuestCoach = () => {
         boss: !!(run && Array.isArray(run.foes) && run.step === run.foes.length - 1), story, live, hold: BEAT_QUEST_GUIDE_HOLD.id, noGear: beatQuestNoGear(), seen: tut.seen, wup: !!(s.wup && s.wup.n > 0) };
       // 全部見終わったら見回りをやめる(ミハリ 12/13: 演奏中の重さ)
       if (!cur && BEAT_QUEST_TUTORIAL_STEPS.every((x) => tut.seen.includes(x.id))) { clearInterval(id); return; }
-      turnKey = beatQuestCoachTurnKey(c);
+      { const k = beatQuestCoachTurnKey(c); if (k !== turnKey || (c.b && !c.hold && document.querySelector('[data-beat-quest-scene],[data-beat-quest-ex-show],[data-bq-plain]'))) { turnKey = k; keyAt = Date.now(); } }
       if (live && live.playing) { if (cur) drop(); return; } // 演奏中は、案内も縛りも出さない(画面を探す処理を演奏に重ねない)
       if (cur) {
         const r = beatQuestTutorialTarget(cur.sel, cur.id, cur.tap, true);
         let on = false; try { on = !!r && !!cur.when(c); } catch (_) { on = false; }
-        if (on) { put(cur, r, c); return; }
+        if (on) { const cue = c.b && !c.hold ? beatQuestCoachCue() : null; if (cue) cue.style.visibility = 'hidden'; /* 案内の後から出た札は消す */ put(cur, r, c); return; }
         if (cur.tap && !cur.lock) see(cur); // 縛らない「押す」案内は、ほかの事をして目印が消えたら終わり
         drop();
       }
@@ -422,6 +426,7 @@ const BeatQuestCoach = () => {
         let ok = false; try { ok = step.when(c); } catch (_) { ok = false; }
         if (!ok) continue;
         const r = beatQuestTutorialTarget(step.sel, step.id, step.tap, true); if (!r) continue;
+        if (c.b && !c.hold) { const cue = beatQuestCoachCue(); if (!step.lock && (cue || Date.now() - keyAt < 450)) return; if (cue) cue.style.visibility = 'hidden'; } // 番が替わってすぐは、札がこれから出る
         if (loose !== step.id) loose = '';
         cur = step; since = Date.now(); put(step, r, c); return;
       }

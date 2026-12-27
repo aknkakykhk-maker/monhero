@@ -28,7 +28,7 @@ const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/cs
   await new Promise((r) => server.listen(0, r)); const url = `http://localhost:${server.address().port}/monster-hero/index.html`;
   const browser = await chromium.launch(fs.existsSync('/opt/pw-browsers/chromium') ? { executablePath: '/opt/pw-browsers/chromium' } : {}); if (OUT) fs.mkdirSync(OUT, { recursive: true });
   const one = async (W, H) => {
-    const page = await (await browser.newContext({ viewport: { width: W, height: H }, hasTouch: true, isMobile: true, serviceWorkers: 'block' })).newPage(), errors = [], T = `${W}x${H}`; page.on('pageerror', (e) => errors.push(String(e).slice(0, 200)));
+    const page = await (await browser.newContext({ viewport: { width: W, height: H }, deviceScaleFactor: OUT ? 2 : 1, hasTouch: true, isMobile: true, serviceWorkers: 'block' })).newPage(), errors = [], T = `${W}x${H}`; page.on('pageerror', (e) => errors.push(String(e).slice(0, 200)));
     await page.route(/supabase\.co|functions\/v1/, (r) => r.fulfill({ status: 200, contentType: 'application/json', body: '[]' }));
     await page.route(/monster-hero\/.*\.js(\?|$)/, async (route) => { const res = await route.fetch(); let body = await res.text(); const a = 'const BEAT_QUEST_RELEASE = false;'; if (body.includes(a)) body = body.replace(a, 'const BEAT_QUEST_RELEASE = true;'); await route.fulfill({ response: res, body }); }); // 公開の印は、このブラウザに配る JS の中だけ真にする
     await page.addInitScript(() => { window.__mhBeatQuestSkipOpening = true; const put = (k, v) => localStorage.setItem(k, JSON.stringify(v));
