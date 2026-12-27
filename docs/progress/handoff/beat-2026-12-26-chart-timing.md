@@ -29,7 +29,7 @@
 | `claude/tempo-batch4-1227` | 3回目の束を重ね、同じ所まで済み。社長の返事待ち |
 | `claude/tempo-batch5-1227`(このメモの枝) | 4回目の束を重ね、同じ所まで済み。社長の返事待ち |
 
-役: 窓口 session_0113GBaCCe57vnmvsZ6f3TFr / マージ係 session_0113GBaEzqzjkcWnz7gTdYCx / 検査部 ミハリくん48 session_0113GBaAkiZqWZddpLKsirfd(47 から替わった)
+役: 窓口 session_0113GBaCCe57vnmvsZ6f3TFr / マージ係 session_0113GBaEzqzjkcWnz7gTdYCx / 検査部 検査部は代わりが早いので、頼む前に窓口の最新の便を見る。いまはミハリくん49 session_0113GBaEwCyE9wbX4zQRgzLc
 
 ## 次の1手(上から順に)
 
