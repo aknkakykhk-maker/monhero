@@ -152,7 +152,7 @@ const BEAT_QUEST_ARM_GUARDS = Object.freeze(['bell', 'flute', 'fan', 'tome']);
 const BEAT_QUEST_ARM_HELPS = Object.freeze(['bell', 'flute', 'fan']); // 2つめ・3つめの系統は、行の help で決まる
 const BEAT_QUEST_ARM_HELP_SP = Object.freeze({ Mocchi: Object.freeze(['gauntlet']), Suezo: Object.freeze(['gauntlet']) }); // その子の時だけ助ける技になる武器: もちもちガード・大べろガード(社長 r1226-329)。ライガーの手甲は攻撃のまま
 const beatQuestArmHelpOf = (form, sp, line = 1) => (line > 1 ? !!beatQuestArmRoleOf(form, sp, line).help : Object.hasOwn(BEAT_QUEST_ARM_SP, String(sp)) && (BEAT_QUEST_ARM_HELPS.includes(form) || (Object.hasOwn(BEAT_QUEST_ARM_HELP_SP, String(sp)) && BEAT_QUEST_ARM_HELP_SP[sp].includes(form))));
-const beatQuestPowText = (t) => (t && t.help ? 'なし' : t ? t.power : '—'); // 画面に出す威力
+const beatQuestPowText = (t) => (t && t.help ? 'なし' : t ? Math.round(Number(t.power) || 0) : '—'); // 画面に出す威力(整数。計算は小数のまま)。威力を画面に書く所は、全部これを通す
 const BEAT_QUEST_ARM_HELP_GROW = 0.5; // 助ける技には威力が無いので、強化と装備ランクの伸びは、この割合で効果の大きさへ入れる
 // 重ねて数える物は、この3つずつだけ。血統の個性は別の入れ物に置くので、ここには数えない
 const BEAT_QUEST_ARM_BUFFS = Object.freeze(['atkUp', 'defUp', 'regen']);
