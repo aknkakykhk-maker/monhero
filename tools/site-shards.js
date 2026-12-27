@@ -1,4 +1,4 @@
-// 4台が独立に作った配信物の全件照合。検査の結果の合算は wide-checks-merge.js が別に行う。
+// どの台も独立に作った配信物の全件照合。検査の結果の合算は wide-checks-merge.js が別に行う。
 'use strict';
 const fs = require('node:fs');
 const path = require('node:path');
@@ -39,4 +39,9 @@ function running(dir,total) {
   return total-idle.length;
 }
 module.exports={compare,running};
-if (require.main===module) compare(process.argv[2],running(process.argv[2],4));
+if (require.main===module) {
+  // 台の数は必ず渡す(PR は8・夜は4)。決め打ちにすると、増えた台の照合表を見落とす
+  const [dir,total]=process.argv.slice(2);
+  assert.ok(/^[1-9]\d*$/.test(total||''),'台の数が要ります: node tools/site-shards.js <台ごとの結果の場所> <台の数>');
+  compare(dir,running(dir,Number(total)));
+}
