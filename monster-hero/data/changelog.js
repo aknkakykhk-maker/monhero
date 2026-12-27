@@ -49,6 +49,13 @@ const CHANGELOG = [
     ],
   },
   {
+    date: "2026-12-27 09:35", type:'fix', group:'rhythm', status:'new', helpId:'rhythm-multi', title:'マルチで曲を読めないと、しばらく入れなくなる不具合を直しました',
+    items:[
+      'マルチの公開ルームで、電波が弱くて曲を読み込めず、始まらないままルームへ戻ったときも、途中でやめた扱いになり、3分間入れなくなっていました。',
+      '曲を読み込めなかったときは、入れなくなる時間が付かないようになりました。',
+    ],
+  },
+  {
     date: "2026-12-27 03:55", type:'fix', group:'rhythm', status:'new', minor:true, helpId:'rhythm-dungeon', title:'ダンジョンの知らせと、曲名まわりなどの表示を直しました',
     items:[
       '■ダンジョン',
