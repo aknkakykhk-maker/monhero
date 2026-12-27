@@ -44,6 +44,7 @@ const REVIEWED = {
   '56-monhero-success-main.jsx|portal|1': 'outside モンヒロサクセスの育成の画面(画面いっぱいの枠で、中は縦・横・幅320で組み直す。モンヒロビートの中では開かない・tools/success/success-shoot.js が横844×390で確かめる・2026-11-12)',
   '56-monhero-success-manual.jsx|portal|1': 'outside モンヒロサクセスの手動の試合で技の一覧を出す窓(MsaTechSheet。高さは 78vh までで中は送れる・モンサクの試合の中でしか開かない・モンヒロビートの中では開かない・2026-12-04 r1204-047 で一覧に足した)',
   '56-monsuc-boutperf.jsx|portal|1': 'outside デバッグ設定の「モンサクの試合の重さ比べ」(画面いっぱいの枠で中は送れる。中身は試合の画面そのもの。横844×390 の写真で確かめた・モンヒロビートの中では開かない・2026-12-23)',
+  '81-debug-trials.jsx|portal|1': 'outside デバッグ設定の「画面の高さを測る」(画面の本当の下の端を測る板なので、回した器でなく body へ直に出す。横844×390 の写真で、数字・目盛り・閉じるが全部収まるのを確かめた・デバッグ設定の中でしか開かない・モンヒロビートの中では開かない・2026-12-27)',
   '56-monsuc-buff.jsx|portal|1': 'outside モンヒロサクセスの毎ターンの画面で、ひとときの状態のラベルを押したときの小さな説明の窓(育成の画面でしか開かない・高さ約220pxで横持ち390pxに収まる・モンヒロビートの中では開かない・2026-11-20 r1119-029)',
   '24-battle-fx.jsx|portal|1': 'outside バトルの演出',
   '24-battle-fx-boost-excutin.jsx|portal|1': 'outside バトルの演出(EXスキルのカットイン。24-battle-fx.jsx の TacticsExCutin の中からだけ出る)',
