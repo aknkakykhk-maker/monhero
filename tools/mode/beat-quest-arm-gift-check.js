@@ -81,7 +81,7 @@ const base = { mh_beat_quest_starter_v2: { v: 1, pick: 'Mocchi', joined: ['Tiger
     const r = boot(base); await r.store.load(); const n = r.sets.length; for (let no = 1; no <= 10; no++) r.script(no, 'before', true); r.script(3, 'after', true); eq([r.sets.length, S(r).arms.items.length], [n, 0], '読み返しでは何も書かない・増えない');
   }
   { const z = boot({ ...base, mh_beat_quest_weapons_v2: { items: [{ uid: 'o1', zz: 1 }] } }); await z.store.load(); await z.late({ cleared: [1, 2, 3] }); eq(z.val('mh_beat_quest_weapons_v2'), { items: [{ uid: 'o1', zz: 1 }] }, '前の武器に触れない'); }
-  { const app = part('60-app'), at = [...app.matchAll(/\/\^bq_ch\\d\+_ep\\d\+_\(([a-z|]+)\)\$\//g)].map((m) => m[1].split('|')); assert(at.length >= 2 && at.every((l) => l.includes('gift')), 'お話の画面が、受け取る場面を閉じた合図を返す');
+  { const app = part('60-app'), at = [...app.matchAll(/\/\^bq_ch\\d\+_ep\\d\+_\(([a-z0-9|]+)\)\$\//g)].map((m) => m[1].split('|')); assert(at.length >= 2 && at.every((l) => ["gift", "end1", "end2", "read"].every((k) => l.includes(k))), 'お話の画面が、受け取る場面を閉じた合図を返す');
     // お話の音(60-app.jsx の bq0MemoryRoute)は、番号の頭だけを見て全部の場面を拾う。閉じた合図を返す場面の名前を実際に当てて、1つも落とさない事を見る
     const re = /const bq0MemoryRoute = !bq0AudioRoute && \/(.+?)\/\.test\(/.exec(app), route = re && new RegExp(re[1]); assert(route && [...new Set(at.flat())].every((k) => route.test(`bq_ch1_ep1_${k}`)) && route.test('bq_ch1_ep1') && !route.test('kiki_ep1_gift'), '受け取る場面でも、お話の音を読む'); }
   { // 品名(r1226-295): お話の1本はお話の名前・種類の違う uid は使わない・Ⅰ〜Ⅲ の品名と重ならない
