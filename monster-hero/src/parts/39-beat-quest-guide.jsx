@@ -97,7 +97,7 @@ const BEAT_QUEST_TUTORIAL_STEPS = Object.freeze([
   { id: 'b1-go', t: (x) => `「${x.go || '攻撃する'}」を|押す`, tap: true, lock: true, also: 'b1-pick', sel: '[data-beat-quest-techs] ~ .bqv-options [data-beat-quest-go]:enabled', when: (c) => c.guide && c.ep === 1 && beatQuestCoachTurn(c) },
   // 敵の番: 何もしない(1つの数字) → 防御(幅) → 防御する
   { id: 'b2-idle', t: '「何もしない」を|押す', tap: true, lock: true, sel: '[data-beat-quest-guard-acts] [data-beat-quest-idle-pick][aria-pressed="false"]', when: (c) => c.guide && c.ep === 1 && beatQuestCoachTurn(c) },
-  { id: 'b2-num', t: '何もしないと、|この数字を|そのまま受けます', read: true, sel: '.bqv-camp:has([data-beat-quest-idle-pick][aria-pressed="true"]) .bqp-next.now', when: (c) => c.guide && c.ep === 1 && beatQuestCoachTurn(c) && c.seen.includes('b2-idle') },
+  { id: 'b2-num', t: '何もしないと、|この数字を|そのまま受けます', read: true, sel: '.bqv-camp:has([data-beat-quest-idle-pick][aria-pressed="true"]) [data-beat-quest-hurt]', when: (c) => c.guide && c.ep === 1 && beatQuestCoachTurn(c) && c.seen.includes('b2-idle') },
   { id: 'b2-guard', t: '「防御」を|押す', tap: true, lock: true, sel: '[data-beat-quest-guard-pick][aria-pressed="false"]', when: (c) => c.guide && c.ep === 1 && beatQuestCoachTurn(c) && c.seen.includes('b2-idle') },
   { id: 'b2-go', t: '「防御する」を|押す', tap: true, lock: true, sel: '[data-beat-quest-guard]', when: (c) => c.guide && c.ep === 1 && beatQuestCoachTurn(c) && c.seen.includes('b2-idle') },
   // 起きたら止めて教える物(hold)。倍率と割合は、計算の表の値から出す
@@ -131,7 +131,10 @@ const BEAT_QUEST_TUTORIAL_STEPS = Object.freeze([
   { id: 'hate', one: true, t: () => (beatQuestCoachWide() ? '敵が|次に狙う|仲間です。||活躍した|仲間ほど、|狙われます' : '火の印が|多い仲間ほど、||敵に|狙われます'), read: true, near: 3, sel: '[data-beat-quest-mem] [data-beat-quest-hate],.bqp-wide .bqp-next img', when: (c) => c.first && c.ep >= 4 && beatQuestCoachAlly(c) && beatQuestCoachHits(c) >= 1 && c.b.members.length >= 2 && (c.b.hate || []).some((h) => beatQuestHateLevel(h) >= 1) },
   { id: 'cover', one: true, t: 'ほかの仲間の|ダメージを、||代わりに|受ける技です', read: true, sel: '[data-beat-quest-techs] .bqv-tech[data-bq-cover]', when: (c) => c.first && c.ep >= 3 && beatQuestCoachAlly(c) && c.b.members.length >= 2 && beatQuestCoachSelected('[data-bq-cover]', c) },
   { id: 'weaken', one: true, t: '敵を|弱らせる|技です。||印が付いている間、|効きます', read: true, sel: '[data-beat-quest-techs] .bqv-tech[data-bq-tone="debuff"]', when: (c) => c.first && c.ep >= 3 && beatQuestCoachAlly(c) && beatQuestCoachSelected('[data-bq-tone="debuff"]', c) },
-  { id: 'kill-able', one: true, t: '撃破可能||その技で|倒せます', read: true, sel: '.bqp-pred.kill em', when: (c) => c.ep >= 2 && c.ep <= 3 && beatQuestCoachAlly(c) && c.b.log.length >= 1 }, // 第1話はクリティカルと EX を先に教える(表 SHIKUMI-HYOU.md)
+  // 大技の構え(第7話から・r1226-319・359)。構えた番に印を指す → 受け止められる技があれば、その技を選ぶ所まで
+  { id: 'brace', t: '敵が構えました。|次は大技です。||守りの技か、|弱らせる技で|受け止めます', read: true, near: 4, sel: '[data-beat-quest-hurt]:has([data-beat-quest-brace]),[data-beat-quest-brace]', when: (c) => c.first && beatQuestCoachTurn(c) && beatQuestBraceNow(c.b) },
+  { id: 'brace-tech', t: 'この技で、|受け止められます', tap: true, sel: '.bqv-tech[aria-pressed="false"]:enabled:has([data-beat-quest-tech-brace])', when: (c) => c.first && beatQuestCoachTurn(c) && c.seen.includes('brace') && beatQuestBraceNow(c.b) && !beatQuestBraceReady(c.b) },
+  { id: 'kill-able', one: true, t: '「撃破」と|出たら、||倒せる|チャンスです', read: true, sel: '[data-beat-quest-pred] [data-beat-quest-kill]', when: (c) => c.ep >= 2 && c.ep <= 3 && beatQuestCoachAlly(c) && c.b.log.length >= 1 }, // 第1話はクリティカルと EX を先に教える(表 SHIKUMI-HYOU.md)
   { id: 'ex-full', t: 'EX が満タン。|押すと|撃てます', tap: true, sel: '[data-beat-quest-ex-pick]', when: (c) => beatQuestCoachTurn(c) && !(c.guide && c.ep === 1) },
   // 合体技(r1226-344・347)。2体の EX が初めて一緒に満タンになった番: 2体とも押す → 撃つ
   { id: 'combo', t: '2体とも|押すと、|合体技！', tap: true, later: true, sel: '[data-beat-quest-ex-pick][aria-pressed="false"]', when: (c) => beatQuestCoachTurn(c) && beatQuestExReady(c.b).length >= 2 && beatQuestCoachExPicked() < 2 },
@@ -195,7 +198,7 @@ const beatQuestTutorialTarget = (sel, stepId, tapSel, full = false) => {
     const r = el.getBoundingClientRect(); if (!(r.width > 4 && r.height > 4 && r.bottom > 0 && r.top < window.innerHeight)) continue;
     // 演出などの上に重なった物に隠れていたら指さない(案内の枠と吹き出しは押せない作りなので、下の物が拾える)
     const x = Math.max(1, Math.min(window.innerWidth - 2, r.left + r.width / 2)), y = Math.max(1, Math.min(window.innerHeight - 2, r.top + Math.min(r.height / 2, 24)));
-    const top = document.elementFromPoint(x, y); if (top && !el.contains(top) && !top.contains(el) && !(['kill-able', 'b1-dmg', 'b2-num', 'hate'].includes(stepId) && el.closest('.bqp-field')?.contains(top)) && !(BEAT_QUEST_GUIDE_HOLD.id && el.closest('.mhqs,[data-bq-plain]')?.contains(top))) continue; // 予想の字・技の場面の字は押せない物なので、下の絵が拾われる
+    const top = document.elementFromPoint(x, y); if (top && !el.contains(top) && !top.contains(el) && !(['kill-able', 'b1-dmg', 'b2-num', 'hate', 'brace'].includes(stepId) && el.closest('.bqp-field')?.contains(top)) && !(BEAT_QUEST_GUIDE_HOLD.id && el.closest('.mhqs,[data-bq-plain]')?.contains(top))) continue; // 予想の字・技の場面の字は押せない物なので、下の絵が拾われる
     // 窓(技セットなど)の中の物を指すときは、案内を窓より手前に出す(dlg)
     let shown = beatQuestCoachRotated() ? beatQuestCoachRectOf(el) : r;
     // 結果の戦利品: 囲みは、送れる本文の見えている所まで。下の「受け取らない」を囲まない

@@ -821,7 +821,7 @@ const beatQuestTurnClose = () => BEAT_QUEST_STORE.update(() => ({ battle: null }
 const beatQuestTurnDone = async (result, quest) => {
   if (!quest || !quest.turn) return;
   if (quest.rush) { await beatQuestRushDone(result, quest); return; } // ビートラッシュ
-  let skip = false;
+  let skip = false, played = null; // played … この番に演奏した技と成績(いつもの成績の覚え書き)
   const ok = await BEAT_QUEST_STORE.update((s) => {
     // turnKey … 演奏を始めた番の印。もう先の番へ進んでいたら、この成績は当てない
     if (!s.battle || s.battle.over || (quest.turnKey && quest.turnKey !== beatQuestSceneKey(s.battle))) { skip = true; return null; }
@@ -837,6 +837,8 @@ const beatQuestTurnDone = async (result, quest) => {
     // 叩いている途中にノーツの光で見せた分(フィニッシュと合計の札が読む・39-beat-quest-battle.jsx)。合計は今の式のまま
     const lg = nb.log.length > s.battle.log.length ? nb.log[nb.log.length - 1] : null;
     const L = typeof BEAT_QUEST_TURN_LIVE === 'object' ? BEAT_QUEST_TURN_LIVE : null;
+    if (lg && tech && !act && Number.isFinite(lg.rate)) played = [mem, tech, lg.rate];
+    else if (lg && lg.k === 'foe' && !act && Number.isFinite(lg.q)) played = [null, null, lg.q, true]; // 防御の番
     if (lg && L && L.q === quest) { lg.nn = L.n; if (lg.k === 'ally') lg.nd = Math.max(0, Math.min(lg.v, Math.round(L.dealt))); }
     // 武器のわざを打った手は、その場で熟練を足す(段3・メインでもサブでも・閉じても残る)。武器のキーが読めていない時は足さない
     const wm = s.wok ? beatQuestWeaponsAddFromLog(s.weapons, nb.log.slice(s.battle.log.length)) : null;
@@ -844,6 +846,7 @@ const beatQuestTurnDone = async (result, quest) => {
     const res = beatQuestTurnResolve(s, beatQuestRunSettle(nb));
     return wm && wm.weapons !== s.weapons ? { ...res, weapons: wm.weapons, ...(wm.ups.length ? { wup: { n: ((s.wup && s.wup.n) || 0) + 1, ups: wm.ups } } : {}) } : res;
   });
+  if (ok && !skip && played) beatQuestUsualNote(...played);
   const lost = !skip && !ok; beatQuestTurnNote(lost, lost && quest.turnKey ? () => beatQuestTurnDone(result, quest) : null);
   beatQuestTurnAfter();
 };

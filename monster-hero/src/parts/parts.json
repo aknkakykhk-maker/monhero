@@ -637,6 +637,10 @@
       "role": "ビートクエストの武器の刻印の画面 BeatQuestAiScreen と、保存の窓口へ渡す所 beatQuestAiMoveGo(r1223-359・401)。計算は 39-beat-quest-arm-insc.jsx・見た目の決めは 39-beat-quest-gear-craft-ui.jsx の BQGC_CSS"
     },
     {
+      "file": "39-beat-quest-predict-ui.jsx",
+      "role": "ビートクエストのダメージ予測の札 BeatQuestDamageTag と、押すと開く詳しい窓 BeatQuestDamageSheet。いつもの成績の覚え書き mh_beat_quest_tech_rate_v1 の読み書き(r1226-342)。計算は 39-beat-quest-battle.jsx の beatQuestPredictAlly"
+    },
+    {
       "file": "39-beat-quest-perk-ui.jsx",
       "role": "ビートクエストの節目の能力を選ぶ・見直す画面 BeatQuestPerkScreen と、保存の窓口へ渡す所 beatQuestPerkGo(r1223-376・399・402)。表と計算は 39-beat-quest-talent.jsx。公開の印 BEAT_QUEST_PERK_ON(切)"
     },

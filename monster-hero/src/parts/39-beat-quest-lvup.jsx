@@ -13,7 +13,7 @@ const BEAT_QUEST_LVUP_T = Object.freeze({
   short: { g0: 120, fill: 300, lap: 60, rest: 280, hit: 120, title: 140, letter: 12, num: 360, st: 520, gap: 50, force: 680, roll: 220, end: 1400, out: 180 },
   still: { g0: 0, fill: 0, lap: 0, rest: 1100, hit: 0, title: 0, letter: 0, num: 0, st: 0, gap: 0, force: 0, roll: 0, end: 1700, out: 0 },
 });
-const BEAT_QUEST_LVUP_SE = Object.freeze({ gain: ['audio/se-bq-bit-coin.mp3', -4], tick: ['audio/se-bq-bit-note.mp3', -7], full: ['audio/se-bq-crit-ring.mp3', -6], done: ['audio/se-bq-bit-note.mp3', -3], rise: ['audio/se-bq-rise.mp3', -6], hit: ['audio/se-bq-boss-slam.mp3', -3], song: ['audio/se-su-levelup.mp3', -3], num: ['audio/se-bq-crit-ring.mp3', -8], stat: ['audio/se-bq-bit-note.mp3', -5], force: ['audio/se-su-levelup-s-2.mp3', -5] });
+const BEAT_QUEST_LVUP_SE = Object.freeze({ gain: ['audio/se-bq-bit-coin.mp3', 4], tick: ['audio/se-bq-bit-note.mp3', -7], full: ['audio/se-bq-crit-ring.mp3', -6], done: ['audio/se-bq-bit-note.mp3', -3], rise: ['audio/se-bq-rise.mp3', -6], hit: ['audio/se-bq-boss-slam.mp3', -3], song: ['audio/se-su-levelup.mp3', -3], num: ['audio/se-bq-crit-ring.mp3', -8], stat: ['audio/se-bq-bit-note.mp3', -5], force: ['audio/se-su-levelup-s-2.mp3', -5] });
 // 出し方: full ふつう / short 「演出」短く / still 動かさない(端末の「動きを減らす」・「演出」なし)
 const beatQuestLvupMode = () => (() => { try { if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return 'still'; } catch (_) { /* 読めない時は動かす */ } const f = beatQuestFxLen(); return f === 'none' ? 'still' : f === 'short' ? 'short' : 'full'; })();
 // 光の絵。動かさない時は光を描かないので、読まない

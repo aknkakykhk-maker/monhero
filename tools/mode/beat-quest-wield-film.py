@@ -1,9 +1,11 @@
 #!/usr/bin/env python3
+# --se=0.1 … 効果音の口の大きさ / --bgm=audio/曲.mp3,始まりの秒,大きさ … 曲も入れる(どちらも設定の音量から mhVolumeCurve で出した数を渡す)
 # beat-quest-wield-shots.js --film で撮ったコマを、見出しと音つきの1本の動画にする(30コマ/秒)
 #   python3 tools/mode/beat-quest-wield-film.py 出力.mp4 '<フォルダ>|場面=見出し|場面=見出し' …
 import json,os,subprocess,sys,tempfile,array
 from PIL import Image,ImageDraw,ImageFont
 R=os.path.abspath(os.path.join(os.path.dirname(__file__),'../..'));F=ImageFont.truetype('/usr/share/fonts/truetype/wqy/wqy-zenhei.ttc',34);SR=44100;BAR=84
+MIX=dict(a[2:].split('=',1) for a in sys.argv[1:] if a.startswith('--'));sys.argv=[a for a in sys.argv if not a.startswith('--')]
 out=sys.argv[1];T=tempfile.mkdtemp();lst=[];ses=[];n=0;cache={}
 for a in sys.argv[2:]:
     d,*t=a.split('|');t=dict(x.split('=',1) for x in t)
@@ -19,6 +21,11 @@ for t,f,db,rate in ses:
     s=pcm(f);k=10**(db/20);o=max(0,int(t/30*SR))
     if not s: print('音が無い',f);continue
     for i in range(min(int(len(s)/rate),len(A)-o)): A[o+i]+=s[int(i*rate)]*k
+G=float(MIX.get('se',1))
+if G!=1: A=array.array('f',(v*G for v in A))
+if 'bgm' in MIX:
+    f,at,g=MIX['bgm'].split(',');s=pcm(f);o=int(float(at)*SR);g=float(g)
+    for i in range(min(len(A),len(s)-o)): A[i]+=s[o+i]*g
 p=max(abs(v) for v in A) or 1
 if p>.98: A=array.array('f',(v*.98/p for v in A))
 open(T+'/a.f32','wb').write(A.tobytes())

@@ -4,6 +4,8 @@
 //   node tools/mode/beat-quest-ep1-flow-check.js [--pick Mocchi|Tiger|Suezo] [--size 390x844] [--rate 0.6] [--resume] [--turn] [--out <フォルダ>] [--port 8991]
 //     --ep 2 --state <json> … 第2話から先を通す(前の話の後の保存から始める)/ --save <json> … 話を終えて地図へ戻った所の保存を残す(次の話の --state に渡す)
 //     --low … 2戦目で1度ガッツを3にして、「ガッツが足りない → ためる → 戻った」を通す
+//     --fast … ボスまでの敵のライフを1にして、ボスを早く見る(第7話から先)
+//     --brace … ボスの戦いの始めを4ラウンド目・敵の行動0回にして、大技の構えの案内を通す
 //     --both … 2戦目で1度、全員の EX を満タンにして、合体技の案内を通す
 //     --fx none|short … 技の演出を「なし」「短く」にして通す(「なし」は成績の字が出ないので、judge は出ない)
 //     --slow 6 … 端末の速さを6分の1にして通す(遅い端末でも、止めて教える説明が抜けないか)
@@ -21,7 +23,7 @@ const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/cs
 const WANT = { 1: ['b1-pick', 'b1-dmg', 'b1-go', 'judge', 'b2-idle', 'b2-num', 'b2-guard', 'b2-go', 'crit', 'crit-how', 'super', 'super-how', 'b3-wear', 'b3-arm', 'b3-go', 'b3-gauge', 'b3-ex', 'b3-fire', 'b3-last'],
   2: ['map-rec', 'next2-go', 'ep2-guts', ...(args.includes('--low') ? ['guts-low', 'guts-back'] : []), 'ep2-gift'],
   3: ['ep3-techs', 'next3-go', 'ep2-order', ...(args.includes('--both') ? ['combo', 'combo-fire'] : [])],
-  4: W > H ? [] : ['hate'] /* 横は、敵が1体だけを狙う番に出る */, 6: ['lap', 'cover', 'weaken'] }[EP] || [], FX = opt('--fx', ''); if (FX === 'none' && EP === 1) WANT.splice(WANT.indexOf('judge'), 1);
+  4: W > H ? [] : ['hate'] /* 横は、敵が1体だけを狙う番に出る */, 6: ['lap', 'cover', 'weaken'], 7: args.includes('--brace') ? ['brace', 'brace-tech'] : [] }[EP] || [], FX = opt('--fx', ''); if (FX === 'none' && EP === 1) WANT.splice(WANT.indexOf('judge'), 1);
 // --pick を付けない時は、相棒3体を並べて通す(成績は低め・途中で開き直す人も入れる)。検査で回すのはこの形
 if (!args.includes('--pick')) {
   const { spawn } = require('child_process'), RUNS = [['Mocchi', '390x844', '0.6'], ['Tiger', '844x390', '0'], ['Suezo', '320x568', '0.3', '--resume']];
@@ -64,7 +66,7 @@ if (!args.includes('--pick')) {
       if (st && st.hold && !document.querySelector('[data-bq-plain]')) { const body = R('[data-bq-body]'), num = R('.mhqs .hit-readout :is(.num,.critlbl)'); if (!body.length) clash.push('体の目印が無い'); if (body.some(([, x]) => num.some(([, y]) => hit(x, y, 8)))) clash.push('字が体に重なる'); if (num.some(([, x]) => x.left < 0 || x.right > innerWidth || x.bottom > innerHeight)) clash.push('字が切れる'); if (body.some(([, x]) => x.right > innerWidth + 12 || x.bottom > innerHeight + 4)) clash.push('体が切れる'); const quit = R('[data-beat-quest-guide-quit]')[0]; if (quit && br && hit(quit[1], br, 1)) clash.push('紙が「案内をやめる」に重なる'); }
       else if (st && st.tap && br) { if (R('.bqv-panel .bqv-tech:not(.rest) b>em').some(([e, x]) => (!at || !at.contains(e)) && hit(x, br))) clash.push('紙が技の名前に重なる'); const ar9 = c.querySelector('.mhbq-coach-arrow'), z = ar9 && ar9.getBoundingClientRect(); if (z && R('.bqx-p .fxs small').some(([, x]) => hit(x, { left: z.left + 8, right: z.right - 8, top: z.top, bottom: z.bottom }))) clash.push('矢印が成績に重なる'); }
       return { id, one: !!(st && st.one), read: !!(st && st.read), text: box ? box.innerText.replace(/\s+/g, ' ') : '', rr: rr && [rr.left + rr.width / 2, rr.top + rr.height / 2], bad: [out && '吹き出しがはみ出す', hide && '見えない', id && b && !(st && st.hold) && beatQuestCoachCue() && '「○○のターン」の札が残る', dim < 0.9 && `指す物が薄い ${dim.toFixed(2)}`, over && '吹き出しが指す物に重なる', ...clash].filter(Boolean).join('・'),
-        scene: document.querySelector('[data-beat-quest-scene],[data-beat-quest-ex-show],[data-bq-plain]') || beatQuestCoachCue() ? 1 : 0, cue: !!beatQuestCoachCue(), frozen: BEAT_QUEST_GUIDE_HOLD.id, step: b && b.run ? b.run.step : -1, over: b ? b.over || '' : 'none', ended: !!(b && b.run && b.run.ended), log: b ? b.log.length : 0, x: b ? b.members[0].x : 0, cleared: s.story.cleared.includes(EP), map: vis('[data-beat-quest-map-go]'),
+        scene: document.querySelector('[data-beat-quest-scene],[data-beat-quest-ex-show],[data-bq-plain]') || beatQuestCoachCue() ? 1 : 0, cue: !!beatQuestCoachCue(), round: b ? b.round : 0, brace: !!b && !b.over && beatQuestBraceNow(b), frozen: BEAT_QUEST_GUIDE_HOLD.id, step: b && b.run ? b.run.step : -1, over: b ? b.over || '' : 'none', ended: !!(b && b.run && b.run.ended), log: b ? b.log.length : 0, x: b ? b.members[0].x : 0, cleared: s.story.cleared.includes(EP), map: vis('[data-beat-quest-map-go]'),
         event: !!document.querySelector('[data-event-story]'), starter: vis('[data-beat-quest-starter-go]') || !!document.querySelector('[data-beat-quest-starter]'), resume: vis('[data-beat-quest-resume-yes]'), go: vis('[data-beat-quest-go]'), guard: vis('[data-beat-quest-guard]'), next: vis('[data-beat-quest-next],[data-beat-quest-result-next]'), giftGo: vis('[data-beat-quest-gift-go]'), wear: vis('[data-beat-quest-gift-wear]'), drop: vis('[data-beat-quest-drops] button') };
     }, EP);
     const press = (sel) => page.evaluate((q) => { const e = [...document.querySelectorAll(q)].find((x) => x.offsetParent && !x.disabled); if (e) e.click(); return !!e; }, sel);
@@ -75,11 +77,12 @@ if (!args.includes('--pick')) {
       const scene = () => !!document.querySelector('[data-beat-quest-scene],[data-beat-quest-ex-show],[data-bq-plain]'); await beatQuestTurnDone({ judgments: { MARVELOUS: marv, GREAT: great, MISS: miss }, fullCombo: false, cleared: true, precise: 0 }, { turn: true, techId }); for (let i = 0; i < 100 && !scene(); i++) await new Promise((r) => setTimeout(r, 50)); /* 技の場面が出るまで待つ(台が混むと遅れる。待たずに次を押すと、人には起きない順になる) */ return techId || 'foe'; }, [sel, RATE]);
     const got = [], bad = [], ones = {}, two = [], times = {}, t0 = Date.now(); let lastId = '', opened = 0, shots = 0, stuck = 0, held = '', turned = false, lowed = false, idle = false;
     await open();
-    for (let i = 0; i < 900 && Date.now() - t0 < 150000 * Math.max(1, SLOW / 2); i++) {
+    for (let i = 0; i < 900 && Date.now() - t0 < 260000 * Math.max(1, SLOW / 2); i++) {
       const s = await look(); if (args.includes('--trace')) console.log(`${Math.round((Date.now() - t0) / 100) / 10}s ${JSON.stringify(s)}`);
       if (args.includes('--turn') && !turned && s.go) { turned = true; await press('[data-rhythm-orientation-toggle]'); await page.waitForTimeout(700); continue; }
       if (s.cleared && !s.scene && (SAVE ? s.map : EP === 1 || !s.id)) break;
       if (args.includes('--low') && !lowed && s.step === 1 && !s.scene && !s.over && (s.go || s.guard)) { await page.evaluate(() => BEAT_QUEST_STORE.update((x) => ({ battle: { ...x.battle, members: x.battle.members.map((m) => ({ ...m, guts: 3, x: 0 })) } }))); await page.waitForTimeout(400); lowed = await page.evaluate(() => { const b = BEAT_QUEST_STORE.get().battle; return !!b && b.run.step === 1 && b.members.every((m) => m.guts <= 12); }); /* 戦いの切り替えと重なって消えた時は、もう一度 */ continue; }
+      if (args.includes('--brace') && !lowed && s.step === 2 && !s.scene && !s.over && (s.go || s.guard)) { await page.evaluate(() => BEAT_QUEST_STORE.update((x) => ({ battle: { ...x.battle, round: 4, foe: { ...x.battle.foe, acts: 0 } } }))); await page.waitForTimeout(400); lowed = await page.evaluate(() => { const b = BEAT_QUEST_STORE.get().battle; return !!b && b.run.step === 2 && beatQuestBraceNow(b); }); continue; }
       if (args.includes('--both') && !lowed && s.step === 1 && !s.scene && !s.over && (s.go || s.guard)) { await page.evaluate(() => BEAT_QUEST_STORE.update((x) => ({ battle: { ...x.battle, members: x.battle.members.map((m) => ({ ...m, x: 100 })) } }))); await page.waitForTimeout(400); lowed = await page.evaluate(() => { const b = BEAT_QUEST_STORE.get().battle; return !!b && b.run.step === 1 && b.members.every((m) => m.x >= 100); }); /* 戦いの切り替えと重なって消えた時は、もう一度 */ continue; }
       if (s.id) {
         if (s.id !== lastId) { lastId = s.id; await page.waitForTimeout(450); continue; } // 出てすぐは押さない(人が読む間)
@@ -99,7 +102,7 @@ if (!args.includes('--pick')) {
       if (!s.over && (s.go || s.guard)) { await page.evaluate(() => new Promise((done) => { let n = 0; const id = setInterval(() => { if (++n >= 4) { clearInterval(id); done(); } }, 200); })); /* 案内の見回り(0.2秒ごと)が、同じ画面の中で何度か回るまで待つ */ { const n = await look(); if (n.id || n.scene) continue; } }
       if (!s.over && await press('[data-beat-quest-rest]')) { await page.waitForTimeout(400); continue; }
       if (EP > 1 && !s.over && await press('[data-beat-quest-ex-fire]')) { await page.waitForTimeout(400); continue; }
-      if (!s.over && (s.go || s.guard)) { await perform('[data-beat-quest-go],[data-beat-quest-guard]'); times[s.step] = (times[s.step] || 0) + 1; await page.waitForTimeout(250); continue; }
+      if (!s.over && (s.go || s.guard)) { if (args.includes('--fast') && s.step < 2) await page.evaluate(() => BEAT_QUEST_STORE.update((x) => ({ battle: { ...x.battle, foe: { ...x.battle.foe, hp: 1 } } }))); await perform('[data-beat-quest-go],[data-beat-quest-guard]'); times[s.step] = (times[s.step] || 0) + 1; await page.waitForTimeout(250); continue; }
       if ((EP > 1 || SAVE) && !idle) { idle = true; await page.evaluate(() => new Promise((done) => { let n = 0; const id = setInterval(() => { if (++n >= 4) { clearInterval(id); done(); } }, 200); })); /* 案内の見回り(0.2秒ごと)が、同じ画面の中で何度か回るまで待つ */ continue; } idle = false; // 案内は少し遅れて出るので、1度待ってから
       if (EP > 1 || SAVE) { // 話の外の画面(結果・戦利品・装備・地図・入口)。人と同じに、出ている先へ進むボタンを1つ押す
         const hit = await page.evaluate(() => { const v = (q) => [...document.querySelectorAll(q)].find((x) => x.offsetParent && !x.disabled), by = (re, root = document) => [...root.querySelectorAll('button')].find((x) => x.offsetParent && !x.disabled && re.test((x.innerText || '').trim()));
