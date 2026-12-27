@@ -185,6 +185,8 @@ const STATES = [
     await page.context().close();
     const p1 = await open(size, true, true); await put(p1, STATES[0]); await shot(p1, size, 'first'); const m1 = await p1.evaluate(measure);
     check(`② ${size} 初めての人: 主は「2人を見る」・部屋と遊び方`, !m1.bad.length && m1.go === '2人を見る' && await p1.locator('[data-lfn-first] [data-assistant-life-guide-open]').count() === 1 && await p1.locator('[data-lfn-photo]').count() === 0, m1.bad.join(' / '));
+    await put(p1, STATES.find(x => x[0] === 'solo-home')); await shot(p1, size, 'first-solo'); const m2 = await p1.evaluate(measure), t2 = await p1.evaluate(() => ({ go: document.querySelector('[data-alu-go]').textContent, card: (document.querySelector('[data-lfn-first] .lfn-photo') || {}).textContent || '', cut: [...document.querySelectorAll('[data-lfn-first] .lfn-photo small')].some(e => e.scrollWidth > e.clientWidth + 1) }));
+    check(`② ${size} 初めての人・1人: 話すだけで仲良し度が上がるとは書かない(上がるのは「おしゃべりする」)`, !m2.bad.length && t2.go === 'あつと話す' && /初めての会話/.test(t2.card) && /おしゃべりすると仲良し度が上がります/.test(t2.card) && !t2.cut, `${t2.go} / ${t2.card}${t2.cut ? ' / 字が切れる' : ''} ${m2.bad.join(' / ')}`);
     await p1.locator('[data-assistant-life-guide-open]').click(); await p1.locator('[data-assistant-life-typed-guide]').waitFor({ timeout: 4000 }).catch(() => {});
     check(`③ ${size} 初めての人: 遊び方 → 見かたの窓`, await p1.locator('[data-assistant-life-typed-guide]').count() === 1); await p1.context().close();
     const p0 = await open(size, false); await p0.waitForTimeout(1500); const was = await p0.evaluate(LOADED, STORES), unread = was.filter(n => !stores.includes(n));

@@ -40,7 +40,7 @@
 //                            (公開の印の一覧 RELEASE_FLAGS には登録しない。登録の無い印は、いつも切として扱われる)
 const CHANGELOG = [
   {
-    date: "2026-12-27 13:27", type:'update', group:'assistant', title:'助手ライフの会話を見終わると、写真が出ます', status:'new', releaseFlag:'assistantLifeNowTalk',
+    date: "2026-12-27 14:33", type:'update', group:'assistant', title:'助手ライフの会話を見終わると、写真が出ます', status:'new', releaseFlag:'assistantLifeNowTalk',
     items:[
       '見終わると、いま見た助手たちが、その場所を背景にした写真になって出ます。上がった友情と、次の写真まであといくつかも、同じ画面で分かります。',
       '会話の間は、台詞に合わせて助手の表情が変わります。話している助手が明るく出るので、だれの台詞か分かりやすくなりました。',

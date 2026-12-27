@@ -121,7 +121,7 @@ function AssistantLifeNowHouse({ land, life, ids, metSet, look, peerSt, nameOf, 
   const seen = cast.kind === 'group' && !unwatched.length;
   const main = cast.kind === 'group' ? { label: seen ? '次の時間に見られます' : `${count}人を見る`, gain: seen ? '' : '友情+', on: onWatch, off: seen, act: 'watch' }
     : one && cast.distant ? { label: 'いまは声が届きません', gain: '', off: true, act: 'talk' } // 部屋の「話す」と同じ決まり(けんかで距離をおいている間は話せない)
-    : one ? { label: cast.sleep ? 'そっと話しかける' : `${nameOf(one)}と話す`, gain: '仲良し度+', on: () => onInvite(one), act: 'talk' }
+    : one ? { label: cast.sleep ? 'そっと話しかける' : `${nameOf(one)}と話す`, gain: '', on: () => onInvite(one), act: 'talk' } // 話すだけでは仲良し度は上がらない(上がるのは、続きの「おしゃべりする」。r1226-195)
       : { label: 'みんなの部屋', gain: '', on: () => setView('rooms'), act: 'rooms' };
   const goBtn = <PlateButton tone="pink" wide className="lfn-go" disabled={!!main.off} gain={main.gain} onClick={main.on} data-alu-go data-assistant-life-today-act={main.act}>{main.label}</PlateButton>;
   const toRooms = <PlateButton thin wide onClick={() => setView('rooms')} data-lfn-rooms>みんなの部屋</PlateButton>;
@@ -158,7 +158,7 @@ function AssistantLifeNowHouse({ land, life, ids, metSet, look, peerSt, nameOf, 
         {note ? <p className="lfn-note" data-assistant-life-note>{note}</p> : null}
         {first ? (<>
           {cast.kind === 'empty' ? null : <div className="lfn-photo"><span className="hd"><b>{one ? '初めての会話' : '初めての掛け合い'}</b><em>{main.gain}</em></span>
-            <small>{one ? `${nameOf(one)}との仲良し度が上がります` : `${count}人の友情が上がります`}</small></div>}
+            <small>{one ? 'おしゃべりすると仲良し度が上がります' : `${count}人の友情が上がります`}</small></div>}
           {goBtn}
           <div className="lfn-row">{main.act === 'rooms' ? null : toRooms}<PlateButton thin wide onClick={onGuide} data-assistant-life-guide-open>遊び方</PlateButton></div>
         </>) : (<>
