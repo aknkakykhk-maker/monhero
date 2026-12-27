@@ -127,6 +127,12 @@ const beatQuestExPartsOf = (st, go) => {
   const pick = (parts, i) => parts.filter(([k]) => !(team.includes(i) && ((aid && (k === 'hit' || k === 'counter')) || (k === 'bare' && has('unbare')) || (k === 'cost' && has('free')))));
   return { hit, team, pick, of: (i) => { const m = st.members[i], X = beatQuestExOf(m.sp); return pick(m.xt ? [...X.parts, ...X.plus] : X.parts, i); } };
 };
+// 部品1つを、成績 q の時に本当に効く大きさにする(beatQuestExRun と同じ倍率と上限)。撃った後の効果の板(39-beat-quest-fx-board.jsx)が使う
+const beatQuestExAt = (p, q) => {
+  const g = beatQuestArmGrade(q), R = BEAT_QUEST_EX_RULE, C = BEAT_QUEST_ARM_CAPS, two = { guts: 100, heal: 1, shield: Infinity, atk: Infinity, take: R.takeMax, crit: R.critMax, regen: Infinity, gutsRegen: Infinity, back: 1, bolt: Infinity }, one = { revive: 1, cover: C.cover, foeTaken: Infinity, foeAtk: R.takeMax, flinch: C.stagger, stage: Infinity, wall: C.wall, relay: Infinity, bloom: Infinity };
+  const at = Object.hasOwn(two, p[0]) ? 2 : Object.hasOwn(one, p[0]) ? 1 : 0; if (!at) return p;
+  const v = Math.min((at === 2 ? two : one)[p[0]], p[at] * g), out = [...p]; out[at] = ['guts', 'crit', 'gutsRegen', 'stage'].includes(p[0]) ? Math.round(v) : v; return out;
+};
 // 部品の並びを、成績 q の時の数字の文にする(一撃のダメージは、撃った結果の方に出す)。同じ効果が2つある時は、戦いと同じく「大きさ × 残り」が上の方だけ
 const beatQuestExSay = (parts, q) => {
   const g = beatQuestArmGrade(q), R = BEAT_QUEST_EX_RULE, pc = (v) => `${Math.round(v * 100)}%`, W = { me: '', all: '全員の', mates: 'ほかの味方の', weak: '最も弱った味方の', we: '合体した味方の' }, t = (n) => `（${n}ラウンド）`, put = new Map();

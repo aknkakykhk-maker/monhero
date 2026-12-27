@@ -39,10 +39,12 @@ const beatQuestFxRowOf = (p) => {
   }
 };
 // 1回の EX の記録から行を作る。合体技は合体技の分、単発はその子の EX の分(真EX は足した分も)
+//   大きさは、ためた時の成績(xq)の段で変わる。撃つ前の窓(beatQuestExSay)・本当に効く数と同じ数を出す。合体技は、合体した子の平均
 const beatQuestFxRows = (b, log) => {
   const c = log.combo ? BEAT_QUEST_COMBOS.find((x) => x.id === log.combo) : null, at = (log.team && log.team.length ? log.team : log.list.map((x) => x.i)), alive = b.members.map((m, i) => i).filter((i) => b.members[i].hp > 0 || at.includes(i));
   const parts = c ? c.parts.map((p) => [p, at]) : log.list.flatMap((x) => { const X = beatQuestExOf(b.members[x.i].sp); return X ? [...X.parts, ...(x.best ? X.plus : [])].map((p) => [p, [x.i]]) : []; });
-  return parts.map(([p, me]) => { const r = beatQuestFxRowOf(p); if (!r) return null; const to = r.who === 'foe' ? [] : r.who === 'all' ? alive : r.who === 'mates' ? alive.filter((i) => !me.includes(i)) : r.who === 'weak' ? [] : me; return { ...r, ...(p[0] === 'relay' && me.length > 2 ? { what: '続けて撃つ仲間の技' } : {}), to }; }).filter(Boolean).slice(0, 6);
+  const q = (me) => me.reduce((n, i) => n + (Number.isFinite(b.members[i].xq) ? b.members[i].xq : BEAT_QUEST_EX_RULE.bossRate), 0) / Math.max(1, me.length);
+  return parts.map(([p, me]) => { const r = beatQuestFxRowOf(beatQuestExAt(p, q(me))); if (!r) return null; const to = r.who === 'foe' ? [] : r.who === 'all' ? alive : r.who === 'mates' ? alive.filter((i) => !me.includes(i)) : r.who === 'weak' ? [] : me; return { ...r, ...(p[0] === 'relay' && me.length > 2 ? { what: '続けて撃つ仲間の技' } : {}), to }; }).filter(Boolean).slice(0, 6);
 };
 const BEAT_QUEST_FXB_ICON = Object.freeze({ up: 'M12 3l8 9h-5v9H9v-9H4z', down: 'M12 21l-8-9h5V3h6v9h5z', guts: 'M14 2L4 14h6l-2 8 11-13h-7z', life: 'M12 21C5 16 2 12 2 8a5 5 0 0 1 10-2 5 5 0 0 1 10 2c0 4-3 8-10 13z', guard: 'M12 2l9 3v7c0 5-4 8.5-9 10-5-1.5-9-5-9-10V5z', stop: 'M7 3h10l5 5v8l-5 5H7l-5-5V8zM7 10v4h10v-4z' });
 const BQFB_CSS = `

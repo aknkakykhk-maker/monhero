@@ -35,6 +35,9 @@ const EXEMPT = new Map([
   ['bgm-nv-forgotten-tombs.mp3', 'クリスマスの事件簿の中だけで流す(2026-12-08 社長「BGMアレンジには入れない」)'],
   ['bgm-nv-insistent.mp3', 'クリスマスの事件簿の中だけで流す(2026-12-08 社長「BGMアレンジには入れない」)'],
   ['bgm-nv-iswear.mp3', 'クリスマスの事件簿の中だけで流す(2026-12-08 社長「BGMアレンジには入れない」)'],
+  ['bgm-first-clash.mp3', '公開前のビートクエストの戦いの曲(BGM_UNRELEASED_TRACKS。公開する時に BGM_TRACKS へ移す)'],
+  ['bgm-titans-march.mp3', '公開前のビートクエストの戦いの曲(BGM_UNRELEASED_TRACKS)'],
+  ['bgm-fatebreaker.mp3', '公開前のビートクエストの戦いの曲(BGM_UNRELEASED_TRACKS)'],
   ['bgm-heroes-horizon-title.mp3', 'タイトル画面で流す時だけの軽い版(2026-12-26 社長 r1223-918)。元の曲は一覧にある(下の A2 で見張る)'],
 ]);
 const files = fs.readdirSync(path.join(root, 'monster-hero/audio')).filter((f) => /^bgm-.*\.mp3$/.test(f));
