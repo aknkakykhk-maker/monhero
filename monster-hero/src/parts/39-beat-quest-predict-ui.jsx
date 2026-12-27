@@ -157,7 +157,7 @@ const BEAT_QUEST_DAMAGE_CSS = `
 /* 札: 味方や敵の札と同じ、手で描いた木の板。右下の角のめくれと下の影で、押せる形にする */
 .bqv-camp .bqd-tag{right:6px;bottom:calc(var(--pb) + 3px);box-sizing:border-box;width:auto;max-width:62cqw;min-width:min(200px,56cqw);min-height:44px;display:grid;grid-template-columns:auto auto;align-items:center;justify-content:space-between;gap:4px 8px;margin:0;padding:5px 11px 7px;border:0;border-radius:0;font-family:inherit;text-align:right;cursor:pointer;pointer-events:auto;
  background:none;border-image:url('images/ui/beat-quest-battle/battle-prediction.png') 24 fill / 12px / 0 stretch;filter:drop-shadow(0 3px 0 #1a100a)}
-.bqv-camp .bqd-tag.def{border-image-source:url('images/ui/beat-quest-battle/battle-threat.png')}
+.bqv-camp .bqd-tag.def{max-width:72cqw;border-image-source:url('images/ui/beat-quest-battle/battle-threat.png')}
 .bqv-camp .bqd-tag:disabled{cursor:default;opacity:1;color:#fff}
 .bqv-camp .bqd-tag:enabled::after{content:'';position:absolute;right:5px;bottom:4px;border:5px solid;border-color:transparent #e8c98a #e8c98a transparent}
 .bqv-camp .bqd-tag:enabled:active{transform:translateY(3px);filter:none}
@@ -223,7 +223,7 @@ const BEAT_QUEST_DAMAGE_CSS = `
 @container bqcamp (max-width:359px){.bqd-sheet .ticks i:first-child{display:none}.bqd-sheet.many dd{gap:3px}.bqd-sheet.many dd b{font-size:13px}}
 /* 狭い・低い画面: 敵の足に掛けないように、少し小さく */
 @container bqcamp (max-height:655px) and (max-aspect-ratio:1/1){.bqv-camp .bqd-tag{right:3px;bottom:4px;padding:3px 9px 5px;--pd:20px;gap:3px 6px;min-width:168px}.bqd-tag .g em{font-size:12px}}
-@container bqcamp (min-aspect-ratio:1/1){.bqv-camp .bqd-tag{right:var(--fr);bottom:4px;max-width:46cqw;padding:3px 11px 5px;--pd:21px;gap:3px 8px}.bqd-tag .g em{font-size:13px}
+@container bqcamp (min-aspect-ratio:1/1){.bqv-camp .bqd-tag{right:var(--fr);bottom:4px;max-width:46cqw;padding:3px 11px 5px;--pd:21px;gap:3px 8px}.bqv-camp .bqd-tag.def{max-width:52cqw}.bqd-tag .g em{font-size:13px}
  .bqv-camp .bqv-notes-sheet:has(.bqd-sheet){width:min(100%,700px)}.bqd-sheet{display:grid;grid-template-columns:1.1fr 1fr;grid-template-rows:auto auto auto 1fr;column-gap:20px}.bqd-sheet .nm{grid-column:1/-1}.bqd-sheet .lives{grid-column:2;grid-row:2/4;align-content:start}.bqv-camp .bqd-sheet .say{grid-column:1;grid-row:2;margin-top:2px}.bqd-sheet .big{grid-column:1;grid-row:3/5}.bqd-sheet dl{grid-column:2;grid-row:4;margin:6px 0 0}
  .bqd-sheet.many .lives{grid-row:2/6}.bqd-sheet.many .big{grid-row:3}.bqd-sheet.many dl{grid-column:1;grid-row:4}}
 `;
