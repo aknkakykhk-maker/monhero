@@ -4,7 +4,7 @@
 const fs=require('node:fs');
 const path=require('node:path');
 const assert=require('node:assert/strict');
-const {open,mount,probe,advance,bot,capture,lifetime,launch,hash}=require('./beat-light');
+const {open,ready,mount,probe,advance,bot,capture,lifetime,launch,hash}=require('./beat-light');
 const {STEP_INIT}=require('./lib/rhythm-play-session');
 
 async function play(browser,root,out,w,h){
@@ -31,33 +31,28 @@ async function play(browser,root,out,w,h){
       console.error(w,key,state.time,memory.px,memory.resources.deleted,memory.renderer);
     }
     const full=!!process.env.LONG;
+    const cfg={id:'almagest',diff:'HELL',style:'ECLIPSE',view:true,preset:full?'STANDARD':'FULL'};
+    const info=await mount(page,cfg);
     const count=full?3:1;
-    for(let j=0;j<count;j++){
+    for(let j=0;j<=count;j++){
       if(j){
-        await page.evaluate(async()=>{
-          const v=window.__mhStep;
-          window.beatRoot.render(null);
-          for(let i=0;i<5;i++)await v.frame(100);
+        await page.evaluate(()=>{
+          // 結果から実際の再演奏ボタンを通る。画面や描画器の破棄はアプリに任せる。
           window.playing=false;
           window.beatResult=null;
           window.__botRect=null;
-          window.__mhStep.seed=12345;
+          window.__mhStep.song=0;
+          const retry=document.querySelector('[data-rhythm-result-retry]');
+          if(!retry||retry.disabled)throw Error('再演奏できません');
+          retry.click();
         });
       }
-      const cfg={id:'almagest',diff:'HELL',style:'ECLIPSE',view:true,preset:full?'STANDARD':'FULL'};
-      const info=await mount(page,cfg);
-      await page.evaluate(async()=>{
-        const v=window.__mhStep;
-        for(let i=0;i<45&&!window.playing;i++){
-          await v.frame(250);
-          v.song=0;
-          await new Promise(v.real.raf);
-        }
-        if(!window.playing)throw Error('演奏が始まりません');
-      });
+      await ready(page,250);
       await bot(page);
       await advance(page,12);
       await shot(j+'-start');
+      assert(data[j+'-start'].memory.active&&data[j+'-start'].memory.renderer,'再演奏の描画器がありません');
+      if(j===count)break;
       if(!full){
         await advance(page,120);
         const t=await page.evaluate(async()=>{

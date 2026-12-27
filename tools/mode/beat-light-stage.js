@@ -5,6 +5,8 @@ const fs=require('node:fs');
 const path=require('node:path');
 const assert=require('node:assert/strict');
 const {chromium}=require('playwright');
+// 「派手」の定常区間でも測る。レーザー・ペンライトは「ライブ」にだけある。
+const steady=process.env.STEADY==='1';
 
 async function setup(page,root){
   const text=fs.readFileSync(path.join(root,'monster-hero/src/parts/30-rhythm-play.jsx'),'utf8');
@@ -42,11 +44,11 @@ async function setup(page,root){
       stage.draw({w,h,scale,timeMs:t,artA,fx,tier:1,sparks,
         live:live?{beats:t/500,bar:4,pulse:Math.exp(-(t%500)/240)}:null});
     };
-    window.run=()=>{
-      stage.setArt(art);
+    window.run=(steady,warm=false)=>{
+      if(!steady||warm)stage.setArt(art);
       draws=alloc=bytes=0;
       const start=performance.now();
-      for(let i=0;i<60;i++)frame(390,844,1,i*1000/30);
+      for(let i=0;i<60;i++)frame(390,844,1,(steady?2000:0)+i*1000/30,'MANY',!steady);
       const sent=performance.now();
       pull(false);
       return {draws,alloc,bytes,submitMs:+(sent-start).toFixed(3),totalMs:+(performance.now()-start).toFixed(3)};
@@ -78,7 +80,7 @@ async function setup(page,root){
       await page.route('**/*',r=>r.fulfill({contentType:'text/html',body:'<!doctype html>'}));
       await page.goto('https://stage.test/');
       await setup(page,dir);
-      await page.evaluate(()=>run());
+      await page.evaluate(s=>run(s,true),steady);
       players.push(page);
     }
     assert(players.length===1||players.length===2);
@@ -87,13 +89,13 @@ async function setup(page,root){
       const row=[];
       for(const k of players.keys()){
         const j=i%2?players.length-1-k:k;
-        row[j]=await players[j].evaluate(()=>run());
+        row[j]=await players[j].evaluate(s=>run(s),steady);
       }
       rounds.push(row);
     }
     const pixels=[];
     for(const p of players)pixels.push(await p.evaluate(()=>window.pixels()));
     assert.deepEqual(pixels[0],pixels.at(-1),'背景の画素差');
-    console.log(JSON.stringify({version:browser.version(),rounds,pixels:pixels[0]},null,2));
+    console.log(JSON.stringify({version:browser.version(),steady,rounds,pixels:pixels[0]},null,2));
   }finally{await browser.close();}
 })().catch(e=>{console.error(e);process.exitCode=1;});

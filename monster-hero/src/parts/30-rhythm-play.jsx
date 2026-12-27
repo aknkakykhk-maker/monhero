@@ -208,7 +208,7 @@ const rhythmCubicBezier=(x1,y1,x2,y2)=>{
   return x=>{if(x<=0)return 0;if(x>=1)return 1;let lo=0,hi=1,t=x;for(let i=0;i<20;i++){const v=at(x1,x2,t);if(Math.abs(v-x)<1e-5)break;if(v<x)lo=t;else hi=t;t=(lo+hi)/2;}return at(y1,y2,t);};
 };
 const rhythmStageEaseInOut=rhythmCubicBezier(.42,0,.58,1),rhythmStageEaseOut=rhythmCubicBezier(0,0,.58,1);
-const RHYTHM_STAGE_GL_DOTS=RHYTHM_STAGE_SPARKS.flatMap((layer,index)=>layer.dots.map(([x,y])=>[x/100,y/100,index]));
+const RHYTHM_STAGE_GL_DOTS=RHYTHM_STAGE_SPARKS.map(layer=>layer.dots.map(([x,y])=>[x/100,y/100]));
 const RHYTHM_STAGE_GL_BEAM_RGBA=RHYTHM_STAGE_BEAM_COLORS.map(color=>(color.match(/[\d.]+/g)||[]).map(Number));
 // ライブ背景「ライブ」(2026-09-27)で足すもの。ペンライトの2色(コンボの段ごと。CSS の --stage-c1 / --stage-c2 と同じ色味)と、
 // レーザー4本の出どころ(x,y は画面の割合)・向き(度。0が右・90が下)・首振りの幅、レーザーの色の順番
@@ -276,8 +276,13 @@ void main(){
   gl_FragColor=c;
 }`;
 // 光の粒1つを、粒のまわりの四角だけで描く(以前は画面の全画素で、粒28個との距離を毎回計算していた)。
-// uDot … 中心(CSS px)と四角の半径 / uLayer … 芯・中・端の半径と、層の濃さ(奥.55・手前.7)。重ね方は「上に重ねる」(乗算済みアルファ)
-const RHYTHM_STAGE_GL_SPARK_VS='attribute vec2 aPos;uniform vec2 uSize;uniform vec4 uDot;varying vec2 vL;void main(){vL=aPos*uDot.z;vec2 p=uDot.xy+vL;gl_Position=vec4(p.x/uSize.x*2.-1.,1.-p.y/uSize.y*2.,0.,1.);}';
+// uDots … 各粒の中心(CSS px)と四角の半径 / uLayer … 芯・中・端の半径と、層の濃さ(奥.55・手前.7)。重ね方は「上に重ねる」(乗算済みアルファ)
+// 折り返しで同じ粒が上下に出る場合も含めた、1層の最大数。
+const RHYTHM_STAGE_GL_DOT_MAX=2*Math.max(...RHYTHM_STAGE_SPARKS.map(layer=>layer.dots.length));
+const RHYTHM_STAGE_GL_SPARK_VS=`attribute vec3 aPos;uniform vec2 uSize;
+uniform vec3 uDots[${RHYTHM_STAGE_GL_DOT_MAX}];varying vec2 vL;
+void main(){vec3 d=uDots[int(aPos.z)];vL=aPos.xy*d.z;vec2 p=d.xy+vL;
+gl_Position=vec4(p.x/uSize.x*2.-1.,1.-p.y/uSize.y*2.,0.,1.);}`;
 const RHYTHM_STAGE_GL_SPARK_FS=`#ifdef GL_FRAGMENT_PRECISION_HIGH
 precision highp float;
 #else
@@ -302,8 +307,15 @@ const rhythmCreateStageGL=canvas=>{
   const prog=link(vs,fs),sparkProg=link(svs,sfs);
   if(!prog||!sparkProg)return null;
   gl.useProgram(prog);
-  const buf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,buf);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),gl.STATIC_DRAW);
-  gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);
+  // 先頭4頂点は背景用。その後ろは粒ごとに元の四角と同じ順の三角形2枚。
+  // 3成分目の粒番号は背景側の vec2 からは見えない。頂点は初回だけ送る。
+  const vertices=[-1,-1,0, 1,-1,0, -1,1,0, 1,1,0];
+  const dots=new Float32Array(RHYTHM_STAGE_GL_DOT_MAX*3);
+  for(let i=0;i<RHYTHM_STAGE_GL_DOT_MAX;i++){
+    vertices.push(-1,-1,i, 1,-1,i, -1,1,i, -1,1,i, 1,-1,i, 1,1,i);
+  }
+  const buf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,buf);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(vertices),gl.STATIC_DRAW);
+  gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,3,gl.FLOAT,false,0,0);
   const tex=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,tex);
   gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
   gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
@@ -311,7 +323,7 @@ const rhythmCreateStageGL=canvas=>{
   gl.disable(gl.BLEND);gl.disable(gl.DEPTH_TEST);gl.clearColor(0,0,0,0);
   const u={};['uSize','uRes','uArt','uStatic','uArtA','uFx','uMode','uBeamL','uBeamR','uBeamC','uBeamBox','uLive','uPulse','uBeats','uPenA','uPenB','uLas','uLasC','uPenKeep'].forEach(name=>{u[name]=gl.getUniformLocation(prog,name);});
   gl.uniform1i(u.uArt,0);gl.uniform1i(u.uStatic,1);
-  const su={};['uSize','uDot','uLayer'].forEach(name=>{su[name]=gl.getUniformLocation(sparkProg,name);});
+  const su={};['uSize','uDots','uLayer'].forEach(name=>{su[name]=gl.getUniformLocation(sparkProg,name==='uDots'?'uDots[0]':name);});
   // 動かない部分(ジャケット・暗幕)を焼いておく絵。大きさ・ジャケットの濃さ・ジャケットが変わったときだけ焼き直す
   const staticTex=gl.createTexture(),fbo=gl.createFramebuffer();let staticKey='',artVersion=0,staticW=0,staticH=0;
   gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,staticTex);
@@ -386,11 +398,20 @@ const rhythmCreateStageGL=canvas=>{
       // 3. 光の粒(奥の層 → 手前の層)。層の上半分と下半分に同じ並びがあるので、画面にかかる方だけ描く
       gl.useProgram(sparkProg);gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);
       gl.uniform2f(su.uSize,w,h);
-      for(const layer of sparks==='NONE'?[]:sparks==='FEW'?[1]:[0,1]){
+      for(let layer=0;layer<RHYTHM_STAGE_GL_DOTS.length;layer++){
+        if(sparks==='NONE'||(sparks==='FEW'&&layer!==1))continue;
         const spec=RHYTHM_STAGE_SPARKS[layer],end=spec.end,off=((timeMs/spec.duration)%1)*h;
         gl.uniform4f(su.uLayer,spec.core,spec.mid,end,spec.opacity);
-        for(const [x,y,index] of RHYTHM_STAGE_GL_DOTS){if(index!==layer)continue;
-          for(const cy of [y*h-off,y*h-off+h]){if(cy<-end-1||cy>h+end+1)continue;gl.uniform4f(su.uDot,x*w,cy,end+1,0);gl.drawArrays(gl.TRIANGLE_STRIP,0,4);}}
+        // 奥と手前で混ぜ方を変えず、同じ層の粒だけを元の順でまとめて送る。
+        let n=0;
+        for(const [x,y] of RHYTHM_STAGE_GL_DOTS[layer]){
+          const top=y*h-off;
+          for(let copy=0;copy<2;copy++){
+            const cy=copy?top+h:top;if(cy<-end-1||cy>h+end+1)continue;
+            dots[n++]=x*w;dots[n++]=cy;dots[n++]=end+1;
+          }
+        }
+        if(n){gl.uniform3fv(su.uDots,dots);gl.drawArrays(gl.TRIANGLES,4,n/3*6);}
       }
       // 4. 「ライブ」のペンライトと拍の頭の色み。足し算で重ねる(以前の min(c+光,1) と同じ)
       //    ペンライトは画面の上 16% には無い(pens() が0を返す)。その帯は色みだけの軽い処理で塗り、ペンライトの計算は下の帯だけにする

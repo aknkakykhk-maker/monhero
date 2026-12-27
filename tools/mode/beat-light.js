@@ -73,7 +73,10 @@ function probe() {
     };
   }
   wrap(HTMLCanvasElement.prototype,'getContext',function(type){
-    if(!seen.has(this)){seen.add(this);surfaces.push([new WeakRef(this),type]);}
+    if(!seen.has(this)){
+      if(this.hasAttribute('data-rhythm-stage-gl'))window.beatStageAt=performance.now();
+      seen.add(this);surfaces.push([new WeakRef(this),type]);
+    }
   });
   for(const [proto,names] of [
     [CanvasRenderingContext2D.prototype,['fill','stroke','fillRect','strokeRect','clearRect','fillText','strokeText','drawImage','putImageData']],
@@ -196,23 +199,50 @@ async function advance(page,n,dt=1000/60) {
   },[n,dt]);
 }
 
-async function prepare(browser,dir,cfg,w,h) {
+// 演奏の時計が同じでも、読み込み中に仮想時刻が進むと背景だけ先に動く。
+// 絵と演奏部品が揃うまでは時刻を固定。曲を進める前に、背景にも毎回同じ準備時間を与える。
+async function ready(page,dt=500){
+  await page.evaluate(async dt=>{
+    const v=window.__mhStep,begin=v.now;
+    for(let i=0;i<40;i++){
+      await v.frame(0);
+      await new Promise(v.real.raf);
+      if(RHYTHM_CANVAS_RENDERER.ready&&document.querySelector('[data-rhythm-play-area]')&&
+         window.__mhTestHooks?.__mhPerfRun?.()?.audio)break;
+    }
+    if(!RHYTHM_CANVAS_RENDERER.ready)throw Error('演奏画面を開けません');
+    await document.fonts.ready;
+    await Promise.all(Array.from(document.images,i=>i.decode().catch(()=>{})));
+    for(let i=0;i<12000/dt&&!window.playing;i++){
+      await v.frame(dt);
+      v.song=0;
+      await new Promise(v.real.raf);
+      // 道の出現は CSS の animationend で片付く。仮想のカウントダウンだけを
+      // 速めると、片方にだけ出現用の線が残り、同一版同士でも絵が揃わない。
+      const intro=document.querySelector('[data-rhythm-counting="1"] [data-rhythm-lane-intro]');
+      if(intro){
+        const lines=intro.getAnimations({subtree:true}).filter(a=>a.animationName==='mhRhythmLaneIntro');
+        if(lines.length){
+          await Promise.all(lines.map(a=>a.finished));
+          await new Promise(v.real.raf);
+          if(intro.isConnected)throw Error('道の出現が完了していません');
+        }
+      }
+    }
+    if(!window.playing)throw Error('開始できません '+document.body.innerText.slice(-100));
+    v.now=begin+12000;
+  },dt);
+}
 
+async function prepare(browser,dir,cfg,w,h,extraProbe) {
   const player=await open(browser,dir,w,h);
   const {page,context}=player;
   const cdp=player.cdp=await context.newCDPSession(page);
   await page.evaluate(probe);
+  if(extraProbe)await page.evaluate(extraProbe);
   await page.evaluate(require('./lib/rhythm-play-session').STEP_INIT);
   player.info=await mount(page,cfg);
-  await page.evaluate(async ()=>{
-    const V=window.__mhStep;
-    for(let i=0;i<40&&!window.playing;i++){
-      await V.frame(500);
-      V.song=0;
-      if(i%5===0)await new Promise(V.real.raf);
-    }
-    if(!window.playing)throw Error('開始できません '+document.body.innerText.slice(-180));
-  });
+  await ready(page);
   await page.evaluate(ms=>{
     const run=window.__mhTestHooks.__mhPerfRun();
     run.notes.forEach(n=>{if(n.timeMs<ms){n.done=true;n._rhythmCanvasSettled=true;}});
@@ -272,27 +302,33 @@ async function capture(player,out,key){
     }
     await new Promise(t.real.raf);
   });
+  const clock=await page.evaluate(()=>{
+    const t=window.__mhStep;
+    return {intro:!!document.querySelector("[data-rhythm-lane-intro]"),songMs:Math.round(t.song),elapsedMs:Math.round(t.now-1e6),
+      stageMs:window.beatStageAt==null?null:Math.round(t.now-window.beatStageAt)};
+  });
   const file=path.join(out,key+'.png');
   fs.mkdirSync(path.dirname(file),{recursive:true});
   const image=await page.screenshot({path:file,timeout:90000});
   const {data,info}=await require('sharp')(image).ensureAlpha().raw().toBuffer({resolveWithObject:true});
-  return {px:hash(data),size:[info.width,info.height]};
+  return {clock,px:hash(data),size:[info.width,info.height]};
 }
 async function lifetime(player){
   const {page,cdp}=player;
   // 強制回収は演奏区間の計時とは混ぜない。参照を握り続ける面だけを調べる。
   await cdp.send('HeapProfiler.collectGarbage');
-  return page.evaluate(()=>{
+  const {usedSize,backingStorageSize}=await cdp.send('Runtime.getHeapUsage');
+  return page.evaluate(heap=>{
     const surfaces=beatSizes();
     const live=surfaces.filter(([,w,h])=>w*h>0);
     return {
-      live:live.length,px:live.reduce((n,[,w,h])=>n+w*h,0),
+      ...heap,live:live.length,px:live.reduce((n,[,w,h])=>n+w*h,0),
       gl:live.filter(([t])=>t.includes('webgl')),
       resources:beatResources(),renderer:RHYTHM_CANVAS_RENDERER.ready,
       active:!!document.querySelector('[data-rhythm-play-area]'),
       status:window.__mhTestHooks.__mhPerfRun()?.finished?'終了':'演奏'
     };
-  });
+  },{heapMiB:+(usedSize/1048576).toFixed(3),backingBytes:backingStorageSize});
 }
 
 const songs=[
@@ -373,4 +409,4 @@ function launch(){
           '--host-resolver-rules=MAP * ~NOTFOUND','--enable-precise-memory-info']
   });
 }
-module.exports={open,mount,probe,advance,bot,capture,lifetime,launch,hash};
+module.exports={open,ready,prepare,mount,probe,advance,bot,capture,lifetime,launch,hash};

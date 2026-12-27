@@ -1,0 +1,459 @@
+{
+  "index": 0,
+  "version": "151.0.7922.34",
+  "cfg": {
+    "id": "almagest",
+    "diff": "HELL",
+    "from": 33500,
+    "style": "ECLIPSE",
+    "view": true,
+    "preset": "FULL"
+  },
+  "info": {
+    "durationMs": 99840,
+    "count": 613,
+    "sky": true,
+    "view": {
+      "tilt": true,
+      "view": true,
+      "clear": true
+    }
+  },
+  "initial": {
+    "textures": 170,
+    "deleted": 0,
+    "emptyTex": 3,
+    "emptyPx": 370516,
+    "upload": 167
+  },
+  "rows": [
+    [
+      {
+        "time": 34300,
+        "frames": 48,
+        "interval": [
+          233.324,
+          699.972,
+          1099.872
+        ],
+        "work": [
+          9.5,
+          29.3,
+          43.8
+        ],
+        "draws": {
+          "strokeText": 0,
+          "fillText": 0,
+          "clear": 96,
+          "drawImage": 6,
+          "clearRect": 6,
+          "fillRect": 0,
+          "stroke": 0,
+          "fill": 0,
+          "drawElements": 144,
+          "drawArrays": 3294
+        },
+        "attachedPx": 683646,
+        "livePx": 862097,
+        "taskMs": 13049.207,
+        "heapMiB": [
+          29.964,
+          31.141
+        ],
+        "gc": [
+          10,
+          61.024,
+          19.448
+        ],
+        "judgments": "cc20d753cd8ea95b8539eef3375d0952fae9c6391ca5a1b8b865c074107320ca"
+      },
+      {
+        "time": 34300,
+        "frames": 48,
+        "interval": [
+          283.3,
+          633.3,
+          816.7
+        ],
+        "work": [
+          7.2,
+          26.1,
+          44.8
+        ],
+        "draws": {
+          "strokeText": 0,
+          "fillText": 0,
+          "clear": 96,
+          "drawImage": 6,
+          "clearRect": 6,
+          "fillRect": 0,
+          "stroke": 0,
+          "fill": 0,
+          "drawElements": 144,
+          "drawArrays": 3000
+        },
+        "attachedPx": 683646,
+        "livePx": 862097,
+        "taskMs": 12417.956,
+        "heapMiB": [
+          29.783,
+          30.711
+        ],
+        "gc": [
+          10,
+          17.849,
+          5.45
+        ],
+        "judgments": "cc20d753cd8ea95b8539eef3375d0952fae9c6391ca5a1b8b865c074107320ca"
+      }
+    ],
+    [
+      {
+        "time": 35100,
+        "frames": 48,
+        "interval": [
+          233.2,
+          600,
+          666.64
+        ],
+        "work": [
+          11.5,
+          61.3,
+          67
+        ],
+        "draws": {
+          "strokeText": 21,
+          "fillText": 21,
+          "clear": 96,
+          "drawImage": 9,
+          "clearRect": 6,
+          "fillRect": 0,
+          "stroke": 0,
+          "fill": 0,
+          "drawElements": 149,
+          "drawArrays": 3372
+        },
+        "attachedPx": 685518,
+        "livePx": 898319,
+        "taskMs": 11643.599,
+        "heapMiB": [
+          32.631,
+          32.233
+        ],
+        "gc": [
+          14,
+          20.535,
+          3.609
+        ],
+        "judgments": "83fe87cd3006c34526ae41b2fbd3733549297f394f86362a93be0c321e1cd776"
+      },
+      {
+        "time": 35100,
+        "frames": 48,
+        "interval": [
+          216.7,
+          550,
+          716.638
+        ],
+        "work": [
+          8.4,
+          29.5,
+          53.2
+        ],
+        "draws": {
+          "strokeText": 21,
+          "fillText": 21,
+          "clear": 96,
+          "drawImage": 9,
+          "clearRect": 6,
+          "fillRect": 0,
+          "stroke": 0,
+          "fill": 0,
+          "drawElements": 149,
+          "drawArrays": 3074
+        },
+        "attachedPx": 685518,
+        "livePx": 898319,
+        "taskMs": 10581.705,
+        "heapMiB": [
+          31.02,
+          32.213
+        ],
+        "gc": [
+          7,
+          16.225,
+          10.454
+        ],
+        "judgments": "83fe87cd3006c34526ae41b2fbd3733549297f394f86362a93be0c321e1cd776"
+      }
+    ],
+    [
+      {
+        "time": 35900,
+        "frames": 48,
+        "interval": [
+          266.7,
+          566.7,
+          733.304
+        ],
+        "work": [
+          8.6,
+          28.4,
+          71.5
+        ],
+        "draws": {
+          "strokeText": 1,
+          "fillText": 1,
+          "clear": 96,
+          "drawImage": 9,
+          "clearRect": 6,
+          "fillRect": 0,
+          "stroke": 0,
+          "fill": 0,
+          "drawElements": 142,
+          "drawArrays": 3139
+        },
+        "attachedPx": 695270,
+        "livePx": 908071,
+        "taskMs": 11022.525,
+        "heapMiB": [
+          31.121,
+          31.507
+        ],
+        "gc": [
+          8,
+          26.843,
+          8.8
+        ],
+        "judgments": "b8ddfa9304577f2e4e196b7b4cd1a56ce8c61b2983d3d348826623b83ae064ea"
+      },
+      {
+        "time": 35900,
+        "frames": 48,
+        "interval": [
+          233.3,
+          616.7,
+          716.6
+        ],
+        "work": [
+          7.6,
+          27.4,
+          37.6
+        ],
+        "draws": {
+          "strokeText": 1,
+          "fillText": 1,
+          "clear": 96,
+          "drawImage": 9,
+          "clearRect": 6,
+          "fillRect": 0,
+          "stroke": 0,
+          "fill": 0,
+          "drawElements": 142,
+          "drawArrays": 2847
+        },
+        "attachedPx": 695270,
+        "livePx": 908071,
+        "taskMs": 11868.662,
+        "heapMiB": [
+          33.748,
+          31.577
+        ],
+        "gc": [
+          10,
+          44.705,
+          17.276
+        ],
+        "judgments": "b8ddfa9304577f2e4e196b7b4cd1a56ce8c61b2983d3d348826623b83ae064ea"
+      }
+    ],
+    [
+      {
+        "time": 36700,
+        "frames": 48,
+        "interval": [
+          150,
+          450.1,
+          550
+        ],
+        "work": [
+          4.1,
+          22.9,
+          25
+        ],
+        "draws": {
+          "strokeText": 0,
+          "fillText": 0,
+          "clear": 96,
+          "drawImage": 12,
+          "clearRect": 6,
+          "fillRect": 0,
+          "stroke": 0,
+          "fill": 0,
+          "drawElements": 96,
+          "drawArrays": 2978
+        },
+        "attachedPx": 695270,
+        "livePx": 908071,
+        "taskMs": 8120.41,
+        "heapMiB": [
+          32.019,
+          32.335
+        ],
+        "gc": [
+          7,
+          15.016,
+          7.148
+        ],
+        "judgments": "dfe10fe011623ef276703b1269ba730c52204bd18810750b5194cffde3ad7886"
+      },
+      {
+        "time": 36700,
+        "frames": 48,
+        "interval": [
+          166.7,
+          549.9,
+          866.632
+        ],
+        "work": [
+          3.4,
+          17.9,
+          21.1
+        ],
+        "draws": {
+          "strokeText": 0,
+          "fillText": 0,
+          "clear": 96,
+          "drawImage": 12,
+          "clearRect": 6,
+          "fillRect": 0,
+          "stroke": 0,
+          "fill": 0,
+          "drawElements": 96,
+          "drawArrays": 2686
+        },
+        "attachedPx": 695270,
+        "livePx": 908071,
+        "taskMs": 8799.093,
+        "heapMiB": [
+          32.896,
+          32.191
+        ],
+        "gc": [
+          6,
+          21.496,
+          11.092
+        ],
+        "judgments": "dfe10fe011623ef276703b1269ba730c52204bd18810750b5194cffde3ad7886"
+      }
+    ],
+    [
+      {
+        "time": 37500,
+        "frames": 48,
+        "interval": [
+          233.3,
+          850.006,
+          1366.612
+        ],
+        "work": [
+          7.4,
+          49.7,
+          72.2
+        ],
+        "draws": {
+          "strokeText": 4,
+          "fillText": 4,
+          "clear": 96,
+          "drawImage": 14,
+          "clearRect": 7,
+          "fillRect": 0,
+          "stroke": 0,
+          "fill": 0,
+          "drawElements": 96,
+          "drawArrays": 3147
+        },
+        "attachedPx": 695958,
+        "livePx": 918839,
+        "taskMs": 13973.62,
+        "heapMiB": [
+          33.644,
+          33.431
+        ],
+        "gc": [
+          6,
+          18.63,
+          13.975
+        ],
+        "judgments": "a25933e4f51f5f9c6b52868f25e579e0ff44b026e2e69d8b842292f6b1989096"
+      },
+      {
+        "time": 37500,
+        "frames": 48,
+        "interval": [
+          133.4,
+          433.4,
+          483.3
+        ],
+        "work": [
+          3.8,
+          15.6,
+          16.3
+        ],
+        "draws": {
+          "strokeText": 4,
+          "fillText": 4,
+          "clear": 96,
+          "drawImage": 14,
+          "clearRect": 7,
+          "fillRect": 0,
+          "stroke": 0,
+          "fill": 0,
+          "drawElements": 96,
+          "drawArrays": 2859
+        },
+        "attachedPx": 695958,
+        "livePx": 918839,
+        "taskMs": 7780.986,
+        "heapMiB": [
+          33.627,
+          33.084
+        ],
+        "gc": [
+          9,
+          14.971,
+          6.174
+        ],
+        "judgments": "a25933e4f51f5f9c6b52868f25e579e0ff44b026e2e69d8b842292f6b1989096"
+      }
+    ]
+  ],
+  "photos": [
+    {
+      "clock": {
+        "intro": false,
+        "songMs": 37500,
+        "elapsedMs": 17000,
+        "stageMs": 17000
+      },
+      "px": "cb9dec8176aa0e0b8d864616e46ea811f6e7859bf28905d5bc5d506a7fbccb79",
+      "size": [
+        390,
+        844
+      ]
+    },
+    {
+      "clock": {
+        "intro": false,
+        "songMs": 37500,
+        "elapsedMs": 17000,
+        "stageMs": 17000
+      },
+      "px": "cb9dec8176aa0e0b8d864616e46ea811f6e7859bf28905d5bc5d506a7fbccb79",
+      "size": [
+        390,
+        844
+      ]
+    }
+  ]
+}
