@@ -1293,18 +1293,14 @@ const RhythmOptions=({value,onSave,onBack,onCalibrate=null,onLineAdjust=null,cal
 </div>}
         {!wide&&<p style={JA_WRAP_STYLE} className="rounded-xl border border-cyan-400/25 bg-cyan-950/25 px-3 py-2 text-[10px] leading-relaxed text-cyan-100">{jaWrap('判定を甘くする設定ではありません。端末ごとの見え方・音量・タイミングを調整する項目です。')}</p>}
       </div>);
-  const leaveDialog=leaveAsk&&<div data-rhythm-options-leave role="dialog" aria-modal="true" aria-label="変更が保存されていません"
-      className="fixed inset-0 z-[9000] flex items-center justify-center bg-slate-950/80 p-5" onClick={()=>setLeaveAsk(false)}>
-      <div className="w-full max-w-xs rounded-2xl border border-amber-300/50 bg-slate-900 p-4 text-center shadow-[0_0_24px_rgba(251,191,36,.15)]" onClick={e=>e.stopPropagation()}>
-        <b style={JA_WRAP_STYLE} className="block text-[15px] font-black text-amber-200">{jaWrap('変更が保存されていません')}</b>
-        <p style={JA_WRAP_STYLE} className="mt-1.5 text-[11px] font-bold leading-relaxed text-slate-300">{jaWrap('このまま戻ると、いま変えた設定は元に戻ります。')}</p>
-        <div className="mt-3 grid grid-cols-1 gap-2">
-          <button type="button" data-rhythm-options-leave-save onClick={saveAndBack} className="min-h-[48px] rounded-xl bg-amber-400 text-[13px] font-black text-slate-950">保存して戻る</button>
-          <button type="button" data-rhythm-options-leave-discard onClick={()=>{setLeaveAsk(false);onBack();}} className="min-h-[44px] rounded-xl border border-white/20 bg-slate-800 text-[12px] font-black text-slate-200">保存せずに戻る</button>
-          <button type="button" data-rhythm-options-leave-cancel onClick={()=>setLeaveAsk(false)} className="min-h-[44px] rounded-xl text-[12px] font-black text-slate-400">設定を続ける</button>
-        </div>
+  const leaveDialog=leaveAsk&&<ModalSheet title="変更が保存されていません" stone="violet" zIndex={9000} dataProps={{'data-rhythm-options-leave':'',onClick:()=>setLeaveAsk(false)}}>
+      <p style={JA_WRAP_STYLE} className="mh-win-note mb-3 text-center">{jaWrap('このまま戻ると、いま変えた設定は元に戻ります。')}</p>
+      <div className="mh-win-stack">
+        <ModalSheetButton kind="go" data-rhythm-options-leave-save onClick={saveAndBack}>保存して戻る</ModalSheetButton>
+        <ModalSheetButton data-rhythm-options-leave-discard onClick={()=>{setLeaveAsk(false);onBack();}}>保存せずに戻る</ModalSheetButton>
+        <ModalSheetButton back data-rhythm-options-leave-cancel onClick={()=>setLeaveAsk(false)}>設定を続ける</ModalSheetButton>
       </div>
-    </div>;
+    </ModalSheet>;
   const collectRows=()=>{rowSink.rows=[];panels();const rows=rowSink.rows;rowSink.rows=null;return rows;};
   if(rfo)return <RefreshBeatOptions draft={draft} setDraft={setDraft} setMessage={setMessage} collectRows={collectRows} rowSink={rowSink} hellDraft={hellReleased?hellDraft:null} dirty={dirty} message={message}
     onReset={resetDraft} onSave={saveDraft} onBack={requestBack} onBig={onPreview?()=>onPreview(draft,hellDraft):null} onLive={onLive||(()=>{})}
@@ -1647,8 +1643,8 @@ const RhythmLyricZoomView=({src,onClose,label='歌詞カード'})=>{
     <p aria-hidden="true" className="pointer-events-none absolute bottom-2 left-0 right-0 text-center text-[10px] font-bold text-white/60"
       style={{position:'absolute',left:0,right:0,bottom:'max(8px, var(--mh-sa-bottom, 0px))'}}>{view.s>1?'2回たたくと全体に戻ります':'2本の指で広げる・2回たたくと大きくなります'}</p>
     <button type="button" data-rhythm-song-lyric-full-close onClick={onClose}
-      className="fixed right-3 top-3 min-h-[48px] rounded-xl bg-slate-800/90 px-4 text-sm font-black text-white"
-      style={{position:'absolute',top:'max(12px, var(--mh-sa-top))',right:12,minHeight:'48px'}}>✕ 戻る</button>
+      className="mhg-plate thin px-4"
+      style={{position:'absolute',top:'max(12px, var(--mh-sa-top))',right:12,minHeight:'48px'}}>戻る</button>
   </div>;
 };
 // 文字を置き場所に収める(2026-11-23 r1119-142 社長「曲名のあとのてんてんがあるやつとないやつなんなの？てかできるだけちゃんとおさめてほしい」)。
@@ -2703,29 +2699,25 @@ const RhythmSongSelect=({songs,difficulties,bestRecords,onPlay,notice=null,notic
     </aside>
 
     {/* 有料の曲を買う確認(ソロの曲えらびだけ)。買うとその曲は全難易度で遊べる */}
-    {buyAsk&&songLock&&<div data-rhythm-song-buy-modal role="dialog" aria-modal="true" aria-label="曲を買う"
-      className="fixed inset-0 z-[9000] flex items-center justify-center p-4" style={{position:'fixed',inset:0,zIndex:9000,backgroundColor:'rgba(0,0,0,0.75)'}}
-      onClick={()=>{if(!buyBusy)setBuyAsk(null);}}>
-      <div className="w-full max-w-sm rounded-2xl border border-amber-300/50 bg-slate-900 p-4 text-center" onClick={e=>e.stopPropagation()}>
-        <p style={JA_WRAP_STYLE} className="text-sm font-black text-white">{jaWrap(`「${rhythmSongFullName(buyAsk)}」を買いますか？`)}</p>
+    {buyAsk&&songLock&&<ModalSheet title="曲を買いますか？" label="曲を買う" stone="violet" zIndex={9000} onClose={buyBusy?null:()=>setBuyAsk(null)} dataProps={{'data-rhythm-song-buy-modal':''}}
+      footer={<>
+        <ModalSheetButton back disabled={buyBusy} onClick={()=>setBuyAsk(null)}>キャンセル</ModalSheetButton>
+        <ModalSheetButton kind="go" data-rhythm-song-buy-ok disabled={buyBusy} onClick={doBuy}>{buyBusy?'買っています…':'買う'}</ModalSheetButton>
+      </>}>
+        <p style={JA_WRAP_STYLE} className="text-center text-[16px] font-black text-white">{jaWrap(rhythmSongFullName(buyAsk))}</p>
         {/* ジャケットが版ごとに違う曲は、買う前に全部の版の絵を並べて見せる(2026-11-18 社長指示)。絵が同じ版しかない曲・版が1つだけの曲では出さない */}
         {(()=>{const bundleArts=(typeof rhythmSongBundleSongs==='function'?rhythmSongBundleSongs(buyAsk.songId):[])
           .map((entry)=>({entry,artSrc:typeof rhythmSongArtSrc!=='undefined'?rhythmSongArtSrc(entry):''})).filter((x)=>x.artSrc);
           if(bundleArts.length<2||new Set(bundleArts.map((x)=>x.artSrc.split('?')[0])).size<2)return null;
-          return <div className="mt-2 flex justify-center gap-2">{bundleArts.map(({entry,artSrc})=>(
+          return <div className="mt-3 flex justify-center gap-2">{bundleArts.map(({entry,artSrc})=>(
             <figure key={entry.songId} className="w-20 shrink-0">
               <img src={artSrc} alt="" className="aspect-square w-full rounded-lg border border-white/20 object-cover"/>
               <figcaption className="mt-0.5 text-center text-[10px] font-black text-slate-300">{typeof rhythmSongVersionLabel==='function'?(rhythmSongVersionLabel(entry.songId)||'原曲'):''}</figcaption>
             </figure>))}</div>;})()}
-        <p style={JA_WRAP_STYLE} className="mt-1 text-xs font-bold text-slate-300">{jaWrap(`${rhythmSongPrice(buyAsk.songId).toLocaleString()}ビートPで、全部の難易度で遊べるようになります。${typeof rhythmSongBundleLabels==='function'&&rhythmSongBundleLabels(buyAsk.songId).length?`${rhythmSongBundleLabels(buyAsk.songId).join('・')} もいっしょに遊べます。`:''}`)}</p>
-        <p className="mt-1 text-[11px] font-bold tabular-nums text-amber-200">いまのビートP {songLock.balance==null?'—':Number(songLock.balance).toLocaleString()}</p>
-        {buyError&&<p data-rhythm-song-buy-error style={JA_WRAP_STYLE} className="mt-2 text-[11px] font-black text-red-300">{jaWrap(buyError)}</p>}
-        <div className="mt-3 flex gap-2">
-          <button type="button" disabled={buyBusy} onClick={()=>setBuyAsk(null)} className="min-h-[44px] flex-1 rounded-xl border border-white/20 bg-slate-800 text-sm font-black text-slate-200 disabled:opacity-40">キャンセル</button>
-          <button type="button" data-rhythm-song-buy-ok disabled={buyBusy} onClick={doBuy} className="min-h-[44px] flex-1 rounded-xl bg-gradient-to-r from-amber-400 to-orange-500 text-sm font-black text-slate-950 disabled:opacity-40">{buyBusy?'買っています…':'買う'}</button>
-        </div>
-      </div>
-    </div>}
+        <p style={JA_WRAP_STYLE} className="mh-win-note mt-2 text-center">{jaWrap(`買うと、全部の難易度で遊べます。${typeof rhythmSongBundleLabels==='function'&&rhythmSongBundleLabels(buyAsk.songId).length?`${rhythmSongBundleLabels(buyAsk.songId).join('・')} もいっしょに遊べます。`:''}`)}</p>
+        <div className="mt-3"><WinRows rows={[['使うビートP',rhythmSongPrice(buyAsk.songId).toLocaleString(),true],['いまのビートP',songLock.balance==null?'—':Number(songLock.balance).toLocaleString()]]}/></div>
+        {buyError&&<p data-rhythm-song-buy-error style={JA_WRAP_STYLE} className="mh-win-err mt-2">{jaWrap(buyError)}</p>}
+    </ModalSheet>}
     {/* 並び替えのシート。行を1本増やさずに済むよう、選ぶところは下から出す。
         並びを変えても、選んでいる曲・難易度・自己ベスト・全国ランキングは何も変わらない。 */}
     {/* 通常ソロの鑑賞窓にだけ掛ける。閉じた状態、レイド、デバッグ、マルチ、演奏のスタイルにはしない。 */}
@@ -2824,7 +2816,7 @@ const RhythmSongSelect=({songs,difficulties,bestRecords,onPlay,notice=null,notic
       {typeof onListen==='function'&&!lockedSong(song)&&listenList.length>0&&(()=>{
         const pick=listenList.find(item=>item.id===listenDiffId)||(difficulty&&listenList.includes(difficulty)?difficulty:listenList[0]);
         return <div data-rhythm-listen-panel onClick={e=>e.stopPropagation()} className="mt-3 w-full max-w-xs rounded-2xl border border-teal-300/50 bg-teal-950/60 p-2">
-          <p className="text-[11px] font-black text-teal-100">🎧 曲を鑑賞する(ノーツが自動で叩かれます)</p>
+          <p className="text-[11px] font-black text-teal-100">曲を鑑賞する(ノーツが自動で叩かれます)</p>
           <div data-rhythm-listen-diffs className={`mt-1.5 flex gap-0.5 min-[360px]:gap-1${listenList.some(item=>item.id==='SINGULARITY')?' flex-wrap':''}`}>
             {listenList.map(item=>{const on=item===pick;const lv=song.difficulties&&song.difficulties[item.id]?song.difficulties[item.id].level:'';
               if(item.id==='SINGULARITY')return <RhythmSingularityPlate key={item.id} attrs={{'data-rhythm-listen-diff':item.id}} level={lv} on={on} size={viewWide?'low':''} onPick={()=>setListenDiffId(item.id)}/>;
@@ -2837,22 +2829,18 @@ const RhythmSongSelect=({songs,difficulties,bestRecords,onPlay,notice=null,notic
           <div data-rhythm-listen-actions className="mt-2 flex flex-col gap-2 [@media(max-height:460px)]:flex-row">
           {rhythmSongMv(song)?<div data-rhythm-listen-starts className="flex min-w-0 flex-1 gap-1.5">
             <button type="button" data-rhythm-listen-start onClick={()=>{setArtZoom(false);onListen(song,pick);}}
-              className="min-h-[52px] min-w-0 flex-1 rounded-xl px-1 text-sm font-black leading-tight text-white"
-              style={{minHeight:'52px',background:'linear-gradient(90deg,#14b8a6,#0ea5e9)'}}>🎧 通常鑑賞</button>
+              className="mhg-plate min-w-0 flex-1 whitespace-nowrap"><span>通常鑑賞</span></button>
             <button type="button" data-rhythm-listen-start-mv onClick={()=>{setArtZoom(false);onListen(song,pick,{mv:true});}}
-              className="min-h-[52px] min-w-0 flex-1 rounded-xl px-1 text-sm font-black leading-tight text-white"
-              style={{minHeight:'52px',background:'linear-gradient(90deg,#c026d3,#7c3aed)'}}>🎬 MV鑑賞</button>
+              className="mhg-plate min-w-0 flex-1 whitespace-nowrap"><span>MV鑑賞</span></button>
           </div>:<button type="button" data-rhythm-listen-start onClick={()=>{setArtZoom(false);onListen(song,pick);}}
-            className="min-h-[52px] w-full min-w-0 flex-1 whitespace-nowrap rounded-xl text-sm font-black text-white"
-            style={{minHeight:'52px',background:'linear-gradient(90deg,#14b8a6,#0ea5e9)'}}><span className="[@media(max-height:460px)]:hidden">🎧 この譜面を鑑賞する</span><span className="hidden [@media(max-height:460px)]:inline">鑑賞する</span></button>}
+            className="mhg-plate min-w-0 flex-1 whitespace-nowrap"><span className="[@media(max-height:460px)]:hidden">この譜面を鑑賞する</span><span className="hidden [@media(max-height:460px)]:inline">鑑賞する</span></button>}
           {/* 鑑賞専用のオプション(r1211-032)。始める前にここから開ける(鑑賞中は操作の帯の「設定」から)。横の低い画面では短く「設定」 */}
           {typeof onListenOptions==='function'&&<PlateButton thin wide data-rhythm-listen-options className="shrink-0 [@media(max-height:460px)]:!w-auto" onClick={()=>onListenOptions()}><span className="[@media(max-height:460px)]:hidden">鑑賞のオプション</span><span className="hidden [@media(max-height:460px)]:inline">設定</span></PlateButton>}
           </div>
           <p style={JA_WRAP_STYLE} className="mt-1 text-center text-[10px] font-bold text-teal-100/80">{jaWrap('鑑賞はスコア・ランキング・ビートPに載りません')}</p>
         </div>;})()}
       <button type="button" data-rhythm-song-art-close onClick={()=>setArtZoom(false)}
-        className="mt-3 min-h-[52px] w-full max-w-xs rounded-xl bg-slate-700 text-sm font-black text-white"
-        style={{minHeight:'52px'}}>閉じる</button>
+        className="mhg-plate thin mt-3 w-full max-w-xs"><span>閉じる</span></button>
       </div>
     </div>;})()}
     {/* 歌詞カードを原寸で見る幕。上下左右に動かして読む。閉じると拡大画面(歌詞カードのページ)に戻る */}
@@ -3058,8 +3046,7 @@ const RhythmHellVideo=({id})=>{
         <source src={info.src} type="video/mp4" onError={()=>setFailed(true)}/>
       </video>
     </div>
-    {info.sound&&<button type="button" data-rhythm-hell-video-sound onClick={toggleSound} aria-pressed={sound}
-      style={{marginTop:'6px',minHeight:'36px',width:'100%',borderRadius:'10px',border:'1px solid rgba(148,163,184,.4)',background:'rgba(30,41,59,.9)',color:'#e2e8f0',fontSize:'12px',fontWeight:900}}>{sound?'🔇 音を消す':'🔊 音ありで見る'}</button>}
+    {info.sound&&<button type="button" data-rhythm-hell-video-sound onClick={toggleSound} aria-pressed={sound} className="mh-win-btn mt-2 w-full">{sound?'音を消す':'音ありで見る'}</button>}
   </div>;
 };
 const RhythmHellGuide=({pageIndex,onPage,onClose})=>{
@@ -3071,28 +3058,23 @@ const RhythmHellGuide=({pageIndex,onPage,onClose})=>{
   // 次のページの動画は先に読み込んでおく(事前ダウンロードには入れていないため)
   const nextVideo=!last?rhythmHellGuideVideo(pages[index+1]&&pages[index+1].video):null;
   // 動画のあるページは横に広げる(横持ちでは 動画|文 の2列、狭い画面では縦に並ぶ)
-  return <div data-rhythm-hell-guide role="dialog" aria-modal="true" aria-label={`HELL の遊び方 ${index+1}/${pages.length}`}
-    style={{position:'fixed',inset:0,zIndex:77500,display:'flex',alignItems:'center',justifyContent:'center',padding:'12px calc(16px + var(--mh-sa-right)) 12px calc(16px + var(--mh-sa-left))',background:'radial-gradient(ellipse at center,rgba(30,27,75,.96),rgba(2,6,23,.98) 72%)'}}>
-    <section data-rhythm-hell-guide-card style={{width:'100%',maxWidth:video?'760px':'460px',maxHeight:'100%',overflowY:'auto',borderRadius:'20px',border:'1px solid rgba(244,114,182,.45)',background:'rgba(15,23,42,.92)',boxShadow:'0 0 28px rgba(244,114,182,.25)',padding:'16px 18px'}}>
-      <small style={{display:'block',fontSize:'10px',fontWeight:900,letterSpacing:'.28em',color:'#f9a8d4'}}>HELL の遊び方 {index+1}/{pages.length}</small>
-      <div style={video?{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(220px,1fr))',gap:'12px 16px',alignItems:'start',marginTop:'6px'}:undefined}>
-        {video&&<RhythmHellVideo id={video}/>}
-        <div>
-          <h2 data-rhythm-hell-guide-title style={{margin:video?0:'6px 0 0',fontSize:'22px',fontWeight:900,lineHeight:1.25,color:'#fff'}}>{page.title}</h2>
-          <p data-rhythm-hell-guide-text style={{margin:'10px 0 0',fontSize:'14px',fontWeight:700,lineHeight:1.7,color:'#e2e8f0'}}>{helpWrap(page.text)}</p>
-          {/* 最後のページに、はじめての HELL の目安(Lv. がいちばん低い HELL・実データから。2026-10-21 改善部 N6) */}
-          {last&&typeof rhythmHellEntryText==='function'&&rhythmHellEntryText()&&<p data-rhythm-hell-guide-entry style={{...JA_WRAP_STYLE,margin:'12px 0 0',padding:'8px 10px',borderRadius:'12px',border:'1px solid rgba(251,113,133,.5)',background:'rgba(76,5,25,.55)',fontSize:'13px',fontWeight:900,lineHeight:1.6,color:'#fecdd3'}}>🔥 {rhythmHellEntryText()}{jaWrap('。曲によって HELL の Lv. は大きく違います。曲えらびの HELL のボタンの数字を見て選んでください。')}</p>}
-        </div>
+  return <ModalSheet title={<>HELL の遊び方<small className="mh-gd-count">{index+1} / {pages.length}</small></>} label={`HELL の遊び方 ${index+1}/${pages.length}`} stone="violet" place="bottom" size={video?'hell':''} zIndex={77500} dataProps={{'data-rhythm-hell-guide':''}}
+    footer={<>
+      {index>0?<ModalSheetButton data-rhythm-hell-guide-prev onClick={()=>onPage(index-1)}>戻る</ModalSheetButton>:<ModalSheetButton className="mh-hell-gap" disabled aria-hidden="true" tabIndex={-1}>戻る</ModalSheetButton>}
+      <ModalSheetButton kind="go" data-rhythm-hell-guide-next onClick={()=>last?onClose():onPage(index+1)}>{last?'閉じる':'次へ'}</ModalSheetButton>
+    </>}>
+    <div data-rhythm-hell-guide-card className={`mh-hell${video?' pic':''}`}>
+      {video&&<RhythmHellVideo id={video}/>}
+      <div>
+        <h2 data-rhythm-hell-guide-title>{page.title}</h2>
+        <p data-rhythm-hell-guide-text>{helpWrap(page.text)}</p>
+        {/* 最後のページに、はじめての HELL の目安(Lv. がいちばん低い HELL・実データから。2026-10-21 改善部 N6) */}
+        {last&&typeof rhythmHellEntryText==='function'&&rhythmHellEntryText()&&<p data-rhythm-hell-guide-entry className="mh-win-note warn">{helpWrap(`${rhythmHellEntryText()}。HELL の Lv. は曲ごとに大きく違います。ボタンの数字を見て選んでください。`)}</p>}
       </div>
-      {nextVideo&&<video key={nextVideo.src} muted playsInline preload="auto" aria-hidden="true" tabIndex={-1} style={{position:'absolute',width:'1px',height:'1px',opacity:0,pointerEvents:'none'}}>
-        {typeof nextVideo.webm==='string'&&<source src={nextVideo.webm} type="video/webm"/>}
-        <source src={nextVideo.src} type="video/mp4"/>
-      </video>}
-      <div aria-hidden="true" style={{display:'flex',justifyContent:'center',gap:'6px',marginTop:'14px'}}>{pages.map((_,i)=><i key={i} style={{display:'block',width:i===index?'18px':'6px',height:'6px',borderRadius:'999px',background:i===index?'#f472b6':'rgba(148,163,184,.5)'}}/>)}</div>
-      <div style={{display:'grid',gridTemplateColumns:index>0?'1fr 2fr':'1fr',gap:'8px',marginTop:'14px'}}>
-        {index>0&&<button type="button" data-rhythm-hell-guide-prev onClick={()=>onPage(index-1)} style={{minHeight:'48px',borderRadius:'14px',border:'1px solid rgba(148,163,184,.4)',background:'rgba(30,41,59,.9)',color:'#e2e8f0',fontSize:'14px',fontWeight:900}}>戻る</button>}
-        <button type="button" data-rhythm-hell-guide-next onClick={()=>last?onClose():onPage(index+1)} style={{minHeight:'48px',borderRadius:'14px',border:'0',background:'linear-gradient(135deg,#db2777,#7c3aed)',color:'#fff',fontSize:'14px',fontWeight:900}}>{last?'閉じる':'次へ'}</button>
-      </div>
-    </section>
-  </div>;
+    </div>
+    {nextVideo&&<video key={nextVideo.src} muted playsInline preload="auto" aria-hidden="true" tabIndex={-1} style={{position:'absolute',width:'1px',height:'1px',opacity:0,pointerEvents:'none'}}>
+      {typeof nextVideo.webm==='string'&&<source src={nextVideo.webm} type="video/webm"/>}
+      <source src={nextVideo.src} type="video/mp4"/>
+    </video>}
+  </ModalSheet>;
 };

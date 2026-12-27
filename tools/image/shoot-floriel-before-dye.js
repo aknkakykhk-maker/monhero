@@ -55,7 +55,7 @@ const SCENES = [
     await s.wait(1800);
   } },
   { id: '06-party', name: 'モンスター編成', go: ['M/B管理', 'モンスター編成'] },
-  { id: '07-items', name: 'プロフィール → アイテム → 染色もどき(対象を選ぶ)', go: ['プロフィールを開く', 'アイテム'], after: async (s) => { await s.page.getByRole('button', { name: /^使う/ }).first().click({ force: true }).catch(() => {}); await s.wait(1500); } },
+  { id: '07-items', name: 'プロフィール → アイテム → 染色もどき(対象を選ぶ)', go: ['プロフィールを開く', 'アイテム'], after: async (s) => { await s.page.locator('[data-item="dye_mock"]').first().click({ force: true }).catch(() => {}); await s.wait(500); await s.page.getByRole('button', { name: /^使う/ }).first().click({ force: true }).catch(() => {}); await s.wait(1500); } },
   { id: '09-enhance', name: '強化(ハナ)', go: ['M/B管理', 'マスモン一覧(バトル)', 'ハナ', '強化'] },
   { id: '08-dex', name: 'モンスター図鑑(フロリエル)', go: ['M/B管理', 'モンスター図鑑', 'フロリエル'] },
   { id: '10-dex-colors', name: '図鑑 → 色の見本にするマスモンを選ぶ', go: ['M/B管理', 'モンスター図鑑', 'フロリエル'], after: async (s) => { await s.page.locator('[data-dex-color-open]').first().click({ force: true }); await s.wait(1800); } },

@@ -399,12 +399,13 @@ const raidJackRepairState = async (state, breederId, eventId) => {
 //   ・ギフトが見つからない → 印だけ外す
 //   ・本番で本当に倒した難易度・ほかの報酬(A・順位・参加賞)・ほかのギフトには触れない。通信できないときは何も変えない
 // gifts は mh_gifts の配列。返り値 { ok, state, gifts, changed, removed }(removed=取り下げたギフトの数)
-const raidJackRevokeUnearned = async (state, gifts, breederId, eventId) => {
+// defeats … 先に読んでおいた sbFetchRaidJackMyDefeats の返り値。渡すと、ここでは通信しない(ギフトの一覧を読んでから書くまでの間に待たないため)
+const raidJackRevokeUnearned = async (state, gifts, breederId, eventId, defeats) => {
   const norm = raidJackNormalizeState(state);
   const list = Array.isArray(gifts) ? gifts : [];
   if (norm.giftsChecked) return { ok: true, state: norm, gifts: list, changed: false, removed: 0 };
   const id = raidJackSafeId(breederId);
-  const mine = id ? await sbFetchRaidJackMyDefeats(id, eventId) : null;
+  const mine = !id ? null : defeats !== undefined ? defeats : await sbFetchRaidJackMyDefeats(id, eventId);
   if (!mine) return { ok: false, state: norm, gifts: list, changed: false, removed: 0 };
   const earned = new Set(mine);
   norm.pending.filter((p) => p.defeated).forEach((p) => earned.add(`${p.kind}${p.tier}`));

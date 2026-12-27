@@ -182,11 +182,14 @@ const OVERLAP_FN = () => {
       // タクティクスの EXスキルの説明のシート(2026-09-23 公開)は、枠を押すと開く。画面全体にかぶさる別の層なので、
       // 開いたままだと後ろのバトル画面の文字と「重なる」と数えてしまう。測る前に「閉じる」で閉じる
       await page.evaluate(() => {
-        const sheet = [...document.querySelectorAll('div.fixed')].find((d) => /EXスキルを使用/.test(d.textContent || ''));
+        const sheet = document.querySelector('[data-tactics-ex-panel]'); // 窓の作り(class)が変わっても見つかるよう、名札で探す(2026-12-27)
         const close = sheet && [...sheet.querySelectorAll('button')].find((b) => (b.textContent || '').trim() === '閉じる');
         if (close) close.click();
       });
       await page.waitForTimeout(300);
+      // 閉じられていないと、窓の下の字を「重なる」と数えてしまう。見つからなくなったら、ここで分かるようにする
+      const left = await page.evaluate(() => !!document.querySelector('[data-tactics-ex-panel]'));
+      if (left) check('EXスキルの窓を閉じてから測る', false, '窓が開いたまま');
       for (let k = 0; k < 3; k += 1) {
         const open = await page.evaluate(() => /技威力:/.test(document.body.innerText));
         if (!open) return;

@@ -273,8 +273,9 @@ const runtime=fs.readFileSync(path.join(ROOT,'monster-hero/data/rhythm-mode.js')
   // 2026-10-22 指が同じ位置に来る形を直した(社長の決定)ので、SAD SONG 38・SAD SONG short 43・Sheriruth 50 に変わった(測った値どおり)
   // 2026-10-27 SAD SONG は社長の値(LEVEL_OVERRIDES・43)を表示にしたので、下の「社長の値」の組で見る
   // 2026-12-10 r1210-090・092 社長の決定で、刻み(0.5)とスライドの動き(ふつう)も数え、難易度ごとに合わせる測り方に付け直した。前の値 50・51・49・43・50・64・49・21
+  // 2026-12-27 Against My Own Shadow は音とのずれを直すために作り直した(5回目の束・表示は 46 のまま)ので、測った値が 49→51 に変わった
   const SET={toward_the_stars_short_hell_debug:50,rose_hell_debug:51,rose_short_hell_debug:49,sad_song_short_hell_debug:45,
-    sheriruth_hell_debug:51,grievous_lady_hell:64,against_my_own_shadow_hell_debug:49,kaze_ga_soyogu_hell_debug:20};
+    sheriruth_hell_debug:51,grievous_lady_hell:64,against_my_own_shadow_hell_debug:51,kaze_ga_soyogu_hell_debug:20};
   for(const [id,want] of Object.entries(SET)){
     const d=id==='grievous_lady_hell'?'MASTER':'HELL',song=all.find(x=>x.songId===id),c=song&&song.difficulties[d],f=REWORKED_V3.includes(id)?'v3':'v2';
     const lvOf=formula=>L.chartLevel(c,{formula,songId:id,difficulty:d}).level;

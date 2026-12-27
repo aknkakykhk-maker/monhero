@@ -277,8 +277,6 @@ ${RF_X} [data-alu-result-gains]>div{animation:rwfSet .16s .16s ease-out both}${R
 @media(prefers-reduced-motion:reduce){${RF_X} [data-alu-result-gains]>div{animation:none!important}}
 /* 助手が加わる(59-assistant-partner-fx.jsx)。流れ・台詞は今のまま、地とボタンと札だけ石に */
 ${RF_X} [data-assistant-partner-fx]{background:var(--rf-st,none) 0 0/300px,#0a1512!important}
-${RF_X} [data-assistant-partner-fx] :is([data-assistant-partner-choose],[data-assistant-partner-later]){min-height:52px;border:3px solid transparent!important;border-radius:12px;color:#fff6dc;background:${rfStone('#587568', 150, 40)}!important;box-shadow:0 0 0 1.5px #0a0d0c,0 4px 0 1.5px #3b2a12!important}
-${RF_X} [data-assistant-partner-fx] [data-assistant-partner-choose]{color:#2f1b02!important;background:${rfStone('#e2b048', 20, 70)}!important;text-shadow:0 1px 0 #fff6}
 ${RF_X} [data-assistant-partner-fx] :is(.border-slate-700,[data-assistant-partner-line]){border:0!important;background:${RF_POLISH}!important;box-shadow:inset 0 2px 4px #000,0 0 0 1px #6f8a7e}
 ${RF_X} [data-assistant-partner-fx] .border-slate-700{min-height:44px;font-size:13px}
 /* 起動時のログインボーナスの窓(外側と今日もらった物だけ。7日の一覧の中身は 42-refresh-b の決まり) */

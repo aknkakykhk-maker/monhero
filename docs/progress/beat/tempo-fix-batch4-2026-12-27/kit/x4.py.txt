@@ -1,0 +1,8 @@
+import json,os,numpy as np
+S=json.load(open('songs.json'));L=lambda k:np.nan_to_num(np.load('cache/'+os.path.basename(S[k]['audio'])+'.npz')['y'].astype(np.float32));a=L('kiki_issen');b=L('kiki_issen_short');SR=11025
+def find(t0,L0=8):
+    x=b[int(t0*SR):int((t0+L0)*SR)];n=1<<int(np.ceil(np.log2(len(a)+len(x))));c=np.fft.irfft(np.fft.rfft(a,n)*np.conj(np.fft.rfft(x,n)),n)[:len(a)];e=np.cumsum(np.r_[0,a**2]);m=len(x);r=c[:len(a)-m]/np.sqrt((e[m:len(a)]-e[:len(a)-m])*(x**2).sum()+1e-9);i=int(r.argmax());return round(i/SR-t0,4),round(float(r[i]),3)
+for t in (2,20,50,80,90,92.5,102,103,110,130,150,180):print(t,find(t))
+for t in np.arange(98,103,.25):print(round(t,2),find(t,.8),end=' ')
+da=json.load(open('c3-kiki_issen-154.2-300.json'));s=np.array(da['s']);d0=find(50)[0];d1=find(130)[0]
+print('\nつなぎ目での差(全編の拍から)',[round(float(((np.interp(101000+d1*1000,s,np.arange(len(s)))-np.interp(101000+d0*1000,s,np.arange(len(s)))+.5)%1-.5)*-60000/154.6),1)])

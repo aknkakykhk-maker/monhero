@@ -1,0 +1,26 @@
+import json,numpy as np
+o={};L=lambda f:np.array(json.load(open(f))['s'])
+kf=L('r3-kiki_issen-154.2-300.json')+4;N=np.arange(len(kf));ix=lambda t:float(np.interp(t,kf,N))
+i0=ix(101000-46.5);i1=ix(101000+57466.8);jump=i1-i0;print('つなぎ目で飛ぶ拍の数',round(jump,3),'小節の中の位置の動き',round(jump%4,2))
+K=round(jump);A=[(j,kf[j]+46.5) for j in N if kf[j]+46.5<101000];B=[(j-K,kf[j]-57466.8) for j in N if kf[j]-57466.8>=101000]
+b=[(j,t) for j,t in A+B];js=[j for j,_ in b];assert js==sorted(js),0;print('拍の番号の抜け',[ (js[i],js[i+1]) for i in range(len(js)-1) if js[i+1]!=js[i]+1])
+def grid(idx,t,head,sp=None):
+    idx=np.array(idx,float);t=np.array(t);p,z=np.polyfit(idx,t,1);
+    d=t-(idx*p+z);S=0
+    return p,z,d
+def out(k,idx,t,head,split=None,shift=0,step=2500):
+    idx=np.array(idx,float);t=np.array(t,float);tt=t.copy()
+    if split:tt=t-np.where(t>=split,shift,0)
+    p,z=np.polyfit(idx,tt,1);d=tt-(idx*p+z);g=idx*p+z;C=[];x=g[0]+2*p
+    while x<g[-1]-2*p:C.append([round(x),round(float(np.interp(x,g,d)),1)]);x+=step
+    if g[-1]-2*p-C[-1][0]>600:C.append([round(g[-1]-2*p),round(float(np.interp(g[-1]-2*p,g,d)),1)])
+    zero=z+head*p
+    while zero>=4*p:zero-=4*p
+    while zero<0:zero+=4*p
+    o[k]=dict(p=round(p,4),zero=round(zero,1),bar=4,splices=[[split,shift]] if split else [],C=C,s=[round(float(v),1) for v in t]);
+    # 確かめ: 曲線+つなぎ目で戻した拍と元の拍の差
+    r=g+np.interp(g,[c[0] for c in C],[c[1] for c in C])+(np.where(t>=split,shift,0) if split else 0);print(k,'BPM',round(60000/p,3),'頭',round(zero,1),'点',len(C),'幅',min(c[1] for c in C),max(c[1] for c in C),'戻した時の差 真ん中',round(float(np.median(abs(r-t))),2),'最大',round(float(abs(r-t).max()),1),'10ms超の拍',[int(v/1000) for v in t[abs(r-t)>10]][:12])
+f=L('c3-mf_ichika_mix-169-300.json');out('mf_ichika_mix',np.arange(len(f)),f,1,step=2500)
+out('kiki_issen',N,kf,2);out('kiki_issen_short',js,[t for _,t in b],2,101000,27.9)
+f=L('r3-senjou_no_shippuu-140.5-300.json')+3;out('senjou_no_shippuu',np.arange(len(f)),f,0)
+json.dump(o,open('beats7.json','w'))
