@@ -401,6 +401,10 @@
       "pure": true
     },
     {
+      "file": "39-beat-quest-story-sound.jsx",
+      "role": "ビートクエスト第1章の「どこで何が鳴るか」の表(話の始まり = 環境音だけ・ボスに勝つと土地の曲が戻る)と、お話の行への付け方・地図で選んだ場所の音・合体技を見返す時の曲・1回だけ鳴る小さい音の表"
+    },
+    {
       "file": "39-beat-quest-song-beats.jsx",
       "role": "ビートクエストの演奏で流す曲の「流せる所」と音の出だしの表(r1223-853・854)。生成物: node tools/mode/beat-quest-song-beats-build.js が作る。手で直さない",
       "pure": true
@@ -462,6 +466,10 @@
     {
       "file": "39-beat-quest-foe-look.jsx",
       "role": "ビートクエストの山場の敵の見せ方 BeatQuestFoeStage(大きさ・逆光・影・目とひびの光・土けむり・体力が減った時の姿)と、敵ごとの表 BEAT_QUEST_FOE_STAGE。見た目だけ"
+    },
+    {
+      "file": "39-beat-quest-life-plate.jsx",
+      "role": "ビートクエストの敵の攻撃・回復の場面に出す、味方のライフの札 BeatQuestLifePlates(名前・前→後の数字・帯)と、当たりに合わせて動かす beatQuestLifePlay(r1226-258)。見た目だけ(減る量・計算には触れない)"
     },
     {
       "file": "39-beat-quest-battle.jsx",
@@ -583,6 +591,10 @@
     {
       "file": "39-beat-quest-fit.jsx",
       "role": "ビートクエストの長い名前と小さい画面の決まり: 名前の字の幅を渡す beatQuestNmFit・送れる欄の印 beatQuestMoreRef・戦いの札と見出しの置き方 BQ_FIT_CSS・装備の見比べ BQG_FIT_CSS と BQG_FIT_WIDE_CSS。戦いと装備の画面の style の最後に足す"
+    },
+    {
+      "file": "39-beat-quest-field.jsx",
+      "role": "ビートクエストの戦いの並び(三角の陣・r1226-300): 戦場 .bqp-field の中の、背景・味方・敵・順番・次の攻撃・見込みの数の置き場所 BEAT_QUEST_FIELD_CSS だけ。戦いの画面の style の最後に足す。画面の組み立ては 39-beat-quest-battle.jsx の BeatQuestPolishField"
     },
     {
       "file": "39-beat-quest-rush-ui.jsx",
@@ -785,8 +797,20 @@
       "role": "ビートクエストのお話で人物を場面に立たせる層 BeatQuestStoryStand(台本の行の stand・cut)。絵は今ある物だけ。60-app.jsx のお話の画面から呼ぶ"
     },
     {
+      "file": "39-beat-quest-guide.jsx",
+      "role": "ビートクエストの遊び方の案内(r1226-222・247・291): 段の表 BEAT_QUEST_TUTORIAL_STEPS・見た印とやめた印の保存・枠/矢印/吹き出し/「次へ」/「案内をやめる」の1つの部品 BeatQuestGuideSign・顔やライフを避けて置く計算 beatQuestGuidePlace・演奏の頭の説明。使い方はファイルの頭"
+    },
+    {
       "file": "39-beat-quest-starter.jsx",
       "role": "ビートクエストの最初の相棒(社長 12/14): 第1話の途中で30種から選ぶ画面 BeatQuestStarterPick・第2話第3話で入る仲間の決まり・3体そろうまでの戦いに出る隊と敵を弱くする倍率・新しいキー mh_beat_quest_starter_v1 の正規化・台本の出し分け・デバッグの「ビートクエストのセーブを消す」"
+    },
+    {
+      "file": "39-beat-quest-resume.jsx",
+      "role": "ビートクエストの物語を途中で閉じた時の続き(点検 N11・2026-12-27): 新しいキー mh_beat_quest_resume_v1 の形と読み書き・戦いの区切りで覚える beatQuestResumeWatch・組み直して始める beatQuestResumeGo・「続きから / 最初から」の窓 BeatQuestResumeHost"
+    },
+    {
+      "file": "39-beat-quest-trial-bye.jsx",
+      "role": "ビートクエスト体験版の終わりの1枚(点検 N35・2026-12-27): 第1章の最後の話を初めて終えた時に出る BeatQuestTrialByeHost。旅のなかまと、まだ遊べる物(クエストバトル・修行の場・合体技)への入口。保存は増やさない"
     },
     {
       "file": "39-multi-stamp.jsx",

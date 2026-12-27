@@ -221,7 +221,7 @@ ${RF_B} .mhr-diff>.foe{bottom:calc(11px - var(--k)*14px);height:calc(42px + var(
 ${rfLand(`/* 横の難易度の札: 左 = 名前 → 敵 → 記録 → 強さ。数字を下へ寄せて、敵の立つ所を空ける */
 R .mhbs-screen:not([data-extreme-difficulties]) [data-difficulty-card].mhbt-tile.mhbt-tile{padding-top:6px!important;padding-bottom:4px!important}
 R .mhbs-screen [data-difficulty-card]:not(:has([data-species-reward-claimed]))>.mhbt-note{display:none}
-R .mhbs-screen [data-difficulty-card].mhbt-tile.mhbt-tile>.mhbt-cells{position:absolute;left:12px;bottom:8px;width:calc(50% - 20px);margin:0}
+R .mhbs-screen [data-difficulty-card].mhbt-tile.mhbt-tile>.mhbt-cells{position:absolute;left:auto;right:calc(50% + 8px);bottom:8px;width:calc(50% - 20px);margin:0}
 R .mhbs-screen [data-difficulty-card].mhbt-tile.mhbt-tile>.mhbt-cells>div{padding:3px 0}
 R .mhbs-screen [data-difficulty-card].mhbt-tile.mhbt-tile>.mhbt-score{position:absolute;left:6px;bottom:44px;width:calc(50% - 10px);margin:0;padding:1px 4px 2px}
 R .mhbs-screen [data-difficulty-card].mhbt-tile.mhbt-tile>.mhbt-score b{font-size:20px;line-height:1.15}

@@ -305,7 +305,7 @@ ok('計算の部品は保存に触れない', !/storeSet|storeGet|localStorage/.
   ok('装備の保存は新しいキー2つだけ', Q.BEAT_QUEST_GEAR_KEY === 'mh_beat_quest_gear_v1' && Q.BEAT_QUEST_LOADOUT_KEY === 'mh_beat_quest_loadout_v1');
   // 12/17 ききのリボン4品(r1217-008・社長の選択 案b「割合と固定」)を足した。引き換えの無い攻めの品として、ききのリボンだけを名指しで外す
   { const KIKI = ['kiki_ribbon_n', 'kiki_ribbon_u', 'kiki_ribbon_r', 'kiki_ribbon_l'];
-    ok('装備は18品(11品 + 打楽器の組3品 + ききのリボン4品)・どれも得が書いてあり、数字だけの物は「ふつう」かセットの物・ききのリボンだけ', Q.BEAT_QUEST_GEAR_BASES.length === 18 && Q.BEAT_QUEST_GEAR_BASES.every((b) => b.gain && (b.cost || b.rarity === 'N' || b.set || KIKI.includes(b.id)))); }
+    ok('装備は18品(11品 + 打楽器の組3品 + ききのリボン4品)・どれも得が書いてあり、引き換えの無い物は「ふつう」かセットの物・ききのリボン・癒しの花(攻撃もできる形に変えた)だけ', Q.BEAT_QUEST_GEAR_BASES.length === 18 && Q.BEAT_QUEST_GEAR_BASES.every((b) => b.gain && (b.cost || b.rarity === 'N' || b.set || KIKI.includes(b.id) || b.id === 'heal_flower'))); }
   {
     // セット(設計書 §A-5 打楽器の組・r1211-038 追記13)
     const S = Q.BEAT_QUEST_SETS, perc = S.find((x) => x.id === 'perc');
@@ -376,7 +376,7 @@ ok('計算の部品は保存に触れない', !/storeSet|storeGet|localStorage/.
   const ev = Q.beatQuestEvolve(gv, { shard: 100, stone: 5 }, 'v1');
   ok('進化: +10 の物だけ。★が上がり、強化は +0 に戻り、石とかけらを払う', ev && ev.gear.items[0].star === 2 && !('plus' in ev.gear.items[0]) && ev.mats.stone === 5 - F.evolve[0].stone && ev.mats.shard === 100 - F.evolve[0].shard && ev.gear.items.length === gv.items.length);
   ok('進化: +10 でない・★が上限・素材が足りない時はできない', Q.beatQuestEvolve(gv, { shard: 999, stone: 99 }, 'v2') === null && Q.beatQuestEvolve(gv, { shard: 999, stone: 99 }, 'v3') === null && Q.beatQuestEvolve(gv, { shard: 999, stone: 1 }, 'v1') === null && Q.beatQuestEvolve(gv, { shard: 1, stone: 99 }, 'v1') === null);
-  ok('進化で数字の力が伸びる(★2 の +0 は ★1 の +0 より強い)・名前に 真/極 が付く', Q.beatQuestItemFx({ base: 'plain_sword', star: 2 }).atk > Q.beatQuestItemFx({ base: 'plain_sword' }).atk && Q.beatQuestItemName({ base: 'plain_sword', star: 2 }) === '真・木の剣' && Q.beatQuestItemName({ base: 'plain_sword', star: 3 }) === '極・木の剣' && Q.beatQuestItemName({ base: 'plain_sword' }) === '木の剣');
+  ok('進化で数字の力が伸びる(★2 の +0 は ★1 の +0 より強い)・名前に 真/極 が付く', Q.beatQuestItemFx({ base: 'plain_sword', star: 2 }).atk > Q.beatQuestItemFx({ base: 'plain_sword' }).atk && Q.beatQuestItemName({ base: 'plain_sword', star: 2 }) === '真・見習い兵の腕章' && Q.beatQuestItemName({ base: 'plain_sword', star: 3 }) === '極・見習い兵の腕章' && Q.beatQuestItemName({ base: 'plain_sword' }) === '見習い兵の腕章');
   const lbk = Q.beatQuestLimitBreak(gv, { Mocchi: { weapon: 'v2' } }, 'v1');
   ok('限界突破: 同じ土台を1つ重ねる。付けている物・鍵のある物・育てた物は後回しで、いちばん育てていない物が消える', lbk && lbk.used === 'v4' && lbk.gear.items.find((x) => x.uid === 'v1').lb === true && lbk.gear.items.length === gv.items.length - 1);
   ok('限界突破: 1回まで・同じ土台がもう無い時はできない', Q.beatQuestLimitBreak(gv, {}, 'v6') === null && Q.beatQuestLimitBreak(gv, {}, 'v5') === null);
@@ -468,7 +468,8 @@ ok('計算の部品は保存に触れない', !/storeSet|storeGet|localStorage/.
   }
   const hurtB = JSON.parse(JSON.stringify(b)); hurtB.members.forEach((m) => { m.hp = Math.round(m.hpMax / 2); }); hurtB.members[i].fx = { healer: 1 };
   const healed = Q.beatQuestTurnApply(hurtB, 1, tid);
-  ok('癒しの花: 攻撃の代わりに全員の体力が戻る', healed.dealt === hurtB.dealt && healed.members.every((m, k) => m.hp > hurtB.members[k].hp) && healed.log.slice(-1)[0].k === 'heal');
+  const noFlower = JSON.parse(JSON.stringify(hurtB)); noFlower.members[i].fx = {}; const same9 = Q.beatQuestTurnApply(noFlower, 1, tid);
+  ok('癒しの花: 攻撃はそのまま(花なしと同じダメージ)・全員のライフが少し戻り、記録にも残る', healed.dealt > hurtB.dealt && healed.dealt === same9.dealt && healed.members.every((m, k) => m.hp - same9.members[k].hp === Math.round(m.hpMax * 0.06)) && healed.log.slice(-1)[0].k === 'ally' && healed.log.slice(-1)[0].hl > 0);
   const sx = withFx({ streak: 1 }); sx.members[i].lastTech = tid;
   ok('連打の手甲: 同じ技を続けると威力 +6%', Math.abs((Q.beatQuestTurnApply(sx, 1, tid).dealt - b.dealt) - d0 * 1.06) <= 1);
   // 固有効果も含めた総ダメージの上限(窓口の答え 2026-12-12): 同じ系統は足し算・最後に上限・数字は BEAT_QUEST_GEAR_CAP だけ

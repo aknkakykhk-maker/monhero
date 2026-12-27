@@ -19,6 +19,9 @@ for (let no = 1; no <= 120; no++) {
 }
 check('勝った後のお話は、どの話も1行目から背景がある', !bare.length, bare.join(','));
 check('戦いと戦いの間のお話も、1行目から背景がある', !bareMid.length, bareMid.join(' '));
+// 3つめ(2026-12-27 通しの点検 N27): 第9話の回想の後の5枚が bg:"none" で、暗い所に地図が透けていた。どの行でも、絵のある背景が出ている事を見る
+const gone = []; for (let no = 1; no <= 120; no++) for (const part of ['start', 'mid', 'boss', 'end', 'all']) { let now = ''; lines(no, part).forEach((l, i) => { if (l && typeof l.bg === 'string') now = l.bg; if (now === 'none' || (no <= 10 && !(now === 'monhero_plaza' || now === 'monhero_plaza_evening' || art.has(now)))) gone.push(`${no}:${part}:${i + 1}行目 ${now || 'なし'}`); }); }
+check('お話の途中で、背景が消える行が無い', !gone.length, `${gone.length ? `${gone.length}行 ${gone.slice(0, 8).join(' / ')}` : ''}`);
 // 第18話は、門の先の海の底へ場所が替わる台本
 check('勝った後のお話は、その話で見ていた場所から始まる', !moved.filter((x) => !/^18:/.test(x)).length, moved.join(' '));
 const src = read('monster-hero/src/parts/39-beat-quest-battle.jsx'), table = (/const BEAT_QUEST_STORY_BATTLE_BG = Object\.freeze\(\{([\s\S]*?)\}\);/.exec(src) || [])[1] || '';

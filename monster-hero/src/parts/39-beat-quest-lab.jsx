@@ -71,6 +71,10 @@ const BQL_CSS = `
 .lab>.bql-tx h3{white-space:nowrap;line-height:1.3}.lab>.bql-tx p{line-height:20px;white-space:nowrap}.mhqg .lab[data-beat-quest-lab]>.bql-tx .st{min-height:0;line-height:20px}.lab>.bql-tx .st:empty{display:none}
 .bqf-stage.lab>.bql-tx>:is(h3,.kd,.st){grid-column:1}.bqf-stage.lab>.bql-tx .al{grid-area:1/2;align-self:end;text-align:right}.bqf-stage.lab>.bql-tx .at{grid-area:2/2/4/3;text-align:right;line-height:30px}
 .mhqg.crf:not(.bqc) .shop.lab>.bql-tx p:nth-of-type(2){grid-area:1/2;align-self:center;text-align:right}.mhqg.crf:not(.bqc) .shop.lab>.bql-tx .y{grid-area:2/2;text-align:right}.shop.lab>.bql-tx .users{grid-column:1/-1}
+/* 武器の技の行(だれの・何の技か・39-beat-quest-arm-ui.jsx): 品の種類の下に1行足すので、帯を少し高くする。低い欄(2行)では、種類の代わりに出す */
+.mhqg.bqf .bqf-stage.lab[data-beat-quest-lab]{--lt:90px}.mhqg .bqf-stage.lab>.bql-tx .at{grid-area:2/2/5/3}.mhqg.crf:not(.bqc) .shop.lab:not(.uq)>.bql-tx>.ln{grid-area:3/1/4/3;justify-self:start;text-align:left;font-size:12px}.mhqg.crf:not(.bqc) .shop.lab:not(.uq)>.bql-tx>.users{grid-area:1/2/3/3;justify-self:end;align-self:center}
+@container bql (max-height:215px){.mhqg.bqf .bqf-stage.lab[data-beat-quest-lab]>*{--lt:44px}.mhqg .lab:not(.uq)>.bql-tx:has(>.bqa-tl,>.ln)>.kd{display:none}.mhqg .lab:not(.uq)>.bql-tx>.bqa-tl{grid-area:2/1}.mhqg.crf:not(.bqc) .shop.lab:not(.uq)>.bql-tx>.ln{grid-area:2/1/3/3;font-size:11px}.mhqg.crf:not(.bqc) .shop.lab:not(.uq)>.bql-tx>.users{grid-area:1/2}}
+@container bql (max-width:275px){.mhqg .lab>.bql-tx>.bqa-tl{font-size:11px!important}.mhqg .lab>.bql-tx>.ln .any{display:none}}
 /* ボス専用武器を作る所: 効果の字が長いので、帯の下の段を全部使う。持てるモンスターは右上 */
 .mhqg.crf .shop.uq.lab[data-beat-quest-lab]{--lt:88px}.mhqg.crf:not(.bqc) .shop.uq.lab>.bql-tx .y{grid-area:3/1/4/3;justify-self:start;text-align:left;font-size:12px;line-height:16px;white-space:normal}.mhqg.crf:not(.bqc) .shop.uq.lab>.bql-tx .users{grid-area:1/2/3/3;justify-self:end;align-self:center}.mhqg.crf .shop.uq.lab>.bql-tx .users :is(img,canvas,span,div){max-height:34px}.mhqg.crf .shop.uq.lab>.bql-tx h3{font-size:16px;white-space:nowrap}
 .bqc .shop.lab>.bql-tx>*{grid-column:1/-1}.bqc .shop.lab>.bql-tx h3{overflow:hidden;text-overflow:ellipsis}
@@ -114,4 +118,9 @@ const BeatQuestLabCrew = ({ target = '', work = false, result = '', n = 0, rare 
     {list ? <p className="bql-say" role="status" data-beat-quest-lab-say={mood}>{list[turn % list.length].replace(/、/g, '、|').replace(/ /g, ' |').split('|').map((t, i) => <React.Fragment key={i}><span>{t.trim()}</span>{t.endsWith(' ') ? ' ' : ''}</React.Fragment>)}</p> : null}</>);
 };
 // 入口のボタンの絵(第6話の後)
+// 入口の「技セット」の札の絵。今ある武器の絵を2つ、金の輪の中で交差させる(r1226-263)
+const BeatQuestTechCrest = () => <span className="bqt-crest"><style>{`
+.bqt-crest{display:block;position:relative;height:100%;aspect-ratio:1;margin:0 auto;border-radius:50%;border:3px solid #c98f35;background:radial-gradient(circle,#6b2a1f 0 40%,#2b1410 100%);box-shadow:inset 0 0 0 1px #2b1a0c}
+[data-rhythm-hub] .mhbh .mhbh-utility .bqt-crest img{position:absolute;left:6%;top:6%;width:88%;height:88%;object-fit:contain}
+[data-rhythm-hub] .mhbh .mhbh-utility .bqt-crest img+img{transform:scaleX(-1)}`}</style><img src="images/beat-quest-weapons/spear-U.webp" alt="" draggable={false} /><img src="images/beat-quest-weapons/sword-R.webp" alt="" draggable={false} /></span>;
 const BeatQuestLabCrest = () => <span className="bql-crest"><style>{BQL_CSS}</style><img src={BEAT_QUEST_LAB_ART.open} alt="" draggable={false} /></span>;

@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // ビートクエストの演奏を、普通の速さ・ゲームの中の音のまま(曲・叩く音・BGM)動画に撮る(r1223-853)。1体だけの隊なので、同じ技 → 防御 → 同じ技 → … と続く。
 //   node tools/mode/beat-quest-song-video.js --out <mp4> [--ep 2] [--turns 5] [--tail 0] [--root <前の版のフォルダ>] [--rank 3] [--size 844x390] [--songs a,b] [--tier 2] [--foe-rank 5] [--first 曲 --at 2]
+//   --boss-in … ボスの登場から撮る(--turns 0 と一緒に)
 //   --ch … 段の頭打ちを見る章(既定 1 = HELL 並みまで。6 なら頭打ちなし・r1223-894)
 //   --tail … 最後の演奏の後、技を選ぶ画面を映し続ける秒(選ぶ間の音を聞く)。--rank … 使う技のランク。--songs … 2回目からの曲を並べて決める(撮るブラウザの中だけ)。--first … 1回目の曲(--at … その曲の何番目の所か。並びも決まる)。--tier … 難易度(1 NORMAL〜5 HELL)。--foe-rank … 敵の番から始め、敵の技をこのランクの物にする
 // 検査機では描くのが遅く、コマは少なめになる。音と、叩く時刻は本物(ノーツの時刻に指を送る)
@@ -11,11 +12,12 @@ const A = process.argv.slice(2), opt = (k, d) => { const i = A.indexOf(k); retur
 const HERE = path.resolve(__dirname, '..', '..'), ROOT = path.resolve(opt('--root', HERE)), OUT = path.resolve(opt('--out', 'bq-song.mp4')), EP = Number(opt('--ep', 2)), TURNS = Number(opt('--turns', 5)), TAIL = Number(opt('--tail', 0)), TIER = Number(opt('--tier', 2)), FOE = Number(opt('--foe-rank', 0)), CH = Number(opt('--ch', 1)), FIRST = opt('--first', ''), AT = Number(opt('--at', -1)), RANK = Number(opt('--rank', 3)), [W, H] = opt('--size', '844x390').split('x').map(Number), SONGS = opt('--songs', '').split(',').filter(Boolean);
 const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css', '.json': 'application/json', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.mp3': 'audio/mpeg', '.svg': 'image/svg+xml' };
 const TMP = fs.mkdtempSync(path.join(os.tmpdir(), 'bq-song-')), ff = (a) => execFileSync('ffmpeg', ['-y', '-hide_banner', '-loglevel', 'error', ...a]);
+const BOSS_IN = A.includes('--boss-in');
 const INIT = () => {
   const put = (k, v) => localStorage.setItem(k, JSON.stringify(v)); put('mh_breeder_name', 'テスト'); put('mh_breeder_icon', 'Mocchi'); put('mh_assistant_selected_v1', 'mua');
   for (const k of ['mh_intro_done', 'mh_onboarded', 'mh_tutorial_seen_v1', 'mh_battle_tutorial_seen_v1', 'mh_battle_tutorial_guide_shown_v1', 'mh_assistant_unlock_seen_v1', 'mh_update_notice_seen_v1', 'mh_rhythm_tutorial_seen_v1']) put(k, true);
   const seq = Array.from({ length: 12 }, (_, i) => i + 1); put('mh_beat_quest_story_v2', { v: 1, started: seq, cleared: seq }); localStorage.setItem('mh_beat_quest_preview_proto', '1'); put('mh_beat_quest_starter_v2', { v: 1, pick: 'Mocchi', joined: ['Tiger', 'Suezo'] });
-  put('mh_beat_quest_tutorial_v2', { v: 1, seen: ['drops', 'element', 'ep1-crit', 'ep1-exp', 'ep1-finish', 'ep1-guard', 'ep1-notes', 'ep1-pick', 'ep2-guts', 'ep2-map', 'ep2-order', 'ep3-techs', 'gear', 'gear-slots', 'gear-sub', 'play-crit', 'play-guard', 'play-guts', 'play-hold', 'play-support', 'tech-wpn'] }); // 遊び方の案内は全部見た事に(演奏の頭で止まらない)
+  put('mh_beat_quest_tutorial_v2', { v: 1, seen: ['drops', 'element', 'ep1-crit', 'ep1-exp', 'ep1-finish', 'ep1-guard', 'ep1-notes', 'ep1-pick', 'b1-pick', 'b1-dmg', 'b1-go', 'b2-idle', 'b2-num', 'b2-guard', 'b2-go', 'b3-wear', 'b3-arm', 'b3-go', 'guts-low', 'kill-able', 'next2-spot', 'next2-go', 'next3-spot', 'next3-go', 'map-rec', 'note-hold', 'note-slide', 'note-flick', 'note-sky', 'ep2-guts', 'ep2-map', 'ep2-order', 'ep3-techs', 'gear', 'gear-slots', 'gear-sub', 'play-crit', 'play-guard', 'play-guts', 'play-hold', 'play-support', 'tech-wpn'] }); // 遊び方の案内は全部見た事に(演奏の頭で止まらない)
   localStorage.setItem('mh_bgm_volume', '80'); localStorage.setItem('mh_se_volume', '80'); // 初めの設定(30・0)では、選ぶ間の BGM と技の音がほとんど聞こえない
   window.__mhBeatQuestFull = true; window.__mhBeatQuestAllChapters = true;
 };
@@ -67,7 +69,10 @@ const FINGERS = () => {
   await new Promise((ok) => srv.listen(0, ok));
   const br = await chromium.launch({ ...(fs.existsSync('/opt/pw-browsers/chromium') ? { executablePath: '/opt/pw-browsers/chromium' } : {}), args: ['--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE localhost', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--autoplay-policy=no-user-gesture-required'] });
   const page = await (await br.newContext({ viewport: { width: W, height: H }, deviceScaleFactor: 1, hasTouch: true, isMobile: true, serviceWorkers: 'block' })).newPage(), errs = []; page.on('pageerror', (e) => errs.push(String(e).slice(0, 200)));
+  // 効果音の再生器(Tone)は、本番では外の網から読む。外を止めているので手元の同じ版を返す(返さないと、技の音が1つも入らない動画になる・2026-12-27 に気づいた)
+  await page.route(/\/Tone\.js$/, (r) => r.fulfill({ contentType: 'text/javascript', headers: { 'access-control-allow-origin': '*' }, body: fs.readFileSync(path.join(HERE, 'tools', 'node_modules', 'tone', 'build', 'Tone.js')) }));
   await page.addInitScript(CLOCK); await page.addInitScript(audioTapInit); await page.addInitScript(INIT);
+  if (BOSS_IN) await page.addInitScript(() => { window.__bossIn = true; });
   await page.goto(`http://localhost:${srv.address().port}/monster-hero/index.html`, { waitUntil: 'load', timeout: 90000 });
   await page.getByRole('button', { name: 'TAP TO START' }).click({ force: true, timeout: 90000 }); await page.waitForSelector('main.mh-home-scene', { timeout: 60000 });
   for (let i = 0; i < 8; i++) { if (!(await page.evaluate(() => { const x = [...document.querySelectorAll('button')].find((b) => b.offsetParent && /^(確認|受け取る|閉じる|OK|あとで読む|スキップ)$/.test((b.innerText || '').trim())); if (x) x.click(); return !!x; }))) break; await page.waitForTimeout(200); }
@@ -85,14 +90,15 @@ const FINGERS = () => {
     if (foeRank) { // 第1章の敵の技の組から、そのランクの技を1つ(決め技なら決め技として出す)。組の無い敵は種族の表から
       const S = b.foe.set, all = S ? [...new Set([...S.n, ...S.best])].filter((id) => S.rows[id][0] === foeRank) : [], id = all[0] || (beatQuestTechsOf(b.foe.sp).find((x) => beatQuestTechRank(x) === foeRank && beatQuestTechSort(x) === 'atk') || {}).id; if (!id) throw new Error(`この敵にランク${foeRank}の技が無い`);
       b.foe.techs = [id]; b.foe.speed = 9999; if (S) { const best = !S.n.includes(id); b.foe.set = { ...S, n: best ? S.n : [id], best: best ? [id] : [] }; window.__best = best; if (best) b.round = 4; } }
-    BEAT_QUEST_BOSS_SEEN.key = `11|2|0`; await BEAT_QUEST_STORE.update(() => ({ battle: b })); const now = foeRank ? beatQuestFoeTechNow(b) : t; return `${foeRank ? '敵の ' : ''}${now.name}(ランク${beatQuestTechRank(now)}・段 ${beatQuestTechDan(now, tier, beatQuestDanStory(b), !!foeRank)}・総合力の比 ${beatQuestDanStory(b).ratio.toFixed(2)})`;
+    if (window.__bossIn) window.__bossGo = () => BEAT_QUEST_STORE.update(() => ({ battle: b })); else { BEAT_QUEST_BOSS_SEEN.key = `11|2|0`; await BEAT_QUEST_STORE.update(() => ({ battle: b })); } const now = foeRank ? beatQuestFoeTechNow(b) : t; return `${foeRank ? '敵の ' : ''}${now.name}(ランク${beatQuestTechRank(now)}・段 ${beatQuestTechDan(now, tier, beatQuestDanStory(b), !!foeRank)}・総合力の比 ${beatQuestDanStory(b).ratio.toFixed(2)})`;
   }, [EP, RANK, TIER, FOE, FIRST, CH]);
   await page.evaluate(FINGERS);
   const cdp = await page.context().newCDPSession(page), frames = []; let rec = false;
   cdp.on('Page.screencastFrame', (f) => { cdp.send('Page.screencastFrameAck', { sessionId: f.sessionId }).catch(() => {}); if (rec) { const p = path.join(TMP, `f${String(frames.length).padStart(5, '0')}.jpg`); fs.writeFileSync(p, Buffer.from(f.data, 'base64')); frames.push([f.metadata.timestamp * 1000, p]); } });
   const ready = () => page.waitForFunction(() => document.querySelector('[data-beat-quest-attack]:not([disabled]),[data-beat-quest-guard]') && (!BEAT_QUEST_STORE.get().battle.log.length || BEAT_QUEST_SCENE_SEEN.key === beatQuestSceneKey(BEAT_QUEST_STORE.get().battle)) && !document.querySelector('[data-beat-quest-scene]') && !document.querySelector('[data-rhythm-play-area]'), null, { timeout: 25000 }).catch(async (e) => { await page.screenshot({ path: OUT.replace(/\.mp4$/, '') + '-stop.png' }).catch(() => {}); throw e; });
-  await ready(); await page.waitForTimeout(2500);
+  if (!BOSS_IN) { await ready(); await page.waitForTimeout(2500); }
   rec = true; await cdp.send('Page.startScreencast', { format: 'jpeg', quality: 85, maxWidth: W, maxHeight: H }); await page.evaluate(() => window.__tapArm()); const T0 = Date.now(); const said = [];
+  if (BOSS_IN) { await page.waitForTimeout(700); await page.evaluate(() => window.__bossGo()); }
   for (let n = 0; n < TURNS; n++) {
     await ready(); await page.waitForTimeout(1500);
     const want = n ? SONGS[n - 1] : FIRST; if (want && await page.evaluate(() => typeof BEAT_QUEST_DRAW !== 'undefined')) { await page.evaluate(([id, k0]) => { const b = BEAT_QUEST_STORE.get().battle, k = k0 >= 0 ? k0 : Math.floor(Math.random() * beatQuestSongSecs(id).length); BEAT_QUEST_DRAW.next = { key: beatQuestDrawKey(b), songId: id, k, seed: k0 >= 0 ? 7 : Math.floor(Math.random() * 1e9), tries: 0, state: 'wait', clip: beatQuestClipOf(id, k) }; beatQuestSongWarm(b); }, [want, n ? -1 : AT]); await page.waitForTimeout(700); }

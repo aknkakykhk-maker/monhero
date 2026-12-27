@@ -172,7 +172,7 @@ const beatQuestGcForms = (spot, no) => { const k = spot ? BEAT_QUEST_FARM_SPOTS[
 const beatQuestGcRoll = ({ kind, spot = '', no = 1, chapter = 1, rate }, uid, rnd = Math.random) => {
   if (!beatQuestGcOn() || rnd() >= Math.min(1, rate * BEAT_QUEST_GC.dropMul)) return null;
   const forms = beatQuestGcForms(spot, no), item = forms[Math.floor(rnd() * forms.length) % forms.length], rarity = beatQuestFarmPick(beatQuestFarmRarity(kind, no), rnd);
-  return beatQuestGcMake(item, rarity, Math.min(BEAT_QUEST_ARMOR_TIER_MAX, beatQuestWeaponRollTier({ chapter, boss: kind !== 'minion' }, rnd)), uid, rnd);
+  return beatQuestGcMake(item, rarity, Math.min(BEAT_QUEST_ARMOR_TIER_MAX, beatQuestWeaponRollTier({ chapter, boss: kind !== 'minion', no, spot }, rnd)), uid, rnd);
 };
 // 落ちた品を持ち物へ。武器(beatQuestFarmPut)と同じ1回の保存に入れる。どの戦いの分かは seed と step で決め、同じ戦いをもう一度受け取っても同じ品・同じ uid になる(2つに増えない)
 //   いっぱいの時・袋へ書けない時(段の控えが読めない)は、伝説と、書けない時の品を gearOwed(周回の記録の項目)に残し、次に書ける時に渡す。いっぱいの時のほかの品は、かけらに替える。伝説だけは、控えの上限を超えても残す
