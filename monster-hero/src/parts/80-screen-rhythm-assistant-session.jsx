@@ -344,7 +344,7 @@ const rhythmAssistSessionPeekInvite = () => {
   return p;
 };
 const rhythmAssistSessionTakeInvite = () => { const p = rhythmAssistSessionPeekInvite(); RHYTHM_ASSIST_SESSION_INVITE.pending = null; return p; };
-// 友情Lv が上がった表示(2026-11-07 ナカヨシ5と決めた形「友情Lv +3(Lv4 いい友だち)」)。段の名前が引けなければ数だけ
+// 友情Lv が上がった表示(2026-11-07 ナカヨシ5と決めた形。2026-12-26 増えるのは友情の点なので「友情 +3(Lv4 いい友だち)」)。段の名前が引けなければ数だけ
 const rhythmAssistSessionPeerGainText = (gained, level) => {
   const stage = typeof ASSISTANT_PEER_BOND_LEVELS !== 'undefined' && Number.isFinite(level) ? ASSISTANT_PEER_BOND_LEVELS.find((x) => x.level === level) : null;
   const name = stage && typeof assistantPeerStageName === 'function' ? assistantPeerStageName(stage) : '';
@@ -644,13 +644,13 @@ function RhythmAssistSessionDuoResult({ ids = [], round }) {
         <p key={k} data-rhythm-assist-duo-result={k} className="flex min-w-0 flex-wrap items-center gap-x-1.5 gap-y-0 rounded-xl border border-violet-300/50 bg-violet-950/60 px-2 py-0.5 text-[10px] font-black leading-tight text-violet-100 landscape:col-span-2 [[data-mh-view-rotation=true]_&]:col-span-2">
           <span className="shrink-0">🎤 {rhythmAssistSessionName(d.a)}・{rhythmAssistSessionName(d.b)}</span>
           {rows.map(([who, , text], i) => <span key={i} className="min-w-0">{rhythmAssistSessionName(who)}「{text}」</span>)}
-          {gained > 0 && <span data-rhythm-assist-peer-gain className="text-amber-200">友情Lv {rhythmAssistSessionPeerGainText(gained, level)}</span>}
+          {gained > 0 && <span data-rhythm-assist-peer-gain className="text-amber-200">友情 {rhythmAssistSessionPeerGainText(gained, level)}</span>}
         </p>
       ))}
       {onlyGain.length > 0 && (
         <p data-rhythm-assist-peer-gains className="flex min-w-0 flex-wrap items-center gap-x-1.5 gap-y-0 rounded-xl border border-violet-300/40 bg-violet-950/50 px-2 py-0.5 text-[10px] font-black leading-tight text-violet-100 landscape:col-span-2 [[data-mh-view-rotation=true]_&]:col-span-2">
           {/* 6組並ぶと「(Lv1 顔見知り)」の繰り返しで画面の幅いっぱいだった(2026-11-08 社長)。まとめの行は「+3(Lv1)」と短く */}
-          <span className="shrink-0">🎤 友情Lv</span>
+          <span className="shrink-0">友情</span>
           {onlyGain.map(({ key: k, d, gained, level }) => <span key={k} data-rhythm-assist-peer-gain className="whitespace-nowrap text-amber-200">{rhythmAssistSessionName(d.a)}・{rhythmAssistSessionName(d.b)} +{gained}{Number(level) > 0 ? `(Lv${level})` : ''}</span>)}
         </p>
       )}

@@ -39,6 +39,7 @@ vm.runInContext(fs.readFileSync(path.join(root, 'monster-hero', 'data', 'assista
 let dayNow = '2026-11-07';
 vm.runInContext('var assistantBubbleDayKey = () => __day(); var assistantPeerDayKey = () => __day(); var assistantById = (id) => ASSISTANTS.find(a => a.id === id);', Object.assign(ctx, { __day: () => dayNow }));
 const part = babel.transformSync(fs.readFileSync(path.join(root, 'monster-hero', 'src', 'parts', '56-assistant-peer.jsx'), 'utf8'), { presets: [require.resolve('@babel/preset-react')], babelrc: false, configFile: false }).code;
+require('./gift-save-shared').installGiftSave(ctx); // 贈った時にまとめて保存する部品(本物)
 vm.runInContext(part, ctx);
 // けんか・仲直りの台本は 56-assistant-life-rel.jsx の1つの表から(段10)。そこも読む
 // この検査は助手ライフの部品を読まない(印 assistantLife が偽の世界)。rel の口が見る印だけ置く

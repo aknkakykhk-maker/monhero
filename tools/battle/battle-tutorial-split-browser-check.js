@@ -259,11 +259,11 @@ const driveOnce = async (page, log) => {
         check('ふだんのバトルが始まる', await page.locator('[data-battle-action]').count() >= 1, log2.join(' / '));
         // バトルを遊んだらやめて HOME へ戻る(メニュー → あきらめる)
         await page.waitForTimeout(800);
-        await page.locator('[aria-label="設定（BGM・ヘルプ・あきらめる）"]').first().dispatchEvent('click');
+        await page.locator('[data-battle-menu-button]').first().dispatchEvent('click');
         await page.waitForTimeout(400);
         await clickText(page, '^あきらめる$');
         await page.waitForTimeout(400);
-        const quit = await clickText(page, '^降参する$');
+        const quit = await clickText(page, '^あきらめる$');
         await page.waitForTimeout(1500);
         const after = [];
         for (let i = 0; i < 8; i++) {

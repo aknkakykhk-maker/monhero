@@ -158,7 +158,7 @@ const measureHead = (wide) => {
   if (wide) { const bar = document.querySelector('[data-rhythm-multi-result-chat] [data-rhythm-multi-stamps]'); const last = bar.lastElementChild; const spare = bar.clientWidth - (last.offsetLeft + last.offsetWidth - bar.firstElementChild.offsetLeft); if (spare < 12) bad.push(`あいさつの列の余りが ${spare}px(12px 以上)`); }
   // 友情Lv の行が欄の外へ丸ごと押し出されていない(半分だけ見える所を探す measureResult では、全部隠れると見つからなかった)
   const list = document.querySelector('[data-rhythm-buddy-growth-list]');
-  if (!list || !/友情Lv/.test(list.innerText)) bad.push('友情Lv の行が無い');
+  if (!list || !/友情/.test(list.innerText) || /友情Lv/.test(list.innerText)) bad.push('友情の行が無い(「友情 +3」の形)');
   else if (wide && list.scrollHeight > list.clientHeight + 1) bad.push(`育ちの札・友情Lv の行が ${list.scrollHeight - list.clientHeight}px 隠れる`);
   return { bad: bad.join(' / '), title: `${window.__longTitle}(${lines}行)` };
 };
