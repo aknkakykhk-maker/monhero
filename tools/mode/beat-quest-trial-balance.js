@@ -8,6 +8,8 @@ const mates = Q.beatQuestStarterMatesOf(PICK).filter((x) => ['Mocchi', 'Tiger', 
 const team = [PICK, ...['Mocchi', 'Tiger', 'Suezo'].filter((x) => x !== PICK).sort((a, b) => mates.indexOf(a) - mates.indexOf(b))];
 if (JSON.stringify(Q.beatQuestStarterMatesOf(PICK)) !== JSON.stringify(team.slice(1))) console.log('仲間の順', PICK, Q.beatQuestStarterMatesOf(PICK), '→', team.slice(1));
 const TIERS = arg('--tiers', '') ? arg('--tiers').split(',').map(Number) : null; // 持っている武器の装備ランクを、話ごとにそろえて試す(10話ぶん)
+const ARMORS = arg('--armors', '') ? arg('--armors').split(',').map(Number) : null; // 防具・アクセの装備ランクを、話ごとにそろえて試す(10話ぶん・0 は防具なし。--gear std と一緒に)
+const EVEN1 = A.includes('--even1'); // 第1話の1戦目だけ、敵の素早さを味方と同じまで下げる(必ず味方から)
 const PLUS = [0, 0, 1, 2, 2, 3, 3, 4, 4, 5].map((x, i) => (i ? x + +arg('--plusup', 0) : x)); // --plusup … 強化を表より多くする数
 const give = (s, no, when) => { if (NOW) return s; const slots = Q.beatQuestArmSlotsAt(no), field = s.members.slice(0, Math.min(3, no));
   for (const [form, who, w] of GIFTS[no]) { if (w !== when) continue; const uid = `gift-${no}-${form}`; if (s.items.some((x) => x.uid === uid)) continue; s.items.push({ uid, form, rarity: 'N', tier: 1, plus: 0, dup: 0 });
@@ -19,7 +21,7 @@ const give = (s, no, when) => { if (NOW) return s; const slots = Q.beatQuestArmS
 const fill = (s, no) => { if (NOW || A.includes('--lazy')) return; if (A.includes('--best')) return arrange(s, no); const slots = Q.beatQuestArmSlotsAt(no); for (const it of s.items) { if (Object.values(s.wield).some((r) => r.includes(it.uid))) continue; for (const m of s.members.slice(0, Math.min(3, no))) { const r = (s.wield[Q.beatQuestMemberKey(m)] ||= [null, null, null, null]); let k = -1; for (let i = 0; i < slots; i++) if (!r[i]) { k = i; break; } if (k >= 0 && Q.beatQuestArmCanUse(m.sp, it)) { r[k] = it.uid; break; } } } };
 const kit = (s, no) => { const members = s.members.slice(0, Math.min(3, no)), party = { members: members.map((m) => ({ ...m })), bank: {}, techs: {} };
   const e = { gear: { items: [] }, loadout: {}, arms: Q.beatQuestNormalizeArms({ items: s.items.map((w) => ({ ...w, plus: GEAR === 'none' ? 0 : PLUS[no - 1], ...(TIERS ? { tier: TIERS[no - 1] } : {}) })) }), armWield: JSON.parse(JSON.stringify(s.wield)), armSlots: Q.beatQuestArmSlotsAt(no) };
-  if (GEAR === 'std' && no > 1) e.common = prepare({ field: members.map((m) => m.sp), lv: 1, noWeapon: true, armor: 'standard' }).equip.common; return { party, equip: e }; };
+  const ar = ARMORS ? ARMORS[no - 1] : GEAR === 'std' && no > 1 ? -1 : 0; if (ar) e.common = prepare({ field: members.map((m) => m.sp), lv: 1, noWeapon: true, armor: ar > 0 ? `r${ar}` : 'standard' }).equip.common; return { party, equip: e }; };
 // 味方だけを助ける技を、ふつうに使う人の選び方(--policy help): 効いていない守り・強化は先にかけ、減ったら回復し、あとは攻める技。1体が続けて2回は助けない
 const helpPick = (st, m, ok, r) => { const on = (id) => !!(m.ab && m.ab[id] && m.ab[id].t > 0), up = st.members.filter((x) => x.hp > 0), low = Math.min(...up.map((x) => x.hp / x.hpMax)), down = up.length < st.members.length, want = { flute: () => down || low < 0.5, bell: () => !on('regen') && low < 0.8, fan: () => !on('defUp'), tome: () => !(st.aw > 0), baton: () => !on('atkUp'), stick: () => up.some((x) => x.guts < 40), gauntlet: () => up.length > 1 && !(m.ac && m.ac.t > 0) };
   const t = m.helped ? null : ok.find((x) => want[x.form] && (x.form !== 'gauntlet' || x.help) && want[x.form]()); m.helped = !!t; if (t) return t.id;
@@ -44,7 +46,7 @@ const wear = (s, no, w) => {
     for (let k = 0; k < slots; k++) { const cur = row[k] && s.items.find((x) => x.uid === row[k]), gain = !cur ? 1 : cur.form === w.form ? up(w) - up(cur) : -1; if (gain > 0 && (!best || gain > best.gain)) best = { row, k, gain }; } }
   if (best) best.row[best.k] = w.uid; };
 const battle = (s, no, rate, seed, use) => { const rng = Q.beatQuestRng(seed * 7919 + 13); let k = kit(s, no);
-  let st = Q.beatQuestRunStart({ ...k, boss: Q.beatQuestStoryBossOf(no), tier: LP, seed, progression: true }); cut(st); let low = 1, lowB = 1; st.run.story = no; st.run.firstClear = true; let n = 0; const per = [], foes = []; let hit = { a: 0, f: 0, x: 0, big: 0, help: 0 };
+  let st = Q.beatQuestRunStart({ ...k, boss: Q.beatQuestStoryBossOf(no), tier: LP, seed, progression: true }); cut(st); if (EVEN1 && no === 1) { const lo = Math.min(...st.members.map((m) => m.speed)); if (st.foe.speed > lo) { st.foe.speed = lo; st.queue = Q.beatQuestTurnOrder(st); } } let low = 1, lowB = 1; st.run.story = no; st.run.firstClear = true; let n = 0; const per = [], foes = []; let hit = { a: 0, f: 0, x: 0, big: 0, help: 0 };
   for (let g = 0; g < 600; g++) { const now = Q.beatQuestTurnNow(st);
     if (!now) { st = Q.beatQuestRunSettle(st); dropAt(s, no, st.run.step >= st.run.foes.length - 1 ? 'boss' : 'minion', rng); per.push(n); foes.push({ ...hit, n }); hit = { a: 0, f: 0, x: 0, big: 0, help: 0 }; n = 0; if (st.run.ended) { s.members.slice(0, Math.min(3, no)).forEach((m) => { m.exp += st.run.exp || 0; }); break; }
       if (st.run.step === st.run.foes.length - 2) give(s, no, 'before'); k = kit(s, no); st = cut(Q.beatQuestRunNext(st, k.party, k.equip)); if (no === 9 && st.foe.kind === 'boss' && arg('--k9', '')) { const [a, h] = arg('--k9').split(',').map(Number); for (const q of ['atk', 'pow', 'wise']) if (st.foe[q]) st.foe[q] = Math.max(1, st.foe[q] * a); st.foe.hp = st.foe.hpMax = Math.round(st.foe.hpMax * h); } continue; }
@@ -77,7 +79,7 @@ const trainRow = (xs) => `勝ち${pct(avg(xs.map((x) => +x.win)))}% 曲${avg(xs.
 const copy = (x) => JSON.parse(JSON.stringify(x));
 for (const rate of RATES) { const TR = {}, row = Array.from({ length: 11 }, () => ({ w: 0, t: 0, tw: 0, b: 0, lv: 0, left: 0, low: 0, danger: 0, tries: 0, max: 0, bmax: 0, stuck: 0, use: { tech: {} }, foes: [[], [], []] }));
   for (let c = 0; c < N; c++) { const s = { members: team.map((sp) => ({ sp, exp: 0 })), items: [], wield: {} };
-    for (let no = 1; no <= 10; no++) { fill(s, no); const R = row[no]; R.lv += Q.beatQuestLevelOf(s.members[0].exp).lv; let won = false;
+    for (let no = 1; no <= +arg('--eps', 10); no++) { fill(s, no); const R = row[no]; R.lv += Q.beatQuestLevelOf(s.members[0].exp).lv; let won = false;
       for (let a = 0; a < 15 && !won; a++) { const x = battle(s, no, rate, 1000 * c + 37 * no + a * 7 + 5, a ? null : R.use); if (!a) { x.foes.forEach((f, i) => R.foes[i].push(f)); const T = x.per.reduce((p, q) => p + q, 0); R.t += T; R.max = Math.max(R.max, T); R.low += x.lowB; if (x.lowB < 0.25) R.danger++; if (x.win) { R.w++; R.b += x.per[2]; R.bmax = Math.max(R.bmax, x.per[2]); R.left += x.left; } } R.tries++; won = x.win; }
       if (!won) R.stuck++; give(s, no, 'before'); give(s, no, 'after');
       // 修行の表(--train): その話を終えた時に選べる場所と Lv を、同じ隊で全部1回ずつ試す(経験値と戦利品は受け取らない)
