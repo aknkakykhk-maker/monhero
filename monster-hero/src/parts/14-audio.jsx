@@ -2472,13 +2472,17 @@ const Audio_ = (() => {
   const prepareQuestOutput = async (quest, stopCarry) => {
     questAudioWait = quest;
     try {
-      if (await questClockMoves(quest, 850)) { healOnGesture = false; return audioCtx; }
+      const fine = () => { healOnGesture = false; mainWatch.bad = 0; return audioCtx; };
+      if (await questClockMoves(quest, 850)) return fine();
       if (!quest.current()) return null;
+      // ここは押した処理の外。iPhone は、ここで作った出口を鳴らさない事がある。だめだった時は印を付け、次に指を離した時(「この番をやり直す」)に、その処理の中で作り直す(2026-12-27 ミハリの気づき)
+      const later = () => { if (quest.current()) healOnGesture = true; return null; };
+      // いま押した処理の中で作り直したばかりなら、起きるのを少し長く待つだけにする(作り直すと、鳴る見込みのある出口を捨ててしまう)
+      if (Date.now() - tapRebuildAt < 3000) return await questClockMoves(quest, 850) ? fine() : later();
       // 裏へ行く前の曲を預かっていた場合だけ解放。再生中の別の曲は壊さない。
       if (typeof stopCarry === 'function') stopCarry();
-      if (activeRhythmGains.size || !await rebuildAudioCtx(quest) || !await questClockMoves(quest, 850)) return null;
-      healOnGesture = false;
-      return audioCtx;
+      if (activeRhythmGains.size || !outletMayRebuild(mainWatch) || !await rebuildAudioCtx(quest) || !await questClockMoves(quest, 850)) return later();
+      return fine();
     } finally { if (questAudioWait === quest) questAudioWait = null; }
   };
   const startRhythmTrack = async (key,rhythmVolumePct=100,options=null) => {

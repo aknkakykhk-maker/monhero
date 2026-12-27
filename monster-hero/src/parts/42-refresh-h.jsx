@@ -420,6 +420,13 @@ function RfLifeBase({ go, view, onKind, extra }) {
 // 部屋の札の言葉。塊(「おやつ屋さんで」「ひと休み」)の途中では折らない
 const RfLifeSay = ({ parts }) => parts.map((x, i) => <React.Fragment key={i}>{i ? <wbr/> : null}<span className="whitespace-nowrap">{String(x).replace(/^[^\p{L}\p{N}]+/u, '')}</span></React.Fragment>);
 
+// 部屋の札の文。字が大きく出る端末などで2行に入りきらない時は、短い言い方(「おやつ屋さん」)に替える(2026-12-27 窓口。「おやつ屋さんで」で終わって見えた)
+const RfRoomSay = ({ parts, short }) => {
+  const ref = React.useRef(null), key = parts.join('|'), [over, setOver] = React.useState('');
+  React.useLayoutEffect(() => { const el = ref.current; if (el && short && over !== key && el.scrollHeight > el.clientHeight + 4) setOver(key); });
+  return <b ref={ref}><RfLifeSay parts={short && over === key ? short : parts}/></b>;
+};
+
 const refreshHCss = () => `
 ${RF_H} .alu{--ls:#8d6473;--ld:#4a303b;--wood:#5b3626;background:linear-gradient(#2a1822c4,#160d14ed),var(--rf-st) 0 0/240px,#4a2f3b}
 ${''/* 上の帯・下のタブ: 桃の石の梁 */}
@@ -428,7 +435,7 @@ ${RF_H} .alu-top .ti{color:#fff3e4;${RF_CARVE}}
 ${RF_H} .alu .alu-top .bk{border:2px solid transparent;border-radius:10px;color:#fff6ec;background:${rfStone('#a06a80', 120, 60)};box-shadow:0 0 0 1.5px #0a0d0c,0 2px 0 1.5px #3b2a12;${RF_CARVE}}
 ${RF_H} .alu-top .ck small{color:#f3dbe3}
 ${RF_H} .alu-tabs{gap:4px;padding-inline:max(5px,var(--mh-sa-left,0px)) max(5px,var(--mh-sa-right,0px));border:0;border-top:3px solid #e0ad45;background:#1d1119}
-${RF_H} .alu .alu-tabs button{height:46px;margin-top:5px;border:2px solid transparent;border-radius:10px;color:#dcbfc9;background:linear-gradient(#0006,#0000 45%),#33202a;box-shadow:inset 0 2px 4px #000a,0 0 0 1px #6b4756}
+${RF_H} .alu .alu-tabs button{min-width:max-content;height:46px;margin-top:5px;border:2px solid transparent;border-radius:10px;color:#dcbfc9;background:linear-gradient(#0006,#0000 45%),#33202a;box-shadow:inset 0 2px 4px #000a,0 0 0 1px #6b4756}
 ${RF_H} .alu .alu-tabs button.on{border:3px solid transparent;color:#fff1f6;background:${rfStone('#d0678f', 90, 30)};box-shadow:0 0 0 1.5px #0a0d0c,0 2px 0 1.5px #5a3d12;text-shadow:0 0 7px #ff9cc4,0 1px 2px #000}
 ${''/* 札: 桃の石の縁 + 磨いた面(小さい字は石にじかに置かない) */}
 ${RF_H} .alu-card{border:3px solid transparent;border-radius:14px;background:linear-gradient(#2a1a23,#21141c) padding-box,var(--rf-st) 0 0/240px border-box,linear-gradient(#a37686,#6b4756) border-box;box-shadow:0 0 0 1.5px #0a0d0c,0 4px 0 1.5px #2c1a22}
@@ -509,9 +516,9 @@ ${RF_H} .alu .rfl-lintel.reward .mhg-plate{flex:none;min-width:52px;padding:0 8p
 [data-rfl-house] .mhl-room :is(.fu,.off){display:none}[data-rfl-house] .mhl-room[data-assistant-life-room-in=""] .w{filter:none}
 [data-rfl-house] .mhl-room[data-assistant-life-room-in=""] .win{display:none}
 [data-rfl-house] .mhl-room .win{right:5px;top:50px;width:36%;height:34%;border:3px solid #c3a3a9;border-radius:20px 20px 3px 3px}
-[data-rfl-house] .mhl-room .pl{left:0;right:0;top:0;padding:0;border:0;border-radius:0;text-align:center;font-size:12px;line-height:19px;color:#fff6ec;background:linear-gradient(#fff3,#0000 40%,#0004),var(--rf-st) 0 0/240px,#87536a;text-shadow:0 1px 2px #000}
-[data-rfl-house] .mhl-room[data-assistant-life-room-v2="1"] .tag.tag,[data-rfl-house] .mhl-room .bb.bb{left:0;right:0;top:19px;bottom:auto;max-width:none;height:28px;display:flex;flex-direction:column;align-items:center;justify-content:center;box-sizing:border-box;padding:0;border:0;border-radius:0;text-align:center;color:#fff;background:#21141c;box-shadow:0 1px 0 #fff3}
-[data-rfl-house] .mhl-room :is(.tag.tag,.bb.bb) b{display:block;width:100%;white-space:normal;overflow:visible;font-size:11px;line-height:13px;font-weight:800;color:#fff}[data-rfl-house] .mhl-room .bb.bb b{color:#ffe9a6}
+[data-rfl-house] .mhl-room .pl{left:0;right:0;top:0;padding:0;border:0;border-radius:0;text-align:center;height:19px;overflow:hidden;font-size:12px;line-height:19px;color:#fff6ec;background:linear-gradient(#fff3,#0000 40%,#0004),var(--rf-st) 0 0/240px,#87536a;text-shadow:0 1px 2px #000}
+[data-rfl-house] .mhl-room[data-assistant-life-room-v2="1"] .tag.tag,[data-rfl-house] .mhl-room .bb.bb{left:0;right:0;top:19px;bottom:auto;max-width:none;height:auto;min-height:28px;display:flex;flex-direction:column;align-items:center;justify-content:center;box-sizing:border-box;padding:0;border:0;border-radius:0;text-align:center;color:#fff;background:#21141c;box-shadow:0 1px 0 #fff3}
+[data-rfl-house] .mhl-room :is(.tag.tag,.bb.bb) b{display:block;width:calc(100% + 4px);max-height:31.2px!important;margin-inline:-2px;white-space:normal;overflow:hidden;font-size:11px;line-height:13px;font-weight:800;color:#fff}[data-rfl-house] .mhl-room .bb.bb b{color:#ffe9a6}
 [data-rfl-house] .mhl-room .tag.tag small{margin:0;height:13px;line-height:13px;font-size:10px;color:#ffd3e2}[data-rfl-house] .mhl-room .tag.tag[data-assistant-life-room-tag-mark="1"] b{height:13px;overflow:hidden}
 [data-rfl-house] .mhl-room .meet{left:auto!important;right:5px!important;top:5px!important;z-index:10;width:9px;height:9px;padding:0;overflow:hidden;font-size:0;box-shadow:0 0 6px 1px #4ade80}[data-rfl-house] .mhl-room .evm{left:2px!important;right:auto!important;top:50px!important;bottom:auto!important;z-index:10}[data-rfl-house] .mhl-room .evm[data-assistant-life-room-ev]{display:grid;place-items:center;width:18px;height:18px;border-radius:50%;font-size:0!important;background:#d23b52;box-shadow:0 0 0 2px #ffe28a,0 1px 3px 2px #0008}[data-rfl-house] .mhl-room .evm[data-assistant-life-room-ev]::before{content:"!";font-size:13px;line-height:1;font-weight:900;color:#fff}[data-rfl-house] .mhl-liv[data-flat]{display:none}[data-rfl-house] .mhm-pet>b{display:none!important}
 [data-rfl-house] .mhl-room .pp{left:auto;right:5%;bottom:5px}
@@ -519,7 +526,7 @@ ${RF_H} .alu .rfl-lintel.reward .mhg-plate{flex:none;min-width:52px;padding:0 8p
 .rfl-face>img{box-sizing:border-box;border:2px solid var(--ac);border-radius:50%;object-fit:cover;background:#21141c;box-shadow:0 0 0 1.5px #21141c,0 3px 5px #0008}
 .rfl-face{position:absolute;z-index:4;right:5%;bottom:5px;display:flex;justify-content:center;pointer-events:none}
 [data-rfl-house] .pp>span>div:first-child>i,[data-rfl-house] .pp>span>img[data-assistant-life-roomview-sleep-eyes]{border-radius:50%!important}[data-rfl-house] .pp>span>div:first-child{border-radius:50%!important;box-shadow:0 0 0 1.5px #21141c,0 3px 5px #0008!important}
-[data-rfl-house="yoko"] .mhl-room .tag.tag.tag,[data-rfl-house="yoko"] .mhl-room .bb.bb.bb{height:16px;flex-direction:row}[data-rfl-house="yoko"] .mhl-board{align-items:flex-start;justify-content:center}[data-rfl-house="yoko"] .mhl-board p{display:none}[data-rfl-house="yoko"] .rfl-out{top:36px;height:calc(100% - 47px)}[data-rfl-house="yoko"] .mhl-room .win{top:37px}[data-rfl-house="yoko"] .rfl-face,[data-rfl-house="yoko"] .mhl-room .pp{right:26%}[data-rfl-house="yoko"] .mhl-room .evm{top:36px!important}
+[data-rfl-house="yoko"] .mhl-room .tag.tag.tag,[data-rfl-house="yoko"] .mhl-room .bb.bb.bb{height:16px;min-height:0;flex-direction:row}[data-rfl-house="yoko"] .mhl-board{align-items:flex-start;justify-content:center}[data-rfl-house="yoko"] .mhl-board p{display:none}[data-rfl-house="yoko"] .rfl-out{top:36px;height:calc(100% - 47px)}[data-rfl-house="yoko"] .mhl-room .win{top:37px}[data-rfl-house="yoko"] .rfl-face,[data-rfl-house="yoko"] .mhl-room .pp{right:26%}[data-rfl-house="yoko"] .mhl-room .evm{top:36px!important}
 ${RF_H} .alu-scene:has([data-look="night"]){background:linear-gradient(#12142e,#2c2a55 60%,#5a3f63)}${RF_H} .alu-scene:has([data-look="evening"]){background:linear-gradient(#6b3a63,#ef8f6d 60%,#ffc79a)}
 [data-rfl-house] .mhl-liv{border-radius:7px;background:repeating-linear-gradient(90deg,#0000 0 30px,#b98a5b2e 30px 32px),linear-gradient(#fbe6d3,#e5bfa6);box-shadow:0 0 0 1.5px #3a222c}
 [data-rfl-house] .mhl-liv>span[aria-hidden]{display:none}[data-rfl-house] [data-assistant-life-living-name]{font-size:11px!important;color:#6b2f45!important}
