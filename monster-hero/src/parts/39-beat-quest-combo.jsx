@@ -127,10 +127,12 @@ const beatQuestComboLearn = (book, st, log) => {
   const fresh = !!log.combo && !beatQuestComboFound(book, log.combo);
   return { fresh, book: { ...book, ex, found: fresh ? [...book.found, log.combo] : book.found } };
 };
-// 見えてくる段: 0 何も / 1 ヒント / 2 1体の影 / 3 全員の影 / 4 名前 / 5 組と効果 / 6 編み出した。数えるのは、その組の子が EX を撃った回数の合計
+// 見えてくる段(社長 r1223-276 → r1226-331。影の形で答えが分からないように、影はみんな同じ): 0 同じ影だけ / 1 一言のヒント / 2 1体の属性の色 / 3 全員の属性の色 / 4 1体の姿 / 5 全員の姿・名前・効果 / 6 編み出した。数えるのは、その組の子が EX を撃った回数の合計
 const BEAT_QUEST_COMBO_STEPS = Object.freeze({ 2: Object.freeze([3, 8, 15, 20, 26]), 3: Object.freeze([5, 12, 22, 30, 39]) });
 const beatQuestComboCount = (book, c) => c.sps.reduce((n, sp) => n + beatQuestComboNum(book.ex, sp), 0);
 const beatQuestComboStep = (book, c) => (beatQuestComboFound(book, c.id) ? 6 : BEAT_QUEST_COMBO_STEPS[c.sps.length].filter((n) => beatQuestComboCount(book, c) >= n).length);
+// 次の段まで、あと何回か(5段目から先は 0)
+const beatQuestComboLeft = (book, c) => { const s = beatQuestComboStep(book, c); return s < 5 ? BEAT_QUEST_COMBO_STEPS[c.sps.length][s] - beatQuestComboCount(book, c) : 0; };
 // 一覧を見た: 今の段を「見た」にする(「見えてきた」の印を消す)。変わらなければ同じ物を返す
 const beatQuestComboSee = (book) => { if (book.locked) return book; const seen = { ...book.seen }; let n = book.opened === true ? 0 : 1; for (const c of BEAT_QUEST_COMBOS) { const s = beatQuestComboStep(book, c); if (s && beatQuestComboNum(seen, c.id) !== s) { seen[c.id] = s; n += 1; } } return n ? { ...book, seen, opened: true } : book; };
 // 前に一覧を開いた後で、新しく分かった組(NEW の印)。初めて開いた時は、どれも初めて見るので印を付けない。was … 開いた時の記録、book … 今の記録
