@@ -4025,8 +4025,10 @@ else prepareRef.current=null;}catch(e){prepareRef.current=null;}
    用意した曲は閉じた古い出口に残り、曲も譜面も 0:00 のまま止まっていた。曲名の幕の裏で確かめ、だめなら新しい出口で用意し直す(幕は済むまで待つ)。3・2・1 の裏でももう一度見る。
    ビートクエストのターン制は、自分の確かめ(canStartQuest・questValid)があるので通さない */
 const liveRun=()=>mountedRef.current&&generation===generationRef.current;
-const swapAudio=async()=>{const next=await normalAudio();if(!liveRun()){next?.stop();return false;}audio.stop();if(!next)return false;audio=next;if(runRef.current)runRef.current.audio=next;return true;};
-const checkAudio=async()=>{if(!audio.usable()&&!await swapAudio())return false;if(await audio.clockMoves())return true;if(!liveRun())return false;
+/* 始められなかった訳。出口は動いているのに用意し直せない時は、曲が届かなかった(電波の文)。ほかは音の出口が動かない(音の準備の文・2026-12-27) */
+let errorWhy='sound';
+const swapAudio=async()=>{const next=await normalAudio();if(!liveRun()){next?.stop();return false;}audio.stop();if(!next){if(Audio_.isContextRunning())errorWhy='load';return false;}audio=next;if(runRef.current)runRef.current.audio=next;return true;};
+const checkAudio=async()=>{errorWhy='sound';if(!audio.usable()&&!await swapAudio())return false;if(await audio.clockMoves())return true;if(!liveRun())return false;
   if(audio.usable()&&!await Audio_.healBeforeRhythm())return false;return liveRun()&&await swapAudio()&&await audio.clockMoves();};
 const curtainCheck=questAudioCurrent?Promise.resolve(true):checkAudio().catch(()=>false);
 if(!questAudioCurrent)rhythmSongIntroHold(curtainCheck);
@@ -4061,7 +4063,7 @@ else{
     if(round>=2)ok=false;
   }
   if(!liveRun()){audio.stop();return;}
-  if(!ok){disposeRun();setView(v=>({...v,status:'error'}));return;}
+  if(!ok){disposeRun();setView(v=>({...v,status:'error',errorWhy}));return;}
 }
 if(!mountedRef.current||generation!==generationRef.current){audio.stop();return;}
 rhythmSongPrepSignal(false,song.songId);
@@ -4084,7 +4086,7 @@ scheduleTick();
 if(!questAudioCurrent)setTimeout(async()=>{
   const run=runRef.current,stuck=()=>liveRun()&&run&&runRef.current===run&&!run.finished&&!run.paused&&!document.hidden&&!(run.audio.rawSongTimeMs()>0);
   if(!stuck()||await audio.clockMoves()||!stuck())return;
-  songStartedOnceRef.current=false;disposeRun();void Audio_.healBeforeRhythm();setView(v=>({...v,status:'error'}));
+  songStartedOnceRef.current=false;disposeRun();void Audio_.healBeforeRhythm();setView(v=>({...v,status:'error',errorWhy:'sound'}));
 },RHYTHM_AUDIO_STUCK_MS);};
   // rhythmChartSwitchHold: 演奏のあいだは「時刻で入れ替わる譜面」の答えを固定する。
   // 曲の途中で切り替えの時刻をまたいでも、総ノーツ数とレベルが変わらないようにするため
@@ -4793,8 +4795,8 @@ current.missingHeld?.delete(inputKey);current.activeTouchInputs.delete(inputKey)
   </div>
 </div>}{/* 音が読めない・届くのが遅いとき(ターン制で読めない時は上の窓。届くのが遅い時は、ターン制もこの窓)。幕(z-45)より上に出す。マルチは途中から始めると皆とずれるので、戻るだけ */}{(view.status==='error'?!dungeon?.quest?.turn:audioWait)&&<div data-rhythm-audio-wait={view.status==='error'?'error':'slow'} role="alert" className="absolute inset-0 flex flex-col items-center justify-center bg-slate-950 px-4 text-center" style={{zIndex:60,touchAction:'auto'}}>
   <style>{'main[data-rhythm-tap-test]:has(> [data-rhythm-audio-wait]) [data-rhythm-judgment-display] > [data-rhythm-judgment-text]{visibility:hidden}'}</style>
-  <p className="text-[16px] font-black leading-[1.3]" style={JA_LABEL_STYLE}>{jaWrap(view.status==='error'?'曲を読み込めませんでした':'曲を読み込んでいます')}</p>
-  <p className="mt-2 text-[13px] font-bold leading-[1.5] text-slate-300" style={JA_LABEL_STYLE}>{jaWrap(view.status==='error'?'電波のよい所で、もう一度試してください。':'届いたら、このまま始まります。')}</p>
+  <p className="text-[16px] font-black leading-[1.3]" style={JA_LABEL_STYLE}>{jaWrap(view.status!=='error'?'曲を読み込んでいます':view.errorWhy==='sound'?'音の準備ができませんでした':'曲を読み込めませんでした')}</p>
+  <p className="mt-2 text-[13px] font-bold leading-[1.5] text-slate-300" style={JA_LABEL_STYLE}>{jaWrap(view.status!=='error'?'届いたら、このまま始まります。':view.errorWhy==='sound'?'もう一度試してください。':'電波のよい所で、もう一度試してください。')}</p>
   {view.status!=='error'&&<RhythmSongLoadBar src={(typeof BGM_TRACK_BY_ID!=='undefined'&&BGM_TRACK_BY_ID[song.bgmTrackId]?.src)||null}/>}
   <div className="mt-4 flex w-full max-w-sm flex-col gap-3">
     {!multi&&<PlateButton data-rhythm-audio-retry onClick={retryAudio}>もう一度</PlateButton>}
