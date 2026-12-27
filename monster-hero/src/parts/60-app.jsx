@@ -28258,23 +28258,22 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
         const topicRef=page.help&&page.help.includes('/')?helpTopicById(page.help.split('/')[0],page.help.split('/')[1]):null;
         return(
         <div className={`fixed inset-0 flex flex-col items-center p-4 ${tutorialPanelAtTop?'justify-start':'justify-end'}`} style={{position:'fixed',inset:0,backgroundColor:page.spot?'rgba(2,6,23,0.74)':'rgba(2,6,23,0.92)',zIndex:90000,paddingTop:'calc(1rem + env(safe-area-inset-top))',paddingBottom:'calc(1rem + env(safe-area-inset-bottom))'}} role="dialog" aria-modal="true" aria-label="初めての案内">
-          <div className="w-full max-w-md flex flex-col items-center">
-            <div className="w-full flex justify-between items-center mb-2">
-              <span className="text-[11px] font-black tabular-nums text-slate-300">{tutorialStep+1} / {pages.length}</span>
+          <div className="mh-gd-panel first w-full max-w-md">
+            <div className="mb-2 flex min-h-[32px] items-center justify-between gap-2">
+              <span className="text-[13px] font-black tabular-nums text-[#ffe2a0]">{tutorialStep+1} / {pages.length}</span>
               {!guideLook&&<ChipButton onClick={()=>finishTutorial(true)}>スキップ</ChipButton>}
             </div>
-            <div className="w-full flex items-end gap-3">
-              <AssistantFace who={who} size={104} accent={who.accent} expression={page.e}/>
-              <div className="relative flex-1 min-w-0 rounded-2xl border-2 px-3.5 py-3" style={{borderColor:who.accent,backgroundColor:'rgba(15,23,42,0.96)'}}>
-                <span className="absolute" style={{left:'-9px',bottom:'18px',width:0,height:0,borderTop:'7px solid transparent',borderBottom:'7px solid transparent',borderRight:`9px solid ${who.accent}`}}/>
+            <div className="mh-gd-talk" style={{'--who':who.accent}}>
+              <AssistantFace who={who} size={typeof window!=='undefined'&&(window.innerWidth<360||window.innerHeight<460)?72:96} accent={who.accent} expression={page.e}/>
+              <div className="mh-gd-says"><div className="mh-gd-say">
                 <span className="block text-[11px] font-black" style={{color:who.accent}}>{who.name}</span>
                 {/* 「MARVELOUS→EXCELLENT→…」のように区切りの無い長い連なりは、
                     ふつうの折り返しでは切れる場所が無く、そのまま吹き出しの外へはみ出す。
                     どこでも折り返せるようにして、画面の外へ出ないようにする。 */}
                 {/* 案内の文は言葉の切れ目で折る(320幅で「モンヒロビー／ト」「配置距／離」と折れていた・2026-10-27) */}
-                {page.title&&<span className="block text-[13px] font-black text-white mt-0.5" style={JA_WRAP_STYLE}>{jaWrap(String(page.title))}</span>}
-                <span className="block text-[13px] text-white leading-relaxed mt-1" style={JA_WRAP_STYLE}>{jaWrap(String(page.t).replace('{name}', breederName || 'あなた'))}</span>
-              </div>
+                {page.title&&<b className="mt-0.5 block text-[14px]" style={{color:'#ffe3a0',...JA_WRAP_STYLE}}>{jaWrap(String(page.title))}</b>}
+                <span className="mt-0.5 block" style={JA_WRAP_STYLE}>{jaWrap(String(page.t).replace('{name}', breederName || 'あなた'))}</span>
+              </div></div>
             </div>
             {topicRef&&(
               <PlateButton thin wide className="mt-2" onClick={()=>{setHelpCatId(page.help.split('/')[0]);setHelpTopicId(page.help.split('/')[1]);setShowHelp(true);}}>ヘルプで詳しく見る</PlateButton>
@@ -28293,16 +28292,16 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
             {page.offer==='battleMore'&&(
               <div className="w-full grid grid-cols-1 gap-2 mt-3" data-battle-more-offer>
                 <PlateButton wide data-battle-more-start onClick={tutorialPressHold(()=>{ finishTutorial(false); startBattleTutorial('HOME','more'); })}>つづきのれんしゅうをやる</PlateButton>
-                <button data-battle-more-later onClick={tutorialPressHold(()=>{ void (async()=>{ try{ const cur=normalizeBattleTutorialMore(await storeGet(BATTLE_TUTORIAL_MORE_KEY,null,false)); await storeSet(BATTLE_TUTORIAL_MORE_KEY,{...cur,offered:true,declined:true},false); }catch{} })(); setTutorialStep(v=>v+1); })} className="min-h-[48px] rounded-2xl bg-slate-800 text-slate-200 font-black text-sm active:scale-[.98]">今は見ない</button>
+                <PlateButton thin wide data-battle-more-later onClick={tutorialPressHold(()=>{ void (async()=>{ try{ const cur=normalizeBattleTutorialMore(await storeGet(BATTLE_TUTORIAL_MORE_KEY,null,false)); await storeSet(BATTLE_TUTORIAL_MORE_KEY,{...cur,offered:true,declined:true},false); }catch{} })(); setTutorialStep(v=>v+1); })}>今は見ない</PlateButton>
               </div>
             )}
             {page.declined&&(
               <PlateButton wide className="mt-3" onClick={()=>finishTutorial(false)}>分かった！</PlateButton>
             )}
-            {!guideLook&&<div className="w-full grid grid-cols-2 gap-2 mt-3">
+            {!guideLook&&<PlateRow className="mt-3">
               <PlateButton thin wide disabled={tutorialStep<=0} onClick={()=>setTutorialStep(v=>Math.max(0,v-1))}>戻る</PlateButton>
               <PlateButton thin={page.offer==='battle'} wide onClick={()=>{ if(last) finishTutorial(true); else setTutorialStep(v=>v+1); }}>{last?(intro?'名前を決める！':(page.offer==='battle'?'あとでやる':'始める！')):'次へ'}</PlateButton>
-            </div>}
+            </PlateRow>}
             {guideLook&&!page.offer&&!page.declined&&<PlateButton wide className="mt-3" onClick={()=>setTutorialStep(v=>v+1)}>次へ</PlateButton>}
           </div>
         </div>);
@@ -28542,7 +28541,7 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
       {rankingPartyDetail&&(()=>{
         const entry=rankingPartyDetail;
         const finite=v=>(v==null||v===''?null:(Number.isFinite(Number(v))?Number(v):null));
-        const score=finite(entry?.score), lv=finite(entry?.level), wideScore=score!=null&&score.toLocaleString().length>15;
+        const score=finite(entry?.score), lv=finite(entry?.level);
         // 記録の並び順がそのまま距離の枠(零・近・中・遠)。空きは null で残っている。
         // 古い記録は詰めて入っていることがあるので、4枠ぶんあるときだけ距離として扱う
         const raw=Array.isArray(entry?.party)?entry.party:null;
@@ -28552,79 +28551,58 @@ const distAfterIntent = (intent, currentDist) => (intent && intent.type === 'MOV
         const isHero=(m)=>m?.role==='hero'||(heroId!=null&&m?.masuId!=null&&String(m.masuId)===String(heroId))||(m?.role==null&&m?.name===entry?.hero);
         const monArt=(m)=>{const base=ALL_PLAYER_MONSTERS[rankingMonsterIdOf(m)];return base?.imgUrl||base?.iconUrl||null;};
         return(
-        <div onClick={()=>setRankingPartyDetail(null)} className="fixed inset-0 flex items-center justify-center p-4" style={{position:'fixed',inset:0,backgroundColor:'rgba(2,6,23,0.94)',zIndex:41800}} role="dialog" aria-modal="true" aria-label="編成の詳しい情報">
-          <div onClick={e=>e.stopPropagation()} className="w-full max-w-sm max-h-full flex flex-col gap-2">
-          {/* 説明を地の文で置くと味気ないので、みゅあに喋ってもらう(枠はそのぶん下げる) */}
-          <div className="shrink-0"><AssistantBubble scene="rankingParty" compact/></div>
-          <div className="flex-1 min-h-0 overflow-y-auto mh-scroll rounded-3xl border-2 border-indigo-500 bg-slate-900 p-4 flex flex-col gap-3">
-            <div className="flex items-center gap-2 shrink-0">
-              {rankingBreederIcon(entry)}
-              <div className="flex-1 min-w-0">
-                <div className="text-[13px] font-black text-white truncate">{entry?.userName||'名無しのブリーダー'}</div>
-                <div className="text-[9px] text-indigo-300">{lv!=null&&lv>0?`ブリーダーLv.${lv}`:'ブリーダーLvの記録なし'}</div>
+        <ModalSheet label="編成の詳しい情報" title="編成の詳しい情報" size="full" stone="brown" zIndex={41800} onClose={()=>setRankingPartyDetail(null)}>
+          <div className="mh-rp">
+            <div className="mh-rp-top">
+              {/* 説明を地の文で置くと味気ないので、助手に喋ってもらう */}
+              <AssistantBubble scene="rankingParty" compact/>
+              <div className="mh-win-slab mh-rp-who">
+                <div className="flex min-w-0 items-center gap-3">
+                  {rankingBreederIcon(entry,'w-12 h-12')}
+                  <div className="min-w-0 flex-1"><b className="nm">{entry?.userName||'名無しのブリーダー'}</b><small>{lv!=null&&lv>0?`ブリーダーLv.${lv}`:'ブリーダーLvの記録なし'}</small></div>
+                </div>
+                {/* 点は下の1行に分けて、全部の桁を出す(名前の横に置くと、名前とブリーダーLv が読めなくなる) */}
+                <div data-ranking-detail-score className={`pt${score!=null&&score.toLocaleString().length>15?' wide':''}`}><span>スコア</span><b>{score!=null?<ScoreFit value={score} unit=" pt" min={8}/>:'記録なし'}</b></div>
               </div>
-              {!wideScore&&<div className="text-right shrink-0">
-                <div className="text-[7px] text-slate-400 uppercase tracking-widest">Score</div>
-                <div className="text-[13px] font-black text-indigo-200">{score!=null?`${score.toLocaleString()} pt`:'スコアの記録なし'}</div>
-              </div>}
             </div>
-            {/* 桁の多い点を名前の横に置くと、名前とブリーダーLv が読めなくなる。下の1行に分けて、全部の桁を出す */}
-            {wideScore&&<div data-ranking-detail-score className="shrink-0 text-right"><div className="text-[10px] text-slate-400">スコア</div><div className="text-[13px] font-black text-indigo-200"><ScoreFit value={score} unit=" pt" min={8}/></div></div>}
-            <div className="border-t border-white/10 shrink-0"></div>
             {(members===null||members.length===0)?(
               /* 編成が残っていない古い記録でも、勇者モンの名前だけは残っていることがある */
-              <div className="text-center py-6">
-                <div className="text-[11px] text-slate-500">編成の記録なし（過去の記録）</div>
-                <div className="mt-2 flex items-center justify-center gap-1">
-                  <Crown size={11} className="text-amber-400 shrink-0"/>
-                  <span className="text-[8px] text-amber-300">勇者モン:</span>
-                  <span className="text-[11px] font-black text-white">{entry?.hero||'勇者モンの記録なし'}</span>
-                </div>
+              <div className="mh-win-slab" style={{textAlign:'center'}}>
+                <p className="mh-win-note">編成の記録なし（過去の記録）</p>
+                <p className="mt-1 flex items-center justify-center gap-1 text-[13px] font-black"><Crown size={14} className="text-amber-300 shrink-0"/>{entry?.hero||'勇者モンの記録なし'}</p>
               </div>
             ):(
-              <div className="space-y-2">
+              <div className="mh-rp-list">
                 {members.map((m,i)=>{
                   const art=monArt(m);
                   const colors=Array.isArray(m?.colors)?m.colors:[];
                   const bond=rankingMemberLevel(m);
                   const hero=isHero(m);
                   return(
-                    <div key={`${m?.masuId||m?.id||'m'}-${i}`} className={`flex items-center gap-3 rounded-2xl border p-2 ${hero?'border-amber-400/60 bg-amber-500/10':'border-white/10 bg-black/30'}`}>
-                      <div className="w-16 h-16 shrink-0 flex items-center justify-center">
-                        {art
-                          ? <DyedMonsterImage baseId={rankingMonsterIdOf(m)} src={art} alt={m?.name||''} masuColors={colors} className="w-16 h-16 object-contain" style={{width:'64px',height:'64px'}}/>
-                          : <span style={{fontSize:'40px'}}>{m?.emoji||'❓'}</span>}
-                      </div>
-                      <div className="flex-1 min-w-0">
-                        <div className="flex items-center gap-1 min-w-0">
-                          {hero&&<Crown size={11} className="text-amber-300 shrink-0"/>}
-                          <span className="text-[12px] font-black text-white truncate">{m?.name||'不明'}</span>
-                        </div>
-                        <div className="text-[9px] font-black text-pink-300 mt-0.5">{bond!=null?`絆Lv.${bond}`:'絆Lvの記録なし'}</div>
-                        <div className="flex items-center gap-1 mt-1">
-                          {m?.slotIndex!=null&&<span className={`text-[8px] font-black px-2 py-0.5 rounded-full border ${RANGE_STYLES[m.slotIndex].bg} ${RANGE_STYLES[m.slotIndex].border}`}>{RANGE_LABELS[m.slotIndex]}距離</span>}
+                    <div key={`${m?.masuId||m?.id||'m'}-${i}`} className={`mh-win-slab mh-rp-mon${hero?' hero':''}`}>
+                      <span className="mh-win-disc">{art
+                        ? <DyedMonsterImage baseId={rankingMonsterIdOf(m)} src={art} alt={m?.name||''} masuColors={colors} className="h-full w-full object-contain"/>
+                        : <span className="flex h-full items-center justify-center text-3xl">{m?.emoji||'❓'}</span>}</span>
+                      <div className="min-w-0 flex-1">
+                        <div className="nm">{hero&&<Crown size={14} className="shrink-0 text-amber-300"/>}<b>{m?.name||'不明'}</b></div>
+                        <small className="bond">{bond!=null?`絆Lv.${bond}`:'絆Lvの記録なし'}</small>
+                        <div className="mt-1 flex items-center gap-1.5 whitespace-nowrap">
+                          {m?.slotIndex!=null&&<span className={`rounded-full border px-2 text-[11px] font-black ${RANGE_STYLES[m.slotIndex].bg} ${RANGE_STYLES[m.slotIndex].border}`}>{RANGE_LABELS[m.slotIndex]}距離</span>}
                           {colors.length>0
-                            ? colors.filter((c)=>c&&c!==MASU_COLOR_KEEP).map((c,ci)=><span key={ci} className="w-3 h-3 rounded-full border border-white/30 shrink-0" style={{backgroundColor:getColorSwatchHex(c)}}/>)
-                            : <span className="text-[8px] text-slate-500">染色なし</span>}
+                            ? colors.filter((c)=>c&&c!==MASU_COLOR_KEEP).map((c,ci)=><span key={ci} className="h-3.5 w-3.5 shrink-0 rounded-full border border-white/50" style={{backgroundColor:getColorSwatchHex(c)}}/>)
+                            : <span className="text-[11px] font-bold text-[#cdbf9b]">染色なし</span>}
                         </div>
                       </div>
                       {/* 育て方まで見せられるのは、詳細を送るようになってからの記録だけ。
                           それ以前の記録では押せない状態にして、理由をその場に出す */}
-                      <button
-                        onClick={()=>{ if (m?.detail) setRankingMonsterDetail(m); }}
-                        disabled={!m?.detail}
-                        className={`shrink-0 self-stretch px-2 rounded-xl border text-[9px] font-black leading-tight ${m?.detail?'border-indigo-400/60 bg-indigo-500/20 text-indigo-100 active:scale-95':'border-white/10 bg-black/20 text-slate-600'}`}>
-                        {m?.detail?<>詳細<br/>›</>:<>情報<br/>なし</>}
-                      </button>
+                      <button type="button" onClick={()=>{ if (m?.detail) setRankingMonsterDetail(m); }} disabled={!m?.detail} className="mh-win-btn">{m?.detail?'詳細':<>情報<br/>なし</>}</button>
                     </div>
                   );
                 })}
               </div>
             )}
-            <div className="shrink-0"><ModalCloseButton onClick={()=>setRankingPartyDetail(null)}/></div>
           </div>
-          </div>
-        </div>);
+        </ModalSheet>);
       })()}
 
       {/* ランキングの編成から開く、1体ぶんの詳細。表示はマスモン詳細と同じ共通実装を使い、

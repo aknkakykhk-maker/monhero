@@ -87,7 +87,7 @@ const SCENES = [
   S('skip-info', 'クイック → スキップの説明', { ok: true, run: () => __S.skipInfoItemId[1]((BREEDER_MARKET_ITEMS.find((i) => /スキップ/.test(i.name)) || {}).id), after: async (s) => s.page.evaluate(() => __S.skipInfoItemId[1](null)) }),
   S('wave', '難易度 → 全WAVE詳細', { ok: true, before: nav('DIFFICULTY_SELECT'), set: { showWaveDetails: true } }),
   S('extreme-rule', '極限 → ルール詳細', { ok: true, before: nav('EXTREME_DIFFICULTY_SELECT'), run: () => __S.extremeRuleDetail[1](ALL_EXTREME_DIFFICULTIES[0].id), after: async (s) => s.page.evaluate(() => __S.extremeRuleDetail[1](null)) }),
-  S('party-rank', 'ランキング → 編成の詳しい情報', { run: () => __S.rankingPartyDetail[1]({ userName: 'テスト', level: 12, score: 12345, party: [{ id: 'Mocchi', name: 'モッチー' }], hero: 'Mocchi' }), after: async (s) => s.page.evaluate(() => __S.rankingPartyDetail[1](null)) }),
+  S('party-rank', 'ランキング → 編成の詳しい情報', { run: () => __S.rankingPartyDetail[1]({ userName: 'モンヒロくん', level: 128, score: 1234567890, hero: 'モッチー', party: [['Mocchi', 'モッチー', 'hero'], ['Suezo', 'あいうえおかきくけこさし', ''], ['Ham', 'ハム', ''], ['Golem', 'ゴーレム', '']].map(([id, name, role], i) => ({ id, name, role, colors: [], bondLevel: 40 + i, detail: i < 3 ? {} : null })) }), after: async (s) => s.page.evaluate(() => __S.rankingPartyDetail[1](null)) }),
   S('mon-rank', 'ランキング → モンスターの詳細(出せない時)', { set: { rankingMonsterDetail: { id: 'none' } } }),
   S('regist', 'マスモンとして登録', { run: () => __mount(() => React.createElement(MasuRegisterModal, { mon: ALL_PLAYER_MONSTERS.Mocchi, hero: ALL_PLAYER_MONSTERS.Mocchi, masuNameInput: 'モッチー', setMasuNameInput() {}, setMasuRegisterOpen() {} })) }),
   // ---- モンヒロビート ----
@@ -147,6 +147,9 @@ const SCENES = [
   S('fight-bgm', 'バトル → BGM・音量', { before: at('battle-play'), set: { showAutoBgmPicker: true } }),
   S('fight-quit', 'バトル → 降参しますか？(戦いの上)', { before: at('battle-play'), set: { showQuitConfirm: true } }),
   S('fight-skill', 'バトル → 技を選ぶ', { ok: true, before: at('battle-play'), sel: '.mh-msheet', run: () => { const h = __S.hand[0], i = Math.max(0, h.findIndex((c) => ['atk', 'range_atk', 'unique'].includes(c.type))); __S.skillPicker[1]({ handIndex: i }); }, after: async (s) => s.page.evaluate(() => __S.skillPicker[1](null)) }),
+  S('fight-ex', 'バトル → EXスキル', { before: at('tactics-play'), sel: '[data-tactics-ex-panel]', set: { exPanelSlot: 0 } }),
+  S('fight-ex-status', 'バトル → EXの窓の「能力・効果」', { before: at('tactics-play'), sel: '[data-tactics-ex-panel]', run: () => { __S.exPanelSlot[1](0); setTimeout(() => document.querySelector('[data-unit-detail-tab=status]').click(), 300); }, after: async (s) => s.page.evaluate(() => { __S.exTab[1]('ex'); __S.exPanelSlot[1](null); }) }),
+  S('fight-foe', 'バトル → 敵の詳細(押した時)', { before: at('tactics-play'), sel: '[data-battle-unit-detail]', set: { unitDetail: { side: 'enemy' } } }),
   S('fight-busy', 'バトル → クリア結果を処理中', { before: at('battle-play'), set: { resultProcessing: true } }),
   // ---- 助手ライフ ----
   S('life-place', '助手ライフ → 町の場所', { before: at('life-top') }),
