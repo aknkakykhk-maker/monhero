@@ -257,7 +257,7 @@
 | beat-burning-flower-1226 | コーデックス | codex-burning-flower-final | a5d24a5d54132290501c625f8b833bec421f9c9d | 2026-12-26 17:41 | 2026-12-26 17:41 | 保留 | 未作成 | (窓口 12/26 20:52: シンキョクくんが枝 claude/song-burning-flower で引き取り済み。そちらで PR を出す) [モンビー新曲 Burning Flower・1番・検査係へ](../requests/beat-burning-flower-20261226-1741-codex.md) |
 | r1226-052 | モグリくん | claude/beat-dungeon-return-1226 | 6c1c3eeef3365b9163710d5efc3716e132e8ad64 | 2026-12-26 20:47 | 2026-12-27 03:04 | マージ済み | [#11097](https://github.com/aknkakykhk-maker/monhero/pull/11097) | 束96(#11111)で main に入った main 1515fd95b2f43141d7488c13535b5cc3c4adb54d |
 | r1226-093 | モグリくん | claude/beat-dungeon-next-1226 | 286a182157d2b32d86cfc8b02de1f9fca2f3a09f | 2026-12-27 03:44 | 2026-12-27 06:49 | マージ済み | [#11122](https://github.com/aknkakykhk-maker/monhero/pull/11122) | PR #11122・CI中・社長OK r1226-093・ミハリ不要【自動: #11122 は main に入った】 |
-| r1226-320 | エンくん2 | claude/beat-quest-nakama-enkun | adc3f9dd39d4c215ff084caaf637a1ba32dd8f14 | 2026-12-28 00:14 | 2026-12-28 00:27 | 処理中 | [#11226](https://github.com/aknkakykhk-maker/monhero/pull/11226) | 送信前。現在のPRの先端 2203f903f19e7ad8d803b57f693ef4ed73658e95。ミハリの直しを入れた先端 |
+| r1226-320 | エンくん2 | claude/beat-quest-nakama-enkun | adc3f9dd39d4c215ff084caaf637a1ba32dd8f14 | 2026-12-28 00:14 | 2026-12-28 00:38 | 保留 | [#11226](https://github.com/aknkakykhk-maker/monhero/pull/11226) | CI とミハリくん57の OK 待ち(先端 adc3f9dd) |
 
 ## 12月22日朝の切り替えに備えた控え（コーデックス12）
 
