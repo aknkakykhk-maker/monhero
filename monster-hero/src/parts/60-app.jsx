@@ -7441,7 +7441,8 @@ function MonsterHeroGame() {
       if (!h) return;
       if (wanted()) stops.push(() => h.stop(0)); else h.stop(0);
     }); };
-    for (const cue of bq0Cues) {
+    for (const mark of bq0Cues) {
+      const [cue, wait, up] = String(mark).split('@'), more = Number(wait) || 0, louder = Number(up) || 0; // 「名前@ミリ秒@dB」 … その時間だけ後に・その分だけ大きく鳴らす(39-beat-quest-story-sound.jsx の beatQuestCueTimed)
       if (cue === 'window') file('se-xmas-door-creak', -16);
       if (cue === 'munch') { file('se-bq-k-teeth-1', -17); later(430, () => file('se-bq-k-teeth-2', -18)); } // もぐもぐ食べる音(戦いの音から)
       if (cue === 'steps') later(350, () => file('se-xmas-steps-wood', -15));
@@ -7458,7 +7459,7 @@ function MonsterHeroGame() {
         }).catch(() => {});
       });
       if (cue === 'whistle') file('se-xmas-wind-whistle', -9);
-      if (typeof BEAT_QUEST_CUE_SE !== 'undefined' && BEAT_QUEST_CUE_SE[cue]) BEAT_QUEST_CUE_SE[cue].forEach(([name, db, ms]) => later(ms, () => file(name, db)));
+      if (typeof BEAT_QUEST_CUE_SE !== 'undefined' && BEAT_QUEST_CUE_SE[cue]) BEAT_QUEST_CUE_SE[cue].forEach(([name, db, ms]) => later(ms + more, () => file(name, db + louder)));
       if (cue === 'sing') stops.push(Audio_.playBeatQuestPrologueVocal(wanted));
     }
     const stop = () => {
