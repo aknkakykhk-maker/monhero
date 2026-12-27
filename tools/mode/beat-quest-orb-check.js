@@ -8,6 +8,8 @@ require('./lib/beat-quest-battle-page')(async ({ page, must, ev, wait, click, be
   const ONLY = argOf('--only', 'attack,guard').split(','), PERF = Number(argOf('--perf', 0));
   // 手前の部品が動かす物を数える(玉 i・数 b・舞台の絵)。at … 最後のノーツを叩いてからの遅れ
   await ev(() => { window.__mhMoves = []; const was = Element.prototype.animate; Element.prototype.animate = function (k, o) { const kind = this.closest('.bqv-fx') ? (this.tagName === 'I' ? '玉' : '数') : this.closest('[data-beat-quest-stage]') ? '絵' : ''; if (kind) window.__mhMoves.push(`${kind}${(o && o.delay) || 0}/${o && o.duration}`); return was.call(this, k, o); }; });
+  // いま演奏した曲の区間を控える。次の区間が読めると、本体は前の区間を手放す(spare が空になる)ので、入った時に覚えておく
+  await ev(() => { let v = BEAT_QUEST_DRAW.spare; window.__mhPlayed = v; Object.defineProperty(BEAT_QUEST_DRAW, 'spare', { configurable: true, enumerable: true, get: () => v, set: (x) => { v = x; if (x) window.__mhPlayed = x; } }); });
   const pause = async () => { for (let i = 0; i < 20 && !(await ev(() => !!document.querySelector('[data-rhythm-pause-orb]'))); i++) { await click('[data-rhythm-pause]'); await page.waitForTimeout(150); } await page.waitForTimeout(200); };
   const lamp = () => ev(() => document.querySelector('[data-rhythm-pause-orb]').getAttribute('aria-checked') === 'true');
   // 1番を全部叩く。on … 玉を出すか(違っていれば、始まってすぐ一時停止で替える)
@@ -20,7 +22,7 @@ require('./lib/beat-quest-battle-page')(async ({ page, must, ev, wait, click, be
   if (PERF) { const all = { true: [], false: [] }; await fresh(); for (let i = 0; i < PERF; i++) for (const on of [true, false]) { const r = await play('ally', on, '測る'); all[on].push(...r.frames); await fresh(); }
     for (const on of [true, false]) { const s = all[on].sort((a, b) => a - b), q = (k) => s[Math.floor(s.length * k)].toFixed(1); console.log(`玉を${on ? '出す' : '出さない'}: ${s.length}コマ 中央 ${q(0.5)}ms・遅い1割 ${q(0.9)}ms・遅い1分 ${q(0.99)}ms・33ms超 ${(s.filter((x) => x > 33.5).length / s.length * 100).toFixed(1)}%`); } }
   else for (const [key, who, what] of [['attack', 'ally', '攻撃'], ['guard', 'foe', '防ぐ番']]) if (ONLY.includes(key)) { // 2回とも、同じ戦いの同じ番を、同じ曲の同じ所で演奏する。戦いとくじを作り直すと譜面が替わり、ノーツの数が違って比べられない事がある
-    await fresh(); await until(who); const same = await ev(() => JSON.stringify(BEAT_QUEST_STORE.get().battle)); const again = async () => { await ev(async (t) => { const S = BEAT_QUEST_DRAW, was = S.spare; S.next = { ...was, state: 'ok', tries: 0 }; await Audio_.prepareQuestClip(was.clip, {}); await BEAT_QUEST_STORE.update(() => ({ battle: JSON.parse(t) })); }, same); await page.waitForTimeout(400); };
+    await fresh(); await until(who); const same = await ev(() => JSON.stringify(BEAT_QUEST_STORE.get().battle)); const again = async () => { await ev(async (t) => { const S = BEAT_QUEST_DRAW, was = window.__mhPlayed; S.next = { ...was, state: 'ok', tries: 0 }; await Audio_.prepareQuestClip(was.clip, {}); await BEAT_QUEST_STORE.update(() => ({ battle: JSON.parse(t) })); }, same); await page.waitForTimeout(400); };
     // 混んだ台では、機械の手が1つ落とす事がある。当てた数がそろうまで、2回を組にして3度まで演奏し直す
     let a = null, b = null; for (let i = 0; i < 3 && !(b && b.hit === a.hit); i++) { if (i) await again(); a = await play(who, true, what); await again(); b = await play(who, false, what); }
     must(a.notes > 5 && a.notes === b.notes, `${what}: 同じ譜面どうしで比べている(ノーツ ${a.notes} / ${b.notes})`);
