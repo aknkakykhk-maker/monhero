@@ -987,9 +987,9 @@
    "assist": "5e24d0beb9f9c266"
   },
   "wrath_of_the_thorn_king/hell": {
-   "notes": "1819ef994b5d8038",
-   "mirror": "dda739060102bf79",
-   "assist": "641bd6c943e30dfc"
+   "notes": "dcad152f4f696b28",
+   "mirror": "932accf0252d776f",
+   "assist": "2291c3d13cf8586b"
   },
   "monster/easy": {
    "notes": "8a03e26df85d4a85",
@@ -2509,7 +2509,7 @@
    "changedCount": 18
   },
   {
-   "at": "2026-12-27 16:27",
+   "at": "2026-12-27 16:58",
    "reason": "3〜5回目の12曲の、音とのずれの直し。社長の OK 台帳「r1226-166 ビート部(曲のずれ直し3〜5回目の公開・社長 12/27 の選択): 12曲を公開する」",
    "changedCount": 60
   }

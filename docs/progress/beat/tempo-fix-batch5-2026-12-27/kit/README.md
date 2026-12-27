@@ -10,3 +10,6 @@
 - `hthin.js` … HELL の弱い単発を抜く。`FAST=1 APART=1500` で速い続きの中だけ
 - `prod.js <曲,曲> 本番=<取ってきたファイル> 手元=<ファイル>` … 本番と手元の拍の表・Lv.・全ノーツを突き合わせる
 - `notice12.py` … 12曲を1件のお知らせにまとめて、今の時刻と数字で入れ直す(写しの根で打つ)
+- `plprune.py <前の控え>` … 演奏の控えから、前の控えに無かった譜面を外して、変えた数を直す
+- `cmp1.js <曲> <前> <後>` … HELL の押せない所・手の決まり・帯の割合・Lv. を前後で比べる
+- **手で回す検査の一覧は、`ls tools/mode/rhythm-*-check.js` から画面を開く物だけ除いて作る。** 名前の似た物で済んだと思い込まない(`rhythm-width-variety-check.js` と `rhythm-note-width-variety-check.js` は別の検査)

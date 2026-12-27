@@ -40,7 +40,7 @@
 //                            (公開の印の一覧 RELEASE_FLAGS には登録しない。登録の無い印は、いつも切として扱われる)
 const CHANGELOG = [
   {
-    date: "2026-12-27 16:25", type:'fix', group:'rhythm', title:'音とずれていた12曲を直しました', status:'new',
+    date: "2026-12-27 17:11", type:'fix', group:'rhythm', title:'音とずれていた12曲を直しました', status:'new',
     items:[
       '下の12曲は、ノーツが曲の音とずれていました。曲の拍に合わせて、全部の難易度の譜面を作り直しました。難しさは今までとほぼ同じです。',
       '数字は、EASY ／ NORMAL ／ HARD ／ EXPERT ／ MASTER ／ HELL の順です。',
