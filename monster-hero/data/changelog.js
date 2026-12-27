@@ -70,6 +70,12 @@ const CHANGELOG = [
     ],
   },
   {
+    date: "2026-12-27 10:01", type:'fix', group:'battle', status:'new', minor:true, title:'横画面の戦いで、「カードを選ぶ」の右端が切れるのを直しました',
+    items:[
+      '小さめのスマホを横に持ったときの表示です。',
+    ],
+  },
+  {
     date: "2026-12-27 09:35", type:'fix', group:'rhythm', status:'new', helpId:'rhythm-multi', title:'マルチで曲を読めないと、しばらく入れなくなる不具合を直しました',
     items:[
       'マルチの公開ルームで、電波が弱くて曲を読み込めず、始まらないままルームへ戻ったときも、途中でやめた扱いになり、3分間入れなくなっていました。',
