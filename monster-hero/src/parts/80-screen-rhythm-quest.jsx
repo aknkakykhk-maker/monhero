@@ -1099,9 +1099,9 @@ const beatQuestStoryIdOf = (no, part) => { const a = beatQuestStoryAt(no); retur
 // 山場のライフ: 12/17 並び直し(台帳 r1216-005 追記2)。第11話(第2章の始まり)と第16話で下がるのは社長の決めた形
 const BEAT_QUEST_STORY_BALANCE = Object.freeze({
   1: Object.freeze({ hp: 420 }),
-  2: Object.freeze({ hp: 870 }),
-  3: Object.freeze({ hp: 1600 }),
-  4: Object.freeze({ hp: 2600, atk: 1.1 }),
+  2: Object.freeze({ hp: 870, crowdAtkScale: 0.8 }),
+  3: Object.freeze({ hp: 1600, crowdAtkScale: 0.9 }),
+  4: Object.freeze({ hp: 2600, atk: 1.1, crowdAtkScale: 0.9 }),
   5: Object.freeze({ hp: 3800, atk: 1.02, speedUp: 12, adventureTaken: 0.95 }),
   6: Object.freeze({ hp: 4600 }),
   7: Object.freeze({ hp: 5300 }),
@@ -1243,8 +1243,8 @@ const beatQuestStoryBossOf = (no) => {
   const base = beatQuestStoryBossBaseOf(no), tune = BEAT_QUEST_STORY_BALANCE[no];
   if (!base || !tune) return base;
   const { speedUp = 0, crowdAtkScale = 1, ...stats } = tune;
-  // 固定の敵HP。隊の経験値・武器に追従させないので、同じ敵で育成したぶん楽になる。
-  const crowdHpScale = [1, 3.8, 2.8, 1.50, 1.95, 2.376, 2.27, 2.30, 2.33, 2.36, 2.385][no] || 2.40;
+  // 固定の敵HP。隊の経験値・武器に追従させないので、同じ敵で育成したぶん楽になる。第2〜4話の道中は、戦う数が1体・2体の並びで測り直した(r1226-353)
+  const crowdHpScale = [1, 3.8, 3.9, 1.9, 2.25, 2.376, 2.27, 2.30, 2.33, 2.36, 2.385][no] || 2.40;
   const crowd = base.crowd || base;
   return { ...base, ...stats, speed: base.speed + speedUp,
     ...(Number.isFinite(base.lv) ? {} : { lv: beatQuestFoeLvOf(base) }),
