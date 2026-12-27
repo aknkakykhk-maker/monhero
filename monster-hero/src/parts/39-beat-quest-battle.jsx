@@ -635,7 +635,7 @@ const beatQuestPortMoveLook = (b, log) => {
 };
 // 当たりと波は第1章と同じ絵。今の技で使う組だけを既存の読み込み待ちと共有する。
 // 初回の読み込みが間に合わない時も、音や接触を待たせずに同じ場所に輪郭を描く。
-const beatQuestPortInks = ([kind], finish = false) => {
+const beatQuestPortInks = ([kind], finish = false, guard = null) => {
   const sea = ['arc','wave','surf','spout','ring','cradle','eddy','bubble','steps','song','orb','cage','shoal'].includes(kind);
   const hue = ['knot','tornado'].includes(kind) ? 'M' : ['bloom','chord','shadow','thread','cross','string','pin'].includes(kind) ? 'V'
     : sea || ['ice','wind','chime','blade','cord','petal'].includes(kind) ? 'B' : 'R';
@@ -646,12 +646,34 @@ const beatQuestPortInks = ([kind], finish = false) => {
     });
   };
   take('power', BEAT_QUEST_POWER_SHEETS['star'+hue]);
+  if (guard === 0) take('glass', BEAT_QUEST_POWER_SHEETS.glassB);
   if (sea || finish) take('water', BATTLE_FX_BOOST_SHEETS.water);
   if (['net','mast','bounce','fork'].includes(kind)) take('light', BATTLE_FX_BOOST_SHEETS.light);
   if (['shadow','cross','thread'].includes(kind)) take('dark', BATTLE_FX_BOOST_SHEETS.dark);
   if (kind==='ice' || kind==='chime') take('ice', BATTLE_FX_BOOST_SHEETS.ice);
   if (['tornado','petal','bloom','chord','wind','song','cage','leaf','bubble','cradle','mast','root','pincer','bundle','snow'].includes(kind)) take('acts', BATTLE_FX_BOOST_SHEETS.acts);
   return inks;
+};
+// 守りの玉は第1章の五線と音符の絵を共有。大きな舞台をもう1つ開かず、濃さの違う3色だけを保持する。
+const BEAT_QUEST_PORT_WALLS = [];
+const beatQuestPortWall = (guard, inks) => {
+  if (guard == null) return;
+  if (BEAT_QUEST_PORT_WALLS[guard]) { inks.wall = BEAT_QUEST_PORT_WALLS[guard]; return; }
+  void msxFxLoadFile('beat-quest-foes').then(ok => {
+    if (!ok || !MSX_FX_TEX.bqWall || typeof Path2D !== 'function') return;
+    const [w,h,paint] = MSX_FX_TEX.bqWall, cv = document.createElement('canvas');
+    cv.width = w; cv.height = h;
+    const g = cv.getContext('2d');
+    if (!g) return;
+    paint(g);
+    g.globalCompositeOperation = 'source-in';
+    const light = g.createLinearGradient(0,0,w,h);
+    light.addColorStop(0, '#ffffff');
+    light.addColorStop(.54, ['#9fb4d8','#5fd0ff','#ffd452'][guard]);
+    light.addColorStop(1, guard === 2 ? '#fff0b0' : '#d8f6ff');
+    g.fillStyle = light; g.fillRect(0,0,w,h);
+    inks.wall = BEAT_QUEST_PORT_WALLS[guard] = cv;
+  });
 };
 // t は音と数字と同じ時計のミリ秒。接触(1350) → 静止 → 放射 → 飛散。残像に本体の絵を重ねない。
 const beatQuestPortDraw = (g, box, look, t, finish, inks = {}) => {
@@ -829,6 +851,31 @@ const beatQuestPortDraw = (g, box, look, t, finish, inks = {}) => {
     g.globalAlpha = 1;
   }
   if ((finish && t < 760) || (kind==='spout' && t < 555)) return;
+  // 防御した時だけ。触れた瞬間を保ち、解放と同時に押し返すか、ひびから割れて飛ぶ。
+  if (box.guard != null && t > 930 && t < release+610) {
+    const dt = Math.max(0,t-release), lv = box.guard, k = clamp((t-930)/205);
+    const up = 1-(1-k)**3, kick = t<1350 ? 0 : Math.exp(-dt/122);
+    for (const [x,y,d] of box.walls) {
+      if (lv || !dt) {
+        const w = d*up, dx = x - d*kick*.045;
+        g.globalAlpha = clamp((t-930)/120)*clamp((530-dt)/290);
+        const c = lv===2 ? '#ffdc65' : lv===1 ? '#82dcff' : '#b5c4e6';
+        circle(dx,y,w*.475,c+(kick ? '48' : '1c'),c+'cd',Math.max(1,.013*w));
+        if (inks.wall) g.drawImage(inks.wall,0,0,inks.wall.width,inks.wall.height,dx-w/2,y-w/2,w,w);
+        if (!lv && t>=1350) stamp('glass','pwCrackB2',dx,y,w);
+        if (lv && kick) circle(dx,y,w*(.46+.14*(1-kick)),null,lv===2?'#fff0b0':'#ecfbff',d*.021*kick);
+      } else {
+        const s = clamp(dt/580);
+        g.globalAlpha = 1-s;
+        for (let i=0;i<12;i++) {
+          const a = i*tau/12, q=d*(.34+s*(i%2 ? .76 : .54));
+          const px=x+cos(a)*q-d*s*.32, py=y+sin(a)*q+d*(.54*s*s-.24*s);
+          if (!stamp('glass','pwShardB'+i,px,py,d*.23,a+4*s)) gem(px,py,d*.085,a+4*s,'#9ce8ff');
+        }
+      }
+      g.globalAlpha=1;
+    }
+  }
   if (kind==='surf' && t<=release) surge(u);
   const [x0,y0] = kind === 'spout' ? spout : origin;
   for (let iEnd=0; iEnd<ends.length; iEnd++) {
@@ -1032,7 +1079,9 @@ const BeatQuestPortEffect = ({ look, last, speed }) => {
     const cv = ref.current, root = cv.parentNode, g = cv.getContext('2d');
     if (!g || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined;
     const foe = last.k === 'foe', finish = last.port === 'finish', knot = finish || last.port === 'untie';
-    const stamp = performance.now(), inks = beatQuestPortInks(look,finish);
+    const guard = foe ? beatQuestFoeGuardLv(last) : null;
+    const stamp = performance.now(), inks = beatQuestPortInks(look,finish,guard);
+    beatQuestPortWall(guard,inks);
     let raf, box, prev = -Infinity;
     // 端末の向きを変えた時だけ測り直す。画像は別の層。面は技が終われば手放す。
     const size = () => {
@@ -1048,14 +1097,17 @@ const BeatQuestPortEffect = ({ look, last, speed }) => {
       const art = root.querySelector('.bqpt-body');
       const origin = foe ? point(art,.43,.48) : point(root.querySelector('.hero'),w>h?.78:.76,.6);
       // 味方は下揃え。画像を囲む枠の上の余白を除く。
+      const walls = [];
       const ends = foe ? [...root.querySelectorAll('.bqp-hurt .h')].map(el => {
         const b = el.getBoundingClientRect();
+        const z = Math.min(b.width,b.height);
+        if (guard != null) walls.push([b.left - rect.left + b.width / 2,b.bottom - rect.top - z*.51,z*1.04]);
         const ground = look[0]==='cross' || look[0]==='shadow' || look[0]==='steps';
         return [b.left - rect.left + b.width / 2, b.bottom - rect.top - Math.min(b.width, b.height) * (ground ? .14 : .54)];
       }) : [point(art,knot ? .743 : .5,knot ? .724 : .50)];
       const hp = root.parentNode.querySelector('.ui .foe .hp');
       const roof = hp ? hp.getBoundingClientRect().bottom-rect.top+5 : 8;
-      box = { w,h,origin,ends,spout:point(art,.445,.149),roof,knot,unit:Math.min(w,h) };
+      box = { w,h,origin,ends,guard,walls,spout:point(art,.445,.149),roof,knot,unit:Math.min(w,h) };
     };
     const tick = at => {
       const t = (at-stamp)*speed;
@@ -1089,6 +1141,9 @@ const BEAT_QUEST_PORT_HIT_CSS = `
 .bqpt-body>img{display:block;object-fit:contain;width:100%;height:100%}
 .mhqs[data-port-move] .bqpt-aim{animation:bqptSight 1.51s linear both}
 @keyframes bqptSight{0%,50%{opacity:0;transform:scale(1.7)}66%,90%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(.75)}}
+/* 潮を受け止めた後で照準を出し、次の選択まで残す。糸を撃つ側の番で初めて閉じる。 */
+.mhqs[data-port-move="spout"] .bqpt-aim{animation:bqptReady .32s 1.51s ease-out both}
+@keyframes bqptReady{from{opacity:0;transform:scale(1.7)}to{opacity:1;transform:scale(1)}}
 .mhqs[data-port-move] .bqpt-pull{animation:bqptFree .2s 1.44s both}
 @keyframes bqptFree{to{opacity:0;transform:translate(85px,28px) rotate(15deg)}}
 .mhqs[data-port-move] .shake{animation:mhqsQuake .45s var(--release) ease-out}
@@ -1247,7 +1302,7 @@ const BeatQuestScene = ({ b, onDone }) => {
           {b.members.map((m, i) => (m.hp > 0 ? <div key={i} className="hw" style={{ '--k': i }}><BeatQuestSceneArt m={m} size={BEAT_QUEST_POLISH_ART} className="h" /><i className="painted-hit" /></div> : null))}
         </div> : null}
         {polish && last.k === 'foe' ? <div className={`bqp-hurt${last.target === 'all' ? ' all' : ''}`}>
-          {b.members.map((m, i) => ((last.target === 'all' || last.aim === i) ? <BeatQuestSceneArt key={i} m={m} size={BEAT_QUEST_POLISH_ART} className={`h${beatQuestHurtOf(last, i) > 0 ? ' ouch' : ''}`} /> : null))}
+          {b.members.map((m, i) => ((last.target === 'all' || last.aim === i) && (!portLook || last.h0?.[i] !== 0) ? <BeatQuestSceneArt key={i} m={m} size={BEAT_QUEST_POLISH_ART} className={`h${beatQuestHurtOf(last, i) > 0 ? ' ouch' : ''}`} /> : null))}
         </div> : null}
         {ally && who ? <BeatQuestSceneArt m={who} size={polish ? BEAT_QUEST_POLISH_ART : 280} attacking={!(fxKit && floriel)} formFlash={!(fxKit && floriel)} className={`hero m-${floriel ? 'floriel-' + florielMove : motion}${swordArt ? ' bq-floriel-bouquet' : ''}`} /> : null}
         {swordArt ? <img className="hero m-floriel-swing bq-floriel-armed" src="images/xmas-special-2026/armed.webp" alt="" aria-hidden="true" draggable={false} onLoad={() => setArmedReady(true)} /> : null}
@@ -2215,12 +2270,12 @@ const BeatQuestPortSign = ({ foe, lit }) => {
       <path d="M103 869Q169 840 256 858T397 891M620 859Q719 836 775 866T902 887" fill="none" stroke={foe.el === 'water' ? '#94faff' : '#c6ffdd'} strokeWidth="7" />
       <path d="M211 903q52 17 104 9M694 901q40 14 91 15" fill="none" stroke="#ffffffb0" strokeWidth="5" />
     </g>,
-    19: () => foe.hp > 0 ? <g stroke="#29142e" strokeWidth="12" fill="none" strokeLinecap="round">
-      {BEAT_QUEST_PORT_STRANDS.map(d => <path key={d} d={d} />)}
+    19: () => foe.hp > 0 ? <g fill="none" strokeLinecap="round">
+      {BEAT_QUEST_PORT_STRANDS.map(d => <g key={d}><path d={d} stroke="#29142e" strokeWidth="13" /><path d={d} stroke="#ce76ae" strokeWidth="4" /></g>)}
     </g> : null,
     20: () => p.untied ? <g stroke="#b4f6ff" strokeWidth="7" fill="#65d4ff55"><circle cx="773" cy="702" r="67" /><circle cx="868" cy="607" r="31" /></g> : <BeatQuestPortKnot aim={p.rest} />,
   }[p.no];
-  return sign ? <svg className="bqpt-sign" viewBox="0 0 1000 1000" aria-hidden="true">{sign()}</svg> : null;
+  return sign ? <svg className="bqpt-sign" viewBox="0 0 1000 1000" preserveAspectRatio="xMidYMax meet" aria-hidden="true">{sign()}</svg> : null;
 };
 const BeatQuestPortNotice = ({ cue }) => (
   <span className={`bqpt-cue${cue.hot ? ' hot' : ''}`} role="status">

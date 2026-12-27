@@ -120,3 +120,38 @@ for (const mv of [...Object.values(list),['knot','#ff89c6',1],['bubble','#8ef8ff
   assert(cuts>was,mv[0]);
 }
 console.log('道中・山場・伝説44技と救出、3寸法、描画命令',n,'切り出し',cuts);
+
+// 防御の境目は第1章と同じ関数で得る。ひび、玉、砕片を描いた回数と、長い静止の前後を調べる。
+const guardOf = vm.runInNewContext(line(read('39-beat-quest-bout'),'beatQuestFoeGuardLv')+';beatQuestFoeGuardLv');
+const wall = {width:300,height:300,naturalWidth:300,naturalHeight:300};
+const screenAt = (guard, t, loaded, count) => {
+  const mv = list['天まで潮吹き'], inks = load(mv,false,guard);
+  const glass = inks.glass?.im;
+  assert.equal(!!glass,guard===0);
+  if (loaded) inks.wall = wall;
+  const ends = Array.from({length:count},(_,i)=>[52+i*106,335]);
+  const rect = {w:320,h:568,unit:320,ends,guard,walls:ends.map(([x,y])=>[x,y,96]),origin:[165,144],spout:[149,94]};
+  let cover=0, broken=0;
+  const g = Object.create(ctx,{ drawImage: { value(...args) {
+    if (args[0]===wall) cover++;
+    if (args[0]===glass) broken++;
+    ctx.drawImage(...args);
+  } } });
+  draw(g,rect,mv,t,false,loaded ? inks : {});
+  return [cover,broken];
+};
+for (const [last,lv] of [[{pre:'sup',rate:100},null],[{rate:59},0],[{rate:60},1],[{rate:89},1],[{rate:90},2]]) {
+  const guard = guardOf(last);
+  assert.equal(guard,lv);
+  for (const count of [1,2,3]) {
+    const whole = lv==null ? 0 : count;
+    assert.deepEqual(screenAt(guard,1190,true,count),[whole,0]);
+    for (const t of [1350,1434,1504]) {
+      assert.deepEqual(screenAt(guard,t,true,count),[whole,lv===0?count:0]);
+      assert.deepEqual(screenAt(guard,t,false,count),[0,0]);
+    }
+    assert.deepEqual(screenAt(guard,1610,true,count),[lv?count:0,lv===0?count*12:0]);
+    assert.deepEqual(screenAt(guard,2230,true,count),[0,0]);
+  }
+}
+console.log('港の防御　支援・59・60・89・90％ × 1〜3体。接触、停止、押し返しとひび・破片、画像の準備前。');

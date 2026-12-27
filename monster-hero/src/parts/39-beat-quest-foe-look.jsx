@@ -303,8 +303,11 @@ const beatQuestPortDressed = (stage, src) => {
   g.drawImage(src,0,0,1000,1000);
   g.lineCap = 'round';
   if (stage.no === 19) {
-    g.strokeStyle = '#29142e'; g.lineWidth = 12;
-    for (const d of BEAT_QUEST_PORT_STRANDS) g.stroke(new Path2D(d));
+    for (const d of BEAT_QUEST_PORT_STRANDS) {
+      const path = new Path2D(d);
+      g.strokeStyle = '#29142e'; g.lineWidth = 13; g.stroke(path);
+      g.strokeStyle = '#ce76ae'; g.lineWidth = 4; g.stroke(path);
+    }
   } else {
     g.translate(743,724);
     const loop = new Path2D(BEAT_QUEST_PORT_LOOP);
@@ -357,13 +360,17 @@ const BEAT_QUEST_FOE_FX = { mode: () => beatQuestFxLen() }; // 技の演出の�
 const beatQuestFoeFxMode = () => BEAT_QUEST_FOE_FX.mode();
 const BeatQuestFoeEntrance = ({ b, stage, onDone }) => {
   const long = React.useRef(!BEAT_QUEST_FOE_MET.has(stage.no) && beatQuestFoeFxMode() === 'full').current, hit = long ? 1500 : 240;
+  // 逆光が晴れたときから、戦いと同じ位置に糸を出す。縦長でも原画と糸の下端を合わせる。
+  const tied = b.foe.port?.no === 19 || (b.foe.port?.no === 20 && !b.foe.port.untied);
   React.useEffect(() => { BEAT_QUEST_FOE_MET.add(stage.no); const dB = BEAT_QUEST_SE.master, on = typeof Audio_ === 'object' && Audio_ && typeof Audio_.fgPlaySeFile === 'function', T = [];
     if (on) for (const [at, key, db] of long ? [[0, 'boss-rise', -9], [490, 'k-quake-2', -7], [1040, 'k-quake-1', -3], [hit, 'boss-slam', 0], [hit + 20, 'low-3', -3]] : [[0, 'foe-wave', -6], [hit, 'boss-slam', -1]]) T.push(setTimeout(() => Audio_.fgPlaySeFile(beatQuestSeFile(key), { db: dB + db, now: true }), at));
     T.push(setTimeout(onDone, long ? 2900 : 1300)); return () => T.forEach(clearTimeout); }, []);
   return (
-    <div className={`bqfi${long ? ' long' : ''}`} data-beat-quest-boss-intro={long ? 'long' : 'short'} onClick={onDone}>
+    <div className={`bqfi${long ? ' long' : ''}${tied ? ' tied' : ''}`} data-beat-quest-boss-intro={long ? 'long' : 'short'} onClick={onDone}>
       <div className="ground"><i className="sky" /><i className="sun" />
-        <div className="art"><i className="pit" /><img className="dark" src={stage.art.body} alt="" draggable={false} /><img className="lit" src={stage.art.body} alt="" draggable={false} />{stage.art.glow ? <img className="eyes" src={stage.art.glow} alt="" draggable={false} /> : null}</div>
+        <div className="art"><i className="pit" /><img className="dark" src={stage.art.body} alt="" draggable={false} /><img className="lit" src={stage.art.body} alt="" draggable={false} />{stage.art.glow ? <img className="eyes" src={stage.art.glow} alt="" draggable={false} /> : null}
+          {tied ? <BeatQuestPortSign foe={b.foe} /> : null}
+        </div>
         {long ? ['s1', 's2', 's3'].map((k) => <i key={k} className={`step ${k}`}><i /><i /><i /></i>) : <i className="step s3"><i /><i /><i /></i>}
       </div>
       <p><small>ボス</small><b>{beatQuestFoeNameWrap(b.foe.name)}</b></p>
@@ -415,7 +422,8 @@ const BEAT_QUEST_FOE_STAGE_CSS = `
 .bqfi .art img{position:absolute!important;inset:0;width:100%!important;height:100%!important;max-width:none;object-fit:contain;object-position:center bottom}
 .bqfi .art .pit{position:absolute;left:20%;right:20%;bottom:-3%;height:12%;border-radius:50%;background:radial-gradient(50% 50%,#050304e0,#05030480 55%,transparent)}
 .bqfi .art .dark{filter:brightness(0);animation:bqfiHide .16s var(--hit) linear both}
-.bqfi .art .lit{opacity:0;animation:bqfiShow .12s var(--hit) linear both}
+.bqfi .art .lit,.bqfi.tied .art>.bqpt-sign{opacity:0;animation:bqfiShow .12s var(--hit) linear both}
+.bqp-wide .bqfi.tied p{top:70%}
 .bqfi .art .eyes{animation:bqfiEyes var(--d) linear both}
 .bqfi .step{position:absolute;left:50%;bottom:25%;width:0;height:0;--at:.49s;--k:.6}.bqfi .step.s2{--at:1.04s;--k:.85}.bqfi .step.s3{--at:var(--hit);--k:1.25}
 .bqfi .step i{position:absolute;width:calc(58cqmin*var(--k));height:calc(22cqmin*var(--k));margin:calc(-11cqmin*var(--k)) 0 0 calc(-29cqmin*var(--k));border-radius:50%;background:radial-gradient(50% 50%,#d9c39ad0,#a98f6680 45%,transparent);opacity:0;animation:bqfiDust .75s var(--at) cubic-bezier(.12,.7,.3,1) both}
